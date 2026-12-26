@@ -4,7 +4,7 @@ import { writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { nomEtId, tableauMarkdown } from '../../scripts/docs/lib/tableauMarkdown.mjs';
 import { composerLeJeu } from '../../src/hote/catalogue';
-import { entreeDe, paquetDuJeu } from '../../src/noyau';
+import { entreeDe, paquetDuJeu, rangeeDeSite } from '../../src/noyau';
 import { METIERS, POSTES, RELAIS } from './colons';
 import { COTE } from './cote';
 import { rencontreDuSite } from './maitre';
@@ -33,7 +33,7 @@ export function catalogue(): string {
   const sites = paquet.worldMap?.places.filter((p) => p.site) ?? [];
   const rangees = new Set(sites.map((p) => p.site?.rangee ?? 'rien-ne-subsiste'));
   const decouvertes = [...rangees].map((id) => {
-    const rangee = entreeDe('citesTemples', id, cat);
+    const rangee = rangeeDeSite(id, cat);
     if (!rangee) throw new Error('Rangée absente du catalogue de Lustrie ' + id);
     return rangee;
   }).sort((a, b) => (a.min ?? 0) - (b.min ?? 0));

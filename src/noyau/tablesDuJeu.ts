@@ -55,6 +55,7 @@ import { TABLES as hitModifiers } from './combat/hitModifiers';
 import { TABLES as combatFlow } from './combatFlow';
 import { TABLES as reparationFlow } from './reparationFlow';
 import { TABLES as ecritureDeParchemin } from './ecritureDeParchemin';
+import { TABLES as prismeDePouvoir } from './prismeDePouvoir';
 import { TABLES as critiqueDeNavire } from './critiqueDeNavire';
 import { TABLES as problemeDeVehicule } from './problemeDeVehicule';
 import { TABLES as ventVariable } from './ventVariable';
@@ -69,6 +70,7 @@ import { TABLES as paieDesAmbitions } from './paieDesAmbitions';
 import { TABLES as portFlow } from './portFlow';
 import { TABLES as landMarketFlow } from './landMarketFlow';
 import { TABLES as innFlow } from './innFlow';
+import { TABLES as rumeursFlow } from './rumeursFlow';
 import { TABLES as trainDeVie } from './trainDeVie';
 import { TABLES as conscience } from './conscience';
 import { TABLES as defautsDeRune } from './defautsDeRune';
@@ -84,6 +86,7 @@ import { TABLES as deroute } from './deroute';
 import { TABLES as ecrasement } from './ecrasement';
 import { TABLES as incendieDeCoque } from './incendieDeCoque';
 import { TABLES as reparationEnRoute } from './reparationEnRoute';
+import { TABLES as infraction } from './infraction';
 import { TABLES as integrite } from './integrite';
 import { TABLES as grappins } from './grappins';
 import { TABLES as navireOps } from './navireOps';
@@ -106,6 +109,7 @@ import { TABLES as testsDeScene } from './testsDeScene';
 import { TABLES as medicFlow } from './medicFlow';
 import { TABLES as consumableFlow } from './consumableFlow';
 import { TABLES as sites } from './sites';
+import { TABLES as summonFlow } from './summonFlow';
 import { TABLES as naissances } from './naissances';
 import { TABLES as delegationDuPlan } from './delegationDuPlan';
 import { TABLES as entreeEnScene } from './entreeEnScene';
@@ -170,8 +174,10 @@ function assembler() {
     engendrer.appliers,
     gages.appliers,
     gesteDArete.appliers,
+    infraction.appliers,
     initiativeDeCombat.appliers,
     innFlow.appliers,
+    rumeursFlow.appliers,
     instructionDeDestinee.appliers,
     integrite.appliers,
     ecrasement.appliers,
@@ -263,6 +269,7 @@ function assembler() {
     sites.clotures,
     siegesDuTour.clotures,
     sortDesCaptifs.clotures,
+    summonFlow.clotures,
     testsDeScene.clotures,
     tourDeCampagne.clotures,
     travailDesCompagnies.clotures,
@@ -276,7 +283,7 @@ function assembler() {
     critiques: disjointes('critiques', combatFlow.critiques),
     politiquesDeGarde: disjointes('politiquesDeGarde', combatFlow.politiquesDeGarde, corruptionFlow.politiquesDeGarde),
     reglesDeSucces: disjointes('reglesDeSucces', seaVoyageFlow.reglesDeSucces),
-    issuesDeTestEtendu: disjointes('issuesDeTestEtendu', seaActivities.issuesDeTestEtendu, reparationFlow.issuesDeTestEtendu, ecritureDeParchemin.issuesDeTestEtendu, evasionFlow.issuesDeTestEtendu),
+    issuesDeTestEtendu: disjointes('issuesDeTestEtendu', seaActivities.issuesDeTestEtendu, reparationFlow.issuesDeTestEtendu, ecritureDeParchemin.issuesDeTestEtendu, prismeDePouvoir.issuesDeTestEtendu, evasionFlow.issuesDeTestEtendu),
     tablesTirables: disjointes('tablesTirables', combatFlow.tablesTirables),
     famillesTirables: [
       ...airVoyageFlow.famillesTirables,
@@ -310,6 +317,7 @@ function assembler() {
     lancerLeSort: combatFlow.lancerLeSort,
     lancerLeSortGaranti: combatFlow.lancerLeSortGaranti,
     jouerLOccupant,
+    jouerLaColereDuTest: combatFlow.jouerLaColereDuTest,
     projeterLaBeteHorsRencontre: laBeteHorsRencontre,
     apresToucheDeManoeuvre: combatFlow.apresToucheDeManoeuvre,
     sequences: disjointes('sequences', tavernFlow.sequences, poursuiteComplexe.sequences, poursuiteParObstacles.sequences, pursuitFlow.sequences) satisfies TablesDuJeu['sequences'],

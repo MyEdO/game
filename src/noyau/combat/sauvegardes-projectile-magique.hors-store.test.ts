@@ -20,6 +20,7 @@ import type { Combatant } from '../../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../../engine/combattantDeTest.testkit';
 import { texteRedige } from '../../hote/journal.testkit';
 import { drFixe } from '../../engine/tests.testkit';
+import { PASSE } from '../laissezPasser.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -58,13 +59,13 @@ const cr = (sl: number): CastResult =>
 function castMissile(caster: Combatant, target: Combatant): string[] {
   const spell = missileSpell();
   const mres = evaluateMissile(caster, target, spell, cr(4));
-  applyCast(banc.getState, banc.setState, caster, [target], spell, mres, true, undefined, undefined);
+  applyCast(banc.getState, banc.setState, PASSE, caster, [target], spell, mres, true, undefined, undefined);
   return draineEtLit(banc.getState, texteRedige);
 }
 
 /** Aura de Dôme portée par `warden`, d'Indice `indice` (la DONNÉE du sort, op `domeWard`). */
 const dome = (indice: number): Combatant['activeEffects'] =>
-  ([{ label: 'Dôme', bonus: 0, domeWard: { radiusMeters: 4, ward: { id: 'protection', value: indice } } }] as unknown as Combatant['activeEffects']);
+  ([{ label: 'Dôme', bonus: 0, duration: { scale: 'permanent' }, domeWard: { radiusMeters: 4, ward: { id: 'protection', value: indice } } }] as unknown as Combatant['activeEffects']);
 
 describe('LDB 85 l.98 — « après chaque coup reçu » : le Projectile magique EST un coup reçu', () => {
   it('Démoniaque d’Indice 1 : la sauvegarde tombe toujours, le Dard ne retire AUCUNE Blessure', () => {

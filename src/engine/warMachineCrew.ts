@@ -25,7 +25,7 @@ export interface WarMachineCrewPenalty {
 }
 
 /** Pénalité de sous-effectif d'une machine de guerre (ADE II 8 l.233). `present` = effectif présent
- *  (headcount brut — le RAW ne pose ICI aucune exigence de Compétence, à la différence d'AA 10 l.230/MDG 12 l.442),
+ *  (headcount brut — le RAW ne pose ICI aucune exigence de Compétence, à la différence d'AA 10 l.230/MDG 12 l.444),
  *  `required` = Équipe requise (Indice de la Qualité `equipe`). PUR. */
 export function warMachineCrewPenalty(present: number, required: number): WarMachineCrewPenalty {
   if (required <= 0) return { incomplete: false, unusable: false };
@@ -49,7 +49,7 @@ export function warMachineFireWeapon(weapon: Weapon, present: number, cat: Catal
 export const equipeDeLaPiece = (piece: QualityCarrier, cat: Catalogue): number => Math.max(1, warMachineCrewRequired(piece, cat), crewedTeamIndice(piece, cat));
 
 /** Les servants d'une pièce en état d'agir (`exposedCrew`), et parmi eux ceux qui ont la Compétence de son Groupe.
- *  AA 10 l.146, l.230 ; MDG 12 l.442 */
+ *  AA 10 l.146, l.230 ; MDG 12 l.444 */
 export interface ServiceDeLaPiece {
   aptes: number;
   qualifies: number;
@@ -63,7 +63,7 @@ export function serviceDeLaPiece(poste: ShipPoste, chef: Combatant, combatants: 
 }
 
 /** `weapon` telle que la tire ce service : l'Arme d'équipe, la machine de guerre et les servants manquants. Partagé par le
- *  tir d'une pièce et la bordée. MDG 12 l.448-460 ; ADE II 08 l.233 ; DPG 27 l.7 */
+ *  tir d'une pièce et la bordée. MDG 12 l.450-462 ; ADE II 08 l.233 ; DPG 27 l.7 */
 export function armeServie(weapon: Weapon, { aptes, qualifies }: ServiceDeLaPiece, cat: Catalogue): Weapon {
   const manquants = entreeDe('siegeEngines', weapon.trappingId, cat)?.malusParServant ? equipeDeLaPiece(weapon, cat) - qualifies : 0;
   const servie = warMachineFireWeapon(crewedFireWeapon(weapon, qualifies, cat), aptes, cat);

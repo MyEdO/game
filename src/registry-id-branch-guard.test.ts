@@ -112,11 +112,6 @@ const RAW_KNOWN: Record<string, number> = {
   'src/noyau/monde/commandTeam.ts': 1,
   'src/noyau/interludeFlow.ts': 1,
   'src/noyau/verdictsDInterlude.ts': 1,
-  // Le site de `noyau/combatAuto.ts` est la comparaison au sentinel `'*'` de l'arbitre de modales (owner =
-  //  tous les sièges) dans la porte de possession `spectatorSeatOfModal` : un mot du VOCABULAIRE du
-  //  protocole de modales, jamais un id d'entité — c'est la décision « qui nomme le siège attendu »,
-  //  et elle est UNE (`ActiveModal.tsx` la lit sans la refaire, il ne compte donc aucun site).
-  'src/noyau/combatAuto.ts': 1,
   // RÉVÉLÉ (jamais neuf) par la résolution des constantes de module, L2 #1548 : `PINNED_SEL`
   // (`'__pinned__'`) est une SENTINELLE de sélection d'écran (la rangée « Épinglés », qui n'est pas une
   // affaire), jamais l'identité d'une entrée de registre — famille du `''` d'`OP_VOCABULARY`.
@@ -302,9 +297,9 @@ describe('garde-fou « branchement par identité dans du code générique » (#8
 
   it('CONTRE-ÉPREUVE : une valeur réservée se lit par sa CONSTANTE (`SELF_REF`) ; son littéral, comme un id d’entrée, est compté', () => {
     // `{op:'scheduleRespawn', ref: SELF_REF}` désigne le PORTEUR de l'op : le code lit la constante du
-    // moteur (`src/engine/ops.ts`), hors de portée du scan per-fichier. Le LITTÉRAL `'self'` n'est pas
+    // moteur (`src/engine/flowCore.ts`), hors de portée du scan per-fichier. Le LITTÉRAL `'self'` n'est pas
     // au vocabulaire exempté : le MÊME site l'écrivant en dur est compté par les DEUX gardes.
-    const vocabulaire = "import { SELF_REF } from '../engine/ops';\nfunction respawn(op: Op, actor: C) {\n  return op.ref === SELF_REF ? actor.creatureId : op.ref;\n}";
+    const vocabulaire = "import { SELF_REF } from '../engine/flowCore';\nfunction respawn(op: Op, actor: C) {\n  return op.ref === SELF_REF ? actor.creatureId : op.ref;\n}";
     expect(rules(vocabulaire)).toEqual([]);
     expect(scanRawIdEqualities('fixture.ts', vocabulaire)).toEqual([]);
 

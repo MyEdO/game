@@ -222,7 +222,7 @@ export function creatureAttacks(traits: TraitList, cat: Catalogue = catalogueDuP
     if (!trait) continue;
     for (const g of trait.grantsManeuvers ?? []) {
       const def = manoeuvreDeLInstance(g.id, inst, trait, cat);
-      if (!def || def.ecartDeTailleMin != null || def.ciblage === 'soi') continue;
+      if (!def || def.ecartDeTailleMin != null || def.ciblage === 'soi' || def.surLAttaque) continue;
       const indice = inst.value ?? 0;
       out.push({
         cle: def.id, kind: def.kind, label: traitLisible(inst, undefined, cat), bonus: indice, indice, type: inst.arg, def,

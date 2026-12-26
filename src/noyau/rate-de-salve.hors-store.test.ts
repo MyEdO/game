@@ -19,6 +19,7 @@ import type { SceneEntity } from './monde/scene';
 import { serveAtPoste } from './monde/shipPostes';
 import { lancerLeRoundDu } from './ouvertureDuTour.testkit';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
+import { PASSE } from './laissezPasser.testkit';
 
 const SOURCE = { book: 'livre-de-base', page: 1 };
 type Qualite = { id: 'arme-d-equipe' | 'salve'; value: number };
@@ -62,7 +63,7 @@ function lancer({ engin = 'orgue-de-test', restants = 4, gens = [], dehors }: { 
   g().lancerLeCombat('e', undefined, { noSurprise: true });
   lancerLeRoundDu(banc);
   banc.abandonner();
-  for (const id of EQUIPE) serveAtPoste(lu(id), poste(), g().battle!.combatants, cat());
+  for (const id of EQUIPE) serveAtPoste(PASSE, lu(id), poste(), g().battle!.combatants, cat());
   if (dehors) lu('h3').pos = { x: dehors[0], y: dehors[1] };
   if (hasSalve(engin)) poste().chambered = restants;
   donnerUnTourNeuf(banc, 'h0', { movedPreAction: false });
@@ -94,7 +95,7 @@ describe('la seconde table (AA 10 l.270-277 ; EW 19 l.97-102)', () => {
     tirer(88);
     jouer([4]);
     expect(rangees()).toEqual(['bras-principal']);
-    // Le raté lui-même, puis la rangée : 9 de Dégâts, 1 de la munition et 8 des unités. LDB 14 l.34 ; MDG 12 l.464
+    // Le raté lui-même, puis la rangée : 9 de Dégâts, 1 de la munition et 8 des unités. LDB 14 l.34 ; MDG 12 l.466
     for (const id of EQUIPE) expect(touches(id)).toEqual([{ lieu: 'brasD', degats: 18 }, { lieu: 'brasD', degats: 18 }]);
     expect(poste().item.destroyed).toBe(true);
   });

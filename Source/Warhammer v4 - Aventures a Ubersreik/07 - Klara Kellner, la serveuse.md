@@ -16,7 +16,7 @@ Un jour, lorsque Wilhelm était encore jeune, la Reine rouge a pris feu alors qu
 
 S'ils y parviennent, Wilhelm s'effondre, horrifié, consterné en réalisant ce qu'il était sur le point de faire. Il est pris de forts tremblements et refuse de parler à qui que ce soit. Au bout d'une journée environ, ces spasmes se calmeront, mais ses mains et ses yeux ne cesseront jamais de trembloter (ces mouvements convulsifs se faisant de plus en plus intenses lorsque Morrslieb, la lune du Chaos, approche de sa plénitude), et il deviendra bègue.
 
-Comme on peut s'y attendre, Wilhelm mettra un bon moment avant de pouvoir dire quoi que ce soit de cohérent. Si on tente de communiquer avec lui, il répétera souvent les mêmes mots, en jetant par dessus son épaule des regards, à la recherche de choses qui n'existent pas, sans pouvoir s'arrêter de trembler. Si on insiste, il dira se souvenir de très peu de choses concernant l'attaque, mis à part un fracas dans le noir, à l'extérieur de sa
+Comme on peut s'y attendre, Wilhelm mettra un bon moment avant de pouvoir dire quoi que ce soit de cohérent. Si on tente de communiquer avec lui, il répétera souvent les mêmes mots, en jetant par dessus son épaule des regards, à la recherche de choses qui n'existent pas, sans pouvoir s'arrêter de trembler. Si on insiste, il dira se souvenir de très peu de choses concernant l'attaque, mis à part un fracas dans le noir, à l'extérieur de sa maison, et cette sensation accablante de terreur.
 
 
 #### <span id="page-38-0"></span>**La forge**

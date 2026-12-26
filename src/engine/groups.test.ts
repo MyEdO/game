@@ -69,7 +69,7 @@ const sous = (livre: LivreDeTest = {}): Catalogue => catalogueDeTest({
     { id: 'carriere-soldat', type: 'careers', label: 'Carrière soldat', desc: 'Carrière de test.', source, class: { id: idDeFixture('classe', 'classe-martiale') }, grantGroups: groupes('soldat') },
     { id: 'carriere-martiale', type: 'careers', label: 'Carrière martiale', desc: 'Carrière de test.', source, class: { id: idDeFixture('classe', 'classe-martiale') } },
   ],
-  'gods.json': [{ id: 'dieu-du-test', type: 'gods', label: 'Dieu du test', blessings: ['benediction-de-bataille'], miracles: [], grantGroups: groupes('culte-du-test') }],
+  'gods.json': [{ id: 'dieu-du-test', type: 'gods', label: 'Dieu du test', blessings: ['benediction-de-bataille'], miracles: [], associatedSkills: ['priere'], grantGroups: groupes('culte-du-test') }],
   'domains.json': [{ id: 'domaine-du-test', type: 'domains', label: 'Domaine du test', grantGroups: groupes('groupe-du-domaine') }],
   'talents.json': [
     talent('talent-beni', { specsSource: 'cultBlessings', grantSpecGroups: true }),
@@ -194,7 +194,7 @@ describe('Groupes du Tableau des Obsessions portés par le moteur (EDOC 12 l.180
     expect(groupesDe({ groups: ['race-a'], mutations: [] }, cat)).toEqual(['race-a']);
   });
 
-  it('Cavalerie : le combattant monté (AA 04 l.204)', () => {
+  it('Cavalerie : le combattant monté (AA 04 l.205)', () => {
     expect(groupesDe({ mountId: 'monture' }, cat)).toEqual(['cavalerie']);
   });
 

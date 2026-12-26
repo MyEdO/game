@@ -6,6 +6,7 @@
  * d'une autre compagnie à jouer (`fenetreChoisir('ecranDuLieu', 'jouer', …)`, #5474) ; la prise d'une offre
  * d'établissement et le Marchandage de celle qui le déclare (`negoce`, Lustria 86 l.40).
  */
+import { offresParCible, type EtatDesCibles } from './cibleDesignee';
 import type { IdDEtablissement, IdDeLieu } from '../lib/idDeLieu';
 import type { Get, Set } from './flowTypes';
 import { memeCleDObjectif, type Jeu } from './etat';
@@ -23,15 +24,19 @@ import {
   positionDuGroupe,
   refusDeLaCompagnieDeLOp,
   refusDeLaTenue,
+  refusDuLieuOccupe,
   refusEnRoute,
+  seJoueAilleurs,
 } from './compagnies';
 import { lieuAffame } from './etatsDesLieux';
 import type { IdDeCompagnie } from './designations';
 import type { RaisonDuRefus } from '../engine/journal';
 import { controlerALEntree } from './controleDeCargaison';
+import { avecLeSiteVu } from './rumeurs';
 import { quitterLeTravail } from './travailDesCompagnies';
 import { jouerLaCompagnie, refusDEntretienDu } from './partyFlow';
 import { declinerLaProposition, quitterLaCompagnie, rejoindreLaCompagnie, repondreALAffiche, seDirePret } from './compagnieRejointe';
+import { entreeDansLaScene } from './sortiesDeLaScene';
 import {
   lieuDuGroupe,
   refusDuNoeud,
@@ -45,12 +50,13 @@ import {
   type WorldMap,
 } from './worldMap';
 import { sceneDuRegistre } from './monde/registreDesScenes';
-import { conditionCtxDe, porteursDeLaCotisation } from './bourseFlow';
+import { conditionCtxDe, membresDeLaCotisation } from './bourseFlow';
 import { enFonction } from '../engine/croissances';
 import { tenantDe } from '../engine/factions';
 import { refuserGeste } from './refusVisible';
 import { refusDeDecisionDeGroupe } from './netOwnership';
 import { fenetreDuJeu } from './combatAuto';
+import { surfaceTientLaMain } from './modalArbiter';
 import type { CorpsDesChoix } from './choixDesFenetres';
 import { garanti } from '../lib/garanti';
 import { poserEnjeu, reecrireFlow, refusDAcces, walkFlow } from '../engine/flowCore';
@@ -58,6 +64,7 @@ import type { OffreDEtablissement } from '../data/schemas/grammaire/offre';
 import { exigeLInterlude } from '../data/schemas/grammaire/mecanique';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
 import { conclureLaPrise, nomDeLOffreVisee, offreAuNegoce, refusDeLOffre, type PriseDOffre } from './interactionsDExploration';
+import { acheterLaRumeur, cederLaRumeur, payerDUneFaveur } from './passageDesRumeurs';
 import { OCCUPER_LE_TOUR, refusDOrdonner } from './tourDeCampagne';
 import { MARCHANDAGE, type SensDuPrix } from '../engine/bargain';
 import { estJete } from '../engine/tests';
@@ -65,7 +72,7 @@ import { fromBrass, type Money } from '../engine/money';
 import type { Applique } from '../engine/faits';
 import type { PlayerText } from '../i18n/playerText';
 import { ouvrirLeLot, type EtatDeLEtal, type RenduDuLot, type TirerAuLot } from './etalLotFlow';
-import { ouvrirLEtape, testeurDOffice } from './rollSeam';
+import { testeurDOffice } from './rollSeam';
 import { combatStakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import {
   appliqueDuChoixDeNegoce,
@@ -76,6 +83,7 @@ import {
   issueDuNegoce,
   entreesDuPrixTelQuel,
   oppositionDuMarchand,
+  ouvrirLeChoixDeNegoce,
   porteurDuChoix,
   refusDuNegoce,
   sansMarchander,
@@ -101,9 +109,11 @@ import { niveauxEffectifs } from './entreprises';
 import { lieuxDesMandats, offresDesMandats, type EtatDesMandats } from './mandats';
 
 /** Le groupe arrive au lieu `to` au bout d'un trajet ou d'un naufrage : l'état après l'op `deplacerCompagnie` qui l'y
- *  pose (`apresLeDeplacement`), son écran tient la main, et sa cargaison y entre (`controlerALEntree`). */
+ *  pose (`apresLeDeplacement`), son écran tient la main, le site qui s'y cache lui reste connu (`avecLeSiteVu`), et sa
+ *  cargaison y entre (`controlerALEntree`). */
 export function arriverAuLieu(get: Get, set: Set, to: MapPlace): void {
   set({ ...apresLeDeplacement({ op: 'deplacerCompagnie', vers: { lieu: { id: to.id } } }, get()), lieuOuvert: true });
+  set((s: Jeu) => ({ rumeurs: avecLeSiteVu(s, s.compagnieDuGroupe, to.id) }));
   controlerALEntree(get, set);
 }
 
@@ -140,7 +150,7 @@ function apresLeDeplacement(o: OpDeDeplacement, s: EtatDuDeplacement): Pick<Jeu,
   return { ...apres, lieuOuvert: positionDuGroupe(s) === null || lieuOuvert, enSceneDepuis };
 }
 
-/** Joue l'op `o` sur l'état de la partie ; le groupe qui y gagne un lieu, par elle ou emmené par sa compagnie employeur, y
+/** Joue l'op `o` sur l'état de la partie ; qui gagne un lieu garde en mémoire le site qui s'y cache (`avecLeSiteVu`) ; le groupe qui y gagne un lieu, par elle ou emmené par sa compagnie employeur, y
  *  entre avec sa cargaison (`controlerALEntree`). */
 export function jouerLeDeplacement(get: Get, set: Set, o: OpDeDeplacement): [] {
   if (refusDuDeplacement(o, get()) !== null) return [];
@@ -149,12 +159,15 @@ export function jouerLeDeplacement(get: Get, set: Set, o: OpDeDeplacement): [] {
   set(apresLeDeplacement(o, get()));
   const s = get();
   const emmeneLeGroupe = compagnie === s.compagnieDuGroupe || compagnie === employeurDuGroupe(s)?.id;
+  for (const c of o.vers === null ? [] : [compagnie, ...(emmeneLeGroupe && compagnie !== s.compagnieDuGroupe ? [s.compagnieDuGroupe] : [])]) {
+    set((etat: Jeu) => ({ rumeurs: avecLeSiteVu(etat, c, refDeLieuDe(o.vers!).lieu) }));
+  }
   if (o.vers !== null && emmeneLeGroupe && positionDuGroupe(s)?.lieu === refDeLieuDe(o.vers).lieu) controlerALEntree(get, set);
   return [];
 }
 
 /** Ce que lisent les services du lieu : la place des compagnies, et les mandats qu'un tableau d'annonces affiche. */
-type EtatDesServices = EtatDuLieuDuGroupe & EtatDesMandats & Partial<CatalogueDeLaPartie>;
+type EtatDesServices = EtatDuLieuDuGroupe & EtatDesMandats & EtatDesCibles & Pick<Jeu, 'interlude'>;
 
 /** Les services du lieu où se tient la compagnie `compagnie`, par défaut celle du groupe (`placeServices`, à l'offre de
  *  repos de la scène du lieu) ; aucun hors de tout lieu. */
@@ -162,15 +175,19 @@ export function servicesDuLieu(s: EtatDesServices & Partial<Pick<Jeu, 'entrepris
   const ici = lieuDuGroupe(s, compagnie);
   return ici ? placeServices(ici, sceneDuRegistre(ici.scene.id), catalogueDu(s), {
     niveauxEffectifs: niveauxEffectifs({ ...s, entreprises: s.entreprises ?? {} }), affiches: () => offresDesMandats(s, ici.id, compagnie ?? s.compagnieDuGroupe),
+    parCible: (offre) => offresParCible(s, ici.id, offre),
   }) : [];
 }
 
-/** La raison de la fermeture du service `svc` du lieu à la compagnie `compagnie`, par défaut celle du groupe : elle assiège ce lieu
- *  (`Compagnie.assiege`), ou, d'une auberge, il est affamé (`lieuAffame`) ; établissement
+/** La raison de la fermeture du service `svc` du lieu à la compagnie `compagnie`, par défaut celle du groupe : lieu qu'une
+ *  autre bande joue (`refusDuLieuOccupe`) ; elle assiège ce lieu (`Compagnie.assiege`), ou, d'une auberge, il est affamé
+ *  (`lieuAffame`) ; établissement
  *  vacant (`enFonction`), échoppe (`merchantArchetype`) tenue par une faction (`tenantDe`) sans compagnie qui la tienne
  *  au lieu (`compagnieQuiTientLeNoeud`), puis son accès réservé (`refusDAcces`), sous la `conditionCtxDe` de la
  *  compagnie ; `null` : il lui est ouvert. MyEdO/game#7708 ; MyEdO/game#5214 ; Lustria 86 l.30 ; MyEdO/game#7129 */
 export function refusDuService(s: Jeu, svc: ResolvedPlaceService, compagnie?: IdDeCompagnie): RaisonDuRefus | null {
+  const occupe = refusDuLieuOccupe(s, compagnie ?? s.compagnieDuGroupe);
+  if (occupe) return occupe;
   const ctx = conditionCtxDe(s, compagnie);
   const ici = lieuDuGroupe(s, compagnie);
   const c = compagnieParId(s, compagnie ?? s.compagnieDuGroupe);
@@ -202,10 +219,10 @@ export function echoppesDuLieu(s: EtatDesServices, compagnie?: IdDeCompagnie): E
   return servicesDuLieu(s, compagnie).filter((svc): svc is Echoppe => svc.merchantArchetype !== undefined);
 }
 
-/** Les établissements d'hébergement du lieu où se tient le groupe : où `ouvrirLeRepos` et `recueillirLesRumeurs` (l'offre
+/** Les établissements d'hébergement du lieu où se tient la compagnie `compagnie`, par défaut celle du groupe : où `ouvrirLeRepos` et `recueillirLesRumeurs` (l'offre
  *  `informations`) se jouent. */
-export function hebergementsDuLieu(s: EtatDesServices): ServiceDHebergement[] {
-  return servicesDuLieu(s).filter((svc): svc is ServiceDHebergement => svc.category === 'auberge');
+export function hebergementsDuLieu(s: EtatDesServices, compagnie?: IdDeCompagnie): ServiceDHebergement[] {
+  return servicesDuLieu(s, compagnie).filter((svc): svc is ServiceDHebergement => svc.category === 'auberge');
 }
 
 /** Un point d'intérêt du plan du lieu qui mène à une scène, nommé. */
@@ -224,23 +241,24 @@ export function entreesDuLieu(s: EtatDesServices): EntreeDuLieu[] {
 /** Refus d'un choix de l'écran du lieu tant qu'une autre fenêtre tient la main : la raison, ou `null`. */
 const refusHorsDeLEcran = (s: Jeu): RaisonDuRefus | null => (fenetreDuJeu(s)?.cle === 'ecranDuLieu' ? null : { motif: 'ecranDuLieuFerme' });
 
-/** Raison du refus de JOUER la compagnie `compagnie` : hors de l'écran du lieu (`refusHorsDeLEcran`), compagnie tenue par l'IA (`refusDeLaTenue`) ou par un autre siège que celui du monde
- *  (`siegeDeLaCompagnie`), entretien dû (`refusDEntretienDu`), compagnie à aucun lieu de la carte ; `null` si elle se
+/** Raison du refus de JOUER la compagnie `compagnie` : hors de l'écran du lieu (`refusHorsDeLEcran`), compagnie tenue par l'IA (`refusDeLaTenue`) ou par un autre joueur (`seJoueAilleurs`,
+ *  `siegeDeLaCompagnie`), entretien dû (`refusDEntretienDu`), compagnie à aucun lieu de la carte ; `null` si elle se
  *  joue. MyEdO/game#5474 ; MyEdO/game#5214 ; MyEdO/game#5221 */
 export function refusDeJouerLaCompagnie(s: Jeu, compagnie: IdDeCompagnie): RaisonDuRefus | null {
   const c = compagnieParId(s, compagnie);
   const siege = siegeDeLaCompagnie(s, compagnie);
   return refusHorsDeLEcran(s)
     ?? refusDeLaTenue(compagnieTenante(s, compagnie))
+    ?? (seJoueAilleurs(s, compagnie) ? { motif: 'compagnieDUnJoueur' } : null)
     ?? (siege === worldSeat(s) ? null : { motif: 'compagnieDUnSiege', compagnie: dataLabel(c?.label, compagnie), siege: nomDuSiege(s.net, siege) })
     ?? refusDEntretienDu(s)
     ?? (c?.position ? null : { motif: 'compagnieHorsDesLieux', compagnie: dataLabel(c?.label, compagnie) });
 }
 
-/** Refus d'entrer au point d'intérêt `poi` du lieu : la raison, ou `null`. Hors de l'écran du lieu, ou vers une scène
- *  absente du registre. */
+/** Refus d'entrer au point d'intérêt `poi` du lieu : la raison, ou `null`. Hors de l'écran du lieu, au lieu
+ *  qu'une autre bande joue (`refusDuLieuOccupe`), ou vers une scène absente du registre. */
 export function refusDEntrerAuPoint(s: Jeu, poi: EntreeDuLieu): RaisonDuRefus | null {
-  return refusHorsDeLEcran(s) ?? (sceneDuRegistre(poi.sceneId.id) ? null : { motif: 'pointSansScene', lieu: dataLabel(poi.label) });
+  return refusHorsDeLEcran(s) ?? refusDuLieuOccupe(s, s.compagnieDuGroupe) ?? (sceneDuRegistre(poi.sceneId.id) ? null : { motif: 'pointSansScene', lieu: dataLabel(poi.label) });
 }
 
 /** L'offre `offre` ouvre-t-elle l'écran `boutique` de son établissement : un effet `ouvrirLEtablissement` à l'écran
@@ -347,6 +365,10 @@ export const lieuxDesContrats = (s: Jeu & Partial<CatalogueDeLaPartie>): readonl
 export const lieuxDeLObjet = (s: Pick<Jeu, 'worldMap'> & Partial<CatalogueDeLaPartie>, objet: string): readonly IdDeLieu[] =>
   (s.worldMap ? lieuxDesOffres(s.worldMap)(catalogueDu(s)).objets.get(objet) ?? [] : []);
 
+/** Les ids des objectifs que pose une offre `exclusif` déclarée de la carte `carte`, sous le catalogue. MyEdO/game#7025 */
+export const objectifsExclusifs = memoParIdentite((carte: WorldMap) => memoParIdentite((cat: Catalogue): ReadonlySet<string> =>
+  new Set(carte.places.flatMap((p) => placeServices(p, undefined, cat).flatMap((e) => e.offres.filter((o) => o.exclusif).flatMap((o) => [...objectifsDeLOffre(o, cat)]))))));
+
 /** Une offre ouverte à une compagnie, à son lieu et son établissement. */
 interface OffreOuverte { lieu: IdDeLieu; etablissement: ResolvedPlaceService; offre: OffreDEtablissement }
 
@@ -364,17 +386,21 @@ function offresOuvertes(s: Jeu, lieu: IdDeLieu, compagnie: IdDeCompagnie | undef
  *  `contrat-offert`, le but `servir` et sa prise. PUR. MyEdO/game#7018 */
 export const contratsOuverts = (s: Jeu & Partial<CatalogueDeLaPartie>, lieu: IdDeLieu, compagnie?: IdDeCompagnie): OffreOuverte[] => offresOuvertes(s, lieu, compagnie, (offre) => estUnContrat(offre, catalogueDu(s)));
 
+/** La clé d'un contrat ouvert `c` dans la mémoire du groupe (`Jeu.contratsOffertsAuGroupe`). PUR. */
+export const cleDuContrat = (c: OffreOuverte): Jeu['contratsOffertsAuGroupe'][number] => ({ lieu: c.lieu, etablissement: c.etablissement.id, offre: c.offre.id });
+
 /** Les offres ouvertes au lieu `lieu` à la compagnie `compagnie` (`offresOuvertes`) qui donnent un des objets `objets`
  *  (`objetsDeLOffre`). Lu par le but `servir` et sa prise. PUR. MyEdO/game#7312 */
 export const offresDesObjets = (s: Jeu, lieu: IdDeLieu, compagnie: IdDeCompagnie, objets: readonly string[]): OffreOuverte[] =>
   offresOuvertes(s, lieu, compagnie, (offre) => [...objetsDeLOffre(offre)].some((id) => objets.includes(id)));
 
 /** L'offre `offre` est-elle tenue : un objectif que pose son Flow (`objectifsDeLOffre`) est dans la pile, à tout porteur
- *  pour l'offre `exclusif`, sinon au porteur de la prise par `preneur` (`porteurDuFlow`), par défaut le groupe. PUR.
+ *  pour l'offre `exclusif`, qu'une autre bande peut aussi tenir hors de la partie (`Jeu.exclusifsTenus`), sinon au porteur de la prise par `preneur` (`porteurDuFlow`), par défaut le groupe. PUR.
  *  MyEdO/game#7017 ; MyEdO/game#7025 */
 export function offreTenue(s: Jeu & Partial<CatalogueDeLaPartie>, offre: OffreDEtablissement, preneur?: Combatant): boolean {
   const ids = objectifsDeLOffre(offre, catalogueDu(s));
   const porteur = porteurDuFlow(s, preneur?.id);
+  if (offre.exclusif && s.exclusifsTenus.some((id) => ids.has(id))) return true;
   return s.objectives.some((o) => ids.has(o.id) && (offre.exclusif || memeCleDObjectif(o, { id: o.id, ...(porteur ? { porteur } : {}) })));
 }
 
@@ -388,10 +414,14 @@ function tenantDuBien(s: Jeu & Partial<CatalogueDeLaPartie>, svc: ResolvedPlaceS
   return tenant && 'heros' in tenant ? tenant.heros.id : undefined;
 }
 
+/** Les membres vivants de la compagnie `compagnie`, par défaut celle du groupe, qui peuvent prendre une offre. */
+const preneursDe = (s: Jeu, compagnie: IdDeCompagnie | undefined): Combatant[] =>
+  membresDeLaCotisation(s, compagnie === undefined ? undefined : { compagnie }).filter((h) => !h.dead);
+
 /** Pourquoi l'offre `offreId` de l'établissement `etablissement` du lieu où se tient la compagnie `compagnie` (par défaut
  *  celle du groupe) ne se prend pas, quelle que soit la fenêtre, à la variation `pct` de son Marchandage
  *  (`offreAuNegoce`), dans l'ordre : l'établissement absent du lieu (`servicesDuLieu`) ou fermé (`refusDuService`),
- *  le tenant du bien d'un héros absent de la compagnie (`tenantDuBien`),
+ *  le preneur désigné de l'offre (`OffreOfferte.preneur`) ou le tenant du bien d'un héros (`tenantDuBien`) absent de la compagnie,
  *  l'offre absente de ses offres ou tenue (`offreTenue`, prise par ce tenant, sinon par son premier membre vivant, le
  *  référent de `conclureLaPrise`), puis, quand elle prend le tour de la compagnie, le refus de l'y occuper
  *  (`refusDOrdonner`, `OCCUPER_LE_TOUR`), et le refus de l'offre (`refusDeLOffre`) ; `null` : elle se prend.
@@ -404,8 +434,8 @@ export function refusDeLOffreDuService(s: Jeu & Partial<CatalogueDeLaPartie>, et
   const ferme = refusDuService(s, svc, compagnie);
   if (ferme) return ferme;
   const offre = svc.offres.find((o) => o.id === offreId);
-  const vivants = porteursDeLaCotisation(s, compagnie === undefined ? undefined : { compagnie }).filter((h) => !h.dead);
-  const tenant = tenantDuBien(s, svc, compagnie);
+  const vivants = preneursDe(s, compagnie);
+  const tenant = offre?.preneur ?? tenantDuBien(s, svc, compagnie);
   if (tenant !== undefined && !vivants.some((h) => h.id === tenant)) return { motif: 'tenantAbsent', qui: dataLabel(svc.label) };
   const preneur = tenant !== undefined ? vivants.find((h) => h.id === tenant) : compagnie === undefined ? undefined : vivants[0];
   if (!offre || offreTenue(s, offre, preneur)) return { motif: 'offreAbsente', action: nomDeLOffreVisee(svc.offres, offreId) };
@@ -421,17 +451,21 @@ const estUnAchatDInterlude = (s: Jeu, etablissement: string, offreId: string): b
   && (echoppesAchetables(s).some((e) => e.echoppe.id === etablissement && e.offre.id === offreId)
     || offresDInterlude(s).some((e) => e.etablissement.id === etablissement && e.offre.id === offreId));
 
+/** Pourquoi la compagnie `compagnie` ne prend pas l'offre `offreId` de `etablissement`, quelle que soit la fenêtre : le refus de
+ *  l'offre (`refusDeLOffreDuService`), puis aucun vivant pour la prendre (`preneursDe`) ; `null` : elle se prend. PUR. */
+export const refusDeLaPrise = (s: Jeu, etablissement: string, offreId: string, compagnie?: IdDeCompagnie): RaisonDuRefus | null =>
+  refusDeLOffreDuService(s, etablissement, offreId, compagnie) ?? (preneursDe(s, compagnie).length ? null : { motif: 'groupeVide' });
+
 /** Pourquoi le verbe `prendreLOffre` ne prend pas l'offre `offreId` de l'établissement `etablissement` pour la compagnie
- *  `compagnie`, dans l'ordre : une autre fenêtre que l'écran du lieu tient la main, hors achat d'interlude
+ *  `compagnie`, dans l'ordre : une autre surface que l'écran du lieu tient la main (`surfaceTientLaMain`), hors achat d'interlude
  *  (`estUnAchatDInterlude`), le combat, la décision de groupe d'un achat d'interlude (`refusDeDecisionDeGroupe`), puis le
- *  refus de l'offre (`refusDeLOffreDuService`) ; `null` : elle se prend. Verdict UNIQUE du verbe et de son geste
+ *  refus de la prise (`refusDeLaPrise`) ; `null` : elle se prend. Verdict UNIQUE du verbe et de son geste
  *  (`lieuEnVue`). PUR. */
 export function refusDePrendreLOffre(s: Jeu, etablissement: string, offreId: string, compagnie?: IdDeCompagnie): RaisonDuRefus | null {
-  const fenetre = fenetreDuJeu(s);
   const achatDInterlude = estUnAchatDInterlude(s, etablissement, offreId);
-  if (fenetre && fenetre.cle !== 'ecranDuLieu' && !achatDInterlude) return { motif: 'mainTenue' };
+  if (!achatDInterlude && surfaceTientLaMain(s, 'ecranDuLieu')) return { motif: 'mainTenue' };
   if (s.battle || s.mode !== 'exploration') return { motif: 'actionDExploration' };
-  return (achatDInterlude ? refusDeDecisionDeGroupe(s) : null) ?? refusDeLOffreDuService(s, etablissement, offreId, compagnie);
+  return (achatDInterlude ? refusDeDecisionDeGroupe(s) : null) ?? refusDeLaPrise(s, etablissement, offreId, compagnie);
 }
 
 /** L'identité de la prise d'une offre d'établissement, que l'étape de son Marchandage porte et que sa conclusion
@@ -440,11 +474,11 @@ export interface IdentiteDeLaPrise { etablissement: string; offre: string; compa
 
 /** La prise de l'offre `id.offre` de l'établissement `id.etablissement` pour la compagnie `id.compagnie`, résolue sur
  *  l'état `s`, que `refusDeLOffreDuService` a laissée passer : l'offre, son Flow tourné vers l'établissement
- *  (`avecLEtablissement`), le nom de l'établissement, le libellé de l'offre et, au bien d'un héros, son tenant qui la prend. */
+ *  (`avecLEtablissement`), le nom de l'établissement, le libellé de l'offre et son preneur désigné, ou au bien d'un héros son tenant, qui la prend. */
 function priseDuService(s: Jeu & Partial<CatalogueDeLaPartie>, id: IdentiteDeLaPrise): PriseDOffre & { offre: OffreDEtablissement } {
   const svc = garanti(servicesDuLieu(s, id.compagnie).find((x) => x.id === id.etablissement), id.etablissement, 'établissement du lieu');
   const offre = garanti(svc.offres.find((o) => o.id === id.offre), id.offre, 'offre de l’établissement');
-  const tenant = tenantDuBien(s, svc, id.compagnie);
+  const tenant = offre.preneur ?? tenantDuBien(s, svc, id.compagnie);
   return {
     offre, flow: avecLEtablissement(offre.flow, lieuDeLaPrise(s, id.compagnie), svc, catalogueDu(s), id.compagnie), nom: svc.label, libelle: libelleDAction(offre), clotures: [],
     ...(id.compagnie === undefined ? {} : { compagnie: id.compagnie }), ...(tenant === undefined ? {} : { preneur: { heroId: tenant } }),
@@ -512,7 +546,7 @@ function conclureAuNegoce(get: Get, set: Set, id: IdentiteDeLaPrise, sens: SensD
 
 /** Les héros de la compagnie qui prend la prise `id`, qui peuvent la marchander. Lustria 86 l.52 */
 const marchandeursDe = (s: Jeu, id: IdentiteDeLaPrise): Combatant[] =>
-  porteursDeLaCotisation(s, id.compagnie === undefined ? undefined : { compagnie: id.compagnie });
+  membresDeLaCotisation(s, id.compagnie === undefined ? undefined : { compagnie: id.compagnie });
 
 /** L'étape de Marchandage dans le sens `sens`, sur la prise et l'opposition de `meta`, que le marchandeur `porteur` a
  *  choisie ; annulée, rien n'est acheté, et la vente se conclut au prix écrit (`etapeDeConclusion`). MDG 15 l.385 */
@@ -537,7 +571,7 @@ export function devisMarchandeDuLieu(s: Jeu & Partial<CatalogueDeLaPartie>, step
 /** Prend l'offre d'établissement de la prise `id` : sans `negoce`, au prix écrit (`conclureLaPrise`) ; sans marchandeur
  *  parmi les héros de la compagnie qui la prend, au prix écrit, dit ; sinon par les dés d'un marchand de MDG
  *  (`genererLOffreDuLieu`). Lustria 86 l.40, l.52 */
-function prendreLOffreDuService(get: Get, set: Set, id: IdentiteDeLaPrise): void {
+export function prendreLOffreDuService(get: Get, set: Set, id: IdentiteDeLaPrise): void {
   const prise = priseDuService(get(), id);
   const sens = prise.offre.negoce;
   if (!sens) return conclureLaPrise(get, set, prise, 0);
@@ -564,13 +598,14 @@ function genererLOffreDuLieu(s: EtatDeLEtal, { etablissement, offre, compagnie }
   return { poser: (get, set) => ouvrirLeNegoceDeLaPrise(get, set, id, sens, { merchantNegotiator: negociateur, opposed: oppositionDuMarchand(jet, label) }) };
 }
 
+/** Ouvre le choix de négoce de la prise `id` (`ouvrirLeChoixDeNegoce`), dans le sens `sens`. MyEdO/game#7103 */
 function ouvrirLeNegoceDeLaPrise(get: Get, set: Set, id: IdentiteDeLaPrise, sens: SensDuPrix, opposition: CascadeStepMeta): void {
   const prise = priseDuService(get(), id);
   const marchandeur = garanti(marchandeurDeLaPrise(get(), id), id.offre, 'marchandeur de la prise');
   const issue = sansMarchander(marchandeur);
   const decision = decisionDeLaPrise(get(), id, sens, issue);
   const plein = garanti(decision.refus ? undefined : decision, id.offre, 'prise au prix écrit');
-  ouvrirLEtape(get, set, sens === 'achat'
+  ouvrirLeChoixDeNegoce(get, set, sens === 'achat'
     ? etapeDAchat(OFFRE_ACHAT_CHOIX, marchandeur, { ...id, ...opposition }, plein)
     : etapeDeConclusion(get(), OFFRE_VENTE_CHOIX, { ...id }, issue, plein, opposition), prise.libelle);
 }
@@ -622,7 +657,7 @@ export const TABLES = {
 
 /** Entre au point d'intérêt du lieu : l'écran se ferme sur la scène où il mène ; ou joue une autre compagnie
  *  (`jouerLaCompagnie`), l'écran ouvert sur son lieu ; ou part avec une compagnie du lieu, de lui-même ou en réponse à son affiche, qu'il peut décliner, se dit prêt à partir, et la quitte
- *  (`compagnieRejointe.ts`). */
+ *  (`compagnieRejointe.ts`) ; ou achète et cède une rumeur (`passageDesRumeurs.ts`). */
 export function choixDuLieu(get: Get, set: Set) {
   return {
     ecranDuLieu: {
@@ -637,18 +672,25 @@ export function choixDuLieu(get: Get, set: Set) {
       refuser: (affiche) => declinerLaProposition(get, set, affiche),
       offrir: (pret) => seDirePret(set, pret),
       quitter: (compagnie) => quitterLaCompagnie(get, set, compagnie),
+      acheterLaRumeur: (compagnie) => acheterLaRumeur(get, set, compagnie),
+      payerDUneFaveur: (compagnie, heros) => payerDUneFaveur(get, set, compagnie, heros),
+      cederLaRumeur: (rumeur) => cederLaRumeur(get, set, rumeur),
     },
   } satisfies Partial<CorpsDesChoix>;
 }
 
-/** « Explorer » : l'écran se ferme sur la scène du lieu, où le groupe entre s'il n'y est pas, ou se tient de nouveau. */
+/** « Explorer » : l'écran se ferme sur la scène du lieu, où le groupe entre s'il n'y est pas, au point que son lieu nomme
+ *  (`MapPlace.entry`), sinon du côté d'où il vient (`entreeDansLaScene`), ou se tient de nouveau. */
 export function sortiesDuLieu(get: Get, set: Set) {
   return {
     ecranDuLieu: () => {
+      const { scene } = get();
       const ici = lieuDuGroupe(get());
-      const resteIci = !!ici && get().scene?.id === ici.scene.id;
+      const resteIci = !!ici && scene?.id === ici.scene.id;
       set({ lieuOuvert: false, ...(resteIci ? { enSceneDepuis: get().enSceneDepuis ?? get().gameTime } : {}) });
-      if (ici && !resteIci) get().quitterLaScene(ici.scene.id, ici.entry);
+      if (!ici || resteIci) return;
+      const cible = ici.entry === undefined ? sceneDuRegistre(ici.scene.id) : undefined;
+      get().quitterLaScene(ici.scene.id, ici.entry, cible && entreeDansLaScene(get(), cible));
     },
   } satisfies Partial<SortiesDeFenetre>;
 }

@@ -126,13 +126,13 @@ describe('#5474 — un membre d’une compagnie porte les Groupes de sa faction'
     expect(groupesDe(heros('b1'))).toContain(GROUPE_DE_LA_CONFRERIE);
   });
 
-  it('un héros placé est membre par sa compagnie seule, sa propre faction ignorée ; un PNJ, par la sienne', () => {
+  it('un héros placé est membre par sa compagnie, sa propre faction ignorée tant qu’elle en a une ; un PNJ, par la sienne', () => {
     jouer(changerDeFaction(CONFRERIE));
     const ligueur = { ...heros('b1'), faction: LIGUE };
     expect(factionDuMembre(g(), ligueur)).toBe(CONFRERIE);
     expect(groupesDe(ligueur)).toContain(GROUPE_DE_LA_CONFRERIE);
     jouer(changerDeFaction(null));
-    expect(factionDuMembre(g(), ligueur)).toBeUndefined();
+    expect([factionDuMembre(g(), ligueur), factionDuMembre(g(), heros('b1'))]).toEqual([LIGUE, undefined]);
     expect(factionDuMembre(g(), combattantDeTest({ id: 'pnj', faction: LIGUE }))).toBe(LIGUE);
   });
 });

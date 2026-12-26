@@ -36,8 +36,8 @@ import type {
 } from './types';
 
 /** La durée d'un fait posé (État, effet) : Rounds, horloge (minutes), annonce d'une pose récurrente (pions par
- *  Round), ou la rencontre. */
-export type DureeDuFait = { rounds: number } | { minutes: number } | { parRound: number } | { rencontre: true };
+ *  Round), la rencontre, ou un nombre de Pénitences achevées. */
+export type DureeDuFait = { rounds: number } | { minutes: number } | { parRound: number } | { rencontre: true } | { penitences: number };
 
 /** Atténuation d'une perte de Blessures hors coup d'arme : `sans`, ou ce que la perte a déduit. */
 export type MitigationDesBlessures = 'sans' | { pa: 'touches' | 'ignores'; be: 'deduit' | 'ignore' };
@@ -244,7 +244,7 @@ export interface FaitDEquipage extends FaitSurUneCible {
   raison: RaisonDEquipage;
   /** Marins entrés (+) ou sortis (−) ; pour `engage`, les recueillis passés à la paie normale. */
   valeur: number;
-  /** Espaces d'Équipage occupés à bord après le fait, héros compris, comptés contre `nominal`. MDG 12 l.21-35 */
+  /** Espaces d'Équipage occupés à bord après le fait, héros compris, comptés contre `nominal`. MDG 12 l.21-37 */
   effectif: number;
   /** La Caractéristique Équipage du navire. */
   nominal: number;
@@ -256,7 +256,7 @@ export interface FaitDEquipage extends FaitSurUneCible {
   jusqua?: number;
 }
 
-/** Une Amélioration navale (`navalTraits`) installée sur le navire. MDG 12 l.197 */
+/** Une Amélioration navale (`navalTraits`) installée sur le navire. MDG 12 l.199 */
 export interface FaitDAmelioration extends FaitSurUneCible {
   genre: 'amelioration';
   /** L'Amélioration installée, entrée de `navalTraits`. */
@@ -286,12 +286,14 @@ export interface FaitDeDesignation extends FaitSurUneCible {
 export type Acquis =
   | { quoi: 'caracteristique'; caracteristique: { id: CharKey } }
   | { quoi: 'competence'; competence: RefDesignee }
-  | { quoi: 'talent'; talent: RefDesignee; sortsMineurs?: number }
+  | { quoi: 'talent'; talent: RefDesignee; sortsOfferts?: number }
   | { quoi: 'talentQuitte'; talent: RefDesignee; sortsPerdus?: number }
   | { quoi: 'sort'; sort: RefDesignee; remise?: number; inclus?: true }
   | { quoi: 'main' }
   | { quoi: 'maitrise'; objet: ObjetTenu }
   | { quoi: 'carriere'; carriere: Designe; niveau: number }
+  /** Le Niveau reconnu en jeu, à prendre (`passagesOuverts`). MyEdO/game#7827 */
+  | { quoi: 'passage'; carriere: Designe; niveau: number }
   | { quoi: 'palier'; objet: ObjetTenu; palier: PlayerText };
 
 /** Une progression acquise par la cible, hors de sa carrière quand `horsCarriere`. */
@@ -628,8 +630,11 @@ export type FaitAvecLigne = FaitDeBlessures | FaitDAvantage | FaitDEtat | FaitDe
 
 export type FaitApplique = FaitAvecLigne | FaitDeLocalisation | FaitDePrix;
 
+/** Un bien entré ou sorti : un objet ou de l'argent. */
+export const estUnBien = (f: FaitApplique): f is FaitDePossession | FaitDArgent => f.genre === 'possession' || f.genre === 'argent';
+
 /** Un bien entré : un objet reçu ou de l'argent gagné. */
-export const estUnGain = (f: FaitApplique): f is FaitDePossession | FaitDArgent => (f.genre === 'possession' || f.genre === 'argent') && f.valeur > 0;
+export const estUnGain = (f: FaitApplique): f is FaitDePossession | FaitDArgent => estUnBien(f) && f.valeur > 0;
 
 /** Les biens entrés de `faits` (`estUnGain`), sommés par cible et par objet, dans l'ordre où chacun est entré d'abord. */
 export function gainsSommes(faits: readonly FaitApplique[]): (FaitDePossession | FaitDArgent)[] {

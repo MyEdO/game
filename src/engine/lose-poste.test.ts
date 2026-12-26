@@ -20,7 +20,7 @@ const sailor = (id: string, over: Partial<Combatant> = {}): Combatant => (blessu
   armour: { corps: 0 }, wounds: blessuresDeBase(13), advantage: elanFixe(0), ...over,
 })) as unknown as Combatant;
 
-/** Un engin de fixture par famille, et un sans famille. MDG 12 l.381, l.385, l.393 */
+/** Un engin de fixture par famille, et un sans famille. MDG 12 l.383, l.387, l.395 */
 const source = { book: 'livre-de-base', page: 1 } as const;
 const GROUPE = idDeFixtureSousCatalogue('weaponGroup', 'groupe-de-siege', undefined, catalogueDeTest({}));
 const engin = (id: string, label: string, famille?: 'canon' | 'pierrier') => ({

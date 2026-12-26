@@ -6,19 +6,23 @@ import { fileURLToPath } from 'node:url';
 const COMPLETER = fileURLToPath(new URL('complement/completer.ts', import.meta.url));
 
 /** Au-delà de ce nombre de caractères, un texte part au complément. */
-const LONG = 160;
+const LONG = 80;
+/** Ce que la donnée dit d'elle-même, de toute longueur, part au complément : l'adresse au livre, la justification. */
+const JUSTIFICATIONS = new Set(['descRef', 'maison', 'note']);
+/** Ce qui nomme une entrée reste, de toute longueur : l'ouverture de la page le lit. */
+const NOMS = new Set(['id', 'label']);
 /** Sous ce nombre de caractères sortis, un dataset reste entier : une demande de plus coûterait davantage. */
 const PEU = 8_000;
 /** Un dataset de la base de jeu. */
 const DATASET = /\/src\/data\/[^/]+\.json$/;
 
-/** Vide `donnee` de ses longs textes et de leur adresse au livre ; rend leurs places et leurs valeurs, dans l'ordre. Ce que
+/** Vide `donnee` de ses longs textes et de ses `JUSTIFICATIONS` ; rend leurs places et leurs valeurs, dans l'ordre. Ce que
  *  la composition d'un catalogue recopie (`composer`) reste entier : un objet hors de toute liste, une entrée à variantes. */
 export function sortir(donnee) {
   const places = [], valeurs = [];
   const visiter = (o, chemin, enListe) => {
     if (Object.hasOwn(o, 'variants')) return;
-    const cles = enListe && !Array.isArray(o) ? Object.keys(o).filter((k) => k === 'descRef' || (typeof o[k] === 'string' && o[k].length > LONG)) : [];
+    const cles = enListe && !Array.isArray(o) ? Object.keys(o).filter((k) => JUSTIFICATIONS.has(k) || (typeof o[k] === 'string' && !NOMS.has(k) && o[k].length > LONG)) : [];
     for (const cle of cles) {
       valeurs.push(o[cle]);
       o[cle] = 0;

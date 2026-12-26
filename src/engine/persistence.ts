@@ -64,7 +64,7 @@ export const REPORT_DE_COMBATTANT = {
   gages: PERSISTE, // LDB 75 l.5
   conscience: PERSISTE, // AA 09 l.450-471
   tirages: PERSISTE, // GMB 36 l.154-209 ; GMI 01 l.38-64
-  species: PERSISTE, career: PERSISTE, faction: PERSISTE, planDeCarriere: PERSISTE, careerHistory: PERSISTE, niveauxPris: PERSISTE, offrandeAuNiveau: PERSISTE,
+  species: PERSISTE, career: PERSISTE, faction: PERSISTE, planDeCarriere: PERSISTE, careerHistory: PERSISTE, niveauxPris: PERSISTE, offrandeAuNiveau: PERSISTE, passagesOuverts: PERSISTE,
   offTerrain: rencontre(POSITION), escalade: rencontre(POSITION), surSesPonts: rencontre(POSITION), size: PERSISTE, footprint: PERSISTE, bodyShape: PERSISTE,
   structureEdge: rencontre(COQUE), conduite: rencontre('allure d’une coque ou d’une monture'), inert: rencontre(COQUE), aTire: rencontre(COQUE), aiControlled: rencontre('pilotage d’un allié PNJ de la rencontre'),
   effondree: rencontre(REGLE), // AA 10 l.127
@@ -104,14 +104,15 @@ export const REPORT_DE_COMBATTANT = {
   woundDressed: rencontre(REGLE, false), // LDB 09 l.260
   traumas: PERSISTE, handGates: PERSISTE, corruption: PERSISTE, mutations: PERSISTE, damned: PERSISTE, retraite: PERSISTE, nightmares: PERSISTE,
   attenteExposee: rencontre('Une rencontre interrompt la série d’attentes sous le même péril'), // CRB 037 l.55
-  cadences: PERSISTE, actesReconnus: PERSISTE,
+  cadences: PERSISTE, actesReconnus: PERSISTE, appelsEnAttente: PERSISTE, infractionsConsenties: rencontre(TOUR),
   blessuresDExposition: PERSISTE, // MSRC 04 l.213
   recuperationsEnAttente: PERSISTE, // CRB 038 l.13, Tests reportés (#253)
   etapeDeRepos: PERSISTE, // EDOC 08 l.176
   guerisonDuJour: PERSISTE, // MSRC 04 l.279, l.303
   plaieOuverte: PERSISTE, infectionsDePlaie: PERSISTE, // CRB 038 l.31, CRB 039 l.175
-  diseases: PERSISTE, hunger: PERSISTE, thirst: PERSISTE, trainDeVie: PERSISTE, maladiesSurvecues: PERSISTE, protectionsDeMaladie: PERSISTE, finsDeSymptome: PERSISTE, residualDiseaseTestMod: PERSISTE, regimeDeBord: PERSISTE,
+  diseases: PERSISTE, hunger: PERSISTE, thirst: PERSISTE, trainDeVie: PERSISTE, gitePaye: PERSISTE, maladiesSurvecues: PERSISTE, protectionsDeMaladie: PERSISTE, finsDeSymptome: PERSISTE, residualDiseaseTestMod: PERSISTE, regimeDeBord: PERSISTE,
   diseaseExposure: rencontre(REGLE), // LDB 20 l.25
+  corruptionExposure: rencontre(REGLE), // LDB 19 l.40
   nextActionPenalty: rencontre(REGLE), // LDB 14 l.26
   loseNextAction: rencontre(REGLE), // LDB 14 l.28
   loseNextMovement: rencontre(REGLE), // LDB 14 l.27
@@ -157,7 +158,7 @@ export const REPORT_DE_COMBATTANT = {
   tache: rencontre(REGLE), // MDG 13 l.676
   envWeather: rencontre(REGLE), // EDOC 8 l.82
   envPrecipitation: rencontre(REGLE), // MDG 13 l.185
-  engagedWith: rencontre(RELATION, []), meleeThisRound: rencontre(RELATION, []), attackedThisRound: rencontre(RELATION),
+  engagedWith: rencontre(RELATION, []), engagesDuRoundPasse: rencontre(RELATION), meleeThisRound: rencontre(RELATION, []), attackedThisRound: rencontre(RELATION),
   contactWith: rencontre(RELATION), grapplingWith: rencontre(RELATION), prisesParMembre: rencontre(RELATION),
   materielUse: rencontre('usure du matériel d’un véhicule, que garde `CampaignVessel.materielUse`'),
   appearance: PERSISTE, appearanceOverride: PERSISTE,

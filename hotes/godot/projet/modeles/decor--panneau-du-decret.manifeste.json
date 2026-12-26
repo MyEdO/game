@@ -1,0 +1,51 @@
+{
+  "schema": 3,
+  "categorie": "decor",
+  "cle": {
+    "prop": "panneau-du-decret"
+  },
+  "liaison": {
+    "mode": "rigide"
+  },
+  "surfaces": [
+    {
+      "nom": "bois",
+      "palette": "bois",
+      "matiere": "prop--bois-chene"
+    },
+    {
+      "nom": "clair",
+      "palette": "bois",
+      "matiere": "prop--bois-blond"
+    },
+    {
+      "nom": "noir",
+      "palette": "corne",
+      "matiere": "prop--encre-noire"
+    },
+    {
+      "nom": "rouge",
+      "palette": "accent",
+      "matiere": "prop--toile-ecarlate"
+    },
+    {
+      "nom": "ardoise",
+      "palette": "corps",
+      "matiere": "prop--prop-ardoise"
+    },
+    {
+      "nom": "fer",
+      "palette": "metal",
+      "matiere": "prop--fer-noirci"
+    },
+    {
+      "nom": "laque",
+      "palette": "accent",
+      "matiere": "prop--cire-a-cacheter"
+    }
+  ],
+  "glb": {
+    "sha256": "28520c25a918d1b561e407249ef5bceece471432cacef869b9aa9b9537657305",
+    "octets": 69884
+  }
+}

@@ -27,6 +27,7 @@ import { bordQuiSepare, serveAtPoste } from './monde/shipPostes';
 import { buildScene } from './mapSpec';
 import { lancerLeRoundDu } from './ouvertureDuTour.testkit';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
+import { PASSE } from './laissezPasser.testkit';
 
 const SOURCE = { book: 'livre-de-base', page: 1 };
 const MUNITION = 'balles-et-poudre-pierrier';
@@ -96,8 +97,8 @@ function lancer(type = 'tank-de-test'): void {
   lancerLeRoundDu(banc);
   banc.abandonner();
   tenirLesAutres(banc);
-  serveAtPoste(lu('canonnier'), lu('char').postes![0], g().battle!.combatants, cat());
-  serveAtPoste(lu('tourelleur'), lu('char').postes![1], g().battle!.combatants, cat());
+  serveAtPoste(PASSE, lu('canonnier'), lu('char').postes![0], g().battle!.combatants, cat());
+  serveAtPoste(PASSE, lu('tourelleur'), lu('char').postes![1], g().battle!.combatants, cat());
   lu('h0').pos = { x: 4, y: 10 };
   donnerUnTourNeuf(banc, 'h0', { movedPreAction: false });
 }

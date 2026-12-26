@@ -164,7 +164,7 @@ export function refusDeLaRecuperation(porteur: Combatant, etat: string, combatta
 type TentativeDeRecuperation = Pick<RecoverResolution, 'entrave' | 'struggleDamage'> & { success: boolean; netSL: number };
 
 /** Le Test au contexte `ctx` retire de `porteur` l'État `etat` : ses `ops`, puis, l'État parti tout entier, ce que
- *  `EtatData.recover.ensuite` déclare, joué par la porte. MDG 12 l.329-348 ; MSRC 12 l.262-264 */
+ *  `EtatData.recover.ensuite` déclare, joué par la porte. MDG 12 l.331-350 ; MSRC 12 l.262-264 */
 function retirerParLeTest(get: Get, set: Set, porteur: Combatant, etat: string, ops: GameOp[], ctx: OpsCtx): Applique {
   const { catalogue } = get();
   const portait = stacks(porteur, etat, catalogue) > 0;

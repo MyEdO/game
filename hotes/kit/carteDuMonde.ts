@@ -25,7 +25,7 @@ export const CARTE_DU_MONDE = {
 } as const satisfies Gabarit;
 
 /** Ce que le kit écrit lui-même à la carte. */
-const MOTS = { carte: 'Carte du monde', connus: 'lieux connus du groupe', ici: 'le groupe est ici', partir: 'Prendre la route',
+const MOTS = { carte: 'Carte du monde', connus: 'lieux connus du groupe', ici: 'le groupe est ici', partir: 'Prendre la route', ordonner: 'Donner l’ordre',
   sansFrais: 'sans frais', parTete: 'par tête', pourTous: 'pour le groupe', sansRoute: 'Aucune route n’y mène directement d’ici.' };
 
 /** Ce que la page tient de la carte : le lieu `choisi` (l'id d'un point du plan), le `moyen` pris et la `classe` de sa
@@ -132,12 +132,15 @@ function etiquette(e: Posee, visages: string, d: DessinsDeLHote): string {
     medaillon(d.icone(e.point.dessin ?? 'scenario/ville'), { taille: 'petit' })}<span>${nom({ texte: esc(e.point.nom), taille: 'petit' })}<span class="rubrique">${auxSeparateurs(e.sous)}</span></span>${e.ici && visages ? `<span class="visages">${visages}</span>` : ''}</button>`;
 }
 
+/** `moyen` est un ordre que l'on donne d'ici, sans partir : il n'a pas de route à dire. */
+const estUnOrdre = (moyen: Bouton): boolean => !moyen.couple;
 /** La place que prend un passage : chaque classe et son prix par tête, celle que l'on prend pressée ; sans classe, le prix pour
- *  le groupe, ou rien à payer. */
+ *  le groupe, ou rien à payer ; un ordre n'en a pas. */
 function prixDuMoyen({ id, moyen }: Depart, classe: Bouton | undefined): string {
   if (moyen.classes?.length) {
     return `${moyen.classes.map((c) => `<button type="button" data-carte-moyen="${esc(id)}" data-carte-classe="${esc(c.id)}" aria-pressed="${c === classe}"${c.refus === null ? '' : ` data-bulle="${esc(c.refus)}"`}>${esc(c.prix ?? '')} ${esc(c.libelle.toLowerCase())}</button>`).join('')}<small>${MOTS.parTete}</small>`;
   }
+  if (estUnOrdre(moyen)) return '';
   return moyen.prix ? `${esc(moyen.prix)}<small>${MOTS.pourTous}</small>` : MOTS.sansFrais;
 }
 /** Un moyen de s'y rendre : son dessin, son nom, sa durée, sa longueur quand les routes diffèrent, ce qu'il coûte ; pris, en
@@ -186,7 +189,7 @@ export function carteDuMonde(z: Zones, d: DessinsDeLHote, { avis = '', choisi, m
         tete: titre({ texte: esc(lieu.nom), cle: 'destination' }) + sousTitre({ texte: auxSeparateurs(dit(lieu)) }),
         corps: avis + (versLui && ici ? routeVers(ici.nom, lieu.nom, distancesDe(versLui).join(' / ')) + versLui.departs.map((p) => moyenDeVoyage(p, p === pris, p === pris ? saPlace : undefined, distancesDe(versLui).length > 1, d)).join('') + refus
           : lieu === ici ? '' : glose({ texte: MOTS.sansRoute, variante: 'vide' })) + (reprendre ? `<div class="gestes">${bouton(reprendre, d)}</div>` : ''),
-        geste: depart ? plaque(MOTS.partir, gesteDuBouton(depart), { armee: true, fermee: depart.refus !== null, titre: esc(depart.refus ?? ''), icone: d.icone('scenario/voyage') }) : '',
+        geste: pris && depart ? plaque(estUnOrdre(pris.moyen) ? MOTS.ordonner : MOTS.partir, gesteDuBouton(depart), { armee: true, fermee: depart.refus !== null, titre: esc(depart.refus ?? ''), icone: d.icone('scenario/voyage') }) : '',
       }), { fond: 'bois', ruban: colonne.ruban, attrs: `id="destination" data-piece="${colonne.role}" ${place(CADRES[colonne.role])}` }) : avis,
       fenetre ? fenetreHorsDuCombat(fenetre, d) : bandeauDesHeros(heros, d),
       sortie ? retour(esc(sortie.libelle), d.icone(sortie.icone ?? 'interface/sortir'), `data-piece="retour" ${place(CADRES.retour)} ${gesteDuBouton(sortie)}`) : '',

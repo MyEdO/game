@@ -2,7 +2,7 @@
 // (planche, intercalaire, page dont le texte est ailleurs). SOURCE UNIQUE du motif `data-folio`, du
 // prédicat `ancreVide` et du folio ROULANT par ligne (`foliosRoulants`). Lecteurs : la découpe
 // (`decoupe.ts`, motif, prédicat et folio roulant), la sonde des titres (`scripts/raw/sonde-titres.mjs`, motif et
-// folio roulant) et les ancres de `scripts/guards/lib/folioLineAlign.mjs` (motif).
+// folio roulant) et les ancres de `scripts/guards/lib/folioLineAlign.mjs` (motif et `sansTexte`).
 //
 // Module FEUILLE (zéro import), PUR, chargé tel quel par Node nu et par vitest.
 
@@ -22,7 +22,8 @@ const BLANCS = new RegExp(`${BLANC}+`, 'g');
 /** Tête d'une ligne SANS texte : blancs et `<span>` vides. */
 const TETE_SANS_TEXTE = new RegExp(String.raw`^(?:${BLANC}|<span[^>]*>\s*<\/span>)*`);
 
-const sansTexte = (entre: string): boolean => entre.replace(SPAN_VIDE, '').replace(BLANCS, '') === '';
+/** `entre` ne porte que des blancs et des `<span>` vides. */
+export const sansTexte = (entre: string): boolean => entre.replace(SPAN_VIDE, '').replace(BLANCS, '') === '';
 
 /** Début de l'ancre folioée suivante à partir de `fin`, ou la fin du texte. */
 function suivante(texte: string, fin: number): number {

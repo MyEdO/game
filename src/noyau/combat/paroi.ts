@@ -15,6 +15,7 @@ import { tenirLaPanoplie } from '../combatFlow';
 import { touchActors } from '../combatOrParty';
 import { libelleDeLEntite } from '../codex/humanize';
 import type { Get, Set } from '../flowTypes';
+import { sansChoix } from '../infraction';
 import { appuiSousLaParoi } from '../monde/climbMove';
 import { arriveeOccupee } from '../monde/combatGeometry';
 import { inBattleId } from '../monde/combatants';
@@ -37,7 +38,7 @@ export function libererLesMains(get: Get, set: Set, c: Combatant): boolean {
   if (!battle || refusSetDejaChange(battle)) return false;
   const vide = loadoutVide(c);
   if (!setCompatibleAvecSangle(c, vide, cat)) return false;
-  tenirLaPanoplie(get, set, c, vide.id);
+  tenirLaPanoplie(get, set, sansChoix('mainsVidees'), c, vide.id);
   return true;
 }
 

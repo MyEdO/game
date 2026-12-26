@@ -353,6 +353,8 @@ Les sorciers itinérants, ou ceux qui vivent dans des régions isolées, peuvent
 
 Tout comme leurs collègues d'autres professions, il est rare de rencontrer des sorciers de haut rang dans la rue. Il convient de prendre rendez-vous, de préférence avec une lettre de recommandation, pour les rencontrer, mais il est également possible de les croiser lors d'une réception de guilde ou d'un événement mondain. Les apprentis sorciers sont plus susceptibles d'être approchés car ils sont souvent plus accessibles, bien qu'ils ne soient pas nombreux étant donné la rareté des talents magiques. Un apprenti sorcier qui ne supporte plus son maître pourrait être un bon Personnage de remplacement si un membre du groupe venait à connaître une fin prématurée.
 
+#### DÉCHIRÉE ENTRE DEUX MONDES
+
 En tant que maître sorcier agréé, Balacañon est censée ne pas se préoccuper de la politique et des apparences. En tant que maître chamane, cette attente va encore plus loin, puisque Balacañon est supposée renoncer presque entièrement aux conforts réservés à la haute société de l'Empire. Cependant, dame Eusapia est en désaccord formel avec ces commandements et a d'autres projets en tête. À cette fin, Balacañon recherche des agents pour mettre en place une mascarade plutôt élaborée. La mission consiste à s'introduire à une fête réservée aux nobles pour libérer des bêtes contrôlées par la magie. Comme par hasard, elle se trouvera au bon endroit au bon moment pour éviter le désastre ! Malheureusement, le plan va mal tourner : alors que les Personnages se préparent à agir, elle apprend qu'un haut fonctionnaire très spécial des Collèges est également présent... Mais personne n'a eu le temps d'avertir les Personnages.
 
 #### UNE AFFAIRE BESTIALE

@@ -81,7 +81,7 @@ describe('coup à l’équipage — le JET vit dans le nœud `test` du Flow (#16
       'pont-aerien',
     ]);
     // Aucun Test appelé par le livre → pas de nœud : MSRC 07 l.82 « les échardes infligent +5 Dégâts
-    // aux rameurs », MSRC 07 l.86 « … au timonier », EDOC 07 l.343, l.347, MDG 12 l.313-349, MSRC 12 l.255-265, EW 17 l.24-40.
+    // aux rameurs », MSRC 07 l.86 « … au timonier », EDOC 07 l.343, l.347, MDG 12 l.315-351, MSRC 12 l.255-265, EW 17 l.24-40.
     expect(tous.filter((c) => c.hit.ops).map((c) => c.id)).toEqual(['explosion', 'rames-fluvial', 'gouvernail-fluvial', 'explosion-fluvial', 'vehicule-renverse', 'siege-ou-chargement-troue', 'brancard-brise',
       'engin-fuite', 'engin-surchauffe', 'engin-piece-hors-service', 'engin-immobilise', 'engin-fusion']);
 

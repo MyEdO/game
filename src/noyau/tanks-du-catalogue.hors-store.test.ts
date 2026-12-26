@@ -28,6 +28,7 @@ import { apaiser, avancer, corpsDuBanc, homme, lancerLEngin, MENER, tourDe, type
 import type { SceneEntity } from './monde/scene';
 import { bordQuiSepare, serveAtPoste } from './monde/shipPostes';
 import { franchirLeRound, jouerLeTourDeLIA, lancerLeRoundDu } from './ouvertureDuTour.testkit';
+import { PASSE } from './laissezPasser.testkit';
 
 const AU_TRIPLE_CANON = 'tank-a-vapeur-au-triple-canon';
 const AU_CANON = 'tank-a-vapeur-au-canon-a-vapeur';
@@ -141,8 +142,8 @@ describe('un coup de 20 Blessures (EW 17 ; EW 19 l.112-131)', () => {
     let flat = 60;
     for (const essai of [0, 1]) {
       lancer({ type, camp: 'ennemi', heros: [undefined], reserve: 5, gens: EQUIPAGE.map(([id, station]) => mecanicien(id, station)) });
-      serveAtPoste(lu('canonnier'), piece(0), g().battle!.combatants, cat());
-      serveAtPoste(lu('tourelleur'), piece(1), g().battle!.combatants, cat());
+      serveAtPoste(PASSE, lu('canonnier'), piece(0), g().battle!.combatants, cat());
+      serveAtPoste(PASSE, lu('tourelleur'), piece(1), g().battle!.combatants, cat());
       lu('h0').pos = { x: 4, y: 10 };
       avant();
       tourDe(banc, 'h0');

@@ -54,7 +54,7 @@ const poser = (bien: Entite, pressee = '') => {
   return page;
 };
 /** Le dossier de la charge d'une charrette que l'hôte ouvre (`zonesDeLEcran`) : la laine de la cogue passée pour moitié
- *  dans la charrette (MDG 12 l.21-35), son transfert pressé ; les zones et la page. */
+ *  dans la charrette (MDG 12 l.21-37), son transfert pressé ; les zones et la page. */
 const charretteChargee = () => {
   const { getState, setState, actions } = ouvrirLeBanc();
   lancerLeScenario(getState, setState, lancementDuScenario(voyageMaritime, idsDeTest, getState().catalogue));

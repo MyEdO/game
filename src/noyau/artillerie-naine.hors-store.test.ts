@@ -1,6 +1,6 @@
 /** L'artillerie naine au combat : le pointage du canon Tonnerre, le tir surchargé du canon à flammes, la table des
  *  Incidents de Tir ; la portée d'une pièce et l'Incident de Tir d'une bordée. DPG 24 l.9, l.19 ; DPG 27 l.11-18, l.38, l.42,
- *  l.54, l.133 ; LDB 62 l.198-206 ; MDG 12 l.410-424, l.464 ; MDG 14 l.39, l.128 */
+ *  l.54, l.133 ; LDB 62 l.198-206 ; MDG 12 l.412-426, l.466 ; MDG 14 l.39, l.128 */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { findTrappingById } from '../data';
 import type { JetDePiece } from '../engine/combat';
@@ -27,6 +27,7 @@ import { seedBattleRng } from './battleRng';
 import { capEnCombat } from './planDeNavire';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 import { currentTargetingMode } from './targetingModes';
+import { PASSE } from './laissezPasser.testkit';
 
 const CARACS = { 'capacite-de-combat': 30, 'capacite-de-tir': 60, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 40, intelligence: 40, 'force-mentale': 30, sociabilite: 30 };
 const NU = { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 };
@@ -296,7 +297,7 @@ function monter({ postes, cases, metres = 2, camp = 'heros' }: Monture): void {
   });
 }
 
-describe('portée d’une pièce : celle de la munition qu’elle porte (LDB 62 l.198-206 ; MDG 12 l.410-424)', () => {
+describe('portée d’une pièce : celle de la munition qu’elle porte (LDB 62 l.198-206 ; MDG 12 l.412-426)', () => {
   beforeEach(() => { banc = ouvrirLeBanc(); seedBattleRng(7); });
   const survolRefuse = (): unknown => currentTargetingMode(banc.getState).affordance?.(banc.getState, de('nef'), de('cible'));
   const refusDuGeste = () => { banc.setState({ refus: null }); g().ouvrirLaBordee('nef', 'cible'); const r = g().refus?.raison ?? null; banc.setState({ pendingShipBattery: null }); return r; };
@@ -351,7 +352,7 @@ describe('bordée ratée : chaque pièce lit son Incident sur son d100 (MDG 14 l
     const nef = de('nef');
     const tirs = nef.postes!.flatMap((p, i) => resolveVolley(nef, [p], reussie ? 2 : -2, reussie, nef.crewIds!.map(de), deFixe(jets[i]), { merScale }, g().catalogue))
       .map((s) => ({ tireurId: s.tireur.id, weapon: s.weapon, jet: s.jet satisfies JetDePiece }));
-    return jouerLesTirsDeBordee(banc.getState, banc.setState, { targetId: 'cible', actedAvant: false, tirs });
+    return jouerLesTirsDeBordee(banc.getState, banc.setState, { passe: PASSE, targetId: 'cible', actedAvant: false, tirs });
   }
 
   it('deux pièces, 33 et 34 : la première seule s’enraye', () => {

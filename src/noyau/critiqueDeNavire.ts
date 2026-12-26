@@ -285,13 +285,13 @@ export function ouvrirLesCritiques(get: Get, set: Set, f: FileDeCritiques): Appl
     ? moteursDuNavire(coque, cat).map(({ id }) => ({ id })) : [];
   const suite = suiteDeLaFile(f, [...(crit.deuxFois ? [{ id: critiques.document.localisation.id }] : []), ...ebranles, ...(crit.critiquesA ?? []).map((id) => ({ id })), ...enPlus, ...reste]);
   applique.push(...ouvrirLesCritiques(get, set, crit.deuxFois ? { ...suite, de: f.de } : suite));
-  // La panne passe avant le reste du jour : l'équipage du bord y répond dès sa rangée appliquée. MDG 12 l.329-348
+  // La panne passe avant le reste du jour : l'équipage du bord y répond dès sa rangée appliquée. MDG 12 l.331-350
   if (!battle && travelPlan?.vehicle === coque && moteurAtteint) cloturer(get, set, undefined, [{ verbe: 'secourirLaCoque', meta: { hullId: coque.id, urgence: true } }]);
   return applique;
 }
 
 /** Qui s'occupe du moteur que `localisation` frappe quand nul n'en tient la station : le meilleur de l'équipage apte à la
- *  Compétence que ce moteur demande. MDG 12 l.326 ; MDG 14 l.39 ; MSRC 12 l.261 */
+ *  Compétence que ce moteur demande. MDG 12 l.328 ; MDG 14 l.39 ; MSRC 12 l.261 */
 function mecanicienDOffice(coque: Combatant, equipage: Combatant[], localisation: string, cat: Catalogue): Combatant | undefined {
   const moteur = moteursDuNavire(coque, cat).find((m) => m.id === localisation);
   const aptes = equipageApte(equipage);
@@ -299,7 +299,7 @@ function mecanicienDOffice(coque: Combatant, equipage: Combatant[], localisation
 }
 
 /** Le Test de la Compétence `teste` sur la coque `coqueId`, manqué sur un double ou un Échec Stupéfiant, tire un Critique à
- *  chaque moteur qui la demande. MDG 12 l.313 ; MSRC 12 l.255 */
+ *  chaque moteur qui la demande. MDG 12 l.315 ; MSRC 12 l.255 */
 function eprouverLeMoteur(get: Get, set: Set, coqueId: string, teste: RefDesignee, { reussi, sl, roll }: { reussi: boolean; sl: number; roll: number }): Applique {
   const { catalogue: cat } = get();
   const coque = coqueParId(get(), coqueId);
@@ -342,7 +342,7 @@ function poursuivre(get: Get, set: Set, step: CascadeStep, suite: (f: FileDeCrit
 /** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */
 export const TABLES = {
   clotures: {
-    /** MDG 12 l.313 ; MSRC 12 l.255 */
+    /** MDG 12 l.315 ; MSRC 12 l.255 */
     eprouverLeMoteur: (get, set, { coqueId, teste, reussi, sl, roll }) => {
       journaliser(get, set, eprouverLeMoteur(get, set, coqueId, teste, { reussi, sl, roll }), 'etat', { actorId: coqueId });
     },

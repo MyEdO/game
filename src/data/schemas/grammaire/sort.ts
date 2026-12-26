@@ -1,10 +1,16 @@
 /**
  * Ce qu'un SORT compose et que d'autres défs relisent : sa Portée, sa Cible, sa Durée, le Flow de ses effets et ses
- * options de Surincantation ; ce qu'un DOMAINE y ajoute. Lu par `spells.json`, `talents.json` et `domains.json`.
+ * options de Surincantation ; ce qu'un DOMAINE y ajoute ; et ce que les dieux disent des Prières qu'ils ouvrent. Lu par
+ * `spells.json`, `talents.json`, `domains.json` et `gods.json`.
  */
 import { z } from 'zod';
 import { nommerChamps } from './meta';
-import { enumNomme, formuleSansTirageSchema, maisonSchema, spellDurationSchema } from './valeurs';
+import {
+  enumNomme,
+  formuleSansTirageSchema,
+  maisonSchema,
+  spellDurationSchema,
+} from './valeurs';
 import {
   conditionSchema,
   executeesDe,
@@ -19,6 +25,7 @@ import { listeSansCle } from './liste-sans-cle';
 import { ref, refs } from './ref';
 import { CIBLE_D_APPARTENANCE } from './sousListes';
 import { structureDuDomaine } from './interne/domaine';
+import { marquerProduit } from './interne/produits';
 import { choixDuLancement } from '../../../engine/spellRange';
 import {
   attendUnArgument,
@@ -314,6 +321,17 @@ export const surincantationDuDomaineSchema = structureDuDomaine(nommerChamps(z.s
   domaine: { label: 'Domaine', hint: 'Les sorts lancés dans ce Domaine offrent ces options au porteur' },
   groupes: { label: 'Groupes d’options' },
 }), { raison: 'le Domaine dont un Talent ouvre les options de Surincantation : seul le def des Talents la compose', ticket: 7492 });
+
+/** Un nombre par Talent de Prière. */
+const parTalentDePriere = <V extends z.ZodType>(valeur: V) =>
+  marquerProduit(nommerChamps(z.strictObject({ beni: valeur, invocation: valeur }), { beni: { label: 'Béni' }, invocation: { label: 'Invocation' } }), 'parTalentDePriere', 'talents');
+
+/** ADE3 53 l.13-15 */
+export const prieresAuChoixSchema = structureDuDomaine(parTalentDePriere(z.number().int().min(0)),
+  { raison: 'les Prières qu’un fidèle choisit à chaque Talent de Prière : seuls les dieux en laissent le choix', ticket: 6721 });
+
+/** MDG 11 l.148 */
+export const verrousDePecheSchema = parTalentDePriere(z.number().optional());
 
 /** Les DR que des Vents affaiblis retirent à la Focalisation du Domaine qui les réunit, par seuil. HEPG 38 l.7 */
 export const ventsAffaiblisSchema = z.array(structureDuDomaine(nommerChamps(z.strictObject({

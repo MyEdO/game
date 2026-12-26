@@ -31,6 +31,7 @@ import { avecRencontres, type AuthoredEnemy } from './monde/encounterAuthoring';
 import { distanceDeCombat } from './monde/lineOfSight';
 import { franchirLeRound, lancerLeRoundDu } from './ouvertureDuTour.testkit';
 import { manoeuvrerParLeBarreur, mouvementEnVol } from './shipManeuver';
+import { PASSE } from './laissezPasser.testkit';
 
 const ADVERSE = 'enemy-e-0', PILOTE_ADVERSE = 'enemy-e-1', GUERRIER_ADVERSE = 'enemy-e-2';
 const AMIE = 'enemy-e-3', PILOTE_AMI = 'enemy-e-4', GUERRIER_AMI = 'enemy-e-5';
@@ -120,7 +121,7 @@ function roundSuivant(premier: string): void {
 /** `qui`, que l'IA conduit, frappe `cible` de son d100 à `jet`. */
 function lIAFrappe(qui: string, cible: string, jet: number): void {
   aLui(qui);
-  lesDesA(5, jet, () => { doAttack(banc.getState, banc.setState, lu(qui), lu(cible)); });
+  lesDesA(5, jet, () => { doAttack(banc.getState, banc.setState, PASSE, lu(qui), lu(cible)); });
 }
 /** `qui` joue ses tours d'IA jusqu'à prendre son Action, `rounds` tours au plus, ou jusqu'à la fenêtre du joueur ; chaque dé
  *  à `jet`. */
@@ -469,7 +470,7 @@ describe('13. l’IA y vient', () => {
       const { pilote, coque } = camps[1 - i];
       aLui(guerrier);
       imposerLesD100(47, 21);
-      doAttack(banc.getState, banc.setState, lu(guerrier), lu(coque));
+      doAttack(banc.getState, banc.setState, PASSE, lu(guerrier), lu(coque));
       vi.restoreAllMocks();
       lesDesA(5, 42, () => { draineCascade(g); });
       expect(lu(pilote).advantage, `${pilote} s’oppose et l’emporte`).toBe(1);

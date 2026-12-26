@@ -1,5 +1,5 @@
 /**
- * Les pertes du combat à l'écran de victoire (`PendingVictory.pertes`, `pertesDuCombat`) : par membre touché, dans
+ * Les pertes du combat à l'écran de victoire (`BattleState.pertes`, `pertesDuCombat`) : par membre touché, dans
  * l'ordre du groupe, sa mort, sa mise hors de combat, ses critiques et ses séquelles reçus pendant la bataille. #5742
  */
 import { describe, it, expect } from 'vitest';
@@ -38,7 +38,7 @@ describe('#5742 — les pertes de la victoire', () => {
       battle: { combatants: enBataille, order: ordre, baseOrder: ordre, turn: 0, round: 1, action: null, selectedSpellId: null, reachable: new Map(), movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null } as never,
     });
     expect(checkBattleOver(banc.getState, banc.setState)).toBe(true);
-    expect(banc.getState().pendingVictory?.pertes).toEqual([
+    expect(banc.getState().battle?.pertes).toEqual([
       { heroId: 'tombe', pertes: [{ genre: 'mort' }] },
       { heroId: 'blesse', pertes: [{ genre: 'critique', critId: 'critique-a' }, { genre: 'critique', critId: 'critique-a' }, { genre: 'sequelle', traumaId: FICHE }] },
       { heroId: 'assomme', pertes: [{ genre: 'horsDeCombat' }] },

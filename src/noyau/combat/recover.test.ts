@@ -144,7 +144,7 @@ it('retire les pions de l’État privé et applique la sortie déclarée dans l
   expect(jouer()).toEqual(premier);
 });
 
-describe('ce qui suit un État que son Test lève (`recover.ensuite`, MDG 12 l.329-348 ; LDB 16 l.58, l.84)', () => {
+describe('ce qui suit un État que son Test lève (`recover.ensuite`, MDG 12 l.331-350 ; LDB 16 l.58, l.84)', () => {
   const [id, suite, emportee, suivant] = ['etat-sorti-du-temoin', 'trace-de-la-sortie', 'etat-emporte-du-temoin', 'suite-du-test'];
   const catalogue = catalogueDeTest({
     'reglesOptionnelles.json': REGLES_DES_FLUX,

@@ -376,7 +376,7 @@ describe('série d’attaques subies hors bataille (#3892)', () => {
     expect(s.pendingDefense).toBeNull();
   });
 
-  it('Nez cassé hors bataille : Mâchoires d’acier retire deux Sonné à DR +1 avant la Défense suivante (LDB 18 l.72 ; LDB 10 l.672)', () => {
+  it('Nez cassé hors bataille : Mâchoires d’acier retire deux Sonné à DR +1 avant la Défense suivante (LDB 18 l.72 ; LDB 10 l.673)', () => {
     const { banc, H } = horsBataille(testScene());
     const g = banc.getState;
     banc.setState({ party: [{ ...H, wounds: blessuresPosees(H, 20) }] });
@@ -831,7 +831,7 @@ describe('série d’attaques subies hors bataille (#3892)', () => {
 
   it('la sauvegarde est refusée pendant la série', () => {
     const { banc } = serieOuverte();
-    expect(refusDeSauvegarde(banc.getState(), 0)).toBe('combat');
+    expect(refusDeSauvegarde(banc.getState())).toBe('combat');
   });
 
   it('héros qui ne peut pas se défendre (Inconscient, mort-auto) : aucune fenêtre, le coup résolu hors bataille : LDB 16 l.113', () => {
@@ -1002,7 +1002,7 @@ describe('série d’attaques subies sur un membre de l’équipage tiré au has
     const coque = navireVise(s)!.coque;
     expect(faitsDe(s.journal).filter((f) => f.genre === 'mort' || f.genre === 'equipage'), 'I-L3.4 : la mort du membre une fois, l’effectif du bord une fois').toEqual([
       expect.objectContaining({ genre: 'mort', cible: membre().id }),
-      { genre: 'equipage', cible: coque.id, camp: 'groupe', raison: 'mort', valeur: -1, effectif: 15, nominal: 15, role: { id: 'navigateur', nom: 'Navigateur' } }, // 14 inscrits et le héros, sur 15 places (MDG 12 l.21-35)
+      { genre: 'equipage', cible: coque.id, camp: 'groupe', raison: 'mort', valeur: -1, effectif: 15, nominal: 15, role: { id: 'navigateur', nom: 'Navigateur' } }, // 14 inscrits et le héros, sur 15 places (MDG 12 l.21-37)
     ]);
   });
 
@@ -1021,7 +1021,7 @@ describe('série d’attaques subies sur un membre de l’équipage tiré au has
     const coque = navireVise(banc.getState())!.coque;
     expect(faitsDe(banc.getState().journal).filter((f) => f.genre === 'mort' || f.genre === 'equipage')).toEqual([
       { genre: 'mort', cible: membre.id, camp: 'neutre', cause: 'agonie', valeur: -1 },
-      { genre: 'equipage', cible: coque.id, camp: 'groupe', raison: 'mort', valeur: -1, effectif: 15, nominal: 15, role: { id: 'navigateur', nom: 'Navigateur' } }, // 14 inscrits et le héros, sur 15 places (MDG 12 l.21-35)
+      { genre: 'equipage', cible: coque.id, camp: 'groupe', raison: 'mort', valeur: -1, effectif: 15, nominal: 15, role: { id: 'navigateur', nom: 'Navigateur' } }, // 14 inscrits et le héros, sur 15 places (MDG 12 l.21-37)
     ]);
     expect(membre.dead).toBe(true);
   });

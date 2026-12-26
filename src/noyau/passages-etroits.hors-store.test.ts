@@ -28,6 +28,7 @@ import { effectiveMovement } from '../engine/encumbrance';
 import { attackModifiers } from '../engine/combat';
 import type { Combatant, Weapon } from '../engine/types';
 import type { EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
+import { PASSE } from './laissezPasser.testkit';
 
 const source = { book: 'livre-de-base', page: 1 };
 const A_TERRE = 'a-terre';
@@ -180,7 +181,7 @@ describe('se battre dans un passage (LSS 38 l.17, l.23, l.27)', () => {
       banc.recomposer(cat);
       poserBattleRng({ ...desEnSuite([99, 50], { borne: true, ensuite: 1 }), graine: () => 0 });
       const { weapon, res } = resolveAttack(banc.getState, de('a'), de('d'), EPEE)!;
-      applyAttackResult(banc.getState, banc.setState, de('a'), de('d'), weapon, res);
+      applyAttackResult(banc.getState, banc.setState, de('a'), de('d'), weapon, res, { suite: { passe: PASSE } });
       return { banc, a: de('a') };
     };
     const { banc, a } = jouer(CAT);

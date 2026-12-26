@@ -15,6 +15,7 @@ import { LOCALISATIONS_DE_COUP, type Combatant, type HitLocation, type Weapon } 
 import { deDeLaLocalisation } from '../engine/critical.testkit';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { critiquesDe } from '../engine/journal.testkit';
+import { PASSE } from './laissezPasser.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -56,7 +57,7 @@ describe('T7 — la nouvelle Localisation se tire à la porte des jets, une fois
     expect(res.critLocation, 'le verdict naît au jet, le lieu reste à tirer').toBe('aTirer');
     const des = vi.spyOn(battleRng(), 'int');
 
-    applyAttackResult(banc.getState, banc.setState, H, cible, epee, res);
+    applyAttackResult(banc.getState, banc.setState, H, cible, epee, res, { suite: { passe: PASSE } });
     draineCascade(banc.getState);
 
     const apres = banc.getState().battle!.combatants.find((c) => c.id === cible.id)!;
@@ -69,7 +70,7 @@ describe('T7 — la nouvelle Localisation se tire à la porte des jets, une fois
   it('chaque valeur posée au d100 de l’étape décide du lieu du Critique', () => {
     for (const lieu of LOCALISATIONS_DE_COUP) {
       const { H, cible } = arene();
-      applyAttackResult(banc.getState, banc.setState, H, cible, epee, frappe(H, cible));
+      applyAttackResult(banc.getState, banc.setState, H, cible, epee, frappe(H, cible), { suite: { passe: PASSE } });
       const genres = draineCascade(banc.getState, 200, (e) => (e.kind === 'localisationDuCoup' ? deDeLaLocalisation(lieu) : 1));
       expect(genres.filter((k) => k === 'localisationDuCoup'), lieu).toHaveLength(1);
       expect(critiqueA(lieu), lieu).toBe(true);

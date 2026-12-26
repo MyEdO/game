@@ -1075,24 +1075,18 @@ describe('fermetures de comble — pièces de la NAPPE : matière du mur prolong
     expect(new Set(seche.map((el) => el.faces[0].material.id))).toEqual(new Set(['mur-en-pierres-seches']));
   });
 
-  it('sans mur SOUS l’arête, la matière se lit sur les murs du VOLUME que la masse enferme', () => {
-    // Aucun mur sur les arêtes de pignon (x=1 et x=5) : seulement une façade latérale du volume.
-    const lateral: WallSeg[] = [2, 3, 4, 5].map((x) => ({ x, y: 2, side: 'N' as const, structure: 'mur-en-bois' }));
-    const els = closures(sceneWith([mass()], lateral));
-    expect(els).toHaveLength(2);
-    for (const el of els) expect(el.faces[0].material.id).toBe('mur-en-bois');
+  it('un bout qu’aucun mur ne porte reste ouvert, quels que soient les autres murs du corps (MyEdO/game#5215)', () => {
+    const cote: WallSeg[] = [2, 3, 4, 5].map((x) => ({ x, y: 2, side: 'N', structure: 'mur-en-pierre' }));
+    const bouts = (walls: WallSeg[]) => closures(sceneWith([mass()], walls)).map((el) => el.faces[0].poly[0].x);
+    expect(bouts(cote)).toEqual([]);
+    expect(bouts([...cote, ...carryingWalls('mur-en-pierre').filter((w) => w.x === 1)])).toEqual([1.5]);
   });
 
-  it('volume MUET : la matière se lit alors sur le CORPS entier — un pignon prolonge SON bâtiment', () => {
-    // La masse `nef` (2..5, 2..3) ne borde AUCUN mur ; c'est l'autre masse du MÊME corps qui en porte,
-    // hors de son emprise. La 4ᵉ lecture de `closureAppearance` est le seul chemin qui reste.
-    const loin: WallSeg[] = [10, 11].map((x) => ({ x, y: 10, side: 'N' as const, structure: 'mur-en-pierres-seches' }));
-    const els = closures(sceneWith(
-      [mass(), mass({ id: 'aile', footprint: [{ x: 10, y: 10, w: 2, h: 1 }], profile: 'flat' })],
-      loin,
-    ));
-    expect(els).toHaveLength(2);
-    for (const el of els) expect(el.faces[0].material.id).toBe('mur-en-pierres-seches');
+  it('un mur d’un étage plus bas ne porte pas le pignon : c’est l’étage sous le toit qui le porte (MyEdO/game#5215)', () => {
+    const haute = mass({ z: 1, levels: 2 });
+    const murs = (z: number) => carryingWalls('mur-en-pierre').map((w) => ({ ...w, z }));
+    expect(closures(sceneWith([haute], murs(0)))).toHaveLength(0);
+    expect(closures(sceneWith([haute], murs(1)))).toHaveLength(2);
   });
 
   it('un corps SANS aucun mur n’a pas de bâti à prolonger : aucune fermeture inventée', () => {
@@ -1409,7 +1403,9 @@ describe('nappes DÉRIVÉES — trois masses d’étage, trois pentes, UN champ 
         for (let x = 0; x < SIZE; x++) if (rects.some((r) => dans(r, x, y))) tiles[y * SIZE + x] = 'pierre';
       sc = putLayer(sc, z, tiles);
     }
-    sc.walls = perimeterWallSegs([OUEST, est]); // le PASSAGE n'est clos de rien : un seul niveau
+    // Au rez le PASSAGE n'est clos de rien : un seul niveau. À l'étage, un mur porte chacun des deux bouts de son faîtage.
+    const bouts: WallSeg[] = [PASSAGE.y, PASSAGE.y + PASSAGE.h].flatMap((y) => [0, 1, 2].map((i) => ({ x: PASSAGE.x + i, y, z: 1, side: 'N', structure: 'mur-en-pierre' })));
+    sc.walls = [...perimeterWallSegs([OUEST, est]), ...bouts];
     sc.architecture = [{ id: 'corps', style: { id: 'maison' }, storeys: [], facades: [], masses: [] }];
     return sc;
   };

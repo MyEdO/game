@@ -54,9 +54,9 @@ const navalInstallSchema = nommerChamps(z.strictObject({
   voie: ref('voieDeDeplacement').optional(),
   installation: installBaremeSchema,
   weightEnc: installBaremeSchema.optional(),
-  /** MDG 12 l.230 ; MDG 12 l.293 */
+  /** MDG 12 l.232 ; MDG 12 l.295 */
   jours: installBaremeSchema.optional(),
-  /** MDG 12 l.230 */
+  /** MDG 12 l.232 */
   chantierSpecialise: z.boolean().optional(),
 }).superRefine((pose, ctx) => {
   for (const champ of ['installation', 'weightEnc'] as const) {
@@ -78,13 +78,13 @@ const doc = document(
     install: navalInstallSchema.optional(),
     ranked: z.boolean().optional(),
     passive: passifsDe().optional(),
-    /** MDG 12 l.311 ; MSRC 12 l.255 */
+    /** MDG 12 l.313 ; MSRC 12 l.255 */
     apporte: propulsionApporteeSchema.optional(),
-    /** MDG 12 l.221 */
+    /** MDG 12 l.223 */
     ram: nommerChamps(z.strictObject({ ic: z.number(), ap: z.number() }), { ic: { label: 'Indice de Critique' }, ap: { label: 'Points d’Armure' } }).optional(),
     /** SWC 05 l.81-83 */
     choc: chocAmelioreSchema.optional(),
-    /** MDG 12 l.364 ; MSRC 12 l.85 ; MSRC 12 l.111 ; AA 10 l.23 */
+    /** MDG 12 l.366 ; MSRC 12 l.85 ; MSRC 12 l.111 ; AA 10 l.23 */
     structure: ref('structure').optional(),
     /** MSRC 12 l.111 ; LDB 15 l.55 */
     allegeDuPourtour: z.number().min(0).optional(),
@@ -92,7 +92,7 @@ const doc = document(
     navTestMod: z.number().optional(),
     /** SWC 03 l.1154 */
     capacityPct: z.number().optional(),
-    /** MDG 12 l.364 */
+    /** MDG 12 l.366 */
     ouvreLeMot: motOuvrableSchema.optional(),
     /** SKC 23 l.33 */
     sauvegarde: sauvegardeSchema.optional(),

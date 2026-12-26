@@ -140,7 +140,7 @@ const OUVERTS: { op: string; temoin: (c: Conteneur) => unknown; ouverts: Contene
     op: 'grantFreeAttack', temoin: (c) => (c === 'passif d’un État psychologique' ? { ...GRATUITE, when: 'available' } : GRATUITE),
     ouverts: ['effet déclenché d’un Trait', 'effet déclenché d’un Talent', 'effet déclenché d’un État psychologique', 'effet à la touche d’un objet (`onHitEffects`)', 'effet déclenché d’une Manœuvre', 'passif d’un État psychologique'],
   },
-  ...[INVOCATION, RECONSTITUTION, INTERRUPTION, IMPARFAITE, LIEN, NAISSANCE, DESAPPRENTISSAGE].map((temoin) => ({ op: temoin.op, temoin: () => temoin, ouverts: [...DU_WALKER, 'effet déclenché d’une Manœuvre', 'rangée `ops` de `tables.json`'] as Conteneur[] })),
+  ...[INVOCATION, RECONSTITUTION, INTERRUPTION, IMPARFAITE, LIEN, NAISSANCE, DESAPPRENTISSAGE].map((temoin) => ({ op: temoin.op, temoin: () => temoin, ouverts: TOUS.filter((c) => c === 'consommable (`trappings.json` consumable)' || c === 'effet déclenché d’une Manœuvre' || c === 'rangée `ops` de `tables.json`' || DU_WALKER.includes(c)) })),
   ...[AVANCE, CONDUITE].map((temoin) => ({ op: temoin.op, temoin: () => temoin, ouverts: [...DU_WALKER, 'effet déclenché d’une Manœuvre'] as Conteneur[] })),
   { op: 'push', temoin: () => POUSSEE, ouverts: [...DU_WALKER, 'rangée `ops` de `tables.json`'] },
   { op: 'teleport', temoin: () => TELEPORTATION, ouverts: ['sort (`spells.json` effects)', 'effet déclenché d’une Manœuvre'] },

@@ -22,6 +22,7 @@ import { draineEtapes, poseSurDeNonTombe } from './cascade.testkit';
 import { applyAttackResult, applyCast, applyCriticalToTarget, faitsPrevusDuCritique, previewCritEntry, resolveCritSeverity } from './combatFlow';
 import { emptyScene } from './monde/scene';
 import type { DeviationCtx } from './pendings';
+import { PASSE } from './laissezPasser.testkit';
 
 const CREE: TraitInstance[] = [{ id: 'familier-cree' }];
 const MAGIQUE: TraitInstance[] = [{ id: 'magique' }];
@@ -95,7 +96,7 @@ describe('les réouvertures de plaies suivent le coup', () => {
       hit: true, attackerRoll: 21, netSL: 1, location: 'corps', damage: 8, woundsLost: 3,
       critical: false, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST,
     };
-    applyAttackResult(banc.getState, banc.setState, attaquant, cible, arme(id), res);
+    applyAttackResult(banc.getState, banc.setState, attaquant, cible, arme(id), res, { suite: { passe: PASSE } });
     expect(stacks(banc.getState().battle!.combatants.find((c) => c.id === 'c')!, 'hemorragique', cat)).toBe(pions);
   });
 
@@ -104,7 +105,7 @@ describe('les réouvertures de plaies suivent le coup', () => {
     poserLesSequelles(cible, [plaie(undefined)]);
     const carreau = entreeDe('spells', 'carreau', cat)!;
     const incantation: CastResult = { cast: true, roll: 56, target: 90, sl: drFixe(4), isCritical: false, isFumble: false };
-    applyCast(banc.getState, banc.setState, attaquant, [cible], carreau, evaluateMissile(attaquant, cible, carreau, incantation), true);
+    applyCast(banc.getState, banc.setState, PASSE, attaquant, [cible], carreau, evaluateMissile(attaquant, cible, carreau, incantation), true);
     draineEtapes(banc.getState, 10, poseSurDeNonTombe(99));
     expect(stacks(banc.getState().battle!.combatants.find((c) => c.id === 'c')!, 'hemorragique', cat)).toBe(2);
   });

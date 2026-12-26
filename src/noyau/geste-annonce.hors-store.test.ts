@@ -4,6 +4,7 @@
  * (`evDuGeste`). Un gain d'Avantage calculé au geste est émis, et son annulation aussi. LDB 13 l.106, l.118 ; LDB 14 l.61 ;
  * LDB 15 l.35-37 ; LDB 17 l.25, l.59 ; LDB 62 l.298-300
  */
+import { doctrines } from '../data';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { elanFixe } from '../engine/elan.testkit';
 import { draineCascade } from './cascade.testkit';
@@ -35,6 +36,7 @@ import type { AttackResult } from '../engine/combat';
 import type { Weapon } from '../engine/types';
 import type { Combatant, EffectSource, ItemInstance } from '../engine/types';
 import type { PendingTest } from './pendings';
+import { PASSE } from './laissezPasser.testkit';
 import { LIVRE_D_AMBIANCE } from './monde/ambianceCatalogue.testkit';
 
 const EPEE = 'epee-de-la-fixture-6998';
@@ -49,6 +51,7 @@ const arme = (id: string, categorie: 'melee' | 'distance'): ArmeDuBanc => ({
 } as ArmeDuBanc);
 
 const catalogue = catalogueDeTest({
+  'doctrines.json': doctrines,
   'calendarPhases.json': LIVRE_D_AMBIANCE['calendarPhases.json'],
   'reglesOptionnelles.json': [...REGLES_DU_COMBAT,
     { type: 'reglesOptionnelles', id: 'combat-sur-la-defensive', label: 'Sur la Défensive', ref: 'LDB 13 l.118', group: 'Combat', kind: 'flag', default: true },
@@ -254,7 +257,7 @@ describe('un Critique placé en défense se dit avant son entrée (C7 ; LDB 13 l
       issue: { id: 'manque', attaquant: 'Fritz', cible: 'Hans' }, parryWeapon: lame,
       attackerDetail: jet(64, false, -2), defenderDetail: { ...jet(22, true, 2), mode: 'parade' },
     } as unknown as AttackResult;
-    applyAttackResult(g, banc.setState, f, h, lame, res);
+    applyAttackResult(g, banc.setState, f, h, lame, res, { suite: { passe: PASSE } });
     banc.abandonner();
     draineCascade(g);
     const journal = g().battle!.log.map((l) => l.entree);
@@ -321,7 +324,7 @@ describe('une ligne versée sous un jet saisi porte `deFixe`, quelle que soit la
     applyAttackResult(g, banc.setState, f, h, lame, {
       hit: false, attackerRoll: 64, defenderRoll: 22, netSL: -2, critical: false, advantageTo: 'defenseur', defenderDefeated: false,
       issue: { id: 'manque', attaquant: 'Fritz', cible: 'Hans' }, attackerDetail: jet(64, false, -2), defenderDetail: { ...jet(22, true, 2), mode: 'esquive' },
-    } as unknown as AttackResult);
+    } as unknown as AttackResult, { suite: { passe: PASSE } });
     banc.abandonner();
     expect(g().battle!.log.slice(n)).toEqual([
       { kind: 'deplacement', entree: { sorte: 'geste', acteur: A(h), geste: { verbe: 'franchir', passage: 'escalade' }, deFixe: true }, actorId: 'h', targetId: undefined, entite: undefined },

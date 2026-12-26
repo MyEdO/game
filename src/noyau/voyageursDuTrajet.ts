@@ -16,6 +16,7 @@ import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { garanti } from '../lib/garanti';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { compagnieDeLaPlace, effectifDesVoyageurs, placeDuHeros, type VoyageursDuTrajet } from './compagnies';
+import { testConcerneLaCible } from './cibleDesignee';
 import { cleDeMaladieDeVoyage } from './expositionAMaladie';
 import { etapeResumee, profilDeVoyageDeLaRoute, profilDeVoyageIci, type MapRoute } from './worldMap';
 import { betesHorsRencontre } from './monde/combatants';
@@ -71,10 +72,11 @@ function suitUneRencontre(s: EtatDeJeu & Partial<CatalogueDeLaPartie>, heroId: s
     .some((st) => st.table?.result && entreeDe('effectTables', st.table.tableId, cat)?.nature === 'rencontre'));
 }
 
-/** Ce que l'état dit d'un Test de `heroId` au `contexte` à ses jetons d'inversion : ses compagnons (`alliesDuTesteur`), et s'il
- *  suit une rencontre (`suitUneRencontre`). Lustria 88 l.60 */
-export const requeteDuTesteur = (s: EtatDeJeu & Partial<CatalogueDeLaPartie>, heroId: string, contexte: ContexteDeTest | undefined): Pick<ReverseQuery, 'allies' | 'suiteDeRencontre'> => ({
-  allies: () => alliesDuTesteur(s, heroId), ...(suitUneRencontre(s, heroId, contexte) ? { suiteDeRencontre: true } : {}),
+/** Ce que l'état dit d'un Test de `heroId` au `contexte` à ses jetons d'inversion : ses compagnons (`alliesDuTesteur`), s'il
+ *  suit une rencontre (`suitUneRencontre`), et les cibles qu'il concerne (`testConcerneLaCible`). Lustria 88 l.60 ;
+ *  LDB 23 l.218 ; CRB 048 l.212 */
+export const requeteDuTesteur = (s: EtatDeJeu & Partial<CatalogueDeLaPartie>, heroId: string, contexte: ContexteDeTest | undefined): Pick<ReverseQuery, 'allies' | 'suiteDeRencontre' | 'concerne'> => ({
+  allies: () => alliesDuTesteur(s, heroId), concerne: (c) => testConcerneLaCible(s, heroId, c), ...(suitUneRencontre(s, heroId, contexte) ? { suiteDeRencontre: true } : {}),
 });
 
 /** Les passifs que leur voyage projette sur chaque voyageur, par id : ceux du profil de voyage de sa route du départ à
@@ -171,7 +173,7 @@ export function changerLesEtapes(set: Set, voyageurs: VoyageursDuTrajet, n: numb
   });
 }
 
-/** Clés `<idPorteur>|<idMaladie>` des maladies que portent les `voyageurs` et leurs bêtes (`betesHorsRencontre`) :
+/** Clés `<idPorteur>|<idMaladie>` des maladies que portent les `voyageurs` et leurs bêtes et serviteurs (`betesHorsRencontre`) :
  *  l'empreinte de départ d'un trajet. EDOC 09 l.21 */
 export const maladiesAuDepart = (s: Jeu & Partial<CatalogueDeLaPartie>, voyageurs: VoyageursDuTrajet): string[] =>
   [...effectifDesVoyageurs(s, voyageurs), ...betesHorsRencontre(s, voyageurs)].flatMap((h) => (h.diseases ?? []).map((d) => cleDeMaladieDeVoyage(h.id, d.id)));

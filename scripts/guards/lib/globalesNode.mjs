@@ -333,7 +333,7 @@ function pointFixe(imports, liens, symboleDe) {
  * @param {string} source
  * @param {ReadonlyArray<RegExp | readonly RegExp[]>} termes
  */
-const aParser = (source, termes) =>
+export const aParser = (source, termes) =>
   source.includes(ANTISLASH) || termes.some((t) => (Array.isArray(t) ? t.every((m) => m.test(source)) : t.test(source)))
 
 /**

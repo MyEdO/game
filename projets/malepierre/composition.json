@@ -1,0 +1,3899 @@
+{
+ "modifications": {
+  "factions": {
+   "repurgateurs": {
+    "especes": [
+     "humain"
+    ],
+    "effectifMax": 12,
+    "champDeLEcu": "#2c2a30",
+    "embleme": {
+     "id": "croix-et-flammes"
+    },
+    "relations": [
+     {
+      "faction": {
+       "id": "culte-des-possedes"
+      },
+      "attitude": "hostile"
+     },
+     {
+      "faction": {
+       "id": "clan-eshin"
+      },
+      "attitude": "hostile"
+     },
+     {
+      "faction": {
+       "id": "morts-vivants"
+      },
+      "attitude": "hostile"
+     },
+     {
+      "faction": {
+       "id": "peaux-vertes"
+      },
+      "attitude": "hostile"
+     },
+     {
+      "faction": {
+       "id": "choses-du-bois-mort"
+      },
+      "attitude": "hostile"
+     },
+     {
+      "faction": {
+       "id": "morts-sans-repos"
+      },
+      "attitude": "hostile"
+     },
+     {
+      "faction": {
+       "id": "courtisans-mutes"
+      },
+      "attitude": "hostile"
+     },
+     {
+      "faction": {
+       "id": "forcats-evades"
+      },
+      "attitude": "hostile"
+     },
+     {
+      "faction": {
+       "id": "gladiateurs-mutes"
+      },
+      "attitude": "hostile"
+     },
+     {
+      "faction": {
+       "id": "la-bete"
+      },
+      "attitude": "hostile"
+     }
+    ]
+   },
+   "morts-sans-repos": {
+    "couleur": "#8a5a2a",
+    "relations": [
+     {
+      "faction": {
+       "id": "bande-de-mordheim"
+      },
+      "attitude": "hostile"
+     },
+     {
+      "faction": {
+       "id": "mercenaires-de-marienburg"
+      },
+      "attitude": "hostile"
+     },
+     {
+      "faction": {
+       "id": "soeurs-de-sigmar"
+      },
+      "attitude": "hostile"
+     },
+     {
+      "faction": {
+       "id": "repurgateurs"
+      },
+      "attitude": "hostile"
+     },
+     {
+      "faction": {
+       "id": "culte-des-possedes"
+      },
+      "attitude": "hostile"
+     },
+     {
+      "faction": {
+       "id": "clan-eshin"
+      },
+      "attitude": "hostile"
+     },
+     {
+      "faction": {
+       "id": "morts-vivants"
+      },
+      "attitude": "hostile"
+     },
+     {
+      "faction": {
+       "id": "peaux-vertes"
+      },
+      "attitude": "hostile"
+     },
+     {
+      "faction": {
+       "id": "choses-du-bois-mort"
+      },
+      "attitude": "hostile"
+     },
+     {
+      "faction": {
+       "id": "courtisans-mutes"
+      },
+      "attitude": "hostile"
+     },
+     {
+      "faction": {
+       "id": "forcats-evades"
+      },
+      "attitude": "hostile"
+     },
+     {
+      "faction": {
+       "id": "gladiateurs-mutes"
+      },
+      "attitude": "hostile"
+     },
+     {
+      "faction": {
+       "id": "la-bete"
+      },
+      "attitude": "hostile"
+     }
+    ]
+   }
+  },
+  "trappings": {
+   "malepierre-brute": {
+    "price": {
+     "gold": 3,
+     "silver": 0,
+     "brass": 0
+    },
+    "valeurDeRevente": {
+     "cours": {
+      "marche": "malepierre",
+      "parts": [
+       100,
+       60,
+       45,
+       40
+      ]
+     }
+    }
+   },
+   "malepierre-raffinee": {
+    "price": {
+     "gold": 3,
+     "silver": 0,
+     "brass": 0
+    },
+    "valeurDeRevente": {
+     "cours": {
+      "marche": "malepierre",
+      "parts": [
+       100,
+       60,
+       45,
+       40
+      ]
+     }
+    }
+   }
+  }
+ },
+ "livre": {
+  "sites.json": [
+   {
+    "id": "ruines-de-mordheim",
+    "type": "sites",
+    "label": "Ruines de Mordheim",
+    "maison": "Table des ruines de Mordheim, bornes, Tests et butins, valeurs d’adaptation MyEdO/game#5215.",
+    "die": {
+     "n": 1,
+     "sides": 100
+    },
+    "borneHauteOuverte": true,
+    "entries": [
+     {
+      "id": "pierres-nues",
+      "min": 1,
+      "max": 10,
+      "label": "Pierres nues",
+      "desc": "D’autres sont passés avant vous.",
+      "fouilles": [
+       "retourner-les-pierres"
+      ]
+     },
+     {
+      "id": "demeure-effondree",
+      "min": 11,
+      "max": 35,
+      "label": "Demeure effondrée",
+      "desc": "Le toit a cédé, les coffres sont restés.",
+      "fouilles": [
+       "fouiller-la-demeure"
+      ]
+     },
+     {
+      "id": "echoppe-abandonnee",
+      "min": 36,
+      "max": 60,
+      "label": "Échoppe abandonnée",
+      "desc": "Le marchand a fui sans fermer sa caisse.",
+      "fouilles": [
+       "vider-l-echoppe"
+      ]
+     },
+     {
+      "id": "cave-muree",
+      "min": 61,
+      "max": 75,
+      "label": "Cave murée",
+      "desc": "On a muré cette porte de l’intérieur.",
+      "fouilles": [
+       "ouvrir-la-cave"
+      ]
+     },
+     {
+      "id": "maison-noble",
+      "min": 76,
+      "max": 90,
+      "label": "Maison noble",
+      "desc": "Les tapisseries pourrissent, les bijoux non.",
+      "fouilles": [
+       "fouiller-la-maison-noble"
+      ]
+     },
+     {
+      "id": "lueur-verte",
+      "min": 91,
+      "max": 97,
+      "label": "Lueur verte",
+      "desc": "Quelque chose luit sous les gravats.",
+      "fouilles": [
+       "ramasser-l-eclat"
+      ]
+     },
+     {
+      "id": "filon",
+      "min": 98,
+      "max": null,
+      "label": "Filon",
+      "desc": "La rue entière luit sous la suie.",
+      "fouilles": [
+       "vider-le-filon"
+      ]
+     }
+    ]
+   }
+  ],
+  "activities.json": [
+   {
+    "id": "retourner-les-pierres",
+    "type": "activities",
+    "label": "Retourner les pierres",
+    "icon": "interface/rechercher",
+    "contexts": [],
+    "source": {
+     "book": "lustria",
+     "page": 208
+    },
+    "maison": "Table des ruines de Mordheim, bornes, Tests et butins, valeurs d’adaptation MyEdO/game#5215.",
+    "tests": [
+     {
+      "skill": {
+       "id": "perception"
+      },
+      "difficulty": "difficile"
+     }
+    ],
+    "onSuccess": [
+     {
+      "op": "money",
+      "montant": {
+       "brass": {
+        "times": {
+         "of": {
+          "dice": {
+           "n": 1,
+           "sides": 10
+          }
+         },
+         "factor": 12
+        }
+       }
+      }
+     }
+    ],
+    "stake": [
+     {
+      "genre": "reussite",
+      "titre": "Réussite",
+      "effet": "1d10 pistoles d’argent."
+     }
+    ],
+    "stakeForm": "descripteur"
+   },
+   {
+    "id": "fouiller-la-demeure",
+    "type": "activities",
+    "label": "Fouiller la demeure",
+    "icon": "interface/rechercher",
+    "contexts": [],
+    "source": {
+     "book": "lustria",
+     "page": 208
+    },
+    "maison": "Table des ruines de Mordheim, bornes, Tests et butins, valeurs d’adaptation MyEdO/game#5215.",
+    "tests": [
+     {
+      "skill": {
+       "id": "perception"
+      },
+      "difficulty": "intermediaire"
+     }
+    ],
+    "onSuccess": [
+     {
+      "op": "money",
+      "montant": {
+       "brass": {
+        "times": {
+         "of": {
+          "dice": {
+           "n": 3,
+           "sides": 10
+          }
+         },
+         "factor": 12
+        }
+       }
+      }
+     }
+    ],
+    "stake": [
+     {
+      "genre": "reussite",
+      "titre": "Réussite",
+      "effet": "3d10 pistoles d’argent."
+     }
+    ],
+    "stakeForm": "descripteur"
+   },
+   {
+    "id": "vider-l-echoppe",
+    "type": "activities",
+    "label": "Vider l’échoppe",
+    "icon": "interface/rechercher",
+    "contexts": [],
+    "source": {
+     "book": "lustria",
+     "page": 208
+    },
+    "maison": "Table des ruines de Mordheim, bornes, Tests et butins, valeurs d’adaptation MyEdO/game#5215.",
+    "tests": [
+     {
+      "skill": {
+       "id": "perception"
+      },
+      "difficulty": "intermediaire"
+     }
+    ],
+    "onSuccess": [
+     {
+      "op": "money",
+      "montant": {
+       "brass": {
+        "times": {
+         "of": {
+          "dice": {
+           "n": 5,
+           "sides": 10
+          }
+         },
+         "factor": 12
+        }
+       }
+      }
+     }
+    ],
+    "stake": [
+     {
+      "genre": "reussite",
+      "titre": "Réussite",
+      "effet": "5d10 pistoles d’argent."
+     }
+    ],
+    "stakeForm": "descripteur"
+   },
+   {
+    "id": "ouvrir-la-cave",
+    "type": "activities",
+    "label": "Ouvrir la cave",
+    "icon": "interface/rechercher",
+    "contexts": [],
+    "source": {
+     "book": "lustria",
+     "page": 208
+    },
+    "maison": "Table des ruines de Mordheim, bornes, Tests et butins, valeurs d’adaptation MyEdO/game#5215.",
+    "tests": [
+     {
+      "skill": {
+       "id": "athletisme"
+      },
+      "difficulty": "intermediaire"
+     }
+    ],
+    "onSuccess": [
+     {
+      "op": "money",
+      "montant": {
+       "brass": {
+        "times": {
+         "of": {
+          "dice": {
+           "n": 5,
+           "sides": 10
+          }
+         },
+         "factor": 12
+        }
+       }
+      }
+     },
+     {
+      "op": "giveTrapping",
+      "objet": {
+       "id": "ration"
+      },
+      "count": 10
+     }
+    ],
+    "stake": [
+     {
+      "genre": "reussite",
+      "titre": "Réussite",
+      "effet": "5d10 pistoles d’argent et dix jours de vivres."
+     }
+    ],
+    "stakeForm": "descripteur"
+   },
+   {
+    "id": "fouiller-la-maison-noble",
+    "type": "activities",
+    "label": "Fouiller la maison noble",
+    "icon": "interface/rechercher",
+    "contexts": [],
+    "source": {
+     "book": "lustria",
+     "page": 208
+    },
+    "maison": "Table des ruines de Mordheim, bornes, Tests et butins, valeurs d’adaptation MyEdO/game#5215.",
+    "tests": [
+     {
+      "skill": {
+       "id": "perception"
+      },
+      "difficulty": "intermediaire"
+     }
+    ],
+    "onSuccess": [
+     {
+      "op": "giveTrapping",
+      "objet": {
+       "id": "joyau"
+      }
+     }
+    ],
+    "stake": [
+     {
+      "genre": "reussite",
+      "titre": "Réussite",
+      "effet": "Un joyau de 3 couronnes d’or."
+     }
+    ],
+    "stakeForm": "descripteur"
+   },
+   {
+    "id": "ramasser-l-eclat",
+    "type": "activities",
+    "label": "Ramasser l’éclat",
+    "icon": "interface/rechercher",
+    "contexts": [],
+    "source": {
+     "book": "deft-steps-light-fingers",
+     "page": 28
+    },
+    "maison": "Table des ruines de Mordheim, bornes, Tests et butins, valeurs d’adaptation MyEdO/game#5215.",
+    "onSuccess": [
+     {
+      "op": "giveTrapping",
+      "objet": {
+       "id": "malepierre-brute"
+      }
+     },
+     {
+      "op": "corruptionExposure",
+      "level": "moderee",
+      "nature": "physique"
+     }
+    ],
+    "stake": [
+     {
+      "genre": "reussite",
+      "titre": "Réussite",
+      "effet": "Un éclat de malepierre et une Exposition modérée à la Corruption."
+     }
+    ],
+    "stakeForm": "descripteur"
+   },
+   {
+    "id": "vider-le-filon",
+    "type": "activities",
+    "label": "Vider le filon",
+    "icon": "interface/rechercher",
+    "contexts": [],
+    "source": {
+     "book": "deft-steps-light-fingers",
+     "page": 28
+    },
+    "maison": "Table des ruines de Mordheim, bornes, Tests et butins, valeurs d’adaptation MyEdO/game#5215.",
+    "onSuccess": [
+     {
+      "op": "giveTrapping",
+      "objet": {
+       "id": "malepierre-brute"
+      },
+      "count": 3
+     },
+     {
+      "op": "corruptionExposure",
+      "level": "moderee",
+      "nature": "physique"
+     }
+    ],
+    "stake": [
+     {
+      "genre": "reussite",
+      "titre": "Réussite",
+      "effet": "Trois éclats de malepierre et une Exposition modérée à la Corruption."
+     }
+    ],
+    "stakeForm": "descripteur"
+   }
+  ],
+  "factions.json": [
+   {
+    "id": "bande-de-mordheim",
+    "type": "factions",
+    "label": "La bande de Mordheim",
+    "source": {
+     "book": "altdorf-couronne-de-l-empire",
+     "page": 114
+    },
+    "maison": "Faction de la campagne de Mordheim, valeur d’adaptation MyEdO/game#5215.",
+    "couleur": "#d8a93a",
+    "especes": [
+     "humain",
+     "nain",
+     "halfling",
+     "haut-elfe",
+     "elfe-sylvain"
+    ],
+    "effectifMax": 15,
+    "champDeLEcu": "#7d5a14",
+    "embleme": {
+     "id": "comete-chevelue"
+    },
+    "relations": [
+     {
+      "faction": {
+       "id": "mercenaires-de-marienburg"
+      },
+      "attitude": "hostile"
+     },
+     {
+      "faction": {
+       "id": "culte-des-possedes"
+      },
+      "attitude": "hostile"
+     },
+     {
+      "faction": {
+       "id": "clan-eshin"
+      },
+      "attitude": "hostile"
+     },
+     {
+      "faction": {
+       "id": "morts-vivants"
+      },
+      "attitude": "hostile"
+     },
+     {
+      "faction": {
+       "id": "peaux-vertes"
+      },
+      "attitude": "hostile"
+     },
+     {
+      "faction": {
+       "id": "choses-du-bois-mort"
+      },
+      "attitude": "hostile"
+     },
+     {
+      "faction": {
+       "id": "morts-sans-repos"
+      },
+      "attitude": "hostile"
+     },
+     {
+      "faction": {
+       "id": "courtisans-mutes"
+      },
+      "attitude": "hostile"
+     },
+     {
+      "faction": {
+       "id": "forcats-evades"
+      },
+      "attitude": "hostile"
+     },
+     {
+      "faction": {
+       "id": "gladiateurs-mutes"
+      },
+      "attitude": "hostile"
+     },
+     {
+      "faction": {
+       "id": "la-bete"
+      },
+      "attitude": "hostile"
+     }
+    ]
+   },
+   {
+    "id": "soeurs-de-sigmar",
+    "type": "factions",
+    "label": "Les Sœurs de Sigmar",
+    "source": {
+     "book": "altdorf-couronne-de-l-empire",
+     "page": 114
+    },
+    "maison": "Faction de la campagne de Mordheim, valeur d’adaptation MyEdO/game#5215.",
+    "couleur": "#b03a3a",
+    "especes": [
+     "humain"
+    ],
+    "effectifMax": 15,
+    "champDeLEcu": "#8e2626",
+    "embleme": {
+     "id": "marteau-de-sigmar"
+    },
+    "relations": [
+     {
+      "faction": {
+       "id": "culte-des-possedes"
+      },
+      "attitude": "hostile"
+     },
+     {
+      "faction": {
+       "id": "clan-eshin"
+      },
+      "attitude": "hostile"
+     },
+     {
+      "faction": {
+       "id": "morts-vivants"
+      },
+      "attitude": "hostile"
+     },
+     {
+      "faction": {
+       "id": "peaux-vertes"
+      },
+      "attitude": "hostile"
+     },
+     {
+      "faction": {
+       "id": "choses-du-bois-mort"
+      },
+      "attitude": "hostile"
+     },
+     {
+      "faction": {
+       "id": "morts-sans-repos"
+      },
+      "attitude": "hostile"
+     },
+     {
+      "faction": {
+       "id": "courtisans-mutes"
+      },
+      "attitude": "hostile"
+     },
+     {
+      "faction": {
+       "id": "forcats-evades"
+      },
+      "attitude": "hostile"
+     },
+     {
+      "faction": {
+       "id": "gladiateurs-mutes"
+      },
+      "attitude": "hostile"
+     },
+     {
+      "faction": {
+       "id": "la-bete"
+      },
+      "attitude": "hostile"
+     }
+    ],
+    "sexe": "F",
+    "tenues": {
+     "pretre-guerrier": {
+      "id": "habit-de-soeur-de-sigmar"
+     },
+     "pretre-guerrier-5e": {
+      "id": "habit-de-soeur-de-sigmar"
+     }
+    }
+   },
+   {
+    "id": "culte-des-possedes",
+    "type": "factions",
+    "label": "Le Culte des Possédés",
+    "source": {
+     "book": "livre-de-base",
+     "page": 333
+    },
+    "maison": "Faction de la campagne de Mordheim, valeur d’adaptation MyEdO/game#5215.",
+    "couleur": "#7a2f8f",
+    "especes": [
+     "humain",
+     "homme-bete"
+    ],
+    "effectifMax": 15,
+    "champDeLEcu": "#4c1c5c",
+    "embleme": {
+     "id": "oeil-corrompu"
+    },
+    "relations": [
+     {
+      "faction": {
+       "id": "bande-de-mordheim"
+      },
+      "attitude": "hostile"
+     },
+     {
+      "faction": {
+       "id": "mercenaires-de-marienburg"
+      },
+      "attitude": "hostile"
+     },
+     {
+      "faction": {
+       "id": "soeurs-de-sigmar"
+      },
+      "attitude": "hostile"
+     },
+     {
+      "faction": {
+       "id": "repurgateurs"
+      },
+      "attitude": "hostile"
+     },
+     {
+      "faction": {
+       "id": "clan-eshin"
+      },
+      "attitude": "hostile"
+     },
+     {
+      "faction": {
+       "id": "morts-vivants"
+      },
+      "attitude": "hostile"
+     },
+     {
+      "faction": {
+       "id": "peaux-vertes"
+      },
+      "attitude": "hostile"
+     },
+     {
+      "faction": {
+       "id": "choses-du-bois-mort"
+      },
+      "attitude": "hostile"
+     },
+     {
+      "faction": {
+       "id": "morts-sans-repos"
+      },
+      "attitude": "hostile"
+     },
+     {
+      "faction": {
+       "id": "courtisans-mutes"
+      },
+      "attitude": "hostile"
+     },
+     {
+      "faction": {
+       "id": "forcats-evades"
+      },
+      "attitude": "hostile"
+     },
+     {
+      "faction": {
+       "id": "gladiateurs-mutes"
+      },
+      "attitude": "hostile"
+     },
+     {
+      "faction": {
+       "id": "la-bete"
+      },
+      "attitude": "hostile"
+     }
+    ]
+   },
+   {
+    "id": "clan-eshin",
+    "type": "factions",
+    "label": "Le clan Eshin",
+    "source": {
+     "book": "rat-cornu-compagnon",
+     "page": 17
+    },
+    "maison": "Faction de la campagne de Mordheim, valeur d’adaptation MyEdO/game#5215.",
+    "couleur": "#4f6b3a",
+    "especes": [
+     "skaven"
+    ],
+    "effectifMax": 20,
+    "champDeLEcu": "#33452a",
+    "embleme": {
+     "id": "trois-griffes"
+    },
+    "relations": [
+     {
+      "faction": {
+       "id": "bande-de-mordheim"
+      },
+      "attitude": "hostile"
+     },
+     {
+      "faction": {
+       "id": "mercenaires-de-marienburg"
+      },
+      "attitude": "hostile"
+     },
+     {
+      "faction": {
+       "id": "soeurs-de-sigmar"
+      },
+      "attitude": "hostile"
+     },
+     {
+      "faction": {
+       "id": "repurgateurs"
+      },
+      "attitude": "hostile"
+     },
+     {
+      "faction": {
+       "id": "culte-des-possedes"
+      },
+      "attitude": "hostile"
+     },
+     {
+      "faction": {
+       "id": "morts-vivants"
+      },
+      "attitude": "hostile"
+     },
+     {
+      "faction": {
+       "id": "peaux-vertes"
+      },
+      "attitude": "hostile"
+     },
+     {
+      "faction": {
+       "id": "choses-du-bois-mort"
+      },
+      "attitude": "hostile"
+     },
+     {
+      "faction": {
+       "id": "morts-sans-repos"
+      },
+      "attitude": "hostile"
+     },
+     {
+      "faction": {
+       "id": "courtisans-mutes"
+      },
+      "attitude": "hostile"
+     },
+     {
+      "faction": {
+       "id": "forcats-evades"
+      },
+      "attitude": "hostile"
+     },
+     {
+      "faction": {
+       "id": "gladiateurs-mutes"
+      },
+      "attitude": "hostile"
+     },
+     {
+      "faction": {
+       "id": "la-bete"
+      },
+      "attitude": "hostile"
+     }
+    ]
+   },
+   {
+    "id": "mercenaires-de-marienburg",
+    "type": "factions",
+    "label": "Les mercenaires de Marienburg",
+    "source": {
+     "book": "livre-de-base",
+     "page": 74
+    },
+    "maison": "Faction de la campagne de Mordheim, valeur d’adaptation MyEdO/game#5215.",
+    "couleur": "#2f6f9f",
+    "especes": [
+     "humain",
+     "nain",
+     "halfling",
+     "haut-elfe",
+     "elfe-sylvain"
+    ],
+    "effectifMax": 15,
+    "champDeLEcu": "#dccfa6",
+    "embleme": {
+     "id": "couronne-de-manann"
+    },
+    "relations": [
+     {
+      "faction": {
+       "id": "bande-de-mordheim"
+      },
+      "attitude": "hostile"
+     },
+     {
+      "faction": {
+       "id": "culte-des-possedes"
+      },
+      "attitude": "hostile"
+     },
+     {
+      "faction": {
+       "id": "clan-eshin"
+      },
+      "attitude": "hostile"
+     },
+     {
+      "faction": {
+       "id": "morts-vivants"
+      },
+      "attitude": "hostile"
+     },
+     {
+      "faction": {
+       "id": "peaux-vertes"
+      },
+      "attitude": "hostile"
+     },
+     {
+      "faction": {
+       "id": "choses-du-bois-mort"
+      },
+      "attitude": "hostile"
+     },
+     {
+      "faction": {
+       "id": "morts-sans-repos"
+      },
+      "attitude": "hostile"
+     },
+     {
+      "faction": {
+       "id": "courtisans-mutes"
+      },
+      "attitude": "hostile"
+     },
+     {
+      "faction": {
+       "id": "forcats-evades"
+      },
+      "attitude": "hostile"
+     },
+     {
+      "faction": {
+       "id": "gladiateurs-mutes"
+      },
+      "attitude": "hostile"
+     },
+     {
+      "faction": {
+       "id": "la-bete"
+      },
+      "attitude": "hostile"
+     }
+    ]
+   },
+   {
+    "id": "morts-vivants",
+    "type": "factions",
+    "label": "Les Morts-Vivants",
+    "source": {
+     "book": "livre-de-base",
+     "page": 328
+    },
+    "maison": "Faction de la campagne de Mordheim, valeur d’adaptation MyEdO/game#5215.",
+    "couleur": "#5a5a6a",
+    "especes": [
+     "humain",
+     "goule"
+    ],
+    "effectifMax": 15,
+    "champDeLEcu": "#43434f",
+    "embleme": {
+     "id": "crane-couronne"
+    },
+    "relations": [
+     {
+      "faction": {
+       "id": "bande-de-mordheim"
+      },
+      "attitude": "hostile"
+     },
+     {
+      "faction": {
+       "id": "mercenaires-de-marienburg"
+      },
+      "attitude": "hostile"
+     },
+     {
+      "faction": {
+       "id": "soeurs-de-sigmar"
+      },
+      "attitude": "hostile"
+     },
+     {
+      "faction": {
+       "id": "repurgateurs"
+      },
+      "attitude": "hostile"
+     },
+     {
+      "faction": {
+       "id": "culte-des-possedes"
+      },
+      "attitude": "hostile"
+     },
+     {
+      "faction": {
+       "id": "clan-eshin"
+      },
+      "attitude": "hostile"
+     },
+     {
+      "faction": {
+       "id": "peaux-vertes"
+      },
+      "attitude": "hostile"
+     },
+     {
+      "faction": {
+       "id": "choses-du-bois-mort"
+      },
+      "attitude": "hostile"
+     },
+     {
+      "faction": {
+       "id": "morts-sans-repos"
+      },
+      "attitude": "hostile"
+     },
+     {
+      "faction": {
+       "id": "courtisans-mutes"
+      },
+      "attitude": "hostile"
+     },
+     {
+      "faction": {
+       "id": "forcats-evades"
+      },
+      "attitude": "hostile"
+     },
+     {
+      "faction": {
+       "id": "gladiateurs-mutes"
+      },
+      "attitude": "hostile"
+     },
+     {
+      "faction": {
+       "id": "la-bete"
+      },
+      "attitude": "hostile"
+     }
+    ]
+   },
+   {
+    "id": "peaux-vertes",
+    "type": "factions",
+    "label": "Les Peaux-vertes",
+    "source": {
+     "book": "livre-de-base",
+     "page": 325
+    },
+    "maison": "Faction de la campagne de Mordheim, valeur d’adaptation MyEdO/game#5215.",
+    "couleur": "#7fb02e",
+    "especes": [
+     "orc",
+     "gobelin"
+    ],
+    "effectifMax": 20,
+    "champDeLEcu": "#4a3216",
+    "embleme": {
+     "id": "hure-de-peau-verte"
+    },
+    "relations": [
+     {
+      "faction": {
+       "id": "bande-de-mordheim"
+      },
+      "attitude": "hostile"
+     },
+     {
+      "faction": {
+       "id": "mercenaires-de-marienburg"
+      },
+      "attitude": "hostile"
+     },
+     {
+      "faction": {
+       "id": "soeurs-de-sigmar"
+      },
+      "attitude": "hostile"
+     },
+     {
+      "faction": {
+       "id": "repurgateurs"
+      },
+      "attitude": "hostile"
+     },
+     {
+      "faction": {
+       "id": "culte-des-possedes"
+      },
+      "attitude": "hostile"
+     },
+     {
+      "faction": {
+       "id": "clan-eshin"
+      },
+      "attitude": "hostile"
+     },
+     {
+      "faction": {
+       "id": "morts-vivants"
+      },
+      "attitude": "hostile"
+     },
+     {
+      "faction": {
+       "id": "choses-du-bois-mort"
+      },
+      "attitude": "hostile"
+     },
+     {
+      "faction": {
+       "id": "morts-sans-repos"
+      },
+      "attitude": "hostile"
+     },
+     {
+      "faction": {
+       "id": "courtisans-mutes"
+      },
+      "attitude": "hostile"
+     },
+     {
+      "faction": {
+       "id": "forcats-evades"
+      },
+      "attitude": "hostile"
+     },
+     {
+      "faction": {
+       "id": "gladiateurs-mutes"
+      },
+      "attitude": "hostile"
+     },
+     {
+      "faction": {
+       "id": "la-bete"
+      },
+      "attitude": "hostile"
+     }
+    ]
+   },
+   {
+    "id": "choses-du-bois-mort",
+    "type": "factions",
+    "label": "Les choses du Bois mort",
+    "source": {
+     "book": "zoo-imperial",
+     "page": 37
+    },
+    "maison": "Faction de la campagne de Mordheim, valeur d’adaptation MyEdO/game#5215.",
+    "couleur": "#8a5a2a",
+    "relations": [
+     {
+      "faction": {
+       "id": "bande-de-mordheim"
+      },
+      "attitude": "hostile"
+     },
+     {
+      "faction": {
+       "id": "mercenaires-de-marienburg"
+      },
+      "attitude": "hostile"
+     },
+     {
+      "faction": {
+       "id": "soeurs-de-sigmar"
+      },
+      "attitude": "hostile"
+     },
+     {
+      "faction": {
+       "id": "repurgateurs"
+      },
+      "attitude": "hostile"
+     },
+     {
+      "faction": {
+       "id": "culte-des-possedes"
+      },
+      "attitude": "hostile"
+     },
+     {
+      "faction": {
+       "id": "clan-eshin"
+      },
+      "attitude": "hostile"
+     },
+     {
+      "faction": {
+       "id": "morts-vivants"
+      },
+      "attitude": "hostile"
+     },
+     {
+      "faction": {
+       "id": "peaux-vertes"
+      },
+      "attitude": "hostile"
+     },
+     {
+      "faction": {
+       "id": "morts-sans-repos"
+      },
+      "attitude": "hostile"
+     },
+     {
+      "faction": {
+       "id": "courtisans-mutes"
+      },
+      "attitude": "hostile"
+     },
+     {
+      "faction": {
+       "id": "forcats-evades"
+      },
+      "attitude": "hostile"
+     },
+     {
+      "faction": {
+       "id": "gladiateurs-mutes"
+      },
+      "attitude": "hostile"
+     },
+     {
+      "faction": {
+       "id": "la-bete"
+      },
+      "attitude": "hostile"
+     }
+    ]
+   },
+   {
+    "id": "courtisans-mutes",
+    "type": "factions",
+    "label": "Les courtisans mutés",
+    "source": {
+     "book": "livre-de-base",
+     "page": 333
+    },
+    "maison": "Faction de la campagne de Mordheim, valeur d’adaptation MyEdO/game#5215.",
+    "couleur": "#8a5a2a",
+    "relations": [
+     {
+      "faction": {
+       "id": "bande-de-mordheim"
+      },
+      "attitude": "hostile"
+     },
+     {
+      "faction": {
+       "id": "mercenaires-de-marienburg"
+      },
+      "attitude": "hostile"
+     },
+     {
+      "faction": {
+       "id": "soeurs-de-sigmar"
+      },
+      "attitude": "hostile"
+     },
+     {
+      "faction": {
+       "id": "repurgateurs"
+      },
+      "attitude": "hostile"
+     },
+     {
+      "faction": {
+       "id": "culte-des-possedes"
+      },
+      "attitude": "hostile"
+     },
+     {
+      "faction": {
+       "id": "clan-eshin"
+      },
+      "attitude": "hostile"
+     },
+     {
+      "faction": {
+       "id": "morts-vivants"
+      },
+      "attitude": "hostile"
+     },
+     {
+      "faction": {
+       "id": "peaux-vertes"
+      },
+      "attitude": "hostile"
+     },
+     {
+      "faction": {
+       "id": "choses-du-bois-mort"
+      },
+      "attitude": "hostile"
+     },
+     {
+      "faction": {
+       "id": "morts-sans-repos"
+      },
+      "attitude": "hostile"
+     },
+     {
+      "faction": {
+       "id": "forcats-evades"
+      },
+      "attitude": "hostile"
+     },
+     {
+      "faction": {
+       "id": "gladiateurs-mutes"
+      },
+      "attitude": "hostile"
+     },
+     {
+      "faction": {
+       "id": "la-bete"
+      },
+      "attitude": "hostile"
+     }
+    ]
+   },
+   {
+    "id": "forcats-evades",
+    "type": "factions",
+    "label": "Les forçats",
+    "source": {
+     "book": "livre-de-base",
+     "page": 103
+    },
+    "maison": "Faction de la campagne de Mordheim, valeur d’adaptation MyEdO/game#5215.",
+    "couleur": "#8a5a2a",
+    "relations": [
+     {
+      "faction": {
+       "id": "bande-de-mordheim"
+      },
+      "attitude": "hostile"
+     },
+     {
+      "faction": {
+       "id": "mercenaires-de-marienburg"
+      },
+      "attitude": "hostile"
+     },
+     {
+      "faction": {
+       "id": "soeurs-de-sigmar"
+      },
+      "attitude": "hostile"
+     },
+     {
+      "faction": {
+       "id": "repurgateurs"
+      },
+      "attitude": "hostile"
+     },
+     {
+      "faction": {
+       "id": "culte-des-possedes"
+      },
+      "attitude": "hostile"
+     },
+     {
+      "faction": {
+       "id": "clan-eshin"
+      },
+      "attitude": "hostile"
+     },
+     {
+      "faction": {
+       "id": "morts-vivants"
+      },
+      "attitude": "hostile"
+     },
+     {
+      "faction": {
+       "id": "peaux-vertes"
+      },
+      "attitude": "hostile"
+     },
+     {
+      "faction": {
+       "id": "choses-du-bois-mort"
+      },
+      "attitude": "hostile"
+     },
+     {
+      "faction": {
+       "id": "morts-sans-repos"
+      },
+      "attitude": "hostile"
+     },
+     {
+      "faction": {
+       "id": "courtisans-mutes"
+      },
+      "attitude": "hostile"
+     },
+     {
+      "faction": {
+       "id": "gladiateurs-mutes"
+      },
+      "attitude": "hostile"
+     },
+     {
+      "faction": {
+       "id": "la-bete"
+      },
+      "attitude": "hostile"
+     }
+    ]
+   },
+   {
+    "id": "gladiateurs-mutes",
+    "type": "factions",
+    "label": "Les gladiateurs mutés",
+    "source": {
+     "book": "livre-de-base",
+     "page": 72
+    },
+    "maison": "Faction de la campagne de Mordheim, valeur d’adaptation MyEdO/game#5215.",
+    "couleur": "#8a5a2a",
+    "relations": [
+     {
+      "faction": {
+       "id": "bande-de-mordheim"
+      },
+      "attitude": "hostile"
+     },
+     {
+      "faction": {
+       "id": "mercenaires-de-marienburg"
+      },
+      "attitude": "hostile"
+     },
+     {
+      "faction": {
+       "id": "soeurs-de-sigmar"
+      },
+      "attitude": "hostile"
+     },
+     {
+      "faction": {
+       "id": "repurgateurs"
+      },
+      "attitude": "hostile"
+     },
+     {
+      "faction": {
+       "id": "culte-des-possedes"
+      },
+      "attitude": "hostile"
+     },
+     {
+      "faction": {
+       "id": "clan-eshin"
+      },
+      "attitude": "hostile"
+     },
+     {
+      "faction": {
+       "id": "morts-vivants"
+      },
+      "attitude": "hostile"
+     },
+     {
+      "faction": {
+       "id": "peaux-vertes"
+      },
+      "attitude": "hostile"
+     },
+     {
+      "faction": {
+       "id": "choses-du-bois-mort"
+      },
+      "attitude": "hostile"
+     },
+     {
+      "faction": {
+       "id": "morts-sans-repos"
+      },
+      "attitude": "hostile"
+     },
+     {
+      "faction": {
+       "id": "courtisans-mutes"
+      },
+      "attitude": "hostile"
+     },
+     {
+      "faction": {
+       "id": "forcats-evades"
+      },
+      "attitude": "hostile"
+     },
+     {
+      "faction": {
+       "id": "la-bete"
+      },
+      "attitude": "hostile"
+     }
+    ]
+   },
+   {
+    "id": "la-bete",
+    "type": "factions",
+    "label": "La Bête",
+    "source": {
+     "book": "livre-de-base",
+     "page": 324
+    },
+    "maison": "Faction de la campagne de Mordheim, valeur d’adaptation MyEdO/game#5215.",
+    "couleur": "#8a5a2a",
+    "relations": [
+     {
+      "faction": {
+       "id": "bande-de-mordheim"
+      },
+      "attitude": "hostile"
+     },
+     {
+      "faction": {
+       "id": "mercenaires-de-marienburg"
+      },
+      "attitude": "hostile"
+     },
+     {
+      "faction": {
+       "id": "soeurs-de-sigmar"
+      },
+      "attitude": "hostile"
+     },
+     {
+      "faction": {
+       "id": "repurgateurs"
+      },
+      "attitude": "hostile"
+     },
+     {
+      "faction": {
+       "id": "culte-des-possedes"
+      },
+      "attitude": "hostile"
+     },
+     {
+      "faction": {
+       "id": "clan-eshin"
+      },
+      "attitude": "hostile"
+     },
+     {
+      "faction": {
+       "id": "morts-vivants"
+      },
+      "attitude": "hostile"
+     },
+     {
+      "faction": {
+       "id": "peaux-vertes"
+      },
+      "attitude": "hostile"
+     },
+     {
+      "faction": {
+       "id": "choses-du-bois-mort"
+      },
+      "attitude": "hostile"
+     },
+     {
+      "faction": {
+       "id": "morts-sans-repos"
+      },
+      "attitude": "hostile"
+     },
+     {
+      "faction": {
+       "id": "courtisans-mutes"
+      },
+      "attitude": "hostile"
+     },
+     {
+      "faction": {
+       "id": "forcats-evades"
+      },
+      "attitude": "hostile"
+     },
+     {
+      "faction": {
+       "id": "gladiateurs-mutes"
+      },
+      "attitude": "hostile"
+     }
+    ]
+   },
+   {
+    "id": "camp-d-essen",
+    "type": "factions",
+    "label": "Essen",
+    "source": {
+     "book": "altdorf-couronne-de-l-empire",
+     "page": 114
+    },
+    "maison": "Faction de la campagne de Mordheim, valeur d’adaptation MyEdO/game#5215.",
+    "couleur": "#9a9a8a"
+   },
+   {
+    "id": "camp-du-havre",
+    "type": "factions",
+    "label": "Le Havre de Sigmar",
+    "source": {
+     "book": "altdorf-couronne-de-l-empire",
+     "page": 114
+    },
+    "maison": "Faction de la campagne de Mordheim, valeur d’adaptation MyEdO/game#5215.",
+    "couleur": "#9a9a8a"
+   },
+   {
+    "id": "camp-des-coupe-gorges",
+    "type": "factions",
+    "label": "Le Bourg des Coupe-gorges",
+    "source": {
+     "book": "altdorf-couronne-de-l-empire",
+     "page": 114
+    },
+    "maison": "Faction de la campagne de Mordheim, valeur d’adaptation MyEdO/game#5215.",
+    "couleur": "#9a9a8a"
+   },
+   {
+    "id": "camp-de-brigandsburg",
+    "type": "factions",
+    "label": "Brigandsburg",
+    "source": {
+     "book": "altdorf-couronne-de-l-empire",
+     "page": 114
+    },
+    "maison": "Faction de la campagne de Mordheim, valeur d’adaptation MyEdO/game#5215.",
+    "couleur": "#9a9a8a"
+   }
+  ],
+  "creatures.json": [
+   {
+    "id": "gladiateur-a-louer",
+    "type": "creatures",
+    "label": "Gladiateur",
+    "title": null,
+    "folder": "Les peuples du Reikland",
+    "char": {
+     "M": 4,
+     "capacite-de-combat": 30,
+     "capacite-de-tir": 30,
+     "force": 30,
+     "endurance": 30,
+     "initiative": 30,
+     "agilite": 30,
+     "dexterite": 30,
+     "intelligence": 30,
+     "force-mentale": 30,
+     "sociabilite": 30,
+     "B": 12
+    },
+    "traits": [
+     {
+      "id": "arme",
+      "value": 7,
+      "shape": {
+       "id": "epee"
+      },
+      "matiere": "metal",
+      "maison": "Arme manufacturée : lame, pointe ou tête de métal (LDB 48 l.134 ; LRCC 23 l.245), #6026."
+     }
+    ],
+    "optionals": [
+     {
+      "id": "a-distance",
+      "value": 7,
+      "range": 50,
+      "shape": {
+       "id": "arc"
+      },
+      "profilDArme": {
+       "qualites": [
+        {
+         "id": "empaleuse"
+        }
+       ]
+      }
+     },
+     {
+      "id": "armure",
+      "value": 1,
+      "matiere": "leather"
+     },
+     {
+      "id": "armure",
+      "value": 3,
+      "matiere": "metal"
+     },
+     {
+      "id": "arme",
+      "arg": "bouclier",
+      "value": 4
+     }
+    ],
+    "skills": [
+     {
+      "id": "soin-aux-animaux",
+      "value": 35
+     },
+     {
+      "id": "ragot",
+      "value": 35
+     },
+     {
+      "id": "marchandage",
+      "value": 35
+     },
+     {
+      "id": "corps-a-corps",
+      "spec": "base",
+      "value": 35
+     },
+     {
+      "id": "projectiles",
+      "spec": "arc",
+      "value": 35
+     }
+    ],
+    "talents": [],
+    "grantGroups": [
+     "humain"
+    ],
+    "source": {
+     "book": "core-rulebook-5e",
+     "page": 319,
+     "note": "CRB 104 l.7"
+    },
+    "maison": "Franc-tireur de la campagne de Mordheim, profil « humain », valeurs d’adaptation MyEdO/game#5215.",
+    "trappings": [],
+    "spells": [],
+    "appearance": {
+     "species": "humain",
+     "tenue": "villageois"
+    },
+    "followsCharacterRules": true,
+    "embauche": {
+     "semaines": 4,
+     "refuse": [
+      "morts-vivants",
+      "clan-eshin"
+     ]
+    }
+   },
+   {
+    "id": "ogre-a-louer",
+    "type": "creatures",
+    "label": "Ogre",
+    "title": null,
+    "folder": "Les peuples du Reikland",
+    "char": {
+     "M": 6,
+     "capacite-de-combat": 30,
+     "capacite-de-tir": 20,
+     "force": 45,
+     "endurance": 45,
+     "initiative": 20,
+     "agilite": 25,
+     "dexterite": 20,
+     "intelligence": 20,
+     "force-mentale": 30,
+     "sociabilite": 20,
+     "B": 30
+    },
+    "traits": [
+     {
+      "id": "arme",
+      "value": 8,
+      "shape": {
+       "id": "massue"
+      }
+     },
+     {
+      "id": "peur"
+     },
+     {
+      "id": "affame"
+     },
+     {
+      "id": "taille",
+      "arg": "grande"
+     },
+     {
+      "id": "ogre"
+     }
+    ],
+    "optionals": [
+     {
+      "id": "armure",
+      "parLocalisation": {
+       "tete": 0,
+       "brasG": 0,
+       "brasD": 0,
+       "corps": 2,
+       "jambeG": 0,
+       "jambeD": 0
+      },
+      "matiere": "metal"
+     },
+     {
+      "id": "armure",
+      "parLocalisation": {
+       "tete": 2,
+       "brasG": 0,
+       "brasD": 0,
+       "corps": 0,
+       "jambeG": 0,
+       "jambeD": 0
+      },
+      "matiere": "metal"
+     },
+     {
+      "id": "arme",
+      "arg": "poing-de-fer",
+      "value": 7,
+      "profilDArme": {
+       "qualites": [
+        {
+         "id": "protectrice",
+         "value": 2
+        }
+       ]
+      }
+     },
+     {
+      "id": "belliqueux"
+     },
+     {
+      "id": "infecte"
+     },
+     {
+      "id": "pisteur"
+     }
+    ],
+    "skills": [
+     {
+      "id": "resistance-a-l-alcool",
+      "value": 55
+     },
+     {
+      "id": "resistance",
+      "value": 55
+     },
+     {
+      "id": "corps-a-corps",
+      "spec": "base",
+      "value": 40
+     }
+    ],
+    "talents": [],
+    "grantGroups": [
+     "ogre"
+    ],
+    "source": {
+     "book": "core-rulebook-5e",
+     "page": 324,
+     "note": "CRB 104 l.319"
+    },
+    "maison": "Franc-tireur de la campagne de Mordheim, profil « ogre », valeurs d’adaptation MyEdO/game#5215.",
+    "trappings": [],
+    "spells": [],
+    "appearance": {
+     "species": "ogre"
+    },
+    "embauche": {
+     "semaines": 4,
+     "refuse": [
+      "clan-eshin"
+     ],
+     "weekly": {
+      "gold": 6,
+      "silver": 0,
+      "brass": 0
+     }
+    }
+   },
+   {
+    "id": "halfling-a-louer",
+    "type": "creatures",
+    "label": "Archer halfling",
+    "title": null,
+    "folder": "Les peuples du Reikland",
+    "char": {
+     "M": 3,
+     "capacite-de-combat": 20,
+     "capacite-de-tir": 40,
+     "force": 20,
+     "endurance": 20,
+     "initiative": 50,
+     "agilite": 30,
+     "dexterite": 40,
+     "intelligence": 30,
+     "force-mentale": 40,
+     "sociabilite": 40,
+     "B": 10
+    },
+    "traits": [
+     {
+      "id": "arme",
+      "value": 6,
+      "shape": {
+       "id": "epee"
+      },
+      "matiere": "metal",
+      "maison": "Arme manufacturée : lame, pointe ou tête de métal (LDB 48 l.134 ; LRCC 23 l.245), #6026."
+     },
+     {
+      "id": "vision-nocturne"
+     }
+    ],
+    "optionals": [
+     {
+      "id": "a-distance",
+      "value": 6,
+      "range": 60,
+      "shape": {
+       "id": "fronde"
+      },
+      "profilDArme": {
+       "qualites": [
+        {
+         "id": "assommante"
+        }
+       ]
+      }
+     },
+     {
+      "id": "armure",
+      "value": 1,
+      "matiere": "leather"
+     },
+     {
+      "id": "arme",
+      "arg": "bouclier",
+      "value": 3
+     }
+    ],
+    "skills": [
+     {
+      "id": "charme",
+      "value": 45
+     },
+     {
+      "id": "esquive",
+      "value": 35
+     },
+     {
+      "id": "perception",
+      "value": 55
+     },
+     {
+      "id": "escamotage",
+      "value": 45
+     },
+     {
+      "id": "discretion",
+      "spec": "urbaine",
+      "value": 35
+     }
+    ],
+    "talents": [],
+    "grantGroups": [
+     "halfling"
+    ],
+    "source": {
+     "book": "core-rulebook-5e",
+     "page": 319,
+     "note": "CRB 104 l.33"
+    },
+    "maison": "Franc-tireur de la campagne de Mordheim, profil « halfling », valeurs d’adaptation MyEdO/game#5215.",
+    "trappings": [],
+    "spells": [],
+    "appearance": {
+     "species": "halfling"
+    },
+    "embauche": {
+     "semaines": 4,
+     "refuse": [
+      "clan-eshin",
+      "morts-vivants",
+      "culte-des-possedes",
+      "peaux-vertes"
+     ]
+    }
+   },
+   {
+    "id": "mage-a-louer",
+    "type": "creatures",
+    "label": "Mage",
+    "title": null,
+    "folder": "Les peuples du Reikland",
+    "char": {
+     "M": 4,
+     "capacite-de-combat": 30,
+     "capacite-de-tir": 30,
+     "force": 30,
+     "endurance": 30,
+     "initiative": 30,
+     "agilite": 30,
+     "dexterite": 30,
+     "intelligence": 30,
+     "force-mentale": 30,
+     "sociabilite": 30,
+     "B": 12
+    },
+    "traits": [
+     {
+      "id": "arme",
+      "value": 7,
+      "shape": {
+       "id": "epee"
+      },
+      "matiere": "metal",
+      "maison": "Arme manufacturée : lame, pointe ou tête de métal (LDB 48 l.134 ; LRCC 23 l.245), #6026."
+     }
+    ],
+    "optionals": [
+     {
+      "id": "a-distance",
+      "value": 7,
+      "range": 50,
+      "shape": {
+       "id": "arc"
+      },
+      "profilDArme": {
+       "qualites": [
+        {
+         "id": "empaleuse"
+        }
+       ]
+      }
+     },
+     {
+      "id": "armure",
+      "value": 1,
+      "matiere": "leather"
+     },
+     {
+      "id": "armure",
+      "value": 3,
+      "matiere": "metal"
+     },
+     {
+      "id": "arme",
+      "arg": "bouclier",
+      "value": 4
+     }
+    ],
+    "skills": [
+     {
+      "id": "soin-aux-animaux",
+      "value": 35
+     },
+     {
+      "id": "ragot",
+      "value": 35
+     },
+     {
+      "id": "marchandage",
+      "value": 35
+     },
+     {
+      "id": "corps-a-corps",
+      "spec": "base",
+      "value": 35
+     },
+     {
+      "id": "projectiles",
+      "spec": "arc",
+      "value": 35
+     }
+    ],
+    "talents": [],
+    "grantGroups": [
+     "humain"
+    ],
+    "source": {
+     "book": "core-rulebook-5e",
+     "page": 319,
+     "note": "CRB 104 l.7"
+    },
+    "maison": "Franc-tireur de la campagne de Mordheim, profil « humain », valeurs d’adaptation MyEdO/game#5215.",
+    "trappings": [],
+    "spells": [
+     "choc",
+     "flechette"
+    ],
+    "appearance": {
+     "species": "humain",
+     "tenue": "villageois"
+    },
+    "followsCharacterRules": true,
+    "embauche": {
+     "semaines": 4,
+     "refuse": [
+      "repurgateurs",
+      "soeurs-de-sigmar",
+      "peaux-vertes"
+     ]
+    }
+   },
+   {
+    "id": "chevalier-solitaire",
+    "type": "creatures",
+    "label": "Chevalier solitaire",
+    "title": "Argent 5",
+    "folder": "Les peuples du Reikland",
+    "char": {
+     "M": 4,
+     "capacite-de-combat": 50,
+     "capacite-de-tir": 30,
+     "force": 50,
+     "endurance": 35,
+     "initiative": 50,
+     "agilite": 45,
+     "dexterite": 35,
+     "intelligence": 30,
+     "force-mentale": 40,
+     "sociabilite": 40,
+     "B": 15
+    },
+    "traits": [
+     {
+      "id": "arme",
+      "value": 10,
+      "arg": "arme-simple"
+     },
+     {
+      "id": "arme",
+      "value": 12,
+      "arg": "lance-de-cavalerie"
+     },
+     {
+      "id": "armure",
+      "value": 4,
+      "matiere": "metal"
+     }
+    ],
+    "optionals": [],
+    "skills": [
+     {
+      "id": "athletisme",
+      "value": 55
+     },
+     {
+      "id": "calme",
+      "value": 50
+     },
+     {
+      "id": "chevaucher",
+      "spec": "cheval",
+      "value": 60
+     },
+     {
+      "id": "corps-a-corps",
+      "spec": "base",
+      "value": 60
+     },
+     {
+      "id": "corps-a-corps",
+      "spec": "cavalerie",
+      "value": 60
+     },
+     {
+      "id": "esquive",
+      "value": 55
+     },
+     {
+      "id": "guerison",
+      "value": 40
+     },
+     {
+      "id": "intimidation",
+      "value": 60
+     }
+    ],
+    "talents": [
+     {
+      "id": "cavalier-emerite"
+     },
+     {
+      "id": "coup-puissant"
+     }
+    ],
+    "grantGroups": [
+     "humain"
+    ],
+    "source": {
+     "book": "empire-en-ruine",
+     "page": 19,
+     "note": "EER 010 l.95"
+    },
+    "maison": "Franc-tireur de la campagne de Mordheim, profil « chevalier », valeurs d’adaptation MyEdO/game#5215.",
+    "trappings": [
+     {
+      "text": "armure de plates et de mailles"
+     },
+     {
+      "id": "lance-de-cavalerie"
+     },
+     {
+      "id": "arme-simple"
+     },
+     {
+      "id": "bourse"
+     },
+     {
+      "monnaie": "silver",
+      "count": {
+       "roll": {
+        "n": 5,
+        "sides": 10
+       }
+      }
+     }
+    ],
+    "spells": [],
+    "appearance": {
+     "species": "humain",
+     "armurePortee": true
+    },
+    "followsCharacterRules": true,
+    "embauche": {
+     "semaines": 4,
+     "refuse": [
+      "soeurs-de-sigmar",
+      "culte-des-possedes",
+      "clan-eshin",
+      "morts-vivants",
+      "peaux-vertes"
+     ],
+     "weekly": {
+      "gold": 6,
+      "silver": 0,
+      "brass": 0
+     }
+    }
+   },
+   {
+    "id": "eclaireur-elfe",
+    "type": "creatures",
+    "label": "Éclaireur elfe",
+    "title": null,
+    "folder": "Les peuples du Reikland",
+    "char": {
+     "M": 5,
+     "capacite-de-combat": 40,
+     "capacite-de-tir": 40,
+     "force": 30,
+     "endurance": 30,
+     "initiative": 50,
+     "agilite": 40,
+     "dexterite": 40,
+     "intelligence": 40,
+     "force-mentale": 40,
+     "sociabilite": 30,
+     "B": 13
+    },
+    "traits": [
+     {
+      "id": "arme",
+      "value": 7,
+      "shape": {
+       "id": "epee"
+      },
+      "matiere": "metal",
+      "maison": "Arme manufacturée : lame, pointe ou tête de métal (LDB 48 l.134 ; LRCC 23 l.245), #6026."
+     },
+     {
+      "id": "vision-nocturne"
+     }
+    ],
+    "optionals": [
+     {
+      "id": "a-distance",
+      "value": 7,
+      "range": 70,
+      "shape": {
+       "id": "arc_long"
+      },
+      "profilDArme": {
+       "qualites": [
+        {
+         "id": "empaleuse"
+        }
+       ]
+      }
+     },
+     {
+      "id": "armure",
+      "value": 1,
+      "matiere": "leather"
+     },
+     {
+      "id": "arme",
+      "arg": "bouclier",
+      "value": 4
+     }
+    ],
+    "skills": [
+     {
+      "id": "calme",
+      "value": 45
+     },
+     {
+      "id": "corps-a-corps",
+      "spec": "base",
+      "value": 45
+     },
+     {
+      "id": "orientation",
+      "value": 55
+     },
+     {
+      "id": "perception",
+      "value": 55
+     },
+     {
+      "id": "projectiles",
+      "spec": "arc",
+      "value": 45
+     }
+    ],
+    "talents": [],
+    "grantGroups": [
+     "elfe"
+    ],
+    "source": {
+     "book": "core-rulebook-5e",
+     "page": 319,
+     "note": "CRB 104 l.5"
+    },
+    "maison": "Franc-tireur de la campagne de Mordheim, profil « elfe-haut-et-sylvain », valeurs d’adaptation MyEdO/game#5215.",
+    "trappings": [],
+    "spells": [],
+    "appearance": {
+     "species": "haut-elfe"
+    },
+    "embauche": {
+     "semaines": 4,
+     "refuse": [
+      "soeurs-de-sigmar",
+      "culte-des-possedes",
+      "clan-eshin",
+      "morts-vivants",
+      "peaux-vertes"
+     ]
+    }
+   },
+   {
+    "id": "tueur-de-trolls-a-louer",
+    "type": "creatures",
+    "label": "Tueur de trolls",
+    "title": null,
+    "folder": "Les peuples du Reikland",
+    "char": {
+     "M": 3,
+     "capacite-de-combat": 40,
+     "capacite-de-tir": 30,
+     "force": 30,
+     "endurance": 40,
+     "initiative": 20,
+     "agilite": 20,
+     "dexterite": 40,
+     "intelligence": 30,
+     "force-mentale": 50,
+     "sociabilite": 20,
+     "B": 16
+    },
+    "traits": [
+     {
+      "id": "arme",
+      "value": 7,
+      "shape": {
+       "id": "hache"
+      },
+      "matiere": "metal",
+      "maison": "Arme manufacturée : lame, pointe ou tête de métal (LDB 48 l.134 ; LRCC 23 l.245), #6026."
+     },
+     {
+      "id": "haine",
+      "arg": "peau-verte"
+     },
+     {
+      "id": "resistance-a-la-magie"
+     },
+     {
+      "id": "vision-nocturne"
+     }
+    ],
+    "optionals": [
+     {
+      "id": "a-distance",
+      "value": 9,
+      "range": 50,
+      "shape": {
+       "id": "arbalete"
+      },
+      "profilDArme": {
+       "qualites": [
+        {
+         "id": "empaleuse"
+        },
+        {
+         "id": "recharge",
+         "value": 1
+        }
+       ]
+      }
+     },
+     {
+      "id": "armure",
+      "value": 1,
+      "matiere": "leather"
+     },
+     {
+      "id": "armure",
+      "value": 3,
+      "matiere": "metal"
+     },
+     {
+      "id": "arme",
+      "arg": "bouclier",
+      "value": 4
+     }
+    ],
+    "skills": [
+     {
+      "id": "resistance-a-l-alcool",
+      "value": 45
+     },
+     {
+      "id": "resistance",
+      "value": 45
+     },
+     {
+      "id": "evaluation",
+      "value": 35
+     },
+     {
+      "id": "savoir",
+      "spec": "nains",
+      "value": 35
+     },
+     {
+      "id": "corps-a-corps",
+      "spec": "base",
+      "value": 45
+     }
+    ],
+    "talents": [],
+    "grantGroups": [
+     "nain"
+    ],
+    "source": {
+     "book": "core-rulebook-5e",
+     "page": 319,
+     "note": "CRB 104 l.5"
+    },
+    "maison": "Franc-tireur de la campagne de Mordheim, profil « nain », valeurs d’adaptation MyEdO/game#5215.",
+    "trappings": [],
+    "spells": [],
+    "appearance": {
+     "species": "nain"
+    },
+    "embauche": {
+     "semaines": 4,
+     "refuse": [
+      "soeurs-de-sigmar",
+      "culte-des-possedes",
+      "clan-eshin",
+      "morts-vivants",
+      "peaux-vertes"
+     ]
+    }
+   },
+   {
+    "id": "aenur",
+    "type": "creatures",
+    "label": "Aenur, l’épée du crépuscule",
+    "title": null,
+    "folder": "Les peuples du Reikland",
+    "char": {
+     "M": 5,
+     "capacite-de-combat": 40,
+     "capacite-de-tir": 40,
+     "force": 30,
+     "endurance": 30,
+     "initiative": 50,
+     "agilite": 40,
+     "dexterite": 40,
+     "intelligence": 40,
+     "force-mentale": 40,
+     "sociabilite": 30,
+     "B": 13
+    },
+    "traits": [
+     {
+      "id": "arme",
+      "value": 7,
+      "shape": {
+       "id": "epee"
+      },
+      "matiere": "metal",
+      "maison": "Arme manufacturée : lame, pointe ou tête de métal (LDB 48 l.134 ; LRCC 23 l.245), #6026."
+     },
+     {
+      "id": "vision-nocturne"
+     }
+    ],
+    "optionals": [
+     {
+      "id": "a-distance",
+      "value": 7,
+      "range": 70,
+      "shape": {
+       "id": "arc_long"
+      },
+      "profilDArme": {
+       "qualites": [
+        {
+         "id": "empaleuse"
+        }
+       ]
+      }
+     },
+     {
+      "id": "armure",
+      "value": 1,
+      "matiere": "leather"
+     },
+     {
+      "id": "arme",
+      "arg": "bouclier",
+      "value": 4
+     }
+    ],
+    "skills": [
+     {
+      "id": "calme",
+      "value": 45
+     },
+     {
+      "id": "corps-a-corps",
+      "spec": "base",
+      "value": 45
+     },
+     {
+      "id": "orientation",
+      "value": 55
+     },
+     {
+      "id": "perception",
+      "value": 55
+     },
+     {
+      "id": "projectiles",
+      "spec": "arc",
+      "value": 45
+     }
+    ],
+    "talents": [],
+    "grantGroups": [
+     "elfe"
+    ],
+    "source": {
+     "book": "core-rulebook-5e",
+     "page": 319,
+     "note": "CRB 104 l.5"
+    },
+    "maison": "Franc-tireur de la campagne de Mordheim, profil « elfe-haut-et-sylvain », valeurs d’adaptation MyEdO/game#5215.",
+    "trappings": [],
+    "spells": [],
+    "appearance": {
+     "species": "haut-elfe"
+    },
+    "embauche": {
+     "semaines": 10,
+     "refuse": [
+      "clan-eshin",
+      "culte-des-possedes",
+      "morts-vivants",
+      "peaux-vertes"
+     ],
+     "sansRenouvellement": true
+    },
+    "named": true
+   },
+   {
+    "id": "johann-le-surin",
+    "type": "creatures",
+    "label": "Johann le Surin",
+    "title": "Niveau 3",
+    "folder": "Protagoniste",
+    "char": {
+     "M": 4,
+     "capacite-de-combat": 55,
+     "capacite-de-tir": 50,
+     "force": 30,
+     "endurance": 50,
+     "initiative": 50,
+     "agilite": 50,
+     "dexterite": 30,
+     "intelligence": 30,
+     "force-mentale": 30,
+     "sociabilite": 30,
+     "B": 16
+    },
+    "traits": [
+     {
+      "id": "armure",
+      "parLocalisation": {
+       "tete": 0,
+       "brasG": 1,
+       "brasD": 1,
+       "corps": 1,
+       "jambeG": 0,
+       "jambeD": 0
+      },
+      "matiere": "leather"
+     },
+     {
+      "id": "arme",
+      "value": 5,
+      "arg": "coup-de-poing"
+     },
+     {
+      "id": "arme",
+      "value": 5,
+      "arg": "dague"
+     },
+     {
+      "id": "a-distance",
+      "value": 5,
+      "arg": "couteau-de-lancer",
+      "range": 6
+     }
+    ],
+    "optionals": [],
+    "skills": [
+     {
+      "id": "athletisme",
+      "value": 70
+     },
+     {
+      "id": "calme",
+      "value": 35
+     },
+     {
+      "id": "charme",
+      "value": 40
+     },
+     {
+      "id": "divertissement",
+      "spec": "raillerie",
+      "value": 50
+     },
+     {
+      "id": "escalade",
+      "value": 35
+     },
+     {
+      "id": "esquive",
+      "value": 70
+     },
+     {
+      "id": "intimidation",
+      "value": 50
+     },
+     {
+      "id": "intuition",
+      "value": 60
+     },
+     {
+      "id": "marchandage",
+      "value": 50
+     },
+     {
+      "id": "corps-a-corps",
+      "spec": "bagarre",
+      "value": 75
+     },
+     {
+      "id": "corps-a-corps",
+      "spec": "base",
+      "value": 65
+     },
+     {
+      "id": "orientation",
+      "value": 55
+     },
+     {
+      "id": "perception",
+      "value": 60
+     },
+     {
+      "id": "subornation",
+      "value": 40
+     },
+     {
+      "id": "ragot",
+      "value": 50
+     },
+     {
+      "id": "resistance",
+      "value": 70
+     },
+     {
+      "id": "savoir",
+      "spec": "local",
+      "value": 50
+     },
+     {
+      "id": "projectiles",
+      "spec": "lancer",
+      "value": 55
+     },
+     {
+      "id": "resistance-a-l-alcool",
+      "value": 55
+     },
+     {
+      "id": "discretion",
+      "choix": true,
+      "value": 55
+     },
+     {
+      "id": "pari",
+      "value": 35
+     }
+    ],
+    "talents": [
+     {
+      "id": "frappe-precise",
+      "times": 2
+     },
+     {
+      "id": "combattant-au-contact"
+     },
+     {
+      "id": "combat-deloyal",
+      "times": 3
+     },
+     {
+      "id": "guerrier-ne"
+     },
+     {
+      "id": "impitoyable"
+     },
+     {
+      "id": "menacant",
+      "times": 2
+     }
+    ],
+    "grantGroups": [
+     "criminel",
+     "humain"
+    ],
+    "source": {
+     "book": "guide-frenchy",
+     "page": 105
+    },
+    "maison": "Franc-tireur de la campagne de Mordheim, profil « tueur-a-gages », valeurs d’adaptation MyEdO/game#5215.",
+    "trappings": [
+     {
+      "id": "veste-de-cuir"
+     },
+     {
+      "id": "coup-de-poing"
+     },
+     {
+      "id": "dague"
+     },
+     {
+      "id": "couteau-de-lancer"
+     }
+    ],
+    "spells": [],
+    "appearance": {
+     "species": "humain"
+    },
+    "followsCharacterRules": true,
+    "embauche": {
+     "semaines": 10,
+     "refuse": [
+      "clan-eshin",
+      "culte-des-possedes",
+      "morts-vivants"
+     ],
+     "weekly": {
+      "gold": 4,
+      "silver": 16,
+      "brass": 0
+     }
+    },
+    "named": true
+   },
+   {
+    "id": "bertha-bestraufrung",
+    "type": "creatures",
+    "label": "Bertha Bestraufrung",
+    "title": null,
+    "folder": "Les peuples du Reikland",
+    "char": {
+     "M": 4,
+     "capacite-de-combat": 30,
+     "capacite-de-tir": 30,
+     "force": 30,
+     "endurance": 30,
+     "initiative": 30,
+     "agilite": 30,
+     "dexterite": 30,
+     "intelligence": 30,
+     "force-mentale": 30,
+     "sociabilite": 30,
+     "B": 12
+    },
+    "traits": [
+     {
+      "id": "arme",
+      "value": 7,
+      "shape": {
+       "id": "epee"
+      },
+      "matiere": "metal",
+      "maison": "Arme manufacturée : lame, pointe ou tête de métal (LDB 48 l.134 ; LRCC 23 l.245), #6026."
+     }
+    ],
+    "optionals": [
+     {
+      "id": "a-distance",
+      "value": 7,
+      "range": 50,
+      "shape": {
+       "id": "arc"
+      },
+      "profilDArme": {
+       "qualites": [
+        {
+         "id": "empaleuse"
+        }
+       ]
+      }
+     },
+     {
+      "id": "armure",
+      "value": 1,
+      "matiere": "leather"
+     },
+     {
+      "id": "armure",
+      "value": 3,
+      "matiere": "metal"
+     },
+     {
+      "id": "arme",
+      "arg": "bouclier",
+      "value": 4
+     }
+    ],
+    "skills": [
+     {
+      "id": "soin-aux-animaux",
+      "value": 35
+     },
+     {
+      "id": "ragot",
+      "value": 35
+     },
+     {
+      "id": "marchandage",
+      "value": 35
+     },
+     {
+      "id": "corps-a-corps",
+      "spec": "base",
+      "value": 35
+     },
+     {
+      "id": "projectiles",
+      "spec": "arc",
+      "value": 35
+     }
+    ],
+    "talents": [],
+    "grantGroups": [
+     "humain"
+    ],
+    "source": {
+     "book": "core-rulebook-5e",
+     "page": 319,
+     "note": "CRB 104 l.7"
+    },
+    "maison": "Franc-tireur de la campagne de Mordheim, profil « humain », valeurs d’adaptation MyEdO/game#5215.",
+    "trappings": [],
+    "spells": [],
+    "appearance": {
+     "species": "humain",
+     "tenue": "villageois",
+     "sex": "F"
+    },
+    "followsCharacterRules": true,
+    "embauche": {
+     "refuse": [
+      "bande-de-mordheim",
+      "mercenaires-de-marienburg",
+      "repurgateurs",
+      "culte-des-possedes",
+      "clan-eshin",
+      "morts-vivants",
+      "peaux-vertes"
+     ]
+    },
+    "named": true
+   },
+   {
+    "id": "veskit",
+    "type": "creatures",
+    "label": "Veskit",
+    "title": "Niveau 3",
+    "folder": "Clan Eshin",
+    "char": {
+     "M": 5,
+     "capacite-de-combat": 80,
+     "capacite-de-tir": 80,
+     "force": 45,
+     "endurance": 45,
+     "initiative": 70,
+     "agilite": 60,
+     "dexterite": 55,
+     "intelligence": 60,
+     "force-mentale": 40,
+     "sociabilite": 20,
+     "B": 16
+    },
+    "traits": [
+     {
+      "id": "brutal"
+     },
+     {
+      "id": "champion"
+     },
+     {
+      "id": "elite"
+     },
+     {
+      "id": "infecte"
+     },
+     {
+      "id": "maladie",
+      "arg": "fievre-du-rongeur"
+     },
+     {
+      "id": "rapide"
+     },
+     {
+      "id": "vision-nocturne"
+     },
+     {
+      "id": "armure",
+      "value": 2
+     },
+     {
+      "id": "arme",
+      "value": 6,
+      "arg": "griffes-de-poing"
+     },
+     {
+      "id": "a-distance",
+      "value": 7,
+      "arg": "etoile-de-malepierre"
+     },
+     {
+      "id": "a-distance",
+      "value": 0,
+      "arg": "filet",
+      "range": 3
+     }
+    ],
+    "optionals": [],
+    "skills": [
+     {
+      "id": "athletisme",
+      "value": 80
+     },
+     {
+      "id": "calme",
+      "value": 70
+     },
+     {
+      "id": "crochetage",
+      "value": 65
+     },
+     {
+      "id": "discretion",
+      "spec": "rurale",
+      "value": 80
+     },
+     {
+      "id": "discretion",
+      "spec": "urbaine",
+      "value": 80
+     },
+     {
+      "id": "discretion",
+      "spec": "souterrains",
+      "value": 80
+     },
+     {
+      "id": "escalade",
+      "value": 75
+     },
+     {
+      "id": "esquive",
+      "value": 80
+     },
+     {
+      "id": "intimidation",
+      "value": 50
+     },
+     {
+      "id": "intuition",
+      "value": 90
+     },
+     {
+      "id": "langue",
+      "spec": "magick",
+      "value": 80
+     },
+     {
+      "id": "focalisation",
+      "choix": true,
+      "value": 60
+     },
+     {
+      "id": "corps-a-corps",
+      "spec": "bagarre",
+      "value": 100
+     },
+     {
+      "id": "corps-a-corps",
+      "spec": "base",
+      "value": 90
+     },
+     {
+      "id": "orientation",
+      "value": 80
+     },
+     {
+      "id": "perception",
+      "value": 90
+     },
+     {
+      "id": "piegeage",
+      "value": 60
+     },
+     {
+      "id": "pistage",
+      "value": 80
+     },
+     {
+      "id": "resistance",
+      "value": 65
+     },
+     {
+      "id": "guerison",
+      "value": 65
+     },
+     {
+      "id": "projectiles",
+      "spec": "lancer",
+      "value": 90
+     },
+     {
+      "id": "projectiles",
+      "spec": "arbalete",
+      "value": 85
+     },
+     {
+      "id": "resistance-a-l-alcool",
+      "value": 50
+     },
+     {
+      "id": "charme",
+      "value": 25
+     },
+     {
+      "id": "escamotage",
+      "value": 60
+     },
+     {
+      "id": "marchandage",
+      "value": 25
+     },
+     {
+      "id": "natation",
+      "value": 50
+     },
+     {
+      "id": "pari",
+      "value": 65
+     },
+     {
+      "id": "subornation",
+      "value": 25
+     },
+     {
+      "id": "ragot",
+      "value": 25
+     },
+     {
+      "id": "survie-en-exterieur",
+      "value": 65
+     }
+    ],
+    "talents": [
+     {
+      "id": "combattant-au-contact",
+      "times": 2
+     },
+     {
+      "id": "discret",
+      "times": 3
+     },
+     {
+      "id": "grimpeur",
+      "times": 2
+     },
+     {
+      "id": "sprinter"
+     },
+     {
+      "id": "tir-mortel"
+     }
+    ],
+    "grantGroups": [
+     "skaven",
+     "clan-eshin"
+    ],
+    "source": {
+     "book": "guide-frenchy",
+     "page": 375
+    },
+    "maison": "Franc-tireur de la campagne de Mordheim, profil « assassin », valeurs d’adaptation MyEdO/game#5215.",
+    "trappings": [
+     {
+      "id": "veste-de-cuir"
+     },
+     {
+      "id": "calotte-de-cuir"
+     },
+     {
+      "id": "jambieres-en-cuir"
+     },
+     {
+      "id": "etoile-de-malepierre"
+     },
+     {
+      "id": "filet"
+     },
+     {
+      "id": "bombe-fumigene"
+     }
+    ],
+    "spells": [
+     "armure-d-obscurite",
+     "rage-meurtriere-hcvm",
+     "poudre-d-escampette",
+     "bond-sournois"
+    ],
+    "appearance": {
+     "species": "skaven"
+    },
+    "embauche": {
+     "semaines": 10,
+     "refuse": [
+      "bande-de-mordheim",
+      "mercenaires-de-marienburg",
+      "soeurs-de-sigmar",
+      "repurgateurs",
+      "culte-des-possedes",
+      "morts-vivants",
+      "peaux-vertes"
+     ],
+     "weekly": {
+      "gold": 4,
+      "silver": 16,
+      "brass": 0
+     }
+    },
+    "named": true
+   }
+  ],
+  "garde-robe.json": [
+   {
+    "id": "habit-de-soeur-de-sigmar",
+    "type": "garde-robe",
+    "label": "Habit de Sœur de Sigmar",
+    "kind": "tenue",
+    "couleurs": {
+     "vet1": {
+      "id": "tissu-vieux-rose"
+     }
+    }
+   },
+   {
+    "id": "tenue-habit-de-soeur-de-sigmar",
+    "type": "garde-robe",
+    "label": "Habit de Sœur de Sigmar",
+    "kind": "ensemble",
+    "habille": {
+     "id": "habit-de-soeur-de-sigmar",
+     "type": "tenue"
+    },
+    "pieces": [
+     "robe",
+     "ceinture",
+     "sceau-de-cire",
+     "insigne",
+     "bandeau",
+     "parchemins-de-ceinture"
+    ]
+   },
+   {
+    "id": "habit-de-soeur-de-sigmar-a-capuche",
+    "type": "garde-robe",
+    "label": "Habit de Sœur de Sigmar à capuche",
+    "kind": "tenue",
+    "couleurs": {
+     "vet1": {
+      "id": "tissu-ecru"
+     },
+     "vet2": {
+      "id": "tissu-rouge"
+     }
+    }
+   },
+   {
+    "id": "tenue-habit-de-soeur-de-sigmar-a-capuche",
+    "type": "garde-robe",
+    "label": "Habit de Sœur de Sigmar à capuche",
+    "kind": "ensemble",
+    "habille": {
+     "id": "habit-de-soeur-de-sigmar-a-capuche",
+     "type": "tenue"
+    },
+    "pieces": [
+     "capuche",
+     "tabard",
+     "ceinture",
+     "insigne",
+     "bottes"
+    ]
+   }
+  ],
+  "plans-de-carriere.json": [
+   {
+    "id": "pretre-guerrier-de-sigmar",
+    "type": "plans-de-carriere",
+    "label": "Prêtre guerrier de Sigmar",
+    "maison": "Plan de la recrue pretre-guerrier-de-sigmar de la campagne de Mordheim, MyEdO/game#5215",
+    "carriere": {
+     "id": "pretre-guerrier"
+    },
+    "talents": {
+     "1": [
+      {
+       "id": "beni",
+       "spec": "sigmar"
+      }
+     ],
+     "2": [
+      {
+       "id": "invocation"
+      }
+     ],
+     "3": [
+      {
+       "id": "coeur-vaillant"
+      }
+     ],
+     "4": [
+      {
+       "id": "haine-sacree"
+      }
+     ]
+    },
+    "competences": {
+     "1": [
+      {
+       "id": "corps-a-corps"
+      },
+      {
+       "id": "priere"
+      },
+      {
+       "id": "esquive"
+      }
+     ],
+     "2": [
+      {
+       "id": "corps-a-corps"
+      },
+      {
+       "id": "priere"
+      },
+      {
+       "id": "esquive"
+      }
+     ],
+     "3": [
+      {
+       "id": "corps-a-corps"
+      },
+      {
+       "id": "priere"
+      },
+      {
+       "id": "perception"
+      }
+     ],
+     "4": [
+      {
+       "id": "corps-a-corps"
+      },
+      {
+       "id": "priere"
+      },
+      {
+       "id": "esquive"
+      }
+     ]
+    },
+    "caracteristiques": {
+     "1": [
+      "capacite-de-combat",
+      "force-mentale"
+     ],
+     "2": [
+      "capacite-de-combat",
+      "force"
+     ],
+     "3": [
+      "capacite-de-combat",
+      "endurance"
+     ],
+     "4": [
+      "capacite-de-combat",
+      "force-mentale"
+     ]
+    },
+    "equipement": {
+     "1": [
+      {
+       "id": "arme-simple"
+      },
+      {
+       "id": "bouclier"
+      },
+      {
+       "id": "justaucorps-de-cuir"
+      },
+      {
+       "id": "symbole-religieux"
+      }
+     ],
+     "2": [
+      {
+       "id": "plastron"
+      },
+      {
+       "id": "arbalete"
+      },
+      {
+       "id": "carreau"
+      }
+     ],
+     "3": [
+      {
+       "id": "heaume"
+      },
+      {
+       "id": "brassards"
+      }
+     ],
+     "4": [
+      {
+       "id": "jambieres-d-acier"
+      },
+      {
+       "id": "bouclier-grand"
+      }
+     ]
+    }
+   },
+   {
+    "id": "nonne-de-sigmar",
+    "type": "plans-de-carriere",
+    "label": "Nonne de Sigmar",
+    "maison": "Plan de la recrue nonne-de-sigmar de la campagne de Mordheim, MyEdO/game#5215",
+    "carriere": {
+     "id": "nonne"
+    },
+    "talents": {
+     "1": [
+      {
+       "id": "beni",
+       "spec": "sigmar"
+      }
+     ],
+     "2": [
+      {
+       "id": "invocation"
+      }
+     ],
+     "3": [
+      {
+       "id": "coeur-vaillant"
+      }
+     ],
+     "4": [
+      {
+       "id": "ame-pure"
+      }
+     ]
+    },
+    "competences": {
+     "1": [
+      {
+       "id": "priere"
+      },
+      {
+       "id": "guerison"
+      },
+      {
+       "id": "calme"
+      }
+     ],
+     "2": [
+      {
+       "id": "priere"
+      },
+      {
+       "id": "guerison"
+      },
+      {
+       "id": "corps-a-corps"
+      }
+     ],
+     "3": [
+      {
+       "id": "priere"
+      },
+      {
+       "id": "guerison"
+      },
+      {
+       "id": "perception"
+      }
+     ],
+     "4": [
+      {
+       "id": "priere"
+      },
+      {
+       "id": "guerison"
+      },
+      {
+       "id": "calme"
+      }
+     ]
+    },
+    "caracteristiques": {
+     "1": [
+      "sociabilite",
+      "intelligence"
+     ],
+     "2": [
+      "force-mentale",
+      "sociabilite"
+     ],
+     "3": [
+      "force-mentale",
+      "initiative"
+     ],
+     "4": [
+      "force-mentale",
+      "endurance"
+     ]
+    },
+    "equipement": {
+     "1": [
+      {
+       "id": "dague"
+      },
+      {
+       "id": "symbole-religieux"
+      },
+      {
+       "id": "bandages"
+      }
+     ],
+     "2": [
+      {
+       "id": "arme-simple"
+      }
+     ],
+     "3": [
+      {
+       "id": "livre-religion"
+      },
+      {
+       "id": "veste-de-cuir"
+      }
+     ],
+     "4": [
+      {
+       "id": "outils-professionnels-herboriste"
+      },
+      {
+       "id": "potion-de-guerison"
+      }
+     ]
+    }
+   },
+   {
+    "id": "hors-la-loi",
+    "type": "plans-de-carriere",
+    "label": "Hors-la-loi",
+    "maison": "Plan de la recrue hors-la-loi de la campagne de Mordheim, MyEdO/game#5215",
+    "carriere": {
+     "id": "hors-la-loi"
+    },
+    "talents": {},
+    "competences": {},
+    "caracteristiques": {
+     "1": [
+      "capacite-de-combat"
+     ]
+    },
+    "equipement": {
+     "1": [
+      {
+       "id": "ration"
+      },
+      {
+       "id": "ration"
+      },
+      {
+       "id": "ration"
+      },
+      {
+       "id": "ration"
+      },
+      {
+       "id": "ration"
+      },
+      {
+       "id": "ration"
+      },
+      {
+       "id": "ration"
+      },
+      {
+       "id": "ration"
+      },
+      {
+       "id": "arme-simple"
+      },
+      {
+       "id": "justaucorps-de-cuir"
+      }
+     ]
+    }
+   },
+   {
+    "id": "gladiateur",
+    "type": "plans-de-carriere",
+    "label": "Gladiateur",
+    "maison": "Plan de la recrue gladiateur de la campagne de Mordheim, MyEdO/game#5215",
+    "carriere": {
+     "id": "gladiateur"
+    },
+    "talents": {},
+    "competences": {},
+    "caracteristiques": {
+     "1": [
+      "capacite-de-combat"
+     ]
+    },
+    "equipement": {
+     "1": [
+      {
+       "id": "ration"
+      },
+      {
+       "id": "ration"
+      },
+      {
+       "id": "ration"
+      },
+      {
+       "id": "ration"
+      },
+      {
+       "id": "ration"
+      },
+      {
+       "id": "ration"
+      },
+      {
+       "id": "ration"
+      },
+      {
+       "id": "ration"
+      },
+      {
+       "id": "arme-simple"
+      },
+      {
+       "id": "bouclier"
+      }
+     ]
+    }
+   },
+   {
+    "id": "spadassin",
+    "type": "plans-de-carriere",
+    "label": "Spadassin",
+    "maison": "Plan de la recrue spadassin de la campagne de Mordheim, MyEdO/game#5215",
+    "carriere": {
+     "id": "spadassin"
+    },
+    "talents": {},
+    "competences": {},
+    "caracteristiques": {
+     "1": [
+      "capacite-de-combat"
+     ]
+    },
+    "equipement": {
+     "1": [
+      {
+       "id": "ration"
+      },
+      {
+       "id": "ration"
+      },
+      {
+       "id": "ration"
+      },
+      {
+       "id": "ration"
+      },
+      {
+       "id": "ration"
+      },
+      {
+       "id": "ration"
+      },
+      {
+       "id": "ration"
+      },
+      {
+       "id": "ration"
+      },
+      {
+       "id": "arme-simple"
+      },
+      {
+       "id": "plastron-de-cuir"
+      }
+     ]
+    }
+   },
+   {
+    "id": "flagellant",
+    "type": "plans-de-carriere",
+    "label": "Flagellant",
+    "maison": "Plan de la recrue flagellant de la campagne de Mordheim, MyEdO/game#5215",
+    "carriere": {
+     "id": "flagellant"
+    },
+    "talents": {},
+    "competences": {},
+    "caracteristiques": {
+     "1": [
+      "capacite-de-combat"
+     ]
+    },
+    "equipement": {
+     "1": [
+      {
+       "id": "ration"
+      },
+      {
+       "id": "ration"
+      },
+      {
+       "id": "ration"
+      },
+      {
+       "id": "ration"
+      },
+      {
+       "id": "ration"
+      },
+      {
+       "id": "ration"
+      },
+      {
+       "id": "ration"
+      },
+      {
+       "id": "ration"
+      },
+      {
+       "id": "fleau"
+      }
+     ]
+    }
+   },
+   {
+    "id": "arquebusier",
+    "type": "plans-de-carriere",
+    "label": "Arquebusier",
+    "maison": "Plan de la recrue arquebusier de la campagne de Mordheim, MyEdO/game#5215",
+    "carriere": {
+     "id": "arquebusier"
+    },
+    "talents": {},
+    "competences": {},
+    "caracteristiques": {
+     "1": [
+      "capacite-de-tir"
+     ]
+    },
+    "equipement": {
+     "1": [
+      {
+       "id": "ration"
+      },
+      {
+       "id": "ration"
+      },
+      {
+       "id": "ration"
+      },
+      {
+       "id": "ration"
+      },
+      {
+       "id": "ration"
+      },
+      {
+       "id": "ration"
+      },
+      {
+       "id": "ration"
+      },
+      {
+       "id": "ration"
+      },
+      {
+       "id": "arquebuse"
+      },
+      {
+       "id": "balle-et-poudre"
+      },
+      {
+       "id": "arme-simple"
+      }
+     ]
+    }
+   }
+  ]
+ }
+}

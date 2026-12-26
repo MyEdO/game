@@ -120,7 +120,7 @@ En combat, le pilote mène aussi le canon à vapeur, et l'appareil tient l'air s
 **Lecture du jeu** (maison, révisable, #7421). Seul un pilote manœuvre un aéronef, de son Mouvement : son Action lui reste. Tant
 qu'il est apte et à bord, l'appareil n'a pas de tour à lui, sauf en mer, où l'équipage n'en a pas. Une seule manœuvre par appareil
 et par Round, d'un mètre par point de Mouvement : le pilote choisit d'avancer de 0 à tout le Mouvement, et le Test de Manœuvre
-borne ce qu'il en fait. Les pièces d'un seul bord ne déséquilibrent pas un appareil (MDG 12 l.432-433 vaut pour les bateaux).
+borne ce qu'il en fait. Les pièces d'un seul bord ne déséquilibrent pas un appareil (MDG 12 l.434-435 vaut pour les bateaux).
 
 **Implémente :** [État calculé](../implemente.generated.md#4eaeronefspiloter-un-aeronef)
 

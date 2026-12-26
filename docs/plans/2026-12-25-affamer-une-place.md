@@ -6,7 +6,7 @@ S'appuie sur #7712 (diplomatie), lui-même sur #7711, #7709 et #7707. Jugé une 
 
 ## Sources
 
-- **Attendre la faim ou donner l'assaut.** AA 04 l.318-320 : qui campe dehors « jusqu'à ce que les défenseurs meurent de faim ou se rendent » risque d'être « surpris en terrain découvert par une force de secours », ou de voir son armée « décimée par les épidémies » ; l'assaut coûte de lourdes pertes.
+- **Attendre la faim ou donner l'assaut.** AA 04 l.319-321 : qui campe dehors « jusqu'à ce que les défenseurs meurent de faim ou se rendent » risque d'être « surpris en terrain découvert par une force de secours », ou de voir son armée « décimée par les épidémies » ; l'assaut coûte de lourdes pertes.
 - **Une armée qu'on ne nourrit plus.** ADE II 08 l.56 : il faut « nourrir les soldats » ; à moitié entretenue, elle subit −10 aux Tests de Puissance ; plus du tout, elle « se disperse et part au bout de 2 jours », sauf si un Test de Commandement Intermédiaire la tient autant de jours que son DR, à −20.
 - **Des réserves comptées en jours.** EERC 103 l.29 : « Sans réapprovisionnement, les stocks ne vont durer que deux jours. » EERC 107 l.9, l.17, l.61 : quand ils baissent, on ouvre les celliers, on abat les chevaux, on rachète le bétail. DWPG 04 l.43 : les mines naines « keep enough supplies to withstand a siege of weeks ». PDT 07 l.17 : Middenheim, assiégée neuf mois.
 - **On demande des conditions, et la ville se rend.** EERC 102 l.45 (un héraut), 103 l.7 (des citoyens demandent la capitulation). Par analogie, EER 071 l.33 : Streissen, sans siège, accepte par la famine les conditions de sa suzeraine.

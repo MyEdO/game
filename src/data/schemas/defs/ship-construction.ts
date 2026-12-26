@@ -1,5 +1,5 @@
 import { nommerChamps } from '../grammaire/meta';
-/** MDG 12 l.108-193 */
+/** MDG 12 l.110-195 */
 import { z } from 'zod';
 import { document } from '../grammaire/document';
 import { profilDePropulsionSchema } from '../grammaire/deplacement';
@@ -18,7 +18,7 @@ const champs = {
         size: shipSizeSchema,
         costGold: z.number(),
         crew: z.number(),
-        /** MDG 12 l.133 */
+        /** MDG 12 l.135 */
         propulsions: z.array(profilDePropulsionSchema).min(1),
         /** Colonne « Taille » du tableau standard (l.122-129), en mètres : une FOURCHETTE `{min, max}`
          *  que `shipSizeOfLength` (`src/engine/shipBuild.ts`) lit. La dernière bande est OUVERTE — le livre

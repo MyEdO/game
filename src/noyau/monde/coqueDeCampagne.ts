@@ -54,7 +54,7 @@ export function prendreLesPieces(coque: Combatant, vessel: CampaignVessel, poste
 }
 
 /** Les pièces en état que le navire `vessel` a à bord sans sa scène : celles de sa fiche, et celles que d'autres postes lui ont
- *  laissées (`CampaignVessel.pieces`). PUR. MDG 12 l.410-424 */
+ *  laissées (`CampaignVessel.pieces`). PUR. MDG 12 l.412-426 */
 export function piecesABord(vessel: CampaignVessel, cat: Catalogue): ShipPoste[] {
   const serie = postesDeLaCoque(undefined, entreeDe('vehicles', vessel.vehicleId, cat)) ?? [];
   const uids = uidsDesPieces(vessel, serie);
@@ -85,7 +85,7 @@ export function rendreLesPieces(coque: Combatant, vessel: CampaignVessel, postes
 }
 
 /** Les pièces de `vessel` face à l'armement de sa fiche : ce que l'achat `achats` y remet, chaque pièce détruite à sa place,
- *  coffre vide, puis chaque munition à un coffre, et ce qui s'achète, `achats` compris. PUR. MDG 12 l.410-424 */
+ *  coffre vide, puis chaque munition à un coffre, et ce qui s'achète, `achats` compris. PUR. MDG 12 l.412-426 */
 export function regarnirLesPieces(
   vessel: Pick<CampaignVessel, 'uid' | 'vehicleId' | 'pieces'>, achats: QuantitesDeVivres, cat: Catalogue,
 ): { pieces: CampaignVessel['pieces']; perdues: Map<Id<'engin'>, number>; munitions: Map<Id<'trapping'>, number> } {

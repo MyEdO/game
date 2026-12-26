@@ -27,6 +27,7 @@ import { FLOWS } from './rollFlowSpecs';
 import { poserLesSorts, sortDeTest } from './sortDeTest.testkit';
 import { utiliserLObjetPorte } from './triggeredEffects';
 import { purgeAdventureEffects } from './upkeep';
+import { PASSE } from './laissezPasser.testkit';
 
 const SORT = sortDeTest('sort-dissipe-par-resistance', { label: 'Fléchette de test', cn: 2 });
 poserLesSorts(SORT);
@@ -280,7 +281,7 @@ describe('runes d’ingénierie à usage compté (DPG 34 l.383, l.437)', () => {
     const tirer = (p: ReturnType<typeof piece>, choix: string): string[] => {
       const banc = auCombat([p.chef, p.cible]);
       const res = resolveRanged(() => undefined, p.chef, p.cible, p.arme, desEnSuite([99], { ensuite: 50 }), 4, 'corps', undefined, undefined, 2, false, undefined, undefined, { deFace: false }, banc.getState().catalogue);
-      applyAttackResult(banc.getState, banc.setState, p.chef, p.cible, p.arme, res);
+      applyAttackResult(banc.getState, banc.setState, p.chef, p.cible, p.arme, res, { suite: { passe: PASSE } });
       return draineCascade(banc.getState, 30, () => 5, (e) => (e.kind === 'maladresseAAnnuler' ? choix : undefined)).filter((k) => k !== 'sauvegarde');
     };
     const p = piece(FORGE);

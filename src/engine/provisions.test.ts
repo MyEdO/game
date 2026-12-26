@@ -25,13 +25,16 @@ import {
   thirstCharPenalties,
   feedFromMeal,
   lotPerime,
+  joursALaTable,
   mangerLaCale,
-  noterLeRepas,
-  lassitudeDuJour,
+  manquesDeVivres,
   vivrePerissable,
   donnerLesRations,
+  joursDeVivres,
   entamerLesVivresAssures,
   etapesAssurees,
+  noterLeRepas,
+  lassitudeDuJour,
 } from './provisions';
 import { applyOps, opSansObjet, type GameOp } from './ops';
 import { jourDEau, jourDeVivres, testDePrivation } from './privation.testkit';
@@ -73,7 +76,7 @@ function catalogueDeProvisions(jours = 7, biscuitsPerissables = false) {
       vivre(SOUPE, 'Soupe du banc', { isRations: true, scurvyGuard: true }),
       vivre(BISCUITS, 'Biscuits du banc', { isRations: !biscuitsPerissables }),
     ],
-    'traits.json': [{ id: 'ogre', type: 'traits', label: 'Ogre du banc', capabilities: { consumptionFactor: 2 }, source }],
+    'traits.json': [{ id: 'sans-faim', type: 'traits', label: 'Sans faim du banc', passive: [{ op: 'noHunger' }], source }, { id: 'ogre', type: 'traits', label: 'Ogre du banc', capabilities: { consumptionFactor: 2 }, source }],
     'skills.json': [{ id: 'resistance', type: 'skills', label: 'Résistance', characteristic: 'endurance', acces: 'base', source }],
     'etats.json': [
       {
@@ -137,6 +140,29 @@ describe('donnerLesRations — une par une au membre qui en a le moins, sans pla
   });
 });
 
+describe('la table du groupe (LDB 18 l.338 ; MyEdO/game#7827)', () => {
+  const [riche, pauvre] = [() => ({ ...hero({ rations: 5 }), id: 'riche' }), () => ({ ...hero(), id: 'pauvre' })];
+
+  it('le sac trop plein sert les autres d’abord : le manque ne compte que ce que nul ne porte', () => {
+    const table = [riche(), pauvre()];
+    expect([...manquesDeVivres(table, 2, catalogue)]).toEqual([]);
+    expect([...manquesDeVivres(table, 4, catalogue)].map(([h, n]) => [h.id, n])).toEqual([['pauvre', 3]]);
+    expect(joursALaTable(table, catalogue)).toBe(2);
+    expect(joursALaTable(table, catalogue, new Set(['riche'])), 'le riche nourri sans ration, son sac reste à la table').toBe(5);
+  });
+
+  it('un paquet de rations compte chacune de ses unités, et se mange unité par unité', () => {
+    const h = { ...hero(), items: [{ ...ration('paquet'), qty: 3 }] };
+    expect([rationCount(h), joursALaTable([h], catalogue)]).toEqual([3, 3]);
+    jourDeVivres(h, rationsDuSac(h), 30, makeRNG(1), catalogue);
+    expect(rationCount(h)).toBe(2);
+  });
+
+  it('nul vivant qui ait faim : la table tient sans fin', () => {
+    expect([joursALaTable([], catalogue), joursALaTable([{ ...pauvre(), dead: true }], catalogue)]).toEqual([Infinity, Infinity]);
+  });
+});
+
 describe('dailyFoodUpkeep — rations (LDB 66 l.20) et faim (LDB 18 l.342)', () => {
   it('le corpus livré donne à la ration le libellé du livre (LDB 66 l.20)', () => {
     const stock = itemFromTrappingById(RATION, idsDeTest, undefined, undefined, catalogueDu({}));
@@ -188,6 +214,16 @@ describe('dailyFoodUpkeep — rations (LDB 66 l.20) et faim (LDB 18 l.342)', () 
     expect(r.rationConsumed).toBe(false); // rien à consommer (sustentation magique)
     expect(r.damage).toBe(0);
     expect(isStarving(c)).toBe(false); // compteurs de faim purgés
+  });
+
+  it('un porteur dont le passif d’un Trait porte `noHunger` ne connaît ni la Faim ni la Soif, et ses vivres ne s’entament pas (LDB 85 l.241 ; CRB 115 l.358)', () => {
+    const c = hero({ rations: 1, traits: [{ id: 'sans-faim' }] });
+    c.hunger = { days: 3, tests: 2, failures: 1 };
+    c.thirst = { days: 1, tests: 1, failures: 1 };
+    expect(joursDeVivres(c, catalogue)).toBe(Infinity);
+    expect(jourDeVivres(c, rationsDuSac(c), 30, fixed(95), catalogue)).toMatchObject({ ate: true, rationConsumed: false, damage: 0 });
+    expect(jourDEau(c, false, 30, fixed(95), catalogue)).toMatchObject({ drank: true, damage: 0 });
+    expect([rationCount(c), isDeprived(c)]).toEqual([1, false]);
   });
 
   it('sans nourriture : Test de Résistance tous les 2 jours seulement', () => {

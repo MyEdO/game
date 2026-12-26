@@ -21,6 +21,7 @@ import { drFixe } from '../engine/tests.testkit';
 import type { Coeur } from '../engine/modeleDeProgression';
 import type { Combatant } from '../engine/types';
 import type { SpellData } from '../data';
+import { PASSE } from './laissezPasser.testkit';
 
 /** Le Souffle à la forme de sa donnée. LDB 85 l.318 ; CRB 115 l.41 */
 const SOUFFLE = {
@@ -66,13 +67,13 @@ const valeur = (banc: Banc, cible: string) => valeurDeLaZone(banc.getState().sce
 describe.each(COEURS)('Souffle, cœur %s', (coeur) => {
   it('touche tout camp autour de la cible, l’attaquant excepté ; entre les deux au 4e seulement', () => {
     const banc = combat(coeur, [pion('bete', 'ennemi', 9), pion('entre', 'ennemi', 11), pion('cible', 'heros', 15), pion('ami', 'ennemi', 16), pion('loin', 'heros', 20)]);
-    resolveManeuver(banc.getState, banc.setState, relu(banc, 'bete'), sansTest(banc), 14, null, 0, relu(banc, 'cible'));
+    resolveManeuver(banc.getState, banc.setState, PASSE, relu(banc, 'bete'), sansTest(banc), 14, null, 0, relu(banc, 'cible'));
     draineCascade(banc.getState);
     expect(blesses(banc)).toEqual(coeur === '4e' ? ['entre', 'cible', 'ami'] : ['cible', 'ami']);
   });
   it('l’attaquant dans la zone de son Souffle est épargné', () => {
     const banc = combat(coeur, [pion('bete', 'ennemi', 14), pion('cible', 'heros', 15)]);
-    resolveManeuver(banc.getState, banc.setState, relu(banc, 'bete'), sansTest(banc), 14, null, 0, relu(banc, 'cible'));
+    resolveManeuver(banc.getState, banc.setState, PASSE, relu(banc, 'bete'), sansTest(banc), 14, null, 0, relu(banc, 'cible'));
     draineCascade(banc.getState);
     expect(blesses(banc)).toEqual(['cible']);
   });
@@ -108,7 +109,7 @@ describe.each(COEURS)('Souffle, cœur %s', (coeur) => {
     const touches = (rayonDeLaCible: true | undefined): string[] => {
       const fort = { characteristics: { force: 40 } as never }, faible = { characteristics: { force: 10 } as never };
       const banc = combat(coeur, [pion('bete', 'ennemi', 2, faible), pion('cible', 'heros', 12, fort), pion('pres', 'heros', 13, faible), pion('loin', 'heros', 16, faible)]);
-      resolveManeuver(banc.getState, banc.setState, relu(banc, 'bete'), { ...sansTest(banc), blast: { bonusOf: 'force' }, rayonDeLaCible }, 14, null, 0, relu(banc, 'cible'));
+      resolveManeuver(banc.getState, banc.setState, PASSE, relu(banc, 'bete'), { ...sansTest(banc), blast: { bonusOf: 'force' }, rayonDeLaCible }, 14, null, 0, relu(banc, 'cible'));
       draineCascade(banc.getState);
       return blesses(banc);
     };
@@ -117,7 +118,7 @@ describe.each(COEURS)('Souffle, cœur %s', (coeur) => {
   });
   it('la fumée couvre le trajet au 4e seulement : LDB 85 l.329 ; CRB 115 l.48', () => {
     const banc = combat(coeur, [pion('bete', 'ennemi', 5), pion('cible', 'heros', 15)]);
-    resolveManeuver(banc.getState, banc.setState, relu(banc, 'bete'), { ...sansTest(banc), effects: [], fumee: true, roundsDeFumee: 2 }, 0, null, 0, relu(banc, 'cible'));
+    resolveManeuver(banc.getState, banc.setState, PASSE, relu(banc, 'bete'), { ...sansTest(banc), effects: [], fumee: true, roundsDeFumee: 2 }, 0, null, 0, relu(banc, 'cible'));
     const cases = banc.getState().battle!.zones![0].tiles;
     expect([cases.some((c) => c.x === 14 && c.y === 5), cases.some((c) => c.x === 9 && c.y === 5)]).toEqual([true, coeur === '4e']);
   });
@@ -135,7 +136,7 @@ describe.each(COEURS)('Souffle, cœur %s', (coeur) => {
   const soufflees = (id: string, drDOption: number): number => {
     const banc = combat(coeur, [pion('bete', 'ennemi', 5, { characteristics: { 'force-mentale': 40, 'capacite-de-tir': 99 } as never }), pion('cible', 'heros', 15, { ...LENT, characteristics: { agilite: 1, endurance: 1 } as never })]);
     const cat = banc.getState().catalogue;
-    applyCast(banc.getState, banc.setState, relu(banc, 'bete'), [relu(banc, 'cible')], entreeDe('spells', id, cat)!, { cast: true, roll: 42, target: 80, sl: drFixe(drDOption), isCritical: false, isFumble: false, niRequired: 0 }, false, undefined, { drDOption });
+    applyCast(banc.getState, banc.setState, PASSE, relu(banc, 'bete'), [relu(banc, 'cible')], entreeDe('spells', id, cat)!, { cast: true, roll: 42, target: 80, sl: drFixe(drDOption), isCritical: false, isFumble: false, niRequired: 0 }, false, undefined, { drDOption });
     draineCascade(banc.getState);
     const { max, current } = relu(banc, 'cible').wounds;
     return max - current;

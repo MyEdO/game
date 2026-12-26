@@ -1,6 +1,7 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { describe, it, expect, beforeEach } from 'vitest';
+import { afterEach, describe, it, expect, beforeEach, vi } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { imposerLesD100 } from './battleRng.testkit';
 import { createHero } from '../engine/character';
 import { testScene } from '../scenes/test-fixture';
 import { findActionById } from '../data/index';
@@ -13,12 +14,14 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
+import { PASSE } from './laissezPasser.testkit';
 
 const DOSSIER = dirname(fileURLToPath(import.meta.url));
 const lire = (rel: string) => readFileSync(join(DOSSIER, rel), 'utf8');
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
+afterEach(() => { vi.restoreAllMocks(); });
 
 /**
  * POSTURE DE TIR PRÉ-ARMÉE (spec HUD combat §1a G5) — l'entrée `posture-tir` du registre cesse d'être
@@ -194,7 +197,7 @@ describe('G5 — postures et KIND du tireur (parité stricte avec `attackEnv`)',
     const { H, E } = setup();
     banc.setState({
       battle: { ...banc.getState().battle!, turn: banc.getState().battle!.order.indexOf(E.id), acted: false, movementUsed: 0 },
-      pendingAttack: {
+      pendingAttack: { passe: PASSE,
         attackerId: E.id, targetId: H.id, location: null, tirImmobile: true, defenseEnv: { parade: [], esquive: [] },
         result: { hit: true, attackerRoll: 40, netSL: 1, location: 'corps', damage: 3, woundsLost: 3, critical: false, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST },
       },
@@ -276,9 +279,8 @@ describe('G5 — posture « Dans le tas » (`dansLeTas`)', () => {
     openAttackCascade(banc.getState, banc.setState, { attackerId: H.id, targetId: E.id, location: null, result: null }, 'Tir', 'action/tirer');
     const pa = banc.getState().pendingAttack!;
     expect(pa.tirImmobile, 'le coup part immobile').toBe(true);
-    banc.setState({
-      pendingAttack: { ...pa, result: { hit: true, attackerRoll: 30, netSL: 1, location: 'corps', damage: 3, woundsLost: 3, critical: false, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST } } as never,
-    });
+    imposerLesD100(30);
+    banc.getState().jetLancer('attaque');
     banc.getState().jetValider('attaque');
 
     expect(banc.getState().battle!.movementUsed, 'le tir immobile a bien payé son Mouvement').toBeGreaterThan(0);

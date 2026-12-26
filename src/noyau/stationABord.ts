@@ -28,7 +28,6 @@ import type { Scene } from './monde/scene';
 import {
   bordDe,
   leaveChef,
-  serveAtPoste,
   shipOfCrew,
   stationTenue,
   vehiculeDeBord,
@@ -132,13 +131,23 @@ export function placeAPrendre(s: Pick<Jeu, 'possessions'>, battle: BattleState, 
   return avec ? { avec } : { refus: (allies[0] && retenu(allies[0])) ?? { motif: 'sansPlaceLibre' } };
 }
 
-/** `c` lâche la pièce de `vehicule` qu'il sert, `stationnee` : seulement si elle nomme sa `station` ; la rend. */
-function lacherSaPiece(combatants: Combatant[], c: Combatant, vehicule: Combatant, stationnee: boolean, cat: Catalogue): ShipPoste | undefined {
-  const poste = vehicule.postes?.find((p) => p.item.uid === c.mannedPoste?.item.uid);
-  if (!poste || (stationnee && !poste.station)) return undefined;
+/** La pièce de `vehicule` que sert `c`. */
+const saPiece = (c: Combatant, vehicule: Combatant): ShipPoste | undefined => vehicule.postes?.find((p) => p.item.uid === c.mannedPoste?.item.uid);
+
+/** `c` lâche la pièce `poste` qu'il sert. */
+function lacherLaPiece(combatants: Combatant[], c: Combatant, poste: ShipPoste | undefined, cat: Catalogue): void {
+  if (!poste) return;
   leaveChef(c, poste, combatants, cat);
   recomputeLoadout(c, cat);
-  return poste;
+}
+
+/** Une pièce que l'échange de place entre `c` et l'allié `avec` change de `servant` : celle qui nomme sa station. EW 16 l.31 */
+export interface PieceEchangee { servant: Combatant; poste: ShipPoste }
+
+/** Les pièces de `vehicule` que `c` et `avec` s'échangent avec leurs places (`placeAPrendre`). EW 16 l.31 */
+export function piecesDeLEchange(vehicule: Combatant, c: Combatant, avec: Combatant): PieceEchangee[] {
+  const de = (x: Combatant, servant: Combatant): PieceEchangee[] => { const poste = saPiece(x, vehicule); return poste?.station ? [{ servant, poste }] : []; };
+  return [...de(avec, c), ...de(c, avec)];
 }
 
 /** `c` n'est plus à bord : il quitte l'équipage, l'altitude du véhicule, la pièce qu'il y sert, sa station et l'effet qu'elle lui donnait ; une bête
@@ -147,7 +156,7 @@ function quitterLeBord(battle: BattleState, c: Combatant, ctx: CtxDeStation): Ap
   const { combatants } = battle;
   const vehicule = shipOfCrew(combatants, c.id);
   if (!vehicule) return [];
-  lacherSaPiece(combatants, c, vehicule, false, ctx.catalogue);
+  lacherLaPiece(combatants, c, saPiece(c, vehicule), ctx.catalogue);
   const muette = sansTourPropre(combatants, c, ctx.catalogue);
   vehicule.crewIds = vehicule.crewIds!.filter((id) => id !== c.id);
   delete c.station;
@@ -173,15 +182,14 @@ function rentrerDeLaTrappe(combatants: readonly Combatant[], c: Combatant, vehic
 }
 
 /** `c` prend `station` à bord de `vehicule` : il en rejoint l'équipage, l'altitude et, sur un véhicule sans ponts, sa case ; il lâche la
- *  pièce qui l'attachait à sa station, et l'échange, station et pièce, `avec` l'allié qui tient la place (`placeAPrendre`).
- *  EW 16 l.31 */
+ *  pièce qui l'attachait à sa station, et échange de place `avec` l'allié qui la tient (`placeAPrendre`) ; les pièces de leurs places
+ *  attendent leur nouveau servant (`piecesDeLEchange`). EW 16 l.31 */
 export function prendreStation(battle: BattleState, scene: Scene | null, c: Combatant, { vehicule, station }: StationAPrendre, ctx: CtxDeStation, avec?: Combatant): Applique {
   const { combatants } = battle;
   const a = vehicule.crewIds?.includes(c.id) ? [] : quitterLeBord(battle, c, ctx);
-  const [sienne, autre] = [c, avec].map((x) => x && lacherSaPiece(combatants, x, vehicule, true, ctx.catalogue));
+  for (const x of avec ? [c, avec] : [c]) { const poste = saPiece(x, vehicule); if (poste?.station) lacherLaPiece(combatants, x, poste, ctx.catalogue); }
   if (avec) avec.station = c.station;
   rentrerDeLaTrappe(combatants, c, vehicule, station, ctx.catalogue);
-  for (const [x, piece] of [[avec, sienne], [avec && c, autre]] as const) if (x && piece) serveAtPoste(x, piece, combatants, ctx.catalogue);
   vehicule.crewIds = [...new Set([...(vehicule.crewIds ?? []), c.id])];
   c.station = station.id;
   poserLAltitude(battle.combatants, vehicule, vehicule.altitude ?? 0);

@@ -64,7 +64,7 @@ const FICHIERS_DES_TABLES_TIREES: readonly string[] = [
 
 /** Catégories à pool d'un fichier dont les autres catégories n'en sont pas (`sea-events.json` : `seaFastVoyage`),
  *  liées par le type aux clés Codex (#3923). */
-const CATEGORIES_DES_TABLES_TIREES: readonly CleCodex[] = ['seaBoardEvents', 'seaPortEvents'];
+const CATEGORIES_DES_TABLES_TIREES: readonly CleCodex[] = ['seaBoardEvents', 'seaPortEvents', 'massBattleHazards'];
 
 /** Catégories à pool des TABLES TIRÉES : leurs entrées sont les lignes de la table. */
 export const CATEGORIES_A_POOL_DES_TABLES_TIREES: ReadonlySet<string> = new Set(CLES_CODEX.filter((c) =>

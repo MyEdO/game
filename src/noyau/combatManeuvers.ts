@@ -17,6 +17,7 @@ import type { BattleState, Jeu } from './etat';
 import {
   Combatant,
   DIFFICULTE_PAR_DEFAUT,
+  type ActiveEffect,
   type Difficulty,
   type ShipPoste,
   type Weapon,
@@ -60,7 +61,7 @@ import {
 } from '../engine/combat';
 import { defenseDuVehicule, seDeplace } from '../engine/coque';
 import { isInanimate, peutLancerLeTest, vivante } from '../engine/structures';
-import { estJete, type TestResult } from '../engine/tests';
+import { estJete, reverseRoll, type TestResult } from '../engine/tests';
 import { effectiveChar, bonus, bonusDe } from '../engine/characteristics';
 import { effectiveSkillCharKey, hasSkillAdvance, meilleurTestDe, membreAuTest, testValue, possesses, peutTenter, type TestDesigne } from '../engine/skills';
 import { isOutOfAction, applyZeroWounds, stacks, COND, cannotDefend, effetActif } from '../engine/conditions';
@@ -86,6 +87,8 @@ import { attackKindSchema } from '../data/schemas/grammaire/valeurs';
 import { entreeDe, regleActive, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import {
   degatsDuProjectileContre,
+  drDuSortContre,
+  isMagicMissile,
   sousLeNiContre,
   entreeDIncantation,
   type IncantationDuProjectile,
@@ -96,7 +99,7 @@ import { dataLabel } from '../data/schemas/dataLabel';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { jetDeLOpposition, oppositionDeLEtape, startCascade } from './cascade';
 import { tenuParUnHumain } from './sieges';
-import { choiceStep, entreeDOppositionFigee, idDansLaSequence, monoStep, ouvrirLEtape } from './rollSeam';
+import { entreeDOppositionFigee, idDansLaSequence, monoStep, openChoice, ouvrirLEtape } from './rollSeam';
 import type { BuiltCascadeStep } from './stepBrand';
 import { maxBy } from '../engine/pick';
 import { garanti } from '../lib/garanti';
@@ -107,11 +110,12 @@ import { sourcesEnVue } from './monde/porteurs';
 import { chefDe, membresDe } from './deroute';
 import { touchActors } from './combatOrParty';
 import type { CascadeStep, PendingDefense, ToucheDeManoeuvre } from './pendings';
-import { destinAvantLesDegats, issueNiee, ouvrirLaFenetreDuDestin } from './combat/hitModifiers';
+import { destinAvantLesDegats, issueNiee, ouvrirLaFenetreDuDestin, pousserSauvegarde, seuilsContreLeSort, seuilsDeSauvegarde } from './combat/hitModifiers';
 import type { IconIdGenerated as IconId } from '../data/schemas/icones.generated';
 import { effectiveSize, sizeGap } from '../engine/size';
+import { hitLocationByShape } from '../engine/localisationDuCoup';
 import { EFFET_BATTU } from '../engine/effetsActifs';
-import { suspendSource, suspensionDe } from '../engine/suspension';
+import { effetsAgissants, suspendSource, suspensionDe } from '../engine/suspension';
 import { prendreToutLeMouvement } from './mount';
 import { armeLeModeDeTouche, distraireDe, feinteDe, transmetLElanAuRang } from '../engine/combatFeatures/dispatch';
 import { refCouvre, type RefDesignee } from '../data/schemas/grammaire/ref';
@@ -151,9 +155,10 @@ import {
 } from './monde/lineOfSight';
 import { chanceDeLOppose, FRIENDLY_FIRE_AVERSION, malDeLaFumee, malDeLaManoeuvre } from './monde/aiSpellValue';
 import { clampZoneTiles, discTiles, entreeDeZone, type BattleZone } from './monde/zones';
+import type { LaissezPasser } from '../engine/actesReconnus';
 import { conditionLockCtx } from '../engine/actorView';
 import { reagirSansFenetre } from './testSansFenetre';
-import { applyTriggeredEffects, effetsDesTraits, maneuverEffects } from './triggeredEffects';
+import { applyTriggeredEffects, effetsDesTraits, jouerLAgression, maneuverEffects, riderDesAttributs } from './triggeredEffects';
 import { emitCombatEvent } from './combatEvents';
 import {
   hasFreeWeaponAttack,
@@ -169,7 +174,7 @@ import { detourneDe, engagesDe, isEngagedWith, longerThanShort, markAttacked } f
 import { estUnAnimal } from '../engine/healing';
 import { areGrappling, cleDeLaPriseResolue, membreDeLaPrise, voieDEmpoignade } from '../engine/grapple';
 import { acheterUneAttaque, attaquePayable, campSpend, spendableAdvantage } from './combat/advantagePool';
-import { opSansObjet, type GameOp } from '../engine/ops';
+import { opSansObjet, vientDeMagie, type GameOp } from '../engine/ops';
 import {
   evalCondition,
   flowHasFreeAttack,
@@ -250,10 +255,10 @@ function applyManeuverEffects(get: Get, set: SetFn, attacker: Combatant, touche:
 }
 
 /** Ce que joue la touche d'une manœuvre une fois ses effets appliqués, `avant` : les Blessures et l'État Empêtré de la
- *  cible avant eux (clôture `acheverLaManoeuvre` quand un dé les faisait attendre), puis les effets qui accordent des
- *  frappes (`FileDeFrappes`, #7491). */
+ *  cible avant eux (clôture `acheverLaManoeuvre` quand un dé les faisait attendre), l'attribut de Domaine du Sort qu'elle
+ *  délivre (`riderDesAttributs`), puis les effets qui accordent des frappes (`FileDeFrappes`, #7491). */
 function acheverLaManoeuvre(
-  get: Get, set: SetFn, attacker: Combatant, { def, indice, margin }: ToucheDeManoeuvre, tgt: Combatant, avant: { pb: number; empetre: number },
+  get: Get, set: SetFn, attacker: Combatant, { def, indice, margin, sort }: ToucheDeManoeuvre, tgt: Combatant, avant: { pb: number; empetre: number },
 ): EntreeDuJournal[] {
   const cat = get().catalogue;
   const lines: EntreeDuJournal[] = [];
@@ -265,6 +270,13 @@ function acheverLaManoeuvre(
   const consequences: Applique = [];
   if (tgt.wounds.current <= 0) applyZeroWounds(tgt, attacker.id, consequences, cat);
   lines.push(...consequences);
+  // LDB 47 l.509 ; LDB 48 l.203 ; CRB 070 l.441-453
+  if (sort) {
+    const { id, roll, drDIncantation, ...duLancer } = sort;
+    lines.push(...riderDesAttributs(get, set, attacker, garanti(entreeDe('spells', id, cat), id, 'Sort de la manœuvre'), tgt, {
+      drDIncantation, location: hitLocationByShape(reverseRoll(roll), tgt.bodyShape, cat), sort: () => ({ ...duLancer, sourceSpellId: id }),
+    }));
+  }
   lines.push(...tablesPosees().apresToucheDeManoeuvre(get, set, attacker, def, tgt, avant.empetre) ?? []);
   const accordent = effetsDeLaTouche(def, cat).filter((e) => flowHasFreeAttack(e.flow));
   if (!accordent.length) return lines;
@@ -275,20 +287,39 @@ function acheverLaManoeuvre(
 /** La clé d'imputation (`freeAttacksThisRound`) des frappes qu'accorde la manœuvre `def`. */
 const cleDesFrappes = (def: Pick<ManeuverDef, 'id'>): string => `frappe:${def.id}`;
 
-/** LA TOUCHE D'UNE MANŒUVRE SUR UNE CIBLE, RÉ-ENTRANTE (#6166) : une attaque qui la touche, son Destin s'offre avant les
- *  effets (`destinAvantLesDegats`) et la reprise de sa fenêtre la rappelle avec la décision ; niée, la manœuvre n'a aucun
- *  effet sur elle, sinon `applyManeuverEffects`. Lu par la voie silencieuse et par l'applier `defenseDeManoeuvre`.
- *  CRB 025 l.25 ; LDB 85 */
+/** LA TOUCHE D'UNE MANŒUVRE SUR UNE CIBLE, RÉ-ENTRANTE (#6166) : la sauvegarde de la cible se jette contre une attaque, d'un
+ *  Test ou magique, puis son Destin s'offre, avant les effets, et la reprise de chaque fenêtre la rappelle avec la décision ;
+ *  sauvée ou niée, la manœuvre n'a aucun effet sur elle, sinon `applyManeuverEffects`. Jumeau d'`appliquerLeSortSurCible`.
+ *  Lu par la voie silencieuse et par l'applier `defenseDeManoeuvre`. LDB 85 l.98, l.278 ; LDB 47 l.410, l.509 ;
+ *  ADE II 04 l.479 ; CRB 025 l.25 */
 export function appliquerLaManoeuvreSurCible(get: Get, set: SetFn, touche: ToucheDeManoeuvre): EntreeDuJournal[] {
   const attacker = inBattleId(get().battle, touche.attackerId);
   const tgt = inBattleId(get().battle, touche.targetId);
   if (!attacker || !tgt) return [entreeDeConsequencePerdue({ libelle: dataLabel(touche.def.label) }, 'cible')];
-  const destin = destinAvantLesDegats(tgt, touche.destin, get().catalogue);
+  const { def } = touche;
+  const { battle, scene, catalogue: cat } = get();
+  if (touche.sauvegarde?.sauve) {
+    return [{ sorte: 'coup', issue: { id: 'touche', attaquant: nomDe(attacker), cible: nomDe(tgt), ...(touche.sort ? { sort: { id: touche.sort.id } } : {}), forme: tgt.bodyShape, mitigation: 'sans' }, chiffres: { relance: false, critique: false, degats: 0, blessures: 0 }, sansPrise: 'sauvegarde' }];
+  }
+  if (!touche.sauvegarde && (def.stat || def.magic)) {
+    const sort = touche.sort && garanti(entreeDe('spells', touche.sort.id, cat), touche.sort.id, 'Sort de la manœuvre');
+    const attaque = sort && isMagicMissile(sort) ? 'magique' : def.ciblage === 'melee' ? 'melee' : 'distance';
+    const coupMagique = !!def.magic || vientDeMagie(tgt, { caster: attacker, ...(sort ? { sourceSpellId: sort.id } : {}) }, cat);
+    const seuils = [
+      ...(sort ? seuilsContreLeSort(tgt, sort, cat) : []),
+      ...seuilsDeSauvegarde(battle?.combatants ?? [], attacker, tgt, attaque, scene, coupMagique, def.localisationDuCritique ?? 'corps', cat),
+    ];
+    if (seuils.length) {
+      pousserSauvegarde(set, tgt.id, seuils, { mode: 'manoeuvre', touche });
+      return [];
+    }
+  }
+  const destin = destinAvantLesDegats(tgt, touche.destin, cat);
   if (destin === 'offert') {
     ouvrirLaFenetreDuDestin(get, set, { heroId: tgt.id, source: 'avantLesDegats', suite: { mode: 'manoeuvre', touche }, cause: { genre: 'coup', assaillantId: attacker.id } });
     return [];
   }
-  if (destin === 'nie') return [{ sorte: 'coup', issue: issueNiee(attacker, tgt, undefined) }];
+  if (destin === 'nie') return [{ sorte: 'coup', issue: issueNiee(attacker, tgt, touche.sort && { id: touche.sort.id }) }];
   return applyManeuverEffects(get, set, attacker, touche, tgt);
 }
 
@@ -317,12 +348,17 @@ function manoeuvresDesTetes(c: Combatant, def: Pick<ManeuverDef, 'id'>, cat: Cat
 const gratuitesJouees = (c: Combatant, ids: readonly string[]): number => ids.reduce((n, id) => n + (c.freeAttacksThisTurn?.[id] ?? 0), 0);
 
 /** PRIX de l'attaque `def` pour `c`, en Avantage et en Mouvement — SOURCE UNIQUE lue par `availableAttacks` (option du
- *  héros, débitée au commit) et par l'IA (`aiCreatureFreeAttacks`). LDB 85 l.387 ; LDB 85 l.314 ; CRB 115 l.374 */
+ *  héros, débitée au commit) et par l'IA (`aiCreatureFreeAttacks`) ; une manœuvre offerte (`offreDeManoeuvre`) n'en coûte
+ *  aucun. LDB 85 l.387 ; LDB 85 l.314 ; CRB 115 l.374 ; ZI 13 l.621 */
 export function freeAttackCost(battle: BattleState, c: Combatant, def: ManeuverDef, cat: Catalogue = catalogueDuProcessus()): { advantage: number; movement: boolean } {
   if (maneuverPaidByMovement(traitsPortes(c, cat), def.id, cat) && battle.movementUsed === 0) return { advantage: 0, movement: true };
   const freres = manoeuvresDesTetes(c, def, cat);
-  return { advantage: freres && gratuitesJouees(c, freres) > 0 ? 0 : def.coutEnAvantage, movement: !!def.mouvement };
+  return { advantage: offreDeManoeuvre(c, def) || (freres && gratuitesJouees(c, freres) > 0) ? 0 : def.coutEnAvantage, movement: !!def.mouvement };
 }
+
+/** L'effet de `c` qui lui offre la manœuvre `def` sans dépenser d'Avantage (`ActiveEffect.manoeuvreOfferte`). ZI 13 l.621 */
+export const offreDeManoeuvre = (c: Combatant, def: Pick<ManeuverDef, 'id'>): ActiveEffect | undefined =>
+  effetsAgissants(c).find((e) => e.manoeuvreOfferte?.manoeuvre === def.id);
 
 /** L'Avantage que débite `def` jouée par `c` dans `battle` : tout l'Avantage dépensable en mode `tout`, son prix sinon ;
  *  `null` sous son prix (`coutEnAvantage`, le minimum du mode `tout`). Lecteur UNIQUE du débit d'une manœuvre sans
@@ -517,8 +553,9 @@ export function payerLaGratuiteDeLaPrise(get: Get, set: SetFn, c: Combatant, a: 
 /** `target` est-elle une cible VALIDE de l'attaque gratuite `maneuverId` de `c` ? SOURCE UNIQUE du survol, du
  *  clic et de l'IA. LDB 85 l.387 ; LDB 09 l.219 */
 export function freeAttackTargetOk(scene: Scene | null, battle: BattleState, c: Combatant, maneuverId: string, target: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
-  if (detourneDe(c, target, battle.combatants, cat)) return false;
-  const ecart = attaqueNaturelle(traitsPortes(c, cat), maneuverId, cat)?.def.ecartDeTailleMin;
+  const def = attaqueNaturelle(traitsPortes(c, cat), maneuverId, cat)?.def;
+  if (detourneDe(c, target, battle.combatants, cat, def?.id)) return false;
+  const ecart = def?.ecartDeTailleMin;
   return ecart == null || !!cibleDEcartDeTaille(scene, battle, c, ecart, target.id, cat);
 }
 
@@ -736,7 +773,7 @@ export function testDeLAttaquant(attacker: Combatant, a: CreatureAttack, avantag
 /** L'étape du Test d'attaquant de la manœuvre `attaque` (clé d'`attaqueDeCle`) de `attacker` sur `cible`, `avantage`
  *  dépensé ; `cible` absente d'une manœuvre immédiate. Reconstruite sous le même `id` quand l'Avantage dépensé se règle.
  *  LDB 85 l.290, l.318, l.445 ; CRB 115 l.374 */
-export function etapeDeManoeuvre(get: Get, attacker: Combatant, { attaque, cible, avantage }: { attaque: string; cible?: string; avantage: number }, id = idDansLaSequence(get, 'manoeuvre')): BuiltCascadeStep | undefined {
+export function etapeDeManoeuvre(get: Get, attacker: Combatant, { attaque, cible, avantage, passe }: { attaque: string; cible?: string; avantage: number; passe: LaissezPasser }, id = idDansLaSequence(get, 'manoeuvre')): BuiltCascadeStep | undefined {
   const cat = get().catalogue;
   const a = garanti(attaqueDeCle(traitsPortes(attacker, cat), attaque, cat, attacker), attacker.id, 'manœuvre armée');
   const source = { kind: 'manoeuvre', id: a.def.id } as const;
@@ -745,7 +782,7 @@ export function etapeDeManoeuvre(get: Get, attacker: Combatant, { attaque, cible
     id, kind: 'manoeuvre', label: dataLabel(a.def.label), actor: attacker,
     ...('test' in ligne ? { ligne } : { teste, ligne }), difficulty: a.def.difficulty ?? DIFFICULTE_PAR_DEFAUT,
     stake: derivedStake(source, cat),
-    meta: { source, attaque, ...(cible ? { cible } : {}), avantage },
+    meta: { source, attaque, ...(cible ? { cible } : {}), avantage, passe },
     annulable: {},
   }, cat);
 }
@@ -774,10 +811,10 @@ function routeDeLaManoeuvre(scene: Scene | null, battle: BattleState, possession
 
 /** Ce qui écarte `c` de la manœuvre `def` de `attacker` : la cible dont il est détourné (`detourneDe`) ; une cible non vivante quand elle n'en vise que de vivantes
  *  (`cibleVivante`) ; en mêlée, hors de contact (`distanceDeContact`) ; à distance ou de la pièce servie (`arme`), hors de sa Portée (`range`, en mètres depuis l'attaquant), ou hors de sa Ligne de Vue
- *  dégagée, `voile` et bord fermé (`bordQuiSepare`) compris⟧ ; hors de la route de son véhicule (`routeVers`).
+ *  dégagée, `voile` et bord fermé (`bordQuiSepare`) compris ; hors de la route de son véhicule (`routeVers`).
  *  LDB 09 l.219 ; LDB 85 l.138 ; LDB 85 l.170 ; LDB 85 l.213 ; CRB 115 l.198 ; CRB 115 l.328 ; EW 19 l.66 */
 export function refusDeCibleDeManoeuvre(scene: Scene | null, battle: BattleState, voile: VoileDeVue, possessions: Possession[], attacker: Combatant, def: ManoeuvreComposee, c: Combatant, cat: Catalogue): 'interdite' | 'range' | 'los' | 'horsDeLaRoute' | null {
-  if (detourneDe(attacker, c, battle.combatants, cat)) return 'interdite';
+  if (detourneDe(attacker, c, battle.combatants, cat, def.id)) return 'interdite';
   if (bordQuiSepare(battle.combatants, attacker, c, cat, def.arme)) return 'los';
   if (def.cibleVivante && !vivante(c, cat)) return 'interdite';
   if (def.ciblage === 'surLaRoute') return routeDeLaManoeuvre(scene, battle, possessions, attacker, def, c, cat) ? null : 'horsDeLaRoute';
@@ -815,8 +852,8 @@ const casesDuTrajet = (battle: BattleState, attacker: Combatant, cat: Catalogue)
   new Map((battle.trajetDuTour ?? []).flatMap((p) => footprintTiles(p, footprintN(attacker, cat))).map((c) => [tileKey(c.x, c.y), c]));
 
 /** Ce que la GÉOMÉTRIE d'une manœuvre résout (cibles affectées, centre de zone ou cible unique, rayon
- *  d'impact ou de population, route du véhicule jusqu'à la cible) — pure, lue par la résolution (`resolveManeuver`). `chosenTarget` = clic joueur ; absent ou écarté → le plus proche. */
-interface CiblesDeManoeuvre { affected: Combatant[]; center: Combatant | null; blast?: number; radius?: number; route?: ReturnType<typeof routeVers> }
+ *  d'impact ou de population, route du véhicule jusqu'à la cible) — pure, lue par la résolution (`resolveManeuver`) et par la porte d'infraction. `chosenTarget` = clic joueur ; absent ou écarté → le plus proche. */
+export interface CiblesDeManoeuvre { affected: Combatant[]; center: Combatant | null; blast?: number; radius?: number; route?: ReturnType<typeof routeVers> }
 export function ciblesDeManoeuvre(scene: Scene | null, battle: BattleState, voile: VoileDeVue, possessions: Possession[], attacker: Combatant, def: ManoeuvreComposee, chosenTarget: Combatant | undefined, cat: Catalogue): CiblesDeManoeuvre {
   const echelle = echelleDe(scene);
   // La pièce souffle du dehors de son porteur : ni lui, ni ceux de son bord fermé. EW 19 l.66
@@ -828,7 +865,7 @@ export function ciblesDeManoeuvre(scene: Scene | null, battle: BattleState, voil
   if (def.ciblage === 'soi') return { affected: [], center: null };
   if (def.ciblage === 'zone') {
     const rangeTiles = porteeEnCases(measureMeters(def.range, attacker, cat) ?? bonus(effectiveChar(attacker, 'endurance', cat)), echelle);
-    const visable = (c: Combatant) => alive(c) && !detourneDe(attacker, c, battle.combatants, cat);
+    const visable = (c: Combatant) => alive(c) && !detourneDe(attacker, c, battle.combatants, cat, def.id);
     const foes = combatantsWithinRadius(scene, attacker.pos!, attacker.altitude, rangeTiles, battle.combatants, visable);
     const aPortee = (c: Combatant) => (def.arme === undefined ? distanceEntre(echelle, attacker.pos!, c.pos!) <= rangeTiles : !refusDeCibleDeManoeuvre(scene, battle, voile, possessions, attacker, def, c, cat));
     const center = foes.find((c) => c.id === chosenTarget?.id && aPortee(c)) ?? foes[0] ?? null; // `foes` est trié par distance (combatantsWithinRadius) → le plus proche d'abord
@@ -879,16 +916,14 @@ export function valeurDeLaZone(scene: Scene | null, battle: BattleState, voile: 
     * (oppose ? chanceDeLOppose(attaque, maneuverDefenseValue(t, oppose, cat)) : 1) + (enfume ? malDeLaFumee(attacker, def, t, cat) : 0)), 0);
 }
 
-/** L'Indice de la manœuvre contre `tgt` : celui de l'attaque, ou les Dégâts contre `tgt` du Projectile magique qu'elle
- *  délivre, dont l'Indice est les Dégâts du Sort. Lu par les voies silencieuse et cascade. LDB 46 l.101 ; LDB 47 l.509 ;
- *  LDB 51 l.17 */
-function indiceContre(attacker: Combatant, indice: number, projectile: IncantationDuProjectile | undefined, tgt: Combatant, cat: Catalogue): number {
-  return projectile ? degatsDuProjectileContre(attacker, indice, projectile, tgt, cat) : indice;
-}
-
-/** La touche de `def` sur `tgt`, en donnée (`ToucheDeManoeuvre`). */
-const toucheDeManoeuvre = (attacker: Combatant, def: ManoeuvreComposee, tgt: Combatant, indice: number, margin: number | undefined): ToucheDeManoeuvre =>
-  ({ attackerId: attacker.id, targetId: tgt.id, def: structuredClone(def), indice, ...(margin != null ? { margin } : {}) });
+/** La touche de `def` sur `tgt`, en donnée (`ToucheDeManoeuvre`) : l'Indice de l'attaque, ou les Dégâts contre `tgt` du
+ *  Projectile magique qu'elle délivre, dont l'Indice est les Dégâts du Sort. Lu par les voies silencieuse et cascade.
+ *  LDB 46 l.101 ; LDB 47 l.509 ; LDB 51 l.17 */
+const toucheDeManoeuvre = (attacker: Combatant, def: ManoeuvreComposee, tgt: Combatant, indice: number, projectile: IncantationDuProjectile | undefined, margin: number | undefined, cat: Catalogue): ToucheDeManoeuvre => ({
+  attackerId: attacker.id, targetId: tgt.id, def: structuredClone(def),
+  indice: projectile ? degatsDuProjectileContre(attacker, indice, projectile, tgt, cat) : indice,
+  ...(projectile ? { sort: { ...projectile.sort, drDIncantation: drDuSortContre(projectile, tgt, cat) } } : {}), ...(margin != null ? { margin } : {}),
+});
 
 /** Les défenseurs SURFACÉS d'une manœuvre — influençables, ils jouent leur défense en cascade
  *  (`defenseDeManoeuvre`) et rien ne leur est appliqué à la résolution. MÊME prédicat que TOUTES les autres
@@ -910,7 +945,7 @@ function defenseursSurfacesDeManoeuvre(s: Jeu, def: ManeuverDef, atk: TestResult
  * (`{indiceOf}`) et la marge (`ctx.issue` : slThreshold/valuePerSL). N'appelle pas `checkBattleOver`.
  */
 export function resolveManeuver(
-  get: Get, set: SetFn, attacker: Combatant, def: ManoeuvreComposee, indice: number, atk: TestResult | null, spent: number, chosenTarget?: Combatant,
+  get: Get, set: SetFn, passe: LaissezPasser, attacker: Combatant, def: ManoeuvreComposee, indice: number, atk: TestResult | null, spent: number, chosenTarget?: Combatant,
   projectile?: IncantationDuProjectile,
 ): boolean {
   const { battle, catalogue: cat } = get();
@@ -965,7 +1000,7 @@ export function resolveManeuver(
       emitCoupDeManoeuvre(attacker, def, tgt, true);
       if (accordeDesFrappes) flushLog();
       const margin = netSL === undefined ? undefined : netSL + (def.modeDAvantage === 'variable' ? spent : 0);
-      return appliquerLaManoeuvreSurCible(get, set, toucheDeManoeuvre(attacker, def, tgt, indiceContre(attacker, indice, incantation, tgt, cat), margin));
+      return appliquerLaManoeuvreSurCible(get, set, toucheDeManoeuvre(attacker, def, tgt, indice, incantation, margin, cat));
     };
     if (!atk || !def.defense || def.defense === 'resist') { lines.push(...toucher()); return; }
     const reaction = reactionDe(tgt, def.defense, cat);
@@ -1020,6 +1055,7 @@ export function resolveManeuver(
   // Trace orientée du Round (LDB 85 l.383, `agressifEnvers`) — MÊME garde qu'aux deux sites de `applyAttackResult` :
   // jamais contre un objet INANIMÉ (il n'a ni psychologie ni Engagement).
   for (const t of affected) if (!isInanimate(t)) markAttacked(attacker, t);
+  for (const t of affected) lines.push(...jouerLAgression(get, set, passe, attacker, t));
   // LDB 46 l.24 ; LDB 85 l.302 ; CRB 115 l.174. Une cible du lancement a sa ligne à l'Incantation (`applyCast`).
   if (projectile) {
     const spell = garanti(entreeDe('spells', projectile.sort.id, cat), projectile.sort.id, 'Sort du Souffle');
@@ -1272,11 +1308,12 @@ function etapeDeBattement(get: Get, attacker: Combatant, foe: Combatant): BuiltC
 export function startBattement(get: Get, set: SetFn, attacker: Combatant, candidats: readonly Combatant[]): void {
   const [premier] = candidats;
   if (!premier) return;
-  const step = candidats.length === 1 ? etapeDeBattement(get, attacker, premier) : choiceStep({
-    id: idDansLaSequence(get, 'adversaireDuBattement'), kind: 'adversaireDuBattement', label: t('fenetre.battement'), actorId: attacker.id,
+  if (candidats.length > 1) return openChoice(get, set, {
+    title: t('fenetre.battement'), purpose: 'test', id: idDansLaSequence(get, 'adversaireDuBattement'), kind: 'adversaireDuBattement', label: t('fenetre.battement'), actorId: attacker.id,
     options: candidats.map((c) => ({ key: c.id, label: nomDe(c) })), defaultChoice: premier.id,
     meta: { source: entiteDAction('battement') }, annulable: {},
   });
+  const step = etapeDeBattement(get, attacker, premier);
   if (step) ouvrirLEtape(get, set, step, t('fenetre.battement'));
 }
 
@@ -1300,11 +1337,12 @@ function etapeDeDistraire(get: Get, mover: Combatant, foe: Combatant): BuiltCasc
 export function startDistraire(get: Get, set: SetFn, mover: Combatant, candidats: readonly Combatant[]): void {
   const [premier] = candidats;
   if (!premier) return;
-  const step = candidats.length === 1 ? etapeDeDistraire(get, mover, premier) : choiceStep({
-    id: idDansLaSequence(get, 'adversaireADistraire'), kind: 'adversaireADistraire', label: t('fenetre.distraire'), actorId: mover.id,
+  if (candidats.length > 1) return openChoice(get, set, {
+    title: t('fenetre.distraire'), purpose: 'test', id: idDansLaSequence(get, 'adversaireADistraire'), kind: 'adversaireADistraire', label: t('fenetre.distraire'), actorId: mover.id,
     options: candidats.map((c) => ({ key: c.id, label: nomDe(c) })), defaultChoice: premier.id,
     meta: { source: entiteDAction('distraire') }, annulable: {},
   });
+  const step = etapeDeDistraire(get, mover, premier);
   if (step) ouvrirLEtape(get, set, step, t('fenetre.distraire'));
 }
 
@@ -1330,11 +1368,12 @@ function etapeDuDesarmer(get: Get, mover: Combatant, foe: Combatant): BuiltCasca
 export function startDesarmer(get: Get, set: SetFn, mover: Combatant, candidats: readonly Combatant[]): void {
   const [premier] = candidats;
   if (!premier) return;
-  const step = candidats.length === 1 ? etapeDuDesarmer(get, mover, premier) : choiceStep({
-    id: idDansLaSequence(get, 'adversaireADesarmer'), kind: 'adversaireADesarmer', label: t('fenetre.desarmer'), actorId: mover.id,
+  if (candidats.length > 1) return openChoice(get, set, {
+    title: t('fenetre.desarmer'), purpose: 'test', id: idDansLaSequence(get, 'adversaireADesarmer'), kind: 'adversaireADesarmer', label: t('fenetre.desarmer'), actorId: mover.id,
     options: candidats.map((c) => ({ key: c.id, label: nomDe(c) })), defaultChoice: premier.id,
     meta: { source: entiteDAction('desarmer') }, annulable: {},
   });
+  const step = etapeDuDesarmer(get, mover, premier);
   if (step) ouvrirLEtape(get, set, step, t('fenetre.desarmer'));
 }
 
@@ -1564,10 +1603,11 @@ export function startIntimider(get: Get, set: SetFn, mover: Combatant, action: I
   const options = intimidation.options(get, mover);
   const [premier] = options;
   if (!premier) return;
-  const step = cle ? intimidation.etape(get, mover, cle) : options.length === 1 ? intimidation.etape(get, mover, premier.key) : choiceStep({
-    id: idDansLaSequence(get, 'cibleDIntimidation'), kind: 'cibleDIntimidation', label: titre, actorId: mover.id,
+  if (!cle && options.length > 1) return openChoice(get, set, {
+    title: titre, purpose: 'test', id: idDansLaSequence(get, 'cibleDIntimidation'), kind: 'cibleDIntimidation', label: titre, actorId: mover.id,
     options, defaultChoice: premier.key, meta: { source: entiteDAction(action) }, annulable: {},
   });
+  const step = intimidation.etape(get, mover, cle ?? premier.key);
   if (step) ouvrirLEtape(get, set, step, titre);
 }
 
@@ -1636,7 +1676,7 @@ export const TABLES = {
       // +1 DR/Avantage variable), puis on applique les effets.
       const margin = garanti(oppositionDeLEtape(step, step.result), step.id, 'opposition de la défense de manœuvre').netSL + (def.modeDAvantage === 'variable' ? md.spent : 0);
       emitCoupDeManoeuvre(attacker, def, hero, true);
-      const journal = appliquerLaManoeuvreSurCible(get, set, toucheDeManoeuvre(attacker, def, hero, indiceContre(attacker, md.indice, md.projectile, hero, get().catalogue), margin));
+      const journal = appliquerLaManoeuvreSurCible(get, set, toucheDeManoeuvre(attacker, def, hero, md.indice, md.projectile, margin, get().catalogue));
       syncManeuver();
       return { applique: journal };
     },

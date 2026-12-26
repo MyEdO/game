@@ -23,6 +23,7 @@ import type { CastResult } from '../engine/magic';
 import type { Combatant, Main, Weapon } from '../engine/types';
 import type { GameOp } from '../engine/ops';
 import { drFixe } from '../engine/tests.testkit';
+import { PASSE } from './laissezPasser.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -70,14 +71,14 @@ function combat(lance = true): { H: Combatant; E: Combatant; riposte: number } {
   E.armour = { ...PA_DE_L_ATTAQUANT };
   E.traits = [{ id: 'armure', value: 3, matiere: 'metal' }] as never;
   banc.setState({ battle: { ...b } });
-  if (lance) applyCast(banc.getState, banc.setState, enCombat(H), [enCombat(H)], entreeDe('spells', SORT_DE_FIXTURE.id, banc.getState().catalogue)!, REUSSITE, false);
+  if (lance) applyCast(banc.getState, banc.setState, PASSE, enCombat(H), [enCombat(H)], entreeDe('spells', SORT_DE_FIXTURE.id, banc.getState().catalogue)!, REUSSITE, false);
   return { H, E, riposte: 5 + bonus(effectiveChar(enCombat(H), 'force-mentale')) - bonus(effectiveChar(enCombat(E), 'endurance')) };
 }
 
 /** Les PB que perd l'attaquant `E` quand il touche `H` de `w`. */
 function perteDeLAttaquant(E: Combatant, H: Combatant, w: Weapon): number {
   const avant = enCombat(E).wounds.current;
-  applyAttackResult(banc.getState, banc.setState, enCombat(E), enCombat(H), w, TOUCHE);
+  applyAttackResult(banc.getState, banc.setState, enCombat(E), enCombat(H), w, TOUCHE, { suite: { passe: PASSE } });
   return avant - enCombat(E).wounds.current;
 }
 

@@ -34,6 +34,7 @@ import { buildScene } from './mapSpec';
 import { franchirLeRound, lancerLeRoundDu } from './ouvertureDuTour.testkit';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 import type { CascadeStep } from './pendings';
+import { PASSE } from './laissezPasser.testkit';
 
 const SOURCE = { book: 'livre-de-base', page: 1 };
 const VAPEUR = 'points-de-vapeur';
@@ -278,7 +279,7 @@ describe('les six incidents (EW 17 l.7-40)', () => {
   });
   it('Pièce hors service : une pièce tirée au sort, 1d10 à qui la sert ; elle se refuse au joueur et à la machine, l’autre tire', () => {
     const DEUX: Mise = { pieces: ['canon-de-test', 'salve-de-test'], equipage: [...EQUIPAGE, ['artilleur', 'tir']] };
-    const servir = () => { serveAtPoste(lu('canonnier'), piece(0), g().battle!.combatants, cat()); serveAtPoste(lu('artilleur'), piece(1), g().battle!.combatants, cat()); };
+    const servir = () => { serveAtPoste(PASSE, lu('canonnier'), piece(0), g().battle!.combatants, cat()); serveAtPoste(PASSE, lu('artilleur'), piece(1), g().battle!.combatants, cat()); };
     incident(75, 2, servir, DEUX, 2);
     expect([piece(0).horsService, piece(1).horsService, pertes('canonnier'), pertes('artilleur')]).toEqual([undefined, true, 0, 1]);
     expect(refusDePiece(1)).toEqual({ motif: 'pieceHorsService', arme: 'salve-de-test' });

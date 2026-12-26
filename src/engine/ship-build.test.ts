@@ -44,7 +44,7 @@ it('gabarit, traits et chantier se lisent sous le catalogue passé', () => {
 /** L'id et le Mouvement de chaque propulsion d'un navire construit, la principale en tête. */
 const mouvements = (s: ReturnType<typeof buildShip>) => s.propulsions.map((p) => [p.propulsion.id, p.m]);
 
-describe('buildShip — CONSTRUIRE UN NAVIRE en 4 étapes (MDG 12 l.108-164)', () => {
+describe('buildShip — CONSTRUIRE UN NAVIRE en 4 étapes (MDG 12 l.110-166)', () => {
   it('étape 1 : les Caractéristiques de bateau standard (Moyenne : 500 CO, 6(8)/5(20), E 40, B 90, 400)', () => {
     const s = buildShip({ size: 'moyenne', primary: 'voile', secondary: true });
     expect(s.crew).toBe(20);
@@ -98,7 +98,7 @@ describe('propulsionsDuNavire — le Mouvement que la voie fixe, sinon celui de 
   const lues = (id: string, voie: string, upgrades?: { id: 'propulsion-a-vapeur' }[]) =>
     propulsionsDuNavire(id, upgrades, voie, catalogueDuProcessus()).map((p) => [p.propulsion.id, p.m]);
 
-  // MSRC 07 l.174, l.176 ; MDG 12 l.87, l.89
+  // MSRC 07 l.174, l.176 ; MDG 12 l.89, l.91
   it.each([
     ['barque-fluviale', [['avirons', 4]], [['avirons', 3]]],
     ['barge-fluviale', [['voile', 8], ['avirons', 8]], [['voile', 3], ['avirons', 3]]],
@@ -107,7 +107,7 @@ describe('propulsionsDuNavire — le Mouvement que la voie fixe, sinon celui de 
     expect([lues(id, 'fluvial'), lues(id, 'maritime')]).toEqual([fluviales, maritimes]);
   });
 
-  // MSRC 12 l.255 ; MDG 12 l.311
+  // MSRC 12 l.255 ; MDG 12 l.313
   it('la vapeur passe en tête, au Mouvement du bateau sur le fleuve et à M 4 en mer, servie par l’équipage minimum du bateau', () => {
     const vapeur = [{ id: 'propulsion-a-vapeur' as const }];
     expect([lues('barge-fluviale', 'fluvial', vapeur)[0], lues('barge-fluviale', 'maritime', vapeur)[0]]).toEqual([['vapeur', 8], ['vapeur', 4]]);
@@ -136,7 +136,7 @@ describe('propulsionsDuNavire — le Mouvement que la voie fixe, sinon celui de 
   });
 });
 
-describe('Table de correspondance des longueurs et Tailles (MDG 12 l.108-129)', () => {
+describe('Table de correspondance des longueurs et Tailles (MDG 12 l.110-131)', () => {
   it('Taille dérivée de la longueur (l.120-129) — SOURCE UNIQUE, les DEUX bornes de chaque bande', () => {
     // Le tableau CARACTÉRISTIQUES DE BATEAU STANDARD, colonne « Taille » (l.123-129) : sept bandes,
     // bornes INCLUSIVES, la dernière ouverte (« 81+ »). La table est lue en donnée par
@@ -175,7 +175,7 @@ describe('Table de correspondance des longueurs et Tailles (MDG 12 l.108-129)', 
 });
 
 describe('Réparations au port (MDG 13 l.639-643)', () => {
-  it('port : 1 CO par Blessure ; Lissage +50 % (MDG 13 l.643 ; MDG 12 l.295)', () => {
+  it('port : 1 CO par Blessure ; Lissage +50 % (MDG 13 l.643 ; MDG 12 l.297)', () => {
     expect([prixDeLaReparation(6, false), prixDeLaReparation(6, true)]).toEqual([6, 9]);
   });
 });

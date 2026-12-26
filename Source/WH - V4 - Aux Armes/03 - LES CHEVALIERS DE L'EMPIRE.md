@@ -231,6 +231,8 @@ Mais les fidèles d'Ulric n'aiment pas se contenter de monter la garde passiveme
 
 *Voilà, c'est bien. »*
 
+– Sergent templier Lars Gustafson à son écuyer, Wulfgardt
+
 #### **SCHÉMA DE PROGRESSION DU CHEVALIER DU LOUP BLANC**
 
 | CC | CT | F | E | I | Ag | Dex | Int | FM | Soc |

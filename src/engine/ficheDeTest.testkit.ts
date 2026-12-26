@@ -44,6 +44,7 @@ export const FICHE_DE_TEST: { [R in Regle]: Record<Cle<R>, [string, Difficulty]>
   'prisonniers-de-guerre': { enroler: ['charme', 'complexe'], refuser: ['resistance', 'difficile'] },
   diplomatie: { negocier: ['ragot', 'difficile'] },
   'loyaute-des-chefs': { suivre: ['charme', 'complexe'], parler: ['ragot', 'difficile'] },
+  'compagnies-franches': { commander: ['charme', 'complexe'], defier: ['esquive', 'complexe'] },
   'embuscade-de-hors-la-loi': {
     reperer: ['intuition', 'complexe'], guetter: ['esquive', 'complexe'], barrer: ['crochetage', 'complexe'],
     'eviter-en-selle': ['athletisme', 'complexe'], 'eviter-en-voiture': ['escalade', 'complexe'],

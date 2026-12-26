@@ -57,6 +57,12 @@ describe('carteDuMonde', () => {
     expect([part(gele)?.disabled ?? true, gele.querySelector('#destination')!.textContent!.includes('Le fleuve est gelé.')]).toEqual([true, true]);
   });
 
+  it('un ordre se donne d’ici : ni prix ni route à prendre', () => {
+    const page = monter({ choisi: 'bourg', moyen: 'trajet/sentier/reperer' }, [PLAN, trajet('sentier', 'Le Bourg', '30 km', [depart('sentier', 'bourg', 'pied'), depart('sentier', 'bourg', 'reperer', { couple: undefined })])]);
+    expect(part(page)!.textContent).toBe('Donner l’ordre');
+    expect([...page.querySelectorAll('.prix-du-moyen')].map((p) => p.textContent)).toEqual(['sans frais', '']);
+  });
+
   it('un lieu sans route directe le dit, sans départ', () => {
     const col = monter({ choisi: 'col' });
     expect([col.querySelector('#destination .titre')!.textContent, part(col), col.querySelector('#destination')!.textContent!.includes('Aucune route n’y mène')]).toEqual(['Le Col', null, true]);

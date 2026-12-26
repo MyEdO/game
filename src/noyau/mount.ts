@@ -63,7 +63,7 @@ import {
   nApprochePas,
 } from './monde/path';
 import type { BattleState, Jeu } from './etat';
-import { corpsDuCouple, inBattleId, possessionEnJeu } from './monde/combatants';
+import { corpsDuCouple, inBattleId, possessionEnJeu, tientLeTour } from './monde/combatants';
 import { casesDansLaPortee, distanceEntre, porteeEnCases } from '../engine/grid';
 import { distanceDeCourse, METRES_PAR_POINT } from '../engine/movement';
 import { hasCapability, itemCapability } from '../engine/capabilities';
@@ -103,6 +103,12 @@ export const actionDeLaMonturePrise = (monture: Combatant): boolean => !!monture
 /** L'Action de ce Round de `monture` est prise. AA 09 l.27 */
 export function prendreLActionDeLaMonture(monture: Combatant): void {
   monture.freeAttacksThisRound = { ...monture.freeAttacksThisRound, [DIRIGER]: (monture.freeAttacksThisRound?.[DIRIGER] ?? 0) + 1 };
+}
+
+/** Celui dont le geste de `c` est l'acte : le cavalier qui a dirigé l'Action de sa monture à son Tour, sinon `c`. AA 09 l.27-30 ; LDB 40 l.25-31 */
+export function auteurDeLActe(battle: BattleState | null, c: Combatant, cat: Catalogue): Combatant {
+  const cavalier = battle && c.riderId && sansTourPropre(battle.combatants, c, cat) && actionDeLaMonturePrise(c) ? inBattleId(battle, c.riderId) : undefined;
+  return cavalier && tientLeTour(battle, cavalier.id) ? cavalier : c;
 }
 
 /** `cavalier` dirige-t-il `monture` sans Test ni Action : le Talent (`dirigeSansAction`), et la Compétence Chevaucher de cette

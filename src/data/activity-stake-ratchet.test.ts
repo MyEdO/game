@@ -11,7 +11,9 @@
  */
 import { describe, it, expect } from 'vitest';
 import { activityRolls } from '../engine/activities';
-import { ACTIVITIES, rangeesDesSites } from './index';
+import { ACTIVITIES } from './index';
+import { rangeesDesSites } from './schemas/catalogue/sites';
+import { catalogueDuProcessus } from './catalogueDuProcessus';
 import {
   resolveStake, activityStakeRef, hasActivityStake,
   regles, skills, symptoms, etats, talents, qualities, spells, characteristics, psychologies,
@@ -69,7 +71,7 @@ describe('cliquet — une Activité à JET dit son ENJEU (#1117 L3)', () => {
     // de site, dont la règle jouée est la table des défenses et du butin (Lustria 84 l.40-51) ; la réparation d'une
     // armure, dont la règle est au livre en VO seule (ADE3 24 l.26-30) ; les postes d'un convoi, tenus par qui s'engage (LDB 75 l.5) ; l'issue que désigne une règle ;
     // l'Activité de fourrage qui tient sa règle de l'option « Trouver de la nourriture et des herbes » (LDB 09 l.558-565).
-    const fouilles = new Set(rangeesDesSites.flatMap((r) => r.fouilles));
+    const fouilles = new Set(rangeesDesSites(catalogueDuProcessus()).flatMap(({ rangee }) => rangee.fouilles));
     const convois = ACTIVITIES.filter((a) => a.convoi).map((a) => `${a.id} → regle:mercenaires`);
     const fourrages = ACTIVITIES.filter((a) => a.fourrage && a.rule).map((a) => `${a.id} → regle:trouver-de-la-nourriture`);
     expect(ACTIVITIES.flatMap((a) => (a.rule ? [`${a.id} → ${a.rule.type}:${a.rule.id}`] : [])).sort())

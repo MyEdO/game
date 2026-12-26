@@ -1,0 +1,13 @@
+{
+  "model": "decor--fauteuils-du-cercle.glb",
+  "model_sha256": "b5c72eec18bb62c787747031bad1201ac0a48234c800de9406122e2cdc92ab14",
+  "importe_le": "2026-12-26",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

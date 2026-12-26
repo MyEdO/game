@@ -26,6 +26,7 @@ import type { SceneEntity } from './monde/scene';
 import { bordQuiSepare, serveAtPoste } from './monde/shipPostes';
 import { franchirLeRound, jouerLeTourDeLIA, lancerLeRoundDu } from './ouvertureDuTour.testkit';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
+import { PASSE } from './laissezPasser.testkit';
 
 const SOURCE = { book: 'livre-de-base', page: 1 };
 const VAPEUR = 'points-de-vapeur';
@@ -301,13 +302,13 @@ describe('la machine prend une place utile et tient sa réserve (EW 16 l.29-31)'
   });
   it('enfermée, un ennemi contre la paroi ne l’empêche pas de tirer', () => {
     lancer(9, { ...PASSAGER(), gens: [homme('servant', 5, 10, 'tir')] });
-    serveAtPoste(lu('servant'), piece(), g().battle!.combatants, cat());
+    serveAtPoste(PASSE, lu('servant'), piece(), g().battle!.combatants, cat());
     auTour('servant');
     expect(chooseEnemyAction(buildAiInput(lu('servant'), g))).toMatchObject({ kind: 'tir', targetId: 'h0' });
   });
   it.each([[5, []], [7, ['depenser-de-test']]])('une pièce prête à 4, un geste à 3, réserve %i : elle garde de quoi tirer, et n’ouvre que %j', (depart, ouverts) => {
     lancer(depart, { camp: 'ennemi', gens: [homme('servant', 5, 10, 'tir'), homme('second', 5, 10, 'vanne-de-test')], pieces: [{ prix: 4 }], heros: [undefined] });
-    serveAtPoste(lu('servant'), piece(), g().battle!.combatants, cat());
+    serveAtPoste(PASSE, lu('servant'), piece(), g().battle!.combatants, cat());
     auTour('second');
     expect(buildAiInput(lu('second'), g).manoeuvresSurSoiOffertes).toEqual(ouverts);
   });

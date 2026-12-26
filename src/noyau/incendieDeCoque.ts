@@ -24,7 +24,8 @@ import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
 import { accueilDuMonde, pushStep } from './cascade';
 import { pousserPourLaCoque } from './critiqueDeNavire';
-import { payerLesActions, tientSonCamp } from './combatFlow';
+import { payerLesActions } from './combatFlow';
+import { tientSonCamp } from './objectifDeBataille';
 import { touchActors } from './combatOrParty';
 import type { Get, Set } from './flowTypes';
 import { actorIn, coqueParId, equipageApte, inBattleId } from './monde/combatants';
@@ -206,7 +207,7 @@ function eteindre(get: Get, set: Set, step: CascadeStep, i: Incendie & { geste: 
   return [];
 }
 
-/** L'`usure` du matériel de bord ou des pièces, écrite au navire de campagne. EER 014 l.79 ; MDG 12 l.410-424 */
+/** L'`usure` du matériel de bord ou des pièces, écrite au navire de campagne. EER 014 l.79 ; MDG 12 l.412-426 */
 export function fixerLUsureDuMateriel(get: Get, set: Set, usure: Pick<CampaignVessel, 'materielUse' | 'pieces'>): void {
   const { vessel } = get();
   if (vessel) set({ vessel: { ...vessel, ...usure } });

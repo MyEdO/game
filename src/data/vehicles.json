@@ -1985,7 +1985,7 @@
         }
       ]
     },
-    "maison": "EER 066 l.89 imprime un seul Mouvement, à l’échelle fluviale (EER 066 l.7 renvoie à MSRC 07), et une seule longueur : la longueur maritime reprend les 35 m. Profil maritime, non imprimé : rangée « Moyenne » (21-35 m) de MDG 12 l.126, avirons principaux (M 5), voile secondaire (M 6 − 2 = 4 ; MDG 12 l.133), 8 membres d’équipage à la voile, Manœuvre sans modificateur. Avirons : les 28 rameurs du plein banc (EER 066 l.5, l.81) valent équipage minimum et équipage du navire. Spécialisation de Voile « Chaland », celle du bateau de patrouille, pour « Voile (Bateau de patrouille) » (EER 066 l.31). Empreinte de 4 cases, celle des navires de 35 m.",
+    "maison": "EER 066 l.89 imprime un seul Mouvement, à l’échelle fluviale (EER 066 l.7 renvoie à MSRC 07), et une seule longueur : la longueur maritime reprend les 35 m. Profil maritime, non imprimé : rangée « Moyenne » (21-35 m) de MDG 12 l.128, avirons principaux (M 5), voile secondaire (M 6 − 2 = 4 ; MDG 12 l.135), 8 membres d’équipage à la voile, Manœuvre sans modificateur. Avirons : les 28 rameurs du plein banc (EER 066 l.5, l.81) valent équipage minimum et équipage du navire. Spécialisation de Voile « Chaland », celle du bateau de patrouille, pour « Voile (Bateau de patrouille) » (EER 066 l.31). Empreinte de 4 cases, celle des navires de 35 m.",
     "enc": 180,
     "voies": [
       {
@@ -5947,7 +5947,7 @@
         }
       ]
     },
-    "maison": "Nom français maison. TOS 24 l.46 imprime « Armoured » sans matériau : Blindage de bronze, le plus léger des deux (MDG 12 l.224-232). Empreinte de 4 cases, celle des navires de 50 m. Douze carreaux par pièce. TOS 24 n’imprime pas de prix : le navire ne s’achète pas.",
+    "maison": "Nom français maison. TOS 24 l.46 imprime « Armoured » sans matériau : Blindage de bronze, le plus léger des deux (MDG 12 l.226-234). Empreinte de 4 cases, celle des navires de 50 m. Douze carreaux par pièce. TOS 24 n’imprime pas de prix : le navire ne s’achète pas.",
     "voies": [
       {
         "voie": {

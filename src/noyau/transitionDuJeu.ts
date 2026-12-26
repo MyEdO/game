@@ -1,5 +1,6 @@
 /** Transition du jeu (#2817 D7) : ce que le propriétaire de l'état applique après CHAQUE écriture,
  *  par sa seule observation de l'état avant/après. */
+import { francTireur } from '../engine/gages';
 import { blessuresReconciliees } from '../engine/characteristics';
 import { synchroniserLesPiecesRecoltees } from '../engine/harvest';
 import { synchroniserLaChanceDesObjets } from '../engine/fortune';
@@ -11,17 +12,22 @@ import {
   ECRIT_EN_PLACE,
 } from './combattantsDeLEtat';
 import { circonstancesDuGroupe } from './meteoDuLieu';
-import { catalogueDu } from '../engine/catalogueDu';
-import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { releaseRecomposedRanks } from './monde/seating';
 import { computeStateVisible, exploreAvec } from './visionState';
 import { memoriserLesPersonnesVues } from './visionDuGroupe';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { EtatDeJeu, PorteurDObjectif } from './etat';
+import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
+import { catalogueDu } from '../engine/catalogueDu';
 import { brouillonTenu } from './acteDeSoin';
 import { aurasDuCombat, objetsPoses } from './monde/auras';
 import { passifsDesPassages } from './monde/passages';
 import { passifsDuSeulPorteur } from './tenebres';
-import { herosPlaces, hommesDeMainDe, membresDeLaCompagnieDuGroupe, placeDuHeros, possessionLaOuEstLeGroupe } from './compagnies';
+import { passifsDeLAlea } from './aleaDeBataille';
+import { avecLaCompagnie, herosPlaces, hommesDeMainDe, membresDeLaCompagnieDuGroupe, placeDuHeros, possessionLaOuEstLeGroupe } from './compagnies';
+import { groupesDe, groupMatch } from '../engine/groups';
+import { estUnAnimal } from '../engine/healing';
+import { isMindless, isStupid } from '../engine/traits/dispatch';
 import { maxBy } from '../engine/pick';
 import { sansSesGages } from '../engine/gages';
 import { testValue } from '../engine/skills';
@@ -37,7 +43,9 @@ import {
   inBattleId,
 } from './monde/combatants';
 import { tablesPosees } from './tablesPosees';
-import { siegeDuHeros } from './sieges';
+import { bandeDuCombattant, siegeDuHeros } from './sieges';
+import { memoireDeLaCompagnie } from './partDesCles';
+import type { IdDeCompagnie } from './designations';
 import { passifsDesCoques, passifsDesRolesABord } from './shipCrew';
 import { passifsDuVoyage } from './voyageursDuTrajet';
 import type { PassiveMod } from '../engine/ops';
@@ -64,7 +72,7 @@ import type { Pt } from './monde/path';
  * puis la mémoire de la vue (`memoireDeLaVue`), lue sur l'état que les huit premières rendent : la vision qu'elles changent est celle que le
  * propriétaire va poser ; enfin le brouillon du soin de l'infirmerie (`brouillonTenu`), sur les Blessures réconciliées.
  */
-export function transitionDuJeu(prev: EtatDeJeu, s: EtatDeJeu, dits: EntreeDuJournal[] = []): Partial<EtatDeJeu> | null {
+export function transitionDuJeu(prev: EtatDeJeu, s: EtatDeJeu & Partial<CatalogueDeLaPartie>, dits: EntreeDuJournal[] = []): Partial<EtatDeJeu> | null {
   const objets = objetsSuivis(prev, s);
   Object.assign(objets, runesSuivies(prev, { ...s, ...objets }, dits));
   const scene = chaisesLevees(prev, s);
@@ -77,10 +85,10 @@ export function transitionDuJeu(prev: EtatDeJeu, s: EtatDeJeu, dits: EntreeDuJou
 }
 
 /** Ce que lit la projection des passifs (`passifsProjetesSuivis`). */
-const ENTREES_DES_PASSIFS = ['party', 'compagnies', 'compagnieDuGroupe', 'possessions', 'battle', 'scene', 'partyPos', 'objetsAuSol', 'lightLevel', 'vessel', 'travelPlan', 'tourDeCampagne', 'worldMap', 'entreprises', 'interlude', 'ravitaillementEchange', 'detenus'] as const satisfies readonly (keyof EtatDeJeu)[];
+const ENTREES_DES_PASSIFS = ['party', 'compagnies', 'compagnieDuGroupe', 'possessions', 'battle', 'scene', 'partyPos', 'objetsAuSol', 'lightLevel', 'vessel', 'travelPlan', 'tourDeCampagne', 'worldMap', 'entreprises', 'interlude', 'ravitaillementEchange', 'detenus', 'massBattle'] as const satisfies readonly (keyof EtatDeJeu)[];
 
 /**
- * LA MAGIE D'UN OBJET SUIT LE LIEU, L'HEURE ET SON PORTEUR (ADE II 04 l.159-172, l.293), L'ÉTAT D'UNE PIÈCE RÉCOLTÉE SON ÂGE (ZI 13 l.388-398), LA CHANCE LE PORT (DPG 34 l.207) : une écriture qui change l'heure,
+ * LA MAGIE D'UN OBJET SUIT LE LIEU, L'HEURE ET SON PORTEUR (ADE II 04 l.159-172, l.293), L'ÉTAT D'UNE PIÈCE RÉCOLTÉE SON ÂGE (ZI 13 l.389-399), LA CHANCE LE PORT (DPG 34 l.207) : une écriture qui change l'heure,
  * la scène, le combat ou le voyage juge les objets de tout combattant de l'état ; une autre, ceux des champs qu'elle a
  * remplacés. Objet reçu, équipé, identifié ou enchanté, Péché, repos, rechargement : aucun écrivain n'a à le dire. Le
  * jugement (`synchroniserLaMagieDesObjets`, `synchroniserLesPiecesRecoltees`, `synchroniserLaChanceDesObjets`) écrit EN PLACE, comme les auras : un flux qui tient un combattant le garde ;
@@ -152,7 +160,7 @@ function runesSuivies(prev: EtatDeJeu, s: EtatDeJeu & Partial<CatalogueDeLaParti
  * les auras (`aurasDuCombat` ; LDB 85 l.262 ; LRCC 23 l.411 ; DPG 34 l.265) sur la position, les États et les effets qu'elle rend, sans s'accrocher à aucun écrivain
  * (déplacement, lancer, dissipation, fin de Round), et les passifs des rôles à bord (`passifsDesRolesABord` ; MDG 14 l.187-202),
  * du voyage (`passifsDuVoyage` ; LSS 35 l.55), du porteur de la seule lumière (`passifsDuSeulPorteur` ; LSS 38 l.76), des
- * passages (`passifsDesPassages` ; LSS 38 l.13-27), de la coque qui porte (`passifsDesCoques` ; DPG 29 l.66) et des avantages d'une Entreprise (`passifsDesAvantages` ; ADE3 10 à 19). Les `passifsProjetes` se posent EN PLACE sur le combattant : un flux qui tient
+ * passages (`passifsDesPassages` ; LSS 38 l.13-27), du facteur environnemental d'une bataille de masse (`passifsDeLAlea` ; ADE II 08 l.311-322), de la coque qui porte (`passifsDesCoques` ; DPG 29 l.66) et des avantages d'une Entreprise (`passifsDesAvantages` ; ADE3 10 à 19). Les `passifsProjetes` se posent EN PLACE sur le combattant : un flux qui tient
  * un combattant le garde, l'aura changeant à chaque pas près d'une source. Le combat n'est rendu, copié en surface sans
  * copier son tableau `combatants` (à la différence de `touchActors`), que si un passif a bougé ; rejouée sans changement,
  * l'observation ne rend rien (réentrance structurelle).
@@ -166,7 +174,7 @@ function passifsProjetesSuivis(prev: EtatDeJeu, s: EtatDeJeu & Partial<Catalogue
   const cat = catalogueDu(s);
   const poses = objetsPoses(scene, s.objetsAuSol, cat);
   const desAvantages = passifsDesAvantages(s);
-  const portes = [passifsDesRolesABord(s), passifsDuVoyage(s), passifsDuSeulPorteur(s), desAvantages];
+  const portes = [passifsDesRolesABord(s), passifsDuVoyage(s), passifsDuSeulPorteur(s), passifsDeLAlea(s), desAvantages];
   const voulusPour = (c: Combatant, ...places: readonly ReadonlyMap<string, PassiveMod[]>[]): Combatant['passifsProjetes'] => {
     const projetes = [...places, ...portes].flatMap((x) => x.get(c.id) ?? []);
     return projetes.length ? projetes : undefined;
@@ -225,9 +233,9 @@ function passifsProjetesSuivis(prev: EtatDeJeu, s: EtatDeJeu & Partial<Catalogue
  * le garde. Seuls les conteneurs de celui dont elles bougent sont copiés ; tout autre objet rendu est celui reçu, et une écriture déjà réconciliée ne rend rien
  * (réentrance structurelle).
  */
-function blessuresSuivies(prev: EtatDeJeu, s: EtatDeJeu): Partial<EtatDeJeu> {
+function blessuresSuivies(prev: EtatDeJeu, s: EtatDeJeu & Partial<CatalogueDeLaPartie>): Partial<EtatDeJeu> {
   return combattantsReecrits(s, (c) => {
-    const wounds = blessuresReconciliees(c);
+    const wounds = blessuresReconciliees(c, catalogueDu(s));
     if (wounds === c.wounds) return c;
     c.wounds = wounds;
     return ECRIT_EN_PLACE;
@@ -275,6 +283,11 @@ function payeurParti(prev: EtatDeJeu, s: EtatDeJeu): Pick<EtatDeJeu, 'merchant'>
   return memes || !m?.payeur || membresDeLaCompagnieDuGroupe(s).some((h) => h.id === m.payeur) ? null : { merchant: { ...m, payeur: undefined } };
 }
 
+/** `h` ne commande personne : un animal (`estUnAnimal`), une créature du Groupe `sans-raison`, ou un porteur du Trait Fabriqué ou Stupide.
+ *  LDB 09 l.535 ; LDB 85 l.59, l.142, l.335 */
+const sansCommandement = (h: Combatant, cat: Catalogue): boolean =>
+  francTireur(h, cat) !== undefined || estUnAnimal(h, cat) || groupMatch('sans-raison', groupesDe(h, cat), cat) || isMindless(h.traits, cat) || isStupid(h.traits, cat);
+
 /** L'AMBITION PRISE PAR UN HÉROS QUI N'A PLUS DE PLACE (`placeDuHeros`) S'OUBLIE (`Jeu.ambitionsPrises`), comme la place
  *  d'Ambition qu'il a reçue (`Jeu.placesDAmbition`), par la même observation que `meneurParti` : renvoyé, remplacé, à la
  *  retraite. MyEdO/game#7318 */
@@ -292,11 +305,11 @@ function prisesSansPorteur(prev: EtatDeJeu, s: EtatDeJeu): Partial<Pick<EtatDeJe
  *  - le patron qui a quitté sa place (renvoyé, remplacé sous un autre id) n'a plus d'Hommes de main : chacun reprend le
  *    siège que son patron tenait (`net.ownership` de `prev`) ;
  *  - sous la succession que le jeu déclare (`successionDuPatron`), le patron mort n'en a plus : son meilleur Homme de
- *    main vivant pour ce critère (`testValue`, l'ordre des héros placés départageant) lui succède à son siège, son contrat
+ *    main vivant et capable de commander (`sansCommandement`) pour ce critère (`testValue`, l'ordre des héros placés départageant) lui succède à son siège, son contrat
  *    fini (`sansSesGages`), et les autres le prennent pour patron. Sans déclaration, le patron mort garde ses Hommes de main.
  *  La succession se lit sur l'état, jamais sur la différence avec `prev` : une mort s'écrit en place sur le héros placé
  *  (`touchActors`), que `prev` porte déjà. LDB 75 l.11 ; MyEdO/game#5276 */
-function patronsTombes(prev: EtatDeJeu, s: EtatDeJeu): Partial<EtatDeJeu> | null {
+function patronsTombes(prev: EtatDeJeu, s: EtatDeJeu & Partial<CatalogueDeLaPartie>): Partial<EtatDeJeu> | null {
   if (s.party === prev.party && s.compagnies === prev.compagnies) return null;
   const places = herosPlaces(s);
   const ownership = { ...s.net.ownership };
@@ -309,7 +322,7 @@ function patronsTombes(prev: EtatDeJeu, s: EtatDeJeu): Partial<EtatDeJeu> | null
   const critere = s.successionDuPatron;
   for (const mort of critere === null ? [] : places.filter((p) => p.dead)) {
     const hommes = hommesDeMainDe(s, mort.id);
-    const successeur = maxBy(hommes.filter((h) => !h.dead), (h) => testValue(h, critere!))?.item;
+    const successeur = maxBy(hommes.filter((h) => !h.dead && !sansCommandement(h, catalogueDu(s))), (h) => testValue(h, critere!, undefined, catalogueDu(s)))?.item;
     if (!successeur) continue;
     ownership[successeur.id] = siegeDuHeros(s.net, mort);
     for (const h of hommes) patrons.set(h.id, h === successeur ? undefined : successeur.id);
@@ -341,11 +354,32 @@ const ENTREES_DE_LA_VISION = ['scene', 'battle', 'party', 'meneurChoisi', 'party
  * entrée en scène, un chargement, un instantané coop. La vision ne se calcule que si une de ses entrées
  * (`ENTREES_DE_LA_VISION`) a changé de RÉFÉRENCE, et par le calcul mémoïsé que le rendu lit aussi
  * (`computeStateVisibleAndLight`). La mémoire des personnes vues relève de la même transition (#4017).
- * L'écriture des deux mémoires ne change aucune entrée de la vision.
+ * L'écriture des deux mémoires ne change aucune entrée de la vision. En bataille, chaque bande qu'un joueur mène hors du
+ * groupe (`bandeDuCombattant`) garde de même les siennes (`Compagnie.memoire`), sauf chez un invité, qui les reçoit. MyEdO/game#6358
  */
 function memoireDeLaVue(prev: EtatDeJeu, s: EtatDeJeu): Partial<EtatDeJeu> {
   if (ENTREES_DE_LA_VISION.every((k) => s[k] === prev[k])) return {};
+  const compagnies = bandesHorsDuGroupe(s).reduce((toutes, [id, party]) => {
+    const memoire = memoireDeLaCompagnie(s, id);
+    const vues = souvenirsDe({ ...s, ...memoire, party });
+    return vues ? avecLaCompagnie(toutes, id, (c) => ({ ...c, memoire: { ...memoire, ...vues } })) : toutes;
+  }, s.compagnies);
+  return { ...souvenirsDe(s), ...(compagnies === s.compagnies ? {} : { compagnies }) };
+}
+
+/** Les deux mémoires de la vue de `s` que cette vue change ; `null` : aucune. */
+function souvenirsDe(s: EtatDeJeu): Partial<Pick<EtatDeJeu, 'explored' | 'personnesVues'>> | null {
   const explored = exploreAvec(s, computeStateVisible(s));
   const personnesVues = memoriserLesPersonnesVues(s);
-  return { ...(explored ? { explored } : {}), ...(personnesVues ? { personnesVues } : {}) };
+  return explored || personnesVues ? { ...(explored ? { explored } : {}), ...(personnesVues ? { personnesVues } : {}) } : null;
+}
+
+/** Les combattants de chaque bande de la bataille de `s` qu'un joueur mène hors du groupe (`bandeDuCombattant`), par compagnie. */
+function bandesHorsDuGroupe(s: EtatDeJeu): [IdDeCompagnie, Combatant[]][] {
+  const bandes = new Map<IdDeCompagnie, Combatant[]>();
+  if (s.net.mode !== 'invite') for (const c of s.battle?.combatants ?? []) {
+    const bande = bandeDuCombattant(s, c);
+    if (bande) bandes.set(bande.id, [...(bandes.get(bande.id) ?? []), c]);
+  }
+  return [...bandes];
 }

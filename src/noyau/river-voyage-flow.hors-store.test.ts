@@ -49,6 +49,7 @@ import { refLabel } from '../data/schemas/catalogue/libelles';
 import { creditBourse, totalDesBourses } from './bourseFlow';
 import { fromBrass, toBrass } from '../engine/money';
 import { baseHoursPerDay, devisDeTrajet, refusDeDepart } from './travelFlow';
+import { profilNavalDe } from '../engine/coque';
 import { applyEffects } from './combatEffects';
 import { estLeNavireDeCampagne } from './monde/coqueDeCampagne';
 import { lotDeCargaison } from './carriers';
@@ -592,7 +593,7 @@ describe('cascade du JOUR fluvial — tous les jets sont influençables (purpose
     expect(cur.result ?? null).toBeNull();
   });
 
-  // MSRC 07 l.11-17 ; MDG 12 l.87, l.89
+  // MSRC 07 l.11-17 ; MDG 12 l.89, l.91
   it.each([
     ['barge-fluviale', { id: 'voile', spec: 'chaland' }, 48],
     ['barque-fluviale', { id: 'ramer' }, 24],
@@ -644,6 +645,25 @@ describe('cascade du JOUR fluvial — tous les jets sont influençables (purpose
     launch(true);
     get().partirEnVoyage('r-reik', 'barge-fluviale');
     expect(garanti(get().pendingCascade?.participants.find((s) => s.kind === 'fleuveNavigation'), 'r-reik', 'navigation').modsDR).toEqual([savoirFluvial(1)]);
+  });
+
+  it('le navire de campagne trop chargé perd 1 DR par tranche de 10 %, la barge louée non (MSRC 07 l.182)', () => {
+    const navigation = (enc?: number) => {
+      launch(false, 45);
+      if (enc !== undefined) {
+        applyEffects(get, set, [
+          { type: 'setVessel', navire: { id: 'barge-fluviale' }, hullMax: 60 },
+          { type: 'ops', on: 'navire', ops: [{ op: 'cargaison', enc }] },
+        ]);
+        draineCascade(get);
+      }
+      get().partirEnVoyage('r-reik', 'barge-fluviale');
+      return garanti(get().pendingCascade?.participants.find((s) => s.kind === 'fleuveNavigation'), 'r-reik', 'navigation').modsDR;
+    };
+    const contenance = garanti(profilNavalDe({ bodyShape: 'vehicule', creatureId: 'barge-fluviale' }, get().catalogue)?.capacity, 'barge-fluviale', 'contenance');
+    expect(navigation(contenance * 0.5)).toBeUndefined();
+    expect(navigation(contenance * 1.25)).toEqual([expect.objectContaining({ dr: -2, famille: 'circonstance', ref: { category: 'riverNavigation', id: 'riverNavigation' } })]);
+    expect(navigation()).toBeUndefined();
   });
 });
 
@@ -1110,7 +1130,7 @@ describe('barre fluviale — qui jette le Test de Navigation (MSRC 7 l.13)', () 
     expect(nav.candidats?.map((c) => [c.id, c.eligibles.map((a) => a.id)])).toEqual([['r-otto', ['r-gunnar']]]);
   });
 
-  // MSRC 12 l.255 ; MDG 12 l.311
+  // MSRC 12 l.255 ; MDG 12 l.313
   it('à la vapeur, le vent ne pèse sur rien : ni pourcentage, ni dérive, ni Test qu’il impose ; la barre est à l’Ingénieur', () => {
     const VAPEUR = [{ id: 'propulsion-a-vapeur' as const }];
     const journee = (upgrades: typeof VAPEUR | undefined, windForce: string, windDir: string) => {

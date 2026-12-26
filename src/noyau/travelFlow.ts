@@ -95,7 +95,7 @@ import { poursuivisRejoints, type VerdictDePoursuite } from '../engine/pursuit';
 import {
   vehicleCombatant, DIFFICULTE_DE_L_ALLURE_FORCEE, DIFFICULTE_DE_LA_BETE, epreuveDeLaBete, blessuresDeLaBete, ligneAllureForcee, RESISTANCE_DE_LA_BETE,
 } from '../engine/vehicle';
-import { entamerLesVivresAssures, joursDeVivres } from '../engine/provisions';
+import { entamerLesVivresAssures, joursALaTable } from '../engine/provisions';
 import { nourrisAuSite } from './milieuxDeLaCarte';
 import { mountIncidentEffects } from '../engine/travelTables';
 import {
@@ -328,7 +328,7 @@ export interface TravelPlan {
    *  Route MARITIME : la coque du NAVIRE DE CAMPAGNE (Blessures persistées sur `vessel.wounds`, #30). */
   vehicle?: import('./monde/coqueDeCampagne').CombattantDeRencontreOuTrajet;
   /** L'arrêt du navire ce jour, sous ses États passagers : ses `minutes`, celles dont la route est `perdues` pour l'étape, et
-   *  les Tests (`essais`) déjà tentés contre eux ; vidé au jour suivant. MDG 12 l.313-352 ; MSRC 12 l.255-265 */
+   *  les Tests (`essais`) déjà tentés contre eux ; vidé au jour suivant. MDG 12 l.315-354 ; MSRC 12 l.255-265 */
   arretDuJour?: { minutes: number; perdues: number; essais: number };
   /** État NAVAL du trajet (voie de procédure `mer` — MDG 13/15) : météo/vent, événements, crises, étape du jour.
    *  Présent = la résolution du jour est déléguée à `seaVoyageFlow.runSeaDay` (cascade-jour). */
@@ -558,8 +558,8 @@ function partsDuPassage(passagers: readonly Combatant[], mode: TravelMode, cat: 
 const passagersDuTrajet = (s: Jeu, voyageurs: VoyageursDuTrajet): Combatant[] =>
   (voyageurs === 'groupe' ? s.party : effectifDeLaCompagnie(s, voyageurs.compagnie)).filter((h) => !h.dead && !h.outOfRencontre);
 
-/** Les jours que tient, au trajet de `jours` jours sur `route` en `mode` à `heures` par jour, le voyageur le moins pourvu en vivres
- *  (`joursDeVivres`), les jours assurés s'y ajoutant (`joursANourrir`) ; `null` : la route a ses auberges, tous ses jours sont
+/** Les jours que les vivres des voyageurs les tiennent à leur table (`joursALaTable`), au trajet de `jours` jours sur `route` en
+ *  `mode` à `heures` par jour, les jours assurés s'y ajoutant (`joursANourrir`) ; `null` : la route a ses auberges, tous ses jours sont
  *  assurés, un Talent nourrit les siens sur toute la route (`nourrisAuSite`), ou personne n'a faim. LDB 18 l.338 ; LDB 51 l.195 ;
  *  Lustria 88 l.68 ; LDB 10 l.864, l.915 */
 export function vivresDuTrajet(etat: Jeu & Partial<CatalogueDeLaPartie>, voyageurs: VoyageursDuTrajet, { route, jours, etapes }: Troncon, mode: TravelMode, heures: number): number | null {
@@ -570,7 +570,7 @@ export function vivresDuTrajet(etat: Jeu & Partial<CatalogueDeLaPartie>, voyageu
   const aNourrir = joursANourrir({ worldMap: map, catalogue: cat }, passagers, [{ route, jours, etapes }]);
   if (route.inns || aNourrir === 0) return null;
   const nourris = nourrisAuSite(map, [{ route: route.id }], passagers, { marcheForcee: mode === 'pied' && heures > baseHoursPerDay(map), partout: true }, cat);
-  const tenus = Math.min(...passagers.filter((h) => !nourris.has(h.id)).map((h) => joursDeVivres(h, cat) + jours - aNourrir));
+  const tenus = joursALaTable(passagers, cat, nourris) + jours - aNourrir;
   return Number.isFinite(tenus) ? tenus : null;
 }
 

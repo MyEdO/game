@@ -1,6 +1,6 @@
 """Données de l'atelier (#4335) : un GLB par décor `enclume`, `foyer-de-forge`, `cuve-brasserie`, `marmite`,
-`roue-dentee`, `scie-chevalet`, `rack-armes`, `rack-lances` et `wagonnet-de-mine` de `src/data/props.json`, bâti
-dans l'enveloppe convexe des primitives de sa recette (`gabarit.py`). Aucune illustration au corpus : proportions d'adaptation, chacune en
+`roue-dentee`, `scie-chevalet`, `rack-armes`, `rack-lances`, `forge-froide` et `wagonnet-de-mine` de `src/data/props.json`, bâti dans l'enveloppe convexe
+des primitives de sa recette (`gabarit.py`). Aucune illustration au corpus : proportions d'adaptation, chacune en
 fraction de la primitive qui la porte (son rang dans la recette), dans le repère de `gabarit.py` (x à l'est, le front
 de la recette vers -y, z vers le haut) ; un azimut est un angle en degrés dans le plan du sol, de +x vers +y.
 
@@ -12,6 +12,8 @@ de la recette vers -y, z vers le haut) ; un azimut est un angle en degrés dans 
   pierres taillées, harpées aux angles, sur leur blocage ; la hotte en tronc de pyramide du linteau à la souche ; les
   deux piliers de la recette, à chanfreins arrêtés ; le lit de braises et ses charbons ; un soufflet couché sur le
   massif, deux flasques de bois, leur cuir, la buse de fer plantée dans les braises.
+- `forge-froide` : le même foyer, éteint et pillé : un lit de cendre aux charbons noirs, plus de soufflet, deux fers
+  rouillés laissés contre le contrecœur, un troisième sur le bord du massif.
 - `cuve-brasserie` : une cuve en tronc de cône, plus large au pied, de douves dressées sur leur blocage ; les deux
   cercles de fer de la recette ; le moût en contrebas du bord ; un fourquet, la pale au sol dans la boîte de la
   recette, le manche appuyé au bord.
@@ -47,7 +49,8 @@ bord. `rack-lances` : les lances penchent, chaque pointe sous le rampant du pris
 Matières : celles des recettes, sauf l'écorce des rondins (`bois-mort`, dont la texture est une écorce), le cuir du
 soufflet (`cuir-tanne`), la corde des ligatures (`corde`), les os du ragoût (`os`), la bordure du foyer de la marmite
 (`pierre-atre`), le bois du soufflet et le fer de sa buse (`bois-chene`, `fer-noirci`) et le fer des douilles des
-râteliers (`fer-noirci`). Le catalogue n'a ni charbon ni cendre (les charbons sont de `braises`), ni bière ni bouillon
+râteliers (`fer-noirci`). Le catalogue n'a ni charbon ni cendre : les charbons sont de `braises`, ceux de la forge
+froide d'`encre-noire`, sa cendre de `prop-ardoise` ; il n'a ni bière ni bouillon
 (`eau-dormante` pour le moût et le ragoût). Aucun emplacement de palette ne nomme la pierre ni l'os : ils prennent
 `corps` ; le cuir, la corde, l'eau et les braises, `accent`."""
 
@@ -62,6 +65,8 @@ BRAISES = {"braises": ("accent", "braises")}
 MATERIAUX = {
     "enclume": {**BOIS, **ECORCE, **FER},
     "foyer-de-forge": {**PIERRE, **BOIS, **FER, "cuir": ("accent", "cuir-tanne"), **BRAISES},
+    "forge-froide": {**PIERRE, "cendre": ("corps", "prop-ardoise"), "braises": ("accent", "encre-noire"),
+                     "fer": ("metal", "fer-rouille")},
     "cuve-brasserie": {**BOIS, **FER, **EAU},
     "marmite": {**BOIS, **ECORCE, **FER, **PIERRE, **EAU, "corde": ("accent", "corde"), "os": ("corps", "os"),
                 **BRAISES},
@@ -75,11 +80,11 @@ MATERIAUX = {
 DECORS_DU_GLB = {"enclume": ("enclume", "enclume-du-destin")}
 """Les décors de `src/data/props.json` que porte un même GLB ; un GLB absent d'ici porte le seul décor de son nom."""
 
-BUDGET_TRIANGLES = {"enclume": 700, "foyer-de-forge": 5400, "cuve-brasserie": 2400, "marmite": 2500,
+BUDGET_TRIANGLES = {"enclume": 700, "foyer-de-forge": 5400, "forge-froide": 5200, "cuve-brasserie": 2400, "marmite": 2500,
                     "roue-dentee": 2600, "scie-chevalet": 900, "rack-armes": 1100, "rack-lances": 1700, "wagonnet-de-mine": 3400}
 
 ANGLE_LISSE = {"bois": 40, "ecorce": 40, "fer": 35, "acier": 30, "pierre": 30, "cuir": 40, "eau": 30, "corde": 50,
-               "os": 45, "laiton": 35, "emet": 25, "charbon": 5}
+               "os": 45, "braises": 25, "cendre": 40, "laiton": 35, "emet": 25, "charbon": 5}
 """Angle (degrés) sous lequel deux faces voisines se lissent (`maille.objet`), par nœud : la pierre, l'acier et les
 braises restent facettés, une pièce tournée est ronde."""
 
@@ -139,7 +144,7 @@ ENCLUME = {
                 "cotes": 6},
 }
 
-# Foyer de forge : rangs du massif, des braises, du contrecœur, de la hotte, de la souche et des piliers.
+# Foyer de forge, et la forge froide, dont la recette a les mêmes primitives : rangs du massif, des braises, du contrecœur, de la hotte, de la souche et des piliers.
 FOYER = {
     "massif": 0, "braises": 1, "contrecoeur": 2, "hotte": 3, "souche": 4, "piliers": (5, 6),
     # Parements, par boîte de la recette : `entre`, lit et tête (parts de sa hauteur) ; ses assises ; `pierres` par
@@ -372,6 +377,11 @@ PRESENTOIR = {
               "epaisseur": 0.22, "biseau": 0.6, "douille": (0.35, 0.14, 0.92), "cone": ((0.0, 1.0), (1.0, 0.55)),
               "tasseau": (2.4, 0.75)},
 }
+
+# Fers de la forge froide, laissés au foyer : par fer, la place de son pied et de sa tête (x en demi-côtés du
+# massif, y vers le front de même, z en parts de sa hauteur) ; `rayon` et `cotes`.
+FERS = {"tiges": (((-0.34, 0.62, 1.07), (-0.46, -0.5, 1.72)), ((-0.18, 0.55, 1.07), (-0.24, -0.5, 1.68)),
+                  ((0.06, 0.86, 1.02), (0.74, 0.7, 1.02))), "rayon": 0.02, "cotes": 5}
 
 # Wagonnet de mine : rangs de la caisse, des ceintures, du charbon, des roues et des rails dans la recette. `parement` de
 # la caisse (part de ses demi-côtés) ; en fractions de sa largeur : épaisseur d'une `planche`, largeur et épaisseur d'une

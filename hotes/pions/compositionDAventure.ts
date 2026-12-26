@@ -20,10 +20,23 @@ export type ActionDuSac = Omit<ActionInterne, 'apercu'> & { apercu?: ApercuDAven
 import { configurer, dessin, rendre, type ApercuDAventure, type Configuration, type Piece } from './renduDAventure';
 export type { Piece } from './renduDAventure';
 export type { SocleDAventure } from './ecranDAventure';
-export { sequellesDe } from './bande';
 export type { Vignette } from './vignettesDAventure';
 type Options<F extends (...args: never[]) => unknown> = Parameters<F>[0];
 type Places<T, K extends keyof T> = { [P in keyof T]: P extends K ? Piece : T[P] };
+
+/** Les séquelles d'un porteur par nature (`label`) : leur nombre, leur issue (« repos N j », les jours de convalescence
+ *  les plus longs ; « chirurgie », sinon « permanente », LDB 18 l.208, l.239) et le texte du livre de la première. */
+interface SequelleEnVue { label: string; n: number; issue: string; desc?: string }
+export function sequellesDe(c: Parameters<typeof apparenceDuCombattant>[0]): SequelleEnVue[] {
+  const groupes = new Map<string, { n: number; jours?: number; chirurgie: boolean; desc?: string }>();
+  for (const t of c.traumas ?? []) {
+    const g = groupes.get(t.label);
+    if (g) { g.n++; if (t.recoveryDays != null) g.jours = Math.max(g.jours ?? 0, t.recoveryDays); } else groupes.set(t.label, { n: 1, jours: t.recoveryDays, chirurgie: !!t.needsSurgery, desc: t.desc || undefined });
+  }
+  return [...groupes].map(([label, g]) => ({
+    label, n: g.n, issue: g.jours != null ? `repos ${g.jours} j` : g.chirurgie ? 'chirurgie' : 'permanente', desc: g.desc,
+  }));
+}
 
 export const busteDuMembre = configurer((c: Parameters<typeof apparenceDuCombattant>[0]) => buste(apparenceDuCombattant(c), 'heros'));
 export const icone = configurer(dessinDeLIcone);

@@ -282,7 +282,7 @@ describe('l’estimation est la fréquence des cent dés du jet (#6820)', () => 
     const pas = new Map<string, { apres: Combatant; cle: string }[]>();
     const jets = Array.from({ length: 100 }, (_, i) => resolveFocus(w, sort, deFixe(i + 1), undefined, atSea, 0, {}, {}, cat));
     const depuis = (c: Combatant) => jets.map((jet) => {
-      const { dr, malepierreConsumed } = drDuJetDeFocalisation(c, sort, { success: jet.success, sl: jet.sl ?? 0 }, atSea, cat);
+      const { dr, malepierreConsumed } = drDuJetDeFocalisation(c, sort, { success: jet.success, sl: jet.sl ?? 0 }, atSea, {}, cat);
       const { total } = progresDeFocalisation(sort, { ...jet, dr }, c, ni, cat);
       const apres = { ...c, items: c.items?.map((it) => ({ ...it })), focus: { spell: sort.id, dr: jet.isCritical ? focusCriticalDR(c, total, ni, cat) : total } };
       consumeMalepierre(apres, malepierreConsumed, cat);
@@ -412,7 +412,7 @@ describe('un Sort sans NI chiffré se refuse, une Prière jamais (LDB 46 l.24 ; 
     const { w, h } = auCombat(lanceur({ spells: [SANS_NI.id, SORT_COMMUN.id] }));
     expect(refusDuLancer(g(), w, h, sort(SANS_NI.id))).toEqual(REFUS);
     expect(refusDeFocalisation(w, sort(SANS_NI.id), g().catalogue)).toEqual(REFUS);
-    castSpell(g, banc.setState, w, h, SANS_NI.id);
+    castSpell(g, banc.setState, w, h, SANS_NI.id, null);
     expect(g().pendingCast).toBeNull();
     expect(buildAiInput(w, g).spells.map((s) => s.id)).toEqual([SORT_COMMUN.id]);
   });
@@ -441,7 +441,7 @@ for (const [edition, fond] of [['4e', undefined], ['5e', catalogueDuJeu5e]] as c
       expect(resolveCasting(muet(), facile, deFixe(3), undefined, 0, undefined, undefined, {}, undefined, g().catalogue).cast, 'prémisse : le 03 réussit').toBe(true);
       const { w, h } = auCombat(muet());
       expect(refusDuLancer(g(), w, h, sortDe(SORT_A.id))).toMatchObject({ motif: 'incantationBloquee', par: 'Langue amputée' });
-      castSpell(g, banc.setState, w, h, SORT_A.id);
+      castSpell(g, banc.setState, w, h, SORT_A.id, null);
       expect(g().pendingCast).toBeNull();
     });
 

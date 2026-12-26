@@ -10,6 +10,7 @@ import { document, exigerLesProvenances } from '../grammaire/document';
 import { provenanceDeValeurSchema } from '../grammaire/route';
 import { senseSchema } from '../grammaire/mecanique';
 import { ref, refs } from '../grammaire/ref';
+import { incompatibleSchema, metaDIncompatible } from '../grammaire/reference';
 
 export const file = 'skills.json';
 export const famille = 'entite';
@@ -25,6 +26,12 @@ const doc = document(
     races: refs('race').optional(),
     /** DPG 32 l.17 */
     secretDuMetier: z.literal(true).optional(),
+    /** VDM 03 l.600-609 */
+    carrieresPrealables: refs('career', { min: 1 }).optional(),
+    /** VDM 03 l.600 ; valeur maison, #7842 */
+    contreUnTalentAleatoire: z.number().int().min(1).optional(),
+    /** VDM 03 l.523 */
+    incompatible: incompatibleSchema.optional(),
     specs: specsSchema.optional(),
     specsSource: specsSourceSchema.optional(),
     specsOpen: z.boolean().optional(),
@@ -84,6 +91,9 @@ const doc = document(
     },
     races: { label: 'Races', hint: 'Seules ces races l’apprennent ; vide : toutes' },
     secretDuMetier: { label: 'Secret du métier', hint: 'Un tuteur ne l’enseigne qu’à qui porte ou a porté une Carrière qui l’ouvre' },
+    carrieresPrealables: { label: 'Carrières préalables', hint: 'Ses Augmentations ne s’achètent qu’à qui porte ou a porté une de ces Carrières, ou une Carrière prise à la place de l’une d’elles ; vide : aucune condition' },
+    contreUnTalentAleatoire: { label: 'Points contre un Talent aléatoire', hint: 'À la création, points reçus dans la Compétence en abandonnant un Talent aléatoire tiré ; vide : aucun échange' },
+    incompatible: metaDIncompatible,
     specs: { label: 'Spécialisations', hint: 'Liste fermée de spécialisations proposées' },
     specsSource: { label: 'Registre de spécialisations' },
     specsOpen: { label: 'Spécialisation ouverte' },

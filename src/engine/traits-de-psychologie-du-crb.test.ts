@@ -54,7 +54,7 @@ const TRAITS = [
   trait('effraye', { psychType: 'phobie', psychIndice: 0 }, { psychType: 'phobie' }, { specsSource: 'ciblesPsy' }),
   trait('belliqueux', { psychImmuneIfAhead: true }, { psychImmuneAvecElan: ['peur'] }),
   trait('fabrique', { mindless: true, psychImmune: true }, { mindless: true, substitueLaCaracteristique: { de: 'force-mentale', par: 'endurance' } }),
-  { ...trait('a-sang-froid', { coldBlooded: true }, { premierRetraitDiffere: ['surpris'] }), variants: [{ ...V5E, capabilities: { premierRetraitDiffere: ['surpris'] }, passive: [{ op: 'testMod', amount: 1, unite: 'avantage', skills: [{ id: 'calme' }] }] }] },
+  { ...trait('a-sang-froid', { coldBlooded: true }, {}), variants: [{ ...V5E, capabilities: {}, passive: [{ op: 'retraitDiffere', etat: { id: 'surpris' } }, { op: 'testMod', amount: 1, unite: 'avantage', skills: [{ id: 'calme' }] }] }] },
   trait('insensible', { painless: true }, { painless: true }),
 ];
 

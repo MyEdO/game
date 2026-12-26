@@ -126,7 +126,7 @@ const doc = document(
     /** Les voies du véhicule, la première hors d'un trajet et pour son quai ; `m` et `lengthM` : le Mouvement et la
      *  longueur que la voie lui fixe. Elles n'en interdisent aucune. MSRC 07 l.172-182 ; MDG 13 l.9 */
     voies: z.array(voieDuVehiculeSchema).min(1),
-    /** Les propulsions de conception, de la préférée à la dernière. MDG 12 l.131-133 ; MDG 13 l.17-19 ; EDOC 07 l.233-243 */
+    /** Les propulsions de conception, de la préférée à la dernière. MDG 12 l.133-135 ; MDG 13 l.17-19 ; EDOC 07 l.233-243 */
     propulsions: z.array(z.union([nommerNoeud(profilDePropulsionSchema, { label: 'Par un équipage' }), nommerNoeud(profilDeTractionSchema, { label: 'Par des bêtes' })])).min(1).optional(),
     /** L'artillerie de conception, qu'une entité de scène sans `postes` porte telle quelle. HEPG 11 l.52-76 ; TOS 23 l.9-17 ;
      *  DPG 29 l.40, l.52-56 ; EW 19 l.5-9 */
@@ -144,7 +144,7 @@ const doc = document(
     reserve: ref('jauge', undefined, 'vehicule').optional(),
     /** EW 18 l.31-35 */
     marche: marcheDuVehiculeSchema.optional(),
-    /** MDG 12 l.50 ; SWC 05 l.45 */
+    /** MDG 12 l.52 ; SWC 05 l.45 */
     manoeuvre: z.number().int().optional(),
     /** SWC 05 l.19-29, l.73-77 */
     choc: formuleSansTirageSchema.optional(),
@@ -171,7 +171,7 @@ const doc = document(
     ship: nommerChamps(z.strictObject({
       crew: z.number(),
       /** Longueur de coque en mètres. ENTIER ≥ 1 : c'est le domaine de la colonne « Taille » du
-       *  tableau standard (MDG 12 l.122-129, bandes d'entiers contiguës depuis 1 m), que
+       *  tableau standard (MDG 12 l.124-131, bandes d'entiers contiguës depuis 1 m), que
        *  `shipSizeOfLength` (`src/engine/shipBuild.ts`) lit — une longueur hors domaine n'a pas de
        *  Taille, et le refus se pose ICI plutôt qu'au tirage. Mesuré 2026-09-02 : les 20 navires de
        *  `vehicles.json` sont entiers, de 3 à 130 m. */
@@ -245,7 +245,7 @@ const doc = document(
   },
   {
     espace: { marqueurs: ['ship'] },
-    /** MDG 12 l.131, l.195-199, l.311 */
+    /** MDG 12 l.133, l.197-201, l.313 */
     affinerEntree: (entree) =>
       ouvrirPortees(affinerAvecCatalogues(entree.superRefine((v, ctx) => {
         const { id, ship: navire, manoeuvre, propulsions, voies, stations, ponts, dessins, vues, sommetDesVues, hull, amenagement } = v as { id: string; ship?: unknown; manoeuvre?: number; propulsions?: unknown; voies: { voie: { id: string } }[]; stations?: { station: { id: string } }[]; ponts?: [string[], Record<string, number>]; dessins?: Partial<Record<'S' | 'N', string>>; vues?: Partial<Record<'S' | 'N', string>>; sommetDesVues?: number; hull?: { footprint?: number }; amenagement?: Amenagement };

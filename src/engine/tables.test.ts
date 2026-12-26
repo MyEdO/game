@@ -56,7 +56,7 @@ describe('fourchette — graphie d’une bande de table', () => {
     expect(fourchette(t[0].min, t[0].max, 100)).toBe('01–35');
   });
 
-  it('bande finale sans plafond en donnée (`max: null`, MDG 12 l.129 « 81+ »), borne unique, sans dé', () => {
+  it('bande finale sans plafond en donnée (`max: null`, MDG 12 l.131 « 81+ »), borne unique, sans dé', () => {
     expect(fourchette(81, null)).toBe('81+');
     expect(fourchette(7, 7, 10)).toBe('7');
     expect(fourchette(1, 10)).toBe('1–10');

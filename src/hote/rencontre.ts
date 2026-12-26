@@ -70,15 +70,17 @@ export interface EcouteDeLaRencontre {
   ecouter?: (r: ResultatDeLAppel) => void;
   choisir?: (fenetre: FenetreDuJeu, etat: Jeu) => Intention | null;
   surVidage?: (reprises: number) => void;
+  /** Le siège au nom duquel chaque geste se joue ; absent, celui de l'hôte. MyEdO/game#5325 */
+  siege?: number;
 }
 
 /** L'intention qui joue le geste `g` d'une fenêtre : son verbe, sur le flux ou la fenêtre qu'il vise. */
 export const intentionDuGeste = (g: GesteDuJeu): Intention => ({ type: g.verbe, args: g.flux ? [g.flux] : g.fenetre ? [g.fenetre] : [] }) as unknown as Intention;
 
 /** La réponse aux choix sans défaut d'un combat que personne ne pilote (`EcouteDeLaRencontre.choisir`) : « Je te
- *  renie ! » refusé, la validation de la cascade que rien ne ferme, à défaut le choix par défaut de son étape, à son
- *  bilan la sortie ; à une bataille de masse, le Round suivant, sinon le Test spectaculaire du Round, sinon la sortie.
- *  ADE II 08 l.120-124 */
+ *  renie ! » refusé, la validation de la cascade que rien ne ferme, à défaut le choix par défaut de son étape, l'infraction
+ *  renoncée, à son bilan la sortie ; à une bataille de masse, le Round suivant, sinon le Test spectaculaire du Round, sinon
+ *  la sortie. ADE II 08 l.120-124 */
 export function choisirSansJoueur(f: FenetreDuJeu, s: Jeu): Intention | null {
   // LDB 17 l.67
   if (f.cle === 'renier') return { type: VERBE_DE_CHOIX, args: ['renier', 'renier', false] } as unknown as Intention;
@@ -93,11 +95,14 @@ export function choisirSansJoueur(f: FenetreDuJeu, s: Jeu): Intention | null {
   if (issue) return intentionDuGeste(issue);
 
   const etape = f.etape;
-  if (!etape || stepInteraction(etape) !== 'choix' || etape.chosen != null || etape.defaultChoice == null) return null;
+  if (!etape || stepInteraction(etape) !== 'choix' || etape.chosen != null) return null;
+  // LDB 40 l.25-31
+  const choix = etape.defaultChoice ?? (etape.kind === 'infraction' ? 'renoncer' : null);
+  if (choix == null) return null;
   const reglage = f.gestes.find((g) =>
     g.verbe === VERBE_DE_REGLAGE && g.flux === 'cascade' && g.reglage === 'choix' && !fermetures.get(cleDuGeste(g)),
   );
-  return reglage ? { type: VERBE_DE_REGLAGE, args: ['cascade', 'choix', etape.defaultChoice, etape.id] } : null;
+  return reglage ? { type: VERBE_DE_REGLAGE, args: ['cascade', 'choix', choix, etape.id] } : null;
 }
 
 /** Les héros qu'engage une rencontre de `s` : le groupe, puis les membres des compagnies (`Compagnie.reserve`), ceux
@@ -138,7 +143,7 @@ export function temoinDeLaRencontre(avant: Jeu): (e: Jeu) => RencontreClose | nu
     }
     if (!e.battle?.over) return null;
     issue = e.battle.over;
-    sorties = Object.fromEntries(e.battle.combatants.flatMap((c) => (c.kind === 'heros' && c.exitReason ? [[c.id, c.exitReason]] : [])));
+    sorties = Object.fromEntries(e.battle.combatants.flatMap((c) => (c.exitReason && engages.some((h) => h.id === c.id) ? [[c.id, c.exitReason]] : [])));
     return null;
   };
 }
@@ -188,7 +193,7 @@ export function jouerLesGestesAttendus<R>(...args: Parameters<typeof gestesAtten
 /** `jouerLesGestesAttendus`, qui cède après chaque reprise de l'horloge virtuelle. MyEdO/game#7689 */
 function* gestesAttendus<R>(o: PartieAuGroupe, recus: readonly ResultatDeLAppel[], ecoute: EcouteDeLaRencontre, juger: (e: Jeu) => R | null, cesser: (e: Jeu) => boolean = () => false): Generator<void, ArretDesGestes<R>> {
   const { partie, jetons } = o;
-  const { ecouter, choisir, surVidage } = ecoute;
+  const { ecouter, choisir, surVidage, siege } = ecoute;
   const recevoir = (r: ResultatDeLAppel) => {
     ecouter?.(r);
     return jetons.programmes(r);
@@ -210,7 +215,7 @@ function* gestesAttendus<R>(o: PartieAuGroupe, recus: readonly ResultatDeLAppel[
     const tenue = fenetreDuJeu(e);
     const choix = !attendu && tenue && choisir ? choisir(tenue, e) : null;
     if (!(attendu || choix) || n === PLAFOND_DE_GESTES) return { fenetre: tenue?.cle ?? null };
-    horloge.armer(recevoir(envoyerLIntention(partie, choix ?? (appelDuGeste(attendu!) as Intention))));
+    horloge.armer(recevoir(envoyerLIntention(partie, { ...(choix ?? (appelDuGeste(attendu!) as Intention)), ...(siege === undefined ? {} : { siege }) })));
   }
 }
 

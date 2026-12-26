@@ -139,6 +139,8 @@ Le symbole du Collège d'Ambre est la flèche. C'est l'outil du chasseur, la for
 
 *Ghur* est plus épars dans les régions civilisées, en particulier dans les villes, et l'est d'autant plus à Altdorf. Peut-être est-ce à cause de la taille de la cité, de ses anciennes fortifications ou de la présence accrue des autres collèges ? En règle générale, les sorciers d'Ambre n'apprécient pas de se déplacer dans la capitale impériale, mais ils sont parfois obligés d'y entrer. Là, ils se réfugient au Collège de Jade, dans l'enceinte duquel se trouve un totem qui leur est dédié. C'est, à dire vrai, le seul endroit, à l'exception peut-être du Zoo impérial, où les chamanes peuvent séjourner sans se sentir oppressés et pris au piège.
 
+#### MARQUES ARCANIQUES DE *GHUR*
+
 | 1d10 | Marque                                                                                                                                                                                                                                                                                                                                                                                                                                      |
 |------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | 1    | Regard féroce : Vous pouvez vous servir de votre Force Mentale pour vous défendre contre des attaques de loups,<br>d'ours, de sangliers ou de rats. De plus, si vous obtenez une réussite Critique, effectuez un lancer sur le Tableau des<br>Blessures Critiques à la tête : le nombre de Points de Blessure indique le nombre d'États Brisé que l'animal reçoit.                                                                          |
@@ -151,7 +153,6 @@ Le symbole du Collège d'Ambre est la flèche. C'est l'outil du chasseur, la for
 | 8    | Instincts de chasseur : Vous obtenez un bonus de +1 DR lorsque vous vous servez de la Survie en extérieur pour<br>pêcher et chasser.                                                                                                                                                                                                                                                                                                        |
 | 9    | Petits amis : Vous attirez des petits animaux inoffensifs comme des écureuils, des souris, des petits oiseaux… Ils<br>semblent apparaître lors des situations les moins appropriées et les interrompent ou laissent des déjections dans la<br>nourriture ou les boissons. Ceci peut arriver lorsqu'un membre de votre groupe se trouve à 20 mètres ou moins de<br>vous et obtient une Maladresse lors de tout Test basé sur la Sociabilité. |
 | 10   | Marque de Ghur : La rune de Ghur apparaît quelque part sur votre corps. Vous gagnez le Talent Empreint de Ghur<br>(voir page 186).                                                                                                                                                                                                                                                                                                          |
-
 
 <span id="page-146-0" data-folio="143"></span># **La Confrérie d'Ambre**
 
@@ -174,7 +175,6 @@ Beaucoup de chamanes vénèrent Taal plus que tout autre dieu et la Confrérie t
 # **Les Éonirs**
 
 La Confrérie de l'Ambre est l'une des rares organisations de l'Empire qui a des relations régulières et cordiales avec les elfes sylvains de Laurelorn. Les sorciers d'Ambre séjournent souvent dans les forêts des Éonirs pour échanger des informations et débattre. Beaucoup de chamanes sont bien plus favorables aux stratégies et objectifs à long terme connus des Éonirs qu'à ceux de l'Empire, considérant que ce dernier manque de clairvoyance. Les sorciers d'Ambre font partie des quelques humains que les elfes respectent sincèrement.
-
 
 # GREGOR MARTAK
 

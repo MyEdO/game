@@ -4,6 +4,7 @@
  */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
+import { engage } from '../engine/engagement';
 import { rangeeDeDispersion } from '../engine/scatter';
 import { refDeRegle } from '../engine/reglesChiffrees';
 import type { Combatant } from '../engine/types';
@@ -11,7 +12,7 @@ import { groupeDeScenario } from '../scenes/test-scenarios/_heros';
 import { availableAttacks } from './combatManeuvers';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
 import { lesDesA } from './battleRng.testkit';
-import { draineCascade, type PoseDe } from './cascade.testkit';
+import { avanceEtapeCascade, draineCascade, type PoseDe } from './cascade.testkit';
 import { donnerUnTourNeuf } from './combatDeTest.testkit';
 import {
   commitPlacedZone,
@@ -90,23 +91,25 @@ const disperser = (...des: number[]): PoseDe => {
 /** Le dé de direction qui décale la bombe vers l'est. LDB 14 l.144-151 */
 const EST_DU_DE = Array.from({ length: 10 }, (_, i) => i + 1).find((n) => { const r = rangeeDeDispersion(n); return r.dx > 0 && r.dy === 0; })!;
 const dispersions: string[] = [];
+/** Ce qui admet chaque souffle en attente de sa Dispersion. */
+const passes: unknown[] = [];
 /** Largue sur `pt`, au d100 `jet`, les dés de Dispersion à `des`. */
 function larguer(pt: Pt, jet: number, des: number[] = [], chef = PILOTE): void {
   if (!g().pendingSiegeAim) armer(chef);
   commitPlacedZone(banc.getState, banc.setState, pt);
   expect(g().refus?.raison).toBeUndefined();
   const pose = disperser(...des);
-  dispersions.length = 0;
+  dispersions.length = passes.length = 0;
   g().jetLancer('attaque');
   g().jetImposerLeResultat('attaque', jet);
   g().jetValider('attaque');
-  draineCascade(banc.getState, 60, (e, r) => { if (e.kind === 'dispersionDe' && !dispersions.includes(e.id)) dispersions.push(e.id); return pose(e, r); });
+  draineCascade(banc.getState, 60, (e, r) => { if (e.kind === 'dispersionDe' && !dispersions.includes(e.id)) { dispersions.push(e.id); const chute = e.meta?.dispersion?.chute; passes.push(chute && 'passe' in chute ? chute.passe : undefined); } return pose(e, r); });
 }
 const refusSur = (pt: Pt) => { commitPlacedZone(banc.getState, banc.setState, pt); return [g().refus?.raison.motif, g().pendingAttack]; };
 const valide = (pt: Pt): boolean => placedZoneValidAt(banc.getState, placingZoneOf(g(), g().catalogue)!, pt);
 const avancer = (cases: number): void => applyShipManeuver(banc.getState, banc.setState, COQUE, { success: false, movement: 99, dr: 0 } as never, 0, cases * 2);
 
-beforeEach(() => { dispersions.length = 0; });
+beforeEach(() => { dispersions.length = passes.length = 0; });
 
 describe('l’armement de série (DPG 29 l.54, l.56, l.58)', () => {
   it('quatre bombes aériennes, huit vengeresses, aucune au rapide, au Pack Mule et au ravitailleur', () => {
@@ -225,6 +228,14 @@ describe('une bombe à côté explose où elle se disperse (DPG 27 l.117 ; LDB 1
     expect(pris()).toEqual([40]);
   });
 
+  /** MUTATION : `victimeDuTir` sans `seLargue` (`noyau/combatFlow.ts`) — rouge. */
+  it('à côté d’une case où l’on se bat, elle se disperse sans dévier dans la mêlée', () => {
+    lancer({ altitude: 36, cibles: [SOUS], siens: [{ x: 41, y: 10 }] });
+    engage(lu(SIENS[0]), lu(CIBLES[0]));
+    larguer(SOUS, 71, [EST_DU_DE, 20]);
+    expect([perdues(CIBLES[0]), dispersions.length]).toEqual([0, 2]);
+  });
+
   it('une Maladresse à l’Incident de Tir ne disperse rien', () => {
     lancer();
     larguer(SOUS, 88, [10]);
@@ -248,6 +259,7 @@ describe('la bombe vengeresse rebondit (DPG 27 l.117)', () => {
     lancer({ ...VENGE, altitude: 150, cibles: [SOUS, LOIN, AU_LOIN] });
     larguer(SOUS, 84, [EST_DU_DE, 10, EST_DU_DE, 10]);
     expect([dispersions.length, perdues(CIBLES[1]) > 0]).toEqual([4, true]);
+    expect(passes, 'la porte franchie suit la chute et le rebond (LDB 40 l.25-31)').toEqual(Array(4).fill('franchie'));
   });
 
   it('à 9 ou 10, elle ne rebondit pas ; une bombe aérienne, jamais', () => {
@@ -303,5 +315,72 @@ describe('l’IA largue (DPG 27 l.115 ; DPG 29 l.56)', () => {
     aLui(PILOTE);
     tour();
     expect([stock(), lu(COQUE).postes![1].loaded]).toEqual([0, false]);
+  });
+});
+
+/** `id`, prêtre de `dieu`. */
+const consacrer = (id: string, dieu: string): void => { lu(id).talents = [{ talentId: 'beni', spec: dieu, times: 1 }] as Combatant['talents']; };
+const unNain = (id: string): void => { lu(id).groups = ['nain']; };
+const porte = () => g().pendingCascade?.participants[g().pendingCascade!.cursor];
+const repondre = (cle: 'renoncer' | 'persister'): void => {
+  expect(porte()?.kind).toBe('infraction');
+  avanceEtapeCascade(banc.getState, undefined, () => cle);
+  banc.avancer(1);
+};
+const piecesDe = (id: string) => availableAttacks(g().scene, lu(id), g().battle!, g().catalogue);
+
+describe('les commandements d’un dieu à bord (LDB 40 l.25-31)', () => {
+  const CREPITEUSE = { postes: [{ engin: { id: 'crepiteuse' }, crewIds: [PILOTE] }, ...seul(AERIENNES, { 'bombe-aerienne': 4 })] };
+  const tenue = () => lu(PILOTE).mannedPoste?.item.trappingId;
+
+  it('le largage : qui la bombe prendrait passe la porte ; renoncer garde le placeur, persister l’ouvre', () => {
+    lancer();
+    consacrer(PILOTE, 'sigmar');
+    unNain(CIBLES[0]);
+    armer();
+    for (const cle of ['renoncer', 'persister'] as const) {
+      commitPlacedZone(banc.getState, banc.setState, SOUS);
+      expect([porte()?.meta?.consentements, g().pendingAttack]).toEqual([[`gods/sigmar/nain@${CIBLES[0]}`], null]);
+      repondre(cle);
+      expect([!!g().pendingSiegeAim, !!g().pendingAttack]).toEqual([cle === 'renoncer', cle === 'persister']);
+    }
+  });
+
+  it('changer de pièce : celle que le dieu réprouve ne passe en main qu’après la porte, son Péché à la prise', () => {
+    lancer(CREPITEUSE);
+    aLui(PILOTE);
+    expect(tenue()).toBe(AERIENNES);
+    consacrer(PILOTE, 'shallya');
+    const offre = piecesDe(PILOTE).find((o) => o.pieceATenir)!.id;
+    g().armerLAttaque(offre);
+    repondre('renoncer');
+    expect([tenue(), g().battle!.selectedAttack ?? 'arme', lu(PILOTE).sinPoints ?? 0]).toEqual([AERIENNES, 'arme', 0]);
+    g().armerLAttaque(offre);
+    repondre('persister');
+    expect([tenue(), g().battle!.selectedAttack, lu(PILOTE).sinPoints]).toEqual(['crepiteuse', 'poste', 2]);
+  });
+
+  const tourDeLIA = (): void => lesDesA(1, 11, () => {
+    runEnemyAI(banc.getState, banc.setState, PILOTE);
+    banc.jusquA(() => { draineCascade(banc.getState); return !!g().battle!.acted; });
+    draineCascade(banc.getState);
+  });
+  const NAINS = [{ x: 46, y: 10 }, { x: 46, y: 11 }], AUTRE = { x: 50, y: 10 };
+
+  it.each([['taal', [true, true, false]], ['sigmar', [false, false, true]]])('l’IA d’un prêtre de %s largue sur qui son dieu ne protège pas', (dieu, blesses) => {
+    lancer({ side: 'ennemi', postes: seul(AERIENNES, { 'bombe-aerienne': 4 }), cibles: [...NAINS, AUTRE] });
+    consacrer(PILOTE, dieu);
+    CIBLES.slice(0, 2).forEach(unNain);
+    aLui(PILOTE);
+    tourDeLIA();
+    expect([CIBLES.map((id) => perdues(id) > 0), stock(), lu(PILOTE).sinPoints ?? 0]).toEqual([blesses, 3, 0]);
+  });
+
+  it.each([['sigmar', 'crepiteuse'], ['shallya', AERIENNES]])('l’IA d’un prêtre de %s, ses bombes épuisées, tient : %s', (dieu, piece) => {
+    lancer({ side: 'ennemi', altitude: 15, postes: [{ engin: { id: 'crepiteuse' }, crewIds: [PILOTE] }, ...seul(AERIENNES, {})], cibles: [{ x: 50, y: 10 }] });
+    consacrer(PILOTE, dieu);
+    aLui(PILOTE);
+    tourDeLIA();
+    expect([tenue(), lu(PILOTE).sinPoints ?? 0]).toEqual([piece, 0]);
   });
 });

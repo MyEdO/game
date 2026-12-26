@@ -2,7 +2,8 @@
 // navigateur des images comparées au pixel (étalons des planches, maquettes, recette d'images du roguelite) et des
 // recettes des pages web. `lancerLeNavigateurEpingle` le lance et refuse tout autre build (`refusDuNavigateur`) ;
 // `lancerSousLesPolices` le lance sous les polices de `polices.conf`, `pageServie` y ouvre la page construite d'un
-// projet servie par interception, et `polices` attend ses polices.
+// projet servie par interception, `polices` attend ses polices, et `jouerLaRecette` joue la recette, dont chaque page
+// ouverte laisse son signalement à l'échec.
 // Installation : `PLAYWRIGHT_BROWSERS_PATH=<dossier> npx -y playwright@<EPINGLE.playwright> install chromium`.
 // `scripts/recette/lib.mjs` pilote encore l'export Web Godot par CDP, sans Playwright (#5016) ; ses étalons passent le
 // même refus (`hotes/godot/etalons.mjs`).
@@ -57,8 +58,8 @@ export const lancerSousLesPolices = (options = {}) =>
  *  (`{ clé: valeur }`, vide : une partie neuve), prête quand `attendre` paraît ; ses erreurs de page vont dans
  *  `erreurs`, et, si `echecs` est donné, chaque erreur de console, requête échouée et réponse en erreur (statut 400 ou
  *  plus) dans `echecs`. Sous `sortie`, un chemin de `reponses` (`{ '/chemin': corps JSON }`) répond son corps au lieu
- *  du fichier construit. */
-export async function pageServie(navigateur, { sortie, origine, erreurs, echecs, chemin = '/index.html', densite = 1, reponses = {} }, [width, height], entrees, attendre) {
+ *  du fichier construit. `avant(contexte)` prépare le contexte avant que la page s'ouvre. */
+export async function pageServie(navigateur, { sortie, origine, erreurs, echecs, chemin = '/index.html', densite = 1, reponses = {}, avant }, [width, height], entrees, attendre) {
   const contexte = await navigateur.newContext({
     viewport: { width, height },
     deviceScaleFactor: densite,
@@ -72,6 +73,7 @@ export async function pageServie(navigateur, { sortie, origine, erreurs, echecs,
       return existsSync(fichier) ? r.fulfill({ path: fichier }) : r.fulfill({ status: 404 })
     })
   }
+  await avant?.(contexte)
   const p = await contexte.newPage()
   p.on('pageerror', (e) => erreurs.push(e.message))
   if (echecs) {
@@ -102,3 +104,51 @@ export async function presserSilEst(p, selecteur) {
  *  usage, et une mesure prise avant porte les métriques de la police de repli. La lecture de `offsetHeight` force la
  *  mise en page qui déclenche ce chargement, que `document.fonts.ready` attend. */
 export const polices = (p) => p.evaluate(async () => { void document.body.offsetHeight; await document.fonts.ready })
+
+/** Enregistre sous `chemin` ce que la page `p` donne à signaler d'elle (« Signaler un problème », hotes/pions/signalement.ts),
+ *  `raison` pour message : `<chemin>.txt`, que rejoue `npm run signalement:rejouer`, et l'image `<chemin>.png` ; la page
+ *  se retrouve comme elle était. */
+async function signalerLaPage(p, chemin, raison) {
+  await p.screenshot({ path: `${chemin}.png` })
+  await p.evaluate(() => {
+    const geste = document.body.appendChild(document.createElement('button'))
+    geste.dataset.geste = 'signaler'
+    geste.click()
+    geste.remove()
+  })
+  await p.fill('.signalement textarea', raison)
+  const [fichier] = await Promise.all([p.waitForEvent('download'), p.click('[data-signalement="enregistrer"]')])
+  await fichier.saveAs(`${chemin}.txt`)
+  await p.click('[data-signalement="fermer"]')
+}
+
+/** Joue sur le `navigateur` la recette `nom`, `jouer(constater)`, puis le ferme : `constater(ok, quoi)` dit un constat, et
+ *  un échec n'arrête pas la recette. Au premier échec et à l'erreur qui l'arrête, chaque page ouverte laisse son
+ *  signalement dans `dossier` (`signalerLaPage`), que rejoue le `jeu` (`JEUX`, signalement.ts). Rend les échecs, dont les `erreurs` de page. MyEdO/game#7804 */
+export async function jouerLaRecette(navigateur, { nom, dossier, jeu, erreurs }, jouer) {
+  const echecs = []
+  let signalements = 0
+  const signaler = async (raison) => {
+    for (const p of navigateur.contexts().flatMap((c) => c.pages())) {
+      const chemin = join(dossier, `signalement-${nom}-${++signalements}`)
+      await signalerLaPage(p, chemin, raison).then(
+        () => console.log(`signalement : npm run signalement:rejouer -- ${chemin}.txt ${jeu}`),
+        (e) => console.error(`${p.url()} sans signalement : ${e.message}`))
+    }
+  }
+  const constater = async (ok, quoi) => {
+    console.log(ok ? '✓' : '✗', quoi)
+    if (!ok) echecs.push(quoi)
+    if (!signalements && (!ok || erreurs.length)) await signaler(ok ? erreurs.join('\n') : quoi)
+  }
+  try {
+    await jouer(constater)
+    if (erreurs.length) await constater(false, `erreurs de page : ${erreurs.join(' ; ')}`)
+    return echecs
+  } catch (e) {
+    await signaler(e.stack ?? String(e))
+    throw e
+  } finally {
+    await navigateur.close()
+  }
+}

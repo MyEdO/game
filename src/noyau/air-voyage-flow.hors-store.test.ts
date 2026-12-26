@@ -8,7 +8,8 @@ import { MINUTES_PER_DAY } from '../engine/clock';
 import { resetDesFixes, setDesFixes } from '../engine/fixedDie';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
-import type { Combatant, SkillInstance } from '../engine/types';
+import { itemFromTrappingById } from '../engine/items';
+import type { Combatant, ItemInstance, SkillInstance } from '../engine/types';
 import { garanti } from '../lib/garanti';
 import { critiqueLu } from '../engine/shipCritical.testkit';
 import { runAirDays, type TrancheDeVol } from './airVoyageFlow';
@@ -303,6 +304,19 @@ describe('la tempête', () => {
     joueLeJour();
     expect(tranches()[0]).toMatchObject({ km: 0, minutes: 7 * HEURE });
     expect(tranches()[1].km).toBeGreaterThan(0);
+  });
+
+  it('le télescope du guetteur lui donne 20 de plus à son guet (VDM 03 l.732)', () => {
+    const cible = (items: ItemInstance[]) => {
+      aQuai({ km: 500 });
+      set({ party: get().party.map((h) => ({ ...h, items })) });
+      decolle(['fort', 'contraire']);
+      revues = [FORCIT];
+      jusquA('volGuet');
+      const { participants, cursor } = get().pendingCascade!;
+      return participants[cursor].target!;
+    };
+    expect(cible([{ ...garanti(itemFromTrappingById('telescope', idsDeTest), 'telescope', 'objet'), equipped: true }]) - cible([])).toBe(20);
   });
 
   it('annoncée par le guetteur : se poser avant ; non annoncée : le choix de tempête', () => {

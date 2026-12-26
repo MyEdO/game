@@ -11,7 +11,7 @@ import { parserSousCatalogue } from './schemas/catalogue/references';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
 import { joursDeMer, mDeCroisiere, refusDAppareiller } from '../noyau/seaVoyageFlow';
 
-/** MDG 12 l.86-103 */
+/** MDG 12 l.88-105 */
 const EXEMPLES_DE_BATEAUX = [
   'coracle', 'barque-fluviale', 'esquif', 'barge-fluviale', 'grande-barge', 'bateau-de-patrouille', 'knarr', 'langskip', 'cogue',
   'caraque', 'galere-de-guerre', 'loup-imperial', 'croiseur', 'galion-bretonnien', 'caravelle-tileenne',
@@ -20,7 +20,7 @@ const EXEMPLES_DE_BATEAUX = [
 const ships = vehicles.filter((v) => v.ship && EXEMPLES_DE_BATEAUX.includes(v.id));
 
 describe('Navires MDG (ch.12) — profils en donnée', () => {
-  it('table EXEMPLES DE BATEAUX complète (MDG 12 l.86-103), chaque navire avec coque (E/B) + facette ship complète', () => {
+  it('table EXEMPLES DE BATEAUX complète (MDG 12 l.88-105), chaque navire avec coque (E/B) + facette ship complète', () => {
     expect(EXEMPLES_DE_BATEAUX.filter((id) => !ships.some((s) => s.id === id)), 'navire de la table absent').toEqual([]);
     for (const s of ships) {
       expect(s.hull?.char.endurance).toBeGreaterThan(0);
@@ -31,7 +31,7 @@ describe('Navires MDG (ch.12) — profils en donnée', () => {
     }
   });
 
-  // MDG 12 l.87, l.89
+  // MDG 12 l.89, l.91
   it.each([
     ['barque-fluviale', { manoeuvre: 2, ship: { crew: 2 } }],
     ['barge-fluviale', { manoeuvre: 0, ship: { crew: 4 } }],
@@ -39,7 +39,7 @@ describe('Navires MDG (ch.12) — profils en donnée', () => {
     expect(findVehicleById(id)).toMatchObject(profil);
   });
 
-  // MSRC 07 l.174-178 ; MDG 12 l.87-91
+  // MSRC 07 l.174-178 ; MDG 12 l.89-93
   it.each([
     ['barque-fluviale', 10, 5, 4, 25],
     ['esquif', 15, 10, 6, 35],
@@ -77,7 +77,7 @@ describe('Navires MDG (ch.12) — profils en donnée', () => {
     expect(ships.find((s) => s.id === 'croiseur')!.hull!.char.B).toBe(275);
   });
 
-  it('Bateau-trésor cathayen : ligne verbatim de la table (MDG 12 l.103)', () => {
+  it('Bateau-trésor cathayen : ligne verbatim de la table (MDG 12 l.105)', () => {
     const bt = ships.find((s) => s.id === 'bateau-tresor-cathayen')!;
     expect(bt.purchase!.price!.gold).toBe(10000);
     expect(bt.hull!.char).toEqual({ endurance: 50, B: 400 });
@@ -177,7 +177,7 @@ describe('Taille et Dégâts des véhicules (DPG 28 l.23)', () => {
   });
 });
 
-describe('Tarifs de pose des améliorations (MDG 12 l.195-364)', () => {
+describe('Tarifs de pose des améliorations (MDG 12 l.197-366)', () => {
   it('Ancre : 10 CO / 50 Enc jusqu’à 35 m (borne « moyenne »), 20 CO / 75 Enc au-delà (l.207-209)', () => {
     const ancre = findNavalTrait('ancre')!.install!;
     expect(installCost(ancre, 25)).toEqual({ gold: 10, enc: 50 });
@@ -185,7 +185,7 @@ describe('Tarifs de pose des améliorations (MDG 12 l.195-364)', () => {
   });
 
   it('#277 — transcription MDG à l’IDENTIQUE : palier de longueur ⟺ ancienne bande de Taille (aucune valeur ne change)', () => {
-    // Bélier (MDG 12 l.221) : la bande [min:petite, max:moyenne] devient maxLengthM:35 (borne « moyenne »).
+    // Bélier (MDG 12 l.223) : la bande [min:petite, max:moyenne] devient maxLengthM:35 (borne « moyenne »).
     const belier = findNavalTrait('belier')!.install!;
     expect(installCost(belier, 20)).toEqual({ gold: 30, enc: 60 }); // 20 m = Petite (avant) = ≤35 m (après)
     expect(installCost(belier, 35)).toEqual({ gold: 30, enc: 60 }); // 35 m = Moyenne (avant) = ≤35 m (après)

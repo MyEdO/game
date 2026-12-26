@@ -15,6 +15,7 @@ import type { AttackResult } from '../engine/combat';
 import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
+import { PASSE } from './laissezPasser.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -72,14 +73,14 @@ describe('onCrit : chaque Blessure critique non létale, le filtre coupCritique 
   it('Blessure critique de DÉPASSEMENT : Taillade joue, la munition ne se loge pas (LDB 62 l.250 ; AA 08 l.87)', () => {
     const { H, E } = setup();
     E.wounds.current = 2;
-    applyAttackResult(banc.getState, banc.setState, H, E, arcTailladeEmpaleuse(), touche({ woundsLost: 3 }));
+    applyAttackResult(banc.getState, banc.setState, H, E, arcTailladeEmpaleuse(), touche({ woundsLost: 3 }), { suite: { passe: PASSE } });
     expect(offreDeTaillade(), 'onCrit n’est pas parti sur la Blessure critique du dépassement').toBeDefined();
     expect(munitions(cible(E.id)), 'Empaleuse a logé sa munition hors Coup Critique').toBe(0);
   });
 
   it('COUP CRITIQUE : Taillade joue et la munition se loge (LDB 62 l.248-250)', () => {
     const { H, E } = setup();
-    applyAttackResult(banc.getState, banc.setState, H, E, arcTailladeEmpaleuse(), touche({ critical: true, critLocation: 'corps' }));
+    applyAttackResult(banc.getState, banc.setState, H, E, arcTailladeEmpaleuse(), touche({ critical: true, critLocation: 'corps' }), { suite: { passe: PASSE } });
     expect(offreDeTaillade()).toBeDefined();
     expect(munitions(cible(E.id))).toBe(1);
   });
@@ -87,11 +88,11 @@ describe('onCrit : chaque Blessure critique non létale, le filtre coupCritique 
   it('Poings d’ignominie : maladie au seul Coup Critique, rien au dépassement (VDM 12 l.910, l.916)', () => {
     const poings = () => weaponFromItem(itemFromTrappingById('poings-d-ignominie', idsDeTest)!);
     let { H, E } = setup(); E.pos = { x: 11, y: 10 }; E.wounds.current = 2;
-    applyAttackResult(banc.getState, banc.setState, H, E, poings(), touche({ woundsLost: 3 }));
+    applyAttackResult(banc.getState, banc.setState, H, E, poings(), touche({ woundsLost: 3 }), { suite: { passe: PASSE } });
     draineCascade(banc.getState);
     expect(cible(H.id)?.diseases ?? [], 'le dépassement a déclenché la malédiction').toEqual([]);
     ({ H, E } = setup()); E.pos = { x: 11, y: 10 };
-    applyAttackResult(banc.getState, banc.setState, H, E, poings(), touche({ critical: true, critLocation: 'corps' }));
+    applyAttackResult(banc.getState, banc.setState, H, E, poings(), touche({ critical: true, critLocation: 'corps' }), { suite: { passe: PASSE } });
     draineCascade(banc.getState);
     expect(cible(H.id)?.diseases?.length).toBe(1);
   });

@@ -12,6 +12,7 @@ import { piedAuChamp } from './ecranDeCombat.testkit';
 import { poserLEcranDeJsdom } from './ecranDeJsdom.testkit';
 import { poserLaPageDeLImmersion, suivreLesMontees } from './immersion.testkit';
 import { partieDuScenario } from './partie.testkit';
+import { VIE_DE_LA_PAGE } from './page';
 
 /** Le champ de l'écran, en pixels. */
 const CHAMP = 600;
@@ -51,7 +52,7 @@ describe('un combat en ville se pose sur la ville 3D vue de haut', () => {
   });
 
   const pion = (id: string) => ecran.querySelector<HTMLElement>(`.pion[data-id="${CSS.escape(id)}"]`)!;
-  const ouvrir = (pas: Pas[]) => ouvrirLeCombat(ecran, { issue: { ...issue, pas }, suite: '', fin: () => {}, gloser: () => {} });
+  const ouvrir = (pas: Pas[]) => ouvrirLeCombat(ecran, { vie: VIE_DE_LA_PAGE, issue: { ...issue, pas }, suite: '', fin: () => {}, gloser: () => {} });
   const dresser = async (pas: Pas[]) => {
     ouvrir(pas);
     await vi.waitFor(() => expect(ecran.querySelector('.avis-du-sol')).toBeNull(), { timeout: 60_000, interval: 5 });

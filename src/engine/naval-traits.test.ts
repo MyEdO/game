@@ -73,7 +73,7 @@ describe('navalPassiveOps — effets en GameOp (langue unique), répétés ×Ind
   });
 });
 
-describe('navalMoveMod — Lissage → M, op moveMod (MDG 12 l.293)', () => {
+describe('navalMoveMod — Lissage → M, op moveMod (MDG 12 l.295)', () => {
   it('Lissage → +1 ; sans Lissage → 0', () => {
     expect(navalMoveMod([{ id: 'lissage' }])).toBe(1);
     expect(navalMoveMod([{ id: 'belier' }, { id: 'sabord' }])).toBe(0);
@@ -81,7 +81,7 @@ describe('navalMoveMod — Lissage → M, op moveMod (MDG 12 l.293)', () => {
   });
 });
 
-describe('navalSkillTestDR — Peu maniable → DR de Voile/Ramer, op skillDRBonus (MDG 12 l.173)', () => {
+describe('navalSkillTestDR — Peu maniable → DR de Voile/Ramer, op skillDRBonus (MDG 12 l.175)', () => {
   it('−1 DR/niveau aux Tests de Voile ET de Ramer ; autre compétence ou Trait → 0', () => {
     expect(navalSkillTestDR([{ id: 'peu-maniable' }], 'voile')).toBe(-1);
     expect(navalSkillTestDR([{ id: 'peu-maniable' }], 'ramer')).toBe(-1);
@@ -154,7 +154,7 @@ describe('Proue-idole de Stromfels (#221) — résout au catalogue, entrée mais
   });
 });
 
-describe('hullArmourBonus — Blindage → PA de coque, op `ap` (MÊME op qu’une mutation ; MDG 12 l.234/236)', () => {
+describe('hullArmourBonus — Blindage → PA de coque, op `ap` (MÊME op qu’une mutation ; MDG 12 l.236/238)', () => {
   it('Fer → 2 PA, Bronze → 1 PA (sommés depuis le `passive`) ; hors catalogue → 0', () => {
     expect(hullArmourBonus([{ id: 'blindage-fer' }])).toBe(2);
     expect(hullArmourBonus([{ id: 'blindage-bronze' }])).toBe(1);
@@ -164,7 +164,7 @@ describe('hullArmourBonus — Blindage → PA de coque, op `ap` (MÊME op qu’u
   });
 });
 
-describe('belierRam — bonus de collision lu en DONNÉE (MDG 12 l.221)', () => {
+describe('belierRam — bonus de collision lu en DONNÉE (MDG 12 l.223)', () => {
   it('Bélier → { ic: 5, ap: 5 } depuis le catalogue ; absent → { 0, 0 }', () => {
     expect(belierRam([{ id: 'belier' }])).toEqual({ ic: 5, ap: 5 });
     expect(belierRam([{ id: 'lissage' }])).toEqual({ ic: 0, ap: 0 });
@@ -172,7 +172,7 @@ describe('belierRam — bonus de collision lu en DONNÉE (MDG 12 l.221)', () => 
   });
 });
 
-describe('Bélier dans la collision — valeurs data-driven (MDG 12 l.221)', () => {
+describe('Bélier dans la collision — valeurs data-driven (MDG 12 l.223)', () => {
   const belier = belierRam([{ id: 'belier' }]); // { ic: 5, ap: 5 } depuis naval-traits.json
 
   it('éperonner de sa proue → +ic à l’IC du causeur (la victime encaisse +5) + ap PA frontaux au causeur', () => {
@@ -275,7 +275,7 @@ describe('Améliorations MSRC 12 (Personnalisation) — MÊME canal que MDG, ent
   });
 });
 
-describe('couvert de pont : la Pénalité de Couvert de la Structure que l’Amélioration installe (MDG 12 l.364, MSRC 12 l.85, MSRC 12 l.111, AA 10 l.23)', () => {
+describe('couvert de pont : la Pénalité de Couvert de la Structure que l’Amélioration installe (MDG 12 l.366, MSRC 12 l.85, MSRC 12 l.111, AA 10 l.23)', () => {
   const LIVRE = { book: 'livre-du-navire-de-test', page: 1 };
   const structure = (id: string, couvertPenalty: 'difficile' | 'tresDifficile') =>
     ({ id, type: 'structures' as const, label: id, kind: 'mur' as const, char: { BE: 1, B: 1 }, traits: [], couvertPenalty, taille: 'moyenne' as const, source: LIVRE, maison: 'Taille de test.' });
@@ -288,12 +288,12 @@ describe('couvert de pont : la Pénalité de Couvert de la Structure que l’Am�
   /** Coque portant les Améliorations `upgrades` (par instance, `hullNavalTraits`). */
   const coque = (upgrades: { id: string }[]): Combatant => ({ id: 'h', upgrades }) as unknown as Combatant;
 
-  it('Difficile (−20) → couverture moyenne (MSRC 12 l.111) ; Très Difficile (−30) → couverture totale (MSRC 12 l.85, MDG 12 l.364)', () => {
+  it('Difficile (−20) → couverture moyenne (MSRC 12 l.111) ; Très Difficile (−30) → couverture totale (MSRC 12 l.85, MDG 12 l.366)', () => {
     expect(navalDeckCover([{ id: 'bordage-de-test' }], CAT)).toBe('moyenne');
     expect(navalDeckCover([{ id: 'blindage-de-test' }], CAT)).toBe('totale');
   });
 
-  it('le plus protecteur l’emporte ; sans Structure installée, le pont ne couvre pas (MDG 12 l.364)', () => {
+  it('le plus protecteur l’emporte ; sans Structure installée, le pont ne couvre pas (MDG 12 l.366)', () => {
     expect(navalDeckCover([{ id: 'bordage-de-test' }, { id: 'blindage-de-test' }], CAT)).toBe('totale');
     expect(navalDeckCover([{ id: 'gouvernail-de-test' }], CAT)).toBe('none');
     expect(navalDeckCover(undefined, CAT)).toBe('none');
@@ -306,7 +306,7 @@ describe('couvert de pont : la Pénalité de Couvert de la Structure que l’Am�
   });
 });
 
-describe('couvert de pont : la Pénalité de Couvert propre au type de coque (AA 10 l.23 ; AA 10 l.37-39 ; MDG 12 l.364 ; MSRC 12 l.111)', () => {
+describe('couvert de pont : la Pénalité de Couvert propre au type de coque (AA 10 l.23 ; AA 10 l.37-39 ; MDG 12 l.366 ; MSRC 12 l.111)', () => {
   const { 'structures.json': structuresDuPlatBord, 'naval-traits.json': platBord } = platBordDuLivreDeTest();
   const penalites = { complexe: 'complexe', difficile: 'difficile', intermediaire: 'intermediaire' } as const;
   const CAT = catalogueAvec({
@@ -382,7 +382,7 @@ describe('Nouvelles Améliorations MSRC 12 — résolvent au catalogue + coût d
 });
 
 /**
- * FOYER UNIQUE de la concaténation « Traits du TYPE + Améliorations d'INSTANCE » (MDG 12 l.81/169).
+ * FOYER UNIQUE de la concaténation « Traits du TYPE + Améliorations d'INSTANCE » (MDG 12 l.83/171).
  *
  * Le JSDoc de `navalTraitsDe` AFFIRME que personne ne réécrit ce spread ; cette garde le MESURE, sinon
  * l'affirmation ne serait qu'un commentaire. Les deux porteurs du repo (`Combatant.creatureId` +
@@ -406,7 +406,7 @@ describe('navalTraitsDe — foyer UNIQUE de la concaténation type + instance', 
     expect(
       fautifs,
       'site(s) recomposant « Traits du type + Améliorations d’instance » à la main : passer par `hullNavalTraits` ' +
-        '(Combatant) ou `vesselNavalTraits` (CampaignVessel) — l’ORDRE des deux listes est porteur (MDG 12 l.81/169).',
+        '(Combatant) ou `vesselNavalTraits` (CampaignVessel) — l’ORDRE des deux listes est porteur (MDG 12 l.83/171).',
     ).toEqual([]);
   });
 

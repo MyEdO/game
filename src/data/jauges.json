@@ -3266,7 +3266,7 @@
       },
       {
         "id": "du-regle",
-        "label": "Un dû versé à temps",
+        "label": "Un engagement tenu",
         "effect": {
           "sign": 1,
           "dice": {

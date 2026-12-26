@@ -213,7 +213,7 @@ export function batirLeDedans(a: AtelierDeBati, plan: PlanDuBatiment, emprise: s
   a.rattacher(emprise, null, 'habillage');
   const murs = plan.planchers.flatMap((c) => c.parois).filter((p) => p.nature !== 'gardeCorps');
   const volees = new Set(plan.volees.map((v) => v.passage));
-  for (const { niveau, sol, contour, pieces, trous, parois, emprise: portee, balcon } of plan.planchers) {
+  for (const { niveau, sol, plafond, contour, pieces, trous, parois, emprise: portee, balcon } of plan.planchers) {
     // Les ajouts de l'emprise gardent son balcon, sauf où une volée y monte.
     if (balcon) {
       if (parois.some((p) => p.baies.some((o) => volees.has(o.passage)))) for (const p of parois) gardeCorps(a, p, rampeDeFer);
@@ -223,7 +223,10 @@ export function batirLeDedans(a: AtelierDeBati, plan: PlanDuBatiment, emprise: s
       if (p.nature === 'cloison') cloison(a, p);
       if (p.nature === 'gardeCorps') gardeCorps(a, p);
     }
-    if (niveau < 0) for (const p of pieces) plancherPerce(a, p.contour, sol + 0.01, [], SOL_DE_PIERRE);
+    if (niveau < 0) {
+      for (const p of pieces) plancherPerce(a, p.contour, sol, [], SOL_DE_PIERRE);
+      plancherPerce(a, contour, plafond - 0.14, plan.planchers.filter((c) => c.niveau === 0).flatMap((c) => c.trous));
+    }
     else if (!portee && niveau > 0) for (const y of [sol, sol - 0.14]) plancherPerce(a, contour, y, trous);
   }
   for (const v of plan.volees) {

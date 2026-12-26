@@ -106,8 +106,8 @@ comme ressource](#léquipage-comme-ressource--le-round-naval) · [`tests.md`](te
 
 **État du code.** ✅ somme des DR, essentiel ×2, Moral, « un jet par poste » (PJ + 1 marin représentant).
 ✅ **Manque de bras** : cumul 2 rôles = +2 crans (`crewActed` + `easeDifficulty(-2)`) ET sous-effectif d'équipage
-sous le (É) de la propulsion du jour (`MDG 12 l.41`), −2 DR et plafond Succès Minime, une fois pour un petit
-équipage (Taille Petite à Moyenne, `MDG 12 l.303`), par tranche de 10 % manquante pour un grand navire ; le navire de
+sous le (É) de la propulsion du jour (`MDG 12 l.43`), −2 DR et plafond Succès Minime, une fois pour un petit
+équipage (Taille Petite à Moyenne, `MDG 12 l.305`), par tranche de 10 % manquante pour un grand navire ; le navire de
 campagne compte ses héros aptes et ses inscrits (`MDG 13 l.77`), une autre coque son Équipage moins ses marins hors
 d'état (`shipUndercrew`/`undercrewPenalty`, #2853), branché aux Tests de manœuvre/batterie via `maneuverCrewTotal` et aux Tests d'équipage de VOYAGE via la cascade).
 ✅ **Seuil de succès** (l.13) : `crewTestSuccess`, source unique, le « 0 = succès » offert au MJ étant une règle
@@ -215,7 +215,7 @@ M ≤ 3 subit des pénalités de Poursuite (M3 = −1 DR, M2 = −2, M1 = −3, 
 
 **Sources RAW.** `MDG 13 l.119` (Test de Manœuvre = Navigation + Man) · `LDB 12 l.11` (Test individuel : le d100
 décide) · `MDG 14 l.13`, `l.76` (Test d'équipage : total ≥ 1 DR, Man compris) · `MDG 13 l.376` (Test de Navigation pour le Mouvement) ·
-`MDG 13 l.378-399` (Progression) · `MDG 12 l.92/94` (stat-bloc Man −1 DR) · `MDG 13 l.173` (« Peu maniable »).
+`MDG 13 l.378-399` (Progression) · `MDG 12 l.94/96` (stat-bloc Man −1 DR) · `MDG 13 l.173` (« Peu maniable »).
 
 **Implémente :** [État calculé](../implemente.generated.md#4ecombat-navalman-uvre-navigation-du-navire)
 
@@ -226,7 +226,7 @@ placement des pièces (Contenance), « Peu maniable »/« Lissage ». ⬜ Vent (
 
 ## Stats de coque (E, B, Contenance, Man)
 
-**Synthèse.** Profil de navire (`MDG 12 l.85`) : **Voiles M(É)**, **Avirons M(É)**, **Man**, **Taille**, **E**,
+**Synthèse.** Profil de navire (`MDG 12 l.87`) : **Voiles M(É)**, **Avirons M(É)**, **Man**, **Taille**, **E**,
 **B**, **Contenance**, Traits/Améliorations.
 - **Endurance (E)** : le **premier chiffre = BE**, **déduit de TOUS les Dégâts** avant de les appliquer aux Blessures.
 - **Blessures (B)** : combien de Dégâts la coque encaisse. Le **chiffre des dizaines des Blessures COURANTES = BB**
@@ -246,7 +246,7 @@ placement des pièces (Contenance), « Peu maniable »/« Lissage ». ⬜ Vent (
 - **Code** : `le-carroburg` (`src/data/vehicles.json`). Son profil maritime, que le livre n'imprime pas, est une valeur maison
   écrite à l'entrée.
 
-**Sources RAW.** `MDG 12 l.54-77` · `l.85` (table de profil) · `EER 066 l.5-15`, `l.81-91` (*Le Carroburg*). **Données.**
+**Sources RAW.** `MDG 12 l.56-79` · `l.87` (table de profil) · `EER 066 l.5-15`, `l.81-91` (*Le Carroburg*). **Données.**
 `src/data/vehicles.json` (facette `ship`, `hull.rig`, E/B/Man/Contenance par navire).
 
 **État du code.** ✅ BE déduit (`resolveVolley`/collision), Contenance (`placementPenalty`). ⚠️ **BB dynamique
@@ -257,7 +257,7 @@ tableau Taille-vs-corps-à-corps (`MDG 13 l.616-637`).
 
 ## Artillerie : pièces et munitions
 
-**Synthèse.** Pièces d'artillerie (`MDG 12 l.401-407`). Le `+N` des Dégâts = **N + SL** (notation des armes à
+**Synthèse.** Pièces d'artillerie (`MDG 12 l.403-409`). Le `+N` des Dégâts = **N + SL** (notation des armes à
 distance ; le SL/DR du jet de touche s'ajoute).
 
 | Pièce | Portée | Dégâts | Atouts / Défauts |
@@ -269,7 +269,7 @@ distance ; le SL/DR du jet de touche s'ajoute).
 | Mortier | 100 | – | Arme d'équipe 3, **Recharge 4** |
 | **Pierrier** | 30 | **+14** | Dangereuse, **Recharge 4** (— **pas Arme d'équipe : solo**) |
 
-**Munitions** (`MDG 12 l.410-424`) — façonnent Dégâts + Atouts : Canon **boulet** (Explosion 2, Percutante),
+**Munitions** (`MDG 12 l.412-426`) — façonnent Dégâts + Atouts : Canon **boulet** (Explosion 2, Percutante),
 **mitraille** (−5 Dégâts, Tir de zone 5) ; Pierrier **balles** (+1, Empaleuse, Perforante, Tir de zone 3). **Tir
 de zone (Indice)** (`l.466-472`) : Bout portant → +Indice aux Dégâts ; Courte-Longue → touche +Indice cibles
 proches ; Extrême → −Indice Dégâts.
@@ -287,7 +287,7 @@ proches ; Extrême → −Indice Dégâts.
 - **Code** : `canon-petit-eer` et `pierrier-eer` (`src/data/siege-engines.json`). Prix, Disponibilité et munitions, que le livre
   n'imprime pas, sont ceux des pièces d'*Aux Armes* (`AA 10 l.189`, `l.193`), valeur maison. L'armement de bord se pose en scène.
 
-**Sources RAW.** `MDG 12 l.401-407` (pièces) · `l.410-424` (munitions) · `l.466-472` (Tir de zone) · `EER 066 l.91-100`
+**Sources RAW.** `MDG 12 l.403-409` (pièces) · `l.412-426` (munitions) · `l.468-474` (Tir de zone) · `EER 066 l.91-100`
 (pièces du *Carroburg*).
 
 **Implémente :** [État calculé](../implemente.generated.md#4ecombat-navalartillerie-pieces-et-munitions)
@@ -304,7 +304,7 @@ picker de munition par poste + approvisionnement des navires.
 
 **Synthèse.** Une **Arme d'équipe (N)** ne fonctionne qu'avec **N servants** (tous doivent avoir **Projectiles**
 adapté) ; ils en **nomment un** pour faire le jet. Des servants en plus n'aident pas au tir (mais déplacent/
-compensent les pertes). **Sous-effectif** (`MDG 12 l.448-458`), pénalités **cumulatives** :
+compensent les pertes). **Sous-effectif** (`MDG 12 l.450-460`), pénalités **cumulatives** :
 
 | Servants présents | Arme d'équipe 2 | Arme d'équipe 3 | Arme d'équipe 4 |
 |---|---|---|---|
@@ -316,7 +316,7 @@ Si une pièce reçoit un Défaut qu'elle a déjà → **−10 aux Tests de Proje
 une Arme d'équipe : un servant peut apporter son **Soutien** (LDB 12 l.187-198) au Test (`l.462`). **Incident** sur une
 Arme d'équipe → **tous les servants** sont touchés (`l.464`).
 
-**Sources RAW.** `MDG 12 l.440-464`. **Citation** `l.458` : « les pénalités… sont **cumulatives**… Arme d'équipe
+**Sources RAW.** `MDG 12 l.442-466`. **Citation** `l.460` : « les pénalités… sont **cumulatives**… Arme d'équipe
 4 maniée par une seule personne voit son temps de recharge doublé et reçoit *Imprécise* et *Dangereuse*. »
 
 **Voir aussi.** [Tir de batterie](#tir-de-batterie-la-bordée) · [`combat.md`](combat.md) (Imprécise = −1 DR ;
@@ -327,7 +327,7 @@ Dangereuse = Incident).
 **État du code.** ✅ (R1) `resolveVolley` dérive l'arme effective de chaque pièce via `crewedFireWeapon(item,
 servantsPrésents)` (exposés non-incapacités) AVANT le calcul de Dégâts → un Canon moyen (Arme d'équipe 3) à 1 servant
 tire en Recharge ×2 + Imprécise (−1 DR via `attackDRAdjust`). ✅ **Recharge = Test étendu de Projectiles + Soutien**
-(LDB 62 l.333 / MDG 12 l.462) : `progresDeRecharge` (cumul de DR vers la Recharge N bakée au pending, ×2 en sous-effectif) + `soutienDetail` GÉNÉRIQUE (un servant
+(LDB 62 l.333 / MDG 12 l.464) : `progresDeRecharge` (cumul de DR vers la Recharge N bakée au pending, ×2 en sous-effectif) + `soutienDetail` GÉNÉRIQUE (un servant
 prête +10) → action « Recharger la pièce » du navire (`rechargerLArme`, le verbe de l'arme portée), état `loaded`/`reloadProgress` sur le POSTE, reset
 si interrompu. ⬜ Incident de tir (Dangereuse) noté hors périmètre.
 
@@ -390,12 +390,12 @@ individuel ET la bordée :
 - **Explosion (Indice)** (`LDB 62 p.298`) : « **Tous les Personnages situés à *Indice* mètres du point cible frappé
   subissent DR + Dégâts d'arme et gagnent tous les États infligés par l'arme.** » → DR+Dégâts (déjà calculés) +
   propagation des États par le chemin GÉNÉRIQUE `onHit` (`fireTriggers`).
-- **Tir de zone (Indice)** (`MDG 12 l.466-472`) : **Bout portant** → 1 cible, **+Indice aux Dégâts** ; **Courte à
+- **Tir de zone (Indice)** (`MDG 12 l.468-474`) : **Bout portant** → 1 cible, **+Indice aux Dégâts** ; **Courte à
   Longue** → la cible + les **Indice cibles visibles les plus proches** ; **Extrême** → idem mais **−Indice aux
   Dégâts**. La bande dérive de la portée (`rangeBandName`), le rayon des mètres→cases via `echelleDe`.
   « Visibles » = Ligne de Vue dégagée depuis le TIREUR (`cibleDegagee`, fumée comprise). Le rayon se mesure depuis
   la cible : la définition d'AA (`AA 08 l.93` : « si elles ne se trouvent pas à plus de (Indice) mètres de
-  distance ») prime sur la reprise de MDG (`MDG 12 l.471` : « Deux cibles ne peuvent pas se trouver à plus de
+  distance ») prime sur la reprise de MDG (`MDG 12 l.473` : « Deux cibles ne peuvent pas se trouver à plus de
   (Indice) mètres de distance l'une de l'autre »).
 
 **Cibles secondaires EN MER — composition LITTÉRALE de deux règles RAW (INTERPRÉTATION, choix conservateur).** À
@@ -404,7 +404,7 @@ n'attraperait personne (dégénéré). On compose donc, sans inventer de règle 
 
 - `MDG 13` (Dégâts aux navires) : un coup à la Localisation « **Équipage** » touche un **marin EXPOSÉ** « comme un
   combat normal » (précédent des **Éclats** : Indice marins encaissent un coup, `exposedCrew`) ;
-- `MDG 12 l.466-472` / `LDB 62 p.298` : Tir de zone ajoute les *Indice* plus proches ; Explosion touche tous dans le rayon.
+- `MDG 12 l.468-474` / `LDB 62 p.298` : Tir de zone ajoute les *Indice* plus proches ; Explosion touche tous dans le rayon.
 
 → Quand la cible primaire d'une munition à aire est un **NAVIRE** (`bodyShape:'vehicule'`), les cibles secondaires
 sont l'**ÉQUIPAGE EXPOSÉ de ce navire** (`exposedCrew(crewIds)`) — **jusqu'à Indice** marins pour Tir de zone, **tous**

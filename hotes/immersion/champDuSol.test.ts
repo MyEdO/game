@@ -4,8 +4,8 @@ import { champDuSol, type SolTrace } from './champDuSol';
 const rectangle = (x0: number, z0: number, x1: number, z1: number) => [{ x: x0, z: z0 }, { x: x1, z: z0 }, { x: x1, z: z1 }, { x: x0, z: z1 }];
 const NUS = { ville: 'pave', cour: 'terre', campagne: 'herbe' };
 /** Le champ lu au point (`x`, `z`) : distance au mur, usure, terrain. */
-function champ(contours: ReturnType<typeof rectangle>[], sols: SolTrace[] = []) {
-  const c = champDuSol(contours, sols, NUS);
+function champ(contours: ReturnType<typeof rectangle>[], sols: SolTrace[] = [], eau?: ReturnType<typeof rectangle>) {
+  const c = champDuSol(contours, sols, NUS, eau);
   return (x: number, z: number) => {
     const [i, j] = [x - c.x, z - c.z].map((v) => Math.floor(v / c.largeurM * c.cote)), k = j * c.cote + i;
     return { mur: c.distances[k], bord: c.bords[k], usure: c.usures[k], terrain: c.terrains[c.rangs[k]] };
@@ -28,6 +28,11 @@ describe('champDuSol', () => {
     expect([[30, 30], [30, 57], [30, 80]].map(([x, z]) => lire(x, z).terrain)).toEqual(['pave', 'pave', 'herbe']);
   });
 
+  it('garde le terrain de la ville au quai que l’eau ferme, la campagne sur l’autre rive', () => {
+    const lire = champ([rectangle(0, 0, 60, 5), rectangle(0, 5, 5, 40), rectangle(55, 5, 60, 40)], [], rectangle(-40, 40, 100, 50));
+    expect([[30, 30], [30, 70], [-25, 20]].map(([x, z]) => lire(x, z).terrain)).toEqual(['pave', 'herbe', 'herbe']);
+  });
+
   it('laisse à la terre du lieu une cour close et le passage étroit qui y mène, pas une rue ni une cour ouverte', () => {
     const cour = (porte: number) => champ([rectangle(0, 0, 30, 5), rectangle(0, 5, 5, 25), rectangle(25, 5, 30, 25), rectangle(0, 25, 15 - porte / 2, 30), rectangle(15 + porte / 2, 25, 30, 30)]);
     const terrains = (porte: number) => [[15, 15], [15, 27], [15, 34], [-2, 15]].map(([x, z]) => cour(porte)(x, z).terrain);
@@ -46,7 +51,12 @@ describe('champDuSol', () => {
     const lire = champ([rectangle(0, 0, 10, 10)], [
       { terrain: 'boue', usure: 1, contour: rectangle(12, -20, 32, 20) }, { terrain: 'dalle', usure: 0.1, contour: rectangle(10, 0, 20, 5) },
     ]);
-    for (const [x, z, attendu] of [[20.5, 2, 0.5], [19.5, 2, 0.5], [26, 10, 1], [12, 2.5, 1], [-20, 0, 0.15]]) expect(Math.abs(lire(x, z).bord - attendu), `en ${x}, ${z}`).toBeLessThan(0.2);
+    for (const [x, z, attendu] of [[20.5, 2, 0.5], [19.5, 2, 0.5], [26, 10, 3], [12, 2.5, 2], [-20, 0, 3]]) expect(Math.abs(lire(x, z).bord - attendu), `en ${x}, ${z}`).toBeLessThan(0.2);
+  });
+
+  it('ne met aucune limite entre deux sols tracés du même terrain', () => {
+    const lire = champ([rectangle(0, 0, 4, 4)], [{ terrain: 'route', usure: 0.5, contour: rectangle(-28, 20, 32, 25) }, { terrain: 'route', usure: 0.5, contour: rectangle(10, 18, 15, 32) }]);
+    expect([[-10, 22.5], [-10, 20.4], [10.1, 22.5]].map(([x, z]) => lire(x, z).bord)).toEqual([expect.closeTo(2.5, 0), expect.closeTo(0.4, 0), expect.closeTo(2.5, 0)]);
   });
 
   it('une ville entière tient dans son relevé, texels comptés', () => {

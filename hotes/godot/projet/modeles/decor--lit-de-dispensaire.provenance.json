@@ -1,0 +1,13 @@
+{
+  "model": "decor--lit-de-dispensaire.glb",
+  "model_sha256": "4bdd2ade34e63a84c97673607e50874185e52159a9d81f45f903224d7a7bfed8",
+  "importe_le": "2026-12-25",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

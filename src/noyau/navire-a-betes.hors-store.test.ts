@@ -164,7 +164,7 @@ describe('il va sans voile ni rames, au Dressage (TOS 24 l.11)', () => {
     expect([auVent > 0, milles()]).toEqual([true, auVent]);
   });
 
-  it('sous le minimum de bras de sa propulsion, il manque de bras (MDG 12 l.303)', () => {
+  it('sous le minimum de bras de sa propulsion, il manque de bras (MDG 12 l.305)', () => {
     armer(NEF);
     appareiller();
     const plein = shipUndercrew(get, coque(), get().party);

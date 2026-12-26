@@ -340,6 +340,10 @@ function damageOpOutput(op: GameOp, caster: Combatant, target: Combatant | null,
   return 0;
 }
 
+/** Les Blessures que `ops` fait perdre à `sujet`, à leur espérance. */
+export const blessuresAttendues = (ops: readonly GameOp[], sujet: Combatant, cat: Catalogue): number =>
+  ops.reduce((n, op) => n + damageOpOutput(op, sujet, sujet, cat, drsMedians(cat)), 0);
+
 /** Les ops « à la cible » des effets `effets` d'un sort ; s'il tue ou suspend la mort, celles seules que ses Conditions ouvrent contre `cible`. LDB 42 l.94, l.110 ; LDB 48 l.546 ; CRB 067 l.93, l.107 ; CRB 071 l.139 */
 function opsSurLaCible(caster: Combatant, cible: Combatant, effets: FlowDeSort | undefined, cat: Catalogue): GameOp[] {
   const ops = spellOps(effets, 'target');

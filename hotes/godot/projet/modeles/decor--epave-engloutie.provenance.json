@@ -1,0 +1,13 @@
+{
+  "model": "decor--epave-engloutie.glb",
+  "model_sha256": "391f76a5b3f31566c66a1b52d7cf1ffff408b38139055c3239e417b660960c90",
+  "importe_le": "2026-12-25",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

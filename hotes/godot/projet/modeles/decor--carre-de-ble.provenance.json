@@ -1,0 +1,13 @@
+{
+  "model": "decor--carre-de-ble.glb",
+  "model_sha256": "892c791109a91d3457697a09ab9573409f37c533bde30f1b7bb1b9c482b72d17",
+  "importe_le": "2026-12-25",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

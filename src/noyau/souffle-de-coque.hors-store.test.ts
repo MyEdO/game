@@ -6,7 +6,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { poserLEtat } from '../engine/conditions';
 import type { Combatant, Weapon } from '../engine/types';
 import { catalogueDuBanc, mettreLeMJ, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
-import { avanceJusquAuGenre, draineCascade } from './cascade.testkit';
+import { avanceEtapeCascade, avanceJusquAuGenre, draineCascade } from './cascade.testkit';
 import { donnerUnTourNeuf, heroDuDuel, MELEE } from './combatDeTest.testkit';
 import { cliquerSurLeCombattant } from './combatOrParty';
 import { buildScene } from './mapSpec';
@@ -30,9 +30,13 @@ const corps = (id: string, x: number, y: number, plus: object = {}): SceneEntity
 
 beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(SANS_DEROUTE) }); });
 
+const porte = () => g().pendingCascade?.participants.find((e) => e.kind === 'infraction');
+/** Ce que la porte d'infraction a averti le héros, quand `bombarder` y répond. */
+let avertie: string[] | undefined;
+
 /** Le héros, de face, tire une bombe d'Indice `indice` sur le ballon posé, son d100 à `jet` ; `p` et `r` au pont, `q` de
  *  l'équipage sans station, `s` au sol à côté. Rend les Blessures que la touche ôte à l'un d'eux. */
-function bombarder(indice: number, jet: number, avant = () => {}): number {
+function bombarder(indice: number, jet: number, avant = () => {}, reponse?: 'persister'): number {
   const pont = { station: { id: 'pont' } };
   const entites = [
     { id: 'ballon', kind: 'personnage', vehicule: { id: 'ballon-de-guerre' }, label: 'Ballon', pos: { x: 5, y: 5 }, facing: 'E', crewIds: ['p', 'q', 'r'] } as SceneEntity,
@@ -54,6 +58,11 @@ function bombarder(indice: number, jet: number, avant = () => {}): number {
   donnerUnTourNeuf(banc, h.id, { movedPreAction: false });
   cliquerSurLeCombattant(banc.getState, 'ballon', { confirm: true });
   if (g().pendingMountTarget) g().fenetreChoisir('cibleDeMonture', 'cible', 'ballon');
+  if (reponse) {
+    avertie = porte()?.meta?.consentements;
+    avanceEtapeCascade(banc.getState, undefined, () => reponse);
+    banc.avancer(1);
+  }
   g().jetLancer('attaque');
   g().jetImposerLeResultat('attaque', jet);
   const { damage } = g().pendingAttack!.result!;
@@ -98,5 +107,27 @@ describe('l’Explosion qui touche le pont (EER 014 l.85-93)', () => {
     expect(jouer()).not.toContain(SOUFFLE);
     expect(pertes('ballon')[0]).toBeGreaterThan(0);
     expect(pertes('p', 'r', 'q', 's')).toEqual([0, 0, 0, 0]);
+  });
+});
+
+describe('le prêtre dont la grenade prendrait un membre de l’équipage (LDB 40 l.25-31 ; EER 014 l.85-93)', () => {
+  const heros = () => lu(g().party[0].id);
+  /** `r`, au pont, un Nain ; le tireur, prêtre de `dieu` ou d'aucun. */
+  const nainAuPont = (dieu?: string) => () => {
+    lu('r').groups = ['nain'];
+    heros().talents = (dieu ? [{ talentId: 'beni', spec: dieu, times: 1 }] : []) as Combatant['talents'];
+  };
+
+  it.each([[AU_PONT, 2], [AU_BALLON, 0]])('averti que son dieu protège qui s’y tient, il persiste : au d100 %i, %i Péchés', (jet, peche) => {
+    bombarder(3, jet, nainAuPont('sigmar'), 'persister');
+    jouer('p', 'r');
+    expect([avertie, heros().sinPoints ?? 0]).toEqual([['gods/sigmar/nain@r'], peche]);
+  });
+
+  it('le même tir d’un incroyant garde ses issues, sans porte', () => {
+    const auCorps = bombarder(3, AU_PONT, nainAuPont());
+    expect(porte()).toBeUndefined();
+    jouer('r');
+    expect([pertes('p', 'r', 'q', 's'), heros().sinPoints ?? 0]).toEqual([[0, auCorps, 0, 0], 0]);
   });
 });

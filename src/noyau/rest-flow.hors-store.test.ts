@@ -273,7 +273,7 @@ describe('ouvrirLeRepos / choix par héros', () => {
 });
 
 describe('régression T-bourse (#531, buildNightCascade) — gages débités CETTE nuit ne droppent pas les mutations eager', () => {
-  beforeEach(() => setCadence('rapide')); // cadence auto : la paie se résout seule (pas de Conseil de bord)
+  beforeEach(() => setCadence('auto')); // cadence Auto : la paie se résout seule (pas de Conseil de bord)
 
   it('la dissipation d’Exténué (mutation eager, sans jet) du héros DÉBITÉ pour les gages est PERSISTÉE', () => {
     const solo = hero({ id: 'h1', label: 'Hilda', wounds: blessuresDeBase(12), items: [ration('r1')] }); // PB plein → needsRecoveryRoll=false

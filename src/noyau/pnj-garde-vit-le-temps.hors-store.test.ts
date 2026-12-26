@@ -225,7 +225,7 @@ describe('l’hébergement et ses sorties', () => {
     });
     s().avancerLeTemps(MINUTES_PER_DAY);
     expect(s().pnjsHeberges.map((h) => h.fiche.id)).toEqual(['soeur']);
-    expect(refusDeSauvegarde(s(), 0)).toBeNull();
+    expect(refusDeSauvegarde(s())).toBeNull();
     const lue = lireSave(exporterLaSauvegarde(snapshotSave(s(), 'x')), null);
     if (typeof lue === 'string') throw new Error(`save refusée : ${lue}`);
     const { etat } = chargerLaSave(lue);

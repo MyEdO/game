@@ -156,7 +156,7 @@ describe('le matériel de bord se remplace là où l’on commerce (EER 014 l.79
     expect([getState().vessel!.materielUse, getState().vessel!.provisions, avant - toBrass(partyMoneyTotal(getState))]).toEqual([expect.objectContaining({ [BIDON]: 1, [BACHE]: 0 }), undefined, 432]);
   });
 
-  describe('l’armement du navire (MDG 12 l.410-424)', () => {
+  describe('l’armement du navire (MDG 12 l.412-426)', () => {
     const BOULET = 'boulet-et-poudre' as Id<'trapping'>;
     const [BRISEUR, ORGUE] = ['canon-briseur', 'canon-orgue-nain'] as Id<'engin'>[];
     /** Le navire `vehicleId` après une bataille de sa coque, où `bataille` a joué de ses pièces de série. */

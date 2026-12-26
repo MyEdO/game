@@ -4,7 +4,8 @@ convexe des primitives de sa recette (`gabarit.py`), dont il lit les cotes (`geo
 coque close : une pièce tournée ou profilée, une pièce ronde courbée, une pièce plate découpée, une étoffe froncée, une
 section bosselée et sa coque, un fil droit et une feuille en lame, ceux de `geometrie` ; une révolution de `maille` ;
 les bosses semées sur une coque (`semis`), de cette famille.
-Chaque matériau du décor est un nœud à son nom. L'aléa est semé des codes de caractères de l'id du décor : deux
+Chaque matériau du décor est un nœud à son nom, les chapeaux des champignons luisants celui qui luit
+(`gabarit.NOEUD_EMISSIF`). L'aléa est semé des codes de caractères de l'id du décor : deux
 constructions rendent les mêmes octets."""
 import math
 
@@ -13,9 +14,10 @@ from mathutils import Vector
 import geometrie
 from geometrie import (COTES, FRONT, HAUT, X, Y, anneau, apotheme, autour, bosselee, bossue, bouts, cap, coque, courbee, decoupee, feuille,
                        fil, froncee, lisse, normales, pave, profilee, rond, tourne, tournee)
+from gabarit import NOEUD_EMISSIF
 from maille import lineaire, tour
 
-DECORS = ("terrier", "cocon", "toile", "champignon", "nenuphars", "roseaux", "nid-de-rapace")
+DECORS = ("terrier", "cocon", "toile", "champignon", "nenuphars", "roseaux", "champignons-luisants", "nid-de-rapace")
 
 
 def semis(m, anneaux, rangs, nombre, S, taille, a, mat):
@@ -174,8 +176,9 @@ def champignon(D, G, pieces, a):
     """Des champignons d'après `CHAMPIGNON` : par sujet, pied bulbeux, collerette, chapeau bombé semé de verrues,
     entonnoir de lamelles sous le chapeau."""
     C, chair = D["CHAMPIGNON"], pieces["chair"]
+    chapeau = pieces[NOEUD_EMISSIF if NOEUD_EMISSIF in pieces else "chapeau"]
     (bas, haut), jupe = C["collerette"]
-    for rang, (bord, sommet), lamelles, verrues in C["sujets"]:
+    for rang, (bord, sommet), lamelles, verrues in C["sujets"][G.id]:
         pied = G.primitives[rang]
         tourne(chair, pied, C["pied"], C["cotes"], "chair", (0.0, C["ancrage"]))
         sol, tete, u, w, _ = bouts(pied)
@@ -183,7 +186,7 @@ def champignon(D, G, pieces, a):
         dessous, _, u, w, _ = bouts(G.primitives[bord])
         _, dessus, _, _, _ = bouts(G.primitives[sommet])
         rayon = apotheme(G.primitives[bord])
-        anneaux = bossue(pieces["chapeau"], dessous, dessus, bosselee(a, u, w, C["pans"], C["bosse"]), rayon,
+        anneaux = bossue(chapeau, dessous, dessus, bosselee(a, u, w, C["pans"], C["bosse"]), rayon,
                          C["dome"], "chapeau", dessous.lerp(dessus, C["pointe"]))
         semis(chair, anneaux, C["semis"], verrues, D["VERRUE"], rayon, a, "chair")
         froncee(chair, [(dessous - u.cross(w) * (rayon * chute), (rayon * part,) * 2, creux)
@@ -279,11 +282,12 @@ def nid(D, G, pieces, a):
 
 
 BATIR = {"terrier": terrier, "cocon": cocon, "toile": toile, "champignon": champignon, "nenuphars": nenuphars,
-         "roseaux": roseaux, "nid-de-rapace": nid}
+         "roseaux": roseaux, "champignons-luisants": champignon, "nid-de-rapace": nid}
 
 
 def construire(D, id_):
-    return geometrie.par_noeuds(D, id_, geometrie.par_materiau(D["MATERIAUX"][id_]), BATIR[id_])
+    return geometrie.par_noeuds(D, id_, geometrie.par_materiau(D["MATERIAUX"][id_], "chapeau" if id_ == "champignons-luisants" else None),
+                                BATIR[id_])
 
 
 def elements(D):

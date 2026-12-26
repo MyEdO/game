@@ -3109,7 +3109,7 @@
         "source": {
           "book": "aux-armes",
           "page": 32,
-          "note": "AA 03 l.266"
+          "note": "AA 03 l.268"
         }
       },
       {
@@ -3118,7 +3118,7 @@
         "source": {
           "book": "aux-armes",
           "page": 34,
-          "note": "AA 03 l.344"
+          "note": "AA 03 l.346"
         }
       },
       {
@@ -3127,7 +3127,7 @@
         "source": {
           "book": "aux-armes",
           "page": 36,
-          "note": "AA 03 l.426"
+          "note": "AA 03 l.428"
         }
       },
       {
@@ -3383,7 +3383,7 @@
         "source": {
           "book": "mer-des-griffes",
           "page": 93,
-          "note": "MDG 12 l.88"
+          "note": "MDG 12 l.90"
         }
       },
       {
@@ -3392,7 +3392,7 @@
         "source": {
           "book": "mer-des-griffes",
           "page": 93,
-          "note": "MDG 12 l.95"
+          "note": "MDG 12 l.97"
         },
         "pool": false
       },
@@ -3402,7 +3402,7 @@
         "source": {
           "book": "mer-des-griffes",
           "page": 93,
-          "note": "MDG 12 l.96"
+          "note": "MDG 12 l.98"
         }
       },
       {
@@ -3411,7 +3411,7 @@
         "source": {
           "book": "mer-des-griffes",
           "page": 93,
-          "note": "MDG 12 l.98"
+          "note": "MDG 12 l.100"
         }
       },
       {
@@ -3420,7 +3420,7 @@
         "source": {
           "book": "mer-des-griffes",
           "page": 93,
-          "note": "MDG 12 l.99"
+          "note": "MDG 12 l.101"
         }
       },
       {
@@ -3429,7 +3429,7 @@
         "source": {
           "book": "mer-des-griffes",
           "page": 93,
-          "note": "MDG 12 l.101"
+          "note": "MDG 12 l.103"
         }
       },
       {
@@ -3438,7 +3438,7 @@
         "source": {
           "book": "mer-des-griffes",
           "page": 93,
-          "note": "MDG 12 l.102"
+          "note": "MDG 12 l.104"
         }
       },
       {
@@ -3447,7 +3447,7 @@
         "source": {
           "book": "mer-des-griffes",
           "page": 93,
-          "note": "MDG 12 l.103"
+          "note": "MDG 12 l.105"
         }
       },
       {
@@ -3686,7 +3686,13 @@
       "book": "vents-de-la-magie",
       "page": 44,
       "note": "VDM 03 « AUGURE (INT) »"
-    }
+    },
+    "incompatible": [
+      {
+        "id": "psychometrie",
+        "type": "skill"
+      }
+    ]
   },
   {
     "id": "psychometrie",
@@ -3715,6 +3721,24 @@
     },
     "races": [
       "humain"
+    ],
+    "maison": "Le livre ne chiffre pas l’échange contre un Talent aléatoire : 5 points, le palier haut d’une Compétence d’espèce (LDB 05 l.484) ; valeur maison, MyEdO/game#7842",
+    "carrieresPrealables": [
+      "mystique",
+      "sorcier-de-village",
+      "nonne",
+      "pretre",
+      "devin",
+      "pretre-guerrier",
+      "sorcier-dissident",
+      "sorcier"
+    ],
+    "contreUnTalentAleatoire": 5,
+    "incompatible": [
+      {
+        "id": "augure",
+        "type": "skill"
+      }
     ]
   },
   {

@@ -176,7 +176,7 @@ describe('une fin arrête la partie', () => {
     jouer(o, lever('finie'));
     const save = snapshotSave(o.partie.etat(), DATE);
     expect(typeof lireSave(JSON.stringify(save), null)).not.toBe('string');
-    expect(typeof lireSave(JSON.stringify({ ...save, data: { ...save.data, finAtteinte: 'inconnue' } }), null)).toBe('string');
+    expect(typeof lireSave(JSON.stringify({ ...save, data: { ...save.data, finsAtteintes: { 0: 'inconnue' } } }), null)).toBe('string');
   });
 
   it('le tour qui finit la campagne se rend avec ses rencontres et son journal ; le suivant se refuse', () => {
@@ -215,15 +215,15 @@ describe('une fin à tenue s’arme vraie à chaque relecture depuis sa durée',
   it('complète, elle s’arme à sa date, sauvée et rechargée en chemin comprise', () => {
     const { o, debut } = enTenue();
     jouerLeTourDeCampagne(o, JEU);
-    expect([recap(o), o.partie.etat().finsTenues, gesteDeResoudreLeTour(o.partie.etat()).refus]).toEqual([null, { tenue: debut }, null]);
+    expect([recap(o), o.partie.etat().finsTenues, gesteDeResoudreLeTour(o.partie.etat()).refus]).toEqual([null, { 0: { tenue: debut } }, null]);
     const save = snapshotSave(o.partie.etat(), DATE);
     const rouverte = sauverEtRouvrir(o);
     for (const p of [o, rouverte]) {
       resoudre(p);
-      expect([p.partie.etat().gameTime - debut, p.partie.etat().finsTenues]).toEqual([TENUE, { tenue: debut }]);
+      expect([p.partie.etat().gameTime - debut, p.partie.etat().finsTenues]).toEqual([TENUE, { 0: { tenue: debut } }]);
     }
     expect(recap(o)).toBe('Fin tenue');
-    const aVenir = { ...save, data: { ...save.data, finsTenues: { tenue: save.data.gameTime + 1 } } };
+    const aVenir = { ...save, data: { ...save.data, finsTenues: { 0: { tenue: save.data.gameTime + 1 } } } };
     expect(typeof lireSave(JSON.stringify(aVenir), null)).toBe('string');
   });
 
@@ -235,7 +235,7 @@ describe('une fin à tenue s’arme vraie à chaque relecture depuis sa durée',
     jouer(o, lever('tenue'));
     const reprise = o.partie.etat().gameTime;
     jouerLeTourDeCampagne(o, JEU);
-    expect([recap(o), o.partie.etat().finsTenues]).toEqual([null, { tenue: reprise }]);
+    expect([recap(o), o.partie.etat().finsTenues]).toEqual([null, { 0: { tenue: reprise } }]);
     resoudre(o);
     expect(recap(o)).toBe('Fin tenue');
   });

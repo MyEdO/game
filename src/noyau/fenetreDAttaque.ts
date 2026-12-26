@@ -12,6 +12,7 @@ import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { catalogueDu } from '../engine/catalogueDu';
 import { attackModesFor } from '../engine/combatFeatures/dispatch';
 import { FLOWS, parryWeaponOf, refusDAnnulerLAttaque } from './rollFlowSpecs';
+import { sansSesAcquis } from '../engine/suspension';
 import { composeRollLabel, stepPrecision, type RollLabelRef } from './rollSeam';
 import { oppositionDuCoup, type OppositionEnVue } from './jetsEnVue';
 import { echelleDe, sceneMetresPerTile } from '../geometry/grid';
@@ -35,11 +36,13 @@ import {
   opposantDuCoup,
   paireDeLaDoubleFrappe,
   tirImposeEnAttente,
+  localisationAuPalierOuverte,
+  manoeuvreOfferte,
 } from './combatFlow';
 import { defenseDeMelee } from './combatManeuvers';
 import { defenseDuPilote } from './airVoyageFlow';
 import { quiDefend } from './conduiteDeCoque';
-import { tenuParUnHumain } from './sieges';
+import { agitEnHeros, tenuParUnHumain } from './sieges';
 import { bouclierDuBinomeEnJeu } from './combat/surnombre';
 import { avantageDiffere, coupDApresLElan } from './combat/advantagePool';
 import type { FaitApplique } from '../engine/faits';
@@ -207,6 +210,8 @@ export interface FenetreDAttaque {
   empoigner: BasculeNommee | null;
   /** Le tourbillon, offert avant le jet (`tourbillonOffert`), `null` sinon. DPG 21 l.203 */
   tourbillon: BasculeNommee | null;
+  /** La manœuvre à déclarer avant le jet (`manoeuvreOfferte`), à son nom, `null` sinon. AA 12 l.9, l.28 */
+  manoeuvre: BasculeNommee | null;
   /** Pourquoi aucun jet n'est possible (`refusDeLApercu` : ligne de vue, temps, portée), `null` sinon. */
   bloque: RaisonDuRefus | null;
   /** La ligne de l'attaquant : le jet tombé, ou l'aperçu à jeter ; `null` quand le coup est bloqué ou que le jet
@@ -235,6 +240,8 @@ export interface FenetreDAttaque {
   attente: string | null;
   /** La Localisation du Coup Critique d'un jet forcé, à choisir ; `null` sinon. LDB 17 l.68 */
   critiqueALocaliser: ChoixNomme<HitLocation> | null;
+  /** La Localisation que le palier atteint laisse à l'attaquant (`localisationAuPalierOuverte`), `null` sinon. AA 12 l.13 */
+  localisationAuPalier: ChoixNomme<HitLocation> | null;
   /** Pourquoi l'Annuler d'avant le jet est refusé (`refusDAnnulerLAttaque`), `null` s'il est offert. */
   annulation: RaisonDuRefus | null;
 }
@@ -255,6 +262,7 @@ function refDuNomDuJet(attaquant: Combatant, arme: Weapon | undefined, kind: 'me
  *  EDOC 07 l.314 ; DPG 28 l.23 ; EW 19 l.116 */
 export function defenseAttendueDe(s: Jeu & Partial<CatalogueDeLaPartie>, attaquant: Combatant, cible: Combatant, arme: Weapon, sub?: SubstitutionJetee): (ReturnType<typeof previewDefense> & Pick<AttackResult, 'opposant'>) | undefined {
   const cat = catalogueDu(s);
+  if (arme.manoeuvre?.acquisAdversesSuspendus) cible = sansSesAcquis(cible, arme.manoeuvre); // AA 12 l.30
   const auTir = arme.type === 'distance'
     ? bestRangedDefense(objetDuNarratif(s.campaignNarratif, cat), attaquant, cible, arme, distanceDeLAttaque(s, attaquant, cible, arme, cat),
       true, sceneMetresPerTile(s.scene), bouclierDuBinomeEnJeu(s, cible, cat), cat)
@@ -293,7 +301,7 @@ export function fenetreDAttaque(s: Jeu & Partial<CatalogueDeLaPartie>): FenetreD
   const coup = auJet ? coupAuJet(victime, auJet, arme, attaquant, cat) : null;
   // AA 10 l.169, l.171
   const faits = res && !(pa.siege && pa.center) ? faitsAuJet(s, res, arme, attaquant, victime, pa.grapple, avantageDiffere(pa)) : [];
-  const heros = attaquant.kind === 'heros';
+  const heros = agitEnHeros(s, attaquant);
   // LDB 10 l.767-773
   const deuxArmesPossibles = !res && armeTenue && tenuParUnHumain(s, attaquant.id) && attackModesFor(attaquant, cat).includes('dual-wield') && !!paireDeLaDoubleFrappe(get, attaquant)
     && !pa.cleave && !pa.dualSecond;
@@ -320,6 +328,7 @@ export function fenetreDAttaque(s: Jeu & Partial<CatalogueDeLaPartie>): FenetreD
   const feinte = !res && heros ? feinteDuCoupEnAttente(s) : undefined;
   const impose = !res && heros ? tirImposeEnAttente(s) : undefined;
   const tourbillon = !res && heros ? tourbillonOffert(s) : undefined;
+  const manoeuvre = !res && heros ? manoeuvreOfferte(s) : undefined;
   const annonce = res ? undefined : defenseAttendueDe(s, attaquant, cible, arme, feinte && pa.feinte && !tir ? substitutionJetee(cible, feinte, cat) : undefined);
   const defenseAnnoncee: DefenseAnnoncee | undefined = annonce && { ...annonce, difficulte: difficultyText(annonce.difficulty) };
   const inversion = FLOWS.attaque.reverseAvailable(get) ? { apercu: FLOWS.attaque.reversePreview(get) } : null;
@@ -396,6 +405,7 @@ export function fenetreDAttaque(s: Jeu & Partial<CatalogueDeLaPartie>): FenetreD
     imposerLeDe: impose ? bascule('imposerLeDe', pa.deImpose !== undefined, t('attaque.imposerLeDe.note', { de: String(impose.op.de).padStart(2, '0') })) : null,
     empoigner: empoigne ? bascule('empoigner', !!pa.grapple, pa.grapple ? t('attaque.empoigner.note') : null) : null,
     tourbillon: tourbillon === undefined ? null : bascule('tourbillon', !!pa.tourbillon, t('attaque.tourbillon.note', { prix: tourbillon })),
+    manoeuvre: manoeuvre ? { ...bascule('manoeuvre', !!pa.manoeuvre, t(`attaque.manoeuvre.note.${manoeuvre.def.surLAttaque!.apres}`)), libelle: manoeuvre.def.label } : null,
     bloque,
     jet: res
       ? (res.attackerDetail ? { d: res.attackerDetail } : null)
@@ -435,6 +445,9 @@ export function fenetreDAttaque(s: Jeu & Partial<CatalogueDeLaPartie>): FenetreD
     // LDB 17 l.68 ; #1595 c.6226467544, c.6228496170 R1.
     critiqueALocaliser: res && pa.forcee && coup?.compte.relance
       ? choix('localisationDuCritique', localisationRelanceeDe(res) ?? null, LOCALISATIONS_A_L_ECRAN.map((l) => ({ valeur: l, libelle: locationLabel(l, cible.bodyShape) })))
+      : null,
+    localisationAuPalier: localisationAuPalierOuverte(pa, victime)
+      ? choix('localisationAuPalier', res?.location ?? null, LOCALISATIONS_A_L_ECRAN.map((l) => ({ valeur: l, libelle: locationLabel(l, victime.bodyShape) })))
       : null,
     annulation: refusDAnnulerLAttaque(pa),
   };

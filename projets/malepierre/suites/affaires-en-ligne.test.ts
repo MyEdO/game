@@ -1,0 +1,87 @@
+// @vitest-environment jsdom
+/** Les affaires du tour d'une partie en ligne de Malepierre qui sont à la bande d'un invité (`pagesEnLigne`) : sa bataille
+ *  et sa visite d'un site, confiées ou jouées chez lui, et le Test que le tour doit à un de ses membres. MyEdO/game#5325 */
+import { describe, expect, it } from 'vitest';
+import type { Flow } from '../../../src/data/schemas/defs-scenes/effets';
+import { reglerUnePreference } from '../../../src/hote/preferences';
+import { parseMessage } from '../../../src/hote/coop/protocol';
+import { t } from '../../../src/i18n';
+import { changer, neGarderQue, programmer } from '../../../src/noyau/bandesDeJoueurs.testkit';
+import { livrer, pagesEnLigne, recusAJouer } from '../../../hotes/pions/enLigne.testkit';
+import { demarrer } from '../page';
+import { partie } from '../partie';
+import { ESHIN, IA_EN_LIGNE, MORDHEIM, SIGMAR } from './bandes.testkit';
+
+const { enCite, monde, tenirLesPages } = pagesEnLigne({
+  demarrer, partie, deMarc: MORDHEIM, dAnna: SIGMAR, reduire: (monde, factions) => neGarderQue(monde, { factions, ...IA_EN_LIGNE }),
+});
+
+/** Le quartier gardé voisin du départ du clan Eshin. */
+const QUARTIER = 'La Fosse';
+
+describe('les affaires d’un invité (MyEdO/game#5325)', () => {
+  tenirLesPages();
+
+  /** Anna envoie sa bande au quartier que l'IA garde d'un seul homme, les ordres donnés chez chacun : le tour ouvre sa bataille. */
+  const auCombatDAnna = async () => {
+    const table = await enCite(ESHIN), { marc, anna } = table;
+    changer(monde(), ({ compagnies }) => ({ compagnies: compagnies.map((c) => (c.position?.lieu === IA_EN_LIGNE.garde ? { ...c, reserve: c.reserve.slice(0, 1) } : c)) }));
+    const trajet = anna.tous('.lieu-ouvert [data-id^="trajet/"]').find((e) => e.textContent!.includes(QUARTIER));
+    expect(trajet, anna.dit()).toBeDefined();
+    (trajet!.querySelector<HTMLElement>('button:enabled') ?? trajet!).click();
+    await livrer();
+    await anna.ordonner();
+    await marc.ordonner();
+    await marc.mener();
+    return table;
+  };
+
+  it('l’affaire d’Anna contre une bande de l’IA se joue chez elle, l’hôte à la table, qui l’attend ; elle y fouille ensuite le site gagné, et la semaine suit', async () => {
+    const { relais, marc, anna, membresDeMarc } = await auCombatDAnna();
+    expect([anna.seBat(), marc.seBat(), marc.sieges().map((x) => x[2])]).toEqual([true, false, [t('ecran.table.ordres'), t('ecran.table.affaire')]]);
+    expect(marc.dit()).not.toContain(t('refus.siegeDistant', { sieges: 'Anna' }));
+    const affaires = () => recusAJouer(relais, 1).map((texte) => parseMessage(texte)!).flatMap((m) => (m.kind === 'partie' && m.sorte === 'affaire' ? m.save.data.tourDeCampagne!.rencontres.map((r) => 'visite' in r) : []));
+    expect(affaires(), 'sa bataille').toEqual([false]);
+    for (const nom of membresDeMarc) expect(recusAJouer(relais, 1).some((texte) => texte.includes(nom)), `Anna reçoit ${nom}`).toBe(false);
+    await anna.combattre();
+    expect([affaires(), marc.$('.table-en-ligne') !== null], 'puis sa visite du site, l’hôte à la table').toEqual([[false, true], true]);
+    await marc.mener();
+    await anna.mener();
+    expect([marc, anna].map((j) => j.$('[data-tour]:enabled') !== null), 'la semaine 2 chez chacun').toEqual([true, true]);
+  }, 240_000);
+
+  it('le Test qu’un membre d’Anna doit au tour s’ouvre chez elle ; ses gestes le jouent au monde, et le tour reprend chez l’hôte (MyEdO/game#6356)', async () => {
+    const { relais, marc, anna, membresDAnna } = await enCite();
+    reglerUnePreference(null, 'combat-cadence', 'manuel');
+    await anna.ordonner();
+    const lever = (flag: string): Flow => ({ kind: 'effet', effet: { type: 'setFlag', flag, value: true } });
+    programmer(monde(), SIGMAR, { kind: 'test', test: { characteristic: 'force-mentale', difficulty: 'intermediaire' }, reussite: lever('tenu'), echec: lever('cede') });
+    await marc.ordonner();
+    await marc.mener();
+    expect(marc.titre(), 'l’hôte à la table').toBe(t('ecran.table.semaine', { n: 1 }));
+    const sortes = () => recusAJouer(relais, 1).map((texte) => parseMessage(texte)!).flatMap((m) => (m.kind === 'partie' ? [m.sorte] : []));
+    expect(sortes().slice(-1)).toEqual(['jet']);
+    expect(anna.$('.table-en-ligne'), 'sa fenêtre à l’écran').toBeNull();
+    expect(membresDAnna.some((nom) => anna.dit().includes(nom)), anna.dit()).toBe(true);
+    for (let n = 0; n < 2; n++) anna.$('.vue [data-jeu*="jetLancer"]:enabled')!.click();
+    await livrer();
+    expect(relais.recu[0].filter((texte) => parseMessage(texte)!.kind === 'intent'), 'un double clic ne part qu’une fois').toHaveLength(1);
+    await anna.mener();
+    for (let n = 0; n < 20 && !marc.$('[data-tour]:enabled'); n++) {
+      await marc.mener();
+      await anna.mener();
+    }
+    expect([marc, anna].map((j) => j.$('[data-tour]:enabled') !== null), 'la semaine 2 chez chacun').toEqual([true, true]);
+  }, 240_000);
+
+  it('Anna partie en pleine bataille, l’hôte confie sa bande : l’affaire se joue aux dés du monde, et la semaine suit', async () => {
+    const { relais, marc, anna } = await auCombatDAnna();
+    expect(anna.seBat(), 'prémisse').toBe(true);
+    anna.fermer();
+    relais.couper(1);
+    await livrer();
+    await marc.presser(t('ecran.table.confier', { nom: 'Anna' }));
+    await marc.mener();
+    expect([marc.seBat(), marc.$('[data-tour]:enabled') !== null]).toEqual([false, true]);
+  }, 300_000);
+});

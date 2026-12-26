@@ -30,12 +30,13 @@ import {
   withCareer,
   withSpecies,
 } from '../../../src/noyau';
-import { COND, pionsPortes } from '../../../src/engine/conditions';
+import { COND, isOutOfAction, pionsPortes } from '../../../src/engine/conditions';
 import { BANDAGES } from '../../../src/engine/healing';
-import { compagnieParId, effectifDeLaCompagnie, membresDebout, placeDuHeros, positionDuGroupe } from '../../../src/noyau/compagnies';
+import { compagnieParId, effectifDeLaCompagnie, membresDebout, placeDuHeros, positionDuGroupe, reserveDuHeros } from '../../../src/noyau/compagnies';
 import { contratsOuverts } from '../../../src/noyau/lieuFlow';
 import { cheminVers } from '../../../src/noyau/tourDeCampagne';
 import { placesOffertes } from '../../../src/noyau/creation/engagement';
+import { griefsDuMonde } from '../../../src/noyau/griefs';
 import { catalogueDeLaPartie } from '../../../src/hote/contenu';
 import type { Geste } from '../../../src/hote/geste';
 import { RATION } from '../colons';
@@ -44,10 +45,12 @@ import { contenu, partie } from '../skeggi';
 const [campagne] = contenu.campagnes;
 const CATALOGUE = catalogueDeLaPartie(contenu.scenarios);
 const [PLAYA, STOCKADE, PAHUAX] = ['playa', 'stockade', 'pahuax'];
+/** Où il quitte son employeur, sa prise en poche, avant que la cité-temple ne la reprenne à la compagnie : le campement du bout de la piste, sinon la Playa. */
+const ESCALES = ['cast-away', PLAYA];
 const EMPLOYEUR = 'defricheurs-du-cap';
 /** Le contrat que la prise faite à la cité-temple ouvre au Stockade. */
 const CONTRAT = 'garde';
-const AMBITION = { id: 'tresor-de-pahuax', etape: 'site-atteint' };
+const AMBITION = { id: 'percer-le-secret', etape: 'percer-le-secret-site-atteint' };
 /** Ce qu'il emporte : de quoi manger, s'abriter et se faire panser jusqu'au retour. */
 const PAQUETAGE = [[RATION, 12], ['tente', 1], [BANDAGES, 6], ['cataplasme-de-guerison', 3]].map(([id, n]) => ({ ref: { id }, n }));
 /** Ses règles : le voyage sans Étapes, dont les hasards ont leurs suites et tuent un voyageur seul à presque toute graine. */
@@ -57,7 +60,7 @@ const PREMIERE = 2;
 const GRAINES = 10;
 const TOURS = 16;
 /** Les expéditions qu'il suit au plus, et l'Exténuation où il rentre : une défense manquée en coûte un pion et un jour. */
-const EXPEDITIONS = 3;
+const EXPEDITIONS = 6;
 const EXTENUATION = 3;
 
 /** Le brouillon d'un pilleur de tombes de la partie, sous son édition et d'une espèce qui l'offre, levé d'une partie à part. */
@@ -113,23 +116,39 @@ function jouerLaTranche(graine: number, brouillon: ReturnType<typeof brouillonDu
 
     const ouverts = (fouilles: ReturnType<typeof poursuitesEnVue>) => fouilles.flatMap((f) => f.gestes)
       .filter(({ geste, refus }) => !refus && !refusDuSiege(etat(), { type: geste.verbe, args: geste.args }));
-    const fouillesDuPilleur = () => (contrat() || pionsPortes(placeDuHeros(etat(), h)!.heros, COND.extenue) >= EXTENUATION ? [] : siteEnVue(etat())?.fouilles ?? []);
-    for (let visites = 0; !visites || !contrat(); visites++) {
-      if (visites === EXPEDITIONS) throw new Error('aucun contrat né de l’expédition');
-      for (let n = 0; n < TOURS && !r.affaire; n++) tour();
-      if (!r.affaire || !('visite' in r.affaire)) throw new Error('aucune visite');
-      expect(r.affaire.visite).toBe(PAHUAX);
+    /** Il porte lui-même un objet pris à la cité-temple : le contrat que la prise ouvre tient tant qu'il le garde. */
+    const butin = () => griefsDuMonde(etat()).some((g) => g.porteur === h);
+    const fouillesDuPilleur = () => (butin() || pionsPortes(placeDuHeros(etat(), h)!.heros, COND.extenue) >= EXTENUATION ? [] : siteEnVue(etat())?.fouilles ?? []);
+    /** Le pilleur de nouveau à son compte : les siens sont morts ou l'ont laissé. */
+    const seul = () => etat().compagnieDuGroupe !== employeur && reserveDuHeros(etat(), h)?.compagnie !== employeur && !(r.affaire && 'visite' in r.affaire);
+    const debout = () => { const { heros } = placeDuHeros(etat(), h)!; return !isOutOfAction(heros, etat().catalogue); };
+    /** La visite ouverte, jouée et rendue ; à Pahuax (`ici`), il y fouille. */
+    const visiter = (ici: boolean) => {
       jouer('entrerAuSite');
       for (;;) {
-        const [suite] = ouverts([...poursuitesEnVue(etat()), ...fouillesDuPilleur()]);
+        const [suite] = ouverts([...poursuitesEnVue(etat()), ...(ici ? fouillesDuPilleur() : [])]);
         if (!suite) break;
         jouer(suite.geste.verbe, ...suite.geste.args);
       }
       jouer('quitterLeSite');
       jouer(RENDRE_LA_VISITE);
+    };
+    for (let visites = 0, aPahuax = false; !aPahuax || !butin(); visites++) {
+      if (visites === EXPEDITIONS) throw new Error('aucun butin de l’expédition');
+      for (let n = 0; n < TOURS && !r.affaire && !seul(); n++) tour();
+      if (seul()) break;
+      if (!r.affaire || !('visite' in r.affaire)) throw new Error('aucune visite');
+      const ici = r.affaire.visite === PAHUAX;
+      aPahuax ||= ici;
+      visiter(ici);
     }
-    for (let n = 0; n < TOURS && compagnieParId(etat(), employeur)?.position?.lieu !== PLAYA; n++) tour();
-    jouer('changerDeCompagnie', h, etat().compagnieDuGroupe);
+    if (!seul()) {
+      for (let n = 0; n < TOURS && !seul() && !(debout() && ESCALES.includes(compagnieParId(etat(), employeur)?.position?.lieu ?? '')); n++) {
+        if (r.affaire && 'visite' in r.affaire) visiter(r.affaire.visite === PAHUAX);
+        else tour();
+      }
+      if (!seul()) jouer('changerDeCompagnie', h, etat().compagnieDuGroupe);
+    }
     for (let n = 0; n < TOURS && !membresDebout(etat(), etat().compagnieDuGroupe).length; n++) tour();
     allerA(STOCKADE);
     const offert = contrat();

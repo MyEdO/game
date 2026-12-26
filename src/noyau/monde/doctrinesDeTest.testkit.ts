@@ -8,7 +8,7 @@ import { idDeFixture } from '../../data/idDeFixture.testkit';
 
 /** Les poids d'une fixture qui n'en dévie aucun. */
 export const POIDS_DE_TEST: PoidsDeDoctrine = {
-  damageDealt: 1, threat: 1, killSecure: 12, overkill: 100, flankRear: 4, coverGain: 3, preferredRange: 5, approachDist: 0.2, dangerAvoid: 0.5, cohesion: 1.5,
+  damageDealt: 1, threat: 1, killSecure: 12, overkill: 100, flankRear: 4, coverGain: 3, preferredRange: 5, approachDist: 0.2, dangerAvoid: 0.5, cohesion: 1.5, objectif: 3,
 };
 
 /** La doctrine de fixture `nom` : `POIDS_DE_TEST` déviés par `poids`, et son seuil de repli s'il est donné. */

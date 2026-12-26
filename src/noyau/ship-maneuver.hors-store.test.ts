@@ -166,14 +166,14 @@ describe('Test de Manœuvre du barreur seul (MDG 13 l.115-119)', () => {
     expect(coque().pos!.y).toBeLessThan(5);
   });
 
-  // MSRC 07 l.176 ; MDG 12 l.89
+  // MSRC 07 l.176 ; MDG 12 l.91
   it('la même barge manœuvre avec M8 sur le fleuve et M3 en mer', () => {
     const barge = { ...ship(), creatureId: 'barge-fluviale' };
     expect(derive(barge, 0, 'fluvial').movement).toBe(progressionMovement(8, derive(barge, 0, 'fluvial').dr));
     expect(derive(barge, 0).movement).toBe(progressionMovement(3, derive(barge, 0).dr));
   });
 
-  // MSRC 07 l.176 ; MDG 12 l.89
+  // MSRC 07 l.176 ; MDG 12 l.91
   it('le milieu est celui du voyage en cours : la barge parcourt moins en mer que sur le fleuve', () => {
     const barge = () => ({ ...ship(), creatureId: 'barge-fluviale', pos: { x: 5, y: 20 } });
     const equipage = () => ({ ...helmsman(), pos: { x: 5, y: 20 }, skills: [{ id: 'voile', spec: 'chaland', characteristic: 'agilite' as const, advances: 40 }] });
@@ -193,11 +193,11 @@ describe('Test de Manœuvre du barreur seul (MDG 13 l.115-119)', () => {
     expect(fleuve - (20 - coque().pos!.y)).toBe(5);
   });
 
-  it('« Peu maniable » : −1 DR par niveau, cumulé au Man de la colonne (MDG 12 l.173)', () => {
+  it('« Peu maniable » : −1 DR par niveau, cumulé au Man de la colonne (MDG 12 l.175)', () => {
     expect(derive({ ...ship(), creatureId: 'cogue' }, 3).dr).toBe(1);
   });
 
-  it('« Lissage » : M +1, DR inchangé (MDG 12 l.293)', () => {
+  it('« Lissage » : M +1, DR inchangé (MDG 12 l.295)', () => {
     const lisse = derive({ ...ship(), upgrades: [{ id: 'lissage' }] as NavalTraitRef[] }, 0);
     expect(lisse.dr).toBe(derive(ship(), 0).dr);
     expect(lisse.movement).toBe(derive(ship(), 0).movement + 1);
@@ -211,7 +211,7 @@ describe('Test de Manœuvre du barreur seul (MDG 13 l.115-119)', () => {
     expect(derive({ ...ship(), upgrades: [{ id: 'greement-de-course' }] as NavalTraitRef[] }, 0).dr).toBe(derive(ship(), 0).dr - 1);
   });
 
-  it('pièces massées sur un bord (poids > 50 % de la Contenance) : −2 M, −2 Man, −2 DR de Navigation (MDG 12 l.432-433)', () => {
+  it('pièces massées sur un bord (poids > 50 % de la Contenance) : −2 M, −2 Man, −2 DR de Navigation (MDG 12 l.434-435)', () => {
     const postes = [{ side: 'tribord', item: { enc: 100000 }, crewIds: [] } as unknown as ShipPoste];
     const lourd = derive({ ...ship(), postes }, 0);
     expect(lourd.dr).toBe(derive(ship(), 0).dr - 4);
@@ -251,7 +251,7 @@ describe('Test de Manœuvre du barreur seul (MDG 13 l.115-119)', () => {
     }
   });
 
-  it('barre sans jet sur un esquif (Man +1) : la Progression au DR de l’échec sans jet, sans Man (MDG 12 l.50 ; MDG 13 l.68-75, l.119)', () => {
+  it('barre sans jet sur un esquif (Man +1) : la Progression au DR de l’échec sans jet, sans Man (MDG 12 l.52 ; MDG 13 l.68-75, l.119)', () => {
     const esquif = { ...ship(), creatureId: 'esquif', crewIds: [] };
     const { baseM, manoeuvre } = shipManeuverParams(esquif, 'maritime', banc.getState().catalogue);
     expect(manoeuvre).toBeGreaterThan(0);

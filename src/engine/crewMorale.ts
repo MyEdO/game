@@ -234,8 +234,9 @@ export function ajouterAuRoster(
 }
 
 /** Barème d'embauche du rôle : celui de son profil du bestiaire (`embauche`). MDG 14 l.293-302 #216 */
-export function soldeDuRole(role: CrewRoleData, cat: Catalogue = catalogueDuProcessus()): EntreeDuDataset<'creatures'>['embauche'] {
-  return entreeDe('creatures', role.profil.id, cat)?.embauche;
+export function soldeDuRole(role: CrewRoleData, cat: Catalogue = catalogueDuProcessus()): Extract<EntreeDuDataset<'creatures'>['embauche'], { daily: unknown }> | undefined {
+  const embauche = entreeDe('creatures', role.profil.id, cat)?.embauche;
+  return embauche && 'daily' in embauche ? embauche : undefined;
 }
 
 /** Solde HEBDOMADAIRE due par un roster salarié (Σ count × coût hebdomadaire du rôle), en sous de
@@ -282,7 +283,7 @@ export function crewTestModOf(c: Combatant): number {
 }
 
 /** `ref` est-elle la Compétence d'une propulsion à équipage du catalogue, Spécialisation comprise quand la propulsion la fixe ?
- *  MDG 13 l.17-19 ; MDG 12 l.311. PUR. */
+ *  MDG 13 l.17-19 ; MDG 12 l.313. PUR. */
 export const estCompetenceDePropulsion = (ref: RefDesignee, cat: Catalogue = catalogueDuProcessus()): boolean =>
   collectionDuCatalogue('propulsions', cat).some((p) => !p.station && refCouvre(p.competence, ref));
 

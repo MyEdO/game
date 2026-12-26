@@ -18,7 +18,7 @@ beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(SANS_DEROUTE
  * Calme réussi à la fin du Round. » 100 % DONNÉE (talents.json : effet `onRoundEnd` OPT-IN à nœud
  * `test`, gate `has psych frenesie` ; succès → endPsych + Exténué — LDB 21 : « Dès que votre Frénésie
  * s'achève, vous gagnez l'État Exténué »). Héros MANUEL → étape de CHOIX de fin de Round (« pouvez »,
- * skippable) qui pousse le Test de Calme influençable ; IA/auto → JAMAIS exercé (sa sortie rationnelle
+ * skippable) qui pousse le Test de Calme influençable ; IA ou cadence Auto → JAMAIS exercé (sa sortie rationnelle
  * — plus d'ennemi en vue — est déjà l'effet auto de psychology.json, onTurnStart).
  */
 describe('Contrôle de la Frénésie (LDB 10 l.251-255) — fin de Round, opt-in', () => {
@@ -53,6 +53,10 @@ describe('Contrôle de la Frénésie (LDB 10 l.251-255) — fin de Round, opt-in
     expect(steps[0].kind).toBe('choixDeclenche');
     expect(steps[0].defaultChoice).toBe('non');
     expect(steps[0].label).toContain('Contrôle de la Frénésie');
+    expect(steps[0].options?.map((o) => [o.key, o.detail]), 'le Oui dit son Test, le Renoncer n’engage rien').toEqual([
+      ['oui', "Test de Calme Intermédiaire (+0). Réussi : n'est plus sous l'effet de Frénésie ; gagne l'État *Exténué*. Raté : rien."],
+      ['non', undefined],
+    ]);
   });
 
   it('héros SANS le talent → aucune étape (la mécanique vient de la donnée du talent)', () => {

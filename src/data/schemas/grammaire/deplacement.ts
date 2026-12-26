@@ -1,5 +1,5 @@
 /** Les nœuds d'un déplacement : la voie d'un véhicule, ses propulsions, le paysage d'une voie, ce qu'une propulsion apporte et force.
- *  MDG 12 l.311 ; MDG 13 l.9, l.95-107 ; MSRC 07 l.172-182 ; MSRC 12 l.255 */
+ *  MDG 12 l.313 ; MDG 13 l.9, l.95-107 ; MSRC 07 l.172-182 ; MSRC 12 l.255 */
 import { z } from 'zod';
 import { COUCHES_DE_PAYSAGE } from '../paysages';
 import { structureDuDomaine } from './interne/domaine';
@@ -107,7 +107,7 @@ export const posteDeSerieSchema = structureDuDomaine(nommerChamps(z.strictObject
   nombre: z.number().int().min(1),
 }), { ...metaDesChamps(pieceMonteeSchema, { exigees: true }), nombre: { label: 'nombre' } }), { raison: 'les pièces de conception, qu’un seul document porte : le véhicule est seul à avoir des bords à armer', ticket: 7494 });
 
-/** La propulsion qu'une Amélioration ajoute au bateau. MDG 12 l.311 ; MSRC 12 l.255 */
+/** La propulsion qu'une Amélioration ajoute au bateau. MDG 12 l.313 ; MSRC 12 l.255 */
 export const propulsionApporteeSchema = structureDuDomaine(nommerChamps(z.strictObject({
   propulsion: ref('propulsion'),
   m: recordDIds('voieDeDeplacement', z.number().positive()).optional(),
@@ -142,7 +142,7 @@ const refuserLaSpecDeLaPropulsion = raffinementDeCatalogue<{ propulsion: { id: s
 });
 
 /** Profil d'une propulsion : son entrée, Mouvement, équipage minimum et la Spécialisation que le bateau fixe à sa
- *  Compétence (MDG 12 l.41, l.114-133 ; MDG 13 l.18 ; LDB 09 l.571), le facteur de sa pointe de vitesse (DPG 29 l.58), le carburant qu'elle brûle — déclaré ICI une fois : `ship-construction` (tableau
+ *  Compétence (MDG 12 l.43, l.116-135 ; MDG 13 l.18 ; LDB 09 l.571), le facteur de sa pointe de vitesse (DPG 29 l.58), le carburant qu'elle brûle — déclaré ICI une fois : `ship-construction` (tableau
  *  standard) et `vehicles` le lisent. */
 export const profilDePropulsionSchema = nommerChamps(
   z.strictObject({ propulsion: ref('propulsion'), m: z.number(), crew: z.number(), spec: z.string().min(1).optional(), pointe: z.number().int().min(2).optional(), carburant: carburantSchema.optional() }).check(refuserLaSpecDeLaPropulsion), {
@@ -175,7 +175,7 @@ export const profilDeTractionSchema = structureDuDomaine(nommerChamps(
 }), { raison: 'l’attelage d’un véhicule : seul le véhicule déclare les bêtes qui le tirent', ticket: 7491 });
 
 /** Le barème de surcharge des navires d'une procédure de voie, lu par `cargoOverload` : ses paliers en % de la Contenance,
- *  franchis au-delà de leur seuil, ou dès lui sous `seuilInclus`. MDG 12 l.68-77 ; EER 014 l.37 */
+ *  franchis au-delà de leur seuil, ou dès lui sous `seuilInclus`. MDG 12 l.70-79 ; EER 014 l.37 */
 export const baremeDeSurchargeSchema = nommerChamps(z.strictObject({
   pctPlafond: z.number(),
   seuilInclus: z.boolean(),
@@ -307,7 +307,7 @@ export const rythmeForceSchema = structureDuDomaine(nommerChamps(z.strictObject(
   difficulty: { label: 'Difficulté' },
 }), { raison: 'les paliers du rythme forcé d’une propulsion', ticket: 7491 });
 
-/** Le moteur d'une propulsion : la localisation dont les Critiques sont ses pannes, et la Compétence de son mécanicien. MDG 12 l.311-352 ;
+/** Le moteur d'une propulsion : la localisation dont les Critiques sont ses pannes, et la Compétence de son mécanicien. MDG 12 l.313-354 ;
  *  MSRC 12 l.255-265 ; DPG 28 l.27 */
 export const moteurDePropulsionSchema = structureDuDomaine(
   ref('localisationDeCoque', { competence: nommerNoeud(refOuSpec('skill'), { nom: 'Compétence du mécanicien' }) }),

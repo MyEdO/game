@@ -16,7 +16,6 @@ import { evalCondition } from './flowCore';
 import { groupsFor } from './groups';
 import { attacherLaMutation, emptyArmour } from './items';
 import { tablesDeCiblesDe } from './corruption';
-import type { Applique } from './faits';
 import { ciblesTombees } from './faitsDOp';
 import { applyOps, type GameOp } from './ops';
 import { tableOuverte } from './tables';
@@ -94,16 +93,17 @@ export function priseDeLOption({ id, rangee: rang, mutation }: ReferenceDOption,
 export const referenceDeLaPrise = ({ option, rangee, mutation }: PriseDOption): ReferenceDOption => ({ id: option.id, rangee: rangee.id, ...(mutation && { mutation }) });
 
 /** Applique `ops` de `option` à `hero` ; un `rollMutation` y attache la mutation tombée `mutation`, rien sans elle. */
-function poser(hero: Combatant, option: OptionDeCreation, ops: readonly GameOp[], mutation: string | undefined, idNeuf: FabriqueDId, cat: Catalogue): Applique {
-  return ops.flatMap((op) => {
-    if (op.op !== 'rollMutation') return applyOps(hero, [op], { idNeuf, auteurId: null, catalogue: cat, label: option.label, source: { kind: 'optionDeCreation', id: option.id } });
-    if (!mutation) return [];
-    const a: Applique = [];
+function poser(hero: Combatant, option: OptionDeCreation, ops: readonly GameOp[], mutation: string | undefined, idNeuf: FabriqueDId, cat: Catalogue): void {
+  for (const op of ops) {
+    if (op.op !== 'rollMutation') {
+      applyOps(hero, [op], { idNeuf, auteurId: null, catalogue: cat, label: option.label, source: { kind: 'optionDeCreation', id: option.id } });
+      continue;
+    }
+    if (!mutation) continue;
     const m = garanti(mutationById(mutation, cat), mutation, 'mutation de l’option');
     const cibles = ciblesTombees(tablesDeCiblesDe(m), (champ) => garanti<number>(undefined, champ, 'cible de la mutation de l’option'), cat);
-    attacherLaMutation(hero, { ...m, ...(op.horsCompte && { horsCompte: op.horsCompte }) }, cibles, a, cat);
-    return a;
-  });
+    attacherLaMutation(hero, { ...m, ...(op.horsCompte && { horsCompte: op.horsCompte }) }, cibles, null, cat);
+  }
 }
 
 /** Les ops d'une rangée que l'assemblage du héros n'a pas jouées (`appliquerLesOpsDeNaissance`). */

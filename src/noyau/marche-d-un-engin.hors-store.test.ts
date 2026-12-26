@@ -30,6 +30,7 @@ import { serveAtPoste } from './monde/shipPostes';
 import { franchirLeRound, jouerLeTourDeLIA, lancerLeRoundDu, ouvrirLeTourSuivant } from './ouvertureDuTour.testkit';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 import { capEnCombat } from './planDeNavire';
+import { PASSE } from './laissezPasser.testkit';
 
 const SOURCE = { book: 'livre-de-base', page: 1 };
 const VAPEUR = 'points-de-vapeur';
@@ -307,7 +308,7 @@ describe('la machine mène son engin (EW 18 l.31-35)', () => {
   it('elle garde le prix de la pièce prête et servie', () => {
     const PIECE = { pieces: [{ engin: 'canon-de-test', prix: 4 }], gens: [homme('canonnier', 5, 10, 'tir')] };
     lancer(5, MACHINE(PIECE));
-    serveAtPoste(lu('canonnier'), lu('char').postes![0], g().battle!.combatants, cat());
+    serveAtPoste(PASSE, lu('canonnier'), lu('char').postes![0], g().battle!.combatants, cat());
     lu('h0').station = undefined;
     lu('h0').pos = { x: 30, y: 10 };
     lesDesA(5, 35, () => { jouerLeTourDeLIA(banc, 'h0', 'pilote'); draineCascade(banc.getState); });

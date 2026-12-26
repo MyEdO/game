@@ -21,6 +21,7 @@ import { testScene } from '../scenes/test-fixture';
 import { avanceEtapeCascade, poseSurDeNonTombe } from './cascade.testkit';
 import { blessuresSurLeProfil, blessuresDeBase, FICHE_DE_TEST } from '../engine/combattantDeTest.testkit';
 import { MANQUE_DE_TEST, TOUCHE_DE_TEST } from '../engine/journal.testkit';
+import { PASSE } from './laissezPasser.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -89,7 +90,7 @@ const alliesPool = (): number => G().battle!.advantagePools!.allies;
 const cur = (id: string): Combatant => G().battle!.combatants.find((c) => c.id === id)!;
 const draine = (): void => { for (let k = 0; k < 20 && G().pendingCascade; k++) avanceEtapeCascade(G, poseSurDeNonTombe(1), () => 'subir'); };
 const coup = (res: AttackResult, reaction: ReactionDeBouclier, suite: Record<string, unknown> = {}) =>
-  applyAttackResult(G, S, cur('a1'), cur('d1'), SWORD, res, { suite: { enchainement: { mode: 'aucun' }, reaction, ...suite } });
+  applyAttackResult(G, S, cur('a1'), cur('d1'), SWORD, res, { suite: { passe: PASSE, enchainement: { mode: 'aucun' }, reaction, ...suite } });
 
 describe('Porte-bouclier — réaction à coût d’Avantages (AA 13 l.84)', () => {
   beforeEach(() => { reglerLaPartie('combat-aa-avantage-groupe', true); });
@@ -192,14 +193,14 @@ describe('Porte-bouclier — réaction à coût d’Avantages (AA 13 l.84)', () 
 
   it('B8 — PNJ Porte-bouclier, défense gagnée : l’IA déclare les Dégâts, la frappe part (AA 13 l.84)', () => {
     setup({ reserve: 3, pnj: true });
-    applyAttackResult(G, S, cur('a1'), cur('d1'), SWORD, defenseGagnee(), { suite: { enchainement: { mode: 'aucun' } } }); draine();
+    applyAttackResult(G, S, cur('a1'), cur('d1'), SWORD, defenseGagnee(), { suite: { passe: PASSE, enchainement: { mode: 'aucun' } } }); draine();
     expect(cur('a1').wounds.current).toBe(15);
     expect(cur('d1').usedShieldReactionRound).toBe(true);
   });
 
   it('B8 — héros surfacé, réaction non déclarée : aucune frappe', () => {
     setup({ reserve: 3 });
-    applyAttackResult(G, S, cur('a1'), cur('d1'), SWORD, defenseGagnee(), { suite: { enchainement: { mode: 'aucun' } } }); draine();
+    applyAttackResult(G, S, cur('a1'), cur('d1'), SWORD, defenseGagnee(), { suite: { passe: PASSE, enchainement: { mode: 'aucun' } } }); draine();
     expect(cur('a1').wounds.current).toBe(20);
   });
 });

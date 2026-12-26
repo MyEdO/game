@@ -50,7 +50,7 @@ export const setLocale = (l: Locale): void => { locale = l; };
  *  intact si `x` est absent, un nombre écrit à la virgule ; le point du patron tombe après une valeur qui finit sa phrase
  *  (« ma pinte ! »). Pur (testable seul). */
 export function interpolate(pattern: string, params?: Record<string, string | number>): string {
-  return params ? pattern.replace(/(?:(^|[^\p{L}])(à|À|de|De) )?\{(\w+)\}(\.(?!\.))?/gu, (_, avant: string | undefined, preposition: string | undefined, k: string, point = '') => {
+  return params ? pattern.replace(/(?:(^|[^\p{L}])(à|À|de|De|pour|vers) )?\{(\w+)\}(\.(?!\.))?/gu, (_, avant: string | undefined, preposition: string | undefined, k: string, point = '') => {
     const recu = params[k];
     const valeur = recu == null ? `{${k}}` : typeof recu === 'number' ? String(recu).replace('.', ',') : recu;
     return (preposition ? `${avant}${contracter(preposition as Preposition, valeur)}` : valeur) + (/[.!?…]$/.test(valeur) ? '' : point);
@@ -66,13 +66,14 @@ export function accorder(phrase: string): string {
   });
 }
 
-type Preposition = 'à' | 'À' | 'de' | 'De';
+type Preposition = 'à' | 'À' | 'de' | 'De' | 'pour' | 'vers';
 const CONTRACTEES: Record<Preposition, Record<'Le' | 'Les', string>> = {
   'à': { Le: 'au', Les: 'aux' }, 'À': { Le: 'Au', Les: 'Aux' }, de: { Le: 'du', Les: 'des' }, De: { Le: 'Du', Les: 'Des' },
+  pour: { Le: 'pour le', Les: 'pour les' }, vers: { Le: 'vers le', Les: 'vers les' },
 };
 const VOYELLE_EN_TETE = /^(?!onze)[aeiouyàâäéèêëîïôöûùüœæ]/i;
 /** `preposition` devant le nom `nom`, contractée avec l'article « Le » ou « Les » en tête de `nom` (« au Stockade »,
- *  « du Cast Away »), élidée devant une voyelle (« d’Altdorf ») ; « à La Playa » garde les siens. MyEdO/game#7525 */
+ *  « du Cast Away »), élidée devant une voyelle (« d’Altdorf »), son article en minuscule après « pour » et « vers » ; « à La Playa » garde les siens. MyEdO/game#7525 */
 export function contracter(preposition: Preposition, nom: string): string {
   const article = /^(Les?) /.exec(nom)?.[1] as 'Le' | 'Les' | undefined;
   if ((preposition === 'de' || preposition === 'De') && VOYELLE_EN_TETE.test(nom)) return `${preposition[0]}’${nom}`;

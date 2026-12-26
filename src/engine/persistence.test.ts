@@ -46,7 +46,7 @@ describe('persistence — classement RAW des États', () => {
   });
   it('PARITÉ : les États déclarés persistants dans `etats.json` sont EXACTEMENT ceux du classement RAW', () => {
     // Le catalogue brut inclut Besmirched, conservé jusqu’au nettoyage (CRB 042 l.47-49), et Paniqué (EER 084 l.77-85).
-    // Les États d'une coque : MDG 13 l.651, l.670-676 ; MSRC 07 l.72-105 ; de son moteur : MDG 12 l.324-349 ; MSRC 12 l.255-264 ; de ses bêtes : TOS 24 l.11 ; d'un véhicule : EDOC 07 l.280, l.343 ; d'un engin à vapeur : EW 17 l.20-36 ; EW 19 l.122, l.131.
+    // Les États d'une coque : MDG 13 l.651, l.670-676 ; MSRC 07 l.72-105 ; de son moteur : MDG 12 l.326-351 ; MSRC 12 l.255-264 ; de ses bêtes : TOS 24 l.11 ; d'un véhicule : EDOC 07 l.280, l.343 ; d'un engin à vapeur : EW 17 l.20-36 ; EW 19 l.122, l.131.
     const declares = collectionDuCatalogue('etats', cat).filter((e) => e.persistsAfterCombat).map((e) => e.id).sort();
     expect(declares).toEqual([
       'besmirched', 'brise', 'carreau-de-harponneur', 'empoisonne', 'en-flammes', 'extenue', 'harpon-barbele', 'hemorragique', 'inconscient', 'munition-logee', 'panique',

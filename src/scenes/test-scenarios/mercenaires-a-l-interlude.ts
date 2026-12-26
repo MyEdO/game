@@ -21,7 +21,7 @@ const aider = (id: string, label: string, brass: number, carriere: string, aide:
 });
 
 /**
- * « Mercenaires à l'interlude » (MyEdO/game#7489) : un Charlatan (Bronze 5) mène *Observer une cible* ou y aide ; un
+ * « Mercenaires à l'interlude » (MyEdO/game#7489) : un Charlatan (Bronze 5) mène *Observer une cible* contre un marchand attablé ou y aide ; un
  * Coureur (Bronze 3) mène *Dernières nouvelles* ou aide à *Réputation*. La sortie de la taverne ouvre l'interlude.
  * LDB 75 l.5 ; LDB 23 l.199-234
  */
@@ -37,8 +37,8 @@ const construireTaverne = (cat: Catalogue): Scene => buildScene({
     {
       id: 'charlatan', kind: 'personnage', creature: { id: 'humain' }, label: 'Lothar Brandt', pos: { x: 5, y: 3 }, appearance: { species: 'humains-reiklander' },
       usable: { actions: [
-        mener('mener-observer', 'Faire observer une cible', 15, {
-          activite: { id: 'observer-une-cible' }, executant: { profil: { id: 'humain' }, carriere: { id: 'charlatan' }, niveau: 2 },
+        mener('mener-observer', 'Faire observer Ewald Krieger', 15, {
+          activite: { id: 'observer-une-cible' }, cible: { personne: { scene: { id: 'test-mercenaires-a-l-interlude' }, entite: { id: 'marchand' } } }, executant: { profil: { id: 'humain' }, carriere: { id: 'charlatan' }, niveau: 2 },
           revers: { kind: 'si', condition: { kind: 'maladresse' }, alors: flowFromEffects([
             { type: 'setFlag', flag: 'cible-avertie' },
             { type: 'journal', desc: 'Lothar s’est fait prendre : la cible sait qu’on la surveille, et pour qui.' },
@@ -46,6 +46,9 @@ const construireTaverne = (cat: Catalogue): Scene => buildScene({
         }),
         aider('aider-observer', 'Se faire aider à observer une cible', 5, 'charlatan', { op: 'modificateurDActivite', activites: ['observer-une-cible'], mod: 20, uneFois: true }),
       ] },
+    },
+    {
+      id: 'marchand', kind: 'personnage', creature: { id: 'humain' }, label: 'Ewald Krieger', pos: { x: 7, y: 6 }, appearance: { species: 'humains-reiklander' },
     },
     {
       id: 'coureur', kind: 'personnage', creature: { id: 'humain' }, label: 'Greta Vogel', pos: { x: 5, y: 5 }, appearance: { species: 'humains-reiklander' },

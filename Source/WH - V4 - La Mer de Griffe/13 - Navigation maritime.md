@@ -27,7 +27,7 @@ Quand elles indiquent qu'un Test de Navigation est nécessaire, les présentes r
 
 **La Mer des Griffes** parle surtout des bateaux manœuvrés par les marins de l'Empire ou les maraudeurs des tribus norses. Ces matelots comptent généralement sur des avirons ou sur des voiles pour faire avancer leur vaisseau. Mais le monde compte d'autres navigateurs qui utilisent d'autres formes de propulsion.
 
-| Forme de propulsion | Les Tests de Navigation<br>à…<br>font<br>app<br>el                              |  |  |
+| Forme de propulsion | Les Tests de Navigation<br>font appel à…                              |  |  |
 |---------------------|---------------------------------------------------------------------------------|--|--|
 | Propulsion à vapeur | Métier (Ingénieur)                                                              |  |  |
 | Bête captive        | Dressage                                                                        |  |  |
@@ -151,7 +151,7 @@ Les Salissures peuvent être retirées des petits navires en utilisant les Comp�
 
 | SALISSURES |                                                                                |                                                                          |                      |  |
 |------------|--------------------------------------------------------------------------------|--------------------------------------------------------------------------|----------------------|--|
-| Niveau     | Description                                                                    | Eff<br>ets                                                               | Réparation           |  |
+| Niveau     | Description                                                                    | Effets                                                               | Réparation           |  |
 | 1          | Des algues et des coquillages commencent à s'accrocher à la coque du bateau.   | –1 DR sur les Manœuvres                                                  | 5 % du coût de base  |  |
 | 2          | Des tarets se mettent à faire des trous dans la coque.                         | –1 DR sur les Manœuvres, –1 M                                            | 10 % du coût de base |  |
 | 3          | De gros amas d'algues et de faune marine ralentissent le vaisseau.             | –2 DR sur les Manœuvres, –1 M                                            | 15 % du coût de base |  |
@@ -338,8 +338,8 @@ Pour percevoir la lumière d'un phare, le Navigateur doit réussir un Test de **
 
 | VOIR LA LUMIÈRE                         |                            |  |  |
 |-----------------------------------------|----------------------------|--|--|
-|                                         | Test de<br>Percep<br>tion  |  |  |
-| Distance<br>par<br>rapp<br>ort au phare | pour<br>voir<br>sa lumière |  |  |
+|                                         | Test de<br>Perception  |  |  |
+| Distance<br>par<br>rapport au phare | pour<br>voir<br>sa lumière |  |  |
 | 5 milles ou moins                       | Facile (+40)               |  |  |
 | 5 - 10 milles                           | Intermédiaire (+0)         |  |  |
 | 10 - 15 milles                          | Difficile (–20)            |  |  |
@@ -451,7 +451,7 @@ Il existe plusieurs facteurs qui peuvent rendre une collision plus ou moins dest
 
 | FACTEURS ATTÉNUANTS OU AGGRAVANTS                                                                                    |                                                                                                                                                                          |  |  |  |
 |----------------------------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------|--|--|--|
-| Facteur                                                                                                              | Eff<br>et                                                                                                                                                                |  |  |  |
+| Facteur                                                                                                              | Effet                                                                                                                                                                |  |  |  |
 | Le bateau qui reçoit la collision se déplace dans une direction qui<br>l'éloigne directement du bateau qui la cause. | Réduisez tous les Dégâts infligés d'un nombre égal au score de M du<br>navire recevant la collision (minimum de 0).                                                      |  |  |  |
 | L'un ou l'autre vaisseau (ou les deux) est frappé à la poupe.                                                        | Un vaisseau touché à la poupe bénéficie de 2 PA.                                                                                                                         |  |  |  |
 | L'un ou l'autre vaisseau (ou les deux) est frappé au milieu de la coque.                                             | Les Dégâts infligés à un bateau touché au milieu de la coque sont<br>doublés.                                                                                            |  |  |  |
@@ -617,9 +617,9 @@ Le tableau de comparaison qui suit remplace les modificateurs normaux pour les D
 
 #### TABLEAU DE COMPARAISON DES TAILLES
 
-|                         | TAILLE DU<br>PERSONN<br>AGE QUI<br>ATTAQUE |                |             |         |
+|                         | TAILLE DU<br>PERSONNAGE QUI<br>ATTAQUE |                |             |         |
 |-------------------------|--------------------------------------------|----------------|-------------|---------|
-| Taill<br>e du<br>navire | Minuscule                                  | Très<br>Petite | Petite      | Moyenne |
+| Taille du<br>navire | Minuscule                                  | Très<br>Petite | Petite      | Moyenne |
 | Minuscule               | –                                          | 4 × BE         | 3 × BE      | 2 × BE  |
 | Très Petite             | –                                          | –              | 4 × BE      | 3 × BE  |
 | Petite                  | –                                          | –              | –           | 4 × BE  |
@@ -627,7 +627,7 @@ Le tableau de comparaison qui suit remplace les modificateurs normaux pour les D
 | Grande                  | –                                          | –              | –           | –       |
 | Énorme                  | –                                          | –              | –           | –       |
 | Monstrueuse             | –                                          | –              | –           | –       |
-| Taill<br>e du<br>navire | Grande                                     | Énorme         | Monstrueuse |         |
+| Taille du<br>navire | Grande                                     | Énorme         | Monstrueuse |         |
 | Minuscule               | BE                                         | BE–1           | BE–2        |         |
 | Très Petite             | 2 × BE                                     | BE             | BE–1        |         |
 | Petite                  | 3 × BE                                     | 2 × BE         | BE          |         |

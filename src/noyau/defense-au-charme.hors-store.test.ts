@@ -27,6 +27,7 @@ import { appliquerLIntentionDUnSiege } from './intentionsDeSiege';
 import { tientLeTour } from './monde/combatants';
 import { deDeCombat } from './ouvertureDuTour.testkit';
 import { nomEnVue } from './visionDuGroupe';
+import { PASSE } from './laissezPasser.testkit';
 
 afterEach(() => { vi.restoreAllMocks(); });
 
@@ -182,7 +183,7 @@ describe('la défense dans une Compétence sociale', () => {
     effrayer(E, H);
     vif(E).engagedWith = [H.id];
     const arc = { uid: 'arc', label: 'Arc', type: 'distance', damage: { plusBF: false, flat: 4 }, range: 100, qualities: [] } as unknown as Weapon;
-    expect(maybeOpenDefense(g, banc.setState, vif(E), vif(H), arc)).toBe(true);
+    expect(maybeOpenDefense(g, banc.setState, vif(E), vif(H), arc, { passe: PASSE })).toBe(true);
     expect(offertes(), 'la Parade s’offre, pas la Compétence qui la remplace').toEqual(['parade', 'esquive']);
   });
 

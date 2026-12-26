@@ -68,7 +68,7 @@ export const RUNS_D_ACTION = [
   'transmettreLeMomentum', 'encourager', 'tenterDIntimider', 'transmettreLeMomentumAuRang', 'transmettreLaProtection', 'manoeuvrerLeNavire', 'decoller', 'sePoser', 'plonger', 'remonter', 'eteindreLaCoque', 'chanterLaChanson', 'annulerLeDeplacement', 'terminerLeTour',
   'utiliserLObjet', 'poserLObjet', 'ramasserLObjet', 'incanterLeSort', 'incanterEnActionGratuite', 'focaliserLeSort', 'dissiperLeSort', 'prendreLaPanoplie', 'basculerLaVisiere', 'reveillerLaRune',
   'immuniserALaPsychologie', 'ignorerLesCritiques', 'ignorerLIvresse', 'retirerUnEtat', 'lancerLeRound', 'leverLaMain', 'fermerLeBalayage',
-  'renoncerALaSecondeFrappe', 'renoncerALaCarte', 'renoncerALaZone', 'desarmerLaBatterie', 'validerLaDesignation', 'resterSurPlace', 'quitterLaFocalisation',
+  'renoncerALaSecondeFrappe', 'renoncerALaCarte', 'renoncerALaZone', 'renoncerAuSortJete', 'desarmerLaBatterie', 'validerLaDesignation', 'resterSurPlace', 'quitterLaFocalisation',
 ] as const;
 export type RunDAction = (typeof RUNS_D_ACTION)[number];
 

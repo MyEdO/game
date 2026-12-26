@@ -1,5 +1,5 @@
 /**
- * Migration #7491 — le moteur d'une propulsion nomme la Compétence de son mécanicien (`moteur.competence`, MDG 12 l.313), la
+ * Migration #7491 — le moteur d'une propulsion nomme la Compétence de son mécanicien (`moteur.competence`, MDG 12 l.315), la
  * sienne : un moteur sans elle prend la Compétence de sa propulsion, qu'il lisait jusqu'ici.
  *
  * ENTRÉES :

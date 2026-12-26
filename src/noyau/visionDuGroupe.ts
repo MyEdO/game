@@ -10,10 +10,10 @@ import { accueilDuGroupe } from './accueil';
 import { nomDeLAidant } from './entreprises';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { catalogueDu } from '../engine/catalogueDu';
-import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { hash32AuMillieme } from '../lib/hash';
-import { possessionLabel } from '../engine/possession';
+import { estVivante, possessionLabel } from '../engine/possession';
 import { isInanimate, isStructure, structureFaceCells } from '../engine/structures';
 import { enBase64 } from '../lib/base64';
 import { t } from '../i18n';
@@ -26,6 +26,7 @@ import { pieceInvisible } from './monde/shipPostes';
 import { abordsDeLaPart, discTiles, losBlockingTiles, type PartDeZone, type PoseDeZone } from './monde/zones';
 import { dansLaZoneJouable, wallOnSight, type Scene, type SceneEntity } from './monde/scene';
 import { memoByRefDeps } from './monde/sceneMemo';
+import { casesDuDecor, decorsEnCaseEtage } from './monde/decorIndex';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { nomDEntite, pnjDeSceneHorsRencontre } from './monde/sceneNpc';
 import { presetDuNarratif } from './monde/resolveursDuNarratif';
@@ -51,21 +52,29 @@ const connaissanceDeLaScene = memoByRefDeps<Scene, Connaissance>();
 
 /** Le lecteur de ce que le groupe connaît de la scène de `etat` : chaque case vue, explorée ou inconnue
  *  (`visibilityOf`), retenu sur l'identité de l'ensemble vu et de la liste explorée de la scène. Une case de la grille
- *  hors de la zone jouable (`dansLaZoneJouable`) est un paysage connu : au moins explorée, vue quand la vue l'atteint. Au
- *  déplacement libre, tout lieu est connu : seuls les corps se cachent. */
+ *  hors de la zone jouable (`dansLaZoneJouable`) est un paysage connu : au moins explorée, vue quand la vue l'atteint.
+ *  Une case sous un décor opaque a l'état du pied de ce décor (`etatDuPied`). Au déplacement libre, tout lieu est connu : seuls les corps se cachent. */
 export function connaissanceDuGroupe(etat: EntreesDeLaConnaissance): Connaissance {
   const { scene } = etat;
   if (!scene) return RIEN_N_EST_CONNU;
   const vu = computeStateVisible(etat);
   if (scene.deplacement === 'libre') return (cle) => (vu.has(cle) ? 'visible' : 'explored');
   const explorees = etat.explored[scene.id];
-  return connaissanceDeLaScene(scene, [vu, explorees], () => {
+  const cat = etat.catalogue ?? catalogueDuProcessus();
+  return connaissanceDeLaScene(scene, [vu, explorees, cat], () => {
     const memoire = new Set(explorees);
-    return (cle) => {
+    const parLaVue: Connaissance = (cle) => {
       const v = visibilityOf(cle, vu, memoire);
       if (v !== 'unknown') return v;
       const [x, y] = cle.split(',').map(Number);
       return caseDansGrille(scene.dimensions, x, y) && !dansLaZoneJouable(scene, x, y) ? 'explored' : v;
+    };
+    return (cle) => {
+      const v = parLaVue(cle);
+      if (v === 'visible') return v;
+      const [x, y, z = 0] = cle.split(',').map(Number);
+      const opaque = decorsEnCaseEtage(scene, x, y, z, cat).find((e) => entreeDe('props', e.decor?.id, cat)?.opaque);
+      return opaque ? etatDuPied(z, casesDuDecor(scene, opaque, cat), parLaVue) : v;
     };
   });
 }
@@ -156,13 +165,13 @@ export function pnjDeSceneEnVue(etat: Jeu, id: string): Combatant | undefined {
 
 /** Le nom du porteur `id` tel que le groupe le connaît : son `label` s'il est en vue (`porteurEnVue`), sinon le nom
  *  neutre `vision.horsDeVue` ; sans porteur, celui de l'employé d'une Entreprise (`nomDeLAidant`) ou de l'entité de la scène qu'il connaît (`nomDEntite`), sinon `null`.
- *  Une bête possédée se nomme par le registre (`possessionLabel`), jamais par sa projection : `projeterLaBete` nomme sa
+ *  Une bête ou un serviteur possédé se nomme par le registre (`possessionLabel`), jamais par sa projection : `projeterLaBete` nomme sa
  *  bête en la projetant. Le nommeur du jeu le lit pendant qu'une fiche se bâtit : aucune fiche ne s'y bâtit. #7465 */
 export function nomEnVue(etat: Jeu & Partial<CatalogueDeLaPartie>, id: string): NomDeDonnee | null {
   // eslint-disable-next-line murs/marques -- #4017 #6853 : minteur de `NomDeDonnee` — le nom neutre de qui est hors de vue.
   if (!porteurEnVue(etat, id)) return t('vision.horsDeVue') as NomDeDonnee;
   const p = possessionEnJeu(etat, id);
-  if (p?.nature === 'bete') return dataLabel(possessionLabel(p, catalogueDu(etat)));
+  if (p && estVivante(p)) return dataLabel(possessionLabel(p, catalogueDu(etat)));
   const c = porteurParId(etat, id);
   if (c) return nomObserve(c);
   const employe = nomDeLAidant(etat, id);
@@ -192,6 +201,22 @@ export function personneDejaVue(etat: Pick<EtatDesPersonnesVues, 'scene' | 'pers
 /** Le dernier nom d'une personne observée sur cette scène (#4017). */
 export function nomDejaVu(etat: Pick<EtatDesPersonnesVues, 'scene' | 'personnesVues'>, id: string): PlayerText | undefined {
   return personneDejaVue(etat, id) ? memoireDesPersonnes(etat)![id] : undefined;
+}
+
+/** Les textes que lit qui connaît `connus` et non `inconnus` : le nom neutre `vision.horsDeVue` pour chaque nom qu'aucun connu
+ *  ne porte, et ceux de `autres`. PUR. */
+export function sansLesNoms(inconnus: readonly { label: string }[], connus: readonly { label: string }[], autres: Iterable<readonly [string, string]> = []): ReadonlyMap<string, string> {
+  const [tus, lus] = [inconnus, connus].map((l) => l.map((c) => c.label));
+  return new Map([...tus.filter((nom) => !lus.includes(nom)).map((nom) => [nom, t('vision.horsDeVue')] as const), ...autres]);
+}
+
+/** `valeur` pour un lecteur, dans ses listes et ses objets : chaque chaîne remplacée par celle que lui donne `textes`, et les
+ *  entrées dont la clé est un des ids `tus` retirées. PUR. MyEdO/game#6358 */
+export function pourLeLecteur<T>(valeur: T, textes: ReadonlyMap<string, string>, tus: ReadonlySet<string> = new Set()): T {
+  if (typeof valeur === 'string') return (textes.get(valeur) ?? valeur) as T;
+  if (Array.isArray(valeur)) return valeur.map((v: unknown) => pourLeLecteur(v, textes, tus)) as T;
+  if (valeur === null || typeof valeur !== 'object' || Object.getPrototypeOf(valeur) !== Object.prototype) return valeur;
+  return Object.fromEntries(Object.entries(valeur).flatMap(([cle, v]) => (tus.has(cle) ? [] : [[cle, pourLeLecteur(v, textes, tus)]]))) as T;
 }
 
 /** Les personnes vues sur cette écriture, jointes à la mémoire de la scène (#4017). */

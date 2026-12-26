@@ -41,6 +41,7 @@ import {
   opposantMaritime,
   entreesDuPrixTelQuel,
   oppositionDuMarchand,
+  ouvrirLeChoixDeNegoce,
   porteurDuChoix,
   prixDeCargaisonLocale,
   refusDuNegoce,
@@ -55,7 +56,7 @@ import {
 import { toBrass, fromBrass, PA_PER_CO, toMoney, priceToMoney, type Money } from '../engine/money';
 import {
   payFromGroup, distributeCredit, conditionCtxDe, refusDuMontant, debitsDesPorteurs, faitsDuMouvement, mouvementDeLaBourseDuGroupe, perHead,
-  porteursDeLaCotisation, type EtatDesConditions,
+  beneficiairesDeLaCotisation, porteursDeLaCotisation, type EtatDesConditions,
 } from './bourseFlow';
 import { remiseMaximaleDeMarchandage } from './merchantFlow';
 import { refuserGeste } from './refusVisible';
@@ -211,9 +212,9 @@ function termesDAchatAuPort(s: Jeu & Partial<CatalogueDeLaPartie>, enc: number, 
 }
 
 /** Devis d'achat d'une cargaison à l'escale, AVANT Marchandage (après, au Marchandage consigné de l'offre) : Enc retenu (défaut : l'offre dans la place
- *  libre nominale, au moins 1) et sa borne `max` (l'offre ∩ le plafond dur, MDG 12 l.75), estimation, PLANCHER
+ *  libre nominale, au moins 1) et sa borne `max` (l'offre ∩ le plafond dur, MDG 12 l.77), estimation, PLANCHER
  *  au meilleur Marchandage possible du groupe (`remiseMaximaleDeMarchandage`), entrée en surcharge
- *  (MDG 12 l.70-75), refus (`null` : le geste passe au Marchandage). Une bourse sous le plancher refuse avant
+ *  (MDG 12 l.72-77), refus (`null` : le geste passe au Marchandage). Une bourse sous le plancher refuse avant
  *  le jet ; entre le plancher et le prix, elle se juge après le jet (`decisionDAchatAuPort`). SOURCE UNIQUE de
  *  `acheterAuPort` et de l'écran du port. PUR. */
 export type DevisDAchatEnPort = { enc: number; max: number; estimationGold: number; plancherGold: number; surcharge: boolean } & (
@@ -317,8 +318,8 @@ const achatDeLEtape = (step: CascadeStep): AchatAuPort => ({
 });
 
 /** Le dénouement de l'ACHAT au Marchandage `issue`, lu sur l'état : l'offre et la cale relues, l'Enc re-plafonné au
- *  plafond DUR de surcharge (MDG 12 l.75), le prix (MDG 15 l.319-349), le refus (offre disparue, cale pleine, bourse
- *  insuffisante), la surcharge (MDG 12 l.70-75). SOURCE UNIQUE de l'annonce, de l'applier
+ *  plafond DUR de surcharge (MDG 12 l.77), le prix (MDG 15 l.319-349), le refus (offre disparue, cale pleine, bourse
+ *  insuffisante), la surcharge (MDG 12 l.72-77). SOURCE UNIQUE de l'annonce, de l'applier
  *  `PORT_BUY_BARGAIN_KIND` et du chemin sans marchandeur. PUR. */
 function decisionDAchatAuPort(s: Jeu & Partial<CatalogueDeLaPartie>, a: AchatAuPort, issue: IssueDuNegoce): DecisionDuNegoce<{ port: PortState; vessel: CampaignVessel; offre: PortOffer; enc: number; prix: Money }> {
   const port = s.port;
@@ -402,8 +403,8 @@ function genererLAchatAuPort(s: EtatDeLEtal, { cargoId, want, basePrice }: Achat
     const best = garanti(marchandeurDuGroupe(get().party, get().catalogue), cargoId, 'marchandeur de l’achat');
     const meta = { ...achat, merchantNegotiator: negociateur, drDuVendeur, opposed: oppositionDuMarchand(bumpSL(jet, drDuVendeur), label) };
     const plein = decisionDAchatAuPort(get(), achat, sansMarchander(best.actor));
-    ouvrirLEtape(get, set, plein.refus ? marchandageDAchatAuPort(get(), meta)
-      : etapeDAchat(PORT_BUY_CHOICE_KIND, best.actor, meta, plein), t('port.actionBuy'));
+    if (plein.refus) ouvrirLEtape(get, set, marchandageDAchatAuPort(get(), meta), t('port.actionBuy'));
+    else ouvrirLeChoixDeNegoce(get, set, etapeDAchat(PORT_BUY_CHOICE_KIND, best.actor, meta, plein), t('port.actionBuy'));
   } };
 }
 
@@ -449,7 +450,7 @@ function decisionDeVenteAuPort(s: Jeu & Partial<CatalogueDeLaPartie>, v: VenteAu
   const { prixAu, refus } = termesDeVenteAuPort(s, v, lot);
   if (refus) return refusDuNegoce([refus.entree]);
   const prix = prixAu(issue.pct);
-  const credits = perHead(s.party, prix);
+  const credits = perHead(beneficiairesDeLaCotisation(s), prix);
   const source = { libelle: t('port.actionSell') };
   return { refus: false, vessel, lot, prix, credits, applique: [
     ...entreesDuPrixTelQuel(issue),
@@ -493,7 +494,7 @@ function openPortSellBargainStep(get: Get, set: Set, lotId: IdDeCargaison, sellE
   const cale = lotALaCale(s, lotId);
   if (!cale) return;
   if (!marchandeurDuGroupe(s.party, s.catalogue)) {
-    ouvrirLEtape(get, set, conclusionDeVenteAuPort(s, venteALOffre(s, cale, sellEnc), sansMarchandeur()), t('cargo.conclusionDeVente'));
+    ouvrirLeChoixDeNegoce(get, set, conclusionDeVenteAuPort(s, venteALOffre(s, cale, sellEnc), sansMarchandeur()), t('cargo.conclusionDeVente'));
     return;
   }
   ouvrirLeLot(get, set, { cible: 'venteAuPort', lotId, sellEnc }, t('cargo.lAcheteur'));
@@ -514,7 +515,7 @@ function genererLaVenteAuPort(s: EtatDeLEtal, { lotId, sellEnc }: ContextesDeLot
   return { poser: (get, set) => {
     const best = garanti(marchandeurDuGroupe(get().party, get().catalogue), lotId, 'marchandeur de la vente');
     const opposition = { merchantNegotiator: negociateur, drDuVendeur, opposed: oppositionDuMarchand(jet, label, drDuVendeur) };
-    ouvrirLEtape(get, set, conclusionDeVenteAuPort(get(), vente, sansMarchander(best.actor), opposition), t('cargo.conclusionDeVente'));
+    ouvrirLeChoixDeNegoce(get, set, conclusionDeVenteAuPort(get(), vente, sansMarchander(best.actor), opposition), t('cargo.conclusionDeVente'));
   } };
 }
 
@@ -760,7 +761,7 @@ function carburantsAchetables(s: Jeu, vessel: CampaignVessel, cat: Catalogue): {
 }
 
 /** Le matériel de bord entamé (`materielDeBord`), les pièces d'artillerie perdues et les munitions qui manquent aux coffres
- *  (`regarnirLesPieces`), qui se remplacent, au prix du catalogue, `max` unités au plus. EER 014 l.79 ; MDG 12 l.410-424 */
+ *  (`regarnirLesPieces`), qui se remplacent, au prix du catalogue, `max` unités au plus. EER 014 l.79 ; MDG 12 l.412-426 */
 const materielARemplacer = (vessel: CampaignVessel, quantites: QuantitesDeVivres, cat: Catalogue): MaterielARemplacer[] => {
   const { perdues, munitions } = regarnirLesPieces(vessel, quantites, cat);
   const objets = (id: Id<'trapping'>, max: number): MaterielARemplacer[] =>
@@ -773,7 +774,7 @@ const materielARemplacer = (vessel: CampaignVessel, quantites: QuantitesDeVivres
   ];
 };
 
-/** Un article que le quai remplace, dans son catalogue. EER 014 l.79 ; MDG 12 l.410-424 */
+/** Un article que le quai remplace, dans son catalogue. EER 014 l.79 ; MDG 12 l.412-426 */
 export type MaterielARemplacer = { prix: Money; max: number } & ({ categorie: 'trappings'; id: Id<'trapping'> } | { categorie: 'siegeEngines'; id: Id<'engin'> });
 
 /** Devis d'AVITAILLEMENT de la cale à quai : `quantites` rations-jour par vivre (`vivresAchetables`), `tonneaux`
@@ -821,7 +822,7 @@ export function devisDAvitaillement(s: Jeu & Partial<CatalogueDeLaPartie>, quant
   return { vivres, tonneau, materiel, carburants: enVente, total, refus, refusDuCarburant };
 }
 
-/** Chaque article acheté rend ses usages au matériel de bord, ou sa place à l'armement. EER 014 l.79 ; MDG 12 l.410-424 */
+/** Chaque article acheté rend ses usages au matériel de bord, ou sa place à l'armement. EER 014 l.79 ; MDG 12 l.412-426 */
 function remplacerLeMateriel(get: Get, set: Set, quantites: QuantitesDeVivres): void {
   const { vessel, catalogue } = get();
   if (!vessel) return;
@@ -916,7 +917,7 @@ export const TABLES = {
       }
       if (attempt === 1 && retryHalf) {
         const half = Math.max(1, Math.floor(lot.enc / 2));
-        chainStep(get, () => ouvrirLEtape(get, set, etapeDeLaMoitie(get(), PORT_SELL_HALF_KIND, lotId, half), t('port.buyerSearch')));
+        chainStep(get, () => ouvrirLeChoixDeNegoce(get, set, etapeDeLaMoitie(get(), PORT_SELL_HALF_KIND, lotId, half), t('port.buyerSearch')));
       }
       return {};
     },

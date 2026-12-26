@@ -1,5 +1,5 @@
 import { nommerChamps } from '../grammaire/meta';
-/** CRB 115 l.206-272 ; LDB 85 l.358-401 ; CRB 115 l.246-252 ; MDG 12 l.25-33 ; LDB 15 l.12 ; SWC 05 l.11 */
+/** CRB 115 l.206-272 ; LDB 85 l.358-401 ; CRB 115 l.246-252 ; MDG 12 l.27-35 ; LDB 15 l.12 ; SWC 05 l.11 */
 import { z } from 'zod';
 import { document } from '../grammaire/document';
 import { sizeCategorySchema } from '../grammaire/valeurs';

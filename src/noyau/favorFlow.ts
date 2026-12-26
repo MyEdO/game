@@ -21,16 +21,19 @@ import { depenserDesActivites } from './opsDIntermede';
 import { nomDe, nomOuAbsence } from '../engine/nom';
 import { ecrireAuLieu } from './etatsDesLieux';
 import { lieuDuGroupe, nomDuLieu } from './worldMap';
-import { herosDeLInterlude } from './compagnies';
+import { trahir } from './accords';
+import { compagnieDeLaPlace, herosDeLInterlude, placeDuHeros } from './compagnies';
+import { noterLEntente, partiesDe } from './ententes';
 import { touchActors } from './combatOrParty';
 import type { Jeu } from './etat';
 import { garanti } from '../lib/garanti';
 
 /** Crée une Faveur — primitive de création UNIQUE (contrepartie d'Activité/événement du Tableau,
- *  ou Effet d'éditeur `grantFavor`), contractée au lieu où se tient le groupe (`lieu`). Lustria 87 l.83 */
-export function grantFavor(get: Get, set: Set, heroId: string, level: FavorLevel, owedTo: string, desc: string, sens: SensDeFaveur): Favor {
+ *  ou Effet d'éditeur `grantFavor`), contractée au lieu où se tient le groupe (`lieu`), due à la compagnie ou à
+ *  la faction que nomme `envers`. Lustria 87 l.83 */
+export function grantFavor(get: Get, set: Set, heroId: string, level: FavorLevel, owedTo: string, desc: string, sens: SensDeFaveur, envers: Pick<Favor, 'creancier' | 'faction'> = {}): Favor {
   const lieu = lieuDuGroupe(get())?.id;
-  const favor: Favor = { id: get().forgerUnId('favor'), heroId, level, sens, owedTo, desc, progress: 0, ...(lieu === undefined ? {} : { lieu }) };
+  const favor: Favor = { id: get().forgerUnId('favor'), heroId, level, sens, owedTo, desc, progress: 0, ...(lieu === undefined ? {} : { lieu }), ...envers };
   set({ favors: [...(get().favors ?? []), favor] });
   const h = herosDeLInterlude(get()).find((x) => x.id === heroId);
   get().ecrireAuJournal({ sorte: 'faveur', issue: sens === 'due' ? 'contractee' : 'acquise', nom: nomOuAbsence(h, 'heros', heroId), level, owedTo: dataLabel(owedTo) });
@@ -118,6 +121,10 @@ export function breakFavor(get: Get, set: Set, heroId: string, favorId: string):
   const h = herosDeLInterlude(get()).find((x) => x.id === heroId);
   if (!favor || !h) return;
   retirerLaFaveur(get, set, favorId);
+  const compagnie = placeDuHeros(get(), heroId);
+  const emporte = get().accords.find((x) => x.faveur === favorId);
+  if (emporte) trahir(get, set, emporte, 'compagnie' in emporte.entre[0] ? 0 : 1);
+  else if (favor.faction && compagnie) noterLEntente(get, set, [favor.faction], partiesDe(get(), [compagnieDeLaPlace(get(), compagnie)]), 'parjure');
   // Lustria 86 l.38
   for (const { id } of get().worldMap?.places ?? []) if (get().mecenes[id]?.faveur === favorId) ecrireAuLieu(get, set, 'mecenes', id, () => undefined);
   const rompue = { sorte: 'faveur', issue: 'rompue', nom: nomDe(h), level: favor.level, owedTo: dataLabel(favor.owedTo) } as const;

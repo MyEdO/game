@@ -48,7 +48,7 @@ import type { Jeu } from './etat';
 import type { CascadeStep } from './pendings';
 import type { Get, Set } from './flowTypes';
 import { combatantsWithinRadius } from './monde/combatGeometry';
-import { buildBand, choiceStep, displayStep, idDansLaSequence, surfaceOf, tableStep } from './rollSeam';
+import { buildBand, choiceStep, displayStep, idDansLaSequence, surfaceDuChoix, tableStep } from './rollSeam';
 import { offreDesOptions, ouiOuNon } from './noeudDeChoix';
 import { conditionsTenues } from './soldeDuJet';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
@@ -149,7 +149,7 @@ function ebouler(get: Get, set: Set, auteur: Combatant, regle: string, { eboulem
 }
 
 /** `id` peut-il payer un Point de Destin : il en a, et un siège le tient. LSS 38 l.106 ; EER 014 l.109 */
-export const peutPayerDuDestin = (get: Get, id: string): boolean => (presents(get()).find((c) => c.id === id)?.fate ?? 0) > 0 && surfaceOf(get, id);
+export const peutPayerDuDestin = (get: Get, id: string): boolean => (presents(get()).find((c) => c.id === id)?.fate ?? 0) > 0 && surfaceDuChoix(get, id);
 
 /** Offre à `actorId` un Point de Destin contre ce que dit `label`, qu'il refuse par défaut. LSS 38 l.106 ; EER 014 l.109 */
 export function offrirLeDestin(get: Get, set: Set, spec: Pick<Parameters<typeof choiceStep>[0], 'kind' | 'actorId' | 'label' | 'stake' | 'stakeRule' | 'meta'>): void {

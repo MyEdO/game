@@ -1,4 +1,4 @@
-/** Schéma de `propulsions.json` — ce qui meut un véhicule : MDG 12 l.41, l.131-133, l.311 ; MDG 13 l.17-19, l.62,
+/** Schéma de `propulsions.json` — ce qui meut un véhicule : MDG 12 l.43, l.133-135, l.313 ; MDG 13 l.17-19, l.62,
  *  l.95-107, l.274-298, l.568-582, l.700-756 ; MSRC 12 l.255 ; SWC 05 l.161. */
 import { z } from 'zod';
 import { document } from '../grammaire/document';
@@ -13,7 +13,7 @@ const doc = document(
   'propulsions',
   famille,
   {
-    /** MDG 13 l.17-19 ; MDG 12 l.311 */
+    /** MDG 13 l.17-19 ; MDG 12 l.313 */
     competence: refOuSpec('skill'),
     /** MDG 13 l.274-286 ; MSRC 12 l.255 */
     vent: enumNomme({ voiles: 'Colonne des voiles', autres: 'Colonne des autres propulsions' }).optional(),
@@ -21,7 +21,7 @@ const doc = document(
     colonne: enumNomme({ voile: 'Voile', avirons: 'Avirons' }).optional(),
     /** MDG 13 l.700-756 */
     localisations: refs('localisationDeCoque'),
-    /** MDG 12 l.313-352 ; MSRC 12 l.255-265 ; DPG 28 l.27 */
+    /** MDG 12 l.315-354 ; MSRC 12 l.255-265 ; DPG 28 l.27 */
     moteur: moteurDePropulsionSchema.optional(),
     /** MDG 13 l.95-107 */
     forcerLeRythme: z.array(rythmeForceSchema).min(1).optional(),

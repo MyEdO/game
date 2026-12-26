@@ -12,7 +12,7 @@ import { dataLabel } from '../data/schemas/dataLabel';
 import type { Possession, PossessionLocation, PossessionInput } from '../engine/possession';
 import { findTraitById } from '../data';
 import type { CauseDuDeces, Combatant } from '../engine/types';
-import { estLieeAuMaitre, idDuCatalogue, refusDEmbarquer, possessionLabel, possessionRideable, profilDeLaBete } from '../engine/possession';
+import { estLieeAuMaitre, estVivante, idDuCatalogue, refusDEmbarquer, possessionLabel, possessionRideable, profilDeLaBete } from '../engine/possession';
 import { betesQuiPeuventLePorter, heroCombatMount, tropPetitePourTirer } from '../engine/mountTravel';
 import { accepteUnCavalier } from '../engine/traits/dispatch';
 import { possessionGrantsFromRefs } from '../engine/possessionGrants';
@@ -66,10 +66,10 @@ function naitreAuRegistre(p: PossessionInput, uid: string, cat: Catalogue): Poss
   return { ...commun, uid, exemplaire: hydratePoste({ engin: { id: trappingId } }, `${uid}-piece`, cat).item };
 }
 
-/** Ajoute `p` au registre (`inscrireLaPossession`) ; une bête naît (`ouvrirLaNaissanceDeLaBete`). Renvoie l'uid. #7589 */
+/** Ajoute `p` au registre (`inscrireLaPossession`) ; une bête ou un serviteur naît (`ouvrirLaNaissanceDeLaBete`). Renvoie l'uid. #7589 */
 export function ajouterLaPossession(get: Get, set: Set, p: PossessionInput): string {
   const uid = inscrireLaPossession(get, set, p);
-  if (p.nature === 'bete') ouvrirLaNaissanceDeLaBete(get, set, uid);
+  if (estVivante(p)) ouvrirLaNaissanceDeLaBete(get, set, uid);
   return uid;
 }
 
@@ -356,12 +356,12 @@ export function cederLaPossession(get: Get, set: Set, uid: string): void {
 }
 
 /** La possession `uid` définitivement perdue, après verdict du geste ou de l'événement : marquée `destroyed`, et le fait de
- *  sa perte sur son propriétaire, sous `source`. `deces` : la cause dont la bête meurt (`dead`), ce que constate
+ *  sa perte sur son propriétaire, sous `source`. `deces` : la cause dont la bête ou le serviteur meurt (`dead`), ce que constate
  *  `constaterLesMisesHorsDeCombat` ; une chose inanimée l'ignore. Porte UNIQUE de la perte d'une possession du registre hors
  *  de ses Blessures. */
 export function detruireLaPossession(get: Get, set: Set, uid: string, source: SourceDuFait | undefined, deces?: CauseDuDeces): Applique {
   const perdue = garanti(get().possessions.find((p) => p.uid === uid), uid, 'possession détruite');
-  set((s) => ({ possessions: s.possessions.map((x) => sansSonAttelage(x, uid)).map((p) => (p.uid !== uid ? p : deces && p.nature === 'bete' ? { ...p, destroyed: true, corps: { ...p.corps, dead: true, deces } } : { ...p, destroyed: true })) }));
+  set((s) => ({ possessions: s.possessions.map((x) => sansSonAttelage(x, uid)).map((p) => (p.uid !== uid ? p : deces && estVivante(p) ? { ...p, destroyed: true, corps: { ...p.corps, dead: true, deces } } : { ...p, destroyed: true })) }));
   const proprietaire = garanti(membreParId(get(), perdue.ownerId), perdue.ownerId, 'propriétaire de la possession détruite');
   const nom = possessionLabel(perdue, catalogueDu(get()));
   return [entreeDeFait(proprietaire, faitDePossession(proprietaire, { possession: { id: uid, nom } }, -1), source)];

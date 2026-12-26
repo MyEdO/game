@@ -21,6 +21,7 @@ import { fenetreDAttaque } from './fenetreDAttaque';
 import { emptyScene } from './monde/scene';
 import { combatantLights } from './monde/vision';
 import { poserLesSorts, sortDeTest } from './sortDeTest.testkit';
+import { PASSE } from './laissezPasser.testkit';
 
 const FLECHE = sortDeTest('fleche-d-ombre-7464', { label: 'Flèche d’ombre', cn: 0, range: { kind: 'distance', value: 40, unit: 'm' },
   effects: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'condition', id: { id: 'a-terre' }, value: 1 }] } } });
@@ -82,7 +83,7 @@ describe('Bris (DPG 34 l.85)', () => {
     const cible = corps('e', 1, [grave('epee', c, 'adverse')], { skills });
     const res = resolveMelee(attaquant, cible, attaquant.weapons[0], desEnSuite([atk, def], { ensuite: 50 }), { defense, location: 'corps' }, catalogueDuBanc());
     const banc = auCombat([attaquant, cible]);
-    applyAttackResult(banc.getState, banc.setState, attaquant, cible, attaquant.weapons[0], res);
+    applyAttackResult(banc.getState, banc.setState, attaquant, cible, attaquant.weapons[0], res, { suite: { passe: PASSE } });
     draineCascade(banc.getState, 30, () => 5);
     return [!!enJeu(banc, 'h').items![0].destroyed, !!enJeu(banc, 'e').items![0].destroyed];
   };
@@ -239,10 +240,11 @@ describe('Alaric (ACE 05 l.708)', () => {
       blinde.armour.corps = 2;
       const res = resolveMelee(a, blinde, a.weapons[0], desEnSuite([12], { ensuite: 50 }), { defense: 'aucune', location: 'corps' }, catalogueDuBanc());
       const { entree } = coupSansJet(a.weapons[0], a, blinde, 'corps', 8, jetPourToucherDe(res), catalogueDuBanc());
-      return [coupApplique(res), entree].map((e) => (e.issue.id === 'touche' ? [e.issue.mitigation, redigerLEntree(e)?.match(/\((rien|BE\+PA)\)/)?.[1]] : null));
+      const appliquee = coupApplique(res);
+      return [redigerLEntree(appliquee)?.match(/\((rien|BE\+PA)\)/)?.[1], ...[appliquee, entree].map((e) => (e.issue.id === 'touche' ? e.issue.mitigation : null))];
     };
-    const deduits = [{ pa: 'touches', be: 'deduit' }, 'BE+PA'], ignores = [{ pa: 'ignores', be: 'ignore' }, 'rien'];
-    expect([dits([]), dits(['rune-maitresse-d-alaric-le-fou'])]).toEqual([[deduits, deduits], [ignores, ignores]]);
+    const deduits = { pa: 'touches', be: 'deduit' }, ignores = { pa: 'ignores', be: 'ignore' };
+    expect([dits([]), dits(['rune-maitresse-d-alaric-le-fou'])]).toEqual([['BE+PA', deduits, deduits], ['rien', ignores, ignores]]);
   });
 });
 

@@ -23,6 +23,7 @@ import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTes
 import { FIN, MANQUE_DE_TEST, estUneFinDEffet } from '../engine/journal.testkit';
 import { poserLesSorts, sortDeTest } from './sortDeTest.testkit';
 import { drFixe } from '../engine/tests.testkit';
+import { PASSE } from './laissezPasser.testkit';
 import { sourceDeLaGraine } from './rollSeam';
 
 let banc: Banc;
@@ -79,7 +80,7 @@ function lancer(a: Combatant, e: Combatant, arme: Weapon, touche: boolean, poser
   try {
     const res = touche ? resolveRanged(findTrappingById, a, e, arme, deMin, 6, undefined, [], undefined, 1, undefined, undefined, undefined, { deFace: false }) : RATE;
     if (touche) expect(res.hit).toBe(true);
-    applyAttackResult(banc.getState, banc.setState, a, e, arme, res);
+    applyAttackResult(banc.getState, banc.setState, a, e, arme, res, { suite: { passe: PASSE } });
     draineCascade(banc.getState, 20, poser);
   } finally { off(); }
   return arrivee;
@@ -111,7 +112,7 @@ describe("l'arme lancée quitte la main et tombe au sol (#4330)", () => {
     const [a, e] = banc.getState().battle!.combatants;
     const [depuis, vers] = [{ ...a.pos! }, { ...e.pos! }];
     const poser: PoseDe = (etape) => (etape.kind !== 'dispersionDe' ? undefined : etape.meta?.dispersion?.direction === undefined ? 5 : 18);
-    applyAttackResult(banc.getState, banc.setState, a, e, tenue(a, 'javelot'), RATE);
+    applyAttackResult(banc.getState, banc.setState, a, e, tenue(a, 'javelot'), RATE, { suite: { passe: PASSE } });
     const etapes = draineEtapes(banc.getState, 20, poser);
     expect(etapes.map((x) => [x.kind, x.worldOwner]), 'deux dés de monde').toEqual([['dispersionDe', true], ['dispersionDe', true]]);
     const s = banc.getState();
@@ -200,7 +201,7 @@ const mage = (): Combatant => {
 };
 const incantee: CastResult = { cast: true, roll: 10, target: 60, sl: drFixe(5), isCritical: false, isFumble: false };
 function incanterLaFlamme(a: Combatant, e: Combatant): Weapon {
-  applyCast(banc.getState, banc.setState, a, [e], findSpellById(FLAMME)!, incantee, false);
+  applyCast(banc.getState, banc.setState, PASSE, a, [e], findSpellById(FLAMME)!, incantee, false);
   return banc.getState().battle!.combatants.find((c) => c.id === a.id)!.weapons[0];
 }
 
@@ -217,7 +218,7 @@ describe('l’arme conjurée lancée met fin à son Sort sur chaque porteur, cha
     const allie = { ...cible(), id: 'b1', kind: 'heros', pos: { x: 2, y: 9 } } as Combatant;
     poserLaBataille([mage(), cible(), allie]);
     const [a, e, b] = banc.getState().battle!.combatants;
-    applyCast(banc.getState, banc.setState, a, [e], ARME_CONJUREE as SpellData, incantee, false);
+    applyCast(banc.getState, banc.setState, PASSE, a, [e], ARME_CONJUREE as SpellData, incantee, false);
     const arme = banc.getState().battle!.combatants.find((c) => c.id === a.id)!.weapons[0];
     const SRC = { kind: 'sort', id: ARME_CONJUREE.id } as const;
     b.activeEffects = [{ label: ARME_CONJUREE.label, source: SRC, bonus: 0, duration: { scale: 'rounds', left: 3 }, spell: { spellId: ARME_CONJUREE.id, ni: 0, casterId: a.id, label: ARME_CONJUREE.label } }];

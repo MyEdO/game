@@ -12,12 +12,11 @@ import { zonesDeLaPause, type JeuQuiRelitSesSauvegardes } from '../../src/hote/s
 import type { Stockage } from '../../src/lib/stockage';
 import type { DessinsDeLHote, GesteDePage } from '../kit/elements';
 import { monterLeGabarit } from '../kit/gabarits';
-import { SIGNALEMENT } from '../kit/signalement';
 import { CHOISIR_LE_THEME, choisirLeTheme, reglageDuTheme } from './page';
-import { SIGNALER } from './signalement';
+import { entreeDuSignalement, SIGNALER } from './signalement';
 import { feuilletDuClic, pageDuClic, repartirLesRegles } from '../kit/options';
 
-/** Le menu de la partie d'une vue : ses zones (`monterLeGabarit('menu')`), les gestes de la page qu'il offre après
+/** Le menu de la partie d'une vue : ses zones (`monterLeGabarit('menu')`), la sauvegarde que dit la pause lue à son ouverture, les gestes de la page qu'il offre après
  *  ceux de la partie, et les zones des options qu'il ouvre (`monterLeGabarit('options')`), composées à leur ouverture. */
 export type Menu = { zones: Parameters<typeof monterLeGabarit<'menu'>>[1]; raccourcis: GesteDePage[]; reglages: Parameters<typeof monterLeGabarit<'options'>>[1] };
 
@@ -27,7 +26,7 @@ export type Menu = { zones: Parameters<typeof monterLeGabarit<'menu'>>[1]; racco
 export function menuDeLaPage(stockage: Stockage | null, jeu: JeuQuiRelitSesSauvegardes | null, etat: (Parameters<typeof zonesDeLaPartie>[0] & NonNullable<Parameters<typeof zonesDesReglages>[2]>) | null, sert: (jeu: Jeu) => boolean, raccourcis: GesteDePage[] = []): Menu {
   const partie = etat ? zonesDeLaPartie(etat, null, []) : zonesDuMenuDeLaPartie();
   return {
-    zones: { 'partie.menu': partie['partie.menu'], 'partie.gestes': partie['partie.gestes'].filter((b) => 'reglages' in b.jeu || sert(b.jeu)), ...zonesDeLaPause(stockage, jeu) }, raccourcis,
+    zones: { 'partie.menu': partie['partie.menu'], 'partie.gestes': partie['partie.gestes'].filter((b) => 'reglages' in b.jeu || sert(b.jeu)), get 'partie.pause'() { return zonesDeLaPause(stockage, jeu)['partie.pause']; } }, raccourcis,
     get reglages() { return { ...zonesDesReglages(stockage, reglesDuStockage(stockage), etat), ...zonesDeLaPageDesReglages() }; },
   };
 }
@@ -42,7 +41,7 @@ export const refermeLeMenu = (geste: string | undefined): boolean => geste === R
 export function poserLeMenu(place: HTMLElement, menu: Menu, dessins: DessinsDeLHote): void {
   place.innerHTML = monterLeGabarit('menu', menu.zones, dessins, {
     geste: { id: REPRENDRE, libelle: t('ecran.partie.reprendre'), refus: null, icone: 'interface/jouer' }, raccourcis: menu.raccourcis,
-    aide: { id: SIGNALER, libelle: SIGNALEMENT.cadres[0].ruban, refus: null, icone: 'interface/signaler' },
+    aide: entreeDuSignalement(),
   });
 }
 

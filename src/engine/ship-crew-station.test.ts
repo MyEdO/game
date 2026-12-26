@@ -95,7 +95,7 @@ describe('coup à l’équipage — la STATION est ÉPINGLÉE, jamais déduite (
 
   it('3bis. une station est ouverte à bord du véhicule qui la déclare, ou dont un Trait naval la donne', () => {
     const gatees = stations.filter((s) => s.requiresTrait).map((s) => `${s.id} ⇐ ${s.requiresTrait!.id}`);
-    expect(gatees, 'MSRC 07 l.94, MDG 12 l.299').toEqual(expect.arrayContaining(['nid-de-pie ⇐ nid-de-pie', 'cale ⇐ cale']));
+    expect(gatees, 'MSRC 07 l.94, MDG 12 l.301').toEqual(expect.arrayContaining(['nid-de-pie ⇐ nid-de-pie', 'cale ⇐ cale']));
     const ouvertes = (id: string) => stations.filter((s) => stationOuverte(id, hullNavalTraits(coque(id)), s.id)).map((s) => s.id);
     expect(ouvertes('barque-fluviale'), 'à rames, sans voile ni cale').toEqual(['pont', 'avirons']);
     expect(ouvertes('cogue'), 'à voile, sans rames').not.toContain('avirons');
@@ -120,7 +120,7 @@ describe('coup à l’équipage — la STATION est ÉPINGLÉE, jamais déduite (
 
   it('6. cible MIXTE (ouverte + fermée) : la station ouverte touche, la fermée est NOMMÉE — jamais tout ou rien', () => {
     // MDG 13 l.680 : une même épreuve vise le gréement ET le nid-de-pie. Sur une coque sans nid-de-pie
-    // (amélioration payante, MDG 12 l.299), la moitié fermée ne doit ni tout annuler ni se taire.
+    // (amélioration payante, MDG 12 l.301), la moitié fermée ne doit ni tout annuler ni se taire.
     const enHaut = marin('vigie', { station: 'nid-de-pie' });
     const surLePont = marin('matelot', { station: 'pont' });
     const hit = { crewTarget: { stations: ['nid-de-pie', 'pont'] }, ops: [] } as unknown as Parameters<typeof applyCrewHit>[2];

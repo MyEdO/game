@@ -98,12 +98,12 @@ const LIVRE: Record<string, { die: DiceSpec; ref: string }> = {
   'visions-amanite-mauve-eerc': { die: { n: 1, sides: 100 }, ref: 'EERC 033 l.13' },
   'vdm-marques-arcaniques-lumiere': { die: { n: 1, sides: 10 }, ref: 'VDM 04 l.156' },
   'vdm-marques-arcaniques-metal': { die: { n: 1, sides: 10 }, ref: 'VDM 05 l.142' },
-  'vdm-marques-arcaniques-vie': { die: { n: 1, sides: 10 }, ref: 'VDM 06 l.141' },
+  'vdm-marques-arcaniques-vie': { die: { n: 1, sides: 10 }, ref: 'VDM 06 l.143' },
   'vdm-marques-arcaniques-cieux': { die: { n: 1, sides: 10 }, ref: 'VDM 07 l.142' },
-  'vdm-marques-arcaniques-ombres': { die: { n: 1, sides: 10 }, ref: 'VDM 08 l.136' },
+  'vdm-marques-arcaniques-ombres': { die: { n: 1, sides: 10 }, ref: 'VDM 08 l.138' },
   'vdm-marques-arcaniques-mort': { die: { n: 1, sides: 10 }, ref: 'VDM 09 l.136' },
   'vdm-marques-arcaniques-feu': { die: { n: 1, sides: 10 }, ref: 'VDM 10 l.122' },
-  'vdm-marques-arcaniques-bete': { die: { n: 1, sides: 10 }, ref: 'VDM 11 l.142' },
+  'vdm-marques-arcaniques-bete': { die: { n: 1, sides: 10 }, ref: 'VDM 11 l.144' },
   'vdm-maladie-coups-de-poing-maudits': { die: { n: 1, sides: 10 }, ref: 'VDM 12 l.920' },
   'vdm-catastrophes-de-brassage': { die: { n: 1, sides: 10 }, ref: 'VDM 12 l.389' },
   'vdm-symboles-augure': { die: { n: 1, sides: 10 }, ref: 'VDM 03 l.503' },
@@ -230,7 +230,7 @@ describe('dé de tirage — en donnée, lu par le lecteur (#1667)', () => {
   });
 
   it('les tables à dé hors fabrique portent le dé imprimé par le livre, tel que leur lecteur le tire', () => {
-    expect(collectionDuCatalogue('critiquesDeCoque', catalogueDuProcessus()).flatMap((d) => (d.die ? [d.die] : [])), 'critiques-de-coque (MDG 13 l.692 ; MDG 12 l.323 ; MSRC 12 l.259 ; EW 17 l.9)').toEqual([...Array(5).fill({ n: 1, sides: 10 }), ...Array(3).fill({ n: 1, sides: 100 })]);
+    expect(collectionDuCatalogue('critiquesDeCoque', catalogueDuProcessus()).flatMap((d) => (d.die ? [d.die] : [])), 'critiques-de-coque (MDG 13 l.692 ; MDG 12 l.325 ; MSRC 12 l.259 ; EW 17 l.9)').toEqual([...Array(5).fill({ n: 1, sides: 10 }), ...Array(3).fill({ n: 1, sides: 100 })]);
     expect(starSubDie(), 'stars.json › sub (ADE II 03 l.63)').toEqual({ n: 1, sides: 10 });
     expect(massBattleHazardsDie(), 'mass-battle.json › hazards (ADE II 08 l.311)').toEqual({ n: 1, sides: 10 });
     expect(deDuTableauDeCouleur('eyes', catalogueDeTest(BIBLIOTHEQUE)), 'eyes.json › tirage (LDB 05 l.744)').toEqual({ n: 2, sides: 10 });

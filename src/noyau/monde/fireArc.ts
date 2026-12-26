@@ -1,4 +1,4 @@
-/** Les arcs de tir d'un navire, par côté relatif à son cap. MDG 12 l.410, l.428 ; MDG 13 l.262-271 */
+/** Les arcs de tir d'un navire, par côté relatif à son cap. MDG 12 l.412, l.430 ; MDG 13 l.262-271 */
 import { rotateDir8, secteurDe, DIR8_ORDER, type Dir8 } from '../../geometry/dir8';
 import type { FireArc } from '../../engine/types';
 import { posteSideSchema } from '../../data/schemas/grammaire/valeurs';

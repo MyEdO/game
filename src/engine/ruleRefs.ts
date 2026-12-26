@@ -111,7 +111,7 @@ export type RuleId =
   | 'lieu-de-l-entretien-du-navire'
   /** ADE II 08 l.55-56 */
   | 'cout-de-la-guerre'
-  /** AA 04 l.318-320 ; ADE II 08 l.56 */
+  /** AA 04 l.319-321 ; ADE II 08 l.56 */
   | 'affamer-une-place'
   /** VDM 12 l.23 ; CRB 099 l.9 */
   | 'objet-d-un-autre-domaine'
@@ -247,6 +247,7 @@ export const TESTS_DE_REGLE = {
   'chasse-a-l-homme': ['sommer', 'sommer-sous-termes-favorables', 'refuser-de-se-rendre', 'poursuivre', 'fuir'],
   'prisonniers-de-guerre': ['enroler', 'refuser'],
   'loyaute-des-chefs': ['suivre', 'parler'],
+  'compagnies-franches': ['commander', 'defier'],
   diplomatie: ['negocier'],
   'embuscade-de-hors-la-loi': ['reperer', 'guetter', 'barrer', 'eviter-en-selle', 'eviter-en-voiture'],
   detroussement: ['menacer', 'tenir-bon'],

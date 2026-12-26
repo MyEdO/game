@@ -1,6 +1,6 @@
 /**
  * Le Critique d'un navire porte sur ce qu'il a : son moteur, ses pièces, ses Améliorations et tout son bord, en bataille et en
- * route. MDG 12 l.311-347 ; MDG 13 l.571-582, l.664-668, l.694-766 ; MSRC 07 l.48-94 ; DPG 28 l.27
+ * route. MDG 12 l.313-349 ; MDG 13 l.571-582, l.664-668, l.694-766 ; MSRC 07 l.48-94 ; DPG 28 l.27
  */
 import { describe, expect, it } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -114,7 +114,7 @@ const frapper = (lieu: Lieu, localisation: string, critique: number, rangee = 1)
   return [...dit, ...journal().slice(depuis)];
 };
 
-describe('le moteur d’un navire à vapeur de conception tombe en panne sous un Critique à la Coque (MDG 12 l.313 ; MSRC 12 l.255 ; DPG 28 l.27)', () => {
+describe('le moteur d’un navire à vapeur de conception tombe en panne sous un Critique à la Coque (MDG 12 l.315 ; MSRC 12 l.255 ; DPG 28 l.27)', () => {
   it.each<[Lieu, string, string]>([
     ['bataille', 'monitor', 'moteur-broute'], ['route', 'monitor', 'moteur-broute'],
     ['bataille', 'canonniere', 'moteur-broute-fluvial'], ['route', 'canonniere', 'moteur-broute-fluvial'],
@@ -153,7 +153,7 @@ describe('le moteur d’un navire à vapeur de conception tombe en panne sous un
     expect([teste({ id: 'voile', spec: 'monitor' }), teste({ id: 'metier', spec: 'ingenieur' })]).toEqual([[], ['moteur › moteur-broute']]);
   });
 
-  it('l’explosion de son moteur l’arrête, et il ne tombe plus en panne (MDG 12 l.347)', () => {
+  it('l’explosion de son moteur l’arrête, et il ne tombe plus en panne (MDG 12 l.349)', () => {
     ouvrir('route', 'monitor');
     frapper('route', 'moteur', 99);
     const { vehicleId, criticals } = get().vessel!;
@@ -333,7 +333,7 @@ describe('les Éclats sont pour tout le bord (MDG 13 l.664-668)', () => {
   });
 
   it.each<[Lieu, number[], number]>([['route', [], 0], ['route', [3], 1], ['bataille', [3], 0], ['bataille', [0], 1]])(
-    'en %s, blessés du registre %j : %i bras manque aux huit qu’il faut (MDG 12 l.303 ; MDG 14 l.55)', (lieu, blessures, manque) => {
+    'en %s, blessés du registre %j : %i bras manque aux huit qu’il faut (MDG 12 l.305 ; MDG 14 l.55)', (lieu, blessures, manque) => {
       ouvrir(lieu, 'cogue', { crew: [{ roleId: 'mousse', count: 4, ...(blessures.length ? { blessures } : {}) }] });
       expect(shipUndercrew(get, coque(), []).tranches > 0).toBe(manque > 0);
     });

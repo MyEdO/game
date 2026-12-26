@@ -185,6 +185,19 @@
     "notes": "HEPG 51-52, SWC 07 ; `docs/raw/4e/intrigue.md`. La méthode et ses tables : `methodes-d-intrigue.json`."
   },
   {
+    "id": "rumeurs",
+    "type": "systemes.manifest",
+    "label": "Rumeurs entendues, achetées et transmises",
+    "modules": [
+      "src/noyau/rumeursFlow.ts",
+      "src/noyau/rumeurs.ts",
+      "src/noyau/passageDesRumeurs.ts"
+    ],
+    "etat": "partiel",
+    "ticket": "#7710 (renseignement)",
+    "notes": "LDB 23 l.139-151 ; EDOC 08 l.133-163 ; LRC 036 l.53, l.75. Une rumeur de prix : `src/noyau/rumeursDeCommerce.ts`."
+  },
+  {
     "id": "commerce",
     "type": "systemes.manifest",
     "label": "Marchand / négoce / cargaison",

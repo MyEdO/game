@@ -29,6 +29,7 @@ import type { SceneEntity } from './monde/scene';
 import { serveAtPoste } from './monde/shipPostes';
 import { jouerLeTourDeLIA, lancerLeRoundDu } from './ouvertureDuTour.testkit';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
+import { PASSE } from './laissezPasser.testkit';
 
 const SOURCE = { book: 'livre-de-base', page: 1 };
 const VAPEUR = 'points-de-vapeur';
@@ -111,7 +112,7 @@ function lancer({ engin = 'lance-de-test', type = 'blinde-de-test', en = VAPEUR,
   banc.abandonner();
   lu('char').jauges = { [jauge().id]: { score: 6 } };
   heros.forEach(([x, y], i) => { lu(`h${i + 1}`).pos = { x, y }; });
-  serveAtPoste(lu(camp === 'allie' ? 'h0' : 'servant'), poste(), g().battle!.combatants, cat());
+  serveAtPoste(PASSE, lu(camp === 'allie' ? 'h0' : 'servant'), poste(), g().battle!.combatants, cat());
   if (camp === 'allie') auTour('h0'); else lu('h0').pos = { x: 13, y: 10 };
 }
 const maladresses = (): number => g().battle!.log.filter(({ entree: e }) => e.sorte === 'donnee' && e.detail?.nature === 'maladresse').length;

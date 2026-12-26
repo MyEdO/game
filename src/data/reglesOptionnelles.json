@@ -1029,7 +1029,7 @@
     "id": "creation-peuples-du-bestiaire",
     "type": "reglesOptionnelles",
     "label": "Peuples du bestiaire jouables",
-    "ref": "LDB 77 l.110 / CRB 102 l.19",
+    "ref": "LDB 77 l.111 / CRB 102 l.19",
     "source": {
       "book": "livre-de-base",
       "page": 314
@@ -1101,8 +1101,8 @@
     "id": "facultatifs-a-la-creation",
     "type": "reglesOptionnelles",
     "label": "Variantes d’espèce à la création",
-    "ref": "LDB 76 l.45 ; LDB 77 l.110 ; CRB 102 l.13",
-    "maison": "LDB 76 l.45 laisse l’ajout d’un Facultatif à qui crée la créature, et LDB 77 l.110 annonce « une petite adaptation des règles » pour un PJ d’une race de PNJ. Tirage : une chance sur deux de n’avoir aucune variante ; sinon, un Facultatif offert tiré uniformément, car un ajout facultatif reste l’exception. Les Traits standard (LDB 76 l.33-35) ne sont pas ajoutés à l’offre : ce sont des bonus de profil hors PX, et un héros progresse par ses PX (LDB 05) ; un Facultatif imprimé au profil qui se trouve être standard reste offert. Les Traits marqués « Hors de la création » ne sont pas offerts : Arme, Armure et À distance (LDB 85 l.9, l.33, l.39) chiffrent l’arme et la protection du profil, naturelles ou portées ; un héros tient les siennes de ses Possessions (LDB 05 l.552), et l’adaptation d’une espèce pour un PJ (LDB 77 l.110) les écarte de ses Traits.",
+    "ref": "LDB 76 l.45 ; LDB 77 l.111 ; CRB 102 l.13",
+    "maison": "LDB 76 l.45 laisse l’ajout d’un Facultatif à qui crée la créature, et LDB 77 l.111 annonce « une petite adaptation des règles » pour un PJ d’une race de PNJ. Tirage : une chance sur deux de n’avoir aucune variante ; sinon, un Facultatif offert tiré uniformément, car un ajout facultatif reste l’exception. Les Traits standard (LDB 76 l.33-35) ne sont pas ajoutés à l’offre : ce sont des bonus de profil hors PX, et un héros progresse par ses PX (LDB 05) ; un Facultatif imprimé au profil qui se trouve être standard reste offert. Les Traits marqués « Hors de la création » ne sont pas offerts : Arme, Armure et À distance (LDB 85 l.9, l.33, l.39) chiffrent l’arme et la protection du profil, naturelles ou portées ; un héros tient les siennes de ses Possessions (LDB 05 l.552), et l’adaptation d’une espèce pour un PJ (LDB 77 l.111) les écarte de ses Traits.",
     "group": "Création",
     "kind": "flag",
     "default": false,
@@ -1128,7 +1128,7 @@
     "type": "reglesOptionnelles",
     "label": "Caractéristique tirée au moins à 0",
     "ref": "CRB 102 l.19",
-    "maison": "CRB 014 ne borne pas le total d’une Caractéristique de départ, et CRB 102 l.19 ne reprend pas la clause de LDB 77 l.108 pour une valeur de 5 : une Caractéristique dont le total sort négatif, celle d’un personnage créé comme celle d’un PNJ varié au hasard, est ramenée à 0. Errata maison révisable (#5216, #5883).",
+    "maison": "CRB 014 ne borne pas le total d’une Caractéristique de départ, et CRB 102 l.19 ne reprend pas la clause de LDB 77 l.109 pour une valeur de 5 : une Caractéristique dont le total sort négatif, celle d’un personnage créé comme celle d’un PNJ varié au hasard, est ramenée à 0. Errata maison révisable (#5216, #5883).",
     "group": "Création",
     "kind": "flag",
     "default": true,
@@ -1386,12 +1386,12 @@
     "id": "affamer-une-place",
     "type": "reglesOptionnelles",
     "label": "Affamer une place",
-    "ref": "AA 04 l.318-320",
+    "ref": "AA 04 l.319-321",
     "group": "Combat",
     "kind": "flag",
     "default": true,
     "hint": "Devant une enceinte gardée, une compagnie campe et peut l’affamer, la sommer de se rendre ou lui donner l’assaut. Désactivée : arriver devant l’enceinte vaut assaut.",
-    "maison": "AA 04 l.318-320 oppose le siège qui affame à l’assaut, sans chiffrer ni les vivres, ni la maladie du camp, ni la reddition : ces valeurs sont une adaptation."
+    "maison": "AA 04 l.319-321 oppose le siège qui affame à l’assaut, sans chiffrer ni les vivres, ni la maladie du camp, ni la reddition : ces valeurs sont une adaptation."
   },
   {
     "id": "pays-qui-souffre",
@@ -1456,6 +1456,17 @@
     "kind": "flag",
     "default": true,
     "hint": "Au tour de campagne, un chef maltraité change de camp avec ses hommes, un chef ami en envoie, un ambitieux brigue les places vacantes. Désactivée : les chefs n’ont ni caractère ni loyauté."
+  },
+  {
+    "id": "compagnies-franches",
+    "type": "reglesOptionnelles",
+    "label": "Les compagnies de mercenaires",
+    "ref": "AA 04 l.57",
+    "maison": "Le livre dit que des compagnies entières de mercenaires se vendent aux seigneurs, et qu’une licence se paie pour en lever, sans donner ni durée de contrat ni prix. Allumée par défaut, une compagnie se loue huit semaines, avec son capitaine et ses hommes.",
+    "group": "Combat",
+    "kind": "flag",
+    "default": true,
+    "hint": "Au tour de campagne, des compagnies de mercenaires se louent à qui les paie, joueur ou faction, changent de camp pour une meilleure bourse, et un héros qui en est peut en prendre la tête. Désactivée : aucune n’est à louer."
   },
   {
     "id": "diplomatie",
@@ -1691,6 +1702,17 @@
     "kind": "flag",
     "default": true,
     "hint": "Un héros 5e monte de niveau et change de carrière à l’intermède, en y consacrant une Activité, jamais ailleurs. Désactiver rend ces achats libres à tout moment, sans Activité."
+  },
+  {
+    "id": "avancement-reconnu-en-jeu",
+    "type": "reglesOptionnelles",
+    "label": "Niveaux de Carrière reconnus en jeu (maison)",
+    "ref": "CRB 018 l.21-27 / CRB 048 l.45",
+    "maison": "CRB 048 l.45 fait payer le Niveau d’une Activité passée à fréquenter les bonnes personnes et à impressionner ses supérieurs ; ces moments se jouent. Arbitrage utilisateur du 25 décembre 2026 (MyEdO/game#7827) : « D ailleurs l evolution de ta carrière doit pour moi se débloquer en avançant. Car un niveau de carrière correspond a ce que tu fais  réellement en jeu ».",
+    "group": "Avancement",
+    "kind": "flag",
+    "default": false,
+    "hint": "Un héros monte de niveau ou change de carrière quand quelqu’un, en jeu, reconnaît ce qu’il a fait. Il le prend alors sur sa fiche, à tout moment, contre les cases et les PX d’usage, sans Activité. Désactivée, l’avancement suit l’intermède."
   },
   {
     "id": "interlude-assister-coute-un-creneau",
@@ -2483,6 +2505,87 @@
     "hint": "Les semaines de marche d’une Étape quand « Durée d’une Étape » est active. Par défaut : 1."
   },
   {
+    "id": "rumeur-fausse-chance",
+    "type": "reglesOptionnelles",
+    "label": "Rumeurs fausses (%)",
+    "ref": "LDB 23 l.203 ; Lustria 84 l.11",
+    "maison": "LDB 23 l.203 fait mentir une rumeur sur un Échec Impressionnant, et Lustria 84 l.11 une carte ou un renseignement qui mène à rien, sans dire à quelle fréquence une rumeur entendue ment : une sur dix, valeur maison (MyEdO/game#7128).",
+    "group": "Activités",
+    "kind": "param",
+    "default": 10,
+    "min": 0,
+    "max": 100,
+    "step": 5,
+    "hint": "La part des rumeurs de ruine et de détenteur qui sont fausses. Le journal et le carnet ne le disent jamais. Par défaut : 10. À 0 : aucune ne ment."
+  },
+  {
+    "id": "rumeur-prix",
+    "type": "reglesOptionnelles",
+    "label": "Prix d’une rumeur (sous de cuivre)",
+    "ref": "LRC 036 l.53, l.75",
+    "maison": "LRC 036 l.75 vend l’information entre une et dix pistoles, plus cher si elle est juteuse, et LRC 036 l.53 en chiffre une à dix : dix pistoles pour une ruine ou un détenteur, valeur maison (MyEdO/game#7128).",
+    "group": "Activités",
+    "kind": "param",
+    "default": 120,
+    "min": 0,
+    "max": 1200,
+    "step": 12,
+    "hint": "Ce que coûte à une compagnie la rumeur d’une autre qui n’est ni de sa faction ni à son service. Par défaut : 120, dix pistoles."
+  },
+  {
+    "id": "rumeur-de-site-duree",
+    "type": "reglesOptionnelles",
+    "label": "Durée d’une rumeur de ruine (jours)",
+    "ref": "Lustria 84 l.9-11",
+    "maison": "Lustria 84 l.11 dit un renseignement « centuries out-of-date » sans borner celui qu’on garde : trois mois impériaux de 33 jours, valeur maison (MyEdO/game#7128).",
+    "group": "Activités",
+    "kind": "param",
+    "default": 99,
+    "min": 1,
+    "max": 400,
+    "step": 1,
+    "hint": "Les jours où une compagnie retient une ruine dont elle n’a qu’entendu parler ; celle qu’elle a vue ou vers laquelle elle marche ne s’oublie pas. Par défaut : 99, trois mois impériaux."
+  },
+  {
+    "id": "rumeur-de-detenteur-duree",
+    "type": "reglesOptionnelles",
+    "label": "Durée d’une rumeur de détenteur (jours)",
+    "ref": "EDOC 08 l.149-151",
+    "maison": "EDOC 08 l.149-151 ne dit pas combien de temps vaut une information recueillie : un mois impérial de 33 jours pour qui détient un objet, qui change de mains, valeur maison (MyEdO/game#7128).",
+    "group": "Activités",
+    "kind": "param",
+    "default": 33,
+    "min": 1,
+    "max": 400,
+    "step": 1,
+    "hint": "Les jours où une compagnie retient qui détiendrait un objet pillé, et où. Par défaut : 33, un mois impérial."
+  },
+  {
+    "id": "rumeur-de-garnison-duree",
+    "type": "reglesOptionnelles",
+    "label": "Durée d’une nouvelle d’une garnison (jours)",
+    "ref": "EDOC 08 l.149-151",
+    "maison": "EDOC 08 l.149-151 ne dit pas combien de temps vaut une information recueillie : un mois impérial de 33 jours pour les hommes d’une place, que tout le pays recompte chaque mois, valeur maison (MyEdO/game#7710).",
+    "group": "Activités",
+    "kind": "param",
+    "default": 33,
+    "min": 1,
+    "max": 400,
+    "step": 1,
+    "hint": "Les jours où une compagnie se fie à ce qu’elle a compté, ou entendu dire, des hommes d’une place. Par défaut : 33, un mois impérial."
+  },
+  {
+    "id": "renseignement",
+    "type": "reglesOptionnelles",
+    "label": "Le renseignement",
+    "ref": "ADE II 08 l.102",
+    "maison": "Le livre envoie des éclaireurs compter l’ennemi, sans dire ce qu’on sait de lui avant leur retour. Allumée par défaut, chacun ne connaît d’une garnison que ce qu’il a vu, ce qu’on lui en a dit, ou l’ordre de grandeur que tout le pays répète et recompte chaque mois.",
+    "group": "Combat",
+    "kind": "flag",
+    "default": true,
+    "hint": "Les hommes d’une place se devinent, s’apprennent et se comptent. Désactivée : chacun lit le nombre exact de tous les lieux."
+  },
+  {
     "id": "reponse-au-pillage-delai",
     "type": "reglesOptionnelles",
     "label": "Délai de la réponse au pillage (jours)",
@@ -2841,8 +2944,8 @@
     "id": "recharge-aidant-depense-son-action",
     "type": "reglesOptionnelles",
     "label": "Aider à recharger coûte l’Action (maison)",
-    "ref": "LDB 13 l.106 / MDG 12 l.462",
-    "maison": "LDB 13 l.106 laisse au MJ ce qui coûte l’Action ; MDG 12 l.462 laisse un membre de l’équipage soutenir la recharge d’une Arme d’équipe sans en dire le coût. Tous ceux qui participent au jet en portent les conséquences (arbitrage du 2026-12-09, ticket #6561).",
+    "ref": "LDB 13 l.106 / MDG 12 l.464",
+    "maison": "LDB 13 l.106 laisse au MJ ce qui coûte l’Action ; MDG 12 l.464 laisse un membre de l’équipage soutenir la recharge d’une Arme d’équipe sans en dire le coût. Tous ceux qui participent au jet en portent les conséquences (arbitrage du 2026-12-09, ticket #6561).",
     "group": "Combat",
     "kind": "flag",
     "default": true,
@@ -2904,7 +3007,7 @@
       "difficile",
       "tresDifficile"
     ],
-    "hint": "Chaque semaine en mer, le navire fait un Test de Résistance (MDG 13 l.148) sur son Endurance (MDG 12 l.58) ; chaque échec ajoute un niveau de Salissures. La source ne chiffre pas la Difficulté de ce Test : défaut Intermédiaire (+0)."
+    "hint": "Chaque semaine en mer, le navire fait un Test de Résistance (MDG 13 l.148) sur son Endurance (MDG 12 l.60) ; chaque échec ajoute un niveau de Salissures. La source ne chiffre pas la Difficulté de ce Test : défaut Intermédiaire (+0)."
   },
   {
     "id": "mer-reparation-temporaire-difficulte",
@@ -3077,8 +3180,8 @@
     "id": "possession-carac-aleatoires-a-l-acquisition",
     "type": "reglesOptionnelles",
     "label": "Caractéristiques aléatoires à l’acquisition (bêtes/serviteurs)",
-    "ref": "LDB 77 l.108",
-    "maison": "LDB 77 l.108 chiffre le jet (2d10 − 10, ou 1d10 si la Caractéristique vaut 5) sans dire quand le jouer. Les Caractéristiques se tirent une seule fois à l’acquisition (décision du 19 juillet 2026).",
+    "ref": "LDB 77 l.109",
+    "maison": "LDB 77 l.109 chiffre le jet (2d10 − 10, ou 1d10 si la Caractéristique vaut 5) sans dire quand le jouer. Les Caractéristiques se tirent une seule fois à l’acquisition (décision du 19 juillet 2026).",
     "group": "Possessions",
     "kind": "flag",
     "default": true,
@@ -3157,6 +3260,22 @@
     "min": 1,
     "max": 12,
     "hint": "« une seule personne peut aisément prendre soin de six animaux dans de mauvaises conditions » (AA 09 l.15). Chaque jour, un héros qui a au moins une Augmentation en Soin aux animaux s’occupe d’autant de bêtes du groupe, les siennes d’abord. Chaque bête que personne ne soigne fait un Test de Résistance Intermédiaire (+0) ; un Échec lui donne un État Exténué."
+  },
+  {
+    "id": "animaux-par-soigneur-a-l-ecurie",
+    "type": "reglesOptionnelles",
+    "label": "Animaux par soigneur à l’écurie",
+    "ref": "AA 09 l.15",
+    "source": {
+      "book": "aux-armes",
+      "page": 105
+    },
+    "group": "Possessions",
+    "kind": "param",
+    "default": 12,
+    "min": 1,
+    "max": 24,
+    "hint": "« ou de douze si elle dispose d’une écurie bien approvisionnée » (AA 09 l.15). Un soigneur s’occupe d’autant de bêtes là où sa compagnie a une Entreprise à écurie, et chaque palefrenier présent y soigne autant de bêtes de la compagnie, sans Test ni paiement."
   },
   {
     "id": "entretien-des-animaux-laborieux",
@@ -3254,7 +3373,7 @@
     "id": "voyage-tests-contre-un-etat-par-jour",
     "type": "reglesOptionnelles",
     "label": "Tests par jour contre l’avarie qui retarde le navire",
-    "ref": "LDB 12 l.174 ; MDG 12 l.329-348 ; MSRC 12 l.262-264",
+    "ref": "LDB 12 l.174 ; MDG 12 l.331-350 ; MSRC 12 l.262-264",
     "maison": "Chaque Test prend un Round, comme un Test étendu (LDB 12 l.174). Les livres relancent ces Tests jusqu’à la réussite sans en borner le nombre : au vingtième Test de la journée, l’équipage remet l’ouvrage au lendemain, et le navire perd le reste du jour. Un État qui s’aggrave à chaque Round se combat sans cette borne. #7491",
     "group": "Voyage",
     "kind": "param",

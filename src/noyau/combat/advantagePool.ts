@@ -19,7 +19,7 @@ import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
 import {
   elanApresGain, elanApresPerte, elanDe, faitDElan, perdreLElan, peutGagnerLElan, plafondDElan, priveDElan, poserLElan, regleDElanJoue, testDeCorpsACorpsRate, type IssueDOppose, type RegleDElan,
 } from '../../engine/elan';
-import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
+import { coeurDeLaPartie, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { catalogueDu } from '../../engine/catalogueDu';
 import { isOutOfAction } from '../../engine/conditions';
 import { estDistrait } from '../../engine/effetsActifs';
@@ -136,7 +136,7 @@ export function avantageDuCoup(
     else e.cible = f.total;
   };
   // AA 13 l.92-98 ; LDB 10 ; #4785 (arbitrage 2026-11-23).
-  const perdre = (c: Combatant, regle: RegleDElan): void => poser(variation(c, avantDe(c), elanApresPerte(avantDe(c), 'tout', regle, c, cat), cat));
+  const perdre = (c: Combatant, regle: RegleDElan): void => poser(variation(c, avantDe(c), elanApresPerte(avantDe(c), 'tout', regle, c, cat, (c === attaquant ? cible : attaquant).id), cat));
   const vaincre = (gagnant: Combatant, perdant: Combatant, regle: RegleDElan): void => {
     const renverse = arme.type === 'melee' && !estDistrait(gagnant);
     const voler = (source: EffectSource, vol: () => void): void => {
@@ -179,8 +179,11 @@ export function avantageDuCoup(
     }
   } else {
     if (res.advantageTo === 'defenseur') {
-      vaincre(cible, attaquant, res.parryWeapon ? 'opposeDeMeleeGagne' : 'opposeGagneParEsquive');
-      aGagne = true;
+      // LDB 13 l.125 ; CRB 037 l.11
+      if (arme.type === 'melee' || coeurDeLaPartie(cat) === '5e') {
+        vaincre(cible, attaquant, res.parryWeapon ? 'opposeDeMeleeGagne' : 'opposeGagneParEsquive');
+        aGagne = true;
+      }
       if (!groupAdvantage()) perdre(attaquant, 'opposeDeMeleePerdu');
     }
     const ad = res.attackerDetail;

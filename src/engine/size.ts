@@ -41,7 +41,7 @@ export const SIZE_ORDER: Record<SizeCategory, number> = {
 const taillesDe = (cat: Catalogue) => datasetDe<typeof sizesDef>(garanti(cat['sizes.json'], 'sizes.json', 'document sizes.json'));
 
 
-/** Enc qu'un être occupe à bord (place d'Équipage/Contenance selon sa Taille), au catalogue `cat`. MDG 12 l.25-33 */
+/** Enc qu'un être occupe à bord (place d'Équipage/Contenance selon sa Taille), au catalogue `cat`. MDG 12 l.27-35 */
 export const sizeShipboardEnc = (cat: Catalogue): Record<SizeCategory, number> => taillesDe(cat).shipboardEnc;
 
 /** Enc qu'un être occupe dans le chargement d'un véhicule terrestre selon sa Taille, au catalogue `cat`. SWC 05 l.11 */
