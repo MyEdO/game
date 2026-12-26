@@ -19,6 +19,7 @@ import { franchirLesAuras } from './combat/entreeDansLAura';
 import { fireTriggers, type TriggerCtx } from './triggeredEffects';
 import { carteEcrite } from './worldMap';
 import { effectiveChar } from '../engine/characteristics';
+import { bourseBrass } from '../engine/bourse';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { conditionGating, hasCondition, stacks } from '../engine/conditions';
 import { EMPTY_FLOW, evalCondition, type Flow } from '../engine/flowCore';
@@ -337,6 +338,33 @@ describe('Les indispensables sorts de Sullasara (ISS)', () => {
     const b = seul(['dague']);
     lancer(b, 'splendeur-ombreuse', { objet: 'dague', choix });
     expect(possede(b, 'dague')!.prixFeint?.facteur).toBe(facteur);
+  });
+  describe('Splendeur ombreuse, devant le marchand (ISS 13 l.37-39)', () => {
+    const chez = (creature: string) => {
+      const b = seul(['dague']);
+      b.setState((s) => ({ scene: { ...s.scene!, entities: [{ id: 'p', kind: 'personnage', label: 'P', creature: { id: creature }, pos: { x: 6, y: 5 } }] } as never }));
+      lancer(b, 'splendeur-ombreuse', { objet: 'dague', choix: 'precieux' });
+      b.setState({ merchant: { entityId: 'p', compagnie: b.getState().compagnieDuGroupe, archetype: 'armurier', settlement: 'ville', resaleRate: 0.5, stock: [], cart: [], bargainLocked: false } });
+      const bourse = bourseBrass(lu(b, 'mage'));
+      const vendre = (de: number) => {
+        imposerLesD100(de);
+        b.getState().fenetreChoisir('marchand', 'ajouterALaVente', 'dague');
+        b.getState().fenetreChoisir('marchand', 'vendre', true);
+        return [possede(b, 'dague')?.prixFeint?.inspecte?.p, !!possede(b, 'dague'), bourseBrass(lu(b, 'mage')) - bourse];
+      };
+      return { b, vendre };
+    };
+    it('le marchand sans Seconde vue paie le prix feint, sans Test', () => {
+      expect(chez('humain').vendre(1)).toEqual([undefined, false, 240]);
+    });
+    it('celui qui l’a inspecte l’objet : raté, il paie le prix feint', () => {
+      expect(chez('envouteuse').vendre(99)).toEqual([undefined, false, 240]);
+    });
+    it('réussi, la vente s’arrête ; il n’offre plus que la vraie valeur, sans second Test', () => {
+      const { vendre } = chez('envouteuse');
+      expect(vendre(1)).toEqual([true, true, 0]);
+      expect(vendre(99)).toEqual([undefined, false, 48]);
+    });
   });
   it('Suspendre la mort : une autre blessure emporte la cible', () => {
     const b = ouvrir('4e', [mage(), pion('a', 'heros', 6, { wounds: { ...blessuresDeBase(60), current: 0 } } as never), loin()]);

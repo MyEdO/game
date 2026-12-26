@@ -224,6 +224,8 @@ export interface EtatDialogue {
   dialogue: Dialogue;
   nodeId: string;
   speakerId?: string;
+  /** La scène où se tient l'interlocuteur à qui l'on parle de loin (op `reveler` `parole`). VDM 07 l.382 */
+  absent?: string;
   session: number;
 }
 
@@ -330,6 +332,8 @@ export interface PendingTest extends CibleMesuree, Pick<PendingBase, 'decidee'> 
   vsGroups?: readonly string[];
   /** Statut de l'interlocuteur (`FlowTest.vsStatus`). ADE3 34 l.55 */
   vsStatus?: Status;
+  /** L'autre partie du Test (`FlowTest.autrePartie`). LDB 43 l.200 */
+  autrePartie?: string;
   /** L'État que sa réussite retire (`FlowTest.etat`). LDB 48 l.353 */
   etat?: string;
   /** Le Domaine où le jet lance ou focalise un Sort, ou celui du Sort qu'il dissipe (`JetDeTest.domaine`). */
@@ -2949,6 +2953,8 @@ interface CascadeStepCore extends Omit<RollParticipant, 'interactive'> {
   /** Le Statut de qui jette le Test adverse, et la Compétence de ce Test (`JetDeTest`). DSLF 024 l.27 */
   vsStatus?: Status;
   competenceAdverse?: string;
+  /** L'autre partie du Test (`JetDeTest.autrePartie`). LDB 43 l.200 */
+  autrePartie?: string;
   /** Le Test de l'étape défend son porteur (`JetDeTest.enDefense`). CRB 036 l.175 */
   enDefense?: true;
   /** Le DR exigé du Test de l'étape (`FlowTest.requireSL`), lu par la suite (`auDRRequis`) ; le verdict du d100 reste

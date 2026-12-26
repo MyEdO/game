@@ -151,8 +151,8 @@ describe('trouver un passage, un lieu', () => {
     routes: [{ id: 'r', a: { id: 'hameau' }, b: { id: 'bourg' }, km: 5, modes: ['pied'] }],
     decor: { poses: [], traces: [], zones: [zone('bois', 'vegetation/sapin', 15, 18), zone('lac', 'eau/lac', 60, 70)] },
   } as never);
-  const auHameau = (h: Combatant) => {
-    const b = ouvrir('4e', [h], false);
+  const auHameau = (h: Combatant, coeur: '4e' | '5e' = '4e') => {
+    const b = ouvrir(coeur, [h], false);
     b.setState((s) => ({ worldMap: carte(), compagnies: s.compagnies.map((c) => (c.id === s.compagnieDuGroupe ? { ...c, position: { lieu: lieuDeTest('hameau') } } : c)) }));
     return b;
   };
@@ -161,6 +161,12 @@ describe('trouver un passage, un lieu', () => {
     const b = auHameau(mage());
     lancer(b, 'configuration-du-terrain', { option: dr });
     expect(reveles(b)).toMatchObject([{ quoi: 'lieux', nature: 'naturels', km, lieux: [{ milieu: 'foret-de-coniferes' }] }]);
+  });
+
+  it.each([[0, 6.4, ['foret-de-coniferes']], [1, 12.9, ['foret-de-coniferes']], [4, 12.9, ['foret-de-coniferes']], [5, 19.3, ['foret-de-coniferes']], [18, 25.7, ['foret-de-coniferes', 'lac']]])('Configuration du terrain 5e : à %i DR d’option, à %d km (%o) (CRB 070 l.81-91 ; CRB 071 l.337-341)', (dr, km, milieux) => {
+    const b = auHameau(mage(), '5e');
+    lancer(b, 'configuration-du-terrain', { option: dr });
+    expect(reveles(b)).toMatchObject([{ quoi: 'lieux', nature: 'naturels', km, lieux: milieux.map((milieu) => ({ milieu })) }]);
   });
 
   it('les milieux naturels de la scène où l’on se tient se nomment, le bâti non (LDB 48 l.702)', () => {

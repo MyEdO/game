@@ -5,7 +5,8 @@
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { ESQUIVE } from '../engine/combat';
 import { peutPrendrePourCible } from '../engine/conditions';
-import { walkFlow, type Flow } from '../engine/flowCore';
+import { buildActorView } from '../engine/actorView';
+import { evalCondition, walkFlow, type Flow } from '../engine/flowCore';
 import { valeurSansTirage } from '../engine/formule';
 import {
   gestesDesEffets,
@@ -73,10 +74,10 @@ export function gestesAuGreDe(combattants: readonly Combatant[], c: Combatant, c
 
 /** Les cibles entre lesquelles `porteur` choisit pour le geste `offert` : celles du Sort qui l'offre, ni mortes ni sorties,
  *  au combat ou hors combat parmi `groupe`, quand il les vise (`cibles`), les adversaires en vue à sa portée (`porteeDuGeste`) quand il en vise un, aucune hors combat ; lui seul
- *  (`undefined`) sinon ; un être en vue, de l'un ou l'autre camp ou de `groupe`, qu'il n'a pas inspecté dans l'heure (`viseUnEtre`). LDB 46 l.5-15 ; VDM 10 l.398 ; LDB 49 l.43 ; LDB 42 l.94 */
-export const ciblesDuGesteOffert = (battle: BattleState | null, scene: Scene | null, voile: VoileDeVue, porteur: Combatant, offert: GesteOffertPorte, cat: Catalogue, groupe: readonly Combatant[] = []): readonly (Combatant | undefined)[] =>
+ *  (`undefined`) sinon ; un être en vue, de l'un ou l'autre camp ou de `groupe`, que retient `parmi` et sur qui il ne l'a pas joué dans l'heure (`viseUnEtre`). LDB 46 l.5-15 ; VDM 10 l.398 ; LDB 49 l.43 ; LDB 42 l.94 */
+export const ciblesDuGesteOffert = (battle: BattleState | null, scene: Scene | null, voile: VoileDeVue, porteur: Combatant, offert: GesteOffertPorte, cat: Catalogue, gameTime: number, groupe: readonly Combatant[] = []): readonly (Combatant | undefined)[] =>
   offert.effet.gesteOffert.viseUnEtre ? (battle && scene ? [...sourcesEnVue(battle, scene, voile, porteur, (c) => !c.dead, cat)] : battle ? [] : groupe.filter((c) => c.id !== porteur.id && !c.dead))
-    .filter((c) => !dejaInspecte(porteur, c.id))
+    .filter((c) => !dejaInspecte(porteur, c.id) && (!offert.effet.gesteOffert.parmi || evalCondition(offert.effet.gesteOffert.parmi, { flags: {}, gameTime, target: buildActorView(c, cat), caster: buildActorView(porteur, cat) }, cat)))
     : offert.effet.gesteOffert.cibles ? offert.effet.gesteOffert.cibles.flatMap((id) => { const c = (battle ? inBattleId(battle, id) : groupe.find((h) => h.id === id)) ?? decorVise(scene, id, cat); return c && !c.dead && !c.exitReason ? [c] : []; })
     : !offert.effet.gesteOffert.viseUnAdversaire ? [undefined] : battle && scene ? adversairesEnVue(battle, scene, voile, porteur, cat)
       .filter((c) => distanceDeCombat(scene, porteur, c, cat) * sceneMetresPerTile(scene) <= porteeDuGeste(offert.effet.gesteOffert.flow, porteur, cat)) : [];

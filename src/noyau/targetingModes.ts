@@ -45,7 +45,7 @@ import {
   refusVerrouDAction,
 } from '../engine/conditions';
 import { cibleImposee, refusActionDepensee, refusDAttaquer, refusHorsDEtatDAgir, refusHorsDeLaCibleImposee, refusPriereImposee } from './refusDuTour';
-import { cibleDeMeleeOuverte, isEngaged, reachTiles } from '../engine/engagement';
+import { avertirLeDetourne, cibleDeMeleeOuverte, isEngaged, reachTiles } from '../engine/engagement';
 import { acheterUneAttaque, avantageApresDepense, spendableAdvantage } from './combat/advantagePool';
 import { ciblesDePulsion, isFrenzied } from '../engine/psychology';
 import { estSoignable, estUneOuverture, ouvertureDuSoin } from './soin';
@@ -96,6 +96,7 @@ import {
   previewCast,
   firedAttackBlock,
   refusDuDetourne,
+  refusDuPrudent,
   outOfSightTargetIds,
   castOutOfSightTargetIds,
   retenuParLaPeur,
@@ -468,6 +469,8 @@ export function refusDAttaque(get: Get, active: Combatant, target: Combatant, op
   if (tempsSuspendu(target)) return { reason: 'cibleInattaquable', raison: { motif: 'cibleInattaquable', qui: nomDe(target) } };
   const detourne = option.targeting === 'grapple' ? null : refusDuDetourne(get, active, target);
   if (detourne) return { reason: detourne.motif, raison: detourne };
+  const prudence = refusDuPrudent(get, active, { cible: target });
+  if (prudence) return { reason: 'interdite', raison: prudence };
   const ft = cibleImposee(s, () => voileDuLieu(s, active), active, cat);
   if (ft && ft.id !== target.id) return { reason: 'cible-imposee', raison: refusHorsDeLaCibleImposee(active, ft, 'frenzyMustAttack', cat) };
   const auContactInterdit = option.targeting === 'aucontact' ? refusDAttaquer(active, 'all', cat) : null;
@@ -700,6 +703,7 @@ function attackClickCommit(get: Get, set: Set, active: Combatant, id: string, op
   const refus = refusDAttaque(get, active, target, option, plan, { approche: chargeArmee(opts?.intentionId ?? null) });
   if (refus) {
     refuserGesteDuSiege(get, set, refus.raison);
+    if (refus.raison.motif === 'detourneDeLaCible') avertirLeDetourne(active, target);
     if (battle.preview) set({ battle: { ...get().battle!, preview: null } });
     bus.emit(EVT.SCENE_DIRTY);
     return;
@@ -824,7 +828,10 @@ function castClickCommit(get: Get, set: Set, active: Combatant, id: string): voi
   // l'affordance déclarait déjà hors d'atteinte. MÊME mesure que le survol et que `castSpell`.
   const spell = entreeDe('spells', battle.selectedSpellId, cat);
   const horsAtteinte = spell ? castTargetBlock(get, active, spell, target) : null;
-  if (horsAtteinte) return void refuserGeste(get, set, horsAtteinte.refus);
+  if (horsAtteinte) {
+    if (horsAtteinte.refus.motif === 'detourneDeLaCible') avertirLeDetourne(active, target);
+    return void refuserGeste(get, set, horsAtteinte.refus);
+  }
   // Sort de ZONE : un token n'est pas une cible (la zone se pose après le jet) → modale.
   if (castZoneSpell(get, set, active, battle.selectedSpellId, battle.selectedSupportUid, battle.sortLibre)) return;
   // L'incantation peut viser un allié, un ennemi ou soi-même.

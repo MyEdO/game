@@ -104,6 +104,7 @@ export function buildActorView(c: Combatant | undefined, cat: Catalogue = catalo
   vue.chance = c.fortune ?? 0;
   vue.focalisation = c.focus?.dr ?? 0;
   if (c.derniereCorruption !== undefined) vue.derniereCorruption = c.derniereCorruption;
+  if (c.dead && c.deces) vue.mortA = c.deces.a ?? Infinity;
   if (c.initiative !== undefined) vue.initiativeDeCombat = c.initiative;
   if (c.details?.age !== undefined) vue.age = c.details.age;
   if (c.fate !== undefined) vue.destin = c.fate;

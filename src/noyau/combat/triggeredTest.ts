@@ -1003,8 +1003,8 @@ export function runCombatFlow(ctx: ExecCtx, flow: Flow): void {
         return FIN_DU_FLOW;
       }
       // `applyLeafOps` = SOURCE UNIQUE d'application d'une feuille : contexte de FEUILLE
-      // (untilTime/label bakés — consommable) + programmation des ops IMPURES `delayed`.
-      const lines = applyLeafOps(ctx.get, ctx.set, unit, node.effet, oc);
+      // (untilTime/label bakés — consommable) + programmation des ops IMPURES `delayed`. Le lanceur y lit la cible en `victime`.
+      const lines = applyLeafOps(ctx.get, ctx.set, unit, node.effet, on === 'caster' && !oc.victime && vivant.target && vivant.target.id !== unit.id ? { ...oc, victime: vivant.target } : oc);
       vivant.target = apresLesOpsDuMonde(ctx.get, vivant.target, node.effet.ops);
       oc.caster = apresLesOpsDuMonde(ctx.get, oc.caster, node.effet.ops);
       vivant.caster = apresLesOpsDuMonde(ctx.get, vivant.caster, node.effet.ops);
@@ -1354,7 +1354,7 @@ const entameUneEmpoignadeTenue = ({ caster, target }: ExecCtx, oui: Flow): boole
  *    `reponseDeLaCible`. LDB 43 l.70 ; ADE2 02 l.808
  */
 export function resolveFlowChoice(ctx: ExecCtx, choix: NoeudDeChoix, after: Flow): void {
-  const node = choixDeploye(choix, ctx.target, ctx.get().catalogue, ctx.opsCtx?.drDOption, faitsDuLieu(ctx.get).objetsPerdus);
+  const node = choixDeploye(choix, ctx.target, ctx.get().catalogue, ctx.opsCtx?.drDOption, faitsDuLieu(ctx.get).entreesDuMonde(ctx.caster ?? ctx.target));
   const deLaCible = node.par === 'cible' && !!ctx.target;
   const decider = deLaCible ? ctx.target : ctx.caster ?? ctx.target;
   const horsCombat = !decider || !inBattleId(ctx.get().battle, decider.id);

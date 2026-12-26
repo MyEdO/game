@@ -12734,7 +12734,66 @@
     "artefacts": [
       "talisman-runique"
     ],
-    "rune": {}
+    "rune": {},
+    "passive": [
+      {
+        "op": "gesteOffert",
+        "sansEcheance": true,
+        "flow": {
+          "kind": "choix",
+          "invite": "Qui appeler ?",
+          "options": [
+            {
+              "id": "joindre",
+              "label": "Appeler",
+              "parmi": {
+                "de": "personnesConnues",
+                "parmi": {
+                  "kind": "any",
+                  "of": [
+                    {
+                      "kind": "has",
+                      "who": "target",
+                      "what": "talent",
+                      "ref": {
+                        "id": "magie-des-runes"
+                      }
+                    },
+                    {
+                      "kind": "has",
+                      "who": "target",
+                      "what": "skill",
+                      "ref": {
+                        "id": "forgeage-de-runes"
+                      }
+                    }
+                  ]
+                }
+              },
+              "flow": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "caster",
+                  "ops": [
+                    {
+                      "op": "reveler",
+                      "quoi": "parole",
+                      "connu": "$arg"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": "personne",
+              "label": "Personne"
+            }
+          ]
+        }
+      }
+    ],
+    "maison": "Valeur maison : seul un maître des runes que le groupe a déjà rencontré répond, où qu’il soit ; l’entretien vaut une Action, #6255."
   },
   {
     "id": "bois-du-bosquet-eternel",

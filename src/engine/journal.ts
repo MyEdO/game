@@ -106,6 +106,8 @@ export type FaitRevele =
   | { quoi: 'objets'; objets: readonly ObjetRevele[]; metres: number }
   | { quoi: 'lieux'; nature: NonNullable<Extract<GameOp, { op: 'reveler' }>['nature']>; lieux: readonly LieuRevele[]; km: number }
   | { quoi: 'passages'; nombre: number; metres: number }
+  /** La réponse de `nom`, `muette` quand il n'a rien à apprendre. */
+  | { quoi: 'parole'; nom: PlayerText; muette?: true }
   | { quoi: 'objetSansSecret' | 'aucunIndice' | 'aucuneMeteo' };
 
 /** Un maléfice : son Sort, ce qu'il lui reste à courir, et les événements qui le lèvent. RM 48 l.51 */
@@ -621,7 +623,7 @@ export type RaisonDuRefus =
   | { motif: 'pointsAuDelaDuMaximum'; car: CharKey; max: number }
   | { motif: 'totalDesPoints'; pose: number; total: number }
   | { motif: 'stateLockFlee'; qui: NomDeDonnee; etat: { id: string } }
-  | { motif: 'outOfTrade'; objet: NomDeDonnee }
+  | { motif: 'outOfTrade' | 'repliqueReconnue'; objet: NomDeDonnee }
   | { motif: 'sortsImprimes' | 'sortsDuGabarit' | 'personnageIllisible' | 'personnageDAutreFormat' }
   | { motif: 'horsListes' | 'horsImprimes'; sort: { id: string } }
   | { motif: 'quota'; sort: { id: string }; liste: NomDeDonnee; n: number }
@@ -761,7 +763,7 @@ export type RaisonDuRefus =
       | 'prone' | 'cannotRun' | 'courseDejaCourue' | 'encercle' | 'grappleResolved' | 'frappeEnAttente' | 'formationBloquee' | 'sansSortDissipable' | 'horsDIssue' | 'retenuAuCombat' | 'esquiveInterdite' | 'aucunPassageBas' | 'accule' | 'aucunGouffre' }
   | { motif: 'mouvementEpuise' | 'mouvementEntrelace' | 'nonPilote' | 'montureEmportee' | 'actionDeLaMonturePrise' | 'montureASonTour' | 'approcheNonArmee'; qui: NomDeDonnee }
   | { motif: 'frenzyMustAttack' | 'engageAilleurs'; qui: NomDeDonnee; cible: NomDeDonnee }
-  | { motif: 'detourneDeLaCible'; qui: NomDeDonnee; cible: NomDeDonnee }
+  | { motif: 'detourneDeLaCible'; qui: NomDeDonnee; cible: NomDeDonnee; averti?: true }
   | { motif: 'cibleGratuiteInterdite' | 'cibleNonVivante'; qui: NomDeDonnee; attaque: NomDeDonnee }
   | { motif: 'binomeAuBouclier'; bouclier: NomDeDonnee; tientLeBouclier: boolean }
   | { motif: 'bordeeNoArc'; navire: NomDeDonnee; cote: FireArc }
@@ -784,6 +786,7 @@ export type RaisonDuRefus =
   | { motif: 'horsDuTirEnSelle'; arme: NomDeDonnee }
   | { motif: 'sansMunition'; arme: NomDeDonnee; munition: NomDeDonnee }
   | { motif: 'fearNoApproach'; qui: NomDeDonnee; source: NomDeDonnee }
+  | { motif: 'ordreTropDangereux'; qui: NomDeDonnee }
   | { motif: 'actionInconnue'; id: string }
   | { motif: 'noFocusSkill'; qui: NomDeDonnee; sort: { id: string }; canaux?: string[] }
   | { motif: 'focusBlocked'; par: NomDeDonnee }

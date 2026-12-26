@@ -118,13 +118,48 @@
             "kind": "effet",
             "effet": {
               "type": "ops",
-              "on": "target",
+              "on": "caster",
               "ops": [
                 {
-                  "op": "narrative",
-                  "text": "Bruits : Vous créez de petits bruits, discrets et indistincts qui résonnent comme s'ils émanaient d'un endroit particulier situé à portée, sans tenir compte de la Ligne de Vue."
+                  "op": "zone",
+                  "shape": "disc",
+                  "radiusMeters": 1
                 }
               ]
+            }
+          },
+          {
+            "kind": "si",
+            "condition": {
+              "kind": "all",
+              "of": [
+                {
+                  "kind": "relation",
+                  "who": "target",
+                  "is": "adversaire"
+                },
+                {
+                  "kind": "not",
+                  "of": {
+                    "kind": "foeInLoS"
+                  }
+                }
+              ]
+            },
+            "alors": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "tourImpose",
+                    "geste": "rejoindre",
+                    "qui": "point",
+                    "durationRounds": 1
+                  }
+                ]
+              }
             }
           }
         ]
@@ -655,13 +690,48 @@
             "kind": "effet",
             "effet": {
               "type": "ops",
-              "on": "target",
+              "on": "caster",
               "ops": [
                 {
-                  "op": "narrative",
-                  "text": "Murmures : Vous projetez votre voix vers un point situé à une distance en mètres égale à votre Force Mentale, sans tenir compte de la Ligne de vue."
+                  "op": "zone",
+                  "shape": "disc",
+                  "radiusMeters": 1
                 }
               ]
+            }
+          },
+          {
+            "kind": "si",
+            "condition": {
+              "kind": "all",
+              "of": [
+                {
+                  "kind": "relation",
+                  "who": "target",
+                  "is": "adversaire"
+                },
+                {
+                  "kind": "not",
+                  "of": {
+                    "kind": "foeInLoS"
+                  }
+                }
+              ]
+            },
+            "alors": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "tourImpose",
+                    "geste": "rejoindre",
+                    "qui": "point",
+                    "durationRounds": 1
+                  }
+                ]
+              }
             }
           }
         ]
@@ -1437,8 +1507,34 @@
                   "op": "sansVoix"
                 },
                 {
-                  "op": "narrative",
-                  "text": "Langue bestiale : Vous pouvez communiquer avec toutes les créatures possédant le Trait Bestial."
+                  "op": "effetDurable",
+                  "effet": "parle-aux-betes"
+                },
+                {
+                  "op": "gesteOffert",
+                  "cout": "gratuit",
+                  "viseUnEtre": true,
+                  "parmi": {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "trait",
+                    "ref": {
+                      "id": "bestial"
+                    }
+                  },
+                  "flow": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "reveler",
+                          "quoi": "parole"
+                        }
+                      ]
+                    }
+                  }
                 }
               ]
             }
@@ -2094,8 +2190,7 @@
                       "on": "target",
                       "ops": [
                         {
-                          "op": "narrative",
-                          "text": "Cautériser : hurler de douleur"
+                          "op": "bruit"
                         }
                       ]
                     }
@@ -4115,6 +4210,19 @@
             "kind": "effet",
             "effet": {
               "type": "ops",
+              "on": "caster",
+              "ops": [
+                {
+                  "op": "effetDurable",
+                  "effet": "parle-aux-morts"
+                }
+              ]
+            }
+          },
+          {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
               "on": "target",
               "ops": [
                 {
@@ -4127,12 +4235,8 @@
                   ]
                 },
                 {
-                  "op": "narrative",
-                  "text": "Dernières paroles : (il y a moins d'une journée)"
-                },
-                {
-                  "op": "narrative",
-                  "text": "Dernières paroles : vous pouvez communiquer avec elle"
+                  "op": "reveler",
+                  "quoi": "parole"
                 }
               ]
             }
@@ -4964,12 +5068,27 @@
                           ]
                         }
                       }
+                    },
+                    {
+                      "trigger": "onBruit",
+                      "on": "soi",
+                      "flow": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "target",
+                          "ops": [
+                            {
+                              "op": "leverLEffetDurable",
+                              "sort": {
+                                "id": "linceul-d-invisibilite"
+                              }
+                            }
+                          ]
+                        }
+                      }
                     }
                   ]
-                },
-                {
-                  "op": "narrative",
-                  "text": "Linceul d'Invisibilité : le Sort prend fin si elle attire l'attention sur elle en faisant des bruits forts"
                 }
               ]
             }
@@ -5153,8 +5272,36 @@
               "on": "target",
               "ops": [
                 {
-                  "op": "narrative",
-                  "text": "Perte de mémoire : Vous invoquez de délicats brins d'Ulgu dans l'esprit de votre cible, faisant disparaître tout souvenir de vous pour la durée du Sort. Une fois le Sort terminé, la cible doit réussir un Test d'Intelligence Accessible (+20), ou la perte de mémoire devient permanente jusqu'à ce qu'elle soit dissipée."
+                  "op": "detourneDeLAuteur",
+                  "effet": "souvenir-efface"
+                },
+                {
+                  "op": "atExpiry",
+                  "flow": {
+                    "kind": "test",
+                    "test": {
+                      "characteristic": "intelligence",
+                      "difficulty": "accessible",
+                      "menace": "magie"
+                    },
+                    "reussite": {
+                      "kind": "sequence",
+                      "etapes": []
+                    },
+                    "echec": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "detourneDeLAuteur",
+                            "effet": "souvenir-efface"
+                          }
+                        ]
+                      }
+                    }
+                  }
                 }
               ]
             }
@@ -5718,8 +5865,60 @@
               "on": "target",
               "ops": [
                 {
-                  "op": "narrative",
-                  "text": "Nepenthès : Si cette potion est ingérée alors que le Sort est toujours actif, la cible peut choisir d'oublier un individu de façon permanente."
+                  "op": "gesteOffert",
+                  "flow": {
+                    "kind": "choix",
+                    "invite": "Qui oublier ?",
+                    "options": [
+                      {
+                        "id": "oublier",
+                        "label": "Oublier",
+                        "parmi": {
+                          "de": "personnesConnues"
+                        },
+                        "flow": {
+                          "kind": "effet",
+                          "effet": {
+                            "type": "ops",
+                            "on": "target",
+                            "ops": [
+                              {
+                                "op": "leverLEffetDurable",
+                                "sort": {
+                                  "id": "nepenthes"
+                                }
+                              },
+                              {
+                                "op": "detourneDeLAuteur",
+                                "connu": "$arg",
+                                "effet": "souvenir-efface",
+                                "sansEcheance": true
+                              }
+                            ]
+                          }
+                        }
+                      },
+                      {
+                        "id": "personne",
+                        "label": "Personne",
+                        "flow": {
+                          "kind": "effet",
+                          "effet": {
+                            "type": "ops",
+                            "on": "target",
+                            "ops": [
+                              {
+                                "op": "leverLEffetDurable",
+                                "sort": {
+                                  "id": "nepenthes"
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    ]
+                  }
                 }
               ]
             }
@@ -7207,17 +7406,30 @@
                     "charOf": "force-mentale"
                   },
                   "parmi": {
-                    "kind": "has",
-                    "who": "target",
-                    "what": "group",
-                    "ref": {
-                      "id": "demon"
-                    }
+                    "kind": "any",
+                    "of": [
+                      {
+                        "kind": "has",
+                        "who": "target",
+                        "what": "group",
+                        "ref": {
+                          "id": "demon"
+                        }
+                      },
+                      {
+                        "kind": "has",
+                        "who": "target",
+                        "what": "trait",
+                        "ref": {
+                          "id": "demoniaque"
+                        }
+                      }
+                    ]
                   }
                 },
                 {
                   "op": "narrative",
-                  "text": "Détection de démon : ou qu'il soit lié à un artefact, s'il possède quelqu'un d'autre"
+                  "text": "ou qu'il soit lié à un artefact"
                 }
               ]
             }
@@ -8157,26 +8369,33 @@
     "avant": "72c076e9c6b8e60c",
     "apres": {
       "effects": {
-        "kind": "sequence",
-        "etapes": [
+        "kind": "choix",
+        "invite": "À qui parler ?",
+        "options": [
           {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "caster",
-              "ops": [
-                {
-                  "op": "narrative",
-                  "text": "Les démons porteront un court message (environ vingt-cinq mots) à votre Cible",
-                  "nombre": 25,
-                  "perSL": {
-                    "every": 2,
-                    "formule": 25,
-                    "de": "option"
+            "id": "joindre",
+            "label": "Porter le message à",
+            "parmi": {
+              "de": "personnesConnues"
+            },
+            "flow": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "caster",
+                "ops": [
+                  {
+                    "op": "reveler",
+                    "quoi": "parole",
+                    "connu": "$arg"
                   }
-                }
-              ]
+                ]
+              }
             }
+          },
+          {
+            "id": "personne",
+            "label": "Personne"
           }
         ]
       }
@@ -10232,20 +10451,75 @@
                           ]
                         }
                       }
+                    },
+                    {
+                      "trigger": "onBruit",
+                      "on": "soi",
+                      "flow": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "target",
+                          "ops": [
+                            {
+                              "op": "leverLEffetDurable",
+                              "sort": {
+                                "id": "vous-ne-m-avez-pas-vu-n-est-ce-pas"
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    {
+                      "trigger": "onOwnTestPassed",
+                      "on": "soi",
+                      "skills": [
+                        {
+                          "id": "commandement"
+                        }
+                      ],
+                      "flow": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "target",
+                          "ops": [
+                            {
+                              "op": "leverLEffetDurable",
+                              "sort": {
+                                "id": "vous-ne-m-avez-pas-vu-n-est-ce-pas"
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    {
+                      "trigger": "onOwnTestFailed",
+                      "on": "soi",
+                      "skills": [
+                        {
+                          "id": "commandement"
+                        }
+                      ],
+                      "flow": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "target",
+                          "ops": [
+                            {
+                              "op": "leverLEffetDurable",
+                              "sort": {
+                                "id": "vous-ne-m-avez-pas-vu-n-est-ce-pas"
+                              }
+                            }
+                          ]
+                        }
+                      }
                     }
                   ]
-                },
-                {
-                  "op": "narrative",
-                  "text": "Vous ne m'avez pas vu, n'est-ce pas? : appelant quelqu'un"
-                },
-                {
-                  "op": "narrative",
-                  "text": "Vous ne m'avez pas vu, n'est-ce pas? : en faisant du bruit."
-                },
-                {
-                  "op": "narrative",
-                  "text": "Vous ne m'avez pas vu, n'est-ce pas? : Vous pouvez invoquer ce Miracle uniquement si personne ne vous regarde directement."
                 }
               ]
             }
@@ -11051,8 +11325,37 @@
                   }
                 },
                 {
-                  "op": "narrative",
-                  "text": "Flambeau de Vertu : Ce qui persiste tant qu'ils restent dans votre Ligne de vue."
+                  "op": "effetsDeclenches",
+                  "effects": [
+                    {
+                      "trigger": "onTurnStart",
+                      "on": "soi",
+                      "flow": {
+                        "kind": "si",
+                        "condition": {
+                          "kind": "not",
+                          "of": {
+                            "kind": "cibleEnVue"
+                          }
+                        },
+                        "alors": {
+                          "kind": "effet",
+                          "effet": {
+                            "type": "ops",
+                            "on": "target",
+                            "ops": [
+                              {
+                                "op": "leverLEffetDurable",
+                                "sort": {
+                                  "id": "flambeau-de-vertu"
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    }
+                  ]
                 }
               ]
             }
@@ -11197,8 +11500,17 @@
               "on": "target",
               "ops": [
                 {
-                  "op": "narrative",
-                  "text": "Instincts animaux : si vous vous reposez, vous êtes automatiquement réveillé si des menaces se présentent dans un rayon de (Initiative) mètres."
+                  "op": "aura",
+                  "rangeMeters": {
+                    "charOf": "initiative"
+                  },
+                  "affects": "ennemis",
+                  "passive": [
+                    {
+                      "op": "sentinelle",
+                      "tailleMin": "minuscule"
+                    }
+                  ]
                 }
               ]
             }
@@ -11243,23 +11555,57 @@
     "avant": "b5ce822b22b2933c",
     "apres": {
       "effects": {
-        "kind": "sequence",
-        "etapes": [
+        "kind": "choix",
+        "invite": "Quelle proie chasser ?",
+        "options": [
           {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "target",
-              "ops": [
-                {
-                  "op": "narrative",
-                  "text": "Seigneur de la Chasse : Pendant que le Miracle est actif, vous ne pouvez pas perdre la piste de votre proie, sauf de façon surnaturelle."
-                },
-                {
-                  "op": "narrative",
-                  "text": "Seigneur de la Chasse : Vous recevez aussi un bonus de +10 à tous les Tests concernant votre proie pendant que vous êtes sous l'influence du Miracle."
-                }
-              ]
+            "id": "chasser",
+            "label": "Chasser",
+            "parmi": {
+              "de": "personnesConnues",
+              "recherches": true
+            },
+            "flow": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "caster",
+                "ops": [
+                  {
+                    "op": "issueDuTest",
+                    "plancher": 0,
+                    "skills": [
+                      {
+                        "id": "pistage"
+                      }
+                    ],
+                    "quand": {
+                      "kind": "interlocuteur",
+                      "cibleDuSort": "$arg"
+                    }
+                  },
+                  {
+                    "op": "testMod",
+                    "amount": 10,
+                    "quand": {
+                      "kind": "interlocuteur",
+                      "cibleDuSort": "$arg"
+                    }
+                  },
+                  {
+                    "op": "narrative",
+                    "text": "Si votre proie entre dans une zone habitée, la piste s'arrête là."
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "id": "aucune",
+            "label": "Aucune proie",
+            "flow": {
+              "kind": "sequence",
+              "etapes": []
             }
           }
         ]
@@ -12950,8 +13296,18 @@
               "on": "caster",
               "ops": [
                 {
-                  "op": "narrative",
-                  "text": "Compréhension parfaite : Vous comprenez parfaitement n'importe quelle langue, peu importe qu'elle soit parlée, écrite ou transmise d'une autre manière."
+                  "op": "effetDurable",
+                  "effet": "toutes-les-langues"
+                },
+                {
+                  "op": "issueDuTest",
+                  "skills": [
+                    {
+                      "id": "langue"
+                    }
+                  ],
+                  "plancher": 0,
+                  "saufContexte": "incantation"
                 }
               ]
             }
@@ -15033,11 +15389,8 @@
                       {
                         "op": "giveTrapping",
                         "aChoisir": true,
-                        "jusquAuTerme": true
-                      },
-                      {
-                        "op": "narrative",
-                        "text": "Reproduction de Levorg : L'objet fonctionne normalement, toutefois un artisan compétent peut reconnaître qu'il s'agit d'une réplique."
+                        "jusquAuTerme": true,
+                        "replique": true
                       }
                     ]
                   }
@@ -15762,22 +16115,21 @@
     "avant": "281d273ffb9de7f4",
     "apres": {
       "effects": {
-        "kind": "sequence",
-        "etapes": [
-          {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "caster",
-              "ops": [
-                {
-                  "op": "narrative",
-                  "text": "Murmure de la nature : Vous communiquez télépathiquement avec des esprits mineurs d'une rivière ou d'un arbre."
-                }
-              ]
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "on": "caster",
+          "ops": [
+            {
+              "op": "effetDurable",
+              "effet": "parle-a-la-nature"
+            },
+            {
+              "op": "reveler",
+              "quoi": "indice"
             }
-          }
-        ]
+          ]
+        }
       }
     }
   },
@@ -16686,8 +17038,18 @@
               "on": "caster",
               "ops": [
                 {
+                  "op": "visionLointaine",
+                  "porteeM": 4800
+                },
+                {
+                  "op": "percer",
+                  "quoi": [
+                    "fumee"
+                  ]
+                },
+                {
                   "op": "narrative",
-                  "text": "Lentille céleste : vous pouvez voir distinctement des objets et des créatures jusqu'à 3 milles. Il accorde également un bonus de +2 DR aux Tests de Perception impliquant une longue distance. La lentille annule des pénalités liées aux nuages et à la brume, mais pas à l'obscurité."
+                  "text": "Il accorde également un bonus de +2 DR aux Tests de Perception impliquant une longue distance."
                 }
               ]
             }
@@ -16782,20 +17144,41 @@
     "avant": "bb22fb72afe25541",
     "apres": {
       "effects": {
-        "kind": "sequence",
-        "etapes": [
+        "kind": "choix",
+        "invite": "À qui parler ?",
+        "options": [
           {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "caster",
-              "ops": [
-                {
-                  "op": "narrative",
-                  "text": "Miroir mystique : Vous communiquez avec une cible distante grâce à un miroir ou à une surface réfléchissante comme de l'eau calme."
+            "id": "joindre",
+            "label": "Paraître dans le miroir de",
+            "parmi": {
+              "de": "personnesConnues",
+              "rangeKm": {
+                "times": {
+                  "of": {
+                    "charOf": "force-mentale"
+                  },
+                  "factor": 1.6
                 }
-              ]
+              }
+            },
+            "flow": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "caster",
+                "ops": [
+                  {
+                    "op": "reveler",
+                    "quoi": "parole",
+                    "connu": "$arg"
+                  }
+                ]
+              }
             }
+          },
+          {
+            "id": "personne",
+            "label": "Personne"
           }
         ]
       }
@@ -19034,7 +19417,8 @@
                 "ops": [
                   {
                     "op": "allegeance",
-                    "conduite": "lanceur"
+                    "conduite": "lanceur",
+                    "prudent": true
                   },
                   {
                     "op": "effetsDeclenches",
@@ -19072,10 +19456,6 @@
                         }
                       }
                     ]
-                  },
-                  {
-                    "op": "narrative",
-                    "text": "Traître de Tarn : Les cibles ne respecteront pas les consignes si elles sont très dangereuses."
                   }
                 ]
               }
@@ -19163,8 +19543,25 @@
                   "sansEcheance": true,
                   "flow": {
                     "kind": "choix",
-                    "invite": "Où ouvrir le réceptacle ?",
+                    "invite": "Que faire du réceptacle ?",
                     "options": [
+                      {
+                        "id": "parler",
+                        "label": "Parler à l’âme emprisonnée",
+                        "flow": {
+                          "kind": "effet",
+                          "effet": {
+                            "type": "ops",
+                            "on": "ciblesDuSort",
+                            "ops": [
+                              {
+                                "op": "reveler",
+                                "quoi": "parole"
+                              }
+                            ]
+                          }
+                        }
+                      },
                       {
                         "id": "pres",
                         "label": "À côté du corps, dans les formes",
@@ -19218,11 +19615,15 @@
                 },
                 {
                   "op": "narrative",
-                  "text": "Âme emprisonnée : Les corps comateux doivent être nourris et hydratés, sans quoi ils finiront par mourir. Vous pouvez communiquer télépathiquement avec l'âme emprisonnée."
+                  "text": "Âme emprisonnée : Les corps comateux doivent être nourris et hydratés, sans quoi ils finiront par mourir."
                 },
                 {
                   "op": "narrative",
-                  "text": "Âme emprisonnée : L'âme enfermée peut servir de composant pour améliorer le Sort *Télépathie* (voir page 125) lorsque vous communiquez avec un autre sorcier d'Améthyste, sous réserve que votre victime l'ait déjà rencontré. L'âme liée devient un intermédiaire sur le plan des esprits et rend la portée des communications infinie. Si le Sort donne lieu à une Incantation Imparfaite, le réceptacle se brise et l'âme est relâchée comme décrit plus haut."
+                  "text": "Âme emprisonnée : sous réserve que votre victime l'ait déjà rencontré."
+                },
+                {
+                  "op": "narrative",
+                  "text": "Âme emprisonnée : Si le Sort donne lieu à une Incantation Imparfaite, le réceptacle se brise et l'âme est relâchée comme décrit plus haut."
                 }
               ]
             }
@@ -20468,11 +20869,6 @@
                       "factor": 0.5
                     }
                   },
-                  "nombre": 1
-                },
-                {
-                  "op": "narrative",
-                  "text": "Shyish à découvert : Chaque +1 DR ajoute un mois à cet intervalle",
                   "nombre": 1,
                   "perSL": {
                     "every": 1,
@@ -20513,8 +20909,8 @@
                   "on": "target",
                   "ops": [
                     {
-                      "op": "narrative",
-                      "text": "Télépathie : En passant par le plan des esprits, vous envoyez un message télépathique à un autre sorcier d'Améthyste."
+                      "op": "reveler",
+                      "quoi": "parole"
                     }
                   ]
                 }
@@ -20522,6 +20918,42 @@
               "echec": {
                 "kind": "sequence",
                 "etapes": []
+              }
+            }
+          },
+          {
+            "id": "relayer",
+            "label": "Passer par l’âme emprisonnée pour joindre",
+            "quand": {
+              "kind": "effetDurable",
+              "sort": {
+                "id": "ame-emprisonnee"
+              }
+            },
+            "parmi": {
+              "de": "personnesConnues",
+              "parmi": {
+                "kind": "has",
+                "who": "target",
+                "what": "talent",
+                "ref": {
+                  "id": "magie-des-arcanes",
+                  "spec": "mort"
+                }
+              }
+            },
+            "flow": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "caster",
+                "ops": [
+                  {
+                    "op": "reveler",
+                    "quoi": "parole",
+                    "connu": "$arg"
+                  }
+                ]
               }
             }
           },
