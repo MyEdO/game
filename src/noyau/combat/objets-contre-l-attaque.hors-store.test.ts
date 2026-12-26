@@ -21,6 +21,7 @@ import { applyAttackResult, applyCast } from '../combatFlow';
 import type { BattleState } from '../etat';
 import { emptyScene } from '../monde/scene';
 import { sortDeTest } from '../sortDeTest.testkit';
+import { PASSE } from '../laissezPasser.testkit';
 
 type Objet = NonNullable<LivreDeTest['trappings.json']>[number];
 const source = { book: 'livre-du-banc', page: 1 };
@@ -65,7 +66,7 @@ const jouer = (banc: Banc, de: number): string | undefined => avanceEtapeCascade
 
 describe('l’objet qui retranche un dé des Blessures', () => {
   const frapper = ({ banc, ennemi, porteur }: ReturnType<typeof combat>, blessures: number): void => {
-    applyAttackResult(banc.getState, banc.setState, ennemi, porteur(), epee, touche(blessures));
+    applyAttackResult(banc.getState, banc.setState, ennemi, porteur(), epee, touche(blessures), { suite: { passe: PASSE } });
   };
 
   it('retranche le dé de la première attaque, puis attend 24 heures', () => {
@@ -86,7 +87,7 @@ describe('l’objet qui retranche un dé des Blessures', () => {
   it('retranche aussi le dé d’un Projectile magique', () => {
     const { banc, ennemi, porteur } = combat('opale');
     const res = evaluateMissile(ennemi, porteur(), PROJECTILE, INCANTATION, undefined, 0, catalogue);
-    applyCast(banc.getState, banc.setState, ennemi, [porteur()], PROJECTILE, res, true);
+    applyCast(banc.getState, banc.setState, PASSE, ennemi, [porteur()], PROJECTILE, res, true);
     expect(jouer(banc, 4)).toBe('absorption');
     expect(porteur().wounds.current).toBe(30 - res.woundsLost! + 4);
   });
@@ -106,7 +107,7 @@ describe('l’objet qui divise les Blessures d’une créature (ADE II 04 l.468)
     ennemi.groups = [...groups];
     const nu = combattantDeTest({ id: 'n', kind: 'heros' });
     const entieres = evaluateMissile(ennemi, nu, PROJECTILE, INCANTATION, undefined, 0, catalogue).woundsLost!;
-    applyCast(banc.getState, banc.setState, ennemi, [porteur()], PROJECTILE, evaluateMissile(ennemi, porteur(), PROJECTILE, INCANTATION, undefined, 0, catalogue), true);
+    applyCast(banc.getState, banc.setState, PASSE, ennemi, [porteur()], PROJECTILE, evaluateMissile(ennemi, porteur(), PROJECTILE, INCANTATION, undefined, 0, catalogue), true);
     expect(30 - porteur().wounds.current).toBe(Math.ceil(entieres / par));
   });
 });
@@ -115,7 +116,7 @@ describe('l’objet qui fait échouer un Sort hostile', () => {
   const lancer = (sort: SpellData, de: number) => {
     const c = combat('obsidienne');
     const res = sort.missile ? evaluateMissile(c.ennemi, c.porteur(), sort, INCANTATION, undefined, 0, catalogue) : INCANTATION;
-    applyCast(c.banc.getState, c.banc.setState, c.ennemi, [c.porteur()], sort, res, !!sort.missile);
+    applyCast(c.banc.getState, c.banc.setState, PASSE, c.ennemi, [c.porteur()], sort, res, !!sort.missile);
     const etape = jouer(c.banc, de);
     return { etape, blessures: c.porteur().wounds.current, aTerre: hasCondition(c.porteur(), 'a-terre') };
   };

@@ -23,6 +23,7 @@ type ModelesDuLogis = Pick<MaisonMarchande, 'fenetres' | 'auvents' | 'ossatureBo
 export interface Menuiserie {
   windowAt: PoseDeFenetre;
   fenetreCintree: PoseDeFenetre;
+  vitrail: ReturnType<typeof poseDesFenetres>['vitrail'];
   porteDeFacade: ReturnType<typeof poseDesPortes>;
   /** D'une maison à ossature de bois, `narrow` et `bay` ne posent que le rez-de-chaussée : sa porte, sa fenêtre, son étal. `porte` impose la porte. */
   narrow(w: number, story: number, floors: number, h: number, seed: number, modeles?: ModelesDuLogis, porte?: boolean): void;
@@ -57,7 +58,7 @@ export function joinery(atelier: AtelierDeBati, { canvasRoof }: InjectionDeMenui
   const wood = 0x875b3e, dark = 0x523726, pale = 0xc6ac88, iron = 0x55493e, gold = 0xc28b46;
   const sides = [-1, 1];
   const porteDeFacade = poseDesPortes(atelier);
-  const { windowAt, fenetreCintree, vitreCintree } = poseDesFenetres(atelier);
+  const { windowAt, fenetreCintree, vitreCintree, vitrail } = poseDesFenetres(atelier);
   const lantern = poseDesLanternes(atelier), fascia = poseDesEnseignesPeintes(atelier), auvent = poseDesAuvents(atelier);
   const rod = (a: PointDeBati, b: PointDeBati, w: number, d: number, color = wood, mat = 'ash') => atelier.rod(a, b, w, d, color, mat);
 
@@ -405,5 +406,5 @@ export function joinery(atelier: AtelierDeBati, { canvasRoof }: InjectionDeMenui
     if (!sansFenetres) windowAt(x, sill + wh * 0.5, offset + 0.068, wid, wh, 0x694932, seed, seed % 3 === 1 && span > wid + 0.25 ? 'ouverts' : undefined, fenetres);
   }
 
-  return { windowAt, fenetreCintree, porteDeFacade, narrow, bay, verge, comet, lantern, auvent, fascia };
+  return { windowAt, fenetreCintree, vitrail, porteDeFacade, narrow, bay, verge, comet, lantern, auvent, fascia };
 }

@@ -10,10 +10,10 @@ import { coteDuPalier, DEMI_PALIER_RAD, HAUTEUR_RAMPE, ligneDeFoulee, SORTIE_DU_
 import { boutsDeVolee, entrePoints, HAUTEUR_DE_TETE_M, type PlanDuBatiment } from '../batiment/plan';
 import type { PorteDuBati } from './portesDuBati';
 import type { Souche } from './toiture';
+import { boucheLaVitre, type Vitre } from './vitres';
 
 type Point = { x: number; y: number };
 type Segment = { a: Point; b: Point };
-type Fenetre = Segment & { bas: number; haut: number };
 type Dimensions = { largeur: number; profondeur: number };
 
 /** Repère de base(x, z, a), en mètres du relevé. La bouche donne sur +Z local. */
@@ -27,8 +27,11 @@ export interface FoyerDuBati extends Dimensions {
   departM?: number;
 }
 
-export function dimensionsDeGaine({ largeur, profondeur }: Dimensions) {
-  return { largeur: Math.min(0.74, largeur * 0.68), profondeur: Math.min(0.53, profondeur * 0.72) };
+/** La gaine d'un foyer : une part de l'âtre bâti, ou la sortie de fumée d'un décor posé, serrées dans la même section. */
+export function dimensionsDeGaine({ largeur, profondeur, departM }: Dimensions & Pick<FoyerDuBati, 'departM'>) {
+  if (departM === undefined) return { largeur: Math.min(0.74, largeur * 0.68), profondeur: Math.min(0.53, profondeur * 0.72) };
+  const [l, p] = largeur < profondeur ? [0.53, 0.74] : [0.74, 0.53];
+  return { largeur: Math.min(l, largeur), profondeur: Math.min(p, profondeur) };
 }
 
 export function contourDuFoyer(x: number, z: number, a: number, largeur: number, profondeur: number) {
@@ -55,7 +58,7 @@ function ecart2(contour: readonly Point[], a: Point, b: Point) {
   return d;
 }
 
-export function passageDuConduit(plan: Emprise3, dedans: DedansDeMaison) {
+export function passageDuConduit(plan: Emprise3, dedans: DedansDeMaison, vitres: readonly Vitre[] = []) {
   const niveaux = plan.niveaux?.map(({ anneau, bas, haut }) => ({ bas, haut, mur: anneau.map(([x, y]) => ({ x, y })) }));
   return (conduits: readonly Conduit[]) => {
     if (niveaux) for (const { bas, haut, mur } of niveaux) {
@@ -65,7 +68,7 @@ export function passageDuConduit(plan: Emprise3, dedans: DedansDeMaison) {
           || mur.some((a, i) => ecart2(c.contour, a, mur[(i + 1) % mur.length]) < RETOUR_DE_POSE_M ** 2)) return false;
       }
     }
-    return dedansDegage(dedans, conduits);
+    return !vitres.some((v) => conduits.some((c) => boucheLaVitre(v, c))) && dedansDegage(dedans, conduits);
   };
 }
 
@@ -137,7 +140,7 @@ export function dedansDegage(dedans: DedansDeMaison, conduits: readonly Conduit[
 
 /** Projections sur les murs et aplombs voisins, sans rasteriser l'emprise. */
 export function implantationCheminee(s: Souche, plan: Emprise3, portes: readonly PorteDuBati[], dedans: DedansDeMaison = {},
-  obstacles: readonly (readonly Point[])[] = [], fenetres: readonly Fenetre[] = [], comble?: Comble,
+  obstacles: readonly (readonly Point[])[] = [], comble?: Comble,
   accepte?: (foyer: FoyerDuBati) => boolean): FoyerDuBati | undefined {
   const cible = { x: s.centre[0], y: s.centre[1] };
   const piece = plan.anneau.map(([x, y]) => ({ x, y }));
@@ -204,9 +207,6 @@ export function implantationCheminee(s: Souche, plan: Emprise3, portes: readonly
     if (murs.some(({ a, b }) => seCoupent(centre, cible, a, b))) return;
     if (proches.some((o) => dansLeContour(centre, o) || dansLeContour(devant, o)
       || o.some((p, i) => ecart2(contour, p, o[(i + 1) % o.length]) < 0.04 ** 2))) return;
-    for (const f of fenetres) {
-      if (ecart2(contour, f.a, f.b) < (RETOUR_DE_POSE_M + 0.12) ** 2) note += f.bas < 2 ? 3 : 1.5;
-    }
     if (comble && comble.hauteurLibre(centre.x, centre.y) >= EYE_H + MARGE_SOUS_TOIT_M) note += 0.8;
     if (note >= cout) return;
     const candidat = { emprise: plan.id, x: centre.x, z: centre.y, a: angle, largeur, profondeur, contour };

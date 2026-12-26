@@ -36,7 +36,7 @@ const DOCUMENTS = {
   nuitDuChat: { id: 'document-la-nuit-du-chat', titre: 'La nuit du chat', prose: '« Une insomnie de plus, capitaine. La traversée est éprouvante pour tous. »' },
 };
 /** Poste d'artillerie ARMÉ (#241) : le `poste()` doté de son coffre (`coffre`, chaque munition du catalogue par son id, sa
- *  quantité) et de sa munition choisie, la première. MDG 12 l.410-424 */
+ *  quantité) et de sa munition choisie, la première. MDG 12 l.412-426 */
 function armedPoste(trappingId, side, coffre) {
   return { ...poste(trappingId, side), ammo: coffre, selectedAmmo: { id: Object.keys(coffre)[0] } };
 }
@@ -194,7 +194,7 @@ scenes.push(scene({
                 // saboteurDR: -2 [maison] — le sabotage discret de l'affréteuse Kramer pèse sur les Tests
                 // d'équipage de COMBAT dès le départ (MDG 14 l.45-47), posé par cette MÊME commission qui
                 // embarque Kramer à bord. Levé au démasquage (nuit du chat) via `adjustVessel { saboteurDR: 0 }`.
-                // crew : roster SALARIÉ du Grimm, Loup impérial de 55 m, grand navire (paie hebdo `tickCampaignVesselWeek`, `crew-roles.json`). MDG 12 l.97, l.122-129 ; #216
+                // crew : roster SALARIÉ du Grimm, Loup impérial de 55 m, grand navire (paie hebdo `tickCampaignVesselWeek`, `crew-roles.json`). MDG 12 l.99, l.124-131 ; #216
                 {
                   type: 'setVessel', navire: { id: 'loup-imperial' }, label: 'Le Grimm',
                   morale: 75, hullCurrent: 180, hullMax: 180, saboteurDR: -2, waterLitres: GRIMM_WATER_LITRES,
@@ -696,7 +696,7 @@ const worldMap = {
       services: [
         { id: 'auberge', kind: { id: 'auberge' }, label: 'Auberge du Port' },
         { id: 'forgeron', kind: { id: 'forgeron' }, label: 'Arsenal du Port' },
-        { id: 'temple', kind: { id: 'temple' }, label: 'Temple de Manann' },
+        { id: 'temple', kind: { id: 'temple' }, dieu: { id: 'manann' }, label: 'Temple de Manann' },
       ],
       // POI (#345 phase 5, densifié #360) : onglet Plan du hub — services réels du quai, cliquables sur le plan, nommés par
       // leur établissement (#4277).

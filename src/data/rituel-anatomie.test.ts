@@ -145,7 +145,7 @@ describe('Type — la LISTE de Domaines admis gouverne qui peut y prendre part',
 /**
  * Rubrique **PX d'apprentissage** (`VDM 02 l.383`) : « Un lanceur de sorts peut acquérir un Rituel
  * en dépensant le nombre de PX indiqués. » Le nombre EST celui de la rubrique — pas les bandes de
- * Bonus d'Intelligence des Sorts de Domaine (LDB 10 l.680-686).
+ * Bonus d'Intelligence des Sorts de Domaine (LDB 10 l.681-687).
  */
 describe('PX d’apprentissage — le nombre imprimé gouverne le coût réel', () => {
   it('chaque Rituel apprenable coûte SES PX, jamais la bande d’Arcane', () => {

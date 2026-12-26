@@ -156,7 +156,7 @@ const redditions = (s: EnJeu): GesteDuService[] => CONDITIONS_DE_REDDITION.flatM
   id: `rendre/${condition}`, libelle: t(`porteParole.rendre.${condition}`), geste: { verbe: 'rendreLaPlace', args: [s.compagnieDuGroupe, condition] }, refus: refusDeRendre(s, s.compagnieDuGroupe, condition),
 }));
 
-/** Demander à la garnison du lieu de se rendre, à chaque condition où elle peut céder, sans Test à celle où elle consent, puis donner l'assaut. EERC 102 l.45 ; AA 04 l.318-320 */
+/** Demander à la garnison du lieu de se rendre, à chaque condition où elle peut céder, sans Test à celle où elle consent, puis donner l'assaut. EERC 102 l.45 ; AA 04 l.319-321 */
 function sommations(s: EnJeu, lieu: IdDeLieu): GesteDuService[] {
   const groupe = s.compagnieDuGroupe;
   const { skill, difficulty } = testDeRegle(REGLE_DU_SIEGE.id, 'sommer', s.catalogue);

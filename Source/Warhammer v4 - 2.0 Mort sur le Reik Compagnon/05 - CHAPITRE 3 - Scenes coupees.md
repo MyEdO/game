@@ -158,6 +158,8 @@ de Blessure.
 
 Bien qu'il n'ait pas connu l'Âge des Trois Empereurs, « Graf » Orlok, comme il aime être appelé, affirme que sa lignée remonte à cette période de guerre et de conflits dans l'Empire, et non à sa naissance il y a 257 ans. Orlok a abandonné son ancienne vie dans les montagnes (un château en ruines, une poignée de domestiques empotés, et les peurs quotidiennes des paysans du coin) dans l'espoir de trouver un nouvel environnement plus stimulant, qui lui fera oublier l'ennui de ses longues, longues années. Si les aventuriers le dérangent pendant la nuit, il s'avérera être un adversaire redoutable, mais des promesses de distractions assez amusantes ou de services utiles pourraient le pousser à couvrir ses crocs (du moins pendant un temps). Évidemment, il reste un prédateur aux besoins sanguinaires, et il ne lui faudra pas longtemps avant de devoir repartir à la chasse.
 
+#### GRAF ORLOK - NOBLE VAMPIRE
+
 | M | CC | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |
 |---|----|----|----|----|----|----|-----|-----|----|-----|----|
 | 6 | 60 | 40 | 50 | 40 | 50 | 70 | 40  | 40  | 60 | 40  | 19 |

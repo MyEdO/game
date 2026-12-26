@@ -53,6 +53,7 @@ export type AuthoredEnemy = AuMoinsUnPorteurDeFiche & Pick<SceneEntity, 'carrier
   charAdvances?: NonNullable<SceneEntity['combat']>['charAdvances'];
   /** La station tenue à bord (`SceneEntity.station`). */
   station?: SceneEntity['station'];
+  altitude?: SceneEntity['altitude'];
   /** Coque/navire (`vehicule`) : `id`s d'entités d'ÉQUIPAGE exposées (MDG 14).
    *  Les ids des ennemis de la rencontre sont déterministes : `enemy-<idRencontre>-<index>`. */
   crewIds?: string[];
@@ -99,7 +100,7 @@ export interface BuiltEncounter {
 
 /** Les champs qu'un ennemi authoré partage avec son entité, recopiés tels quels. MyEdO/game#5786 */
 export const CHAMPS_DE_L_ENTITE = [
-  'z', 'creature', 'vehicule', 'engin', 'statblock', 'presetId', 'heros', 'crewIds', 'station', 'postes', 'upgrades', 'appearance', 'inventaire', 'objetsLibres',
+  'z', 'creature', 'vehicule', 'engin', 'statblock', 'presetId', 'heros', 'crewIds', 'station', 'altitude', 'postes', 'upgrades', 'appearance', 'inventaire', 'objetsLibres',
   'facing', 'label', 'anim', 'carrieres', 'talentsDeCarriere', 'competencesDeCarriere', 'dotationsDeCarriere', 'mutations',
 ] as const satisfies readonly (keyof AuthoredEnemy & keyof SceneEntity)[];
 
@@ -125,9 +126,12 @@ function recopier(source: object, paires: readonly (readonly [string, string])[]
 const PAIRES_DE_L_ENTITE = CHAMPS_DE_L_ENTITE.map((c) => [c, c] as const);
 const PAIRES_DU_COMBAT = Object.entries(CHAMPS_DU_COMBAT);
 
+/** L'id de l'entité, donc du combattant, de l'ennemi de rang `i` de la rencontre `rencontre`. */
+export const idDeLEnnemi = (rencontre: string, i: number): string => `enemy-${rencontre}-${i}`;
+
 /** Expanse une rencontre terse en `{ entities, encounter(members) }`. PUR. */
 export function buildEncounter(a: AuthoredEncounter): BuiltEncounter {
-  const ids = a.enemies.map((_, i) => `enemy-${a.id}-${i}`);
+  const ids = a.enemies.map((_, i) => idDeLEnnemi(a.id, i));
   const entities: SceneEntity[] = a.enemies.map((e, i) => {
     const ent = { id: ids[i], kind: 'personnage', pos: { ...e.pos }, ...recopier(e, PAIRES_DE_L_ENTITE) } as SceneEntity;
     const combat = recopier({ ...e, hidden: e.hidden ?? a.hidden }, PAIRES_DU_COMBAT);

@@ -6287,11 +6287,28 @@
       "threshold": 0
      },
      "onVictory": {
-      "kind": "effet",
-      "effet": {
-       "type": "setFlag",
-       "flag": "snorri_battu"
-      }
+      "kind": "sequence",
+      "etapes": [
+       {
+        "kind": "effet",
+        "effet": {
+         "type": "setFlag",
+         "flag": "snorri_battu"
+        }
+       },
+       {
+        "kind": "effet",
+        "effet": {
+         "type": "startDialogue",
+         "dialogue": {
+          "id": "snorri"
+         },
+         "speakerId": {
+          "id": "snorri"
+         }
+        }
+       }
+      ]
      }
     }
    ],
@@ -42969,11 +42986,28 @@
       "threshold": 0
      },
      "onVictory": {
-      "kind": "effet",
-      "effet": {
-       "type": "setFlag",
-       "flag": "nes_battu"
-      }
+      "kind": "sequence",
+      "etapes": [
+       {
+        "kind": "effet",
+        "effet": {
+         "type": "setFlag",
+         "flag": "nes_battu"
+        }
+       },
+       {
+        "kind": "effet",
+        "effet": {
+         "type": "startDialogue",
+         "dialogue": {
+          "id": "dodvakt-du-nes"
+         },
+         "speakerId": {
+          "id": "dodvakt-du-nes"
+         }
+        }
+       }
+      ]
      }
     }
    ],
@@ -47651,11 +47685,28 @@
       "threshold": 0
      },
      "onVictory": {
-      "kind": "effet",
-      "effet": {
-       "type": "setFlag",
-       "flag": "gudda_battue"
-      }
+      "kind": "sequence",
+      "etapes": [
+       {
+        "kind": "effet",
+        "effet": {
+         "type": "setFlag",
+         "flag": "gudda_battue"
+        }
+       },
+       {
+        "kind": "effet",
+        "effet": {
+         "type": "startDialogue",
+         "dialogue": {
+          "id": "gudda"
+         },
+         "speakerId": {
+          "id": "gudda"
+         }
+        }
+       }
+      ]
      }
     }
    ],

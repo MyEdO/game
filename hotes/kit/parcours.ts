@@ -24,17 +24,17 @@ import { DETAILS, PIECES, dansLesPages, deEnMain } from './pieces';
 export type PlaceDuParcours = PlaceDuGabarit & { piece: keyof typeof PIECES; note?: string; lit?: true; suite?: true; filet?: true };
 
 /** Ce qu'une étape dit selon l'élément pressé, par son id, ou par le préfixe de son id (fini par `/`). */
-type SelonLePresse = Readonly<Record<string, string>>;
+type SelonLePresse<T = string> = Readonly<Record<string, T>>;
 
 /** La disposition d'une étape : la classe de ses panneaux (`serre`, leurs écarts resserrés ; `ident`, le porteur
  *  présenté), les places de son choix, le détail de l'élément pressé (son ruban, un mot, celui du pressé (`selon`), la
  *  ligne de sa page qui le porte ou la puce du porteur ; les éléments qu'il ouvre ; sa pièce ; `presse`, celle d'un
  *  élément que le joueur presse, la pièce `piece` montrant les éléments tant qu'aucun ne l'est ; son titre quand l'étape
- *  le nomme ; `avec`, l'id de l'élément du corps ouvert avec le pressé, ce qui suit son préfixe gardé). */
+ *  le nomme ; `avec`, les ids des éléments du corps ouverts avec le pressé, dans leur ordre, ce qui suit son préfixe gardé). */
 export interface DispositionDeLEtape {
   classe?: string;
   choix: Readonly<Record<string, PlaceDuParcours>>;
-  detail: { ruban: string | { selon: SelonLePresse } | { ligne: string } | { porteur: string }; ids: readonly string[]; piece: keyof typeof DETAILS; presse?: keyof typeof DETAILS; titre?: string; avec?: SelonLePresse };
+  detail: { ruban: string | { selon: SelonLePresse } | { ligne: string } | { porteur: string }; ids: readonly string[]; piece: keyof typeof DETAILS; presse?: keyof typeof DETAILS; titre?: string; avec?: SelonLePresse<readonly string[]> };
 }
 
 /** Un parcours : ses zones (le titre qui porte ses étapes, `Ligne.etapes` ; le corps de l'étape ouverte ; ses gestes de
@@ -56,8 +56,8 @@ const TIRAGE = 'tirage';
 const parId = <T extends Element['type']>(els: readonly Element[] | undefined, type: T, id: string) =>
   els?.find((e): e is Extract<Element, { type: T }> => e.type === type && e.id === id);
 
-/** Ce que `table` dit de l'id `id` : sa clé (l'id, ou son préfixe) et son mot. */
-const selon = (table: SelonLePresse | undefined, id: string | undefined) =>
+/** Ce que `table` dit de l'id `id` : sa clé (l'id, ou son préfixe) et sa valeur. */
+const selon = <T>(table: SelonLePresse<T> | undefined, id: string | undefined) =>
   Object.entries(table ?? {}).find(([cle]) => id === cle || (cle.endsWith('/') && id?.startsWith(cle)));
 
 /** Le ruban du détail : son mot, celui du pressé, la ligne de la page du pressé qui le porte, ou le libellé de la puce du
@@ -89,7 +89,7 @@ export function parcoursParEtapes(z: Partial<ZonesDeLEcran>, p: Parcours, d: Des
   const pressee = explicite ?? (detail.presse ? undefined : ouverts[0]);
   const elementsDe = (x: PlaceDuParcours) => (x.suite ? elementsDeLaPlace({ ...x, rang: undefined }, lues).slice(x.rang) : elementsDeLaPlace(x, lues));
   const placees = Object.values(disposition.choix).filter((x) => x.ids && !x.lit).flatMap(elementsDe);
-  const ouvertsAvec = elementsDeLaPlace({ zone: p.zones.corps, ids: Object.values(detail.avec ?? {}) }, lues);
+  const ouvertsAvec = elementsDeLaPlace({ zone: p.zones.corps, ids: Object.values(detail.avec ?? {}).flat() }, lues);
   const duDetail = [...elementsDeLaPlace({ zone: p.zones.corps, ids: detail.ids }, lues), ...ouvertsAvec];
   const places = Object.entries(disposition.choix);
   const restes = places.some(([, x]) => !x.ids) ? [] : zone('corps').filter((e) => !placees.includes(e) && !duDetail.includes(e) && !p.gains.includes(e.id));
@@ -99,8 +99,8 @@ export function parcoursParEtapes(z: Partial<ZonesDeLEcran>, p: Parcours, d: Des
     const piece = els.length ? `${x.filet ? filet({ fondu: true, losange: true }) : ''}${PIECES[x.piece](els, { ...x, ouvre: els.some((e) => ouverts.includes(e)) }, d, pressee?.id, ouvrir?.page)}` : '';
     return [nom, k === places.length - 1 && restes.length ? `${piece}<div class="restes">${dessinerLesElements(restes, d)}</div>` : piece];
   }));
-  const [prefixe, suite] = selon(detail.avec, pressee?.id) ?? [];
-  const avec = suite === undefined ? undefined : zone('corps').find((e) => e.id === `${suite}${prefixe!.endsWith('/') ? pressee!.id.slice(prefixe!.length) : ''}`);
+  const [cle, prefixes = []] = selon(detail.avec, pressee?.id) ?? [];
+  const avec = prefixes.flatMap((prefixe) => zone('corps').find((e) => e.id === `${prefixe}${cle!.endsWith('/') ? pressee!.id.slice(cle!.length) : ''}`) ?? []);
   const gestes = z['fenetre.gestes'] ?? [];
   const jeuxDe = (els: readonly Element[]) => els.flatMap((e) => (e.type === 'choix' || e.type === 'liste' ? e.valeurs.map((v) => JSON.stringify(v.jeu)) : []));
   const poses = new Set(jeuxDe(gestes));

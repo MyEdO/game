@@ -1795,7 +1795,7 @@
         }
       ]
     },
-    "maison": "EER 066 l.89 imprime un seul Mouvement, à l’échelle fluviale (EER 066 l.7 renvoie à MSRC 07), et une seule longueur : la longueur maritime reprend les 35 m. Profil maritime, non imprimé : rangée « Moyenne » (21-35 m) de MDG 12 l.126, avirons principaux (M 5), voile secondaire (M 6 − 2 = 4 ; MDG 12 l.133), 8 membres d’équipage à la voile, Manœuvre sans modificateur. Avirons : les 28 rameurs du plein banc (EER 066 l.5, l.81) valent équipage minimum et équipage du navire. Spécialisation de Voile « Chaland », celle du bateau de patrouille, pour « Voile (Bateau de patrouille) » (EER 066 l.31). Empreinte de 4 cases, celle des navires de 35 m.",
+    "maison": "EER 066 l.89 imprime un seul Mouvement, à l’échelle fluviale (EER 066 l.7 renvoie à MSRC 07), et une seule longueur : la longueur maritime reprend les 35 m. Profil maritime, non imprimé : rangée « Moyenne » (21-35 m) de MDG 12 l.128, avirons principaux (M 5), voile secondaire (M 6 − 2 = 4 ; MDG 12 l.135), 8 membres d’équipage à la voile, Manœuvre sans modificateur. Avirons : les 28 rameurs du plein banc (EER 066 l.5, l.81) valent équipage minimum et équipage du navire. Spécialisation de Voile « Chaland », celle du bateau de patrouille, pour « Voile (Bateau de patrouille) » (EER 066 l.31). Empreinte de 4 cases, celle des navires de 35 m.",
     "enc": 180,
     "voies": [
       {
@@ -5006,7 +5006,7 @@
         "quote": "the engine is primed with enough coal to last eight hours"
       }
     ],
-    "maison": "DPG 29 l.29-36 n’imprime aucune manœuvrabilité : 0. #7421",
+    "maison": "DPG 29 l.29-36 n’imprime aucune manœuvrabilité : 0. Taille : Énorme ; DPG 28 l.23 dit « Enormous or Monstrous » sans les répartir. Altitude maximum : 1500 pieds, DPG 29 l.66 dit seulement que le ballon de guerre vole bien plus haut. Sa pièce de série est le canon à vapeur, DPG 29 l.52-54. Ses quatre bombes aériennes sont une valeur du jeu, DPG 29 l.54 dit « a small payload ». #7421",
     "purchase": {
       "price": {
         "gold": 250,
@@ -5023,6 +5023,9 @@
         }
       }
     ],
+    "tableDeCoque": {
+      "id": "gyrocoptere"
+    },
     "propulsions": [
       {
         "propulsion": {
@@ -5030,15 +5033,40 @@
         },
         "m": 20,
         "crew": 1,
+        "pointe": 5,
         "carburant": {
-          "heures": 8
+          "heures": 8,
+          "vapeurDUnePiece": {
+            "engin": {
+              "id": "canon-a-vapeur-nain"
+            },
+            "heures": 4
+          }
         }
       }
     ],
+    "plafond": 1500,
     "stations": [
       {
         "station": {
           "id": "pont"
+        },
+        "nombre": 1
+      }
+    ],
+    "postes": [
+      {
+        "engin": {
+          "id": "ratelier-de-bombes-aeriennes"
+        },
+        "nombre": 1,
+        "ammo": {
+          "bombe-aerienne": 4
+        }
+      },
+      {
+        "engin": {
+          "id": "canon-a-vapeur-nain"
         },
         "nombre": 1
       }
@@ -5049,7 +5077,8 @@
         "B": 10
       },
       "bodyShape": "vehicule",
-      "footprint": 1
+      "footprint": 1,
+      "size": "enorme"
     },
     "ship": {
       "crew": 1,
@@ -5069,7 +5098,7 @@
       "page": 108,
       "note": "DPG 29 l.32"
     },
-    "maison": "DPG 29 l.29-36 n’imprime aucune manœuvrabilité : 0. Son autonomie est celle du gyrocoptère, DPG 29 l.52. #7421",
+    "maison": "DPG 29 l.29-36 n’imprime aucune manœuvrabilité : 0. Son autonomie est celle du gyrocoptère, DPG 29 l.52. Taille : Énorme ; DPG 28 l.23 dit « Enormous or Monstrous » sans les répartir. Altitude maximum : 1500 pieds, celle du gyrocoptère. Sa pièce de série est la crépiteuse, DPG 29 l.56. Ses huit bombes vengeresses sont une valeur du jeu, DPG 29 l.56 dit seulement « racks ». #7421",
     "purchase": {
       "price": {
         "gold": 350,
@@ -5086,6 +5115,9 @@
         }
       }
     ],
+    "tableDeCoque": {
+      "id": "gyrocoptere"
+    },
     "propulsions": [
       {
         "propulsion": {
@@ -5093,15 +5125,34 @@
         },
         "m": 15,
         "crew": 1,
+        "pointe": 5,
         "carburant": {
           "heures": 8
         }
       }
     ],
+    "plafond": 1500,
     "stations": [
       {
         "station": {
           "id": "pont"
+        },
+        "nombre": 1
+      }
+    ],
+    "postes": [
+      {
+        "engin": {
+          "id": "ratelier-de-bombes-vengeresses"
+        },
+        "nombre": 1,
+        "ammo": {
+          "bombe-vengeresse": 8
+        }
+      },
+      {
+        "engin": {
+          "id": "crepiteuse"
         },
         "nombre": 1
       }
@@ -5112,13 +5163,478 @@
         "B": 10
       },
       "bodyShape": "vehicule",
-      "footprint": 1
+      "footprint": 1,
+      "size": "enorme"
     },
     "ship": {
       "crew": 1,
       "manoeuvre": 0,
       "lengthM": 8,
       "capacity": 20,
+      "traits": []
+    }
+  },
+  {
+    "id": "gyrocoptere-au-canon-a-soufre",
+    "type": "vehicles",
+    "label": "Gyrocoptère au canon à soufre",
+    "icon": "voyage/roue",
+    "source": {
+      "book": "guide-des-nains",
+      "page": 109,
+      "note": "DPG 29 l.54"
+    },
+    "maison": "Prix, Taille, manœuvrabilité, altitude maximum et autonomie sont ceux du gyrocoptère : le livre ne donne que ce qui change. Ses quatre bombes aériennes sont celles du gyrocoptère. #7421",
+    "purchase": {
+      "price": {
+        "gold": 250,
+        "silver": 0,
+        "brass": 0
+      },
+      "availability": "exotique"
+    },
+    "enc": 40,
+    "voies": [
+      {
+        "voie": {
+          "id": "aerien"
+        }
+      }
+    ],
+    "tableDeCoque": {
+      "id": "gyrocoptere"
+    },
+    "propulsions": [
+      {
+        "propulsion": {
+          "id": "turbine-aeronautique"
+        },
+        "m": 20,
+        "crew": 1,
+        "pointe": 5,
+        "carburant": {
+          "heures": 8
+        }
+      }
+    ],
+    "plafond": 1500,
+    "stations": [
+      {
+        "station": {
+          "id": "pont"
+        },
+        "nombre": 1
+      }
+    ],
+    "postes": [
+      {
+        "engin": {
+          "id": "ratelier-de-bombes-aeriennes"
+        },
+        "nombre": 1,
+        "ammo": {
+          "bombe-aerienne": 4
+        }
+      },
+      {
+        "engin": {
+          "id": "canon-a-soufre"
+        },
+        "nombre": 1
+      }
+    ],
+    "hull": {
+      "char": {
+        "endurance": 40,
+        "B": 10
+      },
+      "bodyShape": "vehicule",
+      "footprint": 1,
+      "size": "enorme"
+    },
+    "ship": {
+      "crew": 1,
+      "manoeuvre": 0,
+      "lengthM": 5,
+      "capacity": 10,
+      "traits": []
+    }
+  },
+  {
+    "id": "gyrocoptere-sans-canon",
+    "type": "vehicles",
+    "label": "Gyrocoptère sans canon",
+    "icon": "voyage/roue",
+    "source": {
+      "book": "guide-des-nains",
+      "page": 109,
+      "note": "DPG 29 l.54"
+    },
+    "maison": "Prix, Taille, manœuvrabilité, altitude maximum et autonomie sont ceux du gyrocoptère : le livre ne donne que ce qui change. Ses quatre bombes aériennes sont celles du gyrocoptère. #7421",
+    "purchase": {
+      "price": {
+        "gold": 250,
+        "silver": 0,
+        "brass": 0
+      },
+      "availability": "exotique"
+    },
+    "enc": 40,
+    "voies": [
+      {
+        "voie": {
+          "id": "aerien"
+        }
+      }
+    ],
+    "tableDeCoque": {
+      "id": "gyrocoptere"
+    },
+    "propulsions": [
+      {
+        "propulsion": {
+          "id": "turbine-aeronautique"
+        },
+        "m": 25,
+        "crew": 1,
+        "pointe": 5,
+        "carburant": {
+          "heures": 8
+        }
+      }
+    ],
+    "plafond": 1500,
+    "stations": [
+      {
+        "station": {
+          "id": "pont"
+        },
+        "nombre": 1
+      }
+    ],
+    "postes": [
+      {
+        "engin": {
+          "id": "ratelier-de-bombes-aeriennes"
+        },
+        "nombre": 1,
+        "ammo": {
+          "bombe-aerienne": 4
+        }
+      }
+    ],
+    "hull": {
+      "char": {
+        "endurance": 40,
+        "B": 10
+      },
+      "bodyShape": "vehicule",
+      "footprint": 1,
+      "size": "enorme"
+    },
+    "ship": {
+      "crew": 1,
+      "manoeuvre": 0,
+      "lengthM": 5,
+      "capacity": 10,
+      "traits": []
+    }
+  },
+  {
+    "id": "gyrocoptere-rapide",
+    "type": "vehicles",
+    "label": "Gyrocoptère rapide",
+    "icon": "voyage/roue",
+    "source": {
+      "book": "guide-des-nains",
+      "page": 110,
+      "note": "DPG 29 l.58"
+    },
+    "maison": "Le livre le dit 25 % plus rapide : Mouvement 25. Prix, Taille, manœuvrabilité, altitude maximum et autonomie sont ceux du gyrocoptère : le livre ne donne que ce qui change. #7421",
+    "purchase": {
+      "price": {
+        "gold": 250,
+        "silver": 0,
+        "brass": 0
+      },
+      "availability": "exotique"
+    },
+    "enc": 40,
+    "voies": [
+      {
+        "voie": {
+          "id": "aerien"
+        }
+      }
+    ],
+    "tableDeCoque": {
+      "id": "gyrocoptere"
+    },
+    "propulsions": [
+      {
+        "propulsion": {
+          "id": "turbine-aeronautique"
+        },
+        "m": 25,
+        "crew": 1,
+        "pointe": 5,
+        "carburant": {
+          "heures": 8
+        }
+      }
+    ],
+    "plafond": 1500,
+    "stations": [
+      {
+        "station": {
+          "id": "pont"
+        },
+        "nombre": 1
+      }
+    ],
+    "hull": {
+      "char": {
+        "endurance": 5,
+        "B": 10
+      },
+      "bodyShape": "vehicule",
+      "footprint": 1,
+      "size": "enorme"
+    },
+    "ship": {
+      "crew": 1,
+      "manoeuvre": 0,
+      "lengthM": 5,
+      "capacity": 10,
+      "traits": []
+    }
+  },
+  {
+    "id": "gyrocoptere-de-bat",
+    "type": "vehicles",
+    "label": "Gyrocoptère de bât",
+    "icon": "voyage/roue",
+    "source": {
+      "book": "guide-des-nains",
+      "page": 110,
+      "note": "DPG 29 l.60"
+    },
+    "maison": "Le livre le surnomme « Pack Mule » et le dit 25 % plus lent : Mouvement 15. Il le dit plus grand et plus lourd, sans chiffre : longueur, Encombrement et Blessures ne changent pas. Prix, Taille, manœuvrabilité, altitude maximum et autonomie sont ceux du gyrocoptère : le livre ne donne que ce qui change. #7421",
+    "purchase": {
+      "price": {
+        "gold": 250,
+        "silver": 0,
+        "brass": 0
+      },
+      "availability": "exotique"
+    },
+    "enc": 40,
+    "voies": [
+      {
+        "voie": {
+          "id": "aerien"
+        }
+      }
+    ],
+    "tableDeCoque": {
+      "id": "gyrocoptere"
+    },
+    "propulsions": [
+      {
+        "propulsion": {
+          "id": "turbine-aeronautique"
+        },
+        "m": 15,
+        "crew": 1,
+        "pointe": 5,
+        "carburant": {
+          "heures": 8
+        }
+      }
+    ],
+    "plafond": 1500,
+    "stations": [
+      {
+        "station": {
+          "id": "pont"
+        },
+        "nombre": 1
+      }
+    ],
+    "hull": {
+      "char": {
+        "endurance": 40,
+        "B": 10
+      },
+      "bodyShape": "vehicule",
+      "footprint": 1,
+      "size": "enorme"
+    },
+    "ship": {
+      "crew": 1,
+      "manoeuvre": 0,
+      "lengthM": 5,
+      "capacity": 300,
+      "traits": []
+    }
+  },
+  {
+    "id": "gyrocoptere-de-bat-arme",
+    "type": "vehicles",
+    "label": "Gyrocoptère de bât armé",
+    "icon": "voyage/roue",
+    "source": {
+      "book": "guide-des-nains",
+      "page": 110,
+      "note": "DPG 29 l.60"
+    },
+    "maison": "Le livre donne sa Contenance armé, 250, sans dire son arme : le canon à vapeur du gyrocoptère. 25 % plus lent : Mouvement 15. Plus grand et plus lourd, sans chiffre : longueur, Encombrement et Blessures ne changent pas. Prix, Taille, manœuvrabilité, altitude maximum et autonomie sont ceux du gyrocoptère : le livre ne donne que ce qui change. #7421",
+    "purchase": {
+      "price": {
+        "gold": 250,
+        "silver": 0,
+        "brass": 0
+      },
+      "availability": "exotique"
+    },
+    "enc": 40,
+    "voies": [
+      {
+        "voie": {
+          "id": "aerien"
+        }
+      }
+    ],
+    "tableDeCoque": {
+      "id": "gyrocoptere"
+    },
+    "propulsions": [
+      {
+        "propulsion": {
+          "id": "turbine-aeronautique"
+        },
+        "m": 15,
+        "crew": 1,
+        "pointe": 5,
+        "carburant": {
+          "heures": 8,
+          "vapeurDUnePiece": {
+            "engin": {
+              "id": "canon-a-vapeur-nain"
+            },
+            "heures": 4
+          }
+        }
+      }
+    ],
+    "plafond": 1500,
+    "stations": [
+      {
+        "station": {
+          "id": "pont"
+        },
+        "nombre": 1
+      }
+    ],
+    "postes": [
+      {
+        "engin": {
+          "id": "canon-a-vapeur-nain"
+        },
+        "nombre": 1
+      }
+    ],
+    "hull": {
+      "char": {
+        "endurance": 40,
+        "B": 10
+      },
+      "bodyShape": "vehicule",
+      "footprint": 1,
+      "size": "enorme"
+    },
+    "ship": {
+      "crew": 1,
+      "manoeuvre": 0,
+      "lengthM": 5,
+      "capacity": 250,
+      "traits": []
+    }
+  },
+  {
+    "id": "gyrobombardier-de-ravitaillement",
+    "type": "vehicles",
+    "label": "Gyrobombardier de ravitaillement",
+    "icon": "voyage/roue",
+    "source": {
+      "book": "guide-des-nains",
+      "page": 109,
+      "note": "DPG 29 l.56"
+    },
+    "maison": "Le livre lui ôte ses râteliers de bombes et porte sa Contenance à 60 ; il garde sa crépiteuse. Prix, Taille, manœuvrabilité, altitude maximum et autonomie sont ceux du gyrobombardier : le livre ne donne que ce qui change. #7421",
+    "purchase": {
+      "price": {
+        "gold": 350,
+        "silver": 0,
+        "brass": 0
+      },
+      "availability": "exotique"
+    },
+    "enc": 60,
+    "voies": [
+      {
+        "voie": {
+          "id": "aerien"
+        }
+      }
+    ],
+    "tableDeCoque": {
+      "id": "gyrocoptere"
+    },
+    "propulsions": [
+      {
+        "propulsion": {
+          "id": "turbine-aeronautique"
+        },
+        "m": 15,
+        "crew": 1,
+        "pointe": 5,
+        "carburant": {
+          "heures": 8
+        }
+      }
+    ],
+    "plafond": 1500,
+    "stations": [
+      {
+        "station": {
+          "id": "pont"
+        },
+        "nombre": 1
+      }
+    ],
+    "postes": [
+      {
+        "engin": {
+          "id": "crepiteuse"
+        },
+        "nombre": 1
+      }
+    ],
+    "hull": {
+      "char": {
+        "endurance": 45,
+        "B": 10
+      },
+      "bodyShape": "vehicule",
+      "footprint": 1,
+      "size": "enorme"
+    },
+    "ship": {
+      "crew": 1,
+      "manoeuvre": 0,
+      "lengthM": 8,
+      "capacity": 60,
       "traits": []
     }
   },
@@ -5139,7 +5655,7 @@
         "quote": "carries coal for a week's travel"
       }
     ],
-    "maison": "DPG 29 l.29-36 n’imprime aucune manœuvrabilité : 0. Aux ailettes seules, il avance à 1. #7421",
+    "maison": "DPG 29 l.29-36 n’imprime aucune manœuvrabilité : 0. Aux ailettes seules, il avance à 1. Taille : Énorme ; DPG 28 l.23 dit « Enormous or Monstrous » sans les répartir. Altitude maximum : 6000 pieds, DPG 29 l.66 dit seulement qu’il vole bien plus haut que les gyrocoptères. Matériel contre le feu et matériaux de réparation : ceux du Loup du Ciel, EER 014 l.79, l.115. #7421",
     "purchase": {
       "price": {
         "gold": 800,
@@ -5175,11 +5691,32 @@
         "crew": 2
       }
     ],
+    "plafond": 6000,
     "stations": [
       {
         "station": {
           "id": "pont"
         }
+      }
+    ],
+    "materiel": [
+      {
+        "objet": {
+          "id": "bidon-d-eau-pressurise"
+        },
+        "nombre": 2
+      },
+      {
+        "objet": {
+          "id": "bache-humide"
+        },
+        "nombre": 2
+      },
+      {
+        "objet": {
+          "id": "lot-de-materiaux-d-aeronef"
+        },
+        "nombre": 3
       }
     ],
     "hull": {
@@ -5188,14 +5725,19 @@
         "B": 15
       },
       "bodyShape": "vehicule",
-      "footprint": 2
+      "footprint": 2,
+      "size": "enorme"
     },
     "ship": {
       "crew": 2,
       "manoeuvre": 0,
       "lengthM": 15,
       "capacity": 60,
-      "traits": []
+      "traits": [
+        {
+          "id": "peinture-de-camouflage"
+        }
+      ]
     }
   },
   {
@@ -5208,7 +5750,7 @@
       "page": 108,
       "note": "DPG 29 l.34"
     },
-    "maison": "DPG 29 l.29-36 n’imprime aucune manœuvrabilité : 0. Mouvement aux ailettes : celui du dirigeable moyen, EER 014 l.41. Charbon : 7 Enc par 6 heures, réduits de sa taille. Le −3 DR sans Savoir (Ingénierie) est celui du dirigeable moyen, EER 014 l.7. #7421",
+    "maison": "DPG 29 l.29-36 n’imprime aucune manœuvrabilité : 0. Mouvement aux ailettes : celui du dirigeable moyen, EER 014 l.41. Charbon : 7 Enc par 6 heures, réduits de sa taille. Le −3 DR sans Savoir (Ingénierie) est celui du dirigeable moyen, EER 014 l.7. Taille : Monstrueuse ; DPG 28 l.23 dit « Enormous or Monstrous » sans les répartir. Matériel contre le feu et matériaux de réparation : ceux du Loup du Ciel, EER 014 l.79, l.115. Ses deux canons Briseurs sont à la proue, DPG 29 l.40 ; leur coffre, dix boulets chacun, est une valeur du jeu. #7421",
     "purchase": {
       "price": {
         "gold": 1000,
@@ -5250,10 +5792,43 @@
         "crew": 2
       }
     ],
+    "plafond": 2000,
     "stations": [
       {
         "station": {
           "id": "pont"
+        }
+      }
+    ],
+    "materiel": [
+      {
+        "objet": {
+          "id": "bidon-d-eau-pressurise"
+        },
+        "nombre": 2
+      },
+      {
+        "objet": {
+          "id": "bache-humide"
+        },
+        "nombre": 2
+      },
+      {
+        "objet": {
+          "id": "lot-de-materiaux-d-aeronef"
+        },
+        "nombre": 3
+      }
+    ],
+    "postes": [
+      {
+        "engin": {
+          "id": "canon-briseur"
+        },
+        "side": "proue",
+        "nombre": 2,
+        "ammo": {
+          "boulet-et-poudre": 10
         }
       }
     ],
@@ -5263,7 +5838,8 @@
         "B": 15
       },
       "bodyShape": "vehicule",
-      "footprint": 2
+      "footprint": 2,
+      "size": "monstrueuse"
     },
     "ship": {
       "crew": 2,
@@ -5297,7 +5873,7 @@
         "quote": "Dirigeable nain moyen"
       }
     ],
-    "maison": "DPG 29 l.29-36 n’imprime aucune manœuvrabilité : 0. #7421",
+    "maison": "DPG 29 l.29-36 n’imprime aucune manœuvrabilité : 0. Taille : Monstrueuse ; DPG 28 l.23 dit « Enormous or Monstrous » sans les répartir. Matériel contre le feu et matériaux de réparation : ceux du Loup du Ciel, EER 014 l.79, l.115. #7421",
     "purchase": {
       "price": {
         "gold": 2000,
@@ -5339,11 +5915,32 @@
         "crew": 3
       }
     ],
+    "plafond": 2000,
     "stations": [
       {
         "station": {
           "id": "pont"
         }
+      }
+    ],
+    "materiel": [
+      {
+        "objet": {
+          "id": "bidon-d-eau-pressurise"
+        },
+        "nombre": 2
+      },
+      {
+        "objet": {
+          "id": "bache-humide"
+        },
+        "nombre": 2
+      },
+      {
+        "objet": {
+          "id": "lot-de-materiaux-d-aeronef"
+        },
+        "nombre": 3
       }
     ],
     "hull": {
@@ -5352,7 +5949,8 @@
         "B": 20
       },
       "bodyShape": "vehicule",
-      "footprint": 3
+      "footprint": 3,
+      "size": "monstrueuse"
     },
     "ship": {
       "crew": 3,
@@ -5379,7 +5977,7 @@
       "page": 108,
       "note": "DPG 29 l.36"
     },
-    "maison": "DPG 29 l.29-36 n’imprime aucune manœuvrabilité : 0. Mouvement aux ailettes : celui du dirigeable moyen, EER 014 l.41. Charbon : 14 Enc par 6 heures, accrus de sa taille. Le −3 DR sans Savoir (Ingénierie) est celui du dirigeable moyen, EER 014 l.7. #7421",
+    "maison": "DPG 29 l.29-36 n’imprime aucune manœuvrabilité : 0. Mouvement aux ailettes : celui du dirigeable moyen, EER 014 l.41. Charbon : 14 Enc par 6 heures, accrus de sa taille. Le −3 DR sans Savoir (Ingénierie) est celui du dirigeable moyen, EER 014 l.7. Taille : Monstrueuse ; DPG 28 l.23 dit « Enormous or Monstrous » sans les répartir. Matériel contre le feu et matériaux de réparation : ceux du Loup du Ciel, EER 014 l.79, l.115. DPG 29 l.40 lui donne des bordées de canons orgues, sans nombre : un par bord. #7421",
     "purchase": {
       "price": {
         "gold": 5000,
@@ -5421,11 +6019,48 @@
         "crew": 10
       }
     ],
+    "plafond": 2000,
     "stations": [
       {
         "station": {
           "id": "pont"
         }
+      }
+    ],
+    "materiel": [
+      {
+        "objet": {
+          "id": "bidon-d-eau-pressurise"
+        },
+        "nombre": 2
+      },
+      {
+        "objet": {
+          "id": "bache-humide"
+        },
+        "nombre": 2
+      },
+      {
+        "objet": {
+          "id": "lot-de-materiaux-d-aeronef"
+        },
+        "nombre": 3
+      }
+    ],
+    "postes": [
+      {
+        "engin": {
+          "id": "canon-orgue-nain"
+        },
+        "side": "babord",
+        "nombre": 1
+      },
+      {
+        "engin": {
+          "id": "canon-orgue-nain"
+        },
+        "side": "tribord",
+        "nombre": 1
       }
     ],
     "hull": {
@@ -5434,7 +6069,8 @@
         "B": 30
       },
       "bodyShape": "vehicule",
-      "footprint": 4
+      "footprint": 4,
+      "size": "monstrueuse"
     },
     "ship": {
       "crew": 10,

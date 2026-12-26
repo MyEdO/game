@@ -3705,6 +3705,9 @@
       "kind": {
        "id": "temple"
       },
+      "dieu": {
+       "id": "manann"
+      },
       "label": "Temple de Manann"
      }
     ],

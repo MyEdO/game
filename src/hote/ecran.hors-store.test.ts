@@ -806,7 +806,7 @@ describe('la conversation à l’écran (`Projection.conversation`, #4574)', () 
     expect(zones['dialogue.orateur'].map((l) => l.texte)).toEqual(['Isolde']);
     expect(zones['dialogue.reponses'].map((b) => [b.id, b.libelle, b.refus])).toEqual([
       ['reponse/sonder', '[Intuition — Difficile (−20)] La sonder', null],
-      ['reponse/chambre', 'Prendre une chambre 5/–', 'Pas assez d’argent : il faut 5/–.'],
+      ['reponse/chambre', 'Prendre une chambre 5/–', 'Pas assez d’argent : il faut 5 pistoles.'],
       ['reponse/partir', 'Partir', null],
     ]);
   });

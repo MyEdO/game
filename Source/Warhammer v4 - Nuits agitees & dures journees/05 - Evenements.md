@@ -336,6 +336,8 @@ Les « Schmidt » sont épris l'un de l'autre. Pour le baron Freidrich, c'est la
 
 **Possessions :** un cœur palpitant, 2 lettres d'amour, rose
 
+### **Thomas Prahmhandler et ses comparses**
+
 Thomas est un homme puissant habitué à tout contrôler, que ce soit ses bateaux, ses réseaux de contrebande ou avec sa future femme. Ayant appris les infidélités de sa fiancée avec le Baron, il a fait appel à son oncle Mho, à Larz le dingue et à « Grosses Boucles » pour l'aider à lui apprendre certaines leçons importantes. Tous parlent avec des accents de la classe inférieure du Reikland.
 
 | THOMAS PRAHMHANDLER - MAÎTRE MARCHAND (OR 1) |    |    |    |    |    |    |     |     |    |     |    |  |  |
@@ -363,7 +365,6 @@ corps (Base) 55, Esquive 56 **Traits :** Armure (Cuirs) 1, Préjugé (Nobles), A
 #### **Membres de l'***Ordo Ultima*
 
 Les cultistes de l'*Ordo Ultima* sont loin de leur terrain de jeu habituel de Nuln. Donc, ils sirotent leurs boissons, essayant de leur mieux de ne pas paraître suspects quand ils observent Rechtshandler, marmonnant occasionnellement des prières inventées à Verena pour renforcer leur couverture d'érudits voyageurs. Chaque cultiste porte une lettre O jointe avec une lettre U tatouées sur le sein gauche et ils parlent tous avec des accents citadins de Nuln.
-
 
 #### ALLRELLA, ELPHOISE ET HELGA - CULTISTES DE SLAANESH (ARGENT 1)
 
@@ -411,7 +412,6 @@ Glimbrin apparaît dans quatre des aventures de la campagne **Nuits Agitées & D
 **Talents :** *Doigts de fée*, Empreint d'*Ulgu*, Fuite ! 4, Imitation, Lire/Écrire, Mains agiles 3, Pas de côté 2, Petit, Sixième sens, Vision nocturne 2
 
 **Possessions :** 2 CO 17 pistoles et 45 sous, outils de crochetage, sourire toujours prêt, sac, biens volés cachés dans ses quartiers
-
 
 <span id="page-23-0" data-folio="22"></span>Plantule est une halfling du distingué clan Pavéderonce d'Altdorf. Elle fuit actuellement ses responsabilités et cherche à gagner quelques pièces en jouant ou avec des ragots. Comme la plupart des Pavéderonce, elle a une diction impeccable et un accent de la haute bourgeoisie qui surprend ceux qui sont habitués à rencontrer des halflings du terroir.
 

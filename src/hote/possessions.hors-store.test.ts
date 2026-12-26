@@ -76,7 +76,7 @@ it('ouvre la cale, déplace une partie du lot et relit les traits, les améliora
     ] }),
   ]) }));
   actions.deplacerLaCargaison('laine', charrette, 20);
-  // MDG 12 l.21-35 : la cale (20), la charrette qui suit son propriétaire à bord (10 + 20) et les 4 héros Moyens en surnombre (24).
+  // MDG 12 l.21-37 : la cale (20), la charrette qui suit son propriétaire à bord (10 + 20) et les 4 héros Moyens en surnombre (24).
   expect(panneau(navire, 'identite')).toContainEqual(expect.objectContaining({ id: 'charge', courant: 74 }));
   expect(panneau('bien/' + charrette, 'identite')).toContainEqual(expect.objectContaining({ id: 'charge', courant: 20, max: 25 }));
   expect(dossier('bien/' + charrette, timoniere.id)).toBeUndefined();
@@ -233,7 +233,7 @@ it('à quai, Entrée reste sur la fermeture du port malgré les formulaires de r
 it.each([
   { cas: 'quatre héros Moyens, leur cheval Grand et 11 inscrits', petits: 0, cheval: true, attendu: '18 sur 15' },
   { cas: 'un héros Petit, trois Moyens et 11 inscrits, l’espace entamé compté entier', petits: 1, cheval: false, attendu: '15 sur 15' },
-])('la puce Équipage du navire compte les espaces occupés à bord : $cas (MDG 12 l.21-35)', ({ petits, cheval, attendu }) => {
+])('la puce Équipage du navire compte les espaces occupés à bord : $cas (MDG 12 l.21-37)', ({ petits, cheval, attendu }) => {
   const { getState, setState, actions } = ouvrirLeBanc();
   lancerLeScenario(getState, setState, lancementDuScenario(scenario, idsDeTest, getState().catalogue));
   const [capitaine] = getState().party;

@@ -237,7 +237,7 @@ describe('plans de carrière livrés', () => {
     },
   );
 
-  describe.each(plansDeCarriere.filter((plan) => prenantMagieMineure(plan)).map((plan) => [plan.id, plan] as const))('%s : Magie mineure au plan du niveau 1 (LDB 10 l.714)', (_id, plan) => {
+  describe.each(plansDeCarriere.filter((plan) => prenantMagieMineure(plan)).map((plan) => [plan.id, plan] as const))('%s : Magie mineure au plan du niveau 1 (LDB 10 l.715)', (_id, plan) => {
     const magie = prenantMagieMineure(plan)!;
     const sortsMineursGratuits = (etapes: ReturnType<typeof planDuNiveau>) =>
       etapes.filter((x) => x.genre === 'sort' && x.cout === 0 && entreeDe('spells', x.id, catalogueDuProcessus())?.family === 'mineure');
@@ -302,6 +302,16 @@ describe('équipement du plan (MyEdO/game#5601)', () => {
   const objets = (c: Combatant, id: string) => (c.items ?? []).filter((i) => i.trappingId === id);
   const ids = (refs: readonly { ref: { id: string } }[]) => refs.map((o) => o.ref.id);
   const trappings = (c: Combatant) => (c.items ?? []).map((i) => i.trappingId).sort();
+
+  it('l’objet que le dieu du héros réprouve n’est ni attendu ni remis, le reste du plan l’est (LDB 40 l.25-31)', () => {
+    brancher({ 1: [{ id: 'arme-simple' }, { id: 'plastron' }, { id: 'veste-de-cuir' }] });
+    const fidele = (spec: string): Combatant => ({ ...chasseur('4e'), items: [], talents: [{ talentId: 'beni', spec, times: 1 }] });
+    const manquent = (spec: string) => ids(equipementManquant(fidele(spec)));
+    expect([manquent('sigmar'), manquent('shallya'), manquent('taal')]).toEqual([
+      ['arme-simple', 'plastron', 'veste-de-cuir'], ['plastron', 'veste-de-cuir'], ['arme-simple', 'veste-de-cuir'],
+    ]);
+    expect(trappings(porterAuNiveau(fidele('shallya'), 2, IDS, sourceDeLaGraine))).toEqual(['plastron', 'veste-de-cuir']);
+  });
 
   it('porterAuNiveau 2 donne l’arme du niveau 2 et porte la seule armure attendue ; un second appel ne donne rien', () => {
     brancher({ 1: [{ id: 'plastron-de-cuir' }], 2: [{ id: 'plastron' }, { id: 'hallebarde' }] });
@@ -526,7 +536,7 @@ describe('les sorts d’un plan de carrière (MyEdO/game#6002)', () => {
     expect(porte.xp).toBe(c.xp);
   });
 
-  it('un sort du Chaos ajoute 1 Point de Corruption, par la simulation comme par le verbe (LDB 10 l.708)', () => {
+  it('un sort du Chaos ajoute 1 Point de Corruption, par la simulation comme par le verbe (LDB 10 l.709)', () => {
     const cat = catalogueAuxSorts([CHAOS]);
     brancherLeCatalogue(() => cat);
     const c = { ...lanceur('magie-du-chaos'), xp: 500 };

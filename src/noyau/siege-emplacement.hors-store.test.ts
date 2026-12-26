@@ -12,10 +12,12 @@ import { seedBattleRng } from './battleRng';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import type { JeuDuNoyau } from './machinerieDuNoyau';
 import type { Combatant, ShipPoste, Weapon, FireArc } from '../engine/types';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Scene } from './monde/scene';
 import { initialNet } from './etat'; // `resolveAttack` lit `net` (surfaçage de la défense, #989) — l'état forgé le porte
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { etapeDuGenre } from './cargaison.testkit';
+import { PASSE } from './laissezPasser.testkit';
 import { sourceDeLaGraine } from './rollSeam';
 
 let banc: Banc;
@@ -65,7 +67,7 @@ const groundScene = (): Scene =>
     layers: [{ z: 0, tiles: new Array(40 * 40).fill('herbe') }], entities: [], dialogues: [], triggers: [], encounters: [] }) as unknown as Scene;
 
 const mkGet = (sc: Scene, combatants: Combatant[], facing: Record<string, string> = {}, movementUsed = 0): (() => JeuDuNoyau) =>
-  (() => ({ scene: sc, battle: { combatants, movementUsed }, facing, gameTime: 0, net: initialNet(), ecrireAuJournal: () => {} })) as unknown as () => JeuDuNoyau;
+  (() => ({ scene: sc, battle: { combatants, movementUsed }, facing, gameTime: 0, catalogue: catalogueDuProcessus(), net: initialNet(), ecrireAuJournal: () => {} })) as unknown as () => JeuDuNoyau;
 
 // (A) SERVICE — la SceneEntity au sol qui PORTE des postes se spawn avec `Combatant.postes` ; au combat,
 //     `applyShipPostes` (kind-agnostique) sert la pièce au chef d'équipage. SANS `side` (tir omni).
@@ -179,7 +181,7 @@ describe('(C) Sous-effectif — la pénalité d’Arme d’équipe s’applique 
 });
 
 // (D) RECHARGE — le chef d'une pièce AU SOL la recharge à SON Tour, de son Action, comme une arme portée (LDB 62 l.335 ;
-//     LDB 13 l.106, arbitrage #3595 du 2026-11-07), soutenu par un servant adjacent (MDG 12 l.462).
+//     LDB 13 l.106, arbitrage #3595 du 2026-11-07), soutenu par un servant adjacent (MDG 12 l.464).
 describe('(D) Recharge — Test étendu du chef rechargeant l’emplacement au sol (rechargerLArme, étape `recharge`)', () => {
   const setup = (order = ['chef', 'emplacement', 's1']) => {
     const poste = hydratePoste({ engin: { id: 'baliste' }, crewIds: [], loaded: false, reloadProgress: 2 }, idsDeTest('it'));
@@ -190,8 +192,8 @@ describe('(D) Recharge — Test étendu du chef rechargeant l’emplacement au s
     s1.skills = [{ id: 'projectiles', spec: 'arbalete', characteristic: 'capacite-de-tir', advances: 10 }] as never;
     const emplacement = mkEmplacement(poste);
     const all = [emplacement, chef, s1];
-    serveAtPoste(chef, poste, all); // chef : l'arme de la pièce
-    serveAtPoste(s1, poste, all); // renfort
+    serveAtPoste(PASSE, chef, poste, all); // chef : l'arme de la pièce
+    serveAtPoste(PASSE, s1, poste, all); // renfort
     banc.setState({
       battle: { combatants: all, order, turn: 0, round: 1, acted: false, log: [], crewActed: {} } as never,
       party: [chef], facing: {}, scene: null as never,
@@ -206,7 +208,7 @@ describe('(D) Recharge — Test étendu du chef rechargeant l’emplacement au s
     expect(e.actorId).toBe('chef');
     expect(e.extendedDrTarget).toBe(3); // Recharge 3, équipage complet (chef + s1 ≥ Indice 2) → pas doublée
     banc.getState().jetRegler('cascade', 'participants', ['chef', 's1'], e.id);
-    expect(etapeDuGenre(banc.getState, 'recharge')!.support?.ids).toEqual(['s1']); // MDG 12 l.462
+    expect(etapeDuGenre(banc.getState, 'recharge')!.support?.ids).toEqual(['s1']); // MDG 12 l.464
   });
 
   it('réussite suffisante → la PIÈCE est rechargée, et l’Action du chef est prise (LDB 13 l.106, arbitrage #3595)', () => {
@@ -246,7 +248,7 @@ describe('(E) AoE — mortier + bombe explosion frappe un groupe au sol (branche
     banc.setState({ battle: { combatants, order: combatants.map((c) => c.id), turn: 0, round: 1, acted: false, log: [], zones: [] } as never, scene: groundScene() as never, party: [], facing: {}, pendingShipBattery: null });
     const get = () => banc.getState();
     const set = ((p: never) => banc.setState(p)) as never;
-    const hit: AreaHit = { attacker: chef, primaryTarget: cible, weapon: w, damage: 12, jet: { roll: 31, critical: false }, location: 'corps', distanceTiles: 10 };
+    const hit: AreaHit = { passe: PASSE, attacker: chef, primaryTarget: cible, weapon: w, damage: 12, jet: { roll: 31, critical: false }, location: 'corps', distanceTiles: 10 };
 
     const wa = a.wounds.current, wb = b.wounds.current, wf = far.wounds.current;
     const { lines } = resolveWeaponArea(get, set, hit, areaTargets(null, combatants, 2));

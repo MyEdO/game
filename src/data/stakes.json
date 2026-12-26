@@ -2379,6 +2379,36 @@
     }
   },
   {
+    "id": "conscience-test",
+    "type": "stakes",
+    "label": "Bénédiction de Conscience",
+    "cascade": "flux",
+    "template": "Réussi : le geste qui trahit le commandement a lieu, et le Test vaut pour lui seul. Raté : couvert de honte, il n’a pas lieu et son auteur perd son Action.",
+    "form": "descripteur",
+    "rule": {
+      "id": "benediction-de-conscience",
+      "type": "spell"
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 221,
+      "note": "LDB 41 l.76"
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "template": "Réussi : le geste qui trahit le commandement a lieu, et le Test vaut pour lui seul. Raté : couvert de honte, son auteur ne l’accomplit pas.",
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 221,
+          "note": "CRB 066 l.77"
+        }
+      }
+    ]
+  },
+  {
     "id": "main-ensanglantee-test",
     "type": "stakes",
     "label": "Main ensanglantée",
@@ -2426,7 +2456,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 99,
-      "note": "Panne de Vapeur, MDG 12 l.313-352"
+      "note": "Panne de Vapeur, MDG 12 l.315-354"
     }
   },
   {
@@ -2443,7 +2473,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 99,
-      "note": "Panne de Vapeur, MDG 12 l.329-348"
+      "note": "Panne de Vapeur, MDG 12 l.331-350"
     }
   },
   {
@@ -2460,7 +2490,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 99,
-      "note": "Panne de Vapeur, MDG 12 l.334-342"
+      "note": "Panne de Vapeur, MDG 12 l.336-344"
     }
   },
   {
@@ -2511,7 +2541,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 99,
-      "note": "Panne de Vapeur, MDG 12 l.324-349"
+      "note": "Panne de Vapeur, MDG 12 l.326-351"
     }
   },
   {
@@ -2655,7 +2685,7 @@
     "type": "stakes",
     "label": "Tenir l’air",
     "cascade": "voyage",
-    "template": "Échec ou DR négatif : l’appareil perd de l’altitude.",
+    "template": "Échec ou DR négatif : l’appareil subit un Critique et perd de l’altitude.",
     "form": "descripteur",
     "source": {
       "book": "empire-en-ruine",
@@ -3467,6 +3497,23 @@
     }
   },
   {
+    "id": "vol-en-bataille",
+    "type": "stakes",
+    "label": "Décollage ou atterrissage en combat",
+    "cascade": "combat",
+    "template": "Réussi : l’appareil prend l’air, ou se pose. Échec ou DR négatif : il reste où il est.",
+    "form": "descripteur",
+    "source": {
+      "book": "guide-des-nains",
+      "page": 108,
+      "note": "DPG 29 l.21, l.58"
+    },
+    "rule": {
+      "id": "voile",
+      "type": "skill"
+    }
+  },
+  {
     "id": "esquive-du-jet",
     "type": "stakes",
     "label": "Esquive d’un jet",
@@ -3498,6 +3545,23 @@
       "book": "mer-des-griffes",
       "page": 104,
       "note": "MDG 13 l.68-75, l.115-119"
+    }
+  },
+  {
+    "id": "pointe-de-vitesse",
+    "type": "stakes",
+    "label": "Pointe de vitesse",
+    "cascade": "combat",
+    "template": "Réussi : l’appareil avance de toute la distance choisie. Raté : il avance au plus de son Mouvement ordinaire ; raté de loin, il perd aussi de l’altitude, et s’écrase s’il vole trop bas.",
+    "form": "descripteur",
+    "rule": {
+      "id": "voile",
+      "type": "skill"
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 110,
+      "note": "DPG 29 l.58"
     }
   },
   {
@@ -3772,6 +3836,159 @@
       "book": "mer-des-griffes",
       "page": 117,
       "note": "MDG 13 l.664"
+    }
+  },
+  {
+    "id": "feu-a-bord",
+    "type": "stakes",
+    "label": "Feu à bord",
+    "cascade": "combat",
+    "template": "Un d10 par foyer à chaque Round : le feu faiblit, tient, forcit, ou gagne une autre partie du véhicule.",
+    "form": "descripteur",
+    "rule": {
+      "id": "en-flammes-navire",
+      "type": "etat"
+    },
+    "source": {
+      "book": "mer-des-griffes",
+      "page": 115,
+      "note": "MDG 13 l.590-601 ; EER 014 l.68-77"
+    }
+  },
+  {
+    "id": "extinction-du-feu",
+    "type": "stakes",
+    "label": "Éteindre le feu à bord",
+    "cascade": "combat",
+    "template": "Réussi : le feu perd de son intensité. Raté : il brûle toujours, et le matériel n’est pas usé.",
+    "form": "descripteur",
+    "rule": {
+      "id": "en-flammes-navire",
+      "type": "etat"
+    },
+    "source": {
+      "book": "empire-en-ruine",
+      "page": 38,
+      "note": "EER 014 l.79, l.105"
+    }
+  },
+  {
+    "id": "reparation-de-coque",
+    "type": "stakes",
+    "label": "Réparer un Critique",
+    "cascade": "voyage",
+    "template": "Réussite : le Critique est réparé, un lot de matériaux est usé. Réussite ou échec : {minutes} minutes de travail.",
+    "form": "descripteur",
+    "rule": {
+      "id": "metier",
+      "type": "skill"
+    },
+    "source": {
+      "book": "empire-en-ruine",
+      "page": 39,
+      "note": "EER 014 l.115"
+    }
+  },
+  {
+    "id": "reparation-de-fortune",
+    "type": "stakes",
+    "label": "Réparation de fortune",
+    "cascade": "voyage",
+    "template": "Réussite : la coque regagne {degats} Blessures plus les DR, jusqu’à la fin de l’aventure. Réussite ou échec : {minutes} minutes de travail.",
+    "form": "descripteur",
+    "rule": {
+      "id": "metier",
+      "type": "skill"
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 105,
+      "note": "DPG 28 l.25"
+    }
+  },
+  {
+    "id": "critique-rafistole",
+    "type": "stakes",
+    "label": "Rafistoler un Critique",
+    "cascade": "voyage",
+    "template": "Réussite : le Critique est sans effet jusqu’à la fin de l’aventure. Réussite ou échec : {minutes} minutes de travail.",
+    "form": "descripteur",
+    "rule": {
+      "id": "metier",
+      "type": "skill"
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 105,
+      "note": "DPG 28 l.25"
+    }
+  },
+  {
+    "id": "appareil-reparation-par-l-artisan",
+    "type": "stakes",
+    "label": "Réparation d’un appareil par un artisan",
+    "cascade": "voyage",
+    "template": "Réussite : {degats} Blessures plus les DR rendues pour de bon, au plus {plafond}, pour {tarif} CO chacune, et les Critiques réparés. Réussite ou échec : {minutes} minutes de travail.",
+    "form": "descripteur",
+    "rule": {
+      "id": "metier",
+      "type": "skill"
+    },
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 30,
+      "note": "EDOC 07 l.351-355"
+    }
+  },
+  {
+    "id": "appareil-reparation-par-le-groupe",
+    "type": "stakes",
+    "label": "Réparation d’un appareil par le groupe",
+    "cascade": "voyage",
+    "template": "Réussite : {degats} Blessures plus les DR rendues pour de bon, au plus {plafond}, et les Critiques réparés. Réussite ou échec : {minutes} minutes de travail.",
+    "form": "descripteur",
+    "rule": {
+      "id": "metier",
+      "type": "skill"
+    },
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 30,
+      "note": "EDOC 07 l.351-355"
+    }
+  },
+  {
+    "id": "appareil-reparation-permanente",
+    "type": "stakes",
+    "label": "Réparation des Critiques d’un appareil",
+    "cascade": "voyage",
+    "template": "Réussite : les Critiques sont réparés pour de bon. Réussite ou échec : {minutes} minutes de travail.",
+    "form": "descripteur",
+    "rule": {
+      "id": "metier",
+      "type": "skill"
+    },
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 30,
+      "note": "EDOC 07 l.351-355"
+    }
+  },
+  {
+    "id": "souffle-a-bord",
+    "type": "stakes",
+    "label": "Éviter l’explosion à bord",
+    "cascade": "combat",
+    "template": "Réussi : l’explosion ne te touche pas. Raté : tu en subis les Dégâts et les effets.",
+    "form": "descripteur",
+    "rule": {
+      "id": "a-explosion",
+      "type": "quality"
+    },
+    "source": {
+      "book": "empire-en-ruine",
+      "page": 39,
+      "note": "EER 014 l.85-93"
     }
   },
   {
@@ -4540,7 +4757,7 @@
     "type": "stakes",
     "label": "Facteur environnemental",
     "cascade": "combat",
-    "template": "Le facteur qui pèse sur ce Round de bataille.",
+    "template": "Le facteur qui pèse sur la bataille, jusqu’à ce qu’on y mette fin.",
     "form": "descripteur",
     "rule": {
       "id": "facteurs-environnementaux",
@@ -4550,6 +4767,34 @@
       "book": "archives-de-l-empire-2",
       "page": 90,
       "note": "ADE II 08 l.309-322"
+    }
+  },
+  {
+    "id": "bataille-fin-de-round",
+    "type": "stakes",
+    "label": "Facteur environnemental",
+    "cascade": "combat",
+    "template": "Test de chaque Personnage à la fin du Round de bataille, sous le facteur qui pèse. Réussi : il n’en subit rien.",
+    "form": "descripteur",
+    "entryCategory": "massBattleHazards",
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 90,
+      "note": "ADE II 08 l.315-316"
+    }
+  },
+  {
+    "id": "bataille-troupe",
+    "type": "stakes",
+    "label": "Les troupes alliées",
+    "cascade": "combat",
+    "template": "Test des troupes alliées à la fin du Round de bataille, sous le facteur qui pèse. Réussi : elles tiennent bon.",
+    "form": "descripteur",
+    "entryCategory": "massBattleHazards",
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 90,
+      "note": "ADE II 08 l.316"
     }
   },
   {
@@ -5088,6 +5333,23 @@
       "book": "lords-of-stone-and-steel",
       "page": 59,
       "note": "LSS 38 l.86-118"
+    }
+  },
+  {
+    "id": "combat-ecrasement",
+    "type": "stakes",
+    "label": "Sauter de l’appareil qui s’écrase",
+    "cascade": "combat",
+    "template": "Réussi : au sol, à côté de l’épave. Raté : une chute de {chute} mètres, ou un Point de Destin pour finir dans les branches sans se blesser.",
+    "form": "descripteur",
+    "rule": {
+      "id": "ecrase",
+      "type": "etat"
+    },
+    "source": {
+      "book": "empire-en-ruine",
+      "page": 39,
+      "note": "EER 014 l.109"
     }
   },
   {

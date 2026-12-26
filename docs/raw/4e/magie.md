@@ -202,15 +202,15 @@ Quatre types de sorts :
 | 4 fois | 200 PX | 400 PX |
 | et ainsi de suite | 50 PX de plus | 100 PX de plus |
 
-(LDB 10 l.690-694, LDB 10 l.718-722)
+(LDB 10 l.691-695, LDB 10 l.719-723)
 
-Avec un Bonus d'Intelligence de 4, les 4 premiers sorts coûtent 100 PX chacun, les 4 suivants 200 PX. (LDB 10 l.696)
+Avec un Bonus d'Intelligence de 4, les 4 premiers sorts coûtent 100 PX chacun, les 4 suivants 200 PX. (LDB 10 l.697)
 
 #### Apprendre › Les Talents de lanceur de sorts
 
-- ***Magie mineure*** : tu connais tout de suite autant de sorts mineurs que ton Bonus de Force Mentale. (LDB 10 l.714)
-- ***Magie des Arcanes*** : un seul Domaine, d'habitude. Pas avec *Béni* ni *Invocation*. Tu peux l'oublier pour 100 PX, et tu perds alors tous tes sorts. (LDB 10 l.696, LDB 10 l.698, LDB 10 l.700)
-- ***Magie du Chaos*** : chaque fois que tu le prends, pour 100 PX, un sort du Domaine et 1 point de Corruption. Un seul Domaine du Chaos, d'habitude. (LDB 10 l.706, LDB 10 l.708)
+- ***Magie mineure*** : tu connais tout de suite autant de sorts mineurs que ton Bonus de Force Mentale. (LDB 10 l.715)
+- ***Magie des Arcanes*** : un seul Domaine, d'habitude. Pas avec *Béni* ni *Invocation*. Tu peux l'oublier pour 100 PX, et tu perds alors tous tes sorts. (LDB 10 l.697, LDB 10 l.699, LDB 10 l.701)
+- ***Magie du Chaos*** : chaque fois que tu le prends, pour 100 PX, un sort du Domaine et 1 point de Corruption. Un seul Domaine du Chaos, d'habitude. (LDB 10 l.707, LDB 10 l.709)
 
 ### Preuves
 
@@ -1449,7 +1449,7 @@ Ajout VDM aux [Sorts de Contact en Combat (LDB)](#sorts-de-contact-en-combat). L
 
 ## Test de Focalisation révisé (réserve d'énergie)
 
-**Sources RAW :** `VDM 02 l.131`, `l.133`, `l.137`, `l.141`
+**Sources RAW :** `VDM 02 l.131`, `l.133`, `l.137`, `l.139`, `l.141`
 
 ### Règle
 
@@ -1464,7 +1464,7 @@ Ajout VDM aux [Sorts de Contact en Combat (LDB)](#sorts-de-contact-en-combat). L
 **Changement majeur VDM** sur la [Focalisation (LDB)](#focalisation-test-étendu) (« une Focalisation plus intéressante », intro l.7). Le modèle passe d'un « DR cumulé qui doit atteindre le NI puis lancer à NI 0 » à une **réserve d'énergie** : le lanceur choisit le Vent à canaliser, dépense une Action pour un **Test étendu de Focalisation**, et **chaque DR obtenu réduit le NI du sort de 1, jusqu'à un minimum de 0**. Quand il juge la réserve suffisante, il effectue son Test d'Incantation en lançant au **NI réduit** ; toute énergie excédentaire est perdue une fois le sort lancé. Un échec du Test d'Incantation après Focalisation → énergie perdue + Incantation Imparfaite Mineure.
 
 - L'énergie canalisée **ne peut pas** servir à surincanter un sort (mais réduire assez le NI rend la Surincantation plus probable).
-- Interrompre la Focalisation pour autre chose que lancer le sort est une **Interruption** ; le lanceur peut prendre une Action en début de tour pour **évacuer en sécurité** l'énergie accumulée.
+- Interrompre la Focalisation pour autre chose que lancer le sort est une **Interruption** (`l.139`), jouée à la fin du tour ; une Action de plus (`ADE II 04 l.238`), même passée à focaliser, n’efface pas l’Interruption qu’une autre Action du même tour a causée ; le lanceur peut prendre une Action en début de tour pour **évacuer en sécurité** l'énergie accumulée.
 
 > **Verbatim** (l.131) : « Chaque DR s'ajoute à une réserve spéciale d'énergie que le Personnage peut utiliser pour réduire le NI de tout Sort qu'il est capable de lancer en se servant du Vent canalisé. »
 > **Verbatim** (l.133) : « Chaque DR obtenu de cette manière réduit le NI d'un Sort de 1, jusqu'à un minimum de 0. Une fois que le Personnage pense avoir amassé suffisamment d'énergie, il doit faire un Test d'Incantation, lançant ainsi le Sort au NI réduit. Toute énergie supplémentaire est perdue une fois que le Sort est lancé. »

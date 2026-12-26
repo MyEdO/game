@@ -1029,7 +1029,7 @@
     "id": "creation-peuples-du-bestiaire",
     "type": "reglesOptionnelles",
     "label": "Peuples du bestiaire jouables",
-    "ref": "LDB 77 l.110 / CRB 102 l.19",
+    "ref": "LDB 77 l.111 / CRB 102 l.19",
     "source": {
       "book": "livre-de-base",
       "page": 314
@@ -1101,8 +1101,8 @@
     "id": "facultatifs-a-la-creation",
     "type": "reglesOptionnelles",
     "label": "Variantes d’espèce à la création",
-    "ref": "LDB 76 l.45 ; LDB 77 l.110 ; CRB 102 l.13",
-    "maison": "LDB 76 l.45 laisse l’ajout d’un Facultatif à qui crée la créature, et LDB 77 l.110 annonce « une petite adaptation des règles » pour un PJ d’une race de PNJ. Tirage : une chance sur deux de n’avoir aucune variante ; sinon, un Facultatif offert tiré uniformément, car un ajout facultatif reste l’exception. Les Traits standard (LDB 76 l.33-35) ne sont pas ajoutés à l’offre : ce sont des bonus de profil hors PX, et un héros progresse par ses PX (LDB 05) ; un Facultatif imprimé au profil qui se trouve être standard reste offert. Les Traits marqués « Hors de la création » ne sont pas offerts : Arme, Armure et À distance (LDB 85 l.9, l.33, l.39) chiffrent l’arme et la protection du profil, naturelles ou portées ; un héros tient les siennes de ses Possessions (LDB 05 l.552), et l’adaptation d’une espèce pour un PJ (LDB 77 l.110) les écarte de ses Traits.",
+    "ref": "LDB 76 l.45 ; LDB 77 l.111 ; CRB 102 l.13",
+    "maison": "LDB 76 l.45 laisse l’ajout d’un Facultatif à qui crée la créature, et LDB 77 l.111 annonce « une petite adaptation des règles » pour un PJ d’une race de PNJ. Tirage : une chance sur deux de n’avoir aucune variante ; sinon, un Facultatif offert tiré uniformément, car un ajout facultatif reste l’exception. Les Traits standard (LDB 76 l.33-35) ne sont pas ajoutés à l’offre : ce sont des bonus de profil hors PX, et un héros progresse par ses PX (LDB 05) ; un Facultatif imprimé au profil qui se trouve être standard reste offert. Les Traits marqués « Hors de la création » ne sont pas offerts : Arme, Armure et À distance (LDB 85 l.9, l.33, l.39) chiffrent l’arme et la protection du profil, naturelles ou portées ; un héros tient les siennes de ses Possessions (LDB 05 l.552), et l’adaptation d’une espèce pour un PJ (LDB 77 l.111) les écarte de ses Traits.",
     "group": "Création",
     "kind": "flag",
     "default": false,
@@ -1128,7 +1128,7 @@
     "type": "reglesOptionnelles",
     "label": "Caractéristique tirée au moins à 0",
     "ref": "CRB 102 l.19",
-    "maison": "CRB 014 ne borne pas le total d’une Caractéristique de départ, et CRB 102 l.19 ne reprend pas la clause de LDB 77 l.108 pour une valeur de 5 : une Caractéristique dont le total sort négatif, celle d’un personnage créé comme celle d’un PNJ varié au hasard, est ramenée à 0. Errata maison révisable (#5216, #5883).",
+    "maison": "CRB 014 ne borne pas le total d’une Caractéristique de départ, et CRB 102 l.19 ne reprend pas la clause de LDB 77 l.109 pour une valeur de 5 : une Caractéristique dont le total sort négatif, celle d’un personnage créé comme celle d’un PNJ varié au hasard, est ramenée à 0. Errata maison révisable (#5216, #5883).",
     "group": "Création",
     "kind": "flag",
     "default": true,
@@ -1386,12 +1386,12 @@
     "id": "affamer-une-place",
     "type": "reglesOptionnelles",
     "label": "Affamer une place",
-    "ref": "AA 04 l.318-320",
+    "ref": "AA 04 l.319-321",
     "group": "Combat",
     "kind": "flag",
     "default": true,
     "hint": "Devant une enceinte gardée, une compagnie campe et peut l’affamer, la sommer de se rendre ou lui donner l’assaut. Désactivée : arriver devant l’enceinte vaut assaut.",
-    "maison": "AA 04 l.318-320 oppose le siège qui affame à l’assaut, sans chiffrer ni les vivres, ni la maladie du camp, ni la reddition : ces valeurs sont une adaptation."
+    "maison": "AA 04 l.319-321 oppose le siège qui affame à l’assaut, sans chiffrer ni les vivres, ni la maladie du camp, ni la reddition : ces valeurs sont une adaptation."
   },
   {
     "id": "pays-qui-souffre",
@@ -2908,8 +2908,8 @@
     "id": "recharge-aidant-depense-son-action",
     "type": "reglesOptionnelles",
     "label": "Aider à recharger coûte l’Action (maison)",
-    "ref": "LDB 13 l.106 / MDG 12 l.462",
-    "maison": "LDB 13 l.106 laisse au MJ ce qui coûte l’Action ; MDG 12 l.462 laisse un membre de l’équipage soutenir la recharge d’une Arme d’équipe sans en dire le coût. Tous ceux qui participent au jet en portent les conséquences (arbitrage du 2026-12-09, ticket #6561).",
+    "ref": "LDB 13 l.106 / MDG 12 l.464",
+    "maison": "LDB 13 l.106 laisse au MJ ce qui coûte l’Action ; MDG 12 l.464 laisse un membre de l’équipage soutenir la recharge d’une Arme d’équipe sans en dire le coût. Tous ceux qui participent au jet en portent les conséquences (arbitrage du 2026-12-09, ticket #6561).",
     "group": "Combat",
     "kind": "flag",
     "default": true,
@@ -2971,7 +2971,7 @@
       "difficile",
       "tresDifficile"
     ],
-    "hint": "Chaque semaine en mer, le navire fait un Test de Résistance (MDG 13 l.148) sur son Endurance (MDG 12 l.58) ; chaque échec ajoute un niveau de Salissures. La source ne chiffre pas la Difficulté de ce Test : défaut Intermédiaire (+0)."
+    "hint": "Chaque semaine en mer, le navire fait un Test de Résistance (MDG 13 l.148) sur son Endurance (MDG 12 l.60) ; chaque échec ajoute un niveau de Salissures. La source ne chiffre pas la Difficulté de ce Test : défaut Intermédiaire (+0)."
   },
   {
     "id": "mer-reparation-temporaire-difficulte",
@@ -3144,8 +3144,8 @@
     "id": "possession-carac-aleatoires-a-l-acquisition",
     "type": "reglesOptionnelles",
     "label": "Caractéristiques aléatoires à l’acquisition (bêtes/serviteurs)",
-    "ref": "LDB 77 l.108",
-    "maison": "LDB 77 l.108 chiffre le jet (2d10 − 10, ou 1d10 si la Caractéristique vaut 5) sans dire quand le jouer. Les Caractéristiques se tirent une seule fois à l’acquisition (décision du 19 juillet 2026).",
+    "ref": "LDB 77 l.109",
+    "maison": "LDB 77 l.109 chiffre le jet (2d10 − 10, ou 1d10 si la Caractéristique vaut 5) sans dire quand le jouer. Les Caractéristiques se tirent une seule fois à l’acquisition (décision du 19 juillet 2026).",
     "group": "Possessions",
     "kind": "flag",
     "default": true,

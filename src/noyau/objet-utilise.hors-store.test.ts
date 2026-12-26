@@ -15,6 +15,7 @@ import { testScene } from '../scenes/test-fixture';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { applyAttackResult, applyMiscast } from './combatFlow';
 import type { BattleState } from './etat';
+import { PASSE } from './laissezPasser.testkit';
 
 const OUTIL = 'talisman-de-test';
 const outil = {
@@ -64,8 +65,8 @@ const acteur = (id: string): Combatant => (banc.getState().battle?.combatants ??
 const TOUCHE: AttackResult = { hit: true, attackerRoll: 30, netSL: 1, location: 'corps', damage: 1, woundsLost: 1, critical: false, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST };
 const RATE = { ...TOUCHE, hit: false, damage: undefined, woundsLost: 0, issue: MANQUE_DE_TEST } as AttackResult;
 const griffe = { label: 'Griffe', type: 'melee', damage: { plusBF: true, flat: 0 }, qualities: [], natural: true } as unknown as Combatant['weapons'][number];
-const attaquer = (res = RATE) => { applyAttackResult(banc.getState, banc.setState, acteur('h'), acteur('e'), acteur('h').weapons[0], res); };
-const encaisser = (res = TOUCHE) => { applyAttackResult(banc.getState, banc.setState, acteur('e'), acteur('h'), griffe, res); };
+const attaquer = (res = RATE) => { applyAttackResult(banc.getState, banc.setState, acteur('h'), acteur('e'), acteur('h').weapons[0], res, { suite: { passe: PASSE } }); };
+const encaisser = (res = TOUCHE) => { applyAttackResult(banc.getState, banc.setState, acteur('e'), acteur('h'), griffe, res, { suite: { passe: PASSE } }); };
 const user = () => banc.getState().utiliserLObjet('o');
 const tables = () => (banc.getState().pendingCascade?.participants ?? []).flatMap((e) => (e.kind === 'tableDIncantationImparfaite' ? [e.table!.tableId] : []));
 const tests = () => (banc.getState().pendingCascade?.participants ?? []).flatMap((e) => (e.target != null || e.jet === 'test' ? [e.kind] : []));

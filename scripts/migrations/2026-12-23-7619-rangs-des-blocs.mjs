@@ -26,7 +26,7 @@ const RANGS = {
   },
   'src/data/creatures.json': { 'molosse-du-chaos-a-trois-tetes': { b0: 3, b1: 4 } },
   'src/data/spells.json': { 'maitre-de-la-bete': { b0: 3, b1: 4 } },
-  'src/data/talents.json': { 'frappe-assommante': { b0: 1, b1: 2 }, 'lecture-rapide': { b0: 1, b1: 2 } },
+  'src/data/talents.json': { 'frappe-assommante': { b0: 1, b1: 2 }, 'lecture-rapide': { b0: 2, b1: 3 } },
 };
 
 const arrets = [];

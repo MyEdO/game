@@ -161,6 +161,8 @@
 .en-scene .combat-ecran .issue-du-combat .banniere { width: auto !important; height: auto !important; background: none; box-shadow: none; clip-path: none; }
 .en-scene .combat-ecran .issue-du-combat .banniere::before { display: none; }
 .en-scene .combat-ecran .issue-du-combat .banniere span { font: 500 64px/72px "Grenze Gotisch", serif; white-space: normal; text-align: center; }
+.en-scene .combat-ecran .issue-du-combat .places-empilees { position: static !important; width: min(620px, 100%) !important; height: auto !important; text-align: center; }
+.en-scene .combat-ecran .issue-du-combat .places-empilees * { position: static !important; width: auto !important; height: auto !important; }
 .en-scene .combat-ecran .issue-du-combat p { max-width: 620px; font: 400 20px/28px Alegreya, serif; color: var(--encre-vive); }
 .en-scene .combat-ecran .main .ecran-plein.lieu > .scene-fixe > #jet { width: min(620px, 100%) !important; height: auto !important; max-height: none; }
 .en-scene .combat-ecran .main .ecran-plein.lieu > .scene-fixe > #jet > .ruban { display: none; }

@@ -390,7 +390,7 @@ Coût : **2 Endeavours** (`CRB 048 l.131`). Compte comme *Income* pour un Agitat
 
 > « If successful, you can attempt a Charm Test during your next adventure to rally a mob against your chosen target. The GM sets the Difficulty according to the circumstances. On a success, an angry crowd gathers to heckle, threaten, and harass the target. An Impressive or Astounding Success may spark a riot or even an attempted burning. Failure means the crowd refuses to act, while a particularly bad failure may alert the target or their supporters. » — `CRB 048 l.135`
 
-**[au MJ]** Difficulté du second Charm (`l.133`, fixée par l'impopularité, sans barème hors exemples) ; « The GM sets the Difficulty according to the circumstances » (`l.135`) ; les suites « may spark » et « may alert » (`l.135`).
+**[au MJ]** Difficulté du second Charm (`l.133`, fixée par l'impopularité, sans barème hors exemples) ; « The GM sets the Difficulty according to the circumstances » (`l.135`) ; les suites « may spark » et « may alert » (`l.135`). Les Difficultés du rassemblement sont celles de la 4e ([Semer la Dissension](../4e/activites.md#semer-la-dissension-citadins-ruraux), MyEdO/game#7084).
 
 ### The Latest News
 
@@ -418,7 +418,7 @@ Coût : 1. Cumulable.
 
 > « Attempt a **Challenging (+0 SL) Perception** Test, though the difficulty may be modified for especially easy or difficult marks. If you succeed, you may gain Advantage on a Test concerning your mark once during your next adventure. » — `CRB 048 l.212`
 
-**[au MJ]** « the difficulty may be modified » ; « the GM should provide information (or disinformation!) concerning your mark according to the SL you scored » (`l.212`).
+**[au MJ]** « the difficulty may be modified » ; « the GM should provide information (or disinformation!) concerning your mark according to the SL you scored » (`l.212`) : même valeur maison qu'en 4e ([Observer une cible](../4e/activites.md#observer-une-cible-roublards), MyEdO/game#7649).
 
 ### Training
 

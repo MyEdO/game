@@ -10,20 +10,23 @@ import { sizeCategorySchema } from './valeurs';
 import { conditionSurLaVue, executeesDe, passifsDe } from './mecanique';
 import { structureDuDomaine } from './interne/domaine';
 
-const occupantDePassageSchema = structureDuDomaine(nommerChamps(z.strictObject({
-  si: conditionSurLaVue('Occupant d’un passage').optional(),
+/** Ce que subit qui se tient là, sous la Condition jugée sur lui (`si`) : dans un passage, ou sur le champ d'une bataille
+ *  (`mass-battle.json › hazards`). LSS 38 l.13-27 ; ADE II 08 l.311-322 */
+export const occupantSchema = nommerChamps(z.strictObject({
+  si: conditionSurLaVue('Occupant').optional(),
   passive: passifsDe().optional(),
   maladresse: executeesDe().optional(),
 }), {
   si: { label: 'Occupants visés', hint: 'Absente : tous' },
   passive: { label: 'Effets passifs', hint: 'Ce que subit l’occupant tant qu’il s’y tient' },
-  maladresse: { label: 'Maladresse', hint: 'Ce que subit l’occupant sur une Maladresse, à la place du tableau des Oups' },
-}), { raison: 'ce qu’un passage étroit fait à qui s’y tient', ticket: 7490 });
+  maladresse: { label: 'Maladresse', hint: 'Ce que subit l’occupant sur une Maladresse' },
+});
+export type Occupant = z.output<typeof occupantSchema>;
 
 export const passageSchema = structureDuDomaine(nommerChamps(z.strictObject({
   debout: sizeCategorySchema,
   rampant: sizeCategorySchema.optional(),
-  occupants: z.array(occupantDePassageSchema).min(1),
+  occupants: z.array(occupantSchema).min(1),
 }), {
   debout: { label: 'Debout jusqu’à la Taille', hint: 'Au-delà, on n’y tient qu’À Terre' },
   rampant: { label: 'À Terre jusqu’à la Taille', hint: 'Au-delà, on n’y entre pas ; absente : toutes les Tailles' },

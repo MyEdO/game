@@ -164,7 +164,7 @@ describe('zone jouable — navires et formation', () => {
     const dehorsZone = arrivees.find((p) => !dansLaZoneJouable(s, p.x, p.y));
     expect(dehorsZone).toBeDefined();
     expect(isWalkable(s, dehorsZone!.x, dehorsZone!.y)).toBe(false);
-    expect(combatantsWithinRadius(null, dehorsZone!, 0, [tireur, cible])).toEqual([]);
+    expect(combatantsWithinRadius(null, dehorsZone!, 0, 0, [tireur, cible])).toEqual([]);
   });
 });
 

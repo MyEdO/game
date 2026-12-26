@@ -23,6 +23,7 @@ import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { Combatant } from '../engine/types';
 import type { SizeCategory } from '../engine/size';
 import type { CascadeStep } from './pendings';
+import { PASSE } from './laissezPasser.testkit';
 
 const PIEGE = 'piege-lame-du-duel';
 const INCASSABLE = 'incassable-du-duel';
@@ -70,7 +71,7 @@ describe('Piège-lame au cœur 5e (CRB 086 l.270-272)', () => {
       attackerDetail: jet(false, 87, -1), defenderDetail: jet(true, 22, DR_DE_PARADE),
       parryWeapon: vif(D).weapons.find((w) => w.uid !== 'lame-a' && w.qualities?.some((q) => q.id === PIEGE))!,
     };
-    applyAttackResult(banc.getState, banc.setState, vif(A), vif(D), arme, res);
+    applyAttackResult(banc.getState, banc.setState, vif(A), vif(D), arme, res, { suite: { passe: PASSE } });
   }
   const etapeDuPiege = (): CascadeStep | undefined => banc.getState().pendingCascade?.participants.find((s) => s.kind === 'piegeALame');
   const optionsDuPiege = () => etapeDuPiege()?.options?.map((o) => o.key);
@@ -118,6 +119,17 @@ describe('Piège-lame au cœur 5e (CRB 086 l.270-272)', () => {
       expect([optionsDuPiege(), etapeDuPiege()?.defaultChoice]).toEqual([['saisirEtBriser', 'saisir', 'briser', 'piege', 'critique'], 'saisirEtBriser']);
       trancher('saisir');
       expect([tient(A, 'lame-a'), vif(D).items!.some((i) => i.uid === 'lame-a'), auSol(), elanDe(vif(D))]).toEqual([false, true, [], 0]);
+    });
+
+    it('la prêtresse de Shallya : « saisir » annonce l’infraction et n’est plus le défaut ; prise, elle la paie (LDB 31 l.39)', () => {
+      const { D, A } = duel(CAT_5E);
+      armerLaSaisie(D);
+      vif(D).talents!.push({ talentId: 'beni', spec: 'shallya', times: 1 } as never);
+      parerDUnCritique(D, A);
+      const averties = etapeDuPiege()!.options!.filter((o) => o.detail?.startsWith('Infraction (Shallya)')).map((o) => o.key);
+      expect([averties, etapeDuPiege()!.defaultChoice]).toEqual([['saisirEtBriser', 'saisir'], 'briser']);
+      trancher('saisir');
+      expect([tient(D, 'lame-a'), vif(D).sinPoints]).toEqual([true, 2]);
     });
 
     it.each<[string, (D: Combatant) => void]>([

@@ -306,7 +306,8 @@ Il ne suffit pas de dépenser les Points d'Expérience requis pour progresser da
 
 Les élus de Tzeentch sont des maîtres de la magie et acquièrent un léger degré de perspicacité et de contrôle sur les dons horribles de leur protecteur. Lorsque vous obtenez une mutation, lancez deux fois n'importe quel dé et choisissez le résultat qui vous convient le mieux.
 
-<span id="page-100-0" data-folio="101"></span>
+# <span id="page-100-0" data-folio="101"></span>**GUERRIER DE TZEENTCH** Humain
+
 *Tzeentch est l'Architecte du Destin, le Grand Conspirateur. Le changement lui-même est le domaine de Tzeentch et vous vous y êtes livré corps, esprit et âme.*
 
 Alors que Tzeentch se délecte des changements apportés par des conspirateurs secrets et des chercheurs de connaissances cruels, le Grand Changeur ne néglige pas le rôle que peut jouer la violence dans l'avènement du changement. Nombre de ses mortels préférés sont des guerriers fourbes ou des généraux rusés qui imposent des changements violents et sanglants au Vieux Monde. Ces serviteurs plus militants manient l'acier et la magie au service de leur dieu blasphématoire, traçant un chemin de ruines fumantes vers le futur éphémère qui leur a été promis.

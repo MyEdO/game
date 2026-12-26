@@ -1,0 +1,13 @@
+{
+  "model": "decor--chaire-a-precher.glb",
+  "model_sha256": "dc6c757a2b04f7161707c813ef7758eb452cba50fc357a5070c847be8c15ed0a",
+  "importe_le": "2026-12-25",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

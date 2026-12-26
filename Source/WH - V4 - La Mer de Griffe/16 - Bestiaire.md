@@ -415,7 +415,7 @@ Avec ses prothèses, Long Drong ne subit pas de pénalité parce qu'il lui manqu
 <span id="page-156-0" data-folio="153"></span>
 | LA BELLE FREGAR                   |    |                |     |        |   |        |                    |                                                           |  |  |
 |-----------------------------------|----|----------------|-----|--------|---|--------|--------------------|-----------------------------------------------------------|--|--|
-| Nom du navire Équipage Propulsion |    | à vapeur M (É) | Man | Taille | E | B      | Cont<br>enanc<br>e | Traits et<br>Améliorations                                |  |  |
+| Nom du navire Équipage Propulsion |    | à vapeur M (É) | Man | Taille | E | B      | Contenance | Traits et<br>Améliorations                                |  |  |
 | Belle Fregar                      | 30 | 6 (10)         | –   | 45     |   | 85 150 | 700                | Bélier, Propulsion à vapeur, Renforcé,<br>Robuste, Solide |  |  |
 
 La *Belle Fregar* est équipée de huit canons Moyens sur le pont, quatre tournés à bâbord et quatre à tribord. Deux pierriers sont montés à la proue et tournés vers l'avant, et deux sont montés à la poupe et tournés vers l'arrière.
@@ -520,7 +520,7 @@ Vrisk occupe le huitième siège du conseil des Treize. C'est une position humbl
 |--|--|-------------------------------|
 |  |  |                               |
 
-| Nom du navire                | Équipage | Roue à aubes M (É) | Man | Taille | E  | B   | Cont<br>enanc<br>e | Traits et<br>Améliorations |
+| Nom du navire                | Équipage | Roue à aubes M (É) | Man | Taille | E  | B   | Contenance | Traits et<br>Améliorations |
 |------------------------------|----------|--------------------|-----|--------|----|-----|--------------------|----------------------------|
 | Crocs de Port de<br>l'Échine | 75       | 5 (25)             | –   | 60     | 55 | 200 | 1 000              | –                          |
 

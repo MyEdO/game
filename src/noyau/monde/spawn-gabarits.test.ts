@@ -443,7 +443,7 @@ describe('gabarit de monture morte-vivante (TNP 12 l.7 ; TNP 14 l.5-15)', () => 
     expect(c.traits!.filter((t) => t.id === 'vol' || t.id === 'peur').map((t) => [t.id, t.value])).toEqual([['vol', 37], ['peur', 2]]);
   });
 
-  it('sous des Caractéristiques aléatoires (LDB 77 l.108), aucune ne passe sous 0', () => {
+  it('sous des Caractéristiques aléatoires (LDB 77 l.109), aucune ne passe sous 0', () => {
     for (let graine = 0; graine < 20; graine++) {
       const c = spawnEnemy({ ref: ZOMBIE_MONTE.id, gabarits: fixtures(RELEVEE) }, 'n1', undefined, sourceDeLaGraine, { randomChars: true, graineDuTirage: graine }, cat);
       expect(Math.min(...profil(c))).toBeGreaterThanOrEqual(0);

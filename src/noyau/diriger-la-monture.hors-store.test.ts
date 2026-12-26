@@ -203,6 +203,10 @@ describe('la monture dirigée au cœur 4e', () => {
     selle({ camp: 'ennemi', emerite: true, traits: [GUERRE, NERVEUX] });
     runEnemyAI(banc.getState, banc.setState, cavalier.id);
     banc.reprendreTout();
+    expect(banc.getState().pendingDefense, 'prémisse : le cavalier frappe d’abord').toMatchObject({ attackerId: cavalier.id });
+    banc.getState().jetLancer('defense');
+    banc.getState().jetValider('defense');
+    banc.reprendreTout();
     expect(banc.getState().battle!.log.some((l) => JSON.stringify(l).includes('diriger-la-monture-gratuite'))).toBe(true);
   });
 });

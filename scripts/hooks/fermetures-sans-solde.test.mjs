@@ -12,7 +12,7 @@ import { fileURLToPath } from 'node:url'
 import { dirname, join } from 'node:path'
 import { numerosFermes } from '../guards/lib/fermetures.mjs'
 import { blocsDeJobs } from '../gates/gatesDeCi.mjs'
-import { corpsRun } from '../gates/workflowsDuDepot.mjs'
+import { corpsRun, stepsDu } from '../gates/workflowsDuDepot.mjs'
 import { gitDeLArbreReel } from '../test/gitDeBanc.mjs'
 
 const RACINE = join(dirname(fileURLToPath(import.meta.url)), '..', '..')
@@ -97,8 +97,9 @@ test('CI : chaque job qui joue `test:hooks` demande l\'histoire COMPLÈTE', () =
     for (const { job, texte } of blocsDeJobs({ fichier: join(RACINE, '.github', 'workflows', nom) })) {
       if (!corpsRun(texte).some((l) => /\btest:hooks\b/.test(l))) continue
       joueurs.push(`${nom}/${job}`)
-      assert.match(
-        texte, /actions\/checkout@v\d+\s*\n\s*with:\s*\n\s*fetch-depth: 0/,
+      const checkouts = stepsDu(texte).filter((s) => /uses: actions\/checkout@/.test(s.bloc))
+      assert.ok(
+        checkouts.length && checkouts.every((s) => /^\s*fetch-depth: 0$/m.test(s.bloc)),
         `${nom} / job ${job} joue \`test:hooks\` sans \`fetch-depth: 0\` sur son \`actions/checkout\` — les mesures d'histoire y seraient muettes.`,
       )
     }
