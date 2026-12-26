@@ -82,6 +82,9 @@ export function contracter(preposition: Preposition, nom: string): string {
   return article ? `${CONTRACTEES[preposition][article]} ${nom.slice(article.length + 1)}` : `${preposition} ${nom.replace(ARTICLE_COMMUN, (lu) => lu.toLowerCase())}`;
 }
 
+/** Le nom `nom` au fil d'une phrase, son article en minuscule (« la bande du sterk », « les Défricheurs du Cap »). */
+export const enPhrase = (nom: string): string => contracter('vers', nom).slice('vers '.length);
+
 /**
  * Texte de la clé dans la locale courante (repli FR puis clé), paramètres interpolés.
  *

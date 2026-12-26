@@ -623,6 +623,10 @@ narratif: { affaires: Affaire[]; indices: Indice[]; presetsPnj: PresetPnj[]; obj
   par l'op `ouvrirLePassage`, que joue quelqu'un du monde devant ce que le groupe a fait : le niveau suivant de sa
   Carrière (`classes` la réserve à des Classes), ou l'entrée dans une autre (`carrieres`). Les PX et les cases à cocher
   restent dus. Chaque Classe de héros jouable trouve quelqu'un qui la reconnaît (MyEdO/game#7827).
+- **Les nouvelles** — un nœud de dialogue qui porte `nouvelles` (`places`, `routes`, `travail`) fait raconter à son
+  interlocuteur, après sa réplique, les deux derniers faits du monde sur ces sujets (`src/noyau/nouvelles.ts`), ou dire
+  qu'il n'y en a pas. La réplique (`desc`) n'est alors qu'un geste ou une entrée en matière ; ce que le groupe a fait, ce
+  qui s'est passé où il se tient et un lieu qu'il ignore ne se racontent pas (MyEdO/game#7917).
 - **Le caractère d'un compagnon** — sous la règle `caractere-des-compagnons`, qui s'engage à gages arrive avec un trait et
   une manie, et connaît un autre engagé du groupe (`src/noyau/caractereDesCompagnons.ts`). Une personne de la scène que l'on
   peut engager porte le sien : `tirage`, le générateur `caractere` et ses dés ; montrée sans son nom, l'Effet

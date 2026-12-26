@@ -63,6 +63,7 @@ import { nomEtNombre, pluriel, t } from '../i18n';
 import { annonceDeLAffiche, repliqueDuPorteParole, titreDeLAffiche } from './ecran';
 import type { Jeu as JeuDeLHote } from './elements';
 import type { CoupJoue } from './jouerLeJeu';
+import { repliqueDite } from './nouvelles';
 import { quandDuMonde, texteDeLaGeole } from './projection';
 import { NOM_DE_VERBE } from './verbes.generated';
 
@@ -400,7 +401,7 @@ export function enScene(s: Partie, aborde: string | null = null): EnScene | null
     equipe: (geole ? detenusDuGroupe(s).map((d) => d.heros) : libres).map(membreEnScene),
     porteurs: [...porteurs, ...passage],
     sorties: geole || s.site ? [] : sortiesEnScene(s),
-    conversation: suspendue ? abordeEnScene(s, aborde, cat) : !conversation ? siteEnScene(s, cat) : { orateur: conversation.orateur && { ...conversation.orateur, visage: !!s.scene?.entities.every((e) => e.id !== conversation.orateur!.id || e.kind === 'personnage') }, replique: conversation.replique ?? '', reponses: conversation.reponses.filter((r) => r.refus?.motif !== 'sansIntrigue').map((r) => reponseEnScene(s, r, cat)) },
+    conversation: suspendue ? abordeEnScene(s, aborde, cat) : !conversation ? siteEnScene(s, cat) : { orateur: conversation.orateur && { ...conversation.orateur, visage: !!s.scene?.entities.every((e) => e.id !== conversation.orateur!.id || e.kind === 'personnage') }, replique: repliqueDite(conversation), reponses: conversation.reponses.filter((r) => r.refus?.motif !== 'sansIntrigue').map((r) => reponseEnScene(s, r, cat)) },
     captif: geole !== undefined,
     commande: commandeIci(s),
   };

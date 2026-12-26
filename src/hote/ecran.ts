@@ -241,6 +241,7 @@ import {
   texteDuVentDuFleuve,
   tonDeLEntree,
 } from './journal';
+import { repliqueDite } from './nouvelles';
 import { domainesDeLaPartie, type DomaineEnVue } from './domaines';
 import { redigerLeDocument } from './document';
 import { avitaillement, escale } from './escale';
@@ -2800,9 +2801,10 @@ function zonesSansLeSiege(etat: Jeu & { readonly catalogue?: Catalogue }, p: Pro
  *  (`libelleDuTestAnnonce`), son libellé, puis son prix, refusée avec sa raison. */
 function zonesDuDialogue(p: Projection, fenetreOuverte: boolean, cat: Catalogue): Pick<ZonesDeLEcran, 'dialogue.orateur' | 'dialogue.replique' | 'dialogue.reponses'> {
   const v = fenetreOuverte ? null : p.conversation;
+  const dite = v && repliqueDite(v);
   return {
     'dialogue.orateur': v?.orateur ? [ligne('orateur', v.orateur.nom)] : [],
-    'dialogue.replique': v?.replique ? [ligne('replique', v.replique)] : [],
+    'dialogue.replique': dite ? [ligne('replique', dite)] : [],
     'dialogue.reponses': (v?.reponses ?? []).map((r): Bouton => ({
       type: 'bouton', id: `reponse/${r.id}`, libelle: [r.test && libelleDuTestAnnonce(r.test), avecLeMontant(r.label, r.prix)].filter(Boolean).join(' '),
       jeu: { type: r.geste.verbe, args: r.geste.args }, presse: false, focus: false, detail: null, touche: null, refus: humanizeRefus(r.refus ?? null, cat),

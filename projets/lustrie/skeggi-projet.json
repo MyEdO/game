@@ -6071,6 +6071,13 @@
          }
         },
         {
+         "id": "r-nouvelles",
+         "label": "« Et à part ça ? »",
+         "next": {
+          "id": "nouvelles"
+         }
+        },
+        {
          "id": "r2",
          "label": "S’éloigner."
         }
@@ -6079,6 +6086,20 @@
       {
        "id": "retourne",
        "desc": "« Il y a une équipe qui repart demain. Un masque en or, vous imaginez ? »",
+       "choices": [
+        {
+         "id": "r1",
+         "label": "S’éloigner."
+        }
+       ]
+      },
+      {
+       "id": "nouvelles",
+       "desc": "*Il réfléchit, une amulette dans chaque main.*",
+       "nouvelles": [
+        "travail",
+        "places"
+       ],
        "choices": [
         {
          "id": "r1",
@@ -13366,6 +13387,13 @@
          }
         },
         {
+         "id": "r-nouvelles",
+         "label": "« Et à terre ? »",
+         "next": {
+          "id": "nouvelles"
+         }
+        },
+        {
          "id": "r2",
          "label": "« Merci. »"
         }
@@ -13384,6 +13412,20 @@
       {
        "id": "barres",
        "desc": "« Ceux-là ne sont jamais revenus. Il y en a eu quatre ce mois-ci. D’habitude, c’est un ou deux par an. »",
+       "choices": [
+        {
+         "id": "r1",
+         "label": "S’éloigner."
+        }
+       ]
+      },
+      {
+       "id": "nouvelles",
+       "desc": "*Elle essuie un verre.*",
+       "nouvelles": [
+        "places",
+        "routes"
+       ],
        "choices": [
         {
          "id": "r1",
@@ -24165,6 +24207,13 @@
          }
         },
         {
+         "id": "r-nouvelles",
+         "label": "« Quoi de neuf ? »",
+         "next": {
+          "id": "nouvelles"
+         }
+        },
+        {
          "id": "r5",
          "label": "« Un repas et un lit. »",
          "note": "Passer la nuit au Naufragé",
@@ -24619,6 +24668,20 @@
         {
          "id": "r1",
          "label": "« Merci. »"
+        }
+       ]
+      },
+      {
+       "id": "nouvelles",
+       "desc": "*Il pose un verre devant vous.*",
+       "nouvelles": [
+        "routes",
+        "places"
+       ],
+       "choices": [
+        {
+         "id": "r1",
+         "label": "S’éloigner."
         }
        ]
       }
@@ -45653,6 +45716,13 @@
          }
         },
         {
+         "id": "r-nouvelles",
+         "label": "« Quoi de neuf ? »",
+         "next": {
+          "id": "nouvelles"
+         }
+        },
+        {
          "id": "r2",
          "label": "S’éloigner."
         }
@@ -45719,6 +45789,20 @@
            }
           ]
          }
+        }
+       ]
+      },
+      {
+       "id": "nouvelles",
+       "desc": "*Elle pose ses seaux.*",
+       "nouvelles": [
+        "places",
+        "travail"
+       ],
+       "choices": [
+        {
+         "id": "r1",
+         "label": "S’éloigner."
         }
        ]
       }
@@ -55038,6 +55122,13 @@
          }
         },
         {
+         "id": "r-nouvelles",
+         "label": "« Les pistes sont sûres ? »",
+         "next": {
+          "id": "nouvelles"
+         }
+        },
+        {
          "id": "r4",
          "label": "S’éloigner."
         }
@@ -55522,6 +55613,13 @@
          }
         },
         {
+         "id": "r-nouvelles",
+         "label": "« Les pistes sont sûres ? »",
+         "next": {
+          "id": "nouvelles"
+         }
+        },
+        {
          "id": "r4",
          "label": "S’éloigner."
         }
@@ -55680,6 +55778,19 @@
        "choices": [
         {
          "id": "r9",
+         "label": "S’éloigner."
+        }
+       ]
+      },
+      {
+       "id": "nouvelles",
+       "desc": "*Elle continue d’enrouler sa corde.*",
+       "nouvelles": [
+        "routes"
+       ],
+       "choices": [
+        {
+         "id": "r1",
          "label": "S’éloigner."
         }
        ]
@@ -71389,7 +71500,27 @@
        "desc": "« Des garçons disparaissent dans les fermes. Pas de sang, rien. Ils partent, c’est tout. Et Solveig, à la Dent d’Or, sait quelque chose sur Egil, le peseur. Mais elle ne dit rien à ceux qui ne jouent pas. »",
        "choices": [
         {
+         "id": "r-nouvelles",
+         "label": "« Et chez les sterks ? »",
+         "next": {
+          "id": "nouvelles"
+         }
+        },
+        {
          "id": "r9",
+         "label": "S’éloigner."
+        }
+       ]
+      },
+      {
+       "id": "nouvelles",
+       "desc": "*Il baisse la voix.*",
+       "nouvelles": [
+        "places"
+       ],
+       "choices": [
+        {
+         "id": "r1",
          "label": "S’éloigner."
         }
        ]
@@ -72461,6 +72592,13 @@
          }
         },
         {
+         "id": "r-nouvelles",
+         "label": "« Qu’est-ce qu’on raconte ? »",
+         "next": {
+          "id": "nouvelles"
+         }
+        },
+        {
          "id": "r2",
          "label": "« Que deviennent ceux qui ne peuvent pas payer ? »",
          "next": {
@@ -73094,6 +73232,20 @@
        "choices": [
         {
          "id": "r9",
+         "label": "S’éloigner."
+        }
+       ]
+      },
+      {
+       "id": "nouvelles",
+       "desc": "*Elle regarde qui écoute, puis elle se penche vers vous.*",
+       "nouvelles": [
+        "places",
+        "travail"
+       ],
+       "choices": [
+        {
+         "id": "r1",
          "label": "S’éloigner."
         }
        ]
@@ -79519,6 +79671,13 @@
          }
         },
         {
+         "id": "r-nouvelles",
+         "label": "« Quoi de neuf sur les routes ? »",
+         "next": {
+          "id": "nouvelles"
+         }
+        },
+        {
          "id": "r9",
          "label": "S’éloigner."
         }
@@ -79716,6 +79875,20 @@
        "choices": [
         {
          "id": "r9",
+         "label": "S’éloigner."
+        }
+       ]
+      },
+      {
+       "id": "nouvelles",
+       "desc": "*Elle regarde ses peaux et soupire.*",
+       "nouvelles": [
+        "routes",
+        "places"
+       ],
+       "choices": [
+        {
+         "id": "r1",
          "label": "S’éloigner."
         }
        ]
