@@ -58,6 +58,7 @@ import { carriereSousLEdition } from '../../data/schemas/catalogue/carrieresAlea
 import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
 import { remettreEtPorter } from '../remiseDObjets';
 import { garanti } from '../../lib/garanti';
+import { memoParIdentiteEtDeps } from '../../lib/memoParIdentite';
 import type { RaisonDuRefus } from '../../engine/journal';
 import { cleDeProgression, type Coeur } from '../../engine/modeleDeProgression';
 import { sourceAuxFaces, type JetDeSource } from '../rollSeam';
@@ -276,13 +277,22 @@ function pnjDeLEngagement(hero: Combatant, pnj: NonNullable<CreatorDraft['pnj']>
 /** La source des dés du plan de carrière du brouillon `d` (`desDuPlan`). */
 const desDuPlanDe = (d: CreatorDraft) => sourceAuxFaces(new Map(Object.entries(d.desDuPlan?.faces ?? {})));
 
+/** L'essai du héros de `h` sous `cat`, retenu par engagement : le Niveau qu'il atteint, lu sur une fabrique jetable (#2907),
+ *  et les jets de son plan de carrière. */
+function essaiDe(h: EngagementDuBrouillon, cat: Catalogue): EssaiDuHeros {
+  return essaiRetenu(h, [cat], () => {
+    const { des, jets } = desDuPlanDe(h.brouillon);
+    return { niveau: herosDuBrouillon(h, fabriqueLocale('essai'), des, cat).careerLevel ?? 1, jets: jets() };
+  });
+}
+interface EssaiDuHeros { niveau: number; jets: (JetDeSource & { tombe: boolean })[] }
+const essaiRetenu = memoParIdentiteEtDeps<EngagementDuBrouillon, EssaiDuHeros>();
+
 /** Les jets que le plan de carrière demande pour porter le héros de `h` au niveau ou par le budget de son engagement, et
- *  que son brouillon n'a pas. #7589 */
+ *  que son brouillon n'a pas (`essaiDe`). #7589 */
 export function jetsDuPlan(h: EngagementDuBrouillon, cat: Catalogue = catalogueDuProcessus()): JetDeSource[] {
   if (!h.budget && (h.niveau ?? 1) === 1) return [];
-  const { des, jets } = desDuPlanDe(h.brouillon);
-  herosDuBrouillon(h, fabriqueLocale('essai'), des, cat);
-  return jets().filter((j) => !j.tombe);
+  return essaiDe(h, cat).jets.filter((j) => !j.tombe);
 }
 
 /** L'engagement `h`, les dés de son plan de carrière tombés par `lever` (`jetsDuPlan`), aux flux de `porteur`, l'id du héros
@@ -293,9 +303,9 @@ export function auxDesDuPlan<H extends EngagementDuBrouillon>(h: H, porteur: str
 }
 
 /** Le Niveau de carrière où entre le brouillon engagé `h` : celui que son budget atteint, lu d'un essai de son héros
- *  sur une fabrique jetable (#2907), ou celui de son engagement (absent : le premier). MyEdO/game#5601 */
+ *  (`essaiDe`), ou celui de son engagement (absent : le premier). MyEdO/game#5601 */
 export function niveauDeLEngagement(h: EngagementDuBrouillon, cat: Catalogue = catalogueDuProcessus()): number {
-  return h.budget ? (herosDuBrouillon(h, fabriqueLocale('essai'), desDuPlanDe(h.brouillon).des, cat).careerLevel ?? 1) : h.niveau ?? 1;
+  return h.budget ? essaiDe(h, cat).niveau : h.niveau ?? 1;
 }
 
 /** La carrière et le Niveau du héros que `h` bâtira, lus avant de le bâtir : la carrière actuelle du pré-tiré ou du

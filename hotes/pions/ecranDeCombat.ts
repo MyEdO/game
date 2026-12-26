@@ -1452,7 +1452,7 @@ function poserLeChrome() {
 }
 
 /** Le récit de la fin du combat (`GABARITS.recit`) est-il posé sur l'écran de combat ouvert ? */
-const recitPose = (): boolean => !!enCours?.scene.querySelector('.combat-ecran > .ecran-plein, .combat-ecran > .main .ecran-plein');
+const recitPose = (): boolean => !!enCours && [...$('.combat-ecran').children].some((e) => e.classList.contains('ecran-plein') || (e.classList.contains('main') && !!e.querySelector('.ecran-plein')));
 
 /** Dit sur l'écran de combat ouvert si le récit de la fin du combat y est posé, par la classe `recit-pose` de
  *  `.combat-ecran` que lit `pions.css` (un `:has()` y ferait recalculer le style du plateau entier à chaque pas), et pose

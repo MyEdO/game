@@ -12,6 +12,7 @@ import { refuserSansProvenance } from '../data/schemas/grammaire/document';
 import { metaDesChamps, nommerChamps } from '../data/schemas/grammaire/meta';
 import { refineProse } from '../data/schemas/grammaire/prose';
 import { noeudObjet, rapportDeFautes, validerFormeVivante } from '../data/schemas/validate';
+import { memoParIdentiteEtDeps } from '../lib/memoParIdentite';
 import { tableTotale } from '../lib/tableTotale';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -40,11 +41,14 @@ function paquetCommite(c: BuiltinCampaign): PaquetDuJeu & Readonly<Record<string
   return paquet;
 }
 
-/** Le paquet d'une campagne livrée passé par la porte `parseProject`, AU GESTE : un refus lève
- *  `ProjetRefuse`, laissé à l'appelant. Sa première scène est l'entrée. */
-export function paquetDuJeu(c: BuiltinCampaign): Omit<ProjectDoc, 'schema'> {
-  return parseProject(structuredClone(paquetCommite(c))); // #2097
+/** Le paquet d'une campagne livrée passé par la porte `parseProject`, AU GESTE, en copie : un refus lève
+ *  `ProjetRefuse`, laissé à l'appelant. Sa première scène est l'entrée. #2097 */
+export function paquetDuJeu(c: BuiltinCampaign): ProjectDoc {
+  const cat = catalogueDuProcessus();
+  return structuredClone(paquetProuve(c, [cat], () => parseProject(paquetCommite(c), cat)));
 }
+/** Le paquet de chaque campagne livrée que la porte a prouvé, privé au module : ni lui ni le paquet commité ne changent. */
+const paquetProuve = memoParIdentiteEtDeps<BuiltinCampaign, ProjectDoc>();
 
 /** Le paquet d'une campagne livrée en forme DISQUE (`projetSchema`), en copie : ce que lit le Compendium (`PaquetLu`). */
 export function paquetDisqueDuJeu(c: BuiltinCampaign): PaquetDuJeu & Record<string, unknown> {
