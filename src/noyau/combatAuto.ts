@@ -381,7 +381,7 @@ function stepWindowDrive(s: Jeu, siege: number): readonly GesteDuJeu[] | typeof 
  *  touche d'une manœuvre (`malDeLaManoeuvre`). #6166 */
 function attaqueLetale(assaillant: Combatant, porteur: Combatant, suite: SauvegardeSuite, cat: Catalogue, lieu: ReturnType<typeof faitsDuLieu>): boolean {
   if (suite.mode === 'sort') return suite.sort.critWound || spellTargetHarm(assaillant, porteur, suite.sort.spell, cat, undefined, lieu) >= porteur.wounds.current;
-  if (suite.mode === 'manoeuvre') return malDeLaManoeuvre(assaillant, suite.touche.def, porteur, suite.touche.indice, cat) >= porteur.wounds.current;
+  if (suite.mode === 'manoeuvre') return malDeLaManoeuvre(assaillant, suite.touche.def, porteur, suite.touche.indice, cat, lieu) >= porteur.wounds.current;
   const coup = recompteurDuCoup(assaillant, porteur, suite, cat)(0).compte;
   return coup.blessures >= porteur.wounds.current || coup.critiques.length > 0;
 }

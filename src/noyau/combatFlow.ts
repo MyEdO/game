@@ -7949,7 +7949,7 @@ const manoeuvreTeleporte = (def: ManeuverDef | undefined): boolean =>
  *  pour une manœuvre à distance, l'adversaire le plus proche qu'elle atteint (`refusDeCibleDeManoeuvre`), celui que vise
  *  `resolveManeuver` sans clic ; pour une manœuvre centrée sur une cible, celle où elle vaut le plus (`valeurDeLaZone`), la
  *  plus proche à valeur égale, aucune si elle ferait plus de mal aux siens. LDB 85 l.318 */
-function cibleDeLaGratuite(scene: Scene | null, battle: BattleState, voile: VoileDeVue, c: Combatant, offre: AttackOption, cat: Catalogue): Combatant | undefined {
+function cibleDeLaGratuite(scene: Scene | null, battle: BattleState, voile: VoileDeVue, c: Combatant, offre: AttackOption, cat: Catalogue, lieu: ReturnType<typeof faitsDuLieu>): Combatant | undefined {
   if (offre.def && manoeuvreTeleporte(offre.def)) return undefined;
   if (offre.freeManeuverId) return freeAttackTarget(scene, battle, c, offre.freeManeuverId, cat);
   const foes = battle.combatants.filter((t) => peutPrendrePourCible(c, t, cat) && !!t.pos && Number.isFinite(distanceDeContact(scene, c, t, cat))
@@ -7957,7 +7957,7 @@ function cibleDeLaGratuite(scene: Scene | null, battle: BattleState, voile: Voil
   const proches = foes.sort((a, b) => distanceDeContact(scene, c, a, cat) - distanceDeContact(scene, c, b, cat));
   const attaque = attaqueDeCle(traitsPortes(c, cat), offre.id, cat);
   if (attaque?.def.ciblage !== 'zone') return proches[0];
-  const meilleure = maxBy(proches, (t) => valeurDeLaZone(scene, battle, voile, c, attaque.def, attaque.indice, t, cat) ?? -Infinity);
+  const meilleure = maxBy(proches, (t) => valeurDeLaZone(scene, battle, voile, c, attaque.def, attaque.indice, t, cat, lieu) ?? -Infinity);
   return meilleure && meilleure.value >= 0 ? meilleure.item : undefined;
 }
 
@@ -8243,7 +8243,7 @@ export function aiCreatureFreeAttacks(get: Get, enemy: Combatant): boolean {
     const maneuverId = moi.pendingFreeAttacks?.shift();
     if (!maneuverId) break;
     const offre = availableAttacks(get().scene, moi, b2, get().catalogue).find((o) => o.def?.id === maneuverId && !o.refus);
-    const cible = offre && cibleDeLaGratuite(get().scene, b2, voileDuLieu(get(), moi), moi, offre, get().catalogue);
+    const cible = offre && cibleDeLaGratuite(get().scene, b2, voileDuLieu(get(), moi), moi, offre, get().catalogue, faitsDuLieu(get));
     if (!offre || !cible?.pos) continue;
     jouerSousLePiloteIA(get, moi, () => jouerLOffre(get, offre, cible), cible.id);
     // Une fenêtre ouverte (défense, cascade de manœuvre) : la reprise rappelle la file à sa fermeture.
@@ -9681,7 +9681,7 @@ export function buildAiInput(enemy: Combatant, get: Get): EnemyTurnInput & { res
     ...sortsDisponibles(enemy, get().catalogue).map((id) => ({ id })),
     ...parcheminsDe(enemy, resolveTrapping).map(({ item, sort }) => {
       const effets = effetsDeLaLecture(item, resolveTrapping, get().catalogue);
-      return { id: sort, supportUid: item.uid, prixDeLaLecture: harmOfOps(enemy, enemy, (effets && opsDeLUsage(get(), enemy, effets, 'toutes')) ?? [], get().catalogue) };
+      return { id: sort, supportUid: item.uid, prixDeLaLecture: harmOfOps(enemy, enemy, (effets && opsDeLUsage(get(), enemy, effets, 'toutes')) ?? [], get().catalogue, faitsDuLieu(get)) };
     }),
     ...runesAPortee(get(), enemy).map(({ item, sort, pos }) => ({ id: sort, supportUid: item.uid, pose: pos })),
   ];
@@ -9938,7 +9938,7 @@ export function aiOvercastPlan(
     return [...(cible && !(extras.length && viseAutrui(sort)) ? [cible] : []), ...extras]
       .reduce((n, c) => n + spellActionValue(caster, sort, c.id === caster.id ? { kind: 'self' } : { kind: 'unit', subject: c }, ctx), 0);
   };
-  const coutDe = (dus: readonly GroupeDuLancement[]): number => dus.reduce((n, g) => n + harmOfOps(caster, caster, g.prix ?? [], cat), 0);
+  const coutDe = (dus: readonly GroupeDuLancement[]): number => dus.reduce((n, g) => n + harmOfOps(caster, caster, g.prix ?? [], cat, lieu), 0);
   const valeur = (prises: readonly OptionDuLancement[]): number => {
     const sort = sousOptions(prises);
     return valeurDuSort(sort, pc.zone ? [] : retenues(sort, 0, capaciteDeCibles(sort, 0, caster, cat))) - coutDe(groupesPris(groupes, clesDe(prises)));
@@ -12380,7 +12380,7 @@ function valeurDuSouffleDuSort(get: Get, caster: Combatant, spell: SortJoue, sou
   const { scene, battle, catalogue: cat } = get();
   const { def, indice } = souffleDuSort(caster, spell, souffle, drsMedians(cat), cat);
   const degats = isMagicMissile(spell) ? degatsMoyensDuSort(caster, spell, indice, cat) : indice;
-  return (cible) => (battle ? valeurDeLaZone(scene, battle, voileDuLieu(get(), caster), caster, def, degats, cible, cat) ?? 0 : 0);
+  return (cible) => (battle ? valeurDeLaZone(scene, battle, voileDuLieu(get(), caster), caster, def, degats, cible, cat, faitsDuLieu(get)) ?? 0 : 0);
 }
 
 /** Bonus d'incantation CONDITIONNEL du Domaine (Aqshy, LDB 48 l.203 : +`bonus` par État `perCondition` situé à

@@ -1325,11 +1325,11 @@ export function decisionNotee(input: EnemyTurnInput): DecisionDeLIA {
     const { flow, cout } = garanti(gestesDesEffets(enemy).find((g) => g.id === gesteId), gesteId, 'geste offert à l’ennemi').effet.gesteOffert;
     const cible = cibleId === undefined ? undefined : adversaires.find((c) => c.id === cibleId);
     if (cibleId !== undefined && !cible) continue;
-    const mal = cible ? harmOfOps(enemy, cible, spellOpsVisees(flow, 'target'), cat) : 0;
+    const mal = cible ? harmOfOps(enemy, cible, spellOpsVisees(flow, 'target'), cat, input.lieu) : 0;
     const gain = cible ? gainSurSoi(spellOps(flow, 'caster'))
       : valeurDeLaManoeuvre({ coutEnAvantage: 0, effects: [{ on: 'soi', flow }] }, enemy, [enemy], { elan: elanDe(enemy), refEnemy, horizon: HORIZON_DE_BENEFICE, catalogue: input.catalogue, combatants: input.combatants, scene: input.scene, lieu: input.lieu });
     const parLaZone = zone ? adversaires.filter((c) => zone.couverts.includes(c.id)).reduce((somme, c) =>
-      somme + attackUtility(c, { kind: 'spell', value: Math.max(1, zone.flow ? harmOfOps(enemy, c, spellOpsVisees(zone.flow, 'target'), cat) : 0) }), 0) : 0;
+      somme + attackUtility(c, { kind: 'spell', value: Math.max(1, zone.flow ? harmOfOps(enemy, c, spellOpsVisees(zone.flow, 'target'), cat, input.lieu) : 0) }), 0) : 0;
     const v = gain + parLaZone + (cible && mal > 0 ? attackUtility(cible, { kind: 'spell', value: mal }) : 0);
     if (v > 0) candidates.push({ action: { kind: 'gesteOffert', gesteId, ...(cible ? { cibleId: cible.id } : {}) }, kind: 'gesteOffert', utility: v, targetId: (cible ?? enemy).id, coord: pos });
     else if (v === 0 && !cible && !cout) fauteDeMieux ??= { kind: 'gesteOffert', gesteId };

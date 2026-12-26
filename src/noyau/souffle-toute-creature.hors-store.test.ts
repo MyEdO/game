@@ -8,6 +8,7 @@ import { JEU_DE_TEST_5E, SANS_DEROUTE, catalogueDuBanc, catalogueDuJeu5e, ouvrir
 import { draineCascade } from './cascade.testkit';
 import { aiCreatureFreeAttacks, applyCast, buildAiInput, castOvercastAxes } from './combatFlow';
 import { resolveManeuver, valeurDeLaZone } from './combatManeuvers';
+import { faitsDuLieu } from './faitsDuLieu';
 import { voileDuLieu } from './meteoDuLieu';
 import { chooseEnemyAction } from './monde/ai';
 import { spellTargetHarm } from './monde/aiSpellValue';
@@ -61,7 +62,7 @@ const souffleDe = (banc: Banc) => entreeDe('maneuvers', 'souffle', banc.getState
 /** Le Souffle sans son Test opposé : chacun de ceux qu'il atteint est touché. */
 const sansTest = (banc: Banc) => ({ ...souffleDe(banc), defense: undefined });
 const LENT = { characteristics: { agilite: 1 }, skills: [] } as unknown as Partial<Combatant>;
-const valeur = (banc: Banc, cible: string) => valeurDeLaZone(banc.getState().scene, banc.getState().battle!, voileDuLieu(banc.getState(), relu(banc, 'bete')), relu(banc, 'bete'), souffleDe(banc), 14, relu(banc, cible), banc.getState().catalogue);
+const valeur = (banc: Banc, cible: string) => valeurDeLaZone(banc.getState().scene, banc.getState().battle!, voileDuLieu(banc.getState(), relu(banc, 'bete')), relu(banc, 'bete'), souffleDe(banc), 14, relu(banc, cible), banc.getState().catalogue, faitsDuLieu(banc.getState));
 
 describe.each(COEURS)('Souffle, cœur %s', (coeur) => {
   it('touche tout camp autour de la cible, l’attaquant excepté ; entre les deux au 4e seulement', () => {
@@ -123,7 +124,7 @@ describe.each(COEURS)('Souffle, cœur %s', (coeur) => {
   });
   it('la fumée et sa Suffocation valent pour l’IA, en perte sur les siens', () => {
     const banc = combat(coeur, [pion('bete', 'ennemi', 5), pion('cible', 'heros', 15), pion('melee', 'heros', 22, { pos: { x: 22, y: 10 } }), pion('ami', 'ennemi', 23, { pos: { x: 23, y: 10 } })]);
-    const v = (cible: string, over: object) => valeurDeLaZone(banc.getState().scene, banc.getState().battle!, voileDuLieu(banc.getState(), relu(banc, 'bete')), relu(banc, 'bete'), { ...sansTest(banc), effects: [], ...over }, 0, relu(banc, cible), banc.getState().catalogue)!;
+    const v = (cible: string, over: object) => valeurDeLaZone(banc.getState().scene, banc.getState().battle!, voileDuLieu(banc.getState(), relu(banc, 'bete')), relu(banc, 'bete'), { ...sansTest(banc), effects: [], ...over }, 0, relu(banc, cible), banc.getState().catalogue, faitsDuLieu(banc.getState))!;
     const fumee = { fumee: true, roundsDeFumee: 2 };
     expect(v('cible', {})).toBe(0);
     expect(v('cible', fumee)).toBeGreaterThan(0);
