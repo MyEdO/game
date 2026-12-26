@@ -1,0 +1,13 @@
+{
+  "model": "decor--tremie-d-ensachage.glb",
+  "model_sha256": "478d2a30a87b8de7ec421dbd33cd7acf1b7f7e92a8d1eda93591bc30e6c5659d",
+  "importe_le": "2026-12-26",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

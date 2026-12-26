@@ -47,7 +47,7 @@ const entre = (a: number, b: number, t: number) => a + (b - a) * t;
 const combleAuNiveau = (c: Cage, i: number) => i === c.niveaux - 1 ? c.comble : undefined;
 function nom(c: Cage, i: number): string {
   if (c.nomTour) return i ? c.nomTour : 'Combles';
-  return combleAuNiveau(c, i) ? 'Combles' : i === 0 ? 'Rez-de-chaussée' : i === 1 ? '1er étage' : `${i}e étage`;
+  return combleAuNiveau(c, i) ? (c.comble!.aCiel ? 'Terrasse' : 'Combles') : i === 0 ? 'Rez-de-chaussée' : i === 1 ? '1er étage' : `${i}e étage`;
 }
 const polaire = (c: Cage, rayon: number, delta = 0) => ({
   x: c.centre.x + rayon * Math.cos(c.angle + delta),
@@ -220,7 +220,7 @@ export function suivreLesEscaliers(racine: HTMLElement, camera: PerspectiveCamer
     const depart = volee?.niveau ?? etage;
     const destination = haut?.exterieur ? 'F · Monter par l’extérieur'
       : c.nomTour ? 'F · Monter dans la tour'
-      : combleAuNiveau(c, volee?.sens === -1 ? depart : depart + 1) ? 'F · Monter aux combles' : 'F · Monter';
+      : combleAuNiveau(c, volee?.sens === -1 ? depart : depart + 1) ? (c.comble!.aCiel ? 'F · Monter à la terrasse' : 'F · Monter aux combles') : 'F · Monter';
     if (monter.textContent !== destination) monter.textContent = destination;
     const retour = bas?.exterieur ? 'R · Descendre par l’extérieur' : 'R · Descendre';
     if (descendre.textContent !== retour) descendre.textContent = retour;

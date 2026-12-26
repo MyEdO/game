@@ -65,6 +65,7 @@ import { noeudDeLaPiece, poseDeLaPiece, uvDeLaPiece } from './aretes';
 import { atmosphere, type InstantDuCiel } from './atmosphere';
 import { batiEnFond } from './batiEnFond';
 import { dessinerAutour } from './autourDeLOeil';
+import { dessinsDuDecor } from './dessinsDuDecor';
 import { lecteurDeDessins } from './dessins';
 import { fumees } from './fumees';
 import type { EauDuReleve } from './eau';
@@ -84,13 +85,15 @@ import { eclairer, ENERGIE_EN_THREE, LOIN_DE_L_OEIL, PRES_DE_L_OEIL } from './lu
 import { imagesDuKit, imagesDuVolume, matiereDuKit, matiereDuVolume, texturesDEmblemes, texturesServies } from './matieres';
 import { geometrieDuMaillage, ouvrirLeSol } from './monde';
 import { maillageDuLot } from './lotDuBati';
-import { suivreLaPortee, suivreLesDecors } from './portee';
+import { type DecorSuivi, suivreLaPortee, suivreLesDecors } from './portee';
+import { NATURES, prairie } from './prairie';
 import { lens } from './optique';
 import { poserLesPortes, type EtatDesPortes, type Passant } from './portes';
 import { suivreLesEscaliers } from './escaliers';
 import { allumerLesFeux, selonSesFlammes } from './feux';
 import { brulerLesFoyers, foyersDuModele, foyersPoses, type FoyerPose } from './flammes';
 import { hauteurDeLOeil, menerLOeil, poseDeLaVue, type VueDeLOeil } from './oeil';
+import { volDesOiseaux } from './volDesOiseaux';
 
 export { respiration } from './respiration';
 export type { VueDeLOeil } from './oeil';
@@ -287,6 +290,7 @@ export async function monterLImmersion(racine: HTMLElement, etat: Jeu & Pick<Jeu
     flotte.position.set(-origine.x, 0, -origine.z);
     ensemble.add(flotte);
   }
+  let pre: ReturnType<typeof prairie> | undefined;
   // Le sol plat hors du volume couvre les tracés, la marche et le plan d'eau, moins le lit du fleuve.
   if (ville || milieu.contours.length) {
     const etendue = new Box3();
@@ -308,7 +312,7 @@ export async function monterLImmersion(racine: HTMLElement, etat: Jeu & Pick<Jeu
     const terrains = await Promise.all(champ.terrains.map(async (id): Promise<TerrainPeint> => {
       const { albedo, relief: bosse, teinte } = imagesDuVolume(`terrain--${id}`, servis.fichiers), { swatch, built } = cat['terrains.json'].find((t) => t.id === id)!;
       const [image, normales] = await Promise.all([albedo ? lire(albedo, true) : null, bosse ? lire(bosse, false) : null]);
-      return { albedo: image, relief: normales, teinte: teinte ? swatch : '#fff', dur: !!built };
+      return { albedo: image, relief: normales, teinte: teinte ? swatch : '#fff', dur: !!built, nature: NATURES[id] };
     }));
     const sous = matiereDuSol(champ, terrains, await lire('mud.webp', true), milieu.atmosphere, origine);
     // Le parvis d'un portail et le plateau de jeu portent la matière du sol.
@@ -317,6 +321,8 @@ export async function monterLImmersion(racine: HTMLElement, etat: Jeu & Pick<Jeu
     sol.receiveShadow = true;
     ensemble.add(sol);
     ensemble.add(maillageDesTouffes(touffesAuPiedDesMurs(milieu.contours.map(auReleve), champ, portes.filter((p) => p.baseM === undefined)), (x, z) => altitude?.rue(x, z) ?? 0, origine));
+    pre = prairie(champ, (x, z) => altitude?.rue(x, z) ?? 0, origine, milieu.atmosphere);
+    ensemble.add(...pre.maillages, volDesOiseaux(etendue, milieu.atmosphere));
   }
   await respirer();
   // Un décor servi se dessine par son modèle : le volume n'en modèle pas les faces.
@@ -332,9 +338,12 @@ export async function monterLImmersion(racine: HTMLElement, etat: Jeu & Pick<Jeu
   monde.traverse((o) => {
     if (o instanceof Mesh) o.castShadow = o.receiveShadow = true;
   });
+  const suivis = await Promise.all(instances.map(async ({ maillage, abrite }): Promise<DecorSuivi> => ({ abrite, dessins: await dessinsDuDecor(maillage, milieu.atmosphere) })));
+  for (const { maillage } of instances) maillage.removeFromParent();
+  for (const { dessins } of suivis) for (const { dessin } of dessins) monde.add(dessin);
   ensemble.add(monde);
   /** Ce que montre selon l'œil chaque groupe de lots dessiné. */
-  const portees = new Set([suivreLesDecors(instances)]);
+  const portees = new Set<(oeil: Vector3, dedansM: number) => boolean>([suivreLesDecors(suivis)]);
   /** Dessine `desLots` dans un groupe caché. */
   async function dessinerLesLots(desLots: readonly LotDeBati[]) {
     const groupe = new Group(), proches: Parameters<typeof suivreLaPortee>[0][number][] = [];
@@ -449,6 +458,7 @@ export async function monterLImmersion(racine: HTMLElement, etat: Jeu & Pick<Jeu
     const oeil = camera.getWorldPosition(new Vector3()), dedansM = tranche.parent ? 1.5 * (oeil.y - tranche.position.y) : 0;
     quartiers?.suivre(survol ? survol.pilote.centre() : { x: oeil.x + origine.x, y: oeil.z + origine.z });
     for (const accorder of portees) if (accorder(oeil, dedansM)) rendu.shadowMap.needsUpdate = true;
+    pre?.semer(oeil);
   }
   function dessiner() {
     if (!visible() || !peindre || !(oeil || survol)) return;

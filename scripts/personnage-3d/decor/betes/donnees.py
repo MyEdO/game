@@ -7,6 +7,8 @@ au cap d'identité comme l'oie et la poule de la campagne. Proportions d'adaptat
 - `chat` : un chat qui marche, le dos rond, les oreilles dressées, la queue en point d'interrogation.
 - `rat` : un rat au ras du sol, le dos voûté, les oreilles rondes, la queue nue plus longue que lui.
 - `cheval` : un cheval de trait bai au repos, la crinière, la queue et les sabots noirs.
+- `cheval-de-selle` : le cheval gris du cavalier de la porte, la jambe avant levée, sa selle de cuir, son tapis rouge, sa
+  bride et ses rênes (Livre d'Ubersreik, illustration de la p. 15).
 - `boeuf` : un bœuf de labour, le dos droit, les cornes en lyre courte, un toupet au bout de la queue.
 - `cochon` : un porc brun au ventre bas, les oreilles tombées sur les yeux.
 - `mouton` : une brebis à tête noire, la toison ronde.
@@ -17,15 +19,17 @@ MATERIAUX = {
     "chat": {"poil": ("corps", "crin"), "truffe": ("accent", "ombre")},
     "rat": {"poil": ("corps", "crin"), "truffe": ("accent", "ombre"), "peau": ("vet1", "peau-morte")},
     "cheval": {"robe": ("corps", "cuir-tanne"), "crins": ("accent", "crin")},
+    "cheval-de-selle": {"robe": ("corps", "plume"), "crins": ("accent", "laine"), "cuir": ("cuir", "cuir-use"),
+                        "tapis": ("vet1", "toile-ecarlate")},
     "boeuf": {"robe": ("corps", "fourrure"), "crins": ("accent", "crin"), "cornes": ("vet1", "os")},
     "cochon": {"robe": ("corps", "peau-morte"), "truffe": ("accent", "ombre")},
     "mouton": {"toison": ("corps", "plume"), "crins": ("accent", "crin")},
     "ours": {"poil": ("corps", "crin"), "museau": ("vet1", "peau-morte"), "truffe": ("accent", "ombre"),
              "collier": ("vet2", "fer-noirci")},
 }
-BUDGET_TRIANGLES = {"chien": 1500, "chat": 1500, "rat": 900, "cheval": 1800, "boeuf": 1800, "cochon": 1500,
+BUDGET_TRIANGLES = {"chien": 1500, "chat": 1500, "rat": 900, "cheval": 1800, "cheval-de-selle": 2600, "boeuf": 1800, "cochon": 1500,
                     "mouton": 1500, "ours": 1800}
-ANGLE_LISSE = {"poil": 75, "truffe": 60, "peau": 75, "robe": 75, "crins": 70, "cornes": 75, "toison": 75, "museau": 75,
+ANGLE_LISSE = {"poil": 75, "truffe": 60, "peau": 75, "robe": 75, "crins": 70, "cornes": 75, "toison": 75, "museau": 75, "cuir": 60, "tapis": 60,
                "collier": 40}
 RETRAIT = 0.0005
 
@@ -126,6 +130,44 @@ CHEVAL = {
         "oeil": ((((-0.745, 0.27, 0.77), 0.014, 0.016), ((-0.765, 0.315, 0.765), 0.013, 0.015)), None),
         "sabot": ((((-0.385, 0.5, -0.9), 0.045, 0.05), ((-0.385, 0.5, -0.998), 0.055, 0.062)), None),
         "sabot-arriere": ((((0.515, 0.5, -0.9), 0.045, 0.05), ((0.515, 0.5, -0.998), 0.055, 0.062)), None),
+    }},
+}
+LEVEE = {
+    "appui": (*CHEVAL["robe"]["pieces"]["avant"][0],),
+    "levee": (*CHEVAL["robe"]["pieces"]["avant"][0][:2], ((-0.47, 0.5, -0.14), 0.055, 0.075), ((-0.55, 0.5, -0.32), 0.045, 0.052),
+              ((-0.42, 0.5, -0.56), 0.032, 0.038), ((-0.375, 0.5, -0.62), 0.04, 0.045)),
+}
+
+
+def un_cote(stations, cote):
+    return tuple(((x, cote * y, z), ru, rv) for (x, y, z), ru, rv in stations)
+
+
+CHEVAL_DE_SELLE = {
+    "demi": CHEVAL["demi"],
+    "robe": {**CHEVAL["robe"], "paires": ("oreille", "arriere"), "pieces": {
+        **{nom: p for nom, p in CHEVAL["robe"]["pieces"].items() if nom != "avant"},
+        "appui": (un_cote(LEVEE["appui"], -1), None), "levee": (un_cote(LEVEE["levee"], 1), None)}},
+    "crins": {**CHEVAL["crins"], "paires": ("oeil", "sabot-arriere"), "pieces": {
+        **{nom: p for nom, p in CHEVAL["crins"]["pieces"].items() if nom != "sabot"},
+        "sabot": (un_cote(CHEVAL["crins"]["pieces"]["sabot"][0], -1), None),
+        "sabot-leve": ((((-0.375, 0.5, -0.62), 0.045, 0.05), ((-0.325, 0.5, -0.685), 0.055, 0.06)), None)}},
+    "cuir": {"cotes": 10, "paires": ("quartier", "etriviere", "rene", "montant"), "pieces": {
+        "siege": ((((-0.2, 0, 0.55), 0.05, 0.03), ((-0.16, 0, 0.48), 0.1, 0.045), ((-0.02, 0, 0.43), 0.135, 0.04),
+                   ((0.1, 0, 0.45), 0.14, 0.045), ((0.17, 0, 0.55), 0.1, 0.028)), None),
+        "quartier": ((((-0.04, 0.55, 0.44), 0.05, 0.11), ((-0.05, 0.83, 0.26), 0.022, 0.13), ((-0.06, 0.9, 0.06), 0.016, 0.1)), None),
+        "etriviere": ((((-0.06, 0.93, 0.14), 0.012, 0.02), ((-0.07, 0.96, -0.24), 0.012, 0.02), ((-0.07, 0.96, -0.26), 0.05, 0.05),
+                       ((-0.07, 0.96, -0.29), 0.05, 0.05)), None),
+        "sangle": ((((-0.115, 0, 0.15), 0.2185, 0.2585), ((-0.055, 0, 0.15), 0.2235, 0.2585)), None),
+        "poitrail": ((((-0.5, 0, 0.2), 0.165, 0.05), ((-0.4, 0, 0.215), 0.205, 0.05), ((-0.2, 0, 0.23), 0.219, 0.05)), None),
+        "museliere": ((((-0.835, 0, 0.605), 0.0675, 0.0875), ((-0.858, 0, 0.565), 0.0635, 0.0835)), None),
+        "tetiere": ((((-0.675, 0, 0.835), 0.089, 0.124), ((-0.7, 0, 0.8), 0.089, 0.124)), None),
+        "montant": ((((-0.71, 0.33, 0.79), 0.012, 0.014), ((-0.85, 0.24, 0.58), 0.01, 0.014)), None),
+        "rene": ((((-0.87, 0.25, 0.52), 0.007, 0.009), ((-0.55, 0.32, 0.47), 0.007, 0.009), ((-0.22, 0.16, 0.62), 0.007, 0.009)), None),
+    }},
+    "tapis": {"cotes": 12, "paires": (), "pieces": {
+        "tapis": ((((-0.24, 0, 0.25), 0.212, 0.175), ((-0.05, 0, 0.245), 0.224, 0.166), ((0.12, 0, 0.245), 0.225, 0.166),
+                   ((0.26, 0, 0.25), 0.221, 0.172)), None),
     }},
 }
 BOEUF = {

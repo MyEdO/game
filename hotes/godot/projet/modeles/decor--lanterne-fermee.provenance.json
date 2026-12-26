@@ -1,0 +1,13 @@
+{
+  "model": "decor--lanterne-fermee.glb",
+  "model_sha256": "f85617293963fca85fca7230a294a0c8e598991e154af9a7908e659bb0468c77",
+  "importe_le": "2026-12-26",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

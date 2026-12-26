@@ -1,0 +1,13 @@
+{
+  "model": "decor--crible-a-grain.glb",
+  "model_sha256": "4ee137d63b0f4b06f1e5472200d3bc5d5ec895636bfc72616784d6a701359555",
+  "importe_le": "2026-12-26",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

@@ -16,7 +16,7 @@ from geometrie import (AXES, COTES, FRONT, CYLINDRE, HAUT, MAT, POTEAU, ROUE, X,
                        sous_le_rampant, tournee, train)
 from maille import lineaire, tore
 
-DECORS = ("charrette", "charrette-chargee", "epave-carrosse", "barque", "etal-marche", "tente", "tas-foin", "cargaison-bachee", "hamac",
+DECORS = ("charrette", "charrette-chargee", "charrette-de-choux", "epave-carrosse", "barque", "etal-marche", "tente", "tas-foin", "cargaison-bachee", "hamac",
           "barricade-de-fortune", "etal-effondre")
 
 
@@ -115,6 +115,22 @@ def charrette_chargee(D, G, pieces, a):
     for y in C["cordes"]:
         q = c + FRONT * y
         tournee(corde, q - FRONT * 0.012, q + FRONT * 0.012, X, HAUT, r + 0.008, CYLINDRE, 18, "corde")
+
+
+def charrette_de_choux(D, G, pieces, a):
+    """La charrette sous son tas de choux, d'après `CHOUX`."""
+    charrette(D, G, pieces, a)
+    C = D["CHOUX"]
+    for i, (x, y, z, r) in enumerate(C["pommes"]):
+        c = X * x + FRONT * y + HAUT * z
+        axe = (HAUT + geometrie.autour(X, FRONT, 2.4 * i) * C["penche"]).normalized()
+        u = axe.cross(X).normalized()
+        tournee(pieces["chou"], c - axe * r, c + axe * r, u, axe.cross(u), r, C["profil"], 9, "chou")
+        for k in range(C["feuilles"]):
+            vers = geometrie.autour(u, axe.cross(u), 2 * math.pi * k / C["feuilles"] + i)
+            geometrie.fuselee(pieces["feuille"], [c - axe * (r * 0.8) + vers * (r * 0.5), c - axe * (r * 0.15) + vers * (r * 1.08),
+                                                  c + axe * (r * 0.5) + vers * (r * 1.12)],
+                              [(r * 0.3, r * 0.06), (r * 0.62, r * 0.07), (r * 0.4, r * 0.05)], 5, "feuille", None)
 
 
 def carrosse(D, G, pieces, a):
@@ -729,7 +745,8 @@ def etal_effondre(D, G, pieces, a):
         tournee(pieces["fruit"], Vector((x, y, 0)), Vector((x, y, 2 * r)), X, Y, r, E["galbe"], E["cotes"], "fruit")
 
 
-BATIR = {"charrette": charrette, "charrette-chargee": charrette_chargee, "epave-carrosse": carrosse, "barque": barque, "etal-marche": etal, "tente": tente,
+BATIR = {"charrette": charrette, "charrette-chargee": charrette_chargee, "charrette-de-choux": charrette_de_choux,
+         "epave-carrosse": carrosse, "barque": barque, "etal-marche": etal, "tente": tente,
          "tas-foin": foin, "cargaison-bachee": cargaison, "hamac": hamac,
          "barricade-de-fortune": barricade, "etal-effondre": etal_effondre}
 

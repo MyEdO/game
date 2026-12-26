@@ -1,6 +1,6 @@
 /**
  * Le comble d'une maison marchande relevée (conception V2a-1 E3 § 3.3) : la forme de son toit, au repère local de
- * l'emprise, seule lecture du champ `toit`. Un toit est fait de pans plans ; sans `toit`, ce sont les deux pans du repère,
+ * l'emprise, seule lecture du champ `toit`. Un toit est fait de pans plans ; une terrasse n'en a qu'un, à plat ; sans `toit`, ce sont les deux pans du repère,
  * séparés par l'axe u = 0, à la hauteur et aux UV de `merchantHouse` (`city.js`) : le pignon, ou l'appentis d'une `aile`.
  * Il en donne les versants (les triangles de l'anneau coupés le long des arêtes de pans), la hauteur d'un point, le profil
  * d'un côté de l'anneau et les lignes du toit (faîtages, arêtiers, noues, plis faibles).
@@ -11,6 +11,8 @@ import type { Emprise } from '../scene';
 import type { PointDeBati, UvDeBati } from './atelier';
 import type { Plan } from './lot';
 
+/** Une maison sans pente finit en terrasse, dallée derrière sa couronne. */
+export const enTerrasse = ({ rise }: Pick<MaisonMarchande, 'rise'>) => rise === 0;
 export type MaisonMarchande = Extract<NonNullable<Emprise['batisseur']>, { type: 'maisonMarchande' }>;
 
 /** L'écart sous lequel deux points ou deux plans du comble sont confondus (m). */
@@ -58,7 +60,10 @@ const coupe = <T extends readonly number[]>(pts: readonly T[], d: Coupe): [Plan[
 export function comble(ring: readonly Plan[], maison: MaisonMarchande, w: number): Comble {
   const { h, rise, aile, toit } = maison;
   let pans: Pan[], coupes: Coupe[];
-  if (toit) {
+  if (enTerrasse(maison)) {
+    pans = [{ sommets: [...ring], plan: [0, 0, 0], y: () => h, uv: (u, v) => [u / 3, v / 3] }];
+    coupes = [];
+  } else if (toit) {
     pans = toit.pans.map(({ sommets }, i) => {
       const plan = planDuPan(sommets);
       if (!plan) throw new Error(`comble : pan ${i} sans aire au sol, refusé au schéma de l'emprise`);
