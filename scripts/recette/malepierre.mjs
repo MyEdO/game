@@ -46,6 +46,9 @@ const PASSER = `${JOUEUR} .combat :is(.chrome-du-combat, .attente-du-tour) #fin 
 const SUITE = [`${JOUEUR} .vue :is([data-zone], [data-place]) .plaque.armee[data-jeu]:enabled:visible`,
   ...['jetValider', 'jetLancer', 'fenetreValider'].map((v) => `${JOUEUR} .vue [data-jeu*="${v}"]:enabled:visible`)].join(', ')
 
+/** Une carte du choix que la fenêtre du groupe laisse à trancher, quand rien d'autre ne la mène. */
+const CARTE = `${JOUEUR} .vue [data-place^="fenetre/carte-"] [data-jeu][aria-pressed="false"]:enabled:visible`
+
 /** La visite d'un site gagné, et ses gestes dans l'ordre : partir, fouiller, quitter, entrer. */
 const VISITE = `${JOUEUR} [data-repartir]`
 const GESTES_DE_LA_VISITE = [`${VISITE}:enabled`, ...['fouillerLeSite', 'quitterLeSite', 'entrerAuSite'].map((v) => `${JOUEUR} .lieu-ouvert [data-jeu*="${v}"]:enabled`),
@@ -147,7 +150,7 @@ async function repondre(page) {
     await jouerLaBataille(page)
     return true
   }
-  const gestes = [TOUT_RESOUDRE, SUITE, ...await page.locator(VISITE).count() ? GESTES_DE_LA_VISITE : []]
+  const gestes = [TOUT_RESOUDRE, SUITE, CARTE, ...await page.locator(VISITE).count() ? GESTES_DE_LA_VISITE : []]
   for (const geste of gestes) {
     const bouton = await page.locator(geste).first().elementHandle({ timeout: 100 }).catch(() => null)
     if (!bouton) continue
@@ -165,7 +168,7 @@ async function menerAuTourSuivant(page, rendu = `${TOUR}, ${FINI}`) {
   const combat = `${JOUEUR} .combat:visible`
   let batailles = 0
   for (let n = 0; n < 300; n++) {
-    await page.locator(`${rendu}, ${SUITE}, ${VISITE}:visible, ${combat}`).first().waitFor()
+    await page.locator(`${rendu}, ${SUITE}, ${CARTE}, ${VISITE}:visible, ${combat}`).first().waitFor()
     if (!await page.locator(combat).count() && await page.locator(rendu).count()) return batailles
     if (await repondre(page)) batailles++
   }
