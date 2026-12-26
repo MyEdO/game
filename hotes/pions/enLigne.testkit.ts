@@ -16,6 +16,9 @@ import { poserLEcranDeJsdom } from './ecranDeJsdom.testkit';
 import { AUX_ORDRES } from './joueurDeCampagne.testkit';
 import type { pageDeCampagne } from './pageDeCampagne';
 
+/** Une prédiction de Destinée à trancher, posée par-dessus la scène (`noyau/instructionDeDestinee.ts`). */
+const PREDICTION = '.vue [data-jeu*="ecartee"]:enabled';
+
 /** La compression du navigateur (`compression.ts`), rendue d'un coup : un monde nu dépasse ce que le relay porte. */
 export const lire = (b64: string) => inflateRawSync(Buffer.from(b64, 'base64')).toString();
 const compression: Compression = { comprimer: async (texte) => deflateRawSync(texte).toString('base64'), decomprimer: async (b64) => lire(b64) };
@@ -196,7 +199,7 @@ export function pagesEnLigne({ demarrer, partie, deMarc, dAnna, reduire }: {
       /** Ce que son écran attend de lui : sa fenêtre, sa visite d'un site, ou, devant une bande qu'il croise, de l'attaquer. */
       suite: () => [
         '[data-repartir]:enabled', '.vue .plaque.armee[data-jeu*="jetValider"]:enabled', '.vue :is([data-zone], [data-place]) .plaque.armee[data-jeu]:enabled',
-        ...['jetValider', 'jetLancer', 'fenetreValider', 'ecartee'].map((v) => `.vue [data-jeu*="${v}"]:enabled`),
+        PREDICTION, ...['jetValider', 'jetLancer', 'fenetreValider'].map((v) => `.vue [data-jeu*="${v}"]:enabled`),
         ...['fouillerLeSite', 'quitterLeSite'].map((v) => `.gs-reponse[data-jeu*="${v}"]`), '.gs-lieu:has([data-touche="A"]) [data-offre="site"]', '.vue [data-jeu*="fenetreFermer"]:enabled',
         '.vue [data-jeu*=\'"attaquer"\']:enabled',
       ].find((s) => $(s)),
@@ -204,7 +207,7 @@ export function pagesEnLigne({ demarrer, partie, deMarc, dAnna, reduire }: {
       pas: () => clic(j.suite() ?? 'une suite'),
       /** Mène ses fenêtres et sa visite d'un site jusqu'à la table ou à sa scène. */
       async mener() {
-        for (let n = 0; n < 300 && !$('.table-en-ligne') && !$(AUX_ORDRES) && !j.seBat(); n++) await j.pas();
+        for (let n = 0; n < 300 && !$('.table-en-ligne') && ($(PREDICTION) || !$(AUX_ORDRES)) && !j.seBat(); n++) await j.pas();
       },
       /** Une bataille est-elle ouverte sur sa page ? */
       seBat: () => combat() !== null,

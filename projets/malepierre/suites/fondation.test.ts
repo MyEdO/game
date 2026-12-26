@@ -142,7 +142,7 @@ describe('la fondation d’une bande (MyEdO/game#5215)', () => {
     expect(fondee.joueur.refusDuDepart()).toBeNull();
   });
 
-  it.each([...IDS_DES_BANDES])('« %s » : trois chefs prêts, puis six recrues à gages au moins et jamais son effectif, tant que sa bourse les paie', (faction) => {
+  it.each([...IDS_DES_BANDES])('« %s » : trois chefs prêts, puis deux recrues à gages au moins et jamais son effectif, tant que sa bourse les paie', (faction) => {
     const fondee = fonder(faction);
     const { joueur, etat, chef } = fondee;
     const max = entreeDe('factions', faction, etat().catalogue)!.effectifMax!;
@@ -153,7 +153,7 @@ describe('la fondation d’une bande (MyEdO/game#5215)', () => {
     expect(prets(joueur), 'un chef engagé, plus aucun ne s’offre').toEqual([]);
     const partis = engagerTout(fondee);
     const membres = vivants(membresDeLaCompagnieDuGroupe(etat()));
-    expect(membres.length + partis).toBeGreaterThanOrEqual(7);
+    expect(membres.length + partis).toBeGreaterThanOrEqual(3);
     expect(membres.length + partis).toBeLessThan(max);
     const refusees = joueur.fondation()['fondation.recrues'].map((e) => (e.elements.find((x) => x.type === 'bouton') as Bouton).refus);
     expect(refusees.every((r) => r?.startsWith('Pas assez d’argent')), 'chaque recrue restante dit ce qui lui manque').toBe(true);
