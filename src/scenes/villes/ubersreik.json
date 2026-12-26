@@ -19472,6 +19472,19 @@
      }
     },
     {
+     "id": "hopital-saint-bastien-lustre-a-bougies-1",
+     "kind": "prop",
+     "decor": {
+      "id": "lustre-a-bougies"
+     },
+     "facing": "S",
+     "z": 2,
+     "pos": {
+      "x": 10.8,
+      "y": -45.2
+     }
+    },
+    {
      "id": "hopital-saint-bastien-tableau-noir-2",
      "kind": "prop",
      "decor": {
@@ -20434,19 +20447,6 @@
      "decor": {
       "id": "applique-murale"
      },
-     "facing": "E",
-     "z": 2,
-     "pos": {
-      "x": 8.07,
-      "y": -46.517
-     }
-    },
-    {
-     "id": "hopital-saint-bastien-applique-murale-11",
-     "kind": "prop",
-     "decor": {
-      "id": "applique-murale"
-     },
      "facing": "O",
      "z": -1,
      "pos": {
@@ -20455,7 +20455,7 @@
      }
     },
     {
-     "id": "hopital-saint-bastien-applique-murale-12",
+     "id": "hopital-saint-bastien-applique-murale-11",
      "kind": "prop",
      "decor": {
       "id": "applique-murale"
@@ -20468,7 +20468,7 @@
      }
     },
     {
-     "id": "hopital-saint-bastien-applique-murale-13",
+     "id": "hopital-saint-bastien-applique-murale-12",
      "kind": "prop",
      "decor": {
       "id": "applique-murale"
@@ -20481,7 +20481,7 @@
      }
     },
     {
-     "id": "hopital-saint-bastien-applique-murale-14",
+     "id": "hopital-saint-bastien-applique-murale-13",
      "kind": "prop",
      "decor": {
       "id": "applique-murale"
@@ -925637,19 +925637,6 @@
      "biaisDeg": -15.36
     },
     {
-     "id": "campagne-pommier-36",
-     "pos": {
-      "x": 143.066,
-      "y": 3.581
-     },
-     "facing": "O",
-     "kind": "prop",
-     "decor": {
-      "id": "pommier"
-     },
-     "biaisDeg": 30.54
-    },
-    {
      "id": "campagne-buisson-27",
      "pos": {
       "x": 141.464,
@@ -974764,19 +974751,6 @@
      "biaisDeg": -33.85
     },
     {
-     "id": "campagne-buisson-1701",
-     "pos": {
-      "x": 156.206,
-      "y": -173.022
-     },
-     "facing": "E",
-     "kind": "prop",
-     "decor": {
-      "id": "buisson"
-     },
-     "biaisDeg": -3.09
-    },
-    {
      "id": "campagne-aubepine-488",
      "pos": {
       "x": -463.314,
@@ -974801,19 +974775,6 @@
       "id": "buisson"
      },
      "biaisDeg": 29.55
-    },
-    {
-     "id": "campagne-buisson-1703",
-     "pos": {
-      "x": 156.206,
-      "y": -172.054
-     },
-     "facing": "O",
-     "kind": "prop",
-     "decor": {
-      "id": "buisson"
-     },
-     "biaisDeg": 42.33
     },
     {
      "id": "campagne-buisson-1704",
@@ -977286,19 +977247,6 @@
      "biaisDeg": 14.16
     },
     {
-     "id": "campagne-buisson-1879",
-     "pos": {
-      "x": -292.462,
-      "y": -61.702
-     },
-     "facing": "S",
-     "kind": "prop",
-     "decor": {
-      "id": "buisson"
-     },
-     "biaisDeg": 11.23
-    },
-    {
      "id": "campagne-buisson-1880",
      "pos": {
       "x": -475.898,
@@ -978768,19 +978716,6 @@
      "biaisDeg": 32.45
     },
     {
-     "id": "campagne-buisson-1988",
-     "pos": {
-      "x": 150.398,
-      "y": -24.434
-     },
-     "facing": "E",
-     "kind": "prop",
-     "decor": {
-      "id": "buisson"
-     },
-     "biaisDeg": 29.76
-    },
-    {
      "id": "campagne-buisson-1989",
      "pos": {
       "x": 234.13,
@@ -979743,19 +979678,6 @@
      "biaisDeg": -14.14
     },
     {
-     "id": "campagne-buisson-2060",
-     "pos": {
-      "x": 140.718,
-      "y": 9.446
-     },
-     "facing": "S",
-     "kind": "prop",
-     "decor": {
-      "id": "buisson"
-     },
-     "biaisDeg": -2.38
-    },
-    {
      "id": "campagne-buisson-2061",
      "pos": {
       "x": -453.634,
@@ -979793,19 +979715,6 @@
       "id": "buisson"
      },
      "biaisDeg": 25.72
-    },
-    {
-     "id": "campagne-buisson-2064",
-     "pos": {
-      "x": 140.718,
-      "y": 10.414
-     },
-     "facing": "S",
-     "kind": "prop",
-     "decor": {
-      "id": "buisson"
-     },
-     "biaisDeg": 1.3
     },
     {
      "id": "campagne-buisson-2065",

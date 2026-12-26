@@ -156,6 +156,12 @@ describe('Val des Aulnes, une ville à relevé et sans rivière', () => {
     expect(v.immersion.scene.getObjectByName('habitant')!.position.y).toBeCloseTo(3.4, 1);
   });
 
+  it('l’ouvrier posté sur un échafaudage se tient à la cote de ses planches', async () => {
+    const v = await val(habitant({ x: PLACE.x, z: PLACE.z, lacet: 0, poste: true, solM: 4.4 }), 'auberge');
+    await installer(v);
+    expect(v.immersion.scene.getObjectByName('habitant')!.position.y).toBeCloseTo(4.4, 1);
+  });
+
   it('l’habitant en selle porte ses hanches au-dessus de sa monture, qui occupe déjà la place', async () => {
     const v = await val(habitant({ x: PLACE.x, z: PLACE.z, lacet: 0, poste: true, assise: { sur: 'selle', hautM: 1.5 } }), 'auberge');
     await installer(v);

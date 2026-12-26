@@ -72,6 +72,8 @@ interface Options {
 }
 
 const ECART_PIETONS_M = 2 * RAYON_DE_L_OEIL_M;
+/** L'écart (m) au-delà duquel la cote d'un poste n'est pas celle du sol où l'on marche : les planches d'un échafaudage. */
+const ECART_DU_PLANCHER_M = 0.6;
 const RECHERCHE_PAR_IMAGE_MS = 2;
 /** Un point, la cote du plancher où l'on s'y tient s'il n'est pas de plain-pied avec la rue, et l'assise si l'on s'y assied. */
 type Lieu = Point & { solM?: number; assise?: Assise };
@@ -438,7 +440,11 @@ export async function installerLesHabitants(racine: HTMLElement, camera: Perspec
   const modeles = new Map(catalogue.modeles.map((m) => [m.id, m]));
   const { libre, passe, sol, altitude, origine, cat } = options;
   const preparer = preparerLesArrets(options);
-  const solSous = (p: Lieu) => sol(p.x, p.z, p.solM);
+  /** La cote du sol sous un habitant, ou celle de son poste quand elle s'en écarte. */
+  const solSous = ({ x, z, solM }: Lieu) => {
+    const cote = sol(x, z, solM);
+    return solM !== undefined && Math.abs(cote - solM) > ECART_DU_PLANCHER_M ? solM : cote;
+  };
   const comptes = new Map<string, number>();
   const rangAuPoste = ({ emploi }: Habitant) => {
     if (!emploi || emploi.chef) return 0;
