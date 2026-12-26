@@ -74,7 +74,7 @@ function rendu() {
     ['Maladies : exposer, contracter, guérir, symptômes', /maladies?\b|sympt[ôo]me|infect/i],
     ['Mort, retrait du jeu, bannissement', /\bmort\b|mourr|banni|retrait du jeu|[àa] la mort|^consacrerLeCorps\b/i],
     ['Monnaie, bourse, argent', /monnaie|bourse|sous? de cuivre|pistole|couronne d'or/i],
-    ['Mouvement, allonge, terrain', /mouvement|\bterrain\b|\bfuite\b|\bforbidFlee\b|^(?:esquiveInterdite|traverserLesObstacles)\b/i],
+    ['Mouvement, allonge, terrain', /mouvement|\bterrain\b|\bfuite\b|\bforbidFlee\b|^(?:esquiveInterdite|traverserLesObstacles|agrandirLeDecor)\b/i],
     ['Narration de campagne', /narrati/i],
     ['Navire, coque, équipage, poste d\'artillerie', /navire|\bbateau\b|coque|[ée]quipage|pi[èe]ce d'artillerie|\bcommandant\b|\bposte\b|\bmer\b|\bcargaison\b|\btransport\b|\bport\b|\bescale\b|\bmanann\b/i],
     ['Objets, possessions, inventaire', /\bobjets?\b|possession|inventaire|cr[ée]e un objet|^revelerLeDefaut\b/i],

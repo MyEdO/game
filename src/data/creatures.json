@@ -91455,7 +91455,50 @@
     "provenanceDesMilieux": {
       "maison": "Aigle né d’un Miracle : jamais rencontré au hasard."
     },
-    "sansRecolte": "Un aigle spectral est fait de magie : il ne laisse aucun reste (LDB 42 l.157)."
+    "sansRecolte": "Un aigle spectral est fait de magie : il ne laisse aucun reste (LDB 42 l.157).",
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 224,
+          "note": "CRB 067 l.125"
+        },
+        "traits": [
+          {
+            "id": "bestial"
+          },
+          {
+            "id": "vision-nocturne"
+          },
+          {
+            "id": "vol",
+            "value": 80
+          },
+          {
+            "id": "taille",
+            "arg": "petite"
+          },
+          {
+            "id": "immunite-attaques-ordinaires"
+          }
+        ],
+        "skills": [
+          {
+            "id": "perception",
+            "value": 55
+          }
+        ],
+        "talents": [
+          {
+            "id": "sens-aiguise",
+            "spec": "vue"
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "renard",

@@ -82,7 +82,7 @@ export function woundsFromHit(
   // PA bruts = armure portée/naturelle + PA temporisés de sort + PA conférés par l'arme d'opposition
   // (`extraAP`). `location` ABSENTE (STRUCTURE inanimée, ADE II 8 : pas de Localisation) → aucune armure
   // de pièce (une structure a 0 PA partout) : le terme d'armure vaut 0.
-  const portes = location ? effectiveArmourAt(target, location, cat, weapon?.type) : 0;
+  const portes = location ? effectiveArmourAt(target, location, cat, weapon) : 0;
   const irreductibles = location ? paIrreductiblesA(target, location, cat) : 0; // DPG 34 l.167
   const reduits = (avant: number, apres: number): number => Math.max(0, Math.min(avant, irreductibles), apres);
   const rawAP = extraAP < 0 ? Math.max(Math.min(portes, irreductibles), portes + extraAP) : portes + extraAP;
@@ -92,7 +92,7 @@ export function woundsFromHit(
   if (location && weapon) {
     const ignorees = [weapon.bypass, ...qualityArmourBypasses(weapon, cat)];
     const sansNonMetal = ignorees.includes('nonMetal');
-    for (const b of ignorees) if (!sansNonMetal || typeof b !== 'object') ap = reduits(ignoreLArmure(b) ? 0 : ap, ap - bypassedAP(target, location, b, ap, cat, weapon.type, paMagiquesDuCoup));
+    for (const b of ignorees) if (!sansNonMetal || typeof b !== 'object') ap = reduits(ignoreLArmure(b) ? 0 : ap, ap - bypassedAP(target, location, b, ap, cat, weapon, paMagiquesDuCoup));
   }
   if (weapon) ap = reduits(ap, ap - reductionDArmure(weapon, cat));
   if (location) ap = paContreLesTypes(target, location, { bruts: rawAP, restants: ap }, types, cat); // HEPG 09 l.82-85

@@ -23,7 +23,7 @@ import { itemFromTrappingById } from '../engine/items';
 import { estMagique } from '../engine/qualities/dispatch';
 import { isConsumable, usagesCuratifs } from '../engine/consumables';
 import { resolveMelee, resolveRanged } from '../engine/combat';
-import { weaponFromItem } from '../engine/items';
+import { isRation, weaponFromItem } from '../engine/items';
 import type { RNG } from '../engine/dice';
 import type { Combatant } from '../engine/types';
 import { combattantDeTest, type SurchargeDeCombattant } from '../engine/combattantDeTest.testkit';
@@ -256,9 +256,9 @@ describe('arme au choix — réservée à un peuple (arbitrage #4110, 2026-11-16
 });
 
 describe('consommables du catalogue livré', () => {
-  it('chaque objet à `consumable` offre un usage (Flow non vide), à qui le prend ou à qui l’administre', () => {
+  it('chaque objet à `consumable` offre un usage (Flow non vide), à qui le prend ou à qui l’administre, ou se mange de la réserve (`isRation`)', () => {
     const vides = trappings
-      .filter((t) => t.consumable)
+      .filter((t) => t.consumable && !isRation(t))
       .filter((t) => !isConsumable({ trappingId: t.id }, findTrappingById) && !usagesCuratifs(t).length)
       .map((t) => t.id);
     expect(vides).toEqual([]);

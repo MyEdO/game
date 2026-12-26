@@ -203,7 +203,7 @@ const champs = {
 
 /** Champs qu'une variante de `spells.json` peut republier (`variantOf`), lus sur l'entrée effective du catalogue composé
  *  (`findSpellById`, `entreeDe`) ; un champ n'entre dans la liste qu'une fois exercé par une donnée réelle. #729 */
-export const VARIANT_RESOLVED_FIELDS = ['desc', 'descRef', 'source', 'cn', 'range', 'target', 'duration', 'missile', 'damage', 'damagePerSL', 'bypass', 'ignoreBE', 'voisins', 'localisationAuChoix', 'cibleObjet', 'impactDiffere', 'breathAttack', 'effects', 'surincantation', 'contactALaMain'] as const;
+export const VARIANT_RESOLVED_FIELDS = ['desc', 'descRef', 'source', 'cn', 'range', 'target', 'duration', 'missile', 'damage', 'damagePerSL', 'bypass', 'ignoreBE', 'voisins', 'localisationAuChoix', 'cibleObjet', 'impactDiffere', 'breathAttack', 'effects', 'surincantation', 'contactALaMain', 'opposed', 'declenches', 'conditionDeLancement', 'maison'] as const;
 
 /** La Durée porte-t-elle le « + » de fin ? LDB 47 l.311 */
 const ajoutDeDuree = (d: object | null | undefined): boolean => !!d && 'plus' in d && d.plus !== undefined;
@@ -268,7 +268,7 @@ const doc = document(
   {
     exiges: ['desc', 'source'],
     variantes: VARIANT_RESOLVED_FIELDS,
-    nullables: ['damagePerSL', 'surincantation'],
+    nullables: ['damagePerSL', 'surincantation', 'opposed', 'maison'],
     espace: { discriminant: 'family', marqueurs: ['cn'] },
     /** LDB 48 l.495 */
     affinerEntree: (entree) =>
@@ -323,13 +323,13 @@ const doc = document(
         }
         const { range, target, breathAttack } = v as Parameters<typeof ancreDeLaZdE>[0] & { breathAttack?: true };
         for (const { sort, ajoute, chemin } of options) {
-          const attendre = (quoi: 'zone' | 'cibles' | 'duree' | 'longueurM' | 'largeurM' | 'hauteurM', tenu: boolean, valeur: string): void => {
+          const attendre = (quoi: 'zone' | 'cibles' | 'duree' | 'lengthMeters' | 'largeurM' | 'hauteurM', tenu: boolean, valeur: string): void => {
             if (ajoute?.[quoi] !== undefined && !tenu) ctx.addIssue({ code: 'custom', path: [...chemin, 'ajoute', quoi], message: `« ajoute.${quoi} » augmente ${valeur}, que le sort n’a pas sous cette option.` });
           };
           const cible = sort?.target ?? target;
           attendre('zone', cible?.kind === 'area', 'une zone chiffrée');
           const mur = murDuSort(v as Parameters<typeof murDuSort>[0]);
-          for (const dimension of ['longueurM', 'largeurM', 'hauteurM'] as const) attendre(dimension, !!mur && (dimension !== 'hauteurM' || mur.hauteurM !== undefined), 'une dimension de mur');
+          for (const dimension of ['lengthMeters', 'largeurM', 'hauteurM'] as const) attendre(dimension, !!mur && (dimension !== 'hauteurM' || mur.hauteurM !== undefined), 'une dimension de mur');
           attendre('cibles', cible?.kind === 'count', 'un nombre de cibles');
           attendre('duree', [e, ...(e.variants ?? [])].every((forme) => ['rounds', 'clock'].includes((sort?.duration ?? forme.duration ?? e.duration)?.kind ?? '')), 'une Durée chiffrée');
           if (!sort) continue;

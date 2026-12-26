@@ -106,8 +106,8 @@ describe('#6089 — Bouclier céruléen : +DR PA contre le seul corps à corps',
     const lanceur = enCombat(H);
     const sans = combat(false).H;
     const base = effectiveArmourAt(enCombat(sans), 'corps');
-    expect(effectiveArmourAt(lanceur, 'corps', undefined, 'melee')).toBe(base + REUSSITE.sl);
-    expect([effectiveArmourAt(lanceur, 'corps', undefined, 'distance'), effectiveArmourAt(lanceur, 'corps')]).toEqual([base, base]);
+    expect(effectiveArmourAt(lanceur, 'corps', undefined, { type: 'melee' })).toBe(base + REUSSITE.sl);
+    expect([effectiveArmourAt(lanceur, 'corps', undefined, { type: 'distance' }), effectiveArmourAt(lanceur, 'corps')]).toEqual([base, base]);
   });
 
   it('une touche de mêlée perd DR PB de moins qu’un tir de mêmes Dégâts', () => {

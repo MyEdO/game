@@ -16,6 +16,7 @@ import {
   rollTest,
   jeterLeD100,
   jeterLeDe,
+  type DeJete,
   forcedTR,
   resolveOpposed,
   cibleDe,
@@ -1429,12 +1430,13 @@ export type PorteeDuCoup = 'melee' | 'distance' | 'bout-portant';
 /** Le d100 `roll` de l'attaque `jetDuPorteur` contre `cible`, de valeur nue `base`, observé une fois, la cible portant les
  *  sources `sources` de ses modificateurs (`attackModifiers`) ; contre une cible `isHelplessTarget`, selon la règle
  *  `cible-sans-defense` (`auResultatChoisi`). LDB 12 l.160, LDB 16 l.113 ; CRB 024 l.50-54 ; CRB 036 l.183 */
-export function jeterLAttaque(jetDuPorteur: JetDeTest, roll: number, cibleNue: Cible, base: number, defender: Combatant, portee: PorteeDuCoup, sources: readonly LigneDeSource[], cat: Catalogue = catalogueDuProcessus()): TestResult {
+export function jeterLAttaque(jetDuPorteur: JetDeTest, tire: number | DeJete, cibleNue: Cible, base: number, defender: Combatant, portee: PorteeDuCoup, sources: readonly LigneDeSource[], cat: Catalogue = catalogueDuProcessus()): TestResult {
   const jet: JetDeTest = { ...jetDuPorteur, attaque: { mode: portee === 'melee' ? 'melee' : 'distance', contre: defender.id } };
   const cible = sources.reduce(avecSource, cibleNue);
-  if (!isHelplessTarget(defender, cat)) return { ...jeterLeDe(jet, roll, cible), base };
-  if (auResultatChoisi(cat)) return { ...jeterLeDe(jet, deAuChoixContre(defender, portee, cat) ? resultatChoisi(jet, cible, cat) : roll, cible), base };
-  return { ...bumpSL(forcedTR(jet, roll, cible, { plancher: 0 }, base), portee === 'melee' ? 0 : 6), isDouble: true };
+  if (!isHelplessTarget(defender, cat)) return { ...jeterLeDe(jet, tire, cible), base };
+  const roll = typeof tire === 'number' ? tire : tire.roll;
+  if (auResultatChoisi(cat)) return { ...jeterLeDe(jet, deAuChoixContre(defender, portee, cat) ? resultatChoisi(jet, cible, cat) : tire, cible), base };
+  return { ...(typeof tire === 'number' || tire.ecarte === undefined ? {} : { deEcarte: tire.ecarte }), ...bumpSL(forcedTR(jet, roll, cible, { plancher: 0 }, base), portee === 'melee' ? 0 : 6), isDouble: true };
 }
 
 /** Le dé que l'attaquant choisit contre une cible sans défense : la réussite au meilleur DR, Critique compris. CRB 036 l.183 ;
@@ -1923,7 +1925,7 @@ export function resolveRanged(
   metresPerTile: number,
   withhold = false, // LDB 18 l.30 ; AA 07 l.59
   modsDR: LigneDeDR[] | undefined = undefined,
-  jetImpose: number | undefined, // LDB 10 l.773
+  jetImpose: number | DeJete | undefined, // LDB 10 l.773
   deFace: boolean, // ADE3 27 l.15
   cat: Catalogue = catalogueDuProcessus(),
   emplacement: string | undefined = undefined, // EDOC 07 l.314

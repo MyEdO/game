@@ -455,7 +455,7 @@ const NOMMES = [
   'might|startMight|allyTestMod|firstRoundBonus|planningBonus',
   'plus2|plus1|normal|minus1|half',
   // `cibleSelonLePorteurSchema` (#7464) : la cible qu'exige un passif d'arme. DPG 34 l.59, l.401
-  'plusForte|nuisible',
+  'plusForte|nuisible|chacune',
   'plusGrand|enVol',
   'premier|courant|extreme',
   // `modDuLieu` d'une table (#7420, #7489) : le trait du lieu qu'ajoute son jet. DSLF 084 l.13-22 ; LDB 23 l.118
@@ -609,7 +609,7 @@ const NOMMES = [
   'round|illimitee',
   'action|movement',
   // La créature qu'un tour imposé attaque ou rejoint (op `tourImpose`). PDTC 27 l.192, l.383 ; VDM 08 l.346
-  'adversaires|tous|designee',
+  'adversaires|tous|allies|designee',
   'arrivee|lanceur|feu',
   'cible|lanceur',
   'plusProche|lanceur|objet|point',

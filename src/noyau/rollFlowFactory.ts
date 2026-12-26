@@ -35,7 +35,7 @@ import { refLabel } from '../data/schemas/catalogue/libelles';
 import { chanceInterdite } from '../engine/skills';
 import { acteursEnJeu, porteurParId } from './monde/combatants';
 import { chanceDisponible } from './reserveCommune';
-import { lanceursDeLaRelance, payeurDeLaRelance, payeurHumain } from './relanceImposee';
+import { lanceursDeLaRelance, payeurDeLaRelance, payeurHumain, relanceDOffice } from './relanceImposee';
 import { apportsDuPorteur, lireLePorteur } from './soldeDuJet';
 import { entreeDUsage, leveeDuJet, levierSansMalus, subitUnMalus } from './usagesDeSeanceDuJet';
 import { malusDeLaLigne, type RollLineParts } from './ligneDeJet';
@@ -714,16 +714,23 @@ export function relanceDeLIA(get: Get, set: Set, jet: JetDeTest): number | undef
 /** Le dé de la relance gratuite que le porteur sans siège humain de `jet`, raté en `rendu`, joue aussitôt
  *  (`relanceDuJet`), le pire de deux si elle est trompeuse ; `undefined` : aucune, ou une qui coûte. Politique maison.
  *  LDB 41 l.64 ; LDB 23 l.118 ; PDTC 35 l.13 ; LDB 12 l.40 */
-export function relanceGratuiteDeLIA(get: Get, set: Set, jet: JetDeTest, rendu: TestResult): number | undefined {
+function relanceGratuiteDeLIA(get: Get, set: Set, jet: JetDeTest, rendu: TestResult): number | undefined {
   const s = get();
   const c = jet.porteur === null || rendu.forcee ? null : porteurParId(s, jet.porteur);
   if (!c || tenuParUnHumain(s, c.id)) return undefined;
   const gratuite = relanceDuJet(c, { teste: jet.teste, psych: jet.psych, ...voyageDuJet(s, jet.porteur, jet), ...(jet.attaque ? { attaque: { manquee: true } } : {}) }, true);
   if (!gratuite || gratuite.effet.regimeDeRelance?.cout) return undefined;
   if (consommerLaRelance(gratuite.porteur, gratuite.effet)) journaliser(get, set, [finDEffet(gratuite.porteur, gratuite.effet)], 'information', { actorId: gratuite.porteur.id });
-  const de = () => jeterLeD100(jet, cibleDe(rendu), battleRng(), s.catalogue);
+  const de = () => jeterLeD100(jet, cibleDe(rendu), battleRng(), s.catalogue).roll;
   const premier = de();
   return gratuite.effet.relanceTrompeuse ? Math.max(premier, de()) : premier;
+}
+
+/** Le dé que le jet `jet`, rendu en `rendu`, relance aussitôt sans fenêtre : d'office (`relanceDOffice`), imposé à un succès ou
+ *  gratuit sur un échec ; `undefined` : aucun. CRB 072 l.130 ; LDB 48 l.197 ; LDB 41 l.64 */
+export function relanceAuDe(get: Get, set: Set, jet: JetDeTest, rendu: TestResult): number | undefined {
+  if (relanceDOffice(get(), jet.porteur, rendu.deNaturel ?? rendu.roll)) return d100(battleRng());
+  return rendu.success ? relanceDeLIA(get, set, jet) : relanceGratuiteDeLIA(get, set, jet, rendu);
 }
 
 /** Chance « +1 DR » (LDB 17 l.24). */

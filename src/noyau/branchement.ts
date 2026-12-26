@@ -44,7 +44,7 @@ import { bus, EVT } from './bus';
 import { chargeDuJet } from './jetsEnVue';
 import { nomEnVue } from './visionDuGroupe';
 import { factionDuMembre } from './compagnies';
-import { relanceDeLIA, relanceGratuiteDeLIA } from './rollFlowFactory';
+import { relanceAuDe } from './rollFlowFactory';
 import { marquerLeChefDeGuerre, setClotureDeCascade } from './cascade';
 import { dispatchCascadeDone } from './combatSlice';
 import {
@@ -91,7 +91,7 @@ export function brancherLeJeu(b: Branchement, tables: TablesDuJeu): void {
   });
   poserLaLectureDuPorteur((jet, cible) => lireLePorteur(get(), jet, cible));
   poserLeModulateurDesJets((jet, roll, cible, origine) => modulerLeJet(get, set, jet, roll, cible, origine));
-  poserLaRelanceAuDe((jet, rendu) => (rendu.success ? relanceDeLIA(get, set, jet) : relanceGratuiteDeLIA(get, set, jet, rendu)));
+  poserLaRelanceAuDe((jet, rendu) => relanceAuDe(get, set, jet, rendu));
   setClotureDeCascade((done) => dispatchCascadeDone(get, set, done));
 }
 

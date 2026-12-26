@@ -108,9 +108,9 @@ describe('Handrich', () => {
     lancer(b, 'l-offre-et-la-demande', { choix, de });
     expect((lu(b, 'mage').activeEffects ?? []).flatMap((e) => e.disponibiliteAuTroc?.crans ?? [])).toEqual(crans);
   });
-  it.each([[1, 200, 'laisser', [1, 1]], [1, 200, 'prendre', [0, 2]], [1, -200, 'prendre', [2, 0]], [0, -200, 'prendre', [1, 0]]] as const)('Revers de fortune, %i Chance, Sociabilité %i, « %s »', (fortune, sociabilite, choix, attendu) => {
+  it.each([[1, 200, 0, 'laisser', [1, 1]], [1, 200, 0, 'prendre', [0, 2]], [1, 200, 9, 'prendre', [2, 0]], [1, -200, 0, 'prendre', [2, 0]], [0, -200, 0, 'prendre', [1, 0]]] as const)('Revers de fortune, %i Chance, Sociabilité %i contre une Prière à %i DR, « %s »', (fortune, sociabilite, dr, choix, attendu) => {
     const b = ouvrir('4e', [mage({ fortune: 1 }), pion('h', 'heros', 6, { fortune, characteristics: { sociabilite } as never })]);
-    lancer(b, 'revers-de-fortune', { sur: ['h'], choix, de: 60 });
+    lancer(b, 'revers-de-fortune', { sur: ['h'], choix, dr, de: 40 });
     expect(chance(b)).toEqual(attendu);
   });
 });

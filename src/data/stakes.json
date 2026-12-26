@@ -3388,6 +3388,20 @@
     }
   },
   {
+    "id": "combat-objet-retenu",
+    "type": "stakes",
+    "label": "Objet retenu",
+    "cascade": "combat",
+    "template": "Réussite : l’objet reste où il est. Échec : le sort le déplace.",
+    "form": "descripteur",
+    "entryFromSource": true,
+    "source": {
+      "book": "livre-de-base",
+      "page": 243,
+      "note": "LDB 47 l.400"
+    }
+  },
+  {
     "id": "combat-coup-amorti",
     "type": "stakes",
     "label": "Coup amorti",

@@ -45,11 +45,11 @@ export function ouvrirParMoyen(get: Get, set: Set, cle: string, moyen: MoyenDOuv
     return get().enfoncerLaPorte({ label: t('contenant' in tenu ? 'verrou.leContenant' : 'verrou.laPorte'), doorBE: BE, doorB: B, heroIds: porteurs.filter((h) => !h.dead).map((h) => h.id), verrou: cle });
   }
   const { test } = garanti(aCrocheter(scene, tenu.p, cat), cle, 'serrure crochetée');
-  const { ou } = test;
+  const { ou, label, drCible, skill, difficulty } = test;
   const seul = moyen === 'dexterite' ? garanti(ou, cle, 'voie du non spécialiste')[0] : undefined;
   const effet: Extract<Effect, { type: 'extendedTest' }> = {
-    type: 'extendedTest', label: test.label, drCible: seul ? 0 : garanti(test.drCible, cle, 'DR de la serrure'),
-    ...(seul ? { characteristic: seul.characteristic, difficulty: seul.difficulty } : { skill: test.skill, difficulty: test.difficulty }),
+    type: 'extendedTest', label, drCible: seul ? 0 : garanti(drCible, cle, 'DR de la serrure'),
+    ...(seul ?? { skill, difficulty }),
   };
   ouvrirLeTestEtenduDuGroupe(get, effet, { ...(seul ? { tentativesMax: 1 } : {}), outcome: { kind: 'crochetage', meta: { cle, moyen } } });
 }

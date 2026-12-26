@@ -134,6 +134,8 @@ export interface TestResult {
   /** Le d100 jeté avant que l'Avantage ou le Désavantage ne l'inverse (`roll` en est l'issue), absent quand il n'a pas
    *  tourné : le rejeu d'une ligne en repart (`rejeuSansLaLigne`). CRB 024 l.50-54 */
   deNaturel?: number;
+  /** Le d100 écarté d'un Test jeté deux fois (`jeterLeD100`), absent d'un Test à un dé. VDM 07 l.422 */
+  deEcarte?: number;
   /** Le solde net des sources d'Avantage (positif) et de Désavantage (négatif) que la porte des jets a pris au jet NEUF,
    *  porteur distrait compris, absent à 0 : le rejeu d'une ligne le reprend sans relire le porteur. CRB 024 l.50-54 */
   soldeDAvantage?: number;
@@ -381,11 +383,12 @@ function sousLesPartsDuPorteur(jet: JetDeTest, cible: Cible): { cible: Cible; ra
  *  porteur (`LectureDuPorteur`), que l'observateur reçoit ; le dé naturel et le solde pris y restent (`deNaturel`,
  *  `soldeDAvantage`). Un dé déjà posé se relit par `evaluateTest`, qui n'observe rien. CRB 024 l.50-54 */
 export function jeterLeDe(
-  jet: JetDeTest, tire: number, cible: Cible, base: number | undefined = undefined, policy: TestPolicy | undefined = undefined, cat: Catalogue = catalogueDuProcessus(),
+  jet: JetDeTest, tire: number | DeJete, cible: Cible, base: number | undefined = undefined, policy: TestPolicy | undefined = undefined, cat: Catalogue = catalogueDuProcessus(),
 ): TestResult {
   const impose = deImpose && jet.porteur === deImpose.porteur ? deImpose.de : undefined;
-  const roll = impose ?? tire;
-  return sousLaRelanceAuDe(jet, jugerLeDe(jet, roll, cible, base, policy, cat, impose !== undefined), (de, meme) => jugerLeDe(jet, de, meme, base, policy, cat));
+  const de = typeof tire === 'number' ? { roll: tire } : tire;
+  const rendu = jugerLeDe(jet, impose ?? de.roll, cible, base, policy, cat, impose !== undefined);
+  return sousLaRelanceAuDe(jet, impose === undefined && de.ecarte !== undefined ? { ...rendu, deEcarte: de.ecarte } : rendu, (relance, meme) => jugerLeDe(jet, relance, meme, base, policy, cat));
 }
 
 /** La `cible` de `jet` avec les sources de la portée de son porteur (`avecLaSourceDuPorteur`). */
@@ -481,14 +484,17 @@ export function relireContre(t: JetPose, cible: Cible, base: number, cat: Catalo
   };
 }
 
+/** Le d100 gardé d'un Test neuf, et celui qu'il écarte quand il se jette deux fois. VDM 07 l.422 */
+export interface DeJete { readonly roll: number; readonly ecarte?: number }
+
 /** Le d100 à juger pour `jet` contre `cible` : un dé, ou le moins bon de deux quand son porteur le jette deux fois
  *  (`LectureDuPorteur`). LDB 12 l.7-13 ; VDM 07 l.422 */
-export function jeterLeD100(jet: JetDeTest, cible: Cible, rng: RNG, cat: Catalogue = catalogueDuProcessus()): number {
+export function jeterLeD100(jet: JetDeTest, cible: Cible, rng: RNG, cat: Catalogue = catalogueDuProcessus()): DeJete {
   const premier = d100(rng);
-  if (!lecture?.(jet, cible).deuxJets) return premier;
+  if (!lecture?.(jet, cible).deuxJets) return { roll: premier };
   const second = d100(rng);
   const rang = (r: number): number => rangDeLIssue(evaluateTest(r, cible, undefined, undefined, cat));
-  return rang(second) < rang(premier) ? second : premier;
+  return rang(second) < rang(premier) ? { roll: second, ecarte: premier } : { roll: premier, ecarte: second };
 }
 
 /** Le d100 jeté pour `jet` contre `cible` (LDB 12 l.7-13). */
@@ -718,7 +724,7 @@ export function cibleDe(p: CibleMesuree): Cible {
 /** Cible d'un jet telle que son constructeur l'a MESURÉE : la cible bornée, son écrêtage et ses composantes (DR comptés,
  *  combat, issue forcée) voyagent ENSEMBLE dans toute forme RANGÉE d'un jet — aucun stockage ne garde l'une sans
  *  l'autre. */
-export type CibleMesuree = Pick<TestResult, 'target' | 'clamped' | 'drComptes' | 'drDAvantage' | 'drDeSequelle' | 'drDeReussite' | 'echecImpose' | 'deNaturel' | 'soldeDAvantage' | 'combat' | 'sources' | 'plafondDR' | 'forcee' | 'secondeLecture'>;
+export type CibleMesuree = Pick<TestResult, 'target' | 'clamped' | 'drComptes' | 'drDAvantage' | 'drDeSequelle' | 'drDeReussite' | 'echecImpose' | 'deNaturel' | 'deEcarte' | 'soldeDAvantage' | 'combat' | 'sources' | 'plafondDR' | 'forcee' | 'secondeLecture'>;
 /** Projection UNIQUE de la cible mesurée d'un jet vers une forme rangée ou affichée ; ses composantes absentes à 0. */
 export function cibleMesuree(t: CibleMesuree): CibleMesuree {
   return {
@@ -730,6 +736,7 @@ export function cibleMesuree(t: CibleMesuree): CibleMesuree {
     ...(t.echecImpose ? { echecImpose: true as const } : {}),
     ...(t.drDAvantage ? { drDAvantage: t.drDAvantage } : {}),
     ...(t.deNaturel ? { deNaturel: t.deNaturel } : {}),
+    ...(t.deEcarte ? { deEcarte: t.deEcarte } : {}),
     ...(t.soldeDAvantage ? { soldeDAvantage: t.soldeDAvantage } : {}),
     ...(t.combat ? { combat: true as const } : {}),
     ...(t.sources?.length ? { sources: t.sources } : {}),
@@ -740,7 +747,7 @@ export function cibleMesuree(t: CibleMesuree): CibleMesuree {
 }
 
 const COMPOSANTES_MESUREES: readonly string[] = Object.keys({
-  target: true, clamped: true, drComptes: true, drDAvantage: true, drDeSequelle: true, drDeReussite: true, echecImpose: true, deNaturel: true, soldeDAvantage: true, combat: true, sources: true, plafondDR: true, forcee: true, secondeLecture: true,
+  target: true, clamped: true, drComptes: true, drDAvantage: true, drDeSequelle: true, drDeReussite: true, echecImpose: true, deNaturel: true, deEcarte: true, soldeDAvantage: true, combat: true, sources: true, plafondDR: true, forcee: true, secondeLecture: true,
 } satisfies Record<keyof CibleMesuree, true>);
 /** `porteur` sans la cible mesurée du jet qu'il range : le jet qui le remplace n'en garde aucune composante. */
 export const sansCibleMesuree = <T extends object>(porteur: T): Omit<T, keyof CibleMesuree> =>
@@ -1043,7 +1050,7 @@ function clamp(v: number, policy: TestPolicy): number {
  *  de la laisser à `rollTest`. Un site qui bornait à la main (`Math.min(99, …)`) perdait l'info. */
 export function clampTarget(
   cible: Cible, policy: TestPolicy | undefined = undefined, cat: Catalogue = catalogueDuProcessus(),
-): Omit<CibleMesuree, 'forcee' | 'drDAvantage' | 'drDeSequelle' | 'echecImpose' | 'deNaturel' | 'soldeDAvantage'> {
+): Omit<CibleMesuree, 'forcee' | 'drDAvantage' | 'drDeSequelle' | 'echecImpose' | 'deNaturel' | 'deEcarte' | 'soldeDAvantage'> {
   const target = clamp(cible.valeur, policy ?? getTestPolicy(cat));
   return {
     target,

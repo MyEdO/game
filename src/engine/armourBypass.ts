@@ -114,13 +114,16 @@ export const metalAPAt = (c: Combatant, loc: HitLocation, cat: Catalogue = catal
 export const nonMetalTypedAPAt = (c: Combatant, loc: HitLocation, cat: Catalogue = catalogueDuProcessus()): number =>
   typedAPAt(c, loc, (m) => m !== 'metal', cat);
 
-/** Les effets actifs dont les PA valent contre `attaque` : ceux de tout type, et ceux réservés à ce type (`apContre`).
- *  LDB 48 l.134 */
-export const effetsDArmureContre = (c: Pick<Combatant, 'activeEffects'>, attaque: Weapon['type'] | undefined): ActiveEffect[] =>
-  effetsAgissants(c).filter((e) => e.apContre === undefined || e.apContre === attaque);
+/** Ce que l'armure lit de l'arme dont elle mitige le coup. */
+export type ArmeMitigee = Pick<Weapon, 'type' | 'matiere'>;
+
+/** Les effets actifs dont les PA valent contre `attaque` : ceux de tout type, et ceux réservés à son type ou à sa matière (`apContre`).
+ *  LDB 48 l.134 ; CRB 071 l.229 */
+export const effetsDArmureContre = (c: Pick<Combatant, 'activeEffects'>, attaque: ArmeMitigee | undefined): ActiveEffect[] =>
+  effetsAgissants(c).filter(({ apContre: v }) => !v || (!!attaque && (v.type ?? attaque.type) === attaque.type && (v.matiere ?? attaque.matiere) === attaque.matiere));
 
 /** PA magiques portés par les effets actifs `apAll` qui valent contre `attaque`. */
-const magicAPOf = (c: Combatant, attaque: Weapon['type'] | undefined): number =>
+const magicAPOf = (c: Combatant, attaque: ArmeMitigee | undefined): number =>
   Math.max(0, effetsDArmureContre(c, attaque).reduce((s, e) => s + (e.apAll ?? 0), 0));
 
 /** Les PA que `bypass` ignore, en clair : un nombre, ou une matière. */
@@ -146,7 +149,7 @@ export function bypassedAP(
   bypass: ArmourBypass | undefined,
   totalAP: number,
   cat: Catalogue = catalogueDuProcessus(),
-  attaque?: Weapon['type'],
+  attaque?: ArmeMitigee,
   paMagiquesDuCoup = 0,
 ): number {
   if (!bypass || totalAP <= 0) return 0;

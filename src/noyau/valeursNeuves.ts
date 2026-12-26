@@ -131,6 +131,9 @@ export function formulaForShape(s: FormulaShape, current: FormuleAuPeche | undef
   }
 }
 
+/** Le Test neuf qu'une op éprouve sur `quoi`. */
+const testNeuf = (quoi: { skill: { id: string } } | { characteristic: string }) => ({ ...quoi, difficulty: 'intermediaire' });
+
 /**
  * Terrain d'ÉLECTION proposé par défaut à une op `offTerrainMod` : le PREMIER terrain non franchissable
  * à pied parmi les ÉLECTIFS (`noyau/monde/terrain › terrainsElectifs`), dans l'ordre authoré. Un défaut
@@ -238,7 +241,7 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'aura': return { op: 'aura', rangeChar: 'force-mentale', passive: [] };
     case 'inapercu': return { op: 'inapercu', forme: 'invisible' };
     case 'regardDepuis': return { op: 'regardDepuis', corps: 'lanceur' };
-    case 'sensDeLaMagie': return { op: 'sensDeLaMagie', champs: ['magie'], test: { characteristic: 'initiative', difficulty: 'intermediaire' } };
+    case 'sensDeLaMagie': return { op: 'sensDeLaMagie', champs: ['magie'], test: testNeuf({ characteristic: 'initiative' }) };
     case 'percer': return { op: 'percer', quoi: ['invisible'] };
     case 'tempsSuspendu': return { op: 'tempsSuspendu' };
     case 'revele': return { op: 'revele' };
@@ -381,7 +384,7 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'ralentitLAssaut': return { op: 'ralentitLAssaut', metres: 4 };
     case 'invisibleJusquAuTir': return { op: 'invisibleJusquAuTir' };
     case 'testInterdit': return { op: 'testInterdit', skill: { id: '' } };
-    case 'testAvantLePeche': return { op: 'testAvantLePeche', test: { skill: { id: '' }, difficulty: 'intermediaire' } };
+    case 'testAvantLePeche': return { op: 'testAvantLePeche', test: testNeuf({ skill: { id: '' } }) };
     case 'demasquerLeFaux': return { op: 'demasquerLeFaux' };
     case 'chatieLesProfanateurs': return { op: 'chatieLesProfanateurs', etat: { id: '' }, domaine: { id: '' } };
     case 'skillMod': return { op: 'skillMod', skill: { id: '' }, mod: -10 };

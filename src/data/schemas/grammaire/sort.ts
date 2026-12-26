@@ -67,6 +67,8 @@ export const spellTargetSchema = z.discriminatedUnion('kind', [
     largeur: formuleSansTirageSchema.optional(),
     anchor: z.literal('target').optional(),
     excludesCaster: z.boolean().optional(),
+    /** Sans adversaire dans la zone, elle frappe le lanceur seul. CRB 067 l.350 */
+    lanceurSansEnnemi: z.literal(true).optional(),
     /** VDM 06 l.268-270 */
     morts: z.literal(true).optional(),
     /** Elle touche aussi les Inconscients. VDM 06 l.304 */
@@ -93,6 +95,7 @@ export const spellTargetSchema = z.discriminatedUnion('kind', [
     largeur: { label: 'Largeur en mètres' },
     anchor: { label: 'Ancre sur la cible' },
     excludesCaster: { label: 'Lanceur exclu' },
+    lanceurSansEnnemi: { label: 'Frappe le lanceur, sans ennemi dans la zone' },
     morts: { label: 'Vise aussi un cadavre' },
     inconscients: { label: 'Touche aussi les Inconscients' },
     affects: { label: 'Cibles affectées' },
@@ -252,7 +255,7 @@ const ajoutsDOptionSchema = nommerChamps(z.strictObject({
   cibles: formuleSansTirageSchema.optional(),
   duree: formuleSansTirageSchema.optional(),
   /** Les mètres du mur que le sort pose. VDM 04 l.359 ; LDB 47 l.471 */
-  longueurM: formuleSansTirageSchema.optional(),
+  lengthMeters: formuleSansTirageSchema.optional(),
   largeurM: formuleSansTirageSchema.optional(),
   hauteurM: formuleSansTirageSchema.optional(),
 }).superRefine((v, ctx) => {
@@ -261,7 +264,7 @@ const ajoutsDOptionSchema = nommerChamps(z.strictObject({
   zone: { label: 'Mètres de Zone d’Effet' },
   cibles: { label: 'Cibles' },
   duree: { label: 'Durée', hint: 'Dans l’unité de la Durée du sort' },
-  longueurM: { label: 'Longueur du mur (m)' },
+  lengthMeters: { label: 'Longueur du mur (m)' },
   largeurM: { label: 'Largeur du mur (m)' },
   hauteurM: { label: 'Hauteur du mur (m)' },
 });

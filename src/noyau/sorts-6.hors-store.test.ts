@@ -388,9 +388,9 @@ describe('Ulric et Verena', () => {
     expect(hasCondition(lu(b, 'e'), 'inconscient')).toBe(false);
     expect(frappe()).toEqual([1, 0, 0]);
   });
-  it.each([['4e', 1, true], ['4e', 60, false], ['5e', 1, true], ['5e', 60, false]] as const)('La Vérité éclatera, %s, Force Mentale %i : la cible répond %s', (c, fm, dit) => {
+  it.each([['4e', 1, 0, true], ['4e', 200, 0, false], ['4e', 200, 19, true], ['5e', 1, 0, true], ['5e', 200, 0, false], ['5e', 200, 19, true]] as const)('La Vérité éclatera, %s, Force Mentale %i contre une Prière à %i DR : la cible répond %s', (c, fm, dr, dit) => {
     const b = ouvrir(c, [mage({ characteristics: { sociabilite: 90 } as never }), pion('e', 'ennemi', 6, { characteristics: { 'force-mentale': fm } as never }), loin()]);
-    lancer(b, 'la-verite-eclatera', { sur: ['e'] });
+    lancer(b, 'la-verite-eclatera', { sur: ['e'], dr });
     expect(/Le sort ne révèle rien de neuf/.test(dites(b))).toBe(dit);
   });
   it.each(COEURS)('Verena est mon témoin : dire la vérité convainc toujours, rien d’autre (%s)', (c) => {

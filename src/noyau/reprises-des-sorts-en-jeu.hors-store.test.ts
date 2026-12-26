@@ -217,6 +217,19 @@ describe('l’attaque du joueur', () => {
     expect([s().pendingAttack!.result!.hit, relance()]).toEqual([true, 'jetReussi']);
   });
 
+  const montres = () => { const j = fenetreDAttaque(s())!.jet!; return 'd' in j ? [j.d.roll, j.d.deEcarte] : null; };
+
+  it.each([[20, 90], [90, 20]])('jetée %i puis %i sous `deuxJets`, elle garde le plus haut dé et porte l’autre (VDM 07 l.422)', (premier, second) => {
+    poser('h1', { op: 'deuxJets', skills: [{ id: 'corps-a-corps' }] });
+    attaquer(premier, second);
+    expect(montres()).toEqual([90, 20]);
+  });
+
+  it('jetée sans `deuxJets`, elle n’en porte aucun', () => {
+    attaquer(20, 90);
+    expect(montres()).toEqual([20, undefined]);
+  });
+
   it('un bonus au choix joué sur une attaque annulée reste à son porteur (PDTC 27 l.363)', () => {
     poser('h1', { op: 'testMod', amount: 20, characteristic: 'capacite-de-combat', usage: 'auChoix' });
     banc.setState({ pendingAttack: { attackerId: 'h1', targetId: e1, location: null, result: null } });

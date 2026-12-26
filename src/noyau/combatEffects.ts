@@ -1824,7 +1824,7 @@ export const genreDeCible = (on: EffectOp['on']): string | undefined => (typeof 
 export const CIBLES_PAR_RACINE = {
   scene: CIBLES_D_EFFET_DE_SCENE,
   sort: [{ on: 'target', label: 'La cible' }, { on: 'caster', label: 'Le lanceur' }, { on: 'ciblesDuSort', label: libelleDeValeur(cibleDeFeuilleSchema, 'ciblesDuSort') }, { on: 'navire', label: libelleDeValeur(cibleDeFeuilleSchema, 'navire') }],
-  declenche: [{ on: 'target', label: 'La cible du déclencheur' }, { on: 'caster', label: 'Le porteur' }, { on: 'groupe', label: 'La compagnie du porteur' }, { on: 'compagnonsTemoins', label: libelleDeValeur(cibleDeFeuilleSchema, 'compagnonsTemoins') }],
+  declenche: [{ on: 'target', label: 'La cible du déclencheur' }, { on: 'caster', label: 'Le porteur' }, { on: 'groupe', label: 'La compagnie du porteur' }, { on: 'compagnonsTemoins', label: libelleDeValeur(cibleDeFeuilleSchema, 'compagnonsTemoins') }, { on: 'navire', label: libelleDeValeur(cibleDeFeuilleSchema, 'navire') }],
   critique: [{ on: 'target', label: 'La victime' }],
   maladie: [{ on: 'target', label: 'Le malade' }],
   consommable: [{ on: 'target', label: 'Le buveur' }],
@@ -2583,7 +2583,7 @@ export function avantLePeche(acte: Flow, auteur: Combatant | undefined, lui: 'he
   const garde = auteur && opsDuPorteur(auteur, 'testAvantLePeche', cat)[0];
   if (!garde || !effetDePeche(acte)) return acte;
   const honte = opsDeLaHonte(garde, enCombat);
-  return testFlow({ ...garde.test, noSupport: true, ...(lui === 'caster' ? { jeteur: 'auteur' as const } : {}), label: t('step.testAvantLePeche') }, acte,
+  return testFlow({ ...garde.test, noSupport: true, ...(lui === 'caster' ? { jeteur: 'auteur' as const } : {}), label: t('step.testAvantLePeche'), stake: combatStakeRef('combat-commandement', undefined, cat) }, acte,
     honte.length ? { kind: 'effet', effet: { type: 'ops', on: lui, ops: honte } } : EMPTY_FLOW);
 }
 
