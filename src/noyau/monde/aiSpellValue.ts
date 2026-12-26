@@ -22,7 +22,6 @@ import {
   type LigneDeSource,
   type Difficulty,
 } from '../../engine/types';
-import type { RefDesignee } from '../../data/schemas/grammaire/ref';
 import { bonus, effectiveChar, forceDuPorteur } from '../../engine/characteristics';
 import { armourPhysiqueAt, bypassedAP, type ArmourBypass } from '../../engine/armourBypass';
 import {
@@ -45,7 +44,7 @@ import {
   esquiveSeule,
   isHelplessTarget,
 } from '../../engine/combat';
-import { talentDamageBonus } from '../../engine/combatFeatures/dispatch';
+import { couvreLeDesengagement, talentDamageBonus, transmetLElanAuRang } from '../../engine/combatFeatures/dispatch';
 import { armeSousLaConsequence, effectiveWeapon, effectiveWeaponDamage, supplementDeLaFrappe } from '../../engine/weaponDamage';
 import {
   castLandProbability,
@@ -59,7 +58,7 @@ import {
 import { garanti } from '../../lib/garanti';
 import { maxBy } from '../../engine/pick';
 import { overcastSourceOf } from '../../engine/overcast';
-import { modulationDeLaFiche, type JetDUneFiche } from '../../engine/apportsDeLaFiche';
+import { modulationDeLaFiche } from '../../engine/apportsDeLaFiche';
 import {
   formulaExpectation,
   opSansObjet,
@@ -95,6 +94,7 @@ import {
   type ModulationDuJet,
   cibleDuTest,
   bumpSL,
+  contexteDuJet,
   evaluateTest,
   type TestResult,
 } from '../../engine/tests';
@@ -120,7 +120,6 @@ import {
   lierLesTirages,
   walkFlow,
   type BrancheOuverte,
-  type FlowTest,
   type NoeudABranches,
   spellOpsVisees,
   type ConditionCtx,
@@ -143,6 +142,7 @@ import {
   projectileFrappe,
 } from '../combat/flowEval';
 import type { faitsDuLieu } from '../faitsDuLieu';
+import { designeGaranti } from '../ligneDeJet';
 import {
   detruireLObjetVise,
   objetViseDOffice,
@@ -153,8 +153,8 @@ import {
 } from '../../engine/items';
 import { detruitSonObjet, objetsDuSort } from '../../engine/objetsDuSort';
 import { memoParIdentite } from '../../lib/memoParIdentite';
-import { jeteurDuTest, resoudreFlowTest } from '../../engine/decisionDuTest';
-import { chanceInterdite, contexteDesEtats, effectiveSkillCharKey, rawCombatTestBase, testValue } from '../../engine/skills';
+import { contexteDeQuiSOppose, jeteurDuTest, resoudreFlowTest } from '../../engine/decisionDuTest';
+import { chanceInterdite, contexteDesEtats, rawCombatTestBase, skillBaseValue, type SujetContextualise } from '../../engine/skills';
 import { valeurDeLaReserve } from '../../engine/talentEffects';
 import { elanDe, poserLElan } from '../../engine/elan';
 import { determinationDe } from '../../engine/talentEffects';
@@ -182,12 +182,12 @@ import { apercoit } from '../../engine/perception';
 import { attackHasKeyword, incomingDamageNullified } from '../../engine/mitigation';
 import { PSY } from '../../engine/psych/registry';
 import {
+  CALME,
   effectivePsychTraits,
   fearSourceFor,
   isFrenzied,
   isFrenzyCapable,
   isPsychImmune,
-  psychTest,
   sansPeurVs,
   sourceCombattant,
   vise,
@@ -195,19 +195,22 @@ import {
 import { attackDRAdjust, estMagique, parryDRAdjust, qualityDamageStep, vsDefenseDRAdjust, weaponPassiveOps } from '../../engine/qualities/dispatch';
 import { immunityTypes, traitSeesInDark, wardSaves } from '../../engine/traits/dispatch';
 import { applyActiveEffect } from '../../engine/effetsActifs';
-import { effectivelyHostile } from '../../engine/relations';
+import { campOf, effectivelyHostile } from '../../engine/relations';
 import { RefIrresoluble, spawnEnemy } from './spawn';
 import { sourceSansDe } from '../rollSeam';
 import { effectSourcesOf, type TriggerSource } from '../triggeredEffects';
 import {
   auraPosee,
   effetsDuRound,
-  incante,
   manqueDe,
   MESURE_DES_OPS,
   nullifieUnType,
   POIDS_DE_LINCANTATION,
+  PART_DUNE_GARDE,
   POIDS_DU_MOUVEMENT,
+  testDePsy,
+  testsDuCombat,
+  type TestAJauger,
   tireAuRound,
   VALEUR_DUN_TEST,
   voirDansLeNoir,
@@ -215,6 +218,7 @@ import {
   type Mesurage,
 } from './mesureDesOps';
 import { aurasDeLActeur } from './auras';
+import { chefDeGuerreDe, COMMANDEMENT } from './commandTeam';
 import { effectiveMovement, mouvementDeVol } from '../../engine/encumbrance';
 import { METRES_PAR_POINT } from '../../engine/movement';
 import { surFichesFigees } from '../../engine/fichesFigees';
@@ -712,38 +716,28 @@ function malDeLaPeur(c: Combatant, source: Combatant, rounds: number, ctx: OpEva
   const s = sourceCombattant(source);
   const subie = fearSourceFor(c, s, undefined, cat);
   if (!subie) return 0;
-  const test = sansPeurVs(c, s, cat) ? psychTest(subie.kind, true, cat) : undefined;
+  const test = sansPeurVs(c, s, cat) ? testDePsy(subie.kind, true, source, cat) : undefined;
   return (test ? 1 - chanceDuTest(test, c, source, test.difficulty, cat) : 1)
     * Math.max(0, -bienfaitDesOps(source, c, [{ op: 'beginPsych', type: { id: subie.kind }, indice: subie.indice, sourceId: source.id }], { ...ctx, passifs: undefined, touche: undefined, horizon: rounds }));
 }
 
-/** Un Test qu'un combat impose, ou qu'un geste y ouvre. */
-type TestDuCombat = { skill: RefDesignee; difficulty: Difficulty } & Pick<JetDUneFiche, 'contexte' | 'psych' | 'menace'>;
-/** Ceux de `c` face à `adverse` : la Peur, la Résistance, la dissipation entre lanceurs, l'Intimidation et le
- *  Commandement. */
-function testsDuCombat(c: Combatant, adverse: Combatant, cat: Catalogue): TestDuCombat[] {
-  const magicien = incante(adverse);
-  const peur: TestDuCombat = { ...psychTest(PSY.peur, sansPeurVs(c, sourceCombattant(adverse), cat), cat), contexte: 'psych', psych: PSY.peur };
-  const resistance: TestDuCombat = { skill: { id: 'resistance' }, difficulty: 'intermediaire', menace: magicien ? 'magie' : undefined };
-  const dissipation: TestDuCombat = { skill: { id: 'langue', spec: 'magick' }, difficulty: 'intermediaire', contexte: 'dissipation' };
-  return [peur, resistance, ...(magicien && incante(c) ? [dissipation] : []),
-    ...['intimidation', 'commandement'].map((id): TestDuCombat => ({ skill: { id }, difficulty: 'intermediaire' }))];
-}
+/** Ce que valent pour `c` les Tests d'un combat face à `adverse` (`testsDuCombat`), à la part des combats qui les demandent. */
+const valeurDesTests = (c: Combatant, adverse: Combatant, cat: Catalogue): number =>
+  testsDuCombat(c, adverse, cat).reduce((n, test) => n + VALEUR_DUN_TEST * (test.psych && isPsychImmune(c, undefined, cat) ? 1 : aisance(testAttendu(c, test, test.difficulty, cat))), 0);
 
-/** Ce que valent pour `c` les Tests d'un combat face à `adverse` (`testsDuCombat`), à la part des combats qui les demandent et à la
- *  mesure de sa valeur, chaque DR et chaque Avantage au jet que sa fiche y apporte comptés pour dix points. */
-function valeurDesTests(c: Combatant, adverse: Combatant, cat: Catalogue): number {
-  const policy = getTestPolicy(cat);
-  const vsGroups = groupesDe(adverse, cat);
-  return testsDuCombat(c, adverse, cat).reduce((n, lu) => {
-    const test = { ...lu, vsGroups, psychGroups: vsGroups };
-    const etats = { ...contexteDesEtats(c, test, undefined, cat), skill: test.skill.id };
-    const cible = cibleDuTest(rawCombatTestBase(c, test, undefined, cat) + combatTestPenalty(c, etats, cat), test.difficulty, 0, policy, sommeDesModificateursDR(drDesEffets(c, etats, cat)));
-    const apports = modulationDeLaFiche(c, { teste: { skill: test.skill }, contexte: test.contexte, psych: test.psych, menace: test.menace, vsGroups }, cible, cat);
-    const reussite = test.psych && isPsychImmune(c, undefined, cat) ? 1
-      : apports ? cible.valeur / 100 + (cible.dr + apports.dr + (apports.reussite ?? 0) + apports.solde) / 10 : 0;
-    return n + VALEUR_DUN_TEST * reussite;
-  }, 0);
+/** Ce que `c` apporte par Round aux siens face à `adverse` : le DR ou la valeur que leur prête son Chef de guerre, la retraite
+ *  qu'il leur couvre et l'élan qu'il leur transmet. LDB 10 l.1085 ; CRB 021 l.228, l.720 */
+function apportAuxSiens(c: Combatant, adverse: Combatant, { combatants = [], lieu }: OpEvalCtx, cat: Catalogue): number {
+  const parLeNiveau = chefDeGuerreDe(c, cat, 'niveauAuDR'), parLaValeur = chefDeGuerreDe(c, cat, 'resiste');
+  const [couvre, transmet] = [couvreLeDesengagement(c, cat), transmetLElanAuRang(c, cat)];
+  if (!parLeNiveau && !parLaValeur && !couvre && !transmet) return 0;
+  const siens = combatants.filter((a) => a.id !== c.id && campOf(a) === campOf(c) && !isOutOfAction(a, cat));
+  const leMieux = (gain: (a: Combatant) => number): number => Math.max(0, ...siens.map((a) => finite(gain(a))));
+  const pousse = (a: Combatant): Combatant => { const apres = structuredClone(a); poserLElan(apres, elanDe(a) + 1); return apres; };
+  return VALEUR_DUN_TEST * siens.length * (parLeNiveau?.niveau ?? 0) / 10
+    + (parLaValeur ? VALEUR_DUN_TEST * leMieux((a) => skillBaseValue(c, COMMANDEMENT, cat) - skillBaseValue(a, CALME, cat)) / 100 : 0)
+    + (couvre ? PART_DUNE_GARDE * leMieux((a) => meilleurCoup(adverse, a, cat, { lieu })) : 0)
+    + (transmet ? PART_DUNE_GARDE * leMieux((a) => meilleurCoup(pousse(a), adverse, cat, { lieu }) - meilleurCoup(a, adverse, cat, { lieu })) : 0);
 }
 
 const cleDuTraitPsy = ({ type, cible }: ReturnType<typeof effectivePsychTraits>[number]): string => JSON.stringify([type, cible]);
@@ -754,7 +748,7 @@ function eveilDesTraitsPsy(c: Combatant, connus: ReadonlySet<string>, adverse: C
   return effectivePsychTraits(c, cat).reduce((n, t) => {
     const { type, cible } = t;
     if (!cible || connus.has(cleDuTraitPsy(t)) || !vise(cible, sourceCombattant(adverse), 'appartenance', c, cat)) return n;
-    const test = psychTest(type, false, cat);
+    const test = testDePsy(type, false, adverse, cat);
     const eveille: Combatant = { ...c, psychState: [...c.psychState ?? [], { type, cible, active: true }] };
     return n + (1 - chanceDuTest(test, c, adverse, test.difficulty, cat)) * (forceEnCombat(eveille, adverse, ctx, cat) - force);
   }, 0);
@@ -833,7 +827,9 @@ const apportDeLaCharge = (c: Combatant, adverse: Combatant, { lieu }: OpEvalCtx,
 
 /** `gainDeLaFiche` face à `adverse`. */
 function gainSousLesEffets(auteur: Combatant, sujet: Combatant, adverse: Combatant, effets: readonly { op: GameOp; rounds: number }[], ctx: OpEvalCtx, cat: Catalogue): number {
-  const avant = forceActuelle(sujet, adverse, ctx, cat);
+  // La touche reposerait l'État à chaque Round.
+  const auCoupNu = effets.some(({ op }) => op.op === 'condition') ? { ...ctx, coupNu: true as const } : ctx;
+  const avant = forceActuelle(sujet, adverse, auCoupNu, cat);
   const source: EffectSource | undefined = ctx.sourceSpellId ? { kind: 'sort', id: ctx.sourceSpellId } : undefined;
   const port = uneFoisParDecision([sujet], ['port'], ctx, () => portHorsDuCoup(sujet, cat));
   const peurs = (c: Combatant): { subie: string; inspiree: string } => {
@@ -853,10 +849,11 @@ function gainSousLesEffets(auteur: Combatant, sujet: Combatant, adverse: Combata
     if (ctx.passifs) applyActiveEffect(clone, { label: '', bonus: 0, duration: { scale: 'permanent' }, passive: encore as OpPassive[] }, [], cat);
     const duree = rounds - passes;
     total += surFichesFigees([clone], () => {
-      const apres = forceEnCombat(clone, adverse, ctx, cat);
+      const apres = forceEnCombat(clone, adverse, auCoupNu, cat);
       const porte = portHorsDuCoup(clone, cat);
       const redoutes = peurs(clone);
-      return duree * (apres - avant + eveilDesTraitsPsy(clone, traitsPsy, adverse, apres, ctx, cat) - eveilDesTraitsPsy(sujet, traitsPsyDe(clone), adverse, avant, ctx, cat))
+      return duree * (apres - avant + eveilDesTraitsPsy(clone, traitsPsy, adverse, apres, auCoupNu, cat) - eveilDesTraitsPsy(sujet, traitsPsyDe(clone), adverse, avant, auCoupNu, cat)
+        + apportAuxSiens(clone, adverse, ctx, cat) - apportAuxSiens(sujet, adverse, ctx, cat))
         + (passes === 0 ? blessuresGagnees(clone, sujet, cat) + mesureDesTests(clone) - tests
           + (encore.some(({ op }) => op === 'grantTalent') ? apportDeLaCharge(clone, adverse, ctx, cat) - apportDeLaCharge(sujet, adverse, ctx, cat) : 0) : 0)
         + acquisDe(clone, porte, port, auteur, duree, ctx) - acquisDe(sujet, port, porte, auteur, duree, ctx)
@@ -973,18 +970,34 @@ export const chanceDeLOppose = (attaque: number, defense: number): number =>
 const chanceAuContact = (auteur: Combatant, cible: Combatant, cat: Catalogue): number =>
   chanceDeLOppose(effectiveChar(auteur, 'capacite-de-combat', cat), Math.max(effectiveChar(cible, 'capacite-de-combat', cat), effectiveChar(cible, 'agilite', cat)));
 
-/** La chance que le Test `ft` de `jeteur`, sous l'auteur du Flow, soit réussi : au DR exigé (`probabiliteDeReussite`), ou, opposé
- *  à l'auteur, approchée (`chanceDeLOppose`). */
-export function chanceDuTest(ft: FlowTest, jeteur: Combatant, auteur: Combatant, difficulty: Difficulty, cat: Catalogue): number {
+/** Le Test `sujet` de `c` à `difficulty`, tel que son jet le lit : sa cible, ses États, ses effets et `plus` compris, et ce que sa
+ *  fiche y apporte (`modulationDeLaFiche`, `null` si elle l'impose raté). */
+function testAttendu(c: Combatant, sujet: SujetContextualise, difficulty: Difficulty, cat: Catalogue, plus: { points?: number; dr?: number } = {}): { cible: Cible; modulation: ModulationDuJet | null } {
+  const teste = designeGaranti(sujet, c.id);
+  const etats = { ...contexteDesEtats(c, sujet, undefined, cat), skill: sujet.skill?.id };
+  const cible = cibleDuTest(rawCombatTestBase(c, sujet, undefined, cat), difficulty, combatTestPenalty(c, etats, cat) + (plus.points ?? 0), getTestPolicy(cat), sommeDesModificateursDR(drDesEffets(c, etats, cat)) + (plus.dr ?? 0));
+  return { cible, modulation: modulationDeLaFiche(c, { teste, ...contexteDuJet(sujet) }, cible, cat) };
+}
+
+/** L'aisance d'un Test attendu, en part de réussite, chaque DR et chaque Avantage au jet comptés pour dix points ; aucune à celui
+ *  que la fiche impose raté. */
+const aisance = ({ cible, modulation }: ReturnType<typeof testAttendu>): number =>
+  (modulation ? cible.valeur / 100 + (cible.dr + modulation.dr + (modulation.reussite ?? 0) + modulation.solde) / 10 : 0);
+
+/** La chance que le Test `ft` de `jeteur`, sous l'auteur du Flow, soit réussi (`testAttendu`) : au DR exigé
+ *  (`probabiliteDeReussite`), ou, opposé à l'auteur, approchée (`chanceDeLOppose`). */
+export function chanceDuTest(ft: TestAJauger, jeteur: Combatant, auteur: Combatant, difficulty: Difficulty, cat: Catalogue): number {
   if (ft.opposed) {
     const { attacker, attackerSkill, attackerSL } = ft.opposed;
-    const accorde = attackerSL === undefined ? 0 : 10 * valeurAuDR(attackerSL, auteur, drsMedians(cat), cat);
-    return chanceDeLOppose(testValue(jeteur, ft, undefined, cat), testValue(auteur, { characteristic: attacker, skill: attackerSkill }, undefined, cat) + accorde);
+    const contre = { characteristic: attacker, skill: attackerSkill };
+    const accorde = attackerSL === undefined ? 0 : valeurAuDR(attackerSL, auteur, drsMedians(cat), cat);
+    const face = (c: Combatant, sujet: SujetContextualise, autre: SujetContextualise, dr?: number): number =>
+      100 * aisance(testAttendu(c, { ...sujet, contexte: sujet.contexte ?? contexteDeQuiSOppose(autre, cat).contexte ?? 'oppose' }, difficulty, cat, { dr }));
+    return chanceDeLOppose(face(jeteur, ft, contre), face(auteur, contre, ft, accorde));
   }
-  const penalite = combatTestPenalty(jeteur, { characteristic: effectiveSkillCharKey(jeteur, ft, undefined, cat) }, cat) + elanDuTestDeCombat(jeteur, ft, cat).reduce((n, l) => n + l.value, 0);
   const accordes = (ft.bonusSL ?? []).filter(({ when }) => !when || evalCondition(when, combatConditionCtx(jeteur, { caster: auteur, catalogue: cat }), cat)).reduce((n, { dr }) => n + dr, 0);
-  const policy = getTestPolicy(cat);
-  return probabiliteDeReussite(cibleDuTest(rawCombatTestBase(jeteur, ft, undefined, cat), difficulty, penalite, policy, accordes), policy, cat, undefined, ft.requireSL ?? 0);
+  const { cible, modulation } = testAttendu(jeteur, ft, difficulty, cat, { points: elanDuTestDeCombat(jeteur, ft, cat).reduce((n, l) => n + l.value, 0), dr: accordes });
+  return modulation ? probabiliteDeReussite(cible, getTestPolicy(cat), cat, modulation, ft.requireSL ?? 0) : 0;
 }
 
 /** L'automate paie-t-il de la Chance d'`auteur` l'`option` d'un choix joué sur `cible` : il en a les `points`, et sa valeur

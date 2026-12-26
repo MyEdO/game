@@ -61,6 +61,7 @@ export const REGLES_DU_COMBAT: readonly Regle[] = [
   { type: 'reglesOptionnelles', id: 'combat-plafond-malus-difficulte', label: 'Plafond des malus de Difficulté', ref: 'LDB 14 l.95', group: 'Combat', kind: 'param', default: 30, min: 0, max: 100 },
   { type: 'reglesOptionnelles', id: 'combat-plafond-bonus-difficulte', label: 'Plafond des bonus de Difficulté', ref: 'LDB 14 l.95', group: 'Combat', kind: 'param', default: 60, min: 0, max: 100 },
   { type: 'reglesOptionnelles', id: 'combat-longueur-arme', label: 'Longueur d’arme', ref: 'LDB 62 l.172', group: 'Combat', kind: 'flag', default: false, coeur: '4e' },
+  { type: 'reglesOptionnelles', id: 'combat-charme', label: 'Charme en combat', ref: 'LDB 09 l.103', maison: 'fixture', group: 'Combat', kind: 'flag', default: true, coeur: '4e' },
   { type: 'reglesOptionnelles', id: 'encercle-seuil', label: 'Seuil de l’Encerclé', ref: 'CRB 036 l.195', maison: 'fixture', group: 'Combat', kind: 'param', default: 3, min: 2, max: 8, coeur: '5e' },
   { type: 'reglesOptionnelles', id: 'encercle-seuil-espace-clos', label: 'Seuil de l’Encerclé en espace clos', ref: 'CRB 036 l.195', maison: 'fixture', group: 'Combat', kind: 'param', default: 2, min: 1, max: 8, coeur: '5e' },
 ];

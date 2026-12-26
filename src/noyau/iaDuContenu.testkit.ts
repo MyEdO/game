@@ -178,6 +178,7 @@ function situationsSous(cat: Catalogue) {
     allieMort: (e) => [porteur(e), { ...blesse(allie(3, 6), 0), dead: true, deces: {} } as Combatant, adversaire(1, 10, 5)],
     allieEffraye: (e) => { const a = allie(3, 6); a.psychState = [{ type: PSY.peur, sourceId: 'adversaire-1', indice: 1, active: true }, { type: PSY.animosite, active: true }]; return [porteur(e), a, adversaire(1, 10, 5)]; },
     beteAuContact: (e) => auContact(porteur(e), { ...nomme(e, adversaire(1, 4, 5, BETE)), size: 'petite' }, allie(1, 7)),
+    animalAuContact: (e) => auContact(porteur(e), adversaire(1, 4, 5, { ...BETE, groups: ['animaux-domestiques'] }), allie(1, 7)),
     corrompuAuContact: (e) => auContact(porteur(e), adversaire(1, 4, 5, { corruption: 4 }), allie(1, 7)),
     lanceursAuContact: (e) => auContact(porteur(e), desarme(lanceur(adversaire(1, 4, 5), competences)), desarme(lanceur(allie(3, 6)))),
     porteurLanceur: (e) => [desarme(lanceur(porteur(e))), adversaire(1, 8, 5)],

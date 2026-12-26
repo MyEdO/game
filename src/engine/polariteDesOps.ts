@@ -202,9 +202,10 @@ function vecuDansLaZone(o: Extract<GameOp, { op: 'zone' }>): Flow[] {
   const retenu = o.barriere?.deuxSens ? surLui([{ op: 'restriction', gating: { movement: 'none' } }])[0] : undefined;
   const { si, test } = o.barriere ?? {};
   const arret: Flow | undefined = retenu && test ? { kind: 'test', test, reussite: EMPTY_FLOW, echec: retenu } : retenu;
-  const clarte: GameOp[] = typeof o.lumiere === 'object' ? [{ op: 'light', radiusM: o.lumiere.radiusMeters }] : [];
+  // Au lanceur, la clarté compte dans l'abri de sa zone (`abriDeLaZone`).
+  const clarte: Flow[] = typeof o.lumiere === 'object' ? [{ kind: 'si', condition: { kind: 'not', of: { kind: 'relation', who: 'target', is: 'soi' } }, alors: surLui([{ op: 'light', radiusM: o.lumiere.radiusMeters }])[0] }] : [];
   const etapes: Flow[] = [
-    ...surLui([...clarte, ...(o.passive ?? []), ...(o.passiveDesPris ?? [])]), ...(o.onCross ? [o.onCross] : []), ...(o.perRound ? [o.perRound] : []),
+    ...clarte, ...surLui([...(o.passive ?? []), ...(o.passiveDesPris ?? [])]), ...(o.onCross ? [o.onCross] : []), ...(o.perRound ? [o.perRound] : []),
     ...(arret ? [si ? { kind: 'si' as const, condition: si, alors: arret } : arret] : []),
   ];
   if (!etapes.length) return [];

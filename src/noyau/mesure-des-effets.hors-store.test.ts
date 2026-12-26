@@ -7,6 +7,8 @@ import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catal
 import { blessuresDeBase, combattantDeTest, type SurchargeDeCombattant } from '../engine/combattantDeTest.testkit';
 import { syncDerivedConditions } from '../engine/conditions';
 import { contractDisease } from '../engine/disease';
+import { regleDElanJoue } from '../engine/elan';
+import { sensibleAuCharme } from '../engine/influence';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { itemFromTrappingById, recomputeLoadout } from '../engine/items';
 import { applyOps, type GameOp } from '../engine/ops';
@@ -436,6 +438,64 @@ describe.each(['4e', '5e'] as const)('la mesure des effets, %s', (coeur) => {
     const charge: GameOp[] = [{ op: 'grantTalent', talent: { id: 'charge-berserk' }, enPlus: 1 }] as GameOp[];
     expect(surSoi(charge)).toBeGreaterThan(0);
     expect(surSoi(charge, { auteurEst: { engagedWith: ['adverse'] } })).toBeCloseTo(0);
+  });
+
+  it('la chance d’un Test lit ce que la fiche y apporte contre ce qui l’impose', () => {
+    const resiste: Flow = { kind: 'test', test: { skill: { id: 'resistance' }, difficulty: 'intermediaire', menace: 'magie' }, reussite: { kind: 'sequence', etapes: [] },
+      echec: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'wounds', amount: 6 }] } } } as unknown as Flow;
+    const contre = (menace?: string): number => {
+      const passive = [{ op: 'testMod', amount: -30, ...(menace ? { menace } : {}) }];
+      const { auteur, adverse, ctx } = face(coeur, menace ? { over: { activeEffects: [{ label: 'essai', bonus: 0, duration: { scale: 'rounds', left: 6 }, passive }] as unknown as Combatant['activeEffects'] } } : {});
+      return spellActionValue(auteur, { ...sortDe([]), effects: resiste } as unknown as SpellData, { kind: 'unit', subject: adverse }, ctx());
+    };
+    expect(contre('magie')).toBeGreaterThan(contre());
+    expect(contre('maladie')).toBeCloseTo(contre());
+  });
+
+  it('un chef de guerre vaut par les siens', () => {
+    const seigneur: GameOp[] = [{ op: 'grantTalent', talent: { id: 'seigneur-de-guerre' }, enPlus: 1 }] as GameOp[];
+    const avec = (siens: (a: Combatant) => Combatant[]): number => {
+      const { auteur, adverse, ctx } = face(coeur);
+      return spellActionValue(auteur, sortDe(seigneur), { kind: 'self' }, { ...ctx(), combatants: [auteur, adverse, ...siens(auteur)] });
+    };
+    const allie = (a: Combatant): Combatant => ({ ...structuredClone(a), id: 'allie', characteristics: { ...a.characteristics, 'force-mentale': 30 } });
+    expect(avec((a) => [allie(a)])).toBeGreaterThan(avec(() => []));
+    expect(avec((a) => [{ ...allie(a), dead: true }])).toBeCloseTo(avec(() => []));
+  });
+
+  it('un bonus à une influence vaut contre qui y est sensible', () => {
+    const a = (id: string): GameOp[] => [{ op: 'skillMod', skill: { id }, mod: 20 }] as GameOp[];
+    const cat = CATALOGUES[coeur];
+    const sensible = face(coeur);
+    expect(surSoi(a('charme')) > 0).toBe(sensibleAuCharme(sensible.auteur, sensible.adverse, cat));
+    expect(surSoi(a('charme'), { over: { groups: ['peau-verte'] } })).toBeCloseTo(0);
+    expect(surSoi(a('emprise-sur-les-animaux'), { over: { groups: ['animaux-domestiques'] } }) > 0).toBe(regleDElanJoue('empriseDuLDB', cat));
+    expect(surSoi(a('emprise-sur-les-animaux'))).toBeCloseTo(0);
+    const calme = (contexte: string): GameOp[] => [{ op: 'testMod', amount: 10, skills: [{ id: 'calme' }], contexte }] as GameOp[];
+    expect(surSoi(calme('influence'))).toBeGreaterThan(0);
+    expect(surSoi(calme('incantation'))).toBeCloseTo(0);
+  });
+
+  it('les ténèbres d’une zone abritent qui se bat au jour, et là seulement', () => {
+    const noircit = (nuit: boolean) => {
+      const { auteur, ctx } = face(coeur, { nuit });
+      const effects = { kind: 'effet', effet: { type: 'ops', on: 'caster', ops: [{ op: 'zone', shape: 'disc', radiusMeters: 5, lumiere: 'tenebres' }] } };
+      return spellActionValue(auteur, sortDansSaZone({ ...sortDe([]), effects } as unknown as SpellData), { kind: 'self' }, ctx());
+    };
+    expect(noircit(false)).toBeGreaterThan(0);
+    expect(noircit(true)).toBeCloseTo(0);
+  });
+
+  it('poser un État garde sa valeur quand le coup de l’auteur le pose aussi', () => {
+    const enFeu: GameOp[] = pose('en-flammes', 1);
+    const avec = (touche: GameOp[]): number => {
+      const { auteur, adverse, cat, ctx } = face(coeur);
+      applyOps(auteur, touche, { idNeuf: idsDeTest, catalogue: cat, caster: auteur, auteurId: auteur.id, onTempsDeMaladie: () => {}, onTestImpose: () => {} });
+      return spellActionValue(auteur, sortDe(enFeu), { kind: 'unit', subject: adverse }, ctx());
+    };
+    const allume: GameOp[] = [{ op: 'effetsDeclenches', effects: [{ trigger: 'onHit', on: 'victime', flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: enFeu } } }] }];
+    expect(avec(allume)).toBeCloseTo(avec([]));
+    expect(avec([])).toBeGreaterThan(0);
   });
 
   it('une décision ne refait pas une mesure, et n’en change aucune', () => {

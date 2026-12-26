@@ -53081,8 +53081,16 @@
       "kind": "self"
     },
     "target": {
-      "kind": "special",
-      "text": "ZdE (Bonus de Force Mentale) milles"
+      "kind": "area",
+      "span": "diameter",
+      "meters": {
+        "times": {
+          "of": {
+            "bonusOf": "force-mentale"
+          },
+          "factor": 1609
+        }
+      }
     },
     "duration": {
       "kind": "clock",
