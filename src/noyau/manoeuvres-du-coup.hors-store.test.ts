@@ -21,6 +21,8 @@ import { draineCascade } from './cascade.testkit';
 import { openAttackCascade } from './combatFlow';
 import { defenseAttendueDe, fenetreDAttaque } from './fenetreDAttaque';
 import { emptyScene } from './monde/scene';
+import { elementsDesGestes, type Choix } from '../hote/elements';
+import { fenetreADessiner } from '../hote/gestes';
 
 const COEURS = ['4e', '5e'] as const;
 type Coeur = (typeof COEURS)[number];
@@ -59,7 +61,12 @@ const lancer = (banc: Banc, ...des: number[]) => {
   return banc.getState().pendingAttack!.result!;
 };
 const resoudre = (banc: Banc): void => { banc.getState().jetValider('attaque'); draineCascade(banc.getState); };
-const offerte = (banc: Banc): string | null => fenetreDAttaque(banc.getState())!.manoeuvre?.libelle ?? null;
+/** La manœuvre que la fenêtre dessinée offre : son nom, et ce que dit son « oui ». */
+const surLEcran = (banc: Banc): [string, string | null] | null => {
+  const choix = elementsDesGestes(fenetreADessiner(banc.getState())!.gestes).find((e): e is Choix => e.type === 'choix' && e.id === 'jetRegler@attaque#manoeuvre');
+  return choix ? [choix.libelle, choix.valeurs[0].detail] : null;
+};
+const offerte = (banc: Banc): string | null => surLEcran(banc)?.[0] ?? null;
 
 beforeEach(() => { vi.restoreAllMocks(); });
 afterEach(() => { vi.restoreAllMocks(); });
@@ -82,6 +89,12 @@ describe.each(COEURS)('Le Tir parfait de Fanmaris au cœur %s (AA 12 l.9-18)', (
   it('offert à l’arc contre l’adversaire visé, jamais sans viser ni à l’épée', () => {
     const offre = (h: object) => { const banc = face(coeur, FANMARIS, h === VISE || !('weapons' in h) ? 6 : 1, h); attaquer(banc); return offerte(banc); };
     expect([offre(VISE), offre({ weapons: [ARC] }), offre({ ...VISE, weapons: [EPEE] })]).toEqual(['Tir parfait de Fanmaris', null, null]);
+  });
+
+  it('la fenêtre dit qu’elle ne sert qu’une fois', () => {
+    const banc = face(coeur, FANMARIS, 6, VISE);
+    attaquer(banc);
+    expect(surLEcran(banc)).toEqual(['Tir parfait de Fanmaris', 'Une seule fois dans l’aventure, après un Round à viser cet adversaire.']);
   });
 
   it('se tire à la cible ordinaire du tir, visée comprise', () => {
