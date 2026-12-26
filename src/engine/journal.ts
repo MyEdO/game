@@ -756,6 +756,7 @@ export type RaisonDuRefus =
   | { motif: 'composantTropCher'; sort: { id: string }; cout: Money }
   | { motif: 'composantRequis'; qui: NomDeDonnee; sort: { id: string } }
   | { motif: 'objetHorsDesHeros' | 'rienATransferer' | 'aucunPorteurColocalise' | 'quantiteNulle' | 'transfertNonRetenu' }
+  | { motif: 'enVenteAilleurs'; lieu: NomDeDonnee }
   | { motif: 'ciblePleine'; porteur: NomDeDonnee }
   | { motif: 'paiementEnObjetsRefuse'; objet: NomDeDonnee; n: number; stock: number }
   | { motif: 'horsDesAchatsDInterlude' | 'absentDesEtals' | 'panierVide' | 'panierFige' | 'rienAVendre' | 'repartitionSansMembre' | 'trocSansPrix'

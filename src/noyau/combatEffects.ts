@@ -3032,6 +3032,8 @@ const personneSemee = (cat: Catalogue): PersonneAEngager =>
 
 /** Un engagé l'est à gages. LDB 75 l.5 ; CRB 101 l.13 */
 const A_GAGES: OptionsDeRecrutement = { aGages: true };
+/** Le personnage de la scène s'engage à gages, ou sans eux (`sansGages`). PUR. MyEdO/game#7939 */
+const auxConditionsDe = ({ sansGages }: { sansGages?: true }): OptionsDeRecrutement => (sansGages ? {} : A_GAGES);
 
 /** Engage à gages, dans la compagnie `compagnie`, l'expert que connaît le héros `heroId`, sous l'id qu'il garde d'un
  *  engagement à l'autre (`ExpertConnu.engage`). LDB 75 l.5-7 ; CRB 101 l.13 */
@@ -3615,7 +3617,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
       if (personne !== 'expert' && 'entite' in personne) {
         const ent = s.scene?.entities.find((x) => x.id === personne.entite.id);
         const engagement = ent && engagementDuPersonnage(ent, cat);
-        return engagement ? refusDeRecruter(s, engagement, e.compagnie?.id, A_GAGES) : { motif: 'entiteAbsente', id: personne.entite.id };
+        return engagement ? refusDeRecruter(s, engagement, e.compagnie?.id, auxConditionsDe(personne)) : { motif: 'entiteAbsente', id: personne.entite.id };
       }
       if (personne !== 'expert') return refusDeRecruter(s, engagementDeLaPersonne(personne, cat), e.compagnie?.id, A_GAGES);
       const preneur = porteurId === undefined ? undefined : membreParId(s, porteurId);
@@ -3632,7 +3634,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
         const { id } = personne.entite;
         const engagement = engagementDuPersonnage(garanti(env.get().scene?.entities.find((x) => x.id === id), id, e.type), catalogue, personne.nom);
         const connus = new Set(env.get().party.map((h) => h.id));
-        if (!engagement || !recruterLeHeros(env.get, env.set, engagement, e.compagnie?.id, A_GAGES)) return;
+        if (!engagement || !recruterLeHeros(env.get, env.set, engagement, e.compagnie?.id, auxConditionsDe(personne))) return;
         removeEntity(env.get, env.set, id);
         // La personne engagée finit sa conversation sous l'identité du héros qu'elle est devenue.
         const [heros] = env.get().party.filter((h) => !connus.has(h.id));

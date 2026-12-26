@@ -134,7 +134,7 @@ const REPONSES: NonNullable<ReglageDuTour['reponses']> = {
  *  griefs (`REPONSES`) ; une rencontre de route se joue au plateau de son paysage (`MapRoute.ambush` : rue, jungle, rive
  *  du lac) ; une compagnie qui ne tient rien depuis 99 jours est oubliée (`oubli`). Valeur d'adaptation MyEdO/game#7011,
  *  MyEdO/game#6501, MyEdO/game#7022, MyEdO/game#7129 */
-const REGLAGE_DU_TOUR: ReglageDuTour = { duree: { semaines: 1 }, rencontre: 'rencontre', levees: LEVEES, reponses: REPONSES, rencontres: 'resumees', oubli: 99, rendLaMain: true };
+const REGLAGE_DU_TOUR: ReglageDuTour = { duree: { semaines: 1 }, rencontre: 'rencontre', levees: LEVEES, reponses: REPONSES, rencontres: 'resumees', oubli: 99, rendLaMain: true, trajets: 'locaux' };
 
 const enchaine = (jours: number) => ({ op: 'emprisonner', geole: 'poste', terme: { jours, puis: [{ op: 'liberer', auTerme: true }] } });
 

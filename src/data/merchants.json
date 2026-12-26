@@ -102,6 +102,32 @@
     ]
   },
   {
+    "id": "materiel-d-explorateur",
+    "type": "merchants",
+    "label": "Matériel d’explorateur",
+    "category": {
+      "subTypes": [
+        "possessions-diverses",
+        "outils-et-necessaires",
+        "nourriture-boisson-et-hebergement"
+      ]
+    },
+    "resaleRate": 0.5,
+    "bargainSkill": 40,
+    "rayon": [
+      "corde",
+      "crampons",
+      "pioche",
+      "ration",
+      "tente",
+      "sac-de-couchage",
+      "bandages",
+      "boussole",
+      "piege-a-animaux",
+      "necessaire-d-ecriture"
+    ]
+  },
+  {
     "id": "herboriste",
     "type": "merchants",
     "label": "Herboriste",
