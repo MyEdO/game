@@ -319,7 +319,7 @@ describe.each([['du siège', false], ['de la machine', true]] as const)('un tir 
       g().jetValider('attaque');
     }
     expect(g().pendingDefense, 'la fenêtre de défense s’ouvre').toMatchObject({ defenderId: 'B', result: null });
-    const avant = Object.fromEntries(['B', 'C'].map((id) => [id, lu(id).wounds.current]));
+    const avant = { B: lu('B').wounds.current, C: lu('C').wounds.current };
     const etapes: string[] = [];
     return { banc, lu, etapes, clore: () => {
       g().jetValider('defense');
