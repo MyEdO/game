@@ -3,7 +3,7 @@
  * ouverte. Les cases atteignables et les combattants que le clic du champ désigne (`casesAtteignables`,
  * `clicDuCombattant`) portent leur `Jeu` ; dans la scène fixe, les zones du tour (`zonesDeLEcran`) que l'écran de combat ne montre pas
  * déjà (le chrome du combat, `poserLeChrome`), au socle du tour (`GABARITS.combat`), ou la fenêtre qui tient la main (`fenetreDuCombat`, `GABARITS.fenetreDeCombat`), ou, la fenêtre de fin du combat ouverte, son récit au gabarit du
- * kit (`recitDeLaFenetre`, `GABARITS.recit`) ; et le refus du dernier geste, ou ce que la carte attend du joueur (`combat.avis`). L'écran de combat la pose quand sa
+ * kit (`recitDeLaFenetre`, `GABARITS.recit`) ; et le refus du dernier geste, ou ce que la carte attend du joueur (`consigneDeLaCarte`). L'écran de combat la pose quand sa
  * file est rattrapée et la retire tant qu'un pas reste à poser (`hotes/pions/ecranDeCombat.ts`). Aucune règle n'y entre.
  */
 import { garnitureDuRapide, zonesDeLEcran } from '../../src/hote/ecran';
@@ -18,6 +18,7 @@ import {
   champDuClic,
   cleDeLaCase,
   clicDuCombattant,
+  consigneDeLaCarte,
   motsDeLaCase,
   occupantsEnVue,
   projeter,
@@ -77,8 +78,8 @@ export function poserLaMain(plateau: HTMLElement, chrome: HTMLElement, main: HTM
   const zones = zonesDeLEcran(etat, projection, fenetre, panneau, null, []);
   const sansChrome = { ...zones, 'combat.tour': [], 'combat.ordre': [], 'journal.titre': [], 'journal.lignes': [] };
   const scene = fenetre ? monterLeGabarit('fenetreDeCombat', { ...sansChrome, ...fenetreDuCombat(etat, projection, fenetre, zones, retenue) }, dessins) : monterLeGabarit('combat', sansChrome, dessins, { pressee, garniture: (garnie && garnitureDuRapide(etat, garnie)) || undefined });
-  const consigne = zones['combat.avis'].find((l) => l.id === 'consigne');
-  main.innerHTML = `<div class="scene-fixe">${scene}${refus ? avisDeLaScene(esc(refus)) : consigne ? avisDeLaScene(esc(consigne.texte), { consigne: true }) : ''}</div>`;
+  const consigne = fenetre ? null : consigneDeLaCarte(etat);
+  main.innerHTML = `<div class="scene-fixe">${scene}${refus ? avisDeLaScene(esc(refus)) : consigne ? avisDeLaScene(esc(consigne), { consigne: true }) : ''}</div>`;
   return { jeteurs: zones['fenetre.corps'].flatMap((e) => e.type === 'jet' && e.combattant ? [e.combattant] : []), aRetenir: fenetre ? clesARetenir(zones) : new Set() };
 }
 
