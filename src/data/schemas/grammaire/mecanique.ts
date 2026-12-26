@@ -2504,7 +2504,7 @@ const DECLARATIONS_D_OPS = {
       }
     };
   })),
-  /** Pose d'AUTEUR d'un état psychologique ; celle d'une Terreur en fait jouer le Test (`OpsCtx.onTerreur`). LDB 21 l.54-56 */
+  /** Pose d'AUTEUR d'un état psychologique ; celle d'une Peur ou d'une Terreur la fait éprouver à sa source (`OpsCtx.onFrayeur`). LDB 21 l.25, l.54-56 */
   beginPsych: nommerChamps(affinerAvecCatalogues(z.strictObject({
     ...champsDePosePsy,
     cible: ciblePsyDeGroupe.optional(),
