@@ -642,7 +642,7 @@ export const TABLES = {
       toucher: ({ etat, attacker, target, weapon, res, spell }) => {
         const raw = res.damage ?? res.woundsLost;
         const cat = catalogueDu(etat);
-        const martyr = res.hit && !res.degatsTransferes && raw ? martyrGuardOf(etat, target, cat) : null;
+        const martyr = toucheAvecPrise(res) && !res.degatsTransferes && raw ? martyrGuardOf(etat, target, cat) : null;
         if (!martyr || !raw) return { res };
         const { pretre: priest } = martyr;
         // LDB 13 l.159

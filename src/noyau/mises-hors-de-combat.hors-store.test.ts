@@ -4,6 +4,7 @@
  * (`misHorsDeCombat`), et `onDeath` au passage à la mort ; `onZeroWounds` avant eux, à chaque chute à 0 Blessure (#5578).
  * LDB 85 l.17, l.98.
  */
+import { issueDeMarge } from '../engine/issueDeTest';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDeTest, livreDe, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import type { ValeurDeRegle } from '../data/schemas/_ids.generated';
@@ -162,7 +163,7 @@ describe('#5347 — les autres chemins à auteur connu', () => {
     E.wounds.current = 1;
     poserLEtat(E, COND.hemorragique, 1, cat(), { auteur: null });
     const arme = { label: 'Tromblon', type: 'distance', range: 20, damage: { flat: 8, plusBF: false }, qualities: [{ id: 'tir-de-zone', value: 3 }] } as never;
-    resolveWeaponArea(g, banc.setState, { passe: PASSE, attacker: H, primaryTarget: T, weapon: arme, damage: 8, jet: { roll: 31, critical: false }, location: 'corps', distanceTiles: 5 }, () => () => [E]);
+    resolveWeaponArea(g, banc.setState, { passe: PASSE, attacker: H, primaryTarget: T, weapon: arme, damage: 8, jet: { roll: 31, critical: false }, issue: issueDeMarge(0), location: 'corps', distanceTiles: 5 }, () => () => [E]);
     expectHorsDeCombatPar(E, H);
   });
 
@@ -210,7 +211,7 @@ describe('#5347 — les autres chemins à auteur connu', () => {
   it('la manœuvre (`appliquerLaManoeuvreSurCible`) : l’auteur est l’attaquant', () => {
     const { H, E } = duel('ennemi');
     const manoeuvre = { id: 'manoeuvre-de-test', effects: [{ trigger: 'onHit', on: 'victime', flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'condition', id: { id: 'inconscient' } }] } } }] } as never;
-    appliquerLaManoeuvreSurCible(g, banc.setState, { attackerId: H.id, targetId: E.id, def: manoeuvre, indice: 0, margin: 0 });
+    appliquerLaManoeuvreSurCible(g, banc.setState, { attackerId: H.id, targetId: E.id, def: manoeuvre, indice: 0 });
     expectHorsDeCombatPar(E, H);
   });
 
@@ -220,7 +221,7 @@ describe('#5347 — les autres chemins à auteur connu', () => {
     const pertes: string[] = [];
     const off = bus.on(EVT.ANIM_FLOAT, (d) => { if (d.kind === 'blessures') pertes.push(d.text); });
     const etreinte = garanti(findManeuverById('etreinte-glaciale'), 'etreinte-glaciale', 'manœuvre');
-    appliquerLaManoeuvreSurCible(g, banc.setState, { attackerId: H.id, targetId: E.id, def: etreinte, indice: 0, margin: 2 });
+    appliquerLaManoeuvreSurCible(g, banc.setState, { attackerId: H.id, targetId: E.id, def: etreinte, indice: 0, issues: { attaquant: issueDeMarge(2), cible: issueDeMarge(-2) } });
     expect([vivant(E).wounds.current, hasCondition(vivant(E), COND.aTerre, cat()), pertes]).toEqual([5, false, []]);
     expect(draineCascade(g, 20, () => 4)[0]).toBe('operationsDe');
     off();

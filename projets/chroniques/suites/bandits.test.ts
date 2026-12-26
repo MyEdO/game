@@ -163,7 +163,7 @@ describe('la bande d’un héros sur les routes (MyEdO/game#7728)', () => {
 
 describe('les brigands de Chroniques (MyEdO/game#7467)', () => {
   it('guettent une route et y tendent une embuscade à qui passe', () => {
-    const o = ouvrirLaPartie(7);
+    const o = ouvrirLaPartie(3);
     try {
       const embuscades = () => o.partie.etat().faitsDuTour.flatMap(({ fait }) => (fait.genre === 'embuscade' ? [fait] : []));
       for (let jour = 0; jour < 12 && !embuscades().length; jour++) jouerLeTour(o);

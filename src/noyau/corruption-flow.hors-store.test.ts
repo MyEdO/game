@@ -424,7 +424,7 @@ describe('gainCorruption : seuil → mutation → limites (l.80-95)', () => {
   it('PNJ (pas de modale) : seuil auto-résolu — la mutation tombe sans pendingCorruption', () => {
     const { a, party } = party2();
     const npc = { ...a, id: 'npc-1', kind: 'ennemi', followsCharacterRules: true, characteristics: { ...a.characteristics, endurance: 1, 'force-mentale': 1 }, corruption: 5, resilience: 0, mutations: [] } as unknown as Combatant;
-    banc.setState({ party, battle: { combatants: [npc], order: [], log: [] } as never });
+    banc.setState({ party, battle: { combatants: [npc], order: [npc.id], turn: 0, log: [] } as never });
     gainCorruption(banc.getState, banc.setState, npc, 1);
     expect(banc.getState().pendingCorruption).toBeNull();
     draineCascade(banc.getState);

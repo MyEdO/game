@@ -7,7 +7,7 @@
 > Rédigé pour #5216 ; chaque citation est recopiée de `Source/` et vérifiée par script contre le texte. Le champ
 > **Implémente** est un lien manuscrit vers le [rapport calculé](../implemente.generated.md) (`npm run raw:implemente`).
 
-Cette fiche couvre, dans le **Bestiary** du CRB, la lecture des Traits optionnels d'un profil et six profils d'espèce : **Goblin** et **Orc**, **Crypt Ghoul**, **Gor** et **Ungor**, **Clanrat**. Elle couvre cinq profils des peuples du Reikland : **Human Watchman**, **Human Merchant**, **Human Thug**, **Halfling Thief**, **Gnome**, et la troupe nommée d'**Ungrakk**. Elle renvoie à la ligne des autres profils des chapitres 104 à 112 et couvre les localisations des créatures. Elle couvre aussi quatre règles du Trait *Size* en combat (Dégâts, défense contre plus grand, Outnumbering, Swarm) et le changement de Taille d'une créature, les attaques naturelles et les auras (*Bite*, *Horns*, *Tail*, *Tentacles*, *Chill Grasp*, *Ghostly Howl*, *Vomit*, *Corrosive Blood*, *Distracting*, *Hungry*), les Compétences que donne un Trait et *Striding Gait*. Le reste du Bestiary n'est pas couvert ici : les autres définitions des *Creature Traits*, à l'épique 5e #1816. La règle qui crée un Personnage joueur depuis une espèce du Bestiary vit dans [`creation.md`](creation.md#caractéristiques-dune-espèce-du-bestiaire) ; la règle du cœur 4e, dans [`../4e/bestiaire.md`](../4e/bestiaire.md#caractéristiques-aléatoires).
+Cette fiche couvre, dans le **Bestiary** du CRB, la lecture des Traits optionnels d'un profil et sept profils d'espèce : **Goblin** et **Orc**, **Crypt Ghoul**, **Gor** et **Ungor**, **Clanrat**, **Fenbeast**. Elle couvre cinq profils des peuples du Reikland : **Human Watchman**, **Human Merchant**, **Human Thug**, **Halfling Thief**, **Gnome**, et la troupe nommée d'**Ungrakk**. Elle renvoie à la ligne des autres profils des chapitres 104 à 112 et couvre les localisations des créatures. Elle couvre aussi quatre règles du Trait *Size* en combat (Dégâts, défense contre plus grand, Outnumbering, Swarm) et le changement de Taille d'une créature, les attaques naturelles et les auras (*Bite*, *Horns*, *Tail*, *Tentacles*, *Chill Grasp*, *Ghostly Howl*, *Vomit*, *Corrosive Blood*, *Distracting*, *Hungry*), les Compétences que donne un Trait et *Striding Gait*. Le reste du Bestiary n'est pas couvert ici : les autres définitions des *Creature Traits*, à l'épique 5e #1816. La règle qui crée un Personnage joueur depuis une espèce du Bestiary vit dans [`creation.md`](creation.md#caractéristiques-dune-espèce-du-bestiaire) ; la règle du cœur 4e, dans [`../4e/bestiaire.md`](../4e/bestiaire.md#caractéristiques-aléatoires).
 
 ## Sommaire
 
@@ -19,6 +19,7 @@ Cette fiche couvre, dans le **Bestiary** du CRB, la lecture des Traits optionnel
 - [Gor](#gor)
 - [Ungor](#ungor)
 - [Clanrat](#clanrat)
+- [Fenbeast](#fenbeast)
 - [Ungrakk's Brayherd](#ungrakks-brayherd)
 - [Peuples du Reikland](#peuples-du-reikland)
 - [Human Watchman](#human-watchman)
@@ -110,7 +111,7 @@ Une créature bipède à mains peut recevoir toute arme et toute armure du *Cons
 
 ## Profils d'espèce
 
-Les six profils, rubrique par rubrique : chaque ligne citée est la ligne verbatim de `Source/`, suivie de sa réf (sans guillemets, car les profils répètent mot pour mot les mêmes lignes de Traits et d'armure, qu'une citation entre guillemets n'ancrerait pas à une seule ligne). Aucun ne porte de rubrique *Talents*.
+Les sept profils, rubrique par rubrique : chaque ligne citée est la ligne verbatim de `Source/`, suivie de sa réf (sans guillemets, car les profils répètent mot pour mot les mêmes lignes de Traits et d'armure, qu'une citation entre guillemets n'ancrerait pas à une seule ligne). Aucun ne porte de rubrique *Talents*.
 
 ### Goblin
 
@@ -365,6 +366,50 @@ Folio **351** (ancre `data-folio="351"`, `CRB 112 l.3`) ; profil `CRB 112 l.15-5
 > *Disease (Ratte Fever), Mutation, Skittish, Tracker* — `CRB 112 l.53`
 
 **Implémente :** [État calculé](../implemente.generated.md#5ebestiaireclanrat)
+
+### Fenbeast
+
+Folio **331** (ancre `data-folio="331"`, `CRB 106 l.175`) ; profil `CRB 106 l.179-213`. Mouvement : colonne **M** du tableau. Aucune rubrique *Talents* dans le profil.
+
+**Caractéristiques** (`CRB 106 l.181-183`) :
+
+| M | WS | BS | S  | T  | I  | Ag | Dex | Int | WP | Fel | W  |
+|---|----|----|----|----|----|----|-----|-----|----|-----|----|
+| 5 | 35 | –  | 50 | 55 | 10 | 15 | 10  | 10  | –  | –   | 40 |
+
+**Attacks** (`CRB 106 l.187`) :
+
+> **Fists:** (40/+14) Magical — `CRB 106 l.187`
+
+**Armour** (`CRB 106 l.191`) :
+
+> **Toughness Bonus:** 5 — `CRB 106 l.191`
+
+**Skills** (`CRB 106 l.195`) :
+
+> Endurance 65, Melee (Brawling) 40 — `CRB 106 l.195`
+
+**Traits** (`CRB 106 l.199-209`) :
+
+> **Construct:** Never Test Int, WP, or Fel; use T for WP if needed, see page 357 for details — `CRB 106 l.199`
+
+> **Dark Vision:** See in the dark as daylight — `CRB 106 l.201`
+
+> **Infected:** Wounded opponents must make an **Easy (+4 SL) Endurance** Test to avoid a Festering Wound — `CRB 106 l.203`
+
+> **Regeneration:** Regain 1d10 Wounds at start of round. A roll of 10 heals a Critical Wound. At 0 Wounds, roll 8+ to regain one Wound. Cannot Regenerate Wounds or Critical Wounds caused by Fire. — `CRB 106 l.205`
+
+> **Size (Large):** See page 360 for implications of size — `CRB 106 l.207`
+
+> **Stupid:** Must pass an **Easy (+4 SL) Intelligence** Test before acting, unless they are directed by a creature without this Trait. — `CRB 106 l.209`
+
+**Optional Traits** (`CRB 106 l.213`) :
+
+> *Frenzy, Hungry, Infestation, Territorial* — `CRB 106 l.213`
+
+**Lecture retenue** (#7422, valeur maison) : le profil imprime une Intelligence et exige un Test d'Intelligence, alors que *Construct* dispense de tout Test d'Intelligence. Les deux lignes tiennent ensemble si la dispense vaut pour une Caractéristique absente : une Caractéristique que le profil imprime se teste, une Caractéristique « – » est réussie d'office.
+
+**Implémente :** [État calculé](../implemente.generated.md#5ebestiairefenbeast)
 
 ## Ungrakk's Brayherd
 

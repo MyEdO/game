@@ -56,7 +56,11 @@ import {
   stepDetail,
   tableStep,
 } from './rollSeam';
-import { issueEntiere, oppositionDeLEtape, type TableStepDef } from './cascade';
+import {
+  oppositionDeLEtape,
+  type TableStepDef,
+} from './cascade';
+import { issueDeLEtape } from './combat/triggeredTest';
 import type { BuiltCascadeStep } from './stepBrand';
 import type { CascadeRoll, CascadeSecondRead, CascadeStep, CascadeStepMeta, OpposedFreeze } from './pendings';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
@@ -72,7 +76,6 @@ import { collectionDuCatalogue, entreeDe, regle, type Catalogue } from '../data/
 import { combatStakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { dataLabel } from '../data/schemas/dataLabel';
 import type { Applique } from '../engine/faits';
-import { issueDeTest } from '../engine/issueDeTest';
 import {
   hydrateTR,
   isAstoundingSuccess,
@@ -853,7 +856,7 @@ function appliquerLaPreparation(get: Get, set: Set, step: CascadeStep & { result
   const cat = get().catalogue;
   const mb = garanti(get().massBattle, step.id, 'bataille de la préparation');
   const def = garanti(battleActivityById(String(step.meta?.activite), cat), String(step.meta?.activite), 'Activité de préparation');
-  const issue = issueDeTest(issueEntiere(step), { requis: 0 }, cat); // ADE II 08 l.75, l.102
+  const issue = issueDeLEtape(step, step.result, cat); // ADE II 08 l.75, l.102
   const applied = applyBattleBands(mb, def, testResolution(issue, step.result.roll, def, cat), [], false, get().forgerUnId, cat);
   const next = issue.reussi && def.grantsFlag ? { ...applied.mb, [def.grantsFlag]: true } as MassBattleState : applied.mb;
   set({ massBattle: { ...next, activitiesDone: uniq([...next.activitiesDone, def.id]) } });
@@ -890,9 +893,8 @@ function traverserLeChamp(get: Get, set: Set, ids: readonly string[]): void {
 function appliquerLaScene(get: Get, set: Set, step: CascadeStep & { result: CascadeRoll }): Applique {
   const cat = get().catalogue;
   const scene = garanti(battleSceneById(String(step.meta?.activite), cat), String(step.meta?.activite), 'Scène de bataille');
-  const r = issueEntiere(step);
-  const issue = issueDeTest(r, { requis: 0 }, cat);
-  const applied = applyBattleBands(garanti(get().massBattle, step.id, 'bataille de la Scène'), scene, testResolution(issue, r.roll, scene, cat), participantsDuJet(step), true, get().forgerUnId, cat);
+  const issue = issueDeLEtape(step, step.result, cat);
+  const applied = applyBattleBands(garanti(get().massBattle, step.id, 'bataille de la Scène'), scene, testResolution(issue, step.result.roll, scene, cat), participantsDuJet(step), true, get().forgerUnId, cat);
   const fin = issue.reussi ? mettreFinALAlea(applied.mb, scene, cat) : { mb: applied.mb, lines: [] };
   set({ massBattle: fin.mb });
   traverserLeChamp(get, set, participantsDuJet(step));

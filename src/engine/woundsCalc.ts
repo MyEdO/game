@@ -18,6 +18,7 @@ import {
 } from './qualities/dispatch';
 import type { GameOp } from './ops';
 import type { MitigationDesBlessures } from './faits';
+import { immuniteAuCoup } from './immunites';
 import {
   blessuresInfligeesPar,
   incomingDamageNullified,
@@ -60,6 +61,7 @@ export function woundsFromHit(
   // On le neutralise en tuant son équipage, jamais en le frappant. (≠ structure/véhicule, qui NE sont PAS `inert`.)
   if (target.inert) return 0;
   if (incomingDamageNullified(target, attaquant, estMagique(weapon, cat), cat)) return 0; // LDB 85 l.134
+  if (immuniteAuCoup(target, weapon, cat)) return 0; // LDB 85 l.174 ; CRB 115 l.142
   if (isStructure(target)) {
     if (weapon && structureImmune(weapon, target, cat)) return 0;
     if (weapon) totalDamage *= siegeMultiplier(weapon, target, cat);

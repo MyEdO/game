@@ -28077,6 +28077,9 @@
         "arg": "Ghyran"
       },
       {
+        "id": "lanceur-de-sorts-instinctif"
+      },
+      {
         "id": "protection",
         "value": 8
       },
@@ -28127,8 +28130,8 @@
           "sec": "elementaire-de-mer",
           "secOcc": 1,
           "b0": 7,
-          "b1": 10,
-          "sum": "3b3be880efebead9"
+          "b1": 9,
+          "sum": "fb81832830ace6bf"
         }
       ]
     },
@@ -33928,6 +33931,9 @@
         "arg": "feu"
       },
       {
+        "id": "lanceur-de-sorts-decerebre"
+      },
+      {
         "id": "protection",
         "value": 8
       },
@@ -33976,14 +33982,6 @@
           "b0": 4,
           "b1": 5,
           "sum": "cf98271fbbeeb3c4"
-        },
-        {
-          "kind": "blocs",
-          "sec": "elementaire-incarne-du-feu",
-          "secOcc": 1,
-          "b0": 7,
-          "b1": 7,
-          "sum": "7dc115be313168a7"
         }
       ]
     },
@@ -97277,7 +97275,7 @@
         "matiere": "peau"
       },
       {
-        "id": "fabrique"
+        "id": "constricteur"
       },
       {
         "id": "inflammable"
@@ -111855,6 +111853,9 @@
         "id": "infecte"
       },
       {
+        "id": "tintamarre"
+      },
+      {
         "id": "vision-nocturne"
       }
     ],
@@ -112217,6 +112218,22 @@
         "id": "foulee"
       },
       {
+        "id": "immunite",
+        "arg": "armes-contondantes"
+      },
+      {
+        "id": "immunite",
+        "arg": "empaleuse"
+      },
+      {
+        "id": "immunite",
+        "arg": "fleches-carreaux"
+      },
+      {
+        "id": "immunite",
+        "arg": "critiques"
+      },
+      {
         "id": "immunite-psychologique"
       },
       {
@@ -112292,6 +112309,22 @@
         "id": "foulee"
       },
       {
+        "id": "immunite",
+        "arg": "armes-contondantes"
+      },
+      {
+        "id": "immunite",
+        "arg": "empaleuse"
+      },
+      {
+        "id": "immunite",
+        "arg": "fleches-carreaux"
+      },
+      {
+        "id": "immunite",
+        "arg": "critiques"
+      },
+      {
         "id": "immunite-psychologique"
       },
       {
@@ -112365,10 +112398,29 @@
         "arg": "mineure"
       },
       {
+        "id": "coupee-en-deux"
+      },
+      {
         "id": "fabrique"
       },
       {
         "id": "foulee"
+      },
+      {
+        "id": "immunite",
+        "arg": "armes-contondantes"
+      },
+      {
+        "id": "immunite",
+        "arg": "empaleuse"
+      },
+      {
+        "id": "immunite",
+        "arg": "fleches-carreaux"
+      },
+      {
+        "id": "immunite",
+        "arg": "critiques"
       },
       {
         "id": "immunite-psychologique"
@@ -113229,7 +113281,7 @@
       {
         "id": "arme",
         "value": 9,
-        "arg": "boulet"
+        "arg": "boulet-et-chaine"
       },
       {
         "id": "effraye",
@@ -113280,7 +113332,7 @@
         "id": "robes"
       },
       {
-        "id": "boulet"
+        "id": "boulet-et-chaine"
       },
       {
         "id": "bonnet-de-fou",

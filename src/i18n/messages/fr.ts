@@ -134,10 +134,12 @@ export const fr = {
   'touche.rateEtAvantage': '{attaquant} rate son attaque ; {cible} gagne {gain}.',
   'touche.echangeNeutre': "Échange neutre : ni {attaquant} ni {cible} ne prend l'avantage.",
   'touche.manque': '{attaquant} manque {cible}.',
+  'touche.localisationAbsente': '{attaquant} touche {cible} ({lieu}), mais cette Localisation est absente : le coup rate.',
   'touche.sansDefense': '{attaquant} frappe {cible}, sans défense.',
   'touche.sortDejoue': '{attaquant} lance {sort} sur {cible}, mais le sort se dissipe.',
   'touche.horsDePortee': '{attaquant} : cible hors de portée.',
   'touche.sauvegarde': '{tete}, mais la sauvegarde ignore le coup.',
+  'touche.immunite': '{tete}, mais le coup est sans effet : Immunité ({type}).',
   'touche.ethere': '{attaquant} touche {cible}… mais le coup passe au travers, sans effet.',
   // La ligne du Contre-sort (contexte `contreSort`, `redigerLEntree`, `hote/journal.ts`). LDB 46 l.156.
   'contreSort.trace': 'Contre-sort de {name}',
@@ -729,6 +731,8 @@ export const fr = {
   // Le palier Stupéfiant d'un Test tombé, à son verdict (LDB 12 l.104-114, l.127).
   'jet.succesStupefiant': 'Succès Stupéfiant',
   'jet.echecStupefiant': 'Échec Stupéfiant',
+  // Le verdict d'un Test réussi sans que son dé compte (`TestResult.sansDe`).
+  'jet.reussiteDOffice': "réussite d'office",
   // L'écran d'un hôte qui dessine la partie (`src/hote/ecran.ts`) : le panneau du combat.
   'recrutement.propose': '{compagnie} cherche {metier} à {lieu} et propose au groupe de partir avec elle.',
   'recrutement.metier': 'Métier du candidat',
@@ -1185,7 +1189,7 @@ export const fr = {
   'ecran.fiche.culte': 'Culte',
   'ecran.fiche.pointsDePeche': 'Points de Péché',
   'ecran.fiche.penitenceDeLaSemaine': 'Pénitence de la semaine',
-  'ecran.fiche.penitenceDeLaSemaine.faite': 'Faite, la prochaine comptera dès {le}{date}',
+  'ecran.fiche.penitenceDeLaSemaine.faite': 'Suivante dès {le}{date}',
   'ecran.fiche.penitenceDue': 'Pénitence due, qui lèvera',
   'ecran.fiche.enMain': 'En main',
   'ecran.fiche.autrePanoplie': 'Seconde panoplie',
@@ -2728,6 +2732,7 @@ export const fr = {
   'attaque.immobile.noteNonArme': 'Tir mobile : -10 « Tir en bougeant » (tu gardes ton Mouvement).',
   'attaque.sansLaCorde.noteCoupee': 'Corde séparée : Portée 60, mais la cible n\'est plus Immobilisée.',
   'attaque.sansLaCorde.noteTenue': 'Corde tenue : Immobilisante, Portée 20.',
+  'attaque.sansEffet': 'Sans effet : Immunité ({type}).',
   'attaque.imposerLeDe.note': 'Le dé compte comme un {de} ; réussi, le tir est aussi un Critique à la Localisation choisie.',
   'attaque.atoutPayant': '{atout} (une munition de plus par cible touchée)',
   'attaque.sansAtoutPayant': 'Sans',
@@ -4913,6 +4918,8 @@ export const fr = {
   'cf.libelleSansTest': 'Sans Test (+0 DR)',
   'cf.equipageEpargne': "{name} : le Critique vise l'Équipage, que ce voyage épargne.",
   'cf.coqueSansCritique': '{name} n’a pas de table de Critiques : il ne subit pas de Blessure critique.',
+  'cf.critiqueImmunite': '{name} est immunisé aux Critiques : la Blessure critique est écartée.',
+  'cf.critiqueLocalisationAbsente': 'Localisation absente chez {name} ({loc}) : la Blessure critique est écartée.',
   'cf.critiquePremiereDuJour': '{name} ignore sa première Blessure Critique du jour.',
   'cf.critiqueIgnoreParLArmure': "L'armure de {name} ({loc}) ignore la Blessure critique du coup.",
   'cf.vapeurPercee': "{name} voit au travers de la vapeur : pas d'État {etat}.",
@@ -4978,6 +4985,8 @@ export const fr = {
   'casc.autoRowMiss': 'échec',
   // Le DR d'un camp à son palier Stupéfiant (`jet.succesStupefiant|echecStupefiant`).
   'casc.drStupefiant': '{dr}, {palier}',
+  // Le DR d'un camp réussi sans que son dé compte (`TestResult.sansDe`).
+  'casc.drDOffice': "{dr}, d'office",
   // Libellé de ligne d'un Test résolu sans fenêtre : la Compétence lancée AVEC sa Difficulté.
   'casc.traceTestLabel': 'Test {sujet} {diff}',
   // Forme OPPOSÉE (#1294) : les DEUX jets d'une même opposition sur UNE ligne — `issue` vient des trois
@@ -8449,6 +8458,7 @@ export const fr = {
   'codex.fenetre.suspend': 'la Détermination le suspend {valeur} {unite}',
   'codex.op.perd.devient': ', chaque pion retiré devenant {etat}',
   'codex.op.perd': 'perd {quoi}',
+  'codex.op.perdDuRound': 'perd {quoi} pour ce Round',
   'codex.op.tourRendu': 'retrouve {quoi}',
   'codex.op.perd.verrouCompris': ', verrou compris',
   'codex.op.etat': "l'État {etat}",
@@ -8796,6 +8806,7 @@ export const fr = {
   'codex.op.mortSuspendue': 'est épargné par la mort',
   'codex.op.sans.defense': 'est sans défense',
   'codex.op.protectionContreLEtat': 'ne reçoit pas l’État {etats}',
+  'codex.op.localisationAbsente': 'Localisation absente, où tout coup rate : {lieux}',
   'codex.op.remiseDObjet': 'reçoit {fois}{objet}{echelle}',
   'codex.op.remiseDObjet.lot': 'une unité par tranche de {n}',
   'codex.op.remiseDObjet.sortDeLaTable': ' d’un Sort tiré (table {table})',
@@ -8915,6 +8926,7 @@ export const fr = {
   'codex.op.chaine.parDR': ', {v} rebond(s)',
   'codex.op.parRound': 'déclenche à chaque Round : {ops}',
   'codex.op.finDeDuree': 'à l’expiration de la durée : {flow}',
+  'codex.op.finDuRound': 'à la fin du Round : {flow}',
   'codex.op.finDeDuree.dissipation': 's’il est dissipé : {flow}',
   'codex.op.finDeDuree.duree': 'au bout de {duree} : {flow}',
   'codex.op.gesteOffert': 'offre à son porteur, pendant la durée, {cout}{cible} : {flow}{delai}',

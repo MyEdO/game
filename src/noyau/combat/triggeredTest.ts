@@ -190,7 +190,9 @@ import {
   oppositionDeLEtape,
   pushStep,
   resoudreOppositionDeCascade,
+  secondReadOf,
   stepOpposedFreeze,
+  issueEntiere,
 } from '../cascade';
 import type { Jeu } from '../etat';
 import {
@@ -355,7 +357,7 @@ export const brancheDuWalkerDeCombat = (branch: Flow): boolean =>
 
 /** L'issue du `jet` de l'étape `step`, ou de sa `rangee` quand chaque rangée joue sa branche : au DR net de l'opposition
  *  figée de l'étape ; sinon au DR exigé (`requireSL`), la Maladresse d'une étape à rangées se lisant sur elles sous l'agrégat
- *  `tous`, jamais sur un total. LDB 12 l.92-94, l.127, l.164 */
+ *  `tous`, jamais sur un total, et celle d'un Test combiné sur ses deux lectures. LDB 12 l.92-94, l.127, l.164, l.206 */
 export function issueDeLEtape(step: CascadeStep, jet: NonNullable<CascadeStep['result']>, cat: Catalogue, rangee?: BatchParticipant): IssueDeTest {
   const fige = stepOpposedFreeze(step);
   if (fige && estJete(jet)) {
@@ -364,7 +366,10 @@ export function issueDeLEtape(step: CascadeStep, jet: NonNullable<CascadeStep['r
     return issueDeTest(o.defender, { gagne: jet.success, net: o.defender.sl - o.attacker.sl }, cat);
   }
   const rangees = !rangee && step.participants ? { rangees: step.aggregate === 'tous' ? step.participants.map((p) => p.result) : [] } : {};
-  return issueDeTest(jet, { requis: step.requireSL ?? 0, ...rangees }, cat);
+  const { second } = rangee ?? step;
+  const seconde = estJete(jet) ? secondReadOf(second, jet) : undefined;
+  const lectures = seconde && estJete(jet) ? { lectures: [jet, seconde] } : {};
+  return issueDeTest(issueEntiere({ second, result: jet }), { requis: step.requireSL ?? 0, ...rangees, ...lectures }, cat);
 }
 
 /** Conséquence PARTAGÉE des deux branches (héros cascade ⇄ ennemi/auto inline) : exécute la branche
@@ -1286,7 +1291,7 @@ export function resolveFlowTest(ctx: ExecCtx, node: Extract<Flow, { kind: 'test'
     const lines = round && !round.clos ? [] : applyTriggeredTestBranch(cible, issueDeTest(o.defender, { gagne: branchSuccess, net: round?.clos?.net ?? o.defender.sl - o.attacker.sl }, cat), { onSuccess: node.reussite, onFail: node.echec }, exec);
     const rendue = main();
     // L'issue du Test OPPOSÉ du porteur (combat, jet inline ennemi/auto).
-    lines.push(...jouerLIssueDuTest(ctx.get, c, { reussi: o.winner === 'defenseur', sl: t.sl, de: t.roll, jet, peche, set: ctx.set, enLigne: true, tue: oc.issueTue, ...(o.winner === 'egalite' ? { statuQuo: true as const } : {}) }));
+    lines.push(...jouerLIssueDuTest(ctx.get, c, { issue: issueDeTest(t, { gagne: o.winner === 'defenseur', net: t.sl }, cat), de: t.roll, jet, peche, set: ctx.set, enLigne: true, tue: oc.issueTue, ...(o.winner === 'egalite' ? { statuQuo: true as const } : {}) }));
     ctx.set(touchActors(ctx.get(), touches));
     enfilerAuJournal(ctx.get, ctx.set, lines, c.id);
     if (round && !round.clos) roundSuivant(ctx, cible.id, attacker.id, node, after, round.cumuls);
@@ -1300,7 +1305,7 @@ export function resolveFlowTest(ctx: ExecCtx, node: Extract<Flow, { kind: 'test'
     ft.jeteur ? { ...exec, opsCtx: { ...oc, jetDeLAuteur: { ...t, success: issue.reussi, base: skillBaseValue(c, ft, cat), teste } } } : exec);
   const rendue = main();
   // L'issue du Test SIMPLE du porteur (combat, jet inline ennemi/auto).
-  lines.push(...jouerLIssueDuTest(ctx.get, c, { reussi: t.success, sl: t.sl, de: t.roll, jet, peche, set: ctx.set, enLigne: true, tue: oc.issueTue }));
+  lines.push(...jouerLIssueDuTest(ctx.get, c, { issue: issueDeTest(t, { gagne: t.success, net: t.sl }, cat), de: t.roll, jet, peche, set: ctx.set, enLigne: true, tue: oc.issueTue }));
   ctx.set(touchActors(ctx.get(), touches)); // les combattants ont muté (États retirés)
   enfilerAuJournal(ctx.get, ctx.set, lines, c.id);
   playAfter(ctx.get, ctx.set, cible, after, ctx.label, oc, ctx.freeAttack, rendue); // continuation APRÈS la branche (ordre du journal)
@@ -1984,7 +1989,7 @@ export const TABLES = {
       const victimeId = step.meta?.choiceTargetId;
       const ciblage = ciblesDeLEffet(get, porteur, eff, eff.trigger, {
         victim: victimeId === undefined ? undefined : actorIn(get(), victimeId),
-        indice: oc.indice, stacks: oc.stacks, engagedAdvantageGap: oc.engagedAdvantageGap, woundsDealt: oc.woundsDealt, margin: oc.issue?.sl,
+        indice: oc.indice, stacks: oc.stacks, engagedAdvantageGap: oc.engagedAdvantageGap, woundsDealt: oc.woundsDealt, issue: oc.issue,
         des: desDeLaGrappe(step, sctx), candidats: step.meta?.candidats,
       });
       if ('demande' in ciblage) { ouvrirLeDeDuCiblage(set, porteur, eff, oc, ciblage, victimeId, groupeDe(step)); return; }

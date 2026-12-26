@@ -7,7 +7,13 @@ import type { Condition } from './flowCore';
 import type { CodexTarget } from './ruleRefs';
 import type { TestDesigne } from './skills';
 import type { SeuilDeSauvegarde } from './traits/dispatch';
-import { palierDuJet, seuilDeReussite, type CeQueTeste, type VainqueurOppose, type VerdictDuJet } from './tests';
+import {
+  palierDuJet,
+  seuilDeReussite,
+  type CeQueTeste,
+  type VainqueurOppose,
+  type VerdictDuJet,
+} from './tests';
 import type {
   Availability,
   CauseDuDeces,
@@ -294,24 +300,26 @@ export interface CampDuJet {
   /** Le verdict du Test au palier Stupéfiant du Tableau des Résultats (`palierDuJet`), absent sous ce palier ou sans DR.
    *  LDB 12 l.104-114, l.127 */
   stupefiant?: VerdictDuJet;
+  /** Réussi sans que son dé compte (`TestResult.sansDe`). */
+  sansDe?: true;
 }
 
 /** Un camp d'un Test opposé : nommé, son DR toujours dit. */
 type CampOppose = CampDuJet & { nom: PlayerText; dr: number };
 
 /** Le dé d'un camp sans DR : son d100 et sa cible. */
-type DeDuCamp = { roll: number; target: number; drComptes?: undefined; success?: undefined; sl?: undefined };
+type DeDuCamp = { roll: number; target: number; drComptes?: undefined; success?: undefined; sl?: undefined; sansDe?: undefined };
 /** Le dé d'un camp de Test : son d100, sa cible et les modificateurs de DR comptés, son verdict, et son DR quand il en porte un. */
-type DeDuTest = { roll: number; target: number; drComptes?: number; success: boolean; sl?: number };
+type DeDuTest = { roll: number; target: number; drComptes?: number; success: boolean; sl?: number; sansDe?: true };
 
 /** Le camp `nom` d'un jet de `sujet` tombé `jet`, son palier Stupéfiant posé de son DR et de son dé (`palierDuJet`).
  *  LDB 12 l.104-114, l.127 */
 export function campDuJet<N extends PlayerText | null>(nom: N, sujet: SujetDuCamp, jet: DeDuTest & { sl: number }): CampDuJet & { nom: N; dr: number };
 export function campDuJet(nom: PlayerText | null, sujet: SujetDuCamp, jet: DeDuTest | DeDuCamp): CampDuJet;
-export function campDuJet(nom: PlayerText | null, sujet: SujetDuCamp, { roll, target, drComptes, success, sl }: DeDuTest | DeDuCamp): CampDuJet {
+export function campDuJet(nom: PlayerText | null, sujet: SujetDuCamp, { roll, target, drComptes, success, sl, sansDe }: DeDuTest | DeDuCamp): CampDuJet {
   const palier = sl == null ? {} : { dr: sl, ...(palierDuJet(sl, roll) === 'stupefiant' ? { stupefiant: success ? 'reussite' as const : 'echec' as const } : {}) };
   // eslint-disable-next-line murs/marques -- #5791 : l'unique cast de la marque, forger le camp EST le corps de métier de `campDuJet`.
-  return { nom, sujet, roll, cible: seuilDeReussite({ target, drComptes }), ...palier } as CampDuJet;
+  return { nom, sujet, roll, cible: seuilDeReussite({ target, drComptes }), ...palier, ...(sansDe ? { sansDe } : {}) } as CampDuJet;
 }
 
 /** La situation d'un jet de domaine : id fermé, charge typée. L'hôte en dérive libellé et issue selon `reussi`. */

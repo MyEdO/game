@@ -25,6 +25,7 @@ import { commitPlacedZone } from './combatFlow';
 import { testFlow } from './monde/flow';
 import { cleDeFixture } from './noyau.testkit';
 import { jouerLActivite, jouerLIssueDuTest } from './triggeredEffects';
+import { issueDeMarge } from '../engine/issueDeTest';
 
 const cat = catalogueDuProcessus();
 let banc: Banc;
@@ -39,7 +40,7 @@ function seul(patch: Partial<Combatant>): Combatant {
 const heros = () => banc.getState().party[0];
 /** L'issue d'un Test de la Compétence `skill` du héros, réussi ou raté. */
 const test = (skill: string, reussi = true): void => {
-  jouerLIssueDuTest(banc.getState, heros(), { reussi, sl: reussi ? 1 : -1, de: null, jet: { porteur: heros().id, teste: { skill: { id: skill } } }, set: banc.setState });
+  jouerLIssueDuTest(banc.getState, heros(), { issue: issueDeMarge(reussi ? 1 : -1), de: null, jet: { porteur: heros().id, teste: { skill: { id: skill } } }, set: banc.setState });
 };
 
 describe('l’acte reconnu (LDB 17 l.81-83)', () => {
@@ -63,7 +64,7 @@ describe('l’acte reconnu (LDB 17 l.81-83)', () => {
   it('le Point rendu se lit au journal, sous le nom de la Motivation', () => {
     seul({ motivation: 'curieux' });
     const entrees = capterLesEntrees(banc);
-    const lignes = jouerLIssueDuTest(banc.getState, heros(), { reussi: true, sl: 1, de: null, jet: { porteur: heros().id, teste: { skill: { id: 'ragot' } } }, set: banc.setState });
+    const lignes = jouerLIssueDuTest(banc.getState, heros(), { issue: issueDeMarge(1), de: null, jet: { porteur: heros().id, teste: { skill: { id: 'ragot' } } }, set: banc.setState });
     expect([...entrees, ...lignes].filter((e) => e.sorte === 'fait')).toMatchObject([
       { fait: { genre: 'reserve', champ: 'resolve', valeur: 1, total: 1 }, source: { entite: { kind: 'motivation', id: 'curieux' } } },
     ]);

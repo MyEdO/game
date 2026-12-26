@@ -100,7 +100,10 @@ import {
   type VerdictDuJet,
   suivreLaRelanceAuDe,
   jeterLeD100,
+  ECHEC_SANS_JET,
 } from '../engine/tests';
+import { issueDeTest } from '../engine/issueDeTest';
+import { getTestPolicy } from '../engine/testPolicy';
 import {
   applyReverse,
   inverseSansAvantage,
@@ -178,6 +181,9 @@ export interface RollInfluenceView {
   /** Résultat choisi par une réussite forcée (`PendingBase.forcee`) : aucun dé à relancer. CRB 025 l.32 ; CRB 076 l.97 */
   forcee?: boolean;
 }
+
+/** Le joueur a-t-il acheté la réussite de ce jet, dont il choisit alors le dé ? LDB 17 l.68 */
+const reussiteAchetee = (slot: PendingBase): boolean => !!slot.forcee && !slot.sansDe;
 
 /** La Compétence (id) d'un Test, ou `undefined`. */
 const competenceDuTest = (teste: CeQueTeste | undefined): string | undefined => (teste && 'skill' in teste ? teste.skill?.id : undefined);
@@ -299,6 +305,9 @@ export interface PendingBase {
   /** MENACE à laquelle ce Test résiste, posée par le site qui ouvre le pending ou l'étape ; lue par le verbe
    *  `deciderLIssue`. LDB 10 l.1016-1020 */
   menace?: MenaceId;
+  /** Le jet qu'un pending porte à plat est pris d'office (`TestResult.sansDe`) : son `forcee` n'est pas une réussite
+   *  achetée, dont le joueur choisit le dé. LDB 10 l.1020 ; LDB 17 l.68 */
+  sansDe?: true;
   /** DÉ FIXÉ à la main (option de confort « Dés fixés », `engine/fixedDie.ts`) — PROVENANCE, pas une
    *  règle : distingue le dé saisi par le joueur (aucun coût, jet évalué au naturel) du dé CHOISI de la
    *  Résilience (`forcee`, réussite garantie). Lu par l'UI (mention « dé fixé » sur la rangée). */
@@ -1217,7 +1226,7 @@ export function makeRollFlow<P extends PendingBase, Slot extends PendingBase = P
         pactiser: fige(impose(slot, s) ? 'jetImpose' : parActeur(() => fermetureDuPacte(vue, faits))),
         forcerLaReussite: duPorteur(fermetureDuForcage(s, get, p, slot, actor)),
         // Le dé FIXÉ se juge au siège qui le pose (`canFixDie`) ; l'op ne le rejuge pas (`VerbesDeJet.jetImposerLeResultat`).
-        imposerLeResultat: duPorteur(fermetureDuDeChoisi(slot, actor, p, s) ?? (!slot.forcee && !spec.die?.auChoix?.(s, p) && !canFixDie(s, actor?.id) ? 'desFixesInactifs' : null)),
+        imposerLeResultat: duPorteur(fermetureDuDeChoisi(slot, actor, p, s) ?? (!reussiteAchetee(slot) && !spec.die?.auChoix?.(s, p) && !canFixDie(s, actor?.id) ? 'desFixesInactifs' : null)),
         deciderLIssue: fige(fermetureDesIssues(s, get, p, slot, actor)),
         annuler: annulationLevee(p) ? fermetureDeLAnnulation(s, p) : fige(fermetureDeLAnnulation(s, p)),
         inverser: duPorteur(typeof voie === 'string' ? voie : null),
@@ -1273,7 +1282,10 @@ export function makeRollFlow<P extends PendingBase, Slot extends PendingBase = P
         const jet = acteur && jetDuDe(s, slot, acteur, p);
         if (!acteur || !jet) return [];
         const { won, sl } = spec.outcome(slot, s);
-        return [{ verbe: 'issueDuTest' as const, actorId: acteur.id, reussi: won, sl, de: spec.colereAuCorps ? null : dieRead?.(slot, acteur, p, s)?.roll ?? null, jet: structuredClone(jet), peche: acteur.sinPoints ?? 0 }, ...issueDecideeDe(acteur.id, slot)]; // #2097
+        const de = dieRead?.(slot, acteur, p, s);
+        const cat = catalogueDu(s);
+        const naturel = de ? evaluateTest(de.roll, de.cible, undefined, getTestPolicy(cat), cat) : ECHEC_SANS_JET;
+        return [{ verbe: 'issueDuTest' as const, actorId: acteur.id, issue: issueDeTest(naturel, { gagne: won, net: sl }, cat), de: spec.colereAuCorps ? null : de?.roll ?? null, jet: structuredClone(jet), peche: acteur.sinPoints ?? 0 }, ...issueDecideeDe(acteur.id, slot)]; // #2097
 
       });
     },
@@ -1390,7 +1402,7 @@ export function makeRollFlow<P extends PendingBase, Slot extends PendingBase = P
       const fermee = fermetureDuDeChoisi(loc.slot, actor, p, s);
       if (fermee) { refuserGesteDuSiege(get, set, { motif: 'jetFerme', fermeture: fermee }); return; }
       // Provenance du dé : slot `forcee`, le point déjà dépensé ; sinon dé fixé (option de confort).
-      const fixed = !loc.slot.forcee;
+      const fixed = !reussiteAchetee(loc.slot);
       // Un seul chemin pour les deux provenances : la cible vient de l'accesseur (`read`), l'issue s'y réécrit par le
       // même accesseur (`write`), sans résolveur de flux ; le dé fixé s'évalue au naturel, le dé choisi garde la réussite
       // achetée (`maxForcedRoll`, `floorSL`, `reussiteForcee`). Un dé qui n'est pas un Test (`jetDuDe` nul) se lit sans

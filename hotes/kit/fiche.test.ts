@@ -220,6 +220,12 @@ describe('les Augmentations et le volet de la fiche du héros (#7066)', () => {
     expect(ids('.identite-du-heros')).not.toContain('donner-des-px');
   });
 
+  it('mener la bande et le rang au départ se choisissent en tête de la colonne du volet, hors de l’identité (#7905)', () => {
+    const page = fiche({ 'fiche.porteur': [entite('rex', 'Rex', [bouton('mener', 'À la tête', null), { type: 'choix', id: 'rang', libelle: 'Rang au départ', valeurs: [bouton('rang/devant', 'Devant', null)] } as Element])] });
+    expect(page.querySelector('.colonne-du-volet > .tenue')?.textContent).toMatch(/À la tête.*Rang au départ.*Devant/s);
+    expect(page.querySelector('.identite-du-heros')?.textContent).not.toMatch(/À la tête|Devant/);
+  });
+
   it('un État du porteur et un Atout d’une arme sont des mentions : l’État à la cire et son niveau, l’ouvert choisi, chacun son geste et son aperçu', () => {
     const terme = (p: Puce, nom: string): Puce => ({ ...p, apercu: { nom } });
     const page = fiche({

@@ -139,14 +139,15 @@ function avantageDuPorteur(get: Get, set: Set, jet: JetDeTest, roll: number, cib
   const acquise = c && prochainTestDOffice(c, { skill: teste.skill, contexte: jet.contexte }, s.catalogue);
   if (acquise) {
     eteindreLesEffets(get, set, c.id, (porteur) => prochainTestDOffice(porteur, { skill: teste.skill, contexte: jet.contexte }, s.catalogue)?.effets ?? []);
-    return { roll, dr: 0, solde: 0, reussite: acquise.dr };
+    return { roll, dr: 0, solde: 0, reussite: { sl: acquise.dr, emporte: true } };
   }
   const usage = c && usageDeLIA(s, c, jet, cible);
   if (usage) engagerLUsage(get, set, c.id, 'reussite' in usage ? usage.reussite.de : { category: 'talents', id: usage.id });
-  const { cible: cibleM, q, dr, echec } = apportsDuPorteur(s, { ...jet, teste }, c, usage && 'levee' in usage ? avecSource(cible, usage.levee) : cible);
-  if (usage && 'reussite' in usage) return { roll, dr: 0, solde: 0, reussite: usage.reussite.sl };
+  const { cible: cibleM, q, dr, echec, office } = apportsDuPorteur(s, { ...jet, teste }, c, usage && 'levee' in usage ? avecSource(cible, usage.levee) : cible);
+  if (usage && 'reussite' in usage) return { roll, dr: 0, solde: 0, reussite: { sl: usage.reussite.sl, emporte: true } };
   const changee = cibleM === cible ? {} : { cible: cibleM };
   if (echec || (c && isDoubleRoll(roll) && rateSurDouble(c, jet, s.catalogue))) return { roll, dr: 0, solde: 0, echec: true, ...changee };
+  if (office !== null) return { roll, dr: 0, solde: 0, reussite: { sl: office, emporte: false }, ...changee };
   const m = avantageDuTest(c, q, roll, cibleM, s.catalogue, dr);
   if (!m) return cibleM === cible ? undefined : { roll, dr: 0, solde: 0, ...changee };
   for (const { id, activeEffects } of new Set(m.consommes.map(({ porteur }) => porteur))) {
