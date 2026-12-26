@@ -50,21 +50,21 @@ import type { TravelPlan, TravelRecapDay } from './travelFlow';
 import type { TravelMode } from '../engine/travel';
 import { vehicleCombatant, type CombatantEnVoie } from '../engine/vehicle';
 import { propulsionsDuNavire } from '../engine/shipBuild';
-import { premiereVoie, procedureDeLaVoie } from '../engine/coque';
-import { hullNavalTraits, navalMoveMod } from '../engine/navalTraits';
+import { ligneDeSurcharge, premiereVoie, procedureDeLaVoie } from '../engine/coque';
+import { cargoOverload } from '../engine/seaVoyage';
+import { contenanceDuNavire, hullNavalTraits, navalMoveMod } from '../engine/navalTraits';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
 import { competenceCouverte } from '../data/schemas/catalogue/ids';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import type { StakeRef } from '../data';
-import { partyCargoTotalEnc, nomDuNavire } from './carriers';
+import { chargeDuNavireDeCampagne, faitsDeCargaison, partyCargoTotalEnc, nomDuNavire } from './carriers';
 import { peutTenter, possesses, refusPersonneNePeutTenter, type TestDesigne, type VoieDuTest } from '../engine/skills';
 import { hasCondition, poserLEtat, retirerLEtat } from '../engine/conditions';
 import type { ModLine } from '../engine/combat';
 import { RULE_REF } from '../engine/ruleRefs';
 import { strandingPenaltyLine } from '../engine/seaPerils';
 import { bonus, effectiveChar } from '../engine/characteristics';
-import { faitsDeCargaison } from './carriers';
 import { faitsDuMouvement, payFromGroup, totalDesBourses } from './bourseFlow';
 import { cargoTotalEnc, gaterLesLotsNonEtanches } from '../engine/cargo';
 import {
@@ -79,6 +79,7 @@ import type { RiverWindDirId } from '../data/schemas/defs/river-navigation';
 import { type Combatant, type ContexteDeTest, type Difficulty, type LigneDeDR, type NavalTraitRef, type VehicleData } from '../engine/types';
 import { accueilDuMonde, jouerLaJournee, pushStep, type CascadeApplier, type TableStepDef } from './cascade';
 import { checkPartyWiped } from './partyWipe';
+import { cloreLeTrajetPerdu } from './shipwreck';
 import {
   composeRollLabel,
   monoStep,
@@ -129,6 +130,7 @@ import {
   entreeDeSansObjet,
   type EntreeDuJournal,
   type SourceDuFait,
+  type JalonDeFlux,
 } from '../engine/journal';
 import { type Applique } from '../engine/faits';
 import { fromBrass, toBrass } from '../engine/money';
@@ -247,7 +249,7 @@ export function coqueDeDescente(
 }
 
 /** Vitesse de la descente ; propulsion bloquée, la vitesse normale dont la dérive se compte (`riverDriftKm`).
- *  MSRC 07 l.38, l.41, l.172-178 ; LDB 51 l.178 ; MDG 12 l.293 ; MDG 13 l.710-718, l.751-756 ; MSRC 12 l.21. */
+ *  MSRC 07 l.38, l.41, l.172-178 ; LDB 51 l.178 ; MDG 12 l.295 ; MDG 13 l.710-718, l.751-756 ; MSRC 12 l.21. */
 export function vitesseDeDescente(route: MapRoute, mode: TravelMode, coque: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
   const { mMod } = navigationSousSesEtats(coque, cat);
   const pose = route.speed?.[mode];
@@ -414,6 +416,15 @@ function navigationDuJour(get: Get): { navDerive: boolean; navHorsDeControle: bo
   };
 }
 
+/** Le DR que perd qui barre le bateau de la descente, sous la charge du navire de campagne qu'il est. MSRC 07 l.182 */
+function surchargeDuBateau(get: Get): LigneDeDR[] {
+  const s = get();
+  const { vessel, travelPlan, catalogue } = s;
+  if (!vessel || !travelPlan?.vehicle || !estLeNavireDeCampagne(travelPlan.vehicle, vessel)) return [];
+  const contenance = contenanceDuNavire(vessel.vehicleId, vessel.upgrades, catalogue);
+  return ligneDeSurcharge(cargoOverload(chargeDuNavireDeCampagne(s, catalogue), contenance, 'fleuve', catalogue), { category: 'riverNavigation', id: 'riverNavigation' });
+}
+
 /** Une étape du Test de Navigation (`barreDuJour`), à la Difficulté `difficulty` et aux modificateurs `surLaCible` :
  *  qui tient la barre se désigne sur l'étape (régime de groupe de `monoStep`) ; `undefined` si personne ne peut tenter.
  *  MSRC 7 l.13-15 */
@@ -424,10 +435,11 @@ function etapeDeBarre(
   const { test, groupe } = barreDuJour(get);
   const { catalogue, travelPlan } = get();
   const desEtats = navigationSousSesEtats(garanti(travelPlan?.vehicle, spec.id, 'bateau de la descente'), catalogue).surLeDR;
-  return monoStep({ ...etape, groupe, test, ligne: { surLaCible, surLeDR: (barreur) => [...drDuSavoirFluvial(barreur, catalogue), ...desEtats, ...surLeDR], whenHolds: conditionsTenues(get()) } }, catalogue);
+  const deLaCale = surchargeDuBateau(get);
+  return monoStep({ ...etape, groupe, test, ligne: { surLaCible, surLeDR: (barreur) => [...drDuSavoirFluvial(barreur, catalogue), ...desEtats, ...deLaCale, ...surLeDR], whenHolds: conditionsTenues(get()) } }, catalogue);
 }
 
-/** Compétence de Navigation de la coque `hull`, celle de sa propulsion en vigueur (MSRC 7 l.11-13 ; MDG 12 l.131). PUR. */
+/** Compétence de Navigation de la coque `hull`, celle de sa propulsion en vigueur (MSRC 7 l.11-13 ; MDG 12 l.133). PUR. */
 function riverNavSkill(hull: CombatantEnVoie | undefined, cat: Catalogue): RefDesignee {
   return riverPropulsion(hull, cat).competence;
 }
@@ -633,7 +645,7 @@ export function continueRiverDayAfterExposure(get: Get, set: Set, done?: Pending
   }
 
   set({ travelPlan: { ...plan, river: { ...river, pendingFinish: undefined } } });
-  if (aCoule(get())) return cloreLeNaufrage(get, set);
+  if (aCoule(get())) return cloreLeTrajetPerdu(get, set, naufrage);
   if (plan.km - plan.kmDone < 1e-9) { accosterLeTrajet(get, set, to, [jour], 'fleuve'); return; }
 
   // MDG 03 l.71
@@ -954,10 +966,7 @@ function applyEchouageSteps(get: Get, set: Set, idPrefix: string, j: EntreeDuJou
   return st ? [st] : [];
 }
 
-function cloreLeNaufrage(get: Get, set: Set): void {
-  set({ travelPlan: null });
-  log(get, set, [entreeDeJalon({ flux: 'voyage', moment: 'naufrage' })]);
-}
+const naufrage = (): JalonDeFlux => ({ flux: 'voyage', moment: 'naufrage' });
 
 /** LDB 20 l.206 ; MDG 14 l.208 */
 function finishRiverDay(get: Get, set: Set, jour: TravelRecapDay): void {

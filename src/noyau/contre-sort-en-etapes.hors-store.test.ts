@@ -706,7 +706,7 @@ describe('#6586 — lanceur conduit par l’IA : la chaîne passe par le pilote 
     const stop = banc.subscribe((s) => { for (const st of s.pendingCascade?.participants ?? []) etapes.add(`${st.kind}:${st.actorId ?? ''}`); });
     return { etapes, stop };
   }
-  const lancerLeSort = (lanceurId: string, cibleId: string) => castSpell(g, banc.setState, combattant(lanceurId), combattant(cibleId), SORT.id);
+  const lancerLeSort = (lanceurId: string, cibleId: string) => castSpell(g, banc.setState, combattant(lanceurId), combattant(cibleId), SORT.id, null);
 
   it('a — lanceur ennemi, candidate tenue : déclaration puis rangée à l’humaine, l’hôte qui reprend est le moment partagé, puis le tour reprend', () => {
     tourDe([pose(lanceur('e1', 'ennemi', 50, 20), 'lanceur'), pose(lanceur('berta', 'heros', 60, 60), 'berta'), pose(lanceur('cible', 'heros', 20, 0), 'cible'), pose(lanceur('h', 'heros', 20, 0), 'h')]);

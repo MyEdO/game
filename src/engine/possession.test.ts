@@ -191,7 +191,7 @@ describe('possessionTotalEnc — scénario-étalon TERRESTRE (§5, T1-c2, #616)'
     expect(possessionTotalEnc(charrette, registry, cat)).toBe(27);
   });
 
-  it('mule chargée (avec-son-proprietaire, rien d’embarqué) : ownEnc bête (6, Taille Moyenne, MDG 12 l.25-33) + cargo (4) + items (1) = 11', () => {
+  it('mule chargée (avec-son-proprietaire, rien d’embarqué) : ownEnc bête (6, Taille Moyenne, MDG 12 l.27-35) + cargo (4) + items (1) = 11', () => {
     expect(possessionTotalEnc(muleChargee, registry, cat)).toBe(11);
   });
 
@@ -201,7 +201,7 @@ describe('possessionTotalEnc — scénario-étalon TERRESTRE (§5, T1-c2, #616)'
   });
 });
 
-describe('possessionTotalEnc — Taille d’un statbloc CUSTOM à bord (MDG 12 l.25-33)', () => {
+describe('possessionTotalEnc — Taille d’un statbloc CUSTOM à bord (MDG 12 l.27-35)', () => {
   /** Une bête à fiche d'auteur, seule, sans charge : son total est son poids propre. */
   const enc = (custom: Partial<CustomStatblock>): number => {
     const bete: Possession = {
@@ -294,7 +294,7 @@ describe('objetsSurElle — ce qu’une bête a sur elle, et son chargement (#62
     expect(objetsSurElle({ uid, ownerId, location, items, ref, nature: 'serviteur' }, cat)).toEqual(items);
   });
 
-  it('ce qui est né avec elle ne compte pas dans sa charge, tout le reste si (MDG 12 l.35)', () => {
+  it('ce qui est né avec elle ne compte pas dans sa charge, tout le reste si (MDG 12 l.37)', () => {
     const sansNee = { ...portee, items: portee.items.filter((i) => i.uid !== 'nee') };
     expect(possessionLoadEnc(portee, [portee], cat)).toBe(possessionLoadEnc(sansNee, [sansNee], cat));
     expect(possessionLoadEnc(portee, [portee], cat)).toBeGreaterThan(0);

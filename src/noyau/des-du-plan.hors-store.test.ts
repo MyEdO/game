@@ -2,7 +2,7 @@
  * LES DÉS DU PLAN DE CARRIÈRE (#7589) : l'offre d'un Talent « au choix » et les sorts inclus d'un Talent de lanceur tombent
  * à la porte juste avant l'achat qui en dépend, la face de la graine d'avance. Dés fixés éteints, le plan se suit d'un
  * trait ; allumés, chaque dé attend et le plan reprend après lui. À l'engagement, les dés vont au brouillon.
- * MyEdO/game#6622 ; LDB 10 l.109, l.625, l.714
+ * MyEdO/game#6622 ; LDB 10 l.109, l.625, l.715
  */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { capterLesEntrees, ouvrirLeBanc, type Banc } from './banc.testkit';

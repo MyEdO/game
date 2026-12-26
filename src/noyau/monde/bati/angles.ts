@@ -10,7 +10,7 @@ import { normaleDeNewell } from '../../../geometry/planDePan';
 import type { Scene } from '../scene';
 import { trianglesDuPolygone, type Vec3 } from '../volume/worldTris';
 import type { FaceDeBati, PieceDeBati, PointDeBati, UvDeBati } from './atelier';
-import { contourAuRepere, lotDe, type NiveauDeFacade, type Plan } from './lot';
+import { lotDe, type NiveauDeFacade, type Plan } from './lot';
 
 /** Un plan `[nx, ny, nz, d]` : le demi-espace gardé `n·p ≤ d`. */
 export type PlanDeCoupe = [number, number, number, number];
@@ -397,19 +397,19 @@ export function appliquer(p: PieceDeBati, ops: readonly OpDAngle[]): { fragments
 
 // ———— la règle
 
-/** Les emprises `maisonMarchande` et `monument` de `scene` : anneau au repère du relevé, sens, égouts. */
+/** Les emprises `maisonMarchande` de `scene` : anneau au repère du relevé, sens, égouts. */
 export function emprisesDuBati(scene: Pick<Scene, 'emprises' | 'metresPerTile' | 'origineDuReleve'>): Map<string, Emprise3> {
   const emprises = new Map<string, Emprise3>();
   for (const e of scene.emprises ?? []) {
     const b = e.batisseur;
-    if (!e.repere || (b?.type !== 'maisonMarchande' && b?.type !== 'monument')) continue;
+    if (!e.repere || b?.type !== 'maisonMarchande') continue;
     // l'anneau au repère de l'emprise, celui que lisent ses bâtisseurs : son contour, ou le rectangle de `house`
     const { x, z, a, w, d } = e.repere, ca = Math.cos(a), sa = Math.sin(a);
-    const lot = b.type === 'maisonMarchande' ? lotDe(e, scene) : undefined;
-    const local: Plan[] = lot?.ring ?? (b.type === 'monument' ? contourAuRepere(e, scene) : undefined) ?? [[-w / 2, -d / 2], [w / 2, -d / 2], [w / 2, d / 2], [-w / 2, d / 2]];
+    const { ring, niveaux: siens } = lotDe(e, scene);
+    const local: Plan[] = ring ?? [[-w / 2, -d / 2], [w / 2, -d / 2], [w / 2, d / 2], [-w / 2, d / 2]];
     const auMonde = ([u, v]: Plan): Plan => [x + ca * u - sa * v, z + sa * u + ca * v];
     const anneau = local.map(auMonde);
-    const niveaux = lot?.niveaux?.map((niveau) => ({ ...niveau, anneau: niveau.anneau.map(auMonde) }));
+    const niveaux = siens?.map((niveau) => ({ ...niveau, anneau: niveau.anneau.map(auMonde) }));
     const s = anneau.reduce((t, [x0, z0], i) => t + x0 * anneau[(i + 1) % anneau.length][1] - anneau[(i + 1) % anneau.length][0] * z0, 0);
     emprises.set(e.id, { id: e.id, anneau, sens: s > 0 ? 1 : -1, h: b.h, ...(niveaux && { niveaux }) });
   }

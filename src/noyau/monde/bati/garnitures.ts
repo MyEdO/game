@@ -39,7 +39,7 @@ export function poseDesAuvents(atelier: AtelierDeBati) {
   };
 }
 
-export function poseDesLanternes({ box, cyl, face, hoop, rod }: AtelierDeBati) {
+export function poseDesLanternes({ box, cyl, face, feu, hoop, rod }: AtelierDeBati) {
   const MODELES: Readonly<Record<ModeleDeLanterne, (x: number, y: number, z: number) => void>> = {
     ronde(x, y, z) {
       rod([x, y + 0.56, z], [x, y + 0.56, z + 0.72], 0.055, 0.066, FER, 'iron');
@@ -51,6 +51,7 @@ export function poseDesLanternes({ box, cyl, face, hoop, rod }: AtelierDeBati) {
       cyl(x, y + 0.12, axe, 0.15, 0.08, 'iron', noir, 0.045, 8);
       cyl(x, y + 0.101, axe, 0.133, 0.023, 'iron', laiton, 0.14, 8);
       cyl(x, y - 0.176, axe, 0.103, 0.285, 'glow', 0xffb358, 0.103, 8);
+      feu(x, y - 0.05, axe, 'lanterne');
       for (let i = 0; i < 8; i++) {
         const angle = i * PI / 4;
         cyl(x + 0.105 * cos(angle), y - 0.18, axe + 0.105 * sin(angle), 0.009, 0.288, 'iron', noir, 0.009, 6);
@@ -74,6 +75,7 @@ export function poseDesLanternes({ box, cyl, face, hoop, rod }: AtelierDeBati) {
         rod(coin(i, r * 0.8 + 0.008, pied), coin(i, r + 0.008, tete), 0.03, 0.03, noir, 'iron');
         rod(coin(i, r * 0.9 + 0.012, y - 0.03), coin(i + 1, r * 0.9 + 0.012, y - 0.03), 0.02, 0.02, noir, 'iron');
       }
+      feu(x, y - 0.05, axe, 'lanterne');
       box(x, tete, axe, 2 * r + 0.15, 0.03, 2 * r + 0.15, 'iron', noir);
       box(x, pied, axe, 2 * r, 0.045, 2 * r, 'iron', noir);
       cyl(x, pied - 0.1, axe, 0.02, 0.1, 'iron', 0xa57a42, 0.045, 8);
@@ -86,6 +88,7 @@ export function poseDesLanternes({ box, cyl, face, hoop, rod }: AtelierDeBati) {
       for (let i = 1; i < contre.length; i++) rod(contre[i - 1], contre[i], 0.03, 0.035, noir, 'iron');
       cyl(x, pied - 0.07, axe, 0.05, 0.07, 'iron', noir, r * 0.8, 6);
       cyl(x, pied, axe, r * 0.78, tete - pied, 'glow', 0xffc274, r * 0.95, 6);
+      feu(x, y - 0.05, axe, 'lanterne');
       cyl(x, tete, axe, r + 0.05, 0.03, 'iron', noir, r + 0.05, 6);
       cyl(x, tete + 0.03, axe, r + 0.03, 0.22, 'iron', noir, 0.05, 6);
       cyl(x, tete + 0.25, axe, 0.055, 0.06, 'iron', laiton, 0.055, 8);

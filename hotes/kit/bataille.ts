@@ -34,7 +34,7 @@ export const BATAILLE = {
 const MOTS = {
   terminee: 'La bataille est terminée', issue: 'Issue de la bataille', jouera: 'Ce que le Round jouera', groupe: 'Tout le groupe', personne: 'Personne', jouee: 'Jouée',
   bonus: 'Tests de Puissance ce Round', poster: 'poster un héros', poste: 'posté', auPoste: 'Au poste', libre: 'Libre · à poster', revenir: 'Revenir au champ',
-  choisirUnFacteur: 'Choisir un facteur', contre: 'contre', ote: 'ôte', gagne: 'Victoire', perd: 'En fuite', de: 'd100', puissance: 'Puiss.',
+  choisirUnFacteur: 'Choisir un facteur', contre: 'contre', ote: 'ôte', gagne: 'Victoire', perd: 'En fuite', detruite: 'Détruite', de: 'd100', puissance: 'Puiss.',
   choc: (allie: string, ennemi: string) => `Les Personnages réduisent l’ennemi de ${allie}, l’ennemi réduit les Personnages de ${ennemi}.`,
   fuite: 'Le côté adverse doit fuir, sous peine d’être détruit.',
 };
@@ -104,12 +104,13 @@ function chocDe(a: Entite, cote: '' | 'droite'): string {
 /** Le carton du Test spectaculaire tombé, ou de l'issue : les deux armées de part et d'autre de ce qui les départage. */
 function carton([allie, ennemi]: readonly [Entite, Entite], corps: readonly Element[], gestes: string): string {
   const puissance = (a: Entite): Jauge | undefined => parId(a.elements, 'jauge', 'puissance');
+  const aTerre = (a: Entite): boolean => puissance(a)?.courant === 0;
   const issue = parId(corps, 'ligne', 'bataille/issue');
   const milieu = (sur: string, mot: string, phrase: string) => `<div class="milieu">${sousTitre({ texte: esc(sur) })}<div class="mot gothique">${esc(mot)}</div>${phrase ? `<p data-texte="phrase d'issue">${esc(phrase)}</p>` : ''}</div>`;
   const reste = (a: Entite, cote: '' | 'droite', gagne: boolean) => ost(a, cote, { chiffre: String(puissance(a)?.courant ?? ''), de: MOTS.puissance, gagne,
-    sous: esc(puissance(a)?.texte.split(' · ')[1] ?? ''), dit: issue?.ton === 'neutre' ? '' : `<b>${gagne ? MOTS.gagne : MOTS.perd}</b>` });
+    sous: esc(puissance(a)?.texte.split(' · ')[1] ?? ''), dit: issue?.ton === 'neutre' ? '' : `<b>${gagne ? MOTS.gagne : aTerre(a) ? MOTS.detruite : MOTS.perd}</b>` });
   const contenu = issue
-    ? `${reste(allie, '', issue.ton === 'reussite')}${milieu(issue.detail ?? '', issue.texte, issue.ton === 'neutre' ? '' : MOTS.fuite)}${reste(ennemi, 'droite', issue.ton === 'echec')}`
+    ? `${reste(allie, '', issue.ton === 'reussite')}${milieu(issue.detail ?? '', issue.texte, issue.ton === 'neutre' || aTerre(allie) || aTerre(ennemi) ? '' : MOTS.fuite)}${reste(ennemi, 'droite', issue.ton === 'echec')}`
     : `${chocDe(allie, '')}${milieu(parId(corps, 'ligne', 'bataille/round')?.texte ?? '', `${puissance(allie)?.courant} ${MOTS.contre} ${puissance(ennemi)?.courant}`, MOTS.choc(allie.choc?.ote ?? '', ennemi.choc?.ote ?? ''))}${chocDe(ennemi, 'droite')}`;
   return cadre(`<div class="osts">${contenu}</div><div class="gestes">${gestes}</div>`, { fond: 'parchemin', ruban: issue ? MOTS.issue : BATAILLE.cadres[3].ruban, attrs: `id="epreuve" data-piece="carton" ${place(CADRES.carton)}` });
 }

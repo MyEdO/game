@@ -65,6 +65,9 @@ export const KIND_PAR_FICHIER: Record<string, EffectSourceKind> = {
   'reglesOptionnelles.json': 'regleOptionnelle',
 };
 
+/** NATURE de source des familles dont chaque RANGÉE est l'entité porteuse de ses `FlowTest`. */
+const KIND_DE_RANGEE_PAR_FICHIER: Record<string, EffectSourceKind> = { 'mass-battle.json': 'aleaDeBataille' };
+
 export interface Noeud {
   /** Fichier de `src/data` qui porte l'entrée (nom nu, ex. `symptoms.json`). */
   fichier: string;
@@ -105,20 +108,21 @@ export function noeudsDeTest(): Noeud[] {
       const id = (lue as { id?: string })?.id;
       if (!id) continue;
       const entree = entreeJouee(fichier, lue);
-      const walk = (n: unknown, chemin: string): void => {
-        if (Array.isArray(n)) { n.forEach((v, i) => walk(v, `${chemin}[${i}]`)); return; }
+      const walk = (n: unknown, chemin: string, porteur: string): void => {
+        if (Array.isArray(n)) { n.forEach((v, i) => walk(v, `${chemin}[${i}]`, porteur)); return; }
         if (!n || typeof n !== 'object') return;
         const brut = n as Record<string, unknown>;
+        const rangee = typeof brut.id === 'string' && 'label' in brut ? brut.id : porteur;
         const o = isFlowNode(brut) && tiragesDuFlow(brut).definitions.size
           ? lierLesTirages(brut, () => 1) as unknown as Record<string, unknown>
           : brut;
         if (o.kind === 'test' && o.test) {
-          const kind = KIND_PAR_FICHIER[fichier];
-          out.push({ fichier, entryId: id, ft: o.test as FlowTest, node: o as unknown as NoeudTest, chemin, entree, ...(kind ? { source: { kind, id } } : {}) });
+          const kind = KIND_PAR_FICHIER[fichier] ?? KIND_DE_RANGEE_PAR_FICHIER[fichier];
+          out.push({ fichier, entryId: id, ft: o.test as FlowTest, node: o as unknown as NoeudTest, chemin, entree, ...(kind ? { source: { kind, id: KIND_PAR_FICHIER[fichier] ? id : rangee } } : {}) });
         }
-        for (const [k, v] of Object.entries(o)) walk(v, `${chemin}.${k}`);
+        for (const [k, v] of Object.entries(o)) walk(v, `${chemin}.${k}`, rangee);
       };
-      walk(entree, '');
+      walk(entree, '', id);
     }
   }
   return out;
@@ -147,7 +151,7 @@ export function decorHorsCombat(): Partial<Jeu> {
   const gameTime = 480;
   return {
     battle: null, interlude: null, scene: lieuDuDecor(), flags: {}, journal: [],
-    pendingTest: null, pendingCascade: null, pendingRest: null, pendingLogQueue: [], scheduledEffects: [],
+    pendingTest: null, pendingFateSave: null, fateSaveQueue: [], pendingCascade: null, pendingRest: null, pendingLogQueue: [], scheduledEffects: [],
     gameTime, lastUpkeepDay: dayIndex(gameTime), party: groupeDeQuatre(), possessions: [],
   };
 }

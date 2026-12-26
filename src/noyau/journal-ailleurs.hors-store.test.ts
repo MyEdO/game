@@ -1,7 +1,7 @@
 /**
  * CE QUI ARRIVE LOIN DU GROUPE (`ailleurs`, MyEdO/game#7574) : le puits du journal (`ecrireAuJournal`) marque l'entrée d'une
  * compagnie que l'IA mène sans le groupe et les tirages de sa recrue (`leverUneRecrue`), d'après leur porteur ; jamais une
- * nouvelle du tour, ni ce que vit la compagnie qui emploie un héros du groupe. Carte et compagnie CONSTRUITES, banc de
+ * nouvelle du tour d'une carte sans lieu caché (les secrets : `rumeurs.hors-store.test.ts`), ni ce que vit la compagnie qui emploie un héros du groupe. Carte et compagnie CONSTRUITES, banc de
  * l'expédition (`bancDeLExpedition.testkit.ts`).
  */
 import { describe, expect, it } from 'vitest';

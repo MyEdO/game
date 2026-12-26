@@ -1,7 +1,7 @@
 /**
  * Une bête possédée garde ses objets, ses mutations et sa Corruption d'une rencontre à l'autre et hors d'elle, comme un
  * héros (`REPORT_DE_COMBATTANT`) : sa dotation naît dans son sac (`ouvrirLaNaissanceDeLaBete`), et son chargement n'entre
- * pas en rencontre (`objetsSurElle`). LDB 63 l.19 ; LDB 85 l.245 ; AA 09 l.184 ; MDG 12 l.35 ; #6267 ; #6268
+ * pas en rencontre (`objetsSurElle`). LDB 63 l.19 ; LDB 85 l.245 ; AA 09 l.184 ; MDG 12 l.37 ; #6267 ; #6268
  */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { catalogueDeTest, idDeFixtureSousCatalogue, livreDe, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';

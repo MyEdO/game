@@ -1,0 +1,46 @@
+{
+  "schema": 3,
+  "categorie": "decor",
+  "cle": {
+    "prop": "table-aux-soldats-de-plomb"
+  },
+  "liaison": {
+    "mode": "rigide"
+  },
+  "surfaces": [
+    {
+      "nom": "bois",
+      "palette": "bois",
+      "matiere": "prop--bois-chene"
+    },
+    {
+      "nom": "vegetal",
+      "palette": "vegetal",
+      "matiere": "prop--feuillage"
+    },
+    {
+      "nom": "terre",
+      "palette": "corps",
+      "matiere": "prop--terre-cuite"
+    },
+    {
+      "nom": "argent",
+      "palette": "metal",
+      "matiere": "prop--argenterie"
+    },
+    {
+      "nom": "rouge",
+      "palette": "accent",
+      "matiere": "prop--toile-ecarlate"
+    },
+    {
+      "nom": "bleu",
+      "palette": "vet1",
+      "matiere": "prop--toile-bleue"
+    }
+  ],
+  "glb": {
+    "sha256": "01f08c5aeeabef8300938de7a925c2a50084c74ca6fa036031bac3e5546f80c4",
+    "octets": 214316
+  }
+}

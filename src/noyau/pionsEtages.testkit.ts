@@ -9,4 +9,4 @@ import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTes
 export const mk = (id: string, x: number, y: number, z?: number, extra?: Partial<Combatant>): Combatant =>
   (blessuresSurLeProfil({ id, name: id, pos: z ? { x, y, z } : { x, y }, wounds: blessuresDeBase(10), conditions: [], ...extra })) as unknown as Combatant;
 
-export const battle = (cs: Combatant[], zones: BattleState['zones'] = []): BattleState => ({ combatants: cs, zones }) as unknown as BattleState;
+export const battle = (cs: Combatant[], zones: BattleState['zones'] = []): BattleState => ({ combatants: cs, order: [], zones }) as unknown as BattleState;

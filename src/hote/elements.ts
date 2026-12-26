@@ -74,6 +74,9 @@ export interface Ligne {
   gain?: ChampDuKit<string>;
   /** L'événement raconté que son texte dit : son titre, le dé qui l'a tiré. */
   evenement?: ChampDuKit<{ titre: string; de: string | null }>;
+  /** Ce que le récit du groupe tait : un fait du tour où ni lui ni son lieu n'ont part, l'ordre qu'il vient de donner, des
+   *  tirages. MyEdO/game#7827 */
+  horsRecit?: ChampDuKit<true>;
   /** Le code d'une partie en ligne, que le texte dit dans sa phrase. */
   code?: ChampDuKit<string>;
   /** Le joueur d'un siège de la table en ligne, que le texte nomme avec son état. */
@@ -356,9 +359,9 @@ export interface Choix {
   lieu?: ChampDuKit<LieuDuGeste>;
 }
 
-/** Une valeur d'une saisie à choix : ce qu'elle dit, ce qu'elle vaut, si elle est la valeur courante, pourquoi elle
- *  est refusée. */
-export interface Valeur { libelle: string; valeur: unknown; presse: boolean; refus: string | null; detail?: string }
+/** Une valeur d'une saisie à choix : ce qu'elle dit, ce qu'elle vaut, ce que son libellé tait (`detail`), si elle
+ *  est la valeur courante, pourquoi elle est refusée. */
+export interface Valeur { libelle: string; detail?: string; valeur: unknown; presse: boolean; refus: string | null }
 
 /** Une saisie d'un formulaire : sa position parmi les arguments du verbe (`nom`), et son contrôle. `fixe` : posée par
  *  la fenêtre, jamais saisie ; `saisieChoix` : `attente`, ce qui ferme le formulaire tant qu'aucune de ses valeurs
@@ -652,7 +655,7 @@ function saisie(id: string, a: ArgumentDuGeste): Saisie {
   switch (a.saisie) {
     case 'fixe': return { ...base, type: 'fixe', valeur: a.valeur };
     case 'choix':
-    case 'selection': return { ...dite, type: 'saisieChoix', attente: attenteDuChoix(dite.libelle), valeurs: (a.valeurs ?? []).map((v) => ({ libelle: v.libelle, valeur: v.valeur, presse: estPressee(a, v.valeur), refus: v.refus })) };
+    case 'selection': return { ...dite, type: 'saisieChoix', attente: attenteDuChoix(dite.libelle), valeurs: (a.valeurs ?? []).map((v) => ({ libelle: v.libelle, ...(v.detail ? { detail: v.detail } : {}), valeur: v.valeur, presse: estPressee(a, v.valeur), refus: v.refus })) };
     case 'nombre': {
       const bornes = a.bornes ? { min: a.bornes.min, max: a.bornes.max, pas: a.bornes.pas ?? 1 } : SANS_BORNE;
       return { ...dite, type: 'saisieNombre', valeur: typeof a.valeur === 'number' ? a.valeur : Math.min(Math.max(0, bornes.min), bornes.max), ...bornes };

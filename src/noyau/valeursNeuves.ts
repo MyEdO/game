@@ -184,6 +184,9 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'retirerLIvresse': return { op: 'retirerLIvresse' };
     case 'consacrerLeCorps': return { op: 'consacrerLeCorps', domaine: { id: '' } };
     case 'sinMod': return { op: 'sinMod', amount: 1 };
+    case 'penitenceAchevee': return { op: 'penitenceAchevee' };
+    case 'augmentationsPerdues': return { op: 'augmentationsPerdues', skill: { id: '' } };
+    case 'difficulteEnversLesFideles': return { op: 'difficulteEnversLesFideles', difficulty: 'tresDifficile' };
     case 'corruptionExposure': return { op: 'corruptionExposure', level: 'mineure' };
     case 'castPenalty': return { op: 'castPenalty', mod: -10 };
     case 'money': return { op: 'money', montant: { brass: 1 } };
@@ -289,6 +292,9 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'sansVoix': return { op: 'sansVoix' };
     case 'etatRetenu': return { op: 'etatRetenu', etat: { id: '' } };
     case 'rachat': return { op: 'rachat', minutes: 10, flow: noeudTestNeuf() };
+    case 'manoeuvreOfferte': return { op: 'manoeuvreOfferte', manoeuvre: { id: '' }, flow: noeudTestNeuf() };
+    case 'prolongerLEffet': return { op: 'prolongerLEffet', origine: { id: '' }, heures: 1 };
+    case 'gardeDesCommandements': return { op: 'gardeDesCommandements', flow: noeudTestNeuf() };
     case 'fermerLeRachat': return { op: 'fermerLeRachat' };
     case 'aggravateSymptom': return { op: 'aggravateSymptom', symptom: { id: '' }, severity: 'grave' };
     case 'attenuateSymptom': return { op: 'attenuateSymptom', disease: { id: '' }, symptom: { id: '' } };
@@ -363,6 +369,8 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'crewTestMod': return { op: 'crewTestMod', mod: 10 };
     case 'fall': return { op: 'fall', hauteur: { table: { id: '' } } };
     case 'moveScale': return { op: 'moveScale', num: 1, den: 2 };
+    case 'fuiteDeCargaison': return { op: 'fuiteDeCargaison', encParRound: 1 };
+    case 'plafondDeVol': return { op: 'plafondDeVol', num: 1, den: 4 };
     case 'moveMod': return { op: 'moveMod', mod: -1 };
     // Terrain d'ÉLECTION : le SENS de l'op est « hors de l'élément où l'on se meut », donc le premier
     // terrain NON franchissable à pied du registre — dérivé du dataset, jamais un id récité.
@@ -379,6 +387,7 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'traitSuspendu': return { op: 'traitSuspendu', trait: { id: '' } };
     case 'severiteSubie': return { op: 'severiteSubie', amount: 10 };
     case 'psychDevient': return { op: 'psychDevient', de: { id: '' }, vers: { id: '' } };
+    case 'retraitDiffere': return { op: 'retraitDiffere', etat: { id: '' } };
     case 'gainMultiplie': return { op: 'gainMultiplie', etat: { id: '' }, facteur: 2 };
     case 'reserveFermee': return { op: 'reserveFermee', reserve: 'fortune' };
     case 'detourneDeLAuteur': return { op: 'detourneDeLAuteur' };
@@ -441,6 +450,7 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'parChance': return { op: 'parChance', chance: 10, ops: [] };
     case 'copierCaracteristique': return { op: 'copierCaracteristique', caracteristiques: ['force'] };
     case 'entrerEnCarriere': return { op: 'entrerEnCarriere', carrieres: [''] };
+    case 'ouvrirLePassage': return { op: 'ouvrirLePassage' };
     case 'reparerUnObjet': return { op: 'reparerUnObjet', qualite: { id: '' } };
     case 'argentParEchelon': return { op: 'argentParEchelon', parEchelon: [{ echelon: 'bronze', montant: { brass: 1 } }] };
     case 'faveurAcquittee': return { op: 'faveurAcquittee', niveaux: ['majeure'] };

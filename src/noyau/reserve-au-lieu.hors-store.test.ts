@@ -899,7 +899,8 @@ describe('le camp d’une compagnie au monde (plan 2026-12-03-tour-de-campagne �
     const tente = { ...itemFromTrappingById('tente', idsDeTest)!, uid: 'tente' };
     const testeurs = (a: Combatant['items'], b: Combatant['items']) => testeursDuCamp(campe([campeurA('a', 40, { items: a }), campeurA('b', 30, { items: b })], [30]));
     expect(testeurs([...vivres('a'), tente], vivres('b')), 'la tente de l’un, les vivres de chacun').toEqual([]);
-    expect(testeurs([...vivres('a'), tente], []), 'à qui manquent les vivres').toEqual([['camp', 'b']]);
+    expect(testeurs([...vivres('a'), tente], []), 'les vivres que l’un a de trop').toEqual([]);
+    expect(testeurs([ration('a-1'), tente], []), 'à qui manquent les vivres').toEqual([['camp', 'b']]);
     expect(testeurs(vivres('a'), vivres('b')), 'sans tente').toEqual([['camp', 'a']]);
   });
 

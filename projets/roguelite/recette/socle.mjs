@@ -1,10 +1,9 @@
 // Le socle de la compagnie est au même rectangle sur le hameau, un service, la fiche et l'expédition ; avec sept
 // héros, chacun reste atteignable (le socle défile en largeur).
 // Usage : node projets/roguelite/recette/socle.mjs <dossier-des-captures> <partie-fixe.json>
-import { CAPTURES, erreurs, geste, lancer, page, surLaPartieFixe, membres, reserve } from './commun.mjs';
+import { CAPTURES, geste, page, recette, surLaPartieFixe, membres, reserve } from './commun.mjs';
 
-(async () => {
-  const b = await lancer();
+await recette('socle', async (b, constater) => {
   const p = await page(b, [1366, 768], surLaPartieFixe((e) => {
     for (let n = membres(e).length; n < 7; n++) {
       const heros = structuredClone(membres(e)[0]);
@@ -27,10 +26,6 @@ import { CAPTURES, erreurs, geste, lancer, page, surLaPartieFixe, membres, reser
   await geste(p, 'fermer-panneau'); await p.click('.socle-compagnie .carte'); rects.fiche = await rect();
   await p.click('.scene-fixe > .croix button'); await geste(p, 'ouvrir-depart'); await p.click('[data-a="preparer"]'); await p.click('[data-a="partir"]'); rects.expedition = await rect();
   await p.screenshot({ path: `${CAPTURES}/socle-expedition.png` });
-  const memes = new Set(Object.values(rects)).size === 1;
-  console.log('rectangles du socle :', JSON.stringify(rects), memes ? '· identiques' : '· DIFFÉRENTS');
-  console.log(`sept héros : ${cartes} cartes, défilement en largeur ${defile ? 'oui' : 'NON'}`);
-  console.log('erreurs de page :', erreurs.length ? erreurs : 'aucune');
-  await b.close();
-  process.exit(memes && cartes === 7 && defile && !erreurs.length ? 0 : 1);
-})();
+  await constater(new Set(Object.values(rects)).size === 1, `le socle garde son rectangle : ${JSON.stringify(rects)}`);
+  await constater(cartes === 7 && defile, `sept héros : ${cartes} cartes, défilement en largeur ${defile ? 'oui' : 'NON'}`);
+});

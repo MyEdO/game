@@ -228,7 +228,7 @@ describe('la naissance et les objets d’un serviteur (#6536)', () => {
     expect(auRepos(uid).traits!.map((x) => x.id)).toContain(POINGS);
   });
 
-  it('ce qui est né avec lui ne pèse pas sur sa charge, un objet reçu si (MDG 12 l.35)', () => {
+  it('ce qui est né avec lui ne pèse pas sur sa charge, un objet reçu si (MDG 12 l.37)', () => {
     const ballot = objet(BALLOT);
     expect([[], [ballot]].map((items) => possessionLoadEnc(possession(acquerir(VALET, items)), [], cat))).toEqual([0, ballot.enc]);
   });

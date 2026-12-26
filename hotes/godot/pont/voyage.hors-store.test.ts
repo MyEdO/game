@@ -58,7 +58,7 @@ describe('le voyage par le pont', () => {
     ]);
     const departs = Object.values(corps).filter((e): e is Entite => e.id.startsWith('trajet/')).map((e) => [e.id, e.nom, e.elements.map((x) => [(x as Choix).libelle, (x as Choix).valeurs.map((b) => [b.libelle, b.refus])])]);
     expect(departs, 'hors du plan, chaque trajet qui part d’ici, sa destination, sa distance et ses moyens ; la longue route ne part pas de Weiler').toEqual([
-      ['trajet/r-piste', 'Federholz', [['24 km', [['À pied · 1 j · vivres 0/1 j', null]]]]],
+      ['trajet/r-piste', 'Federholz', [['24 km', [['À pied · 1 j', null]]]]],
       ['trajet/r-grandroute', 'Steinbruck', [['30 km', [['À pied · 2 j', null], ['Diligence · 1 j', null]]]]],
     ]);
     expect(departDeLaCarte(suite.vue, 'r-grandroute').valeurs.map((b) => b.jeu), 'chaque mode part sans cadence : la traversée prend les ordres par défaut, réglés en route').toEqual([

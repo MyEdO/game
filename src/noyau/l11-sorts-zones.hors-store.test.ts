@@ -19,6 +19,7 @@ import { flowPorteUneOp } from '../engine/flowCore';
 import type { GameOp } from '../engine/ops';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import { drFixe } from '../engine/tests.testkit';
+import { PASSE } from './laissezPasser.testkit';
 import { naitreDOffice } from './cascade.testkit';
 
 let banc: Banc;
@@ -62,7 +63,7 @@ describe('L11 — zones persistantes posées par les sorts', () => {
 
   it('Forêt d’épines : onCross Empêtré porte escapeStrength = FM du lanceur (LDB 48 l.749)', () => {
     const { caster } = setup();
-    castZoneSpell(banc.getState, banc.setState, caster, 'foret-d-epines');
+    castZoneSpell(banc.getState, banc.setState, caster, 'foret-d-epines', null);
     banc.getState().jetLancer('incantation');
     banc.getState().jetImposerLeResultat('incantation', 3);
     banc.getState().jetValider('incantation');
@@ -76,8 +77,8 @@ describe('L11 — zones persistantes posées par les sorts', () => {
   it('Bouclier anti-flèches / Dôme : auras posées par le cast ; géométrie intérieur/extérieur', () => {
     const { caster, T } = setup();
     const ok: CastResult = { cast: true, roll: 30, target: 70, sl: drFixe(0), isCritical: false, isFumble: false };
-    applyCast(banc.getState, banc.setState, caster, [caster], findSpellById('bouclier-anti-fleches')!, ok, false);
-    applyCast(banc.getState, banc.setState, caster, [caster], findSpellById('dome')!, ok, false);
+    applyCast(banc.getState, banc.setState, PASSE, caster, [caster], findSpellById('bouclier-anti-fleches')!, ok, false);
+    applyCast(banc.getState, banc.setState, PASSE, caster, [caster], findSpellById('dome')!, ok, false);
     const effects = caster.activeEffects ?? [];
     // Les DEUX auras déclarent leur zone par la ligne « Cible » de leur sort (`LDB 47 l.356` pour le
     // Bouclier anti-flèches, `l.408` pour le Dôme). Une ZdE est un DIAMÈTRE (`LDB 47 l.28`) : à BFM 4,
@@ -130,7 +131,7 @@ describe('L11 — zones persistantes posées par les sorts', () => {
       cast: true, roll: 30, target: 70, sl: drFixe(0), isCritical: false, isFumble: false,
       hit: true, woundsLost: 0, defenderDefeated: false, location: 'corps', issue: TOUCHE_DE_TEST,
     };
-    applyCast(banc.getState, banc.setState, caster, [T], findSpellById('grands-feux-d-u-zhul')!, ok, true);
+    applyCast(banc.getState, banc.setState, PASSE, caster, [T], findSpellById('grands-feux-d-u-zhul')!, ok, true);
     const fire = (banc.getState().battle!.zones ?? []).find((z) => z.label === "Grands feux d'U'Zhul")!;
     expect(fire).toBeTruthy();
     expect(fire.rounds).toBe(4); // (BFM) Rounds

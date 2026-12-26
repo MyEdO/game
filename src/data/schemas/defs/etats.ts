@@ -86,6 +86,8 @@ const doc = document(
     grantGroups: refs('groupe', { sousListe: DECLARABLE_PAR_UN_PORTEUR }).optional(),
     /** LDB 85 l.174 ; VDM 10 l.153 */
     typeDeDegats: ref('damageType').optional(),
+    /** MDG 13 l.588 ; EER 014 l.68 */
+    surUneCoque: ref('etat').optional(),
     ...champsDeMarque,
   },
   {
@@ -121,6 +123,7 @@ const doc = document(
     retireAvec: { label: 'Retiré avec', hint: 'Ce qui retire l’un de ces États retire aussi celui-ci, que le porteur ait l’autre ou non' },
     grantGroups: { label: 'Groupes accordés', hint: 'Groupes du porteur tant qu’il porte l’État' },
     typeDeDegats: { label: 'Type de Dégâts', hint: 'Les effets déclenchés de l’État sont des Dégâts de ce Type : une Immunité à ce Type les annule' },
+    surUneCoque: { label: 'Sur une coque', hint: 'L’État que prend un véhicule à la place de celui-ci' },
     ...META_DE_LA_MARQUE,
   },
   {

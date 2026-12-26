@@ -102,7 +102,7 @@ describe('Chaîne d’incantation — l’opposition de cible avant l’applicat
       const jeu = banc.getState;
       H.spells = [sortDeZone.id];
       H.skills = [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 60 }];
-      expect(castZoneSpell(jeu, banc.setState, H, sortDeZone.id)).toBe(true);
+      expect(castZoneSpell(jeu, banc.setState, H, sortDeZone.id, null)).toBe(true);
       jeu().jetLancer('incantation');
       jeu().jetImposerLeResultat('incantation', 3);
       expect(jeu().pendingCast).toMatchObject({ spellId: sortDeZone.id, zone: { center: null }, result: { cast: true, roll: 3 } });

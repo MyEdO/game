@@ -73,7 +73,7 @@ export const constatDeJaugeSchema = enumNomme({
   captifsRendus: 'Elle lui a rendu des prisonniers sans rançon',
   chefPerdu: 'Elle lui a pris un chef',
   cadeau: 'Elle lui a fait un présent',
-  duRegle: 'Elle lui a versé son dû',
+  duRegle: 'Elle a tenu ce qu’elle lui devait',
   duManque: 'Elle ne lui a pas versé son dû',
   parjure: 'Elle a trahi un accord avec une autre',
   rancuneOubliee: 'Rien ne ravive un grief',

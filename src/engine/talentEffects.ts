@@ -69,9 +69,10 @@ export function talentCharBonusById(talentId: string, cat: Catalogue = catalogue
  * sont recalculées par l'appelant (fortuneMax / resolveMax).
  */
 export function applyTalentAcquisition(hero: Combatant, talentId: string, spec: string | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): void {
-  // LDB 10 l.105-109 ; LDB 41 l.5
+  // LDB 10 l.105-109 ; LDB 41 l.5 ; ADE3 53 l.13
   if (entreeDe('talents', talentId, cat)?.specsSource === 'cultBlessings' && spec) {
-    for (const id of entreeDe('gods', spec, cat)?.blessings ?? []) {
+    const dieu = entreeDe('gods', spec, cat);
+    for (const id of dieu?.prieresAuChoix ? [] : dieu?.blessings ?? []) {
       const benediction = entreeDe('spells', id, cat);
       if (benediction) retenirLeSort(hero, benediction, undefined, cat);
     }

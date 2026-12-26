@@ -5,6 +5,9 @@
  * pour les seules clés de cette table, et un hôte (`argumentsDuVerbe`, `src/hote/geste.ts`) refuse un id que la table ne
  * rend pas. Un genre neuf : un alias et une entrée ici, rien dans l'hôte.
  */
+import { cleDeLaCible } from '../engine/cibleDesignee';
+import { ciblesDesignables } from './cibleDesignee';
+import { natureDeCibleSchema } from '../data/schemas/grammaire/cibleDesignee';
 import type { Jeu } from './etat';
 import type { ActionId } from '../data';
 import type { Id } from '../data/schemas/grammaire/ref';
@@ -12,7 +15,8 @@ import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { catalogueDu } from '../engine/catalogueDu';
 import { actesDeSoin, actesDeSoinOfferts, libelleDeLActe, type HealMode } from '../engine/healing';
 import { gestesOfferts } from './creation/vueDeLaCreation';
-import { herosDeLInterlude, herosHorsScene, herosPlaces, membresEtDetenusDuGroupe } from './compagnies';
+import { compagnieParId, herosDeLInterlude, herosHorsScene, herosPlaces, membresEtDetenusDuGroupe } from './compagnies';
+import { rumeursACeder } from './passageDesRumeurs';
 import { portesDuMobile } from './marcheDuGroupe';
 import { echoppesDuLieu, entreesDuLieu, hebergementsDuLieu, servicesDuLieu } from './lieuFlow';
 import { couchagesDeLaNuit } from './restFlow';
@@ -247,6 +251,8 @@ export type IdDePreparatif = string;
 export type IdDeCandidat = string;
 /** Une affiche de recrutement que lit le groupe (`affichesLues`), par sa compagnie et son poste. MyEdO/game#5602 */
 export type IdDAffiche = string;
+/** Une rumeur que le groupe cède à une compagnie de son lieu (`gestesDeRumeur`), par cette compagnie et son sujet. MyEdO/game#7128 */
+export type IdDeRumeurACeder = string;
 /** Une Activité du catalogue (`activities.json`) : d'interlude, de préparation ou Scène de bataille. */
 export type IdDActivite = string;
 /** Une rangée de la table des sites (`sites.json`), par son id. Lustria 84 l.21-32 */
@@ -258,6 +264,8 @@ export type IdDObjetDuCatalogue = string;
 /** Une sorte d'établissement du catalogue (`lieux-services.json`). */
 export type IdDeSorteDEtablissement = string;
 export type IdDeSorteDeContact = string;
+/** La clé d'une cible désignée (`cleDeLaCible`). */
+export type CleDeCible = string;
 /** Un Niveau de Carrière du catalogue (`careerLevels.json`). */
 export type IdDeNiveauDeCarriere = string;
 /** La clé du nœud d'un établissement (`cleDuNoeud`), que son seul id ne désigne que dans son lieu. */
@@ -287,8 +295,8 @@ export type IdDeChantier = string;
 export type IdDOptionDOuvrage = string;
 /** AA 08 l.69-77 */
 export type IdDAtoutOptionnel = string;
-/** Une défense dans une Compétence sociale, que la fenêtre de Défense offre. LDB 09 l.105, l.207, l.287 ; CRB 021 l.262 */
-export type IdDeDefenseSociale = `social:${string}`;
+/** Une défense dans une Compétence substituée (`FenetreDeDefense.substituees`). LDB 09 l.105, l.207, l.287 ; CRB 021 l.262 ; DPG 28 l.23 */
+export type IdDeDefenseSubstituee = `substituee:${string}`;
 /** Un lieu que l'attaque en attente peut viser sur sa cible, Localisation d'un corps ou emplacement d'une coque
  *  (`lieuxVisables`). LDB 14 l.73 ; EDOC 07 l.314 */
 export type IdDeLieuVisable = string;
@@ -422,8 +430,10 @@ const nomDeLEntree = (cle: 'trappings' | 'seaShanties' | 'creatures' | 'qualitie
 const sansNom: Nommer = () => null;
 const atoutsDeLattaque = (s: Jeu) => (fenetreDAttaque(s)?.choixDAtout?.options ?? []).flatMap((o) =>
   o.valeur === null ? [] : [{ id: o.valeur, label: o.libelle }]);
-const defensesSociales = (s: Jeu) => (fenetreDeDefense(s)?.sociales ?? []).map((o) => ({ id: o.valeur, label: o.libelle }));
+const defensesSubstituees = (s: Jeu) => (fenetreDeDefense(s)?.substituees ?? []).map((o) => ({ id: o.valeur, label: o.libelle }));
 /** Les Ambitions de la partie (`ambitionsDeLaPartie`). */
+const lesCibles = (s: JeuDesDesignations) => herosDeLInterlude(s).flatMap((h) => ciblesDesignables(s, h.id, natureDeCibleSchema.options))
+  .map((c) => ({ id: cleDeLaCible(c.designee), label: c.nom }));
 const lesAmbitions = (s: JeuDesDesignations) => [...ambitionsDeLaPartie(s.campaignNarratif, catalogueDu(s)).values()];
 /** Les lieux visables de la cible de l'attaque en attente ; sans attaque, ceux d'un corps. LDB 14 l.73 ; EDOC 07 l.314 */
 const lieuxDeLattaque = (s: Parameters<Designation['lire']>[0]) => {
@@ -704,6 +714,10 @@ export const DESIGNATIONS = {
     mot: 'id d’affiche', lire: (s) => ids(affichesLues(s)),
     nom: (s) => indexe(affichesLues(s), (a) => a.id, (a) => a.compagnie),
   },
+  IdDeRumeurACeder: {
+    mot: 'id de rumeur à céder', lire: (s) => rumeursACeder({ ...s, catalogue: catalogueDu(s) }).map((g) => g.valeur),
+    nom: (s) => indexe(rumeursACeder({ ...s, catalogue: catalogueDu(s) }), (g) => g.valeur, (g) => compagnieParId(s, g.compagnie)?.label ?? null),
+  },
   IdDeCandidat: {
     mot: 'id de candidat', lire: (s) => ids(candidatsDuDepart({ ...s, catalogue: catalogueDu(s) })),
     nom: (s) => indexe(candidatsDuDepart({ ...s, catalogue: catalogueDu(s) }), (c) => c.id, (c) => c.heros.label),
@@ -717,6 +731,7 @@ export const DESIGNATIONS = {
   },
   IdDeSorteDEtablissement: { mot: 'id de sorte d’établissement', ...designationDeCollection('lieuxServices') },
   IdDeSorteDeContact: { mot: 'id de sorte de Contact', ...designationDeCollection('contacts') },
+  CleDeCible: { mot: 'clé de cible', lire: (s) => sansDoublon(ids(lesCibles(s))), nom: (s) => parLabel(lesCibles(s)) },
   IdDeNiveauDeCarriere: { mot: 'id de Niveau de Carrière', ...designationDeCollection('careerLevels') },
   IdDePossessionDuCatalogue: {
     mot: 'id de possession du catalogue',
@@ -765,7 +780,7 @@ export const DESIGNATIONS = {
     nom: (s) => indexe(lesOptionsDOuvrage(s), (x) => x.cle, (x) => x.nom),
   },
   IdDAtoutOptionnel: { mot: 'id d’Atout au choix', lire: (s) => ids(atoutsDeLattaque(s)), nom: (s) => parLabel(atoutsDeLattaque(s)) },
-  IdDeDefenseSociale: { mot: 'défense sociale offerte', lire: (s) => ids(defensesSociales(s)), nom: (s) => parLabel(defensesSociales(s)) },
+  IdDeDefenseSubstituee: { mot: 'défense substituée offerte', lire: (s) => ids(defensesSubstituees(s)), nom: (s) => parLabel(defensesSubstituees(s)) },
   IdDeLieuVisable: { mot: 'id de lieu visable', lire: (s) => ids(lieuxDeLattaque(s)), nom: (s) => parLabel(lieuxDeLattaque(s)) },
   IdDApparence: {
     mot: 'id d’apparence',

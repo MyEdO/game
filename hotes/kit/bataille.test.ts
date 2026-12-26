@@ -79,12 +79,16 @@ it('le Test spectaculaire tombé montre les deux dés, ce que chacun ôte, et la
   expect(page.querySelector('.champ-des-scenes')).toBeNull();
 });
 
-it('l’issue dit qui l’emporte et rend la main', () => {
-  const page = monter(zones([armee('allie', 'La garnison', 42), armee('ennemi', 'La horde', 0), ligne('bataille/issue', 'La garnison l’emporte', 'reussite', 'Rounds de bataille joués : 3')]));
+it.each([
+  { reste: 21, dit: 'En fuite', doitFuir: true },
+  { reste: 0, dit: 'Détruite', doitFuir: false },
+])('l’issue dit qui l’emporte et rend la main ; le vaincu à $reste : $dit', ({ reste, dit, doitFuir }) => {
+  const page = monter(zones([armee('allie', 'La garnison', 42), armee('ennemi', 'La horde', reste), ligne('bataille/issue', 'La garnison l’emporte', 'reussite', 'Rounds de bataille joués : 3')]));
   const carton = page.querySelector<HTMLElement>('#epreuve')!;
   expect(carton.querySelector('[data-id="armee/allie"]')?.textContent).toContain('Victoire');
-  expect(carton.querySelector('[data-id="armee/ennemi"]')?.textContent).toContain('En fuite');
+  expect(carton.querySelector('[data-id="armee/ennemi"]')?.textContent).toContain(dit);
   expect(carton.querySelector('.milieu')?.textContent).toContain('Rounds de bataille joués : 3');
+  expect(carton.querySelector('.milieu')?.textContent?.includes('doit fuir')).toBe(doitFuir);
   expect(jeuDuClic(carton.querySelector('.gestes [data-id]'))).toEqual(quitter);
   expect(page.querySelector('[data-piece="retour"]')).toBeNull();
 });

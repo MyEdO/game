@@ -3,8 +3,8 @@
  *  Activités restantes à gauche, les lieux de la ville sur son plan, le lieu ouvert à droite, les avis au sceau, l'Activité
  *  de chaque héros au bandeau. Le registre de l'interlude reste séparé des héros. MyEdO/game#5742, #5236, #6503, #5481 */
 import { describe, expect, it } from 'vitest';
-import type { Bouton, Element, Entite, LieuDuGeste } from '../../src/hote/elements';
-import { appelDuFormulaire, jeuDuClic, type DessinsDeLHote } from './elements';
+import type { Bouton, Element, Entite, Jeu, LieuDuGeste } from '../../src/hote/elements';
+import { appelDuFormulaire, brancherLesElements, type DessinsDeLHote } from './elements';
 import type { GesteEnRond } from './kit';
 import { lieu } from './lieu';
 
@@ -105,12 +105,19 @@ describe('l’interlude sur la maquette validée', () => {
   });
 
   it('la clôture nomme d’abord les héros dont il reste des Activités, un second clic la joue ; sans reste, le premier la joue', () => {
-    const clore = (restantes: number, aMira: number) => interlude({}, { restantes, aMira }).querySelector<HTMLButtonElement>('[data-id="fenetreValider@interlude"]')!;
+    const joues: Jeu[] = [];
+    const clore = (restantes: number, aMira: number) => {
+      const page = interlude({}, { restantes, aMira });
+      brancherLesElements(page, (jeu) => joues.push(jeu));
+      return page.querySelector<HTMLButtonElement>('[data-id="fenetreValider@interlude"]')!;
+    };
     const retenue = clore(1, 2);
-    expect(jeuDuClic(retenue)).toBeNull();
+    retenue.click();
+    expect(joues).toEqual([]);
     expect(retenue.dataset.bulle).toBe('Il reste des Activités, perdues à la clôture : Bjorn, Mira. Cliquez encore pour clore.');
-    expect(jeuDuClic(retenue)).toEqual(CLORE);
-    expect(jeuDuClic(clore(0, 0))).toEqual(CLORE);
+    retenue.click();
+    clore(0, 0).click();
+    expect(joues).toEqual([CLORE, CLORE]);
   });
 
   it('le plan porte une enseigne par lieu, du haut au bas par rang, une épingle sous chacune', () => {

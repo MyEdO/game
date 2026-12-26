@@ -3,11 +3,13 @@
  *  gardé, un refusé reste au document. MyEdO/game#7794 */
 import { afterEach, describe, expect, it } from 'vitest';
 import { nomme, personnageDuProfil, profilsDuBestiaire } from '../atelier';
+import { convertirLeDocumentV5 } from '../conversion-v5';
 import {
   chargerMesPnj,
   CLE_DU_STOCKAGE,
   cleDeLIllisible,
   ecrireLeDocument,
+  FORMAT,
   lireLeDocument,
   rencontreNeuve,
   type PnjGarde,
@@ -108,6 +110,21 @@ describe('ce que la lecture refuse', () => {
     expect(JSON.parse(localStorage.getItem(CLE_DU_STOCKAGE)!).pnj).toEqual(JSON.parse(JSON.stringify([TROLL, refuse])));
   });
 
+  it('reste au document quand c’est une conversion qui l’écarte, et une relecture ne le redit qu’une fois', () => {
+    const ABIMEE = { nom: 'Abîmée', scene: {}, combat: null };
+    const SANS_CAMP = { ...TROLL, rencontre: 'Pont', dansLeCamp: { camp: 'nulle part', fois: 1 } };
+    for (const [brut, attendus] of [
+      [{ format: FORMAT, version: 4, pnj: [TROLL], rencontres: [ABIMEE] }, { pnj: [TROLL], rencontres: [ABIMEE] }],
+      [{ format: FORMAT, version: 2, pnj: [SANS_CAMP, TROLL] }, { pnj: [TROLL, SANS_CAMP], rencontres: [] }],
+    ] as const) {
+      const l = lu(JSON.stringify(brut));
+      expect(l.refus).toHaveLength(1);
+      const ecrit = ecrireLeDocument(l.pnj, l.rencontres, l.ecartes);
+      expect(JSON.parse(ecrit)).toMatchObject(JSON.parse(JSON.stringify(attendus)));
+      expect([lu(ecrit).ecartes, lu(ecrit).refus.length]).toEqual([l.ecartes, 1]);
+    }
+  });
+
   it('un document illisible en entier se garde à part', () => {
     localStorage.setItem(CLE_DU_STOCKAGE, '{"format":"atelier');
     expect(chargerMesPnj().refus).toHaveLength(1);
@@ -115,10 +132,12 @@ describe('ce que la lecture refuse', () => {
   });
 });
 
-it('le document témoin de la version 5 se relit entier, sans refus ni perte', () => {
-  const { pnj: lus, rencontres, refus } = lu(JSON.stringify(v5));
+it.each([5, 6])('le document témoin de la version %i se relit entier, sans refus ni perte', (version) => {
+  const converti = convertirLeDocumentV5(v5);
+  if ('erreur' in converti) throw new Error(converti.erreur);
+  const { pnj: lus, rencontres, refus } = lu(JSON.stringify(version === 5 ? v5 : converti.document));
   expect(refus).toEqual([]);
-  expect(JSON.parse(ecrireLeDocument(lus, rencontres))).toEqual(v5);
+  expect(JSON.parse(ecrireLeDocument(lus, rencontres))).toEqual(converti.document);
 });
 
 describe('un personnage neuf qu’un autre remplace', () => {

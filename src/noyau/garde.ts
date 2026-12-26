@@ -46,6 +46,7 @@ import {
   compagnieParId,
   aDesCaptifs,
   effectifDeLaCompagnie,
+  herosDuGroupeEmployes,
   hommesDebout,
   membresDebout,
   navireAmarreAilleurs,
@@ -506,9 +507,10 @@ export const commandeLeLieu = (s: EtatDesGardes, lieu: IdDeLieu, c: Compagnie): 
   tenantEnPersonne(s, lieu, c) || POSTES_DU_LIEU.some((p) => commandeLePoste(s, lieu, p, c));
 
 /** La compagnie `c` peut-elle rejoindre les hommes du lieu où elle se tient et s'y dissoudre : un lieu où sa faction compte
- *  les siens (`postesDeLaFaction`), qu'elle ne tient pas en propre ; ni le groupe, ni une compagnie cachée, ni celle qui attend un des siens aux mains de l'ennemi. PUR. */
+ *  les siens (`postesDeLaFaction`), qu'elle ne tient pas en propre ; ni le groupe, ni celle qui emploie l'un de ses héros,
+ *  ni une compagnie cachée, ni celle qui attend un des siens aux mains de l'ennemi. PUR. */
 export const peutRejoindreSonLieu = (s: EtatDesGardes, c: Compagnie): boolean =>
-  c.id !== s.compagnieDuGroupe && !c.cachee && c.position !== null && !aDesCaptifs(s, c.id)
+  c.id !== s.compagnieDuGroupe && !herosDuGroupeEmployes(s, c.id).length && !c.cachee && c.position !== null && !aDesCaptifs(s, c.id)
   && postesDeLaFaction(s, c.faction, c.position.lieu).length > 0 && !tenantEnPersonne(s, c.position.lieu, c);
 
 /** Le poste où entre la compagnie `c` au lieu où elle se tient manque-t-il d'hommes : il en a moins qu'elle. PUR. */

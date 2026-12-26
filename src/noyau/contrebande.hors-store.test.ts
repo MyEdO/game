@@ -16,7 +16,7 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import type { Combatant } from '../engine/types';
 import type { CargoLot } from '../engine/cargo';
-import type { TradeRumour } from '../engine/landCargo';
+import type { RumeurDePrix } from '../engine/landCargo';
 import { joursParSemaine, MINUTES_PER_DAY } from '../engine/clock';
 import { toBrass, PA_PER_CO } from '../engine/money';
 import { creditBourse, partyMoneyTotal } from './bourseFlow';
@@ -52,7 +52,7 @@ function preparer(trafic?: Trafic): void {
     ({ id, label: `Ville ${id}`, pos: { x, y: 0 }, scene: { id: scene }, taille: 4, richesse: 4, market: { produits: ['commerce-terre'], ...(trafics ? { trafic: trafics } : {}) } });
   const worldMap: WorldMap = { id: 'm', label: 'Reik', places: [place(A, 0, 'ville-a', trafic), place(B, 90, 'ville-b')], routes: [] };
   set({
-    party: [h], worldMap, ...avecLaPosition(get(), { lieu: A }), gameTime: 8 * 60, landMarket: null, tradeRumours: [], journal: [],
+    party: [h], worldMap, ...avecLaPosition(get(), { lieu: A }), gameTime: 8 * 60, landMarket: null, rumeurs: [], journal: [],
     possessions: [{ uid: CONVOI, ownerId: h.id, nature: 'vehicule', vehicleId: 'diligence', location: { kind: 'avec-son-proprietaire' }, items: [] }],
     scene: { ...emptyScene('ville-a', 2, 2), label: 'Ville', layers: [{ z: 0, tiles: ['sol', 'sol', 'sol', 'sol'] }] },
   });
@@ -135,7 +135,7 @@ describe('chercher sous le manteau, acheter, vendre ailleurs (Salzenmund 71 l.43
     jouer(1);
     expect(etapeCourante(get).kind, 'un seul autre lieu : aucun dé de lieu').toBe('rumeurRangee');
     avanceEtapeCascade(get, () => 7); // la 7e rangée : « Marchandises bloquées par la taxe »
-    expect(get().tradeRumours).toMatchObject([{ placeId: B, table: 'contrebande.json', rangee: 'marchandises-bloquees', sens: 'demande' }]);
+    expect(get().rumeurs).toMatchObject([{ placeId: B, table: 'contrebande.json', rangee: 'marchandises-bloquees', sens: 'demande' }]);
     const { lot, cout } = acheterLOffre();
     ouvrirLaHalle(B);
     expect(marcheEnVue(get())!.cargaison[0].lots[0].devis?.cible).toBeNull();
@@ -144,7 +144,7 @@ describe('chercher sous le manteau, acheter, vendre ailleurs (Salzenmund 71 l.43
     expect(etapeCourante(get).kind).toBe('halle-vente-conclusion');
     trancher(get, 'conclure');
     expect(bourse() - avant).toBe(cout * 2);
-    expect(get().tradeRumours).toEqual([]);
+    expect(get().rumeurs).toEqual([]);
   });
 
   it.each([[1, 1], [99, -1]])('le Charme choisi avant le Marchandage, au d100 %i, vaut %i DR au groupe (l.59)', (de, dr) => {
@@ -207,12 +207,12 @@ describe('chercher sous le manteau, acheter, vendre ailleurs (Salzenmund 71 l.43
     chercher(100);
     expect(offreDuMilieu()).toBeUndefined();
     jouer(99);
-    const offre: TradeRumour = { porteur: get().compagnieDuGroupe, placeId: B, biens: ['metal'], mult: 1, table: 'contrebande.json', rangee: 'mineurs-en-greve', sens: 'offre', heardDay: 0 };
+    const offre: RumeurDePrix = { genre: 'prix', porteur: get().compagnieDuGroupe, placeId: B, biens: ['metal'], mult: 1, table: 'contrebande.json', rangee: 'mineurs-en-greve', sens: 'offre', jour: 0 };
     ouvrirLaHalle(B);
-    set({ tradeRumours: [offre] });
+    set({ rumeurs: [offre] });
     chercher(5);
     expect(offreDuMilieu()).toMatchObject({ statut: 'interdite-courante', cargoId: 'metal', nature: 'interdite' });
-    expect(get().tradeRumours).toEqual([]);
+    expect(get().rumeurs).toEqual([]);
   });
 
   it('un statut de plus au catalogue se tire et se paie sans code', () => {
@@ -327,9 +327,9 @@ describe('un lot illicite et le grand jour (#7473)', () => {
   it('une rumeur légale ne double qu’une vente licite, celle du milieu ne sert qu’une vente illicite', () => {
     preparer();
     ouvrirLaHalle(A);
-    const base = { porteur: get().compagnieDuGroupe, placeId: A, biens: ['metal'], sens: 'demande', heardDay: 0 } as const;
+    const base = { genre: 'prix', porteur: get().compagnieDuGroupe, placeId: A, biens: ['metal'], sens: 'demande', jour: 0 } as const;
     set({
-      tradeRumours: [{ ...base, biens: ['metal'], mult: 2, table: 'land-cargo.json', rangee: 'x' }, { ...base, biens: ['metal'], mult: 1, table: 'contrebande.json', rangee: 'y' }],
+      rumeurs: [{ ...base, biens: ['metal'], mult: 2, table: 'land-cargo.json', rangee: 'x' }, { ...base, biens: ['metal'], mult: 1, table: 'contrebande.json', rangee: 'y' }],
       ...persistCarriersCargo(get(), [{ carrierId: CONVOI, cargo: [
         { uid: 'licite', cargoId: 'metal', enc: 10, basePriceGold: 1 }, { uid: 'illicite', cargoId: 'metal', enc: 10, basePriceGold: 1, nature: 'interdite' },
       ] }]),

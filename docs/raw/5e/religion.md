@@ -123,6 +123,8 @@ Une Bénédiction ou un Miracle se joue par un Test de Pray Challenging (+0 SL).
 
 Violer une *stricture* de son dieu donne un ou plusieurs Sin Points selon la gravité **[au MJ]**. Ils s'ajoutent à un total sans maximum.
 
+Arbitrage révisable : l'infraction et son prix sont ceux du cœur 4e, fiche [`religion`](../4e/religion.md), sauf ce qu'un dieu du CRB dit autrement. **Ulric** n'écarte des armes que la poudre (`CRB 060 l.35-41`) : la variante 5e du dieu (`src/data/gods.json`) ne vise que le Groupe *Blackpowder*.
+
 **Implémente :** [État calculé](../implemente.generated.md#5ereligionsin-points-gain-et-total)
 
 ## SIN AND WRATH — quand la Colère tombe
@@ -443,6 +445,8 @@ Rubriques de `CRB 066 l.47-203` ; en-têtes verbatim.
 | Blessing of Tenacity | `CRB 066 l.177-183` | 221 | 6 yards | 1 | Instant |
 | Blessing of Wisdom | `CRB 066 l.185-193` | 221 | 6 yards | 1 | 6 rounds |
 | Blessing of Wit | `CRB 066 l.195-203` | 221 | 6 yards | 1 | 6 rounds |
+
+La Bénédiction de Conscience se joue sur les actes que le champ `commandements` du dieu du lanceur reconnaît (`CRB 066 l.77`). L’échec tient : le même geste contre les mêmes commandements reste refusé jusqu’à la fin du tour en combat, jusqu’au lendemain hors combat (maison).
 
 **Implémente :** [État calculé](../implemente.generated.md#5ereligionindex-des-19-benedictions)
 

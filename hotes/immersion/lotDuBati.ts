@@ -1,5 +1,5 @@
 import { BufferAttribute, BufferGeometry, type Material, Mesh } from 'three';
-import type { LotDeBati } from '../../src/noyau/index';
+import { estUneVitre, type LotDeBati } from '../../src/noyau/index';
 
 function rendreSonTableau(this: BufferAttribute) { (this as { array: unknown }).array = null; }
 
@@ -16,7 +16,7 @@ export async function maillageDuLot(lot: LotDeBati, matiere: (nom: string) => Pr
   g.computeBoundingSphere();
   for (const a of [...Object.values(g.attributes) as BufferAttribute[], g.index!]) a.onUpload(rendreSonTableau);
   const o = new Mesh(g, await matiere(lot.mat));
-  o.castShadow = lot.mat !== 'lattice' && lot.mat !== 'street';
+  o.castShadow = !estUneVitre(lot.mat) && lot.mat !== 'street';
   o.receiveShadow = true;
   return o;
 }

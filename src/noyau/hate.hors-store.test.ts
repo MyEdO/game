@@ -15,6 +15,7 @@ import { effectiveMovement } from '../engine/encumbrance';
 import type { Combatant } from '../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { drFixe } from '../engine/tests.testkit';
+import { PASSE } from './laissezPasser.testkit';
 
 /** Force Mentale 35 : BFM 3. Mouvement 4. */
 const CHARS = { 'capacite-de-combat': 40, 'capacite-de-tir': 40, force: 30, endurance: 40, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 35, sociabilite: 30 };
@@ -45,7 +46,7 @@ beforeEach(() => {
 function mouvementApresHate(sl: number, drDOption: number): number {
   const mage = banc.getState().battle!.combatants[0];
   const res: CastResult = { cast: true, roll: 44, target: 60, sl: drFixe(sl), isCritical: false, isFumble: false };
-  applyCast(banc.getState, banc.setState, mage, [mage], findSpellById('poudre-d-escampette')!, res, false, undefined, { drDOption });
+  applyCast(banc.getState, banc.setState, PASSE, mage, [mage], findSpellById('poudre-d-escampette')!, res, false, undefined, { drDOption });
   return effectiveMovement(banc.getState().battle!.combatants[0]);
 }
 

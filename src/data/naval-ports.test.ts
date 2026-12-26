@@ -114,7 +114,7 @@ describe('naval-ports.json — catalogue de l’Index des ports (#217)', () => {
   });
 });
 
-describe('naval-ports.json — chantier naval spécialisé (#4052, MDG 12 l.230)', () => {
+describe('naval-ports.json — chantier naval spécialisé (#4052, MDG 12 l.232)', () => {
   it('le champ exige une citation : un simple booléen est refusé', () => {
     const { desc: _desc, ...salzenmund } = findNavalPortById('salzenmund')!;
     expect(parserSousCatalogue(navalPortsSchema, [{ ...salzenmund, chantierNavalSpecialise: { book: 'mer-des-griffes', page: 24, note: 'MDG 03 l.196' } }], catalogueDuProcessus()).error).toBeUndefined();

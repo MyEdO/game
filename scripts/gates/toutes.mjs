@@ -707,12 +707,17 @@ export const ECRIT_LU = {
   },
   'malepierre:recette': {
     ecrit: [],
+    ecritFerme: {
+      'dist/malepierre-recette/':
+        'le signalement et l’image de chaque page d’une recette rouge (`jouerLaRecette`, #7804), sous la sortie ignorée par git, qu’aucune gate ne lit',
+    },
     ...lectureDesZones(['malepierre'], ['tsconfig.json', 'package.json', 'scripts/recette/']),
     raison:
       'La recette (scripts/recette/malepierre.mjs, #5742) prépare ses parties par la façade du noyau construite ' +
       '(dist/malepierre/noyau.js) et les joue à la souris dans le navigateur épinglé (scripts/recette/navigateur.mjs, ' +
       '#5010), installé hors de l’arbre sous PLAYWRIGHT_BROWSERS_PATH, un contexte neuf par partie, son profil sous ' +
-      'os.tmpdir(), la page servie par interception (`route`) ; elle n’écrit aucun fichier. Elle LIT dist/malepierre/, ' +
+      'os.tmpdir(), la page servie par interception (`route`) ; rouge, elle écrit ses signalements sous dist/malepierre-recette/ ' +
+      '(`ecritFerme`). Elle LIT dist/malepierre/, ' +
       'absent d’un checkout propre : c’est l’`ecritFerme` de `malepierre:construire`, qui la précède dans le job ' +
       '`roguelite-recette` de ci.yml, une SÉRIE',
   },

@@ -60,6 +60,7 @@ import { ficheDuPnjDeScene } from './monde/sceneNpc';
 import { hasBargainBonus } from '../engine/combatFeatures/dispatch';
 import { appraiseEstimate } from '../engine/appraisal';
 import { hasTalent } from '../engine/magic';
+import { enfreint } from './infraction';
 import {
   rollStock,
   fullStock,
@@ -93,6 +94,7 @@ import {
   soloPayer,
   faitsDuMouvement,
   creditBourse,
+  encaisserLePaiement,
   payerUnHerosDeLaCompagnie,
   refusDeBourse,
   refusDesPorteurs,
@@ -995,12 +997,14 @@ export function acheteurDesPrises(s: EtatDeLEtal, compagnie: IdDeCompagnie, lieu
 }
 
 /** Ce que le héros `heroId` peut acheter au lieu où se tient sa compagnie : tout achat qui n'est pas un objet, et chaque
- *  objet qu'une ligne du lieu lui offre sans refus (`lignesDuLieu`), lues au premier objet demandé. PUR.
+ *  objet qu'une ligne du lieu lui offre sans refus (`lignesDuLieu`), lues au premier objet demandé, hors la
+ *  Caractéristique qu'un commandement de son dieu lui interdit (`enfreint`). PUR. LDB 40 l.25-31 ;
  *  MyEdO/game#5214 ; MyEdO/game#5601 ; MyEdO/game#5906 */
 export function selectionDuLieu(s: EtatDeLEtal, heroId: string): SelectionDuJeu {
   let offres: string[] | undefined;
-  return (achat) => achat.genre !== 'objet'
-    || (offres ??= lignesDuLieu(s, heroId).filter((l) => l.refus === null).map((l) => l.id)).includes(achat.ref.id);
+  const heros = membreParId(s, heroId);
+  return (achat) => achat.genre === 'carac' ? !heros || !enfreint(heros, [{ trigger: 'onAugmentation', caracteristique: achat.id }], s.gameTime, s.catalogue)
+    : achat.genre !== 'objet' || (offres ??= lignesDuLieu(s, heroId).filter((l) => l.refus === null).map((l) => l.id)).includes(achat.ref.id);
 }
 
 /** Kind d'étape de cascade du Test de Ragot de recherche active (#273) : le jet passe par la porte
@@ -1154,12 +1158,7 @@ function payerLesAchats(get: Get, set: Set): void {
     };
   });
   const receveur = contexte.contrepartie?.receveur;
-  const encaisse = margeDeLEtal(m, total);
-  if (receveur) creditBourse(get, set, receveur.id, encaisse);
-  get().ecrireAuJournal([
-    ...faitsDuMouvement(get(), debits, -1, { libelle: t('mf.achat') }), ...rabais,
-    ...(receveur ? faitsDuMouvement(get(), { [receveur.id]: encaisse }, 1, { libelle: t('mf.achat') }) : []),
-  ]);
+  get().ecrireAuJournal([...encaisserLePaiement(get, set, debits, receveur && { id: receveur.id, montant: margeDeLEtal(m, total) }, { libelle: t('mf.achat') }), ...rabais]);
 }
 
 /** Ce que le tenant de l'étal garde de `montant`, le prix d'un article de son stock : le reste paie son fournisseur, à la
@@ -1182,11 +1181,7 @@ function reglerLEcartDeTaille(get: Get, set: Set, m: MerchantState, contexte: Co
       ? payFromGroup(get, set, montant, { motif: 'achat' }, contexte.cotisation)
       : payWithAllocation(get, set, { debits: seul, motif: 'achat' }) ? seul : null;
     if (!debits) return !refuserGeste(get, set, { motif: 'ecartDeTailleImpayable', objet: dataLabel(label), cout: montant });
-    if (receveur) creditBourse(get, set, receveur.id, marge);
-    get().ecrireAuJournal([
-      ...faitsDuMouvement(get(), debits, -1, source),
-      ...(receveur ? faitsDuMouvement(get(), { [receveur.id]: marge }, 1, source) : []),
-    ]);
+    get().ecrireAuJournal(encaisserLePaiement(get, set, debits, receveur && { id: receveur.id, montant: marge }, source));
     return true;
   }
   if (receveur && !payWithAllocation(get, set, { debits: soloPayer(receveur.id, marge), motif: 'achat' })) {
@@ -1688,12 +1683,11 @@ function reparerLObjet(get: Get, set: Set, cle: IdDeTravail): void {
   const debits = soloPayer(hero.id, cout);
   payWithAllocation(get, set, { debits, motif: 'reparation' });
   const receveur = contrepartieDeLEtal(s, etal)?.receveur;
-  if (receveur) creditBourse(get, set, receveur.id, cout);
   set((s) => ecrireLExemplaire(s, hero.id, item.uid, (it) => remettreEnEtat(it, cat, undefined, pour), cat));
   const source = { libelle: t(pour ? 'mf.ajustement' : 'mf.reparation') };
   get().ecrireAuJournal([
-    ...faitsDuMouvement(get(), debits, -1, source), entreeDeFait(hero, pour ? faitDObjet(hero, objetTenu(item), 'ajustee') : faitDObjet(hero, objetTenu(item), 'reparee')),
-    ...(receveur ? faitsDuMouvement(get(), { [receveur.id]: cout }, 1, source) : []),
+    ...encaisserLePaiement(get, set, debits, receveur && { id: receveur.id, montant: cout }, source),
+    entreeDeFait(hero, pour ? faitDObjet(hero, objetTenu(item), 'ajustee') : faitDObjet(hero, objetTenu(item), 'reparee')),
   ]);
 }
 

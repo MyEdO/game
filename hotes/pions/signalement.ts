@@ -1,19 +1,19 @@
 /**
  * SIGNALER UN PROBLÈME DEPUIS UNE PAGE (MyEdO/game#7765) : la mémoire des gestes de ses parties, le relevé de ses erreurs et
  * de sa console, ouverts au chargement du module, dans la page comme dans le fil de fond de sa partie ; et la fenêtre du gabarit
- * `signalement`, qu'ouvre le geste local `SIGNALER` où qu'il soit posé. Le fichier (`src/hote/signalement.ts`) se partage par
- * le navigateur, ou s'enregistre ; `npm run signalement:rejouer` le rejoue.
+ * `signalement`, qu'ouvre le geste local `SIGNALER` où qu'il soit posé. Un atelier y joint son ouvrage (`tenirLOuvrage`). Le
+ * fichier (`src/hote/signalement.ts`) se partage par le navigateur, ou s'enregistre ; `npm run signalement:rejouer` le rejoue.
  */
 import { partiesRetenues, retenirLesGestes } from '../../src/hote/memoireDesGestes';
-import { signaler, type Retenu, type Signalement } from '../../src/hote/signalement';
+import { signaler, type OuvrageTenu, type Retenu, type Signalement } from '../../src/hote/signalement';
 import { stockageWeb } from '../../src/hote/stockageWeb';
 import { ecouterLaConsole, ecouterLesErreurs, ecouterLesPressions, type Pression } from '../../src/lib/tracesDePage';
 import { imageDeLaPage } from '../kit/capture';
-import type { DessinsDeLHote } from '../kit/elements';
+import type { DessinsDeLHote, GesteDePage } from '../kit/elements';
 import { choisirUnePlanche, enregistrerLeFichier } from '../kit/fichier';
 import { monterLeGabarit } from '../kit/gabarits';
 import { poserLEcran } from '../kit/pose';
-import type { GesteDuSignalement, VueDuSignalement } from '../kit/signalement';
+import { SIGNALEMENT, type GesteDuSignalement, type VueDuSignalement } from '../kit/signalement';
 
 /** Le geste local (`data-geste`) qui ouvre la fenêtre. */
 export const SIGNALER = 'signaler';
@@ -41,6 +41,13 @@ export const retenuDuFil = (): Retenu => ({ erreurs: [...erreurs], console: [...
 let fond: Retenu | null = null;
 /** Tient pour le signalement ce que le fil de fond de la page a retenu en dernier, `null` quand il n'y en a pas. */
 export const tenirLeFond = (retenu: Retenu | null): void => { fond = retenu; };
+
+let ouvrage: () => OuvrageTenu | null = () => null;
+/** Tient pour le signalement l'ouvrage de l'atelier ouvert, que `lire` rend au moment où la fenêtre s'ouvre. */
+export const tenirLOuvrage = (lire: () => OuvrageTenu | null): void => { ouvrage = lire; };
+
+/** L'entrée qui ouvre la fenêtre, pour les menus des pages. */
+export const entreeDuSignalement = (): GesteDePage => ({ id: SIGNALER, libelle: SIGNALEMENT.cadres[0].ruban, refus: null, icone: 'interface/signaler' });
 
 /** Ce que garde le stockage du navigateur, chaque valeur longue par sa longueur. */
 function stockageDuSite(): Signalement['stockage'] {
@@ -70,7 +77,7 @@ function ouvrirLeSignalement(dessins: DessinsDeLHote, apres: () => void): void {
     page: location.pathname, version: document.querySelector<HTMLMetaElement>('meta[name="version"]')?.content ?? null,
     message: '', image: null, navigateur: navigator.userAgent,
     ecran: { largeur: innerWidth, hauteur: innerHeight, densite: devicePixelRatio, tactile: matchMedia('(pointer: coarse)').matches },
-    document: new XMLSerializer().serializeToString(document), pressions: [...pressions], stockage: stockageDuSite(),
+    document: new XMLSerializer().serializeToString(document), pressions: [...pressions], stockage: stockageDuSite(), ouvrage: ouvrage(),
   }, [retenuDuFil(), ...(fond ? [fond] : [])]);
   const fermeture = new AbortController();
   const { signal } = fermeture;
@@ -81,7 +88,7 @@ function ouvrirLeSignalement(dessins: DessinsDeLHote, apres: () => void): void {
   for (const e of derriere) e.inert = true;
   document.body.append(couche);
 
-  const vue: VueDuSignalement = { image: null, avis: null };
+  const vue: VueDuSignalement = { image: null, avis: null, atelier: s.ouvrage !== null };
   const montrer = (de: Partial<VueDuSignalement>): void => {
     if (!signal.aborted) poserLEcran(couche, monterLeGabarit('signalement', Object.assign(vue, de), dessins));
   };

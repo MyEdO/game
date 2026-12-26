@@ -15,6 +15,7 @@ const narratif = () => ({
   objets: [],
   etats: [] as { id: string; forme: { kind: 'heros' | 'enum'; valeurs?: { id: string }[] } }[],
   ambitions: [],
+  origines: [],
   clotures: [],
 });
 

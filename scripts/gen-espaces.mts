@@ -249,7 +249,7 @@ export async function indexDesIds(): Promise<{ table: Map<string, readonly strin
     for (const cle of [source.univers, source.pool ?? source.univers]) {
       if (table.has(cle)) continue;
       const filtre = lireCleDEspace(cle).filtre;
-      if (!filtre?.horsMarqueurs && !filtre?.tous) throw new Error(`gen-espaces: SOURCES_DE_SPECS.${nom} : « ${cle} » n'est aucun espace mesuré.`);
+      if (!filtre?.horsMarqueurs && !filtre?.unDesMarqueurs && !filtre?.tous) throw new Error(`gen-espaces: SOURCES_DE_SPECS.${nom} : « ${cle} » n'est aucun espace mesuré.`);
       poser(cle);
     }
     if (!idsDeLEspace(cleDesLibellesDeLaSource(source), lire)?.length) throw new Error(`gen-espaces: SOURCES_DE_SPECS.${nom} : son libellé ne se lit sur aucun élément de son univers.`);
@@ -381,7 +381,7 @@ async function rendu(): Promise<{ textes: Map<string, string>; table: Map<string
     banniere +
     `/** Union LITTÉRALE des ids de chaque espace : un id absent de la donnée ne compile pas. */\n` +
     `export type IdsParEspace = {\n` +
-    [...table].map(([cle, ids]) => `  readonly ${litteralJs(cle)}: ${ids.length ? ids.map(litteralJs).join(' | ') : 'never'};\n`).join('') +
+    [...table].map(([cle, ids]) => `  readonly ${litteralJs(cle)}: ${ids.length ? ids.map(litteralJs).join('|') : 'never'};\n`).join('') +
     `};\n\n` +
     `/** TYPE DE VALEUR de chaque règle optionnelle (\`${FICHIER_DES_REGLES}\`), que rend \`rule(id)\` (\`engine/policy.ts\`) :\n` +
     ` *  \`boolean\` (flag), \`number\` (param), l'union littérale de ses \`options\` (mode). */\n` +

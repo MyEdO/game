@@ -34,11 +34,11 @@ import {
   drDuJetDeFocalisation,
   withCastTestDRMods,
   niSansFocalisation,
+  auVentDuLieu,
   type CastTestModsContext,
   type FocusResult,
   type SpellLike,
 } from '../engine/magic';
-import { auDomaineDuLancement } from '../engine/grimoire';
 import { cibleSoutenue } from '../engine/skills';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -91,7 +91,7 @@ export function progresDuRound(
 }
 
 /** Progrès d'une recharge après le jet `jet` de `tireur` : son DR et son `reloadDRBonus` sur `arme`, depuis le cumul
- *  `avant`, vers l'Indice `indice`. Lu par l'applier de la recharge. LDB 62 l.335 ; LDB 12 l.170-185 ; MDG 12 l.462 */
+ *  `avant`, vers l'Indice `indice`. Lu par l'applier de la recharge. LDB 62 l.335 ; LDB 12 l.170-185 ; MDG 12 l.464 */
 export function progresDeRecharge(
   jet: { success: boolean; sl: number; isDouble: boolean }, avant: number, indice: number, tireur: Combatant, arme: Weapon, cat: Catalogue = catalogueDuProcessus(),
 ): ReturnType<typeof extendedTestStep> {
@@ -164,12 +164,12 @@ export function roundsDeFocalisationAttendus(
   if (!recue) return null;
   const ni = garanti(niSansFocalisation(sort, lanceur, ctx.env, cat, ctx.niMods), sort.id, 'NI du Sort focalisé');
   const atSea = !!ctx.sea?.atSea;
-  const auDomaine = auDomaineDuLancement(lanceur, sort, cat);
+  const auVent = auVentDuLieu(lanceur, sort, ctx.env, cat);
   // Les cent dés, groupés par ce que le pas en lit.
   const issues = new Map<string, { jet: { success: boolean; sl: number; roll: number }; critique: boolean; poids: number }>();
   for (let roll = 1; roll <= 100; roll++) {
     const adj = withCastTestDRMods(lanceur, 'focalisation', issueModulee(roll, cible, recue, undefined, policy, cat), { ...ctx, spell: sort }, cat);
-    const { isCritical } = critiqueEtMaladresseDeFocalisation(adj, auDomaine, atSea, cat);
+    const { isCritical } = critiqueEtMaladresseDeFocalisation(adj, auVent, atSea, cat);
     const cle = [adj.success, adj.sl, adj.isDouble, isCritical].join();
     const issue = issues.get(cle) ?? { jet: { success: adj.success, sl: adj.sl, roll }, critique: isCritical, poids: 0 };
     issue.poids += 1 / 100;
@@ -178,7 +178,7 @@ export function roundsDeFocalisationAttendus(
   // Un étage par quantité de malepierre restante : ce que chaque issue y ajoute, et les objets qu'elle y laisse.
   const malepierre = (items: Combatant['items']): number => (items ?? []).reduce((n, it) => n + (it.niReserve ?? it.niPerGram ?? 0), 0);
   const pasDeLEtage = (items: Combatant['items']) => [...issues.values()].map(({ jet, critique, poids }) => {
-    const { dr, malepierreConsumed } = drDuJetDeFocalisation({ ...lanceur, items }, sort, jet, atSea, cat);
+    const { dr, malepierreConsumed } = drDuJetDeFocalisation({ ...lanceur, items }, sort, jet, atSea, ctx.env, cat);
     const apres = { ...lanceur, items: malepierreConsumed ? items?.map((it) => ({ ...it })) : items };
     consumeMalepierre(apres, malepierreConsumed, cat);
     return { res: { ...jet, dr }, critique, poids, items: apres.items, etage: malepierre(apres.items) };

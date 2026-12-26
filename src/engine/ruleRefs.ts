@@ -85,6 +85,7 @@ export type RuleId =
   | 'combat-monte'
   | 'esquive-montee'
   | 'equipe-incomplete-machine-de-guerre'
+  | 'servants-manquants'
   | 'possession-pas-a-sa-taille'
   | 'tests-opposes'
   | 'rapide'
@@ -110,7 +111,7 @@ export type RuleId =
   | 'lieu-de-l-entretien-du-navire'
   /** ADE II 08 l.55-56 */
   | 'cout-de-la-guerre'
-  /** AA 04 l.318-320 ; ADE II 08 l.56 */
+  /** AA 04 l.319-321 ; ADE II 08 l.56 */
   | 'affamer-une-place'
   /** VDM 12 l.23 ; CRB 099 l.9 */
   | 'objet-d-un-autre-domaine'
@@ -168,6 +169,7 @@ export const RANGEES_DE_REGLE = {
   'defense-contre-les-grosses-creatures': ['ecart-1', 'ecart-2', 'ecart-3', 'ecart-4', 'ecart-5', 'ecart-6'],
   'allonge-longueur-d-arme': ['arme-plus-longue', 'parade-arme-plus-longue'],
   'equipe-incomplete-machine-de-guerre': ['equipe-incomplete'],
+  'servants-manquants': ['par-servant'],
   avantage: ['par-point'],
   soutien: ['aide'],
   desengagement: ['en-surnombre'],
