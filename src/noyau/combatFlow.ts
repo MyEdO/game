@@ -1535,7 +1535,7 @@ import { recapDe } from './recapLine';
 import { herosPlaces } from './compagnies';
 import { effetAgissant, effetsAgissants, tempsSuspendu } from '../engine/suspension';
 import { mirrorPools } from '../engine/advantagePool';
-import { conditionsTenues, inversionsDeLIncantation, modulationDuJet, partieDuPorteur, soldeAttendu } from './soldeDuJet';
+import { chancesDuJet, conditionsTenues, inversionsDeLIncantation, modulationDuJet, partieDuPorteur, soldeAttendu } from './soldeDuJet';
 
 /** L'Avantage que l'État du défenseur accorde à l'assaillant en mêlée, lu en DONNÉES (`incomingMeleeAdvantage` →
  *  `passive` `incomingAdvantage`, kind `etat`), jamais par le nom de l'État. Le gain profite au jet en cours puis
@@ -9075,6 +9075,30 @@ function contreLanceurDOffice(membres: readonly Combatant[], cat: Catalogue): Co
   }, voie, 'sansSiege', cat)?.actor;
 }
 
+/** La chance que `contreur`, contre seul, laisse aboutir une incantation réussie de `spell` (`CastTestModsContext.passeLeContreSort`),
+ *  `chances` gardant celles de ses Tests pour la décision. LDB 46 l.156 ; CRB 070 l.149 */
+function passeLeContreSortDe(s: JeuAvecCatalogue, contreur: Combatant, spell: SpellData, env: MagieDuTest, chances: Map<string, number>): (incante: CastResult) => number {
+  const cat = catalogueDu(s);
+  const jet = contreSortUni([contreur], [contreur.id], cat, [], (c) => lignesDuTestDeMagie(c, 'dissipation', 'toujours', { env, dissipe: spell }, cat));
+  if ('refus' in jet) return () => 1;
+  const teste = garanti(jet.teste, contreur.id, 'ce que teste le Contre-sort');
+  const drNet = politiqueDIncantation('drApresContreSort', cat) !== 'incantation';
+  const parDR = new Map<number, number>();
+  return (incante) => {
+    const connue = parDR.get(incante.sl);
+    if (connue !== undefined) return connue;
+    const fige = castTestOf(incante, cat);
+    const egalitePerdue = counterspellOutcomeFrom(contreur, fige, fige, cat, teste).dispelled;
+    const ni = drNet ? incante.niRequired ?? 0 : 0;
+    const drQuiContre = Math.max(0, ni > 0 ? incante.sl - ni + 1 : incante.sl + (egalitePerdue ? 0 : 1));
+    const cle = `${contreur.id}|${sommeDesModificateursDR(jet.modsDR ?? [])}|${drQuiContre}`;
+    const contre = chances.get(cle) ?? chancesDuJet(s, { porteur: contreur.id, teste, contexte: 'dissipation' }, cibleDe(jet), drQuiContre);
+    chances.set(cle, contre);
+    parDR.set(incante.sl, 1 - contre);
+    return 1 - contre;
+  };
+}
+
 /** Le jet du Contre-sort uni que composent les `participants` parmi `membres` et `aides`, qui ne jettent pas
  *  (`composerLeJet`), ou son refus : aidants du même Domaine non hostiles (`soutenuPartners`) ou qui assistent le jeteur
  *  (`assiste`), sans l'adjacence de LDB 12 l.196, arbitrage [entériné 2026-08-04] #1042 ;
@@ -9676,6 +9700,13 @@ export function buildAiInput(enemy: Combatant, get: Get): EnemyTurnInput & { res
     if (!vusPourUnSort.has(c.id)) vusPourUnSort.set(c.id, !sortSansVoirSaCible(get(), enemy, c));
     return vusPourUnSort.get(c.id)!;
   };
+  // Qui contrerait d'office l'incantation sur chaque cible (`contreLanceurDOffice`), et les chances de ses Tests. LDB 46 l.156
+  const contreurs = new Map<string, Combatant | undefined>();
+  const contreurSur = (cible: Combatant): Combatant | undefined => {
+    if (!contreurs.has(cible.id)) contreurs.set(cible.id, contreLanceurDOffice(counterspellCandidates(battle, scene, (c) => voileDuLieu(get(), c), enemy, cible, get().catalogue), get().catalogue));
+    return contreurs.get(cible.id);
+  };
+  const chancesDuContreSort = new Map<string, number>();
   const spells: CastableSpell[] = [];
   const lances: { id: string; supportUid?: string; prixDeLaLecture?: number; pose?: Pt }[] = [
     ...sortsDisponibles(enemy, get().catalogue).map((id) => ({ id })),
@@ -9689,7 +9720,8 @@ export function buildAiInput(enemy: Combatant, get: Get): EnemyTurnInput & { res
     const spell = resolveSpell(id, get().catalogue);
     if (!spell || spell.isRitual || (refusDeMagieDuTour(battle, spell) ?? refusDIncanter(get(), enemy, spell, supportUid) ?? refusDuSupport(get(), enemy, spell, supportUid))) continue; // `refusDuRituel`
     const data = supportUid === undefined ? spell : sortAuSupport(get(), enemy, spell, supportUid);
-    const affects = pose && filtreDeCiblesDuSort(data.target, undefined);
+    const affects = filtreDeCiblesDuSort(data.target, undefined);
+    const offensif = spellIsOffensive(data, get().catalogue);
     const ready = supportUid === undefined && focalisationAboutie(enemy, data, lieu, get().catalogue);
     const missile = toucheParLIncantation(data);
     const recue = modulationMagique(testDuLancement(enemy, data, get().catalogue));
@@ -9698,21 +9730,21 @@ export function buildAiInput(enemy: Combatant, get: Get): EnemyTurnInput & { res
       return (cible, occupants = []) => {
         const { difficulty, extraMod, soutien, sea, env: envDuJet } = jetNaturelDIncantation(get(), cible ? { missile } : { missile, zone: { center: null } }, lanceur, cible ?? lanceur, data, get().catalogue, false);
         const env = occupants.length ? { ...envDuJet, resistance: lignesDeResistance(occupants, data, get().catalogue) } : envDuJet;
-        const cle = `${extraMod}|${sommeDesModificateursDR(env.resistance)}`;
-        const chance = parModificateur.get(cle) ?? castLandProbability(lanceur, data, { difficulty, extraMod: extraMod - (soutien?.bonus ?? 0), sea, env, ...(soutien ? { soutien } : {}) }, get().catalogue, recue);
+        const contreur = isDispellableSpell(data) ? contreurSur(cible ?? enemy) : undefined;
+        const cle = `${extraMod}|${sommeDesModificateursDR(env.resistance)}|${contreur?.id ?? ''}`;
+        const chance = parModificateur.get(cle) ?? castLandProbability(lanceur, data, { difficulty, extraMod: extraMod - (soutien?.bonus ?? 0), sea, env, ...(soutien ? { soutien } : {}), ...(contreur ? { passeLeContreSort: passeLeContreSortDe(get(), contreur, data, envDuJet, chancesDuContreSort) } : {}) }, get().catalogue, recue);
         parModificateur.set(cle, chance);
         return chance;
       };
     };
     const landProb = chancesContre(enemy);
-    // Un sort dont le payload est une INVOCATION alliée (`op:summon on:caster`) est routé 'self' (et JAMAIS
-    // 'focusable' : on ne focalise pas une invocation, on la LANCE) AVANT toute logique de zone — la machinerie
+    // Un sort dont le payload est une INVOCATION alliée (`op:summon on:caster`) est routé 'self' AVANT toute logique de zone — la machinerie
     // `castArea` = zone de DÉGÂTS (centre sur un paquet d'ennemis) ne convient pas (un summon sans ennemi dans
     // la zone ne se résout pas, tour gâché). En 'self', le chemin `cast` normal déclenche le summon (`applyCast`)
     // et pose `spell.id` sur le lien → Unicité (plus de re-invocation en boucle). La zone d'un tel sort (Réanimation)
     // se centre alors sur le lanceur, d'où ses invoqués sortent (`applySummon`).
     const hasAllySummon = spellOps(data.effects, 'caster').some((o) => o.op === 'summon' && (o.camp ?? 'lanceur') === 'lanceur');
-    const focalisee = !ready && !hasAllySummon && supportUid === undefined && !refusDeFocalisation(enemy, data, get().catalogue) ? focalisationTestee(enemy, data, get().catalogue) : undefined;
+    const focalisee = !ready && supportUid === undefined && !refusDeFocalisation(enemy, data, get().catalogue) ? focalisationTestee(enemy, data, get().catalogue) : undefined;
     const naturel = focalisee ? jetNaturelDeFocalisation(get(), enemy, data, get().catalogue, false) : undefined;
     const rounds = focalisee && naturel
       ? roundsDeFocalisationAttendus(enemy, data, { ...naturel, soutien: soutienDeLaFocalisation(get(), enemy, data, get().catalogue) }, get().catalogue, modulationMagique({ teste: { skill: focalisee } }, naturel.sources)) : null;
@@ -9731,9 +9763,13 @@ export function buildAiInput(enemy: Combatant, get: Get): EnemyTurnInput & { res
       ...(data.voisins ? { voisins: (t: Combatant) => voisinsDeLaZone(get, enemy, data, centreDirectDeLaZone(get, data, enemy, t), [t], 0) } : {}),
       ...(data.breathAttack ? { souffle: valeurDuSouffleDuSort(get, enemy, data, data.breathAttack) } : {}),
       ...(chaine ? { rebond: (de: Combatant, touchees: readonly string[]) => prochainRebond(get, enemy, de, touchees, mesuresDuRebond(get, enemy, data, chaine, inBattleId(battle, touchees[0]))) } : {}),
-      vise: (c) => voitPourSonSort(c) && !refusDeLaCibleNommee(get(), enemy, data, c) && !refusSelonLaCible(get(), enemy, data, c)
-        && (typeof shape === 'object' || spellIsOffensive(data, get().catalogue) || !isSpellActive(data.id, undefined, [c], [], get().catalogue)),
-      ...(pose ? { pose: { centre: pose, touche: (c: Combatant) => !affects || evalCondition(affects, combatConditionCtx(c, { caster: enemy, now: get().gameTime })) } } : {}),
+      vise: (c) => voitPourSonSort(c) && !estDisparu(battle, c.id) && !refusDeLaCibleNommee(get(), enemy, data, c) && !refusSelonLaCible(get(), enemy, data, c)
+        && (typeof shape === 'object' || offensif || !isSpellActive(data.id, undefined, [c], [], get().catalogue)),
+      // Ce que retiendra `occupantsVises`, hors de ceux qu'un sort bénéfique sert déjà.
+      touche: (c, centre) => !(data.target?.kind === 'area' && data.target.excludesCaster && c.id === enemy.id) && !tempsSuspendu(c)
+        && (offensif || !isSpellActive(data.id, undefined, [c], [], get().catalogue))
+        && (!affects || evalCondition(affects, combatConditionCtx(c, { ...drsMedians(get().catalogue), caster: enemy, now: get().gameTime, centreDeZone: centre, catalogue: get().catalogue }, faitsDuLieu(get)), get().catalogue)),
+      ...(pose ? { pose } : {}),
     });
   }
   const cibles = ciblesDeStructureIA(battle, enemy, get().catalogue);

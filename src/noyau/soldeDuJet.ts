@@ -150,11 +150,11 @@ export function modulationDuJet(s: PartieLue, jet: JetDuPorteur, cible: Cible): 
 /** Le solde net d'Avantage du jet neuf `jet` contre `cible` (`jetModule`), avant son dé. CRB 024 l.50-54 */
 export const soldeAttendu = (s: PartieLue, jet: JetDuPorteur, cible: Cible): number => jetModule(s, jet, cible).modulation.solde;
 
-/** La probabilité (0 à 1) de réussite du jet neuf `jet` contre `cible` (`jetModule`) : la fréquence que rendrait le dé.
- *  CRB 024 l.50-54 */
-export function chancesDuJet(s: PartieLue, jet: JetDuPorteur, cible: Cible): number {
+/** La probabilité (0 à 1) de réussite du jet neuf `jet` contre `cible` (`jetModule`), de `drExige` DR au moins : la fréquence que
+ *  rendrait le dé. CRB 024 l.50-54 */
+export function chancesDuJet(s: PartieLue, jet: JetDuPorteur, cible: Cible, drExige = 0): number {
   const j = jetModule(s, jet, cible);
-  return j.echec ? 0 : probabiliteDeReussite(j.cible, undefined, catalogueDu(s), j.modulation);
+  return j.echec ? 0 : probabiliteDeReussite(j.cible, undefined, catalogueDu(s), j.modulation, drExige);
 }
 
 /** Le seuil que le jet neuf `jet` contre `cible` (`jetModule`) annoncera : son plus haut dé qui réussit. CRB 024 l.24-27, l.50-54 */

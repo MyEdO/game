@@ -82,6 +82,7 @@ import {
   type OpEvalCtx,
   type SuitesDeLaTouche,
   valeurNetteDeZone,
+  type SpellPlacement,
   valeurDeLaManoeuvre,
   opValue,
 } from './aiSpellValue';
@@ -107,6 +108,7 @@ import {
   conditionGating,
   pionsQuiBlessent,
   isActionLocked,
+  isOutOfAction,
   restrictingConditions,
   COND,
 } from '../../engine/conditions';
@@ -127,9 +129,9 @@ import { reglesIgnorees } from '../../engine/combatFeatures/dispatch';
 import { areGrappling, membreDeLaPrise, voieDEmpoignade } from '../../engine/grapple';
 import { ciblesAPulsion, isFrenzied, sourceCombattant, vise } from '../../engine/psychology';
 import { castInfoIsPrayer, prayerForActionBy, priereFeraitPecher, type FormeDeZdE } from '../../engine/magic';
-import { auDepartDeLaLigne, casesCouvrent, casesDeLaZdE } from './zones';
+import { auDepartDeLaLigne, casesCouvrent, casesDeLaZdE, type PartDeZone } from './zones';
 import { meilleurePose } from './vortex';
-import { ancreDeLaZdE, toucheApresSaPose } from '../../engine/spellRange';
+import { ancreDeLaZdE, toucheApresSaPose, viseLesMorts } from '../../engine/spellRange';
 import { determinationDe } from '../../engine/talentEffects';
 
 // === TRACE DE DÉCISION IA (DEV uniquement, GATÉE) ============================================
@@ -177,8 +179,10 @@ export interface CastableSpell {
   /** Le sort admet-il cette cible, ou la case où elle se tient (`viseSaBete`, `refusSelonLaCible`) ? Absent : toute cible.
    *  VDM 02 l.336 ; LDB 43 l.115 */
   vise?: (cible: Combatant) => boolean;
-  /** La rune frappée sur l'objet posé `supportUid` (`runesAPortee`) : sa zone, centrée sur lui, ne touche que `touche`. DPG 34 l.441-453 */
-  pose?: { centre: Pt; touche: (c: Combatant) => boolean };
+  /** Sa zone, posée en `centre`, agit-elle sur ce combattant qu'elle couvre ? Absent : sur tous. LDB 47 l.28 */
+  touche?: (c: Combatant, centre: Pt) => boolean;
+  /** La case de l'objet posé `supportUid` où il frappe la rune (`runesAPortee`), le centre de sa zone. DPG 34 l.441-453 */
+  pose?: Pt;
 }
 
 /** Les suites de la touche de `sp` sur `cible`, lues par `spellActionValue`. */
@@ -353,10 +357,14 @@ export interface EnemyTurnInput {
   memoDeLaDecision?: MemoDeLaDecision;
 }
 
+/** Ce que vaut un sort s'il aboutit, et les cases que menacent ses zones posées au contact du lanceur (`meilleurePose`). */
+interface LancerAbouti { valeur: number; cases?: readonly PartDeZone[] }
+
 /** Les mémos d'UNE décision, partagés par ses ré-énumérations d'approche (`aiApproachPlan`), qui gardent l'ennemi, les
  *  héros et la scène : les distances à fermer par cible (`approcheVers`), les Blessures espérées de chaque coup
  *  d'un héros sur l'ennemi (`dangerAt`), par héros, arme et distance de tir, la menace de chaque cible (`threatOf`), par
- *  case le danger (`dangerAt`) et le couvert (`coverRank`), et le contact depuis une case avec une cible (`withinMelee`). */
+ *  case le danger (`dangerAt`) et le couvert (`coverRank`), le contact depuis une case avec une cible (`withinMelee`), et ce que
+ *  vaut chaque sort abouti sur ceux qu'il touche (`placementsDe`). */
 export interface MemoDeLaDecision {
   approches: MemoDesApproches;
   degatsSubis: Map<string, number>;
@@ -364,11 +372,12 @@ export interface MemoDeLaDecision {
   dangers: Map<string, number>;
   couverts: Map<string, number>;
   contacts: Map<string, boolean>;
+  lancers: Map<string, LancerAbouti>;
 }
 
 /** Des mémos vierges pour une décision neuve. */
 export const nouveauMemoDeLaDecision = (): MemoDeLaDecision => ({
-  approches: new Map(), degatsSubis: new Map(), menaces: new Map(), dangers: new Map(), couverts: new Map(), contacts: new Map(),
+  approches: new Map(), degatsSubis: new Map(), menaces: new Map(), dangers: new Map(), couverts: new Map(), contacts: new Map(), lancers: new Map(),
 });
 
 /** Ce qui reste à fermer depuis une case (clé) vers une cible ; `parLesPortes` : une route que seules des portes fermées
@@ -508,40 +517,6 @@ const couvertureDeLaZdE = (scene: Scene, forme: FormeDeZdE, origine: Pt, visee: 
   return (c) => !auDepartDeLaLigne(forme, origine, c) && casesCouvrent(cases, scene.deplacement === 'libre' ? c : { ...c, pos: c.pos && { x: c.pos.x, y: c.pos.y } }, scene, cat);
 };
 
-/**
- * Meilleure VISÉE d'un sort de ZONE (ZdE, LDB 47 l.28) couvrant le plus de héros : on essaie chaque
- * case occupée par un héros comme visée candidate (déterministe, suffisant pour « un paquet » ; une ligne y prend sa
- * direction) et on compte les héros dans les cases de la ZdE (`casesDeLaZdE`, comme `castCommitZone`). Une visée
- * VALIDE doit respecter la portée de la visée (`porteeDeLaVisee`, `distanceEntre` depuis le lanceur) et la Ligne de Vue
- * (LDB 46 l.121). Renvoie la visée couvrant le plus de héros (≥2) ou null. Tie-break déterministe : couverture ↓,
- * puis coordonnées ↑.
- */
-function bestAreaCenter(
-  scene: Scene,
-  enemyPos: Pt,
-  heroes: Combatant[],
-  forme: FormeDeZdE,
-  range: number | null,
-  losAt: (pt: Pt) => boolean,
-  cat: Catalogue,
-): { center: Pt; covered: number } | null {
-  let best: { center: Pt; covered: number } | null = null;
-  for (const h of heroes) {
-    const center = h.pos!;
-    if (range != null && distanceEntre(echelleDe(scene), enemyPos, center) > range) continue;
-    if (!losAt(center)) continue;
-    const couvre = couvertureDeLaZdE(scene, forme, enemyPos, center, cat);
-    const covered = heroes.filter(couvre).length;
-    if (
-      !best || covered > best.covered ||
-      (covered === best.covered && (center.x < best.center.x || (center.x === best.center.x && center.y < best.center.y)))
-    ) {
-      best = { center, covered };
-    }
-  }
-  return best && best.covered >= 2 ? best : null;
-}
-
 /** Distances de marche aux `buts` (`distancesDeMarcheVers`) d'un combattant qui franchit aussi une arête par son geste
  *  (`franchissementsDeLaScene`) ou un gouffre d'un saut (`sauts`) : au plus un franchissement, compté du Mouvement qu'il
  *  coûte. */
@@ -558,6 +533,15 @@ function routeAvecFranchissements(scene: Scene, buts: Pt[], env: MoveEnv, sauts:
       return aPied === undefined || franchie === undefined ? aPied ?? franchie : Math.min(aPied, franchie);
     },
   };
+}
+
+/** Un placement utile d'un sort : l'action qui l'y lance, ce qu'il vaut s'il aboutit (Blessures-équivalent), sa chance d'aboutir
+ *  sous une fiabilité, et l'utilité d'une valeur attendue, à l'échelle du coup. */
+interface Placement extends Pick<Candidate, 'targetId' | 'coord'> {
+  action: Extract<EnemyAction, { kind: 'incantation' | 'incantationDeZone' }>;
+  abouti: number;
+  chance: (fiabilite: CastableSpell['landProb']) => number;
+  utilite: (valeur: number) => number;
 }
 
 /**
@@ -583,7 +567,7 @@ interface Candidate {
 // Paliers d'action (cascade historique, du plus prioritaire au moins). Au Lot 3 ils ne servent plus de
 // PRIORITÉ absolue (l'utilité prime) mais de BIAIS de départage stable à utilité égale (parité golden).
 const TIER = {
-  incantationDeZone: 0, // ZdE couvrant ≥2 héros (LDB 47 l.28)
+  incantationDeZone: 0, // LDB 47 l.28
   focalisation: 1, // Focalisation d'un sort infaisable d'un jet (LDB 46)
   manoeuvreSurSoi: 2, // capacité SUR SOI (forme de combat lycanthrope) — self-buff, prioritaire comme une incantation
   gesteOffert: 2, // geste qu'un effet offre
@@ -789,8 +773,17 @@ export function decisionNotee(input: EnemyTurnInput): DecisionDeLIA {
       : degatsDeLaFrappe({ combattants, scene, resolveTrapping }, enemy, target, src.weapon, src.kind === 'distance' ? { dist: src.dist } : undefined);
     const threat = threatOf(target);
     const securesKill = dmg >= target.wounds.current && target.wounds.current > 0 ? Weff.killSecure : 0;
-    const overkill = isNeutralized(target, input.catalogue) ? Weff.overkill : 0;
-    return Weff.damageDealt * dmg + Weff.threat * threat + securesKill - overkill;
+    return Weff.damageDealt * dmg + Weff.threat * threat + securesKill - acharnement(target);
+  };
+  /** Ce que coûte de s'en prendre à qui est neutralisé, tant qu'un autre adversaire tient debout. */
+  const acharnement = (target: Combatant): number => (isNeutralized(target, cat) && heroes.some((h) => !isNeutralized(h, cat)) ? Weff.overkill : 0);
+  /** L'utilité d'un effet de `valeur` sur les `adversaires` qu'il atteint ensemble, comme un coup sur chacun (`attackUtility`) :
+   *  leur menace, et la mise hors de combat de ceux à qui il fait, `seul`, assez de mal ; sans adversaire, comme sur un allié (`peser`). */
+  const utiliteSurTous = (atteints: readonly Combatant[], valeur: number, seul: (c: Combatant) => number): number => {
+    if (!atteints.length) return peser(enemy, valeur);
+    const vises = atteints.filter((c) => !acharnement(c));
+    const achevables = valeur > 0 ? vises.filter((c) => c.wounds.current > 0 && valeur >= c.wounds.current && seul(c) >= c.wounds.current) : [];
+    return Weff.damageDealt * valeur + Weff.threat * vises.reduce((n, c) => n + threatOf(c), 0) + Weff.killSecure * achevables.length - (vises.length ? 0 : Weff.overkill);
   };
 
   const peser: DecisionDeLIA['peser'] = (cible, valeur) => (effectivelyHostile(enemy, cible)
@@ -877,13 +870,6 @@ export function decisionNotee(input: EnemyTurnInput): DecisionDeLIA {
   const meleeLibreContre = (t: Combatant): boolean => enemy.weapons.some((w) => w.type === 'melee' && !input.attaqueRefusee?.(w, t));
   // LdV vers un point (centre de ZdE) — réutilisé par le gate `canCast` et l'énumération de zone.
   const losAt = (pt: Pt): boolean => los.clear(regard, pt);
-  // Peut-il LANCER un sort offensif ce tour ? (mono-cible en portée+LdV, OU ZdE couvrant ≥2 héros.) Gate
-  // le bonus de portée préférée et le sous-bloc de REPOSITION (un lanceur kite). Les ZdE offensives comptent
-  // ici (le lanceur a de quoi agir → il ne fonce pas bêtement au contact).
-  const canCast = !frenzied && spells.some((sp) => !sp.pose && spellIsOffensive(sp.data, input.catalogue) && (
-    sp.shape === 'single' ? shootableHeroes.some((h) => (sp.range == null || fpDist(h) <= sp.range) && sp.landProb(h) > 0)
-      : sp.shape === 'self' ? false
-        : sp.landProb(null) > 0 && !!bestAreaCenter(scene, pos, shootableHeroes, sp.shape.area, sp.range, losAt, cat)));
   // Portée OFFENSIVE de référence (max des portées des sorts offensifs non-soi) → portée préférée du kiting.
   let castRange: number | null = 0;
   for (const sp of spells) {
@@ -1340,9 +1326,7 @@ export function decisionNotee(input: EnemyTurnInput): DecisionDeLIA {
   if (!frenzied && !input.sansAction) for (const { id, def, indice, cibles } of input.attaquesDeZone ?? []) {
     const valeurSur = (atteints: readonly Combatant[]): number => (atteints.length
       ? valeurDeLaManoeuvre(def, enemy, atteints, { elan: elanDe(enemy), refEnemy, horizon: HORIZON_DE_BENEFICE, catalogue: input.catalogue, combatants: input.combatants, scene: input.scene, lieu: input.lieu, indice }) : 0);
-    // Pesée comme une frappe (`attackUtility`) : le tort et la menace de chaque adversaire atteint.
-    const utiliteSur = (valeur: number, atteints: readonly Combatant[]): number =>
-      Weff.damageDealt * valeur + atteints.reduce((n, c) => n + (heroes.includes(c) ? Weff.threat * threatOf(c) : 0), 0);
+    const utiliteSur = (valeur: number, atteints: readonly Combatant[]): number => utiliteSurTous(atteints.filter((c) => heroes.includes(c)), valeur, (c) => valeurSur([c]));
     const ici = valeurSur(cibles());
     if (ici > 0) candidates.push({ action: { kind: 'attaqueDeZone', attaqueId: id }, kind: 'attaqueDeZone', utility: utiliteSur(ici, cibles()), targetId: '', coord: pos });
     if (def.ciblage !== 'surLeTrajet') continue;
@@ -1356,90 +1340,111 @@ export function decisionNotee(input: EnemyTurnInput): DecisionDeLIA {
     if (meilleure) candidates.push({ action: { kind: 'survol', to: meilleure.to }, kind: 'survol', utility: utiliteSur(meilleure.valeur, cibles(meilleure.to)), targetId: '', coord: meilleure.to });
   }
 
-  // === SORTS (énumération UNIFIÉE, op-driven) — un évaluateur unique, aucun planner par-catégorie ====
-  // Pour CHAQUE sort que l'état admet (`refusDIncanter`), on dérive des
-  // candidats `cast`/`castArea`/`focus` scorés par `spellActionValue` (Σ valeur des GameOp × fiabilité ×
-  // opposition). La POLARITÉ (offensif/bénéfique) et la valeur viennent des OPS, jamais d'un nom de sort
-  // ni d'une catégorie. Un FRÉNÉTIQUE ne lance AUCUN sort (Frénésie LDB 21 l.33) → on saute le bloc.
-  if (!frenzied) {
-    for (const sp of spells) {
-      const sort = { spell: sp.id, ...(sp.supportUid !== undefined ? { supportUid: sp.supportUid } : {}) };
-      const ctx = (cible: Combatant | null) => ({ landProb: sp.landProb(cible), refEnemy, horizon: HORIZON_DE_BENEFICE, catalogue: input.catalogue, lieu: input.lieu, arrivee: sp.arrivee });
-      const prix = (chance: number): number => (sp.prixDeLaLecture ?? 0) * chance;
-      if (focalisable(sp) && sp.shape !== 'self' && spellIsOffensive(sp.data, input.catalogue)) {
-        // Focalisation (LDB 46 l.128-132) : le sort se lance au NI 0 après `rounds` Rounds. Son utilité (valeur et
-        // menace de la cible, comme un coup) se répartit sur ces Rounds et celui de l'incantation, escomptée par la
-        // SURVIE (danger entrant vs PB), et l'argmax la compare à l'utilité immédiate des autres candidats, son
-        // incantation d'un jet comprise. Pas menacé au contact avec un repli (risque d’interruption, LDB 46 l.144).
-        const contactFallback = adjacentFoes.length > 0 && (hasMeleeWeapon || canShoot);
-        if (!contactFallback && refEnemy) {
-          const { rounds, landProbNI0 } = sp.focusState;
-          const full = spellActionValue(enemy, sp.data, { kind: 'unit', subject: refEnemy, ...suitesDe(sp, refEnemy) }, { landProb: landProbNI0(sp.shape === 'single' ? refEnemy : null), refEnemy, horizon: HORIZON_DE_BENEFICE, catalogue: input.catalogue, lieu: input.lieu });
-          if (full > 0) {
-            const survival = Math.max(0.1, Math.min(1, 1 - dangerAt(pos) / Math.max(1, enemy.wounds.current)));
-            const utility = (Weff.damageDealt * full + Weff.threat * threatOf(refEnemy)) * survival / (rounds + 1);
-            candidates.push({ action: { kind: 'focalisation', spell: sp.id }, kind: 'focalisation', utility: Math.max(0, utility), targetId: '', coord: null });
-            committingPrep = true;
-          }
-        }
-      }
-      if (sp.shape === 'self') {
-        // Sur soi (auto-buff / invocation centrée / auto-soin) : gardé par valeur > 0 (anti-spam naturel).
-        const surSoi = ctx(enemy);
-        const v = spellActionValue(enemy, sp.data, { kind: 'self' }, surSoi) - prix(surSoi.landProb);
-        if (v > 0 && !priereFeraitPecher(enemy, sp.id, enemy.id)) candidates.push({ action: { kind: 'incantation', targetId: enemy.id, ...sort }, kind: 'incantation', utility: v, targetId: enemy.id, coord: pos });
-      } else if (typeof sp.shape === 'object') {
-        // ZdE : on choisit la VISÉE au meilleur NET (une ligne garde la direction qui le maximise). Une AoE pleut
-        // sur TOUS dans ses cases (indiscriminée, RAW) → un sort OFFENSIF marque `Σ dégâts ENNEMIS − Σ TIR AMI`
-        // (alliés/soi pris dans la zone) ; un sort BÉNÉFIQUE (buff/soin de ZONE, ex. Prouesses Martiales) marque
-        // `Σ valeur aux ALLIÉS couverts`. Pas de cast si net ≤ 0 (anti tir-ami suicidaire / buff qui ne couvre
-        // personne d'utile).
-        const sansCible = ctx(null);
-        if (sansCible.landProb <= 0) continue;
-        const forme = sp.shape.area;
-        if (forme.kind === 'disque' && ancreDeLaZdE(sp.data) === 'caster' && toucheApresSaPose(sp.data.effects)) {
-          // Ses vortex partent du lanceur, ses groupes se désignent à portée. VDM 02 l.78-79 ; VDM 07 l.465
-          const presents = [enemy, ...squad, ...shootableHeroes].filter((c) => c.pos);
-          const { valeur } = meilleurePose({ ...enemy, pos }, sp.data, forme.rayon, presents, (c) => (sp.range == null || distanceEntre(echelleDe(scene), pos, c.pos!) <= sp.range) && losAt(c.pos!), scene, sansCible, cat);
-          const net = valeur - prix(sansCible.landProb);
-          if (net > 0) candidates.push({ action: { kind: 'incantationDeZone', ...sort, center: pos }, kind: 'incantationDeZone', utility: net, targetId: '', coord: pos });
-          continue;
-        }
-        const offensiveZde = spellIsOffensive(sp.data, input.catalogue);
-        const allies = [enemy, ...squad].filter((a) => a.pos);
-        let best: { center: Pt; net: number } | null = null;
-        for (const center of sp.pose ? [sp.pose.centre] : (offensiveZde ? shootableHeroes : allies).filter((c) => sp.vise?.(c) !== false).map((c) => c.pos!)) {
-          if (!sp.pose && ((sp.range != null && distanceEntre(echelleDe(scene), pos, center) > sp.range) || !losAt(center))) continue;
-          const couvre = couvertureDeLaZdE(scene, forme, pos, center, cat);
-          const touche = (c: Combatant): boolean => couvre(c) && (sp.pose?.touche(c) ?? true);
-          const adverses = shootableHeroes.filter(touche), siens = allies.filter(touche);
-          const surEux = { ...sansCible, landProb: sp.landProb(null, [...adverses, ...siens]) };
-          const net = valeurNetteDeZone(enemy, sp.data, adverses, siens, surEux) - prix(surEux.landProb);
-          if (!best || net > best.net) best = { center, net };
-        }
-        if (best && best.net > 0) candidates.push({ action: { kind: 'incantationDeZone', ...sort, center: best.center }, kind: 'incantationDeZone', utility: best.net, targetId: '', coord: best.center });
-      } else if (spellIsOffensive(sp.data, input.catalogue)) {
-        // OFFENSIF mono-cible : UN candidat par cible visible + à portée. Le sort passe par
-        // `attackUtility` (sa valeur + menace de la cible + killSecure − overkill, comme un tir/une mêlée) ; gardé par valeur > 0.
-        for (const t of restrict(shootableHeroes).filter((h) => (sp.range == null || fpDist(h) <= sp.range) && sp.vise?.(h) !== false && !priereFeraitPecher(enemy, sp.id, h.id))) {
-          const contre = ctx(t);
-          if (contre.landProb <= 0) continue;
-          const v = spellActionValue(enemy, sp.data, { kind: 'unit', subject: t, ...suitesDe(sp, t) }, contre) - prix(contre.landProb);
-          if (v <= 0) continue;
-          candidates.push({ action: { kind: 'incantation', targetId: t.id, ...sort }, kind: 'incantation', utility: attackUtility(t, { kind: 'spell', value: v }), targetId: t.id, coord: t.pos ?? null });
-        }
-      } else {
-        // BÉNÉFIQUE mono-cible (soin/buff sur un allié) : soi + escouade en portée + LdV ; gardé par valeur > 0.
-        // Une cible que la Prière ferait pécher est écartée (LDB 41 l.17).
-        for (const f of [enemy, ...squad]) {
-          if (!f.pos || sp.vise?.(f) === false || priereFeraitPecher(enemy, sp.id, f.id)) continue;
-          if (f.id !== enemy.id && (!(sp.range == null || fpDist(f) <= sp.range) || !cibleDegagee(scene, regard, f, los.clear))) continue;
-          const sur = ctx(f);
-          const v = spellActionValue(enemy, sp.data, { kind: 'unit', subject: f }, sur) - prix(sur.landProb);
-          if (v > 0) candidates.push({ action: { kind: 'incantation', targetId: f.id, ...sort }, kind: 'incantation', utility: v, targetId: f.id, coord: f.pos });
-        }
-      }
+  // === SORTS : un seul calcul du meilleur lancer, pour toute forme et toute polarité, lues des OPS (`spellActionValue`). Un
+  // sort se mesure abouti, une fois par décision et par cible (`MemoDeLaDecision.lancers`) ; sa chance s'y applique, celle de son
+  // incantation d'un jet ou celle du NI 0 de sa Focalisation. Un frénétique ne lance rien (LDB 21 l.33).
+  const evaluation = (sp: CastableSpell) => ({ landProb: 1, refEnemy, horizon: HORIZON_DE_BENEFICE, catalogue: input.catalogue, lieu: input.lieu, arrivee: sp.arrivee });
+  /** Ce que vaut `sp` abouti (`mesure`), prix de sa lecture déduit, sur ce que nomme `cle`. */
+  const abouti = (sp: CastableSpell, cle: string, mesure: () => LancerAbouti): LancerAbouti => {
+    const k = `${sp.id}|${sp.supportUid ?? ''}|${cle}`;
+    const vu = memo.lancers.get(k);
+    if (vu !== undefined) return vu;
+    const mesuree = mesure();
+    const v = { ...mesuree, valeur: mesuree.valeur - (sp.prixDeLaLecture ?? 0) };
+    memo.lancers.set(k, v);
+    return v;
+  };
+  // Une réserve aboutie se lance ou attend : aucune autre Focalisation ne la remplace. LDB 46 l.130
+  const reserveAboutie = spells.some((sp) => sp.focusState === 'ready');
+  // Pas menacé au contact avec un repli. LDB 46 l.144
+  const focaliseEnPaix = !reserveAboutie && !(adjacentFoes.length > 0 && (hasMeleeWeapon || canShoot));
+  /** `sp` peut-il aboutir ainsi, d'un jet ou focalisé ? */
+  const aboutit = (sp: CastableSpell, chance: Placement['chance']): boolean => chance(sp.landProb) > 0 || (focaliseEnPaix && focalisable(sp) && chance(sp.focusState.landProbNI0) > 0);
+  const surLui = (sp: CastableSpell, c: Combatant): SpellPlacement => (sp.shape === 'self' ? { kind: 'self' } : { kind: 'unit', subject: c, ...(effectivelyHostile(enemy, c) ? suitesDe(sp, c) : {}) });
+  const auCamp = [enemy, ...squad];
+  /** Ceux de son camp hors de combat, encore posés sur le champ. */
+  const tombes = combattants.filter((c) => c.pos && c.id !== enemy.id && !c.outOfRencontre && campOf(c) === campOf(enemy) && isOutOfAction(c, cat));
+
+  /** Les placements de zone utiles de `sp` : centrée sur son ancre, sinon sur chacun de ceux qu'elle sert ou combat. Une zone
+   *  touche les deux camps (`valeurNetteDeZone`). LDB 47 l.28 */
+  const zonesDe = (sp: CastableSpell, forme: FormeDeZdE, sort: { spell: string }): Placement[] => {
+    const offensive = spellIsOffensive(sp.data, cat);
+    const admis = (c: Combatant): boolean => sp.vise?.(c) !== false;
+    const siens = [...auCamp, ...tombes.filter((c) => c.dead && viseLesMorts(sp.data))];
+    const auLanceur = sp.pose || ancreDeLaZdE(sp.data) === 'caster';
+    const centres = auLanceur ? (admis(enemy) ? [sp.pose ?? pos] : [])
+      : (offensive ? shootableHeroes : siens).filter(admis).map((c) => c.pos!).filter((p) => (sp.range == null || distanceEntre(echelleDe(scene), pos, p) <= sp.range) && losAt(p));
+    const placement = (centre: Pt, adverses: Combatant[], chance: Placement['chance'], valeur: number, seul: (c: Combatant) => number): Placement => ({
+      action: { kind: 'incantationDeZone', ...sort, center: centre }, targetId: '', coord: centre, abouti: valeur, chance,
+      utilite: (v) => utiliteSurTous(offensive ? adverses : [], v, (c) => v / valeur * seul(c)),
+    });
+    // Ses vortex partent du lanceur, ses groupes se désignent à portée. VDM 02 l.78-79 ; VDM 07 l.465
+    if (forme.kind === 'disque' && toucheApresSaPose(sp.data.effects)) {
+      const chance: Placement['chance'] = (fiabilite) => fiabilite(null);
+      if (!aboutit(sp, chance)) return [];
+      const presents = [...auCamp, ...shootableHeroes].filter((c) => c.pos);
+      const { valeur, cases = [] } = abouti(sp, 'pose', () => meilleurePose({ ...enemy, pos }, sp.data, forme.rayon, presents, (c) => (sp.range == null || distanceEntre(echelleDe(scene), pos, c.pos!) <= sp.range) && losAt(c.pos!), scene, evaluation(sp), cat));
+      return centres.map((centre) => placement(centre, shootableHeroes.filter((c) => casesCouvrent(cases, c, scene, cat)), chance, valeur, () => 0));
     }
+    const nette = (adverses: Combatant[], proches: Combatant[]): number =>
+      abouti(sp, `zone|${[...adverses, ...proches].map((c) => c.id).join()}`, () => ({ valeur: valeurNetteDeZone(enemy, sp.data, adverses, proches, evaluation(sp)) })).valeur;
+    const poses = centres.flatMap((centre) => {
+      const couvre = couvertureDeLaZdE(scene, forme, pos, centre, cat);
+      const touches = (qui: readonly Combatant[]): Combatant[] => qui.filter((c) => c.pos && couvre(c) && sp.touche?.(c, centre) !== false);
+      const adverses = touches(shootableHeroes), proches = touches(siens);
+      const chance: Placement['chance'] = (fiabilite) => fiabilite(null, [...adverses, ...proches]);
+      return aboutit(sp, chance) ? [{ centre, adverses, proches, chance, voulus: offensive ? adverses : proches, subis: offensive ? proches : adverses }] : [];
+    });
+    // Une pose qui n'en atteint pas plus de voulus, ni moins de subis, ni plus sûrement qu'une autre ne se mesure pas.
+    const parmi = (a: readonly Combatant[], b: readonly Combatant[]): boolean => a.every((c) => b.includes(c));
+    const vautAuMoins = (a: typeof poses[number], b: typeof poses[number]): boolean => parmi(b.voulus, a.voulus) && parmi(a.subis, b.subis)
+      && a.chance(sp.landProb) >= b.chance(sp.landProb) && (!focalisable(sp) || a.chance(sp.focusState.landProbNI0) >= b.chance(sp.focusState.landProbNI0));
+    return poses.filter((p, i) => !poses.some((q, j) => vautAuMoins(q, p) && (j < i || !vautAuMoins(p, q))))
+      .map(({ centre, adverses, proches, chance }) => placement(centre, adverses, chance, nette(adverses, proches), (c) => nette([c], [])));
+  };
+
+  /** Les placements de `sp`, sur lui-même, sur une cible ou en zone, où il vaut quelque chose s'il aboutit. */
+  const placementsDe = (sp: CastableSpell): Placement[] => {
+    const sort = { spell: sp.id, ...(sp.supportUid !== undefined ? { supportUid: sp.supportUid } : {}) };
+    if (typeof sp.shape === 'object') return zonesDe(sp, sp.shape.area, sort).filter((p) => p.abouti > 0);
+    const cibles = sp.shape === 'self' ? [enemy]
+      : spellIsOffensive(sp.data, cat) ? restrict(shootableHeroes) : [...auCamp, ...tombes.filter((c) => !c.dead || viseLesMorts(sp.data))];
+    return cibles.flatMap((c): Placement[] => {
+      if (!c.pos || sp.vise?.(c) === false || priereFeraitPecher(enemy, sp.id, c.id)) return [];
+      if (c.id !== enemy.id && ((sp.range != null && fpDist(c) > sp.range) || !visible(c))) return [];
+      const chance: Placement['chance'] = (fiabilite) => fiabilite(c);
+      if (!aboutit(sp, chance)) return [];
+      const { valeur } = abouti(sp, c.id, () => ({ valeur: spellActionValue(enemy, sp.data, surLui(sp, c), evaluation(sp)) }));
+      return valeur > 0 ? [{ action: { kind: 'incantation', targetId: c.id, ...sort }, targetId: c.id, coord: c.pos, abouti: valeur, chance, utilite: (v) => peser(c, v) }] : [];
+    });
+  };
+
+  /** Le meilleur lancer parmi `placements` sous `fiabilite`. */
+  const meilleurLancer = (placements: readonly Placement[], fiabilite: CastableSpell['landProb']): Candidate | null => argmax(placements.flatMap(({ action, targetId, coord, abouti: valeur, chance, utilite }) => {
+    const attendue = chance(fiabilite) * valeur;
+    return attendue > 0 ? [{ action, kind: action.kind, targetId, coord, utility: utilite(attendue) }] : [];
+  }));
+
+  // Un sort offensif se lance ce tour : le lanceur garde sa distance (`positionValue`) et n'approche pas qui il vise de sa place.
+  let canCast = false;
+  const ciblesDUnSort = new Set<string>();
+  if (!frenzied) for (const sp of spells) {
+    const placements = placementsDe(sp);
+    const lancer = meilleurLancer(placements, sp.landProb);
+    const offensif = spellIsOffensive(sp.data, cat);
+    if (lancer) candidates.push(lancer);
+    if (lancer && offensif && !sp.pose) {
+      canCast = true;
+      for (const p of placements) if (p.targetId && p.chance(sp.landProb) > 0) ciblesDUnSort.add(p.targetId);
+    }
+    // Focalisation (LDB 46 l.128-132) : l'utilité de son meilleur lancer au NI 0, répartie sur ses Rounds et celui de
+    // l'incantation, escomptée par la survie du lanceur (danger entrant contre Blessures).
+    if (!focalisable(sp) || !focaliseEnPaix) continue;
+    const focalise = meilleurLancer(placements, sp.focusState.landProbNI0);
+    if (!focalise || focalise.utility <= 0) continue;
+    const survie = Math.max(0.1, Math.min(1, 1 - dangerAt(pos) / Math.max(1, enemy.wounds.current)));
+    candidates.push({ action: { kind: 'focalisation', spell: sp.id }, kind: 'focalisation', utility: focalise.utility * survie / (sp.focusState.rounds + 1), targetId: '', coord: null });
+    committingPrep ||= offensif;
   }
 
   // Aucune arme de tir tenue prête, une cible en vue ou à portée (héros ou structure), sans mêlée justifiée ; utilité
@@ -1462,15 +1467,13 @@ export function decisionNotee(input: EnemyTurnInput): DecisionDeLIA {
   // REPOSITIONNER (kiting/repli). Le biais `TIER` (cast < shoot < melee < move) garantit qu'un coup jouable
   // prime à utilité comparable.
   const meleeWeapon = enemy.weapons.find((w) => w.type === 'melee') ?? enemy.weapons[0];
-  // Sorts OFFENSIFS mono-cible lançables d'un jet — pour savoir si une cible est « frappable sur place ».
-  const offensiveSingles = spells.filter((sp) => sp.shape === 'single' && spellIsOffensive(sp.data, input.catalogue));
   // Une cible est ATTAQUABLE ce tour (mêlée au contact, tir, ou sort offensif en portée) → on ne s'en
   // APPROCHE pas (on la frappe sur place) — c'est ce qui fait kiter un tireur/lanceur (il n'avance que vers
   // l'inatteignable).
   const attackableNow = (t: Combatant): boolean =>
     (hasMeleeWeapon && !!meleeWeapon && frappableAuContact(t) && meleeLibreContre(t))
     || (canShoot && shootPool.includes(t))
-    || (canCast && shootableHeroes.includes(t) && offensiveSingles.some((sp) => (sp.range == null || fpDist(t) <= sp.range) && sp.landProb(t) > 0));
+    || ciblesDUnSort.has(t.id);
 
   // MÊLÉE + APPROCHE — UN vivier hate-restreint (LDB 21) ; MÊLÉE pour les cibles au contact, APPROCHE
   // (suspendue en PRÉPARATION) pour les cibles non attaquables ce tour.
@@ -1481,7 +1484,7 @@ export function decisionNotee(input: EnemyTurnInput): DecisionDeLIA {
   // Estimation d'attaque pour scorer une cible (utilité d'arme de mêlée si on en a une, sinon menace seule
   // — un caster hors de portée qui s'approche n'a pas de dégât d'arme mais score la menace/fragilité).
   const targetUtility = (t: Combatant): number =>
-    meleeWeapon ? attackUtility(t, { kind: 'melee', weapon: meleeWeapon }) : (Weff.threat * threatOf(t) - (isNeutralized(t, input.catalogue) ? Weff.overkill : 0));
+    meleeWeapon ? attackUtility(t, { kind: 'melee', weapon: meleeWeapon }) : (Weff.threat * threatOf(t) - acharnement(t));
   for (const t of vivier) {
     if (hasMeleeWeapon && meleeWeapon && frappableAuContact(t) && meleeLibreContre(t)) {
       // Cible déjà au contact → frappe (position déjà acquise, pas de bonus de déplacement).
