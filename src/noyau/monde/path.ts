@@ -570,8 +570,9 @@ function pasDeMarche(scene: Scene, p: Pt, env: MoveEnv, vus: ReadonlyMap<string,
   const out: [string, Pt][] = [];
   for (const n of neighborsOf(scene, p, cat, swim, traverse)) {
     const k = key(n.x, n.y, pz(n));
+    if (vus.has(k)) continue;
     const tient = traverse?.solides ? !env.blocked.has(k) && admisSurLaCase(scene, n.x, n.y, pz(n), env, cat) : footFits(scene, n.x, n.y, pz(n), env, cat);
-    if (!vus.has(k) && tient) out.push([k, n]);
+    if (tient) out.push([k, n]);
   }
   return out;
 }
