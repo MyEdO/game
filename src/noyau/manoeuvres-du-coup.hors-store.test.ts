@@ -117,6 +117,26 @@ describe.each(COEURS)('Le Tir parfait de Fanmaris au cœur %s (AA 12 l.9-18)', (
     expect([apres.location, apres.attackerDetail!.sl, apres.attackerDetail!.target]).toEqual([autre, 1, res.attackerDetail!.target]);
   });
 
+  if (coeur === '4e') it('un tir dévié dans la mêlée garde sa victime quand l’attaquant choisit la Localisation (LDB 14 l.116)', () => {
+    const banc = face(coeur, FANMARIS, 6, VISE, { engagedWith: ['c', 'd'] }, 2);
+    const battle = banc.getState().battle!;
+    const engages = ['c', 'd'].map((id, i) => combattant('heros', id, 11, { pos: { x: 11, y: 9 + 2 * i }, engagedWith: ['e'] }));
+    banc.setState({ battle: { ...battle, combatants: [...battle.combatants, ...engages] } });
+    attaquer(banc);
+    declarer(banc);
+    const { attackerDetail } = lancer(banc, 98);
+    attaquer(banc);
+    lui(banc, 'h').aiming = VISE.aiming;
+    declarer(banc);
+    lancer(banc, attackerDetail!.target + 1);
+    const { victimId } = banc.getState().pendingAttack!;
+    expect(['c', 'd'], 'prémisse : le tir a dévié').toContain(victimId);
+    for (const lieu of ['tete', 'brasG', 'brasD', 'corps', 'jambeG', 'jambeD'] as const) {
+      banc.getState().jetRegler('attaque', 'localisationAuPalier', lieu);
+      expect(banc.getState().pendingAttack).toMatchObject({ victimId, result: { hit: true, location: lieu, woundsLost: expect.any(Number) } });
+    }
+  });
+
   it.each([null, 'corps'] as const)('un dé imposé par une rune : le Critique suit la Localisation choisie au palier, visée %s avant le jet (DPG 34 l.437)', (visee) => {
     const poste = hydratePoste({ engin: { id: 'baliste' }, side: 'tribord', crewIds: ['h'] }, 'poste', cat(coeur));
     const banc = face(coeur, FANMARIS, 6, { ...VISE, mannedPoste: { ...poste, item: { ...poste.item, qualities: [...poste.item.qualities, { id: 'rune-maitresse-d-embrochement' }] } } }, { important: true });

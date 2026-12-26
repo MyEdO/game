@@ -429,7 +429,8 @@ export function clearSequence(set: Set): void {
 /**
  * OUVRE la manche suivante : incrémente le rang, demande sa déclaration au domaine, l'ouvre par la
  * porte des mints (`openSequence`). Une manche `immediate` (aucune fenêtre à montrer) est résolue
- * d'office et CLOSE dans la foulée — le cycle ne s'arrête pas sur une cadence auto.
+ * d'office et CLOSE dans la foulée, sauf au vrai choix qu'un de ses appliers offre à un siège
+ * (`cascade.attendUnVraiChoix`, MyEdO/game#7854).
  * Déclaration `undefined` = plus aucun participant : la séquence s'éteint (état retiré).
  */
 export function openSequenceRound(get: Get, set: Set): void {
@@ -446,7 +447,7 @@ export function openSequenceRound(get: Get, set: Set): void {
   // Résolue sur place (manche `immediate`, ou porte rendue en branche I) : la manche se CLÔT ici ; une
   // fenêtre ouverte ou un pilote interrompu (`undefined`) laisse la clôture à `dispatchCascadeDone`.
   const resolues = manche.immediate
-    ? runCascadeImmediate(get, set, [...manche.steps], { title: manche.title, purpose: SEQUENCE_PURPOSE })
+    ? runCascadeImmediate(get, set, [...manche.steps], { title: manche.title, purpose: SEQUENCE_PURPOSE, arret: 'vraisChoix' })
     : openSequence(get, set, {
       title: manche.title,
       ...(manche.icon ? { icon: manche.icon } : {}),

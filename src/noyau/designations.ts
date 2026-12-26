@@ -16,6 +16,7 @@ import { catalogueDu } from '../engine/catalogueDu';
 import { actesDeSoin, actesDeSoinOfferts, libelleDeLActe, type HealMode } from '../engine/healing';
 import { gestesOfferts } from './creation/vueDeLaCreation';
 import { compagnieParId, herosDeLInterlude, herosHorsScene, herosPlaces, membresEtDetenusDuGroupe } from './compagnies';
+import { roundOuvertAuxSoins } from './sortieDeLEtat';
 import { rumeursACeder } from './passageDesRumeurs';
 import { portesDuMobile } from './marcheDuGroupe';
 import { echoppesDuLieu, entreesDuLieu, hebergementsDuLieu, servicesDuLieu } from './lieuFlow';
@@ -139,7 +140,8 @@ export type IdDeMembre = string;
 /** Un porteur d'avancement : un membre de la compagnie du groupe, ou la bête d'un membre née en Personnage
  *  (`estNeeEnPersonnage`), le porteur des verbes d'achat de progression. ADE3 68 l.5 ; #7465 */
 export type IdDePorteurDAvancement = string;
-/** Un patient de l'infirmerie : un membre de la compagnie du groupe ou une bête ou un serviteur qui le suit (`porteursDuGroupe`). #6145 */
+/** Un patient de l'infirmerie : un membre de la compagnie du groupe, une bête ou un serviteur qui le suit (`porteursDuGroupe`),
+ *  ou celui que le Round ouvre aux soins (`roundOuvertAuxSoins`). #6145 ; MyEdO/game#7854 */
 export type IdDePatient = string;
 /** Un héros placé : engagé au groupe ou dans la réserve de n'importe quelle compagnie (`herosPlaces`). MyEdO/game#5251 */
 export type IdDeHerosPlace = string;
@@ -540,6 +542,8 @@ const lesChefsEnJeu = (s: JeuDesDesignations) => lesChefs(s).map((ref) => ({ id:
 const lesSieges = (s: JeuDesDesignations) => lesVilles(s).flatMap(({ g }) => g.sieges);
 const lesVoix = (s: JeuDesDesignations) => [...lesVilles(s).flatMap(({ g }) => (g.seigneur ? [{ id: SEIGNEUR, label: g.seigneur.label }] : [])), ...lesSieges(s)];
 
+const lesPatients = (s: JeuDesDesignations) => [...porteursDuGroupe(s), ...[porteurParId(s, roundOuvertAuxSoins(s.pendingCascade)?.patientId ?? '')].filter((c) => c !== undefined)];
+
 /** Les désignations, par NOM d'alias. `mot` est un littéral : le générateur des
  *  verbes le lit au source. */
 export const DESIGNATIONS = {
@@ -547,7 +551,7 @@ export const DESIGNATIONS = {
   IdDeHeros: { mot: 'id de héros', lire: (s) => ids(s.party), nom: (s) => parLabel(s.party) },
   IdDeMembre: { mot: 'id de membre', lire: (s) => ids(membresEtDetenusDuGroupe(s)), nom: (s) => parLabel(membresEtDetenusDuGroupe(s)) },
   IdDePorteurDAvancement: { mot: 'id de porteur d’avancement', lire: (s) => ids(porteursDAvancement(s)), nom: (s) => parLabel(porteursDAvancement(s)) },
-  IdDePatient: { mot: 'id de patient', lire: (s) => ids(porteursDuGroupe(s)), nom: (s) => parLabel(porteursDuGroupe(s)) },
+  IdDePatient: { mot: 'id de patient', lire: (s) => sansDoublon(ids(lesPatients(s))), nom: (s) => parLabel(lesPatients(s)) },
   IdDeCibleDeSort: { mot: 'id de cible de sort', lire: (s) => ids(lesCiblesDeSort(s)), nom: (s) => parLabel(lesCiblesDeSort(s)) },
   IdDeHerosPlace: { mot: 'id de héros placé', lire: (s) => ids(herosPlaces(s)), nom: (s) => parLabel(herosPlaces(s)) },
   IdDeCompagnie: { mot: 'id de compagnie', lire: (s) => ids(s.compagnies), nom: (s) => parLabel(s.compagnies) },

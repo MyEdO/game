@@ -89,6 +89,7 @@ import {
   vivresDuGroupe,
   fourrageDeLEtape,
   type GardeManger,
+  type LotDeVivres,
 } from '../engine/provisions';
 import { faitsDesVivres, navireVise } from './navireOps';
 import { rendreLesAvaries } from './reparationEnRoute';
@@ -568,6 +569,12 @@ interface ServiceDuJour {
   peutDeclarer?: CycleDeFiche['peutDeclarer'];
 }
 
+/** La cale où mange le groupe : celle du navire à bord en mer, `undefined` hors d'elle. MDG 14 l.238 */
+export function caleDuGroupe(s: Pick<Jeu, 'travelPlan' | 'vessel'>): { lots: LotDeVivres[] } | undefined {
+  const provisions = s.travelPlan?.sea != null ? s.vessel?.provisions : undefined;
+  return provisions && { lots: provisions };
+}
+
 /** Le voyageur `heroId` est-il sur un trajet aux vivres gâtés (`vivresGates`) ? Lustria 83 l.119 */
 const vivresGatesPour = (get: Get, heroId: string): boolean => !!trajetDEtape(get(), voyageursDuHeros(get(), heroId))?.vivresGates;
 
@@ -846,13 +853,14 @@ export function runDailyUpkeep(
     /** Les membres du groupe dont la nuit à l'auberge s'ouvre à `reposDepuis` : leurs bêtes y sont à l'écurie, jusqu'au
      *  minuit suivant si la nuit n'en franchit aucun (`ecurieJusquAu`). LDB 66 l.14 */
     maitresALAuberge?: readonly string[];
-    /** Ceux du groupe qui ont refusé les vivres de leur table : ils jeûnent. MyEdO/game#7827 */
+    /** Ceux du groupe qui ont refusé les vivres de leur table au repos ouvert à `reposDepuis` : ils y jeûnent. LDB 18 l.342 ; MyEdO/game#7827 */
     jeuneurs?: ReadonlySet<string>;
     /** Le camp de la compagnie du groupe à l'aube du jour `day` : ses `campeurs`. LDB 09 l.554 ; MyEdO/game#5859 */
     onCamp: (campeurs: Combatant[], day: number) => void },
 ): LigneDEntretien[] {
   const absent = (c: Readonly<Combatant>): boolean => !!c.dead || attendSonDestin(get(), c);
-  const jeune = (c: Readonly<Combatant>): boolean => opts.jeuneurs?.has(c.id) ?? false;
+  /** `c` jeûne-t-il (`jeuneurs`) le jour qui finit à `minuit`, pendant le repos ? */
+  const jeune = (c: Readonly<Combatant>, minuit: number): boolean => !!opts.jeuneurs?.has(c.id) && minuit > (opts.reposDepuis ?? minuit);
   // Dissipations d'effets d'horloge : au FRANCHISSEMENT de jour, elles font partie du rapport
   // visible (hors franchissement — rythme combat — le journal et les icônes d'État suffisent).
   // Celles déjà dissipées par la COUTURE du temps depuis le dernier entretien (voyage terrestre,
@@ -944,8 +952,8 @@ export function runDailyUpkeep(
   const compagniesDe = (tient: (h: Combatant) => boolean): ReadonlySet<IdDeCompagnie | undefined> => new Set(auMonde.filter(tient).map((h) => compagnieParHeros.get(h.id)));
   const assurees = compagniesDe((h) => vivresAssuresParmi([h])), abreuvees = compagniesDe((h) => vivresAssuresParmi([h]) || eauAssureeParmi([h]));
   const assure = (h: Combatant): boolean => assurees.has(compagnieParHeros.get(h.id));
-  const provisions = aBord ? get().vessel?.provisions : undefined;
-  const cale = provisions && { lots: provisions };
+  const cale = caleDuGroupe(get());
+  const provisions = cale?.lots;
   const incubation = incubationPendantLeVoyage(get);
   const contagion = contracte(get, set, opts.onContagion);
   // LDB 66 l.12-16 ; MyEdO/game#5906
@@ -1137,7 +1145,7 @@ export function runDailyUpkeep(
         if (couvert === 'offert' || nourriParSonTravail(h.id, minuit) || (couvert === 'paye' && payeParSaCompagnie(h, d))) {
           lines.push(...lignesDEntretien(feedFromMeal(h), h.id));
         }
-        attabler(h, !assure(h) && !jeune(h));
+        attabler(h, !assure(h) && !jeune(h, minuit));
       }
       for (const heros of membresNonLoges(reserveDuJour, idsAuMonde)) {
         if (absent(heros)) continue;
@@ -1148,7 +1156,7 @@ export function runDailyUpkeep(
       const nourris = new Map([...tables].flatMap(([compagnie, { membres, bouches }]) => [...nourrisDuJour(etat, compagnie, membres, d - 1, bouches)]));
       const servis = new Set<Combatant>();
       const tableDe = (h: Combatant) => ([...tables.values()].find(({ membres }) => membres.includes(h))?.membres ?? []).filter((c) => c !== h)
-        .map((autre) => ({ autre, due: servis.has(autre) || jeune(autre) || nourris.has(autre.id) || assure(autre) ? 0 : rationsPour(autre, 1, cat) }));
+        .map((autre) => ({ autre, due: servis.has(autre) || jeune(autre, minuit) || nourris.has(autre.id) || assure(autre) ? 0 : rationsPour(autre, 1, cat) }));
       for (const porteur of new Set(nourris.values())) {
         const siens = [...tables.values()].flatMap(({ bouches }) => bouches).filter((h) => h !== porteur && nourris.get(h.id) === porteur).map(nomDe);
         lines.push({ entree: { sorte: 'repasDuTalent', porteur: nomDe(porteur), nourri: nourris.has(porteur.id), siens }, actorId: porteur.id, repas: true });
@@ -1159,7 +1167,7 @@ export function runDailyUpkeep(
         const reposDepuis = duGroupe ? opts.reposDepuis : undefined;
         const defer = differe(get, set, h, d, opts.onDeferTest, cat);
         const lignesDuJour = journeeDuHeros(h, {
-          gardeManger: jeune(h) ? AUCUNS_VIVRES : nourris.has(h.id) || assure(h) ? vivresDuGroupe : cale && duGroupe ? rationsDeLaCale(cale, minuit, cat) : vivresDuVoyageur(get, h, tableDe(h), cat),
+          gardeManger: jeune(h, minuit) ? AUCUNS_VIVRES : nourris.has(h.id) || assure(h) ? vivresDuGroupe : cale && duGroupe ? rationsDeLaCale(cale, minuit, cat) : vivresDuVoyageur(get, h, tableDe(h), cat),
           hasWater: abreuvees.has(compagnie) || (duGroupe && waterLitres != null ? waterLitres > 0 : eauDuPays),
           soigne: soigne(h, { bande: compagnie }, reposeDepuisLAube(d - 1, reposDepuis, cat)),
           joursEntreLesTestsDeFaim: joursEntreLesTestsDeFaim(get, h.id),

@@ -367,10 +367,11 @@ export function intentionDuClicDExploration(s: JeuDExploration, tuile: Pt, entit
   if (!sc || s.mode !== 'exploration' || s.dialogue) return null;
   const cat = catalogueDu(s);
   const chemins = cheminsDuGroupe(sc, s.partyPos, s.party, cat);
-  const ent = entiteId === null ? undefined : sc.entities.find((e) => e.id === entiteId);
+  const connue = (e: SceneEntity) => entiteConnue(s, e);
+  const ent = entiteId === null ? undefined : sc.entities.find((e) => e.id === entiteId && !enEmbuscade(e));
   // Case d'arrivée partagée avec l'aperçu de survol (`exploreMovePlan`) : escalier, abord d'une place, case
   // adjacente d'une entité, ou la case même.
-  const plan = exploreMovePlan(sc, tuile, chemins, cat);
+  const plan = exploreMovePlan(sc, tuile, chemins, connue, cat);
   const marcherOu = (sinon: IntentionDExploration): IntentionDExploration => (plan ? { kind: 'marcher', plan } : sinon);
   const sansChemin: IntentionDExploration = memeCase(s.partyPos, tuile)
     ? { kind: 'annuler' }
@@ -392,7 +393,7 @@ export function intentionDuClicDExploration(s: JeuDExploration, tuile: Pt, entit
     if (aPorteeDe(s.scene, s.partyPos, ent)) return seule ? { kind: 'jouer', id: ent.id, actionId: seule.id } : null;
     return plan ? { kind: 'rejoindre', plan, pending: { id: ent.id, ...(seule ? { actionId: seule.id } : null), at: plan.dest } } : null;
   }
-  if (ent?.kind === 'personnage') {
+  if (ent?.kind === 'personnage' && connue(ent)) {
     if (aPorteeDe(s.scene, s.partyPos, ent)) return { kind: 'refus', raison: { motif: 'figurantMuet', qui: nomDe(ficheExigeeDuPnjDeScene(s, ent, null)) } };
     return marcherOu(sansChemin);
   }

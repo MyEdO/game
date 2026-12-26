@@ -294,7 +294,7 @@ describe('l’espace clos et la marche du groupe', () => {
   it('le groupe marche d’un clic de la rue à la chambre, porte ouverte, et s’arrête porte close', () => {
     const banc = ouvrirLeBanc({ catalogue: cat }), g = banc.getState, H = heroDuDuel();
     banc.setState({ scene: rue, mode: 'exploration', party: [H], partyPos: RUE, battle: null });
-    const chemin = exploreMovePlan(rue, CHAMBRE, cheminsDuGroupe(rue, RUE, [H], cat), cat)!.path;
+    const chemin = exploreMovePlan(rue, CHAMBRE, cheminsDuGroupe(rue, RUE, [H], cat), () => true, cat)!.path;
     expect(chemin.length).toBeGreaterThan(4);
     marcherLeChemin(g, chemin);
     expect(g().partyPos).toMatchObject(CHAMBRE);

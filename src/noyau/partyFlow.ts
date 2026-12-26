@@ -290,6 +290,7 @@ import {
   avecLaReserve,
   compagnieDeLaPlace,
   compagnieParId,
+  drapeauxALaBascule,
   effectifDeLaCompagnie,
   herosDeLInterlude,
   herosDeLaReserve,
@@ -2179,11 +2180,13 @@ export function patchDeLaMiseEnReserve(s: Jeu, ids: readonly string[]): Pick<Jeu
 }
 
 /** Joue la compagnie `compagnie` : le groupe engagé passe à la réserve de la compagnie jouée jusque-là
- *  (`patchDeLaMiseEnReserve`), `compagnie` devient la compagnie du groupe, hors de toute scène (`enSceneDepuis`).
- *  MyEdO/game#5474 */
+ *  (`patchDeLaMiseEnReserve`), `compagnie` devient la compagnie du groupe, hors de toute scène (`enSceneDepuis`), chacune
+ *  à ses drapeaux (`drapeauxALaBascule`).
+ *  MyEdO/game#5474 ; MyEdO/game#7122 */
 export function jouerLaCompagnie(get: Get, set: Set, compagnie: IdDeCompagnie): void {
   const s = get();
-  set({ ...patchDeLaMiseEnReserve(s, s.party.map((h) => h.id)), compagnieDuGroupe: compagnie, enSceneDepuis: null });
+  const mise = patchDeLaMiseEnReserve(s, s.party.map((h) => h.id));
+  set({ ...mise, ...drapeauxALaBascule({ ...s, ...mise }, compagnie), compagnieDuGroupe: compagnie, enSceneDepuis: null });
 }
 
 /** Raison du refus de faire passer le héros `heroId` à la réserve de la compagnie `compagnie` : composition close,

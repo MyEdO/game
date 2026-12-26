@@ -5,6 +5,8 @@
  * 4e : `commandement-en-combat-au-coeur-4e.hors-store.test.ts`.
  */
 import { describe, it, expect, afterEach, vi } from 'vitest';
+import { resetCadence, setCadence } from '../engine/cadence';
+import { willAutoResolve } from './combatAuto';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { testScene } from '../scenes/test-fixture';
 import { apprendre, avecLesConditions, catalogueDuDuel, combatDeLElan, herosDeLElan, DUEL_5E } from './elanDuDuel.testkit';
@@ -134,6 +136,18 @@ describe('Commandement et Intimidation en combat au cœur 5e', () => {
       banc.getState().jetValider('cascade');
       expect(peurs(E)).toEqual([]);
       void H;
+    });
+
+    /** MUTATION : `ouvrirLEtape` sur le choix de `startIntimider` (`noyau/combatManeuvers.ts`) — rouge. */
+    it('en cadence Rapide, le choix de la cible attend le joueur (#7103)', () => {
+      combat([herosDeLElan()], 2);
+      try {
+        setCadence('rapide');
+        banc.getState().tenterDIntimider('intimider');
+        banc.reprendreLesEnAttente();
+        const choix = banc.getState().pendingCascade?.participants.find((s) => s.kind === 'cibleDIntimidation');
+        expect([choix?.kind, choix?.chosen, willAutoResolve(banc.getState())]).toEqual(['cibleDIntimidation', undefined, false]);
+      } finally { resetCadence(); }
     });
 
     it('le groupe : Difficile, opposé au plus faible Calme sans chef qui le mène, la Peur sur chacun', () => {

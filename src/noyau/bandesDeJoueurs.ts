@@ -9,6 +9,7 @@ import {
   avecLaCompagnie,
   compagnieParId,
   compagniesDuParticipant,
+  drapeauxALaBascule,
   effectifDeLaCompagnie,
   groupeSansBande,
   ID_DE_LA_COMPAGNIE_SANS_BANDE,
@@ -21,7 +22,6 @@ import type { IdParticipantDeCampagne } from './participantsDeCampagne';
 import { bandesDesJoueurs, type BandeDUnJoueur } from './sieges';
 import { retirerLaCompagnie } from './tourDeCampagne';
 import { dayIndex } from '../engine/clock';
-import { marquesDuMonde } from './monde/usable';
 import type { AvantLEcheance, ScheduledEffect } from './pendings';
 import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
@@ -82,8 +82,8 @@ function objectifsPortes(s: Jeu, changer: (porteur: Objective['porteur']) => Obj
   return { objectives: s.objectives.map(porte), objectifsSoldes: s.objectifsSoldes.map(porte), etapesFranchies: s.etapesFranchies.map(porte), ambitionsPrises: s.ambitionsPrises.map(porte), placesDAmbition: s.placesDAmbition.map(porte) };
 }
 
-/** `s`, le groupe engagé rentré en tête de la réserve de sa compagnie, qui reprend les drapeaux, la mémoire
- *  (`Compagnie.memoire`) et les objectifs de la partie ; un groupe sans bande (`groupeSansBande`) sort de l'état. PUR. */
+/** `s`, le groupe engagé rentré en tête de la réserve de sa compagnie, qui reprend la mémoire
+ *  (`Compagnie.memoire`) et les objectifs de la partie, ses drapeaux à la bascule (`drapeauxALaBascule`) ; un groupe sans bande (`groupeSansBande`) sort de l'état. PUR. */
 function groupeRentre(s: Jeu): Jeu {
   if (groupeSansBande(s)) {
     const portes = <O extends Pick<Objective, 'porteur'>>(entrees: O[]): O[] => entrees.filter((o) => o.porteur);
@@ -99,24 +99,24 @@ function groupeRentre(s: Jeu): Jeu {
     ...s, net, party,
     ...objectifsPortes(s, (porteur) => porteur ?? { compagnie: sortante }),
     compagnies: avecLaCompagnie(compagnies, sortante, (c) => ({
-      ...c, reserve: [...c.reserve.filter((m) => engages.has(m.heros.id)), ...c.reserve.filter((m) => !engages.has(m.heros.id))], flags: s.flags, memoire: memoireDuGroupe(s),
+      ...c, reserve: [...c.reserve.filter((m) => engages.has(m.heros.id)), ...c.reserve.filter((m) => !engages.has(m.heros.id))], memoire: memoireDuGroupe(s),
     })),
   };
 }
 
 /** `s`, sans groupe engagé, la compagnie `entrante` au groupe : ses membres sans logement, les vivants s'il en reste, dans
- *  la taille du groupe ; ses drapeaux, sa mémoire et ses objectifs, à la partie ; les marques d'épuisement du monde (`marquesDuMonde`),
- *  communes à toutes les bandes ; et les contrats qui lui sont ouverts. PUR. */
+ *  la taille du groupe ; ses drapeaux (`drapeauxALaBascule`), sa mémoire et ses objectifs, à la partie ; et les contrats qui lui sont ouverts. PUR. */
 function groupeEngage(s: Jeu, entrante: IdDeCompagnie): Jeu {
-  const { reserve, flags } = garanti(compagnieParId(s, entrante), entrante, 'compagnie qui prend le groupe');
+  const { reserve } = garanti(compagnieParId(s, entrante), entrante, 'compagnie qui prend le groupe');
   const presents = reserve.filter((m) => m.lieu === null).map((m) => m.heros);
   const vivants = presents.filter((h) => !h.dead);
   const party = (vivants.length ? vivants : presents).slice(0, s.tailleDuGroupe);
   const ids = new Set(party.map((h) => h.id));
+  const { flags, compagnies } = drapeauxALaBascule(s, entrante);
   const engagee: Jeu = {
-    ...s, party, flags: { ...flags, ...marquesDuMonde(s.flags) }, compagnieDuGroupe: entrante, ...memoireDeLaCompagnie(s, entrante), travelDayHours: { day: dayIndex(s.gameTime), foot: 0, mount: 0, marched: false },
+    ...s, party, flags, compagnieDuGroupe: entrante, ...memoireDeLaCompagnie(s, entrante), travelDayHours: { day: dayIndex(s.gameTime), foot: 0, mount: 0, marched: false },
     ...objectifsPortes(s, (porteur) => (porteur && 'compagnie' in porteur && porteur.compagnie === entrante ? undefined : porteur)),
-    compagnies: avecLaCompagnie(s.compagnies, entrante, ({ flags: _siens, memoire: _sienne, ...c }) => ({ ...c, reserve: c.reserve.filter((m) => !ids.has(m.heros.id)) })),
+    compagnies: avecLaCompagnie(compagnies, entrante, ({ memoire: _sienne, ...c }) => ({ ...c, reserve: c.reserve.filter((m) => !ids.has(m.heros.id)) })),
   };
   return { ...engagee, contratsOffertsAuGroupe: lieuxDesContrats(engagee).flatMap((lieu) => contratsOuverts(engagee, lieu)).map(cleDuContrat) };
 }

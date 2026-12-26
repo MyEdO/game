@@ -3962,7 +3962,7 @@ export const fr = {
   'refus.jetDeSoinEnCours': 'Un jet de soin est déjà posé.',
   'refus.operationEnCours': 'Une opération est en cours.',
   'refus.acteAuDelaDuRound': 'Ce soin demande plus d’un Round.',
-  'refus.soigneursDuRoundPris': 'Qui pouvait soigner a déjà agi ce Round.',
+  'refus.soigneursDuRoundPris': 'Qui pouvait soigner est déjà pris ce Round.',
   'refus.aideMedicaleRequise': 'Aide Médicale requise avant de rééduquer le membre.',
   'refus.aucunChirurgien': 'Aucun soigneur du groupe n’a le Talent Chirurgie.',
   'refus.aucunSoigneurDAnimal': 'Aucun membre du groupe ne peut tenter un Test de Guérison ou de Soin aux animaux.',
@@ -5254,6 +5254,8 @@ export const fr = {
   'step.sansPeur': '{skill} · {talent}',
   // Combat
   'step.perteDeSang': 'Perte de sang',
+  'step.soinDuRound': 'Soigner {nom} ce Round ?',
+  'step.soinDuRound.laisserFaire': 'Laisser faire',
   'step.effortSoutenu': 'Effort soutenu',
   'step.critDevier': 'Coup Critique — dévier ?',
   'step.paradePiegerLame': 'Parade — piéger la lame ?',

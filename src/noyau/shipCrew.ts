@@ -47,7 +47,7 @@ import { fromBrass } from '../engine/money';
 import { bourseCouvre, payerLesGages, porteursDeLaCotisation, refusDesPorteurs } from './bourseFlow';
 import { navireVise } from './navireOps';
 import { tonDuFait } from './recapLine';
-import { cadenceAuto } from '../engine/cadence';
+import { cadenceAutoCombat } from '../engine/cadence';
 import type {
   DiceSpec,
   SourceDeDes,
@@ -775,10 +775,10 @@ const semainesDues = (vessel: CampaignVessel, today: number, cat: Catalogue): nu
  * Entretien HEBDOMADAIRE du navire de campagne (MDG 14) — appelé par `upkeep.ts` (site UNIQUE) à chaque entretien,
  * règle les semaines franchies depuis le dernier recalcul (`semainesDues`), et les autres jauges du navire à leurs propres
  * échéances (`reglerLesAutresJauges`). CADENCE-AWARE (#229) : quand un humain est à la barre
- * (cadence MANUELLE) et qu'un vrai choix de paie existe (équipage salarié), la décision REMONTE en CONSEIL DE
+ * (cadence Manuelle ou Rapide, MyEdO/game#7854) et qu'un vrai choix de paie existe (équipage salarié), la décision REMONTE en CONSEIL DE
  * BORD (modale `pendingCouncil`) — aucune mutation ici, le recalcul se joue à la validation du joueur. Il n'y
  * a pas de combattant « navire » à piloter → le prédicat de contrôle canonique se réduit à la cadence
- * (`cadenceAuto` ; en Rapide/Auto le recalcul se résout seul, comme un jet de fin de Round). En combat, jamais
+ * (`cadenceAutoCombat`). En combat, jamais
  * de conseil (repli auto silencieux). Cadence auto / pas d'équipage salarié → recalcul immédiat, régulière par
  * défaut (#216). Chaque semaine franchie se règle (`reglerLesSemaines`) ; un Conseil en cours vaut pour les semaines
  * qui passent pendant qu'il siège (bloc étendu en phase `choix`, reprises au prochain entretien en phase `bilan`).
@@ -795,7 +795,7 @@ export function tickCampaignVesselWeek(get: Get, set: SetFn, today: number, defe
     return lignes;
   }
   const wageBrass = weeklyCrewWageBrass(vessel.crew, catalogue);
-  if (!cadenceAuto() && wageBrass > 0 && !get().battle) {
+  if (!cadenceAutoCombat() && wageBrass > 0 && !get().battle) {
     set({ pendingCouncil: { today, wageBrass, phase: 'choix' } });
     return lignes;
   }
