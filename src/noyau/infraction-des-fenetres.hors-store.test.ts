@@ -45,7 +45,7 @@ import type { AttackResult } from '../engine/combat';
 import { MINUTES_PER_DAY } from '../engine/clock';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
 import { poserLEtat } from '../engine/conditions';
-import { elanDe } from '../engine/elan';
+import { elanDe, elanLu } from '../engine/elan';
 import { elanFixe } from '../engine/elan.testkit';
 import { engage } from '../engine/engagement';
 import { resetDesFixes, setDesFixes } from '../engine/fixedDie';
@@ -523,7 +523,7 @@ describe('le croyant de l’IA au contact d’une cible interdite (LDB 40 l.25-3
 
   it('l’Esquive fermée, son Avantage au plafond et ses adversaires, en Frénésie, sourds à son Charme, il se met sur la défensive', () => {
     banc = ouvrirLeBanc({ catalogue: CAT });
-    const h = tenuPar('sigmar', 'pretre', { kind: 'ennemi', movement: 0, advantage: 4 });
+    const h = tenuPar('sigmar', 'pretre', { kind: 'ennemi', movement: 0, advantage: elanLu(4) });
     const n = combattant({ id: 'nain', pos: { x: 3, y: 2 }, groups: ['nain'], psychState: [{ type: 'frenesie' }] } as never);
     bataille(h, n, combattant({ id: 'humain', pos: { x: 12, y: 9 }, psychState: [{ type: 'frenesie' }] } as never));
     glacis();

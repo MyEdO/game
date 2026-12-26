@@ -1761,9 +1761,9 @@ function choixDeLaSousReference(donnee: unknown, chemin: readonly Segment[], cle
 /** Les clés des dés d'étapes au chemin `chemin` de la donnée `donnee`, aux nœuds `noeuds` (`desDesEtapesSchema`) : chaque
  *  étape du générateur que désigne leur porteur, sous son libellé ; `undefined` ailleurs. MyEdO/game#7489 */
 function choixDesEtapes(noeuds: readonly unknown[], donnee: unknown, chemin: readonly Segment[], cat: Catalogue): readonly ChoixDuContexte[] | undefined {
-  if (!ouverts(noeuds).includes(desDesEtapesSchema)) return undefined;
-  const { generateur } = auChemin(donnee, chemin.slice(0, -1)) as { generateur: { id: string } };
-  return entreeDe('generateurs', generateur.id, cat)?.etapes.map((e) => ({ valeur: e.id, libelle: e.label, refus: null }));
+  const porteur = auChemin(donnee, chemin.slice(0, -1));
+  if (!estObjet(porteur) || !porteur.generateur || !ouverts(noeuds).includes(desDesEtapesSchema)) return undefined;
+  return entreeDe('generateurs', (porteur.generateur as { id: string }).id, cat)?.etapes.map((e) => ({ valeur: e.id, libelle: e.label, refus: null }));
 }
 
 /** Un objet qui ouvre des portées locales (`ouvrirPortees`), avec son nœud : son schéma et sa valeur. */

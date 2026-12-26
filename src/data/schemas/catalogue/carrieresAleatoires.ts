@@ -113,19 +113,21 @@ export function carrieresTirables(sp: SpeciesData, avecPortion: boolean, cat: Ca
   return collectionDuCatalogue('careers', cat).filter((c) => ids.has(c.id));
 }
 
-/** Les carrières de la table de `sp`, avec ou sans le remplacement de sa portion (`carrieresTirables`), mémoïsées par
+/** Les carrières de la table de `sp`, avec ou sans le remplacement de sa portion (`carrieresTirables`), et celles du
+ *  catalogue qui lui sont ouvertes (`ouverteSelon`), mémoïsées par
  *  identité du catalogue puis par les champs de l'espèce que lit `carrieresTirables` : le modèle de progression rend
  *  une copie neuve de l'espèce à chaque lecture (`especeDuModele`). */
-const tablesDuCatalogue = memoParIdentite((_cat: Catalogue) => new Map<string, ReadonlySet<string>>());
-function surLaTable(sp: SpeciesData, cat: Catalogue): ReadonlySet<string> {
+const tablesDuCatalogue = memoParIdentite((_cat: Catalogue) => new Map<string, { table: ReadonlySet<string>; ouvertes: readonly CareerData[] }>());
+function surLaTable(sp: SpeciesData, cat: Catalogue): { table: ReadonlySet<string>; ouvertes: readonly CareerData[] } {
   const tables = tablesDuCatalogue(cat);
   const cle = `${sp.id}|${sp.refCareer}|${sp.refChar}`;
-  let table = tables.get(cle);
-  if (!table) {
-    table = new Set([false, true].flatMap((avecPortion) => carrieresTirables(sp, avecPortion, cat).map((c) => c.id)));
-    tables.set(cle, table);
+  let lue = tables.get(cle);
+  if (!lue) {
+    const table = new Set([false, true].flatMap((avecPortion) => carrieresTirables(sp, avecPortion, cat).map((c) => c.id)));
+    lue = { table, ouvertes: collectionDuCatalogue('careers', cat).filter((c) => ouverteSelon(c, sp, table, cat)) };
+    tables.set(cle, lue);
   }
-  return table;
+  return lue;
 }
 
 const ouverteSelon = (c: CareerData, sp: SpeciesData, table: ReadonlySet<string>, cat: Catalogue): boolean =>
@@ -133,19 +135,16 @@ const ouverteSelon = (c: CareerData, sp: SpeciesData, table: ReadonlySet<string>
 
 /** La carrière `c` est-elle ouverte au choix de l'espèce `sp` : offerte (`carriereOfferte`), et sa race dans ses `races`, ou
  *  sur la table de l'espèce (`surLaTable`). LDB 05 l.208, l.310-312 ; CRB 013 l.7 ; CRB 048 l.72 ; CRB 102 l.19 */
-export const carriereOuverteA = (c: CareerData, sp: SpeciesData, cat: Catalogue): boolean => ouverteSelon(c, sp, surLaTable(sp, cat), cat);
+export const carriereOuverteA = (c: CareerData, sp: SpeciesData, cat: Catalogue): boolean => ouverteSelon(c, sp, surLaTable(sp, cat).table, cat);
 
 /** Les carrières ouvertes au choix de `sp` (`carriereOuverteA`), aucune sans espèce ; toutes les carrières offertes
  *  (`carriereOfferte`) si `ignoreRestrictions`, espèce ou non, sauf celles que leurs `races` réservent à des espèces
  *  `horsDeLaCreation`. Une espèce `horsDeLaCreation` garde ses restrictions. LDB 05 l.208, l.310-316 ; CRB 013 l.7 ; ADE3 72 */
 export function careersForSpecies(sp: SpeciesData | undefined, ignoreRestrictions: boolean, cat: Catalogue): CareerData[] {
-  const careers = collectionDuCatalogue('careers', cat);
   if (ignoreRestrictions && !sp?.horsDeLaCreation) {
     const especes = collectionDuCatalogue('species', cat);
     const [connues, deLaCreation] = [especes, especes.filter((e) => !e.horsDeLaCreation)].map((x) => new Set<string | undefined>(x.map((e) => e.refChar)));
-    return careers.filter((c) => carriereOfferte(c, cat) && (!c.races?.some((race) => connues.has(race)) || c.races.some((race) => deLaCreation.has(race))));
+    return collectionDuCatalogue('careers', cat).filter((c) => carriereOfferte(c, cat) && (!c.races?.some((race) => connues.has(race)) || c.races.some((race) => deLaCreation.has(race))));
   }
-  if (!sp) return [];
-  const table = surLaTable(sp, cat);
-  return careers.filter((c) => ouverteSelon(c, sp, table, cat));
+  return sp ? [...surLaTable(sp, cat).ouvertes] : [];
 }

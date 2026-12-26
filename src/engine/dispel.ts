@@ -19,7 +19,7 @@ import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { isPrayerFamily } from './combatFeatures/types';
 import { spellEffectOps, spellOpsVisees } from './flowCore';
 import { opIsBeneficial, opIsDamage, opIsHostileControl, spellIsOffensive } from './polariteDesOps';
-import type { SpellData } from '../data/schemas/types-derives';
+import type { SpellData } from '../data';
 import { garanti } from '../lib/garanti';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 

@@ -47,6 +47,7 @@ import {
 import { couvreLeDesengagement, talentDamageBonus, transmetLElanAuRang } from '../../engine/combatFeatures/dispatch';
 import { armeSousLaConsequence, effectiveWeapon, effectiveWeaponDamage, supplementDeLaFrappe } from '../../engine/weaponDamage';
 import {
+  castInfo,
   castLandProbability,
   degatsDuProjectile,
   focalisationTestee,
@@ -659,12 +660,12 @@ const FORCE_DUNE_INCANTATION_ACQUISE = 2 * POIDS_DE_LINCANTATION;
 
 /** Ce que vaut par Round l'incantation de `c` : la chance moyenne de lancer le Sort le plus facile de chacun de ses Domaines,
  *  de moitié celle de le focaliser quand il l'est, au poids d'une incantation à une chance sur deux ; hors du Sort `juge`, dont
- *  l'effet se mesure. LDB 46 l.22-24, l.130 */
+ *  l'effet se mesure. LDB 46 l.22-24, l.130 ; VDM 15 l.407 */
 function forceDeLIncantation(c: Combatant, juge: string | undefined, cat: Catalogue): number {
   const faciles = new Map<string | undefined, SpellData>();
   for (const id of c.spells ?? []) {
     const sort = entreeDe('spells', id, cat);
-    if (!sort || sort.isRitual || sort.id === juge) continue;
+    if (!sort || sort.isRitual || sort.id === juge || (castInfo(sort).requireNI && sort.cn === null)) continue;
     const facile = faciles.get(sort.domainId?.id);
     if (!facile || (sort.cn ?? 0) < (facile.cn ?? 0)) faciles.set(sort.domainId?.id, sort);
   }

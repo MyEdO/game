@@ -12,7 +12,7 @@ import { collectionDuCatalogue, type Catalogue } from '../data/schemas/catalogue
 import { surUnBancHorsTest, type Banc } from './banc.testkit';
 import type { Famille } from './iaDuContenu.stock.testkit';
 import {
-  ACCORD, catalogueDeLaPasse, ecartsAuStock, gestesNonServis, gestesOffertsNonServis, jugeeEn4e, manoeuvresNonServies, servies, sortsDuCombat, sortsNonServis,
+  ACCORD, catalogueDeLaPasse, ecartsAuStock, gestesNonServis, gestesOffertsNonServis, jugeeEn4e, manoeuvresNonServies, releveDesSorts, servies, sortsDuCombat,
   sourcesDeGeste, type CombatsDeScenario, type NonServie,
 } from './iaDuContenu.testkit';
 
@@ -29,7 +29,7 @@ function trancheDe(url: string): { rang: number; tient: (i: number) => boolean }
 const REGLES = (toutes: boolean): string => (toutes ? 'toutes les règles optionnelles actives' : 'règles par défaut');
 
 /** La tranche (`trancheDe`) des entrées de la `famille` au `coeur` : celles que la passe relève, et le verdict de ce que l'IA n'en
- *  sert pas. Règles par défaut, l'accord au stock, ce qu'il dit sans effet en combat jugé en 4e pour les deux cœurs (`jugeeEn4e`) ; `toutes` actives, celles qu'il ne porte pas restent servies. */
+ *  sert pas. Règles par défaut, l'accord au stock, un même motif aux deux cœurs jugé en 4e (`jugeeEn4e`) ; `toutes` actives, celles qu'il ne porte pas restent servies. */
 function partDeLaFamille<E extends { id: string }>(url: string, coeur: Coeur, toutes: boolean, famille: Famille, entreesDe: (cat: Catalogue) => readonly E[]) {
   const { rang, tient } = trancheDe(url);
   const cat = catalogueDeLaPasse(coeur, toutes);
@@ -50,8 +50,8 @@ export function suiteDesSorts(url: string, coeur: Coeur, toutes = false): void {
   const { cat, nom, entrees, juger } = partDeLaFamille(url, coeur, toutes, 'sorts', sortsDuCombat);
 
   describe(`les sorts ${nom}`, () => {
-    let releve: ReturnType<typeof sortsNonServis>;
-    beforeAll(() => { releve = surUnBancHorsTest((banc) => { banc.recomposer(cat); return sortsNonServis(banc, entrees); }); }, 120_000);
+    let releve: ReturnType<typeof releveDesSorts>;
+    beforeAll(() => { releve = surUnBancHorsTest((banc) => { banc.recomposer(cat); return releveDesSorts(banc, entrees, coeur); }); }, 120_000);
 
     it('chacun est servi, ou au stock', () => { juger(releve.nonServis); });
     it('aucune décision ne change l’état du jeu', () => { expect(releve.ecarts).toEqual([]); });

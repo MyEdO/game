@@ -5,6 +5,8 @@
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { ActionId } from '../data';
 import type { ModeDeTouche } from '../data/schemas/grammaire/valeurs';
+import { surFichesFigees } from '../engine/fichesFigees';
+import { memoParIdentite } from '../lib/memoParIdentite';
 import { spellEffectOps, spellOps, type Flow } from '../engine/flowCore';
 import { forceDuPorteur } from '../engine/characteristics';
 import { armeADesarmer, armeDeLaParadeOuDeLaMain, combatValue, coupSansJet, defenseValue, hitLocation } from '../engine/combat';
@@ -120,6 +122,8 @@ interface Plateau extends MomentDeLIA {
   /** L'adversaire de référence : celui que vise la décision, sinon le premier. */
   foe: Combatant | null;
   ops: OpEvalCtx & { elan: number };
+  /** Le meilleur coup attendu d'un combattant sur un autre (`bestAttackEV`), mesuré une fois. */
+  coup(c: Combatant, foe: Combatant | null): number;
 }
 
 /** Une façon de jouer l'offre, et ce qu'elle vaut. */
@@ -167,8 +171,10 @@ function gainDuClone(x: Plateau, sujet: Combatant, rounds: number, changer: (clo
   const foe = effectivelyHostile(x.moi, sujet) ? x.moi : x.foe;
   const engages = adversairesEngages({ active: sujet, battle: x.battle }, x.cat);
   const menaces = engages.length ? engages : foe ? [foe] : [];
-  const attaque = bestAttackEV(change, foe, x.cat) - bestAttackEV(sujet, foe, x.cat);
-  return rounds * (attaque + menaces.reduce((n, m) => n + bestAttackEV(m, sujet, x.cat) - bestAttackEV(m, change, x.cat), 0));
+  return surFichesFigees([change], () => {
+    const attaque = bestAttackEV(change, foe, x.cat) - x.coup(sujet, foe);
+    return rounds * (attaque + menaces.reduce((n, m) => n + x.coup(m, sujet) - bestAttackEV(m, change, x.cat), 0));
+  });
 }
 
 /** Ce que `sujet` changé vaut à l'acteur : son gain, ou, adverse, sa perte. */
@@ -249,7 +255,7 @@ const entrerEnFrenesie: ValeurDuGeste = (x) => {
   if (!furieux) return [];
   const chance = chancesDuJet(x.s, { ...jetDeLEtape(etape), teste: etape.teste }, cibleDe(etape));
   const frappe = frappeDeLAction(x.get, x.battle, x.input, x.decision.action);
-  const approche = bestAttackEV(x.moi, furieux.cible, x.cat);
+  const approche = x.coup(x.moi, furieux.cible);
   // La décision frappe : frappe contre frappe. Elle approche : approche contre approche, le Test raté laissant la marche.
   const valeur = frappe > 0
     ? chance * furieux.frappe
@@ -380,7 +386,7 @@ const utiliserLObjet: ValeurDuGeste = (x, { args: { itemUid, usage } }) => {
 
 /** Ce que perd `c` à devenir `apres` : ses Blessures, et sa force d'attaque s'il en tombe. */
 const pertesDe = (x: Plateau, c: Combatant, apres: Combatant): number =>
-  c.wounds.current - apres.wounds.current + (apres.wounds.current > 0 ? 0 : HORIZON_DE_BENEFICE * bestAttackEV(c, x.foe, x.cat));
+  c.wounds.current - apres.wounds.current + (apres.wounds.current > 0 ? 0 : HORIZON_DE_BENEFICE * x.coup(c, x.foe));
 
 /** Ce que coûtent à `c`, sur l'horizon, les Rounds d'un État de `pions` pions (`pertesDe`). LDB 16 l.84 ; LDB 85 l.174 */
 function coutDeLEtat(x: Plateau, c: Combatant, etat: string, pions: number): number {
@@ -449,7 +455,7 @@ const dirigerLEquipe: ValeurDuGeste = (x) => {
   const sienne = combatValue(x.moi, 'distance', undefined, x.cat);
   const gain = teamCommandTargets(x.s.scene, x.moi, x.battle.combatants).reduce((n, chef) => {
     const valeur = combatValue(chef, 'distance', chef.weapons.find((w) => w.uid === chef.mannedPoste?.item.uid), x.cat);
-    return n + bestAttackEV(chef, x.foe, x.cat) * Math.max(0, sienne - valeur) / Math.max(1, valeur);
+    return n + x.coup(chef, x.foe) * Math.max(0, sienne - valeur) / Math.max(1, valeur);
   }, 0);
   return [{ valeur: chanceDuSien(x, { skill: { id: 'commandement' } }) * gain }];
 };
@@ -466,7 +472,7 @@ const encourager: ValeurDuGeste = (x, { args, geste }) => {
   const allie = inBattleId(x.battle, args.targetId);
   if (!allie) return [];
   const chance = chanceDuSien(x, { skill: { id: 'commandement' } });
-  const rendu = Math.max(1, bestAttackEV(allie, x.foe, x.cat));
+  const rendu = Math.max(1, x.coup(allie, x.foe));
   if (!regleDElanJoue('commandementDuLDB', x.cat)) {
     const etat = geste?.args[1];
     if (typeof etat !== 'string' || !alliesAEncourager(x.s.scene, x.moi, x.battle.combatants, etat, x.cat).includes(allie)) return [];
@@ -531,9 +537,10 @@ const FORCE_MENTALE: TestDesigne = { characteristic: 'force-mentale' };
 
 /** Ce que perdent, à leurs coups échangés avec l'acteur, les adversaires que sa Peur tient ; seul, son premier Round n'est qu'un
  *  sursis (`unDesSiensAgit`). LDB 21 l.27 */
-const perteDePeur = (x: Plateau) => (gagnees: readonly Combatant[]): number => gagnees
-  .filter((c) => auContact(x.s.scene, x.moi, c, x.cat) || c.weapons.some((w) => w.type === 'distance'))
-  .reduce((n, c) => n - gainDuClone(x, c, roundsDePeur(c, x.cat) - (unDesSiensAgit(x) ? 0 : 1), (clone) => { clone.psychState = [...(clone.psychState ?? []), { type: PSY.peur, sourceId: x.moi.id }]; }), 0);
+const perteDePeur = (x: Plateau): ((gagnees: readonly Combatant[]) => number) => {
+  const perteDe = memoParIdentite((c: Combatant): number => (auContact(x.s.scene, x.moi, c, x.cat) || c.weapons.some((w) => w.type === 'distance') ? -gainDuClone(x, c, roundsDePeur(c, x.cat) - (unDesSiensAgit(x) ? 0 : 1), (clone) => { clone.psychState = [...(clone.psychState ?? []), { type: PSY.peur, sourceId: x.moi.id }]; }) : 0));
+  return (gagnees) => gagnees.reduce((n, c) => n + perteDe(c), 0);
+};
 
 /** Le Test opposé `test` de l'acteur contre `contre`, sur chacune des `cibles` : le `gain` de l'emporter sur elle et sur celles
  *  qu'il gagne avec elle (`ciblesGagnees`). */
@@ -632,12 +639,12 @@ const EFFET_DU_MODE: Record<ModeDeTouche, (x: Plateau, cible: Combatant) => numb
   battement: (x, c) => {
     if (bestDefenseMode(c, x.cat) !== 'parade' || plusGrand(x, c)) return 0;
     const battu = cloneSousLesOps(c, opsAuDeclencheur(x, 'onBattement'), { kind: 'action', id: 'battement-de-lame' }, x.cat);
-    return adversairesEngages({ active: c, battle: x.battle }, x.cat).reduce((n, sien) => n + bestAttackEV(sien, battu, x.cat) - bestAttackEV(sien, c, x.cat), 0);
+    return adversairesEngages({ active: c, battle: x.battle }, x.cat).reduce((n, sien) => n + bestAttackEV(sien, battu, x.cat) - x.coup(sien, c), 0);
   },
   coupBas: (x, c) => etatsDuModeDeTouche('coupBas', x.cat).filter((etat) => !hasCondition(c, etat, x.cat)).reduce((n, id) => n + opValue({ op: 'condition', id: { id }, value: 1 }, x.moi, c, x.ops), 0),
   // Qui ne peut revenir au contact y perd ses coups.
   repousse: (x, c) => opValue({ op: 'push', meters: drsMedians(x.cat).drDOption }, x.moi, c, x.ops)
-    + (effectiveMovement(c, x.cat) > 0 || c.weapons.some((w) => w.type === 'distance') ? 0 : HORIZON_DE_BENEFICE * bestAttackEV(c, x.moi, x.cat)),
+    + (effectiveMovement(c, x.cat) > 0 || c.weapons.some((w) => w.type === 'distance') ? 0 : HORIZON_DE_BENEFICE * x.coup(c, x.moi)),
 };
 
 /** La chance que la frappe l'emporte sur la meilleure défense de `c` au DR du Désarmement (`DR_DU_DESARMEMENT`). CRB 021 l.195 */
@@ -984,8 +991,10 @@ function plateauDe(moment: MomentDeLIA): Plateau {
   const visee = 'targetId' in action ? action.targetId : 'thenTargetId' in action ? action.thenTargetId : undefined;
   const foe = inBattleId(battle, visee) ?? adversairesDe(input)[0] ?? null;
   const adverse = foe && effectivelyHostile(moi, foe) ? foe : null;
+  const coups = memoParIdentite((_c: Combatant) => new Map<Combatant | null, number>());
   return {
     ...moment, s, battle, cat: s.catalogue, foe: adverse,
+    coup: (c, sur) => coups(c).get(sur) ?? garanti(coups(c).set(sur, bestAttackEV(c, sur, s.catalogue)).get(sur), c.id, 'coup mesuré'),
     ops: { elan: spendableAdvantage(battle, moi), refEnemy: adverse, horizon: HORIZON_DE_BENEFICE, catalogue: s.catalogue, combatants: battle.combatants, scene: s.scene, lieu: input.lieu },
   };
 }
@@ -998,7 +1007,7 @@ interface NoteDuGeste { offre: Offre; geste: GesteRetenu; e: Evaluation; utilite
 function noter(x: Plateau): NoteDuGeste[] {
   const { s, battle, moi, decision } = x;
   const joues = new Set(tourEnCoursDe(battle, moi.id)?.gestesJoues);
-  return offresDeLActif({ active: moi, battle, scene: s.scene, netMode: s.net.mode, gameTime: s.gameTime, state: s }).flatMap((offre) => {
+  return surFichesFigees([moi, ...battle.combatants], () => offresDeLActif({ active: moi, battle, scene: s.scene, netMode: s.net.mode, gameTime: s.gameTime, state: s }).flatMap((offre) => {
     const classement = CLASSEMENT[offre.actionId as ActionId];
     if (typeof classement !== 'function' || !offre.gate.ok) return [];
     return classement(x, offre).flatMap((e) => {
@@ -1007,7 +1016,7 @@ function noter(x: Plateau): NoteDuGeste[] {
       const geste = gain > 0 ? retenir(x, offre, e) : null;
       return geste && !joues.has(geste.cle) ? [{ offre, geste, e, gain, utilite: decision.peser(cible, valeur, e.blessures) + utilite }] : [];
     });
-  });
+  }));
 }
 
 /** Les offres que l'IA note au-dessus de 0 à ce moment et leur gain, qu'elles l'emportent ou non sur la décision. #5042 */

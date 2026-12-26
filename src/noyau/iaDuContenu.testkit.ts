@@ -265,17 +265,23 @@ function exigencesDuSort(sort: SpellData, ouvreurs: ReturnType<typeof talentsDeL
   };
 }
 
-/** Le site où `sort` se lance, sur la scène `scene` : la région du milieu qu'exigent ses Conditions, où se tient la compagnie,
- *  son support posé à côté du porteur, et l'allié, sa bête quand il en vise une. */
-function siteDuSort({ compagnies, compagnieDuGroupe }: Jeu, scene: Scene, sort: SpellData, cat: Catalogue): Pick<Jeu, 'scene' | 'worldMap' | 'compagnies' | 'possessions'> {
+/** Ce qu'un sort exige du lieu où il se lance : le milieu de sa région, son support, et la bête qu'il vise. */
+interface SiteDuSort { milieu?: string; support?: string; bete: boolean }
+
+/** Le site qu'exige `sort` : le milieu que lisent ses Conditions, l'objet posé où il se frappe, la bête qu'il vise. */
+function siteQuExige(sort: SpellData, cat: Catalogue): SiteDuSort {
   const exiges = valeursDuChamp([sort.conditionDeLancement, sort.effects], 'est').flat();
-  const milieu = collectionDuCatalogue('milieux', cat).find((m) => exiges.includes(m.id));
-  const support = supportDeFrappe(sort, cat);
-  const region = { id: 'region', label: 'Région', ...(milieu ? { milieux: [milieu.id] } : {}) };
+  return { milieu: collectionDuCatalogue('milieux', cat).find((m) => exiges.includes(m.id))?.id, support: supportDeFrappe(sort, cat)?.id, bete: sort.target?.kind === 'bete' };
+}
+
+/** Le `site` posé sur la scène `scene` : la région de son milieu, où se tient la compagnie, son support à côté du porteur, et
+ *  l'allié, bête de celui-ci s'il en faut une. */
+function siteDuSort({ compagnies, compagnieDuGroupe }: Jeu, scene: Scene, { milieu, support, bete }: SiteDuSort): Pick<Jeu, 'scene' | 'worldMap' | 'compagnies' | 'possessions'> {
+  const region = { id: 'region', label: 'Région', ...(milieu ? { milieux: [milieu] } : {}) };
   return {
-    scene: support ? { ...scene, entities: [{ id: support.id, kind: 'prop', decor: { id: support.id }, pos: { x: 2, y: 5 } }] } as Scene : scene,
+    scene: support ? { ...scene, entities: [{ id: support, kind: 'prop', decor: { id: support }, pos: { x: 2, y: 5 } }] } as Scene : scene,
     worldMap: { id: 'carte', label: 'Carte', routes: [], regions: [region], places: [{ id: 'site', label: 'Site', scene: { id: scene.id }, region: { id: region.id } }] } as unknown as Jeu['worldMap'],
-    possessions: sort.target?.kind === 'bete' ? [{ uid: 'allie', ownerId: PORTEUR, nature: 'bete', ref: { id: 'mule' }, location: { kind: 'avec-son-proprietaire' }, items: [] }] as unknown as Jeu['possessions'] : [],
+    possessions: bete ? [{ uid: 'allie', ownerId: PORTEUR, nature: 'bete', ref: { id: 'mule' }, location: { kind: 'avec-son-proprietaire' }, items: [] }] as unknown as Jeu['possessions'] : [],
     compagnies: compagnies.map((c) => (c.id === compagnieDuGroupe ? { ...c, position: { lieu: 'site' } as unknown as typeof c.position } : c)),
   };
 }
@@ -286,10 +292,40 @@ const pret = (c: Combatant, sort: SpellData): Combatant => ({ ...c, focus: { spe
 /** Une entrée du catalogue que l'IA ne sert dans aucune situation ; `offerte` : elle lui était ouverte dans l'une. */
 export interface NonServie { id: string; offerte: boolean }
 
-/** Propose à l'IA chaque sort de `sorts`, seul offert à sa décision, dans chaque situation jusqu'à la première où il pèse
- *  dans la décision (`consumeAiRanking`). Rend les sorts qui n'y pèsent jamais, ceux dont une décision a changé l'état du jeu (`ecarts`) et
+/** Ce qu'une situation pose pour un sort : ce qu'il exige de ses combattants, le site où il se lance. */
+interface MiseEnPlaceDuSort { exigences: Exigences; site: SiteDuSort }
+
+/** Les sorts `sorts`, réunis par la mise en place que `de` rend à chacun. */
+function parMiseEnPlace(sorts: readonly SpellData[], de: (sort: SpellData) => MiseEnPlaceDuSort): { siens: SpellData[]; mise: MiseEnPlaceDuSort }[] {
+  const lots = new Map<string, { siens: SpellData[]; mise: MiseEnPlaceDuSort }>();
+  for (const sort of sorts) {
+    const mise = de(sort);
+    const cle = JSON.stringify(mise);
+    if (!lots.has(cle)) lots.set(cle, { siens: [], mise });
+    lots.get(cle)!.siens.push(sort);
+  }
+  return [...lots.values()];
+}
+
+/** Ce que rend `sortsNonServis`. */
+interface ReleveDesSorts { nonServis: NonServie[]; ecarts: string[]; leves: string[] }
+
+/** Le relevé des `sorts` du `coeur` (`sortsNonServis`), ceux qui n'y pèsent pas sans être au stock proposés de nouveau, chacun seul
+ *  connu : ce que vaut un sort dépend des autres. */
+export function releveDesSorts(banc: Banc, sorts: readonly SpellData[], coeur: Coeur): ReleveDesSorts {
+  const ensemble = sortsNonServis(banc, sorts);
+  const douteux = new Set(ensemble.nonServis.map(({ id }) => id).filter((id) => horsDuStock(coeur)('sorts', id)));
+  const seuls = sorts.filter(({ id }) => douteux.has(id)).map((sort) => sortsNonServis(banc, [sort]));
+  return {
+    nonServis: [...ensemble.nonServis.filter(({ id }) => !douteux.has(id)), ...seuls.flatMap((r) => r.nonServis)],
+    ecarts: [ensemble, ...seuls].flatMap((r) => r.ecarts), leves: [ensemble, ...seuls].flatMap((r) => r.leves),
+  };
+}
+
+/** Propose à l'IA les sorts de `sorts`, ceux de même mise en place (`miseEnPlace`) offerts ensemble à sa décision, dans chaque
+ *  situation jusqu'à la première où chacun pèse dans la décision (`consumeAiRanking`), puis un à un, leur réserve faite. Rend les sorts qui n'y pèsent jamais, ceux dont une décision a changé l'état du jeu (`ecarts`) et
  *  celles qui ont levé (`leves`). */
-export function sortsNonServis(banc: Banc, sorts: readonly SpellData[]): { nonServis: NonServie[]; ecarts: string[]; leves: string[] } {
+function sortsNonServis(banc: Banc, sorts: readonly SpellData[]): ReleveDesSorts {
   const cat = banc.getState().catalogue;
   const { situations } = situationsSous(cat);
   const durable = sortDurable(cat);
@@ -316,40 +352,46 @@ export function sortsNonServis(banc: Banc, sorts: readonly SpellData[]): { nonSe
   const nonServis: NonServie[] = [];
   const ecarts: string[] = [];
   const leves: string[] = [];
-  for (const sort of sorts) {
-    const exigences = exigencesDuSort(sort, ouvreurs, cat);
-    let offerte = false;
-    const sert = ({ nom, situation, reserve, preparer, scene }: Pose): boolean => {
-      const [moi, ...autres] = situation(exigences);
-      for (const c of [moi, ...autres]) if (c.kind === moi.kind) c.groups = [...c.groups ?? [], ...exigences.siens];
-      const connu = { ...moi, spells: [...moi.spells ?? [], sort.id] };
-      banc.actions.ensemencerLeTirage(GRAINES[0]);
-      poser(banc, [reserve && sort.cn ? pret(connu, sort) : connu, ...autres], PORTEUR);
-      banc.setState((s) => siteDuSort(s, sousCeJour(s.scene!, scene?.ambientLight), sort, cat));
-      preparer?.();
-      const avant = etatVivant(banc);
-      let pese = false;
-      setAiTrace(true);
-      try {
-        const complete = buildAiInput(enJeu(banc, PORTEUR), banc.getState);
-        const entree = { ...complete, spells: complete.spells!.filter((x) => x.id === sort.id) };
-        // Une décision à qui le sort n'est pas offert ne le pèse pas.
-        if (!entree.spells.length) return false;
-        offerte = true;
-        decisionNotee(entree);
-        pese = consumeAiRanking().some(({ action, utility }) => 'spell' in action && action.spell === sort.id && utility > 0);
-      } catch (erreur) {
-        leves.push(`${sort.id} · ${nom} : ${(erreur as Error).message}`);
-      } finally {
-        setAiTrace(false);
-      }
-      if (etatVivant(banc) !== avant) ecarts.push(`${sort.id} · ${nom}`);
-      return pese;
-    };
+  /** Ceux de `essayes` que pèse la décision dans la situation `pose`, la mise en place `exigences` et `site` les servant tous. */
+  const servisPar = ({ nom, situation, reserve, preparer, scene }: Pose, essayes: readonly SpellData[], { exigences, site }: MiseEnPlaceDuSort): Set<string> => {
+    const [moi, ...autres] = situation(exigences);
+    for (const c of [moi, ...autres]) if (c.kind === moi.kind) c.groups = [...c.groups ?? [], ...exigences.siens];
+    const connu = { ...moi, spells: [...moi.spells ?? [], ...essayes.map((x) => x.id)] };
+    banc.actions.ensemencerLeTirage(GRAINES[0]);
+    poser(banc, [reserve ? pret(connu, essayes[0]) : connu, ...autres], PORTEUR);
+    banc.setState((s) => siteDuSort(s, sousCeJour(s.scene!, scene?.ambientLight), site));
+    preparer?.();
+    const avant = etatVivant(banc);
+    const pesent = new Set<string>();
+    const relevee = () => `${essayes.map((x) => x.id).join(' + ')} · ${nom}`;
+    setAiTrace(true);
+    try {
+      const complete = buildAiInput(enJeu(banc, PORTEUR), banc.getState);
+      const entree = { ...complete, spells: complete.spells!.filter((x) => essayes.some((y) => y.id === x.id)) };
+      // Une décision à qui aucun d'eux n'est offert ne les pèse pas.
+      if (!entree.spells.length) return pesent;
+      for (const x of entree.spells) offerts.add(x.id);
+      decisionNotee(entree);
+      for (const { action, utility } of consumeAiRanking()) if ('spell' in action && action.spell && utility > 0) pesent.add(action.spell);
+    } catch (erreur) {
+      leves.push(`${relevee()} : ${(erreur as Error).message}`);
+    } finally {
+      setAiTrace(false);
+    }
+    if (etatVivant(banc) !== avant) ecarts.push(relevee());
+    return pesent;
+  };
+  const offerts = new Set<string>();
+  for (const { siens, mise } of parMiseEnPlace(sorts, (sort) => ({ exigences: exigencesDuSort(sort, ouvreurs, cat), site: siteQuExige(sort, cat) }))) {
     // Servie ou non, une zone se décide aussi là où elle couvre un des siens.
-    const dansLaZone = sort.target?.kind === 'area' && sert(allieDansLaZone);
+    let restants = siens.filter((sort) => sort.target?.kind !== 'area' || !servisPar(allieDansLaZone, [sort], mise).has(sort.id));
+    for (const pose of poses.filter((p) => !p.reserve)) {
+      if (!restants.length) break;
+      const servis = servisPar(pose, restants, mise);
+      restants = restants.filter((sort) => !servis.has(sort.id));
+    }
     // Sans NI, une réserve de Focalisation ne change rien à la pose.
-    if (!dansLaZone && !poses.some((pose) => (sort.cn || !pose.reserve) && sert(pose))) nonServis.push({ id: sort.id, offerte });
+    nonServis.push(...restants.filter((sort) => !sort.cn || !poses.some((pose) => pose.reserve && servisPar(pose, [sort], mise).has(sort.id))).map(({ id }) => ({ id, offerte: offerts.has(id) })));
   }
   return { nonServis, ecarts, leves };
 }
@@ -913,5 +955,8 @@ const horsDuStock = (coeur: Coeur) => (famille: Famille, id: string): boolean =>
 /** Celles des `entrees` de la `famille` que le stock du `coeur` ne porte pas : l'IA les sert. */
 export const servies = <E extends { id: string }>(entrees: readonly E[], coeur: Coeur, famille: Famille): E[] => entrees.filter(({ id }) => horsDuStock(coeur)(famille, id));
 
-/** Le stock du `coeur` dit-il l'entrée `id` de la `famille` sans effet en combat, comme celui de la 4e, où elle se juge pour les deux ? */
-export const jugeeEn4e = (coeur: Coeur, famille: Famille, id: string): boolean => coeur === '5e' && STOCK['5e'][famille][id] === 'horsCombat' && STOCK['4e'][famille][id] === 'horsCombat';
+/** L'entrée `id` de la `famille` est-elle au stock des deux cœurs pour un même motif, hors d'un défaut de l'IA : son relevé en 4e vaut-il pour la 5e ? */
+export const jugeeEn4e = (coeur: Coeur, famille: Famille, id: string): boolean => {
+  const motif = STOCK['4e'][famille][id];
+  return coeur === '5e' && motif !== undefined && motif !== 'defautDeLIA' && motif === STOCK['5e'][famille][id];
+};

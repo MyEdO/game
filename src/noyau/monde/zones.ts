@@ -17,6 +17,7 @@ import type { Pt } from './path';
 import { type Echelle, echelleDe, estContinue, sceneMetresPerTile } from '../../geometry/grid';
 import { carreDeLEcart, cordeDuDisque, cordesDuContour } from '../../geometry/contour';
 import { bande, cotesDe, entrePoints } from './batiment/plan';
+import { inBattleId } from './combatants';
 import { coteDuPied, memeNiveau, type PiedPose } from './espaceDeLaScene';
 import { METRES_PER_LEVEL } from './relief';
 import type { Cordes, Voile } from './regard';
@@ -505,7 +506,7 @@ export function zoneHorsCombat(z: BattleZone, now: number): BattleZone[] {
 }
 
 /** `scene` qui garde les zones du combat `zones` à sa fin, hors de celles que son document pose (`sceneZonesToBattle`). */
-export function sceneApresLeCombat(scene: Scene, battle: { zones?: BattleZone[]; combatants: readonly Combatant[] } | null, now: number): Scene {
+export function sceneApresLeCombat(scene: Scene, battle: { zones?: BattleZone[]; combatants: Combatant[] } | null, now: number): Scene {
   const zones = battle?.zones?.map((z) => {
     const structure = z.structure && z.id !== undefined ? inBattleId(battle, z.id) : undefined;
     return z.structure && structure ? { ...z, structure: { ...z.structure, blessures: structure.wounds.current } } : z;
