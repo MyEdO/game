@@ -547,7 +547,7 @@ describe('Désertion à la relâche à terre ACCORDÉE (MDG 14 l.192-202) — se
     const deserters = 15 - nombreDInscrits(banc.getState().vessel!);
     expect(deserters).toBeGreaterThan(0); // 15 inscrits × d100 ≤ 16
     const coque = coqueDuNavire();
-    expect(lines).toEqual([entreeDeFait(coque, { genre: 'equipage', cible: coque.id, camp: 'groupe', raison: 'desertion', valeur: -deserters, effectif: banc.getState().party.length + 15 - deserters, nominal: 15 })]); // héros et inscrits restants, sur 15 places (MDG 12 l.21-35)
+    expect(lines).toEqual([entreeDeFait(coque, { genre: 'equipage', cible: coque.id, camp: 'groupe', raison: 'desertion', valeur: -deserters, effectif: banc.getState().party.length + 15 - deserters, nominal: 15 })]); // héros et inscrits restants, sur 15 places (MDG 12 l.21-37)
     // même graine → même compte (déterminisme)
     lowVessel();
     relacher(makeRNG(1));

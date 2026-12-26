@@ -41,7 +41,7 @@ import {
   footprintChebyshev,
 } from './footprint';
 import { coteDuPied, espaceDeLaScene, type PiedPose } from './espaceDeLaScene';
-import { ancreDePart, voilesDe, type PartDeZone } from './zones';
+import { ancreDePart, casesCouvrent, voilesDe, type PartDeZone } from './zones';
 import { pointDeCase, type Pt } from './path';
 import { RAYON_DE_L_OEIL_M, verticalTiles } from './relief';
 import type { Combatant, CoverClass } from '../../engine/types';
@@ -251,15 +251,15 @@ export function couvertDuTir(scene: Scene, trajet: CoverClass, tireur: Corps, ci
 export interface VoileDeVue { fumee: readonly PartDeZone[]; porteeM?: number }
 export const SANS_VOILE: VoileDeVue = Object.freeze({ fumee: [] });
 
-/** Un bout de Ligne de Vue : un point du plan, ou le corps qui s'y tient, sa Taille et son empreinte jointes. */
-export type PointVu = PiedPose & Pick<Combatant, 'size' | 'footprint'>;
+/** Un bout de Ligne de Vue : un point du plan, ou le corps qui s'y tient, sa Taille, son empreinte et son altitude jointes. LDB 85 l.437 */
+export type PointVu = PiedPose & Pick<Combatant, 'size' | 'footprint' | 'altitude'>;
 
 /** Le point de vue du corps `c` posé en `pos`. */
 export type PointDeVue = PointVu & { size: SizeCategory };
 
-/** Le point de vue de `c` posé en `pos`, sous sa Taille et son empreinte. */
-export const pointDeVueDe = <P extends PiedPose>(c: Pick<Combatant, 'size' | 'footprint'>, pos: P): P & PointDeVue =>
-  ({ ...pos, size: effectiveSize(c.size), footprint: c.footprint });
+/** Le point de vue de `c` posé en `pos`, sous sa Taille et son empreinte, à son altitude. */
+export const pointDeVueDe = <P extends PiedPose>(c: Pick<Combatant, 'size' | 'footprint' | 'altitude'>, pos: P): P & PointDeVue =>
+  ({ ...pos, size: effectiveSize(c.size), footprint: c.footprint, altitude: c.altitude });
 
 /** La distance au sol, dans l'unité du plan, des corps que tiennent deux points (`distanceAuSol`). LDB 15 l.12 */
 export const distanceDeVue = (scene: Scene | null, a: PointVu, b: PointVu, cat: Catalogue): number =>
@@ -278,12 +278,15 @@ export const corpsInterposes = (combattants: readonly Combatant[]): PointVu[] =>
   combattants.flatMap((c) => c.pos ? [pointDeVueDe(c, c.pos)] : []);
 
 /**
- * Couvert + Ligne de Vue du tireur `from` vers la cible `to`. `occupants` = cases occupées par
+ * Couvert + Ligne de Vue du tireur `from` vers la cible `to`. `interposes` = cases occupées par
  * d'autres combattants (couvert imparfait, extrapolation `14` l.75). `voile` = portée de la vue et cases enfumées
  * (Souffle (Fumée)) qui BLOQUENT entièrement la vue (RAW « bloquant les Lignes de vue ») —
  * y compris si le tireur ou la cible est DANS la fumée. `blocked:true` = pas de tir (la Ligne de Vue
  * est requise pour tirer, `13` l.114). Le couvert des arêtes qui abritent la cible se mesure entre CORPS
  * (`couvertDuTir`), jamais ici.
+ *
+ * Un corps ne couvre qu'à l'altitude des deux bouts ; une fumée, entre deux altitudes, n'arrête la vue que si le bout qui est à la
+ * sienne s'y tient (maison, #7421). LDB 85 l.437
  *
  * Sur une grille, l'œil de la case du tireur (`oeilDeLaCase`) vise les trois hauteurs de la case de la cible
  * (`hauteursVisees`) : toutes arrêtées (`regardSurLaGrille`), pas de tir ; assez de couvertes (`aCouvert`), couverture
@@ -295,22 +298,25 @@ export function lineOfSightCover(
   scene: Scene,
   from: PointVu,
   to: PointVu,
-  occupants: readonly PointVu[],
+  interposes: readonly PointVu[],
   voile: VoileDeVue = SANS_VOILE,
   cat: Catalogue = catalogueDuProcessus(),
 ): { blocked: boolean; cover: CoverClass } {
   if (voile.porteeM !== undefined && distanceDeVue(scene, from, to, cat) > porteeDuVoile(voile, echelleDe(scene))) return { blocked: true, cover: 'totale' };
+  const bouts = [from, to], a = (p: Pick<PointVu, 'altitude'>, q: Pick<PointVu, 'altitude'>) => (p.altitude ?? 0) === (q.altitude ?? 0);
+  const occupants = interposes.filter((c) => bouts.every((p) => a(p, c)));
+  const fumee = voile.fumee.filter((s) => bouts.every((p) => a(p, s)) || bouts.some((p) => a(p, s) && casesCouvrent([s], { pos: p }, scene, cat)));
   if (scene.deplacement === 'libre') {
     return espaceDeLaScene(scene, cat).regard({ ...from, h: coteDuPied(scene, from, cat) + oeilDeLaCase(scene, from, cat) }, { ...to, rayonM: rayonDuPoint(scene, to, cat), cotes: hauteursVisees(scene, to, cat) }, {
-      corps: occupants.map((p) => ({ p, rayonM: rayonDuPoint(scene, p, cat) ?? RAYON_DE_L_OEIL_M })), voiles: voilesDe(scene, voile.fumee, cat),
+      corps: occupants.map((p) => ({ p, rayonM: rayonDuPoint(scene, p, cat) ?? RAYON_DE_L_OEIL_M })), voiles: voilesDe(scene, fumee, cat),
     });
   }
   // Fumée : bloque la vue sur tout le segment, extrémités INCLUSES (être DANS la fumée aveugle aussi).
   // Z-AWARE (#805). Les tiles de zone portent leur étage depuis `smokeZone` (`s.z`) ; une tile
   // héritée sans `z` (appelant tiers) retombe sur le SOL (`0`) — une fumée au sol n'aveugle QUE le sol.
-  if (voile.fumee.length) {
+  if (fumee.length) {
     const shotZ = from.z ?? 0;
-    const smoky = (p: Pt) => voile.fumee.some((s) => s.x === p.x && s.y === p.y && (s.z ?? 0) === shotZ);
+    const smoky = (p: Pt) => fumee.some((s) => s.x === p.x && s.y === p.y && (s.z ?? 0) === shotZ);
     if (smoky(from) || smoky(to) || tilesBetween(from, to).some(smoky)) return { blocked: true, cover: 'totale' };
   }
   // Angle mort VERTICAL (dead ground) : le parapet masque la vue trop plongeante sur ce qui est COLLÉ
@@ -349,7 +355,7 @@ export const losClear = (scene: Scene, from: PointVu, to: PointVu, voile: VoileD
   !lineOfSightCover(scene, from, to, [], voile, cat).blocked;
 
 /** Une cible posée (`pos`), telle que `pointVise` la lit. */
-export type CibleVisee = Pick<Combatant, 'pos' | 'bodyShape' | 'structureEdge' | 'surSesPonts' | 'size' | 'footprint'>;
+export type CibleVisee = Pick<Combatant, 'pos' | 'bodyShape' | 'structureEdge' | 'surSesPonts' | 'size' | 'footprint' | 'altitude'>;
 
 /** La case de plancher la plus haute (`plancherPresent`, `heightAt`) de la colonne (x, y), `undefined` sans plancher. */
 function plancherLePlusHaut(scene: Scene, x: number, y: number, cat: Catalogue): NonNullable<Combatant['pos']> | undefined {
@@ -366,7 +372,7 @@ function plancherLePlusHaut(scene: Scene, x: number, y: number, cat: Catalogue):
  *  chaque site qui vise une cible. Une cible dont la `pos` n'est qu'une ancre de la scène (`ancreDeLaScene`) se vise par la
  *  géométrie de la scène : la face exposée d'une structure (`structureAimCell`) ; pour un navire sur ses ponts, la case du
  *  pont le plus haut de son empreinte (`footprintTiles`) la plus proche de `depuis` que `voit` dégage, sinon la plus
- *  proche. Toute autre cible : sa `pos` et son corps (`pointDeVueDe`). #4106 */
+ *  proche. Toute autre cible : sa `pos` et son corps, à son altitude (`pointDeVueDe`). #4106 */
 export function pointVise(scene: Scene, depuis: PointDeVue, cible: CibleVisee, voit: LosMemo['clear'], cat: Catalogue = catalogueDuProcessus()): NonNullable<Combatant['pos']> & PointVu {
   if (!ancreDeLaScene(cible)) return pointDeVueDe(cible, cible.pos!);
   if (isStructure(cible)) return structureAimCell(depuis, cible);
@@ -426,7 +432,7 @@ export interface LosMemo {
 export function makeLosMemo(scene: Scene, voile: VoileDeVue = SANS_VOILE, cat: Catalogue = catalogueDuProcessus()): LosMemo {
   const cache = new Map<string, { blocked: boolean; cover: CoverClass }>();
   const cover = (from: PointVu, to: PointVu): { blocked: boolean; cover: CoverClass } => {
-    const k = `${from.x},${from.y},${from.z ?? 0},${from.size ?? ''},${from.footprint ?? ''}|${to.x},${to.y},${to.z ?? 0},${to.size ?? ''},${to.footprint ?? ''}`;
+    const k = `${from.x},${from.y},${from.z ?? 0},${from.size ?? ''},${from.footprint ?? ''},${from.altitude ?? 0}|${to.x},${to.y},${to.z ?? 0},${to.size ?? ''},${to.footprint ?? ''},${to.altitude ?? 0}`;
     let v = cache.get(k);
     if (v === undefined) { v = lineOfSightCover(scene, from, to, [], voile, cat); cache.set(k, v); }
     return v;

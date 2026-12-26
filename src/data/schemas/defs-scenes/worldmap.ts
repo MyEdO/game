@@ -185,17 +185,18 @@ export function fauteDuRavitaillementEnPlus(service: { kind: { id: string }; niv
 }
 
 /** La faute de la Bénédiction d'un établissement ou de sa divinité, au champ qui la porte : l'une absente sur une sorte
- *  qui la lit (`litLaBenediction`), posée sur une autre qui ne se consacre pas (`seConsacre`), une Bénédiction d'une autre famille que les Bénédictions (`beni`)
+ *  qui la lit (`litLaBenediction`), posée sur une autre qui ne se consacre pas (`seConsacre`), hors la divinité d'une sorte consacrée (`consacre`), une Bénédiction d'une autre famille que les Bénédictions (`beni`)
  *  ou hors de celles de sa divinité (`gods.json › blessings`) ; `null` sans faute. Lustria 86 l.82 ; #6733 */
 export function fauteDeLaBenediction(
   service: { kind: { id: string }; benediction?: { id: string }; dieu?: { id: string } },
   cat: Catalogue,
 ): { champ: 'benediction' | 'dieu'; message: string } | null {
   const lue = litLaBenediction(service.kind.id, cat);
+  const consacre = entreeDe('lieuxServices', service.kind.id, cat)?.consacre;
   for (const champ of ['benediction', 'dieu'] as const) {
     const nom = champ === 'benediction' ? 'Bénédiction' : 'divinité';
     if (lue && !service[champ]) return { champ, message: `${nom} : la sorte « ${service.kind.id} » en lit une, l’établissement la choisit.` };
-    if (!lue && service[champ] && !seConsacre(service.kind.id, cat)) return { champ, message: `${nom} : la sorte « ${service.kind.id} » n’en lit aucune.` };
+    if (!lue && service[champ] && !seConsacre(service.kind.id, cat) && !(champ === 'dieu' && consacre)) return { champ, message: `${nom} : la sorte « ${service.kind.id} » n’en lit aucune.` };
   }
   if (!service.benediction || !service.dieu) return null;
   if (entreeDe('spells', service.benediction.id, cat)?.family !== 'beni') return { champ: 'benediction', message: `Bénédiction : « ${service.benediction.id} » n’est pas une Bénédiction.` };

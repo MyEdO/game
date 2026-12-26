@@ -159,7 +159,7 @@ const kindsDeLaCascade = () => (banc.getState().pendingCascade?.participants ?? 
 describe('Dissipation d’un lancement focalisé (VDM 02 l.133, l.135, l.178)', () => {
   it('Contre-sort gagné : Sort dissipé, réserve perdue, aucune Incantation Imparfaite', () => {
     const { lanceur, e } = auCombat({ spellId: PETIT.id, dr: 2 }, true);
-    castSpell(banc.getState, banc.setState, lanceur, e, PROJECTILE.id);
+    castSpell(banc.getState, banc.setState, lanceur, e, PROJECTILE.id, null);
     incanterAvec(7);
     expect(banc.getState().pendingCast?.result).toMatchObject({ cast: true, niRequired: 2 });
     banc.getState().jetValider('incantation');
@@ -217,7 +217,7 @@ describe('Projectile magique sur soi avec une réserve (LDB 46 l.132 ; VDM 02 l.
   it('la réserve est dépensée avant la touche : aucun Test de Focalisation interrompue', () => {
     const { lanceur } = auCombat({ spellId: PETIT.id, dr: 2 });
     const avant = lanceur.wounds.current;
-    castSpell(banc.getState, banc.setState, lanceur, lanceur, PROJECTILE.id);
+    castSpell(banc.getState, banc.setState, lanceur, lanceur, PROJECTILE.id, null);
     incanterAvec(7);
     expect(banc.getState().pendingCast?.result).toMatchObject({ cast: true, niRequired: 2 });
     banc.getState().jetValider('incantation');
@@ -291,7 +291,7 @@ describe('Sort lu au grimoire (LDB 46 l.132 ; LDB 47 l.21 ; VDM 12 l.650)', () =
       expect(jeu().refus?.raison, action).toEqual(mainsPrises(lanceur, GRAND.id));
     }
     expect([jeu().pendingCast, jeu().pendingCascade, jeu().battle!.action]).toEqual([null, null, null]);
-    castSpell(banc.getState, banc.setState, lanceur, lanceur, SUR_SOI.id);
+    castSpell(banc.getState, banc.setState, lanceur, lanceur, SUR_SOI.id, null);
     expect(jeu().pendingCast, 'le clic-cible refuse aussi').toBeNull();
   });
 

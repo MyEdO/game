@@ -346,7 +346,7 @@ Elle n'avait pas fini qu'il se levait déjà. Pas un mot de remerciement, simple
 
 On frappa à la porte verte de la maison blanche. La femme qui l'ouvrit fut surprise de voir sa visiteuse. *« Olga !* s'exclamat-elle en l'invitant à l'intérieur. *Qu'est-ce que tu fais ici ? Tu as dit que tu ne voulais jamais me revoir, tu te souviens ? »*
 
-*« Pas le temps pour ça, Nadia,* répondit Olga. S*œurette, quelqu'un d'important est très en colère contre toi et te recherche. Je l'ai envoyé à l'autre bout de la ville, mais il finira par te retrouver. Tu dois quitter Marienburg immédiatement. »*
+*« Pas le temps pour ça, Nadia,* répondit Olga. *Sœurette, quelqu'un d'important est très en colère contre toi et te recherche. Je l'ai envoyé à l'autre bout de la ville, mais il finira par te retrouver. Tu dois quitter Marienburg immédiatement. »*
 
 Il y eut un autre coup à la porte. Les sœurs se figèrent un instant, puis Olga se ressaisit. *« Cours ! souffla-t-elle. Sors par la porte arrière et cours ! Maintenant ! »*
 

@@ -230,13 +230,13 @@ describe('Longs voyages & Poursuite (MDG 15 l.53-78 ; ch.13 l.354-420)', () => {
 
   it('Poursuite : Distance gagnée = mètres ÷ 10 (min 1) ±1/−2 selon la bande de DR (l.378-397)', () => {
     // M 5, DR 4 → Progression M+2 = 7 → 14 m → 1 (÷10 floor, min 1) + 1 = 2.
-    expect(pursuitDistanceGain(5, 4, cat)).toBe(2);
+    expect(pursuitDistanceGain(5, 4, 2, cat)).toBe(2);
     // M 5, DR 1 → M+1 = 6 → 12 m → 1 + 0 = 1.
-    expect(pursuitDistanceGain(5, 1, cat)).toBe(1);
+    expect(pursuitDistanceGain(5, 1, 2, cat)).toBe(1);
     // M 5, DR −1 → M = 5 → 10 m → 1 − 1 = 0.
-    expect(pursuitDistanceGain(5, -1, cat)).toBe(0);
+    expect(pursuitDistanceGain(5, -1, 2, cat)).toBe(0);
     // M 5, DR −5 → M÷2 = 2 → 4 m → 1 − 2 = −1 (perd du terrain).
-    expect(pursuitDistanceGain(5, -5, cat)).toBe(-1);
+    expect(pursuitDistanceGain(5, -5, 2, cat)).toBe(-1);
   });
 
   it('bateaux lents : M 3 → −1 DR ; M 2 → −2 ; M 1 → −3 (l.399)', () => {

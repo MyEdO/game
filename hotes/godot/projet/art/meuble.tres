@@ -1,4 +1,4 @@
-[gd_resource type="Theme" load_steps=8 format=3]
+[gd_resource type="Theme" load_steps=11 format=3]
 
 [ext_resource type="FontVariation" path="res://art/police_des_titres.tres" id="1_titres"]
 [ext_resource type="FontVariation" path="res://art/police_des_rubriques.tres" id="2_rubriques"]
@@ -25,7 +25,22 @@ cadre = "bouton"
 script = ExtResource("4_cadre")
 cadre = "pastille"
 
+[sub_resource type="StyleBoxFlat" id="Glissiere"]
+content_margin_top = 2.0
+content_margin_bottom = 2.0
+bg_color = Color(0.05, 0.035, 0.02, 0.7)
+
+[sub_resource type="StyleBoxFlat" id="Curseur"]
+bg_color = Color(0.72, 0.58, 0.3, 1)
+
+[sub_resource type="StyleBoxFlat" id="Curseur_survol"]
+bg_color = Color(0.937, 0.847, 0.569, 1)
+
 [resource]
+HScrollBar/styles/scroll = SubResource("Glissiere")
+HScrollBar/styles/grabber = SubResource("Curseur")
+HScrollBar/styles/grabber_highlight = SubResource("Curseur_survol")
+HScrollBar/styles/grabber_pressed = SubResource("Curseur_survol")
 RangeeDeCases/base_type = &"HBoxContainer"
 RangeeDeCases/constants/separation = 0
 SaillieDuMeuble/base_type = &"MarginContainer"

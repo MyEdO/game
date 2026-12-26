@@ -2,8 +2,8 @@
 ## propriété du contrôle qui la porte, son parent. La valeur se convertit d'après le type de la propriété : un texte
 ## (`null` : vide), un booléen (`null` : faux, toute autre valeur qui n'est pas un booléen : vrai, comme un refus qui
 ## désactive), un nombre, un nom (le ton en variation du thème). Une liste de valeurs nommées remplit une liste
-## déroulante (`OptionButton`) : chaque libellé, chaque refus désactivé et dit à son survol, la valeur pressée
-## choisie. `cacher_si_nul` : le contrôle se cache quand le champ vaut `null`. Un champ absent de l'élément est une
+## déroulante (`OptionButton`) : chaque libellé, son détail à son survol, chaque refus désactivé et dit à sa suite,
+## la valeur pressée choisie. `cacher_si_nul` : le contrôle se cache quand le champ vaut `null`. Un champ absent de l'élément est une
 ## faute de la scène, comme un champ que le noyau ne sert pas (`Noyau.CHAMPS`), dite à l'instanciation.
 ## `face` : le champ est le résultat d'un d100, et la propriété reçoit la face d'un de ses deux dés
 ## (`MiseEnPage.faces_du_d100`), vide tant qu'il n'est pas un nombre.
@@ -77,8 +77,8 @@ func _ecrire(cible: Node, valeur: Variant) -> void:
 			cible.set(propriete, valeur)
 
 
-## `liste` remplie des `valeurs` : chacune son libellé, désactivée si elle porte un refus et le disant à son survol, la
-## valeur pressée choisie, aucune sans valeur pressée (la première ajoutée se choisirait d'elle-même, et la choisir ne
+## `liste` remplie des `valeurs` : chacune son libellé, son détail à son survol, désactivée si elle porte un refus et le
+## disant à sa suite, la valeur pressée choisie, aucune sans valeur pressée (la première ajoutée se choisirait d'elle-même, et la choisir ne
 ## jouerait rien).
 static func _remplir(liste: OptionButton, valeurs: Array) -> void:
 	liste.clear()
@@ -86,7 +86,7 @@ static func _remplir(liste: OptionButton, valeurs: Array) -> void:
 	for i in valeurs.size():
 		liste.add_item(str(valeurs[i].libelle))
 		liste.set_item_disabled(i, valeurs[i].refus != null)
-		liste.set_item_tooltip(i, "" if valeurs[i].refus == null else str(valeurs[i].refus))
+		liste.set_item_tooltip(i, "\n".join([valeurs[i].get("detail"), valeurs[i].refus].filter(func(dit: Variant) -> bool: return dit != null)))
 		if valeurs[i].presse:
 			choisie = i
 	liste.select(choisie)

@@ -23,6 +23,7 @@ import { humanizeRefus } from '../codex/refus';
 import { humanizeFlow } from '../codex/humanize';
 import { issuesDeLaManoeuvre } from '../monde/aiSpellValue';
 import { setCadence } from '../../engine/cadence';
+import { PASSE } from '../laissezPasser.testkit';
 
 const SOURCE = { book: 'livre-de-base', page: 0 };
 const MARQUE = 'don-invoque-de-test';
@@ -129,7 +130,7 @@ describe('la dispense d’un Test contre un Point de Chance', () => {
     expect([etats(H), reluDans(g, H).fortune]).toEqual([['empoisonne'], 1]);
   });
 
-  const jouerPour = (c: Combatant, def: object) => lesDesA(5, 99, () => jouerLaManoeuvre(g, banc.setState, c, { def: def as never, indice: 0 }, null, 0, c));
+  const jouerPour = (c: Combatant, def: object) => lesDesA(5, 99, () => jouerLaManoeuvre(g, banc.setState, PASSE, c, { def: def as never, indice: 0 }, null, 0, c));
   const jouerPourE = (def: object) => jouerPour(E, def);
 
   it('d’office, un ennemi paie sa Chance quand le oui vaut mieux que le Test, et la garde sinon', () => {
@@ -174,7 +175,7 @@ describe('un choix à coût d’Avantage', () => {
   });
 
   it('d’office, un ennemi le prend dès qu’il le paie', () => {
-    const jouer = () => jouerLaManoeuvre(g, banc.setState, E, { def: DONS.avantage as never, indice: 0 }, null, 0, E);
+    const jouer = () => jouerLaManoeuvre(g, banc.setState, PASSE, E, { def: DONS.avantage as never, indice: 0 }, null, 0, E);
     jouer();
     expect([etats(E), invoque(E)]).toEqual([['assourdi'], false]);
     poserLElan(reluDans(g, E), 2);

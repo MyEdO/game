@@ -224,7 +224,7 @@ de design du 2026-11-16. Ce qui se joue vient des livres : MSRC 13, MDG 15 l.321
 | `port-achat` | l'achat d'un lot : Encombrement réglé, lot partiel, parts des bourses | parts par bourse que le noyau ne prend pas ; +1 DR annoncé avant le jet |
 | `port-chantier` | le constructeur et ses Améliorations, trois voies : réparer, caréner, poser | une voie à la fois ; durée de pose et Métier du constructeur en valeurs maison |
 | `port-recrutement` | les neuf rôles, leur solde à la semaine, embaucher et débarquer | sept soldes en correspondance maison ; rien débité à l'embauche |
-| `port-recrutement-surcharge` | la même page, la cale au-delà de sa Contenance : recrues réduites, alerte du palier de surcharge | palier et libellé du moteur (MDG 12 l.68-77) |
+| `port-recrutement-surcharge` | la même page, la cale au-delà de sa Contenance : recrues réduites, alerte du palier de surcharge | palier et libellé du moteur (MDG 12 l.70-79) |
 | `port-avitaillement` | les vivres en réglettes, le devis, les parts des bourses | jours de vivres non montrés, sans lecteur |
 
 ## Hors partie et outils (2026-11-17)

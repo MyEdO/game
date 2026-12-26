@@ -23,6 +23,7 @@ import { doAttack, openAttackCascade } from './combatFlow';
 import { fermerLeSiege } from './sieges';
 import { reglerLaPartie } from './reglesDeLaPartie.testkit';
 import { FLOWS } from './rollFlowSpecs';
+import { PASSE } from './laissezPasser.testkit';
 
 const ARC: Weapon = { label: 'Arc', type: 'distance', damage: { plusBF: false, flat: 4 }, range: 60, uid: 'arme', qualities: [] };
 const EPEE: Weapon = { ...MELEE, uid: 'arme' };
@@ -310,7 +311,7 @@ describe.each([['du siège', false], ['de la machine', true]] as const)('un tir 
     const lu = (id: string) => g().battle!.combatants.find((c) => c.id === id)!;
     if (!machine) banc.setState({ net: { ...g().net, gmSeat: g().net.mySeat } });
     imposerLesD100(de);
-    if (machine) doAttack(g, banc.setState, lu('A'), lu('B'));
+    if (machine) doAttack(g, banc.setState, PASSE, lu('A'), lu('B'));
     else {
       g().jetLancer('attaque');
       expect(g().pendingAttack!.victimId, 'aucune victime avant la défense').toBeUndefined();

@@ -114,9 +114,9 @@ function solderLaPartDue(c: Combatant, facteurs: ReadonlyMap<string, number>, en
   if (facteurs.size || levees.length) log.push(...syncDerivedConditions(c, cat));
 }
 
-/** Nombre de rations portées par un héros. */
+/** Nombre de rations portées par un héros, chaque unité de ses paquets. */
 export function rationCount(c: Combatant): number {
-  return (c.items ?? []).filter(isRation).length;
+  return (c.items ?? []).filter(isRation).reduce((n, i) => n + unitesDeLObjet(i), 0);
 }
 
 /** Donne `n` rations, une par une, au membre de `membres` qui en porte le moins (le premier à égalité), sans plafond
@@ -311,17 +311,19 @@ export type GardeManger = (besoin: number, a: Applique) => RepasDuJour | null;
  *  repas, sans rien prendre. Lustria 88 l.68 ; LDB 10 l.864, l.915 */
 export const vivresDuGroupe: GardeManger = () => 'repas';
 
-/** Le garde-manger de qui a choisi de ne rien manger. LDB 18 l.342 */
-export const aucunVivre: GardeManger = () => null;
-
-/** Le sac du héros : ses objets `isRations` (`uids` : ceux-là seuls), dans l'ordre de l'inventaire. LDB 66 l.20 */
+/** Le sac du héros : ses objets `isRation` (`uids` : ceux-là seuls), unité par unité, dans l'ordre de l'inventaire. LDB 66 l.20 */
 export function rationsDuSac(c: Combatant, cat: Catalogue = catalogueDuProcessus(), uids?: readonly string[]): GardeManger {
   return (besoin, a) => {
-    const prises = (c.items ?? []).filter((i) => isRation(i) && (!uids || uids.includes(i.uid))).slice(0, besoin);
-    if (prises.length < besoin) return null;
-    const vivres = new Set(prises.map((it) => it.trappingId));
+    let reste = besoin;
+    const prises = (c.items ?? []).filter((i) => isRation(i) && (!uids || uids.includes(i.uid))).flatMap((it) => {
+      const n = Math.min(reste, unitesDeLObjet(it));
+      reste -= n;
+      return n ? [{ it, n }] : [];
+    });
+    if (reste) return null;
+    const vivres = new Set(prises.map(({ it }) => it.trappingId));
     const [seul] = vivres;
-    retirerLesUnites(c, Object.fromEntries(prises.map((it) => [it.uid, unitesDeLObjet(it)])), a, { entite: { kind: 'regle', id: 'faim-et-soif' } }, cat);
+    retirerLesUnites(c, Object.fromEntries(prises.map(({ it, n }) => [it.uid, n])), a, { entite: { kind: 'regle', id: 'faim-et-soif' } }, cat);
     return vivres.size === 1 && seul !== undefined ? seul as Id<'trapping'> : undefined;
   };
 }
@@ -379,9 +381,33 @@ export function rationsPour(c: Combatant, jours: number, cat: Catalogue): number
   return Math.ceil(repas * traitConsumptionFactor(c, cat));
 }
 
-/** Ceux de `membres` dont le sac ne couvre pas `jours` jours à nourrir (`joursDeVivres`). LDB 18 l.338 */
-export const aCourtDeVivres = (membres: readonly Combatant[], jours: number, cat: Catalogue): Combatant[] =>
-  membres.filter((h) => !h.dead && joursDeVivres(h, cat) < jours);
+/** Ceux qui mangent sans ration (`nourrisAuSite`), par leur id. */
+type Nourris = Pick<ReadonlySet<string>, 'has'>;
+const PERSONNE: Nourris = new Set();
+
+/** Les rations qui manquent à chacun des vivants de `membres` pour `jours` jours, ce que les autres sacs ont de trop servi
+ *  d'abord à leur table, ceux des `nourris` compris. LDB 18 l.338 ; MyEdO/game#7827 */
+export function manquesDeVivres(membres: readonly Combatant[], jours: number, cat: Catalogue, nourris: Nourris = PERSONNE): Map<Combatant, number> {
+  const comptes = membres.filter((h) => !h.dead).map((h) => ({ h, manque: (nourris.has(h.id) ? 0 : rationsPour(h, jours, cat)) - rationCount(h) }));
+  let enTrop = comptes.reduce((n, { manque }) => n + Math.max(0, -manque), 0);
+  return new Map(comptes.flatMap(({ h, manque }) => {
+    if (manque <= 0) return [];
+    const partage = Math.min(enTrop, manque);
+    enTrop -= partage;
+    return manque > partage ? [[h, manque - partage] as const] : [];
+  }));
+}
+
+/** Les jours que les vivants de `membres` tiennent à leur table (`manquesDeVivres`), les `nourris` sans y manger ; `Infinity` : nul n'a faim. LDB 18 l.338 */
+export function joursALaTable(membres: readonly Combatant[], cat: Catalogue, nourris: Nourris = PERSONNE): number {
+  if (!membres.some((h) => !h.dead && !nourris.has(h.id) && rationsPour(h, 3, cat) > 0)) return Infinity;
+  let jours = 0;
+  while (!manquesDeVivres(membres, jours + 1, cat, nourris).size) jours++;
+  return jours;
+}
+
+/** Ceux de `membres` que ni leur sac ni la table ne nourrissent `jours` jours (`manquesDeVivres`). LDB 18 l.338 */
+export const aCourtDeVivres = (membres: readonly Combatant[], jours: number, cat: Catalogue): Combatant[] => [...manquesDeVivres(membres, jours, cat).keys()];
 
 /** LDB 10 l.139 */
 const subsisteAvecPeu = (c: Combatant, cat: Catalogue): boolean => passiveMods(c, cat).some((m) => m.op.op === 'subsisterAvecPeu');
@@ -494,8 +520,9 @@ export const LITRES_PAR_TONNEAU = 145;
  *  embarqués à la minute `entre` (`gameTime`). MDG 14 l.238, l.245-252, l.263 */
 export interface LotDeVivres { vivre: Id<'trapping'>; entre: number; rations: number }
 
-/** Quantités de vivres demandées, en jours-homme par vivre (commande d'avitaillement). MDG 14 l.248-252 */
-export type QuantitesDeVivres = Partial<Record<Id<'trapping'>, number>>;
+/** Quantités demandées à l'avitaillement : jours-homme par vivre, unités par matériel, munition ou pièce d'artillerie.
+ *  MDG 14 l.248-252 ; EER 014 l.79 ; MDG 12 l.412-426 */
+export type QuantitesDeVivres = Partial<Record<Id<'trapping'> | Id<'engin'>, number>>;
 
 /** Quantités de carburant demandées, en Enc par marchandise (commande d'avitaillement). EER 014 l.43 */
 export type QuantitesDeCarburant = Partial<Record<Id<'cargo'>, number>>;

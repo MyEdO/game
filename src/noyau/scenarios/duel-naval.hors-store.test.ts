@@ -4,11 +4,12 @@ import { catalogueDuBanc, ouvrirLeBanc, type Banc } from '../banc.testkit';
 import { seedBattleRng } from '../../noyau/battleRng';
 import { scenario } from '../../scenes/test-scenarios/duel-naval';
 import { targetArc, headingToBear } from '../../noyau/monde/fireArc';
+import { corpsDe, directionDesCorps } from '../../noyau/monde/footprint';
 import { bearingPostes, mostArmedSide, postesPretsAFaireFeu } from '../../noyau/monde/shipBattery';
 import { manoeuvrerParLeBarreur, shipManeuverParams } from '../../noyau/shipManeuver';
 import { refusPersonneNePeutTenter } from '../../engine/skills';
 import { entreeDeRefus } from '../../engine/journal';
-import { facingToward, DIR8_ORDER } from '../../geometry/dir8';
+import { secteurDe, DIR8_ORDER } from '../../geometry/dir8';
 import { isMerScene } from '../../noyau/monde/scene';
 import { nomDe } from '../../engine/nom';
 import { sceneMetresPerTile } from '../../geometry/grid';
@@ -62,7 +63,8 @@ function shipAct(shipId: string, targetId: string): 'fire' | 'maneuver' {
   const mpt = sceneMetresPerTile(s.scene);
   const heading = s.facing[shipId] ?? 'N';
   const dist = chebyshev(sh.pos!, tg.pos!) * mpt;
-  const side = targetArc(heading, sh.pos!, tg.pos!);
+  const vers = directionDesCorps(s.scene, corpsDe(sh)!, corpsDe(tg)!, s.catalogue);
+  const side = targetArc(heading, vers);
   const bp = bearingPostes(sh, side);
   const bpRange = Math.max(0, ...bp.map(rangeM));
   if (bpRange > 0 && dist <= bpRange && banc.getState().tirerLaBordee(shipId, targetId)) {
@@ -72,8 +74,8 @@ function shipAct(shipId: string, targetId: string): 'fire' | 'maneuver' {
   const maxRange = Math.max(0, ...(sh.postes ?? []).filter((p) => p.loaded !== false).map(rangeM));
   const primary = mostArmedSide(postesPretsAFaireFeu(sh));
   const desired = maxRange > 0 && dist <= maxRange && primary
-    ? headingToBear(primary, facingToward(sh.pos!, tg.pos!))
-    : facingToward(sh.pos!, tg.pos!);
+    ? headingToBear(primary, secteurDe(vers))
+    : secteurDe(vers);
   const d = (DIR8_ORDER.indexOf(desired) - DIR8_ORDER.indexOf(heading) + 8) % 8;
   manoeuvrerParLeBarreur(banc.getState, banc.setState, shipId, Math.max(-2, Math.min(2, d <= 4 ? d : d - 8)));
   settleCascade();
@@ -98,7 +100,7 @@ describe('Duel naval (échelle Mer) — modèle DEUX-ÉCHELLES jouable (MDG 13-1
     for (const h of heroesAboard) expect(b.order).not.toContain(h.id);
   });
 
-  it('APPROCHE : les coques s’ouvrent à ~150 m (portée LONGUE, MDG 12 l.401) — plusieurs Rounds avant contact', () => {
+  it('APPROCHE : les coques s’ouvrent à ~150 m (portée LONGUE, MDG 12 l.403) — plusieurs Rounds avant contact', () => {
     const mpt = sceneMetresPerTile(banc.getState().scene);
     const dist0 = chebyshev(ship('grimm-duel').pos!, ship('cogue-duel').pos!) * mpt;
     expect(dist0).toBeGreaterThanOrEqual(140); // ~150 m
@@ -152,7 +154,7 @@ describe('Duel naval (échelle Mer) — modèle DEUX-ÉCHELLES jouable (MDG 13-1
     expect(ship('grimm-duel').wounds.current < before).toBe(test.sorte === 'testDEquipage' && test.reussi);
   });
 
-  it('IA DE COQUE sans barreur apte : échec sans jet, refus nommé au journal, la coque avance de 2·M mètres à l’échelle de la scène sans virer, Man ignoré (LDB 09 l.30 ; MDG 12 l.50 ; MDG 13 l.49, l.68-75, l.119)', () => {
+  it('IA DE COQUE sans barreur apte : échec sans jet, refus nommé au journal, la coque avance de 2·M mètres à l’échelle de la scène sans virer, Man ignoré (LDB 09 l.30 ; MDG 12 l.52 ; MDG 13 l.49, l.68-75, l.119)', () => {
     const b = banc.getState().battle!;
     const cogue = ship('cogue-duel');
     const ko = new Set(cogue.crewIds ?? []);
@@ -246,5 +248,19 @@ describe('Bordée IA : le marin tenu dévie, la bordée et le tour du navire ne 
     expect(ship('cogue-duel').pos, 'le tour du navire ne se rejoue pas').toEqual(pos);
     expect(banc.getState().battle!.over, 'le combat continue').toBeNull();
     expect(banc.getState().pendingRoundStart, 'la main a quitté la cogue : pause de début de Round').not.toBeNull();
+  });
+});
+
+describe('duel-naval — un assaillant non repéré entre au combat le bord en batterie', () => {
+  it('la cogue ne reprend ni son cap écrit ni sa case : son bord le plus armé porte sur le Grimm', () => {
+    const { scene } = scenarioConstruit;
+    banc.getState().fixerLeGroupe(scenario.construire(idsDeTest, CAT).party);
+    banc.getState().lancerLaScene({ ...scene, encounters: scene.encounters.map((e) => ({ ...e, surprise: 'groupe' as const })) });
+    banc.getState().lancerLeCombat('duel');
+    draineEtapes(banc.getState);
+    const cogue = ship('cogue-duel'), grimm = ship('grimm-duel');
+    const cap = banc.getState().facing[cogue.id];
+    expect(cap).not.toBe(scene.entities.find((e) => e.id === cogue.id)!.facing);
+    expect(targetArc(cap, directionDesCorps(scene, corpsDe(cogue)!, corpsDe(grimm)!, CAT))).toBe(mostArmedSide(postesPretsAFaireFeu(cogue)));
   });
 });

@@ -1,0 +1,40 @@
+import { Scene, Vector3 } from 'three';
+import { describe, expect, it, vi } from 'vitest';
+import { allumerLesFeux, feuxUtiles, selonSesFlammes, type Feu } from './feux';
+
+const feu = (x: number, abrite = true, y = 1.5, solM = 0): Feu => ({ place: new Vector3(x, y, 0), couleur: '#ffbf66', energie: 1, porteeM: 10, abrite, solM: () => solM });
+const oeil = new Vector3(0, 1.6, 0);
+
+describe('les feux autour de l’œil', () => {
+  it('éclairent d’abord les plus proches, de l’étage où l’œil se tient : le lustre d’une salle haute, pas la chandelle du dessus', () => {
+    const feux = [feu(9), feu(2, true, 6), feu(4), feu(1, true, 4, 3), feu(6), feu(40)];
+    expect(feuxUtiles(feux, oeil, 0, true, 0).map((f) => f.feu.place.x)).toEqual([4, 2, 6, 9]);
+  });
+
+  it('dehors, attendent la nuit ; ceux d’une maison n’en passent que les fenêtres', () => {
+    const feux = [feu(2, false), feu(3)];
+    expect(feuxUtiles(feux, oeil, 0, false, 0)).toEqual([]);
+    expect(feuxUtiles(feux, oeil, 0, false, 1).map((f) => f.part)).toEqual([1, 0.4]);
+  });
+
+  it('un lustre à neuf bougies éclaire trois fois plus qu’une chandelle', () => {
+    const autour = Array.from({ length: 9 }, (_, i) => ({ place: new Vector3(0.1 * i, 1.5, 0) }));
+    expect([selonSesFlammes(feu(0), autour).energie, selonSesFlammes(feu(5), autour).energie]).toEqual([3, 1]);
+  });
+
+  it('une lampe s’éteint avant de passer à un autre feu', () => {
+    const scene = new Scene(), instant = vi.spyOn(performance, 'now').mockReturnValue(0);
+    const feux = allumerLesFeux(scene, [feu(0), feu(60)]), lampes = () => scene.children.map((l) => [l.position.x, (l as unknown as { intensity: number }).intensity]);
+    const passer = (ms: number, x: number) => { instant.mockReturnValue(ms); feux.actualiser(new Vector3(x, 1.6, 0), new Vector3(0, 0, -1), 0, true, 0); };
+    passer(10, 0);
+    passer(1010, 0);
+    expect(lampes()[0]).toEqual([0, 2.5]);
+    passer(1050, 60);
+    expect(lampes()[0][0]).toBe(0);
+    expect(lampes()[0][1]).toBeLessThan(2.5);
+    passer(3000, 60);
+    passer(5000, 60);
+    expect(lampes().some(([x, force]) => x === 60 && force === 2.5)).toBe(true);
+    instant.mockRestore();
+  });
+});

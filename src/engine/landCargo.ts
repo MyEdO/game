@@ -239,7 +239,8 @@ export const MULT_DES_RUMEURS: Readonly<Record<TableDeRumeurs, number>> = { 'lan
  *  `IdDeCompagnie` du noyau) : à l'Emplacement `placeId` (un AUTRE Lieu, tiré via l'index géographique = un Lieu à
  *  `market` de la carte du monde), les `biens` sont demandés et s'y vendent au `mult` du prix de base, ou offerts (`sens`).
  *  MSRC 13 l.180 ; Salzenmund 71 l.98-113 ; MyEdO/game#7023 */
-export interface TradeRumour {
+export interface RumeurDePrix {
+  genre: 'prix';
   porteur: string;
   placeId: IdDeLieu;
   biens: string[];
@@ -249,18 +250,18 @@ export interface TradeRumour {
   rangee: string;
   sens: SensDeRumeur;
   /** Jour de campagne (`dayIndex`) où la rumeur a été entendue, relu au carnet (`carnetEnVue`). */
-  heardDay: number;
+  jour: number;
 }
 
 /** Une rumeur de la table `table`, entendue par la compagnie `porteur`, demande-t-elle `cargoId` au Lieu `placeId` ? PUR.
  *  MSRC 13 l.180 ; Salzenmund 71 l.55 */
-export function tradeRumourApplies(r: TradeRumour, porteur: string, placeId: IdDeLieu, cargoId: string, table: TableDeRumeurs): boolean {
+export function tradeRumourApplies(r: RumeurDePrix, porteur: string, placeId: IdDeLieu, cargoId: string, table: TableDeRumeurs): boolean {
   return r.table === table && r.sens === 'demande' && r.porteur === porteur && r.placeId === placeId && r.biens.includes(cargoId);
 }
 
 /** Multiplicateur de prix d'une vente licite de `cargoId` à `placeId` pour la compagnie `porteur` d'après le board (l.180 : ×2 si
  *  une de ses rumeurs correspond, 1 sinon). PUR. */
-export function tradeRumourMult(board: readonly TradeRumour[], porteur: string, placeId: IdDeLieu, cargoId: string): number {
+export function tradeRumourMult(board: readonly RumeurDePrix[], porteur: string, placeId: IdDeLieu, cargoId: string): number {
   const hit = board.find((r) => tradeRumourApplies(r, porteur, placeId, cargoId, 'land-cargo.json'));
   return hit ? hit.mult : 1;
 }

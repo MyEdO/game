@@ -14,6 +14,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
+import { PASSE } from './laissezPasser.testkit';
 
 const DOSSIER = dirname(fileURLToPath(import.meta.url));
 const lire = (rel: string) => readFileSync(join(DOSSIER, rel), 'utf8');
@@ -196,7 +197,7 @@ describe('G5 — postures et KIND du tireur (parité stricte avec `attackEnv`)',
     const { H, E } = setup();
     banc.setState({
       battle: { ...banc.getState().battle!, turn: banc.getState().battle!.order.indexOf(E.id), acted: false, movementUsed: 0 },
-      pendingAttack: {
+      pendingAttack: { passe: PASSE,
         attackerId: E.id, targetId: H.id, location: null, tirImmobile: true, defenseEnv: { parade: [], esquive: [] },
         result: { hit: true, attackerRoll: 40, netSL: 1, location: 'corps', damage: 3, woundsLost: 3, critical: false, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST },
       },

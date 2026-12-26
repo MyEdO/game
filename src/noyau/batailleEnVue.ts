@@ -9,16 +9,17 @@
 import type { RaisonDuRefus } from '../engine/journal';
 import type { Equipe } from '../engine/relations';
 import { catalogueDu } from '../engine/catalogueDu';
-import { collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { collectionDuCatalogue, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { Jeu } from './etat';
 import type { GesteDuNoyau } from './actionsDuNoyau';
 import {
-  armyMight, armyStartMight, battleSceneById, bonusDuChoc, battleSceneEffectLabel, heroDuRassemblement, herosLibres, massBattleThreatPenalty, testDuPoste,
+  armyMight, armyStartMight, battleSceneById, bonusDuChoc, battleSceneEffectLabel, dernierRoundJoue, heroDuRassemblement, herosLibres, massBattleThreatPenalty, testDuPoste,
   type ChocDUneArmee, type MassBattleState,
 } from './massBattleFlow';
 import { deDAleaDeBataille, MIGHT_MAX } from '../engine/massBattle';
 import { formatDice } from '../engine/dice';
+import { rangeeDeLAlea } from './aleaDeBataille';
 import { fenetreDuJeu } from './combatAuto';
 import { garanti } from '../lib/garanti';
 import { nomEnVue } from './visionDuGroupe';
@@ -88,7 +89,7 @@ function scenesDuRound(s: Jeu & Partial<CatalogueDeLaPartie>, mb: MassBattleStat
     const postes = mb.assignment[id] ?? [];
     const resolue = mb.resolvedScenes.includes(id);
     return {
-      id, libelle: sc.label, icone: sc.icon, effet: battleSceneEffectLabel(sc), desc: sc.desc ?? null, resolue,
+      id, libelle: sc.label, icone: sc.icon, effet: battleSceneEffectLabel(sc, cat), desc: sc.desc ?? null, resolue,
       position: sc.sceneKind === 'hold' && sc.hold ? positionDe(mb, id, sc.hold.breakpoint) : null,
       postes: combat || resolue || mb.awaitingNext ? null : libres.map((h) => {
         const poste = postes.includes(h.id);
@@ -107,10 +108,10 @@ export function batailleEnVue(s: Jeu & Partial<CatalogueDeLaPartie>): BatailleEn
   const enRound = mb.phase === 'round';
   const armee = (camp: Equipe): ArmeeEnVue => {
     const a = camp === 'allie' ? mb.allie : mb.ennemi;
-    return { camp, nom: a.label, puissance: armyMight(a), depart: armyStartMight(a), max: MIGHT_MAX, bonus: enRound ? bonusDuChoc(mb, camp) : 0, choc: mb.choc?.[camp] ?? null };
+    return { camp, nom: a.label, puissance: armyMight(a), depart: armyStartMight(a), max: MIGHT_MAX, bonus: enRound ? bonusDuChoc(mb, camp, cat) : 0, choc: mb.choc?.[camp] ?? null };
   };
   const deAlea = enRound && !mb.hazard && !mb.awaitingNext ? deDAleaDeBataille(cat) : undefined;
-  const alea = mb.hazard === undefined ? undefined : garanti(entreeDe('massBattleHazards', mb.hazard, cat), mb.hazard, 'aléa de bataille');
+  const alea = mb.hazard && rangeeDeLAlea(mb.hazard, cat);
   return {
     round: mb.phase === 'over' ? null : t('mbf.round', { n: mb.round, total: mb.plannedRounds }),
     armees: [armee('allie'), armee('ennemi')],
@@ -123,7 +124,7 @@ export function batailleEnVue(s: Jeu & Partial<CatalogueDeLaPartie>): BatailleEn
     gestes: !enRound ? [] : mb.awaitingNext
       ? [
           { ...gesteDeBataille(s, t('mbf.rallyLabel'), { verbe: 'fenetreChoisir', args: ['batailleDeMasse', 'rallier', true] }), heros: heroDuRassemblement(mb, s.party)?.id },
-          gesteDeBataille(s, t('mbf.roundSuivant'), { verbe: 'fenetreValider', args: ['batailleDeMasse'] }),
+          gesteDeBataille(s, t(dernierRoundJoue(mb) ? 'mbf.finDeLaBataille' : 'mbf.roundSuivant'), { verbe: 'fenetreValider', args: ['batailleDeMasse'] }),
         ]
       : [gesteDeBataille(s, t('mbf.testSpectaculaire'), { verbe: 'fenetreChoisir', args: ['batailleDeMasse', 'engager', true] })],
     issue: mb.phase === 'over' ? issueDe(mb) : null,

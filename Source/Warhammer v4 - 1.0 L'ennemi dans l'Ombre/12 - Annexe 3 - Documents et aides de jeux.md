@@ -505,6 +505,6 @@ Plan de la page 89
 
 **L'Ennemi dans l'Ombre** est le premier volume de la campagne **L'Ennemi Intérieur**, révisée et mise à jour, en version intégrale ou « Director's cut », l'une des aventures les plus célèbres et prisées du jeu de rôles.
 
-Rassemblez vos héros, arrachez-les à leurs humbles débuts d'aventuriers sans le sou pour les entraîner vers les palais des riches et des puissants, où les apparences sont trompeuses et où la moindre décision peut infl uencer le destin de l'Empire.
+Rassemblez vos héros, arrachez-les à leurs humbles débuts d'aventuriers sans le sou pour les entraîner vers les palais des riches et des puissants, où les apparences sont trompeuses et où la moindre décision peut influencer le destin de l'Empire.
 
 **L'Ennemi dans l'Ombre** est la première aventure d'une série en cinq volumes, composant cette campagne dans le monde sombre et périlleux de **Warhammer Fantasy le Jeu de Rôle**, qui a inspiré des générations de joueurs. Cette version intégrale inclut des commentaires pertinents teintés d'humour noir, des suggestions astucieuses sur de nouvelles façons de jouer cette campagne, ainsi qu'un guide complet de Bögenhafen, débordant de lieux intéressants à visiter et à explorer.

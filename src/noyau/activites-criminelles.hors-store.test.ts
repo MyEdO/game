@@ -40,7 +40,7 @@ const entree = (op: Parameters<typeof offreALOp>[1], forme: (a: ActivityDef) => 
   return a;
 };
 const ACHETER = entree('giveTrapping', (a) => 'foisSonPrix' in (objetAComposer(a) ?? {}));
-const VENDRE = entree('ecouler');
+const VENDRE = entree('ecouler', (a) => !JSON.stringify(a.flow).includes('clientele'));
 const MISER = entree('dette');
 const RUMEUR = entree('statusMod', (a) => JSON.stringify(a.flow).includes('aComposer'));
 const EMPRUNTER = entree('identiteDEmprunt');

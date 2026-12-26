@@ -1,6 +1,6 @@
 /**
  * L'immunité à un État nommé (op `conditionWard`), jugée à la porte de pose (`poserLEtat`) et par `opSansObjet` : un
- * objet qu'on possède, une potion à durée. L'État déjà porté reste. EERC 008 l.41 ; ZI 13 l.572, l.686 ; VDM 12 l.624
+ * objet qu'on possède, une potion à durée. L'État déjà porté reste. EERC 008 l.41 ; ZI 13 l.573, l.687 ; VDM 12 l.624
  */
 import { describe, it, expect } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc } from './banc.testkit';
@@ -20,6 +20,7 @@ import { applyOps, opSansObjet, type GameOp } from '../engine/ops';
 import { drFixe } from '../engine/tests.testkit';
 import type { Combatant } from '../engine/types';
 import { testScene } from '../scenes/test-fixture';
+import { PASSE } from './laissezPasser.testkit';
 
 const source = { book: 'livre-de-test', page: 1 };
 const objet = { type: 'trappings', accord: 'masculin', categorie: 'trapping', subType: { id: 'possessions-diverses' }, availability: null, price: null, qualities: [], source };
@@ -77,7 +78,7 @@ describe('un objet possédé immunise son porteur à l’État qu’il nomme (EE
     cible.items = items;
     const lance: CastResult = { cast: true, roll: 21, target: 70, sl: drFixe(2), isCritical: false, isFumble: false };
     const sort = entreeDe('spells', TRAIT_DE_FEU.id, CAT)!;
-    applyCast(banc.getState, banc.setState, lanceur, [cible], sort, evaluateMissile(lanceur, cible, sort, lance), true);
+    applyCast(banc.getState, banc.setState, PASSE, lanceur, [cible], sort, evaluateMissile(lanceur, cible, sort, lance), true);
     draineCascade(banc.getState);
     return banc.getState().battle!.combatants.find((c) => c.id === cible.id)!;
   }
@@ -140,7 +141,7 @@ describe('tout porteur de passifs porte l’immunité, à tout État du catalogu
   });
 });
 
-describe('l’immunité ne vaut que pour l’État à venir (ZI 13 l.686)', () => {
+describe('l’immunité ne vaut que pour l’État à venir (ZI 13 l.687)', () => {
   it('l’État déjà porté reste, et ne grossit plus', () => {
     const c = porteur();
     poserLEtat(c, 'en-flammes', 2, CAT, { auteur: null });
@@ -174,7 +175,7 @@ describe('l’immunité ne vaut que pour l’État à venir (ZI 13 l.686)', () =
   });
 });
 
-describe('une potion immunise pour sa durée (ZI 13 l.572, l.686 ; VDM 12 l.624)', () => {
+describe('une potion immunise pour sa durée (ZI 13 l.573, l.687 ; VDM 12 l.624)', () => {
   it('bue par le geste du jeu : Exténué refusé pendant l’heure, et posé par son propre terme', () => {
     const buveur = combattantDeTest({ id: 'b', kind: 'heros', wounds: blessuresDeBase(20), items: [porte(TONIQUE.id)] });
     const banc = ouvrirLeBanc({ catalogue: CAT, etat: { party: [buveur] } });

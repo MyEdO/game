@@ -1,0 +1,13 @@
+{
+  "model": "decor--lit-lune-du-cathay.glb",
+  "model_sha256": "dd7d53f130e77b84eeaf5f8da1285c86aafa47a39cb203c4a2bcfacd2fc49679",
+  "importe_le": "2026-12-25",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

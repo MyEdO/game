@@ -115,7 +115,7 @@ export interface AvantageDuCoup { faits: FaitDAvantage[]; etat: EtatDAvantage; r
  */
 export function avantageDuCoup(
   phase: 'touche' | 'apresCoup',
-  res: Pick<AttackResult, 'advantageTo' | 'hit' | 'woundsLost' | 'parryWeapon'>
+  res: Pick<AttackResult, 'advantageTo' | 'hit' | 'woundsLost' | 'parryWeapon' | 'opposant'>
     & { attackerDetail?: { success: boolean }; defenderDetail?: { success: boolean } },
   arme: Weapon,
   attaquant: Combatant, cible: Combatant, etat: EtatDAvantage, differe: boolean, cat: Catalogue,
@@ -136,7 +136,7 @@ export function avantageDuCoup(
     else e.cible = f.total;
   };
   // AA 13 l.92-98 ; LDB 10 ; #4785 (arbitrage 2026-11-23).
-  const perdre = (c: Combatant, regle: RegleDElan): void => poser(variation(c, avantDe(c), elanApresPerte(avantDe(c), 'tout', regle, c, cat), cat));
+  const perdre = (c: Combatant, regle: RegleDElan): void => poser(variation(c, avantDe(c), elanApresPerte(avantDe(c), 'tout', regle, c, cat, (c === attaquant ? cible : attaquant).id), cat));
   const vaincre = (gagnant: Combatant, perdant: Combatant, regle: RegleDElan): void => {
     const renverse = arme.type === 'melee' && !estDistrait(gagnant);
     const voler = (source: EffectSource, vol: () => void): void => {
@@ -192,7 +192,8 @@ export function avantageDuCoup(
       (!dd ? null : res.advantageTo === null ? 'egalite' : res.advantageTo === camp ? 'gagne' : 'perdu');
     if (arme.type === 'melee' && ad && testDeCorpsACorpsRate(ad.success, issueDe('attaquant'))) perdre(attaquant, 'meleeRate');
     if (res.parryWeapon && dd && testDeCorpsACorpsRate(dd.success, issueDe('defenseur'))) perdre(cible, 'meleeRate');
-    if (res.hit && res.woundsLost && !groupAdvantage()) perdre(cible, 'degats');
+    if (arme.type === 'melee' && issueDe('defenseur') === 'perdu' && !groupAdvantage()) perdre(cible, 'opposeDeMeleePerdu');
+    if (res.hit && res.woundsLost && res.opposant === undefined && !groupAdvantage()) perdre(cible, 'degats');
     const bouclier = res.advantageTo === 'attaquant' ? shieldAdvantageLevel(cible, res.parryWeapon) : 0;
     if (bouclier) {
       poser(gainDeCamp(e.reserve, cible, e.cible, bouclier, 'contenu', cat));
@@ -231,7 +232,7 @@ export function coupDApresLElan(entree: EntreeDuCoup, rate: boolean, faits: read
   const { issue, incidents } = entree;
   const gain = faits.find((f): f is FaitDAvantage => f.genre === 'avantage' && f.cible === cible.id && f.valeur > 0);
   return gain && 'cible' in issue
-    ? { sorte: 'coup', issue: { id: 'rateEtAvantage', attaquant: issue.attaquant, cible: issue.cible, unite: gain.unite, n: gain.valeur }, ...(incidents ? { incidents } : {}) }
+    ? { sorte: 'coup', issue: { id: 'rateEtAvantage', attaquant: issue.attaquant, cible: nomDe(cible), unite: gain.unite, n: gain.valeur }, ...(incidents ? { incidents } : {}) }
     : entree;
 }
 

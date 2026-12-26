@@ -23,10 +23,11 @@ import { deDeLaTableTiree, findTableEntry } from '../engine/tables';
 import { varierLaReserve } from '../engine/talentEffects';
 import { porteeEnCases } from '../engine/grid';
 import { spellOps, type Flow } from '../engine/flowCore';
-import { DIFFICULTE_PAR_DEFAUT, type Combatant } from '../engine/types';
+import { CATEGORY_BY_SOURCE_KIND, DIFFICULTE_PAR_DEFAUT, type Combatant, type EffectSource, type RaisonDuRetrait } from '../engine/types';
 import { issueDuRisqueSchema, type Integrite, type IntegriteDuLieu, type IssueDuRisque } from '../data/schemas/grammaire/integrite';
 import { collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { combatStakeRef, type SpellData } from '../data';
+import { refLabel } from '../data/schemas/catalogue/libelles';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { libelleDeValeur } from '../data/schemas/grammaire/meta';
 import { echelleDe } from '../geometry/grid';
@@ -44,6 +45,7 @@ import { journaliser } from './combatLog';
 import type { VoyageursDuTrajet } from './compagnies';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { Jeu } from './etat';
+import type { CascadeStep } from './pendings';
 import type { Get, Set } from './flowTypes';
 import { combatantsWithinRadius } from './monde/combatGeometry';
 import { buildBand, choiceStep, displayStep, idDansLaSequence, surfaceDuChoix, tableStep } from './rollSeam';
@@ -126,36 +128,54 @@ function subirLIssue(get: Get, set: Set, auteur: Combatant, regle: string, { lab
 }
 
 /** Ceux que le lieu tient avec `auteur` : les combattants de la rencontre, ou le groupe hors d'elle, morts et sortis exceptés. */
-const presents = (s: Jeu, auteur?: Combatant): Combatant[] =>
+export const presents = (s: Jeu, auteur?: Combatant): Combatant[] =>
   (s.battle?.combatants ?? (auteur && !s.party.includes(auteur) ? [auteur] : s.party)).filter((c) => !c.dead && !c.outOfRencontre && !c.inert);
 
-/** Joue `flow`, que la règle `regle` cause, sur chacun de `cibles`, un Test en une seule fenêtre. */
-export function jouerSurChacun(get: Get, set: Set, cibles: readonly Combatant[], flow: Flow, regle: string): void {
-  const opsCtx: OpsCtx = { idNeuf: get().forgerUnId, auteurId: null, source: { kind: 'regle', id: regle }, catalogue: get().catalogue };
+/** Joue `flow`, que l'entrée `source` cause, sur chacun de `cibles`, un Test en une seule fenêtre. */
+export function jouerSurChacun(get: Get, set: Set, cibles: readonly Combatant[], flow: Flow, source: EffectSource): void {
+  const opsCtx: OpsCtx = { idNeuf: get().forgerUnId, auteurId: null, source, catalogue: get().catalogue };
   if (flow.kind === 'test') {
     const bande = bandeTriggeredTest(get, set, [...cibles], structuredClone(flow), idDansLaSequence(get, 'perilEboulement'), opsCtx);
     if (bande) pushStep(set, (index) => ({ ...bande, id: `${bande.id}-${index}` }), ancreDuDeclencheur);
-  } else for (const c of cibles) runCombatFlow({ get, set, target: c, caster: c, label: dataLabel(entreeDe('regles', regle, get().catalogue)?.label), opsCtx }, flow);
+  } else for (const c of cibles) runCombatFlow({ get, set, target: c, caster: c, label: refLabel(CATEGORY_BY_SOURCE_KIND[source.kind], { id: source.id }, undefined, get().catalogue), opsCtx }, flow);
   journaliser(get, set, [], undefined, { extra: drainPendingLog(get, set) });
 }
 
 /** L'éboulement autour de `auteur`, seul sous les pierres en route. LSS 38 l.100 ; LSS 35 l.65 */
 function ebouler(get: Get, set: Set, auteur: Combatant, regle: string, { eboulement: { rayonM, flow } }: Integrite): void {
   const { battle, scene } = get();
-  const voisins = battle && auteur.pos ? combatantsWithinRadius(scene, auteur.pos, porteeEnCases(rayonM, echelleDe(scene)), presents(get())) : [auteur];
-  jouerSurChacun(get, set, voisins, flow, regle);
+  const voisins = battle && auteur.pos ? combatantsWithinRadius(scene, auteur.pos, auteur.altitude, porteeEnCases(rayonM, echelleDe(scene)), presents(get())) : [auteur];
+  jouerSurChacun(get, set, voisins, flow, { kind: 'regle', id: regle });
+}
+
+/** `id` peut-il payer un Point de Destin : il en a, et un siège le tient. LSS 38 l.106 ; EER 014 l.109 */
+export const peutPayerDuDestin = (get: Get, id: string): boolean => (presents(get()).find((c) => c.id === id)?.fate ?? 0) > 0 && surfaceDuChoix(get, id);
+
+/** Offre à `actorId` un Point de Destin contre ce que dit `label`, qu'il refuse par défaut. LSS 38 l.106 ; EER 014 l.109 */
+export function offrirLeDestin(get: Get, set: Set, spec: Pick<Parameters<typeof choiceStep>[0], 'kind' | 'actorId' | 'label' | 'stake' | 'stakeRule' | 'meta'>): void {
+  const { options } = offreDesOptions(ouiOuNon(undefined).map((option) => ({ option })), get().catalogue);
+  pushStep(set, (index) => choiceStep({ ...spec, id: `${spec.kind}-${index}`, icon: 'journal/chute', options, defaultChoice: 'non' }), ancreDuDeclencheur);
+}
+
+/** Le Point de Destin que `hero` paie à l'étape `step` acceptée : son fait dans `a`, et sa sortie de la bataille pour `raison`.
+ *  LSS 38 l.106 ; EER 014 l.109 */
+export function payerLeDestin(get: Get, step: CascadeStep, hero: Combatant | undefined, raison: RaisonDuRetrait, a: Applique): boolean {
+  const sacrifice = hero && step.chosen === 'oui' ? varierLaReserve(hero, 'fate', -1) : null;
+  if (!hero || !sacrifice) return false;
+  a.push(entreeDeFait(hero, sacrifice, { libelle: garanti(step.label, step.id, 'offre du Destin') }));
+  if (get().battle) sortirDeLaRencontre(hero, raison, null, a, get().catalogue);
+  return true;
 }
 
 /** Offre à chacun de `restants` qui a du Destin et un siège de fuir l'effondrement, l'un après l'autre, puis fait tomber le
  *  plafond sur ceux qui n'ont pas fui (hors `epargnes`). LSS 38 l.106 */
 function offrirLaFuite(get: Get, set: Set, regle: string, restants: readonly string[], epargnes: readonly string[]): void {
-  const rang = restants.findIndex((id) => (presents(get()).find((c) => c.id === id)?.fate ?? 0) > 0 && surfaceDuChoix(get, id));
+  const rang = restants.findIndex((id) => peutPayerDuDestin(get, id));
   if (rang < 0) { effondrer(get, set, regle, epargnes); return; }
-  const { options } = offreDesOptions(ouiOuNon(undefined).map((option) => ({ option })), get().catalogue);
-  pushStep(set, (index) => choiceStep({
-    id: `${FUITE}-${index}`, kind: FUITE, icon: 'journal/chute', actorId: restants[rang], label: t('integrite.fuite'), options, defaultChoice: 'non',
+  offrirLeDestin(get, set, {
+    kind: FUITE, actorId: restants[rang], label: t('integrite.fuite'),
     stakeRule: { category: 'regles', id: regle }, meta: { regleDuLieu: regle, restants: restants.slice(rang + 1), epargnes: [...epargnes] },
-  }), ancreDuDeclencheur);
+  });
 }
 
 const integriteDe = (regle: string, cat: Catalogue): Integrite => garanti(entreeDe('regles', regle, cat)?.integrite, regle, 'Intégrité de la règle');
@@ -166,7 +186,7 @@ function effondrer(get: Get, set: Set, regle: string, epargnes: readonly string[
   if (!victimes.length) { if (get().battle) checkBattleOver(get, set); return; }
   const fragile = lieuFragile(get(), victimes[0].id);
   if (fragile) ecrireLeLieu(set, fragile, { effondre: true });
-  jouerSurChacun(get, set, victimes, integriteDe(regle, get().catalogue).effondrement.flow, regle);
+  jouerSurChacun(get, set, victimes, integriteDe(regle, get().catalogue).effondrement.flow, { kind: 'regle', id: regle });
   pushStep(set, (index) => displayStep({
     id: `${CHUTE}-${index}`, kind: CHUTE, worldOwner: true, icon: 'journal/chute', label: t('integrite.chute'), meta: { regleDuLieu: regle, ensevelis: victimes.map((c) => c.id) },
   }), ancreDuDeclencheur);
@@ -265,12 +285,8 @@ export const TABLES = {
     [FUITE]: (get, set, step, hero) => {
       const { regleDuLieu, restants, epargnes } = garanti(step.meta, step.id, 'effondrement en cours');
       const applique: Applique = [];
-      const sacrifice = hero && step.chosen === 'oui' ? varierLaReserve(hero, 'fate', -1) : null;
-      if (hero && sacrifice) {
-        applique.push(entreeDeFait(hero, sacrifice, { libelle: t('integrite.fuite') }));
-        if (get().battle) sortirDeLaRencontre(hero, 'destin', null, applique, get().catalogue);
-      }
-      offrirLaFuite(get, set, garanti(regleDuLieu, step.id, 'règle du lieu'), restants ?? [], [...(epargnes ?? []), ...(sacrifice && hero ? [hero.id] : [])]);
+      const sauf = payerLeDestin(get, step, hero, 'destin', applique);
+      offrirLaFuite(get, set, garanti(regleDuLieu, step.id, 'règle du lieu'), restants ?? [], [...(epargnes ?? []), ...(sauf && hero ? [hero.id] : [])]);
       return { applique };
     },
     /** LSS 38 l.104 */

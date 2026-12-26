@@ -27,6 +27,7 @@ import type { BattleState } from './etat';
 import { emptyScene } from './monde/scene';
 import type { CascadeStep } from './pendings';
 import { tablesPosees } from './tablesPosees';
+import { PASSE } from './laissezPasser.testkit';
 
 interface Champ { banc: Banc; h: Combatant; a: Combatant; b: Combatant }
 interface Cas { nom: string; kind: string; heros?: Partial<Combatant>; jouer: (c: Champ) => void }
@@ -114,7 +115,7 @@ describe('un choix de combat selon la cadence (#7854)', () => {
     const { banc, h, a } = champ(cadence);
     setGrapple(h, a);
     imposerLesD100(99, 5);
-    startGrapple(banc.getState, banc.setState, h, a);
+    startGrapple(banc.getState, banc.setState, PASSE, h, a);
     const oppositions = () => banc.getState().battle!.log.flatMap((l) => (l.entree.sorte === 'opposition' ? [l.entree.vainqueur] : []));
     if (cadence === 'rapide') { attend(banc, 'issueDEmpoignade'); return; }
     banc.jusquA((x) => !x.pendingCascade);

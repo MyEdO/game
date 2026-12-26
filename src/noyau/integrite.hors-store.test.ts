@@ -23,6 +23,7 @@ import type { Combatant, Weapon } from '../engine/types';
 import { fixtureText } from '../i18n/fixtureText';
 import type { EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import type { ActeDeRisque } from '../data/schemas/grammaire/valeurs';
+import { PASSE } from './laissezPasser.testkit';
 
 const source = { book: 'livre-de-base', page: 1 };
 const A_TERRE = 'a-terre';
@@ -146,7 +147,7 @@ describe('les gestes du combat qui risquent le lieu (LSS 38 l.106-114)', () => {
     des(d100, 50, 50, 50, 90);
     const { weapon, res } = resolveAttack(c.banc.getState, c.de('a'), c.de('d'), arme)!;
     des(90);
-    applyAttackResult(c.banc.getState, c.banc.setState, c.de('a'), c.de('d'), weapon, res);
+    applyAttackResult(c.banc.getState, c.banc.setState, c.de('a'), c.de('d'), weapon, res, { suite: { passe: PASSE } });
     return c;
   };
   it('l’attaque ordinaire ne risque rien ; sa Maladresse, si', () => {

@@ -340,6 +340,7 @@ describe('aPorteeDe — la portée d’un geste d’exploration, étage COMPRIS'
     expect(aPorteeDe(null, { x: 4, y: 4 }, coffre({ x: 3, y: 3 })), 'diagonale : le 8-voisinage compte').toBe(true);
     expect(aPorteeDe(null, { x: 4, y: 4 }, coffre({ x: 4, y: 4 })), 'sous les pieds').toBe(true);
     expect(aPorteeDe(null, { x: 4, y: 4 }, coffre({ x: 4, y: 2 })), 'deux cases : le clic marche, il ne joue pas').toBe(false);
+    expect([0, 60].map((altitude) => aPorteeDe(null, { x: 4, y: 4, altitude }, coffre({ x: 4, y: 3 }))), 'en vol, la chose est au sol (LDB 85 l.437)').toEqual([true, false]);
   });
 
   it('l’ÉTAGE fait partie de la portée : superposé n’est pas adjacent', () => {

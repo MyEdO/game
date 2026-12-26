@@ -10,10 +10,11 @@ import {
   DESIGNATIONS, VERBE_DE_CHOIX, VERBE_DE_REGLAGE, cleDuGeste, argsAvecIntentionLocale, etatDeLaBarre, fenetreDuJeu, nomEnVue, porteurParId,
   quiTientLaMain, siegeDe, type Intention, type Jeu, type Offre, type Partie, type ResultatDeLAppel,
 } from '../noyau/index';
+import { garanti } from '../lib/garanti';
 import { estObjet } from '../lib/objet.mjs';
 import { lireALaForme, signature, type Designes, type Forme, type ParametreDeVerbe } from './formes';
 import { ErreurDeGeste, valider } from './partie';
-import { offresDeLaBarreOuverte } from './projection';
+import { offresDuTour } from './projection';
 import { t } from '../i18n';
 import { CHOIX, FORMES, REGLAGES, VERBES } from './verbes.generated';
 
@@ -117,12 +118,14 @@ export function gesteDuVerbe(etat: Jeu, v: { type: unknown; args?: unknown; sieg
   return { ...geste, args: argumentsDuVerbe(etat, geste.type, geste.args, parametresDeLAppel(geste.type, geste.args, parametres)) };
 }
 
-/** Les offres de l'actif (`offresDeLActif`), ou l'erreur de règle qui dit pourquoi la barre n'est pas ouverte
+/** Les offres de l'actif (`offresDuTour`), ou l'erreur de règle qui dit pourquoi la barre n'est pas ouverte
  *  (`etatDeLaBarre`, le verdict que lit aussi la console). */
 export function offresDeLaBarre(etat: Jeu & { readonly catalogue?: Catalogue }, pistes: PistesDeLecture): Offre[] {
+  const offres = offresDuTour(etat);
+  if (offres) return offres;
   const barre = etatDeLaBarre(etat);
-  if (barre.forme !== 'ouverte') throw new ErreurDeGeste('regle', t('hote.refus.aucuneOffre', { raison: humanizeRefus(barre.raison, catalogueDu(etat)), pistes: pistes.vue }));
-  return offresDeLaBarreOuverte(etat, barre);
+  const raison = barre.forme === 'ouverte' ? undefined : barre.raison;
+  throw new ErreurDeGeste('regle', t('hote.refus.aucuneOffre', { raison: humanizeRefus(garanti(raison, barre.forme, 'raison de la barre sans offre'), catalogueDu(etat)), pistes: pistes.vue }));
 }
 
 /** L'intention d'un geste, son verbe contrôlé contre `VERBES` (`gesteDuVerbe`). Un verbe joué au nom d'un siège joint le

@@ -81,7 +81,7 @@ export function poserLesGrappins(grappins: EncounterDef['grappins'], scene: Scen
       const z = lanceur.pos!.z ?? 0;
       const pont = casesDe(cases, g.cible.id).filter((p) => p.z === z)
         .sort((a, b) => distance(a) - distance(b) || a.y - b.y || a.x - b.x);
-      const tenues = casesTenues([...combatants, ...cordes], () => true);
+      const tenues = casesTenues([...combatants, ...cordes], lanceur.altitude, () => true);
       const debout = pont.length ? tientDebout(scene, pont[0], tenues, cat) : () => false;
       const atteinte = (p: Required<Pt>) => plafondDe(scene, p, cat) === Infinity && !lineOfSightCover(scene, lanceur.pos!, p, [], undefined, cat).blocked;
       const ou = pont.find((p) => !tenues.has(tileKey(p.x, p.y, z)) && debout(p.x, p.y) && atteinte(p));

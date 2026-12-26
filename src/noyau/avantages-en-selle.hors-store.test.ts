@@ -20,6 +20,7 @@ import { TABLES } from './combat/roundHooks';
 import { reglerLaPartie } from './reglesDeLaPartie.testkit';
 import { seedBattleRng } from './battleRng';
 import { sourceDeLaGraine } from './rollSeam';
+import { PASSE } from './laissezPasser.testkit';
 
 const COEURS: [string, () => Catalogue][] = [['4e', () => catalogueDuBanc()], ['5e', catalogueDuJeu5e]];
 const EPEE = { label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [], hands: 1, hand: 'main' } as unknown as Weapon;
@@ -63,7 +64,7 @@ describe.each(COEURS)('L’Avantage en selle, au cœur %s (AA 09 l.56-59)', (coe
   const subit = (cible: Combatant) => applyAttackResult(banc.getState, banc.setState, ennemi, cible, EPEE, {
     hit: true, attackerRoll: 21, netSL: 2, critical: false, advantageTo: 'attaquant', defenderDefeated: false, woundsLost: 2, damage: 2 + bonus(effectiveChar(cible, 'endurance', cat)), location: 'corps',
     issue: { id: 'touche' }, attackerDetail: { roll: 21, target: 50, success: true, sl: 2 },
-  } as unknown as AttackResult);
+  } as unknown as AttackResult, { suite: { passe: PASSE } });
 
   beforeEach(() => {
     cat = catalogue();

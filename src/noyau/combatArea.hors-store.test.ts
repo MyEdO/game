@@ -3,8 +3,11 @@ import { composer } from '../data/schemas/catalogue/catalogue';
 import { AUX_ARMES_DE_TEST, REGLES_DES_FLUX } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { makeRNG } from '../engine/dice';
 import { qualiteDeFixture } from '../engine/bouclierDuCrb.testkit';
-import { hasCondition } from '../engine/conditions';
-import { battleAreaTargets } from './combatFlow';
+import { hasCondition, isOutOfAction } from '../engine/conditions';
+import { applyAttackResult, battleAreaTargets, jouerLesTirsDeBordee } from './combatFlow';
+import { draineEtapes } from './cascade.testkit';
+import type { AttackResult } from '../engine/combat';
+import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import { elanFixe } from '../engine/elan.testkit';
 import { deFixe, desEnSuite } from '../engine/dice.testkit';
 import { rollTest } from '../engine/tests';
@@ -20,6 +23,7 @@ import { campOf } from '../engine/relations';
 import { nomDe } from '../engine/nom';
 import type { TriggeredEffect } from '../engine/flowCore';
 import { blessuresSurLeProfil, blessuresDeBase, FICHE_DE_TEST } from '../engine/combattantDeTest.testkit';
+import { PASSE } from './laissezPasser.testkit';
 
 const EXPLOSION = 'explosion-de-test';
 const TIR_DE_ZONE = 'tir-de-zone-de-test';
@@ -70,7 +74,7 @@ function mountBattle(combatants: Combatant[], metresPerTile = 2) {
 }
 
 const mkHit = (attacker: Combatant, primaryTarget: Combatant, weapon: Weapon, damage: number, distanceTiles: number): AreaHit =>
-  ({ attacker, primaryTarget, weapon, damage, jet: { roll: 31, critical: false }, location: 'corps', distanceTiles });
+  ({ passe: PASSE, attacker, primaryTarget, weapon, damage, jet: { roll: 31, critical: false }, location: 'corps', distanceTiles });
 
 describe('le catalogue de la partie sur un banc 4e (LDB 62 l.254 ; CRB 038 l.96-98)', () => {
   it.each([false, true])('à zéro exact le figurant secondaire subit la Mort Subite du CRB, décès choisi %s', (deces) => {
@@ -140,7 +144,7 @@ describe('resolveWeaponArea — Tir de zone (bandes RAW)', () => {
     expect(50 - sec.wounds.current).toBe(attendu);
   });
 
-  it('Courte-Longue → seules les créatures VISIBLES du tireur sont prises (AA 08 l.93 ; MDG 12 l.471)', () => {
+  it('Courte-Longue → seules les créatures VISIBLES du tireur sont prises (AA 08 l.93 ; MDG 12 l.473)', () => {
     const atk = shooter('tireur', 0, 10);
     const tgt = foe('cible', 10, 10);
     const vu = foe('vu', 10, 8); // 2 cases de la cible, ligne dégagée
@@ -282,6 +286,38 @@ describe('resolveWeaponArea — cible NAVIRE → équipage exposé (Éclats-like
 });
 
 // ── Non-régression : munition simple → aucune cible secondaire ─────────────────────────────────────────────
+describe('l’aire d’un tir qui abat sa cible (LDB 62 l.254 ; AA 08 l.93)', () => {
+  const touche = (o: Partial<AttackResult> = {}): AttackResult =>
+    ({ hit: true, attackerRoll: 31, netSL: 1, location: 'corps', damage: 12, woundsLost: 9, critical: false, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST, ...o });
+  /** Le tireur, sa cible à une Blessure de la fin, un voisin à une case d'elle et un combattant hors de l'aire. */
+  function devantLaCible() {
+    const [atk, cible, voisin, loin] = [shooter(), foe('cible', 10, 0, 1), foe('voisin', 11, 0), foe('loin', 20, 0)];
+    cible.porteurDeFiche = FICHE_DE_TEST;
+    return { atk, cible, voisin, loin, ...mountBattle([atk, cible, voisin, loin]) };
+  }
+
+  it.each([
+    ['Explosion, la cible à 0 Blessure', EXPLOSION, {}], ['Tir de zone, la cible à 0 Blessure', TIR_DE_ZONE, {}], ['Explosion, la cible tuée d’office (CRB 036 l.185)', EXPLOSION, { autoKill: true }],
+  ] as const)('%s : le voisin est frappé, au-delà du rayon personne', (_nom, id, o) => {
+    const { get, set, atk, cible, voisin, loin } = devantLaCible();
+    applyAttackResult(get, set, atk, cible, rangedWeapon([{ id, value: 3 }]), touche(o), { suite: { passe: PASSE } });
+    draineEtapes(get, 20);
+    expect([isOutOfAction(cible, get().catalogue), voisin.wounds.current, loin.wounds.current]).toEqual([true, 11, 20]);
+  });
+
+  it('la bordée : la pièce qui tire après la chute de la cible frappe encore son aire (MDG 14 l.128)', () => {
+    const { get, set, atk, cible, voisin } = devantLaCible();
+    const jet = { piece: true, label: 'Tir de batterie', base: 0, modifier: 0, target: 0, roll: 31, sl: 1, success: true } as never;
+    const tir = { tireurId: atk.id, weapon: rangedWeapon([{ id: EXPLOSION, value: 3 }], 60, 8), jet };
+    jouerLesTirsDeBordee(get, set, { passe: PASSE, targetId: cible.id, actedAvant: false, tirs: [tir] });
+    draineEtapes(get, 20);
+    const apresUne = 20 - voisin.wounds.current;
+    expect([isOutOfAction(cible, get().catalogue), apresUne > 0]).toEqual([true, true]);
+    jouerLesTirsDeBordee(get, set, { passe: PASSE, targetId: cible.id, actedAvant: false, tirs: [tir] });
+    expect(20 - voisin.wounds.current).toBe(2 * apresUne);
+  });
+});
+
 describe('resolveWeaponArea — munition SANS atout d’aire', () => {
   it('aucune ligne, aucune cible secondaire affectée', () => {
     const atk = shooter('tireur', 0, 0);

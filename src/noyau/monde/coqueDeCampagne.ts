@@ -1,5 +1,7 @@
-import type { CombatantEnVoie } from '../../engine/vehicle';
+import { postesDeLaCoque, type CombatantEnVoie } from '../../engine/vehicle';
 import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
+import type { Id } from '../../data/schemas/grammaire/ref';
+import type { QuantitesDeVivres } from '../../engine/provisions';
 import type { CampaignVessel } from '../etat';
 import type { SceneEntity } from './scene';
 import { hydratePoste } from '../../engine/items';
@@ -25,6 +27,7 @@ export function lierLaCoqueDeCampagne(coque: CombattantDeRencontreOuTrajet, vess
   const uid = uidDeCampagnePourLaCoque(coque.creatureId, vessel);
   if (uid === undefined) return false;
   coque.navireDeCampagneUid = uid;
+  coque.materielUse = vessel.materielUse;
   return true;
 }
 
@@ -60,4 +63,44 @@ export function rendreLesPieces(coque: Combatant, vessel: CampaignVessel, postes
     return { item: poste ? item : { ...item, destroyed: true }, ...(ammo ? { ammo } : {}), ...(ammoUid ? { ammoUid } : {}) };
   });
   return [...(vessel.pieces ?? []).filter((p) => !uids.includes(p.item.uid)), ...rendues];
+}
+
+/** Les pièces de `vessel` face à l'armement de sa fiche : ce que l'achat `achats` y remet, chaque pièce détruite à sa place,
+ *  coffre vide, puis chaque munition à un coffre, et ce qui s'achète, `achats` compris. PUR. MDG 12 l.412-426 */
+export function regarnirLesPieces(
+  vessel: Pick<CampaignVessel, 'uid' | 'vehicleId' | 'pieces'>, achats: QuantitesDeVivres, cat: Catalogue,
+): { pieces: CampaignVessel['pieces']; perdues: Map<Id<'engin'>, number>; munitions: Map<Id<'trapping'>, number> } {
+  const perdues = new Map<Id<'engin'>, number>(), munitions = new Map<Id<'trapping'>, number>();
+  const serie = postesDeLaCoque(undefined, entreeDe('vehicles', vessel.vehicleId, cat)) ?? [];
+  const uids = uidsDesPieces(vessel, serie);
+  const reste = new Map<string, number>(Object.entries(achats));
+  const prendre = (id: string, voulu: number): number => {
+    const pris = Math.min(voulu, reste.get(id) ?? 0);
+    reste.set(id, (reste.get(id) ?? 0) - pris);
+    return pris;
+  };
+  const pieces = vessel.pieces?.map((piece) => {
+    const rang = uids.indexOf(piece.item.uid);
+    if (rang < 0) return piece;
+    const { item: neuve, ammo: plein = [] } = hydratePoste(serie[rang], uids[rang], cat);
+    let garnie = piece;
+    if (piece.item.destroyed) {
+      const id = serie[rang].engin.id as Id<'engin'>;
+      perdues.set(id, (perdues.get(id) ?? 0) + 1);
+      if (!prendre(id, 1)) return piece;
+      garnie = { item: neuve, ammo: [] };
+    }
+    for (const munition of plein) {
+      const id = munition.trappingId as Id<'trapping'>;
+      const coffre = garnie.ammo ?? [];
+      const vide = Math.max(0, (munition.qty ?? 0) - coffre.reduce((n, m) => n + (m.trappingId === id ? m.qty ?? 0 : 0), 0));
+      munitions.set(id, (munitions.get(id) ?? 0) + vide);
+      const pris = prendre(id, vide);
+      if (!pris) continue;
+      const pile = coffre.find((m) => m.uid === munition.uid);
+      garnie = { ...garnie, ammo: [...coffre.filter((m) => m !== pile), { ...(pile ?? munition), qty: (pile?.qty ?? 0) + pris }] };
+    }
+    return garnie;
+  });
+  return { pieces, perdues, munitions };
 }

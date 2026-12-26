@@ -64,7 +64,7 @@ describe('specs curées — résolution', () => {
 });
 
 describe('registre — couverture', () => {
-  it('les Bénédictions du registre sont exactement celles des cultes (LDB 41 l.5)', () => {
+  it('les Bénédictions du registre sont exactement celles des cultes (LDB 41 l.5 ; ADE3 53 l.13)', () => {
     const beni = spells.filter((s) => s.ecole === 'Béni').map((s) => s.id);
     expect(beni.length).toBeGreaterThan(0);
     expect(new Set(beni)).toEqual(new Set(gods.flatMap((g) => g.blessings)));

@@ -1,0 +1,61 @@
+{
+  "schema": 3,
+  "categorie": "decor",
+  "cle": {
+    "prop": "statue-de-saint-arnold"
+  },
+  "liaison": {
+    "mode": "rigide"
+  },
+  "surfaces": [
+    {
+      "nom": "metal",
+      "palette": "corps",
+      "matiere": "prop--bronze-antique"
+    },
+    {
+      "nom": "clair",
+      "palette": "metal",
+      "matiere": "prop--bronze-poli"
+    },
+    {
+      "nom": "ombre",
+      "palette": "corps",
+      "matiere": "prop--drap-terne"
+    },
+    {
+      "nom": "or",
+      "palette": "metal2",
+      "matiere": "prop--or-fin"
+    },
+    {
+      "nom": "laiton",
+      "palette": "metal2",
+      "matiere": "prop--bronze-patine"
+    },
+    {
+      "nom": "blonde",
+      "palette": "corps",
+      "matiere": "prop--gres-blond"
+    },
+    {
+      "nom": "noircie",
+      "palette": "corps",
+      "matiere": "prop--pierre-atre"
+    },
+    {
+      "nom": "cire",
+      "palette": "vet2",
+      "matiere": "prop--cire"
+    },
+    {
+      "nom": "flamme",
+      "palette": "accent",
+      "matiere": "prop--braises"
+    }
+  ],
+  "glb": {
+    "sha256": "511a89a54c1eddc4bf57cb2965d0fbff2e3add8247e984b7bea9d6d935d19718",
+    "octets": 1164212
+  }
+}

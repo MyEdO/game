@@ -326,16 +326,16 @@ Utilisez les statistiques présentées aux pages 16-18 pour la Gravin et sa suit
 
 ### **La Comtesse et sa suite**
 
-**La Grande Comtesse** La Grande Comtesse de Nuln, connue sous le nom de « Comtesse », est une amie d'enfance de l'Empereur, et on prétend souvent qu'elle a utilisé cette relation pour garantir son ascension au pouvoir. Connue pour ses fêtes décadentes, son style scandaleux et ses nombreuses romances, elle a la réputation d'être la femme la plus puissante, et la plus à la mode, de l'Empire, ainsi que la plus belle et la plus qualifiée. Des rumeurs
+**La Grande Comtesse**
 
-culture et les divertissements extravagants, qui donnent le ton à Nuln. En tant que Comtesse électrice, elle possède un Croc runique, l'une de ces épées magiques offertes, il y a bien longtemps, à l'Empire. Mais elle la porte rarement hors des occasions officielles, préférant la
-
-conserver bien protégée dans son
-
-amour pour la musique, la
+La Grande Comtesse de Nuln, connue sous le nom de « Comtesse », est une amie d'enfance de l'Empereur, et on prétend souvent qu'elle a utilisé cette relation pour garantir son ascension au pouvoir. Connue pour ses fêtes décadentes, son style scandaleux et ses nombreuses romances, elle a la réputation d'être la femme la plus puissante, et la plus à la mode, de l'Empire, ainsi que la plus belle et la plus qualifiée. Des rumeurs sur son tempérament impétueux, sa nature capricieuse, et son mépris pour la politique la suivent partout, partagés principalement par ceux qui jalousent son emprise incontestable sur Nuln. Des gens de tous les rangs l'imitent pour obtenir des faveurs ou pour lui ressembler, par des choix vestimentaires, aussi excentriques soient-ils, un doux parler avec un accent distingué et légèrement animé, un amour pour la musique, la culture et les divertissements extravagants, qui donnent le ton à Nuln. En tant que Comtesse électrice, elle possède un Croc runique, l'une de ces épées magiques offertes, il y a bien longtemps, à l'Empire. Mais elle la porte rarement hors des occasions officielles, préférant la conserver bien protégée dans son armurerie royale.
 
 
-V
+
+
+
+#### EMMANUELLE VON LIEBWITZ - COMTESSE ÉLECTRICE (OR 15)
+
 
 | M | CC | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |
 |---|----|----|----|----|----|----|-----|-----|----|-----|----|

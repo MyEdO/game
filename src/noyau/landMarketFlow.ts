@@ -90,7 +90,7 @@ import {
   wineEvalDifficulty,
   wineEvalReveal,
   gossipRule,
-  type TradeRumour,
+  type RumeurDePrix,
   tradeRumourMult,
   type QualiteSecreteDuVin,
 } from '../engine/landCargo';
@@ -114,7 +114,8 @@ import { bulkCarriers, faitsDeCargaison, lotDeCargaison, persistCarriersCargo, p
 import type { IdDeCargaison, IdDeCompagnie, IdDePorteurDeCargaison } from './designations';
 
 import { refuserGeste } from './refusVisible';
-import { entendreUneRumeur } from './rumeursDeCommerce';
+import { rumeursDePrix } from './rumeurs';
+import { entendreUneRumeurDePrix } from './rumeursDeCommerce';
 import type { Jeu } from './etat';
 import { avecSigne } from '../lib/avecSigne';
 import type { TermesDuNegoce } from '../engine/bargain';
@@ -152,7 +153,7 @@ export interface LandOffer {
 
 /** État MARCHÉ TERRESTRE ouvert (généré une fois à l'arrivée — les d100 de disponibilité ne se re-tirent pas
  *  par rendu, comme l'écran Port). La rumeur commerciale n'est PAS ici : elle vit sur le board persistant
- *  `store.tradeRumours` (MSRC 13 l.180 : elle vise un AUTRE Lieu), relue au carnet (`carnetEnVue`). */
+ *  `store.rumeurs` (MSRC 13 l.180 : elle vise un AUTRE Lieu), relue au carnet (`carnetEnVue`). */
 export interface LandMarketState {
   /** La compagnie qui s'y tient ; absente : celle du groupe. MyEdO/game#7625 */
   compagnie?: IdDeCompagnie;
@@ -285,8 +286,8 @@ export function chercherLaContrebande(get: Get, set: Set): void {
 }
 
 /** La rumeur du milieu que la compagnie du groupe a entendue et qui offre une cargaison à la halle `st`. Salzenmund 71 l.98-113 */
-const rumeurDOffre = (s: Jeu, st: LandMarketState): TradeRumour | undefined =>
-  s.tradeRumours.find((r) => r.table === 'contrebande.json' && r.sens === 'offre' && r.porteur === s.compagnieDuGroupe && r.placeId === st.placeId);
+const rumeurDOffre = (s: Jeu, st: LandMarketState): RumeurDePrix | undefined =>
+  rumeursDePrix(s).find((r) => r.table === 'contrebande.json' && r.sens === 'offre' && r.porteur === s.compagnieDuGroupe && r.placeId === st.placeId);
 
 /** Le statut `id` du générateur de contrebande. Salzenmund 71 l.71-81 */
 const statutDeContrebande = (id: string, cat: Catalogue) =>
@@ -336,7 +337,7 @@ function apresLeMilieu(get: Get, set: Set): void {
   const st = s.landMarket;
   if (!st) return;
   const servie = rumeurDOffre(s, st);
-  if (servie) set({ tradeRumours: s.tradeRumours.filter((r) => r !== servie) });
+  if (servie) set({ rumeurs: s.rumeurs.filter((r) => r !== servie) });
   openPartyTest(get, set, {
     skill: RAGOT, sansSoutien: true,
     actionLabel: t('lm.rumeurDuMilieu'),
@@ -618,8 +619,8 @@ const illiciteALaHalle = (st: LandMarketState, lot: CargoLot, cat: Catalogue): b
 
 /** La rumeur du milieu dont le lot illicite `lot` trouve l'acheteur à la halle `st` ; `undefined` : il se cherche. PUR.
  *  Salzenmund 71 l.55, l.98-113 */
-const acheteurConnu = (s: Jeu, st: LandMarketState, lot: CargoLot, cat: Catalogue): TradeRumour | undefined =>
-  (illiciteALaHalle(st, lot, cat) ? s.tradeRumours.find((r) => tradeRumourApplies(r, vueDuMarche(s).compagnieDuGroupe, st.placeId, lot.cargoId, 'contrebande.json')) : undefined);
+const acheteurConnu = (s: Jeu, st: LandMarketState, lot: CargoLot, cat: Catalogue): RumeurDePrix | undefined =>
+  (illiciteALaHalle(st, lot, cat) ? rumeursDePrix(s).find((r) => tradeRumourApplies(r, vueDuMarche(s).compagnieDuGroupe, st.placeId, lot.cargoId, 'contrebande.json')) : undefined);
 
 /** La cible du d100 qui cherche l'acheteur du lot `lot` à la halle `st`. PUR. MSRC 13 l.146 ; Salzenmund 71 l.57 */
 const cibleDeLAcheteur = (st: LandMarketState, lot: CargoLot, cat: Catalogue): number =>
@@ -667,7 +668,7 @@ function termesDeVenteALaHalle(s: Jeu, st: LandMarketState, v: VenteALaHalle, lo
   const illicite = illiciteALaHalle(st, lot, cat);
   const connu = acheteurConnu(s, st, lot, cat);
   const base = lot.basePriceGold * facteur;
-  const offre = !illicite ? base * (sellOfferPct(st.market, cat) / 100) * tradeRumourMult(s.tradeRumours, vueDuMarche(s).compagnieDuGroupe, st.placeId, lot.cargoId)
+  const offre = !illicite ? base * (sellOfferPct(st.market, cat) / 100) * tradeRumourMult(rumeursDePrix(s), vueDuMarche(s).compagnieDuGroupe, st.placeId, lot.cargoId)
     : connu ? base * connu.mult : lot.achat?.prixGold ?? base;
   const prixAu: PrixAu = (pct) => fromBrass(Math.max(0, Math.round(v.sellEnc * offre * (1 + pct / 100) * PA_PER_CO)));
   return { prixAu, refus, termes: illicite ? cat['contrebande.json'].marchandage.vente : undefined };
@@ -688,7 +689,7 @@ function negoceDeVenteALaHalle(s: Jeu, step: CascadeStep, cat: Catalogue): { iss
 /** Le dénouement de la VENTE au Marchandage `issue`, lu sur l'état : le lot relu, ses termes (`termesDeVenteALaHalle`).
  *  SOURCE UNIQUE de l'étape de conclusion, qui l'affiche, et de son application. Le prix fait par le Marchandage est un
  *  fait de son étape (`appliqueDuMarchandageDeVente`). PUR. */
-function decisionDeVenteALaHalle(s: Jeu, v: VenteALaHalle, issue: IssueConclue, cat: Catalogue): DecisionDuNegoce<{ porteur: CargoCarrier; lot: CargoLot; prix: Money; credits: Record<string, Money>; connu: TradeRumour | undefined }> {
+function decisionDeVenteALaHalle(s: Jeu, v: VenteALaHalle, issue: IssueConclue, cat: Catalogue): DecisionDuNegoce<{ porteur: CargoCarrier; lot: CargoLot; prix: Money; credits: Record<string, Money>; connu: RumeurDePrix | undefined }> {
   const st = s.landMarket;
   const tenu = lotDeCargaison(vueDuMarche(s), v.lotId, cat);
   if (!st || !tenu) return refusDuNegoce([]);
@@ -715,7 +716,7 @@ function conclureLaVenteALaHalle(get: Get, set: Set, v: VenteALaHalle, issue: Is
   const newCargo = v.sellEnc >= lot.enc ? lots.filter((l) => l.uid !== v.lotId) : lots.map((l) => l.uid === v.lotId ? { ...l, enc: l.enc - v.sellEnc } : l);
   distributeCredit(get, set, d.prix, d.credits);
   set(persistCarriersCargo(get(), [{ carrierId: porteur.id, cargo: newCargo }]));
-  if (connu) set({ tradeRumours: get().tradeRumours.filter((r) => r !== connu) });
+  if (connu) set({ rumeurs: get().rumeurs.filter((r) => r !== connu) });
   return d.applique;
 }
 
@@ -892,7 +893,7 @@ export const TABLES = {
   appliers: {
     [LAND_GOSSIP_KIND]: (get, set, step, hero) => {
       if (!step.result?.success || !hero) return {};
-      return { applique: entendreUneRumeur(get, set, { auteur: hero, porteur: vueDuMarche(get()).compagnieDuGroupe }, garanti(step.meta?.lieu, step.id, 'Lieu de la rumeur commerciale')) };
+      return { applique: entendreUneRumeurDePrix(get, set, { auteur: hero, porteur: vueDuMarche(get()).compagnieDuGroupe }, garanti(step.meta?.lieu, step.id, 'Lieu de la rumeur commerciale')) };
     },
     [MILIEU_SEARCH_KIND]: (get, set, step) => {
       if (!step.result) return {};
@@ -904,7 +905,7 @@ export const TABLES = {
     },
     [MILIEU_GOSSIP_KIND]: (get, set, step, hero) => {
       if (!step.result?.success || !hero) return {};
-      return { applique: entendreUneRumeur(get, set, { auteur: hero, porteur: vueDuMarche(get()).compagnieDuGroupe }, garanti(step.meta?.lieu, step.id, 'Lieu de la rumeur du milieu'), 'contrebande.json') };
+      return { applique: entendreUneRumeurDePrix(get, set, { auteur: hero, porteur: vueDuMarche(get()).compagnieDuGroupe }, garanti(step.meta?.lieu, step.id, 'Lieu de la rumeur du milieu'), 'contrebande.json') };
     },
     [LAND_WINE_EVAL_KIND]: (get, set, step, actor) => {
       if (!step.result) return {};

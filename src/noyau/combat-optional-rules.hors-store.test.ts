@@ -18,6 +18,7 @@ import { ligneDe } from '../engine/modLine.testkit';
 import { refDeRegle } from '../engine/reglesChiffrees';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
+import { PASSE } from './laissezPasser.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -112,7 +113,7 @@ describe('combat-deviation-critique — offre de Déviation Critique (LDB 63 l.3
     const e = enemy({});
     const h = hero({ armour: { tete: 0, brasG: 0, brasD: 0, corps: 3, jambeG: 0, jambeD: 0 } });
     setBattle([e, h]);
-    const suspended = applyAttackResult(banc.getState, banc.setState, e, h, critWeapon, critRes());
+    const suspended = applyAttackResult(banc.getState, banc.setState, e, h, critWeapon, critRes(), { suite: { passe: PASSE } });
     expect(suspended).toBe(MAIN_RENDUE);
     const dev = banc.getState().pendingCascade?.participants.find((s) => s.kind === 'deviation');
     expect(dev).toBeTruthy();
@@ -123,7 +124,7 @@ describe('combat-deviation-critique — offre de Déviation Critique (LDB 63 l.3
     const e = enemy({});
     const h = hero({ armour: { tete: 0, brasG: 0, brasD: 0, corps: 3, jambeG: 0, jambeD: 0 }, criticalWounds: 0 });
     setBattle([e, h]);
-    const suspended = applyAttackResult(banc.getState, banc.setState, e, h, critWeapon, critRes());
+    const suspended = applyAttackResult(banc.getState, banc.setState, e, h, critWeapon, critRes(), { suite: { passe: PASSE } });
     // La sévérité se tire toujours dans SA fenêtre (#1426) ; c'est la DÉCISION qui disparaît : l'étape
     // ne porte AUCUNE voie, donc le Critique est subi tel quel.
     expect(suspended).toBe(MAIN_RENDUE);
@@ -141,7 +142,7 @@ describe('combat-deviation-critique — offre de Déviation Critique (LDB 63 l.3
     const e = enemy({ armour: { tete: 0, brasG: 0, brasD: 0, corps: 3, jambeG: 0, jambeD: 0 }, criticalWounds: 0 });
     const h = hero({});
     setBattle([h, e]);
-    applyAttackResult(banc.getState, banc.setState, h, e, critWeapon, critRes());
+    applyAttackResult(banc.getState, banc.setState, h, e, critWeapon, critRes(), { suite: { passe: PASSE } });
     draineCascade(banc.getState); // aucun siège ne tient l'ennemi : sa table est résolue d'office
     const ee = banc.getState().battle!.combatants.find((c) => c.id === 'e1')!;
     expect(ee.armour.corps).toBe(3);          // PA intacte (pas d'auto-déviation)
@@ -238,7 +239,7 @@ describe('combat-cible-inconsciente — cible Inconsciente (LDB 16 l.113)', () =
       hit: true, attackerRoll: 10, netSL: 5, location: 'tete', damage: 12, woundsLost: 5,
       critical: true, advantageTo: null, defenderDefeated: false, autoKill: true, issue: TOUCHE_DE_TEST,
     };
-    const suspended = applyAttackResult(banc.getState, banc.setState, atk, victim, sword, res);
+    const suspended = applyAttackResult(banc.getState, banc.setState, atk, victim, sword, res, { suite: { passe: PASSE } });
     expect(suspended).toBeUndefined();
     const v = banc.getState().battle!.combatants.find((c) => c.id === 'e1')!;
     expect(v.dead).toBe(true);            // mort par le chemin normal (finalizeHeroDeath)
@@ -254,7 +255,7 @@ describe('combat-cible-inconsciente — cible Inconsciente (LDB 16 l.113)', () =
       hit: true, attackerRoll: 10, netSL: 5, location: 'tete', damage: 12, woundsLost: 5,
       critical: true, advantageTo: null, defenderDefeated: false, autoKill: true, issue: TOUCHE_DE_TEST,
     };
-    const suspended = applyAttackResult(banc.getState, banc.setState, atk, victim, sword, res);
+    const suspended = applyAttackResult(banc.getState, banc.setState, atk, victim, sword, res, { suite: { passe: PASSE } });
     expect(suspended).toBeUndefined();
     const v = banc.getState().battle!.combatants.find((c) => c.id === 'h1')!;
     expect(v.dead).toBeFalsy();                                    // pas de mort sèche

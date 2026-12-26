@@ -27,6 +27,7 @@ import { ciblesDeLaDoubleFrappe, paireDesDeuxArmes } from './combatFlow';
 import type { ItemInstance } from '../engine/types';
 import { issueDuCoupDeTest, TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import type { EntreeDuJournal } from '../engine/journal';
+import { PASSE } from './laissezPasser.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -119,7 +120,7 @@ describe('applyAttackResult : defer de l’Avantage de l’attaquant', () => {
     poserLElan(h, 0);
     const res = { hit: true, attackerRoll: 10, netSL: 2, critical: false, advantageTo: 'attaquant',
       defenderDefeated: false, woundsLost: 0, location: 'corps', issue: TOUCHE_DE_TEST } as unknown as AttackResult;
-    applyAttackResult(banc.getState, banc.setState, h, f1, h.weapons[0], res, { suite: { deferAttackerAdvantage: true } });
+    applyAttackResult(banc.getState, banc.setState, h, f1, h.weapons[0], res, { suite: { passe: PASSE, deferAttackerAdvantage: true } });
     expect(h.advantage).toBe(0);
   });
   it('sans defer → incrémente normalement', () => {
@@ -127,7 +128,7 @@ describe('applyAttackResult : defer de l’Avantage de l’attaquant', () => {
     poserLElan(h, 0);
     const res = { hit: true, attackerRoll: 10, netSL: 2, critical: false, advantageTo: 'attaquant',
       defenderDefeated: false, woundsLost: 0, location: 'corps', issue: TOUCHE_DE_TEST } as unknown as AttackResult;
-    applyAttackResult(banc.getState, banc.setState, h, f1, h.weapons[0], res);
+    applyAttackResult(banc.getState, banc.setState, h, f1, h.weapons[0], res, { suite: { passe: PASSE } });
     expect(h.advantage).toBe(1);
   });
 });
