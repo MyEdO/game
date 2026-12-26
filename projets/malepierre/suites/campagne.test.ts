@@ -196,7 +196,7 @@ describe('la campagne de Mordheim (MyEdO/game#5215)', () => {
 
   it('une bataille rendue au monde paie chaque vivant des deux bandes : la survie, l’antagoniste à qui a mis le chef adverse hors de combat, l’objectif au vainqueur (MyEdO/game#5204)', () => {
     // La première graine, mesurée de 1 à 20, où une bande met le chef de l'autre hors de combat, des morts de chaque côté.
-    const o = monde({ [BANDE]: 'pont', 'clan-eshin': 'pont' }, {}, { graine: 13 });
+    const o = monde({ [BANDE]: 'pont', 'clan-eshin': 'pont' }, {}, { graine: 3 });
     resoudreAuSiege(o);
     const [rencontre] = o.partie.etat().tourDeCampagne!.rencontres;
     if (!('camps' in rencontre)) throw new Error('prémisse : une rencontre de bandes');
