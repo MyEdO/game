@@ -24,7 +24,7 @@
  */
 import { apercoit } from '../../engine/perception';
 import { campOf, effectivelyHostile } from '../../engine/relations';
-import type { Catalogue, EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
+import { entreeDe, type Catalogue, type EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { Combatant, Weapon } from '../../engine/types';
 import { Scene } from './scene';
@@ -105,8 +105,9 @@ import {
   inattaquable,
   canTakeAction,
   conditionGating,
-  pionsQuiBlessent,
   isActionLocked,
+  pionsQuiBlessent,
+  raisonVerrouEtat,
   restrictingConditions,
   COND,
 } from '../../engine/conditions';
@@ -217,7 +218,6 @@ export type EnemyAction =
   | { kind: 'franchir'; vers: Pt; geste: Franchissement['geste']; thenTargetId: string } // geste d'arête du joueur (`franchirLArete`) qui rapproche la route ; l'IA re-décide ensuite
   | { kind: 'saut'; arrivee: Pt; thenTargetId: string } // saut du joueur (`sautsDuTour`) qui rapproche la route ; l'IA re-décide ensuite
   | { kind: 'ouvrirLaPorte'; porte: IdDePorte; thenTargetId: string } // la porte fermée au contact (`actionnerLaPorte`) qui ouvre la route ; l'IA re-décide ensuite
-  | { kind: 'liberation'; state: 'empetre' | 'en-flammes' } // se libérer / se rouler au sol (LDB 16 l.66/84)
   | { kind: 'depenseDeRessource'; resource: 'determination'; via: 'retirerEtat'; id: string } // dépense PROACTIVE de Détermination pour retirer un État verrouillant (Brisé) et se ressaisir (LDB 17 l.57-61)
   | { kind: 'empoignade'; targetId: string; resolution: 'briser' | 'test' } // Empoigné à son tour (LDB 14 l.161) : son Action EST le Test opposé de Force, OU « Briser » (Avantage supérieur) pour regagner sa liberté d'action puis re-décider
   | { kind: 'servirLePoste'; hullId: string; posteUid: string } // « Servir cette pièce » (MDG 12) : devenir chef d'un poste de siège NON servi adjacent (l'arme de siège est octroyée) — Action gratuite, LDB 13 l.106
@@ -384,7 +384,7 @@ export type MemoDesApproches = Map<string, Approche | null>;
 // les primes de position et de contrôle sont calibrées sur cette échelle. Une doctrine porte le jeu de poids
 // COMPLET et, au besoin, un seuil de repli (`retreatBelow`). Elle est SÉLECTIONNÉE par des signaux de la fiche
 // (`pickDoctrine`), jamais par un nom de créature. Elle ne module QUE le scoring discrétionnaire : les gardes
-// forcées (fuite Bestial, Frénésie, Brisé, Territorial, En flammes/Empêtré, filtre Animosité/Haine) restent EN
+// forcées (fuite Bestial, Frénésie, Brisé, Territorial, filtre Animosité/Haine) restent EN
 // AMONT. Le feu concentré passe par le bonus de toucher `outnumberMod` (LDB 14), injecté dans l'espérance de
 // dégâts ; la valeur d'un sort vient de l'évaluateur op-driven (`spellActionValue`/`opValue`,
 // `src/noyau/monde/aiSpellValue.ts`). Les valeurs sont de la latitude d'IA, pas des règles.
@@ -733,7 +733,7 @@ export const chooseEnemyAction = (input: EnemyTurnInput): EnemyAction => decisio
 export interface DecisionDeLIA {
   action: EnemyAction;
   utilite: number;
-  /** Une fuite, une attaque imposée ou une libération forcée : aucun autre geste ne la remplace. */
+  /** Une fuite ou une attaque imposée : aucun autre geste ne la remplace. */
   imposee: boolean;
   /** L'utilité d'un effet de `valeur` Blessures-équivalent sur `cible`, à l'échelle d'`utilite`. */
   peser: (cible: Combatant, valeur: number) => number;
@@ -803,14 +803,10 @@ export function decisionNotee(input: EnemyTurnInput): DecisionDeLIA {
   const structuresDeMelee = meleeDeStructure?.cibles ?? input.structures ?? [];
   if (adversaires.length === 0 && structuresDeMelee.length === 0) return forced({ kind: 'fin' });
   if (!canTakeAction(enemy, cat) && effectiveMovement(enemy) === 0) return forced({ kind: 'fin' }); // ni Action ni Mouvement (Surpris LDB 16 l.135…) → passe la main (gating data-driven, plus de nom en dur)
-  // En flammes (LDB 16 l.84) : un ennemi NON frénétique se roule au sol pour éteindre le feu (1d10/Round
-  // est mortel). Un frénétique ignore le danger et continue d'attaquer (Frénésie, LDB 21 l.33) ; un
-  // immunisé à ses Dégâts n'a rien à éteindre (LDB 85 l.174).
   // Action due à une Prière (LDB 40 l.74) : seules les Prières restent candidates (filtre de l'argmax).
   const priereImposee = prayerForActionBy(enemy) !== null;
   // L'attaque imposée, par la Frénésie ou par un effet, ferme ce que la barre du joueur ferme (`action-libre-hors-frenesie`).
   const frenzied = isFrenzied(enemy) || !!input.cibleImposee;
-  if (pionsQuiBlessent(enemy, 'en-flammes', cat) > 0 && !frenzied && !priereImposee) return imposer({ kind: 'liberation', state: 'en-flammes' });
   const pos = enemy.pos!;
   // Portée de mêlée = Allonge de l'arme (RAW-3, LDB 62 l.163/164) ; 1 case par défaut. Source unique partagée avec le héros et la résolution → symétrie héros/ennemi.
   const mpt = sceneMetresPerTile(scene); // LDB 15 l.12
@@ -1116,21 +1112,19 @@ export function decisionNotee(input: EnemyTurnInput): DecisionDeLIA {
   // Bestial (LDB 85 l.59) : « Si elle perd plus de la moitié de ses Blessures, elle tente de fuir »
   // — sauf Territorial (combat jusqu'à la mort) ou acculée/Engagée (elle reste — Frénésie gérée par
   // le drapeau frenzied de l'appelant).
-  if (bestial && !isTerritorial(enemy.traits) && !frenzied
+  // L'État qu'une Action retire passe avant la fuite. LDB 16 l.66, l.84
+  const aRetirer = !input.sansAction && enemy.conditions.some((e) => entreeDe('etats', e.id, cat)?.recover && pionsQuiBlessent(enemy, e.id, cat) > 0 && !raisonVerrouEtat(e, enemy, cat));
+  if (bestial && !isTerritorial(enemy.traits) && !frenzied && !aRetirer
       && enemy.wounds.current < enemy.wounds.max / 2 && !isEngaged(enemy, input.combatants ?? input.heroes)) return imposer(fleeMove());
 
   // === DOCTRINE TACTIQUE (Lot 5) ===========================================================
   // La doctrine (déduite des signaux de la fiche ou posée par `enemy.aiDoctrine`) donne les POIDS du cœur
   // discrétionnaire ci-dessous (`Weff`). Elle est choisie APRÈS toutes les gardes
-  // forcées (fin de combat, En flammes, Brisé, Bestial, anti-immobilisme) — qu'elle ne touche JAMAIS — et
+  // forcées (fin de combat, Brisé, Bestial, anti-immobilisme) — qu'elle ne touche JAMAIS — et
   // AVANT le scoring. Un éventuel REPLI « doctrine » (`retreatBelow`, latitude de moteur, aucune règle ne la porte) ne s'applique
   // qu'à un combattant SANS garde de fuite RAW (Bestial déjà géré en amont) et non Engagé.
-  // GARDE Empêtré (LDB 16 l.64/66) : un Empêtré a un Mouvement NUL → `mouvementDeFuite` ne trouverait aucune
-  // case d'évasion et renverrait `end` (tour gâché). On NE déclenche donc PAS le repli « doctrine » pour
-  // un Empêtré : le cœur discrétionnaire ne produira aucun candidat (Mouvement 0) et le fallback final
-  // l'enverra sur `recover empetre` (se libérer) — le bon comportement, plutôt que passer son tour.
   if (retreatBelow != null && !bestial && !frenzied && !isEngaged(enemy, input.combatants ?? input.heroes)
-      && !hasCondition(enemy, 'empetre', cat) && !bouclierDuBinome(input.scene, [enemy, ...squad], enemy) // ZI 13 l.193
+      && !aRetirer && !bouclierDuBinome(input.scene, [enemy, ...squad], enemy) // ZI 13 l.193
       && enemy.wounds.current < enemy.wounds.max * retreatBelow) {
     return imposer(fleeMove());
   }
@@ -1146,7 +1140,7 @@ export function decisionNotee(input: EnemyTurnInput): DecisionDeLIA {
   };
 
   // === CŒUR DISCRÉTIONNAIRE — moteur Utility (Lot 3 : score pondéré) =======================
-  // Tout ce qui précède (gardes RAW/psychologie : fin de combat, En flammes, Brisé, Bestial, fuite,
+  // Tout ce qui précède (gardes RAW/psychologie : fin de combat, Brisé, Bestial, fuite,
   // anti-immobilisme…) reste FORCÉ et n'entre PAS dans le scoring. Ici on ÉNUMÈRE PLUSIEURS candidats
   // par type (un par cible atteignable, plusieurs cases d'approche), on les SCORE par UTILITÉ pondérée
   // (menace, dégâts attendus, killSecure/overkill, contrôle, couverture, positionnement) et on prend
@@ -1595,9 +1589,5 @@ export function decisionNotee(input: EnemyTurnInput): DecisionDeLIA {
   }));
   const chosen = enPlus ?? meilleur;
   if (chosen) return { action: chosen.action, utilite: chosen.utility, imposee: frenzied, peser };
-
-  // Aucun candidat jouable : un Empêtré (Mouvement nul, LDB 16 l.64) se libère par son Action, s'il l'a encore,
-  // plutôt que perdre son tour (Test opposé de Force contre la source, l.66). Sinon, passe la main.
-  if (hasCondition(enemy, 'empetre', cat) && !priereImposee && !input.sansAction) return { action: { kind: 'liberation', state: 'empetre' }, utilite: 0, imposee: true, peser };
   return { action: !priereImposee && !input.sansAction && fauteDeMieux ? fauteDeMieux : { kind: 'fin' }, utilite: 0, imposee: false, peser };
 }

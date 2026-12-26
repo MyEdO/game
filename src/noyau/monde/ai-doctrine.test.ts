@@ -211,16 +211,15 @@ describe('Doctrines — les poids et le repli lus au catalogue changent le choix
     if (aH.kind === 'deplacement') expect(aH.to.x).toBeGreaterThanOrEqual(prey.pos!.x); // PAS le contournement prudent
   });
 
-  it('un seuil de REPLI n’envoie pas fuir un Empêtré (M=0) : il se LIBÈRE (recover empetre), pas son tour gâché', () => {
-    // Sous le seuil de repli (1/3 PB), `mouvementDeFuite` renverrait `end` pour un Empêtré (Mouvement 0). La garde
-    // `!empetre` le laisse atteindre le fallback `recover empetre` (se libérer, LDB 16 l.66).
-    const rab = mk('rab', 'ennemi', { x: 5, y: 5 }, {
-      weapons: [MELEE], movement: 0, aiDoctrine: PRUDENTE.id,
+  it('un seuil de REPLI n’envoie pas fuir celui que l’Action éteint : son feu passe avant (LDB 16 l.84)', () => {
+    const rab = (conditions: Combatant['conditions']) => mk('rab', 'ennemi', { x: 5, y: 5 }, {
+      weapons: [MELEE], aiDoctrine: PRUDENTE.id,
       wounds: blessuresDeBase(12, 2), // < 1/3
-      conditions: [{ id: 'empetre', value: 1, pionsLies: [{ rang: 1, entrave: { sourceId: 'h' } }] } as never],
+      conditions,
     });
     const h = mk('h', 'heros', { x: 11, y: 11 }); // loin (pas au contact) → aucune mêlée jouable
-    expect(chooseEnemyAction(input(rab, [h], { movement: 0 }))).toEqual({ kind: 'liberation', state: 'empetre' });
+    const fuit = (c: Combatant): boolean => { const a = chooseEnemyAction(input(c, [h])); return a.kind === 'deplacement' && !!a.fuite; };
+    expect([fuit(rab([])), fuit(rab([{ id: 'en-flammes', value: 1 }] as never))]).toEqual([true, false]);
   });
 
   it('le seuil de REPLI d’une doctrine replie le très entamé ; une doctrine sans seuil reste à l’attaque', () => {

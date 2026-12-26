@@ -1,7 +1,8 @@
 import { elanFixe } from '../../engine/elan.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from '../banc.testkit';
-import { runEnemyAI, aiTurnLog, clearAiTurnLog } from '../combatFlow';
+import { runEnemyAI } from '../combatFlow';
+import { entiteDeLaLigne } from '../combatLog';
 import { seedBattleRng } from '../battleRng';
 import { resolveRecoverTest } from './recover';
 import { makeRNG } from '../../engine/dice';
@@ -38,7 +39,7 @@ const catalogue = catalogueDeTest({
   'terrains.json': LIVRE_DE_SCENE['terrains.json'],
   'lightLevels.json': LIVRE_D_AMBIANCE['lightLevels.json'],
   'actions.json': [{
-    id: 'liberation-du-temoin', type: 'actions', label: 'Se libérer', icon: 'action/se-liberer', surface: 'situation',
+    id: 'liberation', type: 'actions', label: 'Se libérer', icon: 'action/se-liberer', surface: 'situation',
     gate: ['action-libre', 'etat-porte', 'etat-recuperable-par-test', 'remede-atteignable'],
     run: 'seRemettre', coutAction: 'action', rule: { id: 'empetre', type: 'etat' }, rendu: null,
   }],
@@ -75,7 +76,7 @@ function setBattle(activeId: string) {
     conditions: [{ id: 'extenue', value: 1 }] as never,
   });
   const foe = combatant({
-    id: 'e', label: 'Ronce', kind: 'ennemi', force: 60, pos: { x: 5, y: 5 }, movement: 0,
+    id: 'e', label: 'Ronce', kind: 'ennemi', force: 60, pos: { x: 5, y: 5 },
     conditions: [{ id: 'empetre', value: 1, pionsLies: [{ rang: 1, entrave: { sourceId: 'h' } }] }, { id: 'extenue', value: 3 }] as never,
   });
   const order = ['e', 'h'];
@@ -101,7 +102,7 @@ function ouvrirEnJoueur(): void {
 }
 
 describe('LDB 12 l.160 — la récupération opposée de l’IA départage sur les nues des DEUX camps', () => {
-  beforeEach(() => { clearAiTurnLog(); seedBattleRng(1); });
+  beforeEach(() => { seedBattleRng(1); });
 
   it('TÉMOIN : la sonde `REPLIS_DEUX_CIBLES` compte bien un opposé roulé SANS nue', () => {
     const avant = REPLIS_DEUX_CIBLES.count;
@@ -119,8 +120,7 @@ describe('LDB 12 l.160 — la récupération opposée de l’IA départage sur l
     const avant = REPLIS_DEUX_CIBLES.count;
     runEnemyAI(banc.getState, banc.setState, 'e');
     banc.reprendreTout();
-    const log = aiTurnLog();
-    expect(log.some((r) => r.id === 'e' && r.action.startsWith('liberation')), 'le tour IA n’a pas joué la libération').toBe(true);
+    expect(banc.getState().battle!.log.some((l) => l.actorId === 'e' && entiteDeLaLigne(l)?.id === 'liberation'), 'le tour IA n’a pas joué la libération').toBe(true);
     expect(REPLIS_DEUX_CIBLES.count, 'un départage de la voie IA est retombé sur les cibles').toBe(avant);
   });
 });

@@ -75,12 +75,6 @@ describe('GOLDEN parité Lot 2 — gardes RAW/psychologie (forcées, hors scorin
     expect(chooseEnemyAction(input(e, [h], { movement: 0 })).kind).toBe('fin');
   });
 
-  it('En flammes non frénétique → recover en-flammes (priorité survie)', () => {
-    const e = mk('e', 'ennemi', { x: 5, y: 5 }, { conditions: [{ id: 'en-flammes', value: 1 }] });
-    const h = mk('h', 'heros', { x: 5, y: 6 });
-    expect(chooseEnemyAction(input(e, [h]))).toEqual({ kind: 'liberation', state: 'en-flammes' });
-  });
-
   it('En flammes frénétique → ignore le feu et attaque', () => {
     const e = mk('e', 'ennemi', { x: 5, y: 5 }, { conditions: [{ id: 'en-flammes', value: 1 }], psychState: [{ type: 'frenesie' }] });
     const h = mk('h', 'heros', { x: 5, y: 6 });
@@ -116,12 +110,6 @@ describe('GOLDEN parité Lot 2 — gardes RAW/psychologie (forcées, hors scorin
     const hated = mk('hated', 'heros', { x: 5, y: 6 }, { wounds: blessuresDeBase(10), groups: ['elfe'] });
     const weak = mk('weak', 'heros', { x: 5, y: 4 }, { wounds: blessuresDeBase(10, 1), groups: ['humain'] });
     expect(tidOf(chooseEnemyAction(input(e, [hated, weak])))).toBe('hated');
-  });
-
-  it('Empêtré (M=0) sans option → recover empetre', () => {
-    const e = mk('e', 'ennemi', { x: 5, y: 5 }, { conditions: [{ id: 'empetre', value: 1, pionsLies: [{ rang: 1, entrave: { sourceId: 'h' } }] }] });
-    const h = mk('h', 'heros', { x: 11, y: 11 });
-    expect(chooseEnemyAction(input(e, [h], { movement: 0 }))).toEqual({ kind: 'liberation', state: 'empetre' });
   });
 
   it('Empêtré mais cible au contact → attaque (Empêtré ne bloque pas l’Action)', () => {

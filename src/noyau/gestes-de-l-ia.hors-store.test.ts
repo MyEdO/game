@@ -2,7 +2,8 @@
  *  décision (`gesteVoulu`). #5042 */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { catalogueAvec } from '../data/catalogueAvec.testkit';
+import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
+import { catalogueAvec, remplacerLesEntrees } from '../data/catalogueAvec.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { itemFromTrappingById } from '../engine/items';
 import { testScene } from '../scenes/test-fixture';
@@ -12,16 +13,17 @@ import { COND, poserLEtat, stacks } from '../engine/conditions';
 import { setEngaged } from '../engine/engagement';
 import { echelleDe } from '../geometry/grid';
 import { distanceEntre } from '../engine/grid';
-import { spawnEnemy } from './monde/spawn';
+import { placeCombatant, spawnEnemy } from './monde/spawn';
 import { buildAiInput, runEnemyAI } from './combatFlow';
 import { offresDeLActif } from './actionRegistry';
 import { decisionNotee } from './monde/ai';
 import { CLASSEMENT, gesteVoulu } from './gestesDeLIA';
+import { entiteDeLaLigne } from './combatLog';
 import { mountUp } from './mount';
 import { deDeCombat } from './ouvertureDuTour.testkit';
 import { sourceDeLaGraine } from './rollSeam';
-import type { ActionId } from '../data';
-import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
+import type { ActionId, EtatData } from '../data';
+import { collectionDuCatalogue, composer, entreeDe } from '../data/schemas/catalogue/catalogue';
 
 const EPEE = { uid: 'epee', label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [], hands: 1, hand: 'main' } as unknown as Weapon;
 const BATON = { uid: 'baton', label: 'Bâton', type: 'melee', damage: { plusBF: false, flat: 1 }, qualities: [], hands: 1, hand: 'main' } as unknown as Weapon;
@@ -41,6 +43,8 @@ const CAT = catalogueAvec({
 const ICI = { x: 10, y: 10 };
 /** L'adversaire que l'Intimidation n'atteint plus. */
 const DEJA_CRAINTIF: Partial<Combatant> = { psychState: [{ type: 'peur', sourceId: 'soigneur', indice: 1 }] as never };
+/** L'adversaire que le Charme et l'Intimidation n'atteignent guère. */
+const IMPASSIBLE: Partial<Combatant> = { skills: [{ id: 'calme', advances: 70 }] as never };
 
 describe('Les gestes de l’IA (#5042)', () => {
   let banc: Banc;
@@ -79,6 +83,13 @@ describe('Les gestes de l’IA (#5042)', () => {
   }
   const aJoue = (action: string, id: string): boolean => banc.getState().battle!.log.some((l) => l.actorId === id && JSON.stringify(l).includes(`"${action}"`));
 
+  /** Le geste que l'IA joue avant ou à la place de la décision de `id`. */
+  const voulu = (id: string) => {
+    const moi = vif(id);
+    const input = buildAiInput(moi, banc.getState);
+    return gesteVoulu({ get: banc.getState, moi, input, decision: decisionNotee(input) })?.actionId;
+  };
+
   it('toute action du registre a son classement', () => {
     expect(collectionDuCatalogue('actions', cat).filter((a) => !CLASSEMENT[a.id as ActionId]).map((a) => a.id)).toEqual([]);
   });
@@ -110,8 +121,9 @@ describe('Les gestes de l’IA (#5042)', () => {
     expect(vif('blesse').wounds.current).toBeGreaterThan(3);
   });
 
-  it('sans blessé, le même soigneur frappe', () => {
-    bataille(soigneur(), fiche('allie', 'ennemi', ICI.x - 1), fiche('heros', 'heros', ICI.x + 1, DEJA_CRAINTIF));
+  it('l’allié à peine égratigné, le même soigneur frappe', () => {
+    bataille(soigneur({ weapons: [EPEE] }), fiche('allie', 'ennemi', ICI.x - 1), fiche('heros', 'heros', ICI.x + 1, { ...DEJA_CRAINTIF, ...IMPASSIBLE }));
+    vif('allie').wounds.current -= 1;
     setEngaged(vif('soigneur'), vif('heros'));
     deDeCombat(5);
     jouer('soigneur');
@@ -143,17 +155,54 @@ describe('Les gestes de l’IA (#5042)', () => {
     expect(stacks(vif('monture'), COND.brise, cat)).toBe(0);
   });
 
+  it('au bâton face à l’épée, il se met sur la défensive (LDB 13 l.118)', () => {
+    bataille(soigneur(), fiche('heros', 'heros', ICI.x + 1, { ...DEJA_CRAINTIF, ...IMPASSIBLE }));
+    setEngaged(vif('soigneur'), vif('heros'));
+    deDeCombat(5);
+    jouer('soigneur');
+    expect(banc.getState().battle!.tourEnCours?.gestesJoues).toEqual([JSON.stringify(['prendreLaDefensive', null])]);
+  });
+
+  it('au tir presque impossible, il vise (LDB 14 l.61)', () => {
+    const { characteristics } = fiche('modele', 'heros', ICI.x);
+    const ARC = { uid: 'arc', label: 'Arc', type: 'distance', damage: { plusBF: false, flat: 9 }, range: 22, qualities: [], hands: 2, hand: 'main' } as unknown as Weapon;
+    bataille(fiche('tireur', 'ennemi', ICI.x, { weapons: [ARC], characteristics: { ...characteristics, 'capacite-de-tir': 12 } }), fiche('heros', 'heros', ICI.x + 11, { ...IMPASSIBLE, weapons: [], psychState: [{ type: 'peur', sourceId: 'tireur', indice: 1 }] as never }));
+    deDeCombat(5);
+    jouer('tireur');
+    expect(aJoue('visee', 'tireur')).toBe(true);
+  });
+
+  it.each([['Brisée, il reste à pied', 1, false], ['calme, il l’enfourche', 0, true]] as const)('à côté d’une monture libre %s (LDB 16 l.52)', (_cas, brise, monte) => {
+    const cavalier = fiche('cavalier', 'ennemi', ICI.x, { skills: [{ id: 'chevaucher', spec: 'cheval', advances: 30 }] as never });
+    bataille(cavalier, fiche('monture', 'ennemi', ICI.x - 1, { weapons: [], mountable: true, traits: [{ id: 'taille', arg: 'grande' }, { id: 'dresse-monture' }] as never }, undefined, 'destrier-cheval-de-guerre-lourd'), fiche('heros', 'heros', ICI.x + 11));
+    if (brise) poserLEtat(vif('monture'), COND.brise, brise, cat);
+    deDeCombat(50);
+    jouer('cavalier');
+    expect(vif('cavalier').mountId === 'monture').toBe(monte);
+  });
+
+  it.each([['à sa dernière Blessure, il l’asperge', 1, true], ['encore vaillante, il frappe', undefined, false]] as const)('la Créature marine hors de l’eau, %s (MDG 16 l.19 ; LDB 18 l.346)', (_cas, blessures, asperge) => {
+    const porteur = fiche('porteur', 'ennemi', ICI.x);
+    porteur.items = [{ ...itemFromTrappingById('outre-a-eau', idsDeTest, undefined, undefined, cat)!, uid: 'outre' }];
+    bataille(porteur, fiche('anguille', 'ennemi', ICI.x - 1, {}, blessures, 'anguille-macheprise'), fiche('heros', 'heros', ICI.x + 1, { psychState: [{ type: 'peur', sourceId: 'porteur', indice: 1 }] as never }));
+    placeCombatant(vif('anguille'), banc.getState().scene!, { x: ICI.x - 1, y: ICI.y }, cat);
+    setEngaged(vif('porteur'), vif('heros'));
+    deDeCombat(5);
+    jouer('porteur');
+    expect([aJoue('aspersion', 'porteur'), banc.getState().pendingDefense?.attackerId === 'porteur']).toEqual([asperge, !asperge]);
+  });
+
   it('un geste ne se rejoue pas dans le tour, refusé ou non, et le tour frappe encore', () => {
-    bataille(soigneur(), fiche('blesse', 'ennemi', ICI.x - 1, {}, 3), fiche('heros', 'heros', ICI.x + 1, DEJA_CRAINTIF));
+    bataille(soigneur({ weapons: [EPEE] }), fiche('blesse', 'ennemi', ICI.x - 1, {}, 1), fiche('heros', 'heros', ICI.x + 1, DEJA_CRAINTIF));
     setEngaged(vif('soigneur'), vif('heros'));
     // Le geste refusé au jeu, l'offre encore ouverte.
     const vrai = banc.getState().cliquerLaCase;
-    const sourd: typeof vrai = (pos, id, opts) => { if (id !== 'blesse') vrai(pos, id, opts); };
+    let refus = 0;
+    const sourd: typeof vrai = (pos, id, opts) => { if (id === 'blesse' && refus < 3) refus++; else vrai(pos, id, opts); };
     banc.setState({ cliquerLaCase: sourd });
     deDeCombat(5);
     jouer('soigneur');
-    expect(vif('blesse').wounds.current).toBe(3);
-    expect(banc.getState().pendingDefense?.attackerId, 'il frappe').toBe('soigneur');
+    expect([refus, banc.getState().pendingDefense?.attackerId]).toEqual([1, 'soigneur']);
   });
 
   it('la manœuvre à distance qui vaut plus que l’approche se joue à sa place', () => {
@@ -189,6 +238,7 @@ describe('Les gestes de l’IA (#5042)', () => {
   it('en Frénésie, il ne soigne pas : l’attaque lui est imposée (LDB 21 l.33)', () => {
     bataille(soigneur({ psychState: [{ type: 'frenesie' }] as never }), fiche('blesse', 'ennemi', ICI.x - 1, {}, 3), fiche('heros', 'heros', ICI.x + 1));
     setEngaged(vif('soigneur'), vif('heros'));
+    expect(voulu('soigneur')).toBeUndefined();
     deDeCombat(5);
     jouer('soigneur');
     expect(vif('blesse').wounds.current).toBe(3);
@@ -200,17 +250,61 @@ describe('Les gestes de l’IA (#5042)', () => {
     deDeCombat(5);
     const s = banc.getState();
     expect(offresDeLActif({ active: vif('soigneur'), battle: s.battle!, scene: s.scene, netMode: s.net.mode, gameTime: s.gameTime, state: s }).find((o) => o.actionId === 'soins')?.gate.ok, 'prémisse : la barre ferme le soin').toBe(false);
+    expect(voulu('soigneur')).toBeUndefined();
     jouer('soigneur');
     expect(vif('blesse').wounds.current).toBe(3);
+  });
+
+  describe('se remettre d’un État (LDB 16 l.66, l.84)', () => {
+    const GEL = 'gel-de-test';
+    /** `roulade` retire un État de fixture, qui blesse chaque Round. */
+    const autreEtat = (): Catalogue => {
+      const etats = BIBLIOTHEQUE['etats.json'] as readonly EtatData[];
+      const [feu, roulade] = [etats.find((e) => e.id === COND.enFlammes)!, entreeDe('actions', 'roulade', cat)!];
+      return composer({
+        ...BIBLIOTHEQUE, 'etats.json': [...etats, { ...feu, id: GEL, label: 'Gel de test' }],
+        ...remplacerLesEntrees(BIBLIOTHEQUE, 'actions', [{ ...roulade, rule: { id: GEL, type: 'etat' } } as never]),
+      }, cat.composition);
+    };
+    const joues = () => banc.getState().battle!.log.flatMap((l) => (l.actorId === 'porteur' ? [entiteDeLaLigne(l)?.id] : []));
+    const porteur = (aussi: Partial<Combatant>, ecart: number, blessures?: number): void => {
+      bataille(fiche('porteur', 'ennemi', ICI.x, { skills: [{ id: 'athletisme', advances: 40 }] as never, ...aussi }, blessures), fiche('heros', 'heros', ICI.x + ecart, { psychState: [{ type: 'peur', sourceId: 'porteur', indice: 1 }] as never }));
+      if (ecart === 1) setEngaged(vif('porteur'), vif('heros'));
+      deDeCombat(5);
+      jouer('porteur');
+    };
+
+    it('en feu, loin de tout, il se roule au sol avant d’approcher', () => {
+      porteur({ conditions: [{ id: COND.enFlammes, value: 1 }] }, 8);
+      expect(stacks(vif('porteur'), COND.enFlammes, cat)).toBe(0);
+    });
+
+    it('en feu au contact, il se roule au sol avant de frapper : le feu brûlerait un Round de plus', () => {
+      porteur({ conditions: [{ id: COND.enFlammes, value: 1 }] }, 1);
+      expect(joues()).toContain('roulade');
+    });
+
+    it('insensible au feu, il frappe (LDB 85 l.174)', () => {
+      porteur({ conditions: [{ id: COND.enFlammes, value: 1 }], traits: [{ id: 'immunite', arg: 'feu' }] as never }, 1, 4);
+      expect([joues().includes('roulade'), banc.getState().pendingDefense?.attackerId]).toEqual([false, 'porteur']);
+    });
+
+    it.each([['loin, il se libère', 8, true], ['au contact, il frappe : l’État n’ôte pas l’Action', 1, false]])('Empêtré %s', (_cas, ecart, libere) => {
+      porteur({ conditions: [{ id: COND.empetre, value: 1, pionsLies: [{ rang: 1, entrave: { escapeStrength: 20 } }] }] }, ecart);
+      expect(joues().includes('liberation')).toBe(libere);
+    });
+
+    it('un autre État que la donnée déclare récupérable se retire de même', () => {
+      banc.recomposer(autreEtat());
+      porteur({ conditions: [{ id: GEL as never, value: 1 }] }, 8);
+      expect(joues()).toContain('roulade');
+    });
   });
 
   it('la décision ne change rien à l’état et ne tire aucun dé', () => {
     bataille(soigneur(), fiche('blesse', 'ennemi', ICI.x - 1, {}, 3), fiche('heros', 'heros', ICI.x + 1));
     const avant = structuredClone(banc.getState().battle);
-    const moi = vif('soigneur');
-    const input = buildAiInput(moi, banc.getState);
-    const voulu = gesteVoulu({ get: banc.getState, moi, input, decision: decisionNotee(input) });
-    expect(voulu?.actionId).toBe('soins');
+    expect(voulu('soigneur')).toBe('soins');
     expect(banc.getState().battle).toEqual(avant);
   });
 });

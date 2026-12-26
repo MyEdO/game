@@ -7509,8 +7509,9 @@
       "unit": "m"
     },
     "target": {
-      "kind": "special",
-      "text": "Spécial"
+      "kind": "count",
+      "n": 1,
+      "maximum": true
     },
     "duration": {
       "kind": "instant"
@@ -13626,8 +13627,9 @@
       "kind": "touch"
     },
     "target": {
-      "kind": "special",
-      "text": "Spécial"
+      "kind": "count",
+      "n": 1,
+      "maximum": true
     },
     "duration": {
       "kind": "rounds",
@@ -15101,8 +15103,9 @@
       "kind": "touch"
     },
     "target": {
-      "kind": "special",
-      "text": "Spécial"
+      "kind": "count",
+      "n": 1,
+      "maximum": true
     },
     "duration": {
       "kind": "instant"
@@ -27217,8 +27220,10 @@
       "unit": "m"
     },
     "target": {
-      "kind": "special",
-      "text": "(Bonus d'Intelligence) alliés"
+      "kind": "count",
+      "n": {
+        "bonusOf": "intelligence"
+      }
     },
     "duration": {
       "kind": "rounds",
@@ -27353,8 +27358,10 @@
       "unit": "m"
     },
     "target": {
-      "kind": "special",
-      "text": "(Bonus d'Intelligence) alliés"
+      "kind": "count",
+      "n": {
+        "bonusOf": "intelligence"
+      }
     },
     "duration": {
       "kind": "rounds",
@@ -27447,8 +27454,10 @@
       "unit": "m"
     },
     "target": {
-      "kind": "special",
-      "text": "(Bonus d'Intelligence) alliés"
+      "kind": "count",
+      "n": {
+        "bonusOf": "intelligence"
+      }
     },
     "duration": {
       "kind": "rounds",
@@ -31531,8 +31540,7 @@
       "kind": "self"
     },
     "target": {
-      "kind": "special",
-      "text": "Zone d'Effet"
+      "kind": "self"
     },
     "duration": {
       "kind": "rounds",
@@ -31603,8 +31611,10 @@
       "unit": "m"
     },
     "target": {
-      "kind": "special",
-      "text": "(Bonus de Sociabilité) alliés"
+      "kind": "count",
+      "n": {
+        "bonusOf": "sociabilite"
+      }
     },
     "duration": {
       "kind": "rounds",
