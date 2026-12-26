@@ -1,7 +1,8 @@
 // Sort de la donnée d'une page (`src/data/*.json`) ses longs textes et ses dessins, en un fichier par dataset à côté du
-// paquet, que `complement/completer.ts` remet à leur place : le premier écran ne les attend pas. #7810
+// paquet, que `complement/completer.ts` remet à leur place, et l'index des ids, qui répète les siens : le premier écran
+// ne les attend pas. #7810
 import { basename } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const COMPLETER = fileURLToPath(new URL('complement/completer.ts', import.meta.url));
 
@@ -15,6 +16,8 @@ const NOMS = new Set(['id', 'label']);
 const PEU = 8_000;
 /** Un dataset de la base de jeu. */
 const DATASET = /\/src\/data\/[^/]+\.json$/;
+/** L'index des ids de la base de jeu, que le régime vivant devance dans une page (`src/data/lecturesDuProcessus.ts`). */
+const INDEX_DES_IDS = fileURLToPath(new URL('../../src/data/_ids.generated.ts', import.meta.url));
 
 /** Vide `donnee` de ses longs textes et de ses `JUSTIFICATIONS` ; rend leurs places et leurs valeurs, dans l'ordre. Ce que
  *  la composition d'un catalogue recopie (`composer`) reste entier : un objet hors de toute liste, une entrée à variantes. */
@@ -49,6 +52,19 @@ export function complements() {
       if (source.length < PEU) return undefined;
       sortis.set(id, { places, fichier: this.emitFile({ type: 'asset', name: basename(id), source }) });
       return { code: JSON.stringify(donnee), map: null };
+    },
+  }, {
+    name: 'complements-index-des-ids',
+    enforce: 'pre',
+    async transform(_code, id) {
+      if (id !== INDEX_DES_IDS) return undefined;
+      const { IDS_PAR_ESPACE } = await import(pathToFileURL(id).href);
+      const cles = Object.keys(IDS_PAR_ESPACE);
+      const fichier = this.emitFile({ type: 'asset', name: 'ids.json', source: JSON.stringify(Object.values(IDS_PAR_ESPACE)) });
+      return {
+        code: `import { completer } from ${JSON.stringify(COMPLETER)};\nexport const IDS_PAR_ESPACE = /* @__PURE__ */ completer({}, [[[], ${JSON.stringify(cles)}]], import.meta.ROLLUP_FILE_URL_${fichier});`,
+        map: null,
+      };
     },
   }, {
     name: 'complements-remettre',
