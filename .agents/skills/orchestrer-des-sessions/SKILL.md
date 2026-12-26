@@ -41,7 +41,7 @@ ne sert qu'à la session qui en pilote plusieurs.
    - le lot : un ticket entier, ou un lot fermé, mené jusqu'à sa publication ; ses restes se corrigent
      dans le lot ou s'ouvrent en ticket, jamais rendus en question ; aucun fichier ne s'y réserve :
      un conflit se règle en fusionnant `main` (`user-doctrine-chantier-enchaine-sans-carte`) ;
-   - le contexte, avec le ticket et son arbitrage à lire (`gh issue view N`) ;
+   - le contexte, avec le ticket et son arbitrage à lire (`gh api repos/MyEdO/game/issues/<N>`) ;
    - pour chaque point, la CAUSE supposée et le CONTRAT à tenir, jamais une simple liste de tests à
      verdir ;
    - l'ouverture par le skill `orchestrer-des-agents`, et l'interdit d'ouvrir une session ;

@@ -46,7 +46,7 @@ Commits intermédiaires `refs #N`, seul le solde clôt.
   en prenant un côté, puis `npm run lint:noms-par-ligne -- <fichier>` sur le fichier (un nom par ligne au-delà
   de 160 caractères, `murs/noms-par-ligne`, #3821).
 - **Jamais une veille, un train ou un outil `scripts/ops/` lancé depuis un worktree où un agent édite cet
-  outil** : il exécute le WIP. Publier avant de dispatcher, ou suivre par `gh pr view` ; un « train mort »
+  outil** : il exécute le WIP. Publier avant de dispatcher, ou suivre par `gh api repos/MyEdO/game/pulls/<N>` ; un « train mort »
   se recoupe par le pid réel et `git ls-remote` avant toute relance.
 - **Sur l'arbre partagé, aucun `checkout`/`restore`/`reset`/`stash` n'est sûr**, et aucun hook ne
   l'arbitre (#1973), même sur un généré ou ma

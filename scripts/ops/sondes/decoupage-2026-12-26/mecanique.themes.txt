@@ -1,0 +1,12 @@
+1 valeursDOp
+1097 declarationsDOps
+3215 opsRecursives
+3635 typesDesOps
+3760 regimes
+4006 conditions
+4494 tests
+5135 declencheurs
+5330 libellesDesOps
+5726 fabrique
+6429 familles
+6513 usages
