@@ -20,7 +20,7 @@ import { poserLesInsecables } from '../kit/survols';
 import type { VueDuRecrutement } from '../kit/recrutementDeScene';
 import { hauteurDeLaFigurine } from './figures';
 import { poserLePas } from './ecranDeCombat';
-import { retirerLeSolEnImage, solEnImage } from './solEnImage';
+import { retirerLeSolEnImage, solEnDessin, solEnImage } from './solEnImage';
 import { caseSousLePoint, ECHELLE_DES_FIGURINES, PIED_DU_PION, placeDuPion, type Plateau, type SolDuCombat } from './plateau';
 
 type Etat = ReturnType<PartieDeLHote['partie']['etat']>;
@@ -240,8 +240,7 @@ export function monterLEcranDeScene(racine: HTMLElement, dessins: DessinsDeLHote
       const image = await solEnImage(voulu, zoom() * devicePixelRatio).catch(() => null);
       if (sol !== voulu) continue;
       quitter();
-      if (image) plateau.prepend(image);
-      else plateau.insertAdjacentHTML('afterbegin', voulu.svg);
+      plateau.prepend(image ?? solEnDessin(voulu));
       peint = voulu;
     }
     sePeint = false;

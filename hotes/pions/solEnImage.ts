@@ -72,6 +72,10 @@ export async function solEnImage(plateau: Plateau, echelle: number): Promise<HTM
   return toile;
 }
 
+/** Le dessin du plateau `plateau`, pour le navigateur qui n'en peint pas l'image. */
+export const solEnDessin = ({ svg }: Plateau): Element =>
+  document.importNode(new DOMParser().parseFromString(svg, 'text/html').body.children[0], true);
+
 /** Retire la toile `toile` et rend sa mémoire sur-le-champ : Safari la garde tant qu'elle a une taille. */
 export function retirerLeSolEnImage(toile: HTMLCanvasElement): void {
   toile.remove();
