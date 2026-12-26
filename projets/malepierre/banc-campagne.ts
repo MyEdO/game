@@ -17,8 +17,6 @@ import { campagneSansJoueur } from './suites/bandes.testkit';
 const SEMAINES = 26;
 const SEMAINE_PRECOCE = 6;
 
-reglerUnePreference(null, 'combat-cadence', 'auto');
-
 const rang = (m: ReadonlyMap<string, number>) => [...m].sort((a, b) => b[1] - a[1]);
 const liste = (m: ReadonlyMap<string, number>) => rang(m).map(([f, n]) => `${f} ${Math.round(n)}`).join(', ');
 
@@ -54,9 +52,12 @@ function jouerLaCampagne(graine: number, faction: Bande): { semaine: number; gag
   }
 }
 
-const graines = process.argv.length > 2 ? process.argv.slice(2).map(Number) : [1];
-const parties = graines.flatMap((graine) => IDS_DES_BANDES.map((faction) => jouerLaCampagne(graine, faction)));
-const victoires = new Map<string, number>();
-for (const { vainqueur } of parties) victoires.set(vainqueur, (victoires.get(vainqueur) ?? 0) + 1);
-const precoces = parties.filter((p) => !p.gagnee && p.semaine < SEMAINE_PRECOCE).length;
-console.info(`[banc campagne] bilan de ${parties.length} · victoires : ${liste(victoires)} · semaines de fin : ${parties.map((p) => p.semaine).join(', ')} · défaites avant la semaine ${SEMAINE_PRECOCE} : ${precoces}`);
+if (import.meta.main) {
+  reglerUnePreference(null, 'combat-cadence', 'auto');
+  const graines = process.argv.length > 2 ? process.argv.slice(2).map(Number) : [1];
+  const parties = graines.flatMap((graine) => IDS_DES_BANDES.map((faction) => jouerLaCampagne(graine, faction)));
+  const victoires = new Map<string, number>();
+  for (const { vainqueur } of parties) victoires.set(vainqueur, (victoires.get(vainqueur) ?? 0) + 1);
+  const precoces = parties.filter((p) => !p.gagnee && p.semaine < SEMAINE_PRECOCE).length;
+  console.info(`[banc campagne] bilan de ${parties.length} · victoires : ${liste(victoires)} · semaines de fin : ${parties.map((p) => p.semaine).join(', ')} · défaites avant la semaine ${SEMAINE_PRECOCE} : ${precoces}`);
+}
