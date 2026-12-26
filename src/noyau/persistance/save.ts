@@ -29,7 +29,7 @@ import { designeLaCompagnie, herosPlaces } from '../compagnies';
 import { integriteDuLieuSchema } from '../../data/schemas/grammaire/integrite';
 import { geoleSchema, graviteSchema } from '../../data/schemas/grammaire/justice';
 import { relationDuContactSchema, serviceDuContactSchema } from '../../data/schemas/grammaire/contacts';
-import { exemplairesDeLaPossession } from '../../engine/possession';
+import { estVivante, exemplairesDeLaPossession } from '../../engine/possession';
 import { memeContact } from '../../engine/contacts';
 import { INTEGRITE } from '../../engine/persuasion';
 import { elaguerLePersiste, rienDElague, type RetraitsDElagage } from './elagage';
@@ -1065,7 +1065,7 @@ export function exporterLaSauvegarde(save: SaveGame): string {
 
 /** La save prête à charger sous `cat` : ses surcharges de règles, et chaque combattant de son état
  *  (`CHEMINS_DES_COMBATTANTS` : groupe, réserves des compagnies, fiches gardées des PNJ de scène, PNJ hébergés, rencontre…)
- *  et chaque corps de bête possédée, élagués de ce que `cat` ne connaît pas (`elaguerLePersiste` : États, Cibles de Traits psychologiques, entrées de
+ *  et chaque corps de bête ou de serviteur possédé, élagués de ce que `cat` ne connaît pas (`elaguerLePersiste` : États, Cibles de Traits psychologiques, entrées de
  *  dataset dont la faction d'un PNJ), et les ids retirés, à nommer au joueur. #2333 ; MyEdO/game#5251 ; MyEdO/game#5350 ;
  *  MyEdO/game#5587 */
 function elaguerSave(save: SaveGame, cat: Catalogue): { save: SaveGame; retraits: RetraitsDElagage } {
@@ -1074,11 +1074,11 @@ function elaguerSave(save: SaveGame, cat: Catalogue): { save: SaveGame; retraits
     portes.push(c);
     return c;
   });
-  const corps = (save.data.possessions ?? []).flatMap((p) => (p.nature === 'bete' && p.corps ? [p.corps] : []));
+  const corps = (save.data.possessions ?? []).flatMap((p) => (estVivante(p) && p.corps ? [p.corps] : []));
   const { regles, porteurs, retraits } = elaguerLePersiste({ regles: save.rules ?? {}, porteurs: [...portes, ...corps] }, cat);
   let rang = 0;
   const elagues = combattantsReecrits(save.data, () => porteurs[rang++] as Combatant);
-  const possessions = save.data.possessions?.map((p) => (p.nature === 'bete' && p.corps ? { ...p, corps: porteurs[rang++] } : p));
+  const possessions = save.data.possessions?.map((p) => (estVivante(p) && p.corps ? { ...p, corps: porteurs[rang++] } : p));
   return { save: { ...save, rules: regles, data: { ...save.data, ...elagues, ...(possessions ? { possessions } : {}), ...(save.data.sequence ? { sequence: sequenceRelue(save.data.sequence) } : {}) } }, retraits };
 }
 

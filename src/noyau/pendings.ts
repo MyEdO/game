@@ -2198,7 +2198,7 @@ export type SujetBande = { route: string; flux: string; suite?: SuiteDeNaissance
 export type SujetFamilier = { naissance: NaissanceEnCours; choix: ChoixDeNaissance; suite?: SuiteDeNaissance };
 /** La suite d'une naissance avant que ses dés ne tombent. #7589 */
 export type SuiteDeNaissance = Cloture extends infer C ? C extends { faces: FacesDeNaissance } ? Omit<C, 'faces'> : never : never;
-/** Ce qui naît : le PNJ `entite` de la scène `sceneId`, la bête possédée `bete`, les individus d'un flux, la bande d'une
+/** Ce qui naît : le PNJ `entite` de la scène `sceneId`, la bête ou le serviteur possédé `bete`, les individus d'un flux, la bande d'une
  *  embuscade, ou une bête en Personnage. #7589 */
 export type SujetDeNaissance = { sceneId: string; entite: string } | { bete: string } | SujetIndividus | SujetBande | SujetFamilier;
 /** Un dé de la naissance d'un sujet, et la face `graine` de sa graine. #7589 */

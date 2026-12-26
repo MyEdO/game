@@ -9,7 +9,7 @@ import type { Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { ChoiceSpec } from './rollSeam';
 import type { VoyageursDuTrajet } from './compagnies';
-import { betesHorsRencontre } from './monde/combatants';
+import { betesHorsRencontre, possessionEnJeu } from './monde/combatants';
 import { milieuxAuSite } from './milieuxDeLaCarte';
 import { baseHoursPerDay, devisDeTrajet } from './travelFlow';
 import { arcsDesRoutes, auNouveauMonde, distancesDepuis, ouSeTient, regionDe, type MapRoute, type OuSurLaCarte } from './worldMap';
@@ -85,11 +85,11 @@ export function gibierAuxSites(s: Jeu & Partial<CatalogueDeLaPartie>, sites: rea
   return trappingsEnVente(cat).filter((o) => o.gibier && o.milieux && trouveDans(milieux, o.milieux, cat)).map((o) => o.id);
 }
 
-/** Les bêtes de chasse des `voyageurs` : celles qui les suivent (`betesHorsRencontre`), en état d'agir (`peutTenter`),
+/** Les bêtes de chasse des `voyageurs` : les bêtes possédées qui les suivent (`betesHorsRencontre`), en état d'agir (`peutTenter`),
  *  qu'un Trait à `disciplineDeChasse` dit dressées. DSLF 126 l.61 ; DSLF 127 l.43 */
 export function betesDeChasse(s: Jeu & Partial<CatalogueDeLaPartie>, voyageurs: VoyageursDuTrajet): Combatant[] {
   const cat = catalogueDu(s);
-  return betesHorsRencontre(s, voyageurs).filter((b) => peutTenter(b, {}, cat) && b.traits?.some((x) => entreeDe('traits', x.id, cat)?.disciplineDeChasse));
+  return betesHorsRencontre(s, voyageurs).filter((b) => possessionEnJeu(s, b.id)?.nature === 'bete' && peutTenter(b, {}, cat) && b.traits?.some((x) => entreeDe('traits', x.id, cat)?.disciplineDeChasse));
 }
 
 /** Le coût en DR de l'herbe `herbe` : celui de sa Disponibilité au barème de la récolte `r`. MSRC 04 l.63, l.65-70 */

@@ -76,6 +76,7 @@ import {
   estNeeEnPersonnage,
   partageLaVie,
   sansLeLienDeVie,
+  tientSonSac,
 } from '../engine/possession';
 import {
   resolveCarrier,
@@ -414,6 +415,17 @@ export function refusDePorter(c: Combatant, uid: string, cat: Catalogue = catalo
     ? { motif: 'mainsGantelees', qui: nomDe(c) } : null;
 }
 
+/** Pourquoi la possession `p` ne peut pas porter son objet `it` : une bête qui ne tient pas son sac (`tientSonSac`) ne porte
+ *  que ce qui est né avec elle, l'armure de monture et ce qui n'est ni une arme ni porté sur soi (`isWearable`) ; une pièce au
+ *  mécanisme bloqué (`refusDuMecanisme`). AA 09 l.184 ; ADE3 27 l.28 ; #6267 */
+export function refusDePorterDeLaPossession(p: Possession, it: ItemInstance, cat: Catalogue): RaisonDuRefus | null {
+  const surUnePersonne = isWearable(it, cat) || it.kind === 'melee' || it.kind === 'distance';
+  if (p.nature === 'bete' && !tientSonSac(p, cat) && surUnePersonne && !itemCapability(it, 'armureDeMonture') && it.possessionDeDepart !== p.uid) {
+    return { motif: 'armureNeVaPas', qui: dataLabel(possessionLabel(p, cat)), objet: dataLabel(itemLabel(it, cat)) };
+  }
+  return refusDuMecanisme(it, cat);
+}
+
 /** Le genre du jet d'essayage d'une armure. ADE3 22 l.11-19 */
 const ESSAYAGE = 'essayageDArmure';
 
@@ -449,7 +461,7 @@ const tablesDEssayage = (cat: Catalogue): ReadonlyMap<string, TableStepDef> =>
 /** Équipe (`porte`) ou déséquipe un objet de son PORTEUR (héros de `party` OU possession de `possessions`, doctrine
  *  « porteur unique » #614/#620) ; rejoué, il ne change rien — un héros recalcule aussi ses armes/armure actives
  *  (`recomputeLoadout`, réservé aux Combatant : une possession n'a pas de loadout d'arme), et essaie d'abord l'armure faite
- *  pour un autre (`essayerLArmure`). Une arme se tient en main par `garnirLaPanoplie`. ADE3 22 l.11 */
+ *  pour un autre (`essayerLArmure`) ; le refus d'une possession est celui de `refusDePorterDeLaPossession`. Une arme se tient en main par `garnirLaPanoplie`. ADE3 22 l.11 ; AA 09 l.184 */
 export function equiperLObjet(get: Get, set: Set, uid: string, porte: boolean): void {
   if (refuseSi(get, set, (s) => refusDInventaire(s))) return;
   const carrierId = porte ? porteurDuGroupe(get, set, uid) : porteurQuiSEnDefait(get, set, uid);
@@ -458,7 +470,8 @@ export function equiperLObjet(get: Get, set: Set, uid: string, porte: boolean): 
   const porteur = resolveCarrier(etat, carrierId);
   if (porte && porteur && refuseSi(get, set, () => {
     if (porteur.kind === 'heros') return refusDePorter(porteur.hero, uid, etat.catalogue);
-    return refusDuMecanisme(garanti(porteur.possession.items.find((i) => i.uid === uid), uid, 'objet à porter'), etat.catalogue);
+    const { possession: p } = porteur;
+    return refusDePorterDeLaPossession(p, garanti(p.items.find((i) => i.uid === uid), uid, 'objet à porter'), etat.catalogue);
   })) return;
   if (porte && porteur?.kind === 'heros') {
     const it = garanti(porteur.hero.items?.find((i) => i.uid === uid), uid, 'objet à porter');

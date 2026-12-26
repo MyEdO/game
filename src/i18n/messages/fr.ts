@@ -9910,6 +9910,7 @@ export const fr = {
   'codex.fiche.amenagementDuNiveau': '{n} au choix : {options}',
   'codex.fiche.consecrationDuNiveau': 'consacre {quoi}',
   'codex.fiche.sousGardeDuNiveau': 'biens à l’abri du vol',
+  'codex.fiche.ecurieDuNiveau': 'écurie pour les bêtes',
   'codex.fiche.entretienDuNiveau': 'biens réparés à chaque interlude',
   'codex.fiche.ateliers': 'Ateliers',
   'codex.fiche.outils': 'Outils',
