@@ -1,0 +1,36 @@
+{
+  "schema": 3,
+  "categorie": "decor",
+  "cle": {
+    "prop": "tableau-des-plaques"
+  },
+  "liaison": {
+    "mode": "rigide"
+  },
+  "surfaces": [
+    {
+      "nom": "bois",
+      "palette": "bois",
+      "matiere": "prop--bois-chene"
+    },
+    {
+      "nom": "terre",
+      "palette": "corps",
+      "matiere": "prop--terre-cuite"
+    },
+    {
+      "nom": "fer",
+      "palette": "metal",
+      "matiere": "prop--fer-noirci"
+    },
+    {
+      "nom": "drap",
+      "palette": "vet2",
+      "matiere": "prop--soie"
+    }
+  ],
+  "glb": {
+    "sha256": "e1e376ddacbe6956c954c4a8251c71ee1270f26fdf29c577e099932cb540085f",
+    "octets": 72868
+  }
+}

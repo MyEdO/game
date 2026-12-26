@@ -193,8 +193,8 @@ export function pagesEnLigne({ demarrer, partie, deMarc, dAnna, reduire }: {
       },
       /** Ce que son écran attend de lui : sa fenêtre, ou sa visite d'un site. */
       suite: () => [
-        '[data-repartir]:enabled', '.vue :is([data-zone], [data-place]) .plaque.armee[data-jeu]:enabled',
-        ...['jetValider', 'jetLancer', 'fenetreValider'].map((v) => `.vue [data-jeu*="${v}"]:enabled`),
+        '[data-repartir]:enabled', ...['jetValider', 'jetLancer', 'fenetreValider'].map((v) => `.vue [data-jeu*="${v}"]:enabled`),
+        '.vue :is([data-zone], [data-place]) .plaque.armee[data-jeu]:enabled', '.vue [data-jeu*="ecartee"]:enabled',
         ...['fouillerLeSite', 'quitterLeSite', 'entrerAuSite'].map((v) => `.lieu-ouvert [data-jeu*="${v}"]:enabled`), '.vue [data-jeu*="fenetreFermer"]:enabled',
       ].find((s) => $(s)),
       /** Presse ce que son écran attend de lui. */

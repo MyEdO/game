@@ -8,13 +8,13 @@ import earcut from 'earcut';
 import { encombrementDePorte } from '../../../data/schemas/grammaire/encombrementDesAjouts';
 import { RETOUR_DE_POSE_M } from '../../../data/schemas/piecesDArete';
 import { contourRecule } from '../../../geometry/contour';
-import { appliquer } from './angles';
-import { atelierDeBati, type AtelierDeBati, parer, type PointDeBati } from './atelier';
-import type { MaisonMarchande } from './comble';
+import { appliquer, type OpDAngle } from './angles';
+import { atelierDeBati, type AtelierDeBati, parer, patine, type PointDeBati } from './atelier';
+import { enTerrasse, type MaisonMarchande } from './comble';
 import { couvrirDePlanches } from './couverture';
 import { ornerLeFaitage } from './garnitures';
 import { girouette } from './girouette';
-import { couronner, taluter } from './couronnes';
+import { couronner, piedDeFleche, taluter } from './couronnes';
 import { rapiecer } from './toitRapiece';
 import { appareilDe, couleur, F, lotDe, type NiveauDeFacade, type Plan, W } from './lot';
 import { baieDePignon } from './menuiserie';
@@ -412,23 +412,24 @@ export function merchantHouse(emprise: Emprise, scene: Pick<Scene, 'metresPerTil
     atelier.rattacher(emprise.id, null, 'masse');
     toiture.flue(emprise.id, x, z, a, t[1], t[2], h, rise, comble, i, genre, maison.rive);
   }
-  const percements = aile ? [] : toiture.finishRoof({ emprise: emprise.id, x, z, a, h, ring, color, faitages, comble, type: genre, seed: i, sansFenetres: maison.sansFenetres, lucarnes: maison.lucarnes });
+  const terrasse = enTerrasse(maison), percements = [...piedDeFleche(maison), ...(aile || terrasse ? [] : toiture.finishRoof({ emprise: emprise.id, x, z, a, h, ring, color, faitages, comble, type: genre, seed: i, sansFenetres: maison.sansFenetres, lucarnes: maison.lucarnes }))];
   atelier.base(x, z, a);
-  atelier.rattacher(emprise.id, null, 'masse', true);
-  let versants = comble.versants(tris);
-  if (percements.length) {
+  const ouvrir = (pans: ReturnType<typeof comble.versants>, trous: readonly OpDAngle[]) => {
+    if (!trous.length) return pans;
     const local = atelierDeBati();
-    for (const { pts, uv } of versants) local.face('roof', color, pts, 1, 1, 0, 0, uv);
-    versants = local.pieces.flatMap((pan) => appliquer(pan, percements).fragments.flatMap((morceau) => morceau.faces));
-  }
-  if (maison.couverture === 'planchesARecouvrement') {
-    couvrirDePlanches(atelier, emprise.id, versants, color, i, h, rise, maison.ossatureBois ? ring : []);
-  } else for (const { pts, uv } of versants) face('roof', color, pts, 1, 1, 0, 0, uv);
+    for (const { pts, uv } of pans) local.face('roof', color, pts, 1, 1, 0, 0, uv);
+    return local.pieces.flatMap((pan) => appliquer(pan, trous).fragments.flatMap((morceau) => morceau.faces));
+  };
+  let versants = ouvrir(comble.versants(tris), percements);
   if (maison.toitRapiece) {
     atelier.rattacher(emprise.id, null, 'habillage');
-    rapiecer(atelier, versants, maison.toitRapiece, i);
+    versants = ouvrir(versants, rapiecer(atelier, versants, maison.toitRapiece, i));
   }
+  atelier.rattacher(emprise.id, null, 'masse', true);
+  if (maison.couverture === 'planchesARecouvrement') {
+    couvrirDePlanches(atelier, emprise.id, versants, color, i, h, rise, maison.ossatureBois ? ring : []);
+  } else for (const { pts, uv } of versants) face(terrasse ? 'stone' : 'roof', terrasse ? patine(couleur(maison.pierre), 0.85) : color, pts, 1, 1, 0, 0, uv);
   if (maison.couronne || maison.talus) atelier.rattacher(emprise.id, null, 'habillage');
-  if (maison.couronne) couronner(atelier, maison, repere, ring);
+  if (maison.couronne) couronner(atelier, emprise.id, maison, repere, ring);
   if (maison.talus) taluter(atelier, maison, repere, ring);
 }

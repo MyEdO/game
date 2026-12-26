@@ -1,0 +1,13 @@
+{
+  "model": "decor--vitrine-d-histoire-naturelle.glb",
+  "model_sha256": "948e505e0eb8ff55ed6c22e933c3a7b84f45dbc3082b382e55f3b39f0578413d",
+  "importe_le": "2026-12-26",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

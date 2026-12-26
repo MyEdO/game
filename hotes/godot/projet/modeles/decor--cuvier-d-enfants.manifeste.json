@@ -1,0 +1,46 @@
+{
+  "schema": 3,
+  "categorie": "decor",
+  "cle": {
+    "prop": "cuvier-d-enfants"
+  },
+  "liaison": {
+    "mode": "rigide"
+  },
+  "surfaces": [
+    {
+      "nom": "bois",
+      "palette": "bois",
+      "matiere": "prop--bois-chene"
+    },
+    {
+      "nom": "fer",
+      "palette": "metal",
+      "matiere": "prop--fer-noirci"
+    },
+    {
+      "nom": "eau",
+      "palette": "vitre",
+      "matiere": "prop--eau-dormante"
+    },
+    {
+      "nom": "faience",
+      "palette": "vet2",
+      "matiere": "prop--os"
+    },
+    {
+      "nom": "ecru",
+      "palette": "vet2",
+      "matiere": "prop--toile-ecrue"
+    },
+    {
+      "nom": "drap",
+      "palette": "vet2",
+      "matiere": "prop--soie"
+    }
+  ],
+  "glb": {
+    "sha256": "b37b436ade132dab18ba284b2d70ed45441b1693b401fe45e770fc79a849236f",
+    "octets": 63884
+  }
+}

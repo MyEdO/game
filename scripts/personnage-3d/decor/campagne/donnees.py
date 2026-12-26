@@ -1,6 +1,6 @@
 """Données de la campagne (#6477) : un GLB par décor `epouvantail`, `haie-vive`, `tronc-couche`, `tas-de-bois`,
 `bruyere`, `oie`, `poule`, `meule-de-foin`, `tas-de-fumier`, `linge-tendu`, `filet`, `corbeaux`,
-`tas-de-charbon`, `gibier-pendu` et `affut-de-chasse` de `src/data/props.json`, bâti dans
+`tas-de-charbon`, `gibier-pendu`, `affut-de-chasse`, `carre-de-ble` et `rang-de-choux` de `src/data/props.json`, bâti dans
 l'enveloppe convexe des primitives de sa recette (`gabarit.py`). Aucune illustration au corpus ne montre ces pièces de
 près : proportions d'adaptation, chacune en fraction de la primitive qui la porte (son rang dans la recette), dans le
 repère de `gabarit.py` (x à l'est, le front de la recette vers -y, z vers le haut).
@@ -33,6 +33,9 @@ repère de `gabarit.py` (x à l'est, le front de la recette vers -y, z vers le h
 - `gibier-pendu` : deux perches et leur traverse ; un chevreuil, un lièvre et un faisan pendus la tête en bas, sans rig.
 - `affut-de-chasse` : trois claies, une devant et une de chaque côté, des rameaux feuillus plantés entre des
   gaules ; les deux poteaux de la recette et sa lisse, au-dessus de la claie de devant ; un tronc pour siège.
+- `carre-de-ble` (#7264) : une terre bosselée ; la masse serrée des tiges, à mi-hauteur ; des touffes en rangs, trois tiges
+  chacune, l'épi en pointe penché.
+- `rang-de-choux` (#7264) : une butte de terre ; sur chaque pied de la recette, une pomme et sa couronne de feuilles.
 
 Écart aux recettes. Le cylindre du corps de l'oie et de la poule s'arrête à 2 cm et 1 cm du sol : l'enveloppe ne
 touche pas le sol, et leurs pattes s'arrêtent à son point le plus bas.
@@ -73,11 +76,14 @@ MATERIAUX = {
     "gibier-pendu": {"bois": ("bois", "bois-mort"), "peau": ("corps", "peau-morte"), "poil": ("corps", "crin"),
                      "plume": ("corps", "plume"), "corde": ("accent", "corde")},
     "affut-de-chasse": {"bois": ("bois", "bois-mort"), **FEUILLAGE, "ecorce": ("bois", "ecorce")},
+    "carre-de-ble": {**TERRE, **PAILLE},
+    "rang-de-choux": {**TERRE, **FEUILLAGE},
 }
 
 BUDGET_TRIANGLES = {"epouvantail": 1200, "haie-vive": 1500, "tronc-couche": 400, "tas-de-bois": 3800, "bruyere": 900,
                     "oie": 500, "poule": 500, "corbeaux": 1500, "meule-de-foin": 500, "tas-de-fumier": 600, "linge-tendu": 900, "filet": 1100,
-                    "tas-de-charbon": 1100, "gibier-pendu": 1500, "affut-de-chasse": 3000}
+                    "tas-de-charbon": 1100, "gibier-pendu": 1500, "affut-de-chasse": 3000,
+                    "carre-de-ble": 1800, "rang-de-choux": 1200}
 
 ANGLE_LISSE = {"bois": 40, "ecorce": 40, "drap": 60, "toile": 60, "pierre": 12, "terre": 60, "feuillage": 5,
                "fleur": 5, "plume": 60, "corne": 40, "os": 60, "paille": 35, "corde": 50, "osier": 40,
@@ -348,3 +354,12 @@ AFFUT = {
                  "sort": (-0.35, 0.35), "ventre": 0.42, "pli": 0.35},
     "perches": (0.06, 0.07, 5), "gaules": (0.30, 0.68), "parement": 0.90,
 }
+# Le blé : rangs, touffes d'un rang et tiges d'une touffe ; `hauteur` et `penche` d'une tige, tirées, en parts de la boîte ; demi-côté (m) de la
+# tige et de son épi, et la part de la hauteur où l'épi commence.
+BLE = {"terre": 0, "epis": 1, "rangs": 8, "touffes": 9, "tiges": 3, "ecart": 0.05, "hauteur": (0.72, 0.98), "penche": 0.09,
+       "tige": 0.006, "epi": 0.017, "naissance": 0.74, "butte": ((0.0, 1.0, 1.0, 0.0), (1.0, 0.98, 0.98, 0.0)),
+       "masse": ((0.0, 0.94, 0.94, 0.0), (0.5, 0.9, 0.9, 0.0))}
+# Le chou : la butte ; la pomme, sa part du rayon de la recette ; la couronne, ses feuilles, leur largeur, leur retombée et leur galbe (part de la hauteur).
+CHOU = {"butte": 0, "pieds": (1, 2, 3, 4, 5), "profil": ((0.0, 1.0, 1.0, 0.0), (1.0, 0.96, 0.55, 0.0)), "pomme": 0.62, "feuilles": 7,
+        "large": 0.42, "retombee": (0.35, 0.7), "galbe": 0.14,
+        "tete": {"cotes": 9, "bosse": (0.9, 1.0), "profil": ((0.0, 0.55), (0.3, 1.0), (0.65, 0.92), (0.9, 0.5)), "sommet": 1.0}}

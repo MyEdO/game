@@ -1,0 +1,13 @@
+{
+  "model": "decor--panneau-du-decret.glb",
+  "model_sha256": "28520c25a918d1b561e407249ef5bceece471432cacef869b9aa9b9537657305",
+  "importe_le": "2026-12-26",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

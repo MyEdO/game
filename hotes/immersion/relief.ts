@@ -7,6 +7,8 @@ import { sommetAPlat } from './monde';
 
 /** Le côté (m) d'une cellule d'index. */
 const CELLULE_M = 8;
+/** La longueur (m) au plus d'une tranche de sol plat. */
+const TRANCHE_M = 64;
 
 type Polygone = readonly SommetAAttributs[];
 /** L'altitude (m) et la normale du sol en un point. */
@@ -24,13 +26,16 @@ const etendue = (p: Polygone, axe: 0 | 1) => {
   for (const s of p) { debut = Math.min(debut, s[axe]); fin = Math.max(fin, s[axe]); }
   return [debut, fin] as const;
 };
-/** Le polygone CONVEXE `p` en tranches d'un mètre le long de `axe`, chacune avec son rang. */
-function* tranches(p: Polygone, axe: 0 | 1): Generator<readonly [rang: number, tranche: Polygone]> {
+/** Le polygone CONVEXE `p` en tranches d'un mètre le long de `axe`, chacune avec son rang ; celles que `unies` dit se suivent en une
+ *  seule, de `TRANCHE_M` au plus. */
+function* tranches(p: Polygone, axe: 0 | 1, unies: (rang: number) => boolean = () => false): Generator<readonly [rang: number, tranche: Polygone, unie: boolean]> {
   const [debut, fin] = etendue(p, axe);
   let reste = p;
   for (let i = Math.floor(debut); i < fin && reste.length > 2; i++) {
-    const [suite, tranche] = part(reste, (s) => s[axe] - i - 1);
-    if (tranche.length > 2) yield [i, tranche];
+    const rang = i, unie = unies(i);
+    if (unie) while (i + 1 < fin && i + 1 - rang < TRANCHE_M && unies(i + 1)) i++;
+    const borne = i + 1, [suite, tranche] = part(reste, (s) => s[axe] - borne);
+    if (tranche.length > 2) yield [rang, tranche, unie];
     reste = suite;
   }
 }
@@ -130,6 +135,10 @@ function epouserLeRelief(geometrie: BufferGeometry, altitude: AltitudeDeLaScene,
     for (const reste of restes) emettre(reste, y, pose);
   };
 
+  /** La maille `i`, `j` est-elle au plan zéro, rien ne s'y posant qui s'en écarte ? */
+  const auPlanZero = (i: number, j: number) => [[i, j], [i + 1, j], [i, j + 1], [i + 1, j + 1]].every(([u, v]) => { const [h, nx, , nz] = noeud(u, v); return !h && !nx && !nz; })
+    && !couches.some((autour) => autour({ x: i, y: j }, { x: i + 1, y: j + 1 }, ({ convexe, plan }) => !plan || convexe.some((p) => plan([p.x, p.y])[0] !== 0)));
+
   const groupes: { start: number; count: number; materialIndex?: number }[] = [];
   const sommet = (i: number) => sommetAPlat(position, lus, i);
   for (const { start, count, materialIndex } of source.groups.length ? source.groups : [{ start: 0, count: position.count, materialIndex: 0 }]) {
@@ -152,7 +161,8 @@ function epouserLeRelief(geometrie: BufferGeometry, altitude: AltitudeDeLaScene,
         dedans = garde;
       }
       if (dedans.length < 3) continue;
-      for (const [u, colonne] of tranches(dedans, 0)) for (const [v, maille] of tranches(colonne, 1)) {
+      for (const [u, colonne] of tranches(dedans, 0)) for (const [v, maille, unie] of tranches(colonne, 1, (rang) => auPlanZero(u, rang))) {
+        if (unie) { emettre(maille, ys[0], () => PLAT); continue; }
         const [sous, sur] = part(maille, (s) => s[0] - u - (s[1] - v));
         if (sous.length > 2) poser(sous, ys[0], u, v, 0);
         if (sur.length > 2) poser(sur, ys[0], u, v, 1);

@@ -1,0 +1,13 @@
+{
+  "model": "decor--maquette-de-la-facade.glb",
+  "model_sha256": "ebca9bdd292010f960fe951d11374b8f8f66a2c4605fceb5a344c7649b6846f3",
+  "importe_le": "2026-12-26",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

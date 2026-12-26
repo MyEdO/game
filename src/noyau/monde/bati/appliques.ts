@@ -6,13 +6,15 @@
  */
 import type { ModeleDApplique, ModeleDeTraverse } from '../../../data/schemas/grammaire/bati';
 import { seedStream } from '../../../lib/hash';
-import { patine, trianglesDeLaFace, type AtelierDeBati, type PointDeBati } from './atelier';
+import { BRIS, patine, trianglesDeLaFace, type AtelierDeBati, type PointDeBati } from './atelier';
 import { poseDesBardeaux } from './garnitures';
 import { tailleDePierre, type OuvrageDePierre, type PlaceAuMur } from './pierreDeTaille';
 
 const { PI, sin, cos, max, min, round } = Math;
 /** Les anneaux de la grande corne, de l'embouchure au pavillon, au seizième de sa longueur : avancée, montée et rayon. */
 const ANNEAUX_DE_LA_CORNE = [[0, 0, 0.51], [2.3, -0.5, 0.76], [4.1, -0.57, 0.93], [5.62, 0.01, 1.07], [7.77, 1.46, 1.29], [10.81, 3.62, 1.54], [14, 5.92, 1.92], [15.97, 7.3, 2.42]] as const;
+/** Du nu d'une fenêtre jusque devant son verre (m). */
+const VERRE_M = 0.16;
 const FER = 0x2f2a27, OS = 0xcfc3a4, NUIT = 0x15110f, PLANCHE = 0x8a7357, LIN = 0x9c8f78;
 type Coin = [number, number];
 interface Place extends PlaceAuMur { graine: number }
@@ -69,9 +71,8 @@ export function poseDesAppliques(atelier: AtelierDeBati) {
         const t = (2 * PI * i) / 11, r = i % 2 ? 0.28 + 0.2 * de() : 0.75 + 0.25 * de();
         return [(w / 2) * r * cos(t), (h / 2) * r * sin(t)];
       });
-      // Un trou en étoile, par triangles : son contour rentre.
-      trou.forEach((p, i) => aplat('flat', NUIT, [[0, 0], p, trou[(i + 1) % trou.length]], x, y, z + 0.07, 1));
-      for (let i = 0; i < trou.length; i += 2) rod([x + trou[i][0], y + trou[i][1], z + 0.07], [x + trou[i][0] * 1.4, y + trou[i][1] * 1.4, z + 0.07], 0.008, 0.008, 0xd7dad2, 'flat');
+      // Une étoile, par triangles : son contour rentre.
+      trou.forEach((p, i) => aplat(BRIS, NUIT, [[0, 0], p, trou[(i + 1) % trou.length]], x, y, z + VERRE_M, 1));
     },
     ancre({ x, y, z, w, h }) {
       // Deux crosses opposées en S sur leur tirant.
@@ -295,7 +296,6 @@ export function poseDesAppliques(atelier: AtelierDeBati) {
       const parts: Coin[] = Math.abs(u) < baie ? [[0, bas], [haut, h]] : [[0, h - 0.06 * de()]];
       for (const [b, t] of parts) box(x + u, y + (b + t) / 2, z + d, w / n - 0.012, t - b, 0.05, 'worn', ton);
     }
-    box(x, y + (bas + haut) / 2, z + d - 0.06, baie * 2 + 0.1, haut - bas, 0.02, 'flat', NUIT);
     for (const v of [bas, haut]) box(x, y + v, z + d + 0.04, baie * 2 + 0.24, 0.08, 0.09, 'oak', bois);
     box(x, y + (bas + haut) / 2, z + d + 0.02, 0.05, haut - bas, 0.05, 'oak', bois);
     bardeaux(x, y + h + 0.55 * d, z, w + 0.36, 0.55 * d + 0.08, d + 0.25, graine);
