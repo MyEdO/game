@@ -25,7 +25,7 @@ import {
   bakeConsumableFlow,
   cleDeDose,
   compterLUsage,
-  epuiserUneDose,
+  prendreDesDoses,
   pouvoirDeLObjet,
   compterLaDose,
   prendreLaDose,
@@ -178,7 +178,8 @@ export function payerLUsage(get: Get, set: SetFn, hero: Combatant, item: ItemIns
   const s = get();
   const resoudre = objetDuNarratif(s.campaignNarratif, catalogueDu(s));
   const perdu: Applique = [];
-  if (usageConsommeLObjet(item, resoudre, catalogueDu(s)) && epuiserUneDose(item, resoudre)) {
+  const doses = usageDeLObjet(item, resoudre, catalogueDu(s), vise)?.usage.dosesParUsage;
+  if (usageConsommeLObjet(item, resoudre, catalogueDu(s)) && prendreDesDoses(item, resoudre, doses)) {
     const unites = ficheDObjetPorte(item, resoudre)?.doses ? 1 : usageBrutDe(item, catalogueDu(s), vise)?.unites ?? unitesDeLObjet(item);
     retirerLesUnites(hero, { [item.uid]: unites }, perdu, { entite: entiteDAction('usage-objet')! }, catalogueDu(s));
   }

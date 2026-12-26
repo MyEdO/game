@@ -18479,7 +18479,7 @@
             "id": "voile",
             "spec": "aeronef"
           },
-          "manual": true
+          "contexte": "pointeDeVitesse"
         }
       ]
     },

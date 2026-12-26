@@ -44,6 +44,9 @@ import type {
   IdDeRuneDormante,
 } from './designations';
 import { refuserGesteDuSiege } from './refusVisible';
+import { appareilAuxCommandes } from './airVoyageFlow';
+import { appareilAManoeuvre } from './shipManeuver';
+import { estUnAeronef } from '../engine/airNavigation';
 import { fermetureDuReveil, runesDormantesDe } from './defautsDeRune';
 import { entityPickables } from './combatEffects';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
@@ -58,6 +61,7 @@ import { adversairesEngages } from './combat/surnombre';
 import { plateauAQuitter, refusDeQuitterLeCombat } from './combat/sortieDuCombat';
 import { isFrenzied, isFrenzyCapable } from '../engine/psychology';
 import { isVehicle, estNavire } from '../engine/coque';
+import { gestesDExtinction } from '../engine/feuDeCoque';
 import {
   compatibleAmmo,
   activeLoadout,
@@ -555,11 +559,31 @@ export const ACTION_GATES: Record<GateDAction, (ctx: ActionCtx) => ActionGate> =
     return dirigeLibrement(ctx.active, monture, cat) === (ctx.def?.coutAction === 'gratuit') ? ok : no({ motif: 'offreAbsente', action: { id: garanti(ctx.def, ctx.active.id, 'entrée de la monture dirigée').id } });
   },
   'poste-servi': ({ active }) => (active.mannedPoste ? ok : no({ motif: 'noPosteManned' })),
-  /** La barre d'un navire : le BARREUR la tient (`shipOfCrew`), et la COQUE elle-même (`manoeuvrerLeNavire` accepte l'un ou l'autre). */
+  /** La barre d'un navire, non d'un aéronef (`appareilAuxCommandes`) : le BARREUR la tient (`shipOfCrew`), et la COQUE elle-même (`manoeuvrerLeNavire` accepte l'un ou l'autre). */
   'a-la-barre': (ctx) => {
     const { active, battle } = ctx;
-    const navire = [active, shipOfCrew(battle.combatants, active.id)].some((c) => c && estNavire(c, catalogueDu(ctx)));
+    const navire = [active, shipOfCrew(battle.combatants, active.id)].some((c) => c && estNavire(c, catalogueDu(ctx)) && !estUnAeronef(c.creatureId, catalogueDu(ctx)));
     return navire ? ok : no({ motif: 'notAtHelm' });
+  },
+  /** L'aéronef que mène l'actif est au sol. DPG 29 l.58 */
+  'appareil-au-sol': (ctx) => {
+    const vol = appareilAuxCommandes(ctx.battle, ctx.active, catalogueDu(ctx));
+    return !vol ? no({ motif: 'notAtHelm' }) : vol.coque.altitude ? no({ motif: 'offreAbsente', action: ctx.def ? { id: ctx.def.id } : null }) : ok;
+  },
+  /** Il est en vol. DPG 29 l.58 */
+  'appareil-en-vol': (ctx) => {
+    const vol = appareilAuxCommandes(ctx.battle, ctx.active, catalogueDu(ctx));
+    return !vol ? no({ motif: 'notAtHelm' }) : vol.coque.altitude ? ok : no({ motif: 'auSol', qui: nomDe(vol.coque) });
+  },
+  /** `appareilAManoeuvre` : DPG 28 l.19. */
+  'appareil-a-manoeuvrer': (ctx) => {
+    const vol = appareilAuxCommandes(ctx.battle, ctx.active, catalogueDu(ctx));
+    return !vol ? no({ motif: 'notAtHelm' }) : appareilAManoeuvre(ctx.battle, vol.coque) ? no({ motif: 'appareilDejaManoeuvre', qui: nomDe(vol.coque) }) : ok;
+  },
+  /** La coque qui porte l'actif brûle, et il a de quoi l'éteindre (`gestesDExtinction`). EER 014 l.79, l.105 */
+  'bord-en-flammes': (ctx) => {
+    const coque = shipOfCrew(ctx.battle.combatants, ctx.active.id);
+    return coque && gestesDExtinction(coque, ctx.active, catalogueDu(ctx)).length ? ok : no({ motif: 'offreAbsente', action: ctx.def ? { id: ctx.def.id } : null });
   },
   navire: (ctx) => (estNavire(ctx.active, catalogueDu(ctx)) ? ok : no({ motif: 'notAVessel' })),
   vehicule: ({ active }) => (isVehicle(active) ? ok : no({ motif: 'notAVehicle' })),
@@ -586,7 +610,7 @@ export const ACTION_GATES: Record<GateDAction, (ctx: ActionCtx) => ActionGate> =
  *  `offresDeLActif` ne l'offre pas ; tout autre refus FERME l'offre en gardant sa raison. */
 export const GATES_DE_PERTINENCE: ReadonlySet<GateDAction> = new Set<GateDAction>([
   'fantassin', 'set-de-melee', 'tireur', 'casque-a-visiere', 'rune-a-reveiller', 'arme-de-repousse', 'engage', 'battement-connu', 'distraire-connu', 'battement-de-lame-connu', 'desarmement-connu', 'coup-bas-connu', 'desarmer-connu', 'porte-bouclier-du-crb', 'rang-a-transmettre',
-  'dressage-en-combat', 'emprise-en-combat', 'charme-en-combat', 'frenesie-possible', 'equipe-a-aider', 'monte', 'monture-dans-l-etat', 'monture-a-diriger', 'pas-deja-en-joue', 'poste-servi', 'a-la-barre', 'navire', 'vehicule', 'pause-de-round', 'reserve-a-evacuer', GATE_ETAT_PORTE, 'depense-offerte', 'sous-l-ivresse', 'plateau-a-quitter', 'passage-a-ramper', 'gouffre-a-sauter',
+  'dressage-en-combat', 'emprise-en-combat', 'charme-en-combat', 'frenesie-possible', 'equipe-a-aider', 'monte', 'monture-dans-l-etat', 'monture-a-diriger', 'pas-deja-en-joue', 'poste-servi', 'a-la-barre', 'appareil-au-sol', 'appareil-en-vol', 'bord-en-flammes', 'navire', 'vehicule', 'pause-de-round', 'reserve-a-evacuer', GATE_ETAT_PORTE, 'depense-offerte', 'sous-l-ivresse', 'plateau-a-quitter', 'passage-a-ramper', 'gouffre-a-sauter',
 ]);
 
 /** L'arme à distance que prend `approvisionnerLArme` sans arme désignée : la première du porteur. */
@@ -757,7 +781,7 @@ export const ACTION_CANDIDATES: Record<SelecteurDAction, (ctx: ActionSelectorCtx
     return (state.scene?.entities ?? [])
       // La portée se lit à la SOURCE UNIQUE (`exploreNav.aPorteeDe`, étage compris) : ce que l'alvéole
       // propose de ramasser est exactement ce que `ramasserLObjet` acceptera.
-      .filter((e) => e.kind === 'prop' && aPorteeDe(state.scene, active.pos!, e, cat))
+      .filter((e) => e.kind === 'prop' && aPorteeDe(state.scene, { ...active.pos!, altitude: active.altitude }, e, cat))
       // L'ÉPUISEMENT n'est pas une garde séparée : `entityPickables` ne rend que les feuilles des
       // actions ENCORE jouables (`actionsAuthorees` filtre les drapeaux), donc un décor épuisé sort
       // avec zéro candidat sans qu'une seconde garde ait à redire la même chose.
@@ -1065,6 +1089,9 @@ const ARGUMENTS_DE_LA_BARRE: { readonly [V in keyof VerbesDeLaBarre]: LectureDuV
   manoeuvrerSurSoi: { args: [{ cle: 'maneuverId' }], requis: ['maneuverId'] },
   monterEnSelle: { args: [{ cle: 'targetId', defaut: ({ active, battle, scene, state }) => mountablesNear(state, battle, scene, active)[0]?.id, omissible: true }] },
   mettrePiedATerre: {},
+  decoller: {},
+  sePoser: {},
+  eteindreLaCoque: {},
   calmerLaMonture: { args: [{ entree: etatDeclare }] },
   dirigerLaMonture: { args: [{ cle: 'targetId' }], requis: ['targetId'] },
   prendreLaStation: { args: [{ cle: 'shipId' }, { cle: 'stationId' }], requis: ['shipId', 'stationId'] },

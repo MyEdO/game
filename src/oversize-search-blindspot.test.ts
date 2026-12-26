@@ -40,7 +40,6 @@ const FROZEN_SRC_DATA = [
   'src/data/creatures.json',
   'src/data/garde-robe.json',
   'src/data/props.json',
-  'src/data/schemas/_ids.generated.ts',
   'src/data/schemas/grammaire/mecanique.ts',
   'src/data/siege-engines.json',
   'src/data/spells.json',

@@ -72,7 +72,7 @@ function attaquer(banc: Banc, a: string, c: string, de: number, location: HitLoc
   const [attaquant, cible] = [enJeu(banc, a), enJeu(banc, c)];
   const arme = attaquant.mannedPoste ? attaquant.weapons.find((w) => w.uid === attaquant.mannedPoste!.item!.uid)! : attaquant.weapons[0];
   const res = arme.type === 'distance'
-    ? resolveRanged(() => undefined, attaquant, cible, arme, desEnSuite([touche], { ensuite: 50 }), 4, location, undefined, undefined, 2, false, undefined, undefined, false, cat)
+    ? resolveRanged(() => undefined, attaquant, cible, arme, desEnSuite([touche], { ensuite: 50 }), 4, location, undefined, undefined, 2, false, undefined, undefined, { deFace: false }, cat)
     : resolveMelee(attaquant, cible, arme, desEnSuite([touche], { ensuite: 50 }), { defense: 'aucune', location }, cat);
   poserBattleRng(deDeLaPartie(deFixe(de)));
   applyAttackResult(banc.getState, banc.setState, attaquant, cible, arme, res, { suite: { passe: PASSE } });

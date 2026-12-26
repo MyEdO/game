@@ -478,7 +478,7 @@ Le texte de Discrétion, Crochetage, Escamotage et Signes secrets est relevé à
 | Graines de tarrabeth | Un chien à 5 mètres ou moins fait un Test de Force Mentale Accessible (+20). Raté, il renifle le sac 1d10 Rounds. À −6 DR, il oublie ta piste | 6 sous | 0 | Limitée |
 | 12 chausse-trappes | 1 Action pour couvrir 2 mètres de large. Y entrer : Test d'Athlétisme Difficile (−20), Accessible (+20) si tu les vois et marches au pas. Raté : 1d10 Dégâts à une jambe et l'État Surpris | 2 pistoles | 0 | Rare |
 | 2 crampons | Escalade : +2 DR sur le bois et la roche, +1 DR à la corde. Ailleurs : −1 DR en Athlétisme et Agilité, −2 DR en Discrétion et pour bouger | 1 CO | 1 | Exotique |
-| Périscope | Tu regardes par-dessus un mur ou à un angle sans te montrer | = | = | = |
+| Périscope | Tu regardes par-dessus un mur ou à un angle sans te montrer | 2 CO | 1 | Exotique |
 | Bombe fumigène | 10 mètres de fumée pendant 2d10 Rounds, le double dans un lieu fermé. On n'y voit rien, à 1 mètre dedans, et on y étouffe | 1 CO | 0 | Exotique |
 | Bâton télescopique | Test de Dextérité à 4 mètres, à −2 DR | = | = | = |
 | Coupe-verre | *Couper une vitre* | = | = | = |

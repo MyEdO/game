@@ -88,11 +88,12 @@ import {
 } from '../engine/tests';
 import {
   applyReverse,
-  deCompte,
+  inverseSansAvantage,
   reverseAvailable as engineReverseAvailable,
   reversePreview as engineReversePreview,
   type EvaluationDeRangee,
   type IssueDuDe,
+  deCompte,
 } from '../engine/reverseToken';
 import { clampFixedRoll } from '../engine/fixedDie';
 import { TestOutcome } from '../engine/testOutcome';
@@ -942,20 +943,20 @@ export function makeRollFlow<P extends PendingBase, Slot extends PendingBase = P
   const impose = (slot: Slot, s: Jeu): boolean => verdictImpose(slot, s) || !!spec.jetImpose?.(slot);
   /** La voie d'INVERSION du slot (LDB 23 l.209/218 ; LDB 10) : l'acteur, le dé courant, le Test visé et l'ÉVALUATION
    *  de la rangée, ou ce qui la ferme. La MÊME pour le verbe, sa disponibilité, son aperçu et `fermetures`. Offerte selon
-   *  l'`inversion` de la politique du cœur (LDB 12 l.42 ; CRB 024 l.50-54), ou le dé qu'un effet compte (`deCompte`, DPG 34 l.447). */
+   *  l'`inversion` de la politique du cœur (LDB 12 l.42 ; CRB 024 l.50-54), ou par le jeton de l'acteur (`inverseSansAvantage`). */
   const voieDInversion = (s: Jeu & Partial<CatalogueDeLaPartie>, get: Get<Jeu>, p: P, slot: Slot):
     { actor: Combatant; cur: { roll: number; cible: Cible }; q: ReverseQuery; evaluer: EvaluationDeRangee; evaluerLaRangee: (tr: TestResult) => { patch: () => Partial<Slot>; issue: IssueDuDe } | null; policy: TestPolicy | undefined } | FermetureDuJet => {
     const rev = spec.reverse;
-    const verbe = POLITIQUES_DU_COEUR[coeurDeLaPartie(catalogueDu(s))].inversion === 'verbe';
-    if (!rev || (!verbe && !spec.actor(s, slot, p)?.activeEffects?.some((e) => e.reverseToken?.comptePour !== undefined))) return 'nonOffert';
+    const acteur = rev && spec.actor(s, slot, p);
+    if (!rev || (POLITIQUES_DU_COEUR[coeurDeLaPartie(catalogueDu(s))].inversion !== 'verbe' && !(acteur && inverseSansAvantage(acteur)))) return 'nonOffert';
     if (impose(slot, s)) return 'jetImpose';
     if (passive(slot, s, get, p)) return 'rangeeTemoin';
     if (!spec.rolled(slot, s)) return 'jetNonLance';
-    const actor = spec.actor(s, slot, p); if (!actor) return 'sansActeur';
+    const actor = acteur; if (!actor) return 'sansActeur';
     const pose = rev.current(slot, p, s);
     const teste = pose && rev.skillOf(s, slot, actor, get, p);
     const q = teste && { ...teste, ...requeteDuTesteur(s, actor.id, teste.contexte) };
-    if (!pose || !q || (!verbe && deCompte(actor, q, catalogueDu(s)) === undefined)) return 'sansVoieDInversion';
+    if (!pose || !q) return 'sansVoieDInversion';
     const cur = { roll: pose.roll, cible: cibleBrute(pose) };
     const evaluerLaRangee = (tr: TestResult) => rev.evaluate(s, slot, actor, get, { ...tr, ...(pose.drDeSequelle ? { drDeSequelle: pose.drDeSequelle } : {}) }, p);
     const evaluer: EvaluationDeRangee = (tr) => evaluerLaRangee(tr)?.issue ?? null;

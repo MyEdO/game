@@ -21,6 +21,7 @@ import { memoParIdentiteEtDeps } from '../lib/memoParIdentite';
 import {
   activeCombatant,
   actorIn,
+  critiquesEnVigueur,
   idDeLaStructure,
   ambientScalar,
   ARMES_DU_LIEU,
@@ -139,6 +140,7 @@ import {
   marquesDuCombattant,
   type MarqueDEtat,
   isOutOfAction,
+  isVehicle,
   type DayPhaseId,
   type ImperialDate,
   type VoyageEnVue,
@@ -348,6 +350,10 @@ export interface CombattantProjete {
   engage: boolean;
   /** Ses États (`conditions`), chacun avec sa valeur. */
   etats: { id: string; valeur: number }[];
+  /** La hauteur de son vol, en pieds (`Combatant.altitude`) ; 0 au sol. */
+  altitude: number;
+  /** D'une coque (`isVehicle`), l'id de la rangée de chacun de ses Critiques en vigueur (`critEntriesSuffered`) ; vide pour un corps. */
+  critiques: string[];
   horsCombat: boolean;
   /** Hors de combat au sens de la règle (`isOutOfAction`), que l'hôte éteint ; `horsCombat` n'en est que la part
    *  retirée du combat, mort ou sorti. */
@@ -786,6 +792,8 @@ function combattant(etat: EtatPourLaProjection, c: Combatant, actif: Combatant |
     distance: Number.isFinite(d) ? d : null,
     engage: !!actif && c.id !== actif.id && isEngagedWith(actif, c),
     etats: corps.conditions.map((e) => ({ id: e.id, valeur: e.value })),
+    altitude: corps.altitude ?? 0,
+    critiques: isVehicle(corps) ? critiquesEnVigueur(corps.critEntriesSuffered) : [],
     horsCombat: horsCombat(c) || horsCombat(corps),
     horsDAction: isOutOfAction(c, cat) || isOutOfAction(corps, cat),
     sorti: !!c.outOfRencontre && !corps.dead,

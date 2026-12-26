@@ -55,7 +55,7 @@ describe('Attaque contre un Inconscient (LDB 16 l.113)', () => {
   it('distance : touche automatiquement et inflige un Critique', () => {
     const target = mk();
     poserLEtat(target, 'inconscient', 1, catalogueDuProcessus(), { auteur: null });
-    const res = resolveRanged(findTrappingById, mk(), target, bow, rngOf(95), 5, undefined, undefined, undefined, 2, undefined, undefined, undefined, false);
+    const res = resolveRanged(findTrappingById, mk(), target, bow, rngOf(95), 5, undefined, undefined, undefined, 2, undefined, undefined, undefined, { deFace: false });
     expect(res.hit).toBe(true);
     expect(res.critical).toBe(true);
   });
@@ -65,8 +65,8 @@ describe('Attaque contre un Inconscient (LDB 16 l.113)', () => {
     const ko = mk();
     poserLEtat(ko, 'inconscient', 1, catalogueDuProcessus(), { auteur: null });
     // Jet 35 ≤ CT 40 → réussite dans les deux cas ; l'Inconscient ajoute +6 DR (bout portant).
-    const hitConsc = resolveRanged(findTrappingById, mk(), consc, bow, rngOf(35), 30, undefined, undefined, undefined, 2, undefined, undefined, undefined, false); // portée moyenne
-    const hitKO = resolveRanged(findTrappingById, mk(), ko, bow, rngOf(35), 30, undefined, undefined, undefined, 2, undefined, undefined, undefined, false);
+    const hitConsc = resolveRanged(findTrappingById, mk(), consc, bow, rngOf(35), 30, undefined, undefined, undefined, 2, undefined, undefined, undefined, { deFace: false }); // portée moyenne
+    const hitKO = resolveRanged(findTrappingById, mk(), ko, bow, rngOf(35), 30, undefined, undefined, undefined, 2, undefined, undefined, undefined, { deFace: false });
     expect(hitConsc.hit).toBe(true);
     expect(hitKO.hit).toBe(true);
     expect(hitKO.damage!).toBeGreaterThan(hitConsc.damage!);

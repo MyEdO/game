@@ -8880,61 +8880,6 @@
       "book": "vents-de-la-magie",
       "page": 49
     },
-    "flow": {
-      "kind": "test",
-      "test": {
-        "skill": {
-          "id": "metier",
-          "spec": "alchimiste"
-        },
-        "difficulty": "intermediaire"
-      },
-      "reussite": {
-        "kind": "sequence",
-        "etapes": []
-      },
-      "echec": {
-        "kind": "si",
-        "condition": {
-          "kind": "maladresse"
-        },
-        "alors": {
-          "kind": "sequence",
-          "etapes": [
-            {
-              "kind": "effet",
-              "effet": {
-                "type": "journal",
-                "desc": "Le procédé tourne à la catastrophe : tu tires sur le Tableau des Catastrophes de brassage, aggravé de tes degrés d’échec.",
-                "adapteDe": {
-                  "book": "vents-de-la-magie",
-                  "page": 49
-                }
-              }
-            },
-            {
-              "kind": "effet",
-              "effet": {
-                "type": "ops",
-                "on": "heros",
-                "ops": [
-                  {
-                    "op": "rollTable",
-                    "table": {
-                      "id": "vdm-catastrophes-de-brassage"
-                    },
-                    "drAjoute": "negatif"
-                  }
-                ]
-              }
-            }
-          ]
-        }
-      }
-    },
-    "temps": {
-      "activites": 1
-    },
     "descRef": {
       "book": "vents-de-la-magie",
       "ch": "03",
@@ -8949,19 +8894,296 @@
         }
       ]
     },
-    "maison": "Aucune Difficulté n'est fixée pour la Basse Alchimie en général (elle l'est par artefact) : Intermédiaire (+0) par défaut.",
-    "blocked": {
-      "ticket": "#730",
-      "raison": "Le catalogue des Produits alchimiques (VDM 03 folios 50-51) manque à la donnée : la réussite ne produit toujours rien ; le gate de laboratoire ou Talent Concocter (VDM 03 l.596) n'a pas de champ sur ActivityDef."
-    },
     "stake": [
+      {
+        "genre": "reussite",
+        "titre": "Réussite",
+        "effet": "le produit choisi ; s’il se fait par lot, 5 % d’unités de plus par DR, jusqu’à 20 %."
+      },
+      {
+        "genre": "echec",
+        "titre": "Échec",
+        "effet": "les matériaux attendent un nouvel essai."
+      },
       {
         "genre": "echecCritique",
         "titre": "Maladresse",
         "effet": "un tirage sur le Tableau des Catastrophes de brassage, aggravé des degrés d’échec."
       }
     ],
-    "stakeForm": "descripteur"
+    "stakeForm": "descripteur",
+    "tests": [
+      {
+        "skill": {
+          "id": "metier",
+          "spec": "alchimiste"
+        },
+        "difficulty": "intermediaire"
+      }
+    ],
+    "ouvrage": {
+      "cote": "fixe",
+      "rendement": {
+        "parDR": 5,
+        "max": 20
+      },
+      "options": [
+        {
+          "id": "produit",
+          "label": "Produit",
+          "valeurs": [
+            {
+              "id": "argent",
+              "donne": {
+                "objet": {
+                  "id": "demi-kilo-d-argent"
+                }
+              },
+              "materiaux": {
+                "silver": 10
+              },
+              "difficulty": "accessible"
+            },
+            {
+              "id": "vessies",
+              "donne": {
+                "objet": {
+                  "id": "vessie-de-gaz-porteur"
+                },
+                "unites": 12
+              },
+              "materiaux": {
+                "gold": 8,
+                "silver": 8
+              },
+              "difficulty": "accessible"
+            },
+            {
+              "id": "poudreNoire",
+              "donne": {
+                "objet": {
+                  "id": "tonnelet-de-poudre-noire"
+                }
+              },
+              "materiaux": {
+                "silver": 4
+              }
+            },
+            {
+              "id": "poudreAmelioree",
+              "donne": {
+                "objet": {
+                  "id": "tonnelet-de-poudre-noire-amelioree"
+                }
+              },
+              "materiaux": {
+                "silver": 4
+              }
+            },
+            {
+              "id": "savon",
+              "donne": {
+                "objet": {
+                  "id": "savon"
+                },
+                "unites": 24
+              },
+              "materiaux": {
+                "silver": 8
+              }
+            },
+            {
+              "id": "teintureVerte",
+              "donne": {
+                "objet": {
+                  "id": "teinture-verte-ou-jaune"
+                },
+                "unites": 120
+              },
+              "materiaux": {
+                "gold": 1,
+                "silver": 10
+              }
+            },
+            {
+              "id": "teintureRouge",
+              "donne": {
+                "objet": {
+                  "id": "teinture-rouge-ou-bleue"
+                },
+                "unites": 60
+              },
+              "materiaux": {
+                "gold": 1,
+                "silver": 10
+              }
+            },
+            {
+              "id": "teinturePourpre",
+              "donne": {
+                "objet": {
+                  "id": "teinture-pourpre-ou-violette"
+                },
+                "unites": 12
+              },
+              "materiaux": {
+                "gold": 24
+              },
+              "activites": 3
+            },
+            {
+              "id": "caustique",
+              "donne": {
+                "objet": {
+                  "id": "liquide-caustique"
+                },
+                "unites": 12
+              },
+              "materiaux": {
+                "silver": 6
+              }
+            },
+            {
+              "id": "aimant",
+              "donne": {
+                "objet": {
+                  "id": "aimant"
+                }
+              },
+              "materiaux": {
+                "silver": 1
+              },
+              "difficulty": "accessible"
+            },
+            {
+              "id": "boussole",
+              "donne": {
+                "objet": {
+                  "id": "boussole-aimantee"
+                }
+              },
+              "materiaux": {
+                "silver": 4
+              }
+            },
+            {
+              "id": "prisme",
+              "donne": {
+                "objet": {
+                  "id": "prisme"
+                }
+              },
+              "materiaux": {
+                "silver": 4
+              }
+            },
+            {
+              "id": "miroir",
+              "donne": {
+                "objet": {
+                  "id": "miroir-a-main"
+                }
+              },
+              "materiaux": {
+                "silver": 5
+              },
+              "difficulty": "accessible"
+            },
+            {
+              "id": "loupe",
+              "donne": {
+                "objet": {
+                  "id": "loupe"
+                }
+              },
+              "materiaux": {
+                "silver": 5
+              },
+              "difficulty": "accessible"
+            },
+            {
+              "id": "besicles",
+              "donne": {
+                "objet": {
+                  "id": "besicles"
+                }
+              },
+              "materiaux": {
+                "silver": 6,
+                "brass": 6
+              }
+            },
+            {
+              "id": "periscope",
+              "donne": {
+                "objet": {
+                  "id": "periscope"
+                }
+              },
+              "materiaux": {
+                "silver": 15
+              }
+            },
+            {
+              "id": "telescope",
+              "donne": {
+                "objet": {
+                  "id": "telescope"
+                }
+              },
+              "materiaux": {
+                "gold": 1
+              },
+              "activites": 2
+            }
+          ]
+        }
+      ]
+    },
+    "outcomes": [
+      {
+        "on": "maladresse",
+        "ops": [
+          {
+            "op": "rollTable",
+            "table": {
+              "id": "vdm-catastrophes-de-brassage"
+            },
+            "drAjoute": "negatif"
+          }
+        ],
+        "note": "Une Maladresse tire sur le Tableau des Catastrophes de brassage, aggravé des degrés d’échec."
+      }
+    ],
+    "maison": "VDM 03 l.691-706 compte en jours, en semaines et en mois : jusqu’à une semaine, une Activité ; deux semaines, deux ; un mois, les trois d’un interlude. Où le texte et la table diffèrent (télescope, boussole), la table vaut. La loupe, sans ligne à la table, prend les matériaux du miroir, que la même phrase fabrique du même Test (VDM 03 l.681). Le prisme et les bésicles, sans Difficulté au livre, prennent Intermédiaire (+0) comme le périscope et le télescope. Le surplus de 5 % par DR s’arrondit à l’unité inférieure : un produit fait à la pièce n’en tire rien. Un Test manqué garde les matériaux : le livre ne les dit pas perdus. Valeurs maison révisables.",
+    "when": {
+      "kind": "any",
+      "of": [
+        {
+          "kind": "hasItem",
+          "objet": {
+            "id": "laboratoire-alchimique"
+          }
+        },
+        {
+          "kind": "hasItem",
+          "objet": {
+            "id": "laboratoire-alchimique-portatif"
+          }
+        },
+        {
+          "kind": "talent",
+          "id": "concocter"
+        }
+      ]
+    },
+    "refus": {
+      "texte": "Il faut un laboratoire alchimique, ou le Talent Concocter.",
+      "adapteDe": {
+        "book": "vents-de-la-magie",
+        "page": 49
+      }
+    }
   },
   {
     "id": "haute-alchimie",
@@ -8978,62 +9200,6 @@
       "book": "vents-de-la-magie",
       "page": 52
     },
-    "flow": {
-      "kind": "test",
-      "test": {
-        "skill": {
-          "id": "metier",
-          "spec": "alchimiste"
-        },
-        "difficulty": "intermediaire"
-      },
-      "reussite": {
-        "kind": "sequence",
-        "etapes": []
-      },
-      "echec": {
-        "kind": "si",
-        "condition": {
-          "kind": "maladresse"
-        },
-        "alors": {
-          "kind": "sequence",
-          "etapes": [
-            {
-              "kind": "effet",
-              "effet": {
-                "type": "journal",
-                "desc": "Le travail de Haute Alchimie tourne au désastre : tu tires sur le Tableau des Catastrophes de brassage avec 3 de plus, aggravé de tes degrés d’échec.",
-                "adapteDe": {
-                  "book": "vents-de-la-magie",
-                  "page": 52
-                }
-              }
-            },
-            {
-              "kind": "effet",
-              "effet": {
-                "type": "ops",
-                "on": "heros",
-                "ops": [
-                  {
-                    "op": "rollTable",
-                    "table": {
-                      "id": "vdm-catastrophes-de-brassage"
-                    },
-                    "mod": 3,
-                    "drAjoute": "negatif"
-                  }
-                ]
-              }
-            }
-          ]
-        }
-      }
-    },
-    "temps": {
-      "activites": 1
-    },
     "descRef": {
       "book": "vents-de-la-magie",
       "ch": "03",
@@ -9048,16 +9214,228 @@
         }
       ]
     },
-    "maison": "Le RAW impose le Talent Seconde vue, qui n'a pas de champ de gate sur ActivityDef. La Difficulté et la cible de DR du Test étendu sont fixées PAR matériau (Al-kahest Difficile (−20)/20 DR, Poudre de Leonardo Complexe (−10)/20 DR…) : Intermédiaire (+0) par défaut, cible de DR non exprimable sans résolveur.",
-    "blocked": {
-      "ticket": "#730",
-      "raison": "Le catalogue des Produits alchimiques (VDM 03 folio 51) manque à la donnée (réussite muette) ; le gate de Talent Seconde vue et la cible de DR cumulée du Test étendu attendent #864."
-    },
     "stake": [
+      {
+        "genre": "etendu",
+        "titre": "Test étendu",
+        "effet": "la substance ordinaire une fois réussie, les DR du lancer s’ajoutent au total ; à 20 DR, le produit est fait."
+      },
       {
         "genre": "echecCritique",
         "titre": "Maladresse",
         "effet": "un tirage sur le Tableau des Catastrophes de brassage, +3 et aggravé des degrés d’échec."
+      }
+    ],
+    "stakeForm": "descripteur",
+    "tests": [
+      {
+        "skill": {
+          "id": "metier",
+          "spec": "alchimiste"
+        },
+        "difficulty": "intermediaire"
+      }
+    ],
+    "ouvrage": {
+      "cote": "fixe",
+      "dr": 20,
+      "prealable": "intermediaire",
+      "options": [
+        {
+          "id": "produit",
+          "label": "Produit",
+          "valeurs": [
+            {
+              "id": "alKahest",
+              "donne": {
+                "objet": {
+                  "id": "al-kahest"
+                }
+              },
+              "materiaux": {
+                "silver": 10,
+                "brass": 6
+              },
+              "difficulty": "difficile"
+            },
+            {
+              "id": "poudreDeLeonardo",
+              "donne": {
+                "objet": {
+                  "id": "poudre-alchimique-de-leonardo"
+                }
+              },
+              "materiaux": {
+                "silver": 3
+              },
+              "difficulty": "complexe"
+            },
+            {
+              "id": "bombeDeLeonardo",
+              "donne": {
+                "objet": {
+                  "id": "bombe-de-leonardo"
+                }
+              },
+              "materiaux": {
+                "silver": 3
+              },
+              "difficulty": "complexe"
+            },
+            {
+              "id": "boussole",
+              "donne": {
+                "objet": {
+                  "id": "boussole-d-argent-meteorique"
+                }
+              },
+              "materiaux": {
+                "silver": 10
+              },
+              "difficulty": "complexe"
+            },
+            {
+              "id": "prisme",
+              "donne": {
+                "objet": {
+                  "id": "prisme-de-pouvoir"
+                }
+              },
+              "materiaux": {
+                "silver": 8
+              },
+              "difficulty": "difficile"
+            }
+          ]
+        }
+      ]
+    },
+    "outcomes": [
+      {
+        "on": "maladresse",
+        "ops": [
+          {
+            "op": "rollTable",
+            "table": {
+              "id": "vdm-catastrophes-de-brassage"
+            },
+            "mod": 3,
+            "drAjoute": "negatif"
+          }
+        ],
+        "note": "Une Maladresse tire sur le Tableau des Catastrophes de brassage avec 3 de plus, aggravé des degrés d’échec."
+      }
+    ],
+    "maison": "La substance ordinaire que l’alchimiste crée d’abord (VDM 03 l.738) est un Test de Métier (Alchimiste) Intermédiaire (+0), la Difficulté des composés, dont les matériaux sont ceux du produit. Chaque Test étendu prend une Activité. L’interdit qui pèse sur ces produits (VDM 03 l.744-746) se lit à la Difficulté de trouver un client, sans autre risque à la vente. Valeurs maison révisables.",
+    "when": {
+      "kind": "all",
+      "of": [
+        {
+          "kind": "talent",
+          "id": "seconde-vue"
+        },
+        {
+          "kind": "any",
+          "of": [
+            {
+              "kind": "hasItem",
+              "objet": {
+                "id": "laboratoire-alchimique"
+              }
+            },
+            {
+              "kind": "hasItem",
+              "objet": {
+                "id": "laboratoire-alchimique-portatif"
+              }
+            },
+            {
+              "kind": "talent",
+              "id": "concocter"
+            }
+          ]
+        }
+      ]
+    },
+    "refus": {
+      "texte": "La Haute Alchimie demande le Talent Seconde vue, et un laboratoire alchimique ou le Talent Concocter.",
+      "adapteDe": {
+        "book": "vents-de-la-magie",
+        "page": 52
+      }
+    }
+  },
+  {
+    "id": "trouver-un-client",
+    "type": "activities",
+    "label": "Trouver un client",
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "03",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "trouver-un-client",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "3715fd8651bb2ebb"
+        }
+      ]
+    },
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 50,
+      "note": "VDM 03 l.683-685"
+    },
+    "icon": "marchand/marchander",
+    "contexts": [
+      "interlude"
+    ],
+    "service": {
+      "id": "marche"
+    },
+    "flow": {
+      "kind": "test",
+      "test": {
+        "skill": {
+          "id": "ragot"
+        },
+        "difficulty": "intermediaire"
+      },
+      "reussite": {
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "on": "heros",
+          "ops": [
+            {
+              "op": "ecouler",
+              "pourcent": 100,
+              "clientele": "ville"
+            }
+          ]
+        }
+      },
+      "echec": {
+        "kind": "sequence",
+        "etapes": []
+      }
+    },
+    "temps": {
+      "activites": 1
+    },
+    "maison": "Le livre borne à un Test par jour et ne dit pas combien d’unités prend l’acheteur : une Activité, un Test, tout le lot d’un même produit. Valeur maison révisable.",
+    "stake": [
+      {
+        "genre": "reussite",
+        "titre": "Réussite",
+        "effet": "un acheteur prend le lot à la valeur du marché."
+      },
+      {
+        "genre": "echec",
+        "titre": "Échec",
+        "effet": "personne ne s’y intéresse."
       }
     ],
     "stakeForm": "descripteur"

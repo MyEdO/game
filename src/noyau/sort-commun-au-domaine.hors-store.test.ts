@@ -119,7 +119,7 @@ describe('Tests d’un sort commun : les modificateurs du Domaine de son lanceur
   });
 
   it('en mer, Vie : le DR de Focalisation double (MDG 02 l.186)', () => {
-    const focalise = (...domaines: string[]) => drDuJetDeFocalisation(duel(...domaines).mage, sort('carreau'), { success: true, sl: 3 }, true).dr;
+    const focalise = (...domaines: string[]) => drDuJetDeFocalisation(duel(...domaines).mage, sort('carreau'), { success: true, sl: 3 }, true, {}).dr;
     expect([focalise('vie'), focalise('feu'), focalise()]).toEqual([6, 3, 3]);
   });
 

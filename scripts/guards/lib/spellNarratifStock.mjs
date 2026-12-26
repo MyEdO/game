@@ -35,7 +35,6 @@ export const SPELL_NARRATIF_STOCK = [
   { fichier: 'src/data/spells.json', ref: 'bosquet-d-ombre', occurrence: 1 },
   { fichier: 'src/data/spells.json', ref: 'bouclier-magique', occurrence: 1 },
   { fichier: 'src/data/spells.json', ref: 'bourbier-vivant', occurrence: 1 },
-  { fichier: 'src/data/spells.json', ref: 'boussole-d-argent-de-puchta', occurrence: 1 },
   { fichier: 'src/data/spells.json', ref: 'bruits', occurrence: 1 },
   { fichier: 'src/data/spells.json', ref: 'cage-doree', occurrence: 1 },
   { fichier: 'src/data/spells.json', ref: 'cape-d-activite', occurrence: 1 },

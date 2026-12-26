@@ -211,7 +211,7 @@ function jouerLaFuite(get: Get, set: Set, { moverId, foeId, issue }: Extract<Clo
 function poserPresDe(scene: Scene, battle: BattleState, c: Combatant, centre: NonNullable<Combatant['pos']>, cat: Catalogue): void {
   const corps = mountOf(battle, c) ?? c;
   const place = (): Pt | undefined => {
-    if (scene.deplacement === 'libre') return placesEnCercles(scene, centre, [rayonDuCorps(corps, sceneMetresPerTile(scene), cat)], corpsEnPlace(scene, battle.combatants, (o) => o !== c && o !== corps, cat), cat)[0];
+    if (scene.deplacement === 'libre') return placesEnCercles(scene, centre, [rayonDuCorps(corps, sceneMetresPerTile(scene), cat)], corpsEnPlace(scene, battle.combatants, corps.altitude, (o) => o !== c && o !== corps, cat), cat)[0];
     const prises = occupied(scene, battle, corps.id, cat);
     const libre = footprintTiles(centre, footprintN(corps, cat)).every((t) => !prises.has(tileKey(t.x, t.y, centre.z ?? 0)));
     return libre ? centre : freeTilesNear(scene, battle, centre, 1, corps, cat)[0];
