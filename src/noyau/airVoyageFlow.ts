@@ -980,7 +980,7 @@ export const GENRES_D_ETAPE = [
 const motifDe = (step: CascadeStep): MotifDAtterrissage | undefined => step.meta?.motifDAtterrissage as MotifDAtterrissage | undefined;
 
 /** Les étapes d'un appareil en vol ; aucune ne s'applique plus quand il s'est écrasé. EER 014 l.109 */
-const enVol = <G extends string>(etapes: Record<G, CascadeApplier>): Record<G, CascadeApplier> => 
+const enVol = <G extends string>(etapes: Record<G, CascadeApplier>): Record<G, CascadeApplier> =>
   Object.fromEntries(Object.entries<CascadeApplier>(etapes).map(([genre, applier]) => [genre, (get, ...reste) => (estEcrase(get()) ? undefined : applier(get, ...reste))] satisfies [string, CascadeApplier])) as Record<G, CascadeApplier>;
 
 /** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */
