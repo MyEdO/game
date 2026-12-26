@@ -137,7 +137,7 @@ const zone = (tiles: BattleZone['tiles'], over: Partial<BattleZone> = {}): Battl
 describe('les zones', () => {
   const scene = bati([maison('m', M_10_20)]), echelle = echelleDe(scene);
   it('un disque ne prend pas la diagonale de son carré, ni l’étage du dessus', () => {
-    const cases = casesDeLaZdE({ kind: 'disque', rayon: 1.5 }, en(0, 0), en(15, 13), undefined, echelle);
+    const cases = casesDeLaZdE({ kind: 'disque', rayon: 1.5 }, en(0, 0), en(15, 13), undefined, scene);
     const dans = (p: Lieu) => casesCouvrent(cases, { pos: p }, scene, cat);
     expect([en(18, 13), en(18.01, 13), en(17, 15), en(17.2, 15.2), en(15, 13, 1)].map(dans)).toEqual([true, false, true, false, false]);
     expect(discTiles({ x: 0, y: 0 }, 1)).toHaveLength(9);
@@ -145,7 +145,7 @@ describe('les zones', () => {
   });
 
   it('une ligne a la largeur et la longueur de son sort, et part devant le lanceur', () => {
-    const cases = casesDeLaZdE({ kind: 'ligne', longueur: 5, largeur: 1 }, en(0, 5), en(3, 5), undefined, echelle);
+    const cases = casesDeLaZdE({ kind: 'ligne', longueur: 5, largeur: 1 }, en(0, 5), en(3, 5), undefined, scene);
     expect([en(0, 5), en(1, 5.9), en(1, 6.1), en(10, 5), en(10.1, 5)].map((p) => casesCouvrent(cases, { pos: p }, scene, cat))).toEqual([false, true, false, true, false]);
   });
 
@@ -164,7 +164,7 @@ describe('les zones', () => {
     const [homme, geant] = [{}, { size: 'monstrueuse' }] as const;
     const pris = (tiles: BattleZone['tiles'], ...p: Lieu[]) => p.map((pos) => [homme, geant].map((c) => casesCouvrent(tiles, { ...c, pos }, scene, cat)));
     expect(pris(discTiles(en(5, 5), 1, 0, echelle), en(6.9, 5), en(8.8, 5), en(8.9, 5))).toEqual([[true, true], [false, true], [false, false]]);
-    const ligne = casesDeLaZdE({ kind: 'ligne', longueur: 5, largeur: 1 }, en(5, 5), en(8, 5), undefined, echelle);
+    const ligne = casesDeLaZdE({ kind: 'ligne', longueur: 5, largeur: 1 }, en(5, 5), en(8, 5), undefined, scene);
     expect(pris(ligne, en(5, 5), en(4, 5), en(10, 7.8), en(10, 7.9), en(16.8, 5), en(16.8, 7.8)))
       .toEqual([[false, false], [false, true], [false, true], [false, false], [false, true], [false, false]]);
     const mur = zone(wallTiles(en(0, 5), en(5, 5), 2, undefined, echelle)), disque = zone(discTiles(en(5, 5), 1, 0, echelle));

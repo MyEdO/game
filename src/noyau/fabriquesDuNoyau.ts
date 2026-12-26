@@ -122,7 +122,8 @@ import type { bankWithdrawOutcome, EntrainementOption, GenreDeDepot } from '../e
 import type { CargoRaidOutcome } from '../engine/cargo';
 import type { RiverPerilKind } from '../engine/riverNavigation';
 import type { GenreDeFlottant } from './effetsDeLAppel';
-import type { SpellAffinity, TargetingMode } from './targetingModes';
+import type { SpellAffinity } from '../engine/polariteDesOps';
+import type { TargetingMode } from './targetingModes';
 import type { Availability, Combatant, EffectSourceKind, ItemKind, Main, Weapon } from '../engine/types';
 import type { GameOp } from '../engine/ops';
 import type { TavernGame } from '../engine/tavernGame';

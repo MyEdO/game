@@ -314,15 +314,20 @@ export const partsOpaquesA = (parts: readonly PartDeZone[], metres: number): rea
 
 /** Disque de Chebyshev de `radiusTiles` cases (`porteeEnCases` d'un rayon en mètres). `z` propagé
  *  sur chaque case (défaut absent/0, byte-identique sans lui) — un disque posé à l'étage `z` ne
- *  couvre pas les cases de même (x,y) au rez (`zoneCovers` compare `t.z ?? 0`). À une échelle continue, le disque. */
-export function discTiles(center: PiedPose, radiusTiles: number, z?: number, echelle?: Echelle): PartDeZone[] {
+ *  couvre pas les cases de même (x,y) au rez (`zoneCovers` compare `t.z ?? 0`) ; ses cases hors de la carte `dims` ne sont pas
+ *  énumérées. À une échelle continue, le disque. */
+export function discTiles(center: PiedPose, radiusTiles: number, z?: number, echelle?: Echelle, dims?: MapDims): PartDeZone[] {
   if (estContinue(echelle)) return [{ ...ancreDePart(center, z), forme: { kind: 'disque', rayon: radiusTiles } }];
+  const [x0, x1] = bornes(center.x, radiusTiles, dims?.w), [y0, y1] = bornes(center.y, radiusTiles, dims?.h);
   const out: Pt[] = [];
-  for (let dy = -radiusTiles; dy <= radiusTiles; dy++)
-    for (let dx = -radiusTiles; dx <= radiusTiles; dx++)
-      out.push(z ? { x: center.x + dx, y: center.y + dy, z } : { x: center.x + dx, y: center.y + dy });
+  for (let y = y0; y <= y1; y++)
+    for (let x = x0; x <= x1; x++) out.push(z ? { x, y, z } : { x, y });
   return out;
 }
+
+/** Les coordonnées à `rayon` cases au plus de `centre`, sur une carte de `cote` cases quand elle est connue. */
+const bornes = (centre: number, rayon: number, cote?: number): [number, number] =>
+  (cote === undefined ? [centre - rayon, centre + rayon] : [Math.max(0, centre - rayon), Math.min(cote - 1, centre + rayon)]);
 
 /** Marge des comparaisons flottantes de `dansLaLigne` et de `dansLaForme`. */
 const EPSILON = 1e-9;
@@ -353,18 +358,13 @@ export function dansLaLigne(c: Pt, origine: Pt, visee: Pt, ligne: Extract<FormeD
 }
 
 /** Cases de la ZdE `forme` : le disque centré sur `visee`, le mur en travers d'elle, ou la ligne partie d'`origine` vers `visee`. `z` propagé sur
- *  chaque case, comme `discTiles`. À une échelle continue, la forme même. */
-export function casesDeLaZdE(forme: FormeDeZdE, origine: PiedPose, visee: PiedPose, z?: number, echelle?: Echelle): PartDeZone[] {
-  if (forme.kind === 'disque') return discTiles(visee, forme.rayon, z, echelle);
-  if (forme.kind === 'mur') return wallTiles(origine, visee, forme.longueur, z, echelle);
+ *  chaque case, comme `discTiles`, celles de la carte de `scene` seules. À une échelle continue, la forme même. */
+export function casesDeLaZdE(forme: FormeDeZdE, origine: PiedPose, visee: PiedPose, z?: number, scene?: Pick<Scene, 'dimensions' | 'metresPerTile' | 'deplacement'> | null): PartDeZone[] {
+  const echelle = echelleDe(scene), dims = scene?.dimensions;
+  if (forme.kind === 'disque') return discTiles(visee, forme.rayon, z, echelle, dims);
+  if (forme.kind === 'mur') return clampZoneTiles(wallTiles(origine, visee, forme.longueur, z, echelle), dims);
   if (estContinue(echelle)) return [{ ...ancreDePart(origine, z), forme, vers: { x: visee.x, y: visee.y } }];
-  const out: Pt[] = [];
-  for (let dy = -forme.longueur; dy <= forme.longueur; dy++)
-    for (let dx = -forme.longueur; dx <= forme.longueur; dx++) {
-      const p = { x: origine.x + dx, y: origine.y + dy };
-      if (dansLaLigne(p, origine, visee, forme)) out.push(z ? { ...p, z } : p);
-    }
-  return out;
+  return discTiles(origine, forme.longueur, z, undefined, dims).filter((p) => dansLaLigne(p, origine, visee, forme));
 }
 
 /** Le corps `c` se tient-il au départ `origine` de la ligne `forme`, qui commence devant lui ? LDB 47 l.28 */
@@ -380,7 +380,7 @@ export const inMapBounds = (dims: MapDims | undefined, p: Pt): boolean =>
   !dims || (p.x >= 0 && p.y >= 0 && p.x < dims.w && p.y < dims.h);
 
 /** INVARIANT d'ÉCRITURE de `battle.zones[].tiles` : une zone ne stocke QUE des cases de la carte.
- *  Toute géométrie de pose (`discTiles`/`wallTiles`/`smokeZone`) est non bornée par construction —
+ *  Une géométrie de pose sans carte (`discTiles`/`wallTiles`/`smokeZone`) n'est pas bornée —
  *  un disque posé au coin déborde en coordonnées négatives, et les lecteurs (surbrillances, LdV,
  *  barrières) propagent alors des cases hors carte. Se pose au SITE D'ÉCRITURE, jamais chez les lecteurs. Une forme exacte
  *  reste entière. */

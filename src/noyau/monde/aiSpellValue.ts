@@ -161,7 +161,7 @@ import {
   removeActiveEffects,
 } from '../../engine/conditions';
 import { sansEsquive } from '../../engine/jambes';
-import { attackHasKeyword } from '../../engine/mitigation';
+import { attackHasKeyword, incomingDamageNullified } from '../../engine/mitigation';
 import { PSY } from '../../engine/psych/registry';
 import { isFrenzied, isFrenzyCapable } from '../../engine/psychology';
 import { attackDRAdjust, estMagique, parryDRAdjust, qualityDamageStep, vsDefenseDRAdjust } from '../../engine/qualities/dispatch';
@@ -250,9 +250,10 @@ function coupAttendu(attacker: Combatant, target: Combatant, weapon: Weapon, opt
   return chance * (blessures + (nu || !chance ? 0 : malALaTouche(attacker, target, weapon, blessures, opts, cat)));
 }
 
-/** La chance que les sauvegardes des Traits de `target` laissent passer une touche de `weapon`. LDB 85 l.98, l.278 ; CRB 115 l.88 */
+/** La chance que les sauvegardes des Traits de `target` laissent passer une touche de `weapon`, aucune si sa fiche l'annule
+ *  (`incomingDamageNullified`). LDB 85 l.98, l.134, l.278 ; CRB 115 l.88 */
 const chanceDePasserLesSauvegardes = (attacker: Combatant, target: Combatant, weapon: Weapon, cat: Catalogue): number =>
-  wardSaves(target.traits, cat, estMagique(weapon, cat) || attackHasKeyword(attacker, 'magic', cat)).reduce((n, seuil) => n * Math.max(0, Math.min(1, (seuil - 1) / 10)), 1);
+  incomingDamageNullified(target, attacker, estMagique(weapon, cat), cat) ? 0 : wardSaves(target.traits, cat, estMagique(weapon, cat) || attackHasKeyword(attacker, 'magic', cat)).reduce((n, seuil) => n * Math.max(0, Math.min(1, (seuil - 1) / 10)), 1);
 
 /** Une issue d'un jet, et la part des dés qui la donnent. */
 type PartDuDe = { issue: TestResult; part: number };

@@ -1,6 +1,7 @@
 /**
- * L'IA SE SERT DE CHAQUE SORT du cœur 5e (#5042) : seul connu d'un lanceur armé, il est incanté ou focalisé dans une situation
- * de combat au moins, ou figure au stock (`STOCK`), qui ne peut que baisser.
+ * L'IA SE SERT DE CHAQUE SORT du cœur 5e (#5042) : seul connu d'un lanceur armé, il pèse dans sa décision (un candidat le
+ * lance ou le focalise, d'une utilité au-dessus de 0) dans une situation de combat au moins, ou
+ * figure au stock (`STOCK`), qui ne peut que baisser.
  */
 import { beforeAll, describe, expect, it } from 'vitest';
 import { surUnBancHorsTest } from './banc.testkit';
