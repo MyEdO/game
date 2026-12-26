@@ -11,6 +11,7 @@ import { compareEquip } from '../engine/equipCompare';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { itemFromTrappingById, recomputeLoadout, weaponWithAmmo } from '../engine/items';
 import { incomingDamageNullified } from '../engine/mitigation';
+import { sourceDuCoup } from '../engine/typesDeDegats';
 import { estMagique, qualiteSuperflue } from '../engine/qualities/dispatch';
 import { effectiveTalents } from '../engine/talentEffects';
 import type { Combatant, ItemInstance, QualityInstance } from '../engine/types';
@@ -46,7 +47,7 @@ const cat = catalogueAvec({
     { id: astre('lune-du-banc'), type: 'astres', label: 'Lune du banc', source, deNuit: true },
     { id: astre('soleil-du-banc'), type: 'astres', label: 'Soleil du banc', source, deNuit: false },
   ],
-  'traits.json': [{ id: 'spectral', type: 'traits', label: 'Spectral', source, passive: [{ op: 'mitigateIncoming', mode: 'nullify', unlessKeyword: 'magic' }], valeur: { base: 1 }, provenanceDeLaValeur: { maison: 'fixture' } } as never],
+  'traits.json': [{ id: 'spectral', type: 'traits', label: 'Spectral', source, passive: [{ op: 'mitigateIncoming', mode: 'nullify', contre: { magique: false } }], valeur: { base: 1 }, provenanceDeLaValeur: { maison: 'fixture' } } as never],
   'qualities.json': [
     qualite('ardente', { capabilities: { objetMagique: true }, passive: plusVingt } as never),
     qualite('solide-du-banc', { passive: [{ op: 'charMod', characteristic: 'agilite', mod: 5 }] } as never),
@@ -99,7 +100,7 @@ function partie(h: Combatant, gameTime = MIDI, scene = dehors): Banc {
 }
 const porteur = (b: Banc): Combatant => b.getState().party[0];
 const porte = (b: Banc, uid = 'o'): ItemInstance => porteur(b).items!.find((i) => i.uid === uid)!;
-const dort = (b: Banc, uid = 'o'): string | undefined => porte(b, uid).magieEndormie;
+const dort = (b: Banc, uid = 'o'): string | undefined => porte(b, uid).magieEndormie?.id;
 const avancer = (b: Banc, minutes: number): void => { b.getState().avancerLeTemps(minutes); draineCascade(b.getState); };
 const mordu = (id: string, uid = 'o', champs: Partial<ItemInstance> = {}): ItemInstance => instance(id, uid, [{ id: 'ardente' }, { id: 'solide-du-banc' }, { id: 'lunaire' }], { equipped: true, ...champs });
 
@@ -107,7 +108,7 @@ describe('ce qui dort n’agit plus, le reste agit', () => {
   it('arme : ses Dégâts et ce qu’elle blesse par sa seule magie', () => {
     const b = partie(heros([mordu('lame')]));
     const spectre = combattantDeTest({ id: 's', kind: 'ennemi', traits: [{ id: 'spectral' }] });
-    const lu = () => { const c = porteur(b); return { bf: bonusDeForce(c, cat), agilite: effectiveChar(c, 'agilite', cat), magique: estMagique(c.weapons[0], cat), sansEffet: incomingDamageNullified(spectre, c, estMagique(c.weapons[0], cat), cat) }; };
+    const lu = () => { const c = porteur(b); return { bf: bonusDeForce(c, cat), agilite: effectiveChar(c, 'agilite', cat), magique: estMagique(c.weapons[0], cat), sansEffet: incomingDamageNullified(spectre, sourceDuCoup(c.weapons[0], c, cat), cat) }; };
     const jour = lu();
     b.setState({ gameTime: MINUIT });
     const nuit = lu();
@@ -135,7 +136,7 @@ describe('ce qui dort n’agit plus, le reste agit', () => {
       const b = partie(heros([instance('fiole-du-banc', 'o', [{ id: 'lunaire' }], identified ? {} : { identified: false })]), heure);
       return ditParLeGeste(b, () => b.actions.utiliserLObjet('o')).refus;
     };
-    expect(user(true, MIDI)).toEqual({ motif: 'magieEndormie', objet: 'fiole-du-banc', raison: { id: 'lunaire' } });
+    expect(user(true, MIDI)).toEqual({ motif: 'magieEndormie', objet: 'fiole-du-banc', raison: { category: 'qualities', id: 'lunaire' } });
     expect(user(false, MIDI)).toEqual({ motif: 'magieEndormie', objet: 'fiole-du-banc', raison: null });
     expect(user(true, MINUIT)).toBeNull();
   });
@@ -194,7 +195,7 @@ describe('les exigences d’un dieu, 32 jours de suite', () => {
     const b = partie(heros([benie()]));
     expect([auJour(b, 31), auJour(b, 32)]).toEqual(['devote', undefined]);
     b.setState({ party: [heros([], { id: 'h' }), heros([structuredClone(porte(b))], { id: 'autre' })] });
-    expect(b.getState().party[1].items![0].magieEndormie).toBe('devote');
+    expect(b.getState().party[1].items![0].magieEndormie?.id).toBe('devote');
   });
   it('un prêtre de ce dieu : depuis son dernier Péché', () => {
     const b = partie(heros([benie()], { talents: [{ talentId: 'beni', spec: 'sigmar', times: 1 }] as never }));
@@ -328,7 +329,7 @@ it('posé au sol puis ramassé, l’objet compte ses jours de tenue à neuf (l.1
   const b = partie(heros([instance('lame', 'o', [{ id: 'ardente' }, { id: 'devote', arg: 'sigmar' }], { equipped: true })]));
   b.setState({ partyPos: { x: 1, y: 1 } });
   avancer(b, 40 * JOUR);
-  const tenu = () => { const i = porte(b); return [Math.floor(b.getState().gameTime / JOUR) - i.tenuDepuis!.jour, i.magieEndormie]; };
+  const tenu = () => { const i = porte(b); return [Math.floor(b.getState().gameTime / JOUR) - i.tenuDepuis!.jour, i.magieEndormie?.id]; };
   expect(tenu()).toEqual([40, undefined]);
   b.actions.poserLObjet('o');
   avancer(b, 2 * JOUR);
@@ -341,7 +342,7 @@ it('une partie sauvée et rechargée garde le sommeil, l’échéance, l’entre
   const b = partie(heros([instance('lame', 'o', [{ id: 'ardente', jusquA: MIDI + 90 }, { id: 'lunaire' }, { id: 'devote', arg: 'sigmar' }], { equipped: true, aNourrir: true, nourriLe: 0 })], { dernierPeche: 3 }));
   const avant = structuredClone(porteur(b));
   chargerSurLeBanc(b, sauverLeBanc(b));
-  const lu = (c: Combatant) => { const i = c.items![0]; return [i.magieEndormie, i.qualities, i.tenuDepuis, i.aNourrir, i.nourriLe, c.dernierPeche]; };
+  const lu = (c: Combatant) => { const i = c.items![0]; return [i.magieEndormie?.id, i.qualities, i.tenuDepuis, i.aNourrir, i.nourriLe, c.dernierPeche]; };
   expect(lu(porteur(b))).toEqual(lu(avant));
   expect(lu(avant).every((x) => x !== undefined)).toBe(true);
 });

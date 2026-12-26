@@ -11,6 +11,7 @@ const LAMPES = 4;
 const ECLAT = 2.5;
 /** Le déclin d'un feu avec la distance : doux, pour que la pierre qui le touche ne brûle pas l'image. */
 const DECLIN = 0.5;
+/** La portée au plus d'un feu du dehors ; sous un toit, chacun garde la sienne. */
 const PORTEE_M = 11;
 /** L'écart (m) au-delà duquel le sol d'un feu abrité est d'un autre étage que celui de l'œil. */
 const ETAGE_M = 1.5;
@@ -28,11 +29,11 @@ const SA_FLAMME_M = 1.2;
 export const selonSesFlammes = (feu: Feu, flammes: readonly { place: Vector3 }[]): Feu => (
   { ...feu, energie: feu.energie * Math.sqrt(Math.max(1, flammes.filter((f) => f.place.distanceTo(feu.place) < SA_FLAMME_M).length)) });
 
-/** Ce que chaque feu utile à l'œil `depuis`, au-dessus du sol `solM`, donne, de 0 à 1, les plus proches d'abord. */
+/** Ce que chaque feu utile à l'œil `depuis`, au-dessus du sol `solM`, donne, de 0 à 1, les plus proches d'abord, à la mesure de leur portée. */
 export function feuxUtiles(feux: readonly Feu[], depuis: Vector3, solM: number, abrite: boolean, nuit: number, combien = LAMPES): { feu: Feu; part: number }[] {
   return feux.flatMap((feu) => {
-    const part = feu.abrite ? (abrite ? 1 : PAR_LES_FENETRES * nuit) : nuit, ecart = feu.place.distanceTo(depuis);
-    return part > 0.01 && ecart < 2 * feu.porteeM && (!feu.abrite || Math.abs(feu.solM() - solM) < ETAGE_M) ? [{ feu, part, ecart }] : [];
+    const part = feu.abrite ? (abrite ? 1 : PAR_LES_FENETRES * nuit) : nuit, ecart = feu.place.distanceTo(depuis) / feu.porteeM;
+    return part > 0.01 && ecart < 2 && (!feu.abrite || Math.abs(feu.solM() - solM) < ETAGE_M) ? [{ feu, part, ecart }] : [];
   }).sort((a, b) => a.ecart - b.ecart).slice(0, combien).map(({ feu, part }) => ({ feu, part }));
 }
 
@@ -55,7 +56,7 @@ export function allumerLesFeux(scene: Scene, feux: readonly Feu[]) {
         if (!l.feu) continue;
         l.lampe.position.copy(l.feu.place);
         l.lampe.color.set(l.feu.couleur);
-        l.lampe.distance = Math.min(PORTEE_M, l.feu.porteeM);
+        l.lampe.distance = l.feu.abrite ? l.feu.porteeM : Math.min(PORTEE_M, l.feu.porteeM);
       }
     },
     demonter() {

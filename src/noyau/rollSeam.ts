@@ -700,6 +700,9 @@ export interface LigneDuGroupe {
   vsGroups?: SujetContextualise['vsGroups'];
   vsCulte?: SujetContextualise['vsCulte'];
   vsStatus?: SujetContextualise['vsStatus'];
+  etat?: SujetContextualise['etat'];
+  domaine?: SujetContextualise['domaine'];
+  autrePartie?: SujetContextualise['autrePartie'];
   adversaire?: Combatant;
   surLaCible?: ModLine[];
   pont?: string;
@@ -761,7 +764,7 @@ export function candidatsDuTest(
     const surLeDR = surLeDRDe(actor);
     const fondues = lignes(actor);
     const { test } = voie;
-    const sujet = { skill: test.skill, characteristic: test.characteristic, sense: ligne.sense, modificateurs: ligne.modificateurs, contexte: ligne.contexte, menace: ligne.menace, vsGroups: ligne.vsGroups, vsCulte: ligne.vsCulte, vsStatus: ligne.vsStatus, adversaire: ligne.adversaire, monde: ligne.monde };
+    const sujet = { skill: test.skill, characteristic: test.characteristic, sense: ligne.sense, modificateurs: ligne.modificateurs, contexte: ligne.contexte, menace: ligne.menace, vsGroups: ligne.vsGroups, vsCulte: ligne.vsCulte, vsStatus: ligne.vsStatus, etat: ligne.etat, domaine: ligne.domaine, autrePartie: ligne.autrePartie, adversaire: ligne.adversaire, monde: ligne.monde };
     const surLaCible = [...(ligne.surLaCible ?? []), ...(voie.surLaCible ?? [])];
     const teste = designeDuSujet(test);
     const auCran = (s: SupportDetail | undefined): LigneDuCran => {
@@ -897,7 +900,7 @@ export function testeurDOffice<V extends VoieDuTest = VoieDuTest>(
  *  clé de `CibleMesuree`, ni plus ni moins, sans quoi la liste ne compile pas. */
 const CHAMPS_DE_LA_LIGNE: readonly string[] = Object.keys({
   base: true, mods: true, modsDR: true, difficulty: true, support: true, aidants: true,
-  target: true, clamped: true, drComptes: true, drDAvantage: true, drDeSequelle: true, drDeReussite: true, echecImpose: true, deNaturel: true, soldeDAvantage: true, combat: true, sources: true, plafondDR: true, forcee: true, secondeLecture: true, sansDe: true,
+  target: true, clamped: true, drComptes: true, drDAvantage: true, drDeSequelle: true, drDeReussite: true, echecImpose: true, deNaturel: true, deEcarte: true, soldeDAvantage: true, combat: true, sources: true, plafondDR: true, forcee: true, secondeLecture: true, sansDe: true,
 } satisfies Record<keyof CibleMesuree | 'base' | 'mods' | 'modsDR' | 'difficulty' | 'support' | 'aidants', true>);
 
 /** La ligne montée du jet `c` : base, lignes et cible mesurée, ses champs absents omis. */
@@ -1541,6 +1544,7 @@ export function monoStep(spec: MonoSpec, cat: Catalogue = catalogueDuProcessus()
     result: parts.result ?? null,
     ...(menace ? { menace } : {}),
     ...(contexte ? { contexte } : {}),
+    ...(sujet && 'competenceAdverse' in sujet ? { competenceAdverse: sujet.competenceAdverse, vsStatus: sujet.vsStatus } : {}),
     ...(spec.domaine ? { domaine: spec.domaine } : {}),
     ...(spec.requireSL ? { requireSL: spec.requireSL } : {}),
     ...(spec.cadreDuTest ? { cadreDuTest: spec.cadreDuTest } : {}),

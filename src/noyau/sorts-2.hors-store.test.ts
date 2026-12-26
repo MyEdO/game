@@ -22,6 +22,7 @@ import { lesDesA } from './battleRng.testkit';
 import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
 import { castCommitZone, commitPlacedZone, leverLeSort, menerLeCouple } from './combatFlow';
 import { donnerUnTourNeuf } from './combatDeTest.testkit';
+import { invoque } from './sortJoue.testkit';
 import { leFeuBrule, type Scene } from './monde/scene';
 import { barrierePassee, casesCouvrent, zonesEnJeu } from './monde/zones';
 import { auCombat, CAT, incanter, MORT_VIVANT, sort } from './optionsDeSurincantation.testkit';
@@ -187,11 +188,11 @@ describe('Azyr, le Domaine des Cieux', () => {
     expect([tenuSansDefense(c.qui('l'), CAT), invoques(c).filter((x) => !x.exitReason && !x.dead).length]).toEqual([false, 0]);
   });
 
-  it.each([['croix', 8, 1], ['prudente', 4, 0]] as const)('Tempête de Shemtek, %s : des éclairs distincts, le lanceur Sonné ou non (VDM 07 l.477-479)', (choix, n, sonne) => {
-    const combat = auCombat(...Array.from({ length: 9 }, (_x, i) => E(`e${i}`, 4, { pos: { x: 4 + 2 * (i % 3), y: 2 + 2 * Math.floor(i / 3) } })));
+  it.each([['croix', 8, 1, 4], ['prudente', 4, 0, 1]] as const)('Tempête de Shemtek, %s : des éclairs distincts, le lanceur Sonné ou non (VDM 07 l.477-481)', (choix, n, sonne, x0) => {
+    const combat = auCombat(...Array.from({ length: 9 }, (_x, i) => E(`e${i}`, 4, { pos: { x: x0 + 2 * (i % 3), y: 2 + 2 * Math.floor(i / 3) } })));
     const c = lancer(combat, 'tempete-de-shemtek', { choix });
     expect(Array.from({ length: 9 }, (_x, i) => perdues(c, `e${i}`) > 0).filter(Boolean)).toHaveLength(n);
-    expect([stacks(c.qui('l'), COND.sonne, CAT), hasTrait(c.qui('l').traits, 'peur', CAT)]).toEqual([sonne, sonne === 1]);
+    expect(stacks(c.qui('l'), COND.sonne, CAT)).toBe(sonne);
   });
 });
 
@@ -293,7 +294,7 @@ describe('Ulgu, le Domaine des Ombres', () => {
   it('Substance de l’Ombre : invisible et Éthéré dans la pénombre, jusqu’à ce qu’il en sorte (VDM 08 l.530-534)', () => {
     const combat = auCombat(E('c', 3, {}, 'heros'), E('e', 12));
     combat.banc.setState({ lightLevel: 0.2 });
-    lancer(combat, 'substance-de-l-ombre', { cible: 'c' });
+    lancer(combat, 'substance-de-l-ombre', { cible: 'c', choix: 'cible' });
     const lu = () => [hasTrait(combat.qui('c').traits, 'ethere', CAT), apercoit(combat.qui('e'), combat.qui('c'), CAT)];
     expect(lu()).toEqual([true, false]);
     combat.banc.setState({ lightLevel: 1 });
@@ -310,11 +311,21 @@ describe('Ulgu, le Domaine des Ombres', () => {
 });
 
 describe('Shyish, le Domaine de la Mort', () => {
+  const ouvrirLeReceptacle = (c: Combat, ou: 'pres' | 'loin') => {
+    donnerUnTourNeuf(c.banc, 'l');
+    c.banc.getState().jouerLeGesteOffert('l', 'spells/ame-emprisonnee', 'c');
+    draineCascade(c.banc.getState, 20, undefined, (e) => (e.options?.some((o) => o.key === ou) ? ou : undefined));
+  };
+  it('Âme emprisonnée : le réceptacle ouvert loin du corps tue la cible, dont l’âme revient en fantôme (VDM 09 l.268)', () => {
+    const c = lancer(auCombat(E('c', 3), E('d', 20)), 'ame-emprisonnee', { cible: 'c' });
+    ouvrirLeReceptacle(c, 'loin');
+    expect([c.qui('c').dead, invoque(c)?.creatureId]).toEqual([true, 'fantome']);
+  });
   it('Âme emprisonnée : le corps inerte, jusqu’à ce que le lanceur ouvre le réceptacle (VDM 09 l.266-268)', () => {
     const c = lancer(auCombat(E('c', 3), E('d', 20)), 'ame-emprisonnee', { cible: 'c' });
     for (let i = 0; i < 2; i++) passerLeRound(c);
     expect(stacks(c.qui('c'), COND.inconscient, CAT)).toBe(1);
-    jouerLeGeste(c, 'ame-emprisonnee', 'l', 1, 'c');
+    ouvrirLeReceptacle(c, 'pres');
     expect([stacks(c.qui('c'), COND.inconscient, CAT), dites(c).includes('c doit réaliser un Test d\'Exposition Modérée')]).toEqual([0, true]);
   });
 

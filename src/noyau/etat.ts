@@ -87,6 +87,7 @@ import type {
   Suite,
   DeviationCtx,
   CommandeDOuvrage,
+  EffetDuCoup,
 } from './pendings';
 import type { MedicState } from './acteDeSoin';
 import type { PendingRest } from './restFlow';
@@ -149,6 +150,8 @@ export interface TourEnCours {
   casesRefusees?: string[];
   /** Les cibles que le geste d'attaque a refusées à l'IA ce tour : sa re-décision ne les frappe plus (#5042). */
   ciblesRefusees?: string[];
+  /** Les gestes de la barre que l'IA a joués ce tour, arguments compris (`cleDuGeste`) : aucun ne se rejoue. */
+  gestesJoues?: string[];
   /** Les re-décisions de ce tour (`redeciderLeTour`), bornées. */
   redecisions?: number;
   /** Les réglages que la décision de l'IA pose, par étape-jet, sur celle que son geste ouvre à l'acteur du tour (arme,
@@ -194,8 +197,9 @@ export interface MembreDuBord { combattant: Combatant; poste: PosteDuBord }
 /** Une étape suspendue au sort de son coup (`etapeId` : Déviation `self`, Piège-à-lame, dé de la pièce que le coup menace, Test ou
  *  choix que le coup a posé ; ou la clé d'une touche, `ToucheSansJet.avantLeCoup`) : `avantLeCoup`, le porteur tel qu'avant le coup (`instantaneAvantLeCoup`), retirée quand l'étape
  *  est jouée ou tombe ; `ctx`,
- *  le coup dévié, que le dé de la pièce recompte. LDB 17 l.32 ; LDB 63 l.32 ; ADE3 27 l.25 */
-export interface CritiqueSuspendu { etapeId: string; porteurId: string; avantLeCoup: Combatant; ctx?: DeviationCtx }
+ *  le coup dévié, que le dé de la pièce recompte ; `effets`, ce que le coup fait aux autres et qui attend cette étape
+ *  (`combat/effetsDuCoup.ts`). LDB 17 l.32 ; LDB 63 l.32 ; ADE3 27 l.25 */
+export interface CritiqueSuspendu { etapeId: string; porteurId: string; avantLeCoup: Combatant; ctx?: DeviationCtx; effets?: readonly EffetDuCoup[] }
 
 /** Une bande de la rencontre : ses membres présents au début du combat, et ceux déjà comptés tués ou réduits à 0
  *  Blessure. MSRC 14 l.163-165 */
@@ -318,6 +322,10 @@ export interface BattleState {
   tirsRapidesSuspendus?: string[];
   /** Les Actions de plus déjà prises ce Tour (`prendreLActionDePlus`). ADE II 04 l.238 */
   actionsDePlus?: number;
+  /** La file des Actions jouées hors du tour, par rang d'Initiative : une entrée, une Action, sans Mouvement ni déclencheur de
+   *  tour. `reprise` : celui après qui le tour reprend, posé tant que la première entrée se joue, `null` quand nul ne le précède ;
+   *  `mort` : celle qui se constate une fois l'Action jouée. VDM 04 l.349 ; VDM 09 l.501 */
+  actionsImmediates?: { file: { id: string; mort?: { cause: import('../engine/types').CauseDuDeces; auteur: string | null } }[]; reprise?: string | null };
   /** Le set d'armes a-t-il déjà été changé ce Tour ? Plafond MAISON 1×/tour (dégainer = Action gratuite,
    *  cadence laissée au MJ, LDB 13 l.106). Reset au tour. */
   loadoutSwapped?: boolean;
@@ -577,6 +585,8 @@ export interface CampaignVessel {
   jauges: import('../engine/jauges').JaugesPortees;
   /** MDG 15 l.15, l.19 */
   daysToEvent?: number;
+  /** L'Humeur de Manann se calcule : posé quand un Miracle s'offre avant le dé, levé au dé (`calculerLHumeur`). MDG 10 l.284 */
+  humeurACalculer?: true;
   /** SABOTAGE authoré sur cette coque (MDG 14 l.45-47) — clampé [-5,0] par `shipSaboteurDR`,
    *  recopié sur la coque de trajet (`voyageShip`) comme `upgrades`/`wounds`. */
   saboteurDR?: number;
@@ -599,6 +609,9 @@ export interface CampaignVessel {
   /** Eau douce embarquée (litres — tonneau : 145 L, MDG 14 l.242). Absent = eau non suivie, l'accès
    *  à l'eau suit la règle `penurie-d-eau` (`upkeep.ts`, `hasWater`). */
   waterLitres?: number;
+  /** Les tonneaux d'eau du bord, pleins et vides, notés quand on y boit (`boireLEauDuBord`) ; absent : ceux que `waterLitres` remplit.
+   *  MDG 14 l.242 ; MDG 02 l.213 */
+  tonneauxDEau?: number;
   /** VIVRES de bord embarqués, en lots datés de la cale (`LotDeVivres`), mangés en mer par l'équipage PNJ
    *  (`consumeCrewProvisions`, `seaVoyageFlow.ts`) et par les héros (`runDailyUpkeep`), le périssable pourri purgé
    *  par `purgeSurAvanceDHorloge`. MDG 14 l.171, l.238, l.245-252. Absent = vivres de bord non suivis, les héros
@@ -1335,7 +1348,8 @@ export interface EtatDeJeu {
   /** Sauvetage par le Destin en attente, TÊTE de sa file (LDB 17 l.29-32) ; avant les Dégâts, la touche suspendue que sa
    *  reprise rejoue, coup ou Projectile magique (CRB 025 l.25 ; CRB 070 l.31). Posé par `ouvrirLaFenetreDuDestin`. */
   pendingFateSave: ({ heroId: string } & (
-    | { source: 'hit'; avantLeCoup: Combatant; cause: Extract<CauseDuDeces, { genre: 'coup' }> }
+    /** `effets` : ce que le coup fait aux autres et qui attend ce choix ; `tranchee` : le choix est fait, ils se jouent. LDB 17 l.32 */
+    | { source: 'hit'; avantLeCoup: Combatant; cause: Extract<CauseDuDeces, { genre: 'coup' }>; effets?: readonly EffetDuCoup[]; tranchee?: true }
     | { source: 'avantLesDegats'; suite: SauvegardeSuite; cause: Extract<CauseDuDeces, { genre: 'coup' }> & { assaillantId: string } }
     | { source: 'immediate' | 'slow'; cause: CauseDuDeces }
   )) | null;
@@ -1437,9 +1451,9 @@ export interface EtatDeJeu {
   postesDesLieux: Record<import('../lib/idDeLieu').IdDeLieu, EtatDesPostes>;
   /** Les villes gouvernées telles que la partie les a changées, par id de lieu (`noyau/villes.ts`). MyEdO/game#7769 */
   villes: Record<import('../lib/idDeLieu').IdDeLieu, EtatDeVille>;
-  /** L'état de la terre des lieux de la carte, par id de lieu : la minute de jeu où finit chacun des siens, posé par l'op
-   *  `poserLaTerre`, lu par la récolte du lieu (`noyau/terreDesLieux.ts`). RM 48 l.67 ; LDB 49 l.20 ; ADE3 64 l.21 */
-  terresDesLieux: Record<import('../lib/idDeLieu').IdDeLieu, Partial<Record<import('../data/schemas/grammaire/valeurs').EtatDeLaTerre, number>>>;
+  /** L'état posé aux lieux de la carte, par id de lieu : la minute de jeu où finit chacun des siens, posé par l'op
+   *  `poserLEtatDuLieu`, lu par la récolte, l'eau et les auberges du lieu (`noyau/etatsPosesDesLieux.ts`). RM 48 l.67 ; LDB 48 l.712 ; LDB 49 l.20 ; ADE3 64 l.21 */
+  etatsPosesDesLieux: Record<import('../lib/idDeLieu').IdDeLieu, Partial<Record<import('../data/schemas/grammaire/valeurs').EtatPoseAuLieu, number>>>;
   /** Le dernier jour de campagne (`dayIndex`) où le groupe a cherché la contrebande, par id de lieu
    *  (`chercherLaContrebande`). MyEdO/game#7473 */
   recherchesDuMilieu: Record<import('../lib/idDeLieu').IdDeLieu, number>;
@@ -1479,10 +1493,10 @@ export interface EtatDeJeu {
   /** Fenêtres d'exposition ouvertes. LDB 20 l.206 */
   etatDeContagion: EtatDeContagion;
   /** Budget d'heures de voyage CONSOMMÉ le jour calendaire courant (#340) — SOURCE UNIQUE keyée sur
-   *  `dayIndex(gameTime)`, remise à zéro au franchissement de jour. `foot`/`mount` = heures à pied / en
-   *  selle déjà parcourues aujourd'hui (le budget RAW de 6 h se compte PAR JOUR, pas par trajet) ;
+   *  `dayIndex(gameTime)`, remise à zéro au franchissement de jour. `foot`/`mount`/`roule` = heures à pied, en
+   *  selle, en véhicule (absente : aucune) déjà parcourues aujourd'hui (le budget RAW de 6 h se compte PAR JOUR, tous modes) ;
    *  `marched` = la marche forcée du jour a déjà été testée (un seul Test de Résistance/jour, LDB 51 l.195). */
-  travelDayHours: { day: number; foot: number; mount: number; marched: boolean };
+  travelDayHours: { day: number; foot: number; mount: number; roule?: number; marched: boolean };
   /** Dernier jour calendaire (index d'horloge) où une NUIT a été jouée (`sleepParty`/`buildNightCascade`), ou dormie
    *  par le groupe au monde sous un tour de campagne (`runDailyUpkeep`, MyEdO/game#7163) — garde de la « nuit forcée » maison (#340) : un jour franchi au-delà sans sommeil coûte 1 Exténué. */
   lastNightDay: number;
@@ -1556,7 +1570,7 @@ export function etatInitialDuJeu(debut = campaignStart()): EtatDeJeu {
     postesDesLieux: {},
     villes: {},
     recherchesDuMilieu: {},
-    terresDesLieux: {},
+    etatsPosesDesLieux: {},
     jungle: {},
     worldMapOpen: false,
     preparation: null,

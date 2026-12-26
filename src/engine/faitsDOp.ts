@@ -1,4 +1,4 @@
-import type { Combatant, HitLocation, ItemInstance, Weapon } from './types';
+import { CHAR_LABELS, type Combatant, type HitLocation, type ItemInstance, type Weapon } from './types';
 import { isUnarmed } from './items';
 import { estMagique, isUnbreakable } from './qualities/dispatch';
 import { sauvegardeImperdable, solideSaveThreshold } from './weaponDamage';
@@ -8,10 +8,11 @@ import type { DesAuDR, Formula, GameOp, OpsCtx } from './ops';
 import { hullShipSize, postesDeLaFamille } from './coque';
 import { findFallTable } from '../data/schemas/catalogue/shipCriticals';
 import {
-  referentDuLancer,
-  resolveFormula,
+  nombreLie,
   slBonus,
   type DrsDuCtx,
+  referentDuLancer,
+  resolveFormula,
   desTires,
 } from './formule';
 import { paUnParUn } from './armourBypass';
@@ -291,15 +292,19 @@ export const estNomDeMarqueurDeCombat = (op: string): boolean => (MARQUEURS_DE_C
  *  - `interruptFocus` : `applyFocusInterruption`, sur la feuille que joue `runCombatFlow` ; VDM 02 l.326 ;
  *  - `incantationImparfaite` : `onImparfaite` (`crochetDImparfaite`) ;
  *  - `lierLaBete`, `desapprendreLeTrait` : `onBetePossedee` (`crochetDuLien`), sur la bête possédée qu'elles visent ;
- *  - `auCavalier`, `desarconner` : `onCavalier` (`crochetDuCavalier`), sur la monture ou le cavalier qu'elles visent ;
+ *  - `aLAutreEnSelle`, `desarconner` : `onCavalier` (`crochetDuCavalier`), sur la monture ou le cavalier qu'elles visent ;
+ *  - `bruit` : `onBruit` (`crochetDuBruit`), de la cible ;
  *  - `feuDuDecor` : `onFeuDuDecor` (`crochetDuFeu`), sur les feux des cases du sort ;
+ *  - `agrandirLeDecor` : `onDecorAgrandi` (`crochetDuDecorAgrandi`), sur le décor visé ;
+ *  - `porteDuDecor` : `onPorteDuDecor` (`crochetDeLaPorte`), sur la porte ou le contenant visé ;
  *  - `reveler` : `onRevelation` (`crochetDeRevelation`), au siège du lanceur ;
- *  - `poserLaTerre` : `onTerre` (`crochetDeLaTerre`), au lieu du groupe ;
+ *  - `poserLEtatDuLieu` : `onEtatDuLieu` (`crochetDeLEtatDuLieu`), au lieu du groupe ;
+ *  - `donnerUnOrdre` : `onOrdre` (`crochetsDInvocation`), sur l'invocateur ou la cible qu'il désigne ;
  *  - `concevoir` : `onConception` (`crochetDeLaConception`), sur chaque parent ;
  *  - `deplacerLaZone` : `onZoneDeplacee` (`crochetDeZoneDeplacee`), sur les zones du Sort qui l'offre ;
  *  - `retirerDuJeu` : `onRetraitDuJeu` (`crochetDuRetraitDuJeu`), sur celui qu'elle retire de la rencontre ;
  *  - `naitreLeFamilier` : le même qu'à la bête, sur le créateur du familier. #5698 #7465 ; ADE II 04 l.162 */
-const OPS_DU_WALKER_DE_COMBAT = ['summon', 'scheduleRespawn', 'interruptFocus', 'incantationImparfaite', 'lierLaBete', 'naitreLeFamilier', 'desapprendreLeTrait', 'auCavalier', 'desarconner', 'reveler', 'poserLaTerre', 'concevoir', 'feuDuDecor', 'deplacerLaZone', 'retirerDuJeu'] as const satisfies readonly GameOp['op'][];
+const OPS_DU_WALKER_DE_COMBAT = ['summon', 'donnerUnOrdre', 'scheduleRespawn', 'interruptFocus', 'incantationImparfaite', 'lierLaBete', 'naitreLeFamilier', 'desapprendreLeTrait', 'aLAutreEnSelle', 'desarconner', 'reveler', 'poserLEtatDuLieu', 'concevoir', 'bruit', 'feuDuDecor', 'agrandirLeDecor', 'porteDuDecor', 'deplacerLaZone', 'retirerDuJeu'] as const satisfies readonly GameOp['op'][];
 export type NomDOpDuWalkerDeCombat = (typeof OPS_DU_WALKER_DE_COMBAT)[number];
 export const estNomDOpDuWalkerDeCombat = (op: string): boolean => (OPS_DU_WALKER_DE_COMBAT as readonly string[]).includes(op);
 /** `oups` : tirée par `onOups` (`crochetDeLOups`), sur le jet manqué de l'auteur. HEPG 30 l.17 */
@@ -374,6 +379,7 @@ interface ChampsDOp {
   intoxicate: 'ivresse';
   reduceDiseaseDays: 'jours';
   abregerLaFracture: 'jours';
+  cureCriticalWound: `regain.${number}`;
   fracturer: 'convalescence';
   wounds: 'localisation' | 'jambe';
   removeShipPoste: 'poste';
@@ -464,7 +470,7 @@ function nombreDeTirages(o: OpDeTirage, ctx: ContexteDuTirage): number {
 
 /** Modificateur fixe du tirage, augmenté du DR, ou de l’ampleur d’un DR négatif, si l’op le demande. */
 const modificateurDeTirage = (o: OpDeTirage, ctx: ContexteDuTirage): number =>
-  (o.mod ?? 0) + (o.drAjoute === 'signe' ? ctx.issue?.sl ?? 0 : o.drAjoute === 'negatif' ? Math.max(0, -(ctx.issue?.sl ?? 0)) : 0);
+  nombreLie(o.mod ?? 0) + (o.drAjoute === 'signe' ? ctx.issue?.sl ?? 0 : o.drAjoute === 'negatif' ? Math.max(0, -(ctx.issue?.sl ?? 0)) : 0);
 
 /** Le diviseur du dé de l’op, s’il en est un (`deDivise`). ADE II 04 l.293 */
 const diviseurDeTirage = (o: OpDeTirage): number | undefined => ('diviseur' in o ? o.diviseur : undefined);
@@ -651,6 +657,9 @@ const DES_DUNE_OP: { [K in keyof ChampsDOp]: (o: Extract<GameOp, { op: K }>, tar
   // RM 48 l.35
   abregerLaFracture: (o, _target, ctx): DeDeclare<ChampsDOp['abregerLaFracture']>[] =>
     [{ champ: 'jours', spec: { ...o.dice, n: o.dice.n + slBonus(ctx, o.dicePerSL) }, libelle: t('op.fractureAbregee.de'), unite: 'jours' }],
+  // LRCC 23 l.303
+  cureCriticalWound: (o, target): DeDeclare<ChampsDOp['cureCriticalWound']>[] => (o.sequelle || o.regeneration ? [] : target.caracteristiquesPerdues ?? []).flatMap(({ characteristic, regain }, rang) => (regain.soinDeCritique
+    ? [{ champ: `regain.${rang}` as const, spec: regain.soinDeCritique, libelle: t('op.regainDeCaracteristique.de', { car: CHAR_LABELS[characteristic] }) }] : [])),
   // LDB 18 l.202
   fracturer: (o, target, ctx): DeDeclare<ChampsDOp['fracturer']>[] => {
     const { joursDus } = fractureDeLOp(o, target, ctx);
@@ -984,6 +993,7 @@ export function opDemandeUnDe(op: GameOp, cat?: Catalogue): boolean {
   switch (op.op) {
     case 'wounds': return !!op.projectile || op.localisationAuHasard !== undefined || op.apFrom === 'jambe' || porteUnDe(op);
     case 'reduceDiseaseDays': return op.dice !== undefined;
+    case 'cureCriticalWound': return !op.sequelle && !op.regeneration;
     case 'objetPerdu': return op.tirage === 'auHasard';
     case 'perdreUnAcquis': return op.auHasard === true || (!acquisDesigne(op) && op.aDefaut !== undefined && opDemandeUnDe(op.aDefaut));
     case 'damageArmour': return op.auHasard !== undefined;
@@ -1007,5 +1017,5 @@ export function desDeclaresDe(o: GameOp, target: Combatant, ctx: OpsCtx, avant: 
 }
 
 /** L'op joue-t-elle l'objet que vise le sort (`SpellData.cibleObjet`) ? */
-export const joueLObjetVise = (n: { op?: unknown; tirage?: unknown; quoi?: unknown; cibleObjet?: unknown }): boolean =>
-  n.op === 'reparerUnObjet' || n.op === 'prixFeint' || n.op === 'horsDuMonde' || (n.op === 'objetPerdu' && n.tirage === 'vise' && n.cibleObjet === undefined) || (n.op === 'reveler' && n.quoi === 'objet');
+export const joueLObjetVise = (n: { op?: unknown; tirage?: unknown; quoi?: unknown; objet?: unknown; cibleObjet?: unknown; reprendre?: unknown; de?: unknown }): boolean =>
+  n.op === 'reparerUnObjet' || n.op === 'prixFeint' || (n.op === 'horsDuMonde' && !n.reprendre) || ((n.op === 'poserLEtatDeLObjet' || n.op === 'transformerLObjet' || (n.op === 'prendreEnMain' && n.de !== 'sol') || (n.op === 'objetPerdu' && n.tirage === 'vise')) && n.cibleObjet === undefined) || (n.op === 'reveler' && n.quoi === 'objet' && n.objet === undefined);

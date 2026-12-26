@@ -10,6 +10,7 @@
  * defenseModifiers — et ne s'applique qu'aux jets d'arme qui IMPLIQUENT la main blessée (jamais un charMod
  * CC/CT global). Le trauma est enregistré (label+note) même sans effet modélisé.
  */
+import { collecteDeLaFiche } from './fichesFigees';
 import { malusAuPlancher } from './characteristics';
 import { decompterUnCritiqueGueri, solderLesCritiques } from './suiviDesCritiques';
 import { perdreLaBase } from './perteDeBase';
@@ -63,6 +64,7 @@ import {
   effetsAgissants,
   passifsSousCondition,
   effetEnPlace,
+  malusTu,
 } from './suspension';
 import { hungerCharPenalties, penaliteDEchec, thirstCharPenalties } from './passifsDePrivation';
 import { drunkCharPenalties, SOURCE_DE_L_IVRESSE } from './passifsDIvresse';
@@ -487,6 +489,18 @@ export function tickTraumaRecovery(c: Combatant, days: number, defer: UpkeepDefe
   return log;
 }
 
+/** Un soin de Blessures critiques guérit-il la séquelle `t` : une convalescence, ou une fiche qui s'y prête (`soinDeCritique`) ?
+ *  LDB 43 l.97 ; PDTC 27 l.234 */
+export const guerieParUnSoinDeCritique = (t: Trauma, cat: Catalogue): boolean =>
+  t.kind != null || (!!t.traumaId && !!entreeDe('traumas', t.traumaId, cat)?.soinDeCritique);
+
+/** Retire à `c` ses séquelles de la fiche `id`. PDTC 27 l.234 */
+export function guerirLaSequelle(c: Combatant, id: string): Applique {
+  const gueries = (c.traumas ?? []).filter((t) => t.traumaId === id);
+  if (gueries.length) c.traumas = c.traumas!.filter((t) => t.traumaId !== id);
+  return gueries.map((t) => entreeDeGuerison(c, t));
+}
+
 /** Guérit `c` de jusqu'à `n` Blessures critiques de convalescence (déchirures et fractures, à `kind` ; jamais une
  *  amputation), leurs séquelles comprises. Mute `c`, rend chaque séquelle guérie. LDB 43 l.97 */
 export function cureCriticalWounds(c: Combatant, n: number, cat: Catalogue = catalogueDuProcessus()): Applique {
@@ -498,10 +512,10 @@ export function cureCriticalWounds(c: Combatant, n: number, cat: Catalogue = cat
   const soignees = new Set<string>();
   for (const t of c.traumas) {
     const deja = t.critiqueId && soignees.has(t.critiqueId);
-    if ((left > 0 || deja) && t.kind != null) {
+    if ((left > 0 || deja) && guerieParUnSoinDeCritique(t, cat)) {
       if (!deja) left -= 1;
       if (t.critiqueId) soignees.add(t.critiqueId);
-      else decompterUnCritiqueGueri(c);
+      else if (!t.cosmetic) decompterUnCritiqueGueri(c);
       log.push(entreeDeGuerison(c, t));
     } else kept.push(t);
   }
@@ -822,7 +836,7 @@ export function stampCriticalEscalation(
 /**
  * Séquelles POST-guérison (LDB 18 l.61 « Blessure spectaculaire » / l.72 « Nez cassé ») : « Une fois que la
  * blessure est guérie… ». La guérison d'une Blessure critique est définie par le RAW (« Guérir les Blessures
- * critiques », l.304 : « pas guéries tant que tous les États associés n'ont pas été retirés et que tous les
+ * critiques », l.304 : « pas gueries tant que tous les États associés n'ont pas été retirés et que tous les
  * modificateurs non permanents n'ont pas été supprimés ») → pour chaque marqueur `onHealGrant` dont AUCUN des
  * États `whenClear` n'est plus porté : retire le marqueur, décompte la Blessure critique (`criticalWounds`) et
  * octroie la cicatrice (fiche `scar`, séquelle PERMANENTE visible/éditable). Appelé au POINT UNIQUE de retrait
@@ -1214,7 +1228,7 @@ export function traumaPassiveMods(c: Combatant, cat: Catalogue = catalogueDuProc
  *  qui se met à émettre du visible entre ici sans une ligne de plus. Lu par la Condition `visiblePassive`
  *  (apparence qui suscite la sympathie, LDB 09 l.97). PUR. */
 export function aPassifVisible(c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
-  return passiveMods(c, cat).some((m) => m.visible === true);
+  return passiveMods(c, cat).some((m) => m.visible === true) && !semble(c, 'sansTache', cat);
 }
 
 /** `c` porte-t-il l'op `op` : d'un effet actif (`hasActiveFlag`), d'un passif (`passiveMods`) ou d'un Trait porté
@@ -1240,6 +1254,11 @@ function qualitesPorteesMods(c: Combatant, cat: Catalogue): PassiveMod[] {
 export function passiveMods(
   c: Combatant, cat: Catalogue = catalogueDuProcessus(), domaine?: string, etats: readonly Combatant['conditions'][number][] = etatsQuiAgissent(c),
 ): PassiveMod[] {
+  const collecter = (): PassiveMod[] => collecterLesPassifs(c, cat, domaine, etats);
+  return domaine === undefined && etats === c.conditions ? collecteDeLaFiche(c, 'passifs', cat, collecter) : collecter();
+}
+
+function collecterLesPassifs(c: Combatant, cat: Catalogue, domaine: string | undefined, etats: readonly Combatant['conditions'][number][]): PassiveMod[] {
   const out: PassiveMod[] = [];
   out.push(...traumaPassiveMods(c, cat));
   // LDB 20 l.157-159 ; LDB 18 l.340, l.342
@@ -1259,11 +1278,13 @@ export function passiveMods(
   // `incomingAttackMod`, échelle de Mouvement…) émis kind `etat` (pool NON-CUMUL, le pire seul, LDB 16 l.13).
   // La magnitude d'un `testMod` est multipliée par les pions quand l'entrée porte `perStack` (LDB 16 l.11) ;
   // le gate de combat `ignoreStatePenalties` est appliqué au point de LECTURE (combatTestPenalty).
+  const sansLesMagiques = new Set<string>((c.activeEffects ?? []).flatMap((e) => (e.passive ?? []).flatMap((op) => (op.op === 'ignoreStatePenalties' && op.saufMagiques && op.etats ? op.etats : []))));
   for (const cond of etats) {
     const ed = entreeDe('etats', cond.id, cat);
     if (!ed?.passive?.length) continue;
     const ignores = pionsIgnores(c, cond.id, 'penalites', cat); // DPG 21 l.187
-    const pions = Math.max(1, cond.value ?? 1) - ignores;
+    const magiques = sansLesMagiques.has(cond.id) ? (cond.pionsLies ?? []).filter((p) => p.magique).length : Infinity; // RM 48 l.167
+    const pions = Math.min(Math.max(1, cond.value ?? 1) - ignores, magiques);
     if (pions <= 0) continue;
     const tus = (cond.pionsLies ?? []).filter((p) => p.source && sourceSuspended(c, effectRef(p))).length; // Lustria 83 l.72
     for (const op of ed.passive) {
@@ -1329,12 +1350,15 @@ export function passiveMods(
   // (#1695) Une fenêtre de Détermination NOMME l'État qu'elle écarte (LDB 17 l.61, « Retirez un État ») :
   // le mod interrogé porte son id quand c'est une op `condition`, et lui seul tombe.
   // Un État ignoré à certains Tests seulement se retire au Test (`gagnantsDesEtats`). HEPG 46 l.72
-  const ignores = new Set<string>(out.flatMap(({ op }) => (op.op === 'ignoreStatePenalties' && op.etats && !op.skills && !op.contexte && (!op.enCombat || c.initiative !== undefined) ? op.etats : [])));
+  const ignores = new Set<string>(out.flatMap(({ op }) => (op.op === 'ignoreStatePenalties' && op.etats && !op.saufMagiques && !op.skills && !op.contexte && (!op.enCombat || c.initiative !== undefined) ? op.etats : [])));
   const jauges = new Set<string>(out.flatMap(({ op }) => (op.op === 'ignoreStatePenalties' && op.jauges ? op.jauges : [])));
   const suspend = !!c.activeEffects?.some((e) => e.suppressedSource);
   const muettes = c.psychState?.length ? psychologiesMuettes([...out, ...(c.passifsProjetes ?? [])], cat) : undefined; // LDB 48 l.808
-  if (!suspend && !ignores.size && !jauges.size && !muettes?.size) return out;
-  return out.filter((m) => !(m.src?.category === 'etats' && ignores.has(m.src.id)) && !(m.src?.category === 'jauges' && jauges.has(m.src.id)) && !(m.src?.category === 'psychologies' && muettes?.has(m.src.id))
+  // Une mutation physique ne pèse pas sur les pensées. LDB 48 l.329
+  const tu = ({ op, src }: PassiveMod): boolean => (op.op === 'charMod' || (op.op === 'testMod' && op.characteristic !== undefined))
+    && malusTu(c, op.characteristic, op.op === 'charMod' ? op.mod : op.unite === 'desavantage' ? -1 : op.amount) && !(src?.category === 'mutations' && entreeDe('mutations', src.id, cat)?.kind === 'physique');
+  if (!suspend && !ignores.size && !jauges.size && !muettes?.size && !c.activeEffects?.length) return out;
+  return out.filter((m) => !tu(m) && !(m.src?.category === 'etats' && ignores.has(m.src.id)) && !(m.src?.category === 'jauges' && jauges.has(m.src.id)) && !(m.src?.category === 'psychologies' && muettes?.has(m.src.id))
     && !(suspend && sourceSuspended(c, m.src, m.op.op === 'condition' ? m.op.id.id : undefined)));
 }
 
@@ -1356,6 +1380,12 @@ export const passifsHorsDesEtats = (c: Combatant, cat: Catalogue): PassiveMod[] 
 /** Les ops `nom` des passifs de `c` (`passifsAvecLesTraits`). */
 export const opsDuPorteur = <N extends OpPassive['op']>(c: Combatant, nom: N, cat: Catalogue): Extract<OpPassive, { op: N }>[] =>
   passifsAvecLesTraits(c, cat).flatMap(({ op }) => (op.op === nom ? [op as Extract<OpPassive, { op: N }>] : []));
+
+/** `c` prend-il l'apparence `forme` (op `inapercu`) : ordinaire aux sens magiques, ou sans tache visible ? LDB 47 l.342 ; EDOC 13 l.288 */
+export const semble = (c: Combatant, forme: 'ordinaire' | 'sansTache', cat: Catalogue): boolean => opsDuPorteur(c, 'inapercu', cat).some((o) => o.forme === forme);
+
+/** La hauteur (m) où `c` se tient au-dessus du sol : la plus grande de ses ops `altitude`. VDM 06 l.391 ; VDM 04 l.316 */
+export const altitudeDe = (c: Combatant, cat: Catalogue): number => Math.max(0, ...opsDuPorteur(c, 'altitude', cat).map((o) => o.m ?? 0));
 
 /** Ops PASSIVES de type `op` collectées (kind aplati), filtrées par mode de combinaison quand il importe :
  *  `additive===false` → volatil (trauma/maladie/sort) ; `additive===true` → Σ dans la base (mutation/qualité) ;
@@ -1429,7 +1459,7 @@ export const montantDuTestMod = (m: PassiveMod): number => (m.op as Extract<OpPa
 /** Le `testMod` `op` se borne-t-il à certains Tests que seul leur contexte désigne (`etatScopeApplies`, conditions.ts) : un sens,
  *  des Compétences, une attaque, une maladie, un déplacement, une Condition, un seul usage ? LDB 16 l.29, l.35, l.52, l.105 ; CRB 036 l.169 */
 export const testModRestreint = (op: Extract<GameOp, { op: 'testMod' }>): boolean =>
-  !!(op.sense ?? op.contexte ?? op.skills ?? op.exceptSkills ?? op.attaque ?? op.diseases ?? op.quand ?? op.usage) || !!op.movementOnly;
+  !!(op.sense ?? op.contexte ?? op.skills ?? op.exceptSkills ?? op.attaque ?? op.diseases ?? op.quand ?? op.usage ?? op.surReussite) || !!op.movementOnly;
 
 /** Modificateurs de TEST char-qualifiés PASSIFS en pourcentage (`testMod{characteristic}` sans `unite` ni autre borne, `testModRestreint`) pour la Caractéristique `charKey` — mutation
  *  (Visage inversé −20 Soc), objet (Laid), symptôme (Fièvre, LDB 20 l.170), séquelle (Cécité, LDB 18 l.273).
@@ -1529,6 +1559,7 @@ export function skillModParts(c: Combatant, skill: RefDesignee | undefined, test
   const duTest = (mods: readonly PassiveMod[], pool: (m: PassiveMod) => string | undefined) => mods.flatMap((m) =>
     (m.op.op === 'skillMod' && refCouvre(m.op.skill, skill) && senseMatches(m.op.sense, testSense) ? [{ ...passivePartLine(m, m.op.mod, cat), pool: pool(m) }] : []));
   return retenirParPool([...duTest(passiveMods(c, cat), (m) => poolDeNonCumul(m.src, cat)), ...duTest(auras, () => 'aura')])
+    .filter((l) => !malusTu(c, entreeDe('skills', skill.id, cat)?.characteristic, l.value))
     .map(({ pool: _pool, ...ligne }) => ligne);
 }
 

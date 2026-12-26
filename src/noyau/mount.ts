@@ -55,7 +55,7 @@ import {
 } from './monde/path';
 import type { BattleState, Jeu } from './etat';
 import type { Get, Set as SetFn } from './flowTypes';
-import type { OpsCtx } from '../engine/ops';
+import { unTourDeMoins, type OpsCtx } from '../engine/ops';
 import { corpsDuCouple, inBattleId, possessionEnJeu, tientLeTour } from './monde/combatants';
 import { casesDansLaPortee, distanceEntre, porteeEnCases } from '../engine/grid';
 import { distanceDeCourse, METRES_PAR_POINT } from '../engine/movement';
@@ -451,8 +451,8 @@ export const mouvementDonne = (scene: Scene | null, battle: BattleState, c: Comb
  *  `ouvrirLeTour`, ou sur le Tour ouvert (`crochetDuTourPerdu`). VDM 02 l.139 */
 export function prendreLesPertes({ scene, catalogue }: Pick<ReturnType<Get>, 'scene' | 'catalogue'>, battle: BattleState, c: Combatant): Partial<Pick<BattleState, 'movementUsed' | 'acted' | 'reserveTenue'>> {
   const { loseNextAction: action, loseNextMovement: mouvement } = c;
-  c.loseNextAction = undefined;
-  c.loseNextMovement = undefined;
+  c.loseNextAction = action && unTourDeMoins(action);
+  c.loseNextMovement = mouvement && unTourDeMoins(mouvement);
   return {
     ...(mouvement ? mouvementDonne(scene, battle, c, catalogue) : {}),
     ...(action ? { acted: true, reserveTenue: action.cause === 'perdue' ? 'actionPerdue' as const : undefined } : {}),

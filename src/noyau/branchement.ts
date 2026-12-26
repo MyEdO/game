@@ -58,7 +58,7 @@ import { chargeDuJet } from './jetsEnVue';
 import { batailleEntreJoueurs } from './sieges';
 import { nomEnVue, nomObserve } from './visionDuGroupe';
 import { factionDuMembre } from './compagnies';
-import { relanceDeLIA, relanceGratuiteDeLIA } from './rollFlowFactory';
+import { relanceAuDe } from './rollFlowFactory';
 import { marquerLeChefDeGuerre, setClotureDeCascade } from './cascade';
 import { dispatchCascadeDone } from './combatSlice';
 import {
@@ -121,7 +121,7 @@ export function brancherLeJeu(b: Branchement, tables: TablesDuJeu): void {
   });
   poserLaLectureDuPorteur((jet, cible) => lireLePorteur(get(), jet, cible));
   poserLeModulateurDesJets((jet, roll, cible, origine) => modulerLeJet(get, set, jet, roll, cible, origine));
-  poserLaRelanceAuDe((jet, rendu) => (rendu.success ? relanceDeLIA(get, set, jet) : relanceGratuiteDeLIA(get, set, jet, rendu)));
+  poserLaRelanceAuDe((jet, rendu) => relanceAuDe(get, set, jet, rendu));
   setClotureDeCascade((done) => dispatchCascadeDone(get, set, done));
 }
 
@@ -142,7 +142,8 @@ function avantageDuPorteur(get: Get, set: Set, jet: JetDeTest, roll: number, cib
     return { roll, dr: 0, solde: 0, reussite: { sl: acquise.dr, emporte: true } };
   }
   const usage = c && usageDeLIA(s, c, jet, cible);
-  if (usage) engagerLUsage(get, set, c.id, 'reussite' in usage ? usage.reussite.de : { category: 'talents', id: usage.id });
+  const de = usage && ('reussite' in usage ? usage.reussite.de : { category: 'talents' as const, id: usage.id });
+  if (c && de) engagerLUsage(get, set, c.id, de);
   const { cible: cibleM, q, dr, echec, office } = apportsDuPorteur(s, { ...jet, teste }, c, usage && 'levee' in usage ? avecSource(cible, usage.levee) : cible);
   if (usage && 'reussite' in usage) return { roll, dr: 0, solde: 0, reussite: { sl: usage.reussite.sl, emporte: true } };
   const changee = cibleM === cible ? {} : { cible: cibleM };

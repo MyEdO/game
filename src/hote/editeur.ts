@@ -18,6 +18,7 @@ import { GENRES_DU_TERRAIN, LISTES_DU_TERRAIN, type ListeDuTerrain } from '../da
 import { libelleDeValeur } from '../data/schemas/grammaire/meta';
 import { environnementDeSceneSchema } from '../data/schemas/grammaire/valeurs';
 import { libelleDAuteur, refLabel as libelleDeRefAuCatalogue } from '../data/schemas/catalogue/libelles';
+import { VERROUS_AU_PLUS, verrouSchema } from '../data/schemas/grammaire/arete';
 import { choixDeLaFeuilleDId } from '../data/schemas/catalogue/choix';
 import { carriereOuverteA } from '../data/schemas/catalogue/carrieresAleatoires';
 import { rangeesNommees } from '../data/schemas/catalogue/effectTables';
@@ -65,6 +66,8 @@ import {
   projetEdite,
   sceneEditee,
   secretAuteur,
+  verrousAuteur,
+  type Verrou,
   segmentDeLaSelection,
   apparencesCrenelables,
   structuresDeLArete,
@@ -1773,8 +1776,40 @@ const arrondi = (m: number) => Math.round(m * 100) / 100;
 const surLArete = (patch: PatchDArete | null, brouillon?: BrouillonDArete | null): GesteDEdition =>
   ({ geste: 'arete', ...(patch ? { patch } : {}), ...(brouillon !== undefined ? { brouillon } : {}) });
 
+/** Les verrous `verrous` de la porte sélectionnée : de chacun, son genre, sa qualité hors d'une corde, d'une serrure sa clé
+ *  parmi les objets du projet et si elle est magique, le retirer ; en ajouter un, une serrure de porte classique. */
+function verrousDeLInspecteur(s: SessionDEdition, verrous: readonly Verrou[]): (Choix | Bouton)[] {
+  const ecrire = (suite: readonly Verrou[]) => surLArete({ verrous: suite.length ? [...suite] : null, ...(suite.length ? { closed: true } : {}) });
+  const { genre: genres, qualite: qualites } = verrouSchema.shape;
+  const objets = objetsInstanciablesDuProjet(projetEdite(s).narratif, s.catalogue);
+  return [
+    ...verrous.flatMap((v, rang) => {
+      const id = `arete/verrou/${rang}`;
+      const avec = (suite: Verrou) => ecrire(verrous.map((x, i) => (i === rang ? suite : x)));
+      const { qualite = 'classique', cle, genre: _genre, ...reste } = v;
+      return [
+        choix(`${id}/genre`, t('ecran.editeur.inspecteur.verrou', { n: rang + 1 }), [
+          ...genres.options.map((g) => boutonDEdition(`${id}/genre/${g}`, libelleDeValeur(genres, g),
+            avec({ ...reste, genre: g, ...(g === 'corde' ? {} : { qualite }), ...(g === 'serrure' && cle ? { cle } : {}) }), v.genre === g)),
+          boutonDEdition(`${id}/magique`, t('ecran.editeur.inspecteur.verrou.magique'), avec(v.magique ? sansMagie(v) : { ...v, magique: true }), !!v.magique),
+          boutonDEdition(`${id}/retirer`, t('ecran.editeur.inspecteur.verrou.retirer'), ecrire(verrous.filter((_, i) => i !== rang))),
+        ]),
+        ...(v.genre === 'corde' ? [] : [choix(`${id}/qualite`, t('ecran.editeur.inspecteur.verrou.qualite'),
+          qualites.unwrap().options.map((q) => boutonDEdition(`${id}/qualite/${q}`, libelleDeValeur(qualites.unwrap(), q), avec({ ...v, qualite: q }), v.qualite === q)))]),
+        ...(v.genre === 'serrure' ? [choix(`${id}/cle`, t('ecran.editeur.inspecteur.verrou.cle'), [
+          boutonDEdition(`${id}/cle/aucune`, t('ecran.editeur.inspecteur.verrou.cle.aucune'), avec(sansCle(v)), !cle),
+          ...objets.map((o) => boutonDEdition(`${id}/cle/${o.id}`, o.label, avec({ ...v, cle: { id: o.id } }), cle?.id === o.id)),
+        ], 'liste')] : []),
+      ];
+    }),
+    ...(verrous.length < VERROUS_AU_PLUS ? [boutonDEdition('arete/verrou/ajouter', t('ecran.editeur.inspecteur.verrou.ajouter'), ecrire([...verrous, { genre: 'serrure', qualite: 'classique' }]))] : []),
+  ];
+}
+const sansCle = ({ cle: _cle, ...reste }: Verrou): Verrou => reste;
+const sansMagie = ({ magique: _magique, ...reste }: Verrou): Verrou => reste;
+
 /** L'inspecteur de l'arête sélectionnée de la session `s` (vide sans elle) : cloison ou porte ; d'une porte, fermée au
- *  départ et secrète, la difficulté de Perception et la face d'où elle se découvre ; d'une cloison, fenêtre, volets
+ *  départ et secrète, la difficulté de Perception et la face d'où elle se découvre, et ses verrous ; d'une cloison, fenêtre, volets
  *  clos ; d'une fenêtre ou d'une cloison à Structure, franchissable, la hauteur d'allège et la chute suspendue ; son matériau, son apparence, son escalade (échelle,
  *  paroi : difficulté, Grimpeur requis) ; la supprimer. Ce que le schéma exige sans valeur par défaut (la difficulté et
  *  la face d'une porte secrète, l'allège d'une croisée franchissable) attend au brouillon de la session, dit en alerte. */
@@ -1812,6 +1847,7 @@ function inspecteurDArete(s: SessionDEdition): (Choix | Ligne | Bouton)[] {
         ...(secret.difficulty && secret.face ? [] : [ligne('arete/secreteIncomplete', t('ecran.editeur.inspecteur.secrete.incomplete'), 'alerte')]),
       );
     }
+    elements.push(...verrousDeLInspecteur(s, verrousAuteur(seg)));
   } else {
     elements.push(bascule('fenetre', !!seg.window, seg.window ? surLArete({ window: null }, seg.structure ? undefined : sans('crossable')) : surLArete({ window: true })));
     if (seg.window) elements.push(bascule('volets', !!seg.shuttered, surLArete({ shuttered: seg.shuttered ? null : true })));

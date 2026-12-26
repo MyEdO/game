@@ -1,0 +1,13 @@
+{
+  "model": "decor--fresque-de-la-dame.glb",
+  "model_sha256": "42b26339f0e18f887b2167f5599b385c71e04680c239550d300542b3cd7664a7",
+  "importe_le": "2026-12-26",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

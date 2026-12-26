@@ -45,6 +45,8 @@ import {
   type Designe,
   type FaitRevele,
   type IntentionRevelee,
+  type LieuRevele,
+  type MaleficeRevele,
   type MortRevelee,
   type DureeDuFait,
   type EntreeDuCoup,
@@ -117,6 +119,7 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { graviteSchema } from '../data/schemas/grammaire/justice';
 import { relationDuContactSchema, serviceDuContactSchema } from '../data/schemas/grammaire/contacts';
 import { qualityRefLabel } from '../data/schemas/catalogue/libelles';
+import { effectTriggerSchema } from '../data/schemas/grammaire/mecanique';
 import { libelleDeValeur } from '../data/schemas/grammaire/meta';
 import { signalDuPortSchema } from '../data/schemas/defs/naval-ports';
 import type { RiverWindDirId } from '../data/schemas/defs/river-navigation';
@@ -253,7 +256,7 @@ function texteDeLEntree(e: EntreeDuJournal): string | null {
       return t(`journal.differe.${e.echeance}`, { fait });
     }
     case 'refus': return humanizeRefus(e.raison);
-    case 'consequencePerdue': return t(e.absent === 'cible' ? 'cascade.cibleDisparue' : 'cascade.coqueDisparue', { label: libelleDeLaSource(e.source) });
+    case 'consequencePerdue': return t(({ cible: 'cascade.cibleDisparue', navire: 'cascade.coqueDisparue', repos: 'cascade.soinRompu' } as const)[e.absent], { label: libelleDeLaSource(e.source) });
     case 'narration': return e.nombre === undefined ? e.texte : t('op.nombreNarratif', { text: e.texte, n: e.nombre });
     case 'zone':
       if (e.issue === 'dissipee') return t('journal.zone.dissipee', { zone: libelleDeLaSource(e.zone) });
@@ -305,10 +308,50 @@ const texteDeLaMort = ({ espece, cause, a }: MortRevelee): string => [
   espece && refLabel(espece.category, { id: espece.id }), cause && t('journal.revelation.mort.cause', { cause: texteDeLaCause(cause) }), a !== undefined && t('journal.revelation.mort.date', { date: jourImperial(toDate(a)) }),
 ].filter(Boolean).join(', ') || t('journal.revelation.mort.muette');
 
-/** La phrase de ce que l'op `reveler` dit au lanceur. */
-function texteDeLaRevelation(r: FaitRevele): string {
+/** Les noms des entrées `ids` de la catégorie `category`. */
+const libellesDe = (category: string, ids: readonly string[]): string => ids.map((id) => refLabel(category, { id })).join(', ');
+
+/** Un maléfice : son nom, ce qu'il lui reste à courir et ce qui le lève. RM 48 l.51 */
+const texteDuMalefice = ({ sort, reste, levee }: MaleficeRevele): string => `${refLabel('spells', { id: sort })} (${[
+  !reste ? t('journal.revelation.malefice.sansTerme') : 'rounds' in reste ? t('journal.revelation.malefice.rounds', { n: reste.rounds, s: pluriel(reste.rounds) }) : t('journal.revelation.malefice.jusqua', { date: jourImperial(toDate(reste.jusquA)) }),
+  ...(levee.length ? [t('journal.revelation.malefice.levee', { quand: levee.map((d) => libelleDeValeur(effectTriggerSchema, d)).join(', ') })] : []),
+].join(' ; ')})`;
+
+/** Un lieu révélé : ce qu'il est, et d'où il est proche. LDB 48 l.702 ; VDM 06 l.506 ; DSLF 018 l.33 */
+function texteDuLieuRevele({ milieu, phenomene, etablissement, pres }: LieuRevele): string {
+  const nom = milieu !== undefined ? refLabel('milieux', { id: milieu }) : phenomene !== undefined ? refLabel('arcanePhenomena', { id: phenomene }) : etablissement;
+  return nom !== undefined && pres !== undefined ? t('journal.revelation.lieu.pres', { nom, pres }) : nom ?? pres ?? '';
+}
+
+/** La phrase de ce que l'op `reveler` dit. */
+export function texteDeLaRevelation(r: FaitRevele): string {
   switch (r.quoi) {
-    case 'corruption': return t('journal.revelation.corruption', { nom: r.nom, points: r.points, s: pluriel(r.points) });
+    case 'corruption': return r.trait && !r.points ? t('journal.revelation.corruption.trait', { nom: r.nom }) : t('journal.revelation.corruption', { nom: r.nom, points: r.points, s: pluriel(r.points) });
+    case 'ambitions': return r.ambitions.length ? t('journal.revelation.ambitions', { nom: r.nom, ambitions: r.ambitions.map((a) => t('journal.revelation.ambition', { titre: a.titre, sorte: refLabel('sortesDAmbition', { id: a.sorte }) })).join(' ; ') })
+      : t('journal.revelation.ambitions.aucune', { nom: r.nom });
+    case 'sante': return t('journal.revelation.sante', { nom: r.nom, maux: [
+      t('journal.revelation.sante.blessures', { n: r.blessures, max: r.max }), ...(r.critiques ? [t('journal.revelation.sante.critiques', { n: r.critiques })] : []),
+      ...r.etats.map((id) => refLabel('etats', { id })), ...r.maladies.map((id) => refLabel('maladies', { id })),
+    ].join(', ') });
+    case 'attributPhysique': return t('journal.revelation.attributPhysique', { nom: r.nom, attribut: CHAR_LABELS[r.attribut] });
+    case 'traits': return r.ids.length ? t('journal.revelation.traits', { nom: r.nom, ids: libellesDe('traits', r.ids) }) : t('journal.revelation.traits.aucun', { nom: r.nom });
+    case 'mutations': return r.ids.length ? t('journal.revelation.mutations', { nom: r.nom, ids: libellesDe('mutations', r.ids) }) : t('journal.revelation.mutations.aucune', { nom: r.nom });
+    case 'sorts': return r.ids.length ? t('journal.revelation.sorts', { nom: r.nom, ids: libellesDe('spells', r.ids) }) : t('journal.revelation.sorts.aucun', { nom: r.nom });
+    case 'malefices': return r.malefices.length ? t('journal.revelation.malefices', { nom: r.nom, malefices: r.malefices.map(texteDuMalefice).join(' ; ') }) : t('journal.revelation.malefices.aucun', { nom: r.nom });
+    case 'sorcier': return t(r.oui ? 'journal.revelation.sorcier' : 'journal.revelation.sorcier.non', { nom: r.nom });
+    case 'specialisation': return r.domaine ? t('journal.revelation.specialisation', { nom: r.nom, domaine: libellesDe('domains', [r.domaine]) }) : t('journal.revelation.specialisation.aucune', { nom: r.nom });
+    case 'magie': return r.vents.length ? t('journal.revelation.magie', { nom: r.nom, vents: libellesDe('domains', r.vents) }) : r.sort ? t('journal.revelation.magie.sort', { nom: r.nom }) : t('journal.revelation.magie.aucune', { nom: r.nom });
+    case 'metal': {
+      const objets = [...r.objets, ...(r.pistoles ? [t('journal.revelation.metal.pistoles', { n: r.pistoles, s: pluriel(r.pistoles) })] : [])];
+      return objets.length ? t('journal.revelation.metal', { nom: r.nom, objets: objets.join(', ') }) : t('journal.revelation.metal.aucun', { nom: r.nom });
+    }
+    case 'auteur': return r.auteur === undefined ? t('journal.revelation.auteur.inconnu', { nom: r.nom }) : t('journal.revelation.auteur', { nom: r.nom, auteur: r.auteur });
+    case 'danger': return r.dangers.length ? t('journal.revelation.danger', { objet: r.objet, dangers: listeEt(r.dangers.map((d) => t(`journal.revelation.danger.${d}`))) }) : t('journal.revelation.danger.aucun', { objet: r.objet });
+    case 'objets': return r.objets.length ? t('journal.revelation.objets', { n: r.metres, objets: r.objets.map((o) => (o.chez === undefined ? t('journal.revelation.objet.auSol', { objet: o.nom }) : t('journal.revelation.objet.chez', { objet: o.nom, chez: o.chez }))).join(', ') })
+      : t('journal.revelation.objets.aucun', { n: r.metres });
+    case 'lieux': return t(r.lieux.length ? `journal.revelation.lieux.${r.nature}` : `journal.revelation.lieux.${r.nature}.aucun`, { km: r.km, lieux: r.lieux.map(texteDuLieuRevele).join(', ') });
+    case 'parole': return t(r.muette ? 'journal.revelation.parole.muette' : 'journal.revelation.parole', { nom: r.nom });
+    case 'passages': return t(r.nombre ? 'journal.revelation.passages' : 'journal.revelation.passages.aucun', { n: r.nombre, metres: r.metres });
     case 'motivation': return r.motivation === undefined ? t('journal.revelation.motivation.aucune', { nom: r.nom }) : t('journal.revelation.motivation', { nom: r.nom, motivation: refLabel('motivations', { id: r.motivation }) });
     case 'destinee': return r.prediction === undefined ? t('journal.revelation.destinee.aucune', { nom: r.nom }) : t('journal.revelation.destinee', { nom: r.nom, prediction: r.prediction });
     case 'intention': return texteDeLIntention(r.nom, r.intention);
@@ -478,6 +521,7 @@ export function texteDuJalon(j: JalonDeFlux): string {
           }
         default: { const jamais: never = j; return jamais; }
       }
+    case 'detroit': return t('journal.jalon.detroit.courant', { detroit: j.detroit.nom, n: j.milles, s: pluriel(Math.abs(j.milles)) });
     case 'tourbillon': return t('journal.jalon.tourbillon.ouverture', { tourbillon: j.tourbillon.nom, cible: j.cible });
     case 'sceneDeBataille': {
       const scene = refLabel(j.scene.category, { id: j.scene.id });
@@ -1138,6 +1182,7 @@ function texteDeLIncident(i: IncidentDuCoup, attaquant: PlayerText, cible: Playe
   switch (i.id) {
     case 'tirDansLeTas': return t('cf.touchePerdue', { name: visee(), rescued: i.reussiteDueAuBonus ? t('cf.reussiteDueAuBonus') : '' });
     case 'tirDevieDansLaMelee': return t('cf.touchePerdueEnMelee', { name: visee() });
+    case 'renvoi': return i.sur ? t('cf.coupRenvoye', { name: i.sur }) : t('cf.coupRenvoyePerdu');
     case 'riposte': return t('cf.riposte', { name: attaquant });
     case 'reactionDeBouclier': return t('cf.reactionDeBouclierDegats', { name: attaquant, foe: visee() });
     case 'reveil': return t('cf.reveilDuDormeur', { name: attaquant, foe: visee() });

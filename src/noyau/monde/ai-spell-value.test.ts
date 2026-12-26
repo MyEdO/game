@@ -1,7 +1,7 @@
 /**
  * Garde-fou de l'ÉVALUATEUR de sort op-driven (`src/noyau/monde/aiSpellValue.ts`) — la valeur d'un `GameOp`
  * pour le camp du lanceur, échelle « Blessures-équivalent ». EXHAUSTIF par classification (dégâts /
- * soin / buff marginal / contrôle / invocation / défaut signé) + escompte d'opposition. PUR, déterministe.
+ * soin / buff marginal / contrôle / invocation), effets d'un sort joués ensemble + escompte d'opposition. PUR, déterministe.
  */
 import { elanFixe } from '../../engine/elan.testkit';
 import { BLESSURES_DU_BANC } from '../../engine/tailles.testkit';
@@ -18,6 +18,7 @@ import {
 } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import {
   cloneSousLesOps,
+  expectedDamage,
   expectedSpellOutput,
   opValue,
   oppositionDiscount,
@@ -29,6 +30,7 @@ import {
 import { spellIsOffensive } from '../../engine/polariteDesOps';
 import { ETATS_DU_COMBAT, REGLES_DU_COMBAT } from '../../engine/armesDeTest.testkit';
 import { REGLES_D_INCANTATION } from '../../engine/catalogueIncantation.testkit';
+import type { Flow } from '../../engine/flowCore';
 import type { GameOp } from '../../engine/ops';
 import { t } from '../../i18n';
 import type { Combatant, Weapon } from '../../engine/types';
@@ -45,6 +47,9 @@ const TAILLES = { minuscule: 1, tresPetite: 1, petite: 1, moyenne: 1, grande: 2,
 const CAT = catalogueDeTest({
   ...LIVRE_DU_PERSONNAGE,
   'trappings.json': LIVRE_DES_ASSISES['trappings.json'].filter((entree) => entree.id === 'mains-nues'),
+  'traits.json': [
+    { id: 'protection', type: 'traits', label: 'Protection de test', capabilities: { wardSave: true }, source: SOURCE },
+  ],
   'sizes.json': {
     id: 'sizes', type: 'sizes', valeur: {}, provenanceDeLaValeur: { maison: 'fixture' }, label: 'Tailles du score',
     blessures: BLESSURES_DU_BANC, cranCRB: TAILLES, compteAuSurnombre: TAILLES, shipboardEnc: TAILLES, footprintSide: TAILLES,
@@ -52,8 +57,8 @@ const CAT = catalogueDeTest({
   'reglesOptionnelles.json': [...REGLES_DU_COMBAT, ...REGLES_D_INCANTATION],
   'etats.json': [
     ...ETATS_DU_COMBAT,
-    { ...ETAT, id: CONTROLE, label: 'Contrôle de test', aiThreat: 6 },
-    { ...ETAT, id: MINEUR, label: 'Contrôle mineur de test' },
+    { ...ETAT, id: CONTROLE, label: 'Contrôle de test', gating: { action: 'none' } },
+    { ...ETAT, id: MINEUR, label: 'État sans mécanique de test' },
     { ...ETAT, id: 'munition-logee', label: 'Munition logée' },
     { ...ETAT, id: 'extenue', label: 'Exténué de test', perStack: true, passive: [{ op: 'testMod', amount: -10 }] },
   ],
@@ -64,6 +69,9 @@ const CAT = catalogueDeTest({
       { id: 'main-secondaire', label: 'Main du test', dr: -2, famille: 'circonstance' },
       { id: 'parade-main-secondaire', label: 'Parade à la main du test', dr: -2, famille: 'circonstance' },
     ],
+  }, {
+    id: 'sur-la-defensive', type: 'regles', label: 'Sur la défensive de test', desc: '', source: SOURCE,
+    rangees: [{ id: 'sur-la-defensive', label: 'Sur la défensive du test', valeur: 20, famille: 'circonstance' }],
   }],
 });
 const CAT_5E = composer(bibliothequeDe(CAT), { regles: {}, coeur: '5e' });
@@ -116,16 +124,19 @@ describe('opValue — BUFF de combat = bénéfice marginal (armé > 0, désarmé
     expect(opValue(buff, combatant(), combatant({ id: 's', weapons: [] }), ctxOf(ref))).toBe(0);
   });
   it('charMod NÉGATIF (débuff) sur un ennemi → valeur de contrôle > 0 (magnitude)', () => {
-    expect(opValue(op({ op: 'charMod', characteristic: 'capacite-de-combat', mod: -20 }), combatant(), combatant({ id: 'h' }), ctxOf())).toBeGreaterThan(0);
+    expect(opValue(op({ op: 'charMod', characteristic: 'capacite-de-combat', mod: -20 }), combatant(), combatant({ id: 'h', weapons: [MELEE] }), ctxOf())).toBeGreaterThan(0);
   });
 });
 
-describe('opValue — CONTRÔLE (condition) = aiThreat de etats.json', () => {
-  it('condition privée : la menace est la valeur lue dans son document d’État', () => {
-    expect(opValue(op({ op: 'condition', id: { id: CONTROLE } }), combatant(), combatant({ id: 'h' }), ctxOf())).toBe(6);
+describe('opValue — CONTRÔLE (condition) = ce que la donnée de l’État fait', () => {
+  it('un État qui prend l’Action vaut les coups que sa cible ne donne plus, rien contre qui n’en donne pas', () => {
+    const controle = op({ op: 'condition', id: { id: CONTROLE } });
+    const armee = combatant({ id: 'h', kind: 'heros', weapons: [MELEE] });
+    expect(opValue(controle, combatant(), armee, ctxOf())).toBeCloseTo(3 * expectedDamage(armee, combatant(), MELEE, { kind: 'melee' }, CAT), 10);
+    expect(opValue(controle, combatant(), combatant({ id: 'h', kind: 'heros' }), ctxOf())).toBe(0);
   });
-  it('État CONNU sans aiThreat → 1 (contrôle mineur, jamais 0) ; id hors du registre → lève (#1463 LD.1)', () => {
-    expect(opValue(op({ op: 'condition', id: { id: MINEUR } }), combatant(), combatant({ id: 'h' }), ctxOf())).toBe(1);
+  it('un État CONNU sans mécanique ne vaut rien ; un id hors du registre lève (#1463 LD.1)', () => {
+    expect(opValue(op({ op: 'condition', id: { id: MINEUR } }), combatant(), combatant({ id: 'h', kind: 'heros', weapons: [MELEE] }), ctxOf())).toBe(0);
     expect(() => opValue(op({ op: 'condition', id: { id: 'id-hors-registre' } }), combatant(), combatant({ id: 'h' }), ctxOf())).toThrow(t('etats.inconnu', { id: 'id-hors-registre' }));
   });
 });
@@ -142,15 +153,63 @@ describe('opValue — INVOCATION', () => {
   });
 });
 
-describe('opValue — DÉFAUT signé (longue traîne) : jamais de faux 0 silencieux', () => {
-  it('op BÉNÉFIQUE non explicitement câblée (grantTalent) → petit +', () => {
-    expect(opValue(op({ op: 'grantTalent', ref: 'x', times: 1 }), combatant(), combatant(), ctxOf())).toBeGreaterThan(0);
+describe('spellActionValue — la valeur réelle de tout effet, sur une seule échelle (#5042)', () => {
+  const sortDe = (ops: readonly GameOp[], over: Partial<SpellData> = {}): SpellData => ({
+    id: idDeFixtureSousCatalogue('spell', 'effets-du-score', undefined, CAT), type: 'spells', label: 'Effets du score', family: 'arcane', ecole: 'fixture',
+    subType: null, cn: 0, range: null, target: null, duration: null, desc: '', source: SOURCE,
+    effects: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [...ops] } } satisfies Flow as SpellData['effects'], ...over,
   });
-  it('op HOSTILE non explicitement câblée (contractDisease) → petit + (contrôle)', () => {
-    expect(opValue(op({ op: 'contractDisease', disease: { id: 'maladie-du-score' } }), combatant(), combatant({ id: 'h' }), ctxOf())).toBeGreaterThan(0);
+  const arme = (id: string, kind: Combatant['kind'], over: Partial<Combatant> = {}) => combatant({ id, kind, weapons: [MELEE], ...over });
+  const valeur = (ops: readonly GameOp[], subject: Combatant, over: Partial<SpellData> = {}, caster = arme('lanceur', 'heros'), refEnemy = arme('adverse', 'ennemi')): number =>
+    spellActionValue(caster, sortDe(ops, over), { kind: 'unit', subject }, { ...ctxOf(refEnemy), landProb: 1 });
+  const allie = () => arme('allie', 'heros');
+  const FORCE = { op: 'charMod', characteristic: 'force', mod: 20 } satisfies GameOp;
+  const COMBAT = { op: 'charMod', characteristic: 'capacite-de-combat', mod: 20 } satisfies GameOp;
+
+  it('un sort sans effet pendant un combat vaut 0', () => {
+    expect(valeur([{ op: 'narrative', text: 'Une odeur de rose.' }, { op: 'noHunger' }], allie())).toBe(0);
   });
-  it('op NEUTRE / inconnue → 0 (pas de gain inventé)', () => {
-    expect(opValue(op({ op: '__inconnue__' }), combatant(), combatant(), ctxOf())).toBe(0);
+  it('une armure et une meilleure défense valent contre un adversaire armé, rien contre un adversaire désarmé', () => {
+    const armure = { op: 'ap', amount: 3 } satisfies GameOp;
+    const esquive = { op: 'charMod', characteristic: 'agilite', mod: 30 } satisfies GameOp;
+    for (const garde of [armure, esquive]) {
+      expect(valeur([garde], allie())).toBeGreaterThan(0);
+      expect(valeur([garde], allie(), {}, undefined, combatant({ id: 'adverse' }))).toBe(0);
+    }
+  });
+  it('« Sur la défensive » baisse le coup attendu', () => {
+    const coup = (cible: Combatant) => expectedDamage(arme('adverse', 'ennemi'), cible, MELEE, { kind: 'melee' }, CAT);
+    expect(coup({ ...allie(), defensiveStance: true })).toBeLessThan(coup(allie()));
+  });
+  it('les effets d’un sort se jouent ensemble : toucher plus souvent et frapper plus fort valent plus que leur somme', () => {
+    expect(valeur([FORCE, COMBAT], allie())).toBeGreaterThan(valeur([FORCE], allie()) + valeur([COMBAT], allie()));
+  });
+  it('un renfort coûte sur un adversaire, un mal coûte sur les siens', () => {
+    const adverse = () => arme('adverse', 'ennemi');
+    const mal = { op: 'charMod', characteristic: 'capacite-de-combat', mod: -20 } satisfies GameOp;
+    expect(valeur([COMBAT], allie())).toBeGreaterThan(0);
+    expect(valeur([COMBAT], adverse())).toBeLessThan(0);
+    expect(valeur([mal], adverse())).toBeGreaterThan(0);
+    expect(valeur([mal], allie())).toBeLessThan(0);
+  });
+  it('un passif que l’effet fait porter compte sur la fiche', () => {
+    const passif = { op: 'tantQue', si: { kind: 'compare', subject: { who: 'target', characteristic: 'force' }, op: '>', value: 0 }, passive: [{ op: 'sbBonus', amount: 2 }] } satisfies GameOp;
+    expect(valeur([passif], allie())).toBeGreaterThan(0);
+  });
+  it('une sauvegarde de Trait baisse le coup attendu', () => {
+    const coup = (value: number) => expectedDamage(arme('adverse', 'ennemi'), { ...allie(), traits: [{ id: 'protection', value }] }, MELEE, { kind: 'melee' }, CAT);
+    expect(coup(6)).toBeCloseTo(coup(11) / 2, 10);
+  });
+  it('un effet vaut le temps qu’il dure', () => {
+    const [un, trois] = [1, 3].map((value) => valeur([COMBAT], allie(), { duration: { kind: 'rounds', value } }));
+    expect(trois).toBeCloseTo(3 * un!, 10);
+  });
+  it('la mesure laisse l’auteur et sa cible tels quels', () => {
+    const [caster, cible, adverse] = [arme('lanceur', 'heros', { wounds: blessuresDeBase(12, 5) }), arme('cible', 'ennemi'), arme('adverse', 'ennemi')];
+    const avant = structuredClone([caster, cible, adverse]);
+    const ops: GameOp[] = [FORCE, { op: 'disarm' }, { op: 'condition', id: { id: CONTROLE } }, { op: 'loseTurn' }, { op: 'healCaster', amount: 4 }, { op: 'lifeSteal', num: 1, den: 2 }];
+    expect(valeur(ops, cible, {}, caster, adverse)).not.toBe(0);
+    expect([caster, cible, adverse]).toEqual(avant);
   });
 });
 
@@ -221,17 +280,17 @@ it('la valeur du sort et le signe de son armure suivent la règle du catalogue p
     effects: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [armure] } },
   };
   const caster = combatant({ id: 'lanceur', kind: 'heros' });
-  const subject = combatant({ id: 'allie', kind: 'heros' });
+  const subject = combatant({ id: 'allie', kind: 'heros', armour: { tete: 0, brasG: 0, brasD: 0, corps: 1, jambeG: 0, jambeD: 0 } });
   const avant = catalogueBranche();
   brancherLeCatalogue(() => c);
   try {
     const scores = [a, b, a].map((catalogue) => [
-      opValue(armure, caster, subject, { ...ctxOf(), catalogue }),
+      Math.sign(opValue(armure, caster, subject, { ...ctxOf(), catalogue })),
       spellIsOffensive(sort, catalogue),
-      spellTargetHarm(caster, subject, sort, catalogue),
-      spellActionValue(caster, sort, { kind: 'unit', subject }, { ...ctxOf(), landProb: 1, catalogue }),
+      Math.sign(spellTargetHarm(caster, subject, sort, catalogue)),
+      Math.sign(spellActionValue(caster, sort, { kind: 'unit', subject }, { ...ctxOf(), landProb: 1, catalogue })),
     ]);
-    expect(scores).toEqual([[3, true, 3, 0], [3, false, 0, 3], [3, true, 3, 0]]);
+    expect(scores).toEqual([[1, true, 1, -1], [1, false, 0, 1], [1, true, 1, -1]]);
     expect(catalogueBranche()).toBe(c);
   } finally {
     brancherLeCatalogue(avant ? () => avant : null);

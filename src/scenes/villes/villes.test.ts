@@ -3,6 +3,8 @@ import { expect, it } from 'vitest';
 import { listerDossier } from '../../../scripts/guards/lib/lister.mjs';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { dansLeContour } from '../../geometry/contour';
+import { sceneMetresPerTile } from '../../geometry/grid';
+import { maisonsConfondues } from '../../noyau/monde/batiment/verifications';
 import { boiteDe, indexDeBoites } from '../../geometry/indexDeBoites';
 import { villesDe } from './interieurs.testkit';
 import { lireVille } from './ville';
@@ -17,6 +19,10 @@ it.each(villes)('%s : ne pose aucun décor d’un secteur dans une maison d’un
     return false;
   });
   expect(intrus).toEqual([]);
+});
+
+it.each(villes)('%s : ne trace pas deux maisons à la même place', (_fichier, { secteurs }) => {
+  expect(maisonsConfondues(secteurs.flatMap((q) => q.emprises), sceneMetresPerTile(catalogueDuProcessus()['semences-de-scene.json'])).map(([a, b]) => `${a.id} et ${b.id}`)).toEqual([]);
 });
 
 it('une ville dont deux courbes de niveau se croisent d’un secteur à l’autre ne se lit pas', () => {

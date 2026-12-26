@@ -5,14 +5,20 @@
 import { describe, expect, it } from 'vitest';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
+import type { CastResult } from '../engine/magic';
+import { drFixe } from '../engine/tests.testkit';
 import type { Combatant } from '../engine/types';
+import type { SpellData } from '../data';
 import { scenario as rueDu48 } from '../scenes/test-scenarios/rue-du-48';
 import { testScene } from '../scenes/test-fixture';
+import { PASSE } from './laissezPasser.testkit';
 import { ouvrirLeBanc } from './banc.testkit';
+import { applyCast } from './combatFlow';
 import type { BattleState } from './etat';
 import { portesDuMobile } from './marcheDuGroupe';
 import { chooseEnemyAction } from './monde/ai';
 import { combatantAtTile, combatantsWithinRadius, moveEnv } from './monde/combatGeometry';
+import { decorVise } from './monde/decorVise';
 import { espaceDeLaScene, memeNiveau } from './monde/espaceDeLaScene';
 import { auContact, distanceDeContact } from './monde/footprint';
 import { distanceDeCombat } from './monde/lineOfSight';
@@ -121,7 +127,7 @@ describe('une porte de la ville s’actionne au contact', () => {
     const battle = { combatants: [actif, ...autres], order: [actif.id], turn: 0, zones: [], log: [], round: 1 } as unknown as BattleState;
     banc.setState({ scene, mode, party: [heros], partyPos: p, battle: mode === 'battle' ? battle : null });
     const g = banc.getState;
-    return { g, actionner: () => g().actionnerLaPorte(porte.id), etat: () => portesDuMobile(g()).find((x) => x.id === porte.id)?.kind, refus: () => g().refus?.raison.motif };
+    return { banc, g, actionner: () => g().actionnerLaPorte(porte.id), etat: () => portesDuMobile(g()).find((x) => x.id === porte.id)?.kind, refus: () => g().refus?.raison.motif };
   }
 
   it.each(['exploration', 'battle'] as const)('ouverte puis fermée (%s), l’espace ne se refaisant qu’à son mouvement', (mode) => {
@@ -151,6 +157,15 @@ describe('une porte de la ville s’actionne au contact', () => {
     const garde = pose(dansLaCourse, { id: 'garde' });
     expect(auMonde('battle', dehors, ouverte, [garde]).actionner()).toBe(false);
     expect(auMonde('battle', dehors, ouverte, [{ ...garde, dead: true }]).actionner()).toBe(true);
+  });
+
+  it('« Coup de vent » la claque, sauf un corps sur sa course ; LDB 47 l.107', () => {
+    const claquee = (scene: Scene) => {
+      const { banc, g, etat } = auMonde('exploration', auMur(0, 1.5), scene), sort = g().catalogue['spells.json']!.find((x) => x.id === 'coup-de-vent') as SpellData;
+      applyCast(g, banc.setState, PASSE, g().party[0], [decorVise(g().scene, porte.id, cat)!], sort, { cast: true, roll: 42, target: 80, sl: drFixe(0), isCritical: false, isFumble: false, niRequired: 0 } as CastResult, false, undefined, {});
+      return etat();
+    };
+    expect([claquee(ouverte), claquee({ ...ouverte, entities: [...ouverte.entities, figurant(auMur(0, -0.4))] })]).toEqual(['door-closed', 'door-open']);
   });
 
   it('l’IA qu’elle enferme s’écarte de sa course, puis l’ouvre, d’un côté comme de l’autre (#7605)', () => {

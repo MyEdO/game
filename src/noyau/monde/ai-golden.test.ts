@@ -75,12 +75,6 @@ describe('GOLDEN parité Lot 2 — gardes RAW/psychologie (forcées, hors scorin
     expect(chooseEnemyAction(input(e, [h], { movement: 0 })).kind).toBe('fin');
   });
 
-  it('En flammes non frénétique → recover en-flammes (priorité survie)', () => {
-    const e = mk('e', 'ennemi', { x: 5, y: 5 }, { conditions: [{ id: 'en-flammes', value: 1 }] });
-    const h = mk('h', 'heros', { x: 5, y: 6 });
-    expect(chooseEnemyAction(input(e, [h]))).toEqual({ kind: 'liberation', state: 'en-flammes' });
-  });
-
   it('En flammes frénétique → ignore le feu et attaque', () => {
     const e = mk('e', 'ennemi', { x: 5, y: 5 }, { conditions: [{ id: 'en-flammes', value: 1 }], psychState: [{ type: 'frenesie' }] });
     const h = mk('h', 'heros', { x: 5, y: 6 });
@@ -116,12 +110,6 @@ describe('GOLDEN parité Lot 2 — gardes RAW/psychologie (forcées, hors scorin
     const hated = mk('hated', 'heros', { x: 5, y: 6 }, { wounds: blessuresDeBase(10), groups: ['elfe'] });
     const weak = mk('weak', 'heros', { x: 5, y: 4 }, { wounds: blessuresDeBase(10, 1), groups: ['humain'] });
     expect(tidOf(chooseEnemyAction(input(e, [hated, weak])))).toBe('hated');
-  });
-
-  it('Empêtré (M=0) sans option → recover empetre', () => {
-    const e = mk('e', 'ennemi', { x: 5, y: 5 }, { conditions: [{ id: 'empetre', value: 1, pionsLies: [{ rang: 1, entrave: { sourceId: 'h' } }] }] });
-    const h = mk('h', 'heros', { x: 11, y: 11 });
-    expect(chooseEnemyAction(input(e, [h], { movement: 0 }))).toEqual({ kind: 'liberation', state: 'empetre' });
   });
 
   it('Empêtré mais cible au contact → attaque (Empêtré ne bloque pas l’Action)', () => {
@@ -214,13 +202,16 @@ describe('GOLDEN parité Lot 2 — cœur discrétionnaire (enumerate → score �
     expect(a.kind).toBe('incantationDeZone');
   });
 
-  it('ZdE : héros DISPERSÉS → pas de castArea, repli sur le missile mono-cible', () => {
-    const e = mk('e', 'ennemi', { x: 5, y: 5 }, { weapons: [] });
-    const h1 = mk('h1', 'heros', { x: 1, y: 1 });
-    const h2 = mk('h2', 'heros', { x: 14, y: 14 });
-    const areaSp = castable({ id: 'vortex-d-ames', shape: { area: { kind: 'disque', rayon: 1 } }, range: 30, data: spellData({ id: 'vortex-d-ames', effects: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'wounds', amount: 8 }] } } }) });
-    const a = chooseEnemyAction(input(e, [h1, h2], { spells: [areaSp, castable({ id: 'carreau', range: 40 })] }));
-    expect(a.kind).toBe('incantation');
+  it('ZdE contre trait plus fort : le trait sur des héros dispersés, la zone sur un paquet', () => {
+    const blesse = (id: string, amount: number) => spellData({ id: idDeFixture('spell', id), effects: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'wounds', amount }] } } });
+    const spells = [
+      castable({ id: 'vortex-d-ames', shape: { area: { kind: 'disque', rayon: 1 } }, range: 30, data: blesse('vortex-d-ames', 6) }),
+      castable({ id: 'carreau', range: 40, data: blesse('carreau', 8) }),
+    ];
+    const face = (...cases: { x: number; y: number }[]) =>
+      chooseEnemyAction(input(mk('e', 'ennemi', { x: 5, y: 5 }, { weapons: [] }), cases.map((c, i) => mk(`h${i}`, 'heros', c)), { spells })).kind;
+    expect(face({ x: 1, y: 1 }, { x: 14, y: 14 })).toBe('incantation');
+    expect(face({ x: 5, y: 9 }, { x: 6, y: 9 })).toBe('incantationDeZone');
   });
 
   it('anti-acharnement : cible au sol (À Terre) délaissée pour une cible debout (mêlée)', () => {

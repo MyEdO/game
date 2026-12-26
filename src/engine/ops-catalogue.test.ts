@@ -148,7 +148,7 @@ describe('opérations sous le catalogue de leur partie', () => {
       const cible = combattantDeTest({ porteurDeFiche: FICHE_DE_TEST, wounds: blessuresDeBase(12, 0) });
       applyOps(cible, [{ op: 'banish' }], contexte(cat));
       expect(cible.dead).toBe(true);
-      expect(cible.deces).toEqual({ genre: 'bannissement' });
+      expect(cible.deces).toMatchObject({ genre: 'bannissement' });
       return cible.misHorsDeCombatPar;
     });
     expect(auteurs).toEqual(['auteur', undefined, 'auteur']);

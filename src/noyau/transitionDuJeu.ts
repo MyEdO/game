@@ -16,7 +16,7 @@ import { faitsDuLieu } from './faitsDuLieu';
 import { combatConditionCtx } from './combat/flowEval';
 import { evalCondition } from '../engine/flowCore';
 import { syncDerivedConditions } from '../engine/conditions';
-import { passiveMods } from '../engine/trauma';
+import { altitudeDe, passiveMods } from '../engine/trauma';
 import { synchroniserLesTraitsConferes } from '../engine/traitsConferes';
 import { circonstancesDuGroupe } from './meteoDuLieu';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -33,7 +33,7 @@ import {
   objetsPoses,
 } from './monde/auras';
 import { avecLesZonesPosees, sansLesSortis, sceneApresLeCombat, zonesEnJeu } from './monde/zones';
-import { altitudeDe, positionPosee } from './monde/spawn';
+import { positionPosee } from './monde/spawn';
 import { porteParLaScene } from './monde/footprint';
 import { isStructure } from '../engine/structures';
 import { passifsDesPassages } from './monde/passages';
@@ -95,7 +95,7 @@ import type { Pt } from './monde/path';
  * (`blessuresSuivies`),
  * l'occupation des sièges (`chaisesLevees`), les zones d'un combat fini (`zonesDuCombatRendues`) et les sols qu'elles tiennent (`solsRendus`), le meneur désigné qui a quitté le groupe (`meneurParti`), le payeur désigné
  * du panier qui l'a quitté (`payeurParti`), le patron qui a quitté sa place ou qui est mort (`patronsTombes`, sur les
- * Blessures réconciliées), les Ambitions prises par un héros sorti (`prisesSansPorteur`), les passifs projetés (`passifsProjetesSuivis`) sur le combat et les héros que ces écritures rendent,
+ * Blessures réconciliées), les Ambitions prises par un héros sorti (`prisesSansPorteur`), les passifs projetés (`passifsProjetesSuivis`) sur le combat et les héros que ces écritures rendent, puis les objets que ces passifs endorment (`objetsSuivis`, ADE3 47 l.67),
  * puis la mémoire de la vue (`memoireDeLaVue`), lue sur l'état que les huit premières rendent : la vision qu'elles changent est celle que le
  * propriétaire va poser ; enfin le brouillon du soin de l'infirmerie (`brouillonTenu`), sur les Blessures réconciliées.
  */
@@ -105,7 +105,9 @@ export function transitionDuJeu(prev: EtatDeJeu, s: EtatDeJeu & Partial<Catalogu
   const scene = solsRendus({ ...s, scene: zonesDuCombatRendues(prev, chaisesLevees(prev, s), s) ?? s.scene });
   const ecriture = { ...objets, ...blessuresSuivies(prev, { ...s, ...objets }), ...(scene !== s.scene ? { scene } : {}), ...meneurParti(prev, s), ...payeurParti(prev, s), ...prisesSansPorteur(prev, s) };
   Object.assign(ecriture, patronsTombes(prev, { ...s, ...ecriture }));
-  Object.assign(ecriture, passifsProjetesSuivis(prev, { ...s, ...ecriture }));
+  const projetes = passifsProjetesSuivis(prev, { ...s, ...ecriture });
+  Object.assign(ecriture, projetes);
+  if (Object.keys(projetes).length) Object.assign(ecriture, objetsSuivis(prev, { ...s, ...ecriture }));
   Object.assign(ecriture, memoireDeLaVue(prev, { ...s, ...ecriture }));
   Object.assign(ecriture, brouillonTenu({ ...s, ...ecriture }));
   return Object.keys(ecriture).length ? ecriture : null;
@@ -117,7 +119,7 @@ function zonesDuCombatRendues(prev: EtatDeJeu, scene: EtatDeJeu['scene'], s: Eta
   const enJeu = scene ?? s.scene;
   if (s.battle?.zones && enJeu?.zonesPosees) return avecLesZonesPosees(enJeu, []);
   if (!prev.battle?.zones || s.battle || !enJeu || enJeu.id !== prev.scene?.id) return scene;
-  const rendue = sceneApresLeCombat(enJeu, prev.battle.zones, s.gameTime);
+  const rendue = sceneApresLeCombat(enJeu, prev.battle, s.gameTime);
   return rendue === enJeu ? scene : rendue;
 }
 

@@ -1,0 +1,13 @@
+{
+  "model": "decor--coffre-sculpte.glb",
+  "model_sha256": "a86472d6f3c3e150bd0a936290f1dfbee47d3a70dc100d26dba0aa24a693d276",
+  "importe_le": "2026-12-26",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

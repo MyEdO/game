@@ -1,0 +1,13 @@
+{
+  "model": "decor--roue-aux-bougies.glb",
+  "model_sha256": "ebdffe1e90841ee7c04864505a84e6922b2520034360ea26e867892577be78fe",
+  "importe_le": "2026-12-26",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

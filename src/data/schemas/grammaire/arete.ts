@@ -5,7 +5,8 @@
 import { z } from 'zod';
 import { nommerChamps } from './meta';
 import { idDe } from './ref';
-import { difficultySchema, enumNomme } from './valeurs';
+import { listeSansCle } from './liste-sans-cle';
+import { difficultySchema, enumNomme, objetDonneSchema } from './valeurs';
 
 /** CANON de l'arête de mur — arête cardinale N/E, diagonales `\` (NO→SE) et `/` (NE→SO). Source
  *  UNIQUE de l'union : `noyau/monde/scene.ts` (`WallSide`) et `engine/types.ts` (`WallEdgeSide`) en
@@ -39,10 +40,29 @@ export const wallSecretSchema = nommerChamps(z.strictObject({
   face: faceDAreteSchema,
 }), { difficulty: { label: "difficulté"  }, face: { label: "face"  } });
 
+/** Un système de verrouillage d'une porte ou d'un contenant : `qualite`, sa ligne de la table des serrures (`serrures`,
+ *  `regles.json`), que ne porte pas une corde ; `cle`, l'objet qui l'ouvre ; `magique`, hors de la portée d'un Sort qui
+ *  n'ouvre que le non magique. LDB 09 l.170-176 ; LDB 42 l.181 ; LDB 47 l.267 */
+export const verrouSchema = nommerChamps(z.strictObject({
+  genre: enumNomme({ serrure: 'Serrure', loquet: 'Loquet', corde: 'Corde' }),
+  qualite: enumNomme({ loquet: 'Loquet', classique: 'Porte classique', securisee: 'Porte sécurisée', coffre: 'Coffre au trésor', blindee: 'Porte blindée' }).optional(),
+  cle: objetDonneSchema.optional(),
+  magique: z.literal(true).optional(),
+}).superRefine((v, ctx) => {
+  if (v.genre !== 'serrure' && v.cle) ctx.addIssue({ code: 'custom', path: ['cle'], message: `clé sur « ${v.genre} » : seule une serrure a une clé` });
+  if ((v.genre === 'corde') !== (v.qualite === undefined)) ctx.addIssue({ code: 'custom', path: ['qualite'], message: v.genre === 'corde' ? 'une corde ne se crochète pas : retirer `qualite`' : `« ${v.genre} » sans \`qualite\` : elle dit la Difficulté de son crochetage` });
+}), { genre: { label: "genre" }, qualite: { label: "qualité de la serrure" }, cle: { label: "clé" }, magique: { label: "magique" } });
+
+/** Les systèmes de verrouillage que porte au plus une porte ou un contenant. */
+export const VERROUS_AU_PLUS = 4;
+
+/** Ce qui tient fermé une porte ou un contenant, au départ de la scène. */
+export const verrousSchema = listeSansCle(z.array(verrouSchema).min(1).max(VERROUS_AU_PLUS));
+
 /** Ce qu'une cloison OBLIQUE (`\\`, `/`) ne porte jamais : elle est purement visuelle — déplacement,
  *  vision et grimpe ne résolvent que les arêtes cardinales (`edgeOf`, `noyau/monde/scene.ts`). `window`,
  *  `shuttered` et `appearance` y restent admis : ils ne sont que du rendu. */
-const MUET_SUR_OBLIQUE = ['door', 'secret', 'crossable', 'allege', 'suspendu', 'climb', 'structure'] as const;
+const MUET_SUR_OBLIQUE = ['door', 'secret', 'verrous', 'crossable', 'allege', 'suspendu', 'climb', 'structure'] as const;
 
 /** `WallSeg` — cloison sur ARÊTE. `door` = franchissable (porte) ; `z` = étage. */
 export const wallSegSchema = nommerChamps(z.strictObject({
@@ -78,6 +98,8 @@ export const wallSegSchema = nommerChamps(z.strictObject({
   /** Porte SECRÈTE — `EDO 08 l.404`. Exige `door` ET `closed`. Masquée tant que non révélée
    *  (`porteEnJeu`, `setDoorRevealed`, `noyau/monde/scene.ts`). */
   secret: wallSecretSchema.optional(),
+  /** Exige `door` ET `closed`. Mis tant qu'aucun drapeau ne les défait (`verrousMis`, `noyau/monde/scene.ts`). */
+  verrous: verrousSchema.optional(),
   /** ESCALADABLE (`LDB 15 l.53-57`) : l'arête sépare deux surfaces de hauteurs différentes (une FALAISE au
    *  sens `surfaceLink` — infranchissable à pied) qu'un Personnage peut GRIMPER. Elle barre le passage ; sa vue suit
    *  `areteOcculte`. La grimpe est un geste EXPLICITE, pas un franchissement de pathfinding. Résolu par
@@ -86,6 +108,8 @@ export const wallSegSchema = nommerChamps(z.strictObject({
 }).superRefine((w, ctx) => {
   if (w.secret && !w.door) ctx.addIssue({ code: 'custom', path: ['secret'], message: 'porte secrète (`secret`) sans `door: true` — seule une porte peut être secrète' });
   if (w.secret && !w.closed) ctx.addIssue({ code: 'custom', path: ['secret'], message: 'porte secrète (`secret`) sans `closed: true` — une porte secrète est fermée au départ' });
+  if (w.verrous && !w.door) ctx.addIssue({ code: 'custom', path: ['verrous'], message: 'verrous (`verrous`) sans `door: true` — seule une porte se verrouille' });
+  if (w.verrous && !w.closed) ctx.addIssue({ code: 'custom', path: ['verrous'], message: 'verrous (`verrous`) sans `closed: true` — une porte verrouillée est fermée au départ' });
   if (w.shuttered && !w.window) ctx.addIssue({ code: 'custom', path: ['shuttered'], message: 'volets clos (`shuttered`) sans `window: true` — seule une croisée a des volets' });
   if (w.crossable && !w.window && !w.structure) ctx.addIssue({ code: 'custom', path: ['crossable'], message: 'arête franchissable (`crossable`) sans `window: true` ni `structure` — seule une croisée ou une Structure se franchit' });
   if (w.crossable && w.allege === undefined) ctx.addIssue({ code: 'custom', path: ['allege'], message: 'arête franchissable (`crossable`) sans hauteur d’allège (`allege`) — chaque arête franchissable porte la sienne' });
@@ -97,7 +121,7 @@ export const wallSegSchema = nommerChamps(z.strictObject({
       if (w[k]) ctx.addIssue({ code: 'custom', path: [k], message: `cloison oblique (\`${w.side}\`) avec \`${k}\` — une arête oblique est purement visuelle, déplacement, vision et grimpe restent cardinaux` });
     }
   }
-}), { x: { label: "abscisse" }, y: { label: "ordonnée" }, side: { label: "côté"  }, z: { label: "étage" }, door: { label: "porte" }, closed: { label: "fermé" }, structure: { label: "structure" , texte: { regime: "technique"} }, appearance: { label: "apparence" , texte: { regime: "technique"} }, window: { label: "créneau horaire" }, shuttered: { label: "volets fermés" }, crossable: { label: "franchissable" }, allege: { label: "hauteur de l’allège" }, suspendu: { label: "suspendu" }, secret: { label: "secret" }, climb: { label: "escalade" } });
+}), { x: { label: "abscisse" }, y: { label: "ordonnée" }, side: { label: "côté"  }, z: { label: "étage" }, door: { label: "porte" }, closed: { label: "fermé" }, structure: { label: "structure" , texte: { regime: "technique"} }, appearance: { label: "apparence" , texte: { regime: "technique"} }, window: { label: "créneau horaire" }, shuttered: { label: "volets fermés" }, crossable: { label: "franchissable" }, allege: { label: "hauteur de l’allège" }, suspendu: { label: "suspendu" }, secret: { label: "secret" }, verrous: { label: "verrous" }, climb: { label: "escalade" } });
 
 /**
  * UNE arête, UN segment — verrou AU PARSE (#1624). L'index d'arêtes (`noyau/monde/wallIndex.ts`) est la

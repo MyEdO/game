@@ -135,7 +135,9 @@ export const MATRICE_DES_OPS_POSEES: readonly CasDOpPosee[] = [
   { nom: 'ranimer', porteur: { dead: true, deces: { genre: 'agonie' } }, ops: [{ op: 'ranimer', depuis: { minutes: 1 }, blessures: 2 }], attendus: () => unique({ op: 'ranimer', depuis: { minutes: 1 }, blessures: 2 }) },
   { nom: 'assiseFerme', ctx: PENDANT_3_ROUNDS, ops: [{ op: 'assiseFerme' }], attendus: () => unique({ op: 'assiseFerme' }, { rounds: 3 }) },
   { nom: 'localisationAbsente', ctx: PENDANT_3_ROUNDS, ops: [{ op: 'localisationAbsente', localisations: ['tete'] }], attendus: () => unique({ op: 'localisationAbsente', localisations: ['tete'] }, { rounds: 3 }) },
+  { nom: 'sbBonus', ctx: PENDANT_3_ROUNDS, ops: [{ op: 'sbBonus', amount: 1 }], attendus: () => unique({ op: 'sbBonus', amount: 1 }, { rounds: 3 }) },
   { nom: 'deathWard', ops: [{ op: 'deathWard' }], attendus: () => unique({ op: 'deathWard' }) },
+  { nom: 'localisationVisee', ctx: { ...PENDANT_3_ROUNDS, victime: { id: 'v' } as never }, ops: [{ op: 'localisationVisee', cibleDuSort: true }], attendus: () => unique({ op: 'localisationVisee', cibleDuSort: 'v' }, { rounds: 3 }) },
   { nom: 'relanceTenue', ctx: PENDANT_3_ROUNDS, ops: [{ op: 'relanceTenue', jets: ['defense'] }], attendus: () => unique({ op: 'relanceTenue', jets: ['defense'] }, { rounds: 3 }) },
   { nom: 'fouleComptee', ctx: PENDANT_3_ROUNDS, ops: [{ op: 'fouleComptee', isole: true }], attendus: () => unique({ op: 'fouleComptee', isole: true }, { rounds: 3 }) },
   { nom: 'drDeFocalisationDouble', ctx: PENDANT_3_ROUNDS, ops: [{ op: 'drDeFocalisationDouble', domaines: ['dhar'] }], attendus: () => unique({ op: 'drDeFocalisationDouble', domaines: ['dhar'] }, { rounds: 3 }) },
@@ -206,6 +208,7 @@ export const MATRICE_DES_OPS_POSEES: readonly CasDOpPosee[] = [
   { nom: 'tempsSuspendu', ctx: PENDANT_3_ROUNDS, ops: [{ op: 'tempsSuspendu' }], attendus: () => unique({ op: 'tempsSuspendu' }, { rounds: 3 }) },
   { nom: 'regardDepuis', ctx: PENDANT_3_ROUNDS, ops: [{ op: 'regardDepuis', corps: 'lanceur' }], attendus: () => unique({ op: 'regardDepuis', corps: 'lanceur' }, { rounds: 3 }) },
   { nom: 'percer', ctx: PENDANT_3_ROUNDS, ops: [{ op: 'percer', quoi: ['fumee'] }], attendus: () => unique({ op: 'percer', quoi: ['fumee'] }, { rounds: 3 }) },
+  { nom: 'sensDeLaMagie', ctx: PENDANT_3_ROUNDS, ops: [{ op: 'sensDeLaMagie', champs: ['magie'], test: { skill: { id: 'intuition' }, difficulty: 'intermediaire' } }], attendus: () => unique({ op: 'sensDeLaMagie', champs: ['magie'], test: { skill: { id: 'intuition' }, difficulty: 'intermediaire' } }, { rounds: 3 }) },
   { nom: 'vent', ctx: PENDANT_3_ROUNDS, ops: [{ op: 'vent', cran: 1 }], attendus: () => unique({ op: 'vent', cran: 1 }, { rounds: 3 }) },
   { nom: 'revele', ctx: PENDANT_3_ROUNDS, ops: [{ op: 'revele' }], attendus: () => unique({ op: 'revele' }, { rounds: 3 }) },
   {
@@ -231,6 +234,18 @@ export const MATRICE_DES_OPS_POSEES: readonly CasDOpPosee[] = [
   {
     nom: 'horsDuMonde', porteur: { ...ARME, items: [{ ...EPEE }] }, ctx: { objet: EPEE.uid, sourceSpellId: 'sort-de-fixture' }, ops: [{ op: 'horsDuMonde' }],
     attendus: () => unique({ op: 'horsDuMonde' }, undefined, objetTenu(EPEE)),
+  },
+  {
+    nom: 'poserLEtatDeLObjet', porteur: { ...ARME, items: [{ ...EPEE }] }, ctx: { objet: EPEE.uid, defaultUntilTime: 120 }, ops: [{ op: 'poserLEtatDeLObjet', etat: { id: 'conserve' } }],
+    attendus: () => unique({ op: 'poserLEtatDeLObjet', etat: { id: 'conserve' } }, { minutes: 120 }, objetTenu(EPEE)),
+  },
+  {
+    nom: 'transformerLObjet', porteur: { ...ARME, items: [{ ...EPEE }] }, ctx: { objet: EPEE.uid }, ops: [{ op: 'transformerLObjet', en: { memeObjet: true }, quantite: 2 }],
+    attendus: () => unique({ op: 'transformerLObjet', en: { memeObjet: true }, quantite: 2 }, undefined, objetTenu(EPEE)),
+  },
+  {
+    nom: 'prendreEnMain', porteur: { ...ARME, items: [{ ...EPEE }] }, ctx: { objet: EPEE.uid }, ops: [{ op: 'prendreEnMain' }],
+    attendus: () => unique({ op: 'prendreEnMain' }, undefined, objetTenu(EPEE)),
   },
   {
     nom: 'taillerLObjet', porteur: { ...ARME, items: [{ ...EPEE }] }, ctx: { objet: EPEE.uid }, ops: [{ op: 'taillerLObjet', pour: 'petite' }],

@@ -45,9 +45,12 @@ import { etapesDeLaMarche, ouvrirLeRepos, placesOfKind, sceneLieu, routeLieu } f
 import type { Jeu } from './etat';
 import type { IdDeClasseDePassage } from './designations';
 import { laisserLesSedentaires } from './gages';
+import { finirLePortage } from './lienDeLaBete';
 import { arriverAuLieu, quitterLeLieu } from './lieuFlow';
 import { estLeNavireDeCampagne } from './monde/coqueDeCampagne';
-import { betesHorsRencontre, porteurParId } from './monde/combatants';
+import { betesHorsRencontre, meneurDuMonde, porteurParId } from './monde/combatants';
+import { emettreLeDeplacement } from './combatPlacement';
+import { emitCombatEvent } from './combatEvents';
 import { touchActors } from './combatOrParty';
 import {
   cadreDuGroupe,
@@ -98,6 +101,7 @@ import {
   applyEffectsLoot,
   MAIN_RENDUE,
   revealPurpose,
+  entreesDeLEmission,
 } from './combatEffects';
 import { declareDisease } from '../engine/disease';
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
@@ -421,8 +425,8 @@ export function maxHoursPerDay(map: WorldMap | null): number {
  *  de la carte). EDOC 07 l.142 */
 export const MOUNT_MAX_HOURS = 12;
 
-/** Les heures de voyage déjà faites un jour, à pied et en selle, et s'il a marché. */
-export interface MarcheDuJour { foot: number; mount: number; marched: boolean }
+/** Les heures de voyage déjà faites un jour, à pied, en selle et en véhicule (absentes : aucune), et si sa marche forcée est testée. */
+export type MarcheDuJour = Omit<Jeu['travelDayHours'], 'day'>;
 
 /** La marche d'un jour sans voyage : aucune heure à pied ni à cheval. */
 const AUCUNE_MARCHE: MarcheDuJour = { foot: 0, mount: 0, marched: false };
@@ -433,43 +437,42 @@ const AUCUNE_MARCHE: MarcheDuJour = { foot: 0, mount: 0, marched: false };
 export function hoursTravelledToday(st: Pick<Jeu, 'gameTime' | 'travelDayHours'>): MarcheDuJour {
   const today = dayIndex(st.gameTime);
   const acc = st.travelDayHours;
-  return acc && acc.day === today ? { foot: acc.foot, mount: acc.mount, marched: acc.marched }
-    : AUCUNE_MARCHE;
+  return acc && acc.day === today ? acc : AUCUNE_MARCHE;
 }
 
-/** Heures de route qu'il RESTE au jour courant (LDB 51 l.195) : l'allure choisie `hoursPerDay` moins les
- *  heures déjà parcourues aujourd'hui dans ce mode. Lu par le flux (`runTravelDays`, `partirEnVoyage`) ET
- *  par l'estimation de la carte. Transport payé : `hoursPerDay` entier, valeur maison. */
-export function travelDayBudget(mode: TravelMode, hoursPerDay: number, prior: { foot: number; mount: number }): number {
-  if (mode === 'pied') return Math.max(0, hoursPerDay - prior.foot);
-  if (mode === 'monture') return Math.max(0, hoursPerDay - prior.mount);
-  return hoursPerDay;
+/** Les heures de route du jour, dans tous les modes : le groupe voyage 6 heures par jour. LDB 51 l.195 ; #4827 */
+const heuresDeRoute = (prior: MarcheDuJour): number => prior.foot + prior.mount + (prior.roule ?? 0);
+
+/** Heures de route qu'il RESTE au jour courant (LDB 51 l.195) : l'allure choisie `hoursPerDay` moins les heures déjà
+ *  parcourues aujourd'hui, quel qu'en soit le mode. Lu par le flux (`runTravelDays`, `partirEnVoyage`) ET par l'estimation
+ *  de la carte. */
+export function travelDayBudget(hoursPerDay: number, prior: MarcheDuJour): number {
+  return Math.max(0, hoursPerDay - heuresDeRoute(prior));
 }
 
 /** La route du jour est FAITE : plus une heure de budget (LDB 51 l.195) — le départ attend l'aube.
  *  Lu par la porte de `partirEnVoyage` ET par le panneau de départ de la carte, avant le clic. */
-export function routeDuJourFaite(mode: TravelMode, hoursPerDay: number, prior: { foot: number; mount: number }): boolean {
-  return travelDayBudget(mode, hoursPerDay, prior) < 1e-9;
+export function routeDuJourFaite(hoursPerDay: number, prior: MarcheDuJour): boolean {
+  return travelDayBudget(hoursPerDay, prior) < 1e-9;
 }
 
-/** Ajoute `hours` (mode À PIED ou EN SELLE) au budget du jour calendaire `dayKey` — clé stable pour que la
- *  progression compte sur le jour de l'EFFORT même si le bloc enjambe minuit (#340). */
-function addTravelHoursToday(get: Get, set: Set, dayKey: number, mode: 'pied' | 'monture', hours: number): void {
+/** La marche du jour calendaire `dayKey` : la sienne si l'accumulateur est à ce jour, sinon aucune. */
+function marcheDuJour(get: Get, dayKey: number): MarcheDuJour {
   const acc = get().travelDayHours;
-  const prior = acc && acc.day === dayKey ? acc : { day: dayKey, foot: 0, mount: 0, marched: false };
-  set({ travelDayHours: {
-    day: dayKey,
-    foot: prior.foot + (mode === 'pied' ? hours : 0),
-    mount: prior.mount + (mode === 'monture' ? hours : 0),
-    marched: prior.marched,
-  } });
+  return acc && acc.day === dayKey ? acc : AUCUNE_MARCHE;
+}
+
+/** Ajoute `hours` faites en `mode` au budget du jour calendaire `dayKey` — clé stable pour que la
+ *  progression compte sur le jour de l'EFFORT même si le bloc enjambe minuit (#340). */
+function addTravelHoursToday(get: Get, set: Set, dayKey: number, mode: TravelMode, hours: number): void {
+  const prior = marcheDuJour(get, dayKey);
+  const part = mode === 'pied' ? { foot: prior.foot + hours } : mode === 'monture' ? { mount: prior.mount + hours } : { roule: (prior.roule ?? 0) + hours };
+  set({ travelDayHours: { ...prior, day: dayKey, ...part } });
 }
 
 /** Marque la marche forcée du jour `dayKey` comme TESTÉE (un seul Test de Résistance/jour, LDB 51 l.195). */
 function markMarchedToday(get: Get, set: Set, dayKey: number): void {
-  const acc = get().travelDayHours;
-  const prior = acc && acc.day === dayKey ? acc : { day: dayKey, foot: 0, mount: 0, marched: false };
-  set({ travelDayHours: { ...prior, day: dayKey, marched: true } });
+  set({ travelDayHours: { ...marcheDuJour(get, dayKey), day: dayKey, marched: true } });
 }
 
 /** Un départ terrestre/fluvial est-il BLOQUÉ par la porte d'heure maison (#340) ? Vrai si la règle est
@@ -610,7 +613,7 @@ export function devisDeTrajet(etat: Jeu & Partial<CatalogueDeLaPartie>, voyageur
   const contourne = aSec && !attele && dus.postes > 0;
   const kmh = vol ? vol.kmh : coqueFluviale ? vitesseDeDescente(route, mode, coqueFluviale, cat)
     : vitesseSurLaRoute(map, contourne ? aTraversChamps(route) : route, marcheurs, s.possessions, mode, allure, cat, etapes === undefined ? undefined : { nombre: etapes, heures: hours }, aPied);
-  const premierJour = travelDayBudget(mode, hours, prior);
+  const premierJour = travelDayBudget(hours, prior);
   const plan = travelPlanCalc(route.km, kmh, hours, premierJour);
   const offre = !passagePayant ? undefined
     : groupe ? offreDePassage(map, route, mode, fromId, s.billetEnMain, s.marchandagesDeBillet) : offreDePassage(map, route, mode, fromId, null, {});
@@ -619,7 +622,7 @@ export function devisDeTrajet(etat: Jeu & Partial<CatalogueDeLaPartie>, voyageur
   const cost = achat ? transportCost(achat.tarif, classeId, partsDuPassage(passagers, mode, cat), achat.issue) : null;
   const peages = aSec && (contourne || !dus.postes) ? Math.min(dus.octrois, toBrass(totalDesBourses(porteursDeLaCotisation(s, cotisation)))) : dus.postes + dus.octrois;
   return {
-    hours, allure, kmh, coqueFluviale, coqueAerienne: vol?.coque ?? null, premierJour, aLAube: routeDuJourFaite(mode, hours, prior), plan, voyageurs: passagers.length, ...(etapes === undefined ? {} : { etapes }),
+    hours, allure, kmh, coqueFluviale, coqueAerienne: vol?.coque ?? null, premierJour, aLAube: routeDuJourFaite(hours, prior), plan, voyageurs: passagers.length, ...(etapes === undefined ? {} : { etapes }),
     passage: offre === undefined ? null : { offre, classeId, cost, abordable: !cost || refusDuMontant(s, fromBrass(toBrass(cost) + peages), cotisation) === null },
     peages, contourne,
   };
@@ -735,9 +738,8 @@ export function partirEnVoyage(get: Get, set: Set, routeId: string, mode: Travel
       set({ vessel: enMer, alterationsDuMarche: get().alterationsDuMarche.filter((a) => a.jusqua !== 'escale') });
     }
     // Traversée RAPIDE (MDG 15 l.21-37) : un seul Test de Rude épreuve résout tout le trajet, hors d'une zone de mer au
-    // Test quotidien (SWC 02 l.49).
-    if (opts.fast && !zoneDuTrajet(get, from.id, to.id, route.km)) {
-      startFastVoyage(get, set, routeId, from.id, to.id, route, seaOpts);
+    // Test quotidien (SWC 02 l.49) et d'un Détroit que le navire ne remonte pas (MDG 13 l.507).
+    if (opts.fast && !zoneDuTrajet(get, from.id, to.id, route.km) && startFastVoyage(get, set, routeId, from.id, to.id, route, seaOpts)) {
       set({ billetEnMain });
       return;
     }
@@ -820,6 +822,8 @@ export function partirEnVoyage(get: Get, set: Set, routeId: string, mode: Travel
     flux: 'voyage', moment: 'depart', vers: designeLeLieu(get().worldMap, to.id), distance: distanceDeRoute(route.km, procedureDeLaVoie(route.voie?.id, get().catalogue) === 'mer'),
     moyen: allure ? { mode, allure } : { mode },
   })]);
+  const meneur = meneurDuMonde(get());
+  if (meneur) emettreLeDeplacement(get, set, meneur);
   runTravelDays(get, set);
 }
 
@@ -860,12 +864,23 @@ export function segmentDuVoyage(plan: TravelPlan, days: TravelRecapDay[]): Trave
   return { depart: plan.fromPlaceId, arrivee: plan.toPlaceId, route: plan.routeId, mode: plan.mode, status: 'arrived', km: plan.km, kmDone: plan.kmDone, days };
 }
 
-/** Clôt le récapitulatif du segment de voyage : statut, distance parcourue, suite du trajet. */
+/** ÉMETTEUR UNIQUE d'`onFinDuVoyage` : le trajet des `voyageurs` s'achève à son lieu d'arrivée. DSLF 079 l.69 */
+export function emettreLaFinDuVoyage(get: Get, set: Set, voyageurs: VoyageursDuTrajet): void {
+  const audience = effectifDesVoyageurs(get(), voyageurs).filter((h) => !h.dead);
+  get().ecrireAuJournal(entreesDeLEmission(get, set, (sink) => emitCombatEvent('onFinDuVoyage', { get, set, battle: null, audience, sink })));
+}
+
+/** Clôt le récapitulatif du segment de voyage : statut, distance parcourue, suite du trajet ; à l'arrivée, les bêtes de charge
+ *  repartent (`finirLePortage`). */
 export function finishRecap(get: Get, set: Set, recap: TravelRecap | null | undefined, status: TravelRecap['status'], then?: TravelThen, dureeMin?: number): void {
   if (!recap) return;
   recap.status = status;
   recap.kmDone = get().travelPlan?.kmDone ?? recap.km;
   set({ travelRecap: { ...recap, days: [...recap.days], then: structuredClone(then), dureeMin } }); // #2097
+  if (status !== 'arrived') return;
+  emettreLaFinDuVoyage(get, set, 'groupe');
+  const parties = finirLePortage(get, set);
+  if (parties.length) log(get, set, parties);
 }
 
 /** Boucle jour par jour jusqu'à l'arrivée (ou l'interruption par une péripétie). */
@@ -931,7 +946,7 @@ function runTravelDays(get: Get, set: Set): void {
     // fatigue reste comptée sur le jour vécu).
     const today0 = dayIndex(get().gameTime);
     const prior = hoursTravelledToday(get());
-    const budget = travelDayBudget(plan.mode, plan.hoursPerDay, prior);
+    const budget = travelDayBudget(plan.hoursPerDay, prior);
     // Budget du jour épuisé — la reprise d'un jour interrompu, clos au log par `reprendreLeVoyage` : la halte
     // de nuit, sans jour de 0 h (LDB 51 l.195).
     if (budget < 1e-9) {
@@ -966,7 +981,7 @@ function runTravelDays(get: Get, set: Set): void {
     }
     const hoursToday = Math.min(budget, kmLeft / kmh);
     const sante = avancerLeTrajet(get, Math.round(hoursToday * 60));
-    if (plan.mode === 'pied' || plan.mode === 'monture') addTravelHoursToday(get, set, today0, plan.mode, hoursToday);
+    addTravelHoursToday(get, set, today0, plan.mode, hoursToday);
     // La halte n’avance pas le temps de sommeil ici. Son repas précède l’entretien de la nuit.
     const kmDone = Math.min(plan.km, plan.kmDone + hoursToday * kmh);
     set({ travelPlan: { ...get().travelPlan!, kmDone } });
@@ -991,7 +1006,7 @@ function runTravelDays(get: Get, set: Set): void {
       // jour calendaire (`marched`) — un seul Test de Résistance par jour, quel que soit le nombre de trajets.
       const totalFoot = prior.foot + hoursToday;
       const crossedFatigue = prior.foot < base - 1e-9 && totalFoot >= base - 1e-9;
-      const overBudget = totalFoot > base + 1e-9 && !prior.marched && !!entreeOfferteDe('regles', 'temps-de-voyage', get().catalogue);
+      const overBudget = heuresDeRoute(prior) + hoursToday > base + 1e-9 && !prior.marched && !!entreeOfferteDe('regles', 'temps-de-voyage', get().catalogue);
       for (const h of party) {
         if (h.dead || h.outOfRencontre) continue;
         if (crossedFatigue) { const fatigue = applyTravelFatigue(h, get().catalogue); dayLines.push(...fatigue); recapDay.lines.push(...recapDe(fatigue)); }
@@ -1468,6 +1483,7 @@ function finalizeForcedPace(get: Get, set: Set, result: NonNullable<LandDayConte
   if (!plan || !land) return { applique };
   set({ travelPlan: { ...plan, land: { ...land, forcedPaceResult: result } } });
   const etapes = etapesDuJour(get, 'groupe', Math.min(plan.km, plan.kmDone + result.km));
+  addTravelHoursToday(get, set, dayIndex(get().gameTime), plan.mode, result.hours);
   const sante = avancerLeTrajet(get, Math.round(result.hours * 60));
   return { applique, insert: [...sante, ...etapes] };
 }
@@ -1688,9 +1704,10 @@ export const TABLES = {
       const draft = mountProfileById(veh.draft!.montureId, get().catalogue)!;
       const gallopKmh = draft.m * ALLURE_KMH_PER_M.galop;
       const walkKmh = veh.movement;
+      const budget = travelDayBudget(plan.hoursPerDay, hoursTravelledToday(get()));
       if (step.result.success) {
         km += 1; hours += 1 / gallopKmh;
-        if (hours < plan.hoursPerDay - 1e-9 && km < kmLeft - 1e-9 && step.actorId && hero && driver) {
+        if (hours < budget - 1e-9 && km < kmLeft - 1e-9 && step.actorId && hero && driver) {
           const suivant = buildForcedPaceStep(get(), driver.actor, kmLeft, galloped + 1, km, hours);
           if (suivant) return { applique: [], insert: [suivant] };
         }
@@ -1702,7 +1719,7 @@ export const TABLES = {
       const betes = epreuvesDesBetes(step.id, veh.draft!.count, draft.e, get().catalogue);
       // Le reste du jour à la cadence de base, dans le budget d'heures du jour.
       const remaining = Math.max(0, kmLeft - km);
-      const restHours = walkKmh > 0 ? Math.min(plan.hoursPerDay - hours, remaining / walkKmh) : 0;
+      const restHours = walkKmh > 0 ? Math.min(budget - hours, remaining / walkKmh) : 0;
       const finalKm = Math.min(kmLeft, km + restHours * walkKmh), finalHours = hours + restHours;
       const probleme = stupefiant && plan.vehicle && tableStep({
         id: `${step.id}-probleme`, kind: 'rythmeForceATerreVehicule', actorId: step.actorId, icon: 'voyage/charrette',

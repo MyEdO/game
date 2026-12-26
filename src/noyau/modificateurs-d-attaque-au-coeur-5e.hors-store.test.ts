@@ -246,10 +246,10 @@ describe('les rangées en vigueur au cœur 5e (CRB 116 l.3-19)', () => {
   const enVigueur = (id: RegleChiffree) => rangeesEnVigueur(entreeDe('regles', id, CAT_5E)!, CAT_5E);
 
   it('une fiche du LDB sans variante n’a aucune rangée, au moteur comme au Codex', () => {
-    expect(entreeDe('regles', 'sur-la-defensive', CAT_5E)?.variants).toBeUndefined();
-    expect(enVigueur('sur-la-defensive')).toEqual([]);
-    const fiche = codexLookupById('regles', 'sur-la-defensive', BIBLIOTHEQUE, CAT_5E);
-    expect(fiche?.id).toBe('sur-la-defensive');
+    expect(entreeDe('regles', 'attaque-de-flanc-ou-de-dos', CAT_5E)?.variants).toBeUndefined();
+    expect(enVigueur('attaque-de-flanc-ou-de-dos')).toEqual([]);
+    const fiche = codexLookupById('regles', 'attaque-de-flanc-ou-de-dos', BIBLIOTHEQUE, CAT_5E);
+    expect(fiche?.id).toBe('attaque-de-flanc-ou-de-dos');
     expect(fiche!.sections ?? []).toEqual([]);
   });
 

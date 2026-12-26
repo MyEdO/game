@@ -69,7 +69,7 @@ function voiesDeLaCondition(cond: Condition): ObjetDuPreparatif[][] {
   switch (cond.kind) {
     case 'any': return cond.of.flatMap(voiesDeLaCondition);
     case 'all': return cond.of.map(voiesDeLaCondition).reduce<ObjetDuPreparatif[][]>((a, b) => a.flatMap((x) => b.map((y) => [...x, ...y])), [[]]);
-    case 'hasItem': return [[{ id: cond.objet.id }]];
+    case 'hasItem': return cond.objet ? [[{ id: cond.objet.id }]] : [[]];
     default: return [[]];
   }
 }
@@ -146,7 +146,7 @@ export function testsAuDepart(profil: ProfilDeVoyage): FlowTest[] {
 function cartesDeLaRoute(s: Pick<Jeu, 'worldMap'>, voyageurs: readonly Combatant[], route: string, profil: ProfilDeVoyage): Preparatif[] {
   const couvrants = new Map<string, AideDuPreparatif | null>();
   const lire = (cond: Condition | undefined, aide: AideDuPreparatif | null) => {
-    if (cond) walkConditionLeaves(cond, (c) => { if (c.kind === 'hasItem' && c.duTrajet) couvrants.set(c.objet.id, aide); });
+    if (cond) walkConditionLeaves(cond, (c) => { if (c.kind === 'hasItem' && c.objet && c.duTrajet) couvrants.set(c.objet.id, aide); });
   };
   for (const test of testsAuDepart(profil)) {
     // lecture déclarée : l'objet que nomme chaque Condition s'emporte avant que le Test ne se décide

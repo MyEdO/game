@@ -5,6 +5,8 @@ primitives de sa recette (`gabarit.py`), dans son repère (x à l'est, le front 
 - `tapis` : un champ, deux bordures, un médaillon et ses écoinçons, des franges aux deux bouts ;
 - `portrait-au-mur` : un cadre doré à moulure, un buste coiffé sur un fond sombre."""
 
+REFERENCES = ("proportions d'adaptation, aucune illustration relevée",)
+
 BOIS = {"bois": ("bois", "bois-chene")}
 MATERIAUX = {
     "comptoir-de-marchand": {**BOIS, "laiton": ("metal2", "laiton-dore"), "papier": ("vet1", "papier"), "cuir": ("cuir", "cuir-tanne"),

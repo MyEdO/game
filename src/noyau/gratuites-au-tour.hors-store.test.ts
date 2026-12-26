@@ -83,7 +83,7 @@ describe('Gratuites de créature : une file épuisée ne repart pas dans le mêm
     const heros = b.combatants.find((c) => c.kind === 'heros')!;
     const [E] = b.combatants.filter((c) => c.kind === 'ennemi');
     b.combatants.filter((c) => c.kind === 'ennemi' && c.id !== E.id).forEach((e) => (e.dead = true));
-    E.traits = [...(E.traits ?? []), { id: 'souffle', value: 3, arg: 'feu' }] as never;
+    E.traits = [...(E.traits ?? []), { id: 'souffle', value: 14, arg: 'feu' }] as never;
     poserLElan(E, 7); E.pendingFreeAttacks = undefined;
     E.pos = { x: 6, y: 10 }; heros.pos = { x: 7, y: 10 }; heros.aiControlled = true;
     heros.wounds = blessuresDeBase(500, 500, heros);

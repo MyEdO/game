@@ -5,7 +5,8 @@ import { rectJouable, startOf, type Scene } from './monde/scene';
 import type { NarratifBlock } from '../data/schemas/defs-scenes/narratif';
 import { findFreeTile } from './monde/combatGeometry';
 import { spawnFacing } from './monde/exploreNav';
-import { poserCapDuGroupe } from './monde/combatants';
+import { meneurDuMonde, poserCapDuGroupe } from './monde/combatants';
+import { emettreLeDeplacement } from './combatPlacement';
 import { etatInitialDuJeu, type Jeu } from './etat';
 import * as possessionsFlow from './possessionsFlow';
 import { bus, EVT } from './bus';
@@ -154,7 +155,7 @@ export function creerActionsDEntreeEnScene(get: Get, set: SetDesClesReservees) {
     // meneur à sa chaise au revisit — et l'assise des PNJ authorés, elle, s'y capture normalement.
     const poserLesInvocations = emmenerLesInvocations(get, set);
     const quittee = get().scene;
-    const leaving = partyFlow.releaseHeroSeats(quittee && get().battle ? sceneApresLeCombat(quittee, get().battle?.zones, get().gameTime) : quittee);
+    const leaving = partyFlow.releaseHeroSeats(quittee && get().battle ? sceneApresLeCombat(quittee, get().battle, get().gameTime) : quittee);
     const sceneInstances = instancesALaSortie(get().sceneInstances, leaving, get().catalogue);
     // Le groupe est passé : l'assise superposée est élaguée au moment même où la scène entre en état
     // (meuble retiré par la mutation, slot disparu du catalogue, emplacement de héros que le groupe
@@ -184,6 +185,8 @@ export function creerActionsDEntreeEnScene(get: Get, set: SetDesClesReservees) {
     }));
     poserLesInvocations();
     if (sortis.length) get().ecrireAuJournal(sortis);
+    const meneur = meneurDuMonde(get());
+    if (meneur) emettreLeDeplacement(get, set, meneur);
     if (target.startMessage) get().ecrireAuJournal(entreeDeNarration(dataLabel(target.startMessage.texte)));
     get().avancerLeTemps(TIME_COST.sceneTransition); // seam « tout est horodaté » : 0 en intérieur (paramétrable, #T2 extérieur/voyage)
     bus.emit(EVT.SCENE_DIRTY);

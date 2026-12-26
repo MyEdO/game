@@ -10,7 +10,7 @@ import { initiativeEnCombat } from '../engine/combat';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { combatTestPenalty } from '../engine/conditions';
 import { recomputeLoadout } from '../engine/items';
-import { difficulteDeLaGardeParFM } from '../engine/ops';
+import { gardeParFM } from '../engine/ops';
 import { fearSourceFor, isFrenzied, psychImmuneToFrom, sourceCombattant } from '../engine/psychology';
 import { hasQuality, qualityDamageStep } from '../engine/qualities/dispatch';
 import type { Combatant, ItemInstance } from '../engine/types';
@@ -113,9 +113,9 @@ describe.each(COEURS)('utilisateur et porteur (ADE II 04 l.212), cœur %s', (_no
 it('la garde par Force Mentale ne vaut que contre le Trait qu’elle nomme ; la plus dure l’emporte (l.240)', () => {
   const feroce = porteur(CAT_4E, arme('f', 'melee', 'feroce-fx'));
   const [bete, homme] = [ennemi({ traits: [{ id: 'bestial' }] as Combatant['traits'] }), ennemi()];
-  expect([bete, homme].map((a) => difficulteDeLaGardeParFM(a, feroce, CAT_4E))).toEqual(['complexe', undefined]);
+  expect([bete, homme].map((a) => gardeParFM(a, feroce, CAT_4E)?.difficulty)).toEqual(['complexe', undefined]);
   feroce.activeEffects = [{ label: 'Garde', bonus: 0, duration: { scale: 'rounds', left: 3 }, passive: [{ op: 'attackWardFM', difficulty: 'accessible' }] }];
-  expect([bete, homme].map((a) => difficulteDeLaGardeParFM(a, feroce, CAT_4E))).toEqual(['complexe', 'accessible']);
+  expect([bete, homme].map((a) => gardeParFM(a, feroce, CAT_4E)?.difficulty)).toEqual(['complexe', 'accessible']);
 });
 
 describe('Avantage compté en plus face à une créature Instable (l.241)', () => {

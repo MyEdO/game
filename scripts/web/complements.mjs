@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 const COMPLETER = fileURLToPath(new URL('complement/completer.ts', import.meta.url));
 
 /** Au-delà de ce nombre de caractères, un texte part au complément. */
-const LONG = 80;
+const LONG = 50;
 /** Ce que la donnée dit d'elle-même, de toute longueur, part au complément : l'adresse au livre, la justification. */
 const JUSTIFICATIONS = new Set(['descRef', 'maison', 'note']);
 /** Ce qui nomme une entrée reste, de toute longueur : l'ouverture de la page le lit. */
@@ -21,18 +21,18 @@ const PAQUET = /-projet\.json$/;
 const CORPS_DU_PAQUET = ['scenes', 'worldMap'];
 
 /** Vide `donnee` de ses longs textes et de ses `JUSTIFICATIONS` ; rend leurs places et leurs valeurs, dans l'ordre. Ce que
- *  la composition d'un catalogue recopie (`composer`) reste entier : un objet hors de toute liste, une entrée à variantes. */
+ *  la composition d'un catalogue recopie (`composer`) reste entier : un objet hors de toute liste, le premier niveau d'une
+ *  entrée à variantes et de chacune (`remplacerLesChamps`). */
 export function sortir(donnee) {
   const places = [], valeurs = [];
-  const visiter = (o, chemin, enListe) => {
-    if (Object.hasOwn(o, 'variants')) return;
-    const cles = enListe && !Array.isArray(o) ? Object.keys(o).filter((k) => JUSTIFICATIONS.has(k) || (typeof o[k] === 'string' && !NOMS.has(k) && o[k].length > LONG)) : [];
+  const visiter = (o, chemin, enListe, recopie = Object.hasOwn(o, 'variants')) => {
+    const cles = enListe && !recopie && !Array.isArray(o) ? Object.keys(o).filter((k) => JUSTIFICATIONS.has(k) || (typeof o[k] === 'string' && !NOMS.has(k) && o[k].length > LONG)) : [];
     for (const cle of cles) {
       valeurs.push(o[cle]);
       o[cle] = 0;
     }
     if (cles.length) places.push([chemin, cles]);
-    for (const [k, v] of Object.entries(o)) if (v && typeof v === 'object') visiter(v, [...chemin, Array.isArray(o) ? Number(k) : k], enListe || Array.isArray(o));
+    for (const [k, v] of Object.entries(o)) if (v && typeof v === 'object') visiter(v, [...chemin, Array.isArray(o) ? Number(k) : k], enListe || Array.isArray(o), chemin.at(-1) === 'variants' || undefined);
   };
   visiter(donnee, [], false);
   return { places, valeurs };

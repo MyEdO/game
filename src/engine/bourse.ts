@@ -6,10 +6,12 @@ import {
   inventaireDesDotations,
   itemFromTrappingById,
   objetDuTrapping,
+  objetsDuTrapping,
   type ContexteDeNaissanceDObjet,
   type resoudreLesDotations,
   type TrappingResolver,
 } from './items';
+import { objetsAuMonde } from './capabilities';
 import { add, fromBrass, toBrass, type Money } from './money';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -20,9 +22,17 @@ export const BOURSE_TRAPPING_ID = 'bourse';
 
 const ZERO_MONEY: Money = Object.freeze({ gold: 0, silver: 0, brass: 0 }); // #2097
 
-/** Instance `ItemInstance` de la Bourse d'un héros, ou `undefined` s'il n'en a pas. */
-export function bourseInstanceOf(hero: Combatant): ItemInstance | undefined {
-  return objetDuTrapping(hero, BOURSE_TRAPPING_ID);
+/** Instance `ItemInstance` de la Bourse d'un héros, ou `undefined` s'il n'en a pas au monde (`objetsAuMonde`). DSLF 018 l.49 */
+export function bourseInstanceOf(hero: Pick<Combatant, 'items'>): ItemInstance | undefined {
+  return objetDuTrapping({ items: objetsAuMonde(hero) }, BOURSE_TRAPPING_ID);
+}
+
+/** Verse dans la Bourse de `c` ce que contiennent ses autres Bourses au monde, qu'il n'a plus : une seule se lit (`bourseOf`). Mute `c`. DSLF 018 l.49 ; LDB 61 l.29 */
+export function reunirLesBourses(c: Pick<Combatant, 'items'>): void {
+  const [bourse, ...autres] = objetsDuTrapping({ items: objetsAuMonde(c) }, BOURSE_TRAPPING_ID);
+  if (!autres.length) return;
+  bourse.money = autres.reduce((somme, i) => add(somme, i.money ?? ZERO_MONEY), bourse.money ?? ZERO_MONEY);
+  c.items = c.items!.filter((i) => !autres.includes(i)).map((i) => (autres.some((b) => b.uid === i.inside) ? { ...i, inside: bourse.uid } : i));
 }
 
 /** Montant porté par la Bourse d'un héros — `0` s'il n'en a pas (encore). */
@@ -42,7 +52,7 @@ export function ensureBourseInstance(
 function garantirLaBourse(
   porteur: Pick<Combatant, 'items'>, idNeuf: FabriqueDId, contexte: ContexteDeNaissanceDObjet | undefined, cat: Catalogue,
 ): ItemInstance | undefined {
-  const existing = objetDuTrapping(porteur, BOURSE_TRAPPING_ID);
+  const existing = bourseInstanceOf(porteur);
   if (existing) return existing;
   const it = itemFromTrappingById(BOURSE_TRAPPING_ID, idNeuf, undefined, contexte, cat);
   if (!it) return undefined;

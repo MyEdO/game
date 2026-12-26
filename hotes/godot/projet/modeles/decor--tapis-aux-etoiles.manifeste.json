@@ -1,0 +1,41 @@
+{
+  "schema": 3,
+  "categorie": "decor",
+  "cle": {
+    "prop": "tapis-aux-etoiles"
+  },
+  "liaison": {
+    "mode": "rigide"
+  },
+  "surfaces": [
+    {
+      "nom": "velours",
+      "palette": "accent",
+      "matiere": "prop--velours"
+    },
+    {
+      "nom": "nuit",
+      "palette": "vet1",
+      "matiere": "prop--toile-bleue"
+    },
+    {
+      "nom": "ocre",
+      "palette": "cuir",
+      "matiere": "prop--toile-orange"
+    },
+    {
+      "nom": "ecru",
+      "palette": "vet2",
+      "matiere": "prop--toile-ecrue"
+    },
+    {
+      "nom": "canard",
+      "palette": "vet1",
+      "matiere": "prop--toile-bleu-vert"
+    }
+  ],
+  "glb": {
+    "sha256": "7a44c837c2ffe2b850d02d47237826b0b63d1fd38dd7b3b52818a5e065582c0a",
+    "octets": 254440
+  }
+}

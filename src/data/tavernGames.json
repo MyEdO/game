@@ -132,7 +132,8 @@
     "source": {
       "book": "nuits-agitees-et-dures-journees",
       "page": 91
-    }
+    },
+    "esprit": true
   },
   {
     "id": "bras-de-fer",
@@ -359,7 +360,8 @@
     "source": {
       "book": "nuits-agitees-et-dures-journees",
       "page": 93
-    }
+    },
+    "esprit": true
   },
   {
     "id": "flechettes",
@@ -433,7 +435,8 @@
     "source": {
       "book": "nuits-agitees-et-dures-journees",
       "page": 94
-    }
+    },
+    "esprit": true
   },
   {
     "id": "torchon",
@@ -691,7 +694,8 @@
     "source": {
       "book": "nuits-agitees-et-dures-journees",
       "page": 95
-    }
+    },
+    "esprit": true
   },
   {
     "id": "imperatrice-ecarlate",
@@ -732,7 +736,8 @@
     "source": {
       "book": "nuits-agitees-et-dures-journees",
       "page": 95
-    }
+    },
+    "esprit": true
   },
   {
     "id": "pierres",
@@ -763,6 +768,7 @@
     "source": {
       "book": "nuits-agitees-et-dures-journees",
       "page": 95
-    }
+    },
+    "esprit": true
   }
 ]

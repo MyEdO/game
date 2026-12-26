@@ -6,7 +6,7 @@
  * pendant un Round complet, vous n'êtes plus Engagé. » → relationnel, symétrique, purgé en
  * fin de Round si aucune attaque échangée. Tout vient de la Source (aucune invention).
  */
-import { Combatant, Weapon } from './types';
+import type { ActiveEffect, Combatant, Weapon } from './types';
 import { REACH_IDS, reachIdOf, reachRankOf } from './items';
 import { casesDansLaPortee, porteeEnCases } from './grid';
 import type { Echelle } from '../geometry/grid';
@@ -16,6 +16,7 @@ import { perdreLElanDePoste } from './elan';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { effetsAgissants } from './suspension';
+import { estLEffet } from './cibleDesignee';
 
 /** Portée d'ENGAGEMENT / d'attaque d'une arme de MÊLÉE, en CASES à l'échelle de la scène (`echelle`), plancher
  *  d'une case (`casesDansLaPortee`). LDB 62 l.163-164 ; CRB 086 l.42-43 ; LDB 15 l.12 */
@@ -84,12 +85,30 @@ export function cibleDeMeleeOuverte(a: Combatant, cible: Combatant, roster: read
 
 /** `a` est-il détourné de `cible` : aucune attaque de sa part ne la vise, tant que l'effet dure et que tient, dans `roster`,
  *  l'adversaire sur qui il s'est reporté (`ActiveEffect.detournement`). Prédicat UNIQUE de l'interdit, joueur comme IA.
- *  `manoeuvre` : celle qu'il jouerait, un détournement qui n'en nomme qu'une laissant les autres. LDB 09 l.219 ; RM 48 l.257-259 ;
- *  ZI 13 l.664 */
+ *  Un invoqué à `ciblesDistinctes` l'est de celle qu'un autre de son Sort a attaquée ce Round. `manoeuvre` : celle qu'il jouerait, un
+ *  détournement qui n'en nomme qu'une laissant les autres. LDB 09 l.219 ; RM 48 l.257-259 ; VDM 10 l.400 ; ZI 13 l.664 */
 export function detourneDe(a: Combatant, cible: Combatant, roster: readonly Combatant[], cat: Catalogue = catalogueDuProcessus(), manoeuvre?: string): boolean {
-  return effetsAgissants(a).some(({ detournement: d }) => d?.de === cible.id && (d.manoeuvre === undefined || d.manoeuvre === manoeuvre)
+  const s = a.summon;
+  if (s?.ciblesDistinctes && roster.some((c) => c.id !== a.id && c.summon?.byId === s.byId && c.summon.spellId === s.spellId && c.attackedThisRound?.includes(cible.id))) return true;
+  return effetsAgissants(a).some(({ detournement: d }) => d?.de === cible.id && !d.averti && (d.manoeuvre === undefined || d.manoeuvre === manoeuvre)
     && (d.vers === undefined || roster.some((c) => c.id === d.vers && !isOutOfAction(c, cat))));
 }
+
+/** Ce qui détourne `a` de `cible` et l'en avertit une fois (`detourneDeLAuteur.avertit`). RM 48 l.373 */
+const avertissements = (a: Combatant, cibleId: string): ActiveEffect[] =>
+  effetsAgissants(a).filter(({ detournement: d, passive }) => d?.de === cibleId && !d.averti && passive?.some((o) => o.op === 'detourneDeLAuteur' && o.avertit));
+
+/** Le refus d'attaquer `cible` est-il un avertissement, que `a` pourra passer outre ? */
+export const seraAverti = (a: Combatant, cible: Pick<Combatant, 'id'>): boolean => avertissements(a, cible.id).length > 0;
+
+/** `a`, refusé devant `cible`, est averti : rien ne l'en détourne plus. MUTE `a`. RM 48 l.373 */
+export function avertirLeDetourne(a: Combatant, cible: Pick<Combatant, 'id'>): void {
+  for (const { detournement } of avertissements(a, cible.id)) if (detournement) detournement.averti = true;
+}
+
+/** `c` a-t-il oublié la personne `id` : un effet « souvenir effacé » le détourne d'elle. LDB 48 l.53 ; LDB 48 l.830 */
+export const oublie = (c: Pick<Combatant, 'activeEffects' | 'pos'>, id: string): boolean =>
+  effetsAgissants(c).some((e) => estLEffet(e, 'souvenir-efface') && e.detournement?.de === id);
 
 /** Pose Engagé symétriquement ET marque le coup échangé ce Round (les deux côtés).
  *  Idempotent (LDB 13 l.169-171). À appeler sur TOUTE attaque de mêlée résolue

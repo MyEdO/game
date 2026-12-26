@@ -83,7 +83,7 @@ const PENOMBRE = 0.55;
 export function brulerLesFoyers(scene: Scene, foyers: readonly FoyerPose[]) {
   const places: number[] = [], formes: number[] = [];
   for (const { place, largeurM, genre, abrite } of foyers) {
-    const taille = genre === 'feu' ? Math.min(1.5, Math.max(0.35, largeurM / BRASERO_M)) : 1, penombre = abrite ? PENOMBRE : 0;
+    const taille = genre === 'feu' ? Math.min(2.1, Math.max(0.35, largeurM / BRASERO_M)) : 1, penombre = abrite ? PENOMBRE : 0;
     const poser = (id: number, rayon: number) => { places.push(place.x, place.y, place.z); formes.push(id, rayon, taille, penombre); };
     poser(0, HALO_M[genre] * taille);
     if (genre === 'flammeche') poser(-1, MECHE_M);

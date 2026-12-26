@@ -10,7 +10,8 @@ import { paParMatiereA, wornArmourPoints } from './items';
 import { paNette, pieceEtendue, piecesPorteesA, qualitesEnVigueur } from './pieceDArmure';
 import { bouclierQuiCompte, estUnObjetMagique } from './qualities/dispatch';
 import { LOCALISATIONS_DE_COUP } from './localisations';
-import { effetsAgissants } from './suspension';
+import { mutationArmourBonus } from './corruption';
+import { armureOtee, effetsAgissants } from './suspension';
 export type { ArmourBypass };
 
 /** L'instance `t` est-elle celle d'un Trait à PA (`parLocalisation` au catalogue) ? LDB 85 l.37-39 */
@@ -20,10 +21,13 @@ export const estUnTraitDArmure = (t: Pick<TraitInstance, 'id'>, cat: Catalogue =
 /** LDB 46 l.150 ; #1463 */
 export interface SourceDArmure { pa: number; matiere: MatiereDArmure | undefined; portee: boolean }
 
+/** Ce que lisent les PA d'un porteur : son armure, ses Traits, ses mutations, et ce qui la lui ôte (`armureOtee`). */
+type PorteurDArmure = Pick<Combatant, 'armour' | 'traits' | 'mutations' | 'activeEffects' | 'passifsProjetes'>;
+
 /** LDB 63 l.13 ; LDB 85 l.39 ; CRB 087 l.89 ; #1463 ; #6986 */
 export function sourcesDArmureA(c: Combatant, loc: HitLocation, cat: Catalogue = catalogueDuProcessus()): SourceDArmure[] {
   const pieces = piecesPorteesA(c, loc, cat).flatMap((i) => paParMatiereA(pieceEtendue(c.items, i, cat), loc, cat).map((p): SourceDArmure => ({ ...p, portee: true })));
-  return [...pieces, ...sourcesDuTraitA(c, loc, cat).filter((s) => s.pa > 0)];
+  return [...pieces, ...sourcesDuTraitA(c, loc, cat).filter((s) => s.pa > 0 && !(s.portee && armureOtee(c)))];
 }
 
 /** Les PA du bouclier qui compte pour `c` (`bouclierQuiCompte`), 0 sans lui. CRB 021 l.592 ; CRB 087 l.34 */
@@ -33,13 +37,13 @@ export function paDuBouclier(c: Pick<Combatant, 'weapons' | 'bouclierAFrappe' | 
 
 /** Les PA PORTÉS par `c`, sommés sur ses Localisations : ceux de `armourPhysiqueAt` hors l'armure du Trait qui n'est pas
  *  portée (`SourceDArmure.portee`). Lustria 53 l.73 ; LDB 85 l.39 */
-export const paPortes = (c: Pick<Combatant, 'armour' | 'traits'>, cat: Catalogue = catalogueDuProcessus()): number => paUnParUn(c, cat).length;
+export const paPortes = (c: PorteurDArmure, cat: Catalogue = catalogueDuProcessus()): number => paUnParUn(c, cat).length;
 
 /** La Localisation de chaque PA porté par `c`, un par un. HEPG 42 l.35 */
-export const paUnParUn = (c: Pick<Combatant, 'armour' | 'traits'>, cat: Catalogue): HitLocation[] => LOCALISATIONS_DE_COUP.flatMap((loc) => {
+export const paUnParUn = (c: PorteurDArmure, cat: Catalogue): HitLocation[] => (armureOtee(c) ? [] : LOCALISATIONS_DE_COUP.flatMap((loc) => {
   const portees = sourcesDuTraitA(c, loc, cat).filter((s) => s.portee);
   return Array<HitLocation>((c.armour?.[loc] ?? 0) + sommeDesPA(portees)).fill(loc);
-});
+}));
 
 /** La somme des PA de `sources`. */
 export const sommeDesPA = (sources: readonly SourceDArmure[]): number => sources.reduce((n, s) => n + s.pa, 0);
@@ -78,10 +82,11 @@ function paNetsDuTrait(trait: TraitInstance, loc: HitLocation): number {
 
 /** PA de la Localisation hors effets `apAll` et `apAt`. */
 export function armourPhysiqueAt(
-  c: Pick<Combatant, 'armour' | 'traits'>,
+  c: PorteurDArmure,
   loc: HitLocation,
   cat: Catalogue = catalogueDuProcessus(),
 ): number {
+  if (armureOtee(c)) return mutationArmourBonus(c, loc) + sommeDesPA(sourcesDuTraitA(c, loc, cat).filter((s) => !s.portee));
   return (c.armour?.[loc] ?? 0) + sommeDesPA(sourcesDuTraitA(c, loc, cat));
 }
 
@@ -109,17 +114,20 @@ export const metalAPAt = (c: Combatant, loc: HitLocation, cat: Catalogue = catal
 export const nonMetalTypedAPAt = (c: Combatant, loc: HitLocation, cat: Catalogue = catalogueDuProcessus()): number =>
   typedAPAt(c, loc, (m) => m !== 'metal', cat);
 
-/** Les effets actifs dont les PA valent contre `attaque` : ceux de tout type, et ceux réservés à ce type (`apContre`).
- *  LDB 48 l.134 */
-export const effetsDArmureContre = (c: Pick<Combatant, 'activeEffects'>, attaque: Weapon['type'] | undefined): ActiveEffect[] =>
-  effetsAgissants(c).filter((e) => e.apContre === undefined || e.apContre === attaque);
+/** Ce que l'armure lit de l'arme dont elle mitige le coup. */
+export type ArmeMitigee = Pick<Weapon, 'type' | 'matiere'>;
+
+/** Les effets actifs dont les PA valent contre `attaque` : ceux de tout type, et ceux réservés à son type ou à sa matière (`apContre`).
+ *  LDB 48 l.134 ; CRB 071 l.229 */
+export const effetsDArmureContre = (c: Pick<Combatant, 'activeEffects'>, attaque: ArmeMitigee | undefined): ActiveEffect[] =>
+  effetsAgissants(c).filter(({ apContre: v }) => !v || (!!attaque && (v.type ?? attaque.type) === attaque.type && (v.matiere ?? attaque.matiere) === attaque.matiere));
 
 /** Ce que le plus fort des effets `apNonCumules` ajoute aux PA portés à `loc` : son excédent sur eux. HEPG 42 l.49 */
-export const excedentDePA = (c: Combatant, loc: HitLocation, attaque: Weapon['type'] | undefined, cat: Catalogue): number =>
+export const excedentDePA = (c: Combatant, loc: HitLocation, attaque: ArmeMitigee | undefined, cat: Catalogue): number =>
   Math.max(0, ...effetsDArmureContre(c, attaque).filter((e) => e.apNonCumules).map((e) => (e.apAll ?? e.apAt?.[loc] ?? 0) - armourPhysiqueAt(c, loc, cat)));
 
 /** PA magiques à `loc` portés par les effets actifs `apAll` qui valent contre `attaque`. */
-const magicAPOf = (c: Combatant, loc: HitLocation, attaque: Weapon['type'] | undefined, cat: Catalogue): number =>
+const magicAPOf = (c: Combatant, loc: HitLocation, attaque: ArmeMitigee | undefined, cat: Catalogue): number =>
   Math.max(0, effetsDArmureContre(c, attaque).reduce((s, e) => s + (e.apNonCumules ? 0 : e.apAll ?? 0), 0)) + excedentDePA(c, loc, attaque, cat);
 
 /** Les PA que `bypass` ignore, en clair : un nombre, ou une matière. */
@@ -145,7 +153,7 @@ export function bypassedAP(
   bypass: ArmourBypass | undefined,
   totalAP: number,
   cat: Catalogue = catalogueDuProcessus(),
-  attaque?: Weapon['type'],
+  attaque?: ArmeMitigee,
   paMagiquesDuCoup = 0,
 ): number {
   if (!bypass || totalAP <= 0) return 0;

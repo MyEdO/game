@@ -52,6 +52,8 @@ et l'anse de son seau ; l'autel prend `ombre` pour la mèche de ses cierges. Le 
 ni mousse ou lichen. Aucun emplacement de palette ne nomme la pierre, l'ardoise, la cire ni la terre : elles prennent
 `corps` ; l'eau, le sang, l'ombre et la corde, `accent`."""
 
+REFERENCES = ("aucune illustration au corpus",)
+
 # Emplacement de palette et matière (domaine `prop` de `src/data/materials.json`) de chaque matériau (`habillage.py`).
 PIERRE = {"pierre": ("corps", "pierre-atre")}
 BOIS = {"bois": ("bois", "bois-chene")}

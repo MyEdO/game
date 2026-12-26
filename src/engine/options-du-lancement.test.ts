@@ -59,12 +59,17 @@ describe('schéma des options d’un Sort', () => {
     ], { effects: ops('target', ECHELLE), missile: true })).toEqual([]);
   });
 
-  it('refuse un groupe vide, une option sans objet, un coût nul ou fractionnaire', () => {
+  it('admet une option gratuite, sous la relation de la cible au lanceur', () => {
+    expect(lire([{ condition: { kind: 'relation', who: 'target', is: 'allie' }, options: [{ ...option('a'), dr: 0 }] }])).toEqual([]);
+  });
+
+  it('refuse un groupe vide, une option sans objet, un coût négatif ou fractionnaire, une gratuite sous « chaque »', () => {
     refuse([{}], 'au moins une option');
     refuse([{ prix: [EPUISE], options: [] }], 'au moins une option');
     refuse([{ options: [option('a', {})] }], 'une option change le sort');
     refuse([{ options: [option('a', { sort: {} })] }], 'retirer « sort »');
-    for (const dr of [0, 1.5]) expect(lire([{ options: [{ ...option('a'), dr }] }])).toHaveLength(1);
+    for (const dr of [-1, 1.5]) expect(lire([{ options: [{ ...option('a'), dr }] }])).toHaveLength(1);
+    refuse([{ condition: { kind: 'relation', who: 'target', is: 'allie' }, options: [{ ...option('a', { effects: ops('target', SOIN) }), dr: 0, chaque: true }] }], 'gratuite');
   });
 
   it('admet l’option gratuite d’un groupe à marge, l’épargne et les effets d’attribut joués à la touche ou au lancer (TOS 28 l.5-15)', () => {
@@ -289,5 +294,18 @@ describe('prise en charge d’un Sort', () => {
     const nu = { effects: ops('target', { op: 'narrative', text: 'Prose.' }) };
     expect(spellSupportOf(donnee(nu))).toBe('narratif');
     expect(spellSupportOf(donnee({ ...nu, surincantation: [{ options: [option('a')] }] }))).toBe('partiel');
+  });
+});
+
+describe('la Cible imprimée se vise : son genre et son nombre (LDB 41 l.11 ; LDB 47 l.28)', () => {
+  const lanceur = combattantDeTest({ characteristics: { intelligence: 43, sociabilite: 52 } });
+  it.each<[string, string, number]>([
+    ['la-lance-d-ambre', 'count', 1], ['arme-enchantee', 'count', 1], ['caresse-de-laniph', 'count', 1],
+    ['appel-a-la-fureur', 'count', 4], ['bouclier-de-myrmidia', 'count', 4], ['inspirant', 'count', 4], ['vaincre-les-impies', 'count', 5],
+    ['n-ecoutez-point-la-sorciere', 'self', 1],
+  ])('%s', (id, genre, nombre) => {
+    const cat = catalogueDuProcessus();
+    const sort = entreeDe('spells', id, cat)!;
+    expect([sort.target?.kind, spellTargetCount(sort, lanceur, cat)]).toEqual([genre, nombre]);
   });
 });

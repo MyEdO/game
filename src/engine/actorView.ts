@@ -20,7 +20,7 @@ import { etatDeLaJauge, jaugesTenues } from './jauges';
 import { SIZE_ORDER, cranDeTaille, effectiveSize } from './size';
 import { campOf, estUnHeros } from './relations';
 import { aggregateCapabilities, chaosDomainOf } from './combatFeatures/dispatch';
-import { aPassifVisible } from './trauma';
+import { altitudeDe, aPassifVisible } from './trauma';
 import { groupesDe } from './groups';
 import { actorStatus } from './social';
 import { ECHELONS_DE_STATUT } from './money';
@@ -38,8 +38,10 @@ import { LOCALISATIONS_DE_COUP } from './localisations';
 import { effectiveWeaponDamage } from './weaponDamage';
 import { armeAPoudre } from './oups';
 import { weaponIdentity } from './items';
+import { sortsConnus } from './sortsDuPnj';
 import { effetsAgissants } from './suspension';
 import { champParesseux } from '../lib/paresseux';
+import { meleeReachRank } from './engagement';
 
 /** Les États de `c` dont des pions sont dus à des sorts lancés, chacun avec ces sorts. EDOC 13 l.443 */
 export const sortsDesEtatsDe = (c: Pick<Combatant, 'conditions'>): [string, EffectSource[]][] =>
@@ -61,7 +63,7 @@ export function buildActorView(c: Combatant | undefined, cat: Catalogue = catalo
     advantage: elanDe(c), camp: campOf(c),
     groups: groupesDe(c, cat), talents: effectiveTalents(c, cat).map((t) => ({ id: t.talentId, spec: t.spec })), traits: (c.traits ?? []).map((t) => t.id), immunities: immunityTypes(c.traits, cat),
     armes: c.weapons.map(weaponIdentity),
-    possessions: (c.items ?? []).flatMap((i) => (i.trappingId && !i.destroyed ? [i.trappingId] : [])),
+    ...(c.items ? { objets: c.items } : {}),
     conditions: Object.fromEntries((c.conditions ?? []).map((x) => [x.id, x.value ?? 1])), capabilities: aggregateCapabilities(c, cat),
     ...(sortsDesEtats.length ? { sortsDesEtats: Object.fromEntries(sortsDesEtats) } : {}),
     ...(chaosDomain ? { chaosDomain } : {}),
@@ -76,6 +78,7 @@ export function buildActorView(c: Combatant | undefined, cat: Catalogue = catalo
     ...(c.bodyShape ? { forme: c.bodyShape } : {}),
     ...(c.dosesDuJour ? { dosesDuJour: c.dosesDuJour } : {}),
   };
+  champParesseux(vue, 'sorts', () => sortsConnus(c, cat));
   champParesseux(vue, 'objetsAgissants', () => effetsAgissants(c).flatMap((e) => (e.source?.kind === 'objet' ? [e.source.id] : [])));
   champParesseux(vue, 'effetsDurables', () => effetsAgissants(c).flatMap((e) => (e.effectId ? [{ effet: e.effectId, surLeSort: e.surLeSort }] : [])));
   champParesseux(vue, 'sequelles', () => (c.traumas ?? []).flatMap((x) => (x.traumaId ? [x.traumaId] : [])));
@@ -91,9 +94,11 @@ export function buildActorView(c: Combatant | undefined, cat: Catalogue = catalo
   }));
   champParesseux(vue, 'armureDuCorps', () => sourcesDArmureA(c, 'corps', cat).filter((a) => a.portee).reduce((n, a) => n + a.pa, 0));
   champParesseux(vue, 'armureDeMetal', () => LOCALISATIONS_DE_COUP.flatMap((loc) => sourcesDArmureA(c, loc, cat)).filter((a) => a.portee && a.matiere === 'metal').reduce((n, a) => n + a.pa, 0));
+  champParesseux(vue, 'altitude', () => altitudeDe(c, cat));
   champParesseux(vue, 'enCourse', () => (c.aCouru ? 1 : 0));
   champParesseux(vue, 'meilleureArme', () => Math.max(0, ...c.weapons.map((w) => effectiveWeaponDamage(w, { bf: 0, passif: 0 }, cat))));
   champParesseux(vue, 'armesAPoudre', () => c.weapons.filter((w) => armeAPoudre(w, cat)).length);
+  champParesseux(vue, 'allonge', () => meleeReachRank(c.weapons.find((w) => w.type === 'melee')) ?? 0);
   champParesseux(vue, 'jauges', () => Object.fromEntries(jaugesTenues(c, cat).map((j) => [j.id, etatDeLaJauge(c.jauges, j).score])));
   champParesseux(vue, 'joursSansManger', () => c.hunger?.days ?? 0);
   vue.blessuresCritiques = c.criticalWounds ?? 0;
@@ -102,6 +107,7 @@ export function buildActorView(c: Combatant | undefined, cat: Catalogue = catalo
   vue.chance = c.fortune ?? 0;
   vue.focalisation = c.focus?.dr ?? 0;
   if (c.derniereCorruption !== undefined) vue.derniereCorruption = c.derniereCorruption;
+  if (c.dead && c.deces) vue.mortA = c.deces.a ?? Infinity;
   if (c.initiative !== undefined) vue.initiativeDeCombat = c.initiative;
   if (c.details?.age !== undefined) vue.age = c.details.age;
   if (c.fate !== undefined) vue.destin = c.fate;

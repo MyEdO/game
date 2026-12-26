@@ -122,6 +122,8 @@ export {
   type Designe,
   type FaitRevele,
   type IntentionRevelee,
+  type LieuRevele,
+  type MaleficeRevele,
   type MortRevelee,
   type EntreeDuCoup,
   type EntreeDuJournal,
@@ -569,6 +571,7 @@ export { morceauxDuBati, type MorceauDeBati } from './monde/bati/morceaux';
 export { empreinteDuBati, lireLeReleve, type ReleveServi } from './monde/bati/releve';
 export type { DessinDeMorceau } from './monde/bati/dessinsServis';
 export { axeDuPortail } from './monde/bati/clotures';
+export { maisonsConfondues } from './monde/batiment/verifications';
 export type { Conduit } from './monde/bati/cheminees';
 export {
   completerParallelogramme, couperEmprise, creerEmprise, guiderPoint, hauteurAuxNiveaux, verifierLesTraces, lireEmprises, modifierContour, modifierTourelle, segmentsDeToit, toitAPenteEgale, toitAutomatique, tracerPans, tracerToit,
@@ -782,6 +785,8 @@ export {
   rectJouable,
   reposDeScene,
   secretAuteur,
+  verrousAuteur,
+  type Verrou,
   setDoorOpen,
   setStructureDown,
   startOf,
@@ -964,7 +969,7 @@ export {
   type TenantEnVue,
   type TrajetEnVue,
 } from './carteEnVue';
-export { terreDuLieu } from './terreDesLieux';
+export { etatsPosesDuLieu } from './etatsPosesDesLieux';
 export { DECOR_DU_PLAN_VIDE, decorDuPlan, surligneDeLaRegion, surligneDuDecor, type DecorDuPlan } from './decorDeCarte';
 export type { DecorDeCarte } from '../data/schemas/grammaire/decor';
 export { visiteursEnVue, type VisiteurEnVue } from './accueil';

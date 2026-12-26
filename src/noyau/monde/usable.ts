@@ -5,7 +5,7 @@
  * n'existe pas de drapeau « utilisable » à interroger : une entité est utilisable parce qu'elle a
  * quelque chose à offrir, et une capacité N+1 coûte UNE ligne de ce dériveur.
  *
- * QUATRE gisements, réunis ici et nulle part ailleurs :
+ * CINQ gisements, réunis ici et nulle part ailleurs :
  *  1. les CAPACITÉS D'INSTANCE, qui vivent déjà sur l'entité et se dérivent sans rien activer —
  *     table `CAPACITES` (`dialogueId`, `merchant` ; leurs hôtes RESTENT) ;
  *  2. les ACTIONS AUTHORÉES de l'instance (`usable.actions`) — le vocabulaire OUVERT de l'auteur :
@@ -13,7 +13,9 @@
  *  3. l'ASSISE, si l'instance porte `usable.assise` et que son type a des places JOUABLES
  *     (`placesJouables`, `noyau/monde/seating.ts` — la seule capacité qui vive sur le TYPE, donc la seule
  *     qu'un opt-in d'instance ait à ouvrir) ;
- *  4. l'OBJET POSÉ AU SOL que le décor montre (`objetsAuSol`, #3741), à ramasser.
+ *  4. l'OBJET POSÉ AU SOL que le décor montre (`objetsAuSol`, #3741), à ramasser ;
+ *  5. les VERROUS qui tiennent un contenant fermé (`verrousMis`), chacun de ses moyens d'ouverture (`moyensDOuverture`) : tant
+ *     qu'il en reste un, il n'offre qu'eux.
  *
  * `jouer` (jeu de taverne) n'est PAS une offre : `ouvrirLesJeux` n'a aucun appelant hors du nœud
  * de dialogue `tavernGames` (`noyau/combatEffects.ts`, mesuré) — une entrée ici serait une
@@ -28,19 +30,22 @@ import { actionNommeeAuCatalogue, type Offre } from '../../data/schemas/grammair
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { itemLabel } from '../../engine/items';
-import type { ItemInstance } from '../../engine/types';
+import type { Combatant, ItemInstance } from '../../engine/types';
 import { placesJouables } from './seating';
 import { EMPTY_FLOW } from '../../engine/flowCore';
-import { enrolledEntityIds, type Scene, type SceneEntity, type ActionAuthoree } from './scene';
+import { MOYENS_D_OUVERTURE, moyensDOuverture } from './moyensDOuverture';
+import { enrolledEntityIds, verrousDe, verrousMis, type Scene, type SceneEntity, type ActionAuthoree } from './scene';
 
 /** Les drapeaux de jeu (`state.flags`). */
 export type Drapeaux = Readonly<Record<string, boolean | undefined>>;
 
 /** L'ÉTAT de jeu que lisent les offres, seule entrée d'état de ce module pur : les drapeaux d'épuisement
- *  (`state.flags`) et les objets posés au sol, par l'id du décor qui les montre (`state.objetsAuSol`). */
+ *  (`state.flags`), les objets posés au sol, par l'id du décor qui les montre (`state.objetsAuSol`), et le groupe, qui ouvre
+ *  un contenant verrouillé. */
 export interface EtatDesOffres {
   flags?: Drapeaux;
   objetsAuSol?: Readonly<Record<string, readonly ItemInstance[]>>;
+  party?: readonly Combatant[];
 }
 
 /** Id de l'offre qui ramasse l'objet posé au sol qu'un décor montre. */
@@ -138,11 +143,11 @@ export const estCapacite = (id: string): id is CapaciteId => id in CAPACITES;
 /** Une action OFFERTE par une entité — ce que le joueur lira dans sa liste. */
 export interface ActionOfferte {
   /** Identité STABLE : id de capacité (`parler`, `commercer`, `consulter`, `sasseoir`), id d'action authorée
-   *  (`fouiller`, …) ou `ACTION_RAMASSER`. Le `label` est de l'AFFICHAGE. */
+   *  (`fouiller`, …), moyen d'ouverture (`MoyenDOuverture`) ou `ACTION_RAMASSER`. Le `label` est de l'AFFICHAGE. */
   id: string;
   label: string;
-  /** D'où l'offre vient : capacité d'instance dérivée, action authorée de l'instance, assise, ou objet posé au sol. */
-  origine: 'capacite' | 'authoree' | 'assise' | 'objet-pose';
+  /** D'où l'offre vient : capacité d'instance dérivée, action authorée de l'instance, assise, objet posé au sol, ou verrou à ouvrir. */
+  origine: 'capacite' | 'authoree' | 'assise' | 'objet-pose' | 'verrou';
 }
 
 /**
@@ -161,13 +166,15 @@ export function actionsAuthorees(ent: SceneEntity, flags: Drapeaux = {}): Action
 
 /**
  * Les actions offertes par `ent` dans l'état `etat`, dans l'ordre où le joueur les lira : capacités d'instance,
- * actions authorées, assise, puis l'objet posé au sol à ramasser.
+ * actions authorées, assise, puis l'objet posé au sol à ramasser ; d'un contenant verrouillé, ses seuls moyens d'ouverture.
  *
  * LIBELLÉ d'une action authorée : celui de l'auteur s'il en a posé un, sinon le catalogue i18n à la
  * clé `usable.<id>` — l'id est de la LOGIQUE, le libellé de l'AFFICHAGE. Une action sans libellé dont
  * le catalogue n'a pas la clé est refusée à la porte (`actionAuthoreeSchema`).
  */
-export function actionsDe(scene: Scene, ent: SceneEntity, { flags = {}, objetsAuSol = {} }: EtatDesOffres = {}, cat: Catalogue = catalogueDuProcessus()): ActionOfferte[] {
+export function actionsDe(scene: Scene, ent: SceneEntity, { flags = {}, objetsAuSol = {}, party = [] }: EtatDesOffres = {}, cat: Catalogue = catalogueDuProcessus()): ActionOfferte[] {
+  const verrous = verrousDe(ent);
+  if (verrousMis(scene, verrous).length) return moyensDOuverture(scene, verrous, party, false, cat).map((id) => ({ id, label: t(MOYENS_D_OUVERTURE[id]), origine: 'verrou' }));
   const out: ActionOfferte[] = [];
   for (const [id, cap] of Object.entries(CAPACITES))
     if (cap.offerte(ent)) out.push({ id, label: t(cap.label), origine: 'capacite' });
@@ -183,9 +190,9 @@ export function actionsDe(scene: Scene, ent: SceneEntity, { flags = {}, objetsAu
 
 /** Une entité APPELLE-t-elle un geste ? SOURCE UNIQUE de l'affordance (curseur main, halo), du choix
  *  de l'entité qu'un clic sur la CASE traite, et de ce que l'éditeur montre à l'auteur — trois
- *  lectures qui mentiraient séparément. Un décor est utilisable parce qu'il OFFRE quelque chose. */
+ *  lectures qui mentiraient séparément. Un décor est utilisable parce qu'il OFFRE quelque chose, ou parce qu'un verrou le tient fermé. */
 export const estUtilisable = (scene: Scene, ent: SceneEntity, etat: EtatDesOffres = {}, cat: Catalogue = catalogueDuProcessus()): boolean =>
-  actionsDe(scene, ent, etat, cat).length > 0;
+  verrousMis(scene, verrousDe(ent)).length > 0 || actionsDe(scene, ent, etat, cat).length > 0;
 
 /** L'entité `ent` a-t-elle un rôle en JEU : départ du groupe, membre d'une rencontre (`enrolledEntityIds` : une monture
  *  chevauchée en est membre, le spawn n'appaire que celles du roster), ou ce qu'elle offre à la scène neuve

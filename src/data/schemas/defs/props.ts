@@ -112,6 +112,8 @@ const doc = document(
     // `tone` (#1245, L4) = APPARENCE seule (`lightTones.json` : couleur/intensité/vacillement),
     // résolue au bord du rendu ; le RAYON reste la seule chose que le moteur lise d'une source.
     light: nommerChamps(z.strictObject({ radiusM: z.number(), tone: idDe('lightTone').optional(), feu: z.literal(true).optional() }), { radiusM: { label: 'Rayon en mètres' }, tone: { label: 'Ton' }, feu: { label: 'Feu nu', hint: 'Un sort l’allume ou l’éteint' } }).optional(),
+    /** VDM 06 l.347 */
+    vegetal: z.literal(true).optional(),
     corruptionExposure: exposureLevelSchema.optional(),
     profondeurM: z.number().positive().optional(),
     /** DPG 26 l.41-47 */
@@ -127,6 +129,7 @@ const doc = document(
     opaque: { label: 'Bloque la vue', hint: 'Coupe la ligne de vue (LdV)' },
     cover: { label: 'Couvert', hint: 'Degré de couvert offert (imparfaite/moyenne/totale)' },
     light: { label: 'Source lumineuse', hint: 'Rayon éclairé (en mètres) et ton optionnel de la source' },
+    vegetal: { label: 'Plante ou arbre', hint: 'Un sort le fait pousser' },
     corruptionExposure: { label: 'Influence corruptrice', hint: 'Degré d’Exposition à la Corruption de qui commence son tour sur ce décor ou à son contact' },
     profondeurM: { label: 'Profondeur sous le sol', hint: 'Jusqu’où le décor plonge sous le sol de sa case, en mètres : pieu battu, épave ou tour dans l’eau' },
     objet: { label: 'Objet montré', hint: 'L’objet que ce décor est, posé dans la scène : son aura et ses runes s’y jouent' },

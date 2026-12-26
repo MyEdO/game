@@ -1506,11 +1506,11 @@ const formulairesDesRegistres = tableTotale<RegistreCreable, unknown>(Object.key
   (registre) => ({ acces: { document: 'narratif', collection: registre }, sel: registre, portee: 'narratif', logique: true, ...FORMULAIRES_DES_REGISTRES[registre] })) as { readonly [R in RegistreCreable]: Omit<FormulaireDuPorteur<DonneeDuPorteur[R]>, 'acces'> & { acces: AccesAuDocument<'narratif', DonneeDuPorteur[R]> } };
 
 /** Le formulaire d'une entité, par son type : d'un personnage, ses champs (`champsDuPersonnage`), aux choix de son
- *  contexte (`choixDuPersonnage`) ; d'un décor, son biais, l'établissement qu'il affiche et ses actions authorées (`ACTIONS_DU_DECOR`), aux choix de son contexte
+ *  contexte (`choixDuPersonnage`) ; d'un décor, son biais, son échelle, ses verrous, l'établissement qu'il affiche et ses actions authorées (`ACTIONS_DU_DECOR`), aux choix de son contexte
  *  (`choixDuDecor`), son assise s'écrivant à ses places ; d'un départ de héros, aucun champ. */
 const FORMULAIRE_DU_TYPE: { readonly [K in EntityKind]: Omit<FormulaireDuPorteur<SceneEntity>, 'acces' | 'sel' | 'schema' | 'exclus'> } = {
   personnage: { champs: champsDuPersonnage, choix: choixDuPersonnage },
-  prop: { champs: (ent, cadre) => [['biaisDeg'], ...champDeLEtablissement(ent, cadre), ACTIONS_DU_DECOR], choix: choixDuDecor },
+  prop: { champs: (ent, cadre) => [['biaisDeg'], ['echelle'], ['verrous'], ...champDeLEtablissement(ent, cadre), ACTIONS_DU_DECOR], choix: choixDuDecor },
   heroStart: { champs: () => [] },
 };
 
@@ -1761,9 +1761,9 @@ function choixDeLaSousReference(donnee: unknown, chemin: readonly Segment[], cle
 /** Les clés des dés d'étapes au chemin `chemin` de la donnée `donnee`, aux nœuds `noeuds` (`desDesEtapesSchema`) : chaque
  *  étape du générateur que désigne leur porteur, sous son libellé ; `undefined` ailleurs. MyEdO/game#7489 */
 function choixDesEtapes(noeuds: readonly unknown[], donnee: unknown, chemin: readonly Segment[], cat: Catalogue): readonly ChoixDuContexte[] | undefined {
-  if (!ouverts(noeuds).includes(desDesEtapesSchema)) return undefined;
-  const { generateur } = auChemin(donnee, chemin.slice(0, -1)) as { generateur: { id: string } };
-  return entreeDe('generateurs', generateur.id, cat)?.etapes.map((e) => ({ valeur: e.id, libelle: e.label, refus: null }));
+  const porteur = auChemin(donnee, chemin.slice(0, -1));
+  if (!estObjet(porteur) || !porteur.generateur || !ouverts(noeuds).includes(desDesEtapesSchema)) return undefined;
+  return entreeDe('generateurs', (porteur.generateur as { id: string }).id, cat)?.etapes.map((e) => ({ valeur: e.id, libelle: e.label, refus: null }));
 }
 
 /** Un objet qui ouvre des portées locales (`ouvrirPortees`), avec son nœud : son schéma et sa valeur. */

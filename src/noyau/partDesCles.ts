@@ -76,7 +76,7 @@ export const PART_DES_CLES = {
   campaignDoc: 'monde', campaignSceneId: 'monde', contenuDuProjet: 'monde', chapitreDepuis: 'monde', clotureConsommee: 'monde',
   compagnieDuGroupe: 'monde', contratsOffertsAuGroupe: 'monde', exclusifsTenus: 'monde', personnagesTenus: 'monde', travelDayHours: 'monde', lieuOuvert: 'monde',
   etats: 'monde', identitesFigees: 'monde', tenants: 'monde', postesDesLieux: 'monde', ententes: 'monde', reputations: 'monde', accords: 'monde', pourparlers: 'monde', affiches: 'monde', candidats: 'monde', entreprises: 'monde', fretDesLieux: 'monde',
-  ravitaillementEchange: 'monde', mecenes: 'monde', ruinesAnnoncees: 'monde', blocus: 'monde', guetRenforce: 'monde', jungle: 'monde', villes: 'monde', terresDesLieux: 'monde',
+  ravitaillementEchange: 'monde', mecenes: 'monde', ruinesAnnoncees: 'monde', blocus: 'monde', guetRenforce: 'monde', jungle: 'monde', villes: 'monde', etatsPosesDesLieux: 'monde',
   vessel: 'monde', remisesDeDocument: 'monde',
   modificateursDuMarcheDIntermede: 'monde', alterationsDuMarche: 'monde',
 

@@ -34,7 +34,6 @@ import {
   isMagicMissile,
   missileDamage,
   toucheParLIncantation,
-  attaqueSaCible,
 } from '../engine/magic';
 import { overcastSourceOf } from '../engine/overcast';
 import { bonusDeForce } from '../engine/characteristics';
@@ -45,7 +44,7 @@ import {
   refusVerrouDAction,
 } from '../engine/conditions';
 import { cibleImposee, refusActionDepensee, refusDAttaquer, refusHorsDEtatDAgir, refusHorsDeLaCibleImposee, refusPriereImposee } from './refusDuTour';
-import { cibleDeMeleeOuverte, isEngaged, reachTiles } from '../engine/engagement';
+import { avertirLeDetourne, cibleDeMeleeOuverte, isEngaged, reachTiles } from '../engine/engagement';
 import { acheterUneAttaque, avantageApresDepense, spendableAdvantage } from './combat/advantagePool';
 import { ciblesDePulsion, isFrenzied } from '../engine/psychology';
 import { estSoignable, estUneOuverture, ouvertureDuSoin } from './soin';
@@ -54,7 +53,7 @@ import type { DispellableSpell } from '../engine/dispel';
 import { viseLesMorts } from '../engine/spellRange';
 import { entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { testSkillLabel } from '../data/schemas/catalogue/libelles';
-import { isInanimate, isStructure, structureImmune } from '../engine/structures';
+import { idDeLaStructure, isInanimate, isStructure, structureImmune } from '../engine/structures';
 import { tileKey, type Pt } from './monde/path';
 import { echelleDe, sceneMetresPerTile } from '../geometry/grid';
 import {
@@ -68,16 +67,17 @@ import { drsMedians } from './monde/aiSpellValue';
 import { distanceDeCombat } from './monde/lineOfSight';
 import { targetArc } from './monde/fireArc';
 import { decorsEnCaseEtage } from './monde/decorIndex';
-import { decorVise } from './monde/decorVise';
+import { casesDeLArete } from './monde/scene';
+import { decorVise, fermetureDe } from './monde/decorVise';
 import { capEnCombat } from './planDeNavire';
 import { bearingPostes, piecesDuBord } from './monde/shipBattery';
 import { serveTargetPoste, isPosteManned } from './monde/shipPostes';
 import { executerPoussee } from './pousseeDeCombat';
-import { opsContreUnAdversaire, spellOps, spellOpsVisees, testDeLAuteur, walkFlow } from '../engine/flowCore';
+import { testDeLAuteur } from '../engine/flowCore';
 import { tempsSuspendu } from '../engine/suspension';
-import { opIsBeneficial, opIsDamage, opIsHostileControl } from '../engine/polariteDesOps';
+import { spellAffinity } from '../engine/polariteDesOps';
 import { apercoit } from '../engine/perception';
-import { campOf, type Relation } from '../engine/relations';
+import { campOf } from '../engine/relations';
 import { corpsQuiPorte, depenserLeMouvement, segmentJoue, prendreToutLeMouvement, attackGeomOf, combatGeomOf, pickAttackWeapon } from './mount';
 import { acteursEnJeu, actorIn, inBattleId } from './monde/combatants';
 import { designationOuverte, detenteurDuCiblage } from './targetingHolder';
@@ -101,6 +101,7 @@ import {
   previewCast,
   firedAttackBlock,
   refusDuDetourne,
+  refusDuPrudent,
   outOfSightTargetIds,
   castOutOfSightTargetIds,
   retenuParLaPeur,
@@ -262,43 +263,6 @@ export type OptionsDuClic = { confirm?: boolean; intentionId?: IdDIntention };
 /** Options du clic d'un combattant (`cliquerLeCombattant`) : celles du clic, et les sauts de portail d'une relance dans
  *  le noyau (`skipMountChoice`, `wardCleared`). */
 export type BattleClickOpts = OptionsDuClic & { skipMountChoice?: boolean; wardCleared?: boolean };
-
-export type SpellAffinity = 'ennemi' | 'allie' | 'tout';
-
-/** Côté qu'un sort VISE, DÉRIVÉ de ses effets modélisés (aucun champ manuel) : un sort qui déclare un effet pour
- *  chaque relation au lanceur (opposition gardée `opposed.garde`, ou `si` sur `relation` aux deux branches
- *  porteuses, `effetParRelation`) → 'tout' ; Projectile / Test opposé / Souffle / Attaques en chaîne, ou une op VISÉE
- *  (`spellOpsVisees`) de dégâts → 'ennemi' ; sinon des ops visées hostiles seules → 'ennemi', bénéfiques seules →
- *  'allie' ; mixtes, narratives ou sans op classée → 'tout'. Polarité des ops : les classificateurs signés du moteur (`opIsDamage`, `opIsHostileControl`,
- *  `opIsBeneficial`), source unique. #6035 */
-export function spellAffinity(spell: EntreeDuDataset<'spells'>, cat: Catalogue): SpellAffinity {
-  if (spell.opposed?.garde || effetParRelation(spell.effects)) return 'tout';
-  if (attaqueSaCible(spell) || spell.opposed) return 'ennemi';
-  // Attaques en chaîne porte son rebond en op `on:'caster'`, invisible au scan 'target' mais OFFENSIF → ciblage ennemi.
-  if (spellOps(spell.effects, 'caster').some((o) => o.op === 'chain')) return 'ennemi';
-  const contre = opsContreUnAdversaire(spell.effects);
-  if (contre.some(opIsDamage)) return 'ennemi';
-  const hostile = contre.some((op) => opIsHostileControl(op, cat));
-  const benefique = spellOpsVisees(spell.effects, 'target').some((op) => opIsBeneficial(op, cat));
-  return hostile === benefique ? 'tout' : hostile ? 'ennemi' : 'allie';
-}
-
-const RELATIONS: readonly Relation[] = ['soi', 'allie', 'adversaire'];
-
-/** Le Flow déclare-t-il, par ses `si` sur la `relation` de la cible au lanceur, des ops visées pour un allié ET
- *  pour un adversaire ? Une branche `alors` vaut pour la relation nommée, une branche `sinon` pour les autres. */
-function effetParRelation(flow: EntreeDuDataset<'spells'>['effects']): boolean {
-  const couvertes = new Set<Relation>();
-  if (flow) walkFlow(flow, (n) => {
-    if (n.kind !== 'si' || n.condition.kind !== 'relation' || n.condition.who !== 'target') return;
-    const { is } = n.condition;
-    const nommee = RELATIONS.find((r) => r === is);
-    if (!nommee) return; // camp absolu (`groupe`, `neutre`, `hostile`) : aucune relation au lanceur
-    if (spellOpsVisees(n.alors, 'target').length) couvertes.add(nommee);
-    if (n.sinon && spellOpsVisees(n.sinon, 'target').length) RELATIONS.filter((r) => r !== nommee).forEach((r) => couvertes.add(r));
-  });
-  return couvertes.has('allie') && couvertes.has('adversaire');
-}
 
 // ───────────────────────────────────────────────────────────────────────────
 // Affordances (réticule au survol)
@@ -483,6 +447,8 @@ export function refusDAttaque(get: Get, active: Combatant, target: Combatant, op
   if (tempsSuspendu(target)) return { reason: 'cibleInattaquable', raison: { motif: 'cibleInattaquable', qui: nomDe(target) } };
   const detourne = option.targeting === 'grapple' ? null : refusDuDetourne(get, active, target);
   if (detourne) return { reason: detourne.motif, raison: detourne };
+  const prudence = refusDuPrudent(get, active, { cible: target });
+  if (prudence) return { reason: 'interdite', raison: prudence };
   const ft = cibleImposee(s, () => voileDuLieu(s, active), active, cat);
   if (ft && ft.id !== target.id) return { reason: 'cible-imposee', raison: refusHorsDeLaCibleImposee(active, ft, 'frenzyMustAttack', cat) };
   const auContactInterdit = option.targeting === 'aucontact' ? refusDAttaquer(active, 'all', cat) : null;
@@ -718,6 +684,7 @@ function attackClickCommit(get: Get, set: Set, active: Combatant, id: string, op
   const refus = refusDAttaque(get, active, target, option, plan, { approche: chargeArmee(opts?.intentionId ?? null) });
   if (refus) {
     refuserGesteDuSiege(get, set, refus.raison);
+    if (refus.raison.motif === 'detourneDeLaCible') avertirLeDetourne(active, target);
     if (battle.preview) set({ battle: { ...get().battle!, preview: null } });
     bus.emit(EVT.SCENE_DIRTY);
     return;
@@ -860,7 +827,10 @@ function castClickCommit(get: Get, set: Set, active: Combatant, id: string): voi
   // l'affordance déclarait déjà hors d'atteinte. MÊME mesure que le survol et que `castSpell`.
   const spell = entreeDe('spells', battle.selectedSpellId, cat);
   const horsAtteinte = spell ? castTargetBlock(get, active, spell, target) : null;
-  if (horsAtteinte) return void refuserGeste(get, set, horsAtteinte.refus);
+  if (horsAtteinte) {
+    if (horsAtteinte.refus.motif === 'detourneDeLaCible') avertirLeDetourne(active, target);
+    return void refuserGeste(get, set, horsAtteinte.refus);
+  }
   const geste: GesteRetenu = { verbe: 'cliquerLeCombattant', args: [id, { confirm: true }] };
   // Sort de ZONE : un token n'est pas une cible (la zone se pose après le jet) → modale.
   if (castZoneSpell(get, set, active, battle.selectedSpellId, geste, battle.selectedSupportUid, battle.sortLibre)) return;
@@ -884,13 +854,17 @@ function pushCommitTile(get: Get, set: Set, active: Combatant, pt: Pt): void {
 }
 
 /** Sort de ZONE sélectionné : le clic-case OUVRE la modale — le centre se choisit APRÈS le jet.
- *  Sort qui vise un objet : celui de la case cliquée. Tout autre : clic-sol sans effet en mode cast. */
+ *  Sort qui vise un objet : celui de la case cliquée ; une porte : celle qui borde la case, ou le contenant qui s'y tient. Tout autre : clic-sol sans effet en mode cast. */
 function castCommitTile(get: Get, set: Set, active: Combatant, pt: Pt): void {
   const { battle, scene, catalogue: cat } = get();
   const geste: GesteRetenu = { verbe: 'cliquerLaCaseDuCombat', args: [{ ...pt }] };
   const cible = entreeDe('spells', battle?.selectedSpellId ?? undefined, cat)?.target;
   const decor = scene && cible?.kind === 'decor' && cible.quoi.includes('objet') ? decorsEnCaseEtage(scene, pt.x, pt.y, pt.z ?? 0, cat)[0] : undefined;
-  const vise = decor && decorVise(scene, decor.id, cat);
+  const porte = scene && !decor && cible?.kind === 'decor' && cible.quoi.includes('porte')
+    ? [...decorsEnCaseEtage(scene, pt.x, pt.y, pt.z ?? 0, cat).map((e) => e.id), ...(scene.walls ?? []).filter((w) => (w.z ?? 0) === (pt.z ?? 0) && (w.side === 'N' || w.side === 'E') && casesDeLArete(w.x, w.y, w.side).some((c) => c.x === pt.x && c.y === pt.y)).map(idDeLaStructure)]
+      .find((id) => fermetureDe(scene, id, cat)) : undefined;
+  const visee = decor?.id ?? porte;
+  const vise = visee ? decorVise(scene, visee, cat) : undefined;
   if (vise && battle?.selectedSpellId && (battle.sortLibre || !battle.acted) && !get().pendingCast) return castSpell(get, set, active, vise, battle.selectedSpellId, geste, battle.selectedSupportUid, undefined, battle.sortLibre);
   if (battle && battle.action === 'incantation' && battle.selectedSpellId && (battle.sortLibre || !battle.acted) && !get().pendingCast) {
     castZoneSpell(get, set, active, battle.selectedSpellId, geste, battle.selectedSupportUid, battle.sortLibre);

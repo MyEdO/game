@@ -74,7 +74,7 @@ import { chefsDuLieuSchema, effectifDuLieuSchema, guetDuLieuSchema, posteDuLieuS
 import {
   coeurSchema,
   essaiDArmureSchema,
-  etatDeLaTerreSchema,
+  etatPoseAuLieuSchema,
   sizeCategorySchema,
   statutSchema,
   meteoImposeeSchema,
@@ -253,18 +253,19 @@ function successionValide(valeur: unknown, nombreParticipants: number): boolean 
     && Object.entries(retires ?? {}).every(([id, retire]) => !('fate' in retire) || successeurs.has(id));
 }
 
+const sourceDeLaCauseSchema = z.strictObject({
+  kind: z.enum(Object.keys(CATEGORY_BY_SOURCE_KIND)), id: z.string().min(1),
+  lancer: z.strictObject({ parId: z.string().min(1), dr: z.number() }).optional(),
+});
 const causeDuDecesSchema = z.discriminatedUnion('genre', [
-  z.strictObject({ genre: z.literal('coup'), assaillantId: idHerosDeSuccession.optional() }),
+  z.strictObject({ genre: z.literal('coup'), assaillantId: idHerosDeSuccession.optional(), source: sourceDeLaCauseSchema.optional() }),
   z.strictObject({ genre: z.literal('agonie') }),
   z.strictObject({ genre: z.literal('hemorragie') }),
   z.strictObject({ genre: z.literal('maladie'), maladieId: z.string().min(1).optional() }),
-  z.strictObject({
-    genre: z.literal('effet'),
-    source: z.strictObject({ kind: z.enum(Object.keys(CATEGORY_BY_SOURCE_KIND)), id: z.string().min(1) }).optional(),
-  }),
+  z.strictObject({ genre: z.literal('effet'), source: sourceDeLaCauseSchema.optional() }),
   z.strictObject({ genre: z.literal('noyade') }),
   z.strictObject({ genre: z.literal('suffocation') }),
-  z.strictObject({ genre: z.literal('bannissement') }),
+  z.strictObject({ genre: z.literal('bannissement'), source: sourceDeLaCauseSchema.optional() }),
   z.strictObject({ genre: z.literal('dissolution') }),
 ]);
 
@@ -422,6 +423,7 @@ const tenueDuNoeudSchema = z.object({ tenant: tenantDeFactionSchema.optional(), 
 /** L'état d'une jauge (`EtatDeJauge`, `engine/jauges.ts`) à la frontière de la save. */
 const etatDeJaugeSchema = z.strictObject({
   score: z.int(), appliques: z.record(z.string(), z.int()).optional(), notes: z.array(z.string()).optional(), depuis: z.number().optional(),
+  tenue: z.strictObject({ score: z.int(), jusqua: z.number() }).optional(),
 });
 
 /** Les accords en cours et les pourparlers (`engine/accords.ts`) à la frontière de la save. MyEdO/game#7712 */
@@ -626,12 +628,12 @@ const echangeDuLieuSchema = z.int().refine((n) => n !== 0);
 const meceneDuLieuSchema = z.strictObject({ faveur: z.string().min(1) });
 
 /** L'état de la terre d'un lieu (`EtatDeJeu.terre`) à la frontière de la save : la minute où finit chacun. RM 48 l.67 */
-const terreDuLieuSchema = z.partialRecord(etatDeLaTerreSchema, z.int().nonnegative());
+const etatsPosesDuLieuSchema = z.partialRecord(etatPoseAuLieuSchema, z.int().nonnegative());
 
 /** Les états tenus par lieu de `data` sont-ils refusés : un lieu absent de la carte de l'état, ou une valeur refusée par
  *  sa porte : un lot du fret par la porte des lots (`lotsAdmis`), un échange
  *  de ravitaillement (`echangeDuLieuSchema`), un mécène (`meceneDuLieuSchema`) dont la Faveur est de la partie, une ruine
- *  annoncée, un blocus ou un Guet renforcé autre que `true`, une recherche de contrebande d'un jour à venir, une jungle qui n'est pas un entier positif, une terre (`terreDuLieuSchema`) ; ou une Faveur contractée en un
+ *  annoncée, un blocus ou un Guet renforcé autre que `true`, une recherche de contrebande d'un jour à venir, une jungle qui n'est pas un entier positif, une terre (`etatsPosesDuLieuSchema`) ; ou une Faveur contractée en un
  *  lieu absent de la carte ? Lustria 87 l.15, l.75, l.83, l.91 ; DSLF 084 l.18 */
 function etatsParLieuRefuses(data: DonneesDeSave, cat: Catalogue): boolean {
   const lieux = data.worldMap?.places ?? [];
@@ -651,7 +653,7 @@ function etatsParLieuRefuses(data: DonneesDeSave, cat: Catalogue): boolean {
       .some((siege) => !lieux.find((p) => p.id === lieu)?.gouvernement?.sieges.some((x) => x.id === siege))
       || Object.values(v?.percees ?? {}).some((x) => !findEffectTableById(INTEGRITE, cat).entries.some((r) => r.id === x.integrite)))
     || refuse(data.recherchesDuMilieu, (jour) => jourSchema.safeParse(jour).success && jour <= dayIndex(data.gameTime))
-    || refuse(data.terresDesLieux, (e) => terreDuLieuSchema.safeParse(e).success)
+    || refuse(data.etatsPosesDesLieux, (e) => etatsPosesDuLieuSchema.safeParse(e).success)
     || refuse(data.jungle, (n) => z.int().positive().safeParse(n).success);
 }
 

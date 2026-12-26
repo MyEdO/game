@@ -20,6 +20,8 @@ import {
   recordDuNoeud,
   unionDuNoeud,
   varianteCourante,
+  type UnionDuNoeud,
+  type VarianteDuNoeud,
   videDuNoeud,
 } from './noyau/codex/editFields';
 import { defDe, noeudsAuChemin, ouverts, pasDeDonnee } from './data/schemas/grammaire/descente';
@@ -71,6 +73,15 @@ function parNoeud<T>(lire: (noeud: unknown) => T): (noeud: unknown) => T {
 
 export const union = parNoeud(unionDuNoeud);
 
+/** La variante courante (`varianteCourante`) d'une valeur, retenue par union et par valeur : une donnée de session ne se mute pas. */
+const variantesParUnion = memoParIdentite((u: UnionDuNoeud) => ({ objets: memoParIdentite((valeur: object) => varianteCourante(u, valeur)), scalaires: new Map<unknown, VarianteDuNoeud | undefined>() }));
+function varianteLue(u: UnionDuNoeud, valeur: unknown): VarianteDuNoeud | undefined {
+  const { objets, scalaires } = variantesParUnion(u);
+  if (valeur !== null && typeof valeur === 'object') return objets(valeur);
+  if (!scalaires.has(valeur)) scalaires.set(valeur, varianteCourante(u, valeur));
+  return scalaires.get(valeur);
+}
+
 /** Les formes concrètes de la fermeture du nœud : objets, listes et records (`ouverts`, `estTransparent`). */
 export const formesConcretes = parNoeud((noeud: unknown): unknown[] =>
   ouverts([noeud]).filter((n) => !estTransparent(n) && ['object', 'array', 'tuple', 'record'].includes(defDe(n)?.type ?? '')));
@@ -93,7 +104,7 @@ export const idDuChamp = (forme: object, cle: string): string => `${rangDu(forme
 export const idDuDiscriminant = (u: { noeud: unknown; discriminant: string }, cle: string): string => `${rangDu(u.noeud as object)}${pasDeVariante(u.discriminant, cle)}`;
 
 /** Le pas `pas` de la donnée `valeur` du nœud `noeud` : chaque union traversée par la variante courante de la donnée
- *  (`varianteCourante`), puis, parmi les formes concrètes du nœud, l'élément d'une liste ou d'un tuple à son rang, le champ déclaré d'un objet,
+ *  (`varianteLue`), puis, parmi les formes concrètes du nœud, l'élément d'une liste ou d'un tuple à son rang, le champ déclaré d'un objet,
  *  ou la valeur d'un record ; le nœud de l'enfant, et le champ que le pas désigne (`idDuChamp`, celui de sa variante
  *  pour un discriminant tenu, `idDuDiscriminant`), aucun pour un rang ou une clé de record ouverte ; `undefined` si le
  *  schéma n'y mène pas. Chaque variante traversée s'ajoute à `cas`. */
@@ -101,7 +112,7 @@ export function pasDuNoeud(noeud: unknown, valeur: unknown, pas: Segment, cas?: 
   let n = noeud;
   const tenus: Record<string, string> = {};
   for (let u = union(n); u; u = union(n)) {
-    const courante = varianteCourante(u, valeur);
+    const courante = varianteLue(u, valeur);
     if (courante?.noeud === undefined) return undefined;
     const variante = idDuDiscriminant(u, courante.cle);
     cas?.add(variante);
@@ -226,7 +237,7 @@ export function zonesRetenues<S extends object, Z>(dessiner: (s: S, branches: re
 
 /** L'union que choisit le choix de dernier pas `discriminant` (`forme` d'une union sans discriminant) au chemin
  *  `chemin` de la donnée de nœud de l'`ancre` : le rang du nœud de l'union (`rangDu`), parmi celles qu'ouvre la donnée
- *  à son chemin (`varianteCourante`) ; le champ que le choix pose (`champEcrit`) si aucune union ne porte ce
+ *  à son chemin (`varianteLue`) ; le champ que le choix pose (`champEcrit`) si aucune union ne porte ce
  *  discriminant ; `undefined` hors du schéma. */
 function unionDuChoix(ancre: { noeud: unknown; donnee: unknown } | undefined, chemin: readonly Segment[], discriminant: string, explore?: (noeud: unknown) => boolean): string | undefined {
   if (!ancre) return undefined;
@@ -239,7 +250,7 @@ function unionDuChoix(ancre: { noeud: unknown; donnee: unknown } | undefined, ch
     if (u.discriminant === discriminant || (u.discriminant === '' && discriminant === 'forme')) {
       return !explore || explore(u.noeud) ? String(rangDu(u.noeud as object)) : undefined;
     }
-    n = varianteCourante(u, valeur)?.noeud;
+    n = varianteLue(u, valeur)?.noeud;
   }
 }
 

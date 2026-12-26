@@ -45,6 +45,7 @@ import type {
   victoryConditionSchema, zoneAreaSchema, messageIntroductionSchema, PORTEURS_DU_TYPE,
 } from '../../data/schemas/defs-scenes/scene';
 import type { offreDeTaverneSchema } from '../../data/schemas/defs-scenes/communs';
+import { VERROUS_AU_PLUS, type verrouSchema } from '../../data/schemas/grammaire/arete';
 import type { faceDAreteSchema, wallClimbSchema, wallSecretSchema, wallSegSchema, wallSideSchema } from '../../data/schemas/grammaire/arete';
 import type { empriseSchema } from '../../data/schemas/grammaire/bati';
 import type { Batiment } from '../../data/schemas/grammaire/batiment';
@@ -68,6 +69,7 @@ export type EntityKind = z.infer<typeof entityKindSchema>;
  *  `LivingRef` (`engine/possession.ts`) porte la même dualité bestiaire|custom que ce type. */
 import type { CustomStatblock } from '../../engine/statblock';
 import { chebyshev, pasDuTrajet } from '../../engine/grid';
+import { idDeLaStructure } from '../../engine/structures';
 import type { PorteDuBati } from './bati/portesDuBati';
 import type { SeatAssignments } from './seating';
 import type { BattleZone } from './zones';
@@ -96,6 +98,8 @@ export interface SceneEntity {
   facing?: Dir8;
   /** DÉCOR : les degrés horaires dont il tourne au-delà de `facing`, pour suivre un mur de biais ; absent = droit. */
   biaisDeg?: number;
+  /** DÉCOR : combien de fois la taille de son type il prend ; absent = 1. VDM 06 l.347 */
+  echelle?: number;
   /** DÉCOR : où son corps se tient dans le jeu libre de son empreinte (`Calage`, `ancreDuDecor`) ; absent = centré. */
   calage?: Calage;
   /** DÉCOR : l'id du décor qui le porte ; son pied est le dessus de celui-ci à l'aplomb de son ancre (`piedDuDecor`). */
@@ -197,6 +201,8 @@ export interface SceneEntity {
    *  capacités (dialogue, marchand, jeu de taverne) vivent sur l'instance et se dérivent sans lui.
    *  Lu par le dériveur UNIQUE `actionsDe` (`noyau/monde/usable.ts`) et par personne d'autre. */
   usable?: { assise?: true; actions?: ActionAuthoree[] };
+  /** DÉCOR : ses verrous d'auteur (`verrousDe`). LDB 09 l.166-176 */
+  verrous?: Verrou[];
   /** L'établissement du lieu que l'entité tient ou affiche (`PlaceService.id`) : sa porte quand il a une scène, ce qu'on y
    *  fait sinon (`consulter`). MyEdO/game#7827 */
   etablissement?: { id: IdDEtablissement };
@@ -335,10 +341,11 @@ export function isDescriptiveZone(ez: SceneEffectZone): boolean {
 }
 
 /** Un sol changé en jeu : le terrain ou l'élévation (m, ajoutée à la hauteur nue) de `cases`. `zone` : il dure ce que dure la
- *  zone de cet id ; absente, il reste. VDM 04 l.262, l.329 */
+ *  zone de cet id ; absente, il reste. `sur` : le seul terrain que `terrain` remplace. VDM 04 l.262, l.329 ; VDM 07 l.402 */
 export interface SolPose {
   cases: { x: number; y: number; z?: number }[];
   terrain?: Terrain;
+  sur?: Terrain;
   hauteurM?: number;
   zone?: string;
 }
@@ -618,7 +625,7 @@ export function poserLesSols<S extends Pick<SceneDeLaPartie, 'dimensions' | 'lay
     if (!siennes.length) return couche;
     const tiles = [...couche.tiles], height = [...(couche.height ?? new Array<number>(w * h).fill(0))];
     for (const { i, p } of siennes) {
-      if (p.terrain !== undefined) tiles[i] = p.terrain;
+      if (p.terrain !== undefined && (p.sur === undefined || p.sur === tiles[i])) tiles[i] = p.terrain;
       height[i] += p.hauteurM ?? 0;
     }
     return { ...couche, tiles, ...(couche.height || siennes.some(({ p }) => p.hauteurM) ? { height } : {}) };
@@ -702,10 +709,10 @@ export function solPraticable(scene: SceneDuVolume, x: number, y: number, z = 0,
   // Impassabilité de la MASSE = le TERRAIN (bloc plein `mur` = walkable:false) ; le sol du TUNNEL (`pierre`)
   // reste marchable, la herse INTACTE barrant la bouche via `wallBetween`. Aucune règle « rempart » ici.
   // `swim` : terrains d'ÉLECTION du mover (op passive `offTerrainMod` — `eau` pour Aquatique/Amphibie/
-  // Créature marine) qu'il TRAVERSE bien que globalement `walkable:false` (RAW « se déplace à sa pleine
+  // Créature marine) ou cases (`tileKey`) qu'il TRAVERSE bien que globalement `walkable:false` (RAW « se déplace à sa pleine
   // vitesse dans l'eau ») ; absent (exploration/décor) → walkabilité de terrain nue, byte-identique.
   const t = tileAt(scene, x, y, z, cat);
-  return terrainWalkable(t, cat) || (swim !== undefined && swim.has(t));
+  return terrainWalkable(t, cat) || (swim !== undefined && (swim.has(t) || swim.has(z ? `${x},${y},${z}` : `${x},${y}`)));
 }
 
 /** La case (x,y,z), dans la zone jouable, est-elle pleine de matière immobile : un terrain `solide` ou le corps d'une entité
@@ -981,6 +988,39 @@ export function porteMasquee(scene: Pick<Scene, 'flags'>, seg: WallSeg): boolean
   return !!secretAuteur(seg) && !porteRevelee(scene, seg);
 }
 
+export type Verrou = z.infer<typeof verrouSchema>;
+
+/** Ce que tiennent fermé ses verrous : la porte d'une arête, celle du bâti, un décor. `cle` le nomme aux drapeaux de la scène. */
+export interface PorteurDeVerrous { cle: string; verrous: readonly Verrou[] }
+
+/** Verrous authorés d'une porte d'arête — lecture du DOCUMENT. Seul lecteur de `WallSeg.verrous`. */
+export function verrousAuteur(seg: WallSeg): readonly Verrou[] {
+  return seg.verrous ?? [];
+}
+
+/** Les verrous de la porte de cette arête. */
+export const verrousDeLArete = (seg: WallSeg): PorteurDeVerrous =>
+  ({ cle: idDeLaStructure(seg), verrous: verrousAuteur(seg) });
+
+/** Les verrous d'une porte du bâti, ou d'un décor. */
+export const verrousDe = (p: { id: string; verrous?: readonly Verrou[] }): PorteurDeVerrous => ({ cle: p.id, verrous: p.verrous ?? [] });
+
+/** Clé de flag du verrou de rang `rang` : `false` = défait, absent = mis. */
+export const verrouKey = (cle: string, rang: number): string => `__verrou_${cle}_${rang}`;
+
+/** Clé de flag du seul essai d'un non spécialiste : présent & `true` = tenté. LDB 09 l.168 */
+export const verrouTenteKey = (cle: string): string => `__verrou_tente_${cle}`;
+
+/** Les verrous encore mis de `p`, à leur rang : ce qui le tient fermé, pour le geste, l'IA, l'affichage et le Sort. */
+export const verrousMis = (scene: Pick<Scene, 'flags'>, p: PorteurDeVerrous): { rang: number; verrou: Verrou }[] =>
+  p.verrous.flatMap((verrou, rang) => (scene.flags?.[verrouKey(p.cle, rang)] === false ? [] : [{ rang, verrou }]));
+
+/** Défait les verrous de `p` aux rangs `rangs`, tous sans eux : une NOUVELLE Scène, la même sans rien à défaire. PUR. */
+export function defaireLesVerrous<S extends Pick<Scene, 'flags'>>(scene: S, p: PorteurDeVerrous, rangs?: readonly number[]): S {
+  const mis = verrousMis(scene, p).filter(({ rang }) => !rangs || rangs.includes(rang));
+  return mis.length ? { ...scene, flags: { ...scene.flags, ...Object.fromEntries(mis.map(({ rang }) => [verrouKey(p.cle, rang), false])) } } : scene;
+}
+
 /** La découverte de cette porte secrète a-t-elle été TENTÉE ? Flag runtime (`secretTenteKey`) ; absent =
  *  jamais tentée (false). */
 export function porteTentee(scene: Pick<Scene, 'flags'>, seg: WallSeg): boolean {
@@ -1020,10 +1060,12 @@ export function setDoorTentee<S extends Pick<Scene, 'walls' | 'flags'>>(scene: S
 }
 
 /** Pose l'état OUVERT/FERMÉ d'une porte (flag runtime) — renvoie une NOUVELLE Scène (réf changée →
- *  recompute de la vue + re-rendu). No-op (même réf) si pas de porte à cette arête. PUR. */
+ *  recompute de la vue + re-rendu). No-op (même réf) si pas de porte à cette arête. Ouverte, ses verrous sont défaits. PUR. */
 export function setDoorOpen<S extends Pick<Scene, 'walls' | 'flags'>>(scene: S, x: number, y: number, side: WallSide, z: number, open: boolean): S {
-  if (!doorAt(scene, x, y, side, z)) return scene;
-  return { ...scene, flags: { ...scene.flags, [doorKey(x, y, side, z)]: open } };
+  const seg = doorAt(scene, x, y, side, z);
+  if (!seg) return scene;
+  const posee = { ...scene, flags: { ...scene.flags, [doorKey(x, y, side, z)]: open } };
+  return open ? defaireLesVerrous(posee, verrousDeLArete(seg)) : posee;
 }
 
 /** Bascule une porte (ouverte ↔ fermée). PUR (nouvelle Scène). */
@@ -1041,8 +1083,11 @@ export const porteBatieOuverte = (scene: Pick<Scene, 'flags'>, porte: Pick<Porte
   scene.flags?.[porteBatieKey(porte.id)] ?? !!porte.ouverteAuDepart;
 
 /** Bascule une porte bâtie (ouverte ↔ fermée), comme `toggleDoorIn`. PUR (nouvelle Scène). */
-export const basculerLaPorteBatie = <S extends Pick<Scene, 'flags'>>(scene: S, porte: Pick<PorteDuBati, 'id' | 'ouverteAuDepart'>): S =>
-  ({ ...scene, flags: { ...scene.flags, [porteBatieKey(porte.id)]: !porteBatieOuverte(scene, porte) } });
+export function basculerLaPorteBatie<S extends Pick<Scene, 'flags'>>(scene: S, porte: Pick<PorteDuBati, 'id' | 'ouverteAuDepart' | 'verrous'>): S {
+  const ouvre = !porteBatieOuverte(scene, porte);
+  const posee = { ...scene, flags: { ...scene.flags, [porteBatieKey(porte.id)]: ouvre } };
+  return ouvre ? defaireLesVerrous(posee, verrousDe(porte)) : posee;
+}
 
 /** `scene`, ses `portes` bâties ouvertes. PUR (nouvelle Scène). */
 export const ouvrirLesPortesBaties = <S extends Pick<Scene, 'flags'>>(scene: S, portes: readonly Pick<PorteDuBati, 'id'>[]): S =>
@@ -1057,8 +1102,13 @@ export function structureDownKey(x: number, y: number, side: WallSide, z = 0): s
   return `${PREFIXE_STRUCTURE_ABATTUE}${x}_${y}_${side}_${z}`;
 }
 
-/** Les fabriques des clés de flag d'une arête (`scene.flags`) : porte, porte secrète révélée et tentée, structure abattue. */
-export const FABRIQUES_DE_CLE_D_ARETE: readonly ((x: number, y: number, side: WallSide, z?: number) => string)[] = [doorKey, secretKey, secretTenteKey, structureDownKey];
+/** Les fabriques des clés de flag d'une arête (`scene.flags`) : porte, porte secrète révélée et tentée, structure abattue,
+ *  verrous défaits et leur essai. */
+export const FABRIQUES_DE_CLE_D_ARETE: readonly ((x: number, y: number, side: WallSide, z?: number) => string)[] = [
+  doorKey, secretKey, secretTenteKey, structureDownKey,
+  (x, y, side, z) => verrouTenteKey(verrousDeLArete({ x, y, side, z }).cle),
+  ...Array.from({ length: VERROUS_AU_PLUS }, (_, rang) => (x: number, y: number, side: WallSide, z?: number) => verrouKey(verrousDeLArete({ x, y, side, z }).cle, rang)),
+];
 
 /** Cette arête, à Structure ou nue, est-elle ABATTUE ? Flag runtime override ; absent = intacte (false). Une
  *  arête abattue ne bloque plus ni la vue ni le passage (la brèche est ouverte). */

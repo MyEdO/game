@@ -197,6 +197,12 @@
     "traitement": "aucun : SVG écrit à la main",
     "sha256": "d4df656a56b713baf049d104374b7275cea3342c648888ae1bf7141c726d2987"
   },
+  "metier-fleur.svg": {
+    "source": "dessin vectoriel original écrit par Claude pour l'utilisateur, 2026-12-26 ; enseigne de métier du Chemin du Magicien : une couronne de fleurs à son ruban",
+    "licence": "dessin fait pour l'utilisateur (#7264)",
+    "traitement": "aucun : SVG écrit à la main",
+    "sha256": "a485ba48ebf27f2748d4b92a937729fc8b172adf0c61e6cfdfb400ecda72dc84"
+  },
   "metier-plume.svg": {
     "source": "dessin vectoriel original écrit par Claude pour l'utilisateur, 2026-12-23 ; enseigne de métier des rues marchandes",
     "licence": "dessin fait pour l'utilisateur (#7264)",

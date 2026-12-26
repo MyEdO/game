@@ -479,7 +479,7 @@ export function viseeDuSoinDeclare(s: Jeu, p: PendingHeal): { seuil: number; cha
 /** Le patch d'une issue de dé sur un pending qui range son jet à plat : son dé, son DR, son verdict et sa cible mesurée,
  *  dont les composantes absentes effacent celles du jet remplacé. */
 const patchDeLIssue = (tr: JetPose): IssueDuDe & CibleMesuree => ({
-  drComptes: undefined, drDAvantage: undefined, drDeSequelle: undefined, drDeReussite: undefined, deNaturel: undefined, soldeDAvantage: undefined, echecImpose: undefined,
+  drComptes: undefined, drDAvantage: undefined, drDeSequelle: undefined, drDeReussite: undefined, deNaturel: undefined, deEcarte: undefined, soldeDAvantage: undefined, echecImpose: undefined,
   ...cibleMesuree(tr), roll: tr.roll, sl: tr.sl, success: tr.success,
 });
 

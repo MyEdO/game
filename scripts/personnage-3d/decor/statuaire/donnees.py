@@ -57,6 +57,8 @@ les y relier. Le matériau `sculpture` de la gargouille est la `pierre-atre` de 
 lisse sous un angle plus ouvert que lui (`ANGLE_LISSE`), comme celui de l'ancêtre nain. Aucun emplacement de palette ne nomme la pierre, l'os, la
 paille ni l'écaille : ils prennent `corps` ; l'ombre, la rune, la corne et la corde, `accent`."""
 
+REFERENCES = ("dessin `svg` de la fiche dans `src/data/props.json`", "aucune illustration au corpus")
+
 # Emplacement de palette et matière (domaine `prop` de `src/data/materials.json`) de chaque matériau (`habillage.py`).
 PIERRE = {"pierre": ("corps", "pierre-atre")}
 MARBRE = {"marbre": ("corps", "albatre")}

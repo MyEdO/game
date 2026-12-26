@@ -12,18 +12,29 @@ import { memoParIdentite } from '../lib/memoParIdentite';
 import { CHAR_KEYS, type ArmourPoints, type Combatant } from './types';
 import { blessuresPosees } from './characteristics';
 import { formulaExpectation, type Formula, type GameOp } from './ops';
-import { opsContreUnAdversaire, spellFlowFor, spellOps, type Flow } from './flowCore';
+import { estNomDOpDuMonde, estNomDOpDuNavire, type NomDOpDesHerosVises, type NomDOpDuGroupe, type NomDOpDuNavire } from './faitsDOp';
+import {
+  opsContreUnAdversaire,
+  spellFlowFor,
+  spellOps,
+  type Flow,
+  EMPTY_FLOW,
+  spellOpsVisees,
+  walkFlow,
+} from './flowCore';
+import { attaqueSaCible } from './magic';
+import type { Relation } from './relations';
 import { psychResolution } from './psychology';
 
 type SpellData = EntreeDuDataset<'spells'>;
 
-/** Cible neutre STABLE (carac. moyennes) des estimations sans cible : le signe d'un montant ici, l'EV d'attaque de l'IA
- *  sans ennemi de référence. */
+/** L'adversaire de référence STABLE (carac. moyennes, arme à une main) des estimations sans adversaire connu : le signe d'un
+ *  montant ici, le coup donné et le coup reçu que l'IA mesure. */
 export const GENERIC_DUMMY = memoParIdentite((cat: Catalogue): Combatant => {
   const sansBlessures: Omit<Combatant, 'wounds'> = {
     id: '__ai-dummy__', label: 'cible', kind: 'ennemi',
     characteristics: tableTotale(CHAR_KEYS, () => 30),
-    advantage: ELAN_NUL, conditions: [], weapons: [], armour: {} as ArmourPoints,
+    advantage: ELAN_NUL, conditions: [], weapons: [{ label: 'arme', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [] }], armour: {} as ArmourPoints,
     skills: [], talents: [], movement: 4,
   };
   return { ...sansBlessures, wounds: blessuresPosees(sansBlessures, undefined, undefined, cat) };
@@ -42,104 +53,114 @@ const issueFavorable = (o: Extract<GameOp, { op: 'issueDuTest' }>): boolean => o
 /** Une op `augmentWeapon` ôte-t-elle à l'arme ses Atouts, ou aggrave-t-elle ses Défauts ? VDM 05 l.326, l.411 */
 const degradeLArme = (o: Extract<GameOp, { op: 'augmentWeapon' }>): boolean => o.removeType === 'atout' || o.empirerLesDefauts === true;
 
-/** Une op est-elle de DÉGÂTS directs ? */
-export function opIsDamage(op: GameOp): boolean {
-  return op.op === 'wounds' || op.op === 'reduceToZero' || op.op === 'banish';
+/** Les ops d'un COMBATTANT : toutes, hors celles du navire et du monde (`faitsDOp`), que rien ne joue sur lui en combat. */
+export type NomDOpDuCombattant = Exclude<GameOp['op'], NomDOpDuNavire | NomDOpDuGroupe | NomDOpDesHerosVises>;
+export const estOpDuCombattant = (o: GameOp): o is Extract<GameOp, { op: NomDOpDuCombattant }> => !estNomDOpDuNavire(o.op) && !estNomDOpDuMonde(o.op);
+
+/** Ce qu'une op fait à qui la subit. `neutre` : ni un mal ni un bien par elle-même, ou selon ce qu'elle porte. */
+type Polarite = 'degats' | 'benefique' | 'hostile' | 'neutre';
+
+/** La polarité d'une grandeur bonne à qui la reçoit quand elle est positive. */
+const signe = (n: number): Polarite => (n > 0 ? 'benefique' : n < 0 ? 'hostile' : 'neutre');
+
+const toutes = (qualites: readonly { id: string }[] | undefined, polarite: 'atout' | 'defaut', cat: Catalogue): boolean =>
+  !!qualites?.every((q) => entreeDe('qualities', q.id, cat)?.polarite === polarite);
+
+/** La polarité de chaque op d'un combattant, lue au signe de son montant quand elle en porte un. Totale : une op neuve sans
+ *  polarité ne compile pas. #6023 ; #6035 ; #5042 */
+const POLARITE_DES_OPS: { readonly [K in NomDOpDuCombattant]: Polarite | ((op: Extract<GameOp, { op: K }>, cat: Catalogue) => Polarite) } = {
+  wounds: 'degats', reduceToZero: 'degats', banish: 'degats',
+  arrowWard: 'benefique', attackWardFM: 'benefique', remiseEnPx: 'benefique', avantageCompte: 'benefique', actionSupplementaire: 'benefique', critTwice: 'benefique', martyr: 'benefique',
+  suppressPsych: 'benefique', weatherWard: 'benefique', assiseFerme: 'benefique', deathWard: 'benefique', disponibiliteAuTroc: 'benefique', reportDesBlessures: 'benefique',
+  conditionWard: 'benefique', ignoreStatePenalties: 'benefique', cureCriticalWound: 'benefique', abregerLaFracture: 'benefique', cureDisease: 'benefique', grantFreeAttack: 'benefique',
+  echecDuSortHostile: 'benefique', briseALaPlaceDeLArmure: 'benefique', sentinelle: 'benefique', immunitePsy: 'benefique', peurInspiree: 'benefique', premierEvite: 'benefique', inapercu: 'benefique',
+  percer: 'benefique', regardDepuis: 'benefique', parerLesTirs: 'benefique', multiplieLesBlessures: 'benefique', heal: 'benefique', retirerLIvresse: 'benefique', grantNaturalWeapon: 'benefique',
+  lifeSteal: 'benefique', removeCondition: 'benefique', healCaster: 'benefique', gainAdvantage: 'benefique', gainFocus: 'benefique', topUpAdvantage: 'benefique', consacrerLeCorps: 'benefique',
+  ranimer: 'benefique', preventInfection: 'benefique', convalescenceAbregee: 'benefique', guerisonDuJour: 'benefique', aideMedicale: 'benefique', nourrir: 'benefique', noBreath: 'benefique',
+  noHunger: 'benefique', subsisterAvecPeu: 'benefique', nourriParLeFourrage: 'benefique', competenceALaPlace: 'benefique', nourrirLesSiens: 'benefique', grantTrait: 'benefique',
+  endPsych: 'benefique', removePsychTrait: 'benefique', domeWard: 'benefique', issueDeSeance: 'benefique', reserveDeChance: 'benefique', statutDouble: 'benefique', reussiteDOffice: 'benefique',
+  disponibilite: 'benefique', statutAuxTests: 'benefique', piecesMaintenues: 'benefique', deplacerLaZone: 'benefique', fermerLeGesteOffert: 'benefique',
+  premierCoupAmorti: 'benefique', multiplieLesSorts: 'benefique', imparfaiteMineureIgnoree: 'benefique', dissipeParForceMentale: 'benefique', dissipationSansPortee: 'benefique',
+  imposeLeDe: 'benefique', maladresseEvitable: 'benefique', blessuresContreDR: 'benefique', grantCareerSkill: 'benefique', grantCareerTalent: 'benefique', ouvrirDesTalents: 'benefique',
+  grantTalent: 'benefique', fuiteSansRiposte: 'benefique', reduceDiseaseDays: 'benefique', suppressSymptom: 'benefique', remedeDeMaladie: 'benefique', giveTrapping: 'benefique',
+  castWard: 'benefique', gesteOffert: 'benefique', grantWeapon: 'benefique',
+  manoeuvreOfferte: 'benefique', prolongerLEffet: 'benefique', donnerUnOrdre: 'benefique', localisationAbsente: 'benefique', localisationVisee: 'benefique', sensDeLaMagie: 'benefique', penitenceAchevee: 'benefique',
+  ouvrageEnCours: 'benefique', magieSure: 'benefique', decalageDeMeteo: 'benefique', determinationAuTestEtendu: 'benefique', drDeFocalisationDouble: 'benefique', relanceTenue: 'benefique',
+  breakBlade: 'hostile', detruireLObjet: 'hostile', interruptFocus: 'hostile', quitterLaRencontre: 'hostile', incantationImparfaite: 'hostile', oups: 'hostile', desarconner: 'hostile',
+  critiqueFatal: 'hostile', soulever: 'hostile', sansDefense: 'hostile', damageArmour: 'hostile', senseLoss: 'hostile', fracturer: 'hostile', blessureCritique: 'hostile',
+  empriseDeLOccupant: 'hostile', sortDeLOccupant: 'hostile', revele: 'hostile', fall: 'hostile', push: 'hostile', armourPierce: 'hostile', condition: 'hostile', objetPerdu: 'hostile',
+  kill: 'hostile', damageWornGear: 'hostile', loseTurn: 'hostile', suffocate: 'hostile', deuxJets: 'hostile', psychDevient: 'hostile', reserveFermee: 'hostile', relanceImposee: 'hostile',
+  restriction: 'hostile', allegeance: 'hostile', tourImpose: 'hostile', detourneDeLAuteur: 'hostile', regainDeFortune: 'hostile', fortuneCorruptrice: 'hostile', oublierLeSort: 'hostile',
+  suppressTalents: 'hostile', deityBan: 'hostile', prayerForAction: 'hostile', frappeEnDernier: 'hostile', exposeDisease: 'hostile', contractDisease: 'hostile', retirerDuJeu: 'hostile',
+  aLAutreEnSelle: 'hostile', augmentationsPerdues: 'hostile', difficulteEnversLesFideles: 'hostile', perdreUnAcquis: 'hostile', retraitDiffere: 'hostile',
+  plafondDActivites: 'neutre', disarm: 'neutre', handGate: 'neutre', ignoreAnimosity: 'neutre', tenirEnSelle: 'neutre', ralentirLaCharge: 'neutre', removeShipPoste: 'neutre', attackKeyword: 'neutre',
+  crewTestMod: 'neutre', endTransform: 'neutre', statusMod: 'neutre', attrMod: 'neutre', critOnRoll: 'neutre', tempsSuspendu: 'neutre', teamCommander: 'neutre', weaponDamageMod: 'neutre',
+  weaponRollMod: 'neutre', narrative: 'neutre', corruptionExposure: 'neutre', grantSymptom: 'neutre', poserLaSequelle: 'neutre', amputer: 'neutre', guerisonComplete: 'neutre', sinMod: 'neutre',
+  sbBonus: 'neutre', moveScale: 'neutre', maxWeaponHands: 'neutre', moveMod: 'neutre', light: 'neutre', altitude: 'neutre', visionNocturne: 'neutre', visionLointaine: 'neutre',
+  traverserLesObstacles: 'neutre', ralentitLAssaut: 'neutre', invisibleJusquAuTir: 'neutre', testInterdit: 'neutre', demasquerLeFaux: 'neutre', chatieLesProfanateurs: 'neutre', chain: 'neutre',
+  teleport: 'neutre', rollMutation: 'neutre', money: 'neutre', rabaisDIntermede: 'neutre', revelerLeDefaut: 'neutre', taillerLObjet: 'neutre', confisquer: 'neutre', ecouler: 'neutre',
+  dette: 'neutre', identiteDEmprunt: 'neutre', prixFeint: 'neutre', horsDuMonde: 'neutre', feuDuDecor: 'neutre', reveler: 'neutre', concevoir: 'neutre', jauge: 'neutre',
+  attaquesSubies: 'neutre', spendAdvantage: 'neutre', assistance: 'neutre', grantPsychTrait: 'neutre', removeTrait: 'neutre', lierLaBete: 'neutre', naitreLeFamilier: 'neutre',
+  desapprendreLeTrait: 'neutre', offTerrainMod: 'neutre', desertionALaRelache: 'neutre', etatTenace: 'neutre', marcheSousEtat: 'neutre', esquiveInterdite: 'neutre', refusDeServir: 'neutre',
+  jetDeTraitDivise: 'neutre', traitSuspendu: 'neutre', charDRBonus: 'neutre', chanceInterdite: 'neutre', competenceDeBase: 'neutre', sortOuvert: 'neutre', retraitParDetermination: 'neutre',
+  sansVoix: 'neutre', sonEtouffe: 'neutre', etatRetenu: 'neutre', vivresAssures: 'neutre', leverLEffetDurable: 'neutre', maladresseIgnoree: 'neutre', penalitesDeStatutIgnorees: 'neutre',
+  charDamage: 'neutre', copierCaracteristique: 'neutre', testDAgir: 'neutre', mouvementOuAction: 'neutre', ventsSurLesSorts: 'neutre', incomingSpellDRMod: 'neutre', forbidFlee: 'neutre',
+  grantReverseToken: 'neutre', muerLaMaladie: 'neutre', summon: 'neutre', scheduleRespawn: 'neutre', polymorph: 'neutre', incomingAttackMod: 'neutre', incomingTestMod: 'neutre',
+  incomingAdvantage: 'neutre', aggravateSymptom: 'neutre', attenuateSymptom: 'neutre', intoxicate: 'neutre', transform: 'neutre', rollTable: 'neutre', perRound: 'neutre', atExpiry: 'neutre',
+  effetsDeclenches: 'neutre', aura: 'neutre', delayed: 'neutre', zone: 'neutre', effetDurable: 'neutre', rollThreshold: 'neutre',
+  charMod: (op, cat) => signe(montantSigne({ amount: op.mod }, cat)),
+  testMod: (op, cat) => signe(montantSigne({ amount: op.amount }, cat)),
+  ap: (op, cat) => signe(montantSigne({ amount: op.amount }, cat)),
+  skillDRBonus: (op, cat) => signe(montantSigne({ amount: op.bonus }, cat)),
+  gainResource: (op, cat) => signe(montantSigne(op, cat)),
+  corruption: (op, cat) => signe(-montantSigne(op, cat)),
+  indiceMod: (op, cat) => signe(montantSigne(op, cat) * (entreeDe('traits', op.trait.id, cat)?.valeur?.parPoint ?? 0)),
+  skillMod: (op) => signe(op.mod),
+  deitySkillMod: (op) => signe(op.mod),
+  diseaseTestMod: (op) => signe(op.amount),
+  severiteSubie: (op) => signe(-op.amount),
+  mitigateIncoming: (op, cat) => (op.mode === 'degats' ? signe(montantSigne({ amount: op.amount }, cat)) : 'benefique'),
+  initiativeContre: (op) => (op.amount > 0 ? 'benefique' : 'neutre'),
+  tailleEnForceOpposee: (op) => (op.crans > 0 ? 'benefique' : 'neutre'),
+  castingNumberMod: (op) => ((op.modificateur.delta ?? 0) < 0 || (op.modificateur.divide ?? 1) > 1 ? 'benefique' : 'neutre'),
+  castPenalty: (op) => (op.blocked || op.maxZeroDR || op.doublesImparfaits !== undefined || op.doublesRates !== undefined ? 'hostile' : signe(op.mod ?? 0)),
+  augmentWeapon: (op) => (degradeLArme(op) ? 'hostile' : 'benefique'),
+  issueDuTest: (op) => (issueFavorable(op) ? 'benefique' : 'hostile'),
+  echecDExposition: (op) => (op.retire ? 'benefique' : 'hostile'),
+  paliersDeCharge: (op) => (op.aucun ? 'benefique' : 'hostile'),
+  gainMultiplie: (op) => (op.soin ? 'benefique' : 'hostile'),
+  dissiper: (op) => (op.sorts === 'hostiles' ? 'benefique' : 'hostile'),
+  suspendreLObjet: (op) => (op.origine ? 'benefique' : 'hostile'),
+  fouleComptee: (op) => (!op.isole && !op.brutAuxImparfaites ? 'benefique' : 'neutre'),
+  freeReroll: (op) => (op.contreLui ? 'hostile' : 'benefique'),
+  agrandirLeDecor: 'neutre', bruit: 'neutre', fuiteDeCargaison: 'neutre', partagerLesTraitsPsy: 'neutre', phenomene: 'neutre', plafondDeVol: 'neutre', poserLEtatDeLObjet: 'neutre', prendreEnMain: 'neutre',
+  transformerLObjet: 'neutre', porteDuDecor: 'neutre', poserLEtatDuLieu: 'neutre', meteoImposee: 'neutre', gardeDesCommandements: 'hostile',
+  vent: (op) => (op.favorable ? 'benefique' : op.force !== undefined ? 'hostile' : 'neutre'),
+  confereDesQualites: (op, cat) => (toutes(op.qualites, 'atout', cat) ? 'benefique' : 'neutre'),
+  poserDesQualites: (op, cat) => (op.auChoix === 'atout' || toutes(op.qualites, 'atout', cat) ? 'benefique'
+    : op.auChoix === 'defaut' || toutes(op.qualites, 'defaut', cat) ? 'hostile' : 'neutre'),
+  beginPsych: (op, cat) => (['terreur', 'etendu'].includes(psychResolution(op.type.id, cat).mode ?? 'simple') ? 'hostile' : 'neutre'),
+  tantQue: (op, cat) => (op.passive.some((o) => opIsHostileControl(o, cat)) ? 'hostile'
+    : op.passive.length > 0 && op.passive.every((o) => opIsBeneficial(o, cat)) ? 'benefique' : 'neutre'),
+};
+
+function polariteDe(op: GameOp, cat: Catalogue): Polarite {
+  if (!estOpDuCombattant(op)) return 'neutre';
+  const polarite = POLARITE_DES_OPS[op.op] as Polarite | ((op: GameOp, cat: Catalogue) => Polarite);
+  return typeof polarite === 'function' ? polarite(op, cat) : polarite;
 }
 
-/** Une op est-elle BÉNÉFIQUE ? (data-driven, par `op` — pas de nom de sort.) Couvre octrois, soins et toute op
- *  à montant SIGNÉ lue à son signe. Sert le DÉFAUT signé de `opValue` (longue traîne des ops) et la polarité
- *  d'un sort (`spellAffinity`). #6023 #6035 */
-export function opIsBeneficial(op: GameOp, cat: Catalogue): boolean {
-  switch (op.op) {
-    case 'dissiper': return op.sorts === 'hostiles';
-    case 'heal': case 'healCaster': case 'cureCriticalWound': case 'cureDisease': case 'remedeDeMaladie': case 'abregerLaFracture':
-    case 'reduceDiseaseDays': case 'suppressSymptom': case 'gesteOffert': case 'fermerLeGesteOffert': case 'deplacerLaZone': case 'manoeuvreOfferte': case 'prolongerLEffet': case 'preventInfection': case 'convalescenceAbregee': case 'guerisonDuJour': case 'aideMedicale': case 'nourrir': case 'removeCondition': case 'endPsych':
-    case 'grantTalent': case 'grantTrait': case 'grantWeapon':
-    case 'grantNaturalWeapon': case 'gainAdvantage': case 'topUpAdvantage': case 'gainFocus':
-    case 'reserveDeChance': case 'critTwice': case 'ignoreStatePenalties': case 'suppressPsych':
-    case 'noBreath': case 'noHunger': case 'subsisterAvecPeu': case 'competenceALaPlace': case 'nourriParLeFourrage': case 'nourrirLesSiens': case 'weatherWard': case 'assiseFerme': case 'localisationAbsente': case 'deathWard': case 'ranimer': case 'retirerLIvresse': case 'consacrerLeCorps': case 'conditionWard': case 'castWard': case 'arrowWard':
-    case 'domeWard': case 'attackWardFM': case 'avantageCompte': case 'multiplieLesBlessures': case 'parerLesTirs': case 'actionSupplementaire': case 'martyr': case 'giveTrapping':
-    case 'lifeSteal': case 'grantFreeAttack': case 'removePsychTrait':
-    case 'echecDuSortHostile': case 'briseALaPlaceDeLArmure': case 'immunitePsy': case 'peurInspiree': case 'piecesMaintenues': case 'premierEvite': case 'sentinelle': case 'inapercu': case 'percer': case 'regardDepuis':
-    case 'grantCareerSkill': case 'grantCareerTalent': case 'fuiteSansRiposte': case 'reportDesBlessures': case 'disponibiliteAuTroc': case 'multiplieLesSorts': case 'imparfaiteMineureIgnoree': case 'dissipeParForceMentale': case 'dissipationSansPortee': case 'imposeLeDe': case 'maladresseEvitable': case 'blessuresContreDR': case 'statutAuxTests': case 'statutDouble': case 'disponibilite': case 'reussiteDOffice': case 'ouvrirDesTalents': case 'remiseEnPx': case 'premierCoupAmorti': case 'issueDeSeance': case 'penitenceAchevee':
-    case 'ouvrageEnCours': case 'magieSure': case 'decalageDeMeteo': case 'determinationAuTestEtendu': case 'drDeFocalisationDouble': case 'relanceTenue':
-      return true;
-    case 'issueDuTest': return issueFavorable(op);
-    case 'mitigateIncoming': return op.mode !== 'degats' || op.amount > 0;
-    case 'augmentWeapon': return !degradeLArme(op);
-    case 'tantQue': return op.passive.length > 0 && op.passive.every((o) => opIsBeneficial(o, cat));
-    case 'confereDesQualites': return op.qualites.every((q) => entreeDe('qualities', q.id, cat)?.polarite === 'atout');
-    case 'poserDesQualites': return op.auChoix === 'atout' || !!op.qualites?.every((q) => entreeDe('qualities', q.id, cat)?.polarite === 'atout');
-    case 'castingNumberMod': return (op.modificateur.delta ?? 0) < 0 || (op.modificateur.divide ?? 1) > 1;
-    case 'skillDRBonus': return montantSigne({ amount: op.bonus }, cat) > 0;
-    case 'indiceMod': return montantSigne(op, cat) * (entreeDe('traits', op.trait.id, cat)?.valeur?.parPoint ?? 0) > 0;
-    case 'charMod': return montantSigne({ amount: op.mod }, cat) > 0;
-    case 'suspendreLObjet': return !!op.origine;
-    case 'fouleComptee': return !op.isole && !op.brutAuxImparfaites;
-    case 'freeReroll': return !op.contreLui;
-    case 'initiativeContre': return op.amount > 0;
-    case 'tailleEnForceOpposee': return op.crans > 0;
-    case 'vent': return op.favorable === true;
-    case 'severiteSubie': return op.amount < 0;
-    case 'paliersDeCharge': return !!op.aucun;
-    case 'gainMultiplie': return !!op.soin;
-    case 'skillMod': case 'deitySkillMod': return op.mod > 0;
-    case 'testMod': return montantSigne({ amount: op.amount }, cat) > 0;
-    case 'diseaseTestMod': return op.amount > 0;
-    case 'gainResource': return montantSigne(op, cat) > 0;
-    case 'corruption': return montantSigne(op, cat) < 0;
-    case 'ap': return montantSigne({ amount: op.amount }, cat) > 0;
-    case 'echecDExposition': return op.retire === true;
-    case 'castPenalty': return (op.mod ?? 0) > 0 && !op.blocked && !op.maxZeroDR;
-    default: return false;
-  }
-}
+/** L'op ôte-t-elle des Blessures : ce qui fait d'un sort une attaque ? Une mise à mort s'offre aussi à qui agonise. LDB 48 l.546 */
+const oteDesBlessures = (op: GameOp): boolean => estOpDuCombattant(op) && POLARITE_DES_OPS[op.op] === 'degats';
 
-/** Une op est-elle HOSTILE sans dégât direct ? (État, op à montant SIGNÉ lue à son signe, suffocation,
- *  maladie, poussée…). Les dégâts (`opIsDamage`) sont exclus ici. #6023 #6035 */
-export function opIsHostileControl(op: GameOp, cat: Catalogue = catalogueDuProcessus()): boolean {
-  switch (op.op) {
-    case 'condition': return true;
-    case 'beginPsych': {
-      const { mode } = psychResolution(op.type.id, cat);
-      return mode === 'terreur' || mode === 'etendu';
-    }
-    case 'corruption': return montantSigne(op, cat) > 0;
-    case 'kill': case 'sansDefense':
-    case 'suffocate': case 'exposeDisease': case 'contractDisease':
-    case 'blessureCritique': case 'fracturer': case 'damageArmour': case 'damageWornGear': case 'objetPerdu': case 'deityBan': case 'prayerForAction': case 'push':
-    case 'fall': case 'auCavalier': case 'retirerDuJeu': case 'critiqueFatal': case 'soulever': case 'interruptFocus':
-    case 'senseLoss': case 'loseTurn': case 'breakBlade': case 'detruireLObjet': case 'desarconner': case 'quitterLaRencontre': case 'armourPierce': case 'suppressTalents': case 'augmentationsPerdues': case 'difficulteEnversLesFideles': case 'frappeEnDernier':
-    case 'regainDeFortune': case 'fortuneCorruptrice': case 'oublierLeSort': case 'perdreUnAcquis':
-    case 'incantationImparfaite': case 'oups': case 'empriseDeLOccupant': case 'sortDeLOccupant':
-    case 'psychDevient': case 'retraitDiffere': case 'reserveFermee': case 'restriction': case 'tourImpose': case 'detourneDeLAuteur': case 'allegeance': case 'revele': case 'deuxJets': case 'relanceImposee':
-      return true;
-    case 'gainMultiplie': return !op.soin;
-    case 'tantQue': return op.passive.some((o) => opIsHostileControl(o, cat));
-    case 'echecDExposition': return !op.retire;
-    case 'poserDesQualites': return op.auChoix === 'defaut' || !!op.qualites?.every((q) => entreeDe('qualities', q.id, cat)?.polarite === 'defaut');
-    case 'severiteSubie': return op.amount > 0;
-    case 'dissiper': return op.sorts !== 'hostiles';
-    case 'issueDuTest': return !issueFavorable(op);
-    case 'augmentWeapon': return degradeLArme(op);
-    case 'vent': return op.force !== undefined;
-    case 'skillDRBonus': return montantSigne({ amount: op.bonus }, cat) < 0;
-    case 'indiceMod': return montantSigne(op, cat) * (entreeDe('traits', op.trait.id, cat)?.valeur?.parPoint ?? 0) < 0;
-    case 'charMod': return montantSigne({ amount: op.mod }, cat) < 0;
-    case 'suspendreLObjet': return !op.origine;
-    case 'freeReroll': return op.contreLui !== undefined;
-    case 'paliersDeCharge': return !op.aucun;
-    case 'skillMod': case 'deitySkillMod': return op.mod < 0;
-    case 'testMod': return montantSigne({ amount: op.amount }, cat) < 0;
-    case 'diseaseTestMod': return op.amount < 0;
-    case 'mitigateIncoming': return op.mode === 'degats' && op.amount < 0;
-    case 'gainResource': return montantSigne(op, cat) < 0;
-    case 'ap': return montantSigne({ amount: op.amount }, cat) < 0;
-    case 'castPenalty': return (op.mod ?? 0) < 0 || op.blocked === true || op.maxZeroDR === true || op.doublesImparfaits !== undefined || op.doublesRates !== undefined;
-    default: return false;
-  }
-}
+/** Une op est-elle de DÉGÂTS directs, mise à mort comprise ? */
+export const opIsDamage = (op: GameOp): boolean => oteDesBlessures(op) || op.op === 'kill';
+
+/** Une op est-elle BÉNÉFIQUE à qui la reçoit ? Sert la polarité d'un sort (`spellAffinity`). #6023 #6035 */
+export const opIsBeneficial = (op: GameOp, cat: Catalogue): boolean => polariteDe(op, cat) === 'benefique';
+
+/** Une op est-elle HOSTILE sans dégât direct (État, montant qui dessert, suffocation, maladie, poussée…) ? #6023 #6035 */
+export const opIsHostileControl = (op: GameOp, cat: Catalogue = catalogueDuProcessus()): boolean => polariteDe(op, cat) === 'hostile';
 
 /** Polarité d'un sort, DATA-DRIVEN (jamais un nom) : OFFENSIF s'il est un Projectile magique ou un Souffle, OU si ses ops
  *  VISÉES (`opsContreUnAdversaire`) portent une op de DÉGÂT ou de CONTRÔLE hostile sur la cible. Sinon BÉNÉFIQUE
@@ -154,12 +175,62 @@ export function spellIsOffensive(spell: Pick<SpellData, 'missile'> & { effects?:
 export const sortAttaqueSaCible = (spell: Parameters<typeof spellIsOffensive>[0], cat: Catalogue): boolean =>
   spellIsOffensive({ ...spell, effects: spellFlowFor(spell.effects, 'target') }, cat);
 
-/** Le sort tel que le vit qui se tient dans sa zone : ses passifs, ce qu'elle joue à sa traversée, à chaque Round ou sur qui la voit compte
- *  comme un effet à la cible. Une zone qui trie qui elle gêne (`barriere`, `qui`) n'y ajoute rien. LDB 48 l.252, l.286 ; CRB 071 l.177 ; VDM 08 l.374 */
+export type SpellAffinity = 'ennemi' | 'allie' | 'tout';
+
+/** Côté qu'un sort VISE, DÉRIVÉ de ses effets modélisés (aucun champ manuel) : un sort qui déclare un effet pour
+ *  chaque relation au lanceur (opposition gardée `opposed.garde`, ou `si` sur `relation` aux deux branches
+ *  porteuses, `effetParRelation`) → 'tout' ; Projectile / Test opposé / Souffle / Attaques en chaîne, ou une op VISÉE
+ *  (`spellOpsVisees`) de dégâts → 'ennemi' ; sinon des ops visées hostiles seules → 'ennemi', bénéfiques seules →
+ *  'allie' ; mixtes, narratives ou sans op classée → 'tout'. Polarité des ops : les classificateurs signés du moteur (`oteDesBlessures`, `opIsHostileControl`,
+ *  `opIsBeneficial`), source unique. #6035 */
+export function spellAffinity(spell: SpellData, cat: Catalogue): SpellAffinity {
+  if (spell.opposed?.garde || effetParRelation(spell.effects)) return 'tout';
+  if (attaqueSaCible(spell) || spell.opposed) return 'ennemi';
+  // Attaques en chaîne porte son rebond en op `on:'caster'`, invisible au scan 'target' mais OFFENSIF → ciblage ennemi.
+  if (spellOps(spell.effects, 'caster').some((o) => o.op === 'chain')) return 'ennemi';
+  const contre = opsContreUnAdversaire(spell.effects);
+  if (contre.some(oteDesBlessures)) return 'ennemi';
+  const hostile = contre.some((op) => opIsHostileControl(op, cat));
+  const benefique = spellOpsVisees(spell.effects, 'target').some((op) => opIsBeneficial(op, cat));
+  return hostile === benefique ? 'tout' : hostile ? 'ennemi' : 'allie';
+}
+
+const RELATIONS: readonly Relation[] = ['soi', 'allie', 'adversaire'];
+
+/** Le Flow déclare-t-il, par ses `si` sur la `relation` de la cible au lanceur, des ops visées pour un allié ET
+ *  pour un adversaire ? Une branche `alors` vaut pour la relation nommée, une branche `sinon` pour les autres. */
+function effetParRelation(flow: SpellData['effects']): boolean {
+  const couvertes = new Set<Relation>();
+  if (flow) walkFlow(flow, (n) => {
+    if (n.kind !== 'si' || n.condition.kind !== 'relation' || n.condition.who !== 'target') return;
+    const { is } = n.condition;
+    const nommee = RELATIONS.find((r) => r === is);
+    if (!nommee) return; // camp absolu (`groupe`, `neutre`, `hostile`) : aucune relation au lanceur
+    if (spellOpsVisees(n.alors, 'target').length) couvertes.add(nommee);
+    if (n.sinon && spellOpsVisees(n.sinon, 'target').length) RELATIONS.filter((r) => r !== nommee).forEach((r) => couvertes.add(r));
+  });
+  return couvertes.has('allie') && couvertes.has('adversaire');
+}
+
+/** Le sort tel que le vit qui se tient dans sa zone : sa lumière, ses passifs, ce qu'elle joue à sa traversée, à chaque Round ou sur qui la voit et l'arrêt d'une
+ *  barrière à deux sens comptent comme des effets à la cible, sur ceux que la zone trie (`qui`). LDB 48 l.252, l.286, l.558 ; CRB 071 l.177 ; VDM 08 l.374 */
 export function sortDansSaZone<S extends Pick<SpellData, 'effects'>>(spell: S): S {
-  const zones = spellOps(spell.effects, 'caster').flatMap((o) => (o.op === 'zone' && !o.barriere && !o.qui ? [o] : []));
-  const ops = zones.flatMap((o) => [...spellOps(o.onCross, 'target'), ...(o.passive ?? []), ...(o.passiveDesPris ?? []), ...spellOps(o.perRound, 'target')]);
-  const vues = zones.flatMap((o) => o.quiLaVoit ?? []);
-  if (!(ops.length || vues.length) || !spell.effects) return spell;
-  return { ...spell, effects: { kind: 'sequence', etapes: [spell.effects, ...(ops.length ? [{ kind: 'effet' as const, effet: { type: 'ops' as const, on: 'target' as const, ops } }] : []), ...vues] } };
+  const vecues = spellOps(spell.effects, 'caster').flatMap((o) => (o.op === 'zone' ? vecuDansLaZone(o) : []));
+  return vecues.length && spell.effects ? { ...spell, effects: { kind: 'sequence', etapes: [spell.effects, ...vecues] } } : spell;
+}
+
+/** Ce que joue la zone `o` sur qui s'y tient ; rien d'une zone qui n'y fait rien. */
+function vecuDansLaZone(o: Extract<GameOp, { op: 'zone' }>): Flow[] {
+  const surLui = (ops: readonly GameOp[]): Flow[] => (ops.length ? [{ kind: 'effet', effet: { type: 'ops', on: 'target', ops: [...ops] } }] : []);
+  const retenu = o.barriere?.deuxSens ? surLui([{ op: 'restriction', gating: { movement: 'none' } }])[0] : undefined;
+  const { si, test } = o.barriere ?? {};
+  const arret: Flow | undefined = retenu && test ? { kind: 'test', test, reussite: EMPTY_FLOW, echec: retenu } : retenu;
+  // Au lanceur, la clarté compte dans l'abri de sa zone (`abriDeLaZone`).
+  const clarte: Flow[] = typeof o.lumiere === 'object' ? [{ kind: 'si', condition: { kind: 'not', of: { kind: 'relation', who: 'target', is: 'soi' } }, alors: surLui([{ op: 'light', radiusM: o.lumiere.radiusMeters }])[0] }] : [];
+  const etapes: Flow[] = [
+    ...clarte, ...surLui([...(o.passive ?? []), ...(o.passiveDesPris ?? [])]), ...(o.onCross ? [o.onCross] : []), ...(o.perRound ? [o.perRound] : []), ...(o.quiLaVoit ? [o.quiLaVoit] : []),
+    ...(arret ? [si ? { kind: 'si' as const, condition: si, alors: arret } : arret] : []),
+  ];
+  if (!etapes.length) return [];
+  return o.qui ? [{ kind: 'si', condition: o.qui, alors: { kind: 'sequence', etapes } }] : etapes;
 }

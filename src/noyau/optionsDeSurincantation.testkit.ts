@@ -15,7 +15,7 @@ import { aiOvercastPlan } from './combatFlow';
 import { cliquerSurLeCombattant } from './combatOrParty';
 import type { BattleState } from './etat';
 import { fenetreDIncantation, refusDesOptionsDeSurincantation } from './fenetreDIncantation';
-import { emptyScene } from './monde/scene';
+import { emptyScene, type SceneEntity } from './monde/scene';
 
 export const CAT = catalogueDuProcessus();
 /** Le Sort `id` du catalogue. */
@@ -51,7 +51,9 @@ export function incanter({ banc, qui }: ReturnType<typeof auCombat>, id: string,
   const cn = sort(id).cn;
   if (cn) qui(lanceur).focus = { spell: id, dr: cn } as Combatant['focus'];
   jeu().incanterLeSort(lanceur, id);
-  if (!jeu().pendingCast) cliquerSurLeCombattant(jeu, cible, { confirm: true });
+  const decor = jeu().scene?.entities.find((e) => e.id === cible);
+  if (decor) jeu().cliquerLaCase({ ...decor.pos }, undefined, { confirm: true });
+  else if (!jeu().pendingCast) cliquerSurLeCombattant(jeu, cible, { confirm: true });
   if (effet) {
     jeu().jetRegler('incantation', 'effetAuChoix', effet);
     expect(jeu().pendingCast?.effetAuChoix, `${id} : effet au choix`).toBe(effet);
@@ -60,6 +62,10 @@ export function incanter({ banc, qui }: ReturnType<typeof auCombat>, id: string,
   jeu().jetImposerLeResultat('incantation', de);
   return fenetreDIncantation(jeu())?.surincantation?.option?.surplus ?? 0;
 }
+
+/** Un décor de la fiche `fiche`, posé en scène en (3, 5). */
+export const poserUnDecor = (banc: Banc, id: string, fiche: string) =>
+  banc.setState((s) => ({ scene: { ...s.scene!, entities: [...s.scene!.entities, { id, kind: 'prop', decor: { id: fiche }, pos: { x: 3, y: 5 } } as SceneEntity] } }));
 
 /** `incanter` un Sort à options ou à échelle. */
 export function jeter(combat: ReturnType<typeof auCombat>, id: string, cible = 'l', effet?: string): number {
@@ -109,9 +115,10 @@ export function repondre(banc: Banc, ...reponses: string[]): void {
 export const dits = (banc: Banc) => JSON.stringify([banc.getState().battle?.log, banc.getState().pendingLogQueue]);
 
 /** La fenêtre de `id` offre les `options` du texte à leur prix (`[option, dr, max?]`), et aucune échelle à côté. */
-export function verifierLOffre(id: string, options: readonly [string, number, number?][], cible: { plus?: Partial<Combatant> } = {}): void {
-  const combat = auCombat({ id: 'c', x: 3, ...cible });
-  const surplus = jeter(combat, id, sort(id).range?.kind === 'self' ? 'l' : 'c');
+export function verifierLOffre(id: string, options: readonly [string, number, number?][], { plus, decor }: { plus?: Partial<Combatant>; decor?: string } = {}): void {
+  const combat = auCombat({ id: 'c', x: 3, ...(plus ? { plus } : {}) });
+  if (decor) poserUnDecor(combat.banc, 'decor', decor);
+  const surplus = jeter(combat, id, sort(id).target?.kind === 'decor' ? 'decor' : sort(id).range?.kind === 'self' ? 'l' : 'c');
   const { options: offre } = fenetreDIncantation(combat.banc.getState())!;
   expect(offre?.options.map((o) => [o.valeur, o.refus?.motif ?? null])).toEqual(options.map(([o]) => [cles(id, o), null]));
   for (const [o, dr, max = Infinity] of options) {

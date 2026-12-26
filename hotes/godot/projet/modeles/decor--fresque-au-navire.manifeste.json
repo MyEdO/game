@@ -1,0 +1,46 @@
+{
+  "schema": 3,
+  "categorie": "decor",
+  "cle": {
+    "prop": "fresque-au-navire"
+  },
+  "liaison": {
+    "mode": "rigide"
+  },
+  "surfaces": [
+    {
+      "nom": "blanchi",
+      "palette": "bois",
+      "matiere": "prop--bois-blanchi"
+    },
+    {
+      "nom": "brun",
+      "palette": "bois",
+      "matiere": "prop--noyer"
+    },
+    {
+      "nom": "rouille",
+      "palette": "accent",
+      "matiere": "prop--pigment-rouille"
+    },
+    {
+      "nom": "pbleu",
+      "palette": "vet1",
+      "matiere": "prop--pigment-bleu"
+    },
+    {
+      "nom": "por",
+      "palette": "cuir",
+      "matiere": "prop--pigment-or"
+    },
+    {
+      "nom": "pbrun",
+      "palette": "cuir",
+      "matiere": "prop--pigment-brun"
+    }
+  ],
+  "glb": {
+    "sha256": "00eb92f3cdd92d3767fbc71a0c2e471855dd6e170f552000d98db78b6d4282e5",
+    "octets": 205936
+  }
+}

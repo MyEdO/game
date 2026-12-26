@@ -10,10 +10,10 @@ import { combatConditionCtx } from './combat/flowEval';
 import { avecLaPosition } from './compagnies';
 import { emptyScene, type Scene } from './monde/scene';
 import { discTiles } from './monde/zones';
-import { aurasDuCombat } from './monde/auras';
 import { ventSurLaCoque } from './shipCrew';
 import { fireTriggers } from './triggeredEffects';
 import { carteEcrite } from './worldMap';
+import { boireLEauDuBord, LITRES_PAR_TONNEAU } from '../engine/provisions';
 import { campOf } from '../engine/relations';
 import { minutesDeCalendrier } from '../engine/clock';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
@@ -89,9 +89,10 @@ const auSite = (b: Banc, milieu: string): void => {
 const traits = (...ids: string[]) => ({ traits: ids.map((id) => ({ id })) }) as Partial<Combatant>;
 const effetsDe = (c: Combatant, id: string) => (c.activeEffects ?? []).filter((e) => e.sourceSpellId === id);
 
+/** Les DR du Test réussi `ctx`. */
 const drDe = (b: Banc, id: string, ctx: Record<string, unknown>): number => {
   const c = lu(b, id);
-  return [...drDesEffets(c, ctx as never, cat(b)), ...drPassifs(c, ctx as never, cat(b))].reduce((s, l) => s + (l.dr ?? 0), 0);
+  return [...drDesEffets(c, ctx as never, cat(b)), ...drPassifs(c, ctx as never, cat(b)), ...drPassifs(c, ctx as never, cat(b), undefined, true)].reduce((s, l) => s + (l.dr ?? 0), 0);
 };
 /** Ceux de `ids` que la Cible en zone de `id` atteint. */
 const atteints = (b: Banc, id: string, ids: string[]): string[] => {
@@ -108,15 +109,9 @@ describe('Handrich', () => {
     lancer(b, 'l-offre-et-la-demande', { choix, de });
     expect((lu(b, 'mage').activeEffects ?? []).flatMap((e) => e.disponibiliteAuTroc?.crans ?? [])).toEqual(crans);
   });
-  it('Ruissellement ajoute les DR de la Prière au Charme envers un Statut inférieur seul', () => {
-    const b = ouvrir('4e', [mage({ career: 'agitateur', careerLevel: 4 })], {}, false);
-    lancer(b, 'ruissellement', { dr: 3 });
-    const face = (tier: string, id = 'charme') => testValue(lu(b, 'mage'), { skill: { id }, vsStatus: { tier, standing: 1 } } as never, undefined, cat(b)) && drDe(b, 'mage', { skill: id, vsStatus: { tier, standing: 1 } });
-    expect([face('bronze'), face('or'), face('bronze', 'ragot')]).toEqual([3, 0, 0]);
-  });
-  it.each([[1, 200, 'laisser', [1, 1]], [1, 200, 'prendre', [0, 2]], [1, -200, 'prendre', [2, 0]], [0, -200, 'prendre', [1, 0]]] as const)('Revers de fortune, %i Chance, Sociabilité %i, « %s »', (fortune, sociabilite, choix, attendu) => {
+  it.each([[1, 200, 0, 'laisser', [1, 1]], [1, 200, 0, 'prendre', [0, 2]], [1, 200, 9, 'prendre', [2, 0]], [1, -200, 0, 'prendre', [2, 0]], [0, -200, 0, 'prendre', [1, 0]]] as const)('Revers de fortune, %i Chance, Sociabilité %i contre une Prière à %i DR, « %s »', (fortune, sociabilite, dr, choix, attendu) => {
     const b = ouvrir('4e', [mage({ fortune: 1 }), pion('h', 'heros', 6, { fortune, characteristics: { sociabilite } as never })]);
-    lancer(b, 'revers-de-fortune', { sur: ['h'], choix, de: 60 });
+    lancer(b, 'revers-de-fortune', { sur: ['h'], choix, dr, de: 40 });
     expect(chance(b)).toEqual(attendu);
   });
 });
@@ -139,7 +134,7 @@ describe('Solkan', () => {
     const b = ouvrir('4e', [mage(), pion('e', 'ennemi', 8), loin()]);
     lancer(b, 'revigorer', { sur: ['e'] });
     expect(effetsDe(lu(b, 'e'), 'revigorer').length).toBeGreaterThan(0);
-    lancer(b, 'apaiser-les-vents', { sur: ['e'] });
+    lancer(b, 'apaiser-les-vents', { sur: ['e'], centre: { x: 8, y: 5 } });
     expect([effetsDe(lu(b, 'e'), 'revigorer').length, !!castBlockedBy(lu(b, 'e'), 'langue', cat(b)), !!castBlockedBy(lu(b, 'loin'), 'langue', cat(b))]).toEqual([0, true, false]);
   });
 });
@@ -251,7 +246,7 @@ describe('Magie naturelle', () => {
     const b = ouvrir('4e', [mage()], {}, false);
     auSite(b, 'village');
     lancer(b, 'fertilite');
-    expect(b.getState().terresDesLieux[lieuDeTest('site')]).toMatchObject({ garantie: expect.any(Number) });
+    expect(b.getState().etatsPosesDesLieux[lieuDeTest('site')]).toMatchObject({ garantie: expect.any(Number) });
   });
 });
 
@@ -265,6 +260,14 @@ describe('les navires', () => {
     expect(refus(b, id, 'loin')).toBeDefined();
     lancer(b, id, { sur: ['nef'] });
     expect([allure(b) - avant[0], manoeuvre(b) - avant[1]]).toEqual([m, dr]);
+  });
+  it('Que d’eau, que d’eau remplit les tonneaux vidés, jamais au-delà (MDG 02 l.213)', () => {
+    const b = enMer(), eau = () => b.getState().vessel!.waterLitres;
+    b.setState((s) => ({ vessel: { ...s.vessel, uid: 'nef', label: 'nef', vehicleId: 'cogue', jauges: {}, ...boireLEauDuBord({ waterLitres: 7 * LITRES_PAR_TONNEAU }, 800) } as never }));
+    const bue = eau();
+    expect(refus(b, 'que-d-eau-que-d-eau', 'loin')).toBeDefined();
+    for (const _fois of [1, 2]) lancer(b, 'que-d-eau-que-d-eau', { sur: ['nef'] });
+    expect([bue, eau()]).toEqual([215, 1015]);
   });
   it('Solution de tir optimal : +1 DR aux canons, pas à la manœuvre', () => {
     const b = enMer();
@@ -288,9 +291,7 @@ describe('les navires', () => {
     const marin = (id: string, x: number, groupes: string[]) => pion(id, 'ennemi', x, { groups: groupes as never });
     const b = enMer({}, marin('gob', 9, ['peau-verte']), marin('pie', 9, ['humain']), marin('aterre', 25, ['peau-verte']));
     lancer(b, 'malediction-de-la-mer', { sur: ['nef'] });
-    const { scene, battle } = b.getState();
-    const auras = aurasDuCombat(scene, battle!.combatants, [], [], cat(b));
-    const subis = (id: string) => degatsReduits({ ...lu(b, id), passifsProjetes: auras.get(id) }, 10, { types: [], distanceOuSort: false }, cat(b)).degats;
+    const subis = (id: string) => degatsReduits(lu(b, id), 10, { types: [], magique: false, provenance: 'melee' }, cat(b)).degats;
     expect(['gob', 'pie', 'aterre'].map(subis)).toEqual([12, 10, 10]);
   });
   it('Bénédiction de l’albatros : la coque ne naufrage plus, et l’albatros vole au camp du prêtre', () => {

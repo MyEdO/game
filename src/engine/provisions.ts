@@ -115,8 +115,8 @@ function solderLaPartDue(c: Combatant, facteurs: ReadonlyMap<string, number>, en
 }
 
 /** Nombre de rations portées par un héros, chaque unité de ses paquets. */
-export function rationCount(c: Combatant): number {
-  return (c.items ?? []).filter(isRation).reduce((n, i) => n + unitesDeLObjet(i), 0);
+export function rationCount(c: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
+  return (c.items ?? []).filter((i) => isRation(i, cat)).reduce((n, i) => n + unitesDeLObjet(i), 0);
 }
 
 /** Donne `n` rations, une par une, au membre de `membres` qui en porte le moins (le premier à égalité), sans plafond
@@ -125,7 +125,7 @@ export function rationCount(c: Combatant): number {
 export function donnerLesRations(membres: readonly Combatant[], n: number, idNeuf: FabriqueDId, cat: Catalogue, source: SourceDuFait): Applique {
   const recues = new Map<Combatant, ItemInstance[]>();
   for (let i = 0; i < n && membres.length; i++) {
-    const h = membres.reduce((moins, m) => (rationCount(m) < rationCount(moins) ? m : moins));
+    const h = membres.reduce((moins, m) => (rationCount(m, cat) < rationCount(moins, cat) ? m : moins));
     const ration = itemFromGive({ trappingId: 'ration' }, idNeuf, undefined, undefined, contexteDeNaissanceDObjet(h, cat), cat);
     recevoirLObjet(h, ration, cat);
     recues.set(h, [...(recues.get(h) ?? []), ration]);
@@ -317,7 +317,7 @@ export const vivresDuGroupe: GardeManger = () => 'repas';
 export function rationsDuSac(c: Combatant, cat: Catalogue = catalogueDuProcessus(), uids?: readonly string[]): GardeManger {
   return (besoin, a) => {
     let reste = besoin;
-    const prises = (c.items ?? []).filter((i) => isRation(i) && (!uids || uids.includes(i.uid))).flatMap((it) => {
+    const prises = (c.items ?? []).filter((i) => isRation(i, cat) && (!uids || uids.includes(i.uid))).flatMap((it) => {
       const n = Math.min(reste, unitesDeLObjet(it));
       reste -= n;
       return n ? [{ it, n }] : [];
@@ -371,7 +371,7 @@ export const eauAssureeParmi = (membres: readonly Combatant[]): boolean => membr
 export function joursDeVivres(c: Combatant, cat: Catalogue): number {
   if (porteLOp(c, 'noHunger', cat)) return Infinity;
   const { due, normale } = partsDuJour(c, facteursDesQualites(c, cat), cat);
-  const rations = rationCount(c);
+  const rations = rationCount(c, cat);
   return (Math.floor(rations / due) + Math.floor((rations % due) / normale)) * (subsisteAvecPeu(c, cat) ? 2 : 1) + (c.hunger?.coveredDay ? 1 : 0);
 }
 
@@ -515,6 +515,14 @@ export function dailyWaterUpkeep(
 
 /** Contenance d'un tonneau d'eau douce, en litres. MDG 14 l.242 */
 export const LITRES_PAR_TONNEAU = 145;
+
+/** Les tonneaux d'eau du bord, pleins et vides. MDG 14 l.242 ; MDG 02 l.213 */
+export const tonneauxDuBord = ({ waterLitres = 0, tonneauxDEau = 0 }: { waterLitres?: number; tonneauxDEau?: number }): number =>
+  Math.max(tonneauxDEau, Math.ceil(waterLitres / LITRES_PAR_TONNEAU));
+
+/** L'eau du bord une fois `litres` bus : les tonneaux vidés restent. MDG 14 l.242 */
+export const boireLEauDuBord = (bord: { waterLitres: number; tonneauxDEau?: number }, litres: number): { waterLitres: number; tonneauxDEau: number } =>
+  ({ waterLitres: Math.max(0, bord.waterLitres - litres), tonneauxDEau: tonneauxDuBord(bord) });
 
 /** Un lot de la cale : `rations` jours-homme d'un vivre (`sea-navigation.json` `longsVoyages.vivresDeCale`)
  *  embarqués à la minute `entre` (`gameTime`). MDG 14 l.238, l.245-252, l.263 */

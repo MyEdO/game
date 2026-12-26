@@ -1,0 +1,13 @@
+{
+  "model": "decor--rayonnage-de-simples.glb",
+  "model_sha256": "8df7cc28aa6c934b3958ca0df559f8b2fc15f7c6df030867e640282703fd4185",
+  "importe_le": "2026-12-26",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

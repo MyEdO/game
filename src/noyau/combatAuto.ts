@@ -59,6 +59,7 @@ import { programmer, enAttente, type Jeton } from './plateforme';
 import { travailEnCours } from './reprises';
 import { fateSaveOptions } from '../engine/fortune';
 import { recompteurDuCoup } from './combat/compteDuCoupSuspendu';
+import { memeFenetre } from './combat/effetsDuCoup';
 import { catalogueDu } from '../engine/catalogueDu';
 import { reglageDeLaQuantite, reglageDuChoix, type Reglage } from './reglages';
 import { reglagesDuFlux, VERBE_DE_REGLAGE, type ArgumentsDuReglage } from './reglagesDuJet';
@@ -384,7 +385,7 @@ function stepWindowDrive(s: Jeu, siege: number): readonly GesteDuJeu[] | typeof 
  *  touche d'une manœuvre (`malDeLaManoeuvre`). #6166 */
 function attaqueLetale(assaillant: Combatant, porteur: Combatant, suite: SauvegardeSuite, cat: Catalogue, lieu: ReturnType<typeof faitsDuLieu>): boolean {
   if (suite.mode === 'sort') return suite.sort.critWound || spellTargetHarm(assaillant, porteur, suite.sort.spell, cat, undefined, lieu) >= porteur.wounds.current;
-  if (suite.mode === 'manoeuvre') return malDeLaManoeuvre(assaillant, suite.touche.def, porteur, suite.touche.indice, cat) >= porteur.wounds.current;
+  if (suite.mode === 'manoeuvre') return malDeLaManoeuvre(assaillant, suite.touche.def, porteur, suite.touche.indice, cat, lieu) >= porteur.wounds.current;
   const coup = recompteurDuCoup(assaillant, porteur, suite, cat)(0).compte;
   return coup.blessures >= porteur.wounds.current || coup.critiques.length > 0;
 }
@@ -639,7 +640,7 @@ export function tickCombatAuto(get: Get, set: Set): void {
           : porteur && assaillant && attaqueLetale(assaillant, porteur, destin.suite, cat, faitsDuLieu(() => s)) ? 'eviter' : 'accepter';
         programmer(() => {
           const courant = get();
-          if (courant.pendingFateSave !== destin || pickActiveModalKey(courant) !== 'destin'
+          if (!memeFenetre(courant.pendingFateSave, destin) || pickActiveModalKey(courant) !== 'destin'
             || siegeDeLaCadence(courant) !== siege || !destinTranche(courant)) return;
           jouerPourLeSiege(courant, siege, () => courant.fenetreChoisir('destin', 'issue', issue));
         }, beatHold(get, 'autoResolve'));

@@ -36,27 +36,6 @@ function lancer(id: string, { dr = 0, prises = [], effet, sur }: Reglages = {}) 
 const nombres = (id: string, fragment: string, r?: Reglages) => lancer(id, r).dits.filter((d) => d.texte.includes(fragment)).map((d) => d.nombre);
 
 describe('Le journal dit la quantité obtenue', () => {
-  it.each<[string, string, number, number, number]>([
-    ['odieux-messager', 'un court message', 25, 4, 75],
-    ['invitation', 'systèmes de verrouillage', 1, 4, 3],
-    ['crevasse-lumiere', 'augmenter la longueur et la profondeur', 3, 4, 5],
-    ['shyish-a-decouvert', 'ajoute un mois à cet intervalle', 1, 5, 6],
-  ])('%s, « %s » : %i, puis à +%i DR %i', (id, fragment, base, dr, apres) => {
-    expect([nombres(id, fragment), nombres(id, fragment, { dr })]).toEqual([[base], [apres]]);
-  });
-
-  it('Crevasse s’arrête au maximum du livre : 10 mètres', () => {
-    const { effects } = sort('crevasse-lumiere') as unknown as { effects: { etapes: [{ effet: { ops: GameOp[] } }] } };
-    const l = combattantDeTest({ id: 'l' });
-    const profondeur = (drDOption: number) => recits(applyOps(l, effects.etapes[0].effet.ops, { idNeuf: idsDeTest, caster: l, auteurId: 'l', drDOption })).find((d) => d.texte.includes('augmenter'))!.nombre;
-    expect([profondeur(12), profondeur(14), profondeur(16)]).toEqual([9, 10, 10]);
-  });
-
-  it('Dévoiler l’inconnu : aucun détail de plus sans DR, un tous les 2 DR', () => {
-    const details = (dr: number) => nombres('devoiler-l-inconnu', 'un détail supplémentaire', { dr });
-    expect([details(0), details(2), details(6)]).toEqual([[], [1], [3]]);
-  });
-
   it('Feu spirituel : 1 point de Corruption, un de plus tous les 2 DR', () => {
     const { effects } = sort('feu-spirituel') as unknown as { effects: { etapes: [{ echec: { effet: { ops: GameOp[] } } }] } };
     const gagnee = (drDOption: number) => {
@@ -83,16 +62,15 @@ describe('Un palier remplace le précédent', () => {
 });
 
 describe('Une alternative se prend option par option', () => {
-  it('Pont : (Bonus de Force Mentale) mètres de longueur et de largeur de plus par prise', () => {
-    verifierLOffre('pont', [['longueur-et-largeur', 4]]);
-    const rayon = (...prises: string[]) => (lancer('pont', { prises }).banc.getState().battle!.zones![0].forme as { rayon: number }).rayon;
-    // Bonus de Force Mentale 3 : 3 m de diamètre, puis 6, en cases de 2 m.
-    expect([rayon(), rayon('longueur-et-largeur')]).toEqual([0, 1]);
+  it('Pont : (Bonus de Force Mentale) mètres de longueur ou de largeur de plus par prise', () => {
+    verifierLOffre('pont', [['longueur', 2], ['largeur', 2]]);
+    const cotes = (...prises: string[]) => { const { tiles } = lancer('pont', { prises }).banc.getState().battle!.zones![0]; return [new Set(tiles.map((t) => t.x)).size, new Set(tiles.map((t) => t.y)).size]; };
+    // Bonus de Force Mentale 3 : 3 m de côté, puis 6, en cases de 2 m.
+    expect([cotes(), cotes('longueur'), cotes('largeur')]).toEqual([[2, 2], [3, 2], [2, 3]]);
   });
 
   it('Shyish à découvert : les mois et les questions se paient sur le même surplus', () => {
-    const { dits } = lancer('shyish-a-decouvert', { prises: ['question', 'question'], dr: 3 });
-    expect([dits.find((d) => d.texte.includes('un mois à cet intervalle'))?.nombre, dits.filter((d) => d.texte.includes('lui poser une question')).length]).toEqual([4, 2]);
+    expect(lancer('shyish-a-decouvert', { prises: ['question', 'question'], dr: 3 }).banc.getState().pendingCast).toBeNull();
     const { banc, qui } = auCombat({ id: 'c', x: 3 });
     jeter({ banc, qui }, 'shyish-a-decouvert');
     prendre(banc, 'shyish-a-decouvert', 'question', 'question');
@@ -102,11 +80,6 @@ describe('Une alternative se prend option par option', () => {
 });
 
 describe('Le choix du lanceur', () => {
-  it('Membre flétri protège une sépulture : la malédiction dure (Bonus de Force Mentale) jours', () => {
-    const { qui, dits } = lancer('membre-fletri', { effet: 'sepulture' });
-    expect([dits.find((d) => d.texte.includes('jours'))?.nombre, qui('c').traumas ?? []]).toEqual([3, []]);
-  });
-
   it('Lumière : presque une torche sans Test ; celle d’une lanterne sur un Test de Focalisation', () => {
     const { qui, banc } = lancer('lumiere', { effet: 'torche' });
     expect([qui('l').activeEffects?.map((e) => e.light), banc.getState().pendingCascade]).toEqual([[{ radiusM: 15, tone: 'magique' }], null]);

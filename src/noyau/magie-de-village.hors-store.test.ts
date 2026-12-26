@@ -33,6 +33,8 @@ const modele = findSpellById('alerte')!;
 const sort = (id: string, ...ops: GameOp[]): SpellData => ({ ...modele, id, label: id, duration: { kind: 'rounds', value: 5 }, effects: effet(...ops) }) as never;
 const SORTS = [
   sort('malefice-du-banc', { op: 'testMod', amount: -10 }),
+  sort('malediction-lente-du-banc', { op: 'effetsDeclenches', effects: [{ trigger: 'onRoundStart', on: 'soi', flow: effet({ op: 'loseTurn' }) }] }),
+  sort('contrepartie-du-banc', { op: 'testMod', amount: 10 }, { op: 'effetsDeclenches', effects: [{ trigger: 'onRoundStart', on: 'soi', flow: effet({ op: 'loseTurn' }) }] }),
   sort('faveur-du-banc', { op: 'testMod', amount: 10 }),
   { ...sort('bijou-du-banc', { op: 'testMod', amount: -10 }), target: { kind: 'special', text: '1 bijou', surUnObjet: true } } as SpellData,
   sort('table-rase-du-banc', { op: 'dissiper', sorts: 'hostiles' }),
@@ -41,7 +43,7 @@ const SORTS = [
   sort('detour-du-banc', { op: 'detourneDeLAuteur', jusquALaChute: true }),
   sort('illusion-du-banc', { op: 'blessureCritique', lieu: 'corps', illusoire: { sauf: [{ id: 'hemorragique' }], mortelle: { id: 'inconscient' } } }),
 ];
-const CERCLE = { diametre: 4, sursis: { bonusOf: 'force-mentale' } } as const;
+const LAISSE = { metres: 2, autour: 'arrivee', sursis: { bonusOf: 'force-mentale' } } as const;
 const CAT = catalogueAvec({ 'spells.json': SORTS });
 
 let banc: Banc;
@@ -73,6 +75,14 @@ it('dissiper les Sorts hostiles : le Sort hostile tombe, le Sort favorable et ce
   expect(sortsPortes()).toEqual(['malefice-du-banc', 'faveur-du-banc', 'bijou-du-banc']);
   lancer('table-rase-du-banc');
   expect(sortsPortes()).toEqual(['faveur-du-banc', 'bijou-du-banc']);
+});
+
+it('Table rase : ce qui nuit après coup tombe, la contrepartie d’un bienfait reste (RM 48 l.49-51)', () => {
+  lancer('malediction-lente-du-banc');
+  lancer('contrepartie-du-banc');
+  expect(new Set(sortsPortes())).toEqual(new Set(['malediction-lente-du-banc', 'contrepartie-du-banc']));
+  lancer('table-rase-du-banc');
+  expect(new Set(sortsPortes())).toEqual(new Set(['contrepartie-du-banc']));
 });
 
 it('dissiperLesMalefices de portée `tous` : tout Sort que porte la cible tombe, le favorable et celui de son bijou compris (Lustria 53 l.91)', () => {
@@ -108,7 +118,7 @@ it('detourneDeLAuteur : la nouvelle cible tombée, le lanceur redevient visable,
 
 describe('invoquer dans un cercle (RM 48 l.435)', () => {
   const invoquer = (): Combatant => {
-    applySummon(banc.getState, banc.setState, lu('lanceur'), { creature: { id: 'loup' as never }, count: 1, camp: 'neutre', cercle: CERCLE }, {});
+    applySummon(banc.getState, banc.setState, lu('lanceur'), { creature: { id: 'loup' as never }, count: 1, camp: 'neutre', laisse: LAISSE }, {});
     return garanti(banc.getState().battle!.combatants.find((c) => c.summon), 'invoquee', 'combattant');
   };
   const passer = (round: number) => { purgeExpiredSummons(banc.getState, banc.setState, banc.getState().battle!, round); return banc.getState().battle!.combatants.some((c) => c.summon); };

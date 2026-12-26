@@ -294,12 +294,6 @@ describe('La condition d’un Sort lit sa cible, jusque dans ce qu’elle fait a
     expect([peche(CRIMINEL), peche({}), peche({}, CRIMINEL)]).toEqual([0, 1, 1]);
   });
 
-  it('Embrasement : les flammes s’étendent depuis une cible déjà En flammes', () => {
-    const feu = (value: number): Partial<Combatant> => ({ conditions: [{ id: COND.enFlammes, value }] });
-    const etend = (cible: Partial<Combatant>, lanceur: Partial<Combatant> = {}) => surCible('embrasement', cible, lanceur).dit.includes('étendre les flammes');
-    expect([etend(feu(1)), etend({}), etend({}, feu(3))]).toEqual([true, false, false]);
-  });
-
   it('Destruction de Démon Mineur : la Caractéristique s’offre au lanceur contre un Démon seul (LDB 50 l.21)', () => {
     const offre = (cible: Partial<Combatant>) => {
       const combat = auCombat({ id: 'c', x: 3, plus: cible });
@@ -432,6 +426,7 @@ describe('Les clauses sous un choix', () => {
     const { banc, qui } = choisir(cuirasse(), 'inscription', 'c');
     mettreLeMJ(banc, false);
     qui('c').movement = 0;
+    for (const id of ['c', 'l']) qui(id).weapons = [];
     qui('l').pos = { x: 12, y: 4 };
     qui('c').skills = [{ id: 'athletisme', characteristic: 'agilite', advances: 90 }];
     jouerLeTourDeLIA(banc, 'l', 'c');

@@ -34,6 +34,8 @@ import type { RaisonDuRefus } from '../engine/journal';
 import { eprouverLaRegion, retenirLaRegion } from './maladiesDeRegion';
 import { controlerALEntree } from './controleDeCargaison';
 import { avecLeSiteVu } from './rumeurs';
+import { emettreLeDeplacement } from './combatPlacement';
+import { meneurDuMonde } from './monde/combatants';
 import { quitterLeTravail } from './travailDesCompagnies';
 import { jouerLaCompagnie, refusDEntretienDu } from './partyFlow';
 import { declinerLaProposition, quitterLaCompagnie, rejoindreLaCompagnie, repondreALAffiche, seDirePret } from './compagnieRejointe';
@@ -117,6 +119,8 @@ export function arriverAuLieu(get: Get, set: Set, to: MapPlace): void {
   set({ ...apresLeDeplacement({ op: 'deplacerCompagnie', vers: { lieu: { id: to.id } } }, get()), lieuOuvert: true });
   eprouverLaRegion(get, set, get().compagnieDuGroupe);
   set((s: Jeu) => ({ rumeurs: avecLeSiteVu(s, s.compagnieDuGroupe, to.id) }));
+  const meneur = meneurDuMonde(get());
+  if (meneur) emettreLeDeplacement(get, set, meneur);
   controlerALEntree(get, set);
 }
 

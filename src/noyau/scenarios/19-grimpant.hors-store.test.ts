@@ -24,6 +24,9 @@ function startGrimpant(): { spider: import('../../engine/types').Combatant } {
   banc.abandonner();
   const b = banc.getState().battle!;
   const spider = b.combatants.find((c) => c.kind === 'ennemi')!;
+  // Le Chasseur ne craint rien : l'Action de l'araignée retenue n'ouvre pas sa défense.
+  for (const c of b.combatants) if (c.kind === 'heros') c.psychImmune = true;
+  spider.influencesDeRencontre = { charmer: 'sansIncidence' };
   return { spider };
 }
 

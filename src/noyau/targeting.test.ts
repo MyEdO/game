@@ -2,10 +2,10 @@
  * hoverTargeting — source unique du tooltip/réticule de visée (IsoStage). Rejoue les MÊMES
  * prédicats que le clic : ok ⇔ le clic aboutirait ; invalid porte la raison (⛔ LdV / portée).
  */
+import { spellAffinity } from '../engine/polariteDesOps';
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect } from 'vitest';
 import { hoverTargeting } from './targeting';
-import { spellAffinity } from './targetingModes';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest, livreDe, type LivreDeTest, REGLES_DE_MAGIE, TABLES_DE_SURINCANTATION } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { CORPS_A_CORPS, ETATS_DU_COMBAT, REGLES_DU_COMBAT } from '../engine/armesDeTest.testkit';

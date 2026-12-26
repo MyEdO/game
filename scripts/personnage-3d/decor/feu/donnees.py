@@ -33,6 +33,8 @@ la recette nomme pour la bûche entière. Les vitres du lampadaire, du fanal et 
 (`MontageDesModeles._allumer`). Le catalogue n'a ni cendre ni flamme : le lit du feu de camp est tout de braises, les
 flammes des bougies aussi."""
 
+REFERENCES = ("aucune illustration au corpus",)
+
 # Emplacement de palette et matière (domaine `prop` de `src/data/materials.json`) de chaque matériau (`habillage.py`).
 MATERIAUX = {
     "feu-camp": {"pierre": ("corps", "pierre-atre"), "ecorce": ("bois", "bois-mort"), "coupe": ("bois", "bois-chene"),

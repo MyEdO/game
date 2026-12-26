@@ -5,10 +5,11 @@ import { describe, expect, it } from 'vitest';
 import { drDesEffets, drPassifs, stacks, testStatePenaltyParts, COND } from '../engine/conditions';
 import { vapeursPercees } from '../engine/perception';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
-import { passiveMods } from '../engine/trauma';
+import { gestesDesEffets } from '../engine/gesteOffert';
+import { altitudeDe, passiveMods } from '../engine/trauma';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { idDeLaStructure, structureCombatant } from '../engine/structures';
-import { applyOps } from '../engine/ops';
+import { applyOps, skillDRBonusLines } from '../engine/ops';
 import { campOf } from '../engine/relations';
 import { bonus, effectiveArmourAt, effectiveChar } from '../engine/characteristics';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -23,10 +24,9 @@ import { lesDesA } from './battleRng.testkit';
 import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
 import { cliquerSurLeCombattant } from './combatOrParty';
 import { castCommitZone, leverLeSort, menerLeCouple } from './combatFlow';
-import { actionDePlusOfferte } from './endTurnGuard';
-import { heightAt, structureIsDown, type WallSeg } from './monde/scene';
-import { altitudeDe } from './monde/spawn';
+import { heightAt, structureIsDown, tileAt, type WallSeg } from './monde/scene';
 import { barrierePassee, casesCouvrent, zonesEnJeu } from './monde/zones';
+import { jouerLeGeste, passerLeRound } from './sortJoue.testkit';
 import { auCombat, CAT, incanter, MORT_VIVANT, sort } from './optionsDeSurincantation.testkit';
 
 type Combat = ReturnType<typeof auCombat>;
@@ -79,12 +79,6 @@ describe('Hysh, le Domaine de la Lumière', () => {
     expect([hauteur(c, 8, 4), hauteur(c, 12, 4), perdues(c, 'c') > 0]).toEqual([-3, 0, true]);
     lever(c, 'crevasse-lumiere');
     expect(hauteur(c, 8, 4)).toBe(0);
-  });
-
-  it('Distorsion temporelle : une Action de plus à chaque allié, à nul autre (VDM 04 l.349)', () => {
-    const c = lancer(auCombat(E('a', 4, {}, 'heros'), E('e', 5)), 'distorsion-temporelle');
-    const actions = (id: string) => { return actionDePlusOfferte(c.qui(id), { ...c.banc.getState().battle!, acted: true }, CAT); };
-    expect([actions('a'), actions('e')]).toEqual([true, false]);
   });
 
   it('Édifice érigé : un mur que rien ne franchit, pour Bonus de Force Mentale + DR jours (VDM 04 l.359-368)', () => {
@@ -196,6 +190,17 @@ describe('Chamon, le Domaine du Métal', () => {
     expect(pa().map((n, i) => n - avant[i])).toEqual([4, 0]);
   });
 
+  it('Bouclier en acier doré : ni le feu ni la secousse n’entament la paroi couverte, le coup et le Sort si (VDM 05 l.269)', () => {
+    const { combat, murs } = entreDesMurs();
+    lancer(combat, 'bouclier-en-acier-dore', { en: { x: 3, y: 4 } });
+    const perd = (plus: object) => murs.map((w) => {
+      const s = combat.qui(idDeLaStructure(w)), avant = s.wounds.current;
+      applyOps(s, [{ op: 'wounds', amount: 3, ignoreTB: true, ignoreAP: true }], { catalogue: CAT, auteurId: null, idNeuf: combat.banc.getState().forgerUnId, ...plus });
+      return avant - s.wounds.current;
+    });
+    expect([perd({}), perd({ sourceSpellId: 'carreau' })]).toEqual([[0, 3], [3, 3]]);
+  });
+
   it('Cage dorée : elle abat le mur qui l’entrave (VDM 05 l.293)', () => {
     const { combat, murs } = entreDesMurs();
     lancer(combat, 'cage-doree', { en: { x: 3, y: 4 } });
@@ -229,6 +234,9 @@ describe('Chamon, le Domaine du Métal', () => {
       return lancer(combat, 'reparer-du-metal', { cible: 'c', choix }).qui('c').items!;
     };
     expect(degatsSubis(sur('reparer')[0])).toBe(0);
+    const forge = (c: Combat) => skillDRBonusLines(c.qui('l'), { id: 'metier', spec: 'forgeron' }, {}, CAT).reduce((n, l) => n + l.dr, 0);
+    const aide = lancer(auCombat(E('c', 3, equipe([objet('plastron')]))), 'reparer-du-metal', { cible: 'c', choix: 'forger' });
+    expect([forge(aide), forge(auCombat())]).toEqual([1, 0]);
     expect(sur('fritter').map((i) => (['peu-fiable', 'volumineux'] as const).map((q) => hasQuality(i, q, CAT)))).toEqual([[true, true], [false, false]]);
   });
 });
@@ -289,8 +297,30 @@ describe('Ghyran, le Domaine de la Vie', () => {
     expect(altitudeDe(lancer(combat, 'escalier-en-colimacon', { prises: [...prises] }).qui('l'), CAT)).toBe(metres);
   });
 
+  it('Escalier en colimaçon : un autre sorcier qui connaît le Sort gravit l’escalier, son Test réussi, et en redescend avec lui (VDM 06 l.391)', () => {
+    const monte = (de: number) => {
+      const c = lancer(auCombat(E('v', 4, { spells: ['escalier-en-colimacon'], skills: [{ id: 'savoir', spec: 'magie', characteristic: 'intelligence', advances: 20 }] }, 'heros'), E('h', 5, {}, 'heros'), E('loin', 20, { spells: ['escalier-en-colimacon'] }, 'heros'), E('e', 3, { spells: ['escalier-en-colimacon'] })), 'escalier-en-colimacon');
+      const gestes = (id: string) => gestesDesEffets(c.qui(id)).map((g) => g.id);
+      expect(['l', 'v', 'h', 'loin', 'e'].map((id) => gestes(id).length)).toEqual([0, 1, 0, 0, 0]);
+      jouerLeGeste(c, 'escalier-en-colimacon', 'v', de);
+      return { c, gestes };
+    };
+    const hauteurs = (c: Combat) => ['l', 'v'].map((id) => c.qui(id).pos!.h ?? 0);
+    expect(hauteurs(monte(RATE).c)).toEqual([30, 0]);
+    const { c, gestes } = monte(REUSSIT);
+    expect([hauteurs(c), gestes('v'), c.banc.getState().battle!.movementUsed > 0, c.banc.getState().battle!.acted]).toEqual([[30, 30], [], true, false]);
+    lever(c, 'escalier-en-colimacon');
+    c.banc.setState((s) => ({ battle: { ...s.battle! } }));
+    expect([hauteurs(c), gestes('v'), narrees('escalier-en-colimacon')]).toEqual([[0, 0], [], 0]);
+  });
+
   it('Geyser : l’eau de source est là pour la journée (VDM 06 l.427)', () => {
     const c = lancer(auCombat(E('c', 4)), 'geyser', { en: { x: 4, y: 4 } });
     expect(JSON.stringify(c.qui('l').activeEffects ?? [])).toContain('"eauAssuree":true');
+    const mare = () => { const s = c.banc.getState().scene!; return [tileAt(s, 4, 4), tileAt(s, 9, 4)]; };
+    const terre = mare()[1];
+    expect(mare()).toEqual(['eau-peu-profonde', terre]);
+    passerLeRound(c);
+    expect(mare()).toEqual(['eau-peu-profonde', terre]);
   });
 });

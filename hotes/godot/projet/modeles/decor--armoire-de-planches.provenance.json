@@ -1,0 +1,13 @@
+{
+  "model": "decor--armoire-de-planches.glb",
+  "model_sha256": "56cf1cf3ae49901797f036e8b40ddb7a2e8b4ec0bcc14b0295b7e9aa0d4e24d2",
+  "importe_le": "2026-12-26",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

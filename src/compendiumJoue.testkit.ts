@@ -651,9 +651,9 @@ function poserLesEntreesDuBanc(): void {
 /** Les catégories éditables du Compendium : ses datasets-listes, puis ses datasets-objets. */
 const CATEGORIES_EDITABLES: readonly string[] = [...Object.keys(CATEGORY_DATASET_DERIVE), ...Object.keys(OBJECT_CATEGORY_DERIVE)];
 
-/** Le délai de la mesure d'une catégorie (`mesurerLaCategorie`), le double de la plus lente mesurée en CI (`activities`,
- *  60,7 s, #2349) ; une catégorie qui le dépasse se nomme à son `it`. */
-const DELAI_D_UNE_CATEGORIE = 120_000;
+/** Le délai de la mesure d'une catégorie (`mesurerLaCategorie`), le double de la plus lente en CI (`activities`, qui
+ *  joue la première toutes les opérations, #6255) ; une catégorie qui le dépasse se nomme à son `it`. */
+const DELAI_D_UNE_CATEGORIE = 300_000;
 
 /** La garde #841 du porteur COMPENDIUM : chaque catégorie éditable mesurée (`mesurerLaCategorie`) n'a aucun orphelin
  *  (`orphelinsDe`), aucune panne ; le rapport (périmètre, crédités, orphelins) s'imprime en fin de fichier. */

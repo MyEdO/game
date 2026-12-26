@@ -742,6 +742,13 @@ function jouerLesChargesEnContexte(s: SessionDEdition, ops: string, out: Ecritur
   const table = jouerLInspecteur(choisir('rollTable'), out, [`${entrees}ajouter`]);
   jouerLInspecteur(table, out, ['min', 'max', 'ops/ajouter'].map((champ) => `${entrees}0/${champ}`));
 
+  // La jauge d'un navire ne s'offre qu'à l'op d'un effet déclenché : ses trois formes (`opJaugeDe`) se jouent là.
+  const declenche = choisir('effetsDeclenches');
+  const feuille = `${op}effects/0/flow/effet/ops/`;
+  const effet = jouer(declenche, gesteDuChoix(declenche, `${op}effects/0/flow/kind`, (v) => estObjet(v) && v.kind === 'effet'));
+  const feuilleAvecOp = presser(effet, premierBouton(effet, `${feuille}ajouter`));
+  jouerLInspecteur(ecrire(feuilleAvecOp, gesteDuChoix(feuilleAvecOp, `${feuille}0/op`, (v) => estObjet(v) && v.op === 'jauge'), 'saisieChoix', out, 'op'), out, [`${feuille}0/`]);
+
   const auToucher = `${op}onHitEffects/`;
   const arme = jouerLInspecteur(choisir('augmentWeapon'), out, [`${auToucher}ajouter`]);
   const effetDArme = `${auToucher}0/`;

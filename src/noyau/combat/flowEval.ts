@@ -46,7 +46,7 @@ import type { faitsDuLieu } from '../faitsDuLieu';
 export function combatConditionCtx(c: Combatant | undefined, ctx: ContexteDOps, lieu?: ReturnType<typeof faitsDuLieu>): ConditionCtx {
   const cat = catalogueDu(ctx);
   return {
-    flags: {}, gameTime: ctx.now ?? 0, party: c ? [c] : [], issue: ctx.issue, incantationCritique: ctx.incantationCritique, drDIncantation: ctx.drDIncantation, drDOption: ctx.drDOption,
+    flags: {}, gameTime: ctx.now ?? 0, party: c ? [c] : [], issue: ctx.issue, incantationCritique: ctx.incantationCritique, touches: ctx.ciblesDuSort?.length, drDIncantation: ctx.drDIncantation, drDOption: ctx.drDOption,
     location: ctx.location, woundsDealt: ctx.woundsDealt, engagedAdvantageGap: ctx.engagedAdvantageGap, engagedAdvantageLead: ctx.engagedAdvantageLead,
     attackKind: ctx.attackKind, typesDesDegats: ctx.typesDesDegats, matiereAdverse: ctx.matiereAdverse, contactDuCorps: ctx.contactDuCorps, groupeAdverse: ctx.groupeAdverse, startleCause: ctx.startleCause,
     aBougeOuAgi: ctx.aBougeOuAgi, elanEnJeu: ctx.elanEnJeu,
@@ -62,10 +62,10 @@ export function combatConditionCtx(c: Combatant | undefined, ctx: ContexteDOps, 
 
 /** Les options d'un `choix` de sort sur sa cible (`deployerLesOptions`), dont la Condition `quand` tient sur elle, son lanceur et leur `lieu`. */
 export const optionsAdmises = <E>(options: readonly OptionDeChoix<E>[], lanceur: Combatant | undefined, cible: Combatant | undefined, cat: Catalogue, lieu: ReturnType<typeof faitsDuLieu> | undefined): OptionDeChoix<E>[] =>
-  deployerLesOptions(options, cible, cat).filter((o) => !o.quand || evalCondition(o.quand, combatConditionCtx(cible, { caster: lanceur, catalogue: cat }, lieu), cat));
+  deployerLesOptions(options, cible, cat, 0, lieu?.entreesDuMonde(lanceur ?? cible)).filter((o) => !o.quand || evalCondition(o.quand, combatConditionCtx(cible, { caster: lanceur, catalogue: cat }, lieu), cat));
 
 /** L'option que `cible` prend d'elle-même d'un choix que `lanceur` lui laisse (`choix.par`) : un adversaire, la première qui lui ouvre
- *  un Test ou qu'il paie de sa Détermination, tout autre la première qui n'en ouvre pas ; la dernière quand aucune ne l'emporte. LDB 43 l.70 ; ADE2 02 l.808 ; EDOC 13 l.430 */
+ *  un Test ou qu'il paie de sa Détermination ou de son Destin, tout autre la première qui n'en ouvre pas ; la dernière quand aucune ne l'emporte. LDB 43 l.70 ; ADE2 02 l.808 ; EDOC 13 l.430 */
 export function reponseDeLaCible<E>(options: readonly OptionDeChoix<E>[], lanceur: Combatant | undefined, cible: Combatant): OptionDeChoix<E> {
   const resiste = (o: OptionDeChoix<E>): boolean => deSaReserve(o.cout) || (!!o.flow && flowHasTest(o.flow));
   const derniere = optionDOffice(options);

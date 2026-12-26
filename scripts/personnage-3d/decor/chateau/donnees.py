@@ -19,6 +19,8 @@ Ce que les textes nomment ou supposent, salle par salle :
 Illustrations directrices : la baie percée au soleil et le corps du caporal, l'écu fendu au cerf blanc, les bancs à la comète de la chapelle, le clavecin, le lit aux montants de dragon, le globe et la lunette des mages."""
 from matieres import MATIERES, RONDS
 
+REFERENCES = ("Livre d’Ubersreik, ch. 03 : forteresse de Roche Noire", "Livre d’Ubersreik, ch. 05 : Tour de Magnus", "Aventures à Ubersreik, ch. 10")
+
 # Par décor : ses matériaux, puis son budget de triangles.
 DECORS = {
     "buffet-a-la-carafe": ("bois brule laiton verre ambre faience", 5200),

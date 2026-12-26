@@ -23,9 +23,10 @@ import { sceneMetresPerTile } from '../../geometry/grid';
 
 /** Le dessus du décor `support` à l'aplomb du point `p` (cases), en mètres depuis son pied ; `undefined` sans dessus. */
 function dessusA(support: SceneEntity, p: { x: number; y: number }, mpt: number, cat: Catalogue): number | undefined {
-  const a = ancreDuDecor(support, mpt, cat);
+  const a = ancreDuDecor(support, mpt, cat), { echelle = 1 } = support, m = mpt / echelle;
   // LE site de conversion cases → mètres de l'appui (#1507, déclaré par `noyau/monde/echelle-de-scene.test.ts`).
-  return dessusSous(entreeDe('props', support.decor?.id, cat), support, (p.x - a.x) * mpt, (p.y - a.y) * mpt);
+  const dessus = dessusSous(entreeDe('props', support.decor?.id, cat), support, (p.x - a.x) * m, (p.y - a.y) * m);
+  return dessus === undefined ? undefined : dessus * echelle;
 }
 
 const entite = (scene: SceneDuVolume, id: string): SceneEntity | undefined => scene.entities.find((e) => e.id === id);

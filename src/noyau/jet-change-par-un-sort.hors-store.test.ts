@@ -170,6 +170,25 @@ describe('le tirage que sa cible garde ou refait', () => {
     enScene('h1');
     expect(tirer(2, 9, 'relancer').perdues).toBe(7);
   });
+  it('« Un pigeon idéal » laisse refaire un tirage sur ses deux tables, le second tient ; hors du Miracle, ou sur une autre table, aucun choix : DSLF 022 l.11', () => {
+    /** Fouille la bourse, 5 (à sec) puis 9 (un mouchoir) : ce que le héros en a, et si le choix lui fut offert. */
+    const fouiller = (cle: string, table = 'contenu-d-une-bourse') => {
+      let offert = false;
+      des(2, 3, 4, 5);
+      runFlow(banc.getState, banc.setState, OPS([{ op: 'tirageCommun', table: { id: table }, cible: 'heros' }], 'heros'), undefined, { heroId: 'h1' });
+      draineEtapes(banc.getState, 12, undefined, () => { offert = true; return cle; });
+      return { offert, mouchoir: !!lu('h1').items?.some((i) => i.label.includes('Mouchoir')) };
+    };
+    const miracle = () => { enScene('h1'); poser('h1', { op: 'freeReroll', tables: ['contenu-d-une-bourse', 'manies-d-une-victime'] }, 3); };
+    enScene('h1');
+    expect(fouiller('relancer')).toEqual({ offert: false, mouchoir: false });
+    miracle();
+    expect(fouiller('garder')).toEqual({ offert: true, mouchoir: false });
+    miracle();
+    expect(fouiller('relancer')).toEqual({ offert: true, mouchoir: true });
+    expect(fouiller('garder', 'manies-d-une-victime').offert).toBe(true);
+    expect(fouiller('garder', 'objet-compromettant').offert).toBe(false);
+  });
 });
 
 describe('la réserve de Chance commune (LDB 48 l.157)', () => {

@@ -50,6 +50,7 @@ Le jeu n'a pas de MJ (AGENTS.md, règle 7) : chaque endroit où le texte s'en re
 - [Lore of Shadows — attribut, ingrédients et Sorts](#lore-of-shadows--attribut-ingrédients-et-sorts)
 - [Lore of Hedgecraft — attribut, ingrédients et Sorts](#lore-of-hedgecraft--attribut-ingrédients-et-sorts)
 - [Lore of Witchcraft — attribut, ingrédients et Sorts](#lore-of-witchcraft--attribut-ingrédients-et-sorts)
+- [Lores of Daemonology et Necromancy — Sorts](#lores-of-daemonology-et-necromancy--sorts)
 - [Lore of Nurgle — attribut et Sorts](#lore-of-nurgle--attribut-et-sorts)
 - [Lore of Slaanesh — attribut et Sorts](#lore-of-slaanesh--attribut-et-sorts)
 - [Lore of Tzeentch — attribut et Sorts](#lore-of-tzeentch--attribut-et-sorts)
@@ -1084,6 +1085,39 @@ Liste : `CRB 072 l.79-158`.
 | The Evil Eye | `CRB 072 l.154-158` | 257 | 6 | 10 yards (maximum) | 1 (maximum) | Instant |
 
 **Implémente :** [État calculé](../implemente.generated.md#5emagielore-of-witchcraft-attribut-ingredients-et-sorts)
+
+## Lores of Daemonology et Necromancy — Sorts
+
+### Règle
+
+#### Hors des Collèges › Démonologie et Nécromancie
+
+- **Faire paraître un démon mineur** : Test opposé de Focalisation (Dhar) contre son Calme. Gagné, il obéit à un ordre, à la lettre, puis disparaît. Raté, il attaque aussitôt. (CRB 073 l.31)
+- **Un octogramme** : aucun démon n'y entre ni n'en sort. (CRB 073 l.41)
+- **Les morts-vivants que tu relèves** t'obéissent. Ils retombent si tu meurs ou si tu es *Inconscient*. (CRB 073 l.53, CRB 073 l.61)
+
+### Preuves
+
+> « Perform an Opposed Channelling (*Dhar*)/ Cool Test with the daemon. If successful, the daemon will respond to one command issued by you, quite literally, then vanish (assuming the command is completed before the Duration ends). If failed, the daemon immediately attacks. » — `CRB 073 l.31`
+
+> « Those with the *Daemonic* Trait cannot enter or leave the octagram. » — `CRB 073 l.41`
+
+- Le livre n'intitule aucun paragraphe « Lore Attribute » pour ces deux Lores.
+
+Liste : `CRB 073 l.11-73`.
+
+| Spell | Réf | Folio | CN | Range | Target | Duration |
+|---|---|---|---|---|---|---|
+| Destroy Lesser Daemon | `CRB 073 l.11-19` | 258 | 6 | Willpower Bonus yards | 1 Size (Average) or smaller Daemon | Willpower Bonus Rounds |
+| Detect Daemon | `CRB 073 l.21-25` | 258 | 4 | Willpower yards | Special | Instant |
+| Manifest Lesser Daemon | `CRB 073 l.27-31` | 258 | 8 | Willpower Bonus yards | Special | Willpower Bonus Rounds |
+| Octagram | `CRB 073 l.33-41` | 258 | 10 | Touch | AoE (Intelligence Bonus yards across, maximum) | Willpower minutes |
+| Raise Dead | `CRB 073 l.47-53` | 258 | 7 | Willpower yards | AoE (Willpower Bonus yards) | Until sunrise |
+| Reanimate | `CRB 073 l.55-61` | 258 | 8 | Willpower yards | AoE (Willpower Bonus yards) | Until sunrise |
+| Screaming Skull | `CRB 073 l.63-67` | 259 | 8 | Willpower yards | Special | Instant |
+| Vanhel's Call | `CRB 073 l.69-73` | 259 | 6 | Willpower yards | Special | Instant |
+
+**Implémente :** [État calculé](../implemente.generated.md#5emagielores-of-daemonology-et-necromancy-sorts)
 
 ## Lore of Nurgle — attribut et Sorts
 

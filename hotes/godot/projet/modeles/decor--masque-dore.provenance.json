@@ -1,0 +1,13 @@
+{
+  "model": "decor--masque-dore.glb",
+  "model_sha256": "22d1068fff947807a2c06d506d0de7a75dc216b3f0e79dae292459b863db52d3",
+  "importe_le": "2026-12-26",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

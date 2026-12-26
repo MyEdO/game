@@ -1,0 +1,13 @@
+{
+  "model": "decor--chandelle-au-clou.glb",
+  "model_sha256": "eab4c294274b0aa5cd1f56fb6ba5f44f68e74e4916e77e7fa64d9cb14752ac95",
+  "importe_le": "2026-12-26",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

@@ -70,7 +70,7 @@ import {
 } from './entreprises';
 import { cleDuNoeud, type RefDeLieu } from '../data/schemas/grammaire/lieu';
 import type { IdDeLieu, IdDeRegion } from '../lib/idDeLieu';
-import { estUneRecoltePerdue, recolteDuLieu, recoltePerdue } from './terreDesLieux';
+import { estUneRecoltePerdue, recolteDuLieu, recoltePerdue } from './etatsPosesDesLieux';
 import { catalogueDu } from '../engine/catalogueDu';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { leverLesMarques } from './marques';
@@ -92,7 +92,7 @@ export type ModificateurDuMarcheDIntermede = Pick<OpDuMarcheDIntermede, 'prixDes
 };
 
 /** L'état que lisent les modificateurs du marché. */
-export type EtatDuMarche = Parameters<typeof ouSeTient>[0] & Pick<Jeu, 'worldMap' | 'modificateursDuMarcheDIntermede' | 'terresDesLieux' | 'gameTime'> & Partial<CatalogueDeLaPartie>;
+export type EtatDuMarche = Parameters<typeof ouSeTient>[0] & Pick<Jeu, 'worldMap' | 'modificateursDuMarcheDIntermede' | 'etatsPosesDesLieux' | 'gameTime'> & Partial<CatalogueDeLaPartie>;
 
 /** Où se lit un prix du marché : la région où il se tient, `undefined` hors de toute région, et son lieu, absent en route. */
 type PositionDuMarche = { region: Region | undefined; lieu?: IdDeLieu | undefined };

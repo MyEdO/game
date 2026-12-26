@@ -37,7 +37,7 @@ import {
   caracDeProfil,
   effectiveChar,
 } from './characteristics';
-import { lectureDuProfil } from './formule';
+import { lectureDuProfil, valeurSansTirage } from './formule';
 import { traitEncumbranceFactor } from './combatFeatures/dispatch';
 import { talentFormule } from './combatFeatures/talents';
 import { applyEnchants, damageWeapon, isImprovised, effectiveWeaponRange } from './weaponDamage';
@@ -47,6 +47,7 @@ import { caracDuCombattant, evaluer } from './formule';
 import type { Formula, GameOp, OpPassive } from './ops';
 import { partieDuBrasInutilisable } from './bras';
 import { cannotWieldTwoHanded, handAmputated, passiveMods } from './trauma';
+import { armureOtee, passifsPosesSur } from './suspension';
 import { attachMutation, mutationArmourBonus, nonDeviatableMutationAP, userLePADeMutation, type Mutation } from './corruption';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { poolDeSpecs } from '../data/schemas/catalogue/ids';
@@ -332,6 +333,7 @@ export const CLES_INTRINSEQUES_D_OBJET = {
   bouclierDEquipe: true,
   indirect: true,
   bladed: true,
+  typesDeDegats: true,
   organicProjectile: true,
   matiere: true,
   onHitEffects: true,
@@ -407,6 +409,7 @@ export interface WeaponSpec extends ProprietesIntrinsequesDArme {
   perteSansEquipe?: ConsequenceDeManiement;
   indirect?: boolean;
   bladed?: boolean;
+  typesDeDegats?: readonly string[];
   organicProjectile?: boolean;
   onHitEffects?: TriggeredEffect[];
   minRangeBand?: RangeBandId;
@@ -814,8 +817,12 @@ function gabaritSpecialise(
 
 /** La première instance que `c` porte du trapping `trappingId` (lookup par id STABLE), `undefined` sinon. */
 export function objetDuTrapping(c: Pick<Combatant, 'items'>, trappingId: string): ItemInstance | undefined {
-  return c.items?.find((i) => i.trappingId === trappingId);
+  return objetsDuTrapping(c, trappingId)[0];
 }
+
+/** Les instances de `c` que l'entrée de catalogue `trappingId` décrit, dans l'ordre de ses objets. */
+export const objetsDuTrapping = (c: Pick<Combatant, 'items'>, trappingId: string): ItemInstance[] =>
+  (c.items ?? []).filter((i) => i.trappingId === trappingId);
 
 /** L'objet `it` se lie-t-il à un Domaine, que porte sa Spécialisation (`trappings.specsSource`) ; sans Spécialisation, il n'est
  *  encore lié à aucun. VDM 12 l.9-11, l.23, l.48 ; CRB 099 l.9 */
@@ -838,8 +845,8 @@ export const sertLeDomaine = (lie: string, domaine: string | undefined, cat: Cat
 export const unitesDeLObjet = (it: Pick<ItemInstance, 'qty'>): number => it.qty ?? 1;
 
 /** Unités intactes du trapping `trappingId` dans les inventaires de `porteurs`. */
-export function unitesDuTrapping(porteurs: readonly { items?: readonly Pick<ItemInstance, 'trappingId' | 'qty' | 'destroyed' | 'horsDuMonde'>[] }[], trappingId: string): number {
-  return porteurs.reduce((n, c) => n + objetsAuMonde(c).filter((i) => i.trappingId === trappingId && !i.destroyed).reduce((u, i) => u + unitesDeLObjet(i), 0), 0);
+export function unitesDuTrapping(porteurs: readonly { items?: readonly Pick<ItemInstance, 'trappingId' | 'qty' | 'destroyed' | 'horsDuMonde'>[] }[], trappingId: string | undefined): number {
+  return porteurs.reduce((n, c) => n + objetsAuMonde(c).filter((i) => (trappingId === undefined || i.trappingId === trappingId) && !i.destroyed).reduce((u, i) => u + unitesDeLObjet(i), 0), 0);
 }
 
 /** Unités prises à chaque porteur, par uid d'objet. */
@@ -870,23 +877,37 @@ export const valeurDeLObjet = (i: ItemInstance, cat: Catalogue): number => {
   return (prixListeDeLObjet(i, fiche, cat) / unitesDuLot(fiche)) * unitesDeLObjet(i);
 };
 
-/** Les objets de `c` qui ont un prix, hors l'objet qui porte sa monnaie (`money`). CRB 047 l.69 */
-export const objetsAPrix = (c: Pick<Combatant, 'items'>, cat: Catalogue, encMax = Infinity): ItemInstance[] => (c.items ?? []).filter((i) => i.enc <= encMax && !i.destroyed && i.money === undefined && !refusDOter(i, cat) && valeurDeLObjet(i, cat) > 0);
+/** Les uids des objets de `c` que nul ne perçoit : ceux des ops `inapercu` d'un effet qu'il porte, ou d'un `tantQue` tenu. LDB 42 l.203 ; VDM 08 l.534 */
+const objetsInapercus = (c: Combatant): Set<string> => new Set(passifsPosesSur(c).flatMap((o) => (o.op === 'inapercu' && o.objet !== undefined ? [o.objet] : [])));
 
-/** La valeur de l'équipement de `c` en sous de cuivre (`objetsAPrix`, `valeurDeLObjet`). */
-export const valeurDeLEquipement = (c: Pick<Combatant, 'items'>, cat: Catalogue): number => objetsAPrix(c, cat).reduce((somme, i) => somme + valeurDeLObjet(i, cat), 0);
+/** L'objet `i` a-t-il un prix ? Faux pour celui qui porte la monnaie de son porteur (`money`). CRB 047 l.69 */
+const aUnPrix = (i: ItemInstance, cat: Catalogue): boolean => !i.destroyed && i.money === undefined && !refusDOter(i, cat) && valeurDeLObjet(i, cat) > 0;
+
+/** Les objets de `c` qui ont un prix (`aUnPrix`), hors celui que nul ne perçoit (`objetsInapercus`). LDB 42 l.203 */
+export function objetsAPrix(c: Combatant, cat: Catalogue, encMax = Infinity): ItemInstance[] {
+  const caches = objetsInapercus(c);
+  return (c.items ?? []).filter((i) => i.enc <= encMax && !caches.has(i.uid) && aUnPrix(i, cat));
+}
+
+/** La valeur de l'équipement de `c` en sous de cuivre (`aUnPrix`, `valeurDeLObjet`). */
+export const valeurDeLEquipement = (c: Pick<Combatant, 'items'>, cat: Catalogue): number =>
+  (c.items ?? []).filter((i) => aUnPrix(i, cat)).reduce((somme, i) => somme + valeurDeLObjet(i, cat), 0);
 
 /** Les objets de `c` qui portent une magie (`estMagique`). HEPG 42 l.31, l.95 */
-export const objetsMagiques = (c: Combatant, cat: Catalogue): ItemInstance[] => (c.items ?? []).filter((i) => !i.destroyed && estMagique(i, cat));
+export const objetsMagiques = (c: Combatant, cat: Catalogue): ItemInstance[] => {
+  const caches = objetsInapercus(c);
+  return (c.items ?? []).filter((i) => !i.destroyed && !caches.has(i.uid) && estMagique(i, cat));
+};
 
 /** Les objets que `c` a sur lui sans les tenir ni les revêtir, sa bourse comprise : ce qu'une main lui prend sans l'ôter. TT 11 l.248 */
 export const objetsDesPoches = (c: Combatant): ItemInstance[] =>
   (c.items ?? []).filter((i) => !i.destroyed && !i.equipped && !i.conjured && !(c.weapons ?? []).some((w) => w.uid === i.uid));
 
-/** Les objets de `c` entre lesquels tire l'op `objetPerdu` `o` : ceux de ses poches (`aLaTire`), ses objets magiques, sinon ceux qui ont un prix ; sous
- *  `valeurMin`, ceux de ces derniers qui la valent et qu'il ne porte pas. HEPG 45 l.55 */
-export const objetsAPerdre = (c: Combatant, o: { magiques?: true; aLaTire?: true; encMax?: number; valeurMin?: number }, cat: Catalogue): ItemInstance[] => {
+/** Les objets de `c` entre lesquels tire l'op `objetPerdu` `o` : ceux de ses poches (`aLaTire`), ceux de prix qu'un sort garde hors du monde pour les lui rendre (`gardes`), ses objets magiques, sinon ceux qui ont un prix ; sous
+ *  `valeurMin`, ceux de ces derniers qui la valent et qu'il ne porte pas. HEPG 45 l.55 ; DSLF 018 l.51 */
+export const objetsAPerdre = (c: Combatant, o: { magiques?: true; gardes?: true; aLaTire?: true; encMax?: number; valeurMin?: number }, cat: Catalogue): ItemInstance[] => {
   if (o.aLaTire) return objetsDesPoches(c);
+  if (o.gardes) return (c.items ?? []).filter((i) => i.horsDuMonde?.rendu && !i.inside && valeurDeLObjet(i, cat) > 0);
   if (o.magiques) return objetsMagiques(c, cat).filter((i) => !refusDOter(i, cat));
   const { valeurMin } = o;
   const aPrix = objetsAPrix(c, cat, o.encMax);
@@ -898,9 +919,10 @@ export function objetLePlusPrecieux(c: Combatant, cat: Catalogue = catalogueDuPr
   return parmi.reduce<ItemInstance | undefined>((m, i) => (!m || valeurDeLObjet(i, cat) > valeurDeLObjet(m, cat) ? i : m), undefined);
 }
 
-/** L'objet est-il une ration de voyage : capacité `isRations` de l'objet, non gatée sur le port, lue par id au catalogue.
- *  LDB 66 l.20 */
-export const isRation = (it: ItemInstance): boolean => itemCapability(it, 'isRations');
+/** L'objet est-il une ration de voyage : capacité `isRations` de l'objet, non gatée sur le port, lue par id au catalogue, que rien n'a
+ *  gâtée ni épicée ; altérée, elle ne se mange que d'elle-même (`usageDeLObjet`). LDB 66 l.20 ; RM 48 l.179 ; VDM 10 l.465 */
+export const isRation = (it: Pick<ItemInstance, 'capabilities' | 'horsDuMonde' | 'etat'>, cat: Catalogue = catalogueDuProcessus()): boolean =>
+  itemCapability(it, 'isRations') && !(it.etat && entreeDe('etatsDObjet', it.etat.id, cat)?.repas);
 
 /** Les objets que `c` abandonne pour ne garder que `encGarde` d'Encombrement (`totalEncumbrance`) : les plus lourds
  *  d'abord, ceux qu'il ne porte pas équipés avant les autres, un contenant avec ce qu'il contient. Lustria 83 l.120 */
@@ -970,13 +992,37 @@ export function retirerLesUnites(
   for (const { it, n } of sorties.values()) a.push(entreeDeFait(c, faitDePossession(c, objetPossede(it, cat), -n), source));
 }
 
-/** L'objet `uid` de `c` seul de son lot : d'un paquet, une unité en sort, déposée, sous un `uid` neuf. Mute `c`. DPG 33 l.7 */
-export function isolerDuLot(c: Combatant, uid: string, idNeuf: FabriqueDId, cat: Catalogue): ItemInstance {
+/** `n` unités de l'objet `uid` de `c` seules de leur lot : d'un paquet plus gros, elles sortent, déposées, sous un `uid` neuf. Mute `c`.
+ *  DPG 33 l.7 ; LDB 47 l.97 */
+export function isolerDuLot(c: Combatant, uid: string, idNeuf: FabriqueDId, cat: Catalogue, n = 1): ItemInstance {
   const lot = garanti(c.items?.find((i) => i.uid === uid), uid, 'objet du lot');
-  if (unitesDeLObjet(lot) <= 1) return lot;
-  const unite = { ...partDuLot(lot, 1), uid: idNeuf('it'), equipped: false };
-  retirerLesUnites(c, { [uid]: 1 }, [], undefined, cat);
-  return recevoirLObjet(c, unite, cat);
+  if (unitesDeLObjet(lot) <= n) return lot;
+  const part = { ...partDuLot(lot, n), uid: idNeuf('it'), equipped: false };
+  retirerLesUnites(c, { [uid]: n }, [], undefined, cat);
+  return recevoirLObjet(c, part, cat);
+}
+
+/** Pose l'état `etat` (`ItemInstance.etat`) sur `nombre` unités au plus des objets `uids` de `c`, isolées de leur lot, hors celles qui le
+ *  portent à demeure ou dont l'état l'`empeche`. Rend les objets touchés. Mute `c`. LDB 47 l.97 ; ISS 14 l.19 ; RM 48 l.179 */
+export function poserLEtatDeLObjet(c: Combatant, uids: readonly string[], etat: NonNullable<ItemInstance['etat']>, nombre: number, idNeuf: FabriqueDId, cat: Catalogue): ItemInstance[] {
+  let reste = nombre;
+  return uids.flatMap((uid) => {
+    const lot = c.items?.find((i) => i.uid === uid);
+    const porte = lot?.etat;
+    if (!lot || reste <= 0 || (porte?.id === etat.id && porte.jusquA === undefined)
+      || (porte && entreeDe('etatsDObjet', porte.id, cat)?.empeche?.some((id) => id === etat.id))) return [];
+    const objet = isolerDuLot(c, uid, idNeuf, cat, reste);
+    reste -= unitesDeLObjet(objet);
+    objet.etat = { ...etat };
+    return [objet];
+  });
+}
+
+/** Multiplie par `facteur` le lot `uid` de `c`, un vivre compté à la pièce par autant de pièces. Mute `c`. ADE3 64 l.11 */
+export function multiplierLeLot(c: Combatant, uid: string, facteur: number, idNeuf: FabriqueDId, cat: Catalogue): void {
+  const lot = garanti(c.items?.find((i) => i.uid === uid), uid, 'objet du lot');
+  if (lot.qty !== undefined) Object.assign(lot, partDuLot(lot, Math.floor(lot.qty * facteur)));
+  else for (let i = 1; i < facteur; i++) recevoirLObjet(c, { ...structuredClone(lot), uid: idNeuf('it'), equipped: false }, cat);
 }
 
 /** Objet « custom » minimal (trinket / objet de quête) quand le nom n'est PAS un vrai trapping de la
@@ -2307,12 +2353,28 @@ export function mainLibrePour(c: Combatant, it: ItemInstance, cat: Catalogue = c
  *  dans son inventaire. CRB 021 l.195 ; LDB 14 l.138 */
 export function recevoirEnMainLibre(c: Combatant, it: ItemInstance, cat: Catalogue = catalogueDuProcessus()): void {
   recevoirLObjet(c, it, cat);
+  tenirEnMainLibre(c, it.uid, cat);
+}
+
+/** `c` prend l'objet `uid` de son inventaire dans sa main libre qui peut le tenir (`mainLibrePour`), sinon l'y garde.
+ *  CRB 036 l.80 */
+export function tenirEnMainLibre(c: Combatant, uid: string, cat: Catalogue = catalogueDuProcessus()): void {
+  const it = objetDeSlot(c, uid, cat);
+  if (it) prendreEnMain(c, it, mainLibrePour(c, it, cat), cat);
+}
+
+/** `c` prend dans sa main `libre` l'objet `it` de ses possessions, sorti de son contenant ; sans set ni main, il l'a sous la main, hors de
+ *  tout contenant. LDB 47 l.146 */
+export function prendreEnMain(c: Combatant, it: ItemInstance, libre: Main | undefined, cat: Catalogue): void {
   const lo = activeLoadout(c);
-  const libre = mainLibrePour(c, it, cat);
   if (!lo || !libre) return;
   loadoutSetSlot(c, lo.id, libre, it.uid, cat);
   recomputeLoadout(c, cat);
 }
+
+/** À combien de mètres la main de `c` atteint un objet d'Encombrement `enc`, 0 sans op `prendreEnMain` de `sol`. DSLF 018 l.23 */
+export const allongeDeLaPrise = (c: Combatant, enc: number, cat: Catalogue): number =>
+  Math.max(0, ...passifsPosesSur(c).flatMap((o) => (o.op === 'prendreEnMain' && o.de === 'sol' && enc <= valeurSansTirage(o.encMax!, c, cat) ? [valeurSansTirage(o.porteeM!, c, cat)] : [])));
 
 /** `recevoirLObjet` sur un CLONE du héros et une COPIE de `it` : la même instance s'écrit sur chaque copie de l'acteur
  *  (`ecrireActeur`, #2312). */
@@ -2554,7 +2616,7 @@ export function casserLaPieceBaclee(c: Combatant, loc: HitLocation, cat: Catalog
 
 /** LDB 63 l.19, l.21, l.30 · EDO App.2 l.196 ; DPG 34 l.167 */
 export function deviatableArmourAt(c: Combatant, loc: HitLocation, cat: Catalogue = catalogueDuProcessus()): boolean {
-  return piecesUsablesA(c, loc, cat).length > 0 || armourPhysiqueAt(c, loc, cat) - nonDeviatableMutationAP(c, loc) - wornArmourPoints(c.items ?? [], undefined, cat)[loc] > 0;
+  return piecesUsablesA(c, loc, cat).length > 0 || armourPhysiqueAt(c, loc, cat) - nonDeviatableMutationAP(c, loc) - wornArmourPoints(armureOtee(c) ? [] : c.items ?? [], undefined, cat)[loc] > 0;
 }
 
 /** 1 Dégât à l'armure de `c` à `loc`, à sa pièce la plus protectrice ; `usee` : au 1-5 du dé d'une pièce menacée
@@ -2698,32 +2760,53 @@ export function armureAUser(c: Combatant, visee: UsureDArmure, cat: Catalogue = 
 }
 
 /** Un objet qu'un sort peut viser, et où il est : l'arme tenue, la pièce d'armure portée, le reste de ses
- *  possessions, ou au sol. CRB 071 l.444 */
+ *  possessions, au sol, ou un décor de la scène. CRB 071 l.444 ; LDB 47 l.53 */
 export interface ObjetVise {
   uid: string;
   label: NomDeDonnee;
-  lieu: 'tenu' | 'surLui' | 'sac' | 'auSol';
+  lieu: 'tenu' | 'surLui' | 'sac' | 'auSol' | 'decor';
 }
 type FiltreDObjet = NonNullable<EntreeDuDataset<'spells'>['cibleObjet']>;
 
-/** La matière `m` d'un objet est-elle de celle que vise un sort ? Le cuir et la peau sont organiques. LDB 47 l.238 ; VDM 05 l.409 */
-const deLaMatiereVisee = (m: MatiereDObjet | undefined, visee: NonNullable<FiltreDObjet['matiere']>): boolean =>
-  visee === 'nonMetal' ? m !== 'metal' : m === visee || (visee === 'organique' && (m === 'leather' || m === 'peau'));
+/** L'objet ou l'arme `it` est-il de la matière que vise un sort, `undefined` les admettant toutes ? Le cuir et la peau sont organiques.
+ *  LDB 47 l.238 ; VDM 05 l.326, l.409 */
+export function deLaMatiereVisee(it: { matiere?: MatiereDObjet; subType?: ItemInstance['subType'] }, visee: FiltreDObjet['matiere'], cat: Catalogue): boolean {
+  const m = it.matiere ?? matiereDuGroupe(it.subType, cat);
+  return visee === undefined || (visee === 'nonMetal' ? m !== 'metal' : m === visee || (visee === 'organique' && (m === 'leather' || m === 'peau')));
+}
+
+/** Ce que l'objet `it` tient de sa version métallique : celle d'une armure est la pièce de sa couverture, de plate si elle avait une matière, sinon de
+ *  mailles, la plus proche par ses Qualités ; hors armure, sa matière seule. ISS 10 l.31-33 */
+export function enVersionMetallique(it: ItemInstance, resolveTrapping: TrappingResolver | undefined, cat: Catalogue): Partial<Pick<ItemInstance, 'matiere' | 'subType' | 'pa' | 'qualities' | 'enc'>> {
+  if (it.kind !== 'armor') return { matiere: 'metal' };
+  const groupes = collectionDuCatalogue('weaponGroups', cat).flatMap((g) => (g.kind === 'armour' && g.matiere === 'metal' ? [{ id: g.id as string, couche: g.couche ?? 0 }] : [])).sort((a, b) => a.couche - b.couche);
+  const groupe = garanti(matiereDuGroupe(it.subType, cat) === undefined ? groupes[0] : groupes[groupes.length - 1], it.uid, 'Groupe d’armure métallique');
+  const couvre = new Set(it.locs);
+  const note = (p: GabaritDObjet): number[] => {
+    const communs = (p.locs ?? []).filter((l) => couvre.has(l)).length;
+    return [communs ? 1 : 0, communs - (p.locs ?? []).length, communs, (p.qualities ?? []).filter((q) => it.qualities?.some((x) => x.id === q.id)).length - Math.abs((p.qualities?.length ?? 0) - (it.qualities?.length ?? 0))];
+  };
+  const [piece] = collectionDuCatalogue('trappings', cat)
+    .flatMap((f) => (f.subType && 'id' in f.subType && f.subType.id === groupe.id ? [gabaritDObjet(f.id, resolveTrapping, undefined, cat)].flatMap((g) => (g ? [{ g, rang: note(g) }] : [])) : []))
+    .sort((a, b) => a.rang.reduce((d, n, i) => d || b.rang[i] - n, 0));
+  return { matiere: 'metal', subType: groupe.id, ...(piece ? { pa: piece.g.pa, qualities: piece.g.qualities, enc: piece.g.enc } : {}) };
+}
 
 /** Les objets de `c` qu'admet le filtre `vise` d'un sort : tenus, puis portés, puis ses autres possessions, les plus
  *  précieuses d'abord ; les deux bras, ou les deux jambes, sont une seule partie du corps. `encMax` : l'Encombrement que le
  *  lanceur atteint, sans limite avant son jet ; `brises` : les objets détruits aussi. Un contenant pèse ce qu'il pèse vide,
- *  comme un seul objet. LDB 48 l.423 ; VDM 05 l.314, l.409 ; VDM 08 l.482 ; CRB 071 l.444 */
+ *  comme un seul objet. La Bourse pleine est de valeur (DSLF 018 l.49). LDB 48 l.423 ; VDM 05 l.314, l.409 ; VDM 08 l.482 ; CRB 071 l.444 */
 export function objetsVisables(c: Combatant, vise: FiltreDObjet, cat: Catalogue, { encMax = Infinity, brises = false }: { encMax?: number; brises?: boolean } = {}): ObjetVise[] {
   const parties = (it: ItemInstance): number => new Set((it.locs ?? []).map(critTableKeyFor)).size;
-  const deLaMatiere = (m: MatiereDObjet | undefined): boolean => vise.matiere === undefined || deLaMatiereVisee(m, vise.matiere);
-  const admis = (it: ItemInstance): boolean => (brises || !it.destroyed) && it.money === undefined && !it.horsDuMonde
-    && deLaMatiere(it.matiere ?? matiereDuGroupe(it.subType, cat)) && (vise.magique === undefined || !estMagique(it, cat))
+  const duGroupe = (it: { subType?: string }): boolean => vise.groupe === undefined || it.subType === vise.groupe.id;
+  const admis = (it: ItemInstance): boolean => duGroupe(it) && (brises || !it.destroyed) && (it.money === undefined || (!!vise.deValeur && toBrass(it.money) > 0)) && !it.horsDuMonde
+    && deLaMatiereVisee(it, vise.matiere, cat) && (vise.nature === undefined || !!entreeDe('trappings', it.trappingId, cat)?.[vise.nature])
+    && (!vise.deValeur || it.money !== undefined || valeurDeLObjet(it, cat) > 0) && (vise.magique === undefined || !estMagique(it, cat))
     && (!vise.unePartie || parties(it) <= 1) && encDeLObjet(it, cat) <= encMax;
   const tenus = c.weapons.filter((w) => {
     if (!estUneVraieArme(w) || w.uid === undefined || w.derivedFromItem != null) return false;
     const it = objetSourceDeLArme(c, w);
-    return it ? admis(it) : deLaMatiere(w.matiere) && (vise.magique === undefined || !estMagique(w, cat));
+    return it ? admis(it) : vise.nature === undefined && duGroupe(w) && !vise.deValeur && deLaMatiereVisee({ matiere: w.matiere }, vise.matiere, cat) && (vise.magique === undefined || !estMagique(w, cat));
   }).map((w): ObjetVise => ({ uid: w.uid!, label: dataLabel(w.label), lieu: 'tenu' }));
   const vus = new Set(tenus.map((o) => o.uid));
   const dOu = (lieu: 'surLui' | 'sac') => (it: ItemInstance): ObjetVise => ({ uid: it.uid, label: dataLabel(it.label), lieu });

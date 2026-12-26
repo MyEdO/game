@@ -208,7 +208,7 @@ describe('la donnée du Trait dit le sens du changement (`valeur.parPoint`)', ()
   });
 
   it('l’IA ne lui donne aucune valeur sur un porteur sans le Trait', () => {
-    const lanceur = combattantDeTest({ id: 'mage' });
+    const lanceur = combattantDeTest({ id: 'mage', weapons: [{ label: 'Bâton', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [] }] });
     const valeur = (cible: Combatant) => opValue(MAREE, lanceur, cible, { refEnemy: null, horizon: 3 } as never);
     expect([valeur(demon()) > 0, valeur(demon({ traits: [] }))]).toEqual([true, 0]);
   });
