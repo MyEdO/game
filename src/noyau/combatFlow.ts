@@ -4795,7 +4795,8 @@ export function reprendreApresSauvegarde(get: Get, set: SetFn, suite: Sauvegarde
   if (suite.mode === 'sansJet') {
     const { sansJet } = suite;
     const cible = porteurParId(get(), sansJet.targetId);
-    if (!cible) return [entreeDeConsequencePerdue({ libelle: dataLabel(sansJet.mode === 'melee' ? sansJet.weapon.label : sansJet.touche.spell.label) }, 'cible')];
+    const { label } = sansJet.mode === 'melee' ? sansJet.weapon : sansJet.touche.spell;
+    if (!cible) return [entreeDeConsequencePerdue({ libelle: dataLabel(label) }, 'cible')];
     return encaisserLaToucheSansJet(get, set, sansJet.mode === 'melee' ? { ...sansJet, res: { ...sansJet.res, ...decision } } : { ...sansJet, touche: { ...sansJet.touche, ...decision } }, undefined, cible) ?? [];
   }
   if (suite.mode === 'projectile') {
@@ -15189,7 +15190,7 @@ function lecturePsy(get: Get, c: Combatant): { battle: BattleState; sources: Sou
   return { battle, sources, neuves };
 }
 
-/** La source `s` est un combattant du camp de `c`, que le `genre` de Psychologie épargne (`saufAllies`). CRB 041 l.23, l.43 ; lecture A32 de #6165 */
+/** La source `s` est un combattant du camp de `c`, que le `genre` de Psychologie excepte (`saufAllies`). CRB 041 l.23, l.43 ; lecture A32 de #6165 */
 const epargneParAlliance = (c: Combatant, s: SourceEnVue, genre: string, cat: Catalogue): boolean =>
   s.genre === 'combattant' && campOf(s.c) === campOf(c) && !!entreeDe('psychologies', genre, cat)?.saufAllies;
 
