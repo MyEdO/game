@@ -364,7 +364,7 @@ export type SuiteDUneFranche = { suite: 'engagee'; employeur: Designe } | { suit
 type OuCommande = { lieu: Designe; poste: PosteDuLieu } | { compagnie: Designe };
 /** Ce qu'il advient d'une approche (`noyau/approches.ts`) : l'éclaireur a compté `hommes` hommes, à ce qu'il en dit, n'a rien appris, a dû s'enfuir ; un complice est dans la place, y est démasqué, en ouvre
  *  la porte à l'assaut, ou y sème le désordre. MyEdO/game#7710 */
-export type ApprocheDite = { issue: 'compte'; hommes: number } | { issue: 'rien' | 'repousse' | 'complice' | 'decouvert' | 'porte' | 'sabotage' };
+export type ApprocheDite = { issue: 'compte'; hommes: number } | { issue: 'rien' | 'repousse' | 'complice' | 'decouvert' | 'porteOuverte' | 'sabotage' };
 
 /** Un fait du tour de campagne `numero` (MyEdO/game#5753) : l'ordre révélé d'une compagnie (`vers` : le lieu où elle
  *  marche, `null` : elle tient ou travaille ; `travail` : elle travaille à son lieu, MyEdO/game#7147 ; `guet` : les deux bouts de la route qu'elle y guette, MyEdO/game#7467 ; `but` et `cible` : le but de l'IA qui l'a choisi et le lieu qu'il vise, MyEdO/game#5956), son départ (`mode` : son mode de voyage, MyEdO/game#5894 ; `arrivee`, minute de jeu), son arrivée, une rencontre révélée, où elle se

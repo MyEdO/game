@@ -6501,7 +6501,7 @@ export const fr = {
   'tour.journal.approche.repousse': 'À {lieu}, on a trouvé louche l’homme de {compagnie}. Il a filé à temps.',
   'tour.journal.approche.complice': '{compagnie} a maintenant quelqu’un à {lieu}, parmi les hommes de la place.',
   'tour.journal.approche.decouvert': 'À {lieu}, on a démasqué un homme de {compagnie}.',
-  'tour.journal.approche.porte': 'À {lieu}, un homme de {compagnie} ouvre la porte aux assaillants.',
+  'tour.journal.approche.porteOuverte': 'À {lieu}, un homme de {compagnie} ouvre la porte aux assaillants.',
   'tour.journal.approche.sabotage': 'À {lieu}, un homme de {compagnie} a mouillé la poudre et coupé les cordes : la garde se bat en désordre.',
   'tour.journal.travaille': 'Tour {numero} : {compagnie} travaille à sa position.',
   'tour.journal.assaille': 'Tour {numero} : {compagnie} donne l’assaut.',

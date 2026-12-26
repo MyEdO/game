@@ -119,7 +119,7 @@ describe('un complice dans la place (ADE II 08 l.75-77)', () => {
         return [decide, issues(p), complicesDe(p, B), tenantEn(p, B)];
       });
     };
-    expect(assaut(true)).toEqual(['assaillir', ['porte'], undefined, { faction: { id: LIGUE } }]);
+    expect(assaut(true)).toEqual(['assaillir', ['porteOuverte'], undefined, { faction: { id: LIGUE } }]);
     expect(assaut(false)).toEqual(['tenir', [], undefined, { faction: { id: GUILDE } }]);
   });
 

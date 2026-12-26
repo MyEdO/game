@@ -174,5 +174,5 @@ function perdreLeComplice(get: Get, set: Ecrire, lieu: IdDeLieu, id: IdDeCompagn
 export function servirLeComplice(get: Get, set: Ecrire, lieu: IdDeLieu, camp: readonly IdDeCompagnie[], clos: boolean): void {
   const id = garanti(camp.find((c) => get().postesDesLieux[lieu]?.complices?.includes(c)), lieu, 'complice au lieu');
   perdreLeComplice(get, set, lieu, id);
-  direLApproche(get, id, lieu, { issue: clos ? 'porte' : 'sabotage' });
+  direLApproche(get, id, lieu, { issue: clos ? 'porteOuverte' : 'sabotage' });
 }
