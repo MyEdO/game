@@ -461,7 +461,7 @@ describe('les éléments de la vue joués aux clics dans les pions (#5205)', () 
     const o = auBourg({ lieuOuvert: false, tailleDuGroupe: 2 });
     const { panneau } = jouerLeJeu(o, { creation: { geste: 'ouvrir', args: [] } }, null);
     const racine = document.createElement('div');
-    const { afficher } = monterLaGestion(racine, DESSINS, () => {});
+    const { afficher } = monterLaGestion(racine, DESSINS, VIE_DE_LA_PAGE, () => {});
     const montrer = () => afficher({ type: 'panneau', monde: null, refus: null, zones: zonesDeLEtat(o.partie.etat(), panneau) });
     const liste = () => racine.querySelector<HTMLElement>('[data-piece="choix"] [data-defile], [data-piece="choix"][data-defile]')!;
     montrer();
