@@ -44,7 +44,7 @@ const feu = (creature, count, { maison, causes }) => ({
     flow: si({ kind: 'all', of: [TAILLE_PETITE, ...causes] }, ops({
       op: 'rollTable', die: { n: 1, sides: 10 }, entries: [
         { min: 1, max: 8, ops: [] },
-        { min: 9, max: 9, ops: [{ op: 'summon', creature: { id: creature }, count, surLaCible: true, aiControlled: true }, { op: 'kill' }] },
+        { min: 9, max: 9, ops: [{ op: 'summon', creature: { id: creature }, count, surLaCible: true, conduite: 'soi' }, { op: 'kill' }] },
         { min: 10, max: 10, ops: [] },
       ],
     })),

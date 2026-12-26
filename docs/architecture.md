@@ -360,7 +360,7 @@ scripts/mods/               Garde `mods:check` (`verifier.mjs`) : validation str
                             racine d'un mod (`racines.mjs`) ; banc du mur des mods (`murDeMod.test.mjs`)
 scripts/web/                Construction de la page web d'un projet (`construire-une-page.mjs`, #5582) : façade
                             du noyau, entrée de la page en document complet, feuille recollée et kit commun,
-                            les longs textes et les dessins de la donnée en compléments téléchargés après le premier
+                            les longs textes et les dessins de la donnée, les scènes et la carte de sa campagne en compléments téléchargés après le premier
                             écran (`complements.mjs`, `complement/`), le poids du démarrage borné (#7810),
                             lue par l'exception `outillage` de la ligne de `COUCHES` du projet ; le site
                             des pages du dépôt (`construire-le-site.mjs`, accueil sous `accueil/`, #5804 ; chaque
@@ -567,14 +567,15 @@ src/noyau/                  ORCHESTRATION du jeu, sans hôte : la fermeture d'im
                             `wallIndex.ts`, `decorIndex.ts`, `footprint.ts`, `path.ts`, `lineOfSight.ts`,
                             `zones.ts`, `usable.ts`, `combatants.ts`, `combatGeometry.ts`, `porteurs.ts`
                             (`sourcesEnVue` : les combattants en Ligne de Vue d'un porteur, que lisent les Tests de
-                            Psychologie, la Condition `cibleEnVue`, `foeInLoS` et la cible de Frénésie ;
+                            Psychologie, les Conditions `cibleEnVue` et `foeInLoS` et la cible de Frénésie ;
                             `sourcesPsyEnVue` : ces combattants et l'étiquette de la scène, `etiquetteDeScene`), et les modules qui
                             ne lisent ni ne posent d'état de combat ni de flux : IA (`ai.ts`), apparition
                             (`spawn.ts`), navires (`ship*.ts`), narratif de
                             campagne, pièces, vision, authoring ASCII (`asciiMap.ts`, et son export inverse `sceneToAscii.ts`).
-  monde/scene.ts            SCÈNE : fonctions PURES (tuiles, murs, portes, relief) + 37 types exportés,
-                            dont 24 `z.infer` des schémas de `data/schemas/defs-scenes/`. Restent 13
-                            MANUSCRITS : `Scene`, `SceneEntity`, `SceneDuVolume` (la scène vue par son
+  monde/scene.ts            SCÈNE : fonctions PURES (tuiles, murs, portes, relief) + 40 types exportés,
+                            dont 24 `z.infer` des schémas de `data/schemas/defs-scenes/`. Restent 16
+                            MANUSCRITS : `Scene`, `SceneDeLaPartie` (la scène et ce que la partie y change),
+                            `SolPose`, `BatimentDeplace`, `SceneEntity`, `SceneDuVolume` (la scène vue par son
                             volume, tirée de `CHAMPS_DU_VOLUME`), `SceneDesToits`, `SceneDuBati` et
                             `SceneDesCouronnes` (la scène vue par ses nappes de toit, par les ornements de
                             son bâti et par ses couronnes, tirées de `CHAMPS_DES_TOITS`, `CHAMPS_DU_BATI`

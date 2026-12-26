@@ -18,10 +18,11 @@ import type { Get, Set } from './flowTypes';
 import { memeCleDObjectif, objectifEnTete, objectifsDeLaPartie, type Jeu, type Objective, type PorteurDObjectif } from './etat';
 import { ambitionsDuPorteur, duPorteur, placeDe, placesExclusives, sorteDe, sorteOuverte } from './partyFlow';
 import { recompensesDeLAmbition } from './paieDesAmbitions';
-import { compagnieTenante, designeLaCompagnie, membresDeLaCompagnieDuGroupe } from './compagnies';
+import { compagnieTenante, designeLaCompagnie, membresDeLaCompagnieDuGroupe, placeDuHeros } from './compagnies';
 import { refusDuBackground, refuseSi } from './verrousDeFiche';
 import { dayIndex } from '../engine/clock';
 import { evalCondition } from '../engine/flowCore';
+import { conditionGating } from '../engine/conditions';
 import type { Coeur } from '../engine/modeleDeProgression';
 import type { Combatant } from '../engine/types';
 import type { Ambition } from '../data/schemas/defs-scenes/narratif';
@@ -93,11 +94,12 @@ function coutDeLaProchaine(places: PlacesDAmbition, auDepart: boolean, prises: J
  *  hors membre que tient l'IA (`compagnieTenante`), et, si le siège mène la compagnie, ceux du groupe. Chacun offre les
  *  Ambitions de sa place qu'il n'a ni portées, ni accomplies, ni perdues (une étape archivée `echoue`), qu'un indice révélé fait connaître si un indice les révèle
  *  (`indiceSchema.ambitionId`), et dont aucune étape à franchir n'est déjà vraie à son porteur (`contexteDuPorteur`) ;
+ *  aucune d'une sorte que lui ferme un effet (`conditionGating`) ;
  *  aucune tant que court une Ambition d'une place qui exclut la sienne (`exclusiveDe`), ni quand ses `places` sont prises
  *  (`coutDeLaProchaine`), ni, au départ, au-delà des `places` propres à sa sorte. Sans `places`, chaque Ambition tenue a son
  *  emplacement, et une de plus (`recue`) s'ouvre à côté d'une Ambition en cours. Accomplie, une Ambition garde sa place
  *  jusqu'à la fin de la séance si son cœur le veut (`suivanteALaSeance`). PUR.
- *  LDB 05 l.732, l.795-799, l.812, l.837-841 ; LDB 22 l.60 ; CRB 017 l.13, l.23, l.68 ; CRB 101 l.17 ; DPG 22 l.7, l.33, l.41, l.59 ;
+ *  EDOC 13 l.542 ; LDB 05 l.732, l.795-799, l.812, l.837-841 ; LDB 22 l.60 ; CRB 017 l.13, l.23, l.68 ; CRB 101 l.17 ; DPG 22 l.7, l.33, l.41, l.59 ;
  *  MyEdO/game#7312 ; MyEdO/game#7315 ; MyEdO/game#7318 */
 export function emplacementsDAmbition(s: Jeu & Partial<CatalogueDeLaPartie>): EmplacementDAmbition[] {
   const cat = catalogueDu(s);
@@ -114,6 +116,7 @@ export function emplacementsDAmbition(s: Jeu & Partial<CatalogueDeLaPartie>): Em
     const vraie = (quand: Ambition['etapes'][number]['quand']) => !!quand && !!cc && evalCondition(quand, cc, cat);
     const place = (a: Ambition) => placeDe(sorteDe(a, s, porteur), coeur);
     const ouvertes = sortes.filter((x) => x.portee === portee && sorteOuverte(x, coeur, cc, cat));
+    const fermees = heros && conditionGating(heros, cat).ambitions;
     const placesOuvertes = ouvertes.filter((p) => ouvertes.some((x) => placeDe(x, coeur) === p.id));
     const toutes = ambitionsDuPorteur(s, porteur);
     const prises = s.ambitionsPrises.filter(duPorteur(porteur));
@@ -135,7 +138,7 @@ export function emplacementsDAmbition(s: Jeu & Partial<CatalogueDeLaPartie>): Em
         return !propres || prisesDe((x) => sorteDe(x, s, porteur).id === a.sorte.id).length < propres.auDepart;
       };
       const offertes = exclue || (places && !cout) ? [] : ambitions.filter((a) => ouvertes.some((x) => x.id === a.sorte.id) && place(a) === p.id
-        && connue(a) && !perdue(a) && !portees.some(({ ambition }) => ambition.id === a.id) && resteDeLaSorte(a) && a.etapes.every((e) => franchie(e) || !vraie(e.quand)));
+        && !fermees?.has(a.sorte.id) && connue(a) && !perdue(a) && !portees.some(({ ambition }) => ambition.id === a.id) && resteDeLaSorte(a) && a.etapes.every((e) => franchie(e) || !vraie(e.quand)));
       const autresSortes = ouvertes.flatMap((x) => {
         const { deLaSorte } = x.coeurs[coeur] ?? {};
         return deLaSorte && placeDe(x, coeur) === p.id ? [{ de: deLaSorte.id, sorte: x }] : [];
@@ -170,12 +173,17 @@ function emplacementDe(s: Jeu & Partial<CatalogueDeLaPartie>, ambitionId: string
 }
 
 /** Ce qui refuse de choisir l'Ambition `ambitionId` pour `heroId` (absent : pour le groupe), à la place de `quittee` : aucun emplacement ne la lui
- *  offre, ou pas sous la sorte `sorteId`, ou celle qu'il tient se garde (`EmplacementDAmbition.refus`) ; `null` sinon. CRB 017 l.13 ;
+ *  offre, un effet lui en ferme la sorte, ou pas sous la sorte `sorteId`, ou celle qu'il tient se garde (`EmplacementDAmbition.refus`) ; `null` sinon. CRB 017 l.13 ;
  *  HEPG 17 l.46 ; MyEdO/game#7315 */
 function refusDeChoisirLAmbition(s: Jeu & Partial<CatalogueDeLaPartie>, ambitionId: string, heroId: string | undefined, sorteId: string | undefined, quittee: string | undefined): RaisonDuRefus | null {
   const e = emplacementDe(s, ambitionId, heroId, quittee);
   const ambition = e?.offertes.find((a) => a.id === ambitionId);
-  if (!e || !ambition || (sorteId !== undefined && sorteId !== ambition.sorte.id && !sortesDePrise(e, ambition).some((x) => x.id === sorteId))) return { motif: 'ambitionNonOfferte' };
+  if (!e || !ambition || (sorteId !== undefined && sorteId !== ambition.sorte.id && !sortesDePrise(e, ambition).some((x) => x.id === sorteId))) {
+    const cat = catalogueDu(s);
+    const heros = heroId === undefined ? undefined : placeDuHeros(s, heroId)?.heros;
+    const sorte = ambitionsDeLaPartie(s.campaignNarratif, cat).get(ambitionId)?.sorte;
+    return heros && sorte && conditionGating(heros, cat).ambitions.has(sorte.id) ? { motif: 'sorteDAmbitionFermee', sorte } : { motif: 'ambitionNonOfferte' };
+  }
   return e.refus;
 }
 

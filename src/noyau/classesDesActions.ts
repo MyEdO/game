@@ -57,7 +57,7 @@ export const CLASSE_DES_ACTIONS_DU_NOYAU = {
   ramasserLObjet: 'invité', manoeuvrerLeNavire: 'invité', decoller: 'invité', sePoser: 'invité', prendreDeLAltitude: 'invité', perdreDeLAltitude: 'invité', eteindreLaCoque: 'invité', chanterLaChanson: 'invité',
   annulerLeDeplacement: 'invité', terminerLeTour: 'invité', desarmerLeMode: 'invité',
   // Les gestes d'un lanceur et d'un porteur, en combat comme hors combat : `netOwnership.ROUTES`.
-  incanterLeSort: 'invité', incanterEnActionGratuite: 'invité', focaliserLeSort: 'invité', quitterLaFocalisation: 'invité', seRemettre: 'invité', dissiperLeSort: 'invité', utiliserLObjet: 'invité', poserLObjet: 'invité',
+  incanterLeSort: 'invité', incanterEnActionGratuite: 'invité', focaliserLeSort: 'invité', quitterLaFocalisation: 'invité', seRemettre: 'invité', jouerLeGesteOffert: 'invité', dissiperLeSort: 'invité', utiliserLObjet: 'invité', poserLObjet: 'invité',
   prendreLaPanoplie: 'invité', garnirLEmplacement: 'invité', basculerLaVisiere: 'invité', reveillerLaRune: 'invité', depenserLaDetermination: 'invité',
   // Le franchissement d'une arête (escalade, chute volontaire, enjambement d'une croisée #700) : la possession de l'actif
   // (repli universel) ; la DÉCLARATION de rangée d'une chute est routée par le siège du tombant (`netOwnership`).
@@ -88,6 +88,8 @@ export const CLASSE_DES_ACTIONS_DU_NOYAU = {
   ouvrirLaCreation: 'invité',
   // Le lien d'un Homme de main à son patron (LDB 75 l.11) : le siège qui tient l'Homme de main (1ᵉʳ argument).
   affecterAuPatron: 'invité',
+  // Le rang d'un membre de la bande (MyEdO/game#7875) : le siège qui tient ce membre (1ᵉʳ argument).
+  designerLeLieutenant: 'invité', retirerLeLieutenant: 'invité', fixerLaProgression: 'invité',
   // La fouille d'un site (Lustria 84 l.44) : le siège qui tient le héros qui fouille (1ᵉʳ argument).
   fouillerLeSite: 'invité',
   // L'infirmerie : le siège du monde ; au Test de sortie d'un État, aussi celui de son porteur (1ᵉʳ argument).

@@ -112,13 +112,13 @@ describe('maison sans source — collections nominatives', () => {
     expect(fautifs, `\`maison\` doit être la RAISON en clair — un drapeau ne dit rien :\n  ${fautifs.join('\n  ')}`).toEqual([]);
   });
 
-  it('AUCUN champ `source` de type CHAÎNE dans les deux racines de documents', () => {
+  it('AUCUN champ `source` de type CHAÎNE dans les deux racines de documents, hors l’auteur que nomme une op', () => {
     const fautifs: string[] = [];
     const walk = (n: unknown, ou: string): void => {
       if (Array.isArray(n)) return n.forEach((x, i) => walk(x, `${ou}[${i}]`));
       if (!n || typeof n !== 'object') return;
       const r = n as Record<string, unknown>;
-      if (typeof r.source === 'string') fautifs.push(`${ou}.source = ${JSON.stringify(r.source)}`);
+      if (typeof r.source === 'string' && typeof r.op !== 'string') fautifs.push(`${ou}.source = ${JSON.stringify(r.source)}`);
       for (const [k, v] of Object.entries(r)) walk(v, `${ou}.${k}`);
     };
     for (const [dir, etiquette] of [

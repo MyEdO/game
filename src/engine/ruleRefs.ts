@@ -71,6 +71,7 @@ export type RuleId =
   | 'fuite'
   | 'cible-en-contrebas'
   | 'tir-dans-un-combat-au-corps-a-corps'
+  | 'adversaire-invisible'
   | 'cible-dissimulee'
   | 'cible-sous-couverture'
   | 'climat-extreme'
@@ -151,7 +152,8 @@ export const RANGEES_DE_REGLE = {
   'combat-monte': ['cible-plus-petite', 'cibler-le-cavalier', 'monture-non-dressee'],
   'esquive-montee': ['esquive-montee'],
   'possession-pas-a-sa-taille': ['possession-pas-a-sa-taille'],
-  'cible-dissimulee': ['penombre', 'noir', 'combat-rapproche-dans-le-noir', 'regard-dans-le-noir', 'obscurite'],
+  'adversaire-invisible': ['reperer'],
+  'cible-dissimulee': ['penombre', 'noir', 'combat-rapproche-dans-le-noir', 'regard-dans-le-noir', 'obscurite', 'invisible'],
   'climat-extreme': ['climat-extreme'],
   'tir-sous-la-pluie': ['pluie'],
   'tir-sous-la-pluie-diluvienne': ['pluie-diluvienne'],
@@ -239,6 +241,7 @@ export const TESTS_DE_REGLE = {
   'compagnies-franches': ['commander', 'defier'],
   diplomatie: ['negocier'],
   'embuscade-de-hors-la-loi': ['reperer', 'guetter', 'barrer', 'eviter-en-selle', 'eviter-en-voiture'],
+  'suivre-une-bande': ['pister', 'se-cacher'],
   detroussement: ['menacer', 'tenir-bon'],
   poursuite: ['a-pied', 'en-selle', 'a-l-attelage'],
   'guerison-des-blessures': ['aide-medicale'],

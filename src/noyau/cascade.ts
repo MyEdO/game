@@ -74,6 +74,7 @@ import {
   entreeDOppositionFigee,
   participantsDuJet,
   surfaceDesEtapes,
+  surfaceDeLEtapeA,
   surfaceOf,
 } from './rollSeam';
 import { rangeesDuRound, rangeesDuRoundCourant, roundsOuverts } from './progresEtendu';
@@ -92,6 +93,7 @@ import { drDuChefDeGuerreEnVue } from './monde/commandTeam';
 import { touchActors } from './combatOrParty';
 import { pnjDeSceneHorsRencontre } from './monde/sceneNpc';
 import {
+  jeterLeD100,
   jeterLeDe,
   jeterLeCombine,
   bumpSL,
@@ -504,7 +506,7 @@ export function tableStepResolved(step: CascadeStep, decl: CascadeTableDecl, res
 }
 
 /** LA PART PURE de la pose ci-dessus — la déclaration qui a tiré, son résultat, l'enjeu redescendu, et RIEN d'autre. */
-function tableStepPosee(step: CascadeStep, decl: CascadeTableDecl, result: CascadeTableResult, cat: Catalogue): CascadeStep {
+export function tableStepPosee(step: CascadeStep, decl: CascadeTableDecl, result: CascadeTableResult, cat: Catalogue): CascadeStep {
   const stake = stakeAtTableRow(step.stake, decl, result, cat);
   return { ...step, table: { ...decl, result }, ...(stake ? { stake } : {}) };
 }
@@ -727,7 +729,8 @@ export function deciderLEtape(jet: JetDeTest, p: Parameters<typeof drDuJetDeCasc
  */
 export function roulerDeEtape(st: CascadeRollStep, rng: RNG): CascadeRoll {
   if (st.evaluation === 'seuil') return lireDeEtape(d100(rng), st.target, st.evaluation);
-  return drDuJetDeCascade(st, jeterLEtape(jetDeLEtape(st), st, d100(rng)), stepOpposedFreeze(st));
+  const jet = jetDeLEtape(st);
+  return drDuJetDeCascade(st, jeterLEtape(jet, st, jeterLeD100(jet, cibleDe(st), rng)), stepOpposedFreeze(st));
 }
 
 /** Jet d'UN participant batch — GÉNÉRIQUE : d100 contre sa cible EFFECTIVE (`target`, difficulté déjà
@@ -738,7 +741,8 @@ export function roulerDeEtape(st: CascadeRollStep, rng: RNG): CascadeRoll {
  *  et son issue vient d'`opposedCascadeRoll`, pas de `roll ≤ cible`. UNE opposition figée vaut pour
  *  TOUTES les rangées de l'étape (LDB 13 l.67) — c'est le producteur qui l'a jetée, une seule fois. */
 export function rollBatchParticipant(p: BatchParticipant, rng: RNG, opposed?: OpposedRowFreeze, cat: Catalogue = catalogueDuProcessus()): CascadeRoll {
-  return drDuJetDeCascade(p, jeterLEtape(jetDeLaRangee(p), p, d100(rng), undefined, cat), opposed);
+  const jet = jetDeLaRangee(p);
+  return drDuJetDeCascade(p, jeterLEtape(jet, p, jeterLeD100(jet, cibleDe(p), rng, cat), undefined, cat), opposed);
 }
 
 /** LE DR d'un jet de cascade `t` (dé naturel, saisi, fixé, forcé ou inversé), étape mono comme rangée de bande `p` :
@@ -1894,7 +1898,7 @@ export function libererLesPnjsHeberges(get: Get, set: Set): void {
   const s = get();
   const etapes = [s.pendingCascade, ...s.suspendedCascades].flatMap((c) => c?.participants ?? []);
   etapes.push(...s.deferredUpkeepQueue);
-  const portes = new Set([...(s.pendingCast ? [s.pendingCast.casterId] : []), ...etapes.flatMap((st) => porteursDeLEtape(st))]);
+  const portes = new Set([...(s.pendingCast ? [s.pendingCast.casterId, s.pendingCast.targetId] : []), ...etapes.flatMap((st) => porteursDeLEtape(st))]);
   const libres = s.pnjsHeberges.filter((h) => !portes.has(h.fiche.id));
   if (!libres.length) return;
   set({ pnjsHeberges: s.pnjsHeberges.filter((h) => !libres.includes(h)) });
@@ -2109,7 +2113,7 @@ function tirageSansSiege(get: Get, st: CascadeStep | undefined): boolean {
   const interaction = stepInteraction(st);
   if (interaction !== 'table' && interaction !== 'de' && interaction !== 'jet') return false;
   if (interaction === 'jet' && (st.result || st.target == null)) return false;
-  return !surfaceOf(get, porteurDe(st));
+  return !surfaceDeLEtapeA(get, st, porteurDe(st));
 }
 
 /** Le CHOIX que l'étape `st` prend d'office : son défaut authoré, quand personne ne tient son porteur, hors cadence
@@ -2348,7 +2352,7 @@ export function advanceCascade(get: Get, set: Set): PendingCascade | null {
 export function franchirLeTirageDOuverture(get: Get, set: Set): void {
   const p = get().pendingCascade;
   const cur = p?.participants[p.cursor];
-  if (!cur || !(cur.result || cur.de?.result) || surfaceOf(get, porteurDe(cur))) return;
+  if (!cur || !(cur.result || cur.de?.result) || surfaceDeLEtapeA(get, cur, porteurDe(cur))) return;
   franchirLEtape(get, set);
 }
 
@@ -2405,7 +2409,7 @@ function avanceUnPas(get: Get, set: Set, suiteDeLHote: SuiteDeLHote | undefined)
   // (`surfaceOf(porteurDe)`), jamais d'un champ d'étape : rien n'entre dans la sauvegarde.
   // Un DÉ NU (#1508) posé d'office se lit à la MÊME condition, mais pas à la même interaction : une
   // fois tiré il n'est plus `'de'` (son `result` est là), donc c'est le PORTEUR DE DÉ qui le dit.
-  const dOffice = !!cur && (stepInteraction(cur) === 'jet' || !!cur.de?.result) && !surfaceOf(get, porteurDe(cur));
+  const dOffice = !!cur && (stepInteraction(cur) === 'jet' || !!cur.de?.result) && !surfaceDeLEtapeA(get, cur, porteurDe(cur));
   if (cur) {
     // Une séquence que le pilote immédiat a parquée garde la surface de rangées DÉCLARÉE à son lancement.
     const r = commitStep(get, set, steps, p.cursor, { seq, purpose: p.purpose, liveMerge: true, unwitnessed: dOffice, rowSurface: p.piloteImmediat?.rowSurface, suiteDeLHote }); // liveMerge : préserve les appends d'une conséquence foldée
@@ -2497,7 +2501,7 @@ export function resolveRemainingCascade(get: Get, set: Set): PendingCascade | nu
     const interaction = stepInteraction(st);
     if (interaction === 'jet' || interaction === 'table' || interaction === 'de') {
       const porteur = porteurDe(st);
-      if (surfaceOf(get, porteur) && !resoutLaRangeeIci(get(), porteur)) {
+      if (surfaceDeLEtapeA(get, st, porteur) && !resoutLaRangeeIci(get(), porteur)) {
         set({ pendingCascade: curseurPose(get, { ...fondu, participants: steps, seq }, i) });
         return null;
       }
@@ -2647,7 +2651,7 @@ export function attendUnVraiChoix(get: Get, st: CascadeStep): boolean {
   const p = porteurDe(st);
   const tirage = (tire: boolean) => !tire && surfaceOf(get, p) && (canFixDie(get(), p) || !influencesLocally(get(), p));
   switch (stepInteraction(st)) {
-    case 'jet': return !st.result && surfaceOf(get, p);
+    case 'jet': return !st.result && surfaceDeLEtapeA(get, st, p);
     case 'batch': return st.participants!.some((r) => r.interactive !== false && !r.result);
     case 'table': return tirage(!!st.table!.result);
     case 'de': return tirage(!!st.de!.result);

@@ -14,7 +14,7 @@ import { LIVRE_D_AMBIANCE } from './ambianceCatalogue.testkit';
 /** Projectile magique RÉSOLU minimal (`CastableSpell`) — `range` en cases (null = pas de gate). */
 function castable(over: Partial<CastableSpell> & { id?: string } = {}): CastableSpell {
   const data: SpellData = { id: idDeFixture('spell', over.id ?? 'carreau'), type: 'spells', label: 'Carreau', ecole: 'sort', subType: null, family: 'arcane', cn: 0, range: null, target: null, duration: null, desc: '', missile: true, damage: 8, source: { book: 'LDB', page: 0 } };
-  return { id: over.id ?? 'carreau', data, range: over.range ?? null, shape: 'single', landProb: () => 1, focusState: 'none', active: false };
+  return { id: over.id ?? 'carreau', data, range: over.range ?? null, shape: 'single', landProb: () => 1, focusState: 'none' };
 }
 
 const enemy = (over: Partial<Combatant> = {}): Combatant =>

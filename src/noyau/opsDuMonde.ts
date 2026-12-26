@@ -358,6 +358,8 @@ export interface ContexteDuMonde {
   activite?: PorteurDuFlow['activite'];
   bete?: string;
   objet?: ObjetEnJeu;
+  /** Les ops de la liste ont leur objet en jeu (`OpsCtx.objet`) : `applyOps` y répare. VDM 05 l.488 */
+  surObjet?: boolean;
   ouvrage?: PorteurDuFlow['ouvrage'];
   des?: ReadonlyMap<string, number>;
   groupe?: string;
@@ -369,7 +371,8 @@ export interface ContexteDuMonde {
  *  Une op qui demande un dé à la porte (`demandesDeDesDuMonde`) non encore tombé l'ouvre (`ouvrirLeDeDuMonde`), un par héros
  *  visé pour ses PX ou sa peine, et se joue à sa chute, ses formules posées (`poserLesDes`). #1508 ; #7587 */
 export function jouerLesOpsDuMonde(get: Get, set: Set, ops: readonly GameOp[], ctx: ContexteDuMonde): { reste: GameOp[]; lignes: EntreeDuJournal[] } {
-  const lignes = ops.filter(estOpDuMonde).flatMap((o) => {
+  const auMonde = (o: GameOp): boolean => estOpDuMonde(o) && !(ctx.surObjet && o.op === 'reparerUnObjet');
+  const lignes = ops.filter(auMonde).flatMap((o) => {
     if (estOpDeLaTenue(o)) return jouerLOpDeLaTenue(get, set, o);
     if (estOpDeDeplacement(o)) return jouerLeDeplacement(get, set, o);
     if (estOpDuTrajet(o)) return jouerLOpDuTrajet(get, set, o, ctx);
@@ -386,7 +389,7 @@ export function jouerLesOpsDuMonde(get: Get, set: Set, ops: readonly GameOp[], c
     poserLesDes([posee], ctx.des);
     return jouerLOpDuMonde(get, set, posee, ctx, ref);
   });
-  return { reste: ops.filter((o) => !estOpDuMonde(o)), lignes };
+  return { reste: ops.filter((o) => !auMonde(o)), lignes };
 }
 
 function jouerLOpDuMonde(get: Get, set: Set, o: GameOp, ctx: ContexteDuMonde, ref: Referent | Combatant): EntreeDuJournal[] {

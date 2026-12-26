@@ -35,13 +35,14 @@ const caster = (): Combatant => (blessuresSurLeProfil({
 
 /** Cible ennemie de référence — porte les `onlyGroups` requis par les ops de dégâts du sort, de la Corruption et une
  *  armure de cuir portée, que des Dégâts lus sur la cible et une armure à racornir comptent, un objet magique à suspendre,
- *  une Compétence à voler, et focalise (placement pertinent ; ISS 09 l.49, Lustria 53 l.73, HEPG 42 l.81, TOS 28 l.115 ;
- *  VDM 02 l.326). */
+ *  une Compétence à voler, un Sort connu, une épée que la rouille ou les ans défont, et focalise (placement pertinent ;
+ *  ISS 09 l.49, Lustria 53 l.73, HEPG 42 l.81, TOS 28 l.115 ; VDM 02 l.326 ; VDM 05 l.326, l.411 ; EDOC 13 l.507). */
 const enemyTarget = (groups: string[]): Combatant => (blessuresSurLeProfil({
-  id: 'foe', label: 'Cible', kind: 'heros', characteristics: { ...chars(30) }, corruption: 3, focus: { spell: 'dard', dr: 2 },
-  wounds: blessuresDeBase(12), advantage: elanFixe(0), conditions: [], weapons: [MELEE], armour: { ...ARM0 },
+  id: 'foe', label: 'Cible', kind: 'heros', characteristics: { ...chars(30) }, corruption: 3, focus: { spell: 'dard', dr: 2 }, spells: ['alerte'],
+  wounds: blessuresDeBase(12), advantage: elanFixe(0), conditions: [], weapons: [{ ...MELEE, uid: 'epee' }], armour: { ...ARM0 },
   traits: [{ id: 'armure', value: 2, matiere: 'leather' }],
-  items: [{ ...itemFromTrappingById('plastron', idsDeTest, undefined, undefined, catalogue)!, equipped: true }, itemFromTrappingById('dague-voleuse-de-chance', idsDeTest, undefined, undefined, catalogue)!],
+  items: [...['plastron', 'epee'].map((id) => ({ ...itemFromTrappingById(id, idsDeTest, undefined, undefined, catalogue)!, equipped: true, uid: id })), itemFromTrappingById('dague-voleuse-de-chance', idsDeTest, undefined, undefined, catalogue)!],
+  loadouts: [{ id: 'l', main: 'epee' }], activeLoadoutId: 'l',
   skills: [{ id: 'perception', characteristic: 'initiative', advances: 5 }], talents: [], movement: 4, pos: { x: 2, y: 0 }, groups,
 }) as Combatant);
 

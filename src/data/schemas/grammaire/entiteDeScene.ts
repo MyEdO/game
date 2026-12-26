@@ -20,7 +20,9 @@ export const kindDEntite = (kind: z.infer<typeof entityKindSchema>) => z.literal
 
 const champsDeLumiere = { radiusM: z.number().nonnegative(), tone: idDe('lightTone').optional() };
 const metaDeLumiere = { radiusM: { label: 'Rayon en mètres' }, tone: { label: 'Ton', texte: { regime: 'technique' } } } satisfies MetaDesChamps<typeof champsDeLumiere>;
-export const lumiereDuModeleSchema = nommerChamps(z.strictObject(champsDeLumiere), metaDeLumiere);
+export const lumiereDuModeleSchema = nommerChamps(z.strictObject({ ...champsDeLumiere, feu: z.literal(true).optional() }), {
+  ...metaDeLumiere, feu: { label: 'Feu nu', hint: 'Un sort l’allume ou l’éteint' },
+});
 export const lumiereDePoseSchema = nommerChamps(z.strictObject({ ...champsDeLumiere, radiusM: champsDeLumiere.radiusM.optional() })
   .refine(({ radiusM, tone }) => radiusM !== undefined || tone !== undefined, 'Précisez le rayon ou le ton de la lumière.'), metaDeLumiere);
 

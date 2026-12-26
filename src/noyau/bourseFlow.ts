@@ -454,12 +454,12 @@ export function payFromGroup(get: Get, set: Set, cost: Money, depense: Depense, 
 }
 
 /** Paie `montant` au héros `heroId` de la cotisation de la compagnie `compagnie` qui le paie (`cotisationQuiPaieLeHeros`)
- *  au motif `motif` : ses porteurs débités (`payFromGroup`), puis le héros crédité (`creditBourse`) ; rend l'allocation
+ *  au motif `motif` : ses porteurs débités (`payFromGroup`), puis le héros crédité (`creditBourse`) de `recu`, défaut tout le montant ; rend l'allocation
  *  débitée, `null` sans rien changer quand la cotisation ne couvre pas le montant. N'écrit rien au journal.
  *  MyEdO/game#7017 ; MyEdO/game#7016 ; MyEdO/game#7018 */
-export function payerUnHerosDeLaCompagnie(get: Get, set: Set, compagnie: IdDeCompagnie, heroId: string, montant: Money, motif: MotifDeDepense): Record<string, Money> | null {
+export function payerUnHerosDeLaCompagnie(get: Get, set: Set, compagnie: IdDeCompagnie, heroId: string, montant: Money, motif: MotifDeDepense, recu = montant): Record<string, Money> | null {
   const debits = payFromGroup(get, set, montant, { motif }, cotisationQuiPaieLeHeros(get(), compagnie, heroId));
-  if (debits) creditBourse(get, set, heroId, montant);
+  if (debits) creditBourse(get, set, heroId, recu);
   return debits;
 }
 
@@ -479,12 +479,12 @@ export function encaisserLePaiement(get: Get, set: Set, debits: Record<string, M
 }
 
 /** Les gages `montant` payés à `heros` sur l'allocation `debits` (`payerUnHerosDeLaCompagnie`) : chaque bourse débitée, la
- *  sienne créditée, puis sa paie ; rien pour un montant nul. LDB 75 l.5 */
-export function faitsDesGagesPayes(s: Jeu, debits: Record<string, Money>, heros: Combatant, montant: Money): EntreeDuJournal[] {
+ *  sienne créditée de `recu`, défaut tout le montant, puis sa paie ; rien pour un montant nul. LDB 75 l.5 */
+export function faitsDesGagesPayes(s: Jeu, debits: Record<string, Money>, heros: Combatant, montant: Money, recu = montant): EntreeDuJournal[] {
   const source = { libelle: t('ecran.gages') };
   const brass = toBrass(montant);
   if (!brass) return [];
-  return [...faitsDuMouvement(s, debits, -1, source), entreeDeFait(heros, faitDArgent(heros, brass), source), entreeDeFait(heros, faitDeGages(heros, brass))];
+  return [...faitsDuMouvement(s, debits, -1, source), entreeDeFait(heros, faitDArgent(heros, toBrass(recu)), source), entreeDeFait(heros, faitDeGages(heros, brass))];
 }
 
 /** Répartit le débit dans l'ordre des porteurs jusqu'au montant, ou jusqu'à épuisement de leurs bourses. PUR. */

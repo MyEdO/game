@@ -22,6 +22,8 @@ import { portalsForParty, portesBatiesAuContact, type PorteBatie, type RoomPorta
 import { espaceDeLaScene, type CorpsEnPlace } from './monde/espaceDeLaScene';
 import { corpsEnPlace } from './monde/combatGeometry';
 import { rayonDeLEntite, rayonDuCorps } from './monde/footprint';
+import { applyZoneCrossings } from './combatPlacement';
+import { barrierePassee, zonesEnJeu } from './monde/zones';
 import { activeCombatant, actifDuTour, refusDuTour } from './combatFlow';
 import type { RaisonDuRefus } from '../engine/journal';
 import type { IdDePorte } from './designations';
@@ -31,11 +33,16 @@ import type { IdDePorte } from './designations';
 export const pasDuGroupe = (s: Pick<Jeu, 'scene' | 'partyPos'> & Partial<CatalogueDeLaPartie>, pt: Pt): boolean =>
   !!s.scene && dUnPas(s.scene, s.partyPos, pt, catalogueDu(s));
 
+/** Une barrière sans Test arrête-t-elle l'un du groupe entre sa place et `pt` (`barrierePassee`) ? */
+export const barreAuGroupe = (s: Jeu & CatalogueDeLaPartie, pt: Pt): boolean =>
+  s.party.some((h) => !h.dead && barrierePassee(zonesEnJeu(s), { ...h, pos: s.partyPos }, pt, s.party, s.scene, s.catalogue));
+
 /** POSE le groupe sur `pt`, sans garde de contiguïté : le pas validé (`deplacerLeGroupe`), le saut, l'escalade, la chute et
- *  les téléports d'outil. `marche` : il y va droit depuis sa place. `false` : la case ne reçoit pas le groupe (`groupePosable`). */
+ *  les téléports d'outil ; il traverse les zones de son trajet (`applyZoneCrossings`). `marche` : il y va droit depuis sa place. `false` : la case ne reçoit pas le groupe (`groupePosable`), ou une barrière l'en sépare (`barreAuGroupe`). */
 export function poserLeGroupe(get: Get, set: Set, pt: Pt, marche = false): boolean {
   const { scene, mode, partyPos, catalogue } = get();
   if (!scene || mode !== 'exploration' || !groupePosable(scene, pt, catalogue)) return false;
+  if (barreAuGroupe(get(), pt)) { refuserGeste(get, set, { motif: 'horsDePas' }); return false; }
   const from = partyPos; // case quittée → oriente le meneur le long du pas
   // MARCHER, C'EST SE LEVER : le meneur assis qui fait un pas quitte sa place. Libéré AVANT
   // l'écriture de `partyPos`, dans la MÊME écriture — aucun état intermédiaire ne le montre assis
@@ -47,6 +54,9 @@ export function poserLeGroupe(get: Get, set: Set, pt: Pt, marche = false): boole
   // touche pas au regard ; `facingToward` y rendrait son défaut sud et claquerait la vue.
   if (from.x !== pt.x || from.y !== pt.y) set((s) => ({ facing: poserCapDuGroupe(s.facing, facingToward(from, pt, echelleDe(scene))) }));
   bus.emit(EVT.SCENE_DIRTY);
+  const meneur = meneurDuMonde(get());
+  if (meneur && !memeCase(from, pt)) applyZoneCrossings(get, set, meneur, from, [pt]);
+  if (get().partyPos !== pt) return true; // le Test d'une barrière l'a ramené, ou l'y tient. VDM 04 l.373-380
   checkTriggers(get, set, marche ? from : undefined);
   // Déplacement-puis-interaction : l'interaction s'ouvre à la case D'ARRIVÉE du plan qui l'a
   // armée (`pendingInteract.at`), jamais à une adjacence croisée en chemin — le chemin vers l'abord
@@ -237,7 +247,7 @@ export function creerActionsDeMarche(get: Get, set: Set) {
         refuserGeste(get, set, { motif: 'sansReceptionDuSaut' });
         return false;
       }
-      poserLeGroupe(get, set, cur);
+      if (!poserLeGroupe(get, set, cur)) return false;
       if (plan.kind !== 'test') return true;
       jouerFlowEntier(runFlow(get, set, plan.flow));
       return false;

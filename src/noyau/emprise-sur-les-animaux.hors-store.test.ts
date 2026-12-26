@@ -18,7 +18,14 @@ import { actionGate, offresDeLActif } from './actionRegistry';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { imposerLesD100, jeterLeD100 } from './battleRng.testkit';
 import {
-  advanceTurn, buildAiInput, castTargetBlock, cleaveTargets, firedAttackBlock, frenzyTarget, jouerLInfluence, resolveAttack, runEnemyAI,
+  advanceTurn,
+  buildAiInput,
+  castTargetBlock,
+  cleaveTargets,
+  firedAttackBlock,
+  resolveAttack,
+  runEnemyAI,
+  jouerLInfluence,
 } from './combatFlow';
 import { ciblesDeManoeuvre, freeAttackTargetOk, refusDeCibleDeManoeuvre } from './combatManeuvers';
 import { voileDuLieu } from './meteoDuLieu';
@@ -30,6 +37,7 @@ import { adversairesDe } from './monde/ai';
 import { tientLeTour } from './monde/combatants';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { ciblesDeLaMonture } from './mount';
+import { cibleImposee } from './refusDuTour';
 import { deDeCombat, franchirLeRound, lancerLeRoundDu } from './ouvertureDuTour.testkit';
 
 afterEach(() => { vi.restoreAllMocks(); });
@@ -241,10 +249,10 @@ describe('Emprise sur les animaux en combat', () => {
       const { H, A, bete } = detourne();
       vif(A).pos = { x: 14, y: 10 };
       vif(bete).psychState = [{ type: 'frenesie' }] as never;
-      expect(frenzyTarget(banc.getState, vif(bete))?.id).toBe(A.id);
+      expect(cibleImposee(banc.getState(), () => voileDuLieu(banc.getState(), vif(bete)), vif(bete), banc.getState().catalogue)?.id).toBe(A.id);
       vif(A).dead = true;
       vif(A).wounds.current = 0;
-      expect(frenzyTarget(banc.getState, vif(bete))).toBeNull();
+      expect(cibleImposee(banc.getState(), () => voileDuLieu(banc.getState(), vif(bete)), vif(bete), banc.getState().catalogue)).toBeNull();
       expect(tourDeLIA(bete)).toEqual([]);
       void H;
     });

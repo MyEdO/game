@@ -127,6 +127,6 @@ describe('Traits conférés par un objet porté', () => {
     const c = porteur(['graine', 'heaume']);
     expect(ids(c)).toEqual(['regeneration']);
     retirer(c, 'graine');
-    expect(c.traits).toEqual([{ id: 'regeneration', src: { kind: 'objet', id: 'heaume' }, objet: 'heaume' }]);
+    expect(c.traits).toEqual([{ id: 'regeneration', src: { kind: 'objet', id: 'heaume' }, donneur: 'heaume' }]);
   });
 });

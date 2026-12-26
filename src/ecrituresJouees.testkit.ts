@@ -307,8 +307,8 @@ const tenirUnObjet = (s: SessionDEdition): SessionDEdition => presser(s, choixDe
 const ENROLE = { fiche: 'sergent-du-guet', branches: ['valeur/appearance/ajouter', 'valeur/appearance/apparencesObjets'] } as const;
 
 /** Les zones tracées à l'outil Zone, chacune par sa sorte, de la case `(de, de)` à la case `(a, a)`, et les boutons de
- *  son inspecteur pressés avant son jeu : la zone d'effet barre le passage (`zone/barrier`). */
-const ZONES = [['effect', 2, 3, ['zone/barrier']], ['trigger', 0, 1, []]] as const;
+ *  son inspecteur pressés avant son jeu : la zone d'effet barre le passage (`zone/barriere`). */
+const ZONES = [['effect', 2, 3, ['zone/barriere']], ['trigger', 0, 1, []]] as const;
 
 /** La case du point d'entrée posé avant l'inspecteur de la rencontre, que son adversaire ancre (#5252). */
 const ANCRE = { x: 1, y: 8 } as const;
@@ -733,6 +733,11 @@ function jouerLesChargesEnContexte(s: SessionDEdition, ops: string, out: Ecritur
   const avecTexte = jouerLInspecteur(choisir('narrative'), out, [`${op}text`]);
   jouerLInspecteur(avecTexte, out, [`${op}adapteDe`]);
 
+  // Seule clé de l'interdit neuf, l'Action ne se retire puis ne se repose qu'à côté d'une autre.
+  const interdit = choisir('restriction');
+  const deplacement = jouer(interdit, gesteDuChoix(interdit, `${op}gating/movement`, () => true));
+  jouerLInspecteur(presser(deplacement, `${op}gating/action/aucune`), out, [`${op}gating/action`]);
+
   const entrees = `${op}entries/`;
   const table = jouerLInspecteur(choisir('rollTable'), out, [`${entrees}ajouter`]);
   jouerLInspecteur(table, out, ['min', 'max', 'ops/ajouter'].map((champ) => `${entrees}0/${champ}`));
@@ -741,6 +746,11 @@ function jouerLesChargesEnContexte(s: SessionDEdition, ops: string, out: Ecritur
   const arme = jouerLInspecteur(choisir('augmentWeapon'), out, [`${auToucher}ajouter`]);
   const effetDArme = `${auToucher}0/`;
   jouerLInspecteur(arme, out, ['trigger', 'on/', 'condition', 'attackType', 'coupCritique', 'optional'].map((champ) => effetDArme + champ));
+  const comparaison = `${effetDArme}flow/condition/`;
+  const gardee = jouer(arme, gesteDuChoix(arme, `${effetDArme}flow/kind`, (v) => estObjet(v) && v.kind === 'si'));
+  const comparee = jouer(gardee, gesteDuChoix(gardee, `${comparaison}kind`, (v) => estObjet(v) && v.kind === 'compare'));
+  const etats = jouer(comparee, gesteDuChoix(comparee, `${comparaison}value/forme`, (v) => estObjet(v) && 'condition' in v));
+  jouerLInspecteur(jouer(etats, gesteDuChoix(etats, `${comparaison}value/condition/forme`, (v) => Array.isArray(v))), out, [`${comparaison}value/condition/ajouter`]);
   const flux = ecrire(arme, gesteDuChoix(arme, `${effetDArme}flow/kind`, (v) => estObjet(v) && v.kind === 'effet'), 'saisieChoix', out, 'kind');
   ecrituresDeLaFeuilleDOperations(flux, `${effetDArme}flow/effet/`, out);
 }

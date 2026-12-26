@@ -25,6 +25,7 @@ import {
   maisonSchema,
   matiereDArmureSchema,
   parLocalisationSchema,
+  perSLSchema,
   plageSchema,
   reachSchema,
   secondarySourceRefSchema,
@@ -227,10 +228,17 @@ export const francTireurSchema = nommerChamps(z.strictObject({
 });
 export type FrancTireur = z.infer<typeof francTireurSchema>;
 
-/** L'embauche d'un profil : le barème d'un mercenaire (MDG 14 l.293-302), ou un franc-tireur (MyEdO/game#5215). */
+/** Une créature qui n'apporte aucun équipement : sa prime d'engagement, en semaines de ses gages. MyEdO/game#7875 */
+const primeEnSemainesSchema = nommerChamps(z.strictObject({ semaines: z.number().int().positive() }), {
+  semaines: { label: 'prime d’engagement', hint: 'En semaines de ses gages' },
+});
+
+/** L'embauche d'un profil : le barème d'un mercenaire (MDG 14 l.293-302), un franc-tireur (MyEdO/game#5215), ou une prime
+ *  seule (MyEdO/game#7875). */
 export const embaucheSchema = z.union([
   nommerNoeud(baremeDEmbaucheSchema, { nom: 'bareme', label: 'au barème' }),
   nommerNoeud(francTireurSchema, { nom: 'francTireur', label: 'franc-tireur' }),
+  nommerNoeud(primeEnSemainesSchema, { nom: 'prime', label: 'à prime' }),
 ]);
 
 /** Une pénalité de port d'armure à une Compétence, d'une pièce ou de son type d'armure : en pourcentage (`valeur`) ou
@@ -386,6 +394,11 @@ const poseDeTrait = (regime: RegimeDeCible): z.ZodType<TraitPose> => {
 
 /** Le Trait posé d'un document du CATALOGUE : la Cible d'un Trait psy y est un Groupe. */
 export const traitInstanceSchema = nommerNoeud(poseDeTrait('catalogue'), { label: 'Trait' });
+
+/** Un Trait ajouté à une créature invoquée, son Indice accru au DR du jet. VDM 08 l.374 */
+export const traitInvoqueSchema = nommerNoeud(nommerChamps((traitInstanceSchema as unknown as z.ZodObject).safeExtend({ indicePerSL: perSLSchema.optional() }), {
+  ...metaDesChamps(traitInstanceSchema as unknown as z.ZodObject, { exigees: true }), indicePerSL: { label: 'Indice par DR' },
+}), { label: 'Trait' }) as unknown as z.ZodType<TraitPose & { indicePerSL?: z.output<typeof perSLSchema> }>;
 
 /** Refuse la fourchette d'un Trait qu'une op accorde, à lui ou à un Trait qu'il confère : l'op ne la tire pas
  *  (`traitsSansTirage`). #7587 */

@@ -4,6 +4,7 @@
  * Le geste applique le verdict en tête (`refuseSi`) ; l'écran le lit sans le recalculer.
  */
 import type { CibleNommee } from '../data/schemas/grammaire/cibleDesignee';
+import { objetsAuMonde } from '../engine/capabilities';
 import { cleDeLaCible } from '../engine/cibleDesignee';
 import { avecLaCible, ciblesDesignables } from './cibleDesignee';
 import {
@@ -16,6 +17,7 @@ import {
   herosPlaces,
   type EtatDesParticipants,
   compagnieDeLaPlace,
+  detentionDe,
 } from './compagnies';
 import { milieuxAuSite } from './milieuxDeLaCarte';
 import { objetsPoses } from './monde/auras';
@@ -101,6 +103,7 @@ import { valeurAuxDes, valeurSansActeur, valeurSansTirage } from '../engine/form
 import { totalDuDe, type DiceSpec } from '../engine/dice';
 import type { Prix, PrixSansTirage } from '../data/schemas/grammaire/mecanique';
 import { refusDAccesDuPreneur, refusDeLOffre } from './interactionsDExploration';
+import { estUneRecoltePerdue, recolteDuLieu, recoltePerdue } from './terreDesLieux';
 import { coutDesMateriaux, type EtatDuMarche, type ModificateurDIntermede } from './opsDIntermede';
 import { t } from '../i18n';
 import type {
@@ -207,6 +210,7 @@ import {
   rituelJouable,
   sortAccessible,
 } from '../engine/grimoire';
+import { sortsConnus } from '../engine/sortsDuPnj';
 import { refusDuRituel } from './rituelFlow';
 import { sortDeLaFiche, sortsLiables } from '../engine/lecture';
 import { reussiteSansObjet, type GameOp } from '../engine/ops';
@@ -353,7 +357,7 @@ const nomDuHeros = (s: EtatDInterlude, heroId: string): NomDeDonnee => nomOuAbse
  *  Activité des seuls détenus, à un héros libre, ou à un détenu d'un délit plus grave qu'elle n'en admet. DSLF 092 l.9 ;
  *  DSLF 094 l.5 ; DSLF 095 l.5 */
 export function refusDeLaGeole(s: EtatDesParticipants, heroId: string, def?: Pick<ActivityDef, 'label' | 'enGeole' | 'refus'>): RaisonDuRefus | null {
-  const detenu = s.detenus.find((d) => d.heros.id === heroId);
+  const detenu = detentionDe(s, heroId);
   if (!detenu) return def?.enGeole?.seulement ? { motif: 'reserveeAuxDetenus', activite: dataLabel(def.label) } : null;
   if (!def?.enGeole) return { motif: 'fermeAuxDetenus', qui: nomDe(detenu.heros) };
   const { graviteMax } = def.enGeole;
@@ -413,6 +417,10 @@ export function obligationDeRevenus(s: EtatDInterlude, heroId: string): number |
  *  l.202-204 */
 export const activiteDuVerbe = (h: Pick<Combatant, 'progression'>, resolver: ResolverOf<'interlude'>, cat: Catalogue = catalogueDuProcessus()): ActivityDef | undefined =>
   collectionDuCatalogue('activities', cat).find((a) => a.resolver === resolver && !a.statut && !a.blocked && offertSousLeCatalogue(a, cleDeProgression(h), cat));
+
+/** Le héros `h` a-t-il ses Revenus à l'interlude, que la composition du jeu peut fermer. PUR. LDB 21 l.108-110 ; CRB 048 l.19 */
+export const revenusOuverts = (h: Pick<Combatant, 'progression'>, cat: Catalogue): boolean =>
+  activiteDuVerbe(h, 'income', cat)?.contexts.includes('interlude') === true;
 
 /** L'Activité de l'édition de `h` d'un résolveur que chaque édition porte (`activiteDuVerbe`). LDB 23 l.139-151, l.178-184,
  *  l.187 ; CRB 048 l.78-84, l.139, l.196-206, l.214 */
@@ -805,7 +813,7 @@ export function modificateursDeLActivite(s: EtatDInterlude, heroId: string, acti
  *  prison lui oppose à la gravité de son délit (`ActivityDef.evasion`), en tant de Rounds ; aux cellules d'un poste, le Test
  *  de l'Activité, une fois. `undefined` : l'Activité n'est pas une évasion, ou nul ne le garde. DSLF 095 l.7-15 */
 export function tarifDeLEvasion(s: Pick<Jeu, 'detenus'>, heroId: string, def: ActivityDef): { difficulty?: Difficulty; drCible: number; tentativesMax: number } | undefined {
-  const detenu = s.detenus.find((d) => d.heros.id === heroId);
+  const detenu = detentionDe(s, heroId);
   if (!def.evasion || !detenu) return undefined;
   if (detenu.geole === 'poste') return { drCible: 0, tentativesMax: 1 };
   const { difficultes, cibles, tentativesMax } = def.evasion;
@@ -815,7 +823,7 @@ export function tarifDeLEvasion(s: Pick<Jeu, 'detenus'>, heroId: string, def: Ac
 /** Ceux qui peuvent jeter ou soutenir l'évasion `def` du détenu `heroId`, chacun une Activité à y donner : lui, et ceux du
  *  groupe engagé debout au lieu de sa geôle ; hors d'un interlude, lui, s'il tient debout, et les membres debout de sa compagnie à ce lieu. DSLF 095 l.5 */
 export function evadeursPossibles(s: EtatDInterlude, heroId: string, def: ActivityDef): Combatant[] {
-  const detenu = s.detenus.find((d) => d.heros.id === heroId);
+  const detenu = detentionDe(s, heroId);
   if (detenu && !s.interlude) {
     const auLieu = compagnieParId(s, detenu.compagnie)?.position?.lieu === detenu.lieu.lieu;
     return [...(isOutOfAction(detenu.heros, catalogueDu(s)) ? [] : [detenu.heros]), ...(auLieu ? membresDebout(s, detenu.compagnie) : [])];
@@ -896,6 +904,18 @@ export function interditsIci(s: Pick<Jeu, 'compagnies' | 'compagnieDuGroupe' | '
   return ici === undefined ? [] : (h.revenusInterditsAux ?? []).filter((x) => memeVille({ villeDuLieu: (l) => villeDuLieu(s.worldMap, l) }, x, ici));
 }
 
+/** Ce qui interdit les Revenus au héros `heroId` dans la période ; au lieu où se tient le groupe, quand sa terre dit la récolte
+ *  (`recolteDuLieu`), c'est elle qui compte. LDB 22 l.64 ; RM 48 l.67 ; LDB 49 l.20 ; ADE3 64 l.21 */
+function revenusInterditsAuLieu(s: EtatDInterlude, heroId: string): Extract<ModificateurDIntermede, { op: 'revenusInterdits' }>[] {
+  const interdits = modificateursDuGenre(s, heroId, 'revenusInterdits');
+  const ici = positionDuGroupe(s)?.lieu;
+  const recolte = ici && recolteDuLieu(s, ici);
+  if (!recolte || !s.interlude) return interdits;
+  const cat = catalogueDu(s);
+  const perdue = recoltePerdue(cat);
+  return [...interdits.filter((m) => !m.source || !estUneRecoltePerdue(m.source, cat)), ...(recolte === 'perdue' ? perdue.ops.flatMap((o) => (o.op === 'revenusInterdits' ? [{ ...o, source: perdue.id }] : [])) : [])];
+}
+
 /** Un modificateur de la période interdit-il les Revenus, pris par l'Activité `activiteId`, à la Classe du héros, ou à celle
  *  de l'identité d'emprunt `identite` sous laquelle il les prend, hors
  *  `horsCarrieres` et `horsActivites`, ou la ville où il se tient les siens (`Combatant.revenusInterditsAux`) : la raison, ou
@@ -905,7 +925,7 @@ export function interditsIci(s: Pick<Jeu, 'compagnies' | 'compagnieDuGroupe' | '
 export function blocageDeRevenus(s: EtatDInterlude, heroId: string, activiteId?: string, identite?: IdDeNiveauDeCarriere): RaisonDuRefus | null {
   const h = herosDe(s, heroId);
   const preneur = h && dansLaCarriere(h, carriereDesRevenus(h, identite, catalogueDu(s)));
-  const bloquant = preneur && modificateursDuGenre(s, heroId, 'revenusInterdits').find((m) => viseLaClasse(m, preneur, catalogueDu(s)) && viseLesRevenus(m, undefined)
+  const bloquant = preneur && revenusInterditsAuLieu(s, heroId).find((m) => viseLaClasse(m, preneur, catalogueDu(s)) && viseLesRevenus(m, undefined)
     && !m.horsCarrieres?.some((c) => c === preneur.career) && !m.horsActivites?.some((a) => a === activiteId));
   if (h && bloquant) return { motif: 'incomeBlocked', qui: nomDe(h), ...evenementDe(bloquant) };
   return h && interditsIci(s, h).length ? { motif: 'revenusInterditsIci', qui: nomDe(h) } : null;
@@ -1133,7 +1153,7 @@ function atelierAccessible(s: EtatDInterlude, h: Combatant, activiteId: string, 
   const ici = lieuDuHeros(s, h.id);
   const ctx = conditionCtxDe(s);
   const { monde } = ctx;
-  if (!ici || !monde || (h.items ?? []).some((i) => sertLeMetier({ id: i.trappingId, spec: i.spec }, 'atelier', metier, cat))) return 'libre';
+  if (!ici || !monde || objetsAuMonde(h).some((i) => sertLeMetier({ id: i.trappingId, spec: i.spec }, 'atelier', metier, cat))) return 'libre';
   if (modificateursDeLActivite(s, h.id, activiteId).some((m) => m.atelierOffert)) return 'libre';
   const seuil = settlementSchema.parse(regle('atelier-a-la-taille', cat));
   const sortes = collectionDuCatalogue('lieuxServices', cat).filter((x) => x.ateliers?.some((id) => sertLeMetier({ id }, 'atelier', metier, cat))).map((x) => x.id);
@@ -1176,7 +1196,7 @@ export function metierDeLOuvrage(
     const voie = maxBy(admis.filter((v) => v.metier === skill.spec), (v) => v.mod ?? 0)?.item;
     return voie ? [{ skill, mods: voie.mod ? [modDeLaPreparation(voie.mod, cat)] : [] }] : [];
   }) : connus;
-  const outilles = appris.filter(({ skill }) => deLEntreprise(outille(skill)) || (h.items ?? []).some((i) => sertLeMetier({ id: i.trappingId, spec: i.spec }, 'outils', outille(skill), cat)));
+  const outilles = appris.filter(({ skill }) => deLEntreprise(outille(skill)) || objetsAuMonde(h).some((i) => sertLeMetier({ id: i.trappingId, spec: i.spec }, 'outils', outille(skill), cat)));
   const atelierDe = (skill: RefDesignee) => (concoction !== undefined || deLEntreprise(outille(skill)) ? 'libre' : atelierAccessible(s, h, def.id, outille(skill)));
   const retenu = meilleureVoie(s, h, outilles.filter(({ skill }) => atelierDe(skill) !== null));
   if (retenu) return { ...(faveur && atelierDe(retenu.test.skill) === 'dAutrui' ? { faveur } : {}), metier: retenu.test.skill, mods: [...retenu.mods, ...modDeLObjetDOuvrage(s, h, retenu.test.skill, cat)], materiauxOfferts: siens.some((x) => x.materiauxOfferts && refCouvre(x.competence, outille(retenu.test.skill))) };
@@ -1352,12 +1372,12 @@ const refusDesComposants = (h: Combatant, ouvrage: string, composants: readonly 
 
 /** Les ingrédients exotiques que `h` peut verser à une séance de son artefact (`cransDeLIngredient`). ADE II 04 l.98 ; HEPG 45 l.169 */
 export const ingredientsDeLaSeance = (h: Pick<Combatant, 'items'>, cat: Catalogue): ItemInstance[] =>
-  (h.items ?? []).filter((piece) => cransDeLIngredient(piece, cat) !== undefined);
+  objetsAuMonde(h).filter((piece) => cransDeLIngredient(piece, cat) !== undefined);
 
 /** La Difficulté du Savoir (Magie) d'une séance où `h` verse l'`ingredient`, ou aucun. ADE II 04 l.94, l.98 */
 export function difficulteDuSavoir(h: Pick<Combatant, 'items'>, ingredient: string | undefined, cat: Catalogue): Difficulty {
   const { difficulty } = testDeRegle('creation-d-artefact', 'enchanter', cat);
-  const piece = (h.items ?? []).find((i) => i.uid === ingredient);
+  const piece = objetsAuMonde(h).find((i) => i.uid === ingredient);
   return piece ? easeDifficulty(difficulty, cransDeLIngredient(piece, cat) ?? 0) : difficulty;
 }
 
@@ -1525,7 +1545,7 @@ export function refusDeCommande(s: EtatDInterlude, heroId: string, articleId: Id
  *  cuivre) ; `depose` : ce que la banque reçoit. */
 export interface DevisDeDepot { refus: RaisonDuRefus | null; debite: number; depose: number }
 
-/** Devis d'un dépôt de `montantBrass` : le refus (Activité, genre fermé à sa Classe, Statut Bronze pour investir, sauf sous
+/** Devis d'un dépôt de `montantBrass` : le refus (Activité, règle `operations-bancaires` éteinte, genre fermé à sa Classe, Statut Bronze pour investir, sauf sous
  *  une identité d'emprunt dont la Classe et le Statut l'admettent, `identitesDuTalent`, lieu et mise
  *  minimale du Mécénat, bourse), la somme débitée, et celle RÉELLEMENT déposée après les modificateurs
  *  de la période (`depotsDeLaPeriode`). Devis UNIQUE de `bankDeposit` et du volet. LDB 23 l.164-170, LDB 22 l.40, ACE 12 l.49 ;
@@ -1542,6 +1562,7 @@ function refusDeDepot(s: EtatDInterlude, heroId: string, kind: GenreDeDepot, mon
   const h = herosDe(s, heroId);
   if (refus || !h) return refus;
   const cat = catalogueDu(s);
+  if (!regleActive('operations-bancaires', cat)) return { motif: 'regleEteinte', regle: { id: 'operations-bancaires' } };
   const admises = [{ carriere: h.career, statut: actorStatus(h, cat) }, ...identitesDuTalent(h, cat, true).map((n) => ({ carriere: n.career.id, statut: n.status }))]
     .filter(({ carriere }) => depotPermis(s, dansLaCarriere(h, carriere), kind));
   if (!admises.length) return { motif: 'depotRestreint', qui: nomDe(h) };
@@ -1590,18 +1611,18 @@ export interface CiblesDActivite {
 
 export function ciblesDActivite(s: EtatDInterlude, h: Combatant, def: ActivityDef): CiblesDActivite {
   const cat = catalogueDu(s);
-  const items = h.items ?? [];
+  const items = objetsAuMonde(h);
   const armes = items.filter((i) => i.kind === 'melee' || i.kind === 'distance');
   return {
     armes: def.armeAuChoix ? armes : def.resolver === 'masterWeapon'
       ? armes.filter((i) => i.requiresMastery && i.trappingId && !(h.masteredWeapons ?? []).includes(i.trappingId))
       : [],
-    artefacts: def.resolver === 'identify' || def.resolver === 'identifyByResearch' ? (placeDuHeros(s, possessionEnJeu(s, h.id)?.ownerId ?? h.id)?.heros.items ?? []).filter((i) => i.identified === false) : [],
+    artefacts: def.resolver === 'identify' || def.resolver === 'identifyByResearch' ? objetsAuMonde(placeDuHeros(s, possessionEnJeu(s, h.id)?.ownerId ?? h.id)?.heros).filter((i) => i.identified === false) : [],
     armures: def.resolver === 'reparationDArmure'
       ? items.filter((i) => i.kind === 'armor').flatMap((item) => [{ cle: cleDuTravail(item.uid, false), item }, { cle: cleDuTravail(item.uid, true), item, pour: h }].filter((x) => reparationParUnHeros(item, cat, x.pour) !== undefined))
       : [],
     sorts: def.resolver === 'memorizeDiscount' ? learnableSpells(h, cat).filter((x) => x.cost > 0)
-      : def.resolver === 'ritualFocus' ? collectionDuCatalogue('spells', cat).filter((spell) => spell.isRitual && (h.spells?.includes(spell.id) || (rituelJouable(spell) && canCastFromGrimoire(h, spell, cat)))).map((spell) => ({ spell }))
+      : def.resolver === 'ritualFocus' ? collectionDuCatalogue('spells', cat).filter((spell) => spell.isRitual && (sortsConnus(h, cat).includes(spell.id) || (rituelJouable(spell) && canCastFromGrimoire(h, spell, cat)))).map((spell) => ({ spell }))
         : [],
     traitsPsy: retireUnTraitAuChoix(def) ? traitsPsyChoisissables(h) : [],
     aEcouler: objetsAEcouler(s, h, def),
@@ -2398,7 +2419,7 @@ export function ouvertureDe(def: ActivityDef): OuvertureDActivite {
 /** Refus de payer l'amende du détenu `h` : il n'en doit aucune, ou les bourses de ses payeurs (`payeursDeLAmende`) ne la
  *  couvrent pas. DSLF 090 l.9, l.29 */
 function refusDeLAmende(s: EtatDInterlude, h: Combatant): RaisonDuRefus | null {
-  const detenu = s.detenus.find((d) => d.heros.id === h.id);
+  const detenu = detentionDe(s, h.id);
   return detenu?.amende === undefined ? { motif: 'sansAmende', qui: nomDe(h) } : refusDuMontant(s, fromBrass(detenu.amende), payeursDeLAmende(s, detenu));
 }
 
@@ -3087,7 +3108,7 @@ export function devisDeCloture(s: EtatDeCloture): DevisDeCloture {
   // LSS 50 l.29
   const dispense = (h: Combatant) => { const r = entreeDe('careers', h.career, cat)?.sansDevoirsDuPouvoir; return !!r && regleActive(r.id, cat) === true; };
   // Lustria 86 l.100
-  const sansRevenus = participants.filter((h) => !itl.perHero[h.id].didRevenus && !dispense(h) && modificateursDuGenre(s, h.id, 'devoirsDuPouvoirLeves').length === 0);
+  const sansRevenus = participants.filter((h) => !itl.perHero[h.id].didRevenus && revenusOuverts(h, cat) && !dispense(h) && modificateursDuGenre(s, h.id, 'devoirsDuPouvoirLeves').length === 0);
   const devoirs = (h: Combatant) => modeleDe(h).intermede.devoirsDuPouvoir;
   const dernierNiveau = (h: Combatant) => Math.max(0, ...levelsForCareer(h.career ?? '', cat).map((l) => l.level));
   const interets = interetsDeCloture(s);

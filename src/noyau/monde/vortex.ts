@@ -68,7 +68,7 @@ export function meilleurePose(
     if (!noeud) return { valeur: 0, cases: [] };
     const zone = (c: Combatant): PartDeZone[] => (c.pos ? discTiles(c.pos, rayon, c.pos.z, echelleDe(scene)) : []);
     let groupes: Groupe[] = presents
-      .filter((c) => aPortee(c) && (!noeud.parmi || evalCondition(noeud.parmi, combatConditionCtx(c, { ...drsAttendus(ctx), caster, catalogue: cat }), cat)))
+      .filter((c) => aPortee(c) && (!noeud.parmi || evalCondition(noeud.parmi, combatConditionCtx(c, { ...drsAttendus(ctx), caster, catalogue: cat }, ctx.lieu), cat)))
       .map((centre) => ({ centre, couverts: centre.pos ? occupants(scene, presents, { centre: { ...centre.pos, altitude: centre.altitude }, cases: zone(centre) }, cat) : [] }));
     const total = { valeur: 0, cases: [] as PartDeZone[] };
     for (let n = nombreDeDesignations(noeud, drsAttendus(ctx), caster, cat); n > 0; n--) {
@@ -82,6 +82,6 @@ export function meilleurePose(
   };
   const choix = choixDuLancement(spell.effects);
   if (!choix) return estimer(spell);
-  const poses = optionsAdmises(choix.noeud.options, caster, caster, cat).map((o) => ({ option: o.id, ...estimer({ ...spell, effects: choix.sous(o.flow) as SpellData['effects'] }) }));
+  const poses = optionsAdmises(choix.noeud.options, caster, caster, cat, ctx.lieu).map((o) => ({ option: o.id, ...estimer({ ...spell, effects: choix.sous(o.flow) as SpellData['effects'] }) }));
   return maxBy(poses, (p) => p.valeur)!.item;
 }

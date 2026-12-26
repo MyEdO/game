@@ -7,10 +7,11 @@ import { z } from 'zod';
 import { nommerChamps, nommerNoeud } from './meta';
 import {
   enumNomme,
-  exposureLevelSchema,
+  formuleAuDRSchema,
   formuleSansTirageSchema,
   maisonSchema,
   spellDurationSchema,
+  exposureLevelSchema,
 } from './valeurs';
 import {
   conditionSchema,
@@ -71,6 +72,8 @@ export const spellTargetSchema = z.discriminatedUnion('kind', [
     largeur: formuleSansTirageSchema.optional(),
     anchor: z.literal('target').optional(),
     excludesCaster: z.boolean().optional(),
+    /** VDM 06 l.268-270 */
+    morts: z.literal(true).optional(),
     affects: conditionSchema.optional(),
     /** Cibles que désigne le lanceur : un camp, ou tous avec ou sans lui. VDM 09 l.346-354 ; RM 48 l.19 */
     choixDeCibles: enumNomme({ camp: 'le camp visé', lanceur: 'le lanceur s’épargne ou non' }).optional(),
@@ -93,6 +96,7 @@ export const spellTargetSchema = z.discriminatedUnion('kind', [
     largeur: { label: 'Largeur en mètres' },
     anchor: { label: 'Ancre sur la cible' },
     excludesCaster: { label: 'Lanceur exclu' },
+    morts: { label: 'Vise aussi un cadavre' },
     affects: { label: 'Cibles affectées' },
     choixDeCibles: { label: 'Choix des cibles' },
     structures: { label: 'Effets sur les structures franchies' },
@@ -102,13 +106,22 @@ export const spellTargetSchema = z.discriminatedUnion('kind', [
     kind: z.literal('special'), text: z.string(),
     /** Le Sort est posé sur un objet, dont la magie n'est pas un maléfice de qui le porte. RM 48 l.45 */
     surUnObjet: z.literal(true).optional(),
-    /** Le Sort vise un navire : celui de la cible, sinon le navire de campagne (`noyau/navireOps.ts`). HEPG 46 l.137, l.175 */
-    surUnNavire: z.literal(true).optional(),
-  }), { kind: { label: 'Type' }, text: { label: 'Texte' }, surUnObjet: { label: 'Posé sur un objet' }, surUnNavire: { label: 'Vise un navire' } }, { label: 'Spéciale' }),
+  }), { kind: { label: 'Type' }, text: { label: 'Texte' }, surUnObjet: { label: 'Posé sur un objet' } }, { label: 'Spéciale' }),
   /** VDM 02 l.336 */
   nommerChamps(z.strictObject({ kind: z.literal('bete'), traits: refs('trait', { min: 1 }), text: z.string() }), {
     kind: { label: 'Type' }, traits: { label: 'Traits admis' }, text: { label: 'Texte' },
   }, { label: 'Bête du lanceur' }),
+  /** MDG 10 l.262 ; LDB 42 l.19 */
+  nommerChamps(z.strictObject({ kind: z.literal('navire'), affects: conditionSchema.optional() })
+    .superRefine((t, ctx) => refuserLesLecturesDuDR(ctx, 'affects', t.affects, true)), {
+    kind: { label: 'Type' }, affects: { label: 'Navires affectés' },
+  }, { label: 'Un navire' }),
+  /** Une structure, ou le bâtiment entier que tient celle qu'il vise : ses murs, ses portes et ceux qui s'y trouvent.
+   *  Lustria 53 l.151 ; DSLF 079 l.13 ; LDB 47 l.392 ; CRB 070 l.537 */
+  nommerChamps(z.strictObject({ kind: z.literal('decor'), quoi: listeSansCle(z.array(enumNomme({ structure: 'Une structure', batiment: 'Un bâtiment', objet: 'Un objet posé' })).min(1)), tailleMax: formuleAuDRSchema.optional() })
+    .refine((t) => t.tailleMax === undefined || t.quoi.includes('objet'), { path: ['tailleMax'], message: '« tailleMax » borne un objet : ajouter « objet » à « quoi ».' }), {
+    kind: { label: 'Type' }, quoi: { label: 'Décor visé' }, tailleMax: { label: 'Plus grande dimension en mètres', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } },
+  }, { label: 'Un décor' }),
 ]);
 
 /** Le chemin `chemin` d'un nœud des effets `flow`, compté depuis l'option du choix fait au lancement qui le porte. VDM 07 l.465 */
@@ -120,11 +133,11 @@ function sousLeChoixDuLancement(flow: Flow<unknown>, chemin: readonly (string | 
 }
 
 /** La zone d'un sort est posée par `placeSpellZone`, et son rebond déclaré par `applyCast` (`noyau/combatFlow.ts`), qui
- *  les lisent aux feuilles `on: caster` : une zone et un rebond par sort, chacun dans une feuille `on: caster` de premier
+ *  les lisent aux feuilles `on: caster` : des zones, un seul vortex, et un rebond par sort, chacun dans une feuille `on: caster` de premier
  *  niveau, d'une option du choix fait au lancement (`choixDuLancement`), ou, pour la zone, de chaque branche d'un « si » sur le lanceur
- *  (`zoneDuSort`), joués quelle que soit l'issue d'un Test ; la zone sans `durationRounds`, qu'elle tient du sort. #5676 #5698 ; TT 11 l.200 */
+ *  (`zonesDuSort`), joués quelle que soit l'issue d'un Test ; la zone sans `durationRounds`, qu'elle tient du sort. #5676 #5698 ; TT 11 l.200 */
 function refuserLesOpsDuLancerHorsDuLanceur(flow: Flow<unknown>, ctx: z.RefinementCtx): void {
-  const vues: Record<'zone' | 'chain', (readonly (string | number)[])[]> = { zone: [], chain: [] };
+  const vues: Record<'zone' | 'chain' | 'vortex', (readonly (string | number)[])[]> = { zone: [], chain: [], vortex: [] };
   const estBranche = (cle: string | number | undefined): boolean => cle === 'alors' || cle === 'sinon';
   const exclusifs = (a: readonly (string | number)[], b: readonly (string | number)[]): boolean => {
     const i = a.findIndex((cle, k) => cle !== b[k]);
@@ -140,9 +153,12 @@ function refuserLesOpsDuLancerHorsDuLanceur(flow: Flow<unknown>, ctx: z.Refineme
       const path = [...chemin, 'effet', 'ops', i];
       const niveau = o.op === 'zone' && estBranche(sous[sous.length - 1]) ? sous.slice(0, -1) : sous;
       const premierNiveau = niveau.length === 0 || (niveau.length === 2 && niveau[0] === 'etapes');
-      const doublon = vues[o.op].some((autre) => !exclusifs(autre, chemin));
+      const avec = (quoi: keyof typeof vues): boolean => vues[quoi].some((autre) => !exclusifs(autre, chemin));
+      const vortex = o.op === 'zone' && o.vortex !== undefined;
+      if (o.op === 'chain' && avec('chain')) ctx.addIssue({ code: 'custom', path, message: 'un sort déclare un seul rebond.' });
+      if (o.op === 'zone' && (avec('vortex') || (vortex && avec('zone')))) ctx.addIssue({ code: 'custom', path, message: 'un sort à vortex ne pose que lui.' });
       vues[o.op].push(chemin);
-      if (doublon) ctx.addIssue({ code: 'custom', path, message: o.op === 'zone' ? 'un sort pose une seule zone.' : 'un sort déclare un seul rebond.' });
+      if (vortex) vues.vortex.push(chemin);
       if (o.op === 'zone' && o.durationRounds !== undefined) ctx.addIssue({ code: 'custom', path: [...path, 'durationRounds'], message: 'la zone d’un sort dure ce que dure le sort : sans « durationRounds ».' });
       if (feuille.on !== 'caster' || !premierNiveau) ctx.addIssue({ code: 'custom', path, message: `${nom[o.op]} d’un sort se pose depuis une feuille « on: caster » de premier niveau.` });
     });
@@ -182,22 +198,22 @@ function refuserLaRepartitionHorsDuLancer(flow: Flow<unknown>, ctx: z.Refinement
   });
 }
 
-/** Un sort frappe la coque qu'il vise, amie ou ennemie (`appliquerAuNavire`, `noyau/navireOps.ts`) : la seule op de navire
- *  qui s'y joue sur toute coque est `shipCritical`, d'un nombre fixe ; les autres règlent le voyage du navire de campagne.
- *  HEPG 46 l.123 */
+/** Un sort frappe la coque qu'il vise, amie ou ennemie (`appliquerAuNavire`, `noyau/navireOps.ts`) : les ops de navire
+ *  qu'il y joue sont `shipCritical`, d'un nombre fixe, sur toute coque, et `jauge`, sur le navire de campagne ; les autres règlent son voyage.
+ *  HEPG 46 l.123 ; MDG 10 l.284 */
 function refuserLesOpsDuVoyage(flow: Flow<unknown>, ctx: z.RefinementCtx): void {
   walkFlow(flow, (noeud, chemin) => {
     if (noeud.kind !== 'effet' || !isEffectOp(noeud.effet) || noeud.effet.on !== 'navire') return;
     noeud.effet.ops.forEach((o, i) => {
-      if (o.op === 'shipCritical' ? typeof o.count === 'number' : !estOpABord(o)) return;
-      ctx.addIssue({ code: 'custom', path: [...chemin, 'effet', 'ops', i], message: 'un sort ne porte à la coque visée qu’un effet ordinaire, ou « shipCritical » d’un nombre fixe.' });
+      if (o.op === 'shipCritical' ? typeof o.count === 'number' : o.op === 'jauge' || !estOpABord(o)) return;
+      ctx.addIssue({ code: 'custom', path: [...chemin, 'effet', 'ops', i], message: 'un sort ne porte à la coque visée qu’un effet ordinaire, une « jauge », ou « shipCritical » d’un nombre fixe.' });
     });
   });
 }
 
 /** Le Flow des effets d'un Sort. Famille des sorts : le Trait psy d'un sort vise une personne choisie, à durée d'horloge
  *  (VDM 10 l.327-330) ; l'op différée se programme à sa feuille (`runCastFlow` → `applyLeafOps`), comme se jouent les ops
- *  des autres crochets du walker ; la zone et le rebond sont ceux du sort (`refuserLesOpsDuLancerHorsDuLanceur`). */
+ *  des autres crochets du walker ; l'op de navire vit dans une feuille `on: navire`, que joue la passe de la cible ; la réparation et l'altération, sur l'objet que vise le sort (`cibleObjet`) ; la zone et le rebond sont ceux du sort (`refuserLesOpsDuLancerHorsDuLanceur`). */
 export const effetsDeSortSchema = mecaniqueDe({
   'grantPsychTrait.envers': 'admis',
   'grantPsychTrait.auChoix': 'admis',
@@ -216,12 +232,20 @@ export const effetsDeSortSchema = mecaniqueDe({
   meteos: 'admis',
   rebonds: 'admis',
   jeteurDuTest: 'admis',
+  ciblesDuSort: 'admis',
+  repetitions: 'admis',
+  choixDeLaCible: 'admis',
   parAdversaireEngage: 'admis',
   attaquesGratuites: 'admis',
   'grantFreeAttack.aLaRonde': 'admis',
   'grantFreeAttack.nue': 'admis',
   dureeDeLaSource: 'admis',
+  'condition.incantationCritique': 'admis',
+  'charMod.min': 'admis',
+  'charMod.max': 'admis',
   repartitions: 'admis',
+  reparations: 'admis',
+  alterations: 'admis',
 }).flow
   .superRefine((v, ctx) => {
     if (!isFlowNode(v)) return;

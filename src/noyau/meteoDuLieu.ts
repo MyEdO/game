@@ -10,7 +10,7 @@ import type { TravelRecapDay } from './travelFlow';
 import { tempsPenalise, weatherVisibiliteM, type Weather } from '../engine/travelStages';
 import { abriTrouve } from '../engine/activities';
 import type { Combatant } from '../engine/types';
-import { vapeursPercees } from '../engine/vapeurs';
+import { vapeursPercees } from '../engine/perception';
 import { catalogueDu } from '../engine/catalogueDu';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { VoileDeVue } from './monde/lineOfSight';
@@ -26,7 +26,11 @@ import { dataLabel } from '../data/schemas/dataLabel';
 import type { Get, Set } from './flowTypes';
 import { isIndoor } from './monde/scene';
 import { corpsDe, distanceAuSol } from './monde/footprint';
-import { losBlockingTiles, semisDeLaPart } from './monde/zones';
+import {
+  losBlockingTiles,
+  zonesEnJeu,
+  semisDeLaPart,
+} from './monde/zones';
 import { casesDansLaPortee } from '../engine/grid';
 import { echelleDe } from '../geometry/grid';
 import type { IdDeCompagnie } from './designations';
@@ -96,7 +100,7 @@ export function meteoDuLieu(etat: EtatDeLaMeteo, compagnie: IdDeCompagnie | unde
  *  `meteoDuLieu`), celui du groupe pour qui n'a pas de place ; aucun dans une geôle. EDOC 08 l.82 ; Lustria 83 l.56 */
 export function tempsSubiPar(etat: EtatDeLaMeteo & EtatDesPlaces & Pick<Jeu, 'compagnieDuGroupe' | 'possessions'>, id: string): Weather | undefined {
   const place = placeDuPorteur(etat, id);
-  if (place?.ou === 'geole') return undefined;
+  if (place?.ou === 'geole' || place?.ou === 'horsDuMonde') return undefined;
   return meteoDuLieu(etat, place && compagnieDeLaPlace(etat, place)).subi;
 }
 
@@ -118,11 +122,11 @@ export function cielAlentour<T extends string | undefined>(etat: Partial<Pick<Je
   return echelle[Math.min(echelle.length - 1, Math.max(0, echelle.indexOf(id) + plusFort))];
 }
 
-/** Le voile de la vue de `regard` au lieu : ce que lui bloquent les zones du combat en cours, hors les vapeurs qu'il perce (de
+/** Le voile de la vue de `regard` au lieu : ce que lui bloquent les zones en jeu (`zonesEnJeu`), hors les vapeurs qu'il perce (de
  *  personne, toutes), et la portée où le temps la borne. SOURCE UNIQUE de l'exploration et du combat. EDOC 08 l.76, l.82 ;
  *  Lustria 83 l.48, l.56 ; MDG 06 l.261 ; DPG 34 l.183 */
 export function voileDuLieu(etat: EtatDeLaMeteo & { battle: Pick<BattleState, 'zones'> | null }, regard: Combatant | null): VoileDeVue {
-  const zones = etat.battle?.zones;
+  const zones = zonesEnJeu(etat);
   const percees = regard && zones?.some((z) => z.vapeur) ? vapeursPercees(regard, catalogueDu(etat)) : null;
   return { fumee: losBlockingTiles(zones, percees), porteeM: meteoDuLieu(etat).visibiliteM };
 }

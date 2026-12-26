@@ -46,6 +46,7 @@ export function recastSousCatalogue(cond: Condition, kind: Condition['kind'], ca
     case 'compare': return cond.kind === 'compare' ? cond : { kind: 'compare', subject: { who: ACTEUR, field: 'woundsCurrent' }, op: '>=', value: 1 };
     case 'slThreshold': return cond.kind === 'slThreshold' ? cond : { kind: 'slThreshold', op: '>=', value: 6 };
     case 'maladresse': return { kind: 'maladresse' };
+    case 'incantationCritique': return { kind: 'incantationCritique' };
     case 'location': return { kind: 'location', is: cond.kind === 'location' ? cond.is : hitLocationSchema.options[0] };
     case 'attackKind': return { kind: 'attackKind', is: cond.kind === 'attackKind' ? cond.is : 'morsure' };
     case 'typeDesDegats': {
@@ -67,9 +68,21 @@ export function recastSousCatalogue(cond: Condition, kind: Condition['kind'], ca
     case 'navire': return cond.kind === 'navire' ? cond : { kind: 'navire', who: ACTEUR };
     case 'personnageJoueur': return cond.kind === 'personnageJoueur' ? cond : { kind: 'personnageJoueur', who: ACTEUR };
     case 'immunitePsychologique': return cond.kind === 'immunitePsychologique' ? cond : { kind: 'immunitePsychologique', who: ACTEUR };
+    case 'profane': return cond.kind === 'profane' ? cond : { kind: 'profane', who: ACTEUR };
+    case 'regarde': return cond.kind === kind ? cond : { kind, vers: 'caster' };
     case 'hiddenFromFoes': return { kind: 'hiddenFromFoes' };
-    case 'enPleineLumiere': return { kind: 'enPleineLumiere' };
-    case 'surLeTerrain': return cond.kind === kind ? cond : { kind, terrains: [''] as string[] as Extract<Condition, { kind: 'surLeTerrain' }>['terrains'] };
+    case 'eclairage': return cond.kind === kind ? cond : { kind, who: ACTEUR, est: ['plein'] };
+    case 'terrain': {
+      if (cond.kind === kind) return cond;
+      const [terrain] = collectionDuCatalogue('terrains', cat);
+      return terrain && { kind, who: ACTEUR, est: [terrain.id] };
+    }
+    case 'pleinAir': return { kind };
+    case 'milieu': {
+      if (cond.kind === kind) return cond;
+      const [milieu] = collectionDuCatalogue('milieux', cat);
+      return milieu && { kind, est: [milieu.id] };
+    }
     case 'enEspaceClos': return { kind: 'enEspaceClos' };
     case 'engaged': return { kind: 'engaged' };
     case 'aBougeOuAgi': return { kind: 'aBougeOuAgi' };
