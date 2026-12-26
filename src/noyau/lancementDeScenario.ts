@@ -24,6 +24,7 @@ import { humanizeRefus } from './codex/refus';
 import { refusDeLEdition } from './creation/engagement';
 import { cleDeProgression } from '../engine/modeleDeProgression';
 import type { CampsDeLaRencontre } from './compagnies';
+import type { PoseDuScenario } from './scenariosDeBataille';
 
 /** Ce qu'un scénario CONSTRUIT, à chaque appel de sa fabrique, sur les datasets VIVANTS (#1692). */
 export interface ContenuDeScenario {
@@ -119,11 +120,12 @@ export function demarrerLeLancement(get: Get, set: Set, l: LancementDeScenario):
 }
 
 /** Ce qu'un hôte fait entrer dans une partie lancée : une scène qu'il a construite, et le combat direct qu'il y ouvre,
- *  sa rencontre, la suite jouée sur sa victoire et les compagnies qui en tiennent les camps (#5252, MyEdO/game#5753). Le
+ *  sa rencontre, la suite jouée sur sa victoire, les compagnies qui en tiennent les camps (#5252, MyEdO/game#5753) et le
+ *  scénario tiré pour elles (MyEdO/game#5215). Le
  *  groupe et le monde sont ceux de la partie. */
 export interface EntreeEnScene {
   scene: Scene;
-  combat?: { rencontre: string; onVictory?: Flow; camps?: CampsDeLaRencontre };
+  combat?: { rencontre: string; onVictory?: Flow; camps?: CampsDeLaRencontre; scenario?: PoseDuScenario };
 }
 
 /** ENTRÉE dans la scène construite de `e`, le monde gardé (`entrerDansLaScene`) : la porte de la scène jouée
@@ -132,7 +134,7 @@ export interface EntreeEnScene {
 export function entrerDansLaSceneConstruite(get: Get, e: EntreeEnScene): void {
   exigerUnProjetJouable([e.scene], get().worldMap, get().campaignNarratif ?? undefined, get().catalogue);
   exigerLeCombatDirect(get, e.scene, e.combat?.rencontre, e.combat?.camps);
-  get().entrerDansLaScene(e.scene, e.combat && [e.combat.rencontre, e.combat.onVictory, e.combat.camps && { camps: e.combat.camps }]);
+  get().entrerDansLaScene(e.scene, e.combat && [e.combat.rencontre, e.combat.onVictory, e.combat.camps && { camps: e.combat.camps, scenario: e.combat.scenario }]);
 }
 
 /** Lancement complet : `poserLeLancement` puis `demarrerLeLancement`. */

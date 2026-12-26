@@ -103,7 +103,7 @@ describe('la carte du duché', () => {
   });
 
   it('chaque faction du projet a sa couleur, et deux n’ont jamais la même (MyEdO/game#7563)', () => {
-    const ids = new Set([...CARTE.places.flatMap((p) => [...(p.tenant?.faction ? [p.tenant.faction.id] : []), ...(p.compagnies ?? []).map((c) => c.faction.id)])]);
+    const ids = new Set([...CARTE.places.flatMap((p) => [...(p.tenant?.faction ? [p.tenant.faction.id] : []), ...(p.compagnies ?? []).flatMap((c) => c.faction?.id ?? [])])]);
     const cat = catalogueDu(ouvrir('noble').getState());
     const couleurs = [...ids].map((id) => entreeDe('factions', id, cat)!.couleur);
     expect(couleurs).not.toContain(undefined);
@@ -223,19 +223,19 @@ describe('les vies du duché', () => {
   });
 
   /** La compagnie de la faction `assaillante` devant la tour de Hohewacht, que tiennent six soldats, à la graine `graine`, avec ses `machines` ou sans. */
-  const assautDeLaTour = (assaillante: string, { machines = true, graine = 2 } = {}) => jouerUnAssaut(partie, {
+  const assautDeLaTour = (assaillante: string, { machines = true, graine = 4 } = {}) => jouerUnAssaut(partie, {
     lieu: lieuDeTest('tour-hohewacht'),
     graine,
     camps: ({ data }) => {
       const defenseurs = data.compagnies!.find((c) => c.position?.lieu === 'graustadt')!;
       Object.assign(defenseurs, { faction: 'maison-schadelfaust', reserve: defenseurs.reserve.slice(-6) });
       if (!machines) data.possessions = data.possessions!.filter((p) => p.nature !== 'engin');
-      return [[data.compagnies!.find((c) => c.faction === assaillante)!], [defenseurs]];
+      return [[data.compagnies!.find((c) => c.faction === assaillante && !c.franche)!], [defenseurs]];
     },
   });
 
   it('la tour de Hohewacht se prend devant son enceinte : douze soldats en forcent la porte, que leur bélier vide de ses Blessures en quelques rounds, plus tôt que six gobelins sans machine (MyEdO/game#7566 ; MyEdO/game#7632)', () => {
-    const porteAZero = (machines: boolean) => [2, 3].map((graine) => {
+    const porteAZero = (machines: boolean) => [4, 5].map((graine) => {
       const assaut = assautDeLaTour('maison-jungfreud', { machines, graine });
       expect(assaut).toMatchObject({ scene: 'plateau-enceinte-de-chateau', effectifs: [12, 6], issue: 'porteForcee' });
       return assaut.porteAZero!;

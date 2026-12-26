@@ -263,20 +263,24 @@ export const niveauxEffectifs = (s: EtatDesEntreprises): Record<string, number> 
   ...etablissementsDEntreprise(s).map((ref) => [cleDuNoeud(ref), niveauxDe(s, ref).atteint] as const),
 ]);
 
-/** Une Entreprise dans la ville du groupe : son nœud, son établissement, et ce que lit `niveauxDe`. */
-interface EntrepriseEnVille { ref: RefDeLieu; service: PlaceService; niveaux: readonly NiveauDEtablissement[]; atteint: number; prete: number }
+/** Une Entreprise en fonction (`entrepriseEnFonction`) : son nœud, son établissement, et ce que lit `niveauxDe`. */
+interface EntrepriseEnFonction { ref: RefDeLieu; service: PlaceService; niveaux: readonly NiveauDEtablissement[]; atteint: number; prete: number }
 
-/** L'Entreprise du héros `heroId` quand il est dans sa ville (`memeVille`) et que son établissement est en fonction
- *  (`enFonction`) ; `undefined` sinon. PUR. ADE3 11 l.19-21 */
-function entrepriseEnVille(s: EtatDeLAtelier, heroId: IdDeHeros): EntrepriseEnVille | undefined {
-  const ref = entrepriseDuHeros(s, heroId);
-  const ici = ref && lieuDuHeros(s, heroId);
-  const place = ref && s.worldMap ? placeById(s.worldMap, ref.lieu) : undefined;
-  const service = ref && etablissementDe(s.worldMap, ref);
-  if (!ici || !place || !service || !memeVille({ villeDuLieu: (lieu) => villeDuLieu(s.worldMap, lieu) }, ici.id, place.id)) return undefined;
-  if (!enFonction(place, service, { cat: catalogueDu(s), ravitaillementEchange: s.ravitaillementEchange, niveauxEffectifs: niveauxEffectifs(s) })) return undefined;
+/** L'Entreprise de l'établissement `ref` quand il est en fonction (`enFonction`) ; `undefined` sinon. PUR. Lustria 86 l.30 */
+export function entrepriseEnFonction(s: EtatDesEntreprises & Pick<Jeu, 'ravitaillementEchange'>, ref: RefDeLieu): EntrepriseEnFonction | undefined {
+  const place = s.worldMap ? placeById(s.worldMap, ref.lieu) : undefined;
+  const service = etablissementDe(s.worldMap, ref);
+  if (!place || !service || !enFonction(place, service, { cat: catalogueDu(s), ravitaillementEchange: s.ravitaillementEchange, niveauxEffectifs: niveauxEffectifs(s) })) return undefined;
   const { niveaux, atteint, prete } = niveauxDe(s, ref);
   return { ref, service, niveaux, atteint, prete };
+}
+
+/** L'Entreprise en fonction (`entrepriseEnFonction`) du héros `heroId` quand il est dans sa ville (`memeVille`) ;
+ *  `undefined` sinon. PUR. ADE3 11 l.19-21 */
+function entrepriseEnVille(s: EtatDeLAtelier, heroId: IdDeHeros): EntrepriseEnFonction | undefined {
+  const ref = entrepriseDuHeros(s, heroId);
+  const ici = ref && lieuDuHeros(s, heroId);
+  return ici && memeVille({ villeDuLieu: (lieu) => villeDuLieu(s.worldMap, lieu) }, ici.id, ref.lieu) ? entrepriseEnFonction(s, ref) : undefined;
 }
 
 /** Un atelier que l'Entreprise d'un héros lui ouvre dans sa ville : la Compétence qu'il sert, son modificateur, et s'il en
@@ -317,7 +321,7 @@ export function nomDeLAidant(s: EtatDesEntreprises, id: string): NomDeDonnee | n
  *  effectif qui le donne à son poste ou à celui dont il vient (`promu`) : ceux qui sont à l'œuvre sous son œil
  *  (`estALOeuvre`), et ceux que lui prête une Expansion passagère (`prete`) ; au plus ce qu'en dit le plus haut de ces
  *  niveaux (`aidants`) ; puis ceux qu'un Événement a instruits, chacun pour sa Compétence. PUR. ADE3 09 l.11, l.91, l.115 ; ADE3 11 l.21-23 ; ADE3 14 l.27 ; AA 09 l.470-471 */
-function aidantsDe(s: EtatDesEntreprises, { ref, service, niveaux, atteint, prete }: EntrepriseEnVille): { poste: string; soutien: Omit<Extract<GameOp, { op: 'assistance' }>, 'op'> }[] {
+function aidantsDe(s: EtatDesEntreprises, { ref, service, niveaux, atteint, prete }: EntrepriseEnFonction): { poste: string; soutien: Omit<Extract<GameOp, { op: 'assistance' }>, 'op'> }[] {
   const cat = catalogueDu(s);
   const venuDe = (poste: string | undefined): string[] => (poste === undefined ? [] : [poste, ...venuDe(marqueDeLaSorte(service.kind.id, poste, cat)?.poste?.promu)]);
   const aides = apportsActifs(niveaux, atteint, service, cat).flatMap(({ apporte: { assistance }, niveau }) => (assistance ? [{ ...assistance, niveau }] : [])).reverse();

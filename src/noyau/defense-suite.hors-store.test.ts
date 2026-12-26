@@ -132,7 +132,7 @@ describe('Suite de la fenêtre de défense — UNE valeur, posée à l’ouvertu
     expect(banc.getState().battle!.combatants.find((c) => c.id === enemy.id)!.freeAttacksThisTurn?.arme).toBe(1);
   });
 
-  it('K1 attaque PILOTÉE : l’attaque figée, marquée défendue', () => {
+  it('K1 attaque PILOTÉE : l’attaque figée, sans défense au résultat', () => {
     const { enemy, hero } = setup(false, 1, 0);
     const g = banc.getState;
     openAttackCascade(g, banc.setState, { attackerId: enemy.id, targetId: hero.id, location: null, result: null, weaponUid: 'sw' }, 'Attaque', 'action/attaquer');
@@ -140,7 +140,8 @@ describe('Suite de la fenêtre de défense — UNE valeur, posée à l’ouvertu
     g().jetValider('attaque');
     const suite = suiteDeLaFenetre();
     expect(suite.mode).toBe('pilotee');
-    expect(suite.mode === 'pilotee' && suite.pa.defended).toBe(true);
+    expect(suite.mode === 'pilotee' && suite.pa.result!.attackerDetail).toBeTruthy();
+    expect(suite.mode === 'pilotee' && suite.pa.result!.defenderDetail).toBeUndefined();
     expect(suite.mode === 'pilotee' && suite.pa.attackerId).toBe(enemy.id);
   });
 

@@ -1,7 +1,8 @@
 """Les arbres (#4335) : un GLB par décor de `DECORS`, bâti dans l'enveloppe convexe des primitives de sa recette
 (`gabarit.py`), où `Gabarit.rentrer` ramène le sommet qui en sortirait. Une branche (tronc, charpentière, rameau, racine,
 tige) est une suite d'anneaux le long d'une courbe, au repère transporté, de section striée et vrillée, finie en pointe
-ou en cassure ; une masse de feuillage, un icosaèdre subdivisé, lobé, entaillé, facetté. L'aléa est semé des codes de
+ou en cassure ; une masse de feuillage, un icosaèdre subdivisé, lobé, entaillé, facetté ; un œil, une gueule et une
+masse ronde, des icosaèdres subdivisés (`globe`) ; une épine, un cône. L'aléa est semé des codes de
 caractères de l'id du décor : deux constructions rendent les mêmes octets.
 
 Saisons. Un décor de `CADUCS` (`donnees.py`) perd ses feuilles en hiver : son feuillage est le nœud `sans-hiver`
@@ -15,12 +16,12 @@ from mathutils import Vector
 
 import habillage
 import geometrie
-from geometrie import HAUT, Y, a_la_hauteur, anneau, apotheme, autour, cap, coque, fil, lisse, normale, normales, pave, rond
+from geometrie import HAUT, X, Y, a_la_hauteur, anneau, apotheme, autour, cap, clou, coque, fil, lisse, normale, normales, pave, rond
 from gabarit import Gabarit
-from maille import Maille, lineaire, objet, poutre, tirage
+from maille import Maille, lineaire, objet, poutre, tirage, tore
 
-DECORS = ("arbre", "grand-chene", "hetre", "orme", "saule", "pin", "arbre-mort", "souche", "buisson", "fromager", "paletuvier",
-          "racines-etrangleuses")
+DECORS = ("arbre", "grand-chene", "hetre", "orme", "saule", "pin", "arbre-mort", "souche", "buisson", "arbre-mutant",
+          "racines-tentacules", "ronces-noires", "fromager", "paletuvier", "racines-etrangleuses")
 NOEUD_DU_FEUILLAGE = "sans-hiver"
 NOEUD_DE_LA_RAMURE = "avec-hiver"
 
@@ -269,16 +270,62 @@ def arbre(A, D, F, bois, feuilles, nues, a, hiver):
                 [rayon * f for f in sections], S["branche-morte"], "ecorce", a, cassure=D["CASSURE"])
 
 
-def arbre_mort(D, bois, a):
-    """Le chicot : le tronc vrillé, ses lanières d'écorce, sa cavité cernée d'un bourrelet, ses branches et ses racines."""
-    A, S = D["ARBRE_MORT"], D["SECTIONS"]
-    mat = "bois-mort"
+def globe(m, centre, axes, mat):
+    """Un volume rond d'axes `axes` (trois vecteurs, longueurs comprises) autour de `centre`."""
+    unitaires, faces = icosaedre(1)
+    e1, e2, e3 = axes
+    m.ajouter([tuple(centre + e1 * d.x + e2 * d.y + e3 * d.z) for d in unitaires], faces, mat)
+
+
+def oeil(pieces, centre, dehors, rayon, O):
+    """Un œil de `rayon` autour de `centre`, tourné vers `dehors`, d'après `O` (`OEIL`) : le blanc et la pupille
+    fendue, que `O` place et étire en fractions du rayon."""
+    travers = HAUT.cross(dehors).normalized()
+    monte = dehors.cross(travers)
+    globe(pieces["os"], centre, (travers * rayon, dehors * rayon, monte * rayon), "os")
+    saillie, large, mince, haut = O
+    globe(pieces["ombre"], centre + dehors * (rayon * saillie),
+          (travers * (rayon * large), dehors * (rayon * mince), monte * (rayon * haut)), "ombre")
+
+
+def visage(D, V, pieces, chemin, rayon, mat, a):
+    """Le visage `V` d'un tronc de chemin `chemin` et de rayon `rayon(z)`, dans sa matière `mat` : ses yeux (`oeil`), sa
+    gueule d'ombre et ses dents, chacun cerné d'un bourrelet (`bourrelet`)."""
+    def sur_le_tronc(z, azimut, part):
+        return a_la_hauteur(chemin, z) + cap(azimut) * (rayon(z) * part)
+
+    for z, azimut, r in V["yeux"]:
+        oeil(pieces, sur_le_tronc(z, azimut, V["enfonce"]), cap(azimut), r, D["OEIL"])
+        bourrelet(pieces[mat], chemin, rayon, (z, azimut, r, math.degrees(r / rayon(z)), 0), V["bourrelet"], mat, a)
+    z, azimut, demi_haut, demi_large, profond = V["gueule"]
+    travers = HAUT.cross(cap(azimut))
+    globe(pieces["ombre"], sur_le_tronc(z, azimut, V["enfonce"]),
+          (travers * demi_large, cap(azimut) * profond, HAUT * demi_haut), "ombre")
+    bourrelet(pieces[mat], chemin, rayon, (z, azimut, demi_haut, math.degrees(demi_large / rayon(z)), 0), V["bourrelet"], mat,
+              a)
+    for sens, places, demi, long in V["dents"]:
+        for part in places:
+            clou(pieces["os"], sur_le_tronc(z, azimut, 1) + travers * (demi_large * part)
+                 + HAUT * (sens * demi_haut * math.sqrt(1 - part * part)), HAUT * -sens, (1.0, long), demi_haut * demi, "os")
+
+
+def arbre_mort(D, A, pieces, mat, a):
+    """Le chicot `A`, de la matière `mat` : le tronc vrillé, ses lanières d'écorce et ses cavités cernées d'un
+    bourrelet, ou son visage ; ses branches et ses racines."""
+    S, bois = D["SECTIONS"], pieces[mat]
     chemin, anneaux = branche(bois, A["chemin"], A["rayons"], S["tronc-mort"], mat, a, contreforts=A["contreforts"], creux=A["creux"])
-    ecorce(bois, chemin, anneaux, A["ecorce"], mat, a)
+
+    def rayon(z):
+        return rayon_a(A["chemin"], A["rayons"], z)
+
+    if "ecorce" in A:
+        ecorce(bois, chemin, anneaux, A["ecorce"], mat, a)
     for creux in A["creux"]:
-        bourrelet(bois, chemin, lambda z: rayon_a(A["chemin"], A["rayons"], z), creux, A["bourrelet"], mat, a)
+        bourrelet(bois, chemin, rayon, creux, A["bourrelet"], mat, a)
+    if "visage" in A:
+        visage(D, A["visage"], pieces, chemin, rayon, mat, a)
     for B in A["branches"]:
-        branche(bois, B["chemin"], B["rayons"], S["branche-morte"], mat, a, cassure=D["CASSURE"] if B["casse"] else None)
+        branche(bois, B["chemin"], B["rayons"], S[A["section"]], mat, a, cassure=D["CASSURE"] if B["casse"] else None)
     for R in A["racines"]:
         branche(bois, R["chemin"], R["rayons"], S["racine"], mat, a)
 
@@ -359,6 +406,46 @@ def buisson(D, tiges, feuilles, nues, a, hiver):
         tige(cap(azimut) * portee + HAUT * hauteur)
 
 
+def tentacules(D, pieces, a):
+    """Les racines rampantes : une masse ronde et son œil, ses tentacules, chacun sur un cap, son bout enroulé."""
+    T, m = D["TENTACULES"], pieces["ecorce"]
+    centre, (rx, ry, rz) = Vector(T["masse"][0]), T["masse"][1]
+    globe(m, centre, (X * rx, Y * ry, HAUT * rz), "ecorce")
+    place, azimut, site, rayon, brin = T["oeil"]
+    regard = (cap(azimut) + HAUT * site).normalized()
+    oeil(pieces, Vector(place), regard, rayon, D["OEIL"])
+    travers = HAUT.cross(regard).normalized()
+    tore(m, (regard, travers, regard.cross(travers)), tuple(place), rayon, rayon * brin, 12, 5, "ecorce")
+    for azimut, points in T["bras"]:
+        d, n = cap(azimut), cap(azimut + 90)
+        branche(m, [d * portee + n * ecart + HAUT * h for portee, ecart, h in points], [r * T["rayon"] for r in T["fuseau"]],
+                D["SECTIONS"]["tentacule"], "ecorce", a)
+
+
+def ronces(D, pieces, a):
+    """Les ronces : une masse d'ombre, des tiges en arc d'un bord à l'autre, leurs épines, des baies."""
+    R, m = D["RONCES"], pieces["ecorce"]
+    rx, rz = R["ombre"]
+    globe(pieces["ombre"], Vector(), (X * rx, Y * rx, HAUT * rz), "ombre")
+    for k in range(R["nombre"]):
+        depart = 360 * (k + a.random()) / R["nombre"]
+        arrivee, haut, creux = depart + 180 + a.uniform(-R["ecart"], R["ecart"]), a.uniform(*R["hauteur"]), a.uniform(*R["passe"])
+        travers, rayon = cap((depart + arrivee) / 2), a.uniform(*R["rayon"])
+        points = [(cap(depart) * part if part > 0 else cap(arrivee) * -part) * rayon + travers * (creux * poids) + HAUT * (haut * h)
+                  for part, h, poids in R["arc"]]
+        chemin, _ = branche(m, points, R["rayons"], D["SECTIONS"]["ronce"], "ecorce", a)
+        for i in range(1 + k % 2, len(chemin) - 1, R["pas"]):
+            t = (chemin[i + 1] - chemin[i - 1]).normalized()
+            dehors = chemin[i] - Vector((0, 0, R["foyer"]))
+            dehors = (dehors - t * dehors.dot(t)).normalized()
+            d = (dehors + t.cross(dehors) * a.uniform(-1, 1)).normalized()
+            pied, long = R["epine"]
+            coque(pieces["epine"], [anneau(chemin[i], t, d.cross(t), pied, 3)], "epine", chemin[i] + d * long)
+        if k in R["baies"]:
+            globe(pieces["baie"], chemin[len(chemin) // 2 + a.randint(-3, 3)],
+                  tuple(axe * R["baie"] for axe in (X, Y, HAUT)), "baie")
+
+
 def lianes(m, L, a):
     """Les lianes `L` (`LIANES`) pendues sous un houppier, fléchies, chacune ses feuilles deux à deux."""
     nombre, hauteurs, longueurs, portees, ventres, rayon, cotes, (paires, taille) = L
@@ -430,7 +517,13 @@ def construire(D, id_):
         elif id_ == "racines-etrangleuses":
             ruine(D, G, pieces, a)
     elif id_ == "arbre-mort":
-        arbre_mort(D, pieces["bois-mort"], a)
+        arbre_mort(D, D["ARBRE_MORT"], pieces, "bois-mort", a)
+    elif id_ == "arbre-mutant":
+        arbre_mort(D, D["ARBRE_MUTANT"], pieces, "ecorce", a)
+    elif id_ == "racines-tentacules":
+        tentacules(D, pieces, a)
+    elif id_ == "ronces-noires":
+        ronces(D, pieces, a)
     elif id_ == "souche":
         souche(D, pieces["bois-mort"], a)
     else:

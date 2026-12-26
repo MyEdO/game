@@ -117,9 +117,9 @@ export function parcoursParEtapes(z: Partial<ZonesDeLEcran>, p: Parcours, d: Des
   const cadres = [
     '<div id="mur" class="bois"></div>',
     `<div class="place-cadre" ${place(CADRES.etapes)}>${cadre(friseDesEtapes(etapes, ouvrir, d, o.garde), { fond: 'bois', attrs: `id="etapes" data-piece="etapes"${sousLeDe}` })}</div>`,
-    cadreA(CADRES.choix, auxPlaces('choix', contenus, 'parcoursParEtapes', undefined, inertes), { classe: `panneau-de-pieces ${disposition.classe ?? ''}`, attrs: 'id="choix" data-piece="choix"' }),
-    cadreA(CADRES.detail, `<div class="page-c">${DETAILS[explicite && detail.presse ? detail.presse : detail.piece](ouverts, pressee, d, detail.titre, ouvrir?.page, avec)}</div>`, { ruban: esc(rubanDu(detail.ruban, pressee ?? ouverts[0], ouvrir?.page)), classe: `panneau-de-pieces ${disposition.classe ?? ''}`, attrs: `id="detail" data-piece="detail"${sousLeDe}` }),
-    cadreA(CADRES['registre-des-etapes'], registreDesEtapes(ouvrir?.page, etapes), { fond: 'bois', classe: 'panneau-de-pieces', attrs: `id="registre-des-etapes" data-piece="registre-des-etapes"${sousLeDe}` }),
+    cadreA(CADRES.choix, auxPlaces('choix', contenus, 'parcoursParEtapes', undefined, inertes), { etire: 'hauteur', classe: `panneau-de-pieces ${disposition.classe ?? ''}`, attrs: 'id="choix" data-piece="choix"' }),
+    cadreA(CADRES.detail, `<div class="page-c">${DETAILS[explicite && detail.presse ? detail.presse : detail.piece](ouverts, pressee, d, detail.titre, ouvrir?.page, avec)}</div>`, { etire: 'hauteur', ruban: esc(rubanDu(detail.ruban, pressee ?? ouverts[0], ouvrir?.page)), classe: `panneau-de-pieces ${disposition.classe ?? ''}`, attrs: `id="detail" data-piece="detail"${sousLeDe}` }),
+    cadreA(CADRES['registre-des-etapes'], registreDesEtapes(ouvrir?.page, etapes), { etire: 'hauteur', fond: 'bois', classe: 'panneau-de-pieces', attrs: `id="registre-des-etapes" data-piece="registre-des-etapes"${sousLeDe}` }),
     cadreA(CADRES['pas-du-parcours'], gestesDePas(zone('pas').filter((b): b is Bouton => b.type === 'bouton'), d, o.avis), { fond: 'bois', attrs: `id="pas" data-piece="pas-du-parcours"${sousLeDe}` }),
     p.horsGroupe && lues[p.horsGroupe] ? '' : cadreA(CADRES['groupe-en-bande'], bandeDuGroupe(zone('groupe').filter((e): e is Entite => e.type === 'entite'), d, p.groupe), { fond: 'bois', attrs: 'id="groupe-en-bande" data-piece="groupe-en-bande"' }),
     o.coin ? coins(o.coin, 'data-piece="coins"') : '',

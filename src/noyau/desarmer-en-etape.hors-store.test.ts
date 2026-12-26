@@ -8,6 +8,8 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { armeADesarmer, armeDeLaParadeOuDeLaMain } from '../engine/combat';
 import { elanDe } from '../engine/elan';
 import { elanFixe } from '../engine/elan.testkit';
+import { resetCadence, setCadence } from '../engine/cadence';
+import { willAutoResolve } from './combatAuto';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { composer, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -341,6 +343,22 @@ describe('Désarmer du LDB, étape de la cascade (LDB 10 l.306)', () => {
       const p = scatter({ x: 2, y: 2 }, { x: 3, y: 2 }, n, 10 * 0.3048, sceneMetresPerTile(s.scene), s.scene?.dimensions, CAT);
       return chebyshev(p, { x: 3, y: 2 });
     })));
+  });
+
+  /** MUTATION : `ouvrirLEtape` sur le choix de `startDesarmer` (`noyau/combatManeuvers.ts`) — rouge. */
+  it('en cadence Rapide, le choix de l’adversaire attend le joueur (#7103)', () => {
+    duel();
+    const { battle } = banc.getState();
+    const second = { ...structuredClone(vif('e')), id: 'e2', pos: { x: 1, y: 2 } };
+    engage(vif('h'), second);
+    banc.setState({ battle: { ...battle!, combatants: [...battle!.combatants, second], order: [...battle!.order, 'e2'], baseOrder: [...battle!.order, 'e2'] } });
+    try {
+      setCadence('rapide');
+      banc.getState().tenterDeDesarmer();
+      banc.reprendreLesEnAttente();
+      const choix = banc.getState().pendingCascade?.participants.find((s) => s.kind === 'adversaireADesarmer');
+      expect([choix?.kind, choix?.chosen, willAutoResolve(banc.getState())]).toEqual(['adversaireADesarmer', undefined, false]);
+    } finally { resetCadence(); }
   });
 
   it('la réussite prend le Talent de l’action et les DR d’effet du Corps à corps et de sa Caractéristique (LDB 10 l.19, l.306 ; MDG 09 l.232, l.236)', () => {

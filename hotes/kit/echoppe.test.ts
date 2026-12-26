@@ -34,6 +34,7 @@ const zones: Parameters<typeof echoppe>[0] = {
     ]),
     entite('vente/a', 'Anne', [bouton('j1', 'Joyau · 3 CO', geste('retirerDeLaVente', 'j1'), true)]),
     entite('vente/b', '<img src=x>', [bouton('j2', 'Joyau · 3 CO', geste('ajouterALaVente', 'j2'))]),
+    { type: 'ligne', id: 'cours/eclats', texte: 'Éclat : le prochain se paie 60 %.', ton: 'neutre', detail: null, touche: null },
     bouton('vendre', 'Vendre le lot · 3 CO', geste('vendre', true)),
   ],
   'fenetre.reglages': [
@@ -69,6 +70,11 @@ it('garde le lot de tous les vendeurs, y compris les exemplaires homonymes de de
   expect(clic('.compte [data-id="vendre"]')).toEqual(geste('vendre', true));
   expect(clic('.compte [data-id="payer"]')).toEqual(geste('payer', true));
   expect(clic('[data-commerce-choisi="vente/a"]')).toBeNull();
+});
+
+it('le cours du prochain exemplaire se lit chez les porteurs, pas aux rayons (MyEdO/game#5215)', () => {
+  const lu = (choisi: string) => afficher(choisi).el.querySelector('.negociants')?.textContent?.includes('Éclat : le prochain se paie 60 %.');
+  expect([lu('vente/a'), lu('etal/divers')]).toEqual([true, false]);
 });
 
 it('la négociation conserve le prix, les répartitions et la validation de la fenêtre', () => {

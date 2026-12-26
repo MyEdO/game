@@ -2,7 +2,7 @@
  * RENONCER À LA VENTE (#5257) : au port comme à la halle, la vente d'une cargaison se conclut ou se refuse au prix
  * proposé : sur l'étape de Marchandage jetée (« Conclure », « Refuser le marché ») avec un marchandeur, dans l'étape de
  * choix qui suit la recherche d'acheteur sans lui. Rien n'est crédité ni retiré de la cale ou du convoi sans « Conclure »
- * validé ; seul le pilote immédiat conclut d'office. MSRC 13 l.158 ; MDG 15 l.385
+ * validé : la cadence Rapide attend le joueur (MyEdO/game#7103). MSRC 13 l.158 ; MDG 15 l.385
  */
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
@@ -142,15 +142,17 @@ for (const lieu of LIEUX) {
         expect(auBilan()).toBe(true);
       });
 
-      it('le pilote immédiat (cadence rapide) conclut d’office', () => {
+      /** MUTATION : `ouvrirLEtape` au lieu d'`openSequence` dans `ouvrirLeChoixDeNegoce` (`noyau/negoceDeCargaison.ts`) — rouge. */
+      it('cadence rapide : l’acheteur trouvé d’office, la conclusion attend le joueur (#7103)', () => {
         lieu.poser(groupe());
         setCadence('rapide');
         const bourse = toBrass(partyMoneyTotal(get));
         get().fenetreChoisir(lieu.fenetre, 'vendre', lieu.lotId);
         reprendre();
-        expect(get().pendingCascade, 'aucune fenêtre').toBeNull();
-        expect(lieu.encTenu(get()), 'l’acheteur trouvé, le lot est vendu').toBe(0);
-        expect(toBrass(partyMoneyTotal(get))).toBeGreaterThan(bourse);
+        expect(etapeCourante(get).kind).toBe(lieu.conclusion);
+        expect([lieu.encTenu(get()), toBrass(partyMoneyTotal(get))], 'rien de vendu avant le choix').toEqual([20, bourse]);
+        trancherLaConclusion(get, 'conclure');
+        expect([lieu.encTenu(get()), toBrass(partyMoneyTotal(get))]).toEqual([0, bourse + lieu.recette(get(), 0)]);
       });
     });
   }

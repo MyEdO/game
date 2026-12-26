@@ -121,7 +121,8 @@ describe('la page de Skeggi, à la tour d’Eriksson', () => {
       expect(texteDe($('.gs-chrome'))).toContain('Captif : Les esclaves du sterk, La tour d’Eriksson, 10 CO pour sa liberté.');
       expect($('[data-ouvrir="carte"]') ?? $('[data-geste="nuit"]'), 'un captif ne voyage ni ne loge où il veut').toBeNull();
       clic('[data-interlude]');
-      const jet = () => ['jetValider', 'jetLancer'].map((v) => `.joueur-de-campagne .vue [data-jeu*="${v}"]:enabled`).find((sel) => $(sel));
+      // L'événement de la période qui propose une Faveur se décline.
+      const jet = () => ['jetValider', 'jetLancer', '\\"non\\"'].map((v) => `.joueur-de-campagne .vue [data-jeu*="${v}"]:enabled`).find((sel) => $(sel));
       for (let sel = jet(); sel; sel = jet()) clic(sel);
       const boutons = [...page.querySelectorAll<HTMLButtonElement>('.joueur-de-campagne .vue button')];
       const ouvert = (nom: string) => boutons.find((b) => b.textContent!.startsWith(nom))?.disabled;

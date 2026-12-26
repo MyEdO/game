@@ -8,14 +8,13 @@ import { lireProjetLivre } from '../../../scripts/source/projetLivre.mjs';
 import { effectSchema } from '../../../src/data/schemas/defs-scenes/effets';
 import { feuillesDo } from '../../../src/data/schemas/defs-scenes/feuillesDo.testkit';
 import { parserSousCatalogue } from '../../../src/data/schemas/catalogue/references';
-import { catalogueDuBanc } from '../../../src/noyau/banc.testkit';
-
-const CAT = catalogueDuBanc();
+import { catalogueDuPaquet } from './projetsLivres.testkit';
 
 describe('#1466 — les feuilles `do` de chaque paquet livré passent `effectSchema`', () => {
   for (const rel of listerProjetsLivres())
     it(rel, () => {
+      const catalogue = catalogueDuPaquet(rel);
       const feuilles = feuillesDo([lireProjetLivre(rel)]);
-      expect(feuilles.filter((e) => !parserSousCatalogue(effectSchema, e, CAT).success).map((e) => JSON.stringify(e).slice(0, 120))).toEqual([]);
+      expect(feuilles.filter((e) => !parserSousCatalogue(effectSchema, e, catalogue).success).map((e) => JSON.stringify(e).slice(0, 120))).toEqual([]);
     });
 });

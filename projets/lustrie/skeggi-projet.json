@@ -93405,7 +93405,11 @@
     "region": {
      "id": "lustrie"
     },
-    "site": {}
+    "site": {
+     "table": {
+      "id": "cite-temple"
+     }
+    }
    },
    {
     "id": "ruines-de-l-interieur",
@@ -93427,7 +93431,11 @@
     "region": {
      "id": "territoire-de-pahuax"
     },
-    "site": {}
+    "site": {
+     "table": {
+      "id": "cite-temple"
+     }
+    }
    }
   ],
   "routes": [

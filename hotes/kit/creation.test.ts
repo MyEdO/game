@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 // MyEdO/game#6916
 import { describe, expect, it, vi } from 'vitest';
+import { adresseDeCreation } from '../../src/engine/adresseDeCreation';
 import type { ZonesDeLEcran } from '../../src/hote/ecran';
 import type { Bouton, Choix, Element, Entite, Formulaire, Jauge, Jet, Jeu, Ligne, Puce } from '../../src/hote/elements';
 import { CREATION } from './creation';
@@ -614,6 +615,31 @@ describe('la création d’un héros au gabarit du kit', () => {
     expect(proses.map((x) => x.tagName)).toEqual(['P', 'TABLE', 'UL']);
     expect([proses[0].innerHTML, [...proses[1].querySelectorAll('th')].map((c) => c.textContent), [...proses[1].querySelectorAll('td')].map((c) => c.textContent), [...proses[2].querySelectorAll('li')].map((c) => c.textContent)])
       .toEqual(['<i>Vif</i> et <b>fort</b> &lt;ici&gt;.', ['Mouvement', 'Marche'], ['4', '8'], ['un', 'deux']]);
+  });
+
+  it('les emplacements d’une dotation : une branche en options, la choisie devenue la liste de ce qu’elle ouvre, déroulée au clic ; plusieurs, ou trop de valeurs, chacun sa liste', () => {
+    const [septieme, huitieme, ouverteEn] = [[7], [8], [7, 1]].map(adresseDeCreation.dotation);
+    const branche = (id: string, noms: string[], presse?: number) => choix(id, noms.map((nom, k) => bouton(`${id}/${k}`, nom, { presse: k === presse })));
+    const armes = (id: string, n: number): Choix => ({ ...choix(id, Array.from({ length: n }, (_, k) => bouton(`${id}/${k}`, `Arme ${k}`))), type: 'liste', libelle: 'Arme (au choix)' });
+    const rangee = (...els: Element[]) => {
+      const z = zones('trappings', els);
+      z['creation.titre'] = [{ ...ligne('page', 'titre'), etapes: [bouton('trappings', 'Possessions', { presse: true })] }];
+      const page = poser(z);
+      document.body.replaceChildren(page);
+      return place(page, 'rangee-2')!;
+    };
+    const cases = (r: HTMLElement) => [...r.querySelectorAll('.ligne-de-liste .n, .liste-a-choisir input')].map((x) => (x instanceof HTMLInputElement ? `[${x.value || x.placeholder}]` : x.textContent));
+    expect(cases(rangee(branche(septieme, ['Fléau', 'Arme'])))).toEqual(['Fléau', 'Arme']);
+    const ouverte = rangee(branche(septieme, ['Fléau', 'Arme'], 1), armes(ouverteEn, 14));
+    expect([cases(ouverte), ouverte.querySelector('.rub')!.textContent]).toEqual([['Fléau', '[Arme (au choix)]'], 'Au choix un seul']);
+    const joues: Jeu[] = [];
+    brancherLesElements(document.querySelector('main')!, (jeu) => joues.push(jeu));
+    ouverte.querySelector<HTMLElement>('.voir')!.click();
+    ouverte.querySelectorAll<HTMLElement>('.deroulant .entree')[3].click();
+    expect(joues, 'la liste s’ouvre sur la page qui la montre').toEqual([{ type: `${ouverteEn}/3`, args: [] }]);
+    expect(cases(rangee(branche(septieme, ['Fléau', 'Arme'], 0), branche(huitieme, ['Filet', 'Fouet'])))).toEqual(['[Fléau]', '[Filet ou Fouet]']);
+    expect(cases(rangee(armes(septieme, 40)))).toEqual(['[Arme (au choix)]']);
+    document.body.replaceChildren();
   });
 
   it('les possessions : sans choix, la rangée des options reste vide ; les dotations au-delà de la première, à la suite l’une de l’autre ; l’objet du bagage sans fond, à son icône', () => {

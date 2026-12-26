@@ -9,6 +9,7 @@ import { collectionDuCatalogue, composer, livreAugmente, type Catalogue } from '
 import type { LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { attaqueSansOpposition } from '../engine/combat';
 import { blessuresDeBase, blessuresSurLeProfil, FICHE_DE_TEST } from '../engine/combattantDeTest.testkit';
+import { resetCadence, setCadence } from '../engine/cadence';
 import { elanFixe } from '../engine/elan.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { hydratePoste } from '../engine/items';
@@ -17,7 +18,8 @@ import { drFixe, issue } from '../engine/tests.testkit';
 import type { Combatant, ItemInstance, Weapon } from '../engine/types';
 import { JEU_DE_TEST_5E, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { seedBattleRng } from './battleRng';
-import { attackEnv, crochetDePoussee, doAttack, previewAttack } from './combatFlow';
+import { attackEnv, crochetDePoussee, doAttack, previewAttack, startVisee } from './combatFlow';
+import { willAutoResolve } from './combatAuto';
 import { cliquerSurLeCombattant } from './combatOrParty';
 import { resolveManeuver } from './combatManeuvers';
 import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
@@ -259,6 +261,30 @@ describe('La cible de la visée (CRB 036 l.175)', () => {
     expect(c4.banc.getState().pendingCascade).toBeNull();
     auTourDe(c4, 'h');
     expect([ligne(c4, 'e'), ligne(c4, 'f')]).toEqual([true, true]);
+  });
+
+  /** MUTATION : `ouvrirLEtape` sur le choix de `startVisee` (`noyau/combatFlow.ts`) — rouge. */
+  it('5e, cadence Rapide : le choix de la cible attend le joueur ; cadence Auto : la première, d’office (#7103)', () => {
+    const c = deux('5e');
+    const g = c.banc.getState;
+    try {
+      setCadence('rapide');
+      g().prendreLaVisee();
+      c.banc.reprendreLesEnAttente();
+      const choix = g().pendingCascade?.participants[0];
+      expect([choix?.kind, choix?.chosen, willAutoResolve(g()), c.b().acted]).toEqual(['cibleDeVisee', undefined, false, false]);
+      g().jetRegler('cascade', 'choix', 'f', choix!.id);
+      g().jetValider('cascade');
+      expect([g().pendingCascade, c.visee()]).toEqual([null, { cible: 'f' }]);
+
+      const auto = deux('5e');
+      setCadence('auto');
+      startVisee(auto.banc.getState, auto.banc.setState as never, auto.ici('h'));
+      expect(willAutoResolve(auto.banc.getState()), 'le pilote tranche le choix ouvert').toBe(true);
+      auto.banc.jusquA(() => !!auto.visee());
+      auto.banc.abandonner();
+      expect(auto.visee()).toEqual({ cible: 'e' });
+    } finally { resetCadence(); }
   });
 
   it('viser une autre cible reste offert au 5e, refusé au 4e', () => {

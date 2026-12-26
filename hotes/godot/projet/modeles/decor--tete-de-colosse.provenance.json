@@ -1,0 +1,13 @@
+{
+  "model": "decor--tete-de-colosse.glb",
+  "model_sha256": "80ad33b1e598b08de43411125bb79faa2f78fab2024da48261d32eb824f49240",
+  "importe_le": "2026-12-23",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

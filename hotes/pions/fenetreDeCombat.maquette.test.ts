@@ -17,6 +17,7 @@ import { poserLEcranDeJsdom } from './ecranDeJsdom.testkit';
 import { ouvrirLeCombat } from './ecranDeCombat';
 import { jouerAuClic } from './ecranDeCombat.testkit';
 import { partieDuScenario } from './partie.testkit';
+import { VIE_DE_LA_PAGE } from './page';
 
 const DESSINS: DessinsDeLHote = {
   icone: () => ({ trace: '' }), fond: () => '', paysage: () => '', portrait: (id) => `<i class="visage" data-combattant="${id}"></i>`,
@@ -65,7 +66,7 @@ function ecartsDeLaRencontre(graine: number, vues: Set<string>, adverses: readon
   document.body.replaceChildren(ecran);
   const ecarts = new Set<string>();
   let close = false;
-  ouvrirLeCombat(ecran, { partie: { ...ouverte, lignes: 0, jour: null }, recus: [ouverte.lancement], dessins: DESSINS, stockage: null, fin: () => { close = true; } });
+  ouvrirLeCombat(ecran, { vie: VIE_DE_LA_PAGE, partie: { ...ouverte, lignes: 0, jour: null }, recus: [ouverte.lancement], dessins: DESSINS, stockage: null, fin: () => { close = true; } });
   try {
     jouerAuClic(ecran, () => {
       const jet = ecran.querySelector('.main #jet');

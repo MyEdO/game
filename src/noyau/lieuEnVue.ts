@@ -116,7 +116,7 @@ function descriptionDuLieu(s: Jeu, ici: MapPlace, cat: Catalogue): string | null
 export function accueilDeLArrivee(s: Jeu & Partial<CatalogueDeLaPartie>, r: RecitEnVue) {
   const map = s.worldMap;
   const ici = map && r.issue === 'arrivee' && placeById(map, r.arrivee);
-  if (!map || !ici || ici.site) return null;
+  if (!map || !ici) return null;
   const cat = catalogueDu(s);
   const scene = s.scene?.id === ici.scene.id ? s.scene : sceneDuRegistre(ici.scene.id);
   let enceinte: 'rempart' | 'palissade' | 'aucune' = 'aucune';
@@ -198,8 +198,9 @@ function recrutementAuService(s: Jeu & Partial<CatalogueDeLaPartie>, svc: Resolv
 }
 
 /** Le but au plus fort poids du profil de la compagnie `c` (`ProfilDeCompagnie.ordres`), à égalité le premier de
- *  `BUTS_DE_CAMPAGNE` ; `null` : elle n'en suit aucun. */
+ *  `BUTS_DE_CAMPAGNE` ; d'une compagnie franche, ses contrats ; `null` : elle n'en suit aucun. */
 function premierBut(s: Jeu, c: Compagnie): Exclude<ButDeCampagne, 'replier'> | null {
+  if (c.franche) return 'servir';
   const buts = (c.pilotage && s.profilsDeCompagnie[c.pilotage.profil]?.ordres?.buts) ?? {};
   return BUTS_DE_CAMPAGNE.reduce<Exclude<ButDeCampagne, 'replier'> | null>((m, b) => (b !== 'replier' && (buts[b] ?? 0) > (m ? buts[m] ?? 0 : 0) ? b : m), null);
 }
@@ -209,7 +210,8 @@ function libelleDeLaRumeur(s: Jeu, { axe, heros, rumeur, prix }: GesteDeRumeur):
   if (axe === 'payerDUneFaveur') return t('lieu.rumeur.faveur', { heros: nomEnVue(s, heros!) ?? heros! });
   const montant = prix === null ? '' : formatMoney(fromBrass(prix));
   if (axe === 'acheterLaRumeur') return t('lieu.rumeur.acheter', { genre: t(`lieu.rumeur.genre.${rumeur.genre}`), prix: montant });
-  const sujet = rumeur.genre === 'site' ? designeLeLieu(s.worldMap, rumeur.lieu).nom : rumeur.objet.nom;
+  const { nom: lieu } = designeLeLieu(s.worldMap, rumeur.lieu);
+  const sujet = rumeur.genre === 'site' ? lieu : rumeur.genre === 'garnison' ? t('lieu.rumeur.garnison', { lieu }) : rumeur.objet.nom;
   return prix === null ? t('lieu.rumeur.donner', { sujet }) : t('lieu.rumeur.vendre', { sujet, prix: montant });
 }
 

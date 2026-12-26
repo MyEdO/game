@@ -11,7 +11,7 @@ import { dataLabel } from '../data/schemas/dataLabel';
 import { catalogueDu } from '../engine/catalogueDu';
 import { dayIndex, joursParSemaine } from '../engine/clock';
 import { troupesDe } from '../engine/effectifs';
-import { CAPTIFS_PAR_GARDE, captifsEnJeu, gardiensDe, prixDuCaptif, vivresParJour, type Captif } from './captifs';
+import { captifDAilleurs, CAPTIFS_PAR_GARDE, captifsEnJeu, gardiensDe, prixDuCaptif, vivresParJour, type Captif } from './captifs';
 import { compagnieParId, membresDebout, placeDuHeros } from './compagnies';
 import { jeteursDeLEvasion } from './evasionFlow';
 import { auxMainsDeLIA, factionGardienne, SEMAINES_DE_CAPTIVITE } from './prisonniers';
@@ -48,7 +48,7 @@ function vu(s: Partie, c: Captif) {
     siens: c.faction === undefined ? heros ? dataLabel(compagnieParId(s, c.detenu!.compagnie)!.label) : null : refLabel('factions', { id: c.faction }, undefined, cat),
     lieu: placeById(s.worldMap!, c.lieu)?.label ?? c.lieu, commandait: c.lot?.chef ? { poste: c.lot.chef.poste, lieu: placeById(s.worldMap!, c.lot.chef.lieu)?.label ?? c.lot.chef.lieu } : null,
     gardien: gardien ? dataLabel(gardien.label) : faction === undefined ? null : refLabel('factions', { id: faction }, undefined, cat),
-    jours: dayIndex(s.gameTime) - dayIndex(c.depuis), valeur: c.rancon ?? prixDuCaptif(s, c), demandee: c.rancon !== undefined, prime: mandatDuTribunal(heros?.casier, c.lieu)?.vivant ?? null,
+    jours: dayIndex(s.gameTime) - dayIndex(c.depuis), valeur: c.rancon ?? prixDuCaptif(s, c), demandee: c.rancon !== undefined, auMonde: captifDAilleurs(s, c), prime: mandatDuTribunal(heros?.casier, c.lieu)?.vivant ?? null,
   };
 }
 

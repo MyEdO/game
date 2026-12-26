@@ -96,7 +96,7 @@ function lesPrisonniers(lieu: string, { tous, vu, sorts, nombre, deGarde, garde 
         ...(justice ? [{ id: 'justice', nom: t('ecran.prisonniers.livrer'), dessin: 'interface/balance' as const, geste: justice, exige: t('ecran.prisonniers.livrerExige'), prix: vu.prime === null ? '' : argent(vu.prime), aide: t('ecran.prisonniers.livrerAide') }] : []),
         { id: 'liberation', nom: t(un ? 'ecran.prisonniers.leRelacher' : 'ecran.prisonniers.lesRelacher'), dessin: 'action/se-liberer', geste: sorts.liberation, exige: t('ecran.prisonniers.relacherExige'), prix: t('ecran.prisonniers.rien') },
       ]),
-    ], t(vu.commandait ? 'ecran.prisonniers.noteDuChef' : 'ecran.prisonniers.note')),
+    ], t(vu.auMonde ? 'ecran.prisonniers.noteDuMonde' : vu.commandait ? 'ecran.prisonniers.noteDuChef' : 'ecran.prisonniers.note')),
   };
 }
 

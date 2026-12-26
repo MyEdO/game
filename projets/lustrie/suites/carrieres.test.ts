@@ -103,7 +103,7 @@ function allerA(x: Partie, lieu: string): void {
 
 /** Les lieux du paquet où la faction `faction` pose une compagnie ou se tient. */
 const lieuxDeLaFaction = (faction: string): string[] =>
-  PAQUET.worldMap!.places.filter((p) => (p.compagnies ?? []).some((c) => c.faction.id === faction) || (p.presences ?? []).some((f) => f === faction)).map((p) => p.id);
+  PAQUET.worldMap!.places.filter((p) => (p.compagnies ?? []).some((c) => c.faction?.id === faction) || (p.presences ?? []).some((f) => f === faction)).map((p) => p.id);
 
 /** Le héros `h` de `x`, en réserve du groupe, engagé à la place que lui offre la compagnie de la faction `faction` au
  *  lieu du groupe (`placesOffertes`) : cette compagnie, à un lieu de sa faction au paquet. */

@@ -1174,7 +1174,8 @@ export function poserLeDeDEtape(s: Jeu, get: Get, cur: CascadeStep, roll: number
  * `apres` = l'id de l'étape en cours de validation ; `inseres` = les étapes que CE même applier a
  * poussées derrière elle ; `seqBase` = le compteur d'identité au moment de l'ouverture ; `dernier` =
  * l'id du dernier poussé (lu par la couture de continuation, qui doit confier sa suite à CETTE
- * étape-là et non à la dernière du tableau) ; `englobante` = la fenêtre de l'application qui a lancé celle-ci.
+ * étape-là et non à la dernière du tableau) ; `englobante` = la fenêtre de l'application qui a lancé celle-ci ;
+ * `pile` = les séquences déjà parquées à son ouverture.
  *
  * Les étapes poussées pendant ce temps n'entrent PAS dans le store : elles sont COLLECTÉES ici, et
  * `commitStep` les fusionne sur SON tableau, par le chemin déjà honoré du retour d'applier
@@ -1182,12 +1183,12 @@ export function poserLeDeDEtape(s: Jeu, get: Get, cur: CascadeStep, roll: number
  * l'immédiat commitent sur un tableau LOCAL, et une écriture au store leur passait à côté (elle était
  * écrasée par « Tout résoudre », et jouée trop tard par l'immédiat).
  */
-let fenetreInsertion: { apres: string; inseres: CascadeStep[]; retires: string[]; seqBase: number; purpose?: PendingCascade['purpose']; dernier: string | null; bornes: BornesDuFragment | null; englobante: typeof fenetreInsertion } | null = null;
+let fenetreInsertion: { apres: string; inseres: CascadeStep[]; retires: string[]; seqBase: number; purpose?: PendingCascade['purpose']; dernier: string | null; bornes: BornesDuFragment | null; englobante: typeof fenetreInsertion; pile: number } | null = null;
 
 /**
  * Ce qu'un fragment APPENDU apporte à la séquence OUTRE ses étapes (doctrine du slot) : ses bornes de
  * dénouement. SOURCE UNIQUE des règles de fusion : les bornes booléennes
- * s'ADDITIONNENT (`||`), le `restNights` déjà en place l'emporte (`??`), les suites de séquence
+ * s'ADDITIONNENT (`||`), l'issue du combat et le `restNights` déjà en place l'emportent (`??`), les suites de séquence
  * (`apresSequence`) se CONCATÈNENT, celle en place d'abord.
  */
 type BornesDuFragment = Pick<PendingCascade, 'travelHalt' | 'turnBoundary' | 'repriseDuRound' | 'ouvertureDuCombat' | 'relanceDInitiative' | 'roundBoundary' | 'combatEndBoundary' | 'restNights' | 'apresSequence'>;
@@ -1199,7 +1200,7 @@ function fusionnerLesBornes(cur: BornesDuFragment, f: Partial<BornesDuFragment>)
   const ouvertureDuCombat = cur.ouvertureDuCombat ?? f.ouvertureDuCombat;
   const relanceDInitiative = cur.relanceDInitiative ?? f.relanceDInitiative;
   const roundBoundary = cur.roundBoundary || f.roundBoundary;
-  const combatEndBoundary = cur.combatEndBoundary || f.combatEndBoundary;
+  const combatEndBoundary = cur.combatEndBoundary ?? f.combatEndBoundary;
   const restNights = cur.restNights ?? f.restNights;
   const apresSequence = [...(cur.apresSequence ?? []), ...(f.apresSequence ?? [])];
   return {
@@ -1246,9 +1247,9 @@ export function confierLaBorne(get: Get, set: Set, borne: Pick<BornesDuFragment,
 /** La BORNE de dénouement porte sur la séquence RÉELLEMENT ouverte, quels que soient son `purpose` et le site
  *  qui l'a ouverte (`startCascade` renonce sur `steps` vide, une révélation a pu l'ouvrir seule). Rend `false` quand
  *  aucune séquence n'est ouverte. */
-export function bornerLaSequenceOuverte(get: Get, set: Set, borne: 'combatEndBoundary' | 'roundBoundary'): boolean {
+export function bornerLaSequenceOuverte(get: Get, set: Set, borne: Pick<BornesDuFragment, 'combatEndBoundary' | 'roundBoundary'>): boolean {
   const ouverte = get().pendingCascade;
-  if (ouverte && !ouverte[borne]) set({ pendingCascade: { ...ouverte, [borne]: true } });
+  if (ouverte) set({ pendingCascade: { ...ouverte, ...fusionnerLesBornes(ouverte, borne) } });
   return !!ouverte;
 }
 
@@ -1268,13 +1269,13 @@ export function annoterEtapeDeLaFenetre(id: string, meta: CascadeStepMeta): bool
   return true;
 }
 
-/** CONFIE `suite` à la séquence dont une étape est en cours de validation, si c'est `slot` ou si le slot est libre
- *  (#5904) : elle entre aux bornes de la fenêtre (`apresSequence`), que le pilote fusionne à SON écriture du slot
- *  — une écriture au store serait écrasée par lui. Rend `false` hors fenêtre, ou quand le slot tient une autre
- *  séquence, auquel cas l'appelant passe par le store. */
-export function confierALaSequenceDeLaFenetre(slot: PendingCascade | null, suite: Suite): boolean {
+/** CONFIE `suite` à la séquence dont une étape est en cours de validation, si c'est celle du slot, ou si le slot est
+ *  libre et qu'aucune séquence n'a été parquée depuis (#5904) : elle entre aux bornes de la fenêtre (`apresSequence`), que le pilote fusionne à SON écriture du slot
+ *  — une écriture au store serait écrasée par lui. Rend `false` hors fenêtre, ou quand une autre
+ *  séquence tient la main, au slot ou parquée pendant cette application, auquel cas l'appelant passe par le store. */
+export function confierALaSequenceDeLaFenetre({ pendingCascade: slot, suspendedCascades }: Pick<Jeu, 'pendingCascade' | 'suspendedCascades'>, suite: Suite): boolean {
   const f = fenetreInsertion;
-  if (!f || (slot && fenetrePour(slot, slot.purpose) !== f)) return false;
+  if (!f || (slot ? fenetrePour(slot, slot.purpose) !== f : suspendedCascades.length > f.pile)) return false;
   f.bornes = fusionnerLesBornes(f.bornes ?? {}, { apresSequence: suite });
   return true;
 }
@@ -1635,7 +1636,7 @@ function commitStep(get: Get, set: Set, steps: CascadeStep[], i: number, pilote:
   // de la séquence de même `purpose` que le tableau d'un pilote immédiat laisse au slot.
   const enSlot = get().pendingCascade;
   const seqBase = Math.max(pilote.seq, enSlot && enSlot.purpose === pilote.purpose ? enSlot.seq : 0);
-  fenetreInsertion = { apres: step.id, inseres: [], retires: [], seqBase, purpose: pilote.purpose, dernier: null, bornes: null, englobante: fenetreAvant };
+  fenetreInsertion = { apres: step.id, inseres: [], retires: [], seqBase, purpose: pilote.purpose, dernier: null, bornes: null, englobante: fenetreAvant, pile: pileDEntree.length };
   let out: ReturnType<CascadeApplier>;
   let lines: RecapLine[];
   let insereesParLApplier: CascadeStep[];
@@ -2342,9 +2343,9 @@ export function franchirLeTirageDOuverture(get: Get, set: Set): void {
   franchirLEtape(get, set);
 }
 
-/** Valide l'étape de couture (`CascadeStep.couture`) où se tient le curseur, puis celle qui la suit, tant qu'il s'y tient :
- *  à la fin de chaque appel de la partie (`creerPartie`). MyEdO/game#7557 */
-export function franchirLesCoutures(get: Get, set: Set): void {
+/** Valide l'étape de couture (`CascadeStep.couture`) où se tient le curseur, puis celle qui la suit, tant qu'il s'y tient.
+ *  MyEdO/game#7557 */
+function franchirLesCoutures(get: Get, set: Set): void {
   const surUneCouture = () => {
     const p = get().pendingCascade;
     return !!p?.participants[p.cursor]?.couture;
@@ -2833,6 +2834,25 @@ export function jouerPourLIA(get: Get, acteurId: string, geste: (actions: Action
     jouerLesFenetresDuPiloteIA(get);
   }, { get, refuser: (raison) => { refus ??= raison; }, pilote: acteurId });
   return refus;
+}
+
+/**
+ * L'ÉTAPE RÉSOLUE QU'AUCUN SIÈGE NE TIENT, à la fin de chaque appel de la partie (`Partie`) : le curseur l'a tirée ou
+ * tranchée d'office (`poserLeCurseur`) à l'ouverture de sa séquence, et sa validation, celle de la fenêtre, la franchit
+ * hors combat jusqu'à l'étape qu'un siège tient (`surfaceDesEtapes`), les étapes de couture avec elle
+ * (`franchirLesCoutures`). Une révélation garde la loi de `pushReveal`. #7452 ; MyEdO/game#5215
+ */
+export function franchirLesEtapesSansSiege(get: Get, set: Set): void {
+  jouerTantQueCaBouge(() => {
+    franchirLesCoutures(get, set);
+    const avant = get();
+    const pc = !avant.battle && modaleActive(avant)?.key === 'cascade' ? avant.pendingCascade : null;
+    const st = pc?.participants[pc.cursor];
+    if (!st || st.reveal || (st.chosen ?? st.table?.result ?? st.de?.result ?? st.result) == null) return false;
+    if (!stepReady(st, avant) || surfaceDesEtapes(get, [st]) !== 'I') return false;
+    avant.jetValider('cascade');
+    return get().pendingCascade !== pc;
+  });
 }
 
 /** Rejoue `manche` tant qu'elle le demande, au plus `SEQUENCE_HARD_MAX_ROUNDS` fois : la boucle du jeu d'office. */

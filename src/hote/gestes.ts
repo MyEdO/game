@@ -301,9 +301,10 @@ export function fenetreADessiner(etat: EtatPourLaProjection): FenetreADessiner |
     const cle = cleDuGeste(g);
     const poses: Readonly<Record<string, string | undefined>> = argumentsPosesDuGeste(fenetre, g);
     const duVerbe = reglages.get(cle) ?? [];
+    const lu = duVerbe.find((r) => r.parametre === undefined);
     // L'argument libre d'un réglage de jet est sa valeur, nommée par le réglage.
     const valeurRegle = g.flux && g.reglage ? { libelle: libelleDuReglage(g.flux, g.reglage, catalogueDu(etat)), nom: g.reglage } : undefined;
-    let libre = duVerbe.find((r) => r.parametre === undefined);
+    let libre = lu;
     const args = parametresDuGeste(g).map((p): ArgumentDuGeste => {
       const pose = poses[p.nom];
       if (pose !== undefined) return { nom: p.nom, optionnel: p.optionnel, saisie: 'fixe', libelle: null, valeur: pose, valeurs: null, bornes: null, note: null, champs: null };
@@ -315,7 +316,7 @@ export function fenetreADessiner(etat: EtatPourLaProjection): FenetreADessiner |
     const fermeture = fermetures.get(cle) ?? null;
     const sansValeur = args.some((a) => !a.optionnel && (a.saisie === 'choix' || a.saisie === 'selection') && !a.valeurs?.some((v) => !v.refus));
     const ouvert = (!regle(g) || reglages.has(cle)) && (!fermeture || FERMETURES_DITES.has(fermeture)) && !sansValeur;
-    return { cle, verbe, libelle: garanti(libelleDuGeste(g, catalogueDu(etat), etat, deCompteParLeGeste(etat, g, fenetre.pid)), cle, 'libellé du geste'), arguments: args, ...renduDe(args), attendu: cle === attendu, ouvert, raison: fermeture && libelleDeLaFermeture(fermeture), reglage: effetDuGeste(g) ? effetDuGeste(g) !== 'clot' : regle(g) };
+    return { cle, verbe, libelle: garanti((valeurRegle && regle(g) ? lu?.libelle : null) ?? libelleDuGeste(g, catalogueDu(etat), etat, deCompteParLeGeste(etat, g, fenetre.pid)), cle, 'libellé du geste'), arguments: args, ...renduDe(args), attendu: cle === attendu, ouvert, raison: fermeture && libelleDeLaFermeture(fermeture), reglage: effetDuGeste(g) ? effetDuGeste(g) !== 'clot' : regle(g) };
   });
   const pc = fenetre.etape || fenetre.cle === 'cascade' ? etat.pendingCascade : null;
   const etape = fenetre.etape ? (fenetre.etape.label ?? (fenetre.etape.jet ? libelleDuJet(fenetre.etape.jet) : null)) : null;

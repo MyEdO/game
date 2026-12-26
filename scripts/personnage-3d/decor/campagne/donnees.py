@@ -1,5 +1,5 @@
 """Données de la campagne (#6477) : un GLB par décor `epouvantail`, `haie-vive`, `tronc-couche`, `tas-de-bois`,
-`bruyere`, `oie`, `poule`, `meule-de-foin`, `tas-de-fumier`, `linge-tendu`, `filet`,
+`bruyere`, `oie`, `poule`, `meule-de-foin`, `tas-de-fumier`, `linge-tendu`, `filet`, `corbeaux`,
 `tas-de-charbon`, `gibier-pendu` et `affut-de-chasse` de `src/data/props.json`, bâti dans
 l'enveloppe convexe des primitives de sa recette (`gabarit.py`). Aucune illustration au corpus ne montre ces pièces de
 près : proportions d'adaptation, chacune en fraction de la primitive qui la porte (son rang dans la recette), dans le
@@ -19,6 +19,8 @@ repère de `gabarit.py` (x à l'est, le front de la recette vers -y, z vers le h
 - `oie`, `poule` : un oiseau immobile, sans rig ni clip : un corps fuselé relevé en queue, un cou, une tête, une aile
   repliée de chaque flanc ; le bec et les pattes, leurs trois doigts au sol, de corne. L'oie a le cou long et dressé,
   la poule le cou court et la queue haute.
+- `corbeaux` : trois corbeaux du même moule, un aux aguets, un qui pique du bec au sol vers le centre de l'enveloppe, un
+  qui croasse, le bec levé ; un œil d'os de chaque côté de la tête.
 - `meule-de-foin` : une meule en ruche, trois jupes de foin dentelées en surplomb l'une de l'autre, autour de la
   perche de la recette.
 - `tas-de-fumier` : deux mottes de terre bosselées l'une sur l'autre ; une litière de paille au sommet, ses brins
@@ -35,7 +37,11 @@ repère de `gabarit.py` (x à l'est, le front de la recette vers -y, z vers le h
 Écart aux recettes. Le cylindre du corps de l'oie et de la poule s'arrête à 2 cm et 1 cm du sol : l'enveloppe ne
 touche pas le sol, et leurs pattes s'arrêtent à son point le plus bas.
 
+L'enveloppe des corbeaux s'arrête à 39 cm du sol, à hauteur de tête : aucun n'ouvre les ailes, quand le dessin
+en montre un qui s'envole.
+
 Matières : celles des recettes, sauf la `corne` du bec et des pattes des oiseaux, que leurs recettes ne nomment pas ;
+la plume des corbeaux est de `crin`, noir, la `plume` de leur recette se rendant blanche ;
 les bûches du tas de bois prennent l'`ecorce` de sa bûche tombée, et le `bois-chene` de sa recette va à leurs coupes
 et aux piquets ; le siège de l'affût a l'écorce de sa recette et la coupe de son `bois-mort` ; la coupe du tronc couché prend le `bois-mort` de son chicot. Le catalogue n'a ni foin, ni fumier
 (`paille`, `terre-battue`, que nomment les recettes), ni ronce. Aucun décor n'a de `SELON` : la haie et la bruyère
@@ -55,6 +61,7 @@ MATERIAUX = {
     "tronc-couche": {"ecorce": ("bois", "ecorce"), "bois": ("bois", "bois-mort")},
     "tas-de-bois": {"ecorce": ("bois", "ecorce"), **CHENE},
     "bruyere": {**FEUILLAGE, "fleur": ("corps", "petale")},
+    "corbeaux": {"plume": ("corps", "crin"), "corne": ("accent", "corne"), "os": ("corps", "os")},
     "oie": OISEAU,
     "poule": OISEAU,
     "meule-de-foin": {**PAILLE, **CHENE},
@@ -69,11 +76,11 @@ MATERIAUX = {
 }
 
 BUDGET_TRIANGLES = {"epouvantail": 1200, "haie-vive": 1500, "tronc-couche": 400, "tas-de-bois": 3800, "bruyere": 900,
-                    "oie": 500, "poule": 500, "meule-de-foin": 500, "tas-de-fumier": 600, "linge-tendu": 900, "filet": 1100,
+                    "oie": 500, "poule": 500, "corbeaux": 1500, "meule-de-foin": 500, "tas-de-fumier": 600, "linge-tendu": 900, "filet": 1100,
                     "tas-de-charbon": 1100, "gibier-pendu": 1500, "affut-de-chasse": 3000}
 
 ANGLE_LISSE = {"bois": 40, "ecorce": 40, "drap": 60, "toile": 60, "pierre": 12, "terre": 60, "feuillage": 5,
-               "fleur": 5, "plume": 60, "corne": 40, "paille": 35, "corde": 50, "osier": 40,
+               "fleur": 5, "plume": 60, "corne": 40, "os": 60, "paille": 35, "corde": 50, "osier": 40,
                "charbon": 5, "peau": 60, "poil": 60}
 """Angle (degrés) sous lequel deux faces voisines se lissent (`maille.objet`), par nœud : le feuillage, la fleur et la
 pierre restent à facettes, une étoffe, une plume et une motte de terre sont rondes."""
@@ -153,14 +160,16 @@ BRUYERE = {
     "bouquet": (12, 0.90, 3.0),
 }
 
-# Oiseau (`modele.oiseau`) : rang du corps dans la recette, le cylindre où se comptent ses positions `(x, y, z)` : `x`
-# en demi-longueurs depuis son centre, `y` et `z` en apothèmes ; un rayon, en apothèmes. `corps`, `cou`, `tete`,
+# Oiseaux (`modele.oiseau`), par décor. `corps` : le rang de chacun dans la recette, le cylindre ou la boîte où se comptent ses positions `(x, y, z)` : `x`
+# en demi-longueurs depuis son centre, `y` et `z` en apothèmes (en demi-hauteurs d'une boîte) ; un rayon, de même.
+# `tronc`, `cou`, `tete`,
 # `aile` (celle du côté +y, l'autre en miroir) : les sections d'une pièce fuselée (position, rayon en travers, rayon
 # dans le plan vertical du fil) et sa pointe ; `bec` : de même, de corne ; `pattes` : la hanche (celle du côté +y),
-# leur rayon, la longueur et la demi-largeur du pied, la hauteur du cou-de-pied.
+# leur rayon, la longueur (vers la tête) et la demi-largeur du pied, la hauteur du cou-de-pied ; `sol` : la hauteur où
+# ils se posent ; `oeil`, s'il en est un : sa place (celle du côté +y), son rayon.
 OISEAUX = {
-    "oie": {
-        "corps": 0, "cotes": 8,
+    "oie": ({
+        "corps": 0, "sol": -1, "cotes": 8,
         "tronc": ((((-0.95, 0, 0.35), 0.25, 0.30), ((-0.60, 0, 0.05), 0.75, 0.80), ((0.0, 0, 0.0), 0.85, 0.85),
                    ((0.55, 0, 0.15), 0.60, 0.55), ((0.90, 0, 0.45), 0.25, 0.20)), (1.0, 0, 0.60)),
         "cou": ((((-0.72, 0, 0.55), 0.34, 0.38), ((-0.90, 0, 1.60), 0.24, 0.24), ((-0.86, 0, 2.70), 0.20, 0.20),
@@ -169,10 +178,10 @@ OISEAUX = {
                  None),
         "bec": ((((-1.03, 0, 3.60), 0.15, 0.12),), (-1.20, 0, 3.50)),
         "aile": ((((-0.45, 0.80, 0.25), 0.12, 0.45), ((0.20, 0.82, 0.30), 0.10, 0.40)), (0.85, 0.40, 0.50)),
-        "pattes": ((0.0, 0.35, -0.60), 0.08, 0.40, 0.22, 0.12),
-    },
-    "poule": {
-        "corps": 0, "cotes": 8,
+        "pattes": ((0.0, 0.35, -0.60), 0.08, -0.40, 0.22, 0.12),
+    },),
+    "poule": ({
+        "corps": 0, "sol": -1, "cotes": 8,
         "tronc": ((((-0.90, 0, 0.30), 0.30, 0.35), ((-0.50, 0, 0.0), 0.80, 0.85), ((0.10, 0, 0.0), 0.90, 0.90),
                    ((0.60, 0, 0.30), 0.60, 0.60), ((0.85, 0, 0.70), 0.30, 0.25)), (0.95, 0, 1.0)),
         "cou": ((((-0.65, 0, 0.50), 0.40, 0.40), ((-0.74, 0, 1.50), 0.30, 0.30), ((-0.72, 0, 2.30), 0.28, 0.28)),
@@ -181,8 +190,35 @@ OISEAUX = {
                  None),
         "bec": ((((-0.91, 0, 2.47), 0.13, 0.11),), (-1.12, 0, 2.38)),
         "aile": ((((-0.40, 0.82, 0.20), 0.12, 0.50), ((0.20, 0.86, 0.25), 0.10, 0.45)), (0.75, 0.45, 0.50)),
-        "pattes": ((0.0, 0.35, -0.70), 0.09, 0.45, 0.25, 0.14),
-    },
+        "pattes": ((0.0, 0.35, -0.70), 0.09, -0.45, 0.25, 0.14),
+    },),
+    "corbeaux": (
+        {"corps": 4, "sol": -2.5, "cotes": 8,
+         "tronc": ((((-1.0, 0, -0.55), 0.62, 0.10), ((-0.62, 0, -0.10), 0.60, 0.45), ((-0.10, 0, 0.10), 0.98, 0.95),
+                    ((0.45, 0, 0.45), 0.85, 0.85)), (0.95, 0, 0.95)),
+         "cou": ((((0.35, 0, 0.55), 0.72, 0.72), ((0.75, 0, 1.15), 0.60, 0.58), ((1.0, 0, 1.55), 0.58, 0.55)), None),
+         "tete": ((((0.80, 0, 1.45), 0.50, 0.45), ((1.08, 0, 1.65), 0.66, 0.66), ((1.36, 0, 1.58), 0.40, 0.42)), None),
+         "bec": ((((1.34, 0, 1.56), 0.30, 0.30), ((1.62, 0, 1.52), 0.22, 0.22)), (1.92, 0, 1.20)),
+         "aile": ((((0.42, 0.78, 0.50), 0.14, 0.50), ((-0.20, 0.92, 0.25), 0.14, 0.55)), (-1.05, 0.45, -0.35)),
+         "pattes": ((0.05, 0.40, -0.60), 0.13, 0.75, 0.50, 0.20), "oeil": ((1.18, 0.52, 1.78), 0.14)},
+        {"corps": 0, "sol": -2.5, "cotes": 8,
+         "tronc": ((((-1.05, 0, 0.95), 0.62, 0.10), ((-0.66, 0, 0.62), 0.60, 0.45), ((-0.10, 0, 0.25), 0.98, 0.95),
+                    ((0.45, 0, -0.20), 0.85, 0.85)), (0.95, 0, -0.75)),
+         "cou": ((((0.35, 0, -0.10), 0.72, 0.72), ((0.75, 0, -0.65), 0.58, 0.58), ((1.0, 0, -1.10), 0.55, 0.55)), None),
+         "tete": ((((0.82, 0, -0.85), 0.50, 0.50), ((1.05, 0, -1.25), 0.64, 0.64), ((1.22, 0, -1.70), 0.38, 0.40)), None),
+         "bec": ((((1.20, 0, -1.66), 0.29, 0.29), ((1.32, 0, -2.00), 0.20, 0.20)), (1.40, 0, -2.45)),
+         "aile": ((((0.42, 0.78, 0.05), 0.14, 0.50), ((-0.20, 0.92, 0.40), 0.14, 0.55)), (-1.10, 0.45, 0.85)),
+         "pattes": ((-0.02, 0.40, -0.50), 0.13, 0.75, 0.50, 0.20), "oeil": ((1.10, 0.50, -1.28), 0.14)},
+        {"corps": 8, "sol": -2.5, "cotes": 8,
+         "tronc": ((((-1.0, 0, -0.75), 0.62, 0.10), ((-0.62, 0, -0.25), 0.60, 0.45), ((-0.10, 0, 0.10), 0.98, 0.95),
+                    ((0.40, 0, 0.55), 0.85, 0.85)), (0.80, 0, 1.15)),
+         "cou": ((((0.30, 0, 0.65), 0.72, 0.72), ((0.60, 0, 1.25), 0.58, 0.58), ((0.75, 0, 1.60), 0.55, 0.52)), None),
+         "tete": ((((0.62, 0, 1.40), 0.50, 0.45), ((0.92, 0, 1.68), 0.62, 0.62), ((1.18, 0, 1.78), 0.38, 0.40)), None),
+         "bec": ((((1.16, 0, 1.80), 0.28, 0.26),), (1.62, 0, 2.30)),
+         "bec_du_bas": ((((1.12, 0, 1.66), 0.24, 0.16),), (1.52, 0, 1.62)),
+         "aile": ((((0.38, 0.80, 0.60), 0.16, 0.55), ((-0.20, 1.10, 0.35), 0.16, 0.65)), (-1.10, 1.00, -0.55)),
+         "pattes": ((0.05, 0.40, -0.60), 0.13, 0.75, 0.50, 0.20), "oeil": ((1.02, 0.50, 1.84), 0.14)},
+    ),
 }
 
 # Meule de foin : rangs de ses assises et de la perche dans la recette. `foin` : ses anneaux, du sol à la tête (rang

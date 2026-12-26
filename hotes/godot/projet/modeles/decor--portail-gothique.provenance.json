@@ -1,0 +1,13 @@
+{
+  "model": "decor--portail-gothique.glb",
+  "model_sha256": "48ee4a1028d5c0e3573492bb27a7aff350637eff6e6d105754f143dbaeaf4769",
+  "importe_le": "2026-12-23",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

@@ -55,10 +55,11 @@ import { nomDe } from '../engine/nom';
 import { stacks } from '../engine/conditions';
 import { encumbrancePenalties } from '../engine/encumbrance';
 import { garanti } from '../lib/garanti';
+import { tableTotale } from '../lib/tableTotale';
 import { gesteDeLaisserPasserLeTemps } from './horloge';
 import { tenantDe } from '../engine/factions';
 import { aiDriven, intentAllowedFor, ownsLocal } from './netOwnership';
-import { jetSurfaced, nomDuSiege, seatOwns, siegeDe } from './sieges';
+import { fermerLeSiege, jetSurfaced, nomDuSiege, seatOwns, siegeDe, siegeDuCombattant } from './sieges';
 import { initialNet } from './etat';
 import { actorIn } from './monde/combatants';
 import { t } from '../i18n';
@@ -580,7 +581,7 @@ describe('la route fermée d’un voisin (MyEdO/game#7888)', () => {
 /** La partie `o` du jeu `jeuOuvert` rouverte par sa sauvegarde, le Mouvement de chaque membre nommé par `mouvements`
  *  posé, un lest de l'Encombrement que nomme `lests` porté par chaque membre qu'il nomme, et trois rations sans
  *  Encombrement à chaque membre de `nourris` ; `o` fermée. */
-function avecLesMouvements(o: PartieOuverte, mouvements: Record<string, number>, lests: Record<string, number> = {}, nourris: readonly string[] = [], jeuOuvert: JeuOuvert = JEU): PartieAuGroupe {
+function avecLesMouvements(o: Pick<PartieAuGroupe, 'partie'>, mouvements: Record<string, number>, lests: Record<string, number> = {}, nourris: readonly string[] = [], jeuOuvert: JeuOuvert = JEU): PartieAuGroupe {
   const rations = (h: Combatant) => (nourris.includes(h.id) ? [1, 2, 3].map((i) => ({ ...itemFromTrappingById('ration', idsDeTest)!, uid: `ration-${i}`, enc: 0 })) : []);
   const lester = (h: Combatant): Combatant => ({ ...h, items: [...h.items ?? [], ...(h.id in lests ? [{ uid: 'lest', label: 'lest', kind: 'misc' as const, qualities: [], enc: lests[h.id], equipped: false }] : []), ...rations(h)] });
   return rouvertAvec(o, (h) => lester(h.id in mouvements ? { ...h, movement: mouvements[h.id] } : h), jeuOuvert);
@@ -591,6 +592,9 @@ function avecLesMouvements(o: PartieOuverte, mouvements: Record<string, number>,
 function rouvertAvec(o: Pick<PartieAuGroupe, 'partie'>, changer: (h: Combatant) => Combatant, jeuOuvert: JeuOuvert = JEU): PartieAuGroupe {
   return rouverteChangee(o, (data) => ({ ...data, compagnies: data.compagnies!.map((c) => ({ ...c, reserve: c.reserve.map((m) => ({ ...m, heros: changer(m.heros) })) })) }), jeuOuvert);
 }
+
+/** La partie d'un jour `r`, chaque membre assez bon campeur pour que sa nuit dehors ne le fatigue pas. LDB 18 l.296 */
+const campant = (r: PartieAuGroupe): PartieAuGroupe => rouvertAvec(r, sachant('survie-en-exterieur', undefined, 60), JEU_D_UN_JOUR);
 
 /** L'ordre de voyager par `XY` vers `vers` au mode `mode`, à l'allure `heuresParJour` si elle est donnée. */
 const parXY = (vers: string, heuresParJour?: number, mode = 'pied'): OrdreDeCampagne =>
@@ -969,7 +973,7 @@ function tourDUnGroupeIvre(minutes: number | null): PartieAuGroupe {
   const o = ouvrirLeLancement({ ...ENTREES, cadence: 'manuel' }, JEU_D_UN_JOUR,
     () => lancementDuProjet({ scenes, worldMap: carte, narratif: emptyNarratif() }, [ivre], scenes[scenes.length - 1].id, null), () => {});
   poserSous(o, 'Conquérants', ['ma'], X, GUILDE, 'conquerants');
-  const r = avecLesMouvements(o, { ma: 4 }, { ma: 10 }, ['ma'], JEU_D_UN_JOUR);
+  const r = campant(avecLesMouvements(o, { ma: 4 }, { ma: 10 }, ['ma'], JEU_D_UN_JOUR));
   if (minutes !== null) {
     const issue = (desc: string) => ({ kind: 'effet', effet: { type: 'journal', desc } }) as const;
     const test = { kind: 'test', test: { characteristic: 'force', label: 'Force' }, reussite: issue('réussi'), echec: issue('raté') } as const;
@@ -1005,7 +1009,7 @@ function tourSuspenduAuTest(): { r: PartieAuGroupe; c: string; fatigue: number }
   const o = ouvrirLeLancement({ ...ENTREES, cadence: 'manuel' }, JEU_D_UN_JOUR,
     () => lancementDuProjet({ scenes, worldMap: carte, narratif: emptyNarratif() }, [heros('meneur', 40, [])], scenes[scenes.length - 1].id, null), () => {});
   const c = poserSous(o, 'Conquérants', ['ma'], X, GUILDE, 'conquerants');
-  const r = avecLesMouvements(o, { ma: 4 }, { ma: 10 }, ['ma'], JEU_D_UN_JOUR);
+  const r = campant(avecLesMouvements(o, { ma: 4 }, { ma: 10 }, ['ma'], JEU_D_UN_JOUR));
   try {
     const avant = avantLaMarche(membre(r, 'ma'));
     expect([avant.fatigue > 0, avant.extenue], 'Encombré, frais').toEqual([true, 0]);
@@ -1141,7 +1145,7 @@ describe('l’allure et la fatigue de marche des compagnies (MyEdO/game#5803 ; p
   it('sous un tour de 24 h qui franchit une aube, la fatigue de la tranche tombe à sa fin, avant la nuit : le long repos d’un membre nourri l’annule', () => {
     const o = lancerSur(carteDeBase(40), JEU_D_UN_JOUR);
     const c = poserSous(o, 'Conquérants', ['ma'], X, GUILDE, 'conquerants');
-    const r = avecLesMouvements(o, { ma: 4 }, { ma: 10 }, ['ma'], JEU_D_UN_JOUR);
+    const r = campant(avecLesMouvements(o, { ma: 4 }, { ma: 10 }, ['ma'], JEU_D_UN_JOUR));
     try {
       const avant = avantLaMarche(membre(r, 'ma'));
       expect([avant.fatigue > 0, avant.extenue], 'Encombré, frais').toEqual([true, 0]);
@@ -1160,7 +1164,7 @@ describe('l’allure et la fatigue de marche des compagnies (MyEdO/game#5803 ; p
     const a = poser(o, 'Guilde', 'ga', X, GUILDE, false);
     const b = poser(o, 'Ligue', 'lb', Y, LIGUE, false);
     resoudreAuSiege(o);
-    const r = avecLesMouvements(o, { ga: 4, lb: 2 }, { lb: 10 }, ['lb'], JEU_D_UN_JOUR);
+    const r = campant(avecLesMouvements(o, { ga: 4, lb: 2 }, { lb: 10 }, ['lb'], JEU_D_UN_JOUR));
     try {
       const { debut } = r.partie.etat().tourDeCampagne!;
       expect(minutesUntilNext(debut, dawnMinute()), 'l’aube à la 7e heure du tour').toBe(420);
@@ -1183,7 +1187,7 @@ describe('l’allure et la fatigue de marche des compagnies (MyEdO/game#5803 ; p
     const o = lancerSur(carteDeBase(30), JEU_D_UN_JOUR);
     const a = poser(o, 'Guilde', 'ga', X, GUILDE, false);
     const b = poser(o, 'Ligue', 'lb', Y, LIGUE, false);
-    const r = avecLesMouvements(o, { ga: 4, lb: 2 }, { ga: 10 }, ['ga'], JEU_D_UN_JOUR);
+    const r = campant(avecLesMouvements(o, { ga: 4, lb: 2 }, { ga: 10 }, ['ga'], JEU_D_UN_JOUR));
     let rouverte: PartieAuGroupe | undefined;
     try {
       const avant = avantLaMarche(membre(r, 'ga'));
@@ -1596,6 +1600,21 @@ describe('une compagnie sans le sou s’arrête et travaille (MyEdO/game#5906, L
       expect(logementDe(r, m), 'un jour de gîte et de couvert payé, toujours logée').toEqual({ lieu: { lieu: X }, bourse: 100 - coutDUnJour(h) });
       expect(h.hunger?.days ?? 0, 'nourrie').toBe(0);
       expect(compagnieParId(r.partie.etat(), c)?.travail, 'pas au travail').toBeUndefined();
+    } finally {
+      r.partie.fermer();
+    }
+  });
+
+  it.each([['payes', 0, false], [undefined, 1, true]] as const)('hors de toute agglomération, sous un gîte et un couvert « %s » au réglage du tour, ses membres sans provisions finissent le jour à %s jour de faim, payés de leur bourse au coût de leur Statut tenu, et campent : %s (LDB 57 l.36 ; LDB 09 l.554)', (giteEtCouvert, faim, campent) => {
+    const jeuDuTour = sansCible(jeu({ ...REGLAGE, duree: MINUTES_PER_DAY, giteEtCouvert }));
+    const o = lancerSur(carteAAuberge(Y, true), jeuDuTour);
+    const { m } = guildeDe(o);
+    const r = rouvertAvec(o, aSous(100), jeuDuTour);
+    try {
+      resoudreAuSiege(r);
+      const { heros: h } = garanti(reserveDuHeros(r.partie.etat(), m), m, 'membre').membre;
+      expect({ faim: h.hunger?.days ?? 0, ...logementDe(r, m) }).toEqual({ faim, lieu: null, bourse: giteEtCouvert ? 100 - coutDUnJour(h) : 100 });
+      expect(r.partie.etat().journal.some((e) => JSON.stringify(e).includes('survie-en-exterieur')), 'un Test de camp').toBe(campent);
     } finally {
       r.partie.fermer();
     }
@@ -2380,10 +2399,10 @@ describe('les crans d’hostilité et la ville (DSLF 060 l.49-51 ; Lustria 18 l.
 
 describe('la rencontre de lieu se dénoue (MyEdO/game#6081)', () => {
   it('une compagnie dont tous les membres sont hors de combat n’entre en aucune rencontre ; debout, elle y entre', () => {
-    const o = lancerSur(carte());
+    const o = lancerSur(carte(), JEU_D_UN_JOUR);
     const guilde = poser(o, 'Guilde', 'g1', D, GUILDE, false);
     const ligue = poser(o, 'Ligue', 'l1', D, LIGUE, false);
-    const r = rouvertAvec(inconscients(o, ['l1']), sachant('resistance', undefined, 60));
+    const r = avecLesMouvements(rouvertAvec(inconscients(o, ['l1']), sachant('resistance', undefined, 60)), {}, {}, ['l1'], JEU_D_UN_JOUR);
     try {
       expect(rencontresDuMonde(r.partie.etat()), 'la ligue tombée').toEqual([]);
       resoudreAuSiege(r);
@@ -2525,10 +2544,10 @@ describe('les compagnies tenues par un siège (MyEdO/game#5221, lot B1)', () => 
 
   type Kind = Combatant['kind'];
   /** La matrice de tenue : `kind` du membre au combat, compagnie attribuée au siège 1 ou non, `gmSeat` nul ou 2, porteur le
-   *  membre ou sa possession. La ligne `ennemi` × attribuée est le refus du camp adverse (lot B2). */
-  const MATRICE = (['heros', 'ennemi'] as const).flatMap((kind) => [false, true].flatMap((attribuee) => (kind === 'ennemi' && attribuee ? []
-    : ([null, 2] as const).flatMap((gmSeat) => (['membre', 'possession'] as const).map((porteur) =>
-      [`${kind}, ${attribuee ? 'au siège 1' : 'non attribuée'}, gmSeat ${gmSeat ?? 'nul'}, ${porteur}`, kind, attribuee, gmSeat, porteur] as const)))));
+   *  membre ou sa possession. MyEdO/game#6358 */
+  const MATRICE = (['heros', 'ennemi'] as const).flatMap((kind) => [false, true].flatMap((attribuee) =>
+    ([null, 2] as const).flatMap((gmSeat) => (['membre', 'possession'] as const).map((porteur) =>
+      [`${kind}, ${attribuee ? 'au siège 1' : 'non attribuée'}, gmSeat ${gmSeat ?? 'nul'}, ${porteur}`, kind, attribuee, gmSeat, porteur] as const))));
 
   it.each(MATRICE)('tenue : %s', (_cas, kind: Kind, attribuee, gmSeat, porteur) => {
     const { o, h } = partieDuTour();
@@ -2546,7 +2565,34 @@ describe('les compagnies tenues par un siège (MyEdO/game#5221, lot B1)', () => 
       const attendu = attribuee ? 1 : gmSeat ?? 0;
       expect({ kind: membre.kind, siegeDe: siegeDe(s, id), seatOwns: [0, 1, 2].filter((x) => seatOwns(s, x, id)), ownsLocal: ownsLocal(s, id), jetSurfaced: jetSurfaced(s, membre), aiDriven: aiDriven(s, membre) }).toEqual({
         kind, siegeDe: attendu, seatOwns: [attendu], ownsLocal: attendu === s.net.mySeat,
-        jetSurfaced: kind === 'heros' || gmSeat !== null, aiDriven: kind === 'heros' || gmSeat === null,
+        jetSurfaced: kind === 'heros' || attribuee || gmSeat !== null, aiDriven: kind === 'heros' || attribuee || gmSeat === null,
+      });
+    } finally {
+      o.partie.fermer();
+    }
+  });
+
+  /** Camp × siège × présence : Anna et une alliée de l'IA contre Bruno et une alliée de l'IA. MyEdO/game#6358 */
+  const PRESENCES = ['present', 'absent', 'parti'] as const;
+  const DUELS = PRESENCES.flatMap((anna) => PRESENCES.flatMap((bruno) => ([null, 0] as const).map((gmSeat) => [anna, bruno, gmSeat] as const)));
+
+  it.each(DUELS)('deux contre deux, Anna %s, Bruno %s, gmSeat %s : chaque joueur présent mène sa bande, l’IA les autres', (anna, bruno, gmSeat) => {
+    const { o } = partieDuTour();
+    try {
+      const [a, ia, b, ib] = [poser(o, 'Bande d’Anna', 'a1', C, GUILDE, false), poser(o, 'Alliée d’Anna', 'a2', C, GUILDE), poser(o, 'Bande de Bruno', 'b1', C, RIVALE, false), poser(o, 'Alliée de Bruno', 'b2', C, RIVALE)];
+      asseoir(o, null);
+      o.partie.etat().affecterLaCompagnieAuSiege(a, 1);
+      o.partie.etat().affecterLaCompagnieAuSiege(b, 2);
+      expect(rencontresDuMonde(o.partie.etat())).toEqual([{ lieu: { lieu: C }, camps: [[a, ia], [b, ib]] }]);
+      const engagee = (compagnie: string, membre: string) => ({ compagnie, membres: [membre] });
+      o.partie.entrer({ scene: sceneDu(C), combat: { rencontre: REGLAGE.rencontre, camps: { groupe: [engagee(a, 'a1'), engagee(ia, 'a2')], adverses: [engagee(b, 'b1'), engagee(ib, 'b2')] } } });
+      const { net } = o.partie.etat();
+      let table = { ...net, gmSeat: gmSeat ?? undefined, presence: Object.fromEntries([[1, anna], [2, bruno]].filter(([, p]) => p !== 'parti')) } as typeof net;
+      for (const [siege, p] of [[1, anna], [2, bruno]] as const) if (p === 'parti') table = fermerLeSiege(table, siege);
+      o.partie.etat().poserLeReseau(table);
+      const s = o.partie.etat();
+      expect(tableTotale(['a1', 'a2', 'b1', 'b2'], (id) => siegeDuCombattant(s, garanti(actorIn(s, id), id, 'combattant')))).toEqual({
+        a1: anna === 'present' ? 1 : null, a2: null, b1: bruno === 'present' ? 2 : gmSeat, b2: null,
       });
     } finally {
       o.partie.fermer();
@@ -2582,9 +2628,11 @@ describe('les compagnies tenues par un siège (MyEdO/game#5221, lot B1)', () => 
   });
 
   it('le siège 1 ordonne sa compagnie et se voit refuser celle du siège du monde ; le tour attend le siège 1, nommé, jusqu’à son ordre', () => {
-    const { o, h } = partieDuTour();
+    const { o: neuve, h } = partieDuTour();
+    let o: PartieAuGroupe = neuve;
     try {
       const anna = poser(o, 'Bande d’Anna', 'a1', C, null, false);
+      o = avecLesMouvements(rouvertAvec(o, (m) => (m.id === 'a1' ? { ...m, wounds: { ...m.wounds, current: 1 } } : m)), {}, {}, ['a1'], JEU_D_UN_JOUR);
       asseoir(o, null);
       o.partie.etat().affecterLaCompagnieAuSiege(anna, 1);
       expect(siegesEnAttente(o.partie.etat())).toEqual([1]);
@@ -2595,6 +2643,8 @@ describe('les compagnies tenues par un siège (MyEdO/game#5221, lot B1)', () => 
       expect([compagnie, ordre, offre.map((x) => (x.verbe === 'deplacer' ? x.vers.lieu : x.verbe))]).toEqual([anna, marche(1, B), ['tenir', 'embusquer', 'embusquer', B, D]]);
       expect(siegesEnAttente(o.partie.etat())).toEqual([]);
       expect(refusAuSiege(o, 'resoudreLeTour')).toBeNull();
+      expect(o.partie.etat().pendingCascade, 'la récupération de sa blessée s’ouvre à l’écran (MyEdO/game#6356)').not.toBeNull();
+      draineLeTour(o);
       expect(ou(o, anna)).toBe(B);
     } finally {
       o.partie.fermer();
@@ -2657,7 +2707,7 @@ describe('les compagnies tenues par un siège (MyEdO/game#5221, lot B1)', () => 
     }
   });
 
-  it('deux compagnies de sièges hostiles au même lieu n’ont aucune rencontre, la seconde attend ; `lancerLeCombat` refuse une compagnie de siège au camp adverse (lot B2, test 6)', () => {
+  it('de trois bandes de joueurs hostiles au même lieu, deux se rencontrent et la troisième attend ; la compagnie du groupe tient toujours le premier camp ; `lancerLeCombat` admet une compagnie de siège au camp adverse (MyEdO/game#6358)', () => {
     const { o } = partieDuTour();
     try {
       const anna = poser(o, 'Bande d’Anna', 'a1', C, GUILDE, false);
@@ -2665,13 +2715,14 @@ describe('les compagnies tenues par un siège (MyEdO/game#5221, lot B1)', () => 
       asseoir(o, null);
       o.partie.etat().affecterLaCompagnieAuSiege(anna, 1);
       o.partie.etat().affecterLaCompagnieAuSiege(bruno, 2);
-      expect(rencontresDuMonde(o.partie.etat())).toEqual([]);
-      const ia = poser(o, 'Rivaux', 'r1', C, RIVALE);
-      expect(rencontresDuMonde(o.partie.etat()), 'la bande de Bruno attend la rencontre d’Anna et de l’IA').toEqual([{ lieu: { lieu: C }, camps: [[anna], [ia]] }]);
-      const avant = o.partie.etat();
-      const combat = { rencontre: REGLAGE.rencontre, camps: { groupe: [{ compagnie: ia, membres: ['r1'] }], adverses: [{ compagnie: anna, membres: ['a1'] }] } };
-      expect(() => o.partie.entrer({ scene: sceneDu(C), combat })).toThrow(humanizeRefus({ motif: 'compagnieTenueParUnSiege', qui: dataLabel(compagnieParId(avant, anna)!.label) }));
-      expect(o.partie.etat()).toBe(avant);
+      expect(rencontresDuMonde(o.partie.etat()), 'Anna contre Bruno').toEqual([{ lieu: { lieu: C }, camps: [[anna], [bruno]] }]);
+      const carl = poser(o, 'Bande de Carl', 'c1', C, LIGUE, false);
+      o.partie.etat().affecterLaCompagnieAuSiege(carl, 3);
+      const [seule, ...autres] = rencontresDuMonde(o.partie.etat());
+      expect([seule.camps, autres], 'Carl, hostile aux deux, attend').toEqual([[[anna], [bruno]], []]);
+      const combat = { rencontre: REGLAGE.rencontre, camps: { groupe: [{ compagnie: anna, membres: ['a1'] }], adverses: [{ compagnie: bruno, membres: ['b1'] }] } };
+      o.partie.entrer({ scene: sceneDu(C), combat });
+      expect(o.partie.etat().battle!.combatants.map((c) => [c.id, c.kind])).toEqual([['a1', 'heros'], ['b1', 'ennemi']]);
     } finally {
       o.partie.fermer();
     }
@@ -3046,7 +3097,7 @@ const carteDeLAmbition = (ambitionId: string | undefined, profil = 'conquerants'
   places: carte().places.map((p) => ({
     ...p,
     ...(tenants[p.id] ? { tenant: { faction: { id: tenants[p.id] as never } } } : {}),
-    ...(sites.includes(p.id) ? { site: {} } : {}),
+    ...(sites.includes(p.id) ? { site: { table: { id: 'cite-temple' } } } : {}),
     ...(p.id === E ? { compagnies: [{ label: 'Ligue 1', profil, faction: { id: LIGUE as never }, ...(ambitionId ? { ambitionId } : {}) }] } : {}),
   })),
 });

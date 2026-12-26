@@ -38,15 +38,17 @@ import {
   draftWealth,
   especesOffertes,
   rangeesDuTirageDEspece,
+  tirageEntier,
+  varianteDuJet,
+  variantesOffertes,
+  withFaction,
+  withEtatCivil,
+  withVariante,
+  type CreatorDraft,
   refusDesJets,
   specialisationsLibres,
   speciesTalentRandomDrawn,
   tiragesDeTalentAFaire,
-  varianteDuJet,
-  variantesOffertes,
-  withEtatCivil,
-  withVariante,
-  type CreatorDraft,
 } from './brouillon';
 import { remplirJusquAuTirage } from './defauts';
 import { apresLeGeste, brouillonDeLaPartie, gestesOfferts, porteurDuBrouillon, type GesteDuBrouillon } from './vueDeLaCreation';
@@ -58,16 +60,16 @@ import {
   type EntreeDeLEngagement,
   refusDEngagement,
 } from './engagement';
-import { catalogueDu } from '../../engine/catalogueDu';
 import type { Jeu } from '../etat';
+import type { IdDeCompagnie } from '../designations';
+import { compagnieParId } from '../compagnies';
 import type { Get, Set, SetDesClesReservees } from '../flowTypes';
 import type { ActionsDuNoyau } from '../actionsDuNoyau';
-import type { MachinerieDuNoyau } from '../machinerieDuNoyau';
+import type { CatalogueDeLaPartie, MachinerieDuNoyau } from '../machinerieDuNoyau';
 import type { CorpsDesChoix } from '../choixDesFenetres';
 import type { ValidationsDeFenetre } from '../validationDeFenetre';
 import type { SortiesDeFenetre } from '../sortieDeFenetre';
 import { decidingSeat } from '../netOwnership';
-import type { IdDeCompagnie } from '../designations';
 import { nomDuSiege, siegeDe } from '../sieges';
 import { recruterLeHeros, remplacerLeHeros } from '../partyFlow';
 import { admisParLOrigine } from '../origines';
@@ -78,6 +80,7 @@ import type { BuiltCascadeStep } from '../stepBrand';
 import type { AdresseDeCreation } from '../../engine/adresseDeCreation';
 import { mutationTableStep } from '../corruptionFlow';
 import type { FragmentDeTables, PartDeTable } from '../tablesPosees';
+import { catalogueDu } from '../../engine/catalogueDu';
 import { collectionDuCatalogue, entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { deDuSousTirageDesSignes, tableDesRacesAleatoires, tableDeTalents } from '../../data/schemas/catalogue/creation';
 import { portionDeLaColonne, tableDeCarrieres } from '../../data/schemas/catalogue/carrieresAleatoires';
@@ -130,14 +133,20 @@ export const refusDOuvrirLaCreation = (s: Pick<Jeu, 'creation'> & Parameters<typ
 export const creationDuSiege = (s: Pick<Jeu, 'creation' | 'battle' | 'net' | 'party' | 'compagnies' | 'detenus' | 'compagnieDuGroupe' | 'possessions'>): CreationEnCours | null =>
   (s.creation && siegeDe(s, s.creation.porteur) === decidingSeat(s) ? s.creation : null);
 
+/** Le brouillon `d` à destination de la compagnie `compagnie` (`null` : hors du groupe) : sa faction est celle de la
+ *  compagnie (`withFaction`). MyEdO/game#5215 */
+function versLaCompagnie(s: Pick<Jeu, 'compagnies'> & Partial<CatalogueDeLaPartie>, d: CreatorDraft, compagnie: IdDeCompagnie | null): CreatorDraft {
+  return withFaction(d, compagnie === null ? undefined : compagnieParId(s, compagnie)?.faction, catalogueDu(s));
+}
+
 /** L'écrivain unique de la suite des brouillons (`suiteDesBrouillons`, clé réservée) : le brouillon de son rang et son
- *  porteur, dont il avance le rang. #5717 */
+ *  porteur, dont il avance le rang, à destination de la compagnie du groupe (`versLaCompagnie`). #5717 */
 export function creerSuiteDesBrouillons(get: Get, set: SetDesClesReservees) {
   return {
     tirerUnBrouillon: () => {
-      const { suiteDesBrouillons: { graine, rang }, catalogue } = get();
+      const { suiteDesBrouillons: { graine, rang }, catalogue, compagnieDuGroupe } = get();
       set({ suiteDesBrouillons: { graine, rang: rang + 1 } });
-      return { brouillon: brouillonDeLaPartie(graine, rang, catalogue), porteur: porteurDuBrouillon(graine, rang) };
+      return { brouillon: versLaCompagnie(get(), brouillonDeLaPartie(graine, rang, catalogue), compagnieDuGroupe), porteur: porteurDuBrouillon(graine, rang) };
     },
   } satisfies Pick<MachinerieDuNoyau, 'tirerUnBrouillon'>;
 }
@@ -153,8 +162,8 @@ function poserLaCreation(get: Get, set: Set, pose: { creation: CreationEnCours; 
 }
 
 /** L'ouverture de la création en cours sur le brouillon `depart`, sinon sur le prochain de la partie, au porteur du
- *  prochain rang (`tirerUnBrouillon`), à engager par `entree`, à ce qu'admet son origine (`admisParLOrigine`), au siège qui
- *  décide (`decidingSeat`) ; refusée et dite par `refusDOuvrirLaCreation`. */
+ *  prochain rang (`tirerUnBrouillon`), à engager par `entree`, à ce qu'admet son origine (`admisParLOrigine`), à destination
+ *  de sa compagnie (`versLaCompagnie`), au siège qui décide (`decidingSeat`) ; refusée et dite par `refusDOuvrirLaCreation`. */
 export function creerActionsDeLaCreation(get: Get, set: Set) {
   return {
     ouvrirLaCreation: (entree, depart) => {
@@ -163,10 +172,11 @@ export function creerActionsDeLaCreation(get: Get, set: Set) {
         refuserGeste(get, set, refus);
         return;
       }
-      const { brouillon, porteur } = get().tirerUnBrouillon();
+      const tire = get().tirerUnBrouillon();
+      const compagnie = 'horsGroupe' in entree ? null : 'compagnie' in entree ? entree.compagnie : get().compagnieDuGroupe;
       const admis = 'origine' in entree && entree.origine !== undefined ? admisParLOrigine(get(), entree.origine) : undefined;
-      const pose = { ...(depart ? structuredClone(depart) : brouillon), ...(admis && { admis }) };
-      poserLaCreation(get, set, { creation: { brouillon: pose, porteur, entree }, siege: decidingSeat(get()) });
+      const destine = versLaCompagnie(get(), depart ? structuredClone(depart) : tire.brouillon, compagnie);
+      poserLaCreation(get, set, { creation: { ...tire, brouillon: { ...destine, ...(admis && { admis }) }, entree }, siege: decidingSeat(get()) });
     },
   } satisfies Pick<ActionsDuNoyau, 'ouvrirLaCreation'>;
 }
@@ -441,11 +451,11 @@ function etapeDeLaSpecialisation(d: CreatorDraft, porteur: string, cat: Catalogu
 }
 
 /** L'étape du tirage de l'espèce de `d` (`rangeesDuTirageDEspece`) : le Tableau des Races aléatoires de ses espèces
- *  offertes ; la recrue d'une carrière (`especeParLaCarriere`), un dé 1d(total) parmi les espèces qui l'offrent ; aucune
- *  si aucune ne l'offre. LDB 04 l.91 ; CRB 006 l.5-17 ; CRB 013 l.7-9 */
+ *  offertes, ou, hors du tirage entier (`tirageEntier`), un dé 1d(total) parmi les espèces admises ; aucune
+ *  si aucune ne l'est. LDB 04 l.91 ; CRB 006 l.5-17 ; CRB 013 l.7-9 */
 function etapeDeLEspece(d: CreatorDraft, porteur: string, cat: Catalogue): BuiltCascadeStep | undefined {
   const label = t('crea.etape.espece');
-  if (d.especeParLaCarriere) {
+  if (!tirageEntier(d, cat)) {
     const rangees = rangeesDuTirageDEspece(d, cat);
     const total = rangees[rangees.length - 1]?.max;
     return total ? deDeLaCreation('tirageDEspeceParCarriere', porteur, total, label) : undefined;

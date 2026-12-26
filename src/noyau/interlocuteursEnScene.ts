@@ -10,15 +10,18 @@ import { cheminsDepuis, type Pt } from './monde/path';
 import { rectJouable, startOf, type Scene } from './monde/scene';
 import { memoByRefDeps } from './monde/sceneMemo';
 import { sortiesDeLaScene } from './sortiesDeLaScene';
+import { chefDeLaCompagnie } from './viesDesChefs';
 import { lieuDuGroupe } from './worldMap';
 import { catalogueDu } from '../engine/catalogueDu';
+import { nombreDHommes } from '../engine/effectifs';
 import { chebyshev } from '../engine/grid';
+import { nomDe } from '../engine/nom';
 import { hash32 } from '../lib/hash';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 
-/** Qui parle dans la scène : le meneur d'une compagnie du lieu (son premier membre vivant), ce qu'elle fait et le nombre des siens, ou un porte-parole et ce qu'il dit (`PorteParole`) ;
+/** Qui parle dans la scène : le meneur d'une compagnie du lieu (son premier membre vivant ; d'une compagnie franche, son capitaine, sous son nom), ce qu'elle fait et le nombre des siens, ou un porte-parole et ce qu'il dit (`PorteParole`) ;
  *  ses gestes, la case où il attend et celle d'où on lui parle. */
 export interface InterlocuteurEnScene extends Pick<PorteParole, 'id' | 'nom' | 'role' | 'heros' | 'gestes'> {
   parole: PorteParole['parole'] | { de: 'compagnie'; but: CompagnieAuLieu['but']; accord: string | null; effectif: number };
@@ -58,8 +61,10 @@ export function interlocuteursEnScene(s: Jeu & Partial<CatalogueDeLaPartie>): In
   const sorties = sortiesDeLaScene(s);
   const libres = placesDAttente(s.scene, catalogueDu(s)).filter(({ pos }) => sorties.every((x) => chebyshev(x.pos, pos) >= ECART.sortie));
   const compagnies = compagniesAuLieu(s).flatMap(({ id, nom, but, accord, gestes }): Omit<InterlocuteurEnScene, 'pos' | 'devant'>[] => {
-    const siens = compagnieParId(s, id)?.reserve.filter((m) => !m.heros.dead) ?? [];
-    return siens.length ? [{ id, nom, role: nom, heros: siens[0].heros, gestes, parole: { de: 'compagnie', but, accord, effectif: siens.length } }] : [];
+    const c = compagnieParId(s, id);
+    const siens = c?.reserve.filter((m) => !m.heros.dead) ?? [];
+    const capitaine = c?.franche && chefDeLaCompagnie(c);
+    return siens.length ? [{ id, nom: capitaine ? nomDe(capitaine) : nom, role: nom, heros: capitaine ?? siens[0].heros, gestes, parole: { de: 'compagnie', but, accord, effectif: siens.length + nombreDHommes(c?.effectif) } }] : [];
   });
   const poses: InterlocuteurEnScene[] = [];
   const auPlusPres = [...libres].sort((a, b) => a.pas - b.pas);

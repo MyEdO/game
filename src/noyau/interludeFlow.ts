@@ -418,7 +418,7 @@ import type { ValidationsDeFenetre } from './validationDeFenetre';
 import type { CorpsDesChoix } from './choixDesFenetres';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import { nomDe, nomOuAbsence } from '../engine/nom';
-import { echoppesAchetables, offresDInterlude, refusDeLOffreDuService } from './lieuFlow';
+import { echoppesAchetables, offresDInterlude, refusDeLaPrise } from './lieuFlow';
 import { libelleDAction } from './monde/usable';
 import { conclureLaPrise, offresDeCommerceDeScene, refusDAccesDuPreneur } from './interactionsDExploration';
 import {
@@ -1005,8 +1005,10 @@ export function ouvrirLInterlude(get: Get, set: Set, weeks = 1): void {
   if (refus) return void (refus.motif === 'enCombat' && get().ecrireAuJournal(entreeDeRefus(refus)));
   terminerLaSeance(get, set); // CRB 076 l.73 (maison, `moment-de-seance`)
   const w = Math.max(1, Math.floor(weeks));
-  const lines: EntreeDuJournal[] = [entreeDeJalon({ flux: 'interlude', moment: 'ouverture', semaines: w })];
-  lines.push(...reglerLesGages(get, set, dayIndex(periodeDeLInterlude(etat.gameTime, w, cat).reprise))); // CRB 044 l.25 ; CRB 101 l.13
+  get().ecrireAuJournal(entreeDeJalon({ flux: 'interlude', moment: 'ouverture', semaines: w }));
+  // CRB 044 l.25 ; CRB 101 l.13
+  for (const { entree, compagnie } of reglerLesGages(get, set, dayIndex(periodeDeLInterlude(etat.gameTime, w, cat).reprise))) get().ecrireAuJournal(entree, compagnie);
+  const lines: EntreeDuJournal[] = [];
   const party = herosDeLInterlude(get()).filter((h) => !h.dead);
   // L'aventure qui vient de s'achever purge ses effets « pour la prochaine aventure »
   // (LDB 23 l.209/218/234 — statusMod de Réputation, jetons d'inversion) : cet interlude EST la borne de fin.
@@ -1231,15 +1233,15 @@ export interface EchoppeDInterlude {
 
 /** L'accès marchand du groupe, utilisé aussi pour décider si la phase des achats a lieu : l'offre d'achat de chaque
  *  échoppe du lieu qui en a une (`echoppesAchetables`) et les offres d'interlude des établissements du lieu
- *  (`offresDInterlude`), prises par `prendreLOffre` sous le refus de l'offre (`refusDeLOffreDuService`), et les capacités
+ *  (`offresDInterlude`), prises par `prendreLOffre` sous le refus de la prise (`refusDeLaPrise`), et les capacités
  *  de commerce des PNJ de la scène. #5477 ; Lustria 86 l.34-40 */
 export function echoppesDInterlude(s: Jeu): EchoppeDInterlude[] {
   const boutiques = echoppesAchetables(s).map(({ echoppe, offre }): EchoppeDInterlude => ({
-    id: echoppe.id, libelle: echoppe.label, geste: { verbe: 'prendreLOffre', args: [echoppe.id, offre.id] }, refus: refusDeLOffreDuService(s, echoppe.id, offre.id),
+    id: echoppe.id, libelle: echoppe.label, geste: { verbe: 'prendreLOffre', args: [echoppe.id, offre.id] }, refus: refusDeLaPrise(s, echoppe.id, offre.id),
   }));
   const offres = offresDInterlude(s).map(({ etablissement, offre }): EchoppeDInterlude => ({
     id: `${etablissement.id}/${offre.id}`, libelle: libelleDAction(offre), geste: { verbe: 'prendreLOffre', args: [etablissement.id, offre.id] },
-    refus: refusDeLOffreDuService(s, etablissement.id, offre.id),
+    refus: refusDeLaPrise(s, etablissement.id, offre.id),
   }));
   const marchands = offresDeCommerceDeScene(s).map((o): EchoppeDInterlude => ({
     id: `scene/${o.id}`, libelle: o.libelle, geste: { verbe: 'jouerAction', args: [o.id, o.actionId] }, refus: null,
@@ -2532,7 +2534,7 @@ export function bankWithdraw(get: Get, set: Set, depotId: IdDeDepot): void {
     return;
   }
   if (dep.kind === 'investir') depenserDesActivites(get, set, dep.heroId, 1, { aBanque: true });
-  const h = herosDeLInterlude(get()).find((x) => x.id === dep.heroId);
+  const h = membreParId(get(), dep.heroId);
   if (dep.chartSecured && h?.items?.some((it) => it.trappingId === 'carte-marine')) {
     for (const l of solderLeDepot(get, set, dep, null)) get().ecrireAuJournal(l);
     return;
@@ -2546,7 +2548,7 @@ type DeBancaire = 'retrait' | 'faillite';
 /** Le d100 du dépôt `dep` en dé de MONDE : il le perd à `seuilDePerteBancaire` ou moins. LDB 23 l.168-170 ;
  *  CRB 048 l.59, l.64 */
 function etapeDuDeBancaire(get: Get, dep: BankDeposit, pour: DeBancaire): CascadeStep {
-  const h = herosDeLInterlude(get()).find((x) => x.id === dep.heroId);
+  const h = membreParId(get(), dep.heroId);
   return worldStep({
     id: idDansLaSequence(get, `de-bancaire-${dep.uid}`, INTERLUDE_PURPOSE),
     kind: DE_BANCAIRE, worldOwner: true,
@@ -2564,14 +2566,15 @@ function ouvrirLeDeBancaire(get: Get, set: Set, dep: BankDeposit, pour: DeBancai
 }
 
 /** Solde le dépôt `dep` sur le d100 `roll` (`null` : récupéré sans dé) : perdu sous son seuil, sinon rendu avec ses intérêts
- *  au déposant — après le gaspillage quand il participe à l'interlude ouvert. LDB 23 l.168-172 ; CRB 048 l.59, l.64 */
+ *  au déposant (`membreParId`) — après le gaspillage quand il participe à l'interlude ouvert, à sa place sinon.
+ *  LDB 23 l.168-172 ; CRB 048 l.59, l.64 ; MyEdO/game#7101 */
 function solderLeDepot(get: Get, set: Set, dep: BankDeposit, roll: number | null): EntreeDuJournal[] {
   if (dep.kind === 'mecenat') return [];
   const { bank, interlude } = get();
-  const h = garanti(herosDeLInterlude(get()).find((x) => x.id === dep.heroId), dep.heroId, 'déposant');
+  const h = garanti(membreParId(get(), dep.heroId), dep.heroId, 'déposant');
   const perdu = roll !== null && bankWithdrawOutcome(dep.kind, dep.rate, roll) === 'perdu';
   const payout = perdu ? 0 : bankPayout(dep.kind, dep.brass, dep.rate);
-  const st = interlude?.perHero[dep.heroId];
+  const st = herosDeLInterlude(get()).some((x) => x.id === dep.heroId) ? interlude?.perHero[dep.heroId] : undefined;
   const retrait = interlude && st && !perdu
     ? { ...interlude, perHero: { ...interlude.perHero, [dep.heroId]: { ...st, retraitsBrass: (st.retraitsBrass ?? 0) + payout } } }
     : undefined;

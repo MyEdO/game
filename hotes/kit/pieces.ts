@@ -86,9 +86,10 @@ const ligneEcrite = (f: Formulaire, tete: string, d: DessinsDeLHote) =>
   `<form class="ligne-ecrite${f.focus ? ' saisi' : ''}" ${designe('formulaire', f.id)} data-verbe="${esc(f.verbe)}" data-a="ecrit" data-au-fil>${tete}${f.champs.map((c) => (c.type === 'saisieTexte'
     ? saisieALaPlace(c, `${champ('', `aria-label="${esc(f.libelle)}" data-texte="${esc(f.libelle)}"`, { valeur: c.valeur, enSaisie: f.focus })}${picto(d.icone('interface/editer'), 16, '', 1.5)}`)
     : saisie(c))).join('')}</form>`;
-/** Un choix à la place d'une ligne écrite : sous `tete`, la valeur pressée, puis la liste à choisir (`listeAChoisir`). */
-const ligneAChoisir = (c: Choix, tete: string, d: DessinsDeLHote) =>
-  `<div class="ligne-ecrite" ${designe(c.type, c.id)}>${tete}${choixDeroule(c, d)}</div>`;
+/** Un choix à la place d'une ligne écrite : sous `tete`, la valeur pressée, puis la liste à choisir (`choixDeroule`) ;
+ *  `attente` : ce qu'elle dit tant qu'aucune ne l'est. */
+const ligneAChoisir = (c: Choix, tete: string, d: DessinsDeLHote, attente?: string) =>
+  `<div class="ligne-ecrite" ${designe(c.type, c.id)}>${tete}${choixDeroule(c, d, { attente })}</div>`;
 /** Les dés d'un tirage : un dé par nombre de `valeur`, son chiffre dessus ; sans nombre, le dé d'avant le jet ; `grand`,
  *  jusqu'à deux dés. */
 const desDe = (valeur: string | null | undefined, taille?: 'grand') => {
@@ -211,15 +212,34 @@ const listeDesCompetences = (ligne: typeof ligneDuPalier) => (els: readonly Elem
 /** La page de l'élément pressé parmi `els`, le premier sinon. */
 const pageDuPresse = (els: readonly Element[], pressee: string | undefined) => pageDe(els.find((e) => e.id === pressee) ?? els[0]);
 
+/** Chaque option des choix `els` en ligne, sous la rubrique, la note de la page du premier et celle de la place ; `ouverte` :
+ *  ce qui prend la case de la choisie. */
+const optionsEnLigne = (els: readonly Element[], p: MotsDeLaPiece, d: DessinsDeLHote, ouverte = '') => {
+  const niveau = parId(pageDe(els[0])?.elements, 'ligne', 'note');
+  const options = els.flatMap((e) => valeursDe(e).map((b) => (b.presse && ouverte ? ouverte : optionDe(b, d, { ouvre: p.ouvre ? e.id : '' }))));
+  return !options.length ? '' : `${rubrique({ texte: `${esc(p.rubrique ?? '')}${niveau ? `${separateur()}${esc(niveau.texte)}` : ''}`, note: esc(p.note ?? '') })}<div class="${p.classe ?? ''}">${options.join('')}</div>`;
+};
+
+/** Les cases d'une rangée d'options (`trois`). */
+const CASES = 3;
+
 /** Les pièces d'une place, chacune sur les éléments `els` que la place prend, les mots `p` de la place, l'id de
  *  l'élément pressé et le porteur de l'écran. */
 export const PIECES = {
   /** Chaque option de ses choix en ligne, sous la rubrique de la place et la note de la page du premier (son niveau), la
    *  note de la place, dans sa liste (`classe`). */
-  options: (els: readonly Element[], p: MotsDeLaPiece, d: DessinsDeLHote) => {
-    const niveau = parId(pageDe(els[0])?.elements, 'ligne', 'note');
-    const options = els.flatMap((e) => valeursDe(e).map((b) => optionDe(b, d, { ouvre: p.ouvre ? e.id : '' })));
-    return !options.length ? '' : `${rubrique({ texte: `${esc(p.rubrique ?? '')}${niveau ? `${separateur()}${esc(niveau.texte)}` : ''}`, note: esc(p.note ?? '') })}<div class="${p.classe ?? ''}">${options.join('')}</div>`;
+  options: (els: readonly Element[], p: MotsDeLaPiece, d: DessinsDeLHote) => optionsEnLigne(els, p, d),
+  /** Les emplacements d'une dotation : le premier en options (`options`) quand la rangée les tient, la choisie devenue la
+   *  liste à choisir de ce qu'elle ouvre (un choix dont l'id prolonge le sien) ; sinon chacun sa liste à choisir, qui dit ce
+   *  qu'elle attend. */
+  emplacements: (els: readonly Element[], p: MotsDeLaPiece, d: DessinsDeLHote) => {
+    const [premier, ...suite] = els.filter((e): e is Choix => e.type === 'choix' || e.type === 'liste');
+    if (!premier) return '';
+    const liste = (c: Choix) => ligneAChoisir(c, '', d, c.valeurs.length > CASES ? c.libelle : c.valeurs.map((v) => v.libelle).join(' ou '));
+    if (premier.valeurs.length + Math.max(0, suite.length - 1) > CASES || suite.some((c) => !c.id.startsWith(`${premier.id}.`))) {
+      return `<div class="deux">${[premier, ...suite].map(liste).join('')}</div>`;
+    }
+    return optionsEnLigne([premier], p, d, suite.map(liste).join(''));
   },
   /** Le tirage : le dé d'avant le jet, la rubrique, le geste qui tire et son gain ; sans lui, ce qu'il reste à répartir des
    *  éléments qui se règlent et leurs bornes. */

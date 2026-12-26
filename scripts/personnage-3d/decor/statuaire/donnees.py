@@ -1,6 +1,8 @@
 """Données de la statuaire (#4335) : un GLB par décor `statue`, `gargouille`, `idole-chaos`, `urne`, `oeuf-dragon`,
-`crane-monstre`, `trophee-cranes`, `ossements`, `statue-d-ancetre-nain` et `tete-monolithique` de `src/data/props.json`, bâti dans l'enveloppe convexe des primitives
-de sa recette (`gabarit.py`). Aucune illustration au corpus : proportions d'adaptation, chacune en fraction de la
+`crane-monstre`, `trophee-cranes`, `ossements`, `statue-d-ancetre-nain`, `cranes-aux-bougies`, `trophee-de-piques`,
+`tete-de-colosse`, `statue-de-sorcier`, `jambes-de-colosse` et `tete-monolithique` de `src/data/props.json`, bâti dans l'enveloppe convexe des primitives
+de sa recette (`gabarit.py`). Aucune illustration au corpus, hors le dessin `svg` de
+`cranes-aux-bougies` à `jambes-de-colosse` dans `props.json`, qui les dirige : proportions d'adaptation, chacune en fraction de la
 primitive qui la porte (son rang dans la recette), dans le repère de `gabarit.py` (x à l'est, z vers le haut). Une
 position `(x, y, z)` se compte en demi-côtés depuis le centre de la primitive qui la porte, `y` vers le front de la
 recette, `x` vers le dehors pour une pièce d'un côté (`geometrie.cadre`) ; un azimut est un angle en degrés autour de la
@@ -29,11 +31,27 @@ verticale, nul au front, le même des deux côtés.
   ceinturé ; la tête modelée de la statue sous un casque rond, une corne courbe de chaque côté, sous le rampant des
   prismes de la recette ; une barbe en mèches jusqu'à la ceinture ; un bras sur un bouclier rond à umbo, appuyé au
   socle ; l'autre, le poing sur le manche d'une hache dressée à deux fers.
+- `cranes-aux-bougies` : une pyramide de crânes sur un cœur d'ombre, trois rangs tournés vers le dehors, un crâne au
+  faîte ; les quatre bougies de la recette, leurs coulures, leur flamme.
+- `trophee-de-piques` : cinq hampes en gerbe serrée au pied, leurs fers (lances, hallebarde) ; un étendard en loques, un
+  fanion en pointe, un crâne enfilé sur une hampe, un écu mi-parti à bord d'acier et un casque au pied.
+- `tete-de-colosse` : une tête de roi barbu, penchée, à demi enfouie ; les orbites et la bouche creusées d'ombre, le
+  bandeau de la couronne et ses fleurons, brisés à des hauteurs inégales ; une veine de malepierre sur la joue ; deux
+  pierres au pied.
+- `statue-de-sorcier` : un socle à deux corps ; une robe à plis creusés, sa ceinture, une capuche dont l'ombre ne laisse
+  voir que deux yeux de malepierre ; un bras levé, la main ouverte ; l'autre en travers de la poitrine ; des veines de
+  malepierre sur la robe.
+- `jambes-de-colosse` : un socle à deux corps ; deux pieds chaussés, deux jambes galbées rompues, l'une à la cuisse,
+  l'autre au genou, leurs lanières ; des éclats tombés sur le socle.
 - `tete-monolithique` : une tête colossale posée sur sa dalle, d'un seul bloc (nez épaté, arcades, orbites, joues,
   lèvres épaisses, menton) sous un casque à bandeau ; les yeux d'albâtre, la bouche entrouverte sur l'ombre, un
   disque à chaque oreille, la mousse du dessus qui coule sur le casque.
 
-Matières : celles des recettes. L'idole prend `os`, que sa recette ne nomme pas, pour ses défenses. Le trophée prend
+Partie émissive : le nœud `emet` (`NOEUD_EMISSIF` de `gabarit.py`) des crânes aux bougies porte leurs flammes, celle du
+faîte dans la primitive `emet` de la recette.
+
+Matières : celles des recettes, plus l'`ombre` des creux et la `malepierre` des yeux et des veines ; les flammes sont de
+`braises`, comme au `feu`, le catalogue n'ayant pas de flamme. L'idole prend `os`, que sa recette ne nomme pas, pour ses défenses. Le trophée prend
 `corde`, que sa recette ne nomme pas, pour pendre ses deux crânes de côté, que la recette place sous la traverse sans
 les y relier. Le matériau `sculpture` de la gargouille est la `pierre-atre` de son pilier, à part pour que la bête se
 lisse sous un angle plus ouvert que lui (`ANGLE_LISSE`), comme celui de l'ancêtre nain. Aucun emplacement de palette ne nomme la pierre, l'os, la
@@ -45,6 +63,7 @@ MARBRE = {"marbre": ("corps", "albatre")}
 OS = {"os": ("corps", "os")}
 CORNE = {"corne": ("accent", "corne")}
 OMBRE = {"ombre": ("accent", "ombre")}
+VERT = {"malepierre": ("accent", "malepierre")}
 MATERIAUX = {
     "statue": {**PIERRE, **MARBRE},
     "gargouille": {**PIERRE, "sculpture": ("corps", "pierre-atre")},
@@ -55,14 +74,23 @@ MATERIAUX = {
     "crane-monstre": {**OS, **CORNE, **OMBRE},
     "trophee-cranes": {**PIERRE, **OS, **OMBRE, "bois": ("bois", "bois-chene"), "corde": ("accent", "corde")},
     "ossements": {**OS, **OMBRE},
+    "cranes-aux-bougies": {**OS, **OMBRE, "cire": ("corps", "cire"), "flamme": ("accent", "braises")},
+    "trophee-de-piques": {"bois": ("bois", "bois-chene"), "acier": ("metal", "acier-battu"),
+                          "toile": ("vet1", "toile-ecrue"), "rouge": ("vet2", "toile-rouge"), **OS, **OMBRE},
+    "tete-de-colosse": {**PIERRE, "sculpture": ("corps", "albatre"), **OMBRE, **VERT},
+    "statue-de-sorcier": {**PIERRE, "sculpture": ("corps", "pierre-atre"), **OMBRE, **VERT},
+    "jambes-de-colosse": {**PIERRE, "sculpture": ("corps", "pierre-atre")},
     "tete-monolithique": {**PIERRE, **MARBRE, **OMBRE, "sculpture": ("corps", "pierre-atre"), "mousse": ("vegetal", "feuillage")},
 }
 
 BUDGET_TRIANGLES = {"statue-d-ancetre-nain": 3200, "statue": 3300, "gargouille": 3300, "idole-chaos": 4900, "urne": 2400, "oeuf-dragon": 4400,
-                    "crane-monstre": 2600, "trophee-cranes": 4000, "ossements": 3600, "tete-monolithique": 3600}
+                    "crane-monstre": 2600, "trophee-cranes": 4000, "ossements": 3600,
+                    "cranes-aux-bougies": 6800, "trophee-de-piques": 2400, "tete-de-colosse": 2900,
+                    "statue-de-sorcier": 2800, "jambes-de-colosse": 2300, "tete-monolithique": 3600}
 
 ANGLE_LISSE = {"pierre": 30, "marbre": 50, "sculpture": 50, "chaos": 50, "os": 50, "corne": 50, "rune": 30, "ombre": 40,
-               "paille": 50, "ecaille": 35, "bois": 40, "corde": 50, "mousse": 30}
+               "paille": 50, "ecaille": 35, "bois": 40, "corde": 50,
+               "malepierre": 20, "cire": 50, "emet": 60, "acier": 35, "toile": 60, "rouge": 60, "mousse": 30}
 """Angle (degrés) sous lequel deux faces voisines se lissent (`maille.objet`), par nœud : un socle garde ses arêtes,
 une figure, un os et un brin sont ronds, une écaille garde son arête."""
 
@@ -438,6 +466,154 @@ ANCETRE = {
     "hampe": (((0.0, 1.0), (0.03, 1.0), (0.05, 0.72), (0.72, 0.72), (0.74, 0.95), (0.98, 0.95), (1.0, 0.70)), 8),
     "lame": ((0.10, -0.42), (0.72, -1.0), (1.0, -0.55), (1.0, 0.55), (0.72, 1.0), (0.10, 0.42)),
     "epaisseur": 0.7, "arete": 0.22,
+}
+
+# Petit crâne (`modele.crane_pose`) : `modele.crane`, moins fouillé, ses `boites` (centre, côtés) en largeurs de sa voûte
+# depuis le centre de celle-ci, celles du trophée ; l'orbite est celle du côté des x positifs.
+PETIT_CRANE = {
+    "boites": {"voute": ((0.0, 0.0, 0.0), (1.0, 1.0, 0.80)), "machoire": ((0.0, 0.08, -0.56), (0.70, 0.75, 0.40)),
+               "orbite": ((0.22, 0.54, -0.04), (0.27, 0.08, 0.25))},
+    "voute": {"cotes": 14, "resserre": 1.7, "sommet": 1.0,
+              "profil": ((-1.0, 0.52), (-0.55, 0.76), (-0.10, 0.92), (0.35, 0.98), (0.75, 0.76)),
+              "reliefs": ((82, -0.2, 30, 0.5, -0.07),)},
+    "orbite": (1.7, 1.5, 0.26), "nez": (-0.62, 14, 0.34, 0.16), "ombre": (0.92, 0.10, 0.30, 6),
+    "machoire": {"cotes": 10, "resserre": 1.5, "sommet": 1.0, "profil": ((-1.0, 0.50), (0.0, 0.66), (0.80, 0.66)),
+                 "reliefs": ()},
+}
+
+# Crânes aux bougies, en mètres. `coeur` : profil (hauteur, rayon) de l'ombre du dedans, ses côtés ; `rangs` : rayon où
+# se tient un crâne, hauteur de sa voûte, nombre, largeur, azimut du premier ; `jeu` : écart tiré de son azimut et de son
+# regard (degrés) ; `bougies` : rangs de leurs cylindres dans la recette ; `bougie` (`modele.chandelle`) : `cire`, part
+# de la hauteur du cylindre où elle finit ; `ancrage` : ce dont elle descend sous lui (part de la même) ; `profil` (part
+# de sa longueur, part de l'apothème) ; `flamme` (part de ce qui reste de la hauteur, part de l'apothème).
+CRANES = {
+    "coeur": (((0.0, 0.0), (0.0, 0.52), (0.22, 0.46), (0.48, 0.28), (0.74, 0.14), (0.90, 0.0)), 12),
+    "rangs": ((0.515, 0.222, 11, 0.285, -90), (0.345, 0.462, 8, 0.275, -68), (0.185, 0.690, 5, 0.262, -90),
+              (0.0, 0.985, 1, 0.262, -90)),
+    "jeu": 7,
+    "bougies": (4, 5, 6, 7),
+    "bougie": {"cire": 0.62, "ancrage": 0.25, "cotes": 8, "pans": 6,
+               "profil": ((0.0, 1.0), (0.18, 1.0), (0.42, 0.86), (0.60, 0.94), (0.90, 0.80), (1.0, 0.62)),
+               "flamme": ((0.0, 0.0), (0.04, 0.40), (0.30, 0.66), (0.60, 0.38), (1.0, 0.0))},
+}
+
+# Trophée de piques : `piques`, rangs de chaque hampe et de son fer dans la recette ; `serre` : part de l'écart au milieu
+# que garde le pied d'une hampe ; `fer` : longueur (part de celle de son cylindre) et demi-largeur (en rayons de la
+# hampe) d'un fer ; `fers` : son contour (demi-largeur, longueur depuis la tête de la hampe) ; `douille` et `epais`
+# (parts de la longueur du fer, du rayon de la hampe).
+# `etoffes` : rang de la boîte, matériau, `rangs` du haut en bas : (part de la hauteur, bords gauche et droit en parts de
+# la largeur, creux des plis en épaisseurs), `plis`, `pas`, `festons` du bas et leur `chute` (part de la hauteur).
+# `crane` : rang de sa boîte. `ecu` : rang, `contour` (demi-largeur, demi-hauteur), `champs` peints, `arete`.
+# `casque` : rang, `profil` (`geometrie.tournee`), `pieces` en saillie : matériau, place (x, y vers le front, en rayons,
+# z en demi-hauteurs), demi-côtés.
+LANCE = ((0.35, -0.10), (1.0, 0.25), (0.0, 1.0), (-1.0, 0.25), (-0.35, -0.10))
+HALLEBARDE = ((0.4, -0.15), (0.4, 0.10), (1.9, -0.20), (2.3, 0.25), (1.9, 0.62), (0.4, 0.42), (0.0, 1.0), (-0.4, 0.40),
+              (-1.6, 0.20), (-0.4, 0.05), (-0.4, -0.15))
+PIQUES = {
+    "piques": ((0, 5), (1, 6), (2, 7), (3, 8), (4, 9)), "serre": 0.30, "cotes": 6,
+    "fers": (LANCE, LANCE, LANCE, HALLEBARDE, LANCE), "fer": (0.95, 2.0), "douille": 0.45, "epais": 0.7,
+    "etoffes": (
+        (10, "toile", {"rangs": ((0.0, 0.03, 1.0, 0.6), (0.35, 0.03, 0.92, 1.6), (0.7, 0.03, 0.98, 2.2), (1.0, 0.03, 0.90, 2.6)),
+                       "plis": 3, "pas": 6, "festons": 4, "chute": -0.28}),
+        (11, "rouge", {"rangs": ((0.0, 0.0, 0.62, 0.6), (0.4, 0.06, 0.52, 1.6), (0.75, 0.14, 0.42, 2.0), (1.0, 0.24, 0.32, 1.0)),
+                       "plis": 2, "pas": 6, "festons": 2, "chute": 0.0}),
+    ),
+    "crane": 12,
+    "ecu": {"rang": 13, "arete": 0.12,
+            "contour": ((-1.0, 0.92), (0.0, 1.0), (1.0, 0.92), (1.0, 0.10), (0.68, -0.55), (0.0, -1.0), (-0.68, -0.55), (-1.0, 0.10)),
+            "champs": (("rouge", ((-0.86, 0.80), (-0.02, 0.86), (-0.10, 0.30), (0.06, 0.0), (-0.02, -0.80), (-0.58, -0.45), (-0.86, 0.10))),
+                       ("toile", ((0.04, 0.86), (0.86, 0.80), (0.86, 0.10), (0.58, -0.45), (0.04, -0.80), (0.12, 0.0), (-0.04, 0.30))))},
+    "casque": {"rang": 14, "cotes": 14,
+               "profil": ((0.0, 1.0), (0.08, 1.0), (0.10, 0.82), (0.45, 0.80), (0.72, 0.62), (0.90, 0.34), (1.0, 0.08)),
+               "pieces": (("ombre", (0.0, 0.74, -0.42), (0.42, 0.06, 0.26)), ("acier", (0.0, 0.80, -0.30), (0.09, 0.07, 0.62)))},
+}
+
+# Tête de colosse, en mètres. `centre` et `demi` du volume (`modele.modelee`) ; `visage`, ses reliefs : nez, arcades,
+# orbites, joues, bouche ; `ombres` : le côté et le creux (`modelee`) que chacune garnit, d'après `ombre`
+# (`modele.ombre_au_fond`) ; `barbe` (`geometrie.froncee`) : y vers le front, hauteur depuis le centre, demi-axes, creux ;
+# `bandeau` de la couronne ; `fleurons` : azimut et sommet (demi-hauteurs), `fleuron` : leur pied, leur épaisseur (m),
+# leur demi-largeur (degrés) ; `veine` : ses points (azimut, hauteur), demi-largeur, saillie ; `penche` (degrés) autour
+# de `pivot` ; `pierres` : rangs dans la recette.
+ORBITE = (33, 0.20, 19, 0.17, -0.30)
+BOUCHE = (0, -0.36, 24, 0.10, -0.26)
+COLOSSE = {
+    "centre": (0.0, 0.03, 0.74), "demi": (0.62, 0.50, 0.80),
+    "visage": {"cotes": 36, "resserre": 1.4, "sommet": 0.86,
+               "profil": ((-0.94, 0.48), (-0.76, 0.62), (-0.58, 0.74), (-0.44, 0.80), (-0.34, 0.83), (-0.24, 0.85),
+                          (-0.12, 0.88), (0.0, 0.90), (0.10, 0.92), (0.20, 0.96), (0.30, 0.97), (0.42, 0.98),
+                          (0.56, 0.98), (0.70, 0.94), (0.82, 0.70)),
+               "reliefs": (ORBITE, (52, -0.06, 22, 0.20, 0.10), BOUCHE)},
+    "ombres": ((-1, ORBITE), (1, ORBITE), (1, BOUCHE)), "ombre": (0.80, 0.10, 0.80, 8),
+    "barbe": {"plis": 9, "pas": 5,
+              "stations": ((0.24, -0.73, 0.20, 0.20, 0.30), (0.19, -0.56, 0.38, 0.32, 0.30), (0.12, -0.42, 0.49, 0.39, 0.22),
+                           (0.05, -0.34, 0.50, 0.42, 0.10))},
+    # Traits rapportés (`modele.membre`) : azimut, hauteur (demi-hauteurs) et saillie (m) de chaque point sur le visage,
+    # ses rayons en travers et en épaisseur (m) ; le nez au milieu, l'arcade, la pommette et la moustache de chaque côté.
+    "nez": (((0, 0.40, -0.02), 0.075, 0.06), ((0, 0.22, 0.05), 0.065, 0.07), ((0, 0.02, 0.11), 0.105, 0.09), ((0, -0.08, 0.07), 0.115, 0.07)),
+    "traits": ((((3, 0.38, 0.03), 0.07, 0.05), ((18, 0.42, 0.045), 0.085, 0.06), ((38, 0.43, 0.035), 0.075, 0.055), ((56, 0.32, 0.0), 0.05, 0.04)),
+               (((2, -0.20, 0.05), 0.06, 0.055), ((16, -0.23, 0.05), 0.075, 0.06), ((30, -0.34, 0.03), 0.06, 0.05), ((40, -0.50, 0.03), 0.03, 0.03))),
+    "taille": (8, 3),
+    "bandeau": {"cotes": 28, "resserre": 1.0, "sommet": 0.84, "reliefs": (),
+                "profil": ((0.54, 1.02), (0.57, 1.10), (0.78, 1.12), (0.81, 1.04))},
+    "fleuron": (0.74, 0.09, 13),
+    "fleurons": ((-160, 1.12), (-122, 0.98), (-84, 1.20), (-46, 1.22), (-10, 1.02), (26, 1.24), (100, 0.96), (138, 1.18), (178, 1.15)),
+    "veine": (((62, 0.44), (70, 0.26), (60, 0.12), (74, -0.04), (64, -0.22), (72, -0.36)), 0.020, 0.012),
+    "penche": 9, "pivot": (0.0, 0.0, 0.0), "pierres": (8, 9),
+}
+
+# Statue de sorcier, en mètres dans le repère du décor (front vers -y) : rangs des deux corps du socle et leur profil ;
+# `robe` (`geometrie.froncee`) : hauteur, demi-axes, creux de chaque anneau, la ceinture en saillie ; `capuche`
+# (`modele.modelee`) dans la boîte de centre `tete` ; `face`, son ouverture, que garnit une ombre ; `yeux` : place et
+# rayon ; `bras` : les pièces de chacun, finies en pointe ou non, leurs points et leurs rayons ; `veines` sur la robe :
+# leurs points (hauteur, azimut) ; `veine` : leur demi-largeur, leur saillie.
+FACE = (0, -0.05, 46, 0.62, -0.42)
+SORCIER = {
+    "socle": ((0, ASSISE), (1, DE)),
+    "robe": {"plis": 10, "pas": 4, "pointe": 2.16,
+             "stations": ((0.42, 0.40, 0.38, 0.20), (0.62, 0.36, 0.35, 0.22), (1.05, 0.29, 0.28, 0.20), (1.36, 0.235, 0.22, 0.10),
+                          (1.38, 0.265, 0.25, 0.0), (1.45, 0.265, 0.25, 0.0), (1.47, 0.235, 0.22, 0.05), (1.70, 0.30, 0.235, 0.05),
+                          (1.88, 0.29, 0.21, 0.0), (2.00, 0.19, 0.17, 0.0))},
+    "tete": (0.0, 0.0, 2.19), "demi_tete": (0.205, 0.215, 0.32),
+    "capuche": {"cotes": 24, "resserre": 1.5, "sommet": 1.02,
+                "profil": ((-0.90, 0.80), (-0.66, 0.96), (-0.40, 0.98), (-0.15, 0.96), (0.10, 0.90), (0.32, 0.78), (0.52, 0.60),
+                           (0.72, 0.38), (0.88, 0.20)),
+                "reliefs": ((0, -0.05, 62, 0.86, 0.12), FACE)},
+    "face": FACE, "ombre": (0.90, 0.08, 0.30, 10), "yeux": (0.052, -0.165, 2.20, 0.020),
+    "taille": (8, 3),
+    "bras": (
+        ((False, (((0.14, 0.0, 1.84), 0.12), ((0.36, 0.0, 1.93), 0.105), ((0.56, 0.0, 2.04), 0.115), ((0.68, 0.0, 2.17), 0.125))),
+         (False, (((0.62, 0.0, 2.10), 0.05), ((0.72, 0.0, 2.24), 0.046), ((0.745, 0.0, 2.32), 0.056), ((0.75, 0.0, 2.37), 0.045))),
+         (True, (((0.72, 0.0, 2.34), 0.022), ((0.67, 0.0, 2.41), 0.020), ((0.63, 0.0, 2.48), 0.012))),
+         (True, (((0.74, 0.0, 2.35), 0.022), ((0.725, 0.0, 2.44), 0.020), ((0.71, 0.0, 2.525), 0.012))),
+         (True, (((0.76, 0.0, 2.35), 0.022), ((0.785, 0.0, 2.44), 0.020), ((0.795, 0.0, 2.525), 0.012))),
+         (True, (((0.77, 0.0, 2.33), 0.022), ((0.825, 0.0, 2.39), 0.020), ((0.85, 0.0, 2.46), 0.012)))),
+        ((False, (((-0.18, 0.0, 1.82), 0.12), ((-0.33, -0.04, 1.62), 0.105), ((-0.24, -0.22, 1.56), 0.10), ((-0.06, -0.29, 1.63), 0.095))),
+         (False, (((-0.10, -0.28, 1.62), 0.045), ((0.02, -0.315, 1.665), 0.048), ((0.07, -0.32, 1.685), 0.035))),
+         (True, (((0.05, -0.32, 1.70), 0.020), ((0.11, -0.32, 1.73), 0.018), ((0.17, -0.31, 1.745), 0.010))),
+         (True, (((0.05, -0.32, 1.68), 0.020), ((0.12, -0.325, 1.69), 0.018), ((0.18, -0.31, 1.69), 0.010))),
+         (True, (((0.05, -0.32, 1.66), 0.020), ((0.11, -0.325, 1.645), 0.018), ((0.16, -0.31, 1.63), 0.010)))),
+    ),
+    "veine": (0.017, 0.010),
+    "veines": (((0.55, -70), (0.72, -82), (0.88, -68), (1.06, -80), (1.28, -72)),
+               ((0.62, -118), (0.80, -108), (0.98, -122), (1.18, -110)),
+               ((0.60, -28), (0.78, -14), (0.96, -26), (1.16, -12))),
+}
+
+# Jambes de colosse : rangs des deux corps du socle et leur profil ; `jambes` : rang du cylindre, et ses points : hauteur
+# (m) sur le pied du cylindre, écart vers le front et rayon (en rayons du cylindre) ; `pied` : ses points vers le front :
+# place (x vers le front, hauteur), rayons en travers et en hauteur (en rayons du cylindre) ; `lanieres` : hauteur (m),
+# rayon (en rayons du cylindre), épaisseur (m) ; `cassure` (`modele.rompu`) ; `eclats` : place, rayon et hauteur (m).
+JAMBES = {
+    "socle": ((0, ASSISE), (1, DE)), "taille": (10, 3), "cassure": ((0.0, 0.55), 0.55, 0.5),
+    "jambes": (
+        (2, ((0.04, 0.0, 0.62), (0.30, 0.0, 0.56), (0.62, -0.06, 0.66), (1.05, -0.14, 0.86), (1.45, 0.0, 0.74), (1.68, 0.10, 0.76),
+             (1.95, 0.04, 0.74), (2.40, 0.0, 0.86), (2.92, 0.0, 0.94))),
+        (3, ((0.04, 0.0, 0.62), (0.30, 0.0, 0.56), (0.62, -0.06, 0.66), (1.05, -0.14, 0.86), (1.45, 0.0, 0.76), (1.66, 0.06, 0.80))),
+    ),
+    "pied": ((-0.55, 0.30, 0.42, 0.30), (0.0, 0.36, 0.58, 0.36), (0.70, 0.26, 0.60, 0.26), (1.20, 0.16, 0.56, 0.16),
+             (1.42, 0.08, 0.40, 0.08)),
+    "lanieres": ((0.16, 0.68, 0.05), (0.34, 0.62, 0.05), (1.56, 0.84, 0.09)),
+    "eclats": (((-0.62, -0.62, 0.98), 0.13, 0.17), ((0.62, -0.55, 0.98), 0.15, 0.14), ((0.80, -0.82, 0.48), 0.11, 0.13)),
 }
 
 # Tête monolithique : rangs de la dalle, du bloc et du casque dans la recette.

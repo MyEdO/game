@@ -1,3 +1,4 @@
+import { doctrines } from '../../data';
 import { elanFixe } from '../../engine/elan.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from '../banc.testkit';
@@ -25,6 +26,7 @@ const empetre = { ...etat, id: 'empetre', label: 'Empêtré', gating: { movement
 // LDB 16 l.11, l.90
 const extenue = { ...etat, id: 'extenue', label: 'Exténué', passive: [{ op: 'testMod', amount: -10 }], perStack: true } satisfies NonNullable<LivreDeTest['etats.json']>[number];
 const catalogue = catalogueDeTest({
+  'doctrines.json': doctrines,
   'reglesOptionnelles.json': [...REGLES_DU_COMBAT, {
     id: 'combat-cadavre-recent', type: 'reglesOptionnelles', label: 'Cadavre récent', ref: 'LDB 85 l.17',
     group: 'Combat', kind: 'flag', default: true,

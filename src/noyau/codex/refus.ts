@@ -154,6 +154,8 @@ function trousDuRefus(r: RaisonDuRefus, cat: Catalogue): Parameters<typeof t>[1]
     case 'competencePrise': return { competence: refLabel('skills', r.competence, undefined, cat), raison: humanizeRefus(r.raison, cat) };
     case 'refuseDInteragir': return { qui: r.qui, psychologie: libelleDePsy(r.psychologie.id, undefined, undefined, cat) };
     case 'ordreRefuse': return { compagnie: r.compagnie, raison: humanizeRefus(r.raison, cat) };
+    case 'leveeRecrueRefusee': return { faction: r.faction, raison: humanizeRefus(r.raison, cat) };
+    case 'departRecrueRefusee': return { lieu: r.lieu, compagnie: r.compagnie, raison: humanizeRefus(r.raison, cat) };
     case 'budgetDeLaRecrue': return { carriere: careerLabelFor({ career: r.carriere.id }, cat), raison: humanizeRefus(r.raison, cat) };
     case 'advancedSkillOutOfCareer': case 'skillNotAcquirable': return { qui: r.qui, competence: refLabel('skills', r.competence, undefined, cat) };
     case 'sansOutils': case 'sansAtelier': return { qui: r.qui, metier: refLabel('skills', r.metier, undefined, cat) };
@@ -174,6 +176,10 @@ function trousDuRefus(r: RaisonDuRefus, cat: Catalogue): Parameters<typeof t>[1]
     case 'niveauHorsCarriere': return { carriere: careerLabelFor({ career: r.carriere.id }, cat), niveau: r.niveau };
     case 'planHorsCarriere': return { plan: refLabel('plansDeCarriere', r.plan, undefined, cat), carriere: careerLabelFor({ career: r.carriere.id }, cat) };
     case 'especeSansCarriere': return { espece: refLabel('especes', r.espece, undefined, cat), carriere: careerLabelFor({ career: r.carriere.id }, cat) };
+    case 'especeRefusee': return { faction: refLabel('factions', r.faction, undefined, cat), espece: refLabel('especes', r.espece, undefined, cat) };
+    case 'francTireurRefuse': return { faction: refLabel('factions', r.faction, undefined, cat), nom: refLabel('creatures', r.creature, undefined, cat) };
+    case 'aucuneEspeceAdmise': return { faction: refLabel('factions', r.faction, undefined, cat), carriere: careerLabelFor({ career: r.carriere.id }, cat) };
+    case 'effectifComplet': return { faction: refLabel('factions', r.faction, undefined, cat), max: r.max };
     case 'aucuneEspece': return { carriere: careerLabelFor({ career: r.carriere.id }, cat) };
     case 'noFocusSkill': return { qui: r.qui, vent: ventRefuse(r, cat) ?? '' };
     case 'offreAbsente': return r.action === null ? {} : { action: typeof r.action === 'string' ? r.action : refLabel('actions', r.action, undefined, cat) };
@@ -204,7 +210,8 @@ function trousDuRefus(r: RaisonDuRefus, cat: Catalogue): Parameters<typeof t>[1]
     case 'enCombat': return { effet: libelleEffet(r.effet) };
     case 'regleEteinte': return { regle: refLabel('reglesOptionnelles', r.regle, undefined, cat) };
     case 'leveeAuPlafond':
-    case 'poseurAbsent': return { faction: refLabel('factions', r.faction, undefined, cat) };
+    case 'poseurAbsent': case 'factionDejaPrise': case 'factionSansDepart': case 'factionSansEspece':
+      return { faction: refLabel('factions', r.faction, undefined, cat) };
     case 'statutTropBas': return { statut: libelleDuStatut(r.statut) };
     case 'siegeDUneAutreClasse': return { classes: r.classes.map((id) => refLabel('classes', { id }, undefined, cat)).join(', ') };
     case 'travailFini': return { travail: refLabel('massBattleTravaux', r.travail, undefined, cat) };
@@ -256,7 +263,7 @@ function trousDuRefus(r: RaisonDuRefus, cat: Catalogue): Parameters<typeof t>[1]
     case 'rangeeInconnue': case 'indiceInconnu': case 'jeuInconnu':
     case 'carriereInconnue': case 'especeInconnue': case 'enginInconnu': case 'vehiculeInconnu':
       return { id: r.id };
-    case 'equipeSansPoste': case 'leveeFactionInconnue': case 'leveeProfilInconnu': case 'leveeRythmeNonEntier': case 'leveePlafondNonEntier':
+    case 'equipeSansPoste': case 'leveeFactionInconnue': case 'leveeProfilInconnu': case 'leveeRythmeNonEntier': case 'leveePlafondNonEntier': case 'scenarioPoidsNonEntier':
     case 'reponseActiviteInconnue': case 'reponseProfilInconnu': case 'routeSansPlateau': case 'billetASuite':
     case 'plateauDeRouteAbsent': case 'routeSansRencontre': case 'sceneDeLieuAbsente': case 'sceneSansRencontre': case 'enceinteSansAssaut':
     case 'departProfilInconnu': case 'ambitionInconnue': case 'ambitionPersonnelle': case 'ambitionSansOrdres':

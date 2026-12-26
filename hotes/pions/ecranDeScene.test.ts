@@ -52,7 +52,7 @@ function aLEcran() {
   document.body.replaceChildren(racine);
   const clics: unknown[] = [];
   const etat = () => banc.getState() as never;
-  const ecran = monterLEcranDeScene(racine, dessinsDeLaPage(etat), { cliquer: (cible, id) => clics.push([cible, id]) });
+  const ecran = monterLEcranDeScene(racine, dessinsDeLaPage(etat), { cliquer: (cible, id) => clics.push([cible, id]), vie: new AbortController().signal });
   const montrer = (x: number, scene: Partial<VueDeLaGrandeScene['scene']> = {}, fenetre = false) => {
     const de = banc.getState().partyPos.x;
     banc.setState({ partyPos: { x, y: 5 } });

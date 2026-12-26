@@ -13,6 +13,7 @@ import { fermerLeCombat, ouvrirLeCombat } from './ecranDeCombat';
 import { cliquer, PLAQUE_DE_LA_FENETRE } from './ecranDeCombat.testkit';
 import { poserLEcranDeJsdom } from './ecranDeJsdom.testkit';
 import { poserLaPageDeLImmersion, suivreLesMontees } from './immersion.testkit';
+import { VIE_DE_LA_PAGE } from './page';
 
 const DESSINS: DessinsDeLHote = {
   icone: () => ({ trace: '' }), fond: () => '', paysage: () => '', portrait: () => '',
@@ -73,7 +74,7 @@ describe('les portes d’un combat en ville', () => {
   }, { timeout: 60_000, interval: 20 });
   async function ouvrir(depart: Pt, passant?: Pt) {
     const ouverte = combat(depart, passant);
-    ouvrirLeCombat(ecran, { partie: { ...ouverte, lignes: 0, jour: null }, recus: [ouverte.lancement], dessins: DESSINS, stockage: null, fin: () => {} });
+    ouvrirLeCombat(ecran, { vie: VIE_DE_LA_PAGE, partie: { ...ouverte, lignes: 0, jour: null }, recus: [ouverte.lancement], dessins: DESSINS, stockage: null, fin: () => {} });
     await vi.waitFor(() => expect(montees).toHaveLength(1), { timeout: 60_000, interval: 5 });
     await auTour();
     const etat = () => ouverte.partie.etat();

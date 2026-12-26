@@ -12167,19 +12167,94 @@
         "kind": "sequence",
         "etapes": [
           {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "target",
-              "ops": [
-                {
-                  "op": "beginPsych",
-                  "type": {
-                    "id": "peur"
-                  },
-                  "indice": 1
+            "kind": "si",
+            "condition": {
+              "kind": "slThreshold",
+              "op": ">=",
+              "value": 6,
+              "de": "option"
+            },
+            "alors": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "beginPsych",
+                    "type": {
+                      "id": "peur"
+                    },
+                    "indice": 4
+                  }
+                ]
+              }
+            },
+            "sinon": {
+              "kind": "si",
+              "condition": {
+                "kind": "slThreshold",
+                "op": ">=",
+                "value": 4,
+                "de": "option"
+              },
+              "alors": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "beginPsych",
+                      "type": {
+                        "id": "peur"
+                      },
+                      "indice": 3
+                    }
+                  ]
                 }
-              ]
+              },
+              "sinon": {
+                "kind": "si",
+                "condition": {
+                  "kind": "slThreshold",
+                  "op": ">=",
+                  "value": 2,
+                  "de": "option"
+                },
+                "alors": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "beginPsych",
+                        "type": {
+                          "id": "peur"
+                        },
+                        "indice": 2
+                      }
+                    ]
+                  }
+                },
+                "sinon": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "beginPsych",
+                        "type": {
+                          "id": "peur"
+                        },
+                        "indice": 1
+                      }
+                    ]
+                  }
+                }
+              }
             }
           },
           {

@@ -232,7 +232,11 @@ describe('l’IA par ce geste', () => {
   it('tireuse à l’Avantage supérieur, elle Brise par le choix de la cascade, puis agit', () => {
     const { H, E } = lutte('H');
     vif(E).weapons = [ARC]; poserLElan(vif(E), 3);
+    const fenetres: string[] = [];
+    const fin = banc.subscribe((s) => { if (etape('ouvertureDEmpoignade')) fenetres.push(s.pendingCascade!.title); });
     const { armees } = tourDeE(H, E);
+    fin();
+    expect(fenetres, 'aucune fenêtre de choix').toEqual([]);
     expect(armees, 'Brise, puis tire').toEqual(['grapple', 'arme']);
     expect(areGrappling(vif(H), vif(E))).toBe(false);
   });

@@ -113,7 +113,6 @@ import {
   type LigneDuJournal,
   type LumiereDeLaScene,
   type ProjectDoc,
-  type Intention,
   type Partie,
   type Programme,
   type ResultatDeLAppel,
@@ -156,7 +155,7 @@ import {
   type PartieAuGroupe,
 } from '../../../src/hote/partie';
 import { nouvelEntete, ouvrirLaPartie } from '../../../src/hote/partieDeTest';
-import { envoyerLIntention } from '../../../src/hote/geste';
+import { envoyerLIntention, jouerLIntentionRecue } from '../../../src/hote/geste';
 import {
   casesAtteignables,
   casesDesCiblesDe,
@@ -891,6 +890,12 @@ const enFile = (partie: Partie, verser: (resultat: ResultatDeLAppel) => Resultat
   renvoyerLesHeros: (ids, portee) => verser(partie.renvoyerLesHeros(ids, portee)),
   remettreLesDotations: (remises) => verser(partie.remettreLesDotations(remises)),
   rendreLaRencontre: (rapport) => verser(partie.rendreLaRencontre(rapport)),
+  envoyerLaBande: (compagnie) => {
+    const envoi = partie.envoyerLaBande(compagnie);
+    verser(envoi);
+    return envoi;
+  },
+  rendreLaBande: (save) => verser(partie.rendreLaBande(save)),
   reprendre: (jeton) => verser(partie.reprendre(jeton)),
   abonner: partie.abonner,
   relever: () => verser(partie.relever()),
@@ -1264,7 +1269,7 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
    *  (`pointDeRepriseAGarder`). */
   const garderLePointDeReprise = (o: Tenue): void => {
     const etat = o.partie.etat();
-    if (pointDeRepriseAGarder(etat, etat.net.mySeat)) sauver(o, AUTO_SLOT);
+    if (pointDeRepriseAGarder(etat)) sauver(o, AUTO_SLOT);
   };
 
   /** Les avis de `o`, vidés, en lignes `avis/<n>` à la suite des précédentes. */
@@ -1513,7 +1518,7 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
       const e = entreeDe('sauvegarder', json, ['sauvegarder']);
       valider(SAVE_SLOTS.includes(e.sauvegarder as SaveSlot), `sauvegarder : sauvegarder, un emplacement manuel (${SAVE_SLOTS.join(', ')})`);
       const etat = o.partie.etat();
-      const refus = refusDeSauvegarde(etat, etat.net.mySeat);
+      const refus = refusDeSauvegarde(etat);
       if (refus) throw new ErreurDeGeste('regle', t(MESSAGE_DU_REFUS[refus]));
       if (!sauver(o, e.sauvegarder as SaveSlot)) throw new ErreurDeGeste('regle', t('store.saveKo'));
       return { zones: zonesDesSauvegardes(stockage, contenu, etat) };
@@ -2096,7 +2101,7 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
         const enCours: OuvertureDuSalon = { enCours: 'heberger' };
         poserLOuverture(enCours);
         void leSalon.heberger(
-          o.partie.etat, (action, args, siege) => humanizeRefus(o.partie.envoyer({ type: action, args, siege } as Intention).refus ?? null, o.partie.etat().catalogue) ?? undefined, geste.nom,
+          o.partie.etat, (action, args, siege) => jouerLIntentionRecue(o.partie, action, args, siege), geste.nom,
           aviserA(o),
         ).then((issue) => {
           if (ouverture === enCours) poserLOuverture(issue === null ? null : { echec: issue });

@@ -64,6 +64,9 @@ const RETEST_DE_HAINE = opPsy.pose('haine', { cible: ciblePsy.groupe('elfe'), ac
 
 const maladie = (minutesLeft: number) => ({ id: 'infection-mineure', symptoms: [], phase: 'active' as const, minutesLeft, durationMinutes: 10 * MINUTES_PER_DAY });
 
+/** La Peur de `src`, telle que la pose le Test de fin de Round (`poserLesPeurs`). LDB 21 l.25 */
+const PEUR_SOURCEE = opPsy.pose('peur', { sourceId: 'src' });
+
 /** Les fiches de la matrice, chacune posée par la couture de son fait (États par `poserLEtat`, Trait
  *  accordé par l'op `grantTrait`), le reste par les champs de fiche que la partie porte. */
 const FICHES: Record<string, () => Combatant> = {
@@ -72,7 +75,7 @@ const FICHES: Record<string, () => Combatant> = {
   peureux: () => ({ ...FICHES.vierge(), psychTraits: [{ type: 'peur' }] }),
   deuxHaines: () => ({ ...FICHES.vierge(), psychTraits: [{ type: 'haine', cible: ciblePsy.groupe('nain') }, { type: 'haine', cible: ciblePsy.groupe('elfe') }] }),
   haineux: () => ({ ...FICHES.vierge(), psychTraits: [{ type: 'haine' }] }),
-  enPeur: () => ({ ...FICHES.vierge(), psychState: [{ type: 'peur' }] }),
+  enPeur: () => ({ ...FICHES.vierge(), psychState: [{ type: 'peur', sourceId: 'src' }] }),
   enHaine: () => ({ ...FICHES.vierge(), psychState: [{ type: 'haine', cible: ciblePsy.groupe('elfe'), active: true }] }),
   haineFinie: () => ({ ...FICHES.vierge(), psychState: [{ type: 'haine', cible: ciblePsy.groupe('elfe'), active: false }] }),
   enFrenesie: () => { const c = FICHES.vierge(); applyOps(c, [opPsy.pose('frenesie')], ctx()); return c; },
@@ -102,7 +105,7 @@ const OPS: GameOp[] = [
   { op: 'cureDisease' }, { op: 'reduceDiseaseDays', days: 1 }, { op: 'reduceDiseaseDays', days: 1, oncePerDisease: true }, { op: 'reduceDiseaseDays', days: 0 },
   { op: 'cureCriticalWound' },
   { op: 'heal', amount: 2 }, { op: 'aideMedicale' }, { op: 'preventInfection' },
-  opPsy.pose('haine', { cible: ciblePsy.groupe('elfe') }), opPsy.pose('haine', { cible: ciblePsy.groupe('nain') }), opPsy.pose('frenesie'), opPsy.pose('peur'),
+  opPsy.pose('haine', { cible: ciblePsy.groupe('elfe') }), opPsy.pose('haine', { cible: ciblePsy.groupe('nain') }), opPsy.pose('frenesie'), PEUR_SOURCEE,
   RETEST_DE_HAINE, opPsy.pose('haine', { cible: ciblePsy.groupe('elfe'), active: false, fromTest: true }),
   PRENDRE_LA_FORME, QUITTER_LA_FORME,
 ];
@@ -115,7 +118,7 @@ describe('opSansObjet rend la raison typée, op par op', () => {
     ['vierge', { op: 'removeTrait', trait: { id: 'amphibie' } }, { op: 'removeTrait', trait: { id: 'amphibie' } }],
     ['vierge', { op: 'endPsych', type: { id: 'peur' } }, { op: 'endPsych', psych: 'peur' }],
     ['vierge', { op: 'endPsych', instance: 'courante' }, { op: 'endPsych' }],
-    ['enFrenesie', opPsy.pose('peur'), { op: 'beginPsych', psych: 'peur', immunisePar: 'frenesie' }],
+    ['enFrenesie', PEUR_SOURCEE, { op: 'beginPsych', psych: 'peur', immunisePar: 'frenesie' }],
     ['enHaine', opPsy.pose('haine', { cible: ciblePsy.groupe('elfe') }), { op: 'beginPsych', psych: 'haine' }],
     ['enForme', PRENDRE_LA_FORME, { op: 'transform' }],
     ['vierge', QUITTER_LA_FORME, { op: 'endTransform' }],

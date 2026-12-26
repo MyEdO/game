@@ -43,6 +43,7 @@ import {
   LOCALISATIONS_DE_COUP,
   locationLabel,
   membreParId,
+  meneurDuMonde,
   metierDeLaPersonne,
   modeleDe,
   niveauSuivant,
@@ -61,6 +62,7 @@ import {
   possessionsEnVue,
   rangeSpecLabel,
   refKey,
+  refusDeDesignerLeMeneur,
   refusDeSupprimerSet,
   humanizeOp,
   isVehicle,
@@ -493,8 +495,8 @@ function donDePx(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuPorteur): E
 
 /** Le porteur de la fiche, la tête de son statbloc : son nom ; son espèce, tue quand son nom ou sa carrière
  *  dit déjà la créature qu'elle nomme (`refChar`), et sa carrière (`voletDeLaCarriere`), chacune en puce qui s'ouvre au volet (`ouvrir`) ; sa Conscience professionnelle, pour le MJ ; ses Blessures en jauge ; ses réserves de Points (`reservesDuPorteur`) ;
- *  sa bourse s'il est un héros du groupe, ses PX s'il les dépense (`achats`) ; chacun de ses États, chaque garde qu'un dieu pose sur ses gestes, puis chacune
- *  de ses jauges, en puce qui s'ouvre au volet, puis chacun des effets dont il peut se remettre (`gestesDeRachat`), son
+ *  sa bourse s'il est un héros du groupe, ses PX s'il les dépense (`achats`) ; chacun de ses États, chaque garde qu'un dieu pose sur ses gestes, ce qu'il porte jusqu'à la fin de l'aventure
+ *  (`FicheDuPorteur.aventure`), puis chacune de ses jauges, en puce qui s'ouvre au volet, puis chacun des effets dont il peut se remettre (`gestesDeRachat`), son
  *  geste au volet ; le bouton qui ouvre le Compendium sur la créature du bestiaire qu'il désigne ; les PX que
  *  son propriétaire lui donne (`donDePx`). */
 function teteDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuPorteur, achats: AchatsDuHeros | null, ouvrir: Ouvrir): Entite {
@@ -517,6 +519,12 @@ function teteDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuPorte
         const p = terme(puce(`garde/${i}`, g.libelle, g.dieu, g.detail), g, cat);
         return ouvrir({ ...p, ...(p.apercu ? { apercu: { ...p.apercu, texte: g.detail } } : {}) }, () => voletDuTerme(p.id, g, ICONE_DE_REGLE, cat, { sous: g.dieu, texte: g.detail }));
       }),
+      ...f.aventure.map((x, i) => {
+        const duree = t('ecran.fiche.aventure');
+        const valeur = [x.cible, nombre(x.fois)].filter((v) => v !== null).join(' ') || null;
+        return ouvrir(terme(puce(`aventure/${i}`, x.libelle, valeur, duree), x, cat),
+          () => voletDuTerme(`aventure/${i}`, x, ICONE_DE_REGLE, cat, { sous: duree, faits: x.cible === null ? [] : [[t('ecran.fiche.contre'), x.cible]] }));
+      }),
       ...f.jauges.map((j) => {
         const r = renvoyable('jauges', j.id, j.libelle, cat);
         return ouvrir(terme(puce(`jauge/${j.id}`, j.libelle, String(j.score), j.palier), r, cat), () => voletDuTerme(`jauge/${j.id}`, r, ICONE_DE_REGLE, cat, { parts: j.effets.map((op, k) => ligne(`effet/${k}`, humanizeOp(op, cat))) }));
@@ -529,8 +537,27 @@ function teteDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuPorte
       }),
       ...(f.profil === null ? [] : boutonDuRenvoi(f.profil)),
       ...(achats ? donDePx(etat, f) : []),
+      ...placeDansLaBande(etat, f.id),
     ],
   };
+}
+
+/** Ce que la bande décide entre deux batailles du tour de campagne pour son membre vivant `id` : qu'il la mène
+ *  (`designerLeMeneur`), et son rang au départ de la prochaine (`affecterAuRang`) ; vide pour tout autre porteur.
+ *  MyEdO/game#7160 */
+function placeDansLaBande(etat: Jeu & Partial<CatalogueDeLaPartie>, id: string): Element[] {
+  const h = etat.party.find((x) => x.id === id && !x.dead);
+  if (!h || !etat.tourDeCampagne || etat.battle) return [];
+  const mene = meneurDuMonde(etat) === h;
+  return [
+    {
+      ...boutonDeGeste('mener', t(mene ? 'exploration.mene' : 'exploration.mener'), { verbe: NOM_DE_VERBE.designerLeMeneur, args: [id] },
+        humanizeRefus(refusDeDesignerLeMeneur(etat, id), catalogueDu(etat)), mene),
+      detail: t('exploration.mener.detail'),
+    },
+    choix('rang', t('formation.rang'), (['devant', 'derriere'] as const).map((rang) =>
+      boutonDeGeste(`rang/${rang}`, t(`formation.${rang}`), { verbe: NOM_DE_VERBE.affecterAuRang, args: [id, rang] }, null, rang === (h.rangDeCombat ?? 'devant')))),
+  ];
 }
 
 /** Les colonnes du profil de `f`, chacune son id, son abréviation, sa valeur, son nom et sa règle au Compendium, et sa

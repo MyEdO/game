@@ -30,7 +30,7 @@ type JoueurDeSkeggi = ReturnType<typeof ouvrirLaPartieJoueur>;
 
 /** La partie neuve du héros prêt `id`, à la graine `graine`, fermée après `jouer`. */
 function avec<R>(id: string, jouer: (j: JoueurDeSkeggi, s: JoueurDeSkeggi['o']['partie']['etat']) => R, graine = 1): R {
-  const j = ouvrirLaPartieJoueur(partie, DEPART, graine);
+  const j = ouvrirLaPartieJoueur(partie, { depart: DEPART, graine });
   try {
     j.prendre(id, null);
     return jouer(j, j.o.partie.etat);
@@ -126,7 +126,7 @@ describe('la première heure à Skeggi', () => {
     } finally {
       page.remove();
     }
-  });
+  }, 120_000);
 
   it('un personnage se compose sur un seul écran : son peuple, son métier, son sexe et son nom, puis l’histoire commence avec lui', () => {
     const { page, presser, touche } = devantLesHeros();

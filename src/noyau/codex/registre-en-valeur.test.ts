@@ -90,10 +90,10 @@ describe('registre du Codex sous le couple bibliothèque et catalogue', () => {
     const idFouille = 'restes-d-expedition';
     const bibliotheque = bibliothequeDeTest('Calibrage');
     const catalogueDesSites = (site: string, fouille: string, sides: number) => catalogueDeTest({
-      'sites.json': {
+      'sites.json': [{
         id: 'table-temoin', type: 'sites', label: 'Sites témoins', die: { n: 1, sides },
         entries: [{ id: idSite, label: site, min: 1, max: sides, fouilles: [idFouille] }],
-      },
+      }],
       'activities.json': [{
         id: idFouille, label: fouille, type: 'activities', icon: 'interface/rechercher', contexts: [],
         source: { book: 'lustria', page: 208 },
@@ -107,7 +107,7 @@ describe('registre du Codex sous le couple bibliothèque et catalogue', () => {
       [b, 'Site B', 'Fouille B', '1d100 01–00'],
       [a, 'Site A', 'Fouille A', '1d10 1–10'],
     ] as const) {
-      expect(codexLookupById('citesTemples', idSite, bibliotheque, catalogue)).toMatchObject({
+      expect(codexLookupById('rangeesDeSite', idSite, bibliotheque, catalogue)).toMatchObject({
         id: idSite, label, sub,
         sections: [{ layout: 'chips', rows: [{ t: 'ref', category: 'activities', id: idFouille, label: fouille, show: fouille }] }],
       });

@@ -64,7 +64,7 @@ interface Frappe {
 function premiereFrappe({ roll, cible: over = {}, pieces = [], arme = epee, retenu = false, tenu = false, resoudre, opsDuHeros = [] }: Frappe) {
   const heros = mk('heros', 'bretteur', { weapons: [arme, dague], talents: [{ talentId: 'maniement-de-deux-armes', times: 1 }] } as never); // LDB 10 l.767-773
   applyOps(heros, opsDuHeros, { auteurId: null, idNeuf: idsDeTest });
-  const cible = mk('ennemi', 'cible', { pos: { x: 1, y: 0 }, ...over } as never);
+  const cible = mk('ennemi', 'cible', { pos: { x: 1, y: 0 }, conditions: [{ id: 'surpris' }], ...over } as never); // LDB 16 l.135
   const voisin = mk('ennemi', 'voisin', { pos: { x: 0, y: 1 } } as never); // LDB 10 l.773
   if (pieces.length) { cible.items = structuredClone(pieces); recomputeLoadout(cible); }
   const battle = {
@@ -80,7 +80,7 @@ function premiereFrappe({ roll, cible: over = {}, pieces = [], arme = epee, rete
   const result = resoudre
     ? resoudre(heros, cible, arme)
     : rederivePassiveAttack(heros, cible, arme, { roll, target: 90, success: true, sl: 3, isDouble: roll % 11 === 0 } as never, 'melee', {}, 'corps', retenu);
-  banc.setState({ pendingAttack: { attackerId: heros.id, targetId: cible.id, location: 'corps', dualMode: true, result } as never });
+  banc.setState({ pendingAttack: { attackerId: heros.id, targetId: cible.id, location: 'corps', dualMode: true, withhold: retenu, result } as never });
   banc.getState().jetValider('attaque');
   if (!tenu) tirerLesLocalisations(banc.getState);
   return result;
@@ -128,6 +128,13 @@ describe('la 2ᵉ frappe après un Coup Critique prend un d100 du tableau, jamai
   it('coup retenu, 33 : le double ne fait pas de Coup Critique, la 2ᵉ frappe vaut le jet inversé (LDB 18 l.30)', () => {
     const res = premiereFrappe({ roll: 33, retenu: true });
     expect(res.critical).toBe(false);
+    expect(jet()).toBe(33);
+  });
+
+  /** MUTATION : `withhold: pa.withhold` ôté de la fenêtre de défense (`openDefenseWindow`, `noyau/combatFlow.ts`) — rouge. */
+  it('coup retenu, 33, la cible se défend : il reste retenu, la 2ᵉ frappe vaut le jet inversé (LDB 18 l.30)', () => {
+    premiereFrappe({ roll: 33, retenu: true, cible: { conditions: [] } });
+    for (let i = 0; i < 20 && !banc.getState().pendingDualStrike; i++) avanceEtapeCascade(banc.getState);
     expect(jet()).toBe(33);
   });
 

@@ -56,7 +56,7 @@ export const greverLePremierObjet = (c: CompagnieSauvee, depuis: number): Compag
   ...c, reserve: c.reserve.map((m, k) => (k ? m : { ...m, heros: { ...m.heros, items: m.heros.items!.map((i, j) => (j ? i : { ...i, grief: griefDeLOr(depuis) })) } })),
 });
 
-/** La partie de Skeggi où le groupe d'un héros recruté (`recruterLeHeros`) se tient à la tour d'Eriksson avec les
+/** La partie de Skeggi où le groupe d'un héros recruté (`recruterLeHeros`), entré dans sa campagne, se tient à la tour d'Eriksson avec les
  *  Défricheurs de la Baie, qui portent l'or de Pahuax. */
 export function leGroupeALaTour(): Ouverte {
   const x = partie.ouvrir(1);
@@ -67,6 +67,9 @@ export function leGroupeALaTour(): Ouverte {
   const brouillon = x.partie.leverLeBrouillon(withCareer(withSpecies(depart, espece.id), carriere), 'presentation');
   if ('refus' in brouillon) throw new Error(humanizeRefus(brouillon.refus, cat));
   x.partie.envoyer({ type: 'recruterLeHeros', args: [{ brouillon }] } as never);
+  const { worldMap, campaignDoc } = x.partie.etat();
+  const { scene: { id: entree } } = worldMap!.places.find((l) => l.id === 'tour-d-eriksson')!;
+  x.partie.entrer({ scene: campaignDoc!.scenes.find((d) => d.id === entree)! });
   return rechargerAvec(x, (data) => {
     const tour = { lieu: idDeLieuSchema.parse('tour-d-eriksson') };
     const autre = deLaFaction(data, 'defricheurs-de-la-baie').id;

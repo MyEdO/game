@@ -203,7 +203,8 @@ describe('#4804 — la bête-compagnon entre en rencontre comme membre du groupe
   });
 
   it('tous les héros hors de combat, le chien debout : défaite, au constat comme à la clôture de la fin de combat', () => {
-    for (const constat of [checkBattleOver, finishCombatEnd]) {
+    const cloture = (get: typeof banc.getState, set: typeof banc.setState) => finishCombatEnd(get, set, 'defaite');
+    for (const constat of [checkBattleOver, cloture]) {
       const { hero, chienUid } = ratierEnRencontre();
       const battle = banc.getState().battle!;
       expect(inBattleId(battle, chienUid)!.dead, 'prémisse : le chien vit').toBeFalsy();
@@ -219,7 +220,7 @@ describe('#4804 — la bête-compagnon entre en rencontre comme membre du groupe
     const battle = banc.getState().battle!;
     const chien = inBattleId(battle, chienUid)!;
     const rect = { x: chien.pos!.x, y: chien.pos!.y, w: 1, h: 1 };
-    banc.setState({ battle: { ...battle, victoryCondition: { type: 'reachZone', rect } } });
+    banc.setState({ battle: { ...battle, victoryCondition: { type: 'reachZone', arrivees: [{ camp: 'groupe', rect, nombre: 1 }] } } });
     expect(checkBattleOver(banc.getState, banc.setState), 'le chien dans la zone').toBe(false);
     const b = banc.getState().battle!;
     inBattleId(b, hero.id)!.pos = { x: rect.x, y: rect.y };

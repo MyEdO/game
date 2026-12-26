@@ -31,6 +31,7 @@ import {
 import { t } from '../../src/i18n';
 import { TETE } from './plateau';
 import { partieDuScenario, type Variante } from './partie.testkit';
+import { VIE_DE_LA_PAGE } from './page';
 
 /** Les dessins de l'hôte de test : aucun tracé, un portrait par id. */
 const DESSINS: DessinsDeLHote = {
@@ -50,7 +51,7 @@ function ouvrir(cadence: Entete['cadence'], graine = 3, variante: Variante = {},
   const garder = (rs: MutationRecord[]) => rs.forEach((r) => ajoutes.push(...r.addedNodes));
   const observateur = new MutationObserver(garder);
   observateur.observe(ecran, { childList: true, subtree: true });
-  ouvrirLeCombat(ecran, { partie: { ...ouverte, lignes: 0, jour: null }, recus: [ouverte.lancement], dessins: DESSINS, stockage: null, fin: (c) => { close = c; } });
+  ouvrirLeCombat(ecran, { vie: VIE_DE_LA_PAGE, partie: { ...ouverte, lignes: 0, jour: null }, recus: [ouverte.lancement], dessins: DESSINS, stockage: null, fin: (c) => { close = c; } });
   const racine = ecran.firstElementChild as HTMLElement;
   const poses = (classe: string) => {
     garder(observateur.takeRecords());
@@ -180,7 +181,7 @@ describe('la rencontre ouverte de « La salle et le réduit » jouée dans l’�
     const demande = () => ecran.querySelector('.dialogues [role="dialog"]');
     const presser = (sel: string) => cliquer(ecran.querySelector(sel)!);
     try {
-      ouvrirLeCombat(ecran, { partie: { ...ouverte, lignes: 0, jour: null }, recus: [ouverte.lancement], dessins: DESSINS, stockage: null, fin, quitter });
+      ouvrirLeCombat(ecran, { vie: VIE_DE_LA_PAGE, partie: { ...ouverte, lignes: 0, jour: null }, recus: [ouverte.lancement], dessins: DESSINS, stockage: null, fin, quitter });
       vi.runAllTimers();
       presser('.combat-tete [data-geste="menu"]');
       expect(entree()!.textContent).toContain(t('ecran.combat.quitter'));
@@ -506,7 +507,7 @@ describe('la rencontre ouverte de « La salle et le réduit » jouée dans l’�
     const ecran = document.createElement('div');
     document.body.replaceChildren(ecran);
     try {
-      ouvrirLeCombat(ecran, { partie: { ...ouverte, lignes: 0, jour: null }, recus: [], dessins: DESSINS, stockage: null, fin: () => {} });
+      ouvrirLeCombat(ecran, { vie: VIE_DE_LA_PAGE, partie: { ...ouverte, lignes: 0, jour: null }, recus: [], dessins: DESSINS, stockage: null, fin: () => {} });
       vi.runAllTimers();
       const racine = ecran.firstElementChild as HTMLElement;
       const combattants = ouverte.partie.etat().battle!.combatants.filter((c) => c.pos).length;
@@ -525,7 +526,7 @@ describe('la rencontre ouverte de « La salle et le réduit » jouée dans l’�
     let recus = 0;
     for (const type of ['click', 'change']) page.addEventListener(type, () => recus++);
     try {
-      ouvrirLeCombat(ecran, { partie: { ...ouverte, lignes: 0, jour: null }, recus: [ouverte.lancement], dessins: DESSINS, stockage: null, fin: () => {} });
+      ouvrirLeCombat(ecran, { vie: VIE_DE_LA_PAGE, partie: { ...ouverte, lignes: 0, jour: null }, recus: [ouverte.lancement], dessins: DESSINS, stockage: null, fin: () => {} });
       vi.runAllTimers();
       const racine = ecran.firstElementChild as HTMLElement;
       expect(racine.querySelector('[data-id^="preference/"]')).toBeNull();

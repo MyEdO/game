@@ -216,7 +216,7 @@ function recueil(o: PartieDeLHote, ecouter?: (r: ResultatDeLAppel) => void) {
 }
 
 /** Le premier refus de `resultats`, rédigé sous le catalogue de la partie de `o` ; `null` sans refus. #6853 */
-export const refusDesResultats = (o: PartieDeLHote, resultats: readonly ResultatDeLAppel[]): string | null =>
+export const refusDesResultats = (o: Pick<PartieDeLHote, 'partie'>, resultats: readonly ResultatDeLAppel[]): string | null =>
   humanizeRefus(resultats.find((r) => r.refus)?.refus ?? null, o.partie.etat().catalogue);
 
 /** La fenêtre qui tient la main sur la création en cours du siège n'attend-elle que son dé : une étape à dé ou à table,

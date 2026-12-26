@@ -11,6 +11,7 @@ import { initialNet, type BattleState } from './etat';
 import { openAttackCascade } from './combatFlow';
 import { seedBattleRng } from './battleRng';
 import { fenetreDeDefense } from './fenetreDeDefense';
+import { fenetreADessiner } from '../hote/gestes';
 import { testScene } from '../scenes/test-fixture';
 import { itemFromTrappingById, weaponFromItem } from '../engine/items';
 import type { Combatant, Weapon } from '../engine/types';
@@ -61,7 +62,8 @@ describe('fenêtre de Défense — Porte-Bouclier (AA 13 l.84)', () => {
     ouvrirLaDefense(2);
     const f = fenetreDeDefense(g())!;
     expect(f.porteBouclier, 'la parade au bouclier ouvre la réaction').not.toBeNull();
-    expect(f.porteBouclier!.libelle).toBe('Porte-bouclier (2 Av.)');
+    const geste = fenetreADessiner(g())!.gestes.find((x) => x.cle === 'jetRegler@defense#porteBouclier')!;
+    expect([f.porteBouclier!.libelle, geste.libelle], 'l’écran dit le coût').toEqual(['Porte-bouclier (2 Av.)', 'Porte-bouclier (2 Av.)']);
     expect(refus()).toEqual({ null: null, degats: null, repousser: null });
   });
 

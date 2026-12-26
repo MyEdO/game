@@ -9,7 +9,9 @@ import { describe, it, expect } from 'vitest';
 import { capterLesEntrees, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { catalogueAvec, sourceDuCoeur } from '../data/catalogueAvec.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
-import { withBourseMoney } from '../engine/bourse';
+import { bourseOf, withBourseMoney } from '../engine/bourse';
+import { toBrass } from '../engine/money';
+import { placeDuHeros } from './compagnies';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { entreeDeFait } from '../engine/faits';
 import { nomDe } from '../engine/nom';
@@ -18,7 +20,7 @@ import { RULE_REF } from '../engine/ruleRefs';
 import { redigerLEntree } from '../hote/journal';
 import { t } from '../i18n';
 import { outiller, tirerSansEffet, pratiquer, ouvrageDe } from './interlude.testkit';
-import { draineCascade, tomberLesDes } from './cascade.testkit';
+import { avanceEtapeCascade, draineCascade, tomberLesDes } from './cascade.testkit';
 import { jouerLOpDIntermede } from './opsDIntermede';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import type { Combatant } from '../engine/types';
@@ -60,12 +62,12 @@ const CATALOGUE = catalogueAvec(AJOUTS as never);
 const sur = (h: Combatant) => ({ cible: h.id, camp: 'groupe' } as const);
 
 /** Le banc d'un interlude d'une semaine ouvert, son tirage posé sans effet, sur le héros de la carrière de fixture, 10 CO
- *  en bourse, ses Activités et ses modificateurs de période remis à zéro. */
-function interlude(): { banc: Banc; h: Combatant } {
+ *  en bourse, et les `compagnons` engagés avec lui, ses Activités et ses modificateurs de période remis à zéro. */
+function interlude(compagnons: Combatant[] = []): { banc: Banc; h: Combatant } {
   const h0 = withBourseMoney(combattantDeTest({
     id: 'h1', label: 'Hardi', kind: 'heros', career: CARRIERE, careerLevel: 1, skills: [{ id: 'metier', spec: 'forgeron', characteristic: 'dexterite', advances: 10 }, { id: 'ragot', characteristic: 'sociabilite', advances: 0 }],
   }), { gold: 10, silver: 0, brass: 0 }, idsDeTest);
-  const banc = ouvrirLeBanc({ catalogue: CATALOGUE, graine: 7, desFixes: false, etat: { party: [outiller(h0)], screen: 'interlude' } });
+  const banc = ouvrirLeBanc({ catalogue: CATALOGUE, graine: 7, desFixes: false, etat: { party: [outiller(h0), ...compagnons], screen: 'interlude' } });
   banc.actions.ouvrirLInterlude(1);
   tirerSansEffet(banc.getState);
   const itl = banc.getState().interlude!;
@@ -112,6 +114,42 @@ describe('C16 — un dépôt posé : l’argent débité, puis le dépôt du mon
       entreeDeFait(h, { genre: 'depot', ...sur(h), depot: 'planque', montant: 1100, valeur: 1 }, src),
     ]);
     expect(redigerLEntree(journal[0]!)).toBe(t('if.eventBankPct', { pct: 10, event: t('if.eventGeneric') }));
+  });
+});
+
+describe('#7101 — le dépôt d’un héros passé en réserve lui revient (LDB 23 l.168-172)', () => {
+  /** Hardi planque 1000 sous, puis passe à la réserve, son compagnon resté engagé. */
+  function planqueDUnReserviste(): Banc {
+    const { banc, h } = interlude([combattantDeTest({ id: 'h2', label: 'Compagnon', kind: 'heros' })]);
+    banc.actions.deposerALaBanque(h.id, 'planque', 1000);
+    banc.getState().mettreEnReserve(h.id);
+    return banc;
+  }
+  /** Retire la seule planque, son d100 posé à `de` ; rend la place du déposant, ce que gagne sa bourse et ce qui reste en banque. */
+  function retirer(banc: Banc, de: number): [string | undefined, number, number] {
+    const deposant = () => placeDuHeros(banc.getState(), 'h1')!;
+    const avant = toBrass(bourseOf(deposant().heros));
+    banc.actions.retirerDeLaBanque(banc.getState().bank[0]!.uid);
+    avanceEtapeCascade(banc.getState, () => de);
+    return [deposant().ou, toBrass(bourseOf(deposant().heros)) - avant, banc.getState().bank.length];
+  }
+
+  /** MUTATION : `herosDeLInterlude(get()).find` au lieu de `membreParId` dans `solderLeDepot` (`noyau/interludeFlow.ts`) — rouge. */
+  it('passé en réserve pendant l’interlude : sa planque entière va à sa bourse, que la clôture ne lui rendrait pas', () => {
+    expect(retirer(planqueDUnReserviste(), 100)).toEqual(['reserve', 1000, 0]);
+  });
+
+  it('à l’interlude suivant, dont il n’est pas : rendue de même, ou perdue sur son dé', () => {
+    const suivant = () => {
+      const banc = planqueDUnReserviste();
+      banc.actions.fenetreValider('interlude');
+      draineCascade(banc.getState);
+      banc.actions.ouvrirLInterlude(1);
+      tirerSansEffet(banc.getState);
+      expect(Object.keys(banc.getState().interlude!.perHero), 'témoin : le réserviste n’en est pas').toEqual(['h2']);
+      return banc;
+    };
+    expect([retirer(suivant(), 100), retirer(suivant(), 1)]).toEqual([['reserve', 1000, 0], ['reserve', 0, 0]]);
   });
 });
 

@@ -77,7 +77,7 @@ const estUnePorte = (p: VueDeLaGrandeScene['scene']['porteurs'][number]): boolea
 /** Le verbe qu'un clic du champ joue, sur une case ou sur une chose. */
 export type ClicDeScene = (cible: { x: number; y: number; z: number }, id?: string) => void;
 
-export function monterLEcranDeScene(racine: HTMLElement, dessins: DessinsDeLHote, { cliquer }: { cliquer: ClicDeScene }) {
+export function monterLEcranDeScene(racine: HTMLElement, dessins: DessinsDeLHote, { cliquer, vie }: { cliquer: ClicDeScene; vie: AbortSignal }) {
   racine.className = 'grande-scene noms';
   racine.hidden = true;
   const boite = (classe: string) => Object.assign(document.createElement('div'), { className: classe });
@@ -107,7 +107,7 @@ export function monterLEcranDeScene(racine: HTMLElement, dessins: DessinsDeLHote
   let auDoigt = false;
   // Le sol dont l'image est posée, ou se peint.
   let peint: SolDuCombat | null = null;
-  addEventListener('pointerdown', (ev) => { auDoigt = ev.pointerType === 'touch'; }, true);
+  addEventListener('pointerdown', (ev) => { auDoigt = ev.pointerType === 'touch'; }, { capture: true, signal: vie });
   // La taille de l'écran, l'unité de ses cotes et la largeur de chaque sortie : relues quand l'un d'eux change, jamais pendant la marche.
   let taille = { l: 0, h: 0, u: 0 };
   const mesurer = () => {
@@ -271,7 +271,7 @@ export function monterLEcranDeScene(racine: HTMLElement, dessins: DessinsDeLHote
     poser(0);
     image = requestAnimationFrame(avancer);
   };
-  addEventListener('resize', () => { if (!racine.hidden) recadrer(); });
+  addEventListener('resize', () => { if (!racine.hidden) recadrer(); }, { signal: vie });
   addEventListener('keydown', (e) => {
     if (marche?.attendue && !racine.hidden) return void (e.preventDefault(), marche.finir());
     if (racine.hidden || e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || (e.target as Element | null)?.closest?.(`input, textarea, select, dialog, .pause${e.key !== 'Escape' && racine.matches('.en-fond, .sous-fenetre') ? ', .vue' : ''}`)) return;
@@ -285,7 +285,7 @@ export function monterLEcranDeScene(racine: HTMLElement, dessins: DessinsDeLHote
     if (!bouton || bouton.closest('[aria-disabled="true"], :disabled')) return;
     e.preventDefault();
     bouton.click();
-  });
+  }, { signal: vie });
   /** Le point du plateau sous le point (x, y) de l'écran. */
   const auPlateau = (x: number, y: number): [number, number] => {
     const k = zoom(), r = racine.getBoundingClientRect(), vu = surLaCarte(regard);

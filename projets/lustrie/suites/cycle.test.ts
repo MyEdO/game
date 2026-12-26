@@ -25,7 +25,6 @@ import { coucherUnMarcheur } from '../../../src/noyau/marcheurTombe.testkit';
 import { immobilises, pilote, premierePartie } from '../pilote.testkit';
 import { ouvrir, ouvrirLInterlude } from '../partie';
 import { jouerLeCombat } from '../../../src/hote/combat';
-import { choisirSansJoueur } from '../../../src/hote/rencontre';
 
 it('sans « Argent à gaspiller », n’annonce aucune perte et la clôture ne retire de la bourse que les jours de repos payés, sans que personne ait faim (LDB 57 l.36 ; MyEdO/game#7129)', () => {
   const o = ouvrir(9);
@@ -311,7 +310,7 @@ it.each([
     if (jouee.partie.etat().prochainId !== id) throw new Error('Lire les gestes du cycle forge un id.');
     const entree = combat?.jouer();
     return !!entree && 'issue' in entree && !!jouee.partie.etat().battle
-      && jouerLeCombat(jouee, [entree], { choisir: choisirSansJoueur }).issue === issue;
+      && jouerLeCombat(jouee, [entree]).issue === issue;
   }
   const { o } = premierePartie(affronteLeMaitre);
   const etat = o.partie.etat;
