@@ -1,5 +1,5 @@
 /**
- * Le fil d'une page tient sa donnée sans ses longs textes ni ses dessins, que `complements.mjs` a sortis du paquet : chacun
+ * Le fil d'une page tient sa donnée sans ses longs textes, ses dessins ni le corps de sa campagne, que `complements.mjs` a sortis du paquet : chacun
  * se lit à sa place comme s'il y était. Le complément se télécharge en fond une fois la page montée ; une lecture qui le
  * devance le demande sur-le-champ, le noyau restant synchrone. #7810
  */
