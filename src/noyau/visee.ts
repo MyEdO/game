@@ -7,7 +7,11 @@ import { ESQUIVE } from '../engine/combat';
 import { peutPrendrePourCible } from '../engine/conditions';
 import { walkFlow, type Flow } from '../engine/flowCore';
 import { valeurSansTirage } from '../engine/formule';
-import { gestesDesEffets, type GesteOffertPorte } from '../engine/gesteOffert';
+import {
+  gestesDesEffets,
+  type GesteOffertPorte,
+  dejaInspecte,
+} from '../engine/gesteOffert';
 import { shipOfCrew } from './monde/shipPostes';
 import type { JetDeTest } from '../engine/tests';
 import type { Combatant } from '../engine/types';
@@ -61,15 +65,17 @@ function porteeDuGeste(flow: Flow, porteur: Combatant, cat: Catalogue): number {
 
 /** Les gestes que `c` joue à son gré : ceux que lui offrent ses effets, et ceux que les effets de la coque qui le porte, parmi
  *  `combattants`, offrent à l'équipage. MSRC 04 l.211 ; MDG 02 l.205 */
-export function gestesAuGreDe(combattants: readonly Combatant[], c: Combatant): GesteOffertPorte[] {
+export function gestesAuGreDe(combattants: readonly Combatant[], c: Combatant, cat: Catalogue): GesteOffertPorte[] {
   const coque = shipOfCrew(combattants, c.id);
-  return [...gestesDesEffets(c), ...(coque ? gestesDesEffets(coque).map((g) => ({ ...g, coque })) : [])];
+  return [...gestesDesEffets(c, cat), ...(coque ? gestesDesEffets(coque, cat).map((g) => ({ ...g, coque })) : [])];
 }
 
 /** Les cibles entre lesquelles `porteur` choisit pour le geste `offert` : celles du Sort qui l'offre, ni mortes ni sorties,
  *  au combat ou hors combat parmi `groupe`, quand il les vise (`cibles`), les adversaires en vue à sa portée (`porteeDuGeste`) quand il en vise un, aucune hors combat ; lui seul
- *  (`undefined`) sinon. VDM 10 l.398 ; LDB 49 l.43 ; LDB 42 l.94 */
+ *  (`undefined`) sinon ; un être en vue, de l'un ou l'autre camp ou de `groupe`, qu'il n'a pas inspecté dans l'heure (`viseUnEtre`). LDB 46 l.5-15 ; VDM 10 l.398 ; LDB 49 l.43 ; LDB 42 l.94 */
 export const ciblesDuGesteOffert = (battle: BattleState | null, scene: Scene | null, voile: VoileDeVue, porteur: Combatant, offert: GesteOffertPorte, cat: Catalogue, groupe: readonly Combatant[] = []): readonly (Combatant | undefined)[] =>
-  offert.effet.gesteOffert.cibles ? offert.effet.gesteOffert.cibles.flatMap((id) => { const c = battle ? inBattleId(battle, id) : groupe.find((h) => h.id === id); return c && !c.dead && !c.exitReason ? [c] : []; })
+  offert.effet.gesteOffert.viseUnEtre ? (battle && scene ? [...sourcesEnVue(battle, scene, voile, porteur, (c) => !c.dead, cat)] : battle ? [] : groupe.filter((c) => c.id !== porteur.id && !c.dead))
+    .filter((c) => !dejaInspecte(porteur, c.id))
+    : offert.effet.gesteOffert.cibles ? offert.effet.gesteOffert.cibles.flatMap((id) => { const c = battle ? inBattleId(battle, id) : groupe.find((h) => h.id === id); return c && !c.dead && !c.exitReason ? [c] : []; })
     : !offert.effet.gesteOffert.viseUnAdversaire ? [undefined] : battle && scene ? adversairesEnVue(battle, scene, voile, porteur, cat)
       .filter((c) => distanceDeCombat(scene, porteur, c, cat) * sceneMetresPerTile(scene) <= porteeDuGeste(offert.effet.gesteOffert.flow, porteur, cat)) : [];

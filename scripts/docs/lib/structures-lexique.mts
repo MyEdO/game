@@ -736,6 +736,8 @@ export const CONCEPTS: readonly Concept[] = [
       { sig: 'difficulty,skill+…', statut: 'cible', pose: 'test-etendu', note: 'idem' },
       { sig: 'characteristic,difficulty+…', statut: 'cible', pose: 'test-etendu', note: 'idem' },
       { sig: 'characteristic,difficulty,skill+…', statut: 'cible', pose: 'test-etendu', note: 'idem' },
+      { sig: 'difficulty,skill+…', statut: 'cible', pose: 'test-de-reperage', note: 'Test qui perce ce qui cache un corps ou un objet, son opposition et son Talent réservé' },
+      { sig: 'characteristic,difficulty+…', statut: 'cible', pose: 'test-de-reperage', note: 'idem' },
     ],
     noyau: ['difficulty'],
     coPresence: ['skill', 'characteristic', 'crewTestType'],
@@ -893,6 +895,7 @@ export const CONCEPT_DE_LA_POSE: Readonly<Record<IdConceptPose, string>> = {
   'special-de-jeu': 'special-de-jeu',
   test: 'test',
   'test-etendu': 'test',
+  'test-de-reperage': 'test',
   'test-fixe-d-equipage': 'test',
 };
 for (const [pose, concept] of Object.entries(CONCEPT_DE_LA_POSE))

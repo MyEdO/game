@@ -3,7 +3,7 @@
  * VDM 11 ; PDTC 27 ; LRCC 23 ; MDG 11 ; EDOC 13 ; ADE3 56 ; ADE3 64
  */
 import { describe, expect, it } from 'vitest';
-import { catalogueDuBanc, catalogueDuJeu5e, JEU_DE_TEST_5E, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
+import type { Banc } from './banc.testkit';
 import { imposerLesD100, lesDesA } from './battleRng.testkit';
 import { draineCascade } from './cascade.testkit';
 import { applyLeafOps } from './combatEffects';
@@ -13,70 +13,25 @@ import {
   castTargetBlock,
   constaterLesMisesHorsDeCombat,
   effectiveSpellOf,
-  etatDeTourNeuf,
   refusDIncanter,
 } from './combatFlow';
 import { fenetreDIncantation } from './fenetreDIncantation';
-import { emptyScene, type Scene } from './monde/scene';
-import { discTiles } from './monde/zones';
 import { auCombat, incanter, valider } from './optionsDeSurincantation.testkit';
+import { jet, pion, mage, loin, ouvrir, lu, cat, jouer, lancer, finDuRound, tourDe } from './sortsJoues.testkit';
 import { fireTriggers } from './triggeredEffects';
-import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
+import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { ligneDeLocalisationVisee } from '../engine/combat';
 import { effectiveChar } from '../engine/characteristics';
 import { poserLEtat, purgerLesEtats, stacks, testStatePenaltyParts } from '../engine/conditions';
 import { gestesDesEffets } from '../engine/gesteOffert';
 import { areGrappling, setGrapple } from '../engine/grapple';
 import { applyOps } from '../engine/ops';
-import type { CastResult } from '../engine/magic';
 import { itemFromTrappingById } from '../engine/items';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { nuitDuDormeur } from '../engine/rest';
-import { drFixe } from '../engine/tests.testkit';
 import { removeSurgicalTrauma } from '../engine/trauma';
 import type { Combatant, Weapon } from '../engine/types';
 import { testScene } from '../scenes/test-fixture';
-
-type Coeur = '4e' | '5e';
-const jet = (dr: number): CastResult => ({ cast: true, roll: 42, target: 80, sl: drFixe(dr), isCritical: false, isFumble: false, niRequired: 0 });
-const pion = (id: string, kind: Combatant['kind'], x: number, plus: Partial<Combatant> = {}): Combatant => combattantDeTest({
-  id, label: id, kind, pos: { x, y: 5 }, fate: 0, wounds: blessuresDeBase(60), characteristics: { 'force-mentale': 40, intelligence: 40, endurance: 30, initiative: 40, sociabilite: 40 }, ...plus,
-} as Partial<Combatant>);
-const mage = (plus: Partial<Combatant> = {}) => pion('mage', 'heros', 5, plus);
-/** Un adversaire hors de cause : le combat ne finit pas sans lui. */
-const loin = () => pion('loin', 'ennemi', 29);
-
-function ouvrir(coeur: Coeur, tous: Combatant[], enCombat = true, scene: Partial<Scene> = {}): Banc {
-  const catalogue = coeur === '5e' ? catalogueDuJeu5e() : catalogueDuBanc(SANS_DEROUTE);
-  const banc = ouvrirLeBanc({ catalogue, ...(coeur === '5e' ? { jeu: JEU_DE_TEST_5E } : {}), desFixes: true });
-  const order = tous.map((c) => c.id);
-  banc.setState({
-    mode: enCombat ? 'battle' : 'exploration', scene: { ...emptyScene('scene-test', 30, 11), metresPerTile: 1, ...scene }, gameTime: 720, journal: [], partyPos: { x: 5, y: 5 },
-    party: tous.filter((c) => c.kind === 'heros'),
-    battle: enCombat ? { ...etatDeTourNeuf(), combatants: tous, order, baseOrder: order, turn: 0, round: 1, log: [], over: null } : null,
-  });
-  return banc;
-}
-const lu = (b: Banc, id: string): Combatant => (b.getState().battle?.combatants ?? b.getState().party).find((c) => c.id === id)!;
-const cat = (b: Banc) => b.getState().catalogue;
-interface Des { de?: number; choix?: string }
-const jouer = (b: Banc, { de, choix }: Des = {}): string[] => draineCascade(b.getState, 200, (e) => (e.target != null ? de : undefined), (e) => (e.options?.some((o) => o.key === choix) ? choix : undefined));
-interface Lancer extends Des { sur?: string[]; centre?: { x: number; y: number }; rayon?: number; dr?: number; auteur?: string }
-/** `auteur` lance `id`, réussi à `dr` DR, et joue ses étapes. */
-function lancer(b: Banc, id: string, { sur = ['mage'], centre, rayon = 2, dr = 0, auteur = 'mage', ...des }: Lancer = {}): void {
-  const qui = lu(b, auteur);
-  const spell = effectiveSpellOf({ spellId: id, effetAuChoix: des.choix } as Parameters<typeof effectiveSpellOf>[0], qui, cat(b))!;
-  applyCast(b.getState, b.setState, qui, sur.map((x) => lu(b, x)), spell, jet(dr), false, undefined, centre ? { pose: { centre, cases: discTiles(centre, rayon), forme: { kind: 'disque', rayon } } } : {});
-  jouer(b, des);
-}
-/** Le Round finit et le suivant s'ouvre. */
-const finDuRound = (b: Banc, des?: Des): void => {
-  b.setState((s) => ({ battle: { ...s.battle!, turn: s.battle!.order.length - 1 } }));
-  advanceTurn(b.getState, b.setState);
-  jouer(b, des);
-  if (b.getState().pendingRoundStart) b.getState().fenetreValider('debutDuRound');
-};
-const tourDe = (b: Banc, id: string): void => b.setState((s) => ({ battle: { ...s.battle!, ...etatDeTourNeuf(), turn: s.battle!.order.indexOf(id) } }));
 
 const enSelle = (b: Banc, cavalier: string, monture: string): void => {
   lu(b, cavalier).mountId = monture;

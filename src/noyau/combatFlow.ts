@@ -579,7 +579,7 @@ import {
   laisserTomberLesCorruptions,
   releverLesCorruptionsDuCoup,
 } from './corruptionFlow';
-import { corruptionGain, EXPOSURE_LADDER, recoitLaCorruption, type ExposureLevel } from '../engine/corruption';
+import { corruptionGain, degresDExposition, EXPOSURE_LADDER, recoitLaCorruption, type ExposureLevel } from '../engine/corruption';
 import { libelleDeValeur } from '../data/schemas/grammaire/meta';
 import { critTableSchema } from '../data/schemas/grammaire/valeurs';
 import { critiqueDie, critiqueDoc, type JeuDeCritique } from '../data/schemas/catalogue/criticals';
@@ -697,7 +697,7 @@ import type { QualityCapabilities } from '../data/schemas/defs/qualities';
 import { progresDeDissipation, progresDeFocalisation, progresDeRecharge, roundsDeFocalisationAttendus } from './progresEtendu';
 import { exposeAuxVents, touchActors, ventsDuLancement, seaMagicContext, ventsAnnonces } from './combatOrParty';
 import { chatierLeProfanateur } from '../engine/fauxEtMorts';
-import { apercoit, vapeursPercees } from '../engine/perception';
+import { apercoit, demasquer, vapeursPercees } from '../engine/perception';
 import { campDeNature, campOf, relationBetween, estUnHeros, followsCharacterRules, effectivelyHostile, tireSesMunitions, type Camp } from '../engine/relations';
 import { chambrePleine, loadRegister, weaponLoaded, reloadProgressOf, objetSourceDeLArme, isWeaponActive } from '../engine/weaponLoad';
 import {
@@ -1566,6 +1566,7 @@ import {
   type EpreuveATirer,
 } from './maladiesALaPorte';
 import { revealToStep } from './revealStep';
+import { libelleDuDecor } from './revelation';
 import { ouvrirLeCritique, cloreLeCritique } from '../engine/suiviDesCritiques';
 import type { Cloture, PendingCascade, PendingZoneADeplacer } from './pendings';
 import { garderLesAbsents, rappelerLesFinsDeTour, rappelerLesOrphelins, rappelerParLIncantation, rappelerSansLanceur } from './retraitDuJeu';
@@ -1603,11 +1604,13 @@ export function applyIncomingMeleeAdvantage(get: Get, attacker: Combatant, targe
 }
 
 /** Le coup d'un invisible que `target` n'aperçoit pas : elle est Surprise, et sait qu'on l'attaque (effet
- *  `memoireDeLInvisible`, qui ouvre son Test de repérage des Rounds suivants). À appeler avant le premier dé du coup. VDM 12 l.556 */
+ *  `memoireDeLInvisible`, qui ouvre son Test de repérage des Rounds suivants) ; celui d'un leurre borné à ses Groupes le démasque à ses yeux (`demasquer`). À appeler avant le premier dé du coup. VDM 12 l.556 */
 function surprendreParLInvisible(get: Get, attacker: Combatant, target: Combatant): void {
   const { battle, catalogue: cat, forgerUnId } = get();
+  if (!battle || isInanimate(target) || isOutOfAction(target, cat)) return;
+  demasquer(target, attacker);
   // Un leurre laisse voir le corps : seul l'invisible échappe à `apercoit`.
-  if (!battle || isInanimate(target) || isOutOfAction(target, cat) || apercoit(target, attacker, cat)) return;
+  if (apercoit(target, attacker, cat)) return;
   const source = { kind: 'regle', id: 'adversaire-invisible' } as const;
   battle.log = prolonger(get(), battle.log, applyOps(target, [{ op: 'condition', id: { id: COND.surpris }, value: 1 }], { idNeuf: forgerUnId, caster: attacker, auteurId: null, catalogue: cat, source }).map((e) => ev('etat', e, target.id)));
   const memoire = memoireDeLInvisible(attacker.id);
@@ -9357,8 +9360,8 @@ function porteeAvecSesOptions(caster: Combatant, spell: SortJoue, echelle: Echel
   return portees.some((p) => p === null) ? null : Math.max(...portees.map(Number));
 }
 
-/** Les objets que vise `spell` de `caster` sur `cible` (`objetsDuSort`), et ceux du sol à sa portée quand le lanceur se prend pour cible
- *  (`cibleObjet.sol`). MyEdO/game#6255 */
+/** Les objets que vise `spell` de `caster` sur `cible` (`objetsDuSort`), et ceux du sol et les décors à sa portée quand le lanceur se
+ *  prend pour cible (`cibleObjet.sol`, `cibleObjet.decor`). MyEdO/game#6255 */
 export function objetsQueViseLeSort(s: JeuAvecCatalogue, caster: Combatant, cible: Combatant, spell: SortJoue, drs: DrsDuCtx | undefined): ObjetVise[] {
   const cat = catalogueDu(s);
   const surLaCible = objetsDuSort(caster, cible, spell, drs, cat);
@@ -9367,7 +9370,9 @@ export function objetsQueViseLeSort(s: JeuAvecCatalogue, caster: Combatant, cibl
   if (!spell.cibleObjet?.sol || caster.id !== cible.id || !scene || !depuis) return surLaCible;
   const portee = porteeAvecSesOptions(caster, spell, echelleDe(scene), cat);
   const auSol = scene.entities.filter((e) => objetsAuSol[e.id] && (portee === null ? aPorteeDe(scene, depuis, e, cat) : distanceEntre(echelleDe(scene), depuis, e.pos) <= portee));
-  return [...surLaCible, ...auSol.flatMap((e) => objetsDuSort(caster, porteurDuLot(caster, objetsAuSol[e.id]), spell, drs, cat).map((o): ObjetVise => ({ ...o, lieu: 'auSol' })))];
+  const decors = !spell.cibleObjet.decor ? [] : scene.entities.filter((e) => e.kind === 'prop' && !objetsAuSol[e.id] && aPorteeDe(scene, depuis, e, cat, portee === null ? 0 : portee * sceneMetresPerTile(scene)));
+  return [...surLaCible, ...auSol.flatMap((e) => objetsDuSort(caster, porteurDuLot(caster, objetsAuSol[e.id]), spell, drs, cat).map((o): ObjetVise => ({ ...o, lieu: 'auSol' }))),
+    ...decors.map((e): ObjetVise => ({ uid: e.id, label: libelleDuDecor(e, cat), lieu: 'decor' }))];
 }
 
 /** Ce que `spell` joue des `objets` qu'il admet (`ObjetVise.uid`) : tous sous `cibleObjet.nombre`, sinon le `choisi`, à défaut le premier.
@@ -12855,12 +12860,12 @@ export function ouvrirLesContagions(get: Get, set: SetFn, ids: readonly string[]
 }
 
 /** Pire Degré d'EXPOSITION à la Corruption que portent les non-héros parmi les `combattants` de la rencontre, quel que
- *  soit leur camp, désigné par l'id de son Trait, avec le libellé de son registre — `null` si aucun n'est corrompu.
+ *  soit leur camp, avec le libellé de son registre — `null` si aucun n'est corrompu.
  *  LDB 85 l.87 ; LDB 19 l.27, l.41 */
 function worstCorruptionExposure(combattants: readonly Combatant[], cat: Catalogue): { level: ExposureLevel; label: string } | null {
   const rangs = combattants
     .filter((c) => !estUnHeros(c))
-    .flatMap((c) => (c.traits ?? []).filter((t) => t.id === 'corruption').map((t) => EXPOSURE_LADDER.indexOf(t.arg as ExposureLevel)));
+    .flatMap((c) => degresDExposition(c, cat).map((d) => EXPOSURE_LADDER.indexOf(d)));
   const pire = Math.max(-1, ...rangs);
   if (pire < 0) return null;
   const level = EXPOSURE_LADDER[pire];

@@ -10846,7 +10846,25 @@
               "donne": "avantage"
             }
           ]
-        }
+        },
+        "passive": []
+      }
+    ],
+    "passive": [
+      {
+        "op": "sensDeLaMagie",
+        "champs": [
+          "sorcier",
+          "specialisation"
+        ],
+        "test": {
+          "skill": {
+            "id": "intuition"
+          },
+          "difficulty": "accessible"
+        },
+        "seuil": 6,
+        "cout": "gratuit"
       }
     ]
   },
@@ -13290,7 +13308,24 @@
         "max": 1,
         "test": null
       }
-    ]
+    ],
+    "passive": [
+      {
+        "op": "sensDeLaMagie",
+        "champs": [
+          "magie",
+          "sorts"
+        ],
+        "test": {
+          "skill": {
+            "id": "intuition"
+          },
+          "difficulty": "intermediaire"
+        },
+        "seuil": 2
+      }
+    ],
+    "maison": "Inspecter un être en vue coûte l’Action et un Test d’Intuition Intermédiaire (+0), une fois par heure : réussi, il dit les Vents et si un sort tient ; à +2 DR, lequel. Valeur maison révisable (LDB 46 l.5-15)."
   },
   {
     "id": "seigneur-de-guerre",

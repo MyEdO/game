@@ -1617,11 +1617,10 @@
             "ops": [
               {
                 "op": "reveler",
-                "quoi": "objet"
-              },
-              {
-                "op": "narrative",
-                "text": "Alerte : piégé"
+                "quoi": "objet",
+                "champs": [
+                  "danger"
+                ]
               }
             ]
           }
@@ -1668,11 +1667,10 @@
                 "ops": [
                   {
                     "op": "reveler",
-                    "quoi": "objet"
-                  },
-                  {
-                    "op": "narrative",
-                    "text": "trapped"
+                    "quoi": "objet",
+                    "champs": [
+                      "danger"
+                    ]
                   }
                 ]
               }
@@ -1687,7 +1685,8 @@
     ],
     "cibleObjet": {
       "dans": "possessions",
-      "sol": true
+      "sol": true,
+      "decor": true
     }
   },
   {
@@ -5066,12 +5065,61 @@
                 "blocked": true
               },
               {
-                "op": "narrative",
-                "text": "Aura ordinaire : Pour la durée du Sort, vous semblez ordinaire pour les Talents Perception de la magie et similaire."
+                "op": "inapercu",
+                "forme": "ordinaire"
               },
               {
-                "op": "narrative",
-                "text": "Aura ordinaire : Aura ordinaire est instantanément dissipé si vous effectuez un Test de Focalisation."
+                "op": "effetsDeclenches",
+                "effects": [
+                  {
+                    "trigger": "onOwnTestPassed",
+                    "on": "soi",
+                    "skills": [
+                      {
+                        "id": "focalisation"
+                      }
+                    ],
+                    "flow": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "leverLEffetDurable",
+                            "sort": {
+                              "id": "aura-ordinaire"
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "trigger": "onOwnTestFailed",
+                    "on": "soi",
+                    "skills": [
+                      {
+                        "id": "focalisation"
+                      }
+                    ],
+                    "flow": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "leverLEffetDurable",
+                            "sort": {
+                              "id": "aura-ordinaire"
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
               }
             ]
           }
@@ -17320,8 +17368,35 @@
                     }
                   },
                   {
-                    "op": "narrative",
-                    "text": "Those with that Talent must win an **Opposed Difficult (-1 SL) Intuition** Test against the Casting Test to notice the illusion."
+                    "op": "zone",
+                    "shape": "disc",
+                    "qui": {
+                      "kind": "all",
+                      "of": [
+                        {
+                          "kind": "relation",
+                          "who": "target",
+                          "is": "adversaire"
+                        },
+                        {
+                          "kind": "has",
+                          "who": "target",
+                          "what": "talent",
+                          "ref": {
+                            "id": "seconde-vue"
+                          }
+                        }
+                      ]
+                    },
+                    "barriere": {
+                      "test": {
+                        "skill": {
+                          "id": "intuition"
+                        },
+                        "difficulty": "difficile",
+                        "contre": "incantation"
+                      }
+                    }
                   }
                 ]
               }
@@ -18197,22 +18272,42 @@
       ]
     },
     "effects": {
-      "kind": "sequence",
-      "etapes": [
-        {
-          "kind": "effet",
-          "effet": {
-            "type": "ops",
-            "on": "target",
-            "ops": [
-              {
-                "op": "narrative",
-                "text": "Configuration du terrain : Après avoir communié pendant 1 minute, vous percevez une carte mentale détaillée de toutes les caractéristiques naturelles – reliefs, forêts, rivières, mais pas les zones habitées – à portée."
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "on": "target",
+        "ops": [
+          {
+            "op": "narrative",
+            "text": "Après avoir communié pendant 1 minute"
+          },
+          {
+            "op": "reveler",
+            "quoi": "lieux",
+            "nature": "naturels",
+            "radiusMeters": {
+              "times": {
+                "of": {
+                  "bonusOf": "initiative"
+                },
+                "factor": 1000
               }
-            ]
+            },
+            "perSL": {
+              "every": 2,
+              "formule": {
+                "times": {
+                  "of": {
+                    "bonusOf": "initiative"
+                  },
+                  "factor": 1000
+                }
+              },
+              "de": "option"
+            }
           }
-        }
-      ]
+        ]
+      }
     },
     "source": {
       "book": "livre-de-base",
@@ -23097,8 +23192,8 @@
             "on": "target",
             "ops": [
               {
-                "op": "narrative",
-                "text": "Les cicatrices, les difformités et, surtout, les Mutations sont indétectables, sauf par des moyens divins."
+                "op": "inapercu",
+                "forme": "sansTache"
               },
               {
                 "op": "narrative",
@@ -26146,12 +26241,9 @@
                 "quoi": "personne",
                 "champs": [
                   "motivation",
-                  "intention"
+                  "intention",
+                  "ambitions"
                 ]
-              },
-              {
-                "op": "narrative",
-                "text": "l'Ambition à court terme et l’Ambition à long terme de cette Cible."
               }
             ]
           }
@@ -37720,8 +37812,27 @@
             "usage": "prochain"
           },
           {
-            "op": "narrative",
-            "text": "Bibliothécaire instantané de Meissner : Vous localisez un parchemin, un ouvrage ou un grimoire que vous désirez, ce qui entraîne son illumination pendant (Bonus de Force Mentale + DR) rounds."
+            "op": "reveler",
+            "quoi": "objets",
+            "cibleObjet": {
+              "dans": "possessions",
+              "groupe": {
+                "id": "livres-et-documents"
+              }
+            },
+            "radiusMeters": {
+              "charOf": "intelligence"
+            },
+            "durationRounds": {
+              "sum": [
+                {
+                  "bonusOf": "force-mentale"
+                },
+                {
+                  "sl": "incantation"
+                }
+              ]
+            }
           }
         ]
       }
@@ -38876,8 +38987,20 @@
             ]
           },
           {
+            "op": "percer",
+            "quoi": [
+              "invisible",
+              "illusion"
+            ],
+            "test": {
+              "characteristic": "force-mentale",
+              "difficulty": "intermediaire",
+              "contre": "lanceur"
+            }
+          },
+          {
             "op": "narrative",
-            "text": "Lever le voile : Vous pouvez également voir l'invisible et les illusions ainsi qu'à travers l'obscurité magique en réussissant un Test opposé de **Force Mentale** contre le lanceur du Sort."
+            "text": "ainsi qu'à travers l'obscurité magique en réussissant un Test opposé de **Force Mentale** contre le lanceur du Sort."
           }
         ]
       }
@@ -39340,8 +39463,31 @@
             "contexte": "secondeVue"
           },
           {
+            "op": "reveler",
+            "quoi": "presences",
+            "champs": [
+              "corruption",
+              "mutations"
+            ],
+            "enVue": true,
+            "parmi": {
+              "kind": "not",
+              "of": {
+                "kind": "has",
+                "who": "target",
+                "what": "group",
+                "ref": {
+                  "id": "animaux"
+                }
+              }
+            },
+            "radiusMeters": {
+              "charOf": "initiative"
+            }
+          },
+          {
             "op": "narrative",
-            "text": "Yeux de Volans : Vous pouvez voir la corruption et reconnaître des mutations chez les humains et autres races civilisées, mais pas chez les animaux et les plantes. Une mutation cachée sous des vêtements peut toujours passer inaperçue. En regardant simplement une cible, vous pouvez savoir combien de Points de Corruption elle a ou si elle possède le Trait de créature *Corruption*."
+            "text": "Une mutation cachée sous des vêtements peut toujours passer inaperçue."
           }
         ]
       }
@@ -39353,7 +39499,8 @@
     "domainId": {
       "id": "lumiere"
     },
-    "family": "arcane"
+    "family": "arcane",
+    "maison": "Le regard porte à (Initiative) mètres, et n’y reconnaît que les mutations du corps. Valeur maison révisable (VDM 04 l.533)."
   },
   {
     "id": "armure-de-fer-blanc",
@@ -40089,44 +40236,80 @@
       "kind": "sequence",
       "etapes": [
         {
-          "kind": "effet",
-          "effet": {
-            "type": "ops",
-            "on": "caster",
-            "ops": [
-              {
-                "op": "narrative",
-                "text": "Dévoiler l'inconnu : Vous apprenez les propriétés physiques d'un objet ou d'une créature : vous comprenez l'objet comme si vous l'aviez étudié de près pendant une journée ; vous connaissez la santé de la créature ainsi que son Attribut physique le plus élevé."
-              }
-            ]
-          }
-        },
-        {
-          "kind": "si",
-          "condition": {
-            "kind": "slThreshold",
-            "op": ">=",
-            "value": 2,
-            "de": "option"
-          },
-          "alors": {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "caster",
-              "ops": [
-                {
-                  "op": "narrative",
-                  "text": "Dévoiler l'inconnu : vous pouvez apprendre un détail supplémentaire qui n'est pas clairement apparent (comme une propriété toxique ou thérapeutique, un Trait de créature, etc.)",
-                  "perSL": {
-                    "every": 2,
-                    "formule": 1,
-                    "de": "option"
-                  }
+          "kind": "choix",
+          "invite": "Qu’étudier de la cible ?",
+          "options": [
+            {
+              "id": "objet",
+              "label": "Un de ses objets",
+              "parmi": {
+                "de": "objetsDeLaCible",
+                "enc": 999
+              },
+              "flow": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "reveler",
+                      "quoi": "objet",
+                      "objet": "$arg"
+                    },
+                    {
+                      "op": "reveler",
+                      "quoi": "objet",
+                      "objet": "$arg",
+                      "champs": [
+                        "danger"
+                      ],
+                      "nombre": 0,
+                      "perSL": {
+                        "every": 2,
+                        "formule": 1,
+                        "de": "option"
+                      }
+                    }
+                  ]
                 }
-              ]
+              }
+            },
+            {
+              "id": "corps",
+              "label": "Son corps",
+              "flow": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "reveler",
+                      "quoi": "personne",
+                      "champs": [
+                        "sante",
+                        "attributPhysique"
+                      ]
+                    },
+                    {
+                      "op": "reveler",
+                      "quoi": "personne",
+                      "champs": [
+                        "traits"
+                      ],
+                      "nombre": 0,
+                      "perSL": {
+                        "every": 2,
+                        "formule": 1,
+                        "de": "option"
+                      }
+                    }
+                  ]
+                }
+              }
             }
-          }
+          ]
         },
         {
           "kind": "choix",
@@ -43132,8 +43315,17 @@
                 "contexte": "magieLocalisee"
               },
               {
-                "op": "narrative",
-                "text": "Trouver des lignes de force telluriques : vous obtenez une carte mentale détaillée de toutes les lignes de force et cercles de pierres qui se trouvent à portée."
+                "op": "reveler",
+                "quoi": "lieux",
+                "nature": "telluriques",
+                "radiusMeters": {
+                  "times": {
+                    "of": {
+                      "bonusOf": "initiative"
+                    },
+                    "factor": 1600
+                  }
+                }
               }
             ]
           }
@@ -43546,12 +43738,13 @@
                   "op": "reveler",
                   "quoi": "personne",
                   "champs": [
-                    "destinee"
+                    "destinee",
+                    "malefices"
                   ]
                 },
                 {
                   "op": "narrative",
-                  "text": "Destin éclairci : tous les présages ou malédictions qui la visent, dont les symboles et symboles inversés d'Augure actifs"
+                  "text": "dont les symboles et symboles inversés d'Augure actifs"
                 }
               ]
             }
@@ -44164,8 +44357,16 @@
             ]
           },
           {
-            "op": "narrative",
-            "text": "Lueur stellaire : les portes dissimulées."
+            "op": "reveler",
+            "quoi": "passages",
+            "radiusMeters": {
+              "times": {
+                "of": {
+                  "charOf": "force-mentale"
+                },
+                "factor": 0.5
+              }
+            }
           }
         ]
       }
@@ -44839,11 +45040,16 @@
                   "on": "caster",
                   "ops": [
                     {
-                      "op": "narrative",
-                      "text": "Prémonition : Localiser un objet perdu ou volé. Vous devez avoir vu l'objet auparavant. Le Sort indique sa direction, mais pas sa distance."
+                      "op": "reveler",
+                      "quoi": "direction",
+                      "vers": "objetPerdu",
+                      "objet": "$arg"
                     }
                   ]
                 }
+              },
+              "parmi": {
+                "de": "objetsPerdus"
               }
             },
             {
@@ -53944,8 +54150,19 @@
                 "contexte": "secondeVue"
               },
               {
+                "op": "reveler",
+                "quoi": "presences",
+                "champs": [
+                  "corruption",
+                  "mutations"
+                ],
+                "radiusMeters": {
+                  "charOf": "initiative"
+                }
+              },
+              {
                 "op": "narrative",
-                "text": "Suivre le fumet : Vous pouvez également sentir la Corruption et les mutations dans les plantes, les animaux et leurs excréments."
+                "text": "et leurs excréments."
               }
             ]
           }
@@ -53959,7 +54176,8 @@
     "domainId": {
       "id": "bete"
     },
-    "family": "arcane"
+    "family": "arcane",
+    "maison": "L’odorat porte à (Initiative) mètres. Valeur maison révisable (VDM 11 l.434)."
   },
   {
     "id": "transe-ambree",
@@ -62715,8 +62933,12 @@
                         "on": "target",
                         "ops": [
                           {
-                            "op": "narrative",
-                            "text": "elle sait intuitivement qui l'a contrôlée"
+                            "op": "reveler",
+                            "quoi": "personne",
+                            "champs": [
+                              "auteur"
+                            ],
+                            "a": "cible"
                           }
                         ]
                       }
@@ -66389,8 +66611,15 @@
                   ]
                 },
                 {
+                  "op": "inapercu",
+                  "forme": "leurre",
+                  "groupes": [
+                    "sans-raison"
+                  ]
+                },
+                {
                   "op": "narrative",
-                  "text": "Les autres créatures avec le Trait Bestial l'éviteront instinctivement à moins d'être attaquées. Toute personne voyant la créature pour la première fois et réussissant un Test d'**Intuition Difficile (-20)** aura une vague impression qu'elle est protégée et qu'il ne faut pas lui faire de mal."
+                  "text": "Toute personne voyant la créature pour la première fois et réussissant un Test d'**Intuition Difficile (-20)** aura une vague impression qu'elle est protégée et qu'il ne faut pas lui faire de mal."
                 }
               ]
             }
@@ -66951,6 +67180,10 @@
               {
                 "op": "reveler",
                 "quoi": "objet"
+              },
+              {
+                "op": "reveler",
+                "quoi": "indice"
               }
             ]
           }
@@ -67147,23 +67380,53 @@
             "ops": [
               {
                 "op": "reveler",
-                "quoi": "presences",
+                "quoi": "objets",
+                "cibleObjet": {
+                  "dans": "possessions",
+                  "matiere": "metal"
+                },
                 "radiusMeters": {
                   "charOf": "force-mentale"
-                },
-                "parmi": {
-                  "kind": "compare",
-                  "subject": {
-                    "who": "target",
-                    "field": "armureDeMetal"
+                }
+              },
+              {
+                "op": "gesteOffert",
+                "flow": {
+                  "kind": "test",
+                  "test": {
+                    "skill": {
+                      "id": "perception"
+                    },
+                    "difficulty": "intermediaire"
                   },
-                  "op": ">=",
-                  "value": 1
+                  "reussite": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "caster",
+                      "ops": [
+                        {
+                          "op": "reveler",
+                          "quoi": "presences",
+                          "champs": [
+                            "metal"
+                          ],
+                          "radiusMeters": {
+                            "charOf": "force-mentale"
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  "echec": {
+                    "kind": "sequence",
+                    "etapes": []
+                  }
                 }
               },
               {
                 "op": "narrative",
-                "text": "si vous voulez apprendre plus de détails, comme l'alliage exact utilisé dans la fabrication d'une épée ou le nombre total de pistoles d'argent dans la bourse d'un marchand, faites un Test de **Perception Intermédiaire (+0)**"
+                "text": "l'alliage exact utilisé dans la fabrication d'une épée"
               }
             ]
           }
@@ -68666,8 +68929,19 @@
                 ]
               },
               {
-                "op": "narrative",
-                "text": "la cible peut sentir *Shyish*, mais pas les autres Vents de Magie."
+                "op": "sensDeLaMagie",
+                "champs": [
+                  "magie"
+                ],
+                "vents": [
+                  "mort"
+                ],
+                "test": {
+                  "skill": {
+                    "id": "intuition"
+                  },
+                  "difficulty": "intermediaire"
+                }
               }
             ]
           }
@@ -69643,8 +69917,21 @@
             "on": "target",
             "ops": [
               {
+                "op": "reveler",
+                "quoi": "lieux",
+                "nature": "receleurs",
+                "radiusMeters": {
+                  "times": {
+                    "of": {
+                      "bonusOf": "sociabilite"
+                    },
+                    "factor": 1000
+                  }
+                }
+              },
+              {
                 "op": "narrative",
-                "text": "This miracle gives you a strong sense of who and where you can sell your contraband or stolen goods for a decent price."
+                "text": "for a decent price."
               }
             ]
           }
@@ -77999,8 +78286,8 @@
                 ]
               },
               {
-                "op": "narrative",
-                "text": "Those with the *Magical Sense* Talent notice nothing strange about you"
+                "op": "inapercu",
+                "forme": "ordinaire"
               }
             ]
           }
@@ -79561,8 +79848,11 @@
                 "op": "dissiperLesMalefices"
               },
               {
-                "op": "narrative",
-                "text": "If so, casting this spell will reveal these requirements to the Hedgewitch."
+                "op": "reveler",
+                "quoi": "personne",
+                "champs": [
+                  "malefices"
+                ]
               }
             ]
           }
@@ -81801,10 +82091,6 @@
                   "op": "testMod",
                   "amount": -20,
                   "characteristic": "sociabilite"
-                },
-                {
-                  "op": "narrative",
-                  "text": "those with talents such as *Second Sight* will notice it and draw what conclusions they may"
                 }
               ]
             }

@@ -26,7 +26,7 @@ import { refuserGeste } from './refusVisible';
 import { objetsDuPorteur, lotDeLObjet, patchDuTransfert, porteurDeLObjet, porteurLocalise, resolveCarrier, type Carrier } from './monde/carrier';
 import { possessionLabel } from '../engine/possession';
 import { aPorteeDe } from './monde/exploreNav';
-import { meneurDuMonde } from './monde/combatants';
+import { acteursEnJeu, meneurDuMonde } from './monde/combatants';
 import { removeEntity } from './combatPlacement';
 import { etatDeLaBarre } from './actionRegistry';
 import { entiteDAction, ev, evLines, journaliser, prolonger } from './combatLog';
@@ -140,6 +140,17 @@ export function ramasserDuSol(get: Get, set: Set, entityId: string, receveurId: 
   set(patch);
   removeEntity(get, set, entityId);
   return faits;
+}
+
+/** Les objets que le groupe n'a plus en main : ceux qui gisent au sol de la scène, et ceux que tient un autre et qui viennent d'un des siens
+ *  (`ItemInstance.provenance`), chacun à sa case. VDM 07 l.442 */
+export function objetsPerdus(s: Partial<Pick<Jeu, 'objetsAuSol'>> & Pick<Jeu, 'scene' | 'party'> & Parameters<typeof acteursEnJeu>[0]): { id: string; label: string; pos?: Pt }[] {
+  const cat = catalogueDu(s), siens = new Set(s.party.map((h) => h.id));
+  const entree = (it: ItemInstance, pos: Pt | undefined) => ({ id: it.uid, label: itemLabel(it, cat), pos });
+  return [
+    ...(s.scene?.entities ?? []).flatMap((e) => (s.objetsAuSol?.[e.id] ?? []).map((it) => entree(it, e.pos))),
+    ...acteursEnJeu(s).filter((c) => !siens.has(c.id)).flatMap((c) => (c.items ?? []).filter((it) => it.provenance !== undefined && siens.has(it.provenance)).map((it) => entree(it, c.pos))),
+  ];
 }
 
 /** `c` les mains vides, pour seules possessions le lot `lot`. */

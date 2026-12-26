@@ -238,6 +238,7 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'aura': return { op: 'aura', rangeChar: 'force-mentale', passive: [] };
     case 'inapercu': return { op: 'inapercu', forme: 'invisible' };
     case 'regardDepuis': return { op: 'regardDepuis', corps: 'lanceur' };
+    case 'sensDeLaMagie': return { op: 'sensDeLaMagie', champs: ['magie'], test: { skill: { id: 'intuition' }, difficulty: 'intermediaire' } };
     case 'percer': return { op: 'percer', quoi: ['invisible'] };
     case 'tempsSuspendu': return { op: 'tempsSuspendu' };
     case 'revele': return { op: 'revele' };

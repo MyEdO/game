@@ -91,12 +91,12 @@ function jouerLeGeste(b: Banc, id: string): void {
 const TEST_DE = (c: Combatant, quoi: string, b: Banc, milieu?: 'rural' | 'urbain') => incomingTestLines(c, { skill: { id: quoi } }, milieu as never, cat(b));
 
 describe('la Magie mineure', () => {
-  it.each(COEURS)('Alerte sonde l’objet visé (%s)', (c) => {
+  it.each(COEURS)('Alerte dit le danger de l’objet visé, sans l’identifier (%s)', (c) => {
     const b = ouvrir(c, [mage({ items: [objet('dague'), { ...objet('hallebarde'), identified: false }] }), pion('e', 'ennemi', 20)]);
     lancer(b, 'alerte', { objet: 'dague' });
-    expect(dites(b)).toContain('ne cache rien');
+    expect(dites(b)).toContain('ni poison ni piège');
     lancer(b, 'alerte', { objet: 'hallebarde' });
-    expect(lu(b, 'mage').items!.map((i) => i.magicKnown)).toEqual([undefined, true]);
+    expect(lu(b, 'mage').items!.map((i) => i.identified)).toEqual([undefined, false]);
   });
 
   it('Amitié animale lie une bête plus petite que soi, et elle seule', () => {

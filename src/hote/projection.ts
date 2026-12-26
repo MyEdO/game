@@ -15,7 +15,9 @@ import type { WallPart } from '../data/schemas/structureAppearance.types';
 import { coqueDesPonts } from '../data/schemas/grammaire/carte-ascii';
 import { depuisBase64 } from '../lib/base64';
 import { garanti } from '../lib/garanti';
+import { dataLabel } from '../data/schemas/dataLabel';
 import { t } from '../i18n';
+import { texteDeLaRevelation } from './journal';
 import { memoParIdentiteEtDeps } from '../lib/memoParIdentite';
 import {
   activeCombatant,
@@ -1339,7 +1341,7 @@ export function projeter(etat: EtatPourLaProjection, pas: number, journal: numbe
         }
       : null,
     gestes: b ? null : tranche(gestesDExploration(etat), bornes.gestes),
-    presences: presencesRevelees({ ...etat, catalogue: cat }),
+    presences: presencesRevelees({ ...etat, catalogue: cat }).map(({ faits, ...p }) => (faits ? { ...p, nom: dataLabel(faits.map(texteDeLaRevelation).join(' ')) } : p)),
     exploration: b || !etat.scene
       ? null
       : {

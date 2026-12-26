@@ -6,9 +6,6 @@
  */
 import type { OpsCtx } from '../../engine/ops';
 import { dispellableSpellsOn } from '../../engine/dispel';
-import { spellIsOffensive } from '../../engine/polariteDesOps';
-import { entreeDe } from '../../data/schemas/catalogue/catalogue';
-import { garanti } from '../../lib/garanti';
 import { ouvrirAuSlotLibre } from '../cascade';
 import type { Get, Set } from '../flowTypes';
 import {
@@ -20,6 +17,7 @@ import {
   leverLeSort,
 } from '../combatFlow';
 import { ouvrirLUsure } from '../usureDArmure';
+import { estUnMalefice } from '../revelation';
 import { rattraperLaChute } from '../combatEffects';
 import { crochetDeMaladie } from '../maladiesALaPorte';
 import { routeTriggeredTest } from './triggeredTest';
@@ -35,11 +33,7 @@ export function crochetsDeBlessure(get: Get, set: Set): Required<Pick<OpsCtx, 'o
     onBlessureCritique: (cible, blessure, sortie, sort) => subirUneBlessureCritique(get, set, cible, blessure, sortie, sort),
     onDissiperLesMalefices: (cible, portee, sortie) => {
       const cat = get().catalogue;
-      const vises = dispellableSpellsOn([cible], [], () => undefined, cat).filter(({ spellId }) => {
-        if (portee === 'tous') return true;
-        const sort = garanti(entreeDe('spells', spellId, cat), spellId, 'Sort dissipé');
-        return !(sort.target?.kind === 'special' && sort.target.surUnObjet) && spellIsOffensive(sort, cat); // RM 48 l.45
-      });
+      const vises = dispellableSpellsOn([cible], [], () => undefined, cat).filter(({ spellId }) => portee === 'tous' || estUnMalefice(spellId, cat));
       for (const sort of vises) sortie.push(...leverLeSort(get, set, [cible], sort, true));
     },
     onTestImpose: (cible, epreuve, source) => routeTriggeredTest(get, set, cible, cible, epreuve, { idNeuf: get().forgerUnId, auteurId: null, source }),

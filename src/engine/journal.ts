@@ -3,7 +3,7 @@ import type { NomDeDonnee, PlayerText } from '../i18n/playerText';
 import type { SourceDUsage } from './issueDeSeance';
 import type { FauteDeDonnee } from './fauteDeDonnee';
 import type { FaitApplique, FaitDeDureeDeMaladie, ObjetTenu } from './faits';
-import type { Condition } from './flowCore';
+import type { Condition, EffectTrigger } from './flowCore';
 import type { CodexTarget } from './ruleRefs';
 import type { TestDesigne } from './skills';
 import type { SeuilDeSauvegarde } from './traits/dispatch';
@@ -30,7 +30,7 @@ import type { CritiqueDeStructure } from './structureCritical';
 import type { FavorLevel } from './favor';
 import type { ConditionDeReddition } from './siegeDUnePlace';
 import type { Money, Status } from './money';
-import type { RaisonSansObjet } from './ops';
+import type { GameOp, RaisonSansObjet } from './ops';
 import type { PeriodeDeDose } from './consumables';
 import type { Distance, TravelMode } from './travel';
 import type { ProcedureDeVoie } from './coque';
@@ -80,7 +80,7 @@ export type IntentionRevelee =
 
 /** Ce que l'op `reveler` dit de l'état. #6255 */
 export type FaitRevele =
-  | { quoi: 'corruption'; nom: PlayerText; points: number }
+  | { quoi: 'corruption'; nom: PlayerText; points: number; /** Il porte le Trait de créature Corruption. */ trait?: true }
   | { quoi: 'motivation'; nom: PlayerText; motivation?: string }
   | { quoi: 'destinee'; nom: PlayerText; prediction?: string }
   | { quoi: 'intention'; nom: PlayerText; intention: IntentionRevelee }
@@ -91,7 +91,31 @@ export type FaitRevele =
   | { quoi: 'morts'; morts: readonly MortRevelee[]; metres: number }
   /** Le temps prévu : l'Étape de rang `etape` (1 la première à venir) et son temps (`weather.json`). */
   | { quoi: 'meteo'; etape: number; temps: string }
+  | { quoi: 'ambitions'; nom: PlayerText; ambitions: readonly { sorte: string; titre: PlayerText }[] }
+  | { quoi: 'sante'; nom: PlayerText; blessures: number; max: number; etats: readonly string[]; critiques: number; maladies: readonly string[] }
+  | { quoi: 'attributPhysique'; nom: PlayerText; attribut: CharKey }
+  | { quoi: 'traits' | 'mutations'; nom: PlayerText; ids: readonly string[] }
+  | { quoi: 'sorts'; nom: PlayerText; ids: readonly string[] }
+  | { quoi: 'malefices'; nom: PlayerText; malefices: readonly MaleficeRevele[] }
+  | { quoi: 'magie'; nom: PlayerText; vents: readonly string[]; /** Un Sort tient sur elle. */ sort?: true }
+  | { quoi: 'sorcier'; nom: PlayerText; oui: boolean }
+  | { quoi: 'specialisation'; nom: PlayerText; domaine?: string }
+  | { quoi: 'metal'; nom: PlayerText; objets: readonly PlayerText[]; pistoles: number }
+  | { quoi: 'auteur'; nom: PlayerText; auteur?: PlayerText }
+  | { quoi: 'danger'; objet: PlayerText; dangers: readonly ('poison' | 'gate' | 'piege')[] }
+  | { quoi: 'objets'; objets: readonly ObjetRevele[]; metres: number }
+  | { quoi: 'lieux'; nature: NonNullable<Extract<GameOp, { op: 'reveler' }>['nature']>; lieux: readonly LieuRevele[]; km: number }
+  | { quoi: 'passages'; nombre: number; metres: number }
   | { quoi: 'objetSansSecret' | 'aucunIndice' | 'aucuneMeteo' };
+
+/** Un maléfice : son Sort, ce qu'il lui reste à courir, et les événements qui le lèvent. RM 48 l.51 */
+export interface MaleficeRevele { sort: string; reste?: { rounds: number } | { jusquA: number }; levee: readonly EffectTrigger[] }
+
+/** Un objet trouvé dans un rayon : son nom, et qui le porte ou ce qui le contient ; sans lui, il est au sol. VDM 04 l.290 */
+export interface ObjetRevele { nom: PlayerText; chez?: PlayerText }
+
+/** Un lieu trouvé dans un rayon : un milieu de la carte, un phénomène de la magie ou un établissement, et le lieu nommé d'où il est proche. LDB 48 l.702 ; VDM 06 l.506 ; DSLF 018 l.33 */
+export interface LieuRevele { milieu?: string; phenomene?: string; etablissement?: PlayerText; pres?: PlayerText }
 
 /** Ce qui se dit d'une mort : sa cause et qui l'a donnée, sa minute de jeu, l'espèce du mort. ADE II 02 l.829 ; VDM 09 l.465 */
 export interface MortRevelee { cause?: { genre: CauseDuDeces['genre']; auteur?: PlayerText; source?: CodexTarget }; a?: number; espece?: CodexTarget }

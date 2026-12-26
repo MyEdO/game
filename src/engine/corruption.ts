@@ -41,6 +41,7 @@ import type { RefDesignee } from '../data/schemas/grammaire/ref';
 import { mutationKindSchema } from '../data/schemas/grammaire/valeurs';
 import { effetsAgissants } from './suspension';
 import { possesses } from './skills';
+import { traitsPortes } from './talentsPossedes';
 import type { CeQueTeste } from './tests';
 import { groupesDe } from './groups';
 import { refLabel } from '../data/schemas/catalogue/libelles';
@@ -51,6 +52,10 @@ export type ExposureLevel = 'mineure' | 'moderee' | 'majeure';
 /** Échelle ORDONNÉE des Expositions (LDB 19 l.23-75), du plus léger au plus lourd — SOURCE UNIQUE du
  *  « cran » d'Influence corruptrice. */
 export const EXPOSURE_LADDER: ExposureLevel[] = ['mineure', 'moderee', 'majeure'];
+
+/** Les Degrés d'Exposition des Traits de créature de `c` dont la spécialisation en est un. LDB 85 l.87 ; VDM 04 l.533 */
+export const degresDExposition = (c: Combatant, cat: Catalogue): ExposureLevel[] =>
+  traitsPortes(c, cat).filter((t) => entreeDe('traits', t.id, cat)?.specsSource === 'exposureLevels').map((t) => t.arg as ExposureLevel);
 
 /** Ce qu'une règle ajoute au Sombre Pacte de `c` : la source de DR de sa relance, la Puissance qui le paie, ce qu'il laisse. */
 export type FaveurDuPacte = Pick<NonNullable<EntreeDuDataset<'regles'>['faveurDuPacte']>, 'align' | 'effet' | 'effects'> & { regle: string; source: LigneDeSource };
