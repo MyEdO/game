@@ -618,8 +618,8 @@ const doc = document(
             ctx.addIssue({ code: 'custom', path: ['lecture'], message: `${e.id} : l'objet qui lance un Sort le tient de sa fiche (\`lecture.sort\`) ou de sa spécialisation (\`specsSource\` « sorts »), jamais des deux` });
           if (e.ecriture && !e.lecture)
             ctx.addIssue({ code: 'custom', path: ['ecriture'], message: `${e.id} : un objet s’écrit quand il se lit (\`lecture\`)` });
-          for (const champ of ['sousLaFlottaison', 'incidentDeTir'] as const) if (e[champ] !== undefined && e.subType?.id !== 'munition-de-siege')
-            ctx.addIssue({ code: 'custom', path: [champ], message: `${e.id} : seule une munition de siège porte ce champ` });
+          for (const champ of ['sousLaFlottaison', 'incidentDeTir'] as const) if (e[champ] !== undefined && e.categorie !== 'ammunition')
+            ctx.addIssue({ code: 'custom', path: [champ], message: `${e.id} : seule une munition porte ce champ` });
           affinerLesQualites(e, e, ctx);
           e.variants?.forEach((variante, i) => affinerLesQualites({ ...e, categorie: variante.categorie ?? e.categorie }, {
             qualities: variante.qualities ?? e.qualities,

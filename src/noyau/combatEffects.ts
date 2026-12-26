@@ -2038,15 +2038,15 @@ export function rendreALEquipage(get: Get, set: SetFn, membre: Combatant, poste:
   return sortie;
 }
 
-/** Un Round où les membres du bord sans fiche subissent `ops`, l'air qui leur manque compris (`suffocationTick`) ; qui était déjà à
+/** Un Round où les membres du bord sans fiche subissent `ops`, au nom de `source`, l'air qui leur manque compris (`suffocationTick`) ; qui était déjà à
  *  0 Blessure en meurt, le registre ne tenant pas son décompte (maison). LDB 18 l.344-346 ; DPG 30 l.117 */
-export function eprouverLesSansFiche(get: Get, set: SetFn, ops: readonly GameOp[]): Applique {
+export function eprouverLesSansFiche(get: Get, set: SetFn, ops: readonly GameOp[], source: OpsCtx['source']): Applique {
   const { catalogue: cat, forgerUnId, gameTime } = get();
   const postes = membresSansFiche(get());
   if (!postes.length) return [];
   const rendus = postes.flatMap((poste) => {
     const membre = membreDuBord(poste, forgerUnId('membre-du-bord'), sourceDeLaGraine, cat);
-    applyOps(membre, [...ops], { idNeuf: forgerUnId, auteurId: null, catalogue: cat, now: gameTime });
+    applyOps(membre, [...ops], { idNeuf: forgerUnId, auteurId: null, source, catalogue: cat, now: gameTime });
     if (blessureDuMembre(poste) === 0) membre.suffocationCountdown = 1;
     suffocationTick(membre, cat);
     return rendreALEquipage(get, set, membre, poste);

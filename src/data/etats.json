@@ -3017,7 +3017,8 @@
     "label": "Mât fissuré",
     "source": {
       "book": "mer-des-griffes",
-      "page": 118
+      "page": 118,
+      "note": "MDG 13 l.716"
     },
     "desc": "Le mât tient encore : à chaque Tour, le navire réussit un Test de Résistance Facile (+40), ou son mât se brise.",
     "effects": [
@@ -3070,7 +3071,8 @@
     "label": "Barre brisée",
     "source": {
       "book": "mer-des-griffes",
-      "page": 119
+      "page": 119,
+      "note": "MDG 13 l.728"
     },
     "desc": "La barre a cédé : le navire ne se dirige plus tant qu’elle n’est pas réparée.",
     "sansVirage": true,
@@ -3083,7 +3085,8 @@
     "label": "Ancre à la traîne",
     "source": {
       "book": "mer-des-griffes",
-      "page": 120
+      "page": 120,
+      "note": "MDG 13 l.762"
     },
     "desc": "L’ancre file sous le navire et ne se relève plus : à chaque Tour, elle a 10 % de chances de se prendre au fond et de l’arrêter.",
     "effects": [
@@ -3147,7 +3150,8 @@
     "label": "Ancre prise",
     "source": {
       "book": "mer-des-griffes",
-      "page": 120
+      "page": 120,
+      "note": "MDG 13 l.762"
     },
     "desc": "L’ancre s’est prise au fond : le navire ne bouge plus tant que le cabestan n’est pas réparé ou l’ancre levée.",
     "passive": [

@@ -36,7 +36,15 @@ import { combatStakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { drDuTypeDeTest, hullNavalTraits, navalTraitsDe, shipHasNavalTrait } from './navalTraits';
 import type { ObjetTenu } from './faits';
 import type { Combatant, ConditionInstance, LigneDeDR, ModLine, NavalTraitRef, ShipPoste } from './types';
-import { critiquesEnVigueur, entreeDuCritiqueDeNavire, estRafistole, passifsDesCritiques, reparationDuCritique, reparerDeFortune, tientDeFortune } from './critiquesAuRegistre';
+import {
+  critiquesEnVigueur,
+  entreeDuCritiqueDeNavire,
+  estRafistole,
+  passifsDesCritiques,
+  reparationDuCritique,
+  reparerDeFortune,
+  tientDeFortune,
+} from './critiquesAuRegistre';
 import { propulsionsDuNavire, type PropulsionDuNavire } from './shipBuild';
 import { postesDeLaFamille } from './coque';
 import {
@@ -60,6 +68,10 @@ export function coupDeRangee(hit: ShipCrewHit, rangee: CodexTarget, enjeuDuCoup:
   const enjeu = combatStakeRef(enjeuDuCoup, { entryId: rangee.id, entryCategory: rangee.category }, cat);
   return { ...hit, test: { ...hit.test, test: poserEnjeu(hit.test.test, enjeu) } };
 }
+
+/** Le coup que la rangée `rangee` porte à qui grimpe (`aLaMontee`), l'enjeu de son épreuve à elle ; `undefined` : aucun. MDG 13 l.709 */
+export const coupALaMontee = ({ id, aLaMontee }: ShipCritEntry, cat: Catalogue): ShipCrewHit | undefined =>
+  aLaMontee && coupDeRangee(aLaMontee.coup, { category: CATEGORIE_DES_RANGEES, id }, 'bateau-coup-equipage', cat);
 
 /** Un Critique de coque tel que le journal le dit : sa localisation (`localisations-de-coque.json`) et sa rangée désignée
  *  au Codex (#4574). `eclats` : l'Indice d'Éclats, posé sur le seul Critique dont les Éclats s'appliquent

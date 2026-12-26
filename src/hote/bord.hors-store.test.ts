@@ -1,7 +1,7 @@
 /** Les postes et les réglages de semaine se lisent sur le navire et les héros de la partie. MyEdO/game#5236. */
 import { expect, it } from 'vitest';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
+import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catalogue';
 import { estUnAeronef } from '../engine/airNavigation';
 import { ouvrirLeBanc } from '../noyau/banc.testkit';
 import { heroDuDuel } from '../noyau/combatDeTest.testkit';
@@ -75,5 +75,5 @@ it('à bord d’un aéronef, seules les stations se tiennent : ni rôle d’équ
   banc.setState({ party: [heroDuDuel()], vessel: { uid: 'navire-1', vehicleId: aeronef.id, jauges: moralDeTest() } });
   const [navire, heros] = bord(banc.getState(), false, 1);
   expect(navire.elements.map((e) => e.id)).toEqual(['jour', 'marins', 'coque']);
-  expect(heros.elements.map((e) => e.id)).toEqual([...aeronef.stations!.map((x) => 'station/' + x.station.id), 'station/libre']);
+  expect(heros.elements.map((e) => e.id)).toEqual([...aeronef.stations!.filter((x) => !entreeDe('stations', x.station.id, cat)?.posee).map((x) => 'station/' + x.station.id), 'station/libre']);
 });

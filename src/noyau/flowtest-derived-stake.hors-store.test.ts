@@ -54,7 +54,7 @@ import { readCorpus } from '../../scripts/guards/lib/sourceCorpus.mjs';
 import { documentsDeCritiques } from '../data/schemas/catalogue/shipCriticals';
 import { resolveCritique } from '../engine/critical';
 import { miscastRowSource } from '../engine/miscast';
-import { coupDeRangee, lireCritiqueDeNavire } from '../engine/shipCritical';
+import { coupALaMontee, coupDeRangee, lireCritiqueDeNavire } from '../engine/shipCritical';
 import { makeRNG } from '../engine/dice';
 import { applyOps } from '../engine/ops';
 import { recomputeLoadout } from '../engine/items';
@@ -183,13 +183,15 @@ function noeudsTestDe(f: Flow | undefined): Extract<Flow, { kind: 'test' }>[] {
 }
 
 /** Les enjeux RÉELLEMENT posés par `lireCritiqueDeNavire` sur les nœuds `test` d'un jeu de Critiques de
- *  coque : un par rangée portant un coup à l'équipage À ÉPREUVE (un coup CERTAIN — `ops`,
+ *  coque : un par rangée portant un coup à l'équipage ou à qui grimpe À ÉPREUVE (un coup CERTAIN — `ops`,
  *  MSRC 07 l.82 — n'a pas de nœud, donc rien à nommer). Dé FORCÉ sur le `min` de la rangée → c'est bien SA
  *  ligne qui sort. */
 function enjeuxDesCoupsAEquipage(): { entryId: string; stake: StakeRef | undefined }[] {
   const out: { entryId: string; stake: StakeRef | undefined }[] = [];
   for (const critiques of documentsDeCritiques(catalogueNaval)) {
     for (const e of critiques.document.entries) {
+      const montee = coupALaMontee(e, catalogueNaval);
+      if (montee?.test) out.push({ entryId: e.id, stake: montee.test.test.stake });
       if (!e.crewHit?.test) continue;
       const resolu = lireCritiqueDeNavire(critiques, e.min ?? null, catalogueNaval);
       out.push({ entryId: e.id, stake: resolu.crewHit?.test?.test.stake });

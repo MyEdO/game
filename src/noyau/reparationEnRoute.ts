@@ -44,7 +44,15 @@ import { progresDeLEtape } from './progresEtendu';
 import { refusAQuai } from './portFlow';
 import { refuserGeste } from './refusVisible';
 import { buildBand, choiceStep, dieStep, idDansLaSequence, monoStep, openSequence, participantsDuJet, sourceDeLaGraine, testeurDOffice } from './rollSeam';
-import { activeSeaPrecipitation, fixerLesCritiquesDeLaCoque, fixerLesCritiquesDuNavire, noteSeaLine, perdreLeTempsDuTrajet, poursuivreApresLaReparation, setVesselHull } from './seaVoyageFlow';
+import {
+  activeSeaPrecipitation,
+  fixerLesCritiquesDeLaCoque,
+  fixerLesCritiquesDuNavire,
+  noteSeaLine,
+  perdreLeTempsDuTrajet,
+  poursuivreApresLaReparation,
+  setVesselHull,
+} from './seaVoyageFlow';
 import { membreDuBord, membresExposes, navigationDuNavire, porteurDuPoste, estUnGrandNavire, shipboardSouls, shipCrewAssignments } from './shipCrew';
 import { reparationMaritime } from '../engine/seaNavigation';
 import { payerLesActions, saggrave } from './combatFlow';

@@ -194,7 +194,7 @@ export function jouerLEcheance(get: Get, set: SetFn, h: Combatant, { minute, cle
   const lignes = applyTriggeredEffects(get, h, [effet], 'onHorloge', { set, now: minute, stacks, affliction, onCorruptionExposure });
   if (effet.on !== 'aBord' || !estLeNavireDeCampagne(h, vessel)) return lignes;
   const ops = flattenFlow(effet.flow, combatConditionCtx(h, { caster: h, catalogue }), catalogue).flatMap((e) => (isEffectOp(e) ? e.ops : []));
-  return ops.length ? [...lignes, ...eprouverLesSansFiche(get, set, ops)] : lignes; // DPG 30 l.117
+  return ops.length ? [...lignes, ...eprouverLesSansFiche(get, set, ops, effet.source)] : lignes; // DPG 30 l.117
 }
 
 /** Un Test d'Exposition par cible des Influences `retenues`. ADE II 04 l.166, l.183 */

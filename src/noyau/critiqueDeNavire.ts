@@ -22,7 +22,7 @@ import { estOpABord, poserLesDes } from '../engine/faitsDOp';
 import { applyOps, type GameOp, type OpsCtx } from '../engine/ops';
 import { rigDuNavire, tableDeLaCoque } from '../engine/shipBuild';
 import {
-  appliquerCritiqueDeNavire, DE_DES_CRITIQUES_DE_COQUE, DE_DES_ECLATS, demandesDuCritique, lireCritiqueDeNavire, localisationApplicable,
+  appliquerCritiqueDeNavire, coupALaMontee, DE_DES_CRITIQUES_DE_COQUE, DE_DES_ECLATS, demandesDuCritique, lireCritiqueDeNavire, localisationApplicable,
   moteursDuNavire, occupantsExposes, rangeeQuiJoue,
 } from '../engine/shipCritical';
 import { findTableEntry } from '../engine/tables';
@@ -417,7 +417,7 @@ export const TABLES = {
       const marin = actorIn(get(), step.actorId ?? '');
       const coque = coqueParId(get(), String(step.meta?.hullId));
       const { entree } = entreeDuCritiqueDeNavire(garanti(step.meta?.critiqueDeLaMontee, step.id, 'Critique de la montée'), catalogue);
-      const { chance, coup } = garanti(entree.aLaMontee, step.id, 'risque de la montée');
+      const chance = garanti(entree.aLaMontee, step.id, 'risque de la montée').chance, coup = garanti(coupALaMontee(entree, catalogue), step.id, 'coup de la montée');
       if (!marin || !coque || garanti(step.de?.result, step.id, 'dé de la montée').total > chance) return;
       const ctx: OpsCtx = { idNeuf: forgerUnId, auteurId: null, hull: coque };
       return { applique: jouerLesVictimes(get, set, { id: step.id, victimes: [marin], ops: structuredClone(coup.ops ?? []), ctx, testFlow: structuredClone(coup.test), ctxDeLEpreuve: { ...ctx, label: entree.label } }) };

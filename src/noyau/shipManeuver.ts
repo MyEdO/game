@@ -29,7 +29,15 @@ import { contenanceDuNavire, navalMoveMod, navalMoveMult, navalSkillTestDR, nava
 import { cargoOverload } from '../engine/seaVoyage';
 import { estUnAeronef, navigationAerienne } from '../engine/airNavigation';
 import type { DiceSpec } from '../engine/dice';
-import { drDuCritiqueAuTestDEquipage, drDuCritiqueDeNavire, malusDeBarreDesEtats, obeitALaBarre, occupantsExposes, propulsionAvarieeDuNavire, tireLaCoque } from '../engine/shipCritical';
+import {
+  drDuCritiqueAuTestDEquipage,
+  drDuCritiqueDeNavire,
+  malusDeBarreDesEtats,
+  obeitALaBarre,
+  occupantsExposes,
+  propulsionAvarieeDuNavire,
+  tireLaCoque,
+} from '../engine/shipCritical';
 import { crewRoleValue, crewRoleTestMods, capToSuccesMinime, crewTestSuccess, difficulteDuRole, jetDuRole } from '../engine/crewMorale';
 import { autoFormCrews, emettreLaFormation, placementPenalty, translaterFormation, vehiculeDeBord } from './monde/shipPostes';
 import { placeCombatant } from './monde/spawn';
