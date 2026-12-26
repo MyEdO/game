@@ -95,6 +95,8 @@ import {
   reprendreApresSauvegarde,
   cloreLaReprise,
   avancerLaFileDuDestin,
+  jouerLesEffetsEnAttente,
+  relierDAvantLeCoup,
   laisserTomberLeCoup,
   poursuivreLaSerie,
   advanceTurn,
@@ -275,11 +277,6 @@ import {
   coupAApplique,
   hydrateAttackTR,
 } from '../engine/combat';
-import {
-  setContact,
-  setEngaged,
-} from '../engine/engagement';
-import { setGrapple } from '../engine/grapple';
 import { groupAdvantage, mirrorPools } from '../engine/advantagePool';
 import { avantageDiffere, campGain, cederLeMomentum, spendableAdvantage, startAdvantagePools } from './combat/advantagePool';
 import { gacherLaVisee } from './visee';
@@ -2981,6 +2978,7 @@ export function choixDuCombat(get: Get, set: Set): Pick<CorpsDesChoix, 'destin' 
       }
       const tete = get().pendingFateSave;
       tranchee = (tete?.source === 'avantLesDegats' || tete?.source === 'hit') && !porteurParId(get(), tete.heroId)?.fate ? tete : null;
+      if (tranchee?.source === 'hit') jouerLesEffetsEnAttente(get, set, tranchee, false);
       if (tranchee) avancerLaFileDuDestin(get, set);
     }
     if (get().pendingFateSave) {
@@ -2998,30 +2996,28 @@ export function choixDuCombat(get: Get, set: Set): Pick<CorpsDesChoix, 'destin' 
       if (p?.source !== 'hit' && p?.source !== 'avantLesDegats') return; // `fateSaveOptions` : seul un coup s'évite
       if (p.source === 'hit') laisserTomberLeCoup(get, set, p); // LDB 17 l.32
       const hero = porteurParId(get(), p.heroId);
-      avancerLaFileDuDestin(get, set);
-      if (!hero) return;
+      if (!hero) return avancerLaFileDuDestin(get, set);
       // LDB 17 l.32 : le porteur rendu à son état d'avant le coup, puis le Point de Destin dépensé ; CRB 025 l.25 : avant
       // les Dégâts, le coup n'a encore rien écrit sur lui.
       if (p.source === 'hit') {
         for (const cle of Object.keys(hero)) if (!(cle in p.avantLeCoup)) delete (hero as unknown as Record<string, unknown>)[cle];
         Object.assign(hero, p.avantLeCoup);
-        // Les liens levés par la mise hors de combat (`clearEngagementOf`), reposés des deux côtés sur les vivants ; un lien
-        // vers un absent ou un hors de combat sort de la liste du héros.
-        for (const [cle, lier] of [['engagedWith', setEngaged], ['contactWith', setContact], ['grapplingWith', setGrapple]] as const) {
-          const vivants = (hero[cle] ?? []).map((id) => porteurParId(get(), id)).filter((o): o is Combatant => !!o && !isOutOfAction(o, get().catalogue));
-          if (hero[cle]) hero[cle] = vivants.map((o) => o.id);
-          for (const o of vivants) lier(hero, o);
-        }
+        relierDAvantLeCoup(get, hero, p.avantLeCoup);
+        const reserves = get().battle?.advantagePools;
+        if (reserves) mirrorPools(reserves, [hero]); // AA 11 l.11-13
       }
       const sacrifice = varierLaReserve(hero, 'fate', -1);
       journaliser(get, set, sacrifice ? [entreeDeFait(hero, sacrifice, { libelle: t('journal.destin.eviter') })] : [], 'information', { actorId: hero.id });
       animositeDuDestin(get, set, hero, p.cause.assaillantId);
+      if (p.source === 'hit') jouerLesEffetsEnAttente(get, set, p, true);
+      avancerLaFileDuDestin(get, set);
       reprendreApresLeChoix(p, 'eviter');
     },
     survivre: () => {
       const p = get().pendingFateSave;
       if (!p || p.source === 'avantLesDegats') return; // `fateSaveOptions` : survivre ne s'offre qu'à la mort
       const hero = porteurParId(get(), p.heroId);
+      if (p.source === 'hit') jouerLesEffetsEnAttente(get, set, p, false);
       avancerLaFileDuDestin(get, set);
       if (!hero) return;
       const defaite = hero.mortEnSuspens?.defaite;
@@ -3034,6 +3030,7 @@ export function choixDuCombat(get: Get, set: Set): Pick<CorpsDesChoix, 'destin' 
     accepter: () => {
       const p = get().pendingFateSave;
       if (!p) return;
+      if (p.source === 'hit') jouerLesEffetsEnAttente(get, set, p, false);
       avancerLaFileDuDestin(get, set);
       reprendreApresLeChoix(p, 'accepter');
     },

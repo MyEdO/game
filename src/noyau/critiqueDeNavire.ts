@@ -27,7 +27,7 @@ import { altitudePerdue, perdreDeLAltitude } from './airVoyageFlow';
 import { accueilDuMonde, pushStep, type TableStepDef } from './cascade';
 import { bandeTriggeredTest } from './combat/triggeredTest';
 import { applyLeafOps, drainPendingLog, MAIN_RENDUE } from './combatEffects';
-import { apresLeCritiqueDe, cloreLaReprise, frapperLeMarin } from './combatFlow';
+import { apresLeCritiqueDe, cloreLaReprise, frapperLeMarin, instantaneAvantLeCoup } from './combatFlow';
 import { touchActors } from './combatOrParty';
 import type { Jeu } from './etat';
 import type { Get, Set } from './flowTypes';
@@ -211,7 +211,7 @@ export function ouvrirLesCritiques(get: Get, set: Set, f: FileDeCritiques): Appl
   }
   if (f.coup) {
     const auteur = f.auteurId === undefined ? undefined : actorIn(get(), f.auteurId);
-    apresLeCritiqueDe({ get, set, auteur, cible: coque, lieu: f.coup.lieu, log: applique, ctx: f.coup.ctx })('subie', f.coup.origine);
+    apresLeCritiqueDe({ get, set, auteur, cible: coque, lieu: f.coup.lieu, log: applique, ctx: f.coup.ctx, avantLeCoup: instantaneAvantLeCoup(coque) })('subie', f.coup.origine);
   }
   applique.push(...drainPendingLog(get, set).map((e) => e.entree));
   if (stacks(coque, VOIE_D_EAU, cat) > voiesAvant) applique.push(...holeBoat(get, set, coque));

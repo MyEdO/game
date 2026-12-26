@@ -58,6 +58,7 @@ import { programmer, enAttente, type Jeton } from './plateforme';
 import { travailEnCours } from './reprises';
 import { fateSaveOptions } from '../engine/fortune';
 import { recompteurDuCoup } from './combat/compteDuCoupSuspendu';
+import { memeFenetre } from './combat/effetsDuCoup';
 import { catalogueDu } from '../engine/catalogueDu';
 import { reglageDeLaQuantite, reglageDuChoix, type Reglage } from './reglages';
 import { reglagesDuFlux, VERBE_DE_REGLAGE, type ArgumentsDuReglage } from './reglagesDuJet';
@@ -639,7 +640,7 @@ export function tickCombatAuto(get: Get, set: Set): void {
           : porteur && assaillant && attaqueLetale(assaillant, porteur, destin.suite, cat) ? 'eviter' : 'accepter';
         programmer(() => {
           const courant = get();
-          if (courant.pendingFateSave !== destin || pickActiveModalKey(courant) !== 'destin'
+          if (!memeFenetre(courant.pendingFateSave, destin) || pickActiveModalKey(courant) !== 'destin'
             || siegeDeLaCadence(courant) !== siege || !destinTranche(courant)) return;
           jouerPourLeSiege(courant, siege, () => courant.fenetreChoisir('destin', 'issue', issue));
         }, beatHold(get, 'autoResolve'));

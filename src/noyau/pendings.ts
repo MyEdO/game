@@ -83,7 +83,7 @@ import type { CiblesAcquises, TypeAcquis } from '../engine/psychology';
 import type { SuiteDeCorruption } from '../engine/corruption';
 import type { CiblePsy } from '../engine/psych/ciblage';
 import type { RecapLine } from './recapLine';
-import type { FaitApplique } from '../engine/faits';
+import type { FaitApplique, FaitDAvantage } from '../engine/faits';
 import type { SourceDuFait } from '../engine/journal';
 import type { RollLineParts } from './ligneDeJet';
 import type { RollParticipant, MultiPending, PendingBase } from './rollFlowFactory';
@@ -1172,6 +1172,29 @@ export interface PendingAbsorption {
   objet: string;
   suite: SauvegardeSuite;
 }
+
+/** Un coup d'arme porté, tel que ses effets le relisent. */
+export interface CoupPorte {
+  attackerId: string;
+  targetId: string;
+  weapon: Weapon;
+  res: AttackResult;
+}
+
+/** Ce qu'un coup fait à d'autres que sa victime, et que le Destin de celle-ci peut éviter (`combat/effetsDuCoup.ts`), joué par
+ *  `combatFlow.jouerLEffetDuCoup`. JSON-sérialisable : il attend sur la fenêtre de Destin. LDB 17 l.32 */
+export type EffetDuCoup =
+  /** L'Avantage que le coup a déplacé, `touche` s'il a porté ; `gagnant`, celui dont il est le premier gain du Round. Il se
+   *  défait avec un coup évité. LDB 13 l.123 ; LDB 14 l.219 */
+  | { genre: 'avantage'; faits: readonly FaitDAvantage[]; touche: boolean; gagnant?: string }
+  | { genre: 'critique'; subie: boolean; origine: OrigineCritique; cibleId: string; auteurId?: string; lieu: HitLocation; arme?: Weapon; woundsDealt?: number }
+  | { genre: 'perte'; cibleId: string; perdues: number; types: readonly string[] }
+  | { genre: 'touche'; coup: CoupPorte }
+  | { genre: 'toucheSansJet'; attackerId: string; targetId: string; weapon: Weapon; location?: HitLocation; jet: JetPourToucher; margin?: number; blessures: number }
+  | { genre: 'projectile'; touche: ToucheDeProjectile; lieu: HitLocation; infligees: number; types: readonly string[] }
+  | { genre: 'sort'; sort: SortSurLaCible }
+  | { genre: 'rebond'; touche: ToucheDeProjectile; blessures: number }
+  | { genre: 'apresCoup'; queue: QueueDuCoup };
 
 /** L'APRÈS-COUP d'un coup appliqué (#1508 T3b-4) — UNE liste ordonnée de temps, jouée par
  *  `combatFlow.jouerLApresCoup` depuis le temps porté par la queue (`QueueDuCoup.depuis`). L'ordre est

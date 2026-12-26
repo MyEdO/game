@@ -3,8 +3,8 @@ import { refusDAcces } from '../engine/flowCore';
 import { catalogueDu } from '../engine/catalogueDu';
 import { armureUtilisableA, pieceEtendue } from '../engine/pieceDArmure';
 import { avantagesDuModele, briserLaPiece, deblocageDuModele, itemLabel, objetTenu, refusDuMecanisme, userLaPieceA } from '../engine/items';
-import { entreeDeFait, faitDObjet, type FaitDObjet } from '../engine/faits';
-import type { RaisonDuRefus } from '../engine/journal';
+import { entreeDeFait, faitDObjet, type Applique, type FaitDObjet } from '../engine/faits';
+import type { EntreeDuJournal, RaisonDuRefus } from '../engine/journal';
 import { refusPersonneNePeutTenter } from '../engine/skills';
 import type { Combatant, ItemInstance } from '../engine/types';
 import { collectionDuCatalogue, type Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -15,12 +15,12 @@ import { garanti } from '../lib/garanti';
 import { t } from '../i18n';
 import { conditionCtxDe } from './bourseFlow';
 import { pushStep, type TableStepDef } from './cascade';
-import { cloreLaReprise, recompterLeCoupDevie, reprendreLeCritiqueSuspendu, suspendreLeCritique, type CoupDevie } from './combatFlow';
+import { cloreLaReprise, recompterLeCoupDevie, reprendreLeCritiqueSuspendu, solderLeCoup, suspendreLeCritique, type CoupDevie } from './combatFlow';
 import { cloturer, MAIN_RENDUE, revealPurpose } from './combatEffects';
 import { diviseurDeReparation } from '../engine/repair';
 import { touchActors } from './combatOrParty';
 import type { IdDObjet } from './designations';
-import type { Jeu } from './etat';
+import type { CritiqueSuspendu, Jeu } from './etat';
 import type { Get, Set } from './flowTypes';
 import type { CatalogueDeLaPartie, FabriqueDuNoyau } from './machinerieDuNoyau';
 import { ecrireLesPorteurs } from './monde/carrier';
@@ -29,6 +29,7 @@ import { tablesTirees } from './partyFlow';
 import { refuserGeste } from './refusVisible';
 import { MINUTES_PAR_TEST, objetATravailler, objetPorte } from './reparationFlow';
 import { candidatsDuTest, openPartyTest, tableStep } from './rollSeam';
+import type { CascadeStep } from './pendings';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import { refusDInventaire } from './verrousDeFiche';
 
@@ -117,36 +118,45 @@ export function creerActionsDuMecanisme(get: Get, set: Set) {
   } satisfies FabriqueDuNoyau;
 }
 
+/** Une pièce que le dé d'avant a brisée n'a plus de PA à perdre ; usée, elle fait recompter le coup qu'elle dévie ; sans
+ *  dé, l'étape sautée (`laisserTomberLeCoup`) n'use rien.
+ *  ADE3 27 l.21-28 ; LDB 63 l.32 */
+function jouerLUsure(get: Get, set: Set, step: CascadeStep, devie?: CritiqueSuspendu): { applique: Applique; dejaDites?: true } | undefined {
+  const tire = step.table?.result;
+  if (!tire) return;
+  const uid = String(step.meta?.itemUid);
+  const porteur = porteurParId(get(), garanti(step.actorId, step.id, 'porteur de la pièce'));
+  const it = porteur?.items?.find((i) => i.uid === uid);
+  const lieu = hitLocationSchema.parse(step.meta?.localisation);
+  if (!porteur || !it || !armureUtilisableA(pieceEtendue(porteur.items, it, get().catalogue), lieu, get().catalogue)) return;
+  const issue = issueDUsureSchema.parse(tire.id);
+  if (issue === 'intacte') return { applique: [entreeDeFait(porteur, faitDObjet(porteur, objetTenu(it), issue))] };
+  const fait = ecrireLaPiece(get, set, porteur.id, uid, (piece) => {
+    if (issue === 'usee') return userLaPieceA(porteur, piece, lieu, get().catalogue);
+    piece.mecanismeBloque = true;
+    return faitDObjet(porteur, objetTenu(piece), issue);
+  });
+  const applique = [entreeDeFait(porteur, fait)];
+  if (issue !== 'usee' || !devie?.ctx) return { applique };
+  const use = garanti(porteurParId(get(), porteur.id), porteur.id, 'porteur de la pièce');
+  recompterLeCoupDevie(get, set, use, lieu, { avantLeCoup: devie.avantLeCoup, ctx: devie.ctx }, applique);
+  cloreLaReprise(get, set, use, applique, garanti(devie.ctx.attackerId, step.id, 'auteur du coup dévié'));
+  set(touchActors(get()));
+  return { applique, dejaDites: true };
+}
+
 /** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */
 export const TABLES = {
   appliers: {
-    /** Une pièce que le dé d'avant a brisée n'a plus de PA à perdre ; usée, elle fait recompter le coup qu'elle dévie ; sans
-     *  dé, l'étape sautée (`laisserTomberLeCoup`) n'use rien.
-     *  ADE3 27 l.21-28 ; LDB 63 l.32 */
+    /** Le dé de la pièce, puis les effets du coup qui l'attendaient. LDB 17 l.32 */
     usureDArmure: (get, set, step) => {
       const devie = get().critiquesSuspendus.find((c) => c.etapeId === step.id);
-      if (devie) reprendreLeCritiqueSuspendu(get, set, step.id);
-      const tire = step.table?.result;
-      if (!tire) return;
-      const uid = String(step.meta?.itemUid);
-      const porteur = porteurParId(get(), garanti(step.actorId, step.id, 'porteur de la pièce'));
-      const it = porteur?.items?.find((i) => i.uid === uid);
-      const lieu = hitLocationSchema.parse(step.meta?.localisation);
-      if (!porteur || !it || !armureUtilisableA(pieceEtendue(porteur.items, it, get().catalogue), lieu, get().catalogue)) return;
-      const issue = issueDUsureSchema.parse(tire.id);
-      if (issue === 'intacte') return { applique: [entreeDeFait(porteur, faitDObjet(porteur, objetTenu(it), issue))] };
-      const fait = ecrireLaPiece(get, set, porteur.id, uid, (piece) => {
-        if (issue === 'usee') return userLaPieceA(porteur, piece, lieu, get().catalogue);
-        piece.mecanismeBloque = true;
-        return faitDObjet(porteur, objetTenu(piece), issue);
-      });
-      const applique = [entreeDeFait(porteur, fait)];
-      if (issue !== 'usee' || !devie?.ctx) return { applique };
-      const use = garanti(porteurParId(get(), porteur.id), porteur.id, 'porteur de la pièce');
-      recompterLeCoupDevie(get, set, use, lieu, { avantLeCoup: devie.avantLeCoup, ctx: devie.ctx }, applique);
-      cloreLaReprise(get, set, use, applique, garanti(devie.ctx.attackerId, step.id, 'auteur du coup dévié'));
-      set(touchActors(get()));
-      return { applique, dejaDites: true };
+      if (!devie) return jouerLUsure(get, set, step);
+      const avantLeCoup = reprendreLeCritiqueSuspendu(get, set, step.id);
+      const joue = jouerLUsure(get, set, step, devie);
+      const suites: EntreeDuJournal[] = [];
+      solderLeCoup(get, set, avantLeCoup, suites);
+      return suites.length ? { ...joue, applique: [...(joue?.applique ?? []), ...suites] } : joue;
     },
     /** L'heure de travail, à l'allure de l'artisan, passe quel que soit le résultat. ADE3 27 l.28 ; CRB 021 l.688 */
     deblocageDuMecanisme: (get, set, step, hero) => {
