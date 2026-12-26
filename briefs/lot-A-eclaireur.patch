@@ -1,0 +1,1180 @@
+diff --git a/projets/malepierre/composition.json b/projets/malepierre/composition.json
+index 97713c6b2c..fc6bb7a74c 100644
+--- a/projets/malepierre/composition.json
++++ b/projets/malepierre/composition.json
+@@ -576,6 +576,71 @@
+      }
+     ],
+     "stakeForm": "descripteur"
++   },
++   {
++    "id": "partir-en-eclaireur",
++    "type": "activities",
++    "label": "Partir en éclaireur",
++    "icon": "action/viser",
++    "contexts": [
++     "interlude"
++    ],
++    "source": {
++     "book": "archives-de-l-empire-2",
++     "page": 85
++    },
++    "maison": "Le Repérage d’avant la bataille, tenu d’une semaine à l’autre : un membre par bande et par semaine, qui manque la bataille. Valeurs d’adaptation MyEdO/game#7875.",
++    "descRef": {
++     "book": "archives-de-l-empire-2",
++     "ch": "08",
++     "parts": [
++      {
++       "kind": "blocs",
++       "sec": "reperage",
++       "secOcc": 1,
++       "b0": 0,
++       "b1": 0,
++       "sum": "4109b982a19582df"
++      }
++     ]
++    },
++    "flow": {
++     "kind": "effet",
++     "effet": {
++      "type": "ops",
++      "on": "heros",
++      "ops": [
++       {
++        "op": "envoyerEnEclaireur",
++        "aDesigner": true
++       }
++      ]
++     }
++    },
++    "temps": {
++     "activites": 1
++    },
++    "stake": [
++     {
++      "genre": "regle",
++      "titre": "Test combiné",
++      "effet": "Discrétion (Urbaine) et Perception, au retour de l’éclaireur, à la clôture de la semaine."
++     },
++     {
++      "genre": "regle",
++      "titre": "Absent",
++      "effet": "il manque la bataille de la semaine."
++     },
++     {
++      "genre": "reussite",
++      "titre": "Réussite",
++      "effet": "les bandes du quartier, leurs effectifs et leurs carrières, jusqu’à la clôture du tour suivant."
++     }
++    ],
++    "stakeForm": "descripteur",
++    "designe": [
++     "lieuHorsDeVue"
++    ]
+    }
+   ],
+   "factions.json": [
+diff --git a/projets/malepierre/contenu.ts b/projets/malepierre/contenu.ts
+index 7fb7bbb2ce..cf48b32a08 100644
+--- a/projets/malepierre/contenu.ts
++++ b/projets/malepierre/contenu.ts
+@@ -215,10 +215,10 @@ const TEMPERAMENTS: NonNullable<ReglageDuTour['croisement']> = {
+ };
+ 
+ /** Le tour d'une semaine, ses rencontres jouées, l'objectif principal au vainqueur, plus haut contre plus fort que lui
+- *  (CRB 076 l.137), la survie et l'antagoniste aux deux bandes (CRB 076 l.129, l.132 ; MyEdO/game#5201 § 7), et la fouille des deux camps, celle du vainqueur à +10 au dé de la table, ce que vaut un Avantage (LDB 14 l.215 ; MyEdO/game#5274) ; les bandes d'un même lieu y choisissent de se battre (`TEMPERAMENTS`), et ne voient que leur lieu et ses voisins ; elles s'y pistent, nomment cinq lieutenants au plus, dont deux dès la fondation, ensuite après trois batailles, et leurs Hommes de main suivent leur plan (MyEdO/game#7875). Valeur d'adaptation MyEdO/game#5215 */
++ *  (CRB 076 l.137), la survie et l'antagoniste aux deux bandes (CRB 076 l.129, l.132 ; MyEdO/game#5201 § 7), et la fouille des deux camps, celle du vainqueur à +10 au dé de la table, ce que vaut un Avantage (LDB 14 l.215 ; MyEdO/game#5274) ; les bandes d'un même lieu y choisissent de se battre (`TEMPERAMENTS`), et ne voient que leur lieu et ses voisins ; elles y envoient un éclaireur, s'y pistent, nomment cinq lieutenants au plus, dont deux dès la fondation, ensuite après trois batailles, et leurs Hommes de main suivent leur plan (MyEdO/game#7875). Valeur d'adaptation MyEdO/game#5215 */
+ export const REGLAGE_DU_TOUR: ReglageDuTour = {
+   duree: { semaines: 1 }, rencontre: RENCONTRE_DE_LA_BATAILLE, levees: LEVEES, rencontres: 'jouees', fouille: { vainqueur: 10 }, scenarios: SCENARIOS, giteEtCouvert: 'payes', trajets: 'locaux',
+-  croisement: TEMPERAMENTS, vue: 'voisins', pistage: true, lieutenants: { max: 5, fondation: 2, batailles: 3 }, planDOffice: true,
++  croisement: TEMPERAMENTS, vue: 'voisins', eclaireurs: true, pistage: true, lieutenants: { max: 5, fondation: 2, batailles: 3 }, planDOffice: true,
+   combat: { survie: { bareme: 'survie' }, antagoniste: { bareme: 'antagoniste', valeur: 15 } },
+   victoire: [
+     { rapport: 0, px: { bareme: 'objectifPrincipal', valeur: 50 } },
+diff --git a/scripts/docs/build-vocabulaire.mjs b/scripts/docs/build-vocabulaire.mjs
+index b4739c9e29..287fa98f54 100644
+--- a/scripts/docs/build-vocabulaire.mjs
++++ b/scripts/docs/build-vocabulaire.mjs
+@@ -64,7 +64,7 @@ function rendu() {
+     ['Fret, ravitaillement et état d\'un lieu : structures, ruine, blocus, jungle', /\bfret\b|ravitaillement|vivres|structures?\b|ruine|blocus|jungle|d[ée]fricher/i],
+     ['Faim, provisions, alcool, ivresse', /\bfaim\b|\bnourrir\b|manger|\bboire\b|provision|fourrage|\brations?\b|alcool|ivresse|boisson/i],
+     ['Hommes d\'un lieu : garde, postes, refus de servir', /^refusDeServir\b/i],
+-    ['Intermède : activités, événements et marchés', /^(?:ecouler|renseignerSurLaCible|disponibilite|dette|identiteDEmprunt|rabaisDIntermede|modificateurDuMarche|revenusInterdits|depotsDIntermede|activitesDIntermede|plafondDActivites|reparerUnObjet|planquePillee|argentParEchelon|coutDActivite|activiteOfferte|depotsRestreints|activitesDuGroupe|failliteBancaire|faveurAcquise|faveurAcquittee|inversionDuJet|devoirsDuPouvoirLeves|financerUneExpedition|retarderLOuvrage|recommencerLOuvrage|avancerLOuvrage|commanderUnOuvrage|expertTrouve|expertConnu|abandonnerLAmbition|interetMajore|entrepriseSaisie|faveurAuCreancier|revenusObliges|financementInterdit|niveauProvisoire|interetOffert|interetMultiplie|niveauPerdu|detteReduite|entrepriseRachetee|bienDeLEntreprise|graceDuCulte|competenceAuChoix|creancierChange|evenementDeLaSorte|sourceInventee|modDeGain|suiteDEvenement|suiteLevee|faveurRabaissee|marquer|demarquer|mettreAuTravail|rivalite|adherer|quotaAcquitte)\b/i],
++    ['Intermède : activités, événements et marchés', /^(?:ecouler|renseignerSurLaCible|envoyerEnEclaireur|disponibilite|dette|identiteDEmprunt|rabaisDIntermede|modificateurDuMarche|revenusInterdits|depotsDIntermede|activitesDIntermede|plafondDActivites|reparerUnObjet|planquePillee|argentParEchelon|coutDActivite|activiteOfferte|depotsRestreints|activitesDuGroupe|failliteBancaire|faveurAcquise|faveurAcquittee|inversionDuJet|devoirsDuPouvoirLeves|financerUneExpedition|retarderLOuvrage|recommencerLOuvrage|avancerLOuvrage|commanderUnOuvrage|expertTrouve|expertConnu|abandonnerLAmbition|interetMajore|entrepriseSaisie|faveurAuCreancier|revenusObliges|financementInterdit|niveauProvisoire|interetOffert|interetMultiplie|niveauPerdu|detteReduite|entrepriseRachetee|bienDeLEntreprise|graceDuCulte|competenceAuChoix|creancierChange|evenementDeLaSorte|sourceInventee|modDeGain|suiteDEvenement|suiteLevee|faveurRabaissee|marquer|demarquer|mettreAuTravail|rivalite|adherer|quotaAcquitte)\b/i],
+     ['Justice : délit, casier, mandat, piste, confiscation, geôle', /^(?:delit|delitSolde|horsLaLoi|confisquer|emprisonner|liberer|renforcerLeGuet|mandat|pister|lotsIllicites)\b/i],
+     ['Jauges nommées : variation, facteur, palier', /\bjauge\b/i],
+     ['Lieu fragile : Intégrité, éboulement, effondrement', /^perilDuLieu\b/i],
+diff --git a/src/data/regles.json b/src/data/regles.json
+index 8bd8ee8a6e..798be09d97 100644
+--- a/src/data/regles.json
++++ b/src/data/regles.json
+@@ -12223,6 +12223,80 @@
+       }
+     ]
+   },
++  {
++    "id": "eclaireurs-en-campagne",
++    "type": "regles",
++    "label": "Éclaireurs en campagne",
++    "descRef": {
++      "book": "archives-de-l-empire-2",
++      "ch": "08",
++      "parts": [
++        {
++          "kind": "blocs",
++          "sec": "reperage",
++          "secOcc": 1,
++          "b0": 0,
++          "b1": 0,
++          "sum": "4109b982a19582df"
++        }
++      ]
++    },
++    "source": {
++      "book": "archives-de-l-empire-2",
++      "page": 85,
++      "note": "ADE II 08 l.102"
++    },
++    "maison": "Au tour de campagne d’un jeu qui le demande, une bande envoie un membre par semaine à un lieu qu’elle ne voit pas ; il manque la bataille de la semaine. Ce qu’il rapporte vaut au tour suivant : les bandes du lieu, leurs effectifs et leurs carrières. Raté, l’effectif est faussé d’un dé, de moitié moins à moitié plus. Pris, il est captif d’une bande hostile du lieu, ou d’un lieu voisin (MyEdO/game#7875).",
++    "tests": [
++      {
++        "id": "approcher",
++        "label": "Approcher sans être vu",
++        "source": {
++          "book": "archives-de-l-empire-2",
++          "page": 85,
++          "note": "ADE II 08 l.102"
++        },
++        "maison": "À pied dans les rues : la Discrétion (Urbaine) tient lieu de Chevaucher. Valeur d’adaptation MyEdO/game#7875.",
++        "test": {
++          "skill": {
++            "id": "discretion",
++            "spec": "urbaine"
++          },
++          "difficulty": "intermediaire"
++        }
++      },
++      {
++        "id": "observer",
++        "label": "Compter l’ennemi",
++        "source": {
++          "book": "archives-de-l-empire-2",
++          "page": 85,
++          "note": "ADE II 08 l.102"
++        },
++        "test": {
++          "skill": {
++            "id": "perception"
++          },
++          "difficulty": "intermediaire"
++        }
++      },
++      {
++        "id": "semer",
++        "label": "Semer les éclaireurs ennemis",
++        "source": {
++          "book": "archives-de-l-empire-2",
++          "page": 85,
++          "note": "ADE II 08 l.102"
++        },
++        "test": {
++          "skill": {
++            "id": "discretion"
++          },
++          "difficulty": "intermediaire"
++        }
++      }
++    ]
++  },
+   {
+     "id": "suivre-une-bande",
+     "type": "regles",
+diff --git a/src/data/schemas/grammaire/cibleDesignee.ts b/src/data/schemas/grammaire/cibleDesignee.ts
+index 766be72b03..dda9fb2894 100644
+--- a/src/data/schemas/grammaire/cibleDesignee.ts
++++ b/src/data/schemas/grammaire/cibleDesignee.ts
+@@ -13,8 +13,9 @@ import { ref } from './ref';
+ import { LIEUX_DU_PROJET } from './route';
+ import { enumNomme } from './valeurs';
+ 
+-/** Ce que peut être la cible qu'une Activité fait désigner (`ActivityDef.designe`). */
+-export const natureDeCibleSchema = enumNomme({ personne: 'Une personne', lieu: 'Un lieu', faction: 'Une faction' });
++/** Ce que peut être la cible qu'une Activité fait désigner (`ActivityDef.designe`) ; `lieuHorsDeVue` : un lieu que sa
++ *  compagnie ne voit pas au tour de campagne (`ReglageDuTour.vue`, MyEdO/game#7875). */
++export const natureDeCibleSchema = enumNomme({ personne: 'Une personne', lieu: 'Un lieu', faction: 'Une faction', lieuHorsDeVue: 'Un lieu que la bande ne voit pas' });
+ export type NatureDeCible = z.output<typeof natureDeCibleSchema>;
+ 
+ /** Un personnage d'une scène du projet, jugé contre les entités de la scène désignée. */
+diff --git a/src/data/schemas/grammaire/mecanique.ts b/src/data/schemas/grammaire/mecanique.ts
+index 3cee0f1854..c8240c99bd 100644
+--- a/src/data/schemas/grammaire/mecanique.ts
++++ b/src/data/schemas/grammaire/mecanique.ts
+@@ -2822,6 +2822,9 @@ const DECLARATIONS_D_OPS = {
+     revele: enumNomme({ identite: 'qui elle est', force: 'sa force', faiblesse: 'sa faiblesse' }),
+     faux: z.literal(true).optional(), ...champsDeCible,
+   }, { op: { label: "opération" }, revele: { label: 'ce qu’elle révèle', hint: 'D’une personne : son métier ou sa nature, sa meilleure Caractéristique, la plus basse. D’un lieu : ses établissements, les factions présentes, qui le tient' }, faux: { label: 'mensonge', hint: 'Rien ne le dit au joueur' }, ...META_DE_CIBLE }),
++  /** Op du MONDE jouée pour chaque héros visé (`noyau/eclaireurs.ts`) : il part en éclaireur au lieu désigné, loin de sa
++   *  compagnie jusqu'à la clôture du tour. ADE II 08 l.102 ; MyEdO/game#7875 */
++  envoyerEnEclaireur: declarerPayload({ op: z.literal('envoyerEnEclaireur'), ...champsDeCible }, { op: { label: "opération" }, ...META_DE_CIBLE }),
+   /** Op du MONDE (`noyau/pretDeTalent.ts`) : le héros visé prête un rang du Talent `talent` pour la prochaine aventure à un
+    *  Personnage par DR, que multiplie son auditoire (`combat.auditoire`). AA 12 l.41 ; LDB 10 l.421 */
+   preterUnTalent: declarerPayload({ op: z.literal('preterUnTalent'), talent: ref('talent') }, { op: { label: "opération" }, talent: { label: 'Talent prêté' } }),
+@@ -5378,6 +5381,7 @@ export const OP_LABEL: Record<keyof DeclarationsDOps, string> = {
+   suspendreLObjet: 'Suspendre les effets d’un objet',
+   expertTrouve: 'Connaître un expert',
+   renseignerSurLaCible: 'Apprendre un fait de la cible désignée',
++  envoyerEnEclaireur: 'Partir en éclaireur au lieu désigné',
+   preterUnTalent: 'Prêter un rang de Talent à des Personnages',
+   offTerrainMod: 'Hors de son terrain (M imposé, ±DR)',
+   statutDouble: 'Bonus et pénalités de Statut doublés',
+diff --git a/src/data/schemas/grammaire/valeurs-de-champ.test.ts b/src/data/schemas/grammaire/valeurs-de-champ.test.ts
+index e697799d81..f36c5459a4 100644
+--- a/src/data/schemas/grammaire/valeurs-de-champ.test.ts
++++ b/src/data/schemas/grammaire/valeurs-de-champ.test.ts
+@@ -89,7 +89,7 @@ const NOMMES = [
+   // `surLAttaqueSchema.apres` : ce qui ouvre une manœuvre déclarée sur une attaque d'arme. AA 12 l.9, l.28
+   'visee|engagement',
+   // `natureDeCibleSchema` : ce qu'une Activité fait désigner. LDB 23 l.218, l.238 ; CRB 048 l.129, l.212
+-  'personne|lieu|faction',
++  'personne|lieu|faction|lieuHorsDeVue',
+   // `offreSchema.parCible.autres` : les autres cibles du lieu. LDB 23 l.248
+   'personne|faction',
+   // op `renseignerSurLaCible` : ce que l'observateur apprend. LDB 23 l.218 ; CRB 048 l.212
+diff --git a/src/engine/faitsDOp.ts b/src/engine/faitsDOp.ts
+index fba7db7467..f29ab15fcf 100644
+--- a/src/engine/faitsDOp.ts
++++ b/src/engine/faitsDOp.ts
+@@ -199,6 +199,8 @@ export const estOpDeLExpert = (o: GameOp): o is Extract<GameOp, { op: 'expertTro
+ /** Les ops de l'ENSEIGNEMENT et de l'OBSERVATION : ce qu'un héros apprend d'une cible (`noyau/cibleDesignee.ts`), le rang de
+  *  Talent qu'il prête (`noyau/pretDeTalent.ts`) ; inertes dans `applyOps`. LDB 23 l.218 ; AA 12 l.41 */
+ export const estOpDeRenseignement = (o: GameOp): o is Extract<GameOp, { op: 'renseignerSurLaCible' }> => o.op === 'renseignerSurLaCible';
++/** L'op de l'ÉCLAIREUR (`noyau/eclaireurs.ts`) ; inerte dans `applyOps`. MyEdO/game#7875 */
++export const estOpDEclaireur = (o: GameOp): o is Extract<GameOp, { op: 'envoyerEnEclaireur' }> => o.op === 'envoyerEnEclaireur';
+ export const estOpDePretDeTalent = (o: GameOp): o is Extract<GameOp, { op: 'preterUnTalent' }> => o.op === 'preterUnTalent';
+ /** Les ops des AMBITIONS : jouées sur les places et les Ambitions en cours de chaque héros visé (`noyau/combatEffects.ts`),
+  *  inertes dans `applyOps`. LSS 41 l.73, l.105, l.133 ; LSS 42 l.118 */
+@@ -210,10 +212,10 @@ export const estOpDeRangeeDeTable = (o: GameOp): o is Extract<GameOp, { op: 'ran
+ /** Les ops du TRAJET terrestre en cours jouées sur chaque héros visé : le Test d'Exposition. EDOC 08 l.233 */
+ const OPS_DU_TRAJET_DES_HEROS = ['testDExposition', 'noyade'] as const satisfies readonly GameOp['op'][];
+ /** Les ops du MONDE jouées sur les héros que vise la liste qui les porte (`ContexteDuMonde.heros`, `noyau/opsDuMonde.ts`) :
+- *  de l'intermède, de la bête, des PX, de l'entrée en Carrière et du Niveau reconnu, du trajet, de l'Entreprise, de la justice, de la piste, des Contacts, de l'expert, des Ambitions et de la rangée lue. Une liste jouée une fois par héros (conséquence d'une rangée de table
++ *  de l'intermède, de la bête, des PX, de l'entrée en Carrière et du Niveau reconnu, du trajet, de l'Entreprise, de la justice, de la piste, des Contacts, de l'expert, de l'éclaireur, des Ambitions et de la rangée lue. Une liste jouée une fois par héros (conséquence d'une rangée de table
+  *  régionale, `delayed` d'une feuille de groupe, ops des dévots d'un `tirageDeDivinite`) n'admet qu'elles : régime
+  *  `opsDesHerosVises`. #5676 */
+-const OPS_DES_HEROS_VISES = [...OPS_D_INTERMEDE_DES_HEROS, ...OPS_DE_LA_BETE, 'px', 'entrerEnCarriere', 'ouvrirLePassage', ...OPS_DU_TRAJET_DES_HEROS, ...OPS_DE_L_ENTREPRISE, ...OPS_DE_LA_JUSTICE, 'pister', ...OPS_DES_CONTACTS, 'expertTrouve', 'renseignerSurLaCible', 'preterUnTalent', ...OPS_DES_AMBITIONS, 'rangeeDeTable'] as const satisfies readonly GameOp['op'][];
++const OPS_DES_HEROS_VISES = [...OPS_D_INTERMEDE_DES_HEROS, ...OPS_DE_LA_BETE, 'px', 'entrerEnCarriere', 'ouvrirLePassage', ...OPS_DU_TRAJET_DES_HEROS, ...OPS_DE_L_ENTREPRISE, ...OPS_DE_LA_JUSTICE, 'pister', ...OPS_DES_CONTACTS, 'expertTrouve', 'renseignerSurLaCible', 'envoyerEnEclaireur', 'preterUnTalent', ...OPS_DES_AMBITIONS, 'rangeeDeTable'] as const satisfies readonly GameOp['op'][];
+ export type NomDOpDesHerosVises = (typeof OPS_DES_HEROS_VISES)[number];
+ export const estNomDOpDesHerosVises = (op: string): boolean => (OPS_DES_HEROS_VISES as readonly string[]).includes(op);
+ export const seJoueSurLesHerosVises = (o: GameOp): boolean => estNomDOpDesHerosVises(o.op);
+diff --git a/src/engine/ficheDeTest.testkit.ts b/src/engine/ficheDeTest.testkit.ts
+index d5492605ca..72a6b366e2 100644
+--- a/src/engine/ficheDeTest.testkit.ts
++++ b/src/engine/ficheDeTest.testkit.ts
+@@ -48,6 +48,7 @@ export const FICHE_DE_TEST: { [R in Regle]: Record<Cle<R>, [string, Difficulty]>
+     reperer: ['intuition', 'complexe'], guetter: ['esquive', 'complexe'], barrer: ['crochetage', 'complexe'],
+     'eviter-en-selle': ['athletisme', 'complexe'], 'eviter-en-voiture': ['escalade', 'complexe'],
+   },
++  'eclaireurs-en-campagne': { approcher: ['escalade', 'complexe'], observer: ['intuition', 'complexe'], semer: ['athletisme', 'complexe'] },
+   'suivre-une-bande': { pister: ['intuition', 'difficile'], 'se-cacher': ['escalade', 'complexe'] },
+   detroussement: { menacer: ['commandement', 'difficile'], 'tenir-bon': ['resistance', 'complexe'] },
+   poursuite: { 'a-pied': ['chevaucher', 'difficile'], 'en-selle': ['athletisme', 'complexe'], 'a-l-attelage': ['escalade', 'complexe'] },
+diff --git a/src/engine/journal.ts b/src/engine/journal.ts
+index 2e142b7042..57b73b7fad 100644
+--- a/src/engine/journal.ts
++++ b/src/engine/journal.ts
+@@ -404,6 +404,9 @@ export type FaitDuTour = { numero: number } & (
+   /** Les compagnies `compagnies`, qui se battent d'ordinaire, se croisent au lieu `lieu` sans combat ; `fouilles`, celles qui y
+    *  fouillent, absentes : aucune (`noyau/croisement.ts`). MyEdO/game#7875 */
+   | { genre: 'croisement'; lieu: Designe; compagnies: readonly Designe[]; fouilles?: readonly Designe[] }
++  /** L'éclaireur `heros` de la compagnie `compagnie` rentre du lieu `lieu` avec un rapport, vrai ou faux, ou sans rien
++   *  (`noyau/eclaireurs.ts`). MyEdO/game#7875 */
++  | { genre: 'eclaireur'; compagnie: Designe; heros: Designe; lieu: Designe; issue: 'rapport' | 'bredouille' }
+   /** La compagnie `compagnie`, à l'ordre de pister la compagnie `suivie`, prend sa piste ou la perd (`noyau/pistage.ts`). MyEdO/game#7875 */
+   | { genre: 'piste'; compagnie: Designe; suivie: Designe; issue: 'suivie' | 'perdue' }
+   /** `hommes` membres de la compagnie `compagnie` ont progressé d'office cette semaine (`noyau/progressionDOffice.ts`). MyEdO/game#7875 */
+@@ -941,7 +944,7 @@ export type RaisonDuRefus =
+   | { motif: 'aucunTour' | 'campagneFinie' | 'tourRevele' | 'ordreNonOffert' | 'tourApresLeCombat' | 'groupeEnScene' | 'sansRencontre'
+       | 'autreRencontre' | 'autresCompagnies' | 'autresMembres' | 'autrePossession'
+       | 'lieuOccupe' | 'partieNonAttendue' | 'partieIllisible' | 'horsDeSaPlage' | 'lieuChange' }
+-  | { motif: 'compagnieEnRoute' | 'compagnieOccupee' | 'compagnieSansVivant' | 'compagnieHorsCarte' | 'compagnieHorsDesLieux' | 'horsAgglomeration'
++  | { motif: 'compagnieEnRoute' | 'eclaireurEnRoute' | 'eclaireurSeul' | 'compagnieOccupee' | 'compagnieSansVivant' | 'compagnieHorsCarte' | 'compagnieHorsDesLieux' | 'horsAgglomeration'
+       | 'compagnieVaincue' | 'retenueAuTravail' | 'lieuNonCommande' | 'chefAbsent' | 'sansTroupe' | 'devantLaPlace' | 'enfermee' | 'nAssiegePas' | 'navireLoinDeLaCompagnie'; compagnie: NomDeDonnee }
+   /** Ce qui ferme un geste d'un héros au conseil d'une ville (`noyau/siegerEnVille.ts`). MyEdO/game#7769 */
+   | { motif: 'sansConseil' | 'sansAffaire' | 'voixSansPrise' | 'voixAcquise' | 'voixHostile' | 'voixIncorruptible' | 'salleAcquise' | 'sansVoixAuConseil' | 'dejaAuConseil' | 'siegeFerme' | 'electionOuverte' | 'propositionRecente' }
+@@ -954,7 +957,7 @@ export type RaisonDuRefus =
+       | 'dejaVerse' | 'neSeDemandePas' | 'sansEnnemi' | 'tientDejaUnLieu' | 'sansFiefARemettre' | 'mariageIndissoluble' | 'accordATerme' | 'accordTropNeuf' | 'duEnRetard' | 'cadeauRecent' | 'sansRefus' | 'serviceDejaDu' | 'dejaDesSiens' }
+   /** Ce qui ferme un geste du siège d'une place (`noyau/siegesDuTour.ts`). MyEdO/game#7708 */
+   | { motif: 'sansFactionQuiPrenne' | 'garnisonCommandee' | 'neFaitPasDePrisonniers' | 'sommationRecente' | 'placeLibre' | 'conditionRefusee' | 'placeAffamee' }
+-  | { motif: 'placeFermee'; lieu: NomDeDonnee }
++  | { motif: 'placeFermee' | 'lieuEnVue'; lieu: NomDeDonnee }
+   | { motif: 'statutTropBas'; statut: Status }
+   | { motif: 'siegeDUneAutreClasse'; classes: readonly string[] }
+   | { motif: 'affectationVide' | 'miliceAuLieu' | 'guetNonCommande' | 'posteTenu' | 'sansPoste' | 'travailAuLieu' | 'lieuOuvert' | 'habitantsCalmes' | 'dejaIndemnises' }
+diff --git a/src/engine/ops.ts b/src/engine/ops.ts
+index 8064874b28..a05f5789b5 100644
+--- a/src/engine/ops.ts
++++ b/src/engine/ops.ts
+@@ -445,6 +445,7 @@ export {
+   type OpDuTrajet,
+   estOpDeLExpert,
+   estOpDePretDeTalent,
++  estOpDEclaireur,
+   estOpDeRenseignement,
+   estOpDesContacts,
+   surLesDesTombes,
+@@ -3620,6 +3621,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
+       case 'contactEvolue':
+       case 'expertTrouve':
+       case 'renseignerSurLaCible':
++      case 'envoyerEnEclaireur':
+       case 'preterUnTalent':
+       case 'accorderUneAmbition':
+       case 'accomplirUneAmbition':
+diff --git a/src/engine/regles-chiffrees-raw.test.ts b/src/engine/regles-chiffrees-raw.test.ts
+index 4ba3bc4679..49f42941ce 100644
+--- a/src/engine/regles-chiffrees-raw.test.ts
++++ b/src/engine/regles-chiffrees-raw.test.ts
+@@ -340,6 +340,11 @@ const LIVRE_TESTS: Required<Omit<TestsDuCoeur, 'garde-de-la-focalisation' | 'des
+     'eviter-en-selle': { skill: 'chevaucher', difficulty: 'intermediaire', ref: 'DSLF 099 l.9' },
+     'eviter-en-voiture': { skill: 'conduite-d-attelage', difficulty: 'intermediaire', ref: 'DSLF 099 l.9' },
+   },
++  'eclaireurs-en-campagne': {
++    approcher: { skill: 'discretion', difficulty: 'intermediaire', ref: 'ADE II 08 l.102 (maison)' },
++    observer: { skill: 'perception', difficulty: 'intermediaire', ref: 'ADE II 08 l.102' },
++    semer: { skill: 'discretion', difficulty: 'intermediaire', ref: 'ADE II 08 l.102' },
++  },
+   'suivre-une-bande': {
+     pister: { skill: 'pistage', difficulty: 'accessible', ref: 'DSLF 118 l.66' },
+     'se-cacher': { skill: 'discretion', difficulty: 'intermediaire', ref: 'DSLF 118 l.66 ; LDB 12 l.166 (maison)' },
+diff --git a/src/engine/ruleRefs.ts b/src/engine/ruleRefs.ts
+index 4dcd54339a..080e40d392 100644
+--- a/src/engine/ruleRefs.ts
++++ b/src/engine/ruleRefs.ts
+@@ -238,6 +238,7 @@ export const TESTS_DE_REGLE = {
+   'loyaute-des-chefs': ['suivre', 'parler'],
+   diplomatie: ['negocier'],
+   'embuscade-de-hors-la-loi': ['reperer', 'guetter', 'barrer', 'eviter-en-selle', 'eviter-en-voiture'],
++  'eclaireurs-en-campagne': ['approcher', 'observer', 'semer'],
+   'suivre-une-bande': ['pister', 'se-cacher'],
+   detroussement: ['menacer', 'tenir-bon'],
+   poursuite: ['a-pied', 'en-selle', 'a-l-attelage'],
+diff --git a/src/hote/journal.ts b/src/hote/journal.ts
+index b0d7c82357..9fa2f7db40 100644
+--- a/src/hote/journal.ts
++++ b/src/hote/journal.ts
+@@ -696,6 +696,7 @@ function texteDuTour(f: FaitDuTour): string {
+       return f.paye > 0 ? t('tour.journal.objectifRempliPaye', sujet) : t('tour.journal.objectifRempli', sujet);
+     }
+     case 'objectif-echoue': return t('tour.journal.objectifEchoue', { porteur: f.porteur?.nom ?? t('compagnie.duGroupe'), objectif: f.objectif.nom });
++    case 'eclaireur': return t(`tour.journal.eclaireur.${f.issue}`, { heros: f.heros.nom, lieu: f.lieu.nom, compagnie: f.compagnie.nom });
+     case 'plans-suivis': return t(f.hommes === 1 ? 'tour.journal.planSuivi' : 'tour.journal.plansSuivis', { compagnie: f.compagnie.nom, n: f.hommes });
+     case 'piste': return t(`tour.journal.piste.${f.issue}`, { compagnie: f.compagnie.nom, suivie: f.suivie.nom });
+     case 'expedition-partie': return t('tour.journal.expeditionPartie', { compagnie: f.compagnie.nom, site: f.site.nom });
+diff --git a/src/i18n/messages/fr.ts b/src/i18n/messages/fr.ts
+index c797fb354e..6212535ed3 100644
+--- a/src/i18n/messages/fr.ts
++++ b/src/i18n/messages/fr.ts
+@@ -4538,6 +4538,8 @@ export const fr = {
+   'refus.tourRevele': 'Le tour est révélé : ses rencontres attendent.',
+   'refus.compagnieEnRoute': '{compagnie} est en route : sa marche la mène.',
+   'refus.compagnieOccupee': '{compagnie} n’est plus disponible avant la fin du tour.',
++  'refus.eclaireurEnRoute': '{compagnie} a déjà un éclaireur au loin cette semaine.',
++  'refus.eclaireurSeul': '{compagnie} n’a que lui debout : personne ne part en éclaireur.',
+   'refus.compagnieVaincue': '{compagnie} vient d’être battue : elle ne tend pas d’embuscade avant d’avoir quitté ce lieu.',
+   'refus.compagnieSansVivant': '{compagnie} n’a aucun membre vivant.',
+   'refus.compagnieHorsCarte': '{compagnie} n’est sur aucun lieu de la carte.',
+@@ -4607,6 +4609,7 @@ export const fr = {
+   'refus.sansRang': '{qui} n’est pas des lieutenants de la bande, ou ne peut en être.',
+   'refus.lieutenantsAuComplet': 'La bande a déjà ses lieutenants : {max} au plus.',
+   'refus.pasAssezDeBatailles': '{qui} n’a pas survécu à assez de batailles pour devenir lieutenant : il en faut {batailles}.',
++  'refus.lieuEnVue': 'Votre bande voit déjà ce lieu : {lieu}.',
+   'refus.placeFermee': 'Un siège ferme les routes de ce lieu : {lieu}.',
+   'refus.duEnRetard': 'Réglez d’abord ce que vous devez.',
+   'refus.sansCamp': 'Il ne peut pas vous suivre.',
+@@ -6801,6 +6804,8 @@ export const fr = {
+   'tour.journal.expeditionPartie': '{compagnie} part en expédition vers {site}.',
+   'tour.journal.expeditionRentree': '{compagnie} rentre à {lieu} de son expédition vers {site}.',
+   'tour.journal.expeditionPerdue': 'L’expédition de {compagnie} vers {site} est perdue.',
++  'tour.journal.eclaireur.rapport': '{heros} revient de {lieu} et fait son rapport à {compagnie}.',
++  'tour.journal.eclaireur.bredouille': '{heros} revient de {lieu} sans rien rapporter à {compagnie}.',
+   'tour.journal.planSuivi': '{compagnie} : un membre a progressé selon son plan.',
+   'tour.journal.plansSuivis': '{compagnie} : {n} membres ont progressé selon leur plan.',
+   'tour.journal.piste.suivie': '{compagnie} prend la piste de {suivie} et la suit.',
+@@ -8931,6 +8936,7 @@ export const fr = {
+   'codex.op.leverLEffetDurable.hors': ', hors {etats}',
+   'codex.op.contreLaCible': ' contre {cible}',
+   'codex.op.contreLaCible.aDesigner': ' contre la cible désignée',
++  'codex.op.envoyerEnEclaireur': 'part en éclaireur au lieu désigné',
+   'codex.op.renseignerSurLaCible': 'apprend de la cible {revele}',
+   'codex.op.renseignerSurLaCible.identite': 'qui elle est',
+   'codex.op.renseignerSurLaCible.force': 'sa force',
+diff --git a/src/noyau/carteEnVue.ts b/src/noyau/carteEnVue.ts
+index 9bb7042530..d09a5feb09 100644
+--- a/src/noyau/carteEnVue.ts
++++ b/src/noyau/carteEnVue.ts
+@@ -194,7 +194,8 @@ export interface MembreDuPlan { id: string; nom: string; carriere: string | null
+ /** Une compagnie sur le plan : son id, son nom, sa faction (son nom au catalogue, `null` s'il n'y est pas, l'id de
+  *  son emblème et sa couleur au catalogue, absents sans eux ; `null` sans faction), ses membres vivants (`effectifDeLaCompagnie`), et où elle se tient : à un lieu du plan (l'id d'un lieu ou du
+  *  symbole de sa ville), ou en marche entre deux. Une compagnie que celle du groupe voit sans qu'elle soit à son joueur (`regardDe`) n'a que son
+- *  effectif ; une qu'elle ne voit plus se tient où elle l'a vue, à la minute `vueLe` ; `piste` : l'ordre de la suivre, absent quand elle ne se suit pas. MyEdO/game#7875 */
++ *  effectif ; une qu'elle ne voit plus se tient où elle l'a vue, à la minute `vueLe`,
++ *  avec les carrières de ses membres quand un éclaireur en a fait rapport (`composition`) ; `piste` : l'ordre de la suivre, absent quand elle ne se suit pas. MyEdO/game#7875 */
+ export interface CompagnieDuPlan {
+   id: IdDeCompagnie;
+   nom: string;
+@@ -203,6 +204,7 @@ export interface CompagnieDuPlan {
+   effectif: number;
+   ou: { lieu: string } | { marche: MarcheDuPlan };
+   vueLe?: number;
++  composition?: string[];
+   piste?: OffreDOrdre;
+ }
+ 
+@@ -227,7 +229,7 @@ export function compagniesDuPlan(s: Jeu & Partial<CatalogueDeLaPartie>, { auPlan
+     const vu = regard?.(c);
+     if (vu && !vu.vue) {
+       const lieu = vu.souvenir && auPlan(vu.souvenir.lieu);
+-      return lieu ? [{ id: c.id, nom: c.label, faction, membres: [], effectif: vu.souvenir!.effectif, ou: { lieu }, vueLe: vu.souvenir!.minute, ...piste(c) }] : [];
++      return lieu ? [{ id: c.id, nom: c.label, faction, membres: [], effectif: vu.souvenir!.effectif, ...(vu.souvenir!.composition && { composition: vu.souvenir!.composition.map((career) => careerLabelFor({ career }, cat)) }), ou: { lieu }, vueLe: vu.souvenir!.minute, ...piste(c) }] : [];
+     }
+     if (c.cachee || (c.id === s.compagnieDuGroupe ? !s.party.length : videeParLaMort(s, c.id))) return [];
+     const montree = !voilee || montreSesMembres(s, voilee, c);
+diff --git a/src/noyau/cibleDesignee.ts b/src/noyau/cibleDesignee.ts
+index 2e82f1d48f..091505b77c 100644
+--- a/src/noyau/cibleDesignee.ts
++++ b/src/noyau/cibleDesignee.ts
+@@ -25,7 +25,8 @@ import { garanti } from '../lib/garanti';
+ import { hash32 } from '../lib/hash';
+ import type { PlayerText } from '../i18n/playerText';
+ import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
+-import { herosPlaces, membreParId } from './compagnies';
++import { compagnieDeLaPlace, compagnieParId, herosPlaces, membreParId, placeDuHeros } from './compagnies';
++import { lieuxHorsDeVue } from './vueDesBandes';
+ import type { EtatDeJeu, Jeu } from './etat';
+ import { sceneDuRegistre } from './monde/registreDesScenes';
+ import { nomDEntite } from './monde/sceneNpc';
+@@ -51,13 +52,23 @@ const personnesDesignables = (s: Pick<EtatDeJeu, 'party' | 'compagnies' | 'deten
+ const factionsDesignables = (s: EtatDesCibles, lieu: IdDeLieu): CibleNommee[] =>
+   factionsPresentes(s, { lieu }).map((id) => ({ designee: { faction: { id } }, nom: nomDeLaFaction(s, id) }));
+ 
++/** Les lieux connus de la carte que la compagnie du héros `heroId` ne voit pas (`lieuxHorsDeVue`). MyEdO/game#7875 */
++function lieuxOffertsAuxEclaireurs(s: Jeu & Partial<CatalogueDeLaPartie>, heroId: string): CibleNommee[] {
++  const place = placeDuHeros(s, heroId);
++  const c = place && compagnieParId(s, compagnieDeLaPlace(s, place));
++  if (!c || !s.worldMap) return [];
++  const connus = new Set(visiblePlaces(s.worldMap, conditionCtxDe(s)).map((p) => p.id));
++  return lieuxHorsDeVue(s, c).filter((l) => connus.has(l)).map((id) => nommerLaCible(s, { lieu: { id } }));
++}
++
+ /** Les cibles des natures `natures` que peut désigner le héros `heroId` : les personnes déjà vues (`personnesDesignables`), les
+- *  lieux connus de la carte (`visiblePlaces`), les factions présentes là où il se tient. LDB 23 l.215, l.240 */
++ *  lieux connus de la carte (`visiblePlaces`), ceux que sa compagnie ne voit pas (`lieuxOffertsAuxEclaireurs`), les factions présentes là où il se tient. LDB 23 l.215, l.240 */
+ export function ciblesDesignables(s: Jeu & Partial<CatalogueDeLaPartie>, heroId: string, natures: readonly NatureDeCible[]): CibleNommee[] {
+   const ici = lieuDuHeros(s, heroId);
+   return natures.flatMap((n): CibleNommee[] => {
+     if (n === 'personne') return personnesDesignables(s);
+     if (n === 'lieu') return s.worldMap ? visiblePlaces(s.worldMap, conditionCtxDe(s)).map((p) => nommerLaCible(s, { lieu: { id: p.id } })) : [];
++    if (n === 'lieuHorsDeVue') return lieuxOffertsAuxEclaireurs(s, heroId);
+     return ici ? factionsDesignables(s, ici.id) : [];
+   });
+ }
+diff --git a/src/noyau/codex/humanize.ts b/src/noyau/codex/humanize.ts
+index 32b01a9192..60f4df1e4b 100644
+--- a/src/noyau/codex/humanize.ts
++++ b/src/noyau/codex/humanize.ts
+@@ -1366,6 +1366,7 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
+       : o.sort ? t('codex.op.leverLEffetDurable.sort', { sort: refLabel('spells', o.sort, undefined, cat) })
+       : t('codex.op.leverLEffetDurable', { effet: libelleDeValeur(effetDurableSchema, o.effet) }) + contreLaCible(o);
+     case 'renseignerSurLaCible': return t(o.faux ? 'codex.op.renseignerSurLaCible.faux' : 'codex.op.renseignerSurLaCible', { revele: t(`codex.op.renseignerSurLaCible.${o.revele}`) });
++    case 'envoyerEnEclaireur': return t('codex.op.envoyerEnEclaireur');
+     case 'preterUnTalent': return t('codex.op.preterUnTalent', { talent: refLabel('talents', o.talent, undefined, cat) });
+     case 'expertTrouve': return o.personne ? t('codex.op.expertTrouve.personne', { metier: careerLabelFor({ career: o.personne.carriere.id }, cat) }) : t('codex.op.expertTrouve');
+     case 'copierCaracteristique': return t('codex.op.copierCaracteristique', { cars: o.caracteristiques.map((c) => CHAR_LABELS[c]).join(', ') });
+diff --git a/src/noyau/compagnies.ts b/src/noyau/compagnies.ts
+index 336917e35c..8cf2e08f4f 100644
+--- a/src/noyau/compagnies.ts
++++ b/src/noyau/compagnies.ts
+@@ -157,11 +157,14 @@ export function enPartance<S extends EtatDuDepart>(s: S, voyageurs: VoyageursDuT
+   };
+ }
+ 
++/** Le héros `heros` est-il loin de la compagnie `id`, parti en éclaireur (`Compagnie.eclaireur`) ? PUR. MyEdO/game#7875 */
++export const auLoinEnEclaireur = (s: Pick<Jeu, 'compagnies'>, id: IdDeCompagnie, heros: string): boolean => compagnieParId(s, id)?.eclaireur?.membre === heros;
++
+ /** Les membres debout de la compagnie `id` : son effectif (`effectifDeLaCompagnie`) sans ceux qui sont hors de combat
+- *  (`isOutOfAction`), morts compris, sous le catalogue de `s`. Ceux par qui la compagnie agit sur la carte : rencontres,
++ *  (`isOutOfAction`), morts compris, ni son éclaireur au loin (`auLoinEnEclaireur`), sous le catalogue de `s`. Ceux par qui la compagnie agit sur la carte : rencontres,
+  *  menaces, prise et seuil de repli du tour de campagne, et les combattants qu'elle y engage. MyEdO/game#6081 */
+ export const membresDebout = (s: EtatDesCompagnies & { readonly catalogue?: Catalogue }, id: IdDeCompagnie): Combatant[] =>
+-  effectifDeLaCompagnie(s, id).filter((h) => !isOutOfAction(h, catalogueDu(s)));
++  effectifDeLaCompagnie(s, id).filter((h) => !isOutOfAction(h, catalogueDu(s)) && !auLoinEnEclaireur(s, id, h.id));
+ 
+ /** Le nombre d'hommes par qui la compagnie `id` se bat : ses membres debout (`membresDebout`) et ses hommes en nombre
+  *  (`Compagnie.effectif`). MyEdO/game#7672 */
+diff --git a/src/noyau/designations.ts b/src/noyau/designations.ts
+index b96aedfe80..5d69bdfeaa 100644
+--- a/src/noyau/designations.ts
++++ b/src/noyau/designations.ts
+@@ -435,7 +435,7 @@ const atoutsDeLattaque = (s: Jeu) => (fenetreDAttaque(s)?.choixDAtout?.options ?
+   o.valeur === null ? [] : [{ id: o.valeur, label: o.libelle }]);
+ const defensesSubstituees = (s: Jeu) => (fenetreDeDefense(s)?.substituees ?? []).map((o) => ({ id: o.valeur, label: o.libelle }));
+ /** Les Ambitions de la partie (`ambitionsDeLaPartie`). */
+-const lesCibles = (s: JeuDesDesignations) => herosDeLInterlude(s).flatMap((h) => ciblesDesignables(s, h.id, natureDeCibleSchema.options))
++const lesCibles = (s: JeuDesDesignations) => herosDeLInterlude(s).flatMap((h) => ciblesDesignables(s, h.id, natureDeCibleSchema.options.filter((n) => n !== 'lieuHorsDeVue')))
+   .map((c) => ({ id: cleDeLaCible(c.designee), label: c.nom }));
+ const lesAmbitions = (s: JeuDesDesignations) => [...ambitionsDeLaPartie(s.campaignNarratif, catalogueDu(s)).values()];
+ /** Les lieux visables de la cible de l'attaque en attente ; sans attaque, ceux d'un corps. LDB 14 l.73 ; EDOC 07 l.314 */
+diff --git a/src/noyau/eclaireurs.hors-store.test.ts b/src/noyau/eclaireurs.hors-store.test.ts
+new file mode 100644
+index 0000000000..0255246cb6
+--- /dev/null
++++ b/src/noyau/eclaireurs.hors-store.test.ts
+@@ -0,0 +1,159 @@
++/**
++ * LES ÉCLAIREURS (`ReglageDuTour.eclaireurs`, MyEdO/game#7875) : un membre part à un lieu hors de vue, manque la bataille, et son
++ * rapport, vrai ou faux, s'écrit au souvenir de sa bande ; un Échec Stupéfiant le livre à l'ennemi. Banc du tour, la chaîne A-B-C-D-E.
++ * ADE II 08 l.102
++ */
++import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
++import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
++import { FACTIONS_DU_BANC, GUILDE, LIGUE } from '../engine/factionsDeTest.testkit';
++import { bibliothequeDeLHote, remplacerLaBibliotheque } from '../hote/catalogue';
++import { ouvrirLeLancement, type JeuOuvert, type PartieAuGroupe } from '../hote/partie';
++import { imposerLesD100, lesDesA } from './battleRng.testkit';
++import { mondeEnVue } from './carteEnVue';
++import { compagnieParId, enLice, membresDebout } from './compagnies';
++import { engage } from './creation/engagement.testkit';
++import { rentrerLesEclaireurs } from './eclaireurs';
++import { jeuBranche } from './branchement';
++import { lancementDuProjet } from './lancementDeScenario';
++import { emptyNarratif } from './monde/campaignNarratif';
++import { fenetreDeLaBande } from './partieDeLaBande';
++import { refusDOpDuMonde } from './opsDuMonde';
++import { A, B, C, CONQUERANTS, D, ENTREES, LIEUX, REGLAGE, carte, jeu, jouerLesOps, ordonnerAuSiege, poserSous, sceneDu } from './tourDeCampagne.testkit';
++import type { ReglageDuTour } from './tourDeCampagne';
++import { draineLeTour, resoudreAuSiege } from '../tourAuSiege.testkit';
++
++let bibliotheque: ReturnType<typeof bibliothequeDeLHote>;
++beforeAll(() => {
++  bibliotheque = bibliothequeDeLHote();
++  remplacerLaBibliotheque({ ...BIBLIOTHEQUE, 'factions.json': FACTIONS_DU_BANC.map((f) => (f.id === GUILDE ? { ...f, captifs: 'rancon' } : f)) } as never);
++});
++afterAll(() => remplacerLaBibliotheque(bibliotheque));
++
++const VOILE = { ...REGLAGE, vue: 'voisins' } satisfies ReglageDuTour;
++const ECLAIRE = { ...VOILE, eclaireurs: true } satisfies ReglageDuTour;
++const TENEURS = { ...CONQUERANTS, ordres: { buts: {}, portee: 10 } };
++
++let ouverte: PartieAuGroupe | undefined;
++afterEach(() => { vi.restoreAllMocks(); ouverte?.partie.fermer(); ouverte = undefined; });
++const etat = () => ouverte!.partie.etat();
++const bande = (id: string) => compagnieParId(etat(), id)!;
++/** Le groupe (« meneur », « second »), de la ligue, au lieu A, sous le réglage `reglage`. */
++function groupe(reglage: ReglageDuTour = ECLAIRE): string {
++  const scenes = [...LIEUX, 'route'].map((l) => sceneDu(l));
++  const contenu = { ...jeu(reglage), profilsDeCompagnie: { conquerants: CONQUERANTS, teneurs: TENEURS } } as unknown as JeuOuvert;
++  ouverte = ouvrirLeLancement(ENTREES, contenu, () => lancementDuProjet({ scenes, worldMap: carte(), narratif: emptyNarratif() }, [], scenes[0].id, null), () => {});
++  for (const id of ['meneur', 'second']) etat().recruterLeHeros(engage(id));
++  jouerLesOps(ouverte, { op: 'deplacerCompagnie', vers: { lieu: { id: A } } } as never, { op: 'changerDeFaction', faction: { id: LIGUE } } as never);
++  return etat().compagnieDuGroupe;
++}
++const op = (lieu: string) => ({ op: 'envoyerEnEclaireur', cible: { designee: { lieu: { id: lieu } }, nom: lieu } }) as never;
++const refus = (heros: string, lieu: string) => refusDOpDuMonde(etat(), op(lieu), heros)?.motif;
++const envoyer = (heros: string, lieu: string) => ouverte!.partie.jouerLeFlowDeScene({ flow: { kind: 'effet', effet: { type: 'ops', on: 'heros', heroId: heros, ops: [op(lieu)] } } });
++/** Le tour résolu, le groupe tenant, chaque d10 à `d10` et chaque d100 à `d100`. */
++function tour(d10: number, d100: number): void {
++  if (!etat().lieuOuvert) etat().ouvrirLeLieu();
++  expect(ordonnerAuSiege(ouverte!, etat().compagnieDuGroupe, { verbe: 'tenir' }).issue).toBe('appliquee');
++  lesDesA(d10, d100, () => { resoudreAuSiege(ouverte!); draineLeTour(ouverte!); });
++}
++const auPlan = (id: string) => mondeEnVue(etat())!.compagnies.find((c) => c.id === id);
++const dits = () => etat().faitsDuTour.map(({ fait }) => fait).filter((f) => f.genre === 'eclaireur' || f.genre === 'prisonniers');
++
++describe('partir en éclaireur (MyEdO/game#7875)', () => {
++  it('vers un lieu hors de vue, un seul par semaine, jamais le dernier debout ; sans le réglage, personne', () => {
++    const g = groupe();
++    expect([refus('second', B), refus('second', D)]).toEqual(['lieuEnVue', undefined]);
++    envoyer('second', D);
++    expect([bande(g).eclaireur, refus('meneur', D)]).toEqual([{ membre: 'second', lieu: D }, 'eclaireurEnRoute']);
++    ouverte!.partie.fermer();
++    groupe(VOILE);
++    expect(refus('second', D)).toBe('aucunTour');
++  });
++
++  it('parti, il n’est plus de ceux par qui sa bande agit et se bat ; rentré, il en est', () => {
++    const g = groupe();
++    envoyer('second', D);
++    expect(membresDebout(etat(), g).map((h) => h.id)).toEqual(['meneur']);
++    expect(refus('meneur', D)).toBe('eclaireurEnRoute');
++    tour(5, 5);
++    expect([membresDebout(etat(), g).map((h) => h.id), bande(g).eclaireur, enLice(etat(), bande(g))]).toEqual([['meneur', 'second'], undefined, true]);
++  }, 60_000);
++
++  it('réussi : la bande du lieu, son effectif et ses carrières', () => {
++    const g = groupe();
++    const x = poserSous(ouverte!, 'Cachés', ['c1', 'c2', 'c3', 'c4'], D, GUILDE, 'teneurs');
++    expect(auPlan(x)).toBeUndefined();
++    envoyer('second', D);
++    tour(1, 5);
++    expect(bande(g).aVu![x]).toMatchObject({ lieu: D, effectif: 4, minute: etat().gameTime });
++    expect(bande(g).aVu![x].composition).toHaveLength(4);
++    expect(auPlan(x)).toMatchObject({ effectif: 4, membres: [], ou: { lieu: D } });
++    expect(auPlan(x)!.composition).toHaveLength(4);
++    expect(dits()).toMatchObject([{ genre: 'eclaireur', heros: { id: 'second' }, issue: 'rapport' }]);
++  }, 60_000);
++
++  it.each([[1, 2], [10, 6]])('raté, d10 à %i : %i hommes au lieu de quatre, sous la même forme, rien au récit ne le dit ; le vrai ne part chez aucun invité', (d10, faux) => {
++    const g = groupe();
++    const x = poserSous(ouverte!, 'Cachés', ['c1', 'c2', 'c3', 'c4'], D, GUILDE, 'teneurs');
++    envoyer('second', D);
++    tour(d10, 60);
++    expect(bande(g).aVu![x]).toMatchObject({ lieu: D, effectif: faux });
++    expect(bande(g).aVu![x].composition).toHaveLength(faux);
++    expect(Object.keys(bande(g).aVu![x]).sort()).toEqual(['composition', 'effectif', 'lieu', 'minute']);
++    expect(dits()).toMatchObject([{ issue: 'rapport' }]);
++    const { data } = fenetreDeLaBande(etat(), g);
++    const recue = data.compagnies!.find((c) => c.id === x)!;
++    expect([recue.position, recue.reserve, recue.effectif, data.compagnies!.find((c) => c.id === g)!.aVu![x].effectif]).toEqual([null, [], undefined, faux]);
++  }, 60_000);
++
++  it('Échec Stupéfiant : pris par la bande du lieu, il est son captif', () => {
++    const g = groupe();
++    const x = poserSous(ouverte!, 'Geôliers', ['c1', 'c2'], D, GUILDE, 'teneurs');
++    envoyer('second', D);
++    tour(5, 96);
++    expect(etat().detenus.map((d) => [d.heros.id, d.compagnie, d.captif?.gardien, d.lieu.lieu])).toEqual([['second', g, x, D]]);
++    expect(bande(g).aVu?.[x]).toBeUndefined();
++  }, 60_000);
++
++  it('Échec Stupéfiant : il sème ses poursuivants, ou nul ne le poursuit : bredouille', () => {
++    const g = groupe();
++    envoyer('second', D);
++    tour(5, 96);
++    expect([etat().detenus, dits()]).toMatchObject([[], [{ genre: 'eclaireur', issue: 'bredouille' }]]);
++    const x = poserSous(ouverte!, 'Geôliers', ['c1', 'c2'], D, GUILDE, 'teneurs');
++    envoyer('second', D);
++    imposerLesD100(96, 1);
++    const branche = jeuBranche()!;
++    rentrerLesEclaireurs(branche.get, branche.set);
++    expect([etat().detenus, bande(g).aVu?.[x]]).toEqual([[], undefined]);
++  }, 60_000);
++
++  it('le récit d’une autre bande ne dit rien de l’éclaireur', () => {
++    groupe();
++    const x = poserSous(ouverte!, 'Voisins', ['c1', 'c2', 'c3'], B, GUILDE, 'teneurs');
++    envoyer('c2', D);
++    expect(bande(x).eclaireur).toMatchObject({ membre: 'c2' });
++    tour(5, 5);
++    const lignes = etat().journal.filter((e) => e.sorte === 'tour' && e.fait.genre === 'eclaireur');
++    expect(lignes).toHaveLength(1);
++    expect(lignes[0].ailleurs).toBe(true);
++  }, 60_000);
++});
++
++describe('l’IA (MyEdO/game#7875)', () => {
++  const partis = (membres: string[], reglage: ReglageDuTour = ECLAIRE) => {
++    groupe(reglage);
++    const x = poserSous(ouverte!, 'Conquérants', membres, C, GUILDE, 'conquerants');
++    if (!etat().lieuOuvert) etat().ouvrirLeLieu();
++    ordonnerAuSiege(ouverte!, etat().compagnieDuGroupe, { verbe: 'tenir' });
++    resoudreAuSiege(ouverte!);
++    draineLeTour(ouverte!);
++    return etat().faitsDuTour.some(({ fait }) => fait.genre === 'eclaireur' && fait.compagnie.id === x);
++  };
++  it('envoie un éclaireur au lieu qu’elle vise sans en connaître les défenseurs ; ni à deux, ni sans le réglage', () => {
++    expect(partis(['h1', 'h2', 'h3'])).toBe(true);
++    ouverte!.partie.fermer();
++    expect(partis(['h1', 'h2'])).toBe(false);
++    ouverte!.partie.fermer();
++    expect(partis(['h1', 'h2', 'h3'], VOILE)).toBe(false);
++  }, 90_000);
++});
+diff --git a/src/noyau/eclaireurs.ts b/src/noyau/eclaireurs.ts
+new file mode 100644
+index 0000000000..25c9303da5
+--- /dev/null
++++ b/src/noyau/eclaireurs.ts
+@@ -0,0 +1,150 @@
++/**
++ * LES ÉCLAIREURS AU TOUR DE CAMPAGNE (`ReglageDuTour.eclaireurs`, MyEdO/game#7875) : une bande envoie un membre par semaine à un lieu
++ * qu'elle ne voit pas. Il est au loin (`Compagnie.eclaireur`) jusqu'à la clôture du tour, où ses Tests tombent à l'insu de tous et où son
++ * rapport, vrai ou faux, s'écrit dans ce dont la bande se souvient (`noyau/vueDesBandes.ts`). ADE II 08 l.102
++ */
++import { catalogueDu } from '../engine/catalogueDu';
++import { cibleDe, type Cible, type JetDeTest } from '../engine/tests';
++import type { ButDeCampagne, FaitDuTour, RaisonDuRefus } from '../engine/journal';
++import { nomDe } from '../engine/nom';
++import { testDeRegle } from '../engine/reglesChiffrees';
++import type { TestDe } from '../engine/ruleRefs';
++import { testValue } from '../engine/skills';
++import type { Combatant } from '../engine/types';
++import type { IdDeLieu } from '../lib/idDeLieu';
++import { dataLabel } from '../data/schemas/dataLabel';
++import { garanti } from '../lib/garanti';
++import { battleRng } from './battleRng';
++import { connaitLesPrisonniers } from './captifs';
++import { avecLaCompagnie, compagnieDeLaPlace, compagnieParId, designeLaCompagnie, enLice, hommesDebout, membresDebout, placeDuHeros } from './compagnies';
++import type { IdDeCompagnie } from './designations';
++import type { BandeVue, Compagnie, Jeu } from './etat';
++import type { Get, Set as SetFn } from './flowTypes';
++import { seBattent } from './hostilites';
++import { capturer, ecrireLeDetenu } from './justiceFlow';
++import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
++import { direLeSort, leCaptif } from './prisonniers';
++import { effectiveTarget } from './rollSeam';
++import { combinerEnSecret, deSansFenetre, tirerEnSecret } from './testSansFenetre';
++import { avecLeRapport, bandesHorsDeVueA, bandesRappeleesA, lieuxHorsDeVue } from './vueDesBandes';
++import { chefDeLaCompagnie } from './viesDesChefs';
++import { designeLeLieu } from './worldMap';
++
++type EnJeu = Jeu & Partial<CatalogueDeLaPartie>;
++
++const REGLE = 'eclaireurs-en-campagne';
++
++/** Ce qui empêche le héros `heros` de partir en éclaireur, au lieu `lieu` s'il est choisi ; `null` : il part. PUR. MyEdO/game#7875 */
++export function refusDEclairer(s: EnJeu, heros: string, lieu?: IdDeLieu): RaisonDuRefus | null {
++  if (!s.reglageDuTour?.eclaireurs || !s.reglageDuTour.vue || !s.tourDeCampagne) return { motif: 'aucunTour' };
++  const place = placeDuHeros(s, heros);
++  const c = place && compagnieParId(s, compagnieDeLaPlace(s, place));
++  if (!c) return { motif: 'aucunTour' };
++  const compagnie = dataLabel(c.label);
++  if (c.eclaireur) return { motif: 'eclaireurEnRoute', compagnie };
++  const debout = membresDebout(s, c.id);
++  if (!debout.some((h) => h.id === heros)) return { motif: 'chefAbsent', compagnie };
++  if (debout.length < 2) return { motif: 'eclaireurSeul', compagnie };
++  return lieu !== undefined && !lieuxHorsDeVue(s, c).includes(lieu) ? { motif: 'lieuEnVue', lieu: dataLabel(designeLeLieu(s.worldMap, lieu).nom) } : null;
++}
++
++/** Le héros `heros` part en éclaireur au lieu `lieu`, ou ce qui l'en empêche (`refusDEclairer`). */
++export function partirEnEclaireur(get: Get, set: SetFn, heros: string, lieu: IdDeLieu): RaisonDuRefus | null {
++  const refus = refusDEclairer(get(), heros, lieu);
++  if (refus) return refus;
++  const id = compagnieDeLaPlace(get(), garanti(placeDuHeros(get(), heros), heros, 'éclaireur placé'));
++  set((s: Jeu) => ({ compagnies: avecLaCompagnie(s.compagnies, id, (c) => ({ ...c, eclaireur: { membre: heros, lieu } })) }));
++  return null;
++}
++
++/** Le jet du héros `h` au Test nommé `cle` et sa cible. */
++function jetNomme(s: EnJeu, h: Combatant, cle: TestDe<typeof REGLE>): [JetDeTest, Cible] {
++  const cat = catalogueDu(s);
++  const { skill, difficulty } = testDeRegle(REGLE, cle, cat);
++  return [{ porteur: h.id, teste: { skill } }, cibleDe(effectiveTarget(h, { skill }, difficulty, undefined, cat))];
++}
++
++const carrieres = (membres: readonly Combatant[]): string[] => membres.flatMap((h) => h.career ?? []);
++
++/** Ce que rapporte vraiment un éclaireur de la compagnie `x`. */
++const vraiRapport = (s: EnJeu, x: Compagnie, lieu: IdDeLieu): BandeVue =>
++  ({ lieu, minute: s.gameTime, effectif: hommesDebout(s, x.id), composition: carrieres(membresDebout(s, x.id)) });
++
++/** Ce qu'un éclaireur trompé rapporte de la compagnie `x`, crue de `vrai` hommes : un effectif faussé au dé, de moitié moins à moitié
++ *  plus, jamais le vrai, et ses carrières à la mesure. Valeur maison. */
++function fauxRapport(s: EnJeu, x: Compagnie, lieu: IdDeLieu, vrai: number): BandeVue {
++  const de = deSansFenetre({ n: 1, sides: 10 }, battleRng());
++  const ecart = de <= 5 ? de - 6 : de - 5;
++  const arrondi = Math.round((vrai * (10 + ecart)) / 10);
++  const faux = Math.max(1, arrondi !== vrai ? arrondi : vrai + Math.sign(ecart));
++  const effectif = faux === vrai ? vrai + 1 : faux;
++  const vraies = carrieres(membresDebout(s, x.id));
++  const n = vraies.length ? Math.max(1, Math.round((vraies.length * effectif) / Math.max(1, hommesDebout(s, x.id)))) : 0;
++  return { lieu, minute: s.gameTime, effectif, composition: Array.from({ length: n }, (_, i) => vraies[i % vraies.length]) };
++}
++
++/** La bande la plus proche du lieu `lieu` à prendre l'éclaireur de la compagnie `c` : hostile et en lice, qui fait des prisonniers, au
++ *  lieu même, sinon à un lieu qu'une route y joint. PUR. */
++function preneurDEclaireur(s: EnJeu, c: Compagnie, lieu: IdDeLieu): Compagnie | undefined {
++  const battent = seBattent(s);
++  const voisins = (s.worldMap?.routes ?? []).flatMap(({ a, b }) => (a.id === lieu ? [b.id] : b.id === lieu ? [a.id] : []));
++  return [lieu, ...voisins].flatMap((l) => s.compagnies.filter((x) => x.id !== c.id && !x.garde && !x.candidats && x.position?.lieu === l
++    && enLice(s, x) && connaitLesPrisonniers(s, x) && battent(c, x, { lieu: l })))[0];
++}
++
++/** L'éclaireur `h` de la compagnie `id` rentre du lieu `lieu` : son rapport, ou l'Échec Stupéfiant qui le fait prendre s'il ne sème pas ses
++ *  poursuivants ; bredouille sans poursuivant. ADE II 08 l.102 ; LDB 18 l.46 */
++function rentrer(get: Get, set: SetFn, id: IdDeCompagnie, h: Combatant, lieu: IdDeLieu): void {
++  const s: EnJeu = get();
++  const cat = catalogueDu(s);
++  const c = garanti(compagnieParId(s, id), id, 'compagnie de l’éclaireur');
++  const dire = (issue: Extract<FaitDuTour, { genre: 'eclaireur' }>['issue']) => get().ecrireAuJournal({ sorte: 'tour', fait: {
++    genre: 'eclaireur', numero: s.tourDeCampagne!.numero, compagnie: designeLaCompagnie(s, id), heros: { id: h.id, nom: nomDe(h) }, lieu: designeLeLieu(s.worldMap, lieu), issue,
++  } });
++  const { reussi, echecStupefiant } = combinerEnSecret(jetNomme(s, h, 'approcher'), jetNomme(s, h, 'observer'), cat);
++  if (echecStupefiant) {
++    const preneur = preneurDEclaireur(s, c, lieu);
++    if (!preneur || tirerEnSecret(...jetNomme(s, h, 'semer'), 0, cat) || !capturer(get, set, h.id, preneur.id)) return void dire('bredouille');
++    ecrireLeDetenu(set, h.id, (d) => ({ ...d, lieu: { lieu: garanti(preneur.position, preneur.id, 'lieu du preneur').lieu } }));
++    direLeSort(get, 'pris', leCaptif(get(), h.id), 1);
++    return;
++  }
++  const presentes = bandesHorsDeVueA(s, c, lieu);
++  const absentes = bandesRappeleesA(s, c, lieu).filter(({ bande }) => !presentes.some((x) => x.id === bande.id));
++  const vues = reussi ? presentes.map((x) => [x.id, vraiRapport(s, x, lieu)] as const)
++    : [...presentes.map((bande) => ({ bande, vrai: hommesDebout(s, bande.id) })), ...absentes.map(({ bande, souvenir }) => ({ bande, vrai: souvenir.effectif }))]
++      .map(({ bande, vrai }) => [bande.id, fauxRapport(s, bande, lieu, vrai)] as const);
++  set(avecLeRapport(s, c, lieu, Object.fromEntries(vues)));
++  dire('rapport');
++}
++
++/** Les éclaireurs rentrent à la clôture du tour, dans l'ordre des compagnies ; celui qui n'est plus debout ne rapporte rien. */
++export function rentrerLesEclaireurs(get: Get, set: SetFn): void {
++  for (const { id, eclaireur } of get().compagnies) {
++    if (!eclaireur) continue;
++    set((s: Jeu) => ({ compagnies: avecLaCompagnie(s.compagnies, id, ({ eclaireur: _rentre, ...c }) => c) }));
++    const h = membresDebout(get(), id).find((x) => x.id === eclaireur.membre);
++    if (h) rentrer(get, set, id, h, eclaireur.lieu);
++  }
++}
++
++/** Les hommes debout sans lesquels une compagnie de l'IA garde tous les siens. Valeur maison. */
++const HOMMES_POUR_ECLAIRER = 3;
++
++/** La compagnie de l'IA `id` envoie son meilleur éclaireur, hors son chef, au lieu que vise son motif `motif` de chasse ou de conquête
++ *  quand elle n'en connaît pas les défenseurs : hors de sa vue, et rien ne lui en est rapporté ce tour-ci. Valeur maison. MyEdO/game#7875 */
++export function eclaireurDeLIA(get: Get, set: SetFn, id: IdDeCompagnie, motif: { readonly but: ButDeCampagne; readonly cible: { readonly lieu: IdDeLieu } } | undefined): void {
++  const s: EnJeu = get();
++  const c = compagnieParId(s, id);
++  if (!c?.pilotage || !motif || (motif.but !== 'chasser' && motif.but !== 'conquerir') || !s.tourDeCampagne) return;
++  const { lieu } = motif.cible;
++  const { debut } = s.tourDeCampagne;
++  if (Object.values(c.aVu ?? {}).some((v) => v.lieu === lieu && v.minute >= debut)) return;
++  const cat = catalogueDu(s);
++  const debout = membresDebout(s, id);
++  if (debout.length < HOMMES_POUR_ECLAIRER) return;
++  const chef = chefDeLaCompagnie(c)?.id;
++  const valeur = (h: Combatant) => (['approcher', 'observer'] as const).reduce((n, cle) => n + testValue(h, { skill: testDeRegle(REGLE, cle, cat).skill }, undefined, cat), 0);
++  const [meilleur] = debout.filter((h) => h.id !== chef).sort((a, b) => valeur(b) - valeur(a));
++  if (meilleur) partirEnEclaireur(get, set, meilleur.id, lieu);
++}
+diff --git a/src/noyau/etat.ts b/src/noyau/etat.ts
+index 8996923cf4..87b87b5930 100644
+--- a/src/noyau/etat.ts
++++ b/src/noyau/etat.ts
+@@ -865,15 +865,19 @@ export interface Compagnie {
+    *  (`seJoueAilleurs`), réglé au monde au départ du tour (`reglerLesCaptifs`). MyEdO/game#5325 */
+   readonly captifsARegler?: readonly CaptifARegler[];
+   /** Absent : rien vu, et toujours sans `ReglageDuTour.vue`. Ce que la compagnie se rappelle de chaque autre, par id, la dernière
+-   *  fois qu'elle l'a vue ; seul écrivain, `bandesVuesNotees` (`noyau/vueDesBandes.ts`). MyEdO/game#7875 */
++   *  fois qu'elle l'a vue ou que son éclaireur en a fait rapport ; écrit par `noyau/vueDesBandes.ts` (`bandesVuesNotees`, `avecLeRapport`). MyEdO/game#7875 */
+   readonly aVu?: Readonly<Record<IdDeCompagnie, BandeVue>>;
++  /** Absent : aucun éclaireur au loin. Le membre `membre` parti au lieu `lieu` jusqu'à la clôture du tour (`noyau/eclaireurs.ts`) :
++   *  il n'est pas des membres debout (`membresDebout`). ADE II 08 l.102 ; MyEdO/game#7875 */
++  readonly eclaireur?: { readonly membre: string; readonly lieu: IdDeLieu };
+   /** Absent : aucun lieutenant, et toujours sans `ReglageDuTour.lieutenants`. Les ids de ses lieutenants, dans l'ordre où elle les a
+    *  nommés, celui où ils succèdent à son chef (`noyau/lieutenants.ts`). MyEdO/game#7875 */
+   readonly lieutenants?: readonly string[];
+ }
+ 
+-/** Une compagnie telle qu'une autre l'a vue : son lieu, la minute, et ses hommes debout alors. MyEdO/game#7875 */
+-export interface BandeVue { readonly lieu: IdDeLieu; readonly minute: number; readonly effectif: number }
++/** Une compagnie telle qu'une autre l'a vue : son lieu, la minute, et ses hommes debout alors ; d'un éclaireur, les carrières de
++ *  ses membres (`composition`, les ids, une par membre). MyEdO/game#7875 */
++export interface BandeVue { readonly lieu: IdDeLieu; readonly minute: number; readonly effectif: number; readonly composition?: readonly string[] }
+ 
+ /** Ce qui se règle d'un captif au départ du tour : le sort que son gardien a choisi, `hommes` ceux que l'essai de la minute `essai` a convaincus de le suivre ; l'un
+  *  des siens reçu en échange (`contre`) ; le rachat d'hommes par leur faction, `montant` sous déjà payés ; ou une rançon payée, en sous, due à qui le gardait. MyEdO/game#7707 */
+diff --git a/src/noyau/fabriquesDuNoyau.ts b/src/noyau/fabriquesDuNoyau.ts
+index 8d9e9d3ab8..cc08c28d04 100644
+--- a/src/noyau/fabriquesDuNoyau.ts
++++ b/src/noyau/fabriquesDuNoyau.ts
+@@ -623,6 +623,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
+   | 'echelle'
+   | 'echelon'
+   | 'echouage'
++  | 'eclaireur'
+   | 'ecluse'
+   | 'ecouler'
+   | 'ecran'
+@@ -668,6 +669,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
+   | 'entreprise'
+   | 'entretien'
+   | 'envers'
++  | 'envoyer'
+   | 'epargne'
+   | 'epreuve'
+   | 'epuise'
+diff --git a/src/noyau/justiceDuTour.ts b/src/noyau/justiceDuTour.ts
+index 6ec7a33a76..8e68797f6a 100644
+--- a/src/noyau/justiceDuTour.ts
++++ b/src/noyau/justiceDuTour.ts
+@@ -13,7 +13,7 @@ import type { IdDeLieu } from '../lib/idDeLieu';
+ import { entreeDe } from '../data/schemas/catalogue/catalogue';
+ import { catalogueDu } from '../engine/catalogueDu';
+ import { garanti } from '../lib/garanti';
+-import { compagnieParId, effectifDeLaCompagnie, membresDebout } from './compagnies';
++import { auLoinEnEclaireur, compagnieParId, effectifDeLaCompagnie, membresDebout } from './compagnies';
+ import { factionDuTenant } from './garde';
+ import { presenceDuGuet } from '../engine/effectifs';
+ import { patrouilleAuLieu, solderLesPeines } from './justiceFlow';
+@@ -80,7 +80,7 @@ function gestesDArrestation(s: Jeu & CatalogueDeLaPartie): GesteDeJustice[] {
+       const c = compagnieParId(s, id);
+       if (!c || (c.pilotage && !delitsDe(s, c))) return [];
+       const debout = new Set(membresDebout(s, id).map((h) => h.id));
+-      return effectifDeLaCompagnie(s, id).filter((h) => !h.dead)
++      return effectifDeLaCompagnie(s, id).filter((h) => !h.dead && !auLoinEnEclaireur(s, id, h.id))
+         .map((h): GesteDeJustice => ({ heros: h.id, op: { op: 'rangeeDeTable', table, valeur: debout.has(h.id) ? 2 : 1 } }));
+     });
+   });
+diff --git a/src/noyau/opsDuMonde.ts b/src/noyau/opsDuMonde.ts
+index a4632c95bb..0c53dd610e 100644
+--- a/src/noyau/opsDuMonde.ts
++++ b/src/noyau/opsDuMonde.ts
+@@ -8,6 +8,7 @@
+  * MDG 15 l.245-247, l.252, l.255, l.258, l.262 ; LDB 22 ; LDB 75 l.11
+  */
+ import { renseignerSurLaCible } from './cibleDesignee';
++import { partirEnEclaireur, refusDEclairer } from './eclaireurs';
+ import { preterUnTalent } from './pretDeTalent';
+ import type { Get, Set } from './flowTypes';
+ import type { IssueDeTest } from '../engine/issueDeTest';
+@@ -45,6 +46,7 @@ import {
+   type OpDesLieux,
+   type OpDuTrajet,
+   estOpDeLExpert,
++  estOpDEclaireur,
+   estOpDeRenseignement,
+   estOpDePretDeTalent,
+   estOpDesContacts,
+@@ -152,6 +154,7 @@ import { seNoyer } from './noyade';
+ import { aCoule, subirLePeril } from './riverVoyageFlow';
+ import { prendreLeRetardDesEtapes, prendreUnJourDeRetard, tomberDansLEmbuscade } from './travelFlow';
+ import { garanti } from '../lib/garanti';
++import type { IdDeLieu } from '../lib/idDeLieu';
+ 
+ /** L'op du monde `o` demande-t-elle un référent (`ContexteDuMonde.referent`) ? Celles de la tenue, du déplacement et du
+  *  trajet se jouent sans. */
+@@ -325,6 +328,12 @@ const GESTES_DU_TRAJET: { [N in NomDOpDuTrajet]: GesteDuTrajet<N> } = {
+ /** Le geste de l'op du trajet `o` : la table indexée par son nom. */
+ const gesteDuTrajet = <N extends NomDOpDuTrajet>(o: { op: N }): GesteDuTrajet<N> => GESTES_DU_TRAJET[o.op];
+ 
++/** Le lieu où l'op `o` envoie un éclaireur, que l'offre de l'Activité a désigné. */
++function lieuDeLaCible(o: Extract<GameOp, { op: 'envoyerEnEclaireur' }>): IdDeLieu {
++  const { designee } = garanti(o.cible, o.op, 'cible posée par la composition (`flowDeLActivite`)');
++  return garanti('lieu' in designee ? designee.lieu.id : undefined, o.op, 'lieu où part l’éclaireur');
++}
++
+ /** Le refus PUR de l'op du monde `o` sur l'état `s`, portée par le héros `porteurId`, déclaré par sa famille ; `null` :
+  *  elle se joue. */
+ export const refusDOpDuMonde = (s: EtatDuRefus, o: GameOp, porteurId?: string): RaisonDuRefus | null =>
+@@ -334,6 +343,7 @@ export const refusDOpDuMonde = (s: EtatDuRefus, o: GameOp, porteurId?: string):
+         : estOpDuFretDuLieu(o) || estOpDuRavitaillementDuLieu(o) || estOpDesLieux(o) ? refusDeLEtatDuLieu(s)
+           : estOpDesAmbitions(o) ? refusDeLOpDesAmbitions(o, s, porteurId)
+             : estOpDIntermede(o) ? refusDeLOpDIntermede(s, o)
++              : estOpDEclaireur(o) ? (porteurId === undefined ? { motif: 'aucunTour' } : refusDEclairer(s, porteurId, o.cible && lieuDeLaCible(o)))
+               : o.op === 'marquer' && porteurId !== undefined ? refusDeMarquer(s, o, porteurId) : null);
+ 
+ /** Ce que l'appelant sait de la liste qui porte les ops : son libellé, son dé, le référent de ses quantités, les héros
+@@ -414,6 +424,13 @@ function jouerLOpDuMonde(get: Get, set: Set, o: GameOp, ctx: ContexteDuMonde, re
+   }
+   if (estOpDesContacts(o)) return ctx.heros().flatMap((id) => lignesOuDe(get, set, o, ctx, jouerLOpDesContacts(get, set, o, id, ctx)));
+   if (estOpDePretDeTalent(o)) return ctx.heros().flatMap((id) => preterUnTalent(get, set, o, id, ctx));
++  if (estOpDEclaireur(o)) {
++    const lieu = lieuDeLaCible(o);
++    return ctx.heros().flatMap((id) => {
++      const refus = partirEnEclaireur(get, set, id, lieu);
++      return refus ? [entreeDeRefus(refus)] : [];
++    });
++  }
+   if (estOpDeRenseignement(o)) return ctx.heros().flatMap((id) => renseignerSurLaCible(get(), o, id));
+   if (estOpDeLExpert(o)) return ctx.heros().flatMap((id) => lignesOuDe(get, set, o, { ...ctx, heros: () => [id] }, connaitreUnExpert(get, set, o, id, ctx)));
+   if (estOpDesAmbitions(o)) return jouerLOpDesAmbitions(get, set, o, ctx.heros());
+diff --git a/src/noyau/partieDeLaBande.ts b/src/noyau/partieDeLaBande.ts
+index 59fd99a098..b45554ddd5 100644
+--- a/src/noyau/partieDeLaBande.ts
++++ b/src/noyau/partieDeLaBande.ts
+@@ -90,12 +90,12 @@ function partieDerivee(source: Monde, compagnie: IdDeCompagnie, portee: (c: Comp
+     if (c.candidats && !entieres.has(c.id)) return { ...c, reserve: [] };
+     if (compagniesDuParticipant(monde, participant).some((x) => x.id === c.id)) return locale;
+     if (c.pilotage && voile) {
+-      const { aVu: _souvenirs, ...montree } = c;
++      const { aVu: _souvenirs, eclaireur: _eclaireur, ...montree } = c;
+       const { motif: _motif, grief: _grief, ...pilotage } = c.pilotage;
+       return { ...(entieres.has(c.id) ? montree : { ...compagnieAuLoin(c), ...place(c) }), pilotage };
+     }
+     if (c.pilotage || c.candidats) return c;
+-    const { flags: _flags, memoire: _memoire, captifsARegler: _decides, aVu: _aVu, ...sansSecret } = locale;
++    const { flags: _flags, memoire: _memoire, captifsARegler: _decides, aVu: _aVu, eclaireur: _auLoin, ...sansSecret } = locale;
+     const autre = { participant: sien || participant };
+     return entieres.has(c.id) ? { ...sansSecret, ...autre }
+       : { ...compagnieAuLoin(c), ...autre, ...place(c) };
+diff --git a/src/noyau/persistance/save.ts b/src/noyau/persistance/save.ts
+index 285f800e40..ad512d0e3c 100644
+--- a/src/noyau/persistance/save.ts
++++ b/src/noyau/persistance/save.ts
+@@ -845,7 +845,7 @@ const expertsRefuses = (data: DonneesDeSave, cat: Catalogue): boolean =>
+ const faitsDuTourSchema = z.array(z.strictObject({
+   rang: z.int().nonnegative(),
+   fait: z.looseObject({
+-    genre: z.enum({ ordre: 'ordre', 'siege-d-une-place': 'siege-d-une-place', depart: 'depart', arrivee: 'arrivee', rencontre: 'rencontre', issue: 'issue', prise: 'prise', mort: 'mort', dissolution: 'dissolution', levee: 'levee', rumeur: 'rumeur', cloture: 'cloture', 'objectif-rempli': 'objectif-rempli', 'objectif-echoue': 'objectif-echoue', 'expedition-partie': 'expedition-partie', 'expedition-rentree': 'expedition-rentree', 'expedition-perdue': 'expedition-perdue', 'grief-deplace': 'grief-deplace', 'grief-eteint': 'grief-eteint', 'contrat-offert': 'contrat-offert', oubli: 'oubli', 'reponse-rentree': 'reponse-rentree', 'bras-de-fer': 'bras-de-fer', croisement: 'croisement', piste: 'piste', 'plans-suivis': 'plans-suivis', delit: 'delit', chasse: 'chasse', embuscade: 'embuscade', rapport: 'rapport', pertes: 'pertes', 'garnison-repliee': 'garnison-repliee', 'garnison-rejointe': 'garnison-rejointe', 'equipe-rentree': 'equipe-rentree', 'poste-vacant': 'poste-vacant', 'poste-pris': 'poste-pris', releve: 'releve', aguerris: 'aguerris', 'recrues-formees': 'recrues-formees', 'travail-fini': 'travail-fini', 'humeur-du-lieu': 'humeur-du-lieu', 'pays-du-lieu': 'pays-du-lieu', refugies: 'refugies', deserteurs: 'deserteurs', entente: 'entente', 'loyaute-d-un-chef': 'loyaute-d-un-chef', defection: 'defection', accord: 'accord', 'affaire-tranchee': 'affaire-tranchee', 'siege-de-ville': 'siege-de-ville', prisonniers: 'prisonniers', solde: 'solde', 'troupe-partie': 'troupe-partie', 'bande-partie': 'bande-partie' } satisfies { [G in FaitDuTour['genre']]: G }),
++    genre: z.enum({ ordre: 'ordre', 'siege-d-une-place': 'siege-d-une-place', depart: 'depart', arrivee: 'arrivee', rencontre: 'rencontre', issue: 'issue', prise: 'prise', mort: 'mort', dissolution: 'dissolution', levee: 'levee', rumeur: 'rumeur', cloture: 'cloture', 'objectif-rempli': 'objectif-rempli', 'objectif-echoue': 'objectif-echoue', 'expedition-partie': 'expedition-partie', 'expedition-rentree': 'expedition-rentree', 'expedition-perdue': 'expedition-perdue', 'grief-deplace': 'grief-deplace', 'grief-eteint': 'grief-eteint', 'contrat-offert': 'contrat-offert', oubli: 'oubli', 'reponse-rentree': 'reponse-rentree', 'bras-de-fer': 'bras-de-fer', croisement: 'croisement', eclaireur: 'eclaireur', piste: 'piste', 'plans-suivis': 'plans-suivis', delit: 'delit', chasse: 'chasse', embuscade: 'embuscade', rapport: 'rapport', pertes: 'pertes', 'garnison-repliee': 'garnison-repliee', 'garnison-rejointe': 'garnison-rejointe', 'equipe-rentree': 'equipe-rentree', 'poste-vacant': 'poste-vacant', 'poste-pris': 'poste-pris', releve: 'releve', aguerris: 'aguerris', 'recrues-formees': 'recrues-formees', 'travail-fini': 'travail-fini', 'humeur-du-lieu': 'humeur-du-lieu', 'pays-du-lieu': 'pays-du-lieu', refugies: 'refugies', deserteurs: 'deserteurs', entente: 'entente', 'loyaute-d-un-chef': 'loyaute-d-un-chef', defection: 'defection', accord: 'accord', 'affaire-tranchee': 'affaire-tranchee', 'siege-de-ville': 'siege-de-ville', prisonniers: 'prisonniers', solde: 'solde', 'troupe-partie': 'troupe-partie', 'bande-partie': 'bande-partie' } satisfies { [G in FaitDuTour['genre']]: G }),
+     numero: z.int().positive(),
+     origine: z.int().nonnegative().optional(),
+     grief: z.strictObject({ objet: designeSchema, poursuite: designeSchema }).optional(),
+@@ -1015,8 +1015,10 @@ function scenesRefusees(data: DonneesDeSave, cat: Catalogue): boolean {
+       || !parserSousCatalogue(z.strictObject({ membre: z.string().min(1), vie: vieDeChefSchema }).optional(), compagnie.chef, cat).success) return true;
+     if (!z.record(z.string(), z.boolean()).optional().safeParse(compagnie.flags).success) return true;
+     if (!z.int().nonnegative().optional().safeParse(compagnie.epargne).success) return true;
+-    if (!z.record(z.string(), z.strictObject({ lieu: idDeLieuSchema, minute: z.number().max(data.gameTime), effectif: z.int().nonnegative() })).optional().safeParse(compagnie.aVu).success
++    if (!z.record(z.string(), z.strictObject({ lieu: idDeLieuSchema, minute: z.number().max(data.gameTime), effectif: z.int().nonnegative(), composition: z.array(z.string().min(1)).optional() })).optional().safeParse(compagnie.aVu).success
+       || Object.values(compagnie.aVu ?? {}).some(({ lieu }) => !resolu({ lieu }))) return true;
++    if (!z.strictObject({ membre: z.string().min(1), lieu: idDeLieuSchema }).optional().safeParse(compagnie.eclaireur).success
++      || (compagnie.eclaireur && !resolu({ lieu: compagnie.eclaireur.lieu }))) return true;
+     if (!z.array(z.string().min(1)).optional().safeParse(compagnie.lieutenants).success) return true;
+     if (!participantSchema.optional().safeParse(compagnie.participant).success) return true;
+     if (!parserSousCatalogue(memoireSchema, compagnie.memoire, cat).success || !sortieSchema.safeParse(compagnie.sortie).success || !vecuSchema.safeParse(compagnie.vecu).success) return true;
+diff --git a/src/noyau/prisonniers.ts b/src/noyau/prisonniers.ts
+index a891f5344c..5c42faceb6 100644
+--- a/src/noyau/prisonniers.ts
++++ b/src/noyau/prisonniers.ts
+@@ -40,6 +40,7 @@ import {
+   designeLaCompagnie,
+   effectifDeLaCompagnie,
+   hommesDebout,
++  auLoinEnEclaireur,
+   membresDebout,
+   partieDUneBande,
+   reserveDuHeros,
+@@ -95,7 +96,7 @@ export function capturerLesVaincus(get: Get, set: SetFn, vainqueurs: readonly Id
+     if (c.garde || !connaitLesPrisonniers(get(), c)) continue;
+     const debout = new Set(membresDebout(get(), id).map((h) => h.id));
+     for (const h of effectifDeLaCompagnie(get(), id)) {
+-      if (h.dead || debout.has(h.id) || enfuis.has(h.id) || attendus.has(h.id) || !capturer(get, set, h.id, preneur.garde ? undefined : preneur.id)) continue;
++      if (h.dead || debout.has(h.id) || auLoinEnEclaireur(get(), id, h.id) || enfuis.has(h.id) || attendus.has(h.id) || !capturer(get, set, h.id, preneur.garde ? undefined : preneur.id)) continue;
+       direLeSort(get, 'pris', leCaptif(get(), h.id), 1);
+     }
+   }
+diff --git a/src/noyau/testSansFenetre.ts b/src/noyau/testSansFenetre.ts
+index fbe3b9f6fa..4afc5eb9b6 100644
+--- a/src/noyau/testSansFenetre.ts
++++ b/src/noyau/testSansFenetre.ts
+@@ -12,7 +12,9 @@ import {
+   type JetDeTest,
+   type OpposedResult,
+   type TestResult,
++  jeterLeCombine,
+   jeterLeTest,
++  palierDuJet,
+   type Cible,
+   type Verdict,
+ } from '../engine/tests';
+@@ -79,5 +81,11 @@ export function tirerEnSecret(jet: JetDeTest, cible: Cible, requis: number, cat:
+ export const jetEnSecret = (jet: JetDeTest, cible: Cible, cat: Catalogue): TestResult => jeterLeTest(jet, cible, battleRng(), undefined, undefined, cat);
+ /** Le jet `actif` l'emporte-t-il sur le jet `passif`, à l'insu des joueurs ; sous le départage du catalogue `cat`. LDB 12 l.160 ; CRB 024 l.81-83 */
+ export const opposerEnSecret = (actif: TestResult, passif: TestResult, cat: Catalogue): boolean => resolveOpposed(actif, passif, getTestPolicy(cat)).winner === 'attaquant';
++/** Le Test combiné SECRET de deux jets d'un même porteur, chacun contre sa cible : si les deux réussissent, et si le premier est un Échec Stupéfiant.
++ *  LDB 12 l.206 ; CRB 024 l.50-63 */
++export function combinerEnSecret([jet1, cible1]: readonly [JetDeTest, Cible], [jet2, cible2]: readonly [JetDeTest, Cible], cat: Catalogue): { reussi: boolean; echecStupefiant: boolean } {
++  const jet = jeterLeCombine(jet1, jet2, rollDice({ n: 1, sides: 100 }, battleRng()), cible1, cible2, undefined, cat);
++  return { reussi: jet.success && jet.secondeLecture!.success, echecStupefiant: !jet.success && palierDuJet(jet.sl, jet.roll, cat) === 'stupefiant' };
++}
+ /** Le tirage d'un dé du monde que nul ne regarde tomber : le compte d'une jauge à la clôture du tour. */
+ export const deSansFenetre = (de: DiceSpec, rng: RNG): number => rollDice(de, rng);
+diff --git a/src/noyau/tourDeCampagne.ts b/src/noyau/tourDeCampagne.ts
+index 555aa8bc20..0a67ca0886 100644
+--- a/src/noyau/tourDeCampagne.ts
++++ b/src/noyau/tourDeCampagne.ts
+@@ -299,6 +299,7 @@ import {
+   type ChoixAuCroisement, type Croisement, type TemperamentsAuCroisement,
+ } from './croisement';
+ import { bandesVuesNotees, mondeVuPar, regardDe } from './vueDesBandes';
++import { eclaireurDeLIA, rentrerLesEclaireurs } from './eclaireurs';
+ import { compterLaBataille, meneurParmi, rangerLesBandes, type ReglageDesLieutenants } from './lieutenants';
+ import { suivreLesPlansDOffice } from './progressionDOffice';
+ import { jugerLaPiste, ouvrirLaPiste, pisterEnSecret, refusSansPisteur, seSuit } from './pistage';
+@@ -420,8 +421,8 @@ export interface BandeDeDeserteurs { faction: Id<'faction'>; profil: IdDeProfil;
+  *  `rendLaMain` : le tour s'arrête où le groupe arrive, avant sa fin, et lui rend la main (`TourDeCampagne.mainRendue`). MyEdO/game#7827.
+  *  `croisement` : à la clôture, les bandes hostiles d'un même lieu choisissent de se battre ou non, celles de l'IA au tempérament du
+  *  caractère de leur chef (`noyau/croisement.ts`) ; absent, elles se battent. `vue` : `voisins`, une bande ne voit des autres que
+- *  celles de son lieu et des lieux qu'une route y joint (`noyau/vueDesBandes.ts`) ; absent, toutes.
+- *  `pistage`, sous `vue` : une bande en suit une autre par son ordre (`noyau/pistage.ts`) ; absent, aucune. `lieutenants` : le chef d'une bande nomme des lieutenants (`noyau/lieutenants.ts`) ; absent, aucun. MyEdO/game#7875 */
++ *  celles de son lieu et des lieux qu'une route y joint (`noyau/vueDesBandes.ts`) ; absent, toutes. `eclaireurs`, sous `vue` : une bande envoie un membre par semaine à un lieu qu'elle ne
++ *  voit pas (`noyau/eclaireurs.ts`) ; absent, aucune. `pistage`, sous `vue` : une bande en suit une autre par son ordre (`noyau/pistage.ts`) ; absent, aucune. `lieutenants` : le chef d'une bande nomme des lieutenants (`noyau/lieutenants.ts`) ; absent, aucun. MyEdO/game#7875 */
+ export interface ReglageDuTour {
+   duree: number | { semaines: number };
+   rencontre: string;
+@@ -440,6 +441,7 @@ export interface ReglageDuTour {
+   rendLaMain?: true;
+   croisement?: TemperamentsAuCroisement;
+   vue?: 'voisins';
++  eclaireurs?: true;
+   pistage?: true;
+   lieutenants?: ReglageDesLieutenants;
+   planDOffice?: true;
+@@ -1931,6 +1933,7 @@ function donnerLOrdreDeLIA(get: Get, set: Set, id: IdDeCompagnie, quittes: IdDeL
+     return { ...c, pilotage: { ...pilotage, ...gardee, ...(motif ? { motif } : {}) } };
+   }) }));
+   jouerPourLIA(get, WORLD_STEP_OWNER, (actions) => actions.ordonner(id, ordre));
++  eclaireurDeLIA(get, set, id, motif);
+   quittes.push(lieu);
+   return compagnieParId(get(), id)?.position?.lieu !== lieu;
+ }
+@@ -2807,11 +2810,12 @@ function cloreLeTour(get: Get, set: Set): void {
+   cloturer(get, set, undefined, [{ verbe: 'compterLHumeur' }, { verbe: 'suivreLHumeur' }, ...leveesEchues(get()), { verbe: 'passerAuTourSuivant' }]);
+ }
+ 
+-/** Le tour suivant : les réponses aux griefs (`leverLesReponses`), les plans suivis d'office (`suivreLesPlansDOffice`), numéro suivant, début à `gameTime`, ordres vidés, graine
++/** Le tour suivant : les réponses aux griefs (`leverLesReponses`), les éclaireurs rentrés (`rentrerLesEclaireurs`), les plans suivis d'office (`suivreLesPlansDOffice`), numéro suivant, début à `gameTime`, ordres vidés, graine
+  *  de reprise du tirage. */
+ function passerAuTourSuivant(get: Get, set: Set): void {
+   leverLesReponses(get, set);
+   set((s: Jeu) => bandesVuesNotees(s));
++  rentrerLesEclaireurs(get, set);
+   suivreLesPlansDOffice(get, set);
+   const numero = get().tourDeCampagne!.numero;
+   avecLeTour(set, (tour) => ({ ...tour, numero: numero + 1, debut: get().gameTime, graine: battleRng().graine(), ordres: {} }));
+diff --git a/src/noyau/vueDesBandes.ts b/src/noyau/vueDesBandes.ts
+index 409c603496..abe05f3793 100644
+--- a/src/noyau/vueDesBandes.ts
++++ b/src/noyau/vueDesBandes.ts
+@@ -34,6 +34,13 @@ function memesYeux(s: Jeu, c: Compagnie): readonly Compagnie[] {
+   return siennes.some((x) => x.id === c.id) ? siennes : [c];
+ }
+ 
++/** Les lieux de la carte que la compagnie `c` ne voit pas en ce moment, par ses yeux ni par ceux de son joueur ; aucun sans `ReglageDuTour.vue`. PUR. */
++export function lieuxHorsDeVue(s: Jeu, c: Compagnie): IdDeLieu[] {
++  if (!s.reglageDuTour?.vue) return [];
++  const portees = memesYeux(s, c).map((x) => lieuxEnVue(s, x));
++  return (s.worldMap?.places ?? []).map((p) => p.id).filter((l) => !portees.some((vus) => vus.has(l)));
++}
++
+ const estEnVue = (s: Jeu, vus: ReadonlySet<IdDeLieu>, x: Compagnie): boolean => {
+   const lieux = lieuxDe(s, x);
+   return !x.cachee && lieux.length > 0 && lieux.every((l) => vus.has(l));
+@@ -85,6 +92,29 @@ export function bandesVuesNotees(s: Jeu): Partial<Pick<Jeu, 'compagnies'>> {
+   };
+ }
+ 
++/** Les compagnies qui se tiennent au lieu `lieu` et que la compagnie `c` n'y voit pas, qu'un éclaireur y trouverait. PUR. */
++export function bandesHorsDeVueA(s: Jeu, c: Compagnie, lieu: IdDeLieu): Compagnie[] {
++  const regard = regardDe(s, c);
++  return s.compagnies.filter((x) => x.position?.lieu === lieu && !x.cachee && !regard(x).vue && !videeParLaMort(s, x.id));
++}
++
++/** Les compagnies que la compagnie `c`, sans les voir, se rappelle au lieu `lieu`, et ce qu'elle s'en rappelle. PUR. */
++export function bandesRappeleesA(s: Jeu, c: Compagnie, lieu: IdDeLieu): { bande: Compagnie; souvenir: BandeVue }[] {
++  const regard = regardDe(s, c);
++  return s.compagnies.flatMap((x) => {
++    const vu = regard(x);
++    return !vu.vue && vu.souvenir?.lieu === lieu ? [{ bande: x, souvenir: vu.souvenir }] : [];
++  });
++}
++
++/** Les compagnies de `s` où celles dont la compagnie `c` partage les yeux ont le rapport `vues` du lieu `lieu` pour seul souvenir de
++ *  ce lieu (`Compagnie.aVu`). PUR. ADE II 08 l.102 */
++export function avecLeRapport(s: Jeu, c: Compagnie, lieu: IdDeLieu, vues: Readonly<Record<IdDeCompagnie, BandeVue>>): Pick<Jeu, 'compagnies'> {
++  const yeux = new Set(memesYeux(s, c).map((x) => x.id));
++  const oubliees = new Set(bandesRappeleesA(s, c, lieu).map(({ bande }) => bande.id));
++  return { compagnies: s.compagnies.map((x) => (!yeux.has(x.id) ? x : { ...x, aVu: { ...Object.fromEntries(Object.entries(x.aVu ?? {}).filter(([id]) => !oubliees.has(id))), ...vues } })) };
++}
++
+ /** La compagnie `c` connaît-elle les membres de la compagnie `x` : elles ont le même joueur. PUR. */
+ export const montreSesMembres = (s: Jeu, c: Compagnie, x: Compagnie): boolean => memesYeux(s, c).some((y) => y.id === x.id);
+ 
+@@ -102,7 +132,7 @@ export const bandesDuFait = (fait: FaitDuTour): IdDeCompagnie[] =>
+     .flatMap((x) => (typeof x === 'object' && x !== null && 'id' in x ? [String(x.id)] : []));
+ 
+ /** Les faits du tour qu'une bande garde pour elle, dite ou non en vue : elle seule les apprend. */
+-const FAITS_SECRETS: ReadonlySet<FaitDuTour['genre']> = new Set(['piste', 'plans-suivis']);
++const FAITS_SECRETS: ReadonlySet<FaitDuTour['genre']> = new Set(['eclaireur', 'piste', 'plans-suivis']);
+ 
+ /** Le fait `fait` se passe-t-il hors de la vue de la compagnie `id` : il ne nomme que des bandes de la partie qu'elle ne voit pas
+  *  (`regardDe`), la garde d'un lieu à part, ou il est le secret d'une autre (`FAITS_SECRETS`). PUR. */

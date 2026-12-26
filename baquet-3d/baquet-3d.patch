@@ -1,0 +1,195 @@
+diff --git a/hotes/godot/projet/modeles/decor--bac-de-trempe.manifeste.json b/hotes/godot/projet/modeles/decor--bac-de-trempe.manifeste.json
+index aa1620ab73..8840f5f403 100644
+--- a/hotes/godot/projet/modeles/decor--bac-de-trempe.manifeste.json
++++ b/hotes/godot/projet/modeles/decor--bac-de-trempe.manifeste.json
+@@ -18,14 +18,34 @@
+       "palette": "metal",
+       "matiere": "prop--fer-noirci"
+     },
++    {
++      "nom": "acier",
++      "palette": "metal2",
++      "matiere": "prop--acier-battu"
++    },
+     {
+       "nom": "eau",
+       "palette": "accent",
+       "matiere": "prop--eau-dormante"
++    },
++    {
++      "nom": "rougi",
++      "palette": "accent",
++      "matiere": "prop--braises"
++    },
++    {
++      "nom": "laiton",
++      "palette": "metal",
++      "matiere": "prop--laiton-dore"
++    },
++    {
++      "nom": "cuir",
++      "palette": "cuir",
++      "matiere": "prop--cuir-tanne"
+     }
+   ],
+   "glb": {
+-    "sha256": "4094354faf590e231101a8e15d1054ad9b142c4493e8a52b488dcd2f5bfa60fe",
+-    "octets": 70088
++    "sha256": "fce0d9faaf6d96e3f5f28768f707fbe802d2d5154fb3729791696ef57de3b7df",
++    "octets": 44436
+   }
+ }
+diff --git a/hotes/godot/projet/modeles/decor--bac-de-trempe.provenance.json b/hotes/godot/projet/modeles/decor--bac-de-trempe.provenance.json
+index cb453b3dbc..fa5315953b 100644
+--- a/hotes/godot/projet/modeles/decor--bac-de-trempe.provenance.json
++++ b/hotes/godot/projet/modeles/decor--bac-de-trempe.provenance.json
+@@ -1,7 +1,7 @@
+ {
+   "model": "decor--bac-de-trempe.glb",
+-  "model_sha256": "4094354faf590e231101a8e15d1054ad9b142c4493e8a52b488dcd2f5bfa60fe",
+-  "importe_le": "2026-12-22",
++  "model_sha256": "fce0d9faaf6d96e3f5f28768f707fbe802d2d5154fb3729791696ef57de3b7df",
++  "importe_le": "2026-12-26",
+   "licences": {},
+   "licences_de_pack": [
+     {
+diff --git a/scripts/personnage-3d/decor/forge/donnees.py b/scripts/personnage-3d/decor/forge/donnees.py
+index d89bba9abc..4327909fed 100644
+--- a/scripts/personnage-3d/decor/forge/donnees.py
++++ b/scripts/personnage-3d/decor/forge/donnees.py
+@@ -4,7 +4,7 @@ primitives de sa recette (`gabarit.py`), dans son repère (x à l'est, le front
+ Aucune illustration au corpus : proportions d'adaptation, chacune en fraction de la primitive qui la porte (son rang
+ dans la recette).
+ 
+-- `bac-de-trempe` : un bac de planches sur deux patins, cerclé de fer ; l'eau ; une pince posée en travers.
++- `bac-de-trempe` : un baquet rond de douves, évasé, cerclé de fer ; l'eau ; une lame qui y trempe, son bas rougi.
+ - `meule-de-remouleur` : une meule de grès sur son axe, un bâti à quatre pieds, une auge dessous, une manivelle.
+ - `outils-muraux` : deux tasseaux au mur ; deux marteaux, deux pinces, une lime, un fer à cheval.
+ - `presentoir-de-lames` : un meuble à trois panneaux, un pupitre de drap, sept lames et leurs manches.
+@@ -16,7 +16,8 @@ FER = {"fer": ("metal", "fer-noirci")}
+ ACIER = {"acier": ("metal2", "acier-battu")}
+ PIERRE = {"pierre": ("corps", "pierre-atre")}
+ MATERIAUX = {
+-    "bac-de-trempe": {**BOIS, **FER, "eau": ("accent", "eau-dormante")},
++    "bac-de-trempe": {**BOIS, **FER, **ACIER, "eau": ("accent", "eau-dormante"), "rougi": ("accent", "braises"),
++                      "laiton": ("metal", "laiton-dore"), "cuir": ("cuir", "cuir-tanne")},
+     "meule-de-remouleur": {**PIERRE, **BOIS, **FER},
+     "outils-muraux": {**BOIS, **FER, **ACIER},
+     "presentoir-de-lames": {**BOIS, **ACIER, "drap": ("accent", "toile-rouge"), "laiton": ("metal", "laiton-dore")},
+@@ -26,7 +27,8 @@ MATERIAUX = {
+ BUDGET_TRIANGLES = {"bac-de-trempe": 1800, "meule-de-remouleur": 1600, "outils-muraux": 1400,
+                     "presentoir-de-lames": 1900, "bas-fourneau": 6000}
+ 
+-ANGLE_LISSE = {"pierre": 30, "bois": 24, "fer": 35, "acier": 30, "laiton": 40, "drap": 30, "eau": 30, "emet": 40}
++ANGLE_LISSE = {"pierre": 30, "bois": 24, "fer": 35, "acier": 30, "laiton": 40, "drap": 30, "eau": 30, "rougi": 30,
++               "cuir": 40, "emet": 40}
+ """Angle (degrés) sous lequel deux faces voisines se lissent (`maille.objet`), par nœud."""
+ 
+ RETRAIT = 0.0005
+@@ -37,10 +39,11 @@ ARETE = 0.006
+ TAILLE = {"joint": 0.03, "arete": 0.08, "parement": (0.0, 0.06)}
+ """La taille des moellons du fourneau, en fractions de leur demi-hauteur (`geometrie.moellon`)."""
+ 
+-# Bac : `parois`, épaisseur (m) ; `planches` par grande paroi ; `cercle`, épaisseur (m) ; `pince` : rayon d'une branche,
+-# écart des poignées (m), place de son rivet (part de sa longueur).
+-BAC = {"cuve": 0, "eau": 1, "cercles": (2, 3), "patins": (4, 5), "pince": 6, "paroi": 0.05, "planches": 3, "cercle": 0.014,
+-       "branches": (0.011, 0.045, 0.72)}
++# Baquet : rangs des trois étages de la cuve (du pied au bord), des cercles, de l'eau, de la lame (bas rougi, haut), de
++# sa garde, de sa poignée et de son pommeau ; `douves`, leur nombre ; `joint`, écart entre deux (part de leur pas) ;
++# `paroi`, épaisseur d'une douve, et `cercle`, celle d'un cercle (m) ; `fond`, hauteur du fond (m).
++BAQUET = {"cuve": (0, 1, 2), "cercles": (3, 4), "eau": 5, "rougi": 6, "lame": 7, "garde": 8, "poignee": 9, "pommeau": 10,
++          "douves": 16, "joint": 0.004, "paroi": 0.035, "cercle": 0.012, "fond": 0.05}
+ 
+ # Meule : `profil` tourné (part de la largeur, part du rayon) ; `cotes` ; `auge`, épaisseur d'une planche (m).
+ MEULE = {"meule": 0, "axe": 1, "longerons": (2, 3), "pieds": (4, 5, 6, 7), "auge": 8, "bras": 9, "poignee": 10, "cotes": 24,
+diff --git a/scripts/personnage-3d/decor/forge/modele.py b/scripts/personnage-3d/decor/forge/modele.py
+index 0d18a58371..51851ea005 100644
+--- a/scripts/personnage-3d/decor/forge/modele.py
++++ b/scripts/personnage-3d/decor/forge/modele.py
+@@ -8,7 +8,7 @@ import math
+ from mathutils import Vector
+ 
+ import geometrie
+-from geometrie import (BRAISES, COTES, CYLINDRE, FRONT, HAUT, MAT, PIERRE, POTEAU, X, Y, appareil, cercle, charbons,
++from geometrie import (BRAISES, COTES, CYLINDRE, FRONT, HAUT, MAT, PIERRE, POTEAU, X, Y, apotheme, appareil, cercle, charbons,
+                        cheville, clou, coque, decoupee, fil, pave, piece, planche, profilee, rond, tourne,
+                        tournee)
+ from gabarit import NOEUD_EMISSIF
+@@ -26,34 +26,41 @@ def pince(m, a, b, travers, rayon, ecart, rivet):
+     clou(m, axe + travers.cross(b - a).normalized() * rayon * 0.6, travers.cross(b - a).normalized(), (1.0, 0.7), rayon * 1.6, "fer")
+ 
+ 
+-def bac(D, G, pieces, a):
+-    """Un bac de trempe d'après `BAC`."""
+-    B, bois, fer = D["BAC"], pieces[MAT], pieces["fer"]
+-    c, (lx, ly, lz) = pave(G.primitives[B["cuve"]])
+-    e = B["paroi"]
+-    haut = lz / B["planches"]
+-    for k in range(B["planches"]):
+-        z = HAUT * (haut * (k + 0.5) - lz / 2)
+-        for cote in COTES:
+-            flanc, bout = c + z + Y * (cote * (ly - e) / 2), c + z + X * (cote * (lx - e) / 2)
+-            planche(bois, flanc - X * (lx / 2), flanc + X * (lx / 2), Y, HAUT, e / 2, haut / 2 - 0.003, D["ARETE"])
+-            planche(bois, bout - Y * (ly / 2 - e), bout + Y * (ly / 2 - e), X, HAUT, e / 2, haut / 2 - 0.003, D["ARETE"])
+-    planche(bois, c - HAUT * (lz / 2 - e / 2) - X * (lx / 2 - e), c - HAUT * (lz / 2 - e / 2) + X * (lx / 2 - e), Y, HAUT, ly / 2 - e, e / 2, D["ARETE"])
+-    w, (wx, wy, wz) = pave(G.primitives[B["eau"]])
+-    planche(pieces["eau"], w - X * (lx / 2 - e), w + X * (lx / 2 - e), Y, HAUT, ly / 2 - e, wz / 2, 0.002, "eau")
+-    for rang in B["patins"]:
+-        piece(bois, G.primitives[rang], D["ARETE"], MAT)
+-    f = B["cercle"]
++def baquet(D, G, pieces, a):
++    """Un baquet de trempe d'après `BAQUET`."""
++    B, bois, fer = D["BAQUET"], pieces[MAT], pieces["fer"]
++    etages = [rond(G.primitives[rang]) for rang in B["cuve"]]
++    axe, e, pas = etages[0][0], B["paroi"], 2 * math.pi / B["douves"]
++    pied, bord = etages[0][0].z - etages[0][2] / 2, etages[-1][0].z + etages[-1][2] / 2
++    bas, haut = (apotheme(G.primitives[B["cuve"][k]]) for k in (0, -1))
++
++    def rayon(z):
++        """Le rayon du dehors de la cuve à la hauteur `z`."""
++        return bas + (haut - bas) * (z - pied) / (bord - pied)
++    for k in range(B["douves"]):
++        bords = [pas * (k + part) for part in (B["joint"], 1 - B["joint"])]
++        coque(bois, [[Vector((axe.x + math.cos(t) * r, axe.y + math.sin(t) * r, z))
++                      for r, t in ((rayon(z), bords[0]), (rayon(z), bords[1]), (rayon(z) - e, bords[1]), (rayon(z) - e, bords[0]))]
++                     for z in (pied, bord)], MAT)
++
++    def disque(m, z, epais, mat):
++        """Un disque qui entre à mi-paroi, son dessus à `z`."""
++        tournee(m, Vector((axe.x, axe.y, z - epais)), Vector((axe.x, axe.y, z)), X, Y, rayon(z - epais) - e / 2, CYLINDRE, B["douves"], mat)
++    disque(bois, pied + B["fond"], B["fond"] / 2, MAT)
++    eau, _, epais = rond(G.primitives[B["eau"]])
++    disque(pieces["eau"], eau.z + epais / 2 - e, epais, "eau")
+     for rang in B["cercles"]:
+-        p, (large, _, _) = pave(G.primitives[rang])
+-        for cote in COTES:
+-            q = Vector((p.x, c.y + cote * (ly + f) / 2, c.z))
+-            planche(fer, q - HAUT * (lz / 2), q + HAUT * (lz / 2), X, Y, large / 2, f / 2, f * 0.3, "fer")
+-            for part in (-0.33, 0.0, 0.33):
+-                clou(fer, q + Y * (cote * f / 2) + HAUT * (lz * part), Y * cote, (0.7, 0.4), large * 0.4, "fer")
+-    p, (px, _, pz) = pave(G.primitives[B["pince"]])
+-    rayon, ecart, rivet = B["branches"]
+-    pince(fer, p - X * (px / 2) - HAUT * (pz / 2 - rayon), p + X * (px / 2) - HAUT * (pz / 2 - rayon), Y, rayon, ecart, rivet)
++        c, _, large = rond(G.primitives[rang])
++        cercle(fer, "z", c, rayon(c.z) + B["cercle"] / 2, large, B["cercle"], 2 * B["douves"], "fer")
++    rougi, (large, plat, long) = pave(G.primitives[B["rougi"]])
++    lame, (_, _, reste) = pave(G.primitives[B["lame"]])
++    raccord = lame - HAUT * (reste / 2)
++    droit = ((0.0, 1.0, 1.0, 0.3), (1.0, 1.0, 1.0, 0.3))
++    profilee(pieces["rougi"], rougi - HAUT * (long / 2 + e), raccord, (large / 2, plat / 2), droit, "rougi")
++    profilee(pieces["acier"], raccord, lame + HAUT * (reste / 2), (large / 2, plat / 2), droit, "acier")
++    piece(pieces["laiton"], G.primitives[B["garde"]], D["ARETE"], "laiton")
++    tourne(pieces["cuir"], G.primitives[B["poignee"]], ((0.0, 0.9), (0.5, 1.0), (1.0, 0.8)), 8, "cuir")
++    tourne(pieces["laiton"], G.primitives[B["pommeau"]], ((0.0, 0.5), (0.3, 1.0), (0.7, 1.0), (1.0, 0.5)), 8, "laiton")
+ 
+ 
+ def meule(D, G, pieces, a):
+@@ -178,7 +185,7 @@ def fourneau(D, G, pieces, a):
+     piece(m, G.primitives[F["linteau"]], 0.02, PIERRE)
+ 
+ 
+-BATIR = {"bac-de-trempe": bac, "meule-de-remouleur": meule, "outils-muraux": outils,
++BATIR = {"bac-de-trempe": baquet, "meule-de-remouleur": meule, "outils-muraux": outils,
+          "presentoir-de-lames": presentoir, "bas-fourneau": fourneau}
+ 
+ 
