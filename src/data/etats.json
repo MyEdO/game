@@ -58,7 +58,6 @@
     ],
     "icon": "etat/assourdi",
     "severity": 30,
-    "aiThreat": 2,
     "marqueCouleur": "#9aa4b0",
     "marqueVisuel": "bourdonnement",
     "variants": [
@@ -131,7 +130,6 @@
         ],
         "gating": null,
         "severity": 30,
-        "aiThreat": 2,
         "perStack": true,
         "restrictsAction": null,
         "nonCumulable": null,
@@ -193,7 +191,6 @@
     },
     "icon": "etat/a-terre",
     "severity": 75,
-    "aiThreat": 3,
     "couche": true,
     "marqueCouleur": "#b08a5a",
     "variants": [
@@ -237,7 +234,6 @@
           "movement": "crawl"
         },
         "severity": 75,
-        "aiThreat": 3,
         "perStack": null,
         "restrictsAction": null,
         "nonCumulable": true,
@@ -308,7 +304,6 @@
           "movement": "crawl"
         },
         "severity": 75,
-        "aiThreat": 3,
         "perStack": null,
         "restrictsAction": null,
         "nonCumulable": true,
@@ -388,7 +383,6 @@
     ],
     "icon": "etat/aveugle",
     "severity": 65,
-    "aiThreat": 4,
     "marqueCouleur": "#8a8aa8",
     "marqueVisuel": "voile",
     "variants": [
@@ -481,7 +475,6 @@
           ]
         },
         "severity": 65,
-        "aiThreat": 4,
         "perStack": true,
         "restrictsAction": null,
         "nonCumulable": null,
@@ -795,7 +788,6 @@
         ],
         "gating": null,
         "severity": 70,
-        "aiThreat": null,
         "perStack": true,
         "restrictsAction": true,
         "nonCumulable": null,
@@ -858,7 +850,6 @@
     },
     "icon": "etat/empetre",
     "severity": 60,
-    "aiThreat": 5,
     "marqueCouleur": "#7aa050",
     "marqueVisuel": "liens",
     "variants": [
@@ -905,7 +896,6 @@
           "movement": "none"
         },
         "severity": 60,
-        "aiThreat": 5,
         "perStack": true,
         "restrictsAction": null,
         "nonCumulable": null,
@@ -1147,7 +1137,6 @@
     ],
     "icon": "etat/empoisonne",
     "severity": 55,
-    "aiThreat": 4,
     "marqueCouleur": "#5fc05a",
     "marqueVisuel": "bulles",
     "variants": [
@@ -1346,7 +1335,6 @@
         ],
         "gating": null,
         "severity": 55,
-        "aiThreat": 4,
         "perStack": true,
         "restrictsAction": null,
         "nonCumulable": null,
@@ -1461,7 +1449,6 @@
     },
     "icon": "etat/en-flammes",
     "severity": 58,
-    "aiThreat": 5,
     "marqueCouleur": "#ff7a2a",
     "marqueVisuel": "feu",
     "marqueSon": {
@@ -1532,7 +1519,6 @@
         ],
         "gating": null,
         "severity": 58,
-        "aiThreat": 5,
         "perStack": true,
         "restrictsAction": null,
         "nonCumulable": null,
@@ -1639,7 +1625,6 @@
         "effects": null,
         "gating": null,
         "severity": 20,
-        "aiThreat": null,
         "perStack": true,
         "restrictsAction": null,
         "nonCumulable": null,
@@ -1736,7 +1721,6 @@
     ],
     "icon": "etat/hemorragique",
     "severity": 52,
-    "aiThreat": 4,
     "marqueCouleur": "#d02828",
     "marqueVisuel": "saignement",
     "variants": [
@@ -1796,7 +1780,6 @@
         ],
         "gating": null,
         "severity": 52,
-        "aiThreat": 4,
         "perStack": true,
         "restrictsAction": null,
         "nonCumulable": null,
@@ -1875,7 +1858,6 @@
         ],
         "gating": null,
         "severity": 52,
-        "aiThreat": 4,
         "perStack": true,
         "restrictsAction": null,
         "nonCumulable": null,
@@ -1931,7 +1913,6 @@
     },
     "icon": "etat/inconscient",
     "severity": 100,
-    "aiThreat": 8,
     "couche": true,
     "marqueCouleur": "#6a6a90",
     "marqueVisuel": "sommeil",
@@ -1991,7 +1972,6 @@
           "cannotDefend": true
         },
         "severity": 100,
-        "aiThreat": 8,
         "perStack": null,
         "restrictsAction": null,
         "nonCumulable": true,
@@ -2119,7 +2099,6 @@
     },
     "icon": "etat/sonne",
     "severity": 80,
-    "aiThreat": 6,
     "marqueCouleur": "#e0d060",
     "marqueVisuel": "etoiles",
     "aLaSortie": [
@@ -2281,7 +2260,6 @@
           "movement": "half"
         },
         "severity": 80,
-        "aiThreat": 6,
         "perStack": true,
         "restrictsAction": null,
         "nonCumulable": null,
@@ -2373,7 +2351,6 @@
     },
     "icon": "etat/surpris",
     "severity": 40,
-    "aiThreat": 4,
     "marqueCouleur": "#e8b830",
     "marqueVisuel": "sursaut",
     "variants": [
@@ -2465,7 +2442,6 @@
           "sansCouvertDeStructure": true
         },
         "severity": 40,
-        "aiThreat": 4,
         "perStack": null,
         "restrictsAction": null,
         "nonCumulable": true,
@@ -3069,7 +3045,6 @@
         "effects": null,
         "gating": null,
         "severity": null,
-        "aiThreat": null,
         "perStack": null,
         "restrictsAction": null,
         "nonCumulable": null,

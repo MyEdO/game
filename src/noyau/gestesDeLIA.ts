@@ -24,7 +24,7 @@ import {
   releaseConditionLocks,
 } from '../engine/conditions';
 import { consommableDe, usageConsommeLObjet } from '../engine/consumables';
-import { attaqueDeCle, selfManeuversOf } from '../engine/creatureAttacks';
+import { attaqueDeCle, selfManeuversOf, type ManoeuvreComposee } from '../engine/creatureAttacks';
 import { etatsDuModeDeTouche } from '../engine/critical';
 import { dissipateSpell } from '../engine/dispel';
 import { elanDe, poserLElan, regleDElanJoue } from '../engine/elan';
@@ -76,7 +76,7 @@ import { tourEnCoursDe, type BattleState } from './etat';
 import type { Get } from './flowTypes';
 import { voileDuLieu } from './meteoDuLieu';
 import {
-  adversairesDe, chooseEnemyAction, decisionNotee, degatsDeLaFrappe, frappeEsperee, nouveauMemoDeLaDecision,
+  adversairesDe, blessuresSeules, chooseEnemyAction, decisionNotee, degatsDeLaFrappe, frappeEsperee, nouveauMemoDeLaDecision,
   type DecisionDeLIA, type EnemyAction, type EnemyTurnInput,
 } from './monde/ai';
 import {
@@ -121,6 +121,8 @@ interface Plateau extends MomentDeLIA {
 interface Evaluation {
   /** Blessures-équivalent, l'unité d'`opValue`. */
   valeur: number;
+  /** Les seules Blessures que l'adverse `cible` y perd (`DecisionDeLIA.peser`) ; absentes : aucune. */
+  blessures?: () => number;
   /** Celui qui reçoit l'effet, l'acteur à défaut. */
   cible?: Combatant;
   /** Le geste, celui de l'offre à défaut. */
@@ -170,7 +172,9 @@ const pourLActeur = (x: Plateau, sujet: Combatant, gain: number): number => (eff
 function noteDe({ action, utilite, peser }: DecisionDeLIA, moi: Combatant, foe: Combatant | null, cat: Catalogue): number {
   const prepare = (action.kind === 'deplacement' && !action.fuite) || action.kind === 'rechargement';
   if (action.kind === 'focalisation') return utilite + peser(moi, 0);
-  return prepare && foe ? Math.max(utilite, peser(foe, bestAttackEV(moi, foe, cat))) : utilite;
+  if (!prepare || !foe) return utilite;
+  const frappe = bestAttackEV(moi, foe, cat);
+  return Math.max(utilite, peser(foe, frappe, () => frappe));
 }
 
 /** Ce que vaut la décision de l'acteur (`noteDe`) sur une bataille clonée que `changer` a transformée. */
@@ -246,9 +250,10 @@ const entrerEnFrenesie: ValeurDuGeste = (x) => {
     ? chance * furieux.frappe
     : chance * Math.max(furieux.frappe, bestAttackEV(frenetique, furieux.cible, x.cat)) + (1 - chance) * approche;
   // La place que gagne la marche décidée, la marche d'après le Test la gagne aussi.
+  const marchee = frappe || approche;
   const place = x.decision.action.kind === 'deplacement'
-    ? Math.max(0, noteDe(x.decision, x.moi, x.foe, x.cat) - x.decision.peser(furieux.cible, frappe || approche)) : 0;
-  return [{ cible: furieux.cible, valeur: valeur + place }];
+    ? Math.max(0, noteDe(x.decision, x.moi, x.foe, x.cat) - x.decision.peser(furieux.cible, marchee, () => marchee)) : 0;
+  return [{ cible: furieux.cible, valeur: valeur + place, blessures: () => valeur }];
 };
 
 /** La frappe espérée, le prix payé et les ops subies par un clone, chaque issue à sa chance, moins celle de la décision,
@@ -312,7 +317,7 @@ function valeurDuSoin(x: Plateau, patient: Combatant, soin: PendingHeal): number
   const chance = soinSansTest(soin.test, cat, null, soin.mode) ? 1 : probabiliteDeReussite(cibleDe(soin), undefined, cat);
   const etat = entreeDe('etats', soin.mode, cat);
   if (etat?.retireParSoins) {
-    return chance * (etat.aiThreat ?? 1) * pionsRetiresParSoins(etat.retireParSoins, dr, stacks(patient, etat.id, cat), true, parametresDuSoin(s, soin), cat, soin.intBonus);
+    return chance * opValue({ op: 'removeCondition', id: { id: etat.id }, value: pionsRetiresParSoins(etat.retireParSoins, dr, stacks(patient, etat.id, cat), true, parametresDuSoin(s, soin), cat, soin.intBonus) }, moi, patient, x.ops);
   }
   if (soin.mode === 'aideMedicale') return chance * gainDuClone(x, patient, HORIZON_DE_BENEFICE, (c) => { receiveMedicalAid(c); releaseConditionLocks(c, 'medicalAid', cat); });
   if (soin.mode !== 'blessures') return 0;
@@ -561,7 +566,8 @@ const attaquerDuTrait: ValeurDuGeste = (x, { args: { attackId } }) => {
     const { affected } = ciblesDeManoeuvre(s.scene, battle, voile, moi, def, c, cat);
     if (!affected.some((a) => a.id === c.id)) return [];
     if (maneuverEffects(def).flatMap((e) => spellEffectOps(e.flow)).every((op) => opSansObjet(c, op, { catalogue: cat }))) return [];
-    return [{ cible: c, clic: c, economie: 'action', valeur: valeurDeLaManoeuvre(def, moi, affected, { ...x.ops, refEnemy: c, indice }) }];
+    const surEux = (jouee: ManoeuvreComposee, atteints: readonly Combatant[]): number => valeurDeLaManoeuvre(jouee, moi, atteints, { ...x.ops, refEnemy: c, indice });
+    return [{ cible: c, clic: c, economie: 'action', valeur: surEux(def, affected), blessures: () => surEux({ ...def, effects: def.effects?.map((e) => ({ ...e, flow: blessuresSeules(e.flow) })) }, [c]) }];
   });
 };
 
@@ -687,11 +693,14 @@ const dissiper: ValeurDuGeste = (x, { args: { spellId, casterId } }) => {
   const chance = chancesDuJet(s, { ...jetDeLEtape(etape), teste: etape.teste }, cibleDe(etape)) * Math.min(1, Math.max(1, drsMedians(cat).drDOption) / Math.max(1, vise.ni));
   const duSort = battle.combatants.filter((c) => !c.dead).reduce((n, c) => {
     if (c.summon && c.summon.spellId === spellId && c.summon.byId === casterId) return n - pourLActeur(x, c, HORIZON_DE_BENEFICE * bestAttackEV(c, effectivelyHostile(moi, c) ? moi : x.foe, cat));
-    const leve = (clone: Combatant): void => { dissipateSpell([clone], vise.spellId, casterId, [], cat); };
     const apres = structuredClone(c);
-    leve(apres);
-    const pions = c.conditions.reduce((m, { id }) => m + (stacks(c, id, cat) - stacks(apres, id, cat)) * (entreeDe('etats', id, cat)?.aiThreat ?? 1), 0);
-    return n + pourLActeur(x, c, gainDuClone(x, c, HORIZON_DE_BENEFICE, leve) + pions);
+    dissipateSpell([apres], vise.spellId, casterId, [], cat);
+    // Ses États se comptent par ce que vaut de les lui retirer, le reste par la force que la fiche y gagne.
+    const pions = c.conditions.reduce((m, { id }) => {
+      const value = stacks(c, id, cat) - stacks(apres, id, cat);
+      return value > 0 ? m + opValue({ op: 'removeCondition', id: { id }, value }, moi, c, x.ops) : m;
+    }, 0);
+    return n + pourLActeur(x, c, pions + gainDuClone(x, c, HORIZON_DE_BENEFICE, () => ({ ...apres, conditions: c.conditions })));
   }, 0);
   return [{ valeur: chance * duSort }];
 };
@@ -706,7 +715,8 @@ const dirigerLaMonture: ValeurDuGeste = (x, { args: { targetId } }) => {
   const cible = inBattleId(x.battle, targetId);
   if (!monture || !cible) return [];
   const chance = montureNonDressee(monture, x.cat) ? chanceDuSien(x, { skill: chevaucher(monture, x.cat) }, testDeRegle(DIRIGER, 'diriger', x.cat).difficulty) : 1;
-  return [{ cible, valeur: chance * bestAttackEV(monture, cible, x.cat) }];
+  const valeur = chance * bestAttackEV(monture, cible, x.cat);
+  return [{ cible, valeur, blessures: () => valeur }];
 };
 
 /** Les Rounds de l'horizon où l'acteur monte une bête calmée, au rythme que son Test en retire les pions. AA 09 l.63 */
@@ -895,7 +905,7 @@ function noter(x: Plateau): NoteDuGeste[] {
     if (typeof classement !== 'function' || !offre.gate.ok) return [];
     return classement(x, offre).flatMap((e) => {
       const geste = e.valeur > 0 ? retenir(x, offre, e) : null;
-      return geste && !joues.has(geste.cle) ? [{ offre, geste, e, utilite: decision.peser(e.cible ?? moi, e.valeur) }] : [];
+      return geste && !joues.has(geste.cle) ? [{ offre, geste, e, utilite: decision.peser(e.cible ?? moi, e.valeur, e.blessures) }] : [];
     });
   });
 }

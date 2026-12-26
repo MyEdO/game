@@ -677,7 +677,7 @@ export function frappeEsperee(input: EnemyTurnInput, action: EnemyAction, depuis
 }
 
 /** Le Flow réduit à ses ops de Dégâts. */
-const blessuresSeules = <F extends Flow<unknown>>(flow: F): F => reecrireLesOps(flow, (op) => (opIsDamage(op) ? op : null)) as F;
+export const blessuresSeules = <F extends Flow<unknown>>(flow: F): F => reecrireLesOps(flow, (op) => (opIsDamage(op) ? op : null)) as F;
 
 /** Le sort de `spells` que lance `a`, lu sur le même objet. */
 export const sortDeLAction = (spells: readonly CastableSpell[], a: { spell: string; supportUid?: string }): CastableSpell | undefined =>
