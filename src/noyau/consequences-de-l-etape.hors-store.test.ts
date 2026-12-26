@@ -227,7 +227,7 @@ describe('la révélation d’une Incantation Imparfaite porte ses faits, sans r
     h.wounds = blessuresDeBase(200, 200, h);
     banc.setState({ battle: null, party: [h], pendingCascade: null, suspendedCascades: [], pendingLogQueue: [] });
     const g = banc.getState;
-    applyMiscast(g, banc.setState, g().party[0], 'majeure', { sorceryCorruption: true });
+    applyMiscast(g, banc.setState, g().party[0], 'majeure', { corruptionParTirage: 1 });
     const table = etapes().find((s) => s.kind === 'tableDIncantationImparfaite')!;
     g().jetImposerLeResultat('cascadeTirage', 82 - (table.table!.mod ?? 0), table.id);
     g().jetValider('cascade');

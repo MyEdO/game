@@ -4,7 +4,7 @@
  * `CrewAssignment[]` que la manœuvre attend. Partagé par TOUS les Tests d'équipage (manœuvre,
  * batterie, perception…) — un seul endroit assigne les marins aux postes.
  */
-import { tempsSubiPar } from './meteoDuLieu';
+import { cielAlentour, tempsSubiPar } from './meteoDuLieu';
 import {
   entreeDeGeste,
   entreeDeRefus,
@@ -208,17 +208,21 @@ export function effetDuVentDuJour(hull: Combatant, { heading, weather, windFrom 
   return windEffect(weather.vent, windAspect(heading, windFrom), rigging, cat);
 }
 
+/** Ce que lit `propulsionEnJeu`. */
+type EtatDeLaPropulsion = Pick<JeuDuNoyau, 'travelPlan' | 'vessel' | 'catalogue'> & Partial<Pick<JeuDuNoyau, 'battle' | 'scene'>>;
+
 /** La propulsion en vigueur de la coque `ship` sur sa voie (`voieEnVigueur`), que le schéma de véhicule garantit à un
  *  navire. Le navire de campagne en mer garde celle du jour (`modeToday`), en vol celle qui marche (`AirVoyageState.propulsion`)
  *  tant que sa cale la nourrit ; encalminé ou la soute vide, il passe à sa propulsion suivante. MSRC 07 l.11-17 ; MDG 13 l.17-24,
  *  l.296-298, l.715-718, l.751-756 ; EER 014 l.43 */
-export function propulsionEnJeu(get: () => Pick<JeuDuNoyau, 'travelPlan' | 'vessel' | 'catalogue'>, ship: Combatant): PropulsionEnVigueur {
-  const { travelPlan, vessel, catalogue: cat } = get();
+export function propulsionEnJeu(get: () => EtatDeLaPropulsion, ship: Combatant): PropulsionEnVigueur {
+  const etat = get();
+  const { travelPlan, vessel, catalogue: cat } = etat;
   const enTrajet = travelPlan && (travelPlan.vehicle === ship || estLeNavireDeCampagne(ship, vessel)) ? travelPlan : undefined;
   const { sea, air } = enTrajet ?? {};
   const aSec = ({ carburant }: PropulsionDuNavire) => !!air && !!carburant?.cargaison && autonomieDeLaCale(carburant, air.minutesDeMarche, vessel?.cargo) < 1;
   const enMarche = propulsionsDuNavire(ship.creatureId, ship.upgrades, voieEnVigueur(ship, travelPlan, cat), cat).find((p) => p.propulsion.id === air?.propulsion);
-  const encalmine = sea?.weather && sea.windFrom && effetDuVentDuJour(ship, { heading: sea.heading, weather: sea.weather, windFrom: sea.windFrom }, cat).encalmine;
+  const encalmine = sea?.weather && sea.windFrom && effetDuVentDuJour(ship, { heading: sea.heading, weather: { ...sea.weather, vent: cielAlentour(etat, ship, 'vent', sea.weather.vent) }, windFrom: sea.windFrom }, cat).encalmine;
   return garanti(
     propulsionAvarieeDuNavire(ship.creatureId, ship.upgrades, voieEnVigueur(ship, travelPlan, cat), ship.critEntriesSuffered, sea?.modeToday ?? (enMarche && !aSec(enMarche) ? enMarche.propulsion.id : undefined), cat,
       (p) => (!!encalmine && p.propulsion.vent === 'voiles') || aSec(p)),
@@ -227,7 +231,7 @@ export function propulsionEnJeu(get: () => Pick<JeuDuNoyau, 'travelPlan' | 'vess
 }
 
 /** Compétence de Navigation de la coque `ship` (`propulsionEnJeu`). MSRC 07 l.11-17 ; MDG 13 l.18-19. */
-export const navigationDuNavire = (get: () => Pick<JeuDuNoyau, 'travelPlan' | 'vessel' | 'catalogue'>, ship: Combatant): RefDesignee => propulsionEnJeu(get, ship).competence;
+export const navigationDuNavire = (get: () => EtatDeLaPropulsion, ship: Combatant): RefDesignee => propulsionEnJeu(get, ship).competence;
 
 /**
  * Assignation de l'équipage APTE d'un navire aux rôles qui contribuent à `testTypeId` (MDG 14). Chaque marin tient

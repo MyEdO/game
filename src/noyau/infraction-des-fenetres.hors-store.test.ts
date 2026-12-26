@@ -1580,6 +1580,13 @@ describe('le Test de Conscience ne décide que du coup : ce qui le suivait repre
         expect(sorti()).toEqual(SANS_EFFET);
       });
 
+      it('le journal dit que le lanceur y renonce, non que la zone ne touche personne', () => {
+        enPose(true);
+        banc.jouerLaCase('renoncement-zone');
+        mener({});
+        expect(g().battle!.log.flatMap(({ entree }) => (entree.sorte === 'sansObjet' ? [entree.raison] : []))).toEqual([{ motif: 'sortRenonce' }]);
+      });
+
       it('revenu à la fenêtre, le jet lancé ne s’annule plus', () => {
         enPose(false);
         banc.jouerLaCase('retour-zone');

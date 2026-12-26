@@ -46,6 +46,7 @@ import {
   massBattleHazards,
 } from '../data';
 import { avecLEtablissement } from './lieuFlow';
+import { avecLePorteurDeLOffre } from './interactionsDExploration';
 import { idDeLieuSchema } from '../data/schemas/grammaire/lieu';
 import { consequenceDeLaRangee, flowDeLActivite } from './verdictsDInterlude';
 import { CRITIQUE_DOCS } from '../data/criticals';
@@ -94,6 +95,9 @@ const ENJEU_AU_PRODUCTEUR: Record<string, () => { entryId: string; stake: StakeR
   // `orientation` d'un profil de voyage (EDOC 08 l.27) : même raison — le foyer est le PROFIL, que l'enjeu authoré nomme ;
   // `etapeOrientation` (`travelPostes.ts`) le passe tel quel à `runFlow`.
   'profils-de-voyage.json': () => profilsDeVoyage.flatMap((p) => noeudsTestDe(p.orientation).map((n) => ({ entryId: p.id, stake: n.test.stake }))),
+  // `siForcee.prix` d'une séquelle de monte (EDOC 07 l.159) : le foyer est l'INCIDENT, que l'enjeu authoré nomme ;
+  // `payerLePrixDuJour` (`journeeEnSelle.ts`) le passe tel quel à `routeTriggeredTest`.
+  'incidents-monture.json': () => catalogueNaval['incidents-monture.json'].entries.flatMap((i) => noeudsTestDe(i.mount?.siForcee?.prix).map((n) => ({ entryId: i.id, stake: n.test.stake }))),
   // `epreuve` et `consequence` d'un temps d'Étape (EDOC 08 l.86 ; LSS 35 l.65 ; Lustria 83 l.56) : le foyer est le TEMPS, que
   // l'enjeu authoré nomme ; `etapeEpreuve` et `etapeSuiteDuTemps` (`travelPostes.ts`) les passent tels quels à `runFlow`.
   'weather.json': () => catalogueNaval['weather.json'].conditions.flatMap((c) => [c.epreuve, c.consequence].flatMap((f) => noeudsTestDe(f)).map((n) => ({ entryId: c.id, stake: n.test.stake }))),
@@ -123,6 +127,9 @@ const ENJEU_AU_PRODUCTEUR: Record<string, () => { entryId: string; stake: StakeR
   'breath-types.json': () => (JSON.parse(readFileSync(fileURLToPath(new URL('../data/breath-types.json', import.meta.url)), 'utf8')) as TypeDeSouffleLu[])
     .flatMap((ty) => [ty, ...(ty.variants ?? [])]).flatMap((t) => [t.effets, t.testDesDegats].flatMap((f) => [...noeudsTestDe(f), ...(f ? testsArmesPar(f) : [])]))
     .map((n) => ({ entryId: 'souffle', stake: withDerivedStake(n.test, { kind: 'manoeuvre', id: 'souffle' }).stake })),
+  // `flow` de l'offre d'un phénomène arcanique : la prise enjeue chacun de ses Tests au PHÉNOMÈNE (`avecLePorteurDeLOffre`). HEPG 44 l.195
+  'arcane-phenomena.json': () => catalogueNaval['arcane-phenomena.json'].phenomena.flatMap((p) => (p.offres ?? []).flatMap((o) =>
+    noeudsTestDe(avecLePorteurDeLOffre(o.flow, { kind: 'phenomene', id: p.id }, catalogueNaval)).map((n) => ({ entryId: p.id, stake: n.test.stake })))),
   // Effets déclenchés et fin de Round d'un facteur environnemental de bataille : la source des effets est la RANGÉE
   // (`passifsDeLAlea`), et la fin de Round porte l'enjeu authoré. ADE II 08 l.314-320
   'mass-battle.json': () => massBattleHazards.flatMap((h) => [

@@ -160,7 +160,7 @@ déclare les seules zones du dépôt.
   union fermée (une entrée manquante ne compile pas), jamais une fonction d'inscription appelée à l'import.
 - **Les données s'éditent au Compendium Godot** (#4020) : sa session vit au noyau
   (`src/noyau/codex/session.ts`), son formulaire se tire du schéma de chaque catégorie
-  (`src/hote/compendium.ts`), et `src/compendium-field-editability-guard-*.test.ts` exige que chaque
+  (`src/hote/compendium.ts`), et `src/compendium-field-editability-guard.test.ts` exige que chaque
   chemin du schéma s'écrive par un geste joué, jamais par une saisie JSON. Une écriture se juge sur une
   bibliothèque candidate (`src/data/atelierDuCodex.ts`) ; à la confirmation disque, l'hôte la retient
   (`confirmerLaTransaction`) et en recompose le catalogue de la partie, de l'éditeur et du Compendium.

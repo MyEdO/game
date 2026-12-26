@@ -337,7 +337,7 @@ describe('les carrières offertes au choix : celles de la table de l’espèce e
       const table = new Set([false, true].flatMap((swap) => tirees(brouillon(sp.id, swap))));
       const attendues = collectionDuCatalogue('careers', catDeBase)
         .filter((c) => ouvertParSaRegle(c, catDeBase) && offertASonEdition(c, coeurDeLaPartie(catDeBase), catDeBase)
-          && (c.races?.some((race) => race === sp.refChar) || table.has(c.id))).map((c) => c.id).sort();
+          && !c.prolonge && (c.races?.some((race) => race === sp.refChar) || table.has(c.id))).map((c) => c.id).sort();
       for (const swap of [false, true]) {
         expect(offertes(brouillon(sp.id, swap)), `${sp.id} swap=${swap}`).toEqual(attendues);
         expect(offertes(brouillon(sp.id, swap)), `${sp.id} swap=${swap}`).toEqual(expect.arrayContaining(tirees(brouillon(sp.id, swap))));

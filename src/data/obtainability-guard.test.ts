@@ -52,11 +52,14 @@ import { idDeFixture } from './idDeFixture.testkit';
  * (`obtainabilityGraph.ts`, tag `table:<id>`) ; câblage prouvé par `vdm-marques-arcaniques.test.ts`.
  * `talent-aleatoire` passe `codexOnly` (cf. ci-dessus) → 1 → 0.
  *
+ * #7492 : `pacte-d-ame` (TOS 27 l.29-33), Talent des sorcières druchii, dont la Carrière n'est pas au catalogue (#7494) ;
+ * `danse-de-l-epee` s'obtient par sa Carrière, `dons-de-khaine` par les modèles de créature → 0 → 1.
+ *
  * Toute RÉGRESSION (compte qui grimpe sans nouveau `codexOnly` justifié) fait échouer la garde ; une
  * baisse (contenu réellement câblé) doit ABAISSER ce nombre ici — jamais l'inverse.
  */
 const ROOT = fileURLToPath(new URL('../..', import.meta.url));
-const BASELINE = { talents: 0, spells: 0 };
+const BASELINE = { talents: 1, spells: 0 };
 
 describe('chemins d’obtention d’un niveau alternatif', () => {
   const { etude, autre, variante, livre } = lignesDeTest();

@@ -57,7 +57,7 @@ const CAS: readonly Cas[] = [
       flow: FRAPPE_OFFERTE }] }) },
   { nom: 'la suite de la Langue', kind: 'suiteDeLaLangue', jouer: ({ banc, h, a }) => { poserLEtat(a, 'empetre', 1, banc.getState().catalogue); tablesPosees().apresToucheDeManoeuvre(banc.getState, banc.setState, h, LANGUE, a, 0); } },
   { nom: 'l’Action ou le Mouvement', kind: 'choixDAgir', heros: gate({ mouvementOuAction: true }), jouer: ({ banc, h }) => { resolveActGates(banc.getState, banc.setState, h); } },
-  { nom: 'l’Action ou le Mouvement, le Test d’agir raté', kind: 'choixDAgir', heros: gate({ testDAgir: { characteristic: 'force-mentale' } }),
+  { nom: 'l’Action ou le Mouvement, le Test d’agir raté', kind: 'choixDAgir', heros: gate({ testDAgir: { teste: { characteristic: 'force-mentale' }, difficulte: 'intermediaire' } }),
     jouer: ({ banc, h }) => { imposerLesD100(99); resolveActGates(banc.getState, banc.setState, h); } },
   { nom: 'la fin de la Frénésie', kind: 'choixDeclenche', heros: { talents: [{ talentId: 'controle-de-la-frenesie', times: 1 }], psychState: [{ type: 'frenesie' }] }, jouer: finirLeRound },
   { nom: 'la prolongation d’un Sort', kind: 'sortProlongeChoix',
@@ -127,7 +127,7 @@ describe('un choix de combat selon la cadence (#7854)', () => {
 
   /** MUTATION : le choix inséré à chaque `testDAgir` raté (`noyau/combat/turnHooks.ts`) — rouge. */
   it.each([[99, 99], [99, 1], [1, 99]])('Manuel : deux Tests d’agir (%i, %i) ouvrent un seul choix, et un seul se perd (LDB 71 l.35)', (...des) => {
-    const { banc, h } = champ('manuel', { activeEffects: (['force-mentale', 'endurance'] as const).map((characteristic) => ({ label: characteristic, duration: { scale: 'rounds', left: 3 }, testDAgir: { characteristic } })) } as never);
+    const { banc, h } = champ('manuel', { activeEffects: (['force-mentale', 'endurance'] as const).map((characteristic) => ({ label: characteristic, duration: { scale: 'rounds', left: 3 }, testDAgir: { teste: { characteristic }, difficulte: 'intermediaire' } })) } as never);
     resolveActGates(banc.getState, banc.setState, h);
     const vues: string[] = [];
     for (let i = 0; i < 9 && courante(banc); i++) {

@@ -49,6 +49,7 @@ const COUVERT_AILLEURS = new Map<string, string>([
   ['portail-vivant', 'Action sur soi — Test de Force Mentale puis `summon` de 1d10 (grantsManeuvers, selfManeuversOf) ; restent en desc le Test de Calme du Round blessé et la fermeture du portail pour la rencontre (EER 103 l.143)'],
   ['declencheur-de-frenesie', 'attaque-Action de mêlée sans Dégâts, Test de Force Mentale de la cible → Frénésie (creatureAttacks.ts) ; restent en desc la première cible choisie et la fin à 1 Blessure (EERC 024 l.21)'],
   ['venin', 'Empoisonné sur PB infligés — `effects` AUTHORÉ du trait (Test de Résistance paramétré par l’arg, fireTriggers onHit)'],
+  ['morsure-du-crane-pourpre', 'Calme ou 1 point de Corruption, Focalisation et Langue (Magick) accrues au chaman — `effects` AUTHORÉ du trait (fireTriggers onHit)'],
   ['constricteur', 'Empêtré sur touche — `effects` AUTHORÉ du trait (condition empetre, escapeStrength=Force, fireTriggers onHit)'],
   ['contagieux', 'transmet au TOUCHER la maladie hébergée (`$arg`) — `effects` AUTHORÉ onHit on:victim → op `exposeDisease{difficultyShift:-2, incubation:\'instant\'}` (ops.ts:1576), moissonnée par `applyAttackResult` (combatFlow.ts:2124) et résolue au bilan de fin de combat (`decideCombatEndHeroTests`, combatFlow.ts:5029) ; cf. `noyau/contagieux.hors-store.test.ts`'],
   ['absorption', 'engloutissement de fin de Round MÉCANISÉ 100% data-driven (`absorption.effects` : onRoundEnd Empêtré×BF + Empoigné + Digéré ; digestion drain BF ignore PA/BE + créature guérit ; redirection onWoundLoss ; un/Round ; purge à la mort) — dispatché par `fireTriggers`, cf. `absorption.test.ts` (EDO 11 l.222)'],
@@ -171,6 +172,8 @@ const DISPATCH = new Set<string>([
   // à l'authoring). Garde : confère Territorial (`confereTrait`, `idsDesTraitsGagnes`). Tous DISPATCH (LDB 85 l.106/108/110).
   // Dressé (Divertir) : passive +10 aux Tests de Divertissement/Musicien/Représentation (skillMod ×3,
   // LDB 85 l.104) — même canal passive que Dressé (Guerre) +10 CC. DISPATCH.
+  // Océanide appelée par un Sort : le chant et le tour qu'il lui prend (HEPG 46 l.205-209).
+  'chant-des-profondeurs', 'simple-chanteuse', 'chanteuse-guidee',
   'dresse-guerre', 'dresse-dompte', 'dresse-garde', 'dresse-divertir',
   'corruption-mentale', 'demoniaque', 'elite', 'endurant', 'ethere', 'fabrique', 'foulee', 'furtif',
   // Bestiaire non officiel, forme d'`ethere` : fiche `user-arbitrage-contenu-fan-sans-code-neuf`.
@@ -279,8 +282,8 @@ const DISPATCH = new Set<string>([
   // Facilement confus (ADE3 90 l.35-37) : `effects` onCombatStart (Test d’Intelligence Facile → Sonné) et onTurnStart
   // (Test d’Intelligence Facile → retire 1 Sonné). Dispatché comme tout `effects`.
   'facilement-confus',
-  // Danse de l'épée (HEPG 30) et Dons de Khaine (TOS 29) : `grantsManeuvers`, une manœuvre par technique. Dispatchés.
-  'coup-final-du-maitre', 'envol-du-phenix', 'ombres-de-loec', 'voie-de-la-pluie', 'voie-de-la-tempete', 'voie-des-eaux-vives', 'voie-du-faucon', 'voie-du-givre', 'voie-du-soleil',
+  // Danse de l'épée (HEPG 30), runes des Cadai (HEPG 40) et Dons de Khaine (TOS 29) : `grantsManeuvers`, une manœuvre par technique. Dispatchés.
+  'runes-des-cadai', 'coup-final-du-maitre', 'envol-du-phenix', 'ombres-de-loec', 'voie-de-la-pluie', 'voie-de-la-tempete', 'voie-des-eaux-vives', 'voie-du-faucon', 'voie-du-givre', 'voie-du-soleil',
   'cri-de-guerre-de-khaine', 'dague-de-khaine', 'danse-funeste-de-khaine', 'dard-de-khaine', 'lame-cachee-de-khaine', 'main-de-khaine', 'toucher-de-khaine', 'tourment-eternel-de-khaine',
   // Bénéfices de l'interlude (AA 12 l.9-18, l.28-30) : `grantsManeuvers`, une manœuvre déclarée à la fenêtre d'attaque
   // (`manoeuvresAccordees`, `engine/manoeuvreDuCoup.ts`).

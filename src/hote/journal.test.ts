@@ -274,6 +274,13 @@ describe('le journal rédige la chute (LDB 15 l.80 ; MDG 13 l.684)', () => {
   });
 });
 
+describe('le journal rédige le Martyr hors d’un coup (LDB 43 l.107 ; CRB 067 l.288)', () => {
+  it('le prêtre, et celui dont il reçoit les Dégâts', () => {
+    expect(redigerLEntree(entreeDeFait(heros(), { genre: 'martyr', cible: 'h', camp: 'groupe', pretre: fixtureText('Prêtre'), valeur: 0 })))
+      .toBe('Martyr : Prêtre reçoit les Dégâts à la place de Cobaye.');
+  });
+});
+
 /** Un camp de Test : la Caractéristique `characteristic`, à la Difficulté `difficulte`. */
 const campDe = (characteristic: CharKey, extra: Partial<Pick<CampDuJet, 'nom' | 'sujet' | 'roll' | 'cible' | 'dr'>> = {}, difficulte: Difficulty = DIFFICULTE_PAR_DEFAUT): CampDuJet =>
   ({ ...campDuJet(fixtureText('Brawn'), { teste: { characteristic }, difficulte }, { roll: 45, target: 60, success: true, sl: 2 }), ...extra });
@@ -416,7 +423,7 @@ describe('le journal rédige un coup (#4574)', () => {
     expect(avec([{ id: 'riposte' }])).toBe(`${tete} Brawn contre-attaque en défendant.`);
     expect(avec([{ id: 'reactionDeBouclier' }])).toBe(`${tete} Brawn riposte du bouclier comme si c’était son Action.`);
     expect(avec([{ id: 'reveil' }, { id: 'riposte' }])).toBe(`${tete} Brawn réveille Gobelin en l’attaquant. Brawn contre-attaque en défendant.`);
-    expect(avec([{ id: 'martyr', pretre: fixtureText('Prêtre') }])).toBe('Brawn touche Gobelin (Corps). Martyr : Prêtre reçoit les Dégâts à la place de Gobelin (BE doublé).');
+    expect(avec([{ id: 'martyr', pretre: fixtureText('Prêtre') }])).toBe('Brawn touche Gobelin (Corps). Martyr : Prêtre reçoit les Dégâts à la place de Gobelin.');
     expect(redigerLEntree({ sorte: 'coup', issue: { id: 'manque', ...camps }, incidents: [{ id: 'riposte' }] })).toBe('Brawn manque Gobelin. Brawn contre-attaque en défendant.');
   });
 
@@ -1206,6 +1213,7 @@ describe('le journal rédige l’op, l’Effet, l’événement ou l’étape re
     endTransform: [[{ op: 'endTransform' }, t('op.horsDeLaForme', { name: 'Cobaye' })]],
     removePsychTrait: [[{ op: 'removePsychTrait' }, t('op.sansPsychologieARetirer', { name: 'Cobaye' })]],
     sinMod: [[{ op: 'sinMod' }, t('op.sansPecheARetirer', { name: 'Cobaye' })]],
+    freeReroll: [[{ op: 'freeReroll' }, t('op.relancesAuPlafond', { name: 'Cobaye' })]],
     penitenceAchevee: [[{ op: 'penitenceAchevee' }, t('op.sansPenitenceDue', { name: 'Cobaye' })]],
     convalescenceAbregee: [[{ op: 'convalescenceAbregee' }, t('op.sansLesionAAbreger', { name: 'Cobaye' })]],
     cureDisease: [[{ op: 'cureDisease' }, t('op.sansMaladieAGuerir', { name: 'Cobaye' })]],
@@ -1214,6 +1222,11 @@ describe('le journal rédige l’op, l’Effet, l’événement ou l’étape re
     reduceDiseaseDays: [
       [{ op: 'reduceDiseaseDays' }, t('rest.noDiseaseToBless', { name: 'Cobaye', ciblee: '', benie: '' })],
       [{ op: 'reduceDiseaseDays', ciblee: true, benie: true }, t('rest.noDiseaseToBless', { name: 'Cobaye', ciblee: t('rest.fragTargeted'), benie: t('rest.fragAlreadyBlessed') })],
+    ],
+    ouvrageEnCours: [
+      [{ op: 'ouvrageEnCours', cause: 'aucun' }, 'Cobaye n’a aucun ouvrage en cours, sans effet.'],
+      [{ op: 'ouvrageEnCours', cause: 'dejaAmeliore' }, 'Cobaye : son ouvrage en cours a déjà reçu un Sort, sans effet.'],
+      [{ op: 'ouvrageEnCours', cause: 'horsDeSaCible' }, 'Cobaye : ce Sort ne vise pas son ouvrage en cours, sans effet.'],
     ],
     aideMedicale: [[{ op: 'aideMedicale' }, t('op.sansAideMedicaleAttendue', { name: 'Cobaye' })]],
     nourrir: [
@@ -1225,6 +1238,7 @@ describe('le journal rédige l’op, l’Effet, l’événement ou l’étape re
     suppressSymptom: [[{ op: 'suppressSymptom' }, t('op.sansInfectionATraiter', { name: 'Cobaye' })]],
     augmentWeapon: [[{ op: 'augmentWeapon' }, t('op.sansArmeAEnchanter', { name: 'Cobaye' })]],
     grantTalent: [[{ op: 'grantTalent', talent: { id: 'affable' } }, t('op.talentAccorde.maximum', { name: 'Cobaye', talent: refLabel('talents', { id: 'affable' }) })]],
+    suspendreLObjet: [[{ op: 'suspendreLObjet' }, t('op.rienASuspendre', { name: 'Cobaye' })]],
     effetDurable: [[{ op: 'effetDurable', objet: 'epee' }, t('op.sansObjetAEnduire', { name: 'Cobaye', objet: refLabel('trappings', { id: 'epee' }) })]],
     echecDExposition: [[{ op: 'echecDExposition', volet: 'froid' }, t('op.sansEchecDExposition', { name: 'Cobaye', volet: t('step.froid') })]],
     damageArmour: [
@@ -1246,6 +1260,7 @@ describe('le journal rédige l’op, l’Effet, l’événement ou l’étape re
       [{ op: 'leverLEffetDurable', sort: 'garde-du-wyrd' }, t('op.sansEffetDOrigine', { name: 'Cobaye', objet: refLabel('spells', { id: 'garde-du-wyrd' }) })],
       [{ op: 'leverLEffetDurable', origine: 'epee' }, t('op.sansEffetDOrigine', { name: 'Cobaye', objet: refLabel('trappings', { id: 'epee' }) })],
     ],
+    perdreUnAcquis: [[{ op: 'perdreUnAcquis' }, t('op.acquisAbsent', { name: 'Cobaye' })]],
     oublierLeSort: [[{ op: 'oublierLeSort' }, t('op.sortNonOublie', { name: 'Cobaye' })]],
     suppressTalents: [[{ op: 'suppressTalents' }, t('op.talentDuSortAbsent', { name: 'Cobaye' })]],
     deityBan: [[{ op: 'deityBan' }, 'Cobaye : le lanceur n’a aucune divinité, sans effet.']],
@@ -1277,7 +1292,8 @@ describe('le journal rédige l’op, l’Effet, l’événement ou l’étape re
     perilDeMer: [[{ op: 'perilDeMer', peril: PERIL.id, evitePar: fixtureText('Talisman') }, `Cobaye évite ${PERIL.label} (Talisman).`]],
     navireHostile: [[{ op: 'navireHostile' }, 'Cobaye : le navire ne lui paraît pas une cible vulnérable, il passe son chemin.']],
     retirerLIvresse: [[{ op: 'retirerLIvresse' }, 'Cobaye n’est pas sous les effets de l’alcool.']],
-    consacrerLeCorps: [[{ op: 'consacrerLeCorps' }, 'Le corps de Cobaye est déjà consacré.']],
+    consacrerLeCorps: [[{ op: 'consacrerLeCorps' }, 'Le corps de Cobaye est déjà soustrait aux Sorts.']],
+    objetPerdu: [[{ op: 'objetPerdu' }, 'Cobaye n’a rien dans ses poches.']],
   } as const satisfies { [O in Extract<RaisonSansObjet, { op: string }>['op']]: readonly (readonly [RaisonSansObjet & { op: O }, string])[] };
   const sort = (id: string) => refLabel('spells', { id });
   const MOTIFS = {
@@ -1312,6 +1328,7 @@ describe('le journal rédige l’op, l’Effet, l’événement ou l’étape re
       [{ motif: 'meteoConjuree', volet: 'froid' }, t('eff.meteoConjuree', { name: 'Cobaye', what: t('eff.protectionDuFroid') })],
       [{ motif: 'meteoConjuree', volet: 'chaleur' }, t('eff.meteoConjuree', { name: 'Cobaye', what: t('rf.heat') })],
     ],
+    sortRenonce: [[{ motif: 'sortRenonce' }, 'Cobaye : le lanceur y renonce, sans effet.']],
     zoneSansCible: [[{ motif: 'zoneSansCible' }, t('cf.zoneSansCible', { spell: 'Cobaye' })]],
     zoneSansPlace: [[{ motif: 'zoneSansPlace' }, t('cf.zonePersiste', { spell: 'Cobaye' })]],
     invocationHorsRencontre: [[{ motif: 'invocationHorsRencontre' }, 'Cobaye : aucune rencontre où placer son invocation, sans effet.']],

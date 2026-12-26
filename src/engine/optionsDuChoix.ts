@@ -63,7 +63,7 @@ function entreesDe(source: SourceDOptions, cible: Combatant | undefined, cat: Ca
       const talent = garanti(entreeDe('talents', source.talent.id, cat), source.talent.id, 'Talent à spécialisations');
       return poolDeSpecs(talent, cat).map((id) => ({ id, label: specLabel('talents', talent.id, id, cat) }));
     }
-    case 'vents': return collectionDuCatalogue('domains', cat).filter((d) => d.wind && d.arcane);
+    case 'vents': return collectionDuCatalogue('domains', cat).filter((d) => d.windModifiers);
   }
 }
 

@@ -63,7 +63,7 @@ describe('Projectile magique — Dégâts (`VDM 02 l.68`, folio 20)', () => {
 
 describe('Incantation Critique — « Puissance totale » (`VDM 02 l.55`, folio 20)', () => {
   const lanceur = mk(); // BI 4, BFM 4
-  const ARCANE = { family: 'arcane' };
+  const ARCANE = { label: 'Sort', ecole: 'Magie des Arcanes', family: 'arcane', cn: 4 } as const;
 
   it('le Sort est lancé, le DR est INCHANGÉ, le NI tombe (`LDB 46 l.31` ; `VDM 02 l.55`)', () => {
     expect(applyFullPower({ ...crit(false, 1), niRequired: 4 })).toEqual({ ...crit(false, 1), cast: true, puissanceTotale: true, niRequired: undefined });

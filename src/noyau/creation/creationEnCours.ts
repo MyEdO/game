@@ -91,7 +91,7 @@ import { mutationOfRow, mutationSubTableFor } from '../../data/schemas/catalogue
 import { cleDuTrait } from '../../engine/statEntry';
 import { nomDe } from '../../engine/nom';
 import type { TirageDeTalentAFaire } from '../../engine/character';
-import { refLabel, trappingRefLabel } from '../../data/schemas/catalogue/libelles';
+import { nomAuDeDeLaDotation, refLabel } from '../../data/schemas/catalogue/libelles';
 import { gainDeStatut } from '../../engine/money';
 import { garanti } from '../../lib/garanti';
 import { t } from '../../i18n';
@@ -270,7 +270,7 @@ function etapesDesPossessions(d: CreatorDraft, porteur: string, cat: Catalogue, 
     })),
     ...desDesDotations(d, cat).filter(({ adresse }) => d.jetsDesDotations?.[adresse] === undefined).map(({ adresse, ref, de }) => dieStep({
       id: `jetDeDotation-${porteur}-${adresse}`, kind: 'jetDeDotation', actorId: porteur, spec: { n: de.n, sides: de.sides },
-      label: trappingRefLabel(ref, cat), meta: { jetDeDotation: adresse },
+      label: nomAuDeDeLaDotation(ref, cat), meta: { jetDeDotation: adresse },
     })),
   ];
 }

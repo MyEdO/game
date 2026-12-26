@@ -201,7 +201,7 @@ describe('#5347 — les autres chemins à auteur connu', () => {
     T.important = true;
     T.wounds.current = 1;
     poserLEtat(T, COND.hemorragique, 1, cat(), { auteur: null });
-    H.activeEffects = [{ label: 'Martyr', bonus: 0, duration: { scale: 'rounds', left: 4 }, martyrGuard: T.id }] as never;
+    H.activeEffects = [{ label: 'Martyr', bonus: 0, duration: { scale: 'rounds', left: 4 }, martyrGuard: { pretre: T.id, ajoutAuBE: { bonusOf: 'endurance' } } }] as never;
     imposerLesD100(23, 95, 99, 99, 99);
     frappe(E, H);
     expectHorsDeCombatPar(T, E);

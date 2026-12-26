@@ -202,6 +202,7 @@ import { noeudsDuLieu, tenantDe } from '../engine/factions';
 import { estIncessible, francTireur, semaineCourante } from '../engine/gages';
 import { noterLeRecel, receleurDuHeros, type Receleur } from './adhesions';
 import type { RefDeLieu } from '../data/schemas/grammaire/lieu';
+import { subirLEnergieEtrangere } from './combatFlow';
 import {
   campDuJet,
   entreeDeCompte,
@@ -2014,6 +2015,7 @@ function acquitterLEvaluation(get: Get, set: Set, step: CascadeStep & { result: 
   const designe: ObjetTenu = objet ? objetTenu(objet) : { id: fiche?.id ?? garanti(target.gear, undefined, 'ligne de butin évaluée').uid, nom: dataLabel(cible.label) };
   const apprend = (x: ConnaissanceDObjet): Applique => [entreeDeFait(qui, faitDeConnaissance(qui, designe, x))];
   const { success, sl } = step.result;
+  const etrangere = success ? [] : subirLEnergieEtrangere(get, set, qui, [fiche?.energie?.id]);
   if (step.meta?.mode === 'detection') {
     // Qualités MAGIQUES de la cible : sur une ligne de butin on les connaît (effet) ; sur un objet
     // porté, l'ajout est fondu dans `qualities` → on compte 1 règle (cas du butin du jeu).
@@ -2024,7 +2026,7 @@ function acquitterLEvaluation(get: Get, set: Set, step: CascadeStep & { result: 
     const detecteur = participantsDuJet(step);
     if (!success || !isMagic) {
       patchAppraiseTarget(get, set, target, { detecteur });
-      return success ? apprend({ issue: 'sansAura', valeur: 0 }) : [];
+      return success ? apprend({ issue: 'sansAura', valeur: 0 }) : etrangere;
     }
     // LDB 10 l.336
     const allKnown = sl >= Math.max(1, rules);
@@ -2034,7 +2036,7 @@ function acquitterLEvaluation(get: Get, set: Set, step: CascadeStep & { result: 
   if (!success) {
     // LDB 12 l.94
     if (sl < 0) patchAppraiseTarget(get, set, target, { appraiseTriedDay: dayIndex(get().gameTime) });
-    return [];
+    return etrangere;
   }
   patchAppraiseTarget(get, set, target, { revele: true });
   const truePriceBrass = fiche ? listedBrassOf(fiche, get().catalogue) * (objet ? facteurDePrixDeLObjet(objet, get().catalogue) : 1) : 0;

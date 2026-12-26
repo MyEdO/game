@@ -25,7 +25,7 @@ import { natureDeMutationDe } from '../data/schemas/catalogue/mutations';
 import { followsCharacterRules } from './relations';
 import type { EntreeVivante } from '../data/schemas/datasets';
 import { acquerirTalent, retirerTalent } from './acquisitionTalents';
-import { passiveCharSum } from './trauma';
+import { opsDuPorteur, passiveCharSum } from './trauma';
 import { grantTrait, grantPsychTrait, removeGrantedTrait, dernierIndex } from './grantedTraits';
 import { traitOctroye } from './psych/opsPsy';
 import { identiteDeCiblage } from './psych/ciblage';
@@ -117,7 +117,7 @@ export interface EtatDeMutation {
   cibles?: string[];
 }
 
-/** Mutation subie (donnée persistée ; cf. Tableaux LDB 19 l.112/140) : son entrée de catalogue, écrite au régime vivant (une mutation maison du Codex la porte aussi), et son état. */
+/** Mutation subie (donnée persistée ; cf. Tableaux LDB 19 l.112/140) : son entrée de catalogue, écrite à la racine vivante (une mutation maison du Codex la porte aussi), et son état. */
 export type Mutation = EntreeVivante<EntreeDuDataset<'mutations'>> & EtatDeMutation;
 
 /** Les mutations de `c` que comptent les règles. HEPG 19 l.27 */
@@ -127,9 +127,10 @@ export const mutationsComptees = (c: Pick<Combatant, 'mutations'>): Mutation[] =
 // Gains de Corruption (l.30-75)
 // ---------------------------------------------------------------------------
 
-/** LDB 19 l.29 et l.70 ; arbitrage #4096 du 2026-11-19. */
-export function recoitLaCorruption(c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
+/** `dUnSort` : la Corruption que laisse un Sort. LDB 19 l.29 et l.70 ; arbitrage #4096 du 2026-11-19 ; HEPG 47 l.73 */
+export function recoitLaCorruption(c: Combatant, cat: Catalogue = catalogueDuProcessus(), dUnSort = false): boolean {
   if (!followsCharacterRules(c)) return false;
+  if (dUnSort && opsDuPorteur(c, 'magieSure', cat).some((o) => o.contre === 'corruption')) return false;
   const regle = entreeDe('regles', 'corrompu', cat);
   return !(regle?.motifExclusionDeCorruption && regle.exclusDeCorruption?.some((id) => id === c.creatureId));
 }

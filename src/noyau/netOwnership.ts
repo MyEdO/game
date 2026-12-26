@@ -19,18 +19,18 @@ import {
 import { inBattleId, porteurParId } from './monde/combatants';
 import { porteurDeLObjet, utilisateurDeLObjet } from './monde/carrier';
 import {
-  conduitParLeSiegeDuMonde,
-  batailleEntreJoueurs,
-  joueursDeLaRencontre,
-  jetSurfaced,
   nomDuSiege,
   seatOwns,
-  siegeDe,
+  jetSurfaced,
   siegeDeLaCompagnie,
-  siegeDuCombattant,
   siegeDuHeros,
   tenuParUnHumain,
   worldSeat,
+  conduitParLeSiegeDuMonde,
+  batailleEntreJoueurs,
+  joueursDeLaRencontre,
+  siegeDe,
+  siegeDuCombattant,
 } from './sieges';
 import { campOf } from '../engine/relations';
 import type { RaisonDuRefus } from '../engine/journal';
@@ -848,7 +848,7 @@ export const ROUTES: ReadonlyMap<string, Route> = buildRoutes(
       'acheterLaCaracteristique', 'acheterLaCompetence', 'acheterLeTalent', 'quitterLeTalent', 'acheterLeTrait', 'donnerDesPx', 'acheterLeSort', 'entrainerLaMainSecondaire', 'acheterLaComposante', 'prendreDansSesPoches',
       'designerLeCreneau', 'changerDeCarriere', 'ecrireLHistorique', 'tirerLaDestinee', 'tirerSurLaFiche', 'rompreLaFaveur', 'creerLaPanoplie',
       'supprimerLaPanoplie', 'garnirLaPanoplie', 'prendreLaPanoplie', 'garnirLEmplacement', 'renommerLaPossession', 'remiserLaPossession',
-      'recupererLaPossession', 'debarquer', 'monterLaBete', 'quitterLaSelle', 'cederLaPossession',
+      'recupererLaPossession', 'debarquer', 'monterLaBete', 'quitterLaSelle', 'forcerLaBete', 'menagerLaBete', 'cederLaPossession',
       'suivreLePlanDuHeros',
     ] as const).map((a) => [a, PAR_ARG0] as const),
     ...([

@@ -156,9 +156,13 @@
       }
     ],
     "castBonus": {
-      "perCondition": "en-flammes",
-      "radiusStat": "force-mentale",
-      "bonus": 10
+      "compte": {
+        "etat": "en-flammes"
+      },
+      "rayon": {
+        "bonusOf": "force-mentale"
+      },
+      "mod": 10
     },
     "seaModifier": {
       "focalisationDR": -1
@@ -333,7 +337,8 @@
                     "bonusOf": "intelligence"
                   },
                   "ignoreTB": true,
-                  "ignoreAP": true
+                  "ignoreAP": true,
+                  "degats": true
                 }
               ]
             }
@@ -943,7 +948,8 @@
                     "bonusOf": "force-mentale"
                   },
                   "ignoreTB": true,
-                  "ignoreAP": true
+                  "ignoreAP": true,
+                  "degats": true
                 }
               ]
             }
@@ -1211,7 +1217,8 @@
                         "bonusOf": "force-mentale"
                       },
                       "ignoreTB": true,
-                      "ignoreAP": true
+                      "ignoreAP": true,
+                      "degats": true
                     }
                   ]
                 }
@@ -2105,6 +2112,76 @@
     "arcane": {
       "id": "poison"
     },
+    "familiers": [
+      "familier-de-pouvoir"
+    ],
+    "source": {
+      "book": "livre-de-base",
+      "page": 255
+    },
+    "alsoIn": [
+      {
+        "book": "core-rulebook-5e",
+        "page": 256,
+        "note": "CRB 072 l.81",
+        "quote": "Ingredients for Witchcraft only reduce Miscast level if you roll 01–40 on a Miscast table"
+      }
+    ],
+    "composant": {
+      "prixAuNi": true
+    },
+    "contrecoup": {
+      "gatedByRule": {
+        "id": "magie-sorcellerie"
+      },
+      "sansComposant": "mineure",
+      "composantSansEffet": true,
+      "corruptionParTirage": 1
+    },
+    "effects": [
+      {
+        "trigger": "onHit",
+        "on": "victime",
+        "flow": {
+          "kind": "si",
+          "condition": {
+            "kind": "relation",
+            "who": "target",
+            "is": "adversaire"
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "condition",
+                  "id": {
+                    "id": "hemorragique"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      }
+    ],
+    "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : la Sorcellerie mêle tous les Vents et d’horribles composants arrachés aux bêtes (LDB 49 l.5-7). Rendu (#5929) : celui de Dhar, la Sorcellerie mêlant tous les Vents sans les purifier (LDB 49 l.5-7). Son familier ne porte aucun Talent « Empreint de (Vent) » : le livre n’en imprime que pour les huit Vents (VDM 13 l.471-485) ; valeur d’adaptation du ticket MyEdO/game#7465.",
+    "focalisation": [
+      "dhar"
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "composant": {
+          "prixAuNi": true,
+          "jetMax": 40
+        }
+      }
+    ],
     "descRef": {
       "book": "livre-de-base",
       "ch": "49",
@@ -2118,29 +2195,7 @@
           "sum": "849bad3c8e4105cd"
         }
       ]
-    },
-    "familiers": [
-      "familier-de-pouvoir"
-    ],
-    "source": {
-      "book": "livre-de-base",
-      "page": 255
-    },
-    "sorcery": true,
-    "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : la Sorcellerie mêle tous les Vents et d’horribles composants arrachés aux bêtes (LDB 49 l.5-7). Rendu (#5929) : celui de Dhar, la Sorcellerie mêlant tous les Vents sans les purifier (LDB 49 l.5-7). Son familier ne porte aucun Talent « Empreint de (Vent) » : le livre n’en imprime que pour les huit Vents (VDM 13 l.471-485) ; valeur d’adaptation du ticket MyEdO/game#7465.",
-    "focalisation": [
-      "dhar"
-    ],
-    "variants": [
-      {
-        "when": {
-          "coeur": "5e"
-        },
-        "composant": {
-          "jetMax": 40
-        }
-      }
-    ]
+    }
   },
   {
     "id": "dhar",
@@ -2149,6 +2204,9 @@
     "couleur": "#5a1a6a",
     "rendu": {
       "id": "sort-de-dhar"
+    },
+    "arcane": {
+      "id": "poison"
     },
     "wind": "Dhar",
     "descRef": {
@@ -2169,8 +2227,154 @@
       "book": "livre-de-base",
       "page": 44
     },
+    "alsoIn": [
+      {
+        "book": "ennemi-dans-l-ombre-compagnon",
+        "page": 78,
+        "note": "EDOC 13 l.228-232"
+      },
+      {
+        "book": "temple-of-spite",
+        "page": 63,
+        "note": "TOS 27 l.11-13"
+      },
+      {
+        "book": "corsairs-of-captain-flariel",
+        "page": 8,
+        "note": "CCF 14 l.29",
+        "quote": "Any target who takes damage from a Lore of Dark Magic spell experiences the sorceress's vicious spite."
+      }
+    ],
     "famille": "chaos",
-    "maison": "Lecture maison révisable : ADE II 04 l.400-436 lie un bâton ou un parchemin au « Chaos », que le catalogue porte en famille d’incantation sans Domaine ; ses objets relèvent de Dhar, que VDM 12 l.46 donne au sorcier dissident.",
+    "contrecoup": {
+      "toutSortCanalise": true,
+      "pasDeSurincantation": 1,
+      "chiffres": [
+        {
+          "quand": {
+            "valeur": 88
+          },
+          "zone": {
+            "rayon": {
+              "charOf": "force-mentale"
+            },
+            "onlyGroups": [
+              "vivant"
+            ]
+          },
+          "ops": [
+            {
+              "op": "corruptionExposure",
+              "level": "majeure"
+            }
+          ],
+          "imparfaite": "majeure"
+        },
+        {
+          "quand": {
+            "contient": 8
+          },
+          "zone": {
+            "rayon": {
+              "charOf": "force-mentale"
+            },
+            "onlyGroups": [
+              "vivant"
+            ]
+          },
+          "ops": [
+            {
+              "op": "corruptionExposure",
+              "level": "mineure"
+            }
+          ],
+          "imparfaite": "mineure"
+        },
+        {
+          "quand": {
+            "double": true
+          },
+          "ops": [
+            {
+              "op": "corruptionExposure",
+              "level": "mineure"
+            }
+          ]
+        }
+      ]
+    },
+    "effects": [
+      {
+        "trigger": "onHit",
+        "on": "victime",
+        "flow": {
+          "kind": "si",
+          "condition": {
+            "kind": "all",
+            "of": [
+              {
+                "kind": "woundsDealt",
+                "op": ">",
+                "value": 0
+              },
+              {
+                "kind": "slThreshold",
+                "op": ">=",
+                "value": 3
+              }
+            ]
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "wounds",
+                  "amount": {
+                    "times": {
+                      "of": {
+                        "times": {
+                          "of": {
+                            "sl": true
+                          },
+                          "factor": 2
+                        }
+                      },
+                      "factor": {
+                        "minimum": 1,
+                        "of": {
+                          "sum": [
+                            {
+                              "indiceOf": true
+                            },
+                            {
+                              "times": {
+                                "of": {
+                                  "surLaCible": {
+                                    "bonusOf": "endurance"
+                                  }
+                                },
+                                "factor": -1
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  },
+                  "ignoreTB": true,
+                  "ignoreAP": true,
+                  "localisation": "corps"
+                }
+              ]
+            }
+          }
+        }
+      }
+    ],
+    "maison": "Lecture maison révisable : ADE II 04 l.400-436 lie un bâton ou un parchemin au « Chaos », que le catalogue porte en famille d’incantation sans Domaine ; ses objets relèvent de Dhar, que VDM 12 l.46 donne au sorcier dissident. Type de Souffle, lecture révisable de LDB 47 l.509 (#3060, #7056) : celui de la Sorcellerie et de la Nécromancie, qui canalisent Dhar. Contrecoup (EDOC 13 l.228-232), lectures révisables : le 88 joue à la place du 8 et du double qu’il contient ; un composant utilisé allège le tirage pour toute la zone, l’Influence corruptrice restant due ; l’échelle qu’un Sort imprime garde son intervalle, seul le pas de Surincantation tombe à 1 DR. En 5e (TOS 27 l.13), un 88 raté tire deux fois : la Maladresse et le 8.",
     "variants": [
       {
         "when": {
@@ -2182,7 +2386,99 @@
           "tests": [
             "focalisation"
           ]
-        }
+        },
+        "casterOps": [
+          {
+            "op": "jauge",
+            "jauge": {
+              "id": "yenlui"
+            },
+            "facteur": {
+              "id": "magie-noire"
+            }
+          }
+        ],
+        "contrecoup": {
+          "toutesMajeuresSauf": [
+            "diction-instinctive"
+          ],
+          "composantSansEffet": true,
+          "chiffres": [
+            {
+              "quand": {
+                "unites": 8
+              },
+              "ops": [
+                {
+                  "op": "corruption",
+                  "amount": 1
+                }
+              ],
+              "imparfaite": "majeure"
+            }
+          ]
+        },
+        "effects": [
+          {
+            "trigger": "onSonSortDissipe",
+            "on": "soi",
+            "flow": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "incantationImparfaite",
+                    "gravite": "complication"
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "trigger": "onRituelRompu",
+            "on": "soi",
+            "flow": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "incantationImparfaite",
+                    "gravite": "complication"
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "trigger": "onCastResolved",
+            "on": "soi",
+            "flow": {
+              "kind": "si",
+              "condition": {
+                "kind": "slThreshold",
+                "op": ">=",
+                "value": 5
+              },
+              "alors": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "incantationImparfaite",
+                      "gravite": "complication"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        ]
       }
     ]
   },
@@ -2602,18 +2898,108 @@
       "id": "froid"
     },
     "onlyGroups": [
-      "peau-verte"
+      "gobelins",
+      "hobgobelins"
     ],
     "source": {
       "book": "empire-en-ruine",
       "page": 140,
       "note": "EER 079 l.69"
     },
-    "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : aucun texte au dépôt n’appuie de Type ; le Froid, premier Type de la liste (LDB 85 l.324). Couleur et rendu (#5929) : aucun texte au dépôt ; le vert des peaux-vertes et le rendu de la Bête, pour la force brute de la Waaagh.",
+    "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : aucun texte au dépôt n’appuie de Type ; le Froid, premier Type de la liste (LDB 85 l.324). Couleur et rendu (#5929) : aucun texte au dépôt ; le vert des peaux-vertes et le rendu de la Bête, pour la force brute de la Waaagh. Foule (#7695) : le chaman ne se compte pas ; alliés et ennemis comptent, les hors de combat non ; les paires de Gobelins s’arrondissent à l’inférieur ; il est isolé quand la scène n’a nul autre Orc, Hobgobelin ou Gobelin vivant (TT 11 l.21-23). En 5e, une seule unité fait la foule qui donne l’Avantage (CRB 070 l.109). Prendre confiance (#7695) : « any SL » se lit 1 DR au-delà du NI ; un seul Point de Chance par lancement, à la place de toute autre Surincantation (TT 11 l.124). Étranger (#7695) : le livre laisse ce risque au MJ (TT 11 l.120) ; tout Test manqué d’Incantation ou de Focalisation d’un de ces Sorts, ou d’étude d’un tel Sort ou d’un objet de cette énergie, vaut à qui n’est ni Orc, ni Hobgobelin, ni Gobelin une Exposition Mineure et un tirage sur la table de la Waaagh. Lecture révisable.",
     "alsoIn": [
       {
         "book": "guide-frenchy",
         "page": 449
+      },
+      {
+        "book": "tribes-and-tribulations",
+        "page": 98,
+        "note": "TT 11 l.124",
+        "quote": "Spells of the Little Waaagh!"
+      }
+    ],
+    "castBonus": {
+      "compte": {
+        "groupes": [
+          {
+            "groupe": {
+              "id": "orcs"
+            }
+          },
+          {
+            "groupe": {
+              "id": "hobgobelins"
+            }
+          },
+          {
+            "groupe": {
+              "id": "gobelins"
+            },
+            "pour": 2
+          }
+        ]
+      },
+      "rayon": {
+        "charOf": "force-mentale"
+      },
+      "tests": [
+        "focalisation"
+      ],
+      "dr": 1,
+      "isole": -2
+    },
+    "sortsSansDomaine": true,
+    "contrecoup": {
+      "imparfaites": {
+        "table": {
+          "id": "miscast-waaagh"
+        },
+        "foule": {
+          "rayon": {
+            "bonusOf": "force-mentale"
+          },
+          "mod": 2
+        }
+      },
+      "etranger": {
+        "sauf": [
+          "orcs-et-gobelins"
+        ],
+        "exposition": "mineure"
+      }
+    },
+    "surincantation": [
+      {
+        "exclusif": true,
+        "options": [
+          {
+            "id": "chance-du-chaman",
+            "label": "Prendre confiance : 1 Point de Chance",
+            "dr": 1,
+            "attribut": [
+              {
+                "trigger": "onCastResolved",
+                "on": "soi",
+                "flow": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "gainResource",
+                        "resource": "fortune",
+                        "amount": 1,
+                        "finDeRencontre": true
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        ]
       }
     ],
     "variants": [
@@ -2621,12 +3007,35 @@
         "when": {
           "coeur": "5e"
         },
-        "environmentBonus": {
-          "environments": [],
-          "donne": "avantage",
+        "castBonus": {
+          "compte": {
+            "groupes": [
+              {
+                "groupe": {
+                  "id": "orcs"
+                }
+              },
+              {
+                "groupe": {
+                  "id": "hobgobelins"
+                }
+              },
+              {
+                "groupe": {
+                  "id": "gobelins"
+                },
+                "pour": 2
+              }
+            ]
+          },
+          "rayon": {
+            "charOf": "force-mentale"
+          },
           "tests": [
             "focalisation"
-          ]
+          ],
+          "donne": "avantage",
+          "isole": -2
         }
       }
     ]
@@ -2643,18 +3052,111 @@
       "id": "froid"
     },
     "onlyGroups": [
-      "peau-verte"
+      "orcs",
+      "hobgobelins"
     ],
     "source": {
       "book": "guide-frenchy",
       "page": 473
     },
-    "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : aucun texte au dépôt n’appuie de Type ; le Froid, premier Type de la liste (LDB 85 l.324). Couleur et rendu (#5929) : aucun texte au dépôt ; un vert plus sombre que la Waaagh mineure et le rendu de la Bête, pour la force brute de la Waaagh.",
+    "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : aucun texte au dépôt n’appuie de Type ; le Froid, premier Type de la liste (LDB 85 l.324). Couleur et rendu (#5929) : aucun texte au dépôt ; un vert plus sombre que la Waaagh mineure et le rendu de la Bête, pour la force brute de la Waaagh. Foule (#7695) : le chaman ne se compte pas ; alliés et ennemis comptent, les hors de combat non ; les paires de Gobelins s’arrondissent à l’inférieur ; il est isolé quand la scène n’a nul autre Orc, Hobgobelin ou Gobelin vivant (TT 11 l.21-23). En 5e, une seule unité fait la foule qui donne l’Avantage (CRB 070 l.109). Étranger (#7695) : le livre laisse ce risque au MJ (TT 11 l.120) ; tout Test manqué d’Incantation ou de Focalisation d’un de ces Sorts, ou d’étude d’un tel Sort ou d’un objet de cette énergie, vaut à qui n’est ni Orc, ni Hobgobelin, ni Gobelin une Exposition Mineure et un tirage sur la table de la Waaagh. Lecture révisable.",
     "alsoIn": [
       {
         "book": "lustria",
         "page": 182,
         "quote": "Arcane Magic (WAAAGH!)"
+      },
+      {
+        "book": "tribes-and-tribulations",
+        "page": 100,
+        "note": "TT 11 l.298",
+        "quote": "Spells of the Big Waaagh!"
+      }
+    ],
+    "castBonus": {
+      "compte": {
+        "groupes": [
+          {
+            "groupe": {
+              "id": "orcs"
+            }
+          },
+          {
+            "groupe": {
+              "id": "hobgobelins"
+            }
+          },
+          {
+            "groupe": {
+              "id": "gobelins"
+            },
+            "pour": 2
+          }
+        ]
+      },
+      "rayon": {
+        "charOf": "force-mentale"
+      },
+      "tests": [
+        "focalisation"
+      ],
+      "dr": 1,
+      "isole": -2
+    },
+    "sortsSansDomaine": true,
+    "contrecoup": {
+      "imparfaites": {
+        "table": {
+          "id": "miscast-waaagh"
+        },
+        "foule": {
+          "rayon": {
+            "bonusOf": "force-mentale"
+          },
+          "mod": 2
+        }
+      },
+      "etranger": {
+        "sauf": [
+          "orcs-et-gobelins"
+        ],
+        "exposition": "mineure"
+      }
+    },
+    "effects": [
+      {
+        "trigger": "onCastResolved",
+        "on": {
+          "near": "soi",
+          "radiusMeters": {
+            "charOf": "force-mentale"
+          },
+          "centreCompris": true,
+          "parmi": {
+            "kind": "has",
+            "who": "target",
+            "what": "group",
+            "ref": {
+              "id": "orcs-et-gobelins"
+            }
+          }
+        },
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "removeCondition",
+                "id": {
+                  "id": "brise"
+                },
+                "all": true
+              }
+            ]
+          }
+        }
       }
     ],
     "variants": [
@@ -2662,12 +3164,35 @@
         "when": {
           "coeur": "5e"
         },
-        "environmentBonus": {
-          "environments": [],
-          "donne": "avantage",
+        "castBonus": {
+          "compte": {
+            "groupes": [
+              {
+                "groupe": {
+                  "id": "orcs"
+                }
+              },
+              {
+                "groupe": {
+                  "id": "hobgobelins"
+                }
+              },
+              {
+                "groupe": {
+                  "id": "gobelins"
+                },
+                "pour": 2
+              }
+            ]
+          },
+          "rayon": {
+            "charOf": "force-mentale"
+          },
           "tests": [
             "focalisation"
-          ]
+          ],
+          "donne": "avantage",
+          "isole": -2
         }
       }
     ]

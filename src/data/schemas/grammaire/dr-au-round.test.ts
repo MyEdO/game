@@ -60,6 +60,12 @@ describe.each(PORTEURS)('sous « %s » d’un Sort', (_nom, on, porter) => {
   });
 });
 
+it('ce qu’une zone joue sur qui la voit lit le DR de l’Incantation et de l’option, jamais celui d’aucun Test (VDM 08 l.374)', () => {
+  const vue = (perSL: object) => juger('caster', { op: 'zone', shape: 'disc', quiLaVoit: feuille(blesse(1, perSL)) });
+  for (const perSL of [INCANTATION, OPTION]) expect(vue(perSL)).toBeNull();
+  expect(vue(PAR_DR)).toContain('écrire « de: incantation »');
+});
+
 it('admet un État récurrent dont les pions se comptent à la pose', () => {
   expect(validateDataset('spells.json', document('target', { op: 'condition', id: { id: 'aveugle' }, perRound: true, valuePerSL: PAR_DR }), catalogueDuProcessus())).toBeNull();
 });

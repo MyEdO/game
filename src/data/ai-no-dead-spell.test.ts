@@ -13,7 +13,7 @@ import { describe, it, expect } from 'vitest';
 import { BIBLIOTHEQUE } from './_racines-vivantes.generated';
 import { collectionDuCatalogue, composer } from './schemas/catalogue/catalogue';
 import { spellActionValue, type SpellPlacement } from '../noyau/monde/aiSpellValue';
-import { spellIsOffensive } from '../engine/polariteDesOps';
+import { sortDansSaZone, spellIsOffensive } from '../engine/polariteDesOps';
 import { spellOps } from '../engine/flowCore';
 import { itemFromTrappingById } from '../engine/items';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -34,14 +34,15 @@ const caster = (): Combatant => (blessuresSurLeProfil({
 }) as Combatant);
 
 /** Cible ennemie de référence — porte les `onlyGroups` requis par les ops de dégâts du sort, de la Corruption et une
- *  armure de cuir portée, que des Dégâts lus sur la cible et une armure à racornir comptent, et focalise (placement pertinent ;
- *  ISS 09 l.49, Lustria 53 l.73 ; VDM 02 l.326). */
+ *  armure de cuir portée, que des Dégâts lus sur la cible et une armure à racornir comptent, un objet magique à suspendre,
+ *  une Compétence à voler, et focalise (placement pertinent ; ISS 09 l.49, Lustria 53 l.73, HEPG 42 l.81, TOS 28 l.115 ;
+ *  VDM 02 l.326). */
 const enemyTarget = (groups: string[]): Combatant => (blessuresSurLeProfil({
   id: 'foe', label: 'Cible', kind: 'heros', characteristics: { ...chars(30) }, corruption: 3, focus: { spell: 'dard', dr: 2 },
   wounds: blessuresDeBase(12), advantage: elanFixe(0), conditions: [], weapons: [MELEE], armour: { ...ARM0 },
   traits: [{ id: 'armure', value: 2, matiere: 'leather' }],
-  items: [{ ...itemFromTrappingById('plastron', idsDeTest, undefined, undefined, catalogue)!, equipped: true }],
-  skills: [], talents: [], movement: 4, pos: { x: 2, y: 0 }, groups,
+  items: [{ ...itemFromTrappingById('plastron', idsDeTest, undefined, undefined, catalogue)!, equipped: true }, itemFromTrappingById('dague-voleuse-de-chance', idsDeTest, undefined, undefined, catalogue)!],
+  skills: [{ id: 'perception', characteristic: 'initiative', advances: 5 }], talents: [], movement: 4, pos: { x: 2, y: 0 }, groups,
 }) as Combatant);
 
 /** Allié entamé, une Blessure critique soignable portée (pour les sorts de soin de cible). */
@@ -74,7 +75,7 @@ describe('Sentinelle anti « sort invisible » — aucun sort de combat à valeu
       if (tOps.some((o) => o.op === 'kill')) placements.push({ kind: 'unit', subject: { ...foe, wounds: { ...foe.wounds, current: 0 }, criticalWounds: 2, traits: [{ id: 'mort-vivant' }] } });
       if (hasHeal || hasSummon) { placements.push({ kind: 'self' }); placements.push({ kind: 'unit', subject: woundedAlly() }); }
 
-      const best = Math.max(...placements.map((p) => spellActionValue(c, sp, p, { landProb: 1, refEnemy: foe, horizon: 3, catalogue })));
+      const best = Math.max(...placements.map((p) => spellActionValue(c, sortDansSaZone(sp), p, { landProb: 1, refEnemy: foe, horizon: 3, catalogue })));
       if (!(best > 1e-6)) dead.push(`${sp.id} — « ${sp.label} » (offensif=${offensive}, heal=${hasHeal}, summon=${hasSummon})`);
     }
     expect(dead, `Sorts « invisibles » (valeur 0 malgré un effet de combat) :\n${dead.join('\n')}`).toEqual([]);

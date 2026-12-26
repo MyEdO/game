@@ -316,8 +316,8 @@ export interface FaitDePx extends FaitSurUneCible {
 type Resolue<O> = { [K in keyof O]: number extends O[K] ? (Exclude<O[K], number | string | undefined> extends never ? O[K] : number) : O[K] };
 /** Les champs qu'une pose consomme : sa durée et ses échelles de DR. */
 type ChampsConsommes<O> = Extract<keyof O, `duration${string}` | 'perSL' | `${string}PerSL`>;
-/** Le constructeur d'escale garde la formule de sa durée, tirée à chaque travail (MDG 15 l.254). */
-type Appliquee<O> = O extends { op: 'constructeurDEscale' } ? O : Resolue<Omit<O, ChampsConsommes<O>>> & { [K in ChampsConsommes<O>]?: never };
+/** Le constructeur d'escale garde la formule de sa durée, tirée à chaque travail (MDG 15 l.254), la foule comptée celle du nombre de chaque exemplaire (TT 11 l.88). */
+type Appliquee<O> = O extends { op: 'constructeurDEscale' | 'fouleComptee' } ? O : Resolue<Omit<O, ChampsConsommes<O>>> & { [K in ChampsConsommes<O>]?: never };
 
 /** Une op telle qu'`applyOps` l'a APPLIQUÉE : formules résolues en nombres, durée consommée (portée par le fait),
  *  échelle de DR consommée. */
@@ -622,11 +622,18 @@ export interface FaitDActivites extends FaitSurUneCible {
   valeur: number;
 }
 
+/** Les Dégâts de la cible, que `pretre` reçoit à sa place. LDB 43 l.107 ; CRB 067 l.288 */
+export interface FaitDeMartyr extends FaitSurUneCible {
+  genre: 'martyr';
+  pretre: PlayerText;
+  valeur: 0;
+}
+
 /** Un fait que le journal dit par une phrase (`redigerLEntree`). */
 export type FaitAvecLigne = FaitDeBlessures | FaitDAvantage | FaitDEtat | FaitDeCorruption | FaitDArgent | FaitDeStanding | FaitDeNiveauDeCarriere
   | FaitDeTrainDeVie | FaitDeGages | FaitDeLogement | FaitDeMort | FaitDeMortSuspendue | FaitDePresence | FaitDeReserve | FaitDePeche | FaitDePossession | FaitDePx | FaitDEffet | FaitDOuvrage | FaitDeDepot | FaitDePsychologie
   | FaitDeSequelle | FaitDePrivation | FaitDeMaladie | FaitDeMutation | FaitDeMonture | FaitDeDureeDeMaladie | FaitDAideMedicale | FaitDIvresse | FaitDObjet
-  | FaitDeJauge | FaitDEquipage | FaitDeChargement | FaitDAmelioration | FaitDeDesignation | FaitDeChute | FaitDAcquis | FaitDActivites;
+  | FaitDeJauge | FaitDEquipage | FaitDeChargement | FaitDAmelioration | FaitDeDesignation | FaitDeChute | FaitDeMartyr | FaitDAcquis | FaitDActivites;
 
 export type FaitApplique = FaitAvecLigne | FaitDeLocalisation | FaitDePrix;
 
@@ -697,6 +704,10 @@ export const faitDAcquis = (cible: Pick<Combatant, 'id' | 'kind'>, acquis: Acqui
 /** Le fait de la chute de `metres` de `cible`, depuis la table de hauteur `table` quand elle en vient. */
 export const faitDeChute = (cible: Pick<Combatant, 'id' | 'kind'>, metres: number, table?: { id: string }): FaitDeChute =>
   ({ genre: 'chute', cible: cible.id, camp: campOf(cible), valeur: metres, ...(table ? { table } : {}) });
+
+/** Le fait des Dégâts de `cible` que `pretre` reçoit à sa place. */
+export const faitDeMartyr = (cible: Pick<Combatant, 'id' | 'kind'>, pretre: Combatant): FaitDeMartyr =>
+  ({ genre: 'martyr', cible: cible.id, camp: campOf(cible), pretre: nomDe(pretre), valeur: 0 });
 
 /** Le fait de gages de `cible` : `valeur` sous de cuivre payés, ou son départ `depart`. */
 export const faitDeGages = (cible: Pick<Combatant, 'id' | 'kind'>, valeur: number, depart?: CauseDuDepart): FaitDeGages =>

@@ -11619,6 +11619,48 @@
     ]
   },
   {
+    "id": "pierres-gravees-des-runes-des-cadai",
+    "type": "trappings",
+    "label": "Pierres gravées des runes des Cadai",
+    "accord": "feminin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "outils-et-necessaires"
+    },
+    "enc": 0,
+    "availability": "limitee",
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "40",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "runes-of-the-cadai",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "0f76f818cd3276df"
+        }
+      ]
+    },
+    "price": {
+      "gold": 2,
+      "silver": 0,
+      "brass": 0
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 84,
+      "note": "HEPG 40 l.5-15"
+    },
+    "maison": "Encombrement, prix et Disponibilité posés sur ceux du nécessaire d’écriture que ces pierres remplacent. Valeurs révisables."
+  },
+  {
     "id": "necessaire-de-deguisement",
     "type": "trappings",
     "label": "Nécessaire de déguisement",
@@ -25861,7 +25903,8 @@
                             "op": "wounds",
                             "amount": 5,
                             "ignoreTB": true,
-                            "ignoreAP": true
+                            "ignoreAP": true,
+                            "degats": true
                           }
                         ]
                       }
@@ -33856,7 +33899,8 @@
                   "op": "wounds",
                   "amount": 1,
                   "ignoreTB": true,
-                  "ignoreAP": true
+                  "ignoreAP": true,
+                  "degats": true
                 }
               ]
             }
@@ -45388,7 +45432,111 @@
           "sum": "b4fd3cbf74eab6a2"
         }
       ]
-    }
+    },
+    "consumable": {
+      "kind": "test",
+      "test": {
+        "skill": {
+          "id": "priere"
+        },
+        "difficulty": "intermediaire",
+        "label": "Éclat de pierre gardienne"
+      },
+      "reussite": {
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "ops": [
+            {
+              "op": "narrative",
+              "text": "A bearer of a wayshard may use it to aid in Yenlui meditation (page 46) and may make a **Challenging (+0) Pray** Test in order to sense the direction of the nearest waystone."
+            }
+          ]
+        }
+      },
+      "echec": {
+        "kind": "sequence",
+        "etapes": []
+      }
+    },
+    "reutilisable": true
+  },
+  {
+    "id": "mineraux-rares",
+    "type": "trappings",
+    "label": "Minéraux rares",
+    "accord": "masculinPluriel",
+    "categorie": "trapping",
+    "subType": {
+      "id": "possessions-diverses"
+    },
+    "enc": 0,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": null,
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 103,
+      "note": "HEPG 45 l.169"
+    },
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "45",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "sacrifice-1-item",
+          "secOcc": 2,
+          "b0": 0,
+          "b1": 0,
+          "sum": "ae9f1dab580bf382"
+        }
+      ]
+    },
+    "ingredientDArtefact": 2,
+    "maison": "Encombrement et prix que le livre n’imprime pas (HEPG 45 l.169) : nul, hors commerce ; une unité sert une séance d’artefact. Valeur maison révisable."
+  },
+  {
+    "id": "minerai-d-ithilmar",
+    "type": "trappings",
+    "label": "Minerai d’ithilmar",
+    "accord": "masculin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "possessions-diverses"
+    },
+    "enc": 0,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": null,
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 103,
+      "note": "HEPG 45 l.175"
+    },
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "45",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "sacrifice-1-item",
+          "secOcc": 2,
+          "b0": 3,
+          "b1": 3,
+          "sum": "8d2e196cf754c935"
+        }
+      ]
+    },
+    "maison": "Encombrement et prix que le livre n’imprime pas (HEPG 45 l.41, l.175) : nul, hors commerce. Valeur maison révisable."
   },
   {
     "id": "bidon-d-eau-pressurise",
@@ -47466,6 +47614,514 @@
     "reutilisable": true,
     "payeDuMouvement": true,
     "maison": "La pierre reste là où elle est posée jusqu’à la fin de la rencontre : le porteur qui la quitte perd ses effets, et les retrouve en y revenant. La reposer ailleurs coûte de nouveau le Mouvement du Tour (DPG 26 l.31)."
+  },
+  {
+    "id": "baton-de-cuivre",
+    "type": "trappings",
+    "label": "Bâton de cuivre",
+    "accord": "masculin",
+    "hands": 2,
+    "categorie": "melee",
+    "subType": {
+      "id": "armes-d-hast"
+    },
+    "enc": 2,
+    "availability": null,
+    "reach": "Longue",
+    "loc": null,
+    "pa": null,
+    "damage": {
+      "plusBF": true,
+      "flat": 4
+    },
+    "qualities": [
+      {
+        "id": "assommante"
+      },
+      {
+        "id": "defensive"
+      },
+      {
+        "id": "magique"
+      }
+    ],
+    "artefact": {
+      "id": "baton"
+    },
+    "energie": {
+      "id": "waaagh-majeure"
+    },
+    "passive": [
+      {
+        "op": "fouleComptee",
+        "isole": true
+      }
+    ],
+    "price": null,
+    "maison": "Le livre n’en imprime ni le profil d’arme, ni le prix, ni la Disponibilité : il frappe comme un Bâton de combat (LDB 62). Le livre ne dit pas de quelle Waaagh ! il tire son énergie : la Grande, sans effet sur la table, que les deux Domaines partagent. Lecture révisable.",
+    "source": {
+      "book": "tribes-and-tribulations",
+      "page": 97,
+      "note": "TT 11 l.90-92"
+    },
+    "descRef": {
+      "book": "tribes-and-tribulations",
+      "ch": "11",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "copper-staff",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "4f2a4990366f1b97"
+        }
+      ]
+    },
+    "shape": {
+      "id": "baton"
+    },
+    "rangement": {
+      "id": "dos"
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 301,
+          "note": "CRB 086 l.87"
+        },
+        "qualities": [
+          {
+            "id": "defensive"
+          },
+          {
+            "id": "assommante"
+          },
+          {
+            "id": "inoffensive"
+          },
+          {
+            "id": "magique"
+          }
+        ],
+        "damage": {
+          "plusBF": true,
+          "flat": 3
+        }
+      }
+    ]
+  },
+  {
+    "id": "baton-de-chaman",
+    "type": "trappings",
+    "label": "Bâton de chaman",
+    "accord": "masculin",
+    "hands": 2,
+    "categorie": "melee",
+    "subType": {
+      "id": "armes-d-hast"
+    },
+    "enc": 2,
+    "availability": null,
+    "reach": "Longue",
+    "loc": null,
+    "pa": null,
+    "damage": {
+      "plusBF": true,
+      "flat": 4
+    },
+    "qualities": [
+      {
+        "id": "assommante"
+      },
+      {
+        "id": "defensive"
+      },
+      {
+        "id": "magique"
+      }
+    ],
+    "artefact": {
+      "id": "baton"
+    },
+    "energie": {
+      "id": "waaagh-majeure"
+    },
+    "passive": [
+      {
+        "op": "fouleComptee",
+        "groupe": {
+          "id": "orcs"
+        },
+        "nombre": {
+          "dice": {
+            "n": 1,
+            "sides": 10
+          }
+        }
+      }
+    ],
+    "price": null,
+    "maison": "Le livre n’en imprime ni le profil d’arme, ni le prix, ni la Disponibilité : il frappe comme un Bâton de combat (LDB 62). Le livre ne dit pas de quelle Waaagh ! il tire son énergie : la Grande, sans effet sur la table, que les deux Domaines partagent. Le 1d10 se tire une fois par bâton, et ses Orcs s’ajoutent à ceux de la scène. Lecture révisable.",
+    "source": {
+      "book": "tribes-and-tribulations",
+      "page": 97,
+      "note": "TT 11 l.110-112"
+    },
+    "descRef": {
+      "book": "tribes-and-tribulations",
+      "ch": "11",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "shaman-staff",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "27b8d41b5b07ef42"
+        }
+      ]
+    },
+    "shape": {
+      "id": "baton"
+    },
+    "rangement": {
+      "id": "dos"
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 301,
+          "note": "CRB 086 l.87"
+        },
+        "qualities": [
+          {
+            "id": "defensive"
+          },
+          {
+            "id": "assommante"
+          },
+          {
+            "id": "inoffensive"
+          },
+          {
+            "id": "magique"
+          }
+        ],
+        "damage": {
+          "plusBF": true,
+          "flat": 3
+        }
+      }
+    ]
+  },
+  {
+    "id": "pendeloques-de-chaman",
+    "type": "trappings",
+    "label": "Pendeloques de chaman",
+    "accord": "feminin",
+    "shape": {
+      "id": "amulette"
+    },
+    "rangement": {
+      "id": "ceinture_avant"
+    },
+    "categorie": "trapping",
+    "subType": {
+      "id": "vetements-et-accessoires"
+    },
+    "artefact": {
+      "id": "talisman"
+    },
+    "enc": 0,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "energie": {
+      "id": "waaagh-majeure"
+    },
+    "passive": [
+      {
+        "op": "relanceTenue",
+        "jets": [
+          "incantation"
+        ],
+        "surReussiteSeulement": true
+      }
+    ],
+    "price": null,
+    "maison": "Aucune table d’équipement ne liste cet objet : ni prix ni Disponibilité ; Encombrement d’Amulette, 0 (LDB 65 l.9). Le livre ne dit pas de quelle Waaagh ! il tire son énergie : la Grande, sans effet sur la table, que les deux Domaines partagent. Lecture révisable.",
+    "source": {
+      "book": "tribes-and-tribulations",
+      "page": 97,
+      "note": "TT 11 l.94-96"
+    },
+    "descRef": {
+      "book": "tribes-and-tribulations",
+      "ch": "11",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "dangly-wotnotz",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "fdf1ac35092ebc86"
+        }
+      ]
+    }
+  },
+  {
+    "id": "effigie-de-mork",
+    "type": "trappings",
+    "label": "Effigie de Mork",
+    "accord": "feminin",
+    "shape": {
+      "id": "amulette"
+    },
+    "rangement": {
+      "id": "ceinture_avant"
+    },
+    "categorie": "trapping",
+    "subType": {
+      "id": "vetements-et-accessoires"
+    },
+    "artefact": {
+      "id": "talisman"
+    },
+    "enc": 0,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "energie": {
+      "id": "waaagh-mineure"
+    },
+    "passive": [
+      {
+        "op": "relanceTenue",
+        "jets": [
+          "defense"
+        ],
+        "competences": [
+          "esquive",
+          "corps-a-corps"
+        ]
+      }
+    ],
+    "price": null,
+    "maison": "Aucune table d’équipement ne liste cet objet : ni prix ni Disponibilité ; Encombrement d’Amulette, 0 (LDB 65 l.9). Mork est le dieu de la Petite Waaagh ! (TT 11 l.444), d’où son énergie. Lecture révisable.",
+    "source": {
+      "book": "tribes-and-tribulations",
+      "page": 97,
+      "note": "TT 11 l.98-100"
+    },
+    "descRef": {
+      "book": "tribes-and-tribulations",
+      "ch": "11",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "effigy-of-mork",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "cc135fb00654b77d"
+        }
+      ]
+    }
+  },
+  {
+    "id": "effigie-de-gork",
+    "type": "trappings",
+    "label": "Effigie de Gork",
+    "accord": "feminin",
+    "shape": {
+      "id": "amulette"
+    },
+    "rangement": {
+      "id": "ceinture_avant"
+    },
+    "categorie": "trapping",
+    "subType": {
+      "id": "vetements-et-accessoires"
+    },
+    "artefact": {
+      "id": "talisman"
+    },
+    "enc": 0,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "energie": {
+      "id": "waaagh-majeure"
+    },
+    "passive": [
+      {
+        "op": "relanceTenue",
+        "jets": [
+          "attaque"
+        ],
+        "competences": [
+          "corps-a-corps"
+        ]
+      }
+    ],
+    "price": null,
+    "maison": "Aucune table d’équipement ne liste cet objet : ni prix ni Disponibilité ; Encombrement d’Amulette, 0 (LDB 65 l.9). Gork est le dieu de la Grande Waaagh ! (TT 11 l.444), d’où son énergie. Lecture révisable.",
+    "source": {
+      "book": "tribes-and-tribulations",
+      "page": 97,
+      "note": "TT 11 l.102-104"
+    },
+    "descRef": {
+      "book": "tribes-and-tribulations",
+      "ch": "11",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "effigy-of-gork",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "524fdac452491d1b"
+        }
+      ]
+    }
+  },
+  {
+    "id": "amulette-verte-luisante",
+    "type": "trappings",
+    "label": "Amulette verte luisante",
+    "accord": "feminin",
+    "shape": {
+      "id": "amulette"
+    },
+    "rangement": {
+      "id": "ceinture_avant"
+    },
+    "categorie": "trapping",
+    "subType": {
+      "id": "vetements-et-accessoires"
+    },
+    "artefact": {
+      "id": "talisman"
+    },
+    "enc": 0,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "energie": {
+      "id": "waaagh-majeure"
+    },
+    "passive": [
+      {
+        "op": "grantTalent",
+        "talent": {
+          "id": "resistance-a-la-magie"
+        }
+      },
+      {
+        "op": "grantTalent",
+        "talent": {
+          "id": "resistance-a-la-magie"
+        },
+        "enPlus": 1
+      }
+    ],
+    "effects": [
+      {
+        "trigger": "onSortSubi",
+        "on": "soi",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "rollTable",
+                "die": {
+                  "n": 1,
+                  "sides": 100
+                },
+                "entries": [
+                  {
+                    "min": 1,
+                    "max": 1,
+                    "ops": [
+                      {
+                        "op": "wounds",
+                        "amount": {
+                          "dice": {
+                            "n": 1,
+                            "sides": 10
+                          }
+                        },
+                        "ignoreTB": true,
+                        "ignoreAP": true
+                      },
+                      {
+                        "op": "condition",
+                        "id": {
+                          "id": "a-terre"
+                        },
+                        "value": 1
+                      }
+                    ]
+                  },
+                  {
+                    "min": 2,
+                    "max": 100,
+                    "ops": []
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "price": null,
+    "maison": "Aucune table d’équipement ne liste cet objet : ni prix ni Disponibilité ; Encombrement d’Amulette, 0 (LDB 65 l.9). Le livre ne dit pas de quelle Waaagh ! il tire son énergie : la Grande, sans effet sur la table, que les deux Domaines partagent. Tout Sort lancé qui vise son porteur, allié compris, fait jeter le d100 ; une Prière n’est pas un Sort. Lecture révisable.",
+    "source": {
+      "book": "tribes-and-tribulations",
+      "page": 97,
+      "note": "TT 11 l.106-108"
+    },
+    "descRef": {
+      "book": "tribes-and-tribulations",
+      "ch": "11",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "glowy-green-amulet",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "1323d166fa723361"
+        }
+      ]
+    }
   },
   {
     "id": "masque-de-kharnath",
@@ -51697,6 +52353,81 @@
       "book": "sea-wardens-of-cothique",
       "page": 6,
       "note": "SWC 02 l.43"
+    }
+  },
+  {
+    "id": "champichaman",
+    "type": "trappings",
+    "label": "Champichaman",
+    "accord": "masculin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "drogues-et-poisons"
+    },
+    "enc": 0,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "energie": {
+      "id": "waaagh-mineure"
+    },
+    "consumable": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "on": "target",
+        "ops": [
+          {
+            "op": "effetDurable",
+            "effet": "champichaman",
+            "durationRounds": {
+              "dice": {
+                "n": 2,
+                "sides": 10
+              }
+            },
+            "passive": [
+              {
+                "op": "fouleComptee",
+                "groupe": {
+                  "id": "gobelins"
+                },
+                "nombre": {
+                  "dice": {
+                    "n": 2,
+                    "sides": 10
+                  }
+                },
+                "brutAuxImparfaites": true
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "price": null,
+    "maison": "Aucune table d’équipement ne liste ce champignon : ni prix ni Disponibilité ; Encombrement 0. Les Gobelins qu’il fait compter ne s’ajoutent qu’une fois au jet d’Imparfaite, à leur nombre tel quel. Lecture révisable.",
+    "source": {
+      "book": "tribes-and-tribulations",
+      "page": 99,
+      "note": "TT 11 l.272-280"
+    },
+    "descRef": {
+      "book": "tribes-and-tribulations",
+      "ch": "11",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "shaman-shrooms",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 3,
+          "sum": "390e1208348ce76d"
+        }
+      ]
     }
   },
   {

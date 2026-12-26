@@ -169,6 +169,13 @@ export const ecrasementSchema = structureDuDomaine(nommerChamps(z.strictObject({
   maison: { label: 'Arbitrage maison' },
 }), { raison: 'l’écrasement d’un aéronef', ticket: 7421 });
 
+/** Le carburant que coûte l'altitude, toute tranche entamée comptée. EER 014 l.45 */
+export const hauteAltitudeSchema = structureDuDomaine(nommerChamps(z.strictObject({
+  audelaDe: z.number().positive(), tranche: z.number().positive(), encParHeure: z.number().positive(), source: sourceRefSchema,
+}), {
+  audelaDe: { label: 'Au-dessus de (pieds)' }, tranche: { label: 'Tranche (pieds)' }, encParHeure: { label: 'Encombrement brûlé par heure et par tranche' }, source: { label: 'Source' },
+}), { raison: 'le carburant de l’altitude d’un aéronef', ticket: 7421 });
+
 /** Ce qu'un Round de combat brûle dans la cale. EER 014 l.43 */
 export const carburantAuCombatSchema = structureDuDomaine(nommerChamps(z.strictObject({ encParRound: z.number().positive(), source: sourceRefSchema, maison: maisonSchema }), {
   encParRound: { label: 'Encombrement brûlé par Round' }, source: { label: 'Source' }, maison: { label: 'Arbitrage maison' },

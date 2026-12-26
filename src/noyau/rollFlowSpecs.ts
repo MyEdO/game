@@ -9,6 +9,7 @@
  * Fidélité : chaque `resolve`/`derive` reprend À L'IDENTIQUE le code historique du store
  * (références RAW en place). Ne rien y « simplifier » sans citer la source.
  */
+import { relanceContre } from '../engine/activeFlags';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import type { NomDeDonnee } from '../i18n/playerText';
 import { porteeDeTir, type TrappingResolver } from '../engine/items';
@@ -182,7 +183,7 @@ import {
 } from '../engine/tests';
 import { sommeDesModificateursDR, type Difficulty } from '../engine/types';
 import { ligneDeRegle, type TestNomme } from '../engine/reglesChiffrees';
-import { forceCrewRole } from './shipManeuver';
+import { forceCrewRole, manoeuvreSansTest } from './shipManeuver';
 import {
   deDEtape,
   poserLeDeDEtape,
@@ -964,7 +965,7 @@ export function refusDAnnulerLAttaque(pa: PendingAttack): RaisonDuRefus | null {
 }
 
 /** Ce que teste le Test Étendu `p` : sa Compétence, sinon sa Caractéristique. LDB 12 l.42 */
-const testeDuTestEtendu = (p: PendingExtendedTest): TestDesigne => designeGaranti({ skill: p.skill, characteristic: p.characteristic }, p.actorId);
+export const testeDuTestEtendu = (p: PendingExtendedTest): TestDesigne => designeGaranti({ skill: p.skill, characteristic: p.characteristic }, p.actorId);
 
 /** Ligne du Test `test` que nomme une fiche (`testDeRegle`), sur l'acteur vivant : lue par le résolveur et par la
  *  fenêtre de la Course, de l'Approche, de la Chute, de la Fuite et de la Corruption. */
@@ -1022,6 +1023,8 @@ export const FLOWS = paresseux({
       floorSL: (p) => plancherOpposeForce(p.result?.defenderDetail?.sl ?? 0, false)
         - sommeDesModificateursDR(p.result?.attackerDetail?.modsDR),
       teste: (s, p, actor) => { const t = actorIn(s, p.targetId); return actor && t ? testeDeLAttaque(s, p, actor, t) : undefined; },
+      contexte: (s, p) => { const t = actorIn(s, p.targetId); return t && p.weapon && relanceContre(t, p.weapon.type) ? { relanceOfferte: { apres: 'echec' } } : {}; },
+      jetRelance: 'attaque',
       auChoix: (s, p) => {
         const [attaquant, cible, cat] = [porteurParId(s, p.attackerId), actorIn(s, p.targetId), catalogueDu(s)];
         if (!attaquant || !cible || !p.weapon) return false;
@@ -1178,6 +1181,7 @@ export const FLOWS = paresseux({
       // mutuelle (#1000 : `opposedForcingCancelled`), le dé CHOISI restant posé.
       floorSL: (p) => plancherOpposeForce(p.atk.sl + sommeDesDRComptes(p.atk, p.atkCompo?.modsDR), opposedForcingCancelled(p)),
       teste: (s, p, actor) => actor && testeDeLaDefense(actor, p, catalogueDu(s)),
+      contexte: () => ({ enDefense: true }),
     },
     resolve: (s, p, actor, get, forced) => {
       const attacker = porteurParId(s, p.attackerId);
@@ -1306,6 +1310,7 @@ export const FLOWS = paresseux({
       },
       composeSonDR: true,
       contexte: (s, p, actor) => { const spell = sortDuJet(s, p); return actor && spell ? testDuLancement(actor, spell, catalogueDu(s)) : {}; },
+      jetRelance: 'incantation',
     },
     resolve: (s, p, actor, _get, forced) => {
       const target = actorIn(s, p.targetId);
@@ -1845,7 +1850,7 @@ export const FLOWS = paresseux({
    *  (Chance/+1 DR/Pacte/Résilience sur SON jet) ; marin PNJ = témoin (auto-roulé à l'ouverture). La SOMME des DR
    *  (essentiel ×2) + Moral nourrit la Progression — calculée à la confirmation (`jetValider('manoeuvreDuNavire')`). Forced
    *  (Résilience) = DR max du contributeur. Patron `forceDoor`. */
-  manoeuvreDuNavire: () => makeRollFlow<PendingShipManeuver, ShipManeuverParticipant>(crewRoleFlowSpec('pendingShipManeuver')),
+  manoeuvreDuNavire: () => makeRollFlow<PendingShipManeuver, ShipManeuverParticipant>({ ...crewRoleFlowSpec('pendingShipManeuver'), sansJet: (_p, s) => manoeuvreSansTest(s) }),
 
   /** TIR DE BATTERIE = Test d'équipage des Artilleurs (MDG 14 l.128) — JUMEAU de `shipManeuver` (mêmes
    *  `rollCrewRole`/`forceCrewRole`) ; le total (`maneuverCrewTotal`) = DR PARTAGÉ de la volée, appliqué par

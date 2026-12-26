@@ -11,8 +11,7 @@ import { z } from 'zod';
 import { aireOrientee, contourSeCroise } from '../../../geometry/contour';
 import { listeCle, ouvrirPortees } from './collection-cle';
 import { pointDuReleveSchema } from './bati';
-import { variante } from './mecanique';
-import { nommerChamps } from './meta';
+import { nommerChamps, variante } from './meta';
 import { ref, refs, type PorteeLocale } from './ref';
 import { enumNomme } from './valeurs';
 

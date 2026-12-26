@@ -236,13 +236,13 @@ describe('ce que donne chaque Don', () => {
       jouerLEtape(99, 'oui');
       expect(brises()).toEqual([]);
     });
-    it('crié par un ennemi qui paie sa Chance, il ouvre le Test de chaque héros à portée', () => {
+    it('crié par un ennemi qui paie sa Chance, il ouvre le Test de chaque héros à portée, l’un après l’autre', () => {
       dresser([]);
       const F = de('F', 'heros', 6, 6);
       F.engagedWith = ['E']; E.engagedWith = ['H', 'F']; E.fortune = 1;
       banc.setState({ party: [H, F], battle: { ...g().battle!, combatants: [H, E, F], order: ['H', 'E', 'F'], baseOrder: ['H', 'E', 'F'] } });
       jouerLaManoeuvre(g, banc.setState, PASSE, reluDans(g, E), { def: entreeDe('maneuvers', 'cri-de-guerre-de-khaine', cat())!, indice: 0 }, null, 0, reluDans(g, E));
-      expect([reluDans(g, E).fortune, g().pendingCascade!.participants.map((s) => s.kind)]).toEqual([0, ['psychologieDeCombat', 'psychologieDeCombat']]);
+      expect([reluDans(g, E).fortune, g().pendingCascade!.participants.map((s) => s.kind)]).toEqual([0, ['psychologieDeCombat']]);
       finir(99);
       expect([brises().sort(), psy('H'), psy('F')]).toEqual([['F', 'H'], [['peur', 'E']], [['peur', 'E']]]);
     });

@@ -14,6 +14,7 @@ import { effectiveTalents } from '../engine/talentsPossedes';
 import type { Combatant, ItemInstance } from '../engine/types';
 import { castCommitZone, effectiveSpellOf } from './combatFlow';
 import { fenetreDIncantation } from './fenetreDIncantation';
+import { runCombatHooks } from './combatHooks';
 import {
   auCombat,
   capacite,
@@ -104,16 +105,18 @@ describe('Chaque prise joue la clause', () => {
     expect([avec(0, {}), avec(0, {}, 'sans-trace'), avec(0, marcheur), avec(2, marcheur), avec(4, marcheur), avec(2, marcheur, 'sans-trace')]).toEqual([[1, false], [1, true], [2, false], [3, false], [4, false], [3, true]]);
   });
 
-  it('Horreurs noires : Peur 1 à qui s’y trouve, l’indice du palier pris', () => {
+  it('Horreurs noires : Peur 1 à qui la voit, l’indice du palier pris', () => {
     const peur = (option: number) => {
       const { banc, qui } = auCombat({ id: 'c', x: 6 }, { id: 'loin', x: 12 });
       jeter({ banc, qui }, 'horreurs-noires', 'c');
       if (option) banc.getState().jetRegler('incantation', 'surincantationOption', option);
       expect(banc.getState().pendingCast?.overcast?.option ?? 0).toBe(option);
       castCommitZone(banc.getState, banc.setState, { x: 6, y: 4 });
+      expect(['c', 'loin'].flatMap((id) => qui(id).psychState ?? [])).toEqual([]);
+      runCombatHooks('onRoundEnd', { get: banc.getState, set: banc.setState, battle: banc.getState().battle!, sink: () => {} });
       return ['c', 'loin'].map((id) => qui(id).psychState?.map((p) => [p.type, p.indice]) ?? []);
     };
-    expect([peur(0), peur(2), peur(6)]).toEqual([[[['peur', 1]], []], [[['peur', 2]], []], [[['peur', 4]], []]]);
+    expect([peur(0), peur(2), peur(6)]).toEqual([1, 2, 4].map((indice) => [[['peur', indice]], [['peur', indice]]]));
   });
 
   it('Amarante : les trois Résistances, un niveau de plus par prise à celles qu’il avait', () => {

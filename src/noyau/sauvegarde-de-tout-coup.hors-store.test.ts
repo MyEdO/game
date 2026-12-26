@@ -301,7 +301,7 @@ describe('un coup mortel dans la file du Destin, son porteur sans Point (LDB 17 
 
 describe('le Martyr d’une touche sans jet propre (LDB 43 l.107)', () => {
   it('le journal dit le coup et qui en a souffert', () => {
-    const b = exploser({ activeEffects: [{ label: 'Martyr', bonus: 0, duration: { scale: 'permanent' }, martyrGuard: 'cible' }] as unknown as Combatant['activeEffects'] });
+    const b = exploser({ activeEffects: [{ label: 'Martyr', bonus: 0, duration: { scale: 'permanent' }, martyrGuard: { pretre: 'cible', ajoutAuBE: { bonusOf: 'endurance' } } }] as unknown as Combatant['activeEffects'] });
     drainer(b);
     expect([perdues(b, 'v'), perdues(b, 'cible') > 0]).toEqual([0, true]);
     const coups = [...journal(b), ...b.getState().journal].filter((e) => e.sorte === 'coup');
@@ -537,7 +537,7 @@ describe('le premier coup amorti vaut contre un Projectile magique (LSS 42 l.65 
       const nav = spawnEnemy({ vehicule: 'cogue' }, 'nav', { x: 9, y: 5 }, sourceDeLaGraine);
       nav.crewIds = ['marin'];
       const b = monter([att, nav, amorti ? amortir(marin) : marin]);
-      const coup: CoupDeTouche = { mode: 'projectile', touche: { casterId: 'att', de: 'att', targetId: 'nav', spell: TRAIT_MAGIQUE, mres: evaluateMissile(att, nav, TRAIT_MAGIQUE, INCANTATION, undefined, 0, CAT), zoneTalentMod: 0, critWound: false, overcastDamageSteps: 0, overcastDurationSteps: 0, drDOption: 0 } };
+      const coup: CoupDeTouche = { mode: 'projectile', touche: { casterId: 'att', de: 'att', targetId: 'nav', spell: TRAIT_MAGIQUE, mres: evaluateMissile(att, nav, TRAIT_MAGIQUE, INCANTATION, undefined, 0, CAT), margeSurLeNi: 0, zoneTalentMod: 0, critWound: false, overcastDamageSteps: 0, overcastDurationSteps: 0, drDOption: 0 } };
       subirLesCritiques(b, { coqueId: 'nav', auteurId: 'att', file: ['aTirer'], coup: { ctx: { attackerId: 'att', attackerKind: 'ennemi', weapon: 'Trait', coup }, lieu: 'corps', origine: 'coup-critique' } }, { localisation: 5 });
       drainer(b);
       return perdues(b, 'marin');
@@ -567,7 +567,7 @@ describe('le marin atteint à travers la coque a sa propre sauvegarde (MDG 13 l.
     mêlée: (att, nav) => ({ mode: 'melee', weapon: HACHE, res: toucheAuJetPose(att, nav, HACHE, jet, 2, { deFace: false }, false) }),
     projectile: (att, nav) => {
       const mres = evaluateMissile(att, nav, TRAIT_MAGIQUE, INCANTATION, undefined, 0, CAT);
-      return { mode: 'projectile', touche: { casterId: att.id, de: att.id, targetId: nav.id, spell: TRAIT_MAGIQUE, mres, zoneTalentMod: 0, critWound: false, overcastDamageSteps: 0, overcastDurationSteps: 0, drDOption: 0, ...DEJA } };
+      return { mode: 'projectile', touche: { casterId: att.id, de: att.id, targetId: nav.id, spell: TRAIT_MAGIQUE, mres, margeSurLeNi: 0, zoneTalentMod: 0, critWound: false, overcastDamageSteps: 0, overcastDurationSteps: 0, drDOption: 0, ...DEJA } };
     },
   };
   it.each(Object.keys(coups).flatMap((nom) => [[nom, 'sauve', 8, false], [nom, 'rate', 7, true]] as const))('%s, le marin %s', (nom, _issue, de, touche) => {
