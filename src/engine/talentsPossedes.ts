@@ -9,7 +9,13 @@ import type { TraitInstance } from './statEntry';
 import { diseasePassiveOps } from './passifsDeMaladie';
 import { talentsDesObjetsPortes, type PassifsDObjet } from './passifsDObjet';
 import { memoParIdentite } from '../lib/memoParIdentite';
-import { acquisSuspendus, sourceSuspended, effetsAgissants, parLancement } from './suspension';
+import {
+  sourceSuspended,
+  effetsAgissants,
+  parLancement,
+  passifsRecus,
+  acquisSuspendus,
+} from './suspension';
 import type { SujetDuJet, TestVise } from '../data/schemas/grammaire/mecanique';
 import type { Condition } from './flowCore';
 import type { MenaceId } from './menace';
@@ -28,7 +34,7 @@ import type {
 } from './types';
 
 /** Le Test que juge la ligne « Tests » d'un Talent. LDB 10 l.19 ; CRB 021 l.105, l.612 */
-export type SujetDeLaLigneTests = SujetDuJet & { contexte?: ContexteDeTest; menace?: MenaceId };
+export type SujetDeLaLigneTests = SujetDuJet & { valeur?: number; contexte?: ContexteDeTest; menace?: MenaceId };
 
 /** Le Maxi numérique ou par spécialisation de chaque Talent qui en a un, par id ; un Maxi lu d'un Bonus ou d'un Domaine
  *  borne l'achat (`refusDeLaPrise`). CRB 021 l.5, l.13 */
@@ -132,7 +138,7 @@ function effectGrantedTalents(c: Pick<PorteurDeTalents, 'activeEffects'>): Octro
 
 /** Talents EFFECTIFS d'un combattant : `c.talents` (structurel) + ceux OCTROYÉS par un Trait porté ou
  *  un objet porté ou tenu (`talentsOctroyes`, MDG 07 l.250 ; ADE II 04 l.228) + ceux
- *  octroyés par un effet ACTIF (`effectGrantedTalents`) + ceux d'une aura reçue (`passifsProjetes`, ADE3 71 l.15) + ceux qu'un
+ *  octroyés par un effet ACTIF (`effectGrantedTalents`) + ceux d'une aura reçue ou tenus sous Condition (`passifsProjetes`, ADE3 71 l.15) + ceux qu'un
  *  Talent acquis octroie (`octroisDesTalents`), MOINS ceux qu'un effet actif SUSPEND (op
  *  `suppressTalents`, source `talents` suspendue : `sourceSuspended`, LDB 40 l.80, l.82) ou qu'un symptôme déclaré ou
  *  un objet porté suspend (`suppressTalents` passif, CRB 039 l.187 ; ZI 13 l.908) —
@@ -158,7 +164,7 @@ export function effectiveTalents<T extends Pick<TalentInstance, 'talentId' | 'sp
   const desTalents = octroisDesTalents(cat);
   const octrois = [
     ...talentsOctroyes(c, cat, desObjets), ...effectGrantedTalents(c),
-    ...(c.passifsProjetes ?? []).flatMap(({ op }) => octroisDesOps([op])),
+    ...passifsRecus(c).flatMap(({ op }) => octroisDesOps([op])),
     ...own.filter((t) => desTalents.has(t.talentId) && !suspendu(t.talentId)).flatMap((t) => desTalents.get(t.talentId)!),
   ];
   const plus = octrois.filter((o) => o.enPlus), simples = octrois.filter((o) => !o.enPlus), enSus: Octroi[] = [];
@@ -236,7 +242,7 @@ export function niveauxAuDR(c: Combatant, q: SujetDeLaLigneTests, whenHolds: Jug
   const parNiveau = drParNiveauDeTalent(cat);
   const acquis = (t: TalentInstance): boolean => (c.talents ?? []).some((a) => a.talentId === t.talentId && memeSpecialisation(a.spec, t.spec));
   const octroyeParUneAura = (t: TalentInstance): boolean =>
-    !!c.passifsProjetes?.some(({ op }) => op.op === 'grantTalent' && op.talent.id === t.talentId && memeSpecialisation(op.talent.spec, t.spec));
+    passifsRecus(c).some(({ op }) => op.op === 'grantTalent' && op.talent.id === t.talentId && memeSpecialisation(op.talent.spec, t.spec));
   return effectiveTalents(c, cat).flatMap((t) => {
     const drDuNiveau = Math.max(0, ...(entreeDe('talents', t.talentId, cat)?.test?.matches ?? [])
       .filter((m) => (!m.donne || m.donne === 'drParNiveau') && matchApplies(m, c, t, q, whenHolds, cat))

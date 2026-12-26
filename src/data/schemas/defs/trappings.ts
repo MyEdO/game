@@ -23,7 +23,7 @@ import {
   entrainementDeProtheseSchema,
   issueDUsureSchema,
   itemCapabilitiesSchema,
-  matiereDArmureSchema,
+  matiereDObjetSchema,
   moneySchema,
   OBJETS_DU_PROJET,
   reachSchema,
@@ -299,7 +299,7 @@ const doc = document(
     /** LDB 47 */
     organicProjectile: z.boolean().optional(),
     /** LDB 48 l.134 ; LRCC 23 l.245 ; AA 08 l.120, l.128, l.153, l.228, l.234, l.268, l.351 */
-    matiere: matiereDArmureSchema.optional(),
+    matiere: matiereDObjetSchema.optional(),
     /** LRCC 21 l.51 ; LRCC 21 l.97-105 ; #4202 */
     effects: effetsDObjetPorte.optional(),
     /** ZI 13 l.199 */
@@ -373,6 +373,8 @@ const doc = document(
     licenceDeGuilde: z.literal(true).optional(),
     /** ADE II 04 l.34-36 */
     artefact: ref('artefact').optional(),
+    /** Le Domaine dont l'objet tire son énergie (`contrecoup.etranger`). TT 11 l.114-120 */
+    energie: ref('domain').optional(),
     /** HEPG 45 l.169 */
     ingredientDArtefact: z.number().int().positive().optional(),
     /** LDB 63 l.95-103 ; #4208 */
@@ -441,8 +443,8 @@ const doc = document(
       hint: 'Approximation maison : le projectile est organique (arrêté par le Bouclier anti-flèches)',
     },
     matiere: {
-      label: 'Matière de l’arme (maison)',
-      hint: 'Approximation maison, sauf là où la description de l’arme la donne : matière de l’arme qui frappe — vide : non métallique',
+      label: 'Matière (maison)',
+      hint: 'Approximation maison, sauf là où la description de l’objet la donne : ce dont il est fait — vide : non métallique',
     },
     effects: { label: 'Effets déclenchés', hint: 'Effets déclenchés tant que l’objet est porté ou tenu' },
     passifDArme: { label: 'Effets passifs de l’arme', hint: 'Effets continus de l’arme elle-même lors de ses attaques, distincts de ceux du porteur' },
@@ -519,6 +521,7 @@ const doc = document(
       label: 'Licence de Guilde identifiée',
       hint: 'Licence dont la Guilde émettrice est identifiée',
     },
+    energie: { label: 'Domaine de son énergie', hint: 'Ce que risque qui la manie sans être des siens' },
     artefact: { label: 'Genre d’artefact magique', inverseCodex: true, hint: 'Présent : l’objet est magique de naissance, de ce genre' },
     ingredientDArtefact: { label: 'Ingrédient d’artefact', hint: 'Les crans dont une unité allège le Savoir (Magie) d’une séance d’artefact' },
     gatedByRule: { label: 'Règle optionnelle requise', hint: 'Présente : l’objet n’est en vente que si cette règle optionnelle est active' },

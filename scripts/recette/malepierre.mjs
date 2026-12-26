@@ -36,9 +36,13 @@ const LANCER = `${JOUEUR} [data-geste="commencer"]`
 const SCENE = `${JOUEUR} .grande-scene:not([hidden])`
 const ORDRES = `${SCENE} .gs-lieu [data-ouvrir="carte"]:visible`
 const TOUR = `${JOUEUR} .carte-du-tour [data-tour]:enabled:visible`
-/** Mène la bande de `page`, de sa scène, à `quartier`, et finit sa semaine. */
+/** Mène la bande de `page`, de son camp ou de sa rue, à `quartier`, et finit sa semaine. */
 async function partir(page, quartier) {
-  await page.locator(`${SCENE} .gs-sortie[data-partir]`).filter({ hasText: quartier }).click()
+  const sorties = page.locator(`${SCENE} .gs-sortie[data-partir]`)
+  const vers = sorties.filter({ hasText: quartier })
+  await sorties.first().waitFor()
+  if (!await vers.count()) await sorties.click()
+  await vers.click()
   // La bande marche jusqu'à la sortie, puis la scène s'efface.
   await page.locator(ORDRES).waitFor({ state: 'hidden' })
 }
@@ -54,6 +58,9 @@ const PASSER = `${JOUEUR} .combat :is(.chrome-du-combat, .attente-du-tour) #fin 
 /** Les gestes qui mènent une fenêtre du groupe hors combat ; une bande croisée s'attaque. */
 const SUITE = [`${JOUEUR} .vue [data-jeu*='"attaquer"']:not(.armee):visible`, `${JOUEUR} .vue :is([data-zone], [data-place]) .plaque.armee:not(.carte)[data-jeu]:enabled:visible`,
   ...['jetValider', 'jetLancer', 'fenetreValider'].map((v) => `${JOUEUR} .vue [data-jeu*="${v}"]:enabled:visible`)].join(', ')
+
+/** Une carte du choix que la fenêtre du groupe laisse à trancher, quand rien d'autre ne la mène. */
+const CARTE = `${JOUEUR} .vue [data-place^="fenetre/carte-"] [data-jeu][aria-pressed="false"]:enabled:visible`
 
 /** La visite d'un site gagné, et ses gestes dans l'ordre : partir, fouiller, quitter, entrer. */
 const AU_LIEU = `${SCENE} .gs-lieu:has([data-touche="A"])`
@@ -158,7 +165,7 @@ async function repondre(page) {
     await jouerLaBataille(page)
     return true
   }
-  const gestes = [TOUT_RESOUDRE, SUITE, ...await page.locator(VISITE).count() ? GESTES_DE_LA_VISITE : []]
+  const gestes = [TOUT_RESOUDRE, SUITE, CARTE, ...await page.locator(VISITE).count() ? GESTES_DE_LA_VISITE : []]
   for (const geste of gestes) {
     const bouton = await page.locator(geste).first().elementHandle({ timeout: 100 }).catch(() => null)
     if (!bouton) continue
@@ -176,7 +183,7 @@ async function menerALaScene(page, rendu = `${ORDRES}, ${FINI}`) {
   const combat = `${JOUEUR} .combat:visible`
   let batailles = 0
   for (let n = 0; n < 300; n++) {
-    await page.locator(`${rendu}, ${SUITE}, ${VISITE}, ${combat}`).first().waitFor()
+    await page.locator(`${rendu}, ${SUITE}, ${CARTE}, ${VISITE}, ${combat}`).first().waitFor()
     if (!await page.locator(combat).count() && await page.locator(rendu).count()) return batailles
     if (await repondre(page)) batailles++
   }
@@ -209,9 +216,15 @@ async function reglerLaCadence(clic, cadence) {
   await clic('.vue [data-piece="fermer"]')
 }
 
+/** Quitte l'écran titre par son entrée `par` ; la partie s'ouvre sous le voile. */
+async function entrer(page, clic, par) {
+  await clic(`[data-piece="entrees"] [data-id="${par}"]`)
+  await page.locator('[data-piece="entrees"]').waitFor({ state: 'hidden' })
+}
+
 async function campagne(page, clic) {
   await reglerLaCadence(clic, 'auto')
-  await clic('[data-piece="entrees"] [data-id="jouer"]')
+  await entrer(page, clic, 'jouer')
   const ecus = page.locator(`${JOUEUR} .rang-des-ecus button`)
   await ecus.first().waitFor()
   assert.equal(await ecus.count(), 8, 'les huit factions')
@@ -230,14 +243,14 @@ async function campagne(page, clic) {
   await engagerJusqua(page, 2)
   assert.equal(await page.locator(LANCER).isDisabled(), true, 'deux membres ne partent pas')
   await page.reload()
-  await clic('[data-piece="entrees"] [data-id="continuer"]')
+  await entrer(page, clic, 'continuer')
   await page.locator(`${JOUEUR} .membre`).first().waitFor({ state: 'attached' })
   assert.equal(await page.locator(`${JOUEUR} .membre`).count(), 2, 'la fondation reprise')
   await engagerJusqua(page, 3)
   await toutTient(page, 'la bande de trois')
   await clic(`${LANCER}:enabled`)
   await page.reload()
-  await clic('[data-piece="entrees"] [data-id="continuer"]')
+  await entrer(page, clic, 'continuer')
   await partir(page, QUARTIER)
   assert.ok(await menerALaScene(page) > 0, `aucune bataille à ${QUARTIER}`)
 }
@@ -256,7 +269,7 @@ const chevauchements = (page) => page.evaluate(() => {
 /** Une bande de quinze puis de vingt membres dans sa scène : ni ses portraits, ni les gestes du lieu, ni les sorties ne se
  *  couvrent. MyEdO/game#7875 */
 async function frise(page, clic) {
-  await clic('[data-piece="entrees"] [data-id="jouer"]')
+  await entrer(page, clic, 'jouer')
   await clic(`${JOUEUR} [data-id="faction/${FACTION}"]`)
   await clic(`${JOUEUR} .fonder [data-id="choisir/${FACTION}"]`)
   await clic(`${JOUEUR} [data-id^="recruter/chef-pret/"]:enabled`)

@@ -4,6 +4,7 @@
  * semer un adversaire, en jeter un sur la route des siens, et s'épuiser. Les règles pures vivent chez
  * `engine/courseComplexe.ts`. AA 10 l.306-434 ; MyEdO/game#451
  */
+import { objetsAuMonde } from '../engine/capabilities';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { combatStakeRef, derivedStake, stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { dataLabel } from '../data/schemas/dataLabel';
@@ -13,7 +14,7 @@ import type { RoleDansLaPoursuite } from '../data/schemas/grammaire/valeurs';
 import { catalogueDu } from '../engine/catalogueDu';
 import { carryOverState, sortieDeRencontre } from '../engine/persistence';
 import { comparerEn4e } from '../engine/combat';
-import { COND, isConditionLocked, estTerrasse, resserrerLEtreinte, retirerLEtat } from '../engine/conditions';
+import { COND, conditionGating, isConditionLocked, estTerrasse, resserrerLEtreinte, retirerLEtat } from '../engine/conditions';
 import {
   avanceDeRuptureComplexe, avancerLesCoureurs, DR_DU_COUP_RECU, drDeProgression, environnementDe, epreuveDEpuisement, obstacleDevant, obstaclesPossibles,
   pointsDeDepart, pointsDeLaRangee, pointsParRound, rangeeDeProgression, type ObstaclePose, type PositionsDeCourse,
@@ -192,9 +193,13 @@ const prise = (c: Combatant, cat: Catalogue): Combatant['conditions'][number] | 
 const gene = (p: CourseEnPoints, { h, corps }: Coureur, cat: Catalogue): boolean =>
   p.etrier[h.id] !== undefined || [h, corps].some((c) => entraves(c, cat).length > 0);
 
-/** `c` ne peut plus reprendre la course : terrassé, ou entravé par un État qu'aucun geste ne lève. LDB 18 l.15 */
+/** `c` ne peut plus reprendre la course : terrassé, ou entravé par un État qu'aucun geste ne lève, ou par un effet qui le
+ *  prive d'Action ou de Mouvement (`conditionGating`, États écartés). LDB 18 l.15 ; AA 10 l.351-353 */
 const horsDeCourse = ({ h, corps }: Coureur, cat: Catalogue): boolean =>
-  [h, corps].some((c) => estTerrasse(c, cat) || entraves(c, cat).some((e) => isConditionLocked(e, c, cat)));
+  [h, corps].some((c) => {
+    const { noAction, movement } = conditionGating(c, cat, () => true);
+    return estTerrasse(c, cat) || noAction || movement === 'crawl' || movement === 'none' || entraves(c, cat).some((e) => isConditionLocked(e, c, cat));
+  });
 
 const libre = (p: CourseEnPoints, c: Coureur, cat: Catalogue): boolean => !horsDeCourse(c, cat) && !gene(p, c, cat);
 
@@ -451,7 +456,7 @@ function etapesDuRattrapage(get: Get, p: CourseEnPoints): (BuiltCascadeStep | un
 
 /** Les objets de `h` dont la règle fait un Obstacle. AA 10 l.367-370 */
 const objetsALacher = (s: JeuLu, h: Combatant): ItemInstance[] =>
-  (h.items ?? []).filter((i) => i.trappingId !== undefined && regleLue(s).obstacles.some((o) => o.objets?.some((id) => id === i.trappingId)));
+  objetsAuMonde(h).filter((i) => i.trappingId !== undefined && regleLue(s).obstacles.some((o) => o.objets?.some((id) => id === i.trappingId)));
 
 /** La Difficulté de trouver sur place de quoi faire un Obstacle, `undefined` où c'est impossible. AA 10 l.367-374 */
 const trouverUnObstacle = (s: JeuLu, p: CourseEnPoints): Difficulty | undefined => environnementDe(regleLue(s), milieux(s, p), catalogueDu(s)).trouver;

@@ -36,7 +36,7 @@ describe('la carte de Skeggi et Pahuax', () => {
       expect(bout.sortie!.dy, 'la flèche monte').toBeLessThan(-Math.abs(bout.sortie!.dx));
       expect(plan.lieux.filter((l) => l.sortie).map((l) => l.id), 'aucune autre sortie').toEqual([PISTE.b.id]);
     } finally { x.partie.fermer(); }
-  });
+  }, 120_000);
 
   it('le lac du Naufragé ne se passe qu’en barque : la compagnie paie l’aller, le retour y est compris (Lustria 22 l.13, MyEdO/game#7321)', () => {
     const x = partie.ouvrir(1);

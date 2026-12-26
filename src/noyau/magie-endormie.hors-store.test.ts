@@ -10,7 +10,7 @@ import { deDeLaPartie, desDuTest, desEnSuite } from '../engine/dice.testkit';
 import { compareEquip } from '../engine/equipCompare';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { itemFromTrappingById, recomputeLoadout, weaponWithAmmo } from '../engine/items';
-import { incomingDamageNullified } from '../engine/ops';
+import { incomingDamageNullified } from '../engine/mitigation';
 import { estMagique, qualiteSuperflue } from '../engine/qualities/dispatch';
 import { effectiveTalents } from '../engine/talentEffects';
 import type { Combatant, ItemInstance, QualityInstance } from '../engine/types';

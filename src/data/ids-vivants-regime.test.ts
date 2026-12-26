@@ -7,15 +7,14 @@ import { idDeFixture } from './idDeFixture.testkit';
 import { idsDeLEspaceSous, refusDeSpec, specAuCatalogue } from './schemas/catalogue/ids';
 import { entreeOuverte } from './schemas/catalogue/marqueurs';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
-import { lecturesDuProcessus, poserRegimeVivant } from './lecturesDuProcessus';
 import { parserSousCatalogue } from './schemas/catalogue/references';
 import { sceneEntitySchema } from './schemas/defs-scenes/scene';
 
 /**
- * RÉGIME VIVANT DES IDS (#1897, #1463) — tout espace de noms d'un fichier qui porte une clé de
+ * IDS SUR LES RACINES VIVANTES (#1897, #1463) — tout espace de noms d'un fichier qui porte une clé de
  * dataset se lit sur la RACINE VIVANTE de ce fichier (`RACINES_VIVANTES`, `data/overrides.ts`), qu'il
  * ait une route d'édition au Codex ou non (`props.json` est `edit: none` : aucun écran ne l'écrit),
- * niché ou non. Chaque cas LIT d'abord (le mémo de `data/overrides.ts` se remplit), ÉCRIT au seam, puis
+ * niché ou non. Chaque cas LIT d'abord (le catalogue du processus se compose), ÉCRIT au seam, puis
  * relit : un mémo qui ignorerait la version servirait l'ancien monde.
  */
 
@@ -34,7 +33,7 @@ afterEach(() => {
 
 const entite = (ref: string, facing?: string) => ({ id: 'p-1', kind: 'prop', decor: { id: ref }, pos: { x: 1, y: 1 }, ...(facing ? { facing } : {}) });
 
-describe('régime vivant — `props.json` sans route d’édition', () => {
+describe('racine vivante — `props.json` sans route d’édition', () => {
   it('un décor posé par `setDataset` est accepté par `idDe(\'prop\')` et par le schéma d’entité', () => {
     const base = props.find((p) => p.id === 'tonneau')!;
     const noeud = idDe('prop');
@@ -56,7 +55,7 @@ describe('régime vivant — `props.json` sans route d’édition', () => {
   });
 });
 
-describe('régime vivant — l’admission d’une spécialisation suit l’ENTRÉE éditée au Codex, sans `npm run gen`', () => {
+describe('racine vivante — l’admission d’une spécialisation suit l’ENTRÉE éditée au Codex, sans `npm run gen`', () => {
   const ouverte = skills.find((s) => s.specsOpen === true && !!s.specs?.length)!;
   const fermee = skills.find((s) => !s.specsOpen && !s.specsSource && !!s.specs?.length)!;
 
@@ -90,14 +89,14 @@ describe('régime vivant — l’admission d’une spécialisation suit l’ENTR
 describe('catalogue du processus — un Trait édité au seam se juge aussitôt sous `catalogueDuProcessus()` (#5070, G1)', () => {
   const ouvert = traits.find((t) => t.specsOpen === true && !!t.specsSource)!;
 
-  it('décocher « Spécialisation ouverte » d’un Trait FERME l’entrée : `entreeOuverte`, le `refusDeSpec` de `lecturesDuProcessus()` et le parse sous `catalogueDuProcessus()` changent aussitôt', () => {
+  it('décocher « Spécialisation ouverte » d’un Trait FERME l’entrée : `entreeOuverte`, `refusDeSpec` et le parse sous `catalogueDuProcessus()` changent aussitôt', () => {
     const libre = { id: ouvert.id, spec: 'texte-libre' };
     expect(entreeOuverte('trait', ouvert.id, catalogueDuProcessus())).toBe(true);
-    expect(lecturesDuProcessus().refusDeSpec('trait', ouvert.id, 'texte-libre')).toBeNull();
+    expect(refusDeSpec('trait', ouvert.id, 'texte-libre', catalogueDuProcessus())).toBeNull();
     expect(parserSousCatalogue(refOuSpec('trait'), libre, catalogueDuProcessus()).success).toBe(true);
     setDataset('traits', TRAITS_LIVRES.map((t) => (t.id === ouvert.id ? { ...t, specsOpen: false } : t)));
     expect(entreeOuverte('trait', ouvert.id, catalogueDuProcessus())).toBe(false);
-    expect(lecturesDuProcessus().refusDeSpec('trait', ouvert.id, 'texte-libre'), 'lu sous le catalogue du processus recomposé').toBe('horsCatalogue');
+    expect(refusDeSpec('trait', ouvert.id, 'texte-libre', catalogueDuProcessus()), 'lu sous le catalogue du processus recomposé').toBe('horsCatalogue');
     expect(parserSousCatalogue(refOuSpec('trait'), libre, catalogueDuProcessus()).success, 'sous le catalogue du processus recomposé').toBe(false);
   });
 
@@ -109,7 +108,7 @@ describe('catalogue du processus — un Trait édité au seam se juge aussitôt 
   });
 });
 
-describe('régime vivant — un arbre posé à deux éléments de même clé se lit au premier, sans lever', () => {
+describe('racine vivante — un arbre posé à deux éléments de même clé se lit au premier, sans lever', () => {
   it('`[art].specs` d’une compétence en double : l’espace et l’admission lisent la première', () => {
     const art = skills.find((s) => s.id === 'art')!;
     const specs = [...idsDeLEspaceSous('skills.json#[art].specs', catalogueDuProcessus())!];
@@ -120,7 +119,7 @@ describe('régime vivant — un arbre posé à deux éléments de même clé se 
   });
 });
 
-describe('régime vivant — un espace NICHÉ se lit sur la racine vivante de son fichier (#1463)', () => {
+describe('racine vivante — un espace NICHÉ se lit sur la racine vivante de son fichier (#1463)', () => {
   it('une clé posée dans `sizes.json#cranCRB` par `setObjectDataset` entre aussitôt dans l’espace et au catalogue d’une entrée à `specsSource: sizes`', () => {
     const porteur = traits.find((t) => t.specsSource === 'sizes')!.id;
     expect(idsDeLEspaceSous('sizes.json#cranCRB', catalogueDuProcessus())?.has('colossale')).toBe(false);
@@ -128,20 +127,5 @@ describe('régime vivant — un espace NICHÉ se lit sur la racine vivante de so
     setObjectDataset('sizes', { ...structuredClone(TAILLES_LIVREES), cranCRB: Object.assign(structuredClone(TAILLES_LIVREES.cranCRB), { colossale: 5 }) });
     expect(idsDeLEspaceSous('sizes.json#cranCRB', catalogueDuProcessus())?.has('colossale')).toBe(true);
     expect(specAuCatalogue('trait', porteur, 'colossale', catalogueDuProcessus())).toBe(true);
-  });
-});
-
-describe('régime vivant — reposé par un test', () => {
-  it('un régime posé se lit aussitôt par `lecturesDuProcessus()`, et le régime reposé reprend la main', () => {
-    const lu = () => lecturesDuProcessus().idsDe('etat').has('etat-synthetique');
-    expect(lu()).toBe(false);
-    const vrai = poserRegimeVivant(undefined)!;
-    poserRegimeVivant((cle) => (cle === 'etats.json' ? new Set([...vrai(cle)!, 'etat-synthetique']) : vrai(cle)));
-    try {
-      expect(lu()).toBe(true);
-    } finally {
-      poserRegimeVivant(vrai);
-    }
-    expect(lu()).toBe(false);
   });
 });

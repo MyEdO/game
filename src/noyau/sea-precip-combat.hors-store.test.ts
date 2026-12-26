@@ -2,18 +2,16 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { previewAttack } from './combatFlow';
-import { crewRoleTestMods, resolveCrewTestByRoles, rollCrewRole } from '../engine/crewMorale';
+import { crewRoleTestMods } from '../engine/crewMorale';
 import { createHero } from '../engine/character';
 import { testScene } from '../scenes/test-fixture';
 import { findCrewRoleById } from '../data';
 import { RULE_REF } from '../engine/ruleRefs';
 import { lignesDe } from '../engine/modLine.testkit';
 import type { Combatant, ModLine, Weapon } from '../engine/types';
-import type { RNG } from '../engine/dice';
 import type { TravelPlan } from './travelFlow';
 import { propulsionsDuNavire } from '../engine/shipBuild';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { desEnSuite } from '../engine/dice.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -35,7 +33,6 @@ const seaPlan = (): TravelPlan => ({
 
 const meteo = (mods: ModLine[]): number[] => lignesDe(mods, RULE_REF['meteo-maritime']).map((m) => m.value);
 const meteoApercu = (H: Combatant, E: Combatant): number[] => { const p = previewAttack(banc.getState, H, E); return meteo([...p.mods, ...(p.difficultyParts ?? [])]); };
-const seq = (values: number[]): RNG => desEnSuite(values);
 
 describe('Précipitations Très abondantes au combat ouvert pendant un voyage en mer (MDG 13 l.185)', () => {
   beforeEach(() => { banc.setState({ battle: null, travelPlan: null }); });
@@ -87,13 +84,10 @@ describe('Précipitations Très abondantes au combat ouvert pendant un voyage en
     expect(meteoApercu(H, E)).toEqual([-10]);
   });
 
-  it('Test d’équipage de combat : la cible porte la ligne, et le résolveur headless joue la même cible que le joueur', () => {
+  it('Test d’équipage de combat : la cible porte la ligne', () => {
     const { H } = ouvreLeCombat();
     tireur(H, PISTOLET, 'poudre-noire');
     const role = findCrewRoleById('artilleur')!;
     expect(meteo(crewRoleTestMods(H, role, NAVIGATION))).toEqual([-30]);
-    const joueur = rollCrewRole(H, 'artilleur', NAVIGATION, seq([45]))!.result;
-    const headless = resolveCrewTestByRoles([{ crew: H, roleId: 'artilleur' }], 'batterie', 'intermediaire', NAVIGATION, seq([45]));
-    expect(headless.contributions[0].sl).toBe(joueur.sl);
   });
 });

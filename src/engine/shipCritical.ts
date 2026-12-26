@@ -127,8 +127,10 @@ export function opsDuCritiqueDeNavire(cle: string, cat: Catalogue = catalogueDuP
   return estRafistole(cle) ? [] : entreeDuCritiqueDeNavire(cle, cat).entree.ops ?? [];
 }
 
-/** MDG 13 l.655-699 */
+/** Porte sur `cible` les États navals et les effets actifs de `source`, l'autre copie de la même coque (rencontre, trajet).
+ *  MDG 13 l.655-699 ; LDB 46 l.119 */
 export function synchroniserLesEtatsNavals(cible: Combatant, source: Combatant, cat: Catalogue = catalogueDuProcessus()): void {
+  cible.activeEffects = structuredClone(source.activeEffects);
   const idsNavals = idsDesEtatsDuLivre('mer-des-griffes', cat);
   if (!idsNavals?.size) return;
   const naval = (etat: ConditionInstance) => idsNavals.has(etat.id);
@@ -391,7 +393,7 @@ export function applyCrewHit(
  *  MDG 13 l.664-668 ; MDG 15 l.49-51 ; MSRC 07 l.72-94 */
 export function appliquerCritiqueDeNavire(
   hull: Combatant, crew: Combatant[], crit: ShipCriticalResolved, idNeuf: FabriqueDId, auteur: string | null,
-  { shrapnelHit, equipageEpargne, repliSansExpose, des, crochets, stationDe }: { stationDe?: (c: Combatant) => string | undefined; shrapnelHit?: GameOp[]; equipageEpargne?: boolean; repliSansExpose?: true; des?: DesDuCritique; crochets?: Pick<OpsCtx, 'onPerteHorsCoup'> } = {},
+  { shrapnelHit, equipageEpargne, repliSansExpose, des, crochets, stationDe }: { stationDe?: (c: Combatant) => string | undefined; shrapnelHit?: GameOp[]; equipageEpargne?: boolean; repliSansExpose?: true; des?: DesDuCritique; crochets?: Pick<OpsCtx, 'onPerteHorsCoup' | 'martyrDe'> } = {},
   cat: Catalogue = catalogueDuProcessus(),
 ): HullCriticalOutcome {
   const exposed = equipageEpargne ? [] : exposedCrew(crew);

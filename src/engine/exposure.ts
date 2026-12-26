@@ -16,7 +16,7 @@ import {
 import { COND, finDEffet, perteSansCritique, poserInconscientSiAbsent, poserLEtat, removeActiveEffects } from './conditions';
 import { fateSaveOrDie } from './fortune';
 import { bonusDe } from './characteristics';
-import { entreeDeFait, type Applique } from './faits';
+import { entreeDeFait, faitDeMartyr, type Applique } from './faits';
 import { campOf } from './relations';
 import { applyActiveEffect, type OpsCtx } from './ops';
 import { hasCapability, itemCapability } from './capabilities';
@@ -192,11 +192,12 @@ export function dropHeaviestPossession(c: Combatant, a: Applique, source: Source
 /**
  * Applique la `failures`-ième défaillance d'Exposition de genre `kind`, subie au Test de la minute `minuteDuTest`,
  * puis fixe l'échéance de toutes les pénalités d'Exposition de `c` (`fixerLEcheanceDExposition`). Mute `c` ;
- * renvoie le journal et les Blessures infligées, que `perdre` retire hors d'une chute sans Critique (`chuteSansCritique`), `jet` tenant le d10 qu'elle demande (`deDExposition`). LDB 18 l.330, l.334
+ * renvoie le journal et les Blessures infligées, que `perdre` retire hors d'une chute sans Critique (`chuteSansCritique`), `jet` tenant le d10 qu'elle demande (`deDExposition`) ;
+ * `martyr` les reçoit à la place de `c` (`OpsCtx.martyrDe`). LDB 18 l.330, l.334 ; LDB 43 l.107
  */
 export function applyExposureFailure(
   c: Combatant, failures: number, jet: number | null, kind: ExposureKind, minuteDuTest: number, cat: Catalogue, perdre: NonNullable<OpsCtx['onPerteHorsCoup']>,
-  minutesDejaEcoulees = 0,
+  minutesDejaEcoulees = 0, martyr: ReturnType<NonNullable<OpsCtx['martyrDe']>> = null,
 ): { log: EntreeDuJournal[]; wounds: number } {
   const log: EntreeDuJournal[] = [];
   const label = kind === 'froid' ? t('exp.labelFroid') : t('exp.labelChaleur');
@@ -221,13 +222,13 @@ export function applyExposureFailure(
     });
     log.push(penalite, ...pertes, ...extenue);
   } else {
-    wounds = degatsDePrivation(bonusDe(c, 'endurance', undefined, cat), garanti(jet, c.id, 'dé de l’Exposition')); // LDB 18 l.330, l.334
-    const consequences: Applique = [];
+    wounds = degatsDePrivation(bonusDe(martyr?.pretre ?? c, 'endurance', undefined, cat) + (martyr?.ajoutAuBE ?? 0), garanti(jet, c.id, 'dé de l’Exposition')); // LDB 18 l.330, l.334
+    const consequences: Applique = martyr ? [entreeDeFait(c, faitDeMartyr(c, martyr.pretre), { entite: source, libelle: label })] : [];
     const dues = blessuresDExposition(c, kind);
-    const perdues = (sansCritique ? perteSansCritique(cat) : perdre)(c, { blessures: wounds, lieu: 'corps', auteur: null, mitigation: { pa: 'ignores', be: 'deduit' }, source: { entite: source, libelle: label } }, consequences);
+    const perdues = (sansCritique ? perteSansCritique(cat) : perdre)(martyr?.pretre ?? c, { blessures: wounds, lieu: 'corps', auteur: null, mitigation: { pa: 'ignores', be: 'deduit' }, source: { entite: source, libelle: label } }, consequences);
     log.push(...consequences);
     if (c.dead) return { log, wounds };
-    releverBlessuresDExposition(c, kind, dues + perdues); // MSRC 04 l.213
+    releverBlessuresDExposition(c, kind, dues + (martyr ? 0 : perdues)); // MSRC 04 l.213
   }
   const chute = avant > 0 && c.wounds.current <= 0;
   let echeance: EntreeDuJournal | undefined;

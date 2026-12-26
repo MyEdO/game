@@ -41,6 +41,7 @@ import { garanti } from '../lib/garanti';
 import { bus, EVT } from './bus';
 import { t } from '../i18n';
 import { PASSE } from './laissezPasser.testkit';
+import { desDe } from '../engine/dice.testkit';
 
 /** Un Trait témoin : chaque déclencheur pose son État marqueur sur son porteur. */
 type TraitDeTest = NonNullable<LivreDeTest['traits.json']>[number];
@@ -87,7 +88,7 @@ const vivant = (c: Combatant) => g().battle!.combatants.find((x) => x.id === c.i
 /** H frappe E en mêlée par le vrai chemin du coup, sur les dés imposés. */
 const frappe = (H: Combatant, E: Combatant) => {
   const arme = H.weapons[0];
-  applyAttackResult(g, banc.setState, H, E, arme, resolveMelee(H, E, arme, battleRng(), {}, cat()), { suite: { passe: PASSE } });
+  applyAttackResult(g, banc.setState, H, E, arme, resolveMelee(H, E, arme, desDe(battleRng()), {}, cat()), { suite: { passe: PASSE } });
 };
 /** Après le balayage : `victime` hors de combat par `auteur`, qui la compte et réagit (`onKill`). */
 function expectHorsDeCombatPar(victime: Combatant, auteur: Combatant): void {
@@ -139,7 +140,7 @@ describe('#5347 — un chemin à auteur connu : `onSlain`, `onKill` et le fait',
     E.wounds = blessuresDeBase(40, 40, E);
     imposerLesD100(95, 11, 54, 95, 99, 99, 99);
     const arme = E.weapons[0];
-    applyAttackResult(g, banc.setState, E, H, arme, resolveMelee(E, H, arme, battleRng(), { defense: 'parade' }, cat()), { suite: { passe: PASSE } });
+    applyAttackResult(g, banc.setState, E, H, arme, resolveMelee(E, H, arme, desDe(battleRng()), { defense: 'parade' }, cat()), { suite: { passe: PASSE } });
     expectHorsDeCombatPar(E, H);
   });
 
@@ -177,7 +178,7 @@ describe('#5347 — les autres chemins à auteur connu', () => {
 
   it('la zone d’un sort (`prisesDuRound`) : l’auteur est son lanceur (`casterId`)', () => {
     const { H, E } = duel('ennemi');
-    const zone = { label: 'Zone', tiles: [E.pos!], rounds: 3, casterId: H.id, perRound: surLOccupant({ op: 'condition', id: { id: 'inconscient' } }) } as never;
+    const zone = { label: 'Zone', tiles: [E.pos!], duration: { scale: 'rounds', left: 3 }, casterId: H.id, perRound: surLOccupant({ op: 'condition', id: { id: 'inconscient' } }) } as never;
     passerUnRoundDansLesZones([zone], g().battle!.combatants, battleRng(), cat());
     expectHorsDeCombatPar(E, H);
   });
@@ -185,7 +186,7 @@ describe('#5347 — les autres chemins à auteur connu', () => {
   it('le dé de la zone d’un sort tombe à sa porte à la fin du Round, l’auteur reste son lanceur. LDB 48 l.252', () => {
     const { H, E } = duel('ennemi');
     E.wounds = blessuresDeBase(8, 8, E);
-    g().battle!.zones = [{ label: 'Zone', tiles: [E.pos!], rounds: 3, casterId: H.id, perRound: surLOccupant(
+    g().battle!.zones = [{ label: 'Zone', tiles: [E.pos!], duration: { scale: 'rounds', left: 3 }, casterId: H.id, perRound: surLOccupant(
       { op: 'wounds', amount: { dice: { n: 1, sides: 10, plus: 6 } }, ignoreTB: true, ignoreAP: true }, { op: 'condition', id: { id: 'en-flammes' } },
     ) }] as never;
     runCombatHooks('onRoundEnd', { get: g, set: banc.setState, battle: g().battle!, sink: () => {} } as never);
@@ -200,7 +201,7 @@ describe('#5347 — les autres chemins à auteur connu', () => {
     T.important = true;
     T.wounds.current = 1;
     poserLEtat(T, COND.hemorragique, 1, cat(), { auteur: null });
-    H.activeEffects = [{ label: 'Martyr', bonus: 0, duration: { scale: 'rounds', left: 4 }, martyrGuard: T.id }] as never;
+    H.activeEffects = [{ label: 'Martyr', bonus: 0, duration: { scale: 'rounds', left: 4 }, martyrGuard: { pretre: T.id, ajoutAuBE: { bonusOf: 'endurance' } } }] as never;
     imposerLesD100(23, 95, 99, 99, 99);
     frappe(E, H);
     expectHorsDeCombatPar(T, E);
@@ -282,7 +283,7 @@ describe('#5347 — les autres chemins à auteur connu', () => {
       H.important = true;
       imposerLesD100(11, 99, 54, 100, 99, 99, 99);
       const arme = E.weapons[0];
-      applyAttackResult(g, banc.setState, E, H, arme, resolveMelee(E, H, arme, battleRng(), {}, cat()), { suite: { passe: PASSE } });
+      applyAttackResult(g, banc.setState, E, H, arme, resolveMelee(E, H, arme, desDe(battleRng()), {}, cat()), { suite: { passe: PASSE } });
       draineCascade(g, 20);
       expect(g().pendingFateSave?.heroId).toBe(H.id);
       g().fenetreChoisir('destin', 'issue', issue);
@@ -335,7 +336,7 @@ describe('#5347 — une bascule, une émission', () => {
     poserLEtat(H, COND.hemorragique, 1, cat(), { auteur: null });
     imposerLesD100(11, 99, 54, 100, 99, 99, 99);
     const arme = E.weapons[0];
-    applyAttackResult(g, banc.setState, E, H, arme, resolveMelee(E, H, arme, battleRng(), {}, cat()), { suite: { passe: PASSE } });
+    applyAttackResult(g, banc.setState, E, H, arme, resolveMelee(E, H, arme, desDe(battleRng()), {}, cat()), { suite: { passe: PASSE } });
     draineCascade(g, 20);
     expect(g().pendingFateSave?.heroId).toBe(H.id);
     expect(hasCondition(vivant(H), COND.inconscient, cat()), 'le coup l’a mis hors de combat').toBe(true);

@@ -17,6 +17,9 @@ import { applyZoneCrossings } from './combatPlacement';
 import { attackPlan, previewAttack, firedWeapon, resolveAttack } from './combatFlow';
 import { distanceDeContact } from './monde/footprint';
 import { testScene } from '../scenes/test-fixture';
+import { jeterLeD100 } from './battleRng.testkit';
+import { surLOccupant, traverseeGardee } from './monde/zones.testkit';
+import type { GameOp } from '../engine/ops';
 import type { BattleZone } from './monde/zones';
 import { sourceDeLaGraine } from './rollSeam';
 
@@ -67,19 +70,19 @@ describe('portée de mêlée d’un cavalier = empreinte de la monture', () => {
   it('resolveAttack : un cavalier au contact PAR SA MONTURE résout l’attaque (≠ null → pas de cascade orpheline)', () => {
     const { hero, foe } = setup();
     // fromCharge=true (chemin de la charge montée) : sans le fix, dist cavalier 2 > Allonge 1 → null → soft-lock.
-    const r = resolveAttack(() => banc.getState(), hero, foe, firedWeapon(findTrappingById, banc.getState().scene, hero, foe, undefined, banc.getState().battle?.combatants), undefined, true);
+    const r = resolveAttack(() => banc.getState(), hero, foe, firedWeapon(findTrappingById, banc.getState().scene, hero, foe, undefined, banc.getState().battle?.combatants), jeterLeD100, undefined, true);
     expect(r).not.toBeNull();
     expect(r!.res).toBeTruthy();
   });
 });
 
 describe('traversée d’une zone par un couple monté = empreinte de la monture (LDB 14 l.179 ; LDB 48 l.286, l.749)', () => {
-  const onCross = [{ op: 'wounds' as const, amount: 5, ignoreTB: true, ignoreAP: true }];
+  const blesse: GameOp = { op: 'wounds', amount: 5, ignoreTB: true, ignoreAP: true };
   /** Le couple va de (11,9) à (12,9) ; seule la croupe de la monture passe par la rangée 10. */
   function traverser(rangee: number, zone: Partial<BattleZone>) {
     const { hero, mount } = setup();
     for (const c of [hero, mount]) c.wounds = blessuresDeBase(30, 30, c);
-    banc.getState().battle!.zones = [{ label: 'Mur de feu', tiles: [{ x: 13, y: rangee }], rounds: 3, source: { kind: 'sort', id: 'mur-de-feu' }, onCross, ...zone }];
+    banc.getState().battle!.zones = [{ label: 'Mur de feu', tiles: [{ x: 13, y: rangee }], duration: { scale: 'rounds', left: 3 }, source: { kind: 'sort', id: 'mur-de-feu' }, onCross: surLOccupant(blesse), ...zone }];
     applyZoneCrossings(banc.getState, banc.setState, hero, { x: 11, y: 9 }, [{ x: 12, y: 9 }]);
     return [hero, mount].map((c) => c.wounds.max - c.wounds.current);
   }
@@ -90,7 +93,7 @@ describe('traversée d’une zone par un couple monté = empreinte de la monture
 
   it('la zone à Test que seule la monture touche se teste pour chacun', () => {
     const testes = (rangee: number) => {
-      traverser(rangee, { crossTest: { characteristic: 'agilite', difficulty: 'difficile' } });
+      traverser(rangee, { onCross: traverseeGardee({ characteristic: 'agilite', difficulty: 'difficile' }, blesse) });
       const { battle, pendingCascade } = banc.getState();
       const etapes = pendingCascade?.participants.filter((e) => e.kind === 'testDeclenche').map((e) => e.actorId) ?? [];
       return [...etapes, ...battle!.log.filter((l) => l.entree.sorte === 'jet').map((l) => l.actorId)];

@@ -173,7 +173,7 @@ test('lancerTests : sous PARTIE, un fichier trop long refuse une suite verte en 
   writeFileSync(join(p.racine, 'node_modules/vitest/vitest.mjs'), "process.stdout.write(' ✓ moteur.test.ts (3 tests) 900000ms 245 MB heap used\\n')\n")
   assert.equal(await lancerTests({ ...p, argv: [] }), 1)
   const capture = readFileSync(join(p.racine, 'node_modules/.cache', `vitest-run-${process.pid}.txt`), 'utf8')
-  assert.match(capture, /^\[travail\] REFUS — moteur\.test\.ts : /m)
+  assert.ok(capture.split('\n').some((l) => l.startsWith('[travail] REFUS — moteur.test.ts : ')), capture)
 })
 
 test('lancerTests : une suite qu’on ne peut énumérer, VIDE comprise, est un REFUS (code 1) sans aucun Vitest lancé (#2651)', async (t) => {

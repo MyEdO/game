@@ -11,7 +11,7 @@
  */
 import { z } from 'zod';
 import { nommerChamps } from './meta';
-import { conditionAuxKinds } from './campagne';
+import { conditionAuxKinds } from './mecanique';
 import { ref } from './ref';
 import { deDeTirageSchema, formuleSansActeurSchema } from './valeurs';
 import { structureDuDomaine } from './interne/domaine';

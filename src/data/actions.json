@@ -842,23 +842,61 @@
     "rendu": null
   },
   {
-    "id": "remise-d-un-effet",
+    "id": "geste-offert",
     "type": "actions",
-    "label": "Se remettre d’un effet",
-    "icon": "journal/soin",
+    "label": "Geste offert par un effet",
+    "icon": "action/commander",
     "surface": "gestes",
     "gate": [
-      "action-libre",
-      "rachat-ouvert"
+      "action-libre-hors-frenesie",
+      "geste-offert-ouvert"
     ],
-    "run": "seRemettre",
-    "candidates": "rachats-portes",
+    "run": "jouerLeGesteOffert",
+    "candidates": "gestes-offerts",
     "coutAction": "action",
     "maison": "MSRC 04 l.211 : le livre ne dit pas ce que coûte le Test en combat ; il prend l’Action, comme un État se retire (LDB 16 l.66).",
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 14,
       "note": "MSRC 04 l.211"
+    },
+    "rendu": null
+  },
+  {
+    "id": "geste-offert-de-mouvement",
+    "type": "actions",
+    "label": "Geste de Mouvement offert par un effet",
+    "icon": "action/commander",
+    "surface": "gestes",
+    "gate": [
+      "mouvement-intact",
+      "hors-verrou-d-etat",
+      "geste-offert-ouvert"
+    ],
+    "run": "jouerLeGesteOffert",
+    "candidates": "gestes-offerts-de-mouvement",
+    "coutAction": "mouvement",
+    "rendu": null
+  },
+  {
+    "id": "geste-offert-gratuit",
+    "type": "actions",
+    "label": "Geste gratuit offert par un effet",
+    "icon": "action/commander",
+    "surface": "gestes",
+    "gate": [
+      "hors-verrou-d-etat",
+      "peut-agir",
+      "geste-offert-ouvert"
+    ],
+    "run": "jouerLeGesteOffert",
+    "candidates": "gestes-offerts-gratuits",
+    "coutAction": "gratuit",
+    "maison": "LDB 13 l.106 laisse au MJ ce qu’un Round permet : un geste gratuit offert se joue une fois par Round.",
+    "source": {
+      "book": "livre-de-base",
+      "page": 158,
+      "note": "LDB 13 l.106 « Actions gratuites »"
     },
     "rendu": null
   },

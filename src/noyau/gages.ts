@@ -10,13 +10,14 @@
 import { combatStakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDu } from '../engine/catalogueDu';
-import { semainesCompletes } from '../engine/clock';
+import { joursParSemaine, semainesCompletes } from '../engine/clock';
 import {
   contratDe,
   francTireur,
   conscienceDe,
 } from '../engine/gages';
 import { actorStatus } from '../engine/social';
+import { coutDUnJour } from '../engine/trainDeVie';
 import { entreeDeFait, faitDeGages } from '../engine/faits';
 import type { EntreeDuJournal } from '../engine/journal';
 import { fromBrass, toBrass, type Money } from '../engine/money';
@@ -66,6 +67,19 @@ const semaineDeGages = (h: Combatant, cat: Catalogue): Money => contratDeLEngage
 export function gagesDuGroupe(s: Parameters<typeof membresDeLaCompagnieDuGroupe>[0] & Partial<CatalogueDeLaPartie>): Money {
   const cat = catalogueDu(s);
   return fromBrass(vivantsAGages(membresDeLaCompagnieDuGroupe(s)).reduce((somme, h) => somme + toBrass(semaineDeGages(h, cat)), 0));
+}
+
+/** Le tour de campagne paie-t-il le gîte et le couvert de chaque compagnie (`ReglageDuTour.giteEtCouvert`) : nul repas ne se
+ *  prend alors sur les sacs. PUR. MyEdO/game#7129 ; MyEdO/game#7875 */
+export const repasPayes = (s: Pick<Jeu, 'reglageDuTour'>): boolean => s.reglageDuTour?.giteEtCouvert !== undefined;
+
+/** Ce que coûte une semaine à la compagnie du groupe de `s` quand le tour paie ses repas (`repasPayes`) : ceux de ses
+ *  vivants (`coutDUnJour`) et ses gages (`gagesDuGroupe`) ; `null` ailleurs. PUR. LDB 57 l.36 ; LDB 75 l.5 ; MyEdO/game#7875 */
+export function coutDeLaSemaine(s: Parameters<typeof gagesDuGroupe>[0] & Pick<Jeu, 'reglageDuTour'>): Money | null {
+  if (!repasPayes(s)) return null;
+  const cat = catalogueDu(s);
+  const repas = membresDeLaCompagnieDuGroupe(s).filter((h) => !h.dead).reduce((somme, h) => somme + coutDUnJour(h, cat), 0) * joursParSemaine(cat);
+  return fromBrass(repas + toBrass(gagesDuGroupe(s)));
 }
 
 /** Le franc-tireur `h` sans renouvellement (`FrancTireur`) est-il au terme de son service : sa compagnie s'est battue

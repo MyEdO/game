@@ -44,12 +44,12 @@ export function groupesDuSort(effects: unknown): NoeudDeRepartition | undefined 
 export const toucheApresSaPose = (effects: unknown): boolean => !!(vortexDuSort(effects) ?? groupesDuSort(effects));
 
 /** Le `choix` que le lanceur tranche une fois, au lancement : la racine de ses effets, ou l'étape de cette racine dont une
- *  option pose les zones du Sort ; `sous` : les effets du Sort sous l'option de Flow `flow`. VDM 09 l.311 ; VDM 07 l.465 */
+ *  option pose les zones du Sort, celui que tranche la cible (`par`) mis à part ; `sous` : les effets du Sort sous l'option de Flow `flow`. VDM 09 l.311 ; VDM 07 l.465 */
 export function choixDuLancement<E>(effects: Flow<E> | null | undefined): { noeud: Extract<Flow<E>, { kind: 'choix' }>; sous: (flow: Flow<E> | undefined) => Flow<E> | undefined } | undefined {
-  if (effects?.kind === 'choix') return { noeud: effects, sous: (flow) => flow };
+  if (effects?.kind === 'choix') return effects.par ? undefined : { noeud: effects, sous: (flow) => flow };
   if (effects?.kind !== 'sequence') return undefined;
   for (const [i, noeud] of effects.etapes.entries()) {
-    if (noeud.kind === 'choix' && toucheApresSaPose(noeud)) return { noeud, sous: (flow) => ({ kind: 'sequence', etapes: effects.etapes.flatMap((n, k) => (k !== i ? [n] : flow ? [flow] : [])) }) };
+    if (noeud.kind === 'choix' && !noeud.par && toucheApresSaPose(noeud)) return { noeud, sous: (flow) => ({ kind: 'sequence', etapes: effects.etapes.flatMap((n, k) => (k !== i ? [n] : flow ? [flow] : [])) }) };
   }
   return undefined;
 }
@@ -69,3 +69,6 @@ export function ancreDeLaZdE({ range, target, effects }: { range?: SpellRange | 
   if (target.span === 'ligne-largeur' || target.span === 'ligne-longueur') return 'point';
   return target.anchor ?? (range?.kind === 'self' ? 'caster' : 'point');
 }
+
+/** Le sort peut-il viser un cadavre. LDB 42 l.110 ; CRB 067 l.93 ; VDM 06 l.268-270 */
+export const viseLesMorts = (spell: Pick<SpellData, 'target'>): boolean => (spell.target?.kind === 'count' || spell.target?.kind === 'area') && spell.target.morts === true;

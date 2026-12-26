@@ -72,7 +72,7 @@ export function compagnieDeScene(v: VueDeLaCompagnie, d: DessinsDeLHote): string
   return pageDeScene({
     classe: 'gs-compagnie', titre: v.route ? MOTS.route : MOTS.titre, sous: `<p>${v.bagages.map(esc).join(' · ')}</p>`, outils: v.outils, refus: v.refus,
     corps: rangDeCompagnons(v.membres.map((m) => membre(m, m.id === v.choisi, d)).join(''), v.membres.length)
-      + (choisi ? panneauDeScene({ titre: choisi.nom, rang: choisi.rang, sousTitre: choisi.qui, corps: v.route ? rolesDe(choisi.roles) : affairesDe(choisi), pied: outilsDeScene(v.gestes) }, d) : ''),
+      + (choisi ? panneauDeScene({ titre: choisi.nom, rang: choisi.rang, sousTitre: choisi.qui, corps: (choisi.caractere ? `<p>${esc(choisi.caractere)}</p>` : '') + (v.route ? rolesDe(choisi.roles) : affairesDe(choisi)), pied: outilsDeScene(v.gestes) }, d) : ''),
   });
 }
 

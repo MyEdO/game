@@ -174,7 +174,7 @@ function offrirLeCoup(get: Get, set: Set, mover: Combatant, foe: Combatant): boo
     ],
     defaultChoice: 'frapper',
   }, ['frapper'], [agressionDe(mover)], gratuite ? 'laisser' : 'poursuivre', cat);
-  sortirDeLHote(get, set, { pendingDisengage: null }, () => openSequence(get, set, {
+  sortirDeLHote(get, set, { pendingDisengage: null }, () => void openSequence(get, set, {
     title: titreDeLaRegle(regle, cat), icon: 'voyage/a-pied', purpose: 'combat',
     steps: [garanti(choiceStep({
       id: idDansLaSequence(get, 'frapper-le-fuyard', 'combat'), kind: 'frapperLesFuyards', icon: 'voyage/a-pied', label: t(poursuivable ? 'step.poursuite.coup' : 'step.fuite.coup', { nom: nomDe(mover) }), actorId: foe.id,
@@ -182,6 +182,13 @@ function offrirLeCoup(get: Get, set: Set, mover: Combatant, foe: Combatant): boo
     }), 'frapper-le-fuyard', 'choix du coup')],
   }));
   return true;
+}
+
+/** `mover` part devant `foe` qui ne le frappe pas : le journal le dit, puis la Fuite s'accomplit, l'avance moindre si `moindre`.
+ *  AA 10 l.434 ; AA 06 l.507 */
+export function partirSansCoup(get: Get, set: Set, mover: Combatant, foe: Combatant, moindre: boolean): void {
+  journaliser(get, set, [], 'fuite', { extra: [evDuGeste('fuite', { id: mover.id, nom: nomDe(mover) }, { verbe: 'seDesengager', voie: 'fuite', cible: { id: foe.id, nom: nomDe(foe) } }, entiteDAction('desengagement'))] });
+  completeFlee(get, set, mover.id, foe.id, 0, moindre);
 }
 
 /** Joue la Fuite de `moverId` devant `foeId` selon ce que celui-ci fait de son coup : porté dans le dos
@@ -192,8 +199,7 @@ function jouerLaFuite(get: Get, set: Set, { moverId, foeId, issue }: Extract<Clo
   const foe = garanti(inBattleId(battle, foeId), foeId, 'adversaire de la Fuite');
   if (issue !== 'frapper') {
     fuirDevant(get, set, mover, foe, (suite) => suite());
-    journaliser(get, set, [], 'fuite', { extra: [evDuGeste('fuite', { id: mover.id, nom: nomDe(mover) }, { verbe: 'seDesengager', voie: 'fuite', cible: { id: foe.id, nom: nomDe(foe) } }, entiteDAction('desengagement'))] });
-    completeFlee(get, set, moverId, foeId, 0, issue === 'poursuivre');
+    partirSansCoup(get, set, mover, foe, issue === 'poursuivre');
     return;
   }
   const faits = [agressionDe(mover)];
@@ -209,7 +215,7 @@ function jouerLaFuite(get: Get, set: Set, { moverId, foeId, issue }: Extract<Clo
 
 /** Pose `c`, et sa monture sous lui, à la case libre la plus proche de `centre`, `centre` même quand elle est libre ; au
  *  déplacement libre, `placesEnCercles`. */
-function poserPresDe(scene: Scene, battle: BattleState, c: Combatant, centre: NonNullable<Combatant['pos']>, cat: Catalogue): void {
+export function poserPresDe(scene: Scene, battle: BattleState, c: Combatant, centre: NonNullable<Combatant['pos']>, cat: Catalogue): void {
   const corps = mountOf(battle, c) ?? c;
   const place = (): Pt | undefined => {
     if (scene.deplacement === 'libre') return placesEnCercles(scene, centre, [rayonDuCorps(corps, sceneMetresPerTile(scene), cat)], corpsEnPlace(scene, battle.combatants, corps.altitude, (o) => o !== c && o !== corps, cat), cat)[0];

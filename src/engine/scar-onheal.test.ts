@@ -5,6 +5,7 @@ import { describe, it, expect } from 'vitest';
 import { faitsDe } from './faits';
 import { stampCriticalEscalation, settleHealedCriticals, removeSurgicalTrauma, skillModSum, surgeryTraumas, avecSequelles } from './trauma';
 import { resolveCritique } from './critical';
+import { lancerDuTableau } from './critical.testkit';
 import { poserLEtat, retirerLEtat, projeterLesEtats } from './conditions';
 import { applyOps } from './ops';
 import type { Combatant, HitLocation } from './types';
@@ -95,7 +96,7 @@ describe('#192 — séquelles POST-guérison (cicatrices) : marqueur onHealGrant
 
   it('flux complet via resolveCritique + applyOps + retrait d\'État (Blessure spectaculaire, tête 01-10)', () => {
     const c = C({ conditions: [], criticalWounds: 0 });
-    const res = resolveCritique('ldb', c, 'tete', seq([5])); // d100=5 → Blessure spectaculaire
+    const res = resolveCritique('ldb', c, 'tete', { forcedRoll: lancerDuTableau('ldb', 'tete', seq([5])) }); // d100=5 → Blessure spectaculaire
     expect(res.label).toBe('Blessure spectaculaire');
     c.criticalWounds = 1;
     c.traumas = avecSequelles(c.traumas, res.traumas);

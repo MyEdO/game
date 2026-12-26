@@ -77,7 +77,9 @@ func montrer(vue: Dictionary) -> void:
 	var exploration: Variant = vue.projection.exploration
 	var actif: Variant = null if combat == null or combat.actif == null else combat.actif.id
 	var dessines := _dessines(vue.projection)
-	_nommer_les_entites([] if exploration == null else exploration.entites.liste)
+	var nommees: Array = [] if exploration == null else exploration.entites.liste.duplicate()
+	nommees.append_array(vue.projection.get("presences", []).map(_presence_au_plateau))
+	_nommer_les_entites(nommees)
 	if vue.plateau != null:
 		_monde.regarder(vue.plateau.regard)
 		_monde.poser_les_stations(vue.corps.coques)
@@ -214,6 +216,11 @@ func _nommer_les_entites(entites: Array) -> void:
 		if e.nom != null:
 			noms[Vector3i(int(e.pos[0]), int(e.pos[1]), int(e.pos[2]))] = e.nom
 	_monde.etiqueter(noms)
+
+
+## La présence révélée `presence` (`Projection.presences`), à sa case en triplet, comme une entité.
+func _presence_au_plateau(presence: Dictionary) -> Dictionary:
+	return {"nom": presence.nom, "pos": [presence.pos.x, presence.pos.y, presence.pos.get("z", 0)]}
 
 
 ## Les ids des coques de la scène dont le modèle est posé (`MontageDesModeles.coques`).
@@ -362,6 +369,8 @@ func _peindre() -> void:
 		for e in exploration.entites.liste:
 			if e.nom != null:
 				surligner.call(e.pos, Monde.ITEM_CIBLE)
+	for presence in projection.get("presences", []):
+		surligner.call(_presence_au_plateau(presence).pos, Monde.ITEM_CIBLE)
 	if _survol != null:
 		surligner.call([_survol.x, _survol.y, _survol.z], Monde.ITEM_SURVOL)
 	_monde.peindre(plaques)

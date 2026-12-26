@@ -12,7 +12,7 @@ const origineVO = (id: string): string | undefined => (items.get(id)!.meta ?? []
 
 describe('fiche Codex — origine VO d’un sort traduit', () => {
   it('titre VO et libellé du livre VO, ou le titre seul quand le livre fan ne nomme aucun livre', () => {
-    expect(origineVO('lune-de-malheur')).toBe('Curse of da Bad Moon · Tribes and Tribulations');
+    expect(origineVO('piste-froide')).toMatch(/^The Heat is Off · ./);
     expect(origineVO('algues-cruelles')).toBe('Tangleweed');
   });
 

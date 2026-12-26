@@ -88,11 +88,11 @@ export function chefDe(s: Jeu & Partial<CatalogueDeLaPartie>, camp: Camp, aptes:
   return membres.find((c) => c.id === meneur?.id) ?? testeurDOffice({ membres, sansSoutien: true }, COMMANDEMENT, 'chef')?.actor;
 }
 
-/** Chaque membre encore debout la quitte en fuyant, sauf l'immunisé à la Psychologie ; rend les faits du journal.
+/** Chaque membre encore debout et de son camp la quitte en fuyant, sauf l'immunisé à la Psychologie ; rend les faits du journal.
  *  LDB 13 l.19 ; LDB 85 l.179 */
-function fuir(membres: Combatant[], cat: Catalogue): Applique {
+function fuir(membres: Combatant[], camp: Camp, cat: Catalogue): Applique {
   const a: Applique = [];
-  for (const c of membres.filter((m) => !isOutOfAction(m, cat) && !isPsychImmune(m))) sortirDeLaRencontre(c, 'fuite', null, a, cat);
+  for (const c of membres.filter((m) => !isOutOfAction(m, cat) && campOf(m) === camp && !isPsychImmune(m))) sortirDeLaRencontre(c, 'fuite', null, a, cat);
   return a;
 }
 
@@ -101,21 +101,21 @@ const membrePese = (s: Jeu, c: Combatant): Combatant => avantLeCoupEnSuspens(s, 
 
 /** Pèse la bande `camp` : au-delà du seuil de fuite en tués ou hors de combat elle fuit, à partir du seuil du premier
  *  Test en tués ou réduits à 0 Blessure son chef teste son Commandement, une seule étape à la fois ; une bande dont
- *  chaque membre debout est immunisé à la Psychologie ne fait ni l'un ni l'autre. Rend les faits de la fuite.
+ *  chaque membre debout et de son camp est immunisé à la Psychologie ne fait ni l'un ni l'autre. Rend les faits de la fuite.
  *  MSRC 14 l.163-165 ; AU1 10 l.387 ; LDB 85 l.179 */
 function peserLaBande(get: Get, set: Set, battle: BattleState, camp: Camp): EntreeDuJournal[] {
   const bande = battle.bandes![camp]!;
   const membres = membresDe(battle, camp);
   const cat = get().catalogue;
-  const debout = membres.filter((c) => !isOutOfAction(c, cat));
+  const debout = membres.filter((c) => !isOutOfAction(c, cat) && campOf(c) === camp);
   const peses = membres.map((c) => membrePese(get(), c));
   if (debout.every((c) => isPsychImmune(c))) return [];
   const morale = moraleDe(battle, camp);
   const abordage = bande.aLAbordage ? morale.abordage : undefined;
   const abordeurs = enBataille(battle, bande.abordeurs);
-  if (abordage && abordeurs.filter((c) => estTue(c, cat)).length * 100 > abordeurs.length * abordage.fuiteDesAbordeurs) return fuir(membres, cat);
+  if (abordage && abordeurs.filter((c) => estTue(c, cat)).length * 100 > abordeurs.length * abordage.fuiteDesAbordeurs) return fuir(membres, camp, cat);
   const effectif = bande.effectif.length;
-  if (morale.fuite !== undefined && peses.filter((c) => isOutOfAction(c, cat) && !partiDebout(c)).length * 100 > effectif * morale.fuite) return fuir(membres, cat);
+  if (morale.fuite !== undefined && peses.filter((c) => isOutOfAction(c, cat) && !partiDebout(c)).length * 100 > effectif * morale.fuite) return fuir(membres, camp, cat);
   const pertes = peses.filter((c) => estUnePerte(c, cat)).length;
   if (pertes * 100 < effectif * morale.premierTest || etapeEnAttente(get(), camp)) return [];
   const chef = chefDe(get(), camp, debout);
@@ -186,7 +186,7 @@ export const TABLES = {
       const battle = get().battle;
       const camp = step.meta?.bande;
       if (!battle || !camp || !step.result || step.result.success) return {};
-      return { applique: fuir(membresDe(battle, camp), get().catalogue) };
+      return { applique: fuir(membresDe(battle, camp), camp, get().catalogue) };
     },
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
   crochetsDeCombat: [figerLesBandes, sortContreLaBande],

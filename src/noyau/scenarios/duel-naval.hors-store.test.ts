@@ -2,6 +2,7 @@ import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from '../banc.testkit';
 import { seedBattleRng } from '../../noyau/battleRng';
+import { cleDeTour, type BattleState } from '../etat';
 import { scenario } from '../../scenes/test-scenarios/duel-naval';
 import { targetArc, headingToBear } from '../../noyau/monde/fireArc';
 import { corpsDe, directionDesCorps } from '../../noyau/monde/footprint';
@@ -14,7 +15,7 @@ import { isMerScene } from '../../noyau/monde/scene';
 import { nomDe } from '../../engine/nom';
 import { sceneMetresPerTile } from '../../geometry/grid';
 import { casesDansLaPortee, chebyshev } from '../../engine/grid';
-import { runEnemyAI, checkBattleOver } from '../../noyau/combatFlow';
+import { armerLaSuite, runEnemyAI, checkBattleOver, tirerLaBordeeDeLIA } from '../../noyau/combatFlow';
 import type { Combatant, ShipPoste } from '../../engine/types';
 import { avanceEtapeCascade, draineCascade, poseSurDeNonTombe } from '../../noyau/cascade.testkit';
 import { poseDuCritiqueDeNavire } from '../critiqueDeNavire.testkit';
@@ -22,7 +23,6 @@ import { deDeLaLocalisation } from '../../engine/critical.testkit';
 import { faitsDuJournal } from '../combatLog.testkit';
 import { texteRedige } from '../../hote/journal.testkit';
 import { draineEtapes } from '../cascade.testkit';
-import type { BattleState } from '../etat';
 
 const CAT = catalogueDuBanc();
 
@@ -67,7 +67,7 @@ function shipAct(shipId: string, targetId: string): 'fire' | 'maneuver' {
   const side = targetArc(heading, vers);
   const bp = bearingPostes(sh, side);
   const bpRange = Math.max(0, ...bp.map(rangeM));
-  if (bpRange > 0 && dist <= bpRange && banc.getState().tirerLaBordee(shipId, targetId)) {
+  if (bpRange > 0 && dist <= bpRange && tirerLaBordeeDeLIA(banc.getState, banc.setState, sh, sh, targetId)) {
     settleCascade();
     return 'fire';
   }
@@ -175,6 +175,8 @@ describe('Duel naval (échelle Mer) — modèle DEUX-ÉCHELLES jouable (MDG 13-1
 
 // LDB 63 l.30 ; MDG 13 l.584 ; #1595
 describe('Bordée IA : le marin tenu dévie, la bordée et le tour du navire ne se rejouent pas', () => {
+  /** Le dé d'une pièce : un double, donc un Coup Critique. LDB 13 l.183 */
+  const DOUBLE = 11;
   /** Le tour de la cogue, la dernière de l'ordre. */
   const laCogueFermeLeRound = (b: BattleState) => ({ order: [...b.order.filter((id) => id !== 'cogue-duel'), 'cogue-duel'], turn: b.order.length - 1 });
 
@@ -189,12 +191,14 @@ describe('Bordée IA : le marin tenu dévie, la bordée et le tour du navire ne 
     const tribord = cogue.postes!.find((p) => p.side === 'tribord')!;
     cogue.postes = [...cogue.postes!, structuredClone({ ...tribord, item: { ...tribord.item, uid: `${tribord.item.uid}-2` } })];
     banc.setState({ facing: { ...banc.getState().facing, 'cogue-duel': 'E' }, battle: { ...b, ...laCogueFermeLeRound(b) } });
-    const bordees = vi.spyOn(banc.getState(), 'tirerLaBordee');
+    const bordees = vi.spyOn(banc.getState(), 'ouvrirLaBordee');
     const tirs = () => banc.getState().battle!.log.filter((l) => texteRedige(l.entree).includes(`touche ${grimm.label}`)).length;
     const paAvant = ship(marin).armour.corps;
 
     runEnemyAI(banc.getState, banc.setState, 'cogue-duel');
     const enAttente = () => banc.getState().pendingCascade?.participants.map((s) => [s.kind, s.actorId]) ?? [];
+    expect(enAttente(), 'le dé de la 1re pièce attend').toContainEqual(['deDePiece', 'cogue-helm']);
+    avanceEtapeCascade(banc.getState, () => DOUBLE);
     expect(enAttente(), 'la Localisation du Critique attend la coque').toContainEqual(['localisationDeNavire', 'grimm-duel']);
     avanceEtapeCascade(banc.getState, poseDuCritiqueDeNavire({ localisation: 5 }));
     expect(enAttente(), 'la Localisation du Critique attend le marin').toContainEqual(['localisationDuCoup', marin]);
@@ -203,7 +207,7 @@ describe('Bordée IA : le marin tenu dévie, la bordée et le tour du navire ne 
     const pos = { ...ship('cogue-duel').pos! };
     banc.avancer(5000);
 
-    const devies = draineCascade(banc.getState, 200, (e) => (e.kind === 'localisationDuCoup' ? deDeLaLocalisation('corps') : undefined), () => 'devier').filter((k) => k === 'deviation').length;
+    const devies = draineCascade(banc.getState, 200, (e) => ({ localisationDuCoup: deDeLaLocalisation('corps'), deDePiece: DOUBLE })[String(e.kind)], () => 'devier').filter((k) => k === 'deviation').length;
     banc.avancer(20000);
     expect(devies).toBeGreaterThan(0);
     expect(ship(marin).armour.corps, 'PA −1 par Déviation').toBe(paAvant - devies);
@@ -228,13 +232,19 @@ describe('Bordée IA : le marin tenu dévie, la bordée et le tour du navire ne 
     cogue.postes = [...cogue.postes!, structuredClone({ ...tribord, item: { ...tribord.item, uid: `${tribord.item.uid}-2` } })];
     const pirate = { ...structuredClone(ship('soldat-de-test')), id: 'pirate', label: 'Pirate', pos: { x: 8, y: 5 }, traits: [{ id: 'demoniaque', value: 9 }] } as unknown as Combatant;
     banc.setState({ facing: { ...banc.getState().facing, 'cogue-duel': 'E' }, battle: { ...b, combatants: [...b.combatants, pirate], ...laCogueFermeLeRound(b) } });
-    const bordees = vi.spyOn(banc.getState(), 'tirerLaBordee');
+    const enJeu = banc.getState().battle!;
+    enJeu.tourEnCours = { cle: cleDeTour(enJeu, 'cogue-duel'), decide: true, armements: 0 }; // comme `runEnemyAI`
+    const bordees = vi.spyOn(banc.getState(), 'ouvrirLaBordee');
     const pv = ship('pirate').wounds.current;
     const cap = banc.getState().facing['cogue-duel'];
     const pos = { ...ship('cogue-duel').pos! };
 
-    expect(banc.getState().tirerLaBordee('cogue-duel', 'pirate')).toBe(true);
-    expect(banc.getState().pendingCascade, 'le 1er coup suspend sur la sauvegarde').not.toBeNull();
+    expect(tirerLaBordeeDeLIA(banc.getState, banc.setState, ship('cogue-duel'), ship('cogue-duel'), 'pirate')).toBe(true);
+    armerLaSuite(banc.getState, banc.setState, ship('cogue-duel'), { kind: 'poursuivre' }, 1); // comme `runShipAI`, bordée lâchée
+    const enCours = () => { const p = banc.getState().pendingCascade; return p?.participants[p.cursor].kind; };
+    expect(enCours(), 'le dé de la 1re pièce attend').toBe('deDePiece');
+    avanceEtapeCascade(banc.getState, () => 1);
+    expect(enCours(), 'le 1er coup suspend sur la sauvegarde').toBe('sauvegarde');
     expect(ship('pirate').wounds.current, 'le 2e coup attend dans la suite').toBe(pv);
     banc.avancer(5000);
     draineCascade(banc.getState, 200, poseSurDeNonTombe(1));

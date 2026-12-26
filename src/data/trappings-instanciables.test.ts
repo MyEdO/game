@@ -40,6 +40,7 @@ import { catalogueDuProcessus } from './catalogueDuProcessus';
 import { giveTrappingSchema } from './schemas/defs-scenes/effets';
 import { gameOpSchema } from './schemas/grammaire/mecanique';
 import { parserSousCatalogue } from './schemas/catalogue/references';
+import { desDe } from '../engine/dice.testkit';
 
 const LIVRES: TrappingData[] = [...trappings];
 afterEach(() => setDataset('trappings', LIVRES));
@@ -81,7 +82,7 @@ describe('producteurs d’ids d’objet — aucun id hors de la vue', () => {
   });
 });
 
-describe('régime vivant — le marqueur posé au seam déplace l’entrée partout', () => {
+describe('racine vivante — le marqueur posé au seam déplace l’entrée partout', () => {
   const service = trappings.find((t) => t.service)!;
   const objet = trappings.find((t) => t.id === 'dague')!;
 
@@ -182,7 +183,7 @@ describe('attaque magique sans objet magique : qualité `capabilities.magic` (LR
   const immateriel = () => combattant('d', { traits: [{ id: IMMATERIEL }] });
 
   it('un immatériel frappé par une arme à qualité d’attaque magique subit ses Dégâts', () => {
-    const res = resolveRanged(findTrappingById, combattant('a'), immateriel(), arme(ARME_DE_JET), des, undefined, undefined, undefined, undefined, 2, undefined, undefined, undefined, { deFace: false });
+    const res = resolveRanged(findTrappingById, combattant('a'), immateriel(), arme(ARME_DE_JET), desDe(des), undefined, undefined, undefined, undefined, 2, undefined, undefined, { deFace: false });
     expect(res.hit).toBe(true);
     expect(res.sansPrise).toBeUndefined();
     expect(res.woundsLost).toBeGreaterThan(0);
@@ -193,7 +194,7 @@ describe('attaque magique sans objet magique : qualité `capabilities.magic` (LR
   });
 
   it('une arme à qualité d’objet magique blesse l’immatériel et reste hors des armes choisissables', () => {
-    const res = resolveMelee(combattant('a'), immateriel(), arme(ARME_DE_MELEE), des, { defense: 'aucune' });
+    const res = resolveMelee(combattant('a'), immateriel(), arme(ARME_DE_MELEE), desDe(des), { defense: 'aucune' });
     expect(res.sansPrise).toBeUndefined();
     expect(res.woundsLost).toBeGreaterThan(0);
     expect(armesChoisissables().map((a) => a.id)).not.toContain(ARME_DE_MELEE);

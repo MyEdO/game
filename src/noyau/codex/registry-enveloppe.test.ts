@@ -67,7 +67,7 @@ const CLES: Record<string, string> = {
   "imparfaiteRows": '772e102c284d7627',
   "contacts": 'a7ad957d8671f158',
   "contrebande": '752abe9d64b8ec06',
-  "creatureTemplates": 'e1695fd7c928019d',
+  "creatureTemplates": 'b745b45e143e1496',
   "stakes": '9e9c15efbfa983e1',
   "especes": '3443b3259a574e4a',
   "especesCrb": 'de209928012422c0',

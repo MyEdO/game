@@ -287,10 +287,10 @@ const auRound = (d: PartieAuGroupe, round: number) => () => !etat(d).battle || e
 const membres = (s: EtatDeJeu, compagnie: string) => effectifDeLaCompagnie(s, compagnie).map((h) => ({ id: h.id, mort: h.dead ?? false, blessures: h.wounds.current, sac: (h.items ?? []).filter((i) => !i.capabilities?.isRations).map((i) => i.uid).sort() }));
 /** La table passe la bataille `d` en Auto, à ses réglages. */
 const passerEnAuto = (d: PartieAuGroupe): ResultatDeLAppel => jouerUnReglage(null, {}, { type: 'preference', args: ['combat-cadence', 'auto'] }, d.partie).reprise!;
-/** Laisse à l'ordinateur la fin de la bataille `d` : l'hôte en Auto, chaque siège d'un autre joueur fermé. */
+/** Laisse à l'ordinateur la fin de la bataille `d` : l'hôte en Auto, qui répond aux fenêtres du monde, chaque siège d'un autre joueur fermé. */
 const finirParLOrdinateur = (d: PartieAuGroupe): void => {
   etat(d).poserLeReseau(Object.keys(etat(d).net.seatNames).map(Number).filter((k) => k !== MARC).reduce(fermerLeSiege, etat(d).net));
-  jouer(d, [], () => etat(d).battle!.over !== null, [passerEnAuto(d)]);
+  jouer(d, [MARC], () => etat(d).battle!.over !== null, [passerEnAuto(d)]);
 };
 /** Ouvre la rencontre de `o`, jusqu'au repos. */
 const ouvrirAuRepos = (o: PartieAuGroupe, jeu: typeof JEU) => {

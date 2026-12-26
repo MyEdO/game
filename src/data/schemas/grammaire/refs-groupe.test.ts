@@ -52,8 +52,8 @@ describe('feuilles `idDe(\'groupe\')` — un id de Groupe résout au parse', () 
     expect(FEUILLES.filter((f) => !PORTEUSES.includes(f) && !APPARTENANCE.includes(f) && !CIBLES.includes(f)).map((f) => f.path)).toEqual([]);
   });
 
-  it('un champ qui RETIENT ou RETRANCHE des membres sans porteur de Trait (`onlyGroups`, `exceptGroups`, `blockGroups`) est d’appartenance', () => {
-    const filtres = FEUILLES.filter((f) => ['onlyGroups', 'exceptGroups', 'blockGroups'].includes(champDuPath(f.path) ?? ''));
+  it('un champ qui RETIENT ou RETRANCHE des membres sans porteur de Trait (`onlyGroups`, `exceptGroups`) est d’appartenance', () => {
+    const filtres = FEUILLES.filter((f) => ['onlyGroups', 'exceptGroups'].includes(champDuPath(f.path) ?? ''));
     expect(filtres.length).toBeGreaterThan(0);
     expect(filtres.filter((f) => !APPARTENANCE.includes(f)).map((f) => f.path)).toEqual([]);
   });

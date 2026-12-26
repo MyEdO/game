@@ -9,7 +9,7 @@ import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { passifsDe } from '../data/schemas/grammaire/mecanique';
 import { resolveMelee, type AttackResult } from '../engine/combat';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
-import { deDeLaPartie, desEnSuite } from '../engine/dice.testkit';
+import { deDeLaPartie, desEnSuite, desDe } from '../engine/dice.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { itemFromTrappingById, recomputeLoadout } from '../engine/items';
 import type { OpPassive } from '../engine/ops';
@@ -92,7 +92,7 @@ describe('le jet de l’arme', () => {
       const critique = (groupe: string, ...runes: string[]) => {
         const a = corps('h', 0, grave('epee', runes, arg));
         const c = ennemi('e', 1, null, { groups: [groupe] });
-        const res: AttackResult = { ...resolveMelee(a, c, a.weapons[0], desEnSuite([11], { ensuite: 50 }), { defense: 'aucune', location: 'corps' }, CATS[coeur]), critical: true, critLocation: 'corps' };
+        const res: AttackResult = { ...resolveMelee(a, c, a.weapons[0], desDe(desEnSuite([11], { ensuite: 50 })), { defense: 'aucune', location: 'corps' }, CATS[coeur]), critical: true, critLocation: 'corps' };
         const banc = auCombat(coeur, [a, c], 28);
         applyAttackResult(banc.getState, banc.setState, a, c, a.weapons[0], res, { suite: { passe: PASSE } });
         return banc.getState().pendingCascade?.participants.find((e) => e.kind === DEUX_JETS)?.deuxJets?.jets.map((j) => j.roll);

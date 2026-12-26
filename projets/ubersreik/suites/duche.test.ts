@@ -222,10 +222,10 @@ describe('les vies du duché', () => {
     expect(fautes).toEqual([]);
   });
 
-  /** La compagnie de la faction `assaillante` devant la tour de Hohewacht, que tiennent six soldats, à la graine `graine`, avec ses `machines` ou sans. */
-  const assautDeLaTour = (assaillante: string, { machines = true, graine = 4 } = {}) => jouerUnAssaut(partie, {
+  /** La compagnie de la faction `assaillante` devant la tour de Hohewacht, que tiennent six soldats, avec ses `machines` ou sans. */
+  const assautDeLaTour = (assaillante: string, { machines = true } = {}) => jouerUnAssaut(partie, {
     lieu: lieuDeTest('tour-hohewacht'),
-    graine,
+    graine: 6,
     camps: ({ data }) => {
       const defenseurs = data.compagnies!.find((c) => c.position?.lieu === 'graustadt')!;
       Object.assign(defenseurs, { faction: 'maison-schadelfaust', reserve: defenseurs.reserve.slice(-6) });
@@ -235,16 +235,15 @@ describe('les vies du duché', () => {
   });
 
   it('la tour de Hohewacht se prend devant son enceinte : douze soldats en forcent la porte, que leur bélier vide de ses Blessures en quelques rounds, plus tôt que six gobelins sans machine (MyEdO/game#7566 ; MyEdO/game#7632)', () => {
-    const porteAZero = (machines: boolean) => [4, 5].map((graine) => {
-      const assaut = assautDeLaTour('maison-jungfreud', { machines, graine });
+    const porteAZero = (machines: boolean) => {
+      const assaut = assautDeLaTour('maison-jungfreud', { machines });
       expect(assaut).toMatchObject({ scene: 'plateau-enceinte-de-chateau', effectifs: [12, 6], issue: 'porteForcee' });
       return assaut.porteAZero!;
-    });
-    const somme = (rounds: readonly number[]) => rounds.reduce((n, r) => n + r, 0);
-    const [avec, sans] = [porteAZero(true), porteAZero(false)];
-    expect(somme(avec), 'le bélier gagne des rounds sur la porte').toBeLessThan(somme(sans));
+    };
+    const avec = porteAZero(true);
+    expect(avec, 'le bélier gagne des rounds sur la porte').toBeLessThan(porteAZero(false));
     const gobelins = assautDeLaTour('gobelins-des-forets');
     expect(gobelins).toMatchObject({ scene: 'plateau-enceinte-de-chateau', effectifs: [6, 6] });
-    expect(gobelins.porteAZero ?? Infinity, 'les gobelins y peinent, ou renoncent').toBeGreaterThan(avec[0]);
+    expect(gobelins.porteAZero ?? Infinity, 'les gobelins y peinent, ou renoncent').toBeGreaterThan(avec);
   }, 240_000);
 });

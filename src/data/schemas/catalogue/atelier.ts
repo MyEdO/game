@@ -92,7 +92,7 @@ export interface EcritureDEnTete {
 
 /** Références non déclarées par la grammaire, lues sous un sous-objet ou un sous-tableau (#173). */
 const NESTED_REF_FIELDS: { key: string; ds: 'etats' | 'trappings'; get: (entry: Entry) => (string | undefined)[] }[] = [
-  { key: 'castBonus.perCondition', ds: 'etats', get: (e) => [(e.castBonus as { perCondition?: string } | undefined)?.perCondition] },
+  { key: 'castBonus.compte.etat', ds: 'etats', get: (e) => [(e.castBonus as { compte?: { etat?: string } } | undefined)?.compte?.etat] },
   { key: 'prosthesis[].id', ds: 'trappings', get: (e) => ((e.prosthesis as { id?: string }[] | undefined) ?? []).map((p) => p.id) },
 ];
 

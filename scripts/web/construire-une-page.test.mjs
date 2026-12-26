@@ -9,6 +9,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync }
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
+import { sortir } from './complements.mjs'
 import { construireUnePage, construireUnePlanche, deposerLesRessourcesDImmersion } from './construire-une-page.mjs'
 import { clotureDImports } from '../guards/lib/importGraph.mjs'
 import { cheminDuDepot, fichiersAdresses } from '../source/adresses.mjs'
@@ -93,22 +94,14 @@ test('les longs textes et les dessins de la donnée sortent du paquet, et se lis
   }
 })
 
-test('l’index des ids sort du paquet, et chaque espace s’y lit encore (#7810)', async () => {
-  const racine = mkdtempSync(join(tmpdir(), 'construire-une-page-'))
-  try {
-    const source = cheminDuDepot('src/data/_ids.generated.ts')
-    writeFileSync(join(racine, 'page.ts'), `export { IDS_PAR_ESPACE } from ${JSON.stringify(source)};\n`)
-    const sortie = join(racine, 'dist')
-    await construireUnePage({ racine, sortie, entree: 'page.ts', titre: 'Index', theme: 'gestion' })
-    const { IDS_PAR_ESPACE: attendu } = await import(pathToFileURL(source).href)
-    const [[espace, ids]] = Object.entries(attendu)
-    assert.ok(!readFileSync(join(sortie, 'jeu.js'), 'utf8').includes(ids.join('.')))
-    const { IDS_PAR_ESPACE } = await import(pathToFileURL(join(sortie, 'jeu.js')).href)
-    assert.deepEqual(IDS_PAR_ESPACE[espace], ids)
-    assert.deepEqual(IDS_PAR_ESPACE, attendu)
-  } finally {
-    rmSync(racine, { recursive: true, force: true })
-  }
+test('une entrée à variantes garde ses propres textes et ses variantes ; ses dessins imbriqués sortent (#7810)', () => {
+  const dessin = '<svg>'.padEnd(200, 'x')
+  const phrase = 'mot '.repeat(40)
+  const donnee = [{ id: 'baliste', desc: phrase, vues: { S: dessin }, variants: [{ when: { coeur: '5e' }, desc: phrase }] }]
+  const attendue = structuredClone(donnee)
+  assert.deepEqual(sortir(donnee), { places: [[[0, 'vues'], ['S']]], valeurs: [dessin] })
+  donnee[0].vues.S = dessin
+  assert.deepEqual(donnee, attendue)
 })
 
 test('une page dont l’entrée attend un paquet trop lourd ne se construit pas (#7810)', async () => {

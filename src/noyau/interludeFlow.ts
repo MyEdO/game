@@ -18,6 +18,7 @@ import {
   positionDuGroupe,
   type EtatDesParticipants,
   placeDuHeros,
+  detentionDe,
 } from './compagnies';
 import type { ModLine } from '../engine/combat';
 import { touchActors } from './combatOrParty';
@@ -348,6 +349,9 @@ import { ecrireLeGrimoire, jetsDeLIdentite, ecrireLesGrimoires } from '../engine
 import { accomplirLActe, jouerLAugmentation, jouerLIssueDuTest } from './triggeredEffects';
 import { franchirLaPorte } from './infraction';
 import type { FaitAccompli } from '../engine/actesReconnus';
+import { subirLEnergieEtrangere } from './combatFlow';
+import { energieDe } from '../engine/energieEtrangere';
+import { cleDuSortAApprendre } from './depenseDePx';
 import { depenserPx, jouerAchatDeProgression } from './partyFlow';
 import { cleDuTeste, peutTenter, refusNePeutTenter, type TestDesigne } from '../engine/skills';
 import { resoudreFlowTest } from '../engine/decisionDuTest';
@@ -2246,7 +2250,7 @@ export function orderItem(get: Get, set: Set, heroId: string, articleId: IdDArti
 /** Paie le tuteur de l'Activité `source` : son prix `tuteur`, ou la Faveur que lui doit un détenu (`enGeole.faveur`).
  *  DSLF 094 l.9-11 */
 function payerLeTuteur(get: Get, set: Set, heroId: string, tuteur: PrixResolu, source: SourceDuFait | undefined): void {
-  const detenu = get().detenus.find((d) => d.heros.id === heroId);
+  const detenu = detentionDe(get(), heroId);
   if (!detenu) return void payerLePrix(get, set, tuteur, source);
   const faveur = source?.entite ? activityById(source.entite.id, get().catalogue)?.enGeole?.faveur : undefined;
   if (faveur) get().accorderLaFaveur(heroId, faveur, t('favor.tuteurDeGeole.owedTo', { lieu: nomDuLieu(get().worldMap, detenu.lieu.lieu) }), t('favor.tuteurDeGeole.desc'), 'due');
@@ -2417,6 +2421,13 @@ function appliquerLActivite(get: Get, set: Set): void {
   // La Maladresse choisit les bandes `on:'maladresse'` (`matchOutcomes`). LDB 12 l.127 ; ACE 12 l.15
   const roll = garanti(pa.roll, pa.heroId, 'jet de l’Activité');
   const issue = issueDeTest({ ...pa, roll }, { requis: 0 }, get().catalogue);
+  // TT 11 l.114-120
+  if (!pa.success) {
+    const { artefacts, sorts } = ciblesDActivite(get(), h, def);
+    const etudie = artefacts.find((i) => i.uid === pa.itemUid);
+    const appris = sorts.find((x) => cleDuSortAApprendre(x) === pa.spellId);
+    lines.push(...subirLEnergieEtrangere(get, set, h, [etudie && energieDe(etudie, get().catalogue), appris?.domaine ?? appris?.spell.domainId?.id]));
+  }
   // Sans bandes propres, l'Activité à résolveur lit celles de l'Activité du verbe (`activiteDuVerbe`). Lustria 88 l.49
   const seance = pa.chantier && def.ouvrage ? seanceDeLOuvrage(get, set, pa, h, def) : undefined;
   if (seance) lines.push(...seance.lines);

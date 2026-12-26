@@ -5,7 +5,8 @@
     "label": "Feu de camp",
     "solid": true,
     "light": {
-      "radiusM": 10
+      "radiusM": 10,
+      "feu": true
     },
     "maison": "rayon maison : aucun folio ne chiffre un feu de camp — calé sur l’étalon de la bougie (LDB 74 l.43 : 10 m), le plus petit que le canon chiffre, un foyer ouvert n’éclairant pas moins qu’une chandelle",
     "volume": {
@@ -173,7 +174,8 @@
     "label": "Brasero",
     "solid": true,
     "light": {
-      "radiusM": 8
+      "radiusM": 8,
+      "feu": true
     },
     "maison": "rayon maison : aucun folio ne chiffre un brasero — un cran SOUS le feu de camp (8 m contre 10), la cuve n’ouvrant sa flamme que vers le haut",
     "volume": {
@@ -259,7 +261,8 @@
     "solid": true,
     "light": {
       "radiusM": 10,
-      "tone": "chandelle"
+      "tone": "chandelle",
+      "feu": true
     },
     "maison": "rayon maison : le chandelier PORTE des bougies — calé sur l’étalon de la bougie (LDB 74 l.43 : 10 m) ; un chandelier n’est pas une bougie, d’où l’arbitrage plutôt que le folio",
     "volume": {
@@ -4805,7 +4808,8 @@
     "searchable": true,
     "solid": true,
     "light": {
-      "radiusM": 8
+      "radiusM": 8,
+      "feu": true
     },
     "maison": "rayon maison : braises SOUS la marmite (def d’art), sans flamme dégagée — même cran que le brasero (8 m), le chaudron masquant une part du foyer",
     "volume": {
@@ -9713,7 +9717,8 @@
     "conduit": true,
     "solid": true,
     "light": {
-      "radiusM": 10
+      "radiusM": 10,
+      "feu": true
     },
     "maison": "rayon maison : cuve de charbons ardents (def d’art) — même étalon que le feu de camp (bougie, LDB 74 l.43 : 10 m), c’est un lit de braises à ciel ouvert",
     "volume": {
@@ -10115,7 +10120,8 @@
     "solid": true,
     "light": {
       "radiusM": 10,
-      "tone": "flamme"
+      "tone": "flamme",
+      "feu": true
     },
     "cover": "totale",
     "opaque": true,
@@ -11425,7 +11431,8 @@
     "label": "Applique murale",
     "light": {
       "radiusM": 10,
-      "tone": "chandelle"
+      "tone": "chandelle",
+      "feu": true
     },
     "volume": {
       "capIdentite": "S",
@@ -14162,7 +14169,8 @@
     "label": "Lustre d'opéra",
     "light": {
       "radiusM": 10,
-      "tone": "chandelle"
+      "tone": "chandelle",
+      "feu": true
     },
     "volume": {
       "capIdentite": "S",
@@ -17101,7 +17109,7 @@
         }
       ]
     },
-    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-90 -200 180 220\"><polygon points=\"-18.4,0 0,9.2 0,0.6 -18.4,-8.6\" fill=\"#4a4753\" stroke=\"#15131a\" stroke-width=\"1\" stroke-linejoin=\"round\"/><polygon points=\"0,9.2 18.4,0 18.4,-8.6 0,0.6\" fill=\"#34323d\" stroke=\"#15131a\" stroke-width=\"1\" stroke-linejoin=\"round\"/><polygon points=\"0,-17.8 18.4,-8.6 0,0.6 -18.4,-8.6\" fill=\"#6a6773\" stroke=\"#15131a\" stroke-width=\"1\" stroke-linejoin=\"round\"/><path d=\"M-15,-14.6L-15,-8.6A15,6.3 0 0 0 15,-8.6L15,-14.6Z\" fill=\"#4a4753\" stroke=\"#15131a\" stroke-width=\"1\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M3.8,-14.6L3.8,-2.6Q12,-4.2 14.5,-8.6L14.5,-14.6Z\" fill=\"#34323d\"/><ellipse cx=\"0\" cy=\"-14.6\" rx=\"15\" ry=\"6.3\" fill=\"#6a6773\" stroke=\"#15131a\" stroke-width=\"1\"/><path d=\"M-10,-152L-11.5,-14.6A11.5,4.8 0 0 0 11.5,-14.6L10,-152Z\" fill=\"#6a6773\" stroke=\"#15131a\" stroke-width=\"1\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M3,-152L3.4,-10.2M8,-152L9,-12\" fill=\"none\" stroke=\"#33313c\" stroke-width=\"4.4\" stroke-linejoin=\"round\" stroke-linecap=\"round\" opacity=\".55\" stroke-linecap=\"butt\"/><path d=\"M-7,-152L-7.8,-12.4\" fill=\"none\" stroke=\"#8e8a98\" stroke-width=\"2.4\" stroke-linejoin=\"round\" stroke-linecap=\"round\" opacity=\".6\" stroke-linecap=\"butt\"/><path d=\"M-11,-60A11,4.6 0 0 0 11,-60M-10.6,-106A10.6,4.4 0 0 0 10.6,-106\" fill=\"none\" stroke=\"#33313c\" stroke-width=\"0.8\" stroke-linejoin=\"round\" stroke-linecap=\"round\" opacity=\".7\"/><path d=\"M-10,-152L-11.5,-14.6A11.5,4.8 0 0 0 11.5,-14.6L10,-152\" fill=\"none\" stroke=\"#15131a\" stroke-width=\"1\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M-10,-152Q-10.5,-160 -17.5,-166.5L17.5,-166.5Q10.5,-160 10,-152A10,4.2 0 0 1 -10,-152Z\" fill=\"#6a6773\" stroke=\"#15131a\" stroke-width=\"1\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M3,-148.2Q8,-149 9.6,-151.6Q10.5,-160 17,-166L5,-166Q3.6,-158 3,-148.2Z\" fill=\"#34323d\" opacity=\".7\"/><path d=\"M-11,-156.5A11,3.6 0 0 0 11,-156.5\" fill=\"none\" stroke=\"#15131a\" stroke-width=\"0.8\" stroke-linejoin=\"round\" stroke-linecap=\"round\" opacity=\".7\"/><polygon points=\"-18.4,-167 0,-157.8 0,-165.5 -18.4,-174.7\" fill=\"#6a6773\" stroke=\"#15131a\" stroke-width=\"1\" stroke-linejoin=\"round\"/><polygon points=\"0,-157.8 18.4,-167 18.4,-174.7 0,-165.5\" fill=\"#34323d\" stroke=\"#15131a\" stroke-width=\"1\" stroke-linejoin=\"round\"/><polygon points=\"0,-183.9 18.4,-174.7 0,-165.5 -18.4,-174.7\" fill=\"#8e8a98\" stroke=\"#15131a\" stroke-width=\"1\" stroke-linejoin=\"round\"/><path d=\"M-19,5q3,-4 7,-1q2,3 -1,5ZM6,7q4,-3 7,-1l-2,5Z\" fill=\"#4f5a3a\"/><path d=\"M-9,-30l2,-6l-2,-5M6,-88l-2,-7\" fill=\"none\" stroke=\"#15131a\" stroke-width=\"0.7\" stroke-linejoin=\"round\" stroke-linecap=\"round\" opacity=\".5\"/></svg>"
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-90 -200 180 220\"><polygon points=\"-18.4,0 0,9.2 0,0.6 -18.4,-8.6\" fill=\"#4a4753\" stroke=\"#15131a\" stroke-width=\"1\" stroke-linejoin=\"round\"/><polygon points=\"0,9.2 18.4,0 18.4,-8.6 0,0.6\" fill=\"#34323d\" stroke=\"#15131a\" stroke-width=\"1\" stroke-linejoin=\"round\"/><polygon points=\"0,-17.8 18.4,-8.6 0,0.6 -18.4,-8.6\" fill=\"#6a6773\" stroke=\"#15131a\" stroke-width=\"1\" stroke-linejoin=\"round\"/><path d=\"M-15,-14.6L-15,-8.6A15,6.3 0 0 0 15,-8.6L15,-14.6Z\" fill=\"#4a4753\" stroke=\"#15131a\" stroke-width=\"1\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M3.8,-14.6L3.8,-2.6Q12,-4.2 14.5,-8.6L14.5,-14.6Z\" fill=\"#34323d\"/><ellipse cx=\"0\" cy=\"-14.6\" rx=\"15\" ry=\"6.3\" fill=\"#6a6773\" stroke=\"#15131a\" stroke-width=\"1\"/><path d=\"M-10,-152L-11.5,-14.6A11.5,4.8 0 0 0 11.5,-14.6L10,-152Z\" fill=\"#6a6773\" stroke=\"#15131a\" stroke-width=\"1\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M3,-152L3.4,-10.2M8,-152L9,-12\" fill=\"none\" stroke=\"#33313c\" stroke-width=\"4.4\" stroke-linejoin=\"round\" stroke-linecap=\"round\" opacity=\".55\"/><path d=\"M-7,-152L-7.8,-12.4\" fill=\"none\" stroke=\"#8e8a98\" stroke-width=\"2.4\" stroke-linejoin=\"round\" stroke-linecap=\"round\" opacity=\".6\"/><path d=\"M-11,-60A11,4.6 0 0 0 11,-60M-10.6,-106A10.6,4.4 0 0 0 10.6,-106\" fill=\"none\" stroke=\"#33313c\" stroke-width=\"0.8\" stroke-linejoin=\"round\" stroke-linecap=\"round\" opacity=\".7\"/><path d=\"M-10,-152L-11.5,-14.6A11.5,4.8 0 0 0 11.5,-14.6L10,-152\" fill=\"none\" stroke=\"#15131a\" stroke-width=\"1\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M-10,-152Q-10.5,-160 -17.5,-166.5L17.5,-166.5Q10.5,-160 10,-152A10,4.2 0 0 1 -10,-152Z\" fill=\"#6a6773\" stroke=\"#15131a\" stroke-width=\"1\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M3,-148.2Q8,-149 9.6,-151.6Q10.5,-160 17,-166L5,-166Q3.6,-158 3,-148.2Z\" fill=\"#34323d\" opacity=\".7\"/><path d=\"M-11,-156.5A11,3.6 0 0 0 11,-156.5\" fill=\"none\" stroke=\"#15131a\" stroke-width=\"0.8\" stroke-linejoin=\"round\" stroke-linecap=\"round\" opacity=\".7\"/><polygon points=\"-18.4,-167 0,-157.8 0,-165.5 -18.4,-174.7\" fill=\"#6a6773\" stroke=\"#15131a\" stroke-width=\"1\" stroke-linejoin=\"round\"/><polygon points=\"0,-157.8 18.4,-167 18.4,-174.7 0,-165.5\" fill=\"#34323d\" stroke=\"#15131a\" stroke-width=\"1\" stroke-linejoin=\"round\"/><polygon points=\"0,-183.9 18.4,-174.7 0,-165.5 -18.4,-174.7\" fill=\"#8e8a98\" stroke=\"#15131a\" stroke-width=\"1\" stroke-linejoin=\"round\"/><path d=\"M-19,5q3,-4 7,-1q2,3 -1,5ZM6,7q4,-3 7,-1l-2,5Z\" fill=\"#4f5a3a\"/><path d=\"M-9,-30l2,-6l-2,-5M6,-88l-2,-7\" fill=\"none\" stroke=\"#15131a\" stroke-width=\"0.7\" stroke-linejoin=\"round\" stroke-linecap=\"round\" opacity=\".5\"/></svg>"
   },
   {
     "id": "arcade",
@@ -21684,7 +21692,8 @@
     "solid": true,
     "light": {
       "radiusM": 10,
-      "tone": "flamme"
+      "tone": "flamme",
+      "feu": true
     },
     "source": {
       "book": "core-rulebook-5e",
@@ -22758,7 +22767,8 @@
     "solid": true,
     "light": {
       "radiusM": 10,
-      "tone": "flamme"
+      "tone": "flamme",
+      "feu": true
     },
     "cover": "totale",
     "opaque": true,
@@ -24303,7 +24313,8 @@
     "solid": true,
     "light": {
       "radiusM": 10,
-      "tone": "flamme"
+      "tone": "flamme",
+      "feu": true
     },
     "maison": "rayon maison : aucun folio ne chiffre un foyer de salle — même étalon que la cheminée intérieure (bougie, LDB 74 l.43 : 10 m), c’est le même feu",
     "volume": {
@@ -25698,7 +25709,8 @@
     "conduit": true,
     "solid": true,
     "light": {
-      "radiusM": 10
+      "radiusM": 10,
+      "feu": true
     },
     "maison": "rayon maison : gueule d’un fourneau en chauffe — même étalon que le foyer de forge (bougie, LDB 74 l.43 : 10 m), c’est le même lit de braises",
     "volume": {
@@ -31143,7 +31155,8 @@
     "label": "Lustre à bougies",
     "light": {
       "radiusM": 10,
-      "tone": "chandelle"
+      "tone": "chandelle",
+      "feu": true
     },
     "maison": "rayon maison : le lustre PORTE six bougies (def d’art : une couronne de fer et ses bobèches) — calé sur l’étalon de la bougie (LDB 74 l.43 : 10 m), le canon ne chiffrant pas le nombre de mèches",
     "source": {
@@ -33320,7 +33333,8 @@
     "label": "Table de jeu",
     "light": {
       "radiusM": 10,
-      "tone": "chandelle"
+      "tone": "chandelle",
+      "feu": true
     },
     "searchable": true,
     "solid": true,
@@ -34251,7 +34265,8 @@
     "label": "Alcôve à banquettes",
     "light": {
       "radiusM": 10,
-      "tone": "chandelle"
+      "tone": "chandelle",
+      "feu": true
     },
     "maison": "rayon maison : la table PORTE une chandelle — calé sur l’étalon de la bougie (LDB 74 l.43 : 10 m)",
     "source": {
@@ -34751,7 +34766,8 @@
     "label": "Oratoire de Ranald",
     "light": {
       "radiusM": 10,
-      "tone": "chandelle"
+      "tone": "chandelle",
+      "feu": true
     },
     "maison": "rayon maison : l’oratoire PORTE une chandelle — calé sur l’étalon de la bougie (LDB 74 l.43 : 10 m)",
     "source": {
@@ -34951,7 +34967,8 @@
     "label": "Table de comptable",
     "light": {
       "radiusM": 10,
-      "tone": "chandelle"
+      "tone": "chandelle",
+      "feu": true
     },
     "maison": "rayon maison : la table PORTE une chandelle — calé sur l’étalon de la bougie (LDB 74 l.43 : 10 m)",
     "source": {
@@ -35392,7 +35409,8 @@
     "label": "Âtre à chaudron",
     "light": {
       "radiusM": 10,
-      "tone": "flamme"
+      "tone": "flamme",
+      "feu": true
     },
     "maison": "rayon maison : aucun folio ne chiffre un âtre — même étalon que le feu de camp (bougie, LDB 74 l.43 : 10 m), c’est le même foyer ouvert. Couvert maison : un manteau d’âtre maçonné s’apparente au mur de pierre de l’étalon de couvert TOTAL (LDB 14 l.86), et il coupe la vue",
     "source": {
@@ -35597,7 +35615,8 @@
     "label": "Âtre à broche",
     "light": {
       "radiusM": 10,
-      "tone": "flamme"
+      "tone": "flamme",
+      "feu": true
     },
     "maison": "rayon maison : aucun folio ne chiffre un âtre — même étalon que le feu de camp (bougie, LDB 74 l.43 : 10 m), c’est le même foyer ouvert. Couvert maison : un manteau d’âtre maçonné s’apparente au mur de pierre de l’étalon de couvert TOTAL (LDB 14 l.86), et il coupe la vue",
     "source": {
@@ -36494,7 +36513,8 @@
     "label": "Fourneau de cuisine",
     "light": {
       "radiusM": 10,
-      "tone": "flamme"
+      "tone": "flamme",
+      "feu": true
     },
     "conduit": true,
     "searchable": true,
@@ -36734,7 +36754,8 @@
     "label": "Table dressée",
     "light": {
       "radiusM": 10,
-      "tone": "chandelle"
+      "tone": "chandelle",
+      "feu": true
     },
     "maison": "rayon maison : la table PORTE une chandelle — calé sur l’étalon de la bougie (LDB 74 l.43 : 10 m)",
     "source": {
@@ -36931,7 +36952,8 @@
     "label": "Grande table dressée",
     "light": {
       "radiusM": 10,
-      "tone": "chandelle"
+      "tone": "chandelle",
+      "feu": true
     },
     "maison": "rayon maison : la table PORTE une chandelle — calé sur l’étalon de la bougie (LDB 74 l.43 : 10 m)",
     "source": {
@@ -37440,7 +37462,8 @@
     "label": "Pupitre de maître d’hôtel",
     "light": {
       "radiusM": 10,
-      "tone": "chandelle"
+      "tone": "chandelle",
+      "feu": true
     },
     "maison": "rayon maison : le pupitre PORTE une chandelle — calé sur l’étalon de la bougie (LDB 74 l.43 : 10 m)",
     "source": {
@@ -37749,7 +37772,8 @@
     "label": "Autel de Stromfels",
     "light": {
       "radiusM": 10,
-      "tone": "chandelle"
+      "tone": "chandelle",
+      "feu": true
     },
     "maison": "rayon maison : l’autel PORTE une chandelle — calé sur l’étalon de la bougie (LDB 74 l.43 : 10 m)",
     "source": {

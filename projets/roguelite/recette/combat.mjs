@@ -40,7 +40,7 @@ await recette('combat', async (b, constater) => {
       s.ennemis = ['orc', 'orc', 'gobelin', 'gobelin', 'gobelin', 'chamane-gobelin-des-forets'];
     }, '[data-a="avancer"]');
     await p.click('[data-a="avancer"]');
-    await p.waitForSelector('#combat .main [data-zone^="fenetre."]');
+    await p.waitForSelector('#combat .main [data-jeu]:enabled');
     await constater(!await herosCaches(p), `${l} : le combat s'ouvre sur le groupe entier, que rien ne couvre`);
     await automatiser(p, 4);
     let capture = false;
@@ -80,17 +80,20 @@ await recette('combat', async (b, constater) => {
     const larges = () => m.evaluate((largeur) => [document.documentElement, document.querySelector('#combat'), ...document.querySelectorAll('#combat :is(.chrome-du-combat, .main)')]
       .filter((el) => el.scrollWidth > el.clientWidth + 1 || el.getBoundingClientRect().right > largeur + 1)
       .map((el) => `${el.id || el.className} ${el.scrollWidth}/${el.clientWidth}`), l);
-    const fenetre = await m.waitForSelector('#combat .main [data-zone^="fenetre."]', { timeout: 30_000 }).then(() => larges(), () => null);
+    await m.waitForSelector('#combat .main [data-jeu]:enabled');
     await constater(!await herosCaches(m), `${l} × ${h} : le combat s'ouvre sur le groupe entier, que rien ne couvre`);
-    // Chaque fenêtre de jet jusqu'au premier coup reçu, ses gestes à l'écran sans défiler.
-    const horsDeVue = [];
+    // Chaque fenêtre de jet jusqu'au premier coup reçu, sans débord en largeur, ses gestes à l'écran sans défiler.
+    const horsDeVue = [], debords = [];
     let fenetres = 0;
     const unPas = async () => {
       const gestes = await m.evaluate(() => {
         const [jet, suites] = ['#combat .main #jet', '#combat .main #suites'].map((s) => document.querySelector(s)?.getBoundingClientRect());
         return jet && suites && { titre: document.querySelector('#combat .main #jet > .ruban').textContent, tient: jet.left >= 0 && jet.right <= innerWidth && suites.top >= 0 && suites.bottom <= innerHeight };
       });
-      if (gestes) fenetres++;
+      if (gestes) {
+        fenetres++;
+        debords.push(...await larges());
+      }
       if (gestes && !gestes.tient) horsDeVue.push(gestes.titre);
       const presse = (await fenetreDuCombat(m)) ?? (await m.$('#combat .main [data-zone^="fenetre."] [data-jeu]:not([disabled])'));
       if (presse) await presse.click();
@@ -106,10 +109,10 @@ await recette('combat', async (b, constater) => {
       return r.width > 0 && r.top >= 0 && r.right <= innerWidth && !couvre;
     });
     await m.screenshot({ path: `${CAPTURES}/combat-${l}x${h}.png` });
-    await constater(fenetre?.length === 0, `${l} × ${h} : la fenêtre du combat posée, rien ne déborde en largeur${fenetre?.length ? ` → ${fenetre.join(', ')}` : ''}`);
     await constater(zoom, `${l} × ${h} : les ronds du zoom en vue, hors du chrome et du tour`);
     await constater(tour?.length === 0, `${l} × ${h} : le tour d'un héros posé, rien ne déborde en largeur${tour?.length ? ` → ${tour.join(', ')}` : ''}`);
     for (let n = 0; n < 150 && !fenetres; n++) await unPas();
+    await constater(fenetres > 0 && !debords.length, `${l} × ${h} : la fenêtre du combat posée, rien ne déborde en largeur${debords.length ? ` → ${debords.join(', ')}` : ''}`);
     await constater(fenetres > 0 && !horsDeVue.length, `${l} × ${h} : les gestes de chaque fenêtre à l'écran sans défiler (${fenetres} fenêtre(s)${horsDeVue.length ? ` ; hors de vue : ${horsDeVue.join(', ')}` : ''})`);
     // Le combat mené à son issue : le geste qui en sort est à l'écran, avec ou sans le butin d'une victoire (MyEdO/game#7160).
     await automatiser(m);

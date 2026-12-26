@@ -42,16 +42,18 @@ export const pasSousLeContrecoup = (contrecoups: readonly ContrecoupEnJeu[], pas
   Math.min(pas, ...contrecoups.flatMap(({ contrecoup }) => contrecoup.pasDeSurincantation ?? []));
 
 /** Ce que `contrecoups` font de chaque Imparfaite de `c`, son composant utilisé (`composant`) ou non. LDB 46 l.111 ;
- *  LDB 49 l.5 ; CRB 072 l.81 ; TOS 27 l.11 */
+ *  LDB 49 l.5 ; CRB 072 l.81 ; TOS 27 l.11 ; TT 11 l.23 */
 export function regimeDeLImparfaite(c: Pick<Combatant, 'talents'>, contrecoups: readonly ContrecoupEnJeu[], composant: boolean, jetMax?: number) {
   const tous = contrecoups.map((x) => x.contrecoup);
   const protege = composant && !tous.some((x) => x.composantSansEffet);
   const jusqua = protege ? jetMax : undefined;
+  const tiree = contrecoups.find((x) => x.source.kind === 'domaine' && x.contrecoup.imparfaites)?.source.id;
   const corruption = tous.reduce((n, x) => n + (x.corruptionParTirage ?? 0), 0);
   return {
     componentDowngrade: protege && jusqua === undefined,
     ...(jusqua === undefined ? {} : { composantJusqua: jusqua }),
     ...(corruption ? { corruptionParTirage: corruption } : {}),
+    ...(tiree === undefined ? {} : { domaineDesImparfaites: tiree }),
     ...(tous.some((x) => x.toutesMajeuresSauf && !c.talents.some((t) => x.toutesMajeuresSauf!.some((s) => s === t.talentId))) ? { toutesMajeures: true as const } : {}),
   };
 }

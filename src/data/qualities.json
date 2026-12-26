@@ -4604,7 +4604,8 @@
                     }
                   },
                   "ignoreTB": true,
-                  "ignoreAP": true
+                  "ignoreAP": true,
+                  "degats": true
                 }
               ]
             }
@@ -6964,7 +6965,11 @@
         "flow": {
           "kind": "si",
           "condition": {
-            "kind": "enPleineLumiere"
+            "kind": "eclairage",
+            "who": "caster",
+            "est": [
+              "plein"
+            ]
           },
           "alors": {
             "kind": "test",
@@ -9918,7 +9923,10 @@
     },
     "passive": [
       {
-        "op": "percerLesVapeurs"
+        "op": "percer",
+        "quoi": [
+          "fumee"
+        ]
       }
     ],
     "selonLObjet": [
@@ -9926,8 +9934,10 @@
         "exemplaires": 2,
         "passive": [
           {
-            "op": "percerLesVapeurs",
-            "magiques": true
+            "op": "percer",
+            "quoi": [
+              "vapeurMagique"
+            ]
           }
         ]
       },

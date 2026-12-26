@@ -15,7 +15,7 @@ import { ciblePsy } from '../engine/psych/ciblage';
 import type { Combatant } from '../engine/types';
 import type { Banc } from './banc.testkit';
 import { applyMiscast, openAttackCascade } from './combatFlow';
-import { avanceEtapeCascade, draineEtapes } from './cascade.testkit';
+import { avanceEtapeCascade, draineEtapes, jouerLaFrappe } from './cascade.testkit';
 import { enSequence, feuilleDOps, incanterEnCombat, ouvrirLeCombatDeSorts, sortEnCombat } from './incantationEnCombat.testkit';
 import { meteoDuLieu } from './meteoDuLieu';
 import { deDeCombat, ouvrirLeTourSuivant } from './ouvertureDuTour.testkit';
@@ -43,7 +43,7 @@ const hantise = (autre: string) => ({ op: 'grantPsychTrait', auChoix: ['haine', 
 const HANTE = sortEnCombat('hante', surLaCible({ op: 'aura', rangeMeters: 8, affects: 'tous', passive: [{ ...hantise('phobie'), envers: 'porteur' }] }));
 const RAGE = sortEnCombat('rage', surLaCible({ ...hantise('frenesie'), envers: 'personneChoisie', durationRounds: 2 }), INSTANT);
 const CIEL = sortEnCombat('ciel', feuilleDOps('caster', { op: 'meteoImposee', heures: 2, auChoix: ['temps', 'vent', 'visibilite'] }), { target: { kind: 'self' }, ...INSTANT });
-const CHARME = sortEnCombat('charme', surLaCible({ op: 'testDAgir', skill: CALME, difficulty: 'intermediaire', contre: 'lunLAutre', echec: [{ op: 'condition', id: { id: 'surpris' } }] }));
+const CHARME = sortEnCombat('charme', surLaCible({ op: 'testDAgir', tests: [{ skill: CALME, difficulty: 'intermediaire' }], contre: 'lunLAutre', echec: [{ op: 'condition', id: { id: 'surpris' } }] }));
 const NAPPE = sortEnCombat('nappe', surLaCible({ op: 'wounds', amount: 2, ignoreTB: true, ignoreAP: true }), { target: { kind: 'area', span: 'diameter', meters: 8 }, ...INSTANT });
 const OUVERT = sortEnCombat('ouvert', RIEN, { missile: true, damage: 2, ...INSTANT });
 const DON = sortEnCombat('don', feuilleDOps('caster', { op: 'sortOuvert', auChoix: true }, { op: 'effetsDeclenches', effects: [{ trigger: 'onMiscast', on: 'soi', surLeSortOuvert: true,
@@ -114,16 +114,17 @@ describe('La frappe à la ronde (TOS 28 l.73)', () => {
     const { banc, acteur } = ouvrir({ characteristics: { 'capacite-de-combat': 95 }, talents: [{ talentId: 'coup-puissant', times: 1 }],
       weapons: [{ uid: 'epee', label: 'Épée', type: 'melee', damage: { flat: 6, plusBF: false }, qualities: [] }] }, [temoin('ami', 10), temoin('autre', 9, 7), temoin('loin', 14)]);
     deDeCombat(11);
-    incanterEnCombat(banc, SPASME);
+    incanterEnCombat(banc, SPASME, { jusqua: 'jetDAttaque' });
     const jeu = banc.getState;
     const tus = () => (acteur('cible').activeEffects ?? []).filter((e) => e.suppressedSource).length;
     const frappes: [string, number][] = [];
-    for (let i = 0; i < 4 && jeu().pendingDefense; i++) {
+    for (let i = 0; i < 4 && jeu().pendingAttack; i++) {
+      jouerLaFrappe(jeu, 11);
       frappes.push([jeu().pendingDefense!.defenderId, tus()]);
       jeu().jetLancer('defense');
       jeu().jetImposerLeResultat('defense', 97);
       jeu().jetValider('defense');
-      draineEtapes(jeu, 20);
+      for (let n = 0; n < 20 && jeu().pendingCascade && !jeu().pendingAttack; n++) avanceEtapeCascade(jeu);
     }
     expect([frappes, tus()]).toEqual([[['ami', 1], ['autre', 1]], 0]);
     expect(['ami', 'autre', 'loin', 'cible'].map((id) => perdues(acteur(id)) > 0)).toEqual([true, true, false, false]);

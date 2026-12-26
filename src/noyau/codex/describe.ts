@@ -79,7 +79,7 @@ function flowSummary(f: Flow, etats: readonly EtatDeclare[], cat: Catalogue): st
       return t(f.test.interlocuteur ? 'codex.tech.jetDeLInterlocuteur' : f.test.chacun ? `codex.tech.jetChacun.${f.test.chacun}` as const : 'codex.tech.jet', { oppose, sujet, ok: flowSummary(f.reussite, etats, cat), ko: flowSummary(f.echec, etats, cat) });
     }
     case 'choix': {
-      return t('codex.tech.choix', { invite: f.invite, options: optionsDites(f.options).map((o) => {
+      return t(f.par ? 'codex.tech.choixDeLaCible' : 'codex.tech.choix', { invite: f.invite, options: optionsDites(f.options).map((o) => {
         return t('codex.tech.choix.option', {
           label: o.label, cout: o.cout ? t('codex.tech.choix.cout', { cout: libelleDuCout(o.cout, 'cout', cat) }) : '',
           effet: o.flow ? flowSummary(o.flow, etats, cat) : t('codex.flow.rien'),
@@ -91,6 +91,7 @@ function flowSummary(f: Flow, etats: readonly EtatDeclare[], cat: Catalogue): st
       const faire = flowSummary(f.faire, etats, cat);
       return typeof f.qui === 'object' ? t('codex.tech.pourChaque.auChoix', { qui: adversairesAuChoixDits(f.qui.auChoix, cat), faire }) : t(f.aPortee ? 'codex.tech.pourChaque.aPortee' : 'codex.tech.pourChaque', { faire });
     }
+    case 'repeter': return t('codex.tech.repeter', { n: humanizeFormula(f.fois, cat), faire: flowSummary(f.faire, etats, cat) });
   }
 }
 
@@ -158,7 +159,8 @@ function flowOpRows(f: Flow, etats: readonly EtatDeclare[], cat: Catalogue): Cod
       });
     }
     case 'repartition': return f.effets ? flowOpRows(f.effets, etats, cat) : [];
-    case 'pourChaque': return flowOpRows(f.faire, etats, cat);
+    case 'pourChaque':
+    case 'repeter': return flowOpRows(f.faire, etats, cat);
   }
 }
 
@@ -191,7 +193,7 @@ export const effetDeLOption = ({ remplace, sort, ajoute, effects, epargne, attri
   remplace && t('codex.surincantation.remplace'),
   sort?.range && t('codex.surincantation.portee', { v: formatSpellRange(sort.range) }),
   sort?.target && t('codex.surincantation.cible', { v: formatSpellTarget(sort.target) }),
-  sort?.duration && t('codex.surincantation.duree', { v: formatSpellDuration(sort.duration) }),
+  sort?.duration && t('codex.surincantation.duree', { v: formatSpellDuration(sort.duration, cat) }),
   sort?.damage !== undefined && t('codex.surincantation.degats', { v: sort.damage }),
   sort?.degatsContre && t('codex.surincantation.degats', { v: degatsContreDits(sort.degatsContre, etats, cat) }),
   ajoute?.zone !== undefined && t('codex.surincantation.ajoutDeZone', { v: formuleSignee(ajoute.zone, cat) }),
@@ -216,9 +218,10 @@ export const prixDeLOption = (prix: GameOp[], etats: readonly EtatDeclare[], cat
  *  DR, ce qu'elle change et ce qu'elle joue. LDB 47 l.17 */
 export function surincantationSection(groupes: EntreeDuDataset<'spells'>['surincantation'], etats: readonly EtatDeclare[], cat: Catalogue = catalogueDuProcessus()): CodexSection | null {
   if (!groupes?.length) return null;
-  const rows = groupes.flatMap(({ condition, prix, echelle, marge, siDegats, options }): CodexRow[] => [
+  const rows = groupes.flatMap(({ condition, prix, echelle, marge, siDegats, exclusif, options }): CodexRow[] => [
     ...(condition ? [{ t: 'sub', label: t('codex.describe.si', { v: humanizeCondition(condition, etats, false, cat) }) } as const] : []),
     ...(marge ? [{ t: 'text', text: t(siDegats ? 'codex.surincantation.margeEtDegats' : 'codex.surincantation.marge', { dr: marge }) } as const] : []),
+    ...(exclusif ? [{ t: 'text', text: t('codex.surincantation.exclusif') } as const] : []),
     ...(prix ? [{ t: 'kv', k: t('codex.surincantation.prix'), v: prixDeLOption(prix, etats, cat) } as const] : []),
     ...(echelle ? [{ t: 'text', text: t('codex.surincantation.echelle') } as const] : []),
     ...(options ?? []).map((option) => ({

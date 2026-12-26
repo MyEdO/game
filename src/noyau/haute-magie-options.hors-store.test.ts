@@ -9,7 +9,7 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { itemFromTrappingById, recomputeLoadout } from '../engine/items';
 import { paPortes } from '../engine/armourBypass';
 import type { Combatant, Weapon } from '../engine/types';
-import { imposerLesD100 } from './battleRng.testkit';
+import { imposerLesD100, jeterLeD100 } from './battleRng.testkit';
 import { draineCascade, type PoseDe } from './cascade.testkit';
 import { resolveAttack, resolveDualSecond } from './combatFlow';
 import { cliquerSurLeCombattant } from './combatOrParty';
@@ -32,7 +32,7 @@ const FORMES = sortEnCombat('formes', feuilleDOps('target', car('force', 10)), s
   option('vif', 1, { effects: feuilleDOps('target', car('initiative', 10)) })));
 const SOUS_TEST = sortEnCombat('sous-test', enSequence({ kind: 'si', condition: { kind: 'effetDurable', id: 'distrait' }, alors: feuilleDOps('target', etat('sonne')), sinon: feuilleDOps('target', etat('aveugle')) }),
   surincantation(option('avant', 2, { epreuve: { test: TEST, effects: feuilleDOps('target', { op: 'effetDurable', effet: 'distrait', durationRounds: 1 }) } })));
-const COMMUN = sortEnCombat('commun', feuilleDOps('target', { ...car('force', 0), tirage: { tire: 'don', de: { dice: { n: 3, sides: 10 } } } }), RONDE);
+const COMMUN = sortEnCombat('commun', feuilleDOps('target', { op: 'charMod', characteristic: 'force', mod: { tire: 'don', de: { dice: { n: 3, sides: 10 } } } }), RONDE);
 const MALEFICE = sortEnCombat('malefice-gene', feuilleDOps('target', { op: 'grantTrait', trait: { id: 'ethere' } }), { domainId: { id: 'dhar' } });
 const FAVEUR = sortEnCombat('faveur-genee', feuilleDOps('target', car('force', 10)), { domainId: { id: 'feu' } });
 const SUSPEND = sortEnCombat('suspend', feuilleDOps('target', { op: 'suspendreLObjet', auChoix: true }), { domainId: HAUTE });
@@ -271,7 +271,7 @@ describe('Un tir manqué contre un porteur (HEPG 42 l.65)', () => {
   it.each([[true, 5], [false, 90]])('la machine le relance d’office : maudit %s', (maudit, du) => {
     const { banc, acteur } = lice(maudit);
     imposerLesD100(90, 5);
-    expect(resolveAttack(banc.getState, acteur('cible'), acteur('lanceur'), ARC)!.res.attackerRoll).toBe(du);
+    expect(resolveAttack(banc.getState, acteur('cible'), acteur('lanceur'), ARC, jeterLeD100)!.res.attackerRoll).toBe(du);
   });
 
   it.each([[true, 5], [false, 90]])('à la 2ᵉ frappe de deux armes aussi : maudit %s', (maudit, du) => {
@@ -285,6 +285,6 @@ describe('Un tir manqué contre un porteur (HEPG 42 l.65)', () => {
     const { banc, acteur } = lice(false);
     acteur('cible').castPenalties = [{ label: 'Fortune', skill: 'all', roundsLeft: 3, doublesRates: 'horsMagie' }];
     imposerLesD100(de);
-    expect(resolveAttack(banc.getState, acteur('cible'), acteur('lanceur'), ARC)!.res.hit).toBe(touche);
+    expect(resolveAttack(banc.getState, acteur('cible'), acteur('lanceur'), ARC, jeterLeD100)!.res.hit).toBe(touche);
   });
 });

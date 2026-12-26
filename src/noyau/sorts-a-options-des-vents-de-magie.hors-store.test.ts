@@ -14,6 +14,7 @@ import { effectiveTalents } from '../engine/talentsPossedes';
 import type { Combatant, ItemInstance } from '../engine/types';
 import { castCommitZone, effectiveSpellOf } from './combatFlow';
 import { fenetreDIncantation } from './fenetreDIncantation';
+import { runCombatHooks } from './combatHooks';
 import {
   auCombat,
   capacite,
@@ -61,7 +62,6 @@ describe('La fenêtre offre les options du texte, et leur prix', () => {
     ['etreinte-d-iyrtu', [['force', 1]]],
     ['haleine-fetide', [['largeur', 2]]],
     ['transformation-de-kadon', [['autrui', 4, 1], ...['dresse-dompte', 'dresse-garde', 'dresse-guerre', 'dresse-monture', 'dresse-trait'].map((o): [string, number, number] => [o, 4, 1])]],
-    ['flamme-inextinguible', [['jours', 2, 1], ['semaines', 4, 1], ['mois', 6, 1]]],
     ['flamme-fascinante', [['foyer', 2, 1], ['grand-feu', 4, 1]]],
     ['tempete-de-flammes', [['taille', 2]]],
     ['epees-sanguines', [['epee', 2, 5]]],
@@ -104,16 +104,18 @@ describe('Chaque prise joue la clause', () => {
     expect([avec(0, {}), avec(0, {}, 'sans-trace'), avec(0, marcheur), avec(2, marcheur), avec(4, marcheur), avec(2, marcheur, 'sans-trace')]).toEqual([[1, false], [1, true], [2, false], [3, false], [4, false], [3, true]]);
   });
 
-  it('Horreurs noires : Peur 1 à qui s’y trouve, l’indice du palier pris', () => {
+  it('Horreurs noires : Peur 1 à qui la voit, l’indice du palier pris', () => {
     const peur = (option: number) => {
       const { banc, qui } = auCombat({ id: 'c', x: 6 }, { id: 'loin', x: 12 });
       jeter({ banc, qui }, 'horreurs-noires', 'c');
       if (option) banc.getState().jetRegler('incantation', 'surincantationOption', option);
       expect(banc.getState().pendingCast?.overcast?.option ?? 0).toBe(option);
       castCommitZone(banc.getState, banc.setState, { x: 6, y: 4 });
+      expect(['c', 'loin'].flatMap((id) => qui(id).psychState ?? [])).toEqual([]);
+      runCombatHooks('onRoundEnd', { get: banc.getState, set: banc.setState, battle: banc.getState().battle!, sink: () => {} });
       return ['c', 'loin'].map((id) => qui(id).psychState?.map((p) => [p.type, p.indice]) ?? []);
     };
-    expect([peur(0), peur(2), peur(6)]).toEqual([[[['peur', 1]], []], [[['peur', 2]], []], [[['peur', 4]], []]]);
+    expect([peur(0), peur(2), peur(6)]).toEqual([1, 2, 4].map((indice) => [[['peur', indice]], [['peur', indice]]]));
   });
 
   it('Amarante : les trois Résistances, un niveau de plus par prise à celles qu’il avait', () => {
@@ -242,6 +244,7 @@ describe('Chaque prise joue la clause', () => {
     const { qui } = auCombat();
     const duree = (...o: string[]) => effectiveSpellOf({ spellId: 'flamme-inextinguible', optionsDeSurincantation: o.map((x) => `spells:flamme-inextinguible:${x}` as const) }, qui('l'), CAT)!.duration;
     const bfm = { bonusOf: 'force-mentale' };
+    expect(sort('flamme-inextinguible').surincantation![0]!.options!.map((o) => [o.id, o.dr, o.chaque])).toEqual([['jours', 2, undefined], ['semaines', 4, undefined], ['mois', 6, undefined]]);
     expect([duree(), duree('jours'), duree('semaines'), duree('mois')]).toEqual([
       { kind: 'clock', value: bfm, unit: 'hours' }, { kind: 'clock', value: bfm, unit: 'days' },
       { kind: 'clock', value: { times: { of: bfm, factor: 8 } }, unit: 'days' }, { kind: 'clock', value: { times: { of: bfm, factor: 33 } }, unit: 'days' },
@@ -307,18 +310,26 @@ describe('Chaque prise joue la clause', () => {
     expect([mods(0), mods(2), mods(4), mods(4, false)]).toEqual([[], ['savoir'], ['savoir', 'perception'], ['savoir']]);
   });
 
-  it.each([
-    ['epees-sanguines', 'epee', 'en invoquer une supplémentaire'],
-    ['croissance-vitale', 'tripler', 'la tripler avec deux Rounds'],
-  ])('%s, %s : la clause se dit une fois par prise, jamais sans prise', (id, option, clause) => {
+  it('Croissance vitale, triplée : la clause se dit une fois par prise, jamais sans prise', () => {
     const fois = (...options: string[]) => {
       const { banc, qui } = auCombat({ id: 'c', x: 3, kind: 'heros' });
-      jeter({ banc, qui }, id, sort(id).range?.kind === 'self' ? 'l' : 'c');
-      prendre(banc, id, ...options);
+      jeter({ banc, qui }, 'croissance-vitale', 'c');
+      prendre(banc, 'croissance-vitale', ...options);
       valider(banc);
-      return dits(banc).split(clause).length - 1;
+      return dits(banc).split('la tripler avec deux Rounds').length - 1;
     };
-    expect([fois(), fois(option)]).toEqual([0, 1]);
+    expect([fois(), fois('tripler')]).toEqual([0, 1]);
+  });
+
+  it('Épées sanguines : une épée, une de plus par prise', () => {
+    const epees = (...options: string[]) => {
+      const { banc, qui } = auCombat({ id: 'c', x: 3, kind: 'heros' });
+      jeter({ banc, qui }, 'epees-sanguines');
+      prendre(banc, 'epees-sanguines', ...options);
+      valider(banc);
+      return banc.getState().battle!.combatants.filter((c) => c.creatureId === 'epee-sanguine').length;
+    };
+    expect([epees(), epees('epee'), epees('epee', 'epee')]).toEqual([1, 2, 3]);
   });
 });
 

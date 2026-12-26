@@ -1,9 +1,12 @@
 import { elanFixe } from '../engine/elan.testkit';
-import { describe, it, beforeEach, expect } from 'vitest';
+import { afterEach, describe, it, beforeEach, expect, vi } from 'vitest';
 import { applySurprise, computeMoveReach } from './combatFlow';
 import { chooseEnemyAction } from './monde/ai';
 import { effectiveMovement } from '../engine/encumbrance';
 import { seedBattleRng } from './battleRng';
+import { imposerLesD100 } from './battleRng.testkit';
+import { draineCascade } from './cascade.testkit';
+import { stepOpposedFreeze } from './cascade';
 import { hasCondition } from '../engine/conditions';
 
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -14,6 +17,7 @@ import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.te
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
+afterEach(() => { vi.restoreAllMocks(); });
 
 const scene = () => emptyScene('s', 10, 10);
 const C = (over: Partial<Combatant>): Combatant =>
@@ -61,11 +65,23 @@ describe('Surprise — établissement & comportement (LDB 13 l.52-81 / 16 l.130-
     expect(banc.getState().battle!.combatants[0].resolve).toBe(0);
   });
 
-  it('aucune surprise déclarée → personne n\'est Surpris', () => {
-    const hero = C({ id: 'h', kind: 'heros' });
-    const enemy = C({ id: 'e', kind: 'ennemi' });
-    // applySurprise n'est appelé que si enc.surprise est défini ; ici on vérifie juste l'état initial.
-    expect(hasCondition(hero, 'surpris')).toBe(false);
-    expect(hasCondition(enemy, 'surpris')).toBe(false);
+  it('trois guetteurs tenus : une seule Discrétion, figée pour toute la bande, et une issue par guetteur (LDB 13 l.77)', () => {
+    const PERCEPTION = { initiative: 40, agilite: 40 } as never;
+    const guetteurs = ['h1', 'h2', 'h3'].map((id) => C({ id, characteristics: PERCEPTION }));
+    const embusqueurs = [C({ id: 'e1', kind: 'ennemi', characteristics: PERCEPTION }), C({ id: 'e2', kind: 'ennemi', characteristics: PERCEPTION })];
+    banc.setState({
+      battle: { combatants: [...guetteurs, ...embusqueurs], order: ['h1', 'h2', 'h3', 'e1', 'e2'], turn: -1, round: 1, log: [], over: null } as never,
+      pendingLogQueue: [], pendingCascade: null,
+    });
+    imposerLesD100(35, 99, 99, 99);
+    applySurprise(banc.getState, banc.setState, 'groupe');
+    const etapes = banc.getState().pendingCascade!.participants;
+    expect(etapes.map((e) => e.kind)).toEqual(['testDeclencheEnBande']);
+    expect(etapes[0].participants!.map((r) => [r.id, r.result])).toEqual([['h1', null], ['h2', null], ['h3', null]]);
+    expect(stepOpposedFreeze(etapes[0])?.aT.roll).toBe(35);
+    vi.restoreAllMocks();
+    const des: Record<string, number> = { h1: 5, h2: 95, h3: 96 };
+    draineCascade(banc.getState, 10, (_, rangee) => (rangee ? des[rangee.id] : undefined));
+    expect(banc.getState().battle!.combatants.filter((c) => hasCondition(c, 'surpris')).map((c) => c.id)).toEqual(['h2', 'h3']);
   });
 });

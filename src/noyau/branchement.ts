@@ -12,13 +12,20 @@ import type { Get, Set } from './flowTypes';
 import {
   poserLaReactionPsychologique,
   setConditionGainedHook,
-  finDEffet,
-  removeActiveEffects,
   setWoundsLostHook,
+  finDEffet,
+  modificateurAuChoix,
+  prochainesAttaquesConsommees,
+  prochainsConsommes,
+  removeActiveEffects,
 } from '../engine/conditions';
 import type { Applique } from '../engine/faits';
 import { prochainTestDOffice } from '../engine/issueDeSeance';
-import type { ActiveEffect, Combatant } from '../engine/types';
+import type {
+  ActiveEffect,
+  Combatant,
+  LigneDeSource,
+} from '../engine/types';
 import { poserLeNommeur } from '../engine/nom';
 import { poserLeNommeurDeLieu } from '../engine/nomDeLieu';
 import { nomDuSujetDeCarte } from './worldMap';
@@ -30,9 +37,9 @@ import { alliesAuContactParmi } from './combat/surnombre';
 import { elanEnSelle } from './mount';
 import {
   avecSource,
-  deModifie,
   poserLaLectureDuPorteur,
   poserLObservateurDesJets,
+  poserLaRelanceAuDe,
   poserLeModulateurDesJets,
   type JetDeTest,
   type Cible,
@@ -51,6 +58,7 @@ import { chargeDuJet } from './jetsEnVue';
 import { batailleEntreJoueurs } from './sieges';
 import { nomEnVue, nomObserve } from './visionDuGroupe';
 import { factionDuMembre } from './compagnies';
+import { relanceDeLIA, relanceGratuiteDeLIA } from './rollFlowFactory';
 import { marquerLeChefDeGuerre, setClotureDeCascade } from './cascade';
 import { dispatchCascadeDone } from './combatSlice';
 import {
@@ -62,6 +70,7 @@ import { interrompreParUnePerte } from './combatFlow';
 import { rateSurDouble } from '../engine/magic';
 import { apportsDuPorteur, lireLePorteur, porteurDuJet } from './soldeDuJet';
 import { engagerLUsage, usageDeLIA } from './usagesDeSeanceDuJet';
+import { tenuParUnHumain } from './sieges';
 import { estUneDefense, gacherLaVisee } from './visee';
 import { poserLesTables, retirerLesTables, type TablesDuJeu } from './tablesPosees';
 
@@ -112,76 +121,86 @@ export function brancherLeJeu(b: Branchement, tables: TablesDuJeu): void {
   });
   poserLaLectureDuPorteur((jet, cible) => lireLePorteur(get(), jet, cible));
   poserLeModulateurDesJets((jet, roll, cible, origine) => modulerLeJet(get, set, jet, roll, cible, origine));
+  poserLaRelanceAuDe((jet, rendu) => (rendu.success ? relanceDeLIA(get, set, jet) : relanceGratuiteDeLIA(get, set, jet, rendu)));
   setClotureDeCascade((done) => dispatchCascadeDone(get, set, done));
 }
 
-/** Retire à l'acteur `id` ceux de ses effets `pris` qu'un jet vient de consommer, leur fin dite au journal. CRB 024 l.50-54 ; HEPG 47 l.175 */
-function consommerLesEffets(get: Get, set: Set, id: string, effets: readonly ActiveEffect[] | undefined, pris: readonly ActiveEffect[]): void {
-  const rangs = new Set(pris.map((e) => (effets ?? []).indexOf(e)));
-  if (!rangs.size) return;
+/** L'Avantage et le Désavantage du porteur d'un jet neuf (`avantageDuTest`), et les sources qu'il y apporte (`apportsDuPorteur`),
+ *  lus sur l'état sous son catalogue ; les jetons à usage unique qui ont servi lui sont retirés (`removeActiveEffects`),
+ *  leur fin dite au journal ; un Test dont la réussite lui est acquise la prend, sans rien d'autre (`prochainTestDOffice`,
+ *  HEPG 47 l.175). Les sources du porteur restent sur le jet, même à solde nul. Un porteur qu'aucun siège humain
+ *  ne tient y engage ses usages de séance (`usageDeLIA`). Un Test forcé sans dé (`forcee`) n'en prend rien. CRB 024 l.50-54 ; CRB 021 l.514, l.652 */
+function avantageDuPorteur(get: Get, set: Set, jet: JetDeTest, roll: number, cible: Cible, { forcee }: OrigineDuJet): ReturnType<ModulateurDesJets> {
+  const { teste } = jet;
+  if (forcee || 'puissance' in teste) return undefined;
+  const s = get();
+  const c = porteurDuJet(s, jet);
+  if (!c && !cible.sources.length) return undefined;
+  const acquise = c && prochainTestDOffice(c, { skill: teste.skill, contexte: jet.contexte }, s.catalogue);
+  if (acquise) {
+    eteindreLesEffets(get, set, c.id, (porteur) => prochainTestDOffice(porteur, { skill: teste.skill, contexte: jet.contexte }, s.catalogue)?.effets ?? []);
+    return { roll, dr: 0, solde: 0, reussite: acquise.dr };
+  }
+  const usage = c && usageDeLIA(s, c, jet, cible);
+  if (usage) engagerLUsage(get, set, c.id, 'reussite' in usage ? usage.reussite.de : { category: 'talents', id: usage.id });
+  const { cible: cibleM, q, dr, echec } = apportsDuPorteur(s, { ...jet, teste }, c, usage && 'levee' in usage ? avecSource(cible, usage.levee) : cible);
+  if (usage && 'reussite' in usage) return { roll, dr: 0, solde: 0, reussite: usage.reussite.sl };
+  const changee = cibleM === cible ? {} : { cible: cibleM };
+  if (echec || (c && isDoubleRoll(roll) && rateSurDouble(c, jet, s.catalogue))) return { roll, dr: 0, solde: 0, echec: true, ...changee };
+  const m = avantageDuTest(c, q, roll, cibleM, s.catalogue, dr);
+  if (!m) return cibleM === cible ? undefined : { roll, dr: 0, solde: 0, ...changee };
+  for (const { id, activeEffects } of new Set(m.consommes.map(({ porteur }) => porteur))) {
+    const siens = new Set(m.consommes.filter(({ porteur }) => porteur.id === id).map(({ effet }) => (activeEffects ?? []).indexOf(effet)));
+    eteindreLesEffets(get, set, id, (porteur) => (porteur.activeEffects ?? []).filter((_, i) => siens.has(i)));
+  }
+  return { roll: m.roll, dr: m.dr, solde: m.solde, ...changee };
+}
+
+/** Retire à `id` les effets que `choisir` désigne parmi les siens, leur fin dite au journal. */
+function eteindreLesEffets(get: Get, set: Set, id: string, choisir: (porteur: Combatant) => readonly ActiveEffect[]): void {
+  const { catalogue } = get();
   let dit: Applique = [];
   set(ecrireActeur(get(), id, (x) => {
     const porteur = structuredClone(x);
-    const siens = porteur.activeEffects ?? [];
+    const retires = new Set(choisir(porteur));
     const portes: Applique = [];
-    const echus = removeActiveEffects(porteur, (e) => rangs.has(siens.indexOf(e)), portes, get().catalogue);
+    const echus = removeActiveEffects(porteur, (e) => retires.has(e), portes, catalogue);
     dit = [...echus.map((e) => finDEffet(porteur, e)), ...portes];
     return porteur;
   }));
   get().ecrireAuJournal(dit);
 }
 
-/** L'Avantage et le Désavantage du porteur d'un jet neuf (`avantageDuTest`), et les sources qu'il y apporte (`apportsDuPorteur`),
- *  lus sur l'état sous son catalogue ; les jetons à usage unique qui ont servi lui sont retirés (`removeActiveEffects`),
- *  leur fin dite au journal (`consommerLesEffets`) ; un Test dont la réussite lui est acquise la prend, sans rien d'autre
- *  (`prochainTestDOffice`, HEPG 47 l.175). Les sources du porteur restent sur le jet, même à solde nul. Un porteur qu'aucun siège humain
- *  ne tient y engage ses usages de séance (`usageDeLIA`). Un Test forcé sans dé (`forcee`) ne prend que ses effets d'un seul
- *  Test. CRB 024 l.50-54 ; CRB 021 l.514, l.652 */
-function modulerLeJet(get: Get, set: Set, jet: JetDeTest, lance: number, cible: Cible, { relance, forcee }: OrigineDuJet): ReturnType<ModulateurDesJets> {
-  const { teste } = jet;
-  if ('puissance' in teste) return undefined;
-  if (!relance && jet.porteur !== null) quitterLesEntames(get, set, jet.porteur);
+/** Le bonus laissé au choix de son porteur (`modificateurAuChoix`) que joue le jet neuf `jet`, son effet éteint : celui que
+ *  porte déjà sa cible (`jouerLeModificateur`), ou, d'un porteur qu'aucun siège humain ne tient, celui de tout jet de sa
+ *  portée, politique maison. PDTC 27 l.363 */
+function bonusAuChoix(get: Get, set: Set, jet: JetDeTest, cible: Cible, { forcee }: OrigineDuJet): LigneDeSource | null {
   const s = get();
   const c = porteurDuJet(s, jet);
-  if (!c && !cible.sources.length) return undefined;
-  if (forcee) {
-    if (c) entamer(get, set, c, apportsDuPorteur(s, { ...jet, teste }, c, cible).prochains);
-    return undefined;
-  }
-  const acquise = c && prochainTestDOffice(c, { skill: teste.skill, contexte: jet.contexte }, s.catalogue);
-  if (acquise) {
-    consommerLesEffets(get, set, c.id, c.activeEffects, acquise.effets);
-    return { roll: lance, dr: 0, solde: 0, reussite: acquise.dr };
-  }
-  const usage = c && usageDeLIA(s, c, jet, cible);
-  if (usage) engagerLUsage(get, set, c.id, 'reussite' in usage ? usage.reussite.de : { category: 'talents', id: usage.id });
-  const { cible: cibleM, q, dr, echec, prochains, de } = apportsDuPorteur(s, { ...jet, teste }, c, usage && 'levee' in usage ? avecSource(cible, usage.levee) : cible, !!relance);
-  if (c && !relance) entamer(get, set, c, prochains);
-  if (usage && 'reussite' in usage) return { roll: lance, dr: 0, solde: 0, reussite: usage.reussite.sl };
-  const roll = deModifie(lance, de);
-  const changee = cibleM === cible ? {} : { cible: cibleM };
-  if (echec || (c && isDoubleRoll(roll) && rateSurDouble(c, jet, s.catalogue))) return { roll, dr: 0, solde: 0, echec: true, ...changee };
-  const m = avantageDuTest(c, q, roll, cibleM, s.catalogue, dr);
-  if (!m) return cibleM === cible && roll === lance ? undefined : { roll, dr: 0, solde: 0, ...changee };
-  for (const { id, activeEffects } of new Set(m.consommes.map(({ porteur }) => porteur)))
-    consommerLesEffets(get, set, id, activeEffects, m.consommes.filter(({ porteur }) => porteur.id === id).map(({ effet }) => effet));
-  return { roll: m.roll, dr: m.dr, solde: m.solde, ...changee };
+  const offert = c && modificateurAuChoix(c, jet, s.catalogue);
+  const dejaJoue = !!offert && cible.sources.some((x) => x.cause === offert.source.cause);
+  if (!offert || !(dejaJoue || (!forcee && !tenuParUnHumain(s, c.id)))) return null;
+  eteindreLesEffets(get, set, c.id, (porteur) => { const a = modificateurAuChoix(porteur, jet, s.catalogue); return a ? [a.effet] : []; });
+  return dejaJoue ? null : offert.source;
 }
 
-/** Réécrit les effets actifs du porteur `id`, chacun par `f` à son rang. */
-const reecrireLesEffets = (get: Get, set: Set, id: string, f: (e: ActiveEffect, i: number) => ActiveEffect[]): void =>
-  set(ecrireActeur(get(), id, (x) => ({ ...x, activeEffects: (x.activeEffects ?? []).flatMap(f) })));
-
-/** Au Test neuf du porteur `id`, les effets qu'un Test d'avant a entamés le quittent. VDM 05 l.435, l.486 */
-function quitterLesEntames(get: Get, set: Set, id: string): void {
-  if (porteurParId(get(), id)?.activeEffects?.some((e) => e.reverseToken?.entame)) reecrireLesEffets(get, set, id, (e) => (e.reverseToken?.entame ? [] : [e]));
-}
-
-/** Les effets que le Test du porteur `c` prend, `pris`, s'entament : son DR et ses relances les lisent (`lireLePorteur`).
- *  VDM 05 l.435, l.486 */
-function entamer(get: Get, set: Set, c: Combatant, pris: readonly ActiveEffect[]): void {
-  const rangs = new Set(pris.map((e) => (c.activeEffects ?? []).indexOf(e)));
-  if (pris.length) reecrireLesEffets(get, set, c.id, (e, i) => [rangs.has(i) && e.reverseToken ? { ...e, reverseToken: { ...e.reverseToken, entame: true } } : e]);
+/** Ce que le jet neuf `jet` reçoit de son porteur, bonus de l'IA (`bonusAuChoix`) et sources (`avantageDuPorteur`), puis la fin des
+ *  modificateurs d'un seul usage qu'il éteint : ceux de son porteur (`prochainsConsommes`), et ceux de la cible d'une attaque (`prochainesAttaquesConsommees`).
+ *  VDM 05 l.435 ; VDM 07 l.439 */
+function modulerLeJet(get: Get, set: Set, jet: JetDeTest, roll: number, cible: Cible, origine: OrigineDuJet): ReturnType<ModulateurDesJets> {
+  if (origine.relance) return avantageDuPorteur(get, set, jet, roll, cible, origine);
+  const joue = bonusAuChoix(get, set, jet, cible, origine);
+  const contre = joue ? avecSource(cible, joue) : cible;
+  const duPorteur = avantageDuPorteur(get, set, jet, roll, contre, origine);
+  const module = joue ? { roll, dr: 0, solde: 0, cible: contre, ...duPorteur } : duPorteur;
+  const s = get();
+  const c = porteurDuJet(s, jet);
+  if (c && prochainsConsommes(c, jet, s.catalogue).length) eteindreLesEffets(get, set, c.id, (porteur) => prochainsConsommes(porteur, jet, s.catalogue));
+  const { attaque } = jet;
+  const visee = attaque && porteurParId(s, attaque.contre);
+  const eteintes = (porteur: Combatant) => prochainesAttaquesConsommees(porteur, c, attaque!.mode, s.scene?.environment, s.catalogue);
+  if (visee && eteintes(visee).length) eteindreLesEffets(get, set, visee.id, eteintes);
+  return module;
 }
 
 /** Retire ce que `brancherLeJeu` a posé. */
@@ -199,6 +218,7 @@ export function debrancherLeJeu(): void {
   poserLObservateurDesJets(undefined);
   poserLaLectureDuPorteur(undefined);
   poserLeModulateurDesJets(undefined);
+  poserLaRelanceAuDe(undefined);
   setClotureDeCascade(undefined);
 }
 

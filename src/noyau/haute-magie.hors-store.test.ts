@@ -238,7 +238,7 @@ describe('petits sorts elfiques et Sorts à deux Vents (HEPG 36 ; HEPG 37)', () 
 
   it('Masquer l’esprit : −30 à l’Intuition, et aux seuls Sorts qui lisent les pensées (HEPG 37 l.71)', () => {
     const cible = lancer('masquer-l-esprit', {}, 1).cible();
-    expect(incomingTestLines(cible, { skill: { id: 'intuition' } }, undefined, cat()).map((l) => l.value)).toEqual([-30]);
+    expect(incomingTestLines(cible, { skill: { id: 'intuition' } }, undefined, cat()).surLaCible.map((l) => l.value)).toEqual([-30]);
     expect(cible.activeEffects?.flatMap((e) => (e.castWard ? [[e.castWard.mod, !!e.castWard.sorts?.length]] : []))).toEqual([[-30, true]]);
   });
 

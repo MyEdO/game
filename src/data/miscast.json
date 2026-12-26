@@ -466,7 +466,8 @@
               }
             },
             "ignoreTB": true,
-            "ignoreAP": true
+            "ignoreAP": true,
+            "degats": true
           }
         ],
         "test": {
@@ -1266,7 +1267,8 @@
               }
             },
             "ignoreTB": true,
-            "ignoreAP": true
+            "ignoreAP": true,
+            "degats": true
           }
         ],
         "test": {
@@ -2642,7 +2644,8 @@
               }
             },
             "ignoreTB": true,
-            "ignoreAP": true
+            "ignoreAP": true,
+            "degats": true
           }
         ],
         "test": {
@@ -3291,7 +3294,8 @@
               }
             },
             "ignoreTB": true,
-            "ignoreAP": true
+            "ignoreAP": true,
+            "degats": true
           },
           {
             "op": "condition",
@@ -3677,7 +3681,8 @@
               ]
             },
             "ignoreTB": true,
-            "ignoreAP": true
+            "ignoreAP": true,
+            "degats": true
           }
         ],
         "test": {
@@ -4049,7 +4054,8 @@
               ]
             },
             "ignoreTB": true,
-            "ignoreAP": true
+            "ignoreAP": true,
+            "degats": true
           }
         ],
         "test": {
@@ -4126,7 +4132,8 @@
               ]
             },
             "ignoreTB": true,
-            "ignoreAP": true
+            "ignoreAP": true,
+            "degats": true
           }
         ],
         "test": {
@@ -5040,7 +5047,8 @@
                   ]
                 },
                 "ignoreTB": true,
-                "ignoreAP": true
+                "ignoreAP": true,
+                "degats": true
               }
             ],
             "test": {
@@ -5434,7 +5442,8 @@
                   ]
                 },
                 "ignoreTB": true,
-                "ignoreAP": true
+                "ignoreAP": true,
+                "degats": true
               }
             ],
             "test": {
@@ -5511,7 +5520,8 @@
                   ]
                 },
                 "ignoreTB": true,
-                "ignoreAP": true
+                "ignoreAP": true,
+                "degats": true
               }
             ],
             "test": {
@@ -6382,6 +6392,1011 @@
           "book": "temple-of-spite",
           "page": 63,
           "note": "TOS 27 l.46"
+        }
+      }
+    ]
+  },
+  {
+    "id": "miscast-waaagh",
+    "type": "miscast",
+    "label": "Imparfaites de la Waaagh !",
+    "die": {
+      "n": 1,
+      "sides": 100
+    },
+    "source": {
+      "book": "tribes-and-tribulations",
+      "page": 96,
+      "note": "TT 11 l.59-84"
+    },
+    "entries": [
+      {
+        "id": "waaagh-brume-verte",
+        "min": 1,
+        "max": 10,
+        "label": "Brume verte",
+        "maison": "Décor seul : ce brouillard et son odeur ne changent aucune règle. Lecture révisable.",
+        "descRef": {
+          "book": "tribes-and-tribulations",
+          "ch": "11",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "waaagh-miscast-table",
+              "secOcc": 1,
+              "row": "01–10",
+              "col": "Effect",
+              "sum": "355ebcffe1a96742"
+            }
+          ]
+        },
+        "source": {
+          "book": "tribes-and-tribulations",
+          "page": 96,
+          "note": "TT 11 l.63"
+        }
+      },
+      {
+        "id": "waaagh-charabia",
+        "min": 11,
+        "max": 15,
+        "label": "Charabia de dingue",
+        "ops": [
+          {
+            "op": "sansVoix"
+          },
+          {
+            "op": "castPenalty",
+            "skill": {
+              "id": "focalisation"
+            },
+            "blocked": true,
+            "rounds": {
+              "tire": "duree",
+              "de": {
+                "dice": {
+                  "n": 1,
+                  "sides": 10
+                }
+              }
+            }
+          }
+        ],
+        "duree": {
+          "durationRounds": {
+            "dice": {
+              "n": 1,
+              "sides": 10
+            }
+          }
+        },
+        "descRef": {
+          "book": "tribes-and-tribulations",
+          "ch": "11",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "waaagh-miscast-table",
+              "secOcc": 1,
+              "row": "11–15",
+              "col": "Effect",
+              "sum": "8295576c99087bd1"
+            }
+          ]
+        },
+        "source": {
+          "book": "tribes-and-tribulations",
+          "page": 96,
+          "note": "TT 11 l.64"
+        }
+      },
+      {
+        "id": "waaagh-vacarme",
+        "min": 16,
+        "max": 20,
+        "label": "Vacarme pas possible",
+        "ops": [
+          {
+            "op": "condition",
+            "id": {
+              "id": "assourdi"
+            },
+            "value": 1
+          }
+        ],
+        "autour": {
+          "radiusMeters": 10,
+          "parmi": {
+            "kind": "has",
+            "who": "target",
+            "what": "talent",
+            "ref": {
+              "id": "sens-aiguise",
+              "spec": "ouie"
+            }
+          },
+          "auLanceur": [
+            {
+              "op": "condition",
+              "id": {
+                "id": "assourdi"
+              },
+              "value": 1
+            }
+          ]
+        },
+        "descRef": {
+          "book": "tribes-and-tribulations",
+          "ch": "11",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "waaagh-miscast-table",
+              "secOcc": 1,
+              "row": "16–20",
+              "col": "Effect",
+              "sum": "a700ff4055091af9"
+            }
+          ]
+        },
+        "source": {
+          "book": "tribes-and-tribulations",
+          "page": 96,
+          "note": "TT 11 l.65"
+        }
+      },
+      {
+        "id": "waaagh-poussee-de-champis",
+        "min": 21,
+        "max": 25,
+        "label": "Poussée de champis",
+        "ops": [
+          {
+            "op": "condition",
+            "id": {
+              "id": "extenue"
+            },
+            "value": 1
+          }
+        ],
+        "test": {
+          "gate": {
+            "kind": "all",
+            "of": [
+              {
+                "kind": "has",
+                "who": "target",
+                "what": "group",
+                "ref": {
+                  "id": "gobelins-de-la-nuit"
+                }
+              },
+              {
+                "kind": "effetDurable",
+                "id": "champichaman"
+              }
+            ]
+          },
+          "test": {
+            "skill": {
+              "id": "resistance"
+            },
+            "difficulty": "intermediaire"
+          },
+          "onFail": [
+            {
+              "op": "kill"
+            }
+          ]
+        },
+        "maison": "Le chaman changé en carré de champichamans est mort. Lecture révisable.",
+        "descRef": {
+          "book": "tribes-and-tribulations",
+          "ch": "11",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "waaagh-miscast-table",
+              "secOcc": 1,
+              "row": "21–25",
+              "col": "Effect",
+              "sum": "72efc1ddcff286bc"
+            }
+          ]
+        },
+        "source": {
+          "book": "tribes-and-tribulations",
+          "page": 96,
+          "note": "TT 11 l.66"
+        }
+      },
+      {
+        "id": "waaagh-bzzzap",
+        "min": 26,
+        "max": 30,
+        "label": "Bzzzap !",
+        "ops": [
+          {
+            "op": "condition",
+            "id": {
+              "id": "sonne"
+            },
+            "value": 1
+          }
+        ],
+        "descRef": {
+          "book": "tribes-and-tribulations",
+          "ch": "11",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "waaagh-miscast-table",
+              "secOcc": 1,
+              "row": "26–30",
+              "col": "Effect",
+              "sum": "12a54ba676b44967"
+            }
+          ]
+        },
+        "source": {
+          "book": "tribes-and-tribulations",
+          "page": 96,
+          "note": "TT 11 l.67"
+        }
+      },
+      {
+        "id": "waaagh-secousse-de-la-carcasse",
+        "min": 31,
+        "max": 35,
+        "label": "Secousse de la carcasse",
+        "ops": [
+          {
+            "op": "wounds",
+            "amount": 2,
+            "ignoreTB": true,
+            "ignoreAP": true,
+            "degats": true
+          }
+        ],
+        "test": {
+          "test": {
+            "skill": {
+              "id": "resistance"
+            },
+            "difficulty": "accessible"
+          },
+          "onFail": [
+            {
+              "op": "condition",
+              "id": {
+                "id": "sonne"
+              },
+              "value": 1
+            }
+          ]
+        },
+        "descRef": {
+          "book": "tribes-and-tribulations",
+          "ch": "11",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "waaagh-miscast-table",
+              "secOcc": 1,
+              "row": "31–35",
+              "col": "Effect",
+              "sum": "25dd9b0a0ae3a65b"
+            }
+          ]
+        },
+        "source": {
+          "book": "tribes-and-tribulations",
+          "page": 96,
+          "note": "TT 11 l.68"
+        }
+      },
+      {
+        "id": "waaagh-aimant-a-squigs",
+        "min": 36,
+        "max": 40,
+        "label": "Aimant à squigs",
+        "ops": [
+          {
+            "op": "summon",
+            "creature": {
+              "id": "squig-des-cavernes"
+            },
+            "count": 1,
+            "camp": "adverse"
+          }
+        ],
+        "descRef": {
+          "book": "tribes-and-tribulations",
+          "ch": "11",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "waaagh-miscast-table",
+              "secOcc": 1,
+              "row": "36–40",
+              "col": "Effect",
+              "sum": "2cd4137ef4cba209"
+            }
+          ]
+        },
+        "source": {
+          "book": "tribes-and-tribulations",
+          "page": 96,
+          "note": "TT 11 l.69"
+        }
+      },
+      {
+        "id": "waaagh-oups",
+        "min": 41,
+        "max": 45,
+        "label": "Oups !",
+        "sortAuHasard": {
+          "radiusMeters": 10
+        },
+        "maison": "Le Sort part sans jet, à ses effets de base, en plus de ce que le Test a donné ; le chaman est l’un des candidats. Lecture révisable.",
+        "descRef": {
+          "book": "tribes-and-tribulations",
+          "ch": "11",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "waaagh-miscast-table",
+              "secOcc": 1,
+              "row": "41–45",
+              "col": "Effect",
+              "sum": "8646af296a440486"
+            }
+          ]
+        },
+        "source": {
+          "book": "tribes-and-tribulations",
+          "page": 96,
+          "note": "TT 11 l.70"
+        }
+      },
+      {
+        "id": "waaagh-beuaaargh",
+        "min": 46,
+        "max": 50,
+        "label": "Beuaaargh !",
+        "ops": [
+          {
+            "op": "condition",
+            "id": {
+              "id": "sonne"
+            },
+            "value": 1,
+            "valuePerSL": {
+              "every": 1,
+              "amount": 1,
+              "apresLePremier": true
+            }
+          }
+        ],
+        "maison": "Le dernier Test de Focalisation ou d’Incantation est celui dont naît l’Imparfaite ; une réserve interrompue n’en a pas et vaut 1 Sonné. Lecture révisable.",
+        "descRef": {
+          "book": "tribes-and-tribulations",
+          "ch": "11",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "waaagh-miscast-table",
+              "secOcc": 1,
+              "row": "46–50",
+              "col": "Effect",
+              "sum": "af984ede322368a5"
+            }
+          ]
+        },
+        "source": {
+          "book": "tribes-and-tribulations",
+          "page": 96,
+          "note": "TT 11 l.71"
+        }
+      },
+      {
+        "id": "waaagh-tous-enerves",
+        "min": 51,
+        "max": 55,
+        "label": "Tous énervés !",
+        "autour": {
+          "radiusMeters": 5,
+          "onlyGroups": [
+            "orcs-et-gobelins"
+          ],
+          "auLanceur": [
+            {
+              "op": "wounds",
+              "amount": 3,
+              "ignoreTB": true,
+              "ignoreAP": true,
+              "degats": true
+            }
+          ]
+        },
+        "test": {
+          "test": {
+            "skill": {
+              "id": "resistance"
+            },
+            "difficulty": "intermediaire"
+          },
+          "onFail": [
+            {
+              "op": "wounds",
+              "amount": 1,
+              "ignoreTB": true,
+              "ignoreAP": true,
+              "degats": true
+            },
+            {
+              "op": "beginPsych",
+              "type": {
+                "id": "frenesie"
+              }
+            }
+          ]
+        },
+        "descRef": {
+          "book": "tribes-and-tribulations",
+          "ch": "11",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "waaagh-miscast-table",
+              "secOcc": 1,
+              "row": "51–55",
+              "col": "Effect",
+              "sum": "e6d4e314125235eb"
+            }
+          ]
+        },
+        "source": {
+          "book": "tribes-and-tribulations",
+          "page": 96,
+          "note": "TT 11 l.72"
+        }
+      },
+      {
+        "id": "waaagh-cailloux-volants",
+        "min": 56,
+        "max": 60,
+        "label": "Cailloux volants",
+        "ops": [
+          {
+            "op": "wounds",
+            "amount": 2,
+            "ignoreTB": false,
+            "ignoreAP": false,
+            "min": 1,
+            "localisationAuHasard": true
+          }
+        ],
+        "autour": {
+          "radiusMeters": 10,
+          "auLanceur": [
+            {
+              "op": "wounds",
+              "amount": {
+                "dice": {
+                  "n": 1,
+                  "sides": 10
+                }
+              },
+              "ignoreTB": true,
+              "ignoreAP": true,
+              "degats": true
+            }
+          ]
+        },
+        "maison": "Le chaman reçoit 1d10 touches de Dégâts 2 : chacune lui coûte 1 Blessure, le moindre d’une touche (LDB 13 l.159), dès un Bonus d’Endurance de 1. Lecture révisable.",
+        "descRef": {
+          "book": "tribes-and-tribulations",
+          "ch": "11",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "waaagh-miscast-table",
+              "secOcc": 1,
+              "row": "56–60",
+              "col": "Effect",
+              "sum": "8aec23cfdf4e608c"
+            }
+          ]
+        },
+        "source": {
+          "book": "tribes-and-tribulations",
+          "page": 96,
+          "note": "TT 11 l.73"
+        }
+      },
+      {
+        "id": "waaagh-jolies-couleurs",
+        "min": 61,
+        "max": 65,
+        "label": "Jolies couleurs !",
+        "ops": [
+          {
+            "op": "condition",
+            "id": {
+              "id": "aveugle"
+            },
+            "value": 1,
+            "carried": true,
+            "durationRounds": 2
+          },
+          {
+            "op": "condition",
+            "id": {
+              "id": "extenue"
+            },
+            "value": 1
+          }
+        ],
+        "descRef": {
+          "book": "tribes-and-tribulations",
+          "ch": "11",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "waaagh-miscast-table",
+              "secOcc": 1,
+              "row": "61–65",
+              "col": "Effect",
+              "sum": "19d9461867642119"
+            }
+          ]
+        },
+        "source": {
+          "book": "tribes-and-tribulations",
+          "page": 96,
+          "note": "TT 11 l.74"
+        }
+      },
+      {
+        "id": "waaagh-j-suis-en-feu",
+        "min": 66,
+        "max": 70,
+        "label": "J’suis en feu !",
+        "ops": [
+          {
+            "op": "condition",
+            "id": {
+              "id": "en-flammes"
+            },
+            "value": 1
+          }
+        ],
+        "descRef": {
+          "book": "tribes-and-tribulations",
+          "ch": "11",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "waaagh-miscast-table",
+              "secOcc": 1,
+              "row": "66–70",
+              "col": "Effect",
+              "sum": "d2a9b473bc882532"
+            }
+          ]
+        },
+        "source": {
+          "book": "tribes-and-tribulations",
+          "page": 96,
+          "note": "TT 11 l.75"
+        }
+      },
+      {
+        "id": "waaagh-baffe-divine",
+        "min": 71,
+        "max": 75,
+        "label": "Prends ça !",
+        "ops": [
+          {
+            "op": "wounds",
+            "amount": {
+              "dice": {
+                "n": 1,
+                "sides": 10
+              }
+            },
+            "ignoreTB": true,
+            "ignoreAP": true,
+            "degats": true
+          },
+          {
+            "op": "condition",
+            "id": {
+              "id": "a-terre"
+            },
+            "value": 1
+          }
+        ],
+        "descRef": {
+          "book": "tribes-and-tribulations",
+          "ch": "11",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "waaagh-miscast-table",
+              "secOcc": 1,
+              "row": "71–75",
+              "col": "Effect",
+              "sum": "f07d471ffc275a4a"
+            }
+          ]
+        },
+        "source": {
+          "book": "tribes-and-tribulations",
+          "page": 96,
+          "note": "TT 11 l.76"
+        }
+      },
+      {
+        "id": "waaagh-gerbe-de-sorcier",
+        "min": 76,
+        "max": 80,
+        "label": "Gerbe de sorcier",
+        "ops": [
+          {
+            "op": "condition",
+            "id": {
+              "id": "sonne"
+            },
+            "value": 3
+          }
+        ],
+        "descRef": {
+          "book": "tribes-and-tribulations",
+          "ch": "11",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "waaagh-miscast-table",
+              "secOcc": 1,
+              "row": "76–80",
+              "col": "Effect",
+              "sum": "3084234131a56ff0"
+            }
+          ]
+        },
+        "source": {
+          "book": "tribes-and-tribulations",
+          "page": 96,
+          "note": "TT 11 l.77"
+        }
+      },
+      {
+        "id": "waaagh-gigotage",
+        "min": 81,
+        "max": 85,
+        "label": "Gigotage bizarre",
+        "autour": {
+          "radiusMeters": {
+            "dice": {
+              "n": 1,
+              "sides": 10
+            }
+          },
+          "auLanceur": [
+            {
+              "op": "condition",
+              "id": {
+                "id": "sonne"
+              },
+              "value": 2
+            }
+          ]
+        },
+        "test": {
+          "test": {
+            "skill": {
+              "id": "esquive"
+            },
+            "difficulty": "intermediaire"
+          },
+          "onFail": [
+            {
+              "op": "wounds",
+              "amount": 3,
+              "ignoreTB": false,
+              "ignoreAP": false,
+              "min": 1,
+              "localisationAuHasard": true
+            }
+          ]
+        },
+        "descRef": {
+          "book": "tribes-and-tribulations",
+          "ch": "11",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "waaagh-miscast-table",
+              "secOcc": 1,
+              "row": "81–85",
+              "col": "Effect",
+              "sum": "923482fecb4ed335"
+            }
+          ]
+        },
+        "source": {
+          "book": "tribes-and-tribulations",
+          "page": 96,
+          "note": "TT 11 l.78"
+        }
+      },
+      {
+        "id": "waaagh-mal-au-crane",
+        "min": 86,
+        "max": 90,
+        "label": "Mal au crâne !",
+        "ops": [
+          {
+            "op": "condition",
+            "id": {
+              "id": "sonne"
+            },
+            "value": 2
+          },
+          {
+            "op": "wounds",
+            "amount": {
+              "dice": {
+                "n": 1,
+                "sides": 10
+              }
+            },
+            "ignoreTB": true,
+            "ignoreAP": true,
+            "localisation": "tete",
+            "degats": true
+          }
+        ],
+        "descRef": {
+          "book": "tribes-and-tribulations",
+          "ch": "11",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "waaagh-miscast-table",
+              "secOcc": 1,
+              "row": "86–90",
+              "col": "Effect",
+              "sum": "787fb59674fc1ddb"
+            }
+          ]
+        },
+        "source": {
+          "book": "tribes-and-tribulations",
+          "page": 96,
+          "note": "TT 11 l.79"
+        }
+      },
+      {
+        "id": "waaagh-j-ai-oublie",
+        "min": 91,
+        "max": 95,
+        "label": "J’ai oublié !",
+        "ops": [
+          {
+            "op": "condition",
+            "id": {
+              "id": "aveugle"
+            },
+            "value": 1
+          },
+          {
+            "op": "oublierLeSort",
+            "auHasard": true
+          }
+        ],
+        "descRef": {
+          "book": "tribes-and-tribulations",
+          "ch": "11",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "waaagh-miscast-table",
+              "secOcc": 1,
+              "row": "91–95",
+              "col": "Effect",
+              "sum": "e7b1119c1092c923"
+            }
+          ]
+        },
+        "source": {
+          "book": "tribes-and-tribulations",
+          "page": 96,
+          "note": "TT 11 l.80"
+        }
+      },
+      {
+        "id": "waaagh-j-crois-que-j-vais",
+        "min": 96,
+        "max": 100,
+        "label": "J’crois que j’vais…",
+        "ops": [
+          {
+            "op": "condition",
+            "id": {
+              "id": "sonne"
+            },
+            "value": 1
+          }
+        ],
+        "autour": {
+          "radiusMeters": 10,
+          "onlyGroups": [
+            "orcs-et-gobelins"
+          ],
+          "auLanceur": [
+            {
+              "op": "condition",
+              "id": {
+                "id": "inconscient"
+              },
+              "value": 1
+            }
+          ]
+        },
+        "maison": "Les Hobgobelins sont des Orcs et Gobelins (TT 03 l.9), hormis les Snotlings et les Gnoblars. Lecture révisable.",
+        "descRef": {
+          "book": "tribes-and-tribulations",
+          "ch": "11",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "waaagh-miscast-table",
+              "secOcc": 1,
+              "row": "96–100",
+              "col": "Effect",
+              "sum": "d22102e3fd4ab7be"
+            }
+          ]
+        },
+        "source": {
+          "book": "tribes-and-tribulations",
+          "page": 96,
+          "note": "TT 11 l.81"
+        }
+      },
+      {
+        "id": "waaagh-z-oeils-fondus",
+        "min": 101,
+        "max": 105,
+        "label": "Z’œils fondus",
+        "ops": [
+          {
+            "op": "amputer",
+            "sequels": [
+              "oeil-perdu"
+            ],
+            "loc": "tete",
+            "unites": 2
+          },
+          {
+            "op": "wounds",
+            "amount": {
+              "sum": [
+                {
+                  "dice": {
+                    "n": 1,
+                    "sides": 10
+                  }
+                },
+                3
+              ]
+            },
+            "ignoreTB": false,
+            "ignoreAP": false,
+            "localisation": "tete"
+          }
+        ],
+        "maison": "Le livre ne dit pas ces Blessures imparables, quand il le dit des autres rangées : le Bonus d’Endurance et l’armure de la tête les réduisent. Lecture révisable.",
+        "descRef": {
+          "book": "tribes-and-tribulations",
+          "ch": "11",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "waaagh-miscast-table",
+              "secOcc": 1,
+              "row": "101–105",
+              "col": "Effect",
+              "sum": "1cce35ea694d8bd3"
+            }
+          ]
+        },
+        "source": {
+          "book": "tribes-and-tribulations",
+          "page": 96,
+          "note": "TT 11 l.82"
+        }
+      },
+      {
+        "id": "waaagh-la-tete-boum",
+        "min": 106,
+        "max": 110,
+        "label": "La têt’ boum !",
+        "ops": [
+          {
+            "op": "kill"
+          }
+        ],
+        "descRef": {
+          "book": "tribes-and-tribulations",
+          "ch": "11",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "waaagh-miscast-table",
+              "secOcc": 1,
+              "row": "106–110",
+              "col": "Effect",
+              "sum": "843aadf63230b29b"
+            }
+          ]
+        },
+        "source": {
+          "book": "tribes-and-tribulations",
+          "page": 96,
+          "note": "TT 11 l.83"
+        }
+      },
+      {
+        "id": "waaagh-les-tetes-boum",
+        "min": 111,
+        "max": null,
+        "label": "Les têt’ boum boum !",
+        "autour": {
+          "radiusMeters": 10,
+          "onlyGroups": [
+            "orcs-et-gobelins"
+          ],
+          "auLanceur": [
+            {
+              "op": "kill"
+            }
+          ]
+        },
+        "test": {
+          "test": {
+            "skill": {
+              "id": "calme"
+            },
+            "difficulty": "tresDifficile"
+          },
+          "onFail": [
+            {
+              "op": "kill"
+            }
+          ]
+        },
+        "descRef": {
+          "book": "tribes-and-tribulations",
+          "ch": "11",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "waaagh-miscast-table",
+              "secOcc": 1,
+              "row": "111 or more",
+              "col": "Effect",
+              "sum": "b1a042b6ccc46da5"
+            }
+          ]
+        },
+        "source": {
+          "book": "tribes-and-tribulations",
+          "page": 96,
+          "note": "TT 11 l.84"
         }
       }
     ]

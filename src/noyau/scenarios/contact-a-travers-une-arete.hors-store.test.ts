@@ -77,7 +77,7 @@ describe('#4105 — la coque de la barge d’embuscade-fluviale', () => {
     expect(contact(H, E)).toBe(Infinity);
     expect(attackPlan(banc.getState, H, E).kind).toBe('bloque');
     expect(attackPlan(banc.getState, E, H).kind).toBe('bloque');
-    expect(effectifAuContactParmi(banc.getState().scene, banc.getState().battle!.combatants, E, 'heros')).toBe(0);
+    expect(effectifAuContactParmi(banc.getState().scene, banc.getState().battle!.combatants, E, 'groupe')).toBe(0);
     cliquerSurLeCombattant(banc.getState, E.id, { confirm: true, intentionId: 'charge' });
     banc.reprendreLesEnAttente();
     expect(banc.getState().pendingAttack).toBeFalsy();
@@ -224,7 +224,7 @@ describe('#4105 lot 3 — la herse baissée sépare pour le corps à corps', () 
       expect(plan.kind, `${A.id} ne frappe pas à travers`).not.toBe('attaque');
       if (plan.kind === 'charge') expect(plan.dest, `la Charge de ${A.id} ne s’arrête pas sur sa case`).not.toMatchObject({ x: A.pos!.x, y: A.pos!.y });
     }
-    expect(effectifAuContactParmi(banc.getState().scene, banc.getState().battle!.combatants, E, 'heros')).toBe(0);
+    expect(effectifAuContactParmi(banc.getState().scene, banc.getState().battle!.combatants, E, 'groupe')).toBe(0);
   });
 
   it('baissée : la vue passe, et le tir à travers reste offert sans couvert', () => {

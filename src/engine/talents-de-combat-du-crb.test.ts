@@ -13,7 +13,6 @@ import { defautsIgnoresDe, reglesIgnorees, talentDamageBonus, type Circonstances
 import { combattantDeTest } from './combattantDeTest.testkit';
 import { poserLEtat, stacks, sourcesDAvantage } from './conditions';
 import { jeuDeCritique, resolveCritique } from './critical';
-import { makeRNG } from './dice';
 import { ignoredArmourAP } from './items';
 import type { Coeur } from './modeleDeProgression';
 import { incomingAttackLines } from './ops';
@@ -169,11 +168,10 @@ describe('reglesIgnorees : la couverture et l’arme plus longue', () => {
 describe('la rangée que le mode de touche désigne (CRB 021 l.191)', () => {
   it.each(COEURS)('au corps, sans dé ; sans mode, le tableau se lance, au cœur %s', (coeur) => {
     const cat = livre({}, coeur);
-    const rng = makeRNG(3);
     const jeu = jeuDeCritique(false, cat);
-    const crit = resolveCritique(jeu, temoin(), 'corps', rng, { modeDeTouche: 'coupBas' }, cat);
+    const crit = resolveCritique(jeu, temoin(), 'corps', { modeDeTouche: 'coupBas' }, cat);
     expect(crit.naturel).toBeUndefined();
-    const lance = resolveCritique(jeu, temoin(), 'corps', rng, { forcedRoll: 1 }, cat);
+    const lance = resolveCritique(jeu, temoin(), 'corps', { forcedRoll: 1 }, cat);
     expect(lance.naturel).toBe(1);
     expect(crit.critique).not.toEqual(lance.critique);
   });

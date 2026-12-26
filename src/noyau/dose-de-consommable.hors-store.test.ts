@@ -14,6 +14,7 @@ import { itemFromTrappingById } from '../engine/items';
 import { MINUTES_PER_DAY } from '../engine/clock';
 import { entreeEnRencontre, sortieDeRencontre } from '../engine/persistence';
 import { resolveCritique } from '../engine/critical';
+import { lancerDuTableau } from '../engine/critical.testkit';
 import { desEnSuite } from '../engine/dice.testkit';
 import type { Combatant } from '../engine/types';
 import { gestesDeLObjet } from './gestesDeLObjet';
@@ -93,7 +94,7 @@ describe('Dose — une par période et par buveur', () => {
     expect(ditParLeGeste(banc, () => banc.actions.utiliserLObjet('dose-2')))
       .toEqual({ journal: [], refus: { motif: 'doseDejaPrise', qui: 'Vétéran', objet: 'Faxtoryll', periode: 'blessureCritique' } });
     retoucher(banc, (h) => {
-      const crit = resolveCritique('ldb', h, 'brasD', desEnSuite([5], { boucle: true, borne: true }), { overkill: 0 });
+      const crit = resolveCritique('ldb', h, 'brasD', { forcedRoll: lancerDuTableau('ldb', 'brasD', desEnSuite([5], { boucle: true, borne: true })), overkill: 0 });
       applyCriticalToTarget(h, 'brasD', 0, [], () => {}, { prerolled: crit, suppressReveal: true, get: banc.getState });
     });
     banc.actions.utiliserLObjet('dose-2');

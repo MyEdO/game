@@ -21,14 +21,18 @@ import { avecLaPosition } from '../noyau/compagnies';
 import { ecrireActeur } from '../noyau/monde/combatants';
 import { bourseOf, withBourseMoney } from '../engine/bourse';
 import { chebyshev } from '../engine/grid';
-import { fromBrass, toBrass } from '../engine/money';
+import { argentEnMots, fromBrass, toBrass } from '../engine/money';
+import { joursParSemaine } from '../engine/clock';
+import { coutDUnJour } from '../engine/trainDeVie';
+import { REGLAGE } from '../noyau/tourDeCampagne.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { plateauEnVue, projeter } from './projection';
 import { composerLeJeu } from './catalogue';
-import { enScene } from './enScene';
+import { enScene, groupeEnScene } from './enScene';
 import type { Ambition, Origine } from '../data/schemas/defs-scenes/narratif';
 import type { Effect } from '../data/schemas/defs-scenes/effets';
 import type { WorldMap } from '../noyau/worldMap';
+import { lieuxServices } from '../data';
 import { t } from '../i18n';
 import { fixtureText } from '../i18n/fixtureText';
 import { zonesDeLEcran } from './ecran';
@@ -75,7 +79,7 @@ const ORIGINES = [
 ] as unknown as Origine[];
 
 /** Le groupe de `heros` au port, face à Ada ; la scène sans mur ni autre porteur. */
-function auPort(heros: readonly string[] = ['h1'], changer: (scene: Scene) => void = () => {}, etat: Partial<CatalogueDeLaPartie> = {}): Banc {
+function auPort(heros: readonly string[] = ['h1'], changer: (scene: Scene) => void = () => {}, etat: Partial<CatalogueDeLaPartie> = {}, worldMap = CARTE): Banc {
   resetSceneRegistry();
   const banc = ouvrirLeBanc({ etat: { tailleDuGroupe: 4, ...etat } });
   const port = emptyScene('port', 8, 8);
@@ -83,7 +87,7 @@ function auPort(heros: readonly string[] = ['h1'], changer: (scene: Scene) => vo
   port.dialogues = [DIALOGUE] as unknown as Scene['dialogues'];
   changer(port);
   banc.getState().chargerLeProjet({
-    scenes: [port, emptyScene('haut', 6, 6), emptyScene('ruine', 6, 6)], entryId: 'port', worldMap: CARTE,
+    scenes: [port, emptyScene('haut', 6, 6), emptyScene('ruine', 6, 6)], entryId: 'port', worldMap,
     narratif: { ...emptyNarratif(), ambitions: ['envie', 'projet'].map(AMBITION), origines: ORIGINES }, projet: null,
   });
   for (const id of heros) banc.getState().recruterLeHeros(engage(id));
@@ -166,6 +170,18 @@ describe('où mène l’objectif', () => {
     expect([departVers(partie(banc), PORT), departVers(partie(banc), VILLE_HAUTE)]).toEqual([null, null]);
   });
 
+  it('quand le tour paie les repas, nul chemin ne se compte en vivres et la bourse dit ce que coûte la semaine, repas et gages. LDB 57 l.36 (MyEdO/game#7875)', () => {
+    const banc = auPort();
+    jouer(banc, vers(RUINE));
+    const lire = () => { const s = partie(banc); return [enScene(s)!.but!.depart!.vivres, groupeEnScene(s).vivres, enScene(s)!.bourse, groupeEnScene(s).bourse]; };
+    const bourse = argentEnMots(fromBrass(2400));
+    expect(lire()).toEqual([0, 0, bourse, bourse]);
+    banc.setState({ reglageDuTour: { ...REGLAGE, giteEtCouvert: 'payes' } });
+    const { party: [heros], catalogue } = banc.getState();
+    const semaine = `${bourse} · ${t('ecran.enScene.parSemaine', { prix: argentEnMots(fromBrass(joursParSemaine(catalogue) * coutDUnJour(heros, catalogue))) })}`;
+    expect(lire()).toEqual([null, null, semaine, semaine]);
+  });
+
   it('l’Ambition du meneur est le fil au-dessus : ses étapes ne prennent jamais la place de l’objectif', () => {
     const banc = auPort();
     jouer(banc, vers(RUINE), { type: 'poserAmbition', ambitionId: 'envie', heroId: 'h1' } as Effect);
@@ -240,6 +256,20 @@ describe('la conversation', () => {
     repondre(banc, 'engager');
     expect(banc.getState().party).toHaveLength(4);
   });
+});
+
+it('un panneau dit l’accueil de sa sorte d’établissement, ce qui se joue avant ce qui est fermé', () => {
+  const sorte = lieuxServices.find((x) => x.affiche)!;
+  const offre = (id: string, when?: object) => ({ id, label: fixtureText(id), flow: effet(drapeau(id)), ...(when && { when, refus: { texte: fixtureText('Pas encore.') } }) });
+  const carte = structuredClone(CARTE);
+  Object.assign(carte.places[0], { services: [{ id: 'mur', kind: { id: sorte.id }, offres: [offre('fermee', { kind: 'flag', expr: 'jamais' }), offre('ouverte')] }] });
+  const banc = auPort(['h1'], (port) => {
+    port.entities.push({ id: 'panneau', kind: 'prop', pos: { x: 3, y: 3 }, decor: { id: 'panneau' }, etablissement: { id: 'mur' } } as unknown as SceneEntity);
+  }, {}, carte);
+  banc.getState().ouvrirLeLieu();
+  const vue = enScene(partie(banc), 'panneau')!.conversation!;
+  expect([vue.orateur, vue.replique]).toEqual([null, sorte.hostLine ?? t('ecran.enScene.etablissement')]);
+  expect(vue.reponses.map((r) => [r.texte, r.refus !== null])).toEqual([['ouverte', false], ['fermee', true], [t('ecran.enScene.laisser'), false]]);
 });
 
 it('les origines de la campagne, chacune à ce qui la ferme et à la première variante vraie du personnage', () => {

@@ -1,13 +1,12 @@
 // Sort de la donnée d'une page (`src/data/*.json`) ses longs textes et ses dessins, en un fichier par dataset à côté du
-// paquet, que `complement/completer.ts` remet à leur place, et l'index des ids, qui répète les siens : le premier écran
-// ne les attend pas. #7810
+// paquet, que `complement/completer.ts` remet à leur place : le premier écran ne les attend pas. #7810
 import { basename } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const COMPLETER = fileURLToPath(new URL('complement/completer.ts', import.meta.url));
 
 /** Au-delà de ce nombre de caractères, un texte part au complément. */
-const LONG = 80;
+const LONG = 50;
 /** Ce que la donnée dit d'elle-même, de toute longueur, part au complément : l'adresse au livre, la justification. */
 const JUSTIFICATIONS = new Set(['descRef', 'maison', 'note']);
 /** Ce qui nomme une entrée reste, de toute longueur : l'ouverture de la page le lit. */
@@ -16,22 +15,21 @@ const NOMS = new Set(['id', 'label']);
 const PEU = 8_000;
 /** Un dataset de la base de jeu. */
 const DATASET = /\/src\/data\/[^/]+\.json$/;
-/** L'index des ids de la base de jeu, que le régime vivant devance dans une page (`src/data/lecturesDuProcessus.ts`). */
-const INDEX_DES_IDS = fileURLToPath(new URL('../../src/data/_ids.generated.ts', import.meta.url));
 
 /** Vide `donnee` de ses longs textes et de ses `JUSTIFICATIONS` ; rend leurs places et leurs valeurs, dans l'ordre. Ce que
- *  la composition d'un catalogue recopie (`composer`) reste entier : un objet hors de toute liste, une entrée à variantes. */
+ *  la composition d'un catalogue recopie (`composer`) reste en place : les champs d'un objet hors de toute liste, ceux d'une
+ *  entrée à variantes (`remplacerLesChamps`) et ses variantes. */
 export function sortir(donnee) {
   const places = [], valeurs = [];
   const visiter = (o, chemin, enListe) => {
-    if (Object.hasOwn(o, 'variants')) return;
-    const cles = enListe && !Array.isArray(o) ? Object.keys(o).filter((k) => JUSTIFICATIONS.has(k) || (typeof o[k] === 'string' && !NOMS.has(k) && o[k].length > LONG)) : [];
+    const recopiee = Object.hasOwn(o, 'variants');
+    const cles = enListe && !recopiee && !Array.isArray(o) ? Object.keys(o).filter((k) => JUSTIFICATIONS.has(k) || (typeof o[k] === 'string' && !NOMS.has(k) && o[k].length > LONG)) : [];
     for (const cle of cles) {
       valeurs.push(o[cle]);
       o[cle] = 0;
     }
     if (cles.length) places.push([chemin, cles]);
-    for (const [k, v] of Object.entries(o)) if (v && typeof v === 'object') visiter(v, [...chemin, Array.isArray(o) ? Number(k) : k], enListe || Array.isArray(o));
+    for (const [k, v] of Object.entries(o)) if (v && typeof v === 'object' && !(recopiee && k === 'variants')) visiter(v, [...chemin, Array.isArray(o) ? Number(k) : k], enListe || Array.isArray(o));
   };
   visiter(donnee, [], false);
   return { places, valeurs };
@@ -52,19 +50,6 @@ export function complements() {
       if (source.length < PEU) return undefined;
       sortis.set(id, { places, fichier: this.emitFile({ type: 'asset', name: basename(id), source }) });
       return { code: JSON.stringify(donnee), map: null };
-    },
-  }, {
-    name: 'complements-index-des-ids',
-    enforce: 'pre',
-    async transform(_code, id) {
-      if (id !== INDEX_DES_IDS) return undefined;
-      const { IDS_PAR_ESPACE } = await import('../../src/data/_ids.generated.ts');
-      const cles = Object.keys(IDS_PAR_ESPACE);
-      const fichier = this.emitFile({ type: 'asset', name: 'ids.json', source: JSON.stringify(Object.values(IDS_PAR_ESPACE)) });
-      return {
-        code: `import { completer } from ${JSON.stringify(COMPLETER)};\nexport const IDS_PAR_ESPACE = /* @__PURE__ */ completer({}, [[[], ${JSON.stringify(cles)}]], import.meta.ROLLUP_FILE_URL_${fichier});`,
-        map: null,
-      };
     },
   }, {
     name: 'complements-remettre',

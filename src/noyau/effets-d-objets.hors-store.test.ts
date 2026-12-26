@@ -293,7 +293,7 @@ describe('la table d’ivresse que nomme une boisson (HEPG 09 l.139-150)', () =>
 });
 
 describe('la relance limitée à des Traits Psychologiques (HEPG 09 l.158)', () => {
-  const cat = avec({ 'trappings.json': [{ ...FICHE, id: 'tisane-de-fixture', label: 'Tisane', consumableDuration: { hours: 1 }, consumable: ops({ op: 'freeReroll', psychologies: ['haine'], surEchecSeulement: true, aVolonte: true }) }] });
+  const cat = avec({ 'trappings.json': [{ ...FICHE, id: 'tisane-de-fixture', label: 'Tisane', consumableDuration: { hours: 1 }, consumable: ops({ op: 'freeReroll', psychologies: ['haine'], surEchecSeulement: true, cadence: 'illimitee' }) }] });
   const CALME = { skill: { id: 'calme' } } as typeof TESTE_DE_TEST;
   const rate = (banc: Banc, psych?: string, rerolled = false): void => banc.setState({ pendingTest: {
     sujet: CALME, actorId: 'a', label: 'Calme', skillValue: 50, difficulty: 'intermediaire', requireSL: 0, target: 50, roll: 99,

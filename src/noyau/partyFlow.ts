@@ -59,10 +59,11 @@ import {
   tableDEssayage,
   unitesDeLObjet,
   domaineDeLObjet,
-  protectionInterdite,
-  estLieAUnDomaine,
+  objetEtContenu,
   refusDOter,
   refusDuMecanisme,
+  protectionInterdite,
+  estLieAUnDomaine,
 } from '../engine/items';
 import { attendUnPoison, estUnPoison } from '../engine/consumables';
 import { bouclierSangle, maniementAvecSangle, peutSeSangler } from '../engine/qualities/dispatch';
@@ -198,7 +199,14 @@ import { t } from '../i18n';
 import { decidingSeat, refusDeDecisionDeGroupe, seatSlotsRemaining, withActingSeat } from './netOwnership';
 import { ouvrirLesNaissancesPuis } from './naissances';
 import { bandesDesJoueurs, rangDAjout, rangsDuGroupe, seatOwns, siegeDuHeros } from './sieges';
-import { ecrireActeur, ecrireLePorteur, laBeteEnJeu, maitreDuPorteur, porteurParId } from './monde/combatants';
+import {
+  actorIn,
+  ecrireActeur,
+  ecrireLePorteur,
+  laBeteEnJeu,
+  maitreDuPorteur,
+  porteurParId,
+} from './monde/combatants';
 import { releaseSeat } from './monde/seating';
 import type { Scene } from './monde/scene';
 import { persisterLeHeros } from './plateforme';
@@ -240,6 +248,8 @@ import { fabriqueLocale, type FabriqueDId } from '../engine/fabriqueDId';
 import type { PorteeDeCotisation } from '../data/schemas/grammaire/mecanique';
 import { patchAvecIdsNeufs } from './idsDuMonde';
 import { nomDuPorteur, poserLObjet } from './objetsAuSol';
+import { ACTION_GATES, etatDeLaBarre } from './actionRegistry';
+import { finishPlayerAction } from './combatFlow';
 
 import type { Get, Set, SetDesClesReservees } from './flowTypes';
 import { surfaceTientLaMain, type ArbiterState } from './modalArbiter';
@@ -334,6 +344,7 @@ import { dataLabel } from '../data/schemas/dataLabel';
 import { campOf, followsCharacterRules } from '../engine/relations';
 import { nomDe } from '../engine/nom';
 import { subirUnConge, tirerLaConscienceDuMembre } from './conscience';
+import { nouerLeCompagnon } from './caractereDesCompagnons';
 import { remettreLesBiens } from './biensDEntreprise';
 
 /** Les clés des emplacements de carrière du héros, Compétences puis Talents (`contexteDeCarriere`), que `designerLeCreneau`
@@ -546,8 +557,41 @@ function applyStow(
   return { moved: true, msg: entreeDeGeste(acteur, { verbe: 'sortir', objet: objetTenu(it) }) };
 }
 
-/** Même patron qu'`equiperLObjet` (clone + recomputeLoadout réservé au héros) — porteur héros OU possession. */
+/** Pourquoi `porteurId` ne retire pas un objet du hors du monde (`ItemInstance.horsDuMonde`), `null` s'il l'en retire : en
+ *  combat, c'est l'Action de son tour (`etatDeLaBarre`, `action-libre`). VDM 08 l.482 */
+export function refusDeRetirerDuHorsDuMonde(s: Jeu & Partial<CatalogueDeLaPartie>, porteurId: string): RaisonDuRefus | null {
+  if (!s.battle) return null;
+  const barre = etatDeLaBarre(s);
+  if (barre.forme !== 'ouverte') return barre.raison;
+  const { active, battle } = barre;
+  if (active.id !== porteurId) return { motif: 'horsDuTour', qui: nomDe(actorIn(s, porteurId) ?? active) };
+  const offre = ACTION_GATES['action-libre']({ active, battle, scene: s.scene, gameTime: s.gameTime, catalogue: catalogueDu(s), args: {} });
+  return offre.ok ? null : offre.reason!;
+}
+
+/** Retire du hors du monde l'objet `uid` de `porteurId`, avec ce qu'il contient. VDM 08 l.482 ; ISS 11 l.31 */
+function retirerDuHorsDuMonde(get: Get, set: Set, uid: string, porteurId: string): void {
+  if (refuseSi(get, set, (s) => refusDeRetirerDuHorsDuMonde(s, porteurId))) return;
+  let msg: EntreeDuJournal | null = null;
+  set((s: Jeu & Partial<CatalogueDeLaPartie>) => ecrireActeur(s, porteurId, (h) => {
+    const clone: Combatant = structuredClone(h);
+    const it = clone.items?.find((i) => i.uid === uid);
+    if (it) for (const i of objetEtContenu(clone, it)) delete i.horsDuMonde;
+    if (it) msg = entreeDeGeste({ id: clone.id, nom: nomDe(clone) }, { verbe: 'sortir', objet: objetTenu(it) });
+    recomputeLoadout(clone, catalogueDu(s));
+    return clone;
+  }));
+  const dit = garanti<EntreeDuJournal>(msg, uid, 'objet retiré du hors du monde');
+  if (get().battle) finishPlayerAction(get, set, { auteur: porteurId }, [dit], 'objet');
+  else get().ecrireAuJournal(dit);
+}
+
+/** Même patron qu'`equiperLObjet` (clone + recomputeLoadout réservé au héros) — porteur héros OU possession. Sortir un objet
+ *  hors du monde l'en retire (`retirerDuHorsDuMonde`). */
 export function rangerLObjet(get: Get, set: Set, uid: string, containerUid: string | null): void {
+  const porteurId = porteurDeLObjet(get(), uid);
+  const porteur = porteurId === undefined ? undefined : actorIn(get(), porteurId);
+  if (porteur && containerUid === null && porteur.items?.find((i) => i.uid === uid)?.horsDuMonde) return retirerDuHorsDuMonde(get, set, uid, porteur.id);
   if (refuseSi(get, set, (s) => refusDInventaire(s))) return;
   const carrierId = porteurQuiSEnDefait(get, set, uid);
   if (!carrierId) return;
@@ -1926,7 +1970,7 @@ function avanceDesGages(
 }
 
 /** Paie l'avance `avance` à `heros` par la compagnie qui le paie (`payerUnHerosDeLaCompagnie`), qui en reçoit sa part, et marque
- *  sa semaine payée ; à son premier emploi, sa Conscience professionnelle se tire (`tirerLaConscienceDuMembre`).
+ *  sa semaine payée ; à son premier emploi, sa Conscience professionnelle se tire (`tirerLaConscienceDuMembre`) et son caractère se noue à la compagnie (`nouerLeCompagnon`).
  *  LDB 75 l.5 ; AA 09 l.454 ; MyEdO/game#5222 ; MyEdO/game#7018 */
 function payerLAvanceDesGages(get: Get, set: Set, heros: Combatant, avance: AvanceDesGages): void {
   const debits = garanti(payerUnHerosDeLaCompagnie(get, set, avance.compagnie, heros.id, avance.montant, 'gages', avance.recu), heros.id, 'avance payable (`avanceDesGages`)');
@@ -1936,6 +1980,7 @@ function payerLAvanceDesGages(get: Get, set: Set, heros: Combatant, avance: Avan
   }));
   get().ecrireAuJournal(faitsDesGagesPayes(get(), debits, heros, avance.montant, avance.recu));
   tirerLaConscienceDuMembre(get, set, heros);
+  nouerLeCompagnon(get, set, heros.id, avance.compagnie);
 }
 
 /** La compagnie que rejoint un recruté entré à `entree`. */

@@ -131,10 +131,8 @@ const unMolosse = (coeur?: Coeur) => unMaitreEtSaBete({ semaines: 3, coeur, ref:
 
 /** La partie de `banc` sauvée puis rechargée sous son catalogue, le groupe hors de toute carte. */
 function recharger(banc: Banc) {
-  const { catalogue } = banc.getState();
   banc.setState((s) => avecLaPosition(s, null));
-  chargerSurLeBanc(banc, sauverLeBanc(banc));
-  banc.recomposer(catalogue);
+  chargerSurLeBanc(banc, sauverLeBanc(banc), banc.getState().catalogue);
 }
 
 const dompter = { animalUid: 'pos-bete', disciplineId: APPRIVOISE };

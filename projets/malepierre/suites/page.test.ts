@@ -38,11 +38,16 @@ function enVille(faction: Bande = MORDHEIM): Page {
 /** Presse la plaque armée de la fenêtre que la page montre au groupe ; devant une bande qu'il croise, il l'attaque. */
 const avancer = (p: Page): void => p.clic(['.vue .plaque.armee[data-jeu*="jetValider"]', '.vue :is([data-zone], [data-place]) .plaque.armee[data-jeu]', ...['jetValider', 'jetLancer', 'fenetreValider'].map((v) => `.vue [data-jeu*="${v}"]`), '.vue [data-jeu*=\'"attaquer"\']']
   .map((sel) => `.joueur-de-campagne ${sel}:enabled`).find((sel) => p.$(sel))!);
-/** Mène les fenêtres du groupe jusqu'à ce que sa scène se montre. */
+/** Mène les fenêtres du groupe, et la bataille qu'on lui livre, jusqu'à ce que sa scène se montre. */
 function menerALaScene(p: Page): void {
-  for (let n = 0; n < 200 && !p.$(AUX_ORDRES); n++) avancer(p);
+  for (let n = 0; n < 200 && !p.$(AUX_ORDRES); n++) {
+    if (combatOuvert()) jouerAuClic(p.$('.joueur-de-campagne .combat')!, () => !combatOuvert());
+    else avancer(p);
+  }
   expect(p.$(AUX_ORDRES), 'la scène, et les ordres à donner').not.toBeNull();
 }
+/** Fait sortir le clan Eshin de son terrier. */
+const sortirDuTerrier = (p: Page): void => p.clic('.gs-sortie[data-partir="quartier-pauvre"]');
 /** Le lieu où la scène montre le groupe. */
 const lieuEnScene = (p: Page) => p.$(`${EN_SCENE} .gs-lieu h1`)?.textContent;
 const presser = (key: string) => document.body.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
@@ -222,6 +227,31 @@ describe('la page de Malepierre jouée au clic (MyEdO/game#5215)', () => {
     expect([lieuEnScene(p), p.gardee()!.tourDeCampagne!.numero], 'l’embuscade se tend d’un geste').toEqual(['Porte Sud', 4]);
   }, 180_000);
 
+  it('le clan Eshin ouvre sa partie dans son terrier, y engage un rat, y parle à qui panse, en sort au Quartier Pauvre et y rentre par sa porte (MyEdO/game#7875)', () => {
+    const p = enVille('clan-eshin');
+    const orateur = () => p.$(`${EN_SCENE} .gs-conversation h2`)?.textContent;
+    const reponse = (id: string) => `${EN_SCENE} [data-reponse^="${id}"]:not([aria-disabled])`;
+    expect(p.gardee()!.scene!.id).toBe('camp-clan-eshin');
+    expect(p.tous('.grande-scene .gs-nom').map((e) => e.dataset.id).sort()).toEqual(['grith', 'kratch', 'nikkit', 'skitch', 'snikt']);
+    expect(p.$(EN_SCENE)!.textContent, 'le premier pas se fait au camp').toContain('Lever des rats pour le clan');
+    expect(p.$(EN_SCENE)!.textContent, 'les repas sont payés, pas portés').not.toContain('vivre');
+    p.clic('.gs-nom[data-id="kratch"]');
+    expect(orateur()).toBe('Kratch l’Œil Blanc');
+    p.clic(reponse('sujet/recrues'));
+    p.clic(reponse('engager/'));
+    expect(p.gardee()!.party).toHaveLength(4);
+    p.clic(reponse('sujet/revenir'));
+    p.clic(reponse('laisser'));
+    p.clic('.gs-nom[data-id="snikt"]');
+    expect(orateur()).toBe('Snikt le Recouseur');
+    p.clic(reponse('adieu'));
+    sortirDuTerrier(p);
+    expect([p.gardee()!.scene!.id, lieuEnScene(p)]).toEqual(['quartier-pauvre', 'Quartier Pauvre']);
+    expect(p.tous(`${EN_SCENE} [data-offre^="service/"]`), 'ce que le terrier tient ne se répète pas dans la rue').toEqual([]);
+    p.clic('.gs-sortie.porte[data-id="grille-1"]');
+    expect(p.gardee()!.scene!.id, 'la porte du terrier').toBe('camp-clan-eshin');
+  }, 120_000);
+
   it('un membre se renvoie par sa plaque, qui le nomme ; le chef renvoyé, un autre se choisit et la faction se rouvre', () => {
     const p = ouvrirLaPage();
     p.choisir(MORDHEIM);
@@ -273,6 +303,7 @@ describe('la page de Malepierre jouée au clic (MyEdO/game#5215)', () => {
 
   it('la bande marche sur un quartier gardé : la bataille s’ouvre, se joue au clic, et rend son issue au monde, dont le tour se clôt', () => {
     const p = enVille('clan-eshin');
+    sortirDuTerrier(p);
     p.clic('.gs-sortie[data-partir="fosse"]');
     for (let n = 0; n < 100 && !combatOuvert(); n++) avancer(p);
     expect(combatOuvert(), 'la bataille ouverte').toBe(true);

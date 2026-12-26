@@ -12,7 +12,7 @@
  */
 import { tempsSubiPar } from './meteoDuLieu';
 import type { Get, PatchDeFlux, Set } from './flowTypes';
-import { memeCleDObjectif, type Compagnie, type Detenu, type Jeu, type Objective } from './etat';
+import { memeCleDObjectif, type Compagnie, type Jeu, type Objective } from './etat';
 import type { GesteDuNoyau, GesteFermable } from './actionsDuNoyau';
 import type { CatalogueDeLaPartie, FabriqueDuNoyau } from './machinerieDuNoyau';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
@@ -161,6 +161,7 @@ import {
   maxHoursPerDay,
   refusDuTrajet,
   vitesseAPied,
+  vivresDuTrajet,
   seuilDEtape,
   seuilPasse,
   travelArrivalCare,
@@ -1260,24 +1261,26 @@ export const cheminVers = (s: Jeu, id: IdDeCompagnie, depuis: IdDeLieu, cible: I
 
 /** Le départ du groupe vers le lieu `cible`, au plus court (`cheminVers`) : le lieu que gagne sa première marche et l'offre
  *  de la faire (`gesteDeMarcher`), ou d'ouvrir les préparatifs d'un chemin qui se prépare (`sePrepare`), si elle l'a déjà reçu (`donne`), les jours et le prix de tout
- *  le chemin ; vers un voisin dont la route est fermée ou le passage hors de sa bourse, l'offre et son refus ; `null` sans chemin, hors de tout lieu ou au lieu
+ *  le chemin, et s'il en mange sur ses sacs (`surSesSacs`, `vivresDuTrajet`) ; vers un voisin dont la route est fermée ou le passage hors de sa bourse, l'offre et son refus ; `null` sans chemin, hors de tout lieu ou au lieu
  *  même. PUR. MyEdO/game#7827 ; MyEdO/game#7888 */
-export function departVers(s: Jeu & CatalogueDeLaPartie, cible: IdDeLieu): (GesteFermable & { par: IdDeLieu; surLeChamp: boolean; donne: boolean; jours: number; prix: number }) | null {
+export function departVers(s: Jeu & CatalogueDeLaPartie, cible: IdDeLieu): (GesteFermable & { par: IdDeLieu; surLeChamp: boolean; donne: boolean; jours: number; prix: number; surSesSacs: boolean }) | null {
   const ici = lieuDuGroupe(s)?.id;
   if (ici === undefined || ici === cible) return null;
+  const surSesSacs = (t: Pick<TronconPaye, 'route' | 'jours' | 'mode' | 'etapes'>) => vivresDuTrajet(s, { compagnie: s.compagnieDuGroupe }, t, t.mode, baseHoursPerDay(s.worldMap!)) !== null;
   const chemin = cheminVers(s, s.compagnieDuGroupe, ici, cible, undefined);
   if (!chemin.length) {
     const fermee = routesCliquables(s.worldMap!, ici, conditionCtxDe(s)).find(({ route }) => otherEnd(route, ici) === cible)?.route;
     if (!fermee) return null;
     const { geste, refus, surLeChamp } = gesteDeMarcher(s, s.compagnieDuGroupe, fermee, ici, fermee.modes[0]);
     const { plan, passage } = devisDeMarche(s, s.compagnieDuGroupe, fermee, ici, fermee.modes[0], undefined, vitesseAPied(s, { compagnie: s.compagnieDuGroupe }));
-    return { geste, refus, par: cible, surLeChamp, donne: false, jours: surLeChamp ? 0 : plan?.days ?? 0, prix: passage?.cost ? toBrass(passage.cost) : 0 };
+    const jours = surLeChamp ? 0 : plan?.days ?? 0;
+    return { geste, refus, par: cible, surLeChamp, donne: false, jours, prix: passage?.cost ? toBrass(passage.cost) : 0, surSesSacs: surSesSacs({ route: fermee, mode: fermee.modes[0], jours }) };
   }
   const [{ route, mode, vers }] = chemin;
   const { geste: marcher, refus, surLeChamp, donne } = gesteDeMarcher(s, s.compagnieDuGroupe, route, ici, mode);
   const geste: GesteDuNoyau = !surLeChamp && chemin.some((x) => sePrepare(s, x.route, x.mode, x.jours)) ? { verbe: 'ouvrirLesPreparatifs', args: [route.id, mode, cible] } : marcher;
   const somme = (f: (t: TronconPaye) => number) => chemin.reduce((n, t) => n + f(t), 0);
-  return { geste, refus, par: vers, surLeChamp, donne: donne && geste === marcher, jours: somme((t) => t.jours), prix: somme((t) => t.passage) };
+  return { geste, refus, par: vers, surLeChamp, donne: donne && geste === marcher, jours: somme((t) => t.jours), prix: somme((t) => t.passage), surSesSacs: chemin.some(surSesSacs) };
 }
 
 /** La part de ses vivres sous laquelle une compagnie se ravitaille avant de partir. Valeur maison MyEdO/game#7616 */
@@ -2908,8 +2911,8 @@ export type RapportDeRencontre = OuDeLaRencontre & {
   possessions: Possession[];
   biens: { ref: RefDeLieu; marques: MarquePosee[] }[];
   journal: EntreeDuJournal[];
-  /** Les membres mis à la geôle pendant l'affaire, chacun avec l'effet de son terme. MyEdO/game#7658 */
-  detenus: { detenu: Detenu; termes: ScheduledEffect[] }[];
+  /** Les membres mis à la geôle ou sortis du monde pendant l'affaire, chacun avec l'effet de son terme. MyEdO/game#7658 */
+  detenus: { detenu: Jeu['detenus'][number]; termes: ScheduledEffect[] }[];
   /** Ce que garde la partie des héros sortis (`EtatDeSuccession.retires`). LDB 19 l.89 */
   retires: NonNullable<Jeu['succession']['retires']>;
   /** Ce que rend la compagnie du groupe de la partie dérivée, ceux qu'on y a abattus compris ; absent quand elle n'est
