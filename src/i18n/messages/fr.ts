@@ -454,7 +454,7 @@ export const fr = {
   'verbe.infirmerie.plaie': 'Blessure soignée',
   'verbe.cibleDeMonture.fermer': 'Annuler',
   'verbe.evaluation.valider': 'Conclure',
-  'verbe.repos.fermer': 'Annuler',
+  'verbe.repos.fermer': 'Ne pas dormir',
   'verbe.ouvrirEntretienDuNavire': 'Ouvrir l’entretien du navire',
   'verbe.activitesEnMer.activite': 'Activité',
   'verbe.interlude.activite': 'Activité',
