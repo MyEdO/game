@@ -71,14 +71,12 @@ import { fromBrass, PA_PER_CO, toBrass, type Money } from '../engine/money';
 import {
   payFromGroup,
   distributeCredit,
-  bourseCouvre,
   conditionCtxDe,
   refusDuMontant,
   debitsDesPorteurs,
   faitsDuMouvement,
   mouvementDeLaBourseDuGroupe,
-  beneficiairesDeLaCotisation,
-  perHead,
+  partsDuGain,
   porteursDeLaCotisation,
   cotisationDeLaCompagnie,
 } from './bourseFlow';
@@ -466,7 +464,7 @@ export function devisDAchatDeCargaison(s: Jeu, porteurId: IdDePorteurDeCargaison
   if (!carrierCanLoad(porteur, want)) return { ...base, refus: { motif: 'contenance', porteur: dataLabel(porteur.label), libre, capacite: porteur.capacity } };
   if (refus) return { ...base, refus: refus.raison };
   const plancher = fromBrass(plancherGold * PA_PER_CO);
-  if (!bourseCouvre(vueDuMarche(s).party, plancher)) return { ...base, refus: { motif: 'bourseSousPlancher', plancher } };
+  if (refusDuMontant(vueDuMarche(s), plancher)) return { ...base, refus: { motif: 'bourseSousPlancher', plancher } };
   return { ...base, porteur, refus: null };
 }
 
@@ -707,7 +705,7 @@ function decisionDeVenteALaHalle(s: Jeu, v: VenteALaHalle, issue: IssueConclue, 
   const { prixAu, refus } = termesDeVenteALaHalle(s, st, v, lot, cat);
   if (refus) return refusDuNegoce([refus.entree]);
   const prix = prixAu(issue.pct);
-  const credits = perHead(beneficiairesDeLaCotisation(vueDuMarche(s)), prix);
+  const credits = partsDuGain(vueDuMarche(s), prix);
   const source = { libelle: t('port.actionSell') };
   return { refus: false, porteur, lot, prix, credits, connu: acheteurConnu(s, st, lot, cat), applique: [
     ...entreesDuPrixTelQuel(issue),

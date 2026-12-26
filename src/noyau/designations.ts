@@ -159,6 +159,8 @@ export type IdDePossession = string;
 /** Un objet porté (`ItemInstance.uid`) par un héros, un combattant (les munitions de ses pièces, `ShipPoste.ammo`,
  *  comprises) ou une possession. */
 export type IdDObjet = string;
+/** Une arme que manie un combattant, par son `uid` : un objet (`IdDObjet`), ou l'arme d'un de ses Traits (`armesDUnTrait`). LDB 85 l.9 */
+export type IdDArme = string;
 /** Une entité de la scène courante (`scene.entities`). */
 export type IdDEntiteDeScene = string;
 /** Ce que le clic d'une case désigne (`cliquerLaCase`) : en combat un combattant, hors combat une entité de la scène. */
@@ -473,6 +475,7 @@ const lesObjets = (s: Jeu) => [
   ...s.possessions.flatMap(exemplairesDeLaPossession),
 ];
 const lesPostes = (s: Jeu) => lesCombattants(s).flatMap((c) => c.postes ?? []);
+const lesArmes = (s: Jeu) => lesPorteurs(s).flatMap((c) => c.weapons ?? []);
 const lesPanoplies = (s: Jeu) => lesPorteurs(s).flatMap((c) => c.loadouts ?? []);
 const lesEntites = (s: Jeu) => s.scene?.entities ?? [];
 /** Les établissements des lieux de la carte de l'état (`MapPlace.services`). MyEdO/game#5474 */
@@ -590,6 +593,7 @@ export const DESIGNATIONS = {
     nom: (s) => { const cat = catalogueDu(s); return (id) => libelleDeLUsage(id, cat); },
   },
   IdDObjet: { mot: 'id d’objet', lire: (s) => lesObjets(s).map((i) => i.uid), nom: (s) => indexe(lesObjets(s), (i) => i.uid, itemLabel) },
+  IdDArme: { mot: 'id d’arme', lire: (s) => sansDoublon([...lesObjets(s).map((i) => i.uid), ...lesArmes(s).flatMap((w) => w.uid ?? [])]), nom: (s) => { const objet = indexe(lesObjets(s), (i) => i.uid, itemLabel), arme = new Map(lesArmes(s).map((w) => [w.uid, w.label])); return (id) => objet(id) ?? arme.get(id) ?? null; } },
   IdDEntiteDeScene: { mot: 'id d’entité de scène', lire: (s) => ids(s.scene?.entities ?? []), nom: (s) => parLabel(s.scene?.entities ?? []) },
   IdDuClic: {
     mot: 'id de combattant ou d’entité de scène',

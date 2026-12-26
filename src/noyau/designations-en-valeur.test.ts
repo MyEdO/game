@@ -2,6 +2,7 @@ import { expect, it } from 'vitest';
 import { catalogueDeTest, REGLES_DES_FLUX, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { nomDe } from '../engine/nom';
+import { buildWeapon } from '../engine/items';
 import { ciblePsy, identiteDeCiblage } from '../engine/psych/ciblage';
 import { ouvrirLeBanc } from './banc.testkit';
 import { refusDuChoixNomme, reglageDuChoixDeFenetre, semaineAReprendre } from './choixDeFenetre';
@@ -408,4 +409,12 @@ it('nomme le lot en cale selon la fiche de marchandise du catalogue de la partie
     revoke();
     expect(nommer(lot.uid)).toBe(libelle);
   }
+});
+
+it('l’arme d’un Trait se désigne et se nomme comme une arme tenue, sans être un objet', () => {
+  const griffes = buildWeapon({ uid: 'trait-arme@Griffes & Crocs', label: 'Griffes & Crocs', type: 'melee', damage: { plusBF: true, flat: 4 } });
+  const etat = { ...ouvrirLeBanc().getState(), party: [combattantDeTest({ id: 'rat', weapons: [griffes] })] };
+  expect(DESIGNATIONS.IdDArme.lire(etat)).toContain(griffes.uid);
+  expect(DESIGNATIONS.IdDArme.nom(etat)(griffes.uid!)).toBe('Griffes & Crocs');
+  expect(DESIGNATIONS.IdDObjet.lire(etat)).not.toContain(griffes.uid);
 });

@@ -991,12 +991,13 @@ export {
   objectifsDeLOffre,
   refusDePrendreLOffre,
   hebergementsDuLieu,
+  tenusALInterieur,
 } from './lieuFlow';
 export { refusDeLaBoutique } from './merchantFlow';
 export { refusDuPort } from './portFlow';
 export { offresDuLot } from './etalLotFlow';
 export { refusDuMarche } from './landMarketFlow';
-export { chefDeBande, rangsDeLaBande } from './lieutenants';
+export { chefDeBande, rangsDeLaBande, type RangDuMembre } from './lieutenants';
 export { refusDeNommer, refusDeRevoquer } from './lieutenantsFlow';
 export { planEnVue } from './planEnVue';
 export { refusDeFixerLaProgression } from './progressionDOffice';
@@ -1164,7 +1165,7 @@ export {
   type RetraitsDElagage,
 } from './persistance/elagage';
 export { refusDuProfil, type ProfilsDeCompagnie, type RecrueDuProfil } from './profilsDeCompagnie';
-export { contratDeLEngage, gagesDuGroupe } from './gages';
+export { contratDeLEngage, coutDeLaSemaine, gagesDuGroupe, repasPayes } from './gages';
 export { engagementDeLaRecrue, estFrancTireur } from './piloteDesCompagnies';
 export type { Livre } from '../data/schemas/catalogue/composition';
 export {
@@ -1198,6 +1199,7 @@ export { butsAuSol, lieuxTenus, objetsDuScenarioPortes, type ButAuSol } from './
 export { poseDuScenario, scenarioDeLaRencontre, sceneDuScenario } from './scenariosDeBataille';
 export { sceneAuteurDuRegistre, sceneDuRegistre } from './monde/registreDesScenes';
 export { desFixes } from '../engine/fixedDie';
+export { choisirLaPreference } from './proprietaireDuJeu';
 export { reglesMaisonMutables } from './reglesMaison';
 export {
   PREFERENCES,

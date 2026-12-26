@@ -8,6 +8,7 @@
 import { describe, it, expect } from 'vitest';
 import { ouvrirLeLancement, type PartieOuverte } from './partie';
 import { JEU_DE_TEST } from '../noyau/banc.testkit';
+import { reglerUnePreference } from './preferences';
 import { choisirSansJoueur, jouerLaRencontre, rencontreParReprise, type EcouteDeLaRencontre, type IssueDeRencontre, type RencontreClose } from './rencontre';
 import { buildScene, type EncounterSpec } from '../noyau/mapSpec';
 import type { CustomStatblock } from '../engine/statblock';
@@ -334,6 +335,21 @@ describe('deux parties ouvertes, une branchée (#4862)', () => {
       expect([cadence(), b.partie.relever().issue], 'fermer la partie suspendue débranche l’autre').toEqual(['auto', 'appliquee']);
     } finally {
       b.partie.fermer();
+    }
+  });
+
+  it('la cadence que le joueur choisit dans une partie vaut aussi pour la partie suspendue (#7875)', () => {
+    const a = ouvrir(1, groupe(), ['jeune-gobelin'], 'manuel');
+    const b = ouvrir(2, groupe(), ['jeune-gobelin'], 'manuel');
+    try {
+      b.partie.etat();
+      reglerUnePreference(null, 'combat-cadence', 'auto');
+      a.partie.relever();
+      expect(cadence()).toBe('auto');
+    } finally {
+      a.partie.fermer();
+      b.partie.fermer();
+      reglerUnePreference(null, 'combat-cadence', 'manuel');
     }
   });
 

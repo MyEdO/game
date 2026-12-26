@@ -44,7 +44,7 @@ import { nightBands } from './nightBands';
 import { etapesDeLaMarche, ouvrirLeRepos, placesOfKind, sceneLieu, routeLieu } from './restFlow';
 import type { Jeu } from './etat';
 import type { IdDeClasseDePassage } from './designations';
-import { laisserLesSedentaires } from './gages';
+import { laisserLesSedentaires, repasPayes } from './gages';
 import { arriverAuLieu, quitterLeLieu } from './lieuFlow';
 import { estLeNavireDeCampagne } from './monde/coqueDeCampagne';
 import { betesHorsRencontre, porteurParId } from './monde/combatants';
@@ -108,7 +108,7 @@ import { getTestPolicy } from '../engine/testPolicy';
 import { peutTenter, refusPersonneNePeutTenter} from '../engine/skills';
 import type { Applique } from '../engine/faits';
 import { fromBrass, toBrass, type Money } from '../engine/money';
-import { condCtx, faitsDuMouvement, payFromGroup, porteursDeLaCotisation, refusDuMontant, totalDesBourses } from './bourseFlow';
+import { condCtx, faitsDuMouvement, payFromGroup, refusDuMontant, bourseDeLaCotisation } from './bourseFlow';
 import { refuseSi } from './verrousDeFiche';
 import { tableOuverte, type BandeOuverte } from '../engine/tables';
 import { cloreLEtapeDeRepos } from '../engine/rest';
@@ -207,6 +207,8 @@ import type { SortiesDeFenetre } from './sortieDeFenetre';
 import type { ValidationsDeFenetre } from './validationDeFenetre';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import { nomDe } from '../engine/nom';
+import { encumbrancePenalties } from '../engine/encumbrance';
+import { itemsEncumbrance, maxEncumbrance } from '../engine/items';
 import {
   entreeDeDonnee,
   entreeDeGeste,
@@ -555,7 +557,7 @@ const passagersDuTrajet = (s: Jeu, voyageurs: VoyageursDuTrajet): Combatant[] =>
   (voyageurs === 'groupe' ? s.party : effectifDeLaCompagnie(s, voyageurs.compagnie)).filter((h) => !h.dead && !h.outOfRencontre);
 
 /** Les jours que les vivres des voyageurs les tiennent à leur table (`joursALaTable`), au trajet de `jours` jours sur `route` en
- *  `mode` à `heures` par jour, les jours assurés s'y ajoutant (`joursANourrir`) ; `null` : la route a ses auberges, tous ses jours sont
+ *  `mode` à `heures` par jour, les jours assurés s'y ajoutant (`joursANourrir`) ; `null` : la route a ses auberges ou le tour paie les repas (`repasPayes`), tous ses jours sont
  *  assurés, un Talent nourrit les siens sur toute la route (`nourrisAuSite`), ou personne n'a faim. LDB 18 l.338 ; LDB 51 l.195 ;
  *  Lustria 88 l.68 ; LDB 10 l.864, l.915 */
 export function vivresDuTrajet(etat: Jeu & Partial<CatalogueDeLaPartie>, voyageurs: VoyageursDuTrajet, { route, jours, etapes }: Troncon, mode: TravelMode, heures: number): number | null {
@@ -564,7 +566,7 @@ export function vivresDuTrajet(etat: Jeu & Partial<CatalogueDeLaPartie>, voyageu
   const cat = catalogueDu(s);
   const passagers = passagersDuTrajet(s, voyageurs);
   const aNourrir = joursANourrir({ worldMap: map, catalogue: cat }, passagers, [{ route, jours, etapes }]);
-  if (route.inns || aNourrir === 0) return null;
+  if (route.inns || repasPayes(s) || aNourrir === 0) return null;
   const nourris = nourrisAuSite(map, [{ route: route.id }], passagers, { marcheForcee: mode === 'pied' && heures > baseHoursPerDay(map), partout: true }, cat);
   const tenus = joursALaTable(passagers, cat, nourris) + jours - aNourrir;
   return Number.isFinite(tenus) ? tenus : null;
@@ -617,7 +619,7 @@ export function devisDeTrajet(etat: Jeu & Partial<CatalogueDeLaPartie>, voyageur
   const achat = offre && !offre.couvert ? offre : null;
   const classeId = achat ? classeRetenue(achat.tarif, opts.classeId ?? '') : '';
   const cost = achat ? transportCost(achat.tarif, classeId, partsDuPassage(passagers, mode, cat), achat.issue) : null;
-  const peages = aSec && (contourne || !dus.postes) ? Math.min(dus.octrois, toBrass(totalDesBourses(porteursDeLaCotisation(s, cotisation)))) : dus.postes + dus.octrois;
+  const peages = aSec && (contourne || !dus.postes) ? Math.min(dus.octrois, toBrass(bourseDeLaCotisation(s, cotisation))) : dus.postes + dus.octrois;
   return {
     hours, allure, kmh, coqueFluviale, coqueAerienne: vol?.coque ?? null, premierJour, aLAube: routeDuJourFaite(mode, hours, prior), plan, voyageurs: passagers.length, ...(etapes === undefined ? {} : { etapes }),
     passage: offre === undefined ? null : { offre, classeId, cost, abordable: !cost || refusDuMontant(s, fromBrass(toBrass(cost) + peages), cotisation) === null },
@@ -642,7 +644,11 @@ export function refusDuTrajet(etat: Jeu & Partial<CatalogueDeLaPartie>, voyageur
   if (parLesAirs !== estUnAeronef(mode, cat) || (parLesAirs && voyageurs !== 'groupe')) return { motif: 'modeNonDesservi' };
   if (parLesAirs) return refusDePrendreLAir(s, route, fromId, mode);
   const devis = devisDeTrajet(s, voyageurs, route, fromId, mode, opts, aPied);
-  if (!devis.coqueFluviale && devis.kmh <= 0) return { motif: marcheursDe(s, voyageurs).length ? 'groupeTropCharge' : 'sansMembreDebout' };
+  if (!devis.coqueFluviale && devis.kmh <= 0) {
+    const marcheurs = marcheursDe(s, voyageurs);
+    const membres = marcheurs.filter((c) => encumbrancePenalties(c, cat).immobile).map((c) => ({ qui: nomDe(c), porte: itemsEncumbrance(c.items ?? [], cat, c), max: maxEncumbrance(c, cat) }));
+    return membres.length ? { motif: 'membresTropCharges', membres } : { motif: marcheurs.length ? 'groupeTropCharge' : 'sansMembreDebout' };
+  }
   if (devis.passage && !devis.passage.offre) return { motif: 'passageSansTarif' };
   if (devis.passage?.cost && !devis.passage.abordable) return { motif: 'bourseInsuffisante', cout: fromBrass(toBrass(devis.passage.cost) + devis.peages) };
   if (devis.peages) return refusDuMontant(s, fromBrass(devis.peages), voyageurs === 'groupe' ? undefined : voyageurs);

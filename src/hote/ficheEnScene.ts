@@ -1,0 +1,141 @@
+/**
+ * CE QUE LA FICHE EN SCÈNE MONTRE DE PLUS (MyEdO/game#7875), à côté des zones de la fiche (`zonesDeLaFiche`) : la bande autour du
+ * porteur, sa charge et sa bourse, ce que lui coûte une Augmentation, et la chose ouverte par ce qu'en dit le livre, une arme par ses
+ * Atouts, ses Défauts et son Test.
+ */
+import {
+  catalogueDu,
+  ficheDuPorteur,
+  humanizeRefus,
+  LOCALISATIONS_DE_COUP,
+  maxEncumbrance,
+  membreParId,
+  porteurEnVue,
+  rangeSpecLabel,
+  totalEncumbrance,
+  type CatalogueDeLaPartie,
+  type FicheDuPorteur,
+  type Jeu,
+  type Renvoyable,
+} from '../noyau/index';
+import { testSkillLabel } from '../data/index';
+import { t } from '../i18n';
+import { avecSigne } from '../lib/avecSigne';
+import { garanti } from '../lib/garanti';
+import { bandeEnScene, type MembreDeLaBande } from './enScene';
+import type { Entite, FicheOuverte } from './elements';
+import { achatsDuHeros, objetDeLaFiche, voletDuTerme } from './fiche';
+import { termeDuCodex } from './ficheDePnj';
+
+/** Un texte du livre, verbatim (Markdown), et ce qu'il décrit quand ce n'est pas la chose ouverte. */
+export interface TexteDuLivre { nom: string | null; texte: string }
+/** Une part d'un calcul : ce qu'elle est, ce qu'elle vaut. */
+export interface PartDuCalcul { nom: string; valeur: string }
+
+export interface FicheEnScene {
+  bande: MembreDeLaBande[];
+  /** L'Encombrement qu'il porte et sa limite ; `null` pour qui n'est pas du groupe. LDB 61 l.5 */
+  charge: [porte: number, limite: number] | null;
+  bourse: FicheDuPorteur['bourse'] | null;
+  /** L'Augmentation de chaque Caractéristique que sa carrière offre, par sa clé. LDB 07 l.45 */
+  caracs: { cle: string; nom: string; valeur: number; px: number | null; refus: string | null }[];
+  /** L'arme ouverte (`arme/<rang>`), en volet de la fiche : ses gestes, ceux de l'objet qu'elle est. */
+  arme: Entite | null;
+  /** Ce que le livre dit de la chose ouverte, quand sa page ne le porte pas. */
+  textes: TexteDuLivre[];
+  /** Le Test de l'arme ouverte, part après part, son score au bout. */
+  test: PartDuCalcul[];
+}
+
+type Partie = Jeu & Partial<CatalogueDeLaPartie>;
+type Arme = FicheDuPorteur['armes'][number];
+
+/** L'id au volet de l'arme de rang `i`. */
+const ARME = /^arme\/(\d+)$/;
+
+/** Le Test qui emploie l'arme `a` : sa Caractéristique, les Augmentations de sa Compétence, ce qui le change encore, son score. */
+function testDeLArme(f: FicheDuPorteur, a: Arme): PartDuCalcul[] {
+  const carac = garanti(f.caracteristiques.find((c) => c.cle === a.caracteristique), a.caracteristique, 'Caractéristique de la fiche');
+  return [
+    { nom: carac.libelle, valeur: String(carac.valeur) },
+    ...(a.avances ? [{ nom: testSkillLabel(a.teste), valeur: avecSigne(a.avances) }] : []),
+    ...a.modificateurs.map((m) => ({ nom: m.libelle, valeur: avecSigne(m.valeur) })),
+    { nom: t('ecran.statbloc.test'), valeur: String(a.valeur) },
+  ];
+}
+
+/** Ce que la fiche `ouverte` montre en scène, à côté de ses zones ; `null` sans son porteur, ou hors de vue. */
+export function ficheEnScene(etat: Partie, ouverte: FicheOuverte): FicheEnScene | null {
+  const f = porteurEnVue(etat, ouverte.porteur) && ficheDuPorteur(etat, ouverte.porteur);
+  if (!f) return null;
+  const cat = catalogueDu(etat);
+  const membre = membreParId(etat, f.id);
+  const texteDe = (r: Renvoyable, nom: string | null): TexteDuLivre[] => {
+    const texte = termeDuCodex(r.renvoi, cat)?.texte;
+    return texte ? [{ nom, texte }] : [];
+  };
+  const rang = ARME.exec(ouverte.objet ?? '')?.[1];
+  const arme = rang === undefined ? undefined : f.armes[Number(rang)];
+  const possession = f.possessions.find((p) => p.uid === (arme ? arme.uid : ouverte.objet))
+    ?? (arme && f.possessions.find((p) => p.renvoi !== null && p.renvoi.id === arme.renvoi?.id));
+  const volet = !arme ? null : (possession && objetDeLaFiche(etat, f, { porteur: f.id, objet: possession.uid }, new Map())[0]) ?? voletDuTerme(`arme/${rang}`, arme, arme.icone, cat);
+  return {
+    bande: bandeEnScene(etat),
+    charge: membre ? [totalEncumbrance(membre, cat), maxEncumbrance(membre, cat)] : null,
+    bourse: membre ? f.bourse : null,
+    caracs: [...achatsDuHeros(etat, f.id)?.caracs.values() ?? []].flatMap((o) => {
+      const c = f.caracteristiques.find((x) => x.cle === o.id);
+      return c ? [{ cle: c.cle, nom: c.libelle, valeur: c.valeur, px: o.cout, refus: humanizeRefus(o.refus, cat) }] : [];
+    }),
+    arme: volet,
+    textes: [...(possession ? texteDe(possession, null) : []), ...(arme?.qualites ?? []).flatMap((q) => texteDe(q, q.libelle))],
+    test: arme ? testDeLArme(f, arme) : [],
+  };
+}
+
+/** Ce qu'un membre montre de lui à la page de la bande, ou ce que plusieurs ont en commun : ses scores, ce qu'il porte, ce qu'il a dans son sac, ses Talents et ses Traits. */
+export interface CommunDesMembres { scores: PartDuCalcul[]; porte: { nom: string; precision: string }[]; sac: string[]; distingue: string[] }
+
+const ESQUIVE_ET_CALME = ['esquive', 'calme'];
+/** Les Traits que disent déjà les armes et l'armure d'un membre. */
+const D_EQUIPEMENT = ['arme', 'a-distance', 'armure'];
+
+function ceQueMontre(etat: Partie, f: FicheDuPorteur): CommunDesMembres {
+  const membre = membreParId(etat, f.id), cat = catalogueDu(etat);
+  const meilleure = (nom: string, armes: readonly Arme[]): PartDuCalcul[] => (armes.length ? [{ nom, valeur: String(Math.max(...armes.map((a) => a.valeur))) }] : []);
+  const [tete, ...reste] = f.armure;
+  const armure = f.armure.length === LOCALISATIONS_DE_COUP.length && reste.every((l) => l.pa === tete.pa) ? t('ecran.bande.partout', { pa: tete.pa }) : f.armure.map((l) => `${l.localisation.nom} ${l.pa}`).join(', ');
+  const portees = f.possessions.filter((p) => p.etat?.sorte === 'portee').map((p) => p.libelle);
+  const nombre = (p: FicheDuPorteur['possessions'][number]) => (p.nombre > 1 ? `${p.libelle} ×${p.nombre}` : p.libelle);
+  return {
+    scores: [
+      ...meilleure(t('ecran.bande.melee'), f.armes.filter((a) => a.profil.portee === null)),
+      ...meilleure(t('ecran.bande.tir'), f.armes.filter((a) => a.profil.portee !== null)),
+      ...ESQUIVE_ET_CALME.flatMap((id) => f.competences.filter((c) => c.id === id).map((c) => ({ nom: c.libelle, valeur: String(c.valeur) }))),
+      { nom: t('ecran.jauge.blessures'), valeur: f.blessures.join('/') },
+      ...(membre ? [{ nom: t('ecran.bande.charge'), valeur: `${totalEncumbrance(membre, cat)}/${maxEncumbrance(membre, cat)}` }] : []),
+    ],
+    porte: [
+      ...f.armes.map((a) => {
+        const portee = rangeSpecLabel(a.profil.portee);
+        return { nom: a.libelle, precision: [
+          t('ecran.bande.test', { valeur: a.valeur }), ...(a.profil.degats ? [t('ecran.bande.degats', { valeur: avecSigne(a.profil.degats.total) })] : []),
+          ...(portee ? [t('ecran.bande.portee', { valeur: portee })] : a.profil.allonge ? [t('ecran.bande.allonge', { valeur: a.profil.allonge.toLowerCase() })] : []),
+        ].join(', ') };
+      }),
+      ...(portees.length || armure ? [{ nom: portees.join(', ') || t('ecran.bande.armure'), precision: armure }] : []),
+    ],
+    sac: f.possessions.filter((p) => p.etat === null || !['enMain', 'portee', 'autrePanoplie'].includes(p.etat.sorte)).map(nombre),
+    distingue: [...new Set([...f.talents.map((x) => (x.fois > 1 ? `${x.libelle} ${x.fois}` : x.libelle)), ...f.traits.filter((x) => !D_EQUIPEMENT.includes(x.renvoi?.id ?? '')).map((x) => x.libelle)])],
+  };
+}
+
+/** Ce que les membres `ids` ont tous, dans l'ordre du premier : à un seul, tout ce qu'il montre. MyEdO/game#7875 */
+export function enCommun(etat: Partie, ids: readonly string[]): CommunDesMembres {
+  const montres = ids.flatMap((id) => { const f = ficheDuPorteur(etat, id); return f ? [ceQueMontre(etat, f)] : []; });
+  const partage = <T>(lire: (m: CommunDesMembres) => readonly T[]): T[] => {
+    const [premier, ...autres] = montres.map((m) => new Map(lire(m).map((x) => [JSON.stringify(x), x])));
+    return premier ? [...premier].flatMap(([cle, x]) => (autres.every((a) => a.has(cle)) ? [x] : [])) : [];
+  };
+  return { scores: partage((m) => m.scores), porte: partage((m) => m.porte), sac: partage((m) => m.sac), distingue: partage((m) => m.distingue) };
+}

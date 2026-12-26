@@ -36,9 +36,13 @@ const LANCER = `${JOUEUR} [data-geste="commencer"]`
 const SCENE = `${JOUEUR} .grande-scene:not([hidden])`
 const ORDRES = `${SCENE} .gs-lieu [data-ouvrir="carte"]:visible`
 const TOUR = `${JOUEUR} .carte-du-tour [data-tour]:enabled:visible`
-/** Mène la bande de `page`, de sa scène, à `quartier`, et finit sa semaine. */
+/** Mène la bande de `page`, de son camp ou de sa rue, à `quartier`, et finit sa semaine. */
 async function partir(page, quartier) {
-  await page.locator(`${SCENE} .gs-sortie[data-partir]`).filter({ hasText: quartier }).click()
+  const sorties = page.locator(`${SCENE} .gs-sortie[data-partir]`)
+  const vers = sorties.filter({ hasText: quartier })
+  await sorties.first().waitFor()
+  if (!await vers.count()) await sorties.click()
+  await vers.click()
   // La bande marche jusqu'à la sortie, puis la scène s'efface.
   await page.locator(ORDRES).waitFor({ state: 'hidden' })
 }
@@ -52,7 +56,7 @@ const CARTE_A_CHOISIR = '.main #jet [data-place^="fenetre/carte-"] [data-jeu]'
 /** Le rond qui saute à la fin de ce qui se déroule, redessiné à chaque pas du combat. */
 const PASSER = `${JOUEUR} .combat :is(.chrome-du-combat, .attente-du-tour) #fin [data-jeu]`
 /** Les gestes qui mènent une fenêtre du groupe hors combat ; une bande croisée s'attaque ; une carte déjà retenue ne se represse pas. */
-const SUITE = [`${JOUEUR} .vue .plaque:not(.armee)[data-jeu]:has-text("Attaquer"):visible`, `${JOUEUR} .vue :is([data-zone], [data-place]) .plaque.armee[data-jeu]:not([data-jeu*='"jetRegler"']):enabled:visible`,
+const SUITE = [`${JOUEUR} .vue [data-jeu*='"attaquer"']:not(.armee):visible`, `${JOUEUR} .vue :is([data-zone], [data-place]) .plaque.armee:not(.carte)[data-jeu]:not([data-jeu*='"jetRegler"']):enabled:visible`,
   ...['jetValider', 'jetLancer', 'fenetreValider'].map((v) => `${JOUEUR} .vue [data-jeu*="${v}"]:enabled:visible`)].join(', ')
 
 /** Une carte du choix que la fenêtre du groupe laisse à trancher, quand rien d'autre ne la mène. */
@@ -60,7 +64,7 @@ const CARTE = `${JOUEUR} .vue [data-place^="fenetre/carte-"] [data-jeu][aria-pre
 
 /** La visite d'un site gagné, et ses gestes dans l'ordre : partir, fouiller, quitter, entrer. */
 const AU_LIEU = `${SCENE} .gs-lieu:has([data-touche="A"])`
-const AU_SITE = ['fouillerLeSite', 'quitterLeSite'].map((v) => `${SCENE} .gs-reponse[data-jeu*="${v}"]`)
+const AU_SITE = ['fouillerLeSite', 'quitterLeSite'].map((v) => `${SCENE} .gs-conversation [data-jeu*="${v}"]`)
 const VISITE = [AU_LIEU, ...AU_SITE].map((s) => `${s}:visible`).join(', ')
 const GESTES_DE_LA_VISITE = [`${AU_LIEU} [data-repartir]`, ...AU_SITE, `${AU_LIEU} [data-offre="site"]`,
   `${JOUEUR} .vue [data-jeu*="fenetreFermer"]:enabled`]
@@ -186,12 +190,21 @@ async function menerALaScene(page, rendu = `${ORDRES}, ${FINI}`) {
   throw new Error('le tour ne se clôt pas')
 }
 
-/** Engage des recrues jusqu'à `n` membres, ou jusqu'où la bourse les paie : celle qui part avec son avance se remplace, sa fuite dite. AA 09 l.465 */
+/** La recrue la moins chère qu'une bourse paie, à l'écran de la fondation ; `null` : aucune. */
+const moinsChere = (page) => page.evaluate((sel) => {
+  const prix = (b) => {
+    const [, co = 0, pistoles = 0, sous = 0] = /, (?:(\d+) CO ?)?(?:(\d+)\/(\d+|–))?, puis/.exec(b.getAttribute('aria-label')) ?? []
+    return Number(co) * 240 + Number(pistoles) * 12 + (Number(sous) || 0)
+  }
+  return [...document.querySelectorAll(sel)].map((b) => [prix(b), b.dataset.id]).sort(([a], [b]) => a - b)[0]?.[1] ?? null
+}, `${JOUEUR} [data-id^="engager/"]:enabled:not([aria-disabled="true"])`)
+
+/** Engage les recrues les moins chères jusqu'à `n` membres, ou jusqu'où la bourse les paie : celle qui part avec son avance se remplace, sa fuite dite. AA 09 l.465 */
 async function engagerJusqua(page, n) {
   const membres = page.locator(`${JOUEUR} .membre`)
-  while (await membres.count() < n && await page.locator(`${JOUEUR} [data-id^="engager/"]:enabled:not([aria-disabled="true"])`).count() > 0) {
+  for (let recrue; await membres.count() < n && (recrue = await moinsChere(page)) !== null;) {
     const avant = await membres.count()
-    await page.locator(`${JOUEUR} [data-id^="engager/"]:enabled:not([aria-disabled="true"])`).first().click()
+    await page.locator(`${JOUEUR} [data-id="${recrue}"]`).click()
     if (await membres.count() === avant) assert.match(await page.locator(`${JOUEUR} .refus`).innerText(), /a disparu avec l’argent reçu/)
   }
 }

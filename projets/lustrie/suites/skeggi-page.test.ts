@@ -50,18 +50,18 @@ describe('la page de Skeggi, à la tour d’Eriksson', () => {
 
   it('le tableau de la place s’aborde dans la scène : la chasse dit son poseur, son montant et son délai ; prise, elle s’inscrit au carnet, et le tableau ne la propose plus (MyEdO/game#7827)', () => aLaTour(({ page, $, clic, catalogue: cat, gameTime }) => {
     const chasse = OFFRES.find((o) => o.id === 'chasse')!;
-    const annonce = () => [...page.querySelectorAll<HTMLElement>('.gs-reponse')].find((r) => texteDe(r)!.includes(chasse.label!)) ?? null;
+    const annonce = () => [...page.querySelectorAll<HTMLElement>('[data-reponse]')].find((r) => texteDe(r)!.includes(chasse.label!)) ?? null;
     clic('[data-id="panneau-1"]');
     expect(texteDe(annonce())!.toLowerCase()).toContain(String(entreeDe('factions', 'bande-du-sterk', cat)!.label).toLowerCase());
     for (const texte of [t('op.frag.jours', { n: 64, s: 's' }), argentEnMots(fromBrass(5 * PA_PER_CO))]) {
       expect(texteDe(annonce())).toContain(texte);
     }
-    clic('.gs-reponses [data-reponse="laisser"]');
+    clic('.gs-conversation [data-reponse="laisser"]');
     expect($('.gs-conversation'), 'la conversation quittée').toBeNull();
     clic('[data-id="panneau-1"]');
     annonce()!.click();
     expect(annonce(), 'l’annonce prise quitte le tableau').toBeNull();
-    if ($('.gs-conversation')) clic('.gs-reponses [data-reponse="laisser"]');
+    if ($('.gs-conversation')) clic('.gs-conversation [data-reponse="laisser"]');
     clic('[data-ouvrir="carnet"]');
     expect($('.joueur-de-campagne [data-piece="cartouche"]')?.textContent).toContain(t('pont.carnet'));
     clic('[data-id="objectif/chasse-au-butin"]');
@@ -95,18 +95,18 @@ describe('la page de Skeggi, à la tour d’Eriksson', () => {
   }), 120000);
 
   it('« Partir avec eux » se dit au meneur de la compagnie de passage : le groupe la suit, et la quitte d’un mot à son lieu (MyEdO/game#7024 ; MyEdO/game#7827)', () => aLaTour(({ page, $, clic }) => {
-    const rejoindre = '.gs-reponses [data-jeu*="rejoindre"]';
+    const rejoindre = '.gs-conversation [data-jeu*="rejoindre"]';
     const habitants = new Set(PAQUET.scenes.flatMap((s) => s.entities.map((e) => e.id)));
     const aborder = () => [...page.querySelectorAll<HTMLElement>('.gs-nom')].filter(({ dataset: { id } }) => !habitants.has(id!)).some(({ dataset: { id } }) => {
       clic(`.gs-nom[data-id="${id}"]`);
       if ($(rejoindre)) return true;
-      clic('.gs-reponses [data-reponse="laisser"]');
+      clic('.gs-conversation [data-reponse="laisser"]');
       return false;
     });
     expect(aborder(), 'une compagnie qui emploie, dans la rue').toBe(true);
     const offre = texteDe($(rejoindre));
     clic(rejoindre);
-    const quitter = '.gs-reponses [data-jeu*="quitter"]';
+    const quitter = '.gs-conversation [data-jeu*="quitter"]';
     expect($(rejoindre), 'engagé, rien à redemander').toBeNull();
     clic(quitter);
     expect(texteDe($(rejoindre)), 'la même offre, le groupe revenu').toBe(offre);

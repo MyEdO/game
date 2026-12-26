@@ -9,6 +9,7 @@ import { palierAtteint } from '../engine/encumbrance';
 import { armesDuSet, compatibleAmmo, isShieldItem, loadoutSetSlot, recomputeLoadout, setADeuxMains } from '../engine/items';
 import type { Combatant, ItemInstance, Main } from '../engine/types';
 import { memoParIdentite } from '../lib/memoParIdentite';
+import { membreParId } from './compagnies';
 import type { ActionsDuNoyau } from './actionsDuNoyau';
 import type { Get } from './flowTypes';
 import { gestesDeLObjet } from './gestesDeLObjet';
@@ -134,6 +135,15 @@ export function prisesSurLesMorts(s: Pick<Jeu, 'campaignNarratif'> & CatalogueDe
 export function porterSiPossible(actions: ActionsDuNoyau, get: Get, heroId: string, uid: string): void {
   const porter = gestesDeLObjet(get(), heroId, uid)?.porter;
   if (porter && !porter.porte && porter.refus === null) actions.equiperLObjet(uid, true);
+}
+
+/** Met aux mains de `heroId` l'arme ou le bouclier `uid` de son sac, qu'aucune de ses panoplies ne tient, s'il y gagne (`essaiDe`). */
+export function tenirSiMieux(actions: ActionsDuNoyau, get: Get, heroId: string, uid: string): void {
+  const h = membreParId(get(), heroId);
+  const it = h?.items?.find((i) => i.uid === uid);
+  if (h?.loadouts?.some((l) => l.main === uid || l.secondaire === uid)) return;
+  const essai = h && it && essaiDe(get().catalogue)({ ...h, items: h.items!.filter((i) => i !== it) })(it);
+  if (essai?.main && essai.gain > 0) actions.garnirLaPanoplie(heroId, essai.main.set, essai.main.slot, uid);
 }
 
 /** Joue les `prises`, chacune portée ou tenue. */

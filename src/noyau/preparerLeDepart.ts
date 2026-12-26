@@ -17,7 +17,7 @@ import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import type { IconId } from '../data/schemas/icons';
 import { emplettesDesPreparatifs, faireLesEmplettes, type EmpletteALEtal } from './achatsALEtal';
-import { conditionCtxDe, cotisationDeLaCompagnie, porteursDeLaCotisation, totalDesBourses, trajetEnLecture } from './bourseFlow';
+import { conditionCtxDe, cotisationDeLaCompagnie, trajetEnLecture, bourseDeLaCotisation } from './bourseFlow';
 import type { GesteDuNoyau } from './actionsDuNoyau';
 import { VERBE_DE_CHOIX, type AxeDe, type ChoixDesFenetres, type CorpsDesChoix } from './choixDesFenetres';
 import { voiesDuTestDeFlux } from './combatEffects';
@@ -141,7 +141,7 @@ export function expeditionsDepuis(s: EtatDuDepart, ici: IdDeLieu): ExpeditionEnV
 }
 
 /** Ce que la bourse commune de la compagnie du groupe porte, en sous de cuivre. */
-const bourseDuGroupe = (s: Jeu): number => toBrass(totalDesBourses(porteursDeLaCotisation(s, cotisationDeLaCompagnie(s, s.compagnieDuGroupe))));
+const bourseDuGroupe = (s: Jeu): number => toBrass(bourseDeLaCotisation(s, cotisationDeLaCompagnie(s, s.compagnieDuGroupe)));
 
 /** Ce que la compagnie du groupe garde au cas où, en sous de cuivre : son réglage (`Compagnie.epargne`), sinon
  *  `EPARGNE_DE_DEPART`, au plus ce que sa bourse porte. */

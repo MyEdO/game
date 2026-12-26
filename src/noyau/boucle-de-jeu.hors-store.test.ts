@@ -2362,7 +2362,7 @@ describe('Ramasser un objet au sol en combat (un à la fois, `ramassage` de `act
       ? { ...e, usable: { actions: [{ id: 'fouiller', unique: true, flow: fouille }] } } : e)) } }));
     const st0 = banc.getState();
     const corps = st0.scene!.entities.find((e) => e.id === 'corps')!;
-    expect(entityPickables(corps, st0.flags, objetDuNarratif(st0.campaignNarratif), st0.objetsAuSol)).toEqual([{ key: 'fouiller:eff:1', label: 'Argent' }]);
+    expect(entityPickables(corps, st0.flags, objetDuNarratif(st0.campaignNarratif), st0.objetsAuSol)).toEqual([{ key: 'fouiller:eff:1', label: 'Argent', lot: [] }]);
     const avant = toBrass(partyMoneyTotal(banc.getState));
     banc.getState().ramasserLObjet('corps', 'fouiller:eff:1');
     expect(toBrass(partyMoneyTotal(banc.getState)) - avant).toBe(7 * 12);

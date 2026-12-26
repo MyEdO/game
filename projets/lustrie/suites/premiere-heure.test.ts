@@ -75,9 +75,9 @@ function pageDuHeros(id: string) {
 /** La touche que presse un joueur pressé : la première réponse ouverte sans combat ni prix, sinon la première ouverte, sinon son
  *  objectif (`A`) ; `null` quand rien n'y mène. */
 function prochaineTouche(page: HTMLElement): string | null {
-  const reponses = [...page.querySelectorAll<HTMLElement>('.gs-reponse:not([aria-disabled])')];
+  const reponses = [...page.querySelectorAll<HTMLElement>('[data-reponse]:not([aria-disabled])')];
   const reponse = reponses.find((r) => !r.querySelector('.gs-marque-combat, .gs-marque-prix')) ?? reponses[0];
-  return reponse?.dataset.touche ?? page.querySelector<HTMLElement>('.gs-aller:not([aria-disabled])')?.dataset.touche ?? null;
+  return reponse?.dataset.touche ?? page.querySelector<HTMLElement>('.gs-fil .gs-appel:not([aria-disabled])')?.dataset.touche ?? null;
 }
 
 describe('la première heure à Skeggi', () => {
@@ -131,12 +131,12 @@ describe('la première heure à Skeggi', () => {
   it('un personnage se compose sur un seul écran : son peuple, son métier, son sexe et son nom, puis l’histoire commence avec lui', () => {
     const { page, presser, touche } = devantLesHeros();
     const champ = () => page.querySelector<HTMLInputElement>('[data-champ="nom-du-heros"]')!;
-    const qui = () => page.querySelector('.gs-qui > span')!.textContent!;
+    const qui = () => page.querySelector('.gs-qui small')!.textContent!;
     try {
       presser('[data-geste="creer"]');
       const tire = champ().value;
       expect(tire, 'un nom tiré').not.toBe('');
-      presser('[data-choix="classe"]:not(.choisi)');
+      presser('[data-choix="classe"][aria-pressed="false"]');
       expect(champ().value, 'une classe ouverte ne change pas le héros').toBe(tire);
       presser('[data-geste="autre-nom"]');
       expect([champ().value !== tire, champ().value.length > 0], 'un autre nom').toEqual([true, true]);
@@ -145,12 +145,12 @@ describe('la première heure à Skeggi', () => {
       metier.click();
       expect(qui()).toContain(nomDuMetier);
       presser('[data-volet-du-heros="peuple"]');
-      const peuple = page.querySelector<HTMLElement>('[data-choix="espece"]:not(.choisi)')!.dataset.choisi!;
+      const peuple = page.querySelector<HTMLElement>('[data-choix="espece"][aria-pressed="false"]')!.dataset.choisi!;
       presser(`[data-choisi="${peuple}"]`);
       expect(page.querySelector('.gs-refus')?.textContent ?? null).toBeNull();
       champ().value = 'Brunhilde';
       champ().dispatchEvent(new Event('change', { bubbles: true }));
-      const autre = page.querySelector<HTMLElement>('[data-choix="sexe"]:not(.choisi)')!.dataset.choisi!;
+      const autre = page.querySelector<HTMLElement>('[data-choix="sexe"][aria-pressed="false"]')!.dataset.choisi!;
       presser(`[data-choix="sexe"][data-choisi="${autre}"]`);
       expect(champ().value, 'le nom écrit reste').toBe('Brunhilde');
       presser('[data-origine-dite]:not([data-origine-dite=""])');
@@ -188,7 +188,7 @@ describe('la première heure à Skeggi', () => {
   it('une sortie pressée mène à pied au lieu voisin, d’où une autre ramène ; le groupe y entre de ce côté', () => {
     const { page, touche } = pageDuHeros(PRETS[0].id);
     try {
-      for (let pas = 0; pas < PAS && page.querySelector('.gs-reponse'); pas++) touche([...page.querySelectorAll<HTMLElement>('.gs-reponse:not([aria-disabled])')].pop()!.dataset.touche!);
+      for (let pas = 0; pas < PAS && page.querySelector('[data-reponse]'); pas++) touche([...page.querySelectorAll<HTMLElement>('[data-reponse]:not([aria-disabled])')].pop()!.dataset.touche!);
       const lieu = () => page.querySelector('.gs-lieu h1')!.textContent;
       const sorties = () => [...page.querySelectorAll<HTMLElement>('.gs-sortie:not([aria-disabled])')];
       const depart = lieu();

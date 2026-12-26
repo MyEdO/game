@@ -79,6 +79,14 @@ describe('Événement d’interlude — un tirage par héros en étape à table 
     expect(desFixes()).toBe(false);
   });
 
+  it('un jeu sans Événements n’en tire aucun : l’intermède passe à ses Activités (#7875)', () => {
+    const party = groupe();
+    banc.setState({ reglageDuTour: { duree: { semaines: 1 }, rencontre: 'rencontre', rencontres: 'jouees', sansEvenements: true } });
+    banc.getState().ouvrirLInterlude(1);
+    expect(draineCascade(banc.getState)).toEqual(['bourseDInterlude']);
+    expect([banc.getState().interlude!.phase, party.map((h) => perHeroOf(h.id).evenement)]).toEqual(['activities', [undefined, undefined]]);
+  });
+
   it('registre : le Tableau des Événements est déclaré, fourchettes et ids lus dans la donnée', () => {
     const def = tableStepDef(TABLE)!;
     expect(def).toBeDefined();

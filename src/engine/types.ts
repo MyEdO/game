@@ -1603,6 +1603,8 @@ export interface ItemInstance extends ProprietesIntrinsequesDObjet {
   /** L'équipement propre d'un franc-tireur, posé à sa naissance (`herosDeLEngagement`) : il ne se vend ni ne se troque, et
    *  ne quitte pas son maître (`estIncessible`, `engine/gages.ts`). MyEdO/game#5215 */
   propreAuFranc?: true;
+  /** L'id de qui a lâché CET objet, tant qu'il gît au sol (`laisserTomber`, `ramasserDuSol`). MyEdO/game#7875 */
+  lachePar?: string;
   /** Nombre de mains requises (1 ou 2), posé à la création par itemFromTrapping (marqueur `(2M)`). */
   hands?: 1 | 2;
   /** Quantité (paquet de munitions, ex. « (12) » → 12). */

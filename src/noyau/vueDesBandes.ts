@@ -102,7 +102,7 @@ export const bandesDuFait = (fait: FaitDuTour): IdDeCompagnie[] =>
     .flatMap((x) => (typeof x === 'object' && x !== null && 'id' in x ? [String(x.id)] : []));
 
 /** Les faits du tour qu'une bande garde pour elle, dite ou non en vue : elle seule les apprend. */
-const FAITS_SECRETS: ReadonlySet<FaitDuTour['genre']> = new Set(['piste', 'plans-suivis']);
+const FAITS_SECRETS: ReadonlySet<FaitDuTour['genre']> = new Set(['piste', 'plans-suivis', 'hommes-equipes']);
 
 /** Le fait `fait` se passe-t-il hors de la vue de la compagnie `id` : il ne nomme que des bandes de la partie qu'elle ne voit pas
  *  (`regardDe`), la garde d'un lieu à part, ou il est le secret d'une autre (`FAITS_SECRETS`). PUR. */

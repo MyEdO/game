@@ -87,6 +87,14 @@ describe('#T3 — cascade d’horloge (maladies/convalescence/purge sur franchis
     banc.setState({ pendingCascade: null }); // ne pas geler l'IA des tests suivants (piège connu)
   });
 
+  it('un jeu qui joue l’entretien d’office n’ouvre aucune fenêtre : le Test de Faim se joue et se dit au journal (#7875)', () => {
+    const c = hero({ items: [], hunger: { days: 1, tests: 0, failures: 0 } });
+    banc.setState({ party: [c], gameTime: 0, lastUpkeepDay: 0, pendingCascade: null, journal: [], reglageDuTour: { duree: MINUTES_PER_DAY, rencontre: 'rencontre', rencontres: 'jouees', entretienDOffice: true } });
+    banc.getState().avancerLeTemps(MINUTES_PER_DAY);
+    expect([banc.getState().pendingCascade, banc.getState().party[0].hunger!.tests]).toEqual([null, 1]);
+    expect(banc.getState().journal.length).toBeGreaterThan(0);
+  });
+
   it('la convalescence d’un trauma décompte les jours CALENDAIRES (LDB 18 l.222), repos ou pas', () => {
     const c = hero({ traumas: avecSequelles([], [tk('dechirure', 'mineur', 'jambeD', { be: 28, d10: 5 })]) }); // 30−28 = 2 jours
     banc.setState({ party: [c], gameTime: 0, lastUpkeepDay: 0 });

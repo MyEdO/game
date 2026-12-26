@@ -71,6 +71,7 @@ import {
   type GriefDetenu,
 } from './griefs';
 import { lotDeLObjet, patchDesGriefs, patchDuTransfert, resolveCarrier } from './monde/carrier';
+import { bourseBrass } from '../engine/bourse';
 import { dayIndex, dureeEnJours, minutesParSemaine, MINUTES_PER_DAY } from '../engine/clock';
 import { nomDe } from '../engine/nom';
 import {
@@ -151,7 +152,7 @@ import { journalAvec, type JournalTenu } from './journal';
 import { logerLaCompagnieASonLieu } from './lieuDeLaReserve';
 import { nourrieAuLieu, quitterLeTravail, retenueAuTravail, sansLeSou, seMettreAuTravail, travailOffert } from './travailDesCompagnies';
 import { type MarquePosee } from '../engine/croissances';
-import { conditionCtxDe, cotisationDeLaCompagnie, faitsDuMouvement, payFromGroup, prixHorsChoix, refusDuMontant } from './bourseFlow';
+import { conditionCtxDe, cotisationDeLaCompagnie, faitsDuMouvement, partagerLeGain, payFromGroup, prixHorsChoix, refusDuMontant } from './bourseFlow';
 import {
   baseHoursPerDay,
   declareArrivalDiseases,
@@ -161,6 +162,7 @@ import {
   maxHoursPerDay,
   refusDuTrajet,
   vitesseAPied,
+  vivresDuTrajet,
   seuilDEtape,
   seuilPasse,
   travelArrivalCare,
@@ -307,7 +309,8 @@ import {
   type ChoixAuCroisement, type Croisement, type TemperamentsAuCroisement,
 } from './croisement';
 import { bandesVuesNotees, mondeVuPar, regardDe } from './vueDesBandes';
-import { compterLaBataille, meneurParmi, rangerLesBandes, type ReglageDesLieutenants } from './lieutenants';
+import { sEquiperDeSaBourse } from './delegationDuPlan';
+import { compterLaBataille, meneurParmi, rangerLesBandes, tientSaBourse, type ReglageDesLieutenants } from './lieutenants';
 import { suivreLesPlansDOffice } from './progressionDOffice';
 import { jugerLaPiste, ouvrirLaPiste, pisterEnSecret, refusSansPisteur, seSuit } from './pistage';
 import { mettreLeSiege, quitterLeLogement } from './siegesDuTour';
@@ -433,7 +436,10 @@ export interface BandeDeDeserteurs { faction: Id<'faction'>; profil: IdDeProfil;
  *  caractère de leur chef (`noyau/croisement.ts`) ; absent, elles se battent. `vue` : `voisins`, une bande ne voit des autres que
  *  celles de son lieu et des lieux qu'une route y joint (`noyau/vueDesBandes.ts`) ; absent, toutes.
  *  `pistage`, sous `vue` : une bande en suit une autre par son ordre (`noyau/pistage.ts`) ; absent, aucune. `lieutenants` : le chef d'une bande nomme des lieutenants (`noyau/lieutenants.ts`) ; absent, aucun.
- *  `planDOffice` : à la clôture de la semaine, les membres réglés ainsi dépensent leurs PX selon leur plan (`noyau/progressionDOffice.ts`) ; absent, nul ne le fait. MyEdO/game#7875 */
+ *  `planDOffice` : à la clôture de la semaine, les membres réglés ainsi dépensent leurs PX selon leur plan (`noyau/progressionDOffice.ts`) ; absent, nul ne le fait.
+ *  `sansLouage` : la bande d'un joueur ne part à gages avec nulle autre (`noyau/compagnieRejointe.ts`) ; absent, elle le peut. `sansEvenements` : l'intermède ne tire
+ *  aucun Événement (`noyau/interludeFlow.ts`) ; absent, il en tire. `entretienDOffice` : l'entretien quotidien se joue sans fenêtre, dit au journal (`openSequence`) ;
+ *  absent, chaque Test d'un héros tenu s'ouvre. MyEdO/game#7875 */
 export interface ReglageDuTour {
   duree: number | { semaines: number };
   rencontre: string;
@@ -455,6 +461,9 @@ export interface ReglageDuTour {
   pistage?: true;
   lieutenants?: ReglageDesLieutenants;
   planDOffice?: true;
+  sansLouage?: true;
+  sansEvenements?: true;
+  entretienDOffice?: true;
 }
 
 /** Les levées du réglage `r`, faction par faction, dans leur ordre de déclaration. */
@@ -1260,24 +1269,26 @@ export const cheminVers = (s: Jeu, id: IdDeCompagnie, depuis: IdDeLieu, cible: I
 
 /** Le départ du groupe vers le lieu `cible`, au plus court (`cheminVers`) : le lieu que gagne sa première marche et l'offre
  *  de la faire (`gesteDeMarcher`), ou d'ouvrir les préparatifs d'un chemin qui se prépare (`sePrepare`), si elle l'a déjà reçu (`donne`), les jours et le prix de tout
- *  le chemin ; vers un voisin dont la route est fermée ou le passage hors de sa bourse, l'offre et son refus ; `null` sans chemin, hors de tout lieu ou au lieu
+ *  le chemin, et s'il en mange sur ses sacs (`surSesSacs`, `vivresDuTrajet`) ; vers un voisin dont la route est fermée ou le passage hors de sa bourse, l'offre et son refus ; `null` sans chemin, hors de tout lieu ou au lieu
  *  même. PUR. MyEdO/game#7827 ; MyEdO/game#7888 */
-export function departVers(s: Jeu & CatalogueDeLaPartie, cible: IdDeLieu): (GesteFermable & { par: IdDeLieu; surLeChamp: boolean; donne: boolean; jours: number; prix: number }) | null {
+export function departVers(s: Jeu & CatalogueDeLaPartie, cible: IdDeLieu): (GesteFermable & { par: IdDeLieu; surLeChamp: boolean; donne: boolean; jours: number; prix: number; surSesSacs: boolean }) | null {
   const ici = lieuDuGroupe(s)?.id;
   if (ici === undefined || ici === cible) return null;
+  const surSesSacs = (t: Pick<TronconPaye, 'route' | 'jours' | 'mode' | 'etapes'>) => vivresDuTrajet(s, { compagnie: s.compagnieDuGroupe }, t, t.mode, baseHoursPerDay(s.worldMap!)) !== null;
   const chemin = cheminVers(s, s.compagnieDuGroupe, ici, cible, undefined);
   if (!chemin.length) {
     const fermee = routesCliquables(s.worldMap!, ici, conditionCtxDe(s)).find(({ route }) => otherEnd(route, ici) === cible)?.route;
     if (!fermee) return null;
     const { geste, refus, surLeChamp } = gesteDeMarcher(s, s.compagnieDuGroupe, fermee, ici, fermee.modes[0]);
     const { plan, passage } = devisDeMarche(s, s.compagnieDuGroupe, fermee, ici, fermee.modes[0], undefined, vitesseAPied(s, { compagnie: s.compagnieDuGroupe }));
-    return { geste, refus, par: cible, surLeChamp, donne: false, jours: surLeChamp ? 0 : plan?.days ?? 0, prix: passage?.cost ? toBrass(passage.cost) : 0 };
+    const jours = surLeChamp ? 0 : plan?.days ?? 0;
+    return { geste, refus, par: cible, surLeChamp, donne: false, jours, prix: passage?.cost ? toBrass(passage.cost) : 0, surSesSacs: surSesSacs({ route: fermee, mode: fermee.modes[0], jours }) };
   }
   const [{ route, mode, vers }] = chemin;
   const { geste: marcher, refus, surLeChamp, donne } = gesteDeMarcher(s, s.compagnieDuGroupe, route, ici, mode);
   const geste: GesteDuNoyau = !surLeChamp && chemin.some((x) => sePrepare(s, x.route, x.mode, x.jours)) ? { verbe: 'ouvrirLesPreparatifs', args: [route.id, mode, cible] } : marcher;
   const somme = (f: (t: TronconPaye) => number) => chemin.reduce((n, t) => n + f(t), 0);
-  return { geste, refus, par: vers, surLeChamp, donne: donne && geste === marcher, jours: somme((t) => t.jours), prix: somme((t) => t.passage) };
+  return { geste, refus, par: vers, surLeChamp, donne: donne && geste === marcher, jours: somme((t) => t.jours), prix: somme((t) => t.passage), surSesSacs: chemin.some(surSesSacs) };
 }
 
 /** La part de ses vivres sous laquelle une compagnie se ravitaille avant de partir. Valeur maison MyEdO/game#7616 */
@@ -1908,7 +1919,7 @@ function journaliserLOrdre(get: Get, id: IdDeCompagnie, ordre: OrdreDeCampagne):
 function traverserLaVille(get: Get, set: Set, id: IdDeCompagnie, ordre: Extract<OrdreDeCampagne, { verbe: 'deplacer' }>, marche: NonNullable<ReturnType<typeof marcheOrdonnee>>): void {
   const { cost } = marche.devis.passage ?? {};
   vendreSesPrises(get, id);
-  sEquiper(get, id);
+  sEquiper(get, id, true);
   quitterLeTravail(get, set, id);
   if (cost) payerLePassage(get, set, id, cost);
   if (marche.devis.peages) payerLesPeages(get, set, marche.devis.peages, { compagnie: id });
@@ -2045,11 +2056,23 @@ function materielDeLaRoute(s: Jeu & CatalogueDeLaPartie, id: IdDeCompagnie): rea
   return route ? preparatifsDuTrajet(s, { compagnie: id }, [{ route, jours: (trajet.arrivee - s.gameTime) / MINUTES_PER_DAY }]) : previsionsDeLIA(s, id)?.preparatifs ?? [];
 }
 
+/** Chaque membre de la compagnie `id` qui tient sa bourse (`tientSaBourse`) s'équipe de sa solde, par le pilote qui joue pour lui (`sEquiperDeSaBourse`) ; un fait du
+ *  tour les groupe. MyEdO/game#7875 */
+function equiperLesHommes(get: Get, id: IdDeCompagnie): void {
+  const s = get();
+  if (compagnieParId(s, id)?.position == null) return;
+  const depenses = effectifDeLaCompagnie(s, id).filter((h) => tientSaBourse(s, h)).flatMap((h) => {
+    jouerPourLIA(get, h.id, (actions) => sEquiperDeSaBourse(actions, get, h.id));
+    return Math.max(0, bourseBrass(h) - bourseBrass(membreParId(get(), h.id)!)) || [];
+  });
+  if (depenses.length) journaliser(get, { genre: 'hommes-equipes', numero: s.tourDeCampagne!.numero, compagnie: designeLaCompagnie(s, id), hommes: depenses.length, depense: depenses.reduce((n, x) => n + x, 0) });
+}
+
 /** La compagnie `id` qui part vers son motif achète aux étals de son lieu ce que son profil juge indispensable à son chemin
  *  (`previsionsDeLIA`, `emplettesDesPreparatifs`), payé de sa cotisation : ses vivres, ses frais de route mis de côté, puis,
  *  les notes de ses haltes gardées aussi, elle fait réparer ce qu'elle a d'abîmé (`faireReparer`) et achète le reste ; sous un seul geste de l'IA par passage (`jouerPourLIA`) et par les verbes du joueur
  *  (`faireLesEmplettes`). MyEdO/game#5602 */
-function sEquiper(get: Get, id: IdDeCompagnie): void {
+function preparerLaRoute(get: Get, id: IdDeCompagnie): void {
   const acheter = (lesVivres: boolean) => {
     const s = get();
     const previsions = previsionsDeLIA(s, id);
@@ -2064,8 +2087,15 @@ function sEquiper(get: Get, id: IdDeCompagnie): void {
   acheter(false);
 }
 
+/** La compagnie `id` s'équipe aux étals de son lieu : pour sa route si elle `part` (`preparerLaRoute`), puis ses membres à gages, de leur
+ *  solde (`equiperLesHommes`). MyEdO/game#5602 ; MyEdO/game#7875 */
+function sEquiper(get: Get, id: IdDeCompagnie, part: boolean): void {
+  if (part) preparerLaRoute(get, id);
+  equiperLesHommes(get, id);
+}
+
 /** Étape 2 : chaque ordre révélé, tenir à la place d'une marche devenue intenable (`marcheTenable`), s'écrit au journal, hors de l'ordre de pister que dit sa piste (`jugerLaPiste`), avec le motif gardé de sa compagnie (`Compagnie.pilotage.motif`) ;
- *  chaque compagnie vend ses prises à l'étal de son lieu (`vendreSesPrises`), et celle qui part s'y équipe (`sEquiper`), avant tout départ ; chaque compagnie qui tient ou travaille au lieu de
+ *  chaque compagnie vend ses prises à l'étal de son lieu (`vendreSesPrises`), puis s'y équipe (`sEquiper`), avant tout départ ; chaque compagnie qui tient ou travaille au lieu de
  *  son motif `servir` y prend une offre (`prendreUneOffre`), au lieu de son motif `commercer` y fait ses affaires à la halle (`negocier`), au lieu de son motif `explorer` sans expédition en cours y
  *  part en expédition (`partirEnExpedition`, à l'origine de son ordre) et visite son site (`visiterOuAttendre`, au rang
  *  de son fait `expedition-partie`) ; à l'ordre `travailler`, elle se met au travail
@@ -2090,8 +2120,8 @@ function* revelerEtPartir(get: Get, set: Set, ids: readonly IdDeCompagnie[] = ge
     const motif = pilotage?.motif;
     const faitDeLOrdre = ordre.verbe === 'pister' ? undefined : journaliserLOrdre(get, id, ordre);
     vendreSesPrises(get, id);
-    if (ordre.verbe === 'deplacer') sEquiper(get, id);
-    else {
+    sEquiper(get, id, ordre.verbe === 'deplacer');
+    if (ordre.verbe !== 'deplacer') {
       const auLieuDuMotif = motif?.cible.lieu === compagnieParId(s, id)?.position?.lieu;
       if (auLieuDuMotif && motif?.but === 'servir') prendreUneOffre(get, id);
       if (auLieuDuMotif && motif?.but === 'commercer' && refusDuMarche(get(), id) === null) negocier(get, id, s.worldMap!.places.map((p) => p.id), fraisDeRoute(s, compagnie!));
@@ -2522,6 +2552,7 @@ function rapporterLeLieu(get: Get, set: Set, lieu: IdDeLieu): void {
   const corruption = (h: Combatant) => dues.reduce((n, due) => (due.heroId === h.id && due.level ? n + corruptionGain(due.level, false, 0, catalogueDu(s), due.surEchec) : n), h.corruption ?? 0);
   const porteur = membresDebout(s, c.id).reduce((moindre, h) => (corruption(h) < corruption(moindre) ? h : moindre));
   jouerFlowEntier(runFlow(get, set, garanti(place.rapporte, lieu, 'ce que rapporte le lieu'), place.label, { heroId: porteur.id }));
+  get().ecrireAuJournal(partagerLeGain(get, set, porteur.id, bourseBrass(porteur)), c.id);
 }
 
 /** Ce qui fait tenir une compagnie au monde `s` : une place, qu'elle tient un nœud de la carte

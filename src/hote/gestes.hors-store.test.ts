@@ -100,7 +100,7 @@ describe('un argument qui désigne un élément de l’état se choisit parmi se
     ['chansonDeMarin', 'chanson', 'IdDeChanson'],
     ['incantation', 'formeConjuree', 'IdDeFormeConjuree'],
     ['soins', 'fourniture', 'IdDObjet'],
-    ['enfoncerLaPorte', 'arme', 'IdDObjet'],
+    ['enfoncerLaPorte', 'arme', 'IdDArme'],
   ])('réglage %s.%s désigne %s', (flux, reglage, cle) => {
     const f = REGLAGES[flux][reglage];
     const membres = f.genre === 'union' ? f.membres : [f];

@@ -145,6 +145,7 @@ function trousDuRefus(r: RaisonDuRefus, cat: Catalogue): Parameters<typeof t>[1]
     case 'equipementInconnu': case 'artefactSansTarif': case 'inventionSansRecette': case 'ouvrageHorsDuRegistre': case 'artefactSansCeGroupe': return { objet: refLabel('trappings', r.objet, undefined, cat) };
     case 'sansRancuneDeSang': return { qui: r.qui, qualite: refLabel('qualities', r.qualite, undefined, cat) };
     case 'qualiteInadmise': case 'qualiteDejaLa': case 'runeHorsForme': return { qualite: refLabel('qualities', r.qualite, undefined, cat) };
+    case 'membresTropCharges': return { membres: r.membres.map((m) => t('refus.membresTropCharges.membre', m)).join(', ') };
     case 'reserveInsuffisante': return { qui: r.qui, reserve: libelleDeValeur(reserveVarieeSchema, r.reserve), n: r.n, stock: r.stock };
     case 'orderInShops': return { objet: r.objet, disponibilite: libelleDeValeur(availabilitySchema, r.disponibilite) };
     case 'rituelNoFormula': return { sort: refLabel('spells', r.sort, undefined, cat) };

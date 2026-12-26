@@ -195,25 +195,28 @@ it('Échap referme la fenêtre ouverte sur la scène, même quand elle tient le 
 it('la page du groupe se pose devant la scène assombrie : ses membres debout, ce que porte celui que l’on a choisi, ses rôles au départ d’un voyage', () => {
   const { racine, ecran } = aLEcran();
   const membre = (id: string, nom: string): VueDeLaCompagnie['membres'][number] => ({
-    id, nom, qui: null, caractere: null, vie: [9, 9], etats: [], porte: ['Dague', 'Dague'], sac: [],
+    id, nom, qui: null, caractere: null, vie: [9, 9], etats: [], troupe: null, renvoi: { jeu: { type: 'fenetreFermer', args: ['carte'] }, refus: null },
     roles: [
       { id: 'guetter', libelle: `Guet de ${nom}`, famille: 'marche', effet: 'Voir venir', competence: null, tenu: true, refus: null, jeu: { type: 'fenetreFermer', args: ['carte'] } },
       { id: 'pister', libelle: 'Pister', famille: 'vivres', effet: 'Du gibier', competence: null, tenu: false, refus: 'Aucun gibier ici', jeu: { type: 'fenetreFermer', args: ['carte'] } },
       ...['Nage', 'Chant'].map((competence) => ({ id: competence, libelle: `Pratiquer (${competence})`, famille: 'exercice' as const, effet: 'Progresser', competence, tenu: false, refus: null, jeu: { type: 'fenetreFermer' as const, args: ['carte'] as [string] } })),
     ],
   });
-  const page = { membres: [membre('h1', 'Ada'), membre('h2', 'Bruno')], choisi: 'h2', route: false, bagages: ['3 jours de vivres'], outils: [], gestes: [], refus: null };
+  const page: VueDeLaCompagnie = {
+    nom: null, membres: [membre('h1', 'Ada'), membre('h2', 'Bruno')], choisi: 'h2', troupe: null, renvoyer: false, nominations: null, route: false, faits: ['3 jours de vivres'], bourse: { argent: { gold: 2, silver: 0, brass: 0 }, precision: null }, outils: [], gestes: [], suite: null, refus: null,
+    commun: { scores: [{ nom: 'Mêlée', valeur: '45' }], porte: [{ nom: 'Dague', precision: '45 au Test' }], sac: ['Corde'], distingue: ['Robuste'] },
+  };
   ecran.enFond({ compagnie: { ...page, membres: page.membres.map((m) => ({ ...m, caractere: `Humeur de ${m.nom}` })) } });
-  expect(racine.querySelector('.gs-ordres .gs-affaires')?.textContent, 'son caractère sous son nom').toBe('Humeur de Bruno');
+  expect(racine.querySelector('.gs-corps > p')?.textContent, 'son caractère sous son nom').toBe('Humeur de Bruno');
   ecran.enFond({ compagnie: page });
-  expect([racine.querySelector('.gs-role'), ...[...racine.querySelectorAll('.gs-affaires')].map((p) => p.textContent)], 'hors du départ, ce que l’on porte et rien d’autre').toEqual([null, 'Dague', 'Rien']);
+  expect([...racine.querySelectorAll('.gs-corps > :not(h3)')].map((e) => e.textContent), 'hors du départ, ce que l’on vaut, ce que l’on porte et le rôle que l’on tient').toEqual(['45Mêlée', 'Dague45 au Test', 'Corde', 'Guet de BrunoVoir venir', 'Robuste']);
   ecran.enFond({ compagnie: { ...page, route: true } });
   expect(racine.classList.contains('en-fond')).toBe(true);
   expect([...racine.querySelectorAll<HTMLElement>('.gs-compagnon')].map((el) => [el.dataset.membreEnScene, el.getAttribute('aria-pressed')])).toEqual([['h1', 'false'], ['h2', 'true']]);
-  expect(racine.querySelector('.gs-tenu')!.textContent).toBe('Guet de BrunoVoir venir');
-  expect([...racine.querySelectorAll<HTMLDetailsElement>('.gs-famille')].map((f) => [f.open, f.querySelector('p')?.textContent ?? null, [...f.querySelectorAll('.gs-role')].map((r) => r.textContent)]), 'les rôles par famille, l’effet qu’ils partagent écrit une fois, le refus en clair').toEqual([
+  expect(racine.querySelector('div.gs-ligne.tenu')!.textContent).toBe('Guet de BrunoVoir venir');
+  expect([...racine.querySelectorAll<HTMLDetailsElement>('.gs-famille')].map((f) => [f.open, f.querySelector('p')?.textContent ?? null, [...f.querySelectorAll('.gs-ligne')].map((r) => r.textContent)]), 'les rôles par famille, l’effet qu’ils partagent écrit une fois, le refus en clair').toEqual([
     [true, null, ['Guet de BrunoVoir venir']], [false, null, ['PisterAucun gibier ici']], [false, 'Progresser', ['Nage', 'Chant']],
   ]);
-  ecran.enFond({ heros: null });
+  ecran.enFond(null);
   expect(racine.querySelector('.gs-compagnie')).toBeNull();
 });

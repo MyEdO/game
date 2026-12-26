@@ -1,4 +1,7 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
+import { bourseOf, withBourseMoney } from '../engine/bourse';
+import { catalogueAvec } from '../data/catalogueAvec.testkit';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import {
   entreeDeDonnee,
   entreeDeJalon,
@@ -1983,9 +1986,9 @@ describe('États du bateau fluvial : la coque du trajet en porte la seule vérit
       expect(ouvrirLesCritiques(get, set, { coqueId: coque().id, file: [{ id: 'superstructure' }] }).filter((e) => e.sorte === 'critiqueDeNavire')).toHaveLength(1);
       set({ pendingCascade: null });
       expect(get().vessel!.criticals ?? []).toEqual([]);
-      expect(devisDeChantier(get().vessel!, null, get().party, get().catalogue).refusReparation).toEqual({ motif: 'hullIntact' });
+      expect(devisDeChantier(get().vessel!, null, get().party, get().party, get().catalogue).refusReparation).toEqual({ motif: 'hullIntact' });
       subir('coque');
-      expect(devisDeChantier(get().vessel!, null, get().party, get().catalogue).refusReparation).not.toEqual({ motif: 'hullIntact' });
+      expect(devisDeChantier(get().vessel!, null, get().party, get().party, get().catalogue).refusReparation).not.toEqual({ motif: 'hullIntact' });
     });
   });
 
@@ -2120,6 +2123,18 @@ describe('les écluses de la route (MSRC 06 l.53-85 ; MyEdO/game#7624)', () => {
     tomber('fleuve-ecluse-amende', 3);
     expect(avant - toBrass(totalDesBourses(get().party))).toBe(12 * ecluse().travaux.brassParPoint + toBrass({ gold: 3, silver: 0, brass: 0 }));
     expect(get().travelPlan!.river!.porteAbimee).toBeUndefined();
+  });
+
+  it('l’amende prend ce que porte le pot, jamais la bourse d’un membre à gages (MyEdO/game#7875)', () => {
+    const { composition } = catalogueDuProcessus();
+    banc = ouvrirLeBanc({ catalogue: catalogueAvec({}, { ...composition, regles: { ...composition.regles, 'solde-des-hommes-de-main': true } }) });
+    embarquer(1);
+    set({
+      travelPlan: { ...get().travelPlan!, river: { ...get().travelPlan!.river!, porteAbimee: 12 } },
+      party: get().party.map((h, i) => withBourseMoney(i ? { ...h, gages: { payeeJusqua: 9999 } } : h, fromBrass(i ? 24000 : 100), idsDeTest)),
+    });
+    tomber('fleuve-ecluse-amende', 3);
+    expect(get().party.map((h) => toBrass(bourseOf(h)))).toEqual(get().party.map((_, i) => (i ? 24000 : 0)));
   });
 
   it('la porte détruite, dehors, se remplace d’abord ; l’amende payée, le bateau se représente', () => {

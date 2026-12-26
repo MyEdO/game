@@ -49,6 +49,7 @@ import { altitudeDuMouvement, appareilAManoeuvre } from './shipManeuver';
 import { estUnAeronef } from '../engine/airNavigation';
 import { fermetureDuReveil, runesDormantesDe } from './defautsDeRune';
 import { entityPickables } from './combatEffects';
+import { refusDEquiperLHomme } from './lieutenants';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { currentTargetingMode, teleporteDe } from './targetingModes';
 import { armeTientUnPion, isOutOfAction, refusDeDetermination, raisonVerrouEtat, refusVerrouDAction } from '../engine/conditions';
@@ -453,6 +454,14 @@ export const ACTION_GATES: Record<GateDAction, (ctx: ActionCtx) => ActionGate> =
     const vu = usageDeLObjet(objet, resoudre, catalogueDu(state), args?.usage);
     const flow = vu && consommableDe(objet, resoudre, catalogueDu(state), vu.vise);
     return flow ? verdict(refusDeConsommer(state, active, objet, flow, vu.vise)) : ok;
+  },
+  /** L'objet au sol de la case se remet à l'actif (`refusDEquiperLHomme`). MyEdO/game#7875 */
+  'ramassable-par-l-actif': ({ active, state, args }) => {
+    const decor = state?.scene?.entities.find((e) => e.id === args?.entityId);
+    if (!state || !decor) return ok;
+    const cat = catalogueDu(state);
+    const objet = entityPickables(decor, state.flags, objetDuNarratif(state.campaignNarratif, cat), state.objetsAuSol, cat).find((p) => p.key === args?.pickKey);
+    return verdict(objet ? refusDEquiperLHomme(state, active, objet.lot) : null);
   },
   /** Le Tour de l'actif lui laisse un Test de magie. CRB 021 l.728 */
   'magie-du-tour-ouverte': (ctx) => verdict(refusDeMagieDuTour(ctx.battle, entreeDe('spells', ctx.args?.spellId, catalogueDu(ctx)))),

@@ -5,7 +5,7 @@
 import { elanFixe } from '../engine/elan.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
-import { itemFromTrappingById } from '../engine/items';
+import { itemFromTrappingById, itemsEncumbrance, maxEncumbrance } from '../engine/items';
 import {
   catalogueDuJeu5e,
   ouvrirLeBanc,
@@ -479,6 +479,16 @@ describe('refus de départ (#3059) — `partirEnVoyage` refuse en le disant', ()
     expect(st.travelPlan).toBeNull();
     expect(st.travelRecap).toBeNull();
     expect(st.refus?.raison).toEqual({ motif: 'groupeTropCharge' });
+  });
+
+  it('un membre que son sac immobilise : le refus le nomme, ce qu’il porte et ce qu’il peut porter', () => {
+    setup(map({}));
+    const [h] = banc.getState().party;
+    banc.setState({ party: [{ ...h, items: Array.from({ length: 40 }, () => itemFromTrappingById('hallebarde', idsDeTest)!) }] });
+    banc.getState().partirEnVoyage('r1', 'pied');
+    const st = banc.getState();
+    expect(st.travelPlan).toBeNull();
+    expect(st.refus?.raison).toEqual({ motif: 'membresTropCharges', membres: [{ qui: nomDe(h), porte: itemsEncumbrance(st.party[0].items!), max: maxEncumbrance(h) }] });
   });
 
   it('bourse insuffisante : rien débité, le refus de la bourse dit le prix', () => {

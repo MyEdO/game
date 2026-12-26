@@ -25,7 +25,7 @@ import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
 import { blasonDeLaFaction, bouton, entite, ligne, portraitDe, puce, type Bouton, type Entite, type Ligne, type Puce } from './elements';
 import { boutonDeFiche } from './fiche';
-import { apercuDuCandidat, coutDuContrat } from './groupe';
+import { apercuDuCandidat, contratEnMots, valeursDuHeros } from './groupe';
 
 /** Les zones de la compagnie qui se fonde. */
 export interface ZonesDeLaFondation {
@@ -36,13 +36,13 @@ export interface ZonesDeLaFondation {
   'fondation.titre': Entite[];
   /** sa bourse, sa richesse de départ avant son premier membre ; dès qu'elle a son chef, les gages de sa semaine et ses membres sur son effectif. */
   'fondation.comptes': Puce[];
-  /** chaque chef à lui donner tant qu'elle n'en a aucun : son métier, son portrait et le geste qui l'engage ; puis, sans
-   *  portrait, celui que le joueur crée. */
+  /** chaque chef à lui donner tant qu'elle n'en a aucun : son métier, son portrait, son profil en puces, ses Blessures et ses armes
+   *  (`faits`), ses Talents et le geste qui l'engage ; puis, sans portrait, celui que le joueur crée. */
   'fondation.chefs': Entite[];
   /** ses membres, son chef en tête : ce que chacun y est, son portrait, le geste qui ouvre sa fiche et celui qui le renvoie. */
   'fondation.membres': Entite[];
-  /** les recrues offertes à son chef, une entité par métier et par race : combien il en reste, ses gages de la semaine, le
-   *  portrait de la première et le geste qui l'engage. */
+  /** les recrues offertes à son chef, une entité par métier et par race : combien il en reste, son `prix` à l'engagement, ses
+   *  gages de la semaine, le portrait de la première et le geste qui l'engage. */
   'fondation.recrues': Entite[];
 }
 
@@ -59,7 +59,7 @@ function metier(h: Combatant, dominante: string | undefined, cat: Catalogue): st
 }
 
 /** Les recrues offertes au groupe de `etat`, celles d'un même métier ensemble, dans l'ordre de l'offre : son `nom`, celle qui
- *  s'engage d'abord (`offre`), ce que coûte son contrat (`cout`), et combien l'attendent (`offertes`). */
+ *  s'engage d'abord (`offre`), son contrat (`contratEnMots`), et combien l'attendent (`offertes`). */
 export function recruesParMetier(etat: Parameters<typeof candidatsOfferts>[0] & Parameters<typeof placeDuHeros>[0], dominante: string | undefined, cat: Catalogue) {
   const parMetier = new Map<string, { h: Combatant; offre: ReturnType<typeof candidatsOfferts>[number] }[]>();
   for (const offre of candidatsOfferts(etat)) {
@@ -69,13 +69,14 @@ export function recruesParMetier(etat: Parameters<typeof candidatsOfferts>[0] & 
   }
   return [...parMetier].map(([nom, offertes]) => {
     const { h, offre } = offertes.find((o) => o.offre.refus === null) ?? offertes[0];
-    return { nom, offre, cout: coutDuContrat(h, cat), offertes };
+    return { nom, offre, ...contratEnMots(h, cat), offertes };
   });
 }
 
-const recrues = (etat: EtatDeLaFondation, dominante: string | undefined, cat: Catalogue): Entite[] => recruesParMetier(etat, dominante, cat).map(({ nom, offre, cout, offertes }) => entite(`recrue/${offertes[0].offre.id}`, nom, [
+const recrues = (etat: EtatDeLaFondation, dominante: string | undefined, cat: Catalogue): Entite[] => recruesParMetier(etat, dominante, cat).map(({ nom, offre, avance, parSemaine, offertes }) => entite(`recrue/${offertes[0].offre.id}`, nom, [
   ligne('reste', t('ecran.fondation.aRecruter', { n: offertes.length })),
-  ligne('gages', cout),
+  ligne('prix', avance),
+  ligne('gages', t('ecran.fondation.puis', { parSemaine })),
   portraitDe(offre.id),
   { ...bouton(`engager/${offre.id}`, t('ecran.groupe.engager'), offre.engagement, false, humanizeRefus(offre.refus, cat)), apercu: apercuDuCandidat(offre, etat, cat) },
 ]));
@@ -101,7 +102,7 @@ export function zonesDeLaFondation(etat: EtatDeLaFondation): ZonesDeLaFondation 
     ],
     'fondation.chefs': chef ? [] : [entite('chef/creer', t('ecran.fondation.votreChef'), [ligne('metier', t('ecran.fondation.votreChef.detail')), creer])],
     'fondation.membres': [...(chef ? [chef] : []), ...membres.filter((h) => h !== chef)].map((h) => entite(`membre/${h.id}`, h.label, [
-      ligne('metier', h === chef ? t('ecran.fondation.chef') : [metier(h, dominante, cat), ...(h.gages ? [coutDuContrat(h, cat)] : [])].join(t('ecran.separateur'))),
+      ligne('metier', h === chef ? t('ecran.fondation.chef') : [metier(h, dominante, cat), ...(h.gages ? [contratEnMots(h, cat).cout] : [])].join(t('ecran.separateur'))),
       portraitDe(h.id),
       boutonDeFiche(`fiche/${h.id}`, t('ecran.fiche.ouvrir'), { porteur: h.id }, false),
       bouton(`renvoyer/${h.id}`, t('ecran.groupe.renvoyer'), intentionDeRenvoi(h.id), false, humanizeRefus(refusDeRenvoyer(etat, h.id), cat)),
@@ -110,6 +111,11 @@ export function zonesDeLaFondation(etat: EtatDeLaFondation): ZonesDeLaFondation 
   };
 }
 
-/** Le chef prêt `h` en entité, sous le geste `prendre` qui l'engage. */
-export const chefPretALaTete = (h: Combatant, prendre: Bouton, cat: Catalogue): Entite =>
-  entite(h.id, h.label, [ligne('metier', h.career ? careerLabelFor(h, cat) : ''), portraitDe(h.id), prendre]);
+/** Le chef prêt `h` en entité, ce qu'il vaut (`valeursDuHeros`), sous le geste `prendre` qui l'engage. */
+export function chefPretALaTete(h: Combatant, prendre: Bouton, cat: Catalogue): Entite {
+  const { faits, profil, talents } = valeursDuHeros(h, cat);
+  return entite(h.id, h.label, [
+    ligne('metier', h.career ? careerLabelFor(h, cat) : ''), portraitDe(h.id),
+    ...profil.map((x) => puce(`profil/${x.abrege}`, x.abrege, `${x.valeur}`)), ligne('faits', faits), ligne('talents', talents), prendre,
+  ]);
+}

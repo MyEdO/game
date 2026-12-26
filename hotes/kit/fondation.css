@@ -67,6 +67,9 @@
 .comptes{display:flex;justify-content:flex-end;gap:30px;text-align:right}
 .comptes>div{font:14px "Fell SC";letter-spacing:1.4px;color:var(--creme-2);white-space:nowrap}
 .comptes b{display:block;margin-top:2px;font:600 27px/27px "Grenze Gotisch";letter-spacing:0;color:#f7ead0}
+.comptes>[data-id=bourse]{position:relative;padding-left:56px;color:var(--or)}
+.comptes>[data-id=bourse] svg{position:absolute;left:0;top:4px;width:46px;height:46px}
+.comptes>[data-id=bourse] b{margin-top:0;font-size:38px;line-height:38px;color:#ffe08a}
 .comptes>.plaque{flex:none;align-self:center}
 
 /* les chefs à donner à la bande */
@@ -75,6 +78,11 @@
 .carte-chef b{display:block;font:600 27px/28px "Grenze Gotisch";color:#f7ead0;text-shadow:0 1px 6px #000}
 .carte-chef i{display:block;min-height:18px;margin:2px 0 9px;font:15px "Fell SC";letter-spacing:1px;color:var(--or)}
 .carte-chef .plaque{min-width:190px}
+.carte-chef .profil{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:0 0 7px}
+.carte-chef .profil div{padding:3px 0 4px;border-radius:3px;background:rgba(12,8,8,.78)}
+.carte-chef dt{font:13px/14px "Alegreya Sans";color:#d8c9a8}
+.carte-chef dd{margin:0;font:700 20px/20px "Alegreya Sans";color:#f7ead0}
+.carte-chef p{min-height:38px;margin:0 0 6px;font:16px/19px "Alegreya Sans";color:#eaddc2;text-shadow:0 1px 4px #000}
 .neuf{width:150px;height:212px;margin:0 auto 26px;border:2px dashed rgba(242,207,116,.6);border-radius:75px 75px 8px 8px;display:grid;place-items:center;font:600 74px "Grenze Gotisch";color:var(--or);background:rgba(10,7,12,.35)}
 
 /* les membres : la plaque de chacun sort à son survol ou à son choix, celle du chef reste */
@@ -98,7 +106,9 @@
 .recrue .portrait svg{display:block;width:100%;height:100%}
 .recrue b{display:block;font:600 18.5px/19px "Grenze Gotisch";color:#f7ead0}
 .recrue i{display:block;margin-top:3px;font:12.5px "Fell SC";letter-spacing:.7px;color:#cdbd9b}
-.recrue em{position:absolute;left:10px;right:10px;bottom:9px;padding-top:6px;border-top:1px solid rgba(184,146,76,.4);display:flex;justify-content:space-between;align-items:center;font:13px/13px "Fell SC";color:#f2dfae}
+.recrue em{position:absolute;left:10px;right:10px;bottom:9px;padding-top:6px;border-top:1px solid rgba(184,146,76,.4);display:flex;justify-content:space-between;align-items:center;text-align:left}
+.recrue strong{display:block;font:600 27px/26px "Grenze Gotisch";color:#ffe08a;white-space:nowrap}
+.recrue small{display:block;margin-top:2px;font:14px/14px "Alegreya Sans";color:#eaddc2;white-space:nowrap}
 .recrue u{flex:none;width:23px;height:23px;border-radius:50%;background:linear-gradient(180deg,#f2cf74,#a87a2c);color:#2a1807;font:600 20px/21px "Chiffres";text-decoration:none;text-align:center}
 .recrue.long b{font-size:15.5px;line-height:15px}
 .recrue.tres-long b{font-size:12.5px;line-height:12px}

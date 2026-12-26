@@ -55,30 +55,74 @@ describe('les décisions de la bande à l’écran (MyEdO/game#7875)', () => {
     const [chef, second] = p.gardee()!.party.map((h) => h.id);
     const rangDe = (id: string) => {
       p.clic(`${EN_SCENE} .gs-membre[data-jeu*="${id}"]`);
-      const geste = p.$('.joueur-de-campagne [data-id="lieutenant"]') as HTMLButtonElement | null;
-      const dit = p.$('#identite')!.textContent!;
-      return { rang: ['Chef', 'Lieutenant'].filter((x) => dit.includes(x)), geste: geste?.textContent ?? null, refus: geste?.disabled ? geste.dataset.bulle : null };
+      p.clic(`${EN_SCENE} [data-onglet-de-fiche="progression"]`);
+      const geste = p.$(`${EN_SCENE} [data-id="lieutenant"]`);
+      return { rang: p.$(`${EN_SCENE} h1 .gs-insigne`)?.classList[1] ?? null, geste: geste?.querySelector('b')!.textContent ?? null, refus: geste?.getAttribute('aria-disabled') === 'true' ? geste.querySelector('small')!.textContent : null };
     };
-    const fermer = () => p.clic('.joueur-de-campagne [data-id="fermer"]');
-    expect(rangDe(chef)).toEqual({ rang: ['Chef'], geste: null, refus: null });
+    const fermer = () => p.clic(`${EN_SCENE} [data-id="fermer"]`);
+    expect(rangDe(chef)).toEqual({ rang: 'chef', geste: null, refus: null });
     fermer();
-    expect(rangDe(second)).toEqual({ rang: ['Lieutenant'], geste: 'Retirer son rang', refus: null });
+    expect(rangDe(second)).toEqual({ rang: 'lieutenant', geste: 'Retirer son rang', refus: null });
     p.clic('.joueur-de-campagne [data-id="lieutenant"]');
     expect(p.gardee()!.party[1].patron, 'de nouveau à son chef').toBe(chef);
     fermer();
-    expect(rangDe(second)).toEqual({ rang: [], geste: 'Nommer lieutenant', refus: null });
+    expect(rangDe(second)).toEqual({ rang: null, geste: 'Nommer lieutenant', refus: null });
     p.clic('.joueur-de-campagne [data-id="lieutenant"]');
     expect(p.gardee()!.party[1].patron).toBeUndefined();
     fermer();
     p.clic(`${EN_SCENE} [data-ouvrir="compagnie"]`);
-    const dits = p.tous('.gs-compagnon').map((b) => ['Chef', 'Lieutenant'].filter((x) => [...b.querySelectorAll('span')].some((e) => e.textContent!.split(' · ').includes(x))));
-    expect(dits.slice(0, 3)).toEqual([['Chef'], ['Lieutenant'], ['Lieutenant']]);
+    const insignes = (ou: string) => p.tous(`${EN_SCENE} ${ou}`).slice(0, 3).map((e) => e.querySelector('.gs-insigne')?.classList[1]);
+    expect(insignes('.gs-compagnon'), 'debout, chacun à son insigne').toEqual(['chef', 'lieutenant', 'lieutenant']);
+    expect(p.tous(`${EN_SCENE} [data-nommer]`), 'cinq lieutenants au plus, deux nommés').toHaveLength(3);
     p.clic(`${EN_SCENE} [data-geste="scene"]`);
+    expect(insignes('.gs-membre'), 'au pied de la scène aussi').toEqual(['chef', 'lieutenant', 'lieutenant']);
     rangDe(second);
     p.clic('.joueur-de-campagne [data-id="lieutenant"]');
     fermer();
     finirLaSemaine(p);
-    expect(rangDe(second), 'la fondation passée').toEqual({ rang: [], geste: 'Nommer lieutenant', refus: expect.stringContaining('pas survécu à assez de batailles') });
+    expect(rangDe(second), 'la fondation passée').toEqual({ rang: null, geste: 'Nommer lieutenant', refus: expect.stringContaining('pas survécu à assez de batailles') });
+  }, 120_000);
+
+  it('la fiche en scène : toute la bande en tête, l’onglet qui tient d’un membre à l’autre, l’arme ouverte et son Test ; un geste à choix se déroule sur place', () => {
+    const p = enVille();
+    p.clic(`${EN_SCENE} .gs-membre`);
+    const nom = () => p.$('.gs-fiche h1')!.textContent;
+    const lu = () => p.tous('.gs-file > button').findIndex((b) => b.getAttribute('aria-pressed') === 'true');
+    const onglet = () => p.$('.gs-fiche .gs-onglets > .tenu')!.textContent;
+    expect([p.tous('.gs-file > button').length, lu(), onglet()]).toEqual([p.gardee()!.party.length, 0, 'Combat']);
+    const [score, ...parts] = p.tous('.gs-fiche .gs-corps > .gs-scores > span').map((e) => Number.parseInt(e.textContent!.replace('−', '-'), 10)).reverse();
+    expect([p.$('.gs-fiche .gs-tuile[aria-pressed="true"] > span + span')!.textContent, parts.reduce((a, b) => a + b, 0)], 'le Test de l’arme, part après part').toEqual([`${score}Test`, score]);
+    p.clic('.gs-fiche [data-onglet-de-fiche="possessions"]');
+    p.clic('.gs-fiche [data-id="donner"]');
+    expect(p.tous('.gs-fiche .gs-corps [data-id^="donner/"]').length, 'à qui donner, un membre par ligne').toBeGreaterThan(1);
+    const premier = nom();
+    presser('q');
+    expect([lu(), onglet()], 'le suivant, au même onglet').toEqual([1, 'Possessions']);
+    p.clic('.gs-fiche .gs-file > button:last-child');
+    presser('q');
+    expect([lu(), nom()], 'après le dernier, le chef').toEqual([0, premier]);
+    presser('Escape');
+    expect(p.$('.gs-fiche')).toBeNull();
+  }, 120_000);
+
+  it('la page de la bande : ce que vaut et porte celui que l’on choisit, où il se tient au départ d’une bataille ; il se renvoie en deux temps, et sa fiche y ramène', () => {
+    const p = enVille();
+    p.clic(`${EN_SCENE} [data-ouvrir="compagnie"]`);
+    const second = p.gardee()!.party[1].id;
+    p.clic(`.gs-compagnie [data-membre-en-scene="${second}"]`);
+    p.clic('.gs-compagnie [data-id="rang/derriere"]');
+    expect([p.$('.gs-compagnie h1')!.textContent, p.gardee()!.party[1].rangDeCombat, p.tous('.gs-compagnie .gs-panneau .gs-scores > span').length]).toEqual(['Le clan Eshin', 'derriere', 6]);
+    const renvoi = '.gs-compagnie .gs-corps [data-jeu*="renvoyerLeHeros"]';
+    expect(p.$(renvoi)).toBeNull();
+    presser('r');
+    p.clic(renvoi);
+    expect(p.gardee()!.party.map((h) => h.id)).not.toContain(second);
+    expect(p.$(renvoi), 'le suivant n’est pas à confirmer').toBeNull();
+    presser('i');
+    expect(p.$('.gs-fiche'), 'sa fiche').not.toBeNull();
+    presser('Escape');
+    presser('d');
+    expect(p.$('.gs-fiche .gs-onglets > .tenu')?.textContent, 'de retour à la bande, donner ouvre ce qu’il possède').toBe('Possessions');
   }, 120_000);
 
   it('à la fiche d’un membre, à côté de « Suivre le plan », le réglage qui le lui laisse suivre seul', () => {

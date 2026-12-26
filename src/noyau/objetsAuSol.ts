@@ -17,6 +17,7 @@ import { catalogueDu } from '../engine/catalogueDu';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { itemLabel, lacherLaTenue, refusDOter } from '../engine/items';
 import { entreeDeFait, type Applique } from '../engine/faits';
+import { receveurDuLot, refusDEquiperLHomme, refusDePrendreALHomme, type EtatDesRangs } from './lieutenants';
 import type { Get, Set } from './flowTypes';
 import type { Jeu } from './etat';
 import type { SceneEntity } from './monde/scene';
@@ -47,7 +48,7 @@ export const nomDuPorteur = (c: Carrier, cat: Catalogue = catalogueDuProcessus()
  *  est fermé (`refusDInventaire`) ; personne ne le porte ; aucune scène ; son porteur n'est pas en scène : ni un héros engagé au
  *  groupe, ni une possession qui le suit (`porteurLocalise`, MyEdO/game#5251, MyEdO/game#5474) ; une arme
  *  conjurée, qui ne vit que le temps de son Sort, ne quitte pas son lanceur, ni l'équipement d'un franc-tireur le sien
- *  (`estIncessible`) ; une pièce que son mécanisme retient (`refusDOter`). */
+ *  (`estIncessible`), ni son bien un homme de main (`refusDePrendreALHomme`) ; une pièce que son mécanisme retient (`refusDOter`). */
 export function refusDePoser(s: Pick<Jeu, 'battle' | 'party' | 'compagnies' | 'detenus' | 'compagnieDuGroupe' | 'possessions' | 'scene'> & Partial<CatalogueDeLaPartie>, uid: string): RaisonDuRefus | null {
   const verrou = refusDInventaire(s);
   if (verrou) return verrou;
@@ -61,18 +62,19 @@ export function refusDePoser(s: Pick<Jeu, 'battle' | 'party' | 'compagnies' | 'd
   if (porteurLocalise(s, porteur).location?.kind !== 'avec' || !engage) return { motif: 'poserHorsDuGroupe', porteur: nomDuPorteur(porteur, cat), objet: dataLabel(itemLabel(objet, cat)) };
   if (objet.conjured) return { motif: 'poserConjure', objet: dataLabel(itemLabel(objet, cat)) };
   if (porteur.kind === 'heros' && estIncessible(porteur.hero, objet, cat)) return { motif: 'objetIncessible', objet: dataLabel(itemLabel(objet, cat)) };
-  return refusDOter(objet, cat);
+  return (porteur.kind === 'heros' ? refusDePrendreALHomme(s, porteur.hero, lotDeLObjet(porteur.hero.items ?? [], uid)) : null) ?? refusDOter(objet, cat);
 }
 
 /** Pourquoi l'objet `uid` ne se pose pas au sol en combat, la barre ouverte à l'actif `actif`, `null` s'il se pose : il
- *  n'est pas à l'actif ; une arme conjurée ; l'équipement d'un franc-tireur (`estIncessible`) ; une pièce que son mécanisme
+ *  n'est pas à l'actif ; une arme conjurée ; l'équipement d'un franc-tireur (`estIncessible`), le bien d'un homme de main (`refusDePrendreALHomme`) ; une pièce que son mécanisme
  *  retient (`refusDOter`). */
-function refusDePoserEnCombat(actif: Combatant, uid: string, cat: Catalogue): RaisonDuRefus | null {
+function refusDePoserEnCombat(s: Jeu & CatalogueDeLaPartie, actif: Combatant, uid: string): RaisonDuRefus | null {
+  const cat = s.catalogue;
   const objet = (actif.items ?? []).find((i) => i.uid === uid);
   if (!objet) return { motif: 'poserHorsDuTour', qui: nomDe(actif) };
   if (objet.conjured) return { motif: 'poserConjure', objet: dataLabel(itemLabel(objet, cat)) };
   if (estIncessible(actif, objet, cat)) return { motif: 'objetIncessible', objet: dataLabel(itemLabel(objet, cat)) };
-  return refusDOter(objet, cat);
+  return refusDePrendreALHomme(s, actif, lotDeLObjet(actif.items ?? [], uid)) ?? refusDOter(objet, cat);
 }
 
 /** Fait naître à la case `pos` le décor qui montre le lot `lot` (son objet en tête, nommé par lui) et l'y range dans
@@ -110,7 +112,7 @@ export function poserLObjet(get: Get, set: Set, uid: string): void {
   const barre = etatDeLaBarre(s);
   if (s.battle && barre.forme !== 'ouverte') return void refuserGeste(get, set, barre.raison);
   const actif = barre.forme === 'ouverte' ? barre.active : undefined;
-  const refus = s.battle ? refusDePoserEnCombat(actif!, uid, s.catalogue) : refusDePoser(s, uid);
+  const refus = s.battle ? refusDePoserEnCombat(s, actif!, uid) : refusDePoser(s, uid);
   if (refus) return void refuserGeste(get, set, refus);
   const porteur: Carrier = actif ? { kind: 'heros', hero: actif } : resolveCarrier(s, porteurDeLObjet(s, uid)!)!;
   const porteurId = porteur.kind === 'heros' ? porteur.hero.id : porteur.possession.uid;
@@ -151,7 +153,7 @@ export function lacherLeBouclierDuBinome(get: Get, set: Set, c: Combatant): void
  *  retire le décor (`removeEntity`, qui retire son entrée d'`objetsAuSol`). Rend les faits du ramassage. */
 export function ramasserDuSol(get: Get, set: Set, entityId: string, receveurId: string): EntreeDuJournal[] {
   const { catalogue, objetsAuSol } = get();
-  const { patch, faits } = patchDuTransfert(get(), [{ vers: receveurId, lot: objetsAuSol[entityId] }], catalogue, { entite: entiteDAction('ramassage')! });
+  const { patch, faits } = patchDuTransfert(get(), [{ vers: receveurId, lot: objetsAuSol[entityId].map(({ lachePar: _lache, ...i }) => i) }], catalogue, { entite: entiteDAction('ramassage')! });
   set(patch);
   removeEntity(get, set, entityId);
   return faits;
@@ -179,18 +181,21 @@ export function appliquerJusquAuSol(get: Get, set: Set, c: Combatant, ops: GameO
 
 /** Pourquoi `receveurId` (le meneur sans lui) ne ramasse pas hors combat l'objet `key` du décor `entityId`, `null` s'il le
  *  ramasse : le décor ne montre pas cet objet posé au sol (un décor authoré se fouille, `jouerAction`) ; le groupe n'est
- *  pas à sa portée (`aPorteeDe`) ; le receveur n'est pas un héros du groupe. */
-export function refusDeRamasserHorsCombat(s: Pick<Jeu, 'scene' | 'objetsAuSol' | 'partyPos' | 'party'> & CatalogueDeLaPartie, entityId: string, key: string, receveurId: string | undefined): RaisonDuRefus | null {
+ *  pas à sa portée (`aPorteeDe`) ; le receveur n'est pas un héros du groupe, ou
+ *  un homme de main s'équipe seul (`refusDEquiperLHomme`). */
+export function refusDeRamasserHorsCombat(s: Pick<Jeu, 'scene' | 'objetsAuSol' | 'partyPos'> & EtatDesRangs & CatalogueDeLaPartie, entityId: string, key: string, receveurId: string | undefined): RaisonDuRefus | null {
   const ent = s.scene?.entities.find((e) => e.id === entityId);
   if (!ent || s.objetsAuSol[entityId]?.[0]?.uid !== key) return { motif: 'ramasserInconnu' };
   if (!aPorteeDe(s.scene, s.partyPos, ent, s.catalogue)) return { motif: 'ramasserHorsDePortee', objet: dataLabel(itemLabel(s.objetsAuSol[entityId][0], s.catalogue)) };
-  if (!s.party.some((h) => h.id === receveurId)) return { motif: 'ramasserSansHeros' };
-  return null;
+  const receveur = s.party.find((h) => h.id === receveurId);
+  return receveur ? refusDEquiperLHomme(s, receveur, s.objetsAuSol[entityId]) : { motif: 'ramasserSansHeros' };
 }
 
-/** Ramasse hors combat l'objet `key` posé au sol du décor `entityId` : le héros `heroId` le reçoit, le meneur sans lui. */
+/** Ramasse hors combat l'objet `key` posé au sol du décor `entityId` : le héros `heroId` le reçoit ; sans lui, le meneur, ou
+ *  le premier du groupe qui le peut (`receveurDuLot`). */
 export function ramasserHorsCombat(get: Get, set: Set, entityId: string, key: string, heroId?: string): void {
-  const receveurId = heroId ?? meneurDuMonde(get())?.id;
+  const meneur = meneurDuMonde(get());
+  const receveurId = heroId ?? (meneur && receveurDuLot(get(), [meneur, ...get().party], get().objetsAuSol[entityId] ?? [])?.id);
   const refus = refusDeRamasserHorsCombat(get(), entityId, key, receveurId);
   if (refus) return void refuserGeste(get, set, refus);
   get().ecrireAuJournal(ramasserDuSol(get, set, entityId, receveurId!));
