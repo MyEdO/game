@@ -29,7 +29,7 @@ Les scripts de `scripts/ops/sondes/decoupage-2026-12-26/` font les trois découp
 | Importeurs réécrits par le script | 0 (`fr.ts` reste et compose) | 668 | 268 |
 | Preuve du déplacement pur | 9 893 clés, 0 écart | 907 déclarations, 7 commentaires d'en-tête à replacer | 577 déclarations, 1 commentaire d'en-tête à replacer |
 | Chaque module se charge seul, `src/noyau/index.ts` aussi | sans objet | oui | oui |
-| `tsc` juste après le script | 0 erreur | 5 erreurs, toutes sur des sites de la liste « à la main » | 0 erreur |
+| `tsc` juste après le script | 0 erreur | 5 erreurs, dues aux 4 imports de la liste « à la main » | 0 erreur |
 | `oxlint --quiet` sur les fichiers écrits | 0 | 0 | 0 |
 
 **Ce qui reste à l'exécutant** : relancer le script sur la tête de `main`, traiter la liste « À LA MAIN » qu'il imprime,
@@ -115,7 +115,8 @@ stock nominatif : le commit porte `CLIQUET: <fichier> +N — <motif>`.
 - **À adapter**, d'après le script et les suites jouées sur l'arbre découpé :
   - **d'abord** `.claude/agents/codeur.md` et `.claude/rules/moteur-et-flux.md` : tant qu'ils citent un chemin mort,
     `npm run gen` échoue et aucune suite Vitest ne démarre ;
-  - **imports que le script ne réécrit pas** : `src/noyau/tablesPosees.ts` (import de type de tout le module),
+  - **imports que le script ne réécrit pas** : `src/noyau/tablesPosees.ts` (import de type
+    de tout le module : `./combat/registre` suffit, et lève aussi l'erreur de `fabriquesDuNoyau.ts`),
     `cast-opposition.hors-store.test.ts` (import dynamique, deux modules cibles), `denouement-de-sequence.hors-store.test.ts`
     (`import *` et `spyOn`), `combat/valeur-liee-en-combat.hors-store.test.ts` (import d'effet de bord) ;
   - **rouges sur l'arbre découpé**, sous `src/noyau/` : `cascade-consequence-guard`, `charge-suite-de-tour` (l.772),
