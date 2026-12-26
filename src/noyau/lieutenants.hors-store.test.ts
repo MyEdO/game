@@ -4,6 +4,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { placeDuHeros } from './compagnies';
 import { engage } from './creation/engagement.testkit';
 import type { EtatDeJeu } from './etat';
@@ -87,6 +88,17 @@ describe('les lieutenants d’une bande (MyEdO/game#7875)', () => {
     seul.setState((s) => ecrireActeur(s, ['g'], (h) => ({ ...h, characteristics: { ...h.characteristics, sociabilite: 99 } })));
     tuer(seul, 'a');
     expect([chefDeBande(seul.getState(), groupe(seul))?.id, heros(seul, 'b').patron]).toEqual(['g', 'g']);
+  });
+
+  it('le chef pris ne se remplace pas ; mort en geôle, le premier lieutenant nommé lui succède', () => {
+    const banc = bande();
+    banc.setState((s) => ({
+      party: s.party.filter((h) => h.id !== 'a'),
+      detenus: [{ heros: s.party.find((h) => h.id === 'a')!, compagnie: s.compagnieDuGroupe, lieu: { lieu: lieuDeTest('geole') }, geole: 'cachot', gravite: 'mineur', depuis: s.gameTime, captif: {} }],
+    }) as never);
+    expect([lieutenants(banc), heros(banc, 'd').patron]).toEqual([['b', 'c'], 'a']);
+    tuer(banc, 'a');
+    expect([chefDeBande(banc.getState(), groupe(banc))?.id, lieutenants(banc), heros(banc, 'd').patron]).toEqual(['b', ['c'], 'b']);
   });
 
   it('l’IA : les plus expérimentés après le chef, les autres ses Hommes de main', () => {

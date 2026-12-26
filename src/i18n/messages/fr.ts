@@ -2062,6 +2062,12 @@ export const fr = {
   'ecran.carte.nuitsALAuberge': '{n} nuit{s} à l’auberge',
   'ecran.carte.nuitsEnRoute': '{n} nuit{s} en route',
   'ecran.carte.embusquer': 'Tendre une embuscade',
+  'ecran.carte.pister': 'Suivre sa piste',
+  'ecran.carte.nePlusPister': 'Ne plus suivre sa piste',
+  'ecran.bande.chef': 'Chef',
+  'ecran.bande.lieutenant': 'Lieutenant',
+  'ecran.bande.nommer': 'Nommer lieutenant',
+  'ecran.bande.retirer': 'Retirer son rang',
   'ecran.carte.reperer': 'Envoyer compter ses hommes',
   'ecran.carte.infiltrer': 'Y gagner un complice',
   'ecran.cadence.commande': 'Sous vos ordres',
@@ -10593,6 +10599,7 @@ export const fr = {
 
   'plan.nom': 'Le plan conseillé',
   'plan.suivre': 'Suivre le plan',
+  'plan.dOffice': 'Suit son plan seul : {valeur}',
   'plan.objets': '{n} objet{s} · {prix}',
   'plan.etapes': '{n} étape{s} · {px} PX',
 } as const;

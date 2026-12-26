@@ -804,6 +804,7 @@ const tourDeCampagneSchema = z.strictObject({
   trajets: z.record(z.string(), z.strictObject({
     route: z.string(), mode: z.string(), depuis: refDeLieuEtatSchema, vers: refDeLieuEtatSchema, depart: z.number(), heures: z.number().positive(), H: z.number().positive(), arrivee: z.number(),
     aConfronterDepuis: z.number(), tranchesJugees: z.int().nonnegative(), faitDuDepart: z.int().nonnegative(), ...champsDeLEtatDEtape,
+    piste: z.strictObject({ routes: z.array(z.string()).min(1), apres: z.number() }).optional(),
   }).refine(({ depart, arrivee, aConfronterDepuis }) => depart < arrivee && depart <= aConfronterDepuis)),
   rencontres: z.array(z.union([
     z.strictObject({ lieu: refDeLieuEtatSchema, rixe: z.literal(true).optional(), rase: z.literal(true).optional(), ...champsDeLaRencontre } satisfies ChampsDe<Extract<RencontreDuTour, { camps: unknown; lieu: unknown }>>),
@@ -871,7 +872,7 @@ const faitsDuTourSchema = z.array(z.strictObject({
  *  rang (MyEdO/game#7008), sa forme (`tourDeCampagneSchema`, un trajet qui arrive avant son départ
  *  ou se confronte d'avant), une compagnie qu'il nomme (ordre, trajet, camp d'une rencontre, visite) absente de la save,
  *  un lieu qu'il nomme (ordre, trajet, rencontre, visite) qui ne désigne aucun nœud de la carte de l'état (`resolu`), une
- *  route qu'il nomme (ordre, trajet, rencontre en chemin) absente de cette carte, un trajet parti après le début du tour ou
+ *  route qu'il nomme (ordre, trajet, rencontre en chemin) absente de cette carte, un trajet parti dans l'avenir ou
  *  dont les lieux ne sont pas les deux bouts de sa route, un ordre ou un trajet à un mode que sa route ne dessert pas
  *  (`modeDesservi`, qui juge aussi le mode lui-même), ou un ordre de marche à une allure que cette carte refuse (`allureRefusee`) ? MyEdO/game#5753,
  *  MyEdO/game#5585, MyEdO/game#5803, MyEdO/game#5956, MyEdO/game#5894, MyEdO/game#7015 */
@@ -884,7 +885,7 @@ function tourRefuse(data: DonneesDeSave, resolu: (ref: RefDeLieu) => boolean, ca
   const lu = parserSousCatalogue(tourDeCampagneSchema, data.tourDeCampagne, cat);
   if (!lu.success) return true;
   if (!lu.data) return false;
-  const { debut, ordres, trajets, rencontres, disperses = [] } = lu.data;
+  const { ordres, trajets, rencontres, disperses = [] } = lu.data;
   if (![...Object.values(trajets).flatMap((t) => (t ? [t.faitDuDepart] : [])), ...rencontres.map((r) => r.fait)].every((rang) => rangs.has(rang))) return true;
   const compagnies = new Set((data.compagnies ?? []).map((c) => c.id));
   const nommees = [...Object.keys(ordres), ...Object.values(ordres).flatMap((o) => (o?.verbe === 'pister' ? [o.proie] : [])), ...Object.keys(trajets), ...rencontres.flatMap((r) => ('visite' in r ? [r.visite] : [...r.camps[0], ...r.camps[1]]))];
@@ -898,13 +899,13 @@ function tourRefuse(data: DonneesDeSave, resolu: (ref: RefDeLieu) => boolean, ca
   const trajetIncoherent = Object.values(trajets).some((t) => {
     const route = t && routes.get(t.route);
     const deBoutEnBout = (de: string, a: string) => t?.depuis.lieu === de && t.vers.lieu === a;
-    return t && (t.depart > debut || (route && !deBoutEnBout(route.a.id, route.b.id) && !deBoutEnBout(route.b.id, route.a.id)));
+    return t && (t.depart > data.gameTime || (route && !deBoutEnBout(route.a.id, route.b.id) && !deBoutEnBout(route.b.id, route.a.id)));
   });
   const voyages = [
     ...Object.values(ordres).flatMap((o) => (o?.verbe === 'deplacer' ? [o] : [])),
     ...Object.values(trajets).flatMap((t) => (t ? [t] : [])),
   ];
-  const routesNommees = [...voyages.map((v) => v.route), ...Object.values(ordres).flatMap((o) => (o?.verbe === 'embusquer' ? [o.route] : [])), ...rencontres.flatMap((r) => ('lieu' in r ? [] : [r.route]))];
+  const routesNommees = [...voyages.map((v) => v.route), ...Object.values(trajets).flatMap((t) => t?.piste?.routes ?? []), ...Object.values(ordres).flatMap((o) => (o?.verbe === 'embusquer' ? [o.route] : [])), ...rencontres.flatMap((r) => ('lieu' in r ? [] : [r.route]))];
   const modeNonDesservi = voyages.some((v) => {
     const route = routes.get(v.route);
     return route !== undefined && !modeDesservi(route, v.mode);

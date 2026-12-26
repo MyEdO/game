@@ -43,6 +43,7 @@ import {
   porteursEnVue,
   poursuitesEnVue,
   previsualiserLeTest,
+  rangsDeLaBande,
   siteDuLieuEnVue,
   siteEnVue,
   sortiesDeLaScene,
@@ -52,6 +53,7 @@ import {
   versLaPersonne,
   type Catalogue,
   type Combatant,
+  type CompagnieDuPlan,
   type ConversationEnVue,
   type FouilleEnVue,
   type GesteDuService,
@@ -372,6 +374,12 @@ function gestesDeLaFouille(s: Partie, f: FouilleEnVue, cat: Catalogue): ReponseE
   ];
 }
 
+/** Le geste qui met la bande du groupe sur la piste d'une compagnie de la carte, ou l'en retire une fois l'ordre donné ; `null` pour celle qui
+ *  ne se suit pas. MyEdO/game#7875 */
+export function pisteEnScene(s: Partie, { piste }: Pick<CompagnieDuPlan, 'piste'>): { texte: string; refus: string | null; jeu: JeuDeLHote } | null {
+  return piste ? { texte: t(piste.donne ? 'ecran.carte.nePlusPister' : 'ecran.carte.pister'), refus: humanizeRefus(piste.refus, catalogueDu(s)), jeu: { type: piste.geste.verbe, args: piste.geste.args } } : null;
+}
+
 /** Le site où le groupe est entré, ou ses poursuivants où qu'il soit, dans l'allure d'une conversation sans visage ; `null`
  *  sans l'un ni l'autre. Lustria 84 l.44-51, 85 l.27-51 */
 function siteEnScene(s: Partie, cat: Catalogue): EnScene['conversation'] {
@@ -402,10 +410,11 @@ export function groupeEnScene(s: Partie): { membres: MarcheurEnScene[]; bourse: 
   const cat = catalogueDu(s);
   const membres = effectifDeLaCompagnie(s, s.compagnieDuGroupe).filter((h) => !h.dead);
   const marcheurs = new Map(marcheursEnVue(s).map((m) => [m.id, m]));
+  const rangs = rangsDeLaBande(s, s.compagnieDuGroupe);
   const libres = Math.max(0, s.tailleDuGroupe - s.party.length);
   return {
     membres: membres.map((h) => ({
-      ...membreEnScene(h), qui: careerLabelFor(h) || null,
+      ...membreEnScene(h), qui: [careerLabelFor(h), rangs(h.id) && t(`ecran.bande.${rangs(h.id)!}`)].filter(Boolean).join(' · ') || null,
       porte: (h.items ?? []).filter((x) => x.equipped).map((x) => itemLabel(x, cat)), sac: (h.items ?? []).filter((x) => !x.equipped).map((x) => itemLabel(x, cat)),
       roles: (marcheurs.get(h.id)?.roles ?? []).map(({ id, libelle, famille, effet, competence, tenu, refus, geste }) => ({ id, libelle, famille, effet, competence, tenu, refus: humanizeRefus(refus, cat), jeu: { type: geste.verbe, args: geste.args } })),
     })),

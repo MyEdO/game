@@ -2,7 +2,7 @@ import type { TriggeredEffect } from '../../engine/flowCore';
 import { libelleDeValeur } from '../../data/schemas/grammaire/meta';
 import { effectOnSchema, effectTriggerSchema } from '../../data/schemas/grammaire/mecanique';
 import { genreDArmeSchema, type PeriodeDHorloge } from '../../data/schemas/grammaire/valeurs';
-import { estPeriodeDHorloge } from '../../engine/clock';
+import { MINUTES_PER_DAY, estPeriodeDHorloge } from '../../engine/clock';
 import { pluriel, t } from '../../i18n';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { refLabel } from '../../data/schemas/catalogue/libelles';
@@ -24,6 +24,7 @@ export const onLabel = (on: TriggeredEffect['on'], cat: Catalogue): string =>
 
 /** Une période d'horloge, telle qu'elle se lit. */
 export const libelleDePeriode = (tousLes: PeriodeDHorloge): string => {
+  if ('minutes' in tousLes && tousLes.minutes > MINUTES_PER_DAY && tousLes.minutes % MINUTES_PER_DAY === 0) return t('codex.periode.jours', { n: tousLes.minutes / MINUTES_PER_DAY });
   if ('minutes' in tousLes) return tousLes.minutes === 1 ? t('codex.periode.minute') : t('codex.periode.minutes', { n: tousLes.minutes });
   if ('jours' in tousLes) return tousLes.jours === 1 ? t('codex.periode.jour') : t('codex.periode.jours', { n: tousLes.jours });
   if ('semaines' in tousLes) return tousLes.semaines === 1 ? t('codex.periode.semaine') : t('codex.periode.semaines', { n: tousLes.semaines });

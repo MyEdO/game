@@ -55,6 +55,16 @@ describe('le plan suivi d’office (MyEdO/game#7875)', () => {
     expect(px(lu)).toEqual([true, false, true, false, true]);
   });
 
+  it('la bourse pleine devant un étal ouvert : les PX se dépensent, rien ne s’achète', () => {
+    const lu = bandes();
+    lu.stockTire();
+    lu.banc.setState((s) => ecrireActeur(s, ['a2', 'a3'], (h) => withBourseMoney(h, { gold: 100, silver: 0, brass: 0 }, idsDeTest)));
+    const [bourses, stock] = [['a2', 'a3'].map(lu.bourse), lu.enStock()];
+    expect(stock, 'article en stock').toBeGreaterThan(0);
+    clore(lu);
+    expect([px(lu).slice(1, 3), ['a2', 'a3'].map(lu.bourse), ['a2', 'a3'].map(lu.unites), lu.enStock()]).toEqual([[true, true], bourses, [0, 0], stock]);
+  });
+
   it('sans rien à dépenser, rien au journal', () => {
     const lu = bandes();
     lu.banc.setState((s) => ecrireActeur(s, ['a2', 'a3', 'b2'], (h) => ({ ...h, xp: 0 })));

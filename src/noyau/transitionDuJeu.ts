@@ -325,7 +325,7 @@ function prisesSansPorteur(prev: EtatDeJeu, s: EtatDeJeu): Partial<Pick<EtatDeJe
  *  La succession se lit sur l'état, jamais sur la différence avec `prev` : une mort s'écrit en place sur le héros placé
  *  (`touchActors`), que `prev` porte déjà. LDB 75 l.11 ; MyEdO/game#5276 */
 function patronsTombes(prev: EtatDeJeu, s: EtatDeJeu & Partial<CatalogueDeLaPartie>): Partial<EtatDeJeu> | null {
-  if (s.party === prev.party && s.compagnies === prev.compagnies) return null;
+  if (s.party === prev.party && s.compagnies === prev.compagnies && s.detenus === prev.detenus) return null;
   const places = herosPlaces(s);
   const ownership = { ...s.net.ownership };
   const patrons = new Map<string, string | undefined>();
@@ -338,7 +338,7 @@ function patronsTombes(prev: EtatDeJeu, s: EtatDeJeu & Partial<CatalogueDeLaPart
   for (const { id, lieutenants } of s.compagnies) {
     const membres = lieutenants?.length ? effectifDeLaCompagnie(s, id) : [];
     const mene = (h: Combatant) => !h.dead && h.patron === undefined && !patrons.has(h.id) && !lieutenants!.includes(h.id);
-    if (!membres.length || membres.some(mene) || s.detenus.some((d) => d.compagnie === id && !lieutenants!.includes(d.heros.id) && d.heros.patron === undefined)) continue;
+    if (!membres.length || membres.some(mene) || s.detenus.some((d) => d.compagnie === id && !d.heros.dead && !lieutenants!.includes(d.heros.id) && d.heros.patron === undefined)) continue;
     const successeur = lieutenantsDe(s, id).find((h) => !sansCommandement(h, catalogueDu(s)));
     if (!successeur) continue;
     const chef = membres.flatMap((h) => h.patron ?? [])[0];
