@@ -329,6 +329,7 @@ const NOMMES = [
   'capacite-de-combat|capacite-de-tir|force|endurance|initiative|agilite|dexterite|intelligence|force-mentale|sociabilite',
   'circonstance|jet',
   'esquive|parade|init|resist|auto',
+  'fermes|berceau',
   'favorable|hostile',
   'repas|priere|tapi|debout|hurlement',
   'fixe|variable|tout',
@@ -813,7 +814,7 @@ const NOMMES = [
   'lisse',
   'gauche|droite',
   // `batimentSchema` (#7260) : la matière d'une cloison, et le battant d'une porte au départ.
-  'mortar|worn|stone|platre|lambris',
+  'mortar|worn|planchesClaires|stone|ashlar|platre|lambris',
   'ferme|ouvert',
   // `tourelleDeToitSchema.coiffe` : la forme de la coiffe d'une tourelle de toit.
   'poivriere|coupole|cheminee',
@@ -825,7 +826,7 @@ const NOMMES = [
   'ouverts|clos',
   'lancette|rose',
   'comedie|tragedie',
-  'ancre|crane|toile|cordage|barreaux|planches|vitreBrisee|lierre|breche|fissure|levage|feuillage|tronc|guirlande|contrefort|colonne|arcature|arcade|fronton|comete|ailes|voile|corne|echauguette|meurtriere',
+  'ancre|crane|toile|cordage|barreaux|planches|vitreBrisee|lierre|breche|fissure|levage|feuillage|lys|tronc|guirlande|contrefort|colonne|arcature|arcade|fronton|comete|ailes|voile|corne|echauguette|meurtriere',
   'poutre|corde|linge',
   'potence|applique',
   'ronde|cage|fleuron',

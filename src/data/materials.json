@@ -342,6 +342,15 @@
     "metalness": 0
   },
   {
+    "id": "pelage-blanc",
+    "type": "materials",
+    "label": "Pelage blanc",
+    "domain": "prop",
+    "color": "#e2dccd",
+    "roughness": 1,
+    "metalness": 0
+  },
+  {
     "id": "acier-battu",
     "type": "materials",
     "label": "Acier battu",
@@ -424,6 +433,15 @@
     "metalness": 0
   },
   {
+    "id": "cire-ambree",
+    "type": "materials",
+    "label": "Cire ambrée",
+    "domain": "prop",
+    "color": "#cfb986",
+    "roughness": 0.85,
+    "metalness": 0
+  },
+  {
     "id": "cire-a-cacheter",
     "type": "materials",
     "label": "Cire à cacheter",
@@ -484,6 +502,132 @@
     "domain": "prop",
     "color": "#ead9dc",
     "roughness": 0.6,
+    "metalness": 0
+  },
+  {
+    "id": "petale-rouge",
+    "type": "materials",
+    "label": "Pétale rouge",
+    "domain": "prop",
+    "color": "#c0271d",
+    "roughness": 0.6,
+    "metalness": 0
+  },
+  {
+    "id": "petale-jaune",
+    "type": "materials",
+    "label": "Pétale jaune",
+    "domain": "prop",
+    "color": "#eba51c",
+    "roughness": 0.6,
+    "metalness": 0
+  },
+  {
+    "id": "petale-bleu",
+    "type": "materials",
+    "label": "Pétale bleu",
+    "domain": "prop",
+    "color": "#3b5fc4",
+    "roughness": 0.6,
+    "metalness": 0
+  },
+  {
+    "id": "petale-violet",
+    "type": "materials",
+    "label": "Pétale violet",
+    "domain": "prop",
+    "color": "#7d5bb5",
+    "roughness": 0.6,
+    "metalness": 0
+  },
+  {
+    "id": "petale-rose",
+    "type": "materials",
+    "label": "Pétale rose",
+    "domain": "prop",
+    "color": "#dd7f97",
+    "roughness": 0.6,
+    "metalness": 0
+  },
+  {
+    "id": "pigment-bleu",
+    "type": "materials",
+    "label": "Pigment bleu passé",
+    "domain": "prop",
+    "color": "#a3b3a8",
+    "roughness": 0.85,
+    "metalness": 0
+  },
+  {
+    "id": "pigment-or",
+    "type": "materials",
+    "label": "Pigment d’or passé",
+    "domain": "prop",
+    "color": "#d8bd78",
+    "roughness": 0.85,
+    "metalness": 0
+  },
+  {
+    "id": "pigment-vert",
+    "type": "materials",
+    "label": "Pigment vert passé",
+    "domain": "prop",
+    "color": "#a2a373",
+    "roughness": 0.85,
+    "metalness": 0
+  },
+  {
+    "id": "pigment-gris",
+    "type": "materials",
+    "label": "Pigment gris passé",
+    "domain": "prop",
+    "color": "#a0a08c",
+    "roughness": 0.85,
+    "metalness": 0
+  },
+  {
+    "id": "pigment-suie",
+    "type": "materials",
+    "label": "Pigment de suie passé",
+    "domain": "prop",
+    "color": "#6f6a5a",
+    "roughness": 0.85,
+    "metalness": 0
+  },
+  {
+    "id": "pigment-rouille",
+    "type": "materials",
+    "label": "Pigment rouille passé",
+    "domain": "prop",
+    "color": "#ad6b48",
+    "roughness": 0.85,
+    "metalness": 0
+  },
+  {
+    "id": "pigment-brun",
+    "type": "materials",
+    "label": "Pigment brun passé",
+    "domain": "prop",
+    "color": "#8b6f4b",
+    "roughness": 0.85,
+    "metalness": 0
+  },
+  {
+    "id": "bois-blanchi",
+    "type": "materials",
+    "label": "Bois blanchi",
+    "domain": "prop",
+    "color": "#e0cd9f",
+    "roughness": 0.85,
+    "metalness": 0
+  },
+  {
+    "id": "bois-grise",
+    "type": "materials",
+    "label": "Bois grisé",
+    "domain": "prop",
+    "color": "#988f7c",
+    "roughness": 0.85,
     "metalness": 0
   },
   {

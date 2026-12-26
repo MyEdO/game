@@ -1,0 +1,13 @@
+{
+  "model": "decor--table-de-copiste.glb",
+  "model_sha256": "f10f3bc44d2845fc0b61cd45dea4489a50d9abbbef688bcb54107a18663b7b3d",
+  "importe_le": "2026-12-26",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

@@ -58,6 +58,8 @@ plancher, l'enveloppe s'arrêtant à son front. Portique et estrade : l'écu est
 Matières : celles des recettes, sans ajout. Les bûches de l'âtre sont de `braises`, la recette n'ayant pas de bois ;
 faute de fer dans leur recette, l'escalier, la stalle et le paravent sont chevillés ou sans ferrure."""
 
+REFERENCES = ("dessin `svg` de la fiche dans `src/data/props.json`", "aucune illustration au corpus")
+
 # Emplacement de palette et matière (domaine `prop` de `src/data/materials.json`) de chaque matériau (`habillage.py`).
 PIERRE = {"pierre": ("corps", "pierre-atre")}
 FER = {"fer": ("metal", "fer-noirci")}

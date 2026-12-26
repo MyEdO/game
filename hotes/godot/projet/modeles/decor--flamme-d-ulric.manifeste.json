@@ -1,0 +1,46 @@
+{
+  "schema": 3,
+  "categorie": "decor",
+  "cle": {
+    "prop": "flamme-d-ulric"
+  },
+  "liaison": {
+    "mode": "rigide"
+  },
+  "surfaces": [
+    {
+      "nom": "granit",
+      "palette": "corps",
+      "matiere": "prop--pierre-atre"
+    },
+    {
+      "nom": "ardoise",
+      "palette": "corps",
+      "matiere": "prop--prop-ardoise"
+    },
+    {
+      "nom": "fer",
+      "palette": "metal",
+      "matiere": "prop--fer-noirci"
+    },
+    {
+      "nom": "cendre",
+      "palette": "corps",
+      "matiere": "prop--drap-terne"
+    },
+    {
+      "nom": "braises",
+      "palette": "accent",
+      "matiere": "prop--braises"
+    },
+    {
+      "nom": "brule",
+      "palette": "corne",
+      "matiere": "prop--ombre"
+    }
+  ],
+  "glb": {
+    "sha256": "c5851e73464980d3d85680b67828713071ef514c5f9637935992820de436c800",
+    "octets": 103744
+  }
+}

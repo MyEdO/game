@@ -1,0 +1,61 @@
+{
+  "schema": 3,
+  "categorie": "decor",
+  "cle": {
+    "prop": "bureau-a-caissons"
+  },
+  "liaison": {
+    "mode": "rigide"
+  },
+  "surfaces": [
+    {
+      "nom": "brun",
+      "palette": "bois",
+      "matiere": "prop--noyer"
+    },
+    {
+      "nom": "laiton",
+      "palette": "metal2",
+      "matiere": "prop--bronze-patine"
+    },
+    {
+      "nom": "cuir",
+      "palette": "cuir",
+      "matiere": "prop--cuir-tanne"
+    },
+    {
+      "nom": "papier",
+      "palette": "vet2",
+      "matiere": "prop--papier"
+    },
+    {
+      "nom": "noir",
+      "palette": "corne",
+      "matiere": "prop--encre-noire"
+    },
+    {
+      "nom": "sel",
+      "palette": "vet2",
+      "matiere": "prop--soie"
+    },
+    {
+      "nom": "cire",
+      "palette": "vet2",
+      "matiere": "prop--cire"
+    },
+    {
+      "nom": "flamme",
+      "palette": "accent",
+      "matiere": "prop--braises"
+    },
+    {
+      "nom": "rouge",
+      "palette": "accent",
+      "matiere": "prop--toile-ecarlate"
+    }
+  ],
+  "glb": {
+    "sha256": "0401524cbbb718b57bc2d0e9893920161fbd38b038b0a2f34fbf288984de5bdb",
+    "octets": 122608
+  }
+}

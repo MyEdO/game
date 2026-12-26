@@ -1,0 +1,26 @@
+{
+  "schema": 3,
+  "categorie": "decor",
+  "cle": {
+    "prop": "banc-a-dossier"
+  },
+  "liaison": {
+    "mode": "rigide"
+  },
+  "surfaces": [
+    {
+      "nom": "brun",
+      "palette": "bois",
+      "matiere": "prop--noyer"
+    },
+    {
+      "nom": "velours",
+      "palette": "accent",
+      "matiere": "prop--velours"
+    }
+  ],
+  "glb": {
+    "sha256": "2ef2e7fee7109f266b9f606e50e7ebeb56e14e33d66c6f5c23a605faaee08171",
+    "octets": 98408
+  }
+}

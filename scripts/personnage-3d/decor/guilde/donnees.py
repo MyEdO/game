@@ -10,6 +10,8 @@ Ce que le Livre d'Ubersreik (ch. 04 l.332-354) nomme ou suppose :
   `ecus-des-quatre-maisons` et `balance-aux-echantillons` pour les salles de réunion, `etagere-aux-fromages` pour la maison Müller."""
 from matieres import MATIERES, RONDS
 
+REFERENCES = ("Livre d’Ubersreik, ch. 04 l.332-354",)
+
 # Par décor : ses matériaux, puis son budget de triangles.
 DECORS = {
     "tableau-noir": ("bois ardoise drap jute", 3600),

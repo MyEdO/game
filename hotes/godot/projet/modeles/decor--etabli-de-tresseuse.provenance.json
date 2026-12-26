@@ -1,0 +1,13 @@
+{
+  "model": "decor--etabli-de-tresseuse.glb",
+  "model_sha256": "1643d1e6d081af0aa1c1ec120dc70bb8af024f848c5264c925ca73847a7bccc0",
+  "importe_le": "2026-12-26",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

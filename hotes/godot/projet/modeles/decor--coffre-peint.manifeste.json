@@ -1,0 +1,41 @@
+{
+  "schema": 3,
+  "categorie": "decor",
+  "cle": {
+    "prop": "coffre-peint"
+  },
+  "liaison": {
+    "mode": "rigide"
+  },
+  "surfaces": [
+    {
+      "nom": "email",
+      "palette": "vet1",
+      "matiere": "prop--emaille"
+    },
+    {
+      "nom": "laque",
+      "palette": "accent",
+      "matiere": "prop--cire-a-cacheter"
+    },
+    {
+      "nom": "faience",
+      "palette": "vet2",
+      "matiere": "prop--os"
+    },
+    {
+      "nom": "fer",
+      "palette": "metal",
+      "matiere": "prop--fer-noirci"
+    },
+    {
+      "nom": "or",
+      "palette": "metal2",
+      "matiere": "prop--or-fin"
+    }
+  ],
+  "glb": {
+    "sha256": "a653b9887bfb97eddae03ab2877eeca9850b4949adbe81b88f74a646135601d9",
+    "octets": 59224
+  }
+}

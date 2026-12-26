@@ -14,6 +14,8 @@ au cap d'identité comme l'oie et la poule de la campagne. Proportions d'adaptat
 - `mouton` : une brebis à tête noire, la toison ronde.
 - `ours` : un ours brun à quatre pattes, le garrot bossu, un collier de fer au cou."""
 
+REFERENCES = ("proportions d'adaptation, aucune illustration relevée",)
+
 MATERIAUX = {
     "chien": {"poil": ("corps", "fourrure"), "truffe": ("accent", "ombre")},
     "chat": {"poil": ("corps", "crin"), "truffe": ("accent", "ombre")},

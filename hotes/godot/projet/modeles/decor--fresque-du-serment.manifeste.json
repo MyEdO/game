@@ -1,0 +1,56 @@
+{
+  "schema": 3,
+  "categorie": "decor",
+  "cle": {
+    "prop": "fresque-du-serment"
+  },
+  "liaison": {
+    "mode": "rigide"
+  },
+  "surfaces": [
+    {
+      "nom": "blanchi",
+      "palette": "bois",
+      "matiere": "prop--bois-blanchi"
+    },
+    {
+      "nom": "brun",
+      "palette": "bois",
+      "matiere": "prop--noyer"
+    },
+    {
+      "nom": "rouille",
+      "palette": "accent",
+      "matiere": "prop--pigment-rouille"
+    },
+    {
+      "nom": "pbleu",
+      "palette": "vet1",
+      "matiere": "prop--pigment-bleu"
+    },
+    {
+      "nom": "por",
+      "palette": "cuir",
+      "matiere": "prop--pigment-or"
+    },
+    {
+      "nom": "pvert",
+      "palette": "vegetal",
+      "matiere": "prop--pigment-vert"
+    },
+    {
+      "nom": "pgris",
+      "palette": "corps",
+      "matiere": "prop--pigment-gris"
+    },
+    {
+      "nom": "pbrun",
+      "palette": "cuir",
+      "matiere": "prop--pigment-brun"
+    }
+  ],
+  "glb": {
+    "sha256": "048b68e89d2d4df5e9747f80d74eb9f0680811d4737c272aac4270950ce2dbfa",
+    "octets": 363812
+  }
+}

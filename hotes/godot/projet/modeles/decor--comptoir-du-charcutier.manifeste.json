@@ -1,0 +1,76 @@
+{
+  "schema": 3,
+  "categorie": "decor",
+  "cle": {
+    "prop": "comptoir-du-charcutier"
+  },
+  "liaison": {
+    "mode": "rigide"
+  },
+  "surfaces": [
+    {
+      "nom": "bois",
+      "palette": "bois",
+      "matiere": "prop--bois-chene"
+    },
+    {
+      "nom": "brun",
+      "palette": "bois",
+      "matiere": "prop--noyer"
+    },
+    {
+      "nom": "brique",
+      "palette": "accent",
+      "matiere": "prop--toile-rouge"
+    },
+    {
+      "nom": "ivoire",
+      "palette": "corps",
+      "matiere": "prop--os"
+    },
+    {
+      "nom": "ocre",
+      "palette": "cuir",
+      "matiere": "prop--toile-orange"
+    },
+    {
+      "nom": "jaune",
+      "palette": "cuir",
+      "matiere": "prop--petale-jaune"
+    },
+    {
+      "nom": "laque",
+      "palette": "accent",
+      "matiere": "prop--cire-a-cacheter"
+    },
+    {
+      "nom": "laiton",
+      "palette": "metal2",
+      "matiere": "prop--bronze-patine"
+    },
+    {
+      "nom": "fer",
+      "palette": "metal",
+      "matiere": "prop--fer-noirci"
+    },
+    {
+      "nom": "papier",
+      "palette": "vet2",
+      "matiere": "prop--papier"
+    },
+    {
+      "nom": "vegetal",
+      "palette": "vegetal",
+      "matiere": "prop--feuillage"
+    },
+    {
+      "nom": "farine",
+      "palette": "vet2",
+      "matiere": "prop--albatre"
+    }
+  ],
+  "glb": {
+    "sha256": "f2ee66b4c297b8b827ec68678fa886a6214822784d74443c32f91c85a7d14786",
+    "octets": 219444
+  }
+}

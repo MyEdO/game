@@ -1,0 +1,41 @@
+{
+  "schema": 3,
+  "categorie": "decor",
+  "cle": {
+    "prop": "tapis-d-arabie"
+  },
+  "liaison": {
+    "mode": "rigide"
+  },
+  "surfaces": [
+    {
+      "nom": "velours",
+      "palette": "accent",
+      "matiere": "prop--velours"
+    },
+    {
+      "nom": "nuit",
+      "palette": "vet1",
+      "matiere": "prop--toile-bleue"
+    },
+    {
+      "nom": "ocre",
+      "palette": "cuir",
+      "matiere": "prop--toile-orange"
+    },
+    {
+      "nom": "ecru",
+      "palette": "vet2",
+      "matiere": "prop--toile-ecrue"
+    },
+    {
+      "nom": "canard",
+      "palette": "vet1",
+      "matiere": "prop--toile-bleu-vert"
+    }
+  ],
+  "glb": {
+    "sha256": "13a406a7f09fe7b659dfbbe317551e0436ad56ae0323ba08f036ae2446640868",
+    "octets": 367972
+  }
+}

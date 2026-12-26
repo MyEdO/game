@@ -1,0 +1,13 @@
+{
+  "model": "decor--panier-de-rouleaux.glb",
+  "model_sha256": "f56f577c691848c9361b6522bd01065eeb3838c76999b5256e7a8f2622743885",
+  "importe_le": "2026-12-26",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

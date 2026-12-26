@@ -1,0 +1,13 @@
+{
+  "model": "decor--natte-de-jonc.glb",
+  "model_sha256": "950986a2fe4ea77f14c6ce99372223793f2280a1372a7a3455f2351324fadff5",
+  "importe_le": "2026-12-26",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

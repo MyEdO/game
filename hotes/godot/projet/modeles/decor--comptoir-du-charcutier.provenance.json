@@ -1,0 +1,13 @@
+{
+  "model": "decor--comptoir-du-charcutier.glb",
+  "model_sha256": "f2ee66b4c297b8b827ec68678fa886a6214822784d74443c32f91c85a7d14786",
+  "importe_le": "2026-12-26",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

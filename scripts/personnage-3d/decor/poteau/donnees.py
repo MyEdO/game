@@ -54,6 +54,8 @@ fer rouillé (`fer-noirci`) ; faute de fer dans leur recette, le gibet, le pilor
 clou ni penture. Aucun emplacement de palette ne nomme la corde ni la pierre : elles prennent `accent` et `corps` ;
 l'étoffe, `vet1`."""
 
+REFERENCES = ("aucune illustration au corpus",)
+
 # Emplacement de palette et matière (domaine `prop` de `src/data/materials.json`) de chaque matériau (`habillage.py`).
 BOIS = {"bois": ("bois", "bois-chene")}
 FER = {"fer": ("metal", "fer-noirci")}

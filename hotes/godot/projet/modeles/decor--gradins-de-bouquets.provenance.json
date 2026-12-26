@@ -1,0 +1,13 @@
+{
+  "model": "decor--gradins-de-bouquets.glb",
+  "model_sha256": "cee72960c7292e0e7197cf8c8623518857b561d9527d82df9f21ff2761d8a2c6",
+  "importe_le": "2026-12-26",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

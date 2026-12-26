@@ -21,6 +21,7 @@ import { hersesDesPassages, traveeDe } from './archesFluviales';
 import { piedsDuTalus } from './couronnes';
 import { bouchesDesTourelles, poserLesTourelles, toitureDuLogis } from './tourelles';
 import { poserLesCheminees } from './cheminees';
+import { batirLaCharpente } from './charpente';
 import { releverLesVitres } from './vitres';
 import { silhouettesDe } from './silhouette';
 import { portailsDesClotures, poserClotures } from './clotures';
@@ -180,6 +181,7 @@ function batirLeMorceau([scene, decors, enFace, voisines]: MorceauDeBati, avance
   const escaliers = [...vis, ...tourelles];
   const debutDuDedans = dehors.pieces.length;
   plans.forEach((plan, i) => batirLeDedans(dehors, plan, batiments[i].emprises[0]));
+  for (const e of marchandes) if (e.batisseur?.type === 'maisonMarchande' && e.batisseur.charpente) batirLaCharpente(dehors, e.id, lotDe(e, scene));
   for (const p of dehors.pieces.slice(debutDuDedans)) p.dedans = true;
   const cages = plans.flatMap(({ ascenseurs }, i) => ascenseurs.map((l) => ({ l, emprise: batiments[i].emprises[0] })));
   for (const { l, emprise } of cages) {

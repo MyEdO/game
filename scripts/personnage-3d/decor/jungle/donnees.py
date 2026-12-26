@@ -14,6 +14,8 @@ primitive de la recette que nomme le rang.
 Matières : celles des recettes, `ecorce`, `feuillage` et `bois-chene` pour les noix ; les épis et les panicules du maïs
 prennent `paille`, que sa recette ne nomme pas."""
 
+REFERENCES = ("aucune illustration au corpus",)
+
 # Emplacement de palette et matière (domaine `prop` de `src/data/materials.json`) de chaque matériau (`habillage.py`).
 MATERIAUX = {
     "fougere-arborescente": {"ecorce": ("bois", "ecorce"), "feuillage": ("vegetal", "feuillage")},

@@ -1,0 +1,13 @@
+{
+  "model": "decor--lit-double-a-colonnettes.glb",
+  "model_sha256": "4be8bf419b1a9accff2deb65ae6d3392a2ce4ec0d6bfcb87a6f72b66cfd24b1e",
+  "importe_le": "2026-12-26",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

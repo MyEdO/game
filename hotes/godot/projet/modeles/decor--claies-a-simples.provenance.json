@@ -1,0 +1,13 @@
+{
+  "model": "decor--claies-a-simples.glb",
+  "model_sha256": "7ea84f951d79d413878fd03a2cf90ee62bb6b29909f1934a12880794e662d41f",
+  "importe_le": "2026-12-26",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}
