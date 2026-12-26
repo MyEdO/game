@@ -4055,8 +4055,9 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       case 'issueDuTest':
       case 'testInterdit': {
         const duree = dureeDeclaree(o, ctx, sujets, durationFromCtx(ctx));
-        poserUnPorteur(target, { passive: [o] }, ctx, duree);
-        appliquer(o, duree);
+        const passif = sansDuree(o);
+        poserUnPorteur(target, { passive: [passif] }, ctx, duree);
+        appliquer(passif, duree);
         break;
       }
       // LDB 47 l.61 ; LDB 48 l.68

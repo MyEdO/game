@@ -24,9 +24,10 @@ import { emptyScene, type Scene } from './monde/scene';
 import { echelleDe } from '../geometry/grid';
 import { discTiles } from './monde/zones';
 import { movementRemaining } from './mount';
+import type { Flow } from '../data/schemas/defs-scenes/effets';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { stacks } from '../engine/conditions';
-import { EMPTY_FLOW, type FlowTest } from '../engine/flowCore';
+import { EMPTY_FLOW } from '../engine/flowCore';
 import { constaterDeces } from '../engine/fortune';
 import { gestesDesEffets } from '../engine/gesteOffert';
 import { peutTenter, testValue } from '../engine/skills';
@@ -62,7 +63,7 @@ function ouvrir(coeur: Coeur, tous: Combatant[], enCombat = true, scene: Partial
 const lu = (b: Banc, id: string): Combatant => (b.getState().battle?.combatants ?? b.getState().party).find((c) => c.id === id)!;
 const cat = (b: Banc) => b.getState().catalogue;
 interface Des { de?: number; choix?: string }
-const jouer = (b: Banc, { de, choix }: Des = {}): void => draineCascade(b.getState, 200, (e) => (e.target != null ? de : undefined), (e) => (e.options?.some((o) => o.key === choix) ? choix : undefined));
+const jouer = (b: Banc, { de, choix }: Des = {}): void => { draineCascade(b.getState, 200, (e) => (e.target != null ? de : undefined), (e) => (e.options?.some((o) => o.key === choix) ? choix : undefined)); };
 interface Lancer extends Des { sur?: string[]; centre?: { x: number; y: number }; rayon?: number; dr?: number; auteur?: string }
 /** `auteur` lance `id`, réussi à `dr` DR, et joue ses étapes. */
 function lancer(b: Banc, id: string, { sur = ['mage'], centre, rayon = 2, dr = 0, auteur = 'mage', ...des }: Lancer = {}): void {
@@ -194,9 +195,10 @@ describe('Vitesse de Lykos (VDM 09 l.501)', () => {
   });
 });
 
+type TestDeDonnee = Extract<Flow, { kind: 'test' }>['test'];
 /** `mage` jette `test` hors combat au dé `de`, et rend son issue. */
-const tester = (b: Banc, test: Partial<FlowTest>, de: number) => {
-  runFlow(b.getState, b.setState, testFlow({ difficulty: 'intermediaire', noSupport: true, ...test } as FlowTest, EMPTY_FLOW as never, EMPTY_FLOW as never), 'Test', { heroId: 'mage' });
+const tester = (b: Banc, test: Partial<TestDeDonnee>, de: number) => {
+  runFlow(b.getState, b.setState, testFlow({ difficulty: 'intermediaire', noSupport: true, ...test } as TestDeDonnee, EMPTY_FLOW as never, EMPTY_FLOW as never), 'Test', { heroId: 'mage' });
   imposerLesD100(de);
   b.getState().jetLancer('test');
   const { success, sl, drDeReussite } = garanti(b.getState().pendingTest, 'test', 'Test ouvert');
@@ -327,7 +329,7 @@ describe('Serrez les rangs (DSLF 024 l.43)', () => {
     const foule = Array.from({ length: n }, (_, i) => pion(`p${i}`, 'pnj' as never, 6 + (i % 20), { pos: { x: 6 + (i % 20), y: 3 + Math.floor(i / 20) } } as never));
     const b = ouvrir('4e', [mage(), ...foule, loin()]);
     lancer(b, 'serrez-les-rangs');
-    expect(['resistance', 'calme'].map((id) => lu(b, 'mage').activeEffects?.flatMap((e) => e.drBonus ?? []).find((d) => d.skill?.id === id)?.bonus)).toEqual([dr, dr]);
+    expect(['resistance', 'calme'].map((id) => lu(b, 'mage').activeEffects?.flatMap((e) => e.drBonus ?? []).find((d) => 'skill' in d && d.skill?.id === id)?.bonus)).toEqual([dr, dr]);
   });
 });
 

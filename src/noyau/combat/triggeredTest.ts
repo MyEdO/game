@@ -126,6 +126,7 @@ import {
   passagesDuFlow,
   spellEffectOps,
   spellOps,
+  type NoeudDeRepartition,
 } from '../../engine/flowCore';
 import { elanDuTestDeCombat, issuesSelonLaTaille, type ModLine } from '../../engine/combat';
 import { contexteDeQuiSOppose, jeteurDuTest, resoudreFlowTest } from '../../engine/decisionDuTest';

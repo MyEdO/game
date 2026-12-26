@@ -2199,6 +2199,9 @@ export type SortGaranti = { casterId: string; targetId: string; spellId: string 
  *  snapshoté/transmis). Index primitif (`days`/`count`/`severity`/… lus par `String()`/`Number()`) +
  *  deux Flows OPTIONNELS pour l'étape GÉNÉRIQUE `testDeclenche` (la conséquence `onSuccess`/`onFail`
  *  voyage dans le `meta`, exécutée par l'applier — un Flow est pur-donnée, donc sérialisable). */
+/** Le décor qui surgit ailleurs, et les écarts en cases où il tient. VDM 08 l.403 */
+interface ArriveeDuDecor { decorId: string; source: string; ecarts: [dx: number, dy: number][]; dx?: number }
+
 export interface CascadeStepMeta {
   /** Un type par ligne, triés au nom. #5041 */
   [key: string]:
@@ -2206,6 +2209,7 @@ export interface CascadeStepMeta {
     | readonly { naturel: number; effectif: number }[]
     | import('./chasse').ActeDeTraque
     | import('./intrigueFlow').ActeEnJeu
+    | ArriveeDuDecor
     | BladeTrapFreeze
     | boolean
     | ChargeDeChoc
@@ -2340,7 +2344,7 @@ export interface CascadeStepMeta {
   /** CRB 021 l.195 */
   desarmement?: DesarmementEnSuspens;
   /** Le décor ou le bâtiment qui surgit ailleurs hors combat, les écarts en cases où il tient, celui d'Est en Ouest une fois retenu. VDM 08 l.403 */
-  arriveeDuDecor?: { decorId: string; source: string; ecarts: [dx: number, dy: number][]; dx?: number };
+  arriveeDuDecor?: ArriveeDuDecor;
   /** La Qualité dont l'étape renomme la Cible. DPG 34 l.53 */
   cibleARenommer?: CibleARenommer;
   /** La zone dont l'étape guide l'impact (`BattleZone.id`). CRB 071 l.237-239 */

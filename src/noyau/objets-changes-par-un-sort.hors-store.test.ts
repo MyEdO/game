@@ -188,7 +188,7 @@ describe('l’eau et la table d’un lieu : LDB 48 l.712 ; LDB 49 l.20 ; CRB 072
     const joue = (offrande: boolean) => {
       const banc = auBourg();
       banc.setState({ party: [pion('mage', 'heros', 0, [], { characteristics: { ...lu(banc, 'mage').characteristics, sociabilite: 90 } }), ...['a', 'b', 'c', 'd', 'e'].map((id, x) => pion(id, 'heros', x + 1))] });
-      if (offrande) applyOps(lu(banc, 'e'), [{ op: 'effetDurable', effet: 'offrande-a-la-nature' }], { idNeuf: idsDeTest });
+      if (offrande) applyOps(lu(banc, 'e'), [{ op: 'effetDurable', effet: 'offrande-a-la-nature' }], { idNeuf: idsDeTest, auteurId: null });
       const exigence = sort(banc, 'exigence-de-rhya'), resultat = jet({ sl: drFixe(1) });
       const cibles = ciblesDeLIncantation(banc.getState(), { casterId: 'mage', targetId: 'mage', result: resultat } as Parameters<typeof ciblesDeLIncantation>[1], exigence);
       applyCast(banc.getState, banc.setState, lu(banc, 'mage'), cibles, exigence, resultat, false, undefined, {});
@@ -202,7 +202,7 @@ describe('l’eau et la table d’un lieu : LDB 48 l.712 ; LDB 49 l.20 ; CRB 072
 describe('l’objet pris en main, gardé hors du monde, inaperçu', () => {
   it('« En catimini » met en main la lame du sac, le lot partagé, l’autre arme gardée : LDB 47 l.146', () => {
     const sac = objet('sac-a-dos'), lame = objet('couteau', { qty: 2, inside: 'sac-a-dos' }), epee = objet('epee');
-    const banc = ouvrir([pion('mage', 'heros', 0, [sac, epee, lame], { loadouts: [{ id: 'a', label: 'A', main: 'epee' }], activeLoadoutId: 'a' } as Partial<Combatant>)]);
+    const banc = ouvrir([pion('mage', 'heros', 0, [sac, epee, lame], { loadouts: [{ id: 'a', main: 'epee' }], activeLoadoutId: 'a' } as Partial<Combatant>)]);
     expect(lu(banc, 'mage').weapons.some((w) => w.trappingId === 'couteau')).toBe(false);
     lancer(banc, 'mage', 'en-catimini');
     expect(lu(banc, 'mage').weapons.some((w) => w.trappingId === 'couteau')).toBe(true);

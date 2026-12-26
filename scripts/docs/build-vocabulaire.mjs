@@ -91,7 +91,7 @@ function rendu() {
     ['Transformation, métamorphose, forme alternative', /m[ée]tamorphose|transformation|forme bestiale|forme alternative/i],
     ['Tour de jeu : gagner ou perdre son Action, son Mouvement', /^(?:actionSupplementaire|restriction|tourImpose|testDAgir|gesteOffert|fermerLeGesteOffert|retirerDuJeu)\b|perd(?:re| sa prochaine) (?:action|mouvement)|test par action|gate d'action|perte de tour/i],
     ['Enfants : consentir, concevoir', /^concevoir\b/i],
-    ['Invocation, créatures, bestiaire, reconstitution', /invocation|invoque|cr[ée]atures?\b|bestiaire|reconstitution|ré-invocation|^(?:detourneDeLAuteur|allegeance)\b/i],
+    ['Invocation, créatures, bestiaire, reconstitution', /invocation|invoque|cr[ée]atures?\b|bestiaire|reconstitution|ré-invocation|^(?:detourneDeLAuteur|allegeance|donnerUnOrdre)\b/i],
   ]
 
   // ---------------------------------------------------------------------------

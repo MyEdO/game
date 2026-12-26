@@ -4,11 +4,12 @@
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { applyOps } from '../engine/ops';
-import { loseWounds, stacks } from '../engine/conditions';
+import { loseWounds, poserLEtat, stacks } from '../engine/conditions';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { chebyshev } from '../engine/grid';
 import { campOf } from '../engine/relations';
-import { REACH_LABELS, type Combatant, type ReachId } from '../engine/types';
+import type { ReachId } from '../engine/items';
+import { REACH_LABELS, type Combatant } from '../engine/types';
 import { crochetDePoussee, crochetDeTeleportation, crochetsDInvocation } from './combatFlow';
 import { cibleImposee } from './refusDuTour';
 import { fireTriggers } from './triggeredEffects';
@@ -124,7 +125,7 @@ describe('L’ordre donné à ce qu’un sort invoque', () => {
     jouerLeGeste(c, 'menace-rampante', 'l', 1, ['f']);
     expect(visee(c, invoque(c))).toBe('f');
     c.qui('f').wounds.current = 0;
-    c.qui('f').conditions = [{ id: 'inconscient' }];
+    poserLEtat(c.qui('f'), 'inconscient', 1, CAT, { auteur: null });
     expect(visee(c, invoque(c))).toBeUndefined();
     expect(narrees('menace-rampante')).toBe(0);
   });
@@ -242,7 +243,7 @@ describe('Les cibles du voisinage', () => {
     e.items = [{ ...itemFromTrappingById('chemise-de-mailles', idsDeTest)!, equipped: true }];
     recomputeLoadout(e, CAT);
     applyOps(e, [{ op: 'condition', id: { id: 'extenue' } }], { idNeuf: idsDeTest, auteurId: null });
-    const etat = () => [stacks(c.qui('e'), 'extenue'), effectiveArmourAt(c.qui('e'), 'corps', undefined, CAT)];
+    const etat = () => [stacks(c.qui('e'), 'extenue'), effectiveArmourAt(c.qui('e'), 'corps', CAT)];
     const [pions, pa] = etat();
     expect(pa).toBeGreaterThan(0);
     jouerLeGeste(c, 'fournaise-fletrissante', 'e');

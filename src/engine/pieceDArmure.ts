@@ -15,7 +15,7 @@ import {
   isHeld,
 } from './weaponLoad';
 
-type Porteur = { items?: readonly ItemInstance[]; weapons?: readonly { uid?: string; hand?: Main }[] } & Partial<Pick<Combatant, 'activeEffects' | 'passifsProjetes'>>;
+type Porteur = { items?: readonly ItemInstance[]; weapons?: readonly { uid?: string; hand?: Main }[] } & { readonly [K in 'activeEffects' | 'passifsProjetes']?: Readonly<Combatant[K]> };
 type Piece = QualityCarrier & Pick<ItemInstance, 'pa' | 'usure'>;
 
 /** Les PA de la pièce neuve : ceux de sa fiche et la variation de ses Qualités (`paDelta`). SEULE somme des PA d'une

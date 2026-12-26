@@ -108,7 +108,7 @@ describe('la Lumière', () => {
     finDuRound(b);
     expect(tenu()).toBe('etatVerrouille');
     finDuRound(b);
-    expect([tenu(), lu(b, 'e').activeEffects?.some((x) => x.lockedConditions?.length)]).toEqual([undefined, false]);
+    expect([tenu(), lu(b, 'e').activeEffects?.some((x) => x.etatRetenu)]).toEqual([undefined, false]);
   });
 
   it.each(COEURS)('Lumière aveuglante n’éblouit que qui regarde le lanceur (%s)', (c) => {
