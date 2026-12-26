@@ -185,6 +185,7 @@ function empechement(s: EnJeu, { nature, entre, de }: Proposition): RaisonDuRefu
   const [debiteur, creancier] = entre;
   const deFactionACompagnie = 'faction' in debiteur && 'compagnie' in creancier, deCompagnieAFaction = 'compagnie' in debiteur && 'faction' in creancier;
   if (!dit[de === 0 ? 'premiere' : 'seconde'] || (loue && !deFactionACompagnie) || (fief && !deCompagnieAFaction)) return { motif: 'neSeDemandePas' };
+  if (loue && s.reglageDuTour?.rendLaMain && memePartie(creancier, deLaCompagnie(s.compagnieDuGroupe))) return { motif: 'neSeDemandePas' };
   if (entre.some((p) => 'faction' in p && !(mariage || fief ? traite(s, p.faction.id) === 'mariages' : traite(s, p.faction.id)))) return { motif: 'neTraitePas' };
   const loi = entre.map((p) => devantLaLoi(s, p));
   if (loi.includes('justice') && loi.includes('horsLaLoi')) return { motif: 'horsLaLoi' };

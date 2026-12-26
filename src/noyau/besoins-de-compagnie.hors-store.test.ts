@@ -63,6 +63,13 @@ describe('la compagnie que le groupe veut rejoindre', () => {
     expect(auLieu(profil(metierDeLEngage(), AUTRE)).refus()).toEqual({ motif: 'compagnieSansPlace', qui: 'Voyageurs' });
   });
 
+  it('ne se propose pas quand le tour rend la main au groupe où il arrive : il mène sa propre histoire (MyEdO/game#7939)', () => {
+    const { banc, s } = auLieu(profil(metierDeLEngage(), metierDeLEngage()));
+    expect(gestesAupresDesCompagnies(s())).toHaveLength(1);
+    banc.setState({ reglageDuTour: { duree: { semaines: 1 }, rencontre: 'rencontre', rendLaMain: true } as never });
+    expect([gestesAupresDesCompagnies(s()), peutSOffrir(s())]).toEqual([[], false]);
+  });
+
   it('un métier se tient aussi par sa Compétence de gain, une Augmentation au moins', () => {
     const { banc, refus } = auLieu(profil(metierDeLEngage(), AUTRE));
     banc.setState((x: Jeu) => ({ party: x.party.map((h) => (h.id === 'g2' ? { ...h, skills: [...h.skills.filter((k) => k.id !== 'guerison'), { id: 'guerison', characteristic: 'intelligence' as const, advances: 1 }] } : h)) }));

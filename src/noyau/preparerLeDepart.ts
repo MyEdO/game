@@ -15,13 +15,15 @@ import { garanti } from '../lib/garanti';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { refLabel } from '../data/schemas/catalogue/libelles';
+import { dataLabel } from '../data/schemas/dataLabel';
 import type { IconId } from '../data/schemas/icons';
+import type { NomDeDonnee } from '../i18n/playerText';
 import { emplettesDesPreparatifs, faireLesEmplettes, type EmpletteALEtal } from './achatsALEtal';
 import { conditionCtxDe, cotisationDeLaCompagnie, porteursDeLaCotisation, totalDesBourses, trajetEnLecture } from './bourseFlow';
 import type { GesteDuNoyau } from './actionsDuNoyau';
 import { VERBE_DE_CHOIX, type AxeDe, type ChoixDesFenetres, type CorpsDesChoix } from './choixDesFenetres';
 import { voiesDuTestDeFlux } from './combatEffects';
-import { avecLaCompagnie, compagnieParId, type VoyageursDuTrajet } from './compagnies';
+import { avecLaCompagnie, avecLaPosition, compagnieParId, type VoyageursDuTrajet } from './compagnies';
 import { transmettreLObjet } from './partyFlow';
 import { besoinsDuConvoi, cargaisonDe, donsDeLaCargaison } from './convoi';
 import type { IdDActivite, IdDeModeDeVoyage, IdDePreparatif, IdDeRoute } from './designations';
@@ -155,6 +157,20 @@ const achatDe = (s: EtatDuDepart, voyageurs: VoyageursDuTrajet, { passages, peag
   emplettesDesPreparatifs(s, s.compagnieDuGroupe, marcheursDe(s, voyageurs).filter((h) => !h.dead).map((h) => h.id), preparatifs, { reserve: Math.ceil(passages + peages + auberges + epargneDuGroupe(s)), etals });
 
 const prixDes = (emplettes: readonly EmpletteALEtal[]): Money => fromBrass(emplettes.reduce((n, { prix }) => n + prix, 0));
+
+/** Les clés d'étal de l'objet `o` d'une voie, une par sujet. PUR. */
+const clesDe = (o: Preparatif['voies'][number][number]): string[] => o.sujets?.map((x) => refKey(o.id, x)) ?? [o.id];
+
+/** Les étals de chaque autre lieu que `ici` où la compagnie du groupe pourrait acheter, sous le nom du lieu. PUR. MyEdO/game#7939 */
+const etalsDAilleurs = (s: EtatDuDepart, ici: IdDeLieu): { lieu: NomDeDonnee; etals: EtalDuLieu[] }[] =>
+  s.worldMap!.places.filter((p) => p.id !== ici && p.services?.length)
+    .map((p) => ({ lieu: dataLabel(p.label), etals: etalsDuLieu({ ...s, ...avecLaPosition(s, { lieu: p.id }) }, s.compagnieDuGroupe) }));
+
+/** Pourquoi le préparatif `p` ne s'achète pas au lieu : le premier des lieux `ailleurs` dont les étals tiennent une de ses voies, sinon aucun. PUR. */
+function refusDesEtals(p: Preparatif, ailleurs: ReturnType<typeof etalsDAilleurs>): RaisonDuRefus {
+  const la = ailleurs.find(({ etals }) => p.voies.some((voie) => voie.every((o) => clesDe(o).some((cle) => etals.some(({ lignes }) => lignes.some((l) => l.id === cle))))));
+  return la ? { motif: 'enVenteAilleurs', lieu: la.lieu } : { motif: 'absentDesEtals' };
+}
 
 /** Un préparatif en vue : son id, sa sorte, l'Activité qu'il ouvre, son dessin (`ICONE_DE_LA_SORTE`), les noms de ses voies, s'il est nécessaire ou utile, ce
  *  qu'il en faut et ce que le groupe en porte, ce qu'il apporte au Test au départ ; les unités qui en manquent à l'étal et
@@ -319,6 +335,7 @@ export function departEnVue(s: EtatDuDepart): DepartEnVue | null {
   const cat = catalogueDu(s);
   const aFlot = vaSurLEau(mode, cat);
   const etals = etalsDuLieu(s, s.compagnieDuGroupe);
+  const ailleurs = etalsDAilleurs(s, lu.depuis);
   const manquants = previsions.preparatifs.filter((p) => p.present < p.requis);
   const profil = profilDeVoyageDeLaRoute(s.worldMap, route.id, cat);
   const activites = new Map(activitesDeVoyage([profil], cat).map((def) => [def.id, def]));
@@ -326,13 +343,13 @@ export function departEnVue(s: EtatDuDepart): DepartEnVue | null {
     const manque = p.present < p.requis;
     const def = p.activite === undefined ? undefined : garanti(activites.get(p.activite), p.activite, 'Activité de la route');
     const { emplettes, reste, refus } = manque ? achatDe(s, voyageurs, previsions, [p], () => etals) : { emplettes: [], reste: [p], refus: null };
-    const vendues = p.voies.filter((voie) => voie.every((o) => (o.sujets?.map((x) => refKey(o.id, x)) ?? [o.id]).some((cle) => etals.some(({ lignes }) => lignes.some((l) => l.id === cle && l.refus === null)))));
+    const vendues = p.voies.filter((voie) => voie.every((o) => clesDe(o).some((cle) => etals.some(({ lignes }) => lignes.some((l) => l.id === cle && l.refus === null)))));
     return {
       id: idDuPreparatif(p), sorte: p.sorte, activite: def ? { id: def.id, nom: def.label } : null, icone: def?.icon ?? ICONE_DE_LA_SORTE[p.sorte],
       objets: [...new Set(voiesNommees(vendues.length ? vendues : p.voies).map((voie) => voie.map((o) => nomDeLObjet(o, etals, cat)).join(' + ')))],
       necessaire: SORTES_NECESSAIRES.includes(p.sorte), requis: p.requis, present: p.present, aide: p.aide ?? null,
       achat: emplettes.length ? { unites: reste[0].present - p.present, prix: prixDes(emplettes), geste: choix('acheter', idDuPreparatif(p)) } : null,
-      refus: manque && !emplettes.length ? refus ?? { motif: 'absentDesEtals' } : null,
+      refus: manque && !emplettes.length ? refus ?? refusDesEtals(p, ailleurs) : null,
     };
   };
   const { emplettes } = achatDe(s, voyageurs, previsions, manquants, () => etals);

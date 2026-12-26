@@ -94,24 +94,6 @@ describe('la page de Skeggi, à la tour d’Eriksson', () => {
     expect(page.querySelector('.gs-membre'), 'le groupe y est en scène').not.toBeNull();
   }), 120000);
 
-  it('« Partir avec eux » se dit au meneur de la compagnie de passage : le groupe la suit, et la quitte d’un mot à son lieu (MyEdO/game#7024 ; MyEdO/game#7827)', () => aLaTour(({ page, $, clic }) => {
-    const rejoindre = '.gs-reponses [data-jeu*="rejoindre"]';
-    const habitants = new Set(PAQUET.scenes.flatMap((s) => s.entities.map((e) => e.id)));
-    const aborder = () => [...page.querySelectorAll<HTMLElement>('.gs-nom')].filter(({ dataset: { id } }) => !habitants.has(id!)).some(({ dataset: { id } }) => {
-      clic(`.gs-nom[data-id="${id}"]`);
-      if ($(rejoindre)) return true;
-      clic('.gs-reponses [data-reponse="laisser"]');
-      return false;
-    });
-    expect(aborder(), 'une compagnie qui emploie, dans la rue').toBe(true);
-    const offre = texteDe($(rejoindre));
-    clic(rejoindre);
-    const quitter = '.gs-reponses [data-jeu*="quitter"]';
-    expect($(rejoindre), 'engagé, rien à redemander').toBeNull();
-    clic(quitter);
-    expect(texteDe($(rejoindre)), 'la même offre, le groupe revenu').toBe(offre);
-  }), 120000);
-
   it('le seul héros vendu au sterk : sa scène dit où il est captif et son prix ; sa semaine d’interlude s’ouvre sur ses gestes de thrall (MyEdO/game#7658)', () => {
     const x = leGroupeEnSceneALaTour();
     const heroId = x.partie.etat().party[0].id;

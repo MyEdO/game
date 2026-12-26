@@ -146,6 +146,22 @@ it('les sorties se tiennent au-dessus de la frise du groupe et des gestes du lie
   vi.restoreAllMocks();
 });
 
+it('une sortie neuve naît à sa place ; la même, redessinée, part d’où elle était', () => {
+  const mesurees: [transform: string, transition: string][] = [];
+  const { racine, montrer } = aLEcran();
+  const sortie = () => racine.querySelector<HTMLElement>('.gs-sortie')!;
+  const [premiere, place] = [sortie(), sortie().style.transform];
+  expect([place, premiere.style.transition]).toEqual([expect.stringContaining('translate'), 'none']);
+  vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockImplementation(function (this: HTMLElement) {
+    if (this.matches('.gs-sortie')) mesurees.push([this.style.transform, this.style.transition]);
+    return 0;
+  });
+  montrer(2);
+  expect(sortie()).not.toBe(premiere);
+  expect([mesurees[0], sortie().style.transition]).toEqual([[place, ''], '']);
+  vi.restoreAllMocks();
+});
+
 it('une porte se presse à son nom, sans marcher jusqu’à elle ; une fenêtre ouverte la retire avec les sorties', () => {
   const { racine, montrer, clics } = aLEcran();
   const porte: Porteur = { id: 'porte', nom: 'L’Atelier', role: 'Entrer', personne: false, cle: true, pos: { x: 5, y: 2, z: 0 }, jeu: { type: 'fenetreFermer', args: ['carte'] } };

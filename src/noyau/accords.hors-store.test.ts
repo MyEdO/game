@@ -104,6 +104,15 @@ describe('le contrat d’épée', () => {
     }));
   });
 
+  it('un groupe dont le tour rend la main ne loue pas ses épées (MyEdO/game#7939)', () => {
+    const o = enGuerre();
+    fermer(o, () => {
+      const s = etat(o);
+      const refuse = (rendLaMain: Partial<NonNullable<Jeu['reglageDuTour']>>) => refusDeProposerUnAccord({ ...s, reglageDuTour: { ...s.reglageDuTour!, ...rendLaMain } }, groupeDe(o), propositionDe(groupeDe(o), GUILDE as never, 'contrat' as never, false))?.motif;
+      expect([refuse({}), refuse({ rendLaMain: true })]).toEqual([undefined, 'neSeDemandePas']);
+    });
+  });
+
   it('elle paie la solde de qui s’est tenu chez son ennemi, rien à qui s’en est gardé', () => {
     const [sert, dort] = [enGuerre(loue), face({}, loue)];
     fermer(sert, () => fermer(dort, () => {
