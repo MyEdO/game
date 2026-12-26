@@ -148035,10 +148035,10 @@
      }
     },
     {
-     "id": "paillasse-1",
+     "id": "nid-de-chiffons-1",
      "kind": "prop",
      "decor": {
-      "id": "paillasse"
+      "id": "nid-de-chiffons"
      },
      "pos": {
       "x": 10,
@@ -148046,10 +148046,10 @@
      }
     },
     {
-     "id": "paillasse-2",
+     "id": "nid-de-chiffons-2",
      "kind": "prop",
      "decor": {
-      "id": "paillasse"
+      "id": "nid-de-chiffons"
      },
      "pos": {
       "x": 6,
@@ -148299,10 +148299,10 @@
      }
     },
     {
-     "id": "paillasse-3",
+     "id": "nid-de-chiffons-3",
      "kind": "prop",
      "decor": {
-      "id": "paillasse"
+      "id": "nid-de-chiffons"
      },
      "pos": {
       "x": 16,
@@ -154438,6 +154438,28 @@
      }
     },
     {
+     "id": "cercueil-ouvert-1",
+     "kind": "prop",
+     "decor": {
+      "id": "cercueil-ouvert"
+     },
+     "pos": {
+      "x": 13,
+      "y": 10
+     }
+    },
+    {
+     "id": "cercueil-ouvert-2",
+     "kind": "prop",
+     "decor": {
+      "id": "cercueil-ouvert"
+     },
+     "pos": {
+      "x": 16,
+      "y": 11
+     }
+    },
+    {
      "id": "charnier-1",
      "kind": "prop",
      "decor": {
@@ -157561,10 +157583,10 @@
      }
     },
     {
-     "id": "tente-1",
+     "id": "hutte-de-peaux-1",
      "kind": "prop",
      "decor": {
-      "id": "tente"
+      "id": "hutte-de-peaux"
      },
      "pos": {
       "x": 8,
@@ -157572,10 +157594,10 @@
      }
     },
     {
-     "id": "tente-2",
+     "id": "hutte-de-peaux-2",
      "kind": "prop",
      "decor": {
-      "id": "tente"
+      "id": "hutte-de-peaux"
      },
      "pos": {
       "x": 12,
@@ -157583,10 +157605,10 @@
      }
     },
     {
-     "id": "tente-3",
+     "id": "hutte-de-peaux-3",
      "kind": "prop",
      "decor": {
-      "id": "tente"
+      "id": "hutte-de-peaux"
      },
      "pos": {
       "x": 17,
