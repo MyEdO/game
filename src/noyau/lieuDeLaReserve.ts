@@ -26,7 +26,7 @@ import {
 } from './worldMap';
 import { niveauxEffectifs, type EtatDesEntreprises } from './entreprises';
 import { refusDuService } from './lieuFlow';
-import { couchagesDeLaNuit, partsDuRepos, pitancesDuLieu, toitDuCouchage } from './restFlow';
+import { couchageDuRepos, couchagesDeLaNuit, partsDuRepos, pitancesDuLieu, toitDuCouchage } from './restFlow';
 import {
   compagnieDeLaPlace,
   compagnieParId,
@@ -138,7 +138,8 @@ function nuitDuLogement(id: IdDeCompagnie | undefined, ref: RefDeLieu, s: EtatDu
     const declare = s.worldMap && placeById(s.worldMap, ref.lieu)?.services?.find((svc) => svc.id === ref.etablissement);
     if (compagnie && declare && nourritLaCompagnie(s, compagnie, ref, declare)) return NUIT_OFFERTE;
     const nuit = etablissementDuLogement(ref, s)?.rest ?? NUIT_SANS_SERVICE;
-    return estPose(s, ref.lieu, 'vivres-gates') ? { ...nuit, couchages: nuit.couchages.filter(({ id }) => id !== 'repas') } : nuit;
+    const repas = estPose(s, ref.lieu, 'vivres-gates') ? couchageDuRepos(nuit, 'repas') : undefined;
+    return repas ? { ...nuit, couchages: nuit.couchages.filter((c) => c !== repas) } : nuit;
   }
   const lieu = s.worldMap && placeById(s.worldMap, ref.lieu);
   return lieu && estHabite(s.worldMap, lieu, catalogueDu(s)) ? NUIT_AU_TRAIN_DE_VIE : NUIT_SANS_SERVICE;

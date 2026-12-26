@@ -817,8 +817,12 @@ function gabaritSpecialise(
 
 /** La première instance que `c` porte du trapping `trappingId` (lookup par id STABLE), `undefined` sinon. */
 export function objetDuTrapping(c: Pick<Combatant, 'items'>, trappingId: string): ItemInstance | undefined {
-  return c.items?.find((i) => i.trappingId === trappingId);
+  return objetsDuTrapping(c, trappingId)[0];
 }
+
+/** Les instances de `c` que l'entrée de catalogue `trappingId` décrit, dans l'ordre de ses objets. */
+export const objetsDuTrapping = (c: Pick<Combatant, 'items'>, trappingId: string): ItemInstance[] =>
+  (c.items ?? []).filter((i) => i.trappingId === trappingId);
 
 /** L'objet `it` se lie-t-il à un Domaine, que porte sa Spécialisation (`trappings.specsSource`) ; sans Spécialisation, il n'est
  *  encore lié à aucun. VDM 12 l.9-11, l.23, l.48 ; CRB 099 l.9 */

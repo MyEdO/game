@@ -5,6 +5,7 @@ import { findArcanePhenomenonById } from '../data/schemas/catalogue/arcanePhenom
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import { dataLabel } from '../data/schemas/dataLabel';
+import { refCouvre } from '../data/schemas/grammaire/ref';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
 import { bourseOf } from '../engine/bourse';
 import { caracteristiquesEffectives } from '../engine/characteristics';
@@ -124,7 +125,7 @@ function faitDeLaPersonne(s: EtatLu, lanceur: Combatant, c: Combatant, champ: Ch
     case 'sorts': return { quoi: champ, nom, ids: sorts().map((x) => x.spellId) };
     case 'sorcier': return { quoi: champ, nom, oui: !muet && domainesPratiques(c, cat).length > 0 };
     case 'specialisation': {
-      const [forte] = muet ? [] : (c.skills ?? []).filter((x) => x.id === 'focalisation' && x.spec !== undefined).sort((a, b) => b.advances - a.advances);
+      const [forte] = muet ? [] : (c.skills ?? []).filter((x) => refCouvre({ id: 'focalisation' }, x) && x.spec !== undefined).sort((a, b) => b.advances - a.advances);
       return { quoi: champ, nom, ...(forte ? { domaine: forte.spec } : {}) };
     }
     case 'malefices': return { quoi: champ, nom, malefices: maleficesDe(c, cat) };

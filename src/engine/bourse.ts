@@ -6,6 +6,7 @@ import {
   inventaireDesDotations,
   itemFromTrappingById,
   objetDuTrapping,
+  objetsDuTrapping,
   type ContexteDeNaissanceDObjet,
   type resoudreLesDotations,
   type TrappingResolver,
@@ -28,7 +29,7 @@ export function bourseInstanceOf(hero: Pick<Combatant, 'items'>): ItemInstance |
 
 /** Verse dans la Bourse de `c` ce que contiennent ses autres Bourses au monde, qu'il n'a plus : une seule se lit (`bourseOf`). Mute `c`. DSLF 018 l.49 ; LDB 61 l.29 */
 export function reunirLesBourses(c: Pick<Combatant, 'items'>): void {
-  const [bourse, ...autres] = objetsAuMonde(c).filter((i) => i.trappingId === BOURSE_TRAPPING_ID);
+  const [bourse, ...autres] = objetsDuTrapping({ items: objetsAuMonde(c) }, BOURSE_TRAPPING_ID);
   if (!autres.length) return;
   bourse.money = autres.reduce((somme, i) => add(somme, i.money ?? ZERO_MONEY), bourse.money ?? ZERO_MONEY);
   c.items = c.items!.filter((i) => !autres.includes(i)).map((i) => (autres.some((b) => b.uid === i.inside) ? { ...i, inside: bourse.uid } : i));

@@ -902,7 +902,7 @@ export function prixDuCouchage(couchage: CouchageDuRepos, qualite: QualiteDeRepo
 }
 
 /** Le couchage `id` de la nuit `p`, `undefined` s'il n'y est pas offert. */
-const couchageDuRepos = (p: Pick<PendingRest, 'couchages'>, id: CouchageDuRepos['id']): CouchageDuRepos | undefined => p.couchages.find((o) => o.id === id);
+export const couchageDuRepos = (p: Pick<PendingRest, 'couchages'>, id: CouchageDuRepos['id']): CouchageDuRepos | undefined => p.couchages.find((o) => o.id === id);
 
 /** Le couchage en chambre de l'appariement de troupe (`appariementEnChambres`) : le premier de `CHAMBRES` que la nuit
  *  offre. */

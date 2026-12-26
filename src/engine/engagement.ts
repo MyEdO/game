@@ -16,6 +16,7 @@ import { perdreLElanDePoste } from './elan';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { effetsAgissants } from './suspension';
+import { estLEffet } from './cibleDesignee';
 
 /** Portée d'ENGAGEMENT / d'attaque d'une arme de MÊLÉE, en CASES à l'échelle de la scène (`echelle`), plancher
  *  d'une case (`casesDansLaPortee`). LDB 62 l.163-164 ; CRB 086 l.42-43 ; LDB 15 l.12 */
@@ -107,7 +108,7 @@ export function avertirLeDetourne(a: Combatant, cible: Pick<Combatant, 'id'>): v
 
 /** `c` a-t-il oublié la personne `id` : un effet « souvenir effacé » le détourne d'elle. LDB 48 l.53 ; LDB 48 l.830 */
 export const oublie = (c: Pick<Combatant, 'activeEffects' | 'pos'>, id: string): boolean =>
-  effetsAgissants(c).some((e) => e.effectId === 'souvenir-efface' && e.detournement?.de === id);
+  effetsAgissants(c).some((e) => estLEffet(e, 'souvenir-efface') && e.detournement?.de === id);
 
 /** Pose Engagé symétriquement ET marque le coup échangé ce Round (les deux côtés).
  *  Idempotent (LDB 13 l.169-171). À appeler sur TOUTE attaque de mêlée résolue
