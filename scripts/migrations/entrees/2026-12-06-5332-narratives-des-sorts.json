@@ -4472,7 +4472,8 @@
                         "ignoreAP": true,
                         "amount": {
                           "bonusOf": "force-mentale"
-                        }
+                        },
+                        "degats": true
                       }
                     ]
                   }
@@ -6887,7 +6888,8 @@
                               }
                             },
                             "ignoreTB": true,
-                            "ignoreAP": true
+                            "ignoreAP": true,
+                            "degats": true
                           }
                         ]
                       }
@@ -6952,7 +6954,8 @@
                               }
                             },
                             "ignoreTB": true,
-                            "ignoreAP": true
+                            "ignoreAP": true,
+                            "degats": true
                           }
                         ]
                       }
@@ -7094,7 +7097,8 @@
                     },
                     "typeDeDegats": {
                       "id": "feu"
-                    }
+                    },
+                    "degats": true
                   },
                   {
                     "op": "condition",
@@ -7150,7 +7154,8 @@
                   },
                   "typeDeDegats": {
                     "id": "feu"
-                  }
+                  },
+                  "degats": true
                 },
                 {
                   "op": "condition",
@@ -7540,7 +7545,8 @@
                         "n": 1,
                         "sides": 10
                       }
-                    }
+                    },
+                    "degats": true
                   }
                 ]
               }
@@ -7560,7 +7566,8 @@
                         "n": 1,
                         "sides": 10
                       }
-                    }
+                    },
+                    "degats": true
                   }
                 ]
               }
