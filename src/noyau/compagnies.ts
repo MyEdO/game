@@ -22,6 +22,7 @@ import { refusDeRecuperation } from '../engine/rest';
 import { catalogueDu } from '../engine/catalogueDu';
 import { conscienceDe } from '../engine/gages';
 import { dayIndex } from '../engine/clock';
+import { passifsPosesSur } from '../engine/suspension';
 import { actorIn } from './monde/combatants';
 import { marquesDuMonde } from './monde/usable';
 import { caracDuCombattant, nombreDeMisHorsDeCombat, type Referent } from '../engine/formule';
@@ -136,6 +137,10 @@ export function effectifDesVoyageurs(s: EtatDesCompagnies, voyageurs: VoyageursD
   const loges = c ? logesQuiRestent(c) : new Set<string>();
   return effectifDeLaCompagnie(s, voyageurs.compagnie).filter((h) => !loges.has(h.id));
 }
+
+/** Ce que les vivants de `voyageurs` ajoutent à chaque dé de météo de leur route (op passive `decalageDeMeteo`). HEPG 46 l.73 */
+export const decalageDeMeteoDesVoyageurs = (s: EtatDesCompagnies, voyageurs: VoyageursDuTrajet): number =>
+  effectifDesVoyageurs(s, voyageurs).filter((h) => !h.dead).flatMap(passifsPosesSur).reduce((n, o) => (o.op === 'decalageDeMeteo' ? n + o.mod : n), 0);
 
 type EtatDuDepart = EtatDesCompagnies & { readonly catalogue?: Catalogue; readonly reglageDuTour?: Jeu['reglageDuTour'] };
 

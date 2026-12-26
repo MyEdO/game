@@ -41,8 +41,8 @@ describe('le choix du Domaine d’un Trait octroyé', () => {
 
   it('le registre propose des identifiants de Domaines et réserve la Gueule aux Ogres', () => {
     const clefs = choixDuTrait(choix.trait.id, pnj()).map((o) => o.key);
-    expect(clefs).toHaveLength(16);
-    expect(new Set(clefs).size).toBe(16);
+    expect(clefs).toHaveLength(17);
+    expect(new Set(clefs).size).toBe(17);
     expect(clefs).toEqual(expect.arrayContaining(['feu', 'demonologie', 'tzeentch', 'nurgle', 'slaanesh']));
     expect(clefs).not.toEqual(expect.arrayContaining(['gueule']));
     expect(clefs).not.toContain('khorne');

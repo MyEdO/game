@@ -36,7 +36,7 @@ describe('#1318 E4/C4-δ2 — parité « le moteur ne nomme plus d’id, l’ent
   it('TRAITS — `horsDeLaCreation` : exactement Arme, Armure et À distance (LDB 85 l.9, l.33, l.39 ; #6003), Familier lié (ADE3 70 l.47), Familier créé (VDM 13 l.514) et les trois Traits « Sans… » de son Rituel (VDM 02 l.528-530), les techniques de la danse de l’épée, les Dons de Khaine et leurs marques (HEPG 30 ; TOS 29 ; #7492), et les deux manœuvres gagnées à l’interlude (AA 12 l.9-18, l.28-30)', () => {
     expect(traits.filter((t) => t.horsDeLaCreation).map((t) => t.id).sort()).toEqual([
       'a-distance', 'arme', 'armure', 'familier-cree', 'familier-lie', 'sans-bras', 'sans-odorat', 'sans-parole',
-      'coup-final-du-maitre', 'envol-du-phenix', 'ombres-de-loec', 'voie-de-la-pluie', 'voie-de-la-tempete', 'voie-des-eaux-vives', 'voie-du-faucon', 'voie-du-givre', 'voie-du-soleil',
+      'runes-des-cadai', 'coup-final-du-maitre', 'envol-du-phenix', 'ombres-de-loec', 'voie-de-la-pluie', 'voie-de-la-tempete', 'voie-des-eaux-vives', 'voie-du-faucon', 'voie-du-givre', 'voie-du-soleil',
       'cri-de-guerre-de-khaine', 'dague-de-khaine', 'danse-funeste-de-khaine', 'dard-de-khaine', 'lame-cachee-de-khaine', 'main-de-khaine', 'toucher-de-khaine', 'tourment-eternel-de-khaine',
       'sang-verse-pour-khaine', 'mise-a-mort-pour-khaine', 'don-de-khaine-invoque',
       'tir-parfait-de-fanmaris', 'defense-de-leitdorf',

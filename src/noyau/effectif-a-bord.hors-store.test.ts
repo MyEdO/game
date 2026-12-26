@@ -4,7 +4,7 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import type { Possession } from '../engine/possession';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
-import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { seedBattleRng } from './battleRng';
 import { avanceEtapeCascade } from './cascade.testkit';
 import { carteDeMer } from './carteDeMer.testkit';
@@ -27,7 +27,7 @@ function auPort(profil: string, n: number): void {
   });
   seedBattleRng(1);
 }
-const obtenu = () => get().vessel!.jauges['humeur-de-manann']?.appliques?.['heritiers-de-mathlann-a-bord'];
+const obtenu = (facteur = 'heritiers-de-mathlann-a-bord') => get().vessel!.jauges['humeur-de-manann']?.appliques?.[facteur];
 
 describe('une unité de dix Héritiers de Mathlann à bord (SWC 03 l.418)', () => {
   it.each([false, true])('au départ, traversée rapide %s : +2d10 à l’Humeur de Manann, une fois', (fast) => {
@@ -44,6 +44,20 @@ describe('une unité de dix Héritiers de Mathlann à bord (SWC 03 l.418)', () =
     auPort(profil, n);
     get().partirEnVoyage('r1', 'mer', { cadence: 'jourParJour' });
     expect(obtenu()).toBeUndefined();
+  });
+});
+
+describe('un Tisseur de tempêtes à bord (HEPG 46 l.83)', () => {
+  it.each([
+    ['à l’équilibre', 'tisseur-de-tempetes', 0, true, true], ['au yenlui clair', 'tisseur-de-tempetes', 1, true, true], ['au yenlui sombre', 'tisseur-de-tempetes', -1, true, false],
+    ['la règle du yenlui éteinte', 'tisseur-de-tempetes', -1, false, true], ['d’une autre Carrière', 'marin', 1, true, false],
+  ] as const)('%s', (_, career, score, yenlui, plait) => {
+    banc = ouvrirLeBanc({ catalogue: catalogueDuBanc({ yenlui }) });
+    auPort('heritier-de-mathlann', 0);
+    banc.setState({ party: get().party.map((h) => ({ ...h, career, groups: ['elfe'], jauges: { yenlui: { score } } })) });
+    get().partirEnVoyage('r1', 'mer', { cadence: 'jourParJour' });
+    const gain = obtenu('pretre-de-mathlann-a-bord');
+    expect(gain !== undefined && gain >= 6 && gain <= 15).toBe(plait);
   });
 });
 

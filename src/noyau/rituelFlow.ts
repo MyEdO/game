@@ -16,6 +16,7 @@ import { itemLabel, retirerLesUnites, unitesDeLObjet, valeurDeLObjet } from '../
 import { entreeDIncantation, niSansFocalisation } from '../engine/magic';
 import { isOutOfAction } from '../engine/conditions';
 import { effectiveCastingNumber, type CastingNumberMod } from '../engine/castingNumber';
+import { effetsDesAttributs } from '../engine/domainAttributes';
 import { spellOps, type Flow } from '../engine/flowCore';
 import { entreeDeRefus, type EntreeDuJournal, type RaisonDuRefus } from '../engine/journal';
 import { nomDe } from '../engine/nom';
@@ -31,6 +32,7 @@ import { payerLePrix, refusDuPrix, resoudreLePrix, type PrixResolu } from './bou
 import { cloturer, comptePorteursDeSuite, drainPendingLog, MAIN_RENDUE, refusDeLaBranche } from './combatEffects';
 import { castSpell, effectiveSpellOf, etapeDeFocalisation, refusDuLancer } from './combatFlow';
 import { runCombatFlow } from './combat/triggeredTest';
+import { emitCombatEvent } from './combatEvents';
 import { journaliser } from './combatLog';
 import { alliesDuHeros } from './compagnies';
 import type { Jeu } from './etat';
@@ -199,7 +201,7 @@ export function ouvrirLeRituel(get: Get, set: Set, lanceur: Combatant, sort: Spe
 
 /** Le NI du Rituel `sort` de `lanceur` sous les choix déjà faits de `rituel`. VDM 02 l.501-533, l.777 */
 const niDesChoix = (s: EtatDuRituel, lanceur: Combatant, sort: SpellData, rituel: RituelEnCours): number =>
-  garanti(niSansFocalisation(garanti(effectiveSpellOf({ spellId: sort.id, ...(rituel.grimoire ? { support: { uid: carriedGrimoire(lanceur, sort.id)?.uid ?? '', grimoire: true as const } } : {}) }, lanceur, catalogueDu(s)), sort.id, 'Rituel'), lanceur, magieDuLieu(s), catalogueDu(s), niModsDuRituel(s, lanceur, sort, rituel.activite !== undefined, rituel)), sort.id, 'NI du Rituel');
+  garanti(niSansFocalisation(garanti(effectiveSpellOf({ spellId: sort.id, ...(rituel.grimoire ? { support: { uid: carriedGrimoire(lanceur, sort.id)?.uid ?? '', grimoire: true as const } } : {}) }, lanceur, catalogueDu(s)), sort.id, 'Rituel'), lanceur, magieDuLieu(s, lanceur), catalogueDu(s), niModsDuRituel(s, lanceur, sort, rituel.activite !== undefined, rituel)), sort.id, 'NI du Rituel');
 
 /** Pose le prochain choix du Rituel `rituel` : la catégorie de son familier, son Domaine, son réceptacle, puis ses Traits. Un
  *  choix à une seule issue se fait sans se poser ; sans choix, le Rituel commence. Y renoncer ne coûte rien.
@@ -317,7 +319,7 @@ function ouvrirLeChoix(get: Get, set: Set, rituel: RituelEnCours, spec: Pick<Cho
  *  reste un NI à focaliser que son Test approche. VDM 02 l.129-141 */
 function ouvrirLeTour(get: Get, set: Set, lanceur: Combatant, cible: Combatant, sort: SpellData, lu: SpellData, rituel: RituelEnCours): void {
   const cat = get().catalogue;
-  const env = magieDuLieu(get());
+  const env = magieDuLieu(get(), lanceur);
   const focaliser = refusDeFocalisation(lanceur, lu, cat);
   const incanter: RaisonDuRefus | null = rituel.grimoire && !canCastFromGrimoire(lanceur, sort, cat)
     ? { motif: 'grimoireRefuse', qui: nomDe(lanceur), sort: { id: sort.id } } : refusDuLancer(get(), lanceur, cible, sort);
@@ -346,8 +348,10 @@ function poursuivreLeRituel(get: Get, set: Set, c: Extract<Cloture, { verbe: 'po
   const sort = garanti(entreeDe('spells', rituel.sort, cat), rituel.sort, 'Rituel');
   const cible = porteurParId(get(), rituel.cibleId);
   if (c.etape === 'echec' || !cible || isOutOfAction(lanceur, cat)) {
+    const attributs = effetsDesAttributs(lanceur, { ...sort, ...(rituel.domaine ? { domainId: { id: rituel.domaine } } : {}) }, cat);
     viderLaFocalisation(set, lanceur);
     journaliser(get, set, [entreeDIncantation(lanceur, sort, { id: 'rituelEchoue' })], 'sort', { actorId: lanceur.id });
+    emitCombatEvent('onRituelRompu', { get, set, battle: get().battle, self: garanti(actorIn(get(), lanceur.id), lanceur.id, 'lanceur du Rituel'), attributs, sink: (entree) => journaliser(get, set, [entree], 'sort', { actorId: lanceur.id }) });
     return jouerPuis(get, set, garanti(actorIn(get(), lanceur.id), lanceur.id, 'lanceur du Rituel'), sort, sort.ritual?.echec, [], cible);
   }
   const lu = garanti(effectiveSpellOf({ spellId: sort.id, ...(rituel.grimoire ? { support: { uid: carriedGrimoire(lanceur, sort.id)?.uid ?? '', grimoire: true as const } } : {}) }, lanceur, cat), sort.id, 'Rituel');

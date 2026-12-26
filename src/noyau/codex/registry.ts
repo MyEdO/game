@@ -49,6 +49,7 @@ import {
   saisonSchema,
   symptomSeveritySchema,
   genreDArmeSchema,
+  trappingCategorieSchema,
 } from '../../data/schemas/grammaire/valeurs';
 import { file as fichierDisponibilite } from '../../data/schemas/defs/disponibilite';
 import { file as fichierRecolte } from '../../data/schemas/defs/recolte';
@@ -115,7 +116,6 @@ import {
   issueDuTestSchema,
 } from '../../data/schemas/grammaire/valeurs';
 import { graviteSchema } from '../../data/schemas/grammaire/campagne';
-import { trappingCategorieSchema } from '../../data/schemas/defs/trappings';
 import type { TrappingData } from '../../data/schemas/trappings.types';
 import { commandementsDe, penitencesDe } from '../../engine/magic';
 import { carriereActuelle } from '../../engine/pnjDeCarriere';
@@ -214,7 +214,7 @@ import { costPerEnc } from '../../engine/harvest';
 import { harvestProfileFor } from '../recolteDeLaCreature';
 import { formatMoney, fromBrass, libelleDuStatut, memeStatut, priceToMoney, type Money } from '../../engine/money';
 import { libelleDePeriode } from './triggerLabels';
-import { passiveSection, effectsSection, careerGrantSection, spellFlowSection, surincantationSection } from './describe';
+import { passiveSection, effectsSection, careerGrantSection, degatsContreDits, spellFlowSection, surincantationSection } from './describe';
 import { facesDeLaTable, opRows, tableRows } from './opRows';
 import {
   humanizeCastBonus,
@@ -1480,7 +1480,7 @@ function miscastTestSection(t: NonNullable<MiscastRowEntry['test']>, cat: Catalo
     { t: 'sub', label: tr('codex.fiche.echec') },
     ...t.onFail.map((op) => miscastOpRow(op, cat)),
   ];
-  if (t.onFailHard) rows.push({ t: 'sub', label: tr('codex.fiche.echecDr', { dr: t.onFailHard.dr }) }, ...t.onFailHard.ops.map((op) => miscastOpRow(op, cat)));
+  if (t.onFailHard) rows.push({ t: 'sub', label: tr(t.onFailHard.remplace ? 'codex.fiche.echecDrRemplace' : 'codex.fiche.echecDr', { dr: t.onFailHard.dr }) }, ...t.onFailHard.ops.map((op) => miscastOpRow(op, cat)));
   return { title: tr('codex.fiche.testImbrique'), layout: 'list', rows };
 }
 
@@ -1504,6 +1504,7 @@ function miscastRowItem(e: MiscastRowEntry, table: EntreeDuDataset<'imparfaites'
     sections: sections(
       e.autour ? { title: tr('codex.fiche.autourDuLanceur'), layout: 'list', rows: [
         { t: 'text', text: tr(e.autour.centreCompris ? 'codex.fiche.rayonAutourCompris' : 'codex.fiche.rayonAutour', { m: humanizeFormula(e.autour.radiusMeters as Formula, cat) }) },
+        ...(e.autour.onlyGroups?.length ? [{ t: 'kv', k: tr('codex.fiche.groupesConcernes'), v: e.autour.onlyGroups.map((id) => refLabelAuCatalogue('groups', { id }, undefined, cat)).join(', ') } as CodexRow] : []),
         ...(e.autour.siPersonne?.length ? [{ t: 'sub', label: tr('codex.fiche.siPersonneAPortee') } as CodexRow, ...e.autour.siPersonne.map((op) => miscastOpRow(op, cat))] : []),
       ] } : null,
       e.duree ? { title: tr('codex.fiche.dureeDesEffets'), layout: 'list', rows: [{ t: 'text', text: dureeDeRangee(e.duree) }] } : null,
@@ -1621,10 +1622,12 @@ function faitsDeLaTouche(s: SortDuCodex, cat: Catalogue): (CodexFact | null)[] {
   const { missileContre, voisins, impactDiffere: impact, breathAttack: souffle } = s;
   return [
     fact(tr('codex.fiche.projectileContre'), missileContre ? humanizeCondition(missileContre, ETATS_DU_CODEX, false, cat) : null),
+    fact(tr('codex.fiche.degatsContre'), s.degatsContre ? degatsContreDits(s.degatsContre, ETATS_DU_CODEX, cat) : null),
     fact(tr('codex.fiche.autresCiblesDeLaZone'), voisins ? tr('codex.fiche.degatsDrBfm', { v: `${voisins.damage} + `, v2: mentionDesPAIgnores(voisins.bypass), v3: '' }) : null),
     fact(tr('codex.fiche.localisationFrappee'), s.localisationAuChoix ? tr('codex.fiche.auChoixDuLanceur') : null),
     fact(tr('codex.fiche.objetVise'), s.cibleObjet ? valeurFR('spells.json', 'cibleObjet', s.cibleObjet) : null),
     fact(tr('codex.fiche.contactDuSort'), s.contactALaMain ? tr('codex.fiche.aLaMain') : null),
+    fact(tr('codex.fiche.imparfaite'), s.imparfaite ? tr('codex.fiche.imparfaite.detail', { sort: refLabelAuCatalogue('spells', s.imparfaite, undefined, cat) }) : null),
     fact(tr('codex.fiche.impactDiffere'), impact ? tr('codex.fiche.impactDiffere.detail', {
       rounds: impact.rounds,
       tests: impact.tests.map((test) => tr('codex.fiche.impactDiffere.test', { sujet: testSkillLabelAuCatalogue(test, cat) ?? tr('codex.fiche.jet'), difficulte: libelleDeDifficulte(test.difficulty ?? DIFFICULTE_PAR_DEFAUT, coeurDeLaPartie(cat)) })).join(' / '),

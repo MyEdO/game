@@ -353,7 +353,8 @@ describe('formes re-tapées et portes étendues — stock nominatif daté, DÉCR
       'src/data/schemas/grammaire/mecanique.ts:DECLARATIONS_D_OPS.skillMod|skill',
       'src/data/schemas/grammaire/mecanique.ts:DECLARATIONS_D_OPS.testInterdit|skill',
       'src/data/schemas/grammaire/mecanique.ts:compareSubjectSchema|skill',
-      // Les huit variantes de `has` partagent la clé canonique `ref`, chacune avec son catalogue.
+      'src/data/schemas/grammaire/mecanique.ts:declarationsDOpsRecursives.testDAgir|skill',
+      // Les dix variantes de `has` partagent la clé canonique `ref`, chacune avec son catalogue.
       'src/data/schemas/grammaire/mecanique.ts:hasConditionDe|ref',
       'src/data/schemas/grammaire/mecanique.ts:lectureDeSortSchema|skill',
       'src/data/schemas/grammaire/mecanique.ts:paradeDeCorruptionSchema|skill',
@@ -362,7 +363,9 @@ describe('formes re-tapées et portes étendues — stock nominatif daté, DÉCR
       'src/data/schemas/grammaire/mecanique.ts:variantesDeHas.group|ref',
       'src/data/schemas/grammaire/mecanique.ts:variantesDeHas.immunity|ref',
       'src/data/schemas/grammaire/mecanique.ts:variantesDeHas.objet|ref',
+      'src/data/schemas/grammaire/mecanique.ts:variantesDeHas.possession|ref',
       'src/data/schemas/grammaire/mecanique.ts:variantesDeHas.psych|ref',
+      'src/data/schemas/grammaire/mecanique.ts:variantesDeHas.sequelle|ref',
       'src/data/schemas/grammaire/mecanique.ts:variantesDeHas.skill|ref',
       'src/data/schemas/grammaire/mecanique.ts:variantesDeHas.trait|ref',
       'src/data/schemas/grammaire/poursuite.ts:deployerSchema|skill',

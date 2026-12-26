@@ -1,5 +1,5 @@
 import { nommerChamps, metaDesChamps } from '../grammaire/meta';
-/** LDB 46 ; VDM 02 ; CRB 070 ; LDB 40 ; CRB 070 l.161-209 ; CRB 065 l.41-73. */
+/** LDB 46 ; VDM 02 ; CRB 070 ; LDB 40 ; CRB 070 l.161-209 ; CRB 065 l.41-73 ; TOS 27 l.35-46. */
 import { z } from 'zod';
 import { document } from '../grammaire/document';
 import { couvertureDeclareeDuDe, type TableTiree } from '../grammaire/couverture-table';
@@ -14,8 +14,9 @@ import {
   autourDuLanceurSchema,
   dureeDeRangeeSchema,
   executeesDe,
-  gameOpSchema,
+  opDeContrecoupSchema,
   opsAuPecheSchema,
+  refuserLaZoneSansTerme,
   portesSansDuree,
   testFixeSchema,
   porteurDeTestFixe,
@@ -27,11 +28,13 @@ export const famille = 'entite';
 /** Les kinds que nourrit le lecteur du remplacement d'une table d'Imparfaites (`miscastTableId`). */
 const KINDS_DES_IMPARFAITES: ReadonlySet<Condition['kind']> = new Set<Condition['kind']>(['regle', 'all', 'any', 'not']);
 
-/** Test imbriqué d'une rangée : ses ops d'échec ignorent le Péché (`gameOpSchema`). */
+/** Test imbriqué d'une rangée : ses ops d'échec ignorent le Péché (`opDeContrecoupSchema`). */
 const testImbriqueSchema = nommerChamps(porteurDeTestFixe(z.strictObject({
   test: testFixeSchema,
-  onFail: executeesDe(gameOpSchema),
-  onFailHard: nommerChamps(z.strictObject({ dr: z.number(), ops: executeesDe(gameOpSchema) }), { dr: { label: 'DR' }, ops: { label: 'opérations' } }).optional(),
+  onFail: executeesDe(opDeContrecoupSchema),
+  onFailHard: nommerChamps(z.strictObject({ dr: z.number(), ops: executeesDe(opDeContrecoupSchema), remplace: z.literal(true).optional() }), {
+    dr: { label: 'DR' }, ops: { label: 'opérations' }, remplace: { label: 'remplace l’échec simple', hint: 'Vide : ses opérations s’y ajoutent' },
+  }).optional(),
 }), 'difficulty'), {
   test: { label: 'Test' },
   onFail: { label: 'échec' },
@@ -115,9 +118,10 @@ const doc = document(
       entree.superRefine((valeur, ctx) => {
         const table = valeur as FormeDeTable & { variants?: FormeDeTable[] };
         [table, ...(table.variants ?? [])].forEach((forme, f) => forme.entries?.forEach((r, i) => {
+          const chemin = [...(f ? ['variants', f - 1] : []), 'entries', i];
+          for (const cle of ['ops', 'targetOps'] as const) refuserLaZoneSansTerme(r[cle] ?? [], [...chemin, cle], ctx);
           if (r.duree) return;
-          for (const message of portesSansDuree([r.ops, r.targetOps]))
-            ctx.addIssue({ code: 'custom', path: [...(f ? ['variants', f - 1] : []), 'entries', i], message });
+          for (const message of portesSansDuree([r.ops, r.targetOps])) ctx.addIssue({ code: 'custom', path: chemin, message });
         }));
       }),
     ),

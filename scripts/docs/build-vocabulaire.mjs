@@ -26,6 +26,7 @@ import {
   estNomDOpDuGroupe, estNomDOpDuNavire,
 } from '../../src/engine/faitsDOp.ts'
 import { defDe, enfantsDe, ouverts, valeursAdmises } from '../../src/data/schemas/grammaire/descente.ts'
+import { DECLENCHEURS_D_ATTAQUE_GRATUITE } from '../../src/engine/flowCore.ts'
 import { nomDeNoeud } from '../../src/data/schemas/grammaire/meta.ts'
 
 /** Le corps rendu et les messages du lanceur, sans rien écrire. */
@@ -70,14 +71,14 @@ function rendu() {
     ['Jauges nommées : variation, facteur, palier', /\bjauge\b/i],
     ['Lieu fragile : Intégrité, éboulement, effondrement', /^perilDuLieu\b/i],
     ['Lumière, vision, brouillard de guerre', /lumi[èe]re|\bvision\b|brouillard|^(?:visionLointaine|invisibleJusquAuTir|demasquerLeFaux)\b/i],
-    ['Magie, incantation, prière, miracle, contrecoup', /incantation|magi|\bsorts?\b|pri[èe]re|focalisation|imparfaite|mirac|b[ée]n[ée]diction|aethyr|sorci[èe]re|^(?:tirageDeDivinite|sansVoix|consacrerLeCorps)\b/i],
+    ['Magie, incantation, prière, miracle, contrecoup', /incantation|magi|\bsorts?\b|pri[èe]re|focalisation|imparfaite|mirac|b[ée]n[ée]diction|aethyr|sorci[èe]re|^(?:tirageDeDivinite|sansVoix|consacrerLeCorps|phenomene)\b/i],
     ['Maladies : exposer, contracter, guérir, symptômes', /maladies?\b|sympt[ôo]me|infect/i],
     ['Mort, retrait du jeu, bannissement', /\bmort\b|mourr|banni|retrait du jeu|[àa] la mort|^consacrerLeCorps\b/i],
     ['Monnaie, bourse, argent', /monnaie|bourse|sous? de cuivre|pistole|couronne d'or/i],
     ['Mouvement, allonge, terrain', /mouvement|\bterrain\b|\bfuite\b|\bforbidFlee\b|^(?:esquiveInterdite|traverserLesObstacles)\b/i],
     ['Narration de campagne', /narrati/i],
     ['Navire, aéronef, coque, équipage, poste d\'artillerie', /navire|altitude|\bbateau\b|coque|[ée]quipage|pi[èe]ce d'artillerie|\bcommandant\b|\bposte\b|\bmer\b|\bcargaison\b|\btransport\b|\bport\b|\bescale\b|\bmanann\b/i],
-    ['Objets, possessions, inventaire', /\bobjets?\b|possession|inventaire|cr[ée]e un objet|^revelerLeDefaut\b/i],
+    ['Objets, possessions, inventaire', /^reveler\b|\bobjets?\b|\bouvrage\b|possession|inventaire|cr[ée]e un objet|^revelerLeDefaut\b/i],
     ['Position, zone, flanc, poussée, téléportation, rebond', /\bzone\b|\bsurnombre\b|pouss[ée]e|t[ée]l[ée]portation|attaques en cha[îi]ne|positionnel|sur la grille|^soulever\b/i],
     ['Psychologie : Peur, Terreur, Frénésie, Animosité, Obsession', /psycholog|fr[ée]n[ée]s|\bpeur\b|terreur|animosit|pr[ée]jug|obsession|psy\b|\bcommand[ée] par\b/i],
     ['Ressources : Chance, Destin, Résilience, Détermination', /(?:points?|regain) de chance|chance d[ée]pens[ée]e|\bdestin\b|r[ée]silience|d[ée]termination|relancer le prochain|^(?:chanceInterdite|reserveFermee)\b/i],
@@ -89,7 +90,7 @@ function rendu() {
     ['Traits de créature : octroyer, retirer', /\btraits?\b/i],
     ['Voyage par Étapes : nombre d’Étapes, Activités de voyage, embuscade de la route, monture en fuite, jour de retard', /[ée]tapes du trajet|activit[ée] de voyage|embuscade de la route|monture (?:en fuite|retrouv[ée]e|perdue)|exposition \(voyage\)|jour de retard/i],
     ['Transformation, métamorphose, forme alternative', /m[ée]tamorphose|transformation|forme bestiale|forme alternative/i],
-    ['Tour de jeu : gagner ou perdre son Action, son Mouvement', /^actionSupplementaire\b|perd(?:re| sa prochaine) (?:action|mouvement)|test par action|gate d'action|perte de tour/i],
+    ['Tour de jeu : gagner ou perdre son Action, son Mouvement', /^(?:actionSupplementaire|testDAgir)\b|perd(?:re| sa prochaine) (?:action|mouvement)|test par action|gate d'action|perte de tour/i],
     ['Invocation, créatures, bestiaire, reconstitution', /invocation|invoque|cr[ée]atures?\b|bestiaire|reconstitution|ré-invocation|^detourneDeLAuteur\b/i],
   ]
 
@@ -391,7 +392,7 @@ function rendu() {
   out += `- Attaques subies, refusées par toute famille hors du régime \`attaquesSubies\` (\`REGIMES_DE_SCENE\`), seules dans une feuille de scène à cible unique : ${Object.keys(OP_DEFS).filter(estNomDAttaquesSubies).map((n) => `\`${n}\``).join(', ')}.\n`
   out += `- Ops différées, refusées par toute famille hors du régime \`opsDifferees\` (feuille de scène, sort, consommable), programmées au premier niveau de leur feuille : ${Object.keys(OP_DEFS).filter(estNomDOpDifferee).map((n) => `\`${n}\``).join(', ')}.\n`
   out += `- Zones, refusées par toute famille hors du régime \`zones\` (sort, effet déclenché d'une source énumérée, \`REGIMES_DES_EFFETS_DECLENCHES\`) : ${Object.keys(OP_DEFS).filter(estNomDeZone).map((n) => `\`${n}\``).join(', ')}.\n`
-  out += `- Attaques gratuites, refusées par toute famille hors du régime \`attaquesGratuites\` (effet déclenché à \`onHit\` ou \`onCharged\`, passif de Psychologie) : ${Object.keys(OP_DEFS).filter(estNomDAttaqueGratuite).map((n) => `\`${n}\``).join(', ')}.\n`
+  out += `- Attaques gratuites, refusées par toute famille hors du régime \`attaquesGratuites\` (effet déclenché à ${DECLENCHEURS_D_ATTAQUE_GRATUITE.map((d) => `\`${d}\``).join(', ')}, passif de Psychologie) : ${Object.keys(OP_DEFS).filter(estNomDAttaqueGratuite).map((n) => `\`${n}\``).join(', ')}.\n`
   out += `- Ops internes au combat, admises par aucune famille d'auteur (\`marqueursDeCombat\`) : ${Object.keys(OP_DEFS).filter(estNomDeMarqueurDeCombat).map((n) => `\`${n}\``).join(', ')}.\n\n`
   out += `| Op | Champs | Résolution | Résolveurs | Donnée | Libellé |\n|---|---|---|---|---|---|\n`
   for (const r of [...opRows].sort((a, b) => parLibelle(a.name, b.name))) {

@@ -4,6 +4,7 @@ import { z } from 'zod';
 import { nommerChamps } from './meta';
 import { diceSpecSchema, palierSchema } from './valeurs';
 import { idDe } from './ref';
+import { chiffresDuTestSchema } from './sort';
 import { structureDuDomaine } from './interne/domaine';
 
 /** Le composant d'un Sort : son prix en sous de cuivre quand le NI est 0, la part du NI qu'il coûte au-delà en pistoles
@@ -19,14 +20,16 @@ export const composantSchema = structureDuDomaine(nommerChamps(z.strictObject({
 });
 
 /** Ce que le composant d'un Sort du Domaine a de propre : exigé pour lancer, son prix, le jet le plus haut dont il réduit
- *  l'Incantation Imparfaite. CRB 072 l.9-11, l.81 */
+ *  l'Incantation Imparfaite. LDB 49 l.5 ; CRB 072 l.9-11, l.81 */
 export const composantDuDomaineSchema = structureDuDomaine(nommerChamps(z.strictObject({
   requis: z.literal(true).optional(),
   prix: z.number().int().positive().optional(),
+  prixAuNi: z.literal(true).optional(),
   jetMax: z.number().int().min(1).max(100).optional(),
 }), {
   requis: { label: 'requis', hint: 'Sans composant, aucun Sort du Domaine ne se lance' },
   prix: { label: 'prix (sous de cuivre)', hint: 'Absent : le prix de la règle d’incantation' },
+  prixAuNi: { label: 'le NI en sous de cuivre', hint: 'Le composant coûte le NI du Sort, en sous de cuivre' },
   jetMax: { label: 'jet le plus haut qu’il réduit', hint: 'Au-delà de ce jet sur la table, le composant ne réduit pas l’Incantation Imparfaite' },
 }), { raison: 'le composant propre à un Domaine : seul le def des Domaines le compose', ticket: 7377 });
 
@@ -47,6 +50,18 @@ export const sansMalepierreSchema = structureDuDomaine(nommerChamps(z.strictObje
   dr: { label: 'DR sans malepierre' },
   accomplis: { label: 'profils accomplis', hint: 'Pour eux, la malepierre n’est pas une Influence corruptrice' },
 }), { raison: 'la malepierre des Skavens : seul le def des règles la compose', ticket: 7377 });
+
+/** Ce que fait la proximité d'une Influence corruptrice à un Test d'Incantation ou de Focalisation. LDB 46 l.89 ; VDM 02 l.157 ;
+ *  CRB 070 l.127-129 */
+export const influenceCorruptriceSchema = structureDuDomaine(nommerChamps(z.strictObject({
+  chiffres: chiffresDuTestSchema.optional(),
+  lanceurCompris: z.literal(true).optional(),
+  tableRelevee: z.literal(true).optional(),
+}), {
+  chiffres: { label: 'Chiffres du dé', hint: 'Ce que déclenche le dé du Test' },
+  lanceurCompris: { label: 'Le lanceur compris', hint: 'La Corruption que rayonne le lanceur compte pour lui' },
+  tableRelevee: { label: 'Table relevée', hint: 'La table mineure devient la majeure' },
+}), { raison: 'l’effet d’une Influence corruptrice sur l’incantation : seul le def des règles la compose', ticket: 7492 });
 
 /** Un palier (`palierSchema`) : `seuil` = DR dépensés sur UNE colonne. */
 export const rangeeDeSurincantationSchema = structureDuDomaine(nommerChamps(z.strictObject({

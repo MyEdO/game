@@ -1231,6 +1231,7 @@
           },
           "dr": 1,
           "drMax": 5,
+          "windRestricted": true,
           "source": {
             "book": "vents-de-la-magie",
             "page": 198
@@ -2210,6 +2211,302 @@
           }
         ]
       }
+    },
+    {
+      "id": "source-de-dhar",
+      "label": "Source de *Dhar*",
+      "kind": "site",
+      "source": {
+        "book": "ennemi-dans-l-ombre-compagnon",
+        "page": 78,
+        "note": "EDOC 13 l.213"
+      },
+      "testMods": [
+        {
+          "tests": [
+            "focalisation"
+          ],
+          "dr": 1,
+          "drMax": 3,
+          "scope": {
+            "focalisation": [
+              "dhar"
+            ]
+          },
+          "maison": "Le livre laisse le Bonus au MJ, de +1 à +3 DR selon la puissance de la source : la scène l’écrit, et la borne basse vaut à défaut.",
+          "source": {
+            "book": "ennemi-dans-l-ombre-compagnon",
+            "page": 78,
+            "note": "EDOC 13 l.215"
+          }
+        }
+      ],
+      "descRef": {
+        "book": "ennemi-dans-l-ombre-compagnon",
+        "ch": "13",
+        "parts": [
+          {
+            "kind": "blocs",
+            "sec": "sources-de-dhar",
+            "secOcc": 1,
+            "b0": 0,
+            "b1": 1,
+            "sum": "3c8f7a84a6b57f8f"
+          }
+        ]
+      }
+    },
+    {
+      "id": "vent-dominant",
+      "label": "Vent dominant",
+      "kind": "site",
+      "source": {
+        "book": "temple-of-spite",
+        "page": 63,
+        "note": "TOS 27 l.44"
+      },
+      "testMods": [],
+      "seulsSesVents": true,
+      "descRef": {
+        "book": "temple-of-spite",
+        "ch": "27",
+        "parts": [
+          {
+            "kind": "cellule",
+            "sec": "dark-magic-complications",
+            "secOcc": 2,
+            "row": "62–74",
+            "col": "Result",
+            "sum": "421b536245946e2b"
+          }
+        ]
+      }
+    },
+    {
+      "id": "eclat-de-malepierre",
+      "label": "Éclat de malepierre",
+      "kind": "site",
+      "source": {
+        "book": "temple-of-spite",
+        "page": 63,
+        "note": "TOS 27 l.46"
+      },
+      "testMods": [
+        {
+          "tests": [
+            "incantation",
+            "focalisation"
+          ],
+          "dr": 2,
+          "scope": {
+            "domains": [
+              "dhar"
+            ]
+          },
+          "source": {
+            "book": "temple-of-spite",
+            "page": 63,
+            "note": "TOS 27 l.46"
+          }
+        }
+      ],
+      "descRef": {
+        "book": "temple-of-spite",
+        "ch": "27",
+        "parts": [
+          {
+            "kind": "cellule",
+            "sec": "dark-magic-complications",
+            "secOcc": 2,
+            "row": "88–00",
+            "col": "Result",
+            "sum": "a9f5c72ae1bc6703"
+          }
+        ]
+      }
+    },
+    {
+      "id": "influence-de-tzeentch",
+      "label": "Influence maléfique de Tzeentch",
+      "kind": "site",
+      "source": {
+        "book": "ennemi-dans-l-ombre-compagnon",
+        "page": 79,
+        "note": "EDOC 13 l.250"
+      },
+      "chiffres": [
+        {
+          "quand": {
+            "valeur": 99
+          },
+          "ops": [
+            {
+              "op": "summon",
+              "creature": {
+                "id": "horreur-rose"
+              },
+              "count": 1,
+              "camp": "adverse"
+            }
+          ],
+          "imparfaite": "majeure"
+        },
+        {
+          "quand": {
+            "contient": 9
+          },
+          "ops": [
+            {
+              "op": "grantTalent",
+              "talent": {
+                "id": "empreint-de-magie"
+              },
+              "durationRounds": 1
+            }
+          ],
+          "imparfaite": "mineure"
+        }
+      ],
+      "descRef": {
+        "book": "ennemi-dans-l-ombre-compagnon",
+        "ch": "13",
+        "parts": [
+          {
+            "kind": "blocs",
+            "sec": "nouveau-talent",
+            "secOcc": 1,
+            "b0": 2,
+            "b1": 2,
+            "sum": "f61f2405a099c738"
+          }
+        ]
+      }
+    },
+    {
+      "id": "sanctuaire-elfique",
+      "label": "Sanctuaire elfique",
+      "kind": "nexus",
+      "source": {
+        "book": "guide-des-hauts-elfes",
+        "page": 98,
+        "note": "HEPG 44 l.195"
+      },
+      "descRef": {
+        "book": "guide-des-hauts-elfes",
+        "ch": "44",
+        "parts": [
+          {
+            "kind": "blocs",
+            "sec": "cults-and-temples",
+            "secOcc": 1,
+            "b0": 2,
+            "b1": 2,
+            "sum": "2a2891a9d30f1230"
+          }
+        ]
+      },
+      "testMods": [
+        {
+          "tests": [
+            "incantation"
+          ],
+          "dr": 1,
+          "drMax": 3,
+          "source": {
+            "book": "guide-des-hauts-elfes",
+            "page": 98,
+            "note": "HEPG 44 l.195"
+          }
+        }
+      ],
+      "acces": {
+        "kind": "has",
+        "who": "target",
+        "what": "effet",
+        "effet": "sanctuaire-ouvert"
+      },
+      "offres": [
+        {
+          "id": "ouvrir-le-sanctuaire",
+          "label": "Prier au sanctuaire",
+          "when": {
+            "kind": "all",
+            "of": [
+              {
+                "kind": "any",
+                "of": [
+                  {
+                    "kind": "race",
+                    "id": "haut-elfe"
+                  },
+                  {
+                    "kind": "race",
+                    "id": "elfe-sylvain"
+                  }
+                ]
+              },
+              {
+                "kind": "any",
+                "of": [
+                  {
+                    "kind": "talent",
+                    "id": "magie-mineure"
+                  },
+                  {
+                    "kind": "talent",
+                    "id": "magie-des-arcanes"
+                  },
+                  {
+                    "kind": "talent",
+                    "id": "haute-magie"
+                  }
+                ]
+              },
+              {
+                "kind": "not",
+                "of": {
+                  "kind": "effetDurable",
+                  "id": "sanctuaire-ouvert"
+                }
+              }
+            ]
+          },
+          "refus": {
+            "texte": "Seul un Sorcier, un Mage ou un Prêtre elfe s’ouvre la magie d’un sanctuaire, et il l’est déjà.",
+            "adapteDe": {
+              "book": "guide-des-hauts-elfes",
+              "page": 98,
+              "note": "HEPG 44 l.195"
+            }
+          },
+          "flow": {
+            "kind": "test",
+            "test": {
+              "skill": {
+                "id": "priere"
+              },
+              "difficulty": "intermediaire"
+            },
+            "reussite": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "ops": [
+                  {
+                    "op": "effetDurable",
+                    "effet": "sanctuaire-ouvert",
+                    "finDeScene": true
+                  }
+                ]
+              }
+            },
+            "echec": {
+              "kind": "sequence",
+              "etapes": []
+            }
+          }
+        }
+      ]
     }
   ],
   "tables": [

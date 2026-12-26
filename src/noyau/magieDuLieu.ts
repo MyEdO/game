@@ -5,6 +5,8 @@
  */
 import type { Jeu } from './etat';
 import type { MagicEnvironment } from '../engine/magicEnvironment';
+import type { Combatant } from '../engine/types';
+import { effetsAgissants } from '../engine/suspension';
 
 type EtatDuLieu = Pick<Jeu, 'scene' | 'interlude' | 'enSceneDepuis' | 'travelPlan' | 'travelRecap'>;
 
@@ -18,5 +20,21 @@ export function sceneDuLieu(etat: EtatDuLieu): Jeu['scene'] {
   return enScene && !etat.interlude ? etat.scene : null;
 }
 
-/** L'état magique du lieu de `etat`, vide hors de toute scène (`sceneDuLieu`). */
-export const magieDuLieu = (etat: EtatDuLieu): MagicEnvironment => sceneDuLieu(etat)?.magie ?? {};
+/**
+ * L'état magique du lieu de `etat`, vide hors de toute scène (`sceneDuLieu`). S'y ajoutent les phénomènes que l'op `phenomene` a posés ou
+ * neutralisés pour `lanceur`, ou pour tout le lieu sur l'un des présents.
+ */
+export function magieDuLieu(etat: EtatDuLieu & Pick<Jeu, 'battle' | 'party'>, lanceur: Combatant): MagicEnvironment {
+  const lieu = sceneDuLieu(etat)?.magie ?? {};
+  const presents = etat.battle?.combatants ?? etat.party;
+  const effets = [
+    ...effetsAgissants(lanceur).filter((e) => !e.phenomene?.auLieu),
+    ...presents.flatMap((c) => effetsAgissants(c).filter((e) => e.phenomene?.auLieu)),
+  ].flatMap((e) => e.phenomene ?? []);
+  if (!effets.length) return lieu;
+  return {
+    ...lieu,
+    poses: effets.flatMap(({ pose }) => pose ?? []),
+    neutralises: effets.flatMap(({ neutralise }) => neutralise ?? []),
+  };
+}

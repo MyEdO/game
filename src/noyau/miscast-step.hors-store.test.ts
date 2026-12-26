@@ -304,7 +304,7 @@ describe('Imparfaite/Colère — le tirage en étape à table (#942 L6)', () => 
     hero.resilience = 0;
     banc.setState({ journal: [] });
     setDesFixes(true);
-    applyMiscast(banc.getState, banc.setState, hero, 'mineure', { sorceryCorruption: true });
+    applyMiscast(banc.getState, banc.setState, hero, 'mineure', { corruptionParTirage: 1 });
     poser(stepAt(0).id, 96);
     suivant();
     poser(steps().find((s) => s.id.endsWith('-majeure'))!.id, 26); // « Feu de l'âme »
@@ -465,7 +465,7 @@ describe('Imparfaite/Colère — le tirage en étape à table (#942 L6)', () => 
   });
 
   it('SONDE A bis — les Points de Sorcellerie tombent UN PAR UN : le Test de seuil s’ouvre AU gain qui franchit', () => {
-    // LDB 19 l.70 : le Test `corrompu` se joue à chaque gain — `sorceryCorruption` appelle
+    // LDB 19 l.70 : le Test `corrompu` se joue à chaque gain — `corruptionParTirage` appelle
     // `gainCorruption(…, 1)` N fois.
     const seuilDe = (c: Combatant) => bonus(effectiveChar(c, 'force-mentale')) + bonus(effectiveChar(c, 'endurance'));
 
@@ -474,7 +474,7 @@ describe('Imparfaite/Colère — le tirage en étape à table (#942 L6)', () => 
     loin.resilience = 0;
     loin.corruption = 0;
     setDesFixes(true);
-    applyMiscast(banc.getState, banc.setState, loin, 'mineure', { sorceryCorruption: true });
+    applyMiscast(banc.getState, banc.setState, loin, 'mineure', { corruptionParTirage: 1 });
     poser(stepAt(0).id, 96); // Chaos en cascade → une relance : 2 jets, donc 2 Points
     suivant();
     expect(loin.corruption, 'le 1ᵉʳ jet n’a pas versé SON Point à SON étape').toBe(1);
@@ -498,7 +498,7 @@ describe('Imparfaite/Colère — le tirage en étape à table (#942 L6)', () => 
     inline.resilience = 0;
     inline.corruption = 0;
     seedBattleRng(graine);
-    applyMiscast(banc.getState, banc.setState, inline, 'mineure', { sorceryCorruption: true });
+    applyMiscast(banc.getState, banc.setState, inline, 'mineure', { corruptionParTirage: 1 });
     const jets = joueEnRetenant().des.length;
     expect(jets, 'la relance n’a pas reçu SON étape').toBeGreaterThan(1);
     expect(inline.corruption, 'un Point par JET (LDB 49 l.5)').toBe(jets);
@@ -512,7 +512,7 @@ describe('Imparfaite/Colère — le tirage en étape à table (#942 L6)', () => 
     bord.resilience = 0;
     bord.corruption = seuilDe(bord);
     expect(corruptionThresholdExceeded(bord), 'fixture déjà au-delà du seuil').toBe(false);
-    applyMiscast(banc.getState, banc.setState, bord, 'mineure', { sorceryCorruption: true });
+    applyMiscast(banc.getState, banc.setState, bord, 'mineure', { corruptionParTirage: 1 });
     poser(stepAt(0).id, 96);
     suivant();
     expect(bord.corruption).toBe(seuilDe(bord) + 1);
@@ -544,7 +544,7 @@ describe('Imparfaite/Colère — le tirage en étape à table (#942 L6)', () => 
       hero.corruption = 0;
       hero.resilience = 0; // « Je te renie ! » n'ouvre pas de modale de choix pendant la sonde
       setDesFixes(true);
-      applyMiscast(banc.getState, banc.setState, hero, 'mineure', { sorceryCorruption: true });
+      applyMiscast(banc.getState, banc.setState, hero, 'mineure', { corruptionParTirage: 1 });
       poser(stepAt(0).id, 96); // Chaos en cascade → relance
       suivant();
       poser(steps().find((s) => s.id.endsWith('-majeure'))!.id, 26); // ligne terminale
@@ -569,7 +569,7 @@ describe('Imparfaite/Colère — le tirage en étape à table (#942 L6)', () => 
       const etapesSans = joueEnRetenant().des.length;
       const avec = mageSolo(); avec.corruption = 0; avec.resilience = 0;
       seedBattleRng(seed);
-      applyMiscast(banc.getState, banc.setState, avec, 'mineure', { sorceryCorruption: true });
+      applyMiscast(banc.getState, banc.setState, avec, 'mineure', { corruptionParTirage: 1 });
       const etapes = joueEnRetenant().des.length;
       expect(etapes, `graine ${seed} : la Sorcellerie a changé le nombre de jets`).toBe(etapesSans);
       expect((avec.corruption ?? 0) - (sans.corruption ?? 0), `graine ${seed} : ${etapes} étape(s) de Tableau`).toBe(etapes);

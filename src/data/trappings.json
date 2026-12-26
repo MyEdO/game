@@ -11619,6 +11619,48 @@
     ]
   },
   {
+    "id": "pierres-gravees-des-runes-des-cadai",
+    "type": "trappings",
+    "label": "Pierres gravées des runes des Cadai",
+    "accord": "feminin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "outils-et-necessaires"
+    },
+    "enc": 0,
+    "availability": "limitee",
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "40",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "runes-of-the-cadai",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "0f76f818cd3276df"
+        }
+      ]
+    },
+    "price": {
+      "gold": 2,
+      "silver": 0,
+      "brass": 0
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 84,
+      "note": "HEPG 40 l.5-15"
+    },
+    "maison": "Encombrement, prix et Disponibilité posés sur ceux du nécessaire d’écriture que ces pierres remplacent. Valeurs révisables."
+  },
+  {
     "id": "necessaire-de-deguisement",
     "type": "trappings",
     "label": "Nécessaire de déguisement",
@@ -45388,7 +45430,111 @@
           "sum": "b4fd3cbf74eab6a2"
         }
       ]
-    }
+    },
+    "consumable": {
+      "kind": "test",
+      "test": {
+        "skill": {
+          "id": "priere"
+        },
+        "difficulty": "intermediaire",
+        "label": "Éclat de pierre gardienne"
+      },
+      "reussite": {
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "ops": [
+            {
+              "op": "narrative",
+              "text": "A bearer of a wayshard may use it to aid in Yenlui meditation (page 46) and may make a **Challenging (+0) Pray** Test in order to sense the direction of the nearest waystone."
+            }
+          ]
+        }
+      },
+      "echec": {
+        "kind": "sequence",
+        "etapes": []
+      }
+    },
+    "reutilisable": true
+  },
+  {
+    "id": "mineraux-rares",
+    "type": "trappings",
+    "label": "Minéraux rares",
+    "accord": "masculinPluriel",
+    "categorie": "trapping",
+    "subType": {
+      "id": "possessions-diverses"
+    },
+    "enc": 0,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": null,
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 103,
+      "note": "HEPG 45 l.169"
+    },
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "45",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "sacrifice-1-item",
+          "secOcc": 2,
+          "b0": 0,
+          "b1": 0,
+          "sum": "ae9f1dab580bf382"
+        }
+      ]
+    },
+    "ingredientDArtefact": 2,
+    "maison": "Encombrement et prix que le livre n’imprime pas (HEPG 45 l.169) : nul, hors commerce ; une unité sert une séance d’artefact. Valeur maison révisable."
+  },
+  {
+    "id": "minerai-d-ithilmar",
+    "type": "trappings",
+    "label": "Minerai d’ithilmar",
+    "accord": "masculin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "possessions-diverses"
+    },
+    "enc": 0,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": null,
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 103,
+      "note": "HEPG 45 l.175"
+    },
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "45",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "sacrifice-1-item",
+          "secOcc": 2,
+          "b0": 3,
+          "b1": 3,
+          "sum": "8d2e196cf754c935"
+        }
+      ]
+    },
+    "maison": "Encombrement et prix que le livre n’imprime pas (HEPG 45 l.41, l.175) : nul, hors commerce. Valeur maison révisable."
   },
   {
     "id": "bidon-d-eau-pressurise",

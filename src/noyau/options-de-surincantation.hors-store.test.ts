@@ -64,7 +64,7 @@ const CHANGEANT = sort('changeant', [{ options: [
 ] }], { duration: { kind: 'rounds', value: 3 }, effects: ops('target', etat('aveugle')) });
 const DUREE = sort('duree', CHANGEANT.surincantation!, { duration: { kind: 'rounds', value: 3 }, effects: ops('target', { op: 'charMod', characteristic: 'force', mod: -10 }) });
 const PROJECTILE = sort('projectile', [{ options: [option('degats', 2, { sort: { damage: 9 } })] }], { missile: true, damage: 1, effects: { kind: 'sequence', etapes: [] } });
-const EN_ZONE = sort('en-zone', [{ options: [option('nuee', 1, { remplace: true, effects: ops('caster', ZONE) })] }],
+const EN_ZONE = sort('en-zone', [{ options: [option('nuee', 1, { effects: ops('caster', ZONE) })] }],
   { domainId: { id: 'feu' }, duration: { kind: 'rounds', value: 3 }, effects: ops('target', etat('aveugle')) });
 const CHER = sort('cher', [{ options: [option('hors', 9, { effects: ops('target', etat('aveugle')) })] }], { cn: 7 });
 /** Une option dont le lanceur jette le Test. HEPG 42 l.35 */

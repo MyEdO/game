@@ -73,7 +73,7 @@ function lancer(banc: Banc, sort: string, drDOption = 0, effet?: string): void {
   if (drDOption) jeu().jetRegler('incantation', 'surincantationOption', drDOption);
   jeu().jetValider('incantation');
   const suite = jeu().pendingCascade;
-  if (suite?.participants[suite.cursor].kind === 'dureeDuSort') { // VDM 05 l.302
+  if (suite?.participants[suite.cursor].kind === 'deDuSort') { // VDM 05 l.302
     avanceEtapeCascade(jeu);
     jeu().jetValider('incantation');
   }
