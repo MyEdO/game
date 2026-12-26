@@ -10,7 +10,7 @@ import { itemFromTrappingById, recomputeLoadout } from '../engine/items';
 import { castBlockedBy } from '../engine/magic';
 import { applyOps } from '../engine/ops';
 import { fearSourceFor, psychImmuneToFrom } from '../engine/psychology';
-import { rachatsPortes } from '../engine/rachat';
+import { gestesDesEffets } from '../engine/gesteOffert';
 import { trancherParLaTaille } from '../engine/size';
 import { effectiveTalents } from '../engine/talentsPossedes';
 import { tableTotale } from '../lib/tableTotale';
@@ -161,11 +161,11 @@ describe('Pierre Assoiffée (l.964-972)', () => {
   it('la Résistance ratée retient l’Hémorragique, qu’un Test de Force libère', () => {
     const banc = saigner(96);
     expect(verrou(lu(banc, 'h'))).toMatchObject({ motif: 'etatVerrouille' });
-    const [rachat] = rachatsPortes(lu(banc, 'h'));
-    banc.actions.seRemettre('h', rachat.id as never);
+    const [offert] = gestesDesEffets(lu(banc, 'h'));
+    banc.actions.jouerLeGesteOffert('h', offert.id as never);
     poserBattleRng(deDeLaPartie(deFixe(1)));
     draineEtapes(banc.getState, 200, () => 1);
-    expect([verrou(lu(banc, 'h')), rachatsPortes(lu(banc, 'h'))]).toEqual([undefined, []]);
+    expect([verrou(lu(banc, 'h')), gestesDesEffets(lu(banc, 'h'))]).toEqual([undefined, []]);
   });
   it('réussie, l’État se soigne comme un autre', () => expect(verrou(lu(saigner(1), 'h'))).toBeUndefined());
   it('le sang versé coûte une Blessure et protège à 9+ pendant 1d10 Rounds', () => {

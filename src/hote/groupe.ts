@@ -14,6 +14,7 @@ import {
   catalogueDu,
   coeurDeLaPartie,
   compagnieParId,
+  contratDeLEngage,
   effectifDeLaCompagnie,
   entreeDe,
   ficheDuCombattant,
@@ -31,6 +32,7 @@ import {
   toBrass,
   type BuiltinCampaign,
   type Catalogue,
+  type Combatant,
   type Jeu as Partie,
   humanizeRefus,
   fromBrass,
@@ -149,14 +151,23 @@ export const carte = (id: string, h: { nom: string; espece: string | null; carri
   type: 'entite', id, ton: 'neutre', nom: h.nom, elements: [ligne('fiche', [h.espece, h.carriere].filter((x) => x !== null).join(t('ecran.separateur'))), ...elements],
 });
 
-/** Ce que le candidat `c` montre au survol : son espèce et sa carrière, ses Blessures et ses armes avec la valeur de leur
+/** Ce que coûte `h` : sa semaine et, à son engagement, si une prime s'y ajoute, son avance d'abord. */
+export function coutDuContrat(h: Combatant, cat: Catalogue): string {
+  const { semaine, prime, avance } = contratDeLEngage(h, cat);
+  const parSemaine = t('ecran.fondation.parSemaine', { gages: formatMoney(semaine) });
+  return prime ? t('ecran.fondation.avance', { avance: formatMoney(avance), parSemaine }) : parSemaine;
+}
+
+/** Ce que le candidat `c` montre au survol : son espèce et sa carrière, ce qu'il coûte (`coutDuContrat`), ses Blessures et ses armes avec la valeur de leur
  *  Test, son profil et ses Talents (`ficheDuCombattant`). */
 export function apercuDuCandidat(c: ReturnType<typeof candidatsOfferts>[number], etat: Parameters<typeof placeDuHeros>[0], cat: Catalogue): Apercu {
-  const f = garanti(ficheDuCombattant(garanti(placeDuHeros(etat, c.id), c.id, 'place du candidat').heros, () => undefined, cat), c.id, 'fiche du candidat');
+  const { heros } = garanti(placeDuHeros(etat, c.id), c.id, 'place du candidat');
+  const f = garanti(ficheDuCombattant(heros, () => undefined, cat), c.id, 'fiche du candidat');
   const suite = (parts: readonly string[]) => parts.join(t('ecran.separateur'));
   return {
     nom: c.nom, nature: suite([c.espece, c.carriere].filter((x) => x !== null)),
     faits: suite([`${t('ecran.jauge.blessures')} ${f.blessures[1]}`, ...f.armes.map((a) => `${a.libelle} ${a.valeur}`)]),
+    lignes: [{ nom: t('ecran.groupe.engager'), valeur: coutDuContrat(heros, cat) }],
     texte: [suite(f.caracteristiques.map((x) => `${x.abrege} ${x.valeur}`)), suite(f.talents.map((x) => x.libelle))].filter(Boolean).join('\n\n'),
   };
 }

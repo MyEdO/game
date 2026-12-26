@@ -29,13 +29,13 @@ export type LectureDeCarac = (k: CharKey) => number;
 /** Le RÉFÉRENT d'une formule : ses Caractéristiques (`charOf`), leurs Bonus (`bonusOf`) et, pour un combattant,
  *  ses Blessures maximales (`blessuresMax`), ceux qu'il a mis hors de combat (`misHorsDeCombat`), son barème de
  *  récompense (`bareme`), sa Corruption (`corruption`), ses mutations (`mutations`), ses doses du jour (`dosesDuJour`), ses PA portés (`paPortes`) et ceux de son bouclier (`paDuBouclier`), son Mouvement (`mouvement`),
- *  ses crans de Taille sous une autre (`cransSousLaTaille`), le niveau de ses Talents (`niveauDuTalent`), son Standing (`standing`) ; pour le navire de campagne, sa Taille (`tailleDuNavire`) et
+ *  ses crans de Taille sous une autre (`cransSousLaTaille`), le niveau de ses Talents (`niveauDuTalent`), son Standing (`standing`), ses pions d'un État (`condition`) ; pour le navire de campagne, sa Taille (`tailleDuNavire`) et
  *  la valeur de sa cargaison (`valeurCargaison`), ou, au groupe aussi, celle de ses seuls lots illicites ; pour une op, les Dégâts du coup
  *  qui la cause (`degatsDuCoup`). `cible` est le référent de la cible de l'op (`surLaCible`). */
 export interface Referent {
   carac: LectureDeCarac; bonusDe: LectureDeCarac; blessuresMax?: () => number; misHorsDeCombat?: (victime: string | undefined) => number;
   bareme?: (t: TermeDeBareme) => number; tailleDuNavire?: () => number; valeurCargaison?: (lots: true | 'illicite') => number; corruption?: () => number; mutations?: () => number; dosesDuJour?: (objet: string) => number; paPortes?: () => number; paDuBouclier?: () => number; mouvement?: () => number;
-  cransSousLaTaille?: (taille: SizeCategory) => number; niveauDuTalent?: (id: string) => number; standing?: () => number;
+  cransSousLaTaille?: (taille: SizeCategory) => number; niveauDuTalent?: (id: string) => number; standing?: () => number; condition?: (etat: string) => number;
   degatsDuCoup?: () => number;
   cible?: Referent;
 }
@@ -62,6 +62,7 @@ export const caracDuCombattant = (ref: Combatant, cat: Catalogue = catalogueDuPr
   cransSousLaTaille: (taille) => Math.max(0, sizeGap(taille, ref.size, cat)),
   niveauDuTalent: (id) => niveauDuTalent(ref, id, cat),
   standing: () => actorStatus(ref, cat).standing,
+  condition: (etat) => ref.conditions.find((x) => x.id === etat)?.value ?? 0,
 });
 
 /** Le référent du lanceur `ref`, la cible de l'op `cible` lisible par `surLaCible`. #6215 */
@@ -109,6 +110,7 @@ export function evaluer<J>(
   if ('niveauDuTalent' in f) return ref.niveauDuTalent?.(f.niveauDuTalent.id) ?? 0;
   if ('tailleDuLieu' in f || 'mise' in f) return 0;
   if ('standing' in f) return ref.standing?.() ?? 0;
+  if ('condition' in f) return ref.condition?.(f.condition) ?? 0;
   if ('surLaCible' in f) return evaluer((f as { surLaCible: FormuleDe<J> }).surLaCible, ref.cible ?? cibleNonLiee(), jet, indice, stacks, gap, woundsDealt, cat);
   if ('rule' in f) { const v = regleActive(f.rule, cat); return typeof v === 'number' && Number.isFinite(v) ? v : 0; }
   if ('minimum' in f) return Math.max(f.minimum, sous(f.of));
@@ -245,7 +247,8 @@ export function slBonus(drs: DrsDuCtx, p?: PerSL): number {
   if (sl == null || !Number.isFinite(sl)) return 0; // DR absent OU non fini → 0 (jamais de NaN propagé)
   const magnitude = p.onFailure ? Math.max(0, -sl) : Math.max(0, sl);
   const compte = p.apresLePremier ? Math.max(0, magnitude - 1) : magnitude; // CRB 024 l.26-27 ; CRB 042 l.105
-  return Math.floor(compte / Math.max(1, p.every)) * p.amount;
+  const ajout = Math.floor(compte / Math.max(1, p.every)) * p.amount;
+  return p.max === undefined ? ajout : Math.min(p.max, ajout); // VDM 08 l.374 ; VDM 10 l.398
 }
 
 /** La quantité que `q` ajoute au DR qu'elle lit dans `drs`, sa formule lue contre `ref` ; 0 sans elle. LDB 47 l.17, l.479, l.519 ; VDM 06 l.427 */

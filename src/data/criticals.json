@@ -11054,7 +11054,7 @@
     "type": "criticals",
     "jeu": "crb",
     "localisation": "tete",
-    "label": "HEAD CRITICAL WOUNDS",
+    "label": "Critiques — Tête (5e édition)",
     "source": {
       "book": "core-rulebook-5e",
       "page": 173,
@@ -11069,7 +11069,7 @@
         "id": "crb-tete-01",
         "min": null,
         "max": 3,
-        "label": "Dramatic Injury",
+        "label": "Blessure spectaculaire",
         "ops": [
           {
             "op": "condition",
@@ -11112,7 +11112,7 @@
         "id": "crb-tete-04",
         "min": 4,
         "max": 9,
-        "label": "Ear Bash",
+        "label": "Frappe à l'oreille",
         "ops": [
           {
             "op": "condition",
@@ -11152,7 +11152,7 @@
         "id": "crb-tete-10",
         "min": 10,
         "max": 12,
-        "label": "Poked Eye",
+        "label": "Coup à l'œil",
         "ops": [
           {
             "op": "condition",
@@ -11192,7 +11192,7 @@
         "id": "crb-tete-13",
         "min": 13,
         "max": 17,
-        "label": "Minor Cut",
+        "label": "Coupure mineure",
         "ops": [
           {
             "op": "condition",
@@ -11232,7 +11232,7 @@
         "id": "crb-tete-18",
         "min": 18,
         "max": 20,
-        "label": "Rattling Blow",
+        "label": "Coup percutant",
         "ops": [
           {
             "op": "condition",
@@ -11272,7 +11272,7 @@
         "id": "crb-tete-21",
         "min": 21,
         "max": 25,
-        "label": "Black Eye",
+        "label": "Œil au beurre noir",
         "ops": [
           {
             "op": "condition",
@@ -11312,7 +11312,7 @@
         "id": "crb-tete-26",
         "min": 26,
         "max": 30,
-        "label": "Sliced Ear",
+        "label": "Oreille tranchée",
         "ops": [
           {
             "op": "condition",
@@ -11359,7 +11359,7 @@
         "id": "crb-tete-31",
         "min": 31,
         "max": 35,
-        "label": "Struck Forehead",
+        "label": "En plein front",
         "ops": [
           {
             "op": "condition",
@@ -11416,7 +11416,7 @@
         "id": "crb-tete-36",
         "min": 36,
         "max": 40,
-        "label": "Fractured Jaw",
+        "label": "Mâchoire fracturée",
         "ops": [
           {
             "op": "condition",
@@ -11459,7 +11459,7 @@
         "id": "crb-tete-41",
         "min": 41,
         "max": 45,
-        "label": "Broken Nose",
+        "label": "Nez cassé",
         "ops": [
           {
             "op": "condition",
@@ -11528,7 +11528,7 @@
         "id": "crb-tete-46",
         "min": 46,
         "max": 50,
-        "label": "Major Eye Wound",
+        "label": "Blessure majeure à l'œil",
         "ops": [
           {
             "op": "condition",
@@ -11578,7 +11578,7 @@
         "id": "crb-tete-51",
         "min": 51,
         "max": 55,
-        "label": "Broken Jaw",
+        "label": "Mâchoire cassée",
         "ops": [
           {
             "op": "condition",
@@ -11621,7 +11621,7 @@
         "id": "crb-tete-56",
         "min": 56,
         "max": 60,
-        "label": "Major Ear Wound",
+        "label": "Blessure majeure à l'oreille",
         "ops": [
           {
             "op": "condition",
@@ -11671,7 +11671,7 @@
         "id": "crb-tete-61",
         "min": 61,
         "max": 65,
-        "label": "Concussive Blow",
+        "label": "Commotion cérébrale",
         "ops": [
           {
             "op": "condition",
@@ -11741,7 +11741,7 @@
         "id": "crb-tete-66",
         "min": 66,
         "max": 75,
-        "label": "Smashed Teeth",
+        "label": "Dents brisées",
         "ops": [
           {
             "op": "condition",
@@ -11887,7 +11887,7 @@
         "id": "crb-tete-76",
         "min": 76,
         "max": 80,
-        "label": "Mangled Ear",
+        "label": "Oreille mutilée",
         "ops": [
           {
             "op": "condition",
@@ -12034,7 +12034,7 @@
         "id": "crb-tete-81",
         "min": 81,
         "max": 85,
-        "label": "Devastated Eye",
+        "label": "Œil crevé",
         "ops": [
           {
             "op": "condition",
@@ -12181,7 +12181,7 @@
         "id": "crb-tete-86",
         "min": 86,
         "max": 94,
-        "label": "Disfiguring Blow",
+        "label": "Coup défigurant",
         "ops": [
           {
             "op": "condition",
@@ -12329,7 +12329,7 @@
         "id": "crb-tete-95",
         "min": 95,
         "max": 99,
-        "label": "Mangled Jaw",
+        "label": "Mâchoire mutilée",
         "ops": [
           {
             "op": "condition",
@@ -12486,7 +12486,7 @@
         "id": "crb-tete-100",
         "min": 100,
         "max": null,
-        "label": "Shattered Skull",
+        "label": "Crâne fracassé",
         "lethal": true,
         "descRef": {
           "book": "core-rulebook-5e",
@@ -12515,7 +12515,7 @@
     "type": "criticals",
     "jeu": "crb",
     "localisation": "bras",
-    "label": "ARM CRITICAL WOUNDS",
+    "label": "Critiques — Bras (5e édition)",
     "source": {
       "book": "core-rulebook-5e",
       "page": 174,
@@ -12530,7 +12530,7 @@
         "id": "crb-bras-01",
         "min": null,
         "max": 10,
-        "label": "Jolted Wrist",
+        "label": "Poignet secoué",
         "ops": [
           {
             "op": "disarm"
@@ -12560,7 +12560,7 @@
         "id": "crb-bras-11",
         "min": 11,
         "max": 20,
-        "label": "Jarred Arm",
+        "label": "Choc au bras",
         "ops": [
           {
             "op": "disarm"
@@ -12616,7 +12616,7 @@
         "id": "crb-bras-21",
         "min": 21,
         "max": 25,
-        "label": "Minor Cut",
+        "label": "Coupure mineure",
         "ops": [
           {
             "op": "condition",
@@ -12657,7 +12657,7 @@
         "id": "crb-bras-26",
         "min": 26,
         "max": 30,
-        "label": "Bleeding Hand",
+        "label": "Main ensanglantée",
         "ops": [
           {
             "op": "condition",
@@ -12702,7 +12702,7 @@
         "id": "crb-bras-31",
         "min": 31,
         "max": 45,
-        "label": "Sprain",
+        "label": "Torsion",
         "traumas": [
           "dechirure-autre-mineure"
         ],
@@ -12738,7 +12738,7 @@
         "id": "crb-bras-46",
         "min": 46,
         "max": 50,
-        "label": "Torn Muscles",
+        "label": "Déchirure musculaire",
         "ops": [
           {
             "op": "condition",
@@ -12781,7 +12781,7 @@
         "id": "crb-bras-51",
         "min": 51,
         "max": 55,
-        "label": "Wrenched Arm",
+        "label": "Clef de bras",
         "ops": [
           {
             "op": "disarm"
@@ -12828,7 +12828,7 @@
         "id": "crb-bras-56",
         "min": 56,
         "max": 60,
-        "label": "Gaping Wound",
+        "label": "Blessure béante",
         "ops": [
           {
             "op": "condition",
@@ -12847,7 +12847,7 @@
         "escalation": {
           "bleedOnReinjury": {
             "amount": 1,
-            "label": "Gaping Wound",
+            "label": "Blessure béante",
             "sur": "blessures"
           }
         },
@@ -12876,7 +12876,7 @@
         "id": "crb-bras-61",
         "min": 61,
         "max": 65,
-        "label": "Ruptured Ligament",
+        "label": "Ligament rompu",
         "ops": [
           {
             "op": "disarm"
@@ -12915,7 +12915,7 @@
         "id": "crb-bras-66",
         "min": 66,
         "max": 80,
-        "label": "Clean Break",
+        "label": "Cassure nette",
         "ops": [
           {
             "op": "disarm"
@@ -12983,7 +12983,7 @@
         "id": "crb-bras-81",
         "min": 81,
         "max": 85,
-        "label": "Deep Cut",
+        "label": "Coupure profonde",
         "ops": [
           {
             "op": "condition",
@@ -13033,7 +13033,7 @@
         "id": "crb-bras-86",
         "min": 86,
         "max": 90,
-        "label": "Crushed Elbow",
+        "label": "Coude fracassé",
         "ops": [
           {
             "op": "disarm"
@@ -13072,7 +13072,7 @@
         "id": "crb-bras-91",
         "min": 91,
         "max": 95,
-        "label": "Damaged Artery",
+        "label": "Artère endommagée",
         "ops": [
           {
             "op": "condition",
@@ -13112,10 +13112,10 @@
         "id": "crb-bras-96",
         "min": 96,
         "max": 109,
-        "label": "Dislocated Shoulder",
+        "label": "Épaule luxée",
         "escalation": {
           "medicalAidGate": {
-            "label": "Dislocated Shoulder",
+            "label": "Épaule luxée",
             "disable": [
               {
                 "op": "maxWeaponHands",
@@ -13168,7 +13168,7 @@
         "id": "crb-bras-110",
         "min": 110,
         "max": 115,
-        "label": "Severed Finger",
+        "label": "Doigt sectionné",
         "ops": [
           {
             "op": "condition",
@@ -13308,7 +13308,7 @@
         "id": "crb-bras-116",
         "min": 116,
         "max": 120,
-        "label": "Cleft Hand",
+        "label": "Main ouverte",
         "ops": [
           {
             "op": "condition",
@@ -13541,7 +13541,7 @@
         "id": "crb-bras-121",
         "min": 121,
         "max": 125,
-        "label": "Mauled Bicep",
+        "label": "Biceps déchiqueté",
         "ops": [
           {
             "op": "disarm"
@@ -13594,7 +13594,7 @@
         "id": "crb-bras-126",
         "min": 126,
         "max": 130,
-        "label": "Mangled Hand",
+        "label": "Main mutilée",
         "ops": [
           {
             "op": "condition",
@@ -13735,7 +13735,7 @@
         "id": "crb-bras-131",
         "min": 131,
         "max": 135,
-        "label": "Sliced Tendons",
+        "label": "Tendons coupés",
         "ops": [
           {
             "op": "condition",
@@ -13883,7 +13883,7 @@
         "id": "crb-bras-136",
         "min": 136,
         "max": null,
-        "label": "Brutal Dismemberment",
+        "label": "Démembrement brutal",
         "lethal": true,
         "descRef": {
           "book": "core-rulebook-5e",
@@ -13910,7 +13910,7 @@
   {
     "id": "criticals-crb-corps",
     "type": "criticals",
-    "label": "BODY CRITICAL WOUNDS",
+    "label": "Critiques — Corps (5e édition)",
     "source": {
       "book": "core-rulebook-5e",
       "page": 175,
@@ -13927,7 +13927,7 @@
         "id": "crb-corps-01",
         "min": null,
         "max": 10,
-        "label": "Winded",
+        "label": "Souffle coupé",
         "ops": [
           {
             "op": "suffocate",
@@ -13958,7 +13958,7 @@
         "id": "crb-corps-11",
         "min": 11,
         "max": 15,
-        "label": "Gut Blow",
+        "label": "Coup au ventre",
         "ops": [
           {
             "op": "wounds",
@@ -14028,7 +14028,7 @@
         "id": "crb-corps-16",
         "min": 16,
         "max": 25,
-        "label": "Flesh Wound",
+        "label": "Blessure superficielle",
         "ops": [
           {
             "op": "wounds",
@@ -14068,7 +14068,7 @@
         "id": "crb-corps-26",
         "min": 26,
         "max": 30,
-        "label": "Low Blow!",
+        "label": "Coup bas",
         "modeDeTouche": "coupBas",
         "ops": [
           {
@@ -14109,7 +14109,7 @@
         "id": "crb-corps-31",
         "min": 31,
         "max": 35,
-        "label": "Twisted Back",
+        "label": "Torsion du dos",
         "ops": [
           {
             "op": "wounds",
@@ -14145,7 +14145,7 @@
         "id": "crb-corps-36",
         "min": 36,
         "max": 50,
-        "label": "Bruised Ribs",
+        "label": "Bleus aux côtes",
         "ops": [
           {
             "op": "charDRBonus",
@@ -14191,7 +14191,7 @@
         "id": "crb-corps-51",
         "min": 51,
         "max": 55,
-        "label": "Wrenched Collar Bone",
+        "label": "Clavicule tordue",
         "ops": [
           {
             "op": "disarm"
@@ -14240,7 +14240,7 @@
         "id": "crb-corps-56",
         "min": 56,
         "max": 60,
-        "label": "Ragged Wound",
+        "label": "Chairs déchirées",
         "ops": [
           {
             "op": "wounds",
@@ -14280,7 +14280,7 @@
         "id": "crb-corps-61",
         "min": 61,
         "max": 65,
-        "label": "Cracked Ribs",
+        "label": "Côtes fracturées",
         "ops": [
           {
             "op": "wounds",
@@ -14323,7 +14323,7 @@
         "id": "crb-corps-66",
         "min": 66,
         "max": 70,
-        "label": "Gaping Wound",
+        "label": "Blessure béante",
         "ops": [
           {
             "op": "wounds",
@@ -14342,7 +14342,7 @@
         "escalation": {
           "bleedOnReinjury": {
             "amount": 1,
-            "label": "Gaping Wound",
+            "label": "Blessure béante",
             "sur": "blessures"
           }
         },
@@ -14371,7 +14371,7 @@
         "id": "crb-corps-71",
         "min": 71,
         "max": 75,
-        "label": "Painful Cut",
+        "label": "Entaille douloureuse",
         "ops": [
           {
             "op": "wounds",
@@ -14456,7 +14456,7 @@
         "id": "crb-corps-76",
         "min": 76,
         "max": 80,
-        "label": "Pulled Back",
+        "label": "Dos froissé",
         "ops": [
           {
             "op": "wounds",
@@ -14499,7 +14499,7 @@
         "id": "crb-corps-81",
         "min": 81,
         "max": 85,
-        "label": "Arterial Damage",
+        "label": "Dégâts artériels",
         "ops": [
           {
             "op": "wounds",
@@ -14518,7 +14518,7 @@
         "escalation": {
           "bleedOnReinjury": {
             "amount": 2,
-            "label": "Arterial Damage",
+            "label": "Dégâts artériels",
             "sur": "degats"
           }
         },
@@ -14547,7 +14547,7 @@
         "id": "crb-corps-86",
         "min": 86,
         "max": 90,
-        "label": "Gut Wound",
+        "label": "Blessure au ventre",
         "ops": [
           {
             "op": "wounds",
@@ -14593,7 +14593,7 @@
         "id": "crb-corps-91",
         "min": 91,
         "max": 95,
-        "label": "Fractured Hip",
+        "label": "Hanche fracturée",
         "ops": [
           {
             "op": "wounds",
@@ -14665,7 +14665,7 @@
         "id": "crb-corps-96",
         "min": 96,
         "max": 100,
-        "label": "Major Chest Wound",
+        "label": "Blessure majeure au torse",
         "ops": [
           {
             "op": "wounds",
@@ -14684,7 +14684,7 @@
         "escalation": {
           "bleedOnReinjury": {
             "amount": 2,
-            "label": "Major Chest Wound",
+            "label": "Blessure majeure au torse",
             "sur": "blessures"
           }
         },
@@ -14712,7 +14712,7 @@
         "id": "crb-corps-101",
         "min": 101,
         "max": 105,
-        "label": "Smashed Rib Cage",
+        "label": "Cage thoracique perforée",
         "ops": [
           {
             "op": "wounds",
@@ -14764,7 +14764,7 @@
         "id": "crb-corps-106",
         "min": 106,
         "max": 110,
-        "label": "Spinal Cord Damage",
+        "label": "Moelle épinière touchée",
         "ops": [
           {
             "op": "wounds",
@@ -14910,7 +14910,7 @@
         "id": "crb-corps-111",
         "min": 111,
         "max": 115,
-        "label": "Internal Bleeding",
+        "label": "Hémorragie interne",
         "ops": [
           {
             "op": "wounds",
@@ -14958,7 +14958,7 @@
         "id": "crb-corps-116",
         "min": 116,
         "max": null,
-        "label": "Torn Apart",
+        "label": "Éventré",
         "lethal": true,
         "descRef": {
           "book": "core-rulebook-5e",
@@ -14985,7 +14985,7 @@
   {
     "id": "criticals-crb-jambe",
     "type": "criticals",
-    "label": "LEG CRITICAL WOUNDS",
+    "label": "Critiques — Jambe (5e édition)",
     "source": {
       "book": "core-rulebook-5e",
       "page": 176,
@@ -15002,7 +15002,7 @@
         "id": "crb-jambe-01",
         "min": null,
         "max": 10,
-        "label": "Jabbed Toe",
+        "label": "Orteil contusionné",
         "test": {
           "kind": "test",
           "test": {
@@ -15056,7 +15056,7 @@
         "id": "crb-jambe-11",
         "min": 11,
         "max": 20,
-        "label": "Lost Footing",
+        "label": "Perte d'équilibre",
         "test": {
           "kind": "test",
           "test": {
@@ -15110,7 +15110,7 @@
         "id": "crb-jambe-21",
         "min": 21,
         "max": 25,
-        "label": "Twisted Ankle",
+        "label": "Cheville tordue",
         "ops": [
           {
             "op": "grantReverseToken",
@@ -15170,7 +15170,7 @@
         "id": "crb-jambe-26",
         "min": 26,
         "max": 40,
-        "label": "Minor Cut",
+        "label": "Coupure mineure",
         "ops": [
           {
             "op": "wounds",
@@ -15210,7 +15210,7 @@
         "id": "crb-jambe-41",
         "min": 41,
         "max": 45,
-        "label": "Thigh Strike",
+        "label": "Coup à la cuisse",
         "ops": [
           {
             "op": "wounds",
@@ -15279,7 +15279,7 @@
         "id": "crb-jambe-46",
         "min": 46,
         "max": 50,
-        "label": "Sprained Ankle",
+        "label": "Cheville foulée",
         "ops": [
           {
             "op": "wounds",
@@ -15315,7 +15315,7 @@
         "id": "crb-jambe-51",
         "min": 51,
         "max": 55,
-        "label": "Twisted Knee",
+        "label": "Genou tordu",
         "ops": [
           {
             "op": "grantReverseToken",
@@ -15360,7 +15360,7 @@
         "id": "crb-jambe-56",
         "min": 56,
         "max": 60,
-        "label": "Bad Cut",
+        "label": "Mauvaise coupure",
         "ops": [
           {
             "op": "wounds",
@@ -15429,7 +15429,7 @@
         "id": "crb-jambe-61",
         "min": 61,
         "max": 65,
-        "label": "Badly Twisted Knee",
+        "label": "Genou méchamment tordu",
         "ops": [
           {
             "op": "wounds",
@@ -15465,7 +15465,7 @@
         "id": "crb-jambe-66",
         "min": 66,
         "max": 70,
-        "label": "Badly Cut Toe",
+        "label": "Coupure à l'orteil",
         "ops": [
           {
             "op": "wounds",
@@ -15621,7 +15621,7 @@
         "id": "crb-jambe-71",
         "min": 71,
         "max": 75,
-        "label": "Ruptured Tendon",
+        "label": "Tendon rompu",
         "ops": [
           {
             "op": "wounds",
@@ -15700,7 +15700,7 @@
         "id": "crb-jambe-76",
         "min": 76,
         "max": 80,
-        "label": "Torn Thigh",
+        "label": "Cuisse lacérée",
         "ops": [
           {
             "op": "wounds",
@@ -15719,7 +15719,7 @@
         "escalation": {
           "bleedOnReinjury": {
             "amount": 1,
-            "label": "Torn Thigh",
+            "label": "Cuisse lacérée",
             "sur": "blessures"
           }
         },
@@ -15747,7 +15747,7 @@
         "id": "crb-jambe-81",
         "min": 81,
         "max": 85,
-        "label": "Hacked Leg",
+        "label": "Jambe charcutée",
         "ops": [
           {
             "op": "wounds",
@@ -15804,7 +15804,7 @@
         "id": "crb-jambe-86",
         "min": 86,
         "max": 95,
-        "label": "Dislocated Knee",
+        "label": "Genou démis",
         "ops": [
           {
             "op": "wounds",
@@ -15822,7 +15822,7 @@
         ],
         "escalation": {
           "medicalAidGate": {
-            "label": "Dislocated Knee",
+            "label": "Genou démis",
             "disable": [],
             "drCible": 6,
             "recoveryPenalty": [
@@ -15860,7 +15860,7 @@
         "id": "crb-jambe-96",
         "min": 96,
         "max": 100,
-        "label": "Cracked Shin",
+        "label": "Entaille au tibia",
         "ops": [
           {
             "op": "wounds",
@@ -15911,7 +15911,7 @@
         "id": "crb-jambe-101",
         "min": 101,
         "max": 105,
-        "label": "Broken Knee",
+        "label": "Genou cassé",
         "ops": [
           {
             "op": "wounds",
@@ -15968,7 +15968,7 @@
         "id": "crb-jambe-106",
         "min": 106,
         "max": 115,
-        "label": "Crushed Foot",
+        "label": "Pied écrasé",
         "ops": [
           {
             "op": "wounds",
@@ -16144,7 +16144,7 @@
         "id": "crb-jambe-116",
         "min": 116,
         "max": 120,
-        "label": "Severed Foot",
+        "label": "Pied sectionné",
         "ops": [
           {
             "op": "wounds",
@@ -16299,7 +16299,7 @@
         "id": "crb-jambe-121",
         "min": 121,
         "max": 125,
-        "label": "Cut Tendon",
+        "label": "Tendon coupé",
         "ops": [
           {
             "op": "wounds",
@@ -16454,7 +16454,7 @@
         "id": "crb-jambe-126",
         "min": 126,
         "max": null,
-        "label": "Shattered Pelvis",
+        "label": "Bassin fracassé",
         "lethal": true,
         "descRef": {
           "book": "core-rulebook-5e",

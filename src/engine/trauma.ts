@@ -58,7 +58,12 @@ import { pionsIgnores } from './combatFeatures/dispatch';
 import { talentPassiveMods, traitsPortes } from './talentsPossedes';
 import { diseasePassiveOps } from './passifsDeMaladie';
 import { etatsQuiAgissent } from './activeFlags';
-import { sourceSuspended, effetEnPlace, effetsAgissants } from './suspension';
+import {
+  sourceSuspended,
+  effetsAgissants,
+  passifsSousCondition,
+  effetEnPlace,
+} from './suspension';
 import { hungerCharPenalties, penaliteDEchec, thirstCharPenalties } from './passifsDePrivation';
 import { drunkCharPenalties, SOURCE_DE_L_IVRESSE } from './passifsDIvresse';
 import { qualityWearMods, horsDeSaTailleMods } from './wearPenalty';
@@ -74,7 +79,7 @@ import { entreeDeFait, type Applique, type EtapeDeConvalescence, type FicheDeSeq
 import { passifsDesJaugesDuPersonnage } from './jauges';
 import { campOf } from './relations';
 import { garanti } from '../lib/garanti';
-import { isPsychAfflictionActive } from './psychology';
+import { isPsychAfflictionActive, psychologiesMuettes } from './psychology';
 
 export type TraumaKind = NonNullable<TraumaFiche['kind']>;
 export type TraumaSeverity = NonNullable<TraumaFiche['severity']>;
@@ -1229,10 +1234,12 @@ function qualitesPorteesMods(c: Combatant, cat: Catalogue): PassiveMod[] {
  * (via les helpers ci-dessous), filtré par type d'op. Gating UNIFORME par `kind` (table `PASSIVE_CANCELLERS`) :
  *  - séquelle : `kind` dérivé du type d'op (`traumaOpKind`) ;
  *  - sort (ActiveEffect) : kind `magique` (expire, non annulable).
- * `domaine` : celui du lancement jugé, que prend un objet lié sans Domaine nommé (`argumentDeLObjet`).
+ * `domaine` : celui du lancement jugé, que prend un objet lié sans Domaine nommé (`argumentDeLObjet`). `etats` : ceux de ses États qui comptent.
  * Le charMod de SORT reste lu par effectiveChar (e.characteristic/e.bonus) → non émis ici (pas de double comptage).
  */
-export function passiveMods(c: Combatant, cat: Catalogue = catalogueDuProcessus(), domaine?: string): PassiveMod[] {
+export function passiveMods(
+  c: Combatant, cat: Catalogue = catalogueDuProcessus(), domaine?: string, etats: readonly Combatant['conditions'][number][] = etatsQuiAgissent(c),
+): PassiveMod[] {
   const out: PassiveMod[] = [];
   out.push(...traumaPassiveMods(c, cat));
   // LDB 20 l.157-159 ; LDB 18 l.340, l.342
@@ -1252,7 +1259,7 @@ export function passiveMods(c: Combatant, cat: Catalogue = catalogueDuProcessus(
   // `incomingAttackMod`, échelle de Mouvement…) émis kind `etat` (pool NON-CUMUL, le pire seul, LDB 16 l.13).
   // La magnitude d'un `testMod` est multipliée par les pions quand l'entrée porte `perStack` (LDB 16 l.11) ;
   // le gate de combat `ignoreStatePenalties` est appliqué au point de LECTURE (combatTestPenalty).
-  for (const cond of etatsQuiAgissent(c)) {
+  for (const cond of etats) {
     const ed = entreeDe('etats', cond.id, cat);
     if (!ed?.passive?.length) continue;
     const ignores = pionsIgnores(c, cond.id, 'penalites', cat); // DPG 21 l.187
@@ -1315,7 +1322,7 @@ export function passiveMods(c: Combatant, cat: Catalogue = catalogueDuProcessus(
     if (!effetEnPlace(c, e)) continue;
     for (const op of e.passive ?? []) out.push({ op, kind: 'magique', src: effectRef(e), label: e.label, duration: e.duration });
   }
-  out.push(...(c.passifsProjetes ?? []).filter((m) => m.kind)); // DPG 21 l.91 ; DPG 34 l.265
+  out.push(...(c.passifsProjetes ?? []).filter((m) => m.kind && m.op.op !== 'tantQue'), ...passifsSousCondition(c)); // DPG 21 l.91 ; DPG 34 l.265
   // SUSPENSION d'une source (`engine/suspension.ts`) : tout ce qu'une source suspendue émet est écarté
   // ICI, au collecteur unique — aucun consommateur n'a à connaître le mécanisme. Les émetteurs SANS
   // `src` (séquelles) ne sont pas suspendables : rien ne les nomme.
@@ -1325,8 +1332,10 @@ export function passiveMods(c: Combatant, cat: Catalogue = catalogueDuProcessus(
   const ignores = new Set<string>(out.flatMap(({ op }) => (op.op === 'ignoreStatePenalties' && op.etats && !op.skills && !op.contexte && (!op.enCombat || c.initiative !== undefined) ? op.etats : [])));
   const jauges = new Set<string>(out.flatMap(({ op }) => (op.op === 'ignoreStatePenalties' && op.jauges ? op.jauges : [])));
   const suspend = !!c.activeEffects?.some((e) => e.suppressedSource);
-  if (!suspend && !ignores.size && !jauges.size) return out;
-  return out.filter((m) => !(m.src?.category === 'etats' && ignores.has(m.src.id)) && !(m.src?.category === 'jauges' && jauges.has(m.src.id)) && !(suspend && sourceSuspended(c, m.src, m.op.op === 'condition' ? m.op.id.id : undefined)));
+  const muettes = c.psychState?.length ? psychologiesMuettes([...out, ...(c.passifsProjetes ?? [])], cat) : undefined; // LDB 48 l.808
+  if (!suspend && !ignores.size && !jauges.size && !muettes?.size) return out;
+  return out.filter((m) => !(m.src?.category === 'etats' && ignores.has(m.src.id)) && !(m.src?.category === 'jauges' && jauges.has(m.src.id)) && !(m.src?.category === 'psychologies' && muettes?.has(m.src.id))
+    && !(suspend && sourceSuspended(c, m.src, m.op.op === 'condition' ? m.op.id.id : undefined)));
 }
 
 /** Les passifs de `c` avec ceux de TOUS ses Traits, inhérents compris (`passiveMods` ne rend que ceux de `liveTraits`) :
@@ -1336,6 +1345,13 @@ export function passifsAvecLesTraits(c: Combatant, cat: Catalogue): PassiveMod[]
   const traits = [...(c.traits ?? []), ...(c.liveTraits ?? []).filter((l) => !c.traits?.some((t) => t.id === l.id))];
   return [...passiveMods(c, cat).filter((m) => m.src?.category !== 'traits'), ...traitPassiveMods(traits, cat)];
 }
+
+/** Les passifs de `c` (`passiveMods`) et ceux qu'une aura ou une zone lui projettent. */
+export const passifsSubis = (c: Combatant, cat: Catalogue): PassiveMod[] => [...passiveMods(c, cat), ...(c.passifsProjetes ?? [])];
+
+/** Les passifs qui taisent ou changent les afflictions de `c` : tous ceux qu'il subit, hors de ses États, dont la pénalité dépend
+ *  elle-même de ses afflictions (`pionsIgnores`). DPG 21 l.187 */
+export const passifsHorsDesEtats = (c: Combatant, cat: Catalogue): PassiveMod[] => [...passiveMods(c, cat, undefined, []), ...(c.passifsProjetes ?? [])];
 
 /** Les ops `nom` des passifs de `c` (`passifsAvecLesTraits`). */
 export const opsDuPorteur = <N extends OpPassive['op']>(c: Combatant, nom: N, cat: Catalogue): Extract<OpPassive, { op: N }>[] =>
@@ -1374,7 +1390,7 @@ export function sommeAttrMods(mods: readonly PassiveMod[], attr: Extract<OpPassi
 /** Les `charMod` ADDITIFS (mutation/qualité, kind `intrinseque`) pour la Caractéristique `key`, chacun nommé par
  *  son émetteur (`passivePartLine`). MyEdO/game#5815 */
 export function passiveCharLines(c: Combatant, key: CharKey, cat: Catalogue = catalogueDuProcessus()): ReturnType<typeof passivePartLine>[] {
-  return charModsAdditifs(passiveMods(c, cat), key).map((m) => passivePartLine(m, (m.op as Extract<GameOp, { op: 'charMod' }>).mod, cat));
+  return charModsAdditifs(passiveMods(c, cat), key).map((m) => passivePartLine(m, (m.op as Extract<OpPassive, { op: 'charMod' }>).mod, cat));
 }
 
 /** Les `charMod` ADDITIFS de `mods` pour la Caractéristique `key` (`passiveCharLines`). */
@@ -1390,7 +1406,7 @@ export function passiveCharSum(c: Combatant, key: CharKey, cat: Catalogue = cata
 
 /** `passiveCharSum` repliée sur la liste `mods` déjà collectée pour le porteur (`passiveMods`). */
 export function sommeCharModsAdditifs(mods: readonly PassiveMod[], key: CharKey): number {
-  return charModsAdditifs(mods, key).reduce((s, m) => s + (m.op as Extract<GameOp, { op: 'charMod' }>).mod, 0);
+  return charModsAdditifs(mods, key).reduce((s, m) => s + (m.op as Extract<OpPassive, { op: 'charMod' }>).mod, 0);
 }
 
 /** Σ de TOUS les `moveMod` (modif ADDITIVE de Mouvement — mutation `intrinseque` + sort `magique`), additifs
@@ -1402,23 +1418,36 @@ export function passiveMoveMod(c: Combatant, cat: Catalogue = catalogueDuProcess
   return mods.reduce((s, o) => (o.plancher === undefined ? s : s + malusAuPlancher(o.mod, o.plancher, c.movement + s)), libres);
 }
 
-/** Modificateurs de TEST char-qualifiés PASSIFS en pourcentage (`testMod{characteristic}` sans `unite`) pour la Caractéristique `charKey` — mutation
+/** Ce qu'il reste des passifs `mods`, de grandeur `montant` : d'un pool de non-cumul (`poolDeNonCumul`) à l'autre, le meilleur
+ *  bonus et la pire pénalité ; hors pool, tous. LDB 46 l.119 ; LDB 40 l.19 */
+export const sousLesPools = (mods: readonly PassiveMod[], montant: (m: PassiveMod) => number, cat: Catalogue): PassiveMod[] =>
+  retenirParPool(mods.map((mod) => ({ mod, value: montant(mod), pool: poolDeNonCumul(mod.src, cat) }))).map(({ mod }) => mod);
+
+/** La grandeur d'un `testMod` de passif. */
+export const montantDuTestMod = (m: PassiveMod): number => (m.op as Extract<OpPassive, { op: 'testMod' }>).amount;
+
+/** Le `testMod` `op` se borne-t-il à certains Tests que seul leur contexte désigne (`etatScopeApplies`, conditions.ts) : un sens,
+ *  des Compétences, une attaque, une maladie, un déplacement, une Condition, un seul usage ? LDB 16 l.29, l.35, l.52, l.105 ; CRB 036 l.169 */
+export const testModRestreint = (op: Extract<GameOp, { op: 'testMod' }>): boolean =>
+  !!(op.sense ?? op.contexte ?? op.skills ?? op.exceptSkills ?? op.attaque ?? op.diseases ?? op.quand ?? op.usage) || !!op.movementOnly;
+
+/** Modificateurs de TEST char-qualifiés PASSIFS en pourcentage (`testMod{characteristic}` sans `unite` ni autre borne, `testModRestreint`) pour la Caractéristique `charKey` — mutation
  *  (Visage inversé −20 Soc), objet (Laid), symptôme (Fièvre, LDB 20 l.170), séquelle (Cécité, LDB 18 l.273).
  *  N'altèrent PAS la Caractéristique (≠ charMod, donc hors stats dérivées) : sommés au seul Test
- *  (LDB 14 l.95). Hors les pools États (LDB 16 l.13) et Sorts (LDB 46 l.119). Lus par `testValue` et
+ *  (LDB 14 l.95), les Sorts sous leur pool (LDB 46 l.119). Hors le pool des États (LDB 16 l.13). Lus par `testValue` et
  *  `combatValueModParts`. */
 export function passiveTestModParts(c: Combatant, charKey: CharKey, ctx: PorteeDuTest = {}, cat: Catalogue = catalogueDuProcessus()): PassiveMod[] {
-  return passiveMods(c, cat).filter((m) => m.op.op === 'testMod' && !m.op.unite && m.op.contexte == null && m.op.characteristic === charKey && m.kind !== 'etat' && m.kind !== 'magique' && porteeDuTestMod(m.op, ctx, cat));
+  return sousLesPools(passiveMods(c, cat).filter((m) => m.op.op === 'testMod' && !m.op.unite && m.op.characteristic === charKey && !testModRestreint(m.op) && m.kind !== 'etat' && porteeDuTestMod(m.op, ctx, cat)), montantDuTestMod, cat);
 }
 
 /** Σ de `passiveTestModParts` — SOURCE UNIQUE (l'affichage et le jet lisent les mêmes composantes). */
 export function passiveTestMod(c: Combatant, charKey: CharKey, ctx: PorteeDuTest = {}, cat: Catalogue = catalogueDuProcessus()): number {
-  return passiveTestModParts(c, charKey, ctx, cat).reduce((s, m) => s + (m.op as Extract<GameOp, { op: 'testMod' }>).amount, 0);
+  return passiveTestModParts(c, charKey, ctx, cat).reduce((s, m) => s + montantDuTestMod(m), 0);
 }
 
-/** Les `testMod` GLOBAUX (sans `characteristic`, ou bornés à un `contexte`) portés par les MALADIES actives (kind `maladie`), UN PAR
+/** Les `testMod` GLOBAUX (sans `characteristic`, ou restreints au-delà d'elle, `testModRestreint`) portés par les MALADIES actives (kind `maladie`), UN PAR
  *  symptôme émetteur — pénalité « −N à TOUS les Tests » (Crampes abdominales −20, MSRC 16 l.152) —, et par le corps ou
- *  l'équipement (kind `intrinseque` : pièce portée hors de sa Taille, ADE II 02 l.753), leur portée au Test restant à
+ *  l'équipement (kind `intrinseque` : pièce portée hors de sa Taille, ADE II 02 l.753), et par les passifs d'un effet, leur portée au Test restant à
  *  juger (`etatScopeApplies`, conditions.ts). NON
  *  exprimable en `charMod` (qui fausserait les stats DÉRIVÉES — SB/BE/Mouvement/PB max). Additive et
  *  CUMULATIVE avec les États (LDB 16 l.13).
@@ -1426,7 +1455,7 @@ export function passiveTestMod(c: Combatant, charKey: CharKey, ctx: PorteeDuTest
  *  porte le symptôme. */
 export function passiveGlobalTestParts(c: Combatant, cat: Catalogue = catalogueDuProcessus()): PassiveMod[] {
   return passiveMods(c, cat)
-    .filter((m) => (m.kind === 'maladie' || m.kind === 'intrinseque') && m.op.op === 'testMod' && !m.op.unite && (m.op.characteristic == null || m.op.contexte != null));
+    .filter((m) => (m.kind === 'maladie' || m.kind === 'intrinseque' || m.kind === 'magique') && m.op.op === 'testMod' && !m.op.unite && (m.op.characteristic == null || testModRestreint(m.op)));
 }
 
 /**
@@ -1455,26 +1484,26 @@ export function passivePartLine(m: PassiveMod, amount: number, cat: Catalogue = 
  *  convertisseur UNIQUE `passivePartLine` (une séquelle s'appelle « Fracture », pas « Séquelle » — le
  *  canal `charMod` dit la MÊME chose que le canal `skillMod`, #1153). `ref` accompagne le nom
  *  jusqu'à la modale d'attaque (`volatileCharLines`). Source UNIQUE : `traumaCharPenalties` en dérive. */
-export function traumaCharPenaltiesLabeled(c: Combatant, key: CharKey, cat: Catalogue = catalogueDuProcessus()): PenaliteDeCarac[] {
-  return penalitesDeCarac(passiveMods(c, cat), key, cat);
+export function traumaCharPenaltiesLabeled(c: Combatant, key: CharKey, cat: Catalogue = catalogueDuProcessus()): VolatilDeCarac[] {
+  return volatilsDeCarac(passiveMods(c, cat), key, cat);
 }
 
-type PenaliteDeCarac = { kind: PassiveKind; label: string; mod: number; ref?: CodexTarget; src?: CodexTarget };
+type VolatilDeCarac = { kind: PassiveKind; label: string; mod: number; ref?: CodexTarget; src?: CodexTarget };
 
 /** `traumaCharPenaltiesLabeled` repliée sur la liste `mods` déjà collectée pour le porteur (`passiveMods`). */
-export function penalitesDeCarac(mods: readonly PassiveMod[], key: CharKey, cat: Catalogue): PenaliteDeCarac[] {
+export function volatilsDeCarac(mods: readonly PassiveMod[], key: CharKey, cat: Catalogue): VolatilDeCarac[] {
   return mods
-    .filter((m) => m.op.op === 'charMod' && !isAdditiveKind(m.kind) && m.op.characteristic === key && m.op.mod < 0)
+    .filter((m) => m.op.op === 'charMod' && !isAdditiveKind(m.kind) && m.op.characteristic === key)
     .map((m) => {
       const kind = m.kind ?? 'intrinseque';
-      const mod = (m.op as Extract<GameOp, { op: 'charMod' }>).mod;
+      const mod = (m.op as Extract<OpPassive, { op: 'charMod' }>).mod;
       const part = passivePartLine(m, mod, cat);
       return { kind, label: part.label || kind, mod, ref: part.ref, src: m.src };
     });
 }
 
-/** Pénalités de Caractéristique PASSIVES non-`intrinseque` (valeurs négatives, lues par `effectiveChar`) :
- *  traumatismes (LDB 18), maladies (LDB 20) et faim (LDB 18 l.342), toutes sources confondues via le collecteur.
+/** Modificateurs de Caractéristique PASSIFS non-`intrinseque` (lus par `effectiveChar`) : traumatismes (LDB 18),
+ *  maladies (LDB 20), faim (LDB 18 l.342) et passifs d'un effet actif, toutes sources confondues via le collecteur.
  *  Le gating (Détermination/Insensible/prothèse selon le `kind`) est déjà appliqué par `passiveMods`. */
 export function traumaCharPenalties(c: Combatant, key: CharKey, cat: Catalogue = catalogueDuProcessus()): number[] {
   return traumaCharPenaltiesLabeled(c, key, cat).map((p) => p.mod);

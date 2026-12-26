@@ -23,7 +23,7 @@ import {
   aUnVerrouLevePar,
 } from './conditions';
 import type { OpsCtx } from './ops';
-import { fractureEndDifficulty, traumaATraiter, hasTreatableTrauma, hasSurgeryTrauma, hasRecoverableTrauma, hasLimbAwaitingAid } from './trauma';
+import { opsDuPorteur, fractureEndDifficulty, traumaATraiter, hasTreatableTrauma, hasSurgeryTrauma, hasRecoverableTrauma, hasLimbAwaitingAid } from './trauma';
 import { applyContraction, type OuvreurDeTemps, infectionsActives, maladieATraiter, symptomeAInciser } from './disease';
 import { isAstoundingFailure, isDoubleRoll } from './tests';
 import { getTestPolicy } from './testPolicy';
@@ -468,7 +468,8 @@ export function applyHealWounds(
 ): number {
   const { wake = true, vol, magique, source, limites, perdre = perteSansCritique(cat) } = opts;
   if (delta < 0) return -perdre(target, { blessures: -delta, lieu: 'corps', auteur: null, mitigation: 'sans' }, a);
-  const healed = cappedHealAmount(target, delta, cat, limites);
+  const facteur = opsDuPorteur(target, 'gainMultiplie', cat).reduce((n, o) => (o.soin ? n * o.facteur : n), 1); // VDM 02 l.290
+  const healed = cappedHealAmount(target, delta * facteur, cat, limites);
   target.wounds.current += healed;
   if (healed > 0) {
     bornerLeReleveDExposition(target); // MSRC 04 l.213

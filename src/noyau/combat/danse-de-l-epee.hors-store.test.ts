@@ -8,7 +8,7 @@ import { BIBLIOTHEQUE } from '../../data/_racines-vivantes.generated';
 import { composer, entreeDe } from '../../data/schemas/catalogue/catalogue';
 import { rangedDefenseModes } from '../../engine/combat';
 import { blessuresDeBase, combattantDeTest } from '../../engine/combattantDeTest.testkit';
-import { drDesEffets, tickDurations } from '../../engine/conditions';
+import { drDesEffets, drPassifs, tickDurations } from '../../engine/conditions';
 import { elanDe, poserLElan } from '../../engine/elan';
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { itemFromTrappingById, recomputeLoadout, trappingDuCatalogue, weaponFromItem } from '../../engine/items';
@@ -198,7 +198,7 @@ describe('ce que fait chaque technique', () => {
       const [H, E] = [de('H', 'heros', 1, 5), de('E', 'ennemi', 5, 5)];
       if (perce) H.items![0].qualities.push({ id: 'rune-de-clairvoyance' });
       combattre([H, E]);
-      banc.setState({ battle: { ...g().battle!, zones: [{ label: 'Fumée' as never, tiles: [{ x: 3, y: 5 }], rounds: 9, blocksLoS: true, vapeur: true }] } });
+      banc.setState({ battle: { ...g().battle!, zones: [{ label: 'Fumée' as never, tiles: [{ x: 3, y: 5 }], duration: { scale: 'rounds', left: 9 }, blocksLoS: true, vapeur: true }] } });
       return frappes(() => tenter(H, 'envol-du-phenix', 45));
     };
     expect([coups(true), coups(false)]).toEqual([[['H', 'E']], []]);
@@ -273,7 +273,7 @@ describe('Voie de la Pluie', () => {
     const [H, E] = [de('H', 'heros', 5, 5), de('E', 'ennemi', 6, 5)];
     combattre([H, E], [E]);
     tenter(H, 'voie-de-la-pluie', 45);
-    const dr = (skill: string) => drDesEffets(reluDans(g, H), { skill }, g().catalogue).reduce((n, l) => n + l.dr, 0);
+    const dr = (skill: string) => [...drDesEffets(reluDans(g, H), { skill }, g().catalogue), ...drPassifs(reluDans(g, H), { skill }, g().catalogue)].reduce((n, l) => n + l.dr, 0);
     // DR 2 : 1 + 2 DR, BAg 5 + 2 Rounds.
     expect([duree(H), dr('esquive'), dr('corps-a-corps')]).toEqual([[7], 3, 0]);
   });

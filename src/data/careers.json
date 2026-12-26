@@ -2327,7 +2327,8 @@
       "id": "guerriers"
     },
     "grantGroups": [
-      "figures-symboles-de-guerre"
+      "figures-symboles-de-guerre",
+      "myrmidien"
     ],
     "races": [
       "humain"
@@ -2415,7 +2416,8 @@
     "grantGroups": [
       "figures-symboles-de-guerre",
       "figures-symboles-religieux",
-      "religion"
+      "religion",
+      "myrmidien"
     ],
     "races": [
       "humain"

@@ -324,7 +324,7 @@ type Appliquee<O> = O extends { op: 'constructeurDEscale' | 'fouleComptee' } ? O
 export type OpAppliquee = GameOp extends infer O ? (O extends unknown ? Appliquee<O> : never) : never;
 
 /** Les ops dont un effet posé se consomme ou se lève (`FaitDEffet` à `valeur` −1). */
-export type OpLevable = Extract<OpAppliquee, { op: 'grantTrait' | 'effetDurable' | 'maladresseIgnoree' | 'premierCoupAmorti' | 'loseTurn' | 'commission' }>;
+export type OpLevable = Extract<OpAppliquee, { op: 'grantTrait' | 'effetDurable' | 'maladresseIgnoree' | 'premierCoupAmorti' | 'reportDesBlessures' | 'loseTurn' | 'commission' }>;
 
 /** Une op posée sur la cible (`valeur` 1) ou un effet consommé, levé (`valeur` −1), dont l'entrée dit l'origine par la
  *  source de son lot (`sourceDuLot`) ; ou un effet actif qui prend fin (−1) ou est prolongé (0), nommé dans le fait. */
@@ -332,7 +332,7 @@ export type FaitDEffet = FaitSurUneCible & {
   genre: 'effet';
   /** Durée de la pose, quand elle est bornée. */
   duree?: DureeDuFait;
-  /** L'arme que l'op vise : celle qu'elle enchante, ou celle qu'elle invoque. */
+  /** Ce que l'op vise chez son porteur : l'arme qu'elle enchante ou invoque, ou le Sort qu'elle lui ôte. */
   arme?: ObjetTenu;
   /** Le lieu que l'op vise : le port d'une commission. MDG 15 l.260 */
   lieu?: Designe;
@@ -757,7 +757,7 @@ export function sourceDuLot(ctx: { source?: EffectSource; label: string }): Sour
 export function sourceDuLot(ctx: { source?: EffectSource; label?: string }): SourceDuFait | undefined;
 export function sourceDuLot(ctx: { source?: EffectSource; label?: string }): SourceDuFait | undefined {
   const libelle = ctx.label !== undefined ? { libelle: dataLabel(ctx.label) } : undefined;
-  return ctx.source ? { entite: ctx.source, ...libelle } : libelle;
+  return ctx.source ? { entite: structuredClone(ctx.source), ...libelle } : libelle; // #2097
 }
 
 /** L'entrée du fait `f` sur `cible`, nommée comme le groupe la connaît (`nomDe`) ; `source`, ce qui applique son lot. */

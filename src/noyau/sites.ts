@@ -131,11 +131,14 @@ function refusDEntrerAuSite(cat: Catalogue, rangee?: string, table?: string, mod
 
 type EtatDeLaBataille = Pick<Jeu, 'reglageDuTour' | 'tourDeCampagne' | 'faitsDuTour' | 'compagnies' | 'detenus' | 'compagnieDuGroupe' | 'party'> & Partial<CatalogueDeLaPartie>;
 
-/** La dernière bataille du tour `numero` au lieu `lieu` où s'est battue la compagnie `compagnie` : si l'issue l'y laisse
- *  fouiller (fait `issue`, `fouilles`) et le modificateur que l'issue vaut au dé de sa fouille (`ReglageDuTour.fouille`, nul au vaincu et à l'impasse) ;
+/** La dernière bataille du tour `numero` au lieu `lieu` où s'est battue la compagnie `compagnie`, ou celle qu'elle y a laissé passer
+ *  (fait `croisement`, MyEdO/game#7875) : si le fait l'y laisse fouiller (`fouilles`) et le modificateur qu'il vaut au dé de sa fouille (`ReglageDuTour.fouille`, nul au vaincu, à l'impasse et au croisement) ;
  *  `undefined` : aucune. PUR. MyEdO/game#5215 */
 function batailleAuLieu(s: EtatDeLaBataille, lieu: IdDeLieu, compagnie: IdDeCompagnie, numero: number): { fouille: boolean; modificateur: number } | undefined {
   return s.faitsDuTour.flatMap(({ fait }) => {
+    if (fait.genre === 'croisement' && fait.numero === numero && fait.lieu.id === lieu && fait.compagnies.some((c) => c.id === compagnie)) {
+      return [{ fouille: !!fait.fouilles?.some((c) => c.id === compagnie), modificateur: 0 }];
+    }
     if (fait.genre !== 'issue' || fait.numero !== numero || !('lieu' in fait) || fait.lieu.id !== lieu) return [];
     const rencontre = s.faitsDuTour.find(({ rang }) => rang === fait.origine)?.fait;
     const engagee = rencontre?.genre === 'rencontre' && rencontre.camps.flat().some((c) => c.id === compagnie);

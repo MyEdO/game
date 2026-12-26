@@ -4,11 +4,12 @@
  */
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { ESQUIVE } from '../engine/combat';
-import { isOutOfAction } from '../engine/conditions';
-import { campOf } from '../engine/relations';
+import { peutPrendrePourCible } from '../engine/conditions';
+import type { GesteOffertPorte } from '../engine/gesteOffert';
 import type { JetDeTest } from '../engine/tests';
 import type { Combatant } from '../engine/types';
 import type { BattleState } from './etat';
+import { inBattleId } from './monde/combatants';
 import type { VoileDeVue } from './monde/lineOfSight';
 import { sourcesEnVue } from './monde/porteurs';
 import type { Scene } from './monde/scene';
@@ -37,5 +38,16 @@ export function ciblesDeLaVisee(battle: BattleState, scene: Scene | null, voile:
   if (!entreeDe('regles', 'viser', cat)?.cibleRetenue) return null;
   if (!scene) return [];
   const visee = typeof tireur.aiming === 'object' ? tireur.aiming.cible : undefined;
-  return [...sourcesEnVue(battle, scene, voile, tireur, (c) => campOf(c) !== campOf(tireur) && c.id !== visee && !isOutOfAction(c, cat), cat)];
+  return adversairesEnVue(battle, scene, voile, tireur, cat).filter((c) => c.id !== visee);
 }
+
+/** Les adversaires en vue que `c` peut prendre pour cible (`peutPrendrePourCible`). CRB 036 l.175 ; VDM 10 l.398 */
+export const adversairesEnVue = (battle: BattleState, scene: Scene, voile: VoileDeVue, c: Combatant, cat: Catalogue): Combatant[] =>
+  [...sourcesEnVue(battle, scene, voile, c, (e) => peutPrendrePourCible(c, e, cat), cat)];
+
+/** Les cibles entre lesquelles `porteur` choisit pour le geste `offert` : celles du Sort qui l'offre, ni mortes ni sorties,
+ *  au combat ou hors combat parmi `groupe`, quand il les vise (`cibles`), les adversaires en vue quand il en vise un, aucune hors combat ; lui seul
+ *  (`undefined`) sinon. VDM 10 l.398 ; LDB 49 l.43 ; LDB 42 l.94 */
+export const ciblesDuGesteOffert = (battle: BattleState | null, scene: Scene | null, voile: VoileDeVue, porteur: Combatant, offert: GesteOffertPorte, cat: Catalogue, groupe: readonly Combatant[] = []): readonly (Combatant | undefined)[] =>
+  offert.effet.gesteOffert.cibles ? offert.effet.gesteOffert.cibles.flatMap((id) => { const c = battle ? inBattleId(battle, id) : groupe.find((h) => h.id === id); return c && !c.dead && !c.exitReason ? [c] : []; })
+    : !offert.effet.gesteOffert.viseUnAdversaire ? [undefined] : battle && scene ? adversairesEnVue(battle, scene, voile, porteur, cat) : [];

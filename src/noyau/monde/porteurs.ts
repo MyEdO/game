@@ -7,6 +7,7 @@ import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { libelleOuAbsence, refLabel } from '../../data/schemas/catalogue/libelles';
 import { nomDe } from '../../engine/nom';
+import { apercoit } from '../../engine/perception';
 import type { NomDeDonnee } from '../../i18n/playerText';
 import { estIdDEtiquetteDObjet, idDEtiquetteDObjet, sortDeLEtiquette } from '../../lib/entityId';
 import { ficheDObjetPorte, isWearable, itemLabel, type TrappingResolver } from '../../engine/items';
@@ -19,7 +20,7 @@ import { etiquetteDeLaZone, milieuDeLaZone } from './zones';
 import { cibleDegagee, makeLosMemo, pointDeVueDe, type VoileDeVue } from './lineOfSight';
 import { inBattleId } from './combatants';
 
-/** Les combattants en Ligne de Vue de `porteur` (lui exclu) que `retenu` garde, jugé AVANT la Ligne de Vue :
+/** Les combattants en Ligne de Vue de `porteur` (lui exclu), qu'il aperçoit (`apercoit`), que `retenu` garde, jugé AVANT la Ligne de Vue :
  *  chaque lecteur dit lesquels comptent (un déclencheur écarte les hors d'action, la fin d'une affliction garde
  *  l'Inconscient). Paresseux : un lecteur qui cherche le premier s'arrête au premier. Sans position, rien n'est
  *  en vue. */
@@ -30,7 +31,7 @@ export function* sourcesEnVue(
   if (!porteur.pos) return;
   const depuis = pointDeVueDe(porteur, porteur.pos);
   const voit = makeLosMemo(scene, voile, cat).clear;
-  for (const s of battle.combatants) if (s.id !== porteur.id && s.pos && retenu(s) && cibleDegagee(scene, depuis, s, voit, cat)) yield s;
+  for (const s of battle.combatants) if (s.id !== porteur.id && s.pos && retenu(s) && apercoit(porteur, s, cat) && cibleDegagee(scene, depuis, s, voit, cat)) yield s;
 }
 
 /** Les sources psychologiques en vue de `porteur` : les combattants de `sourcesEnVue` que `retenu` garde, puis

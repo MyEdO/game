@@ -10,7 +10,8 @@ import { entreeDeLAccueil } from '../../../hotes/pions/accueil.testkit';
 import { menerLaCreation } from '../../../hotes/pions/creation.testkit';
 import { combatOuvert } from '../../../hotes/pions/ecranDeCombat';
 import { jouerAuClic } from '../../../hotes/pions/ecranDeCombat.testkit';
-import { pageDeLaFaction } from '../../../hotes/pions/joueurDeCampagne.testkit';
+import { AUX_ORDRES, EN_SCENE, pageDeLaFaction } from '../../../hotes/pions/joueurDeCampagne.testkit';
+import { choisirLeTheme } from '../../../hotes/pions/page';
 import { poserLEcranDeJsdom } from '../../../hotes/pions/ecranDeJsdom.testkit';
 import { sousLaCadence } from '../../../src/hote/cadence.testkit';
 import { COMPOSITION, IDS_DES_BANDES, type Bande } from '../livre';
@@ -25,23 +26,26 @@ type Page = ReturnType<typeof ouvrirLaPage>;
 
 /** Ce que l'ouverture pose au monde : les Effets à venir, leur échéance, et la date de la partie. */
 const ouvertureDe = (s: Partie) => ({ gameTime: s.gameTime, minuteries: s.scheduledEffects });
-/** La bande de la faction `faction`, cinq membres, son chef compris, entrée dans la cité. */
+/** La bande de la faction `faction`, trois membres, son chef compris, entrée dans la cité. */
 function enVille(faction: Bande = MORDHEIM): Page {
   const p = ouvrirLaPage();
   p.choisir(faction);
   p.prendreUnChef();
-  p.engager(4);
+  p.engager(2);
   p.clic('[data-geste="commencer"]:enabled');
   return p;
 }
-/** Presse la plaque armée de la fenêtre que la page montre au groupe. */
-const avancer = (p: Page): void => p.clic(['.vue :is([data-zone], [data-place]) .plaque.armee[data-jeu]', ...['jetValider', 'jetLancer', 'fenetreValider'].map((v) => `.vue [data-jeu*="${v}"]`)]
+/** Presse la plaque armée de la fenêtre que la page montre au groupe ; devant une bande qu'il croise, il l'attaque. */
+const avancer = (p: Page): void => p.clic(['.vue .plaque.armee[data-jeu*="jetValider"]', '.vue :is([data-zone], [data-place]) .plaque.armee[data-jeu]', ...['jetValider', 'jetLancer', 'fenetreValider'].map((v) => `.vue [data-jeu*="${v}"]`), '.vue [data-jeu*=\'"attaquer"\']']
   .map((sel) => `.joueur-de-campagne ${sel}:enabled`).find((sel) => p.$(sel))!);
-/** Mène les fenêtres du groupe jusqu'à ce que « Tour suivant » se presse. */
-function menerAuTourSuivant(p: Page): void {
-  for (let n = 0; n < 200 && !p.$('.joueur-de-campagne [data-tour]:enabled'); n++) avancer(p);
-  expect(p.$('.joueur-de-campagne [data-tour]:enabled'), 'le tour suivant s’offre').not.toBeNull();
+/** Mène les fenêtres du groupe jusqu'à ce que sa scène se montre. */
+function menerALaScene(p: Page): void {
+  for (let n = 0; n < 200 && !p.$(AUX_ORDRES); n++) avancer(p);
+  expect(p.$(AUX_ORDRES), 'la scène, et les ordres à donner').not.toBeNull();
 }
+/** Le lieu où la scène montre le groupe. */
+const lieuEnScene = (p: Page) => p.$(`${EN_SCENE} .gs-lieu h1`)?.textContent;
+const presser = (key: string) => document.body.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
 
 describe('la page de Malepierre jouée au clic (MyEdO/game#5215)', () => {
   poserLEcranDeJsdom();
@@ -68,6 +72,17 @@ describe('la page de Malepierre jouée au clic (MyEdO/game#5215)', () => {
     expect(p.$('[data-geste="commencer"]'), 'rien ne commence sans faction').toBeNull();
   }, 60_000);
 
+  it('elle s’ouvre sous le thème « Malepierre » ; celui que le joueur a gardé l’emporte (MyEdO/game#7875)', () => {
+    const pose = () => { ouvrirLaPage(); return document.documentElement.dataset.themeDuKit; };
+    try {
+      expect(pose()).toBe('malepierre');
+      choisirLeTheme('clair');
+      expect(pose()).toBe('clair');
+    } finally {
+      localStorage.clear();
+    }
+  }, 60_000);
+
   it('une faction choisie, puis une autre : la bande se fonde au départ de la seconde ; un membre engagé, le choix se refuse', () => {
     const p = ouvrirLaPage();
     p.choisir(MORDHEIM);
@@ -82,38 +97,38 @@ describe('la page de Malepierre jouée au clic (MyEdO/game#5215)', () => {
     expect(p.$('[data-geste="factions"]'), 'un membre engagé, la faction est prise').toBeNull();
   }, 60_000);
 
-  it('la ville se refuse à quatre membres et s’ouvre à cinq', () => {
+  it('la ville se refuse à deux membres et s’ouvre à trois', () => {
     const p = ouvrirLaPage();
     p.choisir(MORDHEIM);
     p.prendreUnChef();
-    p.engager(3);
-    const entrer = () => p.$('[data-geste="commencer"]') as HTMLButtonElement;
-    expect([p.gardee()!.party.length, entrer().disabled], 'quatre').toEqual([4, true]);
     p.engager(1);
-    expect([p.gardee()!.party.length, entrer().disabled], 'cinq').toEqual([5, false]);
+    const entrer = () => p.$('[data-geste="commencer"]') as HTMLButtonElement;
+    expect([p.gardee()!.party.length, entrer().disabled], 'deux').toEqual([2, true]);
+    p.engager(1);
+    expect([p.gardee()!.party.length, entrer().disabled], 'trois').toEqual([3, false]);
     p.cliquer(entrer());
-    expect(p.$('.joueur-de-campagne .lieu-ouvert .de-titre')?.textContent).toContain('Essen');
+    expect(lieuEnScene(p)).toBe('Essen');
     const [chef, ...suivants] = p.gardee()!.party;
-    expect([chef!.gages, chef!.patron, ...suivants.map((h) => [!!h.gages, h.patron])], 'le chef, puis quatre recrues à ses gages')
-      .toEqual([undefined, undefined, ...suivants.map(() => [true, chef!.id])]);
+    expect([chef!.gages, chef!.patron, ...suivants.map((h) => [!!h.gages, h.patron])], 'le chef, puis deux lieutenants à ses gages')
+      .toEqual([undefined, undefined, ...suivants.map(() => [true, undefined])]);
   }, 60_000);
 
-  it('quittée avant tout membre, la page ne garde rien ; à quatre membres, « Continuer » rouvre la fondation ; en ville, la cité', () => {
+  it('quittée avant tout membre, la page ne garde rien ; à deux membres, « Continuer » rouvre la fondation ; en ville, la cité', () => {
     const stockage = stockageEnMemoire();
     const p = ouvrirLaPage(stockage);
     p.choisir(MORDHEIM);
     expect(stockage.getItem(p.cle), 'aucun membre, aucune sauvegarde').toBeNull();
     p.prendreUnChef();
-    p.engager(3);
+    p.engager(1);
     const relue = ouvrirLaPage(stockage);
-    expect([relue.$('[data-geste="commencer"]:disabled') !== null, relue.gardee()!.party.length], 'la fondation rouverte').toEqual([true, 4]);
+    expect([relue.$('[data-geste="commencer"]:disabled') !== null, relue.gardee()!.party.length], 'la fondation rouverte').toEqual([true, 2]);
     relue.engager(1);
     relue.clic('[data-geste="commencer"]:enabled');
     const enCite = ouvrirLaPage(stockage);
-    expect([enCite.$('[data-geste="commencer"]'), enCite.$('.joueur-de-campagne [data-tour]:enabled') !== null], 'la cité rouverte').toEqual([null, true]);
+    expect([enCite.$('[data-geste="commencer"]'), lieuEnScene(enCite)], 'la cité rouverte').toEqual([null, 'Essen']);
   }, 60_000);
 
-  it('le chef se crée pas à pas : ni gages ni patron, sa première recrue à ses gages', () => {
+  it('le chef se crée pas à pas : ni gages ni patron, sa première recrue, lieutenant à ses gages', () => {
     const p = ouvrirLaPage();
     p.choisir(MORDHEIM);
     p.clic('.joueur-de-campagne .chefs [data-id="creation"]');
@@ -128,7 +143,7 @@ describe('la page de Malepierre jouée au clic (MyEdO/game#5215)', () => {
     expect(p.$('.membre.chef .nom-du-membre')!.textContent).toBe(nom);
     p.engager(1);
     const [chef, membre] = p.gardee()!.party;
-    expect([chef!.gages, chef!.patron, !!membre!.gages, membre!.patron]).toEqual([undefined, undefined, true, chef!.id]);
+    expect([chef!.gages, chef!.patron, !!membre!.gages, membre!.patron]).toEqual([undefined, undefined, true, undefined]);
   }, 120_000);
 
   it('jouée ou observée, la campagne s’ouvre aux mêmes minuteries et à la même date', () => {
@@ -159,7 +174,7 @@ describe('la page de Malepierre jouée au clic (MyEdO/game#5215)', () => {
     const p = enVille();
     const [chef, second] = p.gardee()!.party.map((h) => h.id);
     const presse = (id: string) => p.$(`.joueur-de-campagne [data-id="${id}"]`)?.getAttribute('aria-pressed');
-    const ouvrirLaFiche = (id: string) => p.clic(`.joueur-de-campagne [data-id="fiche/${id}"]`);
+    const ouvrirLaFiche = (id: string) => p.clic(`${EN_SCENE} .gs-membre[data-jeu*="${id}"]`);
     ouvrirLaFiche(chef);
     expect([presse('mener'), presse('rang/devant'), presse('rang/derriere')], 'le chef mène, au premier rang').toEqual(['true', 'true', 'false']);
     p.clic('.joueur-de-campagne [data-id="fermer"]');
@@ -171,6 +186,41 @@ describe('la page de Malepierre jouée au clic (MyEdO/game#5215)', () => {
     const garde = p.gardee()!;
     expect([garde.meneurChoisi, garde.party[1].rangDeCombat]).toEqual([second, 'derriere']);
   }, 60_000);
+
+  it('à Essen, la bande aborde Hedda, engage une recrue, choisit son quartier sur la carte et finit la semaine dans la scène du quartier (MyEdO/game#7875)', () => {
+    const p = enVille();
+    const orateur = () => p.$(`${EN_SCENE} .gs-conversation h2`)?.textContent;
+    const reponse = (id: string) => `${EN_SCENE} .gs-reponse[data-reponse^="${id}"]:not([aria-disabled])`;
+    expect([lieuEnScene(p), p.$('.lieu-ouvert'), p.$(`${EN_SCENE} .gs-ambition`)?.textContent]).toEqual(['Essen', null, 'Faire fortune dans les ruines']);
+    const depart = p.gardee()!.partyPos;
+    p.clic('.gs-nom[data-id="hedda"]');
+    expect(orateur()).toBe('Hedda la Borgne');
+    expect(p.gardee()!.partyPos, 'la bande a marché jusqu’à elle').not.toEqual(depart);
+    p.clic(reponse('sujet/recrues'));
+    p.clic(reponse('engager/'));
+    expect(p.gardee()!.party, 'la recrue à ses gages').toHaveLength(4);
+    expect(p.$(reponse('engager/')), 'les autres restent devant la bande').not.toBeNull();
+    p.clic(reponse('sujet/revenir'));
+    p.clic(reponse('laisser'));
+    expect([orateur(), lieuEnScene(p)], 'la scène rendue').toEqual([undefined, 'Essen']);
+    presser('o');
+    expect([p.$(EN_SCENE), p.$('.carte-du-tour')!.hidden], 'la carte ouverte').toEqual([null, false]);
+    p.$('.carte-du-tour .lieu[data-lieu="porte-sud"] .prise')!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    p.clic('.carte-du-tour [data-partir="porte-sud"]:enabled');
+    menerALaScene(p);
+    expect([lieuEnScene(p), p.gardee()!.tourDeCampagne!.numero], 'le geste donne l’ordre et finit la semaine').toEqual(['Porte Sud', 2]);
+    p.clic(`${EN_SCENE} [data-offre="service/recruteur"]`);
+    expect(p.$(reponse('engager/')) ?? p.$(reponse('recru')), 'ce que nul ne tient dans la rue s’aborde du pied').not.toBeNull();
+    p.clic(reponse('laisser'));
+    presser('o');
+    presser('Enter');
+    menerALaScene(p);
+    expect([lieuEnScene(p), p.gardee()!.tourDeCampagne!.numero], 'sans ordre, la bande tient son lieu').toEqual(['Porte Sud', 3]);
+    p.clic(`${EN_SCENE} [data-offre="guet"]`);
+    p.clic(reponse('guet/'));
+    menerALaScene(p);
+    expect([lieuEnScene(p), p.gardee()!.tourDeCampagne!.numero], 'l’embuscade se tend d’un geste').toEqual(['Porte Sud', 4]);
+  }, 180_000);
 
   it('un membre se renvoie par sa plaque, qui le nomme ; le chef renvoyé, un autre se choisit et la faction se rouvre', () => {
     const p = ouvrirLaPage();
@@ -223,12 +273,11 @@ describe('la page de Malepierre jouée au clic (MyEdO/game#5215)', () => {
 
   it('la bande marche sur un quartier gardé : la bataille s’ouvre, se joue au clic, et rend son issue au monde, dont le tour se clôt', () => {
     const p = enVille('clan-eshin');
-    p.cliquer(p.tous('.joueur-de-campagne .lieu-ouvert [data-id^="trajet/"]').find((e) => e.textContent!.includes('La Fosse'))!.querySelector<HTMLElement>('button:enabled'));
-    p.clic('.joueur-de-campagne [data-tour]');
+    p.clic('.gs-sortie[data-partir="fosse"]');
     for (let n = 0; n < 100 && !combatOuvert(); n++) avancer(p);
     expect(combatOuvert(), 'la bataille ouverte').toBe(true);
     jouerAuClic(p.$('.joueur-de-campagne .combat')!, () => !combatOuvert());
-    menerAuTourSuivant(p);
+    menerALaScene(p);
     const s = p.gardee()!;
     expect([s.tourDeCampagne!.numero, s.tourDeCampagne!.rencontres]).toEqual([2, []]);
     expect(s.faitsDuTour.flatMap(({ fait }) => (fait.genre === 'issue' && 'lieu' in fait && fait.lieu.id === 'fosse' ? [fait.vainqueurs !== null] : [])), 'l’issue de la bataille au journal du tour').toEqual([true]);

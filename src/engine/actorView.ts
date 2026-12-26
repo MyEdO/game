@@ -9,6 +9,7 @@
  * `noyau/combat/flowEval.ts` compose ce constructeur et l'enrichit du contexte de RÉSOLUTION (DR,
  * localisation, géométrie d'arène) que seul le combat connaît.
  */
+import { isStructure } from './structures';
 import { elanDe } from './elan';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { collectionDuCatalogue, type Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -22,11 +23,14 @@ import { aggregateCapabilities, chaosDomainOf } from './combatFeatures/dispatch'
 import { aPassifVisible } from './trauma';
 import { groupesDe } from './groups';
 import { actorStatus } from './social';
+import { ECHELONS_DE_STATUT } from './money';
 import { immunityTypes } from './traits/dispatch';
-import { isPsychImmune, PSY, sousPeur } from './psychology';
+import { afflictionsDe, isPsychImmune, PSY, sousPeur } from './psychology';
+import { isProfane } from './corruption';
 import type { ActorView, ConditionCtx } from './flowCore';
 import { effectiveTalents } from './talentEffects';
 import { estNavire } from './coque';
+import { estAVoiles } from './shipBuild';
 import { competencesTenues } from './competencesTenues';
 import { possesses, skillBaseValue } from './skills';
 import { sourcesDArmureA } from './armourBypass';
@@ -62,9 +66,11 @@ export function buildActorView(c: Combatant | undefined, cat: Catalogue = catalo
     ...(sortsDesEtats.length ? { sortsDesEtats: Object.fromEntries(sortsDesEtats) } : {}),
     ...(chaosDomain ? { chaosDomain } : {}),
     // États psy ACTIFS : ni un trait ciblé RÉSISTÉ (`active:false`), ni une Peur surmontée. LDB 21 l.25
-    psych: (c.psychState ?? []).filter((p) => (p.type === PSY.peur ? sousPeur(p) : p.active !== false)).map((p) => p.type),
+    psych: afflictionsDe(c, cat).filter((p) => (p.type === PSY.peur ? sousPeur(p) : p.active !== false)).map((p) => p.type),
     chars: caracteristiquesEffectives(c, cat),
     navire: estNavire(c, cat),
+    voiles: estAVoiles(c, cat),
+    structure: isStructure(c),
     personnageJoueur: estUnHeros(c),
     horsDeSonTerrain: c.offTerrain === true,
     ...(c.bodyShape ? { forme: c.bodyShape } : {}),
@@ -76,6 +82,7 @@ export function buildActorView(c: Combatant | undefined, cat: Catalogue = catalo
   // `aPassifVisible` rebalaie tout le collecteur `passiveMods` (séquelles, maladies, faim/soif, ivresse…).
   champParesseux(vue, 'visiblePassive', () => aPassifVisible(c, cat));
   champParesseux(vue, 'immunitePsychologique', () => isPsychImmune(c, undefined, cat)); // CRB 115 l.136
+  champParesseux(vue, 'profane', () => isProfane(c, cat)); // LDB 48 l.393
   // La meilleure spécialisation POSSÉDÉE de chaque Compétence, 0 sans aucune. LDB 09 l.17, l.25, l.30
   champParesseux(vue, 'competences', () => tableTotale(collectionDuCatalogue('skills', cat).map((s) => s.id), (id) => {
     const instances = competencesTenues(c).filter((s) => s.id === id);
@@ -90,10 +97,18 @@ export function buildActorView(c: Combatant | undefined, cat: Catalogue = catalo
   champParesseux(vue, 'jauges', () => Object.fromEntries(jaugesTenues(c, cat).map((j) => [j.id, etatDeLaJauge(c.jauges, j).score])));
   champParesseux(vue, 'joursSansManger', () => c.hunger?.days ?? 0);
   vue.blessuresCritiques = c.criticalWounds ?? 0;
+  vue.corruption = c.corruption ?? 0;
+  vue.peche = c.sinPoints ?? 0;
+  vue.chance = c.fortune ?? 0;
+  vue.focalisation = c.focus?.dr ?? 0;
+  if (c.derniereCorruption !== undefined) vue.derniereCorruption = c.derniereCorruption;
   if (c.initiative !== undefined) vue.initiativeDeCombat = c.initiative;
   if (c.details?.age !== undefined) vue.age = c.details.age;
   if (c.fate !== undefined) vue.destin = c.fate;
-  if (c.career) vue.statut = (devant) => actorStatus(c, cat, devant);
+  if (c.career) {
+    vue.statut = (devant) => actorStatus(c, cat, devant);
+    champParesseux(vue, 'echelonDeStatut', () => ECHELONS_DE_STATUT.indexOf(actorStatus(c, cat).tier));
+  }
   return vue;
 }
 

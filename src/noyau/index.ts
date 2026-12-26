@@ -29,6 +29,7 @@ export {
   herosPlaces,
   membreParId,
   membresDeLaCompagnieDuGroupe,
+  compagnieDeLaPlace,
   placeDuHeros,
   reserveDuGroupe,
   reserveDuHeros,
@@ -119,6 +120,9 @@ export {
   type CampDuJet,
   type ContexteDuJet,
   type Designe,
+  type FaitRevele,
+  type IntentionRevelee,
+  type MortRevelee,
   type EntreeDuCoup,
   type EntreeDuJournal,
   type SujetDeRumeur,
@@ -496,7 +500,7 @@ export { zoneEnPose } from './targetingHolder';
 export { solDuTour, validTargets, type CheminVise, type SolDuTour, type ZoneVisee } from './targeting';
 export { freeActFirst } from './turnEconomy';
 export { endTurnArmed } from './endTurnGuard';
-export { quiTientLaMain, withActingSeat } from './netOwnership';
+export { ownsLocal, quiTientLaMain, withActingSeat } from './netOwnership';
 export {
   fermerLeSiege,
   offreDuRoleDeMJ,
@@ -528,10 +532,12 @@ export {
   capDuGroupe,
   casesDuGroupe,
   meneurDuMonde,
+  acteursEnJeu,
   porteurParId,
   actorIn,
   aAgiCeRound,
 } from './monde/combatants';
+export { chanceDisponible } from './reserveCommune';
 export { labelEmplacement, seatSlotsOf, type SeatOccupant } from './monde/seating';
 export { assoirALaPlace, ECRITURES_DES_PORTEURS, retraitOffert, type PatchDeZone } from './sceneEdit';
 export { toneOf, type CombatEvent } from './combatLog';
@@ -824,6 +830,7 @@ export { effetsDeLAppel, vitrineDesEffets, zonesQuiDurentEnVue, type Effet, type
 export {
   cleDeLaVision,
   combattantEnVue,
+  formeInapercue,
   coquesEnVue,
   entiteConnue,
   nomEnVue,
@@ -882,7 +889,7 @@ export { objetsPrevusEnVue } from './objetPrevu';
 export { fenetreDesSoinsDuRound, gesteDeSoins, refusDeSoins, REGLAGES_DES_SOINS_DU_ROUND } from './medicFlow';
 export { devisDeTrajet } from './travelFlow';
 export { vehiculeAuPas } from './problemeDeVehicule';
-export { gesteDeDetermination, gesteDIncantation, gestesDeRachat } from './combatSlice';
+export { gesteDeDetermination, gesteDIncantation, offresDesGestesOfferts } from './combatSlice';
 export { autresCarrieres, buildAdvancementView, changementVers, niveauxDeLaCarriere, offresDeSort, type TalentDesigne } from './monde/advancement';
 export {
   budgetDeDevis,
@@ -958,6 +965,7 @@ export {
   type TenantEnVue,
   type TrajetEnVue,
 } from './carteEnVue';
+export { terreDuLieu } from './terreDesLieux';
 export { DECOR_DU_PLAN_VIDE, decorDuPlan, surligneDeLaRegion, surligneDuDecor, type DecorDuPlan } from './decorDeCarte';
 export type { DecorDeCarte } from '../data/schemas/grammaire/decor';
 export { visiteursEnVue, type VisiteurEnVue } from './accueil';
@@ -989,7 +997,18 @@ export { refusDeLaBoutique } from './merchantFlow';
 export { refusDuPort } from './portFlow';
 export { offresDuLot } from './etalLotFlow';
 export { refusDuMarche } from './landMarketFlow';
-export { compagnieTenante, detenusDuGroupe, employeurDuGroupe, groupeSansBande, herosDuGroupeEmployes } from './compagnies';
+export { chefDeBande, rangsDeLaBande } from './lieutenants';
+export { refusDeNommer, refusDeRevoquer } from './lieutenantsFlow';
+export { planEnVue } from './planEnVue';
+export { refusDeFixerLaProgression } from './progressionDOffice';
+export {
+  compagnieTenante,
+  employeurDuGroupe,
+  estDetention,
+  herosDuGroupeEmployes,
+  retenusDuGroupe,
+  groupeSansBande,
+} from './compagnies';
 export { poursuitesEnVue, siteEnVue, siteDuLieuEnVue, type FouilleEnVue, type SiteEnVue } from './sites';
 export { voyageEnVue, type VoyageEnVue } from './voyageEnVue';
 export { CADENCES_AU_CHOIX, DEFAULT_VOYAGE_ORDERS, cadenceAUnEffet } from './voyageCadence';
@@ -1110,7 +1129,7 @@ export {
   type CreatorDraft,
   type StepId,
 } from './creation/brouillon';
-export { auxDesDuPlan } from './creation/engagement';
+export { apercuDeLEngagement, auxDesDuPlan } from './creation/engagement';
 export { brouillonALaDivinite, diviniteDuTalentDeCarriere, ficheDeHerosDuBrouillon } from './creation/ficheDuBrouillon';
 export { effectTableDie, findEffectTableById } from '../data/schemas/catalogue/effectTables';
 export { careersForSpecies, carriereSousLEdition } from '../data/schemas/catalogue/carrieresAleatoires';
@@ -1146,8 +1165,8 @@ export {
   type RetraitsDElagage,
 } from './persistance/elagage';
 export { refusDuProfil, type ProfilsDeCompagnie, type RecrueDuProfil } from './profilsDeCompagnie';
-export { gagesDuGroupe, semaineDeGages } from './gages';
-export { apercuDeLEngagement, engagementDeLaRecrue, estFrancTireur } from './piloteDesCompagnies';
+export { contratDeLEngage, gagesDuGroupe } from './gages';
+export { engagementDeLaRecrue, estFrancTireur } from './piloteDesCompagnies';
 export type { Livre } from '../data/schemas/catalogue/composition';
 export {
   departVers,
@@ -1278,4 +1297,5 @@ export { taverneEnVue } from './tavernFlow';
 export { enCourse, roleDansLaPoursuite } from './coureurs';
 export { pursuitOf } from './pursuitFlow';
 export { courseEnPointsOf, ecartAuPlusProche, type CourseEnPoints } from './poursuiteComplexe';
+export { presencesRevelees, type PresenceRevelee } from './revelation';
 export { fenetreDeManoeuvre } from './shipManeuver';

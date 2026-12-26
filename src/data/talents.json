@@ -18587,10 +18587,14 @@
                           "ops": [
                             {
                               "op": "testDAgir",
-                              "skill": {
-                                "id": "calme"
-                              },
-                              "difficulty": "difficile",
+                              "tests": [
+                                {
+                                  "skill": {
+                                    "id": "calme"
+                                  },
+                                  "difficulty": "difficile"
+                                }
+                              ],
                               "contre": "auteur",
                               "echec": [
                                 {

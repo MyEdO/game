@@ -16,7 +16,7 @@ import { makeRNG } from './dice';
 import { MINUTES_PER_DAY } from './clock';
 import type { CharKey, Combatant } from './types';
 import { porteEntretien, applique } from './upkeepPorte.testkit';
-import type { GameOp } from './ops';
+import type { OpPassive } from './ops';
 import { desDuTest } from './dice.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
 
@@ -56,7 +56,7 @@ const catalogue = catalogueDeTest({
 /** Pénalité aux TESTS d'une Caractéristique due aux maladies actives (LDB 20 l.151-176 : « pénalité […] à
  *  tous vos Tests ») — lit les `testMod{characteristic}` passifs des symptômes. */
 const pen = (c: Combatant, char: string): number[] =>
-  diseasePassiveOps(c, catalogue).map((m) => m.op).filter((o): o is Extract<GameOp, { op: 'testMod' }> => o.op === 'testMod' && o.characteristic === char).map((o) => o.amount);
+  diseasePassiveOps(c, catalogue).map((m) => m.op).filter((o): o is Extract<OpPassive, { op: 'testMod' }> => o.op === 'testMod' && o.characteristic === char).map((o) => o.amount);
 
 /** Lot D — complément Maladies (LDB 20) : la Litanie de la Pestilence au complet + nouveaux symptômes. */
 

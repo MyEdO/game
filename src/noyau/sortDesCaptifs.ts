@@ -29,7 +29,13 @@ import { battleRng } from './battleRng';
 import { captifDAilleurs, captifsEnJeu, laisserAuMonde, prixDuCaptif, toucherLaRancon, type Captif } from './captifs';
 import { oppositionDeLEtape } from './cascade';
 import { cloturer, comptePorteursDeSuite, confierLaSuite, MAIN_RENDUE, sequenceEnAttente } from './combatEffects';
-import { avecLaCompagnie, compagnieParId, membresDebout, placeDuHeros } from './compagnies';
+import {
+  compagnieParId,
+  detentionDe,
+  membresDebout,
+  placeDuHeros,
+  avecLaCompagnie,
+} from './compagnies';
 import { ouvrirLEvasion } from './evasionFlow';
 import { commandeLeLieu, ecrireLesPrisonniers } from './garde';
 import { TABLE_DU_CAPTIF } from './justiceDuTour';
@@ -137,7 +143,7 @@ export function refusDEchanger(s: EnJeu, compagnie: IdDeCompagnie, rendu: string
 
 /** Le détenu de la compagnie `compagnie`, ou les hommes captifs de sa faction, d'id `id`, et ce qu'il en coûte de les libérer ; `undefined` : aucun des siens. PUR. */
 function leSien(s: EnJeu, compagnie: IdDeCompagnie, id: string): { montant: number | undefined; captif?: Captif } | undefined {
-  const detenu = s.detenus.find((d) => d.heros.id === id);
+  const detenu = detentionDe(s, id);
   if (detenu) return detenu.compagnie === compagnie ? { montant: detenu.amende } : undefined;
   const captif = captifDe(s, id);
   return captif && estDesSiens(s, compagnie, captif) ? { montant: captif.rancon, captif } : undefined;
@@ -151,7 +157,7 @@ export function refusDeRacheter(s: EnJeu, compagnie: IdDeCompagnie, id: string):
   if (!sien) return { motif: 'captifDesAutres' };
   if (dejaRegle(s, compagnie, id)) return { motif: 'captifARegler' };
   if (sien.montant === undefined) return { motif: 'sansRancon' };
-  return refusDePayer(s, { detenu: s.detenus.find((d) => d.heros.id === id) }, sien.montant, compagnie);
+  return refusDePayer(s, { detenu: detentionDe(s, id) }, sien.montant, compagnie);
 }
 
 /** Ce qui refuse au détenu `id` de la compagnie `compagnie` de tenter l'évasion au tour : il n'est pas des siens ; un interlude est ouvert, où elle se joue en Activité ; il a essayé cette
@@ -159,7 +165,7 @@ export function refusDeRacheter(s: EnJeu, compagnie: IdDeCompagnie, id: string):
 export function refusDeSEvader(s: EnJeu, compagnie: IdDeCompagnie, id: string): RaisonDuRefus | null {
   const refus = refusDAgir(s, compagnie);
   if (refus) return refus;
-  const detenu = s.detenus.find((d) => d.heros.id === id);
+  const detenu = detentionDe(s, id);
   if (detenu?.compagnie !== compagnie) return { motif: 'captifDesAutres' };
   if (dejaRegle(s, compagnie, id)) return { motif: 'captifARegler' };
   if (s.interlude) return { motif: 'interludeDejaOuvert' };

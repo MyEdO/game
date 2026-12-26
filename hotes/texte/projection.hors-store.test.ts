@@ -28,7 +28,7 @@ import { nouvelEntete, ouvrirLaPartie } from '../../src/hote/partieDeTest';
 import type { Geste } from '../../src/hote/geste';
 import { casesAtteignables, projeter as projeterLaPartie } from '../../src/hote/projection';
 import { BORNES, borner, ligneDeCombattant, pageDeLaCarte, projeter, rendreLaCarte, rendreLaVue, rendreLeJournal, rendreLesCases } from './vue';
-import { initialNet } from '../../src/noyau/etat';
+import { etatInitialDuJeu } from '../../src/noyau/etat';
 import { fermerLaTable, partie, verbe } from './hote.testkit';
 import { t } from '../../src/i18n';
 import { catalogueDeLaPartie } from '../../src/hote/contenu';
@@ -170,7 +170,7 @@ describe('le champ et l’exploration se lisent', () => {
 });
 
 /** La table d'un seul siège, sans MJ. */
-const SEUL = { net: initialNet() };
+const SEUL = etatInitialDuJeu();
 
 describe('le journal', () => {
   it('la défaite ne recopie pas le journal du combat (`defaite-dome.jsonl`)', { timeout: 240_000 }, () => {

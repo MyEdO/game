@@ -76,7 +76,7 @@ const OPPOSE_GARDE = sort('oppose-garde', {
 });
 
 const scene = emptyScene('scene-test', 20, 20, CAT);
-const castable = (data: SpellData): CastableSpell => ({ id: data.id, data, range: 20, shape: 'single', landProb: () => 1, focusState: 'none', active: false });
+const castable = (data: SpellData): CastableSpell => ({ id: data.id, data, range: 20, shape: 'single', landProb: () => 1, focusState: 'none' });
 function tour(enemy: Combatant, heroes: Combatant[], extra: Partial<EnemyTurnInput>): EnemyTurnInput {
   return { enemy, heroes, scene, catalogue: CAT, env: { blocked: new Set(heroes.map((h) => `${h.pos!.x},${h.pos!.y}`)) }, movement: enemy.movement, manoeuvresSurSoiOffertes: [], spells: [], ...extra };
 }
@@ -144,7 +144,7 @@ describe('ce que la zone d’un sort joue sur qui la voit en fait la polarité e
     { landProb: 1, refEnemy: null, horizon: 1, catalogue: CAT });
   it.each([
     ['elle prend quiconque la voit : comme la même Peur à la cible', {}, 'ennemi', true],
-    ['elle trie qui elle prend : rien', { gate: 'vivant' }, 'tout', false],
+    ['elle trie qui elle prend : rien', { qui: { kind: 'has', who: 'target', what: 'group', ref: { id: 'vivant' } } }, 'tout', false],
   ] as const)('%s', (_nom, plus, cote, offensif) => {
     const s = sort('vue', { effects: zone(plus) });
     expect([spellAffinity(s, CAT), spellIsOffensive(s, CAT)]).toEqual([cote, offensif]);

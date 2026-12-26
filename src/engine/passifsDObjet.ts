@@ -1,7 +1,7 @@
 /**
  * Les ops PASSIVES des objets portés ou tenus d'un porteur, par la fiche de l'objet ou par ses Qualités : SEULE lecture,
  * que partagent les collecteurs de modificateurs (`passiveMods`), de Talents (`talentsOctroyes`) et de Traits
- * (`synchroniserLesTraitsDesObjets`). ADE II 04 l.216-228
+ * (`synchroniserLesTraitsConferes`). ADE II 04 l.216-228
  */
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';

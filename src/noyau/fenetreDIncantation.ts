@@ -284,7 +284,7 @@ export function refusDesOptionsDeSurincantation(s: EtatDIncantation, cles: reado
   const condition = e.groupes.find((g) => !g.ouvert && g.options.some((o) => nouvelles.includes(o)))?.condition;
   if (condition) return { motif: 'conditionDOptionNonTenue', condition };
   const apres = etatDeLaSurincantation(s, cat, surincantationRejugee(s, { ...e.pc, optionsDeSurincantation: prises.map((o) => o.cle) }));
-  const pose = optionsEnTrop(prises, apres?.sort.effects);
+  const pose = optionsEnTrop(prises, apres?.sort.effects, etatDeLaSurincantation(s, cat, { ...e.pc, optionsDeSurincantation: [] })?.sort.effects);
   if (pose) return { motif: 'poseEnDouble', pose };
   if (exclusionRompue(e.groupes, cles, Object.values(apres?.oc ?? {}).some(Boolean))) return { motif: 'surincantationExclusive' };
   return apres && apres.drRestants < 0 ? { motif: 'surincantationEpuisee' } : null;

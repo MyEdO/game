@@ -53,7 +53,7 @@
 .pion.gisant .pv-fig, .pion.sorti .pv-fig { opacity: 0; }
 .pion.sans-blessures .pv-fig { display: none; }
 .pion.gisant .socle { opacity: .5; }
-:is(.pion.sorti, .pion.hors-plan) .figurine { opacity: .45; }
+:is(.pion.sorti, .pion.hors-plan, .pion.inapercu) .figurine { opacity: .45; }
 .pion.hors-plan .pv-fig { opacity: .45; }
 /* la ville 3D d'un combat sans cases (`villeVueDeHaut`, `plateau.ts`), à la taille du champ qui la couvre : elle déborde le cadre des pions */
 .ville-du-combat { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
@@ -99,6 +99,7 @@
 .combat-ecran .plateau-sol { pointer-events: none; }
 .combat-ecran .plateau-sol .case { pointer-events: auto; }
 .combat-ecran .case.jouable { cursor: pointer; stroke: var(--or-eclat); stroke-width: 1.5; }
+.combat-ecran .case.presence { stroke: var(--ivoire); stroke-width: 2.5; }
 .combat-ecran .case.jouable:hover { stroke: var(--ivoire); stroke-width: 3; }
 .combat-ecran > .main, .combat-ecran > .attente-du-tour {
   position: absolute; inset: auto var(--bord) max(10px, env(safe-area-inset-bottom, 0px)); z-index: 4;
@@ -183,6 +184,8 @@
 .pion-de-compagnie .ecu { filter: drop-shadow(0 1px 1.5px rgba(0,0,0,.7)); }
 .pion-de-compagnie .fond-d-embleme, .ecu-de-compagnie .fond-d-embleme { fill: var(--ivoire); }
 .pion-de-compagnie .effectif, .ecu-de-compagnie .effectif { font-family: "Chiffres", sans-serif; font-weight: 700; fill: var(--ivoire); text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+.hors-de-vue :is(.ecu, .fond-d-embleme, .embleme, .effectif) { opacity: .45; }
+.pion-de-compagnie .vue-le { font-family: "Chiffres", sans-serif; fill: var(--ivoire); text-anchor: middle; paint-order: stroke; stroke: rgba(0,0,0,.75); stroke-width: 2; vector-effect: non-scaling-stroke; }
 .pion-de-compagnie:hover .ecu { stroke-width: 2.5; }
 .pion-de-compagnie.choisie .ecu { stroke-width: 3; filter: drop-shadow(0 0 4px var(--or-eclat)) drop-shadow(0 0 2px var(--or-eclat)); }
 .pion-de-compagnie .anneau { fill: rgba(255,226,166,.35); stroke: var(--or-eclat); stroke-width: 2; vector-effect: non-scaling-stroke; }
@@ -214,6 +217,7 @@ g.trajet.choisie .sous-trait { stroke-width: 9; stroke: var(--or-eclat); opacity
 .avertissement-de-la-carte { position: absolute; }
 .appel-de-la-carte { position: absolute; display: flex; }
 .appel-de-la-carte .plaque { width: 100%; }
+.appel-de-la-carte .plaque[data-touche]::after { content: attr(data-touche); position: absolute; right: 8px; top: 4px; font: 700 12px "Alegreya Sans", sans-serif; opacity: .75; }
 .mini-carte > .fond { padding: 6px !important; }
 .mini-carte-du-monde { display: block; width: 100%; height: 100%; cursor: crosshair; background: var(--carte-terre); border-radius: 2px; }
 .mini-carte-du-monde .routes polyline { stroke: var(--laiton); stroke-width: 1; vector-effect: non-scaling-stroke; opacity: .7; }

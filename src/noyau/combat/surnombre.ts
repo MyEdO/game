@@ -1,5 +1,5 @@
 import { passiveMods } from '../../engine/trauma';
-import { campOf } from '../../engine/relations';
+import { campOf, type Camp } from '../../engine/relations';
 import type { Combatant, Weapon } from '../../engine/types';
 import type { Jeu } from '../etat';
 import type { Scene } from '../monde/scene';
@@ -143,18 +143,18 @@ export function surnombreSubi(combattants: readonly Combatant[], cible: Combatan
 }
 
 /** Les combattants posés et au contact de la cible. ZI 13 l.193 ; arbitrage #4202. */
-export function auContactParmi(scene: Scene | null, combattants: readonly Combatant[], cible: Combatant, kind: Combatant['kind'], cat: Catalogue = catalogueDuProcessus()): Combatant[] {
-  return combattants.filter((c) => c.kind === kind && !c.riderId && compteDansLeCombat(c, cat) && c.pos && auContact(scene, c, cible, cat));
+export function auContactParmi(scene: Scene | null, combattants: readonly Combatant[], cible: Combatant, camp: Camp, cat: Catalogue = catalogueDuProcessus()): Combatant[] {
+  return combattants.filter((c) => campOf(c) === camp && !c.riderId && compteDansLeCombat(c, cat) && c.pos && auContact(scene, c, cible, cat));
 }
 
-/** Les alliés (même `kind`) posés au contact de `c`, lui exclu. */
+/** Les alliés (même `campOf`) posés au contact de `c`, lui exclu. */
 export function alliesAuContactParmi(scene: Scene | null, combattants: readonly Combatant[], c: Combatant, cat: Catalogue = catalogueDuProcessus()): Combatant[] {
-  return auContactParmi(scene, combattants, c, c.kind, cat).filter((a) => a.id !== c.id);
+  return auContactParmi(scene, combattants, c, campOf(c), cat).filter((a) => a.id !== c.id);
 }
 
 /** Le décompte d'`auContactParmi`. */
-export function effectifAuContactParmi(scene: Scene | null, combattants: readonly Combatant[], cible: Combatant, kind: Combatant['kind'], cat: Catalogue = catalogueDuProcessus()): number {
-  return auContactParmi(scene, combattants, cible, kind, cat).length;
+export function effectifAuContactParmi(scene: Scene | null, combattants: readonly Combatant[], cible: Combatant, camp: Camp, cat: Catalogue = catalogueDuProcessus()): number {
+  return auContactParmi(scene, combattants, cible, camp, cat).length;
 }
 
 /** Le bouclier du binôme de `c` et son porteur (ZI 13 l.193) : celui que tient un allié au contact (`auContactParmi`)

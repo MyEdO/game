@@ -22,12 +22,16 @@ import { aurasDuCombat, objetsPoses } from '../monde/auras';
 import { inBattleId, porteurParId } from '../monde/combatants';
 import type { Pt } from '../monde/path';
 import { applyTriggeredEffects, effetsDuPassif } from '../triggeredEffects';
+import { reveiller } from './reveil';
 
-/** Un bruit fort de `emetteur` effraie chaque combattant en état à qui il parvient (`sonParvient`) : son `onStartled`, cause `noise`. LDB 85 l.249 ; CRB 115 l.274 */
+/** Un bruit fort de `emetteur` effraie chaque combattant en état à qui il parvient (`sonParvient`) : son `onStartled`, cause `noise` ; il
+ *  réveille les dormeurs (`reveiller`). LDB 85 l.249 ; CRB 115 l.274 ; LDB 47 l.277 */
 export function effrayerDuBruit(get: Get, set: SetFn, emetteur: Parameters<typeof sonParvient>[0], sink: (entree: EntreeDuJournal, id: string) => void): void {
   const { battle, catalogue } = get();
   for (const c of battle?.combatants ?? []) {
-    if (!isOutOfAction(c, catalogue) && sonParvient(emetteur, c)) emitCombatEvent('onStartled', { get, set, battle, self: c, sink: (entree) => sink(entree, c.id), triggerCtx: { startleCause: 'noise' } });
+    if (!sonParvient(emetteur, c)) continue;
+    if (!isOutOfAction(c, catalogue)) emitCombatEvent('onStartled', { get, set, battle, self: c, sink: (entree) => sink(entree, c.id), triggerCtx: { startleCause: 'noise' } });
+    else for (const entree of reveiller(get, set, c, { par: 'bruit' })) sink(entree, c.id);
   }
 }
 
@@ -85,7 +89,7 @@ export function franchirLesAuras(get: Get, set: SetFn, mover: Combatant, depart:
   const cat = catalogueDu(get());
   const poses = objetsPoses(scene, objetsAuSol, cat);
   const recues = (pos: Pt): Map<string, Map<string, PassiveMod[]>> =>
-    new Map([...aurasDuCombat(scene, battle.combatants.map((c) => (c.id === mover.id ? { ...c, pos } : c)), possessions, poses, battle.zones, cat)].map(([id, mods]) => {
+    new Map([...aurasDuCombat(scene, battle.combatants.map((c) => (c.id === mover.id ? { ...c, pos } : c)), possessions, poses, cat)].map(([id, mods]) => {
       const parCle = new Map<string, PassiveMod[]>();
       for (const m of mods) if (m.op.op === 'sentinelle' || m.op.op === 'effetsDeclenches') parCle.set(JSON.stringify(m), [...(parCle.get(JSON.stringify(m)) ?? []), m]);
       return [id, parCle];

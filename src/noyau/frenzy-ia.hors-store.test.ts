@@ -49,11 +49,11 @@ function input(enemy: Combatant, heroes: Combatant[], extra: Partial<EnemyTurnIn
 }
 
 describe('Frénésie IA — la cible imposée par la porte du joueur (chooseEnemyAction, pur, LDB 21 l.33)', () => {
-  it('frenzied : vise la cible imposée (`cibleDeFrenesie`), pas le plus faible distant', () => {
+  it('frenzied : vise la cible imposée (`cibleImposee`), pas le plus faible distant', () => {
     const e = mk('e', 'ennemi', { x: 5, y: 5 }, { psychState: [{ type: 'frenesie' }], movement: 4 });
     const near = mk('near', 'heros', { x: 5, y: 6 }, { wounds: blessuresDeBase(10) }); // proche, costaud
     const far = mk('far', 'heros', { x: 5, y: 9 }, { wounds: blessuresDeBase(10, 2) }); // faible, atteignable MAIS plus loin
-    const action = chooseEnemyAction(input(e, [near, far], { cibleDeFrenesie: near }));
+    const action = chooseEnemyAction(input(e, [near, far], { cibleImposee: near }));
     const tid = (action as { targetId?: string; thenTargetId?: string }).targetId ?? (action as { thenTargetId?: string }).thenTargetId;
     expect(tid).toBe('near');
   });
