@@ -1915,10 +1915,14 @@ const DECLARATIONS_D_OPS = {
     perSL: formuleParDRSchema.optional(),
     terrain: z.literal(true).optional(),
     auRoundSuivant: z.literal(true).optional(),
+    /** Le Test par lequel une cible adverse, arrivée, change sa destination d'un mètre par DR, au cap de son choix. LRCC 23 l.117 */
+    devie: z.lazy(() => flowTestSchema).optional(),
+    /** La hauteur que le trajet survole ; un obstacle plus haut, un plancher ou un toit l'arrête (`trajetDegage`). VDM 08 l.486 */
+    survolM: formuleSansTirageSchema.optional(),
     surLOccupant: nommerChamps(z.strictObject({ recul: z.number().min(0), etats: refs('etat', { min: 1 }) }), { recul: { label: "recul (m)" }, etats: { label: "États", texte: { regime: "technique" } } }).optional(),
     surLesEngages: nommerChamps(z.strictObject({ depart: z.literal(true).optional(), arrivee: z.literal(true).optional(), etats: refs('etat', { min: 1 }) }), { depart: { label: "au départ" }, arrivee: { label: "à l’arrivée" }, etats: { label: "États", texte: { regime: "technique" } } })
       .refine((v) => v.depart || v.arrivee, { message: '« surLesEngages » dit « depart », « arrivee » ou les deux' }).optional(),
-  }).refine((v) => !v.surLOccupant || v.auRoundSuivant, { path: ['surLOccupant'], message: '« surLOccupant » exige « auRoundSuivant » : une arrivée immédiate vise une case libre' }), { op: { label: "opération"  }, meters: { label: "distance (m)" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, perSL: { label: "par DR" }, terrain: { label: "gêné par le terrain" }, auRoundSuivant: { label: "arrive au Round suivant" }, surLOccupant: { label: "sur qui occupe l’arrivée" }, surLesEngages: { label: "sur les ennemis Engagés" } }),
+  }).refine((v) => !v.surLOccupant || v.auRoundSuivant, { path: ['surLOccupant'], message: '« surLOccupant » exige « auRoundSuivant » : une arrivée immédiate vise une case libre' }), { op: { label: "opération"  }, meters: { label: "distance (m)" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, perSL: { label: "par DR" }, terrain: { label: "gêné par le terrain" }, auRoundSuivant: { label: "arrive au Round suivant" }, devie: { label: "Test de la cible adverse", hint: "Réussi, elle change sa destination de DR mètres" }, survolM: { label: "hauteur survolée (m)", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } }, surLOccupant: { label: "sur qui occupe l’arrivée" }, surLesEngages: { label: "sur les ennemis Engagés" } }),
   armourPierce: nommerChamps(z.strictObject({ op: z.literal('armourPierce'), amount: z.number().min(0), bypass: z.union([armourBypassSchema, paNonMetalliquesSchema]).optional(), /** ACE 05 l.708 */ ignoreBE: z.literal(true).optional() }), { op: { label: "opération"  }, amount: { label: "PA retirés" }, bypass: { label: "armure ignorée" }, ignoreBE: { label: "Bonus d’Endurance ignoré" } }),
   condition: nommerChamps(z.strictObject({
     op: z.literal('condition'),
@@ -3046,12 +3050,12 @@ const DECLARATIONS_D_OPS = {
   /** `allegeance` — le porteur passe au camp du lanceur (`campOf`) tant que l'effet dure ; `conduite` : le lanceur joue son
    *  tour, ou il agit de lui-même (`aiDriven`, `siegeDe`). LDB 47 l.61 ; LDB 48 l.68 */
   allegeance: nommerChamps(z.strictObject({ op: z.literal('allegeance'), conduite: conduiteDuCombattantSchema }), { op: { label: 'opération' }, conduite: { label: 'conduite' } }),
-  /** `tourImpose` — passif : ce que l'effet impose au tour du porteur. `attaquer` : le plus proche, seule cible ouverte
-   *  (`cibleImposee`, `noyau/refusDuTour.ts`) ; `errer`, `rejoindre` : son Mouvement, joué à l'ouverture de son tour
+  /** `tourImpose` — passif : ce que l'effet impose au tour du porteur. `attaquer` : le plus proche, ou la `designee`
+   *  (`ActiveEffect.cibleDesignee`), seule cible ouverte (`cibleImposee`, `noyau/refusDuTour.ts`) ; `errer`, `rejoindre` : son Mouvement, joué à l'ouverture de son tour
    *  (`jouerLeMouvementImpose`, `noyau/combatFlow.ts`). AA 06 l.531 ; PDTC 27 l.192, l.267, l.383 ; VDM 08 l.345-346 ;
    *  VDM 11 l.278-279 */
   tourImpose: z.union([
-    nommerNoeud(nommerChamps(z.strictObject({ ...nomDOpTourImpose, geste: z.literal('attaquer'), parmi: enumNomme({ adversaires: 'ses adversaires', tous: 'toutes les créatures, alliées comprises' }) }), { op: { label: 'opération' }, geste: { label: 'geste' }, parmi: { label: 'le plus proche parmi' } }), { label: 'attaquer le plus proche' }),
+    nommerNoeud(nommerChamps(z.strictObject({ ...nomDOpTourImpose, geste: z.literal('attaquer'), parmi: enumNomme({ adversaires: 'le plus proche de ses adversaires', tous: 'la plus proche des créatures, alliées comprises', designee: 'celle que son invocateur désigne' }) }), { op: { label: 'opération' }, geste: { label: 'geste' }, parmi: { label: 'cible' } }), { label: 'attaquer' }),
     nommerNoeud(nommerChamps(z.strictObject({ ...nomDOpTourImpose, geste: z.literal('errer') }), { op: { label: 'opération' }, geste: { label: 'geste' } }), { label: 'errer au hasard' }),
     nommerNoeud(nommerChamps(z.strictObject({ ...nomDOpTourImpose, geste: z.literal('rejoindre'), qui: enumNomme({ plusProche: 'la créature la plus proche', lanceur: 'le lanceur' }) }), { op: { label: 'opération' }, geste: { label: 'geste' }, qui: { label: 'qui' } }), { label: 'rejoindre quelqu’un' }),
   ]),
@@ -3188,9 +3192,11 @@ const DECLARATIONS_D_OPS = {
     .refine((o) => (o.tire === undefined) === (o.durationDays === undefined), { path: ['durationDays'], message: 'oublierLeSort : un Sort tiré au sort s’oublie pour ses « durationDays », le Sort lancé sans terme.' }), {
     op: { label: "opération" }, tire: { label: 'un Sort tiré au sort' }, durationDays: META_DE_DUREE_D_OBJET.durationDays,
   }),
-  /** Tout ce que l'objet `origine` a posé sur le porteur se tait pour la durée du contexte (`suspendSource`). MSRC 04 l.211 */
-  suspendreLObjet: nommerChamps(z.strictObject({ op: z.literal('suspendreLObjet'), origine: ref('trapping').optional(), parmi: enumNomme({ magiques: 'ses objets magiques' }).optional() })
-    .refine((o) => (o.origine === undefined) !== (o.parmi === undefined), { path: ['origine'], message: '`origine` nomme l’objet, `parmi` les prend tous : l’un ou l’autre.' }), {
+  /** Tout ce que l'objet `origine` a posé sur le porteur se tait pour la durée du contexte (`suspendSource`) ; `parmi`, celui de chacun de
+   *  ses objets magiques, ou ses pièces d'armure, qui ne le protègent plus (`armureOtee`). MSRC 04 l.211 ; ADE3 47 l.67 ; VDM 10 l.453 */
+  suspendreLObjet: nommerChamps(z.strictObject({
+    op: z.literal('suspendreLObjet'), origine: ref('trapping').optional(), parmi: enumNomme({ magiques: 'ses objets magiques', armure: 'l’armure qu’il porte' }).optional(),
+  }).refine((o) => (o.origine === undefined) !== (o.parmi === undefined), { path: ['origine'], message: '`origine` nomme l’objet, `parmi` les prend tous : l’un ou l’autre.' }), {
     op: { label: "opération" }, origine: { label: "objet d’origine", texte: { regime: "technique" } }, parmi: { label: "tous parmi" },
   }),
   /** Les zones du Sort qui offre le geste vont à la case que choisit son lanceur, à portée du Sort. LDB 48 l.100 ; LRCC 23 l.269 ;
@@ -3418,6 +3424,13 @@ const DECLARATIONS_D_OPS = {
       if (refuse) ctx.addIssue({ code: 'custom', path: ['cible'], message: `Objet « ${objet.id} » : la table de Cibles « ${cible.id} » tire un Groupe absent de ses spécialisations (« ${refuse} »…).` });
     };
   })), { op: { label: "opération"  }, apparence: { label: "apparence" }, objet: { label: "objet" }, identified: { label: "identifié", hint: "Ne se pose qu’à « faux » : l’objet arrive non identifié" }, sortTire: { label: "Sort tiré que porte l’objet" }, cible: { label: "Cible tirée que porte l’objet" }, custom: { label: "profil personnalisé" , texte: { regime: "designation"} }, count: { label: "nombre" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, perSL: { label: "par DR" }, aLUnite: { label: 'compté à l’unité' }, parTranche: { label: "un objet par tranche de" }, price: { label: "prix" }, qualities: { label: "Atouts ajoutés" , texte: { regime: "technique"} }, aComposer: { label: "à composer avec l’Activité" }, aChoisir: { label: 'objet choisi sous une option' }, jusquAuTerme: { label: 'repris au terme de la Durée' } }),
+  /** L'auteur choisit un adversaire en vue, puis lesquels de ses invoqués de ce Sort l'attaquent (`crochetsDInvocation`) : `nombre` au
+   *  plus, tous sans lui ; sur un autre que l'auteur, il est la cible. `uneFois` : l'attaque donnée, l'invoqué disparaît. LDB 49 l.85 ;
+   *  LDB 50 l.43 ; ADE3 64 l.29 ; CRB 073 l.31 */
+  donnerUnOrdre: nommerChamps(z.strictObject({ op: z.literal('donnerUnOrdre'), nombre: formuleSansTirageSchema.optional(), uneFois: z.literal(true).optional() }), {
+    op: { label: 'opération' }, nombre: { label: 'invoqués au plus', hint: 'Absent : tous', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } },
+    uneFois: { label: 'disparaît, son attaque donnée' },
+  }),
   /** `poste` : les invoqués sont des gens de ce poste de l'établissement du héros (`MarqueDeSorte.poste`), un de moins par
    *  homme qui y manque ; un mort en quitte le poste (`noyau/summonFlow.ts`). DSLF 059 l.33 ; DSLF 060 l.49 */
   summon: nommerChamps(affinerAvecCatalogues(z.strictObject({
@@ -3437,17 +3450,27 @@ const DECLARATIONS_D_OPS = {
     camp: campDeLInvocationSchema.optional(),
     /** `soi` : l'invoqué agit de lui-même (`Combatant.aiControlled`) ; absent, son camp dit qui le joue. PDTC 27 l.137 */
     conduite: conduiteDuCombattantSchema.optional(),
-    /** Le cercle que la créature ne quitte qu'en repartant : son diamètre en mètres autour de sa place d'arrivée, et les Rounds,
-     *  comptés sur elle, qui lui restent une fois sortie. RM 48 l.435 */
-    cercle: nommerChamps(z.strictObject({ diametre: formuleSansTirageSchema, sursis: formuleSansTirageSchema }), {
-      diametre: { label: 'diamètre (m)', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } },
-      sursis: { label: 'Rounds hors du cercle', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } },
+    /** Ce qui retient la créature : `metres` au plus de sa place d'arrivée, du lanceur, ou du feu d'où elle sort. `sursis` : elle le
+     *  passe, et il lui reste ces Rounds, comptés sur elle ; sans lui, elle ne le passe pas (`laisseDe`). `retour` : sa fin de Tour la
+     *  ramène auprès du lanceur. RM 48 l.435 ; VDM 09 l.434 ; VDM 10 l.314, l.400 */
+    laisse: nommerChamps(z.strictObject({
+      metres: formuleSansTirageSchema,
+      autour: enumNomme({ arrivee: 'sa place d’arrivée', lanceur: 'le lanceur', feu: 'le feu au contact du lanceur' }),
+      sursis: formuleSansTirageSchema.optional(),
+      retour: z.literal(true).optional(),
+    }), {
+      metres: { label: 'distance (m)', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } },
+      autour: { label: 'autour de' },
+      sursis: { label: 'Rounds hors de sa distance', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } },
+      retour: { label: 'ramenée au lanceur en fin de Tour' },
     }).optional(),
     /** VDM 11 l.504 ; VDM 04 l.481 */
     empoigne: z.literal(true).optional(),
     despawnIfCasterDown: z.boolean().optional(),
     /** Elle surgit de la cible de l'op, que le lanceur soit là ou non. EDOC 13 l.443 */
     surLaCible: z.literal(true).optional(),
+    /** Deux créatures de ce Sort n'attaquent pas la même cible dans un Round (`detourneDe`). VDM 10 l.400 */
+    ciblesDistinctes: z.literal(true).optional(),
     /** Aucun siège ne la tient (`Combatant.aiControlled`). EDOC 13 l.443 */
     aiControlled: z.literal(true).optional(),
     /** Ses Traits sans effet le temps du Sort, qu'elle lui survit. EDOC 13 l.321 */
@@ -3457,7 +3480,7 @@ const DECLARATIONS_D_OPS = {
     return ({ poste }, ctx) => {
       if (poste && !entreeDe('lieuxServices', poste.sorte.id, cat())?.marques?.some((m) => m.id === poste.id && m.poste)) ctx.addIssue({ code: 'custom', path: ['poste', 'id'], message: `« ${poste.id} » n’est pas un poste de la sorte ${poste.sorte.id}.` });
     };
-  }), { op: { label: "opération"  }, creature: { label: "créature" }, poste: { label: "gens du poste" }, count: { label: "nombre" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, countPerSL: { label: "nombre par DR" }, etats: { label: "États à l’arrivée", texte: { regime: "technique" } }, caracteristiques: { label: "Caractéristiques tirées du lanceur" }, mouvement: { label: "Mouvement du lanceur" }, addTraits: { label: "traits ajoutés" }, size: { label: "Taille"  }, camp: { label: "camp" }, conduite: { label: "conduite" }, cercle: { label: "cercle d’invocation" }, empoigne: { label: "empoigner sa cible à l’arrivée" }, despawnIfCasterDown: { label: "disparaître avec le lanceur" }, surLaCible: { label: "surgit de la cible" }, aiControlled: { label: "jouée par l’automate" }, traitsSuspendus: { label: "Traits suspendus le temps du sort", hint: "La créature reste une fois le sort achevé", texte: { regime: "technique" } } }),
+  }), { op: { label: "opération"  }, creature: { label: "créature" }, poste: { label: "gens du poste" }, count: { label: "nombre" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, countPerSL: { label: "nombre par DR" }, etats: { label: "États à l’arrivée", texte: { regime: "technique" } }, caracteristiques: { label: "Caractéristiques tirées du lanceur" }, mouvement: { label: "Mouvement du lanceur" }, addTraits: { label: "traits ajoutés" }, size: { label: "Taille"  }, camp: { label: "camp" }, conduite: { label: "conduite" }, laisse: { label: "distance à ne pas passer" }, empoigne: { label: "empoigner sa cible à l’arrivée" }, despawnIfCasterDown: { label: "disparaître avec le lanceur" }, surLaCible: { label: "surgit de la cible" }, ciblesDistinctes: { label: "une cible chacune dans le Round" }, aiControlled: { label: "jouée par l’automate" }, traitsSuspendus: { label: "Traits suspendus le temps du sort", hint: "La créature reste une fois le sort achevé", texte: { regime: "technique" } } }),
   scheduleRespawn: nommerChamps(z.strictObject({
     op: z.literal('scheduleRespawn'),
     creature: ref(ouReserve(idDe('creature'), SELF_REF)),
@@ -4549,7 +4572,7 @@ export const relationOrCampSchema = enumNomme({
 
 /** Donnée FIXE d'un acteur, comparable par la Condition `compare` (`ActorField`, `engine/flowCore`).
  *  UNE instance pour les deux côtés de la comparaison (sujet et valeur). */
-export const actorFieldSchema = enumNomme({ woundsCurrent: 'PB courants', woundsMax: 'PB max', size: 'Taille', cranDeTaille: 'Cran de Taille', advantage: 'Avantage', blessuresRecues: 'Blessures reçues de la touche', armureDuCorps: 'Armure portée au corps', armureDeMetal: 'Armure de métal portée', enCourse: 'En train de courir', meilleureArme: 'Dégâts de la meilleure arme', armesAPoudre: 'Armes à poudre portées', joursSansManger: 'Jours sans manger', initiativeDeCombat: 'Initiative de combat', age: 'Âge', blessuresCritiques: 'Blessures critiques portées', destin: 'Points de Destin', chance: 'Points de Chance', focalisation: 'DR de Focalisation en cours', minutesDepuisCorruption: 'Minutes depuis son dernier gain de Corruption', corruption: 'Points de Corruption', peche: 'Points de Péché', echelonDeStatut: 'Échelon de Statut : 0 Bronze, 1 Argent, 2 Or' });
+export const actorFieldSchema = enumNomme({ woundsCurrent: 'PB courants', woundsMax: 'PB max', size: 'Taille', cranDeTaille: 'Cran de Taille', advantage: 'Avantage', blessuresRecues: 'Blessures reçues de la touche', armureDuCorps: 'Armure portée au corps', armureDeMetal: 'Armure de métal portée', enCourse: 'En train de courir', meilleureArme: 'Dégâts de la meilleure arme', armesAPoudre: 'Armes à poudre portées', allonge: 'Allonge de l’arme de mêlée : 0 Personnelle, 3 Moyenne, 4 Longue, 6 Considérable', joursSansManger: 'Jours sans manger', initiativeDeCombat: 'Initiative de combat', age: 'Âge', blessuresCritiques: 'Blessures critiques portées', destin: 'Points de Destin', chance: 'Points de Chance', focalisation: 'DR de Focalisation en cours', minutesDepuisCorruption: 'Minutes depuis son dernier gain de Corruption', corruption: 'Points de Corruption', peche: 'Points de Péché', echelonDeStatut: 'Échelon de Statut : 0 Bronze, 1 Argent, 2 Or' });
 
 /** QUANTIFICATEUR sur le groupe des héros (`partyDead`/`skill`/`career`/`species`/`status`) — déclaré
  *  au module : sous le `lazy` de `conditionSchema`, ses cinq sites rendaient 1 475 nœuds jumeaux. */
@@ -5777,6 +5800,8 @@ export const effectTriggerSchema = enumNomme({
   onSortDissipe: 'En dissipant un Sort par sa Résistance à la Magie',
   /** Le PORTEUR vient de gagner son Distraire contre la victime (`resolveDistraire`). LDB 10 l.364 ; CRB 021 l.199 */
   onDistraction: 'En distrayant un adversaire',
+  /** Le PORTEUR vient d'être arrosé à pleine contenance (`aspergerDEau`). VDM 10 l.314 */
+  onAsperge: 'Arrosé d’eau',
   /** La touche du PORTEUR en mode Battement vient de battre la lame de la victime (`hitModifiers`). CRB 021 l.63 */
   onBattement: 'En battant la lame d’un adversaire',
   /** Le PORTEUR vient de prêter la protection de son bouclier à la victime, un allié (`transmettreLaProtection`). CRB 021 l.592 */
@@ -6119,6 +6144,7 @@ export const OP_LABEL: Record<keyof DeclarationsDOps, string> = {
   grantNaturalWeapon: 'Accorder une arme naturelle',
   grantFreeAttack: 'Accorder une attaque gratuite',
   incantationImparfaite: 'Incantation Imparfaite',
+  donnerUnOrdre: 'Désigner la cible de ses invoqués',
   oups: 'Jet sur le Tableau des Oups !',
   interruptFocus: 'Interrompre la Focalisation',
   desarconner: 'Tomber de sa monture',
@@ -6676,6 +6702,10 @@ function branchesDeFlow<E, T, C, D, R>(feuille: z.ZodType<E>, condition: z.ZodTy
     parDR: formuleParDRSchema.optional(),
     distinctes: z.literal(true).optional(),
     parmi: condition.optional(),
+    /** Désignables : ceux qui se tiennent à `metres` au plus de la cible touchée, elle exceptée, ou du lanceur. VDM 10 l.364 ; VDM 07 l.481 */
+    autour: nommerChamps(z.strictObject({ de: enumNomme({ cible: 'la cible', lanceur: 'le lanceur' }), metres: formuleSansTirageSchema }), {
+      de: { label: 'autour de' }, metres: { label: 'rayon (m)', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } },
+    }).optional(),
     effets: renvoi.optional(),
   }), {
     kind: { label: 'type' },
@@ -6683,6 +6713,7 @@ function branchesDeFlow<E, T, C, D, R>(feuille: z.ZodType<E>, condition: z.ZodTy
     parDR: { label: 'désignations par DR', hint: 'Absent : le nombre de base seul' },
     distinctes: { label: 'cibles distinctes', hint: 'Absent : la même cible se désigne plusieurs fois' },
     parmi: { label: 'désignable si', hint: 'Jugée sur chaque cible que le sort touche ou, sans zone ni nombre de cibles, à sa portée' },
+    autour: { label: 'dans un rayon', hint: 'Absent : ceux que le sort touche ou atteint' },
     effets: { label: 'effets sur la cible désignée', hint: 'Absent : ceux du sort, sur sa Zone d’Effet autour de la cible désignée' },
   }), 'arbreDeFlow', 'flow.repartition'));
   // HEPG 30 ; TOS 29

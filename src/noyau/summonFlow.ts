@@ -19,14 +19,14 @@ import type { Get, Set as SetFn } from './flowTypes';
 import { pointDeCase, type Pt, tileKey } from './monde/path';
 import type { Scene, SceneEntity } from './monde/scene';
 import { corpsEnPlace, occupied, placesEnCercles, tientDebout } from './monde/combatGeometry';
-import { footprintN, footprintTiles, rayonDuCorps } from './monde/footprint';
+import { auContact, footprintN, footprintTiles, rayonDuCorps } from './monde/footprint';
 import { actorIn, inBattleId } from './monde/combatants';
 import { ficheDuPnjDeScene } from './monde/sceneNpc';
 import { bus, EVT } from './bus';
 import { garderLesFichesDesPnj, retirerDeSaScene } from './combatPlacement';
 import { addEntity } from './sceneEdit';
 import { GRAPPLE_SOURCE, sortirDeLOrdre } from './combatFlow';
-import { spawnEnemy, traitsDeLIndividu } from './monde/spawn';
+import { placerLeCouple, spawnEnemy, traitsDeLIndividu } from './monde/spawn';
 import { posesOctroyees } from '../engine/traitOctroye';
 import { effectiveMovement } from '../engine/encumbrance';
 import { areGrappling, peutEtreEmpoigne } from '../engine/grapple';
@@ -49,6 +49,8 @@ import { entreeDeSansObjet, type EntreeDuJournal } from '../engine/journal';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { sourceSansDe } from './rollSeam';
 import { bienDuHeros } from './bourseFlow';
+import { feuxDuDecor } from './feuDuDecor';
+import { discTiles } from './monde/zones';
 import { aguerrirLesRecrues } from './marques';
 import { sourdsALAppel } from './personnel';
 
@@ -149,6 +151,9 @@ export function applySummon(get: Get, set: SetFn, caster: Combatant, summon: Inv
   if (!scene || !centre || (!battle && 'porteur' in summon)) {
     return [entreeDeSansObjet(nomDe(caster), { motif: 'invocationHorsRencontre' })];
   }
+  const borne = summon.laisse;
+  const [feu] = borne?.autour === 'feu' ? feuxDuDecor(scene, discTiles(centre, 1, centre.z, echelleDe(scene)), true, cat) : [];
+  if (borne?.autour === 'feu' && !feu) return [entreeDeSansObjet(nomDe(caster), { motif: 'invocationSansCase', ...echelleDuFait(scene) })];
   const kind = kindDeLInvoque(caster, summon.camp);
   const base = battle?.combatants.length;
   // SWC 06 l.89
@@ -186,16 +191,19 @@ export function applySummon(get: Get, set: SetFn, caster: Combatant, summon: Inv
       venues.push(...entrer(c));
       return;
     }
-    const cercle = summon.cercle && {
-      centre: pos, rayonM: valeurSansTirage(summon.cercle.diametre, caster, cat) / 2, sursis: Math.max(1, valeurSansTirage(summon.cercle.sursis, c, cat)),
+    const laisse = borne && {
+      metres: valeurSansTirage(borne.metres, caster, cat), ...(borne.autour === 'lanceur' ? {} : { centre: feu ? { ...feu.pos } : pos }),
+      ...(borne.sursis === undefined ? {} : { sursis: Math.max(1, valeurSansTirage(borne.sursis, c, cat)) }), ...(borne.retour ? { retour: borne.retour } : {}),
     };
     c.summon = {
       byId: caster.id,
       ...(opts.label ? { label: opts.label } : {}),
-      ...(cercle ? { cercle } : battle && opts.rounds != null && !summon.traitsSuspendus ? { expiresAtRound: battle.round + opts.rounds } : {}),
+      ...(laisse ? { laisse } : {}),
+      ...(laisse?.sursis === undefined && battle && opts.rounds != null && !summon.traitsSuspendus ? { expiresAtRound: battle.round + opts.rounds } : {}),
       ...(fin !== undefined && !summon.traitsSuspendus ? { expiresAtTime: fin } : {}),
       ...(summon.despawnIfCasterDown ? { despawnIfSummonerDown: true } : {}),
       ...(opts.spellId ? { spellId: opts.spellId } : {}),
+      ...(summon.ciblesDistinctes ? { ciblesDistinctes: true as const } : {}),
       ...(poste && bien ? { poste: { bien, id: poste.id } } : {}),
       ...(proie ? { empoigne: proie.id } : {}),
     };
@@ -214,15 +222,16 @@ export function applySummon(get: Get, set: SetFn, caster: Combatant, summon: Inv
  * Dissipe les invocations expirées, au franchissement de Round ou à la fin d'une prise : durée écoulée (`round` a dépassé
  * `expiresAtRound`), lanceur hors de combat (`despawnIfSummonerDown`) OU cible de la prise libérée (`empoigne`, VDM 11 l.509). Chacune sort de la rencontre
  * (`sortirDeLaRencontre`, raison `finDInvocation`), puis quitte la bataille (combattants, et ordre par `sortirDeLOrdre`) ;
- * rend leurs faits. Une créature sortie de son `cercle` y gagne d'abord son sursis. LDB 46 l.93 ; LDB 47 l.29 ; LDB 50 l.43, l.94, l.106 ; LDB 43 l.234 ; RM 48 l.435
+ * rend leurs faits. Une créature qui a passé une `laisse` à sursis y gagne d'abord ses Rounds. LDB 46 l.93 ; LDB 47 l.29 ; LDB 50 l.43, l.94, l.106 ; LDB 43 l.234 ; RM 48 l.435
  */
 export function purgeExpiredSummons(get: Get, set: SetFn, battle: BattleState, round: number): EntreeDuJournal[] {
   const { catalogue: cat, scene, gameTime } = get();
   const echelle = echelleDe(scene);
   if (round > battle.round) for (const c of battle.combatants) {
-    const { cercle, expiresAtRound } = c.summon ?? {};
-    if (!cercle || expiresAtRound !== undefined || !c.pos || distanceEntre(echelle, c.pos, cercle.centre) <= enUnites(cercle.rayonM, echelle, Math.floor)) continue;
-    c.summon!.expiresAtRound = round + cercle.sursis;
+    const { laisse, expiresAtRound } = c.summon ?? {};
+    const centre = laisse?.centre ?? inBattleId(battle, c.summon?.byId)?.pos;
+    if (laisse?.sursis === undefined || expiresAtRound !== undefined || !c.pos || !centre || distanceEntre(echelle, c.pos, centre) <= enUnites(laisse.metres, echelle, Math.floor)) continue;
+    c.summon!.expiresAtRound = round + laisse.sursis;
   }
   return retirerLesInvocations(get, set, battle, (c) => {
     if (!c.summon) return false;
@@ -238,6 +247,18 @@ export function purgeExpiredSummons(get: Get, set: SetFn, battle: BattleState, r
     }
     return false;
   });
+}
+
+/** À la fin de son Tour, l'invocation `c` que sa laisse ramène (`retour`) revient à la case libre la plus proche de son lanceur. VDM 10 l.400 */
+export function ramenerAuLanceur(get: Get, set: SetFn, c: Combatant): void {
+  const { battle, scene, catalogue: cat } = get();
+  const lanceur = c.summon?.laisse?.retour && inBattleId(battle, c.summon.byId);
+  if (!battle || !scene || !lanceur || !lanceur.pos || !c.pos || auContact(scene, c, lanceur, cat)) return;
+  const [pos] = freeTilesNear(scene, battle, lanceur.pos, 1, c, cat);
+  if (!pos) return;
+  placerLeCouple(battle, scene, c, pos, cat);
+  bus.emit(EVT.ANIM_MOVE, { id: c.id, path: [{ ...pos }] });
+  set({ battle: { ...battle } });
 }
 
 /** Les invocations posées dans la scène courante, hors celles que tient la rencontre en cours. LDB 46 l.93 */
@@ -256,11 +277,11 @@ export const survitALaRencontre = ({ summon }: Pick<Combatant, 'summon'>): boole
 /** Les PNJ de la scène courante, hors rencontre, comme la recherche de cases libres les lit (`freeTilesNear`). */
 const pnjsEnPlace = (s: Jeu): Pick<BattleState, 'combatants'> => ({ combatants: s.scene!.entities.flatMap((e) => ficheDuPnjDeScene(s, e.id, null) ?? []) });
 
-/** Retire de la scène que le groupe quitte les invocations de son camp, hors celle que son `cercle` tient au lieu, et rend le geste
+/** Retire de la scène que le groupe quitte les invocations de son camp, hors celle que sa `laisse` tient au lieu, et rend le geste
  *  qui les pose près de lui dans la scène d'arrivée, à sa place même sans case libre. RM 48 l.435 */
 export function emmenerLesInvocations(get: Get, set: SetFn): () => void {
   const { scene: quittee, catalogue: cat } = get();
-  const suivantes = invocationsEnScene({ ...get(), battle: null }).filter((c) => campOf(c) === 'groupe' && !c.summon!.cercle);
+  const suivantes = invocationsEnScene({ ...get(), battle: null }).filter((c) => campOf(c) === 'groupe' && !c.summon!.laisse?.centre);
   if (quittee) retirerDeSaScene(get, set, quittee.id, suivantes.map((c) => c.id));
   return () => {
     for (const c of suivantes) {

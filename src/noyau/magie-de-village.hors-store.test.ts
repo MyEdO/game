@@ -40,7 +40,7 @@ const SORTS = [
   sort('detour-du-banc', { op: 'detourneDeLAuteur', jusquALaChute: true }),
   sort('illusion-du-banc', { op: 'blessureCritique', lieu: 'corps', illusoire: { sauf: [{ id: 'hemorragique' }], mortelle: { id: 'inconscient' } } }),
 ];
-const CERCLE = { diametre: 4, sursis: { bonusOf: 'force-mentale' } } as const;
+const LAISSE = { metres: 2, autour: 'arrivee', sursis: { bonusOf: 'force-mentale' } } as const;
 const CAT = catalogueAvec({ 'spells.json': SORTS });
 
 let banc: Banc;
@@ -107,7 +107,7 @@ it('detourneDeLAuteur : la nouvelle cible tombée, le lanceur redevient visable,
 
 describe('invoquer dans un cercle (RM 48 l.435)', () => {
   const invoquer = (): Combatant => {
-    applySummon(banc.getState, banc.setState, lu('lanceur'), { creature: { id: 'loup' as never }, count: 1, camp: 'neutre', cercle: CERCLE }, {});
+    applySummon(banc.getState, banc.setState, lu('lanceur'), { creature: { id: 'loup' as never }, count: 1, camp: 'neutre', laisse: LAISSE }, {});
     return garanti(banc.getState().battle!.combatants.find((c) => c.summon), 'invoquee', 'combattant');
   };
   const passer = (round: number) => { purgeExpiredSummons(banc.getState, banc.setState, banc.getState().battle!, round); return banc.getState().battle!.combatants.some((c) => c.summon); };

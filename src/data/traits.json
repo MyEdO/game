@@ -12726,7 +12726,7 @@
       "page": 134,
       "note": "VDM 10 l.314"
     },
-    "maison": "Trait maison de l’élémentaire de l’âtre : ses Dégâts mettent le feu (VDM 10 l.314). MyEdO/game#6255",
+    "maison": "Trait maison de l’élémentaire de l’âtre : ses Dégâts mettent le feu, une pinte d’eau le détruit (VDM 10 l.314). MyEdO/game#6255",
     "horsDeLaCreation": true,
     "effects": [
       {
@@ -12753,6 +12753,23 @@
                 }
               ]
             }
+          }
+        }
+      },
+      {
+        "trigger": "onAsperge",
+        "on": "soi",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "banish",
+                "narration": "unravel"
+              }
+            ]
           }
         }
       }

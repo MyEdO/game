@@ -8,9 +8,9 @@ import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { t } from '../i18n';
 import type { Get, Set } from './flowTypes';
 import { decorDeLaScene, fermetureDe } from './monde/decorVise';
-import { leFeuBrule, poserLesFeux } from './monde/scene';
+import { leFeuBrule, poserLesFeux, type Scene, type SceneEntity } from './monde/scene';
 import { structureAppearance } from './monde/volume/structures';
-import { avecLesZonesPosees, casesContiennent, casesCouvrent, discTiles, zonesEnJeu } from './monde/zones';
+import { avecLesZonesPosees, casesContiennent, casesCouvrent, discTiles, zonesEnJeu, type PartDeZone } from './monde/zones';
 import { echelleDe } from '../geometry/grid';
 import { touchActors } from './combatOrParty';
 import { isHeld } from '../engine/weaponLoad';
@@ -35,6 +35,13 @@ function eteindreSesFlammes(c: Combatant, max: number, cat: Catalogue): number {
   return objets.length + effets.length;
 }
 
+/** Les feux du décor de `scene` posés sur `cases`, allumés ou éteints, de `max` mètres de portée au plus. */
+export const feuxDuDecor = (scene: Scene, cases: readonly PartDeZone[], brulent: boolean, cat: Catalogue, max?: number): SceneEntity[] =>
+  scene.entities.filter((e) => {
+    const light = e.kind === 'prop' ? entreeDe('props', e.decor?.id, cat)?.light : undefined;
+    return !!light?.feu && leFeuBrule(scene, e.id) === brulent && (max === undefined || (e.light?.radiusM ?? light.radiusM) <= max) && casesContiennent(cases, { ...e.pos, z: e.z }, scene, cat);
+  });
+
 /** Le crochet d'`applyOps` qui JOUE l'op `feuDuDecor` (`OpsCtx.onFeuDuDecor`), inerte sur une porte visée, à la case
  *  du décor visé, ou au contact de qui l'allume (LDB 47 l.170). VDM 10 l.262-270 ; ISS 12 l.10-28 */
 export function crochetDuFeu(get: Get, set: Set): Required<Pick<OpsCtx, 'onFeuDuDecor'>> {
@@ -45,10 +52,7 @@ export function crochetDuFeu(get: Get, set: Set): Required<Pick<OpsCtx, 'onFeuDu
       if (!scene || !point || (!decorDeLaScene(scene, cible.id) && fermetureDe(scene, cible.id, catalogue))) return [];
       const allume = op.geste === 'allumer', auContact = allume && !decorDeLaScene(scene, cible.id);
       const cases = ctx.casesDeZone ?? (auContact ? discTiles(point, 1, point.z, echelleDe(scene)) : [point]);
-      const feux = scene.entities.filter((e) => {
-        const light = e.kind === 'prop' ? entreeDe('props', e.decor?.id, catalogue)?.light : undefined;
-        return !!light?.feu && leFeuBrule(scene, e.id) !== allume && (op.max === undefined || (e.light?.radiusM ?? light.radiusM) <= op.max) && casesContiennent(cases, { ...e.pos, z: e.z }, scene, catalogue);
-      });
+      const feux = feuxDuDecor(scene, cases, !allume, catalogue, op.max);
       const enJeu = zonesEnJeu({ battle, scene });
       const brulees = !allume ? [] : enJeu.filter((z) => z.structure && structureAppearance(z.structure.id, catalogue).wood && z.tiles.some((c) => casesContiennent(cases, c, scene, catalogue)));
       for (const c of battle?.combatants ?? []) if (c.zoneTenue && brulees.some((z) => z.id === c.id)) c.effondree = true;

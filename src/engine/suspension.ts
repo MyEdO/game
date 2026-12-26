@@ -143,3 +143,7 @@ export function leverLaSuspension(c: Combatant, effectId: string): void {
  *  (`passifsProjetes`). Salzenmund 65 l.90 ; ADE3 17 l.19 */
 export const passifsPosesSur = (c: Pick<Combatant, 'activeEffects' | 'passifsProjetes'>): GameOp[] =>
   [...effetsAgissants(c).flatMap((e) => e.passive ?? []), ...passifsRecus(c).map((m) => m.op)];
+
+/** `c` a-t-il ôté l'armure qu'il porte (op `suspendreLObjet`, `parmi`) ? VDM 10 l.453 */
+export const armureOtee = (c: Pick<Combatant, 'activeEffects' | 'passifsProjetes'>): boolean =>
+  passifsPosesSur(c).some((o) => o.op === 'suspendreLObjet');

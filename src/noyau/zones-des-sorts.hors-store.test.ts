@@ -8,71 +8,36 @@ import { tenuSansDefense, hasCondition } from '../engine/conditions';
 import { effectiveMovement } from '../engine/encumbrance';
 import { elanFixe } from '../engine/elan.testkit';
 import { apercoit } from '../engine/perception';
-import type { CleDOption } from '../engine/optionsDuLancement';
 import { hasTrait } from '../engine/traits/dispatch';
 import type { Combatant } from '../engine/types';
 import { lesDesA } from './battleRng.testkit';
-import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
-import { applyStructureCriticalToTarget, castCommitZone, checkBattleOver, commitPlacedZone, leverLeSort, menerLeCouple } from './combatFlow';
+import { draineCascade } from './cascade.testkit';
+import { applyStructureCriticalToTarget, checkBattleOver, commitPlacedZone, leverLeSort } from './combatFlow';
 import { armeDePosteDeTest, armeDeTest, objetDeTest } from '../engine/objetsDeTest.testkit';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { wardedAgainst } from './combat/hitModifiers';
-import { moveEnv } from './monde/combatGeometry';
-import { reachable } from './monde/path';
-import { donnerUnTourNeuf } from './combatDeTest.testkit';
 import { crochetDuFeu } from './feuDuDecor';
-import { heightAt, type Scene } from './monde/scene';
-import { drFixe } from '../engine/tests.testkit';
-import { zonesEnJeu } from './monde/zones';
-import { auCombat, CAT, incanter, sort } from './optionsDeSurincantation.testkit';
-import { franchirLeRound, lancerLeRoundDu } from './ouvertureDuTour.testkit';
+import { heightAt } from './monde/scene';
+import { auCombat, CAT } from './optionsDeSurincantation.testkit';
+import {
+  type Combat,
+  RATE,
+  lancer,
+  E,
+  perdues,
+  zones,
+  scene,
+  invoque,
+  peur,
+  passerLeRound,
+  mener,
+  atteint,
+  jouerLeGeste,
+  narrees,
+  sol,
+  REUSSIT,
+} from './sortJoue.testkit';
 
-type Combat = ReturnType<typeof auCombat>;
-const RATE = 96, REUSSIT = 2;
-interface Lancer { cible?: string; en?: { x: number; y: number }; choix?: string; de?: number; prises?: string[]; option?: number; sl?: number }
-/** Incante `id` au jet de 13, ou au DR `sl`, sur `cible` ou au point `en`, `choix` et options retenus, et joue ses étapes, chaque dé à `de`. */
-function lancer(combat: Combat, id: string, { cible, en, choix, de = 50, prises, option, sl }: Lancer = {}): Combat & { dr: number } {
-  const jeu = combat.banc.getState;
-  if (jeu().battle!.acted) donnerUnTourNeuf(combat.banc, 'l');
-  incanter(combat, id, cible, choix);
-  if (sl) combat.banc.setState((s) => ({ pendingCast: { ...s.pendingCast!, result: { ...s.pendingCast!.result!, sl: drFixe(sl) } } }));
-  if (option) jeu().jetRegler('incantation', 'surincantationOption', option);
-  if (prises) jeu().jetRegler('incantation', 'optionsDeSurincantation', prises.map((o) => `spells:${id}:${o}` as CleDOption));
-  const dr = jeu().pendingCast!.result!.sl;
-  lesDesA(de, de, () => {
-    if (jeu().pendingCast?.zone && en) castCommitZone(jeu, combat.banc.setState, en);
-    jeu().jetValider('incantation');
-    if (jeu().pendingCascade?.participants[jeu().pendingCascade!.cursor].kind === 'dureeDuSort') { avanceEtapeCascade(jeu); jeu().jetValider('incantation'); }
-    draineCascade(jeu, 60, (etape) => (etape.kind === 'contactDuSort' ? REUSSIT : undefined));
-  });
-  return { ...combat, dr };
-}
-const E = (id: string, x: number, plus: Partial<Combatant> = {}, kind: Combatant['kind'] = 'ennemi') => ({ id, x, kind, plus });
-const perdues = (c: Combat, id: string) => c.qui(id).wounds.max - c.qui(id).wounds.current;
-const zones = ({ banc }: Combat) => zonesEnJeu(banc.getState());
-const scene = ({ banc }: Combat, plus: Partial<Scene>) => banc.setState((s) => ({ scene: { ...s.scene!, ...plus } }));
-const invoque = ({ banc }: Combat) => banc.getState().battle!.combatants.find((c) => c.summon)!;
-const peur = (c: Combatant) => c.psychState?.filter((p) => p.type === 'peur').length ?? 0;
-const passerLeRound = ({ banc }: Combat, de = 50) => lesDesA(de, de, () => { franchirLeRound(banc, banc.getState().battle!.order); lancerLeRoundDu(banc); draineCascade(banc.getState, 40); });
-/** Mène `id` en ligne droite jusqu'à la colonne `x`, chaque dé à `de`. */
-const mener = ({ banc, qui }: Combat, id: string, x: number, de = 50) => {
-  const { x: dep, y } = qui(id).pos!, sens = Math.sign(x - dep), chemin = Array.from({ length: Math.abs(x - dep) + 1 }, (_x, i) => ({ x: dep + sens * i, y }));
-  lesDesA(de, de, () => { menerLeCouple(banc.getState, banc.setState, qui(id), chemin, chemin.slice(1)); draineCascade(banc.getState, 20); });
-  banc.setState((s) => ({ battle: { ...s.battle! } }));
-};
-/** La case (`x`, `y`) est-elle à portée de marche de `id` ? */
-const atteint = ({ banc, qui }: Combat, id: string, x: number, y = 4) => {
-  const { scene: lieu, battle } = banc.getState();
-  return reachable(lieu!, qui(id).pos!, 12, moveEnv(lieu, battle!, qui(id), CAT)).has(`${x},${y}`);
-};
-const jouerLeGeste = ({ banc }: Combat, id: string, qui = 'l', de = 1) => lesDesA(de, de, () => {
-  donnerUnTourNeuf(banc, qui);
-  banc.getState().jouerLeGesteOffert(qui, `spells/${id}`);
-  draineCascade(banc.getState, 20);
-});
-const narrees = (id: string) => JSON.stringify([sort(id).effects, sort(id).surincantation, sort(id).variants]).match(/"op":"narrative"/g)?.length ?? 0;
-/** La scène, son sol fait de `terrain` partout où `dedans`. */
-const sol = (c: Combat, terrain: string, dedans: (x: number, y: number) => boolean) => scene(c, { layers: c.banc.getState().scene!.layers.map((l) => ({ ...l, tiles: l.tiles.map((t, i) => { const { w } = c.banc.getState().scene!.dimensions; return dedans(i % w, Math.floor(i / w)) ? terrain : t; }) })) });
 afterEach(() => { vi.restoreAllMocks(); });
 
 describe('Ce que la donnée seule joue', () => {

@@ -253,7 +253,9 @@ import { CIBLE_CHOISIE_KIND } from '../targetingHolder';
 import { revenirEnJeu } from '../retraitDuJeu';
 import { distanceDeContact } from '../monde/footprint';
 import { vehiculeDeBord } from '../monde/shipPostes';
-import { sceneMetresPerTile } from '../../geometry/grid';
+import { echelleDe, sceneMetresPerTile } from '../../geometry/grid';
+import { casesDansLaPortee } from '../../engine/grid';
+import { distanceDeCombat } from '../monde/lineOfSight';
 import { reachTiles } from '../../engine/engagement';
 import { resolveFormula, valeurAuDR, valeurSansTirage } from '../../engine/formule';
 import { t } from '../../i18n';
@@ -1018,7 +1020,7 @@ export function runCombatFlow(ctx: ExecCtx, flow: Flow): void {
     },
     repartition: (node, reste) => {
       const lanceur = garanti(ctx.caster, oc.auteurId ?? undefined, 'lanceur de la répartition');
-      jouerLaRepartition(vivant, { noeud: node, rang: 1, total: nombreDeDesignations(node, oc, lanceur, catalogue), ids: oc.ciblesDesignables ?? [] }, reste());
+      jouerLaRepartition(vivant, { noeud: node, rang: 1, total: nombreDeDesignations(node, oc, lanceur, catalogue), ids: node.autour ? idsAutour(ctx, node.autour, lanceur, catalogue) : oc.ciblesDesignables ?? [] }, reste());
       return FIN_DU_FLOW;
     },
     // Un sous-Flow par adversaire Engagé avec l'auteur, ou que l'auteur désigne, l'un après l'autre, puis la suite. HEP 30
@@ -1049,6 +1051,14 @@ export function runCombatFlow(ctx: ExecCtx, flow: Flow): void {
     },
     fin: () => undefined,
   }, catalogue));
+}
+
+/** Les acteurs en jeu à `metres` au plus de la cible du Flow, elle exceptée, ou du `lanceur` (`repartition.autour`). VDM 10 l.364 ; VDM 07 l.481 */
+function idsAutour(ctx: ExecCtx, { de, metres }: NonNullable<NoeudDeRepartition<Effect>['autour']>, lanceur: Combatant, cat: Catalogue): string[] {
+  const s = ctx.get(), pivot = de === 'cible' ? ctx.target : lanceur;
+  if (!s.scene || !pivot?.pos) return [];
+  const scene = s.scene, portee = casesDansLaPortee(valeurSansTirage(metres, lanceur, cat), echelleDe(scene));
+  return acteursEnJeu(s).filter((c) => !!c.pos && !(de === 'cible' && c.id === pivot.id) && distanceDeCombat(scene, pivot, c, cat) <= portee).map((c) => c.id);
 }
 
 /** Les adversaires que `auteur` désigne une fois son Test réussi (`pourChaque.qui.auChoix`) : tous quand le nombre les couvre,

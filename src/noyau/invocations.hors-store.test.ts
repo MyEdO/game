@@ -421,7 +421,7 @@ describe('l’invocation de la scène au combat et retour (LDB 46 l.93, l.160)',
     it('celle d’un cercle et celle du camp adverse restent où elles sont (RM 48 l.435)', () => {
       ouvrirLaCampagne();
       lancerEnScene(HEURE, { camp: 'adverse' });
-      lancerEnScene(HEURE, { cercle: { diametre: 4, sursis: 1 } });
+      lancerEnScene(HEURE, { laisse: { metres: 2, autour: 'arrivee', sursis: 1 } });
       const depart = g().scene!.id;
       const restent = posees().map((e) => e.id);
       partir('ailleurs');

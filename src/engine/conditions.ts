@@ -1755,10 +1755,13 @@ export function toursImposes(c: Combatant, cat: Catalogue): { op: Extract<GameOp
 }
 
 /** L'attaque du plus proche que son tour impose à `c`, prise `parmi` ses adversaires ou toutes les créatures : celle d'un
- *  effet, nommé (`toursImposes`), sinon celle de la Frénésie. LDB 21 l.33 ; PDTC 27 l.383 */
-export function attaqueImposee(c: Combatant, cat: Catalogue): { parmi: 'adversaires' | 'tous'; source?: NomDeDonnee } | undefined {
-  const effets = toursImposes(c, cat).flatMap(({ op, source }) => (op.geste === 'attaquer' ? [{ parmi: op.parmi, source }] : []));
-  return effets.find((e) => e.parmi === 'tous') ?? effets[0] ?? (isFrenzied(c) ? { parmi: 'adversaires' } : undefined);
+ *  effet, nommé (`toursImposes`), sinon celle de la Frénésie ; ou celle de l'adversaire désigné, tant qu'il tient debout dans
+ *  `roster`. LDB 21 l.33 ; PDTC 27 l.383 ; LDB 49 l.85 */
+export function attaqueImposee(c: Combatant, cat: Catalogue, roster?: readonly Combatant[]): { parmi: 'adversaires' | 'tous' | 'designee'; designee?: string; source?: NomDeDonnee } | undefined {
+  const designee = effetsAgissants(c).find((e) => e.cibleDesignee !== undefined && !roster?.some((x) => x.id === e.cibleDesignee && isOutOfAction(x, cat)))?.cibleDesignee;
+  const effets = toursImposes(c, cat).flatMap(({ op, source }) => (op.geste !== 'attaquer' || (op.parmi === 'designee' && designee === undefined) ? []
+    : [{ parmi: op.parmi, source, ...(op.parmi === 'designee' ? { designee } : {}) }]));
+  return effets.find((e) => e.parmi === 'tous') ?? effets.find((e) => e.parmi === 'designee') ?? effets[0] ?? (isFrenzied(c) ? { parmi: 'adversaires' } : undefined);
 }
 
 /** Un effet porté tient `c` pour sans défense (op `sansDefense`). CRB 036 l.183 */

@@ -152,7 +152,7 @@ describe('Aqshy, le Domaine du Feu', () => {
     expect(brulent(b, 'a', 'hors')).toEqual([pris, false]);
   });
   it('Cognat de l’âtre : il se bat comme l’esprit du lanceur, rien ne le blesse, et il se fige quand le lanceur incante encore (VDM 10 l.314)', () => {
-    const b = ouvrir('4e', [mage(), pion('e', 'ennemi', 9)]);
+    const b = ouvrir('4e', [mage(), pion('e', 'ennemi', 9)], { entities: [prop('camp', 'feu-camp', 6)] });
     lancer(b, 'cognat-de-l-atre');
     const [cognat] = invoques(b);
     expect([effectiveChar(cognat, 'capacite-de-combat', cat(b)), cognat.traits!.find((t) => t.id === 'arme')?.value, perdues(b, 'mage')]).toEqual([FM, 6, 3]);

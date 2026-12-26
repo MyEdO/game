@@ -556,6 +556,7 @@ import {
   kindDeLInvoque,
   poserEnScene,
   purgeExpiredSummons,
+  ramenerAuLanceur,
   retirerLesInvocations,
   retirerLesInvocationsEnScene,
   survitALaRencontre,
@@ -1078,6 +1079,7 @@ import {
   losClear,
   pointVise,
   corpsInterposes,
+  trajetDegage,
   trajetDroit,
   trajetSubi,
   tileSeenByFoe,
@@ -1086,7 +1088,7 @@ import {
   type PointDeVue,
   type VoileDeVue,
 } from './monde/lineOfSight';
-import { ciblesDeLaVisee, gacherLaVisee } from './visee';
+import { adversairesEnVue, ciblesDeLaVisee, gacherLaVisee } from './visee';
 import { etiquettesDesObjetsPortes, sourcePsyAuCombat, sourcesPsyEnVue } from './monde/porteurs';
 import { couvertDepuisDifficulte, couvertLePlusProtecteur } from '../engine/cover';
 import { couvertDuPoste } from '../engine/navalTraits';
@@ -1378,6 +1380,7 @@ import {
   simpleBatchTestStep,
   acheverLesEffetsSansEtat,
   jouerLesFinsDEffet,
+  type ExecCtx,
 } from './combat/triggeredTest';
 import { defaireLesCouples } from './combat/desarconnement';
 import { reveiller } from './combat/reveil';
@@ -12090,16 +12093,42 @@ export function crochetDeZone(get: Get, set: SetFn): Required<Pick<OpsCtx, 'onZo
   };
 }
 
-/** Les crochets d'`applyOps` qui JOUENT l'op `summon` et PROGRAMMENT l'op `scheduleRespawn` (`OpsCtx.onInvocation`,
- *  `onReconstitution`) : l'invocateur est le porteur de l'effet, ou le lanceur du sort (`surLaCible` : autour de la zone qui joue l'op, ou de la cible, EDOC 13 l.321, l.443), dont le contexte porte la durée, les
+/** JOUE l'op `donnerUnOrdre` : l'auteur tenu par un siège désigne la cible parmi les adversaires qu'il voit, puis qui de ses invoqués
+ *  de ce Sort l'attaque (`jouerLaRepartition`) ; le moteur prend la plus blessée et les envoie tous. LDB 49 l.85 ; LDB 50 l.43 */
+function ordonnerAuxInvoques(get: Get, set: SetFn, op: Extract<GameOp, { op: 'donnerUnOrdre' }>, cible: Combatant, ctx: OpsCtx): EntreeDuJournal[] {
+  const { battle, scene, catalogue: cat } = get();
+  const auteur = ctx.caster ?? cible, sort = ctx.sourceSpellId ?? lancerDe(ctx)?.spellId;
+  const invoques = battle?.combatants.filter((c) => c.summon?.byId === auteur.id && c.summon.spellId === sort && !isOutOfAction(c, cat)) ?? [];
+  if (!battle || !scene || !invoques.length) return [];
+  const siege = surfaceOf(get, auteur.id), ici: ExecCtx = { get, set, target: auteur, caster: auteur, label: nomDeSource(ctx), opsCtx: ctx };
+  const surLElu = (ops: GameOp[]): Flow => ({ kind: 'effet', effet: { type: 'ops', on: 'target', ops } });
+  if (cible.id === auteur.id) {
+    const vus = adversairesEnVue(battle, scene, voileDuLieu(get(), auteur), auteur, cat).filter((c) => !invoques.includes(c));
+    if (siege) jouerLaRepartition(ici, { noeud: { kind: 'repartition', effets: surLElu([op]) }, rang: 1, total: 1, ids: vus.map((c) => c.id) }, EMPTY_FLOW);
+    const blesse = siege ? undefined : maxBy(vus, (c) => -c.wounds.current)?.item;
+    return blesse ? ordonnerAuxInvoques(get, set, op, blesse, ctx) : [];
+  }
+  const ordre = surLElu([{ op: 'tourImpose', geste: 'attaquer', parmi: 'designee' },
+    ...(op.uneFois ? [{ op: 'effetsDeclenches', effects: [{ trigger: 'onAttackResolved', on: 'soi', flow: surLElu([{ op: 'banish' }]) }] } as GameOp] : [])]);
+  const total = op.nombre === undefined ? invoques.length : Math.min(invoques.length, valeurSansTirage(op.nombre, auteur, cat));
+  const vers: ExecCtx = { ...ici, opsCtx: { ...ctx, victime: cible } };
+  const libres = invoques.filter((c) => !c.activeEffects?.some((e) => e.cibleDesignee !== undefined)), elus = libres.length === total ? libres : invoques;
+  if (siege && elus.length > 1) jouerLaRepartition(vers, { noeud: { kind: 'repartition', distinctes: true, effets: ordre }, rang: 1, total, ids: elus.map((c) => c.id) }, EMPTY_FLOW);
+  else for (const c of elus.slice(0, total)) runCombatFlow({ ...vers, target: c }, ordre);
+  return [];
+}
+
+/** Les crochets d'`applyOps` qui JOUENT les ops `summon` et `donnerUnOrdre` et PROGRAMMENT l'op `scheduleRespawn` (`OpsCtx.onInvocation`,
+ *  `onOrdre`, `onReconstitution`) : l'invocateur est le porteur de l'effet, ou le lanceur du sort (`surLaCible` : autour de la zone qui joue l'op, ou de la cible, EDOC 13 l.321, l.443), dont le contexte porte la durée, les
  *  DR et l'identité. #5698 */
-export function crochetsDInvocation(get: Get, set: SetFn): Required<Pick<OpsCtx, 'onInvocation' | 'onReconstitution'>> {
+export function crochetsDInvocation(get: Get, set: SetFn): Required<Pick<OpsCtx, 'onInvocation' | 'onReconstitution' | 'onOrdre'>> {
   return {
     onInvocation: (op, cible, ctx) => applySummon(get, set, ctx.caster ?? cible, op, {
       issue: ctx.issue, drDIncantation: ctx.drDIncantation, jetDeLAuteur: ctx.jetDeLAuteur, drDOption: ctx.drDOption, rounds: ctx.defaultDurationRounds ?? null, jusqua: ctx.defaultUntilTime,
       ...(ctx.sourceSpellId ? { label: ctx.label, spellId: ctx.sourceSpellId } : {}),
       cible, centre: ctx.centreDeZone ?? (op.surLaCible ? cible.pos : undefined),
     }),
+    onOrdre: (op, cible, ctx) => ordonnerAuxInvoques(get, set, op, cible, ctx),
     onReconstitution: (op, tirage, cible, ctx) => programmerLaReconstitution(get, set, ctx.caster ?? cible, op, tirage, ctx.source),
   };
 }
@@ -12217,17 +12246,47 @@ export function crochetDeTeleportation(get: Get, set: SetFn): Required<Pick<OpsC
     onTeleportation: (op, metres, cible, ctx) => {
       const battle = get().battle;
       const scene = get().scene;
-      if (!battle || !scene || !cible.pos) return true;
+      if (!scene || !cible.pos) return true;
+      if (!battle) { demanderLArriveeDuDecor(get, set, ctx.caster ?? cible, cible, casesDansLaPortee(metres, echelleDe(scene)), nomDeSource(ctx)); return true; }
       if (inBattleId(battle, cible.id) && isOutOfAction(cible, get().catalogue)) return false;
-      const file = battle.teleportes ?? [];
-      const teleportes = [...file, structuredClone({ id: cible.id, cases: casesDansLaPortee(metres, echelleDe(scene)), op, label: nomDeSource(ctx), source: ctx.source })]; // #2097
+      const file = battle.teleportes ?? [], lanceur = ctx.caster ?? cible;
+      const { devie, survolM, ...reste } = op;
+      const jouee = { ...reste, ...(devie && effectivelyHostile(lanceur, cible) ? { devie } : {}), ...(survolM === undefined ? {} : { survolM: valeurSansTirage(survolM, lanceur, get().catalogue) }) };
+      const teleportes = [...file, structuredClone({ id: cible.id, cases: casesDansLaPortee(metres, echelleDe(scene)), op: jouee, label: nomDeSource(ctx), source: ctx.source })]; // #2097
       set({ battle: { ...battle, ...teleportationEnTete(scene, { ...battle, teleportes }, get().catalogue) } });
-      const lanceur = ctx.caster ?? cible;
       if (!file.length && aiDriven(get(), lanceur)) while (get().battle?.teleportes) poserLeTeleporte(get, set, arriveeDuMoteur(get, lanceur));
       bus.emit(EVT.SCENE_DIRTY);
       return true;
     },
   };
+}
+
+/** Hors combat, demande au siège de `lanceur` où surgit le décor ou le bâtiment `c`, à `cases` cases au plus, l'écart d'Est en Ouest puis
+ *  celui du Nord au Sud (étape `arriveeDuDecor`) ; ni le groupe ni une personne de la scène ne l'accueillent. Sans siège, il reste. VDM 08 l.403 */
+function demanderLArriveeDuDecor(get: Get, set: SetFn, lanceur: Combatant, c: Combatant, cases: number, source: string): void {
+  const { catalogue: cat, partyPos } = get(), scene = garanti(get().scene, c.id, 'scène du décor téléporté'), ici = garanti(c.pos, c.id, 'case du décor téléporté');
+  if (!surfaceOf(get, lanceur.id)) return;
+  const bati = isStructure(c) ? batimentDe(scene, SANS_COMBATTANT, c, cat)?.corps : undefined, ent = decorDeLaScene(scene, c.id);
+  const empreinte = bati ? [...casesDuBatiment(scene, bati)].map((k) => k.split(',').map(Number)) : ent ? casesDuDecor(scene, ent, cat).map((p) => [p.x, p.y]) : [];
+  const siennes = new Set(empreinte.map(String));
+  const tenues = [partyPos, ...scene.entities.filter((e) => e.kind === 'personnage').map((e) => e.pos)].filter((p) => !siennes.has(`${p.x},${p.y}`)).map((p) => `${p.x},${p.y}`);
+  const possibles = isStructure(c) ? arriveesDuBatiment(scene, SANS_COMBATTANT, c, cases, cat) : arriveesDuDecor(scene, SANS_COMBATTANT, c, cases, { blocked: new Set() }, cat);
+  const ecarts = [...possibles.keys()].map(tileFromKey).map((p): [number, number] => [p.x - ici.x, p.y - ici.y])
+    .filter(([dx, dy]) => !empreinte.some(([x, y]) => tenues.includes(`${x + dx},${y + dy}`)));
+  pushStep(set, (index) => etapeDeLArrivee(scene, index, lanceur.id, { decorId: c.id, source, ecarts }), revealPurpose('sequence', false));
+}
+const SANS_COMBATTANT: Pick<BattleState, 'combatants'> = { combatants: [] };
+
+/** L'étape `arriveeDuDecor` : les écarts offerts d'Est en Ouest, ou, `dx` retenu, du Nord au Sud ; par défaut, la place d'où il part. */
+function etapeDeLArrivee(scene: Scene, index: number | string, actorId: string, meta: NonNullable<NonNullable<CascadeStep['meta']>['arriveeDuDecor']>): BuiltCascadeStep | undefined {
+  const axe = meta.dx === undefined ? 0 : 1, offerts = [...new Set(meta.ecarts.map((e) => e[axe]))].sort((a, b) => a - b);
+  const cap = (n: number): 'O' | 'E' | 'N' | 'S' => (axe ? (n < 0 ? 'N' : 'S') : n < 0 ? 'O' : 'E');
+  return choiceStep({
+    id: `arriveeDuDecor-${actorId}-${index}`, kind: 'arriveeDuDecor', actorId, icon: 'magie/puissance',
+    label: tr(axe ? 'step.arriveeDuDecor.nordSud' : 'step.arriveeDuDecor.estOuest', { src: meta.source }),
+    options: offerts.map((n) => ({ key: String(n), label: n ? tr('step.arriveeDuDecor.ecart', { n: Math.abs(n) * sceneMetresPerTile(scene), cap: tr(`incantation.direction.${cap(n)}`) }) : tr('step.arriveeDuDecor.surPlace') })),
+    defaultChoice: offerts.includes(0) ? '0' : String(offerts[0]), meta: { arriveeDuDecor: meta },
+  });
 }
 
 /** Le mode de la file `teleportes` de `b` : sa tête encore en jeu tient le mode `teleportation` et les cases qu'elle survole,
@@ -12246,7 +12305,10 @@ function arriveesPossibles(scene: Scene, b: BattleState, c: Combatant, op: OpDeT
   const env = moveEnv(scene, b, c, cat);
   if (!inBattleId(b, c.id)) return arriveesDuDecor(scene, b, c, cases, env, cat);
   if (isStructure(c)) return arriveesDuBatiment(scene, b, c, cases, cat);
-  return (op.terrain ? reachable : flyReachable)(scene, garanti(c.pos, c.id, 'case du téléporté'), cases, op.surLOccupant ? { ...env, ...barrieresContre(scene, b, c, cat), noStop: undefined, corpsTraverses: undefined } : env, cat);
+  const depart = garanti(c.pos, c.id, 'case du téléporté');
+  const possibles = (op.terrain ? reachable : flyReachable)(scene, depart, cases, op.surLOccupant ? { ...env, ...barrieresContre(scene, b, c, cat), noStop: undefined, corpsTraverses: undefined } : env, cat);
+  if (typeof op.survolM === 'number') for (const k of [...possibles.keys()]) if (!trajetDegage(scene, depart, tileFromKey(k), op.survolM, cat)) possibles.delete(k);
+  return possibles;
 }
 
 /** Les occupants de l'empreinte du décor `id`, qu'il emmène. VDM 08 l.403 */
@@ -12257,7 +12319,7 @@ function occupantsDuDecor(scene: Scene, b: Pick<BattleState, 'combatants'>, id: 
 }
 
 /** Les cases à `cases` cases au plus où tient l'empreinte du décor `c`, sur nul autre que ceux qu'il emmène. VDM 08 l.403 */
-function arriveesDuDecor(scene: Scene, b: BattleState, c: Combatant, cases: number, env: MoveEnv, cat: Catalogue): Map<string, number> {
+function arriveesDuDecor(scene: Scene, b: Pick<BattleState, 'combatants'>, c: Combatant, cases: number, env: MoveEnv, cat: Catalogue): Map<string, number> {
   const depart = garanti(c.pos, c.id, 'case du décor téléporté'), ent = garanti(decorDeLaScene(scene, c.id), c.id, 'décor téléporté');
   const emmenes = occupantsDuDecor(scene, b, c.id, cat);
   const occupees = new Set(b.combatants.filter((o) => o.pos && !emmenes.includes(o) && !isOutOfAction(o, cat) && !porteParLaScene(o, cat)).flatMap((o) => footprintTiles(garanti(o.pos, o.id, 'case'), footprintN(o, cat)).map((p) => tileKey(p.x, p.y, o.pos?.z))));
@@ -12277,7 +12339,7 @@ function batimentDe(scene: Scene, b: Pick<BattleState, 'combatants'>, c: Combata
 }
 
 /** Les cases à `cases` cases au plus où la structure `c` peut mener son bâtiment, sur nul autre que ses occupants. VDM 08 l.403 */
-function arriveesDuBatiment(scene: Scene, b: BattleState, c: Combatant, cases: number, cat: Catalogue): Map<string, number> {
+function arriveesDuBatiment(scene: Scene, b: Pick<BattleState, 'combatants'>, c: Combatant, cases: number, cat: Catalogue): Map<string, number> {
   const depart = garanti(c.pos, c.id, 'case de la structure'), bati = batimentDe(scene, b, c, cat), possibles = new Map<string, number>([[tileKey(depart.x, depart.y, depart.z), 0]]);
   if (!bati) return possibles;
   const empreinte = casesDuBatiment(scene, bati.corps);
@@ -12293,13 +12355,14 @@ function arriveesDuBatiment(scene: Scene, b: BattleState, c: Combatant, cases: n
 
 /** Le bâtiment de la structure `c` surgit, elle en `pt`, avec ses murs, ses portes et ceux qui s'y trouvent. VDM 08 l.403 */
 function teleporterLeBatiment(get: Get, set: SetFn, c: Combatant, pt: Pt): void {
-  const { battle, scene, catalogue: cat } = get();
-  const bati = battle && scene && batimentDe(scene, battle, c, cat);
-  if (!battle || !scene || !bati || !c.pos) return;
+  const { battle, scene, catalogue: cat, partyPos } = get();
+  const bati = scene && batimentDe(scene, battle ?? SANS_COMBATTANT, c, cat);
+  if (!scene || !bati || !c.pos) return;
   const dx = pt.x - c.pos.x, dy = pt.y - c.pos.y, cases = casesDuBatiment(scene, bati.corps);
   if (!dx && !dy) return;
   const apres = deplacerLeBatiment(scene, { corps: bati.corps, dx, dy }, cat);
-  set({ scene: apres });
+  set({ scene: apres, ...(!battle && cases.has(`${partyPos.x},${partyPos.y}`) ? { partyPos: { ...partyPos, x: partyPos.x + dx, y: partyPos.y + dy } } : {}) });
+  if (!battle) return;
   for (const s of battle.combatants) {
     if (!s.structureEdge || !s.pos || !structureFaceCells(s).some((f) => cases.has(`${f.x},${f.y}`))) continue;
     s.structureEdge = { ...s.structureEdge, x: s.structureEdge.x + dx, y: s.structureEdge.y + dy };
@@ -12322,12 +12385,12 @@ function deplacerLesOccupants(battle: BattleState, scene: Scene, occupants: read
 /** Le décor `c` surgit en `pt` avec ce qu'il porte et ceux qui s'y trouvent. VDM 08 l.403 */
 function teleporterLeDecor(get: Get, set: SetFn, c: Combatant, pt: Pt): void {
   const { battle, scene, catalogue: cat } = get();
-  if (!battle || !scene || !c.pos) return;
+  if (!scene || !c.pos) return;
   const { x, y, z = 0 } = c.pos;
-  const emmenes = occupantsDuDecor(scene, battle, c.id, cat);
+  const emmenes = battle ? occupantsDuDecor(scene, battle, c.id, cat) : [];
   const apres = deplacerLEntite(scene, c.id, pt, cat);
   set({ scene: apres });
-  deplacerLesOccupants(battle, apres, emmenes, { dx: pt.x - x, dy: pt.y - y, dz: (pt.z ?? 0) - z }, cat);
+  if (battle) deplacerLesOccupants(battle, apres, emmenes, { dx: pt.x - x, dy: pt.y - y, dz: (pt.z ?? 0) - z }, cat);
 }
 
 type OpDeTeleportation = Teleportation['op'];
@@ -12374,7 +12437,24 @@ export function poserLeTeleporte(get: Get, set: SetFn, pt: Pt): void {
   const apres = garanti(get().battle, undefined, 'combat du téléporté');
   set({ battle: { ...apres, ...teleportationEnTete(scene, { ...apres, teleportes: reste }, cat), preview: null } });
   if (t.op.surLesEngages) poserLesEtatsDeLaTeleportation(get, set, t, engages, t.op.surLesEngages.etats);
+  if (t.op.devie) laisserDevier(get, set, t, t.op.devie);
   bus.emit(EVT.SCENE_DIRTY);
+}
+
+/** Le téléporté, son Test `test` réussi, glisse de DR mètres au cap de son choix, ou reste ; le moteur prend le meilleur
+ *  (`valeurDeLArrivee`). LRCC 23 l.117 */
+function laisserDevier(get: Get, set: SetFn, t: Teleportation, test: FlowTest): void {
+  const { battle, scene, catalogue: cat } = get();
+  const c = inBattleId(battle, t.id);
+  if (!battle || !scene || !c?.pos) return;
+  const ici = c.pos, vaut = (cap: Dir8): number => valeurDeLArrivee(scene, battle, c, { op: 'teleport', meters: 0 }, { ...ici, x: ici.x + DIR8_DELTA[cap].gx, y: ici.y + DIR8_DELTA[cap].gy }, cat);
+  const sur = (ops: GameOp[]): Flow => ({ kind: 'effet', effet: { type: 'ops', on: 'target', ops } });
+  const options = [...DIR8_ORDER].sort((a, b) => vaut(b) - vaut(a))
+    .map((cap) => ({ id: cap, label: tr(`incantation.direction.${cap}`), flow: sur([{ op: 'push', meters: 0, perSL: { every: 1, formule: 1 }, direction: cap }]) }));
+  runCombatFlow({ get, set, target: c, caster: c, label: t.label, opsCtx: { source: t.source } }, {
+    kind: 'test', test, echec: EMPTY_FLOW,
+    reussite: { kind: 'choix', invite: tr('step.devierLArrivee'), options: [...options, { id: 'rester', label: tr('step.devierLArrivee.rester'), flow: EMPTY_FLOW }] },
+  });
 }
 
 /** Le téléporté arrive en `pt` : qui l'occupe est rejeté quand l'op le dit, sinon il arrive à la case libre la plus proche. Les
@@ -13624,6 +13704,7 @@ export function advanceTurn(get: Get, set: SetFn) {
   if (prevActive) ecoulerLeTour(get, set, prevActive.id, 'fin');
   fireTurnEndTriggers(get, set, prevActive); // effets de bord « fin de tour » authorés (inerte sans donnée)
   if (passerLOccasion(get, set, prevActive) && checkBattleOver(get, set)) return;
+  if (prevActive) ramenerAuLanceur(get, set, prevActive);
 
   const courant = get().battle;
   const sortant = courant && inBattleId(courant, courant.order[courant.turn]);
@@ -16364,7 +16445,7 @@ export const GENRES_D_ETAPE = [
   'mouvementDeFuite', 'sauvegarde', 'absorption', 'amortiDuCoup', 'cibleDuRenvoi', 'casseDArme', 'jetDeMaladresse', 'toucheDeMaladresse', 'dureeDuSort', 'deviation', 'tableDIncantationImparfaite', 'ventsDuLancement', 'maladieDeFinDeCombat',
   'corruptionDeFinDeCombat', 'issueDuPiegeALame', 'piegeALame', 'psychologieDeCombat', 'nombreDAttaquesSubies', 'dispersionDe',
   'nombreDeLaVolee', 'cibleDeLaVolee', 'recuperationDeMunition',
-  'localisationDuCoup', 'localisationDuCritiqueSansTouche', 'souffleDeSort', 'localisationDeCritique', 'imparfaiteAIgnorer', 'maladresseAAnnuler', 'dissipationAImposer', 'reductionDImparfaite', 'saisieEnLAir', 'ecartDeLEsquive', VISEE_KIND, RECHARGE_KIND, DISSIPATION_KIND, FRENESIE_KIND, COMMANDEMENT_KIND, FOCALISATION_KIND, PERTE_DE_FOCALISATION_KIND, APPROCHE_KIND, COURSE_KIND, 'liberation', 'distraire', 'intimider', 'desarmer', 'issueDuDesarmer', 'directionDuDesarmer', 'guidageDeLImpact', 'pointDImpact', 'battement', 'protection', 'mainEnsanglantee', 'pointage', 'manoeuvre', 'auContact', 'issueDAuContact', 'suiteDeLaLangue', CORPS_A_FRAPPER_KIND, 'ouvertureDEmpoignade', 'empoignade', 'issueDEmpoignade', DECLARATION_DE_CONTRE_SORT_KIND, CONTRE_SORT_KIND, 'destinDeLaSurvivante',
+  'localisationDuCoup', 'localisationDuCritiqueSansTouche', 'souffleDeSort', 'localisationDeCritique', 'imparfaiteAIgnorer', 'maladresseAAnnuler', 'dissipationAImposer', 'reductionDImparfaite', 'saisieEnLAir', 'arriveeDuDecor', 'ecartDeLEsquive', VISEE_KIND, RECHARGE_KIND, DISSIPATION_KIND, FRENESIE_KIND, COMMANDEMENT_KIND, FOCALISATION_KIND, PERTE_DE_FOCALISATION_KIND, APPROCHE_KIND, COURSE_KIND, 'liberation', 'distraire', 'intimider', 'desarmer', 'issueDuDesarmer', 'directionDuDesarmer', 'guidageDeLImpact', 'pointDImpact', 'battement', 'protection', 'mainEnsanglantee', 'pointage', 'manoeuvre', 'auContact', 'issueDAuContact', 'suiteDeLaLangue', CORPS_A_FRAPPER_KIND, 'ouvertureDEmpoignade', 'empoignade', 'issueDEmpoignade', DECLARATION_DE_CONTRE_SORT_KIND, CONTRE_SORT_KIND, 'destinDeLaSurvivante',
 ] as const;
 /** Les genres d'étape à pli que ce module déclare (table `plis`). */
 export const PLIS = ['deviation'] as const satisfies readonly (typeof GENRES_D_ETAPE)[number][];
@@ -16782,6 +16863,19 @@ export const TABLES = {
       const porteur = porteurParId(get(), dz.porteurId);
       if (!attaquant || !porteur) return { applique: [entreeDeConsequencePerdue({ libelle: dataLabel(step.label) }, 'cible')] };
       return { applique: desarmer(get, set, attaquant, porteur, dz.arme, step.chosen === 'saisir' && spendableAdvantage(get().battle, attaquant) > 0 ? 'saisie' : 'chute') };
+    },
+    // VDM 08 l.403
+    arriveeDuDecor: (get, set, step) => {
+      const a = step.meta?.arriveeDuDecor, n = Number(step.chosen), { scene, catalogue: cat } = get();
+      if (!a || !scene || step.chosen == null) return;
+      if (a.dx === undefined) {
+        const suite = etapeDeLArrivee(scene, `${step.id}-nord-sud`, garanti(step.actorId, step.id, 'lanceur qui place le décor'), { ...a, dx: n, ecarts: a.ecarts.filter(([dx]) => dx === n) });
+        return { applique: [], ...(suite ? { insert: [suite] } : {}) };
+      }
+      const c = decorVise(scene, a.decorId, cat);
+      if (c?.pos && a.ecarts.some(([, dy]) => dy === n)) (isStructure(c) ? teleporterLeBatiment : teleporterLeDecor)(get, set, c, { ...c.pos, x: c.pos.x + a.dx, y: c.pos.y + n });
+      bus.emit(EVT.SCENE_DIRTY);
+      return { applique: [] };
     },
     // LDB 18 l.53, l.55 ; AA 07 l.32
     localisationDuCoup: (get, set, step) => {

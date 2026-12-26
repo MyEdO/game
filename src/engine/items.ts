@@ -46,6 +46,7 @@ import { caracDuCombattant, evaluer } from './formule';
 import type { Formula, GameOp, OpPassive } from './ops';
 import { partieDuBrasInutilisable } from './bras';
 import { cannotWieldTwoHanded, handAmputated, passiveMods } from './trauma';
+import { armureOtee } from './suspension';
 import { attachMutation, mutationArmourBonus, nonDeviatableMutationAP, userLePADeMutation, type Mutation } from './corruption';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { poolDeSpecs } from '../data/schemas/catalogue/ids';
@@ -2548,7 +2549,7 @@ export function casserLaPieceBaclee(c: Combatant, loc: HitLocation, cat: Catalog
 
 /** LDB 63 l.19, l.21, l.30 · EDO App.2 l.196 ; DPG 34 l.167 */
 export function deviatableArmourAt(c: Combatant, loc: HitLocation, cat: Catalogue = catalogueDuProcessus()): boolean {
-  return piecesUsablesA(c, loc, cat).length > 0 || armourPhysiqueAt(c, loc, cat) - nonDeviatableMutationAP(c, loc) - wornArmourPoints(c.items ?? [], undefined, cat)[loc] > 0;
+  return piecesUsablesA(c, loc, cat).length > 0 || armourPhysiqueAt(c, loc, cat) - nonDeviatableMutationAP(c, loc) - wornArmourPoints(armureOtee(c) ? [] : c.items ?? [], undefined, cat)[loc] > 0;
 }
 
 /** 1 Dégât à l'armure de `c` à `loc`, à sa pièce la plus protectrice ; `usee` : au 1-5 du dé d'une pièce menacée

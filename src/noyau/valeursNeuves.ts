@@ -359,6 +359,7 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'perRound': return { op: 'perRound', ops: [] };
     case 'oups': return { op: 'oups' };
     case 'incantationImparfaite': return { op: 'incantationImparfaite', gravite: 'mineure' };
+    case 'donnerUnOrdre': return { op: 'donnerUnOrdre' };
     case 'summon': return { op: 'summon', creature: { id: '' }, count: 1, camp: 'lanceur' };
     case 'zone': return { op: 'zone', shape: 'disc', radiusMeters: { bonusOf: 'force-mentale' } };
     case 'push': return { op: 'push', meters: { bonusOf: 'force-mentale' } };
