@@ -116,6 +116,7 @@ import {
   attackWeaponOf,
   tirImposeEnAttente,
   victimeDuCoup,
+  victimeDuTir,
   jouerLaManoeuvre,
   spellSightOf,
   castZoneSpell,
@@ -556,6 +557,7 @@ import {
   jetImmunise,
   type CloturesDuJet,
   parryWeaponOf,
+  echangeDe,
   rederiveAttack,
   coupSansOpposition,
   perdreDesBlessuresContreDR,
@@ -740,7 +742,7 @@ function refuseParSonEntree(get: Get, set: Set, entree: string, active: Combatan
 
 /** L'Animosité que le héros qui vient de sacrifier son Destin peut acquérir envers le tueur `foeId`. ADE II 09 l.15 */
 function animositeDuDestin(get: Get, set: Set, hero: Combatant, foeId: string | undefined): void {
-  const tueur = foeId === undefined ? undefined : porteurParId(get(), foeId);
+  const tueur = foeId === undefined || foeId === hero.id ? undefined : porteurParId(get(), foeId);
   if (tueur) testerLAnimosite(get, set, hero, ciblesDAnimositeAcquise(hero, tueur, get().catalogue));
 }
 
@@ -1230,13 +1232,10 @@ function terminerLaCascade(get: Get, set: Set): void {
  *  pilonnage ou coup normal. Suite de la sortie d'hôte (`sortirDeLHote`) des flux `attaque` et `defense` : ce qu'elle
  *  pousse suit immédiatement l'hôte, et elle n'avance aucun curseur. */
 function resoudreLeCoup(get: Get, set: Set, pa: AttaqueJetee): void {
-  const lance = pa.result;
   const battle = get().battle;
   if (!battle) return;
   const attacker = inBattleId(battle, pa.attackerId);
   const target = inBattleId(battle, pa.targetId);
-  // Tir dévié dans la mêlée (LDB 14 l.116) : la touche est appliquée à l'allié intercalé, pas à la cible.
-  const victim = target && victimeDuCoup(battle, target, pa);
   const wasChain = !!pa.cleave; // cette attaque faisait-elle partie d'un balayage en cours ?
   const restitutionDeChaine = wasChain ? get().pendingCleave?.restitution : undefined;
   // Arme RÉELLEMENT employée (arme naturelle d'une manœuvre de trait comprise) : primitive
@@ -1245,21 +1244,24 @@ function resoudreLeCoup(get: Get, set: Set, pa: AttaqueJetee): void {
   const portee = attacker && target ? attackWeaponOf(objetDuNarratif(get().campaignNarratif, get().catalogue), get().scene, battle, attacker, target, pa, get().catalogue) : undefined;
   // Défense SURFACÉE du défenseur (#989) : le jet d'attaquant est FINAL (influence jouée) — SA fenêtre de
   // défense s'interpose AVANT toute application : son étape est la suite immédiate de l'hôte. `jetValider('defense')`
-  // rend la main ICI avec le résultat opposé (`pa.defended`) → un seul chemin d'application, l'interruption Tir
-  // rapide comprise (#997). Un tir DÉVIÉ (victime ≠ cible) et le pilonnage de zone n'opposent personne
-  // (LDB 14 l.116) : gardes portées par `surfacedDefensePending`, prédicat PARTAGÉ avec l'affichage de la
+  // rend la main ICI avec le résultat opposé → un seul chemin d'application, l'interruption Tir
+  // rapide comprise (#997). Un tir dans le tas et le pilonnage de zone n'opposent personne
+  // (LDB 14 l.106 ; AA 10 l.169) : gardes portées par `surfacedDefensePending`, prédicat PARTAGÉ avec l'affichage de la
   // modale d'attaque (#1004).
-  if (attacker && target && victim && portee && openSurfacedDefense(get, set, attacker, target, portee, pa)) return;
-  if (target) target.activeEffects = avecSesAcquis(target).activeEffects; // AA 12 l.30
-  const weapon = portee && armeAuPalier(portee, lance.attackerDetail?.sl ?? 0, get().catalogue); // AA 12 l.11-16
-  if (attacker && target && victim && weapon && pa.interrupt) {
+  if (!attacker || !target || !portee || openSurfacedDefense(get, set, attacker, target, portee, pa)) return;
+  target.activeEffects = avecSesAcquis(target).activeEffects; // AA 12 l.30
+  // LDB 14 l.116 ; CRB 036 l.203
+  const { res: lance, victim: designee } = victimeDuTir(get(), attacker, target, portee, pa.result, { dansLeTas: pa.dansLeTas, siege: pa.siege, defended: pa.defended, withhold: pa.withhold || battle.coupsRetenus, lieu: pa.localisationAuPalier, posee: pa });
+  const victim = designee ?? victimeDuCoup(battle, target, pa);
+  const weapon = armeAuPalier(portee, lance.attackerDetail?.sl ?? 0, get().catalogue); // AA 12 l.11-16
+  if (pa.interrupt) {
     // Tir rapide (INTERRUPTION, LDB 11 l.97-103) : le tireur n'est PAS actif (on est à pendingRoundStart). On
     // applique le tir puis on N'AVANCE PAS le tour ; on épuise son tour NORMAL — l'Action (= ce tir) et
     // le Mouvement, consommés à l'ouverture de son slot normal (loseNext*). Aucun effet début/fin de tour
     // n'est déplacé (ils vivent dans `advanceTurn` et `ouvrirLeRound`). La fenêtre du
     // défenseur surfacé s'est interposée plus haut (#997) : on arrive ici avec le résultat opposé.
     payerLeTirRapide(get, set, attacker);
-    jouerFlowEntier(applyAttackResult(get, set, attacker, victim, weapon, lance, { suite: { passe: pa.passe, enchainement: { mode: 'aucun' } } }));
+    jouerFlowEntier(applyAttackResult(get, set, attacker, target, weapon, lance, { victime: victim, suite: { passe: pa.passe, enchainement: { mode: 'aucun' } } }));
     // Le tour n'avance pas : à la pause de début de Round (`turn: -1`), `resumeSuspendedAI`/`advanceTurn`
     // sont no-op au dénouement de la séquence.
     set({ battle: { ...get().battle! } });
@@ -1267,81 +1269,79 @@ function resoudreLeCoup(get: Get, set: Set, pa: AttaqueJetee): void {
     checkBattleOver(get, set);
     return;
   }
-  if (attacker && target && victim && weapon) {
-    if (pa.siege && pa.center) return pilonner(get, set, pa.passe, attacker, target, weapon, lance, pa.center);
-    const prevActed = battle.acted; // restitution de la Frénésie (LDB 21 l.33)
-    const isDualMain = !!pa.dualMode && !pa.dualSecond; // main directrice d'un dual
-    const isDualSecond = !!pa.dualSecond; // 2ᵉ frappe (off-hand)
-    // Maladresse de l'attaquant (LDB 14 l.19) : ÉCRITE par le temps `oupsAttaquant` de l'après-coup ;
-    // mesurée ICI parce qu'elle exclut le balayage que ce site déclare ci-dessous.
-    const fumbled = attackerFumbled(lance, weapon, attacker, get().catalogue);
-    const off = isDualMain ? paireDeLaDoubleFrappe(get, attacker)?.secondaire : undefined;
-    // L'enchaînement se déclare par le conducteur du frappeur, partition de `aiDriven` (#5042) : la machine joue
-    // son balayage et sa 2ᵉ frappe, le siège humain les choisit à la fenêtre.
-    const machine = aiDriven(get(), attacker);
-    const principal = coupPrincipal(get(), attacker, pa);
-    // Frénésie (LDB 21 l.33), `grantFreeAttack{available}` : la suite rend l'Action (`restitution`) ;
-    // plafond /Round via `freeAttacksThisTurn['arme']`.
-    const frenesie = coupDeFrenesie(get(), attacker, pa);
-    // LES PRIX DE LA DÉCLARATION, dus quelle que soit l'issue du coup : payés AVANT lui.
-    if (fumbled) set({ pendingCleave: null }); // la Maladresse interrompt le balayage
-    // Maniement de deux armes, pénalité de défense (LDB 10 l.773) : `dualStrikeDefensePenalty`.
-    if (isDualMain) {
-      attacker.dualStrikeDefensePenalty = dualStrikeDefensePenalty(attacker, get().catalogue);
-      set({ battle: { ...get().battle! } });
-    }
-    if (isDualSecond) set({ pendingDualStrike: null, battle: { ...get().battle! } });
-    // Attaque gratuite de mêlée : compteur dû dès la déclaration, plafond `plafondParTour`. LDB 85 l.237
-    if (pa.freeManeuverId) {
-      attacker.freeAttacksThisTurn = { ...attacker.freeAttacksThisTurn, [pa.freeManeuverId]: (attacker.freeAttacksThisTurn?.[pa.freeManeuverId] ?? 0) + 1 };
-      poserLeDelai(get, attacker, garanti(entreeDe('maneuvers', pa.freeManeuverId, get().catalogue), pa.freeManeuverId, 'manœuvre de l’attaque gratuite'));
-      set({ battle: { ...get().battle! } });
-    }
-    if (frenesie) {
-      attacker.freeAttacksThisTurn = { ...attacker.freeAttacksThisTurn, arme: (attacker.freeAttacksThisTurn?.['arme'] ?? 0) + 1 };
-      const entite = garanti(sourcesDesGratuitesDArme(attacker, get().catalogue)[0], attacker.id, 'source de l’attaque gratuite');
-      journaliser(get, set, [], 'information', { extra: [evDuGeste('frenesie', { id: attacker.id, nom: nomDe(attacker) }, { verbe: 'joue', entite })] });
-    }
-    // Tir IMMOBILE (LDB 14 l.70) : le héros a renoncé à bouger pour annuler le −10 → on consomme son
-    // Mouvement du Tour. Seule CETTE posture tombe : elle a un PRIX (le Mouvement). « Dans le tas » ne
-    // coûte rien (`LDB 14 l.106`). HÉROS SEUL — parité stricte avec `attackEnv` et `heldGroundStanceBlock`.
-    if (pa.tirImmobile && weapon.type === 'distance' && agitEnHeros(get(), attacker)) {
-      const b2 = get().battle;
-      if (b2) {
-        const { tirImmobile: _depensee, ...restantes } = b2.stances?.[attacker.id] ?? {};
-        set({ battle: { ...b2, ...prendreToutLeMouvement(b2, attacker, echelleDe(get().scene), get().catalogue), stances: { ...b2.stances, [attacker.id]: restantes } } });
-      }
-    }
-    // CE QUE CE SITE FERA APRÈS LE COUP (#1508) — donnée d'ENTRÉE : tout ce qui DÉPEND de l'issue du
-    // coup (Frappe Mortelle qui exige la mort LDB 14 l.9, ouverture de la 2ᵉ frappe qui lit l'étape de
-    // Critique, effets de la manœuvre gratuite, Action rendue, gratuites « à la touche ») voyage avec
-    // lui et se joue quand elle est connue — une fenêtre ouverte ici l'emporte dans sa charge.
-    // Maniement de deux armes : l'Avantage des deux frappes est différé. `pa.grapple` = Empoignade
-    // (LDB 14 l.159) : pose l'Empoignade au lieu des Dégâts.
-    // DPG 21 l.203
-    const tourbillon: EnchainementDuCoup | undefined = pa.tourbillon && lance.hit && lance.attackerDetail
-      ? { mode: 'tourbillon', cibles: autresDuTourbillon(battle, attacker, victim, get().catalogue).map((c) => c.id),
-        touche: { attackerDetail: lance.attackerDetail, netSL: lance.netSL, ...(lance.location ? { location: lance.location } : {}), ...(lance.dmgProxy ? { dmgProxy: lance.dmgProxy } : {}) } }
-      : undefined;
-    const suite: SuiteDeCoup = {
-      passe: pa.passe,
-      deferAttackerAdvantage: avantageDiffere(pa),
-      grapple: pa.grapple,
-      ...(pa.freeManeuverId || frenesie ? { restitution: { prevActed } } : restitutionDeChaine ? { restitution: restitutionDeChaine } : {}),
-      ...(pa.freeManeuverId ?? pa.manoeuvre ? { manoeuvre: { id: (pa.freeManeuverId ?? pa.manoeuvre)! } } : {}),
-      // Talents d'attaque DÉCLENCHÉE (Assaut féroce, LDB 10 l.72) : `grantFreeAttack{onHit, immediate}`.
-      ...(principal ? { gratuitesALaTouche: true } : {}),
-      // L'ENCHAÎNEMENT se DÉCLARE, toujours : une Maladresse de l'attaquant ou une frappe du Maniement
-      // de deux armes n'en ouvrent AUCUN (`aucun`) — sans déclaration, la queue partagée tomberait dans
-      // le balayage de la machine (LDB 85 l.362), que ce site écarte. Manœuvre gratuite : LDB 14 l.9.
-      enchainement: tourbillon ?? (fumbled || isDualMain || isDualSecond || pa.tourbillon ? { mode: 'aucun' } : machine ? { mode: 'auto' } : { mode: 'heros', wasChain }),
-      ...(isDualMain && off?.uid ? { dualMain: { offWeaponUid: off.uid, par: machine ? 'machine' as const : 'fenetre' as const } } : {}),
-      ...(isDualSecond ? { secondeFrappe: true as const } : {}),
-      ...(pa.reaction ? { reaction: pa.reaction } : {}),
-      ...(weapon.manoeuvre?.acquisAdversesSuspendus ? { riposte: false } : pa.riposte != null ? { riposte: pa.riposte } : {}), // LDB 10 l.1037 ; AA 12 l.30
-    };
-    jouerFlowEntier(applyAttackResult(get, set, attacker, victim, weapon, lance, { suite }));
+  if (pa.siege && pa.center) return pilonner(get, set, pa.passe, attacker, target, weapon, lance, pa.center);
+  const prevActed = battle.acted; // restitution de la Frénésie (LDB 21 l.33)
+  const isDualMain = !!pa.dualMode && !pa.dualSecond; // main directrice d'un dual
+  const isDualSecond = !!pa.dualSecond; // 2ᵉ frappe (off-hand)
+  // Maladresse de l'attaquant (LDB 14 l.19) : ÉCRITE par le temps `oupsAttaquant` de l'après-coup ;
+  // mesurée ICI parce qu'elle exclut le balayage que ce site déclare ci-dessous.
+  const fumbled = attackerFumbled(lance, weapon, attacker, get().catalogue);
+  const off = isDualMain ? paireDeLaDoubleFrappe(get, attacker)?.secondaire : undefined;
+  // L'enchaînement se déclare par le conducteur du frappeur, partition de `aiDriven` (#5042) : la machine joue
+  // son balayage et sa 2ᵉ frappe, le siège humain les choisit à la fenêtre.
+  const machine = aiDriven(get(), attacker);
+  const principal = coupPrincipal(get(), attacker, pa);
+  // Frénésie (LDB 21 l.33), `grantFreeAttack{available}` : la suite rend l'Action (`restitution`) ;
+  // plafond /Round via `freeAttacksThisTurn['arme']`.
+  const frenesie = coupDeFrenesie(get(), attacker, pa);
+  // LES PRIX DE LA DÉCLARATION, dus quelle que soit l'issue du coup : payés AVANT lui.
+  if (fumbled) set({ pendingCleave: null }); // la Maladresse interrompt le balayage
+  // Maniement de deux armes, pénalité de défense (LDB 10 l.773) : `dualStrikeDefensePenalty`.
+  if (isDualMain) {
+    attacker.dualStrikeDefensePenalty = dualStrikeDefensePenalty(attacker, get().catalogue);
+    set({ battle: { ...get().battle! } });
   }
+  if (isDualSecond) set({ pendingDualStrike: null, battle: { ...get().battle! } });
+  // Attaque gratuite de mêlée : compteur dû dès la déclaration, plafond `plafondParTour`. LDB 85 l.237
+  if (pa.freeManeuverId) {
+    attacker.freeAttacksThisTurn = { ...attacker.freeAttacksThisTurn, [pa.freeManeuverId]: (attacker.freeAttacksThisTurn?.[pa.freeManeuverId] ?? 0) + 1 };
+    poserLeDelai(get, attacker, garanti(entreeDe('maneuvers', pa.freeManeuverId, get().catalogue), pa.freeManeuverId, 'manœuvre de l’attaque gratuite'));
+    set({ battle: { ...get().battle! } });
+  }
+  if (frenesie) {
+    attacker.freeAttacksThisTurn = { ...attacker.freeAttacksThisTurn, arme: (attacker.freeAttacksThisTurn?.['arme'] ?? 0) + 1 };
+    const entite = garanti(sourcesDesGratuitesDArme(attacker, get().catalogue)[0], attacker.id, 'source de l’attaque gratuite');
+    journaliser(get, set, [], 'information', { extra: [evDuGeste('frenesie', { id: attacker.id, nom: nomDe(attacker) }, { verbe: 'joue', entite })] });
+  }
+  // Tir IMMOBILE (LDB 14 l.70) : le héros a renoncé à bouger pour annuler le −10 → on consomme son
+  // Mouvement du Tour. Seule CETTE posture tombe : elle a un PRIX (le Mouvement). « Dans le tas » ne
+  // coûte rien (`LDB 14 l.106`). HÉROS SEUL — parité stricte avec `attackEnv` et `heldGroundStanceBlock`.
+  if (pa.tirImmobile && weapon.type === 'distance' && agitEnHeros(get(), attacker)) {
+    const b2 = get().battle;
+    if (b2) {
+      const { tirImmobile: _depensee, ...restantes } = b2.stances?.[attacker.id] ?? {};
+      set({ battle: { ...b2, ...prendreToutLeMouvement(b2, attacker, echelleDe(get().scene), get().catalogue), stances: { ...b2.stances, [attacker.id]: restantes } } });
+    }
+  }
+  // CE QUE CE SITE FERA APRÈS LE COUP (#1508) — donnée d'ENTRÉE : tout ce qui DÉPEND de l'issue du
+  // coup (Frappe Mortelle qui exige la mort LDB 14 l.9, ouverture de la 2ᵉ frappe qui lit l'étape de
+  // Critique, effets de la manœuvre gratuite, Action rendue, gratuites « à la touche ») voyage avec
+  // lui et se joue quand elle est connue — une fenêtre ouverte ici l'emporte dans sa charge.
+  // Maniement de deux armes : l'Avantage des deux frappes est différé. `pa.grapple` = Empoignade
+  // (LDB 14 l.159) : pose l'Empoignade au lieu des Dégâts.
+  // DPG 21 l.203
+  const tourbillon: EnchainementDuCoup | undefined = pa.tourbillon && lance.hit && lance.attackerDetail
+    ? { mode: 'tourbillon', cibles: autresDuTourbillon(battle, attacker, victim, get().catalogue).map((c) => c.id),
+      touche: { attackerDetail: lance.attackerDetail, netSL: lance.netSL, ...(lance.location ? { location: lance.location } : {}), ...(lance.dmgProxy ? { dmgProxy: lance.dmgProxy } : {}) } }
+    : undefined;
+  const suite: SuiteDeCoup = {
+    passe: pa.passe,
+    deferAttackerAdvantage: avantageDiffere(pa),
+    grapple: pa.grapple,
+    ...(pa.freeManeuverId || frenesie ? { restitution: { prevActed } } : restitutionDeChaine ? { restitution: restitutionDeChaine } : {}),
+    ...(pa.freeManeuverId ?? pa.manoeuvre ? { manoeuvre: { id: (pa.freeManeuverId ?? pa.manoeuvre)! } } : {}),
+    // Talents d'attaque DÉCLENCHÉE (Assaut féroce, LDB 10 l.72) : `grantFreeAttack{onHit, immediate}`.
+    ...(principal ? { gratuitesALaTouche: true } : {}),
+    // L'ENCHAÎNEMENT se DÉCLARE, toujours : une Maladresse de l'attaquant ou une frappe du Maniement
+    // de deux armes n'en ouvrent AUCUN (`aucun`) — sans déclaration, la queue partagée tomberait dans
+    // le balayage de la machine (LDB 85 l.362), que ce site écarte. Manœuvre gratuite : LDB 14 l.9.
+    enchainement: tourbillon ?? (fumbled || isDualMain || isDualSecond || pa.tourbillon ? { mode: 'aucun' } : machine ? { mode: 'auto' } : { mode: 'heros', wasChain }),
+    ...(isDualMain && off?.uid ? { dualMain: { offWeaponUid: off.uid, par: machine ? 'machine' as const : 'fenetre' as const } } : {}),
+    ...(isDualSecond ? { secondeFrappe: true as const } : {}),
+    ...(pa.reaction ? { reaction: pa.reaction } : {}),
+    ...(weapon.manoeuvre?.acquisAdversesSuspendus ? { riposte: false } : pa.riposte != null ? { riposte: pa.riposte } : {}), // LDB 10 l.1037 ; AA 12 l.30
+  };
+  jouerFlowEntier(applyAttackResult(get, set, attacker, target, weapon, lance, { victime: victim, suite }));
 }
 
 /** Valide l'étape courante de la cascade (`advanceCascade`) et joue le dénouement de la dernière : la clôture du flux
@@ -2968,13 +2968,27 @@ export function createCombatSlice(get: Get, set: Set) {
 export function choixDuCombat(get: Get, set: Set): Pick<CorpsDesChoix, 'destin' | 'cibleDeMonture' | 'debutDuRound'> {
   /** Le Point de Destin sacrifié (LDB 17 l.29-32) résout la tête de la file `pendingFateSave`, que la fenêtre suivante
    *  remplace (`avancerLaFileDuDestin`). Avant les Dégâts, la touche suspendue reprend avec le choix (CRB 025 l.25), ses
-   *  lignes closes par `cloreLaReprise` ; la dernière fenêtre tranchée rend la main à ce qui l'attendait, hors bataille
-   *  comme en bataille, où le tour adverse reprend ensuite. */
+   *  lignes closes par `cloreLaReprise` ; acceptée, la mort se constate. Les fenêtres d'un coup dans la file, au
+   *  porteur sans Point, se tranchent ainsi sans s'ouvrir, sauf la mort de qui a survécu ; la dernière fenêtre tranchée
+   *  rend la main à ce qui l'attendait, hors bataille comme en bataille, où le tour adverse reprend ensuite. */
   const reprendreApresLeChoix = (p: NonNullable<Jeu['pendingFateSave']>, issue: ChoixDesFenetres['destin']['issue'], defaite = false): void => {
-    if (p.source === 'avantLesDegats') {
-      const lignes = reprendreApresSauvegarde(get, set, p.suite, { destin: { nie: issue === 'eviter' } });
-      const cible = porteurParId(get(), p.heroId);
-      if (lignes.length && cible) cloreLaReprise(get, set, cible, lignes, p.cause.assaillantId);
+    let mourant = p.source === 'avantLesDegats' ? null : p;
+    for (let tranchee: typeof p | null = p; tranchee;) {
+      const hero = porteurParId(get(), tranchee.heroId);
+      if (tranchee.source === 'avantLesDegats') {
+        const lignes = reprendreApresSauvegarde(get, set, tranchee.suite, { destin: { nie: tranchee === p && issue === 'eviter' } });
+        const cible = porteurParId(get(), tranchee.heroId);
+        if (lignes.length && cible) cloreLaReprise(get, set, cible, lignes, tranchee.cause.assaillantId);
+      } else if (hero && (tranchee === p ? issue === 'accepter' : hero.exitReason !== 'destin' && !(issue === 'survivre' && hero.id === p.heroId))) {
+        mourant ??= tranchee;
+        defaite ||= !!hero.mortEnSuspens?.defaite;
+        const mort: Applique = [];
+        constaterDeces(hero, tranchee.cause, hero.mortEnSuspens?.auteur ?? auteurDeLaCause(tranchee.cause), mort, get().catalogue);
+        journaliser(get, set, mort, 'mort', { actorId: hero.id });
+      }
+      const tete = get().pendingFateSave;
+      tranchee = (tete?.source === 'avantLesDegats' || tete?.source === 'hit') && !porteurParId(get(), tete.heroId)?.fate ? tete : null;
+      if (tranchee) avancerLaFileDuDestin(get, set);
     }
     if (get().pendingFateSave) {
       if (defaite) checkPartyWiped(get, set); // le héros suivant de la file la porte à son tour
@@ -2982,8 +2996,8 @@ export function choixDuCombat(get: Get, set: Set): Pick<CorpsDesChoix, 'destin' 
       return;
     }
     if (get().battle) reprendreApresLeDestin(get, set);
-    else if (p.source === 'avantLesDegats') set(touchActors(get()));
-    else reprendreHorsBatailleApresLeDestin(get, set, p.heroId, issue, defaite);
+    else if (!mourant) set(touchActors(get()));
+    else reprendreHorsBatailleApresLeDestin(get, set, mourant.heroId, mourant === p ? issue : 'accepter', defaite);
   };
   const issues = {
     eviter: () => {
@@ -3027,15 +3041,8 @@ export function choixDuCombat(get: Get, set: Set): Pick<CorpsDesChoix, 'destin' 
     accepter: () => {
       const p = get().pendingFateSave;
       if (!p) return;
-      const hero = porteurParId(get(), p.heroId);
-      const defaite = hero?.mortEnSuspens?.defaite;
       avancerLaFileDuDestin(get, set);
-      if (hero && p.source !== 'avantLesDegats') {
-        const mort: Applique = [];
-        constaterDeces(hero, p.cause, hero.mortEnSuspens?.auteur ?? auteurDeLaCause(p.cause), mort, get().catalogue);
-        journaliser(get, set, mort, 'mort', { actorId: hero.id });
-      }
-      reprendreApresLeChoix(p, 'accepter', defaite);
+      reprendreApresLeChoix(p, 'accepter');
     },
   } satisfies Record<ChoixDesFenetres['destin']['issue'], () => void>;
   return {
@@ -3151,11 +3158,12 @@ export function reglagesDuCombat(get: Get, set: Set): Pick<CorpsDesReglages, 'at
         const { pendingAttack: pa, battle, catalogue: cat } = s;
         const attaquant = pa && inBattleId(battle, pa.attackerId);
         const cible = pa && inBattleId(battle, pa.targetId);
-        if (!pa?.result?.attackerDetail || !attaquant || !cible) return;
+        const pose = pa && echangeDe(pa)?.attackerDetail;
+        if (!pa?.result || !pose || !attaquant || !cible) return;
         // Le Critique qui porte à la Localisation du coup la suit. AA 12 l.13 ; DPG 34 l.437
         const suitLeCoup = !!pa.weapon?.critiqueChoisi && pa.result.critLocation === pa.result.location;
         const declaree = { ...pa, localisationAuPalier: lieu, ...(suitLeCoup ? { result: { ...pa.result, critLocation: undefined } } : {}) };
-        set({ pendingAttack: { ...declaree, result: rederiveAttack(objetDuNarratif(s.campaignNarratif, cat), s, attaquant, cible, declaree, hydrateAttackTR(pa.result.attackerDetail, cat), cat) } });
+        set({ pendingAttack: { ...declaree, ...rederiveAttack(objetDuNarratif(s.campaignNarratif, cat), s, attaquant, cible, declaree, hydrateAttackTR(pose, cat), cat).patch() } });
       },
       localisationDuCritique: (loc) => {
         const s = get();
@@ -3222,7 +3230,7 @@ export function reglagesDuCombat(get: Get, set: Set): Pick<CorpsDesReglages, 'at
         const ph = get().pendingHeal;
         if (!ph) return;
         if (refuseSi(get, set, () => refusDuTestDuSoin(get(), test))) return;
-        const soigneur = garanti(actorIn(get(), ph.healerId), ph.healerId, 'soigneur combattant');
+        const soigneur = garanti(porteurParId(get(), ph.healerId), ph.healerId, 'soigneur du Test');
         const patient = garanti(patientDuSoin(get(), ph.targetId), ph.targetId, 'patient du soin');
         set({ pendingHeal: { ...ph, ...soinDuTest(get(), soigneur, test, ph.mode, patient, ph.support, parametresDuSoin(get(), ph).remede) } });
       },
@@ -3684,10 +3692,11 @@ export function cloturesDuCombat(get: Get, set: Set) {
       sortirDeLHote(get, set, { pendingDefense: null }, () => {
         if (!attacker || !defender) return;
         if (suite.mode === 'pilotee') {
-          resoudreLeCoup(get, set, { ...suite.pa, result: lance, defenseEnv: pd.defenseEnv, location: lance.location ?? suite.pa.location, ...(reaction ? { reaction } : {}), ...riposte });
+          resoudreLeCoup(get, set, { ...suite.pa, result: lance, defended: pd.renonce, defenseEnv: pd.defenseEnv, location: lance.location ?? suite.pa.location, ...(reaction ? { reaction } : {}), ...riposte });
           return;
         }
-        jouerFlowEntier(applyAttackResult(get, set, attacker, defender, pd.weapon, lance, { suite: { ...suite.coup, ...(reaction ? { reaction } : {}), ...riposte } }));
+        const { res, victim } = victimeDuTir(get(), attacker, defender, pd.weapon, lance, { defended: pd.renonce, withhold: pd.withhold || get().battle?.coupsRetenus });
+        jouerFlowEntier(applyAttackResult(get, set, attacker, defender, pd.weapon, res, { victime: victim, suite: { ...suite.coup, ...(reaction ? { reaction } : {}), ...riposte } }));
       });
     },
     /** « Appliquer » : applique le soin (le jet est déjà figé). Coûte l'Action en combat. L'infirmerie

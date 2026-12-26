@@ -49,6 +49,7 @@ import { traitCapability } from './traits/dispatch';
 import { isHeld, itemCapability } from './capabilities';
 import { porteeDuContact, type SortDeContact } from './sortDeContact';
 import { bonus, effectiveChar, effectiveArmourAt } from './characteristics';
+import type { OpsCtx } from './ops';
 import {
   effectiveSkillCharKey,
   possesses,
@@ -1905,10 +1906,10 @@ export function degatsDuProjectile(
   return degatsDuSort + (missileOvercastDamageBonus(source, overcastDamageSteps, cat) ?? Math.max(0, sl)) + bonus(effectiveChar(caster, 'force-mentale', cat));
 }
 
-/** L'Incantation que délivre une attaque de Souffle (LDB 47 l.509 ; LDB 51 l.17 ; CRB 070 l.443), sérialisable : le Sort,
- *  Projectile magique ou non (`missile`), et sa portée, les pas de Surincantation alloués aux Dégâts et sa source de Surincantation. */
+/** L'Incantation que délivre une attaque de Souffle (LDB 47 l.509 ; LDB 51 l.17 ; CRB 070 l.443), sérialisable : le Sort, son
+ *  jet, sa marge sur le NI (`margeSurLeNi`), sa durée et son identité dissipable, Projectile magique ou non (`missile`), et sa portée, les pas de Surincantation alloués aux Dégâts et sa source de Surincantation. */
 export interface IncantationDuProjectile extends PorteeDuSort {
-  sort: { id: string };
+  sort: { id: string; roll: number; marge: number } & Pick<OpsCtx, 'defaultDurationRounds' | 'defaultUntilTime' | 'sourceSpell'>;
   missile: boolean;
   overcastDamageSteps: number;
   source: OvercastSource;

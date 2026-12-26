@@ -420,6 +420,7 @@ function niveauEnClair(n: NiveauDEtablissement, marques: readonly MarqueDeSorte[
     ...(n.amenagements ?? []).map((a) => amenagementEnClair(a, marques)),
     ...(n.apporte?.avantages ?? []).flatMap((a) => (a.ops ?? []).map((op) => humanizeOp(op, cat))),
     ...(n.apporte?.sousGarde ? [tr('codex.fiche.sousGardeDuNiveau')] : []),
+    ...(n.apporte?.ecurie ? [tr('codex.fiche.ecurieDuNiveau')] : []),
     ...(n.apporte?.entretien ? [tr('codex.fiche.entretienDuNiveau')] : []),
   ].join(' · ');
 }

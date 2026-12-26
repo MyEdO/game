@@ -13,7 +13,6 @@ import { COND, poserLEtat } from '../engine/conditions';
 import { modalOwnerOf } from './modalArbiter';
 import { ligneDe } from '../engine/modLine.testkit';
 import { ciblePsy } from '../engine/psych/ciblage';
-import { actorIn } from './monde/combatants';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(SANS_DEROUTE) }); });
@@ -55,9 +54,7 @@ describe('Psychologie de combat héros — cascade de Round (Peur/Terreur)', () 
     E.pos = { x: 11, y: 10 }; // Ligne de Vue dégagée
     const turn = b.order.indexOf(heroes[0].id);
     banc.setState({ battle: { ...b, turn }, pendingCascade: null }); // vide la révélation d'Initiative
-    // La Taille déplace le maximum des Blessures : l'écriture a copié l'ennemi, les acteurs se relisent par leur id.
-    const lu = (c: Combatant) => actorIn(banc.getState(), c.id)!;
-    return { H: lu(heroes[0]), heroes: heroes.map(lu), E: lu(E) };
+    return { H: heroes[0], heroes, E };
   }
 
   it('Terreur : openRoundStartPsych ouvre la BANDE (déclaration sur l’étape, jet sur la rangée) ; jetLancer@cascadeEnBande+jetValider@cascade applique le Brisé', () => {

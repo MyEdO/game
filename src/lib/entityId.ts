@@ -19,3 +19,14 @@ export function idDEtiquetteDObjet(porteur: string, uid: string): string {
 export function estIdDEtiquetteDObjet(id: string): boolean {
   return id.startsWith(PREFIXE_ETIQUETTE_D_OBJET);
 }
+
+const PREFIXE_ETIQUETTE_DE_SORT = 'psy-sort:';
+
+export function idDEtiquetteDeSort(lanceur: string, sort: string): string {
+  return `${PREFIXE_ETIQUETTE_DE_SORT}${sort}/${lanceur}`;
+}
+
+/** L'id du Sort que nomme une étiquette de Sort, `undefined` pour tout autre id. */
+export function sortDeLEtiquette(id: string): string | undefined {
+  return id.startsWith(PREFIXE_ETIQUETTE_DE_SORT) ? id.slice(PREFIXE_ETIQUETTE_DE_SORT.length).split('/')[0] : undefined;
+}

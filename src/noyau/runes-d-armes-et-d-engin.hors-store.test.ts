@@ -240,10 +240,11 @@ describe('Alaric (ACE 05 l.708)', () => {
       blinde.armour.corps = 2;
       const res = resolveMelee(a, blinde, a.weapons[0], desEnSuite([12], { ensuite: 50 }), { defense: 'aucune', location: 'corps' }, catalogueDuBanc());
       const { entree } = coupSansJet(a.weapons[0], a, blinde, 'corps', 8, jetPourToucherDe(res), catalogueDuBanc());
-      return [coupApplique(res), entree].map((e) => (e.issue.id === 'touche' ? [e.issue.mitigation, redigerLEntree(e)?.match(/\((rien|BE\+PA)\)/)?.[1]] : null));
+      const appliquee = coupApplique(res);
+      return [redigerLEntree(appliquee)?.match(/\((rien|BE\+PA)\)/)?.[1], ...[appliquee, entree].map((e) => (e.issue.id === 'touche' ? e.issue.mitigation : null))];
     };
-    const deduits = [{ pa: 'touches', be: 'deduit' }, 'BE+PA'], ignores = [{ pa: 'ignores', be: 'ignore' }, 'rien'];
-    expect([dits([]), dits(['rune-maitresse-d-alaric-le-fou'])]).toEqual([[deduits, deduits], [ignores, ignores]]);
+    const deduits = { pa: 'touches', be: 'deduit' }, ignores = { pa: 'ignores', be: 'ignore' };
+    expect([dits([]), dits(['rune-maitresse-d-alaric-le-fou'])]).toEqual([['BE+PA', deduits, deduits], ['rien', ignores, ignores]]);
   });
 });
 

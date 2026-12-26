@@ -109,7 +109,7 @@ import { tenuParUnHumain, seatOwns, conduitParLeSiegeDuMonde } from './sieges';
 import { tirageVisible } from './netOwnership';
 import { porteurParId } from './monde/combatants';
 import { WORLD_STEP_OWNER } from './pendings';
-import { cadenceAuto } from '../engine/cadence';
+import { cadenceAuto, cadenceAutoCombat } from '../engine/cadence';
 import { resoluSousOrdres } from './voyageCadence';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -400,9 +400,17 @@ export function surfaceDesEtapes(get: Get, steps: readonly CascadeStep[]): Surfa
  *
  * `isOutOfAction` n'entre PAS ici : « le sujet peut-il encore jouer » est un critère MÉTIER, tranché
  * au site ; les sites divergent (#1265).
+ *
+ * Elle vaut pour un JET ; un CHOIX lit `surfaceDuChoix`.
  */
 export function surfaceOf(get: Get<Jeu>, porteurId: string | undefined): boolean {
-  if (cadenceAuto() || piloteTientLeMonde(porteurId)) return false;
+  return !cadenceAuto() && surfaceDuChoix(get, porteurId);
+}
+
+/** Le choix offert à `porteurId` attend-il son joueur : la tenue et le pilote du monde de `surfaceOf`, sous la seule cadence
+ *  Auto (`cadenceAutoCombat`). MyEdO/game#7854 */
+export function surfaceDuChoix(get: Get<Jeu>, porteurId: string | undefined): boolean {
+  if (cadenceAutoCombat() || piloteTientLeMonde(porteurId)) return false;
   return tenuParUnHumain(get(), porteurId);
 }
 
@@ -981,10 +989,14 @@ export function openRoll(get: Get, set: Set, req: RollRequest, kind: GenreDEtape
 
 /** LA QUEUE UNIQUE d'une étape ouverte SEULE : sa surface se dérive des porteurs de l'ÉTAPE
  *  (`porteursDeLEtape`) — I : pilote immédiat, dont le retour est rendu tel quel (contrat de
- *  `runCascadeImmediate`) ; M/V : la fenêtre, `undefined`. Cette surface porte la cadence ; celle d'un choix
- *  (`openChoice`) passe par `openSequence`, qui ne la subit pas. */
+ *  `runCascadeImmediate`), arrêté au vrai choix qu'un applier offre à un siège (`cascade.attendUnVraiChoix`), sauf de
+ *  l'étape tenue que les ordres d'une traversée commandent ; M/V : la fenêtre, `undefined`. Cette surface porte
+ *  la cadence ; celle d'un choix (`openChoice`) passe par `openSequence`, qui ne la subit pas. */
 export function ouvrirLEtape(get: Get, set: Set, step: CascadeStep, title: string): CascadeStep[] | undefined {
-  if (surfaceDeLEtape(get, step) === 'I') return runCascadeImmediate(get, set, [step]);
+  if (surfaceDeLEtape(get, step) === 'I') {
+    const commandee = porteursDeLEtape(step).some((id) => surfaceOf(get, id));
+    return runCascadeImmediate(get, set, [step], commandee ? undefined : { title, purpose: 'test', arret: 'vraisChoix' });
+  }
   startCascade(get, set, { title, purpose: 'test', steps: [step] });
   return undefined;
 }

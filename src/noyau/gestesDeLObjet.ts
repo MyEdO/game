@@ -51,7 +51,7 @@ import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { carriersColocated } from '../engine/cargo';
 import { resolveCarrier, porteurLocalise, type Carrier } from './monde/carrier';
 import { refusDInventaire } from './verrousDeFiche';
-import { dosesAVerser, refusDeDesignation, refusDePorter, refusDeVerser, refusEmplacementDeMain } from './partyFlow';
+import { dosesAVerser, refusDeDesignation, refusDePorter, refusDePorterDeLaPossession, refusDeVerser, refusEmplacementDeMain } from './partyFlow';
 import { runesAReveiller } from '../engine/defautDeRune';
 import { entretienDeLObjet, occupantDeLObjet } from '../engine/magieDesObjets';
 import { libelleDeLUsage, refusDeConsommer } from './verdictDeConsommation';
@@ -185,7 +185,7 @@ export function gestesDeLObjet(
   const aAchever = hero && it.ebauche ? entreeDe('spells', it.spec, cat) : undefined;
   const inscription = hero && aAchever ? gesteDIncantation(s, hero.id, aAchever.id, hero.id, uid) : null;
   return {
-    porter: seMetEnUsage(it, resoudre, cat) ? { ...sur('equiperLObjet', [uid, !it.equipped], it.equipped ? retenu : hero ? refusDePorter(hero, uid, cat) : refusDuMecanisme(it, cat)), porte: it.equipped } : null,
+    porter: seMetEnUsage(it, resoudre, cat) ? { ...sur('equiperLObjet', [uid, !it.equipped], it.equipped ? retenu : porteur.kind === 'heros' ? refusDePorter(porteur.hero, uid, cat) : refusDePorterDeLaPossession(porteur.possession, it, cat)), porte: it.equipped } : null,
     mains: set ? { set: set.id, main: main('main'), secondaire: main('secondaire') } : null,
     ranger: contenants.length ? { refus: verrou ?? retenu, choix: contenants.map((c) => ({ cible: c, libelle: itemLabel(c, cat), geste: { verbe: 'rangerLObjet', args: [uid, c.uid] } })) } : null,
     verser: hero && attendUnPoison(it, resoudre) ? { refus: verrou ?? refusDeVerser(hero, it, undefined, resoudre), choix: dosesAVerser(hero, it, resoudre).map((d) => ({ cible: d, libelle: itemLabel(d, cat), geste: { verbe: 'verserLaDose', args: [uid, d.uid] } })) } : null,

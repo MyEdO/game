@@ -978,6 +978,7 @@
           "note": "CRB 115 l.118"
         },
         "coutEnAvantage": 1,
+        "magic": true,
         "range": {
           "charOf": "force"
         },
@@ -1079,37 +1080,18 @@
         "trigger": "onHit",
         "on": "victime",
         "flow": {
-          "kind": "sequence",
-          "etapes": [
-            {
-              "kind": "effet",
-              "effet": {
-                "type": "ops",
-                "on": "target",
-                "ops": [
-                  {
-                    "op": "condition",
-                    "id": {
-                      "id": "assourdi"
-                    },
-                    "value": 3
-                  }
-                ]
-              }
-            },
-            {
-              "kind": "test",
-              "test": {
-                "skill": {
-                  "id": "calme"
-                },
-                "difficulty": "complexe"
-              },
-              "reussite": {
-                "kind": "sequence",
-                "etapes": []
-              },
-              "echec": {
+          "kind": "si",
+          "condition": {
+            "kind": "not",
+            "of": {
+              "kind": "effetDurable",
+              "id": "hurlement-de-la-bete-surmonte"
+            }
+          },
+          "alors": {
+            "kind": "sequence",
+            "etapes": [
+              {
                 "kind": "effet",
                 "effet": {
                   "type": "ops",
@@ -1118,15 +1100,54 @@
                     {
                       "op": "condition",
                       "id": {
-                        "id": "brise"
+                        "id": "assourdi"
                       },
                       "value": 3
                     }
                   ]
                 }
+              },
+              {
+                "kind": "test",
+                "test": {
+                  "skill": {
+                    "id": "calme"
+                  },
+                  "difficulty": "complexe"
+                },
+                "reussite": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "effetDurable",
+                        "effet": "hurlement-de-la-bete-surmonte",
+                        "finDeRencontre": true
+                      }
+                    ]
+                  }
+                },
+                "echec": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "condition",
+                        "id": {
+                          "id": "brise"
+                        },
+                        "value": 3
+                      }
+                    ]
+                  }
+                }
               }
-            }
-          ]
+            ]
+          }
         }
       }
     ],
@@ -1134,7 +1155,7 @@
       "book": "middenheim",
       "page": 115
     },
-    "stake": "Le hurlement pose 3 États Assourdi, puis un Test de Calme Complexe (-10) : échoué, il y ajoute 3 États Brisé.",
+    "stake": "Le hurlement pose 3 États Assourdi, puis un Test de Calme Complexe (-10) : échoué, il y ajoute 3 États Brisé ; réussi, il immunise contre ce hurlement jusqu’à la fin de la rencontre.",
     "stakeForm": "descripteur",
     "rendu": {
       "id": "hurlement"

@@ -3277,6 +3277,22 @@
     "hint": "« une seule personne peut aisément prendre soin de six animaux dans de mauvaises conditions » (AA 09 l.15). Chaque jour, un héros qui a au moins une Augmentation en Soin aux animaux s’occupe d’autant de bêtes du groupe, les siennes d’abord. Chaque bête que personne ne soigne fait un Test de Résistance Intermédiaire (+0) ; un Échec lui donne un État Exténué."
   },
   {
+    "id": "animaux-par-soigneur-a-l-ecurie",
+    "type": "reglesOptionnelles",
+    "label": "Animaux par soigneur à l’écurie",
+    "ref": "AA 09 l.15",
+    "source": {
+      "book": "aux-armes",
+      "page": 105
+    },
+    "group": "Possessions",
+    "kind": "param",
+    "default": 12,
+    "min": 1,
+    "max": 24,
+    "hint": "« ou de douze si elle dispose d’une écurie bien approvisionnée » (AA 09 l.15). Un soigneur s’occupe d’autant de bêtes là où sa compagnie a une Entreprise à écurie, et chaque palefrenier présent y soigne autant de bêtes de la compagnie, sans Test ni paiement."
+  },
+  {
     "id": "entretien-des-animaux-laborieux",
     "type": "reglesOptionnelles",
     "label": "Entretien laborieux des animaux",

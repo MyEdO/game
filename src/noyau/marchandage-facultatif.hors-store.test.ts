@@ -1,8 +1,8 @@
 /**
  * LE TEST DE MARCHANDAGE FACULTATIF ET LA MOITIÉ DU LOT AU CHOIX (#5264) : au port comme à la halle, le marchandeur
  * marchande ou achète au prix plein, marchande, conclut au prix proposé ou refuse la vente ; après un acheteur introuvable,
- * le meneur propose la moitié du lot ou renonce. L'opposition du marchand est figée à l'ouverture, avant le choix ; seul
- * le pilote immédiat tranche d'office. MSRC 13 l.127, l.146, l.158 ; MDG 15 l.335, l.362, l.385
+ * le meneur propose la moitié du lot ou renonce. L'opposition du marchand est figée à l'ouverture, avant le choix ; la
+ * cadence Rapide laisse le choix au joueur et joue le Test choisi, l'Auto tranche au défaut (MyEdO/game#7103). MSRC 13 l.127, l.146, l.158 ; MDG 15 l.335, l.362, l.385
  */
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { testeurDOffice } from './rollSeam';
@@ -12,12 +12,14 @@ import {
   acheterAuMarche, aLaHalleDeTest, auPortDeTest, CONVOI_DE_TEST, etapeCourante, marchander, PORT_DE_TEST, poserLeDeDuMarchandeur, prixEnVue,
   NAVIRE_DE_TEST, trancher, trouverLAcheteur,
 } from './cargaison.testkit';
+import { lesDesA } from './battleRng.testkit';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { setRule } from '../engine/policy';
 import { resetCadence, setCadence } from '../engine/cadence';
 import { partyMoneyTotal, payFromGroup } from './bourseFlow';
 import { carrierById, lotDeCargaison } from './carriers';
 import { modalOwnerOf } from './modalArbiter';
+import { willAutoResolve } from './combatAuto';
 import { devisDAchatEnPort } from './portFlow';
 import { devisDAchatDeCargaison } from './landMarketFlow';
 import { sellOfferPct } from '../engine/landCargo';
@@ -315,19 +317,58 @@ for (const lieu of LIEUX) {
     });
   });
 
-  it(`${lieu.nom}, cadence rapide : l’achat et la vente se concluent d’office, le Marchandage joué`, () => {
+  const attendu = () => [auBilan() ? null : etapeCourante(get).kind, willAutoResolve(get()), lieu.charge(get()), lieu.encTenu(get())];
+  const marchandages = () => get().journal.flatMap((e) => (e.sorte === 'opposition' && 'teste' in e.defenseur.sujet && e.defenseur.sujet.teste.skill?.id === 'marchandage' ? [e.attaquant.nom] : []));
+  const derouler = () => banc.jusquA((s) => !s.pendingCascade);
+
+  /** MUTATION : `ouvrirLEtape` au lieu d'`openSequence` dans `ouvrirLeChoixDeNegoce` (`noyau/negoceDeCargaison.ts`) — rouge. */
+  it(`${lieu.nom}, cadence rapide : le choix d’achat et celui de vente attendent le joueur, le Marchandage choisi se joue d’office (#7103)`, () => {
     lieu.poser([marchandeur()]);
     setCadence('rapide');
     acheterAuMarche(get, lieu.fenetre, lieu.achat.porteur, lieu.achat.offre, lieu.achat.enc);
     reprendre();
-    expect(get().pendingCascade, 'aucune fenêtre').toBeNull();
-    expect(lieu.charge(get())).toBe(lieu.achat.enc);
+    expect(attendu(), 'l’achat attend').toEqual([lieu.achatChoix, false, 0, 20]);
+    trancher(get, 'marchander');
+    derouler();
+    expect(attendu(), 'le Marchandage joué, le lot chargé').toEqual([null, false, lieu.achat.enc, 20]);
     get().fenetreChoisir(lieu.fenetre, 'vendre', lieu.lotId);
     reprendre();
-    expect(get().pendingCascade, 'aucune fenêtre').toBeNull();
-    expect(lieu.encTenu(get()), 'l’acheteur trouvé, le lot est vendu').toBe(0);
-    const marchandages = get().journal.flatMap((e) => (e.sorte === 'opposition' && 'teste' in e.defenseur.sujet && e.defenseur.sujet.teste.skill?.id === 'marchandage' ? [e.attaquant.nom] : []));
-    expect(marchandages, 'le Marchandage du groupe contre le marchand à l’achat, contre l’acheteur à la vente').toEqual([t('cargo.leMarchand'), t('cargo.lAcheteur')]);
+    expect(attendu(), 'l’acheteur trouvé d’office, la vente attend').toEqual([lieu.conclusion, false, lieu.achat.enc, 20]);
+    trancher(get, 'marchander');
+    banc.jusquA((s) => !s.pendingCascade || etapeCourante(get).kind === lieu.conclusion);
+    if (get().pendingCascade) trancher(get, 'conclure');
+    expect(attendu(), 'le lot vendu').toEqual([null, false, lieu.achat.enc, 0]);
+    expect(marchandages(), 'contre le marchand à l’achat, contre l’acheteur à la vente').toEqual([t('cargo.leMarchand'), t('cargo.lAcheteur')]);
+  });
+
+  /** MUTATION : la même — rouge. */
+  it(`${lieu.nom}, cadence rapide : l’acheteur introuvable, la moitié du lot attend le joueur (#7103)`, () => {
+    lieu.poser([marchandeur()]);
+    lieu.acheteurRare();
+    setCadence('rapide');
+    lesDesA(10, 99, () => { get().fenetreChoisir(lieu.fenetre, 'vendre', lieu.lotId); reprendre(); });
+    expect(attendu()).toEqual([lieu.moitie, false, 0, 20]);
+    trancher(get, 'renoncer');
+    expect(attendu(), 'le lot intact').toEqual([null, false, 0, 20]);
+  });
+
+  it(`${lieu.nom}, cadence auto : l’achat et la vente se concluent d’office au défaut de leur choix, le Marchandage joué ; leur bilan reste au joueur`, () => {
+    lieu.poser([marchandeur()]);
+    setCadence('auto');
+    /** Les genres joués d’office, leur choix, puis le bilan fermé par le joueur. */
+    const conclue = () => {
+      reprendre();
+      derouler();
+      expect(auBilan()).toBe(true);
+      const jouees = get().pendingCascade?.participants.map((e) => [e.kind, e.chosen, !!e.result]);
+      get().fenetreFermer('cascade');
+      return jouees;
+    };
+    acheterAuMarche(get, lieu.fenetre, lieu.achat.porteur, lieu.achat.offre, lieu.achat.enc);
+    expect(conclue()).toEqual([[lieu.achatChoix, 'marchander', false], [lieu.achatMarchandage, 'conclure', true]]);
+    get().fenetreChoisir(lieu.fenetre, 'vendre', lieu.lotId);
+    expect(conclue()?.slice(0, 2)).toEqual([[lieu.conclusion, 'marchander', false], [lieu.venteMarchandage, 'conclure', true]]);
+    expect(attendu(), 'le lot chargé, l’autre vendu').toEqual([null, false, lieu.achat.enc, 0]);
   });
 
   it(`${lieu.nom}, coop : les choix d’achat et de vente, et le Test qu’ils insèrent, appartiennent au marchandeur, pas au meneur`, () => {

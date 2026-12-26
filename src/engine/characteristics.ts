@@ -265,7 +265,8 @@ export function blessuresDUneCreatureType(c: Combatant, cat: Catalogue = catalog
  * maximum reste dans `perduesSousZero` tant que le courant est 0, et s'éteint dès qu'il remonte au-dessus.
  * PURE et IDEMPOTENTE : rend l'objet `wounds` reçu quand rien ne bouge.
  * En jeu, la seule porte est `reconcilierLesBlessures` (`engine/conditions.ts`), qui dit la baisse du courant ;
- * hors jeu, la naissance et l'achat d'une progression (`pnjDeCarriere.ts`, `noyau/partyFlow.ts`, `noyau/monde/spawn.ts`)
+ * hors jeu, la naissance et l'achat d'une progression (`pnjDeCarriere.ts`, `noyau/partyFlow.ts`, `noyau/monde/spawn.ts`),
+ * la fiche qui se dérive avec ses mutations et ses effets (`rapprocherDesMutations`, `reposerLesEffetsActifs`)
  * et toute écriture de l'état (`noyau/transitionDuJeu.ts`).
  */
 export function blessuresReconciliees(c: Combatant, cat: Catalogue = catalogueDuProcessus()): Combatant['wounds'] {

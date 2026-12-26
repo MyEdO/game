@@ -5,11 +5,13 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { catalogueAvec, sourceDuCoeur } from '../data/catalogueAvec.testkit';
 import type { LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { resetCadence, setCadence } from '../engine/cadence';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { imposerLesD100 } from './battleRng.testkit';
 import { avanceEtapeCascade } from './cascade.testkit';
+import { willAutoResolve } from './combatAuto';
 import { jetsEnVue } from './jetsEnVue';
 
 type Talent = NonNullable<LivreDeTest['talents.json']>[number];
@@ -41,7 +43,7 @@ function attables(a: readonly (readonly [string, number])[], b: readonly (readon
   banc = ouvrirLeBanc({ catalogue: CAT, graine: 7376, desFixes: false, etat: { party: [heros('a', a), heros('b', b)] } });
 }
 beforeEach(() => { attables([]); });
-afterEach(() => { vi.restoreAllMocks(); });
+afterEach(() => { vi.restoreAllMocks(); resetCadence(); });
 
 describe('relanceAdverseSurDouble', () => {
   const RELANCE = 'taverneRelanceAdverse';
@@ -59,6 +61,23 @@ describe('relanceAdverseSurDouble', () => {
       avanceEtapeCascade(get, undefined, () => choix);
       expect(vainqueur(), choix).toBe(issue);
     }
+  });
+  /** MUTATION : `cadenceAuto()` à la place de `cadenceAutoCombat()` dans `relancerLesAdverses` (`noyau/tavernFlow.ts`), ou `arret`
+   *  ôté de `openSequenceRound` (`noyau/sequenceCore.ts`) — rouge. */
+  it('en Rapide, le choix attend le joueur, qui peut garder ; en Auto, le défaut relance (#7854)', () => {
+    const ouvrir = (cadence: 'rapide' | 'auto') => {
+      attables([[TRICHE, 1]]);
+      setCadence(cadence);
+      imposerLesD100(66, 5, ...Array<number>(20).fill(95));
+      get().jouerALaTaverne('a', { gameId: CARTES, opponent: { kind: 'profil', id: 'humain' } });
+      banc.jusquA((s) => !!s.pendingCascade && !willAutoResolve(s));
+    };
+    ouvrir('rapide');
+    expect([courante()?.kind, courante()?.chosen, willAutoResolve(get())]).toEqual([RELANCE, undefined, false]);
+    avanceEtapeCascade(get, undefined, () => 'garder');
+    expect(vainqueur()).toBe('adversaire');
+    ouvrir('auto');
+    expect([courante()?.kind, vainqueur()]).toEqual([undefined, 'joueur']);
   });
   it('ni sans double, ni sans le Talent, ni à un jeu d’une autre épreuve', () => {
     const ouverts = ([[[[TRICHE, 1]], CARTES, 65], [[], CARTES, 66], [[[TRICHE, 1]], BRAS, 66]] as const).map(([talents, jeu, de]) => { manche(talents, jeu, de); return courante()?.kind; });

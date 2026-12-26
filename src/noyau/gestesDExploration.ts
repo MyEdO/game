@@ -23,6 +23,7 @@ import { cheminsDuGroupe, exploreMovePlan, optionsDeCheminDuGroupe } from './mon
 import { memeCase } from './monde/seating';
 import { atterrissagesDeSaut, type CheminsDepuis, type Pt } from './monde/path';
 import { computeStateVisible } from './visionState';
+import { entiteConnue } from './visionDuGroupe';
 import { flowEffects } from '../engine/flowCore';
 import { t } from '../i18n';
 import { nomDe } from '../engine/nom';
@@ -47,7 +48,7 @@ export interface GesteDExploration {
 /** La marche du groupe jusqu'à `vers` (`cliquerLaCase`) par ses `chemins` et son nombre de pas, `null` la marche
  *  fermée (`marcheOuverte`) ou sans chemin à pied qui y finisse. */
 function marcheVers(s: Jeu & Partial<CatalogueDeLaPartie>, chemins: CheminsDepuis, vers: Pt): { gestes: GesteDuNoyau[]; pas: number } | null {
-  const plan = marcheOuverte(s) && s.scene ? exploreMovePlan(s.scene, vers, chemins, catalogueDu(s)) : null;
+  const plan = marcheOuverte(s) && s.scene ? exploreMovePlan(s.scene, vers, chemins, (e) => entiteConnue(s, e), catalogueDu(s)) : null;
   const fin = plan?.path[plan.path.length - 1];
   return plan && fin && plan.path.length > 1 && memeCase(fin, vers) && cheminMarchable(s.scene!, plan.path, catalogueDu(s)) ? { gestes: [{ verbe: 'cliquerLaCase', args: [vers] }], pas: plan.path.length - 1 } : null;
 }

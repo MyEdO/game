@@ -238,6 +238,7 @@ describe('Maladresse de l’ATTAQUANT : une écriture, au temps `oupsAttaquant` 
     banc.setState({ pendingAttack: { passe: PASSE, ...g().pendingAttack!, defenseEnv: { parade: [], esquive: [] }, result: {
       hit: true, attackerRoll: 33, netSL: 1, location: 'corps', damage: 5, woundsLost: 3, critical: false, advantageTo: null,
       defenderDefeated: false, issue: TOUCHE_DE_TEST, attackerDetail: { roll: 33, success: false, sl: -2 },
+      defenderRoll: 65, defenderDetail: { roll: 65, success: false, sl: -3, mode: 'parade' },
     } as unknown as AttackResult } });
     g().jetValider('attaque');
     const maladresses = () => (g().pendingCascade?.participants ?? []).filter((st) => st.kind === 'jetDeMaladresse' && st.actorId === h.id);

@@ -79,6 +79,10 @@ export const VERBES_DE_LA_DETERMINATION = ['depenserLaDetermination'] as const s
  *  valeurs à `fenetreDeDetermination` et `fenetreDesSoinsDuRound` ; fermés hors de lui (`FERMETURES_DES_VERBES`). #7415 */
 export const VERBES_DU_TEST_DE_SORTIE = ['depenserLaDetermination', 'ouvrirLeMedecin'] as const satisfies VerbesDeFenetre;
 
+/** Le verbe général qu'offre l'étape de choix `soinDuRound`, sa valeur à `fenetreDesSoinsDuRound` ; fermé hors d'elle
+ *  (`FERMETURES_DES_VERBES`). MyEdO/game#7854 */
+const VERBES_DE_L_OFFRE_DE_SOIN = ['ouvrirLeMedecin'] as const satisfies VerbesDeFenetre;
+
 /** Le flux de jet (`FLOW_VERBS`) de chaque étape-jet de COMBAT : ses verbes (pose du dé, relance, Fortune…) et ses
  *  réglages (`REGLAGES_DU_JET`) s'ajoutent à son drive. Un flux multi déclare ses `rangees`, que ses verbes
  *  désignent par leur id (`pid`). `reactives` : les fenêtres que l'étape ouvre en son sein, dans l'ordre de la chaîne
@@ -202,10 +206,10 @@ const joueePar = (cle: 'cascade' | 'cascadeEnBande', verbes: VerbesDeFenetre = A
 });
 
 /** L'interaction d'étape que règle le seul réglage `reglage` du flux `cascade`, sur l'étape (`pid`), d'après la lecture
- *  `lecture` ; lue à l'usage, comme `joueePar`. */
-const regleePar = (reglage: Exclude<ReglageDEtape, 'issue'>, lecture: (g: GesteDuJeu) => (e: CascadeStep) => Reglage) => {
+ *  `lecture`, puis les verbes généraux qu'elle offre (`verbes`) ; lue à l'usage, comme `joueePar`. */
+const regleePar = (reglage: Exclude<ReglageDEtape, 'issue'>, lecture: (g: GesteDuJeu) => (e: CascadeStep) => Reglage, verbes: VerbesDeFenetre = AUCUN_VERBE_DE_JOUEUR) => {
   const geste = (): GesteDuJeu => ({ verbe: VERBE_DE_REGLAGE, flux: 'cascade', reglage });
-  return { get gestes() { return [geste()]; }, pid: idDEtape, get reglage() { return lecture(geste()); } };
+  return { get gestes() { return [geste(), ...nommes(verbes)]; }, pid: idDEtape, get reglage() { return lecture(geste()); } };
 };
 
 /** Les gestes d'une étape de cascade sans jet de COMBAT, par son interaction (`stepInteraction`), l'id qu'ils désignent
@@ -217,7 +221,7 @@ export const VERBES_D_INTERACTION: Record<ReturnType<typeof stepInteraction>, { 
   table: { flux: 'cascadeTirage', get gestes() { return gestesDuFlux('cascadeTirage'); }, pid: idDEtape },
   de: { flux: 'cascadeTirage', get gestes() { return gestesDuFlux('cascadeTirage'); }, pid: idDEtape },
   quantite: regleePar('quantite', reglageDeLaQuantite),
-  choix: regleePar('choix', reglageDuChoix),
+  choix: regleePar('choix', reglageDuChoix, VERBES_DE_L_OFFRE_DE_SOIN),
   affichage: { gestes: AUCUN_VERBE_DE_JOUEUR, pid: () => undefined },
 };
 
@@ -494,7 +498,9 @@ function autoResolveCascade(get: Get, set: Set, siege: number): void {
     }
     return;
   }
-  // Étape GÉNÉRIQUE non-jet. Un CHOIX : laissé au joueur en Rapide. En Auto-combat, tranché via le DÉFAUT
+  // Étape GÉNÉRIQUE non-jet. Une QUANTITÉ : laissée au joueur en Rapide, prise à son nombre d'ouverture en Auto.
+  if (stepInteraction(cur) === 'quantite' && !choixTranches(get())) return;
+  // Un CHOIX : laissé au joueur en Rapide. En Auto-combat, tranché via le DÉFAUT
   // authoré (`defaultChoice`, ex. déviation Critique → 'devier') ; SANS défaut authoré → laissé au joueur
   // (jamais de hang : `stepAutoResolved` ne masque pas une telle modale).
   if (stepInteraction(cur) === 'choix') {
@@ -527,6 +533,7 @@ function stepAutoResolved(s: Jeu, step: CascadeStep, siege: number): boolean {
     return !!(w ?? pol.autoDrive); // incantation en Auto
   }
   if (stepInteraction(step) === 'choix') return choixTranches(s) && (step.defaultChoice != null || mainReprise(s)); // choix : auto SEULEMENT si un défaut est authoré (sinon décision au joueur, pas de hang)
+  if (stepInteraction(step) === 'quantite') return choixTranches(s);
   return true; // jet/affichage générique (nuit/voyage) → tout résoudre (`jetLancer('cascade')`)
 }
 

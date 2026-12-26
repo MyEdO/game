@@ -18,7 +18,7 @@ import type { EntreeDuJournal } from '../engine/journal';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { choixParDefaut, naitreEnPersonnage } from '../engine/naissanceDuFamilier';
 import type { SourceDExposition } from '../engine/ops';
-import { ecrireLeCorpsDeLaBete, type Possession } from '../engine/possession';
+import { ecrireLeCorpsDeLaBete, type Possession, type PossessionVivante } from '../engine/possession';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import type { Combatant, EffectSource } from '../engine/types';
 import { testScene } from '../scenes/test-fixture';
@@ -56,7 +56,7 @@ const familier = (uid: string, ownerId: string, plus: Partial<Bete> = {}): Bete 
   const bete: Bete = { uid, nature: 'bete', ownerId, location: { kind: 'avec-son-proprietaire' }, items: [], ref: { id: f.id }, learnedTraits: [lien()], ...plus };
   return naitreEnPersonnage(bete, choixParDefaut(entreeDe('species', f.especeDeNaissance!.id, cat())!, cat()), sourceDeLaGraine, cat());
 };
-const poser = (...possessions: Bete[]) => banc.setState({ party: [maitre, heros('Autre', 2)], possessions });
+const poser = (...possessions: PossessionVivante[]) => banc.setState({ party: [maitre, heros('Autre', 2)], possessions });
 const porteur = (id: string) => porteurParId(g(), id)!;
 const corps = (uid: string) => (g().possessions.find((p) => p.uid === uid) as Bete).corps!;
 

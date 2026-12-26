@@ -42,6 +42,14 @@ export function geometrieDuMaillage(g: GeometrieDuMonde): { geometrie: BufferGeo
   return { geometrie, matieres: peintes.map((s) => s.matiere) };
 }
 
+type Attribut = ReturnType<BufferGeometry['getAttribute']>;
+/** Le sommet `i` à plat : son x et son z dans `position`, puis les composantes de chaque attribut `lus`. */
+export function sommetAPlat(position: Attribut, lus: readonly Attribut[], i: number): number[] {
+  const sommet = [position.getX(i), position.getZ(i)];
+  for (const a of lus) for (let k = 0; k < a.itemSize; k++) sommet.push(a.getComponent(i, k));
+  return sommet;
+}
+
 /** Le sol de `geometrie` ouvert au-dessus des caves : ses triangles à plat à la cote zéro, moins les convexes `trous` (plan XZ). */
 export function ouvrirLeSol(geometrie: BufferGeometry, trous: readonly (readonly { x: number; y: number }[])[]): BufferGeometry {
   if (!trous.length) return geometrie;
@@ -49,7 +57,7 @@ export function ouvrirLeSol(geometrie: BufferGeometry, trous: readonly (readonly
   const noms = Object.keys(source.attributes), lus = noms.map((nom) => source.getAttribute(nom)), position = source.getAttribute('position');
   const xs = trous.flat().map((p) => p.x), zs = trous.flat().map((p) => p.y);
   const x0 = Math.min(...xs), x1 = Math.max(...xs), z0 = Math.min(...zs), z1 = Math.max(...zs);
-  const sommet = (i: number) => [position.getX(i), position.getZ(i), ...lus.flatMap((a) => Array.from({ length: a.itemSize }, (_, k) => a.getComponent(i, k)))];
+  const sommet = (i: number) => sommetAPlat(position, lus, i);
   const parCoin = (lire: (coin: number) => number, i: number) => [lire(i), lire(i + 1), lire(i + 2)] as const;
   const x = (i: number) => position.getX(i), z = (i: number) => position.getZ(i), hauteur = (i: number) => Math.abs(position.getY(i));
   const touche = (i: number) => Math.max(...parCoin(hauteur, i)) < 0.05

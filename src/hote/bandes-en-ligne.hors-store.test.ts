@@ -216,8 +216,8 @@ function session(adversaire: string = E, clotures: ClotureBlock[] = [], avant: (
   return { ...c, anna: rejoindre(c.o, 1) };
 }
 /** La campagne à trois joueurs, la bande de Carl (« carl ») créée avant la session de Marc, Anna et Carl. */
-function sessionDeTrois() {
-  const { o, bande, groupe } = campagne(E);
+function sessionDeTrois(adversaire: string = E) {
+  const { o, bande, groupe } = campagne(adversaire);
   o.partie.etat().creerLaCompagnie('Bande de Carl', undefined);
   const carl = o.partie.etat().compagnies.slice(-1)[0].id;
   o.partie.etat().recruterLeHeros(engage('carl'), carl);
@@ -1669,5 +1669,22 @@ describe('ce qu’une bataille rend à sa bande', () => {
     expect([journal, reperesDuJournal.map(({ heure }) => heure)], 'à elle, à l’heure du monde').toEqual([[chronique('anna', 1)], [o.partie.etat().gameTime]]);
     expect(o.partie.etat().journal.slice(0, journalDeLHote.length), 'au monde').toEqual(journalDeLHote);
     expect(o.partie.etat().journal).not.toContainEqual(chronique('anna', 1));
+  });
+
+  /** MUTATION : `poses` lu contre les drapeaux du groupe (`rendreLaBandeDeLAffaire`, `noyau/tourDeCampagne.ts`) — rouge. */
+  it('deux joueurs face à face : l’autre ne reçoit que les drapeaux posés pendant la bataille, jamais ceux que la bande avait (MyEdO/game#7122)', () => {
+    const { o, bande, carl } = sessionDeTrois(C);
+    expect(geste(o, 'affecterLaCompagnieAuSiege', carl, 2)).toBeNull();
+    poser('commun');
+    poser('secret-d-Anna', 'anna');
+    tourDeTenue(o);
+    const { set } = garanti(jeuBranche(), 'jeu', 'partie branchée');
+    set((s) => ({ tourDeCampagne: { ...s.tourDeCampagne!, rencontres: s.tourDeCampagne!.rencontres.map((r) => ({ ...r, camps: [[bande], [carl]] }) as typeof r) } }));
+    const chez = relire(JSON.parse(JSON.stringify(partieDeLAffaire(o.partie.etat(), bande))) as SaveGame);
+    chez.partie.etat();
+    poser('commun');
+    const rapport = rapportDeLaRencontre(chez.partie.etat(), 'defaite');
+    expect(avecSesReprises(o, o.partie.rendreLaRencontre(rapport)).refus).toBeUndefined();
+    expect([o.partie.etat().flags, drapeaux(o, bande), drapeaux(o, carl)]).toEqual([{ commun: true }, { 'secret-d-Anna': true, commun: true }, { commun: true }]);
   });
 });
