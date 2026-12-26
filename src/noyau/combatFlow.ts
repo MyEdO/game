@@ -1208,7 +1208,7 @@ import {
   issuesDeLaManoeuvre,
   meilleureOption,
   nombreDeDesignations,
-  opChiffree,
+  opValue,
   soinPerdu,
   spellActionValue,
   valeurDeLaManoeuvre,
@@ -15674,8 +15674,8 @@ export function consommableVoulu(get: Get, enemy: Combatant, input: EnemyTurnInp
 }
 
 /** Ce que l'usage de `item` vaut à `enemy`, dans l'unité de la décision : ses ops à la réussite de ses Tests, chacune à
- *  ce qu'elle chiffre (`opChiffree`), moins le soin qu'une dose perdrait (`soinPerdu`) et le mal de toutes ses issues (`harmOfOps`), celui qu'une op diffère
- *  compté au seul camp du groupe, qui vit après le combat ; celles qui ne chiffrent rien valent ce
+ *  sa mesure (`opValue`), moins le soin qu'une dose perdrait (`soinPerdu`) et le mal de toutes ses issues (`harmOfOps`), celui qu'une op diffère
+ *  compté au seul camp du groupe, qui vit après le combat ; celles qui ne mesurent rien valent ce
  *  qu'elles ajoutent à la note de la décision (`decisionNotee`), rejouée sur un clone qui les a subies. #7545 */
 function valeurDuConsommable(get: Get, enemy: Combatant, input: EnemyTurnInput, item: ItemInstance, usage: UsageVise | undefined): number {
   const s = get();
@@ -15685,7 +15685,7 @@ function valeurDuConsommable(get: Get, enemy: Combatant, input: EnemyTurnInput, 
   const toutes = flow && opsDeLUsage(s, enemy, flow, 'toutes');
   if (!ops || !toutes) return 0;
   const ctx = { refEnemy: adversairesDe(input)[0] ?? null, horizon: HORIZON_DE_BENEFICE, catalogue: cat };
-  const notees = ops.filter((o) => !opIsDamage(o) && !opIsHostileControl(o, cat)).map((op) => ({ op, valeur: opChiffree(op, enemy, enemy, ctx) ?? 0 }));
+  const notees = ops.filter((o) => !opIsDamage(o) && !opIsHostileControl(o, cat)).map((op) => ({ op, valeur: opValue(op, enemy, enemy, ctx) }));
   const subies = campOf(enemy) === 'groupe' ? toutes.flatMap((op) => (op.op === 'delayed' ? op.ops : [op])) : toutes;
   const gache = usageConsommeLObjet(item, objetDuNarratif(s.campaignNarratif, cat), cat) ? soinPerdu(ops, enemy, cat) : 0;
   const direct = notees.reduce((n, { valeur }) => n + valeur, 0) - gache - harmOfOps(enemy, enemy, subies, cat);

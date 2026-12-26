@@ -1,0 +1,333 @@
+/**
+ * MESURE de chaque op pour l'IA de combat, en Blessures-équivalent : positive quand l'op sert qui la subit, négative quand
+ * elle le dessert. Table TOTALE : une op neuve sans mesure ne compile pas. Une op que la fiche montre (`fiche`) se joue sur
+ * un clone de son sujet (`aiSpellValue.bienfaitDesOps`) ; une fonction chiffre ce que la fiche ne montre pas. PUR, sans dé.
+ * #5042
+ */
+import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
+import { deDuTirage } from '../../engine/faitsDOp';
+import { findEffectTableById } from '../../data/schemas/catalogue/effectTables';
+import { recoitLaCorruption } from '../../engine/corruption';
+import { blessuresDExposition } from '../../engine/passifsDePrivation';
+import { effectiveMovement } from '../../engine/encumbrance';
+import { METRES_PAR_POINT } from '../../engine/movement';
+import { etatExige, hasCondition } from '../../engine/conditions';
+import { groupMatch, groupesDe } from '../../engine/groups';
+import { psychResolution } from '../../engine/psychology';
+import { ciblePsy, refDeCible } from '../../engine/psych/ciblage';
+import { effectivelyHostile } from '../../engine/relations';
+import type { TriggeredEffect, Flow, FlowTest } from '../../engine/flowCore';
+import type { Formula, GameOp } from '../../engine/ops';
+import { opIsBeneficial, type NomDOpDuCombattant } from '../../engine/polariteDesOps';
+import type { Combatant, Difficulty } from '../../engine/types';
+
+/** Un point de Mouvement gagné ou perdu pendant un Round : une cible atteinte un Round plus tôt tous les quelques points. */
+export const POIDS_DU_MOUVEMENT = 0.25;
+/** L'Action d'un lanceur sans arme qui la vaille : un Projectile de base manqué ou réussi. */
+const POIDS_DE_LINCANTATION = 2.5;
+/** Une Blessure critique ou une fracture : ses Blessures et la séquelle qu'elle laisse jusqu'à la fin du combat. */
+const POIDS_DUN_CRITIQUE = 4;
+/** Un point de Chance, de Destin, de Détermination ou de Résilience : un Test raté rattrapé, donc un coup donné ou évité. */
+const POIDS_DUNE_RESSOURCE = 3;
+/** La Corruption reçue, la noyade ou la perte d'un Sort appris : un mal qui dure sans coûter de Blessures ce Round. */
+const POIDS_DUN_MAL_DURABLE = 2.5;
+/** La part des combats où une garde contre un danger précis (un État, une peur, un Critique) sert avant sa fin. */
+const PART_DUNE_GARDE = 0.25;
+/** La part d'un coup que rend une relance : la chance de rater, puis de réussir. */
+const PART_DUNE_RELANCE = 0.25;
+/** La chance qu'une touche atteigne qui se défend. */
+const PART_DUNE_TOUCHE = 0.5;
+/** La part de ses Actions qu'un Tour contraint ou détourné ôte à qui agit encore. */
+const PART_DUN_TOUR_DETOURNE = 0.5;
+/** La menace d'un État que sa donnée ne chiffre pas (`aiThreat` absent) : un contrôle mineur. */
+const MENACE_MINEURE = 1;
+
+/** Ce que lit une mesure : l'`auteur` et le `sujet` de l'op, l'`adverse` de référence de ce sujet, les Rounds que dure l'op
+ *  (`rounds`), et les instruments d'`aiSpellValue`. */
+export interface Mesurage {
+  auteur: Combatant; sujet: Combatant; adverse: Combatant; rounds: number; cat: Catalogue;
+  /** Ce que vaut la meilleure case où une téléportation porte l'auteur (`OpEvalCtx.arrivee`). */
+  arrivee: number;
+  /** L'espérance d'une quantité et de sa part au DR. */
+  attendu: (f: Formula, parDR?: { every: number; amount: number }) => number;
+  /** Les Blessures espérées du meilleur coup d'une sorte, ou de toutes, de `de` sur `sur` en un Round. */
+  coup: (de: Combatant, sur: Combatant, sorte?: 'melee' | 'distance') => number;
+  /** Les Dégâts de l'op sur son sujet. */
+  degats: (op: GameOp) => number;
+  /** Le bienfait des `ops` pour `qui`, `fois` Rounds de suite, jouées sur sa fiche comme à leur mesure. */
+  desOps: (ops: readonly GameOp[], qui?: Combatant) => number;
+  /** Le bienfait des `passifs` que `qui` porte, joués sur sa fiche comme à leur mesure. */
+  desPassifs: (passifs: readonly GameOp[], qui?: Combatant) => number;
+  /** Ce que la fiche du sujet montre de l'op. */
+  surLaFiche: (op: GameOp) => number;
+  /** Le bienfait, pour le camp du sujet, du Flow qu'il joue contre `cible`, chaque issue à sa chance. */
+  duFlow: (flow: Flow, on: 'soi' | 'victime', cible: Combatant) => number;
+  /** La chance que `jeteur` réussisse le Test `test` contre l'auteur. */
+  reussite: (test: FlowTest, jeteur: Combatant, difficulty: Difficulty) => number;
+  /** La Condition `si` tient-elle sur le sujet ? */
+  tient: (si: Extract<GameOp, { op: 'tantQue' }>['si']) => boolean;
+  /** Ce que vaut l'invocation que joue l'op, pour son auteur. */
+  invocation: (op: Extract<GameOp, { op: 'summon' }>) => number;
+  /** Ce que rend au sujet la fin des Sorts d'autrui qu'il porte. */
+  sansLesMalefices: () => number;
+}
+
+type OpDe<K extends GameOp['op']> = Extract<GameOp, { op: K }>;
+/** `fiche` : la fiche du sujet montre l'effet ; `horsCombat` : aucun effet pendant un combat ; sinon le bienfait mesuré. */
+export type MesureDOp<K extends NomDOpDuCombattant> = 'fiche' | 'horsCombat' | ((op: OpDe<K>, m: Mesurage) => number);
+
+/** `c` peut-il lancer un Sort ou une Prière ? */
+export const incante = (c: Combatant): boolean => !!c.spells?.length;
+/** Ce que vaut l'Action de `c` face à `contre` : son meilleur coup, ou une incantation. */
+export const valeurDeLAction = (m: Pick<Mesurage, 'coup'>, c: Combatant, contre: Combatant): number =>
+  Math.max(m.coup(c, contre), incante(c) ? POIDS_DE_LINCANTATION : 0);
+
+/** `valeur` gagnée par l'auteur de l'op, vue de son sujet. */
+const pourLAuteur = (m: Mesurage, valeur: number): number => (effectivelyHostile(m.auteur, m.sujet) ? -valeur : valeur);
+const manqueDe = (c: Combatant): number => Math.max(0, c.wounds.max - c.wounds.current);
+const actionDuSujet = (m: Mesurage): number => valeurDeLAction(m, m.sujet, m.adverse);
+const mouvementDuSujet = (m: Mesurage): number => POIDS_DU_MOUVEMENT * effectiveMovement(m.sujet, m.cat);
+/** Le Mouvement que vaut un déplacement de `metres`, offert ou subi, un Round au plus. */
+const valeurDuDeplacement = (m: Mesurage, metres: number): number => Math.min(mouvementDuSujet(m), POIDS_DU_MOUVEMENT * metres / METRES_PAR_POINT.marche);
+/** Ce que rend à un lanceur sa magie facilitée, par Round ; rien à qui n'incante pas. */
+const magie = (c: Combatant, part: number): number => (incante(c) ? POIDS_DE_LINCANTATION * part : 0);
+const menaceDeLEtat = (id: string, cat: Catalogue): number => entreeDe('etats', id, cat)?.aiThreat ?? MENACE_MINEURE;
+/** La menace de l'État que donne l'échec du Test de la Psychologie `id`. */
+const menaceDeLaPsychologie = (id: string, cat: Catalogue): number => {
+  const echec = psychResolution(id, cat).failCondition;
+  return echec ? menaceDeLEtat(echec, cat) : 0;
+};
+const viseUnDesGroupes = (c: Combatant, groupes: readonly string[] | undefined, cat: Catalogue): boolean =>
+  !groupes || groupes.some((g) => groupMatch(g, groupesDe(c, cat), cat));
+
+/** Le mal de l'État que pose l'op : sa menace (`aiThreat`), nulle quand ses gardes l'écartent ou que le sujet le porte déjà
+ *  sans que ses pions se cumulent, moindre quand ils se cumulent. */
+function malDeLEtat(op: OpDe<'condition'>, { sujet, cat }: Mesurage): number {
+  etatExige(op.id.id, cat);
+  if (!viseUnDesGroupes(sujet, op.onlyGroups, cat) || (op.onlyIfCondition && !hasCondition(sujet, op.onlyIfCondition.id, cat))
+    || (op.unlessCondition && hasCondition(sujet, op.unlessCondition.id, cat))) return 0;
+  const menace = menaceDeLEtat(op.id.id, cat);
+  if (!hasCondition(sujet, op.id.id, cat)) return menace;
+  return entreeDe('etats', op.id.id, cat)?.perStack ? menace / 2 : 0;
+}
+
+/** Ce que rend le retrait de pions d'État : la part ôtée de la menace de chacun, moins celle de l'État qu'il devient. */
+function etatsRetires(op: OpDe<'removeCondition'>, { sujet, cat, attendu }: Mesurage): number {
+  const portes = sujet.conditions.filter((c) => c.id === (op.id?.id ?? sujet.conditions[0]?.id));
+  const pions = op.all ? Infinity : attendu(op.value ?? 1, op.valuePerSL);
+  return portes.reduce((n, c) => n + Math.min(1, pions / Math.max(1, c.value)) * menaceDeLEtat(c.id, cat), 0)
+    - (op.devient && portes.length ? menaceDeLEtat(op.devient.id, cat) : 0);
+}
+
+/** L'espérance des rangées d'une op `rollTable`, chacune à sa part des faces du dé. */
+function rangeesTirees(op: OpDe<'rollTable'>, m: Mesurage): number {
+  const { n, sides } = deDuTirage(op, m.cat);
+  const [faces, premiere] = [n * sides - n + 1, n];
+  const rangees: readonly { min: number; max: number; ops: readonly GameOp[] }[] = op.table ? findEffectTableById(op.table.id, m.cat).entries : op.entries;
+  return rangees.reduce((total, r) => {
+    const couvertes = Math.min(r.max, n * sides) - Math.max(r.min, premiere) + 1;
+    return total + (couvertes > 0 && r.ops.length ? (couvertes / faces) * m.desOps(r.ops) : 0);
+  }, 0);
+}
+
+/** Les déclencheurs qu'un Round de combat tire, et combien de fois : à ses bords, ou à chaque coup reçu. */
+const FOIS_PAR_ROUND: { readonly [T in TriggeredEffect['trigger']]?: (m: Mesurage) => number } = {
+  onRoundStart: () => 1, onRoundEnd: () => 1, onTurnStart: () => 1, onTurnEnd: () => 1,
+  onAttacked: (m) => (m.coup(m.adverse, m.sujet) > 0 ? 1 : 0),
+  onHitTaken: (m) => (m.coup(m.adverse, m.sujet) > 0 ? PART_DUNE_TOUCHE : 0),
+};
+
+/** Les effets déclenchés que pose l'op : ceux de sa touche, que montre le coup de la fiche, et ceux que tire chaque Round. */
+const effetsPoses = (op: OpDe<'effetsDeclenches'>, m: Mesurage): number =>
+  op.effects.reduce((n, { trigger, on, flow }) => n + m.rounds * (FOIS_PAR_ROUND[trigger]?.(m) ?? 0)
+    * (on === 'soi' || on === 'victime' ? m.duFlow(flow, on, on === 'soi' ? m.sujet : m.adverse) : 0), m.surLaFiche(op));
+
+/** Les passifs d'une aura, sur son porteur et sur l'adverse qu'elle atteint. */
+function auraPosee(op: OpDe<'aura'>, m: Mesurage): number {
+  const surLui = op.porteurCompris || op.affects === undefined || op.affects === 'allies' ? m.desPassifs(op.passive) : 0;
+  const surLAdverse = op.affects === 'ennemis' || op.affects === 'tous' || op.affects === 'engages';
+  return surLui - (surLAdverse && viseUnDesGroupes(m.adverse, op.groupes, m.cat) ? m.desPassifs(op.passive, m.adverse) : 0);
+}
+
+/** Ce qu'une relance de `competences` rend en un Round : un coup, ou une incantation. */
+function relance(competences: readonly string[] | undefined, m: Mesurage): number {
+  const vise = (ids: readonly string[]): boolean => !competences || competences.some((c) => ids.includes(c));
+  return PART_DUNE_RELANCE * Math.max(vise(['corps-a-corps', 'projectiles']) ? m.coup(m.sujet, m.adverse) : 0, vise(['langue', 'focalisation', 'priere']) ? magie(m.sujet, 1) : 0);
+}
+
+/** Ce que l'atténuation des touches ôte aux coups reçus de l'adverse ; à la part d'une garde quand elle ne joue que contre certains
+ *  Dégâts. */
+function coupsAttenues(op: OpDe<'mitigateIncoming'>, m: Mesurage): number {
+  const recu = m.coup(m.adverse, m.sujet);
+  const ote = op.mode === 'nullify' ? recu : op.mode === 'diviser' ? recu * (1 - 1 / op.par)
+    : op.mode === 'plafond' ? Math.max(0, recu - op.blessures) : op.mode === 'blessures' ? Math.min(recu, m.attendu({ dice: op.dice }))
+      : Math.min(recu, op.amount * PART_DUNE_TOUCHE);
+  const ciblee = op.mode === 'nullify' ? op.unlessKeyword !== undefined : op.mode === 'degats' ? !!(op.contre || op.typeDeDegats)
+    : op.mode === 'diviser' && !viseUnDesGroupes(m.adverse, [op.groupe.id], m.cat);
+  return m.rounds * ote * (ciblee ? PART_DUNE_GARDE : 1);
+}
+
+/** Le Trait psychologique que l'op donne envers la personne choisie, donné envers `adverse`. VDM 10 l.326-327 */
+function enversLui(op: OpDe<'grantPsychTrait'>, adverse: Combatant): GameOp {
+  const { envers: _envers, resistanceSiAmis: _resistance, ...trait } = op;
+  return { ...trait, cible: refDeCible(ciblePsy.individu(adverse.id)) };
+}
+
+/** Ce que coûte une incantation empêchée ou gênée par l'op, sur ses Rounds : tous les Sorts du sujet, ou la part qu'elle nomme. */
+function incantationGenee(op: OpDe<'castPenalty'>, m: Mesurage): number {
+  const connus = m.sujet.spells?.length ?? 0;
+  if (!connus) return 0;
+  const part = op.sort ? 1 / connus : op.sorts ? op.sorts.filter((s) => m.sujet.spells?.includes(s)).length / connus : 1;
+  return m.rounds * magie(m.sujet, part * (op.blocked || op.maxZeroDR ? -1 : (op.mod ?? 0) / 100));
+}
+
+/** La mesure de chaque op d'un combattant. */
+export const MESURE_DES_OPS: { readonly [K in NomDOpDuCombattant]: MesureDOp<K> } = {
+  charMod: 'fiche', testMod: 'fiche', skillMod: 'fiche', skillDRBonus: 'fiche', charDRBonus: 'fiche', ap: 'fiche', indiceMod: 'fiche', tailleEnForceOpposee: 'fiche',
+  initiativeContre: 'fiche', augmentWeapon: 'fiche', confereDesQualites: 'fiche', grantWeapon: 'fiche', grantNaturalWeapon: 'fiche', grantTrait: 'fiche',
+  removeTrait: 'fiche', traitSuspendu: 'fiche', grantTalent: 'fiche', suppressTalents: 'fiche',
+  removePsychTrait: 'fiche', ignoreStatePenalties: 'fiche', gainAdvantage: 'fiche', topUpAdvantage: 'fiche', spendAdvantage: 'fiche',
+  avantageCompte: 'fiche', incomingAttackMod: 'fiche', incomingAdvantage: 'fiche', polymorph: 'fiche', transform: 'fiche', endTransform: 'fiche', attrMod: 'fiche',
+  sbBonus: 'fiche', moveMod: 'fiche', moveScale: 'fiche', maxWeaponHands: 'fiche', handGate: 'fiche', disarm: 'fiche', detruireLObjet: 'fiche',
+  damageArmour: 'fiche', damageWornGear: 'fiche', armourPierce: 'fiche', weaponDamageMod: 'fiche', weaponRollMod: 'fiche', attackKeyword: 'fiche', critOnRoll: 'fiche',
+  multiplieLesBlessures: 'fiche', premierCoupAmorti: 'fiche', blessuresContreDR: 'fiche', sansDefense: 'fiche', esquiveInterdite: 'fiche', restriction: 'fiche', senseLoss: 'fiche',
+  charDamage: 'fiche', copierCaracteristique: 'fiche', amputer: 'fiche', fall: 'fiche', contractDisease: 'fiche', grantSymptom: 'fiche',
+  etatTenace: 'fiche',
+  marcheSousEtat: 'fiche', mouvementOuAction: 'fiche', jetDeTraitDivise: 'fiche', reussiteDOffice: 'fiche',
+  teamCommander: 'fiche', paliersDeCharge: 'fiche', penalitesDeStatutIgnorees: 'fiche',
+  remiseEnPx: 'horsCombat', weatherWard: 'horsCombat', assiseFerme: 'horsCombat', disponibiliteAuTroc: 'horsCombat', abregerLaFracture: 'horsCombat', cureDisease: 'horsCombat',
+  briseALaPlaceDeLArmure: 'horsCombat', sentinelle: 'horsCombat', regardDepuis: 'horsCombat', retirerLIvresse: 'horsCombat', consacrerLeCorps: 'horsCombat', preventInfection: 'horsCombat',
+  convalescenceAbregee: 'horsCombat', guerisonDuJour: 'horsCombat', aideMedicale: 'horsCombat', nourrir: 'horsCombat', noBreath: 'horsCombat', noHunger: 'horsCombat', subsisterAvecPeu: 'horsCombat',
+  nourriParLeFourrage: 'horsCombat', nourrirLesSiens: 'horsCombat', issueDeSeance: 'horsCombat', statutDouble: 'horsCombat', disponibilite: 'horsCombat', statutAuxTests: 'horsCombat',
+  piecesMaintenues: 'horsCombat', suspendreLObjet: 'horsCombat', deplacerLaZone: 'horsCombat', fermerLeGesteOffert: 'horsCombat', dissipeParForceMentale: 'horsCombat',
+  dissipationSansPortee: 'horsCombat', reduceDiseaseDays: 'horsCombat', suppressSymptom: 'horsCombat', remedeDeMaladie: 'horsCombat',
+  empriseDeLOccupant: 'horsCombat', sortDeLOccupant: 'horsCombat', revele: 'horsCombat', regainDeFortune: 'horsCombat', fortuneCorruptrice: 'horsCombat', exposeDisease: 'horsCombat',
+  plafondDActivites: 'horsCombat', ignoreAnimosity: 'horsCombat', tenirEnSelle: 'horsCombat', ralentirLaCharge: 'horsCombat', removeShipPoste: 'horsCombat', crewTestMod: 'horsCombat',
+  statusMod: 'horsCombat', narrative: 'horsCombat', sinMod: 'horsCombat', light: 'horsCombat', altitude: 'horsCombat', visionNocturne: 'horsCombat', visionLointaine: 'horsCombat',
+  ralentitLAssaut: 'horsCombat', demasquerLeFaux: 'horsCombat',
+  chatieLesProfanateurs: 'horsCombat', chain: 'horsCombat', money: 'horsCombat', rabaisDIntermede: 'horsCombat', revelerLeDefaut: 'horsCombat', taillerLObjet: 'horsCombat', confisquer: 'horsCombat',
+  ecouler: 'horsCombat', dette: 'horsCombat', identiteDEmprunt: 'horsCombat', prixFeint: 'horsCombat', horsDuMonde: 'horsCombat', feuDuDecor: 'horsCombat', reveler: 'horsCombat',
+  concevoir: 'horsCombat', poserLaTerre: 'horsCombat', jauge: 'horsCombat', attaquesSubies: 'horsCombat', lierLaBete: 'horsCombat', naitreLeFamilier: 'horsCombat', desapprendreLeTrait: 'horsCombat',
+  desertionALaRelache: 'horsCombat', refusDeServir: 'horsCombat', competenceDeBase: 'horsCombat', sortOuvert: 'horsCombat', retraitParDetermination: 'horsCombat',
+  vivresAssures: 'horsCombat', forbidFlee: 'horsCombat',
+  muerLaMaladie: 'horsCombat', scheduleRespawn: 'horsCombat', intoxicate: 'horsCombat', deitySkillMod: 'horsCombat', diseaseTestMod: 'horsCombat', vent: 'horsCombat',
+  incomingTestMod: 'horsCombat', poserDesQualites: 'horsCombat', poserLaSequelle: 'horsCombat', leverLEffetDurable: 'horsCombat', attenuateSymptom: 'horsCombat', aggravateSymptom: 'horsCombat', echecDExposition: 'horsCombat', grantCareerTalent: 'horsCombat', grantCareerSkill: 'horsCombat',
+  ouvrirDesTalents: 'horsCombat', giveTrapping: 'horsCombat', assistance: 'horsCombat', competenceALaPlace: 'horsCombat', percer: 'horsCombat', offTerrainMod: 'horsCombat', rollMutation: 'horsCombat',
+  // Blessures et mort.
+  wounds: (op, m) => -m.degats(op),
+  reduceToZero: (op, m) => -m.degats(op),
+  banish: (op, m) => -m.degats(op),
+  kill: (_op, m) => -Math.max(1, m.sujet.wounds.current),
+  heal: (op, m) => Math.min(m.attendu(op.amount, op.perSL), op.perdues ? blessuresDExposition(m.sujet, op.perdues) : manqueDe(m.sujet)),
+  guerisonComplete: (_op, m) => manqueDe(m.sujet),
+  healCaster: (op, m) => pourLAuteur(m, Math.min(m.attendu(op.amount), manqueDe(m.auteur))),
+  lifeSteal: (op, m) => pourLAuteur(m, Math.min(m.coup(m.auteur, m.adverse) * op.num / op.den, manqueDe(m.auteur))),
+  ranimer: (op, m) => (m.sujet.dead ? Math.max(1, m.attendu(op.blessures)) : 0),
+  cureCriticalWound: (op) => POIDS_DUN_CRITIQUE * (op.count ?? 1),
+  blessureCritique: () => -POIDS_DUN_CRITIQUE,
+  fracturer: () => -POIDS_DUN_CRITIQUE,
+  critiqueFatal: (_op, m) => -PART_DUNE_GARDE * Math.max(1, m.sujet.wounds.current),
+  suffocate: () => -POIDS_DUN_MAL_DURABLE,
+  corruption: (op, m) => (recoitLaCorruption(m.sujet, m.cat) && m.attendu(op.amount) > 0 ? -POIDS_DUN_MAL_DURABLE : 0),
+  corruptionExposure: (op, m) => (op.easeSteps === undefined && !op.parade && recoitLaCorruption(m.sujet, m.cat) ? -POIDS_DUN_MAL_DURABLE : 0),
+  // États et Psychologie.
+  condition: (op, m) => -malDeLEtat(op, m),
+  removeCondition: etatsRetires,
+  beginPsych: (op, m) => m.surLaFiche(op) - menaceDeLaPsychologie(op.type.id, m.cat),
+  endPsych: (op, m) => m.surLaFiche(op) + (op.type ? menaceDeLaPsychologie(op.type.id, m.cat) : 0),
+  grantPsychTrait: (op, m) => m.surLaFiche(op.envers === 'personneChoisie' ? enversLui(op, m.adverse) : op),
+  suppressPsych: (op, m) => m.surLaFiche(op) + PART_DUNE_GARDE * menaceDeLaPsychologie('peur', m.cat),
+  psychDevient: (op, m) => PART_DUNE_GARDE * (menaceDeLaPsychologie(op.de.id, m.cat) - menaceDeLaPsychologie(op.vers.id, m.cat)),
+  etatRetenu: (op, m) => (hasCondition(m.sujet, op.etat.id, m.cat) ? -PART_DUNE_GARDE * m.rounds * menaceDeLEtat(op.etat.id, m.cat) : 0),
+  peurInspiree: (op, m) => (viseUnDesGroupes(m.adverse, op.groupes, m.cat) && !op.creatures ? PART_DUNE_GARDE * menaceDeLaPsychologie('peur', m.cat) : 0),
+  // Gardes : ce qu'elles écartent, à la part des combats où elles servent.
+  conditionWard: (op, m) => PART_DUNE_GARDE * Math.max(0, ...op.etats.map((e) => menaceDeLEtat(e, m.cat))),
+  premierEvite: (op, m) => PART_DUNE_GARDE * (op.quoi === 'etat' ? menaceDeLEtat(op.etat.id, m.cat) : op.quoi === 'testDePsy' ? menaceDeLaPsychologie(op.psych.id, m.cat) : POIDS_DUN_CRITIQUE),
+  immunitePsy: (op, m) => PART_DUNE_GARDE * Math.max(0, ...op.psych.map((p) => menaceDeLaPsychologie(p, m.cat))),
+  severiteSubie: (op) => -Math.sign(op.amount) * PART_DUNE_GARDE * POIDS_DUN_CRITIQUE,
+  critTwice: () => PART_DUNE_GARDE * POIDS_DUN_CRITIQUE,
+  mitigateIncoming: coupsAttenues,
+  deathWard: (_op, m) => PART_DUNE_GARDE * m.sujet.wounds.max * Math.min(1, (m.rounds * m.coup(m.adverse, m.sujet)) / Math.max(1, m.sujet.wounds.current)),
+  arrowWard: (_op, m) => m.rounds * m.coup(m.adverse, m.sujet, 'distance'),
+  parerLesTirs: (_op, m) => m.rounds * PART_DUN_TOUR_DETOURNE * m.coup(m.adverse, m.sujet, 'distance'),
+  domeWard: (op, m) => m.rounds * ((11 - m.attendu(op.trait.value ?? 0)) / 10) * Math.max(m.coup(m.adverse, m.sujet, 'distance'), magie(m.adverse, 1)),
+  attackWardFM: (op, m) => m.rounds * (1 - m.reussite({ characteristic: 'force-mentale', difficulty: op.difficulty }, m.adverse, op.difficulty)) * m.coup(m.adverse, m.sujet),
+  castWard: (op, m) => m.rounds * magie(m.adverse, Math.abs(op.mod) / 100),
+  echecDuSortHostile: (op, m) => m.rounds * magie(m.adverse, op.chance / 100),
+  incomingSpellDRMod: (op, m) => -m.rounds * magie(m.adverse, Math.max(-1, Math.min(1, m.attendu(op.amount) / 10))),
+  martyr: (_op, m) => (m.auteur.wounds.current > m.sujet.wounds.current ? m.rounds * PART_DUN_TOUR_DETOURNE * m.coup(m.adverse, m.sujet) : 0),
+  reportDesBlessures: (_op, m) => PART_DUNE_GARDE * m.rounds * m.coup(m.adverse, m.sujet),
+  inapercu: (_op, m) => m.rounds * PART_DUN_TOUR_DETOURNE * m.coup(m.adverse, m.sujet),
+  // Un seul Round : son tir la montre.
+  invisibleJusquAuTir: (_op, m) => PART_DUN_TOUR_DETOURNE * m.coup(m.adverse, m.sujet),
+  fuiteSansRiposte: (_op, m) => PART_DUNE_GARDE * m.coup(m.adverse, m.sujet, 'melee'),
+  // Magie.
+  castPenalty: incantationGenee,
+  castingNumberMod: (_op, m) => m.rounds * magie(m.sujet, PART_DUNE_RELANCE),
+  multiplieLesSorts: (_op, m) => m.rounds * magie(m.sujet, PART_DUNE_RELANCE),
+  imparfaiteMineureIgnoree: (_op, m) => magie(m.sujet, PART_DUNE_GARDE),
+  gainFocus: (_op, m) => magie(m.sujet, PART_DUNE_RELANCE),
+  interruptFocus: () => -POIDS_DE_LINCANTATION,
+  oublierLeSort: () => -POIDS_DUN_MAL_DURABLE,
+  incantationImparfaite: () => -POIDS_DUN_MAL_DURABLE,
+  oups: () => -POIDS_DUN_MAL_DURABLE,
+  dissiperLesMalefices: (_op, m) => m.sansLesMalefices(),
+  deuxJets: (_op, m) => -m.rounds * magie(m.sujet, PART_DUNE_RELANCE),
+  deityBan: (_op, m) => -m.rounds * magie(m.sujet, 1),
+  sansVoix: (_op, m) => -m.rounds * magie(m.sujet, 1),
+  sonEtouffe: (op, m) => (op.sens === 'interieur' ? -m.rounds * magie(m.sujet, 1) : 0),
+  ventsSurLesSorts: (_op, m) => -m.rounds * magie(m.sujet, PART_DUNE_GARDE),
+  imposeLeDe: (op, m) => PART_DUNE_GARDE * (op.test === 'tirCritique' ? POIDS_DUN_CRITIQUE : magie(m.adverse, 1)),
+  // Tests et réserves.
+  issueDuTest: (op, m) => (op.contexte ? 0 : (opIsBeneficial(op, m.cat) ? 1 : -1) * m.rounds * relance(op.skills?.map((s) => s.id), m)),
+  testInterdit: (op, m) => -m.rounds * relance([op.skill.id], m) / PART_DUNE_RELANCE,
+  chanceInterdite: () => -PART_DUNE_GARDE * POIDS_DUNE_RESSOURCE,
+  maladresseIgnoree: () => PART_DUNE_GARDE * MENACE_MINEURE,
+  maladresseEvitable: () => PART_DUNE_GARDE * MENACE_MINEURE,
+  gainMultiplie: (op, m) => PART_DUNE_GARDE * (op.etat ? -menaceDeLEtat(op.etat.id, m.cat) : manqueDe(m.sujet)),
+  // Tour, camp et Actions.
+  loseTurn: (op, m) => -((op.what === 'movement' ? 0 : actionDuSujet(m)) + (op.what === 'action' ? 0 : mouvementDuSujet(m))),
+  prayerForAction: (_op, m) => -m.rounds * actionDuSujet(m),
+  tourImpose: (op, m) => -m.rounds * actionDuSujet(m) * (op.geste === 'attaquer' ? (op.parmi === 'tous' ? 2 : PART_DUN_TOUR_DETOURNE) : 1),
+  testDAgir: (op, m) => -m.rounds * actionDuSujet(m) * (1 - Math.max(0, ...op.tests.map((t) => m.reussite(t, m.sujet, t.difficulty ?? 'intermediaire')))),
+  actionSupplementaire: (op, m) => (op.quoi === 'mouvement' ? valeurDuDeplacement(m, op.metres ?? Infinity) : actionDuSujet(m)),
+  allegeance: (_op, m) => -2 * m.rounds * actionDuSujet(m),
+  detourneDeLAuteur: (_op, m) => -m.rounds * PART_DUN_TOUR_DETOURNE * actionDuSujet(m),
+  retirerDuJeu: (_op, m) => -m.rounds * actionDuSujet(m),
+  tempsSuspendu: (_op, m) => m.rounds * (m.coup(m.adverse, m.sujet) - actionDuSujet(m)),
+  quitterLaRencontre: (_op, m) => -m.rounds * actionDuSujet(m),
+  breakBlade: (_op, m) => -m.rounds * PART_DUN_TOUR_DETOURNE * m.coup(m.sujet, m.adverse, 'melee'),
+  frappeEnDernier: (_op, m) => -PART_DUNE_GARDE * m.rounds * actionDuSujet(m),
+  grantFreeAttack: (op, m) => (op.when === 'available' ? m.rounds : 1) * m.coup(m.sujet, m.adverse),
+  gainResource: (op) => POIDS_DUNE_RESSOURCE * op.amount,
+  freeReroll: (op, m) => (op.cadence === 'illimitee' ? m.rounds : 1) * relance(op.competences, m),
+  grantReverseToken: (op, m) => (op.illimite ? m.rounds : 1) * relance(op.skill && [op.skill.id], m),
+  relanceImposee: (_op, m) => -m.rounds * relance(undefined, m),
+  reserveDeChance: () => PART_DUNE_GARDE * POIDS_DUNE_RESSOURCE,
+  reserveFermee: () => -PART_DUNE_GARDE * POIDS_DUNE_RESSOURCE,
+  // Monde.
+  summon: (op, m) => pourLAuteur(m, (op.camp ?? 'lanceur') === 'lanceur' ? m.invocation(op) : 0),
+  teleport: (op, m) => (m.sujet.id === m.auteur.id ? m.arrivee : pourLAuteur(m, valeurDuDeplacement(m, m.attendu(op.meters)))),
+  push: (op, m) => -valeurDuDeplacement(m, m.attendu(op.meters))
+    - (op.impact ? PART_DUNE_GARDE * (op.impact.degats === 'distance' ? m.attendu(op.meters) : m.attendu(op.impact.degats)) : 0),
+  traverserLesObstacles: (_op, m) => PART_DUNE_GARDE * m.rounds * mouvementDuSujet(m),
+  soulever: (_op, m) => -m.rounds * mouvementDuSujet(m),
+  desarconner: (_op, m) => (m.sujet.mountId ? -menaceDeLEtat('a-terre', m.cat) : 0),
+  auCavalier: (_op, m) => (m.sujet.riderId ? -menaceDeLEtat('a-terre', m.cat) : 0),
+  // Porteuses : la mesure de ce qu'elles portent.
+  aura: auraPosee,
+  tantQue: (op, m) => (m.tient(op.si) ? m.desPassifs(op.passive) : 0),
+  effetsDeclenches: effetsPoses,
+  effetDurable: (op, m) => (op.passive ? m.desPassifs(op.passive) : 0),
+  perRound: (op, m) => m.rounds * m.desOps(op.ops),
+  // Un délai se compte au moins en minutes : le combat est fini.
+  delayed: () => 0,
+  atExpiry: (op, m) => (op.surDissipation || (op.durationRounds !== undefined && m.attendu(op.durationRounds) > m.rounds) ? 0 : m.duFlow(op.flow, 'soi', m.sujet)),
+  gesteOffert: (op, m) => Math.max(0, m.duFlow(op.flow, op.viseUnAdversaire ? 'victime' : 'soi', op.viseUnAdversaire ? m.adverse : m.sujet) - (op.cout === 'gratuit' ? 0 : actionDuSujet(m))),
+  rollTable: rangeesTirees,
+  rollThreshold: (op, m) => op.thresholds.reduce((n, { atLeast, ops }) => n + ((op.sides - m.attendu(atLeast) + 1) / op.sides) * m.desOps(ops), 0),
+  // La zone se mesure sur qui elle couvre (`sortDansSaZone`).
+  zone: () => 0,
+  // L'objet que le Sort vise se mesure à ce qu'il donnait à qui le tient (`perteDeLObjetTenu`).
+  objetPerdu: (op, m) => (op.tirage === 'vise' ? 0 : m.surLaFiche(op)),
+};
