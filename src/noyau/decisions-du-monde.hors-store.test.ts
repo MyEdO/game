@@ -166,7 +166,7 @@ describe('#4813 — les gestes de fenêtre déclarés au monde', () => {
   });
 
   it('la validation du repos au quorum se ferme à l’appel du siège MJ, pas de l’hôte', () => {
-    const repos = { places: { camp: true }, lieu: { nom: 'x' }, quality: 'normale', days: 1, perHero: {}, phase: 'setup', readyBySeat: { 0: true, 1: true, 2: true } };
+    const repos = { places: { camp: true }, lieu: { nom: 'x' }, quality: 'normale', days: 1, couchages: [], perHero: {}, phase: 'setup', readyBySeat: { 0: true, 1: true, 2: true } };
     const partie = creerPartie({ ...enSession(etatAttable(), { mode: 'hote', mySeat: 0, gmSeat: 1, slots: [0, 0, 0, 0] }), pendingRest: repos } as unknown as EtatDeJeu, ENTREES);
     try {
       expect(refusDeLaValidationNommee(partie.etat(), 'repos'), 'à l’appel de l’hôte, le quorum attend le monde').toEqual({ motif: 'jetFerme', fermeture: 'quorumAttendu' });
