@@ -968,8 +968,8 @@ export interface ActiveEffect {
   apAll?: number;
   /** PA temporisés à une Localisation précise (op `ap` avec `loc`) — lus par effectiveArmourAt. */
   apAt?: Partial<Record<HitLocation, number>>;
-  /** Les PA `apAll`/`apAt` de cet effet ne valent que contre ce type d'attaque (op `ap` à `attackType`). LDB 48 l.134 */
-  apContre?: Weapon['type'];
+  /** Les PA `apAll`/`apAt` de cet effet ne valent que contre une arme de ce type et de cette matière (op `ap`). LDB 48 l.134 ; CRB 071 l.229 */
+  apContre?: Partial<Pick<Weapon, 'type' | 'matiere'>>;
   /** Ce que le porteur doit encore, en sous de cuivre (op `dette`), réclamé à la clôture de chaque intermède
    *  (`devisDeCloture`). DSLF 040 l.19 */
   dette?: number;
@@ -1268,6 +1268,8 @@ export interface ActiveEffect {
   /** Martyr (LDB 42 — L13) : « Vous recevez tous les Dégâts subis en principe par vos cibles »
    *  — id du PRÊTRE qui encaisse à la place du porteur (BE doublé pour ces Dégâts). */
   martyrGuard?: string;
+  /** Ce que le prêtre ajoute à son Bonus d'Endurance pour ces Dégâts ; absent, il le double. CRB 067 l.288 */
+  martyrBE?: number;
   /** Points de Chance ACCORDÉS temporairement par un Sort (op `gainResource` — Signes d'Amul,
    *  Maître du Destin) : les points NON dépensés sont retirés à l'expiration de l'effet (rounds OU
    *  horloge), via `dropExpiredGrantedResources` (engine/grantedResources). */

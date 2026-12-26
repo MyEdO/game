@@ -888,7 +888,7 @@ export function testeurDOffice<V extends VoieDuTest = VoieDuTest>(
  *  clé de `CibleMesuree`, ni plus ni moins, sans quoi la liste ne compile pas. */
 const CHAMPS_DE_LA_LIGNE: readonly string[] = Object.keys({
   base: true, mods: true, modsDR: true, difficulty: true, support: true, aidants: true,
-  target: true, clamped: true, drComptes: true, drDAvantage: true, drDeSequelle: true, drDeReussite: true, echecImpose: true, deNaturel: true, soldeDAvantage: true, combat: true, sources: true, plafondDR: true, forcee: true, secondeLecture: true,
+  target: true, clamped: true, drComptes: true, drDAvantage: true, drDeSequelle: true, drDeReussite: true, echecImpose: true, deNaturel: true, deEcarte: true, soldeDAvantage: true, combat: true, sources: true, plafondDR: true, forcee: true, secondeLecture: true,
 } satisfies Record<keyof CibleMesuree | 'base' | 'mods' | 'modsDR' | 'difficulty' | 'support' | 'aidants', true>);
 
 /** La ligne montée du jet `c` : base, lignes et cible mesurée, ses champs absents omis. */

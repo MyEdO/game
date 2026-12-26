@@ -1,7 +1,7 @@
 /**
  * Calculs dérivés des Caractéristiques — Livre de base, chapitre Personnage.
  */
-import { CHAR_KEYS, CharKey, Characteristics, Combatant, effectRef, type ActiveEffect, type MaximumDesBlessures, type Weapon } from './types';
+import { CHAR_KEYS, CharKey, Characteristics, Combatant, effectRef, type ActiveEffect, type MaximumDesBlessures } from './types';
 import { isPrayerFamily } from './combatFeatures/types';
 import type { CodexTarget } from './ruleRefs';
 import { volatilsDeCarac, passiveCharLines, sommeCharModsAdditifs, passiveMods, sommeAttrMods } from './trauma';
@@ -13,7 +13,7 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { ModLine } from './combat';
 import type { TraitList } from './statEntry';
-import { armourPhysiqueAt, effetsDArmureContre } from './armourBypass';
+import { armourPhysiqueAt, effetsDArmureContre, type ArmeMitigee } from './armourBypass';
 import { encumbrancePenalties, palierAtteint } from './encumbrance';
 import { refDeRegle } from './reglesChiffrees';
 import { refLabel } from '../data/schemas/catalogue/libelles';
@@ -222,10 +222,10 @@ export function charModLines(c: Combatant, key: CharKey, cat: Catalogue = catalo
   return [...passiveCharLines(c, key, cat), ...volatileCharLines(c, key, cat)];
 }
 
-/** `attaque` : le type de l'attaque mitigée, qui retient les PA d'effet réservés à ce type (`apContre`) ; absent, hors
+/** `attaque` : l'arme de l'attaque mitigée, qui retient les PA d'effet réservés à son type ou à sa matière (`apContre`) ; absent, hors
  *  attaque d'arme, ils ne comptent pas. LDB 47 ; VDM 05 ; LDB 85 l.39 ; LDB 48 l.134. */
 export function effectiveArmourAt(
-  c: Combatant, location: keyof Combatant['armour'], cat: Catalogue = catalogueDuProcessus(), attaque?: Weapon['type'],
+  c: Combatant, location: keyof Combatant['armour'], cat: Catalogue = catalogueDuProcessus(), attaque?: ArmeMitigee,
 ): number {
   let ap = armourPhysiqueAt(c, location, cat);
   for (const e of effetsDArmureContre(c, attaque)) ap += (e.apAll ?? 0) + (e.apAt?.[location] ?? 0);

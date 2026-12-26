@@ -66,6 +66,8 @@ export const spellTargetSchema = z.discriminatedUnion('kind', [
     largeur: formuleSansTirageSchema.optional(),
     anchor: z.literal('target').optional(),
     excludesCaster: z.boolean().optional(),
+    /** Sans adversaire dans la zone, elle frappe le lanceur seul. CRB 067 l.350 */
+    lanceurSansEnnemi: z.literal(true).optional(),
     /** VDM 06 l.268-270 */
     morts: z.literal(true).optional(),
     /** Elle touche aussi les Inconscients. VDM 06 l.304 */
@@ -92,6 +94,7 @@ export const spellTargetSchema = z.discriminatedUnion('kind', [
     largeur: { label: 'Largeur en mètres' },
     anchor: { label: 'Ancre sur la cible' },
     excludesCaster: { label: 'Lanceur exclu' },
+    lanceurSansEnnemi: { label: 'Frappe le lanceur, sans ennemi dans la zone' },
     morts: { label: 'Vise aussi un cadavre' },
     inconscients: { label: 'Touche aussi les Inconscients' },
     affects: { label: 'Cibles affectées' },

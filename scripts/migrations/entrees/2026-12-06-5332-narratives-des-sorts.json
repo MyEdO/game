@@ -1526,6 +1526,83 @@
               }
             ]
           }
+        },
+        {
+          "when": {
+            "coeur": "5e"
+          },
+          "source": {
+            "book": "core-rulebook-5e",
+            "page": 246,
+            "note": "CRB 071 l.31"
+          },
+          "effects": {
+            "kind": "sequence",
+            "etapes": [
+              {
+                "kind": "si",
+                "condition": {
+                  "kind": "all",
+                  "of": [
+                    {
+                      "kind": "has",
+                      "who": "target",
+                      "what": "trait",
+                      "ref": {
+                        "id": "bestial"
+                      }
+                    },
+                    {
+                      "kind": "compare",
+                      "subject": {
+                        "who": "target",
+                        "field": "size"
+                      },
+                      "op": ">=",
+                      "value": 2
+                    },
+                    {
+                      "kind": "compare",
+                      "subject": {
+                        "who": "target",
+                        "field": "size"
+                      },
+                      "op": "<=",
+                      "value": 4
+                    }
+                  ]
+                },
+                "alors": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "allegeance",
+                        "conduite": "lanceur"
+                      },
+                      {
+                        "op": "atExpiry",
+                        "flow": {
+                          "kind": "effet",
+                          "effet": {
+                            "type": "ops",
+                            "on": "target",
+                            "ops": [
+                              {
+                                "op": "detourneDeLAuteur"
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          }
         }
       ]
     }
@@ -5364,6 +5441,115 @@
                                 "what": "trait",
                                 "ref": {
                                   "id": "fabrique"
+                                }
+                              }
+                            }
+                          ]
+                        },
+                        "alors": {
+                          "kind": "effet",
+                          "effet": {
+                            "type": "ops",
+                            "on": "target",
+                            "ops": [
+                              {
+                                "op": "heal",
+                                "amount": {
+                                  "bonusOf": "force-mentale"
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "when": {
+            "coeur": "5e"
+          },
+          "source": {
+            "book": "core-rulebook-5e",
+            "page": 250,
+            "note": "CRB 071 l.307"
+          },
+          "effects": {
+            "kind": "sequence",
+            "etapes": [
+              {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "caster",
+                  "ops": [
+                    {
+                      "op": "zone",
+                      "shape": "disc",
+                      "perRound": {
+                        "kind": "si",
+                        "condition": {
+                          "kind": "all",
+                          "of": [
+                            {
+                              "kind": "terrain",
+                              "who": "target",
+                              "est": [
+                                "bois",
+                                "boue",
+                                "herbe",
+                                "route",
+                                "sable",
+                                "sol",
+                                "terre",
+                                "tourbe"
+                              ]
+                            },
+                            {
+                              "kind": "not",
+                              "of": {
+                                "kind": "has",
+                                "who": "target",
+                                "what": "trait",
+                                "ref": {
+                                  "id": "mort-vivant"
+                                }
+                              }
+                            },
+                            {
+                              "kind": "not",
+                              "of": {
+                                "kind": "has",
+                                "who": "target",
+                                "what": "trait",
+                                "ref": {
+                                  "id": "demoniaque"
+                                }
+                              }
+                            },
+                            {
+                              "kind": "not",
+                              "of": {
+                                "kind": "has",
+                                "who": "target",
+                                "what": "trait",
+                                "ref": {
+                                  "id": "fabrique"
+                                }
+                              }
+                            },
+                            {
+                              "kind": "not",
+                              "of": {
+                                "kind": "has",
+                                "who": "target",
+                                "what": "trait",
+                                "ref": {
+                                  "id": "ethere"
                                 }
                               }
                             }

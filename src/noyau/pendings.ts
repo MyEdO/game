@@ -1100,8 +1100,9 @@ export interface SortSurLaCible {
   casterId: string;
   targetId: string;
   spell: SortJoue;
-  /** Le d100 de l'Incantation, lu par le Coup Critique d'une Incantation critique. LDB 46 l.30 */
-  roll: number;
+  /** Le jet du lancer, au DR que subit la cible : son d100, lu par le Coup Critique d'une Incantation critique, et le DR
+   *  auquel s'oppose le Test que le Flow du Sort lui demande. LDB 46 l.30 ; ADE3 34 l.65 ; CRB 067 l.482 */
+  jet: TestResult;
   /** DR du Sort tel que le subit la cible (`drDuSortContre`). */
   sl: number;
   /** Marge de DR de l'opposition perdue par la cible (`opposedOutcome`). */

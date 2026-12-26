@@ -1483,17 +1483,17 @@ export const resistanceAuTest = (cibles: readonly Combatant[], sort: SpellLike, 
   sommeDesModificateursDR(lignesDeResistance(cibles, sort, cat));
 
 /** Les lignes de DR que `cibles` opposent au Test qui lance `sort` sur elles, chacune au nom de ce qui la porte (op passive
- *  `incomingSpellDRMod.auTest`) : la plus forte Résistance à la Magie, puis celles qui ne jouent que d'un Sort nuisible ; aucune pour une Prière. CRB 115 l.174 ;
- *  CRB 021 l.394 ; EER 084 l.453 */
+ *  `incomingSpellDRMod.auTest`) : la plus forte Résistance à la Magie, celles qui se cumulent, puis celles qui ne jouent que d'un Sort nuisible ; aucune pour une Prière. CRB 115 l.174 ;
+ *  CRB 021 l.394 ; EER 084 l.453 ; CRB 067 l.324 */
 export function lignesDeResistance(cibles: readonly Combatant[], sort: SpellLike, cat: Catalogue = catalogueDuProcessus()): LigneDeDR[] {
   if (castInfoIsPrayer(sort)) return [];
-  const au = (test: 'plusForte' | 'nuisible'): LigneDeDR[] => cibles.flatMap((c) => passifsAvecLesTraits(c, cat).flatMap((m) => {
+  const au = (test: NonNullable<OpDeResistance['auTest']>): LigneDeDR[] => cibles.flatMap((c) => [...passifsAvecLesTraits(c, cat), ...(c.passifsProjetes ?? [])].flatMap((m) => {
     if (m.op.op !== 'incomingSpellDRMod' || m.op.auTest !== test || !viseLeSort(m.op, sort)) return [];
     const dr = valeurSansTirage(m.op.amount, c, cat);
     return dr ? [{ label: test === 'plusForte' ? t('incantation.dr.resistance') : passivePartLine(m, dr, cat).label, dr, famille: 'circonstance' as const, ref: m.src }] : [];
   }));
   const plusForte = maxBy(au('plusForte'), (l) => -l.dr)?.item;
-  return [...(plusForte ? [plusForte] : []), ...(spellIsOffensive(sort, cat) ? au('nuisible') : [])];
+  return [...(plusForte ? [plusForte] : []), ...au('chacune'), ...(spellIsOffensive(sort, cat) ? au('nuisible') : [])];
 }
 
 /** Le lancement `res` de `sort` une fois ses `cibles` connues : la part de leur résistance (`resistanceAuTest`) absente de son DR

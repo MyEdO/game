@@ -90,11 +90,11 @@ import { effetsAgissants } from '../../engine/suspension';
 // ── Helpers propres aux sauvegardes ──
 
 /** Martyr (LDB 43 l.99) : le prêtre (vivant, présent) qui encaisse à la place de `target`, ou null. */
-export function martyrGuardOf(etat: Jeu, target: Combatant): Combatant | null {
-  const id = effetsAgissants(target).find((e) => e.martyrGuard)?.martyrGuard;
-  if (!id || id === target.id) return null;
-  const priest = actorIn(etat, id);
-  return priest && !isOutOfAction(priest) && !priest.dead ? priest : null;
+export function martyrGuardOf(etat: Jeu, target: Combatant): { priest: Combatant; be?: number } | null {
+  const garde = effetsAgissants(target).find((e) => e.martyrGuard);
+  if (!garde?.martyrGuard || garde.martyrGuard === target.id) return null;
+  const priest = actorIn(etat, garde.martyrGuard);
+  return priest && !isOutOfAction(priest) && !priest.dead ? { priest, be: garde.martyrBE } : null;
 }
 
 /** LES AURAS PORTÉES qui COUVRENT la cible (L11 — Bouclier anti-flèches / Dôme) : celles d'un porteur
@@ -652,17 +652,18 @@ export const TABLES = {
       },
     },
     {
-      // Martyr : LDB 43 l.107 ; le Critique reste sur la cible (LDB 14 l.3, LDB 13 l.159).
+      // Martyr : LDB 43 l.107 ; CRB 067 l.288 ; le Critique reste sur la cible (LDB 14 l.3, LDB 13 l.159).
       id: 'martyr',
       order: 40,
       toucher: ({ etat, attacker, target, weapon, res }) => {
         const raw = res.damage ?? res.woundsLost;
-        const priest = res.hit && !res.degatsTransferes && raw ? martyrGuardOf(etat, target) : null;
-        if (!priest || !raw) return { res };
+        const garde = res.hit && !res.degatsTransferes && raw ? martyrGuardOf(etat, target) : null;
+        if (!garde || !raw) return { res };
+        const { priest } = garde;
         // LDB 13 l.159, LDB 43 l.107.
         const lieu = res.location ?? 'corps';
         const cat = catalogueDu(etat);
-        const taken = woundsFromHit(weapon, priest, lieu, raw - bonus(effectiveChar(priest, 'endurance', cat)), -paIgnoresParLaTouche(priest, lieu, weapon, jetPourToucherDe(res), cat), 1, attacker, cat, 0, res.netSL);
+        const taken = woundsFromHit(weapon, priest, lieu, raw - (garde.be ?? bonus(effectiveChar(priest, 'endurance', cat))), -paIgnoresParLaTouche(priest, lieu, weapon, jetPourToucherDe(res), cat), 1, attacker, cat, 0, res.netSL);
         return {
           res: { ...res, woundsLost: 0, degatsTransferes: true, incidents: [...(res.incidents ?? []), { id: 'martyr', pretre: nomDe(priest) }] },
           encaisse: { porteur: priest, pb: taken },

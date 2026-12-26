@@ -95,6 +95,7 @@ import { pnjDeSceneHorsRencontre } from './monde/sceneNpc';
 import {
   jeterLeD100,
   jeterLeDe,
+  type DeJete,
   jeterLeCombine,
   bumpSL,
   cibleBrute,
@@ -700,12 +701,13 @@ const jetDuSecond = ({ malus: _malus, ...jet }: JetDeTest, second: CascadeSecond
  *  lecture sur le même dé (`jeterLeCombine`), chacune observée. `force` : la réussite forcée (Résilience ;
  *  `forcedTR`), que la seconde lecture suit à son propre DR. LDB 12 l.206 ; LDB 17 l.68 */
 export function jeterLEtape(
-  jet: JetDeTest, p: CibleMesuree & { second?: CascadeSecondRead }, roll: number, force?: { plancher: number },
+  jet: JetDeTest, p: CibleMesuree & { second?: CascadeSecondRead }, tire: number | DeJete, force?: { plancher: number },
   cat: Catalogue = catalogueDuProcessus(),
 ): TestResult {
   const cible = cibleDe(p);
+  const roll = typeof tire === 'number' ? tire : tire.roll;
   if (force) return avecLaSeconde(jet, p, forcedTR(jet, roll, cible, force, undefined, undefined, cat), (j, r, c) => forcedTR(j, r, c, { plancher: 0 }, undefined, undefined, cat));
-  return p.second ? jeterLeCombine(jet, jetDuSecond(jet, p.second), roll, cible, cibleDe(p.second), undefined, cat) : jeterLeDe(jet, roll, cible, undefined, undefined, cat);
+  return p.second ? jeterLeCombine(jet, jetDuSecond(jet, p.second), roll, cible, cibleDe(p.second), undefined, cat) : jeterLeDe(jet, tire, cible, undefined, undefined, cat);
 }
 
 /** Le jet `t` d'une étape ou d'une rangée `p`, sa seconde lecture jugée par `lire` sur le même dé quand elle en déclare
