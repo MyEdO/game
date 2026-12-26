@@ -840,8 +840,8 @@ export const sertLeDomaine = (lie: string, domaine: string | undefined, cat: Cat
 export const unitesDeLObjet = (it: Pick<ItemInstance, 'qty'>): number => it.qty ?? 1;
 
 /** Unités intactes du trapping `trappingId` dans les inventaires de `porteurs`. */
-export function unitesDuTrapping(porteurs: readonly { items?: readonly Pick<ItemInstance, 'trappingId' | 'qty' | 'destroyed' | 'horsDuMonde'>[] }[], trappingId: string): number {
-  return porteurs.reduce((n, c) => n + objetsAuMonde(c).filter((i) => i.trappingId === trappingId && !i.destroyed).reduce((u, i) => u + unitesDeLObjet(i), 0), 0);
+export function unitesDuTrapping(porteurs: readonly { items?: readonly Pick<ItemInstance, 'trappingId' | 'qty' | 'destroyed' | 'horsDuMonde'>[] }[], trappingId: string | undefined): number {
+  return porteurs.reduce((n, c) => n + objetsAuMonde(c).filter((i) => (trappingId === undefined || i.trappingId === trappingId) && !i.destroyed).reduce((u, i) => u + unitesDeLObjet(i), 0), 0);
 }
 
 /** Unités prises à chaque porteur, par uid d'objet. */

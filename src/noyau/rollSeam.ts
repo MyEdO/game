@@ -1527,6 +1527,7 @@ export function monoStep(spec: MonoSpec, cat: Catalogue = catalogueDuProcessus()
     result: parts.result ?? null,
     ...(menace ? { menace } : {}),
     ...(contexte ? { contexte } : {}),
+    ...(sujet && 'competenceAdverse' in sujet ? { competenceAdverse: sujet.competenceAdverse, vsStatus: sujet.vsStatus } : {}),
     ...(spec.domaine ? { domaine: spec.domaine } : {}),
     ...(spec.requireSL ? { requireSL: spec.requireSL } : {}),
     ...(spec.cadreDuTest ? { cadreDuTest: spec.cadreDuTest } : {}),

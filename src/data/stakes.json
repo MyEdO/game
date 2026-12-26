@@ -111,6 +111,23 @@
     "form": "descripteur"
   },
   {
+    "id": "extenue-tenace",
+    "type": "stakes",
+    "label": "Repos sans délassement",
+    "cascade": "nuit",
+    "template": "Échec : l’État *Exténué* persiste.",
+    "source": {
+      "book": "mer-des-griffes",
+      "page": 91,
+      "note": "MDG 11 l.205"
+    },
+    "rule": {
+      "id": "extenue",
+      "type": "etat"
+    },
+    "form": "descripteur"
+  },
+  {
     "id": "abri-de-fortune",
     "type": "stakes",
     "label": "Abri de fortune",

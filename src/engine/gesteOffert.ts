@@ -28,12 +28,15 @@ const dureAutant = (a: ActiveEffect, b: ActiveEffect): boolean => {
   return ea === eb ? ra >= rb : ea > eb;
 };
 
-/** Les gestes qu'offrent les effets de `c`, un par source : celui de l'effet qui dure le plus longtemps. */
-export function gestesDesEffets(c: Pick<Combatant, 'activeEffects'>): GesteOffertPorte[] {
+/** Les gestes qu'offrent les effets de `c`, un par source : celui de l'effet qui dure le plus longtemps ; aucun d'une séquelle
+ *  qu'il n'a plus (`gesteOffert.sequelle`). */
+export function gestesDesEffets(c: Pick<Combatant, 'activeEffects' | 'traumas'>): GesteOffertPorte[] {
   const parSource = new Map<string, GesteOffertPorte>();
   for (const e of c.activeEffects ?? []) {
     const ref = effectRef(e);
     if (!e.gesteOffert || !ref) continue;
+    const { sequelle } = e.gesteOffert;
+    if (sequelle && !c.traumas?.some((x) => x.traumaId === sequelle.id)) continue;
     const id = `${ref.category}/${ref.id}`;
     const deja = parSource.get(id);
     const rouvre = Math.max(deja?.rouvre ?? -Infinity, e.gesteOffert.rouvre ?? -Infinity);
@@ -69,7 +72,7 @@ export function consignerLeGesteGratuit(c: Pick<Combatant, 'activeEffects'>, ref
 
 /** Pourquoi `c` ne peut pas jouer à la minute `now`, au Round `round` d'un combat, le geste de la source `id` ; `undefined` s'il
  *  le peut. MSRC 04 l.211 ; LDB 13 l.106 */
-export function refusDuGesteOffert(c: Pick<Combatant, 'activeEffects'>, id: string | undefined, now: number, round?: number): RaisonDuRefus | undefined {
+export function refusDuGesteOffert(c: Pick<Combatant, 'activeEffects' | 'traumas'>, id: string | undefined, now: number, round?: number): RaisonDuRefus | undefined {
   const porte = gestesDesEffets(c).find((r) => r.id === id);
   if (!porte) return { motif: 'effetSansGesteOffert' };
   if (porte.rouvre !== undefined && porte.rouvre > now) return { motif: 'gesteOffertFerme', rouvre: porte.rouvre };

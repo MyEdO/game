@@ -1121,5 +1121,45 @@
       "page": 96,
       "note": "RM 31 l.33"
     }
+  },
+  {
+    "id": "excroissances-de-chair",
+    "type": "traumas",
+    "label": "Excroissances de chair",
+    "cosmetic": true,
+    "needsSurgery": true,
+    "soinDeCritique": true,
+    "passiveKind": "intrinseque",
+    "ops": [
+      {
+        "op": "moveMod",
+        "mod": -1
+      },
+      {
+        "op": "charMod",
+        "characteristic": "sociabilite",
+        "mod": -20
+      }
+    ],
+    "maison": "Valeur maison : −1 en Mouvement et −20 en Sociabilité, que le livre ne chiffre pas ; la « magie encore plus dangereuse » est tout soin magique d’une Blessure critique (PDTC 27 l.234), #6255.",
+    "descRef": {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "ch": "27",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "fleau-de-la-chair",
+          "secOcc": 1,
+          "b0": 5,
+          "b1": 5,
+          "sum": "da663e925c0b9469"
+        }
+      ]
+    },
+    "source": {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "page": 38,
+      "note": "PDTC 27 l.234"
+    }
   }
 ]

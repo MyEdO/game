@@ -941,7 +941,7 @@ const lieuxDesChasses = (s: Jeu, id: IdDeCompagnie): IdDeLieu[] => chassesDe(s, 
 /** Les ids des objets que cherche la compagnie `id` : ceux que ses objectifs en cours lui demandent de détenir (Condition
  *  `hasItem`). PUR. MyEdO/game#7312 */
 const objetsCherches = (s: Jeu, id: IdDeCompagnie): string[] =>
-  objectifsEnCours(s, { compagnie: id }).flatMap(({ objectif: { quand } }) => (quand?.kind === 'hasItem' ? [quand.objet.id] : []));
+  objectifsEnCours(s, { compagnie: id }).flatMap(({ objectif: { quand } }) => (quand?.kind === 'hasItem' && quand.objet ? [quand.objet.id] : []));
 
 /** La conduite que dérive la Condition `quand` d'un objectif sans conduite d'auteur : `grief` détenu, `explorer` les lieux
  *  de la carte dont la prise lèse sa faction (`leseDuSite`) ; `position`, `defendre` son lieu, où elle marche et reste ;
@@ -956,7 +956,7 @@ function conduiteDuQuand(s: Jeu, id: IdDeCompagnie, quand: ConditionCondCtx | un
   }
   if (quand?.kind === 'grief' && quand.detenu) return { but: 'explorer', lieux: s.worldMap!.places.map((p) => p.id).filter((l) => leseDuSite(s, l) === quand.lese.id) };
   if (quand?.kind === 'position') return { but: 'defendre', lieux: [refDeLieuDe(quand.lieu).lieu] };
-  if (quand?.kind === 'hasItem') return { but: 'servir', lieux: [...lieuxDeLObjet(s, quand.objet.id)] };
+  if (quand?.kind === 'hasItem' && quand.objet) return { but: 'servir', lieux: [...lieuxDeLObjet(s, quand.objet.id)] };
   return undefined;
 }
 

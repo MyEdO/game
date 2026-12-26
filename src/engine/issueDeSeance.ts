@@ -2,14 +2,17 @@
  * Les issues de Test qu'un porteur peut décider, chacune une fois par séance (op passive `issueDeSeance`) ou sans compte (op
  * passive `reussiteDOffice`) : le Test visé, la source dont l'usage se compte (`usagesDeSeance`), et ce que la décision change
  * à un jet posé. L'issue se pose par la voie des jets forcés (`ForcedResolve.decidee`, verbe `deciderLIssue`).
- * LDB 10 l.1016-1020 ; CRB 021 l.514 ; HEPG 17 l.21 ; ADE3 16 l.19
+ * LDB 10 l.1016-1020 ; CRB 021 l.514 ; HEPG 17 l.21 ; ADE3 16 l.19 ; DSLF 024 l.27
  */
-import type { Combatant, ContexteDeTest } from './types';
+import type { Combatant } from './types';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { valeurSansTirage } from './formule';
 import type { CodexTarget } from './ruleRefs';
 import { contexteTenu, type IssueDecidee, type VerdictDuJet } from './tests';
+import { evalCondition } from './flowCore';
+import { contexteDuTesteur } from './skills';
+import type { EtatTestCtx } from './conditions';
 import { passifsPosesSur } from './suspension';
 import { passiveMods } from './trauma';
 import { usagesDeSeancePris } from './usagesDeSeance';
@@ -23,9 +26,8 @@ export interface SourceDUsage extends CodexTarget {
  *  (absent : celui que le Test exige, 0 sans exigence). */
 export type IssueOfferte = { issue: VerdictDuJet; dr?: number } & ({ de: SourceDUsage; avantLeJet: boolean } | { de: null; avantLeJet: false });
 
-/** Les issues que `c` peut décider pour un Test de cette menace, de ce contexte et de la Compétence `skill`, une par issue et
- *  par source : celles dont l'usage de la séance reste à prendre, puis la réussite sans compte. */
-export function issuesOffertes(c: Combatant, jet: { menace?: string; contexte?: ContexteDeTest; psych?: string; skill?: string }, cat: Catalogue = catalogueDuProcessus()): IssueOfferte[] {
+/** Les issues que `c` peut décider pour le Test `jet`, une par issue et par source : celles dont l'usage de la séance reste à prendre, puis la réussite sans compte. */
+export function issuesOffertes(c: Combatant, jet: Omit<EtatTestCtx, 'menace'> & { menace?: string }, cat: Catalogue = catalogueDuProcessus()): IssueOfferte[] {
   const deSeance = passiveMods(c, cat).flatMap(({ op, src, spec }): IssueOfferte[] => {
     if (op.op !== 'issueDeSeance' || !src) return [];
     if (op.contexte ? !contexteTenu(op.contexte, jet, cat) : jet.menace === undefined || spec !== jet.menace) return [];
@@ -34,7 +36,8 @@ export function issuesOffertes(c: Combatant, jet: { menace?: string; contexte?: 
     const dr = op.dr === undefined ? {} : { dr: valeurSansTirage(op.dr, c, cat) };
     return op.issues.map((issue) => ({ issue, de, avantLeJet: op.moment === 'avantLeJet', ...dr }));
   });
-  const dOffice = passifsPosesSur(c).some((op) => op.op === 'reussiteDOffice' && op.skills.some((id) => id === jet.skill));
+  const dOffice = passifsPosesSur(c).some((op) => op.op === 'reussiteDOffice' && (!op.skills || op.skills.some((id) => id === jet.skill))
+    && (!op.contre || op.contre.some((id) => id === jet.competenceAdverse)) && (!op.quand || evalCondition(op.quand, contexteDuTesteur(c, jet, cat), cat)));
   return dOffice ? [...deSeance, { issue: 'reussite', de: null, avantLeJet: false }] : deSeance;
 }
 

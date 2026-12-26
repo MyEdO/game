@@ -88,9 +88,10 @@ const auSite = (b: Banc, milieu: string): void => {
 const traits = (...ids: string[]) => ({ traits: ids.map((id) => ({ id })) }) as Partial<Combatant>;
 const effetsDe = (c: Combatant, id: string) => (c.activeEffects ?? []).filter((e) => e.sourceSpellId === id);
 
+/** Les DR du Test réussi `ctx`. */
 const drDe = (b: Banc, id: string, ctx: Record<string, unknown>): number => {
   const c = lu(b, id);
-  return [...drDesEffets(c, ctx as never, cat(b)), ...drPassifs(c, ctx as never, cat(b))].reduce((s, l) => s + (l.dr ?? 0), 0);
+  return [...drDesEffets(c, ctx as never, cat(b)), ...drPassifs(c, ctx as never, cat(b)), ...drPassifs(c, ctx as never, cat(b), undefined, true)].reduce((s, l) => s + (l.dr ?? 0), 0);
 };
 /** Ceux de `ids` que la Cible en zone de `id` atteint. */
 const atteints = (b: Banc, id: string, ids: string[]): string[] => {

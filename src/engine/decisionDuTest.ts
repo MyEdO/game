@@ -9,7 +9,8 @@ import { evalCondition, type ConditionCtx, type FlowTest } from './flowCore';
 import { groupMatch, groupesDe } from './groups';
 import { actorHasSkill } from './skills';
 import { hasTalent, testInterdit } from './magic';
-import { contexteDuJet, easeDifficulty } from './tests';
+import { contexteDuJet, easeDifficulty, type ContexteDuJet } from './tests';
+import { statutAuTest } from './social';
 import type { SujetDeLaLigneTests } from './talentsPossedes';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
 import type { JetDecidable, SujetDuJet } from '../data/schemas/grammaire/mecanique';
@@ -37,6 +38,8 @@ export interface ContexteDuTest {
   /** Celui qui jette, quand la voie le connaît avant la décision : ses Groupes décident `onlyGroups`/`exceptGroups`.
    *  Absent : les Groupes ne ferment pas le Test. */
   sujet?: Combatant;
+  /** Celui dont le Test s'oppose à celui du sujet (`FlowTest.opposed`). */
+  adversaire?: Combatant;
   /** Les membres dont un vivant allège un Test que le sujet ne subit pas (`easierIf`). Absent : le sujet seul. */
   groupe?: readonly Combatant[];
 }
@@ -54,7 +57,7 @@ export interface DecisionDuTest {
   declaree: Difficulty;
   allegePar?: CauseDAllegement;
   /** Ce que le jet teste (LDB 12 l.7), son contexte et sa menace. CRB 021 l.105, l.612 */
-  sujet: SujetDeLaLigneTests;
+  sujet: SujetDeLaLigneTests & Pick<ContexteDuJet, 'vsStatus' | 'competenceAdverse'>;
 }
 
 /** Ceux dont la possession allège : le sujet seul sur un Test subi (LDB 12 l.197), sinon le groupe vivant. */
@@ -89,10 +92,14 @@ function dosesResistees(ft: TestAResoudre, sujet: Combatant | undefined, cat: Ca
   return dosage && ft.menace === dosage.menace ? dosesALaTaille(ft.doses ?? 1, sujet?.size, dosage, cat) : 1;
 }
 
-/** Le contexte de qui s'oppose à un Test de `sujet`, selon ce que sollicite sa Compétence. VDM 04 l.426-428 */
-export const contexteDeQuiSOppose = ({ skill }: SujetDuJet, cat: Catalogue): { contexte?: 'influence' } => {
+/** Le contexte de qui s'oppose à un Test de `sujet`, selon ce que sollicite sa Compétence, et, quand `jeteur` jette ce Test
+ *  contre `opposant`, cette Compétence et son Statut à ce Test. VDM 04 l.426-428 ; DSLF 024 l.27 */
+export const contexteDeQuiSOppose = ({ skill }: SujetDuJet, cat: Catalogue, jeteur?: Combatant, opposant?: Combatant): { contexte?: 'influence' } & Pick<ContexteDuJet, 'vsStatus' | 'competenceAdverse'> => {
   const sollicite = entreeDe('skills', skill?.id, cat)?.sollicitation;
-  return sollicite === 'attrait' || sollicite === 'menace' ? { contexte: 'influence' } : {};
+  return {
+    ...(sollicite === 'attrait' || sollicite === 'menace' ? { contexte: 'influence' } : {}),
+    ...(skill && jeteur ? { competenceAdverse: skill.id, vsStatus: statutAuTest(jeteur, skill.id, cat, opposant && groupesDe(opposant, cat)) } : {}),
+  };
 };
 
 /** LDB 16 l.54 · LDB 12 l.166 · LDB 12 l.197 · LDB 23 l.197 · CRB 040 l.11 */
@@ -105,11 +112,12 @@ export function resoudreFlowTest(ft: TestAResoudre, ctx: ContexteDuTest): Decisi
   const dynamique = doses > 1 ? easeDifficulty(parLigne, 1 - doses) : parLigne;
   const allegePar = causeDAllegement(ft, ctx, cat);
   const volet = voletDuContexte(ft.contexte);
+  const adverse: ContexteDuJet = ft.opposed ? { contexte: 'oppose' as const, ...contexteDeQuiSOppose({ skill: ft.opposed.attackerSkill }, cat, ctx.adversaire, ctx.sujet) } : {};
   return {
     joue: doses >= 1 && !(ctx.sujet && volet && isWeatherWarded(ctx.sujet, volet, cat)) && (ft.gate == null || evalCondition(ft.gate, ctx.cc, cat)) && groupesOuvrent(ft, ctx.sujet, cat) && (!ctx.sujet || (peutLancerLeTest(ctx.sujet, ft) && !testInterdit(ctx.sujet, ft.skill, cat))),
     difficulty: allegePar ? easeDifficulty(dynamique, ft.easierIf?.steps ?? 1) : dynamique,
     declaree,
     ...(allegePar ? { allegePar } : {}),
-    sujet: { ...(ft.skill ? { skill: structuredClone(ft.skill) } : {}), ...(ft.characteristic ? { characteristic: ft.characteristic } : {}), ...contexteDuJet({ ...ft, contexte: ft.contexte ?? (ft.opposed && (contexteDeQuiSOppose({ skill: ft.opposed.attackerSkill }, cat).contexte ?? 'oppose')) }), ...(ft.psychGroups ? { psychGroups: ft.psychGroups } : {}) }, // #2097
+    sujet: { ...(ft.skill ? { skill: structuredClone(ft.skill) } : {}), ...(ft.characteristic ? { characteristic: ft.characteristic } : {}), ...contexteDuJet({ ...adverse, ...ft, contexte: ft.contexte ?? adverse.contexte }), ...(ft.psychGroups ? { psychGroups: ft.psychGroups } : {}) }, // #2097
   };
 }

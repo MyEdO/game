@@ -106,6 +106,8 @@ export const REPORT_DE_COMBATTANT = {
   attenteExposee: rencontre('Une rencontre interrompt la série d’attentes sous le même péril'), // CRB 037 l.55
   cadences: PERSISTE, actesReconnus: PERSISTE,
   blessuresDExposition: PERSISTE, // MSRC 04 l.213
+  soinJusqua: PERSISTE, // LDB 43 l.20
+  caracteristiquesPerdues: PERSISTE, // LRCC 23 l.303
   recuperationsEnAttente: PERSISTE, // CRB 038 l.13, Tests reportés (#253)
   etapeDeRepos: PERSISTE, // EDOC 08 l.176
   guerisonDuJour: PERSISTE, // MSRC 04 l.279, l.303

@@ -950,6 +950,11 @@ function jouerEffetsProgrammes(get: Get, set: SetFn, entrees: ScheduledEffect[])
   for (let i = 0; i < entrees.length; i++) {
     const s = entrees[i];
     if (s.cancelFlag && flags[s.cancelFlag]) continue;
+    if (soinRompu(get(), s)) {
+      const [feuille] = s.flow ? flowEffects(s.flow) : [];
+      get().ecrireAuJournal(entreeDeConsequencePerdue({ libelle: dataLabel((feuille?.type === 'ops' && feuille.label) || t('eff.titreDEvenement')) }, 'repos'));
+      continue;
+    }
     // Reconstitution DIFFÉRÉE (Gardien éternel) : ré-invoque la créature programmée à la mort, près de sa
     // position de chute et dans son camp (`applySummon`, MÊME résolveur que les invocations de sort). Le
     // `caster` est un instantané minimal du défunt — applySummon n'en lit que id/name/kind/pos.
@@ -984,7 +989,7 @@ function jouerEffetsProgrammes(get: Get, set: SetFn, entrees: ScheduledEffect[])
 export function scheduleDelayedOps(
   get: Get, set: SetFn, target: Combatant,
   op: Extract<import('../engine/ops').GameOp, { op: 'delayed' }>,
-  base: { now: number; label?: string; source?: EffectSource; catalogue?: Catalogue; drs?: DrsDuCtx },
+  base: { now: number; label?: string; source?: EffectSource; catalogue?: Catalogue; drs?: DrsDuCtx; lanceur?: string },
   cible: Pick<EffectOp, 'on' | 'heroId'> = { on: 'heros', heroId: target.id },
 ): void {
   const cat = base.catalogue ?? get().catalogue;
@@ -1000,8 +1005,21 @@ export function scheduleDelayedOps(
       ...(forMin > 0 ? { untilTime: executeAt + forMin } : {}),
     },
   };
-  set({ scheduledEffects: [...get().scheduledEffects, { executeAt, flow }] });
+  if (!op.interruptible) { set({ scheduledEffects: [...get().scheduledEffects, { executeAt, flow }] }); return; }
+  const entre = [...new Set([target.id, ...(base.lanceur ? [base.lanceur] : [])])];
+  const enCours = get().scheduledEffects.filter((e) => !soinRompu(get(), e));
+  for (const id of entre) {
+    const c = porteurParId(get(), id);
+    if (c) c.soinJusqua = Math.max(executeAt, c.soinJusqua ?? 0);
+  }
+  set({ scheduledEffects: [...enCours, { executeAt, flow, interruptible: { entre } }] });
 }
+
+/** L'un de ceux que l'entrée `e` tient au repos est parti, mort ou blessé depuis. LDB 43 l.20 */
+const soinRompu = (s: Jeu & CatalogueDeLaPartie, e: ScheduledEffect): boolean => !!e.interruptible?.entre.some((id) => {
+  const c = actorIn(s, id);
+  return !c || !!c.dead || (c.soinJusqua ?? 0) < e.executeAt;
+});
 
 /**
  * L'application a RENDU LA MAIN (#1508, #2689) : un dé est ouvert à la porte ou un geste joueur est ouvert, un
@@ -1334,7 +1352,7 @@ function programmerLesDifferees(get: Get, set: SetFn, cible: Combatant, ops: rea
   const posees = structuredClone(ops);
   if (ctx.des) poserLesDes(posees, ctx.des);
   for (const o of posees) {
-    if (o.op === 'delayed') scheduleDelayedOps(get, set, cible, o, { now: ctx.now ?? get().gameTime, label: ctx.label, source: ctx.source, catalogue: ctx.catalogue, drs: ctx });
+    if (o.op === 'delayed') scheduleDelayedOps(get, set, cible, o, { now: ctx.now ?? get().gameTime, label: ctx.label, source: ctx.source, catalogue: ctx.catalogue, drs: ctx, lanceur: ctx.caster?.id });
   }
 }
 
@@ -2387,6 +2405,10 @@ export function runFlow(get: Get, set: SetFn, flow: Flow, label: string = t('eff
   // Un `si` de tête se branche avant de lier : seules se tirent les valeurs de la branche tenue.
   let tenu = flow;
   while (tenu.kind === 'si') tenu = (evalCondition(tenu.condition, conditions(), get().catalogue) ? tenu.alors : tenu.sinon) ?? EMPTY_FLOW;
+  const peche = porteur?.commandementRompu ? undefined : effetDePeche(tenu);
+  const pecheur = peche && pecheurDuFlow(makeEffectEnv(get, set, issue, label, porteur), peche);
+  const eprouve = avantLePeche(tenu, pecheur, 'heros', !!get().battle, get().catalogue);
+  if (pecheur && eprouve !== tenu) return runFlow(get, set, eprouve, label, { heroId: pecheur.id, ...porteur, commandementRompu: true }, issue);
   const lie = lierLaSuite(get, set, { verbe: 'reprendreFlow', flow: structuredClone(tenu), label, ...suiteDuTest }); // #2097
   if (lie === MAIN_RENDUE) return MAIN_RENDUE;
   /** `heros` a-t-il la Compétence d'une voie du Test, ou en est-il une sans Compétence ? LDB 09 l.30 ; CRB 020 l.17 */
@@ -2508,13 +2530,38 @@ export function offreAuDecideur(ouvertes: readonly OptionOuverte[], decideur: Co
   return { options, optionsDuChoix, defaultChoice: (options.find((o) => !o.refus) ?? options[options.length - 1]).key };
 }
 
-/** `branche`, que prend `decideur` : quand elle lui vaut d'emblée un Péché, au prix du Test que lui demande
- *  `testAvantLePeche`, dont l'échec la laisse injouée ; `surUnAutre` : la branche vise une autre cible que lui. LDB 41 l.76 ; CRB 066 l.77 */
-function avantLePeche(branche: Flow, decideur: Combatant | undefined, surUnAutre: boolean, cat: Catalogue): Flow {
-  const peche = flowEffects(branche).some((e) => e.type === 'giveSin' || (e.type === 'ops' && e.ops.some((o) => o.op === 'sinMod' && o.amount > 0)));
-  const garde = decideur && peche ? opsDuPorteur(decideur, 'testAvantLePeche', cat)[0] : undefined;
-  return garde ? testFlow({ ...garde.test, noSupport: true, ...(surUnAutre ? { jeteur: 'auteur' as const } : {}), label: t('step.testAvantLePeche') }, branche, EMPTY_FLOW) : branche;
+/** Le premier Effet de `flow` qui vaut un Péché, hors des options d'un choix, dont chacune est son propre acte. */
+function effetDePeche(flow: Flow): Extract<Effect, { type: 'giveSin' | 'ops' }> | undefined {
+  let trouve: Extract<Effect, { type: 'giveSin' | 'ops' }> | undefined;
+  walkFlow<Effect>(flow, (n) => {
+    if (n.kind === 'choix') return 'ignorer';
+    if (n.kind !== 'effet' || !(n.effet.type === 'giveSin' || (n.effet.type === 'ops' && n.effet.ops.some((o) => o.op === 'sinMod' && o.amount > 0)))) return undefined;
+    trouve = n.effet;
+    return 'stop';
+  });
+  return trouve;
 }
+
+/** Ce que laisse à son porteur le Test raté de `garde` : sous `actionPerdue`, plus d'Action de ce Round de combat. LDB 41 l.76 */
+export const opsDeLaHonte = ({ actionPerdue }: Extract<GameOp, { op: 'testAvantLePeche' }>, enCombat: boolean): GameOp[] =>
+  (actionPerdue && enCombat ? [{ op: 'effetDurable', effet: 'couvert-de-honte', durationRounds: 1, passive: [{ op: 'restriction', gating: { action: 'none' } }] }] : []);
+
+/** `acte`, que fait `auteur` : quand il lui vaut un Péché, au prix du Test que lui demande `testAvantLePeche`, dont l'échec le
+ *  laisse injoué ; `lui` : ce que l'auteur est au Flow, son lanceur quand l'acte vise une autre cible. LDB 41 l.76 ; CRB 066 l.77 */
+export function avantLePeche(acte: Flow, auteur: Combatant | undefined, lui: 'heros' | 'target' | 'caster', enCombat: boolean, cat: Catalogue): Flow {
+  const garde = auteur && opsDuPorteur(auteur, 'testAvantLePeche', cat)[0];
+  if (!garde || !effetDePeche(acte)) return acte;
+  const honte = opsDeLaHonte(garde, enCombat);
+  return testFlow({ ...garde.test, noSupport: true, ...(lui === 'caster' ? { jeteur: 'auteur' as const } : {}), label: t('step.testAvantLePeche') }, acte,
+    honte.length ? { kind: 'effet', effet: { type: 'ops', on: lui, ops: honte } } : EMPTY_FLOW);
+}
+
+/** L'index du premier de `heros` qui sait Prier, que vise un Péché sans coupable nommé. LDB 40 l.25 */
+const premierPriant = (heros: readonly Combatant[]): number => Math.max(0, heros.findIndex((h) => h.skills.some((sk) => sk.id === 'priere' && sk.advances >= 1)));
+
+/** Celui des héros du Flow que son acte `effet` fait pécher (`giveSin`, op `sinMod`) et qui en est l'auteur. */
+const pecheurDuFlow = (env: EffectEnv, effet: NonNullable<ReturnType<typeof effetDePeche>>): Combatant | undefined =>
+  (effet.type === 'giveSin' ? env.hero(effet.heroId, premierPriant) : env.targets(effet.on === 'groupe' ? 'groupe' : 'heros', effet.heroId)[0]);
 
 /** Ce que joue une étape de choix de Flow : l'effet de l'option prise (`optionPrise`), `undefined` sans clé connue. Un choix
  *  dû (`choixDu`) dont cette option ne se paie plus (`refusDeLaBranche`, jugé sur `decideur` au moment de jouer) se repose
@@ -2528,8 +2575,7 @@ export function brancheDeLEtape(step: Pick<BuiltCascadeStep, 'id' | 'chosen' | '
     options: offertes.map(({ id, flow }) => ({ id, label: garanti(step.options?.find((o) => o.key === id), id, 'option offerte').label, ...(flow ? { flow } : {}) })),
   };
   const seRepose = decideur && choixDu(offertes) && refusDeLaBranche(prise.flow, decideur, cat) && !refusDeLaBranche(noeud, decideur, cat);
-  const visee = step.meta?.choiceTargetId;
-  return seRepose ? noeud : avantLePeche(prise.flow ?? EMPTY_FLOW, decideur, visee !== undefined && visee !== decideur?.id, cat);
+  return seRepose ? noeud : prise.flow ?? EMPTY_FLOW;
 }
 
 /**
@@ -2633,7 +2679,7 @@ export function voieDuHeros(s: Jeu, heros: Combatant, voies: readonly VoieDeFlux
 /** Le Test que lit la ligne de son jeteur : son sujet `sujet`, et ce que le nœud `test` dit de sa situation (sens, modificateurs,
  *  groupes, Statut, monde), face à `autrePartie`. LDB 12 l.137 */
 const testEnSituation = (test: FlowTest, sujet: ReturnType<typeof resoudreFlowTest>['sujet'], { monde }: ConditionCtx, autrePartie: string | undefined) => ({
-  ...sujet, sense: test.sense, modificateurs: test.modificateurs, vsGroups: test.vsGroups, vsStatus: test.vsStatus, etat: test.etat, monde, autrePartie,
+  ...sujet, sense: test.sense, modificateurs: test.modificateurs, vsGroups: test.vsGroups, vsStatus: test.vsStatus ?? sujet.vsStatus, etat: test.etat, monde, autrePartie,
 });
 
 /** Ouvre le Test que fait l'interlocuteur du dialogue (`FlowTest.interlocuteur`), à sa fiche de scène : une rangée de
@@ -2698,7 +2744,7 @@ function ouvrirLeTestOppose(get: Get, set: SetFn, node: Extract<Flow, { kind: 't
   const skillLabel = testSkillLabel(node.test, cat) ?? label;
   const etape = monoStep({
     id: idDansLaSequence(get, 'testOppose', 'test'), kind: 'testOppose', icon: 'navigation/des', rollLabel: skillLabel,
-    actor: hero, ligne: { test: testEnSituation(node.test, decision.sujet, siennes, rival.id), whenHolds, temps: tempsSubiPar(get(), hero.id), ...incomingTestLines(rival, decision.sujet, get().scene?.environment, cat) }, label: dataLabel(node.test.label, skillLabel), difficulty: decision.difficulty, stake: node.test.stake,
+    actor: hero, ligne: { test: testEnSituation(node.test, { ...contexteDeQuiSOppose({ skill: opp.attackerSkill }, cat, rival, hero), ...decision.sujet }, siennes, rival.id), whenHolds, temps: tempsSubiPar(get(), hero.id), ...incomingTestLines(rival, decision.sujet, get().scene?.environment, cat) }, label: dataLabel(node.test.label, skillLabel), difficulty: decision.difficulty, stake: node.test.stake,
     ...(porteur?.activiteDuTest ? { cadreDuTest: { activite: porteur.activiteDuTest } } : {}),
     meta: {
       ...metaDeBranche(node, label, porteur),
@@ -3924,10 +3970,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
       // l'op `sinMod` (COUTURE UNIQUE du Péché, partagée avec les issues d'Activité ACE).
       // Cible : héros désigné, sinon le premier sachant Prier (le Péché vise un Bienheureux).
       const amount = Math.max(1, e.amount ?? 1);
-      const cible = env.hero(e.heroId, (heros) => {
-        const i = heros.findIndex((h) => h.skills.some((sk) => sk.id === 'priere' && sk.advances >= 1));
-        return i >= 0 ? i : 0;
-      });
+      const cible = env.hero(e.heroId, premierPriant);
       if (!cible) return;
       const apres = { ...cible };
       const lines = applyOps(apres, [{ op: 'sinMod', amount }], { idNeuf: env.get().forgerUnId, auteurId: null, now: env.get().gameTime });

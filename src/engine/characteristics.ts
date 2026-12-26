@@ -45,6 +45,18 @@ export function caracDeProfil(
   return c.characteristics[key] + (traitCharMods(c.liveTraits, cat)[key] ?? 0) + (apportsDesTalents(c.talents ?? [], cat).caracteristiques[key] ?? 0);
 }
 
+/** `rendu` points de `key` revenus à `c` se retirent de ce que ses pertes ont encore à regagner. Mute `c`. LRCC 23 l.303 */
+export function solderLesPertes(c: Combatant, key: CharKey, rendu: number): void {
+  let solde = rendu;
+  const restantes = (c.caracteristiquesPerdues ?? []).flatMap((perte) => {
+    const pris = perte.characteristic === key ? Math.min(perte.reste, Math.max(0, solde)) : 0;
+    solde -= pris;
+    return perte.reste > pris ? [{ ...perte, reste: perte.reste - pris }] : [];
+  });
+  if (restantes.length) c.caracteristiquesPerdues = restantes;
+  else delete c.caracteristiquesPerdues;
+}
+
 /** La Caractéristique initiale de `c` : celle de son profil (`caracDeProfil`), ses Augmentations (`charAdvances`) ôtées.
  *  LDB 10 l.36 ; CRB 021 l.584 */
 export function caracInitiale(c: Combatant, key: CharKey, cat: Catalogue = catalogueDuProcessus()): number {
