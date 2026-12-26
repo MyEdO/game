@@ -28,7 +28,7 @@ type Etat = ReturnType<PartieDeLHote['partie']['etat']>;
 /** La hauteur de vue des maquettes, la largeur en deçà de laquelle un écran étroit recule la vue, et l'échelle du plateau à
  *  cette hauteur : à l'ouverture, au plus loin, au plus près. */
 const VUE = { hauteur: 1080, largeur: 720, ouverture: 2.1, loin: 0.9, pres: 3.4 };
-/** Le corps du texte de la scène, en cotes : ce qui en rend l'unité (`--u` de `grandeScene.css`). */
+/** Le corps du texte de la scène, en cotes : ce qui en rend l'unité (`--u` de `piecesDeScene.css`). */
 const CORPS = 21;
 /** Le rapport d'un cran de molette. */
 const CRAN = 1.18;
@@ -54,7 +54,7 @@ const TOUT_PRES = 2;
 /** Ce qu'un nom gêné monte au plus pour se dégager, et l'air gardé autour de lui, en cotes. */
 const NOM = { monte: 76, air: 4 };
 /** Ce qui se lit de l'histoire, du groupe et du lieu, par-dessus la scène. */
-const DEVANT_LA_SCENE = '.gs-but, .gs-pourquoi, .gs-aller, .gs-outils, .gs-equipe, .gs-lieu, .gs-nouvelles';
+const DEVANT_LA_SCENE = '.gs-but, .gs-pourquoi, .gs-appel, .gs-outils, .gs-equipe, .gs-lieu, .gs-nouvelles';
 
 /** Un rectangle de l'écran. */
 interface Cadre { x: number; y: number; l: number; h: number }
@@ -309,7 +309,7 @@ export function monterLEcranDeScene(racine: HTMLElement, dessins: DessinsDeLHote
     const touche = e.key === 'Enter' ? 'Entrée' : e.key === 'Escape' ? 'Échap' : e.key.toUpperCase();
     // Le bouton qui tient le focus répond lui-même à Entrée, hors le début déjà choisi.
     if (touche === 'Entrée' && pose.contains(document.activeElement) && document.activeElement!.getAttribute('aria-pressed') !== 'true') return;
-    const reponses = pose.querySelectorAll<HTMLElement>('.gs-reponse');
+    const reponses = pose.querySelectorAll<HTMLElement>('[data-reponse]');
     const bouton = [...pose.querySelectorAll<HTMLElement>('[data-touche]')].find((b) => b.dataset.touche === touche)
       ?? (touche === 'Entrée' && reponses.length === 1 ? reponses[0] : undefined)
       ?? (touche === 'Échap' ? document.querySelector<HTMLElement>('.en-scene .retour') : null);

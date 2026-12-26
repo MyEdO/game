@@ -204,12 +204,12 @@ it('la page du groupe se pose devant la scène assombrie : ses membres debout, c
   });
   const page = { membres: [membre('h1', 'Ada'), membre('h2', 'Bruno')], choisi: 'h2', route: false, bagages: ['3 jours de vivres'], outils: [], gestes: [], refus: null };
   ecran.enFond({ compagnie: page });
-  expect([racine.querySelector('.gs-role'), ...[...racine.querySelectorAll('.gs-affaires')].map((p) => p.textContent)], 'hors du départ, ce que l’on porte et rien d’autre').toEqual([null, 'Dague', 'Rien']);
+  expect([racine.querySelector('.gs-ligne'), ...[...racine.querySelectorAll('.gs-corps > p')].map((p) => p.textContent)], 'hors du départ, ce que l’on porte et rien d’autre').toEqual([null, 'Dague', 'Rien']);
   ecran.enFond({ compagnie: { ...page, route: true } });
   expect(racine.classList.contains('en-fond')).toBe(true);
   expect([...racine.querySelectorAll<HTMLElement>('.gs-compagnon')].map((el) => [el.dataset.membreEnScene, el.getAttribute('aria-pressed')])).toEqual([['h1', 'false'], ['h2', 'true']]);
-  expect(racine.querySelector('.gs-tenu')!.textContent).toBe('Guet de BrunoVoir venir');
-  expect([...racine.querySelectorAll<HTMLDetailsElement>('.gs-famille')].map((f) => [f.open, f.querySelector('p')?.textContent ?? null, [...f.querySelectorAll('.gs-role')].map((r) => r.textContent)]), 'les rôles par famille, l’effet qu’ils partagent écrit une fois, le refus en clair').toEqual([
+  expect(racine.querySelector('div.gs-ligne.tenu')!.textContent).toBe('Guet de BrunoVoir venir');
+  expect([...racine.querySelectorAll<HTMLDetailsElement>('.gs-famille')].map((f) => [f.open, f.querySelector('p')?.textContent ?? null, [...f.querySelectorAll('.gs-ligne')].map((r) => r.textContent)]), 'les rôles par famille, l’effet qu’ils partagent écrit une fois, le refus en clair').toEqual([
     [true, null, ['Guet de BrunoVoir venir']], [false, null, ['PisterAucun gibier ici']], [false, 'Progresser', ['Nage', 'Chant']],
   ]);
   ecran.enFond({ heros: null });

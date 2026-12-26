@@ -190,7 +190,7 @@ describe('la page de Malepierre jouée au clic (MyEdO/game#5215)', () => {
   it('à Essen, la bande aborde Hedda, engage une recrue, choisit son quartier sur la carte et finit la semaine dans la scène du quartier (MyEdO/game#7875)', () => {
     const p = enVille();
     const orateur = () => p.$(`${EN_SCENE} .gs-conversation h2`)?.textContent;
-    const reponse = (id: string) => `${EN_SCENE} .gs-reponse[data-reponse^="${id}"]:not([aria-disabled])`;
+    const reponse = (id: string) => `${EN_SCENE} .gs-conversation [data-reponse^="${id}"]:not([aria-disabled])`;
     expect([lieuEnScene(p), p.$('.lieu-ouvert'), p.$(`${EN_SCENE} .gs-ambition`)?.textContent]).toEqual(['Essen', null, 'Faire fortune dans les ruines']);
     const depart = p.gardee()!.partyPos;
     p.clic('.gs-nom[data-id="hedda"]');

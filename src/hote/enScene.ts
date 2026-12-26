@@ -61,6 +61,7 @@ import {
   type Jeu,
   type MarcheurEnVue,
   type Pt,
+  type RangDuMembre,
   type TestAnnonce,
 } from '../noyau/index';
 import { nomEtNombre, pluriel, t } from '../i18n';
@@ -110,8 +111,8 @@ export interface EnScene {
   chapitre: { id: string; faites: string[] } | null;
   /** L'objectif que l'on suit (`objectifEnTete`), son récit, et ce qui y mène : le départ vers son lieu, ou, sur place, qui aborder ; `null` : nulle part. */
   but: { titre: string; texte: string; ou: string | null; depart: DepartEnScene | null; aborder: { geste: string; jeu: JeuDeLHote } | null } | null;
-  /** Les membres du groupe, leurs Blessures restantes sur leur total, leurs États. */
-  equipe: { id: string; nom: string; vie: [courant: number, max: number]; etats: string[] }[];
+  /** Les membres du groupe, leurs Blessures restantes sur leur total, leurs États, leur rang dans la bande (`rangsDeLaBande`). */
+  equipe: { id: string; nom: string; vie: [courant: number, max: number]; etats: string[]; rang?: RangDuMembre }[];
   porteurs: PorteurEnScene[];
   /** Les sorties de la scène, à leur case (`sortiesDeLaScene`), chacune avec le départ qu'elle joue. */
   sorties: SortieEnScene[];
@@ -399,11 +400,11 @@ function siteEnScene(s: Partie, cat: Catalogue): EnScene['conversation'] {
   };
 }
 
-/** Le héros `h` au pied de l'écran : ses Blessures et ses États. */
-const membreEnScene = (h: Combatant): EnScene['equipe'][number] => ({ id: h.id, nom: h.label, vie: [h.wounds.current, h.wounds.max], etats: h.conditions.map((e) => (e.value > 1 ? `${conditionLabel(e.id)} ×${e.value}` : conditionLabel(e.id))) });
+/** Le héros `h` au pied de l'écran : ses Blessures, ses États et son rang. */
+const membreEnScene = (h: Combatant, rangs: ReturnType<typeof rangsDeLaBande>): EnScene['equipe'][number] => ({ rang: rangs(h.id), id: h.id, nom: h.label, vie: [h.wounds.current, h.wounds.max], etats: h.conditions.map((e) => (e.value > 1 ? `${conditionLabel(e.id)} ×${e.value}` : conditionLabel(e.id))) });
 
 /** Un membre du groupe en route : ce qu'il est, ce qu'il a sur lui (`porte`) et dans son sac, et les rôles de marche qui s'offrent à lui (`marcheursEnVue`), chacun sous sa `famille`, ce qu'il rapporte en `effet`. */
-export interface MarcheurEnScene { id: string; nom: string; qui: string | null; vie: [courant: number, max: number]; etats: string[]; porte: string[]; sac: string[]; roles: { id: string; libelle: string; famille: MarcheurEnVue['roles'][number]['famille']; effet: string | null; competence: string | null; tenu: boolean; refus: string | null; jeu: JeuDeLHote }[] }
+export interface MarcheurEnScene { id: string; nom: string; qui: string | null; vie: [courant: number, max: number]; etats: string[]; rang?: RangDuMembre; porte: string[]; sac: string[]; roles: { id: string; libelle: string; famille: MarcheurEnVue['roles'][number]['famille']; effet: string | null; competence: string | null; tenu: boolean; refus: string | null; jeu: JeuDeLHote }[] }
 
 /** Le groupe et ce qu'il emporte : ses membres libres, sa bourse, les jours que tiennent ses vivres (`vivresDuGroupe`), et la place qu'il lui reste. */
 export function groupeEnScene(s: Partie): { membres: MarcheurEnScene[]; bourse: string; vivres: number | null; places: string } {
@@ -414,7 +415,7 @@ export function groupeEnScene(s: Partie): { membres: MarcheurEnScene[]; bourse: 
   const libres = Math.max(0, s.tailleDuGroupe - s.party.length);
   return {
     membres: membres.map((h) => ({
-      ...membreEnScene(h), qui: [careerLabelFor(h), rangs(h.id) && t(`ecran.bande.${rangs(h.id)!}`)].filter(Boolean).join(' · ') || null,
+      ...membreEnScene(h, rangs), qui: [careerLabelFor(h), rangs(h.id) && t(`ecran.bande.${rangs(h.id)!}`)].filter(Boolean).join(' · ') || null,
       porte: (h.items ?? []).filter((x) => x.equipped).map((x) => itemLabel(x, cat)), sac: (h.items ?? []).filter((x) => !x.equipped).map((x) => itemLabel(x, cat)),
       roles: (marcheurs.get(h.id)?.roles ?? []).map(({ id, libelle, famille, effet, competence, tenu, refus, geste }) => ({ id, libelle, famille, effet, competence, tenu, refus: humanizeRefus(refus, cat), jeu: { type: geste.verbe, args: geste.args } })),
     })),
@@ -440,6 +441,7 @@ export function enScene(s: Partie, aborde: string | null = null): EnScene | null
   const pile = [...objectifsDeLaPartie(s.objectives), ...s.objectives.filter((o) => o.porteur && 'heros' in o.porteur && o.porteur.heros === meneur?.id)];
   const but = objectifEnTete(pile.filter((o) => !etapes.has(o.id)));
   const libres = effectifDeLaCompagnie(s, s.compagnieDuGroupe);
+  const rangs = rangsDeLaBande(s, s.compagnieDuGroupe);
   const geole = libres.some((h) => !h.dead) ? undefined : detenusDuGroupe(s).find((d) => !d.heros.dead);
   const vers = but?.vers?.qui !== undefined && but.vers.lieu.id === ici?.id ? versLaPersonne(s, but.vers.qui) : null;
   const porteurs = geole ? [] : porteursEnVue(s).flatMap(({ id, genre, nom, pos }): PorteurEnScene[] => (nom === undefined ? [] : [{
@@ -471,7 +473,7 @@ export function enScene(s: Partie, aborde: string | null = null): EnScene | null
       aborder: cle ? { geste: t(cle.personne ? 'ecran.enScene.parler' : 'ecran.enScene.approcher', { nom: cle.nom }), jeu: cle.jeu }
         : entree && !entree.refus && but.vers?.lieu.id === ici?.id ? { geste: entree.nom, jeu: { type: entree.geste.verbe, args: entree.geste.args } } : null,
     } : null,
-    equipe: (geole ? detenusDuGroupe(s).map((d) => d.heros) : libres).map(membreEnScene),
+    equipe: (geole ? detenusDuGroupe(s).map((d) => d.heros) : libres).map((h) => membreEnScene(h, rangs)),
     porteurs: [...porteurs, ...passage],
     sorties: geole || s.site ? [] : sortiesEnScene(s),
     conversation: suspendue ? abordeEnScene(s, aborde, cat) : !conversation ? siteEnScene(s, cat) : { orateur: conversation.orateur && { ...conversation.orateur, visage: !!s.scene?.entities.every((e) => e.id !== conversation.orateur!.id || e.kind === 'personnage') }, replique: conversation.replique ?? '', reponses: conversation.reponses.filter((r) => r.refus?.motif !== 'sansIntrigue').map((r) => reponseEnScene(s, r, cat)) },

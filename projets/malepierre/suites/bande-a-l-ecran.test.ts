@@ -73,7 +73,10 @@ describe('les décisions de la bande à l’écran (MyEdO/game#7875)', () => {
     p.clic(`${EN_SCENE} [data-ouvrir="compagnie"]`);
     const dits = p.tous('.gs-compagnon').map((b) => ['Chef', 'Lieutenant'].filter((x) => [...b.querySelectorAll('span')].some((e) => e.textContent!.split(' · ').includes(x))));
     expect(dits.slice(0, 3)).toEqual([['Chef'], ['Lieutenant'], ['Lieutenant']]);
+    const insignes = (ou: string) => p.tous(`${EN_SCENE} ${ou}`).slice(0, 3).map((e) => e.querySelector('.gs-insigne')?.classList[1]);
+    expect(insignes('.gs-compagnon'), 'debout, chacun à son insigne').toEqual(['chef', 'lieutenant', 'lieutenant']);
     p.clic(`${EN_SCENE} [data-geste="scene"]`);
+    expect(insignes('.gs-membre'), 'au pied de la scène aussi').toEqual(['chef', 'lieutenant', 'lieutenant']);
     rangDe(second);
     p.clic('.joueur-de-campagne [data-id="lieutenant"]');
     fermer();

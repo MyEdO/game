@@ -176,7 +176,7 @@ describe('la bataille entre joueurs, chacun à son écran (MyEdO/game#6358)', ()
     expect(second.table()).toContain(t('ecran.table.ensuite.vous'));
     // Il fouille puis quitte le site gagné, qui retient ses ordres.
     for (let n = 0; n < 30 && !saSemaine(second); n++) {
-      if (premier.tous('.gs-reponse[data-jeu*="quitterLeSite"]').length || !saSemaine(premier)) await premier.pas();
+      if (premier.tous('.gs-conversation [data-jeu*="quitterLeSite"]').length || !saSemaine(premier)) await premier.pas();
       else await premier.ordonner();
       await livrer(500);
     }

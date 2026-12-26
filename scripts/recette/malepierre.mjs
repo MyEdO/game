@@ -57,7 +57,7 @@ const SUITE = [`${JOUEUR} .vue [data-jeu*='"attaquer"']:not(.armee):visible`, `$
 
 /** La visite d'un site gagné, et ses gestes dans l'ordre : partir, fouiller, quitter, entrer. */
 const AU_LIEU = `${SCENE} .gs-lieu:has([data-touche="A"])`
-const AU_SITE = ['fouillerLeSite', 'quitterLeSite'].map((v) => `${SCENE} .gs-reponse[data-jeu*="${v}"]`)
+const AU_SITE = ['fouillerLeSite', 'quitterLeSite'].map((v) => `${SCENE} .gs-conversation [data-jeu*="${v}"]`)
 const VISITE = [AU_LIEU, ...AU_SITE].map((s) => `${s}:visible`).join(', ')
 const GESTES_DE_LA_VISITE = [`${AU_LIEU} [data-repartir]`, ...AU_SITE, `${AU_LIEU} [data-offre="site"]`,
   `${JOUEUR} .vue [data-jeu*="fenetreFermer"]:enabled`]
