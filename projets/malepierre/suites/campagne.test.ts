@@ -220,8 +220,9 @@ describe('la campagne de Mordheim (MyEdO/game#5215)', () => {
     const px = () => bandes.map((id) => new Map(o.partie.etat().compagnies.find((c) => c.id === id)!.reserve.map(({ heros }) => [heros.id, heros])));
     const avant = px();
     jouerLaPremiereRencontre(o, JEU, camps, { choisir: choisirSansJoueur }, []);
-    const gains = px().map((membres, i) => [...membres.values()].map((h) => [h.dead ?? false, (h.xp ?? 0) - (avant[i].get(h.id)!.xp ?? 0)]));
-    const dus = (vivant: number) => gains.map((bande) => bande.map(([mort]) => [mort, mort ? 0 : vivant]));
+    const gains = px().map((membres, i) => [...membres.values()].map((h) => [h.dead ?? false, (h.xp ?? 0) - (avant[i].get(h.id)!.xp ?? 0), h.patron !== undefined] as const));
+    const dus = (vivant: number) => gains.map((bande) => bande.map(([mort, , hommeDeMain]) => [mort, mort ? 0 : hommeDeMain ? Math.floor(vivant / 2) : vivant, hommeDeMain]));
+    expect(gains[1].some(([mort, , hommeDeMain]) => !mort && hommeDeMain), 'prémisse : un Homme de main vivant, à demi-PX (LDB 75 l.11 ; CRB 101 l.17)').toBe(true);
     expect(gains.map((bande) => bande.some(([mort]) => mort)), 'prémisse : un mort de chaque côté').toEqual([true, true]);
     expect(gains[0], 'le vainqueur, ses morts impayés').toEqual(dus(50 + 15 + 50)[0]);
     expect(gains[1], 'le vaincu, ses morts impayés').toEqual(dus(50)[1]);

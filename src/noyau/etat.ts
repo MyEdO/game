@@ -896,6 +896,9 @@ export interface Compagnie {
   /** Absent : rien vu, et toujours sans `ReglageDuTour.vue`. Ce que la compagnie se rappelle de chaque autre, par id, la dernière
    *  fois qu'elle l'a vue ; seul écrivain, `bandesVuesNotees` (`noyau/vueDesBandes.ts`). MyEdO/game#7875 */
   readonly aVu?: Readonly<Record<IdDeCompagnie, BandeVue>>;
+  /** Absent : aucun lieutenant, et toujours sans `ReglageDuTour.lieutenants`. Les ids de ses lieutenants, dans l'ordre où elle les a
+   *  nommés, celui où ils succèdent à son chef (`noyau/lieutenants.ts`). MyEdO/game#7875 */
+  readonly lieutenants?: readonly string[];
 }
 
 /** Une compagnie telle qu'une autre l'a vue : son lieu, la minute, et ses hommes debout alors. MyEdO/game#7875 */

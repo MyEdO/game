@@ -193,6 +193,13 @@ describe('le plan automatique', () => {
     expect(lui(banc)).toMatchObject({ careerLevel: rang + 1, xp: 0 });
   });
 
+  it('s’arrête au passage qui prend une Activité, hors de toute Période intermédiaire ; ses PX restent (CRB 048 l.43-45)', () => {
+    const banc = bancDe(sansRien(etude, 1, { progression: '5e' }));
+    banc.actions.suivreLePlanDuHeros('h');
+    const h = lui(banc);
+    expect([h.careerLevel, niveauAcheve(h, etude, 1, CAT), h.xp! > 0, h.xp! < 100_000]).toEqual([1, true, true, true]);
+  });
+
   it('passe au rang suivant par le niveau d’origine', () => {
     const banc = bancDe(heros(NAIN, etude, 1, 0, { xp: 100_000 }));
     banc.actions.suivreLePlanDuHeros('h');

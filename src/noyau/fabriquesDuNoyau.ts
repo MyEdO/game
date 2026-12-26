@@ -61,6 +61,8 @@ import {
   type ModeDeMarche,
 } from './merchantFlow';
 import { creerActionsDuPlan } from './delegationDuPlan';
+import { creerActionsDesLieutenants } from './lieutenantsFlow';
+import { creerActionsDeLaProgression } from './progressionDOffice';
 import { creerActionsDeReparation } from './reparationFlow';
 import { creerActionsDuMecanisme } from './usureDArmure';
 import { creerActionsDeTaverne, sortiesDeLaTaverne, type TavernOpponent } from './tavernFlow';
@@ -1260,6 +1262,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'pirates'
   | 'pire'
   | 'pires'
+  | 'pistage'
   | 'pister'
   | 'pitance'
   | 'pivot'
@@ -1920,6 +1923,8 @@ export function creerActionsDuNoyau(get: Get<JeuDuNoyau>, set: SetDesClesReserve
     ...creerActionsDuMarchand(get, set),
     ...creerActionsDeLObjetPrevu(get, set),
     ...creerActionsDuPlan(get, set),
+    ...creerActionsDesLieutenants(get, set),
+    ...creerActionsDeLaProgression(get, set),
     ...creerActionsDeReparation(get, set),
     ...creerActionsDuMecanisme(get, set),
     ...creerActionsDeTaverne(get, set),

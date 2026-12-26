@@ -157,7 +157,9 @@ describe('la fondation d’une bande (MyEdO/game#5215)', () => {
     expect(membres.length + partis).toBeLessThan(max);
     const refusees = joueur.fondation()['fondation.recrues'].map((e) => (e.elements.find((x) => x.type === 'bouton') as Bouton).refus);
     expect(refusees.every((r) => r?.startsWith('Pas assez d’argent')), 'chaque recrue restante dit ce qui lui manque').toBe(true);
-    expect(new Set(membres.slice(1).map((h) => h.patron)), 'chacun lié au chef').toEqual(new Set([membres[0]!.id]));
+    const { lieutenants } = compagnieParId(etat(), etat().compagnieDuGroupe)!;
+    expect(lieutenants, 'ses deux premières recrues, lieutenants à la fondation').toEqual(membres.slice(1, 3).map((h) => h.id));
+    expect(new Set(membres.slice(1).map((h) => h.patron ?? (lieutenants!.includes(h.id) ? 'lieutenant' : undefined))), 'chaque autre lié au chef').toEqual(new Set(membres.length > 3 ? ['lieutenant', membres[0]!.id] : ['lieutenant']));
     const [titre] = zonesDeLaPartie(etat(), null, [])['groupe.titre'];
     expect(titre!.elements.find((e) => e.id === 'places')).toMatchObject({ courant: membres.length, max });
     expect(joueur.refusDuDepart()).toBeNull();
@@ -187,8 +189,8 @@ describe('la fondation d’une bande (MyEdO/game#5215)', () => {
     jouer({ type: NOM_DE_VERBE.renvoyerLeHeros, args: [premier!.id] });
     expect([etat().party, prets(joueur).length]).toEqual([[], 3]);
     chef();
-    jouer(candidatsOfferts(etat()).find((c) => c.refus === null)!.engagement);
-    const [second, recrue] = etat().party;
+    for (let i = 0; i < 3; i++) jouer(candidatsOfferts(etat()).find((c) => c.refus === null)!.engagement);
+    const [second, , , recrue] = etat().party;
     expect([second!.patron, recrue!.patron, !!recrue!.gages]).toEqual([undefined, second!.id, true]);
   });
 });

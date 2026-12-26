@@ -24,7 +24,16 @@ import { aurasDuCombat, objetsPoses } from './monde/auras';
 import { passifsDesPassages } from './monde/passages';
 import { passifsDuSeulPorteur } from './tenebres';
 import { passifsDeLAlea } from './aleaDeBataille';
-import { avecLaCompagnie, herosPlaces, hommesDeMainDe, membresDeLaCompagnieDuGroupe, placeDuHeros, possessionLaOuEstLeGroupe } from './compagnies';
+import {
+  avecLaCompagnie,
+  effectifDeLaCompagnie,
+  herosPlaces,
+  hommesDeMainDe,
+  membresDeLaCompagnieDuGroupe,
+  placeDuHeros,
+  possessionLaOuEstLeGroupe,
+} from './compagnies';
+import { lieutenantsDe } from './lieutenants';
 import { groupesDe, groupMatch } from '../engine/groups';
 import { estUnAnimal } from '../engine/healing';
 import { isMindless, isStupid } from '../engine/traits/dispatch';
@@ -311,6 +320,8 @@ function prisesSansPorteur(prev: EtatDeJeu, s: EtatDeJeu): Partial<Pick<EtatDeJe
  *  - sous la succession que le jeu déclare (`successionDuPatron`), le patron mort n'en a plus : son meilleur Homme de
  *    main vivant et capable de commander (`sansCommandement`) pour ce critère (`testValue`, l'ordre des héros placés départageant) lui succède à son siège, son contrat
  *    fini (`sansSesGages`), et les autres le prennent pour patron. Sans déclaration, le patron mort garde ses Hommes de main.
+ *  - la compagnie qui a des lieutenants (`Compagnie.lieutenants`) et plus de chef vivant, ni captif, passe d'abord au premier d'eux nommé, vivant et
+ *    capable de commander, au siège de l'ancien (MyEdO/game#7875).
  *  La succession se lit sur l'état, jamais sur la différence avec `prev` : une mort s'écrit en place sur le héros placé
  *  (`touchActors`), que `prev` porte déjà. LDB 75 l.11 ; MyEdO/game#5276 */
 function patronsTombes(prev: EtatDeJeu, s: EtatDeJeu & Partial<CatalogueDeLaPartie>): Partial<EtatDeJeu> | null {
@@ -323,9 +334,24 @@ function patronsTombes(prev: EtatDeJeu, s: EtatDeJeu & Partial<CatalogueDeLaPart
     ownership[h.id] = siegeDuHeros(prev.net, h);
     patrons.set(h.id, undefined);
   }
+  const nommees = new Map<IdDeCompagnie, string>();
+  for (const { id, lieutenants } of s.compagnies) {
+    const membres = lieutenants?.length ? effectifDeLaCompagnie(s, id) : [];
+    const mene = (h: Combatant) => !h.dead && h.patron === undefined && !patrons.has(h.id) && !lieutenants!.includes(h.id);
+    if (!membres.length || membres.some(mene) || s.detenus.some((d) => d.compagnie === id && !lieutenants!.includes(d.heros.id) && d.heros.patron === undefined)) continue;
+    const successeur = lieutenantsDe(s, id).find((h) => !sansCommandement(h, catalogueDu(s)));
+    if (!successeur) continue;
+    const chef = membres.flatMap((h) => h.patron ?? [])[0];
+    const mort = chef === undefined ? undefined : placeDuHeros(s, chef)?.heros;
+    ownership[successeur.id] = siegeDuHeros(prev.net, mort ?? successeur);
+    for (const h of membres) if (h.patron !== undefined) patrons.set(h.id, successeur.id);
+    patrons.set(successeur.id, undefined);
+    successeurs.add(successeur.id);
+    nommees.set(id, successeur.id);
+  }
   const critere = s.successionDuPatron;
   for (const mort of critere === null ? [] : places.filter((p) => p.dead)) {
-    const hommes = hommesDeMainDe(s, mort.id);
+    const hommes = hommesDeMainDe(s, mort.id).filter((h) => !patrons.has(h.id));
     const successeur = maxBy(hommes.filter((h) => !h.dead && !sansCommandement(h, catalogueDu(s))), (h) => testValue(h, critere!, undefined, catalogueDu(s)))?.item;
     if (!successeur) continue;
     ownership[successeur.id] = siegeDuHeros(s.net, mort);
@@ -333,12 +359,14 @@ function patronsTombes(prev: EtatDeJeu, s: EtatDeJeu & Partial<CatalogueDeLaPart
     successeurs.add(successeur.id);
   }
   if (!patrons.size) return null;
+  const ecrit = ecrireActeur(s, [...patrons.keys()], ({ patron: _ancien, ...h }) => {
+    const patron = patrons.get(h.id);
+    const place = successeurs.has(h.id) ? sansSesGages(h) : h;
+    return patron === undefined ? place : { ...place, patron };
+  });
   return {
-    ...ecrireActeur(s, [...patrons.keys()], ({ patron: _ancien, ...h }) => {
-      const patron = patrons.get(h.id);
-      const place = successeurs.has(h.id) ? sansSesGages(h) : h;
-      return patron === undefined ? place : { ...place, patron };
-    }),
+    ...ecrit,
+    ...(nommees.size ? { compagnies: ecrit.compagnies.map((c) => (nommees.has(c.id) ? { ...c, lieutenants: c.lieutenants!.filter((l) => l !== nommees.get(c.id)) } : c)) } : {}),
     net: { ...s.net, ownership },
   };
 }

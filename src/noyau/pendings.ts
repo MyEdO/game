@@ -2286,6 +2286,7 @@ export interface CascadeStepMeta {
     | ColonnesDeMutation
     | CoupALocaliser
     | CoupRetenu
+    | { compagnie: IdDeCompagnie; proie: IdDeCompagnie }
     | CritiqueSansTouche
     | CoutChiffre
     | readonly DeclarationDeContreSort[]
@@ -2556,6 +2557,8 @@ export interface CascadeStepMeta {
   doit?: boolean;
   /** L'acte de l'embuscade que juge la paire de l'étape (`noyau/embuscade.ts`). MyEdO/game#7467 */
   embuscade?: import('./embuscade').ActeDEmbuscade;
+  /** La compagnie qui piste et sa proie (`noyau/pistage.ts`). MyEdO/game#7875 */
+  pistage?: { compagnie: IdDeCompagnie; proie: IdDeCompagnie };
   /** La créature qui transmet la maladie que juge l'étape. MSRC 04 l.227 */
   transmetteur?: import('../engine/types').TransmetteurDeMaladie;
   /** La journée dont l'étape joue la récupération (`journeesDeRepos`). CRB 038 l.13 */
