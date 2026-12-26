@@ -2535,7 +2535,7 @@ export function woundsAtCritLocation(
 ): number {
   // AA 10 l.105
   if (isStructure(defender)) throw new Error(`woundsAtCritLocation : ${defender.label} est une Structure — AA 10 l.105.`);
-  if (res.degatsTransferes) return 0;
+  if (res.degatsTransferes || (!res.damage && !res.woundsLost)) return 0; // LDB 62 l.272
   const profil = profilDuCoup(armeAuPalier(weapon, res.attackerDetail?.sl ?? 0, cat), !!res.retenu, cat);
   const ignoredAP = paIgnoresParLaTouche(defender, location, profil, { ...jetPourToucherDe(res), critical: true, tirDeFace: res.tirDeFace }, cat);
   return woundsFromHit(profil, defender, location, res.damage ?? 0, paExterneA(res.paExterne, location) - ignoredAP, 1, attaquant, cat, paMagiqueExterneA(res.paExterne, location));

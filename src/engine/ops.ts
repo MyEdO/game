@@ -1314,7 +1314,7 @@ export interface OpsCtx {
   /** Branché par la couche state (`noyau/combatFlow.crochetDeLaFrayeur`) : fait ÉPROUVER à `cible` la Peur ou la Terreur d'Indice
    *  `indice` que lui inspire le lot `ctx` de l'auteur `auteurId` (op `beginPsych`). Sans crochet (moteur pur), l'op reste
    *  inerte. LDB 21 l.25, l.54-56 */
-  onFrayeur?: (cible: Combatant, frayeur: { kind: string; indice: number }, auteurId: string, ctx: OpsCtx) => void;
+  onFrayeur?: (cible: Combatant, frayeur: { kind: string; indice: number }, auteurId: string, ctx: OpsCtx) => EntreeDuJournal[];
   /** Branché par la couche state (`noyau/combatEffects.crochetDeLOccupant`) : JOUE les ops de l'occupant des objets de `cible` qui
    *  portent la Qualité `ctx.source`. Sans crochet (moteur pur), l'op reste inerte. ADE II 04 l.179 */
   onOccupant?: (op: OpDeLOccupant, cible: Combatant, ctx: OpsCtx) => EntreeDuJournal[];
@@ -2331,7 +2331,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         if (!psychologieOfferte(o.type.id, cat)) break;
         const { mode } = psychResolution(o.type.id, cat);
         if (o.active === undefined && o.sourceId === undefined && (mode === 'terreur' || mode === 'etendu')) {
-          if (ctx.auteurId) ctx.onFrayeur?.(target, { kind: o.type.id, indice: o.indice != null ? Math.max(0, formuleDuCtx(o.indice, sujets, ctx)) : 0 }, ctx.auteurId, ctx);
+          if (ctx.auteurId && ctx.onFrayeur) lines.push(...ctx.onFrayeur(target, { kind: o.type.id, indice: o.indice != null ? Math.max(0, formuleDuCtx(o.indice, sujets, ctx)) : 0 }, ctx.auteurId, ctx));
           break;
         }
         const list = [...(target.psychState ?? [])];

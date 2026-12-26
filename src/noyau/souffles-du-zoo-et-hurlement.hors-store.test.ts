@@ -1,7 +1,7 @@
 /**
  * Les règles propres de deux Types de Souffle et du Hurlement qu'un Test réussi surmonte, jouées par le noyau : manœuvre,
  * défense, Test du déclenché, effet durable, tours. Les entrées sont des fixtures à la forme de leur donnée.
- * Middenheim 04 l.22 ; ZI 02 l.60 ; ZI 13 l.128 ; LDB 21 l.54-56 ; CRB 041 l.43-45 ; CRB 115 l.118 ; #3263, #6289
+ * Middenheim 04 l.22 ; ZI 02 l.60 ; ZI 13 l.128 ; LDB 21 l.54-56 ; CRB 041 l.23, l.43-45 ; CRB 115 l.118 ; #3263, #6289
  */
 import { describe, expect, it } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
@@ -88,18 +88,18 @@ const CIBLE = 'cible';
 let banc: Banc;
 const g = () => banc.getState();
 const relu = (id: string): Combatant => garanti(g().battle?.combatants.find((c) => c.id === id), id, 'combattant');
-const peurs = () => (relu(CIBLE).psychState ?? []).map((p) => [p.type, p.sourceId, p.indice]);
-const etats = () => relu(CIBLE).conditions.map((c) => [c.id, c.value]);
+const peurs = (id = CIBLE) => (relu(id).psychState ?? []).map((p) => [p.type, p.sourceId, p.indice]);
+const etats = (id = CIBLE) => relu(id).conditions.map((c) => [c.id, c.value]);
 
-/** L'auteur (Bonus d'Endurance 6) et sa cible (Bonus d'Endurance 3), au tour de la cible. */
-function combat(coeur: Coeur, traits: Combatant['traits'], cible: Partial<Combatant> = {}): void {
-  banc = ouvrirLeBanc({ catalogue: catalogue(coeur), desFixes: true });
+/** L'auteur (Bonus d'Endurance 6), sa cible (Bonus d'Endurance 3) et les `autres`, au tour de la cible. */
+function combat(coeur: Coeur, traits: Combatant['traits'], cible: Partial<Combatant> = {}, autres: Combatant[] = [], graine = 1): void {
+  banc = ouvrirLeBanc({ catalogue: catalogue(coeur), desFixes: true, graine });
   const auteur = combattantDeTest({ id: AUTEUR, label: 'Auteur', kind: 'ennemi', pos: { x: 1, y: 1 }, traits, characteristics: { endurance: 60, initiative: 60 } });
   const victime = combattantDeTest({ id: CIBLE, label: 'Cible', kind: 'heros', pos: { x: 4, y: 1 }, fate: 0, wounds: blessuresDeBase(60), characteristics: { endurance: 30, agilite: 30, 'force-mentale': 60 }, ...cible });
-  const order = [AUTEUR, CIBLE];
+  const order = [AUTEUR, CIBLE, ...autres.map((c) => c.id)];
   banc.setState({
     mode: 'battle', scene: { ...emptyScene('scene-test', 12, 3), metresPerTile: 1 }, party: [victime], pendingCascade: null,
-    battle: { combatants: [auteur, victime], order, baseOrder: order, turn: 1, round: 1, log: [], zones: [], over: null, movementUsed: 0, movedPreAction: false, acted: false } as never,
+    battle: { combatants: [auteur, victime, ...autres], order, baseOrder: order, turn: 1, round: 1, log: [], zones: [], over: null, movementUsed: 0, movedPreAction: false, acted: false } as never,
   });
 }
 
@@ -158,6 +158,13 @@ describe('Cauchemars : la cible blessée se teste sur la Résistance, immunisée
       combat(coeur, SOUFFLE_DE_CAUCHEMARS, psychImmune ? { psychImmune } : {});
       expect([jouer('souffle', 12, de), etats(), peurs()]).toEqual([1, [['brise', brises]], psychImmune ? [] : [['peur', AUTEUR, 2]]]);
     }
+  });
+
+  it.each([['4e', [['peur', AUTEUR, 2]]], ['5e', []]] as const)('%s : l’allié connu de l’auteur subit le Test et ses États ; sa Peur, %j (CRB 041 l.23)', (coeur, attendues) => {
+    const allie = combattantDeTest({ id: 'allie', label: 'Allié', kind: 'ennemi', pos: { x: 5, y: 1 }, wounds: blessuresDeBase(60), characteristics: { endurance: 6, agilite: 30 } });
+    combat(coeur, SOUFFLE_DE_CAUCHEMARS, {}, [allie], 7);
+    jouer('souffle', 12, 38);
+    expect([etats('allie').map(([id]) => id), peurs('allie'), etats(), peurs()]).toEqual([['brise'], attendues, [['brise', 2]], [['peur', AUTEUR, 2]]]);
   });
 
   it('réussi, aucun État mais la Peur 2 (LDB 21 l.56) ; une cible touchée sans Blessure n’éprouve rien', () => {

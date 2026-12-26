@@ -11,6 +11,7 @@ import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { attaqueDeCle } from '../engine/creatureAttacks';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { toucheAuJetPose, type AttackResult } from '../engine/combat';
+import { poserLElan } from '../engine/elan';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { itemFromTrappingById, recomputeLoadout, unarmedWeapon } from '../engine/items';
 import type { EntreeDuJournal } from '../engine/journal';
@@ -19,10 +20,12 @@ import { evaluateMissile, type CastResult } from '../engine/magic';
 import { applyOps } from '../engine/ops';
 import { areGrappling } from '../engine/grapple';
 import type { OupsResolved } from '../engine/oups';
+import { nomDe } from '../engine/nom';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import type { Combatant, Weapon } from '../engine/types';
 import { ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
-import { draineEtapes, type PoseDe } from './cascade.testkit';
+import { lesDesA } from './battleRng.testkit';
+import { avanceEtapeCascade, draineEtapes, type PoseDe } from './cascade.testkit';
 import { resolveWeaponArea } from './combatArea';
 import { applyAttackResult, applyCast, applyOups, jouerLesTirsDeBordee } from './combatFlow';
 import { journaliser } from './combatLog';
@@ -353,6 +356,76 @@ describe('le rebond d’« Attaques en chaîne » est un autre coup (LDB 47 l.34
   });
   it.each([['sans Destin', 0, []], ['au Destin gardé', 1, ['t0:avantLesDegats']]] as const)('le Destin s’offre à la suivante après une première %s', (_nom, fate, fenetres) => {
     expect(enchainer(premier({ fate }), { fate: 1 }, DESTIN_5E).fenetres).toEqual([...fenetres, 't1:avantLesDegats']);
+  });
+});
+
+describe('le Critique d’un échange perdu est un coup reçu (LDB 14 l.3 ; LDB 13 l.183 ; LDB 85 l.98 ; CRB 025 l.25)', () => {
+  const PIEGE = { ...HACHE, uid: 'piege', qualities: [{ id: 'piege-lame' }] } as unknown as Weapon;
+  const LAME = { ...HACHE, bladed: true } as unknown as Weapon;
+  type Sens = 'attaque' | 'parade' | 'piège';
+  /** `l` attaque `v`, qui pare et gagne ; le double est à l'attaque, à la parade, ou à celle d'une arme Piège-lame qui
+   *  renonce au piège. */
+  const croiser = (sens: Sens, victime: Fiche, catalogue: Catalogue): Banc => {
+    const aLaParade = sens !== 'attaque';
+    const b = monter([corps('l', 7, aLaParade ? victime : { kind: 'ennemi' }), corps('v', 8, aLaParade ? { kind: sens === 'piège' ? 'heros' : 'ennemi', weapons: [PIEGE] } : victime)], catalogue);
+    const jet = (roll: number, sl: number) => ({ label: 'CC', base: 60, modifier: 0, target: 60, roll, success: verdictFixe(true), sl: drFixe(sl), difficulty: 'intermediaire' as const });
+    const res: AttackResult = {
+      hit: false, attackerRoll: aLaParade ? 31 : 33, attackerDetail: jet(aLaParade ? 31 : 33, 1), defenderDetail: { ...jet(aLaParade ? 22 : 21, 3), mode: 'parade' }, parryWeapon: sens === 'piège' ? PIEGE : HACHE,
+      netSL: -2, critical: false, advantageTo: 'defenseur', defenderDefeated: false, issue: { id: 'manque', attaquant: nomDe(relu(b, 'l')), cible: nomDe(relu(b, 'v')) },
+    };
+    applyAttackResult(b.getState, b.setState, relu(b, 'l'), relu(b, 'v'), sens === 'piège' ? LAME : HACHE, res, { suite: { passe: PASSE } });
+    const piege = b.getState().pendingCascade?.participants.find((e) => e.kind === 'piegeALame');
+    expect(!!piege, 'chemin : le Piège-lame offert').toBe(sens === 'piège');
+    if (piege) avanceEtapeCascade(b.getState, undefined, () => 'critique');
+    return b;
+  };
+  const cas = [['attaque', 'v'], ['parade', 'l'], ['piège', 'l']] as const;
+
+  it.each(cas.flatMap(([sens, qui]) => [[sens, 'sauvé', qui, 8, 0], [sens, 'subi', qui, 7, 1]] as const))('double (%s), %s', (sens, _issue, qui, de, critiques) => {
+    const b = croiser(sens, { traits: [DEMON] }, CAT);
+    expect([relu(b, qui).criticalWounds ?? 0, perdues(b, qui)], 'rien avant le dé').toEqual([0, 0]);
+    expect(drainer(b, { demoniaque: de }, 5)).toEqual([`${qui}:demoniaque`]);
+    expect([relu(b, qui).criticalWounds ?? 0, perdues(b, qui) > 0]).toEqual([critiques, !!critiques]);
+  });
+  it.each(cas.flatMap(([sens, qui]) => [[sens, 'eviter', qui, 0, 0], [sens, 'accepter', qui, 1, 1]] as const))('double (%s), au Destin « %s »', (sens, issue, qui, critiques, fate) => {
+    const b = croiser(sens, { fate: 1 }, DESTIN_5E);
+    expect(b.getState().pendingFateSave).toMatchObject({ heroId: qui, source: 'avantLesDegats' });
+    b.getState().fenetreChoisir('destin', 'issue', issue);
+    drainer(b, {}, 5);
+    expect([relu(b, qui).criticalWounds ?? 0, relu(b, qui).fate]).toEqual([critiques, fate]);
+  });
+  it.each(['attaque', 'parade', 'piège'] as const)('sans défense, au double (%s) : la seule Localisation se tire', (sens) => {
+    const b = croiser(sens, {}, CAT);
+    expect(b.getState().pendingCascade?.participants.filter((e) => e.kind !== 'piegeALame').map((e) => e.kind)).toEqual(['localisationDuCritiqueSansTouche']);
+  });
+  it('mortel après une sauvegarde ratée, évité par le Destin : la cible revient à son état d’avant l’échange (LDB 17 l.32)', () => {
+    const { advantage } = ((c) => { poserLElan(c, 3); return c; })(corps('x', 1));
+    const b = croiser('attaque', { traits: [DEMON], fate: 1, advantage }, CAT);
+    expect(relu(b, 'v').advantage, 'chemin : l’échange gagné').toBe(4);
+    lesDesA(1, 100, () => draineEtapes(b.getState, 60, (e) => (e.kind === 'sauvegarde' ? 7 : 1)));
+    expect(b.getState().pendingFateSave).toMatchObject({ heroId: 'v', source: 'hit' });
+    b.getState().fenetreChoisir('destin', 'issue', 'eviter');
+    expect([relu(b, 'v').advantage, relu(b, 'v').criticalWounds ?? 0, perdues(b, 'v'), b.getState().critiquesSuspendus]).toEqual([3, 0, 0, []]);
+  });
+  it('il n’inflige aucune Blessure de base, à sa nouvelle Localisation comprise', () => {
+    const b = croiser('attaque', {}, CAT);
+    drainer(b, {}, 5);
+    const crit = relu(b, 'v').criticalWounds;
+    const faits = [...journal(b), ...b.getState().journal].filter((e) => e.sorte === 'fait' && e.fait.genre === 'blessures');
+    expect([crit, faits.length]).toEqual([1, 1]);
+  });
+});
+
+describe('le mode de touche renonce aux Dégâts, le Coup Critique demeure (LDB 62 l.272 ; LDB 14 l.3)', () => {
+  it('l’arme Perturbante au double : les seules Blessures sont celles de la Blessure critique', () => {
+    const arme = { ...HACHE, qualities: [{ id: 'perturbante' }] } as unknown as Weapon;
+    const b = monter([corps('l', 7, { kind: 'ennemi', modeDeTouche: 'repousse' }), corps('v', 8)]);
+    const jet = { label: 'CC', base: 60, modifier: 0, target: 60, roll: 33, success: verdictFixe(true), sl: drFixe(2), difficulty: 'intermediaire' as const };
+    applyAttackResult(b.getState, b.setState, relu(b, 'l'), relu(b, 'v'), arme, toucheAuJetPose(relu(b, 'l'), relu(b, 'v'), arme, jet, 2, { deFace: false }, false), { suite: { passe: PASSE } });
+    drainer(b, {}, 5);
+    expect(relu(b, 'l').modeDeTouche, 'chemin : le mode consommé').toBeUndefined();
+    const pertes = [...journal(b), ...b.getState().journal].flatMap((e) => (e.sorte === 'fait' && e.fait.genre === 'blessures' ? [e.fait.valeur] : []));
+    expect([relu(b, 'v').criticalWounds, pertes.length, perdues(b, 'v')]).toEqual([1, 1, -pertes[0]!]);
   });
 });
 

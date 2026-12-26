@@ -4572,13 +4572,9 @@ export function weaponHasBlade(w: Weapon | undefined): boolean {
   return w?.type === 'melee' && !!w.bladed;
 }
 
-/** Blessure critique « sèche » de cause `cause` : le double d'un Test opposé (LDB 14 l.3), l'Incantation Critique
- *  d'un Sort à Dégâts hors Projectile (LDB 46 l.30). Sa Localisation, quand le compte la relance, se tire à la porte
- *  (`localisationDuCritiqueSansTouche`, LDB 18 l.53), puis `infligerLeCritiqueSansTouche`. Critique « sec » → aucune composante de Dégâts de base (overkill=0). La
- *  Déviation Critique (LDB 63 l.30) est offerte sur les TROIS chemins via les atomes partagés, sous le
- *  MÊME prédicat (#1426, `tenuParUnHumain`) : un porteur blindé TENU par un siège humain CHOISIT (étape
- *  `self`), un porteur blindé que personne ne tient voit l'automate trancher (`autoDeviate`, rule-gated),
- *  sinon le Critique est subi (`applyCritAndFinalize`). */
+/** Blessure critique « sèche » de cause `cause` : le double d'un Test opposé, touche sans jet propre à l'arme `ctx.weaponObj`
+ *  dont la victime se défend (`encaisserLaToucheSansJet`), ou l'Incantation Critique d'un Sort à Dégâts hors Projectile, déjà
+ *  jugé. Puis `infligerLeCritiqueSansTouche`, sans Dégâts de base. LDB 14 l.3 ; LDB 46 l.30 ; LDB 85 l.98 ; CRB 025 l.25 */
 export function applyCoupCritiqueSec(
   get: Get,
   set: SetFn,
@@ -4594,13 +4590,21 @@ export function applyCoupCritiqueSec(
   const compte = compteDuCritiqueSansTouche(victim, cause, cat);
   if (!compte.critiques.length) return;
   const sec: CritiqueSansTouche = { ...ctx, roll, cause };
-  // CRB 070 l.15 ; MDG 13 l.571 ; AA 10 l.105
-  if (!compte.relance) {
+  if (!ctx.weaponObj) {
     jouerFlowEntier(infligerLeCritiqueSansTouche(get, set, victim, sec, null, log, auteur, avantLeCoup));
     return;
   }
-  const etapeId = pousserLaNouvelleLocalisation(get, set, victim, 'localisationDuCritiqueSansTouche', { critiqueSansTouche: sec });
-  suspendreLeCritique(set, etapeId, victim.id, avantLeCoup);
+  // LDB 14 l.3 ; LDB 85 l.98 ; CRB 025 l.25
+  const res: AttackResult = {
+    hit: true, attackerRoll: roll, netSL: 0, critical: true, damage: 0, woundsLost: 0, advantageTo: null, defenderDefeated: false,
+    issue: { id: 'touche', attaquant: auteur ? nomDe(auteur) : dataLabel(ctx.weaponObj.label), cible: nomDe(victim), forme: victim.bodyShape, mitigation: { pa: 'touches', be: 'deduit' } },
+  };
+  const cle = (n: number): string => (get().critiquesSuspendus.some((c) => c.etapeId === `echangePerdu-${victim.id}-${n}`) ? cle(n + 1) : `echangePerdu-${victim.id}-${n}`);
+  const echange = cle(0);
+  suspendreLeCritique(set, echange, victim.id, avantLeCoup);
+  log.push(...(encaisserLaToucheSansJet(get, set, {
+    mode: 'melee', weapon: ctx.weaponObj, res, attackerId: ctx.attackerId ?? null, targetId: victim.id, critiqueSansTouche: sec, avantLeCoup: echange,
+  }, undefined, victim) ?? []));
 }
 
 /** Le compte d'une Blessure critique sans touche. LDB 14 l.3 ; LDB 46 l.30 : un seul Critique ; LDB 18 l.44, l.46 (Mort subite). */
@@ -4609,8 +4613,10 @@ function compteDuCritiqueSansTouche(victim: Combatant, cause: CauseCoupCritique,
   return critiquesDuCoup(victim, { ...coup, touche: true, relance: relanceLaLocalisation(victim, coup, undefined, cat), blessures: 0 }, undefined, cat);
 }
 
-/** La Blessure critique sans touche à la Localisation `tiree`, ou sans Localisation (`null`), après son tirage. Rend
- *  `MAIN_RENDUE` quand la fenêtre Dévier/Subir du porteur la suspend. */
+/** La Blessure critique sans touche à la Localisation `tiree`, sinon (`null`) à celle que son compte tire à la porte
+ *  (`localisationDuCritiqueSansTouche`), ou sans Localisation. La Déviation s'offre au porteur blindé TENU par un siège humain
+ *  (étape `self`), l'automate tranche pour l'autre (`autoDeviate`). Rend `MAIN_RENDUE` quand l'un de ces dés ou choix la
+ *  suspend. LDB 18 l.53 ; LDB 63 l.30 */
 function infligerLeCritiqueSansTouche(
   get: Get, set: SetFn, victim: Combatant, sec: CritiqueSansTouche, tiree: HitLocation | null, log: EntreeDuJournal[],
   auteur: Combatant | undefined, avantLeCoup: Combatant,
@@ -4620,6 +4626,11 @@ function infligerLeCritiqueSansTouche(
   const compte = compteDuCritiqueSansTouche(victim, cause, cat);
   const [entree] = compte.critiques;
   if (!entree) return;
+  // CRB 070 l.15 ; MDG 13 l.571 ; AA 10 l.105
+  if (compte.relance && !tiree) {
+    suspendreLeCritique(set, pousserLaNouvelleLocalisation(get, set, victim, 'localisationDuCritiqueSansTouche', { critiqueSansTouche: sec }), victim.id, avantLeCoup);
+    return MAIN_RENDUE;
+  }
   const loc = tiree ?? 'corps';
   // LDB 60 l.50 ; LDB 63 l.78 ; #1595 c.6228496170 Q4a.
   if (tiree && critiqueIgnore({ ...entree, relance: compte.relance }, roll, victim, loc, cat)) {
@@ -5262,6 +5273,9 @@ function naissanceDuCoupDuMarin(s: JeuAvecCatalogue, coup: CoupDeTouche, attaqua
 function encaisserLaToucheSansJet(get: Get, set: SetFn, coup: ToucheSansJet, decides: readonly DecisionDeCritique[] | undefined, cible: Combatant): EntreeDuJournal[] | null {
   const cat = get().catalogue;
   const lignes: EntreeDuJournal[] = [];
+  const echange = coup.avantLeCoup;
+  if (echange !== undefined && !get().critiquesSuspendus.some((c) => c.etapeId === echange)) return lignes; // LDB 17 l.32
+  const avantLeCoup = echange !== undefined ? reprendreLeCritiqueSuspendu(get, set, echange) : instantaneAvantLeCoup(cible);
   if (cible.dead) return lignes;
   const auteur = coup.attackerId !== null && coup.attackerId !== cible.id ? porteurParId(get(), coup.attackerId) : undefined; // #5347
   const touche = coup.mode === 'melee'
@@ -5284,12 +5298,19 @@ function encaisserLaToucheSansJet(get: Get, set: SetFn, coup: ToucheSansJet, dec
         ouvrirLaFenetreDuDestin(get, set, { heroId: cible.id, source: 'avantLesDegats', suite: laSuite(courant), cause: { genre: 'coup', assaillantId: frappeur.id, ...(spell && mres ? { source: sourceDuLancer(frappeur.id, spell, mres.sl) } : {}) } });
       },
     });
-    if (apresModifiers.suspendu) return null;
+    if (apresModifiers.suspendu) {
+      if (echange !== undefined) suspendreLeCritique(set, echange, cible.id, avantLeCoup);
+      return null;
+    }
     const { res: finale, consequences } = apresModifiers;
     if (!toucheNonIgnoree(finale)) return [coupApplique(finale), ...consequences];
     lignes.push(...(finale.degatsTransferes ? [coupApplique(finale)] : []), ...consequences); // LDB 43 l.107
     coup = coup.mode === 'melee' ? { ...coup, res: finale }
       : { ...coup, touche: { ...coup.touche, mres: { ...coup.touche.mres, woundsLost: finale.woundsLost, damage: finale.damage, incidents: finale.incidents, degatsTransferes: finale.degatsTransferes }, amorti: finale.amorti } };
+  }
+  if (coup.critiqueSansTouche) {
+    jouerFlowEntier(infligerLeCritiqueSansTouche(get, set, cible, coup.critiqueSansTouche, null, lignes, auteur, avantLeCoup));
+    return lignes;
   }
   let recues: number;
   if (coup.mode === 'melee' && porteurDeCritique(cible) !== 'personnage') {
@@ -5312,7 +5333,7 @@ function encaisserLaToucheSansJet(get: Get, set: SetFn, coup: ToucheSansJet, dec
       if (!groupAdvantage(cat)) lignes.push(...perdreToutLElan(cible, 'degats', cat).map((e) => e.entree)); // LDB 14 l.219 ; CRB 037 l.17
     }
     encaisserLeCoup({
-      get, set, auteur, cible, coup: { mode: 'sansJet', sansJet }, compte: planifie.compte, plan: planifie.plan, log: lignes, roll: touche.roll, arme: touche.arme, avantLeCoup: instantaneAvantLeCoup(cible),
+      get, set, auteur, cible, coup: { mode: 'sansJet', sansJet }, compte: planifie.compte, plan: planifie.plan, log: lignes, roll: touche.roll, arme: touche.arme, avantLeCoup,
       ctx: { ...(coup.attackerId !== null ? { attackerId: coup.attackerId } : {}), ...(auteur ? { attackerKind: auteur.kind } : {}), weapon: touche.libelle, coup: sansJet },
     });
     if (recues > 0) checkFocusInterruption(get, set, cible); // LDB 46 l.144 ; CRB 070 l.65
@@ -12224,34 +12245,44 @@ function sourceDeLaFrayeur(battle: BattleState, cible: Combatant, auteurId: stri
 }
 
 /** Le crochet d'`applyOps` qui fait éprouver à `cible` la Peur ou la Terreur qu'un effet lui inspire (`OpsCtx.onFrayeur`),
- *  sur-le-champ : la Peur se pose, la Terreur ouvre son Test à la bande des passes de Round. Rien pour qui est hors d'action,
- *  immunisé, ou a déjà affronté la source, dont la Peur portée ne fait que monter. Celle d'un Sort finit avec lui. LDB 21 l.25, l.41, l.54-56 ;
- *  VDM 08 l.372-374 ; VDM 09 l.299-303 */
+ *  sur-le-champ : la Peur se pose et rend ses lignes, la Terreur ouvre son Test à la bande des passes de Round. Rien pour qui est
+ *  hors d'action, immunisé, allié connu, ou a déjà affronté la source, dont la Peur portée ne fait que monter. Celle d'un Sort finit
+ *  avec lui. Relancé, il garde la plus tardive de ses fins. LDB 21 l.25, l.41, l.54-56 ; LDB 10 l.1051 ; CRB 041 l.23, l.43 ; VDM 08 l.372-374 ; VDM 09 l.299-303 */
 export function crochetDeLaFrayeur(get: Get, set: SetFn): Required<Pick<OpsCtx, 'onFrayeur'>> {
   return {
     onFrayeur: (cible, frayeur, auteurId, ctx) => {
       const { battle, catalogue: cat } = get();
       const source = battle && sourceDeLaFrayeur(battle, cible, auteurId, ctx.source, cat);
-      if (!battle || !source || isOutOfAction(cible, cat) || isPsychImmune(cible, avantageDesEngages(battle, cible), cat)) return;
+      if (!battle || !source || isOutOfAction(cible, cat) || isPsychImmune(cible, avantageDesEngages(battle, cible), cat)) return [];
       const subi = canalSubi(cible, source, frayeur, cat);
-      if (!subi) return;
+      if (!subi || epargneParAlliance(cible, source, subi.kind, cat)) return [];
       const id = idDeSource(source);
       const label = libelleDeSource(source);
+      const lignes: EntreeDuJournal[] = [];
+      if (ctx.source?.kind === 'sort') {
+        const duree = durationFromCtx(ctx);
+        const estSaFin = (e: ActiveEffect): boolean => !!e.flowAtExpiry && flowPorteUneOp(e.flowAtExpiry, (o) => o.op === 'endPsych' && o.sourceId === id);
+        const finitPlusTard = cible.activeEffects?.some((e) => estSaFin(e)
+          && ((e.duration.scale === 'rounds' && duree.scale === 'rounds' && e.duration.left > duree.left)
+            || (e.duration.scale === 'clock' && duree.scale === 'clock' && e.duration.until > duree.until)));
+        if (!finitPlusTard) {
+          removeActiveEffects(cible, estSaFin, lignes, cat);
+          const fin: GameOp = { op: 'endPsych', type: { id: PSY.peur }, sourceId: id };
+          if (duree.scale !== 'permanent') lignes.push(...applyOps(cible, [{ op: 'atExpiry', flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [fin] } } }], ctx));
+        }
+      }
       if (sourceDejaAffrontee(cible, id)) {
         const portee = cible.psychState?.find((p) => p.type === PSY.peur && p.sourceId === id && p.cause === undefined);
         const cumul = portee?.calmeDR ?? 0;
-        if (subi.kind !== PSY.peur || portee?.indice === undefined || subi.indice <= Math.max(portee.indice, cumul)) return;
-        journaliserPsy(get, set, cible, PSY.peur, applyOps(cible, [opPsy.pose(PSY.peur, { indice: subi.indice, sourceId: id, calmeDR: cumul })], { idNeuf: get().forgerUnId, auteurId: null, source: { kind: 'psychologie', id: PSY.peur }, label, catalogue: cat }));
-        return;
-      }
-      if (ctx.source?.kind === 'sort' && durationFromCtx(ctx).scale !== 'permanent') {
-        const fin: GameOp = { op: 'endPsych', type: { id: PSY.peur }, sourceId: id };
-        applyOps(cible, [{ op: 'atExpiry', flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [fin] } } }], ctx);
+        if (subi.kind !== PSY.peur || portee?.indice === undefined || subi.indice <= Math.max(portee.indice, cumul)) return lignes;
+        if (portee.surmontee && sansPeurVs(cible, source, cat)) return lignes; // LDB 10 l.1051
+        return [...lignes, ...applyOps(cible, [opPsy.pose(PSY.peur, { indice: subi.indice, sourceId: id, calmeDR: cumul })], { idNeuf: get().forgerUnId, auteurId: null, source: { kind: 'psychologie', id: PSY.peur }, label, catalogue: cat })];
       }
       const neuve: SourceNeuve = { source, id, label, ...subi };
-      if (subi.kind === PSY.peur && !sansPeurVs(cible, source)) { journaliserPsy(get, set, cible, PSY.peur, poserLesPeurs(get, cible, [neuve])); return; }
+      if (subi.kind === PSY.peur && !sansPeurVs(cible, source, cat)) return [...lignes, ...poserLesPeurs(get, cible, [neuve])];
       const dues = passeDePsy(get, set, (_get, c) => (c.id === cible.id ? [dueDeSource(c, neuve, cat)] : []), battle.round);
       for (const etape of combatPsychBands(cat)(dues)) pushStep(set, (i) => ({ ...etape, id: `${etape.id}-${cible.id}-${i}` }), revealPurpose('sequence', false));
+      return lignes;
     },
   };
 }
@@ -15152,14 +15183,15 @@ function lecturePsy(get: Get, c: Combatant): { battle: BattleState; sources: Sou
   const neuves = sources.flatMap((source): SourceNeuve[] => {
     const src = fearSourceFor(c, source, riderFearSize(battle, c)); // AA 13 l.25
     const id = idDeSource(source);
-    if (!src || sourceDejaAffrontee(c, id) || (allieConnu(c, source) && entreeDe('psychologies', src.kind, cat)?.saufAllies)) return [];
+    if (!src || sourceDejaAffrontee(c, id) || epargneParAlliance(c, source, src.kind, cat)) return [];
     return [{ source, id, label: libelleDeSource(source), ...src }];
   });
   return { battle, sources, neuves };
 }
 
-/** La source est un combattant du camp de `c`. CRB 041 l.23, l.43 ; lecture A32 de #6165 */
-const allieConnu = (c: Combatant, s: SourceEnVue): boolean => s.genre === 'combattant' && campOf(s.c) === campOf(c);
+/** La source `s` est un combattant du camp de `c`, que le `genre` de Psychologie épargne (`saufAllies`). CRB 041 l.23, l.43 ; lecture A32 de #6165 */
+const epargneParAlliance = (c: Combatant, s: SourceEnVue, genre: string, cat: Catalogue): boolean =>
+  s.genre === 'combattant' && campOf(s.c) === campOf(c) && !!entreeDe('psychologies', genre, cat)?.saufAllies;
 
 /** Deux Tests dus d'un même Test : non ciblés, de même type, et de même source, ou de toute source sous
  *  `testUniqueAuPlusHaut`. LDB 21 l.25 ; CRB 041 l.23, l.43 ; M2 de #6901 */
