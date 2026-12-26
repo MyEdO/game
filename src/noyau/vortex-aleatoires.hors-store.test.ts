@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { findSpellById } from '../data';
 import { poserLeDataset } from '../data/datasetDeTest.testkit';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
+import { effectiveChar } from '../engine/characteristics';
 import type { Combatant } from '../engine/types';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { avanceEtapeCascade, draineEtapes, type ChoisitCle, type PoseDe } from './cascade.testkit';
@@ -24,6 +25,7 @@ import { effetsDeSortSchema } from '../data/schemas/grammaire/sort';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { bus, EVT } from './bus';
 import { siegeDe, tenuParUnHumain } from './sieges';
+import { touchActors } from './combatOrParty';
 import { chooseEnemyAction, type EnemyTurnInput } from './monde/ai';
 import { decayZones, type BattleZone } from './monde/zones';
 import { emptyScene, structureIsDown, wallBetween, type Scene } from './monde/scene';
@@ -213,10 +215,10 @@ describe('Vortex aléatoires : les Rounds suivants', () => {
   it('il dure les Rounds du Sort, puis se dissipe (VDM 09 l.299)', () => {
     const { banc, vortex } = pose(CENDRE, ennemi('loin', 2, 22));
     let zones = vortex();
-    expect(zones[0].rounds).toBe(4);
-    for (let i = 0; i < 3; i++) zones = decayZones(zones).zones;
+    expect(zones[0].duration).toEqual({ scale: 'rounds', left: 4 });
+    for (let i = 0; i < 3; i++) zones = decayZones(zones, 0).zones;
     expect(zones).toHaveLength(1);
-    expect(decayZones(zones).zones).toHaveLength(0);
+    expect(decayZones(zones, 0).zones).toHaveLength(0);
     expect(banc.getState().pendingCascade).toBeNull();
   });
 
@@ -337,7 +339,7 @@ describe('Vortex aléatoires : l’IA', () => {
     const enemy = ennemi('sorcier', 10, 10, { characteristics: { 'force-mentale': 70, endurance: 20 } as never });
     const input: EnemyTurnInput = {
       enemy, heroes, squad, scene: { ...emptyScene('ia', 24, 24), metresPerTile: 2 } as Scene, env: { blocked: new Set() }, movement: 0, manoeuvresSurSoiOffertes: [],
-      spells: [{ id: CENDRE, data: VORTEX, range: null, shape: { area: { kind: 'disque', rayon: 2 } }, landProb: () => 1, focusState: 'none', active: false }],
+      spells: [{ id: CENDRE, data: VORTEX, range: null, shape: { area: { kind: 'disque', rayon: 2 } }, landProb: () => 1, focusState: 'none' }],
     };
     return chooseEnemyAction(input).kind;
   };
@@ -378,15 +380,19 @@ describe('Vortex aléatoires : les cinq Sorts', () => {
     finDuRound();
     expect(perdu(lu('etouffe')) - avant).toBe(2);
     lu('etouffe').pos = { x: 2, y: 2 };
+    banc.setState(touchActors(banc.getState()));
     finDuRound();
     expect([perdu(lu('etouffe')) - avant, manqueDAir(lu('etouffe'))]).toEqual([2, false]);
   });
 
-  it.each([[0, []], [4, [['peur', 2]]]])('Cendre et poussière : %i DR à l’option, ceux que couvre le nuage subissent %j (VDM 09 l.303)', (dr, attendu) => {
+  it.each([[0, []], [4, [['peur', 2]]]])('Cendre et poussière : %i DR à l’option, à la fin du Round ceux qui voient le Soleil, sous le nuage ou non, subissent %j (VDM 09 l.303)', (dr, attendu) => {
     const { banc, lu } = ouvrirLeCombat(ennemi('bord', 15, 12, { wounds: blessuresDeBase(60) }), ennemi('hors', 10, 16));
     lancer(banc, CENDRE, dr);
     jouer(banc);
-    expect([lu('bord'), lu('hors')].map((c) => (c.psychState ?? []).map((p) => [p.type, p.indice]))).toEqual([attendu, []]);
+    const peurs = () => [lu('bord'), lu('hors')].map((c) => (c.psychState ?? []).map((p) => [p.type, p.indice]));
+    expect(peurs()).toEqual([[], []]);
+    runCombatHooks('onRoundEnd', { get: banc.getState, set: banc.setState, battle: banc.getState().battle!, sink: () => {} } as never);
+    expect(peurs()).toEqual([attendu, attendu]);
   });
 
   it.each([[0, false], [4, true]])('Cendre et poussière : %i DR à l’option, la porte que balaie le Soleil violet s’effondre : %s (VDM 09 l.303)', (dr, tombe) => {
@@ -755,7 +761,7 @@ describe('Globe doré de Gehenna : impacté comme par Contact doré (VDM 05 l.30
   it('les deux Sorts écrivent les mêmes clauses', () => {
     const [clauses, zone] = effetsDe(GLOBE).etapes;
     const jouees = (flow: unknown) => JSON.parse(JSON.stringify(flow), (_cle, v) => (Array.isArray(v) ? v.filter((o) => o?.op !== 'narrative') : v));
-    expect(jouees(clauses)).toEqual(jouees(effetsDe('contact-dore').etapes[0]));
+    expect(JSON.stringify(jouees(clauses)).split(GLOBE).join('contact-dore')).toBe(JSON.stringify(jouees(effetsDe('contact-dore').etapes[0])));
     expect(zone).toMatchObject({ kind: 'effet' });
   });
 
@@ -770,6 +776,7 @@ describe('Globe doré de Gehenna : impacté comme par Contact doré (VDM 05 l.30
   it('statue : ni vue ni ouïe, ni souffle, ni Action ni Mouvement, Round après Round', () => {
     const { banc, lu, etats } = sousLeGlobe(95);
     expect(etats()).toEqual(['assourdi', 'aveugle']);
+    expect(effectiveChar(lu('statufie'), 'endurance', banc.getState().catalogue)).toBe(100);
     expect(lu('statufie').activeEffects?.some((e) => e.noBreath)).toBe(true);
     expect([!!lu('statufie').loseNextAction, !!lu('statufie').loseNextMovement]).toEqual([true, true]);
     lu('statufie').loseNextAction = lu('statufie').loseNextMovement = undefined;
@@ -780,11 +787,11 @@ describe('Globe doré de Gehenna : impacté comme par Contact doré (VDM 05 l.30
   it('la statue dure les minutes de Contact doré, au-delà du Globe dissipé (VDM 05 l.302, l.387)', () => {
     const { banc, lu, vortex } = sousLeGlobe(95);
     const durees = (lu('statufie').activeEffects ?? []).map((e) => e.duration);
-    expect(vortex()[0].rounds).toBe(4);
+    expect(vortex()[0].duration).toEqual({ scale: 'rounds', left: 4 });
     expect(new Set(durees.map((d) => JSON.stringify(d))).size).toBe(1);
     const minutes = durees[0].scale === 'clock' ? durees[0].until - banc.getState().gameTime : 0;
     expect([minutes >= 40, minutes <= 400, minutes % 40]).toEqual([true, true, 0]); // Force Mentale 40 × 1d10
-    for (let i = 0; i < 4; i++) { auRound(banc, 2 + i); banc.setState({ battle: { ...banc.getState().battle!, zones: decayZones(vortex()).zones } }); }
+    for (let i = 0; i < 4; i++) { auRound(banc, 2 + i); banc.setState({ battle: { ...banc.getState().battle!, zones: decayZones(vortex(), 0).zones } }); }
     expect(vortex()).toHaveLength(0);
     expect(lu('statufie').activeEffects?.some((e) => e.noBreath)).toBe(true);
   });

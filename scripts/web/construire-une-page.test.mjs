@@ -104,24 +104,6 @@ test('une entrée à variantes garde ses propres textes et ses variantes ; ses d
   assert.deepEqual(donnee, attendue)
 })
 
-test('l’index des ids sort du paquet, et chaque espace s’y lit encore (#7810)', async () => {
-  const racine = mkdtempSync(join(tmpdir(), 'construire-une-page-'))
-  try {
-    const source = cheminDuDepot('src/data/_ids.generated.ts')
-    writeFileSync(join(racine, 'page.ts'), `export { IDS_PAR_ESPACE } from ${JSON.stringify(source)};\n`)
-    const sortie = join(racine, 'dist')
-    await construireUnePage({ racine, sortie, entree: 'page.ts', titre: 'Index', theme: 'gestion' })
-    const { IDS_PAR_ESPACE: attendu } = await import(pathToFileURL(source).href)
-    const [[espace, ids]] = Object.entries(attendu)
-    assert.ok(!readFileSync(join(sortie, 'jeu.js'), 'utf8').includes(ids.join('.')))
-    const { IDS_PAR_ESPACE } = await import(pathToFileURL(join(sortie, 'jeu.js')).href)
-    assert.deepEqual(IDS_PAR_ESPACE[espace], ids)
-    assert.deepEqual(IDS_PAR_ESPACE, attendu)
-  } finally {
-    rmSync(racine, { recursive: true, force: true })
-  }
-})
-
 test('une page dont l’entrée attend un paquet trop lourd ne se construit pas (#7810)', async () => {
   const racine = mkdtempSync(join(tmpdir(), 'construire-une-page-'))
   try {

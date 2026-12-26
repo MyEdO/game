@@ -39,17 +39,17 @@ describe('validateEntry — porte d’`enregistrerEntree` (Enregistrer bloqué t
 /**
  * #173 — garde de CLASSE : un éditeur de ref (datalist ou sélecteur) ne doit JAMAIS écrire un LIBELLÉ
  * dans un champ que le lecteur résout par ID. Ces cas couvrent une réf NICHÉE sous un sous-objet/sous-tableau
- * (`NESTED_REF_FIELDS`, ex. `domains.castBonus.perCondition`) ; un
+ * (`NESTED_REF_FIELDS`, ex. `domains.castBonus.compte.etat`) ; un
  * champ typé par la grammaire se refuse au parse (`atelierDuCodex.test.ts`). Le dernier test balaie TOUTE
  * la donnée committée : round-trip = déjà résolvable.
  */
 describe('validateEntry — #173 : réf par ID écrasée par un LIBELLÉ (datalist/sélecteur) → bloquant', () => {
-  it('domains.castBonus.perCondition (réf NICHÉE) : id d’État résolvable → OK ; libellé → bloquant', () => {
+  it('domains.castBonus.compte.etat (réf NICHÉE) : id d’État résolvable → OK ; libellé → bloquant', () => {
     const cat = catalogueDuProcessus();
     const base = entreesDeLaCategorie('domains', bibliothequeDe(cat))[0];
-    expect(validateEntry('domains', { ...base, castBonus: { perCondition: 'en-flammes', radiusStat: 'force-mentale', bonus: 10 } }, 0, cat)).toEqual([]);
-    const errs = validateEntry('domains', { ...base, castBonus: { perCondition: 'En flammes', radiusStat: 'force-mentale', bonus: 10 } }, 0, cat);
-    expect(errs.some((e) => /castBonus\.perCondition.*introuvable/.test(e))).toBe(true);
+    expect(validateEntry('domains', { ...base, castBonus: { compte: { etat: 'en-flammes' }, rayon: { bonusOf: 'force-mentale' }, mod: 10 } }, 0, cat)).toEqual([]);
+    const errs = validateEntry('domains', { ...base, castBonus: { compte: { etat: 'En flammes' }, rayon: { bonusOf: 'force-mentale' }, mod: 10 } }, 0, cat);
+    expect(errs.some((e) => /castBonus\.compte\.etat.*introuvable/.test(e))).toBe(true);
   });
 
   it('sweep GÉNÉRAL — TOUTE la donnée committée (tous les datasets éditables) résout déjà : round-trip = préserve la résolvabilité', () => {

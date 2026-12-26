@@ -60,12 +60,12 @@ export const attenuationSubieSchema = z.discriminatedUnion('mode', [
     ...champsDeLAttenuation, mode: z.literal('nullify'), unlessKeyword: motCleDAttaqueSchema.optional(),
   }), { ...metaDeLAttenuation, unlessKeyword: { label: 'sauf mot-clé' } })),
   variante('Dégâts en moins', nommerChamps(z.strictObject({
-    ...champsDeLAttenuation, mode: z.literal('degats'), amount: z.int().min(1), coupNulSansBlessure: z.literal(true).optional(),
+    ...champsDeLAttenuation, mode: z.literal('degats'), amount: z.int().refine((n) => n !== 0, 'un montant nul ne change rien'), coupNulSansBlessure: z.literal(true).optional(),
     /** DPG 34 l.149 */
     contre: enumNomme({ distanceOuSort: 'à distance ou par un Sort' }).optional(),
     /** DPG 34 l.201 */
     typeDeDegats: ref('damageType').optional(),
-  }), { ...metaDeLAttenuation, amount: { label: 'Dégâts en moins' }, coupNulSansBlessure: { label: 'un coup à 0 Dégât ne blesse pas' }, contre: { label: 'contre ce qui blesse', hint: 'Absent : toute attaque' }, typeDeDegats: { label: 'Type de Dégâts', hint: 'Absent : tout Type' } })),
+  }), { ...metaDeLAttenuation, amount: { label: 'Dégâts en moins', hint: 'Négatif : en plus' }, coupNulSansBlessure: { label: 'un coup à 0 Dégât ne blesse pas' }, contre: { label: 'contre ce qui blesse', hint: 'Absent : toute attaque' }, typeDeDegats: { label: 'Type de Dégâts', hint: 'Absent : tout Type' } })),
   variante('Blessures en moins', nommerChamps(z.strictObject({
     ...champsDeLAttenuation, mode: z.literal('blessures'), dice: diceSpecSchema,
   }), { ...metaDeLAttenuation, dice: { label: 'Blessures en moins' } })),

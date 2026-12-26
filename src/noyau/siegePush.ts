@@ -20,6 +20,7 @@ import {
 import { isWalkable, type Scene } from './monde/scene';
 import { planifierTranslationFormation, posteDeLaBataille } from './monde/shipPostes';
 import { decalage } from './translationDeLaScene';
+import { campOf } from '../engine/relations';
 
 /** ADE II 08 l.233, l.256, l.258 */
 export function isPushableEngine(w: Pick<Weapon, 'subType' | 'qualities'>, cat: Catalogue = catalogueDuProcessus()): boolean {
@@ -142,7 +143,7 @@ export function machineSansEmploi(battle: BattleState, scene: Scene, ici: NonNul
 export function machineEnMarche(battle: BattleState, scene: Scene, actor: Combatant, structures: readonly Combatant[], cat: Catalogue): boolean {
   return battle.combatants.some((chef) => {
     const poste = chef.mannedPoste;
-    if (chef.kind !== actor.kind || !poste || !pushEligible(chef, cat) || poste.crewIds?.includes(actor.id)) return false;
+    if (campOf(chef) !== campOf(actor) || !poste || !pushEligible(chef, cat) || poste.crewIds?.includes(actor.id)) return false;
     const hull = meleeWarMachineHullOf(chef, battle.combatants, cat);
     const arme = mannedPosteWeapon(chef, poste, cat);
     if (!hull?.pos || !chef.pos || !arme || !pushCrewOk(poste, arme, battle.combatants, cat)) return false;

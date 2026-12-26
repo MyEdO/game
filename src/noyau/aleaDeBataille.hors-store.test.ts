@@ -15,7 +15,8 @@ import { bandeDeLAlea } from './aleaDeBataille';
 import { ouvrirLeBanc } from './banc.testkit';
 import { avanceEtapeCascade } from './cascade.testkit';
 import { emitCombatEvent } from './combatEvents';
-import { ecrireLaMaladresse, sealApproachMoves } from './combatFlow';
+import { ecrireLaMaladresse } from './combatFlow';
+import { emettreLeDeplacement } from './combatPlacement';
 import type { BattleState, Jeu } from './etat';
 import { meteoDuLieu } from './meteoDuLieu';
 import type { Scene } from './monde/scene';
@@ -133,12 +134,7 @@ describe('la visibilité, la Maladresse et le déplacement (ADE II 08 l.314, l.3
   it('se déplacer le joue une fois par déplacement, pour qui il vise', () => {
     const { banc, de } = ouvrir({ occupants: [{ si: { kind: 'personnageJoueur', who: 'target' }, passive: [{ op: 'effetsDeclenches', effects: [{ trigger: 'onDeplacement', on: 'soi', flow: perte(3) }] }] }] },
       [mk('h', 2, 3), mk('e', 9, 3, { kind: 'ennemi', porteurDeFiche: FICHE_DE_TEST })]);
-    for (const id of ['h', 'e']) {
-      de(id).approachMoves = [{ from: { x: 0, y: 3 }, to: { x: 1, y: 3 } }, { from: { x: 1, y: 3 }, to: { x: 2, y: 3 } }];
-      sealApproachMoves(banc.getState, banc.setState, de(id));
-    }
+    expect(['h', 'e'].map((id) => emettreLeDeplacement(banc.getState, banc.setState, de(id)))).toEqual([true, false]);
     expect(['h', 'e'].map((id) => 30 - de(id).wounds.current)).toEqual([3, 0]);
-    sealApproachMoves(banc.getState, banc.setState, de('h'));
-    expect(30 - de('h').wounds.current, 'sans déplacement, rien').toBe(3);
   });
 });

@@ -15,6 +15,7 @@ import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testki
 import {
   ARME_IMPROVISEE, CORPS_A_CORPS, ETATS_DU_COMBAT, LOCALISATION_DU_COMBAT, QUALITES_D_ARME, REGLE_AA_ARMEMENT, REGLES_DU_COMBAT,
 } from './armesDeTest.testkit';
+import { desDe } from './dice.testkit';
 
 // Règles d'arme CONTEXTUELLES de Groupe (Issue #43.1, LDB 62) :
 //  - 43.1c Lance de cavalerie hors Charge → Arme improvisée (l.59)
@@ -126,8 +127,8 @@ describe('43.1c — Lance de cavalerie hors Charge → Arme improvisée (LDB 62 
     const atk = combatant({ id: 'a', pos: { x: 0, y: 0 } });
     const def = combatant({ id: 'd', kind: 'ennemi', pos: { x: 1, y: 0 }, characteristics: { ...CHARS, 'capacite-de-combat': 5 } });
     // funnel pré-appliqué (ce que `firedWeapon` produit selon `chargedThisTurn`).
-    const impro = resolveMelee(atk, def, effectiveWeapon(lance(), { charged: false }, cat), makeRNG(6), { defense: 'aucune' }, cat);
-    const full = resolveMelee({ ...atk, chargedThisTurn: true } as Combatant, def, effectiveWeapon(lance(), { charged: true }, cat), makeRNG(6), { defense: 'aucune' }, cat);
+    const impro = resolveMelee(atk, def, effectiveWeapon(lance(), { charged: false }, cat), desDe(makeRNG(6)), { defense: 'aucune' }, cat);
+    const full = resolveMelee({ ...atk, chargedThisTurn: true } as Combatant, def, effectiveWeapon(lance(), { charged: true }, cat), desDe(makeRNG(6)), { defense: 'aucune' }, cat);
     expect([impro.hit, full.hit]).toEqual([true, true]);
     expect([impro.netSL, full.netSL]).toEqual([0, 0]); // même jet (seed) → DR 0 des deux côtés
     expect(impro.damage).toBe(5);  // BF4 + 1, Inoffensive annule Percutante/Empaleuse

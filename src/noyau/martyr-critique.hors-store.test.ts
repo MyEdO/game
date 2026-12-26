@@ -43,7 +43,7 @@ function touche({ sl, critical, martyr = true, arme = epee, endurance, endurance
   if (endurance != null) cible.characteristics = { ...cible.characteristics, endurance };
   if (endurancePretre != null) pretre.characteristics = { ...pretre.characteristics, endurance: endurancePretre };
   if (pbPretre != null) pretre.wounds.current = pbPretre;
-  if (martyr) cible.activeEffects = [{ label: 'Martyr', bonus: 0, duration: { scale: 'rounds', left: 4 }, martyrGuard: pretre.id }] as never;
+  if (martyr) cible.activeEffects = [{ label: 'Martyr', bonus: 0, duration: { scale: 'rounds', left: 4 }, martyrGuard: { pretre: pretre.id, ajoutAuBE: { bonusOf: 'endurance' } } }] as never;
   const res = rederivePassiveAttack(H, cible, arme, { roll: critical ? 44 : 45, target: 90, success: true, sl, isDouble: critical } as never, 'melee', {}, 'corps');
   applyAttackResult(banc.getState, banc.setState, H, cible, arme, res, { suite: { passe: PASSE } });
   draineCascade(banc.getState);

@@ -2383,6 +2383,138 @@
       }
     },
     {
+      "id": "idole-de-gork",
+      "label": "Idole de Gork",
+      "kind": "site",
+      "source": {
+        "book": "tribes-and-tribulations",
+        "page": 101,
+        "note": "TT 11 l.440-444"
+      },
+      "rayon": {
+        "charOf": "force-mentale"
+      },
+      "testMods": [
+        {
+          "tests": [
+            "incantation",
+            "focalisation"
+          ],
+          "dr": 1,
+          "scope": {
+            "domains": [
+              "waaagh-mineure",
+              "waaagh-majeure"
+            ]
+          },
+          "maison": "Le chaman orque ou gobelin est celui qui lance un Sort de la Waaagh !. Lecture révisable.",
+          "source": {
+            "book": "tribes-and-tribulations",
+            "page": 101,
+            "note": "TT 11 l.444"
+          }
+        },
+        {
+          "tests": [
+            "incantation"
+          ],
+          "dr": 1,
+          "scope": {
+            "domains": [
+              "waaagh-majeure"
+            ]
+          },
+          "surReussite": true,
+          "maison": "Le Sort « lancé avec succès » est celui dont le Test réussit, comme aux lieux empreints d’un Vent (EER 084 l.7). Lecture révisable.",
+          "source": {
+            "book": "tribes-and-tribulations",
+            "page": 101,
+            "note": "TT 11 l.444"
+          }
+        }
+      ],
+      "descRef": {
+        "book": "tribes-and-tribulations",
+        "ch": "11",
+        "parts": [
+          {
+            "kind": "blocs",
+            "sec": "idols-of-gork-and-mork",
+            "secOcc": 1,
+            "b0": 0,
+            "b1": 1,
+            "sum": "6798d777ed727118"
+          }
+        ]
+      }
+    },
+    {
+      "id": "idole-de-mork",
+      "label": "Idole de Mork",
+      "kind": "site",
+      "source": {
+        "book": "tribes-and-tribulations",
+        "page": 101,
+        "note": "TT 11 l.440-444"
+      },
+      "rayon": {
+        "charOf": "force-mentale"
+      },
+      "testMods": [
+        {
+          "tests": [
+            "incantation",
+            "focalisation"
+          ],
+          "dr": 1,
+          "scope": {
+            "domains": [
+              "waaagh-mineure",
+              "waaagh-majeure"
+            ]
+          },
+          "maison": "Le chaman orque ou gobelin est celui qui lance un Sort de la Waaagh !. Lecture révisable.",
+          "source": {
+            "book": "tribes-and-tribulations",
+            "page": 101,
+            "note": "TT 11 l.444"
+          }
+        },
+        {
+          "tests": [
+            "incantation"
+          ],
+          "dr": 1,
+          "scope": {
+            "domains": [
+              "waaagh-mineure"
+            ]
+          },
+          "surReussite": true,
+          "maison": "Le Sort « lancé avec succès » est celui dont le Test réussit, comme aux lieux empreints d’un Vent (EER 084 l.7). Lecture révisable.",
+          "source": {
+            "book": "tribes-and-tribulations",
+            "page": 101,
+            "note": "TT 11 l.444"
+          }
+        }
+      ],
+      "descRef": {
+        "book": "tribes-and-tribulations",
+        "ch": "11",
+        "parts": [
+          {
+            "kind": "blocs",
+            "sec": "idols-of-gork-and-mork",
+            "secOcc": 1,
+            "b0": 0,
+            "b1": 1,
+            "sum": "6798d777ed727118"
+          }
+        ]
+      }
+    },
+    {
       "id": "sanctuaire-elfique",
       "label": "Sanctuaire elfique",
       "kind": "nexus",

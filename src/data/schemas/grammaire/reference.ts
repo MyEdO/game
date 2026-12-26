@@ -25,6 +25,7 @@ import {
   maisonSchema,
   matiereDArmureSchema,
   parLocalisationSchema,
+  perSLSchema,
   plageSchema,
   reachSchema,
   secondarySourceRefSchema,
@@ -393,6 +394,11 @@ const poseDeTrait = (regime: RegimeDeCible): z.ZodType<TraitPose> => {
 
 /** Le Trait posé d'un document du CATALOGUE : la Cible d'un Trait psy y est un Groupe. */
 export const traitInstanceSchema = nommerNoeud(poseDeTrait('catalogue'), { label: 'Trait' });
+
+/** Un Trait ajouté à une créature invoquée, son Indice accru au DR du jet. VDM 08 l.374 */
+export const traitInvoqueSchema = nommerNoeud(nommerChamps((traitInstanceSchema as unknown as z.ZodObject).safeExtend({ indicePerSL: perSLSchema.optional() }), {
+  ...metaDesChamps(traitInstanceSchema as unknown as z.ZodObject, { exigees: true }), indicePerSL: { label: 'Indice par DR' },
+}), { label: 'Trait' }) as unknown as z.ZodType<TraitPose & { indicePerSL?: z.output<typeof perSLSchema> }>;
 
 /** Refuse la fourchette d'un Trait qu'une op accorde, à lui ou à un Trait qu'il confère : l'op ne la tire pas
  *  (`traitsSansTirage`). #7587 */

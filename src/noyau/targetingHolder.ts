@@ -22,16 +22,18 @@ type PendingCastEnCours = NonNullable<Jeu['pendingCast']>;
  *  seul : libellé, ancre et portée se projettent dans `combatFlow.placingZoneOf`. */
 export type ZoneEnPose =
   | { source: 'incantation'; cast: PendingCastEnCours; zone: NonNullable<PendingCastEnCours['zone']> }
-  | { source: 'siege'; aim: NonNullable<Jeu['pendingSiegeAim']> };
+  | { source: 'siege'; aim: NonNullable<Jeu['pendingSiegeAim']> }
+  | { source: 'deplacement'; zone: NonNullable<Jeu['pendingZoneADeplacer']> };
 
 /** La ZdE de l'incantation `pc` reste à poser : aucune cible désignée. LDB 47 l.28 */
 export const zoneNonPosee = <P extends Pick<PendingCastEnCours, 'zone'>>(pc: P | null | undefined): pc is P & { zone: NonNullable<PendingCastEnCours['zone']> } =>
   !!pc?.zone && !pc.zone.center;
 
-export function zoneEnPose(s: Pick<Jeu, 'pendingCast' | 'pendingSiegeAim'>): ZoneEnPose | null {
+export function zoneEnPose(s: Pick<Jeu, 'pendingCast' | 'pendingSiegeAim' | 'pendingZoneADeplacer'>): ZoneEnPose | null {
   const pc = s.pendingCast;
   if (zoneNonPosee(pc) && pc.zone.placing) return { source: 'incantation', cast: pc, zone: pc.zone };
   if (s.pendingSiegeAim) return { source: 'siege', aim: s.pendingSiegeAim };
+  if (s.pendingZoneADeplacer) return { source: 'deplacement', zone: s.pendingZoneADeplacer };
   return null;
 }
 
@@ -53,7 +55,7 @@ export type DetenteurDuCiblage =
   | { genre: 'designation' }
   | { genre: 'zone'; zone: ZoneEnPose };
 
-type EtatDuCiblage = Pick<Jeu, 'pendingCleave' | 'pendingDualStrike' | 'pendingAttack' | 'pendingCast' | 'pendingSiegeAim' | 'pendingCascade'>;
+type EtatDuCiblage = Pick<Jeu, 'pendingCleave' | 'pendingDualStrike' | 'pendingAttack' | 'pendingCast' | 'pendingSiegeAim' | 'pendingZoneADeplacer' | 'pendingCascade'>;
 
 export function detenteurDuCiblage(s: EtatDuCiblage): DetenteurDuCiblage | null {
   if (s.pendingCleave && !s.pendingAttack && coupFerme(s)) return { genre: 'pendingCleave' };
@@ -77,6 +79,7 @@ const PORTEUR_PAR_GENRE = {
 const PORTEUR_PAR_ZONE = {
   incantation: undefined,
   siege: 'pendingSiegeAim',
+  deplacement: 'pendingZoneADeplacer',
 } as const satisfies Record<ZoneEnPose['source'], HorsModalCoveredKey | undefined>;
 
 type Porteur = (typeof PORTEUR_PAR_GENRE)[keyof typeof PORTEUR_PAR_GENRE] | (typeof PORTEUR_PAR_ZONE)[keyof typeof PORTEUR_PAR_ZONE];
@@ -115,5 +118,5 @@ export function coupFerme(s: Partial<Jeu>): boolean {
  *  zone n'est en pose (`zoneEnPose`) ni adversaire à désigner (`designationOuverte`) : ces gestes de carte SONT ceux de la fenêtre. Lu par
  *  `cliquerLaCaseDuCombat`, `cliquerLeCombattant` et `combatantClickActs`. */
 export function champAttendSaFenetre(s: Partial<Jeu>): boolean {
-  return !coupFerme(s) && !designationOuverte(s) && !zoneEnPose({ pendingCast: s.pendingCast ?? null, pendingSiegeAim: s.pendingSiegeAim ?? null });
+  return !coupFerme(s) && !designationOuverte(s) && !zoneEnPose({ pendingCast: s.pendingCast ?? null, pendingSiegeAim: s.pendingSiegeAim ?? null, pendingZoneADeplacer: s.pendingZoneADeplacer ?? null });
 }

@@ -5,7 +5,8 @@
  * d'une scène est sa scène auteur entrée en jeu aux poses COURANTES de ses navires (#6523) : un navire posé qui a
  * bougé revient à sa pose gardée, ses ponts avec lui, et ce qui est à son bord le suit (`deplacerLeNavire`).
  */
-import { sansLesEntites, type Scene, type SceneEntity } from './scene';
+import { deplacerLeBatiment } from '../batimentDeplace';
+import { poserLesSols, sansLesEntites, type BatimentDeplace, type Scene, type SceneDeLaPartie, type SceneEntity, type SolPose } from './scene';
 import { sceneEnJeu, type SceneEnJeu } from '../lisiere';
 import { deplacementDuNavire, estEntiteDeNavire, porterLEntite, type PoseDemandee } from '../planDeNavire';
 import { sceneMetresPerTile } from '../../geometry/grid';
@@ -31,7 +32,17 @@ export interface SceneMutation {
   seatAssignments?: SeatAssignments;
   /** L'Intégrité de la scène, dès que le jeu l'a dégradée. LSS 38 l.96-98 */
   integrite?: Scene['integrite'];
+  /** Les sols changés en jeu (`poserLesSols`). Absent = aucun. */
+  solsPoses?: SolPose[];
+  /** Les bâtiments changés de place en jeu (`SceneDeLaPartie.batimentsDeplaces`). Absent = aucun. */
+  batimentsDeplaces?: BatimentDeplace[];
+  /** Les zones que le jeu y a posées. #6255 */
+  zonesPosees?: SceneDeLaPartie['zonesPosees'];
 }
+
+/** `scene` où les bâtiments `deplaces` ont changé de place, dans l'ordre. */
+const auxBatimentsDeplaces = (scene: Scene, deplaces: readonly BatimentDeplace[] | undefined, cat: Catalogue): SceneDeLaPartie =>
+  (deplaces ?? []).reduce((s, d) => deplacerLeBatiment(s, d, cat), scene);
 
 /** Forme COMPARABLE d'une occupation : clés triées aux deux niveaux, meubles vidés écartés — deux
  *  occupations qui décrivent la même assise donnent la même chaîne, quel que soit l'ordre d'écriture. */
@@ -48,9 +59,10 @@ function seatShape(assignments: SeatAssignments | undefined): string {
   return JSON.stringify(out);
 }
 
-/** Dérive le delta de `current` vs `authored` (le document de `sceneRegistry`). Renvoie `undefined`
+/** Dérive le delta de `current` vs `auteur` (le document de `sceneRegistry`), ses bâtiments déplacés. Renvoie `undefined`
  *  si aucun changement (ne pas stocker une instance vide — garde `sceneInstances` propre). */
-export function captureMutation(current: Scene, authored: Scene): SceneMutation | undefined {
+export function captureMutation(current: SceneDeLaPartie, auteur: Scene, cat: Catalogue = catalogueDuProcessus()): SceneMutation | undefined {
+  const authored = auxBatimentsDeplaces(auteur, current.batimentsDeplaces, cat);
   const authoredParId = new Map(authored.entities.map((e) => [e.id, e]));
   const currentIds = new Set(current.entities.map((e) => e.id));
   const removedEntityIds = [...authoredParId.keys()].filter((id) => !currentIds.has(id));
@@ -61,17 +73,20 @@ export function captureMutation(current: Scene, authored: Scene): SceneMutation 
   }
   const assiseChangee = seatShape(current.seatAssignments) !== seatShape(authored.seatAssignments);
   const integriteChangee = !memeJsonCanonique(authored.integrite, current.integrite);
-  if (!removedEntityIds.length && !entitesChangees.length && !Object.keys(flags).length && !assiseChangee && !integriteChangee) return undefined;
+  if (!removedEntityIds.length && !entitesChangees.length && !Object.keys(flags).length && !assiseChangee && !integriteChangee && !current.solsPoses && !current.batimentsDeplaces && !current.zonesPosees) return undefined;
   return {
     removedEntityIds, flags,
     ...(entitesChangees.length ? { entitesChangees } : {}),
     ...(assiseChangee ? { seatAssignments: current.seatAssignments ?? {} } : {}),
     ...(integriteChangee ? { integrite: current.integrite } : {}),
+    ...(current.solsPoses ? { solsPoses: structuredClone(current.solsPoses.poses) } : {}),
+    ...(current.batimentsDeplaces ? { batimentsDeplaces: structuredClone(current.batimentsDeplaces) } : {}),
+    ...(current.zonesPosees ? { zonesPosees: structuredClone(current.zonesPosees) } : {}), // #2097
   };
 }
 
 /** Superpose une mutation sur une scène FRAÎCHEMENT clonée (retire les entités retirées, `sansLesEntites`, remplace ou ajoute les
- *  entités changées, fusionne les flags delta, rend l'Intégrité dégradée). PUR (nouvelle Scène).
+ *  entités changées, redéplace les bâtiments, fusionne les flags delta, rend l'Intégrité dégradée et les zones posées, repose les sols changés). PUR (nouvelle Scène).
  *
  *  `partySize` FOURNIE = l'assise superposée est ÉLAGUÉE dans la foulée (`pruneSeatAssignments`) :
  *  une place dont le meuble sort par CETTE mutation, dont le slot manque au catalogue, ou dont le
@@ -79,8 +94,9 @@ export function captureMutation(current: Scene, authored: Scene): SceneMutation 
  *  sans le groupe, on ne peut pas distinguer « héros parti » de « groupe inconnu », et un élagage
  *  muet supprimerait l'assise du meneur. Absent = superposition nue.
  *  No-op complet si `mutation` absente ET aucun élagage demandé. */
-export function applyMutation(cloned: Scene, mutation: SceneMutation | undefined, partySize: number | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): Scene {
-  if (!mutation && partySize === undefined) return cloned;
+export function applyMutation(base: Scene, mutation: SceneMutation | undefined, partySize: number | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): SceneDeLaPartie {
+  if (!mutation && partySize === undefined) return base;
+  const cloned = auxBatimentsDeplaces(base, mutation?.batimentsDeplaces, cat);
   const changees = new Map((mutation?.entitesChangees ?? []).map((e) => [e.id, structuredClone(e)]));
   const sans = mutation ? sansLesEntites(cloned, new Set(mutation.removedEntityIds)) : cloned;
   const gardees = sans.entities.map((e) => changees.get(e.id) ?? e);
@@ -89,7 +105,9 @@ export function applyMutation(cloned: Scene, mutation: SceneMutation | undefined
   const flags = mutation ? { ...cloned.flags, ...mutation.flags } : cloned.flags;
   const assise = mutation?.seatAssignments === undefined ? {} : { seatAssignments: mutation.seatAssignments };
   const integrite = mutation?.integrite && { integrite: mutation.integrite };
-  const out: Scene = { ...sans, entities, flags, ...assise, ...integrite };
+  const zones = mutation?.zonesPosees && { zonesPosees: structuredClone(mutation.zonesPosees) }; // #2097
+  const sols = mutation?.solsPoses && structuredClone(mutation.solsPoses); // #2097
+  const out: SceneDeLaPartie = poserLesSols({ ...sans, entities, flags, ...assise, ...integrite, ...zones }, sols ?? sans.solsPoses?.poses ?? []);
   return partySize === undefined ? out : { ...out, seatAssignments: pruneSeatAssignments(out, partySize, cat) };
 }
 
@@ -114,14 +132,14 @@ export function sceneDeBase(auteur: Scene, navires: readonly SceneEntity[], cat:
 
 /** Le delta de la scène courante `courante` contre sa base aux poses courantes (`sceneDeBase`), ses navires comparés
  *  à ceux de `auteur` : un navire qui a bougé y entre. */
-export function mutationDeLaScene(courante: Scene, auteur: Scene, cat: Catalogue = catalogueDuProcessus()): SceneMutation | undefined {
+export function mutationDeLaScene(courante: SceneDeLaPartie, auteur: Scene, cat: Catalogue = catalogueDuProcessus()): SceneMutation | undefined {
   const base = sceneDeBase(auteur, naviresDe(courante, cat), cat);
-  return captureMutation(courante, { ...base, entities: [...base.entities.filter((e) => !estEntiteDeNavire(e, cat)), ...naviresDe(auteur, cat)] });
+  return captureMutation(courante, { ...base, entities: [...base.entities.filter((e) => !estEntiteDeNavire(e, cat)), ...naviresDe(auteur, cat)] }, cat);
 }
 
 /** La scène que rend la mutation `mutation` de `auteur` : sa base aux poses des navires de la mutation
  *  (`sceneDeBase`), clonée, la mutation appliquée (`applyMutation`, `partySize`). PUR. */
-export function sceneDeLaMutation(auteur: Scene, mutation: SceneMutation | undefined, partySize: number | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): Scene {
+export function sceneDeLaMutation(auteur: Scene, mutation: SceneMutation | undefined, partySize: number | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): SceneDeLaPartie {
   const base = sceneDeBase(auteur, naviresDe(applyMutation(auteur, mutation), cat), cat);
   return applyMutation(structuredClone(base), mutation, partySize, cat);
 }
@@ -129,7 +147,7 @@ export function sceneDeLaMutation(auteur: Scene, mutation: SceneMutation | undef
 /** La scène courante `courante` de la scène auteur `auteur` dont les navires deviennent `navires` : sa mutation
  *  (`mutationDeLaScene`) rejouée sur la base aux nouvelles poses (`sceneDeBase`), ce que les ponts d'un navire qui la
  *  quitte y posaient parti avec eux, l'état magique du lieu gardé. Toute écriture qui change les poses des navires d'une scène en jeu passe ici. PUR. */
-export function sceneAuxNavires(courante: Scene, auteur: Scene, navires: readonly SceneEntity[], cat: Catalogue = catalogueDuProcessus()): Scene {
+export function sceneAuxNavires(courante: SceneDeLaPartie, auteur: Scene, navires: readonly SceneEntity[], cat: Catalogue = catalogueDuProcessus()): SceneDeLaPartie {
   const m = mutationDeLaScene(courante, auteur, cat);
   const apres = sceneDeBase(auteur, navires, cat);
   const restent = new Set([...apres.entities, ...auteur.entities].map((e) => e.id));
@@ -140,6 +158,9 @@ export function sceneAuxNavires(courante: Scene, auteur: Scene, navires: readonl
     flags: m?.flags ?? {},
     ...(m?.seatAssignments === undefined ? {} : { seatAssignments: m.seatAssignments }),
     ...(m?.integrite && { integrite: m.integrite }),
+    ...(m?.solsPoses && { solsPoses: m.solsPoses }),
+    ...(m?.batimentsDeplaces && { batimentsDeplaces: m.batimentsDeplaces }),
+    ...(m?.zonesPosees && { zonesPosees: m.zonesPosees }),
     removedEntityIds: [...(m?.removedEntityIds ?? []).filter((id) => !deLAuteur.has(id)), ...[...deLAuteur.keys()].filter((id) => !ids.has(id))],
     entitesChangees: [
       ...(m?.entitesChangees ?? []).filter((e) => !estEntiteDeNavire(e, cat) && !parties.has(e.id)),
@@ -153,7 +174,7 @@ export function sceneAuxNavires(courante: Scene, auteur: Scene, navires: readonl
  *  ce qui est à son bord au départ (la case de son ancre sur ses ponts), hors de ce que sa fiche y pose de nouveau,
  *  porté avec lui (`porterLEntite`), les flags de ses cases et de ses arêtes avec eux ; `null` s'il n'y est pas posé
  *  ou si ses ponts ne tiennent pas dans la carte à l'arrivée. PUR. */
-export function deplacerLeNavire(courante: Scene, auteur: Scene, id: string, vers: PoseDemandee, cat: Catalogue = catalogueDuProcessus()): Scene | null {
+export function deplacerLeNavire(courante: SceneDeLaPartie, auteur: Scene, id: string, vers: PoseDemandee, cat: Catalogue = catalogueDuProcessus()): SceneDeLaPartie | null {
   const navires = naviresDe(courante, cat);
   const avant = sceneDeBase(auteur, navires, cat);
   const d = deplacementDuNavire(avant, id, vers, cat);
@@ -163,7 +184,7 @@ export function deplacerLeNavire(courante: Scene, auteur: Scene, id: string, ver
   const changees = new Set((mutationDeLaScene(courante, auteur, cat)?.entitesChangees ?? []).map((e) => e.id));
   const mpt = sceneMetresPerTile(courante);
   const portee = (e: SceneEntity) => e.id !== id && d.bord.has(`${e.pos.x},${e.pos.y},${e.z ?? 0}`) && (!derivees.has(e.id) || changees.has(e.id));
-  const portees: Scene = {
+  const portees: SceneDeLaPartie = {
     ...courante,
     entities: courante.entities.map((e) => (portee(e) ? porterLEntite(e, d.carte, d.quarts, mpt, cat) : e)),
     flags: Object.fromEntries(Object.entries(courante.flags ?? {}).map(([cle, v]) => [d.cles.get(cle) ?? cle, v])),

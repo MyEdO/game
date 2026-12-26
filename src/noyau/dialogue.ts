@@ -42,6 +42,7 @@ import { ownsGroupDecision } from './netOwnership';
 import { t } from '../i18n';
 import type { NomDeDonnee } from '../i18n/playerText';
 import { surfaceTientLaMain } from './modalArbiter';
+import { nouvellesDuMonde, type Nouvelle } from './nouvelles';
 import type { Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { IdDeReponseDeDialogue } from './designations';
@@ -259,6 +260,7 @@ export function testAnnonce(flow: Flow | undefined, ctx: ContexteDuTest): TestAn
     case 'choix':
     case 'repartition':
     case 'pourChaque':
+    case 'repeter':
       return undefined;
     default:
       return flow satisfies never;
@@ -290,6 +292,8 @@ export interface ConversationEnVue {
   orateur: { id: string; nom: string } | null;
   /** La réplique du nœud, en Markdown verbatim ; `null` sans réplique. */
   replique: string | null;
+  /** Les nouvelles du monde qu'il raconte ensuite (`nouvellesDuMonde`) ; `null` : ce nœud n'en demande pas. */
+  nouvelles: Nouvelle[] | null;
   reponses: ReponseEnVue[];
 }
 
@@ -323,6 +327,7 @@ export function conversationEnVue(s: Jeu): ConversationEnVue | null {
   return {
     orateur: interlocuteur(s) ?? null,
     replique: node.desc ?? null,
+    nouvelles: node.nouvelles ? nouvellesDuMonde(s, node.nouvelles) : null,
     reponses: reponsesDuNoeud(s).map((r) => ({ ...r, geste: { verbe: 'fenetreChoisir', args: ['dialogue', 'reponse', r.id] } })),
   };
 }

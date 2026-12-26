@@ -11,7 +11,7 @@ import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import { elanFixe } from '../engine/elan.testkit';
 import { deFixe, desEnSuite } from '../engine/dice.testkit';
 import { rollTest } from '../engine/tests';
-import { JET_DE_TEST } from '../engine/tests.testkit';
+import { JET_DE_TEST, verdictFixe, drFixe } from '../engine/tests.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { resolveWeaponArea, areaTargets, blastRadiusTiles, type AreaHit } from './combatArea';
 import { resolveQualities } from '../engine/qualities/dispatch';
@@ -150,7 +150,7 @@ describe('resolveWeaponArea — Tir de zone (bandes RAW)', () => {
     const vu = foe('vu', 10, 8); // 2 cases de la cible, ligne dégagée
     const cache = foe('cache', 10, 12); // 2 cases de la cible, derrière la fumée
     const { get, set } = mountBattle([atk, tgt, vu, cache], 2);
-    banc.setState({ battle: { ...get().battle!, zones: [{ label: 'Fumée', tiles: [{ x: 4, y: 11 }, { x: 5, y: 11 }, { x: 6, y: 11 }, { x: 4, y: 12 }, { x: 5, y: 12 }, { x: 6, y: 12 }], rounds: 2, blocksLoS: true }] } as never });
+    banc.setState({ battle: { ...get().battle!, zones: [{ label: 'Fumée', tiles: [{ x: 4, y: 11 }, { x: 5, y: 11 }, { x: 6, y: 11 }, { x: 4, y: 12 }, { x: 5, y: 12 }, { x: 6, y: 12 }], duration: { scale: 'rounds', left: 2 }, blocksLoS: true }] } as never });
     const w = rangedWeapon([{ id: TIR_DE_ZONE, value: 5 }], 60, 12); // Indice 5 : rayon 2 cases, jusqu'à 5 créatures
     const wv = vu.wounds.current, wc = cache.wounds.current;
     resolveWeaponArea(get, set, mkHit(atk, tgt, w, 12, 10), areaTargets(null, [atk, tgt, vu, cache], 2));
@@ -307,8 +307,8 @@ describe('l’aire d’un tir qui abat sa cible (LDB 62 l.254 ; AA 08 l.93)', ()
 
   it('la bordée : la pièce qui tire après la chute de la cible frappe encore son aire (MDG 14 l.128)', () => {
     const { get, set, atk, cible, voisin } = devantLaCible();
-    const jet = { piece: true, label: 'Tir de batterie', base: 0, modifier: 0, target: 0, roll: 31, sl: 1, success: true } as never;
-    const tir = { tireurId: atk.id, weapon: rangedWeapon([{ id: EXPLOSION, value: 3 }], 60, 8), jet };
+    const issue = { success: verdictFixe(true), sl: drFixe(1) };
+    const tir = { tireurId: atk.id, weapon: rangedWeapon([{ id: EXPLOSION, value: 3 }], 60, 8), issue, de: 31 };
     jouerLesTirsDeBordee(get, set, { passe: PASSE, targetId: cible.id, actedAvant: false, tirs: [tir] });
     draineEtapes(get, 20);
     const apresUne = 20 - voisin.wounds.current;

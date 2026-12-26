@@ -7,6 +7,7 @@ import {
   aLInterieur,
   ambitionsDuPorteur,
   bourseDeLaCompagnie,
+  caractereDe,
   careerLabelFor,
   commandeIci,
   compagnieParId,
@@ -17,7 +18,6 @@ import {
   coutDeLaSemaine,
   dayPhase,
   departVers,
-  detenusDuGroupe,
   effetsDeLAppel,
   effectifDeLaCompagnie,
   employeurDuGroupe,
@@ -65,12 +65,14 @@ import {
   type Pt,
   type TestAnnonce,
   rangsDeLaBande,
+  retenusDuGroupe,
 } from '../noyau/index';
 import { nomEtNombre, pluriel, t } from '../i18n';
 import { annonceDeLAffiche, repliqueDuPorteParole, titreDeLAffiche } from './ecran';
 import type { Jeu as JeuDeLHote } from './elements';
 import { recruesParMetier } from './fondation';
 import type { CoupJoue } from './jouerLeJeu';
+import { repliqueDite } from './nouvelles';
 import { quandDuMonde, texteDeLaGeole } from './projection';
 import { NOM_DE_VERBE } from './verbes.generated';
 
@@ -307,11 +309,12 @@ function abordeEnScene(s: Partie, aborde: string | null, cat: Catalogue): EnScen
   const tenu = tenancier?.etablissement?.id ?? (aborde.startsWith(SANS_TENANCIER) ? aborde.slice(SANS_TENANCIER.length) : undefined);
   if (tenu === undefined) return null;
   const service = lieuEnVue(s)?.services.find((x) => x.id === tenu);
+  const gestes = service?.gestes ?? [];
   const nom = tenancier?.kind === 'personnage' ? nomEnVue(s, aborde) : null;
   return {
     orateur: nom ? { id: aborde, nom, visage: true } : null,
     replique: service ? service.accueil ?? (tenancier ? t('ecran.enScene.etablissement') : service.nom) : t('ecran.enScene.rien'),
-    reponses: [...(service?.gestes ?? []).flatMap((g) => reponsesDuService(s, g, cat)), laisser],
+    reponses: [...[...gestes.filter((g) => g.refus === null), ...gestes.filter((g) => g.refus !== null)].flatMap((g) => reponsesDuService(s, g, cat)), laisser],
   };
 }
 
@@ -410,8 +413,8 @@ function siteEnScene(s: Partie, cat: Catalogue): EnScene['conversation'] {
 /** Le héros `h` au pied de l'écran : ses Blessures et ses États. */
 const membreEnScene = (h: Combatant): EnScene['equipe'][number] => ({ id: h.id, nom: h.label, vie: [h.wounds.current, h.wounds.max], etats: h.conditions.map((e) => (e.value > 1 ? `${conditionLabel(e.id)} ×${e.value}` : conditionLabel(e.id))) });
 
-/** Un membre du groupe en route : ce qu'il est, ce qu'il a sur lui (`porte`) et dans son sac, et les rôles de marche qui s'offrent à lui (`marcheursEnVue`), chacun sous sa `famille`, ce qu'il rapporte en `effet`. */
-export interface MarcheurEnScene { id: string; nom: string; qui: string | null; vie: [courant: number, max: number]; etats: string[]; porte: string[]; sac: string[]; roles: { id: string; libelle: string; famille: MarcheurEnVue['roles'][number]['famille']; effet: string | null; competence: string | null; tenu: boolean; refus: string | null; jeu: JeuDeLHote }[] }
+/** Un membre du groupe en route : ce qu'il est, son caractère s'il en a un, ce qu'il a sur lui (`porte`) et dans son sac, et les rôles de marche qui s'offrent à lui (`marcheursEnVue`), chacun sous sa `famille`, ce qu'il rapporte en `effet`. */
+export interface MarcheurEnScene { id: string; nom: string; qui: string | null; caractere: string | null; vie: [courant: number, max: number]; etats: string[]; porte: string[]; sac: string[]; roles: { id: string; libelle: string; famille: MarcheurEnVue['roles'][number]['famille']; effet: string | null; competence: string | null; tenu: boolean; refus: string | null; jeu: JeuDeLHote }[] }
 
 /** La bourse du groupe et, quand le tour paie ses repas, ce que lui coûte la semaine, repas et gages (`coutDeLaSemaine`). LDB 57 l.36 */
 function bourseEnScene(s: Partie): string {
@@ -428,7 +431,7 @@ export function groupeEnScene(s: Partie): { membres: MarcheurEnScene[]; bourse: 
   const libres = Math.max(0, s.tailleDuGroupe - s.party.length);
   return {
     membres: membres.map((h) => ({
-      ...membreEnScene(h), qui: [careerLabelFor(h), rangs(h.id) && t(`ecran.bande.${rangs(h.id)!}`)].filter(Boolean).join(' · ') || null,
+      ...membreEnScene(h), qui: [careerLabelFor(h), rangs(h.id) && t(`ecran.bande.${rangs(h.id)!}`)].filter(Boolean).join(' · ') || null, caractere: caractereDe(h, cat).map((r) => r.libelle).join(' · ') || null,
       porte: (h.items ?? []).filter((x) => x.equipped).map((x) => itemLabel(x, cat)), sac: (h.items ?? []).filter((x) => !x.equipped).map((x) => itemLabel(x, cat)),
       roles: (marcheurs.get(h.id)?.roles ?? []).map(({ id, libelle, famille, effet, competence, tenu, refus, geste }) => ({ id, libelle, famille, effet, competence, tenu, refus: humanizeRefus(refus, cat), jeu: { type: geste.verbe, args: geste.args } })),
     })),
@@ -454,7 +457,7 @@ export function enScene(s: Partie, aborde: string | null = null): EnScene | null
   const pile = [...objectifsDeLaPartie(s.objectives), ...s.objectives.filter((o) => o.porteur && 'heros' in o.porteur && o.porteur.heros === meneur?.id)];
   const but = objectifEnTete(pile.filter((o) => !etapes.has(o.id)));
   const libres = effectifDeLaCompagnie(s, s.compagnieDuGroupe);
-  const geole = libres.some((h) => !h.dead) ? undefined : detenusDuGroupe(s).find((d) => !d.heros.dead);
+  const geole = libres.some((h) => !h.dead) ? undefined : retenusDuGroupe(s).find((d) => !d.heros.dead);
   const vers = but?.vers?.qui !== undefined && but.vers.lieu.id === ici?.id ? versLaPersonne(s, but.vers.qui) : null;
   const porteurs = geole ? [] : porteursEnVue(s).flatMap(({ id, genre, nom, pos }): PorteurEnScene[] => (nom === undefined ? [] : [{
     id, nom, role: genre === 'personnage' ? roleDe(s, id) : roleDeLaChose(s, id), pos: { ...pos, z: pos.z ?? 0 }, personne: genre === 'personnage',
@@ -485,10 +488,10 @@ export function enScene(s: Partie, aborde: string | null = null): EnScene | null
       aborder: cle ? { geste: t(cle.personne ? 'ecran.enScene.parler' : 'ecran.enScene.approcher', { nom: cle.nom }), jeu: cle.jeu }
         : entree && !entree.refus && but.vers?.lieu.id === ici?.id ? { geste: entree.nom, jeu: { type: entree.geste.verbe, args: entree.geste.args } } : null,
     } : null,
-    equipe: (geole ? detenusDuGroupe(s).map((d) => d.heros) : libres).map(membreEnScene),
+    equipe: (geole ? retenusDuGroupe(s).map((d) => d.heros) : libres).map(membreEnScene),
     porteurs: [...porteurs, ...passage],
     sorties: geole || s.site ? [] : sortiesEnScene(s),
-    conversation: suspendue ? abordeEnScene(s, aborde, cat) : !conversation ? siteEnScene(s, cat) : { orateur: conversation.orateur && { ...conversation.orateur, visage: !!s.scene?.entities.every((e) => e.id !== conversation.orateur!.id || e.kind === 'personnage') }, replique: conversation.replique ?? '', reponses: conversation.reponses.filter((r) => r.refus?.motif !== 'sansIntrigue').map((r) => reponseEnScene(s, r, cat)) },
+    conversation: suspendue ? abordeEnScene(s, aborde, cat) : !conversation ? siteEnScene(s, cat) : { orateur: conversation.orateur && { ...conversation.orateur, visage: !!s.scene?.entities.every((e) => e.id !== conversation.orateur!.id || e.kind === 'personnage') }, replique: repliqueDite(conversation), reponses: conversation.reponses.filter((r) => r.refus?.motif !== 'sansIntrigue').map((r) => reponseEnScene(s, r, cat)) },
     captif: geole !== undefined,
     commande: commandeIci(s),
   };

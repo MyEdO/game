@@ -36,14 +36,15 @@ export function mineDuMonde(worldMap: WorldMap | undefined, catalogue: Catalogue
   banc.setState((s) => ({ worldMap: worldMap ?? null, ...avecLaPosition(s, { lieu: lieu as never }) }));
   mettreLeMJ(banc);
   const service = () => banc.getState().worldMap!.places.find((p) => p.id === lieu)!.services?.find((x) => x.id === MINE);
-  /** Joue les étapes ouvertes, l'Événement de la mine sur `evenement`, tout Test seul au DR `dr`, tout autre dé sur `de` ;
+  /** Joue les étapes ouvertes, l'Événement de la mine sur `evenement`, tout Test seul au DR `dr`, tout autre dé, sévérité d'une
+   *  Blessure critique comprise, sur `de` ;
    *  rend les adversaires de la poursuite traversée. */
   const drainer = ({ evenement = 1, de = 1, poursuite = 1, dr }: DesDeLaMine = {}): readonly string[] => {
     let adversaires: readonly string[] = [];
     for (let p = banc.getState().pendingCascade; p; p = banc.getState().pendingCascade) {
       adversaires = pursuitOf(banc.getState())?.fiches?.map(nomDe) ?? adversaires;
       if (dr !== undefined && p.participants[p.cursor]?.jet === 'test') confirmerLeTestDuFlow(banc, dr >= 0, dr);
-      else avanceEtapeCascade(banc.getState, (e) => (e.table && !e.table.result ? (e.table.tableId === 'evenements-de-la-mine' ? evenement : jetSansEffet(e.table.tableId)) : e.kind === 'mouvementDePoursuite' ? poursuite : de));
+      else avanceEtapeCascade(banc.getState, (e) => (e.table && !e.table.result && !e.critSeverity ? (e.table.tableId === 'evenements-de-la-mine' ? evenement : jetSansEffet(e.table.tableId)) : e.kind === 'mouvementDePoursuite' ? poursuite : de));
     }
     return adversaires;
   };

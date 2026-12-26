@@ -3,10 +3,8 @@ import { META_PROSE, proseAdressable, type ContexteProse } from '../grammaire/pr
 /** LDB 48. */
 import { z } from 'zod';
 import {
-  charKeySchema,
   couleurHexSchema,
   enumNomme,
-  missileBypassSchema,
   matiereDArmureSchema,
   sourceRefSchema,
   castingKindSchema,
@@ -16,7 +14,7 @@ import { document } from '../grammaire/document';
 import { effetDeclencheHorsSourcesSchema, executeesDe, flowTestSchema } from '../grammaire/mecanique';
 import { composantDuDomaineSchema } from '../grammaire/incantation';
 import { idDe, ref, refOuSpec, refs } from '../grammaire/ref';
-import { contrecoupSchema, surmenageSchema, ventsAffaiblisSchema } from '../grammaire/sort';
+import { contrecoupSchema, foulePorteeSchema, surincantationHorsDuSortSchema, surmenageSchema, ventsAffaiblisSchema } from '../grammaire/sort';
 import { CIBLE_D_APPARTENANCE, DECLARABLE_PAR_UN_PORTEUR } from '../grammaire/sousListes';
 
 /** Clé de rôle d'une table déclarée par un Domaine (`tables`), visée par `domainTable` d'une rangée de miscast. VDM 02 l.238. */
@@ -27,6 +25,9 @@ export const famille = 'entite';
 
 /** Le passage qui porte un modificateur du Vent ou son annulation : adressé au livre, ou écrit ici. */
 const PROSE: ContexteProse = { type: 'domains', exigeProse: true };
+
+/** LDB 48. */
+export const missileBypassSchema = enumNomme({ metal: 'PA métalliques', nonMagic: 'PA non magiques' });
 
 /** VDM 04 ; VDM 11. */
 export const domainCircumstanceSchema = enumNomme({
@@ -112,11 +113,12 @@ const doc = document(
     /** Ops appliquées AU LANCEUR après une incantation réussie. */
     casterOps: executeesDe().optional(),
 
-    castBonus: nommerChamps(z.strictObject({ perCondition: idDe('etat'), radiusStat: charKeySchema, bonus: z.number() }), {
-      perCondition: { label: 'par État' },
-      radiusStat: { label: 'caractéristique du rayon' },
-      bonus: { label: 'bonus' },
-    }).optional(),
+    /** LDB 48 l.203 ; TT 11 l.21-22 */
+    castBonus: foulePorteeSchema.optional(),
+    /** TT 11 l.17 */
+    sortsSansDomaine: z.literal(true).optional(),
+    /** TT 11 l.124 */
+    surincantation: surincantationHorsDuSortSchema.optional(),
 
     /** LDB 48 l.690 ; CRB 070 l.71, l.95-109 */
     environmentBonus: nommerChamps(z.strictObject({
@@ -218,7 +220,9 @@ const doc = document(
       hint: 'Les Sorts à Dégâts du Domaine ignorent les PA d’une matière — et peuvent en tirer un bonus de Dégâts',
     },
     casterOps: { label: 'Effets appliqués au lanceur', hint: 'Ops appliquées au lanceur après une incantation réussie' },
-    castBonus: { label: 'Bonus d’incantation conditionnel', hint: 'Bonus lié à un État porté à portée' },
+    castBonus: { label: 'Foule autour du lanceur', hint: 'Ce que les Tests de magie tirent de qui se tient à portée' },
+    sortsSansDomaine: { label: 'Régit les Sorts sans Domaine', hint: 'Sa foule, son contrecoup et ses options valent aussi pour les Sorts sans Domaine de qui le pratique' },
+    surincantation: { label: 'Options de Surincantation', hint: 'Offertes à tout Sort lancé dans le Domaine' },
     environmentBonus: {
       label: 'Bonus de lieu',
       hint: 'Ce que gagne l’Incantation ou la Focalisation là où le Vent se rassemble : un environnement de Scène, ou ses Vents prépondérants',

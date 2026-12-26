@@ -1,24 +1,49 @@
 /**
- * LE SOIN PAR LE PONT (#3328) : « Magie en combat » joué comme Godot le joue. Le groupe franchit la ligne d'engagement,
- * les tours passent jusqu'au Tueur, qui soigne : son offre, puis son patient au clic. La fenêtre du soin nomme le patient
+ * LE SOIN PAR LE PONT (#3328) : un combat dont le soldat entre blessé, joué comme Godot le joue. Les tours passent
+ * jusqu'au Tueur, son voisin, qui soigne : son offre, puis son patient au clic. La fenêtre du soin nomme le patient
  * et règle l'acte et le Test en choix nommés (`fenetreDuSoin`), chaque option fermée avec sa raison.
  */
 import { describe, it, expect } from 'vitest';
 import { drainer, table, type Reponse, enFocus, fenetresVidees } from './pont.testkit';
-import { CLIC_DU_CHAMP } from '../../../src/noyau/index';
 import type { Bouton, Choix } from '../../../src/hote/elements';
 import { type Suite } from './pont';
 import { clicDuCombattant } from '../../../src/hote/projection';
+import { buildScene } from '../../../src/noyau/mapSpec';
+import { contenu } from '../../../src/scenes/fixtures/contenuDuCommun';
+import { groupeDeScenario } from '../../../src/scenes/test-scenarios/_heros';
+import type { TestScenario } from '../../../src/scenes/test-scenarios/_shared';
 
-const { appel } = table();
+/** Le Tueur au contact d'un soldat blessé, un adversaire hors de portée. */
+const SOIN: TestScenario = {
+  id: 'soin',
+  order: 0,
+  category: 'rendu',
+  icon: 'scenario/galerie',
+  title: 'Soin',
+  tests: 'Le soin d’un allié blessé, au contact.',
+  partyNote: 'Le Tueur soigne le soldat.',
+  autoCombat: 'enc-soin',
+  construire: (idNeuf, cat) => {
+    const party = groupeDeScenario(idNeuf, 'soldat', 'tueur');
+    party[0].wounds.current = 5;
+    party.forEach((h, i) => { h.pos = { x: 2, y: 5 + i }; });
+    return {
+      party,
+      scene: buildScene({
+        id: 'soin', label: 'Pré', size: [30, 12], terrain: 'herbe', ambientLight: 'jour', heroStart: [2, 5],
+        encounters: [{ id: 'enc-soin', enemies: [{ creature: { id: 'humain' }, pos: { x: 28, y: 5 } }] }],
+      }, cat),
+    };
+  },
+};
+const { appel } = table(undefined, null, { ...contenu, scenarios: [SOIN] });
 
 const jouer = (r: Reponse): Suite => fenetresVidees(appel, drainer(appel, r).suite);
 const offre = (suite: Suite, id: string): Bouton => suite.vue.zones['combat.offres'].flatMap((c) => c.valeurs).find((b) => b.id === id)!;
 
 describe('le soin par le pont', () => {
   it('soigner un allié : le patient, l’acte et le Test en choix, chacun fermé avec sa raison', () => {
-    jouer(appel('demarrer', { scenario: 'magie', graine: 2 }));
-    let suite = jouer(appel('jouer', { type: CLIC_DU_CHAMP, args: [{ x: 16, y: 11 }] }));
+    let suite = jouer(appel('demarrer', { scenario: 'soin', graine: 7 }));
     for (let tours = 0; suite.vue.zones['combat.actif'][0]?.nom !== 'Tueur'; tours++) {
       expect(tours, 'Le Tueur prend la main').toBeLessThan(5);
       suite = jouer(appel('jouer', offre(suite, 'fin-de-tour').jeu));

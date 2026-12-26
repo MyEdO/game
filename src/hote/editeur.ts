@@ -670,8 +670,9 @@ export interface ZonesDeLEditeur {
    * entrée des fiches que l'hôte sert qu'il ne couvre pas (`SessionDEdition.entreesDeFiche`), à couvrir ;
    *
    * d'une zone d'effet encore, le formulaire tiré du schéma de son Test de traversée (`crossTest`), de ses effets à
-   * la traversée (`onCross`) et à chaque Round (`perRound`), et, quand elle barre le passage, des groupes qu'elle bloque
-   * (`barrier.blockGroups`, chacun au catalogue des Groupes), d'un déclencheur, celui de sa condition d'entrée (`when`)
+   * la traversée (`onCross`), du sens où elle les joue (`franchit`), à chaque Round (`perRound`), de qui elle concerne (`qui`)
+   * et, quand elle barre le passage, du sens où elle le fait (`barriere.deuxSens`), du Test qui la franchit et de ce que
+   * joue sa réussite (`barriere.test`, `barriere.reussite`), d'un déclencheur, celui de sa condition d'entrée (`when`)
    * et de son flux (`flow`), chaque élément d'id `valeur/<chemin>`, un élément de liste sous le rang de son chemin : un objet
    * présent, sa ligne titre, ses champs, puis « Retirer » si son absence est admise ; absent, « Ajouter », qui pose sa
    * valeur neuve (ses seuls champs requis), ou le choix de l'objet parmi ceux que son contexte pose, absent s'il n'en
@@ -711,7 +712,7 @@ export interface ZonesDeLEditeur {
    * déclencheur refusé avec sa raison comme un dialogue.
    *
    * Chaque bouton joue `{ geste: 'zone', patch }` (`patchZone`, `src/noyau/sceneEdit.ts`), `patch` portant `z`, `once`,
-   * `lieux`, `qualite`, `presentation` (`null` : non déclarée), `forme`, `pleine`, `blocksLoS`, `barrier` ou `couvre`
+   * `lieux`, `qualite`, `presentation` (`null` : non déclarée), `forme`, `pleine`, `blocksLoS`, `barriere` ou `couvre`
    * (`null` : aucune), ou, du formulaire tiré du schéma, `{ geste: 'valeur', porteur, chemin, valeur? }`.
    *
    * D'un corps : le formulaire qui le nomme, son type de bâtiment en liste, sans type ou chaque type de
@@ -1721,7 +1722,7 @@ function inspecteurDeZone(s: SessionDEdition, zone: ZoneLue, branches?: readonly
       ...emprise(ez.id, s.outil),
       boutonDEdition('zone/pleine', t('ecran.editeur.zone.emprise.pleine'), sur({ pleine: true }), false, ez.tiles ? null : t('ecran.editeur.zone.emprise.dejaPleine')),
       boutonDEdition('zone/blocksLoS', t('ecran.editeur.zone.blocksLoS'), sur({ blocksLoS: !ez.blocksLoS }), !!ez.blocksLoS),
-      boutonDEdition('zone/barrier', t('ecran.editeur.zone.barrier'), sur({ barrier: !ez.barrier }), !!ez.barrier),
+      boutonDEdition('zone/barriere', t('ecran.editeur.zone.barriere'), sur({ barriere: !ez.barriere }), !!ez.barriere),
       ...couverture(s, 'zone/couvre', ez.couvre, (couvre) => sur({ couvre })),
       ...formulaireDuPorteur(s, { sorte: 'zone', id: ez.id }, ez, branches),
     );

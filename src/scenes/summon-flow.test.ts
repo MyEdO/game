@@ -117,10 +117,10 @@ describe('applySummon', () => {
     expect(lines).toEqual(summons.map((s) => ({ sorte: 'fait', fait: { genre: 'presence', cible: s.id, camp: 'groupe', raison: 'invocation', valeur: 1 }, nom: nomDe(s), source })));
   });
 
-  it('hors rencontre, rien n’est posé et l’entrée le dit (#6387)', () => {
+  it('sans scène, rien n’est posé et l’entrée le dit (#6387)', () => {
     const c = caster();
     const h = harness(battle([c]));
-    const horsRencontre: Get = () => ({ ...h.get(), battle: null });
+    const horsRencontre: Get = () => ({ ...h.get(), battle: null, scene: null });
     expect(applySummon(horsRencontre, h.set, c, { creature: { id: zombie }, count: 2 }, {}))
       .toEqual([{ sorte: 'sansObjet', nom: nomDe(c), raison: { motif: 'invocationHorsRencontre' } }]);
     expect(h.state().battle.combatants).toEqual([c]);

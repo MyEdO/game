@@ -12,7 +12,7 @@
  */
 import { tempsSubiPar } from './meteoDuLieu';
 import type { Get, PatchDeFlux, Set } from './flowTypes';
-import { memeCleDObjectif, type Compagnie, type Detenu, type Jeu, type Objective } from './etat';
+import { memeCleDObjectif, type Compagnie, type Jeu, type Objective } from './etat';
 import type { GesteDuNoyau, GesteFermable } from './actionsDuNoyau';
 import type { CatalogueDeLaPartie, FabriqueDuNoyau } from './machinerieDuNoyau';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
@@ -2911,8 +2911,8 @@ export type RapportDeRencontre = OuDeLaRencontre & {
   possessions: Possession[];
   biens: { ref: RefDeLieu; marques: MarquePosee[] }[];
   journal: EntreeDuJournal[];
-  /** Les membres mis à la geôle pendant l'affaire, chacun avec l'effet de son terme. MyEdO/game#7658 */
-  detenus: { detenu: Detenu; termes: ScheduledEffect[] }[];
+  /** Les membres mis à la geôle ou sortis du monde pendant l'affaire, chacun avec l'effet de son terme. MyEdO/game#7658 */
+  detenus: { detenu: Jeu['detenus'][number]; termes: ScheduledEffect[] }[];
   /** Ce que garde la partie des héros sortis (`EtatDeSuccession.retires`). LDB 19 l.89 */
   retires: NonNullable<Jeu['succession']['retires']>;
   /** Ce que rend la compagnie du groupe de la partie dérivée, ceux qu'on y a abattus compris ; absent quand elle n'est

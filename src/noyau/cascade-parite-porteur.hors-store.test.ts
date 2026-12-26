@@ -98,9 +98,9 @@ describe('#1426 — parité de PORTEUR : le pilote de cascade ne connaît pas «
    * au premier ajout (un porteur, une cadence, un siège). Ce qui se verrouille ici est donc la FORME :
    * `tirageSansSiege` délègue au prédicat commun pour TOUT porteur, sans tester l'identité de l'étape.
    */
-  it('FORME — `cascade.tirageSansSiege` délègue à `surfaceOf(porteurDe(st))`, sans brancher sur le porteur', () => {
+  it('FORME — `cascade.tirageSansSiege` délègue à `surfaceDeLEtapeA(porteurDe(st))`, sans brancher sur le porteur', () => {
     const corps = corpsDe(join('src', 'noyau', 'cascade.ts'), 'function tirageSansSiege');
-    expect(corps, 'le porteur se dérive (`porteurDe`), il ne se teste pas').toContain('surfaceOf(get, porteurDe(st))');
+    expect(corps, 'le porteur se dérive (`porteurDe`), il ne se teste pas').toContain('surfaceDeLEtapeA(get, st, porteurDe(st))');
     expect(corps, 'une branche par TYPE de porteur rouvre les deux tables de vérité de #1426').not.toMatch(/actorId|worldOwner/);
   });
 

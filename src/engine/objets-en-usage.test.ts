@@ -53,7 +53,7 @@ describe('l’attaque subie par le porteur, selon le milieu (ADE II 04 l.504)', 
 
 describe('le Test opposé au porteur (ADE II 04 l.498, l.501, l.504)', () => {
   const subi = (id: string, ...[sujet, milieu]: [Parameters<typeof incomingTestLines>[1], Parameters<typeof incomingTestLines>[2]?]) =>
-    somme(incomingTestLines(porteur(id), sujet, milieu, cat));
+    somme(incomingTestLines(porteur(id), sujet, milieu, cat).surLaCible);
   it.each([
     ['le milieu nommé', 'manteau', { skill: { id: 'perception' } }, 'sauvage', -20],
     ['un autre milieu', 'manteau', { skill: { id: 'perception' } }, 'urbain', 0],

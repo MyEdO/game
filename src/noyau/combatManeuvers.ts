@@ -12,6 +12,7 @@
  */
 import { traitsPortes } from '../engine/talentsPossedes';
 import { campOf, type Camp } from '../engine/relations';
+import { garderLesBlessures } from '../engine/reportDesBlessures';
 import type { Get, Set as SetFn } from './flowTypes';
 import type { BattleState, Jeu } from './etat';
 import {
@@ -26,7 +27,8 @@ import { elanDe, poserLElan, regleDElanJoue } from '../engine/elan';
 import { sansEsquive } from '../engine/jambes';
 import { nomDe } from '../engine/nom';
 import { battleRng } from './battleRng';
-import { contexteDeQuiSOppose, rollFrozenOpposedAttacker } from './combat/triggeredTest';
+import { contexteDeQuiSOppose } from '../engine/decisionDuTest';
+import { rollFrozenOpposedAttacker } from './combat/triggeredTest';
 import { gacherLaVisee } from './visee';
 import {
   comptePorteursDeSuite,
@@ -54,7 +56,15 @@ import { isInanimate, peutLancerLeTest, vivante } from '../engine/structures';
 import { estJete, reverseRoll, type TestResult } from '../engine/tests';
 import { effectiveChar, bonus, bonusDe } from '../engine/characteristics';
 import { hasSkillAdvance, meilleurTestDe, membreAuTest, testValue, possesses, peutTenter, type TestDesigne } from '../engine/skills';
-import { isOutOfAction, applyZeroWounds, stacks, COND, cannotDefend, effetActif } from '../engine/conditions';
+import {
+  isOutOfAction,
+  peutPrendrePourCible,
+  applyZeroWounds,
+  stacks,
+  COND,
+  cannotDefend,
+  effetActif,
+} from '../engine/conditions';
 import { entreeDeFait, type Applique } from '../engine/faits';
 import { tetesDe } from '../engine/tetesMultiples';
 import { isBestial, maneuverPaidByMovement } from '../engine/traits/dispatch';
@@ -98,7 +108,17 @@ import { sourcesEnVue } from './monde/porteurs';
 import { chefDe, membresDe } from './deroute';
 import { touchActors } from './combatOrParty';
 import type { CascadeStep, PendingDefense, ToucheDeManoeuvre } from './pendings';
-import { destinAvantLesDegats, issueNiee, ouvrirLaFenetreDuDestin, pousserSauvegarde, seuilsContreLeSort, seuilsDeSauvegarde } from './combat/hitModifiers';
+import {
+  absorptionDeLaCible,
+  destinAvantLesDegats,
+  issueNiee,
+  martyrGuardOf,
+  ouvrirLaFenetreDuDestin,
+  pousserAbsorption,
+  pousserSauvegarde,
+  seuilsContreLeSort,
+  seuilsDeSauvegarde,
+} from './combat/hitModifiers';
 import type { IconIdGenerated as IconId } from '../data/schemas/icones.generated';
 import { effectiveSize, sizeGap } from '../engine/size';
 import { hitLocationByShape } from '../engine/localisationDuCoup';
@@ -153,6 +173,7 @@ import {
   refusActionDepensee,
   refusActionIndisponible,
   refusCoque,
+  refusDAttaquer,
   refusHorsDEtatDAgir,
   refusPriereImposee,
   refusSansFrappeDArme,
@@ -162,10 +183,11 @@ import { detourneDe, engagesDe, isEngagedWith, longerThanShort, markAttacked } f
 import { estUnAnimal } from '../engine/healing';
 import { areGrappling, cleDeLaPriseResolue, membreDeLaPrise, voieDEmpoignade } from '../engine/grapple';
 import { acheterUneAttaque, attaquePayable, campSpend, spendableAdvantage } from './combat/advantagePool';
-import { opSansObjet, vientDeMagie, type GameOp } from '../engine/ops';
+import { amortiDuPremierCoup, estUnDegat, opSansObjet, vientDeMagie, type GameOp, type OpsCtx } from '../engine/ops';
 import {
   evalCondition,
   flowHasFreeAttack,
+  flowPorteUneOp,
   issuesDuFlow,
   repartitionHorsDuLancer,
   type BrancheOuverte,
@@ -224,16 +246,16 @@ export type ManeuverPostHitHook = (get: Get, set: SetFn, attacker: Combatant, de
 const effetsDeLaTouche = (def: ManoeuvreComposee, cat: Catalogue) => [...maneuverEffects(def), ...effetsDesTraits(def.confere ?? [], cat).flatMap((s) => s.effects)];
 
 /** Les effets authorés d'une manœuvre (`def.effects`, et ceux des Traits qu'elle confère) sur UNE cible qui a perdu
- *  l'opposition ou n'en avait pas, à la marge et à l'Indice de sa `touche`, puis ce que la touche en fait
+ *  l'opposition ou n'en avait pas, à la marge et à l'Indice de sa `touche`, contre ses `defenses`, puis ce que la touche en fait
  *  (`acheverLaManoeuvre`), confié au dé quand un effet en ouvre un. Lu par la voie silencieuse (`resolveManeuver`) et par
  *  l'applier `defenseDeManoeuvre`. */
-function applyManeuverEffects(get: Get, set: SetFn, attacker: Combatant, touche: ToucheDeManoeuvre, tgt: Combatant): EntreeDuJournal[] {
+function applyManeuverEffects(get: Get, set: SetFn, attacker: Combatant, touche: ToucheDeManoeuvre, tgt: Combatant, defenses: OpsCtx['defenses']): EntreeDuJournal[] {
   const { def, indice, margin } = touche;
   const cat = get().catalogue;
   const empetre = stacks(tgt, COND.empetre, cat);
   const avant = { pb: tgt.wounds.current, empetre };
   const porteurs = comptePorteursDeSuite(get());
-  const lines = applyTriggeredEffects(get, attacker, effetsDeLaTouche(def, cat), 'onHit', { victim: tgt, margin, indice, set, attackKind: def.kind, location: def.localisationDuCritique ?? 'corps' });
+  const lines = applyTriggeredEffects(get, attacker, effetsDeLaTouche(def, cat), 'onHit', { victim: tgt, margin, indice, set, attackKind: def.kind, location: def.localisationDuCritique ?? 'corps', defenses });
   if (comptePorteursDeSuite(get()) > porteurs) {
     confierLaSuite(set, [{ verbe: 'acheverLaManoeuvre', touche, avant }]);
     return lines;
@@ -251,6 +273,7 @@ function acheverLaManoeuvre(
   const lines: EntreeDuJournal[] = [];
   const frappes = { key: cleDesFrappes(def), porteurs: comptePorteursDeSuite(get()) };
   const wl = avant.pb - tgt.wounds.current;
+  garderLesBlessures(tgt, attacker, wl, cat);
   // Une manœuvre de mêlée touche du corps de la créature, sans arme. LRCC 23 l.245
   if (def.ciblage === 'melee') emitCombatEvent('onHitTaken', { get, set, battle: get().battle, self: tgt, audience: [tgt], location: 'corps', sink: (entree) => lines.push(entree), triggerCtx: { victim: attacker, woundsDealt: wl, margin, contactDuCorps: true, attackKind: def.kind, attackType: 'melee' } });
   if (wl > 0) floatDamage(tgt, wl);
@@ -275,10 +298,10 @@ function acheverLaManoeuvre(
 const cleDesFrappes = (def: Pick<ManeuverDef, 'id'>): string => `frappe:${def.id}`;
 
 /** LA TOUCHE D'UNE MANŒUVRE SUR UNE CIBLE, RÉ-ENTRANTE (#6166) : la sauvegarde de la cible se jette contre une attaque, d'un
- *  Test ou magique, puis son Destin s'offre, avant les effets, et la reprise de chaque fenêtre la rappelle avec la décision ;
+ *  Test ou magique, puis son Destin s'offre, puis l'objet qu'elle porte absorbe, sauf sous Martyr, avant les effets, et la reprise de chaque fenêtre la rappelle avec la décision ;
  *  sauvée ou niée, la manœuvre n'a aucun effet sur elle, sinon `applyManeuverEffects`. Jumeau d'`appliquerLeSortSurCible`.
  *  Lu par la voie silencieuse et par l'applier `defenseDeManoeuvre`. LDB 85 l.98, l.278 ; LDB 47 l.410, l.509 ;
- *  ADE II 04 l.479 ; CRB 025 l.25 */
+ *  ADE II 04 l.479, l.481 ; LSS 42 l.65 ; LDB 43 l.107 ; CRB 067 l.288 ; CRB 025 l.25 */
 export function appliquerLaManoeuvreSurCible(get: Get, set: SetFn, touche: ToucheDeManoeuvre): EntreeDuJournal[] {
   const attacker = inBattleId(get().battle, touche.attackerId);
   const tgt = inBattleId(get().battle, touche.targetId);
@@ -307,7 +330,15 @@ export function appliquerLaManoeuvreSurCible(get: Get, set: SetFn, touche: Touch
     return [];
   }
   if (destin === 'nie') return [{ sorte: 'coup', issue: issueNiee(attacker, tgt, touche.sort && { id: touche.sort.id }) }];
-  return applyManeuverEffects(get, set, attacker, touche, tgt);
+  const garde = martyrGuardOf(get(), tgt, cat) !== null;
+  const blesse = effetsDeLaTouche(def, cat).some((e) => e.on === 'victime' && flowPorteUneOp(e.flow, (o) => o.op === 'wounds' && !(garde && estUnDegat(o))));
+  if (!blesse || !(def.stat || def.magic)) return applyManeuverEffects(get, set, attacker, touche, tgt, undefined);
+  const absorption = touche.absorption === undefined ? absorptionDeLaCible(get(), tgt, cat) : undefined;
+  if (absorption) {
+    pousserAbsorption(set, tgt.id, absorption, { mode: 'manoeuvre', touche });
+    return [];
+  }
+  return applyManeuverEffects(get, set, attacker, touche, tgt, { absorption: touche.absorption, amorti: amortiDuPremierCoup(tgt, cat) });
 }
 
 /** Adversaire ADJACENT, encore actif, plus petit que `c` d'au moins `ecart` catégories de Taille.
@@ -365,20 +396,23 @@ export function poserLeDelai(get: Get, c: Combatant, def: ManeuverDef): void {
 
 /** Pourquoi la manœuvre `def` est fermée à `c` : sa Condition d'ouverture (`ouverte`), jugée sur la vue de `c`
  *  (`conditionLockCtx`), son Engagement et celui où son Tour l'a trouvé (`engageAuDebutDuTour`), est fausse ; son délai court
- *  (`poserLeDelai`) ; ou elle prend le Mouvement, qui n'est pas intact. Prédicat UNIQUE du gate `manoeuvre-ouverte`, du
- *  verbe, d'`availableAttacks` et de la file des gratuites. #7491 ; CRB 115 l.374 */
+ *  (`poserLeDelai`) ; un effet interdit l'attaque qu'elle porte (`refusDAttaquer`), sans jet ni contact seulement quand il
+ *  interdit toute attaque ; ou elle prend le Mouvement, qui n'est pas intact. Prédicat UNIQUE du gate `manoeuvre-ouverte`, du
+ *  verbe, d'`availableAttacks` et de la file des gratuites. #7491 ; CRB 115 l.374 ; CRB 042 l.61 ; VDM 08 l.548 */
 export function refusDeLaManoeuvre(scene: Scene | null, battle: BattleState, c: Combatant, def: ManeuverDef, cat: Catalogue = catalogueDuProcessus()): RaisonDuRefus | null {
-  if (def.ouverte && !evalCondition(def.ouverte, { ...conditionLockCtx(c, cat), engaged: adversairesEngages({ active: c, battle }, cat).length > 0, engageAuDebutDuTour: battle.engageAuDebutDuTour === c.id }, cat))
+  if (def.ouverte && !evalCondition(def.ouverte, { ...conditionLockCtx(c, cat), faitsDuLieu: () => ({ engaged: adversairesEngages({ active: c, battle }, cat).length > 0 }), engageAuDebutDuTour: battle.engageAuDebutDuTour === c.id }, cat))
     return { motif: 'manoeuvreFermee', manoeuvre: dataLabel(def.label), condition: def.ouverte };
   const delai = suspensionDe(c, sourceDeLaManoeuvre(def))?.duration;
   if (delai?.scale === 'clock') return { motif: 'manoeuvreEnDelai', manoeuvre: dataLabel(def.label), minute: delai.until };
+  const interdite = def.ciblage === 'soi' ? null : refusDAttaquer(c, def.ciblage === 'melee' ? 'melee' : def.stat ? 'distance' : 'all', cat);
+  if (interdite) return interdite;
   if (def.ciblage === 'surLeTrajet' && !battle.trajetDuTour?.length) return { motif: 'sansCandidatDuContexte' };
   return def.mouvement ? refusSansMouvementIntact(scene, battle, c, cat) : null;
 }
 
 /** Toutes les branches d'un nœud, d'où naissent tous les chemins d'un Flow (`issuesDuFlow`). */
 const toutesLesBranches = (n: NoeudABranches): BrancheOuverte[] =>
-  (n.kind === 'pourChaque' ? [undefined] : n.kind === 'repartition' ? repartitionHorsDuLancer() : n.kind === 'si' ? [n.alors, n.sinon] : n.kind === 'test' ? [n.reussite, n.echec] : n.options.map((o) => o.flow)).map((flow) => ({ flow, poids: 1 }));
+  (n.kind === 'pourChaque' || n.kind === 'repeter' ? [undefined] : n.kind === 'repartition' ? repartitionHorsDuLancer() : n.kind === 'si' ? [n.alors, n.sinon] : n.kind === 'test' ? [n.reussite, n.echec] : n.options.map((o) => o.flow)).map((flow) => ({ flow, poids: 1 }));
 
 /** `c` peut-il jouer la manœuvre sur soi `def` dans `battle` ? Son Avantage en paie le prix (`avantageDebite`), une
  *  gratuite sans prix lui reste ce tour (`gratuitesRestantes`), et une de ses issues au moins (`issuesDuFlow`) n'a que des ops
@@ -420,10 +454,12 @@ export function gratuiteDeLaPrise(scene: Scene | null, battle: BattleState, c: C
 }
 
 /** Pourquoi `c` ne peut pas payer le Test opposé de l'Empoignade avec `foe` : la prise déjà résolue ce tour
- *  (`cleDeLaPriseResolue`), l'Action (`refusActionIndisponible`, `refusPriereImposee`), ou la gratuite `membre` du
+ *  (`cleDeLaPriseResolue`), la mêlée interdite (`refusDAttaquer`), l'Action (`refusActionIndisponible`, `refusPriereImposee`), ou la gratuite `membre` du
  *  Tentacule qui le tient (`gratuiteDeLaPrise`). LDB 14 l.161 ; LDB 40 l.74 ; LDB 85 l.405 */
 export function refusDuPrixDeLEmpoignade(scene: Scene | null, battle: BattleState, c: Combatant, foe: Combatant, membre: string | undefined, cat: Catalogue = catalogueDuProcessus()): RaisonDuRefus | null {
   if (c.freeAttacksThisTurn?.[cleDeLaPriseResolue(foe)]) return { motif: 'grappleResolved' };
+  const interdite = refusDAttaquer(c, 'melee', cat);
+  if (interdite) return interdite;
   if (!membre) return refusActionIndisponible(battle, c, cat) ?? refusPriereImposee(c);
   return gratuiteDeLaPrise(scene, battle, c, foe, cat)?.kind === membre ? refusHorsDEtatDAgir(c, cat) : { motif: 'sansCandidatDuContexte' };
 }
@@ -566,7 +602,7 @@ export function availableAttacks(scene: Scene | null, active: Combatant, battle:
     const arme = armeDesTentacules(active, a);
     const refus = refusDeLaManoeuvre(scene, battle, active, a.def, cat);
     if (repliTentacule && (arme?.uid == null || !active.pos ||
-        !battle.combatants.some((c) => campOf(c) !== campOf(active) && !isOutOfAction(c, cat) && c.pos))) continue;
+        !battle.combatants.some((c) => peutPrendrePourCible(active, c, cat) && c.pos))) continue;
     out.push({
       id: repliTentacule && a.cle === a.def.id ? 'tentacule' : a.cle,
       kind: a.kind, label: repliTentacule && arme ? arme.label : a.def.label, icon: MANEUVER_ICON[a.kind],
@@ -595,9 +631,9 @@ export function availableAttacks(scene: Scene | null, active: Combatant, battle:
   }
   // (3) « Au Contact » (LDB 62 l.176, Option « Longueur d'arme », règle optionnelle `combat-longueur-arme`) :
   //     Test opposé de Corps à corps pour entrer dans la longueur d'arme. Dispo si la règle est ON, l'Action
-  //     dispo, et un adversaire Engagé présente une différence d'allonge pertinente. Choix EXPLICITE de
+  //     dispo, l'attaque permise, et un adversaire Engagé présente une différence d'allonge pertinente. Choix EXPLICITE de
   //     l'« Attaque ▾ », pas une frappe.
-  if (regleActive('combat-longueur-arme', cat) && actionDispo && battle.combatants.some((c) => auContactEligible(active, c)))
+  if (regleActive('combat-longueur-arme', cat) && actionDispo && !refusDAttaquer(active, 'all', cat) && battle.combatants.some((c) => auContactEligible(active, c)))
     out.push({ id: 'aucontact', label: 'Au contact', icon: 'action/attaquer', targeting: 'aucontact', cost: { action: true, advantage: 0 } });
   // (4) Empoignade EN COURS : Test opposé de Force pour l'Action, ou « Briser » (Avantage supérieur, sans Action). LDB 14 l.161
   if (battle.combatants.some((c) => !refusDEmpoignade(scene, battle, active, c, undefined, cat)))
@@ -728,7 +764,7 @@ const casesDuTrajet = (battle: BattleState, attacker: Combatant, cat: Catalogue)
 export interface CiblesDeManoeuvre { affected: Combatant[]; center: Combatant | null; blast?: number; radius?: number }
 export function ciblesDeManoeuvre(scene: Scene | null, battle: BattleState, voile: VoileDeVue, attacker: Combatant, def: ManoeuvreComposee, chosenTarget: Combatant | undefined, cat: Catalogue): CiblesDeManoeuvre {
   const echelle = echelleDe(scene);
-  const alive = (c: Combatant) => campOf(c) !== campOf(attacker) && !isOutOfAction(c, cat) && !!c.pos;
+  const alive = (c: Combatant) => peutPrendrePourCible(attacker, c, cat) && !!c.pos;
   const inPlay = (c: Combatant) => c.id !== attacker.id && !isOutOfAction(c, cat) && !!c.pos; // population SANS camp (`zone`, `toutAutour`)
   const nearest = (cands: Combatant[]) => cands.reduce((p, c) => (distanceEntre(echelle, attacker.pos!, p.pos!) <= distanceEntre(echelle, attacker.pos!, c.pos!) ? p : c));
   if (def.ciblage === 'soi') return { affected: [], center: null };
@@ -900,8 +936,8 @@ export function resolveManeuver(
       // ne bloque pas la Ligne de Vue à un autre étage de même (x,y).
       const cz = center.pos!.z;
       const tiles = cz ? rawTiles.map((tl) => ({ ...tl, z: cz })) : rawTiles;
-      const zone: BattleZone = { label: t('manv.smokeZone'), tiles, ...(center.altitude ? { altitude: center.altitude } : {}), rounds: dur, blocksLoS: true, vapeur: true, ...(def.suffocation ? { perRound: { kind: 'effet' as const, effet: { type: 'ops' as const, on: 'target' as const, ops: [{ op: 'suffocate' as const, durationRounds: 1 }] } } } : {}), ...(def.rendu ? { rendu: { id: def.rendu.id } } : {}) };
-      lines.push(entreeDeZone(zone, 'posee'));
+      const zone: BattleZone = { label: t('manv.smokeZone'), tiles, ...(center.altitude ? { altitude: center.altitude } : {}), duration: { scale: 'rounds', left: dur }, blocksLoS: true, vapeur: true, ...(def.suffocation ? { passive: [{ op: 'suffocate' as const }] } : {}), ...(def.rendu ? { rendu: { id: def.rendu.id } } : {}) };
+      lines.push(entreeDeZone(zone, 'posee', get().gameTime));
       set({ battle: { ...get().battle!, zones: [...(get().battle!.zones ?? []), zone] } });
     }
   } else if (def.ciblage === 'adversairesAutour' || def.ciblage === 'toutAutour') {
@@ -1177,7 +1213,7 @@ function etapeDeDistraire(get: Get, mover: Combatant, foe: Combatant): BuiltCasc
     id: idDansLaSequence(get, 'distraire'), kind: 'distraire', label: t('fenetre.distraire'),
     groupe: { membres: [mover] }, test: testsDuDistraire(mover, cat).map((skill) => ({ test: { skill: structuredClone(skill) } })), difficulty: 'intermediaire',
     stake: stakeRef('flux', 'distraire-test', undefined, cat),
-    meta: { source: entiteDAction('distraire'), opposed: { aT, attackerId: foe.id, attackerName: nomDe(foe), test: sujet, difficulty: 'intermediaire', defenderMustWin: true } },
+    meta: { source: entiteDAction('distraire'), opposed: { aT, attackerId: foe.id, attackerName: nomDe(foe), test: sujet, difficulty: 'intermediaire', defenderMustWin: true, issueDuFige: true } },
     annulable: {},
   }, cat);
 }
@@ -1208,7 +1244,7 @@ function etapeDuDesarmer(get: Get, mover: Combatant, foe: Combatant): BuiltCasca
     id: idDansLaSequence(get, 'desarmer'), kind: 'desarmer', label: t('fenetre.desarmer'), actor: mover,
     ligne, teste, cadreDuTest: { action: 'desarmer' }, difficulty: DIFFICULTE_PAR_DEFAUT,
     stake: stakeRef('flux', 'desarmer-test', undefined, cat),
-    meta: { source: entiteDAction('desarmer'), opposed: { aT, attackerId: foe.id, attackerName: nomDe(foe), test: adverse.teste, difficulty: DIFFICULTE_PAR_DEFAUT, defenderMustWin: true } },
+    meta: { source: entiteDAction('desarmer'), opposed: { aT, attackerId: foe.id, attackerName: nomDe(foe), test: adverse.teste, difficulty: DIFFICULTE_PAR_DEFAUT, defenderMustWin: true, issueDuFige: true } },
     annulable: {},
   }, cat);
 }
@@ -1273,7 +1309,7 @@ function etapeDIntimider(get: Get, mover: Combatant, engagee: Omit<IntimidationE
   const oppose = {
     ...opposition.test,
     ...(entreeDe('regles', regle.id, cat)?.peurInfligee ? { contexte: 'psych' as const, psych: PSY.peur } : {}),
-    ...contexteDeQuiSOppose(engagee.test, cat),
+    ...contexteDeQuiSOppose(engagee.test, cat), adversaire: mover,
   };
   // La valeur du Chef de guerre de l'opposant y est fondue : l'effet d'Intimider est la Peur. CRB 021 l.720 ; A55 de #6165
   const ligne = valeurDuChefDeGuerre(get().scene, get().battle?.combatants ?? [], { actor: opposant, test: oppose, difficulty: DIFFICULTE_PAR_DEFAUT }, PSY.peur, cat);
@@ -1295,7 +1331,7 @@ function etapeDeLIntimidateur(get: Get, mover: Combatant, { action, cibles, test
     stake,
     meta: {
       source: entiteDAction(action), cibles,
-      opposed: { aT, attackerId: opposant.id, attackerName: nomDe(opposant), test: oppose, difficulty: DIFFICULTE_PAR_DEFAUT, defenderMustWin: true },
+      opposed: { aT, attackerId: opposant.id, attackerName: nomDe(opposant), test: oppose, difficulty: DIFFICULTE_PAR_DEFAUT, defenderMustWin: true, issueDuFige: true },
     },
     ...(tenuParUnHumain(get(), opposant.id) ? {} : { annulable: {} }),
   }, cat);

@@ -4237,6 +4237,20 @@
     }
   },
   {
+    "id": "sortie-du-labyrinthe-de-cristal",
+    "type": "stakes",
+    "label": "Sortie du Labyrinthe de Cristal",
+    "cascade": "combat",
+    "template": "Un d10 sur la table du Labyrinthe : ce que devient la cible piégée.",
+    "form": "descripteur",
+    "entryFromSource": true,
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 124,
+      "note": "VDM 09 l.383"
+    }
+  },
+  {
     "id": "interlude-evenement",
     "type": "stakes",
     "label": "Événement de la période",

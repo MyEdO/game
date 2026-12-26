@@ -48,7 +48,7 @@ const cat: Catalogue = catalogueDeTest({
     consommable('drogue-au-mouvement', effet([
       { op: 'moveScale', num: 1, den: 2 },
       { op: 'skillMod', skill: { id: 'calme' }, mod: 20 },
-      { op: 'testDAgir', characteristic: 'force-mentale' },
+      { op: 'testDAgir', tests: [{ characteristic: 'force-mentale', difficulty: 'intermediaire' }] },
     ])),
     consommable('cataplasme', effet([{ op: 'preventInfection' }])),
     consommable('racine-aux-symptomes', effet([{ op: 'suppressSymptom', symptom: { id: 'bubons' } }])),
@@ -156,7 +156,7 @@ describe('Mouvement, Compétence et Test pour agir posés en effet actif (LDB 71
     drinkPure(c, 'drogue-au-mouvement');
     expect(c.activeEffects!.some((e) => e.passive?.some((op) => op.op === 'moveScale' && op.num === 1 && op.den === 2))).toBe(true);
     expect(c.activeEffects!.some((e) => e.passive?.some((op) => op.op === 'skillMod' && op.skill.id === 'calme' && op.mod === 20))).toBe(true);
-    expect(c.activeEffects!.some((e) => e.testDAgir?.teste.characteristic === 'force-mentale')).toBe(true);
+    expect(c.activeEffects!.some((e) => e.testDAgir?.tests[0]?.characteristic === 'force-mentale')).toBe(true);
   });
 });
 

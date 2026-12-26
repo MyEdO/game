@@ -8,7 +8,7 @@ import { resolveQualities } from '../engine/qualities/dispatch';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { runesALEveil } from '../engine/defautDeRune';
 import { makeRNG } from '../engine/dice';
-import { deDeLaPartie, deFixe, desEnSuite } from '../engine/dice.testkit';
+import { deDeLaPartie, deFixe, desEnSuite, desDe } from '../engine/dice.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { hydratePoste, itemFromTrappingById, recomputeLoadout } from '../engine/items';
 import type { EntreeDuJournal } from '../engine/journal';
@@ -72,8 +72,8 @@ function attaquer(banc: Banc, a: string, c: string, de: number, location: HitLoc
   const [attaquant, cible] = [enJeu(banc, a), enJeu(banc, c)];
   const arme = attaquant.mannedPoste ? attaquant.weapons.find((w) => w.uid === attaquant.mannedPoste!.item!.uid)! : attaquant.weapons[0];
   const res = arme.type === 'distance'
-    ? resolveRanged(() => undefined, attaquant, cible, arme, desEnSuite([touche], { ensuite: 50 }), 4, location, undefined, undefined, 2, false, undefined, undefined, { deFace: false }, cat)
-    : resolveMelee(attaquant, cible, arme, desEnSuite([touche], { ensuite: 50 }), { defense: 'aucune', location }, cat);
+    ? resolveRanged(() => undefined, attaquant, cible, arme, desDe(desEnSuite([touche], { ensuite: 50 })), 4, location, undefined, undefined, 2, false, undefined, { deFace: false }, cat)
+    : resolveMelee(attaquant, cible, arme, desDe(desEnSuite([touche], { ensuite: 50 })), { defense: 'aucune', location }, cat);
   poserBattleRng(deDeLaPartie(deFixe(de)));
   applyAttackResult(banc.getState, banc.setState, attaquant, cible, arme, res, { suite: { passe: PASSE } });
   draineEtapes(banc.getState, 50, () => de);

@@ -5,11 +5,12 @@
  */
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { IssueDuGroupe } from '../engine/combat';
-import { isOutOfAction, partiDebout } from '../engine/conditions';
+import { absentDuMonde, isOutOfAction, partiDebout, reviendraDansLaRencontre } from '../engine/conditions';
 import { chebyshev } from '../engine/grid';
-import { campOf, type Camp } from '../engine/relations';
+import { campDeNature, campOf, type Camp } from '../engine/relations';
 import { itemLabel } from '../engine/items';
 import { isInanimate } from '../engine/structures';
+import { effetAgissant } from '../engine/suspension';
 import type { Combatant, ItemInstance } from '../engine/types';
 import { garanti } from '../lib/garanti';
 import { herosPlaces } from './compagnies';
@@ -37,14 +38,23 @@ export const introductionAdverse = (scenario: Pick<ScenarioEnBataille, 'label' |
 
 /** `c` est-il un combattant engagé de `camp` : ni objet inanimé (`isInanimate`), ni possession en jeu
  *  (`possessionEnJeu`, #4804). */
-const estEngageDuCamp = (s: Pick<Jeu, 'possessions'>, c: Combatant, camp: Camp): boolean =>
-  campOf(c) === camp && !isInanimate(c) && !possessionEnJeu(s, c.id);
+const estEngageDuCamp = (s: Pick<Jeu, 'possessions'>, c: Combatant, camp: Camp, campDe: (c: Combatant) => Camp = campOf): boolean =>
+  campDe(c) === camp && !isInanimate(c) && !possessionEnJeu(s, c.id);
 
 /** `c` tient-il `camp` ouvert dans l'issue du combat (`checkBattleOver`, `butsAuSol`) ? Un combattant engagé de ce camp
- *  (`estEngageDuCamp`), en action.
+ *  (`estEngageDuCamp`), en action ou qui y reviendra (`reviendraDansLaRencontre`). Son camp est le courant, sauf pour la
+ *  sortie du groupe, qui lit `campDeNature` : un héros retourné tient encore son groupe.
  *  LDB 13 l.19 ; CRB 033 l.19 ; MDG 13 l.119 ; MDG 14 l.128 ; LDB 14 l.184 ; CRB 036 l.243 */
-export function tientSonCamp(s: Pick<Jeu, 'possessions'>, c: Combatant, camp: Camp, cat: Catalogue): boolean {
-  return estEngageDuCamp(s, c, camp) && !isOutOfAction(c, cat);
+export function tientSonCamp(s: Pick<Jeu, 'possessions'>, c: Combatant, camp: Camp, cat: Catalogue, campDe?: (c: Combatant) => Camp): boolean {
+  return estEngageDuCamp(s, c, camp, campDe) && (!isOutOfAction(c, cat) || reviendraDansLaRencontre(c));
+}
+
+/** Un combattant tient-il encore le groupe (`tientSonCamp`, camp de nature) ? Retourné, tant que l'effet qui le retourne
+ *  s'achève en Rounds, ou que quelqu'un se bat encore au camp du groupe : le combat finit toujours. LDB 13 l.19 */
+function leGroupeTient(s: Pick<Jeu, 'possessions'>, battle: BattleState, cat: Catalogue): boolean {
+  const debout = battle.combatants.filter((c) => tientSonCamp(s, c, 'groupe', cat, campDeNature));
+  return debout.some((c) => campOf(c) === 'groupe' || effetAgissant(c, 'allegeance')?.duration.scale === 'rounds')
+    || (debout.length > 0 && battle.combatants.some((c) => tientSonCamp(s, c, 'groupe', cat)));
 }
 
 /** La réserve (`ScenarioEnBataille.reserve`) que `camp` a hors du plateau : elle le tient ouvert tant qu'elle n'est pas
@@ -56,22 +66,21 @@ export function reserveDuCamp(s: Pick<Jeu, 'possessions'>, battle: BattleState, 
   return aFui && !battle.combatants.some((c) => tientSonCamp(s, c, camp, cat)) ? undefined : reserve;
 }
 
-/** `camp` a-t-il encore quelqu'un au combat : un des siens debout (`tientSonCamp`), ou sa réserve (`reserveDuCamp`) ? */
+/** `camp` a-t-il encore quelqu'un au combat : un des siens debout (`tientSonCamp`, `leGroupeTient`), ou sa réserve (`reserveDuCamp`) ? */
 export const campAuCombat = (s: Pick<Jeu, 'possessions'>, battle: BattleState, camp: Camp, cat: Catalogue): boolean =>
-  battle.combatants.some((c) => tientSonCamp(s, c, camp, cat)) || !!reserveDuCamp(s, battle, camp, cat);
+  (camp === 'groupe' ? leGroupeTient(s, battle, cat) : battle.combatants.some((c) => tientSonCamp(s, c, camp, cat))) || !!reserveDuCamp(s, battle, camp, cat);
 
-/** Ce que vaut au groupe un camp qu'il ne tient plus : la fuite si un de ses héros est parti debout, sinon la défaite. */
+/** Ce que vaut au groupe un camp qu'il ne tient plus : la fuite si un de ses héros est parti debout ou absent du monde, sinon la défaite. */
 export type SortieDuGroupe = Exclude<IssueDuGroupe, 'victoire'>;
 
 /** La sortie du groupe, `null` tant qu'il a quelqu'un au combat (`campAuCombat`). Ses héros engagés (`herosPlaces`), l'un
  *  parti debout et plus aucun qui tienne ni en réserve devant un adversaire au combat, l'en sortent même quand des alliés
  *  qui les suivaient restent dans la scène. MyEdO/game#7448 ; LDB 13 l.19 ; CRB 033 l.19 */
 export function sortieDuGroupe(s: Pick<Jeu, 'party' | 'detenus' | 'compagnies' | 'possessions'>, battle: BattleState, cat: Catalogue): SortieDuGroupe | null {
-  const heros = herosPlaces(s).flatMap((h) => inBattleId(battle, h.id) ?? []).filter((c) => campOf(c) === 'groupe');
-  const fuite = heros.some(partiDebout);
-  const rompu = fuite && !heros.some((c) => tientSonCamp(s, c, 'groupe', cat)) && !reserveDuCamp(s, battle, 'groupe', cat) && campAuCombat(s, battle, 'hostile', cat);
+  const heros = herosPlaces(s).flatMap((h) => inBattleId(battle, h.id) ?? []).filter((c) => campDeNature(c) === 'groupe');
+  const rompu = heros.some(partiDebout) && !heros.some((c) => tientSonCamp(s, c, 'groupe', cat, campDeNature)) && !reserveDuCamp(s, battle, 'groupe', cat) && campAuCombat(s, battle, 'hostile', cat);
   if (campAuCombat(s, battle, 'groupe', cat) && !rompu) return null;
-  return fuite ? 'fuite' : 'defaite';
+  return heros.some((c) => partiDebout(c) || absentDuMonde(c)) ? 'fuite' : 'defaite';
 }
 
 /** Les objets du scénario de `battle` que porte `c`. */
@@ -103,7 +112,7 @@ export interface ButAuSol {
 export function butsAuSol(s: Pick<Jeu, 'possessions' | 'objetsAuSol'>, vc: VictoryCondition | undefined, battle: BattleState, scene: Scene | null, cat: Catalogue): ButAuSol[] {
   if (!scene) return [];
   const debout = (dedans: (p: Pt, c: Combatant) => boolean): ButAuSol['debout'] => {
-    const n = ({ camp }: { camp: Camp }) => battle.combatants.filter((c) => tientSonCamp(s, c, camp, cat) && c.pos && dedans(c.pos, c)).length;
+    const n = ({ camp }: { camp: Camp }) => battle.combatants.filter((c) => tientSonCamp(s, c, camp, cat) && !c.outOfRencontre && c.pos && dedans(c.pos, c)).length;
     return { groupe: n(CAMPS.groupe), ennemis: n(CAMPS.ennemis) };
   };
   const surCases = (cases: readonly Pt[]) => debout((p) => cases.some((c) => c.x === p.x && c.y === p.y && (c.z ?? 0) === (p.z ?? 0)));

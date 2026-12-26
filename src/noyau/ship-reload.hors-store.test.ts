@@ -3,6 +3,7 @@ import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, beforeEach, expect } from 'vitest';
 import type { Combatant, ShipPoste } from '../engine/types';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { tomberLesDes } from './cascade.testkit';
 import { seedBattleRng } from './battleRng';
 import type { TravelPlan } from './travelFlow';
 import { evaluateTest, cibleDuTest } from '../engine/tests';
@@ -171,6 +172,7 @@ describe('cycle bordée → recharge → re-bordée (MDG 12-14)', () => {
     banc.getState().ouvrirLaBordee('ship', 'target');
     banc.getState().jetLancer('tirDeBatterie', 'gunner');
     banc.getState().jetValider('tirDeBatterie');
+    tomberLesDes(banc.getState);
     expect(banc.getState().battle!.combatants.find((c) => c.id === 'ship')!.postes![0].loaded).toBe(false);
     // Même Round : 2e bordée impossible (aucune pièce ne porte → ne s'ouvre pas).
     banc.getState().ouvrirLaBordee('ship', 'target');

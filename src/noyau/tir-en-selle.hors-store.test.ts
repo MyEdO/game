@@ -14,6 +14,7 @@ import { applyAttackResult, attackEnv, buildAiInput, previewAttack, refusDeLAper
 import { mountMovement, mountUp } from './mount';
 import { echelleDe } from '../geometry/grid';
 import { seedBattleRng } from './battleRng';
+import { jeterLeD100 } from './battleRng.testkit';
 import { sourceDeLaGraine } from './rollSeam';
 import { PASSE } from './laissezPasser.testkit';
 
@@ -76,8 +77,8 @@ describe.each(COEURS)('Le tir en selle, au cœur %s (AA 09 l.40)', (_coeur, cata
     expect(ouverts()).toEqual(attendus);
     const p = previewAttack(banc.getState, cavalier, cible('S'));
     expect(p.blocked).toBe('horsDuTirEnSelle');
-    expect(refusDeLApercu(p)).toMatchObject({ motif: 'horsDuTirEnSelle' });
-    expect(resolveAttack(banc.getState, cavalier, cible('S'), arme)).toBeNull();
+    expect(refusDeLApercu(p, cible('S'))).toMatchObject({ motif: 'horsDuTirEnSelle' });
+    expect(resolveAttack(banc.getState, cavalier, cible('S'), arme, jeterLeD100)).toBeNull();
   });
 
   it('la monture de deux cases a sa cible derrière elle sur ses deux colonnes', () => {
@@ -118,14 +119,14 @@ describe.each(COEURS)('Le tir en selle, au cœur %s (AA 09 l.40)', (_coeur, cata
     expect(lignes('S')).toContainEqual(enMouvement);
     expect(previewAttack(banc.getState, cavalier, cible('S'), undefined, { tirImmobile: true }).blocked).toBe('horsDuTirEnSelle');
     expect(previewAttack(banc.getState, cavalier, cible('N'), undefined, { tirImmobile: true }).blocked).toBeNull();
-    const { res, weapon } = resolveAttack(banc.getState, cavalier, cible('S'), arc)!;
+    const { res, weapon } = resolveAttack(banc.getState, cavalier, cible('S'), arc, jeterLeD100)!;
     applyAttackResult(banc.getState, banc.setState, cavalier, cible('S'), weapon, res, { suite: { passe: PASSE } });
     expect(banc.getState().facing.monture).toBe('S');
   });
 
   it('un tir du côté permis ne tourne pas la monture', () => {
     selle('heros', pistolet('main'));
-    const { res, weapon } = resolveAttack(banc.getState, cavalier, cible('E'), cavalier.weapons[0])!;
+    const { res, weapon } = resolveAttack(banc.getState, cavalier, cible('E'), cavalier.weapons[0], jeterLeD100)!;
     applyAttackResult(banc.getState, banc.setState, cavalier, cible('E'), weapon, res, { suite: { passe: PASSE } });
     expect(banc.getState().facing).toMatchObject({ monture: 'N', [cavalier.id]: 'E' });
   });

@@ -53,7 +53,7 @@
 .pion.gisant .pv-fig, .pion.sorti .pv-fig { opacity: 0; }
 .pion.sans-blessures .pv-fig { display: none; }
 .pion.gisant .socle { opacity: .5; }
-:is(.pion.sorti, .pion.hors-plan) .figurine { opacity: .45; }
+:is(.pion.sorti, .pion.hors-plan, .pion.inapercu) .figurine { opacity: .45; }
 .pion.hors-plan .pv-fig { opacity: .45; }
 /* la ville 3D d'un combat sans cases (`villeVueDeHaut`, `plateau.ts`), à la taille du champ qui la couvre : elle déborde le cadre des pions */
 .ville-du-combat { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
@@ -99,6 +99,7 @@
 .combat-ecran .plateau-sol { pointer-events: none; }
 .combat-ecran .plateau-sol .case { pointer-events: auto; }
 .combat-ecran .case.jouable { cursor: pointer; stroke: var(--or-eclat); stroke-width: 1.5; }
+.combat-ecran .case.presence { stroke: var(--ivoire); stroke-width: 2.5; }
 .combat-ecran .case.jouable:hover { stroke: var(--ivoire); stroke-width: 3; }
 .combat-ecran > .main, .combat-ecran > .attente-du-tour {
   position: absolute; inset: auto var(--bord) max(10px, env(safe-area-inset-bottom, 0px)); z-index: 4;

@@ -24,10 +24,10 @@ export interface VueDuRecrutement {
 /** Ce que le kit écrit lui-même au recrutement. */
 const MOTS = { titre: 'Qui vient avec vous ?' };
 
-/** Celui qui s'offre : son visage, son nom, son métier, ses gages, puis son engagement ou ce qui l'empêche. */
+/** Celui qui s'offre : son visage, son nom, son métier, son trait de caractère, ses gages, puis son engagement ou ce qui l'empêche. */
 function candidat(e: Entite, d: DessinsDeLHote): string {
-  const [metier, gages, engager] = [elementDe(e.elements, 'ligne', 'metier'), elementDe(e.elements, 'puce', 'gages'), elementDe(e.elements, 'bouton', 'engager')];
-  return `<article class="gs-recrue"><span class="gs-buste">${d.portrait(e.id.slice('candidat/'.length), 'affiche')}</span><div><b>${esc(e.nom)}</b><span>${auxSeparateurs(metier?.texte ?? '')}</span><span class="gs-gages">${esc(gages?.valeur ?? '')}</span></div>
+  const [metier, trait, gages, engager] = [elementDe(e.elements, 'ligne', 'metier'), elementDe(e.elements, 'ligne', 'trait'), elementDe(e.elements, 'puce', 'gages'), elementDe(e.elements, 'bouton', 'engager')];
+  return `<article class="gs-recrue"><span class="gs-buste">${d.portrait(e.id.slice('candidat/'.length), 'affiche')}</span><div><b>${esc(e.nom)}</b><span>${auxSeparateurs(metier?.texte ?? '')}</span>${trait ? `<span>${esc(trait.texte)}</span>` : ''}<span class="gs-gages">${esc(gages?.valeur ?? '')}</span></div>
     ${engager ? `<button type="button" class="gs-engager" ${gesteDuBouton(engager)}>${esc(engager.libelle)}</button>${engager.refus ? `<small>${esc(engager.refus)}</small>` : ''}` : ''}</article>`;
 }
 

@@ -193,7 +193,7 @@ function recrutementAuService(s: Jeu & Partial<CatalogueDeLaPartie>, svc: Resolv
         ...(affiche.proposee && { decliner: { libelle: libelleDuChoix('ecranDuLieu', 'refuser'), geste: choix('refuser', a.id) } }),
       };
     }),
-    ...(peutSOffrir(s) ? [{ id: 'offrir', libelle: groupe?.disponible ? t('lieu.nePlusSOffrir') : libelleDuChoix('ecranDuLieu', 'offrir'), geste: choix('offrir', !groupe?.disponible), refus: null }] : []),
+    ...(peutSOffrir(s) ? [{ id: 'offrir', libelle: groupe?.disponible ? t('lieu.nePlusSOffrir') : libelleDuChoix('ecranDuLieu', 'offrir'), geste: choix('offrir', !groupe?.disponible), refus: null, ...(!groupe?.disponible && { note: t('lieu.sOffrir') }) }] : []),
   ];
 }
 

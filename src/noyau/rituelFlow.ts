@@ -2,8 +2,9 @@
  * RITUEL hors combat — `ouvrirLeRituel` pose ses choix, que `commencerLeRituel` paie (Activité, composants, réceptacle,
  * sacrifice), puis joue sa boucle en étapes de cascade : focaliser (`etapeDeFocalisation`), incanter (`castSpell`), ou
  * renoncer. L'Incantation aboutie joue les effets du Sort (`applyCast`) ; toute autre fin, ses conséquences
- * (`SpellData.ritual.echec`). VDM 02 l.361-393, l.497-533, l.777
+ * (`SpellData.echec`). VDM 02 l.361-393, l.497-533, l.777
  */
+import { objetsAuMonde } from '../engine/capabilities';
 import { collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import type { SpellData } from '../data';
@@ -11,6 +12,7 @@ import { dataLabel } from '../data/schemas/dataLabel';
 import { dureeEnJours } from '../engine/clock';
 import { groupMatch } from '../engine/groups';
 import { politiqueDIncantation } from '../engine/politiqueDIncantation';
+import { sortsConnus } from '../engine/sortsDuPnj';
 import { ACTIVITE_NI_MODS, arcaneDomainsOf, canCastFromGrimoire, carriedGrimoire, casterTalents, rituelJouable } from '../engine/grimoire';
 import { itemLabel, retirerLesUnites, unitesDeLObjet, valeurDeLObjet } from '../engine/items';
 import { entreeDIncantation, niSansFocalisation } from '../engine/magic';
@@ -19,6 +21,7 @@ import { effectiveCastingNumber, type CastingNumberMod } from '../engine/casting
 import { effetsDesAttributs } from '../engine/domainAttributes';
 import { spellOps, type Flow } from '../engine/flowCore';
 import { entreeDeRefus, type EntreeDuJournal, type RaisonDuRefus } from '../engine/journal';
+import type { IssueDeTest } from '../engine/issueDeTest';
 import { nomDe } from '../engine/nom';
 import { idDuCatalogue, possessionLabel, profilDeLaBete, type Possession } from '../engine/possession';
 import { sansEffetEnJeu, traitLisible } from '../engine/traits/dispatch';
@@ -134,7 +137,7 @@ export function refusDuRituel(s: EtatDuRituel, lanceur: Combatant, sort: SpellDa
   if (s.battle) return { motif: 'rituelEnCombat', ...nomme };
   if (isOutOfAction(lanceur, cat)) return { motif: 'unableToAct' };
   if (sort.cn == null) return { motif: 'rituelNoFormula', ...nomme };
-  if (!canCastFromGrimoire(lanceur, sort, cat) && !lanceur.spells?.includes(sort.id)) return { motif: 'rituelNonAppris', ...nomme };
+  if (!canCastFromGrimoire(lanceur, sort, cat) && !sortsConnus(lanceur, cat).includes(sort.id)) return { motif: 'rituelNonAppris', ...nomme };
   if (!rituelJouable(sort)) return { motif: 'rituelNonJouable', ...nomme };
   if ((sort.ritual?.familier || sort.ritual?.beteEnHarmonie) && possessionEnJeu(s, lanceur.id)) return { motif: 'rituelDUnFamilier', ...nomme, qui: nomDe(lanceur) };
   const visee = cibleDuRituel(s, lanceur, sort, cibleId);
@@ -176,7 +179,7 @@ const IDEE = 'idee';
  *  Bourse n'en est pas un. VDM 02 l.501 */
 function receptaclesDe(lanceur: Combatant, cat: Catalogue): { objet: ItemInstance; n: number }[] {
   const sortes = new Map<string, { objet: ItemInstance; n: number }>();
-  const objets = (lanceur.items ?? []).filter((i) => !i.destroyed && i.money === undefined);
+  const objets = objetsAuMonde(lanceur).filter((i) => !i.destroyed && i.money === undefined);
   const rang = (i: ItemInstance): number => (i.equipped ? 1 : 0);
   const prix = (i: ItemInstance): number => valeurDeLObjet(i, cat) / unitesDeLObjet(i);
   for (const objet of objets.sort((a, b) => rang(a) - rang(b) || prix(a) - prix(b))) {
@@ -302,9 +305,9 @@ function commencerLeRituel(get: Get, set: Set, lanceur: Combatant, sort: SpellDa
 }
 
 /** Joue le Flow `flow` d'un temps du Rituel `sort` de `lanceur` sur `cible`, puis `suite`, du bon côté de ce qu'il a ouvert (`cloturer`). */
-function jouerPuis(get: Get, set: Set, lanceur: Combatant, sort: SpellData, flow: Flow | undefined, suite: Suite, cible: Combatant = lanceur): void {
+function jouerPuis(get: Get, set: Set, lanceur: Combatant, sort: SpellData, flow: Flow | undefined, suite: Suite, cible: Combatant = lanceur, issue?: IssueDeTest): void {
   const avant = comptePorteursDeSuite(get());
-  if (flow) runCombatFlow({ get, set, target: cible, caster: lanceur, label: sort.label }, flow);
+  if (flow) runCombatFlow({ get, set, target: cible, caster: lanceur, label: sort.label, ...(issue ? { opsCtx: { issue } } : {}) }, flow);
   journaliser(get, set, drainPendingLog(get, set).map((e) => e.entree), 'sort', { actorId: lanceur.id });
   cloturer(get, set, comptePorteursDeSuite(get()) > avant ? MAIN_RENDUE : undefined, suite);
 }
@@ -352,7 +355,7 @@ function poursuivreLeRituel(get: Get, set: Set, c: Extract<Cloture, { verbe: 'po
     viderLaFocalisation(set, lanceur);
     journaliser(get, set, [entreeDIncantation(lanceur, sort, { id: 'rituelEchoue' })], 'sort', { actorId: lanceur.id });
     emitCombatEvent('onRituelRompu', { get, set, battle: get().battle, self: garanti(actorIn(get(), lanceur.id), lanceur.id, 'lanceur du Rituel'), attributs, sink: (entree) => journaliser(get, set, [entree], 'sort', { actorId: lanceur.id }) });
-    return jouerPuis(get, set, garanti(actorIn(get(), lanceur.id), lanceur.id, 'lanceur du Rituel'), sort, sort.ritual?.echec, [], cible);
+    return jouerPuis(get, set, garanti(actorIn(get(), lanceur.id), lanceur.id, 'lanceur du Rituel'), sort, sort.echec, [], cible, c.issue);
   }
   const lu = garanti(effectiveSpellOf({ spellId: sort.id, ...(rituel.grimoire ? { support: { uid: carriedGrimoire(lanceur, sort.id)?.uid ?? '', grimoire: true as const } } : {}) }, lanceur, cat), sort.id, 'Rituel');
   if (c.etape === 'tour' || refusDeFocalisation(lanceur, lu, cat)) return ouvrirLeTour(get, set, lanceur, cible, sort, lu, rituel);

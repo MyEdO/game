@@ -36,6 +36,7 @@ import {
   activeCharTestMod,
   activeCharTestModParts,
   passivePartLine,
+  conditionGating,
   isMovementSkill,
   isOutOfAction,
   type EtatTestCtx,
@@ -49,6 +50,7 @@ import {
   passifsAvecLesTraits,
   skillModParts,
   skillModSum,
+  montantDuTestMod,
 } from './trauma';
 import type { FormuleSansTirage, GameOp, PairedSense, PassiveMod } from './ops';
 import type { ModLine } from './combat';
@@ -75,7 +77,12 @@ import { libelleDeValeur } from '../data/schemas/grammaire/meta';
 import { issueDeReactionSchema } from '../data/schemas/defs/reaction-au-statut';
 import { t } from '../i18n';
 import { caracteristiqueSubstituee } from './traits/dispatch';
-import { acquisSuspendus, effetsAgissants, passifsPosesSur } from './suspension';
+import {
+  acquisSuspendus,
+  effetsAgissants,
+  passifsRecus,
+  passifsPosesSur,
+} from './suspension';
 import { competencesTenues } from './competencesTenues';
 
 /** Règles optionnelles « caractéristique alternative » (POINT UNIQUE de la famille) : la liaison
@@ -130,19 +137,23 @@ const contexteDuNiveau = (c: Combatant, sujet: SujetContextualise, sense: Paired
   ({ ...contexteDesEtats(c, sujet, sense, cat), movement: isMovementSkill(sujet.skill?.id, cat) });
 
 /** Le niveau de `c` au `sujet` : sa valeur nue (`skillBaseValue`) et les modificateurs de Test de sa Caractéristique. */
-function niveauAuTest(c: Combatant, sujet: SujetDuJet, contexte: ReturnType<typeof contexteDuNiveau>, cat: Catalogue): number {
+function niveauAuTest(c: Combatant, sujet: SujetDuJet & Pick<FlowTest, 'valeur'>, contexte: ReturnType<typeof contexteDuNiveau>, cat: Catalogue): number {
   const ck = effectiveSkillCharKey(c, sujet, undefined, cat);
   return skillBaseValue(c, sujet, cat) + passiveTestMod(c, ck, contexte, cat) + activeCharTestMod(c, ck, contexte, cat);
 }
 
+/** Les passifs des Sorts de `c` que porte l'`adversaire` face à qui il teste : ceux que lit une op `contreLePorteur`.
+ *  VDM 13 l.469-485 */
+const passifsDesSortsDe = (c: Combatant, adversaire: Combatant | undefined): PassiveMod[] =>
+  effetsAgissants(adversaire ?? {}).filter((e) => e.spell?.casterId === c.id)
+    .flatMap((e) => (e.passive ?? []).map((op): PassiveMod => ({ op, src: effectRef(e), label: e.label })));
+
 /** Les remplacements de Compétence ouverts à `c` : ceux de ses passifs, et ceux que son Sort lui ouvre face à
  *  l'`adversaire` qui le porte (`contreLePorteur`). VDM 13 l.469-485 ; HEPG 37 l.101 */
 export function remplacementsOuverts(c: Combatant, adversaire: Combatant | undefined, cat: Catalogue) {
-  const deLAdversaire = effetsAgissants(adversaire ?? {}).filter((e) => e.spell?.casterId === c.id)
-    .flatMap((e) => (e.passive ?? []).map((op): PassiveMod => ({ op, src: effectRef(e), label: e.label })));
   const retenus = (passifs: readonly PassiveMod[], contreLePorteur: boolean) => passifs.flatMap((passif) =>
     (passif.op.op === 'competenceALaPlace' && !!passif.op.contreLePorteur === contreLePorteur ? [{ op: passif.op, passif }] : []));
-  return [...retenus(passiveMods(c, cat), false), ...retenus(deLAdversaire, true)];
+  return [...retenus(passiveMods(c, cat), false), ...retenus(passifsDesSortsDe(c, adversaire), true)];
 }
 
 /** La Compétence que `c` emploie à la place de celle, ou de la Caractéristique, du `sujet` (op passive `competenceALaPlace`) :
@@ -157,7 +168,7 @@ export function competenceEmployee(c: Combatant, sujet: SujetContextualise, cat:
   if (!offertes.length) return undefined;
   const contexte = contexteDuNiveau(c, sujet, undefined, cat);
   const meilleure = maxBy(offertes, (o) => niveauAuTest(c, { skill: o.skill }, contexte, cat));
-  return meilleure && ((skill && !tientEnPropre(c, skill, cat, sujet.contexte)) || meilleure.value > niveauAuTest(c, sujet, contexte, cat)) ? meilleure.item : undefined;
+  return meilleure && ((skill && !tientEnPropre(c, skill, cat, sujet.contexte, adversaire)) || meilleure.value > niveauAuTest(c, sujet, contexte, cat)) ? meilleure.item : undefined;
 }
 
 /** Ce que `c` teste vraiment au `sujet` : la Compétence qu'il emploie à sa place (`competenceEmployee`), sinon lui-même. */
@@ -199,12 +210,12 @@ export function testValue(
 
 /** Le contexte où se juge la Condition d'un modificateur de Test : le testeur `c`, l'interlocuteur du Test (`vsGroups`,
  *  `vsStatus`) et le monde du Test. LDB 08 l.57-83 */
-function contexteDuTesteur(c: Combatant, sujet: Pick<SujetContextualise, 'vsGroups' | 'vsStatus' | 'monde'>, cat: Catalogue, statut?: ActorView['statut']): ConditionCtx {
+export function contexteDuTesteur(c: Combatant, sujet: Pick<EtatTestCtx, 'vsGroups' | 'vsStatus' | 'monde' | 'autrePartie'>, cat: Catalogue, statut?: ActorView['statut']): ConditionCtx {
   const vue = garanti(buildActorView(c, cat), c.id, 'vue du testeur');
   if (statut && vue.statut) vue.statut = statut;
   return {
     flags: {}, gameTime: 0, target: vue, caster: vue, party: [c], monde: sujet.monde,
-    interlocuteur: { groups: sujet.vsGroups ?? [], statut: sujet.vsStatus, ...(statut ? { prete: statut } : {}) },
+    interlocuteur: { ...(sujet.autrePartie !== undefined ? { id: sujet.autrePartie } : {}), groups: sujet.vsGroups ?? [], statut: sujet.vsStatus, ...(statut ? { prete: statut } : {}) },
   };
 }
 
@@ -213,7 +224,7 @@ function contexteDuTesteur(c: Combatant, sujet: Pick<SujetContextualise, 'vsGrou
  *  Lustria 83 l.17 */
 function modificateursDeSituation(c: Combatant, sujet: SujetContextualise, cat: Catalogue): ModLine[] {
   if (!sujet.modificateurs?.length) return [];
-  const cc = contexteDuTesteur(c, sujet, cat);
+  const cc = contexteDuTesteur(c, { ...sujet, autrePartie: sujet.adversaire?.id }, cat);
   return sujet.modificateurs
     .filter((m) => m.when === undefined || evalCondition(m.when, cc, cat))
     .map((m) => ({ label: m.label, value: valeurSansTirage(m.mod, c, cat), famille: 'jet' as const, ref: regleDuModificateur(m.mod) }));
@@ -236,12 +247,12 @@ export const cleDuTeste = (teste: TestDesigne): string => (teste.skill ? refKey(
 export const testeDeLaCle = (cle: string): TestDesigne => (estCharKey(cle) ? { characteristic: cle } : { skill: parseRefKey(cle) });
 
 /** Ce que les États et les effets lisent d'un Test, hors de ce qui le teste : la maladie et le Trait auxquels il résiste,
- *  son contexte, le Domaine d'une incantation, la menace qu'il écarte, et l'autre partie. LDB 16 l.13 ; LDB 09 l.126 ; HEPG 16 l.42 */
-type PorteeDuSujet = Pick<EtatTestCtx, 'disease' | 'contexte' | 'psych' | 'vsGroups' | 'vsCulte' | 'psychGroups' | 'domaine' | 'menace'>;
-export const porteeDuSujet = ({ disease, contexte, psych, vsGroups, vsCulte, psychGroups, domaine, menace }: PorteeDuSujet): PorteeDuSujet => ({ disease, contexte, psych, vsGroups, vsCulte, psychGroups, domaine, menace });
+ *  son contexte, le Domaine d'une incantation, la menace qu'il écarte, et l'`adversaire`, la fiche face à qui il se joue. LDB 16 l.13 ; LDB 09 l.126 ; HEPG 16 l.42 */
+type PorteeDuSujet = Pick<EtatTestCtx, 'disease' | 'contexte' | 'psych' | 'vsGroups' | 'vsCulte' | 'psychGroups' | 'domaine' | 'menace' | 'vsStatus' | 'monde'> & { adversaire?: Combatant };
+export const porteeDuSujet = ({ disease, contexte, psych, vsGroups, vsCulte, psychGroups, domaine, menace, adversaire, vsStatus, monde }: PorteeDuSujet): EtatTestCtx =>
+  ({ disease, contexte, psych, vsGroups, vsCulte, psychGroups, domaine, menace, autrePartie: adversaire?.id, vsStatus, monde });
 
-/** `adversaire` : la fiche face à qui le Test se joue. */
-export type SujetContextualise = SujetDuJet & PorteeDuSujet & Pick<FlowTest, 'modificateurs' | 'vsStatus'> & Pick<ConditionCtx, 'monde'> & { adversaire?: Combatant };
+export type SujetContextualise = SujetDuJet & PorteeDuSujet & Pick<FlowTest, 'modificateurs' | 'valeur'>;
 
 /** Le membre de `membres` à la plus faible, à la meilleure, ou à la plus proche de la moyenne des valeurs de Test au
  *  `sujet` (`testValue`), selon `sens`, le premier à égalité. LDB 13 l.77 ; CRB 037 l.37 ; LDB 09 l.91, l.273 */
@@ -281,7 +292,7 @@ export function testValueParts(
     label: t('sk.aLaPlace', { competence: refLabel('skills', employee.skill, undefined, cat) }),
   });
   out.push(...skillModParts(c, ref, sense, cat));
-  for (const m of passiveTestModParts(c, ck, contexte, cat)) out.push(passivePartLine(m, (m.op as Extract<GameOp, { op: 'testMod' }>).amount, cat));
+  for (const m of passiveTestModParts(c, ck, contexte, cat)) out.push(passivePartLine(m, montantDuTestMod(m), cat));
   out.push(...activeCharTestModParts(c, ck, contexte, cat));
   // Outil manquant (LDB 09 l.168) : c'est la DONNÉE de la Compétence qui déclare l'outil requis
   // (`SkillData.tool` — `capability`/`withoutMod`, sans libellé d'affichage), donc le renvoi Codex est
@@ -316,14 +327,14 @@ export function skillToolMod(
  *  `magic.castingBaseValue`), jamais un recalcul parallèle de la formule. `skill` absent = Test de
  *  PURE Caractéristique (`explicitChar` seule, aucune Augmentation) — même porte que `testValue`,
  *  qui accepte la même forme ; ni compétence ni caractéristique ⇒ 0 (rien à tester). `lire` : la valeur effective d'une
- *  Caractéristique de `c` (défaut : `effectiveChar`). */
+ *  Caractéristique de `c` (défaut : `effectiveChar`). `sujet.valeur` : celle que le Test prête au jeteur, au moins. */
 export function skillBaseValue(
-  c: Combatant, sujet: SujetDuJet, cat: Catalogue = catalogueDuProcessus(), lire: (k: CharKey) => number = (k) => effectiveChar(c, k, cat),
+  c: Combatant, sujet: SujetDuJet & Pick<FlowTest, 'valeur'>, cat: Catalogue = catalogueDuProcessus(), lire: (k: CharKey) => number = (k) => effectiveChar(c, k, cat),
 ): number {
   const { skill: ref, characteristic } = sujet;
   if (!ref && !characteristic) return 0;
-  const adv = ref ? augmentationsDe(c, ref, cat) : 0;
-  return lire(effectiveSkillCharKey(c, sujet, undefined, cat)) + adv;
+  const adv = ref && !conditionGating(c, cat).augmentationsIgnorees ? augmentationsDe(c, ref, cat) : 0; // LDB 51 l.49
+  return Math.max(sujet.valeur ?? 0, lire(effectiveSkillCharKey(c, sujet, undefined, cat)) + adv);
 }
 
 /** Valeur de Test « brute » pour un Test de COMBAT : `testValue` PRIVÉE de la pénalité d'États HORS combat
@@ -341,10 +352,11 @@ export function actorHasSkill(c: Pick<Combatant, 'skills' | 'activeEffects'>, re
   return competencesTenues(c).some((s) => competenceCouverte(ref, s, cat));
 }
 
-/** Le personnage peut-il user de la Compétence, au contexte `contexte` du Test, contre `adversaire` : il la tient en propre (`tientEnPropre`), ou
- *  en emploie une autre à sa place (`competenceEmployee`) ? */
+/** Le personnage peut-il user de la Compétence, au contexte `contexte` du Test, contre `adversaire` : rien ne la lui interdit (`conditionGating`), et il la tient en propre
+ *  (`tientEnPropre`), ou
+ *  en emploie une autre à sa place (`competenceEmployee`) ? LDB 48 l.35 */
 export function possesses(c: Combatant, ref: RefDesignee, cat: Catalogue = catalogueDuProcessus(), contexte?: ContexteDeTest, adversaire?: Combatant): boolean {
-  return tientEnPropre(c, ref, cat, contexte) || competenceEmployee(c, { skill: ref, contexte, adversaire }, cat) !== undefined;
+  return !conditionGating(c, cat).competences.some((x) => refCouvre(x.skill, ref)) && (tientEnPropre(c, ref, cat, contexte, adversaire) || competenceEmployee(c, { skill: ref, contexte, adversaire }, cat) !== undefined);
 }
 
 /** Le personnage POSSÈDE-t-il la Compétence (Base = toujours ; Avancée = au moins une Augmentation) ?
@@ -353,7 +365,7 @@ export function possesses(c: Combatant, ref: RefDesignee, cat: Catalogue = catal
  *  Spécialisation est de Base dans toutes les autres : LDB 09 l.571 ; une Spécialisation isolée (`specIsolee`) ne s'ouvre
  *  que par ses propres Augmentations et n'ouvre aucune sœur : DPG 21 l.31-33. Une op `competenceDeBase` la rend de Base au
  *  porteur : Lustria 86 l.82 ; CRB 115 l.11, l.280. Une Spécialisation de `specsDeBase` est de Base pour tous : LDB 09 l.312. */
-function tientEnPropre(c: Combatant, ref: RefDesignee, cat: Catalogue, contexte?: ContexteDeTest): boolean {
+function tientEnPropre(c: Combatant, ref: RefDesignee, cat: Catalogue, contexte?: ContexteDeTest, adversaire?: Combatant): boolean {
   const sd = entreeDe('skills', ref.id, cat);
   if (!sd) return false;
   const tenues = competencesTenues(c);
@@ -361,15 +373,18 @@ function tientEnPropre(c: Combatant, ref: RefDesignee, cat: Catalogue, contexte?
   if (augmentee) return true;
   const soeurAugmentee = sd.specsSoeursDeBase === true && tenues.some((s) => competenceCouverte({ id: ref.id }, s, cat) && (s.advances ?? 0) > 0);
   const deBase = sd.acces === 'base' || (ref.spec !== undefined && sd.specsDeBase?.includes(ref.spec) === true) || soeurAugmentee;
-  return (deBase && !specIsolee(ref.id, ref.spec, cat)) || competencesDeBase(c, ref, cat, contexte).length > 0;
+  return (deBase && !specIsolee(ref.id, ref.spec, cat)) || competencesDeBase(c, ref, cat, contexte, adversaire).length > 0;
 }
 
 type CompetenceDeBase = Extract<GameOp, { op: 'competenceDeBase' }>;
 
 /** Les ops `competenceDeBase` du porteur, Trait, Talent ou effet, qui lui donnent la Compétence `ref` ; celles d'un
- *  `contexte` au seul Test de ce contexte. Lustria 86 l.82 ; CRB 115 l.33, l.280, l.288 ; CRB 021 l.688, l.744 */
-export function competencesDeBase(c: Combatant, ref: RefDesignee, cat: Catalogue, contexte?: ContexteDeTest): CompetenceDeBase[] {
-  return passifsAvecLesTraits(c, cat)
+ *  `contexte` au seul Test de ce contexte, celles de ses Sorts que porte l'`adversaire` (`contreLePorteur`) face à lui seul.
+ *  Lustria 86 l.82 ; CRB 115 l.33, l.280, l.288 ; CRB 021 l.688, l.744 ; TT 11 l.148 */
+export function competencesDeBase(c: Combatant, ref: RefDesignee, cat: Catalogue, contexte?: ContexteDeTest, adversaire?: Combatant): CompetenceDeBase[] {
+  const retenus = [...passifsAvecLesTraits(c, cat).filter(({ op }) => !(op.op === 'competenceDeBase' && op.contreLePorteur)),
+    ...passifsDesSortsDe(c, adversaire).filter(({ op }) => op.op === 'competenceDeBase' && op.contreLePorteur)];
+  return retenus
     .flatMap(({ op }) => (op.op === 'competenceDeBase' && (!op.contexte || op.contexte === contexte) ? auxVentsDesSorts(c, op, cat) : []))
     .filter((op) => competenceCouverte(op.skill, ref, cat) || competenceCouverte(ref, op.skill, cat));
 }
@@ -407,9 +422,9 @@ const testInterdit = (c: Combatant, skill: NonNullable<SujetDuJet['skill']>, cat
  *  le Test (`peutLancerLeTest` : un objet inanimé ne lance que celui de sa Caractéristique d'objet) ; sans
  *  `skill` (Test de Caractéristique), seule la mise hors d'action compte en plus. Une op `testInterdit` ferme sa
  *  Compétence. DPG 34 l.301 */
-export function peutTenter(c: Combatant, sujet: SujetDuJet & Pick<PorteeDuSujet, 'contexte'> = {}, cat: Catalogue = catalogueDuProcessus()): boolean {
+export function peutTenter(c: Combatant, sujet: SujetDuJet & Pick<SujetContextualise, 'contexte' | 'adversaire'> = {}, cat: Catalogue = catalogueDuProcessus()): boolean {
   if (entreeDe('skills', sujet.skill?.id, cat)?.sollicitation === 'appuisIndispensables' && sansEsquive(c)) return false;
-  return !isOutOfAction(c, cat) && peutLancerLeTest(c, sujet) && (!sujet.skill || (possesses(c, sujet.skill, cat, sujet.contexte) && !testInterdit(c, sujet.skill, cat)));
+  return !isOutOfAction(c, cat) && peutLancerLeTest(c, sujet) && (!sujet.skill || (possesses(c, sujet.skill, cat, sujet.contexte, sujet.adversaire) && !testInterdit(c, sujet.skill, cat)));
 }
 
 /** Refus NOMMÉ du Test (par Compétence) ou de l'action que personne dans le groupe ne peut tenter
@@ -418,9 +433,12 @@ export function refusPersonneNePeutTenter(quoi: QuoiRefuse): RefusNonTentable {
   return { motif: 'nonTentable', qui: null, quoi };
 }
 
-/** Refus NOMMÉ, décliné par ACTEUR, d'un Test qu'il ne peut pas tenter (`peutTenter`). LDB 09 l.30. */
-export function refusNePeutTenter(c: Combatant, quoi: QuoiRefuse): RefusNonTentable {
-  return { motif: 'nonTentable', qui: nomDe(c), quoi };
+/** Refus NOMMÉ, décliné par ACTEUR, d'un Test qu'il ne peut pas tenter (`peutTenter`), avec ce qui lui interdit sa
+ *  Compétence (`conditionGating`). LDB 09 l.30 ; LDB 48 l.35 */
+export function refusNePeutTenter(c: Combatant, quoi: QuoiRefuse, cat: Catalogue = catalogueDuProcessus()): RefusNonTentable {
+  const skill = 'skill' in quoi ? quoi.skill : undefined;
+  const source = skill && conditionGating(c, cat).competences.find((x) => refCouvre(x.skill, skill))?.source;
+  return { motif: 'nonTentable', qui: nomDe(c), quoi, ...(source ? { source } : {}) };
 }
 
 /** Le personnage a-t-il au moins `min` Augmentations, une par défaut, dans `ref` (spécialisation ciblée si `spec`) ?
@@ -478,7 +496,7 @@ const viseLaCompetence = (skills: readonly string[] | undefined, { skill }: Pick
 /** Un Test face à un interlocuteur, dans la situation où il se joue : son monde, le combat engagé ou non, et l'issue du
  *  tirage de Réaction au Statut. */
 type TestFaceAuStatut = Pick<FlowTest, 'skill' | 'vsStatus' | 'vsGroups' | 'contexte' | 'avisSurLeStatut'>
-  & Pick<ConditionCtx, 'monde'> & { readonly roundDeCombat: boolean; readonly reaction: IssueDeReaction | undefined };
+  & Pick<ConditionCtx, 'monde'> & { readonly adversaire?: Combatant } & { readonly roundDeCombat: boolean; readonly reaction: IssueDeReaction | undefined };
 
 /** La ligne du Statut de `testeur` face à celui de son interlocuteur, rangée par unité : la première rangée vraie de la
  *  règle du Statut pour la Compétence du Test, sous la Réaction tirée, une pénalité que le testeur ignore ramenée à 0, et
@@ -494,7 +512,7 @@ export function modificateursDeStatut(testeur: Combatant, test: TestFaceAuStatut
   const introduit = introduitAupres(testeur, competence, cat);
   const ignoree = hasActiveFlag(testeur, 'penalitesDeStatutIgnorees');
   const parStatut = [sien, ...emprunts.map((statut) => () => statut)].map((statut) => {
-    const cc: ConditionCtx = { ...contexteDuTesteur(testeur, test, cat, statut), roundDeCombat: test.roundDeCombat };
+    const cc: ConditionCtx = { ...contexteDuTesteur(testeur, { ...test, autrePartie: test.adversaire?.id }, cat, statut), roundDeCombat: test.roundDeCombat };
     const lue = premiereLigne(REGLE_DU_STATUT, (r) => viseLaCompetence(r.skills, test)
       && (!r.mendicite || test.contexte === 'mendicite') && (r.when === undefined || evalCondition(r.when, cc, cat)), cat);
     const ligne = test.reaction === 'opinions-extremes' ? sousUneOpinionExtreme(lue, test, cat) : lue;
@@ -694,7 +712,7 @@ export function testValueSplit(
  *  VDM 13 l.493 ; ADE3 11 l.21 */
 function assistances(meneur: Combatant, { skill }: SujetDuJet, employes = false): Map<string, number> {
   const out = new Map<string, number>();
-  for (const { op, de, horsJeu } of meneur.passifsProjetes ?? []) {
+  for (const { op, de, horsJeu } of passifsRecus(meneur)) {
     if (!skill || de === undefined || (employes && !horsJeu) || op.op !== 'assistance' || !op.tests.some((t) => refCouvre(t.skill, skill))) continue;
     out.set(de, Math.max(out.get(de) ?? 0, op.bonus ?? assistBonus(1, 1)));
   }

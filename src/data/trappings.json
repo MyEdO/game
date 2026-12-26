@@ -8206,7 +8206,8 @@
     "source": {
       "book": "livre-de-base",
       "page": 301
-    }
+    },
+    "matiere": "leather"
   },
   {
     "id": "chope-en-etain",
@@ -8620,7 +8621,8 @@
           "brass": 0
         }
       }
-    ]
+    ],
+    "matiere": "leather"
   },
   {
     "id": "tonneau",
@@ -8873,7 +8875,8 @@
           "brass": 0
         }
       }
-    ]
+    ],
+    "matiere": "organique"
   },
   {
     "id": "canne-de-marche",
@@ -8962,7 +8965,8 @@
           "brass": 0
         }
       }
-    ]
+    ],
+    "matiere": "organique"
   },
   {
     "id": "cape-de-velours",
@@ -8996,7 +9000,8 @@
       "page": 308,
       "note": "CRB 089 l.20"
     },
-    "editionExclusive": true
+    "editionExclusive": true,
+    "matiere": "organique"
   },
   {
     "id": "capuchon",
@@ -9105,7 +9110,8 @@
           "brass": 6
         }
       }
-    ]
+    ],
+    "matiere": "organique"
   },
   {
     "id": "chaussures",
@@ -9214,7 +9220,8 @@
     "source": {
       "book": "livre-de-base",
       "page": 302
-    }
+    },
+    "matiere": "organique"
   },
   {
     "id": "epingle",
@@ -9297,7 +9304,8 @@
           "brass": 0
         }
       }
-    ]
+    ],
+    "matiere": "organique"
   },
   {
     "id": "costume-de-cour",
@@ -9354,7 +9362,8 @@
           "brass": 0
         }
       }
-    ]
+    ],
+    "matiere": "organique"
   },
   {
     "id": "manteau",
@@ -9414,7 +9423,8 @@
           "brass": 0
         }
       }
-    ]
+    ],
+    "matiere": "organique"
   },
   {
     "id": "parfum",
@@ -9509,7 +9519,8 @@
           "brass": 0
         }
       }
-    ]
+    ],
+    "matiere": "organique"
   },
   {
     "id": "sceptre",
@@ -9696,7 +9707,8 @@
           "brass": 0
         }
       }
-    ]
+    ],
+    "matiere": "organique"
   },
   {
     "id": "tablier",
@@ -9790,7 +9802,8 @@
         },
         "maison": "Prix lu sur CRB 089 l.41 : moitié du prix de la Tenue de cour, CRB 089 l.17 (16 CO)."
       }
-    ]
+    ],
+    "matiere": "organique"
   },
   {
     "id": "insigne",
@@ -10351,7 +10364,8 @@
           }
         ]
       }
-    }
+    },
+    "matiere": "organique"
   },
   {
     "id": "repas-auberge",
@@ -10538,7 +10552,8 @@
     "source": {
       "book": "livre-de-base",
       "page": 302
-    }
+    },
+    "matiere": "organique"
   },
   {
     "id": "gros-morceau-de-viande",
@@ -10574,7 +10589,8 @@
           }
         ]
       }
-    }
+    },
+    "matiere": "organique"
   },
   {
     "id": "alcool",
@@ -11475,7 +11491,8 @@
     ],
     "clientele": {
       "difficulty": "difficile"
-    }
+    },
+    "matiere": "verre"
   },
   {
     "id": "necessaire-antipoison",
@@ -12417,7 +12434,8 @@
     },
     "clientele": {
       "difficulty": "difficile"
-    }
+    },
+    "matiere": "verre"
   },
   {
     "id": "instruments-de-torture",
@@ -12834,7 +12852,8 @@
       "book": "livre-de-base",
       "page": 56,
       "note": "LDB 08 l.384"
-    }
+    },
+    "matiere": "verre"
   },
   {
     "id": "cadran-lunaire",
@@ -13100,7 +13119,8 @@
     "source": {
       "book": "livre-de-base",
       "page": 304
-    }
+    },
+    "matiere": "organique"
   },
   {
     "id": "livre-art",
@@ -13143,7 +13163,8 @@
     "source": {
       "book": "livre-de-base",
       "page": 304
-    }
+    },
+    "matiere": "organique"
   },
   {
     "id": "livre-cryptographie",
@@ -13186,7 +13207,8 @@
     "source": {
       "book": "livre-de-base",
       "page": 304
-    }
+    },
+    "matiere": "organique"
   },
   {
     "id": "livre-ingenierie",
@@ -13229,7 +13251,8 @@
     "source": {
       "book": "livre-de-base",
       "page": 304
-    }
+    },
+    "matiere": "organique"
   },
   {
     "id": "livre-loi",
@@ -13272,7 +13295,8 @@
     "source": {
       "book": "livre-de-base",
       "page": 304
-    }
+    },
+    "matiere": "organique"
   },
   {
     "id": "livre-magie",
@@ -13315,7 +13339,8 @@
     "source": {
       "book": "livre-de-base",
       "page": 304
-    }
+    },
+    "matiere": "organique"
   },
   {
     "id": "livre-medecine",
@@ -13358,7 +13383,8 @@
     "source": {
       "book": "livre-de-base",
       "page": 304
-    }
+    },
+    "matiere": "organique"
   },
   {
     "id": "livre-religion",
@@ -13401,7 +13427,8 @@
     "source": {
       "book": "livre-de-base",
       "page": 304
-    }
+    },
+    "matiere": "organique"
   },
   {
     "id": "grimoire",
@@ -13504,7 +13531,8 @@
     },
     "shape": {
       "id": "parchemin"
-    }
+    },
+    "matiere": "organique"
   },
   {
     "id": "tract",
@@ -13581,7 +13609,8 @@
       "book": "livre-de-base",
       "page": 86,
       "note": "LDB 08 l.2084"
-    }
+    },
+    "matiere": "organique"
   },
   {
     "id": "guide-de-l-observateur-des-etoiles",
@@ -16358,7 +16387,12 @@
           },
           {
             "op": "testDAgir",
-            "characteristic": "force-mentale"
+            "tests": [
+              {
+                "characteristic": "force-mentale",
+                "difficulty": "intermediaire"
+              }
+            ]
           }
         ]
       }
@@ -17674,7 +17708,7 @@
                 "amount": -20
               },
               {
-                "op": "rachat",
+                "op": "gesteOffert",
                 "minutes": 10,
                 "flow": {
                   "kind": "test",
@@ -19928,7 +19962,8 @@
     "source": {
       "book": "livre-de-base",
       "page": 308
-    }
+    },
+    "matiere": "verre"
   },
   {
     "id": "affiche",
@@ -20032,7 +20067,8 @@
     "source": {
       "book": "livre-de-base",
       "page": 308
-    }
+    },
+    "matiere": "organique"
   },
   {
     "id": "balle",
@@ -20212,7 +20248,8 @@
         "radiusM": 10,
         "tone": {
           "id": "chandelle"
-        }
+        },
+        "feu": true
       }
     ],
     "descRef": {
@@ -20254,7 +20291,8 @@
             "radiusM": 2,
             "tone": {
               "id": "chandelle"
-            }
+            },
+            "feu": true
           }
         ]
       }
@@ -20351,7 +20389,8 @@
     "source": {
       "book": "livre-de-base",
       "page": 308
-    }
+    },
+    "matiere": "organique"
   },
   {
     "id": "couvert",
@@ -20404,7 +20443,8 @@
     "source": {
       "book": "livre-de-base",
       "page": 308
-    }
+    },
+    "matiere": "organique"
   },
   {
     "id": "craie",
@@ -20672,7 +20712,8 @@
         "radiusM": 10,
         "tone": {
           "id": "lanterne"
-        }
+        },
+        "feu": true
       }
     ],
     "variants": [
@@ -20852,7 +20893,8 @@
         "radiusM": 10,
         "tone": {
           "id": "flamme"
-        }
+        },
+        "feu": true
       }
     ],
     "derivedWeapon": {
@@ -21164,7 +21206,8 @@
           ]
         }
       }
-    ]
+    ],
+    "matiere": "organique"
   },
   {
     "id": "tasse",
@@ -25951,7 +25994,8 @@
                             "op": "wounds",
                             "amount": 5,
                             "ignoreTB": true,
-                            "ignoreAP": true
+                            "ignoreAP": true,
+                            "degats": true
                           }
                         ]
                       }
@@ -27275,7 +27319,7 @@
                   "count": 1,
                   "camp": "adverse",
                   "surLaCible": true,
-                  "aiControlled": true
+                  "conduite": "soi"
                 }
               ]
             }
@@ -29819,7 +29863,7 @@
                   }
                 },
                 {
-                  "op": "rachat",
+                  "op": "gesteOffert",
                   "sansEcheance": true,
                   "flow": {
                     "kind": "test",
@@ -31123,7 +31167,8 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 127
-    }
+    },
+    "matiere": "organique"
   },
   {
     "id": "ration-nourriture-preservee",
@@ -31167,7 +31212,8 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 127
-    }
+    },
+    "matiere": "organique"
   },
   {
     "id": "ration-soupe-chou-fermente",
@@ -31212,7 +31258,8 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 127
-    }
+    },
+    "matiere": "organique"
   },
   {
     "id": "boussole",
@@ -31449,7 +31496,8 @@
         },
         "availability": "exotique"
       }
-    ]
+    ],
+    "matiere": "organique"
   },
   {
     "id": "robe-de-sorcier-ordinaire",
@@ -31513,7 +31561,8 @@
           "brass": 0
         }
       }
-    ]
+    ],
+    "matiere": "organique"
   },
   {
     "id": "robe-de-sorcier-elaboree",
@@ -31578,7 +31627,8 @@
         },
         "enc": 3
       }
-    ]
+    ],
+    "matiere": "organique"
   },
   {
     "id": "baton-enchante",
@@ -33946,7 +33996,8 @@
                   "op": "wounds",
                   "amount": 1,
                   "ignoreTB": true,
-                  "ignoreAP": true
+                  "ignoreAP": true,
+                  "degats": true
                 }
               ]
             }
@@ -38528,7 +38579,8 @@
       "book": "deft-steps-light-fingers",
       "page": 131,
       "note": "DSLF 124 l.10"
-    }
+    },
+    "matiere": "organique"
   },
   {
     "id": "gibier-rat",
@@ -39133,7 +39185,8 @@
       "book": "deft-steps-light-fingers",
       "page": 131,
       "note": "DSLF 124 l.10"
-    }
+    },
+    "matiere": "organique"
   },
   {
     "id": "depouille-tetras",
@@ -39480,7 +39533,8 @@
       "book": "deft-steps-light-fingers",
       "page": 131,
       "note": "DSLF 124 l.7-24"
-    }
+    },
+    "matiere": "organique"
   },
   {
     "id": "ghal-maraz",
@@ -47056,7 +47110,8 @@
         "radiusM": 15,
         "tone": {
           "id": "chandelle"
-        }
+        },
+        "feu": true
       }
     ]
   },
@@ -47092,7 +47147,8 @@
         "radiusM": 40,
         "tone": {
           "id": "flamme"
-        }
+        },
+        "feu": true
       }
     ]
   },
@@ -47660,6 +47716,515 @@
     "reutilisable": true,
     "payeDuMouvement": true,
     "maison": "La pierre reste là où elle est posée jusqu’à la fin de la rencontre : le porteur qui la quitte perd ses effets, et les retrouve en y revenant. La reposer ailleurs coûte de nouveau le Mouvement du Tour (DPG 26 l.31)."
+  },
+  {
+    "id": "baton-de-cuivre",
+    "type": "trappings",
+    "label": "Bâton de cuivre",
+    "accord": "masculin",
+    "hands": 2,
+    "categorie": "melee",
+    "subType": {
+      "id": "armes-d-hast"
+    },
+    "enc": 2,
+    "availability": null,
+    "reach": "Longue",
+    "loc": null,
+    "pa": null,
+    "damage": {
+      "plusBF": true,
+      "flat": 4
+    },
+    "qualities": [
+      {
+        "id": "assommante"
+      },
+      {
+        "id": "defensive"
+      },
+      {
+        "id": "magique"
+      }
+    ],
+    "artefact": {
+      "id": "baton"
+    },
+    "energie": {
+      "id": "waaagh-majeure"
+    },
+    "passive": [
+      {
+        "op": "fouleComptee",
+        "isole": true
+      }
+    ],
+    "price": null,
+    "maison": "Le livre n’en imprime ni le profil d’arme, ni le prix, ni la Disponibilité : il frappe comme un Bâton de combat (LDB 62). Le livre ne dit pas de quelle Waaagh ! il tire son énergie : la Grande, sans effet sur la table, que les deux Domaines partagent. Lecture révisable.",
+    "source": {
+      "book": "tribes-and-tribulations",
+      "page": 97,
+      "note": "TT 11 l.90-92"
+    },
+    "descRef": {
+      "book": "tribes-and-tribulations",
+      "ch": "11",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "copper-staff",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "4f2a4990366f1b97"
+        }
+      ]
+    },
+    "shape": {
+      "id": "baton"
+    },
+    "rangement": {
+      "id": "dos"
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 301,
+          "note": "CRB 086 l.87"
+        },
+        "qualities": [
+          {
+            "id": "defensive"
+          },
+          {
+            "id": "assommante"
+          },
+          {
+            "id": "inoffensive"
+          },
+          {
+            "id": "magique"
+          }
+        ],
+        "damage": {
+          "plusBF": true,
+          "flat": 3
+        }
+      }
+    ]
+  },
+  {
+    "id": "baton-de-chaman",
+    "type": "trappings",
+    "label": "Bâton de chaman",
+    "accord": "masculin",
+    "hands": 2,
+    "categorie": "melee",
+    "subType": {
+      "id": "armes-d-hast"
+    },
+    "enc": 2,
+    "availability": null,
+    "reach": "Longue",
+    "loc": null,
+    "pa": null,
+    "damage": {
+      "plusBF": true,
+      "flat": 4
+    },
+    "qualities": [
+      {
+        "id": "assommante"
+      },
+      {
+        "id": "defensive"
+      },
+      {
+        "id": "magique"
+      }
+    ],
+    "artefact": {
+      "id": "baton"
+    },
+    "energie": {
+      "id": "waaagh-majeure"
+    },
+    "passive": [
+      {
+        "op": "fouleComptee",
+        "groupe": {
+          "id": "orcs"
+        },
+        "nombre": {
+          "dice": {
+            "n": 1,
+            "sides": 10
+          }
+        }
+      }
+    ],
+    "price": null,
+    "maison": "Le livre n’en imprime ni le profil d’arme, ni le prix, ni la Disponibilité : il frappe comme un Bâton de combat (LDB 62). Le livre ne dit pas de quelle Waaagh ! il tire son énergie : la Grande, sans effet sur la table, que les deux Domaines partagent. Le 1d10 se tire une fois par bâton, et ses Orcs s’ajoutent à ceux de la scène. Lecture révisable.",
+    "source": {
+      "book": "tribes-and-tribulations",
+      "page": 97,
+      "note": "TT 11 l.110-112"
+    },
+    "descRef": {
+      "book": "tribes-and-tribulations",
+      "ch": "11",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "shaman-staff",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "27b8d41b5b07ef42"
+        }
+      ]
+    },
+    "shape": {
+      "id": "baton"
+    },
+    "rangement": {
+      "id": "dos"
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 301,
+          "note": "CRB 086 l.87"
+        },
+        "qualities": [
+          {
+            "id": "defensive"
+          },
+          {
+            "id": "assommante"
+          },
+          {
+            "id": "inoffensive"
+          },
+          {
+            "id": "magique"
+          }
+        ],
+        "damage": {
+          "plusBF": true,
+          "flat": 3
+        }
+      }
+    ]
+  },
+  {
+    "id": "pendeloques-de-chaman",
+    "type": "trappings",
+    "label": "Pendeloques de chaman",
+    "accord": "feminin",
+    "shape": {
+      "id": "amulette"
+    },
+    "rangement": {
+      "id": "ceinture_avant"
+    },
+    "categorie": "trapping",
+    "subType": {
+      "id": "vetements-et-accessoires"
+    },
+    "artefact": {
+      "id": "talisman"
+    },
+    "enc": 0,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "energie": {
+      "id": "waaagh-majeure"
+    },
+    "passive": [
+      {
+        "op": "relanceTenue",
+        "jets": [
+          "incantation"
+        ],
+        "surReussiteSeulement": true
+      }
+    ],
+    "price": null,
+    "maison": "Aucune table d’équipement ne liste cet objet : ni prix ni Disponibilité ; Encombrement d’Amulette, 0 (LDB 65 l.9). Le livre ne dit pas de quelle Waaagh ! il tire son énergie : la Grande, sans effet sur la table, que les deux Domaines partagent. Lecture révisable.",
+    "source": {
+      "book": "tribes-and-tribulations",
+      "page": 97,
+      "note": "TT 11 l.94-96"
+    },
+    "descRef": {
+      "book": "tribes-and-tribulations",
+      "ch": "11",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "dangly-wotnotz",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "fdf1ac35092ebc86"
+        }
+      ]
+    }
+  },
+  {
+    "id": "effigie-de-mork",
+    "type": "trappings",
+    "label": "Effigie de Mork",
+    "accord": "feminin",
+    "shape": {
+      "id": "amulette"
+    },
+    "rangement": {
+      "id": "ceinture_avant"
+    },
+    "categorie": "trapping",
+    "subType": {
+      "id": "vetements-et-accessoires"
+    },
+    "artefact": {
+      "id": "talisman"
+    },
+    "enc": 0,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "energie": {
+      "id": "waaagh-mineure"
+    },
+    "passive": [
+      {
+        "op": "relanceTenue",
+        "jets": [
+          "defense"
+        ],
+        "competences": [
+          "esquive",
+          "corps-a-corps"
+        ]
+      }
+    ],
+    "price": null,
+    "maison": "Aucune table d’équipement ne liste cet objet : ni prix ni Disponibilité ; Encombrement d’Amulette, 0 (LDB 65 l.9). Mork est le dieu de la Petite Waaagh ! (TT 11 l.444), d’où son énergie. Lecture révisable.",
+    "source": {
+      "book": "tribes-and-tribulations",
+      "page": 97,
+      "note": "TT 11 l.98-100"
+    },
+    "descRef": {
+      "book": "tribes-and-tribulations",
+      "ch": "11",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "effigy-of-mork",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "cc135fb00654b77d"
+        }
+      ]
+    }
+  },
+  {
+    "id": "effigie-de-gork",
+    "type": "trappings",
+    "label": "Effigie de Gork",
+    "accord": "feminin",
+    "shape": {
+      "id": "amulette"
+    },
+    "rangement": {
+      "id": "ceinture_avant"
+    },
+    "categorie": "trapping",
+    "subType": {
+      "id": "vetements-et-accessoires"
+    },
+    "artefact": {
+      "id": "talisman"
+    },
+    "enc": 0,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "energie": {
+      "id": "waaagh-majeure"
+    },
+    "passive": [
+      {
+        "op": "relanceTenue",
+        "jets": [
+          "attaque"
+        ],
+        "competences": [
+          "corps-a-corps"
+        ]
+      }
+    ],
+    "price": null,
+    "maison": "Aucune table d’équipement ne liste cet objet : ni prix ni Disponibilité ; Encombrement d’Amulette, 0 (LDB 65 l.9). Gork est le dieu de la Grande Waaagh ! (TT 11 l.444), d’où son énergie. Lecture révisable.",
+    "source": {
+      "book": "tribes-and-tribulations",
+      "page": 97,
+      "note": "TT 11 l.102-104"
+    },
+    "descRef": {
+      "book": "tribes-and-tribulations",
+      "ch": "11",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "effigy-of-gork",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "524fdac452491d1b"
+        }
+      ]
+    }
+  },
+  {
+    "id": "amulette-verte-luisante",
+    "type": "trappings",
+    "label": "Amulette verte luisante",
+    "accord": "feminin",
+    "shape": {
+      "id": "amulette"
+    },
+    "rangement": {
+      "id": "ceinture_avant"
+    },
+    "categorie": "trapping",
+    "subType": {
+      "id": "vetements-et-accessoires"
+    },
+    "artefact": {
+      "id": "talisman"
+    },
+    "enc": 0,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "energie": {
+      "id": "waaagh-majeure"
+    },
+    "passive": [
+      {
+        "op": "grantTalent",
+        "talent": {
+          "id": "resistance-a-la-magie"
+        }
+      },
+      {
+        "op": "grantTalent",
+        "talent": {
+          "id": "resistance-a-la-magie"
+        },
+        "enPlus": 1
+      }
+    ],
+    "effects": [
+      {
+        "trigger": "onSortSubi",
+        "on": "soi",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "rollTable",
+                "die": {
+                  "n": 1,
+                  "sides": 100
+                },
+                "entries": [
+                  {
+                    "min": 1,
+                    "max": 1,
+                    "ops": [
+                      {
+                        "op": "wounds",
+                        "amount": {
+                          "dice": {
+                            "n": 1,
+                            "sides": 10
+                          }
+                        },
+                        "ignoreTB": true,
+                        "ignoreAP": true,
+                        "degats": true
+                      },
+                      {
+                        "op": "condition",
+                        "id": {
+                          "id": "a-terre"
+                        },
+                        "value": 1
+                      }
+                    ]
+                  },
+                  {
+                    "min": 2,
+                    "max": 100,
+                    "ops": []
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "price": null,
+    "maison": "Aucune table d’équipement ne liste cet objet : ni prix ni Disponibilité ; Encombrement d’Amulette, 0 (LDB 65 l.9). Le livre ne dit pas de quelle Waaagh ! il tire son énergie : la Grande, sans effet sur la table, que les deux Domaines partagent. Tout Sort lancé qui vise son porteur, allié compris, fait jeter le d100 ; une Prière n’est pas un Sort. Lecture révisable.",
+    "source": {
+      "book": "tribes-and-tribulations",
+      "page": 97,
+      "note": "TT 11 l.106-108"
+    },
+    "descRef": {
+      "book": "tribes-and-tribulations",
+      "ch": "11",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "glowy-green-amulet",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "1323d166fa723361"
+        }
+      ]
+    }
   },
   {
     "id": "masque-de-kharnath",
@@ -48407,7 +48972,8 @@
         "radiusM": 10,
         "tone": {
           "id": "chandelle"
-        }
+        },
+        "feu": true
       }
     ],
     "maison": "Lumière de la bougie ordinaire ; la flamme bleue n’est qu’un dire."
@@ -49859,7 +50425,7 @@
                 "terreur"
               ],
               "surEchecSeulement": true,
-              "aVolonte": true
+              "cadence": "illimitee"
             },
             {
               "op": "jauge",
@@ -51891,6 +52457,81 @@
       "book": "sea-wardens-of-cothique",
       "page": 6,
       "note": "SWC 02 l.43"
+    }
+  },
+  {
+    "id": "champichaman",
+    "type": "trappings",
+    "label": "Champichaman",
+    "accord": "masculin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "drogues-et-poisons"
+    },
+    "enc": 0,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "energie": {
+      "id": "waaagh-mineure"
+    },
+    "consumable": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "on": "target",
+        "ops": [
+          {
+            "op": "effetDurable",
+            "effet": "champichaman",
+            "durationRounds": {
+              "dice": {
+                "n": 2,
+                "sides": 10
+              }
+            },
+            "passive": [
+              {
+                "op": "fouleComptee",
+                "groupe": {
+                  "id": "gobelins"
+                },
+                "nombre": {
+                  "dice": {
+                    "n": 2,
+                    "sides": 10
+                  }
+                },
+                "brutAuxImparfaites": true
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "price": null,
+    "maison": "Aucune table d’équipement ne liste ce champignon : ni prix ni Disponibilité ; Encombrement 0. Les Gobelins qu’il fait compter ne s’ajoutent qu’une fois au jet d’Imparfaite, à leur nombre tel quel. Lecture révisable.",
+    "source": {
+      "book": "tribes-and-tribulations",
+      "page": 99,
+      "note": "TT 11 l.272-280"
+    },
+    "descRef": {
+      "book": "tribes-and-tribulations",
+      "ch": "11",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "shaman-shrooms",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 3,
+          "sum": "390e1208348ce76d"
+        }
+      ]
     }
   },
   {

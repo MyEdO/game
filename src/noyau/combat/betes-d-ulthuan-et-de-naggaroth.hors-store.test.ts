@@ -175,7 +175,7 @@ describe('les têtes multiples', () => {
   const tetes = () => reluDans(g, H[0]).traits!.find((t) => t.id === 'tetes-multiples')!.value;
   const perception = () => skillDRBonus(reluDans(g, H[0]), { id: 'perception' }, undefined, g().catalogue);
   const critique = (over: Partial<CriticalResolved> = {}, mortelle = false, localisation: 'tete' | 'corps' = 'tete'): CriticalResolved => ({
-    critique: { localisation, rangee: { category: 'critCrbHead', id: 'essai' } as never, mortelle }, label: 'Essai', ops: [], traumas: [], roll: 1, ...over,
+    critique: { localisation, rangee: { category: 'critCrbHead', id: `crb-${localisation}-01` } as never, mortelle }, label: 'Essai', ops: [], traumas: [], roll: 1, ...over,
   });
   const blesser = (c: CriticalResolved) => applyCriticalToTarget(reluDans(g, H[0]), c.critique.localisation, 0, [], banc.setState, { get: banc.getState, prerolled: c });
 
@@ -284,7 +284,7 @@ describe('la renaissance du phénix (SWC 06 l.85)', () => {
     const place = { ...E[0].pos! };
     mourir(E[0], 3, 25);
     const [feu] = g().battle!.zones!;
-    expect(feu).toMatchObject({ rounds: 6, onCross: [{ op: 'condition', id: { id: 'en-flammes' } }], perRound: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'condition', id: { id: 'en-flammes' } }] } } });
+    expect(feu).toMatchObject({ duration: { scale: 'rounds', left: 6 }, onCross: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'condition', id: { id: 'en-flammes' } }] } }, perRound: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'condition', id: { id: 'en-flammes' } }] } } });
     expect(feu.tiles.some((c) => c.x === place.x && c.y === place.y)).toBe(true);
   });
 

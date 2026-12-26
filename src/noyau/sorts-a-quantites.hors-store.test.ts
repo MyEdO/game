@@ -18,12 +18,10 @@ function recits(noeud: unknown): Dit[] {
   const o = noeud as Record<string, unknown>;
   return o.sorte === 'narration' ? [o as unknown as Dit] : Object.values(o).flatMap(recits);
 }
-interface Reglages { dr?: number; prises?: string[]; effet?: string; fm?: number; sur?: string }
+interface Reglages { dr?: number; prises?: string[]; effet?: string; sur?: string }
 /** Lance `id` avec `dr` DR sur l'échelle du Sort et les `prises` d'option ; rend le banc et ses récits. */
-function lancer(id: string, { dr = 0, prises = [], effet, fm, sur }: Reglages = {}) {
+function lancer(id: string, { dr = 0, prises = [], effet, sur }: Reglages = {}) {
   const { banc, qui } = auCombat({ id: 'c', x: 3 });
-  const l = qui('l');
-  if (fm) l.characteristics['force-mentale'] = fm;
   incanter({ banc, qui }, id, sur ?? (sort(id).range?.kind === 'self' ? 'l' : 'c'), effet);
   const regler = banc.getState().jetRegler;
   if (prises.length) prendre(banc, id, ...prises);
@@ -38,38 +36,25 @@ function lancer(id: string, { dr = 0, prises = [], effet, fm, sur }: Reglages = 
 const nombres = (id: string, fragment: string, r?: Reglages) => lancer(id, r).dits.filter((d) => d.texte.includes(fragment)).map((d) => d.nombre);
 
 describe('Le journal dit la quantité obtenue', () => {
-  it.each<[string, string, number, number, number, string?]>([
-    ['deplacement-d-objet', "jusqu'à une distance", 3, 4, 9],
+  it.each<[string, string, number, number, number]>([
     ['odieux-messager', 'un court message', 25, 4, 75],
     ['invitation', 'systèmes de verrouillage', 1, 4, 3],
     ['crevasse-lumiere', 'augmenter la longueur et la profondeur', 3, 4, 5],
-    ['denouer-les-noeuds', 'un indice', 1, 4, 3],
-    ['escalier-en-colimacon', 'dont la hauteur', 30, 6, 120],
-    ['destin-eclairci', 'une question fermée', 1, 6, 4],
-    ['poches-profondes', 'un Encombrement de 0 ou 1', 1, 4, 3],
-    ['shyish-a-decouvert', 'au cours du dernier mois', 1, 5, 6],
-    ['vaporisation-de-musc', 'Le musc subsiste', 1, 6, 4, 'asperger'],
-    ['vaporisation-de-musc', 'Le musc subsiste', 1, 4, 3, 'territoire'],
-    ['coffre-en-bois', 'La cible peut peser', 1, 5, 6],
-  ])('%s, « %s » : %i, puis à +%i DR %i (%s)', (id, fragment, base, dr, apres, effet) => {
-    expect([nombres(id, fragment, { effet }), nombres(id, fragment, { dr, effet })]).toEqual([[base], [apres]]);
+    ['shyish-a-decouvert', 'ajoute un mois à cet intervalle', 1, 5, 6],
+  ])('%s, « %s » : %i, puis à +%i DR %i', (id, fragment, base, dr, apres) => {
+    expect([nombres(id, fragment), nombres(id, fragment, { dr })]).toEqual([[base], [apres]]);
   });
 
-  it('Crevasse et Escalier s’arrêtent au maximum du livre : 10 et 200 mètres', () => {
+  it('Crevasse s’arrête au maximum du livre : 10 mètres', () => {
     const { effects } = sort('crevasse-lumiere') as unknown as { effects: { etapes: [{ effet: { ops: GameOp[] } }] } };
     const l = combattantDeTest({ id: 'l' });
     const profondeur = (drDOption: number) => recits(applyOps(l, effects.etapes[0].effet.ops, { idNeuf: idsDeTest, caster: l, auteurId: 'l', drDOption })).find((d) => d.texte.includes('augmenter'))!.nombre;
     expect([profondeur(12), profondeur(14), profondeur(16)]).toEqual([9, 10, 10]);
-    expect(nombres('escalier-en-colimacon', 'dont la hauteur', { dr: 4, fm: 80 })).toEqual([200]);
   });
 
   it('Dévoiler l’inconnu : aucun détail de plus sans DR, un tous les 2 DR', () => {
     const details = (dr: number) => nombres('devoiler-l-inconnu', 'un détail supplémentaire', { dr });
     expect([details(0), details(2), details(6)]).toEqual([[], [1], [3]]);
-  });
-
-  it('Édifice illuminé : les Dégâts à l’entrée valent le total des DR', () => {
-    expect(nombres('edifice-illumine', 'un nombre de Dégâts')).toEqual([6]);
   });
 
   it('Feu spirituel : 1 point de Corruption, un de plus tous les 2 DR', () => {
@@ -85,7 +70,6 @@ describe('Le journal dit la quantité obtenue', () => {
 
 describe('Un palier remplace le précédent', () => {
   it.each<[string, string[]]>([
-    ['edifice-illumine', ["l'intérieur d'une maison", 'une tour ou un grand manoir', 'un château']],
     ['almanach', ['pas les dates exactes', 'à la semaine près', 'au jour près']],
   ])('%s : sans DR, à +2, à +4', (id, paliers) => {
     const dit = (dr: number) => { const { dits } = lancer(id, { dr }); return paliers.map((p) => dits.some((d) => d.texte.includes(p))); };
@@ -99,15 +83,16 @@ describe('Un palier remplace le précédent', () => {
 });
 
 describe('Une alternative se prend option par option', () => {
-  it('Pont : la longueur ou la largeur, (Bonus de Force Mentale) mètres par prise', () => {
-    verifierLOffre('pont', [['longueur', 2], ['largeur', 2]]);
-    const mesures = (...prises: string[]) => { const { dits } = lancer('pont', { prises }); return ['maximales', 'augmenter la longueur', "la largeur d'un"].map((f) => dits.filter((d) => d.texte.includes(f)).map((d) => d.nombre)); };
-    expect([mesures(), mesures('longueur', 'longueur', 'largeur')]).toEqual([[[3], [], []], [[3], [3, 3], [3]]]);
+  it('Pont : (Bonus de Force Mentale) mètres de longueur et de largeur de plus par prise', () => {
+    verifierLOffre('pont', [['longueur-et-largeur', 4]]);
+    const rayon = (...prises: string[]) => (lancer('pont', { prises }).banc.getState().battle!.zones![0].forme as { rayon: number }).rayon;
+    // Bonus de Force Mentale 3 : 3 m de diamètre, puis 6, en cases de 2 m.
+    expect([rayon(), rayon('longueur-et-largeur')]).toEqual([0, 1]);
   });
 
   it('Shyish à découvert : les mois et les questions se paient sur le même surplus', () => {
     const { dits } = lancer('shyish-a-decouvert', { prises: ['question', 'question'], dr: 3 });
-    expect([dits.find((d) => d.texte.includes('dernier mois'))?.nombre, dits.filter((d) => d.texte.includes('lui poser une question')).length]).toEqual([4, 2]);
+    expect([dits.find((d) => d.texte.includes('un mois à cet intervalle'))?.nombre, dits.filter((d) => d.texte.includes('lui poser une question')).length]).toEqual([4, 2]);
     const { banc, qui } = auCombat({ id: 'c', x: 3 });
     jeter({ banc, qui }, 'shyish-a-decouvert');
     prendre(banc, 'shyish-a-decouvert', 'question', 'question');

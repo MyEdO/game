@@ -19,6 +19,7 @@ import { acquerirLeTrait } from './cibleAcquise';
 import { runCombatFlow } from './combat/triggeredTest';
 import { resolveActGates } from './combat/turnHooks';
 import { avanceEtapeCascade } from './cascade.testkit';
+import { jouerLesClotures } from './combatEffects';
 import { willAutoResolve } from './combatAuto';
 import { MELEE } from './combatDeTest.testkit';
 import { openRoundEndCascade, poursuivreLesFrappes, startGrapple } from './combatFlow';
@@ -40,6 +41,7 @@ const finirLeRound = ({ banc }: Champ): void => {
   openRoundEndCascade(banc.getState, banc.setState);
 };
 const gate = (effet: object): Partial<Combatant> => ({ activeEffects: [{ label: 'Entrave de fixture', duration: { scale: 'rounds', left: 3 }, ...effet }] }) as never;
+const FRAPPE_OFFERTE = { kind: 'effet', effet: { type: 'ops', on: 'caster', ops: [{ op: 'grantFreeAttack', weapon: 'held', when: 'immediate' }] } } as Flow;
 const LANGUE = { id: 'langue-de-fixture', type: 'maneuvers', label: 'Langue de fixture', kind: 'langue', activation: 'free', entraine: 'proie', effects: [] } as unknown as ManeuverDef;
 
 const CAS: readonly Cas[] = [
@@ -52,10 +54,10 @@ const CAS: readonly Cas[] = [
   { nom: 'la cible d’une répartition', kind: 'cibleRepartie', jouer: (c) => jouerLeFlow(c, { kind: 'repartition', nombre: 1, effets: blesse(1) }) },
   { nom: 'le corps à frapper', kind: 'corpsAFrapper',
     jouer: ({ banc }) => poursuivreLesFrappes(banc.getState, banc.setState, { fin: [], frappes: [{ frappeurId: 'h', cibles: ['a', 'b'], cle: 'fixture', label: 'Fixture',
-      flow: { kind: 'effet', effet: { type: 'ops', on: 'caster', ops: [{ op: 'grantFreeAttack', weapon: 'held', when: 'immediate' }] } } as Flow }] }) },
+      flow: FRAPPE_OFFERTE }] }) },
   { nom: 'la suite de la Langue', kind: 'suiteDeLaLangue', jouer: ({ banc, h, a }) => { poserLEtat(a, 'empetre', 1, banc.getState().catalogue); tablesPosees().apresToucheDeManoeuvre(banc.getState, banc.setState, h, LANGUE, a, 0); } },
   { nom: 'l’Action ou le Mouvement', kind: 'choixDAgir', heros: gate({ mouvementOuAction: true }), jouer: ({ banc, h }) => { resolveActGates(banc.getState, banc.setState, h); } },
-  { nom: 'l’Action ou le Mouvement, le Test d’agir raté', kind: 'choixDAgir', heros: gate({ testDAgir: { teste: { characteristic: 'force-mentale' }, difficulte: 'intermediaire' } }),
+  { nom: 'l’Action ou le Mouvement, le Test d’agir raté', kind: 'choixDAgir', heros: gate({ testDAgir: { tests: [{ characteristic: 'force-mentale', difficulty: 'intermediaire' }] } }),
     jouer: ({ banc, h }) => { imposerLesD100(99); resolveActGates(banc.getState, banc.setState, h); } },
   { nom: 'la fin de la Frénésie', kind: 'choixDeclenche', heros: { talents: [{ talentId: 'controle-de-la-frenesie', times: 1 }], psychState: [{ type: 'frenesie' }] }, jouer: finirLeRound },
   { nom: 'la prolongation d’un Sort', kind: 'sortProlongeChoix',
@@ -125,7 +127,7 @@ describe('un choix de combat selon la cadence (#7854)', () => {
 
   /** MUTATION : le choix inséré à chaque `testDAgir` raté (`noyau/combat/turnHooks.ts`) — rouge. */
   it.each([[99, 99], [99, 1], [1, 99]])('Manuel : deux Tests d’agir (%i, %i) ouvrent un seul choix, et un seul se perd (LDB 71 l.35)', (...des) => {
-    const { banc, h } = champ('manuel', { activeEffects: (['force-mentale', 'endurance'] as const).map((characteristic) => ({ label: characteristic, duration: { scale: 'rounds', left: 3 }, testDAgir: { teste: { characteristic }, difficulte: 'intermediaire' } })) } as never);
+    const { banc, h } = champ('manuel', { activeEffects: (['force-mentale', 'endurance'] as const).map((characteristic) => ({ label: characteristic, duration: { scale: 'rounds', left: 3 }, testDAgir: { tests: [{ characteristic, difficulty: 'intermediaire' }] } })) } as never);
     resolveActGates(banc.getState, banc.setState, h);
     const vues: string[] = [];
     for (let i = 0; i < 9 && courante(banc); i++) {
@@ -135,5 +137,18 @@ describe('un choix de combat selon la cadence (#7854)', () => {
     }
     expect(vues).toEqual(['testDAgir', 'testDAgir', 'choixDAgir']);
     expect([banc.getState().battle!.acted, banc.getState().battle!.movementUsed]).toEqual([true, 0]);
+  });
+});
+
+describe('Une clôture qui ouvre un jet d’attaque garde la main : la suivante attend le coup (#1474)', () => {
+  it('la frappe accordée d’abord, l’horloge après elle', () => {
+    const { banc } = champ('manuel');
+    const minutes = () => banc.getState().gameTime;
+    const avant = minutes();
+    const frappe = { frappeurId: 'h', cibles: ['a'], cle: 'fixture', label: 'Fixture', flow: FRAPPE_OFFERTE };
+    jouerLesClotures(banc.getState, banc.setState, [{ verbe: 'poursuivreLesFrappes', file: { fin: [], frappes: [frappe] } }, { verbe: 'avancerHorloge', minutes: 5 }]);
+    expect({ attaque: !!banc.getState().pendingAttack, ecoulees: minutes() - avant }).toEqual({ attaque: true, ecoulees: 0 });
+    for (let i = 0; i < 20 && banc.getState().pendingCascade; i++) avanceEtapeCascade(banc.getState);
+    expect(minutes() - avant).toBe(5);
   });
 });

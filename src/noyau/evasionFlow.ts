@@ -18,12 +18,13 @@ import { testSkillLabel } from '../data/schemas/catalogue/libelles';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { garanti } from '../lib/garanti';
 import { depenserDesActivites } from './opsDIntermede';
+import { detentionDe } from './compagnies';
 import { jugerLeTour, type GesteDeJustice } from './justiceDuTour';
 import { candidatsDuTest, participantsDuJet } from './rollSeam';
 import { activiteALaPeriode, evadeursPossibles, ligneDeLaPeriode, tarifDeLEvasion } from './verdictsDInterlude';
 import { placeById } from './worldMap';
 
-const detenuDe = (s: Jeu, heroId: string) => garanti(s.detenus.find((d) => d.heros.id === heroId), heroId, 'détenu qui s’évade');
+const detenuDe = (s: Jeu, heroId: string) => garanti(detentionDe(s, heroId), heroId, 'détenu qui s’évade');
 
 /** Ceux qui peuvent jeter l'évasion du détenu `heroId` par l'Activité `def` (`evadeursPossibles`), le plus sûr proposé. PUR. DSLF 095 l.5-15 */
 export function jeteursDeLEvasion(s: Jeu & CatalogueDeLaPartie, heroId: string, def: ActivityDef): NonNullable<ReturnType<typeof candidatsDuTest>> {
@@ -47,7 +48,7 @@ export function ouvrirLEvasion(get: Get, heroId: string, def: ActivityDef): void
   const teste = garanti(propose.teste, heroId, 'Compétence de l’évasion');
   s.ouvrirLeTestEtendu({
     actorId: propose.id, label: dataLabel(def.label), skillLabel: testSkillLabel(teste, cat), ...teste, ...cibleMesuree(propose), candidats,
-    drCible, tentativesMax, outcome: { kind: 'evasion', meta: { heroId, activite: def.id } }, stake: s.detenus.some((d) => d.heros.id === heroId && d.captif) ? derivedStake({ kind: 'regle', id: 'prisonniers-de-guerre' }, cat) : stakeRef('activite', def.id, undefined, cat),
+    drCible, tentativesMax, outcome: { kind: 'evasion', meta: { heroId, activite: def.id } }, stake: detentionDe(s, heroId)?.captif ? derivedStake({ kind: 'regle', id: 'prisonniers-de-guerre' }, cat) : stakeRef('activite', def.id, undefined, cat),
   });
 }
 

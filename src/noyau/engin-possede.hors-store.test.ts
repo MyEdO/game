@@ -2,7 +2,7 @@
  *  noyau. DPG 34 l.383, l.431, l.437 ; MDG 13 l.765 ; LDB 62 l.135 ; MyEdO/game#7464 */
 import { describe, expect, it } from 'vitest';
 import { resolveRanged } from '../engine/combat';
-import { deDeLaPartie, deFixe, desEnSuite } from '../engine/dice.testkit';
+import { deDeLaPartie, deFixe, desEnSuite, desDe } from '../engine/dice.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { trappingDuCatalogue, endommagerLArmeTenue } from '../engine/items';
 import { bourseOf, withBourseMoney } from '../engine/bourse';
@@ -50,7 +50,7 @@ function maladresse(banc: Banc, poste: ShipPoste, cible: string): string[] {
   const chef = enJeu(banc, garanti(poste.crewIds?.[0], poste.item.uid, 'chef de pièce'));
   const arme = garanti(chef.weapons.find((w) => w.uid === poste.item.uid), poste.item.uid, 'arme de la pièce');
   const { catalogue } = banc.getState();
-  const res = resolveRanged(() => undefined, chef, enJeu(banc, cible), arme, desEnSuite([99], { ensuite: 50 }), 4, 'corps', undefined, undefined, 2, false, undefined, undefined, { deFace: false }, catalogue);
+  const res = resolveRanged(() => undefined, chef, enJeu(banc, cible), arme, desDe(desEnSuite([99], { ensuite: 50 })), 4, 'corps', undefined, undefined, 2, false, undefined, { deFace: false }, catalogue);
   applyAttackResult(banc.getState, banc.setState, chef, enJeu(banc, cible), arme, res, { suite: { passe: PASSE } });
   return draineCascade(banc.getState, 30, () => 5, (e) => (e.kind === 'maladresseAAnnuler' ? 'annuler' : undefined)).filter((k) => k !== 'sauvegarde');
 }

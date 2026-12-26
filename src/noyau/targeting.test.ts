@@ -166,7 +166,7 @@ describe('hoverTargeting — mode incantation', () => {
     const a = combatant({ id: 'A' });
     const b = combatant({ id: 'B', kind: 'ennemi', pos: { x: 2, y: 0 } });
     const ht = hoverTargeting(mkGet([a, b], castBattle('projectile-du-reticule')), a, b);
-    const dmg = missileDamage(sortDeCiblage('projectile-du-reticule'))!.damage + bonus(40); // FM 40
+    const dmg = missileDamage(sortDeCiblage('projectile-du-reticule'), a)!.damage + bonus(40); // FM 40
     expect(ht).toMatchObject({ kind: 'ok', line: 'dashed', title: 'Projectile du témoin', skill: 'Langue (Magick)', dmg });
   });
 

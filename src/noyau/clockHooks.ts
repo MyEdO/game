@@ -9,7 +9,7 @@
  */
 import { applyTriggeredEffects, effectSourcesOf, fireTriggers, type TriggerSource } from './triggeredEffects';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
-import { porteurParId } from './monde/combatants';
+import { acteursEnJeu, porteurParId } from './monde/combatants';
 import { attendSonDestin } from './combat/hitModifiers';
 import { reserveSoumiseALEntretien } from './compagnies';
 import { flowPorteUneOp, type TriggeredEffect } from '../engine/flowCore';
@@ -20,7 +20,8 @@ import type { OpsCtx, SourceDExposition } from '../engine/ops';
 import { crochetsDeCorruption } from './corruptionFlow';
 import type { Get, Set as SetFn } from './flowTypes';
 import type { EntreeDuJournal } from '../engine/journal';
-import type { Combatant, Difficulty } from '../engine/types';
+import type { ActiveEffect, Combatant, Difficulty } from '../engine/types';
+import { tempsSuspendu } from '../engine/suspension';
 
 type ExpositionALaCorruption = NonNullable<OpsCtx['onCorruptionExposure']>;
 
@@ -50,17 +51,31 @@ function sourcesACadence(get: Get, h: Combatant): Map<string, TriggerSource> {
   return parCle;
 }
 
-/** Les héros du groupe et de la réserve soumise à l'entretien, chacun sur sa copie en jeu. */
-const porteursDeLHorloge = (get: Get): Combatant[] =>
-  [...get().party, ...reserveSoumiseALEntretien(get()).map((m) => m.heros)].map((h) => porteurParId(get(), h.id) ?? h);
+/** L'effet actif `e` se joue-t-il à l'horloge ? */
+const aCadence = (e: ActiveEffect): boolean => !!e.effects?.some(({ trigger }) => trigger === 'onHorloge');
+
+/** Les porteurs que l'horloge parcourt, chacun une fois, sur sa copie en jeu, avec ses sources à cadence : les héros du groupe
+ *  et de la réserve soumise à l'entretien ; puis tout autre combattant, détenu ou PNJ hébergé, pour ses seuls effets actifs. */
+function porteursDeLHorloge(get: Get): { h: Combatant; sources: Map<string, TriggerSource> }[] {
+  const s = get();
+  const suivis = [...s.party, ...reserveSoumiseALEntretien(s).map((m) => m.heros)];
+  const vus = new Set(suivis.map((h) => h.id));
+  const autres = [...acteursEnJeu(s), ...s.detenus.map((d) => d.heros), ...s.pnjsHeberges.map((p) => p.fiche)]
+    .filter((c) => c.activeEffects?.some(aCadence) && !vus.has(c.id) && !!vus.add(c.id));
+  return [
+    ...suivis.map((h) => porteurParId(s, h.id) ?? h).map((h) => ({ h, sources: sourcesACadence(get, h) })),
+    ...autres.map((h) => ({ h, sources: new Map([...sourcesACadence(get, h)].filter(([, { actif }]) => actif)) })),
+  ];
+}
 
 /** Pose à l'heure courante le repère de chaque source en minutes jamais vue : un effet actif le porte
  *  (`ActiveEffect.cadenceDepuis`), une source du corps le tient dans `Combatant.cadences`, d'où sort celle qui a disparu. */
 export function releverLesCadences(get: Get): void {
   const { gameTime } = get();
-  for (const h of porteursDeLHorloge(get)) {
+  for (const { h, sources } of porteursDeLHorloge(get)) {
+    if (tempsSuspendu(h)) continue; // ADE3 47 l.57
     const cadences: Record<string, number> = {};
-    for (const [cle, { actif, effects }] of sourcesACadence(get, h)) {
+    for (const [cle, { actif, effects }] of sources) {
       if (!effects.some(({ tousLes }) => estPeriodeDHorloge(tousLes) && 'minutes' in tousLes)) continue;
       if (actif) actif.cadenceDepuis ??= gameTime;
       else cadences[cle] = h.cadences?.[cle] ?? gameTime;
@@ -89,13 +104,11 @@ function repereDeLaSource(h: Combatant, sources: ReadonlyMap<string, TriggerSour
 export function echeancesDuPas(get: Get, minutes: number): EcheanceDHorloge[] {
   releverLesCadences(get);
   const { gameTime, catalogue } = get();
-  return porteursDeLHorloge(get).filter((h) => !h.dead && !attendSonDestin(get(), h)).flatMap((h) => {
-    const sources = sourcesACadence(get, h);
-    return [...sources].flatMap(([cle, { effects }]) => effects.flatMap((e, rang) =>
+  return porteursDeLHorloge(get).filter(({ h }) => !h.dead && !attendSonDestin(get(), h)).flatMap(({ h, sources }) =>
+    [...sources].flatMap(([cle, { effects }]) => effects.flatMap((e, rang) =>
       (e.trigger === 'onHorloge' && estPeriodeDHorloge(e.tousLes)
         ? echeancesFranchies(gameTime, gameTime + minutes, e.tousLes, repereDeLaSource(h, sources, cle, e), catalogue).map((minute) => ({ minute, porteur: h.id, cle, rang }))
-        : [])));
-  }).sort((a, b) => a.minute - b.minute);
+        : [])))).sort((a, b) => a.minute - b.minute);
 }
 
 /** Joue l'échéance sur `h`, sa source relue : disparue, l'échéance tombe. Un Test ou un choix ouvre sa fenêtre. Ses Influences
@@ -103,14 +116,14 @@ export function echeancesDuPas(get: Get, minutes: number): EcheanceDHorloge[] {
 export function jouerLEcheance(get: Get, set: SetFn, h: Combatant, { minute, cle, rang }: EcheanceDHorloge, retenues: ExpositionRetenue[]): EntreeDuJournal[] {
   const source = sourcesACadence(get, h).get(cle);
   if (!source) return [];
-  const { stacks, affliction } = source;
+  const { stacks, affliction, actif } = source;
   const onCorruptionExposure: ExpositionALaCorruption = (cible, source, nature, difficulty) => {
     const i = retenues.findIndex((r) => r.cible === cible.id);
     if (i < 0) retenues.push({ cible: cible.id, source, nature, difficulty });
     else if (EXPOSURE_LADDER.indexOf(source.niveau) > EXPOSURE_LADDER.indexOf(retenues[i].source.niveau)) retenues[i] = { cible: cible.id, source, nature, difficulty };
     return [];
   };
-  return applyTriggeredEffects(get, h, [source.effects[rang]], 'onHorloge', { set, now: minute, stacks, affliction, onCorruptionExposure });
+  return applyTriggeredEffects(get, h, [source.effects[rang]], 'onHorloge', { set, now: minute, stacks, affliction, actif, onCorruptionExposure });
 }
 
 /** Un Test d'Exposition par cible des Influences `retenues`. ADE II 04 l.166, l.183 */

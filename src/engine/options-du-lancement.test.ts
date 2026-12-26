@@ -117,7 +117,7 @@ describe('schéma des options d’un Sort', () => {
     refuse([{ options: [option('a')] }, { options: [option('a')] }], 'déjà dans un autre groupe');
   });
 
-  it('refuse une seconde zone, sauf celle d’une option qui remplace les effets du sort', () => {
+  it('refuse la zone d’une option qui s’ajoute à celle du sort, ou prise plusieurs fois', () => {
     const pose = (remplace?: true) => option('a', { effects: ops('caster', ZONE), ...(remplace ? { remplace } : {}) });
     expect(lire([{ options: [pose()] }])).toEqual([]);
     refuse([{ options: [pose()] }], 'au plus une zone', { effects: ops('caster', ZONE) });
@@ -183,7 +183,7 @@ describe('schéma des options d’un Talent', () => {
   const pose = option('a', { effects: ops('caster', ZONE) });
   it('nomme un Domaine et ses groupes, sans échelle ; une zone y remplace les effets du sort', () => {
     expect(lire({ domaine: { id: 'feu' }, groupes: [{ options: [option('a')] }] })).toEqual([]);
-    expect(lire({ domaine: { id: 'feu' }, groupes: [{ echelle: true }] })).toEqual([expect.stringContaining('jamais au Talent')]);
+    expect(lire({ domaine: { id: 'feu' }, groupes: [{ echelle: true }] })).toEqual([expect.stringContaining('jamais à qui ignore le sort lancé')]);
     expect(lire({ domaine: { id: 'feu' }, groupes: [{ options: [pose] }] })).toEqual([expect.stringContaining('au plus une zone')]);
     expect(lire({ domaine: { id: 'feu' }, groupes: [{ options: [{ ...pose, remplace: true }] }] })).toEqual([]);
   });

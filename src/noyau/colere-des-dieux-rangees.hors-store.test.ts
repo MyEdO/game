@@ -210,9 +210,9 @@ describe('ce qui répond à la Prière hors combat ouvre un combat dans la scèn
     expect([g().battle, g().journal.slice(-1)]).toMatchObject([null, [{ sorte: 'consequencePerdue', absent: 'cible' }]]);
   });
 
-  it('une invocation alliée hors combat n’ouvre rien, et le dit', () => {
+  it('une invocation alliée hors combat se pose près du groupe et n’ouvre aucun combat', () => {
     enExploration('sigmar');
-    expect(applySummon(g, banc.setState, vif(), { creature: { id: 'zombie' }, count: 1 }, {})).toMatchObject([{ raison: { motif: 'invocationHorsRencontre' } }]);
+    expect(applySummon(g, banc.setState, vif(), { creature: { id: 'zombie' }, count: 1 }, {})).toMatchObject([{ fait: { genre: 'presence', camp: 'groupe', raison: 'invocation' } }]);
     expect(g().battle).toBeNull();
   });
 

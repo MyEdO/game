@@ -5,7 +5,11 @@
  */
 import type { Compagnie, Jeu } from './etat';
 import type { Get } from './flowTypes';
+import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { Combatant } from '../engine/types';
+import { isOutOfAction } from '../engine/conditions';
+import { effetAgissant } from '../engine/suspension';
+import { catalogueDu } from '../engine/catalogueDu';
 import {
   fenetreDuRegistre,
   modalOwnerOf,
@@ -18,21 +22,21 @@ import {
 } from './modalArbiter';
 import { inBattleId, porteurParId } from './monde/combatants';
 import { porteurDeLObjet, utilisateurDeLObjet } from './monde/carrier';
+import { payeurDeLEtape, payeurDuFlux, payeurHumain } from './relanceImposee';
 import {
-  conduitParLeSiegeDuMonde,
-  batailleEntreJoueurs,
-  joueursDeLaRencontre,
-  jetSurfaced,
   nomDuSiege,
   seatOwns,
-  siegeDe,
+  jetSurfaced,
   siegeDeLaCompagnie,
-  siegeDuCombattant,
   siegeDuHeros,
   tenuParUnHumain,
   worldSeat,
+  conduitParLeSiegeDuMonde,
+  batailleEntreJoueurs,
+  joueursDeLaRencontre,
+  siegeDe,
+  siegeDuCombattant,
 } from './sieges';
-import { campOf } from '../engine/relations';
 import type { RaisonDuRefus } from '../engine/journal';
 import { roundOuvertAuxSoins } from './sortieDeLEtat';
 import { premiereCompagnieTenante, sujetsDuTransfert } from './compagnies';
@@ -257,7 +261,7 @@ export function defenseSurfaced(s: Jeu, defender: Combatant): boolean {
  * Le combattant `c` est-il piloté À LA MAIN par un humain ? — CADENCE-AGNOSTIQUE (vrai même en Rapide/
  * Auto : décrit QUI possède le contrôle, pas s'il est déféré à un automate). Mené par un joueur (`siegeDuCombattant`), son
  * siège le possède ici ; conduit par le siège MJ (`conduitParLeSiegeDuMonde`), vrai à tout siège (les jets du monde remontent
- * au siège MJ) ; à l'IA → faux. Prédicat de l'AFFORDANCE LOCALE
+ * au siège MJ) ; à l'IA → faux ; sous une allégeance, ses JETS seuls : son tour se lit à `controlsCombatant`. Prédicat de l'AFFORDANCE LOCALE
  * (qui a la main ICI) ; le SURFAÇAGE d'une défense, lui, passe par `defenseSurfaced` ci-dessus.
  */
 export function pilotedByHuman(s: Jeu, c: Combatant): boolean {
@@ -354,23 +358,33 @@ export function detientLAutoriteDuJeu(s: Pick<Jeu, 'net'>): boolean {
 const cadenceDuSiege = (s: Jeu, siege: number): Cadence =>
   (siege !== 0 && batailleEntreJoueurs(s) ? 'manuel' : cadenceDeTable(s));
 
-/** L'IA conduit-elle `c` : aucun joueur ne le mène (`siegeDuCombattant`), ou sa cadence (`cadenceDuSiege`) est Auto, qui laisse au siège
- *  MJ ceux qu'il conduit ; jamais un neutre. Pilotage partagé par l'hôte et ses miroirs. */
-export function aiDriven(s: Jeu, c: Combatant): boolean {
-  if (campOf(c) === 'neutre') return false;
-  const siege = siegeDuCombattant(s, c);
-  return siege === null || (cadenceDuSiege(s, siege) === 'auto' && !conduitParLeSiegeDuMonde(s, c.id));
+/** Qui mène le tour de `c` : le conducteur de son allégeance (`ActiveEffect.allegeance`), sinon lui-même ; `undefined` quand cette
+ *  allégeance n'a pas de conducteur en action. ZI 13 l.193 */
+function meneurDuTour(s: Jeu & Partial<CatalogueDeLaPartie>, c: Combatant): Combatant | undefined {
+  const allegeance = effetAgissant(c, 'allegeance')?.allegeance;
+  if (!allegeance) return c;
+  const conducteur = inBattleId(s.battle, allegeance.conducteur);
+  return conducteur && !isOutOfAction(conducteur, catalogueDu(s)) ? conducteur : undefined;
+}
+
+/** L'IA conduit-elle le tour de `c` : nul ne le mène (`meneurDuTour`), aucun joueur ne mène ce meneur (`siegeDuCombattant`), ou sa
+ *  cadence (`cadenceDuSiege`) est Auto, qui laisse au siège MJ ceux qu'il conduit. Pilotage partagé par l'hôte et ses miroirs. */
+export function aiDriven(s: Jeu & Partial<CatalogueDeLaPartie>, c: Combatant): boolean {
+  const meneur = meneurDuTour(s, c);
+  const siege = meneur ? siegeDuCombattant(s, meneur) : null;
+  return !meneur || siege === null || (cadenceDuSiege(s, siege) === 'auto' && !conduitParLeSiegeDuMonde(s, meneur.id));
 }
 
 /**
  * Le siège LOCAL pilote-t-il À LA MAIN ce combattant MAINTENANT ? — prédicat UNIQUE des affordances de TOUR
  * (grille de déplacement, réticule, barre d'action, hotbar) : celui que l'IA ne conduit pas (`aiDriven`) et que possède le
- * siège qui DÉCIDE (le siège local, ou le siège AGISSANT pendant l'application de son intent), quel que soit son camp. Sous le PILOTE IA
+ * siège qui DÉCIDE (le siège local, ou le siège AGISSANT pendant l'application de son intent), quel que soit son camp ; sous une allégeance, celui de son conducteur (`meneurDuTour`). Sous le PILOTE IA
  * (`RetourDuSiege.pilote`), le combattant que l'IA conduit (`aiDriven`) → vrai, tout autre → faux (#5042).
  */
 export function controlsCombatant(s: Jeu, c: Combatant): boolean {
   if (piloteIAAgit()) return aiDriven(s, c);
-  return pilotedByHuman(s, c) && !aiDriven(s, c) && ownsLocal(s, c.id);
+  const meneur = meneurDuTour(s, c);
+  return !!meneur && pilotedByHuman(s, meneur) && !aiDriven(s, c) && ownsLocal(s, meneur.id);
 }
 
 /**
@@ -603,17 +617,28 @@ const rangeeDuGeste = (verbe: RollVerb, args: unknown[]): string | undefined => 
  *    fenêtre (`estVerbeDeFenetre` : l'annulation et la clôture, qui agissent pour TOUS), et les flux dont la rangée n'a
  *    pas d'acteur propre (Round, étape, dé) retombent sur le repli universel (le owner de LEUR modale).
  */
+const etapeCourante = (s: Jeu): CascadeStep | undefined => s.pendingCascade?.participants[s.pendingCascade.cursor];
 const routeDuVerbeDeJet = (verbe: RollVerb): Route => ({
   rule: (s, seat, args) => {
     const flux = args[0];
     if (!fluxAccepte(flux, verbe)) return false;
     const w: FlowVerbs = FLOW_VERBS[flux];
+    if (verbe === 'imposerLaRelance') {
+      const payeur = payeurDuFlux(s, flux, rangeeDuGeste(verbe, args));
+      return !!payeur && seatInfluences(s, seat, payeur.id);
+    }
+    const etape = etapeCourante(s);
+    const payeur = etape && payeurDeLEtape(s, etape);
+    if (payeur && !depenseDuPorteur(verbe) && (w.kind === 'mono' ? etape.jet === flux : !w.pidIsActor || (etape.actorId !== undefined && rangeeDuGeste(verbe, args) === etape.actorId))) {
+      return seatInfluences(s, seat, etape.actorId && tenuParUnHumain(s, etape.actorId) ? etape.actorId : payeur);
+    }
     if (w.kind === 'mono') return routeJet(w.jetOwner, depenseDuPorteur(verbe)).rule(s, seat, args);
-    if (flux === 'cascade' && (verbe === 'deciderLIssue' || verbe === 'inverser' || verbe === 'jouerSansMalus')) return acteurDEtape(s, seat, rangeeDuGeste(verbe, args));
+    if (flux === 'cascade' && (verbe === 'deciderLIssue' || verbe === 'inverser' || verbe === 'jouerSansMalus' || verbe === 'jouerLeModificateur')) return acteurDEtape(s, seat, rangeeDuGeste(verbe, args));
     if (!w.pidIsActor || estVerbeDeFenetre(verbe)) return null;
     const rangee = rangeeDuGeste(verbe, args);
     if (rangee === undefined && rangeeFacultative(flux, verbe)) return true;
-    return seatOwns(s, seat, rangee);
+    const tiers = verbe === 'lancer' && !tenuParUnHumain(s, rangee) ? payeurHumain(s, rangee)?.id ?? (flux === 'cascadeEnBande' ? payeur : null) : null;
+    return tiers ? seatInfluences(s, seat, tiers) : seatOwns(s, seat, rangee);
   },
   sujets: null,
 });
@@ -830,8 +855,9 @@ export const ROUTES: ReadonlyMap<string, Route> = buildRoutes(
     ['incanterEnActionGratuite', PAR_ARG0],
     ['focaliserLeSort', PAR_ARG0],
     ['quitterLaFocalisation', PAR_ARG0],
-    // Celui qui se remet d'un État ou d'un effet (1ᵉʳ argument).
+    // Celui qui se remet d'un État, ou joue le geste qu'un effet lui offre (1ᵉʳ argument).
     ['seRemettre', PAR_ARG0],
+    ['jouerLeGesteOffert', PAR_ARG0],
     ['dissiperLeSort', PAR_ARG0],
     // La Détermination dépense le point de son porteur (1ᵉʳ argument), à sa barre comme dans la fenêtre d'un jet :
     // le siège qui influence ce combattant (`seatInfluences`), jamais celui qui tient la main.
@@ -896,12 +922,16 @@ function repliUniversel(s: Jeu, seat: number): boolean {
   return main === '*' || seatOwns(s, seat, main);
 }
 
-/** QUI TIENT LA MAIN au repli universel : le concerné de la modale ouverte ('*' = tous), sinon le combattant actif ;
- *  `undefined` : personne (hors combat, aucune modale), donc le siège du monde (`siegeDe`). */
+/** QUI TIENT LA MAIN au repli universel : le concerné de la modale ouverte ('*' = tous), sinon le combattant actif, ou qui
+ *  le conduit sous une allégeance (`ActiveEffect.allegeance`) ; `undefined` : personne (hors combat, aucune modale, retourné
+ *  qui agit de lui-même), donc le siège du monde (`siegeDe`). */
 export function quiTientLaMain(s: Jeu): string | undefined {
   const owner = modalOwnerOf(s);
   if (owner !== null) return owner;
-  return s.battle ? s.battle.order[s.battle.turn] : undefined;
+  const id = s.battle?.order[s.battle.turn];
+  const actif = inBattleId(s.battle, id);
+  const { allegeance } = (actif && effetAgissant(actif, 'allegeance')) ?? {};
+  return allegeance ? allegeance.conducteur : id;
 }
 
 /** La compagnie tenue par l'IA (`compagnieTenante`) du premier sujet de la route de `action` qu'elle tient : aucun siège

@@ -94,9 +94,11 @@ const AUCUN_ETAT: readonly EtatDeclare[] = [];
 /** Ids KEBAB (multi-segment) connus des registres : « en-flammes », « magie-des-arcanes »,
  *  « force-mentale »… — jamais un mot français de prose (« peut-être »). Une sortie JOUEUR qui en
  *  contient un a laissé fuir un id BRUT. */
-const KEBAB_IDS: string[] = [
-  ...etats, ...talents, ...traits, ...groups, ...maladies, ...symptoms, ...skills, ...creatures,
-].map((x): string => x.id).concat(CHAR_KEYS).filter((id) => id.includes('-'));
+const ENTREES = [...etats, ...talents, ...traits, ...groups, ...maladies, ...symptoms, ...skills, ...creatures];
+/** Un mot composé d'un nom d'entrée (« À sang-froid ») s'écrit comme un id sans en être la fuite. */
+const NOMS = ENTREES.map((x) => x.label.toLowerCase());
+const KEBAB_IDS: string[] = ENTREES.map((x): string => x.id).concat(CHAR_KEYS)
+  .filter((id) => id.includes('-') && !NOMS.some((nom) => nom.includes(id)));
 
 const firstKebab = (s: string): string | undefined => KEBAB_IDS.find((id) => s.includes(id));
 
@@ -151,7 +153,7 @@ describe('humanize — registre JOUEUR', () => {
 
   it('humanizeCastBonus : français JOUEUR, sans jargon ni Markdown (contexte plein texte)', () => {
     const feu = domains.find((d) => d.id === 'feu')!;
-    expect(humanizeCastBonus(feu.castBonus!, CAT)).toBe('+10 par cible affectée par En flammes dans un rayon égal à votre Bonus de Force Mentale en mètres');
+    expect(humanizeCastBonus(feu.castBonus!, CAT)).toBe('+10 par cible affectée par En flammes, dans un rayon du Bonus de Force Mentale en mètres');
   });
 });
 
@@ -203,4 +205,13 @@ describe('humanize — GARDE structurelle (toutes les données réelles)', () =>
 it('un Effet qui n’est pas une liste d’opérations se dit par son libellé, jamais par son type', () => {
   const flow: Flow = { kind: 'effet', effet: { type: 'givePossession', nature: 'bete', ref: { id: 'chat-doue', type: 'creature' } } };
   expect(humanizeFlowSentence(flow, [], CAT)).toBe(libelleEffet('givePossession'));
+});
+
+it.each([
+  ['horreurs-noires', /pour tous ceux qui la voient, .*6 DR, tombe sous Peur 4 .*4 DR, tombe sous Peur 3 .*2 DR, tombe sous Peur 2 .*tombe sous Peur 1/],
+  ['cendre-et-poussiere', /vortex.*pour tous ceux qui la voient, .*4 DR, tombe sous Peur 2/],
+])('%s : sa zone dit ce qu’éprouve qui la voit, vortex ou non (VDM 08 l.374 ; VDM 09 l.303)', (id, dite) => {
+  const lues: string[] = [];
+  walkFlow(spells.find((s) => s.id === id)!.effects as Flow, (n) => { if (n.kind === 'effet' && n.effet.type === 'ops') lues.push(...n.effet.ops.map((op) => humanizeOp(op, CAT))); });
+  expect(lues.join(' ')).toMatch(dite);
 });

@@ -195,7 +195,7 @@ it('Échap referme la fenêtre ouverte sur la scène, même quand elle tient le 
 it('la page du groupe se pose devant la scène assombrie : ses membres debout, ce que porte celui que l’on a choisi, ses rôles au départ d’un voyage', () => {
   const { racine, ecran } = aLEcran();
   const membre = (id: string, nom: string): VueDeLaCompagnie['membres'][number] => ({
-    id, nom, qui: null, vie: [9, 9], etats: [], porte: ['Dague', 'Dague'], sac: [],
+    id, nom, qui: null, caractere: null, vie: [9, 9], etats: [], porte: ['Dague', 'Dague'], sac: [],
     roles: [
       { id: 'guetter', libelle: `Guet de ${nom}`, famille: 'marche', effet: 'Voir venir', competence: null, tenu: true, refus: null, jeu: { type: 'fenetreFermer', args: ['carte'] } },
       { id: 'pister', libelle: 'Pister', famille: 'vivres', effet: 'Du gibier', competence: null, tenu: false, refus: 'Aucun gibier ici', jeu: { type: 'fenetreFermer', args: ['carte'] } },
@@ -203,6 +203,8 @@ it('la page du groupe se pose devant la scène assombrie : ses membres debout, c
     ],
   });
   const page = { membres: [membre('h1', 'Ada'), membre('h2', 'Bruno')], choisi: 'h2', route: false, bagages: ['3 jours de vivres'], outils: [], gestes: [], refus: null };
+  ecran.enFond({ compagnie: { ...page, membres: page.membres.map((m) => ({ ...m, caractere: `Humeur de ${m.nom}` })) } });
+  expect(racine.querySelector('.gs-ordres .gs-affaires')?.textContent, 'son caractère sous son nom').toBe('Humeur de Bruno');
   ecran.enFond({ compagnie: page });
   expect([racine.querySelector('.gs-role'), ...[...racine.querySelectorAll('.gs-affaires')].map((p) => p.textContent)], 'hors du départ, ce que l’on porte et rien d’autre').toEqual([null, 'Dague', 'Rien']);
   ecran.enFond({ compagnie: { ...page, route: true } });

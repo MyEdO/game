@@ -7,11 +7,10 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { poserLeDataset } from '../../data/datasetDeTest.testkit';
 import { resolveMelee } from '../../engine/combat';
 import { blessuresDeBase, combattantDeTest } from '../../engine/combattantDeTest.testkit';
-import { desEnSuite } from '../../engine/dice.testkit';
 import { poserLElan } from '../../engine/elan';
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { itemFromTrappingById, recomputeLoadout } from '../../engine/items';
-import { drDesEffets, isOutOfAction } from '../../engine/conditions';
+import { drDesEffets, drPassifs, isOutOfAction } from '../../engine/conditions';
 import { evaluateMissile } from '../../engine/magic';
 import { drFixe } from '../../engine/tests.testkit';
 import type { SpellData } from '../../data';
@@ -111,7 +110,7 @@ const offertes = (): [string, string | null][] =>
     .map((k) => [k.nom, humanizeRefus(k.refus, cat())]);
 const chance = (): number => reluDans(g, H).fortune!;
 const etats = (c: Combatant): string[] => reluDans(g, c).conditions.map((x) => x.id);
-const drDe = (skill: string): number => drDesEffets(reluDans(g, H), { skill }, cat()).reduce((n, l) => n + l.dr, 0);
+const drDe = (skill: string, id = H): number => [...drDesEffets(reluDans(g, id), { skill }, cat()), ...drPassifs(reluDans(g, id), { skill }, cat())].reduce((n, l) => n + l.dr, 0);
 const armeEmpoisonnee = (): boolean => (reluDans(g, H).activeEffects ?? []).some((x) => JSON.stringify(x).includes('empoisonne'))
   || JSON.stringify(reluDans(g, H).weapons).includes('empoisonne');
 
@@ -191,7 +190,7 @@ describe('ce que donne chaque Don', () => {
   it.each([['parade', 'toucher-de-khaine'], ['esquive', 'danse-funeste-de-khaine']] as const)('en %s, « %s » renverse le coup que les mêmes dés font toucher', (defense, id) => {
     const touche = () => {
       const [h, e] = [reluDans(g, H), { ...reluDans(g, E), characteristics: { ...E.characteristics, 'capacite-de-combat': 60 } }];
-      return resolveMelee(e, h, e.weapons[0], desEnSuite([31, 42], { boucle: true }), { defense }, cat()).hit;
+      return resolveMelee(e, h, e.weapons[0], { attaque: 31, defense: 42 }, { defense }, cat()).hit;
     };
     dresser([id]);
     H.characteristics = { ...H.characteristics, agilite: 60 };
@@ -237,13 +236,13 @@ describe('ce que donne chaque Don', () => {
       jouerLEtape(99, 'oui');
       expect(brises()).toEqual([]);
     });
-    it('crié par un ennemi qui paie sa Chance, il ouvre le Test de chaque héros à portée', () => {
+    it('crié par un ennemi qui paie sa Chance, il ouvre le Test de chaque héros à portée, l’un après l’autre', () => {
       dresser([]);
       const F = de('F', 'heros', 6, 6);
       F.engagedWith = ['E']; E.engagedWith = ['H', 'F']; E.fortune = 1;
       banc.setState({ party: [H, F], battle: { ...g().battle!, combatants: [H, E, F], order: ['H', 'E', 'F'], baseOrder: ['H', 'E', 'F'] } });
       jouerLaManoeuvre(g, banc.setState, PASSE, reluDans(g, E), { def: entreeDe('maneuvers', 'cri-de-guerre-de-khaine', cat())!, indice: 0 }, null, 0, reluDans(g, E));
-      expect([reluDans(g, E).fortune, g().pendingCascade!.participants.map((s) => s.kind)]).toEqual([0, ['psychologieDeCombat', 'psychologieDeCombat']]);
+      expect([reluDans(g, E).fortune, g().pendingCascade!.participants.map((s) => s.kind)]).toEqual([0, ['psychologieDeCombat']]);
       finir(99);
       expect([brises().sort(), psy('H'), psy('F')]).toEqual([['F', 'H'], [['peur', 'E']], [['peur', 'E']]]);
     });
@@ -279,6 +278,7 @@ describe('ce que donne chaque Don', () => {
     g().armerLAttaque('lame-cachee-de-khaine');
     cliquerSurLeCombattant(g, 'E', { confirm: true });
     lesDesA(5, 20, () => { g().jetRegler('cascade', 'choix', 'oui', etape()!.id); g().jetValider('cascade'); });
+    finir(20);
     fin();
     expect(armes).toEqual(['dague']);
   });
@@ -328,7 +328,7 @@ it.each([[1, ['toucher-de-khaine'], 0, 2], [0, [], 0, 0]] as const)('en 4e, l’
   const verbe = g().manoeuvrerSurSoi;
   banc.setState({ battle: { ...g().battle! }, manoeuvrerSurSoi: (id) => {
     verbe(id);
-    joues.push([id, drDesEffets(reluDans(g, E), { skill: 'corps-a-corps' }, cat()).reduce((n, l) => n + l.dr, 0)]);
+    joues.push([id, drDe('corps-a-corps', E)]);
   } });
   lesDesA(5, 20, () => jouerLeTourDeLIA(banc, 'H', 'E'));
   expect([joues.map(([id]) => id), reluDans(g, E).fortune, joues[0]?.[1] ?? 0]).toEqual([attendus, reste, dr]);

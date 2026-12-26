@@ -7,7 +7,7 @@ import { seedBattleRng } from './battleRng';
 import { rollCrewRole } from '../engine/crewMorale';
 import { makeRNG } from '../engine/dice';
 import { jete } from '../engine/tests.testkit';
-import { rangeBandName, toucheAuJetPose } from '../engine/combat';
+import { rangeBandName, jetDePiece, toucheAuJetPose } from '../engine/combat';
 import { sceneMetresPerTile } from '../geometry/grid';
 import type { TravelPlan } from './travelFlow';
 import { etatInitialDuJeu } from './etat';
@@ -15,12 +15,11 @@ import { propulsionsDuNavire } from '../engine/shipBuild';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { applyShipPostes } from './monde/shipPostes';
 import { resolveVolley } from '../engine/volley';
-import { jouerLesTirsDeBordee } from './combatFlow';
-import { draineCascade, poseSurDeNonTombe } from './cascade.testkit';
+import { jouerLesTirsDeBordee, tirerLaBordeeDeLIA } from './combatFlow';
+import { draineCascade, poseSurDeNonTombe, tomberLesDes } from './cascade.testkit';
 import { redigerLEntree } from '../hote/journal';
 import { findVehicleById } from '../data';
 import { vehicleCombatant } from '../engine/vehicle';
-import { deFixe } from '../engine/dice.testkit';
 import { combattantDeTest, blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
 import { PASSE } from './laissezPasser.testkit';
 
@@ -96,6 +95,7 @@ describe('flux tirDeBatterie (store) — bordée jouable bout-en-bout (MDG 14 l.
     banc.getState().jetLancer('tirDeBatterie', 'gunner'); // le PJ Artilleur lance SON jet
     expect(banc.getState().pendingShipBattery!.participants.every((x) => x.result)).toBe(true);
     banc.getState().jetValider('tirDeBatterie');
+    tomberLesDes(banc.getState);
     expect(banc.getState().pendingShipBattery).toBeNull();
     expect(banc.getState().battle!.combatants.find((c) => c.id === 'target')!.wounds.current).toBeLessThan(before); // la coque encaisse
     const entrees = banc.getState().battle!.log.map((l) => l.entree);
@@ -116,6 +116,7 @@ describe('flux tirDeBatterie (store) — bordée jouable bout-en-bout (MDG 14 l.
     banc.getState().ouvrirLaBordee('ship', 'target');
     banc.getState().jetLancer('tirDeBatterie', 'gunner');
     banc.getState().jetValider('tirDeBatterie');
+    tomberLesDes(banc.getState);
     const poste = banc.getState().battle!.combatants.find((c) => c.id === 'ship')!.postes![0];
     expect(poste.loaded).toBe(false); // a tiré → déchargée, reste muette jusqu'à la fin du Test étendu de recharge
     expect(poste.reloadProgress).toBe(0); // recharge à zéro (RAW : pas d'auto-rechargement passif)
@@ -146,6 +147,7 @@ describe('flux tirDeBatterie (store) — bordée jouable bout-en-bout (MDG 14 l.
     banc.getState().ouvrirLaBordee('ship', 'target');
     banc.getState().jetLancer('tirDeBatterie', 'gunner');
     banc.getState().jetValider('tirDeBatterie');
+    tomberLesDes(banc.getState);
     expect(banc.getState().battle!.crewActed?.['ship']).toContain('gunner'); // l'Artilleur a agi ce Round
     // Parallélisme (MDG 14 l.37) : la bordée est une tâche d'équipage, elle NE consomme PAS le tour du navire
     // (≠ `acted`) → manœuvre + bordée(s) + recharge coexistent le même Round, bornées par l'équipage (crewActed).
@@ -191,8 +193,11 @@ describe('Visibilité maritime de la bordée jouée (MDG 13 l.234-243 ; MDG 14 l
       lignes = (banc.getState().pendingShipBattery!.modsDR ?? []).map((m) => [m.label, m.dr]);
       banc.getState().jetLancer('tirDeBatterie', 'gunner');
       banc.getState().jetValider('tirDeBatterie');
+      tomberLesDes(banc.getState);
     } else {
-      expect(banc.getState().tirerLaBordee('ship', 'target')).toBe(true);
+      const [navire] = banc.getState().battle!.combatants;
+      expect(tirerLaBordeeDeLIA(banc.getState, banc.setState, navire, navire, 'target')).toBe(true);
+      tomberLesDes(banc.getState);
     }
     const etat = banc.getState().battle!;
     expect(etat.combatants.find((c) => c.id === 'ship')!.postes![0].loaded).toBe(false);
@@ -230,6 +235,7 @@ const setupNaval = (poste: ShipPoste, hull: Combatant, extra: Combatant[] = []) 
   banc.getState().ouvrirLaBordee('ship', 'target');
   banc.getState().jetLancer('tirDeBatterie', 'gunner');
   banc.getState().jetValider('tirDeBatterie');
+  tomberLesDes(banc.getState);
 };
 
 describe('bordée à munition à AIRE — balaie l’équipage exposé du navire cible (MDG 13 × ch.12)', () => {
@@ -286,7 +292,6 @@ describe('rollCrewRole — cumul de rôles (Manque de bras, MDG 14 l.53)', () =>
 
 // ── Chaque coup de bordée par la couture du coup, selon sa CIBLE (MDG 14 l.128 « un ennemi », EDOC 07 l.332) ──
 describe('bordée — chaque coup passe par la couture du coup, quelle que soit la cible', () => {
-  const fixe = deFixe;
   /** Créature ciblée : corps localisé, PA 2 partout. */
   const pirate = (traits: unknown[] = []): Combatant =>
     (blessuresSurLeProfil({ ...sailor('target'), label: 'Pirate', wounds: blessuresDeBase(30), armour: { tete: 2, brasG: 2, brasD: 2, corps: 2, jambeG: 2, jambeD: 2 },
@@ -303,7 +308,7 @@ describe('bordée — chaque coup passe par la couture du coup, quelle que soit 
   };
   /** Les tirs tels que la bordée les pose (`resolveVolley`), au jet fixé. */
   const tirs = (ship: Combatant, roll: number) =>
-    resolveVolley(ship, ship.postes!, 3, true, [gunnerPJ()], fixe(roll)).map((s) => ({ tireurId: s.tireur.id, weapon: s.weapon, jet: s.jet }));
+    resolveVolley(ship, ship.postes!, 3, true, [gunnerPJ()]).map((s) => ({ tireurId: s.tireur.id, weapon: s.weapon, issue: s.issue, de: roll }));
   const critiquesDites = () => banc.getState().battle!.log.filter((l) => l.kind === 'critique').map((l) => redigerLEntree(l.entree));
   const cible = () => banc.getState().battle!.combatants.find((c) => c.id === 'target')!;
 
@@ -312,6 +317,7 @@ describe('bordée — chaque coup passe par la couture du coup, quelle que soit 
     banc.getState().ouvrirLaBordee('ship', 'target');
     banc.getState().jetLancer('tirDeBatterie', 'gunner');
     banc.getState().jetValider('tirDeBatterie');
+    tomberLesDes(banc.getState);
     expect(cible().wounds.current).toBeLessThan(30);
     expect(cible().conditions.filter((c) => /navire|voie-d-eau/.test(c.id))).toEqual([]);
     expect(banc.getState().battle!.acted, 'la bordée ne consomme pas l’Action du navire (MDG 14 l.37)').toBe(false);
@@ -342,7 +348,7 @@ describe('bordée — chaque coup passe par la couture du coup, quelle que soit 
     expect(jouerLesTirsDeBordee(banc.getState, banc.setState, { passe: PASSE, targetId: 'target', actedAvant: false, tirs: coups })).toBe(true);
     expect(banc.getState().pendingCascade, 'la sauvegarde du 1er coup est ouverte').not.toBeNull();
     expect(cible().wounds.current, 'aucune Blessure avant la sauvegarde').toBe(30);
-    const un = toucheAuJetPose(gunnerPJ(), pirate([{ id: 'demoniaque', value: 9 }]), coups[0].weapon, coups[0].jet, coups[0].jet.sl, { deFace: false }).woundsLost!;
+    const un = toucheAuJetPose(gunnerPJ(), pirate([{ id: 'demoniaque', value: 9 }]), coups[0].weapon, jetDePiece(coups[0].issue, 34), coups[0].issue.sl, { deFace: false }).woundsLost!;
     draineCascade(banc.getState, 4, poseSurDeNonTombe(1)); // la fenêtre se ferme : dé raté (1 < 9) s'il reste à jeter
     expect(cible().wounds.current, 'les DEUX coups appliqués, le 2e après la reprise').toBe(30 - 2 * un);
     expect(banc.getState().pendingCascade).toBeNull();
@@ -358,7 +364,7 @@ describe('bordée — chaque coup passe par la couture du coup, quelle que soit 
     banc.getState().ouvrirLaBordee('ship', 'target');
     banc.getState().jetLancer('tirDeBatterie', 'gunner');
     banc.getState().jetValider('tirDeBatterie');
-    draineCascade(banc.getState);
+    tomberLesDes(banc.getState);
     expect(cible().wounds.current).toBeLessThan(90);
     expect(banc.getState().battle!.combatants.find((c) => c.id === 'm1')!.wounds.current).toBeLessThan(6);
   });
@@ -376,7 +382,7 @@ describe('bordée et véhicule routier réel (chariot-lourd) — EDOC 07 l.332-3
     banc.getState().ouvrirLaBordee('ship', 'target');
     expect(banc.getState().pendingShipBattery, `refus : ${JSON.stringify(banc.getState().refus?.raison)}`).not.toBeNull();
     banc.getState().jetLancer('tirDeBatterie', 'gunner');
-    expect(() => banc.getState().jetValider('tirDeBatterie')).not.toThrow();
+    expect(() => { banc.getState().jetValider('tirDeBatterie'); tomberLesDes(banc.getState); }).not.toThrow();
     const c = banc.getState().battle!.combatants.find((x) => x.id === 'target')!;
     expect(c.wounds.current).toBeLessThan(90);
     expect(c.conditions.filter((x) => /navire|voie-d-eau/.test(x.id))).toEqual([]);

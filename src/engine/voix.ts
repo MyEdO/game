@@ -1,6 +1,6 @@
 /** LA VOIX d'un combattant : ce que lisent l'incantation, la Prière, le mot qui éveille un objet et les ordres. ZI 13 l.906 */
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
-import { effetsAgissants } from './suspension';
+import { effetsAgissants, passifsRecus } from './suspension';
 import { passiveMods, passivePartLine } from './trauma';
 import { manqueDAir } from './suffocation';
 import { t } from '../i18n';
@@ -18,7 +18,7 @@ export function sansVoix(c: Combatant, cat: Catalogue): string | null {
 
 /** Un son de `emetteur` parvient-il à `auditeur`, sous les auras (op `sonEtouffe`) qui couvrent l'un ou l'autre ? VDM 08 l.301-303 */
 export function sonParvient(emetteur: Pick<Combatant, 'passifsProjetes'>, auditeur: Pick<Combatant, 'passifsProjetes'>): boolean {
-  const auras = (c: Pick<Combatant, 'passifsProjetes'>) => (c.passifsProjetes ?? []).flatMap(({ op, de }) => (op.op === 'sonEtouffe' ? [{ sens: op.sens, de }] : []));
+  const auras = (c: Pick<Combatant, 'passifsProjetes'>) => passifsRecus(c).flatMap(({ op, de }) => (op.op === 'sonEtouffe' ? [{ sens: op.sens, de }] : []));
   const la = auras(emetteur), ici = auras(auditeur);
   const couvre = (liste: typeof la, a: (typeof la)[number]) => liste.some((b) => b.sens === a.sens && b.de === a.de);
   return !la.some((a) => a.sens === 'interieur' || (a.sens === 'sortie' && !couvre(ici, a))) && !ici.some((a) => a.sens === 'entree' && !couvre(la, a));

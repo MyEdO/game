@@ -7,6 +7,7 @@ import { qualiteDeFixture } from './bouclierDuCrb.testkit';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import type { Combatant, Weapon } from './types';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
+import { desDe } from './dice.testkit';
 
 // Portée 20 m → Bout Portant si dist×2 ≤ 20/10 = 2, donc à ≤ 1 tuile (combat.ts rangeBandName).
 const bow = (): Weapon => ({ name: 'Arc', type: 'distance', damage: { plusBF: false, flat: 0 }, range: 20, qualities: [] } as unknown as Weapon);
@@ -89,11 +90,11 @@ describe('resolveRanged — tir DÉFENDU = Test OPPOSÉ (cœur combineOpposed pa
   const bw: Weapon = { name: 'Arc', type: 'distance', damage: { plusBF: false, flat: 4 }, range: 60, qualities: [] } as unknown as Weapon;
 
   it('sans défense → résolution NON opposée (aucun defenderDetail)', () => {
-    const r = resolveRanged(findTrappingById, base('a', 'heros'), base('d', 'ennemi'), bw, makeRNG(3), 10, undefined, undefined, undefined, 2, undefined, undefined, undefined, { deFace: false });
+    const r = resolveRanged(findTrappingById, base('a', 'heros'), base('d', 'ennemi'), bw, desDe(makeRNG(3)), 10, undefined, undefined, undefined, 2, undefined, undefined, { deFace: false });
     expect(r.defenderDetail).toBeUndefined();
   });
   it('avec défense (esquive) → Test OPPOSÉ (defenderDetail présent)', () => {
-    const r = resolveRanged(findTrappingById, base('a', 'heros'), base('d', 'ennemi'), bw, makeRNG(3), 10, undefined, [], { mode: 'esquive' }, 2, undefined, undefined, undefined, { deFace: false });
+    const r = resolveRanged(findTrappingById, base('a', 'heros'), base('d', 'ennemi'), bw, desDe(makeRNG(3)), 10, undefined, [], { mode: 'esquive' }, 2, undefined, undefined, { deFace: false });
     expect(r.defenderDetail).toBeDefined();
   });
 });

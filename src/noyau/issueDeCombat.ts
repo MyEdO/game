@@ -15,7 +15,7 @@ import { t } from '../i18n';
 import { avecLaPosition } from './compagnies';
 import { lieuDuGroupe, placeById } from './worldMap';
 import type { Get, Set } from './flowTypes';
-import { purgerLesEtats } from '../engine/conditions';
+import { releverDesMorts } from '../engine/fortune';
 import type { Applique } from '../engine/faits';
 import { quitterLaPartie } from './bandesDeJoueurs';
 import { termeDUneBande } from './chapitreRecap';
@@ -119,10 +119,10 @@ export function sortiesDIssueDeCombat(get: Get, set: Set) {
       const cat = get().catalogue;
       const retraits: Applique = [];
       const heal = (c: import('../engine/types').Combatant): import('../engine/types').Combatant => {
-        const soigne = {
-          ...c, wounds: { ...c.wounds, current: c.wounds.max }, criticalWounds: 0, dead: false, deces: undefined, outOfRencontre: false,
+        const soigne: import('../engine/types').Combatant = {
+          ...c, wounds: { ...c.wounds, current: c.wounds.max }, criticalWounds: 0,
         };
-        retraits.push(...purgerLesEtats(soigne, () => true, cat));
+        releverDesMorts(soigne, retraits, cat);
         return soigne;
       };
       set({ party: issue === 'defaite' ? get().party.map(heal) : get().party, battle: null, mode: 'exploration' });
