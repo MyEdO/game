@@ -8,10 +8,12 @@ import { fileURLToPath } from 'node:url';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { setCadence } from '../engine/cadence';
 import type { Coeur } from '../engine/modeleDeProgression';
-import { surUnBancHorsTest } from './banc.testkit';
+import { collectionDuCatalogue, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { surUnBancHorsTest, type Banc } from './banc.testkit';
+import type { Famille } from './iaDuContenu.stock.testkit';
 import {
-  ACCORD, catalogueDeLaPasse, ecartsAuStock, FAMILLES_DE_GESTES, gestesNonServis, horsDuStock, nonServisHorsDuStock, sortsDuCombat, sortsNonServis,
-  sortsServis, type CombatsDeScenario,
+  ACCORD, catalogueDeLaPasse, ecartsAuStock, gestesNonServis, gestesOffertsNonServis, manoeuvresNonServies, servies, sortsDuCombat, sortsNonServis,
+  sourcesDeGeste, type CombatsDeScenario, type NonServie,
 } from './iaDuContenu.testkit';
 
 /** La tranche que tient le fichier de test `url` : ceux de son nom au numéro près (`<nom>-<k>`) se partagent un catalogue, leur
@@ -26,40 +28,56 @@ function trancheDe(url: string): { rang: number; tient: (i: number) => boolean }
 
 const REGLES = (toutes: boolean): string => (toutes ? 'toutes les règles optionnelles actives' : 'règles par défaut');
 
-/** Une tranche (`trancheDe`) des sorts du `coeur` : règles par défaut, l'accord au stock ; `toutes` actives, ceux qu'il ne porte
- *  pas restent servis. */
-export function suiteDesSorts(url: string, coeur: Coeur, toutes = false): void {
+/** La tranche (`trancheDe`) des entrées de la `famille` au `coeur` : celles que la passe relève, et le verdict de ce que l'IA n'en
+ *  sert pas. Règles par défaut, l'accord au stock ; `toutes` actives, celles qu'il ne porte pas restent servies. */
+function partDeLaFamille<E extends { id: string }>(url: string, coeur: Coeur, toutes: boolean, famille: Famille, entreesDe: (cat: Catalogue) => readonly E[]) {
   const { rang, tient } = trancheDe(url);
   const cat = catalogueDeLaPasse(coeur, toutes);
-  const tous = sortsDuCombat(cat);
-  const siens = (id: string): boolean => tient(tous.findIndex((s) => s.id === id));
+  const entrees = entreesDe(cat);
+  const siennes = (id: string): boolean => tient(entrees.findIndex((x) => x.id === id));
+  return {
+    cat, nom: `du cœur ${coeur}, ${REGLES(toutes)}, tranche ${rang + 1}`,
+    entrees: (toutes ? servies(entrees, coeur, famille) : entrees).filter((x) => siennes(x.id)),
+    juger: (nonServies: readonly NonServie[]): void => {
+      if (toutes) expect(nonServies).toEqual([]);
+      else expect(ecartsAuStock(nonServies, coeur, famille, siennes)).toEqual(ACCORD);
+    },
+  };
+}
 
-  describe(`les sorts du cœur ${coeur}, ${REGLES(toutes)}, tranche ${rang + 1}`, () => {
+/** Une tranche des sorts du `coeur`. */
+export function suiteDesSorts(url: string, coeur: Coeur, toutes = false): void {
+  const { cat, nom, entrees, juger } = partDeLaFamille(url, coeur, toutes, 'sorts', sortsDuCombat);
+
+  describe(`les sorts ${nom}`, () => {
     let releve: ReturnType<typeof sortsNonServis>;
-    beforeAll(() => {
-      releve = surUnBancHorsTest((banc) => { banc.recomposer(cat); return sortsNonServis(banc, (toutes ? sortsServis(tous, coeur) : tous).filter((s) => siens(s.id))); });
-    }, 120_000);
+    beforeAll(() => { releve = surUnBancHorsTest((banc) => { banc.recomposer(cat); return sortsNonServis(banc, entrees); }); }, 120_000);
 
-    it('chacun est servi, ou au stock', () => {
-      if (toutes) expect(releve.nonServis).toEqual([]);
-      else expect(ecartsAuStock(releve.nonServis, coeur, 'sorts', siens)).toEqual(ACCORD);
-    });
+    it('chacun est servi, ou au stock', () => { juger(releve.nonServis); });
     it('aucune décision ne change l’état du jeu', () => { expect(releve.ecarts).toEqual([]); });
     it('aucune décision ne lève', () => { expect(releve.leves).toEqual([]); });
   });
 }
 
-/** Les gestes du `coeur` : règles par défaut, l'accord au stock ; `toutes` actives, ceux qu'il ne porte pas restent servis. */
-export function suiteDesGestes(coeur: Coeur, toutes: boolean, scenarios: CombatsDeScenario): void {
-  describe(`les gestes du cœur ${coeur}, ${REGLES(toutes)}`, () => {
-    let releve: ReturnType<typeof gestesNonServis>;
-    beforeAll(() => {
-      releve = surUnBancHorsTest((banc) => { banc.recomposer(catalogueDeLaPasse(coeur, toutes)); setCadence('auto'); return gestesNonServis(banc, scenarios, toutes ? horsDuStock(coeur) : undefined); });
-    }, 300_000);
+/** Une tranche d'une `famille` que l'IA sert à son tour joué, `relever` rendant celles des entrées qu'il ne sert pas. */
+function suiteDesTours<E extends { id: string }>(
+  url: string, coeur: Coeur, toutes: boolean, famille: Famille, titre: string, entreesDe: (cat: Catalogue) => readonly E[], relever: (banc: Banc, entrees: readonly E[]) => NonServie[],
+): void {
+  const { cat, nom, entrees, juger } = partDeLaFamille(url, coeur, toutes, famille, entreesDe);
 
-    it.each(FAMILLES_DE_GESTES)('%s : chacun est servi, ou au stock', (famille) => {
-      if (toutes) expect(nonServisHorsDuStock(releve[famille], coeur, famille)).toEqual([]);
-      else expect(ecartsAuStock(releve[famille], coeur, famille)).toEqual(ACCORD);
-    });
-  });
+  it(`${titre} ${nom} : chaque entrée est servie, ou au stock`, () => {
+    juger(surUnBancHorsTest((banc) => { banc.recomposer(cat); setCadence('auto'); return relever(banc, entrees); }));
+  }, 120_000);
 }
+
+/** Une tranche des manœuvres du `coeur`. */
+export const suiteDesManoeuvres = (url: string, coeur: Coeur, toutes = false): void =>
+  suiteDesTours(url, coeur, toutes, 'manoeuvres', 'les manœuvres', (cat) => collectionDuCatalogue('maneuvers', cat), manoeuvresNonServies);
+
+/** Une tranche des sorts et objets du `coeur` qui offrent un geste. */
+export const suiteDesGestesOfferts = (url: string, coeur: Coeur, toutes = false): void =>
+  suiteDesTours(url, coeur, toutes, 'gestesOfferts', 'les gestes offerts', sourcesDeGeste, gestesOffertsNonServis);
+
+/** Une tranche des gestes de la barre du `coeur`. */
+export const suiteDesGestes = (url: string, coeur: Coeur, toutes: boolean, scenarios: CombatsDeScenario): void =>
+  suiteDesTours(url, coeur, toutes, 'gestes', 'les gestes de la barre', (cat) => collectionDuCatalogue('actions', cat), (banc, gestes) => gestesNonServis(banc, gestes, scenarios));

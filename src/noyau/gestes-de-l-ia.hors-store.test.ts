@@ -621,15 +621,15 @@ describe('Les gestes de l’IA (#5042)', () => {
     expect(aCheval(false)).not.toContain('pied-a-terre');
   });
 
-  it('désarmé, il reprend l’arme tombée à ses pieds et la tient ; armé d’aussi bien, il l’y laisse (CRB 036 l.80)', () => {
-    const lachee = (reste: readonly string[]): void => {
+  it('désarmé, au contact ou avant d’approcher, il reprend l’arme tombée à ses pieds et la tient ; armé d’aussi bien, il l’y laisse (CRB 036 l.80)', () => {
+    const lachee = (reste: readonly string[], ecart = 1): void => {
       const c = fiche('desarme', 'ennemi', ICI.x, { traits: [] });
       c.items = ['epee', ...reste].map((id, i) => ({ ...itemFromTrappingById(id, idsDeTest, undefined, undefined, cat)!, uid: `arme-${i}`, equipped: true }));
       c.loadouts = [{ id: 'set', main: 'arme-0' }];
       c.activeLoadoutId = 'set';
       recomputeLoadout(c, cat);
-      bataille(c, fiche('heros', 'heros', ICI.x + 1));
-      setEngaged(vif('desarme'), vif('heros'));
+      bataille(c, fiche('heros', 'heros', ICI.x + ecart));
+      if (ecart === 1) setEngaged(vif('desarme'), vif('heros'));
       const moi = vif('desarme');
       lacherLaTenue(moi, moi.weapons.find((w) => w.uid === 'arme-0')!, idsDeTest, crochetDuSol(banc.getState, banc.setState).onLacher, [], cat);
       if (reste.length) { moi.loadouts = [{ id: 'set', main: 'arme-1' }]; recomputeLoadout(moi, cat); }
@@ -637,10 +637,13 @@ describe('Les gestes de l’IA (#5042)', () => {
     lachee(['epee']);
     expect(offre('desarme', 'ramassage'), 'prémisse : la barre l’offre').toBe(true);
     expect(voulu('desarme')).not.toBe('ramassage');
-    banc.setState({ objetsAuSol: {} });
-    lachee([]);
-    jouer('desarme');
-    expect([vif('desarme').weapons.some((w) => w.uid === 'arme-0'), banc.getState().objetsAuSol]).toEqual([true, {}]);
+    // Le couteau de lancer ne porte pas jusqu'à l'adversaire : il approche, son Action libre.
+    for (const [ecart, reste] of [[1, []], [13, ['couteau-de-lancer']]] as const) {
+      banc.setState({ objetsAuSol: {} });
+      lachee(reste, ecart);
+      jouer('desarme');
+      expect([vif('desarme').weapons.some((w) => w.uid === 'arme-0'), banc.getState().objetsAuSol]).toEqual([true, {}]);
+    }
   });
 
   it('l’arme projetée hors de portée, il va la reprendre et la tient ; le choix d’aussi bien en main, il approche (LDB 10 l.306)', () => {
