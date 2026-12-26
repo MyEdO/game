@@ -1048451,7 +1048451,7 @@
      "biaisDeg": 20
     },
     {
-     "id": "eperon-d-etain-torche-plantee-1",
+     "id": "eperon-d-etain-brasero-1",
      "pos": {
       "x": -21.9,
       "y": 124.3
@@ -1048459,11 +1048459,11 @@
      "facing": "S",
      "kind": "prop",
      "decor": {
-      "id": "torche-plantee"
+      "id": "brasero"
      }
     },
     {
-     "id": "eperon-d-etain-torche-plantee-2",
+     "id": "eperon-d-etain-brasero-2",
      "pos": {
       "x": -21.8,
       "y": 126.6
@@ -1048471,11 +1048471,11 @@
      "facing": "S",
      "kind": "prop",
      "decor": {
-      "id": "torche-plantee"
+      "id": "brasero"
      }
     },
     {
-     "id": "eperon-d-etain-torche-plantee-3",
+     "id": "eperon-d-etain-brasero-3",
      "pos": {
       "x": -17.3,
       "y": 121.8
@@ -1048483,11 +1048483,11 @@
      "facing": "S",
      "kind": "prop",
      "decor": {
-      "id": "torche-plantee"
+      "id": "brasero"
      }
     },
     {
-     "id": "eperon-d-etain-torche-plantee-4",
+     "id": "eperon-d-etain-brasero-4",
      "pos": {
       "x": -17.2,
       "y": 128.7
@@ -1048495,7 +1048495,7 @@
      "facing": "S",
      "kind": "prop",
      "decor": {
-      "id": "torche-plantee"
+      "id": "brasero"
      }
     },
     {
