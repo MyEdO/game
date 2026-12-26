@@ -1,7 +1,7 @@
 /** Les niveaux et les balcons que les emprises donnent au plan d'un bâtiment, et les plans de toutes les maisons où l'on monte. MyEdO/game#7260 */
 import { corpsDEchauguette, PORTE_D_ECHAUGUETTE } from '../../../data/schemas/grammaire/encombrementDesAjouts';
 import type { Batiment } from '../../../data/schemas/grammaire/batiment';
-import { cordesDuContour } from '../../../geometry/contour';
+import { carreDeLaDistanceAuSegment, cordesDuContour } from '../../../geometry/contour';
 import { moitiesDeLaTremie } from '../bati/escalierEnBois';
 import { emprisesDuBati, normaleDehors, planAuNiveau, type Emprise3 } from '../bati/angles';
 import { type Comble, combleDuPlan, interieursDesTourelles } from '../bati/combleHabitable';
@@ -82,6 +82,21 @@ function maisonDe(e: Emprise, scene: Scene, plan: Emprise3): Maison | undefined 
 /** Le bâtiment dit-il son dedans ? */
 const estDecrit = (b: Batiment) => !!(b.pieces?.length || b.passages?.length);
 
+/** Un passage à moins d'autant (m) d'une emprise ouvre dans son mur. */
+const AU_MUR_M = 0.4;
+/** Les maisons de `b` dont son plan dit l'escalier : une volée part de leur rez-de-chaussée, ou une baie d'étage les joint à une maison desservie. */
+function desserviesParLePlan({ passages = [] }: Batiment, maisons: readonly Maison[]): ReadonlySet<Maison> {
+  const au = ({ x, z: y }: { x: number; z: number }, niveau: number, ecartM: number) => maisons.filter(({ corps }) => corps[niveau] && !corps[niveau].comble
+    && (dansUn({ x, y }, [corps[niveau].contour]) || corps[niveau].contour.some((a, i, c) => carreDeLaDistanceAuSegment({ x, y }, a, c[(i + 1) % c.length]) < ecartM ** 2)));
+  const desservies = new Set(passages.flatMap((p) => p.type === 'volee' ? au(p.trajet[0], 0, 0) : []));
+  const jointes = passages.flatMap((p) => p.type === 'baie' && p.niveau > 0 ? [au(p, p.niveau, AU_MUR_M)] : []);
+  for (let avant = -1; avant < desservies.size;) {
+    avant = desservies.size;
+    for (const voisines of jointes) if (voisines.some((m) => desservies.has(m))) for (const m of voisines) desservies.add(m);
+  }
+  return desservies;
+}
+
 /** Le dedans de toutes les maisons où l'on monte : les bâtiments décrits, et ceux dont l'escalier se calcule, que leurs
  *  emprises soient ou non réunies par un bâtiment. Une porte qui barrerait l'escalier y change de gond. `sansAcces` nomme les niveaux qu'aucune volée n'atteint. */
 export function dedansDesMaisons(scene: Scene, portes: readonly PorteDuBati[], { vitres, souches }: {
@@ -99,10 +114,11 @@ export function dedansDesMaisons(scene: Scene, portes: readonly PorteDuBati[], {
   for (const b of [...decrits, ...seuls]) {
     const siennes = b.emprises.map((id) => maisons.get(id) ?? refuser(b.id, id)), seuils = portesDe(b);
     const corps = siennes.flatMap((m) => m.corps), balcons = siennes.flatMap((m) => m.balcons);
+    const desservies = desserviesParLePlan(b, siennes);
     let complet = b;
-    for (const { emprise: e, corps: niveaux, comble } of siennes) {
-      const rez = niveaux[0].contour;
-      if (niveaux.length < 2 || b.passages?.some((p) => p.type === 'volee' && dansUn({ x: p.trajet[0].x, y: p.trajet[0].z }, [rez]))) continue;
+    for (const maison of siennes) {
+      const { emprise: e, corps: niveaux, comble } = maison;
+      if (niveaux.length < 2 || desservies.has(maison)) continue;
       const { passages, manque, gondOppose } = desservir({
         base: complet, emprise: e.id, corps, balcons, portes: seuils, vitres: vitres.get(e.id) ?? [], aveugles: e.cotesAveugles ?? [], comble,
         souches: souches.filter((s) => s.emprise === e.id).map(({ centre: [x, y] }) => ({ x, y })),

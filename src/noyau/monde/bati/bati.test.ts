@@ -134,6 +134,14 @@ describe('les escaliers des maisons', () => {
     expect(lots.length).toBeGreaterThan(0);
   });
 
+  it('laissent au plan d’un bâtiment l’escalier des maisons que ses baies d’étage joignent', () => {
+    const volee = { type: 'volee' as const, id: 'montee', niveau: 0, trajet: [{ x: 6, z: 11 }, { x: 10, z: 11 }], largeurM: 1 };
+    const baie = { type: 'baie' as const, id: 'joint', niveau: 1, x: 14, z: 7, largeurM: 1, hauteurM: 2 };
+    const montees = (...passages: Batiment['passages'] & {}) => batir(40, [maison('ouest', rectangle(4, 4, 14, 12)), maison('est', rectangle(14, 4, 24, 12))], [],
+      [{ id: 'jumelles', emprises: ['ouest', 'est'], passages }]).plans[0].volees.filter((v) => v.bas === 0).map((v) => v.passage);
+    expect(montees(volee)).toEqual(['jumelles|montee', 'jumelles|est-escalier-0']);
+    expect(montees(volee, baie)).toEqual(['jumelles|montee']);
+  });
   it('garde une vis dans la tour qui la demande', () => {
     const tour = maison('tour', rectangle(4, 4, 10, 10));
     if (tour.batisseur?.type === 'maisonMarchande') tour.batisseur.escalier = 'vis';
@@ -495,6 +503,18 @@ describe('les détails d’une façade', () => {
     expect(chenes('solives')).toBeGreaterThan(chenes());
     expect(chenes('consoles')).toBeGreaterThan(chenes('solives'));
     expect(chenes('consoles', [porte]) - chenes(undefined, [porte])).toBeLessThan(chenes('consoles') - chenes());
+  });
+  it('dressent un échafaudage : ses planchers jusqu’à sa hauteur, sa travée du milieu libre au sol', () => {
+    const echafaudage = { type: 'echafaudage' as const, cote: 0, x: 0, largeur: 6.9, hauteur: 6.6, graine: 3 };
+    const [avec, sans] = [[echafaudage], []].map((ajouts) => batir(30, [maison('logis', rectangle(10, 10, 20, 18), ajouts)]).lots.flatMap((l) =>
+      Array.from({ length: l.positions.length / 3 }, (_, i) => [0, 1, 2].map((k) => l.positions[3 * i + k]))));
+    const devant = (points: number[][], garde: (dx: number, y: number, fond: number) => boolean) => points.filter(([x, y, z]) => garde(Math.abs(x - 15), y, 10 - z)).length;
+    for (const y of [2.2, 4.4, 6.6]) {
+      const plancher = (dx: number, h: number, fond: number) => dx < 3.4 && Math.abs(h - y) < 0.06 && fond > 0.3 && fond < 1.6;
+      expect(devant(avec, plancher) - devant(sans, plancher), `plancher à ${y} m`).toBeGreaterThan(40);
+    }
+    const passage = (dx: number, y: number, fond: number) => dx < 0.9 && y > 0.1 && y < 1.9 && fond > 0.25 && fond < 1.8;
+    expect(devant(avec, passage)).toBe(devant(sans, passage));
   });
   it('franchissent la rue par un logis sur passage voûté, l’arche libre', () => {
     const passage = { type: 'passageCouvert' as const, cote: 0, x: 1, portee: 4, profondeur: 3, hauteur: 3.6, logis: 2.6, graine: 5 };

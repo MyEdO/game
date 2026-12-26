@@ -318,6 +318,18 @@ describe('décor volumique — chaque recette du catalogue et son corps monde', 
     ...tableTotale([
       'lit-a-baldaquin', 'estrade-des-musiciens',
     ], () => ({ ns: [2, 2], eo: [2, 2] })),
+    // L'hôpital Saint-Bastien et la Guilde des Marchands (Livre d'Ubersreik ch. 04 l.332-354). MyEdO/game#7264
+    'cuvier-d-enfants': { ns: [2, 1], eo: [1, 2] },
+    'pateres-aux-petits-manteaux': { ns: [2, 1], eo: [1, 2] },
+    'coffre-a-jouets': { ns: [2, 1], eo: [1, 2] },
+    'fauteuils-du-cercle': { ns: [2, 1], eo: [1, 2] },
+    'ecus-des-quatre-maisons': { ns: [2, 1], eo: [1, 2] },
+    'table-du-conseil': { ns: [3, 2], eo: [2, 3] },
+    ...tableTotale([
+      'tableau-noir', 'pupitre-d-ecolier', 'vitrine-d-histoire-naturelle', 'tableau-des-bienfaiteurs',
+      'bureau-aux-registres', 'octagramme-a-la-craie', 'maquette-de-la-facade', 'cote-des-cours',
+      'balance-aux-echantillons', 'lits-d-enfants', 'etagere-aux-fromages',
+    ], () => ({ ns: [1, 1], eo: [1, 1] })),
   };
 
   it('la liste des empreintes attendues couvre EXACTEMENT le catalogue des recettes', () => {

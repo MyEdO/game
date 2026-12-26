@@ -444,6 +444,9 @@ const variantesDAjout = {
     type: z.literal('passageCouvert'), cote: rangDeCoteSchema, x: z.number(), portee: z.number().min(1.8).max(9), profondeur: z.number().min(2).max(12),
     hauteur: z.number().min(2.6), logis: z.number().min(2.2), graine: z.number().int().nonnegative(),
   }), { type: { label: "type" }, cote: { label: "côté" }, x: { label: "abscisse du centre" }, portee: { label: "distance au mur d’en face", neuve: 3 }, profondeur: { label: "longueur du passage", neuve: 4 }, hauteur: { label: "hauteur sous la voûte", neuve: 3.1 }, logis: { label: "hauteur du logis", neuve: 2.8 }, graine: { label: "graine" } })),
+  echafaudage: variante('Échafaudage', nommerChamps(z.strictObject({
+    type: z.literal('echafaudage'), cote: rangDeCoteSchema, x: z.number(), largeur: z.number().min(2), hauteur: z.number().min(2), graine: z.number().int().nonnegative(),
+  }), { type: { label: "type" }, cote: { label: "côté" }, x: { label: "abscisse du centre" }, largeur: { label: "largeur", neuve: 6.9 }, hauteur: { label: "hauteur du dernier plancher", neuve: 4.4 }, graine: { label: "graine" } })),
   lanterne: variante('Lanterne', nommerChamps(z.strictObject({
     type: z.literal('lanterne'), modele: modeleDeLanterneSchema.optional(), cote: rangDeCoteSchema, x: z.number(), y: z.number(), z: z.number(),
   }), { type: { label: "type" }, modele: { label: "modèle" }, cote: { label: "côté" }, x: { label: "abscisse" }, y: { label: "hauteur de pose", neuve: 2.2 }, z: { label: "profondeur de pose", neuve: 0.1 } })),
@@ -731,6 +734,7 @@ const admisDansUnePiece = {
   cabane: true,
   traverse: true,
   passageCouvert: false,
+  echafaudage: true,
   lanterne: true,
   volet: true,
   auvent: true,

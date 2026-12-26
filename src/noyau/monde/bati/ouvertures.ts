@@ -287,6 +287,8 @@ function raccord(a: AtelierDeBati, bas: Emprise3, haut: Emprise3, y: number, { t
   });
 }
 
+/** De combien (m) le plafond d'un étage passe sous le plancher qui le couvre. */
+const SOUS_FACE_M = 0.05;
 /** Le dedans d'une emprise que décrit un bâtiment : sa matière et ses planchers. */
 type DedansDecrit = Pick<PlanDuBatiment, 'matiere' | 'planchers'>;
 
@@ -302,7 +304,8 @@ function interieur(a: AtelierDeBati, e: Emprise3, maison: MaisonMarchande, escal
     if (plan) {
       const trous = plan.planchers.find((c) => c.niveau === etage)?.trous ?? [];
       a.rattacher(e.id, null, 'masse');
-      plancherPerce(a, planAuNiveau(e, etage).anneau.map(([x, z]) => ({ x, y: z })), y, trous, plan.matiere === 'stone' ? SOL_DE_PIERRE : undefined);
+      for (const cote of etage ? [y, y - SOUS_FACE_M] : [y])
+        plancherPerce(a, planAuNiveau(e, etage).anneau.map(([x, z]) => ({ x, y: z })), cote, trous, plan.matiere === 'stone' ? SOL_DE_PIERRE : undefined);
       if (tranche && etage > 0) raccord(a, planAuNiveau(e, etage - 1), planAuNiveau(e, etage), y, couverture(etage - 1), trous);
       continue;
     }

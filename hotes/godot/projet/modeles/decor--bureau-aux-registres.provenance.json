@@ -1,0 +1,13 @@
+{
+  "model": "decor--bureau-aux-registres.glb",
+  "model_sha256": "2611f4edee469f64864288e07e7c4de0ec3f6dfd986f4b7f1e0cb750f44261a5",
+  "importe_le": "2026-12-26",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

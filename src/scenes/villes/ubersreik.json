@@ -18785,8 +18785,8 @@
       "type": "maisonMarchande",
       "genre": "marchand",
       "floors": 1,
-      "story": 3.45,
-      "h": 3.77,
+      "story": 3.35,
+      "h": 3.67,
       "rise": 1.8,
       "couleurDuToit": "#8a7a6c",
       "enduit": "#9b8470",
@@ -18859,7 +18859,7 @@
        "type": "portail",
        "cote": 2,
        "x": 0,
-       "largeur": 2.84,
+       "largeur": 2.2,
        "hauteur": 2.85,
        "teinte": "#7a5a3a",
        "treuil": false
@@ -19358,7 +19358,1777 @@
      ]
     }
    ],
-   "decors": []
+   "decors": [
+    {
+     "id": "hopital-saint-bastien-tapis-1",
+     "kind": "prop",
+     "decor": {
+      "id": "tapis"
+     },
+     "facing": "S",
+     "pos": {
+      "x": 9.7,
+      "y": -43.7
+     }
+    },
+    {
+     "id": "hopital-saint-bastien-grande-tablee-1",
+     "kind": "prop",
+     "decor": {
+      "id": "grande-tablee"
+     },
+     "facing": "S",
+     "pos": {
+      "x": 11.465,
+      "y": -47.29
+     }
+    },
+    {
+     "id": "hopital-saint-bastien-grande-tablee-2",
+     "kind": "prop",
+     "decor": {
+      "id": "grande-tablee"
+     },
+     "facing": "S",
+     "pos": {
+      "x": 11.465,
+      "y": -45.88
+     }
+    },
+    {
+     "id": "hopital-saint-bastien-cheminee-interieure-1",
+     "kind": "prop",
+     "decor": {
+      "id": "cheminee-interieure"
+     },
+     "facing": "E",
+     "pos": {
+      "x": 10.11,
+      "y": -46.46
+     }
+    },
+    {
+     "id": "hopital-saint-bastien-fourneau-de-cuisine-1",
+     "kind": "prop",
+     "decor": {
+      "id": "fourneau-de-cuisine"
+     },
+     "facing": "O",
+     "pos": {
+      "x": 9.365,
+      "y": -46.46
+     }
+    },
+    {
+     "id": "hopital-saint-bastien-octagramme-a-la-craie-1",
+     "kind": "prop",
+     "decor": {
+      "id": "octagramme-a-la-craie"
+     },
+     "facing": "S",
+     "z": -1,
+     "pos": {
+      "x": 11.525,
+      "y": -43.35
+     }
+    },
+    {
+     "id": "hopital-saint-bastien-cuvier-d-enfants-1",
+     "kind": "prop",
+     "decor": {
+      "id": "cuvier-d-enfants"
+     },
+     "facing": "E",
+     "z": 1,
+     "pos": {
+      "x": 9.115,
+      "y": -47.725
+     }
+    },
+    {
+     "id": "hopital-saint-bastien-vitrine-d-histoire-naturelle-1",
+     "kind": "prop",
+     "decor": {
+      "id": "vitrine-d-histoire-naturelle"
+     },
+     "facing": "N",
+     "z": 1,
+     "pos": {
+      "x": 11.95,
+      "y": -45.605
+     }
+    },
+    {
+     "id": "hopital-saint-bastien-tableau-noir-1",
+     "kind": "prop",
+     "decor": {
+      "id": "tableau-noir"
+     },
+     "facing": "O",
+     "z": 1,
+     "pos": {
+      "x": 12.375,
+      "y": -43.9
+     }
+    },
+    {
+     "id": "hopital-saint-bastien-tableau-noir-2",
+     "kind": "prop",
+     "decor": {
+      "id": "tableau-noir"
+     },
+     "facing": "E",
+     "z": 1,
+     "pos": {
+      "x": 10.04,
+      "y": -47.2
+     }
+    },
+    {
+     "id": "hopital-saint-bastien-pupitre-d-ecolier-1",
+     "kind": "prop",
+     "decor": {
+      "id": "pupitre-d-ecolier"
+     },
+     "facing": "O",
+     "z": 1,
+     "pos": {
+      "x": 10.1,
+      "y": -44.65
+     }
+    },
+    {
+     "id": "hopital-saint-bastien-pupitre-d-ecolier-2",
+     "kind": "prop",
+     "decor": {
+      "id": "pupitre-d-ecolier"
+     },
+     "facing": "O",
+     "z": 1,
+     "pos": {
+      "x": 10.95,
+      "y": -44.65
+     }
+    },
+    {
+     "id": "hopital-saint-bastien-pupitre-d-ecolier-3",
+     "kind": "prop",
+     "decor": {
+      "id": "pupitre-d-ecolier"
+     },
+     "facing": "O",
+     "z": 1,
+     "pos": {
+      "x": 10.1,
+      "y": -43.3
+     }
+    },
+    {
+     "id": "hopital-saint-bastien-pupitre-d-ecolier-4",
+     "kind": "prop",
+     "decor": {
+      "id": "pupitre-d-ecolier"
+     },
+     "facing": "O",
+     "z": 1,
+     "pos": {
+      "x": 10.95,
+      "y": -43.3
+     }
+    },
+    {
+     "id": "hopital-saint-bastien-pupitre-d-ecolier-5",
+     "kind": "prop",
+     "decor": {
+      "id": "pupitre-d-ecolier"
+     },
+     "facing": "E",
+     "z": 1,
+     "pos": {
+      "x": 11.1,
+      "y": -47.25
+     }
+    },
+    {
+     "id": "hopital-saint-bastien-pupitre-d-ecolier-6",
+     "kind": "prop",
+     "decor": {
+      "id": "pupitre-d-ecolier"
+     },
+     "facing": "E",
+     "z": 1,
+     "pos": {
+      "x": 11.95,
+      "y": -47.25
+     }
+    },
+    {
+     "id": "hopital-saint-bastien-pupitre-d-ecolier-7",
+     "kind": "prop",
+     "decor": {
+      "id": "pupitre-d-ecolier"
+     },
+     "facing": "E",
+     "z": 1,
+     "pos": {
+      "x": 11.1,
+      "y": -46.2
+     }
+    },
+    {
+     "id": "hopital-saint-bastien-pupitre-d-ecolier-8",
+     "kind": "prop",
+     "decor": {
+      "id": "pupitre-d-ecolier"
+     },
+     "facing": "E",
+     "z": 1,
+     "pos": {
+      "x": 11.95,
+      "y": -46.2
+     }
+    },
+    {
+     "id": "hopital-saint-bastien-tableau-des-bienfaiteurs-1",
+     "kind": "prop",
+     "decor": {
+      "id": "tableau-des-bienfaiteurs"
+     },
+     "facing": "E",
+     "pos": {
+      "x": 8.96,
+      "y": -43.6
+     }
+    },
+    {
+     "id": "hopital-saint-bastien-pateres-aux-petits-manteaux-1",
+     "kind": "prop",
+     "decor": {
+      "id": "pateres-aux-petits-manteaux"
+     },
+     "facing": "O",
+     "pos": {
+      "x": 11.425,
+      "y": -43.65
+     }
+    },
+    {
+     "id": "hopital-saint-bastien-banc-1",
+     "kind": "prop",
+     "decor": {
+      "id": "banc"
+     },
+     "facing": "N",
+     "pos": {
+      "x": 9.417,
+      "y": -42.246
+     },
+     "biaisDeg": -6.95
+    },
+    {
+     "id": "hopital-saint-bastien-plante-pot-1",
+     "kind": "prop",
+     "decor": {
+      "id": "plante-pot"
+     },
+     "facing": "E",
+     "pos": {
+      "x": 9.19,
+      "y": -42.9
+     }
+    },
+    {
+     "id": "hopital-saint-bastien-bureau-1",
+     "kind": "prop",
+     "decor": {
+      "id": "bureau"
+     },
+     "facing": "O",
+     "pos": {
+      "x": 12.36,
+      "y": -43.888
+     }
+    },
+    {
+     "id": "hopital-saint-bastien-casiers-a-lettres-1",
+     "kind": "prop",
+     "decor": {
+      "id": "casiers-a-lettres"
+     },
+     "facing": "S",
+     "pos": {
+      "x": 12.15,
+      "y": -45.115
+     }
+    },
+    {
+     "id": "hopital-saint-bastien-etagere-1",
+     "kind": "prop",
+     "decor": {
+      "id": "etagere"
+     },
+     "facing": "E",
+     "pos": {
+      "x": 11.72,
+      "y": -42.945
+     }
+    },
+    {
+     "id": "hopital-saint-bastien-chaise-1",
+     "kind": "prop",
+     "decor": {
+      "id": "chaise"
+     },
+     "facing": "O",
+     "pos": {
+      "x": 12.295,
+      "y": -42.901
+     }
+    },
+    {
+     "id": "hopital-saint-bastien-portrait-au-mur-1",
+     "kind": "prop",
+     "decor": {
+      "id": "portrait-au-mur"
+     },
+     "facing": "E",
+     "pos": {
+      "x": 7.94,
+      "y": -44.894
+     }
+    },
+    {
+     "id": "hopital-saint-bastien-vaisselier-1",
+     "kind": "prop",
+     "decor": {
+      "id": "vaisselier"
+     },
+     "facing": "N",
+     "pos": {
+      "x": 8.559,
+      "y": -45.515
+     }
+    },
+    {
+     "id": "hopital-saint-bastien-jambons-pendus-1",
+     "kind": "prop",
+     "decor": {
+      "id": "jambons-pendus"
+     },
+     "facing": "E",
+     "pos": {
+      "x": 7.95,
+      "y": -46.416
+     }
+    },
+    {
+     "id": "hopital-saint-bastien-etagere-2",
+     "kind": "prop",
+     "decor": {
+      "id": "etagere"
+     },
+     "facing": "O",
+     "pos": {
+      "x": 9.53,
+      "y": -47.329
+     }
+    },
+    {
+     "id": "hopital-saint-bastien-table-de-cuisine-1",
+     "kind": "prop",
+     "decor": {
+      "id": "table-de-cuisine"
+     },
+     "facing": "O",
+     "pos": {
+      "x": 8.513,
+      "y": -46.619
+     }
+    },
+    {
+     "id": "hopital-saint-bastien-table-de-cuisine-2",
+     "kind": "prop",
+     "decor": {
+      "id": "table-de-cuisine"
+     },
+     "facing": "N",
+     "pos": {
+      "x": 8.663,
+      "y": -47.519
+     }
+    },
+    {
+     "id": "hopital-saint-bastien-sacs-de-grain-1",
+     "kind": "prop",
+     "decor": {
+      "id": "sacs-de-grain"
+     },
+     "facing": "E",
+     "pos": {
+      "x": 4.146,
+      "y": -47.29
+     }
+    },
+    {
+     "id": "hopital-saint-bastien-tonneau-1",
+     "kind": "prop",
+     "decor": {
+      "id": "tonneau"
+     },
+     "facing": "S",
+     "pos": {
+      "x": 5.197,
+      "y": -47.56
+     }
+    },
+    {
+     "id": "hopital-saint-bastien-etagere-3",
+     "kind": "prop",
+     "decor": {
+      "id": "etagere"
+     },
+     "facing": "N",
+     "pos": {
+      "x": 6.613,
+      "y": -47.03
+     }
+    },
+    {
+     "id": "hopital-saint-bastien-cuvier-d-enfants-2",
+     "kind": "prop",
+     "decor": {
+      "id": "cuvier-d-enfants"
+     },
+     "facing": "O",
+     "z": 1,
+     "pos": {
+      "x": 8.495,
+      "y": -47.496
+     }
+    },
+    {
+     "id": "hopital-saint-bastien-carte-au-mur-1",
+     "kind": "prop",
+     "decor": {
+      "id": "carte-au-mur"
+     },
+     "facing": "E",
+     "z": 1,
+     "pos": {
+      "x": 8.98,
+      "y": -44.1
+     }
+    },
+    {
+     "id": "hopital-saint-bastien-etagere-4",
+     "kind": "prop",
+     "decor": {
+      "id": "etagere"
+     },
+     "facing": "O",
+     "z": 1,
+     "pos": {
+      "x": 12.47,
+      "y": -42.778
+     }
+    },
+    {
+     "id": "hopital-saint-bastien-plante-pot-2",
+     "kind": "prop",
+     "decor": {
+      "id": "plante-pot"
+     },
+     "facing": "N",
+     "z": 1,
+     "pos": {
+      "x": 10.513,
+      "y": -45.64
+     }
+    },
+    {
+     "id": "hopital-saint-bastien-rayonnage-a-linge-1",
+     "kind": "prop",
+     "decor": {
+      "id": "rayonnage-a-linge"
+     },
+     "facing": "O",
+     "z": 2,
+     "pos": {
+      "x": 12.335,
+      "y": -45.207
+     }
+    },
+    {
+     "id": "hopital-saint-bastien-lits-d-enfants-1",
+     "kind": "prop",
+     "decor": {
+      "id": "lits-d-enfants"
+     },
+     "facing": "S",
+     "z": 2,
+     "pos": {
+      "x": 8.027,
+      "y": -47.358
+     }
+    },
+    {
+     "id": "hopital-saint-bastien-lits-d-enfants-2",
+     "kind": "prop",
+     "decor": {
+      "id": "lits-d-enfants"
+     },
+     "facing": "E",
+     "z": 2,
+     "pos": {
+      "x": 8.205,
+      "y": -45.706
+     }
+    },
+    {
+     "id": "hopital-saint-bastien-lits-d-enfants-3",
+     "kind": "prop",
+     "decor": {
+      "id": "lits-d-enfants"
+     },
+     "facing": "E",
+     "z": 2,
+     "pos": {
+      "x": 9.32,
+      "y": -43.6
+     }
+    },
+    {
+     "id": "hopital-saint-bastien-lits-d-enfants-4",
+     "kind": "prop",
+     "decor": {
+      "id": "lits-d-enfants"
+     },
+     "facing": "E",
+     "z": 2,
+     "pos": {
+      "x": 9.32,
+      "y": -42.6
+     }
+    },
+    {
+     "id": "hopital-saint-bastien-lits-d-enfants-5",
+     "kind": "prop",
+     "decor": {
+      "id": "lits-d-enfants"
+     },
+     "facing": "O",
+     "z": 2,
+     "pos": {
+      "x": 12.17,
+      "y": -43.993
+     }
+    },
+    {
+     "id": "hopital-saint-bastien-lits-d-enfants-6",
+     "kind": "prop",
+     "decor": {
+      "id": "lits-d-enfants"
+     },
+     "facing": "O",
+     "z": 2,
+     "pos": {
+      "x": 12.17,
+      "y": -46.522
+     }
+    },
+    {
+     "id": "hopital-saint-bastien-lits-d-enfants-7",
+     "kind": "prop",
+     "decor": {
+      "id": "lits-d-enfants"
+     },
+     "facing": "O",
+     "z": 2,
+     "pos": {
+      "x": 12.17,
+      "y": -42.982
+     }
+    },
+    {
+     "id": "hopital-saint-bastien-lits-d-enfants-8",
+     "kind": "prop",
+     "decor": {
+      "id": "lits-d-enfants"
+     },
+     "facing": "S",
+     "z": 2,
+     "pos": {
+      "x": 10.137,
+      "y": -47.358
+     }
+    },
+    {
+     "id": "hopital-saint-bastien-lits-d-enfants-9",
+     "kind": "prop",
+     "decor": {
+      "id": "lits-d-enfants"
+     },
+     "facing": "S",
+     "z": 2,
+     "pos": {
+      "x": 9.132,
+      "y": -47.358
+     }
+    },
+    {
+     "id": "hopital-saint-bastien-lits-d-enfants-10",
+     "kind": "prop",
+     "decor": {
+      "id": "lits-d-enfants"
+     },
+     "facing": "O",
+     "z": 2,
+     "pos": {
+      "x": 12.17,
+      "y": -47.23
+     }
+    },
+    {
+     "id": "hopital-saint-bastien-coffre-a-jouets-1",
+     "kind": "prop",
+     "decor": {
+      "id": "coffre-a-jouets"
+     },
+     "facing": "N",
+     "z": 2,
+     "pos": {
+      "x": 10.289,
+      "y": -42.645
+     },
+     "biaisDeg": -6.95
+    },
+    {
+     "id": "hopital-saint-bastien-coffre-a-jouets-2",
+     "kind": "prop",
+     "decor": {
+      "id": "coffre-a-jouets"
+     },
+     "facing": "S",
+     "z": 2,
+     "pos": {
+      "x": 10.441,
+      "y": -47.433
+     }
+    },
+    {
+     "id": "hopital-saint-bastien-tapis-2",
+     "kind": "prop",
+     "decor": {
+      "id": "tapis"
+     },
+     "facing": "O",
+     "z": 2,
+     "pos": {
+      "x": 10.456,
+      "y": -45.734
+     }
+    },
+    {
+     "id": "hopital-saint-bastien-tapis-3",
+     "kind": "prop",
+     "decor": {
+      "id": "tapis"
+     },
+     "facing": "O",
+     "z": 2,
+     "pos": {
+      "x": 9.556,
+      "y": -45.734
+     }
+    },
+    {
+     "id": "hopital-saint-bastien-vaisselier-2",
+     "kind": "prop",
+     "decor": {
+      "id": "vaisselier"
+     },
+     "facing": "S",
+     "z": -1,
+     "pos": {
+      "x": 8.962,
+      "y": -47.613
+     }
+    },
+    {
+     "id": "hopital-saint-bastien-vaisselier-3",
+     "kind": "prop",
+     "decor": {
+      "id": "vaisselier"
+     },
+     "facing": "E",
+     "z": -1,
+     "pos": {
+      "x": 7.95,
+      "y": -46.619
+     }
+    },
+    {
+     "id": "hopital-saint-bastien-fut-en-perce-1",
+     "kind": "prop",
+     "decor": {
+      "id": "fut-en-perce"
+     },
+     "facing": "S",
+     "z": -1,
+     "pos": {
+      "x": 9.991,
+      "y": -47.442
+     }
+    },
+    {
+     "id": "hopital-saint-bastien-banc-2",
+     "kind": "prop",
+     "decor": {
+      "id": "banc"
+     },
+     "facing": "O",
+     "z": -1,
+     "pos": {
+      "x": 10.135,
+      "y": -45.706
+     }
+    },
+    {
+     "id": "hopital-saint-bastien-table-1",
+     "kind": "prop",
+     "decor": {
+      "id": "table"
+     },
+     "facing": "S",
+     "z": -1,
+     "pos": {
+      "x": 8.962,
+      "y": -46.619
+     }
+    },
+    {
+     "id": "hopital-saint-bastien-chaise-2",
+     "kind": "prop",
+     "decor": {
+      "id": "chaise"
+     },
+     "facing": "S",
+     "z": -1,
+     "pos": {
+      "x": 8.962,
+      "y": -47.009
+     }
+    },
+    {
+     "id": "hopital-saint-bastien-chaise-3",
+     "kind": "prop",
+     "decor": {
+      "id": "chaise"
+     },
+     "facing": "N",
+     "z": -1,
+     "pos": {
+      "x": 8.962,
+      "y": -46.229
+     }
+    },
+    {
+     "id": "hopital-saint-bastien-lit-double-1",
+     "kind": "prop",
+     "decor": {
+      "id": "lit-double"
+     },
+     "facing": "S",
+     "z": -1,
+     "pos": {
+      "x": 11.025,
+      "y": -47.348
+     }
+    },
+    {
+     "id": "hopital-saint-bastien-armoire-1",
+     "kind": "prop",
+     "decor": {
+      "id": "armoire"
+     },
+     "facing": "O",
+     "z": -1,
+     "pos": {
+      "x": 12.43,
+      "y": -46.213
+     }
+    },
+    {
+     "id": "hopital-saint-bastien-coffre-1",
+     "kind": "prop",
+     "decor": {
+      "id": "coffre"
+     },
+     "facing": "E",
+     "z": -1,
+     "pos": {
+      "x": 10.54,
+      "y": -45.807
+     }
+    },
+    {
+     "id": "hopital-saint-bastien-coiffeuse-1",
+     "kind": "prop",
+     "decor": {
+      "id": "coiffeuse"
+     },
+     "facing": "E",
+     "z": -1,
+     "pos": {
+      "x": 10.505,
+      "y": -47.329
+     }
+    },
+    {
+     "id": "hopital-saint-bastien-tapis-4",
+     "kind": "prop",
+     "decor": {
+      "id": "tapis"
+     },
+     "facing": "O",
+     "z": -1,
+     "pos": {
+      "x": 11.525,
+      "y": -47.119
+     }
+    },
+    {
+     "id": "hopital-saint-bastien-lits-superposes-1",
+     "kind": "prop",
+     "decor": {
+      "id": "lits-superposes"
+     },
+     "facing": "N",
+     "z": -1,
+     "pos": {
+      "x": 9.022,
+      "y": -42.425
+     },
+     "biaisDeg": -6.94
+    },
+    {
+     "id": "hopital-saint-bastien-lits-superposes-2",
+     "kind": "prop",
+     "decor": {
+      "id": "lits-superposes"
+     },
+     "facing": "O",
+     "z": -1,
+     "pos": {
+      "x": 9.97,
+      "y": -43.789
+     }
+    },
+    {
+     "id": "hopital-saint-bastien-armoire-2",
+     "kind": "prop",
+     "decor": {
+      "id": "armoire"
+     },
+     "facing": "E",
+     "z": -1,
+     "pos": {
+      "x": 9.06,
+      "y": -43.6
+     }
+    },
+    {
+     "id": "hopital-saint-bastien-coffre-2",
+     "kind": "prop",
+     "decor": {
+      "id": "coffre"
+     },
+     "facing": "E",
+     "z": -1,
+     "pos": {
+      "x": 9.09,
+      "y": -44.6
+     }
+    },
+    {
+     "id": "hopital-saint-bastien-bureau-aux-registres-1",
+     "kind": "prop",
+     "decor": {
+      "id": "bureau-aux-registres"
+     },
+     "facing": "E",
+     "z": -1,
+     "pos": {
+      "x": 10.575,
+      "y": -44.796
+     }
+    },
+    {
+     "id": "hopital-saint-bastien-casiers-a-lettres-2",
+     "kind": "prop",
+     "decor": {
+      "id": "casiers-a-lettres"
+     },
+     "facing": "O",
+     "z": -1,
+     "pos": {
+      "x": 12.455,
+      "y": -44.594
+     }
+    },
+    {
+     "id": "hopital-saint-bastien-etagere-5",
+     "kind": "prop",
+     "decor": {
+      "id": "etagere"
+     },
+     "facing": "E",
+     "z": -1,
+     "pos": {
+      "x": 10.47,
+      "y": -43.688
+     }
+    },
+    {
+     "id": "hopital-saint-bastien-etagere-6",
+     "kind": "prop",
+     "decor": {
+      "id": "etagere"
+     },
+     "facing": "E",
+     "z": -1,
+     "pos": {
+      "x": 10.47,
+      "y": -42.781
+     }
+    },
+    {
+     "id": "hopital-saint-bastien-coffre-3",
+     "kind": "prop",
+     "decor": {
+      "id": "coffre"
+     },
+     "facing": "O",
+     "z": -1,
+     "pos": {
+      "x": 12.4,
+      "y": -43.686
+     }
+    },
+    {
+     "id": "hopital-saint-bastien-applique-murale-1",
+     "kind": "prop",
+     "decor": {
+      "id": "applique-murale"
+     },
+     "facing": "S",
+     "pos": {
+      "x": 10.096,
+      "y": -45.025
+     }
+    },
+    {
+     "id": "hopital-saint-bastien-applique-murale-2",
+     "kind": "prop",
+     "decor": {
+      "id": "applique-murale"
+     },
+     "facing": "S",
+     "pos": {
+      "x": 12.15,
+      "y": -44.835
+     }
+    },
+    {
+     "id": "hopital-saint-bastien-applique-murale-3",
+     "kind": "prop",
+     "decor": {
+      "id": "applique-murale"
+     },
+     "facing": "O",
+     "pos": {
+      "x": 8.635,
+      "y": -43.6
+     }
+    },
+    {
+     "id": "hopital-saint-bastien-applique-murale-4",
+     "kind": "prop",
+     "decor": {
+      "id": "applique-murale"
+     },
+     "facing": "S",
+     "pos": {
+      "x": 5.905,
+      "y": -47.613
+     }
+    },
+    {
+     "id": "hopital-saint-bastien-applique-murale-5",
+     "kind": "prop",
+     "decor": {
+      "id": "applique-murale"
+     },
+     "facing": "E",
+     "z": 1,
+     "pos": {
+      "x": 7.95,
+      "y": -44.926
+     }
+    },
+    {
+     "id": "hopital-saint-bastien-applique-murale-6",
+     "kind": "prop",
+     "decor": {
+      "id": "applique-murale"
+     },
+     "facing": "E",
+     "z": 1,
+     "pos": {
+      "x": 7.95,
+      "y": -46.891
+     }
+    },
+    {
+     "id": "hopital-saint-bastien-applique-murale-7",
+     "kind": "prop",
+     "decor": {
+      "id": "applique-murale"
+     },
+     "facing": "S",
+     "z": 1,
+     "pos": {
+      "x": 12.032,
+      "y": -45.085
+     }
+    },
+    {
+     "id": "hopital-saint-bastien-applique-murale-8",
+     "kind": "prop",
+     "decor": {
+      "id": "applique-murale"
+     },
+     "facing": "N",
+     "z": 1,
+     "pos": {
+      "x": 11.225,
+      "y": -45.515
+     }
+    },
+    {
+     "id": "hopital-saint-bastien-applique-murale-9",
+     "kind": "prop",
+     "decor": {
+      "id": "applique-murale"
+     },
+     "facing": "O",
+     "z": 2,
+     "pos": {
+      "x": 8.635,
+      "y": -43.6
+     }
+    },
+    {
+     "id": "hopital-saint-bastien-applique-murale-10",
+     "kind": "prop",
+     "decor": {
+      "id": "applique-murale"
+     },
+     "facing": "E",
+     "z": 2,
+     "pos": {
+      "x": 8.07,
+      "y": -46.517
+     }
+    },
+    {
+     "id": "hopital-saint-bastien-applique-murale-11",
+     "kind": "prop",
+     "decor": {
+      "id": "applique-murale"
+     },
+     "facing": "O",
+     "z": -1,
+     "pos": {
+      "x": 8.635,
+      "y": -43.6
+     }
+    },
+    {
+     "id": "hopital-saint-bastien-applique-murale-12",
+     "kind": "prop",
+     "decor": {
+      "id": "applique-murale"
+     },
+     "facing": "S",
+     "z": -1,
+     "pos": {
+      "x": 8.242,
+      "y": -47.613
+     }
+    },
+    {
+     "id": "hopital-saint-bastien-applique-murale-13",
+     "kind": "prop",
+     "decor": {
+      "id": "applique-murale"
+     },
+     "facing": "O",
+     "z": -1,
+     "pos": {
+      "x": 12.425,
+      "y": -47.025
+     }
+    },
+    {
+     "id": "hopital-saint-bastien-applique-murale-14",
+     "kind": "prop",
+     "decor": {
+      "id": "applique-murale"
+     },
+     "facing": "E",
+     "z": -1,
+     "pos": {
+      "x": 9.065,
+      "y": -43
+     }
+    }
+   ],
+   "batiments": [
+    {
+     "id": "l-hopital-saint-bastien",
+     "emprises": [
+      "lieu-46",
+      "saint-bastien-aile"
+     ],
+     "caveM": 2.6,
+     "cloison": {
+      "matiere": "platre",
+      "epaisseurM": 0.3
+     },
+     "pieces": [
+      {
+       "id": "accueil",
+       "label": "Accueil de l’hôpital",
+       "niveau": 0,
+       "contour": [
+        {
+         "x": 1073.1,
+         "z": 778.543
+        },
+        {
+         "x": 1073.1,
+         "z": 772.4
+        },
+        {
+         "x": 1067.7,
+         "z": 772.4
+        },
+        {
+         "x": 1067.7,
+         "z": 779.201
+        }
+       ]
+      },
+      {
+       "id": "bureaux",
+       "label": "Bureaux de l’hôpital",
+       "niveau": 0,
+       "contour": [
+        {
+         "x": 1075.5,
+         "z": 772.4
+        },
+        {
+         "x": 1073.1,
+         "z": 772.4
+        },
+        {
+         "x": 1073.1,
+         "z": 778.543
+        },
+        {
+         "x": 1075.5,
+         "z": 778.25
+        }
+       ]
+      },
+      {
+       "id": "escalier-0",
+       "label": "Escalier",
+       "niveau": 0,
+       "contour": [
+        {
+         "x": 1067.7,
+         "z": 779.201
+        },
+        {
+         "x": 1067.7,
+         "z": 772.4
+        },
+        {
+         "x": 1065.25,
+         "z": 772.4
+        },
+        {
+         "x": 1065.25,
+         "z": 779.5
+        }
+       ]
+      },
+      {
+       "id": "cuisine",
+       "label": "Cuisine",
+       "niveau": 0,
+       "contour": [
+        {
+         "x": 1065.25,
+         "z": 767.125
+        },
+        {
+         "x": 1065.25,
+         "z": 772.4
+        },
+        {
+         "x": 1069.4,
+         "z": 772.4
+        },
+        {
+         "x": 1069.4,
+         "z": 767.125
+        }
+       ]
+      },
+      {
+       "id": "refectoire",
+       "label": "Réfectoire",
+       "niveau": 0,
+       "contour": [
+        {
+         "x": 1069.4,
+         "z": 767.125
+        },
+        {
+         "x": 1069.4,
+         "z": 772.4
+        },
+        {
+         "x": 1075.5,
+         "z": 772.4
+        },
+        {
+         "x": 1075.5,
+         "z": 767.125
+        }
+       ]
+      },
+      {
+       "id": "office",
+       "label": "Aile de la cuisine",
+       "niveau": 0,
+       "contour": [
+        {
+         "x": 1057.562,
+         "z": 767.125
+        },
+        {
+         "x": 1065.25,
+         "z": 767.125
+        },
+        {
+         "x": 1065.25,
+         "z": 769.5
+        },
+        {
+         "x": 1057.562,
+         "z": 769.5
+        }
+       ]
+      },
+      {
+       "id": "couloir",
+       "label": "Couloir des classes",
+       "niveau": 1,
+       "contour": [
+        {
+         "x": 1069.4,
+         "z": 772.4
+        },
+        {
+         "x": 1069.4,
+         "z": 771.1
+        },
+        {
+         "x": 1065.25,
+         "z": 771.1
+        },
+        {
+         "x": 1065.25,
+         "z": 779.5
+        },
+        {
+         "x": 1067.7,
+         "z": 779.201
+        },
+        {
+         "x": 1067.7,
+         "z": 772.4
+        }
+       ]
+      },
+      {
+       "id": "bain-des-garcons",
+       "label": "Salle de bains des garçons",
+       "niveau": 1,
+       "contour": [
+        {
+         "x": 1065.25,
+         "z": 767.125
+        },
+        {
+         "x": 1065.25,
+         "z": 771.1
+        },
+        {
+         "x": 1067.6,
+         "z": 771.1
+        },
+        {
+         "x": 1067.6,
+         "z": 767.125
+        }
+       ]
+      },
+      {
+       "id": "bain-des-filles",
+       "label": "Salle de bains des filles",
+       "niveau": 1,
+       "contour": [
+        {
+         "x": 1067.6,
+         "z": 767.125
+        },
+        {
+         "x": 1067.6,
+         "z": 771.1
+        },
+        {
+         "x": 1069.4,
+         "z": 771.1
+        },
+        {
+         "x": 1069.4,
+         "z": 767.125
+        }
+       ]
+      },
+      {
+       "id": "classe-de-maitre-weissman",
+       "label": "Classe de maître Weissman",
+       "niveau": 1,
+       "contour": [
+        {
+         "x": 1075.5,
+         "z": 772.4
+        },
+        {
+         "x": 1067.7,
+         "z": 772.4
+        },
+        {
+         "x": 1067.7,
+         "z": 779.201
+        },
+        {
+         "x": 1075.5,
+         "z": 778.25
+        }
+       ]
+      },
+      {
+       "id": "classe-de-maitresse-tusch",
+       "label": "Classe de maîtresse Tüsch",
+       "niveau": 1,
+       "contour": [
+        {
+         "x": 1069.4,
+         "z": 767.125
+        },
+        {
+         "x": 1069.4,
+         "z": 772.4
+        },
+        {
+         "x": 1075.5,
+         "z": 772.4
+        },
+        {
+         "x": 1075.5,
+         "z": 767.125
+        }
+       ]
+      },
+      {
+       "id": "escalier-2",
+       "label": "Palier du dortoir",
+       "niveau": 2,
+       "contour": [
+        {
+         "x": 1067.7,
+         "z": 779.201
+        },
+        {
+         "x": 1067.7,
+         "z": 772.4
+        },
+        {
+         "x": 1065.25,
+         "z": 772.4
+        },
+        {
+         "x": 1065.25,
+         "z": 779.5
+        }
+       ]
+      },
+      {
+       "id": "dortoir",
+       "label": "Dortoir des enfants",
+       "niveau": 2,
+       "contour": [
+        {
+         "x": 1075.5,
+         "z": 778.25
+        },
+        {
+         "x": 1075.5,
+         "z": 767.125
+        },
+        {
+         "x": 1065.25,
+         "z": 767.125
+        },
+        {
+         "x": 1065.25,
+         "z": 772.4
+        },
+        {
+         "x": 1067.7,
+         "z": 772.4
+        },
+        {
+         "x": 1067.7,
+         "z": 779.201
+        }
+       ]
+      },
+      {
+       "id": "escalier-cave",
+       "label": "Pied de l’escalier",
+       "niveau": -1,
+       "contour": [
+        {
+         "x": 1067.7,
+         "z": 779.201
+        },
+        {
+         "x": 1067.7,
+         "z": 772.4
+        },
+        {
+         "x": 1065.25,
+         "z": 772.4
+        },
+        {
+         "x": 1065.25,
+         "z": 779.5
+        }
+       ]
+      },
+      {
+       "id": "salle-commune",
+       "label": "Salle commune du personnel",
+       "niveau": -1,
+       "contour": [
+        {
+         "x": 1065.25,
+         "z": 767.125
+        },
+        {
+         "x": 1065.25,
+         "z": 772.4
+        },
+        {
+         "x": 1070.6,
+         "z": 772.4
+        },
+        {
+         "x": 1070.6,
+         "z": 767.125
+        }
+       ]
+      },
+      {
+       "id": "chambre-des-gewinnguter",
+       "label": "Chambre des Gewinnguter",
+       "niveau": -1,
+       "contour": [
+        {
+         "x": 1070.6,
+         "z": 767.125
+        },
+        {
+         "x": 1070.6,
+         "z": 772.4
+        },
+        {
+         "x": 1075.5,
+         "z": 772.4
+        },
+        {
+         "x": 1075.5,
+         "z": 767.125
+        }
+       ]
+      },
+      {
+       "id": "chambre-du-personnel",
+       "label": "Chambre du personnel",
+       "niveau": -1,
+       "contour": [
+        {
+         "x": 1070.6,
+         "z": 778.848
+        },
+        {
+         "x": 1070.6,
+         "z": 772.4
+        },
+        {
+         "x": 1067.7,
+         "z": 772.4
+        },
+        {
+         "x": 1067.7,
+         "z": 779.201
+        }
+       ]
+      },
+      {
+       "id": "cabinet-des-registres",
+       "label": "Cabinet des registres",
+       "niveau": -1,
+       "contour": [
+        {
+         "x": 1075.5,
+         "z": 772.4
+        },
+        {
+         "x": 1070.6,
+         "z": 772.4
+        },
+        {
+         "x": 1070.6,
+         "z": 778.848
+        },
+        {
+         "x": 1075.5,
+         "z": 778.25
+        }
+       ]
+      }
+     ],
+     "passages": [
+      {
+       "type": "baie",
+       "id": "de-l-escalier",
+       "niveau": 0,
+       "x": 1067.7,
+       "z": 774,
+       "largeurM": 1.2,
+       "hauteurM": 2.4
+      },
+      {
+       "type": "baie",
+       "id": "des-bureaux",
+       "niveau": 0,
+       "x": 1073.1,
+       "z": 774.6,
+       "largeurM": 1,
+       "hauteurM": 2.4,
+       "battant": "ferme"
+      },
+      {
+       "type": "baie",
+       "id": "du-refectoire",
+       "niveau": 0,
+       "x": 1071.7,
+       "z": 772.4,
+       "largeurM": 1.2,
+       "hauteurM": 2.4,
+       "battant": "ouvert"
+      },
+      {
+       "type": "baie",
+       "id": "de-la-cuisine",
+       "niveau": 0,
+       "x": 1069.4,
+       "z": 771.72,
+       "largeurM": 1,
+       "hauteurM": 2.4,
+       "battant": "ouvert"
+      },
+      {
+       "type": "baie",
+       "id": "de-l-office",
+       "niveau": 0,
+       "x": 1065.25,
+       "z": 768.3,
+       "largeurM": 1,
+       "hauteurM": 2.4,
+       "battant": "ouvert"
+      },
+      {
+       "type": "volee",
+       "id": "escalier-0-monte",
+       "niveau": -1,
+       "trajet": [
+        {
+         "x": 1065.95,
+         "z": 778.6
+        },
+        {
+         "x": 1065.95,
+         "z": 774.6
+        }
+       ],
+       "largeurM": 1,
+       "pierre": true
+      },
+      {
+       "type": "volee",
+       "id": "escalier-1-monte",
+       "niveau": 0,
+       "trajet": [
+        {
+         "x": 1065.95,
+         "z": 778.6
+        },
+        {
+         "x": 1065.95,
+         "z": 774.6
+        }
+       ],
+       "largeurM": 1
+      },
+      {
+       "type": "volee",
+       "id": "escalier-2-monte",
+       "niveau": 1,
+       "trajet": [
+        {
+         "x": 1065.95,
+         "z": 778.6
+        },
+        {
+         "x": 1065.95,
+         "z": 774.6
+        }
+       ],
+       "largeurM": 1
+      },
+      {
+       "type": "baie",
+       "id": "des-garcons",
+       "niveau": 1,
+       "x": 1066.4,
+       "z": 771.1,
+       "largeurM": 0.9,
+       "hauteurM": 2.4,
+       "battant": "ouvert"
+      },
+      {
+       "type": "baie",
+       "id": "des-filles",
+       "niveau": 1,
+       "x": 1068.15,
+       "z": 771.1,
+       "largeurM": 0.8,
+       "hauteurM": 2.4,
+       "battant": "ouvert"
+      },
+      {
+       "type": "baie",
+       "id": "de-maitre-weissman",
+       "niveau": 1,
+       "x": 1067.7,
+       "z": 773.6,
+       "largeurM": 1.2,
+       "hauteurM": 2.4,
+       "battant": "ouvert"
+      },
+      {
+       "type": "baie",
+       "id": "de-maitresse-tusch",
+       "niveau": 1,
+       "x": 1069.4,
+       "z": 771.75,
+       "largeurM": 1,
+       "hauteurM": 2.4,
+       "battant": "ouvert"
+      },
+      {
+       "type": "baie",
+       "id": "du-dortoir",
+       "niveau": 2,
+       "x": 1067.7,
+       "z": 773.6,
+       "largeurM": 1.2,
+       "hauteurM": 2.4,
+       "battant": "ouvert"
+      },
+      {
+       "type": "baie",
+       "id": "de-la-salle-commune",
+       "niveau": -1,
+       "x": 1067,
+       "z": 772.4,
+       "largeurM": 1,
+       "hauteurM": 2
+      },
+      {
+       "type": "baie",
+       "id": "des-gewinnguter",
+       "niveau": -1,
+       "x": 1070.6,
+       "z": 770,
+       "largeurM": 0.9,
+       "hauteurM": 2,
+       "battant": "ferme"
+      },
+      {
+       "type": "baie",
+       "id": "du-personnel",
+       "niveau": -1,
+       "x": 1069.2,
+       "z": 772.4,
+       "largeurM": 0.9,
+       "hauteurM": 2,
+       "battant": "ouvert"
+      },
+      {
+       "type": "baie",
+       "id": "des-registres",
+       "niveau": -1,
+       "x": 1073.4,
+       "z": 772.4,
+       "largeurM": 0.9,
+       "hauteurM": 2,
+       "battant": "ferme"
+      }
+     ]
+    }
+   ]
   },
   {
    "id": "debarcadere",
@@ -46972,6 +48742,14 @@
        "w": 0.42,
        "h": 0.95,
        "graine": 0
+      },
+      {
+       "type": "echafaudage",
+       "cote": 0,
+       "x": 0,
+       "largeur": 6.4,
+       "hauteur": 6.6,
+       "graine": 3
       }
      ]
     },
@@ -47261,6 +49039,14 @@
        "w": 0.819,
        "h": 0.648,
        "graine": 691235
+      },
+      {
+       "type": "echafaudage",
+       "cote": 0,
+       "x": 0,
+       "largeur": 10.7,
+       "hauteur": 6.6,
+       "graine": 8
       }
      ]
     },
@@ -47596,7 +49382,1595 @@
      ]
     }
    ],
-   "decors": []
+   "decors": [
+    {
+     "id": "guilde-des-marchands-table-du-conseil-1",
+     "kind": "prop",
+     "decor": {
+      "id": "table-du-conseil"
+     },
+     "facing": "O",
+     "z": 1,
+     "pos": {
+      "x": -9.675,
+      "y": -20.8
+     }
+    },
+    {
+     "id": "guilde-des-marchands-grande-table-dressee-1",
+     "kind": "prop",
+     "decor": {
+      "id": "grande-table-dressee"
+     },
+     "facing": "O",
+     "pos": {
+      "x": -12.85,
+      "y": -20.7
+     }
+    },
+    {
+     "id": "guilde-des-marchands-maquette-de-la-facade-1",
+     "kind": "prop",
+     "decor": {
+      "id": "maquette-de-la-facade"
+     },
+     "facing": "S",
+     "z": 1,
+     "pos": {
+      "x": -8.7,
+      "y": -23.2
+     }
+    },
+    {
+     "id": "guilde-des-marchands-bureau-1",
+     "kind": "prop",
+     "decor": {
+      "id": "bureau"
+     },
+     "facing": "S",
+     "z": 1,
+     "pos": {
+      "x": -9.3,
+      "y": -24.35
+     }
+    },
+    {
+     "id": "guilde-des-marchands-chaise-1",
+     "kind": "prop",
+     "decor": {
+      "id": "chaise"
+     },
+     "facing": "S",
+     "z": 1,
+     "pos": {
+      "x": -9.3,
+      "y": -24.75
+     }
+    },
+    {
+     "id": "guilde-des-marchands-cheminee-interieure-1",
+     "kind": "prop",
+     "decor": {
+      "id": "cheminee-interieure"
+     },
+     "facing": "E",
+     "pos": {
+      "x": -10.535,
+      "y": -20.25
+     }
+    },
+    {
+     "id": "guilde-des-marchands-cheminee-interieure-2",
+     "kind": "prop",
+     "decor": {
+      "id": "cheminee-interieure"
+     },
+     "facing": "E",
+     "z": 1,
+     "pos": {
+      "x": -10.535,
+      "y": -19.5
+     }
+    },
+    {
+     "id": "guilde-des-marchands-cheminee-interieure-3",
+     "kind": "prop",
+     "decor": {
+      "id": "cheminee-interieure"
+     },
+     "facing": "O",
+     "pos": {
+      "x": -11.335,
+      "y": -20.05
+     }
+    },
+    {
+     "id": "guilde-des-marchands-cheminee-interieure-4",
+     "kind": "prop",
+     "decor": {
+      "id": "cheminee-interieure"
+     },
+     "facing": "O",
+     "z": 1,
+     "pos": {
+      "x": -11.335,
+      "y": -19.3
+     }
+    },
+    {
+     "id": "guilde-des-marchands-cheminee-interieure-5",
+     "kind": "prop",
+     "decor": {
+      "id": "cheminee-interieure"
+     },
+     "facing": "O",
+     "pos": {
+      "x": -2.85,
+      "y": -19.65
+     }
+    },
+    {
+     "id": "guilde-des-marchands-cheminee-interieure-6",
+     "kind": "prop",
+     "decor": {
+      "id": "cheminee-interieure"
+     },
+     "facing": "O",
+     "z": 1,
+     "pos": {
+      "x": -2.85,
+      "y": -18.925
+     }
+    },
+    {
+     "id": "guilde-des-marchands-lustre-a-bougies-1",
+     "kind": "prop",
+     "decor": {
+      "id": "lustre-a-bougies"
+     },
+     "facing": "S",
+     "pos": {
+      "x": -9.175,
+      "y": -21.8
+     }
+    },
+    {
+     "id": "guilde-des-marchands-lustre-a-bougies-2",
+     "kind": "prop",
+     "decor": {
+      "id": "lustre-a-bougies"
+     },
+     "facing": "S",
+     "z": 1,
+     "pos": {
+      "x": -9.175,
+      "y": -19.8
+     }
+    },
+    {
+     "id": "guilde-des-marchands-pupitre-de-maitre-d-hotel-1",
+     "kind": "prop",
+     "decor": {
+      "id": "pupitre-de-maitre-d-hotel"
+     },
+     "facing": "E",
+     "pos": {
+      "x": -10.733,
+      "y": -18.255
+     },
+     "biaisDeg": 0.1
+    },
+    {
+     "id": "guilde-des-marchands-cote-des-cours-1",
+     "kind": "prop",
+     "decor": {
+      "id": "cote-des-cours"
+     },
+     "facing": "O",
+     "pos": {
+      "x": -7.521,
+      "y": -18.784
+     }
+    },
+    {
+     "id": "guilde-des-marchands-banc-1",
+     "kind": "prop",
+     "decor": {
+      "id": "banc"
+     },
+     "facing": "N",
+     "pos": {
+      "x": -8.565,
+      "y": -17.84
+     },
+     "biaisDeg": -15.19
+    },
+    {
+     "id": "guilde-des-marchands-banc-2",
+     "kind": "prop",
+     "decor": {
+      "id": "banc"
+     },
+     "facing": "S",
+     "pos": {
+      "x": -9.93,
+      "y": -19.435
+     }
+    },
+    {
+     "id": "guilde-des-marchands-plante-pot-1",
+     "kind": "prop",
+     "decor": {
+      "id": "plante-pot"
+     },
+     "facing": "S",
+     "pos": {
+      "x": -8.422,
+      "y": -19.26
+     }
+    },
+    {
+     "id": "guilde-des-marchands-plante-pot-2",
+     "kind": "prop",
+     "decor": {
+      "id": "plante-pot"
+     },
+     "facing": "E",
+     "pos": {
+      "x": -10.597,
+      "y": -18.979
+     },
+     "biaisDeg": 0.1
+    },
+    {
+     "id": "guilde-des-marchands-ecus-des-quatre-maisons-1",
+     "kind": "prop",
+     "decor": {
+      "id": "ecus-des-quatre-maisons"
+     },
+     "facing": "S",
+     "pos": {
+      "x": -8.619,
+      "y": -23.895
+     }
+    },
+    {
+     "id": "guilde-des-marchands-buffet-a-la-carafe-1",
+     "kind": "prop",
+     "decor": {
+      "id": "buffet-a-la-carafe"
+     },
+     "facing": "O",
+     "pos": {
+      "x": -7.766,
+      "y": -21.851
+     }
+    },
+    {
+     "id": "guilde-des-marchands-portrait-au-mur-1",
+     "kind": "prop",
+     "decor": {
+      "id": "portrait-au-mur"
+     },
+     "facing": "N",
+     "pos": {
+      "x": -8.422,
+      "y": -19.805
+     }
+    },
+    {
+     "id": "guilde-des-marchands-portrait-au-mur-2",
+     "kind": "prop",
+     "decor": {
+      "id": "portrait-au-mur"
+     },
+     "facing": "E",
+     "pos": {
+      "x": -10.727,
+      "y": -21.98
+     },
+     "biaisDeg": 0.09
+    },
+    {
+     "id": "guilde-des-marchands-fauteuils-du-cercle-1",
+     "kind": "prop",
+     "decor": {
+      "id": "fauteuils-du-cercle"
+     },
+     "facing": "O",
+     "pos": {
+      "x": -10.074,
+      "y": -22.3
+     }
+    },
+    {
+     "id": "guilde-des-marchands-fauteuils-du-cercle-2",
+     "kind": "prop",
+     "decor": {
+      "id": "fauteuils-du-cercle"
+     },
+     "facing": "N",
+     "pos": {
+      "x": -9.374,
+      "y": -22.7
+     }
+    },
+    {
+     "id": "guilde-des-marchands-tapis-1",
+     "kind": "prop",
+     "decor": {
+      "id": "tapis"
+     },
+     "facing": "O",
+     "pos": {
+      "x": -9.174,
+      "y": -22.3
+     }
+    },
+    {
+     "id": "guilde-des-marchands-etabli-1",
+     "kind": "prop",
+     "decor": {
+      "id": "etabli"
+     },
+     "facing": "O",
+     "pos": {
+      "x": -7.696,
+      "y": -24.72
+     }
+    },
+    {
+     "id": "guilde-des-marchands-tas-de-bois-1",
+     "kind": "prop",
+     "decor": {
+      "id": "tas-de-bois"
+     },
+     "facing": "E",
+     "pos": {
+      "x": -10.692,
+      "y": -24.823
+     }
+    },
+    {
+     "id": "guilde-des-marchands-outils-muraux-1",
+     "kind": "prop",
+     "decor": {
+      "id": "outils-muraux"
+     },
+     "facing": "N",
+     "pos": {
+      "x": -8.32,
+      "y": -24.215
+     }
+    },
+    {
+     "id": "guilde-des-marchands-caisse-1",
+     "kind": "prop",
+     "decor": {
+      "id": "caisse"
+     },
+     "facing": "S",
+     "pos": {
+      "x": -8.42,
+      "y": -25.323
+     }
+    },
+    {
+     "id": "guilde-des-marchands-vaisselier-1",
+     "kind": "prop",
+     "decor": {
+      "id": "vaisselier"
+     },
+     "facing": "E",
+     "pos": {
+      "x": -14.584,
+      "y": -19.304
+     },
+     "biaisDeg": -19.44
+    },
+    {
+     "id": "guilde-des-marchands-vaisselier-2",
+     "kind": "prop",
+     "decor": {
+      "id": "vaisselier"
+     },
+     "facing": "S",
+     "pos": {
+      "x": -13.321,
+      "y": -21.77
+     },
+     "biaisDeg": -7.25
+    },
+    {
+     "id": "guilde-des-marchands-fut-en-perce-1",
+     "kind": "prop",
+     "decor": {
+      "id": "fut-en-perce"
+     },
+     "facing": "N",
+     "pos": {
+      "x": -13.33,
+      "y": -17.086
+     },
+     "biaisDeg": 42.29
+    },
+    {
+     "id": "guilde-des-marchands-portrait-au-mur-3",
+     "kind": "prop",
+     "decor": {
+      "id": "portrait-au-mur"
+     },
+     "facing": "O",
+     "pos": {
+      "x": -11.142,
+      "y": -18.839
+     },
+     "biaisDeg": 0.09
+    },
+    {
+     "id": "guilde-des-marchands-portrait-au-mur-4",
+     "kind": "prop",
+     "decor": {
+      "id": "portrait-au-mur"
+     },
+     "facing": "N",
+     "pos": {
+      "x": -11.515,
+      "y": -17.085
+     },
+     "biaisDeg": -14.66
+    },
+    {
+     "id": "guilde-des-marchands-table-dressee-1",
+     "kind": "prop",
+     "decor": {
+      "id": "table-dressee"
+     },
+     "facing": "O",
+     "pos": {
+      "x": -12.918,
+      "y": -18.921
+     }
+    },
+    {
+     "id": "guilde-des-marchands-table-dressee-2",
+     "kind": "prop",
+     "decor": {
+      "id": "table-dressee"
+     },
+     "facing": "O",
+     "pos": {
+      "x": -13.668,
+      "y": -19.671
+     }
+    },
+    {
+     "id": "guilde-des-marchands-casiers-a-lettres-1",
+     "kind": "prop",
+     "decor": {
+      "id": "casiers-a-lettres"
+     },
+     "facing": "E",
+     "pos": {
+      "x": -15.967,
+      "y": -22.451
+     },
+     "biaisDeg": -36.2
+    },
+    {
+     "id": "guilde-des-marchands-casiers-a-lettres-2",
+     "kind": "prop",
+     "decor": {
+      "id": "casiers-a-lettres"
+     },
+     "facing": "E",
+     "pos": {
+      "x": -16.349,
+      "y": -24.002
+     }
+    },
+    {
+     "id": "guilde-des-marchands-etagere-1",
+     "kind": "prop",
+     "decor": {
+      "id": "etagere"
+     },
+     "facing": "N",
+     "pos": {
+      "x": -13.37,
+      "y": -22.152
+     },
+     "biaisDeg": -7.25
+    },
+    {
+     "id": "guilde-des-marchands-etagere-2",
+     "kind": "prop",
+     "decor": {
+      "id": "etagere"
+     },
+     "facing": "O",
+     "pos": {
+      "x": -11.101,
+      "y": -24.019
+     }
+    },
+    {
+     "id": "guilde-des-marchands-etagere-3",
+     "kind": "prop",
+     "decor": {
+      "id": "etagere"
+     },
+     "facing": "S",
+     "pos": {
+      "x": -14.539,
+      "y": -25.463
+     },
+     "biaisDeg": -0.09
+    },
+    {
+     "id": "guilde-des-marchands-cote-des-cours-2",
+     "kind": "prop",
+     "decor": {
+      "id": "cote-des-cours"
+     },
+     "facing": "S",
+     "pos": {
+      "x": -15.742,
+      "y": -25.526
+     },
+     "biaisDeg": -0.09
+    },
+    {
+     "id": "guilde-des-marchands-coffre-1",
+     "kind": "prop",
+     "decor": {
+      "id": "coffre"
+     },
+     "facing": "N",
+     "pos": {
+      "x": -12.472,
+      "y": -22.337
+     },
+     "biaisDeg": -7.25
+    },
+    {
+     "id": "guilde-des-marchands-bureau-2",
+     "kind": "prop",
+     "decor": {
+      "id": "bureau"
+     },
+     "facing": "S",
+     "pos": {
+      "x": -13.81,
+      "y": -23.879
+     }
+    },
+    {
+     "id": "guilde-des-marchands-chaise-2",
+     "kind": "prop",
+     "decor": {
+      "id": "chaise"
+     },
+     "facing": "S",
+     "pos": {
+      "x": -13.81,
+      "y": -24.259
+     }
+    },
+    {
+     "id": "guilde-des-marchands-pupitre-de-copiste-1",
+     "kind": "prop",
+     "decor": {
+      "id": "pupitre-de-copiste"
+     },
+     "facing": "S",
+     "pos": {
+      "x": -13.81,
+      "y": -23.129
+     }
+    },
+    {
+     "id": "guilde-des-marchands-pupitre-de-copiste-2",
+     "kind": "prop",
+     "decor": {
+      "id": "pupitre-de-copiste"
+     },
+     "facing": "S",
+     "pos": {
+      "x": -14.86,
+      "y": -23.879
+     }
+    },
+    {
+     "id": "guilde-des-marchands-buffet-a-la-carafe-2",
+     "kind": "prop",
+     "decor": {
+      "id": "buffet-a-la-carafe"
+     },
+     "facing": "S",
+     "pos": {
+      "x": -4.674,
+      "y": -20.659
+     }
+    },
+    {
+     "id": "guilde-des-marchands-trophee-de-cerf-1",
+     "kind": "prop",
+     "decor": {
+      "id": "trophee-de-cerf"
+     },
+     "facing": "O",
+     "pos": {
+      "x": -3.256,
+      "y": -18.026
+     },
+     "biaisDeg": 40.89
+    },
+    {
+     "id": "guilde-des-marchands-table-de-jeu-1",
+     "kind": "prop",
+     "decor": {
+      "id": "table-de-jeu"
+     },
+     "facing": "O",
+     "pos": {
+      "x": -5.102,
+      "y": -19.53
+     }
+    },
+    {
+     "id": "guilde-des-marchands-fauteuils-du-cercle-3",
+     "kind": "prop",
+     "decor": {
+      "id": "fauteuils-du-cercle"
+     },
+     "facing": "O",
+     "pos": {
+      "x": -6.002,
+      "y": -20.03
+     }
+    },
+    {
+     "id": "guilde-des-marchands-portrait-au-mur-5",
+     "kind": "prop",
+     "decor": {
+      "id": "portrait-au-mur"
+     },
+     "facing": "E",
+     "pos": {
+      "x": -7.211,
+      "y": -23.829
+     }
+    },
+    {
+     "id": "guilde-des-marchands-portrait-au-mur-6",
+     "kind": "prop",
+     "decor": {
+      "id": "portrait-au-mur"
+     },
+     "facing": "N",
+     "pos": {
+      "x": -6.81,
+      "y": -22.495
+     }
+    },
+    {
+     "id": "guilde-des-marchands-portrait-au-mur-7",
+     "kind": "prop",
+     "decor": {
+      "id": "portrait-au-mur"
+     },
+     "facing": "E",
+     "z": 1,
+     "pos": {
+      "x": -7.211,
+      "y": -24.444
+     }
+    },
+    {
+     "id": "guilde-des-marchands-portrait-au-mur-8",
+     "kind": "prop",
+     "decor": {
+      "id": "portrait-au-mur"
+     },
+     "facing": "E",
+     "z": 1,
+     "pos": {
+      "x": -7.211,
+      "y": -23.008
+     }
+    },
+    {
+     "id": "guilde-des-marchands-ecus-des-quatre-maisons-2",
+     "kind": "prop",
+     "decor": {
+      "id": "ecus-des-quatre-maisons"
+     },
+     "facing": "O",
+     "z": 1,
+     "pos": {
+      "x": -7.521,
+      "y": -20.579
+     }
+    },
+    {
+     "id": "guilde-des-marchands-carte-au-mur-1",
+     "kind": "prop",
+     "decor": {
+      "id": "carte-au-mur"
+     },
+     "facing": "E",
+     "z": 1,
+     "pos": {
+      "x": -10.804,
+      "y": -21.47
+     },
+     "biaisDeg": 0.09
+    },
+    {
+     "id": "guilde-des-marchands-casiers-a-lettres-3",
+     "kind": "prop",
+     "decor": {
+      "id": "casiers-a-lettres"
+     },
+     "facing": "S",
+     "z": 1,
+     "pos": {
+      "x": -8.32,
+      "y": -22.105
+     }
+    },
+    {
+     "id": "guilde-des-marchands-etagere-aux-fromages-1",
+     "kind": "prop",
+     "decor": {
+      "id": "etagere-aux-fromages"
+     },
+     "facing": "E",
+     "z": 1,
+     "pos": {
+      "x": -10.622,
+      "y": -22.9
+     }
+    },
+    {
+     "id": "guilde-des-marchands-coffre-2",
+     "kind": "prop",
+     "decor": {
+      "id": "coffre"
+     },
+     "facing": "S",
+     "z": 1,
+     "pos": {
+      "x": -8.521,
+      "y": -25.398
+     }
+    },
+    {
+     "id": "guilde-des-marchands-portrait-au-mur-9",
+     "kind": "prop",
+     "decor": {
+      "id": "portrait-au-mur"
+     },
+     "facing": "O",
+     "z": 1,
+     "pos": {
+      "x": -7.621,
+      "y": -24.426
+     }
+    },
+    {
+     "id": "guilde-des-marchands-brasero-1",
+     "kind": "prop",
+     "decor": {
+      "id": "brasero"
+     },
+     "facing": "S",
+     "z": 1,
+     "pos": {
+      "x": -9.624,
+      "y": -23.569
+     }
+    },
+    {
+     "id": "guilde-des-marchands-buffet-a-la-carafe-3",
+     "kind": "prop",
+     "decor": {
+      "id": "buffet-a-la-carafe"
+     },
+     "facing": "N",
+     "z": 1,
+     "pos": {
+      "x": -5.315,
+      "y": -17.928
+     },
+     "biaisDeg": 10.98
+    },
+    {
+     "id": "guilde-des-marchands-etagere-a-tissus-1",
+     "kind": "prop",
+     "decor": {
+      "id": "etagere-a-tissus"
+     },
+     "facing": "E",
+     "z": 1,
+     "pos": {
+      "x": -7.186,
+      "y": -20.079
+     }
+    },
+    {
+     "id": "guilde-des-marchands-cote-des-cours-3",
+     "kind": "prop",
+     "decor": {
+      "id": "cote-des-cours"
+     },
+     "facing": "N",
+     "z": 1,
+     "pos": {
+      "x": -6.67,
+      "y": -17.941
+     },
+     "biaisDeg": 10.98
+    },
+    {
+     "id": "guilde-des-marchands-balance-aux-echantillons-1",
+     "kind": "prop",
+     "decor": {
+      "id": "balance-aux-echantillons"
+     },
+     "facing": "O",
+     "z": 1,
+     "pos": {
+      "x": -5.102,
+      "y": -19.53
+     }
+    },
+    {
+     "id": "guilde-des-marchands-carte-au-mur-2",
+     "kind": "prop",
+     "decor": {
+      "id": "carte-au-mur"
+     },
+     "facing": "S",
+     "z": 1,
+     "pos": {
+      "x": -13.832,
+      "y": -21.855
+     },
+     "biaisDeg": -7.25
+    },
+    {
+     "id": "guilde-des-marchands-etagere-4",
+     "kind": "prop",
+     "decor": {
+      "id": "etagere"
+     },
+     "facing": "E",
+     "z": 1,
+     "pos": {
+      "x": -14.593,
+      "y": -19.194
+     },
+     "biaisDeg": -19.44
+    },
+    {
+     "id": "guilde-des-marchands-portrait-au-mur-10",
+     "kind": "prop",
+     "decor": {
+      "id": "portrait-au-mur"
+     },
+     "facing": "N",
+     "z": 1,
+     "pos": {
+      "x": -13.228,
+      "y": -16.75
+     },
+     "biaisDeg": 42.29
+    },
+    {
+     "id": "guilde-des-marchands-grande-tablee-1",
+     "kind": "prop",
+     "decor": {
+      "id": "grande-tablee"
+     },
+     "facing": "O",
+     "z": 1,
+     "pos": {
+      "x": -12.918,
+      "y": -20.021
+     }
+    },
+    {
+     "id": "guilde-des-marchands-balance-aux-echantillons-2",
+     "kind": "prop",
+     "decor": {
+      "id": "balance-aux-echantillons"
+     },
+     "facing": "O",
+     "z": 1,
+     "pos": {
+      "x": -13.968,
+      "y": -19.671
+     }
+    },
+    {
+     "id": "guilde-des-marchands-casiers-a-lettres-4",
+     "kind": "prop",
+     "decor": {
+      "id": "casiers-a-lettres"
+     },
+     "facing": "E",
+     "z": 1,
+     "pos": {
+      "x": -16.349,
+      "y": -24.308
+     }
+    },
+    {
+     "id": "guilde-des-marchands-casiers-a-lettres-5",
+     "kind": "prop",
+     "decor": {
+      "id": "casiers-a-lettres"
+     },
+     "facing": "S",
+     "z": 1,
+     "pos": {
+      "x": -13.838,
+      "y": -25.449
+     },
+     "biaisDeg": -0.09
+    },
+    {
+     "id": "guilde-des-marchands-casiers-a-lettres-6",
+     "kind": "prop",
+     "decor": {
+      "id": "casiers-a-lettres"
+     },
+     "facing": "N",
+     "z": 1,
+     "pos": {
+      "x": -13.372,
+      "y": -22.167
+     },
+     "biaisDeg": -7.25
+    },
+    {
+     "id": "guilde-des-marchands-etagere-5",
+     "kind": "prop",
+     "decor": {
+      "id": "etagere"
+     },
+     "facing": "E",
+     "z": 1,
+     "pos": {
+      "x": -15.728,
+      "y": -22.099
+     },
+     "biaisDeg": -36.2
+    },
+    {
+     "id": "guilde-des-marchands-etagere-6",
+     "kind": "prop",
+     "decor": {
+      "id": "etagere"
+     },
+     "facing": "O",
+     "z": 1,
+     "pos": {
+      "x": -11.101,
+      "y": -24.63
+     }
+    },
+    {
+     "id": "guilde-des-marchands-etagere-7",
+     "kind": "prop",
+     "decor": {
+      "id": "etagere"
+     },
+     "facing": "S",
+     "z": 1,
+     "pos": {
+      "x": -12.735,
+      "y": -25.465
+     },
+     "biaisDeg": -0.09
+    },
+    {
+     "id": "guilde-des-marchands-coffre-des-taxes-1",
+     "kind": "prop",
+     "decor": {
+      "id": "coffre-des-taxes"
+     },
+     "facing": "N",
+     "z": 1,
+     "pos": {
+      "x": -12.488,
+      "y": -22.555
+     },
+     "biaisDeg": -7.25
+    },
+    {
+     "id": "guilde-des-marchands-coffre-3",
+     "kind": "prop",
+     "decor": {
+      "id": "coffre"
+     },
+     "facing": "S",
+     "z": 1,
+     "pos": {
+      "x": -14.94,
+      "y": -25.392
+     },
+     "biaisDeg": -0.09
+    },
+    {
+     "id": "guilde-des-marchands-coffre-4",
+     "kind": "prop",
+     "decor": {
+      "id": "coffre"
+     },
+     "facing": "E",
+     "z": 1,
+     "pos": {
+      "x": -16.294,
+      "y": -23.184
+     }
+    },
+    {
+     "id": "guilde-des-marchands-pupitre-de-copiste-3",
+     "kind": "prop",
+     "decor": {
+      "id": "pupitre-de-copiste"
+     },
+     "facing": "S",
+     "z": 1,
+     "pos": {
+      "x": -13.81,
+      "y": -23.879
+     }
+    },
+    {
+     "id": "guilde-des-marchands-applique-murale-1",
+     "kind": "prop",
+     "decor": {
+      "id": "applique-murale"
+     },
+     "facing": "N",
+     "pos": {
+      "x": -8.42,
+      "y": -24.335
+     }
+    },
+    {
+     "id": "guilde-des-marchands-applique-murale-2",
+     "kind": "prop",
+     "decor": {
+      "id": "applique-murale"
+     },
+     "facing": "E",
+     "pos": {
+      "x": -7.081,
+      "y": -23.829
+     }
+    }
+   ],
+   "batiments": [
+    {
+     "id": "la-guilde-des-marchands",
+     "emprises": [
+      "lieu-44",
+      "maison-de-la-guilde-ouest",
+      "maison-de-la-guilde-chancellerie",
+      "maison-de-la-guilde-liaison",
+      "maison-de-la-guilde-salle"
+     ],
+     "cloison": {
+      "matiere": "platre",
+      "epaisseurM": 0.3
+     },
+     "pieces": [
+      {
+       "id": "vestibule",
+       "label": "Vestibule du cercle",
+       "niveau": 0,
+       "contour": [
+        {
+         "x": 1028.12,
+         "z": 829.18
+        },
+        {
+         "x": 1035.168,
+         "z": 827.266
+        },
+        {
+         "x": 1035.168,
+         "z": 823.8
+        },
+        {
+         "x": 1028.129,
+         "z": 823.8
+        }
+       ]
+      },
+      {
+       "id": "salon",
+       "label": "Salon du cercle des marchands",
+       "niveau": 0,
+       "contour": [
+        {
+         "x": 1035.168,
+         "z": 815
+        },
+        {
+         "x": 1028.137,
+         "z": 815
+        },
+        {
+         "x": 1028.137,
+         "z": 818.418
+        },
+        {
+         "x": 1028.129,
+         "z": 823.8
+        },
+        {
+         "x": 1035.168,
+         "z": 823.8
+        }
+       ]
+      },
+      {
+       "id": "entree-en-travaux",
+       "label": "Entrée en travaux",
+       "niveau": 0,
+       "contour": [
+        {
+         "x": 1035.168,
+         "z": 811.504
+        },
+        {
+         "x": 1028.137,
+         "z": 811.504
+        },
+        {
+         "x": 1028.137,
+         "z": 815
+        },
+        {
+         "x": 1035.168,
+         "z": 815
+        }
+       ]
+      },
+      {
+       "id": "salle-a-manger",
+       "label": "Salle à manger du cercle",
+       "niveau": 0,
+       "contour": [
+        {
+         "x": 1018.469,
+         "z": 819.648
+        },
+        {
+         "x": 1028.137,
+         "z": 818.418
+        },
+        {
+         "x": 1028.12,
+         "z": 829.18
+        },
+        {
+         "x": 1023.566,
+         "z": 830.371
+        },
+        {
+         "x": 1021.633,
+         "z": 828.613
+        }
+       ]
+      },
+      {
+       "id": "chancellerie",
+       "label": "Chancellerie",
+       "niveau": 0,
+       "contour": [
+        {
+         "x": 1016.711,
+         "z": 811.521
+        },
+        {
+         "x": 1028.137,
+         "z": 811.504
+        },
+        {
+         "x": 1028.137,
+         "z": 818.418
+        },
+        {
+         "x": 1018.469,
+         "z": 819.648
+        },
+        {
+         "x": 1016.711,
+         "z": 817.246
+        }
+       ]
+      },
+      {
+       "id": "fumoir",
+       "label": "Fumoir et salle de jeu",
+       "niveau": 0,
+       "contour": [
+        {
+         "x": 1035.168,
+         "z": 818.42
+        },
+        {
+         "x": 1038.4,
+         "z": 818.42
+        },
+        {
+         "x": 1038.4,
+         "z": 820.762
+        },
+        {
+         "x": 1044.133,
+         "z": 820.762
+        },
+        {
+         "x": 1045.1,
+         "z": 822.69
+        },
+        {
+         "x": 1045.104,
+         "z": 826.382
+        },
+        {
+         "x": 1043.02,
+         "z": 828.789
+        },
+        {
+         "x": 1035.168,
+         "z": 827.266
+        }
+       ]
+      },
+      {
+       "id": "escalier-0",
+       "label": "Escalier des salles de réunion",
+       "niveau": 0,
+       "contour": [
+        {
+         "x": 1035.168,
+         "z": 812.266
+        },
+        {
+         "x": 1038.4,
+         "z": 812.3
+        },
+        {
+         "x": 1038.4,
+         "z": 818.42
+        },
+        {
+         "x": 1035.168,
+         "z": 818.42
+        }
+       ]
+      },
+      {
+       "id": "palier",
+       "label": "Palier des salles de réunion",
+       "niveau": 1,
+       "contour": [
+        {
+         "x": 1035.168,
+         "z": 812.266
+        },
+        {
+         "x": 1038.4,
+         "z": 812.3
+        },
+        {
+         "x": 1038.4,
+         "z": 818.42
+        },
+        {
+         "x": 1035.168,
+         "z": 818.42
+        }
+       ]
+      },
+      {
+       "id": "salle-du-conseil",
+       "label": "Salle du conseil",
+       "niveau": 1,
+       "contour": [
+        {
+         "x": 1028.12,
+         "z": 829.18
+        },
+        {
+         "x": 1035.168,
+         "z": 827.266
+        },
+        {
+         "x": 1035.168,
+         "z": 818.42
+        },
+        {
+         "x": 1028.137,
+         "z": 818.42
+        }
+       ]
+      },
+      {
+       "id": "bureau-du-maitre-de-guilde",
+       "label": "Bureau du Maître de Guilde",
+       "niveau": 1,
+       "contour": [
+        {
+         "x": 1035.168,
+         "z": 811.504
+        },
+        {
+         "x": 1028.137,
+         "z": 811.504
+        },
+        {
+         "x": 1028.137,
+         "z": 818.42
+        },
+        {
+         "x": 1035.168,
+         "z": 818.42
+        }
+       ]
+      },
+      {
+       "id": "salle-des-quatre-maisons",
+       "label": "Salle des quatre maisons",
+       "niveau": 1,
+       "contour": [
+        {
+         "x": 1035.168,
+         "z": 818.42
+        },
+        {
+         "x": 1038.4,
+         "z": 818.42
+        },
+        {
+         "x": 1038.4,
+         "z": 820.762
+        },
+        {
+         "x": 1044.133,
+         "z": 820.762
+        },
+        {
+         "x": 1045.1,
+         "z": 822.69
+        },
+        {
+         "x": 1045.104,
+         "z": 826.382
+        },
+        {
+         "x": 1043.02,
+         "z": 828.789
+        },
+        {
+         "x": 1035.168,
+         "z": 827.266
+        }
+       ]
+      },
+      {
+       "id": "petite-salle",
+       "label": "Petite salle de réunion",
+       "niveau": 1,
+       "contour": [
+        {
+         "x": 1018.469,
+         "z": 819.648
+        },
+        {
+         "x": 1028.137,
+         "z": 818.418
+        },
+        {
+         "x": 1028.12,
+         "z": 829.18
+        },
+        {
+         "x": 1023.566,
+         "z": 830.371
+        },
+        {
+         "x": 1021.633,
+         "z": 828.613
+        }
+       ]
+      },
+      {
+       "id": "archives",
+       "label": "Archives et caisse de la Guilde",
+       "niveau": 1,
+       "contour": [
+        {
+         "x": 1016.711,
+         "z": 811.521
+        },
+        {
+         "x": 1028.137,
+         "z": 811.504
+        },
+        {
+         "x": 1028.137,
+         "z": 818.418
+        },
+        {
+         "x": 1018.469,
+         "z": 819.648
+        },
+        {
+         "x": 1016.711,
+         "z": 817.246
+        }
+       ]
+      }
+     ],
+     "passages": [
+      {
+       "type": "baie",
+       "id": "du-salon",
+       "niveau": 0,
+       "x": 1031.6,
+       "z": 823.8,
+       "largeurM": 1.5,
+       "hauteurM": 2.4,
+       "battant": "ferme"
+      },
+      {
+       "type": "baie",
+       "id": "des-travaux",
+       "niveau": 0,
+       "x": 1031.6,
+       "z": 815,
+       "largeurM": 1.1,
+       "hauteurM": 2.4,
+       "battant": "ferme"
+      },
+      {
+       "type": "baie",
+       "id": "de-la-salle-a-manger",
+       "niveau": 0,
+       "x": 1028.13,
+       "z": 820.4,
+       "largeurM": 1.4,
+       "hauteurM": 2.4,
+       "battant": "ouvert"
+      },
+      {
+       "type": "baie",
+       "id": "du-fumoir",
+       "niveau": 0,
+       "x": 1035.17,
+       "z": 821.6,
+       "largeurM": 1.3,
+       "hauteurM": 2.4,
+       "battant": "ouvert"
+      },
+      {
+       "type": "baie",
+       "id": "de-l-escalier",
+       "niveau": 0,
+       "x": 1035.17,
+       "z": 817.3,
+       "largeurM": 1.1,
+       "hauteurM": 2.4
+      },
+      {
+       "type": "baie",
+       "id": "de-la-chancellerie",
+       "niveau": 0,
+       "x": 1028.13,
+       "z": 816.6,
+       "largeurM": 1,
+       "hauteurM": 2.4,
+       "battant": "ouvert"
+      },
+      {
+       "type": "volee",
+       "id": "escalier-1-monte",
+       "niveau": 0,
+       "trajet": [
+        {
+         "x": 1037.65,
+         "z": 817.4
+        },
+        {
+         "x": 1037.65,
+         "z": 813.1
+        },
+        {
+         "x": 1036.4,
+         "z": 813.1
+        }
+       ],
+       "largeurM": 1.05
+      },
+      {
+       "type": "volee",
+       "id": "echelle-de-la-tourelle",
+       "niveau": 1,
+       "trajet": [
+        {
+         "x": 1041.79,
+         "z": 821.56
+        },
+        {
+         "x": 1038.79,
+         "z": 821.56
+        }
+       ],
+       "largeurM": 0.75,
+       "trappe": true
+      },
+      {
+       "type": "baie",
+       "id": "du-bureau",
+       "niveau": 1,
+       "x": 1035.17,
+       "z": 815.6,
+       "largeurM": 0.9,
+       "hauteurM": 2.4,
+       "battant": "ouvert"
+      },
+      {
+       "type": "baie",
+       "id": "des-quatre-maisons",
+       "niveau": 1,
+       "x": 1036,
+       "z": 818.42,
+       "largeurM": 1.1,
+       "hauteurM": 2.4
+      },
+      {
+       "type": "baie",
+       "id": "du-conseil",
+       "niveau": 1,
+       "x": 1031.6,
+       "z": 818.42,
+       "largeurM": 1.2,
+       "hauteurM": 2.4,
+       "battant": "ouvert"
+      },
+      {
+       "type": "baie",
+       "id": "de-la-petite-salle",
+       "niveau": 1,
+       "x": 1028.13,
+       "z": 826.2,
+       "largeurM": 1.2,
+       "hauteurM": 2.4,
+       "battant": "ouvert"
+      },
+      {
+       "type": "baie",
+       "id": "des-archives",
+       "niveau": 1,
+       "x": 1028.13,
+       "z": 815.2,
+       "largeurM": 1,
+       "hauteurM": 2.4,
+       "battant": "ferme"
+      }
+     ]
+    }
+   ]
   },
   {
    "id": "traverse-de-la-guilde",

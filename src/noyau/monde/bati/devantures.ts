@@ -10,6 +10,7 @@
 import type { Emprise, Scene } from '../scene';
 import type { AtelierDeBati, PointDeBati } from './atelier';
 import { couleur, F, G, lotDe, N, type Plan, W } from './lot';
+import { poserEchafaudage } from './echafaudage';
 import { poserPassageCouvert } from './passageCouvert';
 import { joinery, type Menuiserie, type Onglet } from './menuiserie';
 import { poserMascaron } from './mascaron';
@@ -285,6 +286,7 @@ export function devantures(atelier: AtelierDeBati): Devantures {
       else if (ajout.type === 'etai') appliques.etai(ajout);
       else if (ajout.type === 'cabane') appliques.cabane(ajout);
       else if (ajout.type === 'traverse') appliques.traverse(ajout);
+      else if (ajout.type === 'echafaudage') atelier.horsDuMur(() => poserEchafaudage(atelier, ajout));
       else if (ajout.type === 'passageCouvert') atelier.horsDuMur(() => poserPassageCouvert(atelier, detail, maison, ajout));
       else if (ajout.type === 'fenetre') {
         if (sansFenetres) continue;

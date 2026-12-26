@@ -6,7 +6,7 @@ import { GLTFLoader, type GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { clone } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import {
   carreDeLaDistanceAuSegment, entreeDe, estFormeDeTete, formesDeTeteSchema, horaireDeVilleActif, lireCoiffureEtPieces, lireLesHorairesDeVille,
-  pieceRacine, porteesDeCoiffureEtPieces, RAYON_DE_L_OEIL_M, type Catalogue, type CoiffureEtPieces, type EmploiEnArmes, type FormesDeTete, type HoraireDeVille,
+  pieceRacine, porteesDeCoiffureEtPieces, RAYON_DE_L_OEIL_M, type Assise, type Catalogue, type CoiffureEtPieces, type EmploiEnArmes, type FormesDeTete, type HoraireDeVille,
   type Palette, type Portee,
 } from '../../src/noyau/index';
 import { estObjet } from '../../src/lib/objet.mjs';
@@ -26,6 +26,8 @@ interface Habitant extends CoiffureEtPieces {
   palette?: Palette;
   formesDeTete?: FormesDeTete;
   largeurRelative?: number;
+  /** La taille de la tête, en part de celle d'un adulte de même hauteur : un enfant l'a plus grosse. */
+  teteRelative?: number;
   horaires: unknown;
   service?: string;
   emploi?: EmploiEnArmes;
@@ -71,8 +73,8 @@ interface Options {
 
 const ECART_PIETONS_M = 2 * RAYON_DE_L_OEIL_M;
 const RECHERCHE_PAR_IMAGE_MS = 2;
-/** Un point, la cote du plancher où l'on s'y tient s'il n'est pas de plain-pied avec la rue, et la hauteur de la selle si l'on y est à cheval. */
-type Lieu = Point & { solM?: number; selleM?: number };
+/** Un point, la cote du plancher où l'on s'y tient s'il n'est pas de plain-pied avec la rue, et l'assise si l'on s'y assied. */
+type Lieu = Point & { solM?: number; assise?: Assise };
 const distance = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.z - b.z);
 
 function preparerLesArrets({ libre, passe, arriveeLibre, seuils, stationnement }: Options) {
@@ -109,7 +111,7 @@ function preparerLesArrets({ libre, passe, arriveeLibre, seuils, stationnement }
         if (pose.poste) {
           if (!disponible(pose)) return undefined;
           const angle = pose.lacet * Math.PI / 180;
-          etapes.push({ x: pose.x, z: pose.z, solM: pose.solM, selleM: pose.selleM, cap: Math.atan2(Math.sin(angle), -Math.cos(angle)) });
+          etapes.push({ x: pose.x, z: pose.z, solM: pose.solM, assise: pose.assise, cap: Math.atan2(Math.sin(angle), -Math.cos(angle)) });
           continue;
         }
         const auSeuil = pose.adresse !== undefined && seuils.has(pose.adresse);
@@ -311,31 +313,42 @@ function habiller(corps: Object3D, modele: string, portees: readonly Portee[], c
   }
 }
 
-/** Le demi-angle (rad) de chaque articulation d'un cavalier, autour de x puis de z. */
-const EN_SELLE: Record<string, { x: number; z: number }> = {
-  thigh_L: { x: -0.52, z: -0.3 }, thigh_R: { x: -0.52, z: 0.3 },
-  knee_L: { x: 0.62, z: 0 }, knee_R: { x: 0.62, z: 0 },
-  shoulder_L: { x: -0.2, z: 0 }, shoulder_R: { x: -0.2, z: 0 },
+/** Le demi-angle (rad) de chaque articulation d'un corps assis, autour de x puis de z. */
+const ASSIS: Readonly<Record<Assise['sur'], Readonly<Record<string, { x: number; z: number }>>>> = {
+  selle: {
+    thigh_L: { x: -0.52, z: -0.3 }, thigh_R: { x: -0.52, z: 0.3 },
+    knee_L: { x: 0.62, z: 0 }, knee_R: { x: 0.62, z: 0 },
+    shoulder_L: { x: -0.2, z: 0 }, shoulder_R: { x: -0.2, z: 0 },
+  },
+  siege: {
+    thigh_L: { x: -0.76, z: -0.07 }, thigh_R: { x: -0.76, z: 0.07 },
+    knee_L: { x: 0.74, z: 0 }, knee_R: { x: 0.74, z: 0 },
+    shoulder_L: { x: -0.26, z: 0 }, shoulder_R: { x: -0.26, z: 0 },
+  },
 };
-/** Ce que le bassin (m) garde d'épaisseur entre la selle et la hanche. */
+/** Ce que le bassin (m) garde d'épaisseur entre le siège et la hanche. */
 const ASSIETTE_M = 0.1;
 
-function monter(repos: AnimationClip) {
-  return new AnimationClip('en-selle', repos.duration, repos.tracks.map((piste) => {
-    const articulation = piste.name.endsWith('.quaternion') ? EN_SELLE[piste.name.split('.')[0]] : undefined;
+function asseoir(repos: AnimationClip, sur: Assise['sur']) {
+  return new AnimationClip('assis-' + sur, repos.duration, repos.tracks.map((piste) => {
+    const articulation = piste.name.endsWith('.quaternion') ? ASSIS[sur][piste.name.split('.')[0]] : undefined;
     return articulation ? new QuaternionKeyframeTrack(piste.name, [0], new Quaternion()
       .setFromEuler(new Euler(2 * articulation.x, 0, 2 * articulation.z, 'ZXY')).toArray()) : piste;
   }));
 }
 
 function incarner(modele: Modele, glb: GLTF, phase: number, fiche: Habitant, portees: readonly Portee[], cat: Catalogue) {
-  const { hauteur = modele.hauteur, largeurRelative = 1, palette, formesDeTete } = fiche;
+  const { hauteur = modele.hauteur, largeurRelative = 1, teteRelative = 1, palette, formesDeTete } = fiche;
   const clipMarche = AnimationClip.findByName(glb.animations, 'marche');
   const clipRepos = AnimationClip.findByName(glb.animations, 'repos');
   if (!clipMarche || !clipRepos) throw new Error('Animations absentes pour ' + modele.id);
   const corps = clone(glb.scene);
   habiller(corps, modele.id + ' pour ' + fiche.id, portees, cat);
-  const echelle = hauteur / modele.hauteur;
+  const tete = corps.getObjectByName('head');
+  if (!tete) throw new Error('Tête absente du GLB de ' + modele.id);
+  tete.updateWorldMatrix(true, false);
+  const echelle = hauteur / (modele.hauteur + (teteRelative - 1) * (modele.hauteur - tete.matrixWorld.elements[13]));
+  tete.scale.setScalar(teteRelative);
   corps.scale.set(echelle * largeurRelative, echelle, echelle * largeurRelative);
   const absentes = new Set(Object.keys(formesDeTete ?? {}));
   const couleurs = palette ? couleursDuCorps(palette, [clipMarche, clipRepos].some((clip) =>
@@ -362,16 +375,16 @@ function incarner(modele: Modele, glb: GLTF, phase: number, fiche: Habitant, por
   const repos = mouvement.clipAction(clipRepos);
   repos.play();
   repos.time = phase % repos.getClip().duration;
-  const selle = mouvement.clipAction(monter(clipRepos));
+  const assis = { selle: mouvement.clipAction(asseoir(clipRepos, 'selle')), siege: mouvement.clipAction(asseoir(clipRepos, 'siege')) };
   const hanche = corps.getObjectByName('thigh_L');
   if (!hanche) throw new Error('Hanche absente du GLB de ' + modele.id);
   let action = repos;
   return {
     corps,
-    /** Ce que le corps monte (m) pour s'asseoir à `selleM`. */
-    monteeM: (selleM: number) => selleM + (ASSIETTE_M - hanche.position.y) * echelle,
-    jouer(dt: number, pas: number, enSelle: boolean) {
-      const suivante = enSelle ? selle : pas > 0 ? marche : repos;
+    /** Ce que le corps monte (m) pour s'asseoir à `hautM`. */
+    monteeM: (hautM: number) => hautM + (ASSIETTE_M - hanche.position.y) * echelle,
+    jouer(dt: number, pas: number, assise?: Assise) {
+      const suivante = assise ? assis[assise.sur] : pas > 0 ? marche : repos;
       if (suivante !== action) {
         action.fadeOut(0.18);
         action = suivante.reset().fadeIn(0.18).play();
@@ -446,8 +459,9 @@ export async function installerLesHabitants(racine: HTMLElement, camera: Perspec
         || typeof couleur !== 'string' || !/^#[0-9a-f]{6}$/i.test(couleur)))) {
       throw new Error('Palette invalide pour ' + fiche.id);
     }
-    if (fiche.largeurRelative !== undefined && (!Number.isFinite(fiche.largeurRelative) || fiche.largeurRelative <= 0)) {
-      throw new Error('Largeur relative invalide pour ' + fiche.id);
+    for (const part of ['largeurRelative', 'teteRelative'] as const) {
+      const valeur = fiche[part];
+      if (valeur !== undefined && (!Number.isFinite(valeur) || valeur <= 0)) throw new Error(part + ' invalide pour ' + fiche.id);
     }
     const modele = modeles.get(fiche.modele);
     if (!modele) throw new Error('Modèle inconnu pour ' + fiche.id);
@@ -482,7 +496,7 @@ export async function installerLesHabitants(racine: HTMLElement, camera: Perspec
     return voisins.some((autre) => autre !== v && autre.place && distance(autre.position, p) < 0.74);
   }
   function posteLibre(v: Voisin, p: Lieu, oeil: Point) {
-    return (p.solM !== undefined || p.selleM !== undefined || libre(p.x, p.z)) && distance(p, oeil) >= ECART_PIETONS_M && !occupeParUnAutre(v, p);
+    return (p.solM !== undefined || p.assise !== undefined || libre(p.x, p.z)) && distance(p, oeil) >= ECART_PIETONS_M && !occupeParUnAutre(v, p);
   }
   function placer(v: Voisin, arret: number) {
     v.arret = arret;
@@ -752,7 +766,7 @@ export async function installerLesHabitants(racine: HTMLElement, camera: Perspec
       modifier = true;
       corps.rotation.y = v.orientation;
       corps.position.set(position.x - origine.x, solSous(position) + altitude(position.x, position.z)
-        + (position.selleM === undefined ? 0 : v.acteur.monteeM(position.selleM)), position.z - origine.z);
+        + (position.assise ? v.acteur.monteeM(position.assise.hautM) : 0), position.z - origine.z);
       if (aPortee && etapes.length) {
         const hauteurBusteM = (fiche.hauteur ?? v.modele.hauteur) * 0.77;
         buste.copy(corps.position);
@@ -764,7 +778,7 @@ export async function installerLesHabitants(racine: HTMLElement, camera: Perspec
           rayon = actuel;
         }
       }
-      v.acteur.jouer(dt, pas, position.selleM !== undefined);
+      v.acteur.jouer(dt, pas, position.assise);
     }
     avancerUneRecherche();
     proposer(candidat);
