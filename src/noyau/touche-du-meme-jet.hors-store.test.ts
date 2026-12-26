@@ -132,7 +132,7 @@ describe('les autres touches du même jet', () => {
       const [frappeur, garde, pretre] = [coiffe('frappeur', 4, null, QUATRE), coiffe('garde', 5, null, QUATRE), coiffe('pretre', 9, casque, QUATRE)];
       frappeur.kind = 'ennemi';
       frappeur.characteristics['capacite-de-combat'] = 60;
-      garde.activeEffects = [{ label: 'Martyr', bonus: 0, duration: { scale: 'rounds', left: 4 }, martyrGuard: 'pretre' }] as never;
+      garde.activeEffects = [{ label: 'Martyr', bonus: 0, duration: { scale: 'rounds', left: 4 }, martyrGuard: { pretre: 'pretre', ajoutAuBE: { bonusOf: 'endurance' } } }] as never;
       monter(frappeur, garde, pretre);
       frapper(banc, frappeur, garde, [20, 99], { ...MELEE });
       draineCascade(banc.getState);

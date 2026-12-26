@@ -11,6 +11,7 @@ import {
   ALLER_RETOUR,
   type EcritureJouee,
   auditerLEditabilite,
+  champsEcritsDans,
   cheminsCreditesJoues,
   documentDeclarations,
   orphanFields,
@@ -117,17 +118,12 @@ describe('#841 — chaque champ du document de scène a un chemin d’écriture 
     // vivant y était donc rapporté « écrivains : AUCUN » — un faux négatif qui invite à supprimer du
     // code vivant. `buildScene` (`src/noyau/mapSpec.ts`, `const namedZones: SceneEffectZone[] = […].map(…)`)
     // est la sonde : l'annotation de la collection porte le type, la garde doit la lire.
-    const rows = auditReel();
-    const zone = (field: string) => rows.find((r) => r.id === `SceneEffectZone.${field}`);
-    for (const field of ['tiles', 'area', 'id', 'label', 'z']) {
-      expect(zone(field)?.pipeline, `SceneEffectZone.${field} sans écrivain de pipeline`).toContain(
-        'src/noyau/mapSpec.ts'
-      );
-    }
+    const ecrits = champsEcritsDans(ROOT, perimetre(), RACINES.scene, 'src/noyau/mapSpec.ts');
+    for (const field of ['tiles', 'area', 'id', 'label', 'z']) expect(ecrits, `SceneEffectZone.${field} sans écrivain de pipeline`).toContain(`SceneEffectZone.${field}`);
     // Le littéral IMBRIQUÉ dans ce même retour de callback est crédité aussi — mais seulement sur le
     // membre d'union réellement écrit (`kind: 'rect'`), jamais sur `disc`.
-    expect(zone('area.w')?.pipeline).toContain('src/noyau/mapSpec.ts');
-    expect(zone('area.radius')?.pipeline).not.toContain('src/noyau/mapSpec.ts');
+    expect(ecrits).toContain('SceneEffectZone.area.w');
+    expect(ecrits).not.toContain('SceneEffectZone.area.radius');
   });
 
   it('crédite ce que l’éditeur Godot écrit en jouant `editer` — sonde réelle : le Test de traversée d’une zone d’effet', { timeout: 120_000 }, () => {

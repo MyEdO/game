@@ -6749,7 +6749,8 @@
                   "woundsDealt": true
                 },
                 "ignoreTB": true,
-                "ignoreAP": true
+                "ignoreAP": true,
+                "degats": true
               }
             ]
           }
@@ -9839,7 +9840,8 @@
                     }
                   },
                   "ignoreTB": true,
-                  "ignoreAP": true
+                  "ignoreAP": true,
+                  "degats": true
                 }
               ]
             }
@@ -9876,7 +9878,8 @@
                     }
                   },
                   "ignoreTB": true,
-                  "ignoreAP": true
+                  "ignoreAP": true,
+                  "degats": true
                 }
               ]
             }
@@ -11728,6 +11731,36 @@
     "horsDeLaCreation": true
   },
   {
+    "id": "runes-des-cadai",
+    "type": "traits",
+    "label": "Runes des Cadai",
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "40",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "runes-of-the-cadai",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 3,
+          "sum": "634217e730cb4226"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 84,
+      "note": "HEPG 40 l.5-15"
+    },
+    "grantsManeuvers": [
+      {
+        "id": "runes-des-cadai"
+      }
+    ],
+    "horsDeLaCreation": true
+  },
+  {
     "id": "voie-du-givre",
     "type": "traits",
     "label": "Voie du Givre",
@@ -12595,6 +12628,191 @@
     "rendu": null
   },
   {
+    "id": "chant-des-profondeurs",
+    "type": "traits",
+    "label": "Chant des profondeurs",
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "46",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "duration-fellowship-bonus-rounds",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "d24845c06d195965"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 107,
+      "note": "HEPG 46 l.205"
+    },
+    "effects": [
+      {
+        "trigger": "onRoundStart",
+        "on": {
+          "near": "soi",
+          "radiusMeters": 20
+        },
+        "flow": {
+          "kind": "si",
+          "condition": {
+            "kind": "not",
+            "of": {
+              "kind": "has",
+              "who": "target",
+              "what": "effet",
+              "effet": "sourd-au-chant"
+            }
+          },
+          "alors": {
+            "kind": "test",
+            "test": {
+              "skill": {
+                "id": "calme"
+              },
+              "difficulty": "complexe",
+              "menace": "magie",
+              "label": "Chant des profondeurs"
+            },
+            "reussite": {
+              "kind": "sequence",
+              "etapes": []
+            },
+            "echec": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "effetDurable",
+                    "effet": "envoute",
+                    "durationRounds": 1,
+                    "passive": [
+                      {
+                        "op": "sansDefense"
+                      }
+                    ]
+                  },
+                  {
+                    "op": "loseTurn"
+                  },
+                  {
+                    "op": "push",
+                    "meters": {
+                      "surLaCible": {
+                        "mouvement": true
+                      }
+                    },
+                    "direction": "lanceur"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    ],
+    "rendu": null
+  },
+  {
+    "id": "simple-chanteuse",
+    "type": "traits",
+    "label": "Simple chanteuse",
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "46",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "duration-fellowship-bonus-rounds",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "d24845c06d195965"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 107,
+      "note": "HEPG 46 l.205"
+    },
+    "effects": [
+      {
+        "trigger": "onTurnStart",
+        "on": "soi",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "loseTurn"
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "rendu": null
+  },
+  {
+    "id": "chanteuse-guidee",
+    "type": "traits",
+    "label": "Chanteuse guidée",
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "46",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "duration-fellowship-bonus-rounds",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "a74aeac8bfeec1d3"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 107,
+      "note": "HEPG 46 l.209"
+    },
+    "passive": [
+      {
+        "op": "moveMod",
+        "mod": -2
+      }
+    ],
+    "effects": [
+      {
+        "trigger": "onTurnStart",
+        "on": "soi",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "loseTurn",
+                "what": "action"
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "rendu": null
+  },
+  {
     "id": "condamnation",
     "type": "traits",
     "label": "Condamnation",
@@ -12634,5 +12852,163 @@
         "id": "priere"
       }
     }
+  },
+  {
+    "id": "morsure-du-crane-pourpre",
+    "type": "traits",
+    "label": "Morsure du crâne-pourpre",
+    "source": {
+      "book": "tribes-and-tribulations",
+      "page": 99,
+      "note": "TT 11 l.288-294"
+    },
+    "descRef": {
+      "book": "tribes-and-tribulations",
+      "ch": "11",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "purple-skullback-spider",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 4,
+          "sum": "2dbe337c95c2ad93"
+        }
+      ]
+    },
+    "effects": [
+      {
+        "trigger": "onHit",
+        "on": "victime",
+        "flow": {
+          "kind": "si",
+          "condition": {
+            "kind": "woundsDealt",
+            "op": ">",
+            "value": 0
+          },
+          "alors": {
+            "kind": "si",
+            "condition": {
+              "kind": "all",
+              "of": [
+                {
+                  "kind": "has",
+                  "who": "target",
+                  "what": "group",
+                  "ref": {
+                    "id": "gobelins-des-forets"
+                  }
+                },
+                {
+                  "kind": "has",
+                  "who": "target",
+                  "what": "skill",
+                  "ref": {
+                    "id": "focalisation"
+                  }
+                }
+              ]
+            },
+            "alors": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "effetDurable",
+                    "effet": "morsure-du-crane-pourpre",
+                    "durationHours": {
+                      "dice": {
+                        "n": 2,
+                        "sides": 10
+                      }
+                    },
+                    "passive": [
+                      {
+                        "op": "skillMod",
+                        "skill": {
+                          "id": "focalisation"
+                        },
+                        "mod": 0,
+                        "plus": {
+                          "dice": {
+                            "n": 2,
+                            "sides": 10
+                          }
+                        }
+                      },
+                      {
+                        "op": "skillMod",
+                        "skill": {
+                          "id": "langue",
+                          "spec": "magick"
+                        },
+                        "mod": 0,
+                        "plus": {
+                          "dice": {
+                            "n": 2,
+                            "sides": 10
+                          }
+                        }
+                      },
+                      {
+                        "op": "relanceTenue",
+                        "jets": [
+                          "imparfaite"
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            "sinon": {
+              "kind": "si",
+              "condition": {
+                "kind": "not",
+                "of": {
+                  "kind": "has",
+                  "who": "target",
+                  "what": "immunity",
+                  "ref": {
+                    "id": "poison"
+                  }
+                }
+              },
+              "alors": {
+                "kind": "test",
+                "test": {
+                  "skill": {
+                    "id": "calme"
+                  },
+                  "difficulty": "accessible"
+                },
+                "reussite": {
+                  "kind": "sequence",
+                  "etapes": []
+                },
+                "echec": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "corruption",
+                        "amount": 1
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    ],
+    "maison": "Le chaman des Gobelins des Forêts est celui qui a la Focalisation. Le bonus de 2d10 se tire à part pour chacune des deux Compétences. Il lui suffit d’être blessé, Empoisonné ou non (TT 11 l.292). Lecture révisable.",
+    "rendu": null
   }
 ]

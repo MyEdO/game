@@ -2,7 +2,7 @@
 import { z } from 'zod';
 import { document } from '../grammaire/document';
 import {
-  baremeDeSurchargeSchema, brecheHorsBatailleSchema, carburantAuCombatSchema, ecrasementSchema, effetDuVentEnVolSchema, heuresParPiloteSchema, pointeDeVitesseSchema, remorquageSchema, reussiteDuPiloteSchema, tempeteEnVolSchema, testDuPiloteSchema, usageRepeteSchema, volRateSchema,
+  baremeDeSurchargeSchema, brecheHorsBatailleSchema, carburantAuCombatSchema, ecrasementSchema, effetDuVentEnVolSchema, hauteAltitudeSchema, heuresParPiloteSchema, pointeDeVitesseSchema, remorquageSchema, reussiteDuPiloteSchema, tempeteEnVolSchema, testDuPiloteSchema, usageRepeteSchema, volRateSchema,
 } from '../grammaire/deplacement';
 import { affinerAvecCatalogues } from '../grammaire/ref';
 import { riverWindDirId } from './river-navigation';
@@ -33,6 +33,7 @@ const doc = document(
     tenirLAir: testDuPiloteSchema,
     guet: testDuPiloteSchema,
     altitudeDeCroisiere: z.number().positive(),
+    hauteAltitude: hauteAltitudeSchema,
     tempete: tempeteEnVolSchema,
     brecheHorsBataille: brecheHorsBatailleSchema,
     carburantAuCombat: carburantAuCombatSchema,
@@ -52,6 +53,7 @@ const doc = document(
     tenirLAir: { label: 'Tenir l’air', hint: 'Le Test de qui reste en vol dans la tempête' },
     guet: { label: 'Guet du vent', hint: 'Le Test de Perception qui annonce la bascule du vent' },
     altitudeDeCroisiere: { label: 'Altitude de croisière (pieds)' },
+    hauteAltitude: { label: 'Haute altitude', hint: 'Ce que brûle, à toute propulsion, l’appareil dont le moteur chauffe le ballon' },
     tempete: { label: 'Tempête', hint: 'Ce que coûte un Test raté pour tenir l’air' },
     brecheHorsBataille: { label: 'Brèche hors bataille', hint: 'Ce que la cale perd, une seule fois, par une brèche ouverte hors bataille' },
     carburantAuCombat: { label: 'Carburant au combat', hint: 'Ce que brûle un Round où l’appareil esquive ou tient un vent de tempête' },

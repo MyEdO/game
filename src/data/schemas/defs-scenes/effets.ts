@@ -520,7 +520,8 @@ export const inflictTraumaSchema = nommerChamps(z.strictObject({
 /** Souffle de ZONE (Lot 3) centré sur une case : tous les combattants à `radius` cases (Chebyshev)
  *  — en combat par position, hors combat le groupe (à partyPos) — subissent les `ops` (vocabulaire
  *  unique `GameOp`, appliquées par `applyOps` cible par cible). Bombe, grenade, piège de zone…
- *  Dégâts BRUTS par défaut (`op:'wounds'` ignore BE+PA) ; mitiger = `{ignoreTB:false, ignoreAP:false}`. */
+ *  Dégâts BRUTS par défaut (`op:'wounds'` ignore BE+PA) ; mitiger = `{ignoreTB:false, ignoreAP:false}` ;
+ *  sans mitigation, `degats: true` les offre au Martyr. LDB 43 l.107 */
 export const zoneBlastSchema = nommerChamps(z.strictObject({
   type: z.literal('zoneBlast'),
   center: cell2Schema,

@@ -380,8 +380,8 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote, vi
     }
     // Un écran plein couvre la page : le menu de la partie se pose au coin bas-droit de sa scène, sous le journal s'il y est,
     // sauf à l'écran qui porte le sien (`ronds` vide). La page cale elle-même ses défilements dans `apres`.
-    const poser = (ecran: EcranMonte, apres?: () => void, ronds = coin): void => poserLEcran(vue, ecran, {
-      forcer: true, repartir: true, coin: ronds,
+    const poser = (ecran: EcranMonte, apres?: () => void, ronds = coin, garder = false): void => poserLEcran(vue, ecran, {
+      forcer: true, ...(garder ? {} : { repartir: true }), coin: ronds,
       apres: () => {
         const plein = vue.querySelector('.ecran-plein');
         if (plein) taille?.observe(plein);
@@ -390,7 +390,7 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote, vi
         suite?.();
       },
     });
-    const sansRonds = (ecran: EcranMonte, apres?: () => void): void => poser(ecran, apres, '');
+    const sansRonds = (ecran: EcranMonte, apres?: () => void, garder?: boolean): void => poser(ecran, apres, '', garder);
     if (v.type === 'panneau') {
       const tenue = negoce?.tenue ?? pageDuLieu?.tenue ?? {};
       if (!alEcranDuLieu(v, v.disposition ?? '') && !v.zones['fenetre.titre'].length) pageDuLieu = undefined;
@@ -431,7 +431,8 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote, vi
     fiche = zones && porteur ? { vue: v, porteur, pressee: fiche?.porteur === porteur ? fiche.pressee : '', ouverte: zones['fiche.objet'][0]?.id,
       presseeAuDossier: auDossier && fiche?.porteur === porteur ? fiche.presseeAuDossier : '' } : undefined;
     const etape = zones?.['creation.titre'].flatMap((l) => l.etapes ?? []).find((b) => b.presse)?.id;
-    parcours = zones && !fiche && etape ? { vue: v, etape, pressee: parcours?.etape === etape ? parcours.pressee : '' } : undefined;
+    const memeEtape = !!etape && parcours?.etape === etape;
+    parcours = zones && !fiche && etape ? { vue: v, etape, pressee: memeEtape ? parcours!.pressee : '' } : undefined;
     const lue = JSON.stringify(zones?.['compendium.fiche']?.[0] ?? null);
     const listee = (zones?.['compendium.liste'] ?? []).flatMap((c) => [c.id, ...c.valeurs.map((b) => b.id)]).join();
     const [relue, memeListe, ouvert] = [codex?.lue === lue, codex?.liste === listee, !!codex];
@@ -458,7 +459,7 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote, vi
           if (ouverte && ouverte !== fichee?.ouverte) vue.querySelector('.chose-ouverte')?.scrollIntoView({ block: 'nearest' });
         }
         tracerLaFrise(vue);
-      });
+      }, !!parcours && memeEtape);
     }
     if (v.type === 'repos') { vue.replaceChildren(); return; }
     if (v.type === 'accueil') return sansRonds(monterLeGabarit('accueil', v.zones, dessins, { dessus: message }));

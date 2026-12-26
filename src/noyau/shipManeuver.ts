@@ -26,9 +26,9 @@ import { refusPersonneNePeutTenter } from '../engine/skills';
 import { resolveShipManeuver, type ShipManeuverOutcome } from '../engine/shipNavigation';
 import { contenanceDuNavire, navalMoveMod, navalMoveMult, navalSkillTestDR, navalTestTypeDR, navalNavTestDR, hullNavalTraits } from '../engine/navalTraits';
 import { cargoOverload } from '../engine/seaVoyage';
-import { estUnAeronef, navigationAerienne } from '../engine/airNavigation';
+import { estUnAeronef, navigationAerienne, PIEDS_PAR_YARD } from '../engine/airNavigation';
 import type { DiceSpec } from '../engine/dice';
-import { drDuCritiqueAuTestDEquipage, drDuCritiqueDeNavire, exposedCrew, propulsionAvarieeDuNavire } from '../engine/shipCritical';
+import { drDuCritiqueAuTestDEquipage, drDuCritiqueDeNavire, exposedCrew, plafondEnVigueur, propulsionAvarieeDuNavire } from '../engine/shipCritical';
 import { crewRoleValue, crewRoleTestMods, capToSuccesMinime, crewTestSuccess, difficulteDuRole, jetDuRole } from '../engine/crewMorale';
 import { emettreLaFormation, placementPenalty, translaterFormation } from './monde/shipPostes';
 import { placeCombatant } from './monde/spawn';
@@ -287,20 +287,28 @@ export function mouvementEnVol(get: Parameters<typeof propulsionEnJeu>[0], coque
 export const distanceMaximaleEnVol = (get: Parameters<typeof propulsionEnJeu>[0], coque: Combatant): number =>
   mouvementEnVol(get, coque) * (propulsionEnJeu(get, coque).pointe ?? 1);
 
-/** Avancer de `distance` mètres est-il une pointe de vitesse de l'aéronef `coque` ? Une distance absente est celle d'un bateau. DPG 29 l.58 */
-const estUnePointe = (get: Parameters<typeof propulsionEnJeu>[0], coque: Combatant, distance: number | undefined): distance is number =>
-  distance !== undefined && distance > mouvementEnVol(get, coque);
+/** L'altitude où tout le Mouvement de l'aéronef en vol `coque` le mène, en pieds, vers le haut ou vers le bas : au plus son
+ *  plafond en vigueur, au moins celle d'où l'on ne s'écrase pas. DPG 28 l.19 ; EER 014 l.103, l.109 */
+export function altitudeDuMouvement(get: Parameters<typeof propulsionEnJeu>[0], coque: Combatant, sens: 'haut' | 'bas'): number {
+  const { catalogue: cat } = get();
+  const pieds = mouvementEnVol(get, coque) * PIEDS_PAR_YARD;
+  const altitude = coque.altitude ?? 0;
+  return sens === 'haut'
+    ? Math.max(altitude, Math.min(altitude + pieds, plafondEnVigueur(coque, cat)))
+    : Math.min(altitude, Math.max(altitude - pieds, navigationAerienne(cat).ecrasement.altitudeAuPlus + 1));
+}
 
-/** Le contexte du jet qui avance l'appareil `coque` de `distance` mètres. DPG 21 l.159 ; DPG 29 l.58 */
-export const contexteDeLaManoeuvre = (get: Parameters<typeof propulsionEnJeu>[0], coque: Combatant, distance: number | undefined): ContexteDEquipage =>
-  (estUnePointe(get, coque, distance) ? 'pointeDeVitesse' : 'equipage');
+/** Avancer `coque` de `distance` mètres demande-t-il un Test : toujours pour un bateau, dont la distance est absente ; pour un
+ *  aéronef, au-delà de son Mouvement, sa pointe de vitesse. MDG 13 l.49-75 ; DPG 28 l.19-21 ; DPG 21 l.31 ; DPG 29 l.58 */
+const testDeManoeuvreDu = (get: Parameters<typeof propulsionEnJeu>[0], coque: Combatant, distance: number | undefined): boolean =>
+  distance === undefined || distance > mouvementEnVol(get, coque);
 
 /** Ce que risque la pointe de vitesse que règle la fenêtre : la Difficulté de son Test, les mètres choisis, ceux de l'échec,
  *  les DR d'échec qui coûtent de l'altitude, et le dé des pieds perdus. DPG 29 l.58 */
 export interface PointeAnnoncee { difficulte: Difficulty; metres: number; auPlus: number; drDEchec: number; altitude: DiceSpec }
 
 /** L'avance que choisit le pilote de la manœuvre en attente, de 0 (vol stationnaire) à `distanceMaximaleEnVol`, d'une case
- *  à l'autre, et la pointe de vitesse qu'elle devient ; `null` hors de la manœuvre d'un aéronef. DPG 28 l.19 ; DPG 29 l.54, l.58 */
+ *  à l'autre, et la pointe de vitesse qu'elle devient, `null` sans Test (`testDeManoeuvreDu`) ; `null` hors de la manœuvre d'un aéronef. DPG 28 l.19 ; DPG 29 l.54, l.58 */
 export function fenetreDeManoeuvre(s: Jeu & Partial<CatalogueDeLaPartie>): { distance: QuantiteNommee; pointe: PointeAnnoncee | null } | null {
   const p = s.pendingShipManeuver;
   const coque = inBattleId(s.battle, p?.shipId);
@@ -309,38 +317,43 @@ export function fenetreDeManoeuvre(s: Jeu & Partial<CatalogueDeLaPartie>): { dis
   const get = () => ({ ...s, catalogue });
   const max = distanceMaximaleEnVol(get, coque);
   const { pointeDeVitesse, tempete } = navigationAerienne(catalogue);
-  const pointe = estUnePointe(get, coque, p.distance)
-    ? { difficulte: difficulteDuRole(!!p.participants.find((r) => r.essential)?.cumul), metres: p.distance, auPlus: mouvementEnVol(get, coque), drDEchec: pointeDeVitesse.drDEchec, altitude: tempete.altitudePerdue.dice } : null;
+  const pointe = testDeManoeuvreDu(get, coque, p.distance)
+    ? { difficulte: difficulteDuRole(!!p.participants[0]?.cumul), metres: p.distance, auPlus: mouvementEnVol(get, coque), drDEchec: pointeDeVitesse.drDEchec, altitude: tempete.altitudePerdue.dice } : null;
   return { pointe, distance: {
     geste: gesteDuReglage('manoeuvreDuNavire', 'distance'), libelle: libelleDuReglage('manoeuvreDuNavire', 'distance', catalogue), courante: p.distance,
     bornes: { min: 0, max, pas: Math.max(1, Math.min(sceneMetresPerTile(s.scene), max)) },
   } };
 }
 
-/** L'issue de la manœuvre `p` de `ship`, tous ses jets tombés : celle de son Test d'équipage (`maneuverCrewTotal`), ou, pour une pointe
- *  de vitesse, celle du Test de son pilote seul. MDG 14 l.13 ; DPG 29 l.58 */
-export function issueDeLaManoeuvre(get: Parameters<typeof propulsionEnJeu>[0], ship: Combatant, p: PendingShipManeuver): ManeuverResult {
+/** La manœuvre en attente se fait-elle sans Test (`testDeManoeuvreDu`) ? DPG 28 l.19-21 */
+export const manoeuvreSansTest = (s: Jeu & Partial<CatalogueDeLaPartie>): boolean => fenetreDeManoeuvre(s)?.pointe === null;
+
+/** L'issue de la manœuvre `p` de `ship`, tous ses jets tombés : celle du Test d'équipage d'un bateau (`maneuverCrewTotal`), celle du
+ *  Test du pilote d'un aéronef en pointe de vitesse ; `null` sans Test (`testDeManoeuvreDu`). MDG 14 l.13 ; DPG 28 l.19 ; DPG 29 l.58 */
+export function issueDeLaManoeuvre(get: Parameters<typeof propulsionEnJeu>[0], ship: Combatant, p: PendingShipManeuver): ManeuverResult | null {
+  if (!testDeManoeuvreDu(get, ship, p.distance)) return null;
   const { travelPlan, catalogue: cat } = get();
   const voie = voieEnVigueur(ship, travelPlan, cat);
   const retenue = propulsionEnJeu(get, ship).propulsion.id;
-  if (!estUnePointe(get, ship, p.distance)) return deriveManeuverFromCrew(ship, maneuverCrewTotal(p.participants, p.essentialRoleId, p.undercrew, p.extraDR), voie, cat, retenue);
-  const jet = p.participants.find((r) => r.essential)?.result ?? ECHEC_SANS_JET;
+  if (p.distance === undefined) return deriveManeuverFromCrew(ship, maneuverCrewTotal(p.participants, p.essentialRoleId, p.undercrew, p.extraDR), voie, cat, retenue);
+  const jet = p.participants[0]?.result ?? ECHEC_SANS_JET;
   return deriveManeuver(ship, { sl: jet.sl, success: estJete(jet) && verdictNaturel(jet) }, voie, cat, retenue);
 }
 
-/** Applique une manœuvre : la réussite vire de `turnSteps` crans (`virerLeNavire`), et le navire avance le long de son cap
- *  dans tous les cas (`avancerLeNavire`), un aéronef d'au plus `distance` mètres, sa manœuvre du Round faite
- *  (`appareilAManoeuvre`), les cases qu'il quitte survolées (`BattleState.survolees`). Une pointe de vitesse (`estUnePointe`) réussie avance de toute la `distance` ; ratée, elle avance
- *  comme une autre manœuvre, et de loin, coûte de l'altitude (`altitudePerdue`). MDG 13 l.49-75, l.651 ; MSRC 7 l.117 ; DPG 28 l.19 ; DPG 29 l.54, l.58 */
-export function applyShipManeuver(get: Get, set: Set, shipId: string, result: ManeuverResult, turnSteps: number, distance?: number): void {
+/** Applique une manœuvre d'issue `result`, `null` sans Test : la réussite vire de `turnSteps` crans (`virerLeNavire`), et le
+ *  navire avance le long de son cap (`avancerLeNavire`). Un aéronef avance de toute la `distance` choisie, sans Test comme à une
+ *  pointe de vitesse réussie ; ratée, elle avance d'un bateau, et de loin, coûte de l'altitude (`altitudePerdue`). Sa manœuvre
+ *  du Round est faite (`appareilAManoeuvre`), les cases qu'il quitte survolées (`BattleState.survolees`).
+ *  MDG 13 l.49-75, l.651 ; MSRC 7 l.117 ; DPG 28 l.19-21 ; DPG 29 l.54, l.58 */
+export function applyShipManeuver(get: Get, set: Set, shipId: string, result: ManeuverResult | null, turnSteps: number, distance?: number): void {
   const { travelPlan, catalogue: cat } = get();
   const ship = garanti(inBattleId(get().battle, shipId), shipId, 'applyShipManeuver');
-  const pointe = estUnePointe(get, ship, distance);
-  if (result.success) get().virerLeNavire(shipId, turnSteps);
-  const metres = pointe && result.success ? distance : Math.min(distance ?? Infinity, metresParPoint(voieEnVigueur(ship, travelPlan, cat), cat) * result.movement);
+  if (!result || result.success) get().virerLeNavire(shipId, turnSteps);
+  const progression = result ? metresParPoint(voieEnVigueur(ship, travelPlan, cat), cat) * result.movement : 0;
+  const metres = distance === undefined ? progression : !result || result.success ? distance : Math.min(distance, progression);
   const depart = structuredClone(inBattleId(get().battle, shipId)?.pos); // #2097
   const cases = get().avancerLeNavire(shipId, casesDansLaPortee(metres, sceneMetresPerTile(get().scene)));
-  if (pointe && !result.success && result.dr <= -navigationAerienne(cat).pointeDeVitesse.drDEchec)
+  if (distance !== undefined && result && !result.success && result.dr <= -navigationAerienne(cat).pointeDeVitesse.drDEchec)
     pousserPourLaCoque(get, set, shipId, {}, (commun, index) => altitudePerdue(get, ship, { ...commun, id: `altitude-perdue-pointe-${index}`, stake: stakeRef('combat', POINTE_DE_VITESSE, undefined, cat) }));
   if (estUnAeronef(ship.creatureId, cat)) {
     const { gx, gy } = DIR8_DELTA[capEnCombat(get(), shipId) ?? 'N'];
@@ -353,8 +366,9 @@ export function applyShipManeuver(get: Get, set: Set, shipId: string, result: Ma
   reparationTemporaireApresLaManoeuvre(get, set, ship);
 }
 
-/** Le Test de Manœuvre du navire `shipId` par son meilleur barreur (`bestHelmsman`), pour virer de `turnSteps` crans et avancer d'au plus `distance` mètres ; sans
- *  barreur, le refus est dit et la manœuvre échoue sans jet. MDG 13 l.115-119 ; LDB 09 l.30 */
+/** La manœuvre du navire `shipId` par son meilleur barreur (`bestHelmsman`), au Test qu'elle demande (`testDeManoeuvreDu`), pour
+ *  virer de `turnSteps` crans et, d'un aéronef, avancer de `distance` mètres ; sans barreur, le refus est dit, un bateau échoue sans
+ *  jet et un aéronef ne manœuvre pas. MDG 13 l.115-119 ; LDB 09 l.30 ; DPG 28 l.19-21 ; EER 014 l.7 */
 export function manoeuvrerParLeBarreur(get: Get, set: Set, shipId: string, turnSteps: number, distance?: number): void {
   const { battle, catalogue, travelPlan } = get();
   const ship = garanti(inBattleId(battle, shipId), shipId, 'manoeuvrerParLeBarreur');
@@ -363,10 +377,11 @@ export function manoeuvrerParLeBarreur(get: Get, set: Set, shipId: string, turnS
   const barreur = bestHelmsman(equipage, test.skill, catalogue);
   if (!barreur) {
     journaliser(get, set, [entreeDeRefus(refusPersonneNePeutTenter(test))], 'deplacement', { actorId: shipId });
-    applyShipManeuver(get, set, shipId, maneuverSansJet(ship, voieEnVigueur(ship, travelPlan, catalogue), catalogue, propulsionEnJeu(get, ship).propulsion.id), turnSteps, distance);
+    if (distance === undefined) applyShipManeuver(get, set, shipId, maneuverSansJet(ship, voieEnVigueur(ship, travelPlan, catalogue), catalogue, propulsionEnJeu(get, ship).propulsion.id), turnSteps);
     return;
   }
-  const pointe = estUnePointe(get, ship, distance);
+  if (!testDeManoeuvreDu(get, ship, distance)) return applyShipManeuver(get, set, shipId, null, turnSteps, distance);
+  const pointe = distance !== undefined;
   const modificateurDR = drDuCritiqueDeNavire(ship.critEntriesSuffered, test.skill.id, catalogue);
   openRoll(get, set, {
     side: { actorId: barreur.id }, test: { ...test, ...(pointe ? { contexte: 'pointeDeVitesse' } : {}) }, difficulty: 'intermediaire', actionLabel: refLabel('actions', { id: entreeDeManoeuvre(ship, catalogue) }, undefined, catalogue),

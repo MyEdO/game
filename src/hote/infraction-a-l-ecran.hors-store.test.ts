@@ -74,7 +74,7 @@ describe('la fiche', () => {
     const cat = catalogueDuBanc();
     const { commandements = [], penitences = [] } = entreeDe('gods', 'taal', cat)!;
     const actes = [...penitences, ...entreeDe('regles', 'actes-de-foi', cat)!.actesDeFoi!.penitencesDeTousLesCultes];
-    const prix = (n: number) => `(${n} Point${n > 1 ? 's' : ''} de Péché)`;
+    const prix = (n: number) => `${n} Point${n > 1 ? 's' : ''} de Péché`;
     expect([commandements.length > 0, penitences.length > 0, actes.length > penitences.length], 'témoin : ses commandements, ses pénitences, celles de tout culte').toEqual([true, true, true]);
     const foi = fiche('taal')['fiche.sections'].find((s) => s.id === 'section/prieres')!.elements.filter((e) => e.id.startsWith('foi/'));
     expect(foi.map((e) => e.type === 'puce' && [e.id, e.libelle, e.valeur])).toEqual([
@@ -84,7 +84,7 @@ describe('la fiche', () => {
     ]);
     const puces = foi.flatMap((e) => (e.type === 'puce' ? [e] : []));
     expect(puces.every((p) => p.apercu && p.jeu), 'chaque puce de la foi se survole et s’ouvre').toBe(true);
-    expect(puces[0].apercu!.faits).toContain(`Commandements reconnus : ${commandements.map((k) => `${k.label} ${prix(k.peche)}`).join(' ; ')}`);
+    expect(puces[0].apercu!.faits).toContain(`Commandements reconnus : ${commandements.map((k) => `${k.label} (${prix(k.peche)})`).join(' ; ')}`);
     expect(puces[0].apercu!.faits).toContain(actes.map((a) => a.label).join(' ; '));
     expect(boutons(fiche('taal', 'foi/peche')['fiche.objet']).map((b) => b.jeu)).toContainEqual({ compendium: { geste: 'suivre', categorie: 'characteristics', id: 'peche' } });
     expect(boutons(fiche('taal', 'foi/culte')['fiche.objet']).map((b) => b.jeu)).toContainEqual({ compendium: { geste: 'suivre', categorie: 'gods', id: 'taal' } });

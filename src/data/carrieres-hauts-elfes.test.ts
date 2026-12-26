@@ -1,4 +1,5 @@
-/** Les six Carrières de Haut elfe : offertes à chaque royaume d'Ulthuan, menées au Niveau 4. HEPG 27-28, HEPG 31-33, HEPG 43 */
+/** Les Carrières de Haut elfe : les six qu'un royaume d'Ulthuan offre, menées au Niveau 4, et les trois que le Mage prolonge.
+ *  HEPG 27-28, HEPG 31-33, HEPG 43, HEPG 44 l.207 */
 import { describe, expect, it } from 'vitest';
 import { careers, species } from '.';
 import { careersForSpecies } from './schemas/catalogue/carrieresAleatoires';
@@ -7,12 +8,14 @@ import { niveauAcheve } from '../engine/advancement';
 import { createHero } from '../engine/character';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 
-const CARRIERES = careers.filter((c) => c.source.book === 'guide-des-hauts-elfes').map((c) => c.id);
+const DU_LIVRE = careers.filter((c) => c.source.book === 'guide-des-hauts-elfes');
+const CARRIERES = DU_LIVRE.filter((c) => !c.prolonge).map((c) => c.id);
 const ROYAUMES = species.filter((e) => e.source?.book === 'guide-des-hauts-elfes');
 
 describe('Carrières de Haut elfe', () => {
   it('le livre en donne six, offertes à ses onze origines et refusées à un Humain', () => {
     expect([...CARRIERES].sort()).toEqual(['esthete', 'garde-maritime', 'guerrier-fantome', 'mage', 'maitre-des-epees', 'marchand-aventurier']);
+    expect(DU_LIVRE.flatMap((c) => (c.prolonge ? [[c.id, c.prolonge.id]] : [])).sort()).toEqual([['maitre-du-savoir-de-hoeth', 'mage'], ['pretre-forgeron-de-vaul', 'mage'], ['tisseur-de-tempetes', 'mage']]);
     expect(ROYAUMES).toHaveLength(11);
     for (const e of ROYAUMES) expect(careersForSpecies(e, false, catalogueDuProcessus()).map((c) => c.id), e.id).toEqual(expect.arrayContaining(CARRIERES));
     const humain = careersForSpecies(species.find((e) => e.id === 'humains-reiklander')!, false, catalogueDuProcessus()).map((c) => c.id);

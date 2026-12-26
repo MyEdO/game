@@ -67,6 +67,15 @@ describe('schéma des options d’un Sort', () => {
     for (const dr of [0, 1.5]) expect(lire([{ options: [{ ...option('a'), dr }] }])).toHaveLength(1);
   });
 
+  it('admet l’option gratuite d’un groupe à marge, l’épargne et les effets d’attribut joués à la touche ou au lancer (TOS 28 l.5-15)', () => {
+    const attribut = (trigger: string) => ({ attribut: [{ trigger, on: 'soi', flow: ops('target', SOIN) }] });
+    const gratuite = (champs: object) => [{ marge: 3, siDegats: true, options: [{ ...option('a', champs), dr: 0 }] }];
+    expect(lire(gratuite({ epargne: 'tout' }))).toEqual([]);
+    for (const trigger of ['onHit', 'onCastResolved']) expect(lire(gratuite(attribut(trigger)))).toEqual([]);
+    refuse(gratuite(attribut('onTurnStart')), 'joue à la touche');
+    refuse([{ options: [{ ...option('a'), dr: 0 }] }], 'une option à 0 DR');
+  });
+
   it('refuse une condition qui se lit ailleurs que sur le lanceur, à toute profondeur', () => {
     const groupe = (condition: object) => [{ condition, options: [option('a')] }];
     const surLaCible = { ...AVEUGLE_AU_LANCEUR, subject: { who: 'target', condition: 'aveugle' } };
@@ -113,7 +122,9 @@ describe('schéma des options d’un Sort', () => {
     expect(lire([{ options: [pose()] }])).toEqual([]);
     refuse([{ options: [pose()] }], 'au plus une zone', { effects: ops('caster', ZONE) });
     expect(lire([{ options: [pose(true)] }], { effects: ops('caster', ZONE) })).toEqual([]);
-    refuse([{ options: [pose(true), { ...pose(true), id: 'b' }] }], 'au plus une zone');
+    expect(lire([{ options: [pose(true), { ...pose(true), id: 'b' }] }], { effects: ops('caster', ZONE) })).toEqual([]); // HEPG 46 l.133
+    refuse([{ options: [pose(true), { ...pose(), id: 'b' }] }], 'au plus une zone', { effects: ops('caster', ZONE) });
+    expect(lire([{ options: [pose(), { ...pose(), id: 'b' }] }])).toEqual([]); // HEPG 42 l.51-53
     refuse([{ options: [{ ...pose(true), chaque: true }] }], 'au plus une zone');
   });
 
@@ -136,8 +147,8 @@ describe('schéma des options d’un Sort', () => {
       refuse(change({ target: zone(8) }), ANCRAGE);
       refuse(change({ target: { kind: 'count', n: 2 } }), ANCRAGE, { target: zone(4) });
       refuse(change({ target: zone(8, { anchor: 'target' }) }), ANCRAGE, { target: zone(4) });
-      refuse(change({ range: VOUS }), ANCRAGE, { target: zone(4) });
-      refuse(change({ range: { kind: 'touch' } }), ANCRAGE, { range: VOUS, target: zone(4) });
+      expect(lire(change({ range: VOUS }), { target: zone(4) })).toEqual([]); // HEPG 42 l.199
+      expect(lire(change({ range: { kind: 'touch' } }), { range: VOUS, target: zone(4) })).toEqual([]);
       for (const champs of [{ target: zone(4) }, { range: VOUS, target: zone(4) }]) expect(lire(change({ target: zone(8) }), champs)).toEqual([]);
     });
 
@@ -172,7 +183,7 @@ describe('schéma des options d’un Talent', () => {
   const pose = option('a', { effects: ops('caster', ZONE) });
   it('nomme un Domaine et ses groupes, sans échelle ; une zone y remplace les effets du sort', () => {
     expect(lire({ domaine: { id: 'feu' }, groupes: [{ options: [option('a')] }] })).toEqual([]);
-    expect(lire({ domaine: { id: 'feu' }, groupes: [{ echelle: true }] })).toEqual([expect.stringContaining('jamais au Talent')]);
+    expect(lire({ domaine: { id: 'feu' }, groupes: [{ echelle: true }] })).toEqual([expect.stringContaining('jamais à qui ignore le sort lancé')]);
     expect(lire({ domaine: { id: 'feu' }, groupes: [{ options: [pose] }] })).toEqual([expect.stringContaining('au plus une zone')]);
     expect(lire({ domaine: { id: 'feu' }, groupes: [{ options: [{ ...pose, remplace: true }] }] })).toEqual([]);
   });
@@ -224,10 +235,10 @@ describe('optionsDuLancement', () => {
 
 describe('drRestantsDeSurincantation — un seul surplus', () => {
   const alloues = { range: 1, zone: 0, duration: 1, targets: 0, damage: 0, option: 3 };
-  it.each([['pas à deux DR', CAT, 13 - 4 - 3 - 5], ['pas à un DR', VDM, 13 - 2 - 3 - 5]] as const)('%s : axes, échelle et options se retranchent du même surplus', (_nom, cat, reste) => {
-    expect(drRestantsDeSurincantation('arcane', 13, alloues, [{ dr: 3 }, { dr: 2 }], cat)).toBe(reste);
-    expect(drRestantsDeSurincantation('arcane', 13, alloues, [], cat)).toBe(reste + 5);
-    expect(drRestantsDeSurincantation('arcane', 13, {}, [], cat)).toBe(13);
+  it.each([['pas à deux DR', 2, 13 - 4 - 3 - 5], ['pas à un DR', 1, 13 - 2 - 3 - 5]] as const)('%s : axes, échelle et options se retranchent du même surplus', (_nom, coutDuPas, reste) => {
+    expect(drRestantsDeSurincantation(coutDuPas, 13, alloues, [{ dr: 3 }, { dr: 2 }])).toBe(reste);
+    expect(drRestantsDeSurincantation(coutDuPas, 13, alloues)).toBe(reste + 5);
+    expect(drRestantsDeSurincantation(coutDuPas, 13, {})).toBe(13);
   });
 });
 

@@ -14,6 +14,7 @@ import { findTraitById } from '../data';
 import type { CauseDuDeces, Combatant } from '../engine/types';
 import { estLieeAuMaitre, estVivante, idDuCatalogue, refusDEmbarquer, possessionLabel, possessionRideable, profilDeLaBete } from '../engine/possession';
 import { betesQuiPeuventLePorter, heroCombatMount } from '../engine/mountTravel';
+import { sequellesDeLaBete } from '../engine/travelTables';
 import { accepteUnCavalier } from '../engine/traits/dispatch';
 import { possessionGrantsFromRefs } from '../engine/possessionGrants';
 import { dotationsDeLaClasse, resolveTrappingChoices } from '../engine/trappingChoices';
@@ -27,6 +28,7 @@ import { hydratePoste } from '../engine/items';
 import { garanti } from '../lib/garanti';
 import { actorIn, ecrireActeur, rencontreEngagee } from './monde/combatants';
 import { cocherLaDotation } from '../engine/casesDeCarriere';
+import { payerLePrixDuJour } from './journeeEnSelle';
 import type { CampaignVessel, Jeu } from './etat';
 import { refuserGeste } from './refusVisible';
 import { ouvrirLaNaissanceDeLaBete } from './naissances';
@@ -96,8 +98,8 @@ export function renommerLaPossession(get: Get, set: Set, uid: string, label: str
   });
 }
 
-/** Geste sur une possession (registre `PossessionsScreen`, hôte texte, invité) : sa localisation, ou la mise en
- *  selle d'une bête (`monter`, `descendre`, #4804). */
+/** Geste sur une possession (registre `PossessionsScreen`, hôte texte, invité) : sa localisation, la mise en selle d'une
+ *  bête (`monter`, `descendre`, #4804), ou l'ordre de la forcer malgré ses séquelles (`forcer`, `menager`). EDOC 07 l.159, l.167 */
 export type GesteDePossession =
   | { kind: 'laisser' }
   | { kind: 'reprendre' }
@@ -105,7 +107,9 @@ export type GesteDePossession =
   | { kind: 'abandonner' }
   | { kind: 'embarquer'; hostUid: string }
   | { kind: 'monter' }
-  | { kind: 'descendre' };
+  | { kind: 'descendre' }
+  | { kind: 'forcer' }
+  | { kind: 'menager' };
 
 /** Tranche d'état que lit le verdict : le registre, le groupe (propriétaires), le lieu courant et la rencontre
  *  engagée (`rencontreEngagee`). */
@@ -166,6 +170,20 @@ const REGLES: { [K in GesteDePossession['kind']]: RegleDeGeste<Extract<GesteDePo
       return heroCombatMount(proprietaire(p, s), s.possessions)?.uid === p.uid ? null : { motif: 'pasMontee' };
     },
   },
+  forcer: {
+    condition: (p, s) => {
+      if (rencontreEngagee(s)) return { motif: 'batailleEnCours' };
+      if (p.location.kind !== 'avec-son-proprietaire') return { motif: 'pasAvecLeGroupe' };
+      if (p.nature !== 'bete' || !sequellesDeLaBete(p, catalogueDu(s)).some((i) => i.mount?.siForcee)) return { motif: 'rienAForcer' };
+      return p.forcage?.ordre ? { motif: 'dejaForcee' } : null;
+    },
+  },
+  menager: {
+    condition: (p, s) => {
+      if (rencontreEngagee(s)) return { motif: 'batailleEnCours' };
+      return p.nature === 'bete' && p.forcage?.ordre ? null : { motif: 'pasForcee' };
+    },
+  },
 };
 
 /** Le héros propriétaire de `p`, que `refusDeDetention` a trouvé au groupe. */
@@ -216,12 +234,16 @@ export function ciblesDEmbarquement(s: EtatDesPossessions, uid: string): { cible
 /** Réécriture de chaque possession du registre, dérivée de l'état du geste accepté. */
 type Patch = (s: EtatDesPossessions) => (p: Possession) => Possession;
 
-/** Applique `geste` s'il n'est pas refusé — sinon le refus se DIT (`refuserGeste`). */
-function gesteDePossession(get: Get, set: Set, uid: string, geste: GesteDePossession, patch: Patch): void {
+/** Applique `geste` s'il n'est pas refusé — sinon le refus se DIT (`refuserGeste`) ; rend s'il s'est appliqué. */
+function gesteDePossession(get: Get, set: Set, uid: string, geste: GesteDePossession, patch: Patch): boolean {
   const refus = refusGestePossession(get(), uid, geste);
-  if (refus) return void refuserGeste(get, set, refus);
+  if (refus) {
+    refuserGeste(get, set, refus);
+    return false;
+  }
   const ecrire = patch(get());
   set((s) => ({ possessions: s.possessions.map(ecrire) }));
+  return true;
 }
 
 /** Patch qui pose `location` sur la possession `uid`. */
@@ -270,6 +292,23 @@ export function quitterLaSelle(get: Get, set: Set, uid: string): void {
   gesteDePossession(get, set, uid, { kind: 'descendre' }, () => (b) =>
     b.uid === uid && b.nature === 'bete' ? { ...b, sansCavalier: true } : b);
 }
+
+/** Le propriétaire force la bête `uid` malgré ses séquelles ; hors voyage, elle en paie aussitôt le prix du jour, en voyage
+ *  sur la route (`etapeDesBetesMenees`). EDOC 07 l.159, l.167 ; MyEdO/game#7478 */
+export function forcerLaBete(get: Get, set: Set, uid: string): void {
+  if (!gesteDePossession(get, set, uid, { kind: 'forcer' }, () => (b) =>
+    b.uid === uid && b.nature === 'bete' ? { ...b, forcage: { ...b.forcage, ordre: true } } : b)) return;
+  if (!get().travelPlan) payerLePrixDuJour(get, set, uid);
+}
+
+/** Le propriétaire ménage la bête `uid` : ses séquelles lui interdisent de nouveau ce qu'elles interdisent. EDOC 07 l.159, l.167 */
+export function menagerLaBete(get: Get, set: Set, uid: string): void {
+  gesteDePossession(get, set, uid, { kind: 'menager' }, () => (b) =>
+    b.uid === uid && b.nature === 'bete' ? { ...b, forcage: sansLOrdre(b.forcage) } : b);
+}
+
+/** Ce qui reste du forçage quand l'ordre tombe : le jour de son dernier prix. EDOC 07 l.159 */
+export const sansLOrdre = (f: (Possession & { nature: 'bete' })['forcage']): typeof f => (f?.paye === undefined ? undefined : { paye: f.paye });
 
 const sansLeDrapeau = (b: Possession & { nature: 'bete' }): Possession => {
   const { sansCavalier: _retire, ...reste } = b;
@@ -360,6 +399,8 @@ export function creerActionsDesPossessions(get: Get, set: Set) {
     debarquer: (possessionUid) => debarquer(get, set, possessionUid),
     monterLaBete: (possessionUid) => monterLaBete(get, set, possessionUid),
     quitterLaSelle: (possessionUid) => quitterLaSelle(get, set, possessionUid),
+    forcerLaBete: (possessionUid) => forcerLaBete(get, set, possessionUid),
+    menagerLaBete: (possessionUid) => menagerLaBete(get, set, possessionUid),
     cederLaPossession: (possessionUid) => cederLaPossession(get, set, possessionUid),
     apprendreLeTrait: (uid, traitId, valeur) => apprendreLeTrait(get, set, uid, traitId, valeur),
   } satisfies FabriqueDuNoyau;

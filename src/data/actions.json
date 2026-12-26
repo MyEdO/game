@@ -1611,6 +1611,58 @@
     "rendu": null
   },
   {
+    "id": "prendre-de-l-altitude",
+    "type": "actions",
+    "label": "Prendre de l’altitude",
+    "icon": "nautique/vent",
+    "surface": "geste-d-etat",
+    "gate": [
+      "appareil-en-vol",
+      "altitude-a-prendre",
+      "mouvement-intact",
+      "hors-verrou-d-etat"
+    ],
+    "run": "prendreDeLAltitude",
+    "coutAction": "mouvement",
+    "maison": "Aucun livre ne chiffre une montée en combat : tout le Mouvement du pilote, trois pieds par mètre, sans Test (DPG 28 l.19-21), jusqu’au plafond en vigueur. Le charbon de l’altitude (EER 014 l.45) ne se compte pas en Rounds. #7421",
+    "rule": {
+      "id": "voile",
+      "type": "skill"
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 105,
+      "note": "DPG 28 l.19"
+    },
+    "rendu": null
+  },
+  {
+    "id": "perdre-de-l-altitude",
+    "type": "actions",
+    "label": "Perdre de l’altitude",
+    "icon": "nautique/vent",
+    "surface": "geste-d-etat",
+    "gate": [
+      "appareil-en-vol",
+      "altitude-a-perdre",
+      "mouvement-intact",
+      "hors-verrou-d-etat"
+    ],
+    "run": "perdreDeLAltitude",
+    "coutAction": "mouvement",
+    "maison": "Aucun livre ne chiffre une descente en combat : tout le Mouvement du pilote, trois pieds par mètre, sans Test (DPG 28 l.19-21), jamais jusqu’à l’altitude où l’on s’écrase (EER 014 l.109) ; plus bas, on se pose. #7421",
+    "rule": {
+      "id": "voile",
+      "type": "skill"
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 105,
+      "note": "DPG 28 l.19"
+    },
+    "rendu": null
+  },
+  {
     "id": "eteindre-la-coque",
     "type": "actions",
     "label": "Éteindre le feu",
@@ -1648,10 +1700,10 @@
     ],
     "run": "manoeuvrerLeNavire",
     "coutAction": "mouvement",
-    "maison": "Le pilote d’un gyrocoptère tient aussi son canon (DPG 29 l.52) : manœuvrer prend son Mouvement, comme décoller ou se poser (l.58), et lui laisse son Action. Tout aéronef le suit, une seule manœuvre par appareil et par Round. #7421",
+    "maison": "Le pilote d’un gyrocoptère tient aussi son canon (DPG 29 l.52) : manœuvrer prend son Mouvement, comme décoller ou se poser (l.58), et lui laisse son Action. Avancer au plus de son Mouvement, virage compris, ne demande aucun Test (DPG 28 l.19-21 ; DPG 21 l.31) ; la pointe de vitesse, si. Tout aéronef le suit, une seule manœuvre par appareil et par Round. #7421",
     "rule": {
-      "id": "test-equipage-manoeuvre",
-      "type": "regle"
+      "id": "voile",
+      "type": "skill"
     },
     "source": {
       "book": "guide-des-nains",

@@ -98,7 +98,7 @@ describe('LDB 43 l.107 — Dégâts transférés par Martyr : la touche reste no
     const pretre = mk('ennemi', 'pretre', { pos: { x: 2, y: 0 } });
     const cible = mk('ennemi', 'cible', {
       pos: { x: 1, y: 0 },
-      activeEffects: ([{ label: 'Martyr', bonus: 0, duration: { scale: 'rounds', left: 4 }, martyrGuard: 'pretre' }] as unknown as Combatant['activeEffects']),
+      activeEffects: ([{ label: 'Martyr', bonus: 0, duration: { scale: 'rounds', left: 4 }, martyrGuard: { pretre: 'pretre', ajoutAuBE: { bonusOf: 'endurance' } } }] as unknown as Combatant['activeEffects']),
     });
     setBattle([mage, pretre, cible]);
     lancer(mage, cible, 'brasG');

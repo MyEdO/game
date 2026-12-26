@@ -67,6 +67,7 @@ const FERMETURES_DES_VERBES: Partial<Record<string, FermeturesPropres>> = {
     ...(fenetreDeDetermination(s) ? {} : { depenserLaDetermination: 'nonOffert' }),
     ...(fenetreDesSoinsDuRound(s) ? {} : { ouvrirLeMedecin: 'nonOffert' }),
   },
+  activite: (s) => ({ depenserLaDetermination: fenetreDeDetermination(s) ? null : 'nonOffert' }),
   debutDuRound: (s) => ({
     cliquerLaCase: s.preemptAiming ? null : 'nonOffert',
   }),
@@ -84,6 +85,10 @@ export function argumentsPosesDuGeste(fenetre: FenetreDuJeu, g: GesteDuJeu): { f
   if (!deJet || !g.flux) return pid;
   return { flux: g.flux, ...(g.issue ? { issue: g.issue } : {}), ...(!g.toutes && viseUneRangee(g.flux, deJet) ? pid : {}) };
 }
+
+/** Une relance du jet que montre `fenetre` ne coûte-t-elle rien (`RollFlowHandlers.relanceGratuite`). LDB 41 l.64 ; TT 11 l.96 */
+export const relanceGratuiteDeLaFenetre = (s: Jeu, fenetre: FenetreDuJeu | null = fenetreDuJeu(s)): boolean =>
+  !!fenetre?.flux.some((flux) => FLOWS[flux].relanceGratuite(() => s, FLOW_VERBS[flux].kind === 'multi' ? fenetre.pid : undefined));
 
 /** Ce qui ferme maintenant chaque geste de la fenêtre qui tient la main que l'un de ses flux joue, chacun de ses
  *  réglages (sa phase, `fermetureDeLaPhase`), sa validation (`fermetureDeLaValidation`) et sa sortie
