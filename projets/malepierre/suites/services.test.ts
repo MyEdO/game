@@ -196,18 +196,20 @@ describe('les services des quartiers de Mordheim (MyEdO/game#5215)', () => {
     ['amphitheatre', false, Array(3).fill('gladiateur'), ['gladiateur-a-louer', 'ogre-a-louer']], ['porte-sud', false, ['soldat', 'soldat', 'spadassin', 'spadassin'], ['chevalier-solitaire', 'tueur-de-trolls-a-louer']],
   ] as const;
 
-  it.each(RECRUTEURS)('« %s » présente ses recrues une fois par tour, et la bande en engage une à gages ; sans le tenir, l’offre libre : %s', (lieu, libre, metiers, francs) => {
+  it.each(RECRUTEURS)('« %s » présente une fois par tour les recrues que la bande n’a pas déjà à gages, et elle en engage une à gages ; sans le tenir, l’offre libre : %s', (lieu, libre, metiers, francs) => {
     const candidats = (o: PartieDeLHote) => candidatsOfferts(o.partie.etat());
     const ferme = auLieu(lieu, false);
     expect(refusDesOffres(ferme, 'recruteur')).toEqual([libre ? null : REFUS]);
     ferme.partie.fermer();
     const o = auLieu(lieu, true);
     const deja = candidats(o).length;
+    const manquants = metiers.map((m) => carriereSousLEdition(m, catalogueDu(o.partie.etat())));
+    for (const { career, gages } of o.partie.etat().party) if (gages && manquants.includes(career!)) manquants.splice(manquants.indexOf(career!), 1);
     auSiege(o, 'prendreLOffre', ['recruteur', 'recruter']);
     const venus = candidats(o).slice(deja);
     const fiche = (id: string) => placeDuHeros(o.partie.etat(), id)!.heros;
     const deMetier = venus.filter((c) => !c.prime);
-    expect(deMetier.map((c) => fiche(c.id).career).sort()).toEqual(metiers.map((m) => carriereSousLEdition(m, catalogueDu(o.partie.etat()))));
+    expect(deMetier.map((c) => fiche(c.id).career).sort()).toEqual(manquants);
     expect(venus.filter((c) => c.prime).map((c) => fiche(c.id).creatureId)).toEqual(francs);
     if (lieu === 'petit-moot') expect(deMetier.map((c) => fiche(c.id).species)).toEqual(Array(4).fill('halflings'));
     expect(refusDesOffres(o, 'recruteur')).toEqual([refusDit(o, { motif: 'candidatsDejaLa' })]);
