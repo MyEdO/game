@@ -18,6 +18,7 @@ import { entreeDeRefus, entreeDeSansObjet } from '../../engine/journal';
 import { entreeDeFait, nomDeSource, sourceDuLot } from '../../engine/faits';
 import { campOf } from '../../engine/relations';
 import { nomDe } from '../../engine/nom';
+import { RULE_REF } from '../../engine/ruleRefs';
 import { facingToward } from '../../geometry/dir8';
 import { echelleDe, sceneMetresPerTile } from '../../geometry/grid';
 import { dataLabel } from '../../data/schemas/dataLabel';
@@ -107,8 +108,10 @@ function subirLeTourbillon(get: Get, set: SetFn, zone: ZoneTourbillon, hull: Com
   }
   const difficulty = centre ? w.evasion.difficulty : 'intermediaire';
   const p = shipManeuverParams(hull, voieEnVigueur(hull, travelPlan, cat), cat);
-  const surLeDR: LigneDeDR[] = ([[dataLabel(w.label), w.manDR], [nomDe(hull), p.manoeuvre + p.extraDR + drPlatsDEquipage(get, hull, 'manoeuvre')]] as const)
-    .flatMap(([label, dr]) => (dr ? [{ label, famille: 'jet' as const, dr }] : []));
+  const surLeDR: LigneDeDR[] = [
+    { label: dataLabel(w.label), famille: 'jet' as const, dr: w.manDR, ref: RULE_REF['echouer-en-mer'] },
+    { label: nomDe(hull), famille: 'jet' as const, dr: p.manoeuvre + p.extraDR + drPlatsDEquipage(get, hull, 'manoeuvre'), ref: { category: 'vehicles' as const, id: garanti(hull.creatureId, hull.id, 'modèle du navire') } },
+  ].filter(({ dr }) => dr);
   if (surfaceDuJet(get, barreur.id)) {
     pushMono(set, (i) => ({
       id: `${kind}-${hull.id}-${i}`, kind, icon: 'voyage/navire-a-voile', label: t(centre ? 'step.tourbillon.evasion' : 'step.tourbillon.manoeuvre', { navire: nomDe(hull) }),

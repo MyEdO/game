@@ -226,8 +226,8 @@ def peau_d_ours(g):
     for q, z in anneaux:
         for k, (x, f) in enumerate(tour):
             c = axe(f); points.append(P(c[0] + (x - c[0]) * q, c[1] + (f - c[1]) * q, z + (.006 * g.a.random() if q < 1 else 0)))
-    dos, dessous = len(points), len(points) + n
-    points += [P(0, axe(f)[1], .046) for _, f in tour] + [P(axe(f)[0] + (x - axe(f)[0]) * .97, axe(f)[1] + (f - axe(f)[1]) * .97, .0005) for x, f in tour]
+    dos, dessous = len(points), len(points) + n; cran = .12  # l'échine, aux mêmes points des deux flancs : la peau s'y ferme
+    points += [P(0, cran * round(axe(f)[1] / cran), .046) for _, f in tour] + [P(axe(f)[0] + (x - axe(f)[0]) * .97, axe(f)[1] + (f - axe(f)[1]) * .97, .0005) for x, f in tour]
     sens = 1 if sum(a * d - c * b for (a, b), (c, d) in zip(tour, tour[1:] + tour[:1])) > 0 else -1
     faces = []
     for r in range(len(anneaux)):

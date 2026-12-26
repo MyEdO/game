@@ -100,10 +100,11 @@ class Gestes:
         if assise:
             self.b(assise, *q(0, .01), .455, *cotes(.4, .36), .035, .012)
 
-    def bougie(self, x, f, z, h=.12, r=.018):
+    def bougie(self, x, f, z, h=.12, r=.018, allumee=True):
         self.t("laiton", x, f, z, [(0, r * 2.4), (.008, r * 2.6), (.014, r * 1.2), (.03, r * 1.3)], 8)
         self.t("cire", x, f, z + .028, [(0, r), (h, r * .92), (h + .012, r * .3)], 7)
-        self.flamme(x, f, z + .028 + h + .012)
+        if allumee:
+            self.flamme(x, f, z + .028 + h + .012)
 
     def flamme(self, x, f, z, k=.045):
         """La flamme haute de `k` d'une mèche plantée en (`x`, `f`, `z`), au nœud qui luit."""

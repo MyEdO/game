@@ -988,7 +988,7 @@ function entrainerDansLeDetroit(get: Get, set: Set): void {
 /** Ce que le Détroit traversé retire à un Test de Navigation. MDG 13 l.509-511 */
 const drDuDetroit = (get: Get): LigneDeDR[] => {
   const def = detroitTraverse(get)?.def;
-  return def ? [{ label: dataLabel(def.label), famille: 'jet', dr: def.navDR }] : [];
+  return def ? [{ label: dataLabel(def.label), famille: 'jet', dr: def.navDR, ref: RULE_REF['echouer-en-mer'] }] : [];
 };
 
 /** Compétence des Tests de Navigation du navire du voyage (MDG 13 l.18-19, l.32). */

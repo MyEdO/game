@@ -368,7 +368,7 @@ def table_a_balustres(g):
 
 
 def bureau_de_planches(g):
-    """Un pupitre de fortune : un plateau sur deux caisses, des feuilles sous un caillou, un encrier de terre, un bout de chandelle."""
+    """Un pupitre de fortune : un plateau sur deux caisses, des feuilles sous un caillou, un encrier de terre, un bout de chandelle éteint."""
     plateau(g, "clair", 0, 0, .7, 1.52, .72, 4, .032)
     for s in (-1, 1):
         for z in (0, .347):
@@ -386,11 +386,11 @@ def bureau_de_planches(g):
             g.b("noir", x, f - .09 + .035 * j, z + .0025 + .003 * k, .13 - .02 * (j % 3), .005, .0008)
     g.t("terre", -.42, -.1, z, [(0, .035), (.03, .042), (.05, .03), (.06, .02)], 10); g.fil("sel", (-.42, -.1, z + .04), (-.36, -.16, z + .26), .006, 4)
     g.plaque("sel", [(-.4, -.12, z + .1), (-.35, -.165, z + .29), (-.385, -.165, z + .2)], (.4, .6, .3), .003, .0005)
-    g.t("terre", .45, -.12, z, [(0, .05), (.01, .065), (.014, .06)], 10); g.t("cire", .45, -.12, z + .012, [(0, .026), (.05, .022), (.058, .008)], 8); g.flamme(.45, -.12, z + .066)
+    g.t("terre", .45, -.12, z, [(0, .05), (.01, .065), (.014, .06)], 10); g.t("cire", .45, -.12, z + .012, [(0, .026), (.05, .022), (.058, .008)], 8)
 
 
 def bureau_a_caissons(g):
-    """Un bureau de maître : deux caissons de tiroirs, un cuir doré au fer, le registre ouvert, l'encrier et deux bougies."""
+    """Un bureau de maître : deux caissons de tiroirs, un cuir doré au fer, le registre ouvert, l'encrier et deux bougies éteintes."""
     for s in (-1, 1):
         g.b("brun", s * .56, 0, .05, .42, .7, .6, .008); g.b("brun", s * .56, 0, 0, .46, .74, .05, .01)
         for k in range(3):
@@ -413,7 +413,7 @@ def bureau_a_caissons(g):
         g.t("laiton", x, -.2, z + .02, [(0, .03), (.03, .032), (.04, .02), (.048, .022)], 10)
     g.fil("sel", (-.48, -.2, z + .05), (-.43, -.27, z + .3), .005, 4); g.plaque("sel", [(-.465, -.22, z + .13), (-.425, -.275, z + .33), (-.455, -.28, z + .24)], (.4, .6, .3), .003, .0005)
     for x in (.42, .52):
-        g.bougie(x, -.22 + (x - .42) * .6, z, .15 if x < .5 else .1)
+        g.bougie(x, -.22 + (x - .42) * .6, z, .15 if x < .5 else .1, allumee=False)
     for k, m in enumerate(("cuir", "rouge", "cuir")):
         g.b(m, .5 - .02 * k, .15, z + .04 * k, .2 - .02 * k, .14, .037, .006); g.b("papier", .5 - .02 * k, .154, z + .04 * k + .006, .19 - .02 * k, .142, .025)
 

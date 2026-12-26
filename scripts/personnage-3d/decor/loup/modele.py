@@ -51,7 +51,7 @@ def flamme_d_ulric(g):
     # le lit de braises, d'où l'hôte lève ses langues (`hotes/immersion/flammes.ts`)
     lit = g.m[NOEUD_EMISSIF]
     for k in range(34):
-        a = TOUR * k * .382; r = .56 * math.sqrt((k + .5) / 34); z = 1.45 + .12 * (1 - r / .56); l = g.a.uniform(.06, .1); b = g.a.uniform(0, TOUR)
+        a = TOUR * k * .382; r = .56 * math.sqrt((k + .5) / 34); z = 1.44 + .12 * (1 - r / .56); l = g.a.uniform(.06, .1); b = g.a.uniform(0, TOUR)
         geometrie.fuselee(lit, [P(r * math.cos(a) + s * l * math.cos(b), r * math.sin(a) + s * l * math.sin(b), z + .02 * s) for s in (-1, -.4, .4, 1)], [(l * w, l * w * .8) for w in (.35, .8, .85, .3)], 6, "braises")
 
 

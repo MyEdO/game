@@ -44,18 +44,13 @@
       "matiere": "prop--cire"
     },
     {
-      "nom": "flamme",
-      "palette": "accent",
-      "matiere": "prop--braises"
-    },
-    {
       "nom": "rouge",
       "palette": "accent",
       "matiere": "prop--toile-ecarlate"
     }
   ],
   "glb": {
-    "sha256": "0401524cbbb718b57bc2d0e9893920161fbd38b038b0a2f34fbf288984de5bdb",
-    "octets": 122608
+    "sha256": "b78037f5b33c28e28d75b9b49bba2fbeefbf51880b970acdd73b4ebaf1bfbe50",
+    "octets": 119816
   }
 }

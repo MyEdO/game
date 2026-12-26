@@ -53110,11 +53110,11 @@
           "center": {
             "xM": 0,
             "yM": 0,
-            "hM": 0.865
+            "hM": 0.92
           },
           "axis": "h",
           "radiusM": 0.86,
-          "longueurM": 1.07,
+          "longueurM": 1.18,
           "sides": 16,
           "material": "fer-noirci"
         },
