@@ -7,14 +7,17 @@ import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { blessuresDeBase, combattantDeTest, type SurchargeDeCombattant } from '../engine/combattantDeTest.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { itemFromTrappingById, recomputeLoadout } from '../engine/items';
-import type { GameOp } from '../engine/ops';
+import { applyOps, type GameOp } from '../engine/ops';
+import type { Flow } from '../engine/flowCore';
 import type { Combatant } from '../engine/types';
 import type { SpellData } from '../data';
 import { garanti } from '../lib/garanti';
 import { catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc } from './banc.testkit';
 import { poser } from './combatDeTest.testkit';
 import { faitsDuLieu } from './faitsDuLieu';
-import { harmOfOps, spellActionValue, type SpellEvalCtx } from './monde/aiSpellValue';
+import { buildAiInput } from './combatFlow';
+import { consumeAiRanking, decisionNotee, setAiTrace } from './monde/ai';
+import { expectedDamage, harmOfOps, spellActionValue, valeurDeLaManoeuvre, type SpellEvalCtx } from './monde/aiSpellValue';
 import { emptyScene, type Scene } from './monde/scene';
 
 const CATALOGUES = { '4e': catalogueDuBanc(), '5e': catalogueDuJeu5e() };
@@ -39,7 +42,7 @@ function face(coeur: Coeur, { over = {}, auteurEst = {}, armes = ['epee', 'veste
   poser(banc, [auteur, adverse], auteur.id);
   banc.setState({ scene });
   const lieu = () => faitsDuLieu(banc.getState);
-  return { cat, auteur, adverse, lieu, ctx: (l = lieu()): SpellEvalCtx => ({ refEnemy: adverse, horizon: 3, catalogue: cat, lieu: l, landProb: 1, combatants: [auteur, adverse] }) };
+  return { banc, cat, auteur, adverse, lieu, ctx: (l = lieu()): SpellEvalCtx => ({ refEnemy: adverse, horizon: 3, catalogue: cat, lieu: l, landProb: 1, combatants: [auteur, adverse] }) };
 }
 
 /** Un Sort de fixture dont les effets sont les `ops` sur sa cible. */
@@ -122,6 +125,109 @@ describe.each(['4e', '5e'] as const)('la mesure des effets, %s', (coeur) => {
     expect(harmOfOps(auteur, adverse, ops, cat, lieu())).toBeGreaterThan(0);
     const deJour = face(coeur);
     expect(harmOfOps(deJour.auteur, deJour.adverse, ops, cat, deJour.lieu())).toBe(0);
+  });
+
+  const pose = (id: string, value = 1): GameOp[] => [{ op: 'condition', id: { id }, value }] as GameOp[];
+  /** Ce que valent les `ops` que l'auteur pose sur lui-même. */
+  const surSoi = (ops: GameOp[], situation: Parameters<typeof face>[1] = {}): number => {
+    const { auteur, ctx } = face(coeur, situation);
+    return spellActionValue(auteur, sortDe(ops), { kind: 'self' }, ctx());
+  };
+  const trait = (id: string, value?: number): GameOp[] => [{ op: 'grantTrait', trait: { id, ...(value ? { value } : {}) } }] as GameOp[];
+
+  it('un Trait octroyé vaut ce que valent ses effets, ses auras, son vol et la Peur qu’il inspire', () => {
+    const blesse = { auteurEst: { wounds: blessuresDeBase(14, 9) } };
+    const regeneration = garanti(entreeDe('traits', 'regeneration', CATALOGUES[coeur])?.effects, 'regeneration', 'effets') as Extract<GameOp, { op: 'effetsDeclenches' }>['effects'];
+    expect(surSoi(trait('regeneration'), blesse)).toBeGreaterThan(0);
+    expect(surSoi(trait('regeneration'), blesse)).toBeCloseTo(surSoi([{ op: 'effetsDeclenches', effects: regeneration }], blesse));
+    for (const [id, indice] of [['vol', 40], ['perturbant'], ['sang-corrosif'], ['peur', 1], ['terreur', 1]] as const) expect(surSoi(trait(id, indice)), id).toBeGreaterThan(0);
+  });
+
+  it('un soin qui se répète ne rend pas plus que les Blessures qui manquent sur l’horizon', () => {
+    const loin = { armes: [], auteurEst: { wounds: blessuresDeBase(14, 13) } };
+    const parRound: GameOp[] = [{ op: 'perRound', ops: [{ op: 'heal', amount: 6 }] }];
+    const recu = face(coeur, loin);
+    const coups = 2 * Math.max(0, ...recu.adverse.weapons.map((w) => expectedDamage(recu.adverse, recu.auteur, w, { kind: 'melee' }, recu.cat)));
+    expect(surSoi(parRound, loin)).toBeCloseTo(1 + coups);
+  });
+
+  it('un État vaut ce que sa donnée fait : ses malus, ses Tours perdus, ses Blessures, à la mesure de ses pions', () => {
+    const malus = mal(coeur, [{ op: 'testMod', amount: -10 }]);
+    expect(malus).toBeGreaterThan(0);
+    if (coeur === '4e') expect(mal(coeur, pose('extenue'))).toBeCloseTo(malus);
+    expect(mal(coeur, pose('brise'))).toBeGreaterThan(malus);
+    expect(mal(coeur, pose('hemorragique', 3))).toBeCloseTo(3 * mal(coeur, pose('hemorragique')));
+    for (const id of ['extenue', 'brise', 'sonne', 'surpris', 'empoisonne', 'en-flammes']) expect(mal(coeur, pose(id, 3)), id).toBeGreaterThan(mal(coeur, pose(id)));
+  });
+
+  it('les pions que pose chaque DR d’échec comptent', () => {
+    const { auteur, ctx } = face(coeur);
+    const flow: Flow = { kind: 'test', test: { skill: { id: 'resistance' }, difficulty: 'intermediaire' }, reussite: { kind: 'sequence', etapes: [] },
+      echec: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'condition', id: { id: 'hemorragique' }, value: 0, valuePerSL: { every: 1, amount: 1, onFailure: true } }] } } };
+    expect(valeurDeLaManoeuvre({ coutEnAvantage: 0, effects: [{ on: 'soi', flow }] }, auteur, [auteur], { ...ctx(), elan: 0 })).toBeLessThan(0);
+  });
+
+  it('retirer un État vaut ce que le poser coûte', () => {
+    const { auteur, adverse, ctx } = face(coeur);
+    const deJa = face(coeur, { over: { conditions: [{ id: 'en-flammes', value: 2 }] } });
+    const soin = spellActionValue(deJa.auteur, sortDe([{ op: 'removeCondition', id: { id: 'en-flammes' }, all: true }] as GameOp[]), { kind: 'unit', subject: deJa.adverse }, deJa.ctx());
+    expect(-soin).toBeCloseTo(spellActionValue(auteur, sortDe(pose('en-flammes', 2)), { kind: 'unit', subject: adverse }, ctx()));
+  });
+
+  it('écarter la Peur vaut ce que l’infliger vaut, à la chance qu’un adversaire l’inspire', () => {
+    const effroi = { over: { traits: [{ id: 'peur', value: 1 }], causesPeur: 1 } };
+    const immunite: GameOp[] = [{ op: 'immunitePsy', psych: ['peur'] }];
+    expect(surSoi([{ op: 'peurInspiree', indice: 1 }])).toBeGreaterThan(0);
+    expect(surSoi(immunite)).toBeGreaterThan(0);
+    expect(surSoi(immunite, effroi)).toBeCloseTo(-surSoi([{ op: 'beginPsych', type: { id: 'peur' }, indice: 1, sourceId: 'adverse' }], effroi));
+    expect(surSoi(immunite, effroi)).toBeGreaterThan(surSoi(immunite));
+  });
+
+  it('ce qui tombe à une échéance d’horloge ne compte pas dans le combat', () => {
+    const { auteur, ctx, cat } = face(coeur);
+    const flow = garanti(entreeDe('trappings', 'elixir-de-bravoure', cat)?.consumable, 'elixir-de-bravoure', 'effets') as Flow;
+    expect(valeurDeLaManoeuvre({ coutEnAvantage: 0, effects: [{ on: 'soi', flow }] }, auteur, [auteur], { ...ctx(), elan: 0 })).toBeGreaterThan(0);
+    const terme: GameOp[] = [{ op: 'atExpiry', flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'kill' }] } } }];
+    const quiDure = (duration: unknown) => { const f = face(coeur); const sort = { ...sortDe(terme), id: f.cat['spells.json']!.find((s) => JSON.stringify(s.duration) === JSON.stringify(duration))!.id }; return spellActionValue(f.auteur, sort, { kind: 'unit', subject: f.adverse }, f.ctx()); };
+    expect(quiDure({ kind: 'clock', value: { bonusOf: 'force-mentale' }, unit: 'hours' })).toBeCloseTo(0);
+    expect(quiDure({ kind: 'rounds', value: { bonusOf: 'force-mentale' } })).toBeGreaterThan(0);
+  });
+
+  it('un drain rend les Blessures de sa touche, avec ou sans arme', () => {
+    const drain = (armes: 'arme' | 'nu') => {
+      const { auteur, adverse, cat, ctx } = face(coeur, { auteurEst: { wounds: blessuresDeBase(30, 5) }, over: { characteristics: { ...PROFIL, 'force-mentale': 30 } } });
+      if (armes === 'nu') { auteur.items = []; auteur.loadouts = []; recomputeLoadout(auteur, cat); }
+      const sort = (ops: GameOp[]): SpellData => ({ ...sortDe([]), missile: true, damage: 6, effects: { kind: 'effet', effet: { type: 'ops', on: 'caster', ops } } }) as SpellData;
+      const [avec, sans] = [[{ op: 'lifeSteal', num: 1, den: 2 }] as GameOp[], []].map((ops) => spellActionValue(auteur, sort(ops), { kind: 'unit', subject: adverse }, ctx()));
+      return avec! - sans!;
+    };
+    expect(drain('arme')).toBeGreaterThan(0);
+    expect(drain('nu')).toBeCloseTo(drain('arme'));
+  });
+
+  it('un Point de Chance vaut par ce que le DR en donne', () => {
+    expect(surSoi([{ op: 'gainResource', resource: 'fortune', amount: 0, perSL: { every: 1, amount: 1 } }])).toBeGreaterThan(0);
+  });
+
+  it('la mise à mort ne compte que les Blessures : un coup qui étourdit sans tuer n’en reçoit pas la prime', () => {
+    const effets: GameOp[] = [{ op: 'effetsDeclenches', effects: [{ trigger: 'onHit', on: 'victime', flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: pose('sonne', 2) } } }] }];
+    const contre = (blessures: number) => {
+      const { banc, adverse, cat } = face(coeur, { over: { wounds: blessuresDeBase(14, blessures) } });
+      const auteur = banc.getState().battle!.combatants.find((c) => c.id === 'auteur')!;
+      applyOps(auteur, effets, { idNeuf: idsDeTest, catalogue: cat, caster: auteur, auteurId: auteur.id, onTempsDeMaladie: () => {}, onTestImpose: () => {} });
+      const arme = garanti(auteur.weapons.find((w) => w.type === 'melee'), 'epee', 'arme');
+      const coup = (nue?: true) => expectedDamage(auteur, adverse, arme, { kind: 'melee', nue }, cat);
+      setAiTrace(true);
+      decisionNotee(buildAiInput(auteur, banc.getState));
+      const utilite = garanti(consumeAiRanking()?.find((c) => c.kind === 'melee'), 'melee', 'candidat').utility;
+      setAiTrace(false);
+      return { nue: coup(true), pleine: coup(), utilite };
+    };
+    const { nue, pleine } = contre(14);
+    const seuil = Math.floor(pleine);
+    expect(seuil).toBeGreaterThan(nue);
+    expect(contre(seuil).utilite - contre(seuil + 1).utilite).toBeLessThan(6);
+    expect(contre(1).utilite - contre(seuil).utilite).toBeGreaterThan(6);
   });
 
   it('une décision ne refait pas une mesure, et n’en change aucune', () => {

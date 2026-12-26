@@ -4,28 +4,32 @@
  * mal fait aux ALLIÉS couverts (dégâts ET ÉTATS) et NE PAS s'auto-nuke. Le bug : l'ancien calcul ne comptait
  * que les DÉGÂTS → une ZdE de CONTRÔLE (qui « KO » par un État) n'avait aucune pénalité d'ami.
  */
-import { elanFixe } from '../../engine/elan.testkit';
 import { describe, it, expect } from 'vitest';
 import { chooseEnemyAction, type EnemyTurnInput, type CastableSpell } from './ai';
 import { spellTargetHarm } from './aiSpellValue';
 import { emptyScene } from './scene';
 import type { Combatant } from '../../engine/types';
 import type { SpellData } from '../../data';
-import { blessuresDeBase, blessuresSurLeProfil } from '../../engine/combattantDeTest.testkit';
+import { blessuresDeBase, combattantDeTest } from '../../engine/combattantDeTest.testkit';
+import { idsDeTest } from '../../engine/idsDeTest.testkit';
+import { itemFromTrappingById, recomputeLoadout } from '../../engine/items';
 import { idDeFixture } from '../../data/idDeFixture.testkit';
 
-// Sort de ZONE de CONTRÔLE (aveugle tous les couverts) — ZÉRO dégât : tout le « mal » passe par l'État.
-const BLIND_AOE: SpellData = {
-  id: idDeFixture('spell', 'nuee-aveuglante'), type: 'spells', label: 'Nuée aveuglante', ecole: 'sort', subType: null, family: 'arcane', cn: 0,
+// Sort de ZONE de CONTRÔLE (sonne tous les couverts) — ZÉRO dégât : tout le « mal » passe par l'État.
+const SONNE_AOE: SpellData = {
+  id: idDeFixture('spell', 'nuee-etourdissante'), type: 'spells', label: 'Nuée étourdissante', ecole: 'sort', subType: null, family: 'arcane', cn: 0,
   range: null, target: null, duration: null, desc: '', source: { book: 'LDB', page: 0 },
-  effects: { kind: 'sequence', etapes: [{ kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'condition', id: { id: 'aveugle' } }] } }] },
+  effects: { kind: 'sequence', etapes: [{ kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'condition', id: { id: 'sonne' } }] } }] },
 };
 
-const castable = (): CastableSpell => ({ id: BLIND_AOE.id, data: BLIND_AOE, range: 20, shape: { area: { kind: 'disque', rayon: 3 } }, landProb: () => 1, focusState: 'none' });
+const castable = (): CastableSpell => ({ id: SONNE_AOE.id, data: SONNE_AOE, range: 20, shape: { area: { kind: 'disque', rayon: 3 } }, landProb: () => 1, focusState: 'none' });
 const scene = emptyScene('scene-test', 20, 20);
+const PROFIL = { 'capacite-de-combat': 40, 'capacite-de-tir': 40, force: 40, endurance: 40, agilite: 30, initiative: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 } as const;
 function mk(id: string, kind: 'heros' | 'ennemi', pos: { x: number; y: number }): Combatant {
-  return blessuresSurLeProfil({ id, label: id, kind, pos, wounds: blessuresDeBase(12), weapons: [], characteristics: {} as never,
-    advantage: elanFixe(0), conditions: [], armour: {} as never, skills: [], talents: [], movement: 4 }) as Combatant;
+  const c = combattantDeTest({ id, label: id, kind, pos, wounds: blessuresDeBase(12), characteristics: PROFIL,
+    items: [{ ...itemFromTrappingById('epee', idsDeTest)!, equipped: true }] });
+  recomputeLoadout(c);
+  return c;
 }
 function input(enemy: Combatant, heroes: Combatant[], squad: Combatant[]): EnemyTurnInput {
   return { enemy, heroes, scene, env: { blocked: new Set([...heroes, ...squad].map((c) => `${c.pos!.x},${c.pos!.y}`)) }, movement: enemy.movement, manoeuvresSurSoiOffertes: [], spells: [castable()], squad };
@@ -35,7 +39,7 @@ describe('IA — tir ami d’une ZdE de contrôle', () => {
   it('spellTargetHarm compte l’ÉTAT infligé (pas seulement les dégâts) : > 0 pour une ZdE de contrôle', () => {
     const caster = mk('c', 'ennemi', { x: 0, y: 0 });
     const target = mk('t', 'heros', { x: 1, y: 0 });
-    expect(spellTargetHarm(caster, target, BLIND_AOE)).toBeGreaterThan(0); // l'aveuglement pèse (CONDITION_THREAT)
+    expect(spellTargetHarm(caster, target, SONNE_AOE)).toBeGreaterThan(0); // l'étourdissement pèse
   });
 
   it('NE lance PAS la ZdE si elle prend plus d’alliés que d’ennemis (auto-nuke évité)', () => {
@@ -44,7 +48,7 @@ describe('IA — tir ami d’une ZdE de contrôle', () => {
     const a1 = mk('a1', 'ennemi', { x: 10, y: 9 });           // 2 alliés DANS le rayon de l'unique centre (la cible)
     const a2 = mk('a2', 'ennemi', { x: 9, y: 10 });
     const action = chooseEnemyAction(input(caster, [foe], [a1, a2]));
-    expect(action.kind).not.toBe('incantationDeZone'); // 1 ennemi vs 2 alliés aveuglés → net < 0 → pas de ZdE
+    expect(action.kind).not.toBe('incantationDeZone'); // 1 ennemi vs 2 alliés sonnés → net < 0 → pas de ZdE
   });
 
   it('lance la ZdE quand elle ne touche QUE des ennemis (aucun allié dans le rayon)', () => {

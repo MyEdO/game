@@ -13,7 +13,7 @@
  * action jouée passe par la résolution RAW (LoS LDB 13 l.114, bandes de portée appliquées au jet).
  *
  * Lot 3 — l'IA vise par MENACE (`targetThreat`, plus le « PV le plus bas »), achève proprement
- * (`killSecure`), ne s'acharne pas (`overkillPenalty`), valorise les États infligés (`CONDITION_THREAT`,
+ * (`killSecure`), ne s'acharne pas (`overkillPenalty`), valorise les États infligés (`MESURE_DES_OPS`,
  * data-driven), couvre les paquets en ZdE et se POSITIONNE (flanc/dos, couvert, portée préférée —
  * `positionValue`).
  *
@@ -22,6 +22,7 @@
  * ÉVITEMENT du DANGER (`dangerAt` : danger-map des héros, l'ennemi fuit les cases exposées) et COHÉSION
  * légère (ne pas s'isoler de l'escouade). Aucun nouveau MODIFICATEUR de combat n'est inventé.
  */
+import { surFichesFigees } from '../../engine/fichesFigees';
 import { apercoit } from '../../engine/perception';
 import { campOf, effectivelyHostile } from '../../engine/relations';
 import { entreeDe, type Catalogue, type EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
@@ -91,6 +92,7 @@ import { opIsDamage, opIsHostileControl, spellIsOffensive } from '../../engine/p
 import { selfManeuversOf } from '../../engine/creatureAttacks';
 import {
   type Flow,
+  reecrireLesOps,
   spellOps,
   spellOpsVisees,
 } from '../../engine/flowCore';
@@ -651,9 +653,9 @@ export function optionsDeLaFrappe(ctx: ContexteDeLaFrappe, attaquant: Combatant,
 
 /** Les Blessures espérées de la frappe d'`arme` de `attaquant` sur `cible` (`expectedDamage`, `optionsDeLaFrappe`).
  *  L'estimation de la frappe que porte l'IA, à sa décision, à sa Frénésie et à la 2ᵉ frappe que joue la machine ;
- *  `gratuite` : celle d'une attaque gratuite ou supplémentaire. */
-export function degatsDeLaFrappe(ctx: ContexteDeLaFrappe, attaquant: Combatant, cible: Combatant, arme: Weapon, tir?: { dist: number }, gratuite?: true): number {
-  return finite(expectedDamage(attaquant, cible, arme, { ...optionsDeLaFrappe(ctx, attaquant, cible, tir), gratuite }), 0);
+ *  `gratuite` : celle d'une attaque gratuite ou supplémentaire ; `nue` : sans ses effets à la touche. */
+export function degatsDeLaFrappe(ctx: ContexteDeLaFrappe, attaquant: Combatant, cible: Combatant, arme: Weapon, tir?: { dist: number }, gratuite?: true, nue?: true): number {
+  return finite(expectedDamage(attaquant, cible, arme, { ...optionsDeLaFrappe(ctx, attaquant, cible, tir), gratuite, nue }), 0);
 }
 
 /** Les Blessures espérées de la frappe que porte `action` (mêlée, tir), l'attaquant posé en `depuis` (sa case à
@@ -670,6 +672,9 @@ export function frappeEsperee(input: EnemyTurnInput, action: EnemyAction, depuis
   const tir = type === 'distance' ? { dist: distanceAuSol(input.scene, corpsDe(attaquant)!, corpsDe(cible)!, input.catalogue) } : undefined;
   return degatsDeLaFrappe(ctx, attaquant, cible, arme, tir, gratuite);
 }
+
+/** Le Flow réduit à ses ops de Dégâts. */
+const blessuresSeules = <F extends Flow<unknown>>(flow: F): F => reecrireLesOps(flow, (op) => (opIsDamage(op) ? op : null)) as F;
 
 /** Le sort de `spells` que lance `a`, lu sur le même objet. */
 export const sortDeLAction = (spells: readonly CastableSpell[], a: { spell: string; supportUid?: string }): CastableSpell | undefined =>
@@ -719,12 +724,16 @@ export interface DecisionDeLIA {
   utilite: number;
   /** Une fuite ou une attaque imposée : aucun autre geste ne la remplace. */
   imposee: boolean;
-  /** L'utilité d'un effet de `valeur` Blessures-équivalent sur `cible`, à l'échelle d'`utilite`. */
-  peser: (cible: Combatant, valeur: number) => number;
+  /** L'utilité d'un effet de `valeur` Blessures-équivalent sur `cible`, dont `blessures` de Blessures seules, à l'échelle
+   *  d'`utilite`. */
+  peser: (cible: Combatant, valeur: number, blessures?: () => number) => number;
 }
 
 /** La décision d'un ennemi pour son tour (`DecisionDeLIA`). Pure et déterministe. */
-export function decisionNotee(input: EnemyTurnInput): DecisionDeLIA {
+export const decisionNotee = (input: EnemyTurnInput): DecisionDeLIA =>
+  surFichesFigees([input.enemy, ...combattantsDeLaDecision(input)], () => decider(input));
+
+function decider(input: EnemyTurnInput): DecisionDeLIA {
   const resolveTrapping = input.resolveTrapping ?? findTrappingById;
   const cat = input.catalogue ?? catalogueDuProcessus();
   const { enemy, scene, voile, flying, facing, env: envDeMarche } = input;
@@ -754,7 +763,7 @@ export function decisionNotee(input: EnemyTurnInput): DecisionDeLIA {
   const memo = input.memoDeLaDecision ?? nouveauMemoDeLaDecision();
   const { poids: Weff, retreatBelow } = doctrineDe(pickDoctrine(enemy, squad, input.heroes));
   /** Utilité tactique d'une ATTAQUE (mêlée/tir/sort) sur `target` : valeur de l'effet + menace de la cible
-   *  + killSecure − overkill. Pour un SORT, la valeur EST `spellActionValue` (déjà = dégâts + contrôle ×
+   *  + killSecure − overkill. La mise à mort ne compte que les Blessures. Pour un SORT, la valeur EST `spellActionValue` (déjà = dégâts + contrôle ×
    *  fiabilité × opposition), passée précalculée ; le contrôle ne s'y ajoute pas à part (il est dedans).
    *  En MÊLÉE, le bonus de toucher de SURNOMBRE (feu concentré, Lot 4) est injecté dans l'espérance. */
   const threatOf = (target: Combatant): number => {
@@ -766,19 +775,20 @@ export function decisionNotee(input: EnemyTurnInput): DecisionDeLIA {
   };
   const attackUtility = (
     target: Combatant,
-    src: { kind: 'melee'; weapon: Weapon } | { kind: 'distance'; weapon: Weapon; dist: number } | { kind: 'spell'; value: number },
+    src: { kind: 'melee'; weapon: Weapon } | { kind: 'distance'; weapon: Weapon; dist: number } | { kind: 'spell'; value: number; blessures?: () => number },
   ): number => {
-    const dmg = src.kind === 'spell'
-      ? src.value
-      : degatsDeLaFrappe({ combattants, scene, resolveTrapping }, enemy, target, src.weapon, src.kind === 'distance' ? { dist: src.dist } : undefined);
+    const frappe = (weapon: Weapon, nue?: true): number =>
+      degatsDeLaFrappe({ combattants, scene, resolveTrapping }, enemy, target, weapon, src.kind === 'distance' ? { dist: src.dist } : undefined, undefined, nue);
+    const dmg = src.kind === 'spell' ? src.value : frappe(src.weapon);
     const threat = threatOf(target);
-    const securesKill = dmg >= target.wounds.current && target.wounds.current > 0 ? Weff.killSecure : 0;
+    const blessures = (): number => (src.kind === 'spell' ? src.blessures?.() ?? 0 : frappe(src.weapon, true));
+    const securesKill = target.wounds.current > 0 && dmg >= target.wounds.current && blessures() >= target.wounds.current ? Weff.killSecure : 0;
     return Weff.damageDealt * dmg + Weff.threat * threat + securesKill - acharnement(target);
   };
   /** Ce que coûte de s'en prendre à qui est neutralisé, tant qu'un autre adversaire tient debout. */
   const acharnement = (target: Combatant): number => (isNeutralized(target, cat) && heroes.some((h) => !isNeutralized(h, cat)) ? Weff.overkill : 0);
   /** L'utilité d'un effet de `valeur` sur les `adversaires` qu'il atteint ensemble, comme un coup sur chacun (`attackUtility`) :
-   *  leur menace, et la mise hors de combat de ceux à qui il fait, `seul`, assez de mal ; sans adversaire, comme sur un allié (`peser`). */
+   *  leur menace, et la mise hors de combat de ceux à qui il fait perdre, `seul`, assez de Blessures ; sans adversaire, comme sur un allié (`peser`). */
   const utiliteSurTous = (atteints: readonly Combatant[], valeur: number, seul: (c: Combatant) => number): number => {
     if (!atteints.length) return peser(enemy, valeur);
     const vises = atteints.filter((c) => !acharnement(c));
@@ -786,8 +796,8 @@ export function decisionNotee(input: EnemyTurnInput): DecisionDeLIA {
     return Weff.damageDealt * valeur + Weff.threat * vises.reduce((n, c) => n + threatOf(c), 0) + Weff.killSecure * achevables.length - (vises.length ? 0 : Weff.overkill);
   };
 
-  const peser: DecisionDeLIA['peser'] = (cible, valeur) => (effectivelyHostile(enemy, cible)
-    ? attackUtility(cible, { kind: 'spell', value: valeur })
+  const peser: DecisionDeLIA['peser'] = (cible, valeur, blessures) => (effectivelyHostile(enemy, cible)
+    ? attackUtility(cible, { kind: 'spell', value: valeur, blessures })
     : Weff.damageDealt * valeur + Weff.threat * Math.max(0, ...heroes.map(threatOf)));
   // Gardes FORCÉES (psychologie/RAW, hors scoring) : la trace = action forcée, classement VIDE.
   const forced = (action: EnemyAction): DecisionDeLIA => { if (AI_TRACE) _lastRanking = []; return { action, utilite: 0, imposee: false, peser }; };
@@ -1156,11 +1166,11 @@ export function decisionNotee(input: EnemyTurnInput): DecisionDeLIA {
   }));
   // Mémos de position par case (`dangerAt`, `coverRank`) : ces deux grandeurs ne dépendent QUE de la case d'arrivée —
   // les héros, l'escouade et la scène ne bougent pas pendant la décision ni ses ré-énumérations (`aiApproachPlan`).
-  const dangerAt = (to: Pt): number => {
-    const k = cleCase(to);
+  const dangerAt = (to: Pt, nue?: true): number => {
+    const k = `${cleCase(to)}${nue ? '|nue' : ''}`;
     const vu = memo.dangers.get(k);
     if (vu !== undefined) return vu;
-    const v = dangerBrut(to);
+    const v = dangerBrut(to, nue);
     memo.dangers.set(k, v);
     return v;
   };
@@ -1173,13 +1183,14 @@ export function decisionNotee(input: EnemyTurnInput): DecisionDeLIA {
     memo.degatsSubis.set(cle, v);
     return v;
   };
-  const dangerBrut = (to: Pt): number => {
+  const dangerBrut = (to: Pt, nue?: true): number => {
+    const suite = nue ? '|nue' : '';
     let total = 0;
     for (const { h, monture, melee, ranged } of heroThreatWeapons) {
       if (!h.pos) continue;
       const dist = distanceEntre(echelleDe(scene), to, h.pos);
-      const dm = melee ? degatsSubis(`${h.id}|melee`, () => expectedDamage(h, enemy, melee, { kind: 'melee', monture })) : 0;
-      const dr = ranged ? degatsSubis(`${h.id}|distance|${dist}`, () => expectedDamage(h, enemy, ranged, { kind: 'distance', monture, distanceTiles: dist, metresPerTile: mpt, resolveTrapping })) : 0;
+      const dm = melee ? degatsSubis(`${h.id}|melee${suite}`, () => expectedDamage(h, enemy, melee, { kind: 'melee', monture, nue })) : 0;
+      const dr = ranged ? degatsSubis(`${h.id}|distance|${dist}${suite}`, () => expectedDamage(h, enemy, ranged, { kind: 'distance', monture, distanceTiles: dist, metresPerTile: mpt, resolveTrapping, nue })) : 0;
       total += Math.max(dm, dr); // le héros joue SON meilleur coup contre nous depuis cette case
     }
     return total;
@@ -1305,12 +1316,13 @@ export function decisionNotee(input: EnemyTurnInput): DecisionDeLIA {
     const { flow, cout } = garanti(gestesDesEffets(enemy).find((g) => g.id === gesteId), gesteId, 'geste offert à l’ennemi').effet.gesteOffert;
     const cible = cibleId === undefined ? undefined : adversaires.find((c) => c.id === cibleId);
     if (cibleId !== undefined && !cible) continue;
-    const mal = cible ? harmOfOps(enemy, cible, spellOpsVisees(flow, 'target'), cat, input.lieu) : 0;
+    const malDe = (c: Combatant, joue: Flow, garde: (op: GameOp) => boolean = () => true): number => harmOfOps(enemy, c, spellOpsVisees(joue, 'target').filter(garde), cat, input.lieu);
+    const mal = cible ? malDe(cible, flow) : 0;
     const gain = cible ? gainSurSoi(spellOps(flow, 'caster'))
       : valeurDeLaManoeuvre({ coutEnAvantage: 0, effects: [{ on: 'soi', flow }] }, enemy, [enemy], { elan: elanDe(enemy), refEnemy, horizon: HORIZON_DE_BENEFICE, catalogue: input.catalogue, combatants: input.combatants, scene: input.scene, lieu: input.lieu });
     const parLaZone = zone ? adversaires.filter((c) => zone.couverts.includes(c.id)).reduce((somme, c) =>
-      somme + attackUtility(c, { kind: 'spell', value: Math.max(1, zone.flow ? harmOfOps(enemy, c, spellOpsVisees(zone.flow, 'target'), cat, input.lieu) : 0) }), 0) : 0;
-    const v = gain + parLaZone + (cible && mal > 0 ? attackUtility(cible, { kind: 'spell', value: mal }) : 0);
+      somme + attackUtility(c, { kind: 'spell', value: Math.max(1, zone.flow ? malDe(c, zone.flow) : 0), blessures: () => (zone.flow ? malDe(c, zone.flow, opIsDamage) : 0) }), 0) : 0;
+    const v = gain + parLaZone + (cible && mal > 0 ? attackUtility(cible, { kind: 'spell', value: mal, blessures: () => malDe(cible, flow, opIsDamage) }) : 0);
     if (v > 0) candidates.push({ action: { kind: 'gesteOffert', gesteId, ...(cible ? { cibleId: cible.id } : {}) }, kind: 'gesteOffert', utility: v, targetId: (cible ?? enemy).id, coord: pos });
     else if (v === 0 && !cible && !cout) fauteDeMieux ??= { kind: 'gesteOffert', gesteId };
   }
@@ -1318,9 +1330,9 @@ export function decisionNotee(input: EnemyTurnInput): DecisionDeLIA {
   // === ATTAQUES IMMÉDIATES (`attaquesDeZone`) : leur valeur sur ceux qu'elles atteignent d'ici, et, `surLeTrajet`, la
   // meilleure place où se poser au-delà d'un adversaire. SWC 06 l.83
   if (!frenzied && !input.sansAction) for (const { id, def, indice, cibles } of input.attaquesDeZone ?? []) {
-    const valeurSur = (atteints: readonly Combatant[]): number => (atteints.length
-      ? valeurDeLaManoeuvre(def, enemy, atteints, { elan: elanDe(enemy), refEnemy, horizon: HORIZON_DE_BENEFICE, catalogue: input.catalogue, combatants: input.combatants, scene: input.scene, lieu: input.lieu, indice }) : 0);
-    const utiliteSur = (valeur: number, atteints: readonly Combatant[]): number => utiliteSurTous(atteints.filter((c) => heroes.includes(c)), valeur, (c) => valeurSur([c]));
+    const valeurSur = (atteints: readonly Combatant[], jouee = def): number => (atteints.length
+      ? valeurDeLaManoeuvre(jouee, enemy, atteints, { elan: elanDe(enemy), refEnemy, horizon: HORIZON_DE_BENEFICE, catalogue: input.catalogue, combatants: input.combatants, scene: input.scene, lieu: input.lieu, indice }) : 0);
+    const utiliteSur = (valeur: number, atteints: readonly Combatant[]): number => utiliteSurTous(atteints.filter((c) => heroes.includes(c)), valeur, (c) => valeurSur([c], { ...def, effects: def.effects?.map((e) => ({ ...e, flow: blessuresSeules(e.flow) })) }));
     const ici = valeurSur(cibles());
     if (ici > 0) candidates.push({ action: { kind: 'attaqueDeZone', attaqueId: id }, kind: 'attaqueDeZone', utility: utiliteSur(ici, cibles()), targetId: '', coord: pos });
     if (def.ciblage !== 'surLeTrajet') continue;
@@ -1356,6 +1368,9 @@ export function decisionNotee(input: EnemyTurnInput): DecisionDeLIA {
   const aboutit = (sp: CastableSpell, chance: Placement['chance']): boolean => chance(sp.landProb) > 0 || (focaliseEnPaix && focalisable(sp) && chance(sp.focusState.landProbNI0) > 0);
   const surLui = (sp: CastableSpell, c: Combatant): SpellPlacement => (sp.shape === 'self' ? { kind: 'self' } : { kind: 'unit', subject: c, ...(effectivelyHostile(enemy, c) ? suitesDe(sp, c) : {}) });
   const auCamp = [enemy, ...squad];
+  /** Ce que `sp` abouti fait perdre de Blessures à `c`, sans ce que valent ses autres effets. */
+  const blessuresDuSort = (sp: CastableSpell, c: Combatant): number =>
+    spellActionValue(enemy, { ...sp.data, effects: sp.data.effects && blessuresSeules(sp.data.effects) }, { kind: 'unit', subject: c }, evaluation(sp));
   /** Ceux de son camp hors de combat, encore posés sur le champ. */
   const tombes = combattants.filter((c) => c.pos && c.id !== enemy.id && !c.outOfRencontre && campOf(c) === campOf(enemy) && isOutOfAction(c, cat));
 
@@ -1394,7 +1409,7 @@ export function decisionNotee(input: EnemyTurnInput): DecisionDeLIA {
     const vautAuMoins = (a: typeof poses[number], b: typeof poses[number]): boolean => parmi(b.voulus, a.voulus) && parmi(a.subis, b.subis)
       && a.chance(sp.landProb) >= b.chance(sp.landProb) && (!focalisable(sp) || a.chance(sp.focusState.landProbNI0) >= b.chance(sp.focusState.landProbNI0));
     return poses.filter((p, i) => !poses.some((q, j) => vautAuMoins(q, p) && (j < i || !vautAuMoins(p, q))))
-      .map(({ centre, adverses, proches, chance }) => placement(centre, adverses, chance, nette(adverses, proches), (c) => nette([c], [])));
+      .map(({ centre, adverses, proches, chance }) => placement(centre, adverses, chance, nette(adverses, proches), (c) => blessuresDuSort(sp, c)));
   };
 
   /** Les placements de `sp`, sur lui-même, sur une cible ou en zone, où il vaut quelque chose s'il aboutit. */
@@ -1409,7 +1424,7 @@ export function decisionNotee(input: EnemyTurnInput): DecisionDeLIA {
       const chance: Placement['chance'] = (fiabilite) => fiabilite(c);
       if (!aboutit(sp, chance)) return [];
       const { valeur } = abouti(sp, c.id, () => ({ valeur: spellActionValue(enemy, sp.data, surLui(sp, c), evaluation(sp)) }));
-      return valeur > 0 ? [{ action: { kind: 'incantation', targetId: c.id, ...sort }, targetId: c.id, coord: c.pos, abouti: valeur, chance, utilite: (v) => peser(c, v) }] : [];
+      return valeur > 0 ? [{ action: { kind: 'incantation', targetId: c.id, ...sort }, targetId: c.id, coord: c.pos, abouti: valeur, chance, utilite: (v) => peser(c, v, () => v / valeur * blessuresDuSort(sp, c)) }] : [];
     });
   };
 
@@ -1436,7 +1451,7 @@ export function decisionNotee(input: EnemyTurnInput): DecisionDeLIA {
     if (!focalisable(sp) || !focaliseEnPaix) continue;
     const focalise = meilleurLancer(placements, sp.focusState.landProbNI0);
     if (!focalise || focalise.utility <= 0) continue;
-    const survie = Math.max(0.1, Math.min(1, 1 - dangerAt(pos) / Math.max(1, enemy.wounds.current)));
+    const survie = Math.max(0.1, Math.min(1, 1 - dangerAt(pos, true) / Math.max(1, enemy.wounds.current)));
     candidates.push({ action: { kind: 'focalisation', spell: sp.id }, kind: 'focalisation', utility: focalise.utility * survie / (sp.focusState.rounds + 1), targetId: '', coord: null });
     committingPrep ||= offensif;
   }
