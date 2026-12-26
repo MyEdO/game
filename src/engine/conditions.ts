@@ -89,7 +89,17 @@ import {
   passifsAvecLesTraits,
 } from './trauma';
 import { incomingDamageNullified } from './mitigation';
-import { effetsAgissants, malusTu, memeSource, passifsRecus, quiSEcoule, suiviDeLaSuspension, suspendLeTemps, tempsSuspendu } from './suspension';
+import {
+  effetsAgissants,
+  malusTu,
+  memeSource,
+  passifsPosesSur,
+  passifsRecus,
+  quiSEcoule,
+  suiviDeLaSuspension,
+  suspendLeTemps,
+  tempsSuspendu,
+} from './suspension';
 import { easeDifficulty } from './tests';
 import { POLITIQUES_DU_COEUR } from './politiqueDuCoeur';
 import { apercoit } from './perception';
@@ -691,13 +701,14 @@ export function hasSurgeryLockedCondition(c: Combatant): boolean {
  *
  * Pions de l'État `name` qu'un retrait peut ôter à `c` : aucun si l'État est absent ou verrouillé (LDB 18),
  * hors pions qu'un canal passif porte ; tous par sa source (`parSaSource`) ; au repos (`parLeRepos`), sans ceux qui portent
- * leur propre échéance, et aucun d'un État qu'un passif projeté rend tenace (op `etatTenace`). LSS 36 l.9
+ * leur propre échéance, et aucun d'un État qu'un passif projeté rend tenace (op `etatTenace`), sauf `eprouve`, son
+ * Test réussi. LSS 36 l.9 ; MDG 11 l.205
  */
-export function pionsRetirables(c: Combatant, name: string, parSaSource = false, cat: Catalogue = catalogueDuProcessus(), parLeRepos = false): number {
+export function pionsRetirables(c: Combatant, name: string, parSaSource = false, cat: Catalogue = catalogueDuProcessus(), parLeRepos = false, eprouve = false): number {
   etatExige(name, cat);
   const existing = c.conditions.find((x) => x.id === name);
   if (!existing || (!parSaSource && isConditionLocked(existing, c, cat))) return 0;
-  if (parLeRepos && passifsRecus(c).some((m) => m.op.op === 'etatTenace' && m.op.etat.id === name)) return 0;
+  if (parLeRepos && passifsPosesSur(c).some((op) => op.op === 'etatTenace' && op.etat.id === name && !(eprouve && op.test))) return 0;
   return parSaSource ? existing.value : Math.max(0, natifs(existing) - nombreProtege(existing, c, cat, parLeRepos));
 }
 
@@ -809,7 +820,7 @@ function retirerPionsLies(c: Combatant, inst: ConditionInstance, n: number, cat:
   for (const p of avant) {
     if (!cible) retraits += Math.min(n - retraits, p.rang - precedent - 1);
     precedent = p.rang;
-    if (cible ? cible(p) : retraits < n && (verrouCompris || !protege(p, c, cat, portee === 'parLeRepos'))) retraits++;
+    if (cible ? cible(p) : retraits < n && (verrouCompris || !protege(p, c, cat, auRepos(portee)))) retraits++;
     else restants.push({ ...p, rang: p.rang - retraits });
   }
   if (restants.length) inst.pionsLies = restants;
@@ -869,13 +880,16 @@ export function echoirPionsLies(c: Combatant, a: number, journal: Applique, cat:
   retirerLesPions(c, pionLieEchu(a), journal, cat);
 }
 
-/** Les pions qu'un retrait peut ôter : les natifs libres (`pionsRetirables`), les mêmes sans échéance propre, les natifs
+/** Les pions qu'un retrait peut ôter : les natifs libres (`pionsRetirables`), les mêmes sans échéance propre, ceux que le Test d'un
+ *  État tenace rend au repos, les natifs
  *  verrou compris, ou tous ceux de sa source. CRB 042 l.33, l.93-95 */
-type PorteeDuRetrait = 'natifs' | 'parLeRepos' | 'verrouCompris' | 'parSaSource';
+type PorteeDuRetrait = 'natifs' | 'parLeRepos' | 'parLeReposEprouve' | 'verrouCompris' | 'parSaSource';
+
+const auRepos = (portee: PorteeDuRetrait): boolean => portee === 'parLeRepos' || portee === 'parLeReposEprouve';
 
 function retireEtat(c: Combatant, name: string, value: number, portee: PorteeDuRetrait, a: Applique, cat: Catalogue): void {
   const existing = inscriptible(c).conditions.find((x) => x.id === name);
-  const libres = Math.min(value, pionsRetirables(c, name, portee === 'parSaSource', cat, portee === 'parLeRepos'));
+  const libres = Math.min(value, pionsRetirables(c, name, portee === 'parSaSource', cat, auRepos(portee), portee === 'parLeReposEprouve'));
   if (!existing) return;
   const n = portee === 'verrouCompris' ? Math.min(value, natifs(existing)) : libres;
   if (n <= 0) return;
@@ -1521,6 +1535,8 @@ export interface EtatTestCtx { skill?: string; sense?: PairedSense; disease?: st
   /** L'id de l'autre partie du Test, son Statut et le monde, que lit une Condition `testMod.quand`. VDM 08 l.548 ; ADE3 34 l.55 */
   autrePartie?: string;
   vsStatus?: Status;
+  /** La Compétence du Test auquel il s'oppose (`JetDeTest.competenceAdverse`). DSLF 024 l.27 */
+  competenceAdverse?: string;
   monde?: ConditionCtx['monde'];
   /** La menace à laquelle le Test résiste (`FlowTest.menace`). LDB 10 l.1016-1020 */
   menace?: MenaceId;
@@ -2010,7 +2026,7 @@ export function spellDurationPlusSource(e: ActiveEffect, cat: Catalogue = catalo
   const spellId = e.spell?.spellId ?? e.sourceSpellId;
   if (!spellId) return false;
   const d = entreeDe('spells', spellId, cat)?.duration;
-  return (d?.kind === 'rounds' || d?.kind === 'clock') && d.plus === true;
+  return (d?.kind === 'rounds' || d?.kind === 'clock') && d.plus !== undefined;
 }
 
 /** Offre de prolongation d'UN Sort (LDB 47 l.311) : tous les effets GELÉS (`awaitingExtension`) qu'il a posés
@@ -2062,8 +2078,8 @@ export function finDEffet(c: Combatant, e: Pick<ActiveEffect, 'label' | 'source'
   return entreeDeFait(c, { genre: 'effet', cible: c.id, camp: campOf(c), effetActif: sourceDuLot(e), valeur: -1, ...(demeure ? { demeure } : {}) });
 }
 
-/** Résout l'offre de prolongation (LDB 47 l.311) d'UN Sort, pour TOUS ses effets GELÉS : succès (Test de
- *  Force Mentale réussi) → +1 Round, effets dégelés ; refus/échec → expiration NORMALE (mêmes réversions
+/** Résout l'offre de prolongation (LDB 47 l.311) d'UN Sort, pour TOUS ses effets GELÉS : succès (Test
+ *  réussi) → +1 Round, effets dégelés ; refus/échec → expiration NORMALE (mêmes réversions
  *  que `removeActiveEffects` — traits/armes/ressources accordés repris). Fonction PARTAGÉE par la
  *  résolution PNJ (inline, hook `end-of-round`) et l'applier de cascade héros (`sortProlongeTest`). */
 export function resolvePlusExtension(
@@ -2267,6 +2283,7 @@ export function basculerHorsDeCombat<T>(c: Combatant, auteur: string | null, ges
   const avant = isOutOfAction(c, cat);
   const pb = c.wounds?.current;
   const issue = geste();
+  if (pb != null && c.wounds.current < pb) delete c.soinJusqua; // LDB 43 l.20
   // CRB 038 l.31. Toute perte effective expose une fois dans la journée, même sans Critique.
   if (pb != null && c.wounds.current < pb && !isInanimate(c) && plaiesOuvertesActives(cat)
     && !traitCapability(c.traits, 'etatsDeSourceMagique', cat)) c.plaieOuverte = true; // VDM 13 l.518

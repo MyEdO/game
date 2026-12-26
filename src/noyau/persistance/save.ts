@@ -243,18 +243,19 @@ function successionValide(valeur: unknown, nombreParticipants: number): boolean 
     && Object.entries(retires ?? {}).every(([id, retire]) => !('fate' in retire) || successeurs.has(id));
 }
 
+const sourceDeLaCauseSchema = z.strictObject({
+  kind: z.enum(Object.keys(CATEGORY_BY_SOURCE_KIND)), id: z.string().min(1),
+  lancer: z.strictObject({ parId: z.string().min(1), dr: z.number() }).optional(),
+});
 const causeDuDecesSchema = z.discriminatedUnion('genre', [
-  z.strictObject({ genre: z.literal('coup'), assaillantId: idHerosDeSuccession.optional() }),
+  z.strictObject({ genre: z.literal('coup'), assaillantId: idHerosDeSuccession.optional(), source: sourceDeLaCauseSchema.optional() }),
   z.strictObject({ genre: z.literal('agonie') }),
   z.strictObject({ genre: z.literal('hemorragie') }),
   z.strictObject({ genre: z.literal('maladie'), maladieId: z.string().min(1).optional() }),
-  z.strictObject({
-    genre: z.literal('effet'),
-    source: z.strictObject({ kind: z.enum(Object.keys(CATEGORY_BY_SOURCE_KIND)), id: z.string().min(1) }).optional(),
-  }),
+  z.strictObject({ genre: z.literal('effet'), source: sourceDeLaCauseSchema.optional() }),
   z.strictObject({ genre: z.literal('noyade') }),
   z.strictObject({ genre: z.literal('suffocation') }),
-  z.strictObject({ genre: z.literal('bannissement') }),
+  z.strictObject({ genre: z.literal('bannissement'), source: sourceDeLaCauseSchema.optional() }),
   z.strictObject({ genre: z.literal('dissolution') }),
 ]);
 

@@ -209,6 +209,7 @@ export const effetsDeSortSchema = mecaniqueDe({
   dureeDeLaSource: 'admis',
   'condition.incantationCritique': 'admis',
   'condition.touches': 'admis',
+  'condition.cibleEnVue': 'admis',
   'charMod.min': 'admis',
   'charMod.max': 'admis',
   opsDuNavire: 'admis',
@@ -266,7 +267,8 @@ const ajoutsDOptionSchema = nommerChamps(z.strictObject({
 const optionDeSurincantationSchema = nommerChamps(z.strictObject({
   id: z.string().min(1),
   label: z.string().min(1),
-  dr: z.number().int().min(1),
+  /** 0 : gratuite. VDM 11 l.448 */
+  dr: z.number().int().min(0),
   chaque: z.literal(true).optional(),
   max: formuleSansTirageSchema.optional(),
   remplace: z.literal(true).optional(),
@@ -276,13 +278,14 @@ const optionDeSurincantationSchema = nommerChamps(z.strictObject({
 }).superRefine((v, ctx) => {
   if (!v.sort && !v.ajoute && !v.effects) ctx.addIssue({ code: 'custom', message: 'une option change le sort (« sort »), en augmente une valeur (« ajoute ») ou lui ajoute des effets (« effects »).' });
   if (v.max !== undefined && !v.chaque) ctx.addIssue({ code: 'custom', path: ['max'], message: '« max » borne les prises d’une option « chaque » : écrire « chaque », ou retirer « max ».' });
+  if (v.chaque && !v.dr) ctx.addIssue({ code: 'custom', path: ['chaque'], message: 'une option gratuite se prend une fois : lui donner un coût en DR, ou retirer « chaque ».' });
   if (v.chaque && !v.ajoute && !v.effects) ctx.addIssue({ code: 'custom', path: ['chaque'], message: '« sort » remplace une valeur et ne gagne rien à la deuxième prise : écrire « ajoute » ou « effects », ou retirer « chaque ».' });
   if (!opsRetenues(v.effects, (n) => n.op === 'push' && n.direction === 'auChoix').next().done)
     ctx.addIssue({ code: 'custom', path: ['effects'], message: 'une option ne demande aucun cap au lanceur : écrire la direction de la poussée à la place de « auChoix ».' });
 }), {
   id: { label: 'Identifiant' },
   label: { label: 'Libellé' },
-  dr: { label: 'Coût en DR' },
+  dr: { label: 'Coût en DR', hint: '0 : gratuite' },
   chaque: {
     label: 'Pour chaque +N DR',
     hint: 'L’option se prend plusieurs fois : une alternative entre options, ou un effet qui ne se met pas à l’échelle. Une seule quantité qui grandit s’écrit « de: option » dans les effets du sort ; « avec +N DR », un palier « slThreshold » à « de: option »',
@@ -294,10 +297,10 @@ const optionDeSurincantationSchema = nommerChamps(z.strictObject({
   effects: { label: 'Effets' },
 });
 
-/** La feuille de Condition se lit-elle sur le seul lanceur (ou sur les règles de la partie) ? */
+/** La feuille de Condition se lit-elle sur le seul lanceur (ou sur les règles de la partie), ou sur ce qu'est la cible pour lui ? VDM 11 l.448 */
 const seLitSurLeLanceur = (f: Condition): boolean => {
   if (f.kind === 'regle' || f.kind === 'casterChaosDomain') return true;
-  if (f.kind === 'relation') return false;
+  if (f.kind === 'relation') return f.who === 'target';
   const acteurs = [...opsRetenues(f, (n) => 'who' in n)];
   return acteurs.length > 0 && acteurs.every((n) => n.who === 'caster');
 };
@@ -311,12 +314,12 @@ const groupeDeSurincantationSchema = nommerChamps(z.strictObject({
 }).superRefine((v, ctx) => {
   if (!v.echelle && !v.options?.length) ctx.addIssue({ code: 'custom', message: 'un groupe ouvre au moins une option (« options ») ou l’échelle du sort (« echelle »).' });
   if (v.condition) walkConditionLeaves(v.condition, (f) => {
-    if (!seLitSurLeLanceur(f)) ctx.addIssue({ code: 'custom', path: ['condition'], message: `la condition d’une option se juge sur le lanceur : « ${f.kind} » doit le nommer (« who: caster »), jamais la cible ni la scène.` });
+    if (!seLitSurLeLanceur(f)) ctx.addIssue({ code: 'custom', path: ['condition'], message: `la condition d’une option se juge sur le lanceur : « ${f.kind} » doit le nommer (« who: caster »), ou dire la relation de la cible au lanceur, jamais la scène.` });
   });
   if (!opsRetenues([v.prix, v.options], (n) => n.de === 'option', (n) => n.de === 'objetsDeLaCible').next().done)
     ctx.addIssue({ code: 'custom', message: 'une option a un prix fixe : « de: option » appartient à l’échelle, dans les effets du sort.' });
 }), {
-  condition: { label: 'Condition', hint: 'Lue sur le lanceur' },
+  condition: { label: 'Condition', hint: 'Lue sur le lanceur, ou sur la relation de la cible au lanceur' },
   prix: { label: 'Prix', hint: 'Opérations subies une fois par le lanceur dès qu’une option du groupe est prise' },
   echelle: { label: 'Gouverne l’échelle du sort', hint: 'Condition et prix valent aussi pour l’option « par +N DR » écrite dans les effets du sort' },
   options: { label: 'Options' },

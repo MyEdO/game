@@ -1638,9 +1638,11 @@ export interface ItemInstance extends ProprietesIntrinsequesDObjet {
   /** L'objet est rangé hors du monde par le sort `sort`, comme chaque objet qu'il contient : ni poids, ni prise, ni usage tant qu'on ne
    *  l'en retire pas ; perdu passé la minute `jusquA`, ou `rendu` ; sous `parLeSort`, ce sort seul le rend. VDM 08 l.482 ; ISS 11 l.29-31 ; DSLF 018 l.51 */
   horsDuMonde?: { sort: string; jusquA?: number; rendu?: true; parLeSort?: true };
+  /** Nul ne perçoit l'objet, jusqu'à la minute `jusquA` ou à demeure (`inapercu.cibleObjet`). LDB 42 l.203 */
+  inapercu?: { jusquA?: number };
   /** L'état d'un vivre ou d'un objet (`etats-d-objet.json`), jusqu'à la minute `jusquA` ou à demeure (`poserLEtatDeLObjet`). LDB 47 l.97 ; RM 48 l.179 ; VDM 10 l.465 */
   etat?: { id: string; jusquA?: number };
-  /** Le combattant (`Combatant.id`) au corps duquel l'objet fut pris. EDOC 13 l.493 */
+  /** Le combattant (`Combatant.id`) de qui vient l'objet : pris à son corps, volé, reçu de lui (`patchDuTransfert`). EDOC 13 l.363, l.493 */
   provenance?: string;
   /** Contenant (sac/sac à dos, LDB 64) : capacité de rangement en Enc (« Contenu »). Propagé de TrappingData.container. */
   container?: { capacity: number };
@@ -1768,8 +1770,8 @@ export type CauseDuDeces =
   | { genre: 'noyade' }
   /** LDB 18 l.346 */
   | { genre: 'suffocation' }
-  /** LDB 85 l.98 */
-  | { genre: 'bannissement' }
+  /** `source` : le sort qui bannit. LDB 85 l.98 ; LDB 48 l.341 */
+  | { genre: 'bannissement'; source?: EffectSource }
   /** LDB 85 l.199 */
   | { genre: 'dissolution' };
 
@@ -2202,6 +2204,10 @@ export interface Combatant {
   /** Trauma psychologique « Cauchemars » (LDB 21 l.95) : chaque nuit, Test de Calme Facile (+40) ou
    *  Exténué. Posé par l'Effet d'éditeur `inflictNightmares` (assigné par l'auteur, jamais inventé). */
   nightmares?: boolean;
+  /** Les pertes de Caractéristique qui se regagnent (`charDamage.regain`), `reste` à regagner. LRCC 23 l.303 */
+  caracteristiquesPerdues?: { characteristic: CharKey; reste: number; regain: import('../data/schemas/grammaire/valeurs').RegainDeCaracteristique }[];
+  /** La minute où finit le soin qu'il donne ou reçoit (`ScheduledEffect.interruptible`), levée par toute Blessure perdue. LDB 43 l.20 */
+  soinJusqua?: number;
   /** CRB 038 l.31. Perte réelle encore sans soin depuis la dernière clôture de journée. */
   plaieOuverte?: boolean;
   /** CRB 039 l.173-175. Infections de plaies, indépendantes des maladies. */
@@ -2518,7 +2524,7 @@ export function modificateurDeDifficulte(id: Difficulty, coeur: Coeur): number {
 }
 
 /** VOCABULAIRE FERMÉ des étapes qui se jettent en bande par la machinerie de nuit (`nightBands`, #1117) — la cascade
- *  de NUIT et les routes qui empruntent sa bande d'Exposition (mer, Étape) ; les 27 `kind` réellement émis : 16 par les Tests d'entretien DIFFÉRÉS (`UpkeepDeferTest`, dont le tirage `localisation-de-maladie` et l'entretien des bêtes `animal-neglige` et
+ *  de NUIT et les routes qui empruntent sa bande d'Exposition (mer, Étape) ; les 28 `kind` réellement émis : 17 par les Tests d'entretien DIFFÉRÉS (`UpkeepDeferTest`, dont le tirage `localisation-de-maladie` et l'entretien des bêtes `animal-neglige` et
  *  `soin-des-animaux`, `upkeep.ts`), 7 construits par le flux de nuit,
  *  2 par le camp d'une compagnie (`campement`, `campement-resistance`, `restFlow.ts`), 1 par l'entretien de MER (`merExposition` — MÊME règle d'Exposition, AUTRE route, donc autre kind :
  *  les ORDRES d'une traversée ne commandent que le sien, cf. `voyageCadence.KINDS_SOUS_ORDRES`), 1 par l'Étape de
@@ -2526,7 +2532,7 @@ export function modificateurDeDifficulte(id: Difficulty, coeur: Coeur): number {
  *  Union au TYPE = premier rideau : un kind inventé ne compile pas ; le résolveur d'enjeu jette en
  *  second rideau. Ajouter une étape qui se jette en bande = l'ajouter ICI et lui authorer son entrée d'enjeu. */
 export const NIGHT_TEST_KINDS = [
-  'faim', 'soif', 'recuperation', 'cauchemar', 'exposition-nocturne', 'merExposition', 'exposition-delestage',
+  'faim', 'soif', 'recuperation', 'cauchemar', 'extenue-tenace', 'exposition-nocturne', 'merExposition', 'exposition-delestage',
   'plaie-ouverte', 'infection-plaie',
   'marche-forcee', 'convalescence-fracture', 'maladie-test-quotidien', 'maladie-perte-localisee', 'localisation-de-maladie', 'maladie-persistance',
   'maladie-fin-de-duree', 'maladie-epreuve-tiree', 'maladie-fin-de-symptome', 'protection-du-soignant', 'contagion', 'risque-de-contagion', 'dessoulage', 'campement', 'campement-resistance', 'animal-neglige', 'soin-des-animaux',

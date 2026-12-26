@@ -649,7 +649,8 @@ function branchesAttendues(n: Exclude<NoeudABranches, { kind: 'pourChaque' | 're
   if (n.kind === 'choix') {
     const payable = (option: (typeof n.options)[number]): boolean => {
       const points = option.cout?.points ?? 0;
-      const reserve = deSaReserve(option.cout) ? determinationDe(n.par ? cible : auteur) : elan;
+      const payeur = n.par ? cible : auteur;
+      const reserve = option.cout?.en === 'fate' ? payeur.fate ?? 0 : deSaReserve(option.cout) ? determinationDe(payeur) : elan;
       return !option.prix && typeof points === 'number'
         && (option.cout?.en === 'fortune' ? vautSaChance(option, optionDOffice(n.options), points, auteur, cible, elan, plateau, cat) : points <= reserve);
     };

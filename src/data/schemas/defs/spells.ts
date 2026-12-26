@@ -27,6 +27,7 @@ import {
   conditionAuxKinds,
   conditionSurLaVue,
   cibleObjetSchema,
+  variante,
 } from '../grammaire/mecanique';
 import { impactDiffereSchema, souffleDuSortSchema, voisinsDuProjectileSchema } from '../grammaire/projectile';
 import { affinerAvecCatalogues, ref, refs } from '../grammaire/ref';
@@ -188,8 +189,11 @@ const champs = {
   declenches: z.array(triggeredEffectSchema).min(1).optional(),
   /** LDB 47 l.17 */
   surincantation: surincantationSchema.optional(),
-  /** LDB 46 l.119 */
-  plusieursExemplaires: z.literal(true).optional(),
+  /** LDB 46 l.119 ; LRCC 23 l.361 */
+  plusieursExemplaires: z.union([
+    variante('Sans borne', z.literal(true)),
+    variante('Au plus (lu sur le lanceur)', formuleSansTirageSchema),
+  ]).optional(),
   /** VDM 07 l.366 */
   unSeulParCible: z.literal(true).optional(),
   editionExclusive: z.literal(true).optional(),
@@ -202,7 +206,7 @@ const champs = {
 export const VARIANT_RESOLVED_FIELDS = ['desc', 'descRef', 'source', 'cn', 'range', 'target', 'duration', 'missile', 'damage', 'damagePerSL', 'bypass', 'ignoreBE', 'voisins', 'localisationAuChoix', 'cibleObjet', 'impactDiffere', 'breathAttack', 'effects', 'surincantation', 'contactALaMain'] as const;
 
 /** La Durée porte-t-elle le « + » de fin ? LDB 47 l.311 */
-const ajoutDeDuree = (d: object | null | undefined): boolean => !!d && 'plus' in d && d.plus === true;
+const ajoutDeDuree = (d: object | null | undefined): boolean => !!d && 'plus' in d && d.plus !== undefined;
 
 const doc = document(
   'spells',

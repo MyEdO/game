@@ -486,6 +486,18 @@ export function tickTraumaRecovery(c: Combatant, days: number, defer: UpkeepDefe
   return log;
 }
 
+/** Un soin de Blessures critiques guérit-il la séquelle `t` : une convalescence, ou une fiche qui s'y prête (`soinDeCritique`) ?
+ *  LDB 43 l.97 ; PDTC 27 l.234 */
+export const guerieParUnSoinDeCritique = (t: Trauma, cat: Catalogue): boolean =>
+  t.kind != null || (!!t.traumaId && !!entreeDe('traumas', t.traumaId, cat)?.soinDeCritique);
+
+/** Retire à `c` ses séquelles de la fiche `id`. PDTC 27 l.234 */
+export function guerirLaSequelle(c: Combatant, id: string): Applique {
+  const gueries = (c.traumas ?? []).filter((t) => t.traumaId === id);
+  if (gueries.length) c.traumas = c.traumas!.filter((t) => t.traumaId !== id);
+  return gueries.map((t) => entreeDeGuerison(c, t));
+}
+
 /** Guérit `c` de jusqu'à `n` Blessures critiques de convalescence (déchirures et fractures, à `kind` ; jamais une
  *  amputation), leurs séquelles comprises. Mute `c`, rend chaque séquelle guérie. LDB 43 l.97 */
 export function cureCriticalWounds(c: Combatant, n: number, cat: Catalogue = catalogueDuProcessus()): Applique {
@@ -497,10 +509,10 @@ export function cureCriticalWounds(c: Combatant, n: number, cat: Catalogue = cat
   const soignees = new Set<string>();
   for (const t of c.traumas) {
     const deja = t.critiqueId && soignees.has(t.critiqueId);
-    if ((left > 0 || deja) && t.kind != null) {
+    if ((left > 0 || deja) && guerieParUnSoinDeCritique(t, cat)) {
       if (!deja) left -= 1;
       if (t.critiqueId) soignees.add(t.critiqueId);
-      else decompterUnCritiqueGueri(c);
+      else if (!t.cosmetic) decompterUnCritiqueGueri(c);
       log.push(entreeDeGuerison(c, t));
     } else kept.push(t);
   }
@@ -821,7 +833,7 @@ export function stampCriticalEscalation(
 /**
  * Séquelles POST-guérison (LDB 18 l.61 « Blessure spectaculaire » / l.72 « Nez cassé ») : « Une fois que la
  * blessure est guérie… ». La guérison d'une Blessure critique est définie par le RAW (« Guérir les Blessures
- * critiques », l.304 : « pas guéries tant que tous les États associés n'ont pas été retirés et que tous les
+ * critiques », l.304 : « pas gueries tant que tous les États associés n'ont pas été retirés et que tous les
  * modificateurs non permanents n'ont pas été supprimés ») → pour chaque marqueur `onHealGrant` dont AUCUN des
  * États `whenClear` n'est plus porté : retire le marqueur, décompte la Blessure critique (`criticalWounds`) et
  * octroie la cicatrice (fiche `scar`, séquelle PERMANENTE visible/éditable). Appelé au POINT UNIQUE de retrait

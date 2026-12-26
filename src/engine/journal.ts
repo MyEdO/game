@@ -1063,7 +1063,7 @@ export type EntreeDuJournal = HabitCommun & (
   | { sorte: 'refus'; raison: RaisonDuRefus }
   /** Les runes de `objet` s'endorment, ou se réveillent (`null`). DPG 33 l.37, l.43 */
   | { sorte: 'sommeilDeRune'; objet: PlayerText; sommeil: SommeilDeRune | null }
-  | { sorte: 'consequencePerdue'; source: SourceDuFait; absent: 'cible' | 'navire' }
+  | { sorte: 'consequencePerdue'; source: SourceDuFait; absent: 'cible' | 'navire' | 'repos' }
   | { sorte: 'narration'; texte: PlayerText; nombre?: number }
   /** La pose d'une zone de bataille pour `rounds` Rounds, ou sa dissipation ; `zone`, son entité et son libellé (`sourceDuLot`) ;
    *  `bloqueLaVue`, une zone qui coupe les Lignes de vue. LDB 47 l.15, l.28 ; LDB 85 l.329 */
@@ -1317,7 +1317,7 @@ export type EntreeDuCoup = Extract<EntreeDuJournal, { sorte: 'coup' }>;
 export const entreeDeNarration = (texte: PlayerText): EntreeDuJournal => ({ sorte: 'narration', texte });
 
 /** L'entrée de la conséquence de `source` non appliquée, ce qu'elle visait (`absent`) n'étant pas en jeu. */
-export const entreeDeConsequencePerdue = (source: SourceDuFait, absent: 'cible' | 'navire'): EntreeDuJournal => ({ sorte: 'consequencePerdue', source, absent });
+export const entreeDeConsequencePerdue = (source: SourceDuFait, absent: 'cible' | 'navire' | 'repos'): EntreeDuJournal => ({ sorte: 'consequencePerdue', source, absent });
 
 /** L'entrée qui désigne la donnée `cible`. */
 export const entreeDeDonnee = (cible: CodexTarget, detail?: DetailDeDonnee): EntreeDuJournal =>

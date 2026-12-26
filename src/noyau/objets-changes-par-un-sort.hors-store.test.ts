@@ -124,16 +124,16 @@ describe('l’état d’un vivre', () => {
     expect(repas({ id: 'sain' }, 'repas-mauvais')).toContain('nourrir');
   });
   it('un état écrit au catalogue suffit : ce qu’il ajoute au repas, ce dont il garde, et sa fin avec sa cause', () => {
-    const effet = (...ops: GameOp[]) => ({ kind: 'effet', effet: { type: 'ops', ops } }) as const;
+    const effet = (...ops: GameOp[]) => ({ kind: 'effet', effet: { type: 'ops', ops } }) as never;
     const etat = { type: 'etats-d-objet', source: { book: 'livre-de-base', page: 240 } } as const;
     const cat = catalogueDeTest({
       ...livreDe(catalogueDuJeu5e()), 'etats-d-objet.json': [
         { ...etat, id: 'sale', label: 'Salé', repas: effet({ op: 'condition', id: { id: 'sonne' } }) },
-        { ...etat, id: 'scelle', label: 'Scellé', passager: true, empeche: ['sale'] },
+        { ...etat, id: 'scelle', label: 'Scellé', passager: true, empeche: ['sale'] as never },
       ],
     });
     const c = pion('mage', 'heros', 0, [objet('ration'), objet('ration', { uid: 'r2' })]);
-    const poser = (id: string, uid: string) => applyOps(c, [{ op: 'poserLEtatDeLObjet', etat: { id } }], { idNeuf: idsDeTest, catalogue: cat, objet: uid, defaultUntilTime: 90 });
+    const poser = (id: string, uid: string) => applyOps(c, [{ op: 'poserLEtatDeLObjet', etat: { id } } as GameOp], { auteurId: null, idNeuf: idsDeTest, catalogue: cat, objet: uid, defaultUntilTime: 90 });
     poser('scelle', 'ration');
     poser('sale', 'ration');
     poser('sale', 'r2');

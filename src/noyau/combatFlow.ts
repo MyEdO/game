@@ -1350,6 +1350,7 @@ import {
   rendreALEquipage,
   MAIN_RENDUE,
   adjacentAuMeneur,
+  opsDeLaHonte,
   soutiensPossibles,
   type SignalDeSuite,
 } from './combatEffects';
@@ -4208,7 +4209,8 @@ export function applyCriticalToTarget(
     return 'aucune';
   }
   const severity = prerolled ? undefined : resolveCritSeverity(target, location, overkill, ctx?.critTwice, undefined, { get, choisit: ctx?.attackerId, severite: ctx?.severite, entree: ctx?.entree });
-  const crit = critiqueDUneTete(target, prerolled ?? severity!.crit, cat);
+  const tire = critiqueDUneTete(target, prerolled ?? severity!.crit, cat);
+  const crit = ctx?.sansFracture ? { ...tire, traumas: tire.traumas.filter((s) => s.kind !== 'fracture') } : tire;
   surLeCritique?.(crit);
   consumeActiveFlag(target, 'critiqueFatal'); // VDM 07 l.368
   // AA 07 l.79
@@ -5194,12 +5196,12 @@ function imposerLeCritique(get: Get, set: SetFn, porteur: Combatant, lieu: HitLo
  *  combat et qu'aucun siège ne tient se joue d'office (`ouvrirAuSlotLibre`). CRB 037 l.45 ; DSLF 090 l.11,
  *  l.31 ; LDB 63 l.30 ; AA 12 l.57 */
 export function subirUneBlessureCritique(
-  get: Get, set: SetFn, porteur: Combatant, { lieu, severite, entree, illusoire }: Extract<GameOp, { op: 'blessureCritique' }>, log: EntreeDuJournal[], sort: SortDeLIllusion,
+  get: Get, set: SetFn, porteur: Combatant, { lieu, severite, entree, sansFracture, illusoire }: Extract<GameOp, { op: 'blessureCritique' }>, log: EntreeDuJournal[], sort: SortDeLIllusion,
 ): void {
   if (porteur.dead) return;
   if (severite === 'prixDeLObjet') throw new Error(`Blessure critique de « ${porteur.label} » au prix d’un objet qu’aucune composition n’a figé (flowDeLActivite).`);
-  const voulu: CritiqueVoulu = { ...(severite === undefined ? {} : { severite }), ...(entree === undefined ? {} : { entree }), ...(illusoire ? { illusion: { ...illusoire, sort } } : {}) };
-  ouvrirAuSlotLibre(get, set, () => (lieu === 'corps'
+  const voulu: CritiqueVoulu = { ...(severite === undefined ? {} : { severite }), ...(entree === undefined ? {} : { entree }), ...(sansFracture && { sansFracture }), ...(illusoire ? { illusion: { ...illusoire, sort } } : {}) };
+  ouvrirAuSlotLibre(get, set, () => (lieu === 'corps' || lieu === 'tete'
     ? imposerLeCritique(get, set, porteur, lieu, voulu, log)
     : pousserLaNouvelleLocalisation(get, set, porteur, 'localisationDeCritique', voulu, lieu === 'aleatoire' ? undefined : TABLES_DE_MEMBRE[lieu])));
 }
@@ -8959,9 +8961,15 @@ export function refusDIncanter(s: JeuAvecCatalogue, caster: Combatant, spell: Sp
 }
 
 /** Refus de relancer `spell`, actif (`isSpellActive`), à son lanceur : la Prière aux deux cœurs, le Sort au cœur 4e. Un Sort Instantané
- *  a pris fin ; celui qui en permet plusieurs (`plusieursExemplaires`) reste ouvert. LDB 46 l.119 ; LDB 40 l.17 ; CRB 065 l.17 */
+ *  a pris fin ; celui qui en permet plusieurs (`plusieursExemplaires`) reste ouvert, jusqu'au nombre d'effets actifs qu'il dit, l'enduit d'une arme excepté.
+ *  LDB 46 l.119 ; LDB 40 l.17 ; CRB 065 l.17 ; LRCC 23 l.361 */
 function refusDuSortActif(s: JeuAvecCatalogue, caster: Combatant, spell: SpellData): RaisonDuRefus | null {
-  if (spell.plusieursExemplaires || spell.duration?.kind === 'instant') return null;
+  const { plusieursExemplaires } = spell;
+  if (plusieursExemplaires === true || spell.duration?.kind === 'instant') return null;
+  if (plusieursExemplaires) {
+    const actifs = (caster.activeEffects ?? []).filter((e) => !e.enchantRef && isFromSpell(e, spell.id, caster.id)).length;
+    return actifs < valeurSansTirage(plusieursExemplaires, caster, catalogueDu(s)) ? null : { motif: 'sortDejaActif', qui: nomDe(caster), sort: { id: spell.id } };
+  }
   if (!castInfoIsPrayer(spell) && coeurDeLaPartie(catalogueDu(s)) === '5e') return null;
   return isSpellActive(spell.id, caster.id, porteursDeSorts(s), zonesEnJeu(s), catalogueDu(s)) ? { motif: 'sortDejaActif', qui: nomDe(caster), sort: { id: spell.id } } : null;
 }
@@ -10051,7 +10059,7 @@ export function aiOvercastPlan(
     .sort((a, b) => distanceDeCombat(scene, caster, a, cat) - distanceDeCombat(scene, caster, b, cat) || 0)
     .slice(0, capacite));
 
-  const groupes = surincantationFermee(pc, cat) ? [] : optionsDuLancement(caster, spell, cat, pc.formeChoisie);
+  const groupes = surincantationFermee(pc, cat) ? [] : optionsDuLancement(caster, spell, cat, pc.formeChoisie, pool.find((c) => c.id === pc.targetId));
   const sousOptions = (prises: readonly OptionDuLancement[]): SortJoue => (prises.length ? choixDuLanceur(spell, {}, prises) : spell);
   const clesDe = (prises: readonly OptionDuLancement[]) => prises.map((o) => o.cle);
   const survitAuPrix = (prises: readonly OptionDuLancement[], drDOption = 0): boolean => {
@@ -10079,7 +10087,7 @@ export function aiOvercastPlan(
   let prises: OptionDuLancement[] = [];
   for (;;) {
     const payables = groupes.filter((g) => g.ouvert).flatMap((g) => g.options)
-      .filter((o) => nombreDePrises(clesDe(prises), o.cle) < prisesAuPlus(o, caster, cat) && o.dr <= drRestantsDeSurincantation(source, surplus, {}, prises, cat))
+      .filter((o) => o.dr > 0 && nombreDePrises(clesDe(prises), o.cle) < prisesAuPlus(o, caster, cat) && o.dr <= drRestantsDeSurincantation(source, surplus, {}, prises, cat))
       .map((o) => ({ dr: o.dr, avec: optionsPrises(groupes, [...clesDe(prises), o.cle]) }))
       .filter(({ avec }) => survitAuPrix(avec) && !poseEnDouble(sousOptions(avec).effects, spell.effects));
     if (!payables.length) break;
@@ -12163,15 +12171,15 @@ function sensDuPlusProche(battle: BattleState, scene: Scene, corps: Combatant, c
   return proche ? sensDepuis(corps.pos!, proche.pos!, echelle) : null;
 }
 
-/** Le crochet d'`applyOps` qui JOUE les ops `auCavalier` et `desarconner` (`OpsCtx.onCavalier`). VDM 11 l.263 */
+/** Le crochet d'`applyOps` qui JOUE les ops `aLAutreEnSelle` et `desarconner` (`OpsCtx.onCavalier`). VDM 11 l.263 */
 export function crochetDuCavalier(get: Get, set: SetFn): Required<Pick<OpsCtx, 'onCavalier'>> {
   return {
     onCavalier: (op, cible, ctx) => {
       const { battle, scene } = get();
       if (!battle || !scene) return [];
-      if (op.op === 'auCavalier') {
-        const cavalier = riderOf(battle, cible);
-        if (cavalier) routeTriggeredTest(get, set, cavalier, ctx.caster ?? cavalier, op.flow, { ...ctx }, true);
+      if (op.op === 'aLAutreEnSelle') {
+        const autre = op.qui === 'cavalier' ? riderOf(battle, cible) : mountOf(battle, cible);
+        if (autre) routeTriggeredTest(get, set, autre, ctx.caster ?? autre, op.flow, { ...ctx }, true);
         return [];
       }
       const a: Applique = [];
@@ -16936,7 +16944,7 @@ export const TABLES = {
       if (!porteur || porteur.dead) return {};
       const lieu = localisationTiree(step.table?.result?.id);
       const applique: Applique = [];
-      imposerLeCritique(get, set, porteur, lieu, { severite: step.meta?.severite, entree: step.meta?.entree, illusion: step.meta?.illusion }, applique);
+      imposerLeCritique(get, set, porteur, lieu, { severite: step.meta?.severite, entree: step.meta?.entree, sansFracture: step.meta?.sansFracture, illusion: step.meta?.illusion }, applique);
       return { applique };
     },
     /** La distance de l'arme désarmée est choisie, ou sa saisie : saisie, elle va au vainqueur ; sinon, au palier de la
@@ -17055,10 +17063,15 @@ export const TABLES = {
       const { pendingCast: pc, catalogue } = get();
       const lanceur = pc && actorIn(get(), pc.casterId);
       if (!pc || !lanceur || !estJete(step.result)) return undefined;
+      const garde = step.result.success ? undefined : opsDuPorteur(lanceur, 'testAvantLePeche', catalogue)[0];
       if (step.result.success) set({ pendingCast: { ...pc, commandementRompu: true } });
       else if (pc.result) set({ pendingCast: { ...pc, extraTargetIds: pc.extraTargetIds?.filter((id) => !priereFeraitPecher(lanceur, pc.spellId, id, catalogue)) } });
       else renoncerALIncantation(get, set);
-      return undefined;
+      const honte = garde ? opsDeLaHonte(garde, !!get().battle) : [];
+      if (!honte.length) return undefined;
+      const faits = applyOps(lanceur, honte, { idNeuf: get().forgerUnId, auteurId: lanceur.id, now: get().gameTime, catalogue });
+      set(touchActors(get()));
+      return { applique: faits };
     },
     ventsDuLancement: (get, set, step) => {
       const pc = get().pendingCast;

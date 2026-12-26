@@ -1,4 +1,4 @@
-import type { Combatant, HitLocation, ItemInstance, Weapon } from './types';
+import { CHAR_LABELS, type Combatant, type HitLocation, type ItemInstance, type Weapon } from './types';
 import { isUnarmed } from './items';
 import { estMagique, isUnbreakable } from './qualities/dispatch';
 import { sauvegardeImperdable, solideSaveThreshold } from './weaponDamage';
@@ -269,7 +269,7 @@ export const estNomDeMarqueurDeCombat = (op: string): boolean => (MARQUEURS_DE_C
  *  - `interruptFocus` : `applyFocusInterruption`, sur la feuille que joue `runCombatFlow` ; VDM 02 l.326 ;
  *  - `incantationImparfaite` : `onImparfaite` (`crochetDImparfaite`) ;
  *  - `lierLaBete`, `desapprendreLeTrait` : `onBetePossedee` (`crochetDuLien`), sur la bête possédée qu'elles visent ;
- *  - `auCavalier`, `desarconner` : `onCavalier` (`crochetDuCavalier`), sur la monture ou le cavalier qu'elles visent ;
+ *  - `aLAutreEnSelle`, `desarconner` : `onCavalier` (`crochetDuCavalier`), sur la monture ou le cavalier qu'elles visent ;
  *  - `feuDuDecor` : `onFeuDuDecor` (`crochetDuFeu`), sur les feux des cases du sort ;
  *  - `porteDuDecor` : `onPorteDuDecor` (`crochetDeLaPorte`), sur la porte ou le contenant visé ;
  *  - `reveler` : `onRevelation` (`crochetDeRevelation`), au siège du lanceur ;
@@ -279,7 +279,7 @@ export const estNomDeMarqueurDeCombat = (op: string): boolean => (MARQUEURS_DE_C
  *  - `deplacerLaZone` : `onZoneDeplacee` (`crochetDeZoneDeplacee`), sur les zones du Sort qui l'offre ;
  *  - `retirerDuJeu` : `onRetraitDuJeu` (`crochetDuRetraitDuJeu`), sur celui qu'elle retire de la rencontre ;
  *  - `naitreLeFamilier` : le même qu'à la bête, sur le créateur du familier. #5698 #7465 ; ADE II 04 l.162 */
-const OPS_DU_WALKER_DE_COMBAT = ['summon', 'donnerUnOrdre', 'scheduleRespawn', 'interruptFocus', 'incantationImparfaite', 'lierLaBete', 'naitreLeFamilier', 'desapprendreLeTrait', 'auCavalier', 'desarconner', 'reveler', 'poserLEtatDuLieu', 'concevoir', 'feuDuDecor', 'porteDuDecor', 'deplacerLaZone', 'retirerDuJeu'] as const satisfies readonly GameOp['op'][];
+const OPS_DU_WALKER_DE_COMBAT = ['summon', 'donnerUnOrdre', 'scheduleRespawn', 'interruptFocus', 'incantationImparfaite', 'lierLaBete', 'naitreLeFamilier', 'desapprendreLeTrait', 'aLAutreEnSelle', 'desarconner', 'reveler', 'poserLEtatDuLieu', 'concevoir', 'feuDuDecor', 'porteDuDecor', 'deplacerLaZone', 'retirerDuJeu'] as const satisfies readonly GameOp['op'][];
 export type NomDOpDuWalkerDeCombat = (typeof OPS_DU_WALKER_DE_COMBAT)[number];
 export const estNomDOpDuWalkerDeCombat = (op: string): boolean => (OPS_DU_WALKER_DE_COMBAT as readonly string[]).includes(op);
 /** `oups` : tirée par `onOups` (`crochetDeLOups`), sur le jet manqué de l'auteur. HEPG 30 l.17 */
@@ -354,6 +354,7 @@ interface ChampsDOp {
   intoxicate: 'ivresse';
   reduceDiseaseDays: 'jours';
   abregerLaFracture: 'jours';
+  cureCriticalWound: `regain.${number}`;
   fracturer: 'convalescence';
   wounds: 'localisation' | 'jambe';
   removeShipPoste: 'poste';
@@ -629,6 +630,9 @@ const DES_DUNE_OP: { [K in keyof ChampsDOp]: (o: Extract<GameOp, { op: K }>, tar
   // RM 48 l.35
   abregerLaFracture: (o, _target, ctx): DeDeclare<ChampsDOp['abregerLaFracture']>[] =>
     [{ champ: 'jours', spec: { ...o.dice, n: o.dice.n + slBonus(ctx, o.dicePerSL) }, libelle: t('op.fractureAbregee.de'), unite: 'jours' }],
+  // LRCC 23 l.303
+  cureCriticalWound: (o, target): DeDeclare<ChampsDOp['cureCriticalWound']>[] => (o.sequelle || o.regeneration ? [] : target.caracteristiquesPerdues ?? []).flatMap(({ characteristic, regain }, rang) => (regain.soinDeCritique
+    ? [{ champ: `regain.${rang}` as const, spec: regain.soinDeCritique, libelle: t('op.regainDeCaracteristique.de', { car: CHAR_LABELS[characteristic] }) }] : [])),
   // LDB 18 l.202
   fracturer: (o, target, ctx): DeDeclare<ChampsDOp['fracturer']>[] => {
     const { joursDus } = fractureDeLOp(o, target, ctx);
@@ -939,6 +943,7 @@ export function opDemandeUnDe(op: GameOp, cat?: Catalogue): boolean {
   switch (op.op) {
     case 'wounds': return !!op.projectile || op.localisationAuHasard !== undefined || op.apFrom === 'jambe' || desDesFormules(op).length > 0;
     case 'reduceDiseaseDays': return op.dice !== undefined;
+    case 'cureCriticalWound': return !op.sequelle && !op.regeneration;
     case 'objetPerdu': return op.tirage === 'auHasard';
     case 'push': return op.direction === 'auHasard' || desDesFormules(op).length > 0;
     case 'deitySkillMod': return op.pick !== 'all';

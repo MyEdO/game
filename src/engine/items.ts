@@ -840,8 +840,8 @@ export const sertLeDomaine = (lie: string, domaine: string | undefined, cat: Cat
 export const unitesDeLObjet = (it: Pick<ItemInstance, 'qty'>): number => it.qty ?? 1;
 
 /** Unités intactes du trapping `trappingId` dans les inventaires de `porteurs`. */
-export function unitesDuTrapping(porteurs: readonly { items?: readonly Pick<ItemInstance, 'trappingId' | 'qty' | 'destroyed' | 'horsDuMonde'>[] }[], trappingId: string): number {
-  return porteurs.reduce((n, c) => n + objetsAuMonde(c).filter((i) => i.trappingId === trappingId && !i.destroyed).reduce((u, i) => u + unitesDeLObjet(i), 0), 0);
+export function unitesDuTrapping(porteurs: readonly { items?: readonly Pick<ItemInstance, 'trappingId' | 'qty' | 'destroyed' | 'horsDuMonde'>[] }[], trappingId: string | undefined): number {
+  return porteurs.reduce((n, c) => n + objetsAuMonde(c).filter((i) => (trappingId === undefined || i.trappingId === trappingId) && !i.destroyed).reduce((u, i) => u + unitesDeLObjet(i), 0), 0);
 }
 
 /** Unités prises à chaque porteur, par uid d'objet. */
@@ -2720,7 +2720,7 @@ export function deLaMatiereVisee(it: { matiere?: MatiereDObjet; subType?: ItemIn
 export function enVersionMetallique(it: ItemInstance, resolveTrapping: TrappingResolver | undefined, cat: Catalogue): Partial<Pick<ItemInstance, 'matiere' | 'subType' | 'pa' | 'qualities' | 'enc'>> {
   if (it.kind !== 'armor') return { matiere: 'metal' };
   const groupes = collectionDuCatalogue('weaponGroups', cat).flatMap((g) => (g.kind === 'armour' && g.matiere === 'metal' ? [{ id: g.id as string, couche: g.couche ?? 0 }] : [])).sort((a, b) => a.couche - b.couche);
-  const groupe = garanti(matiereDuGroupe(it.subType, cat) === undefined ? groupes[0] : groupes.at(-1), it.uid, 'Groupe d’armure métallique');
+  const groupe = garanti(matiereDuGroupe(it.subType, cat) === undefined ? groupes[0] : groupes[groupes.length - 1], it.uid, 'Groupe d’armure métallique');
   const couvre = new Set(it.locs);
   const note = (p: GabaritDObjet): number[] => {
     const communs = (p.locs ?? []).filter((l) => couvre.has(l)).length;

@@ -301,11 +301,8 @@
                 "test": {
                   "characteristic": "force-mentale",
                   "difficulty": "accessible"
-                }
-              },
-              {
-                "op": "narrative",
-                "text": "Bénédiction de Conscience : Sur un échec, elle est couverte de honte et ne peut pas effectuer d'Action."
+                },
+                "actionPerdue": true
               }
             ]
           }
@@ -12997,28 +12994,19 @@
       ]
     },
     "effects": {
-      "kind": "sequence",
-      "etapes": [
-        {
-          "kind": "effet",
-          "effet": {
-            "type": "ops",
-            "on": "target",
-            "ops": [
-              {
-                "op": "banish",
-                "onlyGroups": [
-                  "demon"
-                ]
-              },
-              {
-                "op": "narrative",
-                "text": "Fauche-démon : Si le Sort bannit avec succès un démon, quiconque regardait en direction de la cible, à moins qu'il possède le Talent Magie des Arcanes (Lumière), reçoit +DR État Aveuglé."
-              }
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "on": "target",
+        "ops": [
+          {
+            "op": "banish",
+            "onlyGroups": [
+              "demon"
             ]
           }
-        }
-      ]
+        ]
+      }
     },
     "source": {
       "book": "livre-de-base",
@@ -13037,7 +13025,67 @@
     "family": "arcane",
     "opposed": {
       "characteristic": "force-mentale"
-    }
+    },
+    "declenches": [
+      {
+        "trigger": "onDeath",
+        "on": {
+          "near": "soi",
+          "radiusMeters": {
+            "charOf": "force-mentale"
+          },
+          "parmi": {
+            "kind": "all",
+            "of": [
+              {
+                "kind": "regarde",
+                "vers": "point"
+              },
+              {
+                "kind": "not",
+                "of": {
+                  "kind": "has",
+                  "who": "target",
+                  "what": "talent",
+                  "ref": {
+                    "id": "magie-des-arcanes",
+                    "spec": "lumiere"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "flow": {
+          "kind": "si",
+          "condition": {
+            "kind": "parCeSort"
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "condition",
+                  "id": {
+                    "id": "aveugle"
+                  },
+                  "value": {
+                    "minimum": 1,
+                    "of": {
+                      "sl": "incantation"
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      }
+    ],
+    "maison": "Qui se tient à (Force Mentale) mètres du démon banni, au plus, est ébloui s’il regardait vers lui ; +DR compte le DR net de l’Incantation opposée, 1 au moins. Valeurs maison révisables (#6255)."
   },
   {
     "id": "filet-d-amyntok",
@@ -16505,6 +16553,52 @@
                             "on": "target",
                             "ops": [
                               {
+                                "op": "aura",
+                                "rangeMeters": 0,
+                                "affects": "cavalier",
+                                "passive": [
+                                  {
+                                    "op": "testMod",
+                                    "skills": [
+                                      {
+                                        "id": "chevaucher"
+                                      }
+                                    ],
+                                    "amount": 20,
+                                    "quand": {
+                                      "kind": "has",
+                                      "who": "target",
+                                      "what": "talent",
+                                      "ref": {
+                                        "id": "magie-des-arcanes",
+                                        "spec": "ombres"
+                                      }
+                                    }
+                                  },
+                                  {
+                                    "op": "testMod",
+                                    "skills": [
+                                      {
+                                        "id": "chevaucher"
+                                      }
+                                    ],
+                                    "amount": -20,
+                                    "quand": {
+                                      "kind": "not",
+                                      "of": {
+                                        "kind": "has",
+                                        "who": "target",
+                                        "what": "talent",
+                                        "ref": {
+                                          "id": "magie-des-arcanes",
+                                          "spec": "ombres"
+                                        }
+                                      }
+                                    }
+                                  }
+                                ]
+                              },
+                              {
                                 "op": "tantQue",
                                 "si": {
                                   "kind": "not",
@@ -16577,7 +16671,8 @@
                                     "on": "target",
                                     "ops": [
                                       {
-                                        "op": "auCavalier",
+                                        "op": "aLAutreEnSelle",
+                                        "qui": "cavalier",
                                         "flow": {
                                           "kind": "effet",
                                           "effet": {
@@ -16620,19 +16715,6 @@
                     }
                   }
                 ]
-              }
-            ]
-          }
-        },
-        {
-          "kind": "effet",
-          "effet": {
-            "type": "ops",
-            "on": "target",
-            "ops": [
-              {
-                "op": "narrative",
-                "text": "Destrier d'Ombre : Les cavaliers possédant le Talent Magie des Arcanes (Ombre) le font avec un bonus de +20 aux Tests de Chevaucher. Ceux qui ne possèdent pas le Talent subissent une pénalité de -20 aux Tests de Chevaucher."
               }
             ]
           }
@@ -16706,6 +16788,52 @@
                                 "on": "target",
                                 "ops": [
                                   {
+                                    "op": "aura",
+                                    "rangeMeters": 0,
+                                    "affects": "cavalier",
+                                    "passive": [
+                                      {
+                                        "op": "testMod",
+                                        "skills": [
+                                          {
+                                            "id": "chevaucher"
+                                          }
+                                        ],
+                                        "amount": 20,
+                                        "quand": {
+                                          "kind": "has",
+                                          "who": "target",
+                                          "what": "talent",
+                                          "ref": {
+                                            "id": "magie-des-arcanes",
+                                            "spec": "ombres"
+                                          }
+                                        }
+                                      },
+                                      {
+                                        "op": "testMod",
+                                        "skills": [
+                                          {
+                                            "id": "chevaucher"
+                                          }
+                                        ],
+                                        "amount": -20,
+                                        "quand": {
+                                          "kind": "not",
+                                          "of": {
+                                            "kind": "has",
+                                            "who": "target",
+                                            "what": "talent",
+                                            "ref": {
+                                              "id": "magie-des-arcanes",
+                                              "spec": "ombres"
+                                            }
+                                          }
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  {
                                     "op": "tantQue",
                                     "si": {
                                       "kind": "not",
@@ -16778,7 +16906,8 @@
                                         "on": "target",
                                         "ops": [
                                           {
-                                            "op": "auCavalier",
+                                            "op": "aLAutreEnSelle",
+                                            "qui": "cavalier",
                                             "flow": {
                                               "kind": "effet",
                                               "effet": {
@@ -16821,19 +16950,6 @@
                         }
                       }
                     ]
-                  }
-                ]
-              }
-            },
-            {
-              "kind": "effet",
-              "effet": {
-                "type": "ops",
-                "on": "target",
-                "ops": [
-                  {
-                    "op": "narrative",
-                    "text": "Destrier d'Ombre : Les cavaliers possédant le Talent *Magie des Arcanes (Ombres)* le font avec un bonus de +20 aux Tests de Chevaucher. Ceux qui ne possèdent pas ce Talent subissent une pénalité de −20 à ces mêmes Tests."
                   }
                 ]
               }
@@ -23539,28 +23655,47 @@
               "value": -2
             },
             "alors": {
-              "kind": "effet",
-              "effet": {
-                "type": "ops",
-                "on": "target",
-                "ops": [
-                  {
-                    "op": "grantTrait",
-                    "trait": {
-                      "id": "demoniaque",
-                      "value": 8
-                    }
+              "kind": "choix",
+              "par": "cible",
+              "invite": "Dépenser un Point de Destin pour garder son corps ?",
+              "options": [
+                {
+                  "id": "destin",
+                  "label": "Le dépenser",
+                  "cout": {
+                    "en": "fate",
+                    "points": 1
                   },
-                  {
-                    "op": "allegeance",
-                    "conduite": "soi"
-                  },
-                  {
-                    "op": "narrative",
-                    "text": "À moins que la Cible ne dépense un Point de Destin, le contrôle du Personnage passe au MJ."
+                  "flow": {
+                    "kind": "sequence",
+                    "etapes": []
                   }
-                ]
-              }
+                },
+                {
+                  "id": "succomber",
+                  "label": "Laisser le démon le posséder",
+                  "flow": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "grantTrait",
+                          "trait": {
+                            "id": "demoniaque",
+                            "value": 8
+                          }
+                        },
+                        {
+                          "op": "allegeance",
+                          "conduite": "soi"
+                        }
+                      ]
+                    }
+                  }
+                }
+              ]
             },
             "sinon": {
               "kind": "effet",
@@ -23731,59 +23866,270 @@
                           "id": "resistance"
                         },
                         "difficulty": "accessible",
+                        "difficultyBy": [
+                          {
+                            "cond": {
+                              "kind": "effetDurable",
+                              "id": "obsession-4"
+                            },
+                            "difficulty": "tresDifficile"
+                          },
+                          {
+                            "cond": {
+                              "kind": "effetDurable",
+                              "id": "obsession-3"
+                            },
+                            "difficulty": "difficile"
+                          },
+                          {
+                            "cond": {
+                              "kind": "effetDurable",
+                              "id": "obsession-2"
+                            },
+                            "difficulty": "complexe"
+                          },
+                          {
+                            "cond": {
+                              "kind": "effetDurable",
+                              "id": "obsession-1"
+                            },
+                            "difficulty": "intermediaire"
+                          }
+                        ],
                         "menace": "magie"
                       },
                       "reussite": {
                         "kind": "sequence",
-                        "etapes": []
+                        "etapes": [
+                          {
+                            "kind": "si",
+                            "condition": {
+                              "kind": "effetDurable",
+                              "id": "obsession-1"
+                            },
+                            "alors": {
+                              "kind": "effet",
+                              "effet": {
+                                "type": "ops",
+                                "on": "target",
+                                "ops": [
+                                  {
+                                    "op": "leverLEffetDurable",
+                                    "effet": "obsession-1"
+                                  }
+                                ]
+                              }
+                            }
+                          },
+                          {
+                            "kind": "si",
+                            "condition": {
+                              "kind": "effetDurable",
+                              "id": "obsession-2"
+                            },
+                            "alors": {
+                              "kind": "effet",
+                              "effet": {
+                                "type": "ops",
+                                "on": "target",
+                                "ops": [
+                                  {
+                                    "op": "leverLEffetDurable",
+                                    "effet": "obsession-2"
+                                  }
+                                ]
+                              }
+                            }
+                          },
+                          {
+                            "kind": "si",
+                            "condition": {
+                              "kind": "effetDurable",
+                              "id": "obsession-3"
+                            },
+                            "alors": {
+                              "kind": "effet",
+                              "effet": {
+                                "type": "ops",
+                                "on": "target",
+                                "ops": [
+                                  {
+                                    "op": "leverLEffetDurable",
+                                    "effet": "obsession-3"
+                                  }
+                                ]
+                              }
+                            }
+                          },
+                          {
+                            "kind": "si",
+                            "condition": {
+                              "kind": "effetDurable",
+                              "id": "obsession-4"
+                            },
+                            "alors": {
+                              "kind": "effet",
+                              "effet": {
+                                "type": "ops",
+                                "on": "target",
+                                "ops": [
+                                  {
+                                    "op": "leverLEffetDurable",
+                                    "effet": "obsession-4"
+                                  }
+                                ]
+                              }
+                            }
+                          }
+                        ]
                       },
                       "echec": {
-                        "kind": "si",
-                        "condition": {
-                          "kind": "maladresse"
-                        },
-                        "alors": {
-                          "kind": "effet",
-                          "effet": {
-                            "type": "ops",
-                            "on": "target",
-                            "ops": [
-                              {
-                                "op": "effetDurable",
-                                "effet": "distrait",
-                                "durationHours": {
-                                  "minimum": 1,
-                                  "of": {
-                                    "sum": [
-                                      {
-                                        "dice": {
-                                          "n": 1,
-                                          "sides": 10
-                                        }
-                                      },
-                                      {
-                                        "times": {
-                                          "of": {
-                                            "bonusOf": "force-mentale"
+                        "kind": "sequence",
+                        "etapes": [
+                          {
+                            "kind": "si",
+                            "condition": {
+                              "kind": "maladresse"
+                            },
+                            "alors": {
+                              "kind": "effet",
+                              "effet": {
+                                "type": "ops",
+                                "on": "target",
+                                "ops": [
+                                  {
+                                    "op": "effetDurable",
+                                    "effet": "distrait",
+                                    "durationHours": {
+                                      "minimum": 1,
+                                      "of": {
+                                        "sum": [
+                                          {
+                                            "dice": {
+                                              "n": 1,
+                                              "sides": 10
+                                            }
                                           },
-                                          "factor": -1
+                                          {
+                                            "times": {
+                                              "of": {
+                                                "bonusOf": "force-mentale"
+                                              },
+                                              "factor": -1
+                                            }
+                                          }
+                                        ]
+                                      }
+                                    },
+                                    "passive": [
+                                      {
+                                        "op": "restriction",
+                                        "gating": {
+                                          "action": "none"
                                         }
                                       }
                                     ]
                                   }
-                                },
-                                "passive": [
-                                  {
-                                    "op": "restriction",
-                                    "gating": {
-                                      "action": "none"
-                                    }
-                                  }
                                 ]
                               }
-                            ]
+                            }
+                          },
+                          {
+                            "kind": "si",
+                            "condition": {
+                              "kind": "not",
+                              "of": {
+                                "kind": "effetDurable",
+                                "id": "obsession-4"
+                              }
+                            },
+                            "alors": {
+                              "kind": "si",
+                              "condition": {
+                                "kind": "effetDurable",
+                                "id": "obsession-3"
+                              },
+                              "alors": {
+                                "kind": "effet",
+                                "effet": {
+                                  "type": "ops",
+                                  "on": "target",
+                                  "ops": [
+                                    {
+                                      "op": "leverLEffetDurable",
+                                      "effet": "obsession-3"
+                                    },
+                                    {
+                                      "op": "effetDurable",
+                                      "effet": "obsession-4"
+                                    }
+                                  ]
+                                }
+                              },
+                              "sinon": {
+                                "kind": "si",
+                                "condition": {
+                                  "kind": "effetDurable",
+                                  "id": "obsession-2"
+                                },
+                                "alors": {
+                                  "kind": "effet",
+                                  "effet": {
+                                    "type": "ops",
+                                    "on": "target",
+                                    "ops": [
+                                      {
+                                        "op": "leverLEffetDurable",
+                                        "effet": "obsession-2"
+                                      },
+                                      {
+                                        "op": "effetDurable",
+                                        "effet": "obsession-3"
+                                      }
+                                    ]
+                                  }
+                                },
+                                "sinon": {
+                                  "kind": "si",
+                                  "condition": {
+                                    "kind": "effetDurable",
+                                    "id": "obsession-1"
+                                  },
+                                  "alors": {
+                                    "kind": "effet",
+                                    "effet": {
+                                      "type": "ops",
+                                      "on": "target",
+                                      "ops": [
+                                        {
+                                          "op": "leverLEffetDurable",
+                                          "effet": "obsession-1"
+                                        },
+                                        {
+                                          "op": "effetDurable",
+                                          "effet": "obsession-2"
+                                        }
+                                      ]
+                                    }
+                                  },
+                                  "sinon": {
+                                    "kind": "effet",
+                                    "effet": {
+                                      "type": "ops",
+                                      "on": "target",
+                                      "ops": [
+                                        {
+                                          "op": "effetDurable",
+                                          "effet": "obsession-1"
+                                        }
+                                      ]
+                                    }
+                                  }
+                                }
+                              }
+                            }
                           }
-                        }
+                        ]
                       }
                     }
                   }
@@ -23818,19 +24164,15 @@
                     }
                   }
                 }
-              },
-              {
-                "op": "narrative",
-                "text": "En cas d’échec, les Tests suivants deviennent **Intermédiaire (+0),** puis si les échecs s’enchaînent, les Tests sont de plus en plus difficiles"
-              },
-              {
-                "op": "narrative",
-                "text": "Vous devez posséder un objet chéri ou précieux appartenant à la Cible."
               }
             ]
           }
         }
       ]
+    },
+    "conditionDeLancement": {
+      "kind": "hasItem",
+      "provenance": "target"
     },
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
@@ -23838,7 +24180,7 @@
     },
     "family": "chaos",
     "uneFois": "parDomaine",
-    "maison": "Valeur maison : tout à son obsession, la cible ne fait aucune Action (EDOC 13 l.368), #6255."
+    "maison": "Valeur maison : tout à son obsession, la cible ne fait aucune Action (EDOC 13 l.368). L’objet de la cible est tout objet pris, volé ou reçu d’elle (l.363). La difficulté monte d’un cran à chaque échec suivi, jusqu’à Très difficile, et une réussite la rend à Accessible (l.368), #6255."
   },
   {
     "id": "odieux-messager",
@@ -25523,6 +25865,21 @@
                               "kind": "sequence",
                               "etapes": [
                                 {
+                                  "kind": "effet",
+                                  "effet": {
+                                    "type": "ops",
+                                    "on": "target",
+                                    "ops": [
+                                      {
+                                        "op": "leverLEffetDurable",
+                                        "sort": {
+                                          "id": "parole-de-tzeentch"
+                                        }
+                                      }
+                                    ]
+                                  }
+                                },
+                                {
                                   "kind": "test",
                                   "test": {
                                     "skill": {
@@ -25553,8 +25910,29 @@
                                             }
                                           },
                                           {
-                                            "op": "narrative",
-                                            "text": "ne peuvent pas prendre d'Ambition à court terme pendant les 1d10 semaines suivantes."
+                                            "op": "effetDurable",
+                                            "effet": "sans-ambition-courte",
+                                            "durationHours": {
+                                              "times": {
+                                                "of": {
+                                                  "dice": {
+                                                    "n": 1,
+                                                    "sides": 10
+                                                  }
+                                                },
+                                                "factor": 168
+                                              }
+                                            },
+                                            "passive": [
+                                              {
+                                                "op": "restriction",
+                                                "gating": {
+                                                  "ambitions": [
+                                                    "ambition-courte"
+                                                  ]
+                                                }
+                                              }
+                                            ]
                                           }
                                         ]
                                       }
@@ -25572,21 +25950,6 @@
                                         ]
                                       }
                                     }
-                                  }
-                                },
-                                {
-                                  "kind": "effet",
-                                  "effet": {
-                                    "type": "ops",
-                                    "on": "target",
-                                    "ops": [
-                                      {
-                                        "op": "leverLEffetDurable",
-                                        "sort": {
-                                          "id": "parole-de-tzeentch"
-                                        }
-                                      }
-                                    ]
                                   }
                                 }
                               ]
@@ -25614,6 +25977,21 @@
                               "kind": "sequence",
                               "etapes": [
                                 {
+                                  "kind": "effet",
+                                  "effet": {
+                                    "type": "ops",
+                                    "on": "target",
+                                    "ops": [
+                                      {
+                                        "op": "leverLEffetDurable",
+                                        "sort": {
+                                          "id": "parole-de-tzeentch"
+                                        }
+                                      }
+                                    ]
+                                  }
+                                },
+                                {
                                   "kind": "test",
                                   "test": {
                                     "skill": {
@@ -25644,8 +26022,29 @@
                                             }
                                           },
                                           {
-                                            "op": "narrative",
-                                            "text": "ne peuvent pas prendre d'Ambition à court terme pendant les 1d10 semaines suivantes."
+                                            "op": "effetDurable",
+                                            "effet": "sans-ambition-courte",
+                                            "durationHours": {
+                                              "times": {
+                                                "of": {
+                                                  "dice": {
+                                                    "n": 1,
+                                                    "sides": 10
+                                                  }
+                                                },
+                                                "factor": 168
+                                              }
+                                            },
+                                            "passive": [
+                                              {
+                                                "op": "restriction",
+                                                "gating": {
+                                                  "ambitions": [
+                                                    "ambition-courte"
+                                                  ]
+                                                }
+                                              }
+                                            ]
                                           }
                                         ]
                                       }
@@ -25663,21 +26062,6 @@
                                         ]
                                       }
                                     }
-                                  }
-                                },
-                                {
-                                  "kind": "effet",
-                                  "effet": {
-                                    "type": "ops",
-                                    "on": "target",
-                                    "ops": [
-                                      {
-                                        "op": "leverLEffetDurable",
-                                        "sort": {
-                                          "id": "parole-de-tzeentch"
-                                        }
-                                      }
-                                    ]
                                   }
                                 }
                               ]
@@ -30282,73 +30666,58 @@
       ]
     },
     "effects": {
-      "kind": "sequence",
-      "etapes": [
+      "kind": "choix",
+      "invite": "Quel soin apporter ?",
+      "options": [
         {
-          "kind": "choix",
-          "invite": "Quel soin apporter ?",
-          "options": [
-            {
-              "id": "blessures",
-              "label": "Guérir (Bonus de Sociabilité) Blessures",
-              "flow": {
-                "kind": "effet",
-                "effet": {
-                  "type": "ops",
-                  "on": "target",
+          "id": "blessures",
+          "label": "Guérir (Bonus de Sociabilité) Blessures",
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "delayed",
+                  "afterMinutes": 10,
                   "ops": [
                     {
-                      "op": "delayed",
-                      "afterMinutes": 10,
-                      "ops": [
-                        {
-                          "op": "heal",
-                          "amount": {
-                            "bonusOf": "sociabilite"
-                          }
-                        }
-                      ]
+                      "op": "heal",
+                      "amount": {
+                        "bonusOf": "sociabilite"
+                      }
                     }
-                  ]
+                  ],
+                  "interruptible": true
                 }
-              }
-            },
-            {
-              "id": "maladie",
-              "label": "Traiter 1 maladie contractée naturellement",
-              "flow": {
-                "kind": "effet",
-                "effet": {
-                  "type": "ops",
-                  "on": "target",
-                  "ops": [
-                    {
-                      "op": "delayed",
-                      "afterMinutes": 10,
-                      "ops": [
-                        {
-                          "op": "cureDisease",
-                          "count": 1
-                        }
-                      ]
-                    }
-                  ]
-                }
-              }
+              ]
             }
-          ]
+          }
         },
         {
-          "kind": "effet",
-          "effet": {
-            "type": "ops",
-            "on": "target",
-            "ops": [
-              {
-                "op": "narrative",
-                "text": "Caresse de Rhya : S'il est interrompu, le Miracle devra être invoqué de nouveau."
-              }
-            ]
+          "id": "maladie",
+          "label": "Traiter 1 maladie contractée naturellement",
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "delayed",
+                  "afterMinutes": 10,
+                  "ops": [
+                    {
+                      "op": "cureDisease",
+                      "count": 1,
+                      "saufMagiques": true
+                    }
+                  ],
+                  "interruptible": true
+                }
+              ]
+            }
           }
         }
       ]
@@ -30392,7 +30761,8 @@
                                     "bonusOf": "sociabilite"
                                   }
                                 }
-                              ]
+                              ],
+                              "interruptible": true
                             }
                           ]
                         }
@@ -30413,9 +30783,11 @@
                               "ops": [
                                 {
                                   "op": "cureDisease",
-                                  "count": 1
+                                  "count": 1,
+                                  "saufMagiques": true
                                 }
-                              ]
+                              ],
+                              "interruptible": true
                             }
                           ]
                         }
@@ -36155,22 +36527,25 @@
       ]
     },
     "effects": {
-      "kind": "sequence",
-      "etapes": [
-        {
-          "kind": "effet",
-          "effet": {
-            "type": "ops",
-            "on": "target",
-            "ops": [
-              {
-                "op": "narrative",
-                "text": "Malédiction de la maîtresse cruelle : Tant qu'elle est sous l'influence du Miracle, la cible doit réussir un Test de **Calme Complexe (–10)** chaque fois qu'elle se repose pour récupérer d'États *Exténué*. En cas d'échec, l'État *Exténué* persiste."
-              }
-            ]
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "on": "target",
+        "ops": [
+          {
+            "op": "etatTenace",
+            "etat": {
+              "id": "extenue"
+            },
+            "test": {
+              "skill": {
+                "id": "calme"
+              },
+              "difficulty": "complexe"
+            }
           }
-        }
-      ]
+        ]
+      }
     },
     "source": {
       "book": "mer-des-griffes",
@@ -41768,24 +42143,12 @@
       "kind": "sequence",
       "etapes": [
         {
-          "kind": "effet",
-          "effet": {
-            "type": "ops",
-            "on": "caster",
-            "ops": [
-              {
-                "op": "narrative",
-                "text": "Êtres du dessous : Dans le cadre de ce Test, les cibles montées peuvent utiliser la Force de leur monture si elles le préfèrent."
-              }
-            ]
-          }
-        },
-        {
           "kind": "test",
           "test": {
             "characteristic": "force",
             "label": "Êtres du dessous",
-            "menace": "magie"
+            "menace": "magie",
+            "parLaMonture": true
           },
           "reussite": {
             "kind": "sequence",
@@ -44191,27 +44554,80 @@
                     }
                   },
                   "alors": {
-                    "kind": "effet",
-                    "effet": {
-                      "type": "ops",
-                      "on": "caster",
-                      "ops": [
-                        {
-                          "op": "leverLEffetDurable",
-                          "sort": {
-                            "id": "projection-astrale"
-                          }
+                    "kind": "sequence",
+                    "etapes": [
+                      {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "caster",
+                          "ops": [
+                            {
+                              "op": "atExpiry",
+                              "effet": "hors-de-son-corps",
+                              "flow": {
+                                "kind": "sequence",
+                                "etapes": []
+                              }
+                            }
+                          ]
                         }
-                      ]
-                    }
+                      },
+                      {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "caster",
+                          "ops": [
+                            {
+                              "op": "leverLEffetDurable",
+                              "sort": {
+                                "id": "projection-astrale"
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    ]
                   }
                 }
               }
             ]
           },
           {
-            "op": "narrative",
-            "text": "Projection astrale : Si vous ne revenez pas dans votre corps avant que le Sort ne se termine, vous vous réveillez en sursaut et devez effectuer un Test contre l'Exposition Modérée à la Corruption (**WFJDR**, page 182)."
+            "op": "atExpiry",
+            "effet": "hors-de-son-corps",
+            "flow": {
+              "kind": "choix",
+              "invite": "Revenir dans votre corps avant la fin du Sort ?",
+              "options": [
+                {
+                  "id": "rester",
+                  "label": "Rester hors de son corps",
+                  "flow": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "corruptionExposure",
+                          "level": "moderee"
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "id": "revenir",
+                  "label": "Revenir à temps",
+                  "flow": {
+                    "kind": "sequence",
+                    "etapes": []
+                  }
+                }
+              ]
+            }
           }
         ]
       }
@@ -44224,7 +44640,7 @@
       "id": "cieux"
     },
     "family": "arcane",
-    "maison": "Le corps endormi est Sans défense, sans Action ni Mouvement ; l’esprit revient par son Action, d’où qu’il soit, et le corps s’éveille à la fin du Round. Valeur maison révisable (VDM 07 l.453)."
+    "maison": "Le corps endormi est Sans défense, sans Action ni Mouvement ; l’esprit revient par son Action, d’où qu’il soit, et le corps s’éveille à la fin du Round ; à la fin du Sort, le lanceur qui n’est pas revenu dit s’il revient à temps. Valeur maison révisable (VDM 07 l.453)."
   },
   {
     "id": "que-soufflent-les-quatre-vents",
@@ -50013,33 +50429,68 @@
                     "trigger": "onRoundStart",
                     "on": "empoigne",
                     "flow": {
-                      "kind": "effet",
-                      "effet": {
-                        "type": "ops",
-                        "on": "target",
-                        "ops": [
-                          {
-                            "op": "condition",
-                            "id": {
-                              "id": "en-flammes"
-                            }
-                          },
-                          {
-                            "op": "wounds",
-                            "amount": 8,
-                            "perSL": {
-                              "every": 1,
-                              "amount": 1,
-                              "de": "incantation"
+                      "kind": "sequence",
+                      "etapes": [
+                        {
+                          "kind": "effet",
+                          "effet": {
+                            "type": "ops",
+                            "on": "target",
+                            "ops": [
+                              {
+                                "op": "condition",
+                                "id": {
+                                  "id": "en-flammes"
+                                }
+                              },
+                              {
+                                "op": "wounds",
+                                "amount": 8,
+                                "perSL": {
+                                  "every": 1,
+                                  "amount": 1,
+                                  "de": "incantation"
+                                },
+                                "ignoreTB": false,
+                                "ignoreAP": false,
+                                "typeDeDegats": {
+                                  "id": "feu"
+                                }
+                              }
+                            ]
+                          }
+                        },
+                        {
+                          "kind": "test",
+                          "test": {
+                            "skill": {
+                              "id": "calme"
                             },
-                            "ignoreTB": false,
-                            "ignoreAP": false,
-                            "typeDeDegats": {
-                              "id": "feu"
+                            "difficulty": "difficile",
+                            "menace": "magie"
+                          },
+                          "reussite": {
+                            "kind": "sequence",
+                            "etapes": []
+                          },
+                          "echec": {
+                            "kind": "effet",
+                            "effet": {
+                              "type": "ops",
+                              "on": "target",
+                              "ops": [
+                                {
+                                  "op": "removeCondition",
+                                  "id": {
+                                    "id": "empetre"
+                                  },
+                                  "grapple": true
+                                }
+                              ]
                             }
                           }
-                        ]
-                      }
+                        }
+                      ]
                     }
                   },
                   {
@@ -50086,14 +50537,6 @@
                     }
                   }
                 ]
-              },
-              {
-                "op": "narrative",
-                "text": "Corps de feu : doivent réussir un Test de **Calme Difficile (−20)** à chaque Round ou lâcher prise."
-              },
-              {
-                "op": "narrative",
-                "text": "Corps de feu : Vos vêtements et vos possessions sont ignifugés"
               }
             ]
           }
@@ -51937,7 +52380,8 @@
               "on": "target",
               "ops": [
                 {
-                  "op": "auCavalier",
+                  "op": "aLAutreEnSelle",
+                  "qui": "cavalier",
                   "flow": {
                     "kind": "test",
                     "test": {
@@ -51983,10 +52427,6 @@
                       "value": 1
                     }
                   ]
-                },
-                {
-                  "op": "narrative",
-                  "text": "Bête indomptée : La Compétence Emprise sur les animaux ne peut pas dompter la cible, mais simplement la dissuader d'attaquer."
                 }
               ]
             }
@@ -52535,6 +52975,62 @@
                               "value": 1
                             }
                           ]
+                        },
+                        {
+                          "op": "aLAutreEnSelle",
+                          "qui": "cavalier",
+                          "flow": {
+                            "kind": "effet",
+                            "effet": {
+                              "type": "ops",
+                              "on": "target",
+                              "ops": [
+                                {
+                                  "op": "gesteOffert",
+                                  "sansEcheance": true,
+                                  "flow": {
+                                    "kind": "test",
+                                    "test": {
+                                      "skill": {
+                                        "id": "chevaucher"
+                                      },
+                                      "difficulty": "intermediaire"
+                                    },
+                                    "reussite": {
+                                      "kind": "effet",
+                                      "effet": {
+                                        "type": "ops",
+                                        "on": "target",
+                                        "ops": [
+                                          {
+                                            "op": "aLAutreEnSelle",
+                                            "qui": "monture",
+                                            "flow": {
+                                              "kind": "effet",
+                                              "effet": {
+                                                "type": "ops",
+                                                "on": "target",
+                                                "ops": [
+                                                  {
+                                                    "op": "leverLEffetDurable",
+                                                    "effet": "bete-en-fuite"
+                                                  }
+                                                ]
+                                              }
+                                            }
+                                          }
+                                        ]
+                                      }
+                                    },
+                                    "echec": {
+                                      "kind": "sequence",
+                                      "etapes": []
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          }
                         }
                       ]
                     }
@@ -52612,10 +53108,6 @@
                     ]
                   }
                 }
-              },
-              {
-                "op": "narrative",
-                "text": "Malédiction d'Anraheir : fuir jusqu'à ce qu'elles soient calmées par un Test de **Chevaucher Intermédiaire (+0)** réussi."
               }
             ]
           }
@@ -52630,7 +53122,7 @@
       "id": "bete"
     },
     "family": "arcane",
-    "maison": "Une monture est une bête qui porte le Trait Dressé (Monture). Valeur maison révisable (#6255)."
+    "maison": "Une monture est une bête qui porte le Trait Dressé (Monture). Valeur maison révisable (#6255). Son cavalier la calme pour l’Action de son tour ; la fuite cesse au plus tard avec le Sort. Valeurs maison révisables (#6255)."
   },
   {
     "id": "obstination-du-boeuf",
@@ -53142,10 +53634,6 @@
                       }
                     }
                   ]
-                },
-                {
-                  "op": "narrative",
-                  "text": "Transe ambrée : Une cible volontaire peut entrer dans une période d'hibernation étendue qui dure une saison complète de 3 mois, jusqu'au prochain équinoxe ou solstice."
                 }
               ]
             }
@@ -53153,6 +53641,36 @@
         }
       ]
     },
+    "surincantation": [
+      {
+        "condition": {
+          "kind": "not",
+          "of": {
+            "kind": "relation",
+            "who": "target",
+            "is": "adversaire"
+          }
+        },
+        "options": [
+          {
+            "id": "hibernation",
+            "label": "Hibernation",
+            "dr": 0,
+            "sort": {
+              "duration": {
+                "kind": "prochaineFete",
+                "fetes": [
+                  "mitterfruhl",
+                  "sonnstill",
+                  "mittherbst",
+                  "mondstille"
+                ]
+              }
+            }
+          }
+        ]
+      }
+    ],
     "source": {
       "book": "vents-de-la-magie",
       "page": 148
@@ -58582,6 +59100,13 @@
                       "characteristic": "endurance",
                       "amount": {
                         "sl": "incantation"
+                      },
+                      "regain": {
+                        "parJourDeRepos": 1,
+                        "soinDeCritique": {
+                          "n": 1,
+                          "sides": 10
+                        }
                       }
                     }
                   ]
@@ -58614,19 +59139,6 @@
                       }
                     ]
                   }
-                }
-              },
-              {
-                "kind": "effet",
-                "effet": {
-                  "type": "ops",
-                  "on": "target",
-                  "ops": [
-                    {
-                      "op": "narrative",
-                      "text": "Les victimes qui survivent regagnent 1 point d'Endurance par jour de repos complet. S'il est soigné avec une forme de guérison capable de supprimer une Blessure Critique, le Personnage récupère 1d10 points d'Endurance supplémentaires perdue."
-                    }
-                  ]
                 }
               }
             ]
@@ -58886,10 +59398,6 @@
                     ]
                   }
                 }
-              },
-              {
-                "op": "narrative",
-                "text": "Le nombre maximal de pustules actives est égal à votre Bonus d'Endurance."
               }
             ]
           }
@@ -58907,7 +59415,9 @@
         "page": 306
       }
     ],
-    "plusieursExemplaires": true
+    "plusieursExemplaires": {
+      "bonusOf": "endurance"
+    }
   },
   {
     "id": "eclair-fracassant",
@@ -59823,10 +60333,8 @@
             "on": "caster",
             "ops": [
               {
-                "op": "grantTalent",
-                "talent": {
-                  "id": "tir-mortel"
-                }
+                "op": "localisationVisee",
+                "cibleDuSort": true
               },
               {
                 "op": "effetsDeclenches",
@@ -59849,16 +60357,36 @@
                         ]
                       }
                     }
+                  },
+                  {
+                    "trigger": "onTurnStart",
+                    "on": "soi",
+                    "flow": {
+                      "kind": "si",
+                      "condition": {
+                        "kind": "not",
+                        "of": {
+                          "kind": "cibleEnVue"
+                        }
+                      },
+                      "alors": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "target",
+                          "ops": [
+                            {
+                              "op": "leverLEffetDurable",
+                              "sort": {
+                                "id": "regard-lubrique"
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    }
                   }
                 ]
-              },
-              {
-                "op": "narrative",
-                "text": "Vous pouvez désigner une localisation avant de frapper, sans subir le malus de -20 habituel."
-              },
-              {
-                "op": "narrative",
-                "text": "ou quand vous la perdez des yeux."
               }
             ]
           }
@@ -60432,26 +60960,18 @@
       ]
     },
     "effects": {
-      "kind": "sequence",
-      "etapes": [
-        {
-          "kind": "effet",
-          "effet": {
-            "type": "ops",
-            "on": "target",
-            "ops": [
-              {
-                "op": "narrative",
-                "text": "La victime doit lancer un dé et consulter le tableau des *Blessures critiques à la tête* (**WFJDR**, p. 174)."
-              },
-              {
-                "op": "narrative",
-                "text": "Le résultat obtenu se produit alors, mais sans os brisés."
-              }
-            ]
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "on": "target",
+        "ops": [
+          {
+            "op": "blessureCritique",
+            "lieu": "tete",
+            "sansFracture": true
           }
-        }
-      ]
+        ]
+      }
     },
     "source": {
       "book": "pouvoir-derriere-le-trone-compagnon",
@@ -61184,8 +61704,67 @@
                   ]
                 },
                 {
-                  "op": "narrative",
-                  "text": "Même après la fin du sort, ses effets restent permanents si des mesures drastiques ne sont pas prises : l'amputation des excroissances, le recours à une forme de magie encore plus dangereuse, ou le sacrifice d'un Point de Destin."
+                  "op": "atExpiry",
+                  "flow": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "poserLaSequelle",
+                          "trauma": {
+                            "id": "excroissances-de-chair"
+                          }
+                        },
+                        {
+                          "op": "gesteOffert",
+                          "cout": "gratuit",
+                          "sansEcheance": true,
+                          "sequelle": {
+                            "id": "excroissances-de-chair"
+                          },
+                          "flow": {
+                            "kind": "choix",
+                            "invite": "Sacrifier un Point de Destin ?",
+                            "options": [
+                              {
+                                "id": "destin",
+                                "label": "Le sacrifier : les excroissances disparaissent",
+                                "cout": {
+                                  "en": "fate",
+                                  "points": 1
+                                },
+                                "flow": {
+                                  "kind": "effet",
+                                  "effet": {
+                                    "type": "ops",
+                                    "on": "target",
+                                    "ops": [
+                                      {
+                                        "op": "cureCriticalWound",
+                                        "sequelle": {
+                                          "id": "excroissances-de-chair"
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              },
+                              {
+                                "id": "garder",
+                                "label": "Garder les excroissances",
+                                "flow": {
+                                  "kind": "sequence",
+                                  "etapes": []
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  }
                 }
               ]
             }
@@ -62421,8 +63000,10 @@
                 ]
               },
               {
-                "op": "narrative",
-                "text": "les effets de Compétences et de Talents tels qu'Intimidation et Effrayant"
+                "op": "reussiteDOffice",
+                "contre": [
+                  "intimidation"
+                ]
               }
             ]
           }
@@ -71172,8 +71753,17 @@
             "on": "target",
             "ops": [
               {
-                "op": "narrative",
-                "text": "This miracle allows you or a chosen target to automatically resist the effects of any **Charm** or **Leadership** Test made by a Character with a higher status than the target, no matter how compelling."
+                "op": "reussiteDOffice",
+                "contre": [
+                  "charme",
+                  "commandement"
+                ],
+                "quand": {
+                  "kind": "ecartAvecLInterlocuteur",
+                  "ecart": "statut",
+                  "op": "<=",
+                  "value": -1
+                }
               }
             ]
           }
@@ -75827,19 +76417,6 @@
               }
             ]
           }
-        },
-        {
-          "kind": "effet",
-          "effet": {
-            "type": "ops",
-            "on": "caster",
-            "ops": [
-              {
-                "op": "narrative",
-                "text": "This Miracle can be cast only when you are defending children"
-              }
-            ]
-          }
         }
       ]
     },
@@ -75878,6 +76455,12 @@
       "kind": "rounds",
       "value": {
         "bonusOf": "force-mentale"
+      },
+      "plus": {
+        "skill": {
+          "id": "focalisation"
+        },
+        "difficulty": "intermediaire"
       }
     },
     "descRef": {
@@ -75956,10 +76539,6 @@
                     }
                   }
                 ]
-              },
-              {
-                "op": "narrative",
-                "text": "You can retain the Dagger of the Art after the duration ends by passing a **Challenging (+0) Channelling** Test each round thereafter."
               }
             ]
           }

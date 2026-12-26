@@ -202,10 +202,10 @@ describe('Chaque prise joue la clause', () => {
 
   it('Caresse de Rhya : le même effet de nouveau, ou l’autre', () => {
     const { banc, qui } = auCombat({ id: 'c', x: 3, kind: 'heros', plus: { wounds: { ...blessuresDeBase(60), current: 10 }, ...malade() } });
-    jeter({ banc, qui }, 'caresse-de-rhya', 'c');
+    jeter({ banc, qui }, 'caresse-de-rhya', 'c', 'blessures');
     prendre(banc, 'caresse-de-rhya', 'effet', 'effet');
     valider(banc);
-    repondre(banc, 'blessures', 'blessures', 'maladie');
+    repondre(banc, 'blessures', 'maladie');
     expect([qui('c').wounds.current, qui('c').diseases?.length]).toEqual([10, 1]);
     finalizeBattle(banc.getState, banc.setState);
     banc.setState({ battle: null, mode: 'exploration' });

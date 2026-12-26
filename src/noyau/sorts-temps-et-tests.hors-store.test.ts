@@ -7,6 +7,8 @@ import { imposerLesD100 } from './battleRng.testkit';
 import { rollBatchParticipant, sortirDeLHote } from './cascade';
 import { draineCascade } from './cascade.testkit';
 import { runFlow } from './combatEffects';
+import { startIntimider } from './combatManeuvers';
+import { runCombatFlow } from './combat/triggeredTest';
 import {
   advanceTurn,
   applyCast,
@@ -25,7 +27,8 @@ import { echelleDe } from '../geometry/grid';
 import { discTiles } from './monde/zones';
 import { movementRemaining } from './mount';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
-import { stacks } from '../engine/conditions';
+import { auStatut } from '../engine/auStatut.testkit';
+import { conditionGating, stacks } from '../engine/conditions';
 import { EMPTY_FLOW } from '../engine/flowCore';
 import { constaterDeces } from '../engine/fortune';
 import { gestesDesEffets } from '../engine/gesteOffert';
@@ -360,8 +363,24 @@ describe.each(['4e', '5e'] as const)('Bénédiction de Conscience (LDB 41 l.76 ;
     const etapes = draineCascade(b.getState, 200, undefined, (e) => (e.options?.length ? 'oui' : undefined));
     return { teste: etapes.some((genre) => genre !== 'choixDeFlux'), peche: lu(b, 'mage').sinPoints ?? 0, acte: stacks(lu(b, 'mage'), 'extenue') };
   };
+  const sansAction = (b: Banc) => !!conditionGating(lu(b, 'mage'), cat(b)).noAction;
   it.each([[99, 0], [10, 1]] as const)('pécher au dé %i : l’acte et son Péché, %i fois', (de, n) => {
     expect(pecher(benie(), de)).toEqual({ teste: true, peche: n, acte: n });
+  });
+  it.each([
+    ['un Péché posé tout droit', { kind: 'effet', effet: { type: 'giveSin', amount: 1 } }],
+    ['un Test dont l’échec vaut un Péché', { kind: 'test', test: { characteristic: 'agilite', difficulty: 'intermediaire', noSupport: true }, reussite: { kind: 'effet', effet: { type: 'giveSin', amount: 1 } }, echec: { kind: 'effet', effet: { type: 'giveSin', amount: 1 } } }],
+  ])('hors de tout choix, %s attend son Test, une fois pour l’acte', (_quoi, flow) => {
+    const jouerA = (b: Banc, de: number) => {
+      runFlow(b.getState, b.setState, flow as never, 'Tronc');
+      let tests = 0;
+      while (b.getState().pendingTest && tests < 5) { tests++; imposerLesD100(de); b.getState().jetLancer('test'); b.getState().jetValider('test'); }
+      return [tests, lu(b, 'mage').sinPoints ?? 0];
+    };
+    const nus = flow.kind === 'test' ? 1 : 0;
+    expect(jouerA(benie(), 10)).toEqual([nus + 1, 1]);
+    expect(jouerA(benie(), 99)).toEqual([1, 0]);
+    expect(jouerA(ouvrir(coeur, [mage({ skills: [{ id: 'priere', advances: 5 }] } as never), loin()], false), 99)).toEqual([nus, 1]);
   });
   it('sans la Bénédiction, aucun Test', () => {
     expect(pecher(ouvrir(coeur, [mage(), loin()], false), 99)).toEqual({ teste: false, peche: 1, acte: 1 });
@@ -380,6 +399,16 @@ describe.each(['4e', '5e'] as const)('Bénédiction de Conscience (LDB 41 l.76 ;
     b.getState().jetValider('cascade');
     expect([b.getState().pendingCast?.spellId ?? null, etape(b)?.kind ?? null]).toEqual([suite && 'benediction-de-charisme', suite]);
     expect(lu(b, 'mage').sinPoints ?? 0).toBe(0);
+    // LDB 41 l.76 ; CRB 066 l.77
+    expect(sansAction(b)).toBe(de === 99 && coeur === '4e');
+    jouer(b);
+    finDuRound(b);
+    expect(sansAction(b)).toBe(false);
+  });
+  it('hors combat, l’échec ne laisse que l’acte injoué', () => {
+    const b = benie();
+    pecher(b, 99);
+    expect(sansAction(b)).toBe(false);
   });
   it('une cible neuve ne demande rien ; la cible déjà priée qu’ajoute la Surincantation, si', () => {
     const b = prier('autre');
@@ -391,5 +420,57 @@ describe.each(['4e', '5e'] as const)('Bénédiction de Conscience (LDB 41 l.76 ;
     b.getState().jetLancer('cascade');
     b.getState().jetValider('cascade');
     expect(b.getState().pendingCast).toMatchObject({ targetId: 'autre', extraTargetIds: [] });
+  });
+});
+
+describe('Cœur du loup (PDTC 35 l.23)', () => {
+  const intimide = (beni: boolean, camp: 'heros' | 'ennemi') => {
+    const b = ouvrir('4e', [mage({ characteristics: { force: 90, endurance: 30, 'force-mentale': 40 } } as never), pion('ami', camp, 7), pion('brute', camp === 'heros' ? 'ennemi' : 'heros', 8, { characteristics: { force: 90, 'force-mentale': 5 } } as never), loin()]);
+    if (beni) lancer(b, 'courage-du-loup', { sur: ['ami'] });
+    return b;
+  };
+  it.each([[false, false], [true, true]] as const)('l’adversaire béni (%s) l’emporte d’office sur l’Intimidation, sans dé qui compte', (beni, dOffice) => {
+    const b = intimide(beni, 'ennemi');
+    imposerLesD100(98);
+    startIntimider(b.getState, b.setState, lu(b, 'mage'), 'intimider', 'ami');
+    const etape = garanti(b.getState().pendingCascade?.participants[0], 'intimider', 'étape');
+    expect(!!etape.meta?.opposed?.aT.dOffice).toBe(dOffice);
+    imposerLesD100(1);
+    b.getState().jetLancer('cascade');
+    expect((b.getState().pendingCascade!.participants[0].result as { success: boolean }).success).toBe(!dOffice);
+  });
+  it.each([[false, 'sansIssueOfferte'], [true, null]] as const)('le héros béni (%s) décide sa réussite contre l’Intimidation', (beni, ferme) => {
+    const b = intimide(beni, 'heros');
+    startIntimider(b.getState, b.setState, lu(b, 'brute'), 'intimider', 'ami');
+    const { id, competenceAdverse } = garanti(b.getState().pendingCascade?.participants[0], 'defense', 'étape');
+    expect(competenceAdverse).toBe('intimidation');
+    imposerLesD100(99);
+    b.getState().jetLancer('cascade', id);
+    b.getState().jetDeciderLIssue('cascade', 'reussite', id);
+    expect((b.getState().pendingCascade!.participants[0].result as { success: boolean }).success).toBe(ferme === null);
+    imposerLesD100(1);
+    b.getState().jetValider('cascade');
+    b.jusquA((s) => !s.pendingCascade);
+    expect((lu(b, 'ami').psychState ?? []).some((p) => p.type === 'peur')).toBe(!beni);
+  });
+});
+
+describe('Libère ton esprit (DSLF 024 l.27)', () => {
+  /** `auteur` use de `competence` sur la cible bénie, de Statut argent 2 ; subit-elle son effet, au pire dé de la cible ? */
+  const subit = (competence: string, tier: 'or' | 'bronze' | 'argent', beni = true) => {
+    const bati = catalogueDuBanc(SANS_DEROUTE);
+    const { career, careerLevel, activeEffects } = auStatut({ tier: 'argent', standing: 2 }, bati);
+    const haut = auStatut({ tier, standing: 2 }, bati);
+    const b = ouvrir('4e', [mage(), pion('cible', 'ennemi', 7, { career, careerLevel, activeEffects } as never), pion('noble', 'ennemi', 8, { career: haut.career, careerLevel: haut.careerLevel, activeEffects: haut.activeEffects } as never), loin()]);
+    if (beni) lancer(b, 'libere-ton-esprit', { sur: ['cible'] });
+    imposerLesD100(1, 98);
+    runCombatFlow({ get: b.getState, set: b.setState, target: lu(b, 'cible'), caster: lu(b, 'noble'), label: 'Ordre', opsCtx: { now: 720, auteurId: 'noble', catalogue: cat(b) } } as never,
+      testFlow({ skill: { id: 'calme' }, difficulty: 'intermediaire', opposed: { attacker: 'sociabilite', attackerSkill: { id: competence } } } as never, EMPTY_FLOW as never,
+        { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'condition', id: { id: 'extenue' } }] } } as never));
+    return stacks(lu(b, 'cible'), 'extenue') > 0;
+  };
+  it.each([['charme', 'or', false], ['commandement', 'or', false], ['commandement', 'argent', true], ['charme', 'bronze', true], ['intimidation', 'or', true]] as const)('%s d’un Statut %s : subi, %s', (competence, tier, attendu) => {
+    expect(subit(competence, tier)).toBe(attendu);
+    expect(subit(competence, tier, false)).toBe(true);
   });
 });

@@ -334,7 +334,7 @@ describe('Slaanesh (PDTC 27)', () => {
   });
   it('Regard lubrique : un tir visé sans malus, jusqu’à l’attaque', () => {
     const b = ouvrir('4e', [mage(), pion('e', 'ennemi', 7)]);
-    const malus = () => penaliteDeLocalisationVisee(lu(b, 'mage'), -20, 'distance', 'corps', { label: 'Arc', type: 'distance', damage: { flat: 0 }, qualities: [] } as unknown as Weapon, {} as never, cat(b));
+    const malus = () => penaliteDeLocalisationVisee(lu(b, 'mage'), -20, 'distance', 'corps', { label: 'Arc', type: 'distance', damage: { flat: 0 }, qualities: [] } as unknown as Weapon, {} as never, cat(b), lu(b, 'e'));
     const avant = malus();
     lancer(b, 'regard-lubrique', { sur: ['e'] });
     expect([avant, malus()]).toEqual([-20, 0]);

@@ -461,7 +461,7 @@ function targetsFor(get: Get, actor: Combatant, { on, source }: TriggeredEffect,
     const label = source ? libelleDeLEntite(source, cat) : nomDeSource(undefined);
     const echelle = echelleDe(get().scene);
     let manque: DemandeDe | undefined;
-    const metres = valeurAuxDes(on.radiusMeters, actor, (spec, rang) => {
+    const metres = valeurAuxDes(on.radiusMeters, ctx.lanceur ?? actor, (spec, rang) => {
       const cle = cleDeDe(rang, 'rayon');
       const tombe = ctx.des?.get(cle);
       if (tombe === undefined) manque ??= { cle, spec, libelle: tr('eff.ciblage.rayon', { label, cibles: onLabel(on, cat) }), ...(typeof on.radiusMeters === 'object' && 'dice' in on.radiusMeters ? { unite: 'm' } : {}) };
@@ -717,6 +717,17 @@ export function releveDeRound(get: Get, actor: Combatant): ActorView[] {
     : [];
 }
 
+/** Verdict `cibleEnVue` de `actor` sur la cible que retient le Sort de son effet `actif` (op `localisationVisee`), vivante et en
+ *  Ligne de Vue ; `undefined` si son Sort n'en retient aucune. PDTC 27 l.63 */
+function cibleDuSortEnVue(get: Get, actor: Combatant, actif: ActiveEffect | undefined): CibleEnVue | undefined {
+  const { battle, scene, catalogue: cat } = get();
+  const retenue = !actif?.sourceSpellId ? undefined : effetsAgissants(actor).filter((e) => e.sourceSpellId === actif.sourceSpellId)
+    .flatMap((e) => e.passive ?? []).find((op) => op.op === 'localisationVisee');
+  if (!battle || !scene || !retenue) return undefined;
+  const vue = [...sourcesEnVue(battle, scene, voileDuLieu(get(), actor), actor, (c) => c.id === retenue.cibleDuSort && !c.dead, cat)][0];
+  return { present: !!vue, hostile: !!vue && campOf(vue) !== campOf(actor) };
+}
+
 /** Verdict `cibleEnVue` de l'instance `affliction` de `actor` parmi les sources en vue (combattants en Ligne
  *  de Vue, étiquette de la scène) ; `undefined` hors combat, sans instance ou sans Cible. */
 function mesurerCibleEnVue(get: Get, actor: Combatant, affliction: PsychAffliction | undefined): CibleEnVue | undefined {
@@ -897,7 +908,7 @@ export function applyTriggeredEffects(
   const aBougeOuAgi = trigger === 'onTurnEnd' ? aBougeOuAgiCeTour(etat.battle, actor) : undefined;
   // Verdict de l'instance sur sa Cible en vue (Condition `cibleEnVue`), mesuré au premier effet qui joue.
   let verdict: { v: CibleEnVue | undefined } | undefined;
-  const cibleEnVueDeLInstance = (): CibleEnVue | undefined => (verdict ??= { v: mesurerCibleEnVue(get, actor, ctx.affliction) }).v;
+  const cibleEnVueDeLInstance = (): CibleEnVue | undefined => (verdict ??= { v: ctx.affliction ? mesurerCibleEnVue(get, actor, ctx.affliction) : cibleDuSortEnVue(get, actor, ctx.actif) }).v;
   for (const declare of effects) {
     const frappes = flowHasFreeAttack(declare.flow) ? ctx.frappes : undefined;
     if (declare.trigger !== trigger || (flowHasFreeAttack(declare.flow) && !frappes)) continue;

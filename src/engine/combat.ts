@@ -1046,7 +1046,7 @@ export function ligneDeLocalisationVisee(
 ): LigneDeModificateur | null {
   if (weapon.critiqueChoisi || (target && !isVehicle(target) && sizeGap(target.size, attacker.size, cat) >= 2)) return null;
   const l = ligneDeRegle('viser-une-localisation', 'localisation', {
-    ajuste: (mod) => penaliteDeLocalisationVisee(attacker, mod, weapon.type, lieu, weapon, circonstancesDe(attacker, target, solde, weapon), cat),
+    ajuste: (mod) => penaliteDeLocalisationVisee(attacker, mod, weapon.type, lieu, weapon, circonstancesDe(attacker, target, solde, weapon), cat, target ?? undefined),
   }, cat);
   return l && montantDe(l) ? l : null;
 }

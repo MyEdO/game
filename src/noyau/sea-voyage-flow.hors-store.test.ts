@@ -2670,13 +2670,13 @@ describe('Traversée RAPIDE — un seul Test de Rude épreuve (MDG 15 l.21-37, C
       return 1;
     });
     expect(joursParPorteur).toEqual(Object.fromEntries(get().party.map((h) => [h.id, [30]])));
-    expect(get().party.map(rationCount)).toEqual(get().party.map(() => 0));
+    expect(get().party.map((h) => rationCount(h))).toEqual(get().party.map(() => 0));
     expect(get().travelPlan).toBeNull();
   });
 
   describe('#4453 — à bord en mer, un Personnage mange à la cale (arbitrage 2026-11-22 ; MDG 14 l.238 ; LDB 18 l.342)', () => {
     const rations = (n: number) => Array.from({ length: n }, () => itemFromTrappingById('ration', idsDeTest)!);
-    const sacs = () => get().party.map(rationCount);
+    const sacs = () => get().party.map((h) => rationCount(h));
     const regimes = () => get().party.map((h) => h.regimeDeBord?.joursSansVivreFrais);
 
     /** Les Tests de scorbut joués, par rangée et jour depuis le départ : ratés par les héros (d100 100), réussis par
