@@ -47,7 +47,7 @@ import type { IdDeClasseDePassage } from './designations';
 import { laisserLesSedentaires } from './gages';
 import { arriverAuLieu, quitterLeLieu } from './lieuFlow';
 import { estLeNavireDeCampagne } from './monde/coqueDeCampagne';
-import { betesHorsRencontre } from './monde/combatants';
+import { betesHorsRencontre, porteurParId } from './monde/combatants';
 import { touchActors } from './combatOrParty';
 import {
   cadreDuGroupe,
@@ -120,11 +120,14 @@ import {
   suffixeDEtape, type StageContext,
 } from './travelPostes';
 import { rangerLesEvenements } from './evenementDuJour';
-import { jouerLaJournee, pushStep, purposeDeLaCascadeEnCours, type TableStepDef, type TableStepRow } from './cascade';
+import { jouerLaJournee, lireEnTable, pushStep, purposeDeLaCascadeEnCours, type TableStepDef, type TableStepRow } from './cascade';
 import {
   monoStep,
   coutureStep,
   tableStep,
+  tableStepDone,
+  jouerLaSequence,
+  type TableSpec,
   pousseSi,
   sourceAuxFaces,
   testeurDOffice,
@@ -315,6 +318,8 @@ export interface TravelPlan {
    *  versé au `mod` de l'étape `etape-meteo` de la prochaine Étape ouverte (`etapesDuJour`) et effacé par son applier : servi
    *  une fois, perdu avec le trajet. EDOC 08 l.230 */
   prochaineMeteo?: { mod: number };
+  /** Le tirage déjà tombé de la Météo d'Étapes à venir, par leur rang (`prevoirLaMeteo`) : l'Étape qui s'ouvre le montre. ISS 12 l.33-35 */
+  meteosPrevues?: Record<string, { tableId: string; mod?: number; clamp?: 'plage'; roll: number }>;
   /** La bête en selle qui s'est enfuie (`Possession.uid`) et ce qui l'a fait fuir (`cause`), posées par l'op du groupe
    *  `montureEnFuite` et effacées quand elle est retrouvée (`montureRetrouvee`) ou perdue (`monturePerdue`,
    *  `noyau/opsDuMonde.ts`). EDOC 08 l.233 ; Lustria 83 l.56 */
@@ -416,8 +421,8 @@ export function maxHoursPerDay(map: WorldMap | null): number {
  *  de la carte). EDOC 07 l.142 */
 export const MOUNT_MAX_HOURS = 12;
 
-/** Les heures de voyage déjà faites un jour, à pied et en selle, et s'il a marché. */
-export interface MarcheDuJour { foot: number; mount: number; marched: boolean }
+/** Les heures de voyage déjà faites un jour, à pied, en selle et en véhicule (absentes : aucune), et si sa marche forcée est testée. */
+export type MarcheDuJour = Omit<Jeu['travelDayHours'], 'day'>;
 
 /** La marche d'un jour sans voyage : aucune heure à pied ni à cheval. */
 const AUCUNE_MARCHE: MarcheDuJour = { foot: 0, mount: 0, marched: false };
@@ -428,43 +433,42 @@ const AUCUNE_MARCHE: MarcheDuJour = { foot: 0, mount: 0, marched: false };
 export function hoursTravelledToday(st: Pick<Jeu, 'gameTime' | 'travelDayHours'>): MarcheDuJour {
   const today = dayIndex(st.gameTime);
   const acc = st.travelDayHours;
-  return acc && acc.day === today ? { foot: acc.foot, mount: acc.mount, marched: acc.marched }
-    : AUCUNE_MARCHE;
+  return acc && acc.day === today ? acc : AUCUNE_MARCHE;
 }
 
-/** Heures de route qu'il RESTE au jour courant (LDB 51 l.195) : l'allure choisie `hoursPerDay` moins les
- *  heures déjà parcourues aujourd'hui dans ce mode. Lu par le flux (`runTravelDays`, `partirEnVoyage`) ET
- *  par l'estimation de la carte. Transport payé : `hoursPerDay` entier, valeur maison. */
-export function travelDayBudget(mode: TravelMode, hoursPerDay: number, prior: { foot: number; mount: number }): number {
-  if (mode === 'pied') return Math.max(0, hoursPerDay - prior.foot);
-  if (mode === 'monture') return Math.max(0, hoursPerDay - prior.mount);
-  return hoursPerDay;
+/** Les heures de route du jour, dans tous les modes : le groupe voyage 6 heures par jour. LDB 51 l.195 ; #4827 */
+const heuresDeRoute = (prior: MarcheDuJour): number => prior.foot + prior.mount + (prior.roule ?? 0);
+
+/** Heures de route qu'il RESTE au jour courant (LDB 51 l.195) : l'allure choisie `hoursPerDay` moins les heures déjà
+ *  parcourues aujourd'hui, quel qu'en soit le mode. Lu par le flux (`runTravelDays`, `partirEnVoyage`) ET par l'estimation
+ *  de la carte. */
+export function travelDayBudget(hoursPerDay: number, prior: MarcheDuJour): number {
+  return Math.max(0, hoursPerDay - heuresDeRoute(prior));
 }
 
 /** La route du jour est FAITE : plus une heure de budget (LDB 51 l.195) — le départ attend l'aube.
  *  Lu par la porte de `partirEnVoyage` ET par le panneau de départ de la carte, avant le clic. */
-export function routeDuJourFaite(mode: TravelMode, hoursPerDay: number, prior: { foot: number; mount: number }): boolean {
-  return travelDayBudget(mode, hoursPerDay, prior) < 1e-9;
+export function routeDuJourFaite(hoursPerDay: number, prior: MarcheDuJour): boolean {
+  return travelDayBudget(hoursPerDay, prior) < 1e-9;
 }
 
-/** Ajoute `hours` (mode À PIED ou EN SELLE) au budget du jour calendaire `dayKey` — clé stable pour que la
- *  progression compte sur le jour de l'EFFORT même si le bloc enjambe minuit (#340). */
-function addTravelHoursToday(get: Get, set: Set, dayKey: number, mode: 'pied' | 'monture', hours: number): void {
+/** La marche du jour calendaire `dayKey` : la sienne si l'accumulateur est à ce jour, sinon aucune. */
+function marcheDuJour(get: Get, dayKey: number): MarcheDuJour {
   const acc = get().travelDayHours;
-  const prior = acc && acc.day === dayKey ? acc : { day: dayKey, foot: 0, mount: 0, marched: false };
-  set({ travelDayHours: {
-    day: dayKey,
-    foot: prior.foot + (mode === 'pied' ? hours : 0),
-    mount: prior.mount + (mode === 'monture' ? hours : 0),
-    marched: prior.marched,
-  } });
+  return acc && acc.day === dayKey ? acc : AUCUNE_MARCHE;
+}
+
+/** Ajoute `hours` faites en `mode` au budget du jour calendaire `dayKey` — clé stable pour que la
+ *  progression compte sur le jour de l'EFFORT même si le bloc enjambe minuit (#340). */
+function addTravelHoursToday(get: Get, set: Set, dayKey: number, mode: TravelMode, hours: number): void {
+  const prior = marcheDuJour(get, dayKey);
+  const part = mode === 'pied' ? { foot: prior.foot + hours } : mode === 'monture' ? { mount: prior.mount + hours } : { roule: (prior.roule ?? 0) + hours };
+  set({ travelDayHours: { ...prior, day: dayKey, ...part } });
 }
 
 /** Marque la marche forcée du jour `dayKey` comme TESTÉE (un seul Test de Résistance/jour, LDB 51 l.195). */
 function markMarchedToday(get: Get, set: Set, dayKey: number): void {
-  const acc = get().travelDayHours;
-  const prior = acc && acc.day === dayKey ? acc : { day: dayKey, foot: 0, mount: 0, marched: false };
-  set({ travelDayHours: { ...prior, day: dayKey, marched: true } });
+  set({ travelDayHours: { ...marcheDuJour(get, dayKey), day: dayKey, marched: true } });
 }
 
 /** Un départ terrestre/fluvial est-il BLOQUÉ par la porte d'heure maison (#340) ? Vrai si la règle est
@@ -605,7 +609,7 @@ export function devisDeTrajet(etat: Jeu & Partial<CatalogueDeLaPartie>, voyageur
   const contourne = aSec && !attele && dus.postes > 0;
   const kmh = vol ? vol.kmh : coqueFluviale ? vitesseDeDescente(route, mode, coqueFluviale, cat)
     : vitesseSurLaRoute(map, contourne ? aTraversChamps(route) : route, marcheurs, s.possessions, mode, allure, cat, etapes === undefined ? undefined : { nombre: etapes, heures: hours }, aPied);
-  const premierJour = travelDayBudget(mode, hours, prior);
+  const premierJour = travelDayBudget(hours, prior);
   const plan = travelPlanCalc(route.km, kmh, hours, premierJour);
   const offre = !passagePayant ? undefined
     : groupe ? offreDePassage(map, route, mode, fromId, s.billetEnMain, s.marchandagesDeBillet) : offreDePassage(map, route, mode, fromId, null, {});
@@ -614,7 +618,7 @@ export function devisDeTrajet(etat: Jeu & Partial<CatalogueDeLaPartie>, voyageur
   const cost = achat ? transportCost(achat.tarif, classeId, partsDuPassage(passagers, mode, cat), achat.issue) : null;
   const peages = aSec && (contourne || !dus.postes) ? Math.min(dus.octrois, toBrass(totalDesBourses(porteursDeLaCotisation(s, cotisation)))) : dus.postes + dus.octrois;
   return {
-    hours, allure, kmh, coqueFluviale, coqueAerienne: vol?.coque ?? null, premierJour, aLAube: routeDuJourFaite(mode, hours, prior), plan, voyageurs: passagers.length, ...(etapes === undefined ? {} : { etapes }),
+    hours, allure, kmh, coqueFluviale, coqueAerienne: vol?.coque ?? null, premierJour, aLAube: routeDuJourFaite(hours, prior), plan, voyageurs: passagers.length, ...(etapes === undefined ? {} : { etapes }),
     passage: offre === undefined ? null : { offre, classeId, cost, abordable: !cost || refusDuMontant(s, fromBrass(toBrass(cost) + peages), cotisation) === null },
     peages, contourne,
   };
@@ -926,7 +930,7 @@ function runTravelDays(get: Get, set: Set): void {
     // fatigue reste comptée sur le jour vécu).
     const today0 = dayIndex(get().gameTime);
     const prior = hoursTravelledToday(get());
-    const budget = travelDayBudget(plan.mode, plan.hoursPerDay, prior);
+    const budget = travelDayBudget(plan.hoursPerDay, prior);
     // Budget du jour épuisé — la reprise d'un jour interrompu, clos au log par `reprendreLeVoyage` : la halte
     // de nuit, sans jour de 0 h (LDB 51 l.195).
     if (budget < 1e-9) {
@@ -961,7 +965,7 @@ function runTravelDays(get: Get, set: Set): void {
     }
     const hoursToday = Math.min(budget, kmLeft / kmh);
     const sante = avancerLeTrajet(get, Math.round(hoursToday * 60));
-    if (plan.mode === 'pied' || plan.mode === 'monture') addTravelHoursToday(get, set, today0, plan.mode, hoursToday);
+    addTravelHoursToday(get, set, today0, plan.mode, hoursToday);
     // La halte n’avance pas le temps de sommeil ici. Son repas précède l’entretien de la nuit.
     const kmDone = Math.min(plan.km, plan.kmDone + hoursToday * kmh);
     set({ travelPlan: { ...get().travelPlan!, kmDone } });
@@ -986,7 +990,7 @@ function runTravelDays(get: Get, set: Set): void {
       // jour calendaire (`marched`) — un seul Test de Résistance par jour, quel que soit le nombre de trajets.
       const totalFoot = prior.foot + hoursToday;
       const crossedFatigue = prior.foot < base - 1e-9 && totalFoot >= base - 1e-9;
-      const overBudget = totalFoot > base + 1e-9 && !prior.marched && !!entreeOfferteDe('regles', 'temps-de-voyage', get().catalogue);
+      const overBudget = heuresDeRoute(prior) + hoursToday > base + 1e-9 && !prior.marched && !!entreeOfferteDe('regles', 'temps-de-voyage', get().catalogue);
       for (const h of party) {
         if (h.dead || h.outOfRencontre) continue;
         if (crossedFatigue) { const fatigue = applyTravelFatigue(h, get().catalogue); dayLines.push(...fatigue); recapDay.lines.push(...recapDe(fatigue)); }
@@ -1101,6 +1105,40 @@ function kmAuSoir(get: Get, step: CascadeStep): number {
   return Math.min(km, (kmFin * Number(step.meta?.etapes)) / garanti(etapes, step.id, 'Étapes du trajet'));
 }
 
+const METEO_PREVUE_KIND = 'meteoPrevue';
+
+/** L'étape `spec` au tirage déjà tombé `prevue`, relu à sa table. */
+function etapeDuTempsPrevu(get: Get, spec: Omit<TableSpec, 'table'>, { roll, ...table }: NonNullable<TravelPlan['meteosPrevues']>[string]): BuiltCascadeStep | undefined {
+  return tableStepDone({ ...spec, table }, lireEnTable(table, { roll, total: roll + (table.mod ?? 0) }, { get }), get().catalogue);
+}
+
+/** Fait tomber d'avance, pour `lanceur`, la Météo des Étapes à venir du trajet terrestre du groupe qui s'ouvrent dans les `jours`
+ *  jours, sans passer la saison en cours ; `false` : aucune à prévoir. ISS 12 l.33-35 ; EDOC 08 l.50 */
+export function prevoirLaMeteo(get: Get, set: Set, jours: number, lanceur: Combatant): boolean {
+  const s = get(), plan = s.travelPlan;
+  const route = s.worldMap?.routes.find((r) => r.id === plan?.routeId);
+  if (!s.worldMap || !plan || !route || plan.etapes === undefined || plan.sea || plan.river || plan.air) return false;
+  const saison = saisonDeLaRoute(s, plan.routeId, s.catalogue);
+  const kmParJour = plan.hoursPerDay * vitesseSurLaRoute(s.worldMap, route, s.party, s.possessions, plan.mode, vehiculeAuPas(plan, s.catalogue) ? undefined : plan.allure, s.catalogue, { nombre: plan.etapes, heures: plan.hoursPerDay });
+  if (kmParJour <= 0) return false;
+  const steps: BuiltCascadeStep[] = [];
+  for (let index = plan.etapesOuvertes ?? 0, rang = 1; index < plan.etapes; index += 1, rang += 1) {
+    const jour = Math.ceil(Math.max(0, seuilDEtape(plan, index) - plan.kmDone) / kmParJour);
+    if (jour > jours || saisonDeLaRoute({ ...s, gameTime: s.gameTime + jour * MINUTES_PER_DAY }, plan.routeId, s.catalogue).id !== saison.id) break;
+    const prevue = plan.meteosPrevues?.[index];
+    const spec: Omit<TableSpec, 'table'> = {
+      id: `${METEO_PREVUE_KIND}${suffixeDEtape(index)}`, kind: METEO_PREVUE_KIND, actorId: lanceur.id, icon: 'voyage/vague', label: t('step.stageWeather'),
+      stake: stakeRef('voyage', STAGE_WEATHER_KIND, undefined, s.catalogue), meta: { etape: index, rang },
+    };
+    pousseSi(steps, prevue ? etapeDuTempsPrevu(get, spec, prevue) : tableStep({
+      ...spec, table: { tableId: stageWeatherTableId(saison.id), ...decalageDeLaMeteo(decalageMeteoDeLaRoute(s.worldMap, plan.routeId, s.catalogue) + (rang === 1 ? plan.prochaineMeteo?.mod ?? 0 : 0) + decalageDeMeteoDesVoyageurs(s, 'groupe')) },
+    }));
+  }
+  if (!steps.length) return false;
+  jouerLaSequence(get, set, { title: t('step.stageWeather'), icon: 'voyage/vague', purpose: 'test', steps });
+  return true;
+}
+
 /** La Météo « au début de chaque étape » de rang `index` (EDOC 08 l.50) du trajet des `voyageurs`, un jour qui finit à
  *  `kmFin` km. Construite quand l'Étape s'ouvre, elle sert le `mod` du prochain jet qu'un événement des Étapes passées a
  *  posé (EDOC 08 l.230). Son applier ouvre l'Étape et insère ce que son temps commande. */
@@ -1108,13 +1146,16 @@ function etapeDeMeteo(get: Get, voyageurs: VoyageursDuTrajet, index: number, kmF
   const { catalogue, travelPlan, worldMap } = get();
   const { routeId } = garanti(trajetDEtape(get(), voyageurs), 'etape-meteo', 'trajet en cours');
   const saison = saisonDeLaRoute(get(), routeId, catalogue);
+  const prevue = voyageurs === 'groupe' ? travelPlan?.meteosPrevues?.[index] : undefined;
   const steps: BuiltCascadeStep[] = [];
-  pousseSi(steps, tableStep({
+  const spec: Omit<TableSpec, 'table'> = {
     id: `${STAGE_WEATHER_STEP_ID}${suffixeDEtape(index)}`, kind: STAGE_WEATHER_KIND, worldOwner: true, icon: 'voyage/vague',
     label: t('step.stageWeather'),
-    table: { tableId: stageWeatherTableId(saison.id), ...decalageDeLaMeteo(decalageMeteoDeLaRoute(worldMap, routeId, catalogue) + (travelPlan?.prochaineMeteo?.mod ?? 0) + decalageDeMeteoDesVoyageurs(get(), voyageurs)) },
     stake: stakeRef('voyage', STAGE_WEATHER_KIND, undefined, catalogue),
     meta: { ...metaDeLEtape(get, voyageurs, index, kmFin), saison: saison.id },
+  };
+  pousseSi(steps, prevue ? etapeDuTempsPrevu(get, spec, prevue) : tableStep({
+    ...spec, table: { tableId: stageWeatherTableId(saison.id), ...decalageDeLaMeteo(decalageMeteoDeLaRoute(worldMap, routeId, catalogue) + (travelPlan?.prochaineMeteo?.mod ?? 0) + decalageDeMeteoDesVoyageurs(get(), voyageurs)) },
   }));
   return steps;
 }
@@ -1426,6 +1467,7 @@ function finalizeForcedPace(get: Get, set: Set, result: NonNullable<LandDayConte
   if (!plan || !land) return { applique };
   set({ travelPlan: { ...plan, land: { ...land, forcedPaceResult: result } } });
   const etapes = etapesDuJour(get, 'groupe', Math.min(plan.km, plan.kmDone + result.km));
+  addTravelHoursToday(get, set, dayIndex(get().gameTime), plan.mode, result.hours);
   const sante = avancerLeTrajet(get, Math.round(result.hours * 60));
   return { applique, insert: [...sante, ...etapes] };
 }
@@ -1545,7 +1587,7 @@ export function sortiesDuVoyage(get: Get, set: Set) {
 
 /** Les genres d'étape que ce module déclare (table `appliers`). */
 export const GENRES_D_ETAPE = [
-  STAGE_WEATHER_KIND, ETAPE_FIN_KIND, 'suiteDuTrajet', 'rythmeForceATerre', 'rythmeForceATerreBete', 'rythmeForceATerreBeteBlessures', 'rythmeForceATerreVehicule', 'rythmeForceATerreControle',
+  STAGE_WEATHER_KIND, METEO_PREVUE_KIND, ETAPE_FIN_KIND, 'suiteDuTrajet', 'rythmeForceATerre', 'rythmeForceATerreBete', 'rythmeForceATerreBeteBlessures', 'rythmeForceATerreVehicule', 'rythmeForceATerreControle',
 ] as const;
 /** Les interruptions de péril que ce module déclare (table `interruptionsDePeril`). */
 export const INTERRUPTIONS_DE_PERIL = [LAND_PERIL_INTERRUPT] as const;
@@ -1569,6 +1611,14 @@ export const TABLES = {
         case 'jour': return { insert: preparerLEntretienQuotidien(get, set, minutes).steps };
         default: return { insert: avancerLeTrajet(get, minutes, trajet) };
       }
+    },
+    [METEO_PREVUE_KIND]: (get, set, step) => {
+      const table = step.table, tiree = table?.result, plan = get().travelPlan;
+      if (!table || !tiree || !plan) return {};
+      const { tableId, mod, clamp } = table;
+      set({ travelPlan: { ...plan, meteosPrevues: { ...plan.meteosPrevues, [String(step.meta?.etape)]: { tableId, ...(mod === undefined ? {} : { mod }), ...(clamp === 'plage' ? { clamp } : {}), roll: tiree.roll } } } });
+      const lanceur = porteurParId(get(), garanti(step.actorId, step.id, 'lanceur'));
+      return { applique: [{ sorte: 'revelation', revele: { quoi: 'meteo', etape: Number(step.meta?.rang), temps: tiree.id }, ...(lanceur?.kind === 'heros' ? { auSiegeDe: lanceur.id } : { auMJ: true as const }) }] };
     },
     [STAGE_WEATHER_KIND]: (get, set, step) => {
       const tiree = step.table?.result;
@@ -1638,9 +1688,10 @@ export const TABLES = {
       const draft = mountProfileById(veh.draft!.montureId, get().catalogue)!;
       const gallopKmh = draft.m * ALLURE_KMH_PER_M.galop;
       const walkKmh = veh.movement;
+      const budget = travelDayBudget(plan.hoursPerDay, hoursTravelledToday(get()));
       if (step.result.success) {
         km += 1; hours += 1 / gallopKmh;
-        if (hours < plan.hoursPerDay - 1e-9 && km < kmLeft - 1e-9 && step.actorId && hero && driver) {
+        if (hours < budget - 1e-9 && km < kmLeft - 1e-9 && step.actorId && hero && driver) {
           const suivant = buildForcedPaceStep(get(), driver.actor, kmLeft, galloped + 1, km, hours);
           if (suivant) return { applique: [], insert: [suivant] };
         }
@@ -1652,7 +1703,7 @@ export const TABLES = {
       const betes = epreuvesDesBetes(step.id, veh.draft!.count, draft.e, get().catalogue);
       // Le reste du jour à la cadence de base, dans le budget d'heures du jour.
       const remaining = Math.max(0, kmLeft - km);
-      const restHours = walkKmh > 0 ? Math.min(plan.hoursPerDay - hours, remaining / walkKmh) : 0;
+      const restHours = walkKmh > 0 ? Math.min(budget - hours, remaining / walkKmh) : 0;
       const finalKm = Math.min(kmLeft, km + restHours * walkKmh), finalHours = hours + restHours;
       const probleme = stupefiant && plan.vehicle && tableStep({
         id: `${step.id}-probleme`, kind: 'rythmeForceATerreVehicule', actorId: step.actorId, icon: 'voyage/charrette',

@@ -132,7 +132,7 @@ describe('un véhicule à voie et propulsions inédites', () => {
     const sous = (x: number) => {
       const ship = { ...plan.vehicle!, pos: { x, y: 0 } };
       const travelPlan = { ...plan, vehicle: ship, sea: { ...plan.sea!, modeToday: undefined, weather: { ...METEO, vent: 'legere-brise' }, windFrom: 'est' as const } };
-      const battle = { zones: [{ label: 'Élémentaire', tiles: [{ x: 0, y: 0 }], rounds: 3, cielAlentour: { metres: 50, vent: -1 } }] };
+      const battle = { combatants: [ship], zones: [{ label: 'Élémentaire', tiles: [{ x: 0, y: 0 }], duration: { scale: 'rounds', left: 3 }, cielAlentour: { metres: 50, vent: -1 } }] };
       return propulsionEnJeu(() => ({ ...get(), scene, travelPlan, battle }) as never, ship).propulsion.id;
     };
     expect([sous(10), sous(60)]).toEqual([PEDALES, CERF_VOLANT]);

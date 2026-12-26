@@ -20,6 +20,7 @@ import {
   coeurSchema,
   difficultySchema,
   enumNomme,
+  palierDuJetSchema,
   equipeSchema,
   foyerDeRegleSchema,
   methodeDeFourrageSchema,
@@ -32,11 +33,11 @@ import {
   REGIMES_DU_MONDE,
   executeesDe,
   mecaniqueDe,
-  palierDuJetSchema,
   prixDActiviteSchema,
   REGIMES_DES_HEROS_VISES,
   stageOutcomeSchema,
   testFixeSchema,
+  conditionAuxKinds,
 } from '../grammaire/mecanique';
 import { activiteEnGeoleSchema, evasionSchema } from '../grammaire/geole';
 import { refuserLAccesMuet } from '../grammaire/acces';
@@ -49,7 +50,7 @@ import { recordDIds, ref, refOuSpec, refs } from '../grammaire/ref';
 import { voieDeGroupeSchema } from '../grammaire/dressage';
 import { campDEtapeSchema } from '../grammaire/campDEtape';
 import { ouvrageDActiviteSchema } from '../grammaire/ouvrage';
-import { CONDITION_KINDS_CARTE, conditionAuxKinds, type ConditionCondCtx } from '../grammaire/campagne';
+import { CONDITION_KINDS_CARTE, type ConditionCondCtx } from '../grammaire/campagne';
 
 type TestFixe = z.output<typeof testFixeSchema>;
 /** Un Test au choix d'une Activité, FIXE : sa Compétence OU sa Caractéristique (#1657 B3-3). */

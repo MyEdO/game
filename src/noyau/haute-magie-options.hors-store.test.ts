@@ -32,7 +32,7 @@ const FORMES = sortEnCombat('formes', feuilleDOps('target', car('force', 10)), s
   option('vif', 1, { effects: feuilleDOps('target', car('initiative', 10)) })));
 const SOUS_TEST = sortEnCombat('sous-test', enSequence({ kind: 'si', condition: { kind: 'effetDurable', id: 'distrait' }, alors: feuilleDOps('target', etat('sonne')), sinon: feuilleDOps('target', etat('aveugle')) }),
   surincantation(option('avant', 2, { epreuve: { test: TEST, effects: feuilleDOps('target', { op: 'effetDurable', effet: 'distrait', durationRounds: 1 }) } })));
-const COMMUN = sortEnCombat('commun', feuilleDOps('target', { ...car('force', 0), tirage: { tire: 'don', de: { dice: { n: 3, sides: 10 } } } }), RONDE);
+const COMMUN = sortEnCombat('commun', feuilleDOps('target', { op: 'charMod', characteristic: 'force', mod: { tire: 'don', de: { dice: { n: 3, sides: 10 } } } }), RONDE);
 const MALEFICE = sortEnCombat('malefice-gene', feuilleDOps('target', { op: 'grantTrait', trait: { id: 'ethere' } }), { domainId: { id: 'dhar' } });
 const FAVEUR = sortEnCombat('faveur-genee', feuilleDOps('target', car('force', 10)), { domainId: { id: 'feu' } });
 const SUSPEND = sortEnCombat('suspend', feuilleDOps('target', { op: 'suspendreLObjet', auChoix: true }), { domainId: HAUTE });

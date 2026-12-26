@@ -42,6 +42,8 @@ import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeT
 import { bibliothequeDe } from '../data/schemas/catalogue/catalogue';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 import { moralDe, moralDeTest, semaineDuMoral } from '../engine/moralDeTest.testkit';
+import { elementsDesGestes, type Choix } from '../hote/elements';
+import { fenetreADessiner } from '../hote/gestes';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -394,6 +396,19 @@ describe('Conseil de bord (#229) — cadence MANUELLE : la paie remonte en modal
     const s = banc.getState();
     expect([s.pendingCouncil?.phase, willAutoResolve(s), semaineDuMoral(s.vessel), toBrass(partyMoneyTotal(banc.getState))])
       .toEqual(['choix', false, 0, toBrass({ gold: 10, silver: 0, brass: 0 })]);
+  });
+
+  /** MUTATION : `recommandee` retirée de `deLaPaie`, ou `focus` non lu dans `valeursDuChoix` — rouges. */
+  it.each([
+    ['la bourse la couvre : la paie recommandée est l’action principale', undefined, 'paie-reguliere'],
+    ['bourse vide : aucune paie n’est mise en avant', { gold: 0, silver: 0, brass: 0 }, undefined],
+  ])('Conseil à l’écran, %s (#7289)', (_nom, bourse, attendue) => {
+    withCrew(bourse);
+    banc.getState().avancerLeTemps(8 * MINUTES_PER_DAY);
+    const elements = elementsDesGestes(fenetreADessiner(banc.getState())!.gestes);
+    const paies = garanti(elements.find((e): e is Choix => e.type === 'choix'), 'conseil', 'choix de paie');
+    expect(paies.valeurs.filter((v) => v.focus).map((v) => v.jeu)).toEqual(attendue ? [{ type: 'fenetreChoisir', args: ['conseil', 'paie', attendue] }] : []);
+    expect(elements.filter((e) => e.focus), 'un seul geste a le focus').toHaveLength(0);
   });
 
   it('choix « chiche » → facteur paie-chiche (−2d10) + demi-solde prélevée, bilan joué', () => {

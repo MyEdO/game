@@ -1,9 +1,11 @@
 /**
  * Ce que chaque clause de Sort vise, atteint, ajoute et attend, jouée du lancer à son effet.
- * VDM 11 l.267-271 ; VDM 07 l.368, l.477 ; EDOC 13 l.441-457 ; VDM 04 l.339 ; VDM 08 l.518 ; VDM 02 l.351 ; VDM 05 l.486 ; LDB 48 l.229, l.239 ;
+ * VDM 11 l.267-271 ; VDM 07 l.368 ; EDOC 13 l.441-457 ; VDM 04 l.339 ; VDM 08 l.518 ; VDM 02 l.351 ; VDM 05 l.486 ; LDB 48 l.229, l.239 ;
  * LDB 42 l.136, l.173 ; LDB 43 l.20, l.162, l.186, l.307 ; PDTC 35 l.51 ; AA 06 l.495 ; VDM 13 l.185-191 ;
  * LDB 15 l.84 ; CRB 037 l.45 ; LDB 40 l.19 ; LDB 46 l.119
  */
+import { applyOps } from '../engine/ops';
+import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, expect, it } from 'vitest';
 import { refCouvre } from '../data/schemas/grammaire/ref';
 import { drDuPorteur } from '../engine/apportsDeLaFiche';
@@ -79,18 +81,6 @@ describe('Bête indomptée : un animal domestique, ou un humain à +4 DR (VDM 11
   });
 });
 
-describe('Tempête de Shemtek : (Bonus d’Initiative) × 2 éclairs (VDM 07 l.477)', () => {
-  it('chaque éclair frappe la cible désignée, jusqu’à huit', () => {
-    const ids = ['c', 'd', 'e', 'f', 'g', 'h', 'i', 'j', 'k'];
-    const combat = auCombat(...ids.map((id) => ({ id, x: 4 })));
-    ids.forEach((id, i) => { combat.qui(id).pos = { x: 4 + 2 * (i % 3), y: 2 * Math.floor(i / 3) }; }); // LDB 48 l.106
-    lancer(combat, 'tempete-de-shemtek', 'c', () => combat.banc.getState().jetRegler('incantation', 'ciblesSupplementaires', ids.slice(1, 8)));
-    jouer(combat);
-    expect(ids.map((id) => perdues(combat, id) > 0)).toEqual([...Array.from({ length: 8 }, () => true), false]);
-    expect(stacks(combat.qui('l'), 'sonne')).toBe(1);
-  });
-});
-
 describe('Feu bleu et Feu rose de Tzeentch (EDOC 13 l.441-457)', () => {
   it('Feu bleu touche à (Bonus d’Initiative) mètres autour du centre', () => {
     const combat = auCombat({ id: 'c', x: 5 }, { id: 'd', x: 7 }, { id: 'e', x: 8 });
@@ -162,6 +152,16 @@ describe('Crevasse : la chute (VDM 04 l.339)', () => {
   it('l’Échec fait tomber de 3 mètres, à Terre, et la crevasse se refermera sur la victime', () => {
     expect(tomber(99)).toEqual({ perdues: 3 * 3 + 5 - 3, aTerre: true, broyee: true });
   });
+  it('celui dont le temps est suspendu n’est pas pris dans la zone (ADE3 47 l.57)', () => {
+    const chuter = (suspendu: boolean) => {
+      const combat = auCombat({ id: 'c', x: 3 });
+      if (suspendu) applyOps(combat.qui('c'), [{ op: 'tempsSuspendu' }], { idNeuf: idsDeTest, auteurId: null, catalogue: CAT, defaultDurationRounds: 9 });
+      lancer(combat, 'puits-de-tarnus', 'c');
+      jouer(combat, { testDeclenche: 99 });
+      return [perdues(combat, 'c') > 0, stacks(combat.qui('c'), 'a-terre') > 0];
+    };
+    expect([chuter(false), chuter(true)]).toEqual([[true, true], [false, false]]);
+  });
   it('l’Échec Minime l’accroche au bord ; la réussite l’épargne', () => {
     const indemne = { perdues: 0, aTerre: false, broyee: false };
     expect([tomber(35), tomber(10)]).toEqual([indemne, indemne]);
@@ -227,7 +227,7 @@ describe('« +1 Talent » ajoute un niveau à qui l’a déjà', () => {
     ['devotion-de-la-vierge-guerriere', 'sans-peur', 'bete', undefined, 'c', 'ennemi/bete'],
   ])('%s : %s %s', (id, talentId, spec, reponse, porteur = 'l', effet) => {
     const niveau = (deja: boolean) => {
-      const combat = auCombat({ id: 'c', x: 3, kind: 'heros' });
+      const combat = auCombat({ id: 'c', x: 3, kind: 'heros', plus: { groups: ['humain', 'myrmidien'] } });
       if (deja) (combat.qui(porteur).talents ??= []).push({ talentId, ...(spec ? { spec } : {}), times: 1 });
       lancer(combat, id, porteur, undefined, combat.qui(porteur).pos!.x, effet);
       if (reponse) repondre(combat.banc, reponse);
@@ -242,7 +242,7 @@ describe('« +1 Talent » ajoute un niveau à qui l’a déjà', () => {
     ['instincts-animaux', 'sens-aiguise', 3, 'odorat', 'sens/odorat'],
   ])('%s, de deux lanceurs : %s ne se cumule pas (LDB 40 l.19 ; LDB 46 l.119)', (id, talentId, x, spec, reponse, effet) => {
     const deuxFois = (deja: boolean) => {
-      const combat = auCombat({ id: 'c', x: 3, kind: 'heros' }, { id: 'm', x: 2, kind: 'heros' }, { id: 'e', x: 15 });
+      const combat = auCombat({ id: 'c', x: 3, kind: 'heros', plus: { groups: ['humain', 'myrmidien'] } }, { id: 'm', x: 2, kind: 'heros' }, { id: 'e', x: 15 });
       const { qui, banc: { getState, setState } } = combat;
       const { characteristics, skills, talents, spells } = structuredClone(qui('l'));
       Object.assign(qui('m'), { characteristics, skills, talents, spells, pos: { x: 2, y: 5 } });

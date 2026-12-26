@@ -1,6 +1,6 @@
 /* La matière unie du kit (MyEdO/game#7507, établie de la v1, 7ce0a72a6) : des feuilles sans bois ni parchemin, au filet fin.
-   Trois palettes l'habillent, `clair`, `sombre` et `nuit` (`hotes/kit/themes.ts`), posées à la racine du document ; elle ne place
-   rien. Les jetons du kit changent dans chaque matière, jamais à la racine : ce qui s'écrit sur la scène garde ses teintes. */
+   Quatre palettes l'habillent, `clair`, `sombre`, `nuit` et `malepierre` (`hotes/kit/themes.ts`), posées à la racine du document ;
+   elle ne place rien. Les jetons du kit changent dans chaque matière, jamais à la racine : ce qui s'écrit sur la scène garde ses teintes. */
 @media screen {
   [data-theme-du-kit="clair"] {
     --page-unie: #ecebe6; --papier: #f8f7f3; --feuille: #fff; --accent: #7d2318; --accent-ecrit: #7d2318; --sur-accent: #fff8f0;
@@ -14,6 +14,11 @@
   [data-theme-du-kit="nuit"] {
     --page-unie: #0c1a1e; --papier: #11262c; --feuille: #1a343b; --accent: #c23b2a; --accent-ecrit: #e9b757; --sur-accent: #fff4e6;
     --encre-vive: #f1e9d8; --encre-pale: #b9bfb4; --ligne: #24424a; --ligne-vive: #3f636c; --foyer: #e9b757; --bonne: #9fd08a; --mauvaise: #ff9d86; --trait-flottant: var(--ligne-vive); --fond-d-image: #a39579; --fond-de-carte: #a39579;
+    color-scheme: dark;
+  }
+  [data-theme-du-kit="malepierre"] {
+    --page-unie: #0e0a14; --papier: #17111f; --feuille: #221a2c; --accent: #c9973c; --accent-ecrit: #e5b657; --sur-accent: #1b1208;
+    --encre-vive: #f4ead5; --encre-pale: #b9b0bd; --ligne: #3a2f45; --ligne-vive: #5d4f6b; --foyer: #e5b657; --bonne: #a9c6e8; --mauvaise: #ff9d8a; --trait-flottant: var(--ligne-vive); --fond-d-image: #a39579; --fond-de-carte: #a39579;
     color-scheme: dark;
   }
   [data-theme-du-kit] {
@@ -224,6 +229,6 @@
   [data-theme-du-kit] .apercu .paliers-apercu :is(.ici, .prochain) > * { background: var(--feuille); }
   /* la ligne écrite se cerne elle-même (`pieces.css`) : son champ ne double pas le cerne */
   [data-theme-du-kit] .ligne-ecrite .champ > input:focus-visible { outline: none; }
-  /* la nuit : les titres à la plume de la grande scène */
-  [data-theme-du-kit="nuit"] :is(.bois, .parchemin) :is(.titre, .cadre.de-titre .n), [data-theme-du-kit="nuit"] .titre.ecran { font-family: "Grenze Gotisch", serif; font-weight: 500; color: var(--encre-vive); }
+  /* la nuit et la malepierre : les titres à la plume de la grande scène */
+  :is([data-theme-du-kit="nuit"], [data-theme-du-kit="malepierre"]) :is(.bois, .parchemin) :is(.titre, .cadre.de-titre .n), :is([data-theme-du-kit="nuit"], [data-theme-du-kit="malepierre"]) .titre.ecran { font-family: "Grenze Gotisch", serif; font-weight: 500; color: var(--encre-vive); }
 }

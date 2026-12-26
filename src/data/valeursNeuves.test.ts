@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { catalogueDeTest, idDeFixtureSousCatalogue, REGLES_DES_FLUX } from './schemas/catalogue/catalogueDeTest.testkit';
-import { LIVRE_DE_SCENE } from '../noyau/monde/sceneCatalogue.testkit';
+import { LIVRE_DE_SCENE, terrainDeTest } from '../noyau/monde/sceneCatalogue.testkit';
 import { parserSousCatalogue } from './schemas/catalogue/references';
 import { CONDITIONS_RESERVEES, conditionSchema, type Condition } from './schemas/grammaire/mecanique';
 import { customStatblockSchema } from './schemas/defs-scenes/communs';
@@ -36,6 +36,9 @@ const CAT = catalogueDeTest({
   }],
   'lieux-services.json': [{ id: 'atelier-de-test', type: 'lieux-services', label: 'Atelier du banc' }],
   'croissances.json': [CROISSANCE_DE_L_ATELIER],
+  'terrains.json': [terrainDeTest('sol-de-l-atelier')],
+  'milieux.json': [{ id: 'milieu-de-l-atelier', type: 'milieux', label: 'Milieu de l’atelier', source }],
+  'astres.json': [{ id: 'astre-de-l-atelier', type: 'astres', label: 'Astre de l’atelier', source, deNuit: true }],
   'traits.json': [{ id: 'trait-de-l-atelier', type: 'traits', label: 'Trait de l’atelier', desc: 'Trait du banc.', source }],
   'spells.json': [{
     id: 'sort-de-l-atelier', type: 'spells', label: 'Sort de l’atelier', family: 'mineure', ecole: 'Magie mineure', subType: null, cn: null,

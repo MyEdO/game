@@ -20,11 +20,14 @@
  * ORDRE (encodé par `order`, figé par `hitSaves.golden.hors-store.test`) :
  *   5 Réveil d'un dormeur → 8 Bouclier anti-flèches (le projectile est détruit AVANT d'être un coup
  *   reçu) → 10 sauvegarde (Sort que déjoue un objet, traits propres, Trait octroyé par un Dôme) → 20 Destin
- *   avant les Dégâts → 30 absorption d'un objet porté → 35 premier coup amorti → 40 Martyr → 50 mode de touche (Perturbante, Porte-Bouclier, Beat Blade, Disarm).
+ *   avant les Dégâts → 30 absorption d'un objet porté → 35 premier coup amorti → 40 Martyr → 50 mode de touche (Perturbante, Porte-Bouclier, Beat Blade, Disarm)
+ *   → 60 Blessures rendues.
  */
 import { entreeDe } from '../../data/schemas/catalogue/catalogue';
 import { engagesDe } from '../../engine/engagement';
+import { entreeDeFait } from '../../engine/faits';
 import type { EntreeDuJournal } from '../../engine/journal';
+import { campOf } from '../../engine/relations';
 import type { Jeu } from '../etat';
 import type { Get, Set as SetFn } from '../flowTypes';
 import type { SauvegardeSuite } from '../pendings';
@@ -50,7 +53,10 @@ import { tablesPosees } from '../tablesPosees';
 import {
   canPushback,
 } from '../../engine/qualities/dispatch';
-import { COND, isOutOfAction, isMagicallyAsleep, retirerLEtat } from '../../engine/conditions';
+import {
+  isOutOfAction,
+} from '../../engine/conditions';
+import { blessuresARendre, rendreLesBlessures } from '../../engine/reportDesBlessures';
 import type { Applique } from '../../engine/faits';
 import { dataLabel } from '../../data/schemas/dataLabel';
 import type { DiceSpec } from '../../engine/dice';
@@ -75,7 +81,8 @@ import { actorIn } from '../monde/combatants';
 import type { FragmentDeTables } from '../tablesPosees';
 import { nomDe } from '../../engine/nom';
 import { objetDuNarratif } from '../monde/resolveursDuNarratif';
-import { emitCombatEvent } from '../combatEvents';
+import { critiqueASubir } from './effetsDuCoup';
+import { reveiller, uneAttaqueLeReveille } from './reveil';
 import { effetsAgissants } from '../../engine/suspension';
 
 // ── Helpers propres aux sauvegardes ──
@@ -252,6 +259,7 @@ export function pousserSauvegarde(set: SetFn, porteurId: string, seuils: SeuilDe
     actorId: porteurId,
     seuil: seuils[0],
     wardSave: { seuils, suite },
+    ...(suite.mode === 'projectile' ? { meta: { differeLaSuite: true } } : {}),
   }, revealPurpose('sequence', false));
 }
 
@@ -262,6 +270,7 @@ export function pousserAbsorption(set: SetFn, porteurId: string, { objet, dice }
     id: `absorption-${porteurId}`, kind: 'absorption', icon: 'journal/critique',
     label: t('step.absorption', { objet: dataLabel(objet.label) }),
     spec: dice, actorId: porteurId, absorption: { objet: objet.uid, suite },
+    ...(suite.mode === 'projectile' ? { meta: { differeLaSuite: true } } : {}),
   }, revealPurpose('sequence', false));
 }
 
@@ -275,17 +284,12 @@ export function destinEnAttente(s: Pick<Jeu, 'pendingFateSave' | 'fateSaveQueue'
 export const attendSonDestin = (s: Pick<Jeu, 'pendingFateSave' | 'fateSaveQueue'>, c: Readonly<Combatant>): boolean =>
   !!c.mortEnSuspens || !!destinEnAttente(s, c.id);
 
-/** Les étapes d'une Blessure critique qui reste à subir. LDB 18 l.53 ; LDB 63 l.30 */
-const CRITIQUE_A_SUBIR: ReadonlySet<string> = new Set(['localisationDuCritiqueSansTouche', 'deviation']);
-
 /** `porteurId` tel qu'avant le coup que son Destin peut encore éviter : sa mort attend son choix, ou il lui reste une
  *  Blessure critique de ce coup à subir ; aucun sinon. LDB 17 l.29-32 */
 export function avantLeCoupEnSuspens(s: Pick<Jeu, 'pendingFateSave' | 'fateSaveQueue' | 'critiquesSuspendus' | 'pendingCascade' | 'suspendedCascades'>, porteurId: string): Combatant | undefined {
   const destin = destinEnAttente(s, porteurId);
   if (destin?.source === 'hit') return destin.avantLeCoup;
-  const etapes = [s.pendingCascade, ...s.suspendedCascades].flatMap((c) => c?.participants ?? []);
-  return s.critiquesSuspendus.find((c) => c.porteurId === porteurId && (c.avantLeCoup.fate ?? 0) > 0
-    && etapes.some((e) => e.id === c.etapeId && CRITIQUE_A_SUBIR.has(e.kind)))?.avantLeCoup;
+  return s.critiquesSuspendus.find((c) => c.porteurId === porteurId && (c.avantLeCoup.fate ?? 0) > 0 && critiqueASubir(s, c))?.avantLeCoup;
 }
 
 /** Projectile « constitué de matière organique » (Bouclier anti-flèches, LDB 47) — flag maison
@@ -540,15 +544,11 @@ export const TABLES = {
       // LDB 47 l.277 ; LDB 16 l.113 ; MSRC 04 l.258 ; capacité `wakelessBite` (Trait `salive-analgesique`)
       id: 'wake-sleeper',
       order: 5,
-      toucher: ({ etat, attacker, target, res }) => {
-        if (!res.hit || !isMagicallyAsleep(target) || traitCapability(attacker.traits, 'wakelessBite')) return { res };
+      toucher: ({ attacker, target, res }) => {
+        if (!res.hit || !uneAttaqueLeReveille(target) || traitCapability(attacker.traits, 'wakelessBite')) return { res };
         return {
           res: { ...res, autoKill: false, incidents: [...(res.incidents ?? []), { id: 'reveil' }] },
-          ecrire: ({ get, set }) => {
-            const lignes = retirerLEtat(target, COND.inconscient, 1, catalogueDu(etat));
-            emitCombatEvent('onReveilDuDormeur', { get, set, battle: get().battle, self: target, audience: [target], sink: (e) => lignes.push(e), triggerCtx: { victim: attacker } });
-            return lignes;
-          },
+          ecrire: ({ get, set }) => reveiller(get, set, target, { par: 'attaque', auteur: attacker }),
         };
       },
     },
@@ -674,6 +674,18 @@ export const TABLES = {
           res: { ...l.res, woundsLost: 0, damage: 0, issue: joue.issue, ...(joue.suite ? { suiteDuMode: joue.suite } : {}) },
           ecrire: (ctx) => { consommer(); return joue.ecrire(ctx); },
         };
+      },
+    },
+    {
+      // DSLF 024 l.11 : les Blessures reçues d'un adversaire plus fort, rendues à la touche qui le blesse, une fois connu
+      // qui l'encaisse et ce que le mode de touche en laisse.
+      id: 'blessures-rendues',
+      order: 60,
+      toucher: ({ attacker, target, res }) => {
+        if (res.report !== undefined || !toucheAvecPrise(res) || !res.woundsLost || res.degatsTransferes) return { res };
+        const report = blessuresARendre(attacker, target.id);
+        return report ? { res: { ...res, report }, ecrire: () => rendreLesBlessures(attacker, target.id).map((libelle) =>
+          entreeDeFait(attacker, { genre: 'effet', cible: attacker.id, camp: campOf(attacker), op: { op: 'reportDesBlessures' }, valeur: -1 }, { libelle: dataLabel(libelle) })) } : { res };
       },
     },
   ],

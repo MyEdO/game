@@ -28,9 +28,13 @@ export { isHeld } from './weaponLoad';
 /** Une capacité d'objet qu'on a ou qu'on n'a pas. */
 export type CapaciteDObjet = Exclude<keyof ItemCapabilities, 'drContreLeFroid'>;
 
-/** #2967 */
-export function itemCapability(it: Pick<ItemInstance, 'capabilities'>, cap: CapaciteDObjet): boolean {
-  return it.capabilities?.[cap] === true;
+/** Les objets de `porteur` qui sont au monde : aucun que garde `ItemInstance.horsDuMonde`. VDM 08 l.482 */
+export const objetsAuMonde = <T extends Pick<ItemInstance, 'horsDuMonde'>>(porteur: { readonly items?: readonly T[] } | undefined): T[] =>
+  (porteur?.items ?? []).filter((it) => !it.horsDuMonde);
+
+/** L'objet a-t-il la capacité `cap`, aucune hors du monde (`horsDuMonde`) ? #2967 ; VDM 08 l.482 */
+export function itemCapability(it: Pick<ItemInstance, 'capabilities' | 'horsDuMonde'>, cap: CapaciteDObjet): boolean {
+  return !it.horsDuMonde && it.capabilities?.[cap] === true;
 }
 
 /**

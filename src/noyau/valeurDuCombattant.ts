@@ -15,7 +15,7 @@ import { indiceDuTrait, traitsDevantLEquipement } from '../engine/creatureEquip'
 import { carrieresAtteintes, coutDuChangement, prixDeLAugmentation, prixDuTalent, type CibleDAugmentation } from '../engine/advancement';
 import { modeleDe } from '../engine/modeleDeProgression';
 import { domainesRetenus, prixDuSort, sortsRetenus } from '../engine/grimoire';
-import { objetsAPrix, valeurDeLObjet } from '../engine/items';
+import { valeurDeLEquipement } from '../engine/items';
 import { PA_PER_CO } from '../engine/money';
 import { bonus, caracDeProfil, facteurDesBlessures, maxWounds } from '../engine/characteristics';
 import { apportsDesTalents } from '../engine/talentsPossedes';
@@ -48,7 +48,7 @@ export function valeurDuCombattant(c: Combatant, cat: Catalogue = catalogueDuPro
   px += pxDesSorts(c, cat) + pxDesCarrieres(c, cat);
   const blessures = (maxWounds(horsTalents, effectiveSize(c.size), c.traits, cat) + c.wounds.ecart) * facteurDesBlessures(c.traits, cat);
   px += Math.max(0, blessures - maxWounds(horsTalents, 'moyenne', undefined, cat)) * parBlessure;
-  px += valeurDesTraits(c, bonus(horsTalents.force), cat) + valeurDeLaTaille(c, cat) + valeurDeLEquipement(c, cat);
+  px += valeurDesTraits(c, bonus(horsTalents.force), cat) + valeurDeLaTaille(c, cat) + valeurDeLEquipement(c, cat) / PA_PER_CO;
   const profil = p?.presetCreature ?? (p?.ref !== undefined ? entreeDe('creatures', p.ref, cat) : undefined);
   return px * Math.min(1, blessures / maxWounds(tableTotale(CHAR_KEYS, (k) => ref[k] ?? 0), 'moyenne', undefined, cat)) + (profil?.ajustement ?? 0);
 }
@@ -110,7 +110,3 @@ function valeurDesTraits(c: Combatant, bf: number, cat: Catalogue): number {
 
 /** La valeur de la Taille de `c` (`sizeValeur`), aucune pour une Nuée. LDB 85 l.253 */
 const valeurDeLaTaille = (c: Combatant, cat: Catalogue): number => (isSwarm(c.traits, cat) ? 0 : sizeValeur(cat)[effectiveSize(c.size)] ?? 0);
-
-/** La valeur de l'équipement de `c` en couronnes (`objetsAPrix`, `valeurDeLObjet`). */
-const valeurDeLEquipement = (c: Combatant, cat: Catalogue): number =>
-  objetsAPrix(c, cat).reduce((sc, i) => sc + valeurDeLObjet(i, cat), 0) / PA_PER_CO;

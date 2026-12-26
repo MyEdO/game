@@ -150,7 +150,7 @@ describe('resolveWeaponArea — Tir de zone (bandes RAW)', () => {
     const vu = foe('vu', 10, 8); // 2 cases de la cible, ligne dégagée
     const cache = foe('cache', 10, 12); // 2 cases de la cible, derrière la fumée
     const { get, set } = mountBattle([atk, tgt, vu, cache], 2);
-    banc.setState({ battle: { ...get().battle!, zones: [{ label: 'Fumée', tiles: [{ x: 4, y: 11 }, { x: 5, y: 11 }, { x: 6, y: 11 }, { x: 4, y: 12 }, { x: 5, y: 12 }, { x: 6, y: 12 }], rounds: 2, blocksLoS: true }] } as never });
+    banc.setState({ battle: { ...get().battle!, zones: [{ label: 'Fumée', tiles: [{ x: 4, y: 11 }, { x: 5, y: 11 }, { x: 6, y: 11 }, { x: 4, y: 12 }, { x: 5, y: 12 }, { x: 6, y: 12 }], duration: { scale: 'rounds', left: 2 }, blocksLoS: true }] } as never });
     const w = rangedWeapon([{ id: TIR_DE_ZONE, value: 5 }], 60, 12); // Indice 5 : rayon 2 cases, jusqu'à 5 créatures
     const wv = vu.wounds.current, wc = cache.wounds.current;
     resolveWeaponArea(get, set, mkHit(atk, tgt, w, 12, 10), areaTargets(null, [atk, tgt, vu, cache], 2));

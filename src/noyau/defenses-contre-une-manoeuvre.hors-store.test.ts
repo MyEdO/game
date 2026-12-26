@@ -436,7 +436,7 @@ describe('le Martyr, pour tout Dégât (LDB 43 l.107 ; CRB 067 l.288)', () => {
   });
 
   it('la zone, où le prêtre reçoit aussi son dû, et sa traversée', () => {
-    const zone = { label: 'Fosse', tiles: [{ x: 8, y: 5 }, { x: 25, y: 5 }], rounds: 1, permanent: true, onCross: [degats()], perRound: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [degats()] } } } as BattleZone;
+    const zone = { label: 'Fosse', tiles: [{ x: 8, y: 5 }, { x: 25, y: 5 }], duration: { scale: 'permanent' }, onCross: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [degats()] } }, perRound: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [degats()] } } } as BattleZone;
     const b = monter([garde(corps('v', 8)), pretre()]);
     for (const prise of prisesDuRound(zone, b.getState().battle!.combatants, null, CAT)) jouerLaPriseDeZone(b.getState, b.setState, prise);
     drainer(b);

@@ -2,6 +2,7 @@
  *  MyEdO/game#5215) : aucun avertissement d'auteur, chaque bande debout à son bord, sa colonne pleine, aucune poche,
  *  trois passages séparés d'un bord à l'autre, trois à cinq lieux nommés à tenir. */
 import { describe, expect, it } from 'vitest';
+import { chebyshev } from '../../../src/engine/grid';
 import { composerLeJeu } from '../../../src/hote/catalogue';
 import { paquetDuJeu } from '../../../src/noyau';
 import { reachableCells } from '../../../src/noyau/mapQC';
@@ -30,11 +31,12 @@ const AVERTISSEMENTS = validateScene(scenes, worldMap, undefined, CATALOGUE);
 /** Chaque plateau de bataille : les ruines de la page, puis celui de chaque lieu de la carte qui rapporte. */
 const PLATEAUX = ['ruines', ...worldMap!.places.filter((p) => p.rapporte).map((p) => p.scene.id)];
 
+const cle = (p: { x: number; y: number }) => `${p.x},${p.y}`;
+
 describe.each(PLATEAUX)('le plateau « %s »', (id) => {
   const scene = scenes.find((s) => s.id === id)!;
   const depart = scene.entities.find((e) => e.kind === 'heroStart')!.pos!;
   const adverse = scene.entryPoints!.adverse!;
-  const cle = (p: { x: number; y: number }) => `${p.x},${p.y}`;
   const ouest = formationDeCombat(scene, depart, EFFECTIF);
   const est = formationDeCombat(scene, adverse, EFFECTIF, new Set(ouest.map(cle)));
 
@@ -87,6 +89,28 @@ describe.each(PLATEAUX)('le plateau « %s »', (id) => {
       return chemin;
     });
     expect(passages.map((p) => p !== null)).toEqual(Array.from({ length: PASSAGES }, () => true));
+  });
+});
+
+describe('les camps où la bande marche (MyEdO/game#7875)', () => {
+  const CAMPS = worldMap!.places.filter((p) => !p.site);
+
+  it('les camps sont les lieux où nul combat ne se livre', () => {
+    expect(CAMPS.map((p) => p.id).sort()).toEqual(['bourg', 'brigandsburg', 'coupe-gorges', 'havre']);
+  });
+
+  it.each(CAMPS.map((p) => [p.id, p] as const))('« %s » : chaque service est tenu par quelqu’un, dans la rue ou derrière sa porte, et la bande y joint chacun à pied', (_id, lieu) => {
+    const sceneDe = (id: string) => scenes.find((s) => s.id === id)!;
+    const scene = sceneDe(lieu.scene.id);
+    const gens = (s: typeof scene) => s.entities.filter((e) => e.kind === 'personnage');
+    const seuils = scene.entities.filter((e) => e.etablissement);
+    expect(seuils.map((e) => e.etablissement!.id).sort()).toEqual(lieu.services!.map((s) => s.id).sort());
+    for (const s of lieu.services!) expect((s.scene ? gens(sceneDe(s.scene.id)) : seuils.filter((e) => e.etablissement!.id === s.id && e.kind === 'personnage')).length, `« ${s.label} » sans personne`).toBeGreaterThan(0);
+    expect(gens(scene).filter((e) => !e.label).map((e) => e.id), 'sans nom').toEqual([]);
+    const occupees = new Set(scene.entities.filter((e) => e.kind !== 'heroStart').map((e) => cle(e.pos!)));
+    const libres = [...reachableCells(scene, scene.entities.find((e) => e.kind === 'heroStart')!.pos!)].map((c) => c.split(',').map(Number)).filter(([x, y]) => !occupees.has(`${x},${y}`));
+    expect([...new Set([...gens(scene), ...seuils])].filter((e) => !libres.some(([x, y]) => chebyshev({ x: x!, y: y! }, e.pos!) === 1)).map((e) => e.id), 'hors d’atteinte').toEqual([]);
+    expect(gens(scene).filter((e) => !isWalkable(scene, e.pos!.x, e.pos!.y)).map((e) => e.id), 'sur une case fermée').toEqual([]);
   });
 });
 

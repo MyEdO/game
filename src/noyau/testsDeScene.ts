@@ -24,6 +24,7 @@ import { hasQuality, isUnbreakable } from '../engine/qualities/dispatch';
 import { bus, EVT } from './bus';
 import { actorIn, inBattleId, porteurParId } from './monde/combatants';
 import { placeCombatant } from './monde/spawn';
+import { applyZoneCrossings } from './combatPlacement';
 import { flowFromEffects } from './monde/flow';
 import { poserLeGroupe } from './marcheDuGroupe';
 import { chuteSurEchecDEscalade } from './monde/climbMove';
@@ -231,9 +232,11 @@ export function cloturesDesTestsDeScene(get: Get, set: Set) {
           if (pt.success) {
             if (!etat.battle) poserLeGroupe(get, set, pt.escalade.arrivee);
             else if (grimpeur) {
+              const depart = { ...garanti(grimpeur.pos, grimpeur.id, 'case du grimpeur') };
               placeCombatant(grimpeur, etat.scene, pt.escalade.arrivee);
               set(touchActors(get()));
               bus.emit(EVT.SCENE_DIRTY);
+              applyZoneCrossings(get, set, grimpeur, depart, [pt.escalade.arrivee]);
             }
           } else {
             const chute = chuteSurEchecDEscalade(pt.escalade, pt.sl, lance, grimpeur, etat.catalogue);

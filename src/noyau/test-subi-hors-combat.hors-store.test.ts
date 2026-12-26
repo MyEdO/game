@@ -111,7 +111,7 @@ function feuilles(f: Flow | undefined): { on?: string; ops: GameOp[] }[] {
   if (f.kind === 'sequence') return f.etapes.flatMap(feuilles);
   if (f.kind === 'si') return [...feuilles(f.alors), ...feuilles(f.sinon)];
   if (f.kind === 'test') return [...feuilles(f.reussite), ...feuilles(f.echec)];
-  if (f.kind === 'pourChaque') return feuilles(f.faire);
+  if (f.kind === 'pourChaque' || f.kind === 'repeter') return feuilles(f.faire);
   if (f.kind === 'repartition') return feuilles(f.effets);
   return f.options.flatMap((o) => feuilles(o.flow));
 }
@@ -124,6 +124,9 @@ function noeudsTest(f: unknown, out: NoeudTest[] = []): NoeudTest[] {
   Object.values(o).forEach((v) => noeudsTest(v, out));
   return out;
 }
+
+/** Le Flow joue-t-il un `test` d'emblée, sans Condition ni effet à armer ? */
+const joueUnTest = (f: Flow | undefined): boolean => f?.kind === 'test' || (f?.kind === 'sequence' && f.etapes.some(joueUnTest));
 
 /** L'ENTITÉ PORTEUSE du sort d'où vient le nœud — tout producteur réel la passe à la porte, et un
  *  Test enfoui dans une branche en dérive son enjeu. */
@@ -141,13 +144,13 @@ function porteurDeLExposition(): string {
   return pc!.heroId;
 }
 
-/** Un nœud de `spells.json` dont une branche porte une feuille `on:'caster'` MESURABLE : c'est le seul
+/** Un nœud de `spells.json` dont une branche porte une feuille `on:'caster'` d'exposition à la Corruption : c'est le
  *  moyen de distinguer le LANCEUR du SUJET dans la conséquence. */
 function noeudDeSortACaster(): NoeudTest {
   for (const sp of spells) {
     for (const n of noeudsTest(sp.effects)) {
       const caster = [...feuilles(n.reussite), ...feuilles(n.echec)]
-        .filter((e) => e.on === 'caster' && e.ops.some((o) => o.op !== 'narrative'));
+        .filter((e) => e.on === 'caster' && e.ops.some((o) => o.op === 'corruptionExposure'));
       if (caster.length) return n;
     }
   }
@@ -245,10 +248,10 @@ describe('#1874 C0 — un Test SUBI hors combat : la conséquence tombe sur SON 
   });
 
   it('T5 — Test IMBRIQUÉ dans la branche : la 2ᵉ suspension s’ouvre sur le SUJET, meta sérialisable', () => {
-    // Le nœud de `spells.json` dont la branche porte elle-même un `test` (trouvé par sa forme).
+    // Le nœud de `spells.json` dont l'échec joue lui-même un `test` (trouvé par sa forme).
     const node = spells
       .flatMap((sp) => noeudsTest(sp.effects))
-      .find((n) => noeudsTest(n.echec).length > 0 || noeudsTest(n.reussite).length > 0)!;
+      .find((n) => joueUnTest(n.echec))!;
     expect(node, 'aucun nœud de sort à Test imbriqué — le scan a glissé').toBeTruthy();
     const sujet = decor();
     routeTriggeredTest(get, set, sujet, heros('h4'), node, { auteurId: null, idNeuf: idsDeTest, label: 'Sort à second jet', source: sourceDuSort(node) });

@@ -85,9 +85,9 @@ export const TABLES = {
       const lanceur = lanceurDuDe(get, step);
       const domaine = garanti(step.meta?.domaineDuSurmenage, step.id, 'Domaine du surmenage');
       if (step.chosen !== 'relancer') return { applique: surmener(get, set, step, lanceur, garanti(step.meta?.jetDuSurmenage, step.id, 'jet de surmenage')) };
-      const rune = garanti(consommerLaRelance(lanceur, undefined, true, { domaine }), step.id, 'relance du surmenage');
+      const rune = garanti(relanceGratuite(lanceur, undefined, true, { domaine }), step.id, 'relance du surmenage');
       const de = dieStep(deDuSurmenage(lanceur, domaine, garanti(step.meta?.chanceDeSurmenage, step.id, 'chance de surmenage'), `${step.id}-de`));
-      return { applique: [finDEffet(lanceur, rune)], insert: de ? [de] : [] };
+      return { applique: consommerLaRelance(lanceur, rune) ? [finDEffet(lanceur, rune)] : [], insert: de ? [de] : [] };
     },
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
 } satisfies FragmentDeTables;

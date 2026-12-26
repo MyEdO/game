@@ -42,6 +42,8 @@ const cat = catalogueDeTest({
       degats: [{ op: 'wounds', amount: { bonusOf: 'force' }, perSL: { every: 1, amount: 1 }, ignoreTB: false, ignoreAP: true }],
       empetrer: [{ op: 'condition', id: { id: 'empetre' }, value: 1 }],
       liberer: [{ op: 'removeCondition', id: { id: 'empetre' }, value: 1, valuePerSL: { every: 1, amount: 1 } }],
+      etrangler: [{ op: 'suffocate', durationRounds: 1 }],
+      dissoudre: [{ op: 'damageArmour', material: 'cuir', loc: 'toutes' }],
     },
   },
   'etats.json': [{ id: 'empetre', type: 'etats', label: 'Empêtré', marqueCouleur: '#7a6a40', source: { book: 'livre-de-base', page: 168 } }],

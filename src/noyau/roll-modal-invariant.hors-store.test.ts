@@ -110,15 +110,15 @@ const SURFACING: { file: keyof typeof SRC; fn: string; pred: RegExp }[] = [
   { file: 'combatFlow', fn: 'maybeHeroCleave', pred: /tenuParUnHumain/ }, // #1426 : la SURFACE, pas l'affordance locale
   { file: 'combatFlow', fn: 'ouvrirLaFinDeRencontre', pred: /surfaceOf/ }, // #1262 V1 lot 5c : la SURFACE, pas l'affordance locale
   { file: 'combatFlow', fn: 'passeDePsy', pred: /surfaceRow/ }, // #1262 V1 lot 5c : idem ; LDB 21 l.9, l.25
-  { file: 'combatFlow', fn: 'applySurprise', pred: /surfaceOf/ }, // #1262 V1 lot 5c : le guetteur d'un autre siège entre dans la bande
-  { file: 'combatFlow', fn: 'eprouverLApproche', pred: /surfaceOf/ }, // #1262 V1 lot 5c : idem pour le craintif
+  { file: 'combatFlow', fn: 'applySurprise', pred: /surfaceDuJet/ }, // #1262 V1 lot 5c : le guetteur d'un autre siège entre dans la bande
+  { file: 'combatFlow', fn: 'eprouverLApproche', pred: /surfaceDuJet/ }, // #1262 V1 lot 5c : idem pour le craintif
   { file: 'combatFlow', fn: 'openRoundEndCascade', pred: /collectHeroRoundEndUpkeep/ },
-  { file: 'roundHooks', fn: 'collectHeroRoundEndUpkeep', pred: /surfaceOf[^]*aSonPilote/ }, // #1262 V1 lot 2 ; #5385
+  { file: 'roundHooks', fn: 'collectHeroRoundEndUpkeep', pred: /surfaceDuJet[^]*aSonPilote/ }, // #1262 V1 lot 2 ; #5385
   { file: 'roundHooks', fn: 'aSonPilote', pred: /surfaceDuChoix/ }, // #5385 : la SURFACE, porteur en action ; #7854
-  { file: 'turnHooks', fn: 'resolveActGates', pred: /surfaceOf/ }, // #1262 V1 : la SURFACE, pas l'affordance locale
-  { file: 'testDeclenche', fn: 'resolveFlowTest', pred: /surfaceOf/ }, // #1262 V1 lot 3 : la SURFACE, pas l'affordance locale
+  { file: 'turnHooks', fn: 'resolveActGates', pred: /surfaceDuJet/ }, // #1262 V1 : la SURFACE, pas l'affordance locale
+  { file: 'testDeclenche', fn: 'resolveFlowTest', pred: /surfaceDuJet/ }, // #1262 V1 lot 3 : la SURFACE, pas l'affordance locale
   { file: 'testDeclenche', fn: 'resolveFlowChoice', pred: /surfaceDuChoix/ }, // #1262 V1 lot 3 : décider revient au siège du décideur ; #7854
-  { file: 'triggeredEffects', fn: 'exercerSurLaCible', pred: /surfaceOf/ }, // #1262 V1 lot 2 (voie `deferInteractiveTest`) + lot 3 (l'opt-in)
+  { file: 'triggeredEffects', fn: 'exercerSurLaCible', pred: /surfaceDuJet/ }, // #1262 V1 lot 2 (voie `deferInteractiveTest`) + lot 3 (l'opt-in)
   { file: 'corruptionFlow', fn: 'recevoirLaCorruption', pred: /tenuParUnHumain/ }, // #1426 : la SURFACE, pas l'affordance locale
 ];
 

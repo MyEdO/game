@@ -111,6 +111,33 @@ describe('#340 / #2533 — budget d’heures PAR JOUR CALENDAIRE (LDB 51 l.195)'
     expect(get().pendingRest?.travelMarch ?? []).toEqual([]);
   });
 
+  /** MUTATIONS : `heuresDeRoute` réduit à `prior.foot` ; `overBudget` lu sur `totalFoot` — rouges. */
+  it.each([['en selle', { mount: 6 }], ['en véhicule', { roule: 6 }]])('6 h déjà faites %s : le groupe ne repart pas à pied le même jour, sinon en marche forcée, testée : #4827', (_mode, faites) => {
+    setup(40);
+    const travelDayHours = { day: dayIndex(get().gameTime), foot: 0, mount: 0, marched: false, ...faites };
+    banc.setState({ travelDayHours });
+    get().partirEnVoyage('r1', 'pied');
+    expect(get().travelPlan).toBeNull();
+    expect(get().pendingDeparture?.cause).toBe('budget');
+
+    banc.setState({ pendingDeparture: null });
+    get().partirEnVoyage('r1', 'pied', { hoursPerDay: 8 });
+    expect(get().travelDayHours).toMatchObject({ ...travelDayHours, foot: expect.closeTo(2, 1), marched: true });
+    expect(get().pendingRest?.travelMarch).toEqual(['h']);
+  });
+
+  it('une monture perdue en route : le jour chevauché est fait, la reprise à pied est la halte : #4827', () => {
+    setup(80);
+    get().partirEnVoyage('r1', 'pied', { cadence: 'jourParJour' });
+    draineCascade(get);
+    banc.setState({ pendingRest: null, pendingCascade: null, travelDayHours: { day: dayIndex(get().gameTime), foot: 0, mount: 6, marched: false } });
+    const { kmDone } = get().travelPlan!;
+    banc.setState({ travelPlan: { ...get().travelPlan!, interrupted: true } });
+    get().reprendreLeVoyage();
+    expect(get().travelPlan!.kmDone).toBe(kmDone);
+    expect(get().pendingRest?.travelHalt).toBe(true);
+  });
+
   it('le budget est remis à neuf au jour calendaire suivant', () => {
     setup(16);
     const forcee = maxHoursPerDay(get().worldMap);

@@ -35,7 +35,7 @@ describe('effets « lourds » présents dans le Flow éditable (données app-own
   it('les 7 invocations portent une op `summon` dont `creature.id` résout une fiche du bestiaire', () => {
     const summons: [string, string][] = [
       ['reanimation', 'zombie'], ['relever-les-morts', 'squelette'], ['manifestation-de-demon-mineur', 'sanguinaire-de-khorne'],
-      ['destrier-d-ombre', 'cheval'], ['menace-rampante', 'rat-geant'],
+      ['destrier-d-ombre', 'cheval-de-monte'], ['menace-rampante', 'rat-geant'],
       ['hurlement-du-loup', 'loup'], ['roi-de-la-nature', 'loup'],
     ];
     for (const [id, creature] of summons) {

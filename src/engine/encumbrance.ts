@@ -3,6 +3,7 @@ import type { Combatant, ItemInstance } from './types';
 import { encombrementPorte, itemsEncumbrance, maxEncumbrance } from './items';
 import { conditionGating, regleDeLaPose } from './conditions';
 import { piedsIndisponibles } from './jambes';
+import { passifsRecus } from './suspension';
 import { echelleDeMouvement, passiveMods, passiveMoveMod, prosthesisMoveRestore } from './trauma';
 import { offTerrainMoveCap } from './ops';
 import { flyMeters } from './traits/dispatch';
@@ -52,11 +53,12 @@ export function encumbrancePenalties(c: Combatant, cat: Catalogue = catalogueDuP
 }
 
 /** Part du Mouvement que les États de `c` lui laissent à l'allure `allure`, lue en DONNÉES (`gating.movement`) :
- *  Empêtré LDB 16 l.64, Surpris l.132 (`none`) ; Sonné l.125 (`half`) ; À Terre l.35 (`crawl`), hors marche sous un État
+ *  un vol interdit (`gating.vol`) LRCC 23 l.279 ; Empêtré LDB 16 l.64, Surpris l.132 (`none`) ; Sonné l.125 (`half`) ; À Terre l.35 (`crawl`), hors marche sous un État
  *  que la règle d'un passage a posé (op `marcheSousEtat`, LSS 38 l.15, l.25). */
 function partSousLesEtats(c: Combatant, allure: 'marche' | 'vol', cat: Catalogue): 0 | 0.5 | 1 {
-  const marches = allure === 'marche' ? (c.passifsProjetes ?? []).flatMap((m) => (m.op.op === 'marcheSousEtat' ? [m.op.etat.id] : [])) : [];
-  const gate = conditionGating(c, cat, (x) => marches.some((id) => id === x.id) && regleDeLaPose(x, cat)?.passage !== undefined).movement;
+  const marches = allure === 'marche' ? passifsRecus(c).flatMap((m) => (m.op.op === 'marcheSousEtat' ? [m.op.etat.id] : [])) : [];
+  const { movement: gate, volInterdit } = conditionGating(c, cat, (x) => marches.some((id) => id === x.id) && regleDeLaPose(x, cat)?.passage !== undefined);
+  if (allure === 'vol' && volInterdit) return 0;
   if (gate === 'none' || (gate === 'crawl' && allure === 'vol')) return 0;
   return gate === 'half' || gate === 'crawl' ? 0.5 : 1;
 }

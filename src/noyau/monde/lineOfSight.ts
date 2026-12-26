@@ -20,7 +20,12 @@ import {
   croiseeOuverte,
   type WallSeg,
 } from './scene';
-import { echelleDe, type Echelle, estContinue, sceneMetresPerTile } from '../../geometry/grid';
+import {
+  echelleDe,
+  type Echelle,
+  estContinue,
+  sceneMetresPerTile,
+} from '../../geometry/grid';
 import { aretesA } from './wallIndex';
 import { terrainHorsGrille, terrainOpaque } from './terrain';
 import { caseDansGrille, grilleDesMasses, grilleDesPlanchers, regardSurLaGrille, type Occ } from './opacite';
@@ -41,7 +46,7 @@ import {
   footprintChebyshev,
 } from './footprint';
 import { coteDuPied, espaceDeLaScene, type PiedPose } from './espaceDeLaScene';
-import { ancreDePart, casesCouvrent, voilesDe, type PartDeZone } from './zones';
+import { ancreDePart, casesCouvrent, partsOpaquesA, voilesDe, type PartDeZone } from './zones';
 import { pointDeCase, type Pt } from './path';
 import { RAYON_DE_L_OEIL_M, verticalTiles } from './relief';
 import type { Combatant, CoverClass } from '../../engine/types';
@@ -251,6 +256,7 @@ export function couvertDuTir(scene: Scene, trajet: CoverClass, tireur: Corps, ci
 export interface VoileDeVue { fumee: readonly PartDeZone[]; porteeM?: number }
 export const SANS_VOILE: VoileDeVue = Object.freeze({ fumee: [] });
 
+
 /** Un bout de Ligne de Vue : un point du plan, ou le corps qui s'y tient, sa Taille, son empreinte et son altitude jointes. LDB 85 l.437 */
 export type PointVu = PiedPose & Pick<Combatant, 'size' | 'footprint' | 'altitude'>;
 
@@ -305,7 +311,8 @@ export function lineOfSightCover(
   if (voile.porteeM !== undefined && distanceDeVue(scene, from, to, cat) > porteeDuVoile(voile, echelleDe(scene))) return { blocked: true, cover: 'totale' };
   const bouts = [from, to], a = (p: Pick<PointVu, 'altitude'>, q: Pick<PointVu, 'altitude'>) => (p.altitude ?? 0) === (q.altitude ?? 0);
   const occupants = interposes.filter((c) => bouts.every((p) => a(p, c)));
-  const fumee = voile.fumee.filter((s) => bouts.every((p) => a(p, s)) || bouts.some((p) => a(p, s) && casesCouvrent([s], { pos: p }, scene, cat)));
+  const opaques = voile.fumee.length ? partsOpaquesA(voile.fumee, distanceDeVue(scene, from, to, cat) * sceneMetresPerTile(scene)) : voile.fumee;
+  const fumee = opaques.filter((s) => bouts.every((p) => a(p, s)) || bouts.some((p) => a(p, s) && casesCouvrent([s], { pos: p }, scene, cat)));
   if (scene.deplacement === 'libre') {
     return espaceDeLaScene(scene, cat).regard({ ...from, h: coteDuPied(scene, from, cat) + oeilDeLaCase(scene, from, cat) }, { ...to, rayonM: rayonDuPoint(scene, to, cat), cotes: hauteursVisees(scene, to, cat) }, {
       corps: occupants.map((p) => ({ p, rayonM: rayonDuPoint(scene, p, cat) ?? RAYON_DE_L_OEIL_M })), voiles: voilesDe(scene, fumee, cat),
@@ -349,7 +356,7 @@ export function lineOfSightCover(
 
 /** Ligne de Vue DÉGAGÉE de `from` vers `to` (voile compris) ? Wrapper bas-niveau UNIQUE du
  *  `!lineOfSightCover(...).blocked` — la directionnalité EST le couple `from→to` (le couvert d'adjacence
- *  rend `blocked` non symétrique). Toutes les itérations de LdV (visibilité, `tileSeenByFoe`, `hasFoeInLoS`)
+ *  rend `blocked` non symétrique). Toutes les itérations de LdV (visibilité, `tileSeenByFoe`)
  *  s'y branchent au lieu de recopier le `!...blocked`. */
 export const losClear = (scene: Scene, from: PointVu, to: PointVu, voile: VoileDeVue = SANS_VOILE, cat: Catalogue = catalogueDuProcessus()): boolean =>
   !lineOfSightCover(scene, from, to, [], voile, cat).blocked;

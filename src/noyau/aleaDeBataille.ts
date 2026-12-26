@@ -85,7 +85,7 @@ export function bandeDeLAlea(s: EtatDeLAlea, scene: Scene, combatants: readonly 
   if (!a || !b) return [];
   const courant: Dir8 = Math.abs(a.x - b.x) >= Math.abs(a.y - b.y) ? 'S' : 'E';
   return [{
-    id: rangee.id, label: rangee.label, rounds: 1, permanent: true, source: sourceDeLAlea(rangee.id), rendu: { ...rangee.bande.rendu }, courant,
+    id: rangee.id, label: rangee.label, duration: { scale: 'permanent' }, source: sourceDeLAlea(rangee.id), rendu: { ...rangee.bande.rendu }, courant,
     tiles: bandeDeTerrain(scene, { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }, DIR8_DELTA[courant], rangee.bande.metres),
   }];
 }

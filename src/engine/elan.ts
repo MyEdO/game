@@ -7,9 +7,10 @@ import { campOf } from './relations';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { coeurDeLaPartie, entreeDe, regleActive, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { estDistrait } from './effetsActifs';
-import { isPsychAfflictionActive } from './psychology';
+import { afflictionsDe, isPsychAfflictionActive } from './psychology';
 import { bonus, effectiveChar } from './characteristics';
 import type { Coeur } from './modeleDeProgression';
+import { traitCapability } from './traits/dispatch';
 import { t, type MsgKey } from '../i18n';
 import type { PlayerText } from '../i18n/playerText';
 
@@ -184,11 +185,11 @@ export function plafondDElan(c: Combatant | undefined, cat: Catalogue = catalogu
   return corps && regleActive('combat-plafond-avantage-bi', cat) ? Math.max(...corps.map((x) => bonus(effectiveChar(x, 'initiative', cat)))) : regleActive('combat-plafond-avantage', cat) ?? PLAFOND_SANS_REGLE;
 }
 
-/** `porteur` peut-il gagner de l'élan : ni distrait, ni sous une Psychologie active qui le lui refuse ; un camp sans
- *  fiche (`undefined`) le peut. AA 09 l.57 ; LDB 10 l.364 ; CRB 021 l.199 ; CRB 041 l.25 */
+/** `porteur` peut-il gagner de l'élan : ni privé de tout gain par un Trait, ni distrait, ni sous une Psychologie active qui le lui refuse ; un camp sans
+ *  fiche (`undefined`) le peut. AA 09 l.57 ; LDB 10 l.364 ; CRB 021 l.199 ; CRB 041 l.25 ; VDM 09 l.434 */
 export function peutGagnerLElan(porteur: Combatant | undefined, cat: Catalogue): boolean {
-  return !porteur || (!priveDElan(porteur) && !estDistrait(porteur)
-    && !(porteur.psychState ?? []).some((p) => isPsychAfflictionActive(p, cat) && entreeDe('psychologies', p.type, cat)?.pasDeGainDElan));
+  return !porteur || (!priveDElan(porteur) && !estDistrait(porteur) && !traitCapability(porteur.traits, 'pasDeGainDElan', cat)
+    && !afflictionsDe(porteur, cat).some((p) => isPsychAfflictionActive(p, cat) && entreeDe('psychologies', p.type, cat)?.pasDeGainDElan));
 }
 
 /** L'élan `avant` de `porteur` après un gain de `n` par la règle `regle`, sous `plafond` ; `avant` si la règle ne joue

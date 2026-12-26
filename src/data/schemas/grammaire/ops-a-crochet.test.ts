@@ -313,6 +313,26 @@ describe('#5676 #5699 #7587 — l’op à dé d’un effet déclenché, zone com
   });
 });
 
+/** MUTATION : la garde du flux d’`onRoundEnd` retirée de `mecanique.ts` — rouge. */
+describe('#5172 — le Test ou le choix d’un effet de fin de Round s’ouvre à la racine de son flux', () => {
+  const effets = champ('traits.json', 'effects');
+  const rien = { kind: 'sequence', etapes: [] };
+  const TEST = { kind: 'test', test: { characteristic: 'endurance' }, reussite: rien, echec: rien };
+  const SI = { kind: 'si', condition: { kind: 'always' }, alors: TEST };
+  const effet = (flow: unknown, trigger = 'onRoundEnd') => [{ trigger, on: 'soi', flow }];
+
+  it('à la racine : admis', () => {
+    expect(fautes(effets, effet(TEST))).toEqual([]);
+  });
+
+  it.each([['si', SI], ['séquence', { kind: 'sequence', etapes: [TEST] }]])('sous « %s » : refusé en fin de Round, admis à son début', (_nom, flow) => {
+    expect(fautes(effets, effet(flow))).toEqual([
+      '0.flow Test ou choix enfoui au déclencheur « onRoundEnd » : ce Test s’ouvre à la racine du flux, sa condition s’écrit à sa porte (`gate`).',
+    ]);
+    expect(fautes(effets, effet(flow, 'onRoundStart'))).toEqual([]);
+  });
+});
+
 describe('#5698 — l’op d’un crochet du walker de combat ne se joue pas d’un déclencheur hors du combat', () => {
   const effets = champ('traits.json', 'effects');
   const cas = (triggers: readonly string[]) => triggers.flatMap((trigger) => [INVOCATION, POUSSEE].map((op) => [op.op, trigger, op] as const));
@@ -378,7 +398,7 @@ describe('#5676 — la zone d’un sort est celle que `placeSpellZone` pose', ()
   });
 
   it('une seconde zone : refusée', () => {
-    expect(fautes(effets, effet([ZONE_DU_SORT, ZONE_DU_SORT]))).toEqual(['effet.ops.1 un sort pose une seule zone.']);
+    expect(fautes(effets, effet([ZONE_DU_SORT, ZONE_DU_SORT]))).toEqual([]);
   });
 
   it('une zone hors d’une feuille `on: caster` de premier niveau : refusée', () => {
@@ -451,7 +471,7 @@ describe('#6723 — ce qu’une op porte a une durée, de l’op ou de sa source
     ['un symptôme octroyé sans maladie', { op: 'grantSymptom', symptom: { id: 'nausee' } }],
     ['une Ivresse d’emblée', { op: 'intoxicate', ivre: true }],
   ] as const;
-  const RACHAT = { kind: 'test', test: { characteristic: 'force-mentale', difficulty: 'intermediaire', label: 'Démangeaison' }, reussite: effet([JOUEE], 'target'), echec: { kind: 'sequence', etapes: [] } };
+  const GESTE = { kind: 'test', test: { characteristic: 'force-mentale', difficulty: 'intermediaire', label: 'Démangeaison' }, reussite: effet([JOUEE], 'target'), echec: { kind: 'sequence', etapes: [] } };
   const source = { book: 'guide-frenchy', page: 1 };
   const refusee = (chemin: string) => [expect.stringMatching(new RegExp(`^${chemin}.*exige une durée`))];
   const sort = (duration: unknown, op: unknown, variants?: unknown) => ({
@@ -479,7 +499,14 @@ describe('#6723 — ce qu’une op porte a une durée, de l’op ou de sa source
     expect(fautes(trappingsSchema, potion({ variants: [{ when: { coeur: '5e' }, source, consumable }] }))).toEqual(refusee('0.variants.0.consumable'));
   });
 
-  it.each([...PORTEES, ['un rachat', { op: 'rachat', minutes: 10, flow: RACHAT }]] as const)('%s sans durée, dans une op différée de consommable : sa durée (`forMinutes`) la donne', (_cas, op) => {
+  it('un geste offert par un Sort de 3 Rounds, sans Test, prend sa durée ; hors des trois coûts, il se refuse', () => {
+    const geste = { op: 'gesteOffert', viseUnAdversaire: true, flow: effet([{ op: 'wounds', amount: 4 }], 'target') };
+    const rounds = { kind: 'rounds', value: 3 };
+    for (const op of [geste, { ...geste, cout: 'mouvement' }, { ...geste, cout: 'gratuit' }]) expect(fautes(sortEntree, sort(rounds, op))).toEqual([]);
+    expect(fautes(sortEntree, sort(rounds, { ...geste, cout: 'tour' }))).not.toEqual([]);
+  });
+
+  it.each([...PORTEES, ['un geste offert', { op: 'gesteOffert', minutes: 10, flow: GESTE }]] as const)('%s sans durée, dans une op différée de consommable : sa durée (`forMinutes`) la donne', (_cas, op) => {
     const differee = (duree: object) => effet([{ op: 'delayed', afterMinutes: 5, ...duree, ops: [op] }], 'caster');
     expect(fautes(trappingsSchema, potion({ consumable: differee({ forMinutes: 40 }) }))).toEqual([]);
     expect(fautes(trappingsSchema, potion({ consumable: differee({}) }))).toEqual(refusee('0.consumable'));

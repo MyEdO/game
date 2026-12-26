@@ -98,11 +98,15 @@
 .recrue .portrait svg{display:block;width:100%;height:100%}
 .recrue b{display:block;font:600 18.5px/19px "Grenze Gotisch";color:#f7ead0}
 .recrue i{display:block;margin-top:3px;font:12.5px "Fell SC";letter-spacing:.7px;color:#cdbd9b}
-.recrue em{position:absolute;left:10px;right:10px;bottom:9px;padding-top:6px;border-top:1px solid rgba(184,146,76,.4);display:flex;justify-content:space-between;align-items:center;font:15px "Fell SC";color:#f2dfae}
+.recrue em{position:absolute;left:10px;right:10px;bottom:9px;padding-top:6px;border-top:1px solid rgba(184,146,76,.4);display:flex;justify-content:space-between;align-items:center;font:13px/13px "Fell SC";color:#f2dfae}
 .recrue u{flex:none;width:23px;height:23px;border-radius:50%;background:linear-gradient(180deg,#f2cf74,#a87a2c);color:#2a1807;font:600 20px/21px "Chiffres";text-decoration:none;text-align:center}
 .recrue.long b{font-size:15.5px;line-height:15px}
 .recrue.tres-long b{font-size:12.5px;line-height:12px}
-.recrue.serree em{font-size:12px;line-height:12px;left:7px;right:6px;gap:4px;text-align:left}
+.recrue.serree{padding-bottom:0}
+.recrue.serree.tres-long b{line-height:11.5px}
+.recrue.serree i{margin-top:1px}
+.recrue.serree em{position:static;display:block;margin-top:3px;padding-top:3px;font-size:11.5px;line-height:11px}
+.recrue.serree u{position:absolute;top:22px;right:4px}
 .recrue:is(:hover,:focus-visible):not([aria-disabled]){border-color:#f2cf74;box-shadow:0 0 16px rgba(255,214,120,.45)}
 .recrue[aria-disabled]{cursor:default;filter:grayscale(.8) brightness(.7)}
 

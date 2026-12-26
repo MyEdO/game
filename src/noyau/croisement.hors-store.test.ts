@@ -1,0 +1,227 @@
+/**
+ * SE CROISER SANS SE BATTRE (MyEdO/game#7875) : sous `ReglageDuTour.croisement`, les bandes hostiles d'un même lieu choisissent
+ * d'attaquer, de laisser passer ou de s'allier le temps d'une bataille, le siège ou le caractère du chef de l'IA. Banc de l'expédition
+ * (`bancDeLExpedition.testkit.ts`).
+ */
+import { describe, expect, it, onTestFinished } from 'vitest';
+import { lancer, leFait, objets, poserLeBancDeLExpedition, resoudreLeTour } from '../bancDeLExpedition.testkit';
+import type { CaractereDeChef } from '../data/schemas/grammaire/jauge';
+import { BELLIGERANTE, FACTIONS_DES_CRANS, GUILDE, LIGUE } from '../engine/factionsDeTest.testkit';
+import type { JeuOuvert, PartieAuGroupe } from '../hote/partie';
+import { redigerLEntree } from '../hote/journal';
+import { garanti } from '../lib/garanti';
+import { avecSesReprises, draineLeTour, resoudreAuSiege } from '../tourAuSiege.testkit';
+import { jeuBranche } from './branchement';
+import { effectifDeLaCompagnie } from './compagnies';
+import { engage } from './creation/engagement.testkit';
+import { initialNet } from './etat';
+import type { GameOp } from '../engine/ops';
+import type { TemperamentsAuCroisement } from './croisement';
+import { OBJETS, RANGEES, RUINES, carteAuSite } from './sites.testkit';
+import { CONQUERANTS, GARDIENS, REGLAGE, faitsDuTour, jeu, jouerLesOps, poserSous } from './tourDeCampagne.testkit';
+import { preferenceDef } from './preferences';
+import { ordresDuSiege, rapportDeLaRencontre, siegesEnAttente, type ReglageDuTour } from './tourDeCampagne';
+import { ecrireLaVie } from './viesDesChefs';
+import type { WorldMap } from './worldMap';
+
+/** La belligérante, en guerre avec la guilde et la ligue. */
+const TIERCE = { ...FACTIONS_DES_CRANS[1], relations: [GUILDE, LIGUE].map((id) => ({ faction: { id }, attitude: 'guerre' })) };
+poserLeBancDeLExpedition({}, { gardes: false, changer: (documents) => ({ ...documents, 'factions.json': [...(documents['factions.json'] as readonly unknown[]), TIERCE] }) });
+
+const TEMPERAMENTS: TemperamentsAuCroisement = {
+  orgueil: { rapport: 0.5 }, ambition: { rapport: 1, lieuAPrendre: true }, interet: { rapport: 1.5, allie: true }, devoir: { guerre: true },
+};
+const APRES_BATAILLE = { ...REGLAGE, fouille: { vainqueur: 10 } } satisfies ReglageDuTour;
+const AU_CHOIX = { ...APRES_BATAILLE, croisement: TEMPERAMENTS } satisfies ReglageDuTour;
+const TENEURS = { ...CONQUERANTS, ordres: { buts: {}, portee: 10 } };
+const leJeu = (reglage: ReglageDuTour = AU_CHOIX) => ({ ...jeu(reglage), profilsDeCompagnie: { teneurs: TENEURS, gardiens: GARDIENS } } as unknown as JeuOuvert);
+
+/** Les ruines, à la rangée profanée, que tient la faction `tenant`, si elle est donnée. */
+const ruinesDe = (tenant?: string): WorldMap => {
+  const c = carteAuSite({ rangee: RANGEES.profanee });
+  return { ...c, places: c.places.map((p) => (p.id === RUINES && tenant ? { ...p, tenant: { faction: { id: tenant as never } } } : p)) };
+};
+const lancee = (reglage?: ReglageDuTour, tenant?: string): PartieAuGroupe => {
+  const o = lancer(ruinesDe(tenant), leJeu(reglage));
+  preferenceDef('combat-cadence')!.set('manuel');
+  onTestFinished(() => { preferenceDef('combat-cadence')!.set('auto'); o.partie.fermer(); });
+  return o;
+};
+const etat = (o: PartieAuGroupe) => o.partie.etat();
+/** `hommes` hommes de la faction `faction` posés aux ruines sous le profil `profil`. */
+const auxRuines = (o: PartieAuGroupe, faction: string, nom: string, hommes = 1, profil: string | undefined = 'teneurs') =>
+  poserSous(o, nom, Array.from({ length: hommes }, (_, i) => `${nom.toLowerCase()}${i}`), RUINES, faction, profil);
+/** La bande d'un joueur aux ruines, de `hommes` hommes de la faction `faction` : celle du groupe, au siège 0, puis celle d'Anna, au siège 1. */
+function duJoueur(o: PartieAuGroupe, faction: string, nom: string, hommes = 1): string {
+  if (etat(o).party.length) {
+    o.partie.etat().creerLaCompagnie(nom, undefined);
+    const { id } = etat(o).compagnies.slice(-1)[0];
+    for (let i = 0; i < hommes; i++) etat(o).recruterLeHeros(engage(`${nom.toLowerCase()}${i}`), id);
+    poseeAuxRuines(o, id, faction);
+    etat(o).poserLeReseau({ ...initialNet(), mode: 'hote', roomCode: 'ABC234', seatNames: { 0: 'Marc', 1: 'Anna' }, presence: { 1: 'present' } });
+    expect(o.partie.envoyer({ type: 'affecterLaCompagnieAuSiege', args: [id, 1] } as never).issue).toBe('appliquee');
+    return id;
+  }
+  for (let i = 0; i < hommes; i++) etat(o).recruterLeHeros(engage(`${nom.toLowerCase()}${i}`));
+  poseeAuxRuines(o, etat(o).compagnieDuGroupe, faction);
+  return etat(o).compagnieDuGroupe;
+}
+const poseeAuxRuines = (o: PartieAuGroupe, id: string, faction: string) =>
+  jouerLesOps(o, { op: 'deplacerCompagnie', compagnie: { id }, vers: { lieu: { id: RUINES } } } as GameOp, { op: 'changerDeFaction', compagnie: { id }, faction: { id: faction } } as GameOp);
+/** Le tour résolu, chaque bande d'un joueur aux ruines, jusqu'à leurs choix. */
+function jusquAuxChoix(o: PartieAuGroupe): void {
+  etat(o).ouvrirLeLieu();
+  for (const siege of siegesEnAttente(etat(o))) for (const { compagnie } of ordresDuSiege(etat(o), siege)) o.partie.envoyer({ type: 'ordonner', args: [compagnie, { verbe: 'tenir' }], siege } as never);
+  const { refus } = etat(o);
+  resoudreAuSiege(o);
+  expect(etat(o).refus).toBe(refus);
+}
+/** Le chef de la compagnie `id` a le caractère `caractere`. */
+const deCaractere = (id: string, caractere: CaractereDeChef) => {
+  const { get, set } = garanti(jeuBranche(), 'jeu', 'partie branchée');
+  ecrireLaVie(get, set, { compagnie: id }, (vie) => ({ ...vie, caractere }));
+};
+const batailles = (o: PartieAuGroupe) => etat(o).tourDeCampagne!.rencontres.flatMap((r) => ('camps' in r ? [r.camps.map((c) => [...c].sort())] : []));
+const visites = (o: PartieAuGroupe) => etat(o).tourDeCampagne!.rencontres.flatMap((r) => ('visite' in r ? [r.visite] : []));
+const tenant = (o: PartieAuGroupe) => etat(o).worldMap!.places.find((p) => p.id === RUINES)!.tenant?.faction?.id;
+const or = (o: PartieAuGroupe, id: string) => effectifDeLaCompagnie(etat(o), id).flatMap(objets).filter((x) => x === OBJETS.or).length;
+/** Les offres de chaque choix ouvert, par la bande qui choisit. */
+const offres = (o: PartieAuGroupe) => (etat(o).pendingCascade?.participants ?? []).flatMap((e) => (e.kind === 'croisement' ? [[e.meta!.compagnies![0], e.options!.map((x) => x.key)] as const] : []));
+
+/** Chaque bande choisit ce que `choix` dit d'elle. */
+const choisir = (o: PartieAuGroupe, choix: Readonly<Record<string, string>>) =>
+  draineLeTour(o, 200, undefined, (etape) => (etape.kind === 'croisement' ? choix[etape.meta!.compagnies![0]] : undefined));
+/** Rend la première bataille du tour à la victoire du camp de `id`, sans jouer ce qui suit. */
+function gagner(o: PartieAuGroupe, id: string): void {
+  const [camps] = batailles(o);
+  const premier = etat(o).tourDeCampagne!.rencontres.find((r) => 'camps' in r) as { camps: readonly (readonly string[])[] };
+  expect(camps.flat(), 'prémisse : elle se bat').toContain(id);
+  const rapport = rapportDeLaRencontre(etat(o), premier.camps[0].includes(id) ? 'victoire' : 'defaite');
+  expect(avecSesReprises(o, o.partie.rendreLaRencontre({ ...rapport, journal: [] })).issue).toBe('appliquee');
+}
+
+describe('deux bandes hostiles au même lieu (MyEdO/game#7875)', () => {
+  it('de l’IA, toutes deux laissent passer : aucune bataille, le tenant garde son lieu, les deux fouillent, et le journal le dit', () => {
+    const o = lancee(AU_CHOIX, BELLIGERANTE);
+    const ids = [auxRuines(o, GUILDE, 'Guilde'), auxRuines(o, LIGUE, 'Ligue')];
+    for (const id of ids) deCaractere(id, 'devoir');
+    const { numero } = etat(o).tourDeCampagne!;
+    resoudreLeTour(o);
+    expect([leFait(o, 'rencontre').length, tenant(o), ids.map((id) => or(o, id)), etat(o).sitesVisites, etat(o).tourDeCampagne!.numero]).toEqual([0, BELLIGERANTE, [1, 1], {}, numero + 1]);
+    const [croise] = etat(o).journal.filter((e) => e.sorte === 'tour' && e.fait.genre === 'croisement');
+    expect(redigerLEntree(croise)).toContain('À Ruines, Guilde et Ligue se croisent sans se battre, et chacune fouille de son côté.');
+  }, 60_000);
+
+  it('au siège, chaque bande choisit entre attaquer et laisser passer ; aucune n’attaque, chacune a sa fouille', () => {
+    const o = lancee(AU_CHOIX, BELLIGERANTE);
+    const [g, l] = [duJoueur(o, GUILDE, 'Guilde'), duJoueur(o, LIGUE, 'Ligue')];
+    jusquAuxChoix(o);
+    expect([offres(o), batailles(o)]).toEqual([[[g, ['attaquer', 'laisserPasser']], [l, ['attaquer', 'laisserPasser']]], []]);
+    choisir(o, { [g]: 'laisserPasser', [l]: 'laisserPasser' });
+    const [{ fait }] = leFait(o, 'croisement');
+    expect([batailles(o), visites(o), tenant(o)]).toEqual([[], [l], BELLIGERANTE]);
+    expect(fait, 'le groupe entre au site à son gré').toMatchObject({ fouilles: [{ id: g }, { id: l }] });
+  }, 60_000);
+
+  it('une seule qui attaque suffit à la bataille', () => {
+    const o = lancee();
+    const [g, l] = [duJoueur(o, GUILDE, 'Guilde'), duJoueur(o, LIGUE, 'Ligue')];
+    jusquAuxChoix(o);
+    choisir(o, { [g]: 'laisserPasser', [l]: 'attaquer' });
+    expect([batailles(o).map((c) => c.sort()), leFait(o, 'croisement')]).toEqual([[[[g], [l]].sort()], []]);
+  }, 60_000);
+
+  it('celle qui garde son lieu ne choisit pas, et l’autre s’y bat', () => {
+    const o = lancee();
+    duJoueur(o, GUILDE, 'Guilde');
+    auxRuines(o, LIGUE, 'Ligue', 1, 'gardiens');
+    jusquAuxChoix(o);
+    expect([offres(o), batailles(o).length]).toEqual([[], 1]);
+  }, 60_000);
+
+  it('sans le réglage, la rencontre se pose d’office, et rien du croisement ni de la vue n’entre au monde', () => {
+    const o = lancee(APRES_BATAILLE);
+    const ids = [auxRuines(o, GUILDE, 'Guilde'), auxRuines(o, LIGUE, 'Ligue')];
+    for (const id of ids) deCaractere(id, 'devoir');
+    resoudreLeTour(o);
+    expect([batailles(o).length, leFait(o, 'croisement'), etat(o).compagnies.filter((c) => 'aVu' in c)]).toEqual([1, [], []]);
+  }, 60_000);
+});
+
+describe('l’alliance le temps d’une bataille (MyEdO/game#7875)', () => {
+  /** La guilde du groupe et la ligue d'Anna, la tierce de l'IA, à un contre deux, qui laisserait passer. */
+  const aTrois = () => {
+    const o = lancee();
+    const [g, l, x] = [duJoueur(o, GUILDE, 'Guilde'), duJoueur(o, LIGUE, 'Ligue'), auxRuines(o, BELLIGERANTE, 'Tierce')];
+    deCaractere(x, 'orgueil');
+    jusquAuxChoix(o);
+    expect(offres(o), 'chacune peut la proposer à chaque autre').toEqual([
+      [g, ['attaquer', 'laisserPasser', `alliance:${l}`, `alliance:${x}`]], [l, ['attaquer', 'laisserPasser', `alliance:${g}`, `alliance:${x}`]],
+    ]);
+    return { o, g, l, x };
+  };
+
+  it('proposée l’une à l’autre, elles se battent du même camp et partagent la victoire ; après, chacune rechoisit', () => {
+    const { o, g, l, x } = aTrois();
+    choisir(o, { [g]: `alliance:${l}`, [l]: `alliance:${g}` });
+    const [camps] = batailles(o);
+    expect(camps).toEqual(expect.arrayContaining([[g, l].sort(), [x]]));
+    gagner(o, g);
+    const issue = faitsDuTour(o).find((f) => f.genre === 'issue') as { vainqueurs?: readonly { id: string }[] };
+    expect(issue.vainqueurs?.map((c) => c.id).sort()).toEqual([g, l].sort());
+    expect(offres(o), 'l’alliance rompue').toEqual([[g, ['attaquer', 'laisserPasser']], [l, ['attaquer', 'laisserPasser']]]);
+    choisir(o, { [g]: 'laisserPasser', [l]: 'laisserPasser' });
+    expect([batailles(o), leFait(o, 'croisement')]).toEqual([[], []]);
+  }, 60_000);
+
+  it('rompue, l’une attaque l’autre : une seconde bataille, entre elles deux', () => {
+    const { o, g, l } = aTrois();
+    choisir(o, { [g]: `alliance:${l}`, [l]: `alliance:${g}` });
+    gagner(o, g);
+    choisir(o, { [g]: 'attaquer', [l]: 'laisserPasser' });
+    expect(batailles(o).map((c) => c.sort())).toEqual([[[g], [l]].sort()]);
+  }, 60_000);
+
+  it('proposée sans retour, elle ne lie personne', () => {
+    const { o, g, l } = aTrois();
+    choisir(o, { [g]: `alliance:${l}`, [l]: 'laisserPasser' });
+    expect([batailles(o), leFait(o, 'croisement').length]).toEqual([[], 1]);
+  }, 60_000);
+});
+
+describe('le tempérament du chef de l’IA (MyEdO/game#7875)', () => {
+  /** La bataille s'ouvre-t-elle, une bande de la guilde de `hommes` hommes, au chef `caractere`, face à une bande au siège qui laisse passer. */
+  const attaque = (caractere: CaractereDeChef, hommes: number, enFace: number, { faction = LIGUE as string, tenuPar = GUILDE as string } = {}): boolean => {
+    const o = lancee(AU_CHOIX, tenuPar);
+    const ia = auxRuines(o, GUILDE, 'Guilde', hommes);
+    const face = duJoueur(o, faction, 'Face', enFace);
+    deCaractere(ia, caractere);
+    jusquAuxChoix(o);
+    choisir(o, { [face]: 'laisserPasser' });
+    return batailles(o).length > 0;
+  };
+
+  it.each([
+    ['l’orgueil attaque plus fort que lui', 'orgueil', 2, 3, {}, true],
+    ['l’orgueil recule à un contre deux', 'orgueil', 1, 2, {}, false],
+    ['l’ambition attaque plus faible qu’elle', 'ambition', 2, 1, {}, true],
+    ['l’ambition laisse un égal à son propre lieu', 'ambition', 1, 1, {}, false],
+    ['l’ambition attaque pour un lieu à prendre', 'ambition', 1, 1, { tenuPar: LIGUE }, true],
+    ['l’intérêt attaque une proie nettement plus faible', 'interet', 2, 1, {}, true],
+    ['l’intérêt laisse passer à peine plus faible', 'interet', 3, 2, {}, false],
+    ['le devoir laisse passer l’hostile', 'devoir', 3, 1, {}, false],
+    ['le devoir attaque l’ennemie en guerre', 'devoir', 1, 3, { faction: BELLIGERANTE }, true],
+  ] as const)('%s', (_cas, caractere, hommes, enFace, ou, attendu) => {
+    expect(attaque(caractere, hommes, enFace, ou)).toBe(attendu);
+  }, 60_000);
+
+  it('l’intérêt propose l’alliance contre la plus forte des trois', () => {
+    const o = lancee();
+    const [g, l] = [auxRuines(o, GUILDE, 'Guilde'), duJoueur(o, LIGUE, 'Ligue')];
+    const x = auxRuines(o, BELLIGERANTE, 'Tierce', 3);
+    for (const id of [g, x]) deCaractere(id, 'interet');
+    jusquAuxChoix(o);
+    choisir(o, { [l]: `alliance:${g}` });
+    expect(batailles(o)[0]).toEqual(expect.arrayContaining([[g, l].sort(), [x]]));
+  }, 60_000);
+});

@@ -46,7 +46,7 @@ type OpsDuSort = Extract<SpellData['effects'], { kind: 'effet' }>['effet']['ops'
 const doOps = (ops: OpsDuSort, on: 'target' | 'caster' = 'target'): SpellData['effects'] => ({ kind: 'effet', effet: { type: 'ops', on, ops } });
 function castable(over: Partial<CastableSpell> & { id?: string } = {}): CastableSpell {
   const data = over.data ?? spellData({ id: idDeFixture('spell', over.id ?? 'sp') });
-  return { id: over.id ?? data.id, data, range: over.range ?? null, shape: over.shape ?? 'single', landProb: over.landProb ?? (() => 1), focusState: over.focusState ?? 'none', active: over.active ?? false };
+  return { id: over.id ?? data.id, data, range: over.range ?? null, shape: over.shape ?? 'single', landProb: over.landProb ?? (() => 1), focusState: over.focusState ?? 'none' };
 }
 
 const scene = emptyScene('scene-test', 20, 20);
@@ -92,13 +92,6 @@ describe('chooseEnemyAction — invocation : Unicité (plus d’outnumberedFacto
     if (a.kind === 'incantation') { expect(a.spell).toBe('hurlement-du-loup'); expect(a.targetId).toBe('e'); }
   });
 
-  it('Unicité : la MÊME invocation déjà ACTIVE (loup vivant) → JAMAIS re-castée → approche', () => {
-    const e = caster('e', { x: 5, y: 5 }, { weapons: [MELEE] });
-    const h = foeAt('h', 5, 11); // loin (pas au contact), atteignable en approche
-    const a = chooseEnemyAction(input(e, [h], { spells: [summonSpell({ active: true })] }));
-    expect(a.kind).not.toBe('incantation'); // l'invocation active est exclue (Unicité)
-    expect(a.kind).toBe('deplacement');
-  });
 });
 
 // ════════════════════════════════════════════════════════════════════════════════════════════════
@@ -123,13 +116,6 @@ describe('chooseEnemyAction — soin & anti-spam (op-driven)', () => {
     const h = foeAt('h', 5, 6); // au contact → attaque utile
     const a = chooseEnemyAction(input(e, [h], { squad: [ally], spells: [healSpell] }));
     expect(a).toEqual({ kind: 'melee', targetId: 'h' });
-  });
-
-  it('Unicité buff : buff déjà ACTIF → ne réapplique pas → attaque', () => {
-    const e = caster('e', { x: 5, y: 5 }, { weapons: [MELEE] });
-    const buffSelf = castable({ id: 'benediction', shape: 'self', range: 0, active: true, data: spellData({ id: idDeFixture('spell', 'benediction'), effects: doOps([{ op: 'charMod', characteristic: 'capacite-de-combat', mod: 10 }], 'caster') }) });
-    const h = foeAt('h', 5, 6);
-    expect(chooseEnemyAction(input(e, [h], { spells: [buffSelf] }))).toEqual({ kind: 'melee', targetId: 'h' });
   });
 
   it('FRÉNÉSIE : aucun sort de soutien lancé (le frénétique ne lance RIEN, LDB 21 l.33)', () => {

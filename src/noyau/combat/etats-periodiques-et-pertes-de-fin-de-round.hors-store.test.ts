@@ -17,7 +17,7 @@ import { avanceEtapeCascade, draineCascade } from '../cascade.testkit';
 import { emptyScene } from '../monde/scene';
 import { TIME_COST } from '../../engine/timeCost';
 import { nomDe } from '../../engine/nom';
-import { dataLabel } from '../../data/schemas/dataLabel';
+import { fixtureText } from '../../i18n/fixtureText';
 
 const perte = (n: number, champs: object = {}) => ({
   trigger: 'onRoundEnd', on: 'soi', ...champs,
@@ -152,7 +152,7 @@ describe('une attaque d’une portée qu’un État interdit', () => {
       c.weapons = [epee];
       return firedAttackBlock(banc.getState, c, combattantDeTest({ id: 'cible' }), 'epee');
     };
-    expect(frappe('aveugle-melee')).toEqual({ motif: 'attaqueInterdite', qui: nomDe(porteur(cat)), arme: dataLabel(epee.label) });
+    expect(frappe('aveugle-melee')).toEqual({ motif: 'attaqueInterdite', qui: nomDe(porteur(cat)), portee: 'melee', source: fixtureText('aveugle-melee') });
     expect(frappe('aveugle-tir')).toBeNull();
   });
 });
