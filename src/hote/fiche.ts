@@ -5,6 +5,7 @@
  */
 import {
   advancementLabel,
+  ambitionsDuPorteur,
   autresCarrieres,
   buildAdvancementView,
   carriereSousLEdition,
@@ -27,8 +28,9 @@ import {
   emplacementDArmure,
   emplacementDeCape,
   enTeteDuPorteur,
-  etatDeLaBarre,
+  entreeDuCritiqueDeNavire,
   estEquipee,
+  estRafistole,
   favorRequiredActivities,
   ficheDuPorteur,
   formatMoney,
@@ -60,7 +62,7 @@ import {
   refKey,
   refusDeSupprimerSet,
   humanizeOp,
-  jusquAuxPenitences,
+  isVehicle,
   humanizeRefus,
   ligneDuHeros,
   setADeuxMains,
@@ -89,9 +91,11 @@ import {
   designationsOffertes,
   niveauxDeLaCarriere,
   essaiPour,
+  etatDeLaBarre,
+  jusquAuxPenitences,
 } from '../noyau/index';
 import { bibliothequeDe, entreeDe } from '../data/schemas/catalogue/catalogue';
-import { careerLabelFor } from '../data/schemas/catalogue/libelles';
+import { careerLabelFor, refLabel } from '../data/schemas/catalogue/libelles';
 import { relationDuContactSchema, serviceDuContactSchema } from '../data/schemas/grammaire/contacts';
 import { libelleDeValeur } from '../data/schemas/grammaire/meta';
 import { NOM_DE_VERBE } from './verbes.generated';
@@ -336,13 +340,29 @@ const augmentationsEcrites = (n: number, pas: number): string | null => (n === 0
 /** Un nombre d'exemplaires, dit quand il y en a plusieurs. */
 export const nombre = (n: number): string | null => (n > 1 ? t('ecran.fiche.nombre', { nombre: n }) : null);
 
-/** Chaque État en puce, en `alerte`, à son dessin au catalogue `cat` s'il en a un, qui ouvre le Compendium sur lui
- *  (`terme`). */
-export const etatsEnPuces = (etats: FicheDuPorteur['etats'], cat: Catalogue): Puce[] => etats.map((e) => {
-  const libelle = conditionLabel(e.id);
-  const icone = entreeDe('etats', e.id, cat)?.icon;
-  return terme({ ...puce(`etat/${e.id}`, libelle, String(e.valeur), null, 'alerte'), ...(icone ? { icone } : {}) }, renvoyable('etats', e.id, libelle, cat), cat);
-});
+/** Chaque État de `c` en puce, en `alerte`, à son dessin au catalogue `cat` s'il en a un, qui ouvre le Compendium sur lui
+ *  (`terme`) ; d'une coque (`isVehicle`), sa hauteur en vol, puis chacun de ses Critiques à son emplacement, une puce par
+ *  rangée, sa valeur au nombre de fois qu'il l'a frappée. EER 014 l.45-103 ; MDG 13 l.656-702 */
+export function etatsEnPuces(c: Pick<Combatant, 'conditions' | 'bodyShape' | 'altitude' | 'critEntriesSuffered'>, cat: Catalogue): Puce[] {
+  const etats = c.conditions.map((e) => {
+    const libelle = conditionLabel(e.id);
+    const icone = entreeDe('etats', e.id, cat)?.icon;
+    return terme({ ...puce(`etat/${e.id}`, libelle, String(e.value), null, 'alerte'), ...(icone ? { icone } : {}) }, renvoyable('etats', e.id, libelle, cat), cat);
+  });
+  if (!isVehicle(c)) return etats;
+  const critiques = (c.critEntriesSuffered ?? []).map((cle) => ({ ...entreeDuCritiqueDeNavire(cle, cat), rafistole: estRafistole(cle) }));
+  const memeCritique = (a: (typeof critiques)[number], b: (typeof critiques)[number]) => a.entree.id === b.entree.id && a.rafistole === b.rafistole;
+  return [
+    ...etats,
+    ...(c.altitude ? [{ ...puce('etat/altitude', t('ecran.enVol', { altitude: c.altitude }), null), icone: 'nautique/vent' }] : []),
+    ...critiques.filter((c, i) => critiques.findIndex((x) => memeCritique(x, c)) === i).map((c) => {
+      const { entree, localisation, rafistole } = c;
+      const critique = t('shipCrit.line', { loc: refLabel('localisationsDeCoque', { id: localisation }, undefined, cat), label: entree.label });
+      const libelle = rafistole ? t('shipCrit.rafistole', { critique }) : critique;
+      return terme({ ...puce(`etat/critique/${entree.id}${rafistole ? '/rafistole' : ''}`, libelle, String(critiques.filter((x) => memeCritique(x, c)).length), null, rafistole ? 'neutre' : 'alerte'), icone: 'journal/critique' }, renvoyable('rangeesDeCritiqueDeCoque', entree.id, libelle, cat), cat);
+    }),
+  ];
+}
 
 /** Les réserves de Points de `c`, une puce par champ (`reserve/<champ>`, `RESERVES`), sans double, celles qu'il a : sur
  *  un Test (`test`), la Chance et les champs que son modèle lit pour la Résilience et la Détermination ; sur sa fiche, le
@@ -491,7 +511,7 @@ function teteDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuPorte
       ...reservesDuPorteur(f.reserves, 'fiche'),
       ...(etat.party.some((h) => h.id === f.id) ? [puceDeBourse(f.bourse)] : []),
       ...(achats ? [puce('experience', t('ecran.experience'), String(achats.vue.xp))] : []),
-      ...etatsEnPuces(f.etats, cat).map((p, i) => ouvrir(p, () => voletDuTerme(p.id, renvoyable('etats', f.etats[i].id, p.libelle, cat), ICONE_DE_REGLE, cat))),
+      ...etatsEnPuces(porteurDeLaFiche(etat, f.id)!, cat).map((p, i) => ouvrir(p, () => voletDuTerme(p.id, renvoyable('etats', f.etats[i].id, p.libelle, cat), ICONE_DE_REGLE, cat))),
       ...f.gardes.map((g, i) => {
         const p = terme(puce(`garde/${i}`, g.libelle, g.dieu, g.detail), g, cat);
         return ouvrir({ ...p, ...(p.apercu ? { apercu: { ...p.apercu, texte: g.detail } } : {}) }, () => voletDuTerme(p.id, g, ICONE_DE_REGLE, cat, { sous: g.dieu, texte: g.detail }));
@@ -569,11 +589,11 @@ const SECTIONS_DU_STATBLOC = {
   mutations: 'ecran.statbloc.mutations',
   competences: 'ecran.statbloc.competences',
   talents: 'ecran.statbloc.talents',
-  destinee: 'ecran.statbloc.destinee',
   caractere: 'ecran.statbloc.caractere',
   sorts: 'ecran.statbloc.sorts',
   prieres: 'ecran.statbloc.prieres',
   possessions: 'ecran.statbloc.possessions',
+  parcours: 'ecran.statbloc.parcours',
 } as const;
 
 /** L'id d'un Talent de la fiche par son id et sa Spécialisation (`refKey`). */
@@ -679,7 +699,7 @@ function sectionsDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuP
         return { ...ouvrir(terme(puce(id, o.label, null), r, cat), () => voletDuTerme(id, r, ICONE_DE_REGLE, cat, { gestes: apprendre(o) })), page: entite(id, o.label, [achatSurLaLigne(libelleDApprendre(o), o, cat)]) };
       })),
     ],
-    destinee: elementsDeLaDestinee(f.destinee, cat),
+    parcours: elementsDuParcours(etat, f, achats, cat),
     caractere: [
       ...(f.caractere?.rangees ?? []).map(({ id, etape, avec, rangee }) =>
         ouvrir(terme(puce(`caractere/${id}`, etape, rangee.libelle, avec), rangee, cat), () => voletDuTerme(`caractere/${id}`, rangee, ICONE_DE_REGLE, cat))),
@@ -983,10 +1003,37 @@ function expertDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuPor
   return [{ ...entite('expert', nom, boutonDuRenvoi(renvoyable('careers', carriereSousLEdition(carriere, cat) ?? carriere, nom, cat))), page }];
 }
 
+/** Le parcours de `f`, chaque part une entité : pour un héros (`achats`), sa carrière, son niveau et son Statut, ce que ce
+ *  niveau demande encore (`passageDuNiveau`), le geste qui passe au suivant et celui qui ouvre toutes les carrières au
+ *  volet ; ses Ambitions en cours et celles de la partie, leur récit, leurs étapes franchies au ton `reussite` et la première qui reste ; la
+ *  prédiction de sa mort (`elementsDeLaDestinee`). LDB 07 l.118-144 ; CRB 048 l.45 ; MyEdO/game#7827 */
+function elementsDuParcours(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuPorteur, achats: AchatsDuHeros | null, cat: Catalogue): Element[] {
+  const destinee = elementsDeLaDestinee(f.destinee, cat);
+  const parts = destinee.length ? [entite('destinee', t('ecran.destinee.titre'), destinee)] : [];
+  if (!achats) return parts;
+  const { heros, vue, suivant, conditions } = achats;
+  const ambitions = [...ambitionsDuPorteur(etat, { heros: heros.id }), ...ambitionsDuPorteur(etat, undefined)].filter(({ enPile }) => enPile.length > 0);
+  return [
+    entite('carriere', careerLabelFor(heros, cat), [
+      ligne('niveau', t('ecran.parcours.niveau', { niveau: vue.careerLevel, nom: vue.levelLabel, statut: vue.status })),
+      ...(conditions.length ? [passageDuNiveau(achats, cat)] : []),
+      ...(suivant ? [achatAuVolet('passer', t('ecran.progression.passer', { niveau: suivant.label }), { ...suivant, cout: suivant.cost }, cat)] : []),
+      boutonDeFiche('carrieres', t('ecran.parcours.carrieres'), { porteur: heros.id, objet: 'carriere' }, false),
+    ]),
+    ...ambitions.map(({ ambition, enPile }) => entite(`ambition/${ambition.id}`, ambition.titre, [
+      ...(ambition.desc ? [ligne('recit', ambition.desc)] : []),
+      ...ambition.etapes.filter((e) => e === enPile[0] || !enPile.includes(e)).map((e) => puce(`etape/${e.id}`, e.desc ?? e.id, null, null, enPile.includes(e) ? 'neutre' : 'reussite')),
+    ])),
+    ...parts,
+  ];
+}
+
+/** La prédiction de la mort d'un héros : ce qu'elle est, la sienne une fois faite, sinon les gestes qui la font. LDB 10 l.315 */
 function elementsDeLaDestinee(destinee: FicheDuPorteur['destinee'], cat: Catalogue): Element[] {
   if (!destinee) return [];
   const { prediction, proposer, tirer, decision } = destinee;
   return [
+    ligne('destinee/aide', t('ecran.destinee.aide')),
     ...(prediction ? [puce('destinee/statut', t(`ecran.destinee.${prediction.nature}`), null)] : []),
     ...(prediction?.ligne ? boutonDuRenvoi(prediction.ligne) : []),
     ...(prediction?.texte ? [ligne('destinee/prediction', prediction.texte)] : []),

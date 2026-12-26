@@ -22,7 +22,9 @@ import type {
   SegmentTrace,
   TourelleDeToit,
 } from './documentEmprises';
+import type { OuvrageTenu } from '../../src/hote/signalement';
 import type { EcritureDeLaVille } from './pageDAtelierDeVille';
+import { entreeDuSignalement, tenirLOuvrage } from './signalement';
 import { poserLaPlanche } from './surfaceDEdition';
 
 /** L'état de l'Atelier, que montre aussi « Voir en 3D » : les secteurs de la ville, l'id de l'emprise choisie et le
@@ -91,6 +93,8 @@ interface OptionsAtelier {
   /** La file d'écriture de la ville au dépôt servi ; absente, rien ne s'enregistre. */
   ecriture?: EcritureDeLaVille;
   voir3d(etat: Etat): void;
+  /** Le fichier de la ville telle que l'Atelier la tient. */
+  ouvrage(etat: Etat): OuvrageTenu;
 }
 
 const optionsDeModele = (modeles: Readonly<Record<string, string>>) =>
@@ -248,6 +252,7 @@ export function monterAtelierEmprises(racine: HTMLElement, options: OptionsAteli
     MODELES_DE_PORTAIL, MODELES_DE_PORTE, MODELES_DE_VITRAIL, segmentsDeToit, toitAPenteEgale, toitAutomatique, tracerPans, tracerToit, trajetDeVis, verifierLargeurDesPortes,
   } = options.trace;
   const { repere, fond } = options;
+  const signalement = entreeDuSignalement();
   const { fortifications } = fond;
   const outil = (id: Outil, texte: string) => `<button type="button" data-outil="${id}" title="${esc(consignes[id])}">${texte}</button>`;
   racine.innerHTML = `<section class="atelier-emprises">
@@ -259,6 +264,7 @@ export function monterAtelierEmprises(racine: HTMLElement, options: OptionsAteli
         <button data-retablir title="Rétablir (Ctrl + Maj + Z)">Rétablir</button>
       </div>
       ${plaque('Voir en 3D', 'data-voir', { taille: 'petite', armee: true })}
+      ${plaque(esc(signalement.libelle), `data-geste="${esc(signalement.id)}"`, { taille: 'petite' })}
     </header>
     <div class="ae-plan" tabindex="0" aria-label="Plan de tracé">
       <svg class="ae-sol" xmlns="http://www.w3.org/2000/svg"><g class="ae-bati"></g></svg>
@@ -515,6 +521,7 @@ export function monterAtelierEmprises(racine: HTMLElement, options: OptionsAteli
   const avant: Etat[] = [], apres: Etat[] = [];
   const reprises: { points: Sommet[]; pans: Sommet[][] }[] = [];
   let etat: Etat = { secteurs: options.secteurs, selection: options.selection };
+  tenirLOuvrage(() => options.ouvrage(etat));
   const secteurOuvert = entree('secteur-ouvert'), idNeuf = entree('id-neuf');
   const barre = chercher('footer'), texteDeLEcriture = chercher('[data-texte-ecriture]');
   let mode: Outil = 'choisir', rang = -1;

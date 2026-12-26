@@ -72,6 +72,22 @@ describe('Duel judiciaire — premier sang (#471, NADJ 06 l.175-177)', () => {
     draineCascade(banc.getState);
     expect(over).toBe(true);
     expect(banc.getState().battle!.over).toBe('victoire');
+    expect(banc.getState().scene!.entities.some((x) => x.id === E.id), 'le vaincu debout reste sur place').toBe(true);
+  });
+
+  it.each([4, 3])('un coup de %i Blessures au héros : au-delà du seuil, le groupe perd le duel debout, sinon le combat continue', (perte) => {
+    const { H, E } = setup();
+    H.wounds = blessuresDeBase(10, 10, H);
+    banc.setState({ battle: { ...banc.getState().battle!, victoryCondition: { type: 'firstBlood' } } });
+    const res: AttackResult = {
+      hit: true, attackerRoll: 40, netSL: 1, location: 'corps', damage: perte, woundsLost: perte,
+      critical: false, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST,
+    };
+    applyAttackResult(banc.getState, banc.setState, E, H, E.weapons[0], res, { suite: { passe: PASSE } });
+    const over = checkBattleOver(banc.getState, banc.setState);
+    draineCascade(banc.getState);
+    expect([over, banc.getState().battle!.over]).toEqual(perte > 3 ? [true, 'defaite'] : [false, null]);
+    expect(banc.getState().party[0].dead).toBeFalsy();
   });
 
   it("0 Blessure (fin standard, RAW l.177) reste active en parallèle — même sous firstBlood, avec des coups ≤ seuil", () => {

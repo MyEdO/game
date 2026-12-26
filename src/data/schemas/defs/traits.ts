@@ -21,6 +21,7 @@ import { etatSansDegatsSchema } from '../grammaire/etatSansDegats';
 import { seuleGuerisonSchema } from '../grammaire/seuleGuerison';
 import { DECLARABLE_PAR_UN_PORTEUR } from '../grammaire/sousListes';
 import { listeSansCle } from '../grammaire/liste-sans-cle';
+import { champsDeMarqueFacultative, META_DE_LA_MARQUE } from '../grammaire/marque';
 import { document, exigerLesProvenances } from '../grammaire/document';
 import { provenanceDeValeurSchema } from '../grammaire/route';
 import {
@@ -314,6 +315,7 @@ const doc = document(
      *  Trait de Taille (`specsSource: 'sizes'`, `affinerEntree`). MyEdO/game#6609 */
     valeur: valeurParIndiceSchema.optional(),
     provenanceDeLaValeur: provenanceDeValeurSchema.optional(),
+    ...champsDeMarqueFacultative,
   },
   {
     indice: {
@@ -374,6 +376,7 @@ const doc = document(
     rendu: { label: 'Rendu du geste', hint: 'Rendu dont l’impact joue sous la vignette du geste (`rendus.json`) ; vide : la vignette seule' },
     valeur: { label: 'Valeur du Trait', hint: 'PX ajoutés à la valeur du porteur, jamais sous 0 ; vide : le Trait ne pèse pas' },
     provenanceDeLaValeur: { label: 'Provenance de la valeur' },
+    ...META_DE_LA_MARQUE,
   },
   {
     codex: { keys: ['traits', 'psychologie'] },

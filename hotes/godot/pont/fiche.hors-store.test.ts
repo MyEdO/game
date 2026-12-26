@@ -95,7 +95,7 @@ describe('la fiche d’un porteur par le pont', () => {
     expect(heros.elements.some((e) => e.id === 'renvoi'), 'un héros n’instancie aucune créature du bestiaire').toBe(false);
     expect(profil.map((p) => p.jeu), 'chaque colonne, pressée, ouvre la fiche sur elle').toEqual(profil.map((p) => ({ fiche: { porteur: heros.id, objet: p.id } })));
 
-    expect(s.vue.zones['fiche.sections'].map((e) => e.nom), 'chaque section non vide, dans l’ordre du statbloc').toEqual(['Attaques', 'Compétences', 'Talents', 'Destinée', 'Sorts', 'Possessions']);
+    expect(s.vue.zones['fiche.sections'].map((e) => e.nom), 'chaque section non vide, dans l’ordre du statbloc').toEqual(['Attaques', 'Compétences', 'Talents', 'Sorts', 'Possessions', 'Parcours']);
     const competences = puces(s, 'competences').filter((p) => /^\d+$/.test(p.valeur ?? ''));
     expect(competences.length, 'chacune de ses Compétences, une par spécialisation').toBe(18);
     expect(competences.map((p) => p.libelle), 'par nom').toEqual(competences.map((p) => p.libelle).sort((a, b) => a.localeCompare(b, 'fr')));

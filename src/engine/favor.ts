@@ -4,6 +4,7 @@
  * `noyau/favorFlow.ts` ; l'authoring de scène la pose par l'Effet `grantFavor`.
  */
 
+import type { Id } from '../data/schemas/grammaire/ref';
 import type { IdDeLieu } from '../lib/idDeLieu';
 
 export type FavorLevel = 'mineure' | 'majeure' | 'importante';
@@ -23,6 +24,10 @@ export interface Favor {
   sens: SensDeFaveur;
   /** L'autre partie (PNJ, faction…) : créancier d'une Faveur due, débiteur d'une Faveur acquise. */
   owedTo: string;
+  /** La compagnie à qui elle est due, quand c'en est une. MyEdO/game#7128 */
+  creancier?: string;
+  /** La faction à qui elle est due, pour un accord qu'elle a passé. MyEdO/game#7712 */
+  faction?: Id<'faction'>;
   /** Nature de la Faveur (texte libre d'auteur/résolveur). */
   desc: string;
   /** Le lieu où elle a été contractée : celui où se tenait le groupe. Lustria 87 l.83 */

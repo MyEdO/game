@@ -15,6 +15,12 @@ des livres. Ce que touche un créateur de contenu circule dans le paquet export�
 jamais du code. Une partie se joue seule ou en groupe : le contrôle de l'environnement et des ennemis se
 répartit par siège, et les dés fixés sont une option (fiche `user-vision-produit-trois-etages-2026-09-06`).
 
+Une campagne s'ouvre par le personnage, puis par l'origine qu'il peut prendre (`narratif.origines`). Rien ne s'y propose
+dans une liste d'Activités : un travail, un métier, une Ambition passent par quelqu'un, quelque part, et par une
+conversation. L'Ambition à long terme commence vague, se précise, et a la taille d'une fin de campagne ; une compagnie est
+faite de gens qui marchent, ceux d'un lieu sont ses effectifs (fiche `user-doctrine-origines-et-ambitions`,
+`docs/campagne-authoring.md` § 10ter).
+
 ## Le chemin canonique en 6 étapes
 
 1. **Le paquet `projets/jeu-de-role/campagnes/<campagne>/<campagne>-projet.json`**, commité, MANUSCRIT, édité à l'éditeur

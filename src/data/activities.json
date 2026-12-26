@@ -4644,6 +4644,383 @@
     "outcomes": []
   },
   {
+    "id": "plan-de-l-ingenieur",
+    "type": "activities",
+    "label": "Le plan de l’ingénieur",
+    "icon": "scenario/piege",
+    "contexts": [
+      "bataille-round"
+    ],
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 90,
+      "note": "ADE II 08 l.314"
+    },
+    "sceneKind": "test",
+    "tests": [
+      {
+        "skill": {
+          "id": "discretion"
+        },
+        "difficulty": "intermediaire"
+      },
+      {
+        "skill": {
+          "id": "corps-a-corps"
+        },
+        "difficulty": "intermediaire"
+      }
+    ],
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "08",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "option-facteurs-environnementaux",
+          "secOcc": 1,
+          "row": "2",
+          "col": "Facteur environnemental",
+          "sum": "bf644e26dd176905"
+        }
+      ]
+    },
+    "outcomes": [],
+    "stake": [
+      {
+        "genre": "reussite",
+        "titre": "Réussite",
+        "effet": "les pièges sont neutralisés."
+      }
+    ],
+    "stakeForm": "descripteur",
+    "maison": "La règle ne dit pas quel Test : Discrétion ou Corps à corps, au choix, Intermédiaire (+0) comme les autres Scènes cinématiques."
+  },
+  {
+    "id": "equipes-des-armes-de-siege",
+    "type": "activities",
+    "label": "Les Équipes des armes de siège",
+    "icon": "scenario/siege",
+    "contexts": [
+      "bataille-round"
+    ],
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 90,
+      "note": "ADE II 08 l.315"
+    },
+    "sceneKind": "test",
+    "tests": [
+      {
+        "skill": {
+          "id": "corps-a-corps"
+        },
+        "difficulty": "intermediaire"
+      },
+      {
+        "skill": {
+          "id": "projectiles"
+        },
+        "difficulty": "intermediaire"
+      }
+    ],
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "08",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "option-facteurs-environnementaux",
+          "secOcc": 1,
+          "row": "3",
+          "col": "Facteur environnemental",
+          "sum": "633fbd4bc351f09c"
+        }
+      ]
+    },
+    "outcomes": [
+      {
+        "on": "reussite",
+        "battle": [
+          {
+            "side": "ennemi",
+            "target": "might",
+            "scale": "fixed",
+            "amount": -5
+          }
+        ]
+      }
+    ],
+    "stake": [
+      {
+        "genre": "reussite",
+        "titre": "Réussite",
+        "effet": "les armes de siège se taisent, puis tirent sur l’armée ennemie : −5 de Puissance ennemie."
+      }
+    ],
+    "stakeForm": "descripteur",
+    "maison": "La règle ne dit pas quel Test : Corps à corps ou Projectiles, au choix, Intermédiaire (+0) comme les autres Scènes cinématiques."
+  },
+  {
+    "id": "arracher-les-broussailles",
+    "type": "activities",
+    "label": "Arracher les broussailles",
+    "icon": "objet/dague",
+    "contexts": [
+      "bataille-round"
+    ],
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 90,
+      "note": "ADE II 08 l.318"
+    },
+    "sceneKind": "test",
+    "lame": true,
+    "tests": [
+      {
+        "skill": {
+          "id": "corps-a-corps"
+        },
+        "difficulty": "intermediaire"
+      }
+    ],
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "08",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "option-facteurs-environnementaux",
+          "secOcc": 1,
+          "row": "6",
+          "col": "Facteur environnemental",
+          "sum": "97ac3e8e7c99f011"
+        }
+      ]
+    },
+    "outcomes": [],
+    "stake": [
+      {
+        "genre": "reussite",
+        "titre": "Réussite",
+        "effet": "les broussailles ne gênent plus personne."
+      }
+    ],
+    "stakeForm": "descripteur"
+  },
+  {
+    "id": "controle-du-pont",
+    "type": "activities",
+    "label": "Le contrôle du pont",
+    "icon": "drapeau/posture-defensive",
+    "contexts": [
+      "bataille-round"
+    ],
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 90,
+      "note": "ADE II 08 l.319"
+    },
+    "sceneKind": "test",
+    "tests": [
+      {
+        "skill": {
+          "id": "corps-a-corps"
+        },
+        "difficulty": "intermediaire"
+      },
+      {
+        "skill": {
+          "id": "athletisme"
+        },
+        "difficulty": "intermediaire"
+      }
+    ],
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "08",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "option-facteurs-environnementaux",
+          "secOcc": 1,
+          "row": "7",
+          "col": "Facteur environnemental",
+          "sum": "2144673966e556c8"
+        }
+      ]
+    },
+    "outcomes": [],
+    "stake": [
+      {
+        "genre": "reussite",
+        "titre": "Réussite",
+        "effet": "vos troupes passent par le pont ; l’ennemi traverse la rivière."
+      }
+    ],
+    "stakeForm": "descripteur",
+    "maison": "La règle ne dit pas quel Test : Corps à corps ou Athlétisme, au choix, Intermédiaire (+0) comme les autres Scènes cinématiques."
+  },
+  {
+    "id": "source-de-l-incendie",
+    "type": "activities",
+    "label": "La source de l’incendie",
+    "icon": "action/viser",
+    "contexts": [
+      "bataille-round"
+    ],
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 90,
+      "note": "ADE II 08 l.320"
+    },
+    "sceneKind": "test",
+    "tests": [
+      {
+        "skill": {
+          "id": "perception"
+        },
+        "difficulty": "intermediaire"
+      },
+      {
+        "skill": {
+          "id": "corps-a-corps"
+        },
+        "difficulty": "intermediaire"
+      }
+    ],
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "08",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "option-facteurs-environnementaux",
+          "secOcc": 1,
+          "row": "8",
+          "col": "Facteur environnemental",
+          "sum": "e30914d2546fa05f"
+        }
+      ]
+    },
+    "outcomes": [],
+    "stake": [
+      {
+        "genre": "reussite",
+        "titre": "Réussite",
+        "effet": "l’incendie s’éteint à la fin du Round de bataille suivant."
+      }
+    ],
+    "stakeForm": "descripteur",
+    "maison": "La règle ne dit pas quel Test : Perception ou Corps à corps, au choix, Intermédiaire (+0) comme les autres Scènes cinématiques."
+  },
+  {
+    "id": "le-necromancien",
+    "type": "activities",
+    "label": "Le nécromancien",
+    "icon": "scenario/magie",
+    "contexts": [
+      "bataille-round"
+    ],
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 90,
+      "note": "ADE II 08 l.321"
+    },
+    "sceneKind": "test",
+    "tests": [
+      {
+        "skill": {
+          "id": "corps-a-corps"
+        },
+        "difficulty": "intermediaire"
+      },
+      {
+        "skill": {
+          "id": "projectiles"
+        },
+        "difficulty": "intermediaire"
+      }
+    ],
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "08",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "option-facteurs-environnementaux",
+          "secOcc": 1,
+          "row": "9",
+          "col": "Facteur environnemental",
+          "sum": "152de55138852f46"
+        }
+      ]
+    },
+    "outcomes": [],
+    "stake": [
+      {
+        "genre": "reussite",
+        "titre": "Réussite",
+        "effet": "les morts retombent : l’armée ennemie perd toute la Puissance qu’ils lui ont donnée."
+      }
+    ],
+    "stakeForm": "descripteur",
+    "maison": "La règle ne dit pas quel Test : Corps à corps ou Projectiles, au choix, Intermédiaire (+0) comme les autres Scènes cinématiques."
+  },
+  {
+    "id": "la-structure-terrifiante",
+    "type": "activities",
+    "label": "La structure terrifiante",
+    "icon": "drapeau/peur",
+    "contexts": [
+      "bataille-round"
+    ],
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 90,
+      "note": "ADE II 08 l.322"
+    },
+    "sceneKind": "test",
+    "tests": [
+      {
+        "skill": {
+          "id": "corps-a-corps"
+        },
+        "difficulty": "intermediaire"
+      },
+      {
+        "skill": {
+          "id": "athletisme"
+        },
+        "difficulty": "intermediaire"
+      }
+    ],
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "08",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "option-facteurs-environnementaux",
+          "secOcc": 1,
+          "row": "10",
+          "col": "Facteur environnemental",
+          "sum": "3b3b3f5b602be866"
+        }
+      ]
+    },
+    "outcomes": [],
+    "stake": [
+      {
+        "genre": "reussite",
+        "titre": "Réussite",
+        "effet": "la structure est détruite : l’armée alliée ne subit plus de pénalité."
+      }
+    ],
+    "stakeForm": "descripteur",
+    "maison": "La règle ne dit pas quel Test : Corps à corps ou Athlétisme, au choix, Intermédiaire (+0) comme les autres Scènes cinématiques."
+  },
+  {
     "id": "rassemblement",
     "type": "activities",
     "label": "Rassemblement",
@@ -4685,7 +5062,8 @@
         "effet": "tu regagnes autant de Blessures que ton DR plus ton Bonus d'Endurance."
       }
     ],
-    "stakeForm": "descripteur"
+    "stakeForm": "descripteur",
+    "maison": "Entre deux Rounds de bataille, chaque Personnage peut recevoir un nouveau Test de Guérison et une nouvelle dose, comme après une rencontre : il regagne le Bonus d’Intelligence du soigneur plus son DR, en plus de son propre Test de Résistance."
   },
   {
     "id": "dressage",

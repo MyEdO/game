@@ -8,37 +8,37 @@ import { cargoTotalEnc } from '../engine/cargo';
 import { encEmbarquable, nomDuNavire, postesRecrutables, recruesSansSurcharge, surchargeDuNavireDeCampagne } from './carriers';
 import type { CampaignVessel, Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
-import { devisDAvitaillement, refusAQuai, refusDeDebarquement, refusDEmbauche, refusDeGesteAQuai, rolesRecrutables } from './portFlow';
+import { devisDAvitaillement, refusAQuai, refusDeDebarquement, refusDEmbauche, refusDeGesteAQuai, rolesRecrutables, type MaterielARemplacer } from './portFlow';
 import { ameliorationsAuChantier, devisDeChantier } from './seaVoyageFlow';
 
 /** Ce que le joueur compose à quai avant de le jouer : les recrues d'un rôle, les vivres, les tonneaux et le carburant à embarquer. */
 export interface CompositionAQuai { embauche?: { role: string; recrues: number }; vivres?: QuantitesDeVivres; tonneaux?: number; carburants?: QuantitesDeCarburant }
 
 /** L'avitaillement du navire de campagne `vessel` au lieu du groupe (`devisDAvitaillement`) : les vivres et l'eau là où
- *  le quai les vend, le carburant qu'il brûle, son Enc en cale et ce qu'elle en prend encore, et le devis de ce que
- *  `compose` y prépare. PUR. MDG 14 l.238-252 ; EER 014 l.43 */
+ *  le quai les vend, le matériel de bord et l'armement à remplacer, le carburant qu'il brûle, son Enc en cale et ce qu'elle en prend encore, et le devis de ce que
+ *  `compose` y prépare. PUR. MDG 14 l.238-252 ; EER 014 l.43, l.79 */
 export function avitaillementEnVue(s: Jeu & Partial<CatalogueDeLaPartie>, vessel: CampaignVessel, { vivres: quantites = {}, tonneaux = 0, carburants: pleins = {} }: Omit<CompositionAQuai, 'embauche'> = {}) {
   const cat = catalogueDu(s);
   const refus = refusDeGesteAQuai(s);
   const devis = devisDAvitaillement(s, quantites, tonneaux, pleins);
-  const vivres = refus || vessel.provisions == null ? [] : devis.vivres.map(({ id, prix }) => ({
-    id, prix, nom: refLabel('trappings', { id }, undefined, cat),
-  }));
+  const nomme = (id: string, categorie: MaterielARemplacer['categorie'] = 'trappings') => refLabel(categorie, { id }, undefined, cat);
+  const vivres = refus || vessel.provisions == null ? [] : devis.vivres.map(({ id, prix }) => ({ id, prix, nom: nomme(id) }));
+  const materiel = devis.refusDuCarburant ? [] : devis.materiel.map((m) => ({ ...m, nom: nomme(m.id, m.categorie) }));
   const eau = refus || vessel.waterLitres == null ? null : { prix: devis.tonneau, litres: LITRES_PAR_TONNEAU, reserve: vessel.waterLitres };
   const carburants = devis.carburants.map(({ id, prixGold }) => ({
     id, prix: enCo(prixGold), nom: refLabel('cargoes', { id }, undefined, cat), enCale: cargoTotalEnc(vessel.cargo ?? [], id), max: encEmbarquable(s, cat),
   }));
   return {
-    nom: nomDuNavire(vessel, cat), eau, vivres, carburants, rations: vessel.provisions == null ? null : rationsDeCale(vessel.provisions),
+    nom: nomDuNavire(vessel, cat), eau, vivres, materiel, carburants, rations: vessel.provisions == null ? null : rationsDeCale(vessel.provisions),
     devis: {
       lignes: [
-        ...devis.vivres.flatMap(({ id, prix }) => (quantites[id] ? [{ id, nombre: quantites[id], prix, montant: fromBrass(quantites[id] * toBrass(prix)) }] : [])),
+        ...[...devis.vivres, ...devis.materiel].flatMap(({ id, prix }) => (quantites[id] ? [{ id, nombre: quantites[id], prix, montant: fromBrass(quantites[id] * toBrass(prix)) }] : [])),
         ...devis.carburants.flatMap(({ id, prixGold }) => (pleins[id] ? [{ id, nombre: pleins[id], prix: enCo(prixGold), montant: enCo(pleins[id] * prixGold) }] : [])),
       ],
       eau: tonneaux ? { nombre: tonneaux, prix: devis.tonneau, montant: fromBrass(tonneaux * toBrass(devis.tonneau)) } : null,
       total: devis.total, refus: devis.refus,
     },
-    refus: eau || vivres.length ? null : carburants.length ? devis.refusDuCarburant : refus ?? { motif: 'vivresSansSuivi' as const },
+    refus: eau || vivres.length || materiel.length ? null : carburants.length ? devis.refusDuCarburant : refus ?? { motif: 'vivresSansSuivi' as const },
   };
 }
 

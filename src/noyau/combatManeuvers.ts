@@ -123,7 +123,10 @@ import { auditoireGagne } from '../engine/persuasion';
 import { echelleDe, sceneMetresPerTile } from '../geometry/grid';
 import { tileKey, type Pt } from './monde/path';
 import { distanceEntre, porteeEnCases } from '../engine/grid';
-import { combatantsWithinRadius } from './monde/combatGeometry';
+import {
+  combatantsWithinRadius,
+  occupants,
+} from './monde/combatGeometry';
 import { voileDuLieu } from './meteoDuLieu';
 import { adversairesEngages, alliesAuContactParmi } from './combat/surnombre';
 import {
@@ -136,7 +139,7 @@ import {
   distanceDeCombat,
 } from './monde/lineOfSight';
 import { chanceDeLOppose, FRIENDLY_FIRE_AVERSION, malDeLaFumee, malDeLaManoeuvre } from './monde/aiSpellValue';
-import { casesCouvrent, clampZoneTiles, discTiles, entreeDeZone, type BattleZone } from './monde/zones';
+import { clampZoneTiles, discTiles, entreeDeZone, type BattleZone } from './monde/zones';
 import type { LaissezPasser } from '../engine/actesReconnus';
 import { conditionLockCtx } from '../engine/actorView';
 import { reagirSansFenetre } from './testSansFenetre';
@@ -180,6 +183,8 @@ import {
   type RaisonDuRefus,
 } from '../engine/journal';
 import type { TrappingResolver } from '../engine/items';
+import { mannedPosteWeapon } from '../engine/items';
+import { piecesDuChef } from './monde/shipPostes';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 
 type ManeuverDef = EntreeDuDataset<'maneuvers'>;
@@ -456,6 +461,8 @@ export interface AttackOption {
   forceMelee?: boolean;
   cost: { action: boolean; advantage: number; movement?: boolean };
   weaponUid?: string;
+  /** La pièce que l'attaquant laisse la sienne pour tenir (`tenirLaPiece`). DPG 29 l.40 */
+  pieceATenir?: string;
   freeManeuverId?: string;
   /** Pièce d'artillerie SERVIE à TIR INDIRECT (mortier/catapulte, `Weapon.indirect`) : le tir vise une CASE
    *  au sol (placeur de zone) au lieu d'un combattant. Absent/false = tir DIRECT (cible = combattant). */
@@ -547,11 +554,15 @@ export function availableAttacks(scene: Scene | null, active: Combatant, battle:
   //     l'Action ; `targeting:'melee'` = chemin approche-puis-frappe commun (une arme à distance y tire en
   //     place, comme l'option 'arme'). KIND-AGNOSTIQUE côté donnée (l'IA ennemie a son propre chemin). RÉSERVÉ
   //     au CHEF (`crewIds[0]`) : les membres SUPPORT (Arme d'équipe) occupent la pièce mais ne tirent pas.
-  if (active.mannedPoste && active.mannedPoste.crewIds?.[0] === active.id && actionDispo) {
-    const w = active.weapons.find((x) => x.uid === active.mannedPoste!.item.uid);
+  //     Premier servant de plusieurs pièces : une option par pièce, la tenue sous l'id `poste`. DPG 29 l.40
+  const pieces = actionDispo ? piecesDuChef(scene, active, battle.combatants) : [];
+  for (const [i, { poste }] of pieces.entries()) {
+    const tenue = poste.item.uid === active.mannedPoste?.item.uid;
+    const w = tenue ? active.weapons.find((x) => x.uid === poste.item.uid) : mannedPosteWeapon(active, poste, cat);
+    const rang = pieces.length > 1 ? ` (${i + 1})` : '';
     // Pièce INDIRECTE (mortier/catapulte, `w.indirect`) : vise une CASE (placeur de zone), pas un combattant
     // (AA 10 l.169/171). DIRECTE (canon/baliste) : ciblage de combattant classique. Flag DONNÉE, zéro liste en dur.
-    if (w) out.push({ id: 'poste', label: `Servir ${w.label}`, icon: 'action/servir-l-engin', targeting: 'melee', weaponUid: w.uid, cost: { action: true, advantage: 0 }, ...(w.indirect ? { indirect: true } : {}) });
+    if (w) out.push({ id: tenue ? 'poste' : `poste:${poste.item.uid}`, label: `Servir ${w.label}${rang}`, icon: 'action/servir-l-engin', targeting: 'melee', weaponUid: w.uid, ...(tenue ? {} : { pieceATenir: poste.item.uid }), cost: { action: true, advantage: 0 }, ...(w.indirect ? { indirect: true } : {}) });
   }
   // (3) « Au Contact » (LDB 62 l.176, Option « Longueur d'arme », règle optionnelle `combat-longueur-arme`) :
   //     Test opposé de Corps à corps pour entrer dans la longueur d'arme. Dispo si la règle est ON, l'Action
@@ -695,22 +706,21 @@ export function ciblesDeManoeuvre(scene: Scene | null, battle: BattleState, voil
   if (def.ciblage === 'zone') {
     const rangeTiles = porteeEnCases(measureMeters(def.range, attacker, cat) ?? bonus(effectiveChar(attacker, 'endurance', cat)), echelle);
     const visable = (c: Combatant) => alive(c) && !detourneDe(attacker, c, battle.combatants, cat, def.id);
-    const foes = combatantsWithinRadius(scene, attacker.pos!, rangeTiles, battle.combatants, visable);
-    const center = chosenTarget && visable(chosenTarget) && distanceEntre(echelle, attacker.pos!, chosenTarget.pos!) <= rangeTiles
-      ? chosenTarget : foes[0] ?? null; // `foes` est trié par distance (combatantsWithinRadius) → le plus proche d'abord
+    const foes = combatantsWithinRadius(scene, attacker.pos!, attacker.altitude, rangeTiles, battle.combatants, visable);
+    const center = foes.find((c) => c.id === chosenTarget?.id) ?? foes[0] ?? null; // `foes` est trié par distance (combatantsWithinRadius) → le plus proche d'abord
     if (!center) return { affected: [], center: null };
     // LDB 85 l.318, l.443 ; CRB 115 l.41, l.374
     const blast = porteeEnCases(measureMeters(def.blast, def.rayonDeLaCible ? center : attacker, cat) ?? 0, echelle);
-    const autour = combatantsWithinRadius(scene, center.pos!, blast, battle.combatants, inPlay);
+    const autour = combatantsWithinRadius(scene, center.pos!, center.altitude, blast, battle.combatants, inPlay);
     const entre = def.trajet ? trajetDuSouffle(attacker.pos!, center.pos!, echelle) : [];
-    return { affected: [...autour, ...battle.combatants.filter((c) => inPlay(c) && !autour.includes(c) && casesCouvrent(entre, c, scene, cat))], center, blast };
+    return { affected: [...autour, ...occupants(scene, battle.combatants, { centre: { ...center.pos!, altitude: center.altitude }, cases: entre }, cat).filter((c) => inPlay(c) && !autour.includes(c))], center, blast };
   }
   if (def.ciblage === 'adversairesAutour' || def.ciblage === 'toutAutour') {
     // Hurlement fantomatique (LDB 85 l.170) : `toutAutour`, aucun camp ; `adversairesAutour` sert les textes qui
     // DÉSIGNENT le camp (Hurlement de la Bête indomptable, Middenheim 04 l.22). Les vivantes seules : `cibleVivante`.
     const radius = porteeEnCases(measureMeters(def.range, attacker, cat) ?? 0, echelle);
     const pop = def.ciblage === 'toutAutour' ? inPlay : alive;
-    const affected = combatantsWithinRadius(scene, attacker.pos!, radius, battle.combatants, (c) => pop(c) && !refusDeCibleDeManoeuvre(scene, battle, voile, attacker, def, c, cat),
+    const affected = combatantsWithinRadius(scene, attacker.pos!, attacker.altitude, radius, battle.combatants, (c) => pop(c) && !refusDeCibleDeManoeuvre(scene, battle, voile, attacker, def, c, cat),
       (_ancre, c) => distanceDeCombat(scene, attacker, c, cat));
     return { affected, center: null, radius };
   }
@@ -799,7 +809,7 @@ export function resolveManeuver(
   const faceTarget = (tgt?: Combatant | null): void => {
     const from = attacker.pos!, to = tgt?.pos;
     if (!to || tgt!.id === attacker.id || (to.x === from.x && to.y === from.y)) return;
-    get().orienterVers(attacker.id, from, to);
+    get().orienterVers(attacker, tgt!);
   };
   const flushLog = () => {
     journaliser(get, set, lines.splice(0), 'attaque', { actorId: attacker.id, extra: drainPendingLog(get, set) });
@@ -863,7 +873,7 @@ export function resolveManeuver(
       // ne bloque pas la Ligne de Vue à un autre étage de même (x,y).
       const cz = center.pos!.z;
       const tiles = cz ? rawTiles.map((tl) => ({ ...tl, z: cz })) : rawTiles;
-      const zone: BattleZone = { label: t('manv.smokeZone'), tiles, rounds: dur, blocksLoS: true, vapeur: true, ...(def.suffocation ? { perRound: { kind: 'effet' as const, effet: { type: 'ops' as const, on: 'target' as const, ops: [{ op: 'suffocate' as const, durationRounds: 1 }] } } } : {}), ...(def.rendu ? { rendu: { id: def.rendu.id } } : {}) };
+      const zone: BattleZone = { label: t('manv.smokeZone'), tiles, ...(center.altitude ? { altitude: center.altitude } : {}), rounds: dur, blocksLoS: true, vapeur: true, ...(def.suffocation ? { perRound: { kind: 'effet' as const, effet: { type: 'ops' as const, on: 'target' as const, ops: [{ op: 'suffocate' as const, durationRounds: 1 }] } } } : {}), ...(def.rendu ? { rendu: { id: def.rendu.id } } : {}) };
       lines.push(entreeDeZone(zone, 'posee'));
       set({ battle: { ...get().battle!, zones: [...(get().battle!.zones ?? []), zone] } });
     }
@@ -1010,8 +1020,8 @@ const reactionsDeMelee = (defender: Combatant, cat: Catalogue): Pick<PendingDefe
 /** La défense que la fenêtre de Défense de `defender` ouvre contre une Melee Attack : la Compétence `feinte` seule quand
  *  l'attaquant le feinte (`feinteOfferte`), sinon sa meilleure (`bestDefenseMode`) parmi ses réactions
  *  (`reactionsDeMelee`). CRB 021 l.262 ; CRB 021 l.63 */
-export const defenseDeMelee = (defender: Combatant, feinte: RefDesignee | undefined, cat: Catalogue): Pick<PendingDefense, 'mode' | 'modes' | 'substituteSkillId' | 'feinte'> =>
-  (feinte ? { mode: 'social', substituteSkillId: feinte.id, feinte: true } : { mode: bestDefenseMode(defender, cat), ...reactionsDeMelee(defender, cat) });
+export const defenseDeMelee = (defender: Combatant, feinte: RefDesignee | undefined, cat: Catalogue): Pick<PendingDefense, 'mode' | 'modes' | 'competenceSubstituee' | 'feinte'> =>
+  (feinte ? { mode: 'substituee', competenceSubstituee: { ...feinte }, feinte: true } : { mode: bestDefenseMode(defender, cat), ...reactionsDeMelee(defender, cat) });
 
 // ---------------------------------------------------------------------------
 // Manœuvres de TALENT liées à l'Avantage (Battement / Distraire) — LDB 10 / AA

@@ -14,7 +14,7 @@ import { dataLabel } from '../data/schemas/dataLabel';
 import { dayIndex } from '../engine/clock';
 import { entreeDePiste, entreeDeSansObjet } from '../engine/journal';
 import {
-  biensDeLaRumeur, MULT_DES_RUMEURS, rangeeDeRumeur, SENS_DE_RUMEUR, TABLES_DE_RUMEURS, type TableDeRumeurs, type TradeRumour,
+  biensDeLaRumeur, MULT_DES_RUMEURS, rangeeDeRumeur, SENS_DE_RUMEUR, TABLES_DE_RUMEURS, type TableDeRumeurs, type RumeurDePrix,
 } from '../engine/landCargo';
 import { nomDe } from '../engine/nom';
 import { deDeLaTableTiree } from '../engine/tables';
@@ -25,6 +25,7 @@ import { conditionCtxDe } from './bourseFlow';
 import { pushStep, purposeDeLaCascadeEnCours, type TableStepDef } from './cascade';
 import { findCargoById } from '../engine/cargo';
 import { pushDie, tableStep } from './rollSeam';
+import { rumeursDePrix } from './rumeurs';
 import { visiblePlaces } from './worldMap';
 
 const RUMEUR_LIEU = 'rumeurLieu';
@@ -44,7 +45,7 @@ const sansRumeur = (auteur: Combatant): Applique => [entreeDeSansObjet(nomDe(aut
 /** `auteur` entend une rumeur de `table` pour la compagnie `porteur`, ailleurs qu'en `ici` : le dé du lieu, parmi ceux à
  *  marché de la carte que la compagnie connaît (`visiblePlaces`), puis celui de la rangée ; sans autre lieu, le constat
  *  qu'aucune rumeur neuve ne circule. MSRC 13 l.180 ; MyEdO/game#7023 */
-export function entendreUneRumeur(
+export function entendreUneRumeurDePrix(
   get: Get, set: Set, { auteur, porteur }: { auteur: Combatant; porteur: IdDeCompagnie }, ici: IdDeLieu | null, table: TableDeRumeurs = 'land-cargo.json',
 ): Applique {
   const { worldMap: map } = get();
@@ -70,16 +71,17 @@ function tirerLaRangee(get: Get, set: Set, auteur: Combatant, rumeurATirer: Rume
  *  compagnie : même table, même sens, même lieu et mêmes biens ne s'empilent pas. Rend les pistes, ou le constat qu'aucune
  *  n'est neuve. MSRC 13 l.180 ; Salzenmund 71 l.98-113 */
 function retenirLaRumeur(get: Get, set: Set, auteur: Combatant, { porteur, table }: RumeurATirer, placeId: IdDeLieu, rangee: string): Applique {
-  const { worldMap, tradeRumours: board, catalogue: cat, gameTime } = get();
+  const { worldMap, catalogue: cat, gameTime } = get();
   const lieu = garanti(worldMap?.places.find((p) => p.id === placeId), placeId, 'lieu de la rumeur');
   const row = garanti(rangeeDeRumeur(rangee, table, cat), rangee, 'rangée de rumeur');
-  const neuves = SENS_DE_RUMEUR.flatMap((sens): TradeRumour[] => {
+  const board = rumeursDePrix(get());
+  const neuves = SENS_DE_RUMEUR.flatMap((sens): RumeurDePrix[] => {
     const biens = biensDeLaRumeur(row, sens);
     if (!biens || board.some((r) => r.table === table && r.sens === sens && r.porteur === porteur && r.placeId === placeId && r.biens.join(',') === biens.join(','))) return [];
-    return [{ porteur, placeId, biens: [...biens], mult: MULT_DES_RUMEURS[table], table, rangee, sens, heardDay: dayIndex(gameTime) }];
+    return [{ genre: 'prix', porteur, placeId, biens: [...biens], mult: MULT_DES_RUMEURS[table], table, rangee, sens, jour: dayIndex(gameTime) }];
   });
   if (!neuves.length) return sansRumeur(auteur);
-  set({ tradeRumours: [...board, ...neuves] });
+  set((s) => ({ rumeurs: [...s.rumeurs, ...neuves] }));
   return neuves.map((r) => entreeDePiste({
     genre: 'rumeur', biens: r.biens.map((id) => ({ category: 'cargoes', id })), lieu: { id: lieu.id, nom: dataLabel(lieu.label) },
     ...(r.table === 'contrebande.json' ? { milieu: r.sens } : {}),

@@ -209,6 +209,7 @@ export const FILE_CONCEPTS = new Map([
   ['src/engine/seaVoyage.ts', 'Voyage en mer'],
   ['src/engine/seaWeather.ts', 'Météo maritime'],
   ['src/engine/shipBuild.ts', 'Construction de navire'],
+  ['src/engine/feuDeCoque.ts', 'Feu à bord'],
   ['src/engine/shipCritical.ts', 'Coups Critiques de navire'],
   ['src/engine/shipMelee.ts', 'Combat naval au contact'],
   ['src/engine/shipNavigation.ts', 'Navigation de navire'],

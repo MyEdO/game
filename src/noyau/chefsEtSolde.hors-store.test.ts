@@ -341,3 +341,37 @@ describe('le duel contre le chef adverse (ADE II 08 l.225)', () => {
     expect(vu, 'le chef est tombé').toBe(true);
   });
 });
+
+describe('l’armée vaincue (ADE II 08 l.124)', () => {
+  it('qui tient au lieu de fuir y laisse tous ses hommes, dont le Destin seul sauve les membres', () => {
+    const indemnes: Partial<Record<'fuir' | 'tenir', number>> = {};
+    for (const choix of ['fuir', 'tenir'] as const) {
+      for (let graine = 1; graine <= 20 && indemnes[choix] === undefined; graine++) {
+        const posee = partie({ [A]: garnison(24) }, { graine, party: [heros('meneur', 5, [])] });
+        const groupe = groupeDe(posee);
+        const l = poserSous(posee, 'Ligue', noms(20, 'l'), A, LIGUE, undefined);
+        jouerLesOps(posee, { op: 'changerDeFaction', compagnie: { id: groupe }, faction: { id: LIGUE } } as never);
+        const save = snapshotSave(posee.partie.etat(), '2026-12-23T00:00:00.000Z');
+        posee.partie.fermer();
+        const o = rouvrirLaSauvegarde(save, RESUMEES, () => {}, 0, { cadence: 'manuel', desFixes: false });
+        const avant = compagnieParId(o.partie.etat(), l)!.reserve.map((m) => m.heros.fate);
+        try {
+          const recus = [auSiege(o, 'ouvrirLeLieu'), ...[groupe, l].map((id) => auSiege(o, 'ordonner', [id, { verbe: 'tenir' }])), resoudreAuSiege(o)];
+          let choisi = false;
+          jouerLesGestesAttendus(o, recus, {
+            choisir: (f, e) => {
+              if (f.etape?.kind !== 'bataille-cloture' || f.etape.chosen != null) return choisirSansJoueur(f, e);
+              choisi = true;
+              return { type: 'jetRegler', args: ['cascade', 'choix', choix, f.etape.id] } as never;
+            },
+          }, () => null);
+          if (choisi) indemnes[choix] = compagnieParId(o.partie.etat(), l)!.reserve.filter((m, i) => m.heros.fate === avant[i]).length;
+        } finally {
+          o.partie.fermer();
+        }
+      }
+    }
+    expect(indemnes.tenir).toBe(0);
+    expect(indemnes.fuir).toBeGreaterThan(0);
+  });
+});

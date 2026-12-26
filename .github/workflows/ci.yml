@@ -471,12 +471,15 @@ jobs:
       - name: Malepierre — recette
         if: ${{ !contains(steps.prologue.outputs.sautees, ' malepierre:recette ') && !cancelled() && steps.prologue.outcome == 'success' }}
         run: npm run malepierre:recette
-      # Les captures d'une recette rouge, dont les images comparées à la référence (`dist/roguelite-recette/images/`).
+      # Ce qu'une recette rouge laisse : ses captures, dont les images comparées à la référence (`dist/roguelite-recette/images/`),
+      # et le signalement de ses pages, que rejoue `npm run signalement:rejouer` (#7804).
       - if: ${{ failure() && steps.prologue.outcome == 'success' }}
         uses: actions/upload-artifact@v7
         with:
           name: roguelite-recette
-          path: dist/roguelite-recette
+          path: |
+            dist/roguelite-recette
+            dist/malepierre-recette
       - name: Arbre inchangé
         if: ${{ !cancelled() && steps.prologue.outcome == 'success' }}
         run: git status --porcelain && test -z "$(git status --porcelain)"
@@ -511,7 +514,7 @@ jobs:
       - name: Lustrie — recettes
         if: ${{ !contains(steps.prologue.outputs.sautees, ' lustrie:recette ') && !cancelled() && steps.prologue.outcome == 'success' }}
         run: npm run lustrie:recette
-      # Les captures d'une recette rouge.
+      # Les captures d'une recette rouge et le signalement de ses pages (#7804).
       - if: ${{ failure() && steps.prologue.outcome == 'success' }}
         uses: actions/upload-artifact@v7
         with:

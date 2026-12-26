@@ -369,6 +369,8 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'crewTestMod': return { op: 'crewTestMod', mod: 10 };
     case 'fall': return { op: 'fall', hauteur: { table: { id: '' } } };
     case 'moveScale': return { op: 'moveScale', num: 1, den: 2 };
+    case 'fuiteDeCargaison': return { op: 'fuiteDeCargaison', encParRound: 1 };
+    case 'plafondDeVol': return { op: 'plafondDeVol', num: 1, den: 4 };
     case 'moveMod': return { op: 'moveMod', mod: -1 };
     // Terrain d'ÉLECTION : le SENS de l'op est « hors de l'élément où l'on se meut », donc le premier
     // terrain NON franchissable à pied du registre — dérivé du dataset, jamais un id récité.
@@ -448,6 +450,7 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'parChance': return { op: 'parChance', chance: 10, ops: [] };
     case 'copierCaracteristique': return { op: 'copierCaracteristique', caracteristiques: ['force'] };
     case 'entrerEnCarriere': return { op: 'entrerEnCarriere', carrieres: [''] };
+    case 'ouvrirLePassage': return { op: 'ouvrirLePassage' };
     case 'reparerUnObjet': return { op: 'reparerUnObjet', qualite: { id: '' } };
     case 'argentParEchelon': return { op: 'argentParEchelon', parEchelon: [{ echelon: 'bronze', montant: { brass: 1 } }] };
     case 'faveurAcquittee': return { op: 'faveurAcquittee', niveaux: ['majeure'] };

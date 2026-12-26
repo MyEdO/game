@@ -18,6 +18,7 @@ import { jouerUnReglage } from '../../src/hote/reglages';
 import { reglesDuStockage } from '../../src/hote/reglesMaison';
 import { t } from '../../src/i18n';
 import { ecrireLeTexte, lireDictionnaire, type Stockage } from '../../src/lib/stockage';
+import type { TitreDuJeu } from '../../src/hote/accueil';
 import { dessinsSansPartie, installerLaPage, racineDeLaPage, STOCKAGE_DE_LA_PAGE } from './page';
 import { monterLaGestion, vueDeLAccueil } from './pageDeGestion';
 import { retenuDuFil, SIGNALER, tenirLeFond } from './signalement';
@@ -27,6 +28,7 @@ import { PAYSAGE_DU_SOIR } from '../kit/decision';
 import type { VueDeLAnnonce } from '../kit/annonce';
 import { monterLeGabarit } from '../kit/gabarits';
 import { esc, plaque } from '../kit/kit';
+import type { ThemeDuKit } from '../kit/themes';
 import { SIGNALEMENT } from '../kit/signalement';
 import { poserLEcran, poserLesCouches } from '../kit/pose';
 import { ligneDeListe, puce } from '../kit/listes';
@@ -84,7 +86,7 @@ const chronique = (tours: readonly ChroniqueDuTour[]): string =>
 /** Ce que la partie d'une page de campagne rend à sa page : l'écran de la carte à montrer, son appel ouvert, et les
  *  combats des rencontres jouées depuis le rendu précédent, dans l'ordre, que la page garde pour les revoir ; après un
  *  tour ou un geste joué, la sauvegarde et le suivi à garder. Il passe d'un fil à l'autre par clonage (`postMessage`). */
-interface RenduDeLaPartie { modele: EcranDeLaCarte; combats: IssueDuCombat[]; garder: { save: Sauvegarde; suivi: SuiviDeLaCampagne } | null }
+interface RenduDeLaPartie { modele: EcranDeLaCarte & Required<Pick<EcranDeLaCarte, 'appel'>>; combats: IssueDuCombat[]; garder: { save: Sauvegarde; suivi: SuiviDeLaCampagne } | null }
 type Sauvegarde = ReturnType<PartieDeCampagne['sauver']>;
 /** Ce que la page demande à sa partie : l'ouvrir, sous le titre de la page, neuve à la graine `de` ou reprise de la sauvegarde `de`, puis jouer le tour
  *  suivant, ou l'appel qu'un élément de la carte porte (`data-jeu`), celui qui montre sa carte au cadre d'une ville ou du
@@ -108,7 +110,7 @@ function ouvrirLaPartieDeLaPage({ ouvrir, jouerLeTour, projeterLaPartie, recharg
     };
   };
   let refus: string | null = null;
-  const modele = (): EcranDeLaCarte => {
+  const modele = (): RenduDeLaPartie['modele'] => {
     const p = projeterLaPartie(o);
     const domaines = domainesDeLaPartie(o.partie.etat());
     const numero = o.partie.etat().tourDeCampagne!.numero;
@@ -180,6 +182,10 @@ interface Campagne {
   joueur: JeuQuiRelitSesSauvegardes;
   /** Le lieu où « Jouer » fait partir le groupe. Valeur d'adaptation MyEdO/game#7541 */
   depart: string;
+  /** Le thème du kit de ses fenêtres, tant que le joueur n'en choisit pas un ; `bois` sans lui. */
+  theme?: ThemeDuKit;
+  /** Les couches du paysage de l'écran titre ; `PAYSAGE_DU_SOIR` sans elles. */
+  decor?: TitreDuJeu['decor'];
   visites?: ReadonlyMap<string, Visite>;
   survol?: { accueil: Visite; vues: readonly string[] };
 }
@@ -201,14 +207,14 @@ export function pageDeCampagne(config: Campagne) {
  *  rechargement. La partie se joue hors du fil de l'image, dans un fil de
  *  fond lancé depuis le module `adresse` (`pageDeCampagne`), l'appel du coin fermé pendant le tour ; sans
  *  `Worker`, sur-le-champ. MyEdO/game#6757 */
-function demarrerLaPageDeCampagne(page: HTMLElement, { partie, titre, adresse, joueur, depart, visites, survol }: Campagne, stockage: Stockage | null, tirerUneGraine: () => number): void {
+function demarrerLaPageDeCampagne(page: HTMLElement, { partie, titre, adresse, joueur, depart, theme: matiere, decor = [...PAYSAGE_DU_SOIR], visites, survol }: Campagne, stockage: Stockage | null, tirerUneGraine: () => number): void {
   page.classList.add('page-de-campagne');
   const { monde: racine, combat, seuil } = poserLesCouches(page, { monde: { classes: 'monde', cachee: true }, combat: { classes: 'combat', cachee: true }, seuil: { classes: 'accueil-de-campagne' } });
-  const poser = installerLaPage();
+  const poser = installerLaPage(matiere);
   const theme = page.dataset.theme;
   const combats: IssueDuCombat[] = [];
   let gardee = true;
-  let dernier: EcranDeLaCarte;
+  let dernier: RenduDeLaPartie['modele'];
   let ecran: EcranDeLaCarteOuvert | null = null;
   let enCours = false;
   let interrompue = false;
@@ -294,7 +300,7 @@ function demarrerLaPageDeCampagne(page: HTMLElement, { partie, titre, adresse, j
   const { afficher, brancher } = monterLaGestion(seuil, dessins, poser);
   const titrer = () => {
     page.dataset.theme = 'gestion';
-    const vue = vueDeLAccueil(duGroupe.garde, duGroupe.jeu, { sur: 'Warhammer Fantasy', nom: titre, campagne: 'La campagne', decor: [...PAYSAGE_DU_SOIR] }, ['jouer', 'observer']);
+    const vue = vueDeLAccueil(duGroupe.garde, duGroupe.jeu, { sur: 'Warhammer Fantasy', nom: titre, campagne: 'La campagne', decor }, ['jouer', 'observer']);
     afficher({ ...vue, zones: { ...vue.zones, 'partie.gestes': [] }, refus: null });
   };
   /** Ce que l'écran titre demande avant d'ouvrir : `texte`, ses `gestes`, et « Annuler ». */

@@ -27,6 +27,7 @@ describe('i18n — primitive t() + catalogue FR (seam, plan → #320)', () => {
   it('« à » et « de » se contractent avec l’article en tête du nom qu’ils introduisent (#7525)', () => {
     expect(interpolate('Se rend à {a}. À {a}, loin de {de}.', { a: 'Le Stockade', de: 'Les Dalles' })).toBe('Se rend au Stockade. Au Stockade, loin des Dalles.');
     expect(interpolate('à {a} de {de}', { a: 'La Playa', de: 'Lestat' })).toBe('à La Playa de Lestat');
+    expect(interpolate('Pas de chemin vers {a}, ni pour {de}.', { a: 'Le Stockade', de: 'Les Dalles' })).toBe('Pas de chemin vers le Stockade, ni pour les Dalles.');
     expect(interpolate('delà {a}, {a}', { a: 'Le Stockade' })).toBe('delà Le Stockade, Le Stockade');
     expect([deElide('Le Stockade'), deElide('Les Dalles'), deElide('La Playa'), deElide('Altdorf')]).toEqual(['du Stockade', 'des Dalles', 'de La Playa', 'd’Altdorf']);
     expect([contracter('À', 'Le Stockade'), contracter('à', 'Skeggi')]).toEqual(['Au Stockade', 'à Skeggi']);

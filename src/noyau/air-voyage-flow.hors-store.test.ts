@@ -1,12 +1,17 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { faitsDe } from '../engine/faits';
+import { entreeDeJalon } from '../engine/journal';
+import { critiquesDeNavireDe } from '../engine/journal.testkit';
 import { createHero, skillCharacteristicById } from '../engine/character';
 import { MINUTES_PER_DAY } from '../engine/clock';
+import { resetDesFixes, setDesFixes } from '../engine/fixedDie';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { itemFromTrappingById } from '../engine/items';
 import type { Combatant, ItemInstance, SkillInstance } from '../engine/types';
 import { garanti } from '../lib/garanti';
+import { critiqueLu } from '../engine/shipCritical.testkit';
 import { runAirDays, type TrancheDeVol } from './airVoyageFlow';
 import type { CampaignVessel } from './etat';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -14,6 +19,8 @@ import { battleRng } from './battleRng';
 import { avanceJusquAuGenre, draineCascade, type PoseDe } from './cascade.testkit';
 import { seaMagicContext } from './combatOrParty';
 import { positionDuGroupe } from './compagnies';
+import { fixerLesCritiquesDuNavire } from './seaVoyageFlow';
+import { subirLesCritiques } from './critiqueDeNavire.testkit';
 import { buildScene } from './mapSpec';
 import { chargerLaSave, exporterLaSauvegarde, lireSave, snapshotSave } from './persistance/save';
 import { devisDeTrajet, refusDeDepart, refusDuTrajet } from './travelFlow';
@@ -111,6 +118,9 @@ const jusquA = (genre: string) => surLesRevues(() => avanceJusquAuGenre(get, gen
 const charbonEnSoute = () => (get().vessel?.cargo ?? []).reduce((n, l) => n + (l.cargoId === 'charbon' ? l.enc : 0), 0);
 const dernierJour = () => garanti(get().travelPlan?.log?.[get().travelPlan!.log!.length - 1] ?? get().travelRecap?.days.slice(-1)[0], 'vol', 'jour clos');
 const tranches = (): TrancheDeVol[] => garanti(dernierJour().air, 'vol', 'instantané du jour').tranches;
+
+/** Les dés du monde s'arrêtent à la fenêtre, où le test les pose. */
+const fixerLesDes = (): void => { setDesFixes(true); onTestFinished(resetDesFixes); };
 
 beforeEach(() => { revues = []; });
 
@@ -233,6 +243,35 @@ describe('les propulsions', () => {
   });
 });
 
+describe('un Critique du moteur (EER 014 l.99)', () => {
+  const MOTEUR = critiqueLu('dirigeable', 'moteur', null).critique.rangee.id;
+  const avarier = (n: number) => set({ vessel: { ...get().vessel!, criticals: Array<string>(n).fill(MOTEUR) } });
+
+  it('réduit la vitesse d’un quart, turbines et ailettes ; deux se multiplient', () => {
+    const kmh = (critiques: number, propulsion: string) => {
+      aQuai({ km: 500 });
+      avarier(critiques);
+      decolle();
+      joueLeJour({}, { volPropulsion: propulsion });
+      return tranches()[0].km / (tranches()[0].minutes / HEURE);
+    };
+    expect([0, 1, 2].map((n) => kmh(n, 'turbine-aeronautique'))).toEqual([6, 4.5, 3.375]);
+    expect([0, 1].map((n) => kmh(n, 'ailettes'))).toEqual([2, 1.5]);
+  });
+
+  it('retire un DR au Test de Voile du décollage', () => {
+    const drDuDecollage = (critiques: number) => {
+      aQuai();
+      avarier(critiques);
+      decolle();
+      const { id } = jusquA('volDecollage');
+      surLesRevues(() => draineCascade(get, 1, pose({})));
+      return garanti(get().pendingCascade?.participants.find((e) => e.id === id)?.result?.sl, id, 'DR');
+    };
+    expect([1, 2].map((n) => drDuDecollage(n) - drDuDecollage(0))).toEqual([-1, -2]);
+  });
+});
+
 describe('le vent', () => {
   it('le louvoyage réussi garde la part du vent de côté ; raté, elle est perdue ; sous 0 DR, la réussite est un échec', () => {
     const kmDeLaPremiere = (de: number, savoir = true) => {
@@ -299,15 +338,32 @@ describe('la tempête', () => {
     expect(tranches()[1]).toMatchObject({ tempete: 'tenir', km: 0 });
   });
 
-  it('tenir l’air : aucun km, charbon doublé ; raté, 2d10 pieds perdus', () => {
+  it('tenir l’air : aucun km, charbon doublé ; raté, un Critique et 2d10 pieds perdus', () => {
     enTempete();
-    joueLeJour({ volTenirLAir: RATE }, { volTempeteAvant: 'continuer', volTempete: 'tenir' });
+    fixerLesDes();
+    joueLeJour({ volTenirLAir: RATE, localisationDeNavire: 65 }, { volTempeteAvant: 'continuer', volTempete: 'tenir' });
+    expect(get().vessel?.criticals).toEqual(['moteur-aerien', 'moteur-aerien', 'moteur-aerien']);
     const [avant, dedans] = tranches();
     expect(avant.km).toBeGreaterThan(0);
     expect(dedans).toMatchObject({ km: 0, tempete: 'tenir', minutes: 6 * HEURE });
     expect(get().travelPlan?.air?.altitude, 'trois tranches à 10 pieds').toBe(100 - 30);
     // 7 h de marche, puis 17 h au double : 41 h à 10 Enc par 6 h.
     expect(dernierJour().air?.carburant?.brule).toBe(Math.ceil((41 * 10) / 6));
+  });
+
+  it('tombé trop bas, l’appareil s’écrase : trajet arrêté, navire perdu, le groupe à pied au lieu le plus proche (EER 014 l.109)', () => {
+    enTempete([[10, 10], TIENT, [10, 10]]);
+    const depart = get().gameTime;
+    const genres = joueLeJour({ volTenirLAir: RATE, ecrasementSaut: RATE }, { volTempeteAvant: 'continuer', volTempete: 'tenir', ecrasementDestin: 'oui' });
+    expect(faitsDe(get().journal).flatMap((f) => (f.genre === 'jauge' && f.jauge === 'altitude' ? [[f.valeur, f.total]] : []))).toEqual([[-20, 80], [-80, 0]]);
+    expect(critiquesDeNavireDe(get().journal).map((c) => c.localisation)).toEqual(['coque', 'coque']);
+    expect(genres.slice(genres.indexOf('ecrasementSaut'))).toEqual(['ecrasementSaut', 'ecrasementDestin', 'ecrasementDestin', 'ecrasementDestin']);
+    expect([get().travelPlan, get().vessel, get().pendingRest]).toEqual([null, null, null]);
+    expect(positionDuGroupe(get())?.lieu).toBe(A);
+    expect(get().gameTime).toBeGreaterThan(depart);
+    expect(get().party.map((h) => [h.wounds.current === h.wounds.max, !!h.outOfRencontre])).toEqual([[true, false], [true, false], [true, false]]);
+    expect(get().journal.flatMap((e) => (e.sorte === 'donnee' && e.detail?.nature === 'perche' ? [e.detail.redescend] : []))).toEqual([true, true, true]);
+    expect(get().journal).toContainEqual(entreeDeJalon({ flux: 'voyage', moment: 'ecrasement', lieu: { id: A, nom: 'Altdorf' } }));
   });
 
   it('fuir : l’appareil recule de 125 % de sa vitesse, jamais sous 0 km, jusqu’à ce que le vent faiblisse', () => {
@@ -321,6 +377,66 @@ describe('la tempête', () => {
     expect(fuite.km).toBeCloseTo(-avant.km);
     expect(repris.km).toBeGreaterThan(0);
     expect(get().travelPlan?.kmDone).toBeCloseTo(repris.km);
+  });
+});
+
+describe('« Tenir l’air » raté (EER 014 l.29)', () => {
+  /** En vol dans la tempête levée de `direction`, ses dés posés. */
+  const enTempete = (direction: 'cote' | 'contraire') => {
+    aQuai({ km: 500 });
+    decolle(['fort', direction]);
+    fixerLesDes();
+    revues = [FORCIT, BASCULE];
+  };
+  const TENIR = { volTempeteAvant: 'continuer', volTempete: 'tenir' };
+  const suiteDe = (genres: string[], n: number) => genres.slice(genres.indexOf('volTenirLAir') + 1).slice(0, n);
+  const altitudes = () => faitsDe(get().journal).flatMap((f) => (f.genre === 'jauge' && f.jauge === 'altitude' ? [f.valeur] : []));
+
+  it.each([
+    ['de face', 'contraire', 40, 12, 'coque-aerien', []],
+    ['de côté', 'cote', 40, 7, 'ballon-aerien', []],
+    ['de face, au Pont', 'contraire', 55, 9, 'pont-aerien', ['testDeclencheEnBande']],
+  ] as const)('vent %s : le Critique, une seule perte d’altitude, puis la tranche', (_, direction, d100, pieds, critique, epreuve) => {
+    enTempete(direction);
+    set({ party: get().party.map((h) => ({ ...h, station: 'pont' })) });
+    const volees: number[] = [];
+    const genres = surLesRevues(() => draineCascade(get, 200, (e) => {
+      if (['localisationDeNavire', 'altitudePerdue', 'testDeclencheEnBande'].includes(e.kind)) volees.push(get().travelPlan!.air!.jour!.tranches.length);
+      return pose({ volTenirLAir: RATE, localisationDeNavire: d100, altitudePerdue: pieds })(e);
+    }, (e) => TENIR[e.kind as keyof typeof TENIR]));
+    expect(suiteDe(genres, 3 + epreuve.length)).toEqual(['localisationDeNavire', 'altitudePerdue', ...epreuve, 'volRevueDuVent']);
+    expect(new Set(volees), 'la tranche attend la file').toEqual(new Set([1]));
+    expect(get().vessel?.criticals).toEqual([critique]);
+    expect(altitudes()).toEqual([-pieds]);
+    expect(tranches()[1]).toMatchObject({ km: 0, tempete: 'tenir', minutes: 6 * HEURE });
+  });
+
+  it('une brèche vide 10 Enc de la cale, une seule fois, au journal ; celle d’avant ne se repaie pas (EER 014 l.66)', () => {
+    const selPerdu = (d100: number, criticals: string[]) => {
+      enTempete('contraire');
+      set({ vessel: { ...get().vessel!, criticals, cargo: [{ uid: 'fret', cargoId: 'sel', enc: 25, basePriceGold: 1 }, ...get().vessel!.cargo!] } });
+      joueLeJour({ volTenirLAir: RATE, localisationDeNavire: d100, altitudePerdue: 5 }, TENIR);
+      const pertes = faitsDe(get().journal).flatMap((f) => (f.genre === 'chargement' && f.objet?.id === 'sel' ? [f.valeur] : []));
+      return [pertes, get().vessel!.cargo!.find((l) => l.cargoId === 'sel')?.enc];
+    };
+    expect(selPerdu(40, [])).toEqual([[-10], 15]);
+    expect(selPerdu(65, ['coque-aerien'])).toEqual([[], 25]);
+  });
+
+  it('le moteur touché ralentit dès la tranche suivante (EER 014 l.99)', () => {
+    enTempete('contraire');
+    joueLeJour({ volTenirLAir: RATE, localisationDeNavire: 65, altitudePerdue: 5 }, TENIR);
+    expect(tranches()[2].km / (tranches()[2].minutes / HEURE)).toBeCloseTo(6 * 0.75 * 0.8);
+  });
+
+  it('au quatrième Critique du ballon, l’appareil se pose avant la tranche (EER 014 l.103)', () => {
+    enTempete('cote');
+    set({ vessel: { ...get().vessel!, criticals: Array<string>(3).fill('ballon-aerien') } });
+    const genres = joueLeJour({ volAtterrissage: RATE, volTenirLAir: RATE, localisationDeNavire: 40 }, { ...TENIR, volTempete: 'sePoser' });
+    expect(genres.slice(genres.indexOf('volAtterrissage'))).toEqual(expect.arrayContaining(['volTenirLAir', 'localisationDeNavire', 'volAtterrissage']));
+    expect(suiteDe(genres, 2)).toEqual(['localisationDeNavire', 'volAtterrissage']);
+    expect(get().travelPlan?.air?.altitude).toBe(0);
+    expect(tranches().some((tr) => tr.tempete)).toBe(false);
   });
 });
 
@@ -431,6 +547,69 @@ describe('sans pilote ou sans propulsion', () => {
     expect(positionDuGroupe(get())?.lieu).toBe(B);
     expect(vols.filter((tr) => tr.propulsion).reduce((n, tr) => n + tr.minutes, 0)).toBe(8 * HEURE);
     expect(vols.reduce((n, tr) => n + tr.km, 0)).toBeCloseTo(150);
+  });
+});
+
+describe('le ballon crevé (EER 014 l.103)', () => {
+  const crever = (n: number) => subirLesCritiques(banc, { file: Array.from({ length: n }, () => ({ id: 'ballon' })) }, { altitude: 5 });
+  const altitude = () => get().travelPlan?.air?.altitude;
+  const partiA = (altitudeDeCroisiere: number) => {
+    aQuai({ km: 500 });
+    const livre = livreDe(get().catalogue);
+    banc.recomposer(catalogueDeTest({ ...livre, 'air-navigation.json': { ...livre['air-navigation.json']!, altitudeDeCroisiere } }));
+  };
+
+  it('un Critique : la croisière se borne au plafond abaissé, réparé elle le retrouve', () => {
+    partiA(1800);
+    crever(1);
+    decolle();
+    joueLeJour();
+    expect([altitude(), dernierJour().air?.altitude]).toEqual([1500, 1500]);
+    fixerLesCritiquesDuNavire(get, set, get().vessel!, []);
+    dort();
+    joueLeJour();
+    expect(altitude()).toBe(1800);
+  });
+
+  it('un Critique en vol coûte le dé d’altitude, au journal ; au quatrième, seul l’atterrissage pose (DPG 29 l.21)', () => {
+    aQuai({ km: 500 });
+    decolle();
+    joueLeJour();
+    subirLesCritiques(banc, { file: [{ id: 'ballon' }] }, { altitude: 15 });
+    expect(altitude()).toBe(85);
+    expect(faitsDe(get().journal).flatMap((f) => (f.genre === 'jauge' ? [[f.jauge, f.valeur, f.total]] : []))).toContainEqual(['altitude', -15, 85]);
+    subirLesCritiques(banc, { file: [{ id: 'ballon' }, { id: 'ballon' }, { id: 'ballon' }] }, { altitude: 5 });
+    expect(altitude()).toBe(1);
+  });
+
+  it('quatre Critiques en vol : l’appareil se pose, dit pourquoi, et continue en remorque ; réparé, il redécolle', () => {
+    aQuai({ km: 500 });
+    decolle();
+    joueLeJour();
+    crever(4);
+    dort();
+    expect(jusquA('volAtterrissage').label).toBe('Atterrissage forcé : l’appareil ne tient plus l’air');
+    const suite = joueLeJour();
+    expect([altitude(), suite.includes('volDecollage'), tranches().some((tr) => tr.propulsion), tranches().some((tr) => tr.km > 0)]).toEqual([0, false, false, true]);
+    const refusDits = () => get().journal.filter((e) => e.sorte === 'refus' && e.raison.motif === 'plafondNul').length;
+    expect(refusDits()).toBe(0);
+    dort();
+    expect(joueLeJour()).not.toContain('volDecollage');
+    expect([refusDits(), altitude()]).toEqual([1, 0]);
+    fixerLesCritiquesDuNavire(get, set, get().vessel!, []);
+    dort();
+    expect(joueLeJour()).toContain('volDecollage');
+    expect(altitude()).toBe(100);
+  });
+
+  it('au quai, quatre Critiques refusent le départ, trois non', () => {
+    aQuai();
+    crever(3);
+    expect(refusDeDepart(get(), 'r-ciel', MOYEN)).toBeNull();
+    crever(1);
+    expect(refusDeDepart(get(), 'r-ciel', MOYEN)).toEqual({ motif: 'plafondNul' });
+    fixerLesCritiquesDuNavire(get, set, get().vessel!, get().vessel!.criticals!.slice(1));
+    expect(refusDeDepart(get(), 'r-ciel', MOYEN)).toBeNull();
   });
 });
 

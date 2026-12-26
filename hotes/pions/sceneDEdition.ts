@@ -1,12 +1,12 @@
 /** La scène de l’éditeur et son pointeur, sous les cadres du gabarit. MyEdO/game#6548, #6789 */
 import { surcoucheDeLEdition, terrainDeLEdition, type PionDuPlacement } from '../../src/hote/editeur';
-import { diamondPath, screenToTileF, type Dims } from '../../src/geometry/iso';
+import { diamondPath } from '../../src/geometry/iso';
 import type { DessinsDeLHote } from '../kit/elements';
 import { brancherLePointeur, monterLeZoom, planDeLEditeur } from './surfaceDEdition';
 import { monterLePlanDeScene } from './planDeScene';
 import { bornesDuZoom, ouvertureDuPlateau } from './ecranDeCombat';
 import { pionPose } from './fondDeGroupe';
-import { dessinerLePlateau, placeDuPion, poserALEchelle, type Plateau } from './plateau';
+import { caseSousLePoint, dessinerLePlateau, levee, placeDuPion, poserALEchelle, type Plateau } from './plateau';
 
 type SessionDEdition = Parameters<typeof terrainDeLEdition>[0];
 type Jouer = (jeu: object) => void;
@@ -18,10 +18,6 @@ type Point = { case: { x: number; y: number }; f: { x: number; y: number } };
 const TRAIT = '#efe2bd';
 const CHOISI = '#ffe2a6';
 
-/** La levée en pixels de la case (x, y) à la couche `z` du plateau `p` : sa hauteur à l'écran (`Plateau.centre`
- *  au-dessus de `Plateau.pied`). */
-const levee = (p: Plateau, x: number, y: number, z: number): number => p.pied(x, y, 1)[1] - p.centre(x, y, 1, z)[1];
-
 /** Le losange de la case `c` du plateau `p`, levé à sa hauteur. */
 const losange = (p: Plateau, c: { x: number; y: number; z: number }, attrs: string) =>
   `<path d="${diamondPath(c.x, c.y, { w: p.terrain.w, h: p.terrain.h })}" transform="translate(0,${-levee(p, c.x, c.y, c.z)})" ${attrs}/>`;
@@ -32,26 +28,6 @@ function surcouche(p: Plateau, s: SessionDEdition, pions: readonly PionDuPlaceme
   const cases = pions.filter((x) => x.choisi).flatMap(({ x, y, z, empreinte: n }) =>
     Array.from({ length: n * n }, (_, i) => losange(p, { x: x + (i % n), y: y + Math.floor(i / n), z }, `data-visee fill="${CHOISI}" fill-opacity="${s.geste ? 0.5 : 0.15}" stroke="${CHOISI}" stroke-width="2"`)));
   return bord + cases.join('');
-}
-
-/** Combien de cases, en diagonale, une hauteur du terrain peut écarter un point de l'écran de sa case au plan du sol. */
-const CASES_LEVEES = 12;
-
-/** La case du plateau `p` que montre son point (px, py), à la couche `z` : la plus proche de l'écran dont le losange, levé
- *  à sa hauteur, le tient ; sinon celle du plan du sol. */
-function caseSousLePoint(p: Plateau, px: number, py: number, z: number): { x: number; y: number } {
-  const dims: Dims = { w: p.terrain.w, h: p.terrain.h };
-  const sol = screenToTileF(px, py, dims);
-  const [x0, y0] = [Math.round(sol.x), Math.round(sol.y)];
-  for (let d = 2 * CASES_LEVEES; d >= -2 * CASES_LEVEES; d--) {
-    const [x, y] = [x0 + Math.ceil(d / 2), y0 + Math.floor(d / 2)];
-    for (const [cx, cy] of d % 2 ? [[x, y], [y - y0 + x0, x - x0 + y0]] : [[x, y]]) {
-      if (cx < 0 || cy < 0 || cx >= dims.w || cy >= dims.h) continue;
-      const f = screenToTileF(px, py + levee(p, cx, cy, z), dims);
-      if (Math.round(f.x) === cx && Math.round(f.y) === cy) return { x: cx, y: cy };
-    }
-  }
-  return { x: x0, y: y0 };
 }
 
 /** Le placement des personnages d'une rencontre : le plateau du combat, leurs figurines (`pionPose`), et leur prise au

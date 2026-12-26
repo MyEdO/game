@@ -196,7 +196,7 @@ export function toucherQuiEntre(get: Get, set: SetFn, mover: Combatant, path: re
     const { touches, touchesAuCoeur = [], centre, rayon, lancer, mouvement: { coeur } } = zone.vortex;
     const lanceur = vortexDe(get, zone.id)?.lanceur;
     if (!touches || !lanceur) continue;
-    const disque = (r: number) => ({ tiles: discTiles(centre, r, centre.z, echelleDe(scene)) });
+    const disque = (r: number) => ({ tiles: discTiles(centre, r, centre.z, echelleDe(scene)), altitude: zone.altitude });
     const nuage = disque(rayon), auCentre = coeur && disque(rayonDuCoeur(scene, coeur, lanceur, cat));
     for (const c of corpsDuCouple(battle, mover)) {
       if (isOutOfAction(c, cat)) continue;
@@ -225,8 +225,9 @@ function deplacer(get: Get, set: SetFn, zoneId: string, cap: Dir8 | null, metres
   const surLaCarte = (centres: readonly Pt[]) => clampZoneTiles(centres.flatMap((p) => discTiles(p, rayon, p.z, echelle)), scene?.dimensions);
   const tiles = surLaCarte([centre]).filter((t) => semisDeLaPart(t).some((p) => inMapBounds(scene?.dimensions, p)));
   const { combatants, round } = garanti(battle, zoneId, 'combat du vortex');
-  const presents = combatants.filter((c) => !isOutOfAction(c, cat));
-  const obstacles = scene && mouvement.coeur ? obstaclesNus(scene, cat) : [];
+  const aSonAltitude = (c: Combatant): boolean => (c.altitude ?? 0) === (zone.altitude ?? 0); // LDB 85 l.437
+  const presents = combatants.filter((c) => !isOutOfAction(c, cat) && aSonAltitude(c));
+  const obstacles = scene && mouvement.coeur ? obstaclesNus(scene, cat).filter(aSonAltitude) : [];
   const couverts = balayes(scene, presents, trajet, rayon, cat);
   const coeur = mouvement.coeur && { effets: mouvement.coeur.effets, cibles: auCoeur(scene, [...presents, ...obstacles], trajet, rayonDuCoeur(scene, mouvement.coeur, lanceur, cat), cat) };
   const arrivee: ZoneVortex = { ...zone, tiles, vortex: { ...zone.vortex, centre, deplaceAu: round, touches: couverts.map((c) => c.id), ...(coeur ? { touchesAuCoeur: coeur.cibles.map((c) => c.id) } : {}) } };

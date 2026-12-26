@@ -25,7 +25,7 @@ import { LECTEUR_DU_DISQUE } from '../../source/lieux.mjs'
 // Le NUMÉRO DE CHAPITRE (prédicat, motif, résolution) vient de sa maison PURE, jamais de la couche
 // `scripts/raw` — `guards/lib` n'en dépend pas.
 import { fichierDuChapitre } from '../../../src/data/schemas/source/decoupe.ts'
-import { FOLIO_ATTR } from '../../../src/data/schemas/source/ancre-vide.ts'
+import { FOLIO_ATTR, sansTexte } from '../../../src/data/schemas/source/ancre-vide.ts'
 import { join } from 'node:path'
 import { estObjet } from '../../../src/lib/objet.mjs'
 
@@ -65,12 +65,17 @@ export function folioAnchors(lines) {
   return anchorsAt(lines).map((a) => a.folio)
 }
 
-/** Ancres `data-folio` d'un chapitre AVEC leur ligne (1-based), dans l'ordre. PUR.
+/** Ancres `data-folio` d'un chapitre AVEC la première ligne (1-based) qu'elles gouvernent, dans l'ordre : la leur, ou la
+ *  suivante pour une ancre posée en queue d'un texte. PUR.
  *  @param {string[]} lines @returns {{folio:number,line:number}[]} */
 export function anchorsAt(lines) {
   const out = []
   lines.forEach((l, i) => {
-    for (const m of l.matchAll(FOLIO_ATTR)) out.push({ folio: Number(m[1]), line: i + 1 })
+    for (const m of l.matchAll(FOLIO_ATTR)) {
+      const debut = l.lastIndexOf('<span', m.index)
+      const enQueue = !sansTexte(l.slice(0, debut)) && sansTexte(l.slice(debut))
+      out.push({ folio: Number(m[1]), line: i + (enQueue ? 2 : 1) })
+    }
   })
   return out
 }

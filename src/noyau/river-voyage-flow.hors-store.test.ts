@@ -75,7 +75,7 @@ import { enJours } from '../engine/maladie.testkit';
 import { aucunDe, deFixe, deMin, desEnSuite } from '../engine/dice.testkit';
 import { garanti } from '../lib/garanti';
 import type { Possession } from '../engine/possession';
-import type { MapRoute, MapRouteTrace, WorldMap } from './worldMap';
+import { lieuDuGroupe, type MapRoute, type MapRouteTrace, type WorldMap } from './worldMap';
 import { critiquesDeNavireDe, jetDe } from '../engine/journal.testkit';
 import { texteRedige } from '../hote/journal.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
@@ -1842,7 +1842,10 @@ it.each(['arrivée', 'naufrage', 'halte'] as const)('un minuit fluvial en 5e sou
     gameTime: debut, lastUpkeepDay: 0,
     travelPlan: { ...plan, river: { ...plan.river!, pendingFinish: { etape: 'exposition', jour } } },
   });
-  if (issue === 'naufrage') poserSurLaCoqueDuTrajet(banc, 'naufrage');
+  if (issue === 'naufrage') {
+    poserSurLaCoqueDuTrajet(banc, 'naufrage');
+    set(avecLaPosition(get(), null));
+  }
   continueRiverDayAfterExposure(get, set);
   expect(get().gameTime).toBe(MINUTES_PER_DAY);
   expect(get().travelPlan?.river?.pendingFinish?.etape).toBe('contagion');
@@ -1861,6 +1864,7 @@ it.each(['arrivée', 'naufrage', 'halte'] as const)('un minuit fluvial en 5e sou
     naufrage: [entreeDeJalon({ flux: 'voyage', moment: 'naufrage' })],
     halte: [],
   }[issue]);
+  if (issue === 'naufrage') expect(lieuDuGroupe(get())?.id, 'le groupe gagne à pied le lieu le plus proche').toBe(lieuDeTest('A'));
 });
 
 // MSRC 07 l.38-41, l.72-105 ; #4574 L2

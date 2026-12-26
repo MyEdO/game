@@ -539,17 +539,11 @@ function reglerLeNombre(rond: HTMLButtonElement): void {
 
 /** Le jeu que joue un clic sur `cible` : celui de l'élément pressé, une case du plateau en SVG comprise, ou l'appel du
  *  formulaire dont la plaque est pressée ; `null` sur un élément fermé ou qui ne se joue pas. La valeur pressée d'une
- *  saisie à choix devient la valeur tenue, le rond d'une saisie de nombre la règle (`reglerLeNombre`), et joue le formulaire qui se joue dès qu'il est écrit.
- *  Un bouton qui fait perdre quelque chose (`data-confirme`, ce qu'il perd) le dit d'abord à sa bulle, un second clic le joue. */
+ *  saisie à choix devient la valeur tenue, le rond d'une saisie de nombre la règle (`reglerLeNombre`), et joue le formulaire qui se joue dès qu'il est écrit. */
 export function jeuDuClic(cible: EventTarget | null): Jeu | null {
   if (!(cible instanceof Element)) return null;
   const presse = cible.closest<HTMLButtonElement>('button');
   if (presse?.disabled) return null;
-  if (presse?.dataset.confirme && presse.dataset.bulle !== presse.dataset.confirme) {
-    presse.dataset.bulle = presse.dataset.confirme;
-    presse.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
-    return null;
-  }
   if (presse?.dataset.a === 'valeur') {
     presse.parentElement!.querySelectorAll('button').forEach((b) => {
       b.setAttribute('aria-pressed', String(b === presse));
@@ -591,8 +585,16 @@ export function cliquerAuClavier(racine: HTMLElement): void {
 const PAUSE_DE_LA_FRAPPE = 300;
 
 /** Branche sur `racine` les clics, au clavier compris (`cliquerAuClavier`), et les réglages de ses éléments, chaque jeu
- *  remis à `jouer`. */
+ *  remis à `jouer`. Un bouton qui fait perdre quelque chose (`data-confirme`, ce qu'il perd) le dit d'abord
+ *  à sa bulle, un second clic le joue, quel que soit celui des gestes de `racine` qu'il porte. */
 export function brancherLesElements(racine: HTMLElement, jouer: (jeu: Jeu) => void): void {
+  racine.addEventListener('click', (ev) => {
+    const presse = ev.target instanceof Element && ev.target.closest<HTMLButtonElement>('button[data-confirme]:enabled');
+    if (!presse || presse.dataset.bulle === presse.dataset.confirme) return;
+    ev.stopImmediatePropagation();
+    presse.dataset.bulle = presse.dataset.confirme;
+    presse.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
+  }, true);
   racine.addEventListener('click', (ev) => {
     if (tournerLaPage(ev.target)) return;
     const jeu = jeuDuClic(ev.target);

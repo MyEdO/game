@@ -6,7 +6,7 @@ import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue
 import { leDieuReprouveLePort } from '../../engine/magic';
 import type { Possession } from '../../engine/possession';
 import { weaponHasCap } from '../../engine/structures';
-import { warMachineCrewPenalty } from '../../engine/warMachineCrew';
+import { equipeDeLaPiece, warMachineCrewPenalty } from '../../engine/warMachineCrew';
 import type { Combatant } from '../../engine/types';
 import { DIR8_DELTA, type Dir8 } from '../../geometry/dir8';
 import { garanti } from '../../lib/garanti';
@@ -14,7 +14,7 @@ import { premiereCaseEnAnneaux, tientDebout } from './combatGeometry';
 import { footprintTiles } from './footprint';
 import { tileKey, type Pt } from './path';
 import type { Scene } from './scene';
-import { crewFormationSlots, equipeDeLaPiece } from './shipPostes';
+import { crewFormationSlots } from './shipPostes';
 
 export type MachineDeSiege = Extract<Possession, { nature: 'engin' }>;
 

@@ -82,6 +82,7 @@ import {
   fabricationSchema,
   modDOuvrageSchema,
 } from '../grammaire/fabrication';
+import { extinctionSchema } from '../grammaire/localisation';
 import { outillageSchema } from '../grammaire/outillage';
 import { DECLARABLE_PAR_UN_PORTEUR, INSTANCIABLE_PAR_ID, RACINE_D_APPARENCE } from '../grammaire/sousListes';
 
@@ -418,6 +419,8 @@ const doc = document(
     /** DPG 26 l.43 */
     modsDOuvrage: z.array(modDOuvrageSchema).optional(),
     fabrication: fabricationSchema.optional(),
+    /** EER 014 l.79 */
+    extinction: extinctionSchema.optional(),
   },
   {
     ...metaDesChamps(profilDArmeDeCatalogueSchema, { exigees: true }),
@@ -543,6 +546,7 @@ const doc = document(
     refraction: { label: 'Prisme de pouvoir', hint: 'Ses usages, une fois posé au lieu : chacun un Test étendu' },
     ecriture: { label: 'Écriture en cours de partie', hint: 'Le Test étendu qui prépare l’objet ; lancer ensuite son Sort l’y inscrit' },
     outillage: { label: 'Outillage', hint: 'Les outils ou l’atelier qu’exige la fabrication d’un ouvrage, et les Métiers qu’ils servent' },
+    extinction: { label: 'Éteint un feu de coque', hint: 'Le Test qui l’emploie à bord, ce qu’il ôte à l’intensité et ses usages, comptés sur réussite' },
     modsDOuvrage: { label: 'Modificateurs des ouvrages', hint: 'Ce que l’objet, au sac de l’artisan ou posé dans la scène, ajoute aux Tests étendus de ses ouvrages ; le meilleur seul compte' },
     fabrication: { label: 'Fabrication', hint: 'Ce que l’objet demande à qui le fait : composant essentiel, Métiers, DR, objet ordinaire' },
     remplace: {
