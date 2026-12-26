@@ -100,7 +100,7 @@ describe('la fiche', () => {
         .flatMap((e) => (e.type === 'puce' && /^foi\/(semaine|due)/.test(e.id) ? [[e.libelle, e.valeur]] : []));
     };
     const dues = [['Béni', 'jusqu’à la prochaine Pénitence achevée'], ['Invocation', 'jusqu’à 2 Pénitences achevées']];
-    expect(dits(1)).toEqual([['Pénitence de la semaine', 'Faite, la prochaine comptera dès le 8 Nachhexen 2512 CI'], ...dues]);
+    expect(dits(1)).toEqual([['Pénitence de la semaine', 'Suivante dès le 8 Nachhexen 2512 CI'], ...dues]);
     expect(dits(30 * MINUTES_PER_DAY)).toEqual(dues);
   });
 

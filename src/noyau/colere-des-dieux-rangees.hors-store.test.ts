@@ -1,6 +1,7 @@
 /** Les rangées de la Colère qui se jouent après le tirage : les démons et le Serviteur
  *  qui répondent, le Trait psychologique au choix, le jugement dernier. LDB 40 l.59, l.71, l.76, l.83, l.87, l.89 ;
  *  MyEdO/game#7680 */
+import { issueDeMarge } from '../engine/issueDeTest';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { capterLesEntrees, catalogueDuBanc, ENTREES_DU_BANC, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { avecLaPosition, membreParId } from './compagnies';
@@ -73,7 +74,7 @@ const vif = (id = 'h') => [...(g().battle?.combatants ?? []), ...g().party].find
 /** Le Test de Prière de `id`, réussi au dé 41 sous `peche` Points, qui ouvre la Colère. */
 function tirerSousPeche(peche: number, id = 'h'): void {
   vif(id).sinPoints = peche;
-  jouerLIssueDuTest(g, vif(id), { reussi: true, sl: 0, de: 41, jet: { porteur: id, teste: { skill: { id: 'priere' } } }, set: banc.setState });
+  jouerLIssueDuTest(g, vif(id), { issue: issueDeMarge(0), de: 41, jet: { porteur: id, teste: { skill: { id: 'priere' } } }, set: banc.setState });
 }
 /** La Colère à `total` au-delà du dé, par le Péché. */
 function subirSousPeche(total: number, peche: number, id = 'h'): void {

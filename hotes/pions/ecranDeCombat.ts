@@ -1611,6 +1611,7 @@ function cliquer(ev: MouseEvent) {
     if (k) barre.onglet = `onglet/${k}`;
     barre.liste = k || barre.liste === id ? null : id!;
     barre.garnie = null;
+    r.vivant!.refus = null;
     return montrerLaListe();
   }
   const rang = cible.closest<HTMLElement>('.main [data-a="garnir"]')?.dataset.id;

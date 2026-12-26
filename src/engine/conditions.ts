@@ -7,7 +7,10 @@ import {
   perdreLElan,
   regleDElanJoue,
 } from './elan';
-import { degatsDeLEtatIgnores, traitCapability } from './traits/dispatch';
+import {
+  degatsDeLEtatIgnores,
+  traitCapability,
+} from './traits/dispatch';
 import { etatEcarteParLArmure } from './typesDeDegats';
 import { suffocationTick } from './suffocation';
 import { plaiesOuvertesActives } from './plaiesOuvertes';
@@ -955,15 +958,20 @@ export const etatReserveALaMagie = (c: Combatant, id: string, cat: Catalogue): b
 export const suiteDUnMalMagique = (c: Combatant, entite: EffectSource | undefined, cat: Catalogue): boolean =>
   entite?.kind === 'maladie' || entite?.kind === 'symptome' || (entite?.kind === 'etat' && etatReserveALaMagie(c, entite.id, cat));
 
-/** `c` est-il immunisé à l'État `id` : une op `conditionWard` de ses passifs (`passiveMods`), d'un de ses Traits, inhérent
- *  compris (`passiveMods` ne lit que ceux appliqués en direct), ou d'un objet qu'il possède, porté ou non, ou une armure complète qui résiste à son Type (`etatEcarteParLArmure`). HEPG 09 l.80 ; EERC 008 l.41 ; ZI 13 l.573, l.687 ; AA 06 l.519 */
-export function immuniseALEtat(c: Combatant, id: string, cat: Catalogue): boolean {
-  return etatEcarteParLArmure(c, id, undefined, cat) || [
+/** Les ops passives de `c` : ses passifs (`passiveMods`), ses Traits, inhérents compris (`passiveMods` ne lit que ceux
+ *  appliqués en direct), et les objets qu'il possède, portés ou non. EERC 008 l.41 */
+export function opsPassivesDe(c: Combatant, cat: Catalogue): OpPassive[] {
+  return [
     ...passiveMods(c, cat).map((m) => m.op),
     ...(c.traits ?? []).flatMap((tr) => entreeDe('traits', tr.id, cat)?.passive ?? []),
     ...(c.items ?? []).flatMap((it) => it.passive ?? []),
-  ]
-    .some((op) => op.op === 'conditionWard' && op.etats.some((e) => e === id));
+  ];
+}
+
+/** `c` est-il immunisé à l'État `id` : une op `conditionWard` de ses ops passives (`opsPassivesDe`), ou une armure complète qui résiste
+ *  à son Type (`etatEcarteParLArmure`). HEPG 09 l.80 ; EERC 008 l.41 ; ZI 13 l.573, l.687 ; AA 06 l.519 */
+export function immuniseALEtat(c: Combatant, id: string, cat: Catalogue): boolean {
+  return etatEcarteParLArmure(c, id, undefined, cat) || opsPassivesDe(c, cat).some((op) => op.op === 'conditionWard' && op.etats.some((e) => e === id));
 }
 
 /** La pose de `n` pions de `id` sur `c` : son fait, l'élan que la pose fait perdre, puis ses suites, à la `source` de
@@ -2235,13 +2243,15 @@ export function horsDeCombatParMortSubite(c: Combatant, cat: Catalogue = catalog
 }
 
 /** Terrassé : mort, ou Inconscient, ou figurant sorti par la Mort Subite, ou COQUE coulée, ou objet noté BE et B brisé à 0
- *  Blessure (EDO 11 l.89-95), ou objet INERTE détruit, que nulle Blessure n'abat. Un héros à 0 PB reste actif (À Terre) — pas
+ *  Blessure (EDO 11 l.89-95), ou objet INERTE détruit, que nulle Blessure n'abat, ou
+ *  créature dont un Trait porte `horsDeCombatAZero` à 0 Blessure (LDB 85 l.98 ; CRB 115 l.88, l.362). Un héros à 0 PB reste actif (À Terre) — pas
  *  terrassé (LDB 18 l.15). Une Structure ou une coque à 0 reste en jeu (AA 10 l.114, MDG 13 l.656, MSRC 07 l.74). */
 export function estTerrasse(c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
   if (c.dead || c.inert) return c.dead === true;
   if (isVehicle(c)) return ETATS_HORS_DE_COMBAT.vehicule.some((id) => porteEtat(c, id)); // MDG 13 l.674 ; EER 014 l.109
   if (isObjet(c)) return c.wounds.current <= 0;
-  return porteEtat(c, ETATS_HORS_DE_COMBAT.personne) || horsDeCombatParMortSubite(c, cat);
+  return porteEtat(c, ETATS_HORS_DE_COMBAT.personne) || horsDeCombatParMortSubite(c, cat)
+    || (c.wounds?.current <= 0 && traitCapability(c.traits, 'horsDeCombatAZero', cat)); // LDB 85 l.98 ; CRB 115 l.88, l.362
 }
 
 /** Hors de combat : sorti de la rencontre, sa mort en suspens, ou terrassé. LDB 17 l.29 */

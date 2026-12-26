@@ -318,8 +318,9 @@ export function castInfo(spell: SpellLike): CastInfo {
 /** Le Test de lancement de `spell` par `caster` : ce qu'il teste et, pour un Sort, son contexte et son Domaine
  *  (`domaineDuLancement`), hors Prière et rune. SOURCE UNIQUE du jet, de ses relectures, de son estimation et de sa fenêtre. LDB 46 l.22-24 ;
  *  LDB 40 l.13 ; HEPG 16 l.42 */
-export function testDuLancement(caster: Combatant, spell: SpellLike, cat: Catalogue): Pick<JetDeTest, 'contexte' | 'domaine'> & { teste: { skill: CastInfo['skill'] }; composeSonDR: true } {
-  const teste = { skill: castInfo(spell).skill };
+export function testDuLancement(caster: Combatant, spell: SpellLike, cat: Catalogue): Pick<JetDeTest, 'contexte' | 'domaine'> & { teste: { skill: CastInfo['skill']; characteristic: CharKey }; composeSonDR: true } {
+  const info = castInfo(spell);
+  const teste = { skill: info.skill, characteristic: castingCharKey(caster, info, cat) };
   if (castInfoIsPrayer(spell) || estUneRune(spell)) return { teste, composeSonDR: true };
   const domaine = domaineDuLancement(caster, spell, cat);
   return { teste, contexte: 'incantation', composeSonDR: true, ...(domaine ? { domaine } : {}) };

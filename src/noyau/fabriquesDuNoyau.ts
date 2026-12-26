@@ -329,6 +329,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'abri'
   | 'absence'
   | 'absent'
+  | 'absente'
   | 'absents'
   | 'absorption'
   | 'accepter'

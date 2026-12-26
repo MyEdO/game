@@ -806,7 +806,9 @@ describe('recupererEpingles', () => {
     });
     it('garde pour vérifié un fichier altéré à la même taille et à la même date : le marqueur retiré, il est revérifié', async () => {
       const { textures, cache, herbe } = await verifieUneFois();
-      const date = statSync(herbe).mtimeMs / 1000;
+      const date = 1_700_000_000; // en secondes entières : Node 22 arrondit une date fractionnaire réécrite
+      utimesSync(herbe, date, date);
+      await lignes(textures, cache);
       alterer(herbe, new Uint8Array(COULEUR.length).fill(0x21), date);
       await lignes(textures, cache);
       expect(readFileSync(herbe)).not.toEqual(Buffer.from(COULEUR));

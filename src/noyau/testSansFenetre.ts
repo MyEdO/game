@@ -57,7 +57,7 @@ export function rollSansPilote(
   const peche = actor.sinPoints ?? 0; // LDB 40 l.36, l.46
   const jet = rollTest(porte, value, difficulty, rng, sur.modifier, undefined, catalogueDu(get()), [], sur.dr);
   const entrees = denouer(jet);
-  return [...entrees, ...jouerLIssueDuTest(get, actor, { reussi: jet.success, sl: jet.sl, de: jet.roll, jet: porte, peche, set: sur.set, enLigne: true, tue: sur.tue })];
+  return [...entrees, ...jouerLIssueDuTest(get, actor, { issue: issueDeTest(jet, { gagne: jet.success, net: jet.sl }, catalogueDu(get())), de: jet.roll, jet: porte, peche, set: sur.set, enLigne: true, tue: sur.tue })];
 }
 
 /** La réaction de `defenseur` contre le jet figé `aT` : `denouer` joue ce que l'opposition décide, puis
@@ -72,7 +72,7 @@ export function reagirSansFenetre(
   const opposition = resolveOpposed(aT, jet);
   const entrees = denouer(jet, opposition);
   if (opposition.winner === 'egalite') return entrees;
-  return [...entrees, ...jouerLIssueDuTest(get, defenseur.id, { reussi: opposition.winner === 'defenseur', sl: jet.sl, de: jet.roll, jet: porte, set })];
+  return [...entrees, ...jouerLIssueDuTest(get, defenseur.id, { issue: issueDeTest(jet, { gagne: opposition.winner === 'defenseur', net: jet.sl }, cat), de: jet.roll, jet: porte, set })];
 }
 
 /** Ce que jette le combattant `id`, que nul siège ne tient : un porteur surfacé jette dans sa fenêtre (`refusePorte`). */

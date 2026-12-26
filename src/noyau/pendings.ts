@@ -819,7 +819,7 @@ export type CoupDeTouche =
 
 /** La touche que sa cible encaisse sans qu'un jet lui soit propre, calculée contre ELLE : le marin d'un Critique de coque
  *  à l'Équipage, la cible secondaire d'une aire, celle d'un Oups, d'un `weaponHit`, d'une Empoignade ; `attackerId` nul
- *  sans auteur. `source` : l'entité que le journal nomme. `onHit` : le jet et la marge que lisent les effets de touche de
+ *  sans auteur. `source` : l'entité que le journal nomme. `onHit` : le jet et l'issue que lisent les effets de touche de
  *  son arme, dus à son application. Donnée SÉRIALISABLE, que sa reprise ré-entre. `critiqueSansTouche` : le seul Critique qu'elle
  *  inflige, celui d'un échange perdu ; `avantLeCoup` : l'instantané de sa cible avant l'échange, par sa clé dans
  *  `critiquesSuspendus` ; sans elle, il se prend à l'application. MDG 13 l.584 ; LDB 85 l.360-361 ; LDB 62 l.254 ;
@@ -828,7 +828,7 @@ export type ToucheSansJet = CoupDeTouche & {
   attackerId: string | null;
   targetId: string;
   source?: SourceDuFait;
-  onHit?: { jet: JetPourToucher; margin?: number };
+  onHit?: { jet: JetPourToucher; issue?: IssueDeTest };
   critiqueSansTouche?: CritiqueSansTouche;
   avantLeCoup?: string;
 };
@@ -1170,8 +1170,8 @@ export interface SortSurLaCible {
   sl: number;
   /** Les DR du Test au-delà du NI. TOS 28 l.5 ; CCF 14 l.29 */
   margeSurLeNi: number;
-  /** Marge de DR de l'opposition perdue par la cible (`opposedOutcome`). */
-  marge?: number;
+  /** Issue de l'opposition perdue par la cible (`opposedOutcome`). */
+  issue?: IssueDeTest;
   duree: Pick<OpsCtx, 'defaultDurationRounds' | 'defaultUntilTime'>;
   overcastDurationSteps: number;
   /** Versés au Projectile que le Flow du Sort émet (`OpsCtx.overcastDamageSteps`). VDM 02 l.198 */
@@ -1208,14 +1208,16 @@ export interface LancerDuSort extends Pick<SortSurLaCible, 'casterId' | 'spell' 
 export interface EtapeDeVortex { zoneId: string; cap?: Dir8 }
 
 /** LA TOUCHE d'une manœuvre sur UNE cible qui a perdu l'opposition (ou n'en avait pas), en DONNÉE : son Indice déjà lu
- *  contre la cible, sa marge, le Sort qu'elle délivre, et la sauvegarde, le Destin et l'absorption de la cible déjà décidés à
+ *  contre la cible, l'issue de chaque camp, le Sort qu'elle délivre, et la sauvegarde, le Destin et l'absorption de la cible déjà décidés à
  *  leur fenêtre. LDB 85 l.98 ; LDB 47 l.509 ; CRB 025 l.25 ; #6166 */
 export interface ToucheDeManoeuvre {
   attackerId: string;
   targetId: string;
   def: ManoeuvreComposee;
   indice: number;
-  margin?: number;
+  /** L'issue du jet de l'attaquant et celle du jet de la cible, chacune lue par les effets de son camp ; absentes sans
+   *  opposition. */
+  issues?: { attaquant: IssueDeTest; cible: IssueDeTest };
   /** Le Sort que la manœuvre délivre, au DR que la cible subit (`drDuSortContre`). LDB 47 l.509 */
   sort?: IncantationDuProjectile['sort'] & Required<Pick<OpsCtx, 'drDIncantation'>>;
   /** La sauvegarde de la cible déjà tombée, jumelle d'`AttackResult.sauvegarde`. LDB 85 l.98 */
@@ -1621,10 +1623,10 @@ export interface PendingCast {
   gardes?: Readonly<Record<string, boolean>>;
   /** Les contacts déjà tranchés du Sort, par cible (`noyau/contactDuSort.ts`). LDB 46 l.105 ; CRB 070 l.35-37 */
   contacts?: Readonly<Record<string, ContactDuSort>>;
-  /** OPPOSITION de la cible RÉSOLUE (issue figée du flux `castOpposition`) : par cible, indique si
-   *  le Sort a été RÉSISTÉ et la MARGE de DR (écart) pour les échelles `perSL`. Lu par `applyCast`
-   *  qui saute les ops d'une cible résistante et passe la marge en `ctx.issue`. */
-  opposedOutcome?: Record<string, { resisted: boolean; margin: number }>;
+  /** OPPOSITION de la cible RÉSOLUE (issue figée du flux `castOpposition`) : par cible, son issue
+   *  (`issueDeLaCible`), réussie quand elle a RÉSISTÉ au Sort. Lu par `applyCast`, qui saute les ops d'une cible
+   *  résistante et passe l'issue des autres en `ctx.issue`. */
+  opposedOutcome?: Record<string, IssueDeTest>;
   /** La Localisation que le lanceur choisit sur chaque cible (`SpellData.localisationAuChoix`). CRB 071 l.65 */
   localisations?: Record<string, HitLocation>;
   /** L'objet que le lanceur vise sur chaque cible (`SpellData.cibleObjet`), par sa clé (`ObjetVise.uid`). CRB 071 l.444 */
@@ -1906,15 +1908,15 @@ export interface ManeuverDefenseFreeze {
   /** L'Incantation du Projectile magique que la manœuvre délivre (Sort Souffle). LDB 47 l.509 ; LDB 51 l.17 */
   projectile?: IncantationDuProjectile;
 }
-/** La touche d'une arme en jet, figée pour ceux qu'elle prend : l'arme effective, son jet pour toucher, la Localisation, le
- *  DR du tir et la qualité au nom de laquelle elle blesse. EW 19 l.66 */
+/** La touche d'une arme en jet, figée pour ceux qu'elle prend : l'arme effective, son jet pour toucher, la Localisation,
+ *  l'issue du tir et la qualité au nom de laquelle elle blesse. EW 19 l.66 */
 export interface ToucheDuJet {
   attaquantId: string;
   arme: Weapon;
   jet: JetPourToucher;
   location: HitLocation;
   qualite: string;
-  margin?: number;
+  issue: IssueDeTest;
 }
 /** Le Souffle d'un Sort dont l'étape `souffleDeSort` jette le Test : la cible au centre de sa zone, la manœuvre et l'Indice
  *  qu'il délivre (comme `ManeuverDefenseFreeze`), l'Incantation qui le porte. LDB 47 l.509 ; LDB 51 l.17 ; LDB 85 l.318 */
@@ -2008,7 +2010,7 @@ export type Cloture =
   | { verbe: 'marquerActionJouee'; entityId: string; actionId: string }
   /** L'issue d'un Test du héros (`jouerLIssueDuTest`) — elle APPLIQUE des ops, elle attend le dé. `peche` et `statuQuo` :
    *  `IssueDuTest`. MSRC 16 l.152 ; LDB 17 l.81 ; LDB 40 l.36 */
-  | { verbe: 'issueDuTest'; actorId: string; reussi: boolean; sl: number; de: number | null; jet: JetDeTest; tue?: boolean; peche?: number; statuQuo?: true }
+  | { verbe: 'issueDuTest'; actorId: string; issue: IssueDeTest; de: number | null; jet: JetDeTest; tue?: boolean; peche?: number; statuQuo?: true }
   /** Seam `onIssueChoisie` d'un Test dont `actorId` a décidé l'issue par l'usage de l'entité `de`. HEPG 17 l.21 */
   | { verbe: 'issueChoisie'; actorId: string; de: import('../engine/issueDeSeance').SourceDUsage }
   /** Effets PROGRAMMÉS dus au même pas d'horloge et pas encore joués (`fireScheduledEffects`). */
@@ -2272,9 +2274,9 @@ export type ChuteDispersee =
   | { genre: 'errance'; marcheurId: string }
   | { genre: 'explosion' } & SouffleAuPoint;
 
-/** Le souffle de la pièce `arme` sur une case : ses Dégâts, le jet qui la porte, le lieu touché, la distance de son tir en
+/** Le souffle de la pièce `arme` sur une case : ses Dégâts, le jet qui la porte et son issue, le lieu touché, la distance de son tir en
  *  cases ; `rebond`, il est le second. LDB 62 l.254 ; DPG 27 l.117 */
-export interface SouffleAuPoint { passe: LaissezPasser; attaquantId: string; distanceTiles: number; arme: Weapon; degats: number; jet: JetPourToucher; lieu: HitLocation; rebond?: true }
+export interface SouffleAuPoint { passe: LaissezPasser; attaquantId: string; distanceTiles: number; arme: Weapon; degats: number; jet: JetPourToucher; issue: IssueDeTest; lieu: HitLocation; rebond?: true }
 
 /** La Dispersion en attente de ses dés : le lanceur et la cible, les dés de distance et leur unité, le plafond de la
  *  distance en mètres, la direction déjà tombée ou choisie, la distance choisie en `unite`, et ce qui tombe à l'arrivée.

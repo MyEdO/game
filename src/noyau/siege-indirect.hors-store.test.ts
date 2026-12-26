@@ -1,3 +1,5 @@
+import * as declencheurs from './triggeredEffects';
+import { issueDeMarge } from '../engine/issueDeTest';
 import { elanFixe } from '../engine/elan.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, beforeEach, expect, vi } from 'vitest';
@@ -88,7 +90,7 @@ describe('(a) Viser une CASE VIDE entourée — toutes les cibles du rayon subis
     const set = ((p: never) => banc.setState(p)) as never;
 
     const w1 = e1.wounds.current, w2 = e2.wounds.current, w3 = e3.wounds.current, wf = far.wounds.current;
-    const hit: AreaHit = { passe: PASSE, attacker: chef, weapon: w, damage: 12, jet: { roll: 31, critical: false }, location: 'corps', distanceTiles: 10, center };
+    const hit: AreaHit = { passe: PASSE, attacker: chef, weapon: w, damage: 12, jet: { roll: 31, critical: false }, issue: issueDeMarge(0), location: 'corps', distanceTiles: 10, center };
     const { lines } = resolveWeaponArea(get, set, hit, areaTargets(null, combatants, 2));
     expect(lines.length).toBeGreaterThan(0);
     expect(e1.wounds.current).toBeLessThan(w1);
@@ -111,7 +113,7 @@ describe('(b) Viser une case déserte — aucune victime, pas de crash', () => {
     const set = ((p: never) => banc.setState(p)) as never;
 
     const wf = far.wounds.current;
-    const hit: AreaHit = { passe: PASSE, attacker: chef, weapon: w, damage: 12, jet: { roll: 31, critical: false }, location: 'corps', distanceTiles: 30, center: { x: 30, y: 30 } };
+    const hit: AreaHit = { passe: PASSE, attacker: chef, weapon: w, damage: 12, jet: { roll: 31, critical: false }, issue: issueDeMarge(0), location: 'corps', distanceTiles: 30, center: { x: 30, y: 30 } };
     expect(() => resolveWeaponArea(get, set, hit, areaTargets(null, combatants, 2))).not.toThrow();
     expect(far.wounds.current).toBe(wf); // hors rayon → intact
   });
@@ -134,7 +136,7 @@ describe('(c) Non-régression tir direct — centre absent ⇒ aire centrée sur
     const set = ((p: never) => banc.setState(p)) as never;
 
     const wa = a.wounds.current, wb = b.wounds.current, wf = far.wounds.current;
-    const hit: AreaHit = { passe: PASSE, attacker: chef, primaryTarget: cible, weapon: w, damage: 12, jet: { roll: 31, critical: false }, location: 'corps', distanceTiles: 10 };
+    const hit: AreaHit = { passe: PASSE, attacker: chef, primaryTarget: cible, weapon: w, damage: 12, jet: { roll: 31, critical: false }, issue: issueDeMarge(0), location: 'corps', distanceTiles: 10 };
     const { lines } = resolveWeaponArea(get, set, hit, areaTargets(null, combatants, 2));
     expect(lines.length).toBeGreaterThan(0);
     expect(a.wounds.current).toBeLessThan(wa);
@@ -213,7 +215,12 @@ describe('(e) Routage live — placeur de case + pilonnage via la modale de tir 
     // 3) RÉSOLUTION : le jet de tir (normal) puis l'Appliquer DÉTONENT sur la case → rayon blessé, hors rayon indemne.
     const w1 = e1.wounds.current, w2 = e2.wounds.current, wf = far.wounds.current;
     banc.getState().jetLancer('attaque');
+    const { netSL } = banc.getState().pendingAttack!.result!;
+    expect(netSL, 'prémisse : un DR à transmettre').toBeGreaterThan(0);
+    const espion = vi.spyOn(declencheurs, 'fireTriggers');
     banc.getState().jetValider('attaque');
+    expect(new Set(espion.mock.calls.filter(([, , trigger]) => trigger === 'onHit').map(([, , , ctx]) => ctx.issue?.sl)), 'les effets de l’arme lisent le DR du tir').toEqual(new Set([netSL]));
+    espion.mockRestore();
     expect(e1.wounds.current).toBeLessThan(w1);
     expect(e2.wounds.current).toBeLessThan(w2);
     expect(far.wounds.current).toBe(wf);

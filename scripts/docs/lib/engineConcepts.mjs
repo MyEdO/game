@@ -127,6 +127,7 @@ export const FILE_CONCEPTS = new Map([
   ['src/engine/abattus.ts', 'Abattus d’un combat : qui le camp du groupe a tué ou laissé à terre'],
   ['src/engine/harvest.ts', 'Récolte (ingrédients)'],
   ['src/engine/healing.ts', 'Soin, guérison'],
+  ['src/engine/immunites.ts', 'Immunités à une classe de coups, aux Blessures critiques'],
   ['src/engine/inanimate.ts', 'Entités inanimées (véhicules, structures)'],
   ['src/engine/integrite.ts', 'Intégrité d’un lieu : palier, table des risques, dégradation'],
   ['src/engine/items.ts', 'Objets, possessions'],

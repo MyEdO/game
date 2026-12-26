@@ -412,6 +412,11 @@ export const TABLES = {
           // LDB 47 l.311 : le porteur qui a son pilote tranche à la cascade de fin de Round (`collectHeroRoundEndUpkeep`).
           if (!aSonPilote(get, c)) prolongerSansPilote(get, set, c, pendingPlusExtensions(c)).forEach((l) => sink(l, c));
         }
+        // Après les fins d'effet et les effets de ce Round, avant ceux du Round qui s'ouvre (`fire-round-start-triggers`).
+        for (const c of get().battle?.combatants ?? []) {
+          if (c.loseNextAction?.ceRound) c.loseNextAction = c.loseNextAction.ceRound === 'aussi' ? { ...c.loseNextAction, ceRound: undefined } : undefined;
+          if (c.loseNextMovement?.ceRound) c.loseNextMovement = c.loseNextMovement.ceRound === 'aussi' ? { ...c.loseNextMovement, ceRound: undefined } : undefined;
+        }
       },
     },
     {

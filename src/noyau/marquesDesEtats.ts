@@ -13,9 +13,10 @@ import { afflictionsDe, isPsychAfflictionActive } from '../engine/psychology';
 import type { CATEGORY_BY_SOURCE_KIND, Combatant, EffectSource } from '../engine/types';
 import { renduDuSort } from './effetsDeLAppel';
 import type { BattleState, ShootingStance } from './etat';
+import { aAgiCeRound } from './monde/combatants';
 import type { ModeDeTouche } from '../data/schemas/grammaire/valeurs';
 
-/** Ce qu'une cause fait perdre au prochain tour de son porteur : son tour entier, son Action ou son Mouvement. */
+/** Ce qu'une cause fait perdre au tour de son porteur, ce Round ou au prochain : son tour entier, son Action ou son Mouvement. */
 export type PerteDuTour = 'tour' | 'action' | 'mouvement';
 
 /**
@@ -80,11 +81,13 @@ export function marqueDeLEntite(id: EffectSource, cat: Catalogue = catalogueDuPr
   };
 }
 
-/** Les pertes du prochain tour de `c`, une par cause : son tour entier quand une même cause lui ôte Action et
- *  Mouvement. */
-function pertesDuTour(c: Combatant): { cause: EffectSource; perte: PerteDuTour }[] {
-  const action = c.loseNextAction && { kind: c.loseNextAction.kind, id: c.loseNextAction.id };
-  const mouvement = c.loseNextMovement;
+/** Les pertes du tour de `c`, une par cause : son tour entier quand une même cause lui ôte Action et Mouvement. Celle de
+ *  ce Round seul ne coûte rien à qui a déjà eu son tour (`aAgiCeRound`). */
+function pertesDuTour(c: Combatant, battle: Parameters<typeof marquesDuCombattant>[1]): { cause: EffectSource; perte: PerteDuTour }[] {
+  const passe = battle?.order !== undefined && battle.turn !== undefined && aAgiCeRound({ order: battle.order, turn: battle.turn }, c.id);
+  const causeDue = (due: Combatant['loseNextMovement']): EffectSource | undefined => (due && !(passe && due.ceRound === 'seule') ? { kind: due.kind, id: due.id } : undefined);
+  const action = causeDue(c.loseNextAction);
+  const mouvement = causeDue(c.loseNextMovement);
   if (action && mouvement && action.kind === mouvement.kind && action.id === mouvement.id) return [{ cause: action, perte: 'tour' }];
   return [...(action ? [{ cause: action, perte: 'action' as const }] : []), ...(mouvement ? [{ cause: mouvement, perte: 'mouvement' as const }] : [])];
 }
@@ -107,7 +110,7 @@ export const cleDeLaMarque = (m: MarqueDEtat): string => `${m.id.kind}:${m.id.id
  *  États, ses Psychologies actives, ses effets actifs nommés par le symptôme qu'ils octroient ou par leur source, ses postures et concentrations, le vol d'une
  *  coque (`altitude`), puis les pertes de son prochain tour ; mort, aucune. `porteur` rend un combattant par son id : le lanceur du sort qui teint
  *  la marque. */
-export function marquesDuCombattant(c: Combatant, battle: Pick<BattleState, 'stances'> | null | undefined, porteur: (id: string) => Combatant | undefined, cat: Catalogue = catalogueDuProcessus()): MarqueDEtat[] {
+export function marquesDuCombattant(c: Combatant, battle: Pick<BattleState, 'stances'> & Partial<Pick<BattleState, 'order' | 'turn'>> | null | undefined, porteur: (id: string) => Combatant | undefined, cat: Catalogue = catalogueDuProcessus()): MarqueDEtat[] {
   if (c.dead) return [];
   const marques = [
     ...c.conditions.map((e) => marqueDeLEntite({ kind: 'etat', id: e.id }, cat, { valeur: e.value })),
@@ -123,7 +126,7 @@ export function marquesDuCombattant(c: Combatant, battle: Pick<BattleState, 'sta
     ...(c.focus ? [marqueDeLEntite(actionJouee(cat, 'focaliserLeSort'), cat, { sort: c.focus.spell, lanceur: c })] : []),
     ...(c.dispel ? [marqueDeLEntite(actionJouee(cat, 'dissiperLeSort'), cat, { sort: c.dispel.spellId, lanceur: porteur(c.dispel.spellCasterId) })] : []),
     ...(isVehicle(c) && c.altitude ? [marqueDeLEntite({ kind: 'trait', id: 'vol' }, cat)] : []), // LDB 85 l.437
-    ...pertesDuTour(c).map(({ cause, perte }) => marqueDeLEntite(cause, cat, { perte })),
+    ...pertesDuTour(c, battle).map(({ cause, perte }) => marqueDeLEntite(cause, cat, { perte })),
   ];
   const vues = new Set<string>();
   return marques.filter((m) => !vues.has(cleDeLaMarque(m)) && !!vues.add(cleDeLaMarque(m)));

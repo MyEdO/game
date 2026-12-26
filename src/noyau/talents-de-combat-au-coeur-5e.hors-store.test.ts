@@ -219,6 +219,7 @@ describe('Step Aside : l’Esquive réussie écarte et dégage (CRB 021 l.616)',
   it.each<[string, boolean, AttackResult]>([
     ['sans le Talent', false, esquive],
     ['à la Parade', true, coup(false)],
+    ['à la Localisation absente (EERC 030 l.39)', true, { ...coup(false, { defenderDetail: jet(false, 87, 'esquive') }), issue: { id: 'localisationAbsente', attaquant: 'E', cible: 'H', lieu: 'tete' } } as AttackResult],
     ['touché malgré l’Esquive', true, coup(true, { defenderDetail: jet(false, 87, 'esquive') })],
   ])('%s, aucun écart', (_nom, porteur, res) => {
     const { H, E } = duel();

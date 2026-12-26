@@ -9,7 +9,7 @@ import { refLabel } from '../data/schemas/catalogue/libelles';
 import { catalogueDu } from '../engine/catalogueDu';
 import { featuresOf } from '../engine/combatFeatures/talents';
 import { issuesOffertes, type SourceDUsage } from '../engine/issueDeSeance';
-import { testValueParts } from '../engine/skills';
+import { reussiteDOfficeDe, testValueParts } from '../engine/skills';
 import { soldeDuTest } from '../engine/reverseToken';
 import { cibleDuTest, type Cible, type JetDeTest, type MalusDuJet } from '../engine/tests';
 import type { Combatant, LigneDeSource } from '../engine/types';
@@ -79,11 +79,12 @@ export function engagerLUsage(get: Get, set: Set, id: string, de: SourceDUsage):
 export const entreeDUsage = (c: Combatant, source: SourceDUsage): EntreeDuJournal => ({ sorte: 'usageDeSeance', nom: nomDe(c), source });
 
 /** Ce qu'un porteur qu'aucun siège humain ne tient engage sur son jet neuf : la réussite d'office qui se prend avant le jet,
- *  au premier Test qu'elle vise ; sinon la levée des modificateurs négatifs, au premier Test qui en subit un. Politique
- *  maison. CRB 021 l.514, l.652 */
+ *  au premier Test qu'elle vise ; sinon la levée des modificateurs négatifs, au premier Test qui en subit un ; rien
+ *  sur un Test qu'un Trait réussit d'office (`reussiteDOfficeDe`). Politique maison. CRB 021 l.514, l.652 */
 export function usageDeLIA(s: Jeu & Partial<CatalogueDeLaPartie>, c: Combatant, jet: JetDeTest, cible: Cible): { reussite: { de: SourceDUsage; sl: number } } | { levee: LigneDeSource; id: string } | null {
   if (tenuParUnHumain(s, c.id)) return null;
   const cat = catalogueDu(s);
+  if (reussiteDOfficeDe(c, jet.teste, cat) !== null) return null;
   const reussite = issuesOffertes(c, jet, cat).find((o) => o.issue === 'reussite' && o.avantLeJet);
   if (reussite?.avantLeJet) return { reussite: { de: reussite.de, sl: reussite.dr ?? 0 } };
   const levier = levierSansMalus(c, cat);
