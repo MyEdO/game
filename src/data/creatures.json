@@ -34343,7 +34343,8 @@
         "id": "reflexes-foudroyants"
       },
       {
-        "id": "sans-peur"
+        "id": "sans-peur",
+        "spec": "taille-grande-ou-plus-petite"
       },
       {
         "id": "tres-fort"

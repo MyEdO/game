@@ -1,6 +1,7 @@
 /**
  * Groupes composites et Groupes de Sans Peur (Ennemi) (#1463, #3045) : un composite (`GroupData.inclut`) vise tout
- * membre de l'un des Groupes qu'il inclut (Q13 A) ; Cavalerie se dérive de la monture (AA 04 l.205) ; Sans Peur
+ * membre de l'un des Groupes qu'il inclut (Q13 A) ; Cavalerie se dérive de la monture (AA 04 l.205), la Taille
+ * supérieure à Grande de la Taille courante (VDM 13 l.256, l.430) ; Sans Peur
  * prend son Ennemi dans `groups.json` hors des Groupes relatifs (LDB 10 l.1051).
  */
 import { describe, it, expect } from 'vitest';
@@ -10,6 +11,7 @@ import { brancherLeCatalogue } from './policy';
 import { poolDeSpecs } from '../data/schemas/catalogue/ids';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest, idDeFixtureSousCatalogue, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import type { SizeCategory } from './size';
 import type { Combatant } from './types';
 import { blessuresDeBase, combattantDeTest, type SurchargeDeCombattant } from './combattantDeTest.testkit';
 
@@ -22,9 +24,10 @@ const groupe = (id: string, o: Partial<GroupData> = {}): GroupData => ({ id, typ
 
 /** Deux composites, leurs Groupes inclus, un Groupe ordinaire hors de tout composite, un Groupe relatif. */
 const GROUPES: GroupData[] = [
-  ...['inclus-a', 'inclus-b', 'inclus-c', 'ordinaire', 'cavalerie'].map((id) => groupe(id)),
+  ...['inclus-a', 'inclus-b', 'inclus-c', 'ordinaire', 'cavalerie', 'taille-superieure-a-grande'].map((id) => groupe(id)),
   groupe('composite-ab', { inclut: groupes('inclus-a', 'inclus-b') }),
   groupe('composite-c', { inclut: groupes('inclus-c') }),
+  groupe('grande-ou-plus-petite', { matchesAll: true, exceptGroups: groupes('taille-superieure-a-grande') }),
   groupe('relatif-du-test', { relatif: 'engagesAvecPorteur' }),
 ];
 const composites = GROUPES.filter((g) => g.inclut?.length);
@@ -81,6 +84,22 @@ describe('Cavalerie, dérivée de la monture (AA 04 l.205 ; Q13 A)', () => {
       expect(sansPeurVs(brave, sourceCombattant(mk({ id: 'f', mountId: 'cheval' })))).toBe(true);
       expect(sansPeurVs(brave, sourceCombattant(mk({ id: 'f' })))).toBe(false);
     });
+  });
+});
+
+describe('Taille supérieure à Grande, dérivée de la Taille courante (VDM 13 l.256, l.430)', () => {
+  it('Sans Peur (Taille Grande ou plus petite) vaut jusqu’à Grande, et cesse au-delà', () => {
+    const brave = mk({ id: 'b', talents: [{ talentId: SANS_PEUR, spec: 'grande-ou-plus-petite', times: 1 }] });
+    sousLeCatalogue(() => {
+      const vaut = (size: SizeCategory | undefined) => sansPeurVs(brave, sourceCombattant(mk({ id: 'f', size })));
+      expect([undefined, 'minuscule', 'moyenne', 'grande', 'enorme', 'monstrueuse'].map((s) => vaut(s as SizeCategory | undefined)))
+        .toEqual([true, true, true, true, false, false]);
+    });
+  });
+
+  it('un effet qui agrandit son porteur l’y fait entrer', () => {
+    const agrandi = mk({ size: 'grande', activeEffects: [{ label: 'x', bonus: 0, duration: { scale: 'permanent' }, grantedTrait: { id: 'taille', arg: 'Énorme' } }] });
+    expect(groupesDe(agrandi, cat)).toContain('taille-superieure-a-grande');
   });
 });
 
