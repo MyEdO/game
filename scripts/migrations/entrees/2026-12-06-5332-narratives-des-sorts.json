@@ -1290,7 +1290,7 @@
                   "ops": [
                     {
                       "op": "grantWeapon",
-                      "label": "Amber Talons",
+                      "label": "Serres d'ambre",
                       "damage": 4,
                       "plusBF": true,
                       "subType": {
