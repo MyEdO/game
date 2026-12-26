@@ -390,7 +390,7 @@ def choux(D, G, pieces, a):
             angle = 360 * (k + a.uniform(-0.2, 0.2)) / C["feuilles"]
             dehors, travers = cap(angle), cap(angle + 90) * (rayon * C["large"])
             creux, bout = sol + dehors * (rayon * 0.45) + HAUT * (haut * 0.1), sol + dehors * rayon + HAUT * (haut * a.uniform(*C["retombee"]))
-            ventre = creux.lerp(bout, 0.6)
+            ventre = creux.lerp(bout, 0.6) - HAUT * (haut * C["galbe"])
             coque(m, [[creux - travers * 0.4, creux + travers * 0.4, ventre + travers, ventre - travers]], "feuillage", bout)
 
 

@@ -323,7 +323,7 @@ AFFUT = {
 BLE = {"terre": 0, "epis": 1, "rangs": 8, "touffes": 9, "tiges": 3, "ecart": 0.05, "hauteur": (0.72, 0.98), "penche": 0.09,
        "tige": 0.006, "epi": 0.017, "naissance": 0.74, "butte": ((0.0, 1.0, 1.0, 0.0), (1.0, 0.98, 0.98, 0.0)),
        "masse": ((0.0, 0.94, 0.94, 0.0), (0.5, 0.9, 0.9, 0.0))}
-# Le chou : la butte ; la pomme, sa part du rayon de la recette ; la couronne, ses feuilles, leur largeur et leur retombée.
+# Le chou : la butte ; la pomme, sa part du rayon de la recette ; la couronne, ses feuilles, leur largeur, leur retombée et leur galbe (part de la hauteur).
 CHOU = {"butte": 0, "pieds": (1, 2, 3, 4, 5), "profil": ((0.0, 1.0, 1.0, 0.0), (1.0, 0.96, 0.55, 0.0)), "pomme": 0.62, "feuilles": 7,
-        "large": 0.42, "retombee": (0.35, 0.7),
+        "large": 0.42, "retombee": (0.35, 0.7), "galbe": 0.14,
         "tete": {"cotes": 9, "bosse": (0.9, 1.0), "profil": ((0.0, 0.55), (0.3, 1.0), (0.65, 0.92), (0.9, 0.5)), "sommet": 1.0}}
