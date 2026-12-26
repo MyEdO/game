@@ -1693,6 +1693,20 @@
     "hint": "À la clôture de l’interlude, tout l’argent restant aux héros est dépensé, hors dépôts ; les Revenus de l’interlude sont remis après, et le gîte et le couvert du repos de clôture sont payés. Désactivée, rien n’est gaspillé, et chaque jour de ce repos la compagnie de chaque héros paie le coût d’un jour de son Statut, ou il passe à l’entretien ordinaire."
   },
   {
+    "id": "operations-bancaires",
+    "type": "reglesOptionnelles",
+    "label": "Opérations bancaires",
+    "ref": "LDB 21 l.108-110 / LDB 23 l.164-170 / CRB 048 l.51 / ACE 12 l.45-49",
+    "source": {
+      "book": "livre-de-base",
+      "page": 192
+    },
+    "group": "Activités",
+    "kind": "flag",
+    "default": true,
+    "hint": "Un héros place, planque ou engage son argent pendant l’interlude. Désactiver ferme tout nouveau dépôt ; l’argent déjà déposé se retire toujours."
+  },
+  {
     "id": "interlude-avancement-par-endeavour",
     "type": "reglesOptionnelles",
     "label": "Avancement et changement de carrière à l’intermède",

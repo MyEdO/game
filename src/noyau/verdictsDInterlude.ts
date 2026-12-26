@@ -1525,7 +1525,7 @@ export function refusDeCommande(s: EtatDInterlude, heroId: string, articleId: Id
  *  cuivre) ; `depose` : ce que la banque reçoit. */
 export interface DevisDeDepot { refus: RaisonDuRefus | null; debite: number; depose: number }
 
-/** Devis d'un dépôt de `montantBrass` : le refus (Activité, genre fermé à sa Classe, Statut Bronze pour investir, sauf sous
+/** Devis d'un dépôt de `montantBrass` : le refus (Activité, règle `operations-bancaires` éteinte, genre fermé à sa Classe, Statut Bronze pour investir, sauf sous
  *  une identité d'emprunt dont la Classe et le Statut l'admettent, `identitesDuTalent`, lieu et mise
  *  minimale du Mécénat, bourse), la somme débitée, et celle RÉELLEMENT déposée après les modificateurs
  *  de la période (`depotsDeLaPeriode`). Devis UNIQUE de `bankDeposit` et du volet. LDB 23 l.164-170, LDB 22 l.40, ACE 12 l.49 ;
@@ -1542,6 +1542,7 @@ function refusDeDepot(s: EtatDInterlude, heroId: string, kind: GenreDeDepot, mon
   const h = herosDe(s, heroId);
   if (refus || !h) return refus;
   const cat = catalogueDu(s);
+  if (!regleActive('operations-bancaires', cat)) return { motif: 'regleEteinte', regle: { id: 'operations-bancaires' } };
   const admises = [{ carriere: h.career, statut: actorStatus(h, cat) }, ...identitesDuTalent(h, cat, true).map((n) => ({ carriere: n.career.id, statut: n.status }))]
     .filter(({ carriere }) => depotPermis(s, dansLaCarriere(h, carriere), kind));
   if (!admises.length) return { motif: 'depotRestreint', qui: nomDe(h) };

@@ -18,8 +18,9 @@ import { compagnieParId, effectifDeLaCompagnie, avecLaCompagnie } from './compag
 import { estHabite, lieuDuGroupe, type MapPlace } from './worldMap';
 import type { RefDeLieu } from '../data/schemas/grammaire/lieu';
 import { couvreSaNote, logementDuLieu, logerLaCompagnieASonLieu, noteDuJour } from './lieuDeLaReserve';
-import { revenusAPrendre, testDeGain } from './verdictsDInterlude';
+import { activiteDuVerbe, revenusAPrendre, testDeGain } from './verdictsDInterlude';
 import { contexteDuJet } from '../engine/tests';
+import { catalogueDu } from '../engine/catalogueDu';
 import { composeRollLabel, idDansLaSequence, monoStep, openSequence } from './rollSeam';
 import { cloturer, comptePorteursDeSuite, MAIN_RENDUE } from './combatEffects';
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
@@ -40,12 +41,17 @@ function noteCouverte(s: Jeu & CatalogueDeLaPartie, id: IdDeCompagnie, ref: RefD
   return effectifDeLaCompagnie(s, id).filter((h) => !h.dead).every((h) => couvreSaNote(s, h, fromBrass(noteDuJour(h, ref, s))));
 }
 
+/** L'ordre de travailler s'offre-t-il à la compagnie `id` de `s` : un membre vivant a ses Revenus à l'interlude
+ *  (`activiteDuVerbe`), que la composition du jeu peut fermer. PUR. LDB 08 l.107 ; LDB 21 l.108-110 */
+export const travailOffert = (s: Jeu & Partial<CatalogueDeLaPartie>, id: IdDeCompagnie): boolean =>
+  effectifDeLaCompagnie(s, id).some((h) => !h.dead && activiteDuVerbe(h, 'income', catalogueDu(s))?.contexts.includes('interlude') === true);
+
 /** La compagnie `id` de `s` sera-t-elle nourrie au lieu `lieu` : il la loge (`logementDuLieu`), et soit il est habité
- *  (`estHabite`), où elle paie ou travaille, soit chaque membre couvre sa note (`noteCouverte`). PUR.
+ *  (`estHabite`), où elle travaille (`travailOffert`), soit chaque membre couvre sa note (`noteCouverte`). PUR.
  *  LDB 08 l.107 ; MyEdO/game#6083, MyEdO/game#6112 */
 export function nourrieAuLieu(s: Jeu & CatalogueDeLaPartie, id: IdDeCompagnie, lieu: MapPlace): boolean {
   const ref = logementDuLieu(s, lieu, id);
-  return ref !== undefined && (estHabite(s.worldMap, lieu, s.catalogue) || noteCouverte(s, id, ref));
+  return ref !== undefined && ((estHabite(s.worldMap, lieu, s.catalogue) && travailOffert(s, id)) || noteCouverte(s, id, ref));
 }
 
 /** La compagnie `id` de `s`, posée à un lieu habité (`estHabite`), est-elle sans le sou : un membre vivant

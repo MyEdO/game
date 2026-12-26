@@ -17,7 +17,7 @@ import {
 import { rollTableStep } from '../../../src/noyau/cascade';
 import { termeDUneBande } from '../../../src/noyau/chapitreRecap';
 import { PARTICIPANT_LOCAL } from '../../../src/noyau/participantsDeCampagne';
-import { ordresDuSiege } from '../../../src/noyau/tourDeCampagne';
+import { ordresDuSiege, refusDOrdonner } from '../../../src/noyau/tourDeCampagne';
 import { makeRNG } from '../../../src/engine/dice';
 import { attitudeEnvers, relationsDe } from '../../../src/engine/factions';
 import { composerLeJeu } from '../../../src/hote/catalogue';
@@ -176,6 +176,26 @@ describe('la campagne de Mordheim (MyEdO/game#5215)', () => {
     const i = journal.findIndex((e) => e.sorte === 'fait' && e.fait.genre === 'possession' && e.fait.cible === porteur && 'trapping' in e.fait.objet && e.fait.objet.trapping === 'malepierre-brute');
     expect(journal[i + 1], 'le Test de l’Exposition, au membre qui a ramassé les éclats').toMatchObject({ sorte: 'jet', camp: { nom: label, sujet: { teste: { skill: { id: 'resistance' } } } } });
   }, 120_000);
+
+  it('le membre d’une bande de l’IA qui garde ses éclats d’une semaine à l’autre fait un seul Test d’Exposition, et lui seul (LDB 19 l.61 ; CRB 043 l.43)', () => {
+    const payee = monde({ [BANDE]: 'fosse' }, { fosse: BANDE });
+    jouer(payee);
+    const o = monde({ [BANDE]: 'bourg' }, {}, { depuis: sauver(payee, DATE) });
+    const gardiens = compagnie(o, BANDE).reserve.filter((m) => m.heros.items!.some((i) => i.trappingId === 'malepierre-brute')).map((m) => m.heros.label);
+    const lu = new Set(o.partie.etat().journal);
+    o.partie.etat().avancerLHorloge(SEMAINE);
+    const exposes = o.partie.etat().journal.flatMap((e) => (!lu.has(e) && e.sorte === 'jet' && e.camp.sujet && 'teste' in e.camp.sujet && JSON.stringify(e.camp.sujet.teste).includes('"resistance"') ? [e.camp.nom] : []));
+    expect([gardiens.length, exposes]).toEqual([1, gardiens]);
+  }, 120_000);
+
+  it('aucune bande ne travaille pour ses Revenus à Mordheim, que le même jeu sans son choix lui ouvre à Essen (LDB 21 l.108-110)', () => {
+    const o = monde({ [BANDE]: 'bourg' });
+    const refus = () => refusDOrdonner(o.partie.etat(), compagnie(o, BANDE).id, { verbe: 'travailler' })?.motif;
+    expect(refus()).toBe('ordreNonOffert');
+    const { activities: _, ...modifications } = JEU.composition.modifications!;
+    o.partie.recomposer(composerLeJeu({ ...JEU.composition, modifications }));
+    expect(refus()).toBeUndefined();
+  }, 60_000);
 
   it('les Sœurs et les répurgateurs laissent la bande en paix, se retournent contre elle dès qu’elle prend le Quartier Pauvre, et la chassent au tour suivant', () => {
     const avis = (o: PartieDeLHote) => ['soeurs-de-sigmar', 'repurgateurs'].map((f) => attitudeEnvers(relationsDe(o.partie.etat()), f as Id<'faction'>, (BANDE as string) as Id<'faction'>));

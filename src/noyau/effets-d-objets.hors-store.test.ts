@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
-import { dayIndex, minutesParSemaine } from '../engine/clock';
+import { dayIndex, MINUTES_PER_DAY, minutesParSemaine, semainesCompletes } from '../engine/clock';
 import { blessuresDeBase, combattantDeTest, type SurchargeDeCombattant } from '../engine/combattantDeTest.testkit';
 import { porteurDIvresse, rangeeDIvresse } from '../engine/drunkenness';
 import { EMPTY_FLOW } from '../engine/flowCore';
@@ -104,6 +104,47 @@ describe('l’effet durable d’un exemplaire (TOS 20 l.9)', () => {
     const uses = [objet(CAPE, 'c', { usure: { corps: 1 } }, cat), objet(MANTEAU, 'm', { usure: { corps: 1 } }, cat), objet('veste-de-cuir', 'v', { usure: { corps: 1 } }, cat)];
     expect(uses.map((i) => isRepairable(i, cat))).toEqual([false, false, true]);
     expect(uses.slice(0, 2).map((i) => reparationParUnHeros(i, cat))).toEqual([undefined, undefined]);
+  });
+});
+
+describe('la malepierre gardée d’une semaine à l’autre (LDB 19 l.53, l.61 ; CRB 043 l.36, l.43)', () => {
+  const [BRUTE, RAFFINEE] = ['malepierre-brute', 'malepierre-raffinee'];
+  const semaine = minutesParSemaine(CINQ);
+  const tests = (banc: Banc) => {
+    const { pendingCorruption, corruptionQueue } = banc.getState();
+    return [...(pendingCorruption ? [pendingCorruption] : []), ...corruptionQueue].map((p) => [p.heroId, p.level, p.nature]);
+  };
+  const garder = (ids: string[], over: SurchargeDeCombattant = {}) => banc5e(ids.map((id, i) => objet(id, `m${i}`)), over);
+
+  it.each([
+    [[BRUTE], [['a', 'majeure', 'physique']]], [[BRUTE, BRUTE, BRUTE, RAFFINEE], [['a', 'majeure', 'physique']]], [[RAFFINEE, RAFFINEE], [['a', 'moderee', 'physique']]], [[], []],
+  ])('%j : la semaine finie, un seul Test par porteur', (ids, attendus) => {
+    const banc = garder(ids);
+    const { gameTime } = banc.getState();
+    const jours = Array.from({ length: semaine / MINUTES_PER_DAY }, (_, i) => i + 1).find((n) => semainesCompletes(dayIndex(gameTime) + n, CINQ) > semainesCompletes(dayIndex(gameTime), CINQ))!;
+    passer(banc, (dayIndex(gameTime) + jours) * MINUTES_PER_DAY - gameTime - 1);
+    expect(tests(banc), 'avant la fin de la semaine').toEqual([]);
+    passer(banc, 1);
+    expect(tests(banc)).toEqual(attendus);
+  });
+
+  it('chaque semaine gardée la rejoue ; la malepierre cédée, plus rien', () => {
+    const banc = garder([BRUTE]);
+    const jouees = [1, 2].map(() => {
+      passer(banc, semaine);
+      const n = tests(banc).length;
+      banc.setState({ pendingCorruption: null, corruptionQueue: [] });
+      return n;
+    });
+    banc.setState({ party: banc.getState().party.map((h) => ({ ...h, items: [] })) });
+    passer(banc, semaine);
+    expect([...jouees, tests(banc).length]).toEqual([1, 1, 0]);
+  });
+
+  it.each([['guerrier-du-chaos', { creatureId: 'guerrier-du-chaos' }], ['un mort', { dead: true }]])('%s n’en fait aucun', (_, over) => {
+    const banc = garder([BRUTE], over as SurchargeDeCombattant);
+    passer(banc, semaine);
+    expect(tests(banc)).toEqual([]);
   });
 });
 

@@ -12,7 +12,7 @@ import { battleRng } from '../../../src/noyau/battleRng';
 import { carriedFlows, walkFlow } from '../../../src/noyau/moteur.testkit';
 import { degatsSubis } from '../../../src/engine/repair';
 import { ficheDeLArticle } from '../../../src/noyau/merchantFlow';
-import { coutDeLActivite } from '../../../src/noyau/verdictsDInterlude';
+import { coutDeLActivite, refusDeLActivite } from '../../../src/noyau/verdictsDInterlude';
 import { validateScene } from '../../../src/noyau/validateScene';
 import { composerLeJeu } from '../../../src/hote/catalogue';
 import { sousLaCadence } from '../../../src/hote/cadence.testkit';
@@ -257,5 +257,28 @@ describe('les services des quartiers de Mordheim (MyEdO/game#5215)', () => {
     const avant = bourse(o);
     auSiege(o, 'prendreLOffre', ['erudit', 'faire-identifier']);
     expect([cout(o), avant - bourse(o)]).toEqual([[0, 0], 672]);
+  });
+
+  it('l’interlude d’une bande n’offre ni Revenus, ni mendicité, ni banque, que le même jeu sans son choix offre (LDB 21 l.108-110)', () => {
+    const FERMEES = ['revenus', 'revenus-5e', 'mendier'];
+    const o = poseAu('pont', true);
+    ouvrirLInterlude(o);
+    jusqua(o, 'interlude');
+    const offres = () => interludeEnVue(o.partie.etat())!.heros.map((h) => ({ activites: h.composition.find((c) => c.axe === 'activite')!.valeurs.flatMap((v) => v.geste.args), depot: h.depot !== null }));
+    const refuses = () => FERMEES.filter((id) => refusDeLActivite(o.partie.etat(), o.partie.etat().party[0]!.id, entreeDe('activities', id, catalogueDu(o.partie.etat()))!)?.motif === 'activiteFermee');
+    const deposer = () => {
+      auSiege(o, 'deposerALaBanque', [o.partie.etat().party[0]!.id, 'planque', 12]);
+      return o.partie.etat().bank.length;
+    };
+    const fermees = offres();
+    expect(fermees.map((h) => [FERMEES.filter((id) => h.activites.includes(id)), h.depot])).toEqual([[[], false], [[], false]]);
+    expect(Math.min(...fermees.map((h) => h.activites.length)), 'un choix reste à chacun').toBeGreaterThan(0);
+    expect(refuses()).toEqual(FERMEES);
+    expect(deposer()).toBe(0);
+    const { activities: _, ...modifications } = JEU.composition.modifications!;
+    o.partie.recomposer(composerLeJeu({ ...JEU.composition, regles: { ...JEU.composition.regles, 'operations-bancaires': true }, modifications }));
+    expect(offres().map((h) => [FERMEES.filter((id) => h.activites.includes(id)), h.depot])).toEqual([[['revenus-5e'], true], [['revenus-5e'], true]]);
+    expect(refuses(), 'l’autre édition reste fermée').toEqual(['revenus', 'mendier']);
+    expect(deposer()).toBe(1);
   });
 });

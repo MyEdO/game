@@ -8369,7 +8369,7 @@
   {
     "id": "difficulte-et-modificateurs-du-personnage",
     "type": "regles",
-    "label": "Difficulty and Character Modifiers",
+    "label": "Difficulté et modificateurs du personnage",
     "descRef": {
       "book": "core-rulebook-5e",
       "ch": "024",
@@ -8970,7 +8970,7 @@
   {
     "id": "charges-du-pouvoir",
     "type": "regles",
-    "label": "Burdens of Power",
+    "label": "Charges du pouvoir",
     "descRef": {
       "book": "core-rulebook-5e",
       "ch": "048",
@@ -8994,7 +8994,7 @@
   {
     "id": "evenements-regionaux-d-intermede",
     "type": "regles",
-    "label": "Regional Events",
+    "label": "Événements régionaux",
     "descRef": {
       "book": "core-rulebook-5e",
       "ch": "046",
@@ -9018,7 +9018,7 @@
   {
     "id": "evenements-de-personnage-d-intermede",
     "type": "regles",
-    "label": "Character Events",
+    "label": "Événements de personnage",
     "descRef": {
       "book": "core-rulebook-5e",
       "ch": "047",
