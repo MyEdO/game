@@ -21,13 +21,18 @@ import { weaponSkillId } from '../../engine/combat';
 import { focalisationTestee, testDuLancement } from '../../engine/magic';
 import { PSY } from '../../engine/psych/registry';
 import { groupMatch, groupesDe } from '../../engine/groups';
-import { psychResolution, psychTest } from '../../engine/psychology';
+import { psychResolution, psychTest, sansPeurVs, sourceCombattant } from '../../engine/psychology';
+import { regleDElanJoue } from '../../engine/elan';
+import { estUnAnimal } from '../../engine/healing';
+import { sensibleAuCharme } from '../../engine/influence';
+import type { SujetContextualise } from '../../engine/skills';
 import { ciblePsy, refDeCible } from '../../engine/psych/ciblage';
 import { effectivelyHostile } from '../../engine/relations';
 import type { TriggeredEffect, Flow, FlowTest } from '../../engine/flowCore';
 import type { Formula, GameOp } from '../../engine/ops';
 import { opIsBeneficial, type NomDOpDuCombattant } from '../../engine/polariteDesOps';
-import type { Combatant, Difficulty } from '../../engine/types';
+import { DIFFICULTE_PAR_DEFAUT, type Combatant, type Difficulty } from '../../engine/types';
+import type { RefDesignee } from '../../data/schemas/grammaire/ref';
 
 /** Un point de Mouvement gagné ou perdu pendant un Round : une cible atteinte un Round plus tôt tous les quelques points. */
 export const POIDS_DU_MOUVEMENT = 0.25;
@@ -40,11 +45,9 @@ const POIDS_DUNE_RESSOURCE = 3;
 /** La Corruption reçue, la noyade ou la perte d'un Sort appris : un mal qui dure sans coûter de Blessures ce Round. */
 const POIDS_DUN_MAL_DURABLE = 2.5;
 /** La part des combats où une garde contre un danger précis (un État, une peur, un Critique) sert avant sa fin. */
-const PART_DUNE_GARDE = 0.25;
+export const PART_DUNE_GARDE = 0.25;
 /** Un Test réussi que tous les combats ne demandent pas : le mal évité ou l'effet gagné, à leur part. */
 export const VALEUR_DUN_TEST = PART_DUNE_GARDE * POIDS_DUN_MAL_DURABLE;
-/** Les Compétences de ces Tests, hors de l'incantation. */
-const COMPETENCES_DU_COMBAT = ['calme', 'resistance', 'intimidation', 'commandement'];
 /** La part d'un coup que rend une relance : la chance de rater, puis de réussir. */
 const PART_DUNE_RELANCE = 0.25;
 /** La chance qu'une touche atteigne qui se défend. */
@@ -88,7 +91,7 @@ export interface Mesurage {
   /** L'adversaire que le sujet n'aperçoit pas, et que l'op lui montrerait. */
   montrePar: (op: Extract<GameOp, { op: 'percer' }>) => Combatant | undefined;
   /** La chance que `jeteur` réussisse le Test `test` contre l'auteur. */
-  reussite: (test: FlowTest, jeteur: Combatant, difficulty: Difficulty) => number;
+  reussite: (test: TestAJauger, jeteur: Combatant, difficulty: Difficulty) => number;
   /** La Condition `si` tient-elle sur `qui`, à défaut le sujet ? */
   tient: (si: Extract<GameOp, { op: 'tantQue' }>['si'], qui?: Combatant) => boolean;
   /** Le sujet est-il dans le noir ? */
@@ -105,6 +108,25 @@ export type MesureDOp<K extends NomDOpDuCombattant> = 'fiche' | 'horsCombat' | (
 
 /** `c` peut-il lancer un Sort ou une Prière, hors du Sort `juge`, dont l'effet se mesure ? */
 export const incante = (c: Combatant, juge?: string): boolean => !!c.spells?.some((id) => id !== juge);
+
+/** Ce que lit d'un Test la chance de le réussir. */
+export type TestAJauger = SujetContextualise & Pick<FlowTest, 'opposed' | 'bonusSL' | 'requireSL'>;
+/** Un Test qu'un combat impose, ou qu'un geste y ouvre. */
+type TestDuCombat = SujetContextualise & { skill: RefDesignee; difficulty: Difficulty };
+/** Le Test de la Psychologie `type` que `source` inspire, Peur écartée ou non. */
+export function testDePsy(type: string, sansPeur: boolean, source: Combatant, cat: Catalogue): TestDuCombat {
+  const groupes = groupesDe(source, cat);
+  return { ...psychTest(type, sansPeur, cat), contexte: 'psych', psych: type, vsGroups: groupes, psychGroups: groupes };
+}
+/** Ceux de `c` face à `adverse` : la Peur, la Résistance, l'influence qu'il subit, la dissipation entre lanceurs, et les gestes
+ *  d'influence qui lui sont ouverts contre lui. LDB 09 l.101-108, l.217-219 */
+export function testsDuCombat(c: Combatant, adverse: Combatant, cat: Catalogue): TestDuCombat[] {
+  const magicien = incante(adverse);
+  const de = (id: string, reste: Partial<TestDuCombat> = {}): TestDuCombat => ({ skill: { id }, difficulty: DIFFICULTE_PAR_DEFAUT, vsGroups: groupesDe(adverse, cat), ...reste });
+  return [testDePsy(PSY.peur, sansPeurVs(c, sourceCombattant(adverse), cat), adverse, cat), de('resistance', magicien ? { menace: 'magie' } : {}), de('calme', { contexte: 'influence' }),
+    ...(magicien && incante(c) ? [de('langue', { skill: { id: 'langue', spec: 'magick' }, contexte: 'dissipation' })] : []), de('intimidation'), de('commandement'),
+    ...(sensibleAuCharme(c, adverse, cat) ? [de('charme')] : []), ...(regleDElanJoue('empriseDuLDB', cat) && estUnAnimal(adverse, cat) ? [de('emprise-sur-les-animaux')] : [])];
+}
 /** Ce que vaut l'Action de `c` face à `contre` : son meilleur coup, ou une incantation. */
 export const valeurDeLAction = (m: Pick<Mesurage, 'coup' | 'juge'>, c: Combatant, contre: Combatant): number =>
   Math.max(m.coup(c, contre), incante(c, m.juge) ? POIDS_DE_LINCANTATION : 0);
@@ -138,8 +160,8 @@ const soin = (rendues: number, manque: number, m: Mesurage): number =>
 function psychologiePosee(op: OpDe<'beginPsych'>, m: Mesurage): number {
   const { failCondition, becomes } = psychResolution(op.type.id, m.cat);
   if (!failCondition) return m.surLaFiche(op);
-  const { skill, difficulty } = psychTest(op.type.id, false, m.cat);
-  return (1 - m.reussite({ skill, difficulty }, m.sujet, difficulty)) * m.desOps([{ op: 'condition', id: { id: failCondition }, value: op.indice ?? 1 }])
+  const test = testDePsy(op.type.id, false, m.adverse, m.cat);
+  return (1 - m.reussite(test, m.sujet, test.difficulty)) * m.desOps([{ op: 'condition', id: { id: failCondition }, value: op.indice ?? 1 }])
     + (becomes ? psychologie(becomes, m) : 0);
 }
 
@@ -196,7 +218,7 @@ function relance(competences: readonly string[] | undefined, m: Mesurage): numbe
   const vise = (ids: readonly string[]): boolean => !competences || competences.some((c) => ids.includes(c));
   const coups = (['melee', 'distance'] as const).filter((sorte) => vise([weaponSkillId(sorte)])).map((sorte) => m.coup(m.sujet, m.adverse, sorte));
   return PART_DUNE_RELANCE * Math.max(0, ...coups, incante(m.sujet, m.juge) && vise(competencesDIncantation(m.sujet, m.cat)) ? POIDS_DE_LINCANTATION : 0,
-    vise(COMPETENCES_DU_COMBAT) ? VALEUR_DUN_TEST : 0);
+    vise(testsDuCombat(m.sujet, m.adverse, m.cat).map(({ skill }) => skill.id)) ? VALEUR_DUN_TEST : 0);
 }
 
 /** Ce que l'atténuation des touches ôte aux coups reçus de l'adverse ; à la part d'une garde quand elle ne joue que contre certains
@@ -233,7 +255,7 @@ function incantationGenee(op: OpDe<'castPenalty'>, m: Mesurage): number {
 
 /** L'abri que la zone donne au sujet qui s'y tient, ce qu'elle joue sur ceux qu'elle couvre se mesurant sur eux (`sortDansSaZone`) :
  *  les assauts que retient sa barrière ou que ralentit son sol, les tirs et les Sorts qu'arrête sa vue bouchée, les siens en
- *  moins. LDB 47 l.150-162 ; VDM 08 l.365-374 */
+ *  moins, les coups que gênent ses ténèbres, et sa clarté. LDB 47 l.150-162 ; VDM 08 l.365-374 ; LDB 14 l.79 */
 function abriDeLaZone(op: OpDe<'zone'>, m: Mesurage): number {
   const { barriere, qui } = op;
   const aDistance = (de: Combatant, sur: Combatant): number => Math.max(m.coup(de, sur, 'distance'), magie(m, de, 1));
@@ -243,7 +265,8 @@ function abriDeLaZone(op: OpDe<'zone'>, m: Mesurage): number {
     ? assaut * (test ? 1 - m.reussite(test, m.adverse, test.difficulty ?? 'intermediaire') : 1) : 0;
   const ralenti = entreeDe('terrains', op.sol?.terrain?.id, m.cat)?.difficulte ? assaut - m.coup(m.sujet, m.adverse, 'melee') : 0;
   const masque = op.blocksLoS || op.vueMaxM !== undefined ? aDistance(m.adverse, m.sujet) - aDistance(m.sujet, m.adverse) : 0;
-  return PART_DUNE_GARDE * m.rounds * (retenu + Math.max(0, ralenti) + Math.max(0, masque));
+  const noirci = op.lumiere === 'tenebres' && !m.dansLeNoir() ? m.coup(m.adverse, m.sujet) : 0;
+  return PART_DUNE_GARDE * m.rounds * (retenu + Math.max(0, ralenti) + Math.max(0, masque) + noirci) + (typeof op.lumiere === 'object' ? voirDansLeNoir(m) : 0);
 }
 
 /** La mesure de chaque op d'un combattant. */
@@ -253,7 +276,7 @@ export const MESURE_DES_OPS: { readonly [K in NomDOpDuCombattant]: MesureDOp<K> 
   removeTrait: 'fiche', traitSuspendu: 'fiche', grantTalent: 'fiche', suppressTalents: 'fiche',
   removePsychTrait: 'fiche', ignoreStatePenalties: 'fiche', gainAdvantage: 'fiche', topUpAdvantage: 'fiche', spendAdvantage: 'fiche',
   incomingAttackMod: 'fiche', incomingAdvantage: 'fiche', polymorph: 'fiche', transform: 'fiche', endTransform: 'fiche', attrMod: 'fiche',
-  sbBonus: 'fiche', moveMod: 'fiche', moveScale: 'fiche', maxWeaponHands: 'fiche', handGate: 'fiche', detruireLObjet: 'fiche',
+  sbBonus: 'fiche', moveMod: 'fiche', moveScale: 'fiche', maxWeaponHands: 'fiche', handGate: 'fiche', detruireLObjet: 'fiche', objetPerdu: 'fiche',
   damageWornGear: 'fiche', armourPierce: 'fiche', weaponDamageMod: 'fiche', weaponRollMod: 'fiche', attackKeyword: 'fiche',
   multiplieLesBlessures: 'fiche', sansDefense: 'fiche', esquiveInterdite: 'fiche', restriction: 'fiche', senseLoss: 'fiche',
   charDamage: 'fiche', copierCaracteristique: 'fiche', amputer: 'fiche', fall: 'fiche', contractDisease: 'fiche', grantSymptom: 'fiche',
@@ -312,7 +335,7 @@ export const MESURE_DES_OPS: { readonly [K in NomDOpDuCombattant]: MesureDOp<K> 
   arrowWard: (_op, m) => m.rounds * m.coup(m.adverse, m.sujet, 'distance'),
   parerLesTirs: (_op, m) => m.rounds * PART_DUN_TOUR_DETOURNE * m.coup(m.adverse, m.sujet, 'distance'),
   domeWard: (op, m) => m.rounds * ((11 - m.attendu(op.trait.value ?? 0)) / 10) * Math.max(m.coup(m.adverse, m.sujet, 'distance'), magie(m, m.adverse, 1)),
-  attackWardFM: (op, m) => m.rounds * (1 - m.reussite({ characteristic: 'force-mentale', difficulty: op.difficulty }, m.adverse, op.difficulty)) * m.coup(m.adverse, m.sujet),
+  attackWardFM: (op, m) => m.rounds * (1 - m.reussite({ characteristic: 'force-mentale' }, m.adverse, op.difficulty)) * m.coup(m.adverse, m.sujet),
   castWard: (op, m) => m.rounds * magie(m, m.adverse, Math.abs(op.mod) / 100),
   echecDuSortHostile: (op, m) => m.rounds * magie(m, m.adverse, op.chance / 100),
   incomingSpellDRMod: (op, m) => -m.rounds * magie(m, m.adverse, Math.max(-1, Math.min(1, m.attendu(op.amount) / 10))),
@@ -417,6 +440,4 @@ export const MESURE_DES_OPS: { readonly [K in NomDOpDuCombattant]: MesureDOp<K> 
   rollTable: rangeesTirees,
   rollThreshold: (op, m) => op.thresholds.reduce((n, { atLeast, ops }) => n + ((op.sides - m.attendu(atLeast) + 1) / op.sides) * m.desOps(ops), 0),
   zone: abriDeLaZone,
-  // L'objet que le Sort vise se mesure à ce qu'il donnait à qui le tient (`perteDeLObjetTenu`).
-  objetPerdu: (op, m) => (op.tirage === 'vise' ? 0 : m.surLaFiche(op)),
 };

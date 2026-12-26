@@ -99,7 +99,7 @@ const COMMANDANT_D_EQUIPE: CapaciteDeChef = {
 type ChefDeGuerre = NonNullable<EntreeDuDataset<'talents'>['chefDeGuerre']>;
 
 /** Le Chef de guerre de la forme `forme` que porte un Talent de `c`, ce Talent et son Niveau. CRB 021 l.720 ; LDB 10 l.1085 */
-function chefDeGuerreDe<K extends 'resiste' | 'niveauAuDR'>(c: Combatant, cat: Catalogue, forme: K) {
+export function chefDeGuerreDe<K extends 'resiste' | 'niveauAuDR'>(c: Combatant, cat: Catalogue, forme: K) {
   for (const t of effectiveTalents(c, cat)) {
     const talent = entreeDe('talents', t.talentId, cat);
     const def = talent?.chefDeGuerre;
@@ -141,7 +141,7 @@ export function effectiveCommander(
   return chef && !isOutOfAction(chef, cat) && capacite.tient(chef, commande, scene, cat) ? chef : undefined;
 }
 
-const COMMANDEMENT: TestDesigne = { skill: { id: 'commandement' } };
+export const COMMANDEMENT: TestDesigne = { skill: { id: 'commandement' } };
 
 /** Ce que `spec` fond dans sa valeur quand son acteur résiste à la Psychologie `psych` : sa valeur relevée à la valeur
  *  NUE de Commandement de son Chef de guerre apte, l'écart nommé au Talent, ses propres modificateurs gardés ; rien
