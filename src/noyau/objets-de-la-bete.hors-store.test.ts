@@ -18,6 +18,7 @@ import { ecrireLeCorpsDeLaBete, estVivante, objetsSurElle, possessionLoadEnc, ty
 import { decharger, estCharge, type PouvoirRechargeable } from '../engine/recharge';
 import type { Combatant, ItemInstance } from '../engine/types';
 import { garanti } from '../lib/garanti';
+import { tableTotale } from '../lib/tableTotale';
 import { testScene } from '../scenes/test-fixture';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { avanceEtapeCascade } from './cascade.testkit';
@@ -236,7 +237,7 @@ describe('les objets d’une bête possédée (#6267)', () => {
     const items = () => garanti(banc.getState().possessions.find((p) => p.uid === uid), uid, 'possession').items;
     const nee = garanti(items().find((i) => i.possessionDeDepart === uid), uid, 'pièce née avec elle').uid;
     banc.getState().equiperLObjet(nee, false);
-    const verdicts = Object.fromEntries(Object.keys(attendu).map((cle) => {
+    const verdicts = tableTotale(Object.keys(attendu) as (keyof typeof attendu)[], (cle) => {
       const x = cle === 'nee' ? nee : cle;
       const offre = gestesDeLObjet(banc.getState(), uid, x)!.porter;
       banc.setState({ refus: null });
@@ -245,8 +246,8 @@ describe('les objets d’une bête possédée (#6267)', () => {
       expect(items().find((i) => i.uid === x)?.equipped, cle).toBe(geste === null);
       banc.getState().equiperLObjet(x, false);
       if (offre) expect(offre.refus, cle).toEqual(geste);
-      return [cle, geste?.motif ?? null];
-    }));
+      return geste?.motif ?? null;
+    });
     expect(verdicts).toEqual(attendu);
   });
 
