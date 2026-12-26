@@ -2122,7 +2122,258 @@
         }
       ]
     },
-    "munitions": []
+    "munitions": [],
+    "manoeuvre": {
+      "id": "jet-du-lance-vapeur"
+    }
+  },
+  {
+    "id": "triple-canon-feu-d-enfer",
+    "type": "siege-engines",
+    "label": "Triple canon feu d'enfer",
+    "categorie": "distance",
+    "subType": {
+      "id": "armes-de-siege"
+    },
+    "weaponGroup": {
+      "id": "ingenierie"
+    },
+    "rendu": {
+      "id": "canon-a-repetition"
+    },
+    "munitions": [
+      "boulet-de-tank-et-poudre"
+    ],
+    "enc": 75,
+    "availability": "exotique",
+    "reach": null,
+    "range": 130,
+    "damage": {
+      "plusBF": false,
+      "flat": 9
+    },
+    "qualities": [
+      {
+        "id": "dangereuse"
+      },
+      {
+        "id": "recharge",
+        "value": 4
+      },
+      {
+        "id": "salve",
+        "value": 3
+      }
+    ],
+    "price": {
+      "gold": 500,
+      "silver": 0,
+      "brass": 0
+    },
+    "source": {
+      "book": "emperors-wrath",
+      "page": 25,
+      "note": "EW 19 l.52-54, l.5, l.32"
+    },
+    "descRef": {
+      "book": "emperors-wrath",
+      "ch": "19",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "helblaster-tri-gun",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "83d1a771231fe37a"
+        }
+      ]
+    }
+  },
+  {
+    "id": "canon-a-vapeur",
+    "type": "siege-engines",
+    "label": "Canon à vapeur (moyen)",
+    "categorie": "distance",
+    "subType": {
+      "id": "armes-de-siege"
+    },
+    "weaponGroup": {
+      "id": "ingenierie"
+    },
+    "rendu": {
+      "id": "canon"
+    },
+    "munitions": [
+      "boulet-de-tank-et-poudre",
+      "mitraille-et-poudre"
+    ],
+    "enc": 45,
+    "availability": "exotique",
+    "reach": null,
+    "range": 120,
+    "damage": {
+      "plusBF": false,
+      "flat": 12
+    },
+    "qualities": [
+      {
+        "id": "dangereuse"
+      },
+      {
+        "id": "recharge",
+        "value": 6
+      },
+      {
+        "id": "arme-d-equipe",
+        "value": 2
+      }
+    ],
+    "price": {
+      "gold": 100,
+      "silver": 0,
+      "brass": 0
+    },
+    "source": {
+      "book": "emperors-wrath",
+      "page": 25,
+      "note": "EW 19 l.56-58, l.5, l.28"
+    },
+    "descRef": {
+      "book": "emperors-wrath",
+      "ch": "19",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "steam-powered-cannons",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "6d20f47901da2f88"
+        }
+      ]
+    }
+  },
+  {
+    "id": "mortier-a-vapeur",
+    "type": "siege-engines",
+    "label": "Mortier à vapeur",
+    "categorie": "distance",
+    "subType": {
+      "id": "armes-de-siege"
+    },
+    "weaponGroup": {
+      "id": "ingenierie"
+    },
+    "rendu": {
+      "id": "mortier"
+    },
+    "munitions": [
+      "bombe-de-mortier",
+      "bombe-incendiaire-mortier"
+    ],
+    "enc": 45,
+    "availability": "exotique",
+    "reach": null,
+    "range": 160,
+    "damage": {
+      "aucun": true
+    },
+    "qualities": [
+      {
+        "id": "recharge",
+        "value": 4
+      },
+      {
+        "id": "arme-d-equipe",
+        "value": 2
+      }
+    ],
+    "price": {
+      "gold": 50,
+      "silver": 0,
+      "brass": 0
+    },
+    "source": {
+      "book": "emperors-wrath",
+      "page": 25,
+      "note": "EW 19 l.60-62, l.5, l.29"
+    },
+    "descRef": {
+      "book": "emperors-wrath",
+      "ch": "19",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "mortars",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "50245937b6c415f2"
+        }
+      ]
+    },
+    "indirect": true
+  },
+  {
+    "id": "pierrier-de-tank",
+    "type": "siege-engines",
+    "label": "Pierrier de tank",
+    "categorie": "distance",
+    "subType": {
+      "id": "armes-de-siege"
+    },
+    "weaponGroup": {
+      "id": "ingenierie"
+    },
+    "rendu": {
+      "id": "canon"
+    },
+    "munitions": [
+      "balles-et-poudre-pierrier",
+      "petites-munitions-et-poudre-pierrier"
+    ],
+    "enc": 5,
+    "availability": "rare",
+    "reach": null,
+    "range": 60,
+    "damage": {
+      "plusBF": false,
+      "flat": 14
+    },
+    "qualities": [
+      {
+        "id": "dangereuse"
+      },
+      {
+        "id": "recharge",
+        "value": 4
+      }
+    ],
+    "price": {
+      "gold": 20,
+      "silver": 0,
+      "brass": 0
+    },
+    "source": {
+      "book": "emperors-wrath",
+      "page": 28,
+      "note": "EW 20 l.13-15 ; EW 19 l.5, l.30"
+    },
+    "descRef": {
+      "book": "emperors-wrath",
+      "ch": "20",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "swivel-guns",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "ed98605334d63760"
+        }
+      ]
+    }
   },
   {
     "id": "mortier-nain",

@@ -1,14 +1,14 @@
 import { describe, it, expect } from 'vitest';
-import { maneuvers, symptoms, traits, porteurDeLaManoeuvre } from './index';
+import { maneuvers, siegeEngines, symptoms, traits, porteurDeLaManoeuvre } from './index';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
 import { collectionDuCatalogue } from './schemas/catalogue/catalogue';
 
 /**
- * Une manœuvre est la PROJECTION mécanique d'un Trait de créature (#1226), ou d'un symptôme (FOH 48 l.23) : son porteur porte la prose
+ * Une manœuvre est la PROJECTION mécanique d'un Trait de créature (#1226), d'un symptôme (FOH 48 l.23), ou d'une pièce (EW 19 l.66) : son porteur porte la prose
  * VERBATIM (LDB 338-343 « TRAITS DE CRÉATURE », Middenheim 115-117) et l'ancrage `source` ; la manœuvre
  * ne porte QUE ses champs mécaniques (activation, coût d'Avantage, ciblage, défense, `effects`, `stake`).
  *
- * Le lien est déclaré UNE fois, chez le porteur (`grantsManeuvers`) ; `porteurDeLaManoeuvre`
+ * Le lien est déclaré UNE fois, chez le porteur (`grantsManeuvers`, `manoeuvre` d'une pièce) ; `porteurDeLaManoeuvre`
  * en est l'index inverse dérivé — aucune seconde source de vérité côté manœuvre. Cet index étant une
  * `Map`, une manœuvre revendiquée par DEUX traits y serait écrasée en silence : le contrat d'UNICITÉ
  * ci-dessous l'interdit nommément.
@@ -34,6 +34,7 @@ describe('manœuvre → Trait projetant : une entité, une prose (#1226)', () =>
     for (const t of [...traits, ...symptoms]) {
       for (const r of t.grantsManeuvers ?? []) parManoeuvre.set(r.id, [...(parManoeuvre.get(r.id) ?? []), t.id]);
     }
+    for (const { id, manoeuvre } of siegeEngines()) if (manoeuvre) parManoeuvre.set(manoeuvre.id, [...(parManoeuvre.get(manoeuvre.id) ?? []), id]);
     const doubles = [...parManoeuvre.entries()]
       .filter(([, ids]) => ids.length > 1)
       .map(([man, ids]) => `${man} ← ${ids.join(' + ')}`);

@@ -20,12 +20,12 @@ import {
   isOutOfAction,
   hasCondition,
 } from '../../engine/conditions';
-import { aRecharger, loadRegister } from '../../engine/weaponLoad';
+import { aRecharger, loadRegister, weaponLoaded } from '../../engine/weaponLoad';
 import { actionsDeRecharge } from '../../engine/combatFeatures/dispatch';
 import { indiceDeRecharge } from '../../engine/crewedWeapon';
 import {
-  coupsRestants,
-  indiceDeRepetition,
+  magazineSize,
+  qualiteACapacite,
   resolveQualities,
 } from '../../engine/qualities/dispatch';
 import { equipeDeLaPiece, serviceDeLaPiece } from '../../engine/warMachineCrew';
@@ -674,8 +674,8 @@ export function rechargeDuTour(
     const arme = [...porteur.weapons, ...(servie && !porteur.weapons.some((w) => w.uid === servie.uid) ? [servie] : [])].find((w) => {
       if (weaponUid != null && w.uid !== weaponUid) return false;
       if (aRecharger(porteur, w)) return true;
-      const coups = coupsRestants(porteur, w, cat);
-      return !parTest && coups > 0 && coups < (indiceDeRepetition(w, cat) ?? 0);
+      const coups = weaponLoaded(porteur, w) ? loadRegister(porteur, w).chambered ?? 0 : 0;
+      return (!parTest || !!qualiteACapacite(w, 'salvo', cat)) && coups > 0 && coups < (magazineSize(w, cat) ?? 0); // AA 10 l.195
     });
     if (arme) return { porteur, arme };
   }

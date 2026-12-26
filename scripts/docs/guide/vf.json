@@ -1583,7 +1583,8 @@
     "arbalete-lourde-de-catechiste": "",
     "pieu-de-catechiste": "",
     "masque-de-neiglen": "Qui le porte a le Talent *Dur à cuire*, **+20** en Endurance, **+5** en Sociabilité et **−10** en Agilité, mais **−20** à tous ses Tests pour résister aux maladies.",
-    "enclume-du-destin": "**+20** aux Tests étendus de Forgeage de runes faits sur elle, et aux Tests des nains à 2 mètres pour dissiper un sort par *Résistance à la Magie*. Elle seule permet de frapper une rune du Destin. Qui se tient derrière est bien à couvert.\n\nElle ne se vend pas, et ne reçoit elle-même aucune rune. Chaque forteresse, ou presque, garde la sienne."
+    "enclume-du-destin": "**+20** aux Tests étendus de Forgeage de runes faits sur elle, et aux Tests des nains à 2 mètres pour dissiper un sort par *Résistance à la Magie*. Elle seule permet de frapper une rune du Destin. Qui se tient derrière est bien à couvert.\n\nElle ne se vend pas, et ne reçoit elle-même aucune rune. Chaque forteresse, ou presque, garde la sienne.",
+    "boulet-de-tank-et-poudre": ""
   },
   "creatures": {
     "humain-guet": "Patrouilles, portes et bâtiments importants. Le profil sert aussi pour des gardes et des soldats, mieux armurés.",
@@ -4188,11 +4189,17 @@
     "soute-epave": "Une galère de transport à deux mâts, pour la cargaison ou les troupes, souvent escortée d'un navire corbeau. Les corsaires la méprisent. Avec des soldats à bord, elle porte une rampe d'abordage à pointes.",
     "fleau-des-marees": "Un petit voilier de raid à un mât et à rames, qui s'échoue sans dommage sur une plage et remonte les rivières. Aucune arme, sauf celles de l'équipage.",
     "barque-a-fond-plat": "",
-    "peniche-strigani": ""
+    "peniche-strigani": "",
+    "tank-a-vapeur-au-triple-canon": "La configuration de l'*Emperor's Wrath* et de l'*Old Reliable*. L'arme principale tire droit devant, celle de la tourelle de tous côtés.\n\nMarcher et tirer se paient en Points de Vapeur, que quelqu'un fait monter à la chaudière. Un gros coup, ou une pression hors de ses bornes, cause un incident.",
+    "tank-a-vapeur-au-canon-a-vapeur": "La configuration du *Conqueror* et de l'*Indomitable*, que le Reiksmarshal veut donner à tous les tanks de l'Empire. Le canon demande deux servants.\n\nPour le reste, il se mène, se sert et casse comme le *Tank à vapeur au triple canon feu d'enfer*."
   },
   "siegeEngines": {
     "canon-barbe-de-bronze": "Un canon nain, commandé au clan Barbe-de-Bronze.",
     "lance-vapeur": "La vapeur jaillit en arc. Choisis une cible à moins de 20 mètres : elle est visée, avec tous ceux à moins de 5 mètres d'elle, et ceux entre elle et toi. **Un seul jet de Projectiles (Ingénierie)**, que chacun oppose avec Esquive. Qui perd subit +6 Dégâts, sans compter l'armure. On n'y gagne ni n'y perd d'Avantage.",
+    "triple-canon-feu-d-enfer": "Trois tubes sur un cercle à manivelle : chaque quart de tour en fait partir un. La Recharge ne rend qu'un point de *Salve* à la fois.",
+    "canon-a-vapeur": "Le boulet rebondit et fauche ceux qui entourent la cible ; si les cibles sont alignées, il peut en toucher plusieurs.",
+    "mortier-a-vapeur": "Il tire en cloche, par-dessus un mur. Les Dégâts sont ceux de la bombe.",
+    "pierrier-de-tank": "Un tank ouvert en porte deux, sur ses côtés. Ils visent partout, ne coûtent aucun Point de Vapeur et laissent l'arme principale en place.",
     "harpon-ravageur": "L'arme des chars de dompteurs elfes noirs : elle tire des harpons barbelés au bout d'une chaîne.",
     "baliste-faucheuse": "La baliste des navires et des remparts elfes noirs. Elle lâche au choix une grêle de traits ou un seul, bien plus puissant.",
     "faucheuse-celeste": "Une faucheuse plus petite, montée sur les tours pour abattre les dragons, les aigles géants et les griffons.",

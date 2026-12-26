@@ -9090,16 +9090,17 @@ Barak Varr makes use of a somewhat larger version on its heavy ships, called the
 
 | Arme | Portée | Dégâts | Atouts et Défauts |
 |---|---|---|---|
-| **Canon triple feu d'enfer**, principale d'origine | 130 | +9 | Dangereuse, Recharge 4†, Salve 3 |
-| **Canon à vapeur**, tourelle d'origine | 20 | +6 | Dangereuse, Explosion 5 |
-| **Canon moyen** à vapeur | 120 | +12 | Dangereuse, Recharge 6, Arme d'équipe 2 |
-| **Mortier** | 160 | selon la bombe | Recharge 4, Arme d'équipe 2 |
-| **Pierrier** | 60 | +14 | Dangereuse, Recharge 4 |
+| Triple canon feu d'enfer | = | = | = |
+| Lance-vapeur | = | = | = |
+| Canon à vapeur (moyen) | = | = | = |
+| Mortier à vapeur | = | selon la bombe | = |
+| Pierrier de tank | = | = | = |
 
 (EW 19 l.28-32)
 
-- **†** : la Recharge ne rend qu'un point de Salve à la fois. (EW 19 l.34)
-- **Le canon à vapeur** touche la cible, tout ce qui est à 5 mètres d'elle et entre elle et le tank : Test opposé, un seul jet contre l'Esquive de chacun. L'armure ne compte pas, et personne n'y gagne ni n'y perd d'Avantage. (EW 19 l.66)
+- **D'origine** : le triple canon feu d'enfer en arme principale, le lance-vapeur en tourelle. (EW 19 l.5)
+- **La Recharge du triple canon** ne rend qu'un point de Salve à la fois. (EW 19 l.34)
+- **Le lance-vapeur** touche la cible, tout ce qui est à 5 mètres d'elle et entre elle et le tank : Test opposé, un seul jet contre l'Esquive de chacun. L'armure ne compte pas, et personne n'y gagne ni n'y perd d'Avantage. (EW 19 l.66)
 
 | Munition | Prix | Portée | Dégâts | Atouts et Défauts |
 |---|---|---|---|---|
@@ -9183,7 +9184,7 @@ Barak Varr makes use of a somewhat larger version on its heavy ships, called the
 | **Canon** ou **mortier** | l'arme principale | Le mortier demande le toit ouvert |
 | **Proue renforcée** | l'arme principale | Endurance +10. Écraser fait +12 Dégâts |
 | **Deux pierriers** | rien | Toit ouvert. Ils visent partout, sans Vapeur |
-| **Couronne de Bazalgette** | le canon à vapeur | Une arquebuse avec Explosion 2, Percutante au lieu de Dévastatrice, À Répétition 2, Recharge 12 |
+| **Couronne de Bazalgette** | le lance-vapeur | Une arquebuse avec Explosion 2, Percutante au lieu de Dévastatrice, À Répétition 2, Recharge 12 |
 | **Tourelle ôtée** | la tourelle | Voir « Monter à bord » |
 | **Plateforme de combat** | la tourelle | −30 pour toucher ceux du dessus. Au corps à corps, il leur faut une arme Longue au moins, avec +20 |
 | **Toit ouvert** | la tourelle | Endurance et Blessures −20. On peut frapper l'équipage, avec −30 |

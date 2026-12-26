@@ -155,15 +155,15 @@
 
 | Arme | Prix | Enc | Disponibilité | Portée | Dégâts | Atouts et Défauts |
 |---|---|---|---|---|---|---|
-| *Steam-Powered Cannon (medium)* | 100 CO | 45 | Exotique | 120 | +12 | *Blackpowder, Dangerous, Reload 6, Crewed 2* |
-| *Mortar* | 50 CO | 45 | Exotique | 160 | — | *Blackpowder, Reload 4, Crewed 2* |
-| *Swivel Gun* | 20 CO | 5 | Rare | 60 | +14 | *Blackpowder, Dangerous, Reload 4* |
-| *Steam Gun* | 50 CO | 10 | Exotique | 20 | +6 | *Dangerous, Blast 5* |
-| *Helblaster Tri-Gun* | 500 CO | 75 | Exotique | 130 | +9 | *Blackpowder, Dangerous, Reload 4, Salvo 3* |
+| Canon à vapeur (moyen) | 100 CO | 45 | Exotique | 120 | +12 | *Blackpowder, Dangerous, Reload 6, Crewed 2* |
+| Mortier à vapeur | 50 CO | 45 | Exotique | 160 | — | *Blackpowder, Reload 4, Crewed 2* |
+| Pierrier de tank | 20 CO | 5 | Rare | 60 | +14 | *Blackpowder, Dangerous, Reload 4* |
+| Lance-vapeur | 50 CO | 10 | Exotique | 20 | +6 | *Dangerous, Blast 5* |
+| Triple canon feu d’enfer | 500 CO | 75 | Exotique | 130 | +9 | *Blackpowder, Dangerous, Reload 4, Salvo 3* |
 
-- ***Steam Gun*** : une cible à 20 yards au plus ; tous les Personnages à 5 yards d’elle, ou entre elle et le tank, sont frappés. Un seul jet de Projectiles (Ingénierie), opposé à l’Esquive de chacun ; qui n’esquive pas subit +6 et le DR, moins son Bonus d’Endurance, sans ses PA ; le tireur ne gagne ni ne perd d’Avantage (l.66).
+- **Lance-vapeur** : une cible à 20 yards au plus ; tous les Personnages à 5 yards d’elle, ou entre elle et le tank, sont frappés. Un seul jet de Projectiles (Ingénierie), opposé à l’Esquive de chacun ; qui n’esquive pas subit +6 et le DR, moins son Bonus d’Endurance, sans ses PA ; le tireur ne gagne ni ne perd d’Avantage (l.66).
 - ***Crewed*** : l’équipe possède la Compétence ; sous l’effectif, recharge doublée, puis *Imprecise*, puis *Dangerous* (l.68-89).
-- ***Salvo*** : autant de tirs que l’indice, −10 cumulé par tir de plus au même Tour ; elle se recharge à 0 (l.93, l.104, l.110).
+- ***Salvo*** : autant de tirs que l’indice, −10 cumulé par tir de plus au même Tour ; elle n’a besoin de Recharge qu’à 0 (l.93, l.104, l.110). Son indice de Recharge atteint ne rend qu’un tir (l.34).
 - Un raté d’une arme à *Salvo* joue d’abord son effet, puis cette table (l.97-102, l.106) ; le chiffre des unités du tir y sert de DR :
 
 | d10 | Effet |
