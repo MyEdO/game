@@ -169,6 +169,8 @@ import {
   type Echelle,
   type IssueDuLancer,
   type EntreeDuCoup,
+  compagnieDeLaPlace,
+  placeDuHeros,
   type EntreeDuJournal,
   type Jeu,
   type JetEnVue,
@@ -2800,6 +2802,14 @@ function seJoueAuLoin(s: Jeu, fait: FaitDuTour): boolean {
   return !Object.values(fait).some(nomme);
 }
 
+/** L'entrée `entree` se tait-elle au récit du groupe : des tirages, un fait du tour qui se joue au loin, l'ordre donné, ou ce
+ *  qui arrive au membre d'une autre compagnie. MyEdO/game#7827 ; MyEdO/game#7875 */
+function horsDuRecit(s: Jeu, entree: EntreeDuJournal): boolean {
+  if (entree.sorte === 'tour') return entree.fait.genre === 'ordre' || seJoueAuLoin(s, entree.fait);
+  const place = entree.sorte === 'fait' ? placeDuHeros(s, entree.fait.cible) : undefined;
+  return entree.sorte === 'tirages' || (!!place && compagnieDeLaPlace(s, place) !== s.compagnieDuGroupe);
+}
+
 /** Les lignes que le journal ajoute, numérotées à la suite des `avant` lignes déjà écrites : une par événement, son
  *  ton dit ce qu'il pèse ; les sous-lignes d'un événement (`detail`) vont au détail de la ligne qui les précède dans
  *  l'appel, montré à la demande, comme les tirages d'une entrée (`detailDeLEntree`) ; le début d'un round, à son rang
@@ -2823,7 +2833,7 @@ export function lignesDuJournal(etat: Jeu & { readonly catalogue?: Catalogue }, 
     const id = l.de === 'combat' && l.evenement.kind === 'round' ? `journal/round/${avant + i}` : `journal/${avant + i}`;
     return [...lignes, ...date, {
       ...ligne(id, texte, l.de === 'journal' ? 'neutre' : tonDeLEvenement(etat, l.evenement), proseDeLaRangee(entree) ?? detailDeLEntree(entree)),
-      ...(entree.sorte === 'tirages' || (entree.sorte === 'tour' && (entree.fait.genre === 'ordre' || seJoueAuLoin(etat, entree.fait))) ? { horsRecit: true as const } : {}),
+      ...(horsDuRecit(etat, entree) ? { horsRecit: true as const } : {}),
     }];
   }, []);
   return { lignes, jour };

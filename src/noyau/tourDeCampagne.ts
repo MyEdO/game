@@ -1175,17 +1175,17 @@ export const cheminVers = (s: Jeu, id: IdDeCompagnie, depuis: IdDeLieu, cible: I
   routesDepuis(s, id, depuis, heuresParJour).cheminVers(cible);
 
 /** Le départ du groupe vers le lieu `cible`, au plus court (`cheminVers`) : le lieu que gagne sa première marche et l'offre
- *  de la faire (`gesteDeMarcher`), ou d'ouvrir les préparatifs d'un chemin qui se prépare (`sePrepare`), les jours et le prix de tout le chemin ; `null` sans chemin, hors de tout lieu ou au lieu
+ *  de la faire (`gesteDeMarcher`), ou d'ouvrir les préparatifs d'un chemin qui se prépare (`sePrepare`), si elle l'a déjà reçu (`donne`), les jours et le prix de tout le chemin ; `null` sans chemin, hors de tout lieu ou au lieu
  *  même. PUR. MyEdO/game#7827 */
-export function departVers(s: Jeu & CatalogueDeLaPartie, cible: IdDeLieu): (GesteFermable & { par: IdDeLieu; surLeChamp: boolean; jours: number; prix: number }) | null {
+export function departVers(s: Jeu & CatalogueDeLaPartie, cible: IdDeLieu): (GesteFermable & { par: IdDeLieu; surLeChamp: boolean; donne: boolean; jours: number; prix: number }) | null {
   const ici = lieuDuGroupe(s)?.id;
   const chemin = ici === undefined || ici === cible ? [] : cheminVers(s, s.compagnieDuGroupe, ici, cible, undefined);
   if (ici === undefined || !chemin.length) return null;
   const [{ route, mode, vers }] = chemin;
-  const { geste: marcher, refus, surLeChamp } = gesteDeMarcher(s, s.compagnieDuGroupe, route, ici, mode);
+  const { geste: marcher, refus, surLeChamp, donne } = gesteDeMarcher(s, s.compagnieDuGroupe, route, ici, mode);
   const geste: GesteDuNoyau = !surLeChamp && chemin.some((x) => sePrepare(s, x.route, x.mode, x.jours)) ? { verbe: 'ouvrirLesPreparatifs', args: [route.id, mode, cible] } : marcher;
   const somme = (f: (t: TronconPaye) => number) => chemin.reduce((n, t) => n + f(t), 0);
-  return { geste, refus, par: vers, surLeChamp, jours: somme((t) => t.jours), prix: somme((t) => t.passage) };
+  return { geste, refus, par: vers, surLeChamp, donne: donne && geste === marcher, jours: somme((t) => t.jours), prix: somme((t) => t.passage) };
 }
 
 /** La part de ses vivres sous laquelle une compagnie se ravitaille avant de partir. Valeur maison MyEdO/game#7616 */

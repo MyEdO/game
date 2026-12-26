@@ -13,6 +13,7 @@ import { installerLesListesAChoisir } from '../kit/saisies';
 import { entreeDeLAccueil } from './accueil.testkit';
 import { cliquer, memoireNeuve, passer, PLAQUE_DE_LA_FENETRE, prochainClic } from './ecranDeCombat.testkit';
 import { poserLEcranDeJsdom } from './ecranDeJsdom.testkit';
+import { AUX_ORDRES } from './joueurDeCampagne.testkit';
 import type { pageDeCampagne } from './pageDeCampagne';
 
 /** La compression du navigateur (`compression.ts`), rendue d'un coup : un monde nu dépasse ce que le relay porte. */
@@ -186,22 +187,23 @@ export function pagesEnLigne({ demarrer, partie, deMarc, dAnna, reduire }: {
       table: () => ($('.table-en-ligne')?.textContent ?? '').replace(/\s/g, ' '),
       /** Ce que la table dit sur son écran de combat. */
       avis: () => (combat()?.querySelector('.avis-de-la-table:not([hidden])')?.textContent ?? '').replace(/\s/g, ' '),
-      /** Mène ses fenêtres jusqu'à ce que « Tour suivant » se presse, puis donne ses ordres. */
+      /** Mène ses fenêtres jusqu'à sa scène, puis y finit sa semaine depuis la carte. */
       async ordonner() {
         await j.mener();
+        await clic(AUX_ORDRES);
         await clic('[data-tour]:enabled');
       },
       /** Ce que son écran attend de lui : sa fenêtre, ou sa visite d'un site. */
       suite: () => [
         '[data-repartir]:enabled', '.vue :is([data-zone], [data-place]) .plaque.armee[data-jeu]:enabled',
         ...['jetValider', 'jetLancer', 'fenetreValider'].map((v) => `.vue [data-jeu*="${v}"]:enabled`),
-        ...['fouillerLeSite', 'quitterLeSite', 'entrerAuSite'].map((v) => `.lieu-ouvert [data-jeu*="${v}"]:enabled`), '.vue [data-jeu*="fenetreFermer"]:enabled',
+        ...['fouillerLeSite', 'quitterLeSite'].map((v) => `.gs-reponse[data-jeu*="${v}"]`), '.gs-lieu:has([data-touche="A"]) [data-offre="site"]', '.vue [data-jeu*="fenetreFermer"]:enabled',
       ].find((s) => $(s)),
       /** Presse ce que son écran attend de lui. */
       pas: () => clic(j.suite() ?? 'une suite'),
-      /** Mène ses fenêtres et sa visite d'un site jusqu'à la table ou à « Tour suivant ». */
+      /** Mène ses fenêtres et sa visite d'un site jusqu'à la table ou à sa scène. */
       async mener() {
-        for (let n = 0; n < 300 && !$('.table-en-ligne') && !$('[data-tour]:enabled') && !j.seBat(); n++) await j.pas();
+        for (let n = 0; n < 300 && !$('.table-en-ligne') && !$(AUX_ORDRES) && !j.seBat(); n++) await j.pas();
       },
       /** Une bataille est-elle ouverte sur sa page ? */
       seBat: () => combat() !== null,

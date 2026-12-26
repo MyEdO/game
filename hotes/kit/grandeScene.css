@@ -107,9 +107,13 @@
 .gs-outils .gs-outil { display: inline-flex; align-items: center; gap: calc(8 * var(--u)); font: 700 calc(20 * var(--u)) "Alegreya Sans", sans-serif; }
 .gs-outils .gs-outil:hover .gs-touche { background: var(--gs-os); color: var(--gs-nuit); }
 .gs-outils .gs-outil[aria-disabled="true"] { opacity: .5; }
-.gs-equipe { position: absolute; left: calc(44 * var(--u)); bottom: calc(34 * var(--u)); display: flex; gap: calc(14 * var(--u)); }
+/* la frise des portraits prend la largeur que les gestes du lieu lui laissent, et monte d'un rang au-delà */
+.gs-au-pied { position: absolute; left: calc(44 * var(--u)); right: calc(40 * var(--u)); bottom: calc(34 * var(--u)); display: flex; align-items: flex-end; justify-content: space-between; gap: calc(40 * var(--u)); }
+.gs-equipe { flex: 1; display: flex; flex-wrap: wrap-reverse; align-items: flex-end; gap: calc(14 * var(--u)); }
 .gs-equipe .gs-membre { width: calc(108 * var(--u)); font: 700 calc(18 * var(--u))/1.1 "Alegreya Sans", sans-serif; text-align: center; text-shadow: 0 1px 6px #000; }
 .gs-rond { display: block; width: calc(92 * var(--u)); height: calc(92 * var(--u)); margin: 0 auto calc(6 * var(--u)); overflow: hidden; border: calc(3 * var(--u)) solid var(--gs-toile); border-radius: 50%; background: var(--gs-rond); }
+.gs-equipe:has(> :nth-child(9)) .gs-membre { width: calc(84 * var(--u)); font-size: calc(15 * var(--u)); }
+.gs-equipe:has(> :nth-child(9)) .gs-rond { width: calc(64 * var(--u)); height: calc(64 * var(--u)); }
 .gs-membre:hover .gs-rond { border-color: var(--gs-or); }
 .grande-scene :is(.gs-rond, .gs-visage) :is(.portrait, .portrait > div) { width: 100%; height: 100%; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; clip-path: none; }
 .grande-scene :is(.gs-rond, .gs-visage) .portrait::before, .grande-scene :is(.gs-rond, .gs-visage) .portrait::after { display: none; }
@@ -118,12 +122,13 @@
 .gs-vie i { display: block; height: 100%; background: #7bb36a; }
 .gs-etat { display: block; margin-top: calc(3 * var(--u)); font: 600 calc(15 * var(--u))/1.1 "Alegreya Sans", sans-serif; color: var(--gs-perte); }
 .gs-vie i.bas { background: var(--gs-voile); }
-.gs-lieu { position: absolute; right: calc(40 * var(--u)); bottom: calc(36 * var(--u)); text-align: right; text-shadow: 0 1px 8px #000; }
+.gs-lieu { flex: none; max-width: calc(820 * var(--u)); text-align: right; text-shadow: 0 1px 8px #000; }
 .gs-lieu h1 { font-size: calc(42 * var(--u)); }
 .gs-lieu p { margin-top: calc(4 * var(--u)); font: calc(20 * var(--u)) "Alegreya Sans", sans-serif; color: var(--gs-os-2); }
-.gs-lieu .gs-outils { justify-content: flex-end; margin-top: calc(14 * var(--u)); }
+.gs-lieu .gs-outils { flex-wrap: wrap; justify-content: flex-end; row-gap: calc(12 * var(--u)); margin-top: calc(14 * var(--u)); }
 .gs-nouvelles { position: absolute; left: 50%; bottom: calc(180 * var(--u)); width: calc(760 * var(--u)); transform: translateX(-50%); display: grid; gap: calc(6 * var(--u)); text-align: center; text-shadow: 0 1px 6px #000, 0 0 12px #000; }
 .gs-nouvelles p { animation: gs-nouvelle 9s forwards; }
+.gs-au-pied > .gs-nouvelles { bottom: calc(100% + 16 * var(--u)); }
 .parle > .gs-nouvelles { bottom: auto; top: calc(40 * var(--u)); }
 .gs-chrome .gs-refus { justify-self: center; padding: calc(8 * var(--u)) calc(18 * var(--u)); background: rgba(var(--gs-fond), .93); color: var(--gs-perte); }
 @keyframes gs-nouvelle { 0% { opacity: 0; } 6%, 80% { opacity: 1; } 100% { opacity: 0; } }

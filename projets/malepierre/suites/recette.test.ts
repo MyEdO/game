@@ -47,6 +47,13 @@ function relue(save: SaveGame): SaveGame {
   return lue;
 }
 
+/** Le bourg entré sans la carte de sa campagne : ce qui en dépend, son fil et ses établissements, laisse la place à un armurier. */
+function bourgSansCarte(): Scene {
+  const bourg = sceneDuPaquet('bourg');
+  const armurier: Scene['entities'][number] = { id: 'marchand', kind: 'personnage', creature: { id: 'humain' }, pos: { x: 22, y: 11 }, merchant: { archetype: { id: 'armurier' }, settlement: 'ville' } };
+  return { ...bourg, triggers: [], entities: [...bourg.entities.filter((e) => !e.etablissement), armurier] };
+}
+
 /** Le pilotage de la partie `o` : `exiger` un résultat appliqué, ses jetons repris jusqu'au dernier comme l'hôte vide
  *  son horloge ; `envoyer` une intention exigée ; `drainer` la cascade ouverte jusqu'à sa clôture (`draineCascade`). */
 function pilote(o: PartieDeLHote) {
@@ -108,7 +115,7 @@ describe('recette du projet malepierre', () => {
   it('la partie jouée, sauvée puis rechargée par son point d’entrée garde son état par sa seule sauvegarde', () => {
     const o = ouvrir(1);
     expect(o.partie.envoyer({ type: 'recruterLeHeros', args: [{ brouillon: brouillonLeve(o, brouillonDeLaPartie(1, 0)) }] }).issue).toBe('appliquee');
-    expect(o.partie.entrer({ scene: sceneDuPaquet('bourg') }).issue).toBe('appliquee');
+    expect(o.partie.entrer({ scene: bourgSansCarte() }).issue).toBe('appliquee');
     const heure = o.partie.etat().gameTime;
     const { envoyer, drainer } = pilote(o);
     envoyer({ type: 'ouvrirLeRepos', args: [] }, 'repos de la nuit');
@@ -313,8 +320,9 @@ describe('recette du projet malepierre', () => {
         expect(o.partie.etat().lastNightDay, 'la nuit n’est pas dormie').toBe(dayIndex(o.partie.etat().gameTime));
         releverLesMorts();
 
-        exiger(o.partie.entrer({ scene: sceneDuPaquet('bourg') }), 'entrée au bourg');
-        envoyer({ type: 'cliquerLaCase', args: [sceneDuPaquet('bourg').entities.find((e) => e.id === 'marchand')!.pos, 'marchand'] }, 'marche jusqu’à l’échoppe');
+        const bourg = bourgSansCarte();
+        exiger(o.partie.entrer({ scene: bourg }), 'entrée au bourg');
+        envoyer({ type: 'cliquerLaCase', args: [bourg.entities.find((e) => e.id === 'marchand')!.pos, 'marchand'] }, 'marche jusqu’à l’échoppe');
         const vendables = marchandEnVue(o.partie.etat())!.vente.heros.find((h) => h.id === premier)!.possessions.filter((p) => butin.includes(p.uid) && p.refus === null);
         expect(vendables.length, 'aucun objet du butin vendable').toBeGreaterThan(0);
         for (const p of vendables) envoyer({ type: 'fenetreChoisir', args: ['marchand', 'ajouterALaVente', p.uid] }, `vente de ${p.nom}`);

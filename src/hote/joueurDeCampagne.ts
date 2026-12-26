@@ -235,6 +235,12 @@ export function ouvrirLaPartieJoueur(campagne: PartieDeCampagne, lancement: Lanc
     const { resultat } = yield* rencontreDuMonde(o, campagne.contenu, (derivee, recus) => rencontreParReprise(derivee, recus, { choisir: choisirSansJoueur }));
     return yield* resultatParReprise(o, resultat, panneau);
   }
+  /** Les compagnies de ce joueur qui attendent un ordre, hors de celles d'un joueur absent, que l'IA mène. MyEdO/game#5325 */
+  const aOrdonner = () => ordresDuSiege(etat(), etat().net.mySeat)
+    .filter((x) => !x.ordre && x.offre.length && compagnieParId(etat(), x.compagnie)!.participant === undefined).map((x) => x.compagnie);
+  /** Ouvre l'écran du lieu où se tient le groupe ; rien s'il l'est déjà, ou en route. */
+  const ouvrirLeLieu = (panneau: PanneauDeLHote): CoupJoue => (lieuDuGroupe(etat()) && !etat().lieuOuvert
+    ? jouerLeJeu(o, { type: NOM_DE_VERBE.ouvrirLeLieu, args: [] }, panneau) : { panneau, journal: [], resultats: [] });
   const nomDeLEspece = (id: string) => entreeDe('species', id, etat().catalogue)?.label ?? id;
   return {
     o,
@@ -331,7 +337,8 @@ export function ouvrirLaPartieJoueur(campagne: PartieDeCampagne, lancement: Lanc
       }));
     },
     /** Commence la partie, l'ouverture du jeu jouée (`jouerLOuverture`), au lieu de l'origine `id` de la campagne, qui y pose
-     *  ce qu'elle donne (`flow`) ; sans origine, au départ de la partie. MyEdO/game#7827 ; MyEdO/game#5215 */
+     *  ce qu'elle donne (`flow`) ; sans origine, au départ de la partie. Le groupe s'y pose, et joue les déclencheurs de sa case.
+     *  MyEdO/game#7827 ; MyEdO/game#5215 ; MyEdO/game#7875 */
     commencer(poser: (coup: CoupJoue) => void, id?: string) {
       const origine = originesDuGroupe(etat()).find((x) => x.origine.id === id)?.origine;
       const lieu = lieuDuDepart(origine?.lieu?.id);
@@ -340,6 +347,7 @@ export function ouvrirLaPartieJoueur(campagne: PartieDeCampagne, lancement: Lanc
       const arrivee = depart !== undefined || origine?.lieu ? [flowFromEffects([{ type: 'ops', on: 'groupe', ops: [{ op: 'deplacerCompagnie', vers: { lieu: { id: lieu.id } } }] }])] : [];
       const etapes = [...arrivee, ...(origine?.flow ? [origine.flow] : [])];
       if (etapes.length) poser(jouerLeFlow({ kind: 'sequence', etapes }, entree.panneau));
+      poser(jouerLeResultat(o, o.partie.poserLeGroupe(etat().partyPos), entree.panneau));
     },
     /** Ce qu'est le héros en une ligne : son Espèce, sa Carrière, son Statut. MyEdO/game#7827 */
     quiEst: (h: Combatant) => [h.species && nomDeLEspece(h.species), careerLabelFor(h), libelleDuStatut(actorStatus(h, etat().catalogue))].filter(Boolean).join(' · '),
@@ -366,21 +374,20 @@ export function ouvrirLaPartieJoueur(campagne: PartieDeCampagne, lancement: Lanc
       const auberge = hebergementsDuLieu(s).find((h) => refusDuRepos(s, h.id) === null);
       return auberge ? jouerLeJeu(o, { type: NOM_DE_VERBE.ouvrirLeRepos, args: [auberge.id] }, panneau) : jouer([{ type: 'rest', lodging: 'camp', days: 1 }], panneau);
     },
-    /** Donne l'ordre de tenir à chaque compagnie de ce joueur qui en attend un, hors de celles d'un joueur absent, que l'IA
-     *  mène. MyEdO/game#5325 */
-    tenirLesAutres: (panneau: PanneauDeLHote): CoupJoue[] => ordresDuSiege(etat(), etat().net.mySeat)
-      .filter((x) => !x.ordre && x.offre.length && compagnieParId(etat(), x.compagnie)!.participant === undefined)
-      .map(({ compagnie }) => jouerLeJeu(o, { type: NOM_DE_VERBE.ordonner, args: [compagnie, { verbe: 'tenir' }] }, panneau)),
+    /** Une autre compagnie de ce joueur que celle du groupe attend-elle un ordre ? MyEdO/game#7875 */
+    autresAOrdonner: (): boolean => aOrdonner().some((c) => c !== etat().compagnieDuGroupe),
+    /** Donne l'ordre de tenir à chaque compagnie de ce joueur qui en attend un (`aOrdonner`). MyEdO/game#5325 */
+    tenirLesAutres: (panneau: PanneauDeLHote): CoupJoue[] => aOrdonner()
+      .map((compagnie) => jouerLeJeu(o, { type: NOM_DE_VERBE.ordonner, args: [compagnie, { verbe: 'tenir' }] }, panneau)),
+    ouvrirLeLieu,
     semaine: (panneau: PanneauDeLHote) => jouer([{ type: 'interlude', weeks: 1 }], panneau),
     /** Le tour se déroule-t-il de lui-même (`tourADerouler`), rien n'attendant le joueur. MyEdO/game#7827 */
     tourDu: () => tourADerouler(etat()) && !etat().battle && !fenetreDuJeu(etat()),
     /** Résout le tour de campagne (`gesteDeResoudreLeTour`) de l'écran du lieu du groupe, ses fenêtres laissées au joueur, et cède
      *  à chaque reprise de l'horloge (`resultatParReprise`) ; lève son refus. MyEdO/game#7024 ; MyEdO/game#5982 */
     *tourSuivant(panneau: PanneauDeLHote): Generator<void, CoupJoue> {
-      if (lieuDuGroupe(etat()) && !etat().lieuOuvert) {
-        const ouverture = jouerLeJeu(o, { type: NOM_DE_VERBE.ouvrirLeLieu, args: [] }, panneau);
-        if (refusDesResultats(o, ouverture.resultats)) return ouverture;
-      }
+      const ouverture = ouvrirLeLieu(panneau);
+      if (refusDesResultats(o, ouverture.resultats)) return ouverture;
       const { geste, refus } = gesteDeResoudreLeTour(etat());
       if (refus) throw new Error(humanizeRefus(refus, etat().catalogue));
       return yield* resultatParReprise(o, jouerLAppel(o.partie, { type: geste.verbe, args: [...geste.args] }), panneau);

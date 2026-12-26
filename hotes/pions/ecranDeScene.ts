@@ -35,8 +35,9 @@ const MARCHE = { parCase: 165, auMoins: 260, auPlus: 2600, suivi: 190 };
 /** Ce que la vue, une fois tenue, met à se redessiner nette à son échelle (ms). */
 const NETTE_MS = 220;
 /** Les bords de l'écran que les sorties laissent libres, en cotes de la maquette : l'histoire et les outils en haut, `entre`
- *  lesquels elles montent jusqu'au `faite`, le groupe et le lieu au pied. */
-const BORDS_DES_SORTIES = { haut: 300, faite: 60, entre: [700, 1470], bas: 250, cotes: 40 };
+ *  lesquels elles montent jusqu'au `faite`, au pied le groupe et le lieu, plus haut au-dessus de la frise ou des gestes qui montent
+ *  davantage ; `rang` : du milieu d'une sortie à celui de sa voisine, `pied` : à ce qu'elle surplombe. */
+const BORDS_DES_SORTIES = { haut: 300, faite: 60, entre: [700, 1470], bas: 250, cotes: 40, rang: 75, pied: 36 };
 /** Du milieu d'une sortie au sol (`.gs-seuil`) à son bord, en cotes du plateau, puis de ce bord au milieu de son nom, en
  *  cotes de la maquette ; `auDessus` : ce dont le nom d'une porte se tient au-dessus d'elle, en cotes du plateau. */
 const SEUIL = { demi: 13.5, nom: 30, auDessus: 88 };
@@ -76,6 +77,9 @@ export function monterLEcranDeScene(racine: HTMLElement, dessins: DessinsDeLHote
   let parle = false;
   let porteurs = new Map<string, VueDeLaGrandeScene['scene']['porteurs'][number]>();
   let seuils: { bouton: HTMLButtonElement; pos: { x: number; y: number }; px: number; py: number }[] = [];
+  // Ce qui tient le pied de l'écran, d'où les sorties s'écartent : la frise du groupe, les gestes du lieu.
+  let auPied: DOMRect[] = [];
+  const mesurerLePied = () => { auPied = [...pose.querySelectorAll('.gs-equipe, .gs-lieu')].map((e) => e.getBoundingClientRect()); };
   // Où chaque héros se montre, pas après pas.
   let figures = new Map<string, Pas>();
   // La marche en cours : ce qui la finit d'un coup, ce qui reste au meneur à parcourir, et ce qui attend son arrivée.
@@ -85,15 +89,23 @@ export function monterLEcranDeScene(racine: HTMLElement, dessins: DessinsDeLHote
   /** Pose chaque sortie à sa case, au bord de l'écran quand la vue ne la montre pas, à l'écart des autres. */
   const poserLesSorties = (x: number, y: number, k: number) => {
     const u = Math.min(racine.clientWidth / 1920, racine.clientHeight / 1080);
-    const posees: { x: number; y: number }[] = [];
+    const posees: { x: number; y: number }[] = [], { rang, pied } = BORDS_DES_SORTIES;
     for (const { bouton, px, py } of [...seuils].sort((a, b) => a.py - b.py)) {
       const vrai = [x + px * k, y + (py + SEUIL.demi) * k + SEUIL.nom * u];
       const demi = bouton.offsetWidth / 2 + BORDS_DES_SORTIES.cotes * u;
       const x0 = Math.min(racine.clientWidth - demi, Math.max(demi, vrai[0]));
       const [de, a] = BORDS_DES_SORTIES.entre;
       const haut = BORDS_DES_SORTIES[x0 - demi > de * u && x0 + demi < a * u ? 'faite' : 'haut'] * u;
-      const ou = { x: x0, y: Math.min(racine.clientHeight - BORDS_DES_SORTIES.bas * u, Math.max(haut, vrai[1])) };
-      for (const p of posees) if (Math.abs(p.x - ou.x) < 2 * demi && Math.abs(p.y - ou.y) < 74 * u) ou.y = p.y + 74 * u;
+      const bas = Math.min(racine.clientHeight - BORDS_DES_SORTIES.bas * u, ...auPied.filter((r) => x0 + demi > r.left && x0 - demi < r.right).map((r) => r.top - pied * u));
+      const ou = { x: x0, y: Math.min(bas, Math.max(haut, vrai[1])) };
+      // À l'écart d'une voisine : dessous, sinon, le pied atteint, au-dessus.
+      const voisine = () => posees.find((p) => Math.abs(p.x - ou.x) < 2 * demi && Math.abs(p.y - ou.y) < (rang - 1) * u);
+      for (let p = voisine(), sens = 1; p; p = voisine()) {
+        ou.y = p.y + sens * rang * u;
+        if (ou.y <= bas) continue;
+        ou.y = bas;
+        sens = -1;
+      }
       posees.push(ou);
       const [dx, dy] = [vrai[0] - ou.x, vrai[1] - ou.y];
       bouton.classList.toggle('au-bord', Math.hypot(dx, dy) > 60 * u);
@@ -176,7 +188,11 @@ export function monterLEcranDeScene(racine: HTMLElement, dessins: DessinsDeLHote
     poser(0);
     image = requestAnimationFrame(avancer);
   };
-  addEventListener('resize', () => { if (!racine.hidden) viser(); }, { signal: vie });
+  addEventListener('resize', () => {
+    if (racine.hidden) return;
+    mesurerLePied();
+    viser();
+  }, { signal: vie });
   addEventListener('keydown', (e) => {
     if (marche?.attendue && !racine.hidden) return void (e.preventDefault(), marche.finir());
     if (racine.hidden || e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || (e.target as Element | null)?.closest?.(`input, textarea, select, dialog, .pause${e.key !== 'Escape' && racine.matches('.en-fond, .sous-fenetre') ? ', .vue' : ''}`)) return;
@@ -305,8 +321,9 @@ export function monterLEcranDeScene(racine: HTMLElement, dessins: DessinsDeLHote
       ];
       sorties.replaceChildren(...seuils.map((x) => x.bouton));
       const parti = figures;
+      const groupe = new Set(etat.party.map((h) => h.id));
       figures = new Map(vus.flatMap((c) => {
-        if (c.camp !== 'heros' || !c.pos) return [];
+        if (!groupe.has(c.id) || !c.pos) return [];
         const { px, py, rang } = placeDuPion(sol!, c.pos[0], c.pos[1], c.empreinte, c.pos[2]);
         return [[c.id, [px, py, rang] as Pas]];
       }));
@@ -321,6 +338,7 @@ export function monterLEcranDeScene(racine: HTMLElement, dessins: DessinsDeLHote
         meneur = ou;
         montrer(monterLeGabarit('grandeScene', v, dessins), { moment: v.scene.moment, au: 'jeu' });
         racine.classList.toggle('sous-fenetre', v.fenetre);
+        mesurerLePied();
         viser();
       };
       const cases = chemin.map((c): Pas => { const { px, py, rang } = placeDuPion(sol!, c.x, c.y, 1, c.z); return [px, py, rang]; });

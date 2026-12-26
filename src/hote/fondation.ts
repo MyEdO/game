@@ -60,8 +60,9 @@ function metier(h: Combatant, dominante: string | undefined, cat: Catalogue): st
 
 const parSemaine = (h: Combatant, cat: Catalogue): string => t('ecran.fondation.parSemaine', { gages: formatMoney(semaineDeGages(h, cat)) });
 
-/** Les recrues offertes au groupe de `etat`, celles d'un même métier ensemble, dans l'ordre de l'offre. */
-function recrues(etat: EtatDeLaFondation, dominante: string | undefined, cat: Catalogue): Entite[] {
+/** Les recrues offertes au groupe de `etat`, celles d'un même métier ensemble, dans l'ordre de l'offre : son `nom`, celle qui
+ *  s'engage d'abord (`offre`), ses gages de la semaine, et combien l'attendent (`offertes`). */
+export function recruesParMetier(etat: Parameters<typeof candidatsOfferts>[0] & Parameters<typeof placeDuHeros>[0], dominante: string | undefined, cat: Catalogue) {
   const parMetier = new Map<string, { h: Combatant; offre: ReturnType<typeof candidatsOfferts>[number] }[]>();
   for (const offre of candidatsOfferts(etat)) {
     const { heros: h } = garanti(placeDuHeros(etat, offre.id), offre.id, 'place de la recrue');
@@ -70,14 +71,16 @@ function recrues(etat: EtatDeLaFondation, dominante: string | undefined, cat: Ca
   }
   return [...parMetier].map(([nom, offertes]) => {
     const { h, offre } = offertes.find((o) => o.offre.refus === null) ?? offertes[0];
-    return entite(`recrue/${offertes[0].offre.id}`, nom, [
-      ligne('reste', t('ecran.fondation.aRecruter', { n: offertes.length })),
-      ligne('gages', parSemaine(h, cat)),
-      portraitDe(offre.id),
-      { ...bouton(`engager/${offre.id}`, t('ecran.groupe.engager'), offre.engagement, false, humanizeRefus(offre.refus, cat)), apercu: apercuDuCandidat(offre, etat, cat) },
-    ]);
+    return { nom, offre, gages: parSemaine(h, cat), offertes };
   });
 }
+
+const recrues = (etat: EtatDeLaFondation, dominante: string | undefined, cat: Catalogue): Entite[] => recruesParMetier(etat, dominante, cat).map(({ nom, offre, gages, offertes }) => entite(`recrue/${offertes[0].offre.id}`, nom, [
+  ligne('reste', t('ecran.fondation.aRecruter', { n: offertes.length })),
+  ligne('gages', gages),
+  portraitDe(offre.id),
+  { ...bouton(`engager/${offre.id}`, t('ecran.groupe.engager'), offre.engagement, false, humanizeRefus(offre.refus, cat)), apercu: apercuDuCandidat(offre, etat, cat) },
+]));
 
 /** Les zones de la compagnie qui se fonde dans la partie `etat`, sans autre chef à lui donner que celui que le joueur crée. */
 export function zonesDeLaFondation(etat: EtatDeLaFondation): ZonesDeLaFondation {

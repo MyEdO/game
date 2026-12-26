@@ -29,6 +29,7 @@ export {
   herosPlaces,
   membreParId,
   membresDeLaCompagnieDuGroupe,
+  compagnieDeLaPlace,
   placeDuHeros,
   reserveDuGroupe,
   reserveDuHeros,
@@ -964,6 +965,7 @@ export { bordEnVue } from './bordEnVue';
 export { libreAuTerme } from './justiceFlow';
 export {
   echoppesDuLieu,
+  entreesDuLieu,
   objectifsDeLOffre,
   refusDePrendreLOffre,
   hebergementsDuLieu,

@@ -10,6 +10,7 @@ import { entreeDeLAccueil } from '../../../hotes/pions/accueil.testkit';
 import { partie } from '../partie';
 import { neGarderQue } from '../../../src/noyau/bandesDeJoueurs.testkit';
 import { ecoutes, lire, livrer, pagesEnLigne, recusAJouer } from '../../../hotes/pions/enLigne.testkit';
+import { AUX_ORDRES } from '../../../hotes/pions/joueurDeCampagne.testkit';
 import { demarrer } from '../page';
 import { ESHIN, IA_EN_LIGNE, MORDHEIM, SIGMAR, nomDe } from './bandes.testkit';
 
@@ -97,7 +98,7 @@ describe('la partie en ligne de Malepierre (MyEdO/game#5325)', () => {
     await marc.presser(t('ecran.table.retoucher'));
     await marc.clic('[data-geste="commencer"]:enabled');
     await marc.presser(t('ecran.fondation.entrer'));
-    expect([membresDAnna.length, anna.$('.lieu-ouvert') !== null]).toEqual([6, true]);
+    expect([membresDAnna.length, anna.$(AUX_ORDRES) !== null]).toEqual([6, true]);
     for (const nom of membresDAnna) expect(marc.dit(), `Marc lit ${nom}`).not.toContain(nom);
     for (const nom of membresDeMarc) expect([anna.dit().includes(nom), recusAJouer(relais, 1).some((texte) => texte.includes(nom))], `Anna lit ${nom}`).toEqual([false, false]);
     await anna.clic('[data-observer]:enabled');
@@ -118,7 +119,7 @@ describe('la partie en ligne de Malepierre (MyEdO/game#5325)', () => {
     await marc.ordonner();
     await marc.mener();
     await anna.mener();
-    expect([marc, anna].map((j) => j.$('[data-tour]:enabled') !== null), 'la semaine 2 chez chacun').toEqual([true, true]);
+    expect([marc, anna].map((j) => j.$(AUX_ORDRES) !== null), 'la semaine 2 chez chacun').toEqual([true, true]);
     await marc.ordonner();
     expect(marc.titre()).toBe(t('ecran.table.semaine', { n: 2 }));
     for (const nom of membresDAnna) expect(marc.dit(), `Marc lit ${nom}`).not.toContain(nom);
@@ -134,26 +135,27 @@ describe('la partie en ligne de Malepierre (MyEdO/game#5325)', () => {
     await elle.repondre('reprendre');
     await elle.heberger();
     expect(elle.sieges().slice(0, 2)).toEqual([['Anna', nomDe(SIGMAR), t('ecran.table.joue')], ['Marc', nomDe(MORDHEIM), t('ecran.table.absent')]]);
-    for (const nom of [...membresDAnna, ...membresDeMarc]) expect(elle.dit(), `la table dit ${nom}`).not.toContain(nom);
+    for (const nom of [...membresDAnna, ...membresDeMarc]) expect(elle.table(), `la table dit ${nom}`).not.toContain(nom);
+    for (const nom of membresDeMarc) expect(elle.dit(), `Anna lit ${nom}`).not.toContain(nom);
     await elle.presser(t('ecran.table.jouerMaSemaine'));
     await elle.ordonner();
     expect(elle.titre(), 'la semaine attend Marc').toBe(t('ecran.table.semaine', { n: 2 }));
     await elle.presser(t('ecran.table.confier', { nom: 'Marc' }));
     await elle.mener();
-    expect(elle.$('[data-tour]:enabled'), 'la semaine se joue sans Marc').not.toBeNull();
+    expect(elle.$(AUX_ORDRES), 'la semaine se joue sans Marc').not.toBeNull();
 
     await lui.repondre('salon');
     await lui.rejoindre();
     await lui.choisir(MORDHEIM);
     await lui.mener();
-    expect(lui.$('[data-tour]:enabled'), 'Marc retrouve sa bande').not.toBeNull();
+    expect(lui.$(AUX_ORDRES), 'Marc retrouve sa bande').not.toBeNull();
     expect(membresDeMarc.some((nom) => lui.dit().includes(nom))).toBe(true);
     await elle.ordonner();
     expect(elle.titre()).toBe(t('ecran.table.semaine', { n: 3 }));
     await lui.ordonner();
     await elle.mener();
     await lui.mener();
-    expect([elle, lui].map((j) => j.$('[data-tour]:enabled') !== null), 'la semaine 4 chez chacun').toEqual([true, true]);
+    expect([elle, lui].map((j) => j.$(AUX_ORDRES) !== null), 'la semaine 4 chez chacun').toEqual([true, true]);
     for (const nom of membresDeMarc) expect(elle.dit(), `Anna lit ${nom}`).not.toContain(nom);
 
     autreSoir.couper(1);
@@ -164,7 +166,7 @@ describe('la partie en ligne de Malepierre (MyEdO/game#5325)', () => {
     await elle.presser(t('ecran.table.jouerMaSemaine'));
     await elle.ordonner();
     await elle.mener();
-    expect(elle.$('[data-tour]:enabled'), 'la semaine se joue sans Marc').not.toBeNull();
+    expect(elle.$(AUX_ORDRES), 'la semaine se joue sans Marc').not.toBeNull();
     const carl = joueur(autreSoir, 'Carl', 2);
     await carl.rejoindre();
     expect(carl.$('.rang-des-ecus'), 'Carl choisit').not.toBeNull();
@@ -173,13 +175,15 @@ describe('la partie en ligne de Malepierre (MyEdO/game#5325)', () => {
     expect(carl.dit()).toContain(t('ecran.table.factionSansJoueur', { factions: nomDe(MORDHEIM) }));
     await carl.choisir(MORDHEIM);
     await carl.mener();
-    expect(carl.$('[data-tour]:enabled'), 'Carl joue la bande de Marc').not.toBeNull();
+    expect(carl.$(AUX_ORDRES), 'Carl joue la bande de Marc').not.toBeNull();
   }, 300_000);
 
   it('chaque partie que le joueur ferme, en ligne ou seul, rend les écoutes qu’elle a prises à la fenêtre et au document', async () => {
     const j = joueur(relaisFactice(lire), 'Marc', 0);
     const auTitre = async () => {
-      await j.clic('[data-jeu=\'{"salon":false}\'], [data-geste="titre"], [data-observer]:enabled');
+      const quitter = '[data-jeu=\'{"salon":false}\'], [data-geste="titre"], [data-observer]:enabled, .pause [data-jeu=\'{"quitter":true}\']';
+      if (!j.$(quitter)) await j.clic('.grande-scene [data-geste="menu"]');
+      await j.clic(quitter);
       return ecoutes();
     };
     const avant = await auTitre();
