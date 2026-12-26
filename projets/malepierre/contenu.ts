@@ -207,10 +207,18 @@ const SCENARIOS: NonNullable<ReglageDuTour['scenarios']> = [
   },
 ];
 
+/** Ce que fait le chef d'une bande que mène l'ordinateur devant une bande hostile du même lieu : l'orgueilleux attaque, sauf à un contre
+ *  deux ; l'ambitieux, un lieu qu'il prendrait ou plus faible que lui ; l'intéressé, la seule proie nettement plus faible, sinon il s'allie
+ *  contre plus fort ; le fidèle à son devoir, l'ennemie en guerre avec sa faction. Valeur maison, d'adaptation MyEdO/game#7875 */
+const TEMPERAMENTS: NonNullable<ReglageDuTour['croisement']> = {
+  orgueil: { rapport: 0.5 }, ambition: { rapport: 1, lieuAPrendre: true }, interet: { rapport: 1.5, allie: true }, devoir: { guerre: true },
+};
+
 /** Le tour d'une semaine, ses rencontres jouées, l'objectif principal au vainqueur, plus haut contre plus fort que lui
- *  (CRB 076 l.137), la survie et l'antagoniste aux deux bandes (CRB 076 l.129, l.132 ; MyEdO/game#5201 § 7), et la fouille des deux camps, celle du vainqueur à +10 au dé de la table, ce que vaut un Avantage (LDB 14 l.215 ; MyEdO/game#5274). Valeur d'adaptation MyEdO/game#5215 */
+ *  (CRB 076 l.137), la survie et l'antagoniste aux deux bandes (CRB 076 l.129, l.132 ; MyEdO/game#5201 § 7), et la fouille des deux camps, celle du vainqueur à +10 au dé de la table, ce que vaut un Avantage (LDB 14 l.215 ; MyEdO/game#5274) ; les bandes d'un même lieu y choisissent de se battre (`TEMPERAMENTS`), et ne voient que leur lieu et ses voisins (MyEdO/game#7875). Valeur d'adaptation MyEdO/game#5215 */
 export const REGLAGE_DU_TOUR: ReglageDuTour = {
   duree: { semaines: 1 }, rencontre: RENCONTRE_DE_LA_BATAILLE, levees: LEVEES, rencontres: 'jouees', fouille: { vainqueur: 10 }, scenarios: SCENARIOS, giteEtCouvert: 'payes', trajets: 'locaux',
+  croisement: TEMPERAMENTS, vue: 'voisins',
   combat: { survie: { bareme: 'survie' }, antagoniste: { bareme: 'antagoniste', valeur: 15 } },
   victoire: [
     { rapport: 0, px: { bareme: 'objectifPrincipal', valeur: 50 } },

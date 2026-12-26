@@ -183,6 +183,8 @@
 .pion-de-compagnie .ecu { filter: drop-shadow(0 1px 1.5px rgba(0,0,0,.7)); }
 .pion-de-compagnie .fond-d-embleme, .ecu-de-compagnie .fond-d-embleme { fill: var(--ivoire); }
 .pion-de-compagnie .effectif, .ecu-de-compagnie .effectif { font-family: "Chiffres", sans-serif; font-weight: 700; fill: var(--ivoire); text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+.hors-de-vue :is(.ecu, .fond-d-embleme, .embleme, .effectif) { opacity: .45; }
+.pion-de-compagnie .vue-le { font-family: "Chiffres", sans-serif; fill: var(--ivoire); text-anchor: middle; paint-order: stroke; stroke: rgba(0,0,0,.75); stroke-width: 2; vector-effect: non-scaling-stroke; }
 .pion-de-compagnie:hover .ecu { stroke-width: 2.5; }
 .pion-de-compagnie.choisie .ecu { stroke-width: 3; filter: drop-shadow(0 0 4px var(--or-eclat)) drop-shadow(0 0 2px var(--or-eclat)); }
 .pion-de-compagnie .anneau { fill: rgba(255,226,166,.35); stroke: var(--or-eclat); stroke-width: 2; vector-effect: non-scaling-stroke; }

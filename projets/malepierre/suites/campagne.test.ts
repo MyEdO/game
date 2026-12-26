@@ -8,6 +8,9 @@ import { candidatsOfferts, effectifDeLaCompagnie, exporterLaSauvegarde, lireSave
 import { rollTableStep } from '../../../src/noyau/cascade';
 import { termeDUneBande } from '../../../src/noyau/chapitreRecap';
 import { PARTICIPANT_LOCAL } from '../../../src/noyau/participantsDeCampagne';
+import { jeuBranche } from '../../../src/noyau/branchement';
+import { ecrireLaVie } from '../../../src/noyau/viesDesChefs';
+import { garanti } from '../../../src/lib/garanti';
 import { ordresDuSiege } from '../../../src/noyau/tourDeCampagne';
 import { makeRNG } from '../../../src/engine/dice';
 import { attitudeEnvers, relationsDe } from '../../../src/engine/factions';
@@ -171,7 +174,7 @@ describe('la campagne de Mordheim (MyEdO/game#5215)', () => {
   it('les Sœurs et les répurgateurs laissent la bande en paix, se retournent contre elle dès qu’elle prend le Quartier Pauvre, et la chassent au tour suivant', () => {
     const avis = (o: PartieDeLHote) => ['soeurs-de-sigmar', 'repurgateurs'].map((f) => attitudeEnvers(relationsDe(o.partie.etat()), f as Id<'faction'>, (BANDE as string) as Id<'faction'>));
     const buts = (o: PartieDeLHote) => faits(o, 'ordre').filter((f) => f.compagnie.id === compagnie(o, 'repurgateurs').id).map((f) => f.but);
-    const prise = monde({ [BANDE]: 'quartier-pauvre', repurgateurs: 'pont' });
+    const prise = monde({ [BANDE]: 'quartier-pauvre', repurgateurs: 'horloge' });
     jouer(prise);
     expect(prise.partie.etat().tenants, 'le quartier libre, pris').toMatchObject({ 'quartier-pauvre': tenu(BANDE) });
     expect(avis(prise)).toEqual(['hostile', 'hostile']);
@@ -197,6 +200,8 @@ describe('la campagne de Mordheim (MyEdO/game#5215)', () => {
   it('une bataille rendue au monde paie chaque vivant des deux bandes : la survie, l’antagoniste à qui a mis le chef adverse hors de combat, l’objectif au vainqueur (MyEdO/game#5204)', () => {
     // La première graine, mesurée de 1 à 20, où une bande met le chef de l'autre hors de combat, des morts de chaque côté.
     const o = monde({ [BANDE]: 'pont', 'clan-eshin': 'pont' }, {}, { graine: 14 });
+    const { get, set } = garanti(jeuBranche(), 'jeu', 'partie branchée');
+    for (const f of [BANDE, 'clan-eshin']) ecrireLaVie(get, set, { compagnie: compagnie(o, f).id }, (vie) => ({ ...vie, caractere: 'orgueil' }));
     resoudreAuSiege(o);
     const [rencontre] = o.partie.etat().tourDeCampagne!.rencontres;
     if (!('camps' in rencontre)) throw new Error('prémisse : une rencontre de bandes');

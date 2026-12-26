@@ -191,11 +191,12 @@ export function pagesEnLigne({ demarrer, partie, deMarc, dAnna, reduire }: {
         await j.mener();
         await clic('[data-tour]:enabled');
       },
-      /** Ce que son écran attend de lui : sa fenêtre, ou sa visite d'un site. */
+      /** Ce que son écran attend de lui : sa fenêtre, sa visite d'un site, ou, devant une bande qu'il croise, de l'attaquer. */
       suite: () => [
-        '[data-repartir]:enabled', '.vue :is([data-zone], [data-place]) .plaque.armee[data-jeu]:enabled',
+        '[data-repartir]:enabled', '.vue .plaque.armee[data-jeu*="jetValider"]:enabled', '.vue :is([data-zone], [data-place]) .plaque.armee[data-jeu]:enabled',
         ...['jetValider', 'jetLancer', 'fenetreValider'].map((v) => `.vue [data-jeu*="${v}"]:enabled`),
         ...['fouillerLeSite', 'quitterLeSite', 'entrerAuSite'].map((v) => `.lieu-ouvert [data-jeu*="${v}"]:enabled`), '.vue [data-jeu*="fenetreFermer"]:enabled',
+        '.vue [data-jeu*=\'"attaquer"\']:enabled',
       ].find((s) => $(s)),
       /** Presse ce que son écran attend de lui. */
       pas: () => clic(j.suite() ?? 'une suite'),

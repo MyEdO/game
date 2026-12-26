@@ -262,6 +262,7 @@ const tuer = (o: PartieAuGroupe, ...ids: string[]) => {
   relireLesConditionsDEtat(get, set);
 };
 const recap = (o: PartieAuGroupe) => o.partie.etat().pendingChapterRecap?.titre ?? null;
+const leCroisement = (o: PartieAuGroupe) => faitsDuTour(o).filter((f) => f.genre === 'croisement').length;
 
 describe('les bandes d’une session', () => {
   it('une par participant qui tient une compagnie : seule celle de l’hôte avant l’attribution, puis celle du siège 1, qu’il quitte ou non la table', () => {
@@ -292,6 +293,42 @@ describe('les bandes d’une session', () => {
     expect(geste(o, 'affecterLaCompagnieAuSiege', bande, null)).toBeNull();
     expect([compagnieParId(o.partie.etat(), bande)!.participant, bandesDesJoueurs(o.partie.etat())]).toMatchObject([undefined, [{ participant: 0 }]]);
   });
+});
+
+describe('deux bandes hostiles de deux sièges au même lieu (MyEdO/game#7875)', () => {
+  const croisement = { orgueil: {}, ambition: {}, interet: {}, devoir: {} };
+  const JEU_AU_CHOIX = { ...JEU_A_RESERVE, reglageDuTour: { ...REGLAGE, croisement, vue: 'voisins' } } as const;
+  /** Marc et Anna en C, sa bande passée à la guilde, le tour résolu jusqu'à leurs choix. */
+  const croisees = () => {
+    const s = session(E, [], () => {}, JEU_AU_CHOIX as never);
+    if (s.o.partie.etat().lieuOuvert) geste(s.o, 'fenetreFermer', 'ecranDuLieu');
+    jouerLesOps(s.o, { op: 'deplacerCompagnie', vers: { lieu: { id: C } } } as never, { op: 'changerDeFaction', compagnie: { id: s.bande }, faction: { id: GUILDE } } as never);
+    s.o.partie.etat().ouvrirLeLieu();
+    for (const siege of [0, 1]) tenirAuSiege(s.o, siege);
+    expect(geste(s.o, 'resoudreLeTour')).toBeNull();
+    return s;
+  };
+  const etapesDe = (c: Jeu['pendingCascade'] | undefined) => (c?.participants ?? []).flatMap((e) => (e.kind === 'croisement' ? [[e.meta!.compagnies![0], e.chosen ?? null]] : []));
+
+  it('chacune ne reçoit que son choix ; celui de Marc reste secret jusqu’à celui d’Anna, et la bataille attend les deux', () => {
+    const { o, bande, groupe } = croisees();
+    const etat = () => o.partie.etat();
+    expect(etapesDe(etat().pendingCascade), 'prémisse').toEqual([[groupe, null], [bande, null]]);
+    avanceEtapeCascade(etat, undefined, () => 'attaquer');
+    const chezAnna = fenetreDeLaBande(etat(), bande);
+    expect([etapesDe(chezAnna.data.pendingCascade), JSON.stringify(chezAnna).includes('"chosen"')]).toEqual([[[bande, null]], false]);
+    expect([etat().tourDeCampagne!.rencontres, leCroisement(o)]).toEqual([[], 0]);
+    draineLeTour(o, 200, undefined, () => 'laisserPasser');
+    expect(etat().tourDeCampagne!.rencontres).toMatchObject([{ camps: expect.arrayContaining([[groupe], [bande]]) }]);
+  }, 60_000);
+
+  it('la partie d’Anna ne porte pas la place de la bande de l’IA qu’elle ne voit pas, ni un fait qui la nomme', () => {
+    const { o, bande } = session(A, [], () => {}, JEU_AU_CHOIX as never);
+    tourDeTenue(o);
+    const gardes = o.partie.etat().compagnies.find((c) => c.pilotage)!;
+    const { data } = JSON.parse(JSON.stringify(partieDeLaBande(o.partie, { compagnie: bande, participant: 1 }, 'semaine'))) as SaveGame;
+    expect([gardes.position?.lieu, data.compagnies!.find((c) => c.id === gardes.id)?.position, JSON.stringify(data.faitsDuTour).includes(`"${gardes.id}"`)]).toEqual([A, null, false]);
+  }, 60_000);
 });
 
 describe('les drapeaux de chaque bande', () => {

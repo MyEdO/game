@@ -62,6 +62,7 @@ import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { careerLabelFor } from '../data/schemas/catalogue/libelles';
 import { catalogueDu } from '../engine/catalogueDu';
 import { compagnieParId, effectifDeLaCompagnie, videeParLaMort } from './compagnies';
+import { effectifEnVue, montreSesMembres, regardDe } from './vueDesBandes';
 
 /** Un mode de voyage par son id, son nom et son dessin (`travelModeIcon`). */
 export interface ModeEnVue { id: TravelMode; nom: string; icone: string }
@@ -190,13 +191,16 @@ export interface MembreDuPlan { id: string; nom: string; carriere: string | null
 
 /** Une compagnie sur le plan : son id, son nom, sa faction (son nom au catalogue, `null` s'il n'y est pas, l'id de
  *  son emblème et sa couleur au catalogue, absents sans eux ; `null` sans faction), ses membres vivants (`effectifDeLaCompagnie`), et où elle se tient : à un lieu du plan (l'id d'un lieu ou du
- *  symbole de sa ville), ou en marche entre deux. */
+ *  symbole de sa ville), ou en marche entre deux. Une compagnie que celle du groupe voit sans qu'elle soit à son joueur (`regardDe`) n'a que son
+ *  effectif ; une qu'elle ne voit plus se tient où elle l'a vue, à la minute `vueLe`. MyEdO/game#7875 */
 export interface CompagnieDuPlan {
   id: IdDeCompagnie;
   nom: string;
   faction: { id: Id<'faction'>; nom: string | null; embleme?: string; couleur?: string } | null;
   membres: MembreDuPlan[];
+  effectif: number;
   ou: { lieu: string } | { marche: MarcheDuPlan };
+  vueLe?: number;
 }
 
 /** Chaque compagnie de la partie qui se tient sur le plan `plan` (`planDuCadre`), à son lieu du plan (`auPlan` : celui
@@ -204,24 +208,34 @@ export interface CompagnieDuPlan {
  *  sauf si l'un de ses bouts n'y est que posé au bord (hors de `carte.places`) par une autre route que la sienne (`routes`) ;
  *  à ce lieu quand les deux bouts de son trajet y tombent, sinon à sa position (celle du groupe pour la compagnie du
  *  groupe, `lieuDuGroupe`) ; celle d'un groupe sans héros, une compagnie cachée (`Compagnie.cachee`) et une autre que la
- *  mort a vidée (`videeParLaMort`) n'y sont pas. PUR. */
+ *  mort a vidée (`videeParLaMort`) n'y sont pas ; ni celles que la compagnie du groupe n'a jamais vues, une perdue de vue à son dernier
+ *  lieu connu (`regardDe`, `ReglageDuTour.vue`, MyEdO/game#7875). PUR. */
 export function compagniesDuPlan(s: Jeu & Partial<CatalogueDeLaPartie>, { auPlan, routes, carte }: Pick<ReturnType<typeof planDuCadre>, 'auPlan' | 'routes' | 'carte'>): CompagnieDuPlan[] {
   const cat = catalogueDu(s);
+  const voilee = s.reglageDuTour?.vue ? compagnieParId(s, s.compagnieDuGroupe) : undefined;
+  const regard = voilee && regardDe(s, voilee);
   return s.compagnies.flatMap((c): CompagnieDuPlan[] => {
-    if (c.cachee || (c.id === s.compagnieDuGroupe ? !s.party.length : videeParLaMort(s, c.id))) return [];
-    const membres = effectifDeLaCompagnie(s, c.id).filter((h) => !h.dead).map((h) => ({ id: h.id, nom: h.label, carriere: h.career ? careerLabelFor(h, cat) : null }));
     const entree = entreeDe('factions', c.faction, cat);
     const faction = c.faction ? { id: c.faction, nom: entree?.label ?? null, ...(entree?.embleme && { embleme: entree.embleme.id }), ...(entree?.couleur && { couleur: entree.couleur }) } : null;
+    const vu = regard?.(c);
+    if (vu && !vu.vue) {
+      const lieu = vu.souvenir && auPlan(vu.souvenir.lieu);
+      return lieu ? [{ id: c.id, nom: c.label, faction, membres: [], effectif: vu.souvenir!.effectif, ou: { lieu }, vueLe: vu.souvenir!.minute }] : [];
+    }
+    if (c.cachee || (c.id === s.compagnieDuGroupe ? !s.party.length : videeParLaMort(s, c.id))) return [];
+    const montree = !voilee || montreSesMembres(s, voilee, c);
+    const membres = montree ? effectifDeLaCompagnie(s, c.id).filter((h) => !h.dead).map((h) => ({ id: h.id, nom: h.label, carriere: h.career ? careerLabelFor(h, cat) : null })) : [];
+    const effectif = montree ? membres.length : effectifEnVue(s, voilee, c);
     const t = s.tourDeCampagne?.trajets[c.id];
     const [de, vers] = t ? [auPlan(t.depuis.lieu, t.route), auPlan(t.vers.lieu, t.route)] : [];
     const poseAuBord = (n: string) => !carte.places.some((x) => x.id === n);
     if (t && de && vers && (de === vers || routes.some((r) => r.route === t.route) || (!poseAuBord(de) && !poseAuBord(vers)))) {
       const part = Math.max(0, Math.min(1, (s.gameTime - t.depart) / Math.max(1, t.arrivee - t.depart)));
-      return [{ id: c.id, nom: c.label, faction, membres, ou: de === vers ? { lieu: de } : { marche: { route: t.route, de, vers, depart: t.depart, arrivee: t.arrivee, part } } }];
+      return [{ id: c.id, nom: c.label, faction, membres, effectif, ou: de === vers ? { lieu: de } : { marche: { route: t.route, de, vers, depart: t.depart, arrivee: t.arrivee, part } } }];
     }
     const position = c.id === s.compagnieDuGroupe ? lieuDuGroupe(s)?.id : c.position?.lieu;
     const lieu = position && auPlan(position);
-    return lieu ? [{ id: c.id, nom: c.label, faction, membres, ou: { lieu } }] : [];
+    return lieu ? [{ id: c.id, nom: c.label, faction, membres, effectif, ou: { lieu } }] : [];
   });
 }
 

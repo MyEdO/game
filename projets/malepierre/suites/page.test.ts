@@ -35,8 +35,8 @@ function enVille(faction: Bande = MORDHEIM): Page {
   p.clic('[data-geste="commencer"]:enabled');
   return p;
 }
-/** Presse la plaque armée de la fenêtre que la page montre au groupe. */
-const avancer = (p: Page): void => p.clic(['.vue :is([data-zone], [data-place]) .plaque.armee[data-jeu]', ...['jetValider', 'jetLancer', 'fenetreValider'].map((v) => `.vue [data-jeu*="${v}"]`)]
+/** Presse la plaque armée de la fenêtre que la page montre au groupe ; devant une bande qu'il croise, il l'attaque. */
+const avancer = (p: Page): void => p.clic(['.vue .plaque.armee[data-jeu*="jetValider"]', '.vue :is([data-zone], [data-place]) .plaque.armee[data-jeu]', ...['jetValider', 'jetLancer', 'fenetreValider'].map((v) => `.vue [data-jeu*="${v}"]`), '.vue [data-jeu*=\'"attaquer"\']']
   .map((sel) => `.joueur-de-campagne ${sel}:enabled`).find((sel) => p.$(sel))!);
 /** Mène les fenêtres du groupe jusqu'à ce que « Tour suivant » se presse. */
 function menerAuTourSuivant(p: Page): void {
