@@ -62,6 +62,9 @@ export function alliesAPorteeDeVoix(scene: Scene | null, chef: Combatant, combat
   return combatants.filter((c) => c.id !== chef.id && campOf(c) === campOf(chef) && !isInanimate(c) && !isOutOfAction(c) && withinVoice(scene, chef, c));
 }
 
+/** Le bonus de l'encouragement aux Tests de Psychologie. LDB 09 l.124 */
+export const BONUS_DE_LENCOURAGEMENT = 10;
+
 /** Les alliés à portée de voix de `chef` à qui le retrait de l'État `etat` ôte un État (`opSansObjet`), le plus proche en
  *  tête, que `chef` peut encourager s'il ne le porte pas : SOURCE UNIQUE du verbe et de l'IA. CRB 037 l.27 ; EER 084 l.77-85. PURE. */
 export function alliesAEncourager(scene: Scene | null, chef: Combatant, combatants: readonly Combatant[], etat: string, cat: Catalogue): Combatant[] {

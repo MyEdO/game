@@ -14066,10 +14066,10 @@ function poursuivreApresLaFrappe(get: Get, set: SetFn, acteur: Combatant): void 
 /** SEULE sortie d'un geste joué du tour de l'IA (#5179) : ses gratuites, l'Action prise (`drainerLesGratuites`), puis
  *  son Action de plus (`prendreLActionDePlus`), puis la re-décision sur le budget vivant (`redeciderLeTour`), que la décision lit par les portes du joueur (`refusDuMouvement`,
  *  `sansAction`). Sans Action ni Mouvement, un geste gratuit encore voulu se joue
- *  (`gesteVoulu`), sinon, ou pour l'acteur que l'IA ne conduit plus ou hors de combat, le tour
+ *  (`gesteVoulu`), sinon, ou pour l'acteur que l'IA ne conduit plus, un véhicule ou un hors de combat, le tour
  *  finit. LDB 13 l.14 */
 function poursuivreLeTour(get: Get, set: SetFn, acteur: Combatant): void {
-  if (!aiDriven(get(), acteur) || isOutOfAction(acteur, get().catalogue)) return advanceTurn(get, set);
+  if (!aiDriven(get(), acteur) || isVehicle(acteur) || isOutOfAction(acteur, get().catalogue)) return advanceTurn(get, set);
   if (get().battle!.acted && drainerLesGratuites(get, acteur)) return;
   if (actionDePlusOfferte(acteur, get().battle!, get().catalogue)) jouerSousLePiloteIA(get, acteur, (a) => a.prendreLActionDePlus());
   const battle = get().battle!;
@@ -14223,15 +14223,16 @@ function deplacerPuisSuivre(get: Get, set: SetFn, enemy: Combatant, mv: Extract<
 
 /** La re-décision du tour de l'IA : quand le geste lui refuse une case ou une cible, elle est écartée
  *  (`TourEnCours.casesRefusees`, `ciblesRefusees`) ; le tour resté sans suite se re-décide tel quel. Au plus
- *  `REDECISIONS_DU_TOUR_MAX` fois ; au-delà, son tour finit, comme celui d'un véhicule, que la décision ne conduit pas. */
+ *  `REDECISIONS_DU_TOUR_MAX` fois ; au-delà, son tour finit. */
 function redeciderLeTour(get: Get, set: SetFn, enemy: Combatant, refus?: { case: Pt } | { cibleId: string }): void {
   if (tourPasse(get().battle!, enemy)) return;
   const tour = tourEnCoursDe(get().battle!, enemy.id);
-  if (!tour || isVehicle(enemy)) return advanceTurn(get, set);
+  if (!tour) return advanceTurn(get, set);
   if (refus && 'case' in refus) tour.casesRefusees = [...(tour.casesRefusees ?? []), tileKey(refus.case.x, refus.case.y, refus.case.z ?? 0)];
   else if (refus) tour.ciblesRefusees = [...(tour.ciblesRefusees ?? []), refus.cibleId];
   tour.redecisions = (tour.redecisions ?? 0) + 1;
   if (tour.redecisions > REDECISIONS_DU_TOUR_MAX) return advanceTurn(get, set);
+  if (isVehicle(enemy)) return conduireLeVehicule(get, set, enemy);
   deciderLeTour(get, set, enemy);
 }
 
@@ -15465,6 +15466,10 @@ function runShipAI(get: Get, set: SetFn, ship: Combatant): void {
   endShipTurn(get, set, ship);
 }
 
+/** Le tour d'un véhicule : celui de la coque (`runShipAI`), rien pour un autre. */
+const conduireLeVehicule = (get: Get, set: SetFn, vehicule: Combatant): void =>
+  (estNavire(vehicule, get().catalogue) ? runShipAI(get, set, vehicule) : endShipTurn(get, set, vehicule));
+
 /** Le chant du navire que conduit l'IA, par les verbes du joueur : la chanson connue qui vaut le plus à qui l'entend, si elle
  *  vaut quelque chose. MDG 09 l.32-40 */
 function entonnerLaChanson(get: Get, ship: Combatant): void {
@@ -15531,7 +15536,7 @@ export function runEnemyAI(get: Get, set: SetFn, enemyId: string) {
   else battle.tourEnCours = { cle: cleDeTour(battle, enemyId), decide: true, armements: 0 };
   // Couche MER (navire-unité) : une coque IA agit en UNITÉ via des Tests d'équipage (manœuvre/bordée), pas comme
   // une créature (ni psychologie, ni marche de fantassin). Branche DÉDIÉE — `chooseEnemyAction` n'a aucun candidat naval.
-  if (isVehicle(enemy)) return estNavire(enemy, get().catalogue) ? runShipAI(get, set, enemy) : endShipTurn(get, set, enemy);
+  if (isVehicle(enemy)) return conduireLeVehicule(get, set, enemy);
   if (tientSaLigne(battle, enemy.id)) { // MSRC 14 l.159
     get().ecrireAuJournal({ sorte: 'grappin', fait: { genre: 'tient', nom: nomDe(enemy) } });
     return advanceTurn(get, set);

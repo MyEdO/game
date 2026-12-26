@@ -310,7 +310,7 @@ import {
 import { decorVise } from './monde/decorVise';
 import { objetDuNarratif, presetDuNarratif } from './monde/resolveursDuNarratif';
 import { hasCommandTeam, frenesieMaitrisee } from '../engine/combatFeatures/dispatch';
-import { alliesAEncourager, alliesAPorteeDeVoix, teamCommandTargets } from './monde/commandTeam';
+import { alliesAEncourager, alliesAPorteeDeVoix, BONUS_DE_LENCOURAGEMENT, teamCommandTargets } from './monde/commandTeam';
 import {
   consommableDe,
   usagePayeDuMouvement,
@@ -1943,7 +1943,7 @@ export function createCombatSlice(get: Get, set: Set) {
         onSuccess = {
           kind: 'sequence',
           etapes: ordre.map((c, i): Flow => {
-            const bonus: Flow = { kind: 'effet', effet: { type: 'ops', on: 'heros', heroId: c.id, label: libelle, ops: [{ op: 'testMod', amount: 10, contexte: 'psych', durationRounds: 2 }] } };
+            const bonus: Flow = { kind: 'effet', effet: { type: 'ops', on: 'heros', heroId: c.id, label: libelle, ops: [{ op: 'testMod', amount: BONUS_DE_LENCOURAGEMENT, contexte: 'psych', durationRounds: 2 }] } };
             return i < bsoc ? bonus : { kind: 'si', condition: { kind: 'slThreshold', op: '>=', value: i - bsoc + 1 }, alors: bonus };
           }),
         };

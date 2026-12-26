@@ -138,7 +138,7 @@ import { castInfoIsPrayer, prayerForActionBy, priereFeraitPecher, type FormeDeZd
 import { auDepartDeLaLigne, casesCouvrent, casesDeLaZdE, type PartDeZone } from './zones';
 import { meilleurePose } from './vortex';
 import { ancreDeLaZdE, toucheApresSaPose, viseLesMorts } from '../../engine/spellRange';
-import { determinationDe } from '../../engine/talentEffects';
+import { determinationDe, reserveALIA } from '../../engine/talentEffects';
 
 // === TRACE DE DÉCISION IA (DEV uniquement, GATÉE) ============================================
 // Diagnostic dev : capture le CLASSEMENT des candidats (l'« intention ») du DERNIER appel à
@@ -725,12 +725,19 @@ function pousseeVersStructure(scene: Scene, chef: Combatant, cible: Combatant, a
 /** Choisit l'action d'un ennemi pour son tour. Pure et déterministe. */
 export const chooseEnemyAction = (input: EnemyTurnInput): EnemyAction => decisionNotee(input).action;
 
+/** Ce qui impose sa décision à l'IA : l'État qui fait fuir l'acteur ou son repli ; celui de la monture qui partage son tour
+ *  (`doitFuir`) ; la Frénésie ; l'attaque qu'un effet impose (`cibleImposee`) ; la prise qui le tient.
+ *  LDB 16 l.52 ; AA 09 l.63 ; LDB 21 l.33 ; LDB 14 l.161 */
+export type CauseDeLaDecision = 'fuite' | 'montureEmportee' | 'frenesie' | 'cibleImposee' | 'empoignade';
+
 /** Une décision de l'IA : l'action, et sa note, l'utilité de l'argmax, 0 pour une action forcée ou faute de candidat. */
 export interface DecisionDeLIA {
   action: EnemyAction;
   utilite: number;
-  /** Une fuite ou une attaque imposée : aucun autre geste ne la remplace. */
-  imposee: boolean;
+  /** Ce qui l'impose : seul le geste qui lève cette cause la remplace. */
+  imposee?: CauseDeLaDecision;
+  /** Ce que pèse une Blessure-équivalent dans `utilite`. */
+  poids: number;
   /** L'utilité d'un effet de `valeur` Blessures-équivalent sur `cible`, dont `blessures` de Blessures seules, à l'échelle
    *  d'`utilite`. */
   peser: (cible: Combatant, valeur: number, blessures?: () => number) => number;
@@ -816,8 +823,8 @@ function decider(input: EnemyTurnInput): DecisionDeLIA {
     ? attackUtility(cible, { kind: 'spell', value: valeur, blessures })
     : Weff.damageDealt * valeur + Weff.threat * Math.max(0, ...heroes.map(threatOf)));
   // Gardes FORCÉES (psychologie/RAW, hors scoring) : la trace = action forcée, classement VIDE.
-  const forced = (action: EnemyAction): DecisionDeLIA => { if (AI_TRACE) _lastRanking = []; return { action, utilite: 0, imposee: false, peser }; };
-  const imposer = (action: EnemyAction): DecisionDeLIA => ({ ...forced(action), imposee: action.kind !== 'fin' });
+  const forced = (action: EnemyAction): DecisionDeLIA => { if (AI_TRACE) _lastRanking = []; return { action, utilite: 0, poids: Weff.damageDealt, peser }; };
+  const imposer = (imposee: CauseDeLaDecision, action: EnemyAction): DecisionDeLIA => ({ ...forced(action), ...(action.kind !== 'fin' ? { imposee } : {}) });
   const meleeDeStructure = input.meleeDeStructure;
   const structuresDeMelee = meleeDeStructure?.cibles ?? input.structures ?? [];
   if (adversaires.length === 0 && structuresDeMelee.length === 0) return forced({ kind: 'fin' });
@@ -1105,7 +1112,7 @@ function decider(input: EnemyTurnInput): DecisionDeLIA {
   // Sinon, fuir/se cacher reste meilleur → null. DÉTERMINISTE (aucun RNG) ; ne touche QUE la Détermination.
   const planProactiveSpend = (): EnemyAction | null => {
     const resolve = determinationDe(enemy);
-    if (resolve <= 0) return null;
+    if (resolve <= 0 || !reserveALIA(enemy)) return null;
     const clearable = restrictingConditions(enemy, cat).find((rc) => rc.stacks <= resolve);
     if (!clearable) return null;
     const reachableFoe = adjacentFoes.length > 0 || shootableHeroes.length > 0
@@ -1119,7 +1126,7 @@ function decider(input: EnemyTurnInput): DecisionDeLIA {
   if (isActionLocked(enemy, cat) || input.doitFuir) {
     const spend = planProactiveSpend();
     if (spend) return forced(spend);
-    return imposer(fleeMove(true)); // fuir hors de vue (cachette prioritaire)
+    return imposer(isActionLocked(enemy, cat) ? 'fuite' : 'montureEmportee', fleeMove(true)); // fuir hors de vue (cachette prioritaire)
   }
   // Bestial (LDB 85 l.59) : « Si elle perd plus de la moitié de ses Blessures, elle tente de fuir »
   // — sauf Territorial (combat jusqu'à la mort) ou acculée/Engagée (elle reste — Frénésie gérée par
@@ -1127,7 +1134,7 @@ function decider(input: EnemyTurnInput): DecisionDeLIA {
   // L'État qu'une Action retire passe avant la fuite. LDB 16 l.66, l.84
   const aRetirer = !input.sansAction && enemy.conditions.some((e) => entreeDe('etats', e.id, cat)?.recover && pionsQuiBlessent(enemy, e.id, cat) > 0 && !raisonVerrouEtat(e, enemy, cat));
   if (bestial && !isTerritorial(enemy.traits) && !frenzied && !aRetirer
-      && enemy.wounds.current < enemy.wounds.max / 2 && !isEngaged(enemy, input.combatants ?? input.heroes)) return imposer(fleeMove());
+      && enemy.wounds.current < enemy.wounds.max / 2 && !isEngaged(enemy, input.combatants ?? input.heroes)) return imposer('fuite', fleeMove());
 
   // === DOCTRINE TACTIQUE (Lot 5) ===========================================================
   // La doctrine (déduite des signaux de la fiche ou posée par `enemy.aiDoctrine`) donne les POIDS du cœur
@@ -1138,7 +1145,7 @@ function decider(input: EnemyTurnInput): DecisionDeLIA {
   if (retreatBelow != null && !bestial && !frenzied && !isEngaged(enemy, input.combatants ?? input.heroes)
       && !aRetirer && !bouclierDuBinome(input.scene, [enemy, ...squad], enemy) // ZI 13 l.193
       && enemy.wounds.current < enemy.wounds.max * retreatBelow) {
-    return imposer(fleeMove());
+    return imposer('fuite', fleeMove());
   }
 
   // Un héros est « frappable ce tour » en mêlée s'il est déjà adjacent OU si une
@@ -1220,7 +1227,7 @@ function decider(input: EnemyTurnInput): DecisionDeLIA {
     const foe = heroes.find((h) => areGrappling(enemy, h) && membreDeLaPrise(enemy, h) !== 'tentacules');
     if (foe) {
       const resolution: 'briser' | 'test' = voieDEmpoignade(enemy, foe, !!input.sansAction && canTakeAction(enemy, cat), isShooterOrCaster, input.catalogue) === 'briser' ? 'briser' : 'test';
-      if (resolution === 'briser' || !conditionGating(enemy, cat).interdit.has('melee')) return imposer({ kind: 'empoignade', targetId: foe.id, resolution });
+      if (resolution === 'briser' || !conditionGating(enemy, cat).interdit.has('melee')) return imposer('empoignade', { kind: 'empoignade', targetId: foe.id, resolution });
     }
   }
   // Meilleur cran de couvert dont la case `from` bénéficie face aux héros qui portent une arme de tir (échelle UNIQUE
@@ -1634,6 +1641,6 @@ function decider(input: EnemyTurnInput): DecisionDeLIA {
     return cout === 'gratuit' || (cout === 'mouvement' && !!meilleur && !DU_MOUVEMENT.has(meilleur.kind));
   }));
   const chosen = enPlus ?? meilleur;
-  if (chosen) return { action: chosen.action, utilite: chosen.utility, imposee: frenzied, peser };
-  return { action: !priereImposee && !input.sansAction && fauteDeMieux ? fauteDeMieux : { kind: 'fin' }, utilite: 0, imposee: false, peser };
+  if (chosen) return { action: chosen.action, utilite: chosen.utility, ...(frenzied ? { imposee: isFrenzied(enemy) ? 'frenesie' : 'cibleImposee' } : {}), poids: Weff.damageDealt, peser };
+  return { action: !priereImposee && !input.sansAction && fauteDeMieux ? fauteDeMieux : { kind: 'fin' }, utilite: 0, poids: Weff.damageDealt, peser };
 }

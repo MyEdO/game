@@ -49,10 +49,11 @@ import { testDeRegle } from '../engine/reglesChiffrees';
 import { testValue, type TestDesigne } from '../engine/skills';
 import { suffocationTick } from '../engine/suffocation';
 import { effetsAgissants, suspendSource } from '../engine/suspension';
+import { reserveALIA } from '../engine/talentEffects';
 import { traitsPortes } from '../engine/talentsPossedes';
 import { cibleDe, cibleDuTest, probabiliteDeReussite, reverseRoll } from '../engine/tests';
 import { receiveMedicalAid } from '../engine/trauma';
-import { DIFFICULTE_PAR_DEFAUT, type Combatant, type Difficulty, type Weapon } from '../engine/types';
+import { DIFFICULTE_PAR_DEFAUT, type Combatant, type Difficulty, type ItemInstance, type Weapon } from '../engine/types';
 import { effectiveWeaponDamage } from '../engine/weaponDamage';
 import { chambrePleine } from '../engine/weaponLoad';
 import { garanti } from '../lib/garanti';
@@ -78,17 +79,19 @@ import type { Get } from './flowTypes';
 import { voileDuLieu } from './meteoDuLieu';
 import {
   adversairesDe, blessuresSeules, chooseEnemyAction, decisionNotee, degatsDeLaFrappe, frappeEsperee, nouveauMemoDeLaDecision,
-  type DecisionDeLIA, type EnemyAction, type EnemyTurnInput,
+  type CauseDeLaDecision, type DecisionDeLIA, type EnemyAction, type EnemyTurnInput,
 } from './monde/ai';
 import {
   bestAttackEV, chanceDeLOppose, chanceDuTest, cloneSousLesOps, drsMedians, expectedDamage, FRIENDLY_FIRE_AVERSION, harmOfOps, hitProbability, HORIZON_DE_BENEFICE, issuesDeLaManoeuvre,
   opValue, soinPerdu, valeurDeLaManoeuvre, type OpEvalCtx,
 } from './monde/aiSpellValue';
 import { inBattleId, porteurParId } from './monde/combatants';
-import { alliesAEncourager, teamCommandTargets } from './monde/commandTeam';
+import { alliesAEncourager, BONUS_DE_LENCOURAGEMENT, teamCommandTargets } from './monde/commandTeam';
+import { aPorteeDe } from './monde/exploreNav';
 import { auContact, distanceDeContact } from './monde/footprint';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { echelleDe } from '../geometry/grid';
+import { tileFromKey } from './monde/path';
 import { chevaucher, DIRIGER, dismount, montureNonDressee, mountOf, mouvementDonne, prendreToutLeMouvement } from './mount';
 import { budgetsDAllure, cibleImposee, courseGratuite } from './refusDuTour';
 import { parametresDuSoin, remedeDuSoin, soinAEngager } from './acteDeSoin';
@@ -120,8 +123,10 @@ interface Plateau extends MomentDeLIA {
 
 /** Une façon de jouer l'offre, et ce qu'elle vaut. */
 interface Evaluation {
-  /** Blessures-équivalent, l'unité d'`opValue`. */
-  valeur: number;
+  /** Ce qu'elle rapporte en Blessures-équivalent, l'unité d'`opValue`, que `DecisionDeLIA.peser` pèse. */
+  valeur?: number;
+  /** Ce que la décision y gagne ou y perd, déjà pesé, à l'échelle de `DecisionDeLIA.utilite`. */
+  utilite?: number;
   /** Les seules Blessures que l'adverse `cible` y perd (`DecisionDeLIA.peser`) ; absentes : aucune. */
   blessures?: () => number;
   /** Celui qui reçoit l'effet, l'acteur à défaut. */
@@ -136,8 +141,8 @@ interface Evaluation {
   choix?: string;
   /** Ce que le geste prend, le coût de l'offre à défaut. */
   economie?: Offre['economie'];
-  /** Le geste lève ce qui impose la décision. */
-  leve?: true;
+  /** Ce que le geste lève de ce qui impose la décision. */
+  leve?: CauseDeLaDecision;
   /** Le geste marche, puis prend l'Action. */
   marche?: true;
   /** Chaque Round sans lui coûte des Blessures : il passe avant toute décision qui n'est pas imposée. */
@@ -197,8 +202,6 @@ const armeDeMelee = (c: Combatant) => c.weapons.find((w) => w.type === 'melee');
 const sansElan = (perdu: number) => (clone: Combatant): void => poserLElan(clone, Math.max(0, elanDe(clone) - perdu));
 /** `c`, l'élan qu'il peut dépenser en main, celui de la réserve de son camp compris. LDB 14 l.215 ; AA 13 l.17 */
 const deSaReserve = (x: Plateau, c: Combatant): Combatant => { const porteur = structuredClone(c); poserLElan(porteur, spendableAdvantage(x.battle, c)); return porteur; };
-/** La réserve d'un héros est à son joueur. */
-const reserveALIA = (c: Combatant): boolean => c.kind !== 'heros' || !!c.aiControlled;
 
 /** Les Blessures espérées de la frappe que l'Action de `b` donne ce tour : la frappe décidée, ou celle qui suit
  *  l'approche au contact qui ne prend pas l'Action (`approcheDe`) ; 0 sinon. LDB 15 l.35-41 ; CRB 036 l.239 */
@@ -254,7 +257,7 @@ const entrerEnFrenesie: ValeurDuGeste = (x) => {
   const marchee = frappe || approche;
   const place = x.decision.action.kind === 'deplacement'
     ? Math.max(0, noteDe(x.decision, x.moi, x.foe, x.cat) - x.decision.peser(furieux.cible, marchee, () => marchee)) : 0;
-  return [{ cible: furieux.cible, valeur: valeur + place, blessures: () => valeur }];
+  return [{ cible: furieux.cible, valeur, blessures: () => valeur, utilite: place }];
 };
 
 /** La frappe espérée, le prix payé et les ops subies par un clone, chaque issue à sa chance, moins celle de la décision,
@@ -335,11 +338,14 @@ const soigner: ValeurDuGeste = (x) => siens(x)
   .filter((c) => c.id === x.moi.id || auContact(x.s.scene, x.moi, c, x.cat))
   .flatMap((c) => soinsJouables(x, c).map(({ soin, reglages }) => ({ valeur: valeurDuSoin(x, c, soin), cible: c, clic: c, reglages })));
 
+/** L'acteur, libre de tout contact, peut-il marcher, puis jouer l'Action `action` là où il arrive ? */
+const marcheEtAgit = ({ s, battle, moi, cat, input }: Plateau, action: ActionId): boolean => input.movement > 0 && !adversairesEngages({ active: moi, battle }, cat).length
+  && actionGate(action, { active: moi, battle, scene: s.scene, netMode: s.net.mode, gameTime: s.gameTime, state: s }).ok;
+
 /** La marche jusqu'au contact d'un allié à soigner : elle engage l'Action du soin qui la suit. */
 const marcherVersLeBlesse: ValeurDuGeste = (x) => {
-  const { s, battle, moi, cat, input } = x;
-  if (!s.scene || input.movement <= 0 || adversairesEngages({ active: moi, battle }, cat).length) return [];
-  if (!actionGate('soins', { active: moi, battle, scene: s.scene, netMode: s.net.mode, gameTime: s.gameTime, state: s }).ok) return [];
+  const { s, battle, moi, cat } = x;
+  if (!s.scene || !marcheEtAgit(x, 'soins')) return [];
   const blesses = siens(x).filter((c) => c.pos && c.id !== moi.id && !auContact(s.scene, moi, c, cat) && estSoignable(s, moi, c));
   if (!blesses.length) return [];
   const corps = mountOf(battle, moi) ?? moi;
@@ -368,7 +374,7 @@ const utiliserLObjet: ValeurDuGeste = (x, { args: { itemUid, usage } }) => {
   const direct = notees.reduce((n, { valeur }) => n + valeur, 0) - gache - harmOfOps(moi, moi, subies, cat, input.lieu);
   const muettes = notees.flatMap(({ op, valeur }) => (valeur === 0 ? [op] : []));
   if (!muettes.length) return [{ valeur: direct }];
-  return [{ valeur: direct + decisionNotee(buildAiInput(cloneSousLesOps(moi, muettes, sourceDeLUsage(item, usage, cat), cat), get)).utilite - x.decision.utilite }];
+  return [{ valeur: direct, utilite: decisionNotee(buildAiInput(cloneSousLesOps(moi, muettes, sourceDeLUsage(item, usage, cat), cat), get)).utilite - x.decision.utilite }];
 };
 
 /** Ce que perd `c` à devenir `apres` : ses Blessures, et sa force d'attaque s'il en tombe. */
@@ -397,7 +403,7 @@ const seRemettre: ValeurDuGeste = (x, { def: { rule } }) => {
   const retires = recoveredStacks(drsMedians(cat).drDOption, pions, true, entreeDe('etats', etat, cat)?.recover?.perSL);
   const libre = noteApres(x, (_, clone) => { retirerLEtat(clone, etat, retires, cat); }) - noteDe(x.decision, moi, x.foe, cat);
   const epargne = coutDeLEtat(x, moi, etat, pions) - coutDeLEtat(x, moi, etat, pions - retires);
-  return [{ valeur: chance * (epargne + libre), ...(epargne > 0 ? { urgent: true } : {}) }];
+  return [{ valeur: chance * epargne, utilite: chance * libre, ...(epargne > 0 ? { urgent: true } : {}) }];
 };
 
 /** Debout pour l'horizon, hors du passage qui le tient couché (`prendreSaPosture`). LDB 16 l.35, l.39 ; LSS 38 l.15, l.25 */
@@ -447,9 +453,7 @@ const dirigerLEquipe: ValeurDuGeste = (x) => {
   return [{ valeur: chanceDuSien(x, { skill: { id: 'commandement' } }) * gain }];
 };
 
-/** Le bonus de l'encouragement aux Tests de Psychologie. LDB 09 l.124 */
-const BONUS_DE_LENCOURAGEMENT = 10;
-/** La chance de plus qu'il donne à `c` au Test de Calme. */
+/** La chance de plus que l'encouragement donne à `c` au Test de Calme. */
 function gainAuCalme(c: Combatant, cat: Catalogue): number {
   const policy = getTestPolicy(cat);
   const chance = (malus: number): number => probabiliteDeReussite(cibleDuTest(testValue(c, CALME, undefined, cat), DIFFICULTE_PAR_DEFAUT, malus, policy), policy, cat);
@@ -619,11 +623,11 @@ const armerLeMode: ValeurDuGeste = (x, { def: { modeDeTouche: mode } }) => {
   const arme = x.moi.weapons.find((w) => w.uid !== undefined && w.uid === action.weaponUid) ?? armeDeMelee(x.moi);
   if (!cible || !arme) return [];
   // La frappe rendue, sa mise hors de combat comprise.
-  const frappe = Math.max(frappeEsperee(x.input, action), x.decision.utilite - x.decision.peser(cible, 0));
+  const frappe = Math.max(x.decision.peser(cible, frappeEsperee(x.input, action)), x.decision.utilite) - x.decision.peser(cible, 0);
   const touche = hitProbability(x.moi, cible, arme, { kind: 'melee' }, x.cat);
   // Sous le seuil du Désarmement, la touche garde ses Dégâts. CRB 021 l.195
   const chance = mode === 'desarmement' ? Math.min(touche, chanceDeDesarmer(x, cible, arme)) : touche;
-  return [{ cible, valeur: chance * EFFET_DU_MODE[mode](x, cible) - (touche > 0 ? frappe * chance / touche : 0) }];
+  return [{ cible, valeur: chance * EFFET_DU_MODE[mode](x, cible), utilite: touche > 0 ? -frappe * chance / touche : 0 }];
 };
 
 /** Le tir décidé, sous la posture et sans elle ; les siens que la foule expose comptés à charge. LDB 14 l.70, l.106, l.116 */
@@ -693,16 +697,34 @@ const approvisionner: ValeurDuGeste = (x, { args: { weaponUid, ammoUid } }) => {
   return [{ valeur: HORIZON_DE_BENEFICE * (tir(true) - tir(false)) }];
 };
 
+/** Ce que gagne l'acteur à tenir l'objet `objet`. */
+const enMain = (x: Plateau, objet: ItemInstance): number => gainDuClone(x, x.moi, HORIZON_DE_BENEFICE, (c) => recevoirEnMainLibre(c, structuredClone(objet), x.cat));
+
 /** L'arme au sol que l'acteur reprend en main. CRB 036 l.80 */
 const reprendreLArme: ValeurDuGeste = (x, { args: { entityId, pickKey } }) => {
   const [objet] = (entityId !== undefined && x.s.objetsAuSol[entityId]) || [];
-  return objet && objet.uid === pickKey ? [{ valeur: gainDuClone(x, x.moi, HORIZON_DE_BENEFICE, (c) => recevoirEnMainLibre(c, structuredClone(objet), x.cat)) }] : [];
+  return objet && objet.uid === pickKey ? [{ valeur: enMain(x, objet) }] : [];
+};
+
+/** La marche jusqu'à portée d'un objet au sol : elle engage l'Action qui le reprend. LDB 10 l.306 ; CRB 036 l.80 */
+const marcherVersLArme: ValeurDuGeste = (x) => {
+  const { s, battle, moi, cat } = x;
+  const { scene } = s;
+  if (!scene || !marcheEtAgit(x, 'ramassage')) return [];
+  const loin = scene.entities.filter((e) => s.objetsAuSol[e.id] && !aPorteeDe(scene, moi.pos!, e, cat));
+  if (!loin.length) return [];
+  const cases = [...casesDuMouvement(scene, battle, moi, cat)].map(([cle, cout]) => ({ vers: tileFromKey(cle), cout }));
+  return loin.flatMap((e): Evaluation[] => {
+    const valeur = enMain(x, s.objetsAuSol[e.id][0]);
+    const but = valeur > 0 && maxBy(cases.filter(({ vers }) => aPorteeDe(scene, vers, e, cat)), ({ cout }) => -cout);
+    return but ? [{ valeur, marche: true, economie: 'action', geste: { verbe: 'cliquerLaCase', args: [but.item.vers, undefined, { confirm: true }] } }] : [];
+  });
 };
 
 /** L'arme rendue à l'acteur, contre l'adversaire qu'elle ne tient plus. LDB 62 l.258 */
 const libererLArme: ValeurDuGeste = (x, { args: { weaponUid } }) => [{
-  valeur: noteApres(x, (battle) => { for (const c of battle.combatants) retirerLesPions(c, (p) => p.armeQuiEntrave === weaponUid, [], x.cat); }) - noteDe(x.decision, x.moi, x.foe, x.cat)
-    + x.battle.combatants.reduce((n, c) => n + pourLActeur(x, c, gainDuClone(x, c, HORIZON_DE_BENEFICE, (clone) => { retirerLesPions(clone, (p) => p.armeQuiEntrave === weaponUid, [], x.cat); })), 0),
+  utilite: noteApres(x, (battle) => { for (const c of battle.combatants) retirerLesPions(c, (p) => p.armeQuiEntrave === weaponUid, [], x.cat); }) - noteDe(x.decision, x.moi, x.foe, x.cat),
+  valeur: x.battle.combatants.reduce((n, c) => n + pourLActeur(x, c, gainDuClone(x, c, HORIZON_DE_BENEFICE, (clone) => { retirerLesPions(clone, (p) => p.armeQuiEntrave === weaponUid, [], x.cat); })), 0),
 }];
 
 /** Les PA du bouclier prêtés jusqu'à la fin du Round, contre leur prix. CRB 021 l.592 */
@@ -744,7 +766,7 @@ const dissiper: ValeurDuGeste = (x, { args: { spellId, casterId } }) => {
 
 /** Un Point de Détermination contre ce que la décision y gagne ; celui d'un héros reste à son joueur. LDB 17 l.59-61 */
 const depenserLaDetermination = (atteint: (c: Combatant) => boolean, changer: (c: Combatant, cat: Catalogue) => void): ValeurDuGeste => (x) => (reserveALIA(x.moi) && atteint(x.moi)
-  ? [{ valeur: noteApres(x, (_, moi) => changer(moi, x.cat)) - noteDe(x.decision, x.moi, x.foe, x.cat) }] : []);
+  ? [{ utilite: noteApres(x, (_, moi) => changer(moi, x.cat)) - noteDe(x.decision, x.moi, x.foe, x.cat) }] : []);
 
 /** La frappe de la monture, son Test réussi si elle n'est pas dressée. AA 09 l.30, l.44-53 */
 const dirigerLaMonture: ValeurDuGeste = (x, { args: { targetId } }) => {
@@ -767,7 +789,7 @@ const calmerLaMonture: ValeurDuGeste = (x, { geste }) => {
   const rounds = parRound > 0 ? Math.ceil(stacks(monture, etat, x.cat) / parRound) : Infinity;
   if (rounds >= HORIZON_DE_BENEFICE) return [];
   const enSelle = noteApres(x, (battle, moi) => { retirerLEtat(garanti(mountOf(battle, moi), moi.id, 'monture à calmer'), etat, 'tous', x.cat); return { acted: false }; });
-  return [{ leve: true, valeur: (HORIZON_DE_BENEFICE - rounds) * enSelle }];
+  return [{ leve: 'montureEmportee', utilite: (HORIZON_DE_BENEFICE - rounds) * (enSelle - noteDe(x.decision, x.moi, x.foe, x.cat)) }];
 };
 
 /** Le combat à pied, son Mouvement pris ce Round, plutôt que la monture qui fuit, n'agit plus ou ne mène nulle part. LDB 14 l.175 ; AA 09 l.63 */
@@ -775,13 +797,13 @@ const mettrePiedATerre: ValeurDuGeste = (x) => {
   const { scene } = x.s;
   const monture = mountOf(x.battle, x.moi);
   const { imposee, action } = x.decision;
-  if (!monture || !scene || !(imposee || hasCondition(monture, COND.brise, x.cat) || action.kind === 'fin')) return [];
+  if (!monture || !scene || !(imposee === 'montureEmportee' || hasCondition(monture, COND.brise, x.cat) || (action.kind === 'fin' && !x.battle.acted))) return [];
   const aPied = (mouvementPris: boolean): number => noteApres(x, (battle, moi) => {
     dismount(battle, scene, moi, []);
     return mouvementPris ? prendreToutLeMouvement(battle, moi, echelleDe(scene), x.cat) : {};
   });
-  const enSelle = imposee ? 0 : HORIZON_DE_BENEFICE * noteDe(x.decision, x.moi, x.foe, x.cat);
-  return [{ ...(imposee ? { leve: true as const } : {}), valeur: aPied(true) + (HORIZON_DE_BENEFICE - 1) * aPied(false) - enSelle }];
+  const enSelle = HORIZON_DE_BENEFICE * noteDe(x.decision, x.moi, x.foe, x.cat);
+  return [{ leve: 'montureEmportee', utilite: aPied(true) + (HORIZON_DE_BENEFICE - 1) * aPied(false) - enSelle }];
 };
 
 // ── La table ──────────────────────────────────────────────────────────────────────────────────────────────────
@@ -798,7 +820,7 @@ export const CLASSEMENT: Readonly<Record<ActionId, Classement>> = {
   charge: LECTURE,
   course: LECTURE,
   saut: LECTURE,
-  mouvement: marcherVersLeBlesse,
+  mouvement: (x, offre) => [...marcherVersLeBlesse(x, offre), ...marcherVersLArme(x, offre)],
   visee: viser,
   visiere: basculerLaVisiere,
   'reveil-de-rune': { decision: 'reveillerDOffice' },
@@ -932,8 +954,9 @@ function plateauDe(moment: MomentDeLIA): Plateau {
   };
 }
 
-/** Une offre ouverte de la barre que l'IA note au-dessus de 0, et son utilité à l'échelle de la décision. */
-interface NoteDuGeste { offre: Offre; geste: GesteRetenu; e: Evaluation; utilite: number }
+/** Une offre ouverte de la barre que l'IA note au-dessus de 0, son utilité à l'échelle de la décision, et ce qu'elle y ajoute à ne
+ *  rien faire. */
+interface NoteDuGeste { offre: Offre; geste: GesteRetenu; e: Evaluation; utilite: number; gain: number }
 
 /** Les notes des offres ouvertes sur le plateau `x`, celles des gestes déjà joués ce tour tues. */
 function noter(x: Plateau): NoteDuGeste[] {
@@ -943,14 +966,16 @@ function noter(x: Plateau): NoteDuGeste[] {
     const classement = CLASSEMENT[offre.actionId as ActionId];
     if (typeof classement !== 'function' || !offre.gate.ok) return [];
     return classement(x, offre).flatMap((e) => {
-      const geste = e.valeur > 0 ? retenir(x, offre, e) : null;
-      return geste && !joues.has(geste.cle) ? [{ offre, geste, e, utilite: decision.peser(e.cible ?? moi, e.valeur, e.blessures) }] : [];
+      const { cible = moi, valeur = 0, utilite = 0 } = e;
+      const gain = decision.poids * valeur + utilite;
+      const geste = gain > 0 ? retenir(x, offre, e) : null;
+      return geste && !joues.has(geste.cle) ? [{ offre, geste, e, gain, utilite: decision.peser(cible, valeur, e.blessures) + utilite }] : [];
     });
   });
 }
 
-/** Les offres que l'IA note au-dessus de 0 à ce moment et leur valeur, qu'elles l'emportent ou non sur la décision. #5042 */
-export const offresNotees = (moment: MomentDeLIA): { offre: Offre; valeur: number }[] => noter(plateauDe(moment)).map(({ offre, e }) => ({ offre, valeur: e.valeur }));
+/** Les offres que l'IA note au-dessus de 0 à ce moment et leur gain, qu'elles l'emportent ou non sur la décision. #5042 */
+export const offresNotees = (moment: MomentDeLIA): { offre: Offre; gain: number }[] => noter(plateauDe(moment)).map(({ offre, gain }) => ({ offre, gain }));
 
 /** Le meilleur geste de la barre que l'IA joue avant ou à la place de `decision`, ou `undefined` : ce qui ne prend rien à
  *  la décision se joue dès qu'il vaut quelque chose, le reste dès qu'il vaut plus qu'elle (`DecisionDeLIA.peser`), jamais
@@ -966,15 +991,15 @@ export function gesteVoulu(moment: MomentDeLIA): GesteRetenu | undefined {
   const ecart = (c: Combatant | undefined): number => (c ? distanceDeContact(s.scene, moi, c, cat) : 0);
   notes.sort((a, b) => ecart(a.e.cible) - ecart(b.e.cible));
   const pris = priseDeLaDecision(x);
-  const leve = maxBy(notes.filter(({ e }) => e.leve && decision.imposee), ({ e }) => e.valeur);
+  const leve = maxBy(notes.filter(({ e }) => e.leve && e.leve === decision.imposee), ({ utilite }) => utilite);
   if (leve) return leve.item.geste;
-  const urgent = maxBy(notes.filter(({ e }) => e.urgent && !decision.imposee), ({ e }) => e.valeur);
+  const urgent = maxBy(notes.filter(({ e }) => e.urgent && !decision.imposee), ({ utilite }) => utilite);
   if (urgent) return urgent.item.geste;
   const remplace = ({ geste, e }: NoteDuGeste): boolean => (geste.economie === 'action'
-    ? pris.action || (!!e.marche && pris.mouvement) || (decision.imposee && action.kind === 'deplacement')
+    ? pris.action || (!!e.marche && pris.mouvement) || (!!decision.imposee && action.kind === 'deplacement')
     : geste.economie === 'mouvement' && pris.mouvement);
-  // L'Action que la marche laisse se joue après elle, hors le geste sur l'allié au contact, qu'elle éloignerait.
-  const apresLaMarche = ({ geste, e }: NoteDuGeste): boolean => geste.economie === 'action' && pris.mouvement
+  // L'Action que la marche laisse se joue après elle, hors le geste sur l'allié au contact ou l'objet à portée, qu'elle éloignerait.
+  const apresLaMarche = ({ offre, geste, e }: NoteDuGeste): boolean => geste.economie === 'action' && pris.mouvement && offre.args.entityId === undefined
     && !(e.cible && e.cible.id !== moi.id && !effectivelyHostile(moi, e.cible) && auContact(s.scene, moi, e.cible, cat));
   const enPlus = maxBy(notes.filter((n) => !remplace(n) && !apresLaMarche(n)), ({ utilite }) => utilite);
   if (enPlus) return enPlus.item.geste;
