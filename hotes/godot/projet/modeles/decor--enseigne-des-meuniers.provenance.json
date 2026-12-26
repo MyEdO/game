@@ -1,0 +1,13 @@
+{
+  "model": "decor--enseigne-des-meuniers.glb",
+  "model_sha256": "9390dd19471905a981d9756dda7daa69e8a5c7a9defc15fdfcac85b9be8f6302",
+  "importe_le": "2026-12-26",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

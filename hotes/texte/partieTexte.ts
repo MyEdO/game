@@ -35,7 +35,7 @@ import { texteAuJournal } from '../../src/hote/journal';
 import { nouvelEntete, ouvrirLaPartie, type Entete } from '../../src/hote/partieDeTest';
 import { ouvrirLaCampagne } from '../../src/hote/partieDeCampagne';
 import { choisirSansJoueur, rencontreParReprise, temoinDeLaRencontre } from '../../src/hote/rencontre';
-import { affaireEnAttente, ouvrirLaRencontre, refusDeRendreLaVisite, rencontreDuMonde, rendreLeRapport, visiteFinie } from '../../src/hote/tour';
+import { affaireEnAttente, ouvrirLaRencontre, refusDeRendreLaVisite, rencontreDuMonde, rendreLeRapport, partieFinie } from '../../src/hote/tour';
 import type { TestScenario } from '../../src/scenes/test-scenarios/_shared';
 import { envoyerLIntention, gesteDuVerbe, intentionDuGeste, lireGeste, type Geste, type PistesDeLecture } from '../../src/hote/geste';
 import { estObjet } from '../../src/lib/objet.mjs';
@@ -143,7 +143,7 @@ function rendreLAffaire(r: PartieRejouee, { monde }: AffaireEnCours, pas: number
 }
 
 /** Sert au pas `pas` les affaires du tour jusqu'à la première qui attend un geste : rend la rencontre close et la visite
- *  finie (`visiteFinie`), joue une rencontre aux dés du monde (`rencontreAuxDesDuMonde`), ouvre toute autre affaire dans sa
+ *  finie (`partieFinie`), joue une rencontre aux dés du monde (`rencontreAuxDesDuMonde`), ouvre toute autre affaire dans sa
  *  partie dérivée, son entrée absorbée. MyEdO/game#7015 ; MyEdO/game#7230 */
 function servirLesAffaires(r: PartieRejouee, pas: number): void {
   for (;;) {
@@ -152,7 +152,7 @@ function servirLesAffaires(r: PartieRejouee, pas: number): void {
     if (affaire) {
       const close = 'temoin' in affaire ? affaire.temoin(s) : null;
       if (close) rendreLAffaire(r, affaire, pas, close.issue);
-      else if ('visite' in affaire && visiteFinie(s)) rendreLAffaire(r, affaire, pas);
+      else if ('visite' in affaire && partieFinie(s)) rendreLAffaire(r, affaire, pas);
       else return;
       continue;
     }

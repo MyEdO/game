@@ -21,7 +21,8 @@
 import { tempsSubiPar } from './meteoDuLieu';
 import type { CodexTarget } from '../engine/ruleRefs';
 import { quitterLAbriDeLEtape } from '../engine/exposure';
-import { fatigueDuJourEnSelle } from './journeeEnSelle';
+import { etapeDesBetesMenees, fatigueDuJourEnSelle } from './journeeEnSelle';
+import { sansLOrdre } from './possessionsFlow';
 import { poursuitesEnVue } from './sites';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import { dangersDeLaRoute, placeDeLAdversaire, sceneAuxAdversaires, type Bande } from './bandeDeRencontre';
@@ -92,9 +93,9 @@ import { poursuivisRejoints, type VerdictDePoursuite } from '../engine/pursuit';
 import {
   vehicleCombatant, DIFFICULTE_DE_L_ALLURE_FORCEE, DIFFICULTE_DE_LA_BETE, epreuveDeLaBete, blessuresDeLaBete, ligneAllureForcee, RESISTANCE_DE_LA_BETE,
 } from '../engine/vehicle';
-import { entamerLesVivresAssures, joursDeVivres } from '../engine/provisions';
+import { entamerLesVivresAssures, joursALaTable } from '../engine/provisions';
 import { nourrisAuSite } from './milieuxDeLaCarte';
-import { mountIncidentEffects } from '../engine/travelTables';
+import { sequellesDeLaBete } from '../engine/travelTables';
 import {
   jouerFlowEntier,
   applyEffectsLoot,
@@ -135,6 +136,7 @@ import {
   sourceAuxFaces,
   testeurDOffice,
   dieStep,
+  idDansLaSequence,
 } from './rollSeam';
 import { rencontresDuJour } from './rencontresDeVoyage';
 import { COND } from '../engine/conditions';
@@ -153,6 +155,7 @@ import {
   vueDeLaCompagnie,
   type VoyageursDuTrajet,
   enPartance,
+  decalageDeMeteoDesVoyageurs,
 } from './compagnies';
 import {
   dureParSesEtapes,
@@ -289,6 +292,8 @@ export interface TravelPlan {
   /** Allure EDOC (règle `voyage-allures`) : en selle = pas/trot/galop (EDOC 07 l.140-144) ; sur un
    *  attelage, `'galop'` = allure forcée (EDOC 07 l.229). Absent = cadence de base. */
   allure?: Allure;
+  /** L'allure du groupe parti en selle, gardée tant qu'il va à pied faute de monture (`runTravelDays`). MyEdO/game#7478 */
+  allureQuittee?: Allure;
   /** Parti sans payer ses péages (`DevisDeTrajet.contourne`) : le trajet va à travers champs. MyEdO/game#7624 */
   contourne?: true;
   km: number;
@@ -309,6 +314,8 @@ export interface TravelPlan {
   etapesOuvertes?: number;
   /** Les vivres des voyageurs ont gâté (`gaterLesVivres`) : leur Faim se teste à la fin de chaque Étape. Lustria 83 l.119 */
   vivresGates?: true;
+  /** Une bête blessée emmenée a déjà allongé le trajet d'une Étape (`etapeDesBetesMenees`). EDOC 07 l.159 */
+  etapeDesBetes?: true;
   /** Cumul du Test ÉTENDU de cartographie (Établir des cartes, EDOC 8 l.161) — cf. `extendedTestStep`. */
   extendedProgress?: number;
   /** Le modificateur du PROCHAIN jet de Météo d'Étape, posé par l'op du groupe `meteoDuProchainJet` (`noyau/opsDuMonde.ts`),
@@ -551,8 +558,8 @@ function partsDuPassage(passagers: readonly Combatant[], mode: TravelMode, cat: 
 const passagersDuTrajet = (s: Jeu, voyageurs: VoyageursDuTrajet): Combatant[] =>
   (voyageurs === 'groupe' ? s.party : effectifDeLaCompagnie(s, voyageurs.compagnie)).filter((h) => !h.dead && !h.outOfRencontre);
 
-/** Les jours que tient, au trajet de `jours` jours sur `route` en `mode` à `heures` par jour, le voyageur le moins pourvu en vivres
- *  (`joursDeVivres`), les jours assurés s'y ajoutant (`joursANourrir`) ; `null` : la route a ses auberges, tous ses jours sont
+/** Les jours que les vivres des voyageurs les tiennent à leur table (`joursALaTable`), au trajet de `jours` jours sur `route` en
+ *  `mode` à `heures` par jour, les jours assurés s'y ajoutant (`joursANourrir`) ; `null` : la route a ses auberges, tous ses jours sont
  *  assurés, un Talent nourrit les siens sur toute la route (`nourrisAuSite`), ou personne n'a faim. LDB 18 l.338 ; LDB 51 l.195 ;
  *  Lustria 88 l.68 ; LDB 10 l.864, l.915 */
 export function vivresDuTrajet(etat: Jeu & Partial<CatalogueDeLaPartie>, voyageurs: VoyageursDuTrajet, { route, jours, etapes }: Troncon, mode: TravelMode, heures: number): number | null {
@@ -563,7 +570,7 @@ export function vivresDuTrajet(etat: Jeu & Partial<CatalogueDeLaPartie>, voyageu
   const aNourrir = joursANourrir({ worldMap: map, catalogue: cat }, passagers, [{ route, jours, etapes }]);
   if (route.inns || aNourrir === 0) return null;
   const nourris = nourrisAuSite(map, [{ route: route.id }], passagers, { marcheForcee: mode === 'pied' && heures > baseHoursPerDay(map), partout: true }, cat);
-  const tenus = Math.min(...passagers.filter((h) => !nourris.has(h.id)).map((h) => joursDeVivres(h, cat) + jours - aNourrir));
+  const tenus = joursALaTable(passagers, cat, nourris) + jours - aNourrir;
   return Number.isFinite(tenus) ? tenus : null;
 }
 
@@ -889,7 +896,7 @@ function runTravelDays(get: Get, set: Set): void {
   // SEGMENT courant seulement — les journées passées ont été lues à leur halte du soir.
   const recap: TravelRecap | null = plan0 ? segmentDuVoyage(plan0, []) : null;
   let guard = 0;
-  let aPied = false;
+  let change: EntreeDuJournal | undefined;
   while (true) {
     guard += 1;
     if (guard > 400) break; // garde-fou (durée d'année) — un trajet ne dure jamais autant
@@ -899,11 +906,14 @@ function runTravelDays(get: Get, set: Set): void {
     const to = placeById(worldMap, plan.toPlaceId);
     if (!route || !to) { set({ travelPlan: null }); return; }
     const party = get().party;
-    if (plan.mode === 'monture' && !partyFullyMounted(party, get().possessions, get().catalogue)) {
-      set({ travelPlan: { ...plan, mode: 'pied', allure: undefined } });
-      log(get, set, [entreeDeGeste(null, { verbe: 'continuerAPied' })]);
-      aPied = true;
-      if (recap) recap.mode = 'pied';
+    const montes = partyFullyMounted(party, get().possessions, get().catalogue);
+    const quitte = plan.mode === 'monture' && !montes;
+    if (quitte || (plan.allureQuittee && montes && hoursTravelledToday(get()).foot < 1e-9)) {
+      const mode = quitte ? 'pied' : 'monture';
+      set({ travelPlan: { ...plan, mode, allure: quitte ? undefined : plan.allureQuittee, allureQuittee: quitte ? plan.allure ?? 'pas' : undefined } });
+      change = entreeDeGeste(null, { verbe: quitte ? 'continuerAPied' : 'reprendreLaSelle' });
+      log(get, set, [change]);
+      if (recap) recap.mode = mode;
       continue;
     }
 
@@ -949,6 +959,8 @@ function runTravelDays(get: Get, set: Set): void {
     // Attelage FORCÉ au pas de course (EDOC 07 l.229) : la progression du jour se joue km par km
     // (Tests de Conduite d'attelage) — sinon, progression linéaire à la vitesse du mode.
     const kmLeft = plan.km - plan.kmDone;
+    // Les bêtes qu'une séquelle blesse ce matin, avant que la journée en selle n'en pose une autre.
+    const betes = etapeDesBetesMenees(get);
     const forcedEligible = plan.allure === 'galop' && plan.mode !== 'monture' && !auPas && !!vehicleTravel(plan.mode, get().catalogue)?.draft;
     // Sans conducteur qui puisse tenter la Conduite d'attelage (`peutTenter`, lu par `forcedPaceDriver`),
     // l'attelage ne part pas au pas de course : la journée suit la cadence de base.
@@ -965,7 +977,7 @@ function runTravelDays(get: Get, set: Set): void {
       if (recap) set({ travelPlan: { ...get().travelPlan!, recap } });
       // Les Étapes du jour s'ouvrent au bout de la chaîne de Conduite, qui connaît les km du jour (`finalizeForcedPace`).
       const daySteps = buildTravelDayCascade(get, set, route, [], undefined);
-      jouerLaJournee(get, set, [premierKm, ...daySteps], { title: t('tf.titreDuJourForce'), purpose: 'travelDay' }, traverseeCommandee(get()));
+      jouerLaJournee(get, set, [...betes, premierKm, ...daySteps], { title: t('tf.titreDuJourForce'), purpose: 'travelDay' }, traverseeCommandee(get()));
       return; // la clôture de la cascade (continueTravelDayAfterCascade) finalise le jour
     }
     const hoursToday = Math.min(budget, kmLeft / kmh);
@@ -976,7 +988,7 @@ function runTravelDays(get: Get, set: Set): void {
     set({ travelPlan: { ...get().travelPlan!, kmDone } });
     const recapDay: TravelRecapDay = {
       kmFrom: plan.kmDone, kmTo: kmDone, hours: hoursToday,
-      lines: recapDe(aPied ? [entreeDeGeste(null, { verbe: 'continuerAPied' })] : []),
+      lines: recapDe(change ? [change] : []),
       entries: [],
       ...meteoQuiTient(plan),
     };
@@ -1015,7 +1027,7 @@ function runTravelDays(get: Get, set: Set): void {
     // Exposition de fin d'Étape, Survie/Perception des péripéties) sont des ÉTAPES d'une CASCADE influençable
     // (`purpose:'travelDay'`, Chance/Pacte/Résilience) — plus d'auto-résolution inline. Ordre RAW (l.10)
     // : Météo → activités → péripéties.
-    const daySteps = [...(enSelle?.insert ?? []), ...buildTravelDayCascade(get, set, route, marchHeroes, kmDone, sante)];
+    const daySteps = [...(enSelle?.insert ?? []), ...betes, ...buildTravelDayCascade(get, set, route, marchHeroes, kmDone, sante)];
     // Récap du SEGMENT posé sur le plan : la cascade suspend le `while`, donc son `recap`/`recapDay`
     // locaux ne survivent pas — `continueTravelDayAfterCascade` les relit depuis `plan.recap`.
     if (recap) set({ travelPlan: { ...get().travelPlan!, recap } });
@@ -1136,7 +1148,7 @@ export function prevoirLaMeteo(get: Get, set: Set, jours: number, lanceur: Comba
       stake: stakeRef('voyage', STAGE_WEATHER_KIND, undefined, s.catalogue), meta: { etape: index, rang },
     };
     pousseSi(steps, prevue ? etapeDuTempsPrevu(get, spec, prevue) : tableStep({
-      ...spec, table: { tableId: stageWeatherTableId(saison.id), ...decalageDeLaMeteo(decalageMeteoDeLaRoute(s.worldMap, plan.routeId, s.catalogue) + (rang === 1 ? plan.prochaineMeteo?.mod ?? 0 : 0)) },
+      ...spec, table: { tableId: stageWeatherTableId(saison.id), ...decalageDeLaMeteo(decalageMeteoDeLaRoute(s.worldMap, plan.routeId, s.catalogue) + (rang === 1 ? plan.prochaineMeteo?.mod ?? 0 : 0) + decalageDeMeteoDesVoyageurs(s, 'groupe')) },
     }));
   }
   if (!steps.length) return false;
@@ -1160,7 +1172,7 @@ function etapeDeMeteo(get: Get, voyageurs: VoyageursDuTrajet, index: number, kmF
     meta: { ...metaDeLEtape(get, voyageurs, index, kmFin), saison: saison.id },
   };
   pousseSi(steps, prevue ? etapeDuTempsPrevu(get, spec, prevue) : tableStep({
-    ...spec, table: { tableId: stageWeatherTableId(saison.id), ...decalageDeLaMeteo(decalageMeteoDeLaRoute(worldMap, routeId, catalogue) + (travelPlan?.prochaineMeteo?.mod ?? 0)) },
+    ...spec, table: { tableId: stageWeatherTableId(saison.id), ...decalageDeLaMeteo(decalageMeteoDeLaRoute(worldMap, routeId, catalogue) + (travelPlan?.prochaineMeteo?.mod ?? 0) + decalageDeMeteoDesVoyageurs(get(), voyageurs)) },
   }));
   return steps;
 }
@@ -1497,7 +1509,7 @@ export function declareArrivalDiseases(get: Get, set: Set, voyageurs: VoyageursD
 
 /**
  * Soins de l'ARRIVÉE au relais : le maréchal-ferrant remplace le fer (EDOC 07 l.167), la sellerie est
- * réparée (l.174), la bête boiteuse est laissée aux bons soins de l'étape. EDOC 07 l.167/174 — silence
+ * réparée (l.174), la bête boiteuse est laissée aux bons soins de l'étape, chacune des séquelles d'une bête selon sa rangée. EDOC 07 l.167/174 — silence
  * sur coût/durée, valeur maison : on les résout gratuitement à l'arrivée (Patte brisée, elle, a coûté
  * la bête en route). L'arrivée finit l'Étape, et l'Étape de repos avec elle (EDOC 08 l.176).
  */
@@ -1507,12 +1519,12 @@ export function travelArrivalCare(get: Get, set: Set, voyageurs: VoyageursDuTraj
   for (const h of heroById.values()) cloreLEtapeDeRepos(h, dayIndex(get().gameTime));
   let touched = false;
   const possessions = get().possessions.map((p) => {
-    const eff = p.nature === 'bete' ? mountIncidentEffects(p.mountInjury, get().catalogue) : undefined;
-    const h = heroById.get(p.ownerId);
-    if (!eff || eff.notHealedByCare || !h || p.location.kind !== 'avec-son-proprietaire') return p; // séquelle hors de portée des soins d'étape (Patte brisée), ou bête hors du groupe
-    lines.push(entreeDeDonnee({ category: 'incidentsMonture', id: garanti(p.nature === 'bete' ? p.mountInjury : undefined, p.uid, 'séquelle soignée') }, { nature: 'sequelleDeMonte', animal: dataLabel(possessionLabel(p, get().catalogue)), levee: true }));
+    if (p.nature !== 'bete' || !heroById.has(p.ownerId) || p.location.kind !== 'avec-son-proprietaire') return p;
+    const soignees = sequellesDeLaBete(p, get().catalogue).filter((i) => !i.mount?.notHealedByCare).map((i) => i.id);
+    if (!soignees.length) return p;
+    lines.push(...soignees.map((id) => entreeDeDonnee({ category: 'incidentsMonture', id }, { nature: 'sequelleDeMonte', animal: dataLabel(possessionLabel(p, get().catalogue)), levee: true })));
     touched = true;
-    return { ...p, mountInjury: undefined };
+    return { ...p, mountInjuries: p.mountInjuries?.filter((id) => !soignees.includes(id)), forcage: sansLOrdre(p.forcage) };
   });
   if (touched) set({ possessions });
   return lines;
@@ -1521,7 +1533,7 @@ export function travelArrivalCare(get: Get, set: Set, voyageurs: VoyageursDuTraj
 /** Le trajet terrestre en cours prend un jour de retard : un jour de route de plus à l'horloge, dont les Tests
  *  d'Exposition et de contagion s'ouvrent dans la séquence en cours avec l'entretien dû à minuit en 5e. LDB 51 l.215, CRB 038 l.13 */
 export function prendreUnJourDeRetard(get: Get, set: Set): EntreeDuJournal[] {
-  for (const st of avancerLeTrajet(get, MINUTES_PER_DAY)) pushStep(set, st, purposeDeLaCascadeEnCours);
+  for (const st of avancerLeTrajet(get, MINUTES_PER_DAY)) pushStep(set, { ...st, id: idDansLaSequence(get, st.id, purposeDeLaCascadeEnCours(get())) }, purposeDeLaCascadeEnCours);
   return [entreeDeJalon({ flux: 'voyage', moment: 'retard' })];
 }
 

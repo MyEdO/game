@@ -35,12 +35,19 @@ import type { EcritureJouee } from '../scripts/guards/lib/editabiliteDesChamps.m
  *  lecture se mémoïse par nœud (`parNoeud`). */
 export const litteralFige = parNoeud((noeud: unknown): boolean => videDuNoeud(noeud) !== undefined && (estFeuilleDId(noeud) || ouverts([noeud]).filter((n) => !estTransparent(n)).every((n) => ['literal', 'enum'].includes(defDe(n)?.type ?? ''))) && choixDuNoeud(noeud)?.length === 1);
 
-/** Les clés que fige un littéral dans la variante `valeur` au point de schéma `noeuds` : son choix les écrit. */
-function clesFigees(noeuds: readonly unknown[], valeur: unknown): string[] {
+/** Les clés que fige un littéral dans la variante `valeur` au point de schéma `noeuds` : son choix les écrit. Retenues
+ *  par nœuds et par valeur : le schéma ne change pas pendant le banc. */
+function clesFigees(noeuds: readonly unknown[], valeur: unknown): readonly string[] {
   if (!estObjet(valeur)) return [];
+  const cle = JSON.stringify([noeuds.map((n) => rangDu(n as object)), Object.keys(valeur), valeur]);
+  const lues = CLES_FIGEES.get(cle);
+  if (lues) return lues;
   const variantes = ouverts(noeuds, valeur);
-  return Object.keys(valeur).filter((cle) => ouverts(pasDeDonnee(variantes, cle), valeur[cle]).some(litteralFige));
+  const figees = Object.keys(valeur).filter((c) => ouverts(pasDeDonnee(variantes, c), valeur[c]).some(litteralFige));
+  CLES_FIGEES.set(cle, figees);
+  return figees;
 }
+const CLES_FIGEES = new Map<string, readonly string[]>();
 
 /** Le pas abstrait de la variante `cle` d'une union au discriminant `discriminant`. */
 export const pasDeVariante = (discriminant: string, cle: string): string => `<${discriminant}=${cle}>`;
@@ -144,8 +151,10 @@ export const champDuChemin = (noeud: unknown, donnee: unknown, chemin: readonly 
 
 /** Le champ qu'écrit une écriture au chemin `chemin` de la donnée `donnee` de nœud `noeud` : le dernier que désigne un
  *  de ses pas (`pasDuChemin`), suivi d'un `#` par rang et par clé de record ouverte qui le suivent ; `undefined` sans lui. */
-export function champEcrit(noeud: unknown, donnee: unknown, chemin: readonly Segment[]): string | undefined {
-  const pas = pasDuChemin(noeud, donnee, chemin);
+export const champEcrit = (noeud: unknown, donnee: unknown, chemin: readonly Segment[]): string | undefined => champDesPas(pasDuChemin(noeud, donnee, chemin), chemin);
+
+/** Le champ qu'écrit une écriture au chemin `chemin`, dont `pas` sont les pas (`champEcrit`). */
+function champDesPas(pas: readonly { champ?: string }[], chemin: readonly Segment[]): string | undefined {
   let fin = chemin.length;
   while (fin > 0 && (typeof chemin[fin - 1] === 'number' || (fin <= pas.length && pas[fin - 1].champ === undefined))) fin--;
   const champ = pas[fin - 1]?.champ;
@@ -325,6 +334,11 @@ function offres<S, Z, G extends { geste: string }>(banc: BancDuFormulaire<S, Z, 
 const forme = (v: unknown, discriminants: ReadonlySet<string>): string =>
   Array.isArray(v) ? '[]' : estObjet(v) ? Object.keys(v).sort().map((k) => (discriminants.has(k) ? `${k}=${JSON.stringify(v[k])}` : k)).join(',') : typeof v;
 
+/** Les chemins (`a/b`) des clés que l'objet `a` porte, à une profondeur quelconque, et que `b` n'a pas : ce qu'une variante
+ *  courante plus riche que la neuve n'offre pas d'ajouter. */
+const clesDePlus = (a: unknown, b: unknown): string[] =>
+  !estObjet(a) || !estObjet(b) ? [] : Object.keys(a).flatMap((cle) => (cle in b ? clesDePlus(a[cle], b[cle]).map((c) => `${cle}/${c}`) : [cle]));
+
 /** L'empreinte d'une écriture de la valeur `valeur` portée par la saisie `saisie` au champ `champ` : sa forme, sous les
  *  `discriminants` des variantes déjà choisies dans la partie (`forme`). */
 const empreinteAuChamp = (champ: string, saisie: string, valeur: unknown, discriminants: ReadonlySet<string>): string =>
@@ -427,9 +441,10 @@ export function jeuDuFormulaire<S, Z, G extends { geste: string }>(banc: BancDuF
   const champDe = (s: S, jeu: Jeu, chemin: readonly Segment[]): string | undefined => {
     const ancre = banc.schema(s, jeu);
     if (!ancre) return undefined;
-    const champ = champEcrit(ancre.noeud, ancre.donnee, chemin);
+    const pas = pasDuChemin(ancre.noeud, ancre.donnee, chemin);
+    const champ = champDesPas(pas, chemin);
     if (champ === undefined || banc.explorerLesUnions === undefined) return champ;
-    const parent = champEcrit(ancre.noeud, ancre.donnee, chemin.slice(0, -1));
+    const parent = champDesPas(pas.slice(0, chemin.length - 1), chemin.slice(0, -1));
     return JSON.stringify([parent, champ]);
   };
 
@@ -677,13 +692,15 @@ export function jeuDuFormulaire<S, Z, G extends { geste: string }>(banc: BancDuF
       if (charge !== undefined && !chargesEnCours.has(charge)) chargesLocales.add(charge);
     }
     const noeudsAuChoix = ancre ? noeudsAuChemin(ancre.noeud, ancre.donnee, chemin) : [];
-    const figeesDe = (v: unknown): string[] => {
+    const figeesDe = (v: unknown): readonly string[] => {
       const charge = chargeDe(v);
       return clesFigees(charge ? [charge] : noeudsAuChoix, v);
     };
+    /** Deux variantes de mêmes clés se distinguent à celles où l'une porte un objet et l'autre un scalaire. */
     const formeDe = (v: unknown): string => {
       const charge = chargeDe(v);
-      return JSON.stringify([charge ? rangDu(charge) : identite, forme(v, new Set([discriminant, ...figeesDe(v)]))]);
+      const objets = !charge && estObjet(v) ? Object.keys(v).filter((cle) => estObjet(v[cle])).sort() : [];
+      return JSON.stringify([charge ? rangDu(charge) : identite, forme(v, new Set([discriminant, ...figeesDe(v)])), ...objets]);
     };
     /** Le choix de la variante `w` joué depuis `x`, ses clés figées (`clesFigees`) écrites avec lui. */
     const ecrireLaVariante = (x: S, w: Choix['valeurs'][number]): S => {
@@ -714,6 +731,13 @@ export function jeuDuFormulaire<S, Z, G extends { geste: string }>(banc: BancDuF
           const tronquee = { oui: false, ...(charge === undefined ? {} : { avant: chemin.length }) };
           jouerLInspecteur(choisie, out, [branche], new Set([id]), tronquee);
           if (!tronquee.oui) explorees.add(variante);
+          const ailleurs = bouton.presse && charge === undefined ? offres.find((o) => o.bouton !== bouton) : undefined;
+          if (ailleurs) {
+            const quitte = ecrireLaVariante(s, ailleurs.bouton);
+            const vierge = choix(quitte, id).valeurs[valeurs.indexOf(bouton)];
+            const ajouts = vierge ? clesDePlus(valeur, valeurDe(vierge)).map((c) => branche + c) : [];
+            if (ajouts.length) jouerLInspecteur(ecrireLaVariante(quitte, vierge), out, ajouts, new Set([id]));
+          }
         }
       }
       // Les clés que le choix ne change pas depuis la quittée se changent depuis l'autre variante qui en change le plus.

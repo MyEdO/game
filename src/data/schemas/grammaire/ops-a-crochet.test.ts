@@ -5,7 +5,7 @@
  *    table du navire, que `appliquerAuNavire` programme ;
  *  - `zone` (`zones`) : sort (sa zone, `placeSpellZone`), effet déclenché d'une source que `effectSourcesOf` énumère
  *    (crochet `onZone` du walker de combat), hors des déclencheurs tirés hors du combat (`DECLENCHEURS_HORS_COMBAT`) ;
- *  - `grantFreeAttack` (`attaquesGratuites`) : effet déclenché à `onHit`, `onCharged` ou `onGainCondition` (`resolveFreeAttacks`), passif
+ *  - `grantFreeAttack` (`attaquesGratuites`) : sort (`mettreLesFrappesEnFile`), effet déclenché à `onHit`, `onCharged`, `onGainCondition` ou `onCombatEnd` (`resolveFreeAttacks`), passif
  *    de Psychologie (`sourcesDesGratuitesDArme`), effet d'une manœuvre (`poursuivreLesFrappes`, #7491) ;
  *  - `breakBlade` (`marqueursDeCombat`) : aucun conteneur d'auteur ;
  *  - `summon`, `scheduleRespawn`, `interruptFocus`, `incantationImparfaite`, `lierLaBete`, `naitreLeFamilier`, `desapprendreLeTrait` (`opsDuWalkerDeCombat`, #5698, #7465) : sort, effet déclenché d'une source que
@@ -132,9 +132,9 @@ const OUVERTS: { op: string; temoin: (c: Conteneur) => unknown; ouverts: Contene
   },
   {
     op: 'grantFreeAttack', temoin: (c) => (c === 'passif d’un État psychologique' ? { ...GRATUITE, when: 'available' } : GRATUITE),
-    ouverts: ['effet déclenché d’un Trait', 'effet déclenché d’un Talent', 'effet déclenché d’un État psychologique', 'effet à la touche d’un objet (`onHitEffects`)', 'effet déclenché d’une Manœuvre', 'passif d’un État psychologique'],
+    ouverts: ['sort (`spells.json` effects)', 'effet déclenché d’un Trait', 'effet déclenché d’un Talent', 'effet déclenché d’un État psychologique', 'effet à la touche d’un objet (`onHitEffects`)', 'effet déclenché d’une Manœuvre', 'passif d’un État psychologique'],
   },
-  ...[INVOCATION, RECONSTITUTION, INTERRUPTION, IMPARFAITE, LIEN, NAISSANCE, DESAPPRENTISSAGE].map((temoin) => ({ op: temoin.op, temoin: () => temoin, ouverts: [...DU_WALKER, 'effet déclenché d’une Manœuvre', 'rangée `ops` de `tables.json`'] as Conteneur[] })),
+  ...[INVOCATION, RECONSTITUTION, INTERRUPTION, IMPARFAITE, LIEN, NAISSANCE, DESAPPRENTISSAGE].map((temoin) => ({ op: temoin.op, temoin: () => temoin, ouverts: TOUS.filter((c) => c === 'consommable (`trappings.json` consumable)' || c === 'effet déclenché d’une Manœuvre' || c === 'effet déclenché d’un Domaine' || c === 'rangée `ops` de `tables.json`' || DU_WALKER.includes(c)) })),
   { op: 'push', temoin: () => POUSSEE, ouverts: [...DU_WALKER, 'rangée `ops` de `tables.json`'] },
   { op: 'teleport', temoin: () => TELEPORTATION, ouverts: ['sort (`spells.json` effects)', 'effet déclenché d’une Manœuvre'] },
   { op: 'chain', temoin: () => REBOND, ouverts: ['sort (`spells.json` effects)'] },
@@ -433,7 +433,7 @@ describe('#7493 — un Rituel sans durée pose ses effets déclenchés à demeur
     range: null, target: null, duration: null, desc: 'Texte.', source: { book: 'guide-frenchy', page: 1 },
     effects: effet([{ op: 'effetsDeclenches', effects: [{ trigger: 'onDeath', on: 'invocation', flow: effet([JOUEE], 'target') }] }]), ...over,
   });
-  const refus = ['effects op « effetsDeclenches » : un sort sans durée ne porte ses effets déclenchés à aucun moment, sauf « sansEcheance » ou « jusquALaFinDuTourDuPorteur ».'];
+  const refus = ['effects op « effetsDeclenches » : un sort sans durée ne porte ses effets déclenchés à aucun moment, sauf à leur propre échéance.'];
 
   it('un Rituel sans durée : admis', () => {
     expect(fautes(sortEntree, sort({ isRitual: true }))).toEqual([]);

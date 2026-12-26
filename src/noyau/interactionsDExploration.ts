@@ -22,21 +22,22 @@ import { aPorteeDuGroupe, ramasserHorsCombat } from './objetsAuSol';
 import { type SceneEntity, Scene, dialoguesDeLaScene } from './monde/scene';
 import { ouvrirDialogue } from './dialogue';
 import { placesJouables, RANG_MENEUR, seatPoseOf, releaseSeat, memeCase, type SeatPose, assignSeat } from './monde/seating';
-import { meneurDuMonde, poserCapDuGroupe, possessionEnJeu } from './monde/combatants';
+import { estDebout, meneurDuMonde, poserCapDuGroupe, possessionEnJeu } from './monde/combatants';
 import { referentDeScene } from './navireOps';
 import type { IdDeCompagnie, IdDeHeros } from './designations';
 import { fromBrassParCle, montantAuPct } from '../engine/money';
 import { t } from '../i18n';
 import { bus, EVT } from './bus';
-import { ccDuHeros, cloturer, runFlow, flowRestant, openSkillTest, refusDOuvrirLeFlow, voiesDuTestDeFlux } from './combatEffects';
+import { ccDuHeros, cloturer, refusDeLaBranche, runFlow, flowRestant, openSkillTest, refusDOuvrirLeFlow, voiesDuTestDeFlux } from './combatEffects';
 import { garanti } from '../lib/garanti';
-import { condCtx, conditionCtxDe, payerLePrix, payWithAllocation, porteursDeLaCotisation, prixHorsChoix, refusDuPrix, type PrixResolu } from './bourseFlow';
-import { membreParId, placeDuHeros } from './compagnies';
+import { condCtx, conditionCtxDe, payerLePrix, payWithAllocation, membresDeLaCotisation, prixHorsChoix, refusDuPrix, type PrixResolu } from './bourseFlow';
+import { lieuDeLaScene, lieuDuGroupe } from './worldMap';
+import { alliesDuHeros, membreParId, placeDuHeros } from './compagnies';
 import { actionNommeeAuCatalogue, type Offre, type OffreDEtablissement, type TempsDActivite } from '../data/schemas/grammaire/offre';
 import type { NomDeDonnee } from '../i18n/playerText';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
 import type { PorteurDuFlow, Suite } from './pendings';
-import { EMPTY_FLOW, reecrireFlow, refusDAcces, walkFlow, type FlowTest } from '../engine/flowCore';
+import { EMPTY_FLOW, flowEffects, reecrireFlow, refusDAcces, walkFlow, type FlowTest } from '../engine/flowCore';
 import { peutTenter, refusNePeutTenter, refusPersonneNePeutTenter } from '../engine/skills';
 import { removeEntity } from './combatPlacement';
 import { cheminsDuGroupe, corpsSolideEn, exploreMovePlan, exploreSeatPlan, type ExploreMovePlan } from './monde/exploreNav';
@@ -48,6 +49,7 @@ import { TIME_COST } from '../engine/timeCost';
 import { OCCUPER_LE_TOUR } from './tourDeCampagne';
 import { valeurSansTirage } from '../engine/formule';
 import { refuserGeste } from './refusVisible';
+import { refusDuService, servicesDuLieu } from './lieuFlow';
 import { refusDeDecisionDeGroupe } from './netOwnership';
 import { surfaceTientLaMain } from './modalArbiter';
 import { fenetreDuJeu } from './combatAuto';
@@ -55,12 +57,17 @@ import { porteurDExploration } from './gesteDArete';
 import { marcherLeChemin } from './marcheDuGroupe';
 import { roomFocusAt } from './monde/rooms';
 import { fouilleDeLaPiece } from './monde/decouvertePorteSecrete';
-import { regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { entreeDe, ouvertParSaRegle, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { findArcanePhenomenonById } from '../data/schemas/catalogue/arcanePhenomena';
+import { derivedStake } from '../data/schemas/catalogue/enjeuDeCascade';
+import { poserEnjeu } from '../engine/enjeuDuTest';
+import { effectiveTalents } from '../engine/talentEffects';
+import { magieDuLieu } from './magieDuLieu';
 import type { Get, Set } from './flowTypes';
 import type { CatalogueDeLaPartie, FabriqueDuNoyau } from './machinerieDuNoyau';
 import type { FragmentDeTables } from './tablesPosees';
 import type { Jeu, PendingInteract } from './etat';
-import type { Combatant } from '../engine/types';
+import type { Combatant, EffectSource } from '../engine/types';
 import type { RoomFocus } from './monde/rooms';
 import type { Pt } from './monde/path';
 import { ouvrirParMoyen } from './verrous';
@@ -80,6 +87,14 @@ const JOUER_CAPACITE: Readonly<Record<CapaciteId, (get: Get, set: Set, ent: Scen
     if (dlg) set({ dialogue: ouvrirDialogue(get(), dlg, ent.id) });
   },
   commercer: (get, _set, ent) => get().ouvrirLeMarchand(ent.id),
+  // Sa porte s'ouvre sur sa scène ; à l'intérieur, ou sans scène, ce qu'on y fait.
+  consulter: (get, set, ent, scene) => {
+    const tenu = servicesDuLieu(get()).find((x) => x.id === ent.etablissement?.id);
+    if (!tenu?.scene || tenu.scene.id === scene.id) return get().ouvrirLeLieu();
+    const refus = refusDuService(get(), tenu);
+    if (refus) return void refuserGeste(get, set, refus);
+    get().quitterLaScene(tenu.scene.id);
+  },
 };
 
 /** Places JOUABLES d'une entité : la géométrie vit sur le TYPE de décor, donc seule une instance de
@@ -117,11 +132,61 @@ const offresDe = (s: JeuDExploration, scene: Scene, ent: SceneEntity): OffreAPri
 const estLoffreDeCommerce = (offre: ActionOfferte | undefined): boolean =>
   offre?.origine === 'capacite' && estCapacite(offre.id) && CAPACITES[offre.id].pendantLesAchatsDInterlude === true;
 
+/** La conversation de `ent` ouvre-t-elle son commerce (Effet `openMerchant`) ? MyEdO/game#7827 */
+const vendEnParlant = (scene: Scene, ent: SceneEntity): boolean =>
+  !!(ent.dialogueId && dialoguesDeLaScene(scene).get(ent.dialogueId.id))?.nodes.some((n) =>
+    n.choices.some((c) => c.flow && flowEffects(c.flow).some((e) => e.type === 'openMerchant' && e.entityId.id === ent.id)));
+
+/** Les offres de `ent` que son clic sert : son commerce y manque quand sa conversation l'ouvre. */
+const offresServies = (s: JeuDExploration, scene: Scene, ent: SceneEntity): OffreAPrix[] => {
+  const parlant = vendEnParlant(scene, ent);
+  return offresDe(s, scene, ent).filter((o) => !(parlant && estLoffreDeCommerce(o)));
+};
+
 /** Le nom de l'offre `id` visée parmi les offres `offres` de son porteur, sinon celui du catalogue des actions ; `null` :
  *  rien ne la nomme. */
 export function nomDeLOffreVisee(offres: readonly Pick<Offre, 'id' | 'label'>[], id: string): NomDeDonnee | null {
   const visee = offres.find((o) => o.id === id) ?? (actionNommeeAuCatalogue(id) ? { id } : undefined);
   return visee ? dataLabel(libelleDAction(visee)) : null;
+}
+
+/** L'offre du catalogue `offre` que le héros `h` peut prendre, sous l'identifiant qui la désigne chez lui. */
+interface OffreDeHeros {
+  id: string;
+  h: Combatant;
+  offre: Omit<Offre, 'flow'> & { flow: Flow };
+}
+
+/** Le Flow `flow` d'une offre de l'entité `porteur`, l'enjeu de chacun de ses Tests lu à sa fiche (`derivedStake`). HEPG 44 l.195 ; HEPG 45 l.55 */
+export const avecLePorteurDeLOffre = (flow: Flow, porteur: EffectSource, cat: Catalogue): Flow =>
+  reecrireFlow(flow, (n) => (n.kind === 'test' ? { ...n, test: poserEnjeu(n.test, derivedStake(porteur, cat)) } : n));
+
+/** Les offres du catalogue qu'ouvre au héros `h` ce qu'il est et où il se tient : ses Talents, puis les phénomènes arcaniques
+ *  du lieu que leur règle ouvre. HEPG 45 l.55, l.69, l.77 ; HEPG 44 l.195 */
+function offresDuHeros(s: JeuDExploration, h: Combatant): OffreDeHeros[] {
+  const cat = catalogueDu(s);
+  const porteurs = [
+    ...[...new Set(effectiveTalents(h, cat).map((x) => x.talentId))].map((id) => ({ cle: `talents:${id}`, porteur: { kind: 'talent' as const, id }, offres: entreeDe('talents', id, cat)?.offres })),
+    ...(magieDuLieu(s, h).phenomena ?? []).map(({ id }) => {
+      const p = findArcanePhenomenonById(id, cat);
+      return { cle: `phenomena:${id}`, porteur: { kind: 'phenomene' as const, id }, offres: p && ouvertParSaRegle(p, cat) ? p.offres : undefined };
+    }),
+  ];
+  return porteurs.flatMap(({ cle, porteur, offres }) => (offres ?? []).map((offre) => ({ id: `${cle}:${offre.id}`, h, offre: { ...offre, flow: avecLePorteurDeLOffre(offre.flow, porteur, cat) } })));
+}
+
+/** Pourquoi le héros ne prend pas son offre `o`, `null` : il la prend. Le verdict commun de l'offre (`refusDeLOffre`), et ce
+ *  qu'elle lui demande de donner (`refusDeLaBranche`). HEPG 45 l.55 */
+const refusDeLOffreDuHeros = (s: JeuDExploration, { h, offre }: OffreDeHeros): RaisonDuRefus | null =>
+  refusDeLOffre(s, offre, offre.flow, h) ?? refusDeLaBranche(offre.flow, h, alliesDuHeros(s, h.id), catalogueDu(s));
+
+/** Les offres des héros du groupe (`offresDuHeros`) dont l'accès leur est ouvert, chacune avec le refus de la prendre ;
+ *  aucune en combat ou pendant un dialogue. */
+export function offresDesHeros(s: JeuDExploration): { heroId: string; actionId: string; libelle: string; refus: RaisonDuRefus | null }[] {
+  if (s.battle || s.dialogue || s.mode !== 'exploration') return [];
+  return s.party.filter(estDebout).flatMap((h) => offresDuHeros(s, h)
+    .filter(({ offre }) => refusDAccesDuPreneur(s, offre, h) === null)
+    .map((o) => ({ heroId: h.id, actionId: o.id, libelle: libelleDAction(o.offre), refus: refusDeJouerAction(s, h.id, o.id) })));
 }
 
 /** Pourquoi l'offre `actionId` de l'entité `entityId` ne se joue pas (`jouerAction`), dans l'ordre : une fenêtre tient
@@ -130,8 +195,15 @@ export function nomDeLOffreVisee(offres: readonly Pick<Offre, 'id' | 'label'>[],
  *  l'action authorée joue (`refusDOuvrirLeFlow`), puis son prix que les bourses ne couvrent pas (`refusDuPrix`), ou, pour
  *  une capacité, un personnage qui refuse d'interagir avec chaque héros présent (`refusDInteragir`, LDB 21 l.39) ;
  *  `null` : elle se joue. Verdict UNIQUE du verbe et de son offre
- *  (`offresDExploration`). PUR. */
+ *  (`offresDExploration`). Pour un héros du groupe, celui de son offre (`refusDeLOffreDuHeros`). PUR. */
 function refusDeJouerAction(s: JeuDExploration, entityId: string, actionId: string): RaisonDuRefus | null {
+  const heros = s.party.find((h) => h.id === entityId);
+  if (heros) {
+    if (surfaceTientLaMain(s)) return { motif: 'mainTenue' };
+    if (s.battle || s.mode !== 'exploration') return { motif: 'actionDExploration' };
+    const o = !s.dialogue && estDebout(heros) ? offresDuHeros(s, heros).find((x) => x.id === actionId) : undefined;
+    return o ? refusDeLOffreDuHeros(s, o) : { motif: 'offreAbsente', action: null };
+  }
   const ent = s.scene?.entities.find((e) => e.id === entityId);
   const offre = s.scene && ent && !s.dialogue && !enEmbuscade(ent) ? offresDe(s, s.scene, ent).find((o) => o.id === actionId) : undefined;
   const achatDInterlude = s.interlude?.phase === 'achats' && !s.travelPlan
@@ -225,7 +297,7 @@ function minutesDeLOffre(s: Jeu & Partial<CatalogueDeLaPartie>, offre: OffrePris
   if (offre.prendLeTour) return 0;
   if (!offre.temps) return TIME_COST.search;
   if (!('minutes' in offre.temps)) return 0;
-  const referent = compagnie === undefined ? referentDeScene(s) : porteursDeLaCotisation(s, { compagnie }).find((h) => !h.dead);
+  const referent = compagnie === undefined ? referentDeScene(s) : membresDeLaCotisation(s, { compagnie }).find((h) => !h.dead);
   return valeurSansTirage(offre.temps.minutes, garanti(referent, compagnie ?? 'groupe', 'référent du temps de l’offre'), catalogueDu(s));
 }
 
@@ -233,7 +305,8 @@ function minutesDeLOffre(s: Jeu & Partial<CatalogueDeLaPartie>, offre: OffrePris
  *  Marchandage) : l'offre et son Flow modulés (`offreAuNegoce`), son prix payé (`payerLePrix`) par son preneur (sinon par
  *  le premier membre vivant de sa compagnie, sinon par le meneur du monde), ou ses apports
  *  (`payWithAllocation`), dont le refus se dit
- *  (`refuserGeste`) et arrête la prise, le geste `accepterLOffre` de ce même acteur, l'ordre qui occupe sa compagnie
+ *  (`refuserGeste`) et arrête la prise, le geste `accepterLOffre` de ce même acteur, tu quand l'offre du groupe ne fait
+ *  qu'ouvrir sa fenêtre, l'ordre qui occupe sa compagnie
  *  (`OCCUPER_LE_TOUR`) quand l'offre prend le tour, le Flow joué (`runFlow`), porté par
  *  le `preneur`, sinon par ce membre, puis
  *  l'horloge (`minutesDeLOffre`) et les clôtures du porteur (`cloturer`). Le cœur COMMUN de `jouerAction`, de
@@ -242,12 +315,13 @@ export function conclureLaPrise(get: Get, set: Set, prise: PriseDOffre, pct: num
   const { nom, libelle, clotures, compagnie, preneur } = prise;
   const { offre, flow } = offreAuNegoce(prise.offre, prise.flow, pct);
   const acteur = preneur ? garanti(membreParId(get(), preneur.heroId), preneur.heroId, 'preneur de l’offre')
-    : compagnie === undefined ? undefined : porteursDeLaCotisation(get(), { compagnie }).find((h) => !h.dead);
+    : compagnie === undefined ? undefined : membresDeLaCotisation(get(), { compagnie }).find((h) => !h.dead);
   const refus: RaisonDuRefus | null = prise.debits
     ? (payWithAllocation(get, set, { debits: fromBrassParCle(prise.debits), motif: 'service' }) ? null : { motif: 'apportsHorsBourse' })
     : offre.prix ? payerLePrix(get, set, prixHorsChoix(get(), offre.prix, acteur?.id), { libelle: dataLabel(nom ?? libelle) }) : null;
   if (refus) return void refuserGeste(get, set, refus);
-  get().ecrireAuJournal(entreeDeGeste(acteur ? { id: acteur.id, nom: nomDe(acteur) } : null, {
+  const ouvreUneFenetre = !acteur && !offre.prix && flow.kind === 'effet' && flow.effet.type === 'ouvrirLEtablissement';
+  if (!ouvreUneFenetre) get().ecrireAuJournal(entreeDeGeste(acteur ? { id: acteur.id, nom: nomDe(acteur) } : null, {
     verbe: 'accepterLOffre', offre: dataLabel(libelle), ...(nom ? { lieu: dataLabel(nom) } : {}),
   }));
   if (offre.prendLeTour) get().ordonner(compagnie ?? get().compagnieDuGroupe, OCCUPER_LE_TOUR);
@@ -286,6 +360,16 @@ function decouverteDesOffres(s: JeuDExploration) {
   });
 }
 
+/** Ce que le groupe connaît de sa scène et qui lui offre un geste (`estUtilisable`), à portée ou non, hors embuscade :
+ *  chaque porteur à sa case, son genre et son nom à l'écran. Le clic du champ y mène (`cliquerLaCase`). PUR. MyEdO/game#7827 */
+export function porteursEnVue(s: JeuDExploration): { id: string; genre: SceneEntity['kind']; nom: string | undefined; pos: Pt }[] {
+  const { scene } = s;
+  if (!scene || s.battle) return [];
+  const cat = catalogueDu(s);
+  return scene.entities.filter((ent) => !enEmbuscade(ent) && entiteConnue(s, ent) && estUtilisable(scene, ent, s, cat))
+    .map((ent) => ({ id: ent.id, genre: ent.kind, nom: nomDEntite(ent, presetDuNarratif(s.campaignNarratif), sourceDeLaGraine, cat), pos: { ...ent.pos, z: ent.z ?? 0 } }));
+}
+
 /** Les offres d'exploration du champ et ce qui ferme leur jeu. */
 export function offresDExploration(s: JeuDExploration): OffresDExplorationParPorteur[] {
   return decouverteDesOffres(s).map(({ scene, ent, offres, nom }) => ({
@@ -298,9 +382,11 @@ export function offresDExploration(s: JeuDExploration): OffresDExplorationParPor
   }));
 }
 
-/** Les capacités de commerce des PNJ visibles, par la même découverte que leurs offres ordinaires. */
+/** Les capacités de commerce des PNJ visibles, par la même découverte que leurs offres ordinaires ; aucune quand la scène
+ *  chargée se tient à un autre lieu (`lieuDeLaScene`) que celui du groupe. MyEdO/game#5215 */
 export function offresDeCommerceDeScene(s: JeuDExploration): { id: string; libelle: string; actionId: string }[] {
-  if (s.battle || s.mode !== 'exploration' || s.travelPlan) return [];
+  const lieu = lieuDeLaScene(s.worldMap, s.scene?.id);
+  if (s.battle || s.mode !== 'exploration' || s.travelPlan || (lieu && lieu.id !== lieuDuGroupe(s)?.id)) return [];
   return decouverteDesOffres(s).flatMap(({ ent, offres, connu, nom }) => {
     const commerce = connu ? offres.find(estLoffreDeCommerce) : undefined;
     return commerce ? [{ id: ent.id, libelle: nom ?? commerce.label, actionId: commerce.id }] : [];
@@ -334,10 +420,11 @@ export function intentionDuClicDExploration(s: JeuDExploration, tuile: Pt, entit
   if (!sc || s.mode !== 'exploration' || s.dialogue) return null;
   const cat = catalogueDu(s);
   const chemins = cheminsDuGroupe(sc, s.partyPos, s.party, cat);
-  const ent = entiteId === null ? undefined : sc.entities.find((e) => e.id === entiteId);
+  const connue = (e: SceneEntity) => entiteConnue(s, e);
+  const ent = entiteId === null ? undefined : sc.entities.find((e) => e.id === entiteId && !enEmbuscade(e));
   // Case d'arrivée partagée avec l'aperçu de survol (`exploreMovePlan`) : escalier, abord d'une place, case
   // adjacente d'une entité, ou la case même.
-  const plan = exploreMovePlan(sc, tuile, chemins, cat);
+  const plan = exploreMovePlan(sc, tuile, chemins, connue, cat);
   const marcherOu = (sinon: IntentionDExploration): IntentionDExploration => (plan ? { kind: 'marcher', plan } : sinon);
   const sansChemin: IntentionDExploration = memeCase(s.partyPos, tuile)
     ? { kind: 'annuler' }
@@ -354,12 +441,12 @@ export function intentionDuClicDExploration(s: JeuDExploration, tuile: Pt, entit
   }
   if (ent && estUtilisable(sc, ent, s, cat)) {
     // Les offres OUVERTES à l'assise (`porteDOffre`) : UNE se joue, et le verbe dit son refus ; N se servent à la pastille.
-    const offres = offresDe(s, sc, ent).filter((o) => porteDOffre(sc, ent, o.origine, cat).ok);
+    const offres = offresServies(s, sc, ent).filter((o) => porteDOffre(sc, ent, o.origine, cat).ok);
     const seule = offres.length === 1 ? offres[0] : null;
     if (aPorteeDuGroupe(s, ent)) return seule ? { kind: 'jouer', id: ent.id, actionId: seule.id } : null;
     return plan ? { kind: 'rejoindre', plan, pending: { id: ent.id, ...(seule ? { actionId: seule.id } : null), at: plan.dest } } : null;
   }
-  if (ent?.kind === 'personnage') {
+  if (ent?.kind === 'personnage' && connue(ent)) {
     if (aPorteeDuGroupe(s, ent)) return { kind: 'refus', raison: { motif: 'figurantMuet', qui: nomDe(ficheExigeeDuPnjDeScene(s, ent, null)) } };
     return marcherOu(sansChemin);
   }
@@ -484,7 +571,7 @@ export function creerActionsDInteraction(get: Get, set: Set) {
       // compte l'étage). Ici, aucune des affordances de proximité ne s'ouvre ; le déplacement-puis-fouille
       // est armé par l'UI (poserLInteraction).
       if (!horsPortee) {
-        const offres = offresDe(get(), scene, ent).filter((o) => o.origine !== 'assise');
+        const offres = offresServies(get(), scene, ent).filter((o) => o.origine !== 'assise');
         // UNE offre → on la joue ; N → rien ici : le PANNEAU borné de la pastille les sert (« Que faire ? »),
         // et deviner à la place du joueur serait le choisir pour lui ; zéro → la chaîne d'assise, puis rien.
         if (offres.length === 1) { get().jouerAction(entityId, offres[0].id); return; }
@@ -509,6 +596,11 @@ export function creerActionsDInteraction(get: Get, set: Set) {
     jouerAction: (entityId, actionId) => {
       const refus = refusDeJouerAction(get(), entityId, actionId);
       if (refus) return void refuserGeste(get, set, refus);
+      const heros = get().party.find((h) => h.id === entityId);
+      if (heros) {
+        const { offre } = garanti(offresDuHeros(get(), heros).find((x) => x.id === actionId), actionId, 'offre du héros');
+        return conclureLaPrise(get, set, { offre, flow: offre.flow, nom: undefined, libelle: libelleDAction(offre), clotures: [], preneur: { heroId: heros.id } }, 0);
+      }
       const scene = garanti(get().scene, entityId, 'scène de l’offre');
       const ent = garanti(scene.entities.find((e) => e.id === entityId), entityId, 'porteur de l’offre');
       const offre = garanti(offresDe(get(), scene, ent).find((o) => o.id === actionId), actionId, 'offre jouée');

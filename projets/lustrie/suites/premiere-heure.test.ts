@@ -1,0 +1,363 @@
+// @vitest-environment jsdom
+/** La première heure de la campagne de Skeggi, jouée par ses héros prêts (`debutDeSkeggi`) sur l'écran où l'on marche et
+ *  parle (`enScene`) : ses origines selon l'Espèce et la Carrière, l'envie dite à la tour, l'affaire qui la fait connaître,
+ *  le projet qu'elle nomme ; chacun s'aborde et chaque échoppe s'ouvre. MyEdO/game#7827 */
+import { describe, expect, it } from 'vitest';
+import { ouvrirLaPartieJoueur } from '../../../src/hote/joueurDeCampagne';
+import { jouerLesGestesAttendus } from '../../../src/hote/rencontre';
+import { enScene } from '../../../src/hote/enScene';
+import type { Jeu } from '../../../src/hote/elements';
+import { entreeDe, flowFromEffects, intentionDuClicDExploration, paquetDuJeu, porteursEnVue } from '../../../src/noyau';
+import { echoppesDuLieu, servicesDuLieu } from '../../../src/noyau/lieuFlow';
+import type { Effect } from '../../../src/data/schemas/defs-scenes/effets';
+import { validateScene } from '../../../src/noyau/validateScene';
+import { collectionDuCatalogue } from '../../../src/data/schemas/catalogue/catalogue';
+import { stockageEnMemoire } from '../../../src/lib/stockage.testkit';
+import { poserLEcranDeJsdom } from '../../../hotes/pions/ecranDeJsdom.testkit';
+import { contenu, partie } from '../skeggi';
+import { demarrer } from '../skeggi-page';
+
+const PAQUET = paquetDuJeu(contenu.campagnes[0]);
+const DEPART = PAQUET.worldMap!.places[0].id;
+const PRETS = partie.debut!.prets;
+/** Les pas que prend, au plus, l'histoire d'un héros jusqu'à son projet. */
+const PAS = 80;
+
+type JoueurDeSkeggi = ReturnType<typeof ouvrirLaPartieJoueur>;
+
+/** La partie neuve du héros prêt `id`, à la graine `graine`, fermée après `jouer`. */
+function avec<R>(id: string, jouer: (j: JoueurDeSkeggi, s: JoueurDeSkeggi['o']['partie']['etat']) => R, graine = 1): R {
+  const j = ouvrirLaPartieJoueur(partie, { depart: DEPART, graine });
+  try {
+    j.prendre(id, null);
+    return jouer(j, j.o.partie.etat);
+  } finally {
+    j.o.partie.fermer();
+  }
+}
+
+/** Mène le groupe au lieu `lieu`, dans sa scène. */
+function aller(j: JoueurDeSkeggi, lieu: NonNullable<typeof PAQUET.worldMap>['places'][number]) {
+  const scene = PAQUET.scenes.find((x) => x.id === lieu.scene.id)!;
+  j.o.partie.entrer({ scene });
+  j.o.partie.jouerLeFlowDeScene({ flow: flowFromEffects([{ type: 'ops', on: 'groupe', ops: [{ op: 'deplacerCompagnie', vers: { lieu: { id: lieu.id } } }] }]) });
+  return scene;
+}
+
+/** La page de Skeggi où le héros prêt `id` commence à sa première origine ouverte ; `touche` presse une touche. */
+function pageDuHeros(id: string) {
+  const page = document.createElement('main');
+  page.dataset.theme = 'campagne';
+  document.body.append(page);
+  demarrer(page, stockageEnMemoire(), () => 1);
+  const touche = (key: string) => dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
+  const presser = (sel: string) => {
+    expect(page.querySelector(sel), sel).toBeTruthy();
+    page.querySelector<HTMLElement>(sel)!.click();
+  };
+  presser('[data-id="jouer"]');
+  presser(`[data-pret="${id}"]`);
+  touche('Enter');
+  expect(page.querySelector('[data-origine]'), 'Entrée mène aux origines').toBeTruthy();
+  touche('Enter');
+  return { page, touche };
+}
+
+/** La touche que presse un joueur pressé : la première réponse ouverte sans combat ni prix, sinon la première ouverte, sinon son
+ *  objectif (`A`) ; `null` quand rien n'y mène. */
+function prochaineTouche(page: HTMLElement): string | null {
+  const reponses = [...page.querySelectorAll<HTMLElement>('.gs-reponse:not([aria-disabled])')];
+  const reponse = reponses.find((r) => !r.querySelector('.gs-marque-combat, .gs-marque-prix')) ?? reponses[0];
+  return reponse?.dataset.touche ?? page.querySelector<HTMLElement>('.gs-aller:not([aria-disabled])')?.dataset.touche ?? null;
+}
+
+describe('la première heure à Skeggi', () => {
+  poserLEcranDeJsdom();
+
+  it('chaque origine s’ouvre à un héros prêt et se ferme à un autre, sa raison dite, ou accueille chacun', () => {
+    const vues = PRETS.map((p) => avec(p.id, (j) => j.origines()));
+    for (const [k, { id }] of vues[0].entries()) {
+      const refus = vues.map((v) => v[k].refus);
+      expect(refus.some((r) => r === null), `${id} : ouverte à un héros prêt`).toBe(true);
+      expect(refus.every((r) => r === null || r.length > 0), `${id} : fermée, elle dit pourquoi`).toBe(true);
+    }
+    for (const [k, v] of vues.entries()) expect(v.filter((x) => !x.refus).length, `${PRETS[k].nom} a le choix`).toBeGreaterThan(1);
+  }, 120_000);
+
+  it.each(PRETS.map((p) => [p.nom, p.id] as const))('%s : chaque origine ouverte commence en scène, un objectif en tête qui mène à quelqu’un', (_, id) => {
+    const ouvertes = avec(id, (j) => j.origines().filter((x) => !x.refus).map((x) => x.id));
+    for (const origine of ouvertes) {
+      avec(id, (j, s) => {
+        j.commencer(() => {}, origine);
+        const vue = enScene(s())!;
+        expect(vue.but, `${origine} : un objectif`).not.toBeNull();
+        expect(vue.but!.aborder ?? vue.but!.depart, `${origine} : quelqu’un à aborder, ou un lieu où aller`).toBeTruthy();
+      });
+    }
+  });
+
+  it.each(PRETS.map((p) => [p.nom, p.id] as const))('%s : de son origine à son projet, l’histoire avance d’objectif en objectif, au clavier', (_, id) => {
+    const { page, touche } = pageDuHeros(id);
+    try {
+      const traces: string[] = [];
+      const ambitions = new Set<string>();
+      for (let pas = 0; pas < PAS && ambitions.size < 2; pas++) {
+        const jet = [...page.querySelectorAll<HTMLElement>('.joueur-de-campagne button:not([aria-disabled])')].find((b) => /jet(Lancer|Valider)/.test(b.dataset.jeu ?? ''));
+        const suite = jet ? null : prochaineTouche(page);
+        traces.push(page.querySelector('.gs-replique')?.textContent?.slice(0, 50) ?? page.querySelector('.gs-but')?.textContent ?? 'sans scène');
+        if (jet) jet.click();
+        else if (suite) touche(suite);
+        else break;
+        const ambition = page.querySelector('.gs-ambition')?.textContent;
+        if (ambition) ambitions.add(ambition);
+        expect(page.querySelector('.gs-refus')?.textContent ?? null, traces.join(' > ')).toBeNull();
+      }
+      expect([...ambitions], `l’envie, puis le projet qu’elle nomme : ${traces.slice(-6).join(' > ')}`).toHaveLength(2);
+    } finally {
+      page.remove();
+    }
+  }, 120_000);
+
+  it('une sortie pressée mène à pied au lieu voisin, d’où une autre ramène ; le groupe y entre de ce côté', () => {
+    const { page, touche } = pageDuHeros(PRETS[0].id);
+    try {
+      for (let pas = 0; pas < PAS && page.querySelector('.gs-reponse'); pas++) touche([...page.querySelectorAll<HTMLElement>('.gs-reponse:not([aria-disabled])')].pop()!.dataset.touche!);
+      const lieu = () => page.querySelector('.gs-lieu h1')!.textContent;
+      const sorties = () => [...page.querySelectorAll<HTMLElement>('.gs-sortie:not([aria-disabled])')];
+      const depart = lieu();
+      const courte = sorties().find((b) => !b.querySelector('small'))!;
+      courte.click();
+      expect(lieu()).toBe(courte.querySelector('b')!.textContent);
+      sorties().find((b) => b.querySelector('b')!.textContent === depart)!.click();
+      expect(lieu()).toBe(depart);
+    } finally {
+      page.remove();
+    }
+  });
+
+  it('la campagne passe la validation de l’atelier : ni erreur, ni avertissement', () => {
+    avec(PRETS[0].id, (_, s) => {
+      expect(validateScene([...PAQUET.scenes], PAQUET.worldMap, PAQUET.narratif, s().catalogue).map((w) => `${w.level} ${w.refId} : ${w.message}`)).toEqual([]);
+    });
+  });
+
+  it('dans chaque lieu et derrière chaque porte, chacun s’aborde et chaque échoppe s’ouvre ; une sortie mène à pied à chaque voisin', () => {
+    avec(PRETS[0].id, (j, s) => {
+      let echoppes = 0;
+      const jouer = (jeu: Jeu) => ('suite' in jeu ? jeu.suite : [jeu]).forEach((x) => j.o.partie.envoyer(x as never));
+      const visiter = (lieu: string) => {
+        for (const p of porteursEnVue(s())) {
+          expect(intentionDuClicDExploration(s(), p.pos, p.id)?.kind, `${lieu} / ${p.id} : on s’en approche`).not.toBe('refus');
+        }
+      };
+      for (const lieu of PAQUET.worldMap!.places) {
+        const scene = aller(j, lieu);
+        visiter(lieu.id);
+        for (const { id } of echoppesDuLieu(s())) {
+          j.o.partie.envoyer({ type: 'prendreLOffre', args: [id, 'entrer'] } as never);
+          expect(s().merchant, `${lieu.id} / ${id} : son échoppe s’ouvre`).toBeTruthy();
+          j.o.partie.envoyer({ type: 'fenetreFermer', args: ['marchand'] } as never);
+          echoppes++;
+        }
+        const { places, routes } = PAQUET.worldMap!;
+        const voisins = routes.flatMap((r) => (r.a.id === lieu.id ? r.b.id : r.b.id === lieu.id ? r.a.id : [])).filter((id) => !places.find((p) => p.id === id)!.when);
+        const { sorties } = enScene(s())!;
+        expect(sorties.map((x) => x.depart.lieu).sort(), `${lieu.id} : une sortie par voisin connu d’emblée`).toEqual([...voisins].sort());
+        for (const { pos, nom } of sorties) expect(intentionDuClicDExploration(s(), pos, null)?.kind, `${lieu.id} : on marche jusqu’à la sortie de ${nom}`).not.toBe('refus');
+        for (const service of (lieu.services ?? []).filter((x) => x.scene)) {
+          const porte = scene.entities.find((e) => 'etablissement' in e && e.etablissement?.id === service.id && !('dialogueId' in e && e.dialogueId))!;
+          expect(porte, `${lieu.id} / ${service.id} : une porte sur la rue`).toBeTruthy();
+          jouer(enScene(s())!.porteurs.find((p) => p.id === porte.id)!.jeu!);
+          expect(s().scene!.id, `${lieu.id} / ${service.id} : on y entre`).toBe(service.scene!.id);
+          visiter(service.scene!.id);
+          const [sortir, ...autres] = enScene(s())!.sorties;
+          expect(autres, `${service.id} : une seule sortie`).toEqual([]);
+          jouer(sortir.depart.jeu!);
+          expect(s().scene!.id, `${service.id} : on ressort dans la rue`).toBe(scene.id);
+        }
+      }
+      expect(echoppes, 'des échoppes').toBeGreaterThan(1);
+    });
+  });
+
+  it('chaque offre d’un établissement se prend auprès de quelqu’un, ou de ce qui la montre', () => {
+    avec(PRETS[0].id, (j, s) => {
+      const dites = new Set(PAQUET.scenes.flatMap((sc) => sc.dialogues.flatMap((d) => d.nodes.flatMap((n) => n.choices.flatMap((c) => (c.offre ? [`${c.offre.etablissement.id}/${c.offre.offre}`] : []))))));
+      const offertes = PAQUET.worldMap!.places.flatMap((lieu) => {
+        aller(j, lieu);
+        return servicesDuLieu(s()).flatMap((x) => {
+          const chez = PAQUET.scenes.find((sc) => sc.id === (x.scene?.id ?? lieu.scene.id))!;
+          return chez.entities.some((e) => 'etablissement' in e && e.etablissement?.id === x.id) ? [] : x.offres.map((o) => `${x.id}/${o.id}`);
+        });
+      });
+      expect(offertes.length).toBeGreaterThan(1);
+      expect(offertes.filter((o) => !dites.has(o))).toEqual([]);
+    });
+  });
+
+  it('chaque affaire qui s’ouvre au carnet a sa fin, et la personne où elle mène vit au lieu dit', () => {
+    const buts: Extract<Effect, { type: 'setObjective' }>[] = [];
+    const finis = new Set<string>();
+    JSON.parse(JSON.stringify(PAQUET.scenes), (_, x) => {
+      if (x?.type === 'setObjective') buts.push(x);
+      if (x?.type === 'clearObjective' || x?.quand) finis.add(x.id);
+      return x;
+    });
+    expect(buts.length).toBeGreaterThan(1);
+    expect(new Set(buts.map((b) => b.id).filter((id) => !finis.has(id))).size, 'un seul but reste ouvert : celui où l’histoire écrite s’arrête').toBeLessThanOrEqual(1);
+    const gens = (id: string) => {
+      const lieu = PAQUET.worldMap!.places.find((p) => p.id === id)!;
+      const scenes = new Set<string>([lieu.scene.id, ...(lieu.services ?? []).flatMap((x) => (x.scene ? [x.scene.id] : []))]);
+      return PAQUET.scenes.filter((x) => scenes.has(x.id)).flatMap((x) => x.entities.map((e) => e.id as string));
+    };
+    expect(buts.filter(({ vers }) => vers?.lieu && vers.qui && !gens(vers.lieu.id).includes(vers.qui)).map(({ id, vers }) => `${id} : ${vers!.qui} à ${vers!.lieu!.id}`)).toEqual([]);
+  });
+
+  it('chaque Classe de Carrière trouve à Skeggi quelqu’un qui reconnaît son métier', () => {
+    const reconnues = [...JSON.stringify(PAQUET.scenes).matchAll(/"ouvrirLePassage","classes":(\[[^\]]*\])/g)].flatMap(([, classes]) => JSON.parse(classes) as string[]);
+    const classes = avec(PRETS[0].id, (_, s) => new Set(collectionDuCatalogue('careers', s().catalogue).map((c) => c.class.id as string)));
+    expect(classes.size).toBeGreaterThan(1);
+    expect([...classes].filter((c) => !reconnues.includes(c))).toEqual([]);
+  });
+
+  /** Joue l'histoire à la main : `parler` ouvre un dialogue dans sa scène et y répond ; `franchies` compte les étapes de l'Ambition. */
+  function conteur(j: JoueurDeSkeggi, s: JoueurDeSkeggi['o']['partie']['etat'], envie: string) {
+    const prendre = () => {
+      for (const { uid } of s().pendingLoot?.gear ?? []) j.o.partie.envoyer({ type: 'fenetreChoisir', args: ['butin', 'ligne', uid, s().party[0].id] } as never);
+      if (s().pendingLoot) j.o.partie.envoyer({ type: 'fenetreFermer', args: ['butin'] } as never);
+    };
+    const flow = (...effets: Effect[]) => {
+      j.o.partie.jouerLeFlowDeScene({ flow: flowFromEffects(effets) });
+      prendre();
+    };
+    const parler = (scene: string, dialogue: string, ...reponses: readonly string[]) => {
+      j.o.partie.entrer({ scene: PAQUET.scenes.find((x) => x.id === scene)! });
+      flow({ type: 'startDialogue', dialogue: { id: dialogue } });
+      for (const r of reponses) repondre(r);
+    };
+    const repondre = (r: string) => {
+      expect(enScene(s())!.conversation?.reponses.map((x) => x.id), `${s().dialogue?.dialogue.id} : on peut y répondre ${r}`).toContain(r);
+      j.o.partie.envoyer({ type: 'fenetreChoisir', args: ['dialogue', 'reponse', r] } as never);
+      prendre();
+      jouerLesGestesAttendus(j.o, [], {}, (e) => (e.pendingCascade ? null : true));
+    };
+    /** Répond ce qui reste à dire, jusqu'à ce que chacun se taise. */
+    const clore = () => {
+      for (let i = 0; i < 5 && enScene(s())!.conversation; i++) repondre(enScene(s())!.conversation!.reponses.slice(-1)[0].id);
+      expect(enScene(s())!.conversation).toBeNull();
+    };
+    j.commencer(() => {}, j.origines().find((x) => !x.refus)!.id);
+    flow({ type: 'setFlag', flag: 'connu_a_skeggi' }, { type: 'setFlag', flag: envie }, { type: 'ops', on: 'groupe', ops: [{ op: 'money', montant: { brass: 9600 }, groupe: true }] });
+    return { parler, repondre, clore, franchies: (ambition: string) => s().etapesFranchies.filter((e) => e.id.startsWith(`${ambition}-`)).length };
+  }
+
+  it.each(PRETS.flatMap((p) => (['a', 'b'] as const).map((choix) => [p.nom, choix, p.id] as const)))('%s, réponse %s : l’affaire de son métier se confie, se règle et se dit, puis le niveau suivant de sa Carrière s’ouvre', (_, choix, id) => {
+    avec(id, (j, s) => {
+      const { parler, repondre, clore } = conteur(j, s, 'envie_riche');
+      const { career, careerLevel } = s().party[0];
+      const classe = entreeDe('careers', career, s().catalogue)!.class.id;
+      const aux = (cle: string) => PAQUET.scenes.flatMap((sc) => sc.dialogues.flatMap((d) => (d.nodes.some((n) => n.choices.some((c) => c.id === cle && JSON.stringify(c).includes(classe))) ? [[sc.id, d.id] as const] : [])))[0];
+      const but = () => s().objectives.find((o) => o.id === `le-metier-${classe}`)?.titre;
+      const [chef, ici] = [aux('r-metier'), aux('r-metier-ici')];
+      parler(...chef, 'r-metier', 'r1');
+      const confie = but();
+      expect(confie, 'le travail est au carnet').toBeTruthy();
+      expect(s().party[0].passagesOuverts ?? {}).toEqual({});
+      parler(...ici, 'r-metier-ici');
+      if (!enScene(s())!.conversation!.reponses.some((r) => r.id === choix)) repondre('r1');
+      repondre(choix);
+      clore();
+      expect(but(), 'reste à le dire').not.toBe(confie);
+      parler(...chef, `r-metier-${choix}`);
+      expect(but()).toBeUndefined();
+      expect(s().party[0].passagesOuverts).toEqual({ [career!]: careerLevel! + 1 });
+    });
+  });
+
+  it('chaque étape d’une Ambition que l’histoire franchit a quelqu’un, quelque part, qui la franchit', () => {
+    const poses = new Set<string>();
+    JSON.parse(JSON.stringify(PAQUET.scenes), (_, x) => {
+      if (x?.type === 'setFlag') poses.add(x.flag);
+      return x;
+    });
+    const attendus = PAQUET.narratif!.ambitions.flatMap((a) => a.etapes.flatMap((e) => (e.quand?.kind === 'flag' ? e.quand.expr.split(',').map((f) => [e.id, f]) : [])));
+    expect(attendus.length).toBeGreaterThan(1);
+    expect(attendus.filter(([, f]) => !poses.has(f))).toEqual([]);
+  });
+
+  /** Chaque fin du fourreau : ce qu'on répond à Aldegonde, si l'on aide Veit, puis à qui l'on donne le fourreau. */
+  it.each([
+    ['rendu à la négociante qui l’attend', 'r1', false, ['comptoir-du-negociant', 'aldegonde', 'r1'], 0],
+    ['vendu à la négociante', 'r2', false, ['comptoir-du-negociant', 'aldegonde', 'r1'], 0],
+    ['gardé', 'r2', false, ['comptoir-du-negociant', 'aldegonde', 'r2'], 3],
+    ['donné au coursier pour sa sœur', 'r2', true, ['la-dent-d-or', 'veit', 'r1'], 0],
+    ['rendu à l’homme-lézard', 'r1', false, ['skeggi-camp-des-skinks', 'oxitla', 'r-or'], 0],
+  ] as const)('le Cimeterre, son fourreau %s : l’Ambition avance étape par étape jusqu’au prochain chapitre', (_, accord, aide, fin, restent) => {
+    avec(PRETS[0].id, (j, s) => {
+      const { parler, franchies } = conteur(j, s, 'envie_riche');
+      const morceaux = () => s().party.flatMap((h) => h.items ?? []).filter((i) => i.trappingId === 'morceau-de-fourreau').reduce((n, i) => n + (i.qty ?? 1), 0);
+      parler('comptoir-du-negociant', 'aldegonde', 'r1', 'r1', accord, 'r1');
+      if (aide) parler('la-dent-d-or', 'veit', 'r1', 'r1', 'r1');
+      parler('la-dent-d-or', 'solveig', 'r-gage', 'g1');
+      expect(franchies('le-cimeterre')).toBe(1);
+      parler('skeggi-pahuax', 'gisella', 'r-cale', 'c1');
+      expect([franchies('le-cimeterre'), morceaux()]).toEqual([2, 3]);
+      parler('chez-anselm', 'anselm', 'r1', 'a', 'r1');
+      expect(franchies('le-cimeterre')).toBe(3);
+      parler(fin[0], fin[1], fin[2]);
+      expect([franchies('le-cimeterre'), morceaux()]).toEqual([4, restent]);
+      expect(s().objectives.map((o) => o.id)).toContain('le-cimeterre-lame');
+      expect(s().objectives.map((o) => o.id)).not.toContain('le-fourreau');
+    });
+  });
+
+  type Pas = readonly [scene: string, dialogue: string, ...reponses: string[]];
+  const CULTE: readonly Pas[] = [
+    ['skeggi-tour-d-eriksson', 'sigrun', 'r1', 'r1', 'r1'],
+    ['skeggi-kings-hill', 'silemon', 'r2', 'r1', 'r1'],
+    ['skeggi-kings-hill', 'gerd', 'r-boite', 'b2'],
+    ['skeggi-kings-hill', 'dagny', 'r1', 'r1'],
+    ['la-cahute-d-asa', 'asa', 'r1', 'r1', 'r9'],
+  ];
+  const REVE: readonly Pas[] = [
+    ['chez-remedios', 'remedios', 'r1', 'r1', 'r1'],
+    ['lits-de-gudrun', 'pensionnaire', 'e2'],
+    ['skeggi-taudis', 'kari', 'r-reve', 'k2'],
+    ['cast-away-salle', 'deserteur', 'r-reve', 'd2'],
+  ];
+  const ESCALIER: Pas = ['skeggi-pahuax', 'gisella', 'r-escalier'];
+  const LE_RACONTER: Pas = ['chez-remedios', 'remedios', 'r1'];
+  const REGRET: readonly Pas[] = [
+    ['skeggi-corpse-reef', 'ragnhild', 'r1', 'r1'],
+    ['skeggi-corpse-reef', 'eirik', 'e3', 'r1'],
+    ['skeggi-kedja-nes', 'osric', 'r-regret', 'r1', 'r9'],
+  ];
+  const ENCHAINE: Pas = ['skeggi-kedja-nes', 'osric', 'r-place', 'r1'];
+  const LA_NUIT: Pas = ['skeggi-corpse-reef', 'ragnhild', 'r1', 'r1'];
+
+  /** Chaque fin des trois autres grandes Ambitions, sans un seul jet : ce qu'on y répond, puis l'objectif du prochain chapitre. */
+  it.each([
+    ['le culte du palais, dit à Sigrun', 'envie_nom', 'le-culte', [...CULTE, ['skeggi-tour-d-eriksson', 'sigrun', 'r1', 'r1']]],
+    ['le culte du palais, dénoncé à la garde', 'envie_nom', 'le-culte', [...CULTE, ['skeggi-kings-hill', 'gerd', 'r-medaille', 'r1']]],
+    ['le culte du palais, tu contre l’or du conseiller', 'envie_nom', 'le-culte', [...CULTE, ['skeggi-kings-hill', 'harl', 's1', 'r1']]],
+    ['le culte du palais, vendu à l’agent de Harald', 'envie_nom', 'le-culte', [...CULTE.slice(0, 2), ['eureka', 'sverri', 'r1', 'r1', 'r9'], ...CULTE.slice(2), ['eureka', 'sverri', 'v1', 'r9']]],
+    ['la voix du rêve, à qui l’on dit son nom', 'envie_secret', 'la-source', [...REVE, [...ESCALIER, 'r1', 'p5', 'r1', 'v1', 'r1'], LE_RACONTER]],
+    ['la voix du rêve, brisée par la fiole du prêtre', 'envie_secret', 'la-source', [...REVE, ['lits-de-gudrun', 'matias', 'm2', 'r1', 'r9'], [...ESCALIER, 'r1', 'p5', 'r1', 'v3', 'r1'], LE_RACONTER]],
+    ['la voix du rêve, brisée à la main', 'envie_secret', 'la-source', [...REVE, [...ESCALIER, 'r1', 'p5', 'r1', 'v4', 'r1'], LE_RACONTER]],
+    ['le navire noir, ses chaînes ouvertes', 'envie_rentrer', 'la-coque-noire', [...REGRET, ENCHAINE, [...LA_NUIT, 'c1', 'r1']]],
+    ['le navire noir, brûlé', 'envie_rentrer', 'la-coque-noire', [...REGRET, ['skeggi-quartier-des-marchands', 'thrund', 'r-regret', 't2'], [...LA_NUIT, 'c2', 'r1']]],
+    ['le navire noir, son livre volé', 'envie_rentrer', 'la-coque-noire', [...REGRET, ENCHAINE, [...LA_NUIT, 'c3', 'r1']]],
+  ] as const satisfies readonly (readonly [string, string, string, readonly Pas[]])[])('%s : l’Ambition avance étape par étape jusqu’au prochain chapitre', (_, envie, ambition, pas) => {
+    avec(PRETS[0].id, (j, s) => {
+      const { parler, franchies } = conteur(j, s, envie);
+      expect(enScene(s())!.chapitre, 'tant que quelqu’un attend, rien n’est fini').toBeNull();
+      for (const [scene, dialogue, ...reponses] of pas) parler(scene, dialogue, ...reponses);
+      expect(s().dialogue, 'chacun a dit ce qu’il avait à dire').toBeFalsy();
+      const etapes = PAQUET.narratif!.ambitions.find((a) => a.id === ambition)!.etapes;
+      expect(franchies(ambition), 'toutes les étapes, sauf celle du prochain chapitre').toBe(etapes.length - 1);
+      const { chapitre } = enScene(s())!;
+      expect([chapitre?.id, chapitre?.faites.length], 'la page de fin s’ouvre, une ligne par étape franchie').toEqual([ambition, etapes.length - 1]);
+      expect(s().objectives.length, 'un objectif mène plus loin').toBeGreaterThan(0);
+    });
+  });
+});

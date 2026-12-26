@@ -267,7 +267,7 @@ describe('passer inaperçu', () => {
     const b = ouvrir('4e', [mage(), loin()]);
     lancer(b, 'aura-ordinaire');
     expect(semble(lu(b, 'mage'), 'ordinaire', b.getState().catalogue)).toBe(true);
-    jouerLIssueDuTest(b.getState, 'mage', { reussi, sl: 0, jet: { porteur: 'mage', teste: { skill: { id: skill } } } as never, set: b.setState });
+    jouerLIssueDuTest(b.getState, 'mage', { reussi, sl: 0, de: null, jet: { porteur: 'mage', teste: { skill: { id: skill } } } as never, set: b.setState });
     expect(semble(lu(b, 'mage'), 'ordinaire', b.getState().catalogue)).toBe(tient);
   });
 

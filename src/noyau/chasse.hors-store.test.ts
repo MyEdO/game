@@ -12,6 +12,7 @@ import { auSiege } from '../hote/geste.testkit';
 import { bibliothequeDeLHote, remplacerLaBibliotheque } from '../hote/catalogue';
 import { ouvrirLeLancement, rouvrirLaSauvegarde, type PartieAuGroupe } from '../hote/partie';
 import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
+import { PASSE } from './laissezPasser.testkit';
 import { capterLesEntrees, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { idDeFixtureSousCatalogue } from '../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -498,7 +499,7 @@ describe('le recherché caché', () => {
       const offertes = effects?.kind === 'choix' ? optionsAdmises(effects.options, l1, l1, cat, faitsDuLieu(banc.getState)) : [];
       expect(offertes.map((o) => o.id)).toContain(proie);
       const spell = garanti(effectiveSpellOf({ spellId: 'seigneur-de-la-chasse', effetAuChoix: proie } as Parameters<typeof effectiveSpellOf>[0], l1, cat), 'sort', 'Seigneur de la chasse');
-      applyCast(banc.getState, banc.setState, l1, [l1], spell, jet(0), false, undefined, {});
+      applyCast(banc.getState, banc.setState, PASSE, l1, [l1], spell, jet(0), false, undefined, {});
     }
     rendreLesDes();
     lesDesA(9, 90, () => jouerLeTour(banc));

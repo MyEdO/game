@@ -749,7 +749,7 @@ Talents concernés (LDB 10) :
 | Pilote | Ramer / Voile (eaux dangereuses) | Test raté → inverser si succès | +1 DR max (`LDB 10 l.966`) |
 | Pharmacologie | Métier (Apothicaire) | Test raté → inverser si succès | Aucun plafond mentionné (`LDB 10 l.950`) |
 | Noctambule | Résistance à l'alcool | Test raté → inverser si succès | Aucun plafond mentionné (`LDB 10 l.834`) |
-| Lecture Rapide | Recherche | Test raté → inverser si succès | Aucun plafond mentionné (`LDB 10 l.634`) |
+| Lecture Rapide | Recherche | Test raté → inverser si succès | Aucun plafond mentionné (`LDB 10 l.635`) |
 
 > « Quand vous utilisez Discrétion (Urbaine), vous pouvez inverser le lancer de n'importe quel Test raté si cela entraîne un Succès. » — `LDB 10 l.176` (Chat de Gouttière)
 
@@ -759,7 +759,7 @@ Talents concernés (LDB 10) :
 
 **Sources RAW** :
 - `LDB 10 l.176` — Chat de Gouttière
-- `LDB 10 l.634` — Lecture Rapide
+- `LDB 10 l.635` — Lecture Rapide
 - `LDB 10 l.834` — Noctambule
 - `LDB 10 l.899` — Pansement de Fortune
 - `LDB 10 l.950` — Pharmacologie

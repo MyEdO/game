@@ -12,6 +12,7 @@
   "objets": [],
   "etats": [],
   "ambitions": [],
+  "origines": [],
   "clotures": [],
   "documents": []
  },
@@ -20386,7 +20387,7 @@
        },
        {
         "id": "espion-observe",
-        "label": "Un espion elfe observe une cible à votre place",
+        "label": "Un espion elfe observe Skeggi à votre place",
         "flow": {
          "kind": "effet",
          "effet": {
@@ -20398,6 +20399,11 @@
             "type": "confierUneActivite",
             "activite": {
              "id": "observer-une-cible-5e"
+            },
+            "cible": {
+             "lieu": {
+              "id": "skeggi"
+             }
             },
             "executant": {
              "profil": {
@@ -21040,6 +21046,9 @@
      "id": "cote-piste-inconnue"
     },
     "site": {
+     "table": {
+      "id": "cite-temple"
+     },
      "repli": {
       "id": "colonie-de-lustrie"
      }
@@ -21602,6 +21611,16 @@
     "id": "lustrie",
     "label": "Lustrie",
     "nouveauMonde": true,
+    "maladiesALArrivee": [
+     "brouillard-des-pensees"
+    ],
+    "provenanceDesMaladiesALArrivee": {
+     "source": {
+      "book": "lustria",
+      "page": 187,
+      "note": "Lustria 79 l.111, l.126"
+     }
+    },
     "merChaude": true,
     "savoir": "lustrie",
     "provenanceDuSavoir": {

@@ -8,6 +8,7 @@ import {
   deDeTirageSchema,
   issueDEmpoignadeSchema,
   enumNomme,
+  motCleDAttaqueSchema,
   mutationKindSchema,
   specsSourceSchema,
   valeurParIndiceSchema,
@@ -22,13 +23,13 @@ import { etatSansDegatsSchema } from '../grammaire/etatSansDegats';
 import { seuleGuerisonSchema } from '../grammaire/seuleGuerison';
 import { DECLARABLE_PAR_UN_PORTEUR } from '../grammaire/sousListes';
 import { listeSansCle } from '../grammaire/liste-sans-cle';
+import { champsDeMarqueFacultative, META_DE_LA_MARQUE } from '../grammaire/marque';
 import { document, exigerLesProvenances } from '../grammaire/document';
 import { provenanceDeValeurSchema } from '../grammaire/route';
 import {
   champsDAura,
   exigerLeRenduDuGeste,
   mecaniqueDe,
-  motCleDAttaqueSchema,
   passifsDe,
   porteLaCondition,
   psychParTailleSchema,
@@ -138,8 +139,6 @@ export const traitCapabilitiesSchema = nommerChamps(z.strictObject({
   freeTrample: ref('maneuver').optional(),
   bestial: z.boolean().optional(),
   coldBlooded: z.boolean().optional(),
-  /** Les États que le porteur ne perd pas la première fois qu'il devrait les perdre, après chaque gain. CRB 115 l.62 */
-  premierRetraitDiffere: refs('etat').optional(),
   stupid: z.boolean().optional(),
   territorial: z.boolean().optional(),
   /** LDB 14 l.182 */
@@ -231,7 +230,6 @@ export const traitCapabilitiesSchema = nommerChamps(z.strictObject({
   freeTrample: { label: 'Manœuvre pour une Action de Mouvement', hint: 'Manœuvre que le porteur peut payer de son Action de Mouvement plutôt que de son Avantage' },
   bestial: { label: 'Bestial' },
   coldBlooded: { label: 'À sang-froid' },
-  premierRetraitDiffere: { label: 'Premier retrait différé', hint: 'États que le porteur garde la première fois qu’il devrait les perdre' },
   stupid: { label: 'Stupide' },
   territorial: { label: 'Territorial' },
   skittishMount: { label: 'Monture craintive' },
@@ -327,6 +325,7 @@ const doc = document(
      *  Trait de Taille (`specsSource: 'sizes'`, `affinerEntree`). MyEdO/game#6609 */
     valeur: valeurParIndiceSchema.optional(),
     provenanceDeLaValeur: provenanceDeValeurSchema.optional(),
+    ...champsDeMarqueFacultative,
   },
   {
     indice: {
@@ -387,6 +386,7 @@ const doc = document(
     rendu: { label: 'Rendu du geste', hint: 'Rendu dont l’impact joue sous la vignette du geste (`rendus.json`) ; vide : la vignette seule' },
     valeur: { label: 'Valeur du Trait', hint: 'PX ajoutés à la valeur du porteur, jamais sous 0 ; vide : le Trait ne pèse pas' },
     provenanceDeLaValeur: { label: 'Provenance de la valeur' },
+    ...META_DE_LA_MARQUE,
   },
   {
     codex: { keys: ['traits', 'psychologie'] },

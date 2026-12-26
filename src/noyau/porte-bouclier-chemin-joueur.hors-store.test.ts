@@ -15,6 +15,7 @@ import type { Combatant, Weapon } from '../engine/types';
 import { testScene } from '../scenes/test-fixture';
 import { avanceEtapeCascade, poseSurDeNonTombe } from './cascade.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { PASSE } from './laissezPasser.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -30,17 +31,17 @@ const G = () => banc.getState();
 const S: Banc['setState'] = (e) => banc.setState(e);
 const cur = (id: string): Combatant => G().battle!.combatants.find((c) => c.id === id)!;
 
-function ouvreParadeAuBouclier(seed: number): void {
+function ouvreParadeAuBouclier(seed: number, foi?: { dieu: string; groupe: string }): void {
   seedBattleRng(seed);
   const hero = blessuresSurLeProfil({
     id: 'd1', name: 'Héros', label: 'Héros', kind: 'heros', important: true, characteristics: chars, wounds: blessuresDeBase(30),
-    advantage: elanFixe(0), conditions: [], movement: 4, skills: [], talents: [{ talentId: 'porte-bouclier', times: 1 }], traits: [], engagedWith: ['a1'], pos: { x: 5, y: 5 },
+    advantage: elanFixe(0), conditions: [], movement: 4, skills: [], talents: [{ talentId: 'porte-bouclier', times: 1 }, ...(foi ? [{ talentId: 'beni', spec: foi.dieu, times: 1 }] : [])], traits: [], engagedWith: ['a1'], pos: { x: 5, y: 5 },
     size: 'moyenne', weapons: [SWORD, SHIELD], armour: ARM0, items: [], fate: 0, resilience: 2, criticalWounds: 0, traumas: [],
   }) as unknown as Combatant;
   const orque = blessuresSurLeProfil({
     id: 'a1', name: 'Orque', label: 'Orque', kind: 'ennemi', important: true, characteristics: chars, wounds: blessuresDeBase(PB_ORQUE),
     advantage: elanFixe(0), conditions: [], movement: 4, skills: [], talents: [], traits: [], engagedWith: ['d1'], pos: { x: 4, y: 5 },
-    size: 'moyenne', weapons: [SWORD], items: [], criticalWounds: 0, traumas: [], armour: ARM0,
+    size: 'moyenne', weapons: [SWORD], items: [], criticalWounds: 0, traumas: [], armour: ARM0, ...(foi ? { groups: [foi.groupe] } : {}),
   }) as unknown as Combatant;
   const battle = {
     combatants: [hero, orque], order: ['a1', 'd1'], baseOrder: ['a1', 'd1'], turn: 0, round: 1, action: null, selectedSpellId: null,
@@ -50,7 +51,7 @@ function ouvreParadeAuBouclier(seed: number): void {
     battle, mode: 'battle', scene: testScene(), party: [hero], pendingDefense: null, pendingAttack: null, pendingCascade: null,
     suspendedCascades: [], pendingLogQueue: [], journal: [], net: { ...G().net, mode: 'local', mySeat: 0, gmSeat: undefined, ownership: {} },
   } as never);
-  expect(maybeOpenDefense(G, S, cur('a1'), cur('d1'), SWORD, { enchainement: { mode: 'aucun' } } as never)).toBe(true);
+  expect(maybeOpenDefense(G, S, cur('a1'), cur('d1'), SWORD, { passe: PASSE, enchainement: { mode: 'aucun' } })).toBe(true);
   G().jetRegler('defense', 'reaction', 'parade');
   G().jetRegler('defense', 'armeDeParade', 'sh1');
   G().jetRegler('defense', 'porteBouclier', 'degats');
@@ -106,5 +107,15 @@ describe('Porte-bouclier — chemin joueur, arme de parade déclarée sur tout c
     G().jetForcerLaReussite('defense');
     expect(G().pendingDefense!.forcee).toBe(true);
     attendFrappe();
+  });
+
+  it.each([['renoncer', false, 0], ['persister', true, 2]])('le prêtre que sa frappe trahirait est averti avant elle : %s (LDB 40 l.25-31)', (cle, frappe, peche) => {
+    ouvreParadeAuBouclier(1, { dieu: 'sigmar', groupe: 'nain' });
+    G().jetLancer('defense');
+    G().jetValider('defense');
+    const enCours = () => G().pendingCascade?.participants[G().pendingCascade!.cursor];
+    expect([enCours()?.kind, cur('a1').wounds.current]).toEqual(['infraction', PB_ORQUE]);
+    for (let k = 0; k < 20 && G().pendingCascade; k++) avanceEtapeCascade(G, poseSurDeNonTombe(1), (s) => (s.kind === 'infraction' ? cle : 'subir'));
+    expect([cur('a1').wounds.current < PB_ORQUE, cur('d1').sinPoints ?? 0, !!cur('d1').usedShieldReactionRound]).toEqual([frappe, peche, frappe]);
   });
 });

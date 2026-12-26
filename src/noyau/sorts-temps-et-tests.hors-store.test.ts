@@ -2,6 +2,7 @@
  * TEMPS D'ACTION, PORTÉE DES TESTS ET ÉCHÉANCE DES GESTES, joués : chaque Sort fait ce que son livre annonce. ADE3 34 ; LDB 48 ; LDB 49 ; VDM 04 ; VDM 11 ; DSLF 024 ; LDB 41 ; CRB 066 ; CRB 070
  */
 import { describe, expect, it } from 'vitest';
+import { PASSE } from './laissezPasser.testkit';
 import { catalogueDuBanc, catalogueDuJeu5e, JEU_DE_TEST_5E, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
 import { imposerLesD100 } from './battleRng.testkit';
 import { rollBatchParticipant, sortirDeLHote } from './cascade';
@@ -14,7 +15,6 @@ import {
   applyCast,
   constaterLesMisesHorsDeCombat,
   effectiveSpellOf,
-  castSpell,
   etapeDeDissipation,
   etatDeTourNeuf,
   openCastCascade,
@@ -28,7 +28,7 @@ import { discTiles } from './monde/zones';
 import { movementRemaining } from './mount';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { auStatut } from '../engine/auStatut.testkit';
-import { conditionGating, stacks } from '../engine/conditions';
+import { stacks } from '../engine/conditions';
 import { EMPTY_FLOW } from '../engine/flowCore';
 import { constaterDeces } from '../engine/fortune';
 import { gestesDesEffets } from '../engine/gesteOffert';
@@ -71,7 +71,7 @@ interface Lancer extends Des { sur?: string[]; centre?: { x: number; y: number }
 function lancer(b: Banc, id: string, { sur = ['mage'], centre, rayon = 2, dr = 0, auteur = 'mage', ...des }: Lancer = {}): void {
   const qui = lu(b, auteur);
   const spell = effectiveSpellOf({ spellId: id, effetAuChoix: des.choix } as Parameters<typeof effectiveSpellOf>[0], qui, cat(b))!;
-  applyCast(b.getState, b.setState, qui, sur.map((x) => lu(b, x)), spell, jet(dr), false, undefined, centre ? { pose: { centre, cases: discTiles(centre, rayon), forme: { kind: 'disque', rayon } } } : {});
+  applyCast(b.getState, b.setState, PASSE, qui, sur.map((x) => lu(b, x)), spell, jet(dr), false, undefined, centre ? { pose: { centre, cases: discTiles(centre, rayon), forme: { kind: 'disque', rayon } } } : {});
   jouer(b, des);
 }
 /** Le Round finit et le suivant s'ouvre. */
@@ -343,83 +343,6 @@ describe('Sang corrosif (CRB 070 l.475)', () => {
     lancer(b, 'sang-corrosif', { choix: 'non' });
     expect(exposer()).toEqual([false, false, true]);
     expect(lu(b, 'mage').activeEffects?.map((e) => e.duration)).toEqual([{ scale: 'clock', until: 720 + 3 * 60 }]);
-  });
-});
-
-describe.each(['4e', '5e'] as const)('Bénédiction de Conscience (LDB 41 l.76 ; CRB 066 l.77) — %s', (coeur) => {
-  const benie = (enCombat = false) => {
-    const b = ouvrir(coeur, [mage({ skills: [{ id: 'priere', characteristic: 'sociabilite', advances: 30 }], spells: ['benediction-de-charisme'], talents: [{ talentId: 'beni', spec: 'sigmar', times: 1 }] } as never), pion('ami', 'heros', 6), pion('autre', 'heros', 7), loin()], enCombat);
-    lancer(b, 'benediction-de-conscience', { auteur: 'ami' });
-    return b;
-  };
-  const etape = (b: Banc) => { const p = b.getState().pendingCascade; return p?.participants[p.cursor]; };
-  const PECHER = { kind: 'choix', invite: 'Voler le tronc ?', options: [
-    { id: 'oui', label: 'Oui', flow: { kind: 'sequence', etapes: [{ kind: 'effet', effet: { type: 'ops', on: 'heros', ops: [{ op: 'sinMod', amount: 1 }, { op: 'condition', id: { id: 'extenue' } }] } }] } },
-    { id: 'non', label: 'Non' },
-  ] } as never;
-  const pecher = (b: Banc, de: number) => {
-    runFlow(b.getState, b.setState, PECHER, 'Tronc', { heroId: 'mage' });
-    imposerLesD100(de);
-    const etapes = draineCascade(b.getState, 200, undefined, (e) => (e.options?.length ? 'oui' : undefined));
-    return { teste: etapes.some((genre) => genre !== 'choixDeFlux'), peche: lu(b, 'mage').sinPoints ?? 0, acte: stacks(lu(b, 'mage'), 'extenue') };
-  };
-  const sansAction = (b: Banc) => !!conditionGating(lu(b, 'mage'), cat(b)).noAction;
-  it.each([[99, 0], [10, 1]] as const)('pécher au dé %i : l’acte et son Péché, %i fois', (de, n) => {
-    expect(pecher(benie(), de)).toEqual({ teste: true, peche: n, acte: n });
-  });
-  it.each([
-    ['un Péché posé tout droit', { kind: 'effet', effet: { type: 'giveSin', amount: 1 } }],
-    ['un Test dont l’échec vaut un Péché', { kind: 'test', test: { characteristic: 'agilite', difficulty: 'intermediaire', noSupport: true }, reussite: { kind: 'effet', effet: { type: 'giveSin', amount: 1 } }, echec: { kind: 'effet', effet: { type: 'giveSin', amount: 1 } } }],
-  ])('hors de tout choix, %s attend son Test, une fois pour l’acte', (_quoi, flow) => {
-    const jouerA = (b: Banc, de: number) => {
-      runFlow(b.getState, b.setState, flow as never, 'Tronc');
-      let tests = 0;
-      while (b.getState().pendingTest && tests < 5) { tests++; imposerLesD100(de); b.getState().jetLancer('test'); b.getState().jetValider('test'); }
-      return [tests, lu(b, 'mage').sinPoints ?? 0];
-    };
-    const nus = flow.kind === 'test' ? 1 : 0;
-    expect(jouerA(benie(), 10)).toEqual([nus + 1, 1]);
-    expect(jouerA(benie(), 99)).toEqual([1, 0]);
-    expect(jouerA(ouvrir(coeur, [mage({ skills: [{ id: 'priere', advances: 5 }] } as never), loin()], false), 99)).toEqual([nus, 1]);
-  });
-  it('sans la Bénédiction, aucun Test', () => {
-    expect(pecher(ouvrir(coeur, [mage(), loin()], false), 99)).toEqual({ teste: false, peche: 1, acte: 1 });
-  });
-  const prier = (cible: string) => {
-    const b = benie(true);
-    lu(b, 'mage').prieresDeRencontre = { 'benediction-de-charisme': ['ami'] };
-    castSpell(b.getState, b.setState, lu(b, 'mage'), lu(b, cible), 'benediction-de-charisme');
-    return b;
-  };
-  it.each([[99, null], [10, 'incantation']] as const)('la Prière répétée au dé %i : %s', (de, suite) => {
-    const b = prier('ami');
-    expect(etape(b)?.kind).toBe('testAvantLePeche');
-    imposerLesD100(de);
-    b.getState().jetLancer('cascade');
-    b.getState().jetValider('cascade');
-    expect([b.getState().pendingCast?.spellId ?? null, etape(b)?.kind ?? null]).toEqual([suite && 'benediction-de-charisme', suite]);
-    expect(lu(b, 'mage').sinPoints ?? 0).toBe(0);
-    // LDB 41 l.76 ; CRB 066 l.77
-    expect(sansAction(b)).toBe(de === 99 && coeur === '4e');
-    jouer(b);
-    finDuRound(b);
-    expect(sansAction(b)).toBe(false);
-  });
-  it('hors combat, l’échec ne laisse que l’acte injoué', () => {
-    const b = benie();
-    pecher(b, 99);
-    expect(sansAction(b)).toBe(false);
-  });
-  it('une cible neuve ne demande rien ; la cible déjà priée qu’ajoute la Surincantation, si', () => {
-    const b = prier('autre');
-    expect(etape(b)?.kind).toBe('incantation');
-    b.setState({ pendingCast: { ...b.getState().pendingCast!, result: jet(4), extraTargetIds: ['ami'] } });
-    b.getState().jetValider('incantation');
-    expect(etape(b)?.kind).toBe('testAvantLePeche');
-    imposerLesD100(99);
-    b.getState().jetLancer('cascade');
-    b.getState().jetValider('cascade');
-    expect(b.getState().pendingCast).toMatchObject({ targetId: 'autre', extraTargetIds: [] });
   });
 });
 

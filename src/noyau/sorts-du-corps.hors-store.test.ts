@@ -3,6 +3,7 @@
  * VDM 11 ; PDTC 27 ; LRCC 23 ; MDG 11 ; EDOC 13 ; ADE3 56 ; ADE3 64
  */
 import { describe, expect, it } from 'vitest';
+import { PASSE } from './laissezPasser.testkit';
 import type { Banc } from './banc.testkit';
 import { imposerLesD100, lesDesA } from './battleRng.testkit';
 import { draineCascade } from './cascade.testkit';
@@ -101,7 +102,7 @@ describe('Êtres du dessous (VDM 06 l.403)', () => {
     enSelle(b, 'cavalier', 'cheval');
     imposerLesD100(de);
     const spell = effectiveSpellOf({ spellId: 'etres-du-dessous' } as Parameters<typeof effectiveSpellOf>[0], lu(b, 'mage'), cat(b))!;
-    applyCast(b.getState, b.setState, lu(b, 'mage'), [lu(b, 'cavalier')], spell, jet(0), false, undefined, {});
+    applyCast(b.getState, b.setState, PASSE, lu(b, 'mage'), [lu(b, 'cavalier')], spell, jet(0), false, undefined, {});
     return b;
   };
   const etape = (b: Banc) => b.getState().pendingCascade?.participants[b.getState().pendingCascade!.cursor];

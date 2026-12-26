@@ -62,7 +62,7 @@ describe('#253.2 — combat franchissant minuit : les Tests d\'entretien se mett
     expect(checkBattleOver(get, set)).toBe(true); // victoire remplie (ennemi mort)
     expect(get().deferredUpkeepQueue).toHaveLength(0); // file VIDÉE (consommée)
     const casc = get().pendingCascade;
-    expect(casc?.combatEndBoundary).toBe(true);
+    expect(casc?.combatEndBoundary).toBe('victoire');
     expect(casc?.participants.some((s) => s.kind === 'faim')).toBe(true); // l'étape filée a rejoint la cascade de fin
   });
 });

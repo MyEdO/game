@@ -25,6 +25,7 @@ import type { Flow } from '../data/schemas/defs-scenes/effets';
 import { testFlow } from './monde/flow';
 import { chargerLaSave, exporterLaSauvegarde, lireSave, snapshotSave } from './persistance/save';
 import { fermeturesDuFlux } from './verbesOuverts';
+import { PASSE } from './laissezPasser.testkit';
 
 let banc: Banc;
 const s = () => banc.getState();
@@ -127,7 +128,7 @@ describe('deux dés, le moins bon des deux', () => {
       const [e] = combatReduit(banc, testScene(), [{ ...heroDuDuel(), id: 'h1', label: 'h1' }], 1).E;
       if (op) poser(e.id, op);
       des(10, 80);
-      maybeOpenDefense(banc.getState, banc.setState, lu(e.id), lu('h1'), MELEE);
+      maybeOpenDefense(banc.getState, banc.setState, lu(e.id), lu('h1'), MELEE, { passe: PASSE });
       return s().pendingDefense!.atk.roll;
     };
     expect([roll(), roll({ op: 'deuxJets', characteristic: 'capacite-de-combat' })]).toEqual([10, 80]);

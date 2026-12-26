@@ -26,6 +26,7 @@ import {
   fenetreDIncantation,
   fenetreDeDefense,
   fenetreDuSoin,
+  fenetreDeManoeuvre,
   fenetreDesParticipants,
   fenetreDuButin,
   fenetreDeDetermination,
@@ -46,7 +47,7 @@ import {
   viseUneRangee,
   reglagesDesElements,
   REGLAGES_DU_BUTIN,
-  VERBES_DU_JET_PSY,
+  VERBES_DE_LA_DETERMINATION,
   reposEnVue,
   stepInteraction,
   VERBES_D_INTERACTION,
@@ -178,11 +179,12 @@ const LECTEURS: readonly { lire: (s: Jeu) => object | null; regle?: (g: GesteDuJ
   // que la carte tient (`carte`), sauf les jets sur le Tableau, un réglage qu'elle ne nomme pas.
   { lire: fenetreDIncantation, regle: duFlux('incantation', reglagesDuFlux('incantation').filter((r) => r !== 'jetsDeTable')) },
   { lire: fenetreDuSoin },
+  { lire: fenetreDeManoeuvre, regle: duFlux('manoeuvreDuNavire', ['distance']) },
   // Les participants d'un Test de groupe se retiennent parmi les membres qui peuvent y participer (#6561), sur la voie
   // retenue parmi celles du Test (LDB 12 l.195).
   { lire: fenetreDesParticipants, regle: duTestDeGroupe },
   { lire: fenetreDuButin, regle: parmi(REGLAGES_DU_BUTIN) },
-  { lire: fenetreDeDetermination, regle: parmi(VERBES_DU_JET_PSY) },
+  { lire: fenetreDeDetermination, regle: parmi(VERBES_DE_LA_DETERMINATION) },
   { lire: fenetreDesSoinsDuRound, regle: parmi(REGLAGES_DES_SOINS_DU_ROUND) },
   // Le repos règle la nuit de ses dormeurs sur leurs cartes (`reposEnVue`) : il ne nomme aucun réglage, la fenêtre ne redit
   // pas ses choix.
@@ -299,9 +301,10 @@ export function fenetreADessiner(etat: EtatPourLaProjection): FenetreADessiner |
     const cle = cleDuGeste(g);
     const poses: Readonly<Record<string, string | undefined>> = argumentsPosesDuGeste(fenetre, g);
     const duVerbe = reglages.get(cle) ?? [];
+    const lu = duVerbe.find((r) => r.parametre === undefined);
     // L'argument libre d'un réglage de jet est sa valeur, nommée par le réglage.
     const valeurRegle = g.flux && g.reglage ? { libelle: libelleDuReglage(g.flux, g.reglage, catalogueDu(etat)), nom: g.reglage } : undefined;
-    let libre = duVerbe.find((r) => r.parametre === undefined);
+    let libre = lu;
     const args = parametresDuGeste(g).map((p): ArgumentDuGeste => {
       const pose = poses[p.nom];
       if (pose !== undefined) return { nom: p.nom, optionnel: p.optionnel, saisie: 'fixe', libelle: null, valeur: pose, valeurs: null, bornes: null, note: null, champs: null };
@@ -313,7 +316,7 @@ export function fenetreADessiner(etat: EtatPourLaProjection): FenetreADessiner |
     const fermeture = fermetures.get(cle) ?? null;
     const sansValeur = args.some((a) => !a.optionnel && (a.saisie === 'choix' || a.saisie === 'selection') && !a.valeurs?.some((v) => !v.refus));
     const ouvert = (!regle(g) || reglages.has(cle)) && (!fermeture || FERMETURES_DITES.has(fermeture)) && !sansValeur;
-    return { cle, verbe, libelle: garanti(libelleDuGeste(g, catalogueDu(etat), etat, deCompteParLeGeste(etat, g, fenetre.pid)), cle, 'libellé du geste'), arguments: args, ...renduDe(args), attendu: cle === attendu, ouvert, raison: fermeture && libelleDeLaFermeture(fermeture), reglage: effetDuGeste(g) ? effetDuGeste(g) !== 'clot' : regle(g) };
+    return { cle, verbe, libelle: garanti((valeurRegle && regle(g) ? lu?.libelle : null) ?? libelleDuGeste(g, catalogueDu(etat), etat, deCompteParLeGeste(etat, g, fenetre.pid)), cle, 'libellé du geste'), arguments: args, ...renduDe(args), attendu: cle === attendu, ouvert, raison: fermeture && libelleDeLaFermeture(fermeture), reglage: effetDuGeste(g) ? effetDuGeste(g) !== 'clot' : regle(g) };
   });
   const pc = fenetre.etape || fenetre.cle === 'cascade' ? etat.pendingCascade : null;
   const etape = fenetre.etape ? (fenetre.etape.label ?? (fenetre.etape.jet ? libelleDuJet(fenetre.etape.jet) : null)) : null;
@@ -323,8 +326,9 @@ export function fenetreADessiner(etat: EtatPourLaProjection): FenetreADessiner |
   // Le geste que joue Entrée reste aussi le premier à l’écran, sans déplacer les autres entre eux.
   if (gestes.some((g) => verbeDeJetDe(g.verbe))) gestes.sort((a, b) => Number(b.attendu) - Number(a.attendu));
   const doc = documentEnVue(etat);
+  const offre = fenetre.etape?.kind === 'choixDeclenche' ? etape : null;
   const deDuNe = fenetre.etape?.meta?.deDeNaissance;
   const naissance = fenetre.etape?.meta?.naissance ?? (deDuNe && 'naissance' in deDuNe ? deDuNe.naissance : undefined);
   const ne = naissance && porteurParId(etat, naissance.bete);
-  return { disposition, titre: ne ? t('step.naissanceDuFamilier', { animal: dataLabel(ne.label) }) : pc?.title ?? (doc && redigerLeDocument(doc).titre) ?? lieuEnVue(etat)?.nom ?? garanti(libelleDeLaFenetre(fenetre.cle), fenetre.cle, 'titre de la fenêtre'), etape, proprietaire: proprietaireDeLaFenetre(etat, fenetre.proprietaire), gestes };
+  return { disposition, titre: offre ?? (ne ? t('step.naissanceDuFamilier', { animal: dataLabel(ne.label) }) : pc?.title ?? (doc && redigerLeDocument(doc).titre) ?? lieuEnVue(etat)?.nom ?? garanti(libelleDeLaFenetre(fenetre.cle), fenetre.cle, 'titre de la fenêtre')), etape, proprietaire: proprietaireDeLaFenetre(etat, fenetre.proprietaire), gestes };
 }

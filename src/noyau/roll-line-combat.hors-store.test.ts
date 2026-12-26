@@ -198,7 +198,7 @@ describe('Fin de rencontre (combatFlow) — Contraction et Corruption', () => {
     setBattle([survivant, bete], 'sv');
     survivant.diseaseExposure = [{ disease: 'courante-galopante', difficulty: 'intermediaire' }] as never;
 
-    openCombatEndCascade(get, set);
+    openCombatEndCascade(get, set, 'victoire');
     const steps = get().pendingCascade?.participants ?? [];
     const penalite = combatTestPenalty(survivant);
     expect(penalite, 'l’État doit peser sur les Tests de COMBAT — sinon la fixture ne prouve rien').toBeLessThan(0);
@@ -230,7 +230,7 @@ describe('Gate d’Action par Round (combat/turnHooks) — canal COMBAT « Test 
   it('base = valeur de Test de combat BRUTE, la pénalité d’États est comptée UNE fois et nommée', () => {
     const porteur = hero({
       id: 'po', label: 'Porteur', conditions: ETAT,
-      activeEffects: [{ id: 'racine', label: 'Racine de mandragore', testDAgir: { tests: [{ characteristic: 'force-mentale', difficulty: 'intermediaire' }], echec: 'choix' } }] as never,
+      activeEffects: [{ id: 'racine', label: 'Racine de mandragore', testDAgir: { tests: [{ characteristic: 'force-mentale', difficulty: 'intermediaire' }] } }] as never,
     });
     setBattle([porteur], 'po');
 

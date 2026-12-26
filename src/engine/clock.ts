@@ -252,6 +252,12 @@ export function minutesJusquALaFete(now: number, fetes: readonly string[], cat: 
   return Math.min(...debuts.filter((debut) => debut > now)) - now;
 }
 
+/** Le jour de la dernière aube passée à la minute `minute` ; sous un calendrier sans aube, le jour de cette minute. */
+export function jourDeLaDerniereAube(minute: number, cat: Catalogue = catalogueDuProcessus()): number {
+  const seuils = new Map(collectionDuCatalogue('calendarPhases', cat).map((p) => [p.id, p.seuil]));
+  return dayIndex(minute - (seuils.get('aube') ?? 0));
+}
+
 /** L'heure du réveil après `nuits` nuits de sommeil commencées à `from` : la première court jusqu'à
  *  l'aube suivante (un jour plein si l'on y est), chacune des autres dure un jour. */
 export function aubeApresNuits(from: number, nuits: number, cat: Catalogue = catalogueDuProcessus()): number {

@@ -1,6 +1,6 @@
 /**
  * Le Compendium décide une écriture sur une bibliothèque CANDIDATE en valeur (#5070, #5081) : une entrée créée, puis une
- * seconde qui la référence jugée sous le catalogue de la première, sans `npm run gen`, sans régime vivant des ids et sans
+ * seconde qui la référence jugée sous le catalogue de la première, sans `npm run gen` et sans
  * rien poser ; la bibliothèque reçue garde son identité et son contenu, la base vivante reste intacte ; un id mort est
  * refusé.
  */

@@ -134,7 +134,7 @@ describe('autre chose de son Action avec une réserve : Interruption (VDM 02 l.1
     const lancer = (sort: string) => {
       const { H, E } = auCombat();
       vivant(H.id).focus = { spell: SORT_A.id, dr: 2 };
-      castSpell(g, banc.setState, vivant(H.id), vivant(E.id), sort);
+      castSpell(g, banc.setState, vivant(H.id), vivant(E.id), sort, null);
       g().jetLancer('incantation');
       g().jetImposerLeResultat('incantation', 7);
       g().jetValider('incantation');

@@ -27,6 +27,7 @@ import { sortDansSaZone, spellIsOffensive } from '../engine/polariteDesOps';
 import { drFixe } from '../engine/tests.testkit';
 import type { Combatant } from '../engine/types';
 import type { SpellData } from '../data';
+import { PASSE } from './laissezPasser.testkit';
 
 const ops = (on: 'target' | 'caster', ...liste: object[]) => ({ kind: 'effet', effet: { type: 'ops', on, ops: liste } });
 const suite = (...etapes: object[]) => ({ kind: 'sequence', etapes }) as SpellData['effects'];
@@ -58,7 +59,7 @@ const VEILLE = fixture('veille', suite({ kind: 'si', condition: { kind: 'all', o
 const OSSUAIRE = fixture('ossuaire', suite(ops('target', { op: 'condition', id: { id: 'aveugle' } })), { domainId: { id: 'necromancie' }, target: { kind: 'count', n: 1, morts: true } });
 const mur = (plus: object = {}) => suite(ops('caster', { op: 'zone', shape: 'wall', lengthMeters: 4, onCross: ops('target', { op: 'wounds', amount: 10 }), perRound: ops('target', { op: 'wounds', amount: 10 }), ...plus }));
 const MUR = fixture('mur', mur(), { ...TROIS_ROUNDS, target: { kind: 'special', text: 'Spécial' } });
-const MUR_AU_PRIX_DIT = fixture('mur-au-prix-dit', mur({ lengthPerSL: { every: 2, metersFormula: 4, de: 'option' } }), { ...TROIS_ROUNDS, target: { kind: 'special', text: 'Spécial' } });
+const MUR_AU_PRIX_DIT = fixture('mur-au-prix-dit', mur({ lengthPerSL: { every: 2, formule: 4, de: 'option' } }), { ...TROIS_ROUNDS, target: { kind: 'special', text: 'Spécial' } });
 poserLesSorts(ERUPTION, EMBUSCADE, SAUT, DEPART, DEPART_ET_ARRIVEE, APPEL, APPEL_DEBOUT, COCON, CLARTE, SOBRE, TREPAS, REQUIEM, VEILLE, OSSUAIRE, MUR, MUR_AU_PRIX_DIT);
 
 const COEURS: readonly Coeur[] = ['4e', '5e'];
@@ -83,7 +84,7 @@ const incantation = (dr: number): CastResult => ({ cast: true, roll: 42, target:
 
 /** `spell` lancé par `mage` sur `cible`, sa cascade jouée. */
 function lancer(banc: Banc, cible: string, spell: { id: string }, dr = 0, extras: object = {}, poser?: PoseDe): string[] {
-  applyCast(banc.getState, banc.setState, relu(banc, 'mage'), [relu(banc, cible)], sort(banc, spell), incantation(dr), false, undefined, extras);
+  applyCast(banc.getState, banc.setState, PASSE, relu(banc, 'mage'), [relu(banc, cible)], sort(banc, spell), incantation(dr), false, undefined, extras);
   return draineCascade(banc.getState, 40, poser);
 }
 /** Franchit une fin de Round, sa cascade jouée. */
@@ -181,7 +182,7 @@ describe.each(COEURS)('Test du lanceur (`jeteur`), cœur %s : CRB 071 l.408', (c
   const duo = (fm: number) => combat(coeur, [pion('mage', 'heros', 0, { characteristics: { 'force-mentale': fm } as never }), pion('ami', 'heros', 3)]);
   it.each([[1, 'aveugle'], [100, 'sonne']] as const)('dé %i : la fenêtre est au lanceur, la branche et la suite à la cible', (de, etat) => {
     const banc = duo(80);
-    applyCast(banc.getState, banc.setState, relu(banc, 'mage'), [relu(banc, 'ami')], sort(banc, CLARTE), incantation(0), false);
+    applyCast(banc.getState, banc.setState, PASSE, relu(banc, 'mage'), [relu(banc, 'ami')], sort(banc, CLARTE), incantation(0), false);
     expect(banc.getState().pendingCascade!.participants.map((e) => [e.kind, e.actorId])).toEqual([['testDeclenche', 'mage']]);
     draineCascade(banc.getState, 40, () => de);
     expect([etats(banc, 'ami'), etats(banc, 'mage')]).toEqual([[etat, 'extenue'], []]);

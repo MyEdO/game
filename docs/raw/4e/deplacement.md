@@ -531,14 +531,19 @@ Au-delà de la limite :
 | 86–98 | Boiteux |
 | 99–00 | Patte (Jambe) brisée |
 
-**Boiteux** : max ½ vitesse de marche ; impossible d'être monté, portée ou tirée. Prolonger le
-trajet augmente la durée d'une Étape. EDOC 07 l.157-159.
+**Boiteux** : max ½ vitesse de marche ; ni monté, ni porter ou tirer de charge. L'emmener plus loin
+sous les règles de Voyage allonge le **trajet** d'**une Étape**. Le forcer à l'un ou à l'autre lui coûte
+**1d10 Blessures**, sans Bonus d'Endurance ; sur **8+**, Test de **Résistance Intermédiaire (+0)** ou
+Blessure critique à une patte. EDOC 07 l.157-159.
+
+La durée d'une tentative n'est pas dite : valeur maison, un prix par jour (`incidents-monture.json`,
+`boiteux`). MyEdO/game#7478.
 
 **Patte brisée** : Fracture (Majeure) + immobilisation. M divisé par 2 si guérison.
 EDOC 07 l.161-163.
 
 **Perte d'un fer** : Test **Chevaucher Complexe (-10)** ou chute (2 m). Déplacement au pas jusqu'au
-maréchal-ferrant. EDOC 07 l.165-167.
+maréchal-ferrant ; forcé à aller plus vite, l'animal devient *Boiteux*. EDOC 07 l.165-167.
 
 **Sangle cassée** : Test **Chevaucher Complexe (-10)** ou chute (2 m). −20 à tous futurs Tests
 Chevaucher jusqu'à réparation. EDOC 07 l.171-174.
@@ -1450,8 +1455,8 @@ saison), [Voyage à pied](#voyage-à-pied) (durée en jours), [`catalogue-divers
 | Module | Ce qu'il couvre |
 |---|---|
 | `src/engine/travel.ts` | Vitesse de groupe (`partyWalkSpeed`), `travelSpeed` (dont allures EDOC en selle / attelage forcé), `travelPlanCalc`, `transportCost`, `applyForcedMarch`, `applyTravelFatigue`. Transports payants lus depuis `src/data/vehicles.json`. |
-| `src/engine/mountTravel.ts` | Montures en voyage (EDOC 4, règle optionnelle `voyage-allures`) : profils/allures en donnée (`src/data/montures.json`), vitesse M × 1,5/2,5/3 km/h (l.140), endurance des allures 12 h / BE / ½ BE (l.142-144), heures de sur-endurance comptées sur le jour (`heuresDeSurEndurance`, l.146) et séquelles d'un Incident de monte (`ligneDeLaSequelle`, `lameLedCapKmh`, l.157-174). |
-| `src/noyau/journeeEnSelle.ts` | La journée en selle au-delà de l'endurance, en étapes (`rythmeEnSelle*`) : par heure de trop, un État Exténué de la bête et son Test de Résistance (l.146) ; échec → second Exténué et tirage des Incidents de monte (l.148-174), Test de Chevaucher du cavalier ou chute ; plus d'États Exténué que le BE → effondrement et dernier Test sans modificateur (l.146). |
+| `src/engine/mountTravel.ts` | Montures en voyage (EDOC 4, règle optionnelle `voyage-allures`) : profils/allures en donnée (`src/data/montures.json`), vitesse M × 1,5/2,5/3 km/h (l.140), endurance des allures 12 h / BE / ½ BE (l.142-144), heures de sur-endurance comptées sur le jour (`heuresDeSurEndurance`, l.146) et séquelles des Incidents de monte, qui s'ajoutent (`lignesDesSequelles`, `lameLedCapKmh`, `sequellesPrisesAForcer`, et `interditsDesSequelles` de `src/engine/travelTables.ts`, l.157-174). |
+| `src/noyau/journeeEnSelle.ts` | La journée en selle au-delà de l'endurance, en étapes (`rythmeEnSelle*`) : par heure de trop, un État Exténué de la bête et son Test de Résistance (l.146) ; échec → second Exténué et tirage des Incidents de monte (l.148-174), Test de Chevaucher du cavalier ou chute ; plus d'États Exténué que le BE → effondrement et dernier Test sans modificateur (l.146). Le prix de la bête forcée ou chargée malgré ses séquelles (`payerLePrixDuJour`) et l'Étape qu'elle ajoute au trajet (`etapeDesBetesMenees`, l.159). |
 | `src/engine/travelStages.ts` | Système par Étapes EDOC : `stageCount` (base de la route `MapRoute.etapes`, sinon règle maison `voyage-etapes-km-par-etape` bornée à 4 ; bonus de la règle `voyage-etapes-supplementaires`, au nombre de `voyage-etapes-supplementaires-nombre` ; puis les modificateurs du profil de voyage de la route, `profilDeVoyageDeLaRoute`), météo (`weatherRanges`), `forageYield`, saisons (calendrier impérial). EFFETS météo en DONNÉE (`weather.json` `conditions` ; l'équipement qui protège d'une température, EDOC 08 l.90, sur `weather.json › temperatures[].equipement`, lu par la fabrique du Test d'Exposition `exposureWaveBand` sur la route d'Étape) : `WeatherCondition`, `weatherAttackLine`, `weatherRangedUseless`, `weatherPowderUseless`, `weatherMovementWalkOnly`, l'épreuve de traversée (`WeatherCondition.epreuve`, un Flow que joue l'étape `etapeEpreuve`), `weatherVisibiliteM`, `weatherLightningNervous`. Le modificateur météo par Activité est désormais DONNÉE (`ActivityDef.weatherMod`). |
 | `src/engine/weatherTestMod.ts` | Canal unique des Tests physiques sous la météo (`weatherTestMods`, EDOC 8 l.82) ; le calcul brut y est privé (#2724). |
 | `src/engine/provisions.ts` | Faim (LDB 18 l.337-343) : consommation/jour, Test Résistance, malus, Brouet. |
@@ -1682,7 +1687,7 @@ Le bonus dure jusqu'à la prochaine Période de travail (8 h voiles, 2 h avirons
 
 **Cadence** : une Période de travail dure 8 h aux voiles, 2 h aux avirons (`MDG 13 l.62`).
 - La distance d'un jour suppose un navire qui vogue de nuit (`MDG 15 l.76`).
-- La valeur **É** d'un navire est l'équipage minimal « pendant une durée relativement courte de navigation rigoureuse, par exemple une Période de travail de huit heures » — `MDG 12 l.41`.
+- La valeur **É** d'un navire est l'équipage minimal « pendant une durée relativement courte de navigation rigoureuse, par exemple une Période de travail de huit heures » — `MDG 12 l.43`.
 - Le jeu résout un Test par membre impliqué et par jour de voyage (décision #1595, issuecomment-6153021022).
 
 **Voir aussi :** [Progression d'un navire (MDG)](#progression-dun-navire-mdg), [`etats.md`](etats.md) (Exténué).
@@ -2211,7 +2216,7 @@ Réparation permanente : **Test de Métier (Constructeur de navires)** (ou **Mé
 
 **Réparations temporaires** : sans cale sèche, **Métier (Constructeur de navires/Charpentier)** de **Complexe (–10)** à **Très Difficile (–30)** ; succès = 1 heure, restaure **1d10 Blessures**. Mais le navire fait ensuite un **Test d'Endurance** par jour complet de voyage et à chaque Test de Manœuvre ; chaque échec inflige **1d10–4 Dégâts** (la réparation cède). `MDG 13 l.647-651`
 
-**Réparation par le groupe au chantier** : à quai, le meilleur réparateur du groupe (Soutien compris) fait un Test de **Métier (Constructeur de navires)**, ou de **Métier (Charpentier)** sous la pénalité de –10 ; matériaux = pièces détachées de navire au barème de l'Entretien (**2 Enc par tranche de 5 Blessures**, +50 % sur coque lissée), outils fournis par le chantier (`maison`). `MDG 13 l.641` ; `MDG 15 l.306` ; `MDG 14 l.283` ; `MDG 12 l.295`
+**Réparation par le groupe au chantier** : à quai, le meilleur réparateur du groupe (Soutien compris) fait un Test de **Métier (Constructeur de navires)**, ou de **Métier (Charpentier)** sous la pénalité de –10 ; matériaux = pièces détachées de navire au barème de l'Entretien (**2 Enc par tranche de 5 Blessures**, +50 % sur coque lissée), outils fournis par le chantier (`maison`). `MDG 13 l.641` ; `MDG 15 l.306` ; `MDG 14 l.283` ; `MDG 12 l.297`
 
 > « Si votre bateau a perdu des Blessures, vous pouvez les réparer pour un coût de 2 points d'Encombrement de pièces détachées de navire par tranche de 5 Blessures restaurées. » — `MDG 15 l.306`
 
@@ -3881,7 +3886,8 @@ Les Trolls sont-ils chez eux ? (DSLF 114 l.29)
 - **CO** : le prix. **Éq.**, l'équipage : combien de gens formés il faut pour bien la conduire. (DPG 28 l.19)
 - **Charge** : l'Encombrement qu'elle porte sans peine. −1 aux Tests de conduite par tranche de 10 % en trop. (DPG 28 l.19)
 - **E**, l'Endurance, et **B**, les Blessures. (DPG 28 l.19)
-- **Mvt** : son Mouvement en combat. En voyage, c'est sa vitesse en milles par heure, 1,6 km chacun. (DPG 28 l.19)
+- **Mvt** : son Mouvement en combat. Le livre le lit aussi en milles par heure, 1,6 km chacun, en voyage. (DPG 28 l.19)
+- **En voyage**, le jeu compte ce Mouvement en kilomètres par heure, comme pour tout véhicule. (LDB 51 l.193)
 
 #### Conduire une machine › Quand faire un Test
 

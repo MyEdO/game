@@ -31,6 +31,7 @@ import {
   montantDe,
 } from './types';
 import {
+  blessuresReconciliees,
   bonus,
   bonusDeForce,
   caracDeProfil,
@@ -116,6 +117,7 @@ import {
   secondaireAvecSangle,
   hasQuality,
   estMagique,
+  estUnObjetMagique,
   isUnbreakable,
   qualityIndice,
   resolveQualities,
@@ -124,7 +126,6 @@ import {
   qualiteACapacite,
   qualitesDeLArmeEtDeSonObjet,
   type QualityCarrier,
-  estUnObjetMagique,
 } from './qualities/dispatch';
 import { armureUtilisableA, paDeLaPiece, paNette, pieceEtendue, piecesPorteesA, qualitesEnVigueur } from './pieceDArmure';
 import { rollDice, type DiceSpec, type RNG } from './dice';
@@ -475,7 +476,7 @@ function construireLeProfilDArme(spec: Omit<WeaponSpec, 'uid'> & { uid?: string 
 }
 
 /** L'entrée de catalogue `id` est-elle DÉCLARÉE « Bouclier » (`TrappingData.shield`) ? LDB 62 l.33-35 ;
- *  AA 08 l.156 ; ZI 13 l.911. ≠ l'Atout Protectrice (AA 08 l.290 ; ADE II 02 l.660). */
+ *  AA 08 l.156 ; ZI 13 l.912. ≠ l'Atout Protectrice (AA 08 l.290 ; ADE II 02 l.660). */
 export const isShieldTrapping = (id: string | undefined, resolveTrapping: TrappingResolver | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): boolean =>
   !!(id && (resolveTrapping ?? trappingDuCatalogue(cat))(id)?.shield);
 
@@ -881,14 +882,30 @@ export function objetsAPrix(c: Combatant, cat: Catalogue, encMax = Infinity): It
   return (c.items ?? []).filter((i) => i.enc <= encMax && !i.destroyed && !caches.has(i.uid) && i.money === undefined && !refusDOter(i, cat) && valeurDeLObjet(i, cat) > 0);
 }
 
-/** Les objets de `c` où tombe le tirage `auHasard` d'un `objetPerdu` : ses objets magiques, ceux de prix qu'un sort garde hors du monde pour les lui
- *  rendre, sinon ceux qui ont un prix. Lustria 53 l.73 ; CRB 047 l.69 ; DSLF 018 l.51 */
-export const objetsAuTirage = (c: Combatant, parmi: 'magiques' | 'gardes' | undefined, cat: Catalogue, encMax = Infinity): ItemInstance[] =>
-  (parmi === 'gardes' ? (c.items ?? []).filter((i) => i.horsDuMonde?.rendu && !i.inside && valeurDeLObjet(i, cat) > 0) : parmi ? (c.items ?? []).filter((i) => i.enc <= encMax && !i.destroyed && !objetsInapercus(c).has(i.uid) && !refusDOter(i, cat) && estUnObjetMagique(i, cat)) : objetsAPrix(c, cat, encMax));
+/** Les objets de `c` qui portent une magie (`estMagique`). HEPG 42 l.31, l.95 */
+export const objetsMagiques = (c: Combatant, cat: Catalogue): ItemInstance[] => {
+  const caches = objetsInapercus(c);
+  return (c.items ?? []).filter((i) => !i.destroyed && !caches.has(i.uid) && estMagique(i, cat));
+};
 
-/** L'objet le plus précieux de `c` parmi ceux qui ont un prix (le premier à valeur égale), ou `undefined`. LDB 22 l.107 */
-export function objetLePlusPrecieux(c: Combatant, cat: Catalogue = catalogueDuProcessus()): ItemInstance | undefined {
-  return objetsAPrix(c, cat).reduce<ItemInstance | undefined>((m, i) => (!m || valeurDeLObjet(i, cat) > valeurDeLObjet(m, cat) ? i : m), undefined);
+/** Les objets que `c` a sur lui sans les tenir ni les revêtir, sa bourse comprise : ce qu'une main lui prend sans l'ôter. TT 11 l.248 */
+export const objetsDesPoches = (c: Combatant): ItemInstance[] =>
+  (c.items ?? []).filter((i) => !i.destroyed && !i.equipped && !i.conjured && !(c.weapons ?? []).some((w) => w.uid === i.uid));
+
+/** Les objets de `c` entre lesquels tire l'op `objetPerdu` `o` : ceux de ses poches (`aLaTire`), ceux de prix qu'un sort garde hors du monde pour les lui rendre (`gardes`), ses objets magiques, sinon ceux qui ont un prix ; sous
+ *  `valeurMin`, ceux de ces derniers qui la valent et qu'il ne porte pas. HEPG 45 l.55 ; DSLF 018 l.51 */
+export const objetsAPerdre = (c: Combatant, o: { magiques?: true; gardes?: true; aLaTire?: true; encMax?: number; valeurMin?: number }, cat: Catalogue): ItemInstance[] => {
+  if (o.aLaTire) return objetsDesPoches(c);
+  if (o.gardes) return (c.items ?? []).filter((i) => i.horsDuMonde?.rendu && !i.inside && valeurDeLObjet(i, cat) > 0);
+  if (o.magiques) return objetsMagiques(c, cat).filter((i) => !refusDOter(i, cat));
+  const { valeurMin } = o;
+  const aPrix = objetsAPrix(c, cat, o.encMax);
+  return valeurMin === undefined ? aPrix : aPrix.filter((i) => !i.equipped && valeurDeLObjet(i, cat) >= valeurMin);
+};
+
+/** L'objet le plus précieux de `c` parmi `parmi`, ceux qui ont un prix par défaut (le premier à valeur égale), ou `undefined`. LDB 22 l.107 */
+export function objetLePlusPrecieux(c: Combatant, cat: Catalogue = catalogueDuProcessus(), parmi: readonly ItemInstance[] = objetsAPrix(c, cat)): ItemInstance | undefined {
+  return parmi.reduce<ItemInstance | undefined>((m, i) => (!m || valeurDeLObjet(i, cat) > valeurDeLObjet(m, cat) ? i : m), undefined);
 }
 
 /** L'objet est-il une ration de voyage : capacité `isRations` de l'objet, non gatée sur le port, lue par id au catalogue, que rien n'a
@@ -922,7 +939,7 @@ const partDuLot = (i: ItemInstance, n: number): ItemInstance =>
 
 /** Maintient à jamais des pièces récoltées de `c` encore intactes (`estIntacte`), les plus précieuses d'abord, jusqu'à ce
  *  qu'il en garde `enc` unités ainsi ; un lot qui les dépasse se partage. Rend les unités nouvellement maintenues ; leur état suit
- *  (`synchroniserLesPiecesRecoltees`). ZI 13 l.407 */
+ *  (`synchroniserLesPiecesRecoltees`). ZI 13 l.408 */
 export function maintenirLesPieces(c: Combatant, enc: number, idNeuf: FabriqueDId, cat: Catalogue): number {
   const parUnite = (i: ItemInstance): number => (i.valeurDeMarche ? toBrass(i.valeurDeMarche) / unitesDeLObjet(i) : 0);
   const libre = enc - (c.items ?? []).filter((i) => i.recolte?.maintenue).reduce((n, i) => n + unitesDeLObjet(i), 0);
@@ -1532,15 +1549,17 @@ export function unarmedWeapon(resolveTrapping: TrappingResolver | undefined = un
  *  (trait, mutation : `recomputeLoadout`) et Sort (`ops.ts`, effet actif). Les attaques naturelles des
  *  Traits de créature ont leur propre construction (`creatureEquip.weaponFromTrait`, `LDB 85 l.35`). */
 export function armeNaturelleAccordee(
-  op: { label: string; attackKind?: string; subType?: { id: string }; plusBF?: boolean; bare?: boolean; qualities?: string[] },
+  op: { label: string; attackKind?: string; subType?: { id: string }; plusBF?: boolean; bare?: boolean; qualities?: string[]; valeur?: number },
   flat: number,
   extra: Pick<WeaponSpec, 'uid' | 'source'>,
 ): Weapon {
-  return buildWeapon({
+  const arme = buildWeapon({
     label: op.label, attackKind: op.attackKind, subType: op.subType?.id, natural: true,
     damage: { plusBF: op.plusBF !== false, flat, bare: op.bare ? true : undefined },
     qualities: (op.qualities ?? []).map((id) => ({ id })), ...extra,
   });
+  if (op.valeur !== undefined) arme.valeurAuMoins = op.valeur;
+  return arme;
 }
 
 /** La clé d'une INSTANCE de trait : son id, sa provenance (`TraitInstance.src`) et son argument. Deux instances d'un
@@ -1921,9 +1940,10 @@ function ajouterLesArmesSansObjet(c: Combatant, weapons: Weapon[], profil: reado
 
 /** `changer` attache ou détache des mutations de `c`, qui se rapproche ensuite de ce qu'elles dérivent : son loadout
  *  s'il porte des objets (`recomputeLoadout`), sinon ses armes sans objet (`ajouterLesArmesSansObjet`, les mains nues
- *  s'il n'en a aucune) et son armure plate à l'écart de PA de mutation (`mutationArmourBonus`) ; puis ses Blessures
- *  (`reconcilierLesBlessures`, dans `a`). Rend ce que rend `changer`. LDB 85 l.245 */
-export function rapprocherDesMutations<T>(c: Combatant, changer: () => T, a: Applique, cat: Catalogue = catalogueDuProcessus()): T {
+ *  s'il n'en a aucune) et son armure plate à l'écart de PA de mutation (`mutationArmourBonus`) ; puis ses Blessures :
+ *  en jeu, une baisse est une perte, dite dans `a` (`reconcilierLesBlessures`) ; `a` nul, la fiche se dérive hors du jeu, et ses
+ *  Blessures se recalent sans perte (`blessuresReconciliees`). Rend ce que rend `changer`. LDB 85 l.245 */
+export function rapprocherDesMutations<T>(c: Combatant, changer: () => T, a: Applique | null, cat: Catalogue = catalogueDuProcessus()): T {
   const paAvant = LOCALISATIONS_DE_COUP.map((loc) => mutationArmourBonus(c, loc));
   const change = changer();
   if (c.items?.length || armureDerivee(c)) recomputeLoadout(c, cat);
@@ -1935,18 +1955,19 @@ export function rapprocherDesMutations<T>(c: Combatant, changer: () => T, a: App
       c.armour[loc] = Math.max(0, (c.armour[loc] ?? 0) + mutationArmourBonus(c, loc) - paAvant[i]);
     });
   }
-  reconcilierLesBlessures(c, a, cat);
+  if (a) reconcilierLesBlessures(c, a, cat);
+  else c.wounds = blessuresReconciliees(c, cat);
   return change;
 }
 
 /** `c` porte la mutation `m` aux Cibles tirées `cibles`, une par table de `tablesDeCiblesDe` (`attachMutation`), le dit dans `a`
- *  par le fait `mutation` (de durée `duree` si elle est temporaire), puis s'y rapproche (`rapprocherDesMutations`). Rend l'instance attachée. LDB 85 l.245 ; LDB 19 l.76 */
+ *  par le fait `mutation` (de durée `duree` si elle est temporaire), sauf si la fiche se dérive (`a` nul), puis s'y rapproche (`rapprocherDesMutations`). Rend l'instance attachée. LDB 85 l.245 ; LDB 19 l.76 */
 export function attacherLaMutation(
-  c: Combatant, m: Mutation, cibles: readonly string[], a: Applique, cat: Catalogue = catalogueDuProcessus(), duree?: DureeDuFait,
+  c: Combatant, m: Mutation, cibles: readonly string[], a: Applique | null, cat: Catalogue = catalogueDuProcessus(), duree?: DureeDuFait,
 ): Mutation {
   return rapprocherDesMutations(c, () => {
     const inst = attachMutation(c, m, cibles, cat);
-    a.push(entreeDeFait(c, { genre: 'mutation', cible: c.id, camp: campOf(c), id: inst.id, valeur: 1, ...(duree ? { duree } : {}) }));
+    a?.push(entreeDeFait(c, { genre: 'mutation', cible: c.id, camp: campOf(c), id: inst.id, valeur: 1, ...(duree ? { duree } : {}) }));
     return inst;
   }, a, cat);
 }
@@ -2178,6 +2199,10 @@ export function hydratePoste(a: AuthoredShipPoste, uidDeLaPlace: string, cat: Ca
   if (selectedAmmo) poste.ammoUid = uidDeLaMunition(selectedAmmo.id);
   return poste;
 }
+
+/** Les `pieces` de la coque `idDeLaCoque`, chacune hydratée à son rang (`hydratePoste`). #222 */
+export const hydraterLesPostes = (pieces: readonly AuthoredShipPoste[], idDeLaCoque: string, cat: Catalogue): ShipPoste[] =>
+  pieces.map((a, i) => hydratePoste(a, `${idDeLaCoque}-poste-${i}`, cat));
 
 /** Génère les DEUX sets d'armes par défaut d'un héros qui n'en a pas, parmi ses objets qui peuvent occuper
  *  un slot (`objetDeSlot`, seul filtre) : le 1er = meilleure arme de mêlée, et sous une arme à 1 main un
@@ -2551,6 +2576,17 @@ function subirLeDommage(c: Combatant, piece: ItemInstance, endommager: () => Fai
 const piecesUsablesA = (c: Combatant, loc: HitLocation, cat: Catalogue): ItemInstance[] =>
   piecesPorteesA(c, loc, cat).filter((i) => !isUnbreakable(pieceEtendue(c.items, i, cat), cat));
 
+/** Les pièces d'armure de `c` à `loc` que `sorte` désigne, métalliques ou sans magie, hors les Incassables. TOS 28 l.57 */
+export const piecesADetruire = (c: Combatant, loc: HitLocation, sorte: 'metal' | 'nonMagic', cat: Catalogue): ItemInstance[] =>
+  piecesUsablesA(c, loc, cat).filter((i) => (sorte === 'nonMagic' ? !estUnObjetMagique(i, cat) : matiereDuGroupe(i.subType, cat) === 'metal'));
+
+/** Détruit ces pièces, un fait chacune. TOS 28 l.57 */
+export function detruireLesPieces(c: Combatant, loc: HitLocation, sorte: 'metal' | 'nonMagic', cat: Catalogue): FaitDObjet[] {
+  const faits = piecesADetruire(c, loc, sorte, cat).map((piece) => subirLeDommage(c, piece, () => { briserLaPiece(c.items, piece, cat); return faitDObjet(c, { armure: loc }, 'brisee'); }, cat));
+  if (faits.length) recomputeLoadout(c, cat);
+  return faits;
+}
+
 /** Rend le fait de la pièce Bâclée brisée à `loc`. LDB 60 l.50 ; LDB 63 l.21. */
 export function casserLaPieceBaclee(c: Combatant, loc: HitLocation, cat: Catalogue = catalogueDuProcessus()): FaitDObjet | null {
   const piece = piecesUsablesA(c, loc, cat).find((i) => hasQuality(i, 'bacle', cat));
@@ -2606,13 +2642,18 @@ function userLArmureSansPiece(c: Combatant, loc: HitLocation, cat: Catalogue): b
 }
 
 /** Rend un fait par pièce d'armure et par Localisation endommagées, par objet brisé à leur place, par Localisation usée d'une mutation ou d'un Trait,
- *  par arme portée entamée ou brisée. LDB 85 l.325, l.447 */
-export function endommagerLEquipementPorte(c: Combatant, cat: Catalogue = catalogueDuProcessus()): FaitDObjet[] {
+ *  par arme portée entamée ou brisée, et les `uids` des objets usés. LDB 85 l.325, l.447 ; TOS 27 l.42 */
+export function endommagerLEquipementPorte(c: Combatant, cat: Catalogue = catalogueDuProcessus()): { faits: FaitDObjet[]; uids: string[] } {
   const faits: FaitDObjet[] = [];
+  const uids = new Set<string>();
   const locs = LOCALISATIONS_DE_COUP;
   const portees = locs.map((loc) => ({ loc, pieces: piecesPorteesA(c, loc, cat) }));
   for (const { loc } of portees) {
-    for (const piece of piecesUsablesA(c, loc, cat)) faits.push(subirLeDommage(c, piece, () => endommagerLaPieceA(c, piece, loc, cat), cat));
+    for (const piece of piecesUsablesA(c, loc, cat)) {
+      const fait = subirLeDommage(c, piece, () => endommagerLaPieceA(c, piece, loc, cat), cat);
+      faits.push(fait);
+      if (fait.issue === 'usee') uids.add(piece.uid);
+    }
   }
   const pieces = new Set(portees.flatMap((x) => x.pieces));
   const enSet = new Set((c.loadouts ?? []).flatMap((lo) => [lo.main, lo.secondaire]));
@@ -2620,6 +2661,7 @@ export function endommagerLEquipementPorte(c: Combatant, cat: Catalogue = catalo
   for (const it of objets) {
     const issue = endommagerLObjetArme(it, cat);
     if (issue !== 'intacte') faits.push(faitDObjet(c, objetTenu(it), issue));
+    if (issue === 'usee') uids.add(it.uid);
   }
   for (const arme of c.weapons.filter((x) => estUneVraieArme(x) && !objetSourceDeLArme(c, x))) {
     const objet = objetTenu(arme);
@@ -2641,7 +2683,7 @@ export function endommagerLEquipementPorte(c: Combatant, cat: Catalogue = catalo
     }
   }
   if (pieces.size || objets.length || mutationUsee) recomputeLoadout(c, cat);
-  return faits;
+  return { faits, uids: [...uids] };
 }
 
 /** 1 Dégât à l'objet d'arme `it` (LDB 62 l.135, l.262). L'appelant re-dérive les armes tenues. */
@@ -3043,7 +3085,7 @@ export function ammoFamily(subType: string | undefined = undefined, cat: Catalog
   const s = subType ?? ''; // `subType` = id de Groupe
   if (groupeLance(s, cat) || s === 'entraves') return '';
   if (groupeAPoudre(s, cat)) return 'poudre-ingenierie';
-  // AA 10 l.150 ; MDG 12 l.410-424
+  // AA 10 l.150 ; MDG 12 l.412-426
   if (groupeDeSiege(s, cat) || s === 'munition-de-siege') return 'artillerie';
   return s;
 }
@@ -3051,7 +3093,7 @@ export function ammoFamily(subType: string | undefined = undefined, cat: Catalog
 /** Libellé JOUEUR de la munition attendue par une arme à distance (hint d'achat/chargement quand le
  *  carquois du tireur ET le coffre du poste sont vides) : la munition REPRÉSENTATIVE de l'ARME
  *  (`defaultAmmo`, résolu par id) si connue, sinon celle de la famille générique (`ammoFamily`) —
- *  `armes-de-siege` seul ne discrimine pas pierrier/canon/baliste/mortier (MDG 12 l.410-424), d'où le
+ *  `armes-de-siege` seul ne discrimine pas pierrier/canon/baliste/mortier (MDG 12 l.412-426), d'où le
  *  besoin du `defaultAmmo` par arme. Affichage FR pur (aide de saisie), jamais un id de logique. */
 export function ammoFamilyLabel(
   resolveTrapping: TrappingResolver,
@@ -3102,7 +3144,7 @@ const munitionsReservees = memoParIdentite((cat: Catalogue) =>
     .flatMap((arme) => arme.munitions ?? [])),
 );
 
-/** LDB 62 l.131 · AA 08 l.517, l.521, l.534 · AA 10 l.150 · MDG 12 l.410-424 · ADE II 02 l.686-687, l.712, l.720 · #4360 */
+/** LDB 62 l.131 · AA 08 l.517, l.521, l.534 · AA 10 l.150 · MDG 12 l.412-426 · ADE II 02 l.686-687, l.712, l.720 · #4360 */
 export function chargeLArme(
   resolveTrapping: TrappingResolver,
   munition: { trappingId?: string; subType?: string },
@@ -3117,6 +3159,13 @@ export function chargeLArme(
   return typeof munitions === 'string' && !munitionsReservees(cat).has(munition.trappingId ?? '');
 }
 
+/** Les munitions du coffre d'une pièce montée qu'elle ne charge pas. MDG 12 l.412-426 */
+export function munitionsRefusees(piece: Pick<AuthoredShipPoste, 'engin' | 'ammo'>, cat: Catalogue): string[] {
+  const objetDe = (id: string) => entreeDe('trappings', id, cat);
+  const arme = { trappingId: piece.engin.id, subType: entreeDe('siegeEngines', piece.engin.id, cat)?.subType?.id };
+  return Object.keys(piece.ammo ?? {}).filter((id) => !chargeLArme(objetDe, { trappingId: id, subType: objetDe(id)?.subType?.id }, arme, cat));
+}
+
 /** Ce que la munition donne à une arme de sa famille qui ne la nomme pas (`TrappingData.qualitesHorsArme`). ADE I 08 l.99 */
 function qualitesHorsArme(munition: { trappingId?: string }, arme: ArmePourMunitions, cat: Catalogue): QualityInstance[] {
   const qualites = entreeDe('trappings', munition.trappingId, cat)?.qualitesHorsArme;
@@ -3124,7 +3173,7 @@ function qualitesHorsArme(munition: { trappingId?: string }, arme: ArmePourMunit
   return entreeDe('trappings', arme.trappingId, cat)?.munitions?.some((id) => id === munition.trappingId) ? [] : qualites.map(qualityInstance);
 }
 
-/** Munitions disponibles : le coffre de la pièce servie, puis l'inventaire du porteur. MDG 12 l.410-424 */
+/** Munitions disponibles : le coffre de la pièce servie, puis l'inventaire du porteur. MDG 12 l.412-426 */
 function munitionsDisponibles(c: Combatant, weapon: Weapon): ItemInstance[] {
   if (weapon.type !== 'distance') return [];
   const poste = c.mannedPoste;
@@ -3264,7 +3313,7 @@ export function setReloadProgress(c: Combatant | undefined, weapon: Weapon | und
 }
 
 /** Choisit `uid` pour munition de `weapon` (ou de la pièce `poste`) ; rend vrai quand le coup chargé n'est plus celui
- *  choisi, l'arme à décharger par l'appelant. LDB 62 l.335 ; MDG 12 l.410-424 ; `docs/plans/2026-08-16-hud-combat.md` §1. */
+ *  choisi, l'arme à décharger par l'appelant. LDB 62 l.335 ; MDG 12 l.412-426 ; `docs/plans/2026-08-16-hud-combat.md` §1. */
 export function choisirLaMunition(
   resolveTrapping: TrappingResolver,
   c: Combatant | undefined,
@@ -3306,8 +3355,8 @@ export function consumeAmmo(c: Combatant, used: ItemInstance, a: Applique, sourc
 
 /** Arme à distance « augmentée » par la munition tirée : Dégâts combinés (flats additionnés, BF si l'un
  *  l'utilise ; arme à Dégâts « – » : ceux de la munition, AA 10 l.192) et Atouts fusionnés (ex. Empaleuse
- *  de la Flèche). Qualité de la munition : majorée, l'Indice de l'arme + `majoration` (`majoration` si l'arme ne
- *  l'a pas) ; à Indice, il remplace celui de l'arme ; sans Indice, ajoutée si l'arme ne l'a pas. #4346 ; #4361 ;
+ *  de la Flèche). Qualité de la munition : majorée, l'Indice de l'arme + `majoration`, 1 au moins (`majoration` si l'arme ne
+ *  l'a pas, rien d'une négative : VDM 03 l.718) ; à Indice, il remplace celui de l'arme ; sans Indice, ajoutée si l'arme ne l'a pas. #4346 ; #4361 ;
  *  `reload` se redérive de la Recharge fusionnée. Les retraits de la munition (`removedQualities`) s'ajoutent à ceux de
  *  l'arme ; un Atout payant ne vaut que choisi (`atoutChoisi`). LDB 62 l.123, l.335 ; AA 08 l.496-497 ; ADE I 08 l.80,
  *  l.99 ; DPG 25 l.64 */
@@ -3322,7 +3371,8 @@ export function weaponWithAmmo(weapon: Weapon, munition: ItemInstance, cat: Cata
     if (payants.includes(q) && q !== retenu) continue;
     const i = qualities.findIndex((x) => x.id === q.id && x.arg === q.arg);
     const deLArme = i < 0 ? undefined : qualities[i];
-    const fusionnee: QualityInstance = q.majoration != null ? { id: q.id, value: (deLArme?.value ?? 0) + q.majoration }
+    if (q.majoration != null && q.majoration < 0 && !deLArme) continue;
+    const fusionnee: QualityInstance = q.majoration != null ? { id: q.id, value: Math.max(1, (deLArme?.value ?? 0) + q.majoration) }
       : q.value != null ? { ...q }
         : deLArme ?? { ...q };
     if (i < 0) qualities.push(fusionnee);

@@ -19,9 +19,10 @@ import { humanizeCondition } from './codex/humanize';
 import type { CastResult } from '../engine/magic';
 import type { Combatant } from '../engine/types';
 import type { SpellData } from '../data';
+import { PASSE } from './laissezPasser.testkit';
 
 const cat = catalogueDuProcessus();
-const STRUCTURE = { kind: 'structure', who: 'target' };
+const STRUCTURE = { kind: 'ouvrage', who: 'target', sortes: ['structure'] };
 const ops = (...liste: object[]) => ({ kind: 'effet', effet: { type: 'ops', on: 'target', ops: liste } });
 /** Une structure sans l'Atout Impénétrable s'effondre ; avec lui, à +6 DR seulement. */
 const CEDE = { kind: 'any', of: [{ kind: 'not', of: { kind: 'has', who: 'target', what: 'trait', ref: { id: 'impenetrable-structure' } } }, { kind: 'slThreshold', op: '>=', value: 6, de: 'incantation' }] };
@@ -51,7 +52,7 @@ const lu = (b: Banc, id: string) => b.getState().battle!.combatants.find((c) => 
 const PORTE = 'structure-5-5-E-0', MUR = 'structure-8-5-E-0', AILLEURS = 'structure-14-5-E-0';
 function lancer(b: Banc, cible: string, sort: { id: string }, dr = 0): void {
   const spell = b.getState().catalogue['spells.json']!.find((s) => s.id === sort.id) as SpellData;
-  applyCast(b.getState, b.setState, lu(b, 'mage')!, [lu(b, cible)!], spell, { cast: true, roll: 42, target: 80, sl: drFixe(dr), isCritical: false, isFumble: false, niRequired: 0 } as CastResult, false, undefined, {});
+  applyCast(b.getState, b.setState, PASSE, lu(b, 'mage')!, [lu(b, cible)!], spell, { cast: true, roll: 42, target: 80, sl: drFixe(dr), isCritical: false, isFumble: false, niRequired: 0 } as CastResult, false, undefined, {});
   draineCascade(b.getState, 20);
 }
 const abattues = (b: Banc) => MURS.filter((w) => structureIsDown(b.getState().scene!, w)).map((w) => idDeLaStructure(w));
@@ -77,8 +78,8 @@ describe('la Cible « décor »', () => {
     lancer(b, MUR, ABATTRE, 6);
     expect(abattues(b)).toEqual([MUR]);
   });
-  it('la Condition `structure` se lit et se dit', () => {
+  it('la Condition `ouvrage` se lit et se dit', () => {
     expect(jugerSousCatalogue(cat, () => effetsDeSortSchema.safeParse({ kind: 'si', condition: STRUCTURE, alors: ops({ op: 'reduceToZero' }) }).success)).toBe(true);
-    expect(humanizeCondition(STRUCTURE as never, [], false, cat)).toContain('structure');
+    expect(humanizeCondition(STRUCTURE as never, [], false, cat)).toContain('est un ouvrage');
   });
 });

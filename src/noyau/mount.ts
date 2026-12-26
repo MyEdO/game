@@ -25,10 +25,13 @@ import { ligneDeRegle, rangeeDeRegle } from '../engine/reglesChiffrees';
 import { cibleDeMeleeOuverte, detourneDe, disengageFrom, isEngagedWith, reachTiles, meleeReachTiles, meleeReachRank } from '../engine/engagement';
 import { Scene, heightAt, isWalkable } from './monde/scene';
 import { gradeBetween } from './monde/relief';
+import { tileKey } from './monde/path';
 import { gacherLaVisee } from './visee';
 import { echelleDe, estContinue, sceneMetresPerTile, type Echelle } from '../geometry/grid';
 import {
   occupiesTile,
+  corpsDe,
+  directionDesCorps,
   footprintN,
   distanceDeContact,
   porteParLaScene,
@@ -36,9 +39,9 @@ import {
   EN_DECA_M,
   rayonDuCorps,
 } from './monde/footprint';
-import { corpsEnPlace, isFlankOrRear, placesEnCercles } from './monde/combatGeometry';
+import { casesTenues, corpsEnPlace, isFlankOrRear, placesEnCercles } from './monde/combatGeometry';
 import { capEnCombat } from './planDeNavire';
-import { directionVers, rotateDir8 } from '../geometry/dir8';
+import { rotateDir8 } from '../geometry/dir8';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { placeCombatant } from './monde/spawn';
 import { accepteUnCavalier, hasNoRun, isSkittishMount, multiplicateurDeFoulee, runMultiplier } from '../engine/traits/dispatch';
@@ -51,7 +54,9 @@ import {
   nApprochePas,
 } from './monde/path';
 import type { BattleState, Jeu } from './etat';
-import { corpsDuCouple, inBattleId, possessionEnJeu } from './monde/combatants';
+import type { Get, Set as SetFn } from './flowTypes';
+import { unTourDeMoins, type OpsCtx } from '../engine/ops';
+import { corpsDuCouple, inBattleId, possessionEnJeu, tientLeTour } from './monde/combatants';
 import { casesDansLaPortee, distanceEntre, porteeEnCases } from '../engine/grid';
 import { distanceDeCourse, METRES_PAR_POINT } from '../engine/movement';
 import { hasCapability, itemCapability } from '../engine/capabilities';
@@ -82,6 +87,12 @@ export const actionDeLaMonturePrise = (monture: Combatant): boolean => !!monture
 /** L'Action de ce Round de `monture` est prise. AA 09 l.27 */
 export function prendreLActionDeLaMonture(monture: Combatant): void {
   monture.freeAttacksThisRound = { ...monture.freeAttacksThisRound, [DIRIGER]: (monture.freeAttacksThisRound?.[DIRIGER] ?? 0) + 1 };
+}
+
+/** Celui dont le geste de `c` est l'acte : le cavalier qui a dirigé l'Action de sa monture à son Tour, sinon `c`. AA 09 l.27-30 ; LDB 40 l.25-31 */
+export function auteurDeLActe(battle: BattleState | null, c: Combatant, cat: Catalogue): Combatant {
+  const cavalier = isControlledMount(c, cat) && actionDeLaMonturePrise(c) ? inBattleId(battle, c.riderId) : undefined;
+  return cavalier && tientLeTour(battle, cavalier.id) ? cavalier : c;
 }
 
 /** `cavalier` dirige-t-il `monture` sans Test ni Action : le Talent (`dirigeSansAction`), et la Compétence Chevaucher de cette
@@ -340,11 +351,10 @@ export function harnacher(rider: Combatant, mount: Combatant): void {
 export function nearestFreeFoot(battle: BattleState, scene: Scene, mount: Combatant, rider: Combatant): Pt | undefined {
   const p = mount.pos;
   if (!p) return undefined;
-  if (scene.deplacement === 'libre') return placesEnCercles(scene, p, [rayonDuCorps(rider, sceneMetresPerTile(scene))], corpsEnPlace(scene, battle.combatants, (c) => c.id !== rider.id, catalogueDuProcessus()))[0];
+  if (scene.deplacement === 'libre') return placesEnCercles(scene, p, [rayonDuCorps(rider, sceneMetresPerTile(scene))], corpsEnPlace(scene, battle.combatants, mount.altitude, (c) => c.id !== rider.id, catalogueDuProcessus()))[0];
   const z = p.z ?? 0;
   const n = footprintN(mount);
-  const occupied = (x: number, y: number): boolean =>
-    battle.combatants.some((c) => c.id !== rider.id && c.id !== mount.id && !isOutOfAction(c) && c.pos && (c.pos.z ?? 0) === z && occupiesTile(c.pos, footprintN(c), x, y));
+  const tenues = casesTenues(battle.combatants, mount.altitude, (c) => c.id !== rider.id && c.id !== mount.id);
   const pied = heightAt(scene, p.x, p.y, z);
   /** Au-delà de toute distance de la fenêtre balayée. */
   const FALAISE = 100;
@@ -352,7 +362,7 @@ export function nearestFreeFoot(battle: BattleState, scene: Scene, mount: Combat
   let bestD = Infinity;
   for (let y = p.y - 3; y <= p.y + n + 2; y++)
     for (let x = p.x - 3; x <= p.x + n + 2; x++) {
-      if (occupiesTile(p, footprintN(mount), x, y) || !isWalkable(scene, x, y, z) || occupied(x, y)) continue;
+      if (occupiesTile(p, footprintN(mount), x, y) || !isWalkable(scene, x, y, z) || tenues.has(tileKey(x, y, z))) continue;
       const ecart = tileToFootprint(mount, x, y);
       const d = ecart > 0 && gradeBetween(pied, heightAt(scene, x, y, z)) === 'cliff' ? FALAISE + ecart : ecart;
       if (d > 0 && d < bestD) { bestD = d; best = { x, y, ...(z ? { z } : {}) }; }
@@ -436,6 +446,26 @@ export function mountMovement(battle: BattleState, c: Combatant, echelle: Echell
  *  `prendreToutLeMouvement`. */
 export const mouvementDonne = (scene: Scene | null, battle: BattleState, c: Combatant, cat: Catalogue): Pick<BattleState, 'movementUsed'> =>
   ({ movementUsed: mountMovement(battle, c, echelleDe(scene), cat) });
+
+/** Ce que `loseTurn` doit au Tour de `c` (`loseNextAction`, `loseNextMovement`), pris sur le budget rendu : au repli de
+ *  `ouvrirLeTour`, ou sur le Tour ouvert (`crochetDuTourPerdu`). VDM 02 l.139 */
+export function prendreLesPertes({ scene, catalogue }: Pick<ReturnType<Get>, 'scene' | 'catalogue'>, battle: BattleState, c: Combatant): Partial<Pick<BattleState, 'movementUsed' | 'acted' | 'reserveTenue'>> {
+  const { loseNextAction: action, loseNextMovement: mouvement } = c;
+  c.loseNextAction = action && unTourDeMoins(action);
+  c.loseNextMovement = mouvement && unTourDeMoins(mouvement);
+  return {
+    ...(mouvement ? mouvementDonne(scene, battle, c, catalogue) : {}),
+    ...(action ? { acted: true, reserveTenue: action.cause === 'perdue' ? 'actionPerdue' as const : undefined } : {}),
+  };
+}
+
+/** Le Tour que perd `c` après l'avoir ouvert, à un Test de son ouverture, lui est pris sur-le-champ. HEPG 42 l.127 */
+export const crochetDuTourPerdu = (get: Get, set: SetFn): Required<Pick<OpsCtx, 'onTourPerdu'>> => ({
+  onTourPerdu: (c) => {
+    const { battle } = get();
+    if (tientLeTour(battle, c.id)) set({ battle: { ...battle, ...prendreLesPertes(get(), battle, c) } });
+  },
+});
 
 /** Le Mouvement qui compte pour la Course : celui de la Marche (`mouvementDeMarche`, LDB 14 l.179) + le Sprinter de
  *  celui qui agit (LDB 11 l.41-47). Lu par `courseEnCases`. */
@@ -605,8 +635,9 @@ export function horsDuTirEnSelle(etat: Parameters<typeof capEnCombat>[0], battle
   const monture = mountOf(battle, tireur);
   const cotes = entreeDe('regles', 'tir-en-selle', cat)?.tirEnSelle?.[arme.hands === 2 ? 'deuxMains' : 'uneMain'];
   const cap = monture && capEnCombat(etat, monture.id);
-  if (!cotes || !cap || !tireur.pos || !cible.pos || reglesIgnorees(tireur, arme, cat).has('tir-en-selle')) return false;
-  const vers = directionVers(tireur.pos, cible.pos, echelleDe(etat.scene as Scene | null));
+  const de = monture && corpsDe(monture), a = corpsDe(corpsQuiPorte(battle.combatants, cible));
+  if (!cotes || !cap || !de || !a || reglesIgnorees(tireur, arme, cat).has('tir-en-selle')) return false;
+  const vers = directionDesCorps(etat.scene, de, a, cat);
   return cotes.every((c) => isFlankOrRear(c === 'avant' ? cap : rotateDir8(cap, arme.hand === 'secondaire' ? -2 : 2), vers));
 }
 

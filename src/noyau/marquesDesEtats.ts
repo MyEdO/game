@@ -8,6 +8,7 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { actionDuVerbe, collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { visuelDeLumiereSchema, type VisuelDeMarque } from '../data/schemas/grammaire/marque';
 import { sonDEffet, type SonDEffet } from '../data/schemas/sons/registre';
+import { isVehicle } from '../engine/coque';
 import { afflictionsDe, isPsychAfflictionActive } from '../engine/psychology';
 import type { CATEGORY_BY_SOURCE_KIND, Combatant, EffectSource } from '../engine/types';
 import { renduDuSort } from './effetsDeLAppel';
@@ -47,7 +48,7 @@ export interface MarqueDEtat {
 export const TEINTE_DE_LA_MARQUE = '#d8d0b8';
 
 /** Le dataset de chaque nature d'entité dont les entrées composent les champs de marque (`champsDeMarque`). */
-const DATASET_DE_MARQUE = { etat: 'etats', psychologie: 'psychologies', action: 'actions', talent: 'talents' } as const satisfies Partial<typeof CATEGORY_BY_SOURCE_KIND>;
+const DATASET_DE_MARQUE = { etat: 'etats', psychologie: 'psychologies', action: 'actions', talent: 'talents', trait: 'traits' } as const satisfies Partial<typeof CATEGORY_BY_SOURCE_KIND>;
 
 const familleDuVisuel = (visuel: VisuelDeMarque): 'flammes' | 'marques' =>
   visuelDeLumiereSchema.safeParse(visuel).success ? 'flammes' : 'marques';
@@ -103,8 +104,8 @@ const modeDeTouche = (mode: ModeDeTouche | undefined, cat: Catalogue): EffectSou
 export const cleDeLaMarque = (m: MarqueDEtat): string => `${m.id.kind}:${m.id.id}:${m.perte ?? ''}`;
 
 /** Les marques durables que porte `c`, une par entité, ses postures de tir lues au combat `battle`, dans l'ordre : ses
- *  États, ses Psychologies actives, ses effets actifs nommés par le symptôme qu'ils octroient ou par leur source, ses postures et concentrations, puis les
- *  pertes de son prochain tour ; mort, aucune. `porteur` rend un combattant par son id : le lanceur du sort qui teint
+ *  États, ses Psychologies actives, ses effets actifs nommés par le symptôme qu'ils octroient ou par leur source, ses postures et concentrations, le vol d'une
+ *  coque (`altitude`), puis les pertes de son prochain tour ; mort, aucune. `porteur` rend un combattant par son id : le lanceur du sort qui teint
  *  la marque. */
 export function marquesDuCombattant(c: Combatant, battle: Pick<BattleState, 'stances'> | null | undefined, porteur: (id: string) => Combatant | undefined, cat: Catalogue = catalogueDuProcessus()): MarqueDEtat[] {
   if (c.dead) return [];
@@ -121,6 +122,7 @@ export function marquesDuCombattant(c: Combatant, battle: Pick<BattleState, 'sta
     ...posturesDeTir(battle?.stances?.[c.id], cat).map((id) => marqueDeLEntite(id, cat)),
     ...(c.focus ? [marqueDeLEntite(actionJouee(cat, 'focaliserLeSort'), cat, { sort: c.focus.spell, lanceur: c })] : []),
     ...(c.dispel ? [marqueDeLEntite(actionJouee(cat, 'dissiperLeSort'), cat, { sort: c.dispel.spellId, lanceur: porteur(c.dispel.spellCasterId) })] : []),
+    ...(isVehicle(c) && c.altitude ? [marqueDeLEntite({ kind: 'trait', id: 'vol' }, cat)] : []), // LDB 85 l.437
     ...pertesDuTour(c).map(({ cause, perte }) => marqueDeLEntite(cause, cat, { perte })),
   ];
   const vues = new Set<string>();

@@ -97,7 +97,7 @@ describe('un temps qui réduit la visibilité borne la vue du combat', () => {
     for (const enVoyage of [false, true]) {
       const { banc, c } = combatSous('brume-du-matin', { camp: 'ennemi', enVoyage });
       const { perceived } = buildAiInput(c('tireur'), banc.getState);
-      expect([enVoyage, perceived!.has('3,0,0'), perceived!.has('5,0,0')]).toEqual([enVoyage, true, false]);
+      expect([enVoyage, perceived!().has('3,0,0'), perceived!().has('5,0,0')]).toEqual([enVoyage, true, false]);
     }
   });
   it('l’ennemi piloté tire sur un grand corps dont il voit le bord, l’ancre hors de vue', () => {
@@ -105,7 +105,7 @@ describe('un temps qui réduit la visibilité borne la vue du combat', () => {
     const [tireur, corps] = [c('tireur'), c('geant')];
     tireur.pos = { x: corps.pos!.x + footprintN(corps) + 2, y: 0 };
     const vue = buildAiInput(tireur, banc.getState);
-    expect(vue.perceived!.has(`${corps.pos!.x},0,0`), 'prémisse : l’ancre est au-delà de la portée').toBe(false);
+    expect(vue.perceived!().has(`${corps.pos!.x},0,0`), 'prémisse : l’ancre est au-delà de la portée').toBe(false);
     expect(chooseEnemyAction(vue)).toMatchObject({ kind: 'tir', targetId: 'geant' });
   });
   it('un grand corps voit et se voit de son empreinte entière', () => {

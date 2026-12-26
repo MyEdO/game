@@ -124,7 +124,7 @@ export function jouerLesExpositions(get: Get, set: SetFn, retenues: readonly Exp
  * Déclenche `onWake` sur chaque héros VIVANT de `porteurs`, dans leur ordre (ordre FIGÉ →
  * déroulé RNG déterministe). EARLY-OUT par porteur quand aucune de ses sources ne porte ce
  * déclencheur (coût nul pour la quasi-totalité des héros — patron `jouerLIssueDuTest`).
- * Renvoie les lignes produites, que l'appelant range dans le bilan du jour.
+ * Un Test ouvre sa fenêtre (`resolveFlowTest`). Renvoie les lignes produites, que l'appelant range dans le bilan du jour. TOS 28 l.125
  */
 export function fireWakeTriggers(get: Get, set: SetFn, porteurs: readonly Combatant[]): { entree: EntreeDuJournal; actorId: string }[] {
   const lines: { entree: EntreeDuJournal; actorId: string }[] = [];

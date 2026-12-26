@@ -37,8 +37,7 @@ import type { Flow } from '../data/schemas/defs-scenes/effets';
 import { EMPTY_FLOW } from '../engine/flowCore';
 import { catalogueDuBanc } from './banc.testkit';
 import { noeudsDeTest, KIND_PAR_FICHIER } from './noeudsDeTest.testkit';
-import { findTrappingById, resolveStake, findById, combatStakeRef, regles, type StakeRef, TAVERN_GAMES, breathTypes, findManeuverById } from '../data';
-import { souffleDuType } from '../engine/creatureAttacks';
+import { findTrappingById, resolveStake, findById, combatStakeRef, regles, type StakeRef, TAVERN_GAMES } from '../data';
 import {
   ACTIVITIES,
   profilsDeVoyage,
@@ -46,10 +45,12 @@ import {
   findEffectTableById,
   spells,
   lieuxServices,
+  massBattleHazards,
   etatsDObjet,
   trappings,
 } from '../data';
 import { avecLEtablissement } from './lieuFlow';
+import { avecLePorteurDeLOffre } from './interactionsDExploration';
 import { idDeLieuSchema } from '../data/schemas/grammaire/lieu';
 import { consequenceDeLaRangee, flowDeLActivite } from './verdictsDInterlude';
 import { CRITIQUE_DOCS } from '../data/criticals';
@@ -105,6 +106,9 @@ const ENJEU_AU_PRODUCTEUR: Record<string, () => { entryId: string; stake: StakeR
   // `orientation` d'un profil de voyage (EDOC 08 l.27) : même raison — le foyer est le PROFIL, que l'enjeu authoré nomme ;
   // `etapeOrientation` (`travelPostes.ts`) le passe tel quel à `runFlow`.
   'profils-de-voyage.json': () => profilsDeVoyage.flatMap((p) => noeudsTestDe(p.orientation).map((n) => ({ entryId: p.id, stake: n.test.stake }))),
+  // `siForcee.prix` d'une séquelle de monte (EDOC 07 l.159) : le foyer est l'INCIDENT, que l'enjeu authoré nomme ;
+  // `payerLePrixDuJour` (`journeeEnSelle.ts`) le passe tel quel à `routeTriggeredTest`.
+  'incidents-monture.json': () => catalogueNaval['incidents-monture.json'].entries.flatMap((i) => noeudsTestDe(i.mount?.siForcee?.prix).map((n) => ({ entryId: i.id, stake: n.test.stake }))),
   // `epreuve` et `consequence` d'un temps d'Étape (EDOC 08 l.86 ; LSS 35 l.65 ; Lustria 83 l.56) : le foyer est le TEMPS, que
   // l'enjeu authoré nomme ; `etapeEpreuve` et `etapeSuiteDuTemps` (`travelPostes.ts`) les passent tels quels à `runFlow`.
   'weather.json': () => catalogueNaval['weather.json'].conditions.flatMap((c) => [c.epreuve, c.consequence].flatMap((f) => noeudsTestDe(f)).map((n) => ({ entryId: c.id, stake: n.test.stake }))),
@@ -128,14 +132,21 @@ const ENJEU_AU_PRODUCTEUR: Record<string, () => { entryId: string; stake: StakeR
         .map((n) => ({ entryId: 'resistance-a-l-alcool', stake: n.test.stake })),
     ]);
   },
-  // `effets` et `testDesDegats` d'un Type de Souffle (LDB 51 l.17 ; ZI 03 l.27 ; EERC 024 l.35-37) : `souffleDuType` les compose dans la manœuvre qui prend le
-  // Type pour argument, dont la fiche est le foyer ; la porte dérive l'enjeu de la manœuvre, source de ses effets.
-  'breath-types.json': () => {
-    const souffle = findManeuverById('souffle')!;
-    return breathTypes.filter((ty) => ty.effets || ty.testDesDegats).flatMap((ty) => souffleDuType(souffle, ty.id).effects!.flatMap((e) => noeudsTestDe(e.flow as Flow))
-      .filter((n) => [ty.effets, ty.testDesDegats].flatMap((f) => noeudsTestDe(f as Flow | undefined)).some((m) => m.test === n.test))
-      .map((n) => ({ entryId: souffle.id, stake: withDerivedStake(n.test, { kind: 'manoeuvre', id: souffle.id }).stake })));
-  },
+  // `effets` et `testDesDegats` d'un Type de Souffle, à l'ancre et à chaque variante, Tests qu'ils arment compris (LDB 51 l.17 ; ZI 02 l.60 ;
+  // ZI 03 l.27 ; ZI 13 l.128 ; EERC 024 l.35-37) : `souffleDuType` les compose dans la manœuvre qui prend le Type pour argument, dont la
+  // fiche est le foyer ; la porte dérive l'enjeu de la manœuvre, source de ses effets.
+  'breath-types.json': () => (JSON.parse(readFileSync(fileURLToPath(new URL('../data/breath-types.json', import.meta.url)), 'utf8')) as TypeDeSouffleLu[])
+    .flatMap((ty) => [ty, ...(ty.variants ?? [])]).flatMap((t) => [t.effets, t.testDesDegats].flatMap((f) => [...noeudsTestDe(f), ...(f ? testsArmesPar(f) : [])]))
+    .map((n) => ({ entryId: 'souffle', stake: withDerivedStake(n.test, { kind: 'manoeuvre', id: 'souffle' }).stake })),
+  // `flow` de l'offre d'un phénomène arcanique : la prise enjeue chacun de ses Tests au PHÉNOMÈNE (`avecLePorteurDeLOffre`). HEPG 44 l.195
+  'arcane-phenomena.json': () => catalogueNaval['arcane-phenomena.json'].phenomena.flatMap((p) => (p.offres ?? []).flatMap((o) =>
+    noeudsTestDe(avecLePorteurDeLOffre(o.flow, { kind: 'phenomene', id: p.id }, catalogueNaval)).map((n) => ({ entryId: p.id, stake: n.test.stake })))),
+  // Effets déclenchés et fin de Round d'un facteur environnemental de bataille : la source des effets est la RANGÉE
+  // (`passifsDeLAlea`), et la fin de Round porte l'enjeu authoré. ADE II 08 l.314-320
+  'mass-battle.json': () => massBattleHazards.flatMap((h) => [
+    ...(h.occupants ?? []).flatMap((o) => (o.passive ?? []).flatMap((op) => (op.op === 'effetsDeclenches' ? op.effects.flatMap((e) => noeudsTestDe(e.flow as Flow)) : []))),
+    ...noeudsTestDe(h.finDeRound),
+  ].map((n) => ({ entryId: h.id, stake: withDerivedStake(n.test, { kind: 'aleaDeBataille', id: h.id }).stake }))),
   // `repas` d'un état d'objet (RM 48 l.179 ; VDM 10 l.465) : `flowDUsage` le compose à l'usage du vivre qui porte l'état, source de ses effets.
   'etats-d-objet.json': () => {
     const cat = catalogueDuBanc(), vivre = trappings.find((x) => x.capabilities?.isRations && x.consumable)!;
@@ -149,6 +160,13 @@ const ENJEU_AU_PRODUCTEUR: Record<string, () => { entryId: string; stake: StakeR
     [t, ...(t.variants ?? [])].flatMap((v) => (v.entries ?? []).flatMap((r) => (r.ops ?? []).flatMap((o) => (o.op === 'effetsDeclenches' ? o.effects!.flatMap((e) => noeudsTestDe(e.flow)) : []))
       .map((n) => ({ entryId: r.id, stake: withDerivedStake(n.test, miscastRowSource(r.id)).stake }))))),
 };
+
+/** Un Type de Souffle tel que son fichier l'écrit : ses Flows, à l'ancre et à chaque variante. */
+interface TypeDeSouffleLu {
+  effets?: Flow;
+  testDesDegats?: Flow;
+  variants?: Omit<TypeDeSouffleLu, 'variants'>[];
+}
 
 /** Une table de contrecoup telle que son fichier l'écrit : ses rangées, à l'ancre et à chaque variante. */
 interface TableDeContrecoupLue {

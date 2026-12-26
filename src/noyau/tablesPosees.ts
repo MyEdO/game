@@ -13,7 +13,7 @@ import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { Combatant } from '../engine/types';
 import type { OpDeLOccupant } from '../engine/ops';
 import type { EntreeDuJournal } from '../engine/journal';
-import type { Possession } from '../engine/possession';
+import type { PossessionVivante } from '../engine/possession';
 import type { AnnonceDEtape, CascadeApplier, CascadeTableFold, ExtendedTestOutcomeApplier, TableStepDef, TableStepFamily } from './cascade';
 import type { CombatHook } from './combatHooks';
 import type { HitModifier } from './combat/hitModifiers';
@@ -31,6 +31,7 @@ import type * as delegationDuPlan from './delegationDuPlan';
 import type * as engendrer from './engendrer';
 import type * as intrigueFlow from './intrigueFlow';
 import type * as ecritureDeParchemin from './ecritureDeParchemin';
+import type * as prismeDePouvoir from './prismeDePouvoir';
 import type * as gesteDArete from './gesteDArete';
 import type * as partyFlow from './partyFlow';
 import type * as usureDArmure from './usureDArmure';
@@ -58,6 +59,7 @@ import type * as corruptionFlow from './corruptionFlow';
 import type * as rollSeam from './rollSeam';
 import type * as encounterPsychFlow from './encounterPsychFlow';
 import type * as innFlow from './innFlow';
+import type * as rumeursFlow from './rumeursFlow';
 import type * as interludeFlow from './interludeFlow';
 import type * as instructionDeDestinee from './instructionDeDestinee';
 import type * as landMarketFlow from './landMarketFlow';
@@ -101,6 +103,10 @@ import type * as gainDesRevenus from './gainDesRevenus';
 import type * as rumeursDeCommerce from './rumeursDeCommerce';
 import type * as travailDesCompagnies from './travailDesCompagnies';
 import type * as deroute from './deroute';
+import type * as ecrasement from './ecrasement';
+import type * as incendieDeCoque from './incendieDeCoque';
+import type * as reparationEnRoute from './reparationEnRoute';
+import type * as infraction from './infraction';
 import type * as integrite from './integrite';
 import type * as travelFlow from './travelFlow';
 import type * as journeeEnSelle from './journeeEnSelle';
@@ -121,6 +127,10 @@ export type LanceurGaranti = (get: Get, set: Set, caster: Combatant, target: Com
 
 /** Joue une op de l'occupant des objets de `porteur` qui portent la Qualité `qualite`, à la minute `now` ; rend ses lignes de journal. ADE II 04 l.179 */
 export type JoueurDeLOccupant = (get: Get, set: Set, porteur: Combatant, op: OpDeLOccupant, qualite: string, now: number) => EntreeDuJournal[];
+
+/** Joue la Colère des dieux qu'appelle un Test de Prière de `c` : son dé naturel `de` (`null` : aucun dé), et sa Maladresse ; rend ses
+ *  lignes de journal. LDB 40 l.36, l.46 */
+export type JoueurDeLaColere = (get: Get, set: Set, c: Combatant, test: { de: number | null; maladresse: boolean; peche?: number }) => EntreeDuJournal[];
 
 /** Un départage d'égalité déclaré, et la valeur qu'il compare pour un camp quand il en lit une : `departage` la
  *  compare, l'hôte la dit. */
@@ -162,6 +172,7 @@ export type GenreDEtape =
   | (typeof rollSeam.GENRES_D_ETAPE)[number]
   | (typeof encounterPsychFlow.GENRES_D_ETAPE)[number]
   | (typeof innFlow.GENRES_D_ETAPE)[number]
+  | (typeof rumeursFlow.GENRES_D_ETAPE)[number]
   | (typeof interludeFlow.GENRES_D_ETAPE)[number]
   | (typeof instructionDeDestinee.GENRES_D_ETAPE)[number]
   | (typeof paieDesAmbitions.GENRES_D_ETAPE)[number]
@@ -202,7 +213,11 @@ export type GenreDEtape =
   | (typeof rumeursDeCommerce.GENRES_D_ETAPE)[number]
   | (typeof travailDesCompagnies.GENRES_D_ETAPE)[number]
   | (typeof deroute.GENRES_D_ETAPE)[number]
+  | (typeof infraction.GENRES_D_ETAPE)[number]
   | (typeof integrite.GENRES_D_ETAPE)[number]
+  | (typeof ecrasement.GENRES_D_ETAPE)[number]
+  | (typeof incendieDeCoque.GENRES_D_ETAPE)[number]
+  | (typeof reparationEnRoute.GENRES_D_ETAPE)[number]
   | (typeof travelFlow.GENRES_D_ETAPE)[number]
   | (typeof journeeEnSelle.GENRES_D_ETAPE)[number]
   | (typeof travelPostes.GENRES_D_ETAPE)[number]
@@ -228,7 +243,7 @@ type UnionDisjointe<A extends string, B extends string & ([A & B] extends [never
 /** Le genre d'une étape de cascade : à table (`GenreDEtape`), ou à l'hôte (`GenreHote`), jamais les deux. */
 export type GenreDeCascade = UnionDisjointe<GenreDEtape, GenreHote>;
 export type RegleDeSucces = (typeof seaVoyageFlow.REGLES_DE_SUCCES)[number];
-export type IssueDeTestEtendu = (typeof seaActivities.ISSUES_DE_TEST_ETENDU)[number] | (typeof reparationFlow.ISSUES_DE_TEST_ETENDU)[number] | (typeof ecritureDeParchemin.ISSUES_DE_TEST_ETENDU)[number] | (typeof evasionFlow.ISSUES_DE_TEST_ETENDU)[number] | (typeof verrous.ISSUES_DE_TEST_ETENDU)[number];
+export type IssueDeTestEtendu = (typeof seaActivities.ISSUES_DE_TEST_ETENDU)[number] | (typeof reparationFlow.ISSUES_DE_TEST_ETENDU)[number] | (typeof ecritureDeParchemin.ISSUES_DE_TEST_ETENDU)[number] | (typeof prismeDePouvoir.ISSUES_DE_TEST_ETENDU)[number] | (typeof evasionFlow.ISSUES_DE_TEST_ETENDU)[number] | (typeof combatEffects.ISSUES_DE_TEST_ETENDU)[number] | (typeof verrous.ISSUES_DE_TEST_ETENDU)[number];
 export type InterruptionDePeril =
   | (typeof seaVoyageFlow.INTERRUPTIONS_DE_PERIL)[number]
   | (typeof travelFlow.INTERRUPTIONS_DE_PERIL)[number];
@@ -295,8 +310,9 @@ export interface TablesDuJeu {
   readonly lancerLeSort: LanceurDeSort;
   readonly lancerLeSortGaranti: LanceurGaranti;
   readonly jouerLOccupant: JoueurDeLOccupant;
-  /** La projection hors rencontre d'une bête possédée (`laBeteHorsRencontre`, `monde/spawn`), lue par `betesHorsRencontre`. #4804 */
-  readonly projeterLaBeteHorsRencontre: (p: Possession & { nature: 'bete' }, cat?: Catalogue, ecrite?: Combatant) => Combatant;
+  readonly jouerLaColereDuTest: JoueurDeLaColere;
+  /** La projection hors rencontre d'une bête ou d'un serviteur possédé (`laBeteHorsRencontre`, `monde/spawn`), lue par `betesHorsRencontre`. #4804 */
+  readonly projeterLaBeteHorsRencontre: (p: PossessionVivante, cat?: Catalogue, ecrite?: Combatant) => Combatant;
   /** Conséquence post-touche d'une manœuvre (LDB 85 l.213). */
   readonly apresToucheDeManoeuvre: ManeuverPostHitHook;
   /** Définitions de séquence, TOUTES (`SequenceFamilies`). */

@@ -17,7 +17,12 @@ import { poserLEcran } from '../kit/pose';
 import { carteFigee, viewBoxDeLaVue, VUE_D_ENSEMBLE, type MondeAMontrer } from './carte';
 import { combatOuvert, ouvrirLeCombat } from './ecranDeCombat';
 import { sortieDeLaVille } from './ecranDeLaCarte';
-import { apresLaPeinture, dessinsDeLaPage, uneFois } from './page';
+import {
+  dessinsDeLaPage,
+  VIE_DE_LA_PAGE,
+  apresLaPeinture,
+  uneFois,
+} from './page';
 import { monterLaGestion, vueDeLAccueil, vueDesSauvegardes } from './pageDeGestion';
 import { menuDeLaPage } from './pause';
 import type { GestionDeCompagnie, vueDeGestion } from './partieDeGestion';
@@ -71,7 +76,7 @@ export function demarrerLaColonie(racine: HTMLElement, stockage: Stockage | null
     coeur = o.partie.etat().catalogue.composition.coeur;
   });
   const dessins = dessinsDeLaPage(() => { ouvrirLaPartie(); return o.partie.etat(); });
-  const { afficher, brancher, combat } = monterLaGestion(racine, dessins);
+  const { afficher, brancher, combat } = monterLaGestion(racine, dessins, VIE_DE_LA_PAGE);
   const barre = document.createElement('header');
   barre.className = 'navigation-colonie';
   const tableau = document.createElement('section');
@@ -159,7 +164,7 @@ export function demarrerLaColonie(racine: HTMLElement, stockage: Stockage | null
     lignes.push(...suite.journal);
     refus = suite.refus ?? null;
     if (o.partie.etat().battle) {
-      ouvrirLeCombat(combat, { partie: o, dessins, stockage, recus: [], fin: ({ journal }) => tenter(() => {
+      ouvrirLeCombat(combat, { vie: VIE_DE_LA_PAGE, partie: o, dessins, stockage, recus: [], fin: ({ journal }) => tenter(() => {
         lignes.push(...lignesSuivantes(o, journal));
         enregistrer();
       }) });

@@ -15,6 +15,7 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { applyAttackResult } from './combatFlow';
 import type { BattleState } from './etat';
 import { emptyScene } from './monde/scene';
+import { PASSE } from './laissezPasser.testkit';
 
 const BUE_A = 8 * 60;
 let banc: Banc;
@@ -85,7 +86,7 @@ describe('Fortifiante : le premier coup compte deux fois le Bonus d’Endurance 
     const porteur = () => banc.getState().battle!.combatants[0];
     return coups.map((blessures) => {
       const avant = porteur().wounds.current;
-      applyAttackResult(banc.getState, banc.setState, ennemi, porteur(), epee, touche(blessures));
+      applyAttackResult(banc.getState, banc.setState, ennemi, porteur(), epee, touche(blessures), { suite: { passe: PASSE } });
       return avant - porteur().wounds.current;
     });
   }

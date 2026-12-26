@@ -4,6 +4,7 @@
 import { bonus, bonusDe, effectiveChar } from './characteristics';
 import { paDuBouclier, paPortes } from './armourBypass';
 import { effectiveMovement } from './encumbrance';
+import { mutationsComptees } from './corruption';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { regleActive, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { sizeGap, type SizeCategory } from './size';
@@ -15,7 +16,7 @@ import { pxDuBareme, type TermeDeBareme } from './modeleDeProgression';
 import type { z } from 'zod';
 import type { FormuleParDR } from '../data/schemas/grammaire/mecanique';
 import type { sinPointsSchema } from '../data/schemas/grammaire/valeurs';
-import type { Formula, FormuleAuDR, FormuleDe, FormuleLiee, FormuleSansTirage, OpsCtx, PerSL, TermeDeDR, TermeDeJet, TermeLie } from './ops';
+import type { DesAuDR, Formula, FormuleAuDR, FormuleDe, FormuleLiee, FormuleSansTirage, OpsCtx, PerSL, TermeDeDR, TermeDeJet, TermeLie } from './ops';
 
 /** Le champ du contexte où se lit chaque DR du lancer qu'une échelle ou un palier nomme. LRCC 23 l.235 ; LDB 47 l.17 */
 export const CHAMP_DU_DR = { incantation: 'drDIncantation', option: 'drDOption' } as const satisfies Record<Exclude<NonNullable<PerSL['de']>, 'auteur'>, keyof OpsCtx>;
@@ -29,13 +30,13 @@ export type LectureDeCarac = (k: CharKey) => number;
 
 /** Le RÉFÉRENT d'une formule : ses Caractéristiques (`charOf`), leurs Bonus (`bonusOf`) et, pour un combattant,
  *  ses Blessures maximales (`blessuresMax`), ceux qu'il a mis hors de combat (`misHorsDeCombat`), son barème de
- *  récompense (`bareme`), sa Corruption (`corruption`), ses doses du jour (`dosesDuJour`), ses PA portés (`paPortes`) et ceux de son bouclier (`paDuBouclier`), son Mouvement (`mouvement`),
+ *  récompense (`bareme`), sa Corruption (`corruption`), ses mutations (`mutations`), ses doses du jour (`dosesDuJour`), ses PA portés (`paPortes`) et ceux de son bouclier (`paDuBouclier`), son Mouvement (`mouvement`),
  *  ses crans de Taille sous une autre (`cransSousLaTaille`), le niveau de ses Talents (`niveauDuTalent`), son Standing (`standing`), ses pions d'un État (`condition`) ; pour le navire de campagne, sa Taille (`tailleDuNavire`) et
  *  la valeur de sa cargaison (`valeurCargaison`), ou, au groupe aussi, celle de ses seuls lots illicites ; pour une op, les Dégâts du coup
  *  qui la cause (`degatsDuCoup`). `cible` est le référent de la cible de l'op (`surLaCible`). */
 export interface Referent {
   carac: LectureDeCarac; bonusDe: LectureDeCarac; blessuresMax?: () => number; misHorsDeCombat?: (victime: string | undefined) => number;
-  bareme?: (t: TermeDeBareme) => number; tailleDuNavire?: () => number; valeurCargaison?: (lots: true | 'illicite') => number; corruption?: () => number; dosesDuJour?: (objet: string) => number; paPortes?: () => number; paDuBouclier?: () => number; mouvement?: () => number;
+  bareme?: (t: TermeDeBareme) => number; tailleDuNavire?: () => number; valeurCargaison?: (lots: true | 'illicite') => number; corruption?: () => number; mutations?: () => number; dosesDuJour?: (objet: string) => number; paPortes?: () => number; paDuBouclier?: () => number; mouvement?: () => number;
   cransSousLaTaille?: (taille: SizeCategory) => number; niveauDuTalent?: (id: string) => number; standing?: () => number; condition?: (etat: string) => number;
   degatsDuCoup?: () => number;
   cible?: Referent;
@@ -55,6 +56,7 @@ export const caracDuCombattant = (ref: Combatant, cat: Catalogue = catalogueDuPr
   misHorsDeCombat: (victime) => nombreDeMisHorsDeCombat([ref], victime),
   bareme: (t) => pxDuBareme(ref, t),
   corruption: () => ref.corruption ?? 0,
+  mutations: () => mutationsComptees(ref).length,
   dosesDuJour: (objet) => ref.dosesDuJour?.[objet] ?? 0,
   paPortes: () => paPortes(ref, cat),
   paDuBouclier: () => paDuBouclier(ref, cat),
@@ -101,6 +103,7 @@ export function evaluer<J>(
   if ('valeurCargaison' in f) return ref.valeurCargaison?.(f.valeurCargaison) ?? 0;
   if ('bareme' in f) return ref.bareme?.(f) ?? 0;
   if ('corruption' in f) return ref.corruption?.() ?? 0;
+  if ('mutations' in f) return ref.mutations?.() ?? 0;
   if ('dosesDuJour' in f) return ref.dosesDuJour?.(f.dosesDuJour.id) ?? 0;
   if ('paPortes' in f) return ref.paPortes?.() ?? 0;
   if ('paDuBouclier' in f) return ref.paDuBouclier?.() ?? 0;
@@ -158,9 +161,25 @@ export function valeurAuxDes(
 /** Le DR que lit le terme `t`, 0 hors d'un Test. */
 const valeurDuDR = (t: Extract<TermeDeJet, { sl: unknown }>, drs: DrsDuCtx): number => drLu(drs, t.sl === true ? undefined : t.sl) ?? 0;
 
+/** Les dés `spec` comptent-ils autant de dés que le DR ? */
+export const estAuDR = (spec: DiceSpec | DesAuDR): spec is DesAuDR => typeof spec.n === 'object';
+
+/** Les dés à lancer pour `spec` sous les DR `drs`, `undefined` quand aucun ne tombe. HEPG 45 l.69 */
+export function desTires(spec: DiceSpec | DesAuDR, drs: DrsDuCtx): DiceSpec | undefined {
+  if (!estAuDR(spec)) return spec;
+  const n = Math.max(0, drLu(drs, undefined) ?? 0);
+  return n ? { n, sides: spec.sides } : undefined;
+}
+
+/** La valeur des dés `spec`, résolus par `de` ; 0 sans dé à lancer. */
+const valeurDesDes = (spec: DiceSpec | DesAuDR, de: (spec: DiceSpec) => number, drs: DrsDuCtx): number => {
+  const tires = desTires(spec, drs);
+  return tires ? de(tires) : 0;
+};
+
 /** Le terme de jet `t`, son dé résolu par `de`. */
 const valeurDuTerme = (t: TermeDeJet, de: (spec: DiceSpec) => number, rolled?: number, drs: DrsDuCtx = {}): number =>
-  ('rolled' in t ? rolled ?? 0 : 'sl' in t ? valeurDuDR(t, drs) : 'tire' in t ? valeurNonLiee(t) : de(t.dice));
+  ('rolled' in t ? rolled ?? 0 : 'sl' in t ? valeurDuDR(t, drs) : 'tire' in t ? valeurNonLiee(t) : valeurDesDes(t.dice, de, drs));
 
 /** Le DR que lit un terme `{ sl }`, une échelle ou un palier : celui du Test courant, ou celui que nomme `de`. LRCC 23 l.235 ;
  *  LDB 47 l.17 */

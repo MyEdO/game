@@ -1,0 +1,46 @@
+{
+  "schema": 3,
+  "categorie": "decor",
+  "cle": {
+    "prop": "vitre-percee"
+  },
+  "liaison": {
+    "mode": "rigide"
+  },
+  "surfaces": [
+    {
+      "nom": "granit",
+      "palette": "corps",
+      "matiere": "prop--pierre-atre"
+    },
+    {
+      "nom": "fer",
+      "palette": "metal",
+      "matiere": "prop--fer-noirci"
+    },
+    {
+      "nom": "verre",
+      "palette": "vitre",
+      "matiere": "prop--verre"
+    },
+    {
+      "nom": "or",
+      "palette": "metal2",
+      "matiere": "prop--or-fin"
+    },
+    {
+      "nom": "email",
+      "palette": "vet1",
+      "matiere": "prop--emaille"
+    },
+    {
+      "nom": "noir",
+      "palette": "corne",
+      "matiere": "prop--encre-noire"
+    }
+  ],
+  "glb": {
+    "sha256": "579a736472da21c52d694c5dbbd3adebcf31c37f47481ea820664feab02ca34b",
+    "octets": 81524
+  }
+}

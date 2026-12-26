@@ -28,6 +28,7 @@ import type { Combatant, HitLocation, Weapon } from '../engine/types';
 import type { CascadeStep } from './pendings';
 import { fixtureText } from '../i18n/fixtureText';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
+import { PASSE } from './laissezPasser.testkit';
 
 
 let banc: Banc;
@@ -93,7 +94,7 @@ function deuxCritiquesSurHilda(lieu: HitLocation): CascadeStep {
   const armour = { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0, [lieu]: 3 };
   setBattle([mk('ennemi', 'ulrich', { weapons: [gourdin], pos: { x: 1, y: 0 } }), mk('heros', 'hilda', { armour, wounds: blessuresDeBase(15, 3) })]);
   const g = banc.getState;
-  applyAttackResult(g, banc.setState, g().battle!.combatants[0], g().battle!.combatants[1], gourdin, { ...depassement(), attackerRoll: 22, location: lieu, critical: true });
+  applyAttackResult(g, banc.setState, g().battle!.combatants[0], g().battle!.combatants[1], gourdin, { ...depassement(), attackerRoll: 22, location: lieu, critical: true }, { suite: { passe: PASSE } });
   return etapes().find((s) => s.kind === 'deviation')!;
 }
 
@@ -111,7 +112,7 @@ function fenetreDeHilda(choisir: (lignes: readonly CritEntry[]) => CritEntry = q
   seedBattleRng(31);
   setBattle([mk('ennemi', 'ulrich', { weapons: [gourdin], pos: { x: 1, y: 0 } }), mk('heros', 'hilda', { armour: { tete: 0, brasG: 0, brasD: 0, corps: 3, jambeG: 0, jambeD: 0 }, wounds: blessuresDeBase(15, 3) })]);
   const g = banc.getState;
-  applyAttackResult(g, banc.setState, g().battle!.combatants[0], g().battle!.combatants[1], gourdin, depassement());
+  applyAttackResult(g, banc.setState, g().battle!.combatants[0], g().battle!.combatants[1], gourdin, depassement(), { suite: { passe: PASSE } });
   const [fenetre] = etapes().filter((s) => s.kind === 'deviation');
   const mod = fenetre.table!.mod ?? 0;
   const ligne = choisir(critTableRows('ldb', critTableKeyFor(fenetre.critSeverity!.location))
@@ -227,7 +228,7 @@ describe('la révélation d’une Incantation Imparfaite porte ses faits, sans r
     h.wounds = blessuresDeBase(200, 200, h);
     banc.setState({ battle: null, party: [h], pendingCascade: null, suspendedCascades: [], pendingLogQueue: [] });
     const g = banc.getState;
-    applyMiscast(g, banc.setState, g().party[0], 'majeure', { sorceryCorruption: true });
+    applyMiscast(g, banc.setState, g().party[0], 'majeure', { corruptionParTirage: 1 });
     const table = etapes().find((s) => s.kind === 'tableDIncantationImparfaite')!;
     g().jetImposerLeResultat('cascadeTirage', 82 - (table.table!.mod ?? 0), table.id);
     g().jetValider('cascade');

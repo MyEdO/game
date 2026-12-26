@@ -104,12 +104,16 @@ describe('événements du noyau — lus par la seule surface', () => {
       const impose = testsJetes(partie.envoyer({ type: 'jetImposerLeResultat', args: ['attaque', 96] }));
       expect(impose, 'le dé imposé est un jet neuf, non relancé').toMatchObject([{ porteur: H.id, issue: { roll: 96, reussi: false } }]);
       expect(impose[0].relance).toBeUndefined();
+      const defense = partie.etat().pendingAttack!.result!.defenderDetail;
+      expect(defense, 'prémisse : l’ennemi a opposé sa défense').toBeDefined();
       const relance = testsJetes(partie.envoyer({ type: 'jetRelancer', args: ['attaque'] }));
-      expect(relance.map(({ issue: _issue, ...jet }) => jet), 'l’attaque relancée, puis la défense de l’ennemi re-résolue').toEqual([
+      expect(relance.map(({ issue: _issue, ...jet }) => jet), 'le seul jet de l’attaquant').toEqual([
         { porteur: H.id, reference: impose[0].reference, relance: true },
-        { porteur: E.id, reference: { genre: 'competence', id: 'corps-a-corps' }, relance: true },
       ]);
-      expect(relance[0].issue.roll).toBe(partie.etat().pendingAttack!.result!.attackerRoll);
+      const { attackerRoll, attackerDetail, defenderDetail } = partie.etat().pendingAttack!.result!;
+      expect(relance[0].issue.roll).toBe(attackerRoll);
+      expect(attackerDetail!.target, 'la cible du jet posé').toBe(impose[0].issue.cible);
+      expect(defenderDetail, 'la défense posée').toEqual(defense);
     } finally {
       partie.fermer();
     }

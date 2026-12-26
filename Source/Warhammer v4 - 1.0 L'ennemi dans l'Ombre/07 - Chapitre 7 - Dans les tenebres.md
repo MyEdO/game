@@ -362,6 +362,8 @@ Les jumeaux Reinhold et Reinhardt sont au service de « La direction », et mêm
 Leurs accents sont ceux des quartiers défavorisés du Reikland, mais il est difficile de savoir s'ils viennent d'Altdorf, d'Ubersreik, de Tahme ou d'ailleurs.
 
 <span id="page-78-0" data-folio="79"></span>
+#### REINHOLD ET REINHARDT - COUPE-JARRETS HUMAIN (BRONZE 3)
+
 | M | CC | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |  |  |
 |---|----|----|----|----|----|----|-----|-----|----|-----|----|--|--|
 | 4 | 50 | 30 | 50 | 50 | 30 | 20 | 25  | 25  | 40 | 25  | 19 |  |  |

@@ -23,6 +23,7 @@
   "etats": [],
   "ambitions": [],
   "documents": [],
+  "origines": [],
   "clotures": []
  },
  "scenes": [
@@ -82485,6 +82486,9 @@
       "kind": {
        "id": "temple"
       },
+      "dieu": {
+       "id": "sigmar"
+      },
       "label": "La Chapelle de Saint Arnold"
      },
      {
@@ -82529,12 +82533,18 @@
       "kind": {
        "id": "temple"
       },
+      "dieu": {
+       "id": "ulric"
+      },
       "label": "La Chapelle d’Ulric"
      },
      {
       "id": "temple-nord-de-sigmar",
       "kind": {
        "id": "temple"
+      },
+      "dieu": {
+       "id": "sigmar"
       },
       "label": "Le Temple Nord de Sigmar"
      },
@@ -82874,6 +82884,9 @@
       "kind": {
        "id": "temple"
       },
+      "dieu": {
+       "id": "katya"
+      },
       "label": "La Maison Kat"
      },
      {
@@ -83107,6 +83120,9 @@
       "kind": {
        "id": "temple"
       },
+      "dieu": {
+       "id": "grimnir"
+      },
       "label": "Le Khazalgirt"
      },
      {
@@ -83184,6 +83200,9 @@
       "kind": {
        "id": "temple"
       },
+      "dieu": {
+       "id": "sigmar"
+      },
       "label": "Le Grand Temple de Sigmar"
      },
      {
@@ -83191,12 +83210,18 @@
       "kind": {
        "id": "temple"
       },
+      "dieu": {
+       "id": "shallya"
+      },
       "label": "Le Temple de Shallya"
      },
      {
       "id": "temple-de-verena",
       "kind": {
        "id": "temple"
+      },
+      "dieu": {
+       "id": "verena"
       },
       "label": "Le Temple de Verena"
      },
@@ -83810,6 +83835,9 @@
       "kind": {
        "id": "temple"
       },
+      "dieu": {
+       "id": "morr"
+      },
       "label": "Le Champ de Morr"
      }
     ],
@@ -84199,6 +84227,9 @@
       "kind": {
        "id": "temple"
       },
+      "dieu": {
+       "id": "sigmar"
+      },
       "label": "La chapelle"
      },
      {
@@ -84469,6 +84500,33 @@
       "id": "maison-jungfreud"
      }
     },
+    "compagnies": [
+     {
+      "label": "Les Maraudeurs de Trott",
+      "profil": "maraudeurs",
+      "faction": {
+       "id": "maison-jungfreud"
+      },
+      "franche": 52,
+      "hommes": [
+       {
+        "id": "soldat-mercenaire-aguerri",
+        "nombre": 80
+       }
+      ]
+     },
+     {
+      "label": "La Compagnie Nuvala",
+      "profil": "compagnie-nuvala",
+      "franche": 0,
+      "hommes": [
+       {
+        "id": "soldat-mercenaire-aguerri",
+        "nombre": 40
+       }
+      ]
+     }
+    ],
     "region": {
      "id": "duche-de-roche-noire"
     },
@@ -84591,6 +84649,9 @@
       "id": "temple",
       "kind": {
        "id": "temple"
+      },
+      "dieu": {
+       "id": "sigmar"
       },
       "label": "La chapelle"
      },
@@ -84792,6 +84853,9 @@
       "kind": {
        "id": "temple"
       },
+      "dieu": {
+       "id": "sigmar"
+      },
       "label": "La chapelle"
      },
      {
@@ -84919,6 +84983,9 @@
       "id": "temple",
       "kind": {
        "id": "temple"
+      },
+      "dieu": {
+       "id": "sigmar"
       },
       "label": "La chapelle"
      }
@@ -85446,6 +85513,9 @@
       "kind": {
        "id": "temple"
       },
+      "dieu": {
+       "id": "sigmar"
+      },
       "label": "La chapelle"
      },
      {
@@ -85611,6 +85681,9 @@
       "kind": {
        "id": "temple"
       },
+      "dieu": {
+       "id": "ulric"
+      },
       "label": "La chapelle"
      }
     ],
@@ -85730,6 +85803,9 @@
       "id": "temple",
       "kind": {
        "id": "temple"
+      },
+      "dieu": {
+       "id": "sigmar"
       },
       "label": "La chapelle"
      },
@@ -85879,6 +85955,9 @@
       "id": "temple",
       "kind": {
        "id": "temple"
+      },
+      "dieu": {
+       "id": "sigmar"
       },
       "label": "La chapelle"
      }
@@ -86048,6 +86127,9 @@
       "id": "temple",
       "kind": {
        "id": "temple"
+      },
+      "dieu": {
+       "id": "ulric"
       },
       "label": "La chapelle"
      }
@@ -86291,6 +86373,9 @@
       "id": "temple",
       "kind": {
        "id": "temple"
+      },
+      "dieu": {
+       "id": "ulric"
       },
       "label": "La chapelle"
      }

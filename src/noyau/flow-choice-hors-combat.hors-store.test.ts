@@ -132,8 +132,30 @@ describe('choix dû : une branche se paie, sans renoncer (VDM 02 l.612, l.505)',
     const banc = ouvrir({ fortune: 1, resolve: 1, fate: 1 }, false);
     const h = banc.getState().party[0];
     const cat = banc.getState().catalogue;
-    expect(refusDeLaBranche(du('caster'), h, cat)).toBeNull();
-    expect(refusDeLaBranche(du('caster'), { ...h, fortune: 0, resolve: 0, fate: 0 }, cat)).toMatchObject({ motif: 'reserveInsuffisante', reserve: 'fortune', n: 1, stock: 0 });
+    expect(refusDeLaBranche(du('caster'), h, [], cat)).toBeNull();
+    expect(refusDeLaBranche(du('caster'), { ...h, fortune: 0, resolve: 0, fate: 0 }, [], cat)).toMatchObject({ motif: 'reserveInsuffisante', reserve: 'fortune', n: 1, stock: 0 });
+  });
+});
+
+describe('le choix de scène que personne ne tranche', () => {
+  const blesser = (amount: number): Flow => ({ kind: 'effet', effet: { type: 'ops', on: 'heros', ops: [{ op: 'wounds', amount, ignoreTB: true, ignoreAP: true }] } });
+  const perdre: Flow = { kind: 'effet', effet: { type: 'ops', on: 'heros', ops: [{ op: 'objetPerdu', tirage: 'plusPrecieux' }] } };
+  /** L'option que prend d'office un héros à cinq Blessures, `avecUnBien` de prix ou sans, devant `oui` ou `non`. */
+  const prise = (oui: Flow, non: Flow, avecUnBien = true) => {
+    const [h] = groupeDeScenario(idsDeTest, 'soldat');
+    const banc = ouvrirLeBanc({ graine: 7, etat: { party: [{ ...h, wounds: { ...h.wounds, current: 5 }, ...(avecUnBien ? {} : { items: [], weapons: [] }) }] } });
+    runFlow(banc.getState, banc.setState, { kind: 'choix', invite: 'Choisir', options: [{ id: 'oui', label: 'Oui', flow: oui }, { id: 'non', label: 'Non', flow: non }] }, 'Fixture', { heroId: h.id });
+    const c = banc.getState().pendingCascade!;
+    return c.participants[c.cursor].defaultChoice;
+  };
+
+  it.each<[string, Flow, Flow, boolean, 'oui' | 'non']>([
+    ['encaisse ce qui le laisse debout', blesser(4), perdre, true, 'oui'],
+    ['laisse son bien plutôt que ses dernières Blessures', blesser(5), perdre, true, 'non'],
+    ['encaisse, faute d’un bien à laisser', blesser(5), perdre, false, 'oui'],
+    ['encaisse quand l’autre voie l’abat aussi', blesser(5), blesser(6), true, 'oui'],
+  ])('%s', (_, oui, non, avecUnBien, attendue) => {
+    expect(prise(oui, non, avecUnBien)).toBe(attendue);
   });
 });
 

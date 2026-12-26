@@ -16,13 +16,14 @@ import { refusDOuvrirLaCarte } from './travelFlow';
 import { aretesUtilisables, casesADenivele, GESTES_DEPLACANTS, type ContexteAretes } from './aretes';
 import { aretesOffertes, gesteDArete, gesteDeDenivele, gesteDeLArete, gestesDeplacantsOuverts } from './gesteDArete';
 import { cheminMarchable, gesteDeLaPorte, marcheOuverte, moyensDeLaPorte, porteActionnable, portesDuMobile, refusDeLaPorte } from './marcheDuGroupe';
-import { offresDExploration } from './interactionsDExploration';
+import { offresDesHeros, offresDExploration } from './interactionsDExploration';
+import { garanti } from '../lib/garanti';
 import { estDebout, meneurDuMonde } from './monde/combatants';
 import { cheminsDuGroupe, exploreMovePlan, optionsDeCheminDuGroupe } from './monde/exploreNav';
 import { memeCase } from './monde/seating';
 import { atterrissagesDeSaut, type CheminsDepuis, type Pt } from './monde/path';
-import { cleDuDeclencheur } from './monde/scene';
 import { computeStateVisible } from './visionState';
+import { entiteConnue } from './visionDuGroupe';
 import { flowEffects } from '../engine/flowCore';
 import { t } from '../i18n';
 import { nomDe } from '../engine/nom';
@@ -34,6 +35,7 @@ import { MOYENS_D_OUVERTURE } from './monde/moyensDOuverture';
 import type { Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { catalogueDu } from '../engine/catalogueDu';
+import { marqueDuDeclencheur } from './monde/decouvertePorteSecrete';
 import { avecLeMontant } from '../engine/money';
 
 /** Un geste d'exploration : son libellé joueur, la suite de gestes du noyau qui le joue, et la raison qui le refuse. */
@@ -48,7 +50,7 @@ export interface GesteDExploration {
 /** La marche du groupe jusqu'à `vers` (`cliquerLaCase`) par ses `chemins` et son nombre de pas, `null` la marche
  *  fermée (`marcheOuverte`) ou sans chemin à pied qui y finisse. */
 function marcheVers(s: Jeu & Partial<CatalogueDeLaPartie>, chemins: CheminsDepuis, vers: Pt): { gestes: GesteDuNoyau[]; pas: number } | null {
-  const plan = marcheOuverte(s) && s.scene ? exploreMovePlan(s.scene, vers, chemins, catalogueDu(s)) : null;
+  const plan = marcheOuverte(s) && s.scene ? exploreMovePlan(s.scene, vers, chemins, (e) => entiteConnue(s, e), catalogueDu(s)) : null;
   const fin = plan?.path[plan.path.length - 1];
   return plan && fin && plan.path.length > 1 && memeCase(fin, vers) && cheminMarchable(s.scene!, plan.path, catalogueDu(s)) ? { gestes: [{ verbe: 'cliquerLaCase', args: [vers] }], pas: plan.path.length - 1 } : null;
 }
@@ -93,12 +95,15 @@ export function gestesDuMobileDuTour(s: Jeu & Partial<CatalogueDeLaPartie>): Ges
 
 const estTransition = (e: Effect): e is Extract<Effect, { type: 'transition' }> => e.type === 'transition';
 
-/** Les gestes d'exploration qui ne lisent pas la scène (#5292) : la carte du monde, l'écran du lieu et la désignation
- *  du meneur. */
+/** Les gestes d'exploration qui ne lisent pas la scène (#5292) : la carte du monde, l'écran du lieu, ce que chaque héros
+ *  peut entreprendre (`offresDesHeros`) et la désignation du meneur. */
 function gestesSansScene(s: Jeu): GesteDExploration[] {
   const out: GesteDExploration[] = [];
   if (!refusDOuvrirLaCarte(s)) out.push({ libelle: t('exploration.carte'), gestes: [{ verbe: 'ouvrirLaCarte', args: [] }] });
   if (positionDuGroupe(s) && !s.travelPlan) out.push({ libelle: t('exploration.lieu'), gestes: [{ verbe: 'ouvrirLeLieu', args: [] }] });
+  for (const o of offresDesHeros(s)) {
+    out.push({ libelle: t('exploration.offre', { porteur: nomDe(garanti(s.party.find((h) => h.id === o.heroId), o.heroId, 'preneur de l’offre')), action: o.libelle }), gestes: [{ verbe: 'jouerAction', args: [o.heroId, o.actionId] }], ...(o.refus ? { refus: o.refus } : {}) });
+  }
   const meneur = meneurDuMonde(s);
   for (const h of marcheOuverte(s) ? s.party : []) {
     if (h === meneur || !estDebout(h)) continue;
@@ -132,7 +137,7 @@ export function gestesDExploration(s: Jeu & Partial<CatalogueDeLaPartie>): Geste
     out.push({ libelle: t('exploration.saut', { x: a.x, y: a.y }), gestes: [{ verbe: 'cliquerLaCase', args: [a] }] });
   }
   for (const trig of scene.triggers) {
-    if (s.flags[cleDuDeclencheur(trig.id)]) continue;
+    if (s.flags[marqueDuDeclencheur(trig.id)]) continue;
     const sortie = flowEffects(trig.flow).find(estTransition);
     if (!sortie) continue;
     const marche = marcheVers(s, chemins, { x: trig.rect.x, y: trig.rect.y, z: trig.rect.z ?? 0 });

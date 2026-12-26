@@ -13,6 +13,7 @@ import type { VisuelDeLumiere } from '../data/schemas/grammaire/marque';
 import { sonDEffet, type SonDEffet } from '../data/schemas/sons/registre';
 import { parseHex } from '../lib/couleurHex';
 import type { Regard } from './monde/aretes';
+import type { FeuDuBati, PointDeBati } from './monde/bati/atelier';
 import { fxDuLieu, voilesDuLieu } from './monde/meteo';
 import { meteoDuLieu } from './meteoDuLieu';
 import { isIndoor, tileAt, type Scene } from './monde/scene';
@@ -83,12 +84,13 @@ export function sourceDuTon(ton: LightToneDef, foyer: Pick<SourceDeLumiere, 'cle
   };
 }
 
+const tonDeLumiere = (ton: string, cat: Catalogue) => catalogEntry((id) => entreeDe('lightTones', id, cat), ton, 'lightTones', TON_HORS_CATALOGUE);
+
 /** La source de lumière de `scene` qu'émet `s` (`sceneLightSources`), au ton qu'elle nomme (`lightTones.json`, la flamme
  *  à défaut), son foyer à sa hauteur au-dessus de sa case. */
 function sourceDeLaScene(scene: Scene, s: LightSource, cat: Catalogue = catalogueDuProcessus()): SourceDeLumiere {
-  const ton = catalogEntry((id) => entreeDe('lightTones', id, cat), s.tone ?? TON_PAR_DEFAUT, 'lightTones', TON_HORS_CATALOGUE);
   const z = s.z ?? 0;
-  return sourceDuTon(ton, {
+  return sourceDuTon(tonDeLumiere(s.tone ?? TON_PAR_DEFAUT, cat), {
     cle: `${s.carried ? 'portee' : 'posee'}/${s.srcId ?? ''}`,
     x: s.pos.x + (s.foyer?.x ?? 0),
     y: s.pos.y + (s.foyer?.y ?? 0),
@@ -100,6 +102,14 @@ function sourceDeLaScene(scene: Scene, s: LightSource, cat: Catalogue = catalogu
 /** Les sources de lumière posées de `scene` (`mapLights` : ses décors qui éclairent), sans la vision du groupe. */
 export const sourcesPoseesDeLaScene = (scene: Scene, cat: Catalogue = catalogueDuProcessus()): SourceDeLumiere[] =>
   mapLights(scene, cat).map((s) => sourceDeLaScene(scene, s, cat));
+
+/** La portée (m) d'un feu du bâti, celle du décor de même feu : `lampadaire`, `brasero`. */
+const PORTEE_DU_FEU_M: Readonly<Record<FeuDuBati['ton'], number>> = { lanterne: 20, flamme: 8 };
+
+/** La source du feu `feu` du bâti, une case faisant `mpc` mètres. */
+export function sourceDuBati({ ton, foyer: [x, y, z] }: { ton: FeuDuBati['ton']; foyer: Readonly<PointDeBati> }, mpc: number, cat: Catalogue = catalogueDuProcessus()): SourceDeLumiere {
+  return sourceDuTon(tonDeLumiere(ton, cat), { cle: `bati/${x}/${y}/${z}`, x: x / mpc, y: z / mpc, z: 0, hM: y }, PORTEE_DU_FEU_M[ton] / mpc);
+}
 
 /** Le sol du hors-carte : la matière du terrain qu'il prolonge (`terrain--<id>`) et sa couleur de base. */
 interface SolDuHorsCarte {
@@ -182,7 +192,7 @@ export function horsCarteVuDeHaut(cat: Catalogue = catalogueDuProcessus()): { fo
 }
 
 /** La lumière de la scène de `etat` à son heure, sous le regard `regard`, telle que le groupe la voit. */
-export function lumiereDeLaScene(etat: Pick<Jeu, 'battle' | 'travelPlan'> & EntreesDeLaConnaissance & { scene: Scene }, regard: Regard, cat: Catalogue = catalogueDuProcessus()): LumiereDeLaScene {
+export function lumiereDeLaScene(etat: Pick<Jeu, 'battle' | 'travelPlan' | 'meteosDuCiel' | 'compagnieDuGroupe'> & EntreesDeLaConnaissance & { scene: Scene }, regard: Regard, cat: Catalogue = catalogueDuProcessus()): LumiereDeLaScene {
   const { scene, gameTime } = etat;
   const vue = { ...etat, catalogue: cat };
   const interieur = isIndoor(scene);

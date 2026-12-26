@@ -1,0 +1,46 @@
+{
+  "schema": 3,
+  "categorie": "decor",
+  "cle": {
+    "prop": "buffet-a-la-carafe"
+  },
+  "liaison": {
+    "mode": "rigide"
+  },
+  "surfaces": [
+    {
+      "nom": "bois",
+      "palette": "bois",
+      "matiere": "prop--bois-chene"
+    },
+    {
+      "nom": "brule",
+      "palette": "corne",
+      "matiere": "prop--ombre"
+    },
+    {
+      "nom": "laiton",
+      "palette": "metal2",
+      "matiere": "prop--bronze-patine"
+    },
+    {
+      "nom": "verre",
+      "palette": "vitre",
+      "matiere": "prop--verre"
+    },
+    {
+      "nom": "ambre",
+      "palette": "vitre",
+      "matiere": "prop--verre-bouteille-ambre"
+    },
+    {
+      "nom": "faience",
+      "palette": "vet2",
+      "matiere": "prop--os"
+    }
+  ],
+  "glb": {
+    "sha256": "76f6f2673325af5a9cf42957178f0ce0a37f29d80928063a136960ae9a170199",
+    "octets": 79644
+  }
+}

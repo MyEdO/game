@@ -35,6 +35,7 @@ import { applyOps } from '../engine/ops';
 import { spellIsOffensive } from '../engine/polariteDesOps';
 import { drFixe } from '../engine/tests.testkit';
 import type { Combatant, ItemInstance } from '../engine/types';
+import { PASSE } from './laissezPasser.testkit';
 
 const surLaCible = (...ops: object[]) => ({ kind: 'effet', effet: { type: 'ops', on: 'target', ops } }) as SpellData['effects'];
 const auContact = (nom: string, champs: object) => sortDeTest(nom, { range: { kind: 'touch' }, target: { kind: 'count', n: 1 }, ...champs } as Partial<SpellData>);
@@ -74,7 +75,7 @@ const lu = (banc: Banc, id: string): Combatant => {
 const item = (banc: Banc, id: string, uid: string): ItemInstance | undefined => lu(banc, id).items?.find((i) => i.uid === uid);
 const sort = (banc: Banc, s: { id: string }): SpellData => banc.getState().catalogue['spells.json']!.find((x) => x.id === s.id) as SpellData;
 const lancer = (banc: Banc, cible: string, s: { id: string }, dr = 0): void => {
-  applyCast(banc.getState, banc.setState, lu(banc, 'mage'), [lu(banc, cible)], sort(banc, s), jet({ sl: drFixe(dr) }), false, undefined, {});
+  applyCast(banc.getState, banc.setState, PASSE, lu(banc, 'mage'), [lu(banc, cible)], sort(banc, s), jet({ sl: drFixe(dr) }), false, undefined, {});
   draineCascade(banc.getState);
 };
 /** `spell` validé par la porte de l'incantation : rend les options de l'étape de l'objet, dans leur ordre. */

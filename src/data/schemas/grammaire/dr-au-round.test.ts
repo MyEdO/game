@@ -60,6 +60,12 @@ describe.each(PORTEURS)('sous « %s » d’un Sort', (_nom, on, porter) => {
   });
 });
 
+it('ce qu’une zone joue sur qui la voit lit le DR de l’Incantation et de l’option, jamais celui d’aucun Test (VDM 08 l.374)', () => {
+  const vue = (perSL: object) => juger('caster', { op: 'zone', shape: 'disc', quiLaVoit: feuille(blesse(1, perSL)) });
+  for (const perSL of [INCANTATION, OPTION]) expect(vue(perSL)).toBeNull();
+  expect(vue(PAR_DR)).toContain('écrire « de: incantation »');
+});
+
 it('admet un État récurrent dont les pions se comptent à la pose', () => {
   expect(validateDataset('spells.json', document('target', { op: 'condition', id: { id: 'aveugle' }, perRound: true, valuePerSL: PAR_DR }), catalogueDuProcessus())).toBeNull();
 });
@@ -71,8 +77,8 @@ describe('à l’expiration et à la traversée d’un Sort', () => {
   it.each([
     ['atExpiry, hors d’un Test', 'target', (perSL: object) => aLExpiration(feuille(blesse(1, perSL))), [PAR_DR, INCANTATION, OPTION], []],
     ['atExpiry, sous un Test', 'target', (perSL: object) => aLExpiration(sousUnTest(blesse(1, perSL))), [INCANTATION, OPTION], [PAR_DR]],
-    ['onCross', 'caster', (perSL: object) => traversee(feuille(blesse(1, perSL))), [PAR_DR, OPTION], [INCANTATION]],
-    ['onCross, sous un Test', 'caster', (perSL: object) => traversee(sousUnTest(blesse(1, perSL))), [OPTION], [PAR_DR, INCANTATION]],
+    ['onCross', 'caster', (perSL: object) => traversee(feuille(blesse(1, perSL))), [PAR_DR], [INCANTATION, OPTION]],
+    ['onCross, sous un Test', 'caster', (perSL: object) => traversee(sousUnTest(blesse(1, perSL))), [], [PAR_DR, INCANTATION, OPTION]],
   ] as const)('%s ne lit que le DR d’un Test', (_cas, on, porter, refuses, admis) => {
     for (const perSL of refuses) expect(juger(on, porter(perSL))).toContain('aucun Test ne donne ce DR ici');
     for (const perSL of admis) expect(juger(on, porter(perSL))).toBeNull();

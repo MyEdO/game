@@ -66,7 +66,7 @@ function entreesDe(source: SourceDOptions, cible: Combatant | undefined, cat: Ca
       return poolDeSpecs(talent, cat).map((id) => ({ id, label: specLabel('talents', talent.id, id, cat) }));
     }
     case 'objetsPerdus': case 'personnesConnues': return duMonde(source);
-    case 'vents': return collectionDuCatalogue('domains', cat).filter((d) => d.wind && d.arcane);
+    case 'vents': return collectionDuCatalogue('domains', cat).filter((d) => d.windModifiers);
   }
 }
 

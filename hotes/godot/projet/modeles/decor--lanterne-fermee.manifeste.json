@@ -1,0 +1,46 @@
+{
+  "schema": 3,
+  "categorie": "decor",
+  "cle": {
+    "prop": "lanterne-fermee"
+  },
+  "liaison": {
+    "mode": "rigide"
+  },
+  "surfaces": [
+    {
+      "nom": "bois",
+      "palette": "bois",
+      "matiere": "prop--bois-chene"
+    },
+    {
+      "nom": "fer",
+      "palette": "metal",
+      "matiere": "prop--fer-noirci"
+    },
+    {
+      "nom": "verre",
+      "palette": "vitre",
+      "matiere": "prop--verre"
+    },
+    {
+      "nom": "cire",
+      "palette": "vet2",
+      "matiere": "prop--cire"
+    },
+    {
+      "nom": "flamme",
+      "palette": "accent",
+      "matiere": "prop--braises"
+    },
+    {
+      "nom": "eau",
+      "palette": "vitre",
+      "matiere": "prop--eau-dormante"
+    }
+  ],
+  "glb": {
+    "sha256": "f85617293963fca85fca7230a294a0c8e598991e154af9a7908e659bb0468c77",
+    "octets": 43048
+  }
+}

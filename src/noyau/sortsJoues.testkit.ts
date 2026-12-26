@@ -1,4 +1,5 @@
 /** Le banc des Sorts du catalogue JOUÉS, au cœur 4e ou 5e : un lanceur `mage`, son lancer réussi au DR voulu, ses étapes, les Tours et les Rounds. #6255 */
+import { PASSE } from './laissezPasser.testkit';
 import { catalogueDuBanc, catalogueDuJeu5e, JEU_DE_TEST_5E, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
 import { draineCascade } from './cascade.testkit';
 import { advanceTurn, applyCast, effectiveSpellOf, etatDeTourNeuf } from './combatFlow';
@@ -38,7 +39,7 @@ export interface Lancer extends Des { sur?: string[]; centre?: { x: number; y: n
 export function lancer(b: Banc, id: string, { sur = ['mage'], centre, rayon = 2, dr = 0, auteur = 'mage', objet, option = 0, ...des }: Lancer = {}): void {
   const qui = lu(b, auteur);
   const spell = effectiveSpellOf({ spellId: id, effetAuChoix: des.choix } as Parameters<typeof effectiveSpellOf>[0], qui, cat(b))!;
-  applyCast(b.getState, b.setState, qui, sur.map((x) => lu(b, x)), spell, jet(dr), false, undefined, { drDOption: option, ...(objet ? { objetsVises: { [sur[0]]: objet } } : {}), ...(centre ? { pose: { centre, cases: discTiles(centre, rayon), forme: { kind: 'disque', rayon } } } : {}) });
+  applyCast(b.getState, b.setState, PASSE, qui, sur.map((x) => lu(b, x)), spell, jet(dr), false, undefined, { drDOption: option, ...(objet ? { objetsVises: { [sur[0]]: objet } } : {}), ...(centre ? { pose: { centre, cases: discTiles(centre, rayon), forme: { kind: 'disque', rayon } } } : {}) });
   jouer(b, des);
 }
 /** Le Round finit et le suivant s'ouvre. */

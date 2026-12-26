@@ -19,8 +19,11 @@ import { ouvertParSaRegle, type Catalogue } from '../data/schemas/catalogue/cata
 import { estMagieDuChaos } from './combatFeatures/dispatch';
 import { isPrayerFamily } from './combatFeatures/types';
 import { auDomaineDuLancement } from './grimoire';
+import { conditionLockCtx } from './actorView';
+import { evalCondition } from './flowCore';
 import { findSaturationLevelById, findArcanePhenomenonById, findArcaneTableById } from '../data/schemas/catalogue/arcanePhenomena';
 import type { CastingNumberMod } from './castingNumber';
+import type { PorteurDeChiffres } from './contrecoup';
 import type {
   ArcanePhenomenon,
   ArcaneTableRow,
@@ -34,15 +37,50 @@ import { t } from '../i18n';
 
 export type { PhenomenonTest };
 
-/** Forme MINIMALE d'un sort pour la résolution : son id et son Domaine (`auDomaineDuLancement`), sa famille. */
-type SpellDomainRef = { id?: string; domainId?: { id: string }; family?: string };
+/** Forme MINIMALE d'un sort pour la résolution : son id et son Domaine (`auDomaineDuLancement`), ses Vents quand il en réunit plusieurs, sa famille, et
+ *  les Vents dont le Test est celui de la Focalisation. */
+type SpellDomainRef = { id?: string; domainId?: { id: string }; vents?: readonly string[]; family?: string; focalisation?: readonly string[] };
 
 /** État magique du LIEU courant, tel que la scène l'écrit et que l'appelant le fournit. Vide = aucun phénomène connu. */
-export type MagicEnvironment = z.input<typeof etatMagiqueSchema>;
+export type MagicEnvironment = z.input<typeof etatMagiqueSchema> & {
+  /** Les phénomènes qu'une op `phenomene` a posés, qui jouent sans la règle optionnelle de leur entrée. HEPG 42 l.51-53 */
+  poses?: readonly ArcaneOccurrence[];
+  /** Ceux dont le bonus d'Incantation et de Focalisation est neutralisé. HEPG 42 l.81 */
+  neutralises?: readonly string[];
+};
 
 /** Une OCCURRENCE de phénomène dans le lieu courant : l'id du phénomène au registre + les paramètres
  *  que le RAW laisse au site (Vents réfractés, DR choisi dans la fourchette imprimée). */
-type ArcaneOccurrence = NonNullable<MagicEnvironment['phenomena']>[number];
+type ArcaneOccurrence = NonNullable<z.input<typeof etatMagiqueSchema>['phenomena']>[number];
+
+/** Les phénomènes présents que leur règle ouvre, ou qu'une op a posés, chacun avec son occurrence. */
+function phenomenesOuverts(env: MagicEnvironment, cat: Catalogue): { phenomene: ArcanePhenomenon; occ: ArcaneOccurrence }[] {
+  const presents = [...(env.phenomena ?? []).map((occ) => ({ occ, pose: false })), ...(env.poses ?? []).map((occ) => ({ occ, pose: true }))];
+  return presents.flatMap(({ occ, pose }) => {
+    const phenomene = findArcanePhenomenonById(occ.id, cat);
+    return phenomene && (pose || ouvertParSaRegle(phenomene, cat)) ? [{ phenomene, occ }] : [];
+  });
+}
+
+/** Le Vent dont le lieu exige le Sort `spell` et qui n'est pas le sien (`seulsSesVents`), sinon `null` ; une Prière n'en
+ *  dépend pas. TOS 27 l.44 */
+export function ventExige(spell: SpellDomainRef, env: MagicEnvironment, caster: Combatant, cat: Catalogue): string | null {
+  if (isPrayerFamily(spell.family)) return null;
+  const domaine = auDomaineDuLancement(caster, spell, cat).domainId?.id;
+  return phenomenesOuverts(env, cat).flatMap(({ phenomene, occ }) =>
+    phenomene.seulsSesVents && occ.winds?.length && !occ.winds.some((v) => v === domaine) ? [occ.winds[0]] : [])[0] ?? null;
+}
+
+/** Le Sort `spell` au Domaine dont le prisme du lieu lui donne les conditions, le sien sans prisme. VDM 03 l.777-789 */
+export function sousLePrisme<S extends SpellDomainRef>(spell: S, { refraction: r }: MagicEnvironment): S {
+  if (!r) return spell;
+  const recu = (id: string): string => (id === r.vers.id ? r.de.id : r.echange && id === r.de.id ? r.vers.id : id);
+  return { ...spell, ...(spell.domainId && { domainId: { id: recu(spell.domainId.id) } }), ...(spell.vents && { vents: spell.vents.map(recu) }) };
+}
+
+/** Les Vents dominants du lieu, son prisme compris. VDM 03 l.777-789 */
+export const ventsDominants = ({ dominantWinds, refraction: r }: MagicEnvironment): readonly string[] | undefined =>
+  dominantWinds?.flatMap((v) => (r && v === r.de.id ? (r.echange ? [r.vers.id] : [v, r.vers.id]) : r?.echange && v === r.vers.id ? [r.de.id] : [v]));
 
 /** Le modificateur porte-t-il sur CE Sort ? Plusieurs clés de `scope` = OU (le RAW énumère
  *  « la Sorcellerie, la Magie noire ou le Chaos »). `scope` absent = tous les Domaines. */
@@ -58,6 +96,7 @@ function scopeMatches(
   const dominant = env.dominantWinds ?? [];
   if (scope.domains && domain != null && scope.domains.some((d) => d === domain)) return true;
   if (scope.domainsExcept && domain != null && !scope.domainsExcept.some((d) => d === domain)) return true;
+  if (scope.focalisation?.some((d) => spell.focalisation?.includes(d))) return true;
   if (scope.chaosMagic && estMagieDuChaos(spell, caster, cat)) return true;
   if (scope.dominantWinds && domain != null && dominant.includes(domain)) return true;
   if (scope.nonDominantWinds && domain != null && !dominant.includes(domain)) return true;
@@ -90,13 +129,14 @@ export function modDR(mod: PhenomenonTestMod, chosen?: number): number {
 function modsOf(env: MagicEnvironment, cat: Catalogue): { porteur: SaturationLevel | ArcanePhenomenon; label: string; occ?: ArcaneOccurrence }[] {
   const out: ReturnType<typeof modsOf> = [];
   const palier = findSaturationLevelById(env.saturationLevelId, cat);
-  if (palier) out.push({ porteur: palier, label: t('incantation.dr.saturation', { palier: palier.label }) });
-  for (const occ of env.phenomena ?? []) {
-    const phenomene = findArcanePhenomenonById(occ.id, cat);
-    if (phenomene) out.push({ porteur: phenomene, label: phenomene.label, occ });
-  }
-  return out.filter(({ porteur }) => ouvertParSaRegle(porteur, cat));
+  if (palier && ouvertParSaRegle(palier, cat)) out.push({ porteur: palier, label: t('incantation.dr.saturation', { palier: palier.label }) });
+  for (const { phenomene, occ } of phenomenesOuverts(env, cat)) out.push({ porteur: phenomene, label: phenomene.label, occ });
+  return out;
 }
+
+/** `caster` a-t-il l'accès que demande `porteur` (`acces`) ? Oui quand il n'en demande aucun. HEPG 44 l.195 */
+const ouvertAu = (porteur: SaturationLevel | ArcanePhenomenon, caster: Combatant | undefined, cat: Catalogue): boolean =>
+  !('acces' in porteur) || !porteur.acces || (caster !== undefined && evalCondition(porteur.acces, conditionLockCtx(caster, cat), cat));
 
 /**
  * Lignes de DR que l'état magique du lieu apporte au Test `test` de `spell`, au Domaine où `caster` le lance : une par
@@ -114,10 +154,11 @@ export function lignesDuLieu(
 ): LigneDeDR[] {
   if (isPrayerFamily(spell.family)) return [];
   const lance = caster ? auDomaineDuLancement(caster, spell, cat) : spell;
-  return modsOf(env, cat).flatMap(({ porteur, label, occ }) => {
+  return modsOf(env, cat).filter(({ porteur }) => ouvertAu(porteur, caster, cat)).flatMap(({ porteur, label, occ }) => {
     const mods = (porteur.testMods ?? []).filter((mod) =>
       mod.tests.includes(test)
       && (mod.surReussite === true) === (part === 'reussite')
+      && !(occ && env.neutralises?.includes(occ.id) && modDR(mod, occ.dr) > 0 && test !== 'dissipation')
       && scopeMatches(mod.scope, lance, env, caster, cat)
       && windRestrictionHolds(mod, lance, occ?.winds));
     if (!mods.length) return [];
@@ -131,19 +172,18 @@ export function lignesDuLieu(
  * phénomènes présents que leur règle ouvre. Le calcul lui-même vit dans `effectiveCastingNumber`.
  */
 export function environmentNIMods(env: MagicEnvironment, cat: Catalogue = catalogueDuProcessus()): CastingNumberMod[] {
-  return (env.phenomena ?? []).flatMap((occ) => {
-    const phenomene = findArcanePhenomenonById(occ.id, cat);
-    return phenomene && ouvertParSaRegle(phenomene, cat) ? phenomene.niMods ?? [] : [];
-  });
+  return phenomenesOuverts(env, cat).flatMap(({ phenomene }) => phenomene.niMods ?? []);
+}
+
+/** Les chiffres du dé que portent les phénomènes du lieu que leur règle ouvre. EDOC 13 l.258 */
+export function chiffresDuLieu(env: MagicEnvironment, cat: Catalogue = catalogueDuProcessus()): PorteurDeChiffres[] {
+  return phenomenesOuverts(env, cat).flatMap(({ phenomene }) => phenomene.chiffres ? [{ chiffres: phenomene.chiffres, source: { kind: 'phenomene', id: phenomene.id } }] : []);
 }
 
 /** L'Incantation Critique est-elle ÉLARGIE aux réussites finissant par 0 (Jonction saturée,
  *  `VDM 14` folio 198) par l'un des phénomènes présents que sa règle ouvre ? */
 export function environmentWidensCrit(env: MagicEnvironment, cat: Catalogue = catalogueDuProcessus()): boolean {
-  return (env.phenomena ?? []).some((occ) => {
-    const phenomene = findArcanePhenomenonById(occ.id, cat);
-    return phenomene?.critOnTens === true && ouvertParSaRegle(phenomene, cat);
-  });
+  return phenomenesOuverts(env, cat).some(({ phenomene }) => phenomene.critOnTens === true);
 }
 
 /** Tirage sur une table du chapitre (`findTableEntry` — jamais un lookup recodé). */

@@ -27,6 +27,7 @@ import type { Condition, FlowTest } from '../engine/flowCore';
 import type { Combatant } from '../engine/types';
 import type { SpellData } from '../data';
 import { poserLesSorts, sortDeTest } from './sortDeTest.testkit';
+import { PASSE } from './laissezPasser.testkit';
 
 const AGILITE = { characteristic: 'agilite', difficulty: 'intermediaire' } as const satisfies FlowTest;
 const MORT_VIVANT = { kind: 'has', who: 'target', what: 'trait', ref: { id: 'mort-vivant' } } as const satisfies Condition;
@@ -92,7 +93,7 @@ describe('la durée d’une zone', () => {
     const banc = combat([], pion('e', 'ennemi', 9));
     const res = { cast: true, roll: 42, target: 80, sl: drFixe(0), isCritical: false, isFumble: false, niRequired: 0 } as CastResult;
     const spell = banc.getState().catalogue['spells.json']!.find((x) => x.id === SORTS[id].id) as SpellData;
-    applyCast(banc.getState, banc.setState, qui(banc, 'mage'), [qui(banc, 'mage')], spell, res, false, undefined, {});
+    applyCast(banc.getState, banc.setState, PASSE, qui(banc, 'mage'), [qui(banc, 'mage')], spell, res, false, undefined, {});
     draineCascade(banc.getState, 20);
     return banc;
   };

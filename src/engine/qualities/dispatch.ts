@@ -321,7 +321,7 @@ export function lignesDAttaqueDeLObjet(w: ObjetALignes, coup: CoupPorte, cat: Ca
 
 /** Une qualité de l'arme déclenche-t-elle un Critique pour ce jet ? (Empaleuse `critOnRoll` multiple de 10). */
 export function qualityCritTriggered(w: QualityCarrier | undefined, roll: number, cat: Catalogue = catalogueDuProcessus()): boolean {
-  for (const op of weaponPassiveOps(w, cat)) if (op.op === 'critOnRoll' && roll % op.mod === op.equals) return true;
+  for (const op of weaponPassiveOps(w, cat)) if (op.op === 'critOnRoll' && !op.subi && roll % op.mod === op.equals) return true;
   return false;
 }
 
@@ -427,7 +427,7 @@ export function crewedTeamIndice(w: QualityCarrier | undefined, cat: Catalogue =
   return resolveQualities(w, cat).find((r) => r.caps?.crewedTeam !== undefined)?.indice ?? 0;
 }
 
-/** Pénalité par Défaut redoublé de la qualité d'Arme d'équipe de `w` (MDG 12 l.460) ; `undefined` sans elle. */
+/** Pénalité par Défaut redoublé de la qualité d'Arme d'équipe de `w` (MDG 12 l.462) ; `undefined` sans elle. */
 export function crewedTeamRedoublePenalty(w: QualityCarrier | undefined, cat: Catalogue = catalogueDuProcessus()): QualityCapabilities['crewedTeam'] {
   return resolveQualities(w, cat).find((r) => r.caps?.crewedTeam !== undefined)?.caps?.crewedTeam;
 }
@@ -607,6 +607,11 @@ export function bouclierQuiCompte(
   const pa = indiceDeProtectrice(arme, 'paDeBouclier', attaque, cat);
   return pa > (tenu?.pa ?? 0) ? { arme, pa, localisations: ['tete', 'corps', brasDeLaMain('secondaire')] } : tenu;
 }
+
+/** `c` sans aucun de ses boucliers : ni objet Protecteur tenu, ni targe sanglée. HEPG 42 l.69 */
+export const sansBouclier = (c: PorteurDeBouclier, cat: Catalogue): PorteurDeBouclier => ({
+  weapons: c.weapons.filter((w) => !qualiteACapacite(w, 'parryAP', cat) && !qualiteACapacite(w, 'paDeBouclier', cat)),
+});
 
 /** `w` est une arme Défensive : une de ses qualités porte la capacité `bonusDOpposition`. LDB 62 l.240 ; CRB 086 l.218 */
 export function estDefensive(w: QualityCarrier | undefined, cat: Catalogue = catalogueDuProcessus()): boolean {

@@ -26,6 +26,7 @@ import type { BattleState } from './etat';
 import { adversairesDe } from './monde/ai';
 import { emptyScene } from './monde/scene';
 import { applySummon, purgeExpiredSummons } from './summonFlow';
+import { PASSE } from './laissezPasser.testkit';
 
 const effet = (...ops: GameOp[]): Flow => ({ kind: 'effet', effet: { type: 'ops', on: 'target', ops } }) as Flow;
 const modele = findSpellById('alerte')!;
@@ -34,8 +35,8 @@ const SORTS = [
   sort('malefice-du-banc', { op: 'testMod', amount: -10 }),
   sort('faveur-du-banc', { op: 'testMod', amount: 10 }),
   { ...sort('bijou-du-banc', { op: 'testMod', amount: -10 }), target: { kind: 'special', text: '1 bijou', surUnObjet: true } } as SpellData,
-  sort('table-rase-du-banc', { op: 'dissiperLesMalefices' }),
-  sort('table-nette-du-banc', { op: 'dissiperLesMalefices', portee: 'tous' }),
+  sort('table-rase-du-banc', { op: 'dissiper', sorts: 'hostiles' }),
+  sort('table-nette-du-banc', { op: 'dissiper', sorts: 'tous' }),
   sort('levee-du-banc', { op: 'leverLEffetDurable', sort: { id: 'faveur-du-banc' as never } }),
   sort('detour-du-banc', { op: 'detourneDeLAuteur', jusquALaChute: true }),
   sort('illusion-du-banc', { op: 'blessureCritique', lieu: 'corps', illusoire: { sauf: [{ id: 'hemorragique' }], mortelle: { id: 'inconscient' } } }),
@@ -61,11 +62,11 @@ beforeEach(() => {
 const lancer = (id: string): void => {
   const spell = garanti(SORTS.find((s) => s.id === id), id, 'Sort du banc');
   const res: CastResult = { cast: true, roll: 44, target: 60, sl: drFixe(0), isCritical: false, isFumble: false };
-  applyCast(banc.getState, banc.setState, lu('lanceur'), [lu('cible')], spell, res, false, undefined, {});
+  applyCast(banc.getState, banc.setState, PASSE, lu('lanceur'), [lu('cible')], spell, res, false, undefined, {});
 };
 const sortsPortes = () => (lu('cible').activeEffects ?? []).map((e) => e.sourceSpellId);
 
-it('dissiperLesMalefices : le Sort hostile tombe, le Sort favorable et celui d’un objet porté restent (RM 48 l.49-51)', () => {
+it('dissiper les Sorts hostiles : le Sort hostile tombe, le Sort favorable et celui d’un objet porté restent (RM 48 l.49-51)', () => {
   lancer('malefice-du-banc');
   lancer('faveur-du-banc');
   lancer('bijou-du-banc');

@@ -42,6 +42,7 @@ import { campOf } from '../engine/relations';
 import { sonParvient } from '../engine/voix';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import { texteAuJournal } from '../hote/journal';
+import { PASSE } from './laissezPasser.testkit';
 
 type Coeur = '4e' | '5e';
 const FM = 40;
@@ -75,7 +76,7 @@ function lancer(b: Banc, id: string, { sur = ['mage'], choix, centre, rayon = 2,
   const auteur = lu(b, 'mage');
   const spell = effectiveSpellOf({ spellId: id, effetAuChoix: choix } as Parameters<typeof effectiveSpellOf>[0], auteur, cat(b))!;
   const cibles = sur.map((x) => lu(b, x));
-  const jouer = () => applyCast(b.getState, b.setState, auteur, cibles, spell, jet(dr), false, undefined, {
+  const jouer = () => applyCast(b.getState, b.setState, PASSE, auteur, cibles, spell, jet(dr), false, undefined, {
     ...(uid ? { objetsVises: { [cibles[0].id]: uid } } : {}),
     ...(centre ? { pose: { centre, cases: discTiles(centre, rayon), forme: { kind: 'disque', rayon } } } : {}),
   });
@@ -221,7 +222,7 @@ describe('Ranald, le Trompeur et le Protecteur (DSLF 022, DSLF 024)', () => {
   it.each([[1, ['capacite-de-combat', 'intelligence']], [6, ['sociabilite', 'initiative']], [8, ['intelligence', 'force']]] as const)('Malice de Ranald au dé %i : %j prises à la cible, contre elle seule', (de, prises) => {
     const forte = tableTotale(['capacite-de-combat', 'intelligence', 'sociabilite', 'initiative', 'force'], () => 70);
     const b = ouvrir('4e', [mage(), pion('e', 'ennemi', 7, { characteristics: forte as never }), loin()]);
-    const face = (qui: string) => Object.keys(forte).filter((characteristic) => testValue(lu(b, 'mage'), { characteristic, autrePartie: qui } as never, undefined, cat(b)) === 70).sort();
+    const face = (qui: string) => Object.keys(forte).filter((characteristic) => testValue(lu(b, 'mage'), { characteristic, adversaire: lu(b, qui) } as never, undefined, cat(b)) === 70).sort();
     lancer(b, 'malice-de-ranald', { sur: ['e'], de });
     if (de > 6) {
       donnerUnTourNeuf(b, 'mage');
@@ -238,7 +239,7 @@ describe('Ranald, le Trompeur et le Protecteur (DSLF 022, DSLF 024)', () => {
     const epee = { label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 0 }, qualities: [] } as unknown as Weapon;
     const frapper = (de: string, sur: string, woundsLost: number) => {
       const avant = lu(b, sur).wounds.current;
-      applyAttackResult(b.getState, b.setState, lu(b, de), lu(b, sur), epee, { hit: true, attackerRoll: 30, netSL: 3, location: 'corps', damage: 12, woundsLost, critical: false, advantageTo: null, defenderDefeated: false, issue: TOUCHE_DE_TEST } as AttackResult);
+      applyAttackResult(b.getState, b.setState, lu(b, de), lu(b, sur), epee, { hit: true, attackerRoll: 30, netSL: 3, location: 'corps', damage: 12, woundsLost, critical: false, advantageTo: null, defenderDefeated: false, issue: TOUCHE_DE_TEST } as AttackResult, { suite: { passe: PASSE } });
       return avant - lu(b, sur).wounds.current;
     };
     expect([frapper('e', 'h', 7), frapper('h', 'e', 3), frapper('h', 'e', 3)]).toEqual([7, 10, 3]);

@@ -15,7 +15,7 @@ export interface ChampDuSol {
   usures: Float32Array;
   /** Par texel : le rang de son terrain dans `terrains`. */
   rangs: Uint8Array;
-  /** Et la distance (m) à la limite du sol tracé la plus proche, au plus `BORD_AU_PLUS_M` ; une demie de texel hors d'eux. */
+  /** Et la distance (m) au terrain voisin, au plus `BORD_AU_PLUS_M`, prise aux limites des sols tracés. */
   bords: Float32Array;
   terrains: readonly string[];
 }
@@ -24,7 +24,7 @@ export interface ChampDuSol {
  *  des murs. */
 const TEXEL_M = 0.3, TEXELS_AU_PLUS = 2048, MARGE_M = 30;
 /** La plus grande distance (m) relevée à la limite d'un sol. */
-export const BORD_AU_PLUS_M = 1;
+export const BORD_AU_PLUS_M = 3;
 /** La distance (m) mesurée au segment, puis celle où s'arrête le relevé. */
 const EXACTE_M = 5, PORTEE_M = 24;
 /** Hors des sols tracés, le terrain de la ville s'étend à cette distance (m) de ses murs et sur les places qu'ils ferment ;
@@ -35,8 +35,9 @@ const RUE_M = 1.3;
 const USURE = 0.5;
 
 /** Le champ des murs `contours` et des sols `traces` (m du relevé), un sol couvrant ceux qui le précèdent ; hors d'eux, le
- *  terrain `ville` dans les rues et les places, `cour` dans les cours et leurs passages, `campagne` loin des murs. */
-export function champDuSol(contours: readonly (readonly Plan[])[], traces: readonly SolTrace[], { ville, cour, campagne }: { ville: string; cour: string; campagne: string }): ChampDuSol {
+ *  terrain `ville` dans les rues et les places, `cour` dans les cours et leurs passages, `campagne` loin des murs. L'`eau`
+ *  ferme une place comme un mur : le quai garde le terrain de la ville. */
+export function champDuSol(contours: readonly (readonly Plan[])[], traces: readonly SolTrace[], { ville, cour, campagne }: { ville: string; cour: string; campagne: string }, eau: readonly Plan[] = []): ChampDuSol {
   const points = contours.flat();
   let x0 = Infinity, z0 = Infinity, x1 = -Infinity, z1 = -Infinity;
   for (const { x, z } of points) {
@@ -80,20 +81,14 @@ export function champDuSol(contours: readonly (readonly Plan[])[], traces: reado
     approcher(distances, contour, EXACTE_M);
     remplir(contour, (k) => { distances[k] = 0; });
   }
-  // Au-delà de la mesure, de proche en proche, un aller puis un retour.
-  const biais = pas * Math.SQRT2;
-  for (const sens of [1, -1]) for (let n = 0; n < distances.length; n++) {
-    const k = sens > 0 ? n : distances.length - 1 - n, i = k % cote;
-    if (distances[k] <= EXACTE_M) continue;
-    const avant = i !== (sens > 0 ? 0 : cote - 1), apres = i !== (sens > 0 ? cote - 1 : 0), rang = k - sens * cote;
-    const dedans = rang >= 0 && rang < distances.length;
-    distances[k] = Math.min(distances[k], avant ? distances[k - sens] + pas : Infinity, dedans ? distances[rang] + pas : Infinity,
-      dedans && avant ? distances[rang - sens] + biais : Infinity, dedans && apres ? distances[rang + sens] + biais : Infinity);
-  }
+  // Au-delà de la mesure, de proche en proche.
+  propager(distances, cote, pas, EXACTE_M);
 
   const terrains = [...new Set([ville, cour, campagne, ...traces.map((t) => t.terrain)])];
   const [enVille, enCour, auLoin] = [ville, cour, campagne].map((t) => terrains.indexOf(t));
-  const abords = abordsDesRues(distances, cote, pas), loin = depuisLeDehors(cote, (k) => distances[k] > ABORDS_M);
+  const noye = new Uint8Array(cote * cote);
+  if (eau.length) remplir(eau, (k) => { noye[k] = 1; });
+  const abords = abordsDesRues(distances, cote, pas), loin = depuisLeDehors(cote, (k) => distances[k] > ABORDS_M && !noye[k]);
   const bords = new Float32Array(cote * cote).fill(Infinity);
   for (let k = 0; k < rangs.length; k++) rangs[k] = loin[k] ? auLoin : abords[k] ? enVille : enCour;
   for (const { terrain, usure, contour } of traces) {
@@ -101,19 +96,36 @@ export function champDuSol(contours: readonly (readonly Plan[])[], traces: reado
     remplir(contour, (k) => { rangs[k] = rang; usures[k] = usure; bords[k] = BORD_AU_PLUS_M; });
     approcher(bords, contour, BORD_AU_PLUS_M);
   }
-  for (let k = 0; k < bords.length; k++) bords[k] = bords[k] === Infinity ? pas / 2 : Math.min(bords[k], BORD_AU_PLUS_M);
+  // Deux sols tracés du même terrain se joignent sans limite entre eux ; hors des tracés, la limite passe au milieu des texels.
+  const limites = new Float32Array(cote * cote).fill(BORD_AU_PLUS_M);
+  for (let k = 0; k < rangs.length; k++) if (voisinsDe(k, cote).some((v) => rangs[v] !== rangs[k])) limites[k] = pas / 2;
+  propager(limites, cote, pas, 0);
+  for (let k = 0; k < bords.length; k++) if (bords[k] === Infinity || bords[k] < limites[k] - 1.5 * pas) bords[k] = limites[k];
   return { cote, x, z, largeurM, distances, usures, rangs, bords, terrains };
+}
+
+/** Ramène chaque texel de `champ`, au-delà de `exacteM`, à ce qu'il est de loin de ses voisins, en un aller puis un retour. */
+function propager(champ: Float32Array, cote: number, pas: number, exacteM: number) {
+  const biais = pas * Math.SQRT2;
+  for (const sens of [1, -1]) for (let n = 0; n < champ.length; n++) {
+    const k = sens > 0 ? n : champ.length - 1 - n, i = k % cote;
+    if (champ[k] <= exacteM) continue;
+    const avant = i !== (sens > 0 ? 0 : cote - 1), apres = i !== (sens > 0 ? cote - 1 : 0), rang = k - sens * cote;
+    const dedans = rang >= 0 && rang < champ.length;
+    champ[k] = Math.min(champ[k], avant ? champ[k - sens] + pas : Infinity, dedans ? champ[rang] + pas : Infinity,
+      dedans && avant ? champ[rang - sens] + biais : Infinity, dedans && apres ? champ[rang + sens] + biais : Infinity);
+  }
 }
 
 /** Les texels voisins de `k`, par un côté. */
 const voisinsDe = (k: number, cote: number) => [k % cote ? k - 1 : -1, (k + 1) % cote ? k + 1 : -1, k - cote, k + cote].filter((v) => v >= 0 && v < cote * cote);
 
-/** Par texel : s'il se gagne de proche en proche, par des texels `libre`, depuis le coin du relevé, hors de la ville. */
+/** Par texel : s'il se gagne de proche en proche, par des texels `libre`, depuis le bord du relevé, hors de la ville. */
 function depuisLeDehors(cote: number, libre: (k: number) => boolean): Uint8Array {
   const vus = new Uint8Array(cote * cote), pile = new Int32Array(cote * cote);
-  let haut = 1;
-  vus[0] = 1;
+  let haut = 0;
   const gagner = (k: number) => { if (!vus[k] && libre(k)) { vus[k] = 1; pile[haut++] = k; } };
+  for (let i = 0; i < cote; i++) for (const k of [i, vus.length - 1 - i, i * cote, (i + 1) * cote - 1]) gagner(k);
   while (haut) {
     const k = pile[--haut], i = k % cote;
     if (i) gagner(k - 1);

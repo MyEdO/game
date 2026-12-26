@@ -5,8 +5,9 @@
  */
 import { z } from 'zod';
 import { document } from '../grammaire/document';
-import { fiefSchema, mariageSchema, redevableSchema, scoreDEntente } from '../grammaire/accord';
+import { direSchema, mariageSchema, redevableSchema, scoreDEntente } from '../grammaire/accord';
 import { attitudeSchema } from '../grammaire/faction';
+import { favorLevelSchema } from '../grammaire/valeurs';
 
 export const file = 'accords.json';
 export const famille = 'entite';
@@ -15,22 +16,30 @@ const doc = document(
   'accords',
   famille,
   {
+    dit: direSchema,
     cran: attitudeSchema,
     rupture: attitudeSchema,
     entente: scoreDEntente,
     semaines: z.number().int().min(1).optional(),
+    troupes: z.literal(true).optional(),
+    faveur: favorLevelSchema.optional(),
     redevable: redevableSchema.optional(),
+    loue: z.literal(true).optional(),
     mariage: mariageSchema.optional(),
-    fief: fiefSchema.optional(),
+    fief: z.literal(true).optional(),
   },
   {
+    dit: { label: 'Se dit' },
     cran: { label: 'Relation', hint: 'Ce que chacune est pour l’autre tant que l’accord court, au moins' },
     rupture: { label: 'Trahi', hint: 'Ce que chacune devient pour l’autre, au plus, quand l’une trahit' },
     entente: { label: 'Entente demandée', hint: 'Ce que doit penser de l’autre celle à qui on le propose' },
     semaines: { label: 'Durée (semaines)', hint: 'Vide : sans terme' },
+    troupes: { label: 'Entre gens de guerre', hint: 'Une compagnie ne le passe que si elle mène des hommes en nombre' },
+    faveur: { label: 'Faveur', hint: 'Celle qu’on peut promettre à qui vient de le refuser ; vide : rien ne l’y décide' },
     redevable: { label: 'Dû', hint: 'Vide : ni l’une ni l’autre ne doit rien' },
+    loue: { label: 'Louage', hint: 'La première, en guerre, paie la solde de la seconde, qui se bat pour elle' },
     mariage: { label: 'Mariage', hint: 'Unit deux maisons, ou une maison et un aventurier' },
-    fief: { label: 'Fief', hint: 'La redevable entre au service de l’autre, qui peut lui remettre un lieu' },
+    fief: { label: 'Fief', hint: 'La première entre au service de la seconde, qui lui remet un lieu' },
   },
   {
     codex: { keys: ['accords'] },

@@ -48,7 +48,7 @@ const cat: Catalogue = catalogueDeTest({
     consommable('drogue-au-mouvement', effet([
       { op: 'moveScale', num: 1, den: 2 },
       { op: 'skillMod', skill: { id: 'calme' }, mod: 20 },
-      { op: 'testDAgir', tests: [{ characteristic: 'force-mentale', difficulty: 'intermediaire' }], echec: 'choix' },
+      { op: 'testDAgir', tests: [{ characteristic: 'force-mentale', difficulty: 'intermediaire' }] },
     ])),
     consommable('cataplasme', effet([{ op: 'preventInfection' }])),
     consommable('racine-aux-symptomes', effet([{ op: 'suppressSymptom', symptom: { id: 'bubons' } }])),

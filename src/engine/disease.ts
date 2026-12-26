@@ -891,6 +891,13 @@ function marquerLaSurvie(p: PorteurDeMaladies, id: string, suite: NonNullable<En
   if (declaree && suite.includes(declaree) && !survecue(p, id)) p.maladiesSurvecues = [...(p.maladiesSurvecues ?? []), id];
 }
 
+/** `p` n'est plus accoutumé à celles des `maladies` dont un Test réussi l'accoutume (`accoutumer`). Mute `p`. Lustria 79 l.126 */
+export function perdreLAccoutumance(p: PorteurDeMaladies, maladies: readonly string[], cat: Catalogue): void {
+  if (!p.maladiesSurvecues) return;
+  const reste = p.maladiesSurvecues.filter((id) => !maladies.includes(id) || entreeDe('maladies', id, cat)?.apresGuerison !== 'accoutumance');
+  p.maladiesSurvecues = reste.length ? reste : undefined;
+}
+
 /** Un Test réussi de `p` contre la maladie `id`, de Contraction ou de fin de Durée, l'y accoutume. Mute `p`.
  *  MDG 14 l.220 ; Lustria 79 l.126 */
 const accoutumer = (p: PorteurDeMaladies, id: string, cat: Catalogue): void => marquerLaSurvie(p, id, ['accoutumance'], cat);

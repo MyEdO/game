@@ -16,9 +16,9 @@ import { cleDuNoeud } from '../data/schemas/grammaire/lieu';
 import type { GameOp } from './ops';
 
 /** Un établissement d'un lieu, tel qu'une lecture de croissance le compte : son id, sa sorte, son niveau atteint et le
- *  ravitaillement qu'il apporte en plus de son niveau (`ravitaillementEnPlus`), ses marques et ses membres.
- *  Lustria 87 l.127 ; DSLF 060 ; DSLF 061 */
-export interface EtablissementCompte extends Pick<EtatDeLEtablissement, 'marques' | 'membres' | 'ordre'> { readonly id: IdDEtablissement; readonly kind: { readonly id: string }; readonly niveau?: number; readonly ravitaillementEnPlus?: 1 }
+ *  ravitaillement qu'il apporte en plus de son niveau (`ravitaillementEnPlus`), son dieu, ses marques et ses membres.
+ *  LDB 40 l.50 ; Lustria 87 l.127 ; DSLF 060 ; DSLF 061 */
+export interface EtablissementCompte extends Pick<EtatDeLEtablissement, 'marques' | 'membres' | 'ordre'> { readonly id: IdDEtablissement; readonly kind: { readonly id: string }; readonly niveau?: number; readonly ravitaillementEnPlus?: 1; readonly dieu?: { readonly id: string } }
 
 /** Ce que la partie seule écrit d'un établissement de sa carte (`PlaceService`), jamais le document d'auteur : ses
  *  `marques`, que ses Événements ont posées ; `dernierCout`, le dernier coût payé pour le bâtir ou le développer, en sous
@@ -246,7 +246,7 @@ export const sourcesDuCatalogue = (cat: Catalogue): SourceDeRevenu[] =>
 /** L'op `o` laisse-t-elle son sort à la Bénédiction d'un établissement (`PlaceService.benediction`) : un `sortOuvert` sans
  *  `spell`, un jeton `deLaBenediction`. Lustria 86 l.82 ; Lustria 88 l.27 */
 export const laisseLaBenediction = (o: GameOp): boolean =>
-  (o.op === 'sortOuvert' && o.spell === undefined && !o.duMiracle) || (o.op === 'grantReverseToken' && o.deLaBenediction === true);
+  (o.op === 'sortOuvert' && o.spell === undefined && !o.duMiracle && !o.auChoix) || (o.op === 'grantReverseToken' && o.deLaBenediction === true);
 
 /** La sorte `sorte` lit-elle la Bénédiction de l'établissement : un séjour de l'un de ses niveaux laisse son sort à la
  *  Bénédiction (`laisseLaBenediction`). SEULE lecture, du validateur de l'établissement et de la composition qui le bâtit.

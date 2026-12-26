@@ -109,5 +109,35 @@
       "page": 30,
       "note": "EDOC 07 l.345-347"
     }
+  },
+  {
+    "id": "pont",
+    "type": "localisations-de-coque",
+    "label": "pont",
+    "source": {
+      "book": "empire-en-ruine",
+      "page": 38,
+      "note": "EER 014 l.53-58"
+    }
+  },
+  {
+    "id": "moteur",
+    "type": "localisations-de-coque",
+    "label": "moteur",
+    "source": {
+      "book": "empire-en-ruine",
+      "page": 38,
+      "note": "EER 014 l.53-58"
+    }
+  },
+  {
+    "id": "ballon",
+    "type": "localisations-de-coque",
+    "label": "ballon",
+    "source": {
+      "book": "empire-en-ruine",
+      "page": 38,
+      "note": "EER 014 l.53-58"
+    }
   }
 ]

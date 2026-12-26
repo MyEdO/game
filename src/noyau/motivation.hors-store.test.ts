@@ -24,7 +24,7 @@ import { runFlow } from './combatEffects';
 import { commitPlacedZone } from './combatFlow';
 import { testFlow } from './monde/flow';
 import { cleDeFixture } from './noyau.testkit';
-import { jouerLIssueDuTest } from './triggeredEffects';
+import { jouerLActivite, jouerLIssueDuTest } from './triggeredEffects';
 
 const cat = catalogueDuProcessus();
 let banc: Banc;
@@ -39,7 +39,7 @@ function seul(patch: Partial<Combatant>): Combatant {
 const heros = () => banc.getState().party[0];
 /** L'issue d'un Test de la Compétence `skill` du héros, réussi ou raté. */
 const test = (skill: string, reussi = true): void => {
-  jouerLIssueDuTest(banc.getState, heros(), { reussi, sl: reussi ? 1 : -1, jet: { porteur: heros().id, teste: { skill: { id: skill } } }, set: banc.setState });
+  jouerLIssueDuTest(banc.getState, heros(), { reussi, sl: reussi ? 1 : -1, de: null, jet: { porteur: heros().id, teste: { skill: { id: skill } } }, set: banc.setState });
 };
 
 describe('l’acte reconnu (LDB 17 l.81-83)', () => {
@@ -63,7 +63,7 @@ describe('l’acte reconnu (LDB 17 l.81-83)', () => {
   it('le Point rendu se lit au journal, sous le nom de la Motivation', () => {
     seul({ motivation: 'curieux' });
     const entrees = capterLesEntrees(banc);
-    const lignes = jouerLIssueDuTest(banc.getState, heros(), { reussi: true, sl: 1, jet: { porteur: heros().id, teste: { skill: { id: 'ragot' } } }, set: banc.setState });
+    const lignes = jouerLIssueDuTest(banc.getState, heros(), { reussi: true, sl: 1, de: null, jet: { porteur: heros().id, teste: { skill: { id: 'ragot' } } }, set: banc.setState });
     expect([...entrees, ...lignes].filter((e) => e.sorte === 'fait')).toMatchObject([
       { fait: { genre: 'reserve', champ: 'resolve', valeur: 1, total: 1 }, source: { entite: { kind: 'motivation', id: 'curieux' } } },
     ]);
@@ -127,6 +127,32 @@ describe('l’acte reconnu (LDB 17 l.81-83)', () => {
   });
 });
 
+describe('la foi et la Motivation du même prêtre (LDB 17 l.81-83 ; LDB 40 l.25-31)', () => {
+  const pecher = (): void => {
+    banc.setState((s) => ({ party: s.party.map((h) => ({ ...h, infractionsConsenties: ['gods/shallya/oisivete'] })) }));
+    jouerLActivite(banc.getState, banc.setState, heros(), 'tripot');
+  };
+  const PRETRE: Partial<Combatant> = { motivation: 'curieux', talents: [{ talentId: 'beni', spec: 'shallya', times: 1 }], sinPoints: 0 };
+
+  it('un Péché du jour n’oublie pas l’acte payé dans la semaine : chaque clé garde sa période', () => {
+    const [lundi] = echeancesFranchies(0, 60 * MINUTES_PER_DAY, { semaines: 1 }, 0, cat);
+    seul(PRETRE);
+    banc.setState({ gameTime: lundi });
+    test('ragot');
+    banc.setState({ gameTime: lundi + 2 * MINUTES_PER_DAY });
+    pecher();
+    test('ragot');
+    expect([heros().sinPoints, heros().resolve]).toEqual([1, 1]);
+  });
+
+  it('sa Détermination à son maximum n’empêche pas le Péché', () => {
+    seul(PRETRE);
+    heros().resolve = resolveMax(heros(), cat);
+    pecher();
+    expect(heros().sinPoints).toBe(1);
+  });
+});
+
 describe('la Motivation ruineuse (GMB 30 l.129-131)', () => {
   /** Le héros à la Motivation ruineuse « Débauche », sa Détermination à `resolve`, gagne un pari. */
   const suivre = (resolve: number, active: boolean, cadence: Cadence = 'manuel') => {
@@ -153,8 +179,8 @@ describe('la Motivation ruineuse (GMB 30 l.129-131)', () => {
     }
   });
 
-  it.each(['rapide', 'auto'] as const)('en cadence « %s », personne ne prend la Corruption pour le joueur', (cadence) => {
-    suivre(0, true, cadence);
+  it('en cadence automatique, personne ne prend la Corruption pour le joueur', () => {
+    suivre(0, true, 'auto');
     expect([banc.getState().pendingCascade, heros().resolve, heros().corruption]).toEqual([null, 1, 0]);
   });
 
@@ -169,9 +195,9 @@ describe('la Motivation ruineuse (GMB 30 l.129-131)', () => {
     return { offerts, resolve, corruption, enVol: banc.getState().pendingCascade };
   };
 
-  it('en combat, l’échange s’offre à l’ouverture et le combat reprend ; en cadence rapide ou automatique, il n’est pas pris', () => {
-    expect(ouvrirLeCombat('manuel')).toEqual({ offerts: 1, resolve: 2, corruption: 1, enVol: null });
-    for (const cadence of ['rapide', 'auto'] as const) expect(ouvrirLeCombat(cadence), cadence).toMatchObject({ offerts: 0, resolve: 1, corruption: 0 });
+  it('en combat, l’échange s’offre à l’ouverture et le combat reprend, en cadence rapide aussi ; en cadence automatique, il n’est pas pris', () => {
+    for (const cadence of ['manuel', 'rapide'] as const) expect(ouvrirLeCombat(cadence), cadence).toEqual({ offerts: 1, resolve: 2, corruption: 1, enVol: null });
+    expect(ouvrirLeCombat('auto')).toMatchObject({ offerts: 0, resolve: 1, corruption: 0 });
   });
 });
 

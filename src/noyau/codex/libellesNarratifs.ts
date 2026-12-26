@@ -16,6 +16,7 @@ export const LIBELLE_NARRATIF: { readonly [R in CleDeRegistreNarratif]: (e: Narr
   documents: (d) => d.titre,
   etats: (e) => e.label,
   ambitions: (a) => a.titre,
+  origines: (o) => o.titre,
   clotures: (c) => c.titre,
 };
 

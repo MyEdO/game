@@ -10,6 +10,7 @@ import { testScene } from '../scenes/test-fixture';
 import type { ArmourPoints, Weapon } from '../engine/types';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { texteRedige } from '../hote/journal.testkit';
+import { PASSE } from './laissezPasser.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -42,9 +43,9 @@ function touche({ sl, critical, martyr = true, arme = epee, endurance, endurance
   if (endurance != null) cible.characteristics = { ...cible.characteristics, endurance };
   if (endurancePretre != null) pretre.characteristics = { ...pretre.characteristics, endurance: endurancePretre };
   if (pbPretre != null) pretre.wounds.current = pbPretre;
-  if (martyr) cible.activeEffects = [{ label: 'Martyr', bonus: 0, duration: { scale: 'rounds', left: 4 }, martyrGuard: pretre.id }] as never;
+  if (martyr) cible.activeEffects = [{ label: 'Martyr', bonus: 0, duration: { scale: 'rounds', left: 4 }, martyrGuard: { pretre: pretre.id, ajoutAuBE: { bonusOf: 'endurance' } } }] as never;
   const res = rederivePassiveAttack(H, cible, arme, { roll: critical ? 44 : 45, target: 90, success: true, sl, isDouble: critical } as never, 'melee', {}, 'corps');
-  applyAttackResult(banc.getState, banc.setState, H, cible, arme, res);
+  applyAttackResult(banc.getState, banc.setState, H, cible, arme, res, { suite: { passe: PASSE } });
   draineCascade(banc.getState);
   const apres = banc.getState().battle!.combatants;
   return { res, cible: apres.find((c) => c.id === cible.id)!, pretre: apres.find((c) => c.id === pretre.id)!, journal: banc.getState().battle!.log.map((l) => texteRedige(l.entree)), entrees: banc.getState().battle!.log.map((l) => l.entree) };

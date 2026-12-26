@@ -9,7 +9,7 @@
 
 import type { SpellData } from '../data';
 import type { GameOp, PerSL } from './ops';
-import { opsRetenues } from './flowCore';
+import { opsRetenues, type TriggeredEffect } from './flowCore';
 import { murDuSort, type SpellRange, type SpellTarget } from './spellRange';
 import type { SpellDuration } from './spellDuration';
 import type * as surincantation from '../data/schemas/defs/surincantation';
@@ -22,7 +22,9 @@ import { politiqueDIncantation } from './politiqueDIncantation';
 import { valeurSansTirage } from './formule';
 import { findTierEntry } from './tables';
 
+/** Famille de lancement dont la table de surincantation se lit. */
 export type OvercastSource = 'arcane' | 'blessing' | 'miracle';
+/** Axe sur lequel un pas de surincantation se dépense. */
 export type OvercastAxis = 'range' | 'zone' | 'duration' | 'targets' | 'damage' | 'option';
 
 /** Les pas alloués à chaque axe. */
@@ -65,9 +67,10 @@ export interface OvercastSpell {
 }
 
 /** Ce qu'un Sort sous option garde : les valeurs imprimées que ses options changent et, une fois lancé, l'identité du
- *  lancer ; absents sans option prise. LDB 47 l.15 */
+ *  lancer ; absents sans option prise, et les effets d'attribut de ses options (`effetsDesAttributs`). LDB 47 l.15 ; TOS 28 l.5 */
 export interface AuxValeursInitiales {
   initiales?: Required<Pick<OvercastSpell, 'range' | 'target' | 'duration'>>;
+  attributs?: readonly TriggeredEffect[];
   /** L'identité du lancer (`OpsCtx.lancement`). */
   lancement?: string;
 }
@@ -76,7 +79,11 @@ export interface AuxValeursInitiales {
 export function clausesDOption(spell: Pick<OvercastSpell, 'effects' | 'damagePerSL'>, cat: Catalogue): Record<string, unknown>[] {
   const tables = [...opsRetenues(spell.effects, (n) => n.op === 'rollTable' && n.table !== undefined)]
     .map((o) => entreeDe('effectTables', (o.table as { id: string }).id, cat)?.entries);
-  return [...opsRetenues([spell.damagePerSL, spell.effects, tables], (n) => n.de === 'option')];
+  const lues = [spell.damagePerSL, spell.effects, tables];
+  return [
+    ...opsRetenues(lues, (n) => n.de === 'option'),
+    ...[...opsRetenues(lues, (n) => (n.of as { sl?: unknown } | undefined)?.sl === 'option')].map((n) => ({ every: n.parTranche ?? 1 })),
+  ];
 }
 
 /** Les DR qui achètent un cran de l'option du Sort dans `surplus` DR, croissants : les multiples de l'intervalle de son
@@ -140,18 +147,6 @@ export function surplusDeSurincantation(source: OvercastSource, sl: number, ni: 
 }
 
 /**
- * Le budget en pas que paie `surplus` DR (`castOvercastSurplus`, `magic.ts`, seul site qui lit le NI effectif du jet).
- * LDB 47 l.13-17 ; LDB 41 l.21 ; LDB 42 l.13 ; VDM 02 l.196 ; CRB 070 l.75
- *
- * Le surplus se mesure AVANT toute cible : la Résistance à la Magie réduit le DR du Sort CONTRE une cible
- * (`spellSLFor`), elle n'entre pas dans ce budget. L'asymétrie avec le gate de NI par cible (#1007) est un choix,
- * réf #1023.
- */
-export function overcastBudget(source: OvercastSource, surplus: number, cat: Catalogue = catalogueDuProcessus()): number {
-  return Math.floor(surplus / overcastStepCost(source, cat));
-}
-
-/**
  * Coût en DR d'UN pas de Surincantation pour la source donnée — POINT DE LECTURE UNIQUE
  * (modale, tout affichage). `VDM 02 l.196-201` ; `CRB 070 l.75` : DR par DR. LDB : +2 DR par pas.
  */
@@ -159,14 +154,14 @@ export function overcastStepCost(source: OvercastSource, cat: Catalogue = catalo
   return tableDeSurincantation(source, cat) ? 1 : 2;
 }
 
-/** Les DR encore à dépenser sur `surplus` : ce qui reste après les pas alloués aux axes (`overcastStepCost` chacun), l'échelle
+/** Les DR encore à dépenser sur `surplus` : ce qui reste après les pas alloués aux axes (`coutDuPas` chacun), l'échelle
  *  du Sort (`option`, déjà en DR) et chaque prise d'une option à prix fixe. LDB 47 l.15-17 ; VDM 02 l.196 */
 export function drRestantsDeSurincantation(
-  source: OvercastSource, surplus: number, alloues: Partial<Record<OvercastAxis, number>>, options: readonly { dr: number }[] = [], cat: Catalogue = catalogueDuProcessus(),
+  coutDuPas: number, surplus: number, alloues: Partial<Record<OvercastAxis, number>>, options: readonly { dr: number }[] = [],
 ): number {
   const { option = 0, ...axes } = alloues;
   const pas = Object.values(axes).reduce((n, k) => n + k, 0);
-  return surplus - pas * overcastStepCost(source, cat) - option - options.reduce((n, o) => n + o.dr, 0);
+  return surplus - pas * coutDuPas - option - options.reduce((n, o) => n + o.dr, 0);
 }
 
 /** `valeur` d'un axe multipliée par la Surincantation (`mult` : `multiplicateurDeZone`, `overcastDurationParts`). Quand une

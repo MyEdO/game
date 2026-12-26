@@ -41,7 +41,7 @@ const mk = (id: string, over: Partial<Combatant> = {}): Combatant =>
     conditions: [], engagedWith: [], skills: [], talents: [], weapons: [],
     advantage: elanFixe(0), size: 'moyenne', pos: { x: 0, y: 0 }, wounds: blessuresDeBase(12),
     armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, movement: 4,
-    activeEffects: [{ label: 'Racine de mandragore', testDAgir: { tests: [{ characteristic: 'force-mentale', difficulty: 'intermediaire' }], echec: 'choix' } }],
+    activeEffects: [{ label: 'Racine de mandragore', bonus: 0, duration: { scale: 'clock', until: 99999 }, testDAgir: { tests: [{ characteristic: 'force-mentale', difficulty: 'intermediaire' }] } }],
     ...over,
   })) as unknown as Combatant;
 
@@ -128,7 +128,7 @@ describe('#1262 — sonde B : le gate d’Action d’un héros d’INVITÉ ne se
 describe('#1262 — l’étape de CHOIX insérée par l’applier naît du mint (`choiceStep`)', () => {
   it('échec du gate → choix `choixDAgir` PORTÉ par le héros, jamais partagé', () => {
     const hero = setup(mk('H1'), COOP);
-    const step = { id: 'testDAgir-H1-force-mentale', kind: 'testDAgir', meta: { echec: 'choix' }, label: 'Garder ses moyens', result: { roll: 90, target: 20, sl: -7, success: false } } as unknown as CascadeStep;
+    const step = { id: 'testDAgir-H1-force-mentale', kind: 'testDAgir', label: 'Garder ses moyens', result: { roll: 90, target: 20, sl: -7, success: false } } as unknown as CascadeStep;
     const res = applierDe('testDAgir')!(banc.getState, banc.setState, step, hero, { steps: [step], index: 0 });
     const [choix] = res!.insert!;
     expect(choix.kind).toBe('choixDAgir');
@@ -140,7 +140,7 @@ describe('#1262 — l’étape de CHOIX insérée par l’applier naît du mint 
 
   it('succès du gate → aucune insertion (rien à restreindre)', () => {
     const hero = setup(mk('H1'), COOP);
-    const step = { id: 'testDAgir-H1-force-mentale', kind: 'testDAgir', meta: { echec: 'choix' }, label: 'Garder ses moyens', result: { roll: 5, target: 20, sl: 1, success: true } } as unknown as CascadeStep;
+    const step = { id: 'testDAgir-H1-force-mentale', kind: 'testDAgir', label: 'Garder ses moyens', result: { roll: 5, target: 20, sl: 1, success: true } } as unknown as CascadeStep;
     const res = applierDe('testDAgir')!(banc.getState, banc.setState, step, hero, { steps: [step], index: 0 });
     expect(res!.insert).toBeUndefined();
   });

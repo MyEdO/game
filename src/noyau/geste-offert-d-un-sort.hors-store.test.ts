@@ -23,6 +23,7 @@ import { emptyScene } from './monde/scene';
 import { intentAllowedFor } from './netOwnership';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 import { franchirLeRound, jouerLeTourDeLIA, lancerLeRoundDu } from './ouvertureDuTour.testkit';
+import { PASSE } from './laissezPasser.testkit';
 
 const modele = garanti(findSpellById('alerte'), 'alerte', 'sort modèle');
 type Offre = Extract<GameOp, { op: 'gesteOffert' }>;
@@ -47,7 +48,7 @@ const pv = (id: string) => lu(id).wounds.current;
 /** `qui` lance `s` sur lui, puis reçoit un tour neuf. */
 const lancer = (qui: string, s: SpellData): void => {
   const res: CastResult = { cast: true, roll: 44, target: 60, sl: drFixe(0), isCritical: false, isFumble: false };
-  applyCast(g, banc.setState, lu(qui), [lu(qui)], s, res, false, undefined, {});
+  applyCast(g, banc.setState, PASSE, lu(qui), [lu(qui)], s, res, false, undefined, {});
   donnerUnTourNeuf(banc, qui);
 };
 const offres = (qui = 'mage') => offresDeLActif({ active: lu(qui), battle: g().battle!, scene: g().scene, gameTime: g().gameTime, state: g() }).filter((o) => o.args.gesteOffertId);

@@ -194,9 +194,13 @@ Jan l'ignore et continue. Si les Personnages connaissent Gunther Abend, ils reco
 
 Jan conduit la diligence lentement à travers le Quartier des Artisans et hors des portes de la ville. Tout Personnage qui surveille le départ du coche doit effectuer un Test de **Perception Complexe (-10)**. Ceux qui réussissent aperçoivent une silhouette dans l'une des ruelles lors de leur approche de la porte nord. Si l'un des membres du groupe réussit le Test avec +3 DR, il se souvient d'un garçon d'apparence similaire se trouvant à proximité lorsqu'ils ont affrontés les voyous de Lorbeer la veille. C'est Rudi. Il jette un regard dur et crache au sol lors du passage du coche. Lorbeer avait prévu de saboter la diligence à la Maison du Pont. Rudi l'informera qu'il a quitté la ville, à destination du Marché aux bestiaux. Rudi travaille pour Lorbeer Weber. Le garçon a été posté là pour lui signaler tout trafic suspect quittant la ville. Si les Personnages ont déjà tué Lorbeer, les autres membres du gang se regroupent avec quelques nouvelles recrues et suivent leur trace.
 
-|   | M CC CT |    | F  | E  | I  |    | Ag Dex Int FM Soc |    |    |    | B  |
-|---|---------|----|----|----|----|----|-------------------|----|----|----|----|
-| 4 | 25      | 25 | 25 | 30 | 30 | 35 | 30                | 20 | 20 | 20 | 10 |
+#### RUDI
+
+| M | CC | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |
+|---|----|----|----|----|----|----|-----|-----|----|-----|----|
+| 4 | 25 | 25 | 25 | 30 | 30 | 35 | 30  | 20  | 20 | 20  | 10 |
+
+**Compétences :** Discrétion 40, Pistage 40.
 
 #### **Rudi**
 
@@ -223,7 +227,6 @@ Initialement, les voyous n'agressent pas les Personnages dans le but de tuer. Il
 Si les Personnages réagissent arme en main, les voyous se montreront un peu offensés, hurlant même : « *Du calme, nous ne sommes là que pour vous donner une petite leçon*  » avant de répondre par la violence. Ils ne se battent toujours pas avec beaucoup de conviction, et quittent le combat s'ils se retrouvent à 4 Blessures ou moins.
 
 Si Rudi ou l'un des voyous est capturé et interrogé, ils n'ont pas grand-chose à révéler. Lorbeer les embauche et ils obéissent. Lorbeer fait tout ce qu'elle peut pour s'échapper. Si elle est interrogée, Lorbeer explique vulgairement ses actions comme celles d'une patriote d'Ubersreik. Elle ne connaît pas Elicha et n'a aucun lien avec elle.
-
 
 # <span id="page-113-0"></span>**L'essieu endommagé**
 
@@ -254,7 +257,6 @@ Ceux qui restent vont devoir se désengager du combat et fuir pendant la confusi
 Si les Personnages restent en arrière pour aider à réparer les dégâts, les ouvriers du Marché aux bestiaux les considèrent avec suspicion. Ils ne découragent pas les Personnages, mais ils se montrent très peu reconnaissants pour l'assistance fournie, leur donnant l'impression qu'ils ne sont pas les bienvenus.
 
 #### DÉROULÉ DES OPÉRATIONS **Round Action Personnage de garde / en état d'alerte Personnage dans la tente ou bien pris à parti** 1 Les voyous se mettent en position. Test de **Perception Difficile (-20)** Test de **Perception Difficile (-20)** 5 Rudi imite un chat sauvage. Test de **Perception Difficile (-20)** Test de **Perception Très Difficile (-30)** 6-8 Les voyous commencent à lancer des pierres et à insulter les Personnages. 9 Rudi se faufile vers le coche. Test de **Perception Difficile (-20)** Test de **Perception Très difficile (-30)** 10 Rudi se met à scier l'essieu. <sup>12</sup>Rolf Gucker allume un feu dans un enclos à proximité. Test de **Perception Facile (+40)** Test de **Perception Intermédiaire (+0)** 14 Rudi s'éloigne du coche. Test de **Perception Difficile (-20)** Test de **Perception Très difficile (-30)** <sup>15</sup>Les bovins dans l'enclos commencent à mugir et à piétiner à cause du feu. Test de **Perception Facile (+40)** Test de **Perception Intermédiaire (+0)** 16 Rudi imite un chat sauvage. Test de **Perception Difficile (-20)** Test de **Perception Très Difficile (-30)** 17 À moins que le feu ne soit éteint, le bétail entame sa cavalcade. Les voyous se dispersent et retournent en ville.
-
 
 # <span id="page-114-0"></span>**PARTIE 3 : LA ROUTE D'UBERSREIK-BOGENHÄFEN-ALTDORF**
 
@@ -312,7 +314,6 @@ Réussite : « *L'homme auquel je pensais travaille pour ce sale imposteur qui s
 
 Réussite : « *J'étais en affaires avec un marchand halfling appelé Randy Pâtebrisée. Il s'est brouillé avec cet homme, du nom d'Andreas. Au sujet d'une femme. Eh bien, vous ne l'imaginerez jamais, mais en quelques mois, Randy a été traîné devant les tribunaux accusé de sédition aggravée. Sans aucune preuve, il a été déclaré coupable et roué en place publique. Avez-vous déjà vu quelqu'un se faire supplicier sur une roue ? Aux premiers coups de barre de fer, il a protesté de son innocence, mais à la fin ce n'était plus qu'un morceau de chair hurlant. Ses membres, des tentacules ensanglantés, informes et parsemés d'éclats d'os. Il ressemblait plus à un poulpe sur un rocher qu'à un halfling. Tout cela a été orchestré par votre connaissance à cause d'un petit différend.* »
 
-
 <span id="page-115-0"></span>Les Personnages ne peuvent pas faire grand-chose pour aider Carla. Elle ne cherche pas à se venger, mais plutôt à évacuer sa rancœur. Elle considère qu'Andreas est trop dangereux à affronter et n'insistera pas.
 
 # **Un Camp Militaire**
@@ -332,7 +333,6 @@ Au moment où le coche arrive au camp, un sergent les salue. Il a besoin d'aide 
 Si les PJ sont utiles, le sergent les récompensera de six pistoles avec la promesse de leur rendre le coup de main. Jan jettera un froid dès que les Personnages auront repris la route. Il marmonnera :
 
 « *Et dire que les gens d'Ubersreik vous soupçonnent déjà d'être trop aimables avec l'envahisseur.* »
-
 
 #### SUR LA ROUTE DES HACHES CROISÉES
 

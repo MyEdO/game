@@ -42,7 +42,7 @@ describe('les dés d’un tirage d’op', () => {
   });
 
   it('`objetPerdu` parmi les objets magiques : l’ordinaire est épargné, un seul part sans dé, aucun se dit (Lustria 53 l.73)', () => {
-    const op: GameOp = { op: 'objetPerdu', tirage: 'auHasard', parmi: 'magiques' };
+    const op: GameOp = { op: 'objetPerdu', tirage: 'auHasard', magiques: true };
     const magique = cat['qualities.json'].find((q) => q.capabilities?.objetMagique)!;
     const c = avecObjets('dague', 'lance', 'hallebarde');
     const [ordinaire, ...magiques] = c.items!;

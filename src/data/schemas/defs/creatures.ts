@@ -9,8 +9,6 @@ import { document, exigerLesProvenances } from '../grammaire/document';
 import { listeSansCle } from '../grammaire/liste-sans-cle';
 import {
   availabilitySchema,
-  baremeDEmbaucheSchema,
-  pitanceDeBeteSchema,
   harvestDangerSchema,
   harvestRaritySchema,
   entityAppearanceSchema,
@@ -18,8 +16,10 @@ import {
   moneySchema,
   venteDeJeuneSchema,
   profilChiffreSchema,
+  pitanceDeBeteSchema,
 } from '../grammaire/valeurs';
 import {
+  embaucheSchema,
   lireLaCapaciteDuTrait,
   optionalSwapSchema,
   possessionDeCreatureSchema,
@@ -165,8 +165,8 @@ const champs = {
       jeune: venteDeJeuneSchema.optional(),
       dresse: refs('trait').optional(),
     }), { price: { label: "prix" }, availability: { label: "disponibilité" }, jeune: { label: "vendue jeune" }, dresse: { label: "déjà dressée à la vente" } }).optional(),
-    /** Facette EMBAUCHE (mercenaires, MDG 14 l.293-302). */
-    embauche: baremeDEmbaucheSchema.optional(),
+    /** Facette EMBAUCHE (mercenaires, MDG 14 l.293-302 ; francs-tireurs, MyEdO/game#5215). */
+    embauche: embaucheSchema.optional(),
     /** AA 09 l.167 */
     pitance: pitanceDeBeteSchema.optional(),
     /** Le niveau de carrière dont ce profil d'homme en armes tient son Statut (`soldeDuJour`). ADE II 08 l.56 ; MyEdO/game#7672 */

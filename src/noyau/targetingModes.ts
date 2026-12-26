@@ -58,17 +58,20 @@ import { idDeLaStructure, isInanimate, isStructure, structureImmune } from '../e
 import { tileKey, type Pt } from './monde/path';
 import { echelleDe, sceneMetresPerTile } from '../geometry/grid';
 import {
+  corpsDe,
+  directionDesCorps,
   distanceDeContact,
   footprintN,
   occupiesTile,
 } from './monde/footprint';
+import { drsMedians } from './monde/aiSpellValue';
 import { distanceDeCombat } from './monde/lineOfSight';
 import { targetArc } from './monde/fireArc';
 import { decorsEnCaseEtage } from './monde/decorIndex';
 import { casesDeLArete } from './monde/scene';
 import { decorVise, fermetureDe } from './monde/decorVise';
 import { capEnCombat } from './planDeNavire';
-import { bearingPostes } from './monde/shipBattery';
+import { bearingPostes, piecesDuBord } from './monde/shipBattery';
 import { serveTargetPoste, isPosteManned } from './monde/shipPostes';
 import { executerPoussee } from './pousseeDeCombat';
 import { opsContreUnAdversaire, spellOps, spellOpsVisees, testDeLAuteur, walkFlow } from '../engine/flowCore';
@@ -83,6 +86,9 @@ import { attaqueDeCle } from '../engine/creatureAttacks';
 import { ouvrirLEtape } from './rollSeam';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { refuserGeste, refuserGesteDuSiege } from './refusVisible';
+import type { LaissezPasser } from '../engine/actesReconnus';
+import type { GesteRetenu } from './pendings';
+import { agressionDe, faitsDuSort, franchirLaPorte } from './infraction';
 import { chargeArmee, intentionLocale } from './localIntent';
 import { t, type MsgKey } from '../i18n';
 import type { RaisonDuRefus } from '../engine/journal';
@@ -109,7 +115,10 @@ import {
   apercuDeLaSeconde,
   ciblesDeLaDoubleFrappe,
   etapeDeProtection,
+  atteintsDeLAttaque,
+  withArmedStance,
   castZoneSpell,
+  souffleDuSort,
   castSpell,
   sortElu,
   spellSightOf,
@@ -139,6 +148,7 @@ import {
   testDeLAttaquant,
   refusDeCibleDeManoeuvre,
   type AttackOption,
+  ciblesDeManoeuvre,
 } from './combatManeuvers';
 import { captureMoveSnapshot, campAuContact } from './monde/combatGeometry';
 import { frapperAuBout, menerAuBout } from './combat/approche';
@@ -210,11 +220,10 @@ export interface TargetingMode {
   id: IdDeModeDeCiblage;
   /** Nom d'AFFICHAGE de la phase de ciblage, quand ce mode est un INTERLUDE (ciblage par la carte
    *  sans modale : Frappe Mortelle, 2ᵉ frappe, Surincantation, pose de zone, bordée, téléportation).
-   *  Rendu par le bandeau de phase de la console — la SORTIE, elle, vit au registre des actions
+   *  Rendu avec sa consigne (`consigneDuCiblage`) — la SORTIE, elle, vit au registre des actions
    *  (`surface: 'interlude'`). Absent = mode ordinaire, aucun bandeau. */
   label?: string;
-  /** CONSIGNE de la phase : ce que la carte attend du joueur (clé du catalogue `src/i18n`), rendue par
-   *  le MÊME bandeau que `label`. Absente = mode sans bandeau. */
+  /** CONSIGNE de la phase : ce que la carte attend du joueur (clé du catalogue `src/i18n`). Absente = mode ordinaire. */
   consigne?: MsgKey;
   affordance?(get: Get<Jeu>, active: Combatant, target: Combatant): HoverTargeting;
   candidates?(get: Get<Jeu>, active: Combatant): Combatant[];
@@ -317,7 +326,7 @@ export function piecesQuiVoient(get: Get, ship: Combatant, side: ShipPoste['side
 export function batteryBlock(get: Get, ship: Combatant, target: Combatant): { reason: 'arc' | 'range' | 'los' | 'tirEmpecheParLeTemps'; refus: RaisonDuRefus } | null {
   const s = get();
   const cat = catalogueDu(s);
-  const side = targetArc(capEnCombat(s, ship.id) ?? 'N', ship.pos!, target.pos!);
+  const side = targetArc(capEnCombat(s, ship.id) ?? 'N', directionDesCorps(s.scene, corpsDe(ship)!, corpsDe(target)!, cat));
   const chargees = bearingPostes(ship, side); // sur ce bord ET chargées (pas en cours de recharge, ch.12)
   if (!chargees.length) return { reason: 'arc', refus: { motif: 'bordeeNoArc', navire: nomDe(ship), cote: side } };
   const postes = piecesQuiTirent(get, ship, side);
@@ -330,9 +339,12 @@ export function batteryBlock(get: Get, ship: Combatant, target: Combatant): { re
   const voient = piecesQuiVoient(get, ship, side, target);
   const maxRange = Math.max(...(voient.length ? voient : postes).map((p) => effectiveRange(p.item.range, gbf) ?? 0)); // mètres — la plus longue pièce du bord
   const distance = distanceDeCombat(s.scene, ship, target, cat);
-  if (maxRange && rangeBandId(distance, maxRange, mpt, cat) == null)
+  if (maxRange && rangeBandId(distance, maxRange, mpt, ship, target, cat) == null)
     return { reason: 'range', refus: { motif: 'bordeeHorsPortee', navire: nomDe(ship) } };
-  return voient.length ? null : { reason: 'los', refus: { motif: 'ligneDeVueMasquee' } };
+  if (!voient.length) return { reason: 'los', refus: { motif: 'ligneDeVueMasquee' } };
+  // MDG 14 l.39
+  if (!piecesDuBord(s.scene, s.battle, ship, side, cat).length) return { reason: 'arc', refus: { motif: 'bordeeSansServant', navire: nomDe(ship) } };
+  return null;
 }
 
 /** Mode BORDÉE (navire) : le bord qui porte est dérivé de la cible (`targetArc`) ; réticule si une pièce
@@ -341,9 +353,13 @@ function batteryAffordance(get: Get, active: Combatant, target: Combatant): Hove
   if (campOf(target) === campOf(active) || isOutOfAction(target, catalogueDu(get()))) return { kind: 'none' };
   const block = batteryBlock(get, active, target);
   if (block) return { kind: 'invalid', reason: block.reason };
-  const side = targetArc(capEnCombat(get(), active.id) ?? 'N', active.pos!, target.pos!);
+  const side = targetArc(capEnCombat(get(), active.id) ?? 'N', directionDesCorps(get().scene, corpsDe(active)!, corpsDe(target)!, catalogueDu(get())));
   return { kind: 'ok', line: 'dashed', title: `Bordée ${side}`, skill: 'Tir de batterie', base: 0, mod: 0, dmg: null };
 }
+
+/** Le sort, ou l'une de ses options, peut-il viser un cadavre. LDB 42 l.110 ; CRB 067 l.93 ; HEPG 42 l.17 */
+const peutViserLesMorts = (spell: Pick<EntreeDuDataset<'spells'>, 'target' | 'surincantation'>): boolean =>
+  [spell.target, ...(spell.surincantation ?? []).flatMap((g) => (g.options ?? []).map((o) => o.sort?.target))].some((target) => viseLesMorts({ target: target ?? null }));
 
 /** Celui qui gît sur la case `pt` et que le sort armé peut viser : un Inconscient, ou un mort au sort qui vise les morts.
  *  LDB 42 l.110 ; LDB 48 l.546 ; CRB 067 l.93 ; CRB 071 l.139 */
@@ -351,7 +367,7 @@ export function gisantSousLeSort(get: Get, pt: Pt): Combatant | undefined {
   const { battle, catalogue: cat } = get();
   const spell = battle?.action === 'incantation' && entreeDe('spells', battle.selectedSpellId ?? undefined, cat);
   if (!battle || !spell) return undefined;
-  const gisant = (c: Combatant): boolean => (c.dead ? viseLesMorts(spell) : !c.outOfRencontre && isOutOfAction(c, cat));
+  const gisant = (c: Combatant): boolean => (c.dead ? peutViserLesMorts(spell) : !c.outOfRencontre && isOutOfAction(c, cat));
   return battle.combatants.find((c) => gisant(c) && c.pos && (c.pos.z ?? 0) === (pt.z ?? 0) && occupiesTile(c.pos, footprintN(c, cat), pt.x, pt.y));
 }
 
@@ -369,7 +385,7 @@ function castAffordance(get: Get, active: Combatant, target: Combatant): HoverTa
   const vif = !target.dead && !target.outOfRencontre;
   const enemyOk = vif && campOf(target) !== campOf(active);
   const allyOk = vif && campOf(target) === campOf(active);
-  const mortOk = !!target.dead && viseLesMorts(spell);
+  const mortOk = !!target.dead && peutViserLesMorts(spell);
   if (!mortOk && !(aff === 'ennemi' ? enemyOk : aff === 'allie' ? allyOk : enemyOk || allyOk))
     return { kind: 'none' };
   // Portée puis Ligne de Vue : la MÊME mesure que le clic et que `castSpell` (`castTargetBlock`) — une
@@ -377,7 +393,7 @@ function castAffordance(get: Get, active: Combatant, target: Combatant): HoverTa
   const horsAtteinte = castTargetBlock(get, active, spell, target);
   if (horsAtteinte) return horsAtteinte.reason === 'cible-invalide' ? { kind: 'none' } : { kind: 'invalid', reason: horsAtteinte.reason };
   const pv = previewCast(s, { missile: toucheParLIncantation(spell) }, active, target, spell, null, cat);
-  const dmg = missile ? missileDamage(spell, active, cat) : null;
+  const dmg = missile ? missileDamage(spell, active, cat, target) : null;
   return {
     kind: 'ok',
     line: 'dashed',
@@ -673,11 +689,11 @@ function testDeLaManoeuvre(active: Combatant, { id, def }: AttackOption, cat: Ca
 
 /** Lance la manœuvre `option` de l'actif sur `cible`, ou, sans elle, sur ceux que son `ciblage` rend : sans Test
  *  d'attaquant (`stat`) elle se résout sur-le-champ, sinon l'étape de son Test s'ouvre. LDB 85 l.170, l.290 ; CRB 115 l.374 */
-export function lancerLaManoeuvre(get: Get, set: Set, active: Combatant, option: AttackOption, cible?: Combatant): void {
+export function lancerLaManoeuvre(get: Get, set: Set, passe: LaissezPasser, active: Combatant, option: AttackOption, cible?: Combatant): void {
   const battle = get().battle!;
   set({ battle: { ...battle, action: null, selectedAttack: undefined } });
-  if (!option.def?.stat) return jouerLaManoeuvreSansTest(get, set, active, option.id, cible);
-  const etape = etapeDeManoeuvre(get, active, { attaque: option.id, cible: cible?.id, avantage: option.modeDAvantage === 'variable' ? spendableAdvantage(battle, active) : option.cost.advantage });
+  if (!option.def?.stat) return jouerLaManoeuvreSansTest(get, set, passe, active, option.id, cible);
+  const etape = etapeDeManoeuvre(get, active, { attaque: option.id, cible: cible?.id, avantage: option.modeDAvantage === 'variable' ? spendableAdvantage(battle, active) : option.cost.advantage, passe });
   if (etape) ouvrirLEtape(get, set, etape, t('fenetre.manoeuvre'));
 }
 
@@ -698,7 +714,10 @@ function attackClickCommit(get: Get, set: Set, active: Combatant, id: string, op
   // maneuver/tentacle mappent sur leur option).
   const option = selectedAttackOption(scene, active, battle, cat);
   if (!option || !scene) return;
-  if (!cibleDAttaque(battle, active, target, cat)) return;
+  if (!cibleDAttaque(battle, active, target, cat)) {
+    refuserGesteDuSiege(get, set, { motif: 'cibleDeSonCamp', qui: nomDe(target) });
+    return;
+  }
   const plan = planDuGeste(get, active, target, option);
   const refus = refusDAttaque(get, active, target, option, plan, { approche: chargeArmee(opts?.intentionId ?? null) });
   if (refus) {
@@ -708,11 +727,19 @@ function attackClickCommit(get: Get, set: Set, active: Combatant, id: string, op
     bus.emit(EVT.SCENE_DIRTY);
     return;
   }
+  // L'intention voyage avec le clic rejoué (`franchirLaPorte`), et la cible du couple monté y reste choisie.
+  const franchir = (victimes: readonly Combatant[]): LaissezPasser | null => franchirLaPorte(get, set, active, victimes.map(agressionDe),
+    { verbe: 'cliquerLeCombattant', args: [id, { confirm: true, ...(opts?.skipMountChoice ? { skipMountChoice: true } : {}), ...(opts?.intentionId ? { intentionId: opts.intentionId } : {}) }] });
   // « Au Contact » (LDB 62 l.176) : action de Test opposé (pas une frappe) → flux dédié, jamais l'approche-puis-frappe.
   if (option.targeting === 'aucontact') return get().ouvrirLAuContact(target.id);
   // Empoignade (LDB 14 l.161) : action de Test opposé de Force entre deux Empoignés → flux dédié.
   if (option.targeting === 'grapple') return get().ouvrirLEmpoignade(target.id, option.kind);
-  if (option.targeting === 'zone') return lancerLaManoeuvre(get, set, active, option, target);
+  if (option.targeting === 'zone') {
+    const passe = franchir(option.def ? ciblesDeManoeuvre(scene, battle, voileDuLieu(get(), active), active, option.def, target, cat).affected : []);
+    if (passe) lancerLaManoeuvre(get, set, passe, active, option, target);
+    return;
+  }
+
   // === MÊLÉE : approche-puis-frappe (le SEUL exécuteur charge/moveAttack du jeu) ===
   if (!plan || plan.kind === 'bloque') return;
   // Tap 1 : APERÇU — sauf confirmation (tests), ré-entrée du choix cavalier/monture,
@@ -735,6 +762,11 @@ function attackClickCommit(get: Get, set: Set, active: Combatant, id: string, op
       return;
     }
   }
+  // Une approche se conclut en mêlée (`attackPlan`).
+  const atteints = plan.kind === 'attaque'
+    ? atteintsDeLAttaque(get, withArmedStance(get, { attackerId: active.id, targetId: target.id, location: null, result: null, freeManeuverId: option.freeManeuverId, weaponUid: option.weaponUid }))
+    : [target];
+  if (!franchir(atteints)) return;
   // Peur (LDB 21 l.27) : charger / rejoindre une source de Peur = s'en RAPPROCHER (`retenuParLaPeur`).
   if ((plan.kind === 'charge' || plan.kind === 'deplacementEtAttaque') && retenuParLaPeur(get, set, active, plan.dest, { kind: 'entity', id, intentionId: opts?.intentionId })) return;
   if (battle.preview) set({ battle: { ...get().battle!, preview: null } });
@@ -816,6 +848,11 @@ function attackClickCommit(get: Get, set: Set, active: Combatant, id: string, op
   frapperAuBout(get, set, active, target, pa, coutPaye, apresDeplacement);
 }
 
+/** Ceux que `spell`, lancé sur `cible`, viserait : elle, ou ceux du Souffle qu'il délivre. */
+export const visesDuClic = (s: Jeu & CatalogueDeLaPartie, active: Combatant, spell: EntreeDuDataset<'spells'>, cible: Combatant): Combatant[] => {
+  return spell.breathAttack && s.battle ? ciblesDeManoeuvre(s.scene, s.battle, voileDuLieu(s, active), active, souffleDuSort(active, spell, spell.breathAttack, drsMedians(s.catalogue), s.catalogue).def, cible, s.catalogue).affected : [cible];
+};
+
 /** CAST : un token n'est pas une cible de ZONE (la zone se pose après le jet) → modale ; sinon
  *  l'incantation vise l'allié/ennemi/soi. */
 function castClickCommit(get: Get, set: Set, active: Combatant, id: string): void {
@@ -832,10 +869,11 @@ function castClickCommit(get: Get, set: Set, active: Combatant, id: string): voi
     if (horsAtteinte.refus.motif === 'detourneDeLaCible') avertirLeDetourne(active, target);
     return void refuserGeste(get, set, horsAtteinte.refus);
   }
+  const geste: GesteRetenu = { verbe: 'cliquerLeCombattant', args: [id, { confirm: true }] };
   // Sort de ZONE : un token n'est pas une cible (la zone se pose après le jet) → modale.
-  if (castZoneSpell(get, set, active, battle.selectedSpellId, battle.selectedSupportUid, battle.sortLibre)) return;
+  if (castZoneSpell(get, set, active, battle.selectedSpellId, geste, battle.selectedSupportUid, battle.sortLibre)) return;
   // L'incantation peut viser un allié, un ennemi ou soi-même.
-  castSpell(get, set, active, target, battle.selectedSpellId, battle.selectedSupportUid, undefined, battle.sortLibre);
+  castSpell(get, set, active, target, battle.selectedSpellId, geste, battle.selectedSupportUid, undefined, battle.sortLibre);
 }
 
 // ───────────────────────────────────────────────────────────────────────────
@@ -857,6 +895,7 @@ function pushCommitTile(get: Get, set: Set, active: Combatant, pt: Pt): void {
  *  Sort qui vise un objet : celui de la case cliquée ; une porte : celle qui borde la case, ou le contenant qui s'y tient. Tout autre : clic-sol sans effet en mode cast. */
 function castCommitTile(get: Get, set: Set, active: Combatant, pt: Pt): void {
   const { battle, scene, catalogue: cat } = get();
+  const geste: GesteRetenu = { verbe: 'cliquerLaCaseDuCombat', args: [{ ...pt }] };
   const cible = entreeDe('spells', battle?.selectedSpellId ?? undefined, cat)?.target;
   const decor = scene && cible?.kind === 'decor' && cible.quoi.includes('objet') ? decorsEnCaseEtage(scene, pt.x, pt.y, pt.z ?? 0, cat)[0] : undefined;
   const porte = scene && !decor && cible?.kind === 'decor' && cible.quoi.includes('porte')
@@ -864,9 +903,9 @@ function castCommitTile(get: Get, set: Set, active: Combatant, pt: Pt): void {
       .find((id) => fermetureDe(scene, id, cat)) : undefined;
   const visee = decor?.id ?? porte;
   const vise = visee ? decorVise(scene, visee, cat) : undefined;
-  if (vise && battle?.selectedSpellId && (battle.sortLibre || !battle.acted) && !get().pendingCast) return castSpell(get, set, active, vise, battle.selectedSpellId, battle.selectedSupportUid, undefined, battle.sortLibre);
+  if (vise && battle?.selectedSpellId && (battle.sortLibre || !battle.acted) && !get().pendingCast) return castSpell(get, set, active, vise, battle.selectedSpellId, geste, battle.selectedSupportUid, undefined, battle.sortLibre);
   if (battle && battle.action === 'incantation' && battle.selectedSpellId && (battle.sortLibre || !battle.acted) && !get().pendingCast) {
-    castZoneSpell(get, set, active, battle.selectedSpellId, battle.selectedSupportUid, battle.sortLibre);
+    castZoneSpell(get, set, active, battle.selectedSpellId, geste, battle.selectedSupportUid, battle.sortLibre);
   }
 }
 
@@ -940,7 +979,15 @@ const OVERCAST_MODE = {
     if (!pc || !caster || !spell) return [];
     return overcastTargetCandidates(s.scene, pool, caster, pc.targetId, spell, pc.overcast?.range ?? 0, spellSightOf(get), cat);
   },
-  commitCombatant: (get, _set, _active, id) => { get().jetRegler('incantation', 'ciblesSupplementaires', ciblesBasculees(get().pendingCast?.extraTargetIds, id)); },
+  commitCombatant: (get, set, _active, id) => {
+    const s = get();
+    const pc = s.pendingCast;
+    const [caster, cible] = [pc ? actorIn(s, pc.casterId) : undefined, actorIn(s, id)];
+    const spell = pc && effectiveSpellOf(pc, caster, s.catalogue);
+    if (caster && cible && spell && !pc.extraTargetIds?.includes(id)
+      && !franchirLaPorte(get, set, caster, faitsDuSort(caster, [cible], spell, s.catalogue, 'aChoisir'), { verbe: 'cliquerLeCombattant', args: [id] })) return;
+    get().jetRegler('incantation', 'ciblesSupplementaires', ciblesBasculees(pc?.extraTargetIds, id));
+  },
 } satisfies TargetingMode;
 /** Les adversaires que l'étape de désignation ouverte offre (`designationOuverte`). */
 const adversairesEnOption = (get: Get<Jeu>): Combatant[] =>
@@ -1061,6 +1108,12 @@ export function currentTargetingMode(get: Get<Jeu>): TargetingMode {
   if (action === 'teleportation') return TELEPORT_MODE;
   if (action === 'poussee') return PUSH_MODE;
   return ATTACK_MODE;
+}
+
+/** Ce que la carte attend du joueur sous le mode de ciblage en cours : la phase et sa consigne ; `null` sous un mode ordinaire. */
+export function consigneDuCiblage(get: Get<Jeu>): { phase: string; consigne: MsgKey } | null {
+  const { label, consigne } = currentTargetingMode(get);
+  return label && consigne ? { phase: label, consigne } : null;
 }
 
 /**

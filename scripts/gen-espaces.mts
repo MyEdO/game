@@ -20,7 +20,7 @@
  * ids de son univers —, la SOUS-LISTE MARQUÉE (`?!champ,…`) qu'une
  * source prend pour univers ou pool a la sienne, et le catalogue de spécialisations de chaque
  * entrée OUVERTE son espace de LIBELLÉS. Les ids de chaque clé sont ceux d'`idsDeLEspace`, le calcul
- * que le régime vivant fait sur les racines vivantes (`src/data/overrides.ts`), dans l'ORDRE DE LA
+ * que le catalogue du processus fait sur les racines vivantes (`src/data/catalogueDuProcessus.ts`), dans l'ORDRE DE LA
  * DONNÉE. Aucune validation n'y lit l'index : un espace neuf et son premier désignateur entrent dans
  * le même commit — et une table VIDE rend le même index : un index en conflit ou sans `IDS_PAR_ESPACE`
  * est remplacé par une table vide AVANT que les modules qui l'importent (`_registry.generated` → defs →
@@ -249,7 +249,7 @@ export async function indexDesIds(): Promise<{ table: Map<string, readonly strin
     for (const cle of [source.univers, source.pool ?? source.univers]) {
       if (table.has(cle)) continue;
       const filtre = lireCleDEspace(cle).filtre;
-      if (!filtre?.horsMarqueurs && !filtre?.tous) throw new Error(`gen-espaces: SOURCES_DE_SPECS.${nom} : « ${cle} » n'est aucun espace mesuré.`);
+      if (!filtre?.horsMarqueurs && !filtre?.unDesMarqueurs && !filtre?.tous) throw new Error(`gen-espaces: SOURCES_DE_SPECS.${nom} : « ${cle} » n'est aucun espace mesuré.`);
       poser(cle);
     }
     if (!idsDeLEspace(cleDesLibellesDeLaSource(source), lire)?.length) throw new Error(`gen-espaces: SOURCES_DE_SPECS.${nom} : son libellé ne se lit sur aucun élément de son univers.`);
@@ -372,8 +372,8 @@ async function rendu(): Promise<{ textes: Map<string, string>; table: Map<string
     ` * INDEX DES IDS : les ids de chaque ESPACE DE NOMS de \`src/data\`, par CLÉ D'ESPACE\n` +
     ` * (\`grammaire/cle-d-espace.ts\`), figés au commit. Un parse n'en lit rien : \`idDe\` (\`grammaire/ref.ts\`)\n` +
     ` * juge l'id contre le catalogue de sa fenêtre (\`parserSousCatalogue\`, \`schemas/catalogue/references.ts\`).\n` +
-    ` * Le lit un appelant sans catalogue (\`src/data/lecturesDuProcessus.ts\`), après le régime vivant que pose\n` +
-    ` * \`src/data/overrides.ts\` : les ids recalculés sur les RACINES VIVANTES par le même calcul (\`idsDeLEspace\`).\n` +
+    ` * Aucune page ne le charge : les gardes et les scripts le lisent, et un test le tient égal aux ids du catalogue du\n` +
+    ` * processus (\`src/data/racines-vivantes.test.ts\`).\n` +
     ` */\n`;
   const entrees = [...table].map(([cle, ids]) => `  ${litteralJs(cle)}: [${ids.map(litteralJs).join(', ')}],\n`).join('');
   const body = enTete + `export const IDS_PAR_ESPACE: Readonly<Record<string, readonly string[]>> = {\n` + entrees + `};\n`;
@@ -381,7 +381,7 @@ async function rendu(): Promise<{ textes: Map<string, string>; table: Map<string
     banniere +
     `/** Union LITTÉRALE des ids de chaque espace : un id absent de la donnée ne compile pas. */\n` +
     `export type IdsParEspace = {\n` +
-    [...table].map(([cle, ids]) => `  readonly ${litteralJs(cle)}: ${ids.length ? ids.map(litteralJs).join(' | ') : 'never'};\n`).join('') +
+    [...table].map(([cle, ids]) => `  readonly ${litteralJs(cle)}: ${ids.length ? ids.map(litteralJs).join('|') : 'never'};\n`).join('') +
     `};\n\n` +
     `/** TYPE DE VALEUR de chaque règle optionnelle (\`${FICHIER_DES_REGLES}\`), que rend \`rule(id)\` (\`engine/policy.ts\`) :\n` +
     ` *  \`boolean\` (flag), \`number\` (param), l'union littérale de ses \`options\` (mode). */\n` +

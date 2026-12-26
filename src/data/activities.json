@@ -2712,6 +2712,9 @@
           {
             "op": "sinMod",
             "amount": -2
+          },
+          {
+            "op": "penitenceAchevee"
           }
         ],
         "note": "Si vous réussissez, enlevez 1 point de Péché, ou 2 sur un Succès Impressionnant (+4 DR) ou mieux."
@@ -2723,6 +2726,9 @@
           {
             "op": "sinMod",
             "amount": -2
+          },
+          {
+            "op": "penitenceAchevee"
           }
         ],
         "note": "Si vous réussissez, enlevez 1 point de Péché, ou 2 sur un Succès Impressionnant (+4 DR) ou mieux."
@@ -2734,6 +2740,9 @@
           {
             "op": "sinMod",
             "amount": -1
+          },
+          {
+            "op": "penitenceAchevee"
           }
         ],
         "note": "Si vous réussissez, enlevez 1 point de Péché."
@@ -2745,6 +2754,9 @@
           {
             "op": "sinMod",
             "amount": -1
+          },
+          {
+            "op": "penitenceAchevee"
           }
         ],
         "note": "Si vous réussissez, enlevez 1 point de Péché."
@@ -2764,7 +2776,6 @@
       },
       {
         "on": "maladresse",
-        "resolver": "wrathOfTheGods",
         "note": "Si vous faites une Maladresse sur le jet, réalisez un Test sur le Tableau de la Colère des Dieux (WFJDR, p. 218) à la place."
       }
     ],
@@ -3560,6 +3571,13 @@
       },
       {
         "skill": {
+          "id": "divertissement",
+          "spec": "interpretation"
+        },
+        "difficulty": "intermediaire"
+      },
+      {
+        "skill": {
           "id": "perception"
         },
         "difficulty": "intermediaire"
@@ -3834,7 +3852,8 @@
       },
       {
         "skill": {
-          "id": "divertissement"
+          "id": "divertissement",
+          "spec": "interpretation"
         },
         "difficulty": "intermediaire"
       }
@@ -4633,6 +4652,383 @@
     "outcomes": []
   },
   {
+    "id": "plan-de-l-ingenieur",
+    "type": "activities",
+    "label": "Le plan de l’ingénieur",
+    "icon": "scenario/piege",
+    "contexts": [
+      "bataille-round"
+    ],
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 90,
+      "note": "ADE II 08 l.314"
+    },
+    "sceneKind": "test",
+    "tests": [
+      {
+        "skill": {
+          "id": "discretion"
+        },
+        "difficulty": "intermediaire"
+      },
+      {
+        "skill": {
+          "id": "corps-a-corps"
+        },
+        "difficulty": "intermediaire"
+      }
+    ],
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "08",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "option-facteurs-environnementaux",
+          "secOcc": 1,
+          "row": "2",
+          "col": "Facteur environnemental",
+          "sum": "bf644e26dd176905"
+        }
+      ]
+    },
+    "outcomes": [],
+    "stake": [
+      {
+        "genre": "reussite",
+        "titre": "Réussite",
+        "effet": "les pièges sont neutralisés."
+      }
+    ],
+    "stakeForm": "descripteur",
+    "maison": "La règle ne dit pas quel Test : Discrétion ou Corps à corps, au choix, Intermédiaire (+0) comme les autres Scènes cinématiques."
+  },
+  {
+    "id": "equipes-des-armes-de-siege",
+    "type": "activities",
+    "label": "Les Équipes des armes de siège",
+    "icon": "scenario/siege",
+    "contexts": [
+      "bataille-round"
+    ],
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 90,
+      "note": "ADE II 08 l.315"
+    },
+    "sceneKind": "test",
+    "tests": [
+      {
+        "skill": {
+          "id": "corps-a-corps"
+        },
+        "difficulty": "intermediaire"
+      },
+      {
+        "skill": {
+          "id": "projectiles"
+        },
+        "difficulty": "intermediaire"
+      }
+    ],
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "08",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "option-facteurs-environnementaux",
+          "secOcc": 1,
+          "row": "3",
+          "col": "Facteur environnemental",
+          "sum": "633fbd4bc351f09c"
+        }
+      ]
+    },
+    "outcomes": [
+      {
+        "on": "reussite",
+        "battle": [
+          {
+            "side": "ennemi",
+            "target": "might",
+            "scale": "fixed",
+            "amount": -5
+          }
+        ]
+      }
+    ],
+    "stake": [
+      {
+        "genre": "reussite",
+        "titre": "Réussite",
+        "effet": "les armes de siège se taisent, puis tirent sur l’armée ennemie : −5 de Puissance ennemie."
+      }
+    ],
+    "stakeForm": "descripteur",
+    "maison": "La règle ne dit pas quel Test : Corps à corps ou Projectiles, au choix, Intermédiaire (+0) comme les autres Scènes cinématiques."
+  },
+  {
+    "id": "arracher-les-broussailles",
+    "type": "activities",
+    "label": "Arracher les broussailles",
+    "icon": "objet/dague",
+    "contexts": [
+      "bataille-round"
+    ],
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 90,
+      "note": "ADE II 08 l.318"
+    },
+    "sceneKind": "test",
+    "lame": true,
+    "tests": [
+      {
+        "skill": {
+          "id": "corps-a-corps"
+        },
+        "difficulty": "intermediaire"
+      }
+    ],
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "08",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "option-facteurs-environnementaux",
+          "secOcc": 1,
+          "row": "6",
+          "col": "Facteur environnemental",
+          "sum": "97ac3e8e7c99f011"
+        }
+      ]
+    },
+    "outcomes": [],
+    "stake": [
+      {
+        "genre": "reussite",
+        "titre": "Réussite",
+        "effet": "les broussailles ne gênent plus personne."
+      }
+    ],
+    "stakeForm": "descripteur"
+  },
+  {
+    "id": "controle-du-pont",
+    "type": "activities",
+    "label": "Le contrôle du pont",
+    "icon": "drapeau/posture-defensive",
+    "contexts": [
+      "bataille-round"
+    ],
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 90,
+      "note": "ADE II 08 l.319"
+    },
+    "sceneKind": "test",
+    "tests": [
+      {
+        "skill": {
+          "id": "corps-a-corps"
+        },
+        "difficulty": "intermediaire"
+      },
+      {
+        "skill": {
+          "id": "athletisme"
+        },
+        "difficulty": "intermediaire"
+      }
+    ],
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "08",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "option-facteurs-environnementaux",
+          "secOcc": 1,
+          "row": "7",
+          "col": "Facteur environnemental",
+          "sum": "2144673966e556c8"
+        }
+      ]
+    },
+    "outcomes": [],
+    "stake": [
+      {
+        "genre": "reussite",
+        "titre": "Réussite",
+        "effet": "vos troupes passent par le pont ; l’ennemi traverse la rivière."
+      }
+    ],
+    "stakeForm": "descripteur",
+    "maison": "La règle ne dit pas quel Test : Corps à corps ou Athlétisme, au choix, Intermédiaire (+0) comme les autres Scènes cinématiques."
+  },
+  {
+    "id": "source-de-l-incendie",
+    "type": "activities",
+    "label": "La source de l’incendie",
+    "icon": "action/viser",
+    "contexts": [
+      "bataille-round"
+    ],
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 90,
+      "note": "ADE II 08 l.320"
+    },
+    "sceneKind": "test",
+    "tests": [
+      {
+        "skill": {
+          "id": "perception"
+        },
+        "difficulty": "intermediaire"
+      },
+      {
+        "skill": {
+          "id": "corps-a-corps"
+        },
+        "difficulty": "intermediaire"
+      }
+    ],
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "08",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "option-facteurs-environnementaux",
+          "secOcc": 1,
+          "row": "8",
+          "col": "Facteur environnemental",
+          "sum": "e30914d2546fa05f"
+        }
+      ]
+    },
+    "outcomes": [],
+    "stake": [
+      {
+        "genre": "reussite",
+        "titre": "Réussite",
+        "effet": "l’incendie s’éteint à la fin du Round de bataille suivant."
+      }
+    ],
+    "stakeForm": "descripteur",
+    "maison": "La règle ne dit pas quel Test : Perception ou Corps à corps, au choix, Intermédiaire (+0) comme les autres Scènes cinématiques."
+  },
+  {
+    "id": "le-necromancien",
+    "type": "activities",
+    "label": "Le nécromancien",
+    "icon": "scenario/magie",
+    "contexts": [
+      "bataille-round"
+    ],
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 90,
+      "note": "ADE II 08 l.321"
+    },
+    "sceneKind": "test",
+    "tests": [
+      {
+        "skill": {
+          "id": "corps-a-corps"
+        },
+        "difficulty": "intermediaire"
+      },
+      {
+        "skill": {
+          "id": "projectiles"
+        },
+        "difficulty": "intermediaire"
+      }
+    ],
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "08",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "option-facteurs-environnementaux",
+          "secOcc": 1,
+          "row": "9",
+          "col": "Facteur environnemental",
+          "sum": "152de55138852f46"
+        }
+      ]
+    },
+    "outcomes": [],
+    "stake": [
+      {
+        "genre": "reussite",
+        "titre": "Réussite",
+        "effet": "les morts retombent : l’armée ennemie perd toute la Puissance qu’ils lui ont donnée."
+      }
+    ],
+    "stakeForm": "descripteur",
+    "maison": "La règle ne dit pas quel Test : Corps à corps ou Projectiles, au choix, Intermédiaire (+0) comme les autres Scènes cinématiques."
+  },
+  {
+    "id": "la-structure-terrifiante",
+    "type": "activities",
+    "label": "La structure terrifiante",
+    "icon": "drapeau/peur",
+    "contexts": [
+      "bataille-round"
+    ],
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 90,
+      "note": "ADE II 08 l.322"
+    },
+    "sceneKind": "test",
+    "tests": [
+      {
+        "skill": {
+          "id": "corps-a-corps"
+        },
+        "difficulty": "intermediaire"
+      },
+      {
+        "skill": {
+          "id": "athletisme"
+        },
+        "difficulty": "intermediaire"
+      }
+    ],
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "08",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "option-facteurs-environnementaux",
+          "secOcc": 1,
+          "row": "10",
+          "col": "Facteur environnemental",
+          "sum": "3b3b3f5b602be866"
+        }
+      ]
+    },
+    "outcomes": [],
+    "stake": [
+      {
+        "genre": "reussite",
+        "titre": "Réussite",
+        "effet": "la structure est détruite : l’armée alliée ne subit plus de pénalité."
+      }
+    ],
+    "stakeForm": "descripteur",
+    "maison": "La règle ne dit pas quel Test : Corps à corps ou Athlétisme, au choix, Intermédiaire (+0) comme les autres Scènes cinématiques."
+  },
+  {
     "id": "rassemblement",
     "type": "activities",
     "label": "Rassemblement",
@@ -4674,7 +5070,8 @@
         "effet": "tu regagnes autant de Blessures que ton DR plus ton Bonus d'Endurance."
       }
     ],
-    "stakeForm": "descripteur"
+    "stakeForm": "descripteur",
+    "maison": "Entre deux Rounds de bataille, chaque Personnage peut recevoir un nouveau Test de Guérison et une nouvelle dose, comme après une rencontre : il regagne le Bonus d’Intelligence du soigneur plus son DR, en plus de son propre Test de Résistance."
   },
   {
     "id": "dressage",
@@ -6608,9 +7005,59 @@
               "on": "heros",
               "ops": [
                 {
-                  "op": "grantReverseToken"
+                  "op": "grantReverseToken",
+                  "aDesigner": true
+                },
+                {
+                  "op": "renseignerSurLaCible",
+                  "revele": "identite",
+                  "aDesigner": true
                 }
               ]
+            }
+          },
+          {
+            "kind": "si",
+            "condition": {
+              "kind": "slThreshold",
+              "op": ">=",
+              "value": "impressionnant"
+            },
+            "alors": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "renseignerSurLaCible",
+                    "revele": "force",
+                    "aDesigner": true
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "kind": "si",
+            "condition": {
+              "kind": "slThreshold",
+              "op": ">=",
+              "value": "stupefiant"
+            },
+            "alors": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "renseignerSurLaCible",
+                    "revele": "faiblesse",
+                    "aDesigner": true
+                  }
+                ]
+              }
             }
           },
           {
@@ -6627,8 +7074,27 @@
         ]
       },
       "echec": {
-        "kind": "sequence",
-        "etapes": []
+        "kind": "si",
+        "condition": {
+          "kind": "slThreshold",
+          "op": "<=",
+          "value": "impressionnant"
+        },
+        "alors": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "renseignerSurLaCible",
+                "revele": "identite",
+                "faux": true,
+                "aDesigner": true
+              }
+            ]
+          }
+        }
       }
     },
     "temps": {
@@ -6652,11 +7118,16 @@
       {
         "genre": "reussite",
         "titre": "Réussite",
-        "effet": "un jeton d'inversion sur un Test concernant ta cible, pour ta prochaine aventure."
+        "effet": "un jeton d'inversion sur un Test concernant ta cible, pour ta prochaine aventure, et ce que tu apprends d'elle."
       }
     ],
     "stakeForm": "descripteur",
-    "enGeole": {}
+    "enGeole": {},
+    "designe": [
+      "personne",
+      "lieu"
+    ],
+    "maison": "Le livre laisse au MJ les informations selon le DR et la Difficulté à modifier (LDB 23 l.215-218). Valeur maison : un Succès dit qui est la cible, un Succès Impressionnant sa force, un Succès Stupéfiant sa faiblesse, un Échec Impressionnant un mensonge ; la Difficulté reste Intermédiaire (+0)."
   },
   {
     "id": "observer-une-cible-5e",
@@ -6697,21 +7168,94 @@
         "difficulty": "intermediaire"
       },
       "reussite": {
-        "kind": "effet",
-        "effet": {
-          "type": "ops",
-          "on": "heros",
-          "ops": [
-            {
-              "op": "grantReverseToken",
-              "sens": "avantage"
+        "kind": "sequence",
+        "etapes": [
+          {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "grantReverseToken",
+                  "aDesigner": true
+                },
+                {
+                  "op": "renseignerSurLaCible",
+                  "revele": "identite",
+                  "aDesigner": true
+                }
+              ]
             }
-          ]
-        }
+          },
+          {
+            "kind": "si",
+            "condition": {
+              "kind": "slThreshold",
+              "op": ">=",
+              "value": "impressionnant"
+            },
+            "alors": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "renseignerSurLaCible",
+                    "revele": "force",
+                    "aDesigner": true
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "kind": "si",
+            "condition": {
+              "kind": "slThreshold",
+              "op": ">=",
+              "value": "stupefiant"
+            },
+            "alors": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "renseignerSurLaCible",
+                    "revele": "faiblesse",
+                    "aDesigner": true
+                  }
+                ]
+              }
+            }
+          }
+        ]
       },
       "echec": {
-        "kind": "sequence",
-        "etapes": []
+        "kind": "si",
+        "condition": {
+          "kind": "slThreshold",
+          "op": "<=",
+          "value": "impressionnant"
+        },
+        "alors": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "renseignerSurLaCible",
+                "revele": "identite",
+                "faux": true,
+                "aDesigner": true
+              }
+            ]
+          }
+        }
       }
     },
     "temps": {
@@ -6721,11 +7265,16 @@
       {
         "genre": "reussite",
         "titre": "Réussite",
-        "effet": "l'Avantage sur un Test concernant ta cible, une fois pendant ta prochaine aventure."
+        "effet": "l'Avantage sur un Test concernant ta cible, une fois pendant ta prochaine aventure, et ce que tu apprends d'elle."
       }
     ],
     "stakeForm": "descripteur",
-    "enGeole": {}
+    "enGeole": {},
+    "designe": [
+      "personne",
+      "lieu"
+    ],
+    "maison": "Le livre laisse au MJ les informations ou la désinformation selon le DR (CRB 048 l.212). Valeur maison : un Succès dit qui est la cible, un Succès Impressionnant sa force, un Succès Stupéfiant sa faiblesse, un Échec Impressionnant un mensonge."
   },
   {
     "id": "recherche-de-savoir",
@@ -7162,7 +7711,12 @@
         "effet": "rien."
       }
     ],
-    "stakeForm": "descripteur"
+    "stakeForm": "descripteur",
+    "designe": [
+      "personne",
+      "lieu",
+      "faction"
+    ]
   },
   {
     "id": "semer-dissension-emeute-5e",
@@ -7226,7 +7780,12 @@
         "effet": "la dissension échoue."
       }
     ],
-    "stakeForm": "descripteur"
+    "stakeForm": "descripteur",
+    "designe": [
+      "personne",
+      "lieu",
+      "faction"
+    ]
   },
   {
     "id": "fanmaris",
@@ -7241,7 +7800,7 @@
     },
     "source": {
       "book": "aux-armes",
-      "page": 138
+      "page": 137
     },
     "flow": {
       "kind": "test",
@@ -7268,15 +7827,36 @@
         ]
       },
       "reussite": {
-        "kind": "effet",
-        "effet": {
-          "type": "journal",
-          "desc": "Une fois pendant ta prochaine aventure, après un Round de combat à viser ton adversaire, tu pourras accomplir un Tir parfait.",
-          "adapteDe": {
-            "book": "aux-armes",
-            "page": 138
+        "kind": "sequence",
+        "etapes": [
+          {
+            "kind": "effet",
+            "effet": {
+              "type": "journal",
+              "desc": "Une fois pendant ta prochaine aventure, après un Round de combat à viser ton adversaire, tu pourras accomplir un Tir parfait.",
+              "adapteDe": {
+                "book": "aux-armes",
+                "page": 138
+              }
+            }
+          },
+          {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "grantTrait",
+                  "trait": {
+                    "id": "tir-parfait-de-fanmaris"
+                  },
+                  "pourLaProchaineAventure": "pendant"
+                }
+              ]
+            }
           }
-        }
+        ]
       },
       "echec": {
         "kind": "sequence",
@@ -7335,15 +7915,36 @@
         ]
       },
       "reussite": {
-        "kind": "effet",
-        "effet": {
-          "type": "journal",
-          "desc": "Une fois pendant ta prochaine aventure, après au moins un Round Engagé contre un adversaire, tu pourras employer la Défense de Leitdorf.",
-          "adapteDe": {
-            "book": "aux-armes",
-            "page": 137
+        "kind": "sequence",
+        "etapes": [
+          {
+            "kind": "effet",
+            "effet": {
+              "type": "journal",
+              "desc": "Une fois pendant ta prochaine aventure, après au moins un Round Engagé contre un adversaire, tu pourras employer la Défense de Leitdorf.",
+              "adapteDe": {
+                "book": "aux-armes",
+                "page": 137
+              }
+            }
+          },
+          {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "grantTrait",
+                  "trait": {
+                    "id": "defense-de-leitdorf"
+                  },
+                  "pourLaProchaineAventure": "pendant"
+                }
+              ]
+            }
           }
-        }
+        ]
       },
       "echec": {
         "kind": "sequence",
@@ -7391,6 +7992,18 @@
       "book": "aux-armes",
       "page": 138
     },
+    "when": {
+      "kind": "talent",
+      "id": "coude-a-coude",
+      "rang": 2
+    },
+    "refus": {
+      "texte": "Il faut au moins deux rangs du Talent Coude-à-coude pour enseigner cette méthode.",
+      "adapteDe": {
+        "book": "aux-armes",
+        "page": 138
+      }
+    },
     "flow": {
       "kind": "test",
       "test": {
@@ -7415,15 +8028,35 @@
         ]
       },
       "reussite": {
-        "kind": "effet",
-        "effet": {
-          "type": "journal",
-          "desc": "Pour chaque DR, tu peux donner à un Personnage un rang du Talent Coude-à-coude pour toute ta prochaine aventure.",
-          "adapteDe": {
-            "book": "aux-armes",
-            "page": 138
+        "kind": "sequence",
+        "etapes": [
+          {
+            "kind": "effet",
+            "effet": {
+              "type": "journal",
+              "desc": "Pour chaque DR, tu peux donner à un Personnage un rang du Talent Coude-à-coude pour toute ta prochaine aventure.",
+              "adapteDe": {
+                "book": "aux-armes",
+                "page": 138
+              }
+            }
+          },
+          {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "preterUnTalent",
+                  "talent": {
+                    "id": "coude-a-coude"
+                  }
+                }
+              ]
+            }
           }
-        }
+        ]
       },
       "echec": {
         "kind": "sequence",
@@ -8255,61 +8888,6 @@
       "book": "vents-de-la-magie",
       "page": 49
     },
-    "flow": {
-      "kind": "test",
-      "test": {
-        "skill": {
-          "id": "metier",
-          "spec": "alchimiste"
-        },
-        "difficulty": "intermediaire"
-      },
-      "reussite": {
-        "kind": "sequence",
-        "etapes": []
-      },
-      "echec": {
-        "kind": "si",
-        "condition": {
-          "kind": "maladresse"
-        },
-        "alors": {
-          "kind": "sequence",
-          "etapes": [
-            {
-              "kind": "effet",
-              "effet": {
-                "type": "journal",
-                "desc": "Le procédé tourne à la catastrophe : tu tires sur le Tableau des Catastrophes de brassage, aggravé de tes degrés d’échec.",
-                "adapteDe": {
-                  "book": "vents-de-la-magie",
-                  "page": 49
-                }
-              }
-            },
-            {
-              "kind": "effet",
-              "effet": {
-                "type": "ops",
-                "on": "heros",
-                "ops": [
-                  {
-                    "op": "rollTable",
-                    "table": {
-                      "id": "vdm-catastrophes-de-brassage"
-                    },
-                    "drAjoute": "negatif"
-                  }
-                ]
-              }
-            }
-          ]
-        }
-      }
-    },
-    "temps": {
-      "activites": 1
-    },
     "descRef": {
       "book": "vents-de-la-magie",
       "ch": "03",
@@ -8324,19 +8902,296 @@
         }
       ]
     },
-    "maison": "Aucune Difficulté n'est fixée pour la Basse Alchimie en général (elle l'est par artefact) : Intermédiaire (+0) par défaut.",
-    "blocked": {
-      "ticket": "#730",
-      "raison": "Le catalogue des Produits alchimiques (VDM 03 folios 50-51) manque à la donnée : la réussite ne produit toujours rien ; le gate de laboratoire ou Talent Concocter (VDM 03 l.596) n'a pas de champ sur ActivityDef."
-    },
     "stake": [
+      {
+        "genre": "reussite",
+        "titre": "Réussite",
+        "effet": "le produit choisi ; s’il se fait par lot, 5 % d’unités de plus par DR, jusqu’à 20 %."
+      },
+      {
+        "genre": "echec",
+        "titre": "Échec",
+        "effet": "les matériaux attendent un nouvel essai."
+      },
       {
         "genre": "echecCritique",
         "titre": "Maladresse",
         "effet": "un tirage sur le Tableau des Catastrophes de brassage, aggravé des degrés d’échec."
       }
     ],
-    "stakeForm": "descripteur"
+    "stakeForm": "descripteur",
+    "tests": [
+      {
+        "skill": {
+          "id": "metier",
+          "spec": "alchimiste"
+        },
+        "difficulty": "intermediaire"
+      }
+    ],
+    "ouvrage": {
+      "cote": "fixe",
+      "rendement": {
+        "parDR": 5,
+        "max": 20
+      },
+      "options": [
+        {
+          "id": "produit",
+          "label": "Produit",
+          "valeurs": [
+            {
+              "id": "argent",
+              "donne": {
+                "objet": {
+                  "id": "demi-kilo-d-argent"
+                }
+              },
+              "materiaux": {
+                "silver": 10
+              },
+              "difficulty": "accessible"
+            },
+            {
+              "id": "vessies",
+              "donne": {
+                "objet": {
+                  "id": "vessie-de-gaz-porteur"
+                },
+                "unites": 12
+              },
+              "materiaux": {
+                "gold": 8,
+                "silver": 8
+              },
+              "difficulty": "accessible"
+            },
+            {
+              "id": "poudreNoire",
+              "donne": {
+                "objet": {
+                  "id": "tonnelet-de-poudre-noire"
+                }
+              },
+              "materiaux": {
+                "silver": 4
+              }
+            },
+            {
+              "id": "poudreAmelioree",
+              "donne": {
+                "objet": {
+                  "id": "tonnelet-de-poudre-noire-amelioree"
+                }
+              },
+              "materiaux": {
+                "silver": 4
+              }
+            },
+            {
+              "id": "savon",
+              "donne": {
+                "objet": {
+                  "id": "savon"
+                },
+                "unites": 24
+              },
+              "materiaux": {
+                "silver": 8
+              }
+            },
+            {
+              "id": "teintureVerte",
+              "donne": {
+                "objet": {
+                  "id": "teinture-verte-ou-jaune"
+                },
+                "unites": 120
+              },
+              "materiaux": {
+                "gold": 1,
+                "silver": 10
+              }
+            },
+            {
+              "id": "teintureRouge",
+              "donne": {
+                "objet": {
+                  "id": "teinture-rouge-ou-bleue"
+                },
+                "unites": 60
+              },
+              "materiaux": {
+                "gold": 1,
+                "silver": 10
+              }
+            },
+            {
+              "id": "teinturePourpre",
+              "donne": {
+                "objet": {
+                  "id": "teinture-pourpre-ou-violette"
+                },
+                "unites": 12
+              },
+              "materiaux": {
+                "gold": 24
+              },
+              "activites": 3
+            },
+            {
+              "id": "caustique",
+              "donne": {
+                "objet": {
+                  "id": "liquide-caustique"
+                },
+                "unites": 12
+              },
+              "materiaux": {
+                "silver": 6
+              }
+            },
+            {
+              "id": "aimant",
+              "donne": {
+                "objet": {
+                  "id": "aimant"
+                }
+              },
+              "materiaux": {
+                "silver": 1
+              },
+              "difficulty": "accessible"
+            },
+            {
+              "id": "boussole",
+              "donne": {
+                "objet": {
+                  "id": "boussole-aimantee"
+                }
+              },
+              "materiaux": {
+                "silver": 4
+              }
+            },
+            {
+              "id": "prisme",
+              "donne": {
+                "objet": {
+                  "id": "prisme"
+                }
+              },
+              "materiaux": {
+                "silver": 4
+              }
+            },
+            {
+              "id": "miroir",
+              "donne": {
+                "objet": {
+                  "id": "miroir-a-main"
+                }
+              },
+              "materiaux": {
+                "silver": 5
+              },
+              "difficulty": "accessible"
+            },
+            {
+              "id": "loupe",
+              "donne": {
+                "objet": {
+                  "id": "loupe"
+                }
+              },
+              "materiaux": {
+                "silver": 5
+              },
+              "difficulty": "accessible"
+            },
+            {
+              "id": "besicles",
+              "donne": {
+                "objet": {
+                  "id": "besicles"
+                }
+              },
+              "materiaux": {
+                "silver": 6,
+                "brass": 6
+              }
+            },
+            {
+              "id": "periscope",
+              "donne": {
+                "objet": {
+                  "id": "periscope"
+                }
+              },
+              "materiaux": {
+                "silver": 15
+              }
+            },
+            {
+              "id": "telescope",
+              "donne": {
+                "objet": {
+                  "id": "telescope"
+                }
+              },
+              "materiaux": {
+                "gold": 1
+              },
+              "activites": 2
+            }
+          ]
+        }
+      ]
+    },
+    "outcomes": [
+      {
+        "on": "maladresse",
+        "ops": [
+          {
+            "op": "rollTable",
+            "table": {
+              "id": "vdm-catastrophes-de-brassage"
+            },
+            "drAjoute": "negatif"
+          }
+        ],
+        "note": "Une Maladresse tire sur le Tableau des Catastrophes de brassage, aggravé des degrés d’échec."
+      }
+    ],
+    "maison": "VDM 03 l.691-706 compte en jours, en semaines et en mois : jusqu’à une semaine, une Activité ; deux semaines, deux ; un mois, les trois d’un interlude. Où le texte et la table diffèrent (télescope, boussole), la table vaut. La loupe, sans ligne à la table, prend les matériaux du miroir, que la même phrase fabrique du même Test (VDM 03 l.681). Le prisme et les bésicles, sans Difficulté au livre, prennent Intermédiaire (+0) comme le périscope et le télescope. Le surplus de 5 % par DR s’arrondit à l’unité inférieure : un produit fait à la pièce n’en tire rien. Un Test manqué garde les matériaux : le livre ne les dit pas perdus. Valeurs maison révisables.",
+    "when": {
+      "kind": "any",
+      "of": [
+        {
+          "kind": "hasItem",
+          "objet": {
+            "id": "laboratoire-alchimique"
+          }
+        },
+        {
+          "kind": "hasItem",
+          "objet": {
+            "id": "laboratoire-alchimique-portatif"
+          }
+        },
+        {
+          "kind": "talent",
+          "id": "concocter"
+        }
+      ]
+    },
+    "refus": {
+      "texte": "Il faut un laboratoire alchimique, ou le Talent Concocter.",
+      "adapteDe": {
+        "book": "vents-de-la-magie",
+        "page": 49
+      }
+    }
   },
   {
     "id": "haute-alchimie",
@@ -8353,62 +9208,6 @@
       "book": "vents-de-la-magie",
       "page": 52
     },
-    "flow": {
-      "kind": "test",
-      "test": {
-        "skill": {
-          "id": "metier",
-          "spec": "alchimiste"
-        },
-        "difficulty": "intermediaire"
-      },
-      "reussite": {
-        "kind": "sequence",
-        "etapes": []
-      },
-      "echec": {
-        "kind": "si",
-        "condition": {
-          "kind": "maladresse"
-        },
-        "alors": {
-          "kind": "sequence",
-          "etapes": [
-            {
-              "kind": "effet",
-              "effet": {
-                "type": "journal",
-                "desc": "Le travail de Haute Alchimie tourne au désastre : tu tires sur le Tableau des Catastrophes de brassage avec 3 de plus, aggravé de tes degrés d’échec.",
-                "adapteDe": {
-                  "book": "vents-de-la-magie",
-                  "page": 52
-                }
-              }
-            },
-            {
-              "kind": "effet",
-              "effet": {
-                "type": "ops",
-                "on": "heros",
-                "ops": [
-                  {
-                    "op": "rollTable",
-                    "table": {
-                      "id": "vdm-catastrophes-de-brassage"
-                    },
-                    "mod": 3,
-                    "drAjoute": "negatif"
-                  }
-                ]
-              }
-            }
-          ]
-        }
-      }
-    },
-    "temps": {
-      "activites": 1
-    },
     "descRef": {
       "book": "vents-de-la-magie",
       "ch": "03",
@@ -8423,16 +9222,228 @@
         }
       ]
     },
-    "maison": "Le RAW impose le Talent Seconde vue, qui n'a pas de champ de gate sur ActivityDef. La Difficulté et la cible de DR du Test étendu sont fixées PAR matériau (Al-kahest Difficile (−20)/20 DR, Poudre de Leonardo Complexe (−10)/20 DR…) : Intermédiaire (+0) par défaut, cible de DR non exprimable sans résolveur.",
-    "blocked": {
-      "ticket": "#730",
-      "raison": "Le catalogue des Produits alchimiques (VDM 03 folio 51) manque à la donnée (réussite muette) ; le gate de Talent Seconde vue et la cible de DR cumulée du Test étendu attendent #864."
-    },
     "stake": [
+      {
+        "genre": "etendu",
+        "titre": "Test étendu",
+        "effet": "la substance ordinaire une fois réussie, les DR du lancer s’ajoutent au total ; à 20 DR, le produit est fait."
+      },
       {
         "genre": "echecCritique",
         "titre": "Maladresse",
         "effet": "un tirage sur le Tableau des Catastrophes de brassage, +3 et aggravé des degrés d’échec."
+      }
+    ],
+    "stakeForm": "descripteur",
+    "tests": [
+      {
+        "skill": {
+          "id": "metier",
+          "spec": "alchimiste"
+        },
+        "difficulty": "intermediaire"
+      }
+    ],
+    "ouvrage": {
+      "cote": "fixe",
+      "dr": 20,
+      "prealable": "intermediaire",
+      "options": [
+        {
+          "id": "produit",
+          "label": "Produit",
+          "valeurs": [
+            {
+              "id": "alKahest",
+              "donne": {
+                "objet": {
+                  "id": "al-kahest"
+                }
+              },
+              "materiaux": {
+                "silver": 10,
+                "brass": 6
+              },
+              "difficulty": "difficile"
+            },
+            {
+              "id": "poudreDeLeonardo",
+              "donne": {
+                "objet": {
+                  "id": "poudre-alchimique-de-leonardo"
+                }
+              },
+              "materiaux": {
+                "silver": 3
+              },
+              "difficulty": "complexe"
+            },
+            {
+              "id": "bombeDeLeonardo",
+              "donne": {
+                "objet": {
+                  "id": "bombe-de-leonardo"
+                }
+              },
+              "materiaux": {
+                "silver": 3
+              },
+              "difficulty": "complexe"
+            },
+            {
+              "id": "boussole",
+              "donne": {
+                "objet": {
+                  "id": "boussole-d-argent-meteorique"
+                }
+              },
+              "materiaux": {
+                "silver": 10
+              },
+              "difficulty": "complexe"
+            },
+            {
+              "id": "prisme",
+              "donne": {
+                "objet": {
+                  "id": "prisme-de-pouvoir"
+                }
+              },
+              "materiaux": {
+                "silver": 8
+              },
+              "difficulty": "difficile"
+            }
+          ]
+        }
+      ]
+    },
+    "outcomes": [
+      {
+        "on": "maladresse",
+        "ops": [
+          {
+            "op": "rollTable",
+            "table": {
+              "id": "vdm-catastrophes-de-brassage"
+            },
+            "mod": 3,
+            "drAjoute": "negatif"
+          }
+        ],
+        "note": "Une Maladresse tire sur le Tableau des Catastrophes de brassage avec 3 de plus, aggravé des degrés d’échec."
+      }
+    ],
+    "maison": "La substance ordinaire que l’alchimiste crée d’abord (VDM 03 l.738) est un Test de Métier (Alchimiste) Intermédiaire (+0), la Difficulté des composés, dont les matériaux sont ceux du produit. Chaque Test étendu prend une Activité. L’interdit qui pèse sur ces produits (VDM 03 l.744-746) se lit à la Difficulté de trouver un client, sans autre risque à la vente. Valeurs maison révisables.",
+    "when": {
+      "kind": "all",
+      "of": [
+        {
+          "kind": "talent",
+          "id": "seconde-vue"
+        },
+        {
+          "kind": "any",
+          "of": [
+            {
+              "kind": "hasItem",
+              "objet": {
+                "id": "laboratoire-alchimique"
+              }
+            },
+            {
+              "kind": "hasItem",
+              "objet": {
+                "id": "laboratoire-alchimique-portatif"
+              }
+            },
+            {
+              "kind": "talent",
+              "id": "concocter"
+            }
+          ]
+        }
+      ]
+    },
+    "refus": {
+      "texte": "La Haute Alchimie demande le Talent Seconde vue, et un laboratoire alchimique ou le Talent Concocter.",
+      "adapteDe": {
+        "book": "vents-de-la-magie",
+        "page": 52
+      }
+    }
+  },
+  {
+    "id": "trouver-un-client",
+    "type": "activities",
+    "label": "Trouver un client",
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "03",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "trouver-un-client",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "3715fd8651bb2ebb"
+        }
+      ]
+    },
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 50,
+      "note": "VDM 03 l.683-685"
+    },
+    "icon": "marchand/marchander",
+    "contexts": [
+      "interlude"
+    ],
+    "service": {
+      "id": "marche"
+    },
+    "flow": {
+      "kind": "test",
+      "test": {
+        "skill": {
+          "id": "ragot"
+        },
+        "difficulty": "intermediaire"
+      },
+      "reussite": {
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "on": "heros",
+          "ops": [
+            {
+              "op": "ecouler",
+              "pourcent": 100,
+              "clientele": "ville"
+            }
+          ]
+        }
+      },
+      "echec": {
+        "kind": "sequence",
+        "etapes": []
+      }
+    },
+    "temps": {
+      "activites": 1
+    },
+    "maison": "Le livre borne à un Test par jour et ne dit pas combien d’unités prend l’acheteur : une Activité, un Test, tout le lot d’un même produit. Valeur maison révisable.",
+    "stake": [
+      {
+        "genre": "reussite",
+        "titre": "Réussite",
+        "effet": "un acheteur prend le lot à la valeur du marché."
+      },
+      {
+        "genre": "echec",
+        "titre": "Échec",
+        "effet": "personne ne s’y intéresse."
       }
     ],
     "stakeForm": "descripteur"
@@ -19023,6 +20034,70 @@
       }
     },
     "maison": "Le joueur choisit la conduite de son elfe là où le livre laisse la juger (HEPG 16 l.15) : une Activité, sans Test ni prix, notée jusqu’à la prochaine revue de son yenlui. Valeur maison révisable."
+  },
+  {
+    "id": "don-au-culte",
+    "type": "activities",
+    "label": "Don à son culte",
+    "icon": "foi/chapelle",
+    "contexts": [
+      "interlude"
+    ],
+    "service": {
+      "id": "temple"
+    },
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "40",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "vous-devez-prier",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "58be961ff7c16d84"
+        }
+      ]
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 218,
+      "note": "LDB 40 l.50"
+    },
+    "flow": {
+      "kind": "sequence",
+      "etapes": []
+    },
+    "temps": {
+      "activites": 1
+    },
+    "prix": {
+      "montant": {
+        "brass": 240
+      },
+      "payeur": "heros"
+    },
+    "when": {
+      "kind": "all",
+      "of": [
+        {
+          "kind": "etablissements",
+          "sortes": [
+            "temple"
+          ],
+          "min": 1,
+          "deSonDieu": true
+        },
+        {
+          "kind": "penitenceAFaire"
+        }
+      ]
+    },
+    "refus": {
+      "texte": "Il faut ici un temple de votre dieu, un Péché ou une Pénitence à racheter, et aucune pénitence déjà faite cette semaine."
+    },
+    "maison": "Le livre donne « une donation importante à son culte » en exemple d’acte pieux, sans montant ni lieu (LDB 40 l.50). Valeurs maison : le don se fait au temple de son dieu, prend une Activité et coûte 1 CO, plus que les 2d10 pistoles que rapporte en moyenne une Extorsion, et plus de trois semaines de Revenus d’un prêtre de Statut Argent 1 (1d10 pistoles par semaine, LDB 08 l.114-119). Il vaut un acte de pénitence comme les autres, à la même cadence."
   },
   {
     "id": "graver-une-rune",

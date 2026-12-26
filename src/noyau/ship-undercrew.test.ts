@@ -6,7 +6,7 @@ import type { Get } from './flowTypes';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 
 // Coque hors campagne (#2853 lecture 4) : réputée à sa Caractéristique Équipage (cogue 15, vehicles.json) moins ses
-// `crewIds` hors d'état (`exposedCrew`), contre le (É) de sa voile (8) ; Taille Moyenne, petit équipage (MDG 12 l.303).
+// `crewIds` hors d'état (`exposedCrew`), contre le (É) de sa voile (8) ; Taille Moyenne, petit équipage (MDG 12 l.305).
 const crewman = (id: string): Combatant =>
   ({ id, name: id, kind: 'ennemi', pos: { x: 0, y: 0 }, wounds: { current: 5, max: 5 } }) as unknown as Combatant;
 const crew = Array.from({ length: 15 }, (_, i) => crewman(`m${i}`));
@@ -22,7 +22,7 @@ const enGabier = (c: Combatant): Combatant => ({ ...c, talents: [{ talentId: 'ga
 /** Les `n` premiers marins tombés à 0 Blessure. */
 const tues = (n: number) => combatants.map((c, i) => (i >= 1 && i <= n ? (blessuresSurLeProfil({ ...c, wounds: blessuresDeBase(5, 0) }) as Combatant) : c));
 
-describe('shipUndercrew d’une coque hors campagne — son Équipage moins ses marins hors d’état, contre son (É) (MDG 12 l.41 ; MDG 14 l.55)', () => {
+describe('shipUndercrew d’une coque hors campagne — son Équipage moins ses marins hors d’état, contre son (É) (MDG 12 l.43 ; MDG 14 l.55)', () => {
   it('équipage complet → aucune pénalité', () => {
     expect(shipUndercrew(get, cogue, combatants)).toEqual({ tranches: 0, dr: 0, capSuccesMinime: false });
   });
@@ -43,7 +43,7 @@ describe('shipUndercrew d’une coque hors campagne — son Équipage moins ses 
 
 // Cogue de campagne : 4 héros et 4 inscrits contre le (É) 8 de sa voile. En combat, les héros jouent leur copie de la
 // file (`battle.combatants`) ; le groupe (`party`) garde l'état d'avant la rencontre.
-describe('shipUndercrew du navire de campagne — ses héros aptes dans leur état en jeu et ses inscrits, contre son (É) (MDG 12 l.41 ; MDG 14 l.55)', () => {
+describe('shipUndercrew du navire de campagne — ses héros aptes dans leur état en jeu et ses inscrits, contre son (É) (MDG 12 l.43 ; MDG 14 l.55)', () => {
   const heros = ['a', 'b', 'c', 'd'].map((id) => blessuresSurLeProfil({ ...crewman(id), kind: 'heros', conditions: [], wounds: blessuresDeBase(10) }) as Combatant);
   const coque = { ...cogue, kind: 'heros', navireDeCampagneUid: 'navire-1', crewIds: heros.map((h) => h.id) } as unknown as Combatant;
   const vessel = { uid: 'navire-1', vehicleId: 'cogue', crew: [{ roleId: 'mousse', count: 4 }] };

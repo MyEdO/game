@@ -18,6 +18,7 @@ import { jetPourToucherDe } from '../engine/combat';
 import type { Combatant, HitLocation, Weapon } from '../engine/types';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { testScene } from '../scenes/test-fixture';
+import { PASSE } from './laissezPasser.testkit';
 
 const ARC = { label: 'Arc', type: 'distance', range: 60, damage: { flat: 6, plusBF: false }, qualities: [] } as unknown as Weapon;
 const QUATRE = catalogueDuBanc(SANS_DEROUTE);
@@ -51,7 +52,7 @@ function aire(qualite: 'a-explosion' | 'tir-de-zone', jet: AreaHit['jet'], casqu
   banc.recomposer(cat);
   monter(tireur, cible, nu, coiffee);
   const weapon = { ...ARC, qualities: [{ id: qualite, value: 4 }, ...qualites] } as Weapon;
-  resolveWeaponArea(banc.getState, banc.setState, { attacker: tireur, primaryTarget: cible, weapon, damage: 12, jet, location: 'tete', distanceTiles: 10 }, () => () => [nu, coiffee]);
+  resolveWeaponArea(banc.getState, banc.setState, { passe: PASSE, attacker: tireur, primaryTarget: cible, weapon, damage: 12, jet, location: 'tete', distanceTiles: 10 }, () => () => [nu, coiffee]);
   expect(perdues('nu'), 'chemin : la cible nue est prise').toBe(9);
   return comptes('nu', 'coiffee');
 }
@@ -131,7 +132,7 @@ describe('les autres touches du même jet', () => {
       const [frappeur, garde, pretre] = [coiffe('frappeur', 4, null, QUATRE), coiffe('garde', 5, null, QUATRE), coiffe('pretre', 9, casque, QUATRE)];
       frappeur.kind = 'ennemi';
       frappeur.characteristics['capacite-de-combat'] = 60;
-      garde.activeEffects = [{ label: 'Martyr', bonus: 0, duration: { scale: 'rounds', left: 4 }, martyrGuard: 'pretre' }] as never;
+      garde.activeEffects = [{ label: 'Martyr', bonus: 0, duration: { scale: 'rounds', left: 4 }, martyrGuard: { pretre: 'pretre', ajoutAuBE: { bonusOf: 'endurance' } } }] as never;
       monter(frappeur, garde, pretre);
       frapper(banc, frappeur, garde, [20, 99], { ...MELEE });
       draineCascade(banc.getState);

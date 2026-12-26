@@ -11,6 +11,7 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { wallSegSchema } from '../data/schemas/grammaire/arete';
 import { garanti } from '../lib/garanti';
+import { PASSE } from './laissezPasser.testkit';
 import { catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineCascade } from './cascade.testkit';
 import { applyCast, castTargetBlock } from './combatFlow';
@@ -182,7 +183,7 @@ describe('la porte et le contenant visés par un sort', () => {
     const { catalogue, scene, party } = banc.getState(), sort = garanti(catalogue['spells.json']!.find((x) => x.id === id), id, 'sort') as SpellData;
     const vise = garanti(decorVise(scene, cible, catalogue), cible, 'décor visé');
     expect(castTargetBlock(banc.getState, party[0], sort, vise)?.refus.motif ?? null).toBeNull();
-    applyCast(banc.getState, banc.setState, party[0], [vise], sort, { cast: true, roll: 42, target: 80, sl: drFixe(drDOption), isCritical: false, isFumble: false, niRequired: 0 } as CastResult, false, undefined, { drDOption });
+    applyCast(banc.getState, banc.setState, PASSE, party[0], [vise], sort, { cast: true, roll: 42, target: 80, sl: drFixe(drDOption), isCritical: false, isFumble: false, niRequired: 0 } as CastResult, false, undefined, { drDOption });
     draineCascade(banc.getState, 20);
   }
   const restent = (g: Banc['getState'], verrous: Verrou[]) => { const m = verrousMis(g().scene!, verrousDeLArete(PORTE(verrous))).map((x) => x.rang); return m; };

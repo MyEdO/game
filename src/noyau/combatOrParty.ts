@@ -23,6 +23,7 @@ import { sceneMetresPerTile } from '../geometry/grid';
 import { castInfoIsPrayer, type SpellLike } from '../engine/magic';
 import { ignoreLesVentsDefavorables } from '../engine/effetsActifs';
 import type { BattleState, Jeu } from './etat';
+import { cielAlentour } from './meteoDuLieu';
 import type { PendingCast } from './pendings';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { Get, PatchDeFlux } from './flowTypes';
@@ -37,7 +38,7 @@ import {
   possessionsDesBetesTouchees,
   acteursEnJeu,
 } from './monde/combatants';
-import { combatantAtTile } from './monde/combatGeometry';
+import { combatantAtTile, combatantsWithinRadius } from './monde/combatGeometry';
 import { distanceDeCombat } from './monde/lineOfSight';
 import { pointDeCase, type Pt } from './monde/path';
 import { champAttendSaFenetre } from './targetingHolder';
@@ -66,14 +67,15 @@ export function touchActors(state: Jeu, qui?: readonly string[]): PatchDeFlux {
  * d'abordage sur le NAVIRE DE CAMPAGNE (sa coque est un combattant du combat, hors d'un vol,
  * en cours — même détection que la persistance de coque en fin de combat, `combatFlow.ts`
  * `finishBattle`). `wind` = la météo du jour du voyage maritime (`travelPlan.sea.weather.vent`,
- * seule source de vent connue de l'état) ; `undefined` hors voyage maritime actif (silence RAW —
+ * seule source de vent connue de l'état), telle qu'elle souffle où se tient `lanceur` (`cielAlentour`) ; `undefined` hors voyage maritime actif (silence RAW —
  * `domainSeaIncantationDR` neutralise déjà un vent inconnu).
  */
-export function seaMagicContext(state: Jeu): { atSea: boolean; wind: string | undefined } {
+export function seaMagicContext(state: Jeu, lanceur?: Combatant): { atSea: boolean; wind: string | undefined } {
   const vessel = state.vessel;
   const boarding = !!state.battle?.combatants.some((c) => estLeNavireDeCampagne(c, vessel));
   const atSea = state.travelPlan?.mode === 'mer' || (boarding && !state.travelPlan?.air);
-  return { atSea, wind: atSea ? state.travelPlan?.sea?.weather?.vent : undefined };
+  const vent = atSea ? state.travelPlan?.sea?.weather?.vent : undefined;
+  return { atSea, wind: lanceur ? cielAlentour(state, lanceur, 'vent', vent) : vent };
 }
 
 /** Des Vents tirés : ceux du combat (`BattleState.windsOfMagic`), ou d'un lancement (`ventsDuLancement`). */
@@ -90,7 +92,7 @@ export function ventsDuLancement(s: Pick<Jeu, 'battle'>, pc: Pick<PendingCast, '
 export function exposeAuxVents(s: Jeu, lanceur: Combatant, cat: Catalogue): boolean {
   return acteursEnJeu(s).some((w) => passifsDesObjetsPortes(w, cat).some(({ ops }) => ops.some((op) => op.op === 'ventsSurLesSorts'
     && (!s.battle || w.id === lanceur.id
-      || (!!w.pos && !!lanceur.pos && distanceDeCombat(s.scene, w, lanceur, cat) <= porteeEnCases(op.radiusMeters, sceneMetresPerTile(s.scene)))))));
+      || (!!w.pos && combatantsWithinRadius(s.scene, w.pos, w.altitude, porteeEnCases(op.radiusMeters, sceneMetresPerTile(s.scene)), [lanceur], undefined, (_centre, c) => distanceDeCombat(s.scene, w, c, cat)).length > 0)))));
 }
 
 /** Modificateur de `vents` au Test de `lanceur`, lu par le jet naturel d'Incantation (`jetNaturelDIncantation`) et l'étape
@@ -121,7 +123,7 @@ export function ventsAnnonces(vents: Vents, lanceur: Combatant, sort: SpellLike,
  * frappe) consulte ses `candidates` ; un mode à réticule (attaque/cast/bordée) consulte l'affordance
  * (≠ 'none') ; une pose de zone (commit sans affordance) agit sur la case de tout combattant cliqué.
  * Condition UNIQUE du clic d'un combattant, jouée par `jouerLeClicDuCombattant`. L'autorisation COOP
- * (`controlsActive`) reste gardée par l'APPELANT.
+ * (`controlsCombatant`) reste gardée par l'APPELANT.
  */
 export function combatantClickActs(get: Get, combatant: Pick<Combatant, 'id'>): boolean {
   const battle = get().battle;
@@ -164,7 +166,7 @@ export function cliquerSurLeCombattant(get: Get, id: string, opts?: OptionsDuCli
 /**
  * LE clic d'un combattant — jeton, portrait de frise, structure frappée, occupant d'une case : s'il passe
  * `combatantClickActs`, le joue (`cliquerSurLeCombattant`) et rend `true` ; sinon rien, `false`. L'autorisation COOP
- * (`controlsActive`) reste gardée par l'APPELANT.
+ * (`controlsCombatant`) reste gardée par l'APPELANT.
  */
 export function jouerLeClicDuCombattant(get: Get, id: string, confirm: boolean): boolean {
   return combatantClickActs(get, { id }) && cliquerSurLeCombattant(get, id, { confirm });

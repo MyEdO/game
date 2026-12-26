@@ -30,6 +30,7 @@ import { combatReduit, donnerUnTourNeuf, heroDuDuel, MELEE } from './combatDeTes
 import { availableAttacks } from './combatManeuvers';
 import { deDeCombat, franchirLeRound, lancerLeRoundDu, ouvrirLeTourSuivant } from './ouvertureDuTour.testkit';
 import { refusDeCharge } from './refusDuTour';
+import { PASSE } from './laissezPasser.testkit';
 
 type Gating = Extract<GameOp, { op: 'restriction' }>['gating'];
 const ops = (...o: GameOp[]): Flow => ({ kind: 'effet', effet: { type: 'ops', on: 'target', ops: o } }) as Flow;
@@ -38,6 +39,7 @@ const sort = (id: string, rounds: number, ...o: GameOp[]): SpellData =>
 const interdire = (gating: Gating): GameOp => ({ op: 'restriction', gating });
 const CALME = { skill: { id: 'calme' }, difficulty: 'intermediaire' } as const;
 const FM = { characteristic: 'force-mentale', difficulty: 'intermediaire' } as const;
+const SANS_ACTION: GameOp[] = [{ op: 'loseTurn', what: 'action' }];
 const SORTS = [
   sort('paix', 5, interdire({ interdit: ['all'] })),
   sort('paix-breve', 1, interdire({ interdit: ['all'] })),
@@ -49,10 +51,10 @@ const SORTS = [
   sort('irresolu', 5, interdire({ determination: 'interdite' })),
   sort('au-sol', 5, interdire({ vol: 'interdit' })),
   sort('sans-talent', 5, { op: 'suppressTalents', talents: 'tous' }),
-  sort('trouble', 5, { op: 'testDAgir', tests: [CALME], echec: 'action' }),
-  sort('hebetude', 5, { op: 'testDAgir', tests: [CALME], echec: 'tour' }),
-  sort('racine', 5, { op: 'testDAgir', tests: [CALME], echec: 'choix' }),
-  sort('deux-voies', 5, { op: 'testDAgir', tests: [CALME, FM], echec: 'action' }),
+  sort('trouble', 5, { op: 'testDAgir', tests: [CALME], echec: SANS_ACTION }),
+  sort('hebetude', 5, { op: 'testDAgir', tests: [CALME], echec: [{ op: 'loseTurn' }] }),
+  sort('racine', 5, { op: 'testDAgir', tests: [CALME] }),
+  sort('deux-voies', 5, { op: 'testDAgir', tests: [CALME, FM], echec: SANS_ACTION }),
 ];
 const CAT = catalogueAvec({ 'spells.json': SORTS });
 
@@ -63,7 +65,7 @@ const s = () => banc.getState();
 const lu = (id: string): Combatant => garanti(s().battle!.combatants.find((c) => c.id === id), id, 'combattant');
 const lancer = (id: string, sur: string): void => {
   const res: CastResult = { cast: true, roll: 44, target: 60, sl: drFixe(0), isCritical: false, isFumble: false };
-  applyCast(banc.getState, banc.setState, lu('h2'), [lu(sur)], garanti(SORTS.find((x) => x.id === id), id, 'Sort du banc'), res, false, undefined, {});
+  applyCast(banc.getState, banc.setState, PASSE, lu('h2'), [lu(sur)], garanti(SORTS.find((x) => x.id === id), id, 'Sort du banc'), res, false, undefined, {});
 };
 const dissiper = (id: string) => dissipateSpell(s().battle!.combatants, id, 'h2', [], CAT);
 beforeEach(() => {
@@ -239,17 +241,17 @@ describe('le Test qui garde le tour', () => {
     expect(ouvrir('h1', de)).toEqual({ tour: 'h1', acted, bouge, genres: ['testDAgir'] });
   });
 
-  it.each([['trouble', true, false], ['hebetude', true, true], ['racine', false, true]] as const)('cadence rapide, %s raté sans fenêtre : Action perdue %s, Mouvement perdu %s', (id, acted, bouge) => {
+  it.each([['trouble', true, false, []], ['hebetude', true, true, []], ['racine', false, true, ['choixDAgir']]] as const)('cadence rapide, %s raté : Action perdue %s, Mouvement perdu %s, seul le choix attend le joueur', (id, acted, bouge, genres) => {
     lancer(id, 'h1');
     setCadence('rapide');
-    expect(ouvrir('h1', 100)).toEqual({ tour: 'h1', acted, bouge, genres: [] });
+    expect(ouvrir('h1', 100)).toEqual({ tour: 'h1', acted, bouge, genres });
   });
 
   it('deux voies : la meilleure se propose, l’autre reste offerte', () => {
     lancer('deux-voies', 'h1');
     ouvrirLeTourSuivant(banc, e2, 'h1');
     const [etape] = s().pendingCascade!.participants;
-    expect([etape.kind, etape.meta]).toEqual(['testDAgir', expect.objectContaining({ echec: 'action' })]);
+    expect([etape.kind, etape.meta]).toEqual(['testDAgir', expect.objectContaining({ echec: { ops: SANS_ACTION, source: expect.anything() } })]);
     expect(JSON.stringify(etape)).toContain('calme');
     expect(JSON.stringify(etape)).toContain('force-mentale');
   });

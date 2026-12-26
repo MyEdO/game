@@ -44,9 +44,9 @@ export type CleDEnjeuSaisie = StakeKey & { dataset: Exclude<StakeDataset, 'etat'
 /** Catégories d'entrée à pool NOMMÉES une à une : le pool de chacune est une ligne de `STAKE_ENTRY_POOLS`
  *  (`src/data/index.ts`). */
 const CATEGORIES_NOMMEES_A_POOL = [
-  'symptoms', 'seaShanties', 'maladies', 'psychologies', 'maneuvers', 'spells', 'mutations', 'mutationTables',
+  'symptoms', 'seaShanties', 'maladies', 'psychologies', 'maneuvers', 'spells', 'mutations', 'mutationTables', 'arcanePhenomena',
   'tavernGames', 'talents', 'traits', 'trappings', 'qualities', 'etats', 'creatures', 'especes', 'careers', 'stars', 'regles', 'activities', 'skills', 'effectTableRows', 'rangeesDeCritiqueDeCoque', 'imparfaiteRows', 'actions', 'domains', 'gods', 'motivations', 'sortesDAmbition', 'jauges', 'optionsDeCreation',
-  'profilsDeVoyage', 'weatherConditions', 'reglesOptionnelles', 'stations', 'lieuxServices', 'methodesDIntrigue',
+  'profilsDeVoyage', 'incidentsMonture', 'weatherConditions', 'reglesOptionnelles', 'stations', 'lieuxServices', 'methodesDIntrigue',
 ] as const satisfies readonly CleCodex[];
 
 export type CategorieNommeeAPool = (typeof CATEGORIES_NOMMEES_A_POOL)[number];
@@ -62,7 +62,7 @@ const FICHIERS_DES_TABLES_TIREES: readonly string[] = [
 
 /** Catégories à pool d'un fichier dont les autres catégories n'en sont pas (`sea-events.json` : `seaFastVoyage`),
  *  liées par le type aux clés Codex (#3923). */
-const CATEGORIES_DES_TABLES_TIREES: readonly CleCodex[] = ['seaBoardEvents', 'seaPortEvents'];
+const CATEGORIES_DES_TABLES_TIREES: readonly CleCodex[] = ['seaBoardEvents', 'seaPortEvents', 'massBattleHazards'];
 
 /** Catégories à pool des TABLES TIRÉES : leurs entrées sont les lignes de la table. */
 export const CATEGORIES_A_POOL_DES_TABLES_TIREES: ReadonlySet<string> = new Set(CLES_CODEX.filter((c) =>

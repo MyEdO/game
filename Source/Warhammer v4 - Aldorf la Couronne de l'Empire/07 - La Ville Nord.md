@@ -676,9 +676,9 @@ La manipulation de l'information est essentielle au contrôle de la capitale, et
 
 accordés à la presse à Altdorf (lesquels dépendent purement de la volonté de l'aristocratie, de toute manière), il est évident que certains de ses journalistes en savent plus qu'ils ne le devraient. Des potins de cour soigneusement édités se retrouvent régulièrement dans les pages du Spieler. Les autorités ont tenté en vain de retrouver la source de ces fuites ; leur échec semble suggérer que le coupable pourrait être d'un rang plus élevé qu'on ne le suppose, et qu'il jouirait peut-être même de l'approbation d'un des Électeurs. Les Personnages sont chargés de trouver le rédacteur mystère et de s'assurer qu'il cesse ses reportages, ou tout au moins de le convaincre d'ajuster son message afin de flatter davantage l'image la Maison de Wilhelm III.
 
+### DES POTINS IMPORTUNS
+
 - Bien que le Spieler prenne soin de respecter les droits
-
-
 
 
 <span id="page-179-0" data-folio="177"></span>

@@ -15,6 +15,7 @@ import { hasCondition } from '../../engine/conditions';
 import type { Combatant, HitLocation } from '../../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../../engine/combattantDeTest.testkit';
 import { drFixe } from '../../engine/tests.testkit';
+import { PASSE } from '../laissezPasser.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -58,7 +59,7 @@ const cr: CastResult = { cast: true, roll: 44, target: 60, sl: drFixe(4), isCrit
 
 /** Lance le Projectile de fixture sur `cible`, touche forcée à `lieu`, et draine la porte. */
 function lancer(mage: Combatant, cible: Combatant, lieu: HitLocation, spell = projectileDuBras()): void {
-  applyCast(banc.getState, banc.setState, mage, [cible], spell, evaluateMissile(mage, cible, spell, cr, lieu), true, undefined, undefined);
+  applyCast(banc.getState, banc.setState, PASSE, mage, [cible], spell, evaluateMissile(mage, cible, spell, cr, lieu), true, undefined, undefined);
   draineCascade(banc.getState);
 }
 
@@ -97,7 +98,7 @@ describe('LDB 43 l.107 — Dégâts transférés par Martyr : la touche reste no
     const pretre = mk('ennemi', 'pretre', { pos: { x: 2, y: 0 } });
     const cible = mk('ennemi', 'cible', {
       pos: { x: 1, y: 0 },
-      activeEffects: ([{ label: 'Martyr', bonus: 0, duration: { scale: 'rounds', left: 4 }, martyrGuard: 'pretre' }] as unknown as Combatant['activeEffects']),
+      activeEffects: ([{ label: 'Martyr', bonus: 0, duration: { scale: 'rounds', left: 4 }, martyrGuard: { pretre: 'pretre', ajoutAuBE: { bonusOf: 'endurance' } } }] as unknown as Combatant['activeEffects']),
     });
     setBattle([mage, pretre, cible]);
     lancer(mage, cible, 'brasG');

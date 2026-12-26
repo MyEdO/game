@@ -2,6 +2,7 @@
  * DES SORTS JETÉS À LA MER : l'Humeur de Manann, l'albatros, le bourbier, les Détroits et les Tourbillons. MDG 02 ; MDG 10 ; MDG 11 ; MDG 13 l.501-537
  */
 import { describe, expect, it } from 'vitest';
+import { PASSE } from './laissezPasser.testkit';
 import { SANS_DEROUTE, catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { imposerLesD100, lesDesA } from './battleRng.testkit';
 import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
@@ -57,7 +58,7 @@ const cat = (b: Banc) => b.getState().catalogue;
 function lancer(b: Banc, id: string, { sur = [], dr = 0, d10 = 1 }: { sur?: string[]; dr?: number; d10?: number } = {}): void {
   const auteur = lu(b, 'mage');
   lesDesA(d10, 50, () => {
-    applyCast(b.getState, b.setState, auteur, sur.map((x) => lu(b, x)), effectiveSpellOf({ spellId: id } as never, auteur, cat(b))!, jet(dr), false, undefined, {});
+    applyCast(b.getState, b.setState, PASSE, auteur, sur.map((x) => lu(b, x)), effectiveSpellOf({ spellId: id } as never, auteur, cat(b))!, jet(dr), false, undefined, {});
     draineCascade(b.getState, 200);
   });
 }
@@ -102,7 +103,7 @@ describe('l’Humeur de Manann', () => {
     const hull = () => lu(b, 'nef');
     const auteur = lu(b, 'mage');
     lesDesA(4, 50, () => {
-      applyCast(b.getState, b.setState, auteur, [hull()], effectiveSpellOf({ spellId: 'benediction-de-l-albatros' } as never, auteur, cat(b))!, jet(0), false, undefined, {});
+      applyCast(b.getState, b.setState, PASSE, auteur, [hull()], effectiveSpellOf({ spellId: 'benediction-de-l-albatros' } as never, auteur, cat(b))!, jet(0), false, undefined, {});
       draineCascade(b.getState, 200);
     });
     const protegee = () => (hull().activeEffects ?? []).some((e) => e.spell?.spellId === 'benediction-de-l-albatros');

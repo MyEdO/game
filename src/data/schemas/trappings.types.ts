@@ -64,6 +64,8 @@ export interface ItemCapabilities {
   disarmImmune?: boolean;
   /** Objet lancé détruit, qui ne tombe pas au sol (`appliquerLaTouche`, `noyau/combatFlow.ts`). #4330 */
   detruitAuLancer?: boolean;
+  /** Employé contre une porte ou un mur, il en vient à bout (`enfoncerUnePorte.ts`). VDM 03 l.752 */
+  dissoutLObstacle?: boolean;
   /** Armure de monture, portée par la bête et jamais équipée par une dotation (`harnacher`, `noyau/mount.ts`). AA 09 l.184 ; ADE I 07 l.66 ; #4135 */
   armureDeMonture?: boolean;
   /** Arme à corde séparable (Lance-harpon, ADE II 02 l.720 : « Si la corde est séparée de la flèche, la
@@ -78,7 +80,7 @@ export interface ItemCapabilities {
   /** Ce que l'objet a perdu ne se répare pas (`engine/repair.ts`). TOS 20 l.9 */
   irreparable?: boolean;
 }
-export interface TrappingData extends Pick<EntreeDe<typeof trappingsDef>, 'variants' | 'qualitesAuChoix' | 'atoutsPayants' | 'qualitesHorsArme' | 'contre' | 'groups' | 'gatedByRule' | 'avantagesDuModele' | 'remplace' | 'valeurDeRevente' | 'horsCommerce' | 'consequences' | 'aliment' | 'liquide' | 'lassitude' | 'reutilisable' | 'doses' | 'permanentAuNiemeUsage' | 'payeDuMouvement' | 'roundsDeTraitement' | 'milieux' | 'gibier' | 'saisons' | 'difficulteDesIngredients' | 'specsSource' | 'lecture' | 'ecriture' | 'outillage' | 'modsDOuvrage' | 'reglesIgnorees' | 'penalitesDePort' | 'editionExclusive' | 'preparation' | 'preparations' | 'fabrication'> {
+export interface TrappingData extends Pick<EntreeDe<typeof trappingsDef>, 'variants' | 'qualitesAuChoix' | 'atoutsPayants' | 'qualitesHorsArme' | 'contre' | 'groups' | 'gatedByRule' | 'avantagesDuModele' | 'remplace' | 'valeurDeRevente' | 'clientele' | 'horsCommerce' | 'consequences' | 'aliment' | 'liquide' | 'lassitude' | 'reutilisable' | 'doses' | 'dosesParUsage' | 'permanentAuNiemeUsage' | 'payeDuMouvement' | 'roundsDeTraitement' | 'milieux' | 'gibier' | 'saisons' | 'difficulteDesIngredients' | 'specsSource' | 'lecture' | 'ecriture' | 'refraction' | 'outillage' | 'extinction' | 'modsDOuvrage' | 'reglesIgnorees' | 'penalitesDePort' | 'editionExclusive' | 'preparation' | 'preparations' | 'fabrication'> {
   /** id STABLE (slug du libellé) — cible des `TrappingRef`, robuste au renommage. */
   id: string;
   label: string;
@@ -135,7 +137,7 @@ export interface TrappingData extends Pick<EntreeDe<typeof trappingsDef>, 'varia
    *  lu par `firedAttackBlock` (`belowMinRangeBand`). Absent = pas de minimale. */
   minRangeBand?: import('../../engine/types').RangeBandId;
   /** Les munitions (`categorie:'ammunition'`) de l'arme, la représentative en tête : les seules qu'elle charge
-   *  (`chargeLArme`). LDB 62 l.131 ; AA 08 l.517 ; AA 10 l.150 ; MDG 12 l.410-424 */
+   *  (`chargeLArme`). LDB 62 l.131 ; AA 08 l.517 ; AA 10 l.150 ; MDG 12 l.412-426 */
   munitions?: string[];
   /** Qualités du Groupe que l'objet n'a pas ; d'une munition, celles que perd l'arme qui la tire. DPG 25 l.56, l.63 */
   removedQualities?: string[];
@@ -145,7 +147,7 @@ export interface TrappingData extends Pick<EntreeDe<typeof trappingsDef>, 'varia
   unarmed?: true;
   /** LDB 62 l.31 ; LDB 62 l.135 */
   improvised?: true;
-  /** LDB 62 l.33-35 ; AA 08 l.156 ; ZI 13 l.911 ; AA 08 l.290 ; ADE II 02 l.660 */
+  /** LDB 62 l.33-35 ; AA 08 l.156 ; ZI 13 l.912 ; AA 08 l.290 ; ADE II 02 l.660 */
   shield?: true;
   /** Formes choisibles (racines de `apparences.json`) d'une arme ABSTRAITE (« Arme simple » → épée/hache/
    *  masse/marteau de guerre/demi-lance). Le picker pose le choix sur `ItemInstance.apparence` ;
@@ -182,6 +184,8 @@ export interface TrappingData extends Pick<EntreeDe<typeof trappingsDef>, 'varia
   /** Seul Groupe de peuple (`groups.json`) à qui une arme au choix de carrière l'offre (`offerteAuPorteur`).
    *  Arbitrage #4110 (2026-11-16) */
   reserveeA?: { id: string };
+  /** Le Domaine dont l'objet tire son énergie (`contrecoup.etranger`). TT 11 l.114-120 */
+  energie?: { id: string };
   availability: Availability | 'ND' | null;
   /** Allonge de MÊLÉE — vocabulaire FERMÉ `ReachValue` (les sept longueurs de LDB 62 l.156-164, plus
    *  « Variable » l.31) ou null, VALIDÉ au chargement par le schéma zod (`schemas/defs/trappings.ts`).
@@ -220,6 +224,8 @@ export interface TrappingData extends Pick<EntreeDe<typeof trappingsDef>, 'varia
   enMainPrincipale?: true;
   /** ADE II 04 l.34-36 */
   artefact?: { id: Id<'artefact'> };
+  /** Les crans dont une unité allège le Savoir (Magie) d'une séance d'artefact (`cransDeLIngredient`). HEPG 45 l.169 */
+  ingredientDArtefact?: number;
   /** Contenant (LDB 64) : capacité de rangement (« Contenu », en Enc). Sacs/sacoches/sac à dos. */
   container?: { capacity: number };
   /** NI d'énergie magique qu'UN GRAMME de cet objet apporte à un Test d'Incantation/Focalisation en

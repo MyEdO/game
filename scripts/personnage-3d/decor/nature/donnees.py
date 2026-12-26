@@ -1,6 +1,7 @@
 """Données des petites choses vivantes du sol et des marais (#4335) : un GLB par décor `terrier`, `cocon`, `toile`,
-`champignon`, `nenuphars`, `roseaux` et `nid-de-rapace` de `src/data/props.json`, bâti dans l'enveloppe convexe des primitives de sa
-recette (`gabarit.py`). Aucune illustration au corpus : proportions d'adaptation, chacune en fraction de la primitive
+`champignon`, `nenuphars`, `roseaux`, `champignons-luisants` et `nid-de-rapace` de `src/data/props.json`, bâti dans l'enveloppe convexe des primitives de sa
+recette (`gabarit.py`). Aucune illustration au corpus, hors le dessin `svg` des champignons luisants dans
+`props.json` : proportions d'adaptation, chacune en fraction de la primitive
 de la recette qui la porte (`modele.py` lit ses cotes par `gabarit.py`), dans le repère de `gabarit.py` (x à l'est, le
 front de la recette vers -y, z vers le haut) ; un azimut est un angle en degrés autour de l'axe d'un cylindre de la
 recette, du premier vecteur de son repère vers le second (`geometrie.repere`). Chaque table nomme d'abord le rang, dans
@@ -16,6 +17,7 @@ la recette, des primitives qu'elle lit.
   sur un nœud de la spirale.
 - `champignon` : trois champignons ; chacun un pied bulbeux, une collerette, un chapeau bombé semé de verrues, et
   dessous un entonnoir de lamelles du bord du chapeau au pied.
+- `champignons-luisants` : cinq champignons du même moule, sur des pieds grêles, le plus haut au milieu.
 - `nenuphars` : trois feuilles rondes fendues jusqu'au cœur, le bord ondulé, des nervures rayonnantes ; sur deux
   d'entre elles, une fleur de trois couronnes de pétales, de la plus ouverte à la plus dressée, autour d'un cœur.
 - `roseaux` : sept chaumes à nœuds, chacun sa massette et son épi ; au pied de chacun, des feuilles en lame qui
@@ -27,7 +29,9 @@ plaque. La toile fait des trois carrés le cadre et les tours de la spirale, et 
 rayons, dans la même enveloppe. Le cocon ajoute ses fils et ses haubans. Les roseaux ajoutent leurs feuilles.
 
 Matières : celles des recettes. Le catalogue n'a pas d'étamine : le cœur de la fleur du nénuphar est du `petale` de sa
-corolle ; les lamelles, la collerette et les verrues du champignon prennent la `chair-champignon` de son pied."""
+corolle ; les lamelles, la collerette et les verrues du champignon prennent la `chair-champignon` de son pied. Les chapeaux des
+champignons luisants, que leur recette fait de `chair-champignon`, sont de `malepierre`, verts comme au dessin : ils
+portent le nœud `emet` (`NOEUD_EMISSIF` de `gabarit.py`), qui luit de sa couleur."""
 
 # Emplacement de palette et matière (domaine `prop` de `src/data/materials.json`) de chaque matériau (`habillage.py`).
 SOIE = {"soie": ("corps", "soie")}
@@ -36,15 +40,16 @@ MATERIAUX = {
     "cocon": SOIE,
     "toile": {**SOIE, "chitine": ("accent", "chitine")},
     "champignon": {"chair": ("corps", "chair-champignon"), "chapeau": ("vegetal", "chapeau-rouge")},
+    "champignons-luisants": {"chair": ("corps", "chair-champignon"), "chapeau": ("accent", "malepierre")},
     "nenuphars": {"feuille": ("vegetal", "feuillage"), "fleur": ("corps", "petale")},
     "roseaux": {"roseau": ("vegetal", "roseau"), "massette": ("corps", "massette")},
     "nid-de-rapace": {"pierre": ("corps", "pierre-atre"), "branches": ("bois", "bois-mort"), "os": ("vet1", "os")},
 }
 
-BUDGET_TRIANGLES = {"terrier": 1600, "cocon": 1400, "toile": 2500, "champignon": 2600, "nenuphars": 2900,
+BUDGET_TRIANGLES = {"terrier": 1600, "cocon": 1400, "toile": 2500, "champignon": 2600, "champignons-luisants": 3400, "nenuphars": 2900,
                     "roseaux": 3900, "nid-de-rapace": 2600}
 
-ANGLE_LISSE = {"terre": 35, "ombre": 30, "chitine": 30, "soie": 50, "chair": 40, "chapeau": 50, "feuille": 30,
+ANGLE_LISSE = {"terre": 35, "ombre": 30, "chitine": 30, "soie": 50, "chair": 40, "chapeau": 50, "emet": 50, "feuille": 30,
                "fleur": 30, "roseau": 30, "massette": 50, "pierre": 20, "branches": 40, "os": 60}
 """Angle (degrés) sous lequel deux faces voisines se lissent (`maille.objet`), par nœud : la terre, un limbe et un
 pétale gardent leurs arêtes, la soie, un chapeau et une massette sont ronds."""
@@ -145,7 +150,7 @@ TOILE = {
     "hanche": -0.45, "genou": 0.75, "patte": (0.09, 0.04), "patte_pas": 2,
 }
 
-# Champignon : `sujets` : par champignon, rang de son pied, rangs du bord et du sommet de son chapeau (le même
+# Champignon : `sujets` : par décor, puis par champignon, rang de son pied, rangs du bord et du sommet de son chapeau (le même
 # cylindre quand la recette n'en donne qu'un), nombre de ses lamelles, nombre de ses verrues.
 # `pied` : son profil (part de la hauteur, part de l'apothème) ; `cotes` du pied et de la collerette ; `ancrage` :
 # part de sa hauteur dont il entre dans le chapeau.
@@ -158,7 +163,9 @@ TOILE = {
 # `lamelles` : l'entonnoir, du pied au bord : (hauteur sous le dessous du chapeau, rayon, en parts de l'apothème du
 # bord ; creux des plis) ; `pas` : points par lamelle.
 CHAMPIGNON = {
-    "sujets": ((0, (1, 2), 28, 10), (3, (4, 4), 18, 6), (5, (6, 6), 14, 4)),
+    "sujets": {"champignon": ((0, (1, 2), 28, 10), (3, (4, 4), 18, 6), (5, (6, 6), 14, 4)),
+               "champignons-luisants": ((0, (1, 1), 18, 6), (2, (3, 3), 14, 4), (4, (5, 5), 14, 4), (6, (7, 7), 12, 3),
+                                        (8, (9, 9), 12, 3))},
     "pied": ((0.0, 0.75), (0.04, 1.0), (0.1, 0.95), (0.2, 0.7), (0.5, 0.6), (0.9, 0.62), (1.0, 0.8)),
     "cotes": 8, "ancrage": 0.04,
     "collerette": ((0.52, 0.60), ((0.0, 1.9), (0.15, 1.7), (1.0, 0.7))),

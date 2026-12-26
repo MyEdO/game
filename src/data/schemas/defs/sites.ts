@@ -1,48 +1,41 @@
 /** Lustria 84 l.21-51. */
 import { z } from 'zod';
-import { nommerChamps, metaDesChamps } from '../grammaire/meta';
 import { document } from '../grammaire/document';
 import { couvertureDeclareeDuDe, type TableTiree } from '../grammaire/couverture-table';
-import { maisonSchema, plageOuverteSchema } from '../grammaire/valeurs';
-import { affinerAvecCatalogues, refs } from '../grammaire/ref';
+import { affinerAvecCatalogues } from '../grammaire/ref';
+import { rangeeDeSiteSchema } from '../grammaire/sites';
+import { estLivreExtrait } from '../source/livre-extrait';
 import { entreeDe } from '../catalogue/catalogue';
-import { META_PROSE, proseAdressable, type ContexteProse } from '../grammaire/prose';
 
 export const file = 'sites.json';
-export const famille = 'config';
-
-/** La prose d'une rangée de site est adressée à sa cellule du livre. */
-const PROSE: ContexteProse = { type: 'sites', exigeProse: true, porteurs: ['descRef'] };
-
-/** Une rangée : ce qu'est devenu le site et les Activités qui le fouillent ; répétable, elle compte une défense
- *  (`defense` de l'Activité). Lustria 84 l.44, l.50 ; MyEdO/game#7129 */
-export const rangee = nommerChamps(proseAdressable(affinerAvecCatalogues(z.strictObject({
-  ...plageOuverteSchema.shape,
-  id: z.string(),
-  label: z.string(),
-  fouilles: refs('activity', { min: 1 }),
-  repetable: z.literal(true).optional(),
-  surPiste: z.literal(true).optional(),
-  maison: maisonSchema.optional(),
-}), (lire) => {
-  const cat = lire.catalogueLu('activity');
-  return (r, ctx) => {
-    if (r.repetable && !r.fouilles.some((id) => entreeDe('activities', id, cat())?.defense)) {
-      ctx.addIssue({ code: 'custom', path: ['repetable'], message: `${file} › ${r.id} : une rangée répétable compte au moins une fouille de défense (« defense » de l’Activité).` });
-    }
-  };
-}), PROSE), {
-  ...metaDesChamps(plageOuverteSchema, { exigees: true }),
-  id: { label: 'identifiant' },
-  label: { label: 'libellé' },
-  fouilles: { label: 'fouilles' },
-  repetable: { label: 'Répétables', hint: 'Les fouilles de la rangée se rejouent après une trouvaille' },
-  surPiste: { label: 'Sur la piste', hint: 'Fouilles offertes seulement au groupe entré sur la piste d’une autre expédition' },
-  maison: { label: 'arbitrage maison' },
-  ...META_PROSE,
-});
+export const famille = 'entite';
+export const rangee = rangeeDeSiteSchema;
 
 type Document = TableTiree & { borneHauteOuverte?: boolean };
+type TableDeSites = { readonly source?: { readonly book: string }; readonly entries: readonly { readonly desc?: string }[] };
+
+/** Une table d'un livre extrait adresse la prose de ses rangées : la provenance d'une rangée est celle de sa table. */
+const refuserLaProseRecopiee = (entree: z.ZodType<unknown>) => affinerAvecCatalogues(entree, (lire) => {
+  const cat = lire.catalogueLu('book');
+  return (valeur, ctx) => {
+    const { source, entries } = valeur as TableDeSites;
+    if (!estLivreExtrait(entreeDe('books', source?.book, cat()))) return;
+    entries.forEach(({ desc }, i) => {
+      if (desc !== undefined) ctx.addIssue({ code: 'custom', path: ['entries', i, 'desc'], message: 'texte recopié d’un livre extrait : adresse le passage au lieu de le recopier.' });
+    });
+  };
+});
+
+const couverture = couvertureDeclareeDuDe<Document>(file, (table) => (table.borneHauteOuverte ? 'ouverte' : 'fermee'));
+
+/** Une rangée se désigne par son seul id (`EtatDuSite.rangee`, `MapPlace.site`) : aucune table n'en reprend un. */
+const rangeesUniques = (dataset: z.ZodType<unknown>) => dataset.superRefine((valeur, ctx) => {
+  const vues = new Set<string>();
+  (valeur as readonly { readonly entries: readonly { readonly id: string }[] }[]).forEach(({ entries }, i) => entries.forEach(({ id }, j) => {
+    if (vues.has(id)) ctx.addIssue({ code: 'custom', path: [i, 'entries', j, 'id'], message: `la rangée « ${id} » figure déjà dans une table des sites.` });
+    vues.add(id);
+  }));
+});
 
 const doc = document(
   'sites',
@@ -50,13 +43,16 @@ const doc = document(
   { borneHauteOuverte: z.boolean().optional() },
   { borneHauteOuverte: { label: 'Borne haute ouverte' } },
   {
-    edit: { niche: { categories: { citesTemples: 'entries' } } },
+    // La vue `rangeesDeSite` : les rangées de chaque table (`rangeesDesSites`, `src/data/schemas/catalogue/sites.ts`), une fiche chacune.
+    codex: { keys: ['tablesDeSites', 'rangeesDeSite'] },
+    edit: { dataset: 'tablesDeSites' },
   },
   {
     rangee,
     deDeTirage: true,
     // Lustria 84 l.11.
-    affinerEntree: couvertureDeclareeDuDe<Document>(file, (table) => (table.borneHauteOuverte ? 'ouverte' : 'fermee')),
+    affinerEntree: (entree) => refuserLaProseRecopiee(couverture(entree)),
+    affinerDataset: rangeesUniques,
   },
 );
 

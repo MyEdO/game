@@ -8,7 +8,7 @@ import { combattantDeTest } from '../../engine/combattantDeTest.testkit';
 import { effectiveArmourAt } from '../../engine/characteristics';
 import { tickDurations } from '../../engine/conditions';
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
-import { damageArmour, emptyArmour, estUneVraieArme, itemFromTrappingById, lacherLArme, recomputeLoadout } from '../../engine/items';
+import { damageArmour, emptyArmour, estUneVraieArme, hydratePoste, itemFromTrappingById, lacherLArme, recomputeLoadout } from '../../engine/items';
 import { applyOps } from '../../engine/ops';
 import { describe, it, expect } from 'vitest';
 import {
@@ -42,6 +42,7 @@ import { scenario as conditionsEtendues } from '../../scenes/test-scenarios/98-c
 import { composerLeJeu } from '../../hote/catalogue';
 import { lieuDeTest } from '../../engine/lieuDeTest.testkit';
 import { moralDeTest } from '../../engine/moralDeTest.testkit';
+import { sauverLeBanc } from './save.testkit';
 
 const CAT = catalogueDuBanc();
 
@@ -361,14 +362,16 @@ describe('chargerLaSave — l’état de jeu à ouvrir, ses règles, ses retrait
 });
 
 describe('refusDeSauvegarde — l’hôte hors combat seul écrit la save', () => {
-  it('en combat : `combat` ; le groupe anéanti : `aneanti` ; d’un autre siège que l’hôte : `invite` ; sinon rien', () => {
-    const enCombat = { battle: {} as BattleState, massBattle: null, serieSubie: null, partyWiped: false };
-    expect(refusDeSauvegarde(enCombat, 0)).toBe('combat');
-    expect(refusDeSauvegarde(enCombat, 2)).toBe('combat');
-    expect(refusDeSauvegarde({ ...enCombat, battle: null, massBattle: {} as EtatDeJeu['massBattle'] }, 0), 'la bataille de masse, que la save ne porte pas (MyEdO/game#7672)').toBe('combat');
-    expect(refusDeSauvegarde({ battle: null, massBattle: null, serieSubie: null, partyWiped: false }, 2)).toBe('invite');
-    expect(refusDeSauvegarde({ battle: null, massBattle: null, serieSubie: null, partyWiped: true }, 0), 'MyEdO/game#7404').toBe('aneanti');
-    expect(refusDeSauvegarde({ battle: null, massBattle: null, serieSubie: null, partyWiped: false }, 0)).toBeNull();
+  it('en combat : `combat` ; le groupe anéanti : `aneanti` ; chez un invité, quel que soit son siège : `invite` ; sinon rien', () => {
+    const net = initialNet();
+    const invite = { ...net, mode: 'invite' as const, mySeat: 2 };
+    const calme = { battle: null, massBattle: null, serieSubie: null, partyWiped: false };
+    expect(refusDeSauvegarde({ ...calme, battle: {} as BattleState, net })).toBe('combat');
+    expect(refusDeSauvegarde({ ...calme, battle: {} as BattleState, net: invite })).toBe('combat');
+    expect(refusDeSauvegarde({ ...calme, massBattle: {} as EtatDeJeu['massBattle'], net }), 'la bataille de masse, que la save ne porte pas (MyEdO/game#7672)').toBe('combat');
+    expect(refusDeSauvegarde({ ...calme, net: invite })).toBe('invite');
+    expect(refusDeSauvegarde({ ...calme, partyWiped: true, net }), 'MyEdO/game#7404').toBe('aneanti');
+    expect(refusDeSauvegarde({ ...calme, net })).toBeNull();
   });
 });
 
@@ -382,12 +385,23 @@ describe('le point de reprise — l’arrivée dans une autre scène d’une cam
 
   it('il se garde pour une campagne lancée, hors combat et au siège de l’hôte ; jamais pour un scénario de test', () => {
     const campagne = { scenes: [], narratif: { chapitres: [] } as unknown as NonNullable<EtatDeJeu['campaignNarratif']>, startSceneId: 's', projet: { id: 'campagne' } };
-    const calme = { battle: null, massBattle: null, serieSubie: null, partyWiped: false };
-    expect(pointDeRepriseAGarder({ ...calme, campaignDoc: campagne }, 0)).toBe(true);
-    expect(pointDeRepriseAGarder({ ...calme, campaignDoc: campagne }, 1), 'un invité').toBe(false);
-    expect(pointDeRepriseAGarder({ battle: {} as BattleState, massBattle: null, serieSubie: null, partyWiped: false, campaignDoc: campagne }, 0), 'en combat').toBe(false);
-    expect(pointDeRepriseAGarder({ ...calme, partyWiped: true, campaignDoc: campagne }, 0), 'le groupe anéanti').toBe(false);
-    expect(pointDeRepriseAGarder({ ...calme, campaignDoc: { ...campagne, projet: null } }, 0), 'un scénario de test').toBe(false);
-    expect(pointDeRepriseAGarder({ ...calme, campaignDoc: null }, 0), 'aucun paquet').toBe(false);
+    const calme = { battle: null, massBattle: null, serieSubie: null, partyWiped: false, net: initialNet() };
+    expect(pointDeRepriseAGarder({ ...calme, campaignDoc: campagne })).toBe(true);
+    expect(pointDeRepriseAGarder({ ...calme, net: { ...calme.net, mode: 'invite', mySeat: 1 }, campaignDoc: campagne }), 'un invité').toBe(false);
+    expect(pointDeRepriseAGarder({ ...calme, battle: {} as BattleState, campaignDoc: campagne }), 'en combat').toBe(false);
+    expect(pointDeRepriseAGarder({ ...calme, partyWiped: true, campaignDoc: campagne }), 'le groupe anéanti').toBe(false);
+    expect(pointDeRepriseAGarder({ ...calme, campaignDoc: { ...campagne, projet: null } }), 'un scénario de test').toBe(false);
+    expect(pointDeRepriseAGarder({ ...calme, campaignDoc: null }), 'aucun paquet').toBe(false);
   });
+});
+
+it('un engin, une munition ou un nombre inconnus aux pièces du navire refusent la save (MDG 12 l.412-426)', () => {
+  const lue = (trappingId: string, munition: object = {}) => {
+    const vessel = { uid: 'navire-1', vehicleId: 'cogue', jauges: moralDeTest() };
+    const { item, ammo } = hydratePoste({ engin: { id: 'canon-moyen' }, ammo: { 'boulet-et-poudre': 3 } }, 'navire-1-canon-moyen-0');
+    const banc = ouvrirLeBanc({ etat: { vessel: { ...vessel, pieces: [{ item: { ...item, trappingId }, ammo: ammo!.map((m) => ({ ...m, ...munition })) }] } as never } });
+    const save = lireSave(sauverLeBanc(banc), null, banc.getState().catalogue);
+    return typeof save === 'string' ? save : save.data.vessel!.pieces!.length;
+  };
+  expect([lue('canon-moyen'), lue('inconnu'), ...[{ trappingId: 'inconnu' }, { qty: 0 }, { qty: 1.5 }].map((m) => lue('canon-moyen', m))]).toEqual([1, ...Array(4).fill('sceneInvalide')]);
 });

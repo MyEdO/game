@@ -36,8 +36,8 @@ import type {
 } from './types';
 
 /** La durée d'un fait posé (État, effet) : Rounds, horloge (minutes), annonce d'une pose récurrente (pions par
- *  Round), ou la rencontre. */
-export type DureeDuFait = { rounds: number } | { minutes: number } | { parRound: number } | { rencontre: true };
+ *  Round), la rencontre, ou un nombre de Pénitences achevées. */
+export type DureeDuFait = { rounds: number } | { minutes: number } | { parRound: number } | { rencontre: true } | { penitences: number };
 
 /** Atténuation d'une perte de Blessures hors coup d'arme : `sans`, ou ce que la perte a déduit. */
 export type MitigationDesBlessures = 'sans' | { pa: 'touches' | 'ignores'; be: 'deduit' | 'ignore' };
@@ -209,8 +209,8 @@ export interface FaitDePeche extends FaitSurUneCible {
  *  saboteurs retirent à ses Tests d'équipage. MDG 14 l.141-143 ; MDG 15 l.83-125 ; MDG 13 l.148 ; MDG 14 l.45-47 */
 export interface FaitDeJauge extends FaitSurUneCible {
   genre: 'jauge';
-  /** Une jauge du catalogue (`jauges`), ou les Salissures et le sabotage par leur clé. */
-  jauge: Designe | 'salissures' | 'sabotage';
+  /** Une jauge du catalogue (`jauges`), ou les Salissures, le sabotage, l'altitude (en pieds) et l'autonomie (en minutes) par leur clé. */
+  jauge: Designe | 'salissures' | 'sabotage' | 'altitude' | 'autonomie';
   /** Variation signée du fait, jamais 0 : celle d'un facteur au recalcul est la sienne, avant les bornes de la jauge. */
   valeur: number;
   /** La jauge après le fait, bornée. */
@@ -244,7 +244,7 @@ export interface FaitDEquipage extends FaitSurUneCible {
   raison: RaisonDEquipage;
   /** Marins entrés (+) ou sortis (−) ; pour `engage`, les recueillis passés à la paie normale. */
   valeur: number;
-  /** Espaces d'Équipage occupés à bord après le fait, héros compris, comptés contre `nominal`. MDG 12 l.21-35 */
+  /** Espaces d'Équipage occupés à bord après le fait, héros compris, comptés contre `nominal`. MDG 12 l.21-37 */
   effectif: number;
   /** La Caractéristique Équipage du navire. */
   nominal: number;
@@ -256,7 +256,7 @@ export interface FaitDEquipage extends FaitSurUneCible {
   jusqua?: number;
 }
 
-/** Une Amélioration navale (`navalTraits`) installée sur le navire. MDG 12 l.197 */
+/** Une Amélioration navale (`navalTraits`) installée sur le navire. MDG 12 l.199 */
 export interface FaitDAmelioration extends FaitSurUneCible {
   genre: 'amelioration';
   /** L'Amélioration installée, entrée de `navalTraits`. */
@@ -286,12 +286,14 @@ export interface FaitDeDesignation extends FaitSurUneCible {
 export type Acquis =
   | { quoi: 'caracteristique'; caracteristique: { id: CharKey } }
   | { quoi: 'competence'; competence: RefDesignee }
-  | { quoi: 'talent'; talent: RefDesignee; sortsMineurs?: number }
+  | { quoi: 'talent'; talent: RefDesignee; sortsOfferts?: number }
   | { quoi: 'talentQuitte'; talent: RefDesignee; sortsPerdus?: number }
   | { quoi: 'sort'; sort: RefDesignee; remise?: number; inclus?: true }
   | { quoi: 'main' }
   | { quoi: 'maitrise'; objet: ObjetTenu }
   | { quoi: 'carriere'; carriere: Designe; niveau: number }
+  /** Le Niveau reconnu en jeu, à prendre (`passagesOuverts`). MyEdO/game#7827 */
+  | { quoi: 'passage'; carriere: Designe; niveau: number }
   | { quoi: 'palier'; objet: ObjetTenu; palier: PlayerText };
 
 /** Une progression acquise par la cible, hors de sa carrière quand `horsCarriere`. */
@@ -314,9 +316,9 @@ export interface FaitDePx extends FaitSurUneCible {
 type Resolue<O> = { [K in keyof O]: number extends O[K] ? (Exclude<O[K], number | string | undefined> extends never ? O[K] : number) : O[K] };
 /** Les champs qu'une pose consomme : sa durée et ses échelles de DR. */
 type ChampsConsommes<O> = Extract<keyof O, `duration${string}` | 'perSL' | `${string}PerSL`>;
-/** Le constructeur d'escale garde la formule de sa durée, tirée à chaque travail (MDG 15 l.254) ; l'atténuation, celle de son
- *  montant, lue à l'issue du Test que chaque coup appelle (VDM 11 l.288). */
-type Appliquee<O> = O extends { op: 'constructeurDEscale' | 'mitigateIncoming' } ? O : Resolue<Omit<O, ChampsConsommes<O>>> & { [K in ChampsConsommes<O>]?: never };
+/** Le constructeur d'escale garde la formule de sa durée, tirée à chaque travail (MDG 15 l.254), l'atténuation celle de son montant,
+ *  lue à l'issue du Test que chaque coup appelle (VDM 11 l.288), la foule comptée celle du nombre de chaque exemplaire (TT 11 l.88). */
+type Appliquee<O> = O extends { op: 'constructeurDEscale' | 'mitigateIncoming' | 'fouleComptee' } ? O : Resolue<Omit<O, ChampsConsommes<O>>> & { [K in ChampsConsommes<O>]?: never };
 
 /** Une op telle qu'`applyOps` l'a APPLIQUÉE : formules résolues en nombres, durée consommée (portée par le fait),
  *  échelle de DR consommée. */
@@ -621,16 +623,26 @@ export interface FaitDActivites extends FaitSurUneCible {
   valeur: number;
 }
 
+/** Les Dégâts de la cible, que `pretre` reçoit à sa place. LDB 43 l.107 ; CRB 067 l.288 */
+export interface FaitDeMartyr extends FaitSurUneCible {
+  genre: 'martyr';
+  pretre: PlayerText;
+  valeur: 0;
+}
+
 /** Un fait que le journal dit par une phrase (`redigerLEntree`). */
 export type FaitAvecLigne = FaitDeBlessures | FaitDAvantage | FaitDEtat | FaitDeCorruption | FaitDArgent | FaitDeStanding | FaitDeNiveauDeCarriere
   | FaitDeTrainDeVie | FaitDeGages | FaitDeLogement | FaitDeMort | FaitDeMortSuspendue | FaitDePresence | FaitDeReserve | FaitDePeche | FaitDePossession | FaitDePx | FaitDEffet | FaitDOuvrage | FaitDeDepot | FaitDePsychologie
   | FaitDeSequelle | FaitDePrivation | FaitDeMaladie | FaitDeMutation | FaitDeMonture | FaitDeDureeDeMaladie | FaitDAideMedicale | FaitDIvresse | FaitDObjet
-  | FaitDeJauge | FaitDEquipage | FaitDeChargement | FaitDAmelioration | FaitDeDesignation | FaitDeChute | FaitDAcquis | FaitDActivites;
+  | FaitDeJauge | FaitDEquipage | FaitDeChargement | FaitDAmelioration | FaitDeDesignation | FaitDeChute | FaitDeMartyr | FaitDAcquis | FaitDActivites;
 
 export type FaitApplique = FaitAvecLigne | FaitDeLocalisation | FaitDePrix;
 
+/** Un bien entré ou sorti : un objet ou de l'argent. */
+export const estUnBien = (f: FaitApplique): f is FaitDePossession | FaitDArgent => f.genre === 'possession' || f.genre === 'argent';
+
 /** Un bien entré : un objet reçu ou de l'argent gagné. */
-export const estUnGain = (f: FaitApplique): f is FaitDePossession | FaitDArgent => (f.genre === 'possession' || f.genre === 'argent') && f.valeur > 0;
+export const estUnGain = (f: FaitApplique): f is FaitDePossession | FaitDArgent => estUnBien(f) && f.valeur > 0;
 
 /** Les biens entrés de `faits` (`estUnGain`), sommés par cible et par objet, dans l'ordre où chacun est entré d'abord. */
 export function gainsSommes(faits: readonly FaitApplique[]): (FaitDePossession | FaitDArgent)[] {
@@ -693,6 +705,10 @@ export const faitDAcquis = (cible: Pick<Combatant, 'id' | 'kind'>, acquis: Acqui
 /** Le fait de la chute de `metres` de `cible`, depuis la table de hauteur `table` quand elle en vient. */
 export const faitDeChute = (cible: Pick<Combatant, 'id' | 'kind'>, metres: number, table?: { id: string }): FaitDeChute =>
   ({ genre: 'chute', cible: cible.id, camp: campOf(cible), valeur: metres, ...(table ? { table } : {}) });
+
+/** Le fait des Dégâts de `cible` que `pretre` reçoit à sa place. */
+export const faitDeMartyr = (cible: Pick<Combatant, 'id' | 'kind'>, pretre: Combatant): FaitDeMartyr =>
+  ({ genre: 'martyr', cible: cible.id, camp: campOf(cible), pretre: nomDe(pretre), valeur: 0 });
 
 /** Le fait de gages de `cible` : `valeur` sous de cuivre payés, ou son départ `depart`. */
 export const faitDeGages = (cible: Pick<Combatant, 'id' | 'kind'>, valeur: number, depart?: CauseDuDepart): FaitDeGages =>

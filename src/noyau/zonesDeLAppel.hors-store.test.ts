@@ -25,6 +25,7 @@ import type { Combatant } from '../engine/types';
 import type { Jeu } from './etat';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { drFixe } from '../engine/tests.testkit';
+import { PASSE } from './laissezPasser.testkit';
 
 /** Un Projectile magique à ZdE d'un Domaine : (Bonus d'Initiative) mètres de diamètre, (Initiative) mètres de portée. */
 const COMETE = sortDeTest('comete-de-fixture', {
@@ -76,7 +77,7 @@ describe('les zones d’effet de l’appel (#3783)', () => {
     const atk = mk('atk', 'ennemi', 3, 5);
     const cible = mk('cible', 'heros', 7, 5);
     const { get, set } = monterLeCombat([atk, cible]);
-    resolveManeuver(get, set, atk, souffleDuType(findManeuverById('souffle')!, 'feu'), 0, null, 0, cible);
+    resolveManeuver(get, set, PASSE, atk, souffleDuType(findManeuverById('souffle')!, 'feu'), 0, null, 0, cible);
     expect(zones[0]).toMatchObject({ de: 'atk', centre: { x: 7, y: 5 }, rendu: 'souffle-de-feu' });
     const z = laZone();
     expect(z).toMatchObject({ de: 'atk', centre: { x: 7, y: 5 }, couleur: '#ff6a20', depart: { son: { id: 'souffle' } }, trajet: { projectile: 'jet-de-flammes' }, nappe: { visuel: 'nappe-de-flammes', son: { id: 'sort-feu' } } });
@@ -87,7 +88,7 @@ describe('les zones d’effet de l’appel (#3783)', () => {
   it('un hurlement : centré sur son auteur, sans jet, son onde et son cri', () => {
     const atk = mk('atk', 'ennemi', 5, 5);
     const { get, set } = monterLeCombat([atk, mk('h', 'heros', 6, 5)]);
-    resolveManeuver(get, set, atk, findManeuverById('hurlement-fantomatique')!, 0, null, 0);
+    resolveManeuver(get, set, PASSE, atk, findManeuverById('hurlement-fantomatique')!, 0, null, 0);
     expect(laZone()).toMatchObject({ de: 'atk', centre: { x: 5, y: 5 }, trajet: null, depart: { son: { id: 'hurlement' } }, nappe: { visuel: 'onde' } });
   });
 
@@ -141,7 +142,7 @@ describe('une fumée lancée en vue (#3950)', () => {
     const atk = mk('atk', 'heros', 3, 5);
     const cible = mk('cible', 'ennemi', 7, 5);
     const { get, set } = monterLeCombat([atk, cible]);
-    resolveManeuver(get, set, atk, souffleDuType(findManeuverById('souffle')!, 'fumee'), 0, null, 0, cible);
+    resolveManeuver(get, set, PASSE, atk, souffleDuType(findManeuverById('souffle')!, 'fumee'), 0, null, 0, cible);
     expect(zones[0].tiles, 'témoin : un souffle de 5 × 5 cases').toHaveLength(25);
     const [fumee] = get().battle!.zones!;
     const cachee = { label: 'Fumée', tiles: [{ x: 12, y: 5 }, { x: 13, y: 5 }], duration: { scale: 'rounds', left: 2 }, blocksLoS: true, rendu: { id: 'souffle-de-fumee' } };

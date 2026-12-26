@@ -1,4 +1,4 @@
-import { nommerChamps, metaDesChamps, nommerNoeud, type MetaDesChamps } from '../grammaire/meta';
+import { nommerChamps, metaDesChamps, nommerNoeud, variante, type MetaDesChamps } from '../grammaire/meta';
 /**
  * Schémas zod des formes d'une SCÈNE (`src/noyau/monde/scene.ts`) — racine de documents `src/scenes`.
  *
@@ -24,8 +24,6 @@ import {
   ambianceSchema,
   OBJETS_DU_PROJET,
   ouReserve,
-  coffreDePieceSchema,
-  posteSideSchema,
   qualiteDeReposSchema,
   rectDeCasesSchema,
   roleAmbiantSchema,
@@ -36,6 +34,7 @@ import { integriteDuLieuSchema } from '../grammaire/integrite';
 import { reposDAubergeSchema } from '../grammaire/hebergement';
 import { etatMagiqueSchema } from '../grammaire/etatMagique';
 import { grappinsDeRencontreSchema, MEMBRES_DE_LA_RENCONTRE, moraleDeRencontreSchema } from '../grammaire/abordage';
+import { arriveeSchema, campSchema, tenirLesZonesSchema, ZONES_DE_LA_SCENE } from '../grammaire/objectif';
 import {
   amateurSchema,
   charKeySchema,
@@ -64,7 +63,6 @@ import {
   porteeDeCotisationSchema,
   prixSchema,
   testDeSceneSansVoiesSchema,
-  variante,
 } from '../grammaire/mecanique';
 import {
   dotationDeTexteSchema,
@@ -91,6 +89,7 @@ import { batimentSchema, empriseEnDeuxBatiments, PORTEES_DES_BATIMENTS } from '.
 import { champsDuTerrain, LIBELLES_DU_TERRAIN, refusDesCourbes } from '../grammaire/terrain';
 import { offreSchema } from '../grammaire/offre';
 import { affinerAvecCatalogues, idDActeur, idDe, recordDIds, ref, refOuSpec, refs, type PorteeLocale } from '../grammaire/ref';
+import { idDEtablissementSchema } from '../grammaire/lieu';
 import {
   empriseSchema,
   fleuveSchema,
@@ -111,13 +110,16 @@ import { DECLARABLE_PAR_UN_PORTEUR, INSTANCIABLE_PAR_ID } from '../grammaire/sou
 import { listeCle, marquerCollection, marqueDeRecord, ouvrirPortees } from '../grammaire/collection-cle';
 import { listeSansCle } from '../grammaire/liste-sans-cle';
 import { proseNommee } from '../grammaire/prose';
+import { NOEUDS_DU_DIALOGUE, offreDiteSchema, repriseDeDialogueSchema } from '../grammaire/repriseDeDialogue';
 import { exigerLesProvenances } from '../grammaire/document';
 import { provenanceDeValeurSchema } from '../grammaire/route';
 import { porteurDuProfil } from '../../../engine/trappingChoices';
 import { refusDesGabarits } from '../../../engine/gabaritsDeCreature';
 import { barreSchema } from '../grammaire/barreDeCombat';
 import { gabaritAppliqueSchema, type GabaritApplique } from '../grammaire/gabaritDeCreature';
-import { chargeLArme } from '../../../engine/items';
+import { munitionsRefusees } from '../../../engine/items';
+import { pieceMonteeSchema } from '../grammaire/deplacement';
+import { estUnAeronef } from '../../../engine/airNavigation';
 import { capDecorAdmis } from '../props.types';
 import { estUnNavireAPonts, refusDePoseDesPonts } from '../catalogue/poseDesPonts';
 import { entreeDe, type Catalogue } from '../catalogue/catalogue';
@@ -130,8 +132,6 @@ import { PARTS_RELIEF } from '../materials.types';
  *  VISIBLE au checker (type contextuel d'un littéral) sans rien refuser à `string` (#1789). */
 export type Terrain = string & {};
 
-/** Les nœuds du dialogue, que désignent `start` et `choices[].next`. */
-const NOEUDS = { collection: 'nodes', catalogue: 'nœuds du dialogue' } as const satisfies PorteeLocale;
 /** Les pièces que désignent les étages et façades des bâtiments de la scène. */
 export const PIECES_DE_LA_SCENE = { collection: 'effectZones', catalogue: 'zones intérieures de la scène', retient: [{ champ: 'presentation', vaut: 'interior' }] } as const satisfies PorteeLocale;
 /** Les montures de la rencontre, ses membres qui portent `mount`, que désigne la monture chevauchée d'un membre. #3606 */
@@ -152,9 +152,7 @@ export const restPlacesSchema = nommerChamps(z.strictObject({ auberge: z.boolean
 
 /** `AuthoredShipPoste` (`engine/types.ts`) — pièce d'artillerie MONTÉE, hydratée au spawn (`hydratePoste`, #222). MDG 12-13 */
 export const authoredShipPosteSchema = nommerChamps(z.strictObject({
-  engin: ref(idDe('engin', undefined, { nue: true })),
-  /** Absent : pivot libre (`inFireArc`). */
-  side: posteSideSchema.optional(),
+  ...pieceMonteeSchema.shape,
   cover: deckCoverSchema.optional(),
   /** `crewIds[0]` : le chef de pièce ; un personnage de la scène ou un héros du groupe (`idDActeur`, #5403). */
   crewIds: z.array(idDActeur(PERSONNAGES_DE_LA_SCENE)).optional(),
@@ -164,11 +162,10 @@ export const authoredShipPosteSchema = nommerChamps(z.strictObject({
   loaded: z.boolean().optional(),
   /** LDB 62 l.335 */
   reloadProgress: z.number().optional(),
-  ammo: coffreDePieceSchema.optional(),
-  /** L'une des munitions du coffre. MDG 12 l.410-424 */
+  /** L'une des munitions du coffre. MDG 12 l.412-426 */
   selectedAmmo: ref('trapping', undefined, 'ammunition').optional(),
   anchor: ptSchema.optional(),
-}), { engin: { label: "pièce" }, side: { label: "côté" }, cover: { label: "couvert" }, crewIds: { label: "servants", texte: { regime: "technique" } }, chambered: { label: "munitions chambrées" }, loaded: { label: "chargée" }, reloadProgress: { label: "progression de la recharge" }, ammo: { label: "munitions", texte: { regime: "technique" } }, selectedAmmo: { label: "munition choisie" }, anchor: { label: "ancre" } });
+}), { ...metaDesChamps(pieceMonteeSchema, { exigees: true }), cover: { label: "couvert" }, crewIds: { label: "servants", texte: { regime: "technique" } }, chambered: { label: "munitions chambrées" }, loaded: { label: "chargée" }, reloadProgress: { label: "progression de la recharge" }, selectedAmmo: { label: "munition choisie" }, anchor: { label: "ancre" } });
 /** `SeatOccupant` (`noyau/monde/seating.ts`) — un RANG du groupe (jamais un id de héros) ou un PNJ de la scène. */
 export const seatOccupantSchema = z.discriminatedUnion('kind', [
   nommerChamps(z.strictObject({ kind: z.literal('groupe'), rang: z.number() }), { kind: { label: "type"  }, rang: { label: "rang" } }),
@@ -320,6 +317,8 @@ const baseDEntiteSchema = nommerChamps(z.strictObject({
    *  `tone` = id d'un `lightTones` (apparence seule). */
   light: nommerChamps(z.strictObject({ radiusM: z.number(), tone: idDe('lightTone').optional() }), { radiusM: { label: "rayon en mètres" }, tone: { label: "ton" , texte: { regime: "technique"} } }).optional(),
   merchant: marchandDeSceneSchema.optional(),
+  /** L'établissement du lieu que cette entité tient ou affiche : l'aborder ouvre ce qu'on y fait. MyEdO/game#7827 */
+  etablissement: ref(idDEtablissementSchema).optional(),
   tavernGame: offreDeTaverneSchema.optional(),
   /** DÉCOR UTILISABLE — deux faits NOMMÉS que l'auteur pose sur CETTE instance : `assise` ouvre les
    *  places que le TYPE porte (`seatSlots` → `placesJouables`, `noyau/monde/seating.ts` — la seule capacité
@@ -339,9 +338,9 @@ const baseDEntiteSchema = nommerChamps(z.strictObject({
       optionals: listeSansCle(z.array(optionalDeSceneSchema)).optional(),
       /** Sorts choisis par l'auteur (`sortsDuPnj`, `engine/sortsDuPnj.ts`). #3715 */
       spells: refs('spell').optional(),
-      /** Caractéristiques aléatoires au spawn (`LDB 77 l.108`). */
+      /** Caractéristiques aléatoires au spawn (`LDB 77 l.109`). */
       randomChars: z.boolean().optional(),
-      /** Graine du tirage de `randomChars` (LDB 77 l.108). MyEdO/game#5815 */
+      /** Graine du tirage de `randomChars` (LDB 77 l.109). MyEdO/game#5815 */
       graineDuTirage: z.number().int().optional(),
       skills: listeSansCle(z.array(competenceChiffreeSchema)).optional(),
       /** Talents d'auteur posés par-dessus ceux du profil, à leur rang (LDB 10 l.9). MyEdO/game#5815 */
@@ -357,7 +356,7 @@ const baseDEntiteSchema = nommerChamps(z.strictObject({
     }), { optionals: { label: "options" }, spells: { label: "sorts" , texte: { regime: "technique"} }, randomChars: { label: "caractéristiques aléatoires" }, graineDuTirage: { label: "graine du tirage" }, skills: { label: "Compétences" }, talents: { label: "Talents" }, charAdvances: { label: "Augmentations de Caractéristiques" }, gabarits: { label: "gabarits de créature" }, barre: { label: "raccourcis de combat" }, hiddenUntilCombat: { label: "caché jusqu’au combat" } })
     .optional(),
   couvre: couvreSchema.optional(),
-}), { ...META_DE_PLACE, label: { label: "libellé" , texte: { regime: "designation"} }, statblock: { label: "profil" }, presetId: { label: "profil précomposé" , texte: { regime: "technique"} }, crewIds: { label: "membres d’équipage" , texte: { regime: "technique"} }, postes: { label: "postes" }, upgrades: { label: "améliorations" }, dialogueId: { label: "dialogue" , texte: { regime: "technique"} }, amateur: { label: "amateur des arts", hint: "arbitrage maison (ACE 12 l.60-62) : contrepartie d’un Test de Sociabilité, lue par les jetons de Mécénat" }, appearance: { label: "apparence" }, anim: { label: "animation" , texte: { regime: "technique"} }, inventaire: { label: "inventaire" , texte: { regime: "technique"} }, objetsLibres: { label: "objets hors catalogue" }, carrieres: { label: "carrières", texte: { regime: "technique" } }, talentsDeCarriere: { label: "Talents de carrière", texte: { regime: "technique" } }, competencesDeCarriere: { label: "Compétences de carrière", texte: { regime: "technique" } }, dotationsDeCarriere: { label: "dotations de carrière", texte: { regime: "technique" } }, tirage: { label: "tirage du générateur" }, light: { label: "lumière" }, merchant: { label: "marchand" }, tavernGame: { label: "jeu de taverne" }, usable: { label: "utilisable" }, combat: { label: "rôle au combat" }, couvre: { label: "entrées couvertes" , texte: { regime: "technique"} } });
+}), { ...META_DE_PLACE, label: { label: "libellé" , texte: { regime: "designation"} }, statblock: { label: "profil" }, presetId: { label: "profil précomposé" , texte: { regime: "technique"} }, crewIds: { label: "membres d’équipage" , texte: { regime: "technique"} }, postes: { label: "postes" }, upgrades: { label: "améliorations" }, dialogueId: { label: "dialogue" , texte: { regime: "technique"} }, amateur: { label: "amateur des arts", hint: "arbitrage maison (ACE 12 l.60-62) : contrepartie d’un Test de Sociabilité, lue par les jetons de Mécénat" }, appearance: { label: "apparence" }, anim: { label: "animation" , texte: { regime: "technique"} }, inventaire: { label: "inventaire" , texte: { regime: "technique"} }, objetsLibres: { label: "objets hors catalogue" }, carrieres: { label: "carrières", texte: { regime: "technique" } }, talentsDeCarriere: { label: "Talents de carrière", texte: { regime: "technique" } }, competencesDeCarriere: { label: "Compétences de carrière", texte: { regime: "technique" } }, dotationsDeCarriere: { label: "dotations de carrière", texte: { regime: "technique" } }, tirage: { label: "tirage du générateur" }, light: { label: "lumière" }, merchant: { label: "marchand" }, etablissement: { label: "établissement tenu", texte: { regime: "technique"} }, tavernGame: { label: "jeu de taverne" }, usable: { label: "utilisable" }, combat: { label: "rôle au combat" }, couvre: { label: "entrées couvertes" , texte: { regime: "technique"} } });
 
 /** Branche d'une entité de scène : les champs partagés, son `kind` (`kindDEntite`) et son corps. */
 const brancheDEntite = <C extends z.ZodRawShape>(kind: EntityKindId, corps: C, metaDuCorps: MetaDesChamps<C>) =>
@@ -376,14 +375,14 @@ export interface FauteDEntite { chemin: readonly (string | number)[]; message: s
 export const HORS_DE_LA_FICHE_DE_HEROS = ['optionals', 'randomChars', 'graineDuTirage', 'skills', 'talents', 'charAdvances', 'gabarits'] as const;
 
 /** L'entité que jugent les fautes croisées (`refusDeLEntite`). */
-export type EntiteAJuger = PnjAJuger & Pick<z.output<typeof baseDEntiteSchema>, 'facing'> & { combat?: Partial<Record<(typeof HORS_DE_LA_FICHE_DE_HEROS)[number], unknown>> } & Partial<Record<CorpsDuPersonnage | 'decor', { id: string }>> & { kind: string; calage?: { x: number; y: number }; postes?: readonly Pick<z.input<typeof authoredShipPosteSchema>, 'engin' | 'ammo' | 'selectedAmmo'>[] };
+export type EntiteAJuger = PnjAJuger & Pick<z.output<typeof baseDEntiteSchema>, 'facing'> & { altitude?: number } & { combat?: Partial<Record<(typeof HORS_DE_LA_FICHE_DE_HEROS)[number], unknown>> } & Partial<Record<CorpsDuPersonnage | 'decor', { id: string }>> & { kind: string; calage?: { x: number; y: number }; postes?: readonly Pick<z.input<typeof authoredShipPosteSchema>, 'engin' | 'ammo' | 'selectedAmmo'>[] };
 
 /** Les fautes CROISÉES de l'entité `ent` sous `cat`, que le raffinement de sa branche de `sceneEntitySchema` dit au parse,
  *  et que l'éditeur refuse à l'écriture (`sceneAvecLEntite`) : le type NOMMÉ (`porteurAbsent`, #877, #1882) ; d'un
  *  personnage, un corps au plus, une fiche de héros seule, qu'`heroDeFiche` assemble (`refusDeLaFiche`) et sans les champs
  *  de combat qu'elle ne lit pas (`HORS_DE_LA_FICHE_DE_HEROS`), le parcours de carrière au profil de sa créature de `cat` (`refusDuPnjDeCarriere`), le
- *  cap cardinal d'un navire à ponts de `cat` (`estUnNavireAPonts`, #3772) et chaque munition du coffre d'un poste que sa
- *  pièce de `cat` charge (`chargeLArme`) ; d'un décor, son calage dans sa case (#3731), le cap d'un décor volumique
+ *  cap cardinal d'un navire à ponts de `cat` (`estUnNavireAPonts`, #3772), l'altitude d'un aéronef seul (`estUnAeronef`) et chaque munition du coffre d'un poste que sa
+ *  pièce de `cat` charge (`munitionsRefusees`) ; d'un décor, son calage dans sa case (#3731), le cap d'un décor volumique
  *  (#1680 ligne 3 : `capDecorAdmis`, le marqueur `volume` de son type sous `cat`, `porteLeMarqueur`).
  *  Source unique. */
 export function refusDeLEntite(ent: EntiteAJuger, cat: Catalogue): FauteDEntite[] {
@@ -414,11 +413,11 @@ export function refusDeLEntite(ent: EntiteAJuger, cat: Catalogue): FauteDEntite[
     if (carriere) fautes.push({ chemin: ['carrieres'], message: carriere });
     if (estUnNavireAPonts(ent.vehicule?.id, cat) && ent.facing && !estCardinal(ent.facing))
       fautes.push({ chemin: ['facing'], message: `navire « ${ent.vehicule?.id} » au cap ${ent.facing} — un navire à ponts ne prend qu'un cap cardinal (N/E/S/O)` });
-    const objetDe = (id: string) => entreeDe('trappings', id, cat);
+    if (ent.vehicule && ent.altitude && !estUnAeronef(ent.vehicule.id, cat))
+      fautes.push({ chemin: ['altitude'], message: `véhicule « ${ent.vehicule.id} » à ${ent.altitude} pieds — seul un véhicule qui voyage par les airs commence en vol` });
     ent.postes?.forEach((p, rang) => {
-      const piece = { trappingId: p.engin.id, subType: entreeDe('siegeEngines', p.engin.id, cat)?.subType?.id };
-      for (const id of Object.keys(p.ammo ?? {})) {
-        if (!chargeLArme(objetDe, { trappingId: id, subType: objetDe(id)?.subType?.id }, piece, cat)) fautes.push({ chemin: ['postes', rang, 'ammo', id], message: `munition « ${id} » que la pièce « ${p.engin.id} » ne charge pas` });
+      for (const id of munitionsRefusees(p, cat)) {
+        fautes.push({ chemin: ['postes', rang, 'ammo', id], message: `munition « ${id} » que la pièce « ${p.engin.id} » ne charge pas` });
       }
       if (p.selectedAmmo && !(p.selectedAmmo.id in (p.ammo ?? {}))) fautes.push({ chemin: ['postes', rang, 'selectedAmmo'], message: `munition choisie « ${p.selectedAmmo.id} » hors du coffre du poste` });
     });
@@ -437,7 +436,7 @@ export function refusDeLEntite(ent: EntiteAJuger, cat: Catalogue): FauteDEntite[
 const avecSesFautes = <S extends z.ZodType<EntiteAJuger>>(branche: S): S =>
   affinerAvecCatalogues(branche, (lire) => {
     const cat = lire.catalogueLu(
-      'vehicle', 'engin', 'trapping', 'creature', 'prop', 'skill', 'talent', 'quality', 'species', 'careerLevels.json', 'reglesOptionnelles.json',
+      'vehicle', 'voieDeDeplacement', 'engin', 'trapping', 'creature', 'prop', 'skill', 'talent', 'quality', 'species', 'careerLevels.json', 'reglesOptionnelles.json',
     );
     return (ent, ctx) => {
       for (const f of refusDeLEntite(ent, cat())) ctx.addIssue({ code: 'custom', path: [...f.chemin], message: f.message });
@@ -449,7 +448,7 @@ const avecSesFautes = <S extends z.ZodType<EntiteAJuger>>(branche: S): S =>
  *  (`CLES_DU_CORPS`, #1882, #2968). Le raffinement d'une branche dit ses fautes CROSS-CHAMP (`refusDeLEntite`). */
 export const sceneEntitySchema = z.discriminatedUnion('kind', [
   brancheDEntite('heroStart', {}, {}),
-  avecSesFautes(brancheDEntite('personnage', { creature: ref('creature').optional(), vehicule: ref('vehicle').optional(), engin: ref('engin').optional(), heros: ficheDeHerosSchema.optional(), mutations: refs('mutation').optional(), veilleLesMalades: z.literal(true).optional(), faction: ref('faction').optional(), important: z.literal(true).optional(), station: ref('station').optional() }, { creature: { label: "créature", texte: { regime: 'technique' } }, vehicule: { label: "coque", texte: { regime: 'technique' } }, engin: { label: "engin de siège", texte: { regime: 'technique' } }, heros: { label: "fiche de héros", hint: "Un PNJ créé façon PJ : sa fiche entière, sans corps, statbloc ni preset" }, mutations: { label: "mutations", texte: { regime: 'technique' } }, veilleLesMalades: { label: "veille les malades" }, faction: { label: "faction", texte: { regime: 'technique' } }, important: { label: "PNJ important", hint: "Échappe à la Mort subite des figurants ; sans effet sous la règle d’Aux Armes, où le Talent Chanceux en décide" }, station: { label: "station à bord", hint: "Où il se tient à bord du véhicule dont il est membre d’équipage", texte: { regime: 'technique' } } })),
+  avecSesFautes(brancheDEntite('personnage', { creature: ref('creature').optional(), vehicule: ref('vehicle').optional(), engin: ref('engin').optional(), heros: ficheDeHerosSchema.optional(), mutations: refs('mutation').optional(), veilleLesMalades: z.literal(true).optional(), faction: ref('faction').optional(), important: z.literal(true).optional(), station: ref('station').optional(), altitude: z.number().min(0).optional() }, { creature: { label: "créature", texte: { regime: 'technique' } }, vehicule: { label: "coque", texte: { regime: 'technique' } }, engin: { label: "engin de siège", texte: { regime: 'technique' } }, heros: { label: "fiche de héros", hint: "Un PNJ créé façon PJ : sa fiche entière, sans corps, statbloc ni preset" }, mutations: { label: "mutations", texte: { regime: 'technique' } }, veilleLesMalades: { label: "veille les malades" }, faction: { label: "faction", texte: { regime: 'technique' } }, important: { label: "PNJ important", hint: "Échappe à la Mort subite des figurants ; sans effet sous la règle d’Aux Armes, où le Talent Chanceux en décide" }, station: { label: "station à bord", hint: "Où il se tient à bord du véhicule dont il est membre d’équipage", texte: { regime: 'technique' } }, altitude: { label: "altitude (pieds)", hint: "Hauteur de vol de l’appareil et de son équipage au début du combat ; vide ou 0 : au sol" } })),
   avecSesFautes(brancheDuDecor),
 ]);
 
@@ -670,13 +669,22 @@ export const dialogueChoiceSchema = nommerChamps(z.strictObject({
    *  désactivé si on ne peut pas payer ; à la sélection, le montant est débité AVANT le flow. */
   prix: prixSchema.optional(),
   aliment: z.literal(true).optional(),
+  /** L'offre d'un établissement du lieu où se tient le groupe, que l'interlocuteur sert : la réponse en a le prix, le Test et
+   *  le refus, et la prend. MyEdO/game#7827 */
+  offre: offreDiteSchema.optional(),
+  /** Ce que le personnage sait d'avance de la réponse, en une ligne : ce qu'elle engage, ce que coûte un échec.
+   *  MyEdO/game#7827 */
+  note: z.string().min(1, 'note vide.').optional(),
   /** LOGIQUE exécutée à la sélection : séquence d'effets + branches `si`/`test` (exécutée par `runFlow`). */
   flow: sceneFlowSchema.optional(),
-  next: ref(NOEUDS).optional(),
+  next: ref(NOEUDS_DU_DIALOGUE).optional(),
 }).refine((choix) => !choix.aliment || choix.prix !== undefined, {
   path: ['prix'],
   message: 'prix requis pour un choix tarifé comme aliment.',
-}), { id: { label: "identifiant" , texte: { regime: "technique"} }, label: { label: "libellé" , texte: { regime: "designation"} }, icon: { label: "icône" , texte: { regime: "technique"} }, when: { label: "condition" }, prix: { label: "prix" }, aliment: { label: "Aliment vendu" }, flow: { label: "enchaînement", transparent: true }, next: { label: "nœud suivant" , texte: { regime: "technique"} } });
+}).refine((choix) => !choix.offre || (choix.prix === undefined && choix.flow === undefined), {
+  path: ['offre'],
+  message: 'une réponse qui prend une offre en a le prix et le Flow : elle n’écrit ni « prix » ni « flow ».',
+}), { id: { label: "identifiant" , texte: { regime: "technique"} }, label: { label: "libellé" , texte: { regime: "designation"} }, icon: { label: "icône" , texte: { regime: "technique"} }, when: { label: "condition" }, prix: { label: "prix" }, offre: { label: "offre prise" }, aliment: { label: "Aliment vendu" }, note: { label: "ce qu’elle engage", texte: { regime: "designation"} }, flow: { label: "enchaînement", transparent: true }, next: { label: "nœud suivant" , texte: { regime: "technique"} } });
 /** `DialogueNode` — `speakerId` = personnage de la scène dont le portrait/nom porte CE nœud. Réplique :
  *  `descRef` (verbatim) ⊕ `adapteDe` (`grammaire/prose.ts`). */
 export const dialogueNodeSchema = proseNommee(nommerChamps(z.strictObject({
@@ -687,13 +695,14 @@ export const dialogueNodeSchema = proseNommee(nommerChamps(z.strictObject({
   speakerId: ref(PERSONNAGES_DE_LA_SCENE).optional(),
   choices: listeCle(dialogueChoiceSchema, 'id'),
 }), { id: { label: "identifiant" , texte: { regime: "technique"} }, speakerId: { label: "locuteur" , texte: { regime: "technique"} }, choices: { label: "réponses" } }), 'dialogues[].nodes[].desc');
-/** `Dialogue` — arbre de nœuds, `start` le nœud d'entrée. */
+/** `Dialogue` — arbre de nœuds, `start` le nœud d'entrée, que la première reprise vraie (`reprises`) remplace. */
 export const dialogueSchema = nommerChamps(ouvrirPortees(z.strictObject({
   id: z.string(),
-  start: ref(NOEUDS),
+  start: ref(NOEUDS_DU_DIALOGUE),
+  reprises: listeSansCle(z.array(repriseDeDialogueSchema).min(1)).optional(),
   nodes: listeCle(dialogueNodeSchema, 'id'),
   couvre: couvreSchema.optional(),
-}), [NOEUDS]), { id: { label: "identifiant" , texte: { regime: "technique"} }, start: { label: "nœud de départ" , texte: { regime: "technique"} }, nodes: { label: "nœuds" }, couvre: { label: "entrées couvertes" , texte: { regime: "technique"} } });
+}), [NOEUDS_DU_DIALOGUE]), { id: { label: "identifiant" , texte: { regime: "technique"} }, start: { label: "nœud de départ" , texte: { regime: "technique"} }, reprises: { label: 'reprises', hint: 'La première dont la condition est vraie remplace le nœud de départ' }, nodes: { label: "nœuds" }, couvre: { label: "entrées couvertes" , texte: { regime: "technique"} } });
 
 // ── Déclencheur ─────────────────────────────────────────────────────────────────────────────────
 
@@ -715,8 +724,6 @@ export const triggerSchema = nommerChamps(z.strictObject({
 
 // ── Rencontre ───────────────────────────────────────────────────────────────────────────────────
 
-/** Camp d'un membre/d'une circonstance de rencontre. */
-export const campSchema = z.enum(['groupe', 'ennemis']);
 /** `ThreatTier` (`engine/advantagePool.ts`) — palier de Menace (`AA 11 l.53-65`). */
 export const threatTierSchema = z.enum(['dangereuse', 'tresDangereuse', 'extreme']);
 
@@ -726,7 +733,11 @@ export const threatTierSchema = z.enum(['dangereuse', 'tresDangereuse', 'extreme
  *  `structureIsDown`/`Combatant.structureEdge` (bélier-porte, `AA 10 l.94-102`) — la victoire se déclenche
  *  à la BRÈCHE, indépendamment du sort des combattants. `surviveRounds` : victoire posée au début du
  *  Round `rounds + 1` (le groupe a tenu N Rounds complets). `reachZone` réutilise le rectangle de zone
- *  des `Trigger`/`SceneEffectZone` (`inRect`, `combatGeometry.ts`) — aucun 2e mécanisme de zone.
+ *  des `Trigger`/`SceneEffectZone` (`inRect`, `combatGeometry.ts`) — aucun 2e mécanisme de zone : le premier camp dont
+ *  `nombre` combattants tiennent le rectangle de son arrivée gagne, ce nombre borné à la moitié, arrondie au-dessus, de
+ *  l'effectif qu'il a engagé (`butsAuSol`) ; le groupe gagne aussi quand aucun adversaire ne reste. `tenirLesZones` : à la
+ *  fin du Round `auRound`, gagne le camp qui tient le plus des zones `zones`, chacune au camp qui y a le plus de
+ *  combattants debout, `egalite` à égalité ; le groupe gagne aussi quand aucun adversaire ne reste (MyEdO/game#5215).
  *  `woundsThreshold` (#215) : sortie à seuil de dommage partiel — une cible à `atOrBelowPercent` % de
  *  ses Blessures de départ OU MOINS sort du combat : `targetId` désigne un membre de la rencontre
  *  (`MEMBRES_DE_LA_RENCONTRE`, son `entityId` = `Combatant.id` au spawn), et la victoire vient à son seuil OU
@@ -748,9 +759,9 @@ export const victoryConditionSchema = z.discriminatedUnion('type', [
   variante('Survivre N Rounds', nommerChamps(z.strictObject({ type: z.literal('surviveRounds'), rounds: z.number().int().min(1) }), { type: { label: "type"  }, rounds: { label: "Rounds" } })),
   variante('Atteindre une zone', nommerChamps(z.strictObject({
     type: z.literal('reachZone'),
-    rect: rectDeCasesSchema,
-    camp: campSchema.optional(),
-  }), { type: { label: "type"  }, rect: { label: "rectangle" }, camp: { label: "camp"  } })),
+    arrivees: listeCle(arriveeSchema, { nom: 'camp de l’arrivée', de: (a) => a.camp }),
+  }), { type: { label: "type"  }, arrivees: { label: "arrivées" } })),
+  tenirLesZonesSchema,
   /** Sortie à seuil de dommage partiel (#215) — `targetId` parmi les membres de la rencontre, absent = chaque adversaire. */
   variante('Sortie à seuil de dommage', nommerChamps(z.strictObject({ type: z.literal('woundsThreshold'), targetId: ref(MEMBRES_DE_LA_RENCONTRE).optional(), atOrBelowPercent: z.number().min(0).max(100) }), { type: { label: "type"  }, targetId: { label: "cible" , texte: { regime: "technique"} }, atOrBelowPercent: { label: "seuil en pourcentage" } })),
   /** Duel judiciaire (`NADJ 06 l.175-177`) — `threshold` ÉDITABLE, défaut 3. */
@@ -1110,7 +1121,7 @@ export const sceneSchema = nommerChamps(ouvrirPortees(affinerAvecCatalogues(z.st
       });
     }
   };
-}), [...PORTEES_DE_LA_SCENE, PIECES_DE_LA_SCENE, POINTS_D_ENTREE_DE_LA_SCENE, ...PORTEES_DES_BATIMENTS]), { type: { label: "type"  }, id: { label: "identifiant" , texte: { regime: "technique"} }, label: { label: "libellé" , texte: { regime: "designation"} }, desc: { label: "texte" , texte: { regime: "atelier",usage: "description de scène réservée à l’atelier"} }, magie: { label: "état magique" }, dimensions: { label: "dimensions" }, metresPerTile: { label: "mètres par case" }, deplacement: { label: "déplacement" }, ambiance: { label: "ambiance"  }, zoneJouable: { label: "zone jouable" }, lisiere: { label: "lisière" }, environment: { label: "environnement"  }, weather: { label: "temps" }, visibilite: { label: "visibilité" }, integrite: { label: "intégrité" }, ambientLight: { label: "éclairage ambiant" , texte: { regime: "technique"} }, northDeg: { label: "orientation du nord" }, origineDuReleve: { label: "origine du relevé" }, rest: { label: "repos" }, restZones: { label: "zones de repos" }, effectZones: { label: "zones d’effet" }, music: { label: "musique" }, reliefDefaults: { label: "relief par défaut" }, roofDefaults: { label: "toit par défaut" }, layers: { label: "couches" }, walls: { label: "murs" }, entities: { label: "entités" }, seatAssignments: { label: "places assignées" , texte: { regime: "technique"} }, architecture: { label: "bâtiments" }, emprises: { label: "emprises" }, batiments: { label: "bâtiments habités" }, fleuve: { label: "fleuve" }, quais: { label: "quais" }, pontons: { label: "pontons" }, milieux: { label: "milieux", texte: { regime: "technique" }, hint: "Les milieux où se tient la scène, à la place de ceux de son lieu sur la carte" }, provenanceDesMilieux: { label: "provenance des milieux" }, ...LIBELLES_DU_TERRAIN, dialogues: { label: "dialogues" }, triggers: { label: "déclencheur" }, encounters: { label: "rencontres" }, stations: { label: "présences" }, flags: { label: "drapeaux" , texte: { regime: "technique"} }, entryPoints: { label: "points d’entrée" , texte: { regime: "technique"} }, startMessage: { label: "message de départ" }, couvre: { label: "entrées couvertes" , texte: { regime: "technique"} }, groups: { label: "groupes du lieu" , texte: { regime: "technique"} } });
+}), [...PORTEES_DE_LA_SCENE, PIECES_DE_LA_SCENE, ZONES_DE_LA_SCENE, POINTS_D_ENTREE_DE_LA_SCENE, ...PORTEES_DES_BATIMENTS]), { type: { label: "type"  }, id: { label: "identifiant" , texte: { regime: "technique"} }, label: { label: "libellé" , texte: { regime: "designation"} }, desc: { label: "texte" , texte: { regime: "atelier",usage: "description de scène réservée à l’atelier"} }, magie: { label: "état magique" }, dimensions: { label: "dimensions" }, metresPerTile: { label: "mètres par case" }, deplacement: { label: "déplacement" }, ambiance: { label: "ambiance"  }, zoneJouable: { label: "zone jouable" }, lisiere: { label: "lisière" }, environment: { label: "environnement"  }, weather: { label: "temps" }, visibilite: { label: "visibilité" }, integrite: { label: "intégrité" }, ambientLight: { label: "éclairage ambiant" , texte: { regime: "technique"} }, northDeg: { label: "orientation du nord" }, origineDuReleve: { label: "origine du relevé" }, rest: { label: "repos" }, restZones: { label: "zones de repos" }, effectZones: { label: "zones d’effet" }, music: { label: "musique" }, reliefDefaults: { label: "relief par défaut" }, roofDefaults: { label: "toit par défaut" }, layers: { label: "couches" }, walls: { label: "murs" }, entities: { label: "entités" }, seatAssignments: { label: "places assignées" , texte: { regime: "technique"} }, architecture: { label: "bâtiments" }, emprises: { label: "emprises" }, batiments: { label: "bâtiments habités" }, fleuve: { label: "fleuve" }, quais: { label: "quais" }, pontons: { label: "pontons" }, milieux: { label: "milieux", texte: { regime: "technique" }, hint: "Les milieux où se tient la scène, à la place de ceux de son lieu sur la carte" }, provenanceDesMilieux: { label: "provenance des milieux" }, ...LIBELLES_DU_TERRAIN, dialogues: { label: "dialogues" }, triggers: { label: "déclencheur" }, encounters: { label: "rencontres" }, stations: { label: "présences" }, flags: { label: "drapeaux" , texte: { regime: "technique"} }, entryPoints: { label: "points d’entrée" , texte: { regime: "technique"} }, startMessage: { label: "message de départ" }, couvre: { label: "entrées couvertes" , texte: { regime: "technique"} }, groups: { label: "groupes du lieu" , texte: { regime: "technique"} } });
 
 nommerNoeud(sceneSchema, { element: 'scène' });
 nommerNoeud(triggerSchema, { element: 'déclencheur' });

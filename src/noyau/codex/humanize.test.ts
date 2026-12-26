@@ -208,6 +208,7 @@ describe('humanizeCondition — le compte d’une faction (MyEdO/game#7430)', ()
   it('les lieux tenus, la tête et les membres vivants, affirmés et niés', () => {
     const cat = catalogueDesFactions();
     const dites = (c: Condition) => [c, { kind: 'not', of: c } as const].map((x) => humanizeCondition(x, AUCUN_ETAT, false, cat));
+    expect(dites({ kind: 'factionDuGroupe', faction: { id: GUILDE } })).toEqual(['la bande est de la faction La guilde', 'la bande n’est pas de la faction La guilde']);
     expect(dites({ kind: 'lieuxTenus', faction: { id: GUILDE }, min: 3 })).toEqual(['le nombre de lieux que tient La guilde est d’au moins 3', 'le nombre de lieux que tient La guilde est inférieur à 3']);
     expect(dites({ kind: 'lieuxTenus', faction: { id: GUILDE }, enTete: true })).toEqual(['La guilde est en tête des factions par les lieux tenus', 'La guilde n’est pas en tête des factions par les lieux tenus']);
     expect(dites({ kind: 'membresVivants', faction: { id: GUILDE }, min: 3 })).toEqual(['le nombre de membres vivants de La guilde est d’au moins 3', 'le nombre de membres vivants de La guilde est inférieur à 3']);
@@ -294,7 +295,7 @@ describe('humanizeOp — la rédaction d’une op posée, que le journal et la p
   it('la Caractéristique s’élide devant une voyelle, jamais « Tests de Agilité »', () => {
     expect(dit({ op: 'testMod', amount: -10, characteristic: 'agilite' })).toBe('subit −10 aux Tests d’Agilité');
     expect(dit({ op: 'chanceInterdite', characteristic: 'intelligence' })).toBe('ne peut dépenser aucun Point de Chance aux Tests d’Intelligence');
-    expect(dit({ op: 'testDAgir', tests: [{ characteristic: 'endurance', difficulty: 'intermediaire' }, { skill: { id: 'calme' }, difficulty: 'difficile' }], echec: 'action' })).toBe('doit réussir à chaque Tour un Test (Endurance Intermédiaire (+0) ou Calme Difficile (−20)), sinon perd son Action');
+    expect(dit({ op: 'testDAgir', tests: [{ characteristic: 'endurance', difficulty: 'intermediaire' }, { skill: { id: 'calme' }, difficulty: 'difficile' }], echec: [{ op: 'loseTurn', what: 'action' }] })).toBe('doit réussir à chaque Tour un Test (Endurance Intermédiaire (+0) ou Calme Difficile (−20)), sinon perd son Action');
     expect(humanizeFormula({ bonusOf: 'initiative' }, CAT_DES_OPS)).toBe('le Bonus d’Initiative');
   });
 
@@ -342,6 +343,11 @@ describe('humanizeOp — la rédaction d’une op posée, que le journal et la p
     expect(dit({ op: 'confereDesQualites', qualites: [{ id: 'percutante' }], envers: { id: 'peau-verte' } })).toBe('donne Percutante à l’arme contre une cible du Groupe Peau-Verte');
     expect(dit({ op: 'multiplieLesBlessures', facteur: 2, plus: 4 })).toBe('inflige 2 fois les Blessures, plus 4');
     expect(dit({ op: 'avantageCompte', amount: 2, envers: { id: 'demon' } })).toBe('compte 2 Avantage de plus face à une créature Instable, contre une cible du Groupe Démon');
+    expect(dit({ op: 'avantageCompte', amount: 2, attaque: 'melee' })).toBe('compte 2 Avantage de plus à ses Tests de Corps à corps');
+    expect(dit({ op: 'avantageCompte', amount: 1, attaque: 'all', auProchainTour: true })).toBe('compte 1 Avantage de plus à ses Tests de Corps à corps et de Projectiles, jusqu’à la fin de son prochain Tour');
+    expect(dit({ op: 'competenceDeBase', skill: { id: 'langue' }, contreLePorteur: true })).toBe('laisse l’auteur user de langue comme d’une Compétence de base face à lui');
+    expect(dit({ op: 'objetPerdu', tirage: 'auChoix', aLaTire: true })).toBe('se fait voler un objet de ses poches, au choix du lanceur, qui le reçoit');
+    expect(dit({ op: 'teleport', meters: 6, depuisLeLanceur: true })).toBe("se téléporte jusqu'à 6 m du lanceur");
     expect(dit({ op: 'mitigateIncoming', mode: 'degats', amount: 4, coupNulSansBlessure: true })).toBe('réduit de 4 les Dégâts subis de toute attaque ; un coup à 0 Dégât ne blesse pas');
     expect(dit({ op: 'mitigateIncoming', mode: 'degats', amount: 2, coupNulSansBlessure: true, contre: { provenance: 'distanceOuSort' } })).toBe('réduit de 2 les Dégâts subis (des attaques à distance et des Sorts) ; un coup à 0 Dégât ne blesse pas');
     expect(dit({ op: 'mitigateIncoming', mode: 'degats', amount: 4, contre: { types: ['feu'] } })).toBe('réduit de 4 les Dégâts subis (feu)');
@@ -356,7 +362,7 @@ describe('humanizeOp — la rédaction d’une op posée, que le journal et la p
     expect(dit({ op: 'aura', affects: 'servants', groupes: ['nain'], passive: [{ op: 'testMod', amount: 10 }] })).toBe('donne à qui sert la pièce (Groupes : Nain) : gagne +10 aux Tests');
     expect(dit({ op: 'aura', rayonRunique: 1, affects: 'ennemis', groupes: ['$arg'], passive: [{ op: 'sentinelle', tailleMin: 'minuscule' }] }))
       .toBe('projette une aura de rayon égal à celui de sa rune sur les ennemis (Groupes : le type gravé) : est signalé dès la Taille Minuscule, sans surprise possible');
-    expect(dit({ op: 'effetDurable', effet: 'accuse-de-sorcellerie' })).toBe('est sous l’effet durable « Accusé de sorcellerie », jusqu’à ce qu’il soit levé');
+    expect(dit({ op: 'effetDurable', effet: 'accuse-de-sorcellerie' })).toBe('est sous l’effet durable « Accusé de sorcellerie »');
     expect(dit({ op: 'freeReroll', competences: ['calme', 'athletisme'], pourLaProchaineAventure: 'pendant' })).toBe('peut relancer un Test (Calme, Athlétisme) pour la prochaine aventure');
     expect(dit({ op: 'freeReroll', surEchecSeulement: true })).toBe('peut relancer son prochain Test raté');
     expect(dit({ op: 'skillDRBonus', testType: { id: 'affaler' }, bonus: 1 })).toBe('gagne +1 DR au Test d’équipage « Affaler les voiles »');

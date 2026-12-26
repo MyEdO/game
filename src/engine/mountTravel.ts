@@ -8,7 +8,7 @@ import type { Possession } from './possession';
 import { encDePortage, possessionRideable, profilDeLaBete } from './possession';
 import { accepteUnCavalier } from './traits/dispatch';
 import { POLITIQUES_DU_COEUR, drDuPourcentage } from './politiqueDuCoeur';
-import { mountIncidentEffects } from './travelTables';
+import { interditsDesSequelles, sequellesDeLaBete } from './travelTables';
 import { t, type MsgKey } from '../i18n';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { coeurDeLaPartie, collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
@@ -117,14 +117,19 @@ export function availableAllures(mounts: PartyMount[]): Allure[] {
   return mounts.every((m) => m.profile.trot) ? ['pas', 'trot', 'galop'] : ['pas', 'galop'];
 }
 
-/** Allure EFFECTIVE d'une bête : Perte d'un fer → « au pas jusqu'à ce que le fer ait été remplacé »
- *  (l.166) ; une bête qui ne trotte pas (l.121-130) reste au pas quand le groupe trotte. */
+/** Allure EFFECTIVE d'une bête : la plus lente de celle du groupe et de celles que ses séquelles imposent (l.167) ; une
+ *  bête qui ne trotte pas (l.121-130) reste au pas quand le groupe trotte. */
 function effectiveAllure(m: PartyMount, allure: Allure, cat: Catalogue): Allure {
-  const forced = mountIncidentEffects(m.possession.mountInjury, cat)?.forcedAllure; // allure imposée par la séquelle
-  if (forced) return forced;
-  if (allure === 'trot' && !m.profile.trot) return 'pas';
-  return allure;
+  const menee: Allure = allure === 'trot' && !m.profile.trot ? 'pas' : allure;
+  return interditsDesSequelles(m.possession, cat).allures.reduce((a, b) => (plusVite(a, b) ? b : a), menee);
 }
+
+const plusVite = (a: Allure, b: Allure): boolean => ALLURE_KMH_PER_M[a] > ALLURE_KMH_PER_M[b];
+
+/** Les séquelles que prend la bête forcée `m`, menée à `allure` au-delà de celle qu'une des siennes impose (`devient`). EDOC 07 l.167 */
+export const sequellesPrisesAForcer = (m: PartyMount, allure: Allure, cat: Catalogue = catalogueDuProcessus()): MountInjury[] =>
+  (m.possession.forcage?.ordre ? sequellesDeLaBete(m.possession, cat) : []).flatMap(({ mount }) =>
+    (mount?.siForcee?.devient && mount.forcedAllure && plusVite(effectiveAllure(m, allure, cat), mount.forcedAllure) ? [mount.siForcee.devient.id] : []));
 
 /** Vitesse du groupe en selle (km/h) : la plus LENTE des montures à l'allure choisie (EDOC 07 l.140). */
 export function mountedSpeedKmh(mounts: PartyMount[], allure: Allure, cat: Catalogue = catalogueDuProcessus()): number {
@@ -144,7 +149,7 @@ export function lameLedCapKmh(party: Combatant[], possessions: Possession[], cat
   let cap: number | null = null;
   const heroIds = new Set(party.filter((h) => !h.dead && !h.outOfRencontre).map((h) => h.id));
   for (const p of possessions) {
-    if (p.nature !== 'bete' || p.location.kind !== 'avec-son-proprietaire' || !heroIds.has(p.ownerId) || !mountIncidentEffects(p.mountInjury, cat)?.halfWalkPace) continue;
+    if (p.nature !== 'bete' || p.location.kind !== 'avec-son-proprietaire' || !heroIds.has(p.ownerId) || !interditsDesSequelles(p, cat).moitieDeLaMarche) continue;
     if (!('id' in p.ref)) continue;
     const profile = mountProfileForCreature(p.ref.id, cat);
     if (!profile) continue;
@@ -162,12 +167,13 @@ export function heuresDeSurEndurance(mount: PartyMount, heures: number, allure: 
   return enTrop(dejaFaites + heures) - enTrop(dejaFaites);
 }
 
-/** Le malus que la séquelle `sequelle` donne aux Tests de Chevaucher, à l'échelle du cœur ; `null` sans malus.
+/** Les malus que les séquelles de la bête `p` donnent aux Tests de Chevaucher, une ligne chacun, à l'échelle du cœur.
  *  EDOC 07 l.174 ; CRB 116 l.17-19 */
-export function ligneDeLaSequelle(sequelle: MountInjury | undefined, cat: Catalogue = catalogueDuProcessus()): LigneDeModificateur | null {
-  const incident = sequelle && entreeDe('incidentsMonture', sequelle, cat);
-  const malus = incident?.mount?.ridingPenalty;
-  if (!incident || !malus) return null;
-  const nom = { label: incident.label, famille: 'circonstance', ref: { category: 'incidentsMonture', id: incident.id } } as const;
-  return POLITIQUES_DU_COEUR[coeurDeLaPartie(cat)].echelle === 'dr' ? { ...nom, dr: drDuPourcentage(malus) } : { ...nom, value: malus };
+export function lignesDesSequelles(p: Extract<Possession, { nature: 'bete' }>, cat: Catalogue = catalogueDuProcessus()): LigneDeModificateur[] {
+  return sequellesDeLaBete(p, cat).flatMap(({ id, label, mount }) => {
+    const malus = mount?.ridingPenalty;
+    if (!malus) return [];
+    const nom = { label, famille: 'circonstance', ref: { category: 'incidentsMonture', id } } as const;
+    return [POLITIQUES_DU_COEUR[coeurDeLaPartie(cat)].echelle === 'dr' ? { ...nom, dr: drDuPourcentage(malus) } : { ...nom, value: malus }];
+  });
 }

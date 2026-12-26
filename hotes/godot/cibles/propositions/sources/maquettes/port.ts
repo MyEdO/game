@@ -1,6 +1,6 @@
 /**
  * Le port (#4411) : Salzenmund en escale, puis la page des services du port ouverte sur l'un d'eux, la cale du navire pour seul porteur
- * (MDG 13 l.150-159, l.643 ; MDG 12 l.195-364 ; MDG 14 l.236-302 ; MDG 15 l.254, l.321-436) (`../../commerce.md`, sections
+ * (MDG 13 l.150-159, l.643 ; MDG 12 l.197-366 ; MDG 14 l.236-302 ; MDG 15 l.254, l.321-436) (`../../commerce.md`, sections
  * `port*`).
  */
 import type { Element, Entite } from '../../../../../../src/hote/elements.ts';

@@ -34,6 +34,7 @@ import { drFixe } from '../engine/tests.testkit';
 import type { Combatant, ItemInstance } from '../engine/types';
 import { campOf } from '../engine/relations';
 import { texteAuJournal } from '../hote/journal';
+import { PASSE } from './laissezPasser.testkit';
 
 type Coeur = '4e' | '5e';
 const FM = 40;
@@ -67,7 +68,7 @@ function lancer(b: Banc, id: string, { sur = ['mage'], choix, centre, rayon = 2,
   const auteur = lu(b, 'mage');
   const spell = effectiveSpellOf({ spellId: id, effetAuChoix: choix } as Parameters<typeof effectiveSpellOf>[0], auteur, cat(b))!;
   const cibles = sur.map((x) => lu(b, x));
-  const jouer = () => applyCast(b.getState, b.setState, auteur, cibles, spell, { ...jet(dr), isCritical: critique }, false, undefined, {
+  const jouer = () => applyCast(b.getState, b.setState, PASSE, auteur, cibles, spell, { ...jet(dr), isCritical: critique }, false, undefined, {
     ...(uid ? { objetsVises: { [cibles[0].id]: uid } } : {}),
     ...(centre ? { pose: { centre, cases: discTiles(centre, rayon), forme: { kind: 'disque', rayon } } } : {}),
   });
@@ -291,7 +292,7 @@ describe('Magie du Chaos (EDOC 13)', () => {
   });
   it('Maître du Destin : l’échec corrompt d’un Point par DR négatif, et le Sort ne se relance pas tant qu’il dure', () => {
     const b = ouvrir('4e', [mage()], {}, false);
-    applyCast(b.getState, b.setState, lu(b, 'mage'), [lu(b, 'mage')], sort(b, 'maitre-du-destin') as never, { ...jet(-3), cast: false }, false, undefined, {}); draineCascade(b.getState, 20);
+    applyCast(b.getState, b.setState, PASSE, lu(b, 'mage'), [lu(b, 'mage')], sort(b, 'maitre-du-destin') as never, { ...jet(-3), cast: false }, false, undefined, {}); draineCascade(b.getState, 20);
     expect(corruptionDe(b, 'mage')).toBe(3);
     lancer(b, 'maitre-du-destin', { dr: 2 });
     expect(refus(b, 'maitre-du-destin')).toBe('sortDejaActif');

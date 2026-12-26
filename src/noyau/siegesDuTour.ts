@@ -1,6 +1,6 @@
 /**
  * LE SIÈGE D'UNE PLACE AU TOUR DE CAMPAGNE (MyEdO/game#7708) : qui met le siège, ce que la clôture du tour fait des vivres, de la faim et du camp, et la reddition,
- * offerte, exigée ou arrachée par la faim. AA 04 l.318-320 ; ADE II 08 l.56 ; EERC 102 l.45
+ * offerte, exigée ou arrachée par la faim. AA 04 l.319-321 ; ADE II 08 l.56 ; EERC 102 l.45
  */
 import type { Jeu } from './etat';
 import type { Get, Set } from './flowTypes';
@@ -30,8 +30,8 @@ import {
   type ConditionDeReddition,
   type VivresDUnePlace,
 } from '../engine/siegeDUnePlace';
-import { testValue } from '../engine/skills';
-import { estJete } from '../engine/tests';
+import { peutTenter, testValue } from '../engine/skills';
+import { cibleDuTest, drDesCentDes, estJete } from '../engine/tests';
 import { currentSeason } from '../engine/travelStages';
 import { garanti } from '../lib/garanti';
 import { battleRng } from './battleRng';
@@ -88,7 +88,7 @@ const marquerLeSiege = (get: Get, set: Set, id: IdDeCompagnie, assiege: boolean)
   set((s: Jeu) => ({ compagnies: avecLaCompagnie(s.compagnies, id, ({ assiege: _assiege, ...c }) => (assiege ? { ...c, assiege: s.gameTime } : c)) }));
 };
 
-/** La compagnie `id`, qui entre au lieu où elle se tient, y met le siège si sa garde la combattrait (`placeAssiegee`). AA 04 l.318 */
+/** La compagnie `id`, qui entre au lieu où elle se tient, y met le siège si sa garde la combattrait (`placeAssiegee`). AA 04 l.319 */
 export function mettreLeSiege(get: Get, set: Set, id: IdDeCompagnie): void {
   const { lieu } = garanti(compagnieParId(get(), id)?.position, id, 'lieu de la compagnie');
   if (placeAssiegee(get(), lieu)?.camps.some((camp) => camp.some((c) => c.id === id))) marquerLeSiege(get, set, id, true);
@@ -149,7 +149,7 @@ function livrerLaPlace(get: Get, set: Set, p: PlaceAssiegee, condition?: Conditi
 }
 
 /** Le chef de la garnison de la place `p`, en fiche : le héros qui la commande, `joue`, ou un homme du profil de son chef, sinon de ses rangs. PUR. */
-function capitaine(s: EnJeu, { lieu, garde }: PlaceAssiegee): { heros: Combatant; joue: boolean } {
+export function capitaine(s: EnJeu, { lieu, garde }: Pick<PlaceAssiegee, 'lieu' | 'garde'>): { heros: Combatant; joue: boolean } {
   const chef = chefDuPoste(s, lieu, 'garnison');
   const heros = chef?.heros && s.compagnies.filter((c) => c.position?.lieu === lieu).flatMap((c) => membresDebout(s, c.id)).find((h) => h.id === chef.heros!.id);
   if (heros) return { heros, joue: true };
@@ -182,7 +182,7 @@ const etapeDeLaFaim = (s: EnJeu, lieu: IdDeLieu, heros: Combatant) => {
 
 const titre = (s: EnJeu): string => garanti(entreeDe('regles', REGLE_DU_SIEGE.id, catalogueDu(s)), REGLE_DU_SIEGE.id, 'règle du siège').label;
 
-/** La maladie prend les hommes en nombre des compagnies `assiegeantes` du lieu `lieu` pour chaque semaine entière de siège finie depuis la minute `debut` (`mortsAuCamp`). AA 04 l.318 */
+/** La maladie prend les hommes en nombre des compagnies `assiegeantes` du lieu `lieu` pour chaque semaine entière de siège finie depuis la minute `debut` (`mortsAuCamp`). AA 04 l.319 */
 function souffrirAuCamp(get: Get, set: Set, lieu: IdDeLieu, assiegeantes: PlaceAssiegee['garde'][], debut: number): void {
   const { gameTime } = get();
   const cat = catalogueDu(get());
@@ -288,7 +288,7 @@ export function refusDeSommer(s: EnJeu, id: IdDeCompagnie, condition: ConditionD
   if (!vainqueur) return { motif: 'sansFactionQuiPrenne' };
   if (commandantDeLaGarnison(s, p.lieu)) return { motif: 'garnisonCommandee' };
   if (!seTraite(s, p, c, condition)) return { motif: 'neFaitPasDePrisonniers' };
-  if (consenties(s, p, vainqueur).includes(condition)) return null;
+  if (yConsent(s, p.lieu, condition)) return null;
   const { sommee } = s.postesDesLieux[p.lieu]?.vivres ?? {};
   if (sommee !== undefined && s.gameTime - sommee < minutesParSemaine(catalogueDu(s))) return { motif: 'sommationRecente' };
   return membresDebout(s, id).length ? null : { motif: 'chefAbsent', compagnie: dataLabel(c.label) };
@@ -308,6 +308,19 @@ export function refusDeRendre(s: EnJeu, id: IdDeCompagnie, condition: ConditionD
   return accepte(s, p, vainqueur.meneur, condition) ? null : { motif: 'conditionRefusee' };
 }
 
+/** La garnison du lieu `lieu` se rendrait-elle à `condition` à qui l'enferme, sans Test. PUR. */
+export function yConsent(s: EnJeu, lieu: IdDeLieu, condition: ConditionDeReddition): boolean {
+  const p = placeAssiegee(s, lieu);
+  const vainqueur = p && vainqueurDuSiege(s, p);
+  return !!vainqueur && consenties(s, p, vainqueur).includes(condition);
+}
+
+/** La compagnie qui parle pour le camp qui enferme le lieu `lieu` (`vainqueurDuSiege`) ; `undefined` : nul ne l'enferme. PUR. */
+export function assiegeantDuLieu(s: EnJeu, lieu: IdDeLieu): IdDeCompagnie | undefined {
+  const p = placeAssiegee(s, lieu);
+  return p && vainqueurDuSiege(s, p)?.meneur.id;
+}
+
 /** La sommation de la place `p` par la compagnie `compagnie` à `condition` : son Test d'Intimidation, et le Calme du capitaine, à sa valeur `base`. PUR. LDB 09 l.273 */
 export function epreuveDeSommation(s: EnJeu, compagnie: IdDeCompagnie, p: PlaceAssiegee, condition: ConditionDeReddition) {
   const cat = catalogueDu(s);
@@ -319,6 +332,26 @@ export function epreuveDeSommation(s: EnJeu, compagnie: IdDeCompagnie, p: PlaceA
       test: { skill: sommer.skill }, groupe: { membres: membresDebout(s, compagnie) }, meta: { lieu: p.lieu, reddition: condition },
     }, cat), p.lieu, 'Test de sommation'),
   };
+}
+
+/** Les chances, en pour cent, que le plus apte de la compagnie `compagnie` fasse céder la place du lieu `lieu` à `condition` (`jugerLaSommation`). PUR. */
+export function chancesDeSommer(s: EnJeu, compagnie: IdDeCompagnie, lieu: IdDeLieu, condition: ConditionDeReddition): number {
+  const p = placeAssiegee(s, lieu);
+  const vainqueur = p && vainqueurDuSiege(s, p);
+  if (!vainqueur) return 0;
+  const cat = catalogueDu(s);
+  const { tenirBon, base } = epreuveDeSommation(s, compagnie, p, condition);
+  const sommer = testDeRegle(REGLE_DU_SIEGE.id, 'sommer', cat);
+  const siens = drDesCentDes(cibleDuTest(base, tenirBon.difficulty), cat);
+  const consent = new Map<number, boolean>();
+  const cede = (menace: number) => {
+    if (!consent.has(menace)) consent.set(menace, menace > 0 && consenties(s, p, vainqueur, menace).includes(condition));
+    return consent.get(menace)!;
+  };
+  return Math.max(0, ...membresDebout(s, compagnie).filter((h) => peutTenter(h, { skill: sommer.skill }, cat)).map((h) => {
+    const des = drDesCentDes(cibleDuTest(testValue(h, { skill: sommer.skill }, undefined, cat), sommer.difficulty), cat);
+    return Math.round(des.reduce((n, dr) => n + siens.filter((contre) => cede(dr - contre)).length, 0) / 100);
+  }));
 }
 
 /** L'issue de la sommation `step` : gagnée, chaque DR net vaut à la garnison un jour de vivres en moins, et elle se rend si elle y consent alors ; sinon elle refuse, fait `refus`.
@@ -345,7 +378,7 @@ export function creerActionsDuSiege(get: Get, set: Set) {
       const refus = refusDeSommer(s, compagnie, condition);
       if (refus) return void refuserGeste(get, set, refus);
       const p = placeAssiegee(s, compagnieParId(s, compagnie)!.position!.lieu)!;
-      if (consenties(s, p, vainqueurDuSiege(s, p)!).includes(condition)) return livrerLaPlace(get, set, p, condition);
+      if (yConsent(s, p.lieu, condition)) return livrerLaPlace(get, set, p, condition);
       const { etape, tenirBon, base } = epreuveDeSommation(s, compagnie, p, condition);
       ecrireLesVivres(get, set, p.lieu, { ...garanti(s.postesDesLieux[p.lieu]?.vivres, p.lieu, 'vivres de la place'), sommee: s.gameTime });
       openSequence(get, set, { title: titre(s), purpose: 'test', steps: [{

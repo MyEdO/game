@@ -3,7 +3,7 @@
  * se tient en colonie (`remplace`), sans table régionale ; l'événement tiré relu par sa table (`perHero.evenement`) ; la
  * destruction de structures au lieu du groupe (`detruireDesStructures`), tirée au dé ou la dernière bâtie, une
  * Fortification détruite à la place au choix du joueur ; la ruine annoncée qui tombe au prochain interlude ; le blocus ;
- * la jungle qui avance ; un tirage commun de maladie pour les héros et les bêtes du groupe, qu'une maladie restreinte
+ * la jungle qui avance ; un tirage commun de maladie pour les héros, les bêtes et les serviteurs du groupe, qu'une maladie restreinte
  * n'expose qu'à qui y répond ; une rangée de revenus ; la porte de sauvegarde. Lot D-b : la ferme qui compte pour deux
  * (`ravitaillementEnPlus`) ; le Capitole tenu par la compagnie qui l'a bâti, qui fait du groupe le dirigeant de la colonie
  * tant qu'elle a sa Réputation (`dirigeant`, `siege`), ses tributs, et son séjour (`auSejour`) : l'inversion d'un jet par
@@ -23,6 +23,7 @@ import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { etablissementDeTest, lieuDeTest, regionDeTest } from '../engine/lieuDeTest.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { avecLaPosition } from './compagnies';
+import { emptyScene } from './monde/scene';
 import { runFlow } from './combatEffects';
 import { avanceEtapeCascade, draineCascade, draineEtapes, type PoseDe } from './cascade.testkit';
 import { ravitaillementDuLieu, structuresVacantes } from '../engine/croissances';
@@ -33,6 +34,7 @@ import { evalCondition } from '../engine/flowCore';
 import { cleDuNoeud } from '../data/schemas/grammaire/lieu';
 import { bourseOf } from '../engine/bourse';
 import { fromBrass, toBrass } from '../engine/money';
+import { estVivante } from '../engine/possession';
 import { conditionCtxDe, creditBourse } from './bourseFlow';
 import type { FavorLevel } from '../engine/favor';
 import { refusDeLOffreDuService, servicesDuLieu } from './lieuFlow';
@@ -339,31 +341,38 @@ describe('la jungle qui avance (Lustria 87 l.91)', () => {
 
 describe('un tirage commun de maladie (Lustria 87 l.51)', () => {
   /** Le tirage commun sur les Poxes de fixture, son dé posé à `jet` et chaque Test de Contraction échoué, pour les héros
-   *  `party` et la bête `chien` de `a` : le nombre de dés de table, les porteurs exposés à la maladie `maladie`, puis les
-   *  maladies écrites dans la possession du chien. */
-  const tirer = (party: Combatant[], jet: number, maladie: string): [number, string[], string[]] => {
+   *  `party`, la bête `chien` et le serviteur `valet` de `a`, un PNJ de la colonie en scène : le nombre de dés de table, les
+   *  porteurs exposés à la maladie `maladie`, puis les maladies écrites dans la possession du chien et dans celle du valet. */
+  const tirer = (party: Combatant[], jet: number, maladie: string): [number, string[], string[], string[]] => {
     const banc = monter({ party });
-    banc.setState({ possessions: [{ uid: 'chien', nature: 'bete', ownerId: 'a', label: 'chien', location: { kind: 'avec-son-proprietaire' }, items: [], ref: { id: BETE_DE_FIXTURE } }] });
+    const possedee = { ownerId: 'a', location: { kind: 'avec-son-proprietaire' }, items: [], ref: { id: BETE_DE_FIXTURE } } as const;
+    banc.setState({
+      possessions: [{ ...possedee, items: [], uid: 'chien', nature: 'bete', label: 'chien' }, { ...possedee, items: [], uid: 'valet', nature: 'serviteur', label: 'valet' }],
+      scene: { ...emptyScene('colonie-de-fixture'), entities: [{ id: 'colon-de-la-colonie', kind: 'personnage', creature: { id: BETE_DE_FIXTURE }, pos: { x: 1, y: 1 } }] },
+    });
     jouer(banc, auGroupe({ op: 'tirageCommun', table: { id: idDeFixtureSousCatalogue('table', POXES, undefined, DES_IDS) } }));
     const vus = draineEtapes(banc.getState, 50, (e, rangee) => (rangee ? ECHEC : poser(1, jet)(e)));
     const id = idDeFixtureSousCatalogue('maladie', maladie, undefined, DES_IDS);
-    const chien = banc.getState().possessions.find((p) => p.uid === 'chien');
+    const maladiesDe = (uid: string) => {
+      const p = banc.getState().possessions.find((x) => x.uid === uid);
+      return (p && estVivante(p) ? p.corps?.diseases ?? [] : []).map((d) => d.id);
+    };
     return [
       vus.filter((e) => e.kind === 'operationsDuMondeDe').length,
       vus.filter((e) => e.meta?.disease === id).flatMap((e) => (e.participants ?? []).map((p) => p.id)),
-      (chien?.nature === 'bete' ? chien.corps?.diseases ?? [] : []).map((d) => d.id),
+      maladiesDe('chien'), maladiesDe('valet'),
     ];
   };
   const heros = (id: string, traits: string[] = []) => combattantDeTest({ id, label: id, kind: 'heros', traits: traits.map((t) => ({ id: t })) });
 
-  it('un seul dé de table, la maladie tirée exposée à chaque héros et à la bête qui suit le groupe (Lustria 87 l.51)', () => {
+  it('un seul dé de table, la maladie tirée exposée à chaque héros, à la bête et au serviteur qui suivent le groupe, à aucun PNJ de la colonie (Lustria 87 l.51)', () => {
     const fievre = idDeFixtureSousCatalogue('maladie', MALADIE, undefined, DES_IDS);
-    expect(tirer(['a', 'b'].map((id) => heros(id)), 4, MALADIE)).toEqual([1, ['a', 'b', 'chien'], [fievre]]);
+    expect(tirer(['a', 'b'].map((id) => heros(id)), 4, MALADIE)).toEqual([1, ['a', 'b', 'chien', 'valet'], [fievre], [fievre]]);
   });
 
   it('une maladie qui ne touche que les porteurs à sang-froid n’expose que le héros qui a le trait (Lustria 79 l.134)', () => {
     const froid = idDeFixtureSousCatalogue('trait', SANG_FROID, undefined, DES_IDS);
-    expect(tirer([heros('a'), heros('b', [froid])], 8, FROIDE)).toEqual([1, ['b'], []]);
+    expect(tirer([heros('a'), heros('b', [froid])], 8, FROIDE)).toEqual([1, ['b'], [], []]);
   });
 });
 

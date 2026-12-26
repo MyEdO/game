@@ -1,0 +1,13 @@
+{
+  "model": "decor--corbeaux.glb",
+  "model_sha256": "0b767f1209d6b2465a263671dc3c146ab4ff665e9bbbf69fb7a8bef5cdcb46fc",
+  "importe_le": "2026-12-26",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

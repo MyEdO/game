@@ -86,7 +86,7 @@ function entrer(magie: MagicEnvironment, ...party: Combatant[]): void { entrerAu
 function entrerAuCoeur(coeur: '4e' | '5e', magie: MagicEnvironment, ...party: Combatant[]): void {
   banc = ouvrirLeBanc({ desFixes: true, catalogue: catalogueDuLieu(coeur), etat: { party } });
   g().chargerLeProjet({ scenes: [{ ...emptyScene('lieu', 20, 20), ...(magie === NUE ? {} : { magie }) }], entryId: 'lieu', projet: null });
-  expect(magieDuLieu(g()), 'prémisse : l’état du lieu vaut là où se tient le groupe').toEqual(magie);
+  expect(magieDuLieu(g(), party[0]), 'prémisse : l’état du lieu vaut là où se tient le groupe').toEqual(magie);
 }
 
 /** Le combat de `combattants`, à la scène où se tient le groupe. */
@@ -113,7 +113,7 @@ function projeter(magie: MagicEnvironment, de: number): void {
   const m = mage('m');
   entrer(magie, m);
   combattre(m, combattantDeTest({ id: 'e', label: 'e', kind: 'ennemi', pos: { x: 7, y: 5 } }));
-  castSpell(g, banc.setState, vivant('m'), vivant('e'), TRAIT.id);
+  castSpell(g, banc.setState, vivant('m'), vivant('e'), TRAIT.id, null);
   imposerLesD100(de);
   g().jetLancer('incantation');
 }

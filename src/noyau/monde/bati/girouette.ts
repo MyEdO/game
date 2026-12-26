@@ -2,6 +2,7 @@ import type { AtelierDeBati, PointDeBati } from './atelier';
 import type { Comble, MaisonMarchande } from './comble';
 
 type Section = [avance: number, bas: number, haut: number];
+type Section4 = [...Section, demi: number];
 
 const flammes: Section[][] = [
   [
@@ -28,11 +29,11 @@ export function girouette(atelier: AtelierDeBati, lignes: ReturnType<Comble['lig
   const [bout, autre] = b[2] > a[2] || (a[2] === b[2] && b[0] > a[0]) ? [b, a] : [a, b];
   const retrait = 0.25 / longueur(faite);
   const x = bout[0] + (autre[0] - bout[0]) * retrait, z = bout[2] + (autre[2] - bout[2]) * retrait;
-  const doree = modele === 'cometeDoree', k = doree ? 1 : 2 / 3;
+  const doree = modele !== 'cometeBrunie', k = doree ? 1 : 2 / 3;
   const fer = 0x372c25, bord = doree ? 0x5e3916 : 0x382820;
   const metal = doree ? 0x996925 : 0x865635, clair = doree ? 0xc89849 : 0xb28257;
   const y = bout[1] + 0.13;
-  const vent = Math.atan2(0.53, -0.85) - angleDuLogis;
+  const vent = modele === 'marteauDore' ? Math.atan2(bout[0] - autre[0], autre[2] - bout[2]) : Math.atan2(0.53, -0.85) - angleDuLogis;
   const u = Math.cos(vent), v = Math.sin(vent);
   const p = (s: number, h: number, d: number): PointDeBati =>
     [x + k * (u * s - v * d), y + k * h, z + k * (v * s + u * d)];
@@ -41,6 +42,23 @@ export function girouette(atelier: AtelierDeBati, lignes: ReturnType<Comble['lig
   atelier.cyl(x, y - 0.1, z, 0.11 * k, 0.1 + 0.17 * k, 'flat', fer, 0.046 * k);
   atelier.cyl(x, y + 0.15 * k, z, 0.032 * k, 0.66 * k, 'flat', fer);
   for (const h of [0.16, 0.51, 0.58]) atelier.cyl(x, y + h * k, z, 0.055 * k, 0.04 * k, 'flat', metal);
+
+  if (modele === 'marteauDore') {
+    /** Un tronc de pyramide couché ou dressé, de la section `a` à la section `b` : abscisse, bas, haut, demi-épaisseur. */
+    const troncon = (a: Section4, b: Section4, teinte: number) => {
+      const coins = ([s, bas, haut, d]: Section4) => [p(s, bas, d), p(s, haut, d), p(s, haut, -d), p(s, bas, -d)];
+      const g = coins(a), h = coins(b);
+      for (let i = 0; i < 4; i++) { const j = (i + 1) % 4; face(i === 1 ? clair : teinte, [g[i], g[j], h[j], h[i]]); }
+      face(bord, g);
+      face(clair, [...h].reverse());
+    };
+    troncon([-0.05, 0.3, 1.5, 0.05], [0.05, 0.3, 1.5, 0.05], metal);
+    troncon([-0.075, 0.86, 0.94, 0.075], [0.075, 0.86, 0.94, 0.075], clair);
+    troncon([-0.4, 1.12, 1.54, 0.17], [0.14, 1.16, 1.5, 0.14], metal);
+    troncon([-0.47, 1.09, 1.57, 0.2], [-0.4, 1.09, 1.57, 0.2], clair);
+    troncon([0.14, 1.18, 1.48, 0.12], [0.52, 1.3, 1.34, 0.02], metal);
+    return;
+  }
 
   for (const flamme of flammes) {
     const section = ([s, bas, haut]: Section, sens: number) => {

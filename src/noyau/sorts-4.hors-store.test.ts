@@ -34,6 +34,7 @@ import { incomingDamageNullified } from '../engine/mitigation';
 import { immuneToSpellDomain } from '../engine/traits/dispatch';
 import { sommeDesModificateursDR, type Combatant, type ItemInstance } from '../engine/types';
 import { texteAuJournal } from '../hote/journal';
+import { PASSE } from './laissezPasser.testkit';
 
 type Coeur = '4e' | '5e';
 const COEURS: Coeur[] = ['4e', '5e'];
@@ -66,7 +67,7 @@ function lancer(b: Banc, id: string, { sur = ['mage'], decor, choix, centre, ray
   const auteur = lu(b, 'mage');
   const spell = effectiveSpellOf({ spellId: id, effetAuChoix: choix, directionDePoussee: cap } as Parameters<typeof effectiveSpellOf>[0], auteur, cat(b))!;
   const cibles = decor ? [decorVise(b.getState().scene, decor, cat(b))!] : sur.map((x) => lu(b, x));
-  applyCast(b.getState, b.setState, auteur, cibles, spell, jet(dr), false, undefined, {
+  applyCast(b.getState, b.setState, PASSE, auteur, cibles, spell, jet(dr), false, undefined, {
     ...(option ? { drDOption: option } : {}),
     ...(uid ? { objetsVises: { [cibles[0].id]: uid } } : {}),
     ...(centre ? { pose: { centre, cases: discTiles(centre, rayon), forme: { kind: 'disque', rayon } } } : {}),
@@ -184,7 +185,7 @@ describe('la Magie mineure', () => {
 describe('la Magie des Arcanes', () => {
   it('Bouclier magique donne son DR à la seule dissipation, le temps du Sort', () => {
     const b = ouvrir('4e', [mage(), pion('e', 'ennemi', 12)]);
-    const dr = (kind: 'dissipation' | 'incantation') => sommeDesModificateursDR(lignesDuTestDeMagie(lu(b, 'mage'), kind, 'porteur', { spell: effectiveSpellOf({ spellId: 'carreau' } as never, undefined, cat(b)), env: magieDuLieu(b.getState()) } as never, cat(b)));
+    const dr = (kind: 'dissipation' | 'incantation') => sommeDesModificateursDR(lignesDuTestDeMagie(lu(b, 'mage'), kind, 'porteur', { spell: effectiveSpellOf({ spellId: 'carreau' } as never, undefined, cat(b)), env: magieDuLieu(b.getState(), lu(b, 'mage')) } as never, cat(b)));
     lancer(b, 'bouclier-magique');
     expect([dr('dissipation'), dr('incantation')]).toEqual([4, 0]);
     for (let i = 0; i < 4; i++) finDuRound(b);
@@ -295,7 +296,7 @@ describe('les Domaines', () => {
     const b = ouvrir(c, [mage(), pion('a', 'heros', 6, FAIBLE), pion('feu', 'heros', 4, { ...FAIBLE, talents: [{ talentId: 'magie-des-arcanes', spec: 'feu', times: 1 }] } as never)]);
     for (const x of ['a', 'feu']) {
       const auteur = lu(b, 'mage');
-      applyCast(b.getState, b.setState, auteur, [lu(b, x)], effectiveSpellOf({ spellId: 'cauteriser' } as never, auteur, cat(b))!, jet(0), false, undefined, {});
+      applyCast(b.getState, b.setState, PASSE, auteur, [lu(b, x)], effectiveSpellOf({ spellId: 'cauteriser' } as never, auteur, cat(b))!, jet(0), false, undefined, {});
       draineCascade(b.getState, 20, (e) => (e.target != null ? 99 : undefined));
     }
     expect(['a', 'feu'].map((x) => [hasCondition(lu(b, x), etat, cat(b)), !!lu(b, x).traumas?.some((t) => t.traumaId === MARQUE)])).toEqual([[true, true], [false, false]]);

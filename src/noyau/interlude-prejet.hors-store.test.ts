@@ -23,7 +23,7 @@ import { etapeCourante } from './cargaison.testkit';
 import { retenirLesParticipants } from './cascade.testkit';
 import type { Combatant, Difficulty, ItemInstance } from '../engine/types';
 import type { ActivityDef } from '../engine/activities';
-import { outiller, pratiquer, tirerSansEffet } from './interlude.testkit';
+import { faireConnaitreUnLieu, outiller, pratiquer, tirerSansEffet } from './interlude.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { etatInitialDuJeu } from './etat';
 import { avecLaPosition } from './compagnies';
@@ -105,8 +105,8 @@ const REFUS: Record<string, object> = {
   'recherche-universitaire': { motif: 'nonTentable', qui: 'Vétéran', quoi: { skill: { id: 'recherche' } } },
 };
 
-/** Toutes les carrières de la donnée. */
-const CARRIERES = careers.map((c) => c.id);
+/** Les carrières de la donnée où un héros peut commencer. */
+const CARRIERES = careers.filter((c) => !c.prolonge).map((c) => c.id);
 
 let soutenues = 0;
 let combinees = 0;
@@ -182,8 +182,9 @@ describe('Activité d’offre — le Test que son Flow pose, porté par le héro
   ];
   it.each([...DE_CLASSE, ...HORS_CLASSE])('%s (instruit : %s) : le Test du Flow, jeté par le Vétéran à sa Difficulté', (id, instruit, sujet, valeur, difficulte) => {
     const h = vétéran(undefined, instruit);
+    h.talents.push({ talentId: 'coude-a-coude', times: 2 });
     const b = banc([h]);
-    pratiquer(b.getState, h.id, id);
+    pratiquer(b.getState, h.id, id, activityById(id)?.designe ? { cible: faireConnaitreUnLieu(b) } : {});
     const pt = b.getState().pendingTest;
     expect({ heros: pt?.actorId, porteur: pt?.porteur, sujet: pt?.sujet, valeur: pt?.skillValue, difficulte: pt?.difficulty })
       .toEqual({ heros: h.id, porteur: { heroId: h.id, activite: id }, sujet, valeur, difficulte });

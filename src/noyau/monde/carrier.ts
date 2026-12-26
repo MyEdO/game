@@ -5,7 +5,7 @@
  * teinte) résolvent le porteur ICI plutôt que de dupliquer la recherche party/possessions à chaque site.
  */
 import type { Combatant, GriefDeLObjet, ItemInstance } from '../../engine/types';
-import { tientSonSac, type Possession } from '../../engine/possession';
+import { ecrireLeCorpsDeLaBete, estVivante, objetsSurElle, type Possession } from '../../engine/possession';
 import type { PorteurLocalise } from '../../engine/cargo';
 import type { Jeu } from '../etat';
 import {
@@ -155,24 +155,30 @@ function objetsEcrits(avant: readonly ItemInstance[], ecrits: ItemInstance[], ca
 /** Le patch d'état qui réécrit les objets de chaque porteur de `ecritures` (son id, puis ce qu'il porte ensuite), par
  *  `objetsEcrits` : une possession dans `possessions` ; un combattant par `ecrireActeur`, ses
  *  armes re-dérivées (`recomputeLoadout`) et la dotation de carrière de chaque objet reçu cochée
- *  (`cocherLesDotationsRecues`) ; une bête qui tient son sac (`tientSonSac`), jusqu'au report (`apresLeReport`), dans sa
- *  copie de la file, dont sa possession reprend les objets. #7465 */
+ *  (`cocherLesDotationsRecues`) ; une bête ou un serviteur de la file, jusqu'au report (`apresLeReport`), sur ce que lui rend sa copie
+ *  (`ecrireLeCorpsDeLaBete`) : sa copie n'y prend que ce qu'elle a sur elle (`objetsSurElle`), sa possession le tout et ses
+ *  sets d'armes. #6267 #7465 */
 export function ecrireLesPorteurs(
   s: Pick<Jeu, 'party' | 'battle' | 'possessions' | 'compagnies' | 'detenus'>,
   ecritures: Readonly<Record<string, (items: ItemInstance[]) => ItemInstance[]>>,
   cat: Catalogue,
 ): Partial<Pick<Jeu, 'party' | 'battle' | 'possessions' | 'compagnies' | 'detenus'>> {
   const possessionDe = (id: string) => s.possessions.find((p) => p.uid === id);
-  const acteurs = Object.keys(ecritures).filter((id) => {
-    const p = possessionDe(id);
-    return !p || (tientSonSac(p, cat) && !apresLeReport(s) && inBattleId(s.battle, id));
-  });
+  const engagees = new Map(s.possessions.flatMap((p) => {
+    const copie = estVivante(p) && p.uid in ecritures && !apresLeReport(s) ? inBattleId(s.battle, p.uid) : undefined;
+    if (!estVivante(p) || !copie) return [];
+    const rendue = ecrireLeCorpsDeLaBete(p, copie, cat);
+    return [[p.uid, { ...rendue, items: objetsEcrits(rendue.items, ecritures[p.uid](structuredClone(rendue.items)), cat) }] as const];
+  }));
+  const acteurs = Object.keys(ecritures).filter((id) => !possessionDe(id) || engagees.has(id));
   const patch: Partial<Pick<Jeu, 'party' | 'battle' | 'possessions' | 'compagnies' | 'detenus'>> = acteurs.length
     ? ecrireActeur(s, acteurs, (h) => {
       const c: Combatant = structuredClone(h);
       const avant = new Set((c.items ?? []).map((i) => i.uid));
-      const ecrits = ecritures[h.id](c.items ?? []);
-      c.items = objetsEcrits(h.items ?? [], ecrits, cat);
+      const bete = engagees.get(h.id);
+      const ecrits = bete ? structuredClone(objetsSurElle(bete, cat)) : ecritures[h.id](c.items ?? []);
+      if (bete && !ecrits.length && !avant.size) return h;
+      c.items = bete ? ecrits : objetsEcrits(h.items ?? [], ecrits, cat);
       recomputeLoadout(c, cat);
       cocherLesDotationsRecues(c, ecrits.filter((it) => !avant.has(it.uid)), cat);
       return c;
@@ -183,8 +189,10 @@ export function ecrireLesPorteurs(
     ...patch,
     possessions: s.possessions.map((p) => {
       if (!(p.uid in ecritures)) return p;
-      const copie = acteurs.includes(p.uid) ? inBattleId(patch.battle!, p.uid) : undefined;
-      return { ...structuredClone(p), items: copie ? structuredClone(copie.items ?? []) : objetsEcrits(p.items, ecritures[p.uid](structuredClone(p.items)), cat) };
+      const bete = engagees.get(p.uid);
+      if (!bete || !estVivante(p)) return { ...structuredClone(p), items: objetsEcrits(p.items, ecritures[p.uid](structuredClone(p.items)), cat) };
+      const { items, corps } = ecrireLeCorpsDeLaBete(bete, inBattleId(patch.battle!, p.uid)!, cat);
+      return { ...structuredClone(p), items, ...(corps?.loadouts ? { corps: { ...structuredClone(p.corps), loadouts: corps.loadouts, activeLoadoutId: corps.activeLoadoutId } } : {}) };
     }),
   };
 }

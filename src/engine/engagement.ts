@@ -84,11 +84,12 @@ export function cibleDeMeleeOuverte(a: Combatant, cible: Combatant, roster: read
 
 /** `a` est-il détourné de `cible` : aucune attaque de sa part ne la vise, tant que l'effet dure et que tient, dans `roster`,
  *  l'adversaire sur qui il s'est reporté (`ActiveEffect.detournement`). Prédicat UNIQUE de l'interdit, joueur comme IA.
- *  Un invoqué à `ciblesDistinctes` l'est de celle qu'un autre de son Sort a attaquée ce Round. LDB 09 l.219 ; RM 48 l.257-259 ; VDM 10 l.400 */
-export function detourneDe(a: Combatant, cible: Combatant, roster: readonly Combatant[], cat: Catalogue = catalogueDuProcessus()): boolean {
+ *  Un invoqué à `ciblesDistinctes` l'est de celle qu'un autre de son Sort a attaquée ce Round. `manoeuvre` : celle qu'il jouerait, un
+ *  détournement qui n'en nomme qu'une laissant les autres. LDB 09 l.219 ; RM 48 l.257-259 ; VDM 10 l.400 ; ZI 13 l.664 */
+export function detourneDe(a: Combatant, cible: Combatant, roster: readonly Combatant[], cat: Catalogue = catalogueDuProcessus(), manoeuvre?: string): boolean {
   const s = a.summon;
   if (s?.ciblesDistinctes && roster.some((c) => c.id !== a.id && c.summon?.byId === s.byId && c.summon.spellId === s.spellId && c.attackedThisRound?.includes(cible.id))) return true;
-  return effetsAgissants(a).some(({ detournement: d }) => d?.de === cible.id && !d.averti
+  return effetsAgissants(a).some(({ detournement: d }) => d?.de === cible.id && !d.averti && (d.manoeuvre === undefined || d.manoeuvre === manoeuvre)
     && (d.vers === undefined || roster.some((c) => c.id === d.vers && !isOutOfAction(c, cat))));
 }
 
@@ -198,7 +199,7 @@ export function resteEngageAuRoundSuivant(a: Combatant, b: Combatant): boolean {
  *  UN sens rafraîchit la paire dans les DEUX. Efface les traces une fois toutes les paires lues.
  *  Purge aussi tout lien vers un combattant
  *  hors d'action (Blessures ≤ 0), et la trace d'attaque du Round (`attackedThisRound`, MÊME
- *  cadence : elle ne porte que « ce Round »). */
+ *  cadence : elle ne porte que « ce Round »). Retient les liens qui restent (`engagesDuRoundPasse`). */
 export function decayEngagement(all: Combatant[]): void {
   const parId = new Map(all.map((c) => [c.id, c]));
   for (const c of all) {
@@ -214,6 +215,7 @@ export function decayEngagement(all: Combatant[]): void {
       const eng = new Set(c.engagedWith ?? []);
       c.contactWith = c.contactWith.filter((id) => eng.has(id));
     }
+    c.engagesDuRoundPasse = c.engagedWith?.length ? [...c.engagedWith] : undefined;
   }
   for (const c of all) {
     c.meleeThisRound = [];

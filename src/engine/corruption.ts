@@ -31,7 +31,7 @@ import { natureDeMutationDe } from '../data/schemas/catalogue/mutations';
 import { followsCharacterRules } from './relations';
 import type { EntreeVivante } from '../data/schemas/datasets';
 import { acquerirTalent, retirerTalent } from './acquisitionTalents';
-import { passiveCharSum } from './trauma';
+import { opsDuPorteur, passiveCharSum } from './trauma';
 import { grantTrait, grantPsychTrait, removeGrantedTrait, dernierIndex } from './grantedTraits';
 import { traitOctroye } from './psych/opsPsy';
 import { identiteDeCiblage } from './psych/ciblage';
@@ -56,6 +56,11 @@ export const EXPOSURE_LADDER: ExposureLevel[] = ['mineure', 'moderee', 'majeure'
 /** Les Degrés d'Exposition des Traits de créature de `c` dont la spécialisation en est un. LDB 85 l.87 ; VDM 04 l.533 */
 export const degresDExposition = (c: Combatant, cat: Catalogue): ExposureLevel[] =>
   traitsPortes(c, cat).filter((t) => entreeDe('traits', t.id, cat)?.specsSource === 'exposureLevels').map((t) => t.arg as ExposureLevel);
+
+/** Le plus fort des Degrés d'Exposition `degres` (`EXPOSURE_LADDER`), `null` s'il n'y en a aucun. PUR. */
+export function pireExposition(degres: readonly (ExposureLevel | null | undefined)[]): ExposureLevel | null {
+  return EXPOSURE_LADDER.filter((degre) => degres.includes(degre)).pop() ?? null;
+}
 
 /** Ce qu'une règle ajoute au Sombre Pacte de `c` : la source de DR de sa relance, la Puissance qui le paie, ce qu'il laisse. */
 export type FaveurDuPacte = Pick<NonNullable<EntreeDuDataset<'regles'>['faveurDuPacte']>, 'align' | 'effet' | 'effects'> & { regle: string; source: LigneDeSource };
@@ -123,7 +128,7 @@ export interface EtatDeMutation {
   cibles?: string[];
 }
 
-/** Mutation subie (donnée persistée ; cf. Tableaux LDB 19 l.112/140) : son entrée de catalogue, écrite au régime vivant (une mutation maison du Codex la porte aussi), et son état. */
+/** Mutation subie (donnée persistée ; cf. Tableaux LDB 19 l.112/140) : son entrée de catalogue, écrite à la racine vivante (une mutation maison du Codex la porte aussi), et son état. */
 export type Mutation = EntreeVivante<EntreeDuDataset<'mutations'>> & EtatDeMutation;
 
 /** Les mutations de `c` que comptent les règles. HEPG 19 l.27 */
@@ -133,9 +138,10 @@ export const mutationsComptees = (c: Pick<Combatant, 'mutations'>): Mutation[] =
 // Gains de Corruption (l.30-75)
 // ---------------------------------------------------------------------------
 
-/** LDB 19 l.29 et l.70 ; arbitrage #4096 du 2026-11-19. */
-export function recoitLaCorruption(c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
+/** `dUnSort` : la Corruption que laisse un Sort. LDB 19 l.29 et l.70 ; arbitrage #4096 du 2026-11-19 ; HEPG 47 l.73 */
+export function recoitLaCorruption(c: Combatant, cat: Catalogue = catalogueDuProcessus(), dUnSort = false): boolean {
   if (!followsCharacterRules(c)) return false;
+  if (dUnSort && opsDuPorteur(c, 'magieSure', cat).some((o) => o.contre === 'corruption')) return false;
   const regle = entreeDe('regles', 'corrompu', cat);
   return !(regle?.motifExclusionDeCorruption && regle.exclusDeCorruption?.some((id) => id === c.creatureId));
 }

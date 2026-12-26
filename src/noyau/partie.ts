@@ -22,12 +22,13 @@ import { entiteDeLaLigne, type CombatEvent } from './combatLog';
 import type { EntreeDuJournal, RaisonDuRefus } from '../engine/journal';
 import { sourceDuLot } from '../engine/faits';
 import type { EtatDeJeu, Jeu } from './etat';
+import type { Suite } from './pendings';
 import type { Get } from './flowTypes';
 import type { Jeton, Plateforme } from './plateforme';
 import { ouvrirLeProprietaire, type ProprietaireDuJeu } from './proprietaireDuJeu';
 import { rattraperLesInstructionsDeDestinee } from './instructionDeDestinee';
 import { appliquerLInstantane, type InstantaneApplique } from './coop';
-import { appliquerLIntentionDUnSiege, refusDeLIntention, type IssueDIntention } from './intentionsDeSiege';
+import { appliquerLIntentionDUnSiege, intentionAuJeu, refusDeLIntention, type IssueDIntention } from './intentionsDeSiege';
 import { refuserGeste } from './refusVisible';
 import { entrerDansLaSceneConstruite, lancerLeScenario, type EntreeEnScene, type LancementDeScenario } from './lancementDeScenario';
 import { bus, EVT, type ChargesDuBus, type TestJete } from './bus';
@@ -44,7 +45,8 @@ import { cloturer, jouerFlowEntier, refusDOuvrirLeFlow, relireLesConditionsDEtat
 import { acheverLesEffetsSansEtat } from './combat/triggeredTest';
 import { constaterLesMisesHorsDeCombat } from './combatFlow';
 import { travailEnCours } from './reprises';
-import { franchirLesCoutures } from './cascade';
+import { franchirLesEtapesSansSiege } from './cascade';
+import { jouerLesAppelsEnAttente } from './summonFlow';
 import { surfaceTientLaMain } from './modalArbiter';
 import { refusComposition, refusDEntretienDu, renvoyerLesHeros, transfererLeReserviste, type PorteeDeSuccession } from './partyFlow';
 import { gabaritDObjet, type DotationResolue } from '../engine/items';
@@ -54,6 +56,8 @@ import { ecrireActeur, porteurParId } from './monde/combatants';
 import { recevoirLesObjetsDuCatalogue } from './remiseDObjets';
 import { installerLeReserviste, refusDInstallerLeReserviste } from './lieuDeLaReserve';
 import type { RefDeLieu } from '../data/schemas/grammaire/lieu';
+import { envoyerLaBande, rendreLaBande } from './partieDeLaBande';
+import type { SaveGame } from './persistance/save';
 import { rendreLaRencontre, type RapportDeRencontre } from './tourDeCampagne';
 import type { CreatorDraft, StepId } from './creation/brouillon';
 import type { GesteDuBrouillon } from './creation/vueDeLaCreation';
@@ -158,8 +162,8 @@ export interface Partie {
   /** Pose le groupe là où l'hôte le mène hors du pas à pas (`poserLeGroupe`) : le visiteur d'une ville. */
   poserLeGroupe: (lieu: Pt) => ResultatDeLAppel;
   /** Joue un Flow fourni par l'hôte dans la scène d'exploration courante ; son `prix` s'encaisse avant lui, refusé quand les
-   *  bourses ne le couvrent pas (`refusDuMontant`). */
-  jouerLeFlowDeScene: (entree: { flow: FlowDeScene; label?: string; minutes?: number; prix?: Prix }) => ResultatDeLAppel;
+   *  bourses ne le couvrent pas (`refusDuMontant`) ; `commun`, ce qu'il pose l'est à toute la partie (`donnerAuxAutresBandes`). */
+  jouerLeFlowDeScene: (entree: { flow: FlowDeScene; label?: string; minutes?: number; prix?: Prix; commun?: true }) => ResultatDeLAppel;
   installerLeReserviste: (id: string, logement: RefDeLieu) => ResultatDeLAppel;
   /** Passe le réserviste `id` à la réserve de la compagnie `compagnie` au même lieu (`transfererLeReserviste`). */
   transfererLeReservisteSurPlace: (id: string, compagnie: string) => ResultatDeLAppel;
@@ -168,6 +172,11 @@ export interface Partie {
   /** Rend au monde le rapport d'une rencontre du tour jouée dans sa partie dérivée (`rendreLaRencontre`), sous
    *  l'autorité du jeu ; refusé par `refusDeRendreLaRencontre`. MyEdO/game#5753 */
   rendreLaRencontre: (rapport: RapportDeRencontre) => ResultatDeLAppel;
+  /** Envoie la bande de compagnie `compagnie` chez son joueur (`envoyerLaBande`), sous l'autorité du jeu : `partie`, la
+   *  sauvegarde qu'il ouvre, absente d'un refus. MyEdO/game#5325 */
+  envoyerLaBande: (compagnie: string) => ResultatDeLAppel & { partie?: SaveGame };
+  /** Rend au monde la partie qu'une bande a jouée chez son joueur (`rendreLaBande`), sous l'autorité du jeu. MyEdO/game#5325 */
+  rendreLaBande: (save: SaveGame) => ResultatDeLAppel;
   reprendre: (jeton: Jeton) => ResultatDeLAppel;
   /** L'abonnement du propriétaire (`ProprietaireDuJeu.abonner`) : `fn` après chaque écriture, appel ou réseau ;
    *  rend le désabonnement. `fn` ne rappelle pas la partie. */
@@ -287,6 +296,16 @@ export function creerPartie(etatInitial: EtatDeJeu, entrees: EntreesDeLaPartie):
     retenus = encore;
     return vus;
   };
+  /** Joue sous l'autorité du jeu l'échange `agir` du monde avec une partie dérivée, ou rend son refus. */
+  const rendreAuMonde = (geste: string, agir: () => RaisonDuRefus | null): ResultatDeLAppel => {
+    let refus: RaisonDuRefus | null = null;
+    const resultat = appeler(geste, () => {
+      refus = detientLAutoriteDuJeu(get()) ? agir() : { motif: 'jetFerme', fermeture: 'horsSiege' };
+      return refus ? 'refusee' : 'appliquee';
+    });
+    return resultat.issue === 'refusee' ? { ...resultat, refus: refus ?? undefined } : resultat;
+  };
+
   const agirSurUnLieuDeReserve = (geste: string, agir: (s: Jeu) => RaisonDuRefus | null): ResultatDeLAppel => {
     let refus: RaisonDuRefus | null = null;
     const resultat = appeler(geste, () => {
@@ -307,9 +326,10 @@ export function creerPartie(etatInitial: EtatDeJeu, entrees: EntreesDeLaPartie):
     try {
       const issue = jouer();
       if (!englobant && !travailEnCours(get)) {
-        if (detientLAutoriteDuJeu(get())) franchirLesCoutures(get, set);
+        if (detientLAutoriteDuJeu(get())) franchirLesEtapesSansSiege(get, set);
         acheverLesEffetsSansEtat(get, set);
         constaterLesMisesHorsDeCombat(get, set);
+        jouerLesAppelsEnAttente(get, set);
         relireLesConditionsDEtat(get, set);
         rattraperLesInstructionsDeDestinee(get(), set);
       }
@@ -389,7 +409,8 @@ export function creerPartie(etatInitial: EtatDeJeu, entrees: EntreesDeLaPartie):
       if (get() === avant) set({});
       return 'appliquee';
     }),
-    envoyer: (intention) => {
+    envoyer: (recue) => {
+      const intention = intentionAuJeu(get(), recue);
       let refusDuSiege: RaisonDuRefus | undefined;
       const resultat = appeler('envoyer', () => {
         if (get().recapAjourne) set({ recapAjourne: false });
@@ -419,7 +440,7 @@ export function creerPartie(etatInitial: EtatDeJeu, entrees: EntreesDeLaPartie):
       poserLeGroupe(get, set, lieu);
       return 'appliquee';
     }),
-    jouerLeFlowDeScene: ({ flow, label, minutes, prix }) => {
+    jouerLeFlowDeScene: ({ flow, label, minutes, prix, commun }) => {
       let refus: RaisonDuRefus | null = null;
       const resultat = appeler('jouerLeFlowDeScene', () => {
         const s = get();
@@ -431,9 +452,14 @@ export function creerPartie(etatInitial: EtatDeJeu, entrees: EntreesDeLaPartie):
         if (refus) return 'refusee';
 
         if (prix) payerLePrix(get, set, prixHorsChoix(s, prix), sourceDuLot({ label }));
+        const { flags, scheduledEffects } = get();
+        const clotures: Suite = [
+          ...(commun ? [{ verbe: 'donnerAuxAutresBandes' as const, avant: { flags, scheduledEffects } }] : []),
+          ...(minutes === undefined ? [] : [{ verbe: 'avancerHorloge' as const, minutes }]),
+        ];
         const suite = runFlow(get, set, flow, label);
-        if (minutes === undefined) jouerFlowEntier(suite);
-        else cloturer(get, set, suite, [{ verbe: 'avancerHorloge', minutes }]);
+        if (clotures.length) cloturer(get, set, suite, clotures);
+        else jouerFlowEntier(suite);
         return 'appliquee';
       });
       return refus === null ? resultat : { ...resultat, refus };
@@ -456,14 +482,18 @@ export function creerPartie(etatInitial: EtatDeJeu, entrees: EntreesDeLaPartie):
       });
       return resultat.issue === 'refusee' ? { ...resultat, refus: refus ?? undefined } : resultat;
     },
-    rendreLaRencontre: (rapport) => {
-      let refus: RaisonDuRefus | null = null;
-      const resultat = appeler('rendreLaRencontre', () => {
-        refus = detientLAutoriteDuJeu(get()) ? rendreLaRencontre(get, set, rapport) : { motif: 'jetFerme', fermeture: 'horsSiege' };
-        return refus ? 'refusee' : 'appliquee';
+    rendreLaRencontre: (rapport) => rendreAuMonde('rendreLaRencontre', () => rendreLaRencontre(get, set, rapport)),
+    envoyerLaBande: (compagnie) => {
+      let partie: SaveGame | undefined;
+      const resultat = rendreAuMonde('envoyerLaBande', () => {
+        const envoi = envoyerLaBande(get, set, compagnie);
+        if ('refus' in envoi) return envoi.refus;
+        partie = envoi;
+        return null;
       });
-      return resultat.issue === 'refusee' ? { ...resultat, refus: refus ?? undefined } : resultat;
+      return partie === undefined ? resultat : { ...resultat, partie };
     },
+    rendreLaBande: (save) => rendreAuMonde('rendreLaBande', () => rendreLaBande(get, set, save)),
     remettreLesDotations: (remises) => {
       let refus: RaisonDuRefus | null = null;
       const resultat = appeler('remettreLesDotations', () => {

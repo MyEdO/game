@@ -5,7 +5,7 @@ import { estSpecialisable } from '../data/schemas/catalogue/ids';
 import { refCouvre } from '../data/schemas/grammaire/ref';
 import { entreeDeDonnee, type EntreeDuJournal } from '../engine/journal';
 import { betesQuiPeuventLePorter, mountProfileForCreature, type MountInjury } from '../engine/mountTravel';
-import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDu } from '../engine/catalogueDu';
 import type { OpDeLaBete } from '../engine/ops';
 import { possessionLabel, type Possession } from '../engine/possession';
@@ -17,7 +17,7 @@ import { pushStep, purposeDeLaCascadeEnCours, type CascadeApplier } from './casc
 import { positionDuGroupe } from './compagnies';
 import { animauxDuHeros, specialisationDeLaBete, type EtatDesBetesDInterlude } from './dressageDInterlude';
 import type { Get, Set } from './flowTypes';
-import { detruireLaPossession } from './possessionsFlow';
+import { detruireLaPossession, sansLOrdre } from './possessionsFlow';
 import { choiceStep, idDansLaSequence, monoStep, stepDetail } from './rollSeam';
 
 type IncidentDeBete = Extract<OpDeLaBete, { op: 'incidentDeBete' }>;
@@ -74,19 +74,21 @@ function ouvrirLIncidentDeBete(get: Get, set: Set, heros: Combatant, incident: I
   }), purposeDeLaCascadeEnCours);
 }
 
-/** La bête `p` porte la séquelle de l'Incident de monte `incident`, à la place de la précédente. EDOC 07 l.157-174 */
+/** La bête `p` porte la séquelle de l'Incident de monte `incident`, à la suite de celles qu'elle a ; rien quand elle la porte
+ *  déjà. Une séquelle dont le forçage coûte fait tomber l'ordre de la forcer. EDOC 07 l.157-174 */
 export function poserLaSequelle(get: Get, set: Set, p: Bete, incident: MountInjury): EntreeDuJournal[] {
-  set({ possessions: get().possessions.map((x) => (x.uid === p.uid && x.nature === 'bete' ? { ...x, mountInjury: incident } : x)) });
+  if (p.mountInjuries?.includes(incident)) return [];
+  const redemande = !!entreeDe('incidentsMonture', incident, get().catalogue)?.mount?.siForcee;
+  set({ possessions: get().possessions.map((x) => (x.uid === p.uid && x.nature === 'bete' ? { ...x, mountInjuries: [...(x.mountInjuries ?? []), incident], ...(redemande && { forcage: sansLOrdre(x.forcage) }) } : x)) });
   return [entreeDeDonnee({ category: 'incidentsMonture', id: incident }, { nature: 'sequelleDeMonte', animal: dataLabel(possessionLabel(p, get().catalogue)) })];
 }
 
-/** La séquelle de monte `o` posée sur la bête liée `bete` quand son profil est celui d'une monture et qu'elle n'en
- *  porte aucune ; sinon rien. Sans bête liée, l'op n'a pas d'objet : elle crie. EDOC 07 l.157-174 */
+/** La séquelle de monte `o` posée sur la bête liée `bete` quand son profil est celui d'une monture ; sinon rien. Sans bête liée, l'op n'a pas d'objet : elle crie. EDOC 07 l.157-174 */
 function subirLaSequelle(get: Get, set: Set, o: SequelleDeMonte, bete: string | undefined): EntreeDuJournal[] {
   if (bete === undefined) throw new Error(t('bete.sequelleSansBete'));
   const cat = get().catalogue;
   const p = get().possessions.find((x): x is Bete => x.uid === bete && x.nature === 'bete');
-  if (!p || p.mountInjury || !('id' in p.ref) || !mountProfileForCreature(p.ref.id, cat)) return [];
+  if (!p || !('id' in p.ref) || !mountProfileForCreature(p.ref.id, cat)) return [];
   return poserLaSequelle(get, set, p, o.incident.id);
 }
 

@@ -6,6 +6,7 @@ import { CONDITION_TOUJOURS, recast } from '../../valeursNeuves';
 import { CONDITIONS_RESERVEES, conditionSchema, hasConditionSchema, hasWhatSchema, mecaniqueDe } from './mecanique';
 import { defDe, enfantsDe, ouverts, valeursAdmises } from './descente';
 import { idsDe, idsDeLaSousListe } from '../catalogue/ids';
+import { effetDurableSchema } from './valeurs';
 import { catalogueDuProcessus } from '../../catalogueDuProcessus';
 import { CIBLE_D_APPARTENANCE, DECLARABLE_PAR_UN_PORTEUR } from './sousListes';
 import { jugerSousCatalogue, parserSousCatalogue } from '../catalogue/references';
@@ -41,6 +42,7 @@ function temoinsDe(kind: Condition['kind']): Condition[] {
     case 'race':
     case 'motivation': return [{ ...condition, id: [...idsDe(condition.kind, catalogueDuProcessus())][0] }];
     case 'domaineDeLObjet': return [jugerSousCatalogue(catalogueDuProcessus(), () => famille.condition.parse({ ...condition, parmi: [[...idsDe('domain', catalogueDuProcessus())][0]] }))];
+    case 'terrain': return [jugerSousCatalogue(catalogueDuProcessus(), () => famille.condition.parse({ ...condition, est: [[...idsDe('terrain', catalogueDuProcessus())][0]] }))];
     case 'has': {
       const ids = {
         group: idsDeLaSousListe('groupe', CIBLE_D_APPARTENANCE, catalogueDuProcessus()),
@@ -52,8 +54,11 @@ function temoinsDe(kind: Condition['kind']): Condition[] {
         skill: [...idsDe('skill', catalogueDuProcessus())],
         objet: [...idsDe('trapping', catalogueDuProcessus())],
         sort: [...idsDe('spell', catalogueDuProcessus())],
+        possession: [...idsDe('trapping', catalogueDuProcessus())],
+        sequelle: [...idsDe('trauma', catalogueDuProcessus())],
+        effet: effetDurableSchema.options,
       } satisfies Record<typeof hasWhatSchema.options[number], readonly string[]>;
-      return hasWhatSchema.options.map((what) => jugerSousCatalogue(catalogueDuProcessus(), () => hasConditionSchema.parse({ kind: 'has', who: condition.who, what, ref: { id: ids[what][0] } })));
+      return hasWhatSchema.options.map((what) => jugerSousCatalogue(catalogueDuProcessus(), () => hasConditionSchema.parse({ kind: 'has', who: condition.who, what, ...(what === 'effet' ? { effet: ids[what][0] } : { ref: { id: ids[what][0] } }) })));
     }
     case 'interlocuteur': return [{ ...condition, groupes: [...idsDeLaSousListe('groupe', DECLARABLE_PAR_UN_PORTEUR, catalogueDuProcessus())].slice(0, 1) as typeof condition.groupes }];
     default: return [condition];
@@ -87,5 +92,11 @@ describe('les discriminants de Condition et leur régime', () => {
       }
     }
     expect(conditionSchema.safeParse({ kind: 'condition-inconnue' }).success).toBe(false);
+  });
+
+  it('une Condition de drapeaux n’admet que des noms séparés par des virgules, « ! » devant un absent : `&&` et `||`, que rien ne lit, se refusent', () => {
+    const admise = (expr: string) => conditionSchema.safeParse({ kind: 'flag', expr }).success;
+    expect(['vu', '!vu', 'vu, !pris', ' vu ,pris '].map(admise)).toEqual([true, true, true, true]);
+    expect(['', 'vu && pris', 'vu || pris', '(vu)', 'vu pris', '!!vu', 'vu,'].map(admise)).toEqual(Array(7).fill(false));
   });
 });

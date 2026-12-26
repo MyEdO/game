@@ -42,6 +42,7 @@ import { spawnEnemy } from './monde/spawn';
 import { cliquerSurLeCombattant } from './combatOrParty';
 import { critiquesDeStructureDe, donneeDe, TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import { drFixe, issue } from '../engine/tests.testkit';
+import { PASSE } from './laissezPasser.testkit';
 import { sourceDeLaGraine } from './rollSeam';
 
 let banc: Banc;
@@ -151,7 +152,7 @@ describe('Structures de siège — Dégâts par le chemin combat', () => {
   it('Canon (Atout Siège) sur Mur en pierre : ×2 appliqué aux Blessures de la structure', () => {
     const { S, H } = start('mur-en-pierre'); // B 40, BE 12, Impénétrable
     // 20 × 2 (Siège) = 40 ; − BE 12 = 28 retirés → 40 − 28 = 12 restants (Impénétrable franchi par Siège).
-    applyAttackResult(banc.getState, banc.setState, H, S!, canon, hitRes(canon, S!, 20));
+    applyAttackResult(banc.getState, banc.setState, H, S!, canon, hitRes(canon, S!, 20), { suite: { passe: PASSE } });
     const s = banc.getState().battle!.combatants.find((c) => c.id === S!.id)!;
     expect(s.wounds.current).toBe(12);
   });
@@ -159,7 +160,7 @@ describe('Structures de siège — Dégâts par le chemin combat', () => {
   it('Canon qui entame le Mur : le coup ne se clôt pas sur des PB de Personnage — ni Premier sang ni État (AA 10 l.127 ; #1595 C7)', () => {
     const { S, H } = start('mur-en-pierre');
     banc.setState({ battle: { ...banc.getState().battle!, victoryCondition: { type: 'firstBlood' } } });
-    applyAttackResult(banc.getState, banc.setState, H, S!, canon, hitRes(canon, S!, 60));
+    applyAttackResult(banc.getState, banc.setState, H, S!, canon, hitRes(canon, S!, 60), { suite: { passe: PASSE } });
     draineCascade(banc.getState);
     const s = banc.getState().battle!.combatants.find((c) => c.id === S!.id)!;
     expect(s.wounds.current).toBe(0);
@@ -169,7 +170,7 @@ describe('Structures de siège — Dégâts par le chemin combat', () => {
 
   it('Flèche sur Mur en pierre (Impénétrable) : 0 Blessure (immunité dans le chemin combat)', () => {
     const { S, H } = start('mur-en-pierre');
-    applyAttackResult(banc.getState, banc.setState, H, S!, fleche, hitRes(fleche, S!, 30));
+    applyAttackResult(banc.getState, banc.setState, H, S!, fleche, hitRes(fleche, S!, 30), { suite: { passe: PASSE } });
     const s = banc.getState().battle!.combatants.find((c) => c.id === S!.id)!;
     expect(s.wounds.current).toBe(40); // intacte
   });
@@ -177,7 +178,7 @@ describe('Structures de siège — Dégâts par le chemin combat', () => {
   it('Bélier sur Porte : ×2 (cible légitime) ; hors-porte le funnel pose ctx.improvised (ADE II 8 l.249)', () => {
     // Porte B 8 / BE 2 ; 3 × 2 = 6 − 2 = 4 retirés → 8 − 4 = 4 restants (pas de brèche).
     const door = start('porte');
-    applyAttackResult(banc.getState, banc.setState, door.H, door.S!, belier, hitRes(belier, door.S!, 3));
+    applyAttackResult(banc.getState, banc.setState, door.H, door.S!, belier, hitRes(belier, door.S!, 3), { suite: { passe: PASSE } });
     expect(banc.getState().battle!.combatants.find((c) => c.id === door.S!.id)!.wounds.current).toBe(4);
     expect(weaponContextOf(door.H, belier, door.S!).improvised).toBe(false); // porte = cible légitime
     // Hors-porte : ramVsNonDoor → ctx.improvised → effectiveWeapon applique le profil improvisé (plus de Siège, +BF+1).
@@ -190,7 +191,7 @@ describe('Structures de siège — à 0 Blessure, la Structure reste debout (AA 
   it('amener une Porte à 0 Blessure (sans double) → elle reste en jeu, l\'arête bloque, aucun Critique', () => {
     const { S, H } = start('porte'); // B 8, Résistant (mêlée passe)
     // Hache (mêlée) 20 Dégâts − BE 2 = 18 ≥ 8 → 0 Blessure ; pas de Critique au dépassement (AA 10 l.114).
-    applyAttackResult(banc.getState, banc.setState, H, S!, hache, hitRes(hache, S!, 20));
+    applyAttackResult(banc.getState, banc.setState, H, S!, hache, hitRes(hache, S!, 20), { suite: { passe: PASSE } });
     const s = live(S!.id);
     expect(s, 'la Structure à 0 reste au combat').toBeTruthy();
     expect(s!.wounds.current).toBe(0);
@@ -220,20 +221,20 @@ describe('Structures de siège — à 0 Blessure, la Structure reste debout (AA 
     expect(critiquesDuCoup(S!, { coupCritique: null, prise: true, current: 0, touche: true, relance: relanceLaLocalisation(S!, { coupCritique: null, prise: true, current: 0 }), blessures: 1 }).critiques.map((c) => c.origine)).toEqual(['a-zero']);
     const res = rederivePassiveAttack(H, S!, hache, sansDouble, 'melee', {});
     expect(res.critical, 'le Coup Critique seul').toBe(false);
-    applyAttackResult(banc.getState, banc.setState, H, S!, hache, res);
+    applyAttackResult(banc.getState, banc.setState, H, S!, hache, res, { suite: { passe: PASSE } });
     expect(etapesDeCritique()).toBe(1);
   });
 
   it('un double qui fait TOMBER la Structure à 0 donne un Critique (seuil 25 % franchi)', () => {
     const { S, H } = start('porte');
-    applyAttackResult(banc.getState, banc.setState, H, S!, hache, hitRes(hache, S!, 20, { critical: true, attackerRoll: 22 }));
+    applyAttackResult(banc.getState, banc.setState, H, S!, hache, hitRes(hache, S!, 20, { critical: true, attackerRoll: 22 }), { suite: { passe: PASSE } });
     expect(etapesDeCritique()).toBe(1);
   });
 
   it('un double sur une Structure DÉJÀ à 0 donne UN SEUL Critique', () => {
     const { S, H } = start('porte');
     S!.wounds.current = 0;
-    applyAttackResult(banc.getState, banc.setState, H, S!, hache, hitRes(hache, S!, 20, { critical: true, attackerRoll: 22 }));
+    applyAttackResult(banc.getState, banc.setState, H, S!, hache, hitRes(hache, S!, 20, { critical: true, attackerRoll: 22 }), { suite: { passe: PASSE } });
     expect(etapesDeCritique()).toBe(1);
   });
 });
@@ -308,7 +309,7 @@ describe('Structures de siège — Critique de Structure (AA 10 l.112-127)', () 
   it("un double retirant ≥25 % des Blessures restantes déclenche un Critique dans le chemin combat", () => {
     const { S, H } = start('mur-en-pierre'); // B 40 → 25 % = 10
     // Canon Siège : 20 × 2 = 40 − 12 = 28 retirés (≥10), sur un DOUBLE → Critique de Structure.
-    applyAttackResult(banc.getState, banc.setState, H, S!, canon, hitRes(canon, S!, 20, { critical: true, attackerRoll: 22 }));
+    applyAttackResult(banc.getState, banc.setState, H, S!, canon, hitRes(canon, S!, 20, { critical: true, attackerRoll: 22 }), { suite: { passe: PASSE } });
     const s = banc.getState().battle!.combatants.find((c) => c.id === S!.id);
     // 28 de base ; le Critique a incrémenté criticalWounds (et peut avoir retiré des Blessures en plus).
     const live = s ?? S!;
@@ -323,7 +324,7 @@ describe('Structures de siège — à 0, seul le 96+ effondre (AA 10 l.114, l.12
    *  franchissements de Round (`tick-death` puis `resolveRoundBoundary`, comme `advanceTurn`). */
   function porteAZero(critiques: number, rounds: number) {
     const { S, H } = start('porte');
-    applyAttackResult(banc.getState, banc.setState, H, S!, hache, hitRes(hache, S!, 20));
+    applyAttackResult(banc.getState, banc.setState, H, S!, hache, hitRes(hache, S!, 20), { suite: { passe: PASSE } });
     const s = live(S!.id)!;
     for (let i = 0; i < critiques; i++) applyStructureCriticalToTarget(banc.getState, banc.setState, s, {}, [], { forcedRoll: 40 });
     banc.setState({ pendingCascade: null });
@@ -371,7 +372,7 @@ describe('Structures de siège — le jet du Critique prend le modificateur du m
     regimeDesBlessures('aa');
     const { S, H } = start('porte');
     S!.wounds.current = 2;
-    applyAttackResult(banc.getState, banc.setState, H, S!, hache, hitRes(hache, S!, 20, { critical: true, attackerRoll: 22, woundsLost: 6 }));
+    applyAttackResult(banc.getState, banc.setState, H, S!, hache, hitRes(hache, S!, 20, { critical: true, attackerRoll: 22, woundsLost: 6 }), { suite: { passe: PASSE } });
     const table = derniereEtape();
     expect(table.mod).toBe(40);
     expect(table.result!.die).toBe(table.result!.roll + 40);
@@ -471,7 +472,7 @@ describe('Structures de siège — Projectile magique (AA 10 l.114 ; LDB 18 l.17
   const critiquesAuJournal = (): number => critiquesDeStructureDe((banc.getState().battle?.log ?? []).map((e) => e.entree)).length;
   const lancer = (H: Combatant, S: Combatant, lost: number): void => {
     const spell = findSpellById('flechette')!;
-    applyCast(banc.getState, banc.setState, H, [S], spell, { ...evaluateMissile(H, S, spell, cr), hit: true, woundsLost: lost }, true);
+    applyCast(banc.getState, banc.setState, PASSE, H, [S], spell, { ...evaluateMissile(H, S, spell, cr), hit: true, woundsLost: lost }, true);
   };
 
   for (const mode of ['ldb', 'aa'] as const) {

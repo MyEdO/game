@@ -19,7 +19,8 @@ import {
   flowFromEffects,
 } from '../../engine/flowCore';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
-import type { Catalogue, EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
+import { coeurDeLaPartie, type Catalogue, type EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
+import { DIFFICULTE_PAR_DEFAUT, libelleDeDifficulte } from '../../engine/types';
 import { formatSpellDuration, formatSpellRange, formatSpellTarget } from '../../engine/spellRangeFormat';
 import { refLabel, testSkillLabel } from '../../data/schemas/catalogue/libelles';
 import { statName } from '../../engine/statEntry';
@@ -177,19 +178,24 @@ export function spellFlowSection(flow: Flow | undefined, etats: readonly EtatDec
 }
 
 /** Une option de Surincantation nommée avec son coût, « pour chaque » et son maximum si elle se prend plusieurs fois.
- *  LDB 47 l.17 */
+ *  LDB 47 l.17 ; TOS 28 l.5 */
 export const nomDeLOption = ({ label, dr, chaque, max }: Pick<OptionDuLancement, 'label' | 'dr' | 'chaque' | 'max'>, cat: Catalogue): string =>
-  (!chaque ? t('codex.surincantation.option', { label, dr })
+  (!dr ? label : !chaque ? t('codex.surincantation.option', { label, dr })
     : max === undefined ? t('codex.surincantation.optionChaque', { label, dr })
       : t('codex.surincantation.optionChaqueAuPlus', { label, dr, max: humanizeFormula(max, cat) }));
 
-/** Ce qu'une option de Surincantation change et joue, sur une ligne. LDB 47 l.17 */
-export const effetDeLOption = ({ remplace, sort, ajoute, effects }: Pick<OptionDuLancement, 'remplace' | 'sort' | 'ajoute' | 'effects'>, etats: readonly EtatDeclare[], cat: Catalogue): string => [
+/** Les Dégâts d'un projectile magique contre certaines cibles, par rangée. HEPG 42 l.151 */
+export const degatsContreDits = (rangees: NonNullable<EntreeDuDataset<'spells'>['degatsContre']>, etats: readonly EtatDeclare[], cat: Catalogue): string =>
+  rangees.map((r) => `${r.damage} (${humanizeCondition(r.contre, etats, false, cat)})`).join(', ');
+
+/** Ce qu'une option de Surincantation change et joue, sur une ligne, puis ce qu'elle ajoute sous son Test. LDB 47 l.17 ; HEPG 42 l.69 */
+export const effetDeLOption = ({ remplace, sort, ajoute, effects, epargne, attribut, epreuve }: Pick<OptionDuLancement, 'remplace' | 'sort' | 'ajoute' | 'effects' | 'epargne' | 'attribut' | 'epreuve'>, etats: readonly EtatDeclare[], cat: Catalogue): string => [
   remplace && t('codex.surincantation.remplace'),
   sort?.range && t('codex.surincantation.portee', { v: formatSpellRange(sort.range) }),
   sort?.target && t('codex.surincantation.cible', { v: formatSpellTarget(sort.target) }),
   sort?.duration && t('codex.surincantation.duree', { v: formatSpellDuration(sort.duration, cat) }),
   sort?.damage !== undefined && t('codex.surincantation.degats', { v: sort.damage }),
+  sort?.degatsContre && t('codex.surincantation.degats', { v: degatsContreDits(sort.degatsContre, etats, cat) }),
   ajoute?.zone !== undefined && t('codex.surincantation.ajoutDeZone', { v: formuleSignee(ajoute.zone, cat) }),
   ajoute?.cibles !== undefined && t('codex.surincantation.ajoutDeCibles', { v: formuleSignee(ajoute.cibles, cat) }),
   ajoute?.lengthMeters !== undefined && t('codex.surincantation.ajoutDeLongueur', { v: formuleSignee(ajoute.lengthMeters, cat) }),
@@ -197,6 +203,14 @@ export const effetDeLOption = ({ remplace, sort, ajoute, effects }: Pick<OptionD
   ajoute?.hauteurM !== undefined && t('codex.surincantation.ajoutDeHauteur', { v: formuleSignee(ajoute.hauteurM, cat) }),
   ajoute?.duree !== undefined && t('codex.surincantation.duree', { v: formuleSignee(ajoute.duree, cat) }),
   effects && humanizeFlow(effects, etats, cat),
+  epargne && (epargne === 'tout' ? t('codex.surincantation.epargneTout') : t('codex.surincantation.epargne', { n: epargne })),
+  ...(attribut ?? []).map((e) => humanizeFlow(e.flow, etats, cat)),
+  epreuve && t('codex.surincantation.epreuve', {
+    // lecture déclarée : la fiche Codex dit la Difficulté authorée
+    test: [testSkillLabel(epreuve.test, cat), libelleDeDifficulte(epreuve.test.difficulty ?? DIFFICULTE_PAR_DEFAUT, coeurDeLaPartie(cat))].join(' '),
+    effet: effetDeLOption(epreuve, etats, cat),
+  }),
+  epreuve?.echec && t('codex.surincantation.epreuve.echec', { effet: humanizeFlow(epreuve.echec, etats, cat) }),
 ].filter(Boolean).join(' ; ');
 
 /** Le prix d'un groupe d'options, subi par le lanceur. LDB 47 l.17 */
@@ -207,8 +221,10 @@ export const prixDeLOption = (prix: GameOp[], etats: readonly EtatDeclare[], cat
  *  DR, ce qu'elle change et ce qu'elle joue. LDB 47 l.17 */
 export function surincantationSection(groupes: EntreeDuDataset<'spells'>['surincantation'], etats: readonly EtatDeclare[], cat: Catalogue = catalogueDuProcessus()): CodexSection | null {
   if (!groupes?.length) return null;
-  const rows = groupes.flatMap(({ condition, prix, echelle, options }): CodexRow[] => [
+  const rows = groupes.flatMap(({ condition, prix, echelle, marge, siDegats, exclusif, options }): CodexRow[] => [
     ...(condition ? [{ t: 'sub', label: t('codex.describe.si', { v: humanizeCondition(condition, etats, false, cat) }) } as const] : []),
+    ...(marge ? [{ t: 'text', text: t(siDegats ? 'codex.surincantation.margeEtDegats' : 'codex.surincantation.marge', { dr: marge }) } as const] : []),
+    ...(exclusif ? [{ t: 'text', text: t('codex.surincantation.exclusif') } as const] : []),
     ...(prix ? [{ t: 'kv', k: t('codex.surincantation.prix'), v: prixDeLOption(prix, etats, cat) } as const] : []),
     ...(echelle ? [{ t: 'text', text: t('codex.surincantation.echelle') } as const] : []),
     ...(options ?? []).map((option) => ({

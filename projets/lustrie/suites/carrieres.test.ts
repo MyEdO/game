@@ -24,34 +24,33 @@ import { RATION } from '../colons';
 import { contenu, partie } from '../skeggi';
 import { actorStatus } from '../../../src/engine/social';
 import { t } from '../../../src/i18n';
+import { detenteur } from '../../../src/lib/detenteur.testkit';
+import { tableTotale } from '../../../src/lib/tableTotale';
 
-/** La graine de la partie, la première qu'essaie une expédition (`aLExpedition`), et celle des brouillons de ses héros. */
+/** La graine de la partie, celle des brouillons de ses héros, et la première qu'essaie l'expédition (`lExpedition`). */
 const GRAINE = 5;
 const GRAINE_DES_HEROS = 7;
+const GRAINE_DE_L_EXPEDITION = 8;
 /** Le paquet de la partie. */
 const PAQUET = paquetDuJeu(contenu.campagnes[0]);
 
-/** L'affaire d'une carrière : les rencontres de la garnison, l'escorte de l'expédition jusqu'à son site, la carte de
- *  la route (`cartographier-la-route`), la fouille du site, le camp de chaque Étape (`soigner-au-camp-en-jungle`), le travail du groupe. */
-type Affaire = 'rencontres' | 'escorte' | 'carte' | 'fouille' | 'camp' | 'travail';
-/** Un cas : la carrière (`carriereSousLEdition`), la faction qui l'embauche, ou `null` quand il mène le groupe, et son
- *  affaire. */
-interface Cas { carriere: string; employeur: string | null; affaire: Affaire }
-const CAS = {
-  soldat: { carriere: 'soldat', employeur: 'dodvakt', affaire: 'rencontres' },
-  garde: { carriere: 'garde', employeur: 'defricheurs-du-cap', affaire: 'escorte' },
-  eclaireur: { carriere: 'eclaireur', employeur: 'defricheurs-du-cap', affaire: 'carte' },
-  pilleur: { carriere: 'pilleur-de-tombes', employeur: 'defricheurs-du-cap', affaire: 'fouille' },
-  medecin: { carriere: 'medecin', employeur: 'defricheurs-du-cap', affaire: 'camp' },
-  defricheur: { carriere: 'defricheur', employeur: null, affaire: 'travail' },
-} as const satisfies Record<string, Cas>;
-/** Le poste de marche de chaque affaire qui en tient un. */
-const ROLE: Partial<Record<Affaire, string>> = { carte: 'cartographier-la-route', camp: 'soigner-au-camp-en-jungle' };
+/** L'employeur de l'expédition, et ceux qui la suivent ensemble à ses gages : la carrière de chacun, et son poste de marche s'il en tient un. */
+const EMPLOYEUR = 'defricheurs-du-cap';
+const EXPEDITION = {
+  garde: { carriere: 'garde', role: null },
+  eclaireur: { carriere: 'eclaireur', role: 'cartographier-la-route' },
+  pilleur: { carriere: 'pilleur-de-tombes', role: null },
+  medecin: { carriere: 'medecin', role: 'soigner-au-camp-en-jungle' },
+} as const;
+type Suivant = keyof typeof EXPEDITION;
+const SUIVANTS = Object.keys(EXPEDITION) as Suivant[];
+/** Les Étapes d'un même trajet que l'expédition fait avant sa visite, pour lire une progression d'Étape en Étape. */
+const ETAPES = 2;
 
 type Partie = ReturnType<typeof partie.ouvrir>;
 const ouvertes: Partie[] = [];
 afterAll(() => ouvertes.forEach((x) => x.partie.fermer()));
-/** Les graines essayées au plus par une expédition. */
+/** Les graines essayées au plus par l'expédition. */
 const GRAINES = 10;
 /** Une partie de Skeggi ouverte à la graine `graine`, fermée après la suite. */
 function ouvrir(graine = GRAINE): Partie {
@@ -80,8 +79,8 @@ function brouillon(x: Partie, carriere: string, rang = 0) {
 
 /** Le héros de la carrière `carriere` recruté au groupe de `x`, quatre rations et de quoi écrire au sac (`InitialisationDuRecrute`) : son
  *  id. MyEdO/game#7221 */
-function leverLeHeros(x: Partie, carriere: string): string {
-  jouer(x, 'recruterLeHeros', { brouillon: brouillon(x, carriere), initialisation: { designations: [], dotations: [{ ref: { id: RATION }, n: 4 }, { ref: { id: 'necessaire-d-ecriture' }, n: 1 }] } });
+function leverLeHeros(x: Partie, carriere: string, rang = 0): string {
+  jouer(x, 'recruterLeHeros', { brouillon: brouillon(x, carriere, rang), initialisation: { designations: [], dotations: [{ ref: { id: RATION }, n: 4 }, { ref: { id: 'necessaire-d-ecriture' }, n: 1 }] } });
   const { party } = x.partie.etat();
   return party[party.length - 1].id;
 }
@@ -102,7 +101,7 @@ function allerA(x: Partie, lieu: string): void {
 
 /** Les lieux du paquet où la faction `faction` pose une compagnie ou se tient. */
 const lieuxDeLaFaction = (faction: string): string[] =>
-  PAQUET.worldMap!.places.filter((p) => (p.compagnies ?? []).some((c) => c.faction.id === faction) || (p.presences ?? []).some((f) => f === faction)).map((p) => p.id);
+  PAQUET.worldMap!.places.filter((p) => (p.compagnies ?? []).some((c) => c.faction?.id === faction) || (p.presences ?? []).some((f) => f === faction)).map((p) => p.id);
 
 /** Le héros `h` de `x`, en réserve du groupe, engagé à la place que lui offre la compagnie de la faction `faction` au
  *  lieu du groupe (`placesOffertes`) : cette compagnie, à un lieu de sa faction au paquet. */
@@ -118,19 +117,20 @@ function prendreLaPlace(x: Partie, h: string, faction: string): string {
   return cie;
 }
 
-/** La bourse du héros `h` de `x`, et celle de la compagnie `cie` sans la sienne, en sous de cuivre. */
-function bourses(x: Partie, h: string, cie: string): [number, number] {
+/** La bourse de chacun des héros `heros` de `x`, puis celle de la compagnie `cie` sans les leurs, en sous de cuivre. */
+function bourses(x: Partie, heros: readonly string[], cie: string): number[] {
   const s = x.partie.etat();
-  const heros = toBrass(bourseOf(placeDuHeros(s, h)!.heros));
-  return [heros, toBrass(bourseDeLaCompagnie(s, cie)) - heros];
+  const siennes = heros.map((h) => toBrass(bourseOf(placeDuHeros(s, h)!.heros)));
+  return [...siennes, toBrass(bourseDeLaCompagnie(s, cie)) - siennes.reduce((n, b) => n + b, 0)];
 }
 
-/** Un tour de `x` qui paie au héros `h` ses gages de la semaine (`gagesHebdo`), débités de la compagnie `cie` ; chaque
+/** Un tour de `x` qui paie aux héros `heros` leurs gages de la semaine (`gagesHebdo`), débités de la compagnie `cie` ; chaque
  *  bourse ne bouge que des notes de logement que le journal du tour dit (`faitDeLogement`), chacune payée par son logé, et
  *  des faits d'argent, chacun à sa source : les gages, l'étal, la caution d'un contrat. LDB 75 l.5 ; LDB 66 l.12-16 */
-function unTourAuxGages(x: Partie, h: string, cie: string): void {
-  const gages = toBrass(gagesHebdo(actorStatus(placeDuHeros(x.partie.etat(), h)!.heros, x.partie.etat().catalogue), x.partie.etat().catalogue));
-  const [heros, employeur] = bourses(x, h, cie);
+function unTourAuxGages(x: Partie, heros: readonly string[], cie: string): void {
+  const s = x.partie.etat();
+  const gages = heros.map((h) => toBrass(gagesHebdo(actorStatus(placeDuHeros(s, h)!.heros, s.catalogue), s.catalogue)));
+  const avant = bourses(x, heros, cie);
   const entrees: EntreeDuJournal[] = [];
   const desabonner = bus.on(EVT.LIGNE_AU_JOURNAL, ({ entree }) => entrees.push(entree));
   try {
@@ -139,12 +139,11 @@ function unTourAuxGages(x: Partie, h: string, cie: string): void {
     desabonner();
   }
   const membres = new Set(effectifDeLaCompagnie(x.partie.etat(), cie).map((m) => m.id));
-  const duHeros = (id: string) => id === h;
-  const deLEmployeur = (id: string) => id !== h && membres.has(id);
   const mouvements = (de: (id: string) => boolean, motif?: string) => entrees.reduce((n, e) =>
     n + (e.sorte === 'fait' && ((e.fait.genre === 'logement' && !motif) || (e.fait.genre === 'argent' && e.source && (!motif || e.source.libelle === motif))) && de(e.fait.cible) ? e.fait.valeur : 0), 0);
-  expect([mouvements(duHeros, t('ecran.gages')), mouvements(deLEmployeur, t('ecran.gages'))], 'les gages de la semaine, payés par l’employeur').toEqual([gages, -gages]);
-  expect(bourses(x, h, cie), 'les bourses, du seul montant des faits du tour').toEqual([heros + mouvements(duHeros), employeur + mouvements(deLEmployeur)]);
+  const porteurs = [...heros.map((h) => (id: string) => id === h), (id: string) => !heros.includes(id) && membres.has(id)];
+  expect(porteurs.map((de) => mouvements(de, t('ecran.gages'))), 'les gages de la semaine, payés par l’employeur').toEqual([...gages, -gages.reduce((n, g) => n + g, 0)]);
+  expect(bourses(x, heros, cie), 'les bourses, du seul montant des faits du tour').toEqual(porteurs.map((de, i) => avant[i] + mouvements(de)));
 }
 
 /** Le temps `temps` d'une Étape de `x` laisse tenir l'Activité `role`. Lustria 83 l.60 */
@@ -153,71 +152,79 @@ const tenable = (x: Partie, temps: Weather, role: string): boolean => {
   return !seules || seules.includes(role);
 };
 
-/** Une partie où le héros du cas `cas` est aux gages d'une compagnie que sa faction pose au départ à la Playa
- *  (MyEdO/game#7007), posté au rôle de marche de son affaire, puis suit l'expédition de son employeur jusqu'à la visite de son
- *  site ; `etapes` : l'état à la fin de chaque Étape de l'employeur (`Partie.abonner`). */
-function suivreLExpedition(graine: number, cas: Cas & { employeur: string }) {
+/** Une partie où les quatre `SUIVANTS` sont aux gages d'une compagnie que leur faction pose au départ à la Playa
+ *  (MyEdO/game#7007), chacun posté à son rôle de marche, et suivent l'expédition de leur employeur jusqu'à la visite de son site ;
+ *  `etapes` : l'état à la fin de chaque Étape de l'employeur (`Partie.abonner`). */
+function suivreLExpedition(graine: number) {
   const x = ouvrir(graine);
-  const h = leverLeHeros(x, cas.carriere);
-  jouer(x, 'mettreEnReserve', h);
-  const cie = prendreLaPlace(x, h, cas.employeur);
-  const role = ROLE[cas.affaire];
-  if (role) jouer(x, 'affecterAuRoleDeMarche', h, { activityId: role });
+  const heros = tableTotale(SUIVANTS, (qui, rang) => leverLeHeros(x, EXPEDITION[qui].carriere, rang));
+  const ids = SUIVANTS.map((qui) => heros[qui]);
+  const cies = SUIVANTS.map((qui) => {
+    jouer(x, 'mettreEnReserve', heros[qui]);
+    const cie = prendreLaPlace(x, heros[qui], EMPLOYEUR);
+    const { role } = EXPEDITION[qui];
+    if (role) jouer(x, 'affecterAuRoleDeMarche', heros[qui], { activityId: role });
+    return cie;
+  });
+  const [cie] = cies;
+  expect(new Set(cies).size, 'un seul employeur').toBe(1);
   const etapes = new Map<string, ReturnType<Partie['partie']['etat']>>();
   x.partie.abonner(() => {
     const s = x.partie.etat();
     const trajet = s.tourDeCampagne?.trajets[cie];
     if (trajet?.stage) etapes.set(`${trajet.route}/${trajet.stage.index}`, s);
   });
-  unTourAuxGages(x, h, cie);
+  unTourAuxGages(x, ids, cie);
   for (let n = 0; n < 16 && !x.partie.etat().tourDeCampagne!.rencontres.length; n++) jouerUnTour(x);
+  const suivies = [...etapes.values()];
+  const trajetDe = (s: (typeof suivies)[number]) => s.tourDeCampagne!.trajets[cie]!;
+  if (!suivies.some((s) => trajetDe(s).stage!.index === ETAPES - 1)) throw new Error('trop peu d’Étapes sur chaque route de l’employeur');
+  if (suivies.some((s) => SUIVANTS.some((qui) => EXPEDITION[qui].role && trajetDe(s).postes?.[heros[qui]]?.activityId !== EXPEDITION[qui].role))) throw new Error('un héros hors de combat ne tient pas son poste');
   const [visite] = x.partie.etat().tourDeCampagne!.rencontres;
   if (!visite || !('visite' in visite)) throw new Error(`aucune visite en attente : ${JSON.stringify(visite)}`);
   expect(visite.visite, 'la visite du site par l’expédition').toBe(cie);
   expect(PAQUET.worldMap!.places.find((p) => p.id === visite.lieu.lieu)?.site, 'un site au lieu visité').toBeDefined();
-  const suivies = [...etapes.values()];
-  if (role && suivies.some((s) => s.tourDeCampagne!.trajets[cie]!.postes?.[h]?.activityId !== role)) throw new Error('le héros hors de combat ne tient pas son poste');
-  if (refusHorsDEtatDAgir(placeDuHeros(x.partie.etat(), h)!.heros, x.partie.etat().catalogue)) throw new Error('le héros arrive hors d’état au site');
-  return { x, h, cie, etapes: suivies };
+  if (ids.some((h) => refusHorsDEtatDAgir(placeDuHeros(x.partie.etat(), h)!.heros, x.partie.etat().catalogue))) throw new Error('un héros arrive hors d’état au site');
+  return { x, heros, cie, etapes: suivies };
 }
 
-/** La première expédition (`suivreLExpedition`), de `GRAINE` en montant, qui arrive à son site sans que la jungle
- *  l'anéantisse, le héros en état d'agir, à son poste jusque-là. MyEdO/game#7188 */
-function aLExpedition(cas: Cas & { employeur: string }) {
+/** La première expédition (`suivreLExpedition`), de `GRAINE_DE_L_EXPEDITION` en montant, qui va au bout sans que la jungle
+ *  l'anéantisse, chacun en état d'agir, à son poste jusque-là. MyEdO/game#7188 */
+const lExpedition = detenteur(() => {
   let cause: unknown;
-  for (let graine = GRAINE; graine < GRAINE + GRAINES; graine++) {
-    try { return suivreLExpedition(graine, cas); } catch (e) { cause = e; }
+  for (let graine = GRAINE_DE_L_EXPEDITION; graine < GRAINE_DE_L_EXPEDITION + GRAINES; graine++) {
+    try { return suivreLExpedition(graine); } catch (e) { cause = e; }
   }
-  throw new Error(`Aucune des ${GRAINES} graines ne mène l’expédition à son site.`, { cause });
-}
+  throw new Error(`Aucune des ${GRAINES} graines ne mène l’expédition à son terme.`, { cause });
+});
 
 describe('les carrières de la tranche : la place, la paie et l’affaire', () => {
   it('Soldat : la place de la garnison à son lieu, ses gages payés par elle ; ses rencontres se jouent en scène', () => {
-    const { carriere, employeur } = CAS.soldat;
+    const employeur = 'dodvakt';
     const x = ouvrir();
-    const h = leverLeHeros(x, carriere);
+    const h = leverLeHeros(x, 'soldat');
     allerA(x, lieuxDeLaFaction(employeur)[0]);
     jouer(x, 'mettreEnReserve', h);
     const cie = prendreLaPlace(x, h, employeur);
-    unTourAuxGages(x, h, cie);
+    unTourAuxGages(x, [h], cie);
     expect(rencontreAuxDesDuMonde(x.partie.etat(), [cie]), 'jouées en scène, pas aux dés du monde').toBe(false);
   }, 240_000);
 
   it('Garde : aux gages des Défricheurs, il escorte leur expédition jusqu’à la visite de son site, où il entre avec eux', () => {
-    const { x, h, cie } = aLExpedition(CAS.garde);
+    const { x, heros: { garde }, cie } = lExpedition();
     const d = ouvrirLaRencontre(x, contenu);
     try {
       const e = d.partie.etat();
       expect(e.compagnieDuGroupe, 'la compagnie en visite').toBe(cie);
-      expect(e.party.map((m) => m.id), 'l’escorte dans la visite').toContain(h);
+      expect(e.party.map((m) => m.id), 'l’escorte dans la visite').toContain(garde);
     } finally {
       d.partie.fermer();
     }
   }, 240_000);
 
   it('Éclaireur : aux gages des Défricheurs, posté à établir les cartes, il jette son Test étendu à chaque Étape dont le temps le permet, tant que la carte n’est pas achevée, la progression cumulée d’Étape en Étape', () => {
-    const role = ROLE[CAS.eclaireur.affaire]!;
-    const { x, h: eclaireur, cie, etapes: etats } = aLExpedition(CAS.eclaireur);
+    const { role } = EXPEDITION.eclaireur;
+    const { x, heros: { eclaireur }, cie, etapes: etats } = lExpedition();
     const etapes = etats.map((s) => {
       const tr = s.tourDeCampagne!.trajets[cie]!;
       const stage = tr.stage!;
@@ -240,24 +247,24 @@ describe('les carrières de la tranche : la place, la paie et l’affaire', () =
     expect(aJete, `au moins une Étape avec son jet de la carte : ${trace}`).toContain(true);
     // CRB 076 l.111-113 ; `solderLeBilan` (src/noyau/travelPostes.ts)
     const dr = ({ success, sl }: { success: boolean; sl: number }) => (success ? Math.max(1, sl) : Math.min(-1, sl));
-    const longue = etapes.filter((e) => e.route === etapes[etapes.length - 1].route);
     const cumul = ({ avant, jets, cible }: { avant: number; jets: { success: boolean; sl: number }[]; cible: number }): number => {
       let p = avant;
       for (const j of jets) if (p >= 0 && p < cible) p += dr(j);
       return p >= cible ? cible : Math.max(0, p);
     };
-    const suites = longue.slice(1).map((e, i) => ({ avant: longue[i].progres, jets: e.jets, cible: e.cible, apres: e.progres }));
-    expect(suites.length, `des Étapes qui se suivent sur le trajet : ${trace}`).toBeGreaterThan(0);
+    const suites = etapes.filter((e) => e.index > 0).map((e) => ({ avant: avantDe(e), jets: e.jets, cible: e.cible, apres: e.progres }));
+    expect(suites.length, `des Étapes qui se suivent sur un trajet : ${trace}`).toBeGreaterThan(0);
     expect(suites.map((s) => s.apres), `la progression de l’Étape d’avant, plus le DR de chaque jet de la carte jusqu’à la cible : ${trace}`)
       .toEqual(suites.map(cumul));
   }, 240_000);
 
   it('Pilleur de tombes : aux gages des Défricheurs, il entre au site visité ; seules ses défenses s’offrent avant la fouille', () => {
-    const { x, h } = aLExpedition(CAS.pilleur);
+    const { x, heros: { pilleur } } = lExpedition();
     const d = ouvrirLaRencontre(x, contenu);
     try {
       jouer(d, 'entrerAuSite');
-      const fouilles = siteEnVue(d.partie.etat())!.fouilles.map((f) => ({ defense: !!activityById(f.activite)?.defense, refus: f.gestes.find((g) => g.heros === h)!.refus }));
+      draineCascade(() => d.partie.etat(), 200, poseSansEffet);
+      const fouilles = siteEnVue(d.partie.etat())!.fouilles.map((f) => ({ defense: !!activityById(f.activite)?.defense, refus: f.gestes.find((g) => g.heros === pilleur)!.refus }));
       expect(fouilles.some((f) => f.defense), 'le site a ses défenses').toBe(true);
       expect(fouilles).toEqual(fouilles.map(({ defense }) => ({ defense, refus: defense ? null : { motif: 'defensesAFranchir' } })));
     } finally {
@@ -266,11 +273,11 @@ describe('les carrières de la tranche : la place, la paie et l’affaire', () =
   }, 240_000);
 
   it('Médecin : aux gages des Défricheurs, posté à monter le camp, chaque Étape dont le temps le permet et où il réussit ouvre au bilan son camp, qui peut relever un compagnon, et un de plus par DR', () => {
-    const role = ROLE[CAS.medecin.affaire]!;
-    const { x, h, cie, etapes } = aLExpedition(CAS.medecin);
+    const { role } = EXPEDITION.medecin;
+    const { x, heros: { medecin }, cie, etapes } = lExpedition();
     const camps = etapes.map((s) => {
       const stage = s.tourDeCampagne!.trajets[cie]!.stage!;
-      const siens = stage.results.filter((r) => r.actorId === h && r.activityId === role);
+      const siens = stage.results.filter((r) => r.actorId === medecin && r.activityId === role);
       return {
         tenable: tenable(x, stage.weather, role),
         // CRB 024 l.26 ; `aggregateActivityOutcomes` (src/engine/activities.ts)
@@ -282,21 +289,20 @@ describe('les carrières de la tranche : la place, la paie et l’affaire', () =
     expect(camps.length, `des Étapes : ${trace}`).toBeGreaterThan(0);
     expect(camps.map((c) => c.jets.length), `un jet par Étape tenable : ${trace}`).toEqual(camps.map((c) => (c.tenable ? 1 : 0)));
     expect(camps.some((c) => c.tenable), `au moins une Étape tenable : ${trace}`).toBe(true);
-    expect(camps.map((c) => c.bilan.filter((b) => b.actorId === h)), `le bilan ouvre le camp de chaque jet qu’il réussit : ${trace}`).toEqual(camps.map((c) => c.aDepenser));
+    expect(camps.map((c) => c.bilan.filter((b) => b.actorId === medecin)), `le bilan ouvre le camp de chaque jet qu’il réussit : ${trace}`).toEqual(camps.map((c) => c.aDepenser));
     const drDuCamp = (c: (typeof camps)[number]) => c.bilan.reduce((n, { sl }) => n + 1 + sl, 0);
     expect(camps.map((c) => Math.min(c.releves, drDuCamp(c))), `les compagnons relevés, au plus un par camp, et un de plus par DR : ${trace}`)
       .toEqual(camps.map((c) => c.releves));
   }, 240_000);
 
-  it('Défricheur : il mène le groupe, engage une recrue à gages dans sa réserve et l’ordonne en route', () => {
+  it('Défricheur : il mène le groupe, engage une recrue à gages à ses côtés et l’ordonne en route', () => {
     const x = ouvrir();
-    const h = leverLeHeros(x, CAS.defricheur.carriere);
+    const h = leverLeHeros(x, 'defricheur');
     const g = x.partie.etat().compagnieDuGroupe;
-    jouer(x, 'recruterLeHeros', { brouillon: brouillon(x, CAS.garde.carriere, 1) }, g, { aGages: true });
+    jouer(x, 'recruterLeHeros', { brouillon: brouillon(x, 'garde', 1) }, g, { aGages: true });
     draineCascade(() => x.partie.etat(), 200, poseSansEffet);
     const s = x.partie.etat();
-    expect(s.party.map((m) => m.id), 'il mène le groupe').toEqual([h]);
-    expect(compagnieParId(s, g)!.reserve.map((m) => m.heros.gages?.payeeJusqua), 'la recrue à gages').toEqual([expect.any(Number)]);
+    expect(s.party.map((m) => [m.id === h, m.gages?.payeeJusqua]), 'il mène le groupe, la recrue à gages à ses côtés').toEqual([[true, undefined], [false, expect.any(Number)]]);
     const [route] = s.worldMap!.routes.filter((r) => r.a.id === positionDuGroupe(s)!.lieu).sort((a, b) => b.km - a.km);
     const ordre = { verbe: 'deplacer', route: route.id, vers: { lieu: route.b.id }, mode: route.modes[0] };
     jouer(x, 'ordonner', g, ordre);
@@ -305,7 +311,7 @@ describe('les carrières de la tranche : la place, la paie et l’affaire', () =
 
   it('Défricheur : au travail à la Playa, sans employeur, le groupe prend ses Revenus de la semaine', () => {
     const x = ouvrir();
-    const h = leverLeHeros(x, CAS.defricheur.carriere);
+    const h = leverLeHeros(x, 'defricheur');
     const g = x.partie.etat().compagnieDuGroupe;
     jouer(x, 'ordonner', g, { verbe: 'travailler' });
     jouer(x, 'ouvrirLeLieu');

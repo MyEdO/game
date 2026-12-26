@@ -160,7 +160,7 @@ déclare les seules zones du dépôt.
   union fermée (une entrée manquante ne compile pas), jamais une fonction d'inscription appelée à l'import.
 - **Les données s'éditent au Compendium Godot** (#4020) : sa session vit au noyau
   (`src/noyau/codex/session.ts`), son formulaire se tire du schéma de chaque catégorie
-  (`src/hote/compendium.ts`), et `src/compendium-field-editability-guard-*.test.ts` exige que chaque
+  (`src/hote/compendium.ts`), et `src/compendium-field-editability-guard.test.ts` exige que chaque
   chemin du schéma s'écrive par un geste joué, jamais par une saisie JSON. Une écriture se juge sur une
   bibliothèque candidate (`src/data/atelierDuCodex.ts`) ; à la confirmation disque, l'hôte la retient
   (`confirmerLaTransaction`) et en recompose le catalogue de la partie, de l'éditeur et du Compendium.
@@ -775,9 +775,7 @@ hotes/pions/                LE PLATEAU DES PIONS ET SES ÉCRANS (#5200, #5220, z
                             les combattants désignés portant leur `Jeu`, les zones de la fenêtre et du tour),
                             `cadence.ts` (`dessinerLaCadence`, `brancherLaCadence` : le choix de la cadence de combat,
                             dessiné et joué par les réglages communs, dans l'en-tête de l'écran de combat en source vivante comme sur la page
-                            d'un projet hors combat), `bande.ts` (`zoneDeLaBande` : les membres d'une bande,
-                            la bourse et les séquelles de chacun, en zone du gabarit `bande`, pour les porteurs que le
-                            projet lit au noyau), `carte.ts` (`dessinerLaCarte` : la carte du monde, aux symboles du kit), `page.ts` (#5236 : les
+                            d'un projet hors combat), `carte.ts` (`dessinerLaCarte` : la carte du monde, aux symboles du kit), `page.ts` (#5236 : les
                             affichages que les pages des projets partagent par défaut, qu'un projet surcharge ou
                             n'emploie pas : `dessinsDeLaPage`, les `DessinsDeLHote` d'une page, l'icône du registre
                             et les symboles des plans (`dessinDeLIcone` de `src/hote/icones.ts`, `motifsDesPlans` de `src/hote/elements.ts`),
@@ -811,6 +809,7 @@ hotes/kit/                  LE KIT D'INTERFACE WEB COMMUN (#5220, zone `kit`) : 
                             boutons à sa suite ; `rangDeLEntite` : une `Entite` au rang du kit, tous ses boutons au bout
                             du rang), `gabarits.ts` (`GABARITS`, les tables sérialisables des écrans : `lieu`, `combat`,
                             `fenetreDeCombat`, `hameau`, `voyage`, `gestion`,
+                            `faction` (`faction.ts`), `fondation` (`fondation.ts`), `table` (`tableEnLigne.ts`),
                             `recit` et `edition`, l'outil d'édition sur `ZonesDeLEditeur`, sans titre, et `atelier`, un outil à barre,
                             liste et fiche sur sa vue en données (`atelier.ts`, `VueDeLAtelier`), à taille réelle ; chaque cadre
                             à son rôle de `CADRES`, son ruban (vide, aucun), son `fond` (celui de `cadreA`) et les zones de
@@ -843,8 +842,12 @@ hotes/kit/                  LE KIT D'INTERFACE WEB COMMUN (#5220, zone `kit`) : 
                             La matière des primitives se choisit (`hotes/kit/themes.ts`) : bois, ou matière unie claire ou sombre
                             (`themes/uni.css`), posée à la racine du document par `installerLaPage` et
                             choisie aux options de chaque page (`choisirLeTheme`, `hotes/pions/page.ts`).
-                            La page de gestion de compagnie (`hotes/pions/pageDeGestion.ts`) monte le gabarit de gestion,
-                            le panneau ou les onglets et transmet les gestes au projet.
+                            La grande scène (`grandeScene.ts`, montée par `hotes/pions/ecranDeScene.ts`) montre le lieu en plein
+                            écran, ses gens, ses sorties et la conversation ; ce qui s'ouvre d'elle prend sa matière
+                            (`fenetresDeScene.css`), et ses touches sont celles de `commandes.ts`, que le manuel lit.
+                            La vue de gestion (`hotes/pions/pageDeGestion.ts`) monte le gabarit de gestion ou le panneau et
+                            transmet les gestes à la partie du groupe d'une campagne (`joueurDeCampagne.ts`), à la table d'une
+                            partie en ligne (`enLigne.ts`, #5325) ou à la colonie.
                             `hotes/pions/editeurDuPlateau.ts` monte le gabarit d'édition sur une scène ou une carte.
                             En campagne, le kit compose la barre, les volets, les couches du plan et l'inspecteur.
                             La vue de dessus (`planDeScene.ts`) montre la couche active, la carte (`carteDEdition.ts`)
@@ -975,7 +978,8 @@ src/noyau/monde/asciiMap.ts       AUTHORING de map en ASCII pour les scénarios 
                             puis scanner leurs positions.
 src/hote/coop/              Coop en ligne, plateforme injectée : protocol.ts, session.ts, relay.ts (RelayClient
                             heartbeat/backoff, RoomHost = un Transport virtuel par siège, RoomGuest), salon.ts
-                            (politique de session), page.ts (ports de la page : adresse du relay, `fetch`,
+                            (politique de session), table.ts (campagne à bandes : places, factions, la partie
+                            envoyée à chaque siège et rendue au monde ; aucun instantané ne part), page.ts (ports de la page : adresse du relay, `fetch`,
                             socket, stockage du jeton), compression.ts (CompressionStream, port `Compression`) ;
                             Le pont Godot compose le transport, la minuterie et la reprise.
                             L'attribution des sièges (héros, emplacement, rôle MJ) n'y vit pas : trois verbes
@@ -983,7 +987,8 @@ src/hote/coop/              Coop en ligne, plateforme injectée : protocol.ts, s
                             de `src/noyau/sieges.ts`
                             — codes de room 6 chars, reconnexion auto par token (grace 2 min)
                             Reprise du lien invité ou retour de l'hôte (host-up) : GuestSession.rejoin
-                            relance le handshake, puis reçoit un snapshot autoritaire frais.
+                            relance le handshake, puis reçoit un snapshot autoritaire frais, ou en
+                            campagne à bandes la table et la partie en cours, au même id.
 server/                     Worker Cloudflare du relay coop (Durable Object « Room », hibernation WS,
                             TTL 30 min) — npm run relay:dev / relay:deploy
 art-ref/                    Illustrations extraites des PDFs + mapping.json (GITIGNORÉ — droits Cubicle 7)
@@ -1064,7 +1069,7 @@ Deux restrictions posées en 0cd24a01 (#232/#91) sans ticket au moment du commit
   immédiate est un bloc synchrone HÔTE-SEUL qui ne passe par AUCUN owner/intent du registre de modales
   (`modalArbiter.ts`) — elle piloterait donc silencieusement les Tests de routine des postes tenus par des
   PERSONNAGES D'INVITÉS sans leur passer la main (contradiction avec le gating spectateur/ownership,
-  `netOwnership.controlsActive`). Garde : `src/noyau/jets-sans-classe.hors-store.test.ts` (coop × commandée),
+  `netOwnership.controlsCombatant`). Garde : `src/noyau/jets-sans-classe.hors-store.test.ts` (coop × commandée),
   `src/noyau/voyage-cadence.hors-store.test.ts` (jour sous ordres par route). Lever ⇒ router les Tests de routine par
   owner de poste comme le fait déjà le registre de modales pour les interruptions.
 - **Conseil de bord (paie hebdomadaire + Moral, #229) au siège du monde** — `CHOIX_DES_FENETRES.conseil`

@@ -7,6 +7,8 @@
  * terrestre en cours (`GESTES_DU_TRAJET`) se jouent sans référent.
  * MDG 15 l.245-247, l.252, l.255, l.258, l.262 ; LDB 22 ; LDB 75 l.11
  */
+import { renseignerSurLaCible } from './cibleDesignee';
+import { preterUnTalent } from './pretDeTalent';
 import type { Get, Set } from './flowTypes';
 import type { IssueDeTest } from '../engine/issueDeTest';
 import type { Combatant } from '../engine/types';
@@ -32,6 +34,7 @@ import {
   estOpDeTirageCommun,
   estOpDeLaJustice,
   estOpDePiste,
+  estOpDeLAlliePerdu,
   estOpDeLevee,
   estOpDeRangeeDeTable,
   resolveFormula,
@@ -43,6 +46,8 @@ import {
   type OpDesLieux,
   type OpDuTrajet,
   estOpDeLExpert,
+  estOpDeRenseignement,
+  estOpDePretDeTalent,
   estOpDesContacts,
   estOpDesAmbitions,
 } from '../engine/ops';
@@ -138,7 +143,12 @@ import { statusMeets } from '../engine/social';
 import { sinistrerLesCoques } from './possessionsFlow';
 import { findTableEntry } from '../engine/tables';
 import { effectTableDie, findEffectTableById } from '../data/schemas/catalogue/effectTables';
-import { crediterLesPx, entrerEnCarriere } from './partyFlow';
+import {
+  crediterLesPx,
+  entrerEnCarriere,
+  ouvrirLePassage,
+  perdreUnAllie,
+} from './partyFlow';
 import { leveeAuPlafond, membreParId, referentAuGroupe } from './compagnies';
 import { jouerLeDeplacement, refusDuDeplacement } from './lieuFlow';
 import { t } from '../i18n';
@@ -391,6 +401,7 @@ function jouerLOpDuMonde(get: Get, set: Set, o: GameOp, ctx: ContexteDuMonde, re
   if (estOpDIntermede(o)) return jouerLOpDIntermede(get, set, o, ctx.heros(), ctx);
   if (estOpDePx(o)) return crediterLesPx(get, set, ctx.heros(), (h) => resolveFormula(o.amount, referentAuGroupe(get(), h)), sourceDuLot({ label: ctx.label }));
   if (o.op === 'entrerEnCarriere') return ctx.heros().flatMap((id) => entrerEnCarriere(get, set, id, o, sourceDuLot({ label: ctx.label })));
+  if (o.op === 'ouvrirLePassage') return ctx.heros().flatMap((id) => ouvrirLePassage(get, set, id, o, sourceDuLot({ label: ctx.label })));
   if (estOpDuMarche(o)) {
     return lignesOuDe(get, set, o, ctx, alterLeMarche(get, set, o, dataLabel(nomDeSource({ label: ctx.label })), (f) => Math.max(0, Math.round(resolveFormula(f, ref))), ctx.des));
   }
@@ -405,6 +416,7 @@ function jouerLOpDuMonde(get: Get, set: Set, o: GameOp, ctx: ContexteDuMonde, re
     for (const id of ctx.heros()) avancerLaPiste(get, set, id);
     return [];
   }
+  if (estOpDeLAlliePerdu(o)) return ctx.heros().flatMap((id) => perdreUnAllie(get, set, id));
   if (estOpDeLevee(o)) {
     if (leveeAuPlafond(get(), o.faction.id)) return [entreeDeRefus({ motif: 'leveeAuPlafond', faction: { id: o.faction.id } })];
     const lieu = lieuDuHeros(get(), garanti(ctx.heros()[0], o.op, 'héros de la levée'))?.lieu;
@@ -412,6 +424,8 @@ function jouerLOpDuMonde(get: Get, set: Set, o: GameOp, ctx: ContexteDuMonde, re
     return [];
   }
   if (estOpDesContacts(o)) return ctx.heros().flatMap((id) => lignesOuDe(get, set, o, ctx, jouerLOpDesContacts(get, set, o, id, ctx)));
+  if (estOpDePretDeTalent(o)) return ctx.heros().flatMap((id) => preterUnTalent(get, set, o, id, ctx));
+  if (estOpDeRenseignement(o)) return ctx.heros().flatMap((id) => renseignerSurLaCible(get(), o, id));
   if (estOpDeLExpert(o)) return ctx.heros().flatMap((id) => lignesOuDe(get, set, o, { ...ctx, heros: () => [id] }, connaitreUnExpert(get, set, o, id, ctx)));
   if (estOpDesAmbitions(o)) return jouerLOpDesAmbitions(get, set, o, ctx.heros());
   if (estOpDeRangeeDeTable(o)) {

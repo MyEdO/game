@@ -7,7 +7,7 @@
  */
 import type { FabriqueDId } from '../engine/fabriqueDId';
 import type { Combatant, Difficulty, LigneDeSource, Trauma } from '../engine/types';
-import type { IdDeHeros, IdDePlaieDeLOperation } from './designations';
+import type { IdDeHerosPlace, IdDePlaieDeLOperation } from './designations';
 import { garanti } from '../lib/garanti';
 import { rollLine, type RollLineParts } from './ligneDeJet';
 import { type FlowStakeId, type StakeRef, type SkillRef } from '../data';
@@ -61,7 +61,7 @@ import {
   porteurParId,
   ecrireLePorteur,
 } from './monde/combatants';
-import { estUnRemede, porteursDuSoin, remedeDe, remedesPour, traitementDuSoin, type Remede } from './remede';
+import { auChevetDe, estUnRemede, porteursDuSoin, remedeDe, remedesPour, traitementDuSoin, type Remede } from './remede';
 import { porteurDeLObjet } from './monde/carrier';
 import type { EtatDeConsommation } from './verdictDeConsommation';
 
@@ -83,10 +83,13 @@ export interface MedicState {
   /** Absent = soins entre héros. */
   npc?: MedicNpc;
   /** Le héros qui soigne, choisi par le réglage `soins.soigneur` ; absent : le meilleur du groupe (`bestHealerFor`). */
-  soigneurId?: IdDeHeros;
+  soigneurId?: IdDeHerosPlace;
   /** Les soigneurs qui ont déjà agi dans le Round dont l'infirmerie tient le Test de sortie (`infirmerieDuRound`) ;
    *  absent hors d'un Round. MyEdO/game#7415 */
   soigneursDuRound?: readonly string[];
+  /** Ceux qui ne soignent pas ici sans avoir agi : leur Action du Round va à leur propre État
+   *  (`RepriseEntretienDesRounds.retenus`), ou un joueur les tient et le soin est d'office. MyEdO/game#7854 */
+  retenus?: readonly string[];
   patientId: string | null;
   /** Opération armée. CRB 038 l.88 ; LDB 10 l.184 ; LDB 18 l.120/179 */
   surgery?: {
@@ -131,7 +134,7 @@ export const TESTS_DE_L_INFIRMERIE = ['guerison', 'soin-aux-animaux'] as const s
  *  jette : le premier des `TESTS_DE_L_INFIRMERIE` qu'un héros qui pratique l'acte (`pratiqueLActe`) ouvre sur le patient
  *  (`refusDuTestDeSoin`) ; le héros `soigneurId` s'il le jette, sinon le testeur d'office (`testeurDOffice`). Sous le remède
  *  engagé `remede`, le Test est la plus sûre de ses voies (`voiesDuRemede`, `probabiliteDeReussite`). */
-function bestHealerFor(s: EtatDesPatients, party: Combatant[], act: HealMode, patient: Combatant, soigneurId?: IdDeHeros, remede?: Flow): { actor: Combatant; value: number; support?: SupportDetail; test: TestDeSoin } | null {
+function bestHealerFor(s: EtatDesPatients, party: Combatant[], act: HealMode, patient: Combatant, soigneurId?: IdDeHerosPlace, remede?: Flow): { actor: Combatant; value: number; support?: SupportDetail; test: TestDeSoin } | null {
   const cat = catalogueDu(s);
   const choisi = (h: Combatant) => soigneurId === undefined || h.id === soigneurId;
   const ouvre = (h: Combatant, test: TestDeSoin) => pratiqueLActe(h, act, cat) && refusDuTestDeSoin(h, act, { test, bandages: false, remede }, patient, cat, party) === null;
@@ -159,7 +162,7 @@ export function poseurDeBandage(h: Combatant, porteurs: readonly Combatant[], ac
 
 /** Le soigneur du groupe `party` qui administre un remède à `patient` et ce remède : celui d'uid `fourniture`, sinon le
  *  premier qu'un membre peut administrer (`remedesPour`). */
-function soigneurAuRemede(s: EtatDesPatients, party: Combatant[], patient: Combatant, soigneurId?: IdDeHeros, fourniture?: string | null): (NonNullable<ReturnType<typeof bestHealerFor>> & { remede: Remede }) | null {
+function soigneurAuRemede(s: EtatDesPatients, party: Combatant[], patient: Combatant, soigneurId?: IdDeHerosPlace, fourniture?: string | null): (NonNullable<ReturnType<typeof bestHealerFor>> & { remede: Remede }) | null {
   for (const remede of remedesPour(s, porteursDuSoin(s, null, patient), patient)) {
     if (fourniture && remede.item.uid !== fourniture) continue;
     const soigneur = bestHealerFor(s, party, 'remede', patient, soigneurId, remede.flow);
@@ -170,7 +173,7 @@ function soigneurAuRemede(s: EtatDesPatients, party: Combatant[], patient: Comba
 
 /** Le soigneur du groupe `party` pour l'acte `act` sur `patient` (`bestHealerFor`), le remède d'uid `fourniture` engagé ;
  *  `null` : personne. */
-const soigneurDuGroupe = (s: EtatDesPatients, party: Combatant[], act: HealMode, patient: Combatant, soigneurId?: IdDeHeros, fourniture?: string | null): (NonNullable<ReturnType<typeof bestHealerFor>> & { remede?: Remede }) | null =>
+const soigneurDuGroupe = (s: EtatDesPatients, party: Combatant[], act: HealMode, patient: Combatant, soigneurId?: IdDeHerosPlace, fourniture?: string | null): (NonNullable<ReturnType<typeof bestHealerFor>> & { remede?: Remede }) | null =>
   (act === 'remede' ? soigneurAuRemede(s, party, patient, soigneurId, fourniture) : bestHealerFor(s, party, act, patient, soigneurId));
 
 /** Les actes de soin qui arment une opération au long cours (`MedicState['surgery']`). */
@@ -202,12 +205,13 @@ export function testDuPraticien(patient: Combatant, cat: Catalogue): 'guerison' 
   return entreeDe('regles', 'guerison-des-blessures', cat)?.soinDesAnimauxParSoinAuxAnimaux === true && estUnAnimal(patient, cat) ? 'soin-aux-animaux' : 'guerison';
 }
 
-/** Les héros de `party` qui n'ont pas encore agi dans le Round de l'infirmerie `m`. */
-const soigneursLibres = (party: Combatant[], m: Pick<MedicState, 'soigneursDuRound'> | null): Combatant[] =>
-  (m?.soigneursDuRound?.length ? party.filter((h) => !m.soigneursDuRound!.includes(h.id)) : party);
+/** Ceux qui soignent `patient` (`auChevetDe`) et que l'infirmerie ouverte laisse agir : ni ceux qui ont agi dans son Round, ni
+ *  ses `retenus`. */
+const soigneursLibres = (s: EtatDesPatients, patient: Combatant): Combatant[] =>
+  auChevetDe(s, patient.id).filter((h) => !s.medic?.soigneursDuRound?.includes(h.id) && !s.medic?.retenus?.includes(h.id));
 
 /** Le soigneur de l'acte `act` sur `patient` : le chirurgien figé de l'opération armée qu'il reprend, le PNJ payant
- *  (sa Guérison imprimée), sinon le meilleur du groupe (`soigneurDuGroupe`), avec le remède qu'il administre : celui d'uid
+ *  (sa Guérison imprimée), sinon le meilleur de ceux qui le soignent (`soigneurDuGroupe`), avec le remède qu'il administre : celui d'uid
  *  `fourniture`, à défaut le sien quand il demande un Test de soin ; `null` : personne. */
 function soigneurDeLActe(s: EtatDesPatients & Pick<Jeu, 'medic'>, act: HealMode, patient: Combatant, fourniture?: string | null): Soigneur | null {
   const m = s.medic;
@@ -218,7 +222,7 @@ function soigneurDeLActe(s: EtatDesPatients & Pick<Jeu, 'medic'>, act: HealMode,
     const skill = test === 'guerison' ? m.npc.skill.value : m.npc.soinAnimal;
     return skill == null ? null : { id: m.npc.id, label: m.npc.label, skill, intBonus: m.npc.intBonus, test };
   }
-  const libres = soigneursLibres(s.party, m);
+  const libres = soigneursLibres(s, patient);
   const best = soigneurDuGroupe(s, libres, act, patient, m?.soigneurId, fourniture) ?? soigneurDuGroupe(s, libres, act, patient, m?.soigneurId);
   if (!best) return null;
   const { actor, remede } = best;
@@ -233,7 +237,7 @@ const plaiesDeLActe = (patient: Combatant, act: ActeOperatoire): Trauma[] =>
   (act === 'reeducation' ? recoverableTraumas(patient) : surgeryTraumas(patient));
 
 /** L'état où l'infirmerie trouve ses patients : la compagnie du groupe et les bêtes qui le suivent. */
-export type EtatDesPatients = EtatDeConsommation & Pick<Jeu, 'possessions'>;
+export type EtatDesPatients = EtatDeConsommation & Pick<Jeu, 'possessions'> & Partial<Pick<Jeu, 'medic'>>;
 
 /** Le patient `id` de l'infirmerie : un membre, à sa place (`placeDuHeros`, MyEdO/game#5251), ou une bête qui suit le
  *  groupe (#6145). */
@@ -249,16 +253,16 @@ export function soinSansAcces(s: Jeu & { readonly catalogue?: Catalogue }, p: Pe
   const cat = catalogueDu(s);
   if (entreeDe('regles', 'guerison-des-blessures', cat)?.soinDesAnimauxParSoinAuxAnimaux !== true) return false;
   const cible = patientDuSoin(s, p.targetId);
-  const soigneur = actorIn(s, p.healerId) ?? null;
+  const soigneur = porteurParId(s, p.healerId) ?? null;
   if (!cible || (!soigneur && !s.medic?.npc)) return true;
   if (s.medic?.npc) return p.test !== testDuPraticien(cible, cat) || (p.test === 'soin-aux-animaux' && s.medic.npc.soinAnimal == null);
-  return !!refusDuTestDeSoin(soigneur, p.mode, parametresDuSoin(s, p), cible, cat, s.battle ? undefined : s.party);
+  return !!refusDuTestDeSoin(soigneur, p.mode, parametresDuSoin(s, p), cible, cat, s.battle ? undefined : auChevetDe(s, cible.id));
 }
 
 /** Le remède engagé dans le soin `ph` (`PendingHeal.fourniture`), `null` sans lui. */
 export function remedeDuSoin(s: Jeu & { readonly catalogue?: Catalogue }, ph: Pick<PendingHeal, 'mode' | 'targetId' | 'fourniture'>): Remede | null {
   const patient = patientDuSoin(s, ph.targetId);
-  const porteur = ph.mode === 'remede' && ph.fourniture != null ? actorIn(s, porteurDeLObjet(s, ph.fourniture) ?? '') : undefined;
+  const porteur = ph.mode === 'remede' && ph.fourniture != null ? porteurParId(s, porteurDeLObjet(s, ph.fourniture) ?? '') : undefined;
   const item = porteur?.items?.find((i) => i.uid === ph.fourniture);
   const remede = patient && porteur && item && remedeDe(s, porteur, item, patient);
   return remede && estUnRemede(remede) ? remede : null;
@@ -272,7 +276,7 @@ export function parametresDuSoin(s: Jeu & { readonly catalogue?: Catalogue }, ph
 
 /** Le Round du traitement que joue le soin `ph` (`traitementDuSoin`), `null` sans remède engagé. */
 export const traitementEnCours = (s: Jeu & { readonly catalogue?: Catalogue }, ph: PendingHeal): ReturnType<typeof traitementDuSoin> =>
-  (ph.mode === 'remede' ? traitementDuSoin(s, ph, actorIn(s, ph.healerId), remedeDuSoin(s, ph)) : null);
+  (ph.mode === 'remede' ? traitementDuSoin(s, ph, porteurParId(s, ph.healerId), remedeDuSoin(s, ph)) : null);
 
 /** Le soin `ph`, avant son dé, attend-il qu'on engage l'objet dont il vit : un remède, ou les Bandages de la Dextérité ? */
 export const soinAEngager = (ph: Pick<PendingHeal, 'mode' | 'test' | 'fourniture' | 'roll'>): boolean =>
@@ -341,7 +345,7 @@ export function stabiliserLesPlaiesDuPatient(
   };
 }
 
-/** Un remède du groupe agirait-il sur `patient` ? */
+/** Un remède à portée (`porteursDuSoin`) agirait-il sur `patient` ? */
 const aUnRemede = (s: EtatDesPatients, patient: Combatant): boolean => remedesPour(s, porteursDuSoin(s, null, patient), patient).length > 0;
 
 /** Pourquoi l'acte `act` est refusé sur le patient courant de l'infirmerie, `null` s'il s'offre. Pendant une opération
@@ -367,11 +371,12 @@ export function refusDeLActeALInfirmerie(s: EtatDesPatients & Pick<Jeu, 'medic' 
       : refusDuTestDeSoin(null, act, { test: 'guerison', bandages: false }, patient, catalogueDu(s));
     return refus ?? (offer.montant ? refusDuMontant(s, offer.montant, m.npc.portee) : null);
   }
-  const fournitures = refusDesFournitures(act, patient, s.party, catalogueDu(s));
+  const chevet = auChevetDe(s, patient.id);
+  const fournitures = refusDesFournitures(act, patient, chevet, catalogueDu(s));
   if (fournitures) return fournitures;
-  if (soigneurDuGroupe(s, soigneursLibres(s.party, m), act, patient, m.soigneurId)) return null;
-  if (m.soigneursDuRound?.length && soigneurDuGroupe(s, s.party, act, patient, m.soigneurId)) return { motif: 'soigneursDuRoundPris' };
-  if (m.soigneurId !== undefined) return { motif: 'soigneurSansActe', qui: nomOuAbsence(s.party.find((h) => h.id === m.soigneurId), 'heros', m.soigneurId) };
+  if (soigneurDuGroupe(s, soigneursLibres(s, patient), act, patient, m.soigneurId)) return null;
+  if ((m.soigneursDuRound?.length || m.retenus?.length) && soigneurDuGroupe(s, chevet, act, patient, m.soigneurId)) return { motif: 'soigneursDuRoundPris' };
+  if (m.soigneurId !== undefined) return { motif: 'soigneurSansActe', qui: nomOuAbsence(chevet.find((h) => h.id === m.soigneurId), 'heros', m.soigneurId) };
   if (exigeUnChirurgien(act)) return { motif: 'aucunChirurgien' };
   return estUnAnimal(patient, catalogueDu(s)) ? { motif: 'aucunSoigneurDAnimal' } : { motif: 'nonTentable', qui: null, quoi: { skill: { id: HEAL_SKILL } } };
 }
@@ -379,13 +384,13 @@ export function refusDeLActeALInfirmerie(s: EtatDesPatients & Pick<Jeu, 'medic' 
 /** Pourquoi l'infirmerie, tenue par `tenue` (le PNJ, le soigneur choisi), ne soigne pas le héros `heroId`, `null` si un acte
  *  s'offre sur lui : rien à soigner (`isHealable`), sinon le refus du premier acte qui traite ce qu'il porte
  *  (`besoinDuMode`, `refusDeLActeALInfirmerie`). Verdict UNIQUE de l'ouverture (`refusDeSoins`) et du choix du patient. */
-export function refusDuPatient(s: EtatDesPatients, patientId: string, tenue: Pick<MedicState, 'npc' | 'soigneurId' | 'soigneursDuRound'> = {}): RaisonDuRefus | null {
+export function refusDuPatient(s: EtatDesPatients, patientId: string, tenue: Pick<MedicState, 'npc' | 'soigneurId' | 'soigneursDuRound' | 'retenus'> = {}): RaisonDuRefus | null {
   const patient = patientDe(s, patientId);
   if (!patient) return { motif: 'patientIntrouvable' };
-  const remede = aUnRemede(s, patient);
+  const infirmerie = { ...s, medic: { ...tenue, patientId }, pendingSurgery: null };
+  const remede = aUnRemede(infirmerie, patient);
   if (!isHealable(patient, catalogueDu(s), remede)) return actesDeSoin(catalogueDu(s)).map((act) => raisonDeModeDeSoin(patient, act, catalogueDu(s), remede)).find((r) => r?.motif === 'soinMagiqueSeul' || r?.motif === 'guerisonReservee')
     ?? { motif: 'rienASoigner', qui: nomDe(patient) }; // VDM 13 l.548 ; CRB 115 l.366
-  const infirmerie = { ...s, medic: { ...tenue, patientId }, pendingSurgery: null };
   const refus = actesDeSoin(catalogueDu(s)).filter((act) => besoinDuMode(patient, act, catalogueDu(s), remede)).map((act) => refusDeLActeALInfirmerie(infirmerie, act));
   return refus.includes(null) ? null : refus[0];
 }

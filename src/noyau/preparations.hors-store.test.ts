@@ -1,7 +1,7 @@
 /**
  * LES PRÉPARATIONS D'UN OBJET : la même herbe se prend crue, infusée, en cataplasme, en potion ou en onguent, chacune à
  * son effet, sa Dose et sa Compétence ; le cataplasme de l'Exposition ne rend que les Blessures du froid. Objets de
- * fixture. MSRC 04 l.77-93, l.213, l.223-227 ; LDB 18 l.330 ; ZI 13 l.519, l.548-550
+ * fixture. MSRC 04 l.77-93, l.213, l.223-227 ; LDB 18 l.330 ; ZI 13 l.520, l.549-551
  */
 import { describe, expect, it } from 'vitest';
 import { livreDe, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -210,7 +210,7 @@ describe('les Blessures du froid et leur cataplasme (LDB 18 l.330 ; MSRC 04 l.21
   });
 });
 
-describe('l’antidote d’un objet à préparations (ZI 13 l.519, l.548-550)', () => {
+describe('l’antidote d’un objet à préparations (ZI 13 l.520, l.549-551)', () => {
   const antidote = (): ItemInstance => ({ ...itemFromTrappingRef({ id: idDObjet(SOLVANT, CAT)!, spec: RACINE }, idsDeTest, undefined, undefined, CAT)!, uid: 'antidote' });
   const empoisonner = (banc: Banc, uid: string, preparation?: 'potion'): void => {
     banc.actions.utiliserLObjet(uid, preparation);

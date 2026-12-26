@@ -140,7 +140,8 @@ const AUTHOR_PATH = [
  *  que de la colonne `authors`. */
 const PIPELINE_PATH = [(rel) => norm(rel) === `${dossierDe('noyau')}/mapSpec.ts`, sous(dossierDe('scenes'))];
 
-const isPipelinePath = (rel) => PIPELINE_PATH.some((dans) => dans(rel));
+/** Un document `.json` importé n'a ni annotation ni appel : ses littéraux ne créditent aucun champ. */
+const isPipelinePath = (rel) => !rel.endsWith('.json') && PIPELINE_PATH.some((dans) => dans(rel));
 const isAuthorPath = (rel) => AUTHOR_PATH.some((dans) => dans(rel));
 const isTestFile = (rel) => estFichierVitest(rel) || estKitDeTest(rel);
 
@@ -1075,11 +1076,27 @@ function auteurReachableScopes(checker, program, root) {
   return reachable;
 }
 
+/** L'id de chaque champ de `champs` par sa clé (`cleDuChamp`). */
+const clesDesChamps = (champs) => new Map(champs.map((e) => [cleDuChamp(e), e.id]));
+
+/** Les champs du document de la `racine` que le fichier `fichier` écrit, quel que soit l'appelant (`fieldsWrittenIn`).
+ * @param {string} root racine du dépôt
+ * @param {import('./tsProgram.mjs').SessionProgramme} program
+ * @param {import('./editabiliteDesChamps.mjs').Racine} racine
+ * @param {string} fichier chemin relatif à `root`
+ * @returns {Set<string>} ids de champ (`Porteur.champ`)
+ */
+export function champsEcritsDans(root, program, racine, fichier) {
+  const champs = perimetreDeLaRacine(program, root, racine).filter((e) => !e.position);
+  return fieldsWrittenIn(program.checker, fichierSource(program, root, fichier), clesDesChamps(champs), new Set(champs.map((e) => e.field)));
+}
+
 /**
  * Audite le dépôt : pour chaque champ du document de la `racine` (`RACINES`), qui l'écrit et par quel chemin. Une écriture jouée par
  * l'éditeur (`ecrituresJouees`, un aller-retour qui joue `editer` : le document avant et après, le chemin écrit depuis
  * la racine du document, la valeur jouée et sa saisie) crédite le dernier pas de chacun des chemins qu'elle
- * crédite (`cheminsCreditesJoues`, `idsDuChemin`), sous la marque `ALLER_RETOUR`.
+ * crédite (`cheminsCreditesJoues`, `idsDuChemin`), sous la marque `ALLER_RETOUR` ; l'auteur dans le
+ * code ne se cherche que pour les champs qu'aucune écriture jouée ne crédite, et le pipeline que pour les orphelins.
  * @param {string} root racine du dépôt
  * @param {import('./tsProgram.mjs').SessionProgramme} [program] programme déjà construit — absent, bâti pour CET appel
  * @param {{ racine: import('./editabiliteDesChamps.mjs').Racine, ecrituresJouees?: readonly import('./editabiliteDesChamps.mjs').EcritureJouee[] }} options
@@ -1096,9 +1113,8 @@ export function auditerLEditabilite(root, program, { racine, ecrituresJouees = [
   const checker = program.checker;
   const scope = perimetreDeLaRacine(program, root, racine);
   const champs = scope.filter((e) => !e.position);
-  const cles = new Map(champs.map((e) => [cleDuChamp(e), e.id]));
+  const cles = clesDesChamps(champs);
   const slots = new Set(scope.filter((e) => e.position).map((e) => e.id));
-  const fieldNames = new Set(champs.map((e) => e.field));
   const rows = new Map(
     scope.map((e) => {
       const sf = e.decl.getSourceFile();
@@ -1117,25 +1133,6 @@ export function auditerLEditabilite(root, program, { racine, ecrituresJouees = [
     })
   );
 
-  const reachable = auteurReachableScopes(checker, program, root);
-  // Une écriture d'auteur ne crédite que si l'une de ses portées d'exécution est atteinte depuis `ENTREE_GODOT` : le
-  // crédit exige un APPELANT, jamais la seule existence d'une définition.
-  const atteinte = (node) => owningScopes(node).some((s) => reachable.has(s));
-
-  for (const sf of program.program.getSourceFileNames().map((file) => program.program.getSourceFile(file))) {
-    if (sf.isDeclarationFile) continue;
-    const rel = path.relative(root, sf.fileName);
-    if (rel.startsWith('..')) continue;
-    if (isTestFile(rel)) continue; // un champ écrit seulement par un test reste un trou
-    const author = isAuthorPath(rel);
-    const pipeline = isPipelinePath(rel);
-    if (!author && !pipeline) continue;
-    const creditable = author ? atteinte : () => true;
-    for (const id of fieldsWrittenIn(checker, sf, cles, fieldNames, creditable)) {
-      const row = rows.get(id);
-      if (row) (author ? row.authors : row.pipeline).push(norm(rel));
-    }
-  }
   const typeRacine = typeDeRacine(program, root, racine);
   for (const { apres, chemin, temoin, incident } of cheminsCreditesJoues(ecrituresJouees)) {
     const avant = temoin && idsDuChemin(checker, cles, slots, typeRacine, temoin.avant, temoin.chemin, !incident);
@@ -1145,6 +1142,28 @@ export function auditerLEditabilite(root, program, { racine, ecrituresJouees = [
       if (row && !row.authors.includes(ALLER_RETOUR)) row.authors.push(ALLER_RETOUR);
     }
   }
+  // Les écrivains du code, l'auteur d'abord, le pipeline ensuite, chacun pour les seuls champs encore sans auteur : un
+  // champ écrit seulement par un test reste un trou, et le pipeline n'est que le détail d'un orphelin.
+  const chercher = (colonne, retenu, creditable) => {
+    const restants = new Map(champs.filter((e) => !rows.get(e.id).authors.length).map((e) => [e.id, e.field]));
+    if (!restants.size) return;
+    const fieldNames = new Set(restants.values());
+    const juge = creditable();
+    for (const file of program.program.getSourceFileNames()) {
+      const rel = path.relative(root, file);
+      if (rel.startsWith('..') || isTestFile(rel) || !retenu(rel)) continue;
+      const sf = program.program.getSourceFile(file);
+      if (sf.isDeclarationFile) continue;
+      for (const id of fieldsWrittenIn(checker, sf, cles, fieldNames, juge)) if (restants.has(id)) rows.get(id)[colonne].push(norm(rel));
+    }
+  };
+  // Une écriture d'auteur ne crédite que si l'une de ses portées d'exécution est atteinte depuis `ENTREE_GODOT` : le
+  // crédit exige un APPELANT, jamais la seule existence d'une définition.
+  chercher('authors', isAuthorPath, () => {
+    const reachable = auteurReachableScopes(checker, program, root);
+    return (node) => owningScopes(node).some((s) => reachable.has(s));
+  });
+  chercher('pipeline', (rel) => !isAuthorPath(rel) && isPipelinePath(rel), () => () => true);
   return [...rows.values()];
 }
 

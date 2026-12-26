@@ -1,3 +1,4 @@
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { elanFixe } from '../engine/elan.testkit';
 import { findTrappingById } from '../data';
 import { describe, it, expect } from 'vitest';
@@ -41,7 +42,7 @@ function scene(w: number, tiles?: Record<string, string>): Scene {
 }
 
 const mkGet = (sc: Scene, combatants: Combatant[]): (() => JeuDuNoyau) =>
-  (() => ({ scene: sc, battle: { combatants }, facing: {}, net: initialNet(), ecrireAuJournal: () => {} })) as unknown as () => JeuDuNoyau;
+  (() => ({ scene: sc, battle: { combatants }, facing: {}, net: initialNet(), ecrireAuJournal: () => {}, catalogue: catalogueDuProcessus() })) as unknown as () => JeuDuNoyau;
 
 /** TOUT ce que la ligne du jet NOMME : les chips (modificateurs du jeteur) ET la composition de sa
  *  Difficulté (les circonstances de la table, `LDB 14 l.91-96`, que porte le palier — #1153). Un test
@@ -80,7 +81,7 @@ describe('resolveAttack — gate Ligne de Vue + Couvert (LDB 13 l.114 / 14)', ()
     const s = scene(7);
     const a = shooter();
     const b = target({ pos: { x: 6, y: 0 } });
-    const get = (() => ({ scene: s, battle: { combatants: [a, b], movementUsed: 99 }, net: initialNet(), ecrireAuJournal: () => {} })) as unknown as () => JeuDuNoyau;
+    const get = (() => ({ scene: s, battle: { combatants: [a, b], movementUsed: 99 }, net: initialNet(), ecrireAuJournal: () => {}, catalogue: catalogueDuProcessus() })) as unknown as () => JeuDuNoyau;
     const r = resolveAttack(get, a, b, firedWeapon(findTrappingById, get().scene, a, b, undefined, get().battle?.combatants));
     expect(ligneDe(nomme(r!.res.attackerDetail!), TIR_EN_BOUGEANT)?.value).toBe(-10);
   });
@@ -139,28 +140,30 @@ describe('resolveAttack — Allonge en mêlée (RAW-3, LDB 62 l.163/164)', () =>
 describe('strayShotVictim — tir dévié vers l’un des engagés de la cible (LDB 14 l.116)', () => {
   const PENALITE = ligneDeValeur('tir-dans-un-combat-au-corps-a-corps', 'tir-dans-la-melee')!;
   const ally = { id: 'ALLY', kind: 'heros', wounds: { current: 10, max: 10 }, conditions: [] } as unknown as Combatant;
-  const miss = (roll: number, t: number) => ({ hit: false, attackerRoll: roll, attackerDetail: { roll, target: t } }) as any;
+  const victimeDe = (res: unknown, engages: Combatant[], graine = 1) =>
+    strayShotVictim({ attacker: ally, target: ally, weapon: {} as never, res: res as never }, PENALITE, engages, undefined, makeRNG(graine))?.victim.id;
+  const miss = (roll: number, t: number) => ({ hit: false, attackerRoll: roll, attackerDetail: { roll, target: t } });
 
   it('le -20 a fait rater (jet ≤ cible+20) → l’engagé est la victime', () => {
-    expect(strayShotVictim(miss(40, 30), PENALITE, [ally], makeRNG(1))?.id).toBe('ALLY'); // 40 ≤ 30+20
+    expect(victimeDe(miss(40, 30), [ally])).toBe('ALLY'); // 40 ≤ 30+20
   });
   it('trois engagés : la victime est tirée au hasard, deux graines, deux victimes', () => {
     const allie = (id: string) => ({ id, kind: 'heros', wounds: { current: 10, max: 10 }, conditions: [] }) as unknown as Combatant;
     const trois = [allie('A1'), allie('A2'), allie('A3')];
-    const victimes = [1, 2, 3, 4, 5, 6].map((graine) => strayShotVictim(miss(40, 30), PENALITE, trois, makeRNG(graine))?.id);
+    const victimes = [1, 2, 3, 4, 5, 6].map((graine) => victimeDe(miss(40, 30), trois, graine));
     expect(victimes.every((id) => ['A1', 'A2', 'A3'].includes(id!))).toBe(true);
     expect(new Set(victimes).size).toBeGreaterThan(1);
   });
   it('97 contre une cible+20 au-delà de 99 : raté de toute façon (bande 96-00, LDB 12 l.25-28) → pas de redirection', () => {
-    expect(strayShotVictim(miss(97, 85), PENALITE, [ally], makeRNG(1))).toBeNull();
+    expect(victimeDe(miss(97, 85), [ally])).toBeUndefined();
   });
   it('jet > cible+20 (aurait raté de toute façon) → pas de redirection', () => {
-    expect(strayShotVictim(miss(60, 30), PENALITE, [ally], makeRNG(1))).toBeNull();
+    expect(victimeDe(miss(60, 30), [ally])).toBeUndefined();
   });
   it('le tir a touché → pas de redirection', () => {
-    expect(strayShotVictim({ hit: true } as any, PENALITE, [ally], makeRNG(1))).toBeNull();
+    expect(victimeDe({ hit: true }, [ally])).toBeUndefined();
   });
   it('aucun engagé de la cible → pas de redirection', () => {
-    expect(strayShotVictim(miss(40, 30), PENALITE, [], makeRNG(1))).toBeNull();
+    expect(victimeDe(miss(40, 30), [])).toBeUndefined();
   });
 });

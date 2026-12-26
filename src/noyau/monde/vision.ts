@@ -12,7 +12,7 @@
  * `CRB 021 l.432`) sont en mètres dans la DONNÉE, et `rayonEnCases` les convertit à l'échelle de la scène
  * (`Scene.metresPerTile`, défaut `LDB 15 l.12`).
  */
-import { Scene, type SceneDuVolume, type SceneEntity, hauteurDe, leFeuBrule, tileAt } from './scene';
+import { Scene, type SceneDuVolume, type SceneEntity, hauteurDe, layerTiles, leFeuBrule, tileAt } from './scene';
 import { echelleDe, sceneMetresPerTile } from '../../geometry/grid';
 import { estAbsent } from './terrain';
 import { caseDansGrille, regardSurLaGrille, type Occ } from './opacite';
@@ -32,11 +32,11 @@ import {
   espaceDeLaScene,
   memeNiveau,
 } from './espaceDeLaScene';
-import { casesContiennent, contourDeLaPart, partsOpaquesA, type PartDeZone, voilesDe } from './zones';
+import { casesContiennent, contourDeLaPart, partsOpaquesA, type PartDeZone, type PoseDeZone, voilesDe } from './zones';
 import { sceneIsDark } from './sceneRules';
 import { ancreDuDecor, footprintChebyshev, footprintN } from './footprint';
 import { piedDuDecor } from './poseDuDecor';
-import { Pt } from './path';
+import { tileKey, type Pt } from './path';
 import { chebyshev, distanceEntre } from '../../engine/grid';
 import { eventail, resteSansConvexes, type Sommet } from '../../geometry/contour';
 import { isHeld } from '../../engine/weaponLoad';
@@ -119,8 +119,8 @@ export interface LightField {
 const rayonsJuges = memoByRefDeps<Scene, Map<string, Uint8Array>>();
 
 /** Ce que l'œil posé en `de` ne voit pas : la case `vers` dont la scène cache toutes les hauteurs (`regardSurLaGrille`), ou la
- *  fumée. */
-function regardDepuis(scene: Scene, cat: Catalogue, occ: Occ, smoke: (d: number) => Set<string>, de: Required<Pt>): (vers: Required<Pt>) => boolean {
+ *  fumée, pour un corps à `altitude`. */
+function regardDepuis(scene: Scene, cat: Catalogue, occ: Occ, smoke: (d: number) => Set<string>, de: Required<Pt> & PoseDeZone['centre'], altitude: number): (vers: Required<Pt>) => boolean {
   const oeil = hauteurDe(scene, de) + oeilDeLaCase(scene, de, cat);
   const parOeil = rayonsJuges(scene, [cat, occ], () => new Map());
   const cle = `${de.x},${de.y},${de.z}`;
@@ -130,13 +130,13 @@ function regardDepuis(scene: Scene, cat: Catalogue, occ: Occ, smoke: (d: number)
   return (vers) => {
     const i = (vers.z * occ.h + vers.y) * occ.w + vers.x;
     const juge = cache[i] || (cache[i] = regardSurLaGrille(scene, cat, occ, de, vers, oeil, hauteursVisees(scene, vers, cat)).cache ? 1 : 2);
-    return juge === 1 || fumeeSurLeRayon(occ, smoke(chebyshev(de, vers)), de, vers);
+    return juge === 1 || fumeeSurLeRayon(occ, smoke(chebyshev(de, vers)), de, { ...vers, altitude });
   };
 }
 
-/** Les cases de `fumees`, clé `x,y`, qui arrêtent un regard long de `d` cases (`partsOpaquesA`). */
+/** Les cases de `fumees`, clé `tileKey` à l'altitude, qui arrêtent un regard long de `d` cases (`partsOpaquesA`). */
 function casesDeFumee(scene: Scene, fumees: readonly PartDeZone[]): (d: number) => Set<string> {
-  const cles = (metres: number): Set<string> => new Set(partsOpaquesA(fumees, metres).map((s) => `${s.x},${s.y}`));
+  const cles = (metres: number): Set<string> => new Set(partsOpaquesA(fumees, metres).map((s) => tileKey(s.x, s.y, s.altitude)));
   if (fumees.every((p) => p.vueMaxM === undefined)) { const toutes = cles(0); return () => toutes; }
   const parDistance = new Map<number, Set<string>>();
   return (d) => {
@@ -148,16 +148,19 @@ function casesDeFumee(scene: Scene, fumees: readonly PartDeZone[]): (d: number) 
 
 const ECHANTILLONS_PAR_CASE = 4;
 
-function fumeeSurLeRayon(occ: Occ, smoke: Set<string>, from: Pt, to: Pt): boolean {
+/** Une fumée de `smoke` (clés `tileKey`, l'altitude au rang de l'étage) arrête-t-elle le rayon : elle couvre le bout qui est à son altitude, ou passe entre deux bouts à la sienne.
+ *  LDB 85 l.437 */
+function fumeeSurLeRayon(occ: Occ, smoke: Set<string>, from: PoseDeZone['centre'], to: PoseDeZone['centre']): boolean {
   if (!smoke.size) return false;
-  if (smoke.has(`${from.x},${from.y}`) || smoke.has(`${to.x},${to.y}`)) return true;
+  if (smoke.has(tileKey(from.x, from.y, from.altitude)) || smoke.has(tileKey(to.x, to.y, to.altitude))) return true;
+  if ((from.altitude ?? 0) !== (to.altitude ?? 0)) return false;
   const dx = to.x - from.x, dy = to.y - from.y;
   const n = Math.ceil(Math.hypot(dx, dy) * ECHANTILLONS_PAR_CASE);
   for (let i = 1; i < n; i++) {
     const t = i / n;
     const x = Math.round(from.x + dx * t), y = Math.round(from.y + dy * t);
     if ((x === from.x && y === from.y) || (x === to.x && y === to.y)) continue;
-    if (caseDansGrille(occ, x, y) && smoke.has(`${x},${y}`)) return true;
+    if (caseDansGrille(occ, x, y) && smoke.has(tileKey(x, y, from.altitude))) return true;
   }
   return false;
 }
@@ -402,14 +405,14 @@ export function sousLesTenebres(scene: Scene, light: LightField, tenebres: reado
 }
 
 /** Ce que voient les `viewers` d'une scène sans cases : un point qu'ils regardent, éclairé pour l'un d'eux. */
-function vueAuPoint(scene: Scene, viewers: readonly Viewer[], light: LightField, cat: Catalogue): Set<string> {
+function vueAuPoint(scene: Scene, viewers: readonly Viewer[], light: LightField, cat: Catalogue, altitude: number): Set<string> {
   const echelle = echelleDe(scene), seuilDeVue = regle('eclairage-seuil-de-vue', cat);
   return new PointsJuges((p, cle) => viewers.some((v) => {
     const ici: PointVu = { ...v.pos, z: v.z }, d = distanceEntre(echelle, v.pos, p);
     if (!d && (v.z ?? 0) === p.z) return true;
     const aPortee = d <= Math.max(v.radiusTiles, v.darkTiles);
     const eclaire = () => (aPortee && ((d <= v.radiusTiles && light.at(p.x, p.y, p.z) >= seuilDeVue) || eclairageDeLaCase(p, light, v, cat, scene) === 'plein')) || !!light.sourceLit?.has(cle);
-    return losClear(scene, ici, p, v.voile, cat) && eclaire();
+    return losClear(scene, ici, { ...p, altitude }, v.voile, cat) && eclaire();
   }));
 }
 
@@ -472,18 +475,18 @@ export function* solEnVue(
  * Champ de lumière de la scène : plancher `ambient` (0..1) partout, rehaussé par chaque source
  * (dégradé `falloff`, combinaison par max) — une source n'éclaire une case que si sa flamme (`hauteurDeLaFlamme`) en voit une
  * hauteur (`regardSurLaGrille`). Le dégradé est le rendu ; la règle est le rayon entier
- * de la donnée (`sourceLit`), majoré de `extensionTiles` pour un spectateur à Vision nocturne. Au déplacement libre,
+ * de la donnée (`sourceLit`), lu des seules `fumees` au sol, majoré de `extensionTiles` pour un spectateur à Vision nocturne. Au déplacement libre,
  * `lumiereAuPoint`. PUR. `LDB 74 l.58` ; `LDB 11 l.176`
  */
 export function computeLightField(
   scene: Scene, ambient: number, sources: readonly LightSource[], fumees: readonly PartDeZone[] = [],
   occ?: Occ, cat: Catalogue = catalogueDuProcessus(), extensionTiles = 0,
 ): LightField {
-  const smoke = partsOpaquesA(fumees, 0);
+  const smoke = partsOpaquesA(fumees, 0).filter((s) => !s.altitude);
   if (scene.deplacement === 'libre') return lumiereAuPoint(scene, ambient, sources, smoke, cat, extensionTiles);
   const opacite = occ ?? buildOpaque(scene, cat);
   const { w, h } = scene.dimensions;
-  const smokeSet = new Set(smoke.map((s) => `${s.x},${s.y}`));
+  const smokeSet = new Set(smoke.map((s) => tileKey(s.x, s.y, s.altitude)));
   const grid = new Map<string, number>(); // "x,y,z" → contribution des sources (> ambient seulement)
   const sourceLit = new Set<string>();
   for (const s of sources) {
@@ -508,7 +511,7 @@ export function computeLightField(
 }
 
 /**
- * Ensemble des cases (`"x,y,z"`) visibles par AU MOINS UN viewer. Une case est visible si la Ligne
+ * Ensemble des cases (`"x,y,z"`) où AU MOINS UN viewer voit un corps à `altitude`, le sol d'office. Une case est visible si la Ligne
  * de Vue est dégagée ET (en pleine lumière pour le viewer, `eclairageDeLaCase`, OU dans son rayon de vue ET
  * éclairée au seuil de vue), à tout étage, au-dessus comme au-dessous du viewer : un plancher ne cache que ce que
  * `regardSurLaGrille` lui fait couvrir. Une masse opaque se voit à son pied (`piedDeMasse`). Une case d'AIR (`estAbsent`) n'a pas
@@ -517,20 +520,21 @@ export function computeLightField(
  */
 export function computeVisible(
   scene: Scene, viewers: Viewer[], light: LightField,
-  occ?: Occ, cat: Catalogue = catalogueDuProcessus(),
+  occ?: Occ, cat: Catalogue = catalogueDuProcessus(), altitude = 0,
 ): Set<string> {
-  if (scene.deplacement === 'libre') return vueAuPoint(scene, viewers, light, cat);
+  if (scene.deplacement === 'libre') return vueAuPoint(scene, viewers, light, cat, altitude);
   const opacite = occ ?? buildOpaque(scene, cat);
   const { w, h } = scene.dimensions;
   const plafonds = new Map(viewers.map((v) => [v, porteeDuVoile(v.voile ?? SANS_VOILE, echelleDe(scene))]));
   const cotes = new Map(viewers.map((v) => [v, footprintN(v.pos, cat)]));
   const maxZ = scene.layers.reduce((m, l) => Math.max(m, l.z), 0);
   const vis = new Set<string>();
+  const couches = Array.from({ length: Math.max(maxZ, ...viewers.map((v) => v.z ?? 0)) + 1 }, (_, zr) => ({ sols: layerTiles(scene, zr), vues: new Uint8Array(w * h) }));
   const seuilDeVue = regle('eclairage-seuil-de-vue', cat);
   /** Les cases vues au pied d'une masse (`piedDeMasse`), chacune avec le premier spectateur (son rang dans `viewers`) dont le
    *  regard l'a prouvée. */
   const pieds: (PiedDeMasse & { rang: number })[] = [];
-  const cachees = viewers.map((v) => regardDepuis(scene, cat, opacite, casesDeFumee(scene, (v.voile ?? SANS_VOILE).fumee), { ...v.pos, z: v.z ?? 0 }));
+  const cachees = viewers.map((v) => regardDepuis(scene, cat, opacite, casesDeFumee(scene, (v.voile ?? SANS_VOILE).fumee), { ...v.pos, z: v.z ?? 0 }, altitude));
   for (const [rang, v] of viewers.entries()) {
     const z = v.z ?? 0;
     const R = Math.min(plafonds.get(v)!, Math.max(v.radiusTiles, v.darkTiles));
@@ -542,12 +546,13 @@ export function computeVisible(
         const d = footprintChebyshev(v.pos, cotes.get(v)!, { x, y }, 1);
         if (d > R) continue;
         for (let zr = Math.max(z, maxZ); zr >= 0; zr--) {
-          const k = `${x},${y},${zr}`;
-          if (vis.has(k) || estAbsent(tileAt(scene, x, y, zr, cat), cat)) continue;
+          const { sols, vues } = couches[zr];
+          if (vues[y * w + x] || estAbsent(sols[y * w + x], cat)) continue;
           const lit = d <= v.radiusTiles && light.at(x, y, zr) >= seuilDeVue;
           if (d > 0 && !lit && eclairageDeLaCase({ x, y, z: zr }, light, v, cat) !== 'plein') continue;
           if ((d > 0 || zr !== z) && cachees[rang]({ x, y, z: zr })) continue;
-          vis.add(k);
+          vues[y * w + x] = 1;
+          vis.add(`${x},${y},${zr}`);
           const pied = piedDeMasse(scene, opacite, x, y, zr);
           if (pied) pieds.push({ ...pied, rang });
         }

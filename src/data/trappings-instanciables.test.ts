@@ -81,7 +81,7 @@ describe('producteurs d’ids d’objet — aucun id hors de la vue', () => {
   });
 });
 
-describe('régime vivant — le marqueur posé au seam déplace l’entrée partout', () => {
+describe('racine vivante — le marqueur posé au seam déplace l’entrée partout', () => {
   const service = trappings.find((t) => t.service)!;
   const objet = trappings.find((t) => t.id === 'dague')!;
 
@@ -133,7 +133,7 @@ describe('Effet `giveTrapping` — la feuille sous portée juge un id PRÉSENT',
   });
 });
 
-describe('arme au choix — aucune arme magique (ZI 13 l.862 ; VDM 12 l.3)', () => {
+describe('arme au choix — aucune arme magique (ZI 13 l.863 ; VDM 12 l.3)', () => {
   const qualitesMagiques = (id: string): string[] =>
     (findTrappingById(id)?.qualities ?? []).filter((r) => findQualityById(r.id)?.capabilities?.objetMagique).map((r) => r.id);
   const jokers = careers
@@ -182,7 +182,7 @@ describe('attaque magique sans objet magique : qualité `capabilities.magic` (LR
   const immateriel = () => combattant('d', { traits: [{ id: IMMATERIEL }] });
 
   it('un immatériel frappé par une arme à qualité d’attaque magique subit ses Dégâts', () => {
-    const res = resolveRanged(findTrappingById, combattant('a'), immateriel(), arme(ARME_DE_JET), des, undefined, undefined, undefined, undefined, 2, undefined, undefined, undefined, false);
+    const res = resolveRanged(findTrappingById, combattant('a'), immateriel(), arme(ARME_DE_JET), des, undefined, undefined, undefined, undefined, 2, undefined, undefined, undefined, { deFace: false });
     expect(res.hit).toBe(true);
     expect(res.sansPrise).toBeUndefined();
     expect(res.woundsLost).toBeGreaterThan(0);

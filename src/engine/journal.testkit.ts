@@ -95,6 +95,7 @@ export function texteOuNomDe(e: EntreeDuJournal): string {
     case 'jetCache': return e.nom;
     case 'recolteVide': return e.preneur;
     case 'repasDuTalent': return [e.porteur, ...e.siens].join(' ');
+    case 'alliePerdu': return `${e.nom} ${e.allie}`;
     case 'sansObjet': case 'differe': return e.nom;
     case 'refus': return e.raison.motif === 'pose' ? e.raison.navire : 'qui' in e.raison ? [e.raison.qui ?? ''].flat().join(', ') : '';
     case 'consequencePerdue': return sourceEnClair(e.source);
@@ -116,7 +117,7 @@ export function texteOuNomDe(e: EntreeDuJournal): string {
         case 'batailleDeMasse': return `${j.allie.nom} ${j.ennemi.nom}`;
         case 'corruption': return j.porteur.nom;
         case 'combat': return j.moment === 'bilan' ? [...j.adversaires, ...j.morts, ...j.horsDeCombat].map((d) => d.nom).join(' ') : '';
-        case 'interlude': case 'repos': case 'poursuite': case 'sequence': case 'sceneDeBataille': return '';
+        case 'interlude': case 'repos': case 'poursuite': case 'sequence': case 'sceneDeBataille': case 'prisme': return '';
         default: { const jamais: never = j; return jamais; }
       }
     }
@@ -139,7 +140,7 @@ export function texteOuNomDe(e: EntreeDuJournal): string {
         default: { const jamais: never = c; return jamais; }
       }
     }
-    case 'piste': return e.piste.genre === 'indice' ? e.piste.indice.nom : e.piste.genre === 'objectif' ? e.piste.objectif.nom : e.piste.genre === 'succession' ? e.piste.heros.nom : e.piste.lieu.nom;
+    case 'piste': return e.piste.genre === 'oui-dire' ? ('site' in e.piste.sujet ? e.piste.sujet.site.nom : 'garnison' in e.piste.sujet ? e.piste.sujet.garnison.nom : e.piste.sujet.objet.nom) : e.piste.genre === 'rumeur-dementie' ? e.piste.site.nom : e.piste.genre === 'indice' ? e.piste.indice.nom : e.piste.genre === 'objectif' ? e.piste.objectif.nom : e.piste.genre === 'succession' ? e.piste.heros.nom : e.piste.lieu.nom;
   }
 }
 

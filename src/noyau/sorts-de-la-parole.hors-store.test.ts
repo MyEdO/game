@@ -3,6 +3,7 @@
  * CRB 071 ; CRB 072 ; #6255
  */
 import { describe, expect, it } from 'vitest';
+import { PASSE } from './laissezPasser.testkit';
 import type { Banc } from './banc.testkit';
 import { lesDesA } from './battleRng.testkit';
 import { cat, jet, jouer, lancer, loin, lu, mage, ouvrir, pion, tourDe, type Des, type Lancer } from './sortsJoues.testkit';
@@ -54,7 +55,7 @@ const fiche = (b: Banc, id: string) => ficheDuPnjDeScene(b.getState(), id, null)
 /** Le mage lance `id` sur le PNJ `sur` de la scène, hébergé comme le fait le lancer hors combat. */
 const lancerSurLePnj = (b: Banc, id: string, sur: string, { dr = 0, option = 0, ...des }: Lancer = {}) => {
   const qui = lu(b, 'mage'), spell = effectiveSpellOf({ spellId: id }, qui, cat(b))!, visee = pnjsAReveler(b.getState(), spell).find((c) => c.id === sur)!;
-  applyCast(b.getState, b.setState, qui, [hebergerLePnjGarde(b.getState, b.setState, b.getState().scene!.id, visee)], spell, jet(dr), false, undefined, { drDOption: option });
+  applyCast(b.getState, b.setState, PASSE, qui, [hebergerLePnjGarde(b.getState, b.setState, b.getState().scene!.id, visee)], spell, jet(dr), false, undefined, { drDOption: option });
   jouer(b, des);
 };
 /** Pose le groupe au lieu d'une région de `milieu`. */
@@ -222,7 +223,7 @@ describe('faire du bruit', () => {
   it.each([['commandement', false], ['calme', true]] as const)('Vous ne m’avez pas vu : un Test de %s tenté, le Miracle tient : %s (LDB 42 l.215)', (skill, tient) => {
     const b = ouvrir('4e', [mage(), pion('a', 'heros', 6), loin()]);
     lancer(b, 'vous-ne-m-avez-pas-vu-n-est-ce-pas', { sur: ['a'] });
-    jouerLIssueDuTest(b.getState, 'a', { reussi: false, sl: 0, jet: { porteur: 'a', teste: { skill: { id: skill } } } as never, set: b.setState });
+    jouerLIssueDuTest(b.getState, 'a', { reussi: false, sl: 0, de: null, jet: { porteur: 'a', teste: { skill: { id: skill } } } as never, set: b.setState });
     draineCascade(b.getState, 20);
     expect(lu(b, 'a').activeEffects!.some((e) => e.sourceSpellId === 'vous-ne-m-avez-pas-vu-n-est-ce-pas')).toBe(tient);
   });

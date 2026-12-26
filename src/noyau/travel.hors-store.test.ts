@@ -542,7 +542,7 @@ describe('rations des nuits en route — les haltes consomment (LDB 66 l.20)', (
     return 10 - rationCount(banc.getState().party[0]);
   };
 
-  it('le départ dit les jours de vivres du héros le moins pourvu quand ils ne couvrent pas la route (MyEdO/game#7288)', () => {
+  it('le départ dit les jours de vivres du groupe, partagés, quand ils ne couvrent pas la route (MyEdO/game#7288)', () => {
     /** Les jours de route et de vivres du trajet `r1` à pied, pour les héros `party`. */
     const vus = (party: Combatant[], route: Partial<MapRouteTrace> = {}) => {
       setup(map({ km: 90, ...route }), party);
@@ -551,7 +551,7 @@ describe('rations des nuits en route — les haltes consomment (LDB 66 l.20)', (
       return { jours, vivres };
     };
     const sac = (n: number) => dixRations().slice(0, n);
-    expect(vus([hero({ items: sac(1) }), hero({ id: 'h2', items: sac(6) })]), 'une ration pour quatre jours').toEqual({ jours: 4, vivres: 1 });
+    expect(vus([hero({ items: sac(1) }), hero({ id: 'h2', items: sac(6) })]), 'sept rations pour deux, quatre jours').toEqual({ jours: 4, vivres: 3 });
     expect(vus([hero({ items: sac(4) })]), 'quatre rations suffisent').toEqual({ jours: 4, vivres: null });
     expect(vus([hero({ items: sac(6), traits: [{ id: 'ogre' }] })]), 'ADE II 02 l.751').toEqual({ jours: 4, vivres: 3 });
     expect(vus([hero({ items: sac(2), talents: [{ talentId: 'brouet', times: 1 }] })]), 'LDB 10 l.139').toEqual({ jours: 4, vivres: null });
@@ -788,7 +788,7 @@ describe('Montures & attelages (EDOC 7, règle optionnelle voyage-allures)', () 
   const mountPossession = (
     uid: string, ownerId: string, creatureId = 'cheval-de-monte',
     injury?: 'sangle-cassee' | 'perte-d-un-fer' | 'boiteux' | 'patte-brisee',
-  ): Possession => ({ uid, ownerId, nature: 'bete', ref: { id: creatureId }, location: { kind: 'avec-son-proprietaire' }, items: [], mountInjury: injury });
+  ): Possession => ({ uid, ownerId, nature: 'bete', ref: { id: creatureId }, location: { kind: 'avec-son-proprietaire' }, items: [], mountInjuries: injury && [injury] });
   /** Chien de trait (EDOC 07, BE 2) dressé à la monte : Dressé (Monture) appris (AA 09 l.23 ; #4816). */
   const chienDeTraitDresse = (uid: string, ownerId: string): Possession =>
     ({ ...mountPossession(uid, ownerId, 'chien-de-trait'), learnedTraits: ['dresse-monture'] }) as Possession;
@@ -907,10 +907,10 @@ describe('Montures & attelages (EDOC 7, règle optionnelle voyage-allures)', () 
     expect(positionDuGroupe(st)?.lieu).toBe('pb'); // le voyage est bien ARRIVÉ (sinon l'assertion suivante serait vide)
     const injuryOf = (uid: string) => {
       const p = st.possessions.find((x) => x.uid === uid)!;
-      return p.nature === 'bete' ? p.mountInjury : undefined;
+      return p.nature === 'bete' ? p.mountInjuries : undefined;
     };
-    expect(injuryOf('m2')).toBeUndefined(); // TÉMOIN : les soins d'arrivée ont bien tourné
-    expect(injuryOf('m1')).toBe('patte-brisee'); // …et n'ont rien pu pour celle-ci (`notHealedByCare`)
+    expect(injuryOf('m2')).toEqual([]); // TÉMOIN : les soins d'arrivée ont bien tourné
+    expect(injuryOf('m1')).toEqual(['patte-brisee']); // …et n'ont rien pu pour celle-ci (`notHealedByCare`)
   });
 
   it('une bête laissée au lieu ne bride plus la marche (EDOC 07 l.157) et n’est pas soignée à l’arrivée du groupe (MyEdO/game#5474)', () => {
@@ -932,10 +932,10 @@ describe('Montures & attelages (EDOC 7, règle optionnelle voyage-allures)', () 
     expect(positionDuGroupe(st)?.lieu).toBe('pb');
     const injuryOf = (uid: string) => {
       const p = st.possessions.find((x) => x.uid === uid)!;
-      return p.nature === 'bete' ? p.mountInjury : undefined;
+      return p.nature === 'bete' ? p.mountInjuries : undefined;
     };
-    expect(injuryOf('m1')).toBeUndefined();
-    expect(injuryOf('m2')).toBe('boiteux');
+    expect(injuryOf('m1')).toEqual([]);
+    expect(injuryOf('m2')).toEqual(['boiteux']);
   });
 
   it('attelage forcé (diligence, l.229) : Tests de Conduite d’attelage par km ; Échec Stupéfiant → Problème de véhicule', () => {

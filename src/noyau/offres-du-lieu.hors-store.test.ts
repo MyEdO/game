@@ -80,6 +80,15 @@ describe('les offres d’un établissement du lieu, prises par leur verbe', () =
     expect([dernier(banc), fenetreDuJeu(banc.getState())?.cle]).toEqual([refus, 'ecranDuLieu']);
   });
 
+  it('une surface rangée après l’écran du lieu tient la main : l’offre est refusée au geste et au verbe (#6380)', () => {
+    const banc = monter(bourg());
+    banc.setState({ screen: 'compendium' });
+    expect(fenetreDuJeu(banc.getState())?.cle).toBe('ecranDuLieu');
+    expect(geste(banc, 'auberge', 'dormir')?.refus).toEqual({ motif: 'mainTenue' });
+    banc.getState().prendreLOffre('auberge', 'dormir');
+    expect([dernier(banc), banc.getState().pendingRest]).toEqual([{ motif: 'mainTenue' }, null]);
+  });
+
   it('le port, sans navire à quai : son geste est fermé avant le clic par la raison du quai, que le verbe dit', () => {
     const banc = monter(bourg());
     const refus = refusAQuai(banc.getState());

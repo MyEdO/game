@@ -19,6 +19,7 @@ import type { AttackResult } from '../engine/combat';
 import type { CastResult } from '../engine/magic';
 import type { Combatant, Weapon } from '../engine/types';
 import { drFixe } from '../engine/tests.testkit';
+import { PASSE } from './laissezPasser.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -68,14 +69,14 @@ function combat(lance = true, paDeLaRiposte = true): { H: Combatant; E: Combatan
   E.characteristics = { ...E.characteristics, endurance: 10 };
   H.characteristics = { ...H.characteristics, 'force-mentale': 60 };
   banc.setState({ battle: { ...b } });
-  if (lance) applyCast(banc.getState, banc.setState, enCombat(H), [enCombat(H)], entreeDe('spells', sort.id, banc.getState().catalogue)!, REUSSITE, false);
+  if (lance) applyCast(banc.getState, banc.setState, PASSE, enCombat(H), [enCombat(H)], entreeDe('spells', sort.id, banc.getState().catalogue)!, REUSSITE, false);
   return { H, E, bfm: bonus(effectiveChar(enCombat(H), 'force-mentale')), be: bonus(effectiveChar(enCombat(E), 'endurance')) };
 }
 
 /** Les PB que perd l'attaquant `E` quand son attaque de `w` sur `H` est résolue (`res`, un raté par défaut). */
 function perteDeLAttaquant(E: Combatant, H: Combatant, w: Weapon, res: AttackResult = RATE): number {
   const avant = enCombat(E).wounds.current;
-  applyAttackResult(banc.getState, banc.setState, enCombat(E), enCombat(H), w, res);
+  applyAttackResult(banc.getState, banc.setState, enCombat(E), enCombat(H), w, res, { suite: { passe: PASSE } });
   return avant - enCombat(E).wounds.current;
 }
 

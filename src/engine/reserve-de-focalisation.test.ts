@@ -11,7 +11,6 @@ import {
   critiqueEtMaladresseDeFocalisation, tableDeMaladresseDeFocalisation, reserveDUnAutreVent, reserveAEvacuer,
   focalisationRompueParLeTour,
 } from './magic';
-import { overcastBudget, overcastSourceOf } from './overcast';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { catalogueDesVents, DOMAINE_A, DOMAINE_B, SORT_A, SORT_A_BIS, SORT_B, SORT_COMMUN } from './ventsDeTest.testkit';
@@ -100,7 +99,7 @@ describe('option VDM — réserve du Vent (VDM 02 l.131-133)', () => {
     const res = evaluateCasting(wiz({ spell: PETIT.id, dr: 3 }), GRAND, jet(7), undefined, {}, undefined, VDM);
     expect(res.niRequired).toBe(5);
     expect(res.sl).toBe(7);
-    expect(castOvercastBudget(GRAND, res, undefined, wiz(), VDM)).toBe(overcastBudget(overcastSourceOf(GRAND), 7 - 5, VDM));
+    expect(castOvercastBudget(GRAND, res, undefined, wiz(), VDM)).toBe(7 - 5);
   });
 
   it('Surincantation : la réserve au-delà du NI est perdue, jamais versée au budget (l.133, l.137)', () => {
@@ -190,8 +189,9 @@ describe('une réserve, un Vent, rompue par une autre Action (VDM 02 l.131, l.13
     expect(reserveAEvacuer(c, cat)).toBe(true);
     expect(focalisationRompueParLeTour(c, true, undefined, cat)).toBe(true);
     expect(focalisationRompueParLeTour(c, true, 'focalisation', cat)).toBe(false);
+    expect([true, false].map((depensee) => focalisationRompueParLeTour(c, depensee, 'rompue', cat)), 'une Action close l’a rompue').toEqual([true, true]);
     expect(focalisationRompueParLeTour(c, false, undefined, cat)).toBe(false);
-    expect(focalisationRompueParLeTour(lanceur(0), true, undefined, cat)).toBe(false);
+    expect(focalisationRompueParLeTour(lanceur(0), true, 'rompue', cat)).toBe(false);
     expect(focalisationRompueParLeTour(wiz(), true, undefined, cat)).toBe(false);
   });
 });

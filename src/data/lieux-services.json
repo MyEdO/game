@@ -156,7 +156,8 @@
           }
         }
       }
-    ]
+    ],
+    "consacre": true
   },
   {
     "id": "forgeron",
@@ -215,8 +216,320 @@
         "temps": {
           "minutes": 0
         }
+      },
+      {
+        "id": "rassembler-la-foule",
+        "label": "Rassembler la foule",
+        "flow": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "charme"
+            },
+            "difficulty": "accessible",
+            "contexte": "foule"
+          },
+          "reussite": {
+            "kind": "sequence",
+            "etapes": [
+              {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "heros",
+                  "ops": [
+                    {
+                      "op": "leverLEffetDurable",
+                      "effet": "foule-acquise",
+                      "aDesigner": true
+                    }
+                  ]
+                }
+              },
+              {
+                "kind": "effet",
+                "effet": {
+                  "type": "setFlag",
+                  "flag": "foule-accostee",
+                  "aDesigner": true
+                }
+              },
+              {
+                "kind": "si",
+                "condition": {
+                  "kind": "slThreshold",
+                  "op": ">=",
+                  "value": "impressionnant"
+                },
+                "alors": {
+                  "kind": "sequence",
+                  "etapes": [
+                    {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "setFlag",
+                        "flag": "foule-emeute",
+                        "aDesigner": true
+                      }
+                    },
+                    {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "journal",
+                        "desc": "La foule en colère échappe à tout contrôle : on parle de lynchage, et des torches s’allument devant la cible.",
+                        "adapteDe": {
+                          "book": "livre-de-base",
+                          "page": 201
+                        }
+                      }
+                    }
+                  ]
+                },
+                "sinon": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "journal",
+                    "desc": "Des citadins en colère accostent la cible : ils l’insultent, réclament justice et lui lancent des légumes.",
+                    "adapteDe": {
+                      "book": "livre-de-base",
+                      "page": 201
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          "echec": {
+            "kind": "sequence",
+            "etapes": [
+              {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "heros",
+                  "ops": [
+                    {
+                      "op": "leverLEffetDurable",
+                      "effet": "foule-acquise",
+                      "aDesigner": true
+                    }
+                  ]
+                }
+              },
+              {
+                "kind": "si",
+                "condition": {
+                  "kind": "slThreshold",
+                  "op": "<=",
+                  "value": "impressionnant"
+                },
+                "alors": {
+                  "kind": "sequence",
+                  "etapes": [
+                    {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "setFlag",
+                        "flag": "foule-eventee",
+                        "aDesigner": true
+                      }
+                    },
+                    {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "journal",
+                        "desc": "Personne ne se révolte, et la cible ou ses sympathisants apprennent qui agite les gens du coin.",
+                        "adapteDe": {
+                          "book": "livre-de-base",
+                          "page": 201
+                        }
+                      }
+                    }
+                  ]
+                },
+                "sinon": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "journal",
+                    "desc": "Les gens n’ont pas l’envie de se révolter.",
+                    "adapteDe": {
+                      "book": "livre-de-base",
+                      "page": 201
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "temps": {
+          "minutes": 60
+        },
+        "parCible": {
+          "effet": "foule-acquise"
+        }
+      },
+      {
+        "id": "detourner-la-foule",
+        "label": "Détourner la foule",
+        "flow": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "charme"
+            },
+            "difficulty": "complexe",
+            "contexte": "foule"
+          },
+          "reussite": {
+            "kind": "sequence",
+            "etapes": [
+              {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "heros",
+                  "ops": [
+                    {
+                      "op": "leverLEffetDurable",
+                      "effet": "oreille-d-une-foule"
+                    }
+                  ]
+                }
+              },
+              {
+                "kind": "effet",
+                "effet": {
+                  "type": "setFlag",
+                  "flag": "foule-accostee",
+                  "aDesigner": true
+                }
+              },
+              {
+                "kind": "si",
+                "condition": {
+                  "kind": "slThreshold",
+                  "op": ">=",
+                  "value": "impressionnant"
+                },
+                "alors": {
+                  "kind": "sequence",
+                  "etapes": [
+                    {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "setFlag",
+                        "flag": "foule-emeute",
+                        "aDesigner": true
+                      }
+                    },
+                    {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "journal",
+                        "desc": "La foule en colère échappe à tout contrôle : on parle de lynchage, et des torches s’allument devant la cible.",
+                        "adapteDe": {
+                          "book": "livre-de-base",
+                          "page": 201
+                        }
+                      }
+                    }
+                  ]
+                },
+                "sinon": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "journal",
+                    "desc": "Des citadins en colère accostent la cible : ils l’insultent, réclament justice et lui lancent des légumes.",
+                    "adapteDe": {
+                      "book": "livre-de-base",
+                      "page": 201
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          "echec": {
+            "kind": "sequence",
+            "etapes": [
+              {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "heros",
+                  "ops": [
+                    {
+                      "op": "leverLEffetDurable",
+                      "effet": "oreille-d-une-foule"
+                    }
+                  ]
+                }
+              },
+              {
+                "kind": "si",
+                "condition": {
+                  "kind": "slThreshold",
+                  "op": "<=",
+                  "value": "impressionnant"
+                },
+                "alors": {
+                  "kind": "sequence",
+                  "etapes": [
+                    {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "setFlag",
+                        "flag": "foule-eventee",
+                        "aDesigner": true
+                      }
+                    },
+                    {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "journal",
+                        "desc": "Personne ne se révolte, et la cible ou ses sympathisants apprennent qui agite les gens du coin.",
+                        "adapteDe": {
+                          "book": "livre-de-base",
+                          "page": 201
+                        }
+                      }
+                    }
+                  ]
+                },
+                "sinon": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "journal",
+                    "desc": "Les gens n’ont pas l’envie de se révolter.",
+                    "adapteDe": {
+                      "book": "livre-de-base",
+                      "page": 201
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "temps": {
+          "minutes": 60
+        },
+        "parCible": {
+          "effet": "oreille-d-une-foule",
+          "autres": [
+            "personne",
+            "faction"
+          ]
+        }
       }
-    ]
+    ],
+    "maison": "Difficulté pour rassembler la foule (LDB 23 l.244 ; CRB 048 l.133) : le livre la laisse au MJ « en fonction de la constitution de la foule ». Valeur maison : des habitués échauffés par la boisson, Accessible (+20) ; deux Niveaux de plus contre une autre cible (LDB 23 l.248). Rassembler la foule prend une heure.",
+    "source": {
+      "book": "livre-de-base",
+      "page": 201,
+      "note": "LDB 23 l.244-248"
+    }
   },
   {
     "id": "guilde",
@@ -593,7 +906,321 @@
     "id": "place",
     "type": "lieux-services",
     "label": "Place",
-    "icon": "scenario/puits"
+    "icon": "scenario/puits",
+    "offres": [
+      {
+        "id": "rassembler-la-foule",
+        "label": "Rassembler la foule",
+        "flow": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "charme"
+            },
+            "difficulty": "intermediaire",
+            "contexte": "foule"
+          },
+          "reussite": {
+            "kind": "sequence",
+            "etapes": [
+              {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "heros",
+                  "ops": [
+                    {
+                      "op": "leverLEffetDurable",
+                      "effet": "foule-acquise",
+                      "aDesigner": true
+                    }
+                  ]
+                }
+              },
+              {
+                "kind": "effet",
+                "effet": {
+                  "type": "setFlag",
+                  "flag": "foule-accostee",
+                  "aDesigner": true
+                }
+              },
+              {
+                "kind": "si",
+                "condition": {
+                  "kind": "slThreshold",
+                  "op": ">=",
+                  "value": "impressionnant"
+                },
+                "alors": {
+                  "kind": "sequence",
+                  "etapes": [
+                    {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "setFlag",
+                        "flag": "foule-emeute",
+                        "aDesigner": true
+                      }
+                    },
+                    {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "journal",
+                        "desc": "La foule en colère échappe à tout contrôle : on parle de lynchage, et des torches s’allument devant la cible.",
+                        "adapteDe": {
+                          "book": "livre-de-base",
+                          "page": 201
+                        }
+                      }
+                    }
+                  ]
+                },
+                "sinon": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "journal",
+                    "desc": "Des citadins en colère accostent la cible : ils l’insultent, réclament justice et lui lancent des légumes.",
+                    "adapteDe": {
+                      "book": "livre-de-base",
+                      "page": 201
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          "echec": {
+            "kind": "sequence",
+            "etapes": [
+              {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "heros",
+                  "ops": [
+                    {
+                      "op": "leverLEffetDurable",
+                      "effet": "foule-acquise",
+                      "aDesigner": true
+                    }
+                  ]
+                }
+              },
+              {
+                "kind": "si",
+                "condition": {
+                  "kind": "slThreshold",
+                  "op": "<=",
+                  "value": "impressionnant"
+                },
+                "alors": {
+                  "kind": "sequence",
+                  "etapes": [
+                    {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "setFlag",
+                        "flag": "foule-eventee",
+                        "aDesigner": true
+                      }
+                    },
+                    {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "journal",
+                        "desc": "Personne ne se révolte, et la cible ou ses sympathisants apprennent qui agite les gens du coin.",
+                        "adapteDe": {
+                          "book": "livre-de-base",
+                          "page": 201
+                        }
+                      }
+                    }
+                  ]
+                },
+                "sinon": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "journal",
+                    "desc": "Les gens n’ont pas l’envie de se révolter.",
+                    "adapteDe": {
+                      "book": "livre-de-base",
+                      "page": 201
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "temps": {
+          "minutes": 60
+        },
+        "parCible": {
+          "effet": "foule-acquise"
+        }
+      },
+      {
+        "id": "detourner-la-foule",
+        "label": "Détourner la foule",
+        "flow": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "charme"
+            },
+            "difficulty": "difficile",
+            "contexte": "foule"
+          },
+          "reussite": {
+            "kind": "sequence",
+            "etapes": [
+              {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "heros",
+                  "ops": [
+                    {
+                      "op": "leverLEffetDurable",
+                      "effet": "oreille-d-une-foule"
+                    }
+                  ]
+                }
+              },
+              {
+                "kind": "effet",
+                "effet": {
+                  "type": "setFlag",
+                  "flag": "foule-accostee",
+                  "aDesigner": true
+                }
+              },
+              {
+                "kind": "si",
+                "condition": {
+                  "kind": "slThreshold",
+                  "op": ">=",
+                  "value": "impressionnant"
+                },
+                "alors": {
+                  "kind": "sequence",
+                  "etapes": [
+                    {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "setFlag",
+                        "flag": "foule-emeute",
+                        "aDesigner": true
+                      }
+                    },
+                    {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "journal",
+                        "desc": "La foule en colère échappe à tout contrôle : on parle de lynchage, et des torches s’allument devant la cible.",
+                        "adapteDe": {
+                          "book": "livre-de-base",
+                          "page": 201
+                        }
+                      }
+                    }
+                  ]
+                },
+                "sinon": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "journal",
+                    "desc": "Des citadins en colère accostent la cible : ils l’insultent, réclament justice et lui lancent des légumes.",
+                    "adapteDe": {
+                      "book": "livre-de-base",
+                      "page": 201
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          "echec": {
+            "kind": "sequence",
+            "etapes": [
+              {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "heros",
+                  "ops": [
+                    {
+                      "op": "leverLEffetDurable",
+                      "effet": "oreille-d-une-foule"
+                    }
+                  ]
+                }
+              },
+              {
+                "kind": "si",
+                "condition": {
+                  "kind": "slThreshold",
+                  "op": "<=",
+                  "value": "impressionnant"
+                },
+                "alors": {
+                  "kind": "sequence",
+                  "etapes": [
+                    {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "setFlag",
+                        "flag": "foule-eventee",
+                        "aDesigner": true
+                      }
+                    },
+                    {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "journal",
+                        "desc": "Personne ne se révolte, et la cible ou ses sympathisants apprennent qui agite les gens du coin.",
+                        "adapteDe": {
+                          "book": "livre-de-base",
+                          "page": 201
+                        }
+                      }
+                    }
+                  ]
+                },
+                "sinon": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "journal",
+                    "desc": "Les gens n’ont pas l’envie de se révolter.",
+                    "adapteDe": {
+                      "book": "livre-de-base",
+                      "page": 201
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "temps": {
+          "minutes": 60
+        },
+        "parCible": {
+          "effet": "oreille-d-une-foule",
+          "autres": [
+            "personne",
+            "faction"
+          ]
+        }
+      }
+    ],
+    "maison": "Difficulté pour rassembler la foule (LDB 23 l.244 ; CRB 048 l.133) : le livre la laisse au MJ « en fonction de la constitution de la foule ». Valeur maison : des passants que rien ne réunit, Intermédiaire (+0) ; deux Niveaux de plus contre une autre cible (LDB 23 l.248). Rassembler la foule prend une heure.",
+    "source": {
+      "book": "livre-de-base",
+      "page": 201,
+      "note": "LDB 23 l.244-248"
+    }
   },
   {
     "id": "banque",
@@ -1365,7 +1992,8 @@
             "standing": 5
           },
           "sousGarde": true,
-          "entretien": true
+          "entretien": true,
+          "ecurie": {}
         },
         "credit": {
           "minimum": 2400,
@@ -3738,7 +4366,8 @@
                 }
               ]
             }
-          ]
+          ],
+          "ecurie": {}
         },
         "credit": {
           "minimum": 1200,
@@ -4329,6 +4958,9 @@
           "releveAuChoix": {
             "tier": "argent",
             "standing": 1
+          },
+          "ecurie": {
+            "poste": "palefrenier"
           }
         },
         "credit": {
@@ -5133,6 +5765,9 @@
       {
         "id": "attelage",
         "label": "Un cheval de trait et un chariot",
+        "apporte": {
+          "ecurie": {}
+        },
         "biens": [
           {
             "modele": {
@@ -5472,7 +6107,8 @@
                 }
               }
             ]
-          }
+          },
+          "ecurie": {}
         },
         "credit": {
           "minimum": 1200,
@@ -6408,6 +7044,9 @@
       {
         "id": "betes-dressees",
         "label": "Trois bêtes dressées",
+        "apporte": {
+          "ecurie": {}
+        },
         "biens": [
           {
             "modele": {

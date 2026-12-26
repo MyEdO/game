@@ -19,10 +19,13 @@ import {
   estNomDOpDuMonde,
   estNomDOpDuNavire,
   messageRecurrenceHorloge,
-  SELF_REF,
   type GameOp,
+  estNomDeMeteo,
 } from '../../../engine/ops';
-import { opAvecLArgument } from '../../../engine/flowCore';
+import {
+  SELF_REF,
+  opAvecLArgument,
+} from '../../../engine/flowCore';
 import { champsDOpASlot } from '../../../../scripts/docs/lib/slots-registre.mjs';
 import type { Combatant } from '../../../engine/types';
 import { conditionIds } from '../../index';
@@ -38,7 +41,7 @@ import { qualityRefSchema, traitInstanceSchema } from './reference';
 import { resoudreTrait } from '../../../engine/statEntry';
 
 /** Une op que seule la famille de scène admet (#5663). */
-const deScene = (op: string): boolean => estNomDOpDuNavire(op) || estNomDAttaquesSubies(op);
+const deScene = (op: string): boolean => estNomDOpDuNavire(op) || estNomDAttaquesSubies(op) || estNomDeMeteo(op);
 /** Une op que seul un Sort admet, sur l’objet qu’il vise (régime `alterations`). #6255 */
 const surLObjetVise = (op: string): boolean => op === 'prixFeint' || op === 'horsDuMonde';
 

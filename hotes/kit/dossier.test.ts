@@ -54,7 +54,7 @@ const poser = (bien: Entite, pressee = '') => {
   return page;
 };
 /** Le dossier de la charge d'une charrette que l'hôte ouvre (`zonesDeLEcran`) : la laine de la cogue passée pour moitié
- *  dans la charrette (MDG 12 l.21-35), son transfert pressé ; les zones et la page. */
+ *  dans la charrette (MDG 12 l.21-37), son transfert pressé ; les zones et la page. */
 const charretteChargee = () => {
   const { getState, setState, actions } = ouvrirLeBanc();
   lancerLeScenario(getState, setState, lancementDuScenario(voyageMaritime, idsDeTest, getState().catalogue));
@@ -113,10 +113,10 @@ describe('le dossier d’une possession', () => {
     expect(textes(cadre(poser(sterne('etat', [])), 'profil'), '.c')).toEqual(['M5', 'CT–']);
   });
 
-  it('montre les traits par leur pictogramme et les puces de l’état en états', () => {
-    const page = poser(sterne('etat', [entite('traits', 'Traits', [{ ...entite('trait/0', 'Robuste', [{ type: 'ligne', id: 'texte', ton: 'neutre', texte: '+2 DR.', detail: null, touche: null }]), icone: 'nautique/coque' }]),
+  it('montre les séquelles et les traits par leur pictogramme et les puces de l’état en états', () => {
+    const page = poser(sterne('etat', [entite('sequelles', 'Séquelles', [entite('trait/0', 'Boiteux', [])]), entite('traits', 'Traits', [{ ...entite('trait/0', 'Robuste', [{ type: 'ligne', id: 'texte', ton: 'neutre', texte: '+2 DR.', detail: null, touche: null }]), icone: 'nautique/coque' }]),
       { ...puce('eau', 'Eau (L)', '2900'), couple: { rubrique: 'Eau douce', valeur: '2 900 L' } }, puce('avaries', 'Avaries', '2')]));
-    expect(textes(page, '.arme.trait .texte')).toEqual(['Robuste+2 DR.']);
+    expect(textes(page, '.arme.trait .texte')).toEqual(['Boiteux', 'Robuste+2 DR.']);
     expect(textes(page, '.etats .etat-n')).toEqual(['Eau douce2 900 L', 'Avaries2']);
   });
 

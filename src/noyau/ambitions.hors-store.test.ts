@@ -407,7 +407,7 @@ describe('la retraite, à la place des 500 PX (LDB 05 l.797-802, l.839-842)', ()
 
   it('un héros détenu part de sa geôle ; mort avant de trancher, il ne reçoit rien et ne lègue rien', () => {
     const banc = accomplir('vengeance', 'a1', ['second']);
-    banc.setState((s) => ({ party: s.party.filter((h) => h.id !== 'a1'), detenus: [{ heros: s.party.find((h) => h.id === 'a1') }] as never }));
+    banc.setState((s) => ({ party: s.party.filter((h) => h.id !== 'a1'), detenus: [{ heros: s.party.find((h) => h.id === 'a1'), geole: 'prison', compagnie: s.compagnieDuGroupe }] as never }));
     choisir(banc, 'retraite');
     expect([placeDuHeros(banc.getState(), 'a1'), banc.getState().succession.retires?.a1]).toEqual([undefined, { sortie: 'retraite' }]);
     const mort = accomplir('vengeance', 'a1', ['second']);

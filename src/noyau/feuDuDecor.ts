@@ -11,7 +11,8 @@ import { casesDuDecor, decorDeLaScene, fermetureDe } from './monde/decorVise';
 import { flammesNuesDe } from './monde/vision';
 import { ecrireLesZones, removeEntities } from './combatPlacement';
 import { inRect } from './monde/combatGeometry';
-import { cleDuDeclencheur, leFeuBrule, poserLesFeux, type Scene, type SceneEntity } from './monde/scene';
+import { marqueDuDeclencheur } from './monde/decouvertePorteSecrete';
+import { leFeuBrule, poserLesFeux, type Scene, type SceneEntity } from './monde/scene';
 import { structureAppearance } from './monde/volume/structures';
 import { avecLesZonesPosees, casesContiennent, casesCouvrent, discTiles, zonesEnJeu, type BattleZone, type PartDeZone } from './monde/zones';
 import { echelleDe } from '../geometry/grid';
@@ -77,9 +78,9 @@ function consumerLesInfluences(get: Get, set: Set, max: ExposureLevel, cases: re
   const lots = scene.entities.flatMap((e) => (objetsAuSol[e.id] && ici(e) ? [{ id: e.id, reste: objetsAuSol[e.id].filter((i) => !brule(influenceDe(i, cat))) }] : [])).filter((l) => l.reste.length < objetsAuSol[l.id].length);
   if (lots.length) set({ objetsAuSol: { ...objetsAuSol, ...Object.fromEntries(lots.map((l) => [l.id, l.reste])) } });
   removeEntities(get, set, lots.flatMap((l) => (l.reste.length ? [] : [l.id])));
-  const sources = scene.triggers.filter((d) => !get().flags[cleDuDeclencheur(d.id)] && cases.some((c) => inRect(c, d.rect) && (c.z ?? 0) === (d.rect.z ?? 0))
+  const sources = scene.triggers.filter((d) => !get().flags[marqueDuDeclencheur(d.id)] && cases.some((c) => inRect(c, d.rect) && (c.z ?? 0) === (d.rect.z ?? 0))
     && !walkFlow(d.flow, (n) => (n.kind === 'effet' && n.effet.type === 'corruptionExposure' && brule(n.effet.level) ? 'stop' : undefined)));
-  if (sources.length) set({ flags: { ...get().flags, ...Object.fromEntries(sources.map((d) => [cleDuDeclencheur(d.id), true])) } });
+  if (sources.length) set({ flags: { ...get().flags, ...Object.fromEntries(sources.map((d) => [marqueDuDeclencheur(d.id), true])) } });
   return [...lignes, ...(lots.length + sources.length ? [{ sorte: 'narration', texte: t('op.corruptionConsumee'), nombre: lots.length + sources.length } as const] : [])];
 }
 

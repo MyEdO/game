@@ -1,6 +1,6 @@
 /**
  * L'état d'une pièce de créature (MyEdO/game#738) : il court de sa récolte, module son prix, dit ce qu'on en prépare et
- * combien de temps la préparation se garde ; le geste qui la conserve. ZI 13 l.388-405, l.447-466
+ * combien de temps la préparation se garde ; le geste qui la conserve. ZI 13 l.389-406, l.448-467
  */
 import { describe, expect, it } from 'vitest';
 import { bourseOf, withBourseMoney } from '../engine/bourse';

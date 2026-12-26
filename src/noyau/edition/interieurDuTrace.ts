@@ -4,14 +4,16 @@ import { parserSousCatalogue } from '../../data/schemas/catalogue/references';
 import { batimentSchema, type Batiment } from '../../data/schemas/grammaire/batiment';
 import type { DecorPose } from '../../data/schemas/grammaire/entiteDeScene';
 import { dansLeContour } from '../../geometry/contour';
+import { boiteDe } from '../../geometry/indexDeBoites';
 import { t } from '../../i18n';
 import { contourDuMeuble } from './meublesDuTrace';
-import { atelierDuMonde } from '../monde/bati/atelierDuMonde';
+import { releverLeBati } from '../monde/bati/atelierDuMonde';
 import { battantsOuverts } from '../monde/bati/charniere';
 import type { RepereTrace } from '../monde/bati/tracerEmprise';
 import { emptyScene, type Emprise } from '../monde/scene';
 import { ancreDuDecor } from '../monde/footprint';
 import { EYE_H } from '../monde/relief';
+import { contourAuNiveau } from '../monde/volume/partsDesCases';
 import { decorsDuBati, obstaclesDesDecors } from '../monde/volume/passagesDuCorps';
 import { signalementsDesMeubles } from '../monde/batiment/meubles';
 import { PlanRefuse, type PlanDuBatiment } from '../monde/batiment/plan';
@@ -32,18 +34,15 @@ export interface InterieurDuTrace {
   meubles: { id: string; nom: string; niveau: number; contour: { x: number; y: number }[]; signale: boolean }[];
 }
 
-const boite = (emprises: readonly Emprise[]) => {
-  const xs = emprises.flatMap((e) => e.contour.map((p) => p.x)), ys = emprises.flatMap((e) => e.contour.map((p) => p.y));
-  return { x0: Math.min(...xs), x1: Math.max(...xs), y0: Math.min(...ys), y1: Math.max(...ys) };
-};
+const boite = (emprises: readonly Emprise[], mpc: number) => boiteDe(emprises.flatMap((e) => contourAuNiveau(e, 0, mpc)));
 
 /** Le dedans du bâtiment `b`, parmi les emprises `emprises` et les `decors` du tracé. */
 export function interieurDuTrace(emprises: readonly Emprise[], b: Batiment, decors: readonly DecorPose[], rep: RepereTrace, cat: Catalogue): InterieurDuTrace {
   const lecture = parserSousCatalogue(batimentSchema, b, cat);
   if (!lecture.success) return { refus: lecture.error.issues[0].message, signalements: [], meubles: [] };
-  const siennes = emprises.filter((e) => b.emprises.includes(e.id)), ici = boite(siennes), marge = VOISINAGE_M / rep.metresPerTile;
+  const siennes = emprises.filter((e) => b.emprises.includes(e.id)), ici = boite(siennes, rep.metresPerTile), marge = VOISINAGE_M / rep.metresPerTile;
   const voisines = emprises.filter((e) => {
-    const l = boite([e]);
+    const l = boite([e], rep.metresPerTile);
     return l.x0 < ici.x1 + marge && l.x1 > ici.x0 - marge && l.y0 < ici.y1 + marge && l.y1 > ici.y0 - marge;
   });
   const poses = decors.flatMap((d) => {
@@ -53,11 +52,10 @@ export function interieurDuTrace(emprises: readonly Emprise[], b: Batiment, deco
   const scene = { ...emptyScene('trace', 1, 1, cat), ...rep, emprises: voisines, batiments: [b], entities: poses.map(({ d }) => d) };
   const nom = (d?: DecorPose) => entreeDe('props', d?.decor?.id, cat)?.label ?? d!.id;
   try {
-    const auBati = decorsDuBati(scene, cat);
-    const { batiments, plans, sansAcces, conduits, portes } = atelierDuMonde(scene, auBati);
+    const { batiments, plans, sansAcces, conduits, portes, vitres } = releverLeBati(scene, decorsDuBati(scene, cat));
     const obstacles = obstaclesDesDecors(scene, cat, EYE_H), sien = ({ emprise }: { emprise: string }) => b.emprises.includes(emprise);
-    const fautes = signalementsDesMeubles({ portes: portes.filter(sien), conduits }, { foyers: auBati.foyers, meubles: obstacles }, (id) => nom(decors.find((d) => d.id === id)));
-    const meubles = poses.filter(({ ancre }) => siennes.some((e) => dansLeContour(ancre, e.contour)))
+    const fautes = signalementsDesMeubles(scene, cat, { portes: portes.filter(sien), conduits, vitres }, (id) => nom(decors.find((d) => d.id === id)));
+    const meubles = poses.filter(({ d, ancre }) => siennes.some((e) => dansLeContour(ancre, contourAuNiveau(e, d.z ?? 0, rep.metresPerTile))))
       .map(({ d }) => ({ id: d.id, nom: nom(d), niveau: d.z ?? 0, contour: contourDuMeuble(d, rep, cat), signale: fautes.some((f) => f.decor === d.id) }));
     const rang = batiments.findIndex((x) => x.emprises.includes(siennes[0].id));
     const isoles = sansAcces.filter((s) => b.emprises.includes(s.emprise)).flatMap((s) => {

@@ -3,6 +3,7 @@
  * CRB 071 ; CRB 072 ; CRB 073 ; CRB 074
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { PASSE } from './laissezPasser.testkit';
 import { SANS_DEROUTE, JEU_DE_TEST_5E, catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineCascade } from './cascade.testkit';
 import { advanceTurn, applyAttackResult, applyCast, collectRoundEndPsych, effectiveSpellOf, etapeDeProtection, etatDeTourNeuf } from './combatFlow';
@@ -59,7 +60,7 @@ interface Lancer { sur?: string[]; choix?: string; centre?: { x: number; y: numb
 function lancer(b: Banc, id: string, { sur = ['mage'], choix, centre, rayon = 2, dr = 0, de }: Lancer = {}): void {
   const auteur = lu(b, 'mage');
   const spell = effectiveSpellOf({ spellId: id, effetAuChoix: choix } as Parameters<typeof effectiveSpellOf>[0], auteur, cat(b))!;
-  applyCast(b.getState, b.setState, auteur, sur.map((x) => lu(b, x)), spell, jet(dr), false, undefined,
+  applyCast(b.getState, b.setState, PASSE, auteur, sur.map((x) => lu(b, x)), spell, jet(dr), false, undefined,
     centre ? { pose: { centre, cases: discTiles(centre, rayon), forme: { kind: 'disque', rayon } } } : {});
   draineCascade(b.getState, 200, (e) => (e.target != null ? de : undefined), (e) => (e.options?.some((o) => o.key === choix) ? choix : undefined));
 }
@@ -79,7 +80,7 @@ const invoque = (b: Banc, creatureId: string) => b.getState().battle!.combatants
 const lame = (plus: Partial<Weapon> = {}) => ({ label: 'Lame', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [], matiere: 'metal', ...plus }) as unknown as Weapon;
 /** `de` touche `sur` au corps, `lost` Blessures. */
 const toucher = (b: Banc, de: string, sur: string, arme = lame(), lost = 3): void => {
-  applyAttackResult(b.getState, b.setState, lu(b, de), lu(b, sur), arme, { hit: true, attackerRoll: 30, netSL: 3, location: 'corps', damage: 12, woundsLost: lost, critical: false, advantageTo: null, defenderDefeated: false, issue: TOUCHE_DE_TEST } as AttackResult);
+  applyAttackResult(b.getState, b.setState, lu(b, de), lu(b, sur), arme, { hit: true, attackerRoll: 30, netSL: 3, location: 'corps', damage: 12, woundsLost: lost, critical: false, advantageTo: null, defenderDefeated: false, issue: TOUCHE_DE_TEST } as AttackResult, { suite: { passe: PASSE } });
   draineCascade(b.getState, 60);
 };
 

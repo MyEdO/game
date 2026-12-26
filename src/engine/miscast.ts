@@ -26,7 +26,9 @@ import {
 } from '../data/schemas/catalogue/catalogue';
 import { combatStakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { dureeDuCtx, resolveFormula, type Formula, type GameOp, type OpsCtx } from './ops';
-import { opDeContrecoupSchema } from '../data/schemas/grammaire/mecanique';
+import {
+  opDeContrecoupSchema,
+} from '../data/schemas/grammaire/mecanique';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import {
   CATEGORY_BY_SOURCE_KIND,
@@ -44,13 +46,15 @@ import type { MsgKey } from '../i18n';
 import type { CodexTarget } from './ruleRefs';
 import type { Surmenage } from './surmenage';
 
-export type MiscastSeverity = 'mineure' | 'majeure' | 'colere';
+/** TOS 27 l.19 : `complication`, ce que Dhar fait au monde. */
+export type MiscastSeverity = 'mineure' | 'majeure' | 'colere' | 'complication';
 
 /** Le nom de la table d'une gravité, celui de l'étape qui la tire et du tirage au journal. LDB 46 l.34-80 ; LDB 40 l.52-89 */
 export const LIBELLE_DE_GRAVITE: Readonly<Record<MiscastSeverity, MsgKey>> = {
   mineure: 'step.incantationImparfaiteMineure',
   majeure: 'step.incantationImparfaiteMajeure',
   colere: 'step.colereDesDieux',
+  complication: 'step.complicationMagique',
 };
 
 /** Un tirage sur une table d'Incantation Imparfaite ou de Colère des dieux : sa gravité, son jet effectif (Péché compris),
@@ -74,6 +78,8 @@ export interface MiscastResult {
   duree?: { [U in keyof NonNullable<JsonRow['duree']>]?: Formula };
   /** L'aire autour du lanceur où jouent les ops et le Test. CRB 070 l.173, l.196, l.207, l.209 */
   autour?: Omit<NonNullable<JsonRow['autour']>, 'radiusMeters'> & { radiusMeters: Formula };
+  /** Le Sort du contrecoup se lance sur l'un de ceux qui se tiennent dans cette aire, tiré au hasard. TT 11 l.70 */
+  sortAuHasard?: JsonRow['sortAuHasard'];
   /** RELANCE prescrite par la ligne tirée : le tirage s'ARRÊTE avant de relancer (`ops` vide, rien
    *  d'appliqué), et l'appelant pilote la relance niveau par niveau. LDB 46 l.54-55 ; VDM 02 l.238-240 */
   relance?: JsonRow['relance'];
@@ -85,7 +91,7 @@ type Row = JsonRow & { min: number; max: number };
 type NestedTest = NonNullable<JsonRow['test']>;
 
 /** Une op de rangée telle que la donnée la porte, ses formules au dialecte du Péché (`opsAuPecheSchema`). */
-type OpAuPeche = NonNullable<JsonRow['ops']>[number];
+export type OpAuPeche = NonNullable<JsonRow['ops']>[number];
 
 /** `valeur` où chaque terme `{sinPoints:true}` est remplacé par `sin`, à toute profondeur. */
 export function lierLePeche(valeur: unknown, sin: number): unknown {
@@ -114,8 +120,10 @@ export const miscastTables = (cat: Catalogue) => datasetDe<typeof miscastDef>(ca
 
 /** La table que tire la gravité `severity` parmi celles de l'édition de la partie (`entreeDeLEdition`) : celle qui la
  *  déclare (`gravite`) sans en remplacer aucune, ou la table qui la remplace (`tableQuiRemplace`), les tables `levees` n'en
- *  remplaçant aucune. LDB 46 l.34-80 · LDB 40 l.52-89 · VDM 02 l.218-263 · CRB 070 l.161-209 */
-export function miscastTableId(severity: MiscastSeverity, cat: Catalogue, levees?: readonly string[]): string {
+ *  remplaçant aucune ; `duDomaine`, la table qu'un Domaine tire à la place de la Mineure et de la Majeure.
+ *  LDB 46 l.34-80 · LDB 40 l.52-89 · VDM 02 l.218-263 · CRB 070 l.161-209 · TT 11 l.23 */
+export function miscastTableId(severity: MiscastSeverity, cat: Catalogue, levees?: readonly string[], duDomaine?: string): string {
+  if (duDomaine !== undefined) return duDomaine;
   const toutes: EntreeDe<typeof miscastDef>[] = cat[FICHIER_DES_MISCAST] ?? [];
   const tables = toutes.filter((table) => entreeDeLEdition(table, toutes, coeurDeLaPartie(cat), cat));
   const { id } = garanti(tables.find((table) => table.gravite === severity && !table.remplace), severity, 'table de la gravité');
@@ -154,27 +162,23 @@ export function miscastTableRows(tableId: string, cat: Catalogue): Row[] {
 const doOps = (ops: GameOp[]): Flow => ({ kind: 'effet', effet: { type: 'ops', on: 'target', ops } });
 
 /** Construit le nœud de Flow `test` d'une entrée (« Test de X Difficulté ou onFail » ; palier
- *  `onFailHard` via Condition Flow `slThreshold ≤ dr` dans la branche d'échec — comme Lot 4b). La
+ *  `onFailHard` via Condition Flow `slThreshold ≤ dr` dans la branche d'échec, en plus d'`onFail` ou à sa place, `remplace`). La
  *  branche `reussite` est vide (le Test réussi = aucun effet). L'ENJEU (#1117) descend à la LIGNE qui
  *  exige ce Test : sa fiche est le foyer, et l'issue se lit aux chips d'ops de la branche d'échec —
  *  l'entrée de catalogue ne porte donc aucun gabarit. Forme DÉJÀ EMPLOYÉE par d'autres entrées de
  *  `stakes.json` (incantation-imparfaite-ligne-test, embuscade-reperer, embuscade-vigilance). */
 function mkTest(t: NestedTest, rowId: string, cat: Catalogue): Flow {
-  const fail: Flow = t.onFailHard
-    ? {
-        kind: 'sequence',
-        etapes: [
-          doOps(t.onFail),
-          { kind: 'si', condition: { kind: 'slThreshold', op: '<=', value: t.onFailHard.dr }, alors: doOps(t.onFailHard.ops) },
-        ],
-      }
-    : doOps(t.onFail);
-  return {
+  const aggrave = t.onFailHard && { kind: 'si' as const, condition: { kind: 'slThreshold' as const, op: '<=' as const, value: t.onFailHard.dr }, alors: doOps(t.onFailHard.ops) };
+  const fail: Flow = !aggrave ? doOps(t.onFail)
+    : t.onFailHard?.remplace ? { ...aggrave, sinon: doOps(t.onFail) }
+      : { kind: 'sequence', etapes: [doOps(t.onFail), aggrave] };
+  const test: Flow = {
     kind: 'test',
     test: poserEnjeu(t.test, combatStakeRef('incantation-imparfaite-ligne-test', { entryId: rowId, entryCategory: CATEGORY_BY_SOURCE_KIND.imparfaite }, cat)),
     reussite: { kind: 'sequence', etapes: [] },
     echec: fail,
   };
+  return t.gate ? { kind: 'si', condition: t.gate, alors: test } : test;
 }
 
 // ---------------------------------------------------------------------------
@@ -191,7 +195,7 @@ function mkTest(t: NestedTest, rowId: string, cat: Catalogue): Flow {
 export function componentDowngrade(severity: MiscastSeverity): MiscastSeverity | null {
   if (severity === 'majeure') return 'mineure'; // Majeure → Mineure
   if (severity === 'mineure') return null; // Mineure → aucun effet
-  return severity; // Colère : hors périmètre des composants (RAW)
+  return severity; // Colère, complication : hors périmètre des composants (RAW)
 }
 
 /**
@@ -236,7 +240,7 @@ export function rollMiscast(
   const targetOps = lierLesOps(row.targetOps ?? [], sinPoints, cat);
   const testFlow = row.test ? mkTest(row.test, row.id, cat) : undefined;
   const lie = <V>(v: V): V => lierLePeche(v, sinPoints) as V;
-  return { tirage, ops, targetOps, ...(testFlow ? { testFlow } : {}), ...(row.duree ? { duree: lie(row.duree) as MiscastResult['duree'] } : {}), ...(row.autour ? { autour: lie(row.autour) as MiscastResult['autour'] } : {}) };
+  return { tirage, ops, targetOps, ...(testFlow ? { testFlow } : {}), ...(row.duree ? { duree: lie(row.duree) as MiscastResult['duree'] } : {}), ...(row.autour ? { autour: lie(row.autour) as MiscastResult['autour'] } : {}), ...(row.sortAuHasard ? { sortAuHasard: row.sortAuHasard } : {}) };
 }
 
 /** Le contrecoup `m`, la durée commune et le rayon de sa rangée posés en valeurs liées (`lierLesTirages`) : leurs dés

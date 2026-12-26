@@ -12,7 +12,6 @@ import { idDeLaStructure, structureCombatant } from '../engine/structures';
 import { applyOps, skillDRBonusLines } from '../engine/ops';
 import { campOf } from '../engine/relations';
 import { bonus, effectiveArmourAt, effectiveChar } from '../engine/characteristics';
-import { skillDRBonus } from '../engine/drDuPorteur.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { itemFromTrappingById, recomputeLoadout } from '../engine/items';
 import { hasQuality } from '../engine/qualities/dispatch';
@@ -44,7 +43,7 @@ function lancer(combat: Combat, id: string, { cible, en, choix, de = 50, contact
   lesDesA(de, de, () => {
     if (jeu().pendingCast?.zone && en) castCommitZone(jeu, combat.banc.setState, en);
     jeu().jetValider('incantation');
-    if (etapeCourante(jeu()) === 'dureeDuSort') { avanceEtapeCascade(jeu); jeu().jetValider('incantation'); }
+    if (etapeCourante(jeu()) === 'deDuSort') { avanceEtapeCascade(jeu); jeu().jetValider('incantation'); }
     draineCascade(jeu, 60, (etape) => (etape.kind === 'contactDuSort' ? contact : undefined));
   });
   return { ...combat, dr };
@@ -156,8 +155,8 @@ describe('Chamon, le Domaine du Métal', () => {
 
   it('Boussole d’argent : +2 DR à l’Orientation qui localise la magie, à elle seule (VDM 03 l.765)', () => {
     const { qui } = lancer(auCombat(), 'boussole-d-argent-de-puchta', { cible: 'l' });
-    const dr = (contexte?: 'magieLocalisee') => skillDRBonus(qui('l'), { id: 'orientation' }, contexte ? { contexte } : {}, CAT);
-    expect([dr('magieLocalisee'), dr()]).toEqual([2, 0]);
+    const dr = (contexte?: 'lieuxMagiques') => drDesEffets(qui('l'), { skill: 'orientation', ...(contexte ? { contexte } : {}) }, CAT).map((x) => x.dr);
+    expect([dr('lieuxMagiques'), dr()]).toEqual([[2], []]);
   });
 
   it.each([['plie les barreaux', REUSSIT, 'moyenne', 9], ['reste pris', RATE, 'moyenne', 3], ['passe entre eux', RATE, 'tresPetite', 9]] as const)('Cage dorée : le prisonnier %s (VDM 05 l.293)', (_, de, size, x) => {

@@ -5,6 +5,7 @@
 import { describe, it, expect } from 'vitest';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { poserLeDataset } from '../data/datasetDeTest.testkit';
 import { avanceEtapeCascade, draineCascade, poseSansEffet, naitreDOffice } from './cascade.testkit';
 import { createHero } from '../engine/character';
 import { itemFromTrappingById } from '../engine/items';
@@ -27,6 +28,7 @@ import { effectiveSpellOf, resoudreLeSortDeZone } from './combatFlow';
 import { fenetreDIncantation } from './fenetreDIncantation';
 import { jetsEnVue } from './jetsEnVue';
 import { refusDeLaValidation } from './validationDeFenetre';
+import { PASSE } from './laissezPasser.testkit';
 
 const RITUEL = 'impregner-un-baton';
 const ACTIVITE = 'accomplir-un-rituel';
@@ -272,7 +274,7 @@ describe('Le tour du Rituel lit l’état d’après ce qui le précède (VDM 02
     banc.actions.jetLancer('incantation');
     banc.actions.jetImposerLeResultat('incantation', MANQUE);
     const pc = banc.getState().pendingCast!;
-    resoudreLeSortDeZone(banc.getState, banc.setState, pc, heros(banc), effectiveSpellOf(pc, heros(banc), banc.getState().catalogue)!, pc.result!, []);
+    resoudreLeSortDeZone(banc.getState, banc.setState, PASSE, pc, heros(banc), effectiveSpellOf(pc, heros(banc), banc.getState().catalogue)!, pc.result!, []);
     draineCascade(banc.getState);
     expect(rituelAuJournal(banc)).toBe(1);
   });
@@ -571,5 +573,25 @@ describe('Le Rituel par les verbes de magie', () => {
       expect(banc.getState().refus?.raison).toEqual({ motif: 'rituelEnCombat', sort: { id: RITUEL } });
       expect([banc.getState().pendingCascade, banc.getState().pendingCast, lanceur().items!.length, lanceur().fortune]).toEqual([null, null, ...avant]);
     }
+  });
+});
+
+describe('Le Rituel rompu déclenche l’attribut du Domaine de son lanceur (TOS 27 l.19)', () => {
+  poserLeDataset('domains', (livre) => livre.map((d) => (d.id !== 'feu' ? d : { ...d, effects: [{
+    trigger: 'onRituelRompu', on: 'soi', flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'corruption', amount: 1 }] } },
+  }] } as never)));
+
+  it('manqué, une fois ; abouti, jamais', () => {
+    const jouerJusquAu = (de: number, rounds: number) => {
+      const { banc, id } = ouvrir();
+      pratiquer(banc.getState, id, ACTIVITE, { spellId: RITUEL });
+      payer(banc);
+      focaliserN(banc, rounds);
+      const avant = heros(banc).corruption ?? 0;
+      incanter(banc, de);
+      draineCascade(banc.getState);
+      return [(heros(banc).corruption ?? 0) - avant, objets(banc, 'baton-enchante').length];
+    };
+    expect([jouerJusquAu(MANQUE, 1), jouerJusquAu(REUSSI, ROUNDS_ACTIVITE)]).toEqual([[1, 0], [0, 1]]);
   });
 });

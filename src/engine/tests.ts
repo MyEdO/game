@@ -214,7 +214,14 @@ export interface JetDeTest { readonly porteur: string | null; readonly teste: Ce
   /** Le porteur s'oppose par ce Test à ce qui le vise : une attaque, une manœuvre, un Sort. CRB 036 l.175 */
   readonly enDefense?: true;
   /** L'attaque que ce Test porte : sa portée et celui qu'elle vise. VDM 07 l.439 */
-  readonly attaque?: { readonly mode: 'melee' | 'distance'; readonly contre: string } }
+  readonly attaque?: { readonly mode: 'melee' | 'distance'; readonly contre: string };
+  /** Il se relance sans dépense : ce qu'il vise l'offre (`relanceContre`), ou son porteur la garde (`relanceTenueDe`). HEPG 42 l.65 ;
+   *  TT 11 l.96 */
+  readonly relanceOfferte?: RelanceOfferte }
+
+/** Une relance sans dépense : après un échec ou une réussite seulement, les deux sans `apres` ; `tenue`, son résultat ne se
+ *  relance plus. TT 11 l.96, l.100, l.104 */
+export interface RelanceOfferte { readonly apres?: 'echec' | 'reussite'; readonly tenue?: true }
 
 /** Les modificateurs négatifs d'un jet, chacun négatif ou nul : ceux de sa valeur et de son DR que sa cible porte, et les
  *  DR comptés après son dé (`drCompte`) ; `valeur` absente quand la ligne ne nomme pas ses modificateurs de valeur,
@@ -222,12 +229,12 @@ export interface JetDeTest { readonly porteur: string | null; readonly teste: Ce
 export interface MalusDuJet { readonly valeur?: number; readonly difficulte?: number; readonly dr: number; readonly apresLeDe?: number }
 
 /** Le contexte d'un jet de Test : ce que la situation dit de lui. */
-export type ContexteDuJet = Pick<JetDeTest, 'contexte' | 'psych' | 'domaine' | 'menace' | 'vsGroups' | 'vsStatus' | 'competenceAdverse' | 'autrePartie' | 'etat' | 'enDefense'>;
+export type ContexteDuJet = Pick<JetDeTest, 'contexte' | 'psych' | 'domaine' | 'menace' | 'vsGroups' | 'vsStatus' | 'competenceAdverse' | 'autrePartie' | 'etat' | 'enDefense' | 'relanceOfferte'>;
 
 /** Le contexte, le Trait Psychologique résisté, le Domaine du lancement, la menace, les Groupes et le Statut visés, la Compétence adverse, l'État à retirer et la défense que porte
  *  `p` (étape, rangée, Test de donnée, pending), pour son jet. */
 export function contexteDuJet(p: ContexteDuJet): ContexteDuJet {
-  return { ...(p.contexte ? { contexte: p.contexte } : {}), ...(p.autrePartie ? { autrePartie: p.autrePartie } : {}), ...(p.psych ? { psych: p.psych } : {}), ...(p.domaine ? { domaine: p.domaine } : {}), ...(p.menace ? { menace: p.menace } : {}), ...(p.vsGroups?.length ? { vsGroups: p.vsGroups } : {}), ...(p.vsStatus ? { vsStatus: p.vsStatus } : {}), ...(p.competenceAdverse ? { competenceAdverse: p.competenceAdverse } : {}), ...(p.etat ? { etat: p.etat } : {}), ...(p.enDefense ? { enDefense: true } : {}) };
+  return { ...(p.contexte ? { contexte: p.contexte } : {}), ...(p.autrePartie ? { autrePartie: p.autrePartie } : {}), ...(p.psych ? { psych: p.psych } : {}), ...(p.domaine ? { domaine: p.domaine } : {}), ...(p.menace ? { menace: p.menace } : {}), ...(p.vsGroups?.length ? { vsGroups: p.vsGroups } : {}), ...(p.vsStatus ? { vsStatus: p.vsStatus } : {}), ...(p.competenceAdverse ? { competenceAdverse: p.competenceAdverse } : {}), ...(p.etat ? { etat: p.etat } : {}), ...(p.relanceOfferte ? { relanceOfferte: p.relanceOfferte } : {}), ...(p.enDefense ? { enDefense: true } : {}) };
 }
 
 /** Les contextes PLUS LARGES qui incluent un contexte (ACE 12 l.60-62 ; 2026-11-03 ; MDG 09 l.240, l.252 ; DPG 19 l.103 ; DPG 26 l.33 ; VDM 11 l.475 ; VDM 04 l.426). */
@@ -685,6 +692,12 @@ export function probabiliteDeReussite(
   return reussis.reduce((n, r) => n + paires(r), 0) / 10000;
 }
 
+/** Le DR de chacun des cent dés contre `cible` (avant bornage). LDB 12 l.28 */
+export function drDesCentDes(cible: Cible, cat: Catalogue = catalogueDuProcessus()): number[] {
+  const policy = getTestPolicy(cat);
+  return Array.from({ length: 100 }, (_, i) => evaluateTest(i + 1, cible, undefined, policy, cat).sl);
+}
+
 /** La `Cible` que mesure `t`, ses modificateurs de DR au total `dr`. */
 const cibleMesureeAu = (t: CibleMesuree, dr: number, reussite?: number): Cible => fabriquerCible({
   valeur: t.target - (t.clamped ?? 0), dr, reussite, combat: t.combat === true, sources: t.sources ?? [], ...(t.plafondDR !== undefined ? { plafondDR: t.plafondDR } : {}),
@@ -773,9 +786,9 @@ export function issueAgregee(sl: number, success: boolean): Pick<TestResult, 'sl
   return { sl: enDR(sl), success: enVerdict(success) };
 }
 
-/** La `cible` décalée de `modifier` sur sa valeur : ce qu'elle aurait été sans (ou avec) un modificateur. */
-export function avecModificateur(cible: Cible, modifier: number): Cible {
-  return fabriquerCible({ ...cible, valeur: cible.valeur + modifier });
+/** La `cible` décalée de `modifier` sur sa valeur, de `dr` sur son DR : ce qu'elle aurait été sans (ou avec) un modificateur. */
+export function avecModificateur(cible: Cible, modifier: number, dr = 0): Cible {
+  return fabriquerCible({ ...cible, valeur: cible.valeur + modifier, dr: cible.dr + dr });
 }
 
 /** La `cible` et `dr` modificateurs de DR de plus. CRB 024 l.58-63 */

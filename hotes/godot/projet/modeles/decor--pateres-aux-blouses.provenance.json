@@ -1,0 +1,13 @@
+{
+  "model": "decor--pateres-aux-blouses.glb",
+  "model_sha256": "86c240e5c46491a563c5ea52313179249269e2b17ef21d0f8b7f800bde8ce3d9",
+  "importe_le": "2026-12-26",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

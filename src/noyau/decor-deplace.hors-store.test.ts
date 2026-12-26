@@ -20,6 +20,7 @@ import { empreinteDuProp } from '../data/schemas/props.types';
 import type { CastResult } from '../engine/magic';
 import type { Combatant } from '../engine/types';
 import type { SpellData } from '../data';
+import { PASSE } from './laissezPasser.testkit';
 
 const cat = catalogueDuProcessus();
 const surLeDecor = (id: string, op: object) => sortDeTest(id, {
@@ -45,7 +46,7 @@ const ou = (b: Banc, id: string) => { const e = b.getState().scene!.entities.fin
 const lu = (b: Banc, id: string) => (b.getState().battle?.combatants ?? b.getState().party).find((c) => c.id === id)!;
 function lancer(b: Banc, cible: string, sort: { id: string }, dr = 0): void {
   const spell = b.getState().catalogue['spells.json']!.find((s) => s.id === sort.id) as SpellData;
-  applyCast(b.getState, b.setState, lu(b, 'mage'), [decorVise(b.getState().scene, cible, cat)!], spell, { cast: true, roll: 42, target: 80, sl: drFixe(dr), isCritical: false, isFumble: false, niRequired: 0 } as CastResult, false, undefined, {});
+  applyCast(b.getState, b.setState, PASSE, lu(b, 'mage'), [decorVise(b.getState().scene, cible, cat)!], spell, { cast: true, roll: 42, target: 80, sl: drFixe(dr), isCritical: false, isFumble: false, niRequired: 0 } as CastResult, false, undefined, {});
   draineCascade(b.getState, 20);
 }
 
@@ -97,7 +98,7 @@ function surgir(b: Banc, ...ecarts: [number, number]): string[][] {
   return offerts;
 }
 const horsCombat = (b: Banc, partyPos: { x: number; y: number }): Banc => { b.setState({ battle: null, mode: 'exploration', partyPos }); return b; };
-const lancerHorsCombat = (b: Banc, sort: { id: string }, cible: string) => applyCast(b.getState, b.setState, lu(b, 'mage'), [decorVise(b.getState().scene, cible, cat)!],
+const lancerHorsCombat = (b: Banc, sort: { id: string }, cible: string) => applyCast(b.getState, b.setState, PASSE, lu(b, 'mage'), [decorVise(b.getState().scene, cible, cat)!],
   b.getState().catalogue['spells.json']!.find((s) => s.id === sort.id) as SpellData, { cast: true, roll: 42, target: 80, sl: drFixe(0), isCritical: false, isFumble: false, niRequired: 0 } as CastResult, false, undefined, {});
 
 describe('un décor téléporté hors combat (VDM 08 l.403)', () => {
@@ -131,7 +132,7 @@ describe('un bâtiment téléporté', () => {
   it('mène ses tuiles, ses murs, sa porte ouverte, son coffre et ses occupants ; ni l’eau ni un occupant ne l’accueillent', () => {
     const b = maison(), auteur = structuredClone(b.getState().scene!), porte = 'structure-3-5-E-0';
     const spell = b.getState().catalogue['spells.json']!.find((s) => s.id === TRANSLATER.id) as SpellData;
-    applyCast(b.getState, b.setState, lu(b, 'mage'), [lu(b, porte)], spell, { cast: true, roll: 42, target: 80, sl: drFixe(0), isCritical: false, isFumble: false, niRequired: 0 } as CastResult, false, undefined, {});
+    applyCast(b.getState, b.setState, PASSE, lu(b, 'mage'), [lu(b, porte)], spell, { cast: true, roll: 42, target: 80, sl: drFixe(0), isCritical: false, isFumble: false, niRequired: 0 } as CastResult, false, undefined, {});
     draineCascade(b.getState, 20);
     const offertes = b.getState().battle!.reachable;
     expect([offertes.has(tileKey(7, 5, 0)), offertes.has(tileKey(9, 5, 0)), offertes.has(tileKey(1, 5, 0)), b.getState().battle!.teleportes?.length]).toEqual([true, false, false, 1]);

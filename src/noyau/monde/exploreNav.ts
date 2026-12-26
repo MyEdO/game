@@ -50,15 +50,15 @@ export function adjacentWalkable(sc: Scene, target: Pt, from: Pt, cat: Catalogue
 
 /** PORTÉE D'UN GESTE SUR UNE CHOSE DU CHAMP — SOURCE UNIQUE (#1687) : elle est à portée de `pos` (le
  *  groupe en exploration, le combattant ACTIF en combat) à la portée du contact (`porteeDuContact`, la case
- *  8-adjacente d'une grille) ET au MÊME étage (`memeNiveau`). L'étage fait partie de la portée, il n'en est pas un raffinement : deux
+ *  8-adjacente d'une grille), au MÊME étage (`memeNiveau`) ET au sol, où elle est posée (LDB 85 l.437). L'étage fait partie de la portée, il n'en est pas un raffinement : deux
  *  cases superposées sont à distance de Chebyshev 0 et pourtant séparées par un plancher (#800). `allonge` : ce que la main atteint de plus (m,
  *  `allongeDeLaPrise`). DSLF 018 l.23
  *
  *  Ce prédicat est le MÊME pour ce que la pastille montre, pour ce que le clic joue sur place, pour
  *  ce que `jouerAction` accepte, pour ce que l'abord décide et pour ce qu'un Round permet de
  *  ramasser : l'écrire deux fois, c'est promettre d'un côté ce que l'autre refuse. */
-export function aPorteeDe(scene: Scene | null, pos: Pt, ent: Pick<SceneEntity, 'pos' | 'z'>, cat: Catalogue = catalogueDuProcessus(), allonge = 0): boolean {
-  return distanceEntre(echelleDe(scene), pos, ent.pos) <= Math.max(porteeDuContact(scene), allonge / sceneMetresPerTile(scene)) && memeNiveau(scene, pos, { ...ent.pos, z: ent.z }, cat);
+export function aPorteeDe(scene: Scene | null, pos: Pt & Pick<Combatant, 'altitude'>, ent: Pick<SceneEntity, 'pos' | 'z'>, cat: Catalogue = catalogueDuProcessus(), allonge = 0): boolean {
+  return !pos.altitude && distanceEntre(echelleDe(scene), pos, ent.pos) <= Math.max(porteeDuContact(scene), allonge / sceneMetresPerTile(scene)) && memeNiveau(scene, pos, { ...ent.pos, z: ent.z }, cat);
 }
 
 /** Le GROUPE peut-il être posé en `pt`, case de SON étage ? Seule lecture de cette question : le pas du
@@ -92,8 +92,9 @@ export const corpsSolideEn = (sc: Scene, p: Pt, cat: Catalogue = catalogueDuProc
  *
  *  `null` = aucune marche : interaction sur place (on est déjà à côté), badaud déjà adjacent, ou aucune
  *  case adjacente atteignable. Pour un déplacement simple on renvoie la case telle quelle — le filtrage
- *  « marchable » reste à `pathTo` (aperçu) / `exploreMovePlan` (clic). */
-export function exploreMoveDest(sc: Scene, partyPos: Pt, tile: Pt, cat: Catalogue = catalogueDuProcessus()): Pt | null {
+ *  « marchable » reste à `pathTo` (aperçu) / `exploreMovePlan` (clic). `connue` : l'entité est connue du groupe
+ *  (`entiteConnue`) ; l'abord ne lit que celles-là. #7067 */
+export function exploreMoveDest(sc: Scene, partyPos: Pt, tile: Pt, connue: (e: SceneEntity) => boolean, cat: Catalogue = catalogueDuProcessus()): Pt | null {
   // Plusieurs entités tiennent dans une case : celle qui arrête la marche (utilisable, personnage ou décor qui occupe).
   // On ne marche jamais SUR un personnage ni sur un décor qui OCCUPE sa case : on s'approche d'une case
   // adjacente (sinon le groupe entrerait dans le corps du PNJ, et la case d'un décor bloquant est
@@ -104,7 +105,7 @@ export function exploreMoveDest(sc: Scene, partyPos: Pt, tile: Pt, cat: Catalogu
   // L'ABORD se décide sur l'OFFRE qui EXISTE, drapeaux non comptabilisés : on s'approche d'un coffre
   // qu'on a déjà vidé comme on s'en approchait avant — c'est le geste, arrivé, qui dit qu'il est vide.
   const { entites, occupe } = entitesSous(sc, tile, cat);
-  const ent = entites.find((e) => estUtilisable(sc, e, undefined, cat) || e.kind === 'personnage' || (e.kind === 'prop' && occupe));
+  const ent = entites.find((e) => connue(e) && (estUtilisable(sc, e, undefined, cat) || e.kind === 'personnage' || (e.kind === 'prop' && occupe)));
   if (ent) {
     if (aPorteeDe(sc, partyPos, ent, cat)) return null; // déjà à portée → interaction/échange/badaud sur place
     return adjacentWalkable(sc, { ...ent.pos, z: ent.z }, partyPos, cat);
@@ -205,10 +206,12 @@ export function exploreSeatPlan(
   return null;
 }
 
+/** La marche du groupe vers `tile` par ses `chemins` ; `connue` comme à `exploreMoveDest`. */
 export function exploreMovePlan(
   scene: Scene,
   tile: Pt,
   chemins: CheminsDepuis,
+  connue: (e: SceneEntity) => boolean,
   cat: Catalogue = catalogueDuProcessus(),
 ): ExploreMovePlan | null {
   const partyPos = chemins.depart;
@@ -220,12 +223,12 @@ export function exploreMovePlan(
   // porte une fouille se rejoint encore par une case adjacente.
   // ...et seulement si l'auteur a ACTIVÉ l'instance (`placesJouables`, #1687) : la destination du
   // clic est une lecture d'INTERACTION, comme le halo et le curseur.
-  const meuble = entitesSous(scene, tile, cat).entites.find((e) => e.kind === 'prop' && placesJouables(scene, e.id, cat).length);
+  const meuble = entitesSous(scene, tile, cat).entites.find((e) => e.kind === 'prop' && connue(e) && placesJouables(scene, e.id, cat).length);
   if (meuble) {
     const place = exploreSeatPlan(scene, meuble.id, chemins, cat);
     if (place && place.path.length >= 2) return { dest: place.approach, path: place.path };
   }
-  const dest = exploreMoveDest(scene, partyPos, tile, cat);
+  const dest = exploreMoveDest(scene, partyPos, tile, connue, cat);
   if (!dest) return null;
   const path = chemins.vers(dest);
   if (!path || path.length < 2) return null;
@@ -289,5 +292,5 @@ export function spawnFacing(pos: { x: number; y: number }, zone: RectDeCases): D
   const dx = zone.x + (zone.w - 1) / 2 - pos.x;
   const dy = zone.y + (zone.h - 1) / 2 - pos.y;
   if (dx === 0 && dy === 0) return 'S';
-  return secteurDe(dx, dy);
+  return secteurDe({ x: dx, y: dy });
 }

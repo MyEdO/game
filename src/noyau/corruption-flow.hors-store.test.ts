@@ -293,8 +293,7 @@ describe('gainCorruption : seuil → mutation → limites (l.80-95)', () => {
     a.corruption = 4; // seuil = BFM(3) + BE(1) = 4 → dépassé au prochain gain
     a.resilience = 0; // sans Résilience, pas de « Je te renie ! » (LDB 17 l.67) → mutation directe
     banc.setState({ party });
-    // L'Endurance abaissée déplace le maximum des Blessures : l'écriture a copié le héros, il se relit par son id.
-    gainCorruption(banc.getState, banc.setState, banc.getState().party.find((h) => h.id === a.id)!, 1);
+    gainCorruption(banc.getState, banc.setState, a, 1);
     // « Un jet = une modale » : le Test du seuil est DIFFÉRÉ — visible, avec Chance/Pacte.
     const pc = banc.getState().pendingCorruption;
     expect(pc).toBeTruthy();
@@ -425,7 +424,7 @@ describe('gainCorruption : seuil → mutation → limites (l.80-95)', () => {
   it('PNJ (pas de modale) : seuil auto-résolu — la mutation tombe sans pendingCorruption', () => {
     const { a, party } = party2();
     const npc = { ...a, id: 'npc-1', kind: 'ennemi', followsCharacterRules: true, characteristics: { ...a.characteristics, endurance: 1, 'force-mentale': 1 }, corruption: 5, resilience: 0, mutations: [] } as unknown as Combatant;
-    banc.setState({ party, battle: { combatants: [npc], log: [] } as never });
+    banc.setState({ party, battle: { combatants: [npc], order: [], log: [] } as never });
     gainCorruption(banc.getState, banc.setState, npc, 1);
     expect(banc.getState().pendingCorruption).toBeNull();
     draineCascade(banc.getState);

@@ -38,6 +38,7 @@ import { mountUp } from './mount';
 import { nomEnVue } from './visionDuGroupe';
 import { computeStateVisible } from './visionState';
 import { t } from '../i18n';
+import { PASSE } from './laissezPasser.testkit';
 
 const INVISIBLE: GameOp = { op: 'inapercu', forme: 'invisible' };
 const LEURRE: GameOp = { op: 'inapercu', forme: 'leurre' };
@@ -151,14 +152,14 @@ describe('le coup de l’invisible, et son repérage', () => {
   });
   it('surprend aussi le héros que frappe un ennemi invisible', () => {
     poserSur(e1, INVISIBLE);
-    maybeOpenDefense(banc.getState, banc.setState, lu(e1), lu('h1'), MELEE);
+    maybeOpenDefense(banc.getState, banc.setState, lu(e1), lu('h1'), MELEE, { passe: PASSE });
     expect(surpris('h1')).toBe(true);
     expect(s().pendingDefense).toBeNull();
   });
 
   /** `victime` se souvient du coup de `invisible`, puis son tour s'ouvre `rounds` Rounds plus tard, tous ses dés à `de`. */
   const auTourDe = (victime: string, invisible: string, rounds: number, de: number): void => {
-    maybeOpenDefense(banc.getState, banc.setState, lu(invisible), lu(victime), MELEE);
+    maybeOpenDefense(banc.getState, banc.setState, lu(invisible), lu(victime), MELEE, { passe: PASSE });
     poserSur(victime, { op: 'removeCondition', id: { id: 'surpris' }, value: 1 });
     banc.setState({ pendingDefense: null, pendingCascade: null, battle: { ...s().battle!, round: s().battle!.round + rounds } });
     deDeCombat(de);
@@ -225,7 +226,7 @@ describe('le coup de l’invisible, et son repérage', () => {
   });
   it('un sort hostile lancé par l’invisible surprend sa cible, un sort de soutien non', () => {
     poserSur('h1', INVISIBLE);
-    const lancer = (sort: string, cible: string) => applyCast(banc.getState, banc.setState, lu('h1'), [lu(cible)], findSpellById(sort)!, { cast: true, roll: 30, target: 70, sl: drFixe(0), base: 40, isCritical: false, isFumble: false } as never, false);
+    const lancer = (sort: string, cible: string) => applyCast(banc.getState, banc.setState, PASSE, lu('h1'), [lu(cible)], findSpellById(sort)!, { cast: true, roll: 30, target: 70, sl: drFixe(0), base: 40, isCritical: false, isFumble: false } as never, false);
     lancer('alerte', e2);
     expect(surpris(e2)).toBe(false);
     lancer('carreau', e1);

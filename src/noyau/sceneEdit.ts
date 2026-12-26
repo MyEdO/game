@@ -118,6 +118,7 @@ import {
   type ReliefDefaults,
   POINTS_D_ENTREE_DE_LA_SCENE,
 } from '../data/schemas/defs-scenes/scene';
+import { ZONES_DE_LA_SCENE } from '../data/schemas/grammaire/objectif';
 import { PENTE_TOIT_DEG } from '../data/schemas/grammaire/bati';
 import { LISTES_DU_TERRAIN } from '../data/schemas/grammaire/terrain';
 import {
@@ -875,7 +876,7 @@ export function deleteSel(scene: Scene, sel: Sel, cat: Catalogue = catalogueDuPr
   };
   if (sel?.type === 'restZone') return { ...scene, restZones: (scene.restZones ?? []).filter((_, i) => i !== sel.idx) };
   if (sel?.type === 'effectZone') {
-    return sansLiensDePiece({ ...scene, effectZones: (scene.effectZones ?? []).filter((z) => z.id !== sel.id) }, sel.id);
+    return sansLaZoneDesObjectifs(sansLiensDePiece({ ...scene, effectZones: (scene.effectZones ?? []).filter((z) => z.id !== sel.id) }, sel.id), sel.id);
   }
   if (sel?.type === 'wall') {
     const others = (scene.walls ?? []).filter((w) => !(w.x === sel.x && w.y === sel.y && w.side === sel.side && (w.z ?? 0) === sel.z));
@@ -1047,7 +1048,7 @@ export function dupliquerLEntite(scene: Scene, ent: SceneEntity, contexte: Conte
 }
 
 /** Pose une troupe de `n` copies du personnage `ent` (`placerDesCopies`). Chaque copie tire ses Caractéristiques
- *  au hasard (LDB 77 l.108), sauf sur la fiche d'un individu nommé (`ficheNommee`, LDB 77 l.85), et entre dans les
+ *  au hasard (LDB 77 l.109), sauf sur la fiche d'un individu nommé (`ficheNommee`, LDB 77 l.85), et entre dans les
  *  rencontres de `ent` (`avecLesAppartenancesDe`). Moins de `n` copies quand la couche manque de cases. */
 export function poserUneTroupe(scene: Scene, ent: SceneEntity, n: number, contexte: ContexteDesCopies): { scene: Scene; ids: string[] } {
   const modele: SceneEntity = ficheNommee(ent, contexte.presetDe, contexte.catalogue) ? ent : { ...ent, combat: { ...ent.combat, randomChars: true } };
@@ -1167,6 +1168,7 @@ export function renameDialogueNode(dialogue: Dialogue, from: string, to: string)
   return {
     ...dialogue,
     start: dialogue.start.id === from ? { id: next } : dialogue.start,
+    ...(dialogue.reprises ? { reprises: dialogue.reprises.map((r) => (r.noeud.id === from ? { ...r, noeud: { id: next } } : r)) } : {}),
     nodes: dialogue.nodes.map((n) => ({
       ...n,
       id: n.id === from ? next : n.id,
@@ -1177,7 +1179,7 @@ export function renameDialogueNode(dialogue: Dialogue, from: string, to: string)
 
 /** Supprime le nœud `id` et COUPE chaque `next` qui le visait : le choix mène à la fin
  *  (`dialogueChoiceSchema.next` facultatif). Refusé (dialogue inchangé) pour le nœud de départ, que
- *  `dialogueSchema.start` exige. */
+ *  `dialogueSchema.start` exige. Une reprise qui le visait s'en va avec lui. */
 export function removeDialogueNode(dialogue: Dialogue, id: string): Dialogue {
   if (dialogue.start.id === id || !dialogue.nodes.some((n) => n.id === id)) return dialogue;
   const coupe = (c: DialogueChoice): DialogueChoice => {
@@ -1185,7 +1187,9 @@ export function removeDialogueNode(dialogue: Dialogue, id: string): Dialogue {
     const { next: _coupe, ...reste } = c;
     return reste;
   };
-  return { ...dialogue, nodes: dialogue.nodes.filter((n) => n.id !== id).map((n) => ({ ...n, choices: n.choices.map(coupe) })) };
+  const { reprises, ...reste } = dialogue;
+  const gardees = reprises?.filter((r) => r.noeud.id !== id);
+  return { ...reste, ...(gardees?.length ? { reprises: gardees } : {}), nodes: dialogue.nodes.filter((n) => n.id !== id).map((n) => ({ ...n, choices: n.choices.map(coupe) })) };
 }
 
 /** Crée une rencontre sans membre (id frais). */
@@ -1644,6 +1648,7 @@ const CORPS_NEUFS: { readonly [R in RegistreCreable]: (narratif: NarratifBlock, 
   etats: () => ({ label: tr('ecran.editeur.narratif.etatNeuf'), forme: { kind: 'heros' } }),
   objets: () => ({ type: 'trappings', label: tr('ecran.editeur.narratif.objetNeuf'), accord: 'masculin', categorie: 'trapping', subType: null, availability: null, qualities: [], price: null }),
   ambitions: ({ ambitions }) => ({ titre: tr('ecran.editeur.narratif.ambitionNeuve'), desc: tr('ecran.editeur.narratif.recitNeuf'), sorte: { id: 'ambition-longue' }, etapes: [{ id: idFrais('etape', [], ambitions.flatMap((a) => a.etapes)), desc: tr('ecran.editeur.narratif.etapeNeuve'), quand: { kind: 'always' } }] }),
+  origines: () => ({ titre: tr('ecran.editeur.narratif.origineNeuve'), desc: tr('ecran.editeur.narratif.recitNeuf') }),
   clotures: () => ({ titre: tr('ecran.editeur.narratif.finNeuve'), when: { kind: 'flag', expr: '' } }),
 };
 
@@ -1879,6 +1884,14 @@ export function patchZone(scene: Scene, sel: Sel, patch: PatchDeZone): Scene {
  *  barrière…). `id`, `area` et `z` restent au créateur — ils viennent du geste, pas de l'appelant. */
 export type EffectZoneSeed = Partial<Omit<SceneEffectZone, 'id' | 'area' | 'z'>>;
 
+/** La scène `scene` dont aucun objectif de rencontre ne fait plus tenir la zone `id` (`tenirLesZones`). MyEdO/game#5215 */
+const sansLaZoneDesObjectifs = (scene: Scene, id: string): Scene => ({
+  ...scene,
+  encounters: scene.encounters.map((e) => (e.victoryCondition?.type === 'tenirLesZones' && e.victoryCondition.zones.includes(id)
+    ? { ...e, victoryCondition: { ...e.victoryCondition, zones: e.victoryCondition.zones.filter((z) => z !== id) } }
+    : e)),
+});
+
 function sansLiensDePiece(scene: Scene, id: string, etage?: number): Scene {
   const detacher = <A extends { z: number; roomZoneIds?: string[] }>(partie: A): A => (
     partie.z !== etage && partie.roomZoneIds?.includes(id)
@@ -1916,13 +1929,13 @@ export function addEffectZone(scene: Scene, rect: RectDeCases, z = 0, seed: Effe
   return { scene: { ...scene, effectZones: zones }, id };
 }
 
-/** Renomme une zone d'effet et les références de pièce des étages et façades, jugées sous `cat`.
+/** Renomme une zone d'effet et ses références, celles de pièce des étages et façades et celles des objectifs de rencontre, jugées sous `cat`.
  *  Renvoie la scène inchangée si `from` absent, `to` vide/identique, ou collision d'id. */
 export function renameEffectZone(scene: Scene, from: string, to: string, cat: Catalogue): Scene {
   const next = to.trim();
   const zones = scene.effectZones ?? [];
   if (!next || next === from || zones.some((z) => z.id === next) || !zones.some((z) => z.id === from)) return scene;
-  const sites = jugerSousCatalogue(cat, () => sitesDeLaPortee(sceneSchema, scene, PIECES_DE_LA_SCENE)).filter((site) => site.id === from);
+  const sites = jugerSousCatalogue(cat, () => [PIECES_DE_LA_SCENE, ZONES_DE_LA_SCENE].flatMap((portee) => sitesDeLaPortee(sceneSchema, scene, portee))).filter((site) => site.id === from);
   const copie = reecritSites(scene, sites, next);
   return { ...copie, effectZones: zones.map((zone) => zone.id === from ? { ...zone, id: next } : zone) };
 }

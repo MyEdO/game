@@ -7,7 +7,8 @@ import { draineCascade } from './cascade.testkit';
 import { lesDesA } from './battleRng.testkit';
 import { transmettreLObjet } from './partyFlow';
 import { butinDesVaincus, livrerLeButin } from './combatEffects';
-import { cleDuDeclencheur, tileAt, type Scene } from './monde/scene';
+import { marqueDuDeclencheur } from './monde/decouvertePorteSecrete';
+import { tileAt, type Scene } from './monde/scene';
 import { auCombat, CAT, poserUnDecor } from './optionsDeSurincantation.testkit';
 import { donnerUnTourNeuf } from './combatDeTest.testkit';
 import { E, lancer, passerLeRound, RATE, REUSSIT, scene, type Combat } from './sortJoue.testkit';
@@ -39,7 +40,7 @@ describe('Purification (LDB 48 l.296)', () => {
     return c;
   };
   const detruits = (c: Combat) => [...c.qui('e').items!, ...c.qui('loin').items!].filter((i) => i.destroyed).map((i) => i.uid);
-  const lieu = (c: Combat) => { const s = c.banc.getState(); return [!!s.flags[cleDuDeclencheur('autel')], !!s.flags[cleDuDeclencheur('puits')], !!s.scene!.entities.some((x) => x.id === 'lot'), s.objetsAuSol.lot?.length ?? 0]; };
+  const lieu = (c: Combat) => { const s = c.banc.getState(); return [!!s.flags[marqueDuDeclencheur('autel')], !!s.flags[marqueDuDeclencheur('puits')], !!s.scene!.entities.some((x) => x.id === 'lot'), s.objetsAuSol.lot?.length ?? 0]; };
 
   it('au terme des Rounds que dit le Bonus, l’Influence mineure des flammes se consume ; au double, la modérée', () => {
     const c = allumer();
@@ -138,7 +139,7 @@ describe('Membre flétri, la malédiction du pilleur de tombe (VDM 09 l.416)', (
     const corps = getState().battle!.combatants;
     setState({ battle: null, mode: 'exploration' });
     expect(etat(c)).toEqual([0, 0]);
-    const lignes = butinDesVaincus([corps.find((x) => x.id === 'mort')!], idsDeTest, CAT);
+    const lignes = butinDesVaincus([corps.find((x) => x.id === 'mort')!], 'hostile', idsDeTest, CAT);
     lesDesA(1, 1, () => { livrerLeButin(getState, setState, lignes, Object.fromEntries(lignes.map((l) => [l.uid, 'h'])), corps); draineCascade(getState, 20); });
     expect([maudits(getState().party.find((x) => x.id === 'h')!), maudits(getState().party.find((x) => x.id === 'l')!)]).toEqual([1, 0]);
     lesDesA(1, 1, () => { livrerLeButin(getState, setState, lignes, Object.fromEntries(lignes.map((l) => [l.uid, 'l'])), corps); });

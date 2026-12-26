@@ -2,9 +2,9 @@
  * MODIFICATEURS DE TOUCHE ORDONNÉS (`HitModifier`, `TablesDuJeu.modificateursDeTouche`) — couture
  * d'extension calquée sur `roundHooks`/`turnHooks`, déclarée ici. Les sauvegardes SYNCHRONES « après la
  * touche » vivent ICI, chacune étant un modifier ordonné par `order` qui TESTE
- * une condition et TRANSFORME `res` (l'`AttackResult`). SITE UNIQUE des deux chemins de touche :
- * le coup physique (`applyAttackResult`) et le Projectile magique (`applyCast`/`appliquerTouchePourCible`),
- * qui n'a pas d'arme — la nature du coup se lit sur `ctx.attaque`, jamais sur `weapon.type`. La décision du Destin avant
+ * une condition et TRANSFORME `res` (l'`AttackResult`). SITE UNIQUE des trois chemins de touche :
+ * le coup physique (`applyAttackResult`), la touche sans jet propre (`encaisserLaToucheSansJet`) et le Projectile magique
+ * (`applyCast`/`appliquerTouchePourCible`), qui n'a pas d'arme — la nature du coup se lit sur `ctx.attaque`, jamais sur `weapon.type`. La décision du Destin avant
  * les Dégâts (`destinAvantLesDegats`) y vit aussi pour le sort non Projectile et la manœuvre, qui n'ont pas de chaîne.
  *
  * N'importe RIEN de combatFlow que `crochetsDeBlessure` (`./perteHorsCoup`), lu à l'écriture. Les helpers propres aux sauvegardes (`martyrGuardOf`,
@@ -26,7 +26,9 @@
  */
 import { entreeDe } from '../../data/schemas/catalogue/catalogue';
 import { engagesDe } from '../../engine/engagement';
+import { entreeDeFait } from '../../engine/faits';
 import type { EntreeDuJournal } from '../../engine/journal';
+import { campOf } from '../../engine/relations';
 import type { Jeu } from '../etat';
 import type { Get, Set as SetFn } from '../flowTypes';
 import { opsDuPorteur } from '../../engine/trauma';
@@ -44,7 +46,7 @@ import type { SeuilDeSauvegarde } from '../../engine/traits/dispatch';
 import { D10_AU_MOINS, D100_AU_PLUS, wardSaves, traitCapability } from '../../engine/traits/dispatch';
 import { sauvegardesDesObjets } from '../../engine/pieceDArmure';
 import { sauvegardesDeCoque } from '../../engine/navalTraits';
-import { vientDeMagie } from '../../engine/ops';
+import { amortiDuPremierCoup, consommerLAmorti, resolveFormula, vientDeMagie } from '../../engine/ops';
 import { tablesPosees } from '../tablesPosees';
 import {
   canPushback,
@@ -52,23 +54,21 @@ import {
 import {
   isOutOfAction,
 } from '../../engine/conditions';
-import { entreeDeFait, type Applique } from '../../engine/faits';
-import { consumeActiveFlag, hasActiveFlag } from '../../engine/activeFlags';
 import { blessuresARendre, rendreLesBlessures } from '../../engine/reportDesBlessures';
-import { campOf } from '../../engine/relations';
+import type { Applique } from '../../engine/faits';
 import { dataLabel } from '../../data/schemas/dataLabel';
 import type { DiceSpec } from '../../engine/dice';
 import type { SpellData } from '../../data';
-import { isDispellableSpell, sourceDesDegatsDuSort } from '../../engine/magic';
-import { spellIsOffensive } from '../../engine/polariteDesOps';
-import { amortiParTestDe, attenuationsSubies, incomingDamageNullified, traitsContre, type AmortiParTest, type SourceDeDegats } from '../../engine/mitigation';
+import { blessuresDuProjectile, isDispellableSpell, sourceDesDegatsDuSort } from '../../engine/magic';
+import { sortAttaqueSaCible } from '../../engine/polariteDesOps';
+import { amortiParTestDe, attenuationsSubies, blessuresApresAbsorption, incomingDamageNullified, traitsContre, type AmortiParTest, type SourceDeDegats } from '../../engine/mitigation';
 import { passifsDesObjetsPortes } from '../../engine/passifsDObjet';
 import { pouvoirDeLObjet } from '../../engine/consumables';
 import { estCharge } from '../../engine/recharge';
-import { bonus, effectiveChar } from '../../engine/characteristics';
 import { porteurDeCritique } from '../../engine/critical';
 import { isUnarmed, paIgnoresParLaTouche } from '../../engine/items';
-import { woundsFromHit } from '../../engine/woundsCalc';
+import { mitigationDuCoup, woundsFromHit } from '../../engine/woundsCalc';
+import { combatantsWithinRadius } from '../monde/combatGeometry';
 import { sourceDuCoup, typesDeLArme } from '../../engine/typesDeDegats';
 import { porteeEnCases } from '../../engine/grid';
 import { reculPerturbant } from '../combatPlacement';
@@ -89,12 +89,14 @@ import { effetsAgissants } from '../../engine/suspension';
 
 // ── Helpers propres aux sauvegardes ──
 
-/** Martyr (LDB 43 l.99) : le prêtre (vivant, présent) qui encaisse à la place de `target`, ou null. */
-export function martyrGuardOf(etat: Jeu, target: Combatant): { priest: Combatant; be?: number } | null {
-  const garde = effetsAgissants(target).find((e) => e.martyrGuard);
-  if (!garde?.martyrGuard || garde.martyrGuard === target.id) return null;
-  const priest = actorIn(etat, garde.martyrGuard);
-  return priest && !isOutOfAction(priest) && !priest.dead ? { priest, be: garde.martyrBE } : null;
+/** Le prêtre, vivant et présent, qui reçoit les Dégâts à la place de `target`, et ce qu'il ajoute à son Bonus d'Endurance contre
+ *  eux ; ou null. LDB 43 l.107 ; CRB 067 l.288 */
+export function martyrGuardOf(etat: Jeu, target: Combatant, cat: Catalogue): { pretre: Combatant; ajoutAuBE: number } | null {
+  const garde = effetsAgissants(target).find((e) => e.martyrGuard)?.martyrGuard;
+  if (!garde || garde.pretre === target.id) return null;
+  const pretre = actorIn(etat, garde.pretre);
+  if (!pretre || isOutOfAction(pretre) || pretre.dead) return null;
+  return { pretre, ajoutAuBE: resolveFormula(garde.ajoutAuBE, pretre, undefined, undefined, undefined, undefined, undefined, {}, cat) };
 }
 
 /** LES AURAS PORTÉES qui COUVRENT la cible (L11 — Bouclier anti-flèches / Dôme) : celles d'un porteur
@@ -115,7 +117,8 @@ function aurasCouvrant<T extends { radiusMeters: number }>(
       const aura = lire(e);
       if (!aura) continue;
       const r = porteeEnCases(aura.radiusMeters, echelleDe(scene));
-      if (distanceDeCombat(scene, w, target) <= r && distanceDeCombat(scene, w, attacker) > r) out.push(aura);
+      const couverts = combatantsWithinRadius(scene, w.pos, w.altitude, r, [target, attacker], undefined, (_centre, c) => distanceDeCombat(scene, w, c));
+      if (couverts.includes(target) && !couverts.includes(attacker)) out.push(aura);
     }
   }
   return out;
@@ -154,9 +157,14 @@ function sauvegardesPerduesAuContact(combatants: Combatant[], target: Combatant,
   return redoutes.size > 0 && engagesDe(target, combatants, cat).some((c) => c.traits?.some((t) => redoutes.has(t.id)));
 }
 
+/** La touche est-elle un coup que la cible reçoit, sauvegarde et Destin offerts : elle porte ses Dégâts, ou ses seuls effets
+ *  de touche ? LDB 85 l.75, l.98, l.278 ; CRB 025 l.25 */
+const estUnCoupRecu = (res: Pick<AttackResult, 'hit' | 'sansPrise'>): boolean =>
+  toucheAvecPrise(res) || (res.hit && (res.sansPrise === 'sans-degats' || res.sansPrise === 'ethere'));
+
 /** LES SAUVEGARDES offertes à la cible CONTRE CE COUP : celles de ses propres Traits
  *  (Démoniaque `LDB 85 l.98`, Protection `LDB 85 l.278`), celles qu'une zone lui octroie
- *  (Dôme `LDB 47 l.410` — branche `attaque === 'melee'` ci-dessous), celles que ses effets lui donnent contre cette `source`
+ *  (Dôme `LDB 47 l.410` : aucune contre une mêlée qui n'est pas magique), celles que ses effets lui donnent contre cette `source`
  *  (`traitsContre`, `LDB 48 l.262`), lues par UN SEUL collecteur d'Indices
  *  (`engine/traits/dispatch.wardSaves`), et celles des objets qu'elle porte (`sauvegardesDesObjets`, `ADE II 04 l.368`,
  *  `l.370`, `l.395`) et celles des Traits navals d'une coque (`sauvegardesDeCoque`, `SKC 23 l.33`). La SOURCE voyage avec son seuil : le journal nomme celle qui a réellement sauvé, et `dome` dit
@@ -172,7 +180,7 @@ export function seuilsDeSauvegarde(
   cat: Catalogue,
 ): SeuilDeSauvegarde[] {
   const coup = { projectileMagique: attaque === 'magique', magique: source.magique };
-  const octroyes = attaque === 'melee' ? [] : domeWardTraits(combatants, attacker, target, scene);
+  const octroyes = attaque === 'melee' && !source.magique ? [] : domeWardTraits(combatants, attacker, target, scene);
   // CHOIX D'IMPLÉMENTATION non sourcé — le RAW (LDB 47 l.410) OCTROIE le Trait et reste MUET sur le
   // cumul : ici un Trait ne se possède qu'UNE fois, donc deux dômes couvrants (ou un dôme sur un porteur
   // qui a déjà le Trait) n'offrent pas deux dés : UN seul par id de Trait, au meilleur Indice, la
@@ -239,7 +247,7 @@ export function ouvrirLaFenetreDuDestin(get: Get, set: SetFn, p: NonNullable<Jeu
 
 /**
  * POUSSE l'étape de SAUVEGARDE (#1508) — FABRIQUE UNIQUE des chemins de touche
- * (coup physique, Projectile magique, Sort non projectile et manœuvre, ADE II 04 l.479 ; LDB 48 l.262) : même étape, même lecture, un seul endroit à changer.
+ * (coup physique, touche sans jet, manœuvre, Projectile magique et Sort non projectile, ADE II 04 l.479) : même étape, même lecture, un seul endroit à changer.
  *
  * AUCUNE gate de possession sur le TIRAGE, comme pour la table d'un Critique : l'étape est poussée pour
  * TOUT porteur (héros, PNJ, démon) et c'est le SOCLE qui décide de la fenêtre — un porteur qu'aucun siège
@@ -258,6 +266,17 @@ export function pousserSauvegarde(set: SetFn, porteurId: string, seuils: SeuilDe
     actorId: porteurId,
     seuil: seuils[0],
     wardSave: { seuils, suite },
+    ...(suite.mode === 'projectile' ? { meta: { differeLaSuite: true } } : {}),
+  }, revealPurpose('sequence', false));
+}
+
+/** POUSSE l'étape du dé que l'objet porté `absorption.objet` retranche des Blessures du coup de `suite`, tiré par son
+ *  porteur. ADE II 04 l.481 */
+export function pousserAbsorption(set: SetFn, porteurId: string, { objet, dice }: AbsorptionDUnObjet, suite: SauvegardeSuite): void {
+  pushDie(set, {
+    id: `absorption-${porteurId}`, kind: 'absorption', icon: 'journal/critique',
+    label: t('step.absorption', { objet: dataLabel(objet.label) }),
+    spec: dice, actorId: porteurId, absorption: { objet: objet.uid, suite },
     ...(suite.mode === 'projectile' ? { meta: { differeLaSuite: true } } : {}),
   }, revealPurpose('sequence', false));
 }
@@ -294,7 +313,7 @@ export function organicProjectile(w: Weapon): boolean {
 /** Les seuils des objets portés de `cible` qui font échouer sur elle le Sort hostile `sort` : une Prière n'est pas un
  *  Sort. ADE II 04 l.479 */
 export function seuilsContreLeSort(cible: Combatant, sort: SpellData, cat: Catalogue): SeuilDeSauvegarde[] {
-  if (!spellIsOffensive(sort, cat) || !isDispellableSpell(sort)) return [];
+  if (!sortAttaqueSaCible(sort, cat) || !isDispellableSpell(sort)) return [];
   return passifsDesObjetsPortes(cible, cat).flatMap(({ src, ops }) => ops.flatMap((op) => (op.op === 'echecDuSortHostile'
     ? [{ ...D100_AU_PLUS, indice: op.chance, source: { kind: src.kind, id: src.id }, dome: false }] : [])));
 }
@@ -311,7 +330,7 @@ export function seuilsContre(cible: Combatant, source: SourceDeDegats, cat: Cata
 }
 
 /** L'objet porté de `cible`, chargé, qui retranche un dé des Blessures de l'attaque qu'elle subit. ADE II 04 l.481 */
-function absorptionDeLaCible(etat: LectureDeTouche['etat'], cible: Combatant, cat: Catalogue): AbsorptionDUnObjet | undefined {
+export function absorptionDeLaCible(etat: Pick<Jeu, 'campaignNarratif' | 'gameTime'>, cible: Combatant, cat: Catalogue): AbsorptionDUnObjet | undefined {
   const resoudre = objetDuNarratif(etat.campaignNarratif, cat);
   for (const { op, objet } of attenuationsSubies(cible, 'blessures', cat)) {
     if (!objet) continue;
@@ -319,6 +338,11 @@ function absorptionDeLaCible(etat: LectureDeTouche['etat'], cible: Combatant, ca
     if (!pouvoir || estCharge(objet, pouvoir, etat.gameTime)) return { objet, dice: op.dice };
   }
   return undefined;
+}
+
+/** La touche ignore-t-elle le Bonus d'Endurance de `porteur` : par son arme, ou par le Sort qui la porte ? ACE 05 l.708 ; LDB 46 l.101 */
+function ignoreLeBE({ weapon, attacker, res, spell }: Pick<LectureDeTouche, 'weapon' | 'attacker' | 'res' | 'spell'>, porteur: Combatant, cat: Catalogue): boolean {
+  return spell ? !!spell.ignoreBE : mitigationDuCoup(weapon, porteur, res.location, attacker, cat).be === 'ignore';
 }
 
 // ── Mode de touche ────────────────────────────────────────────────────────────────────────────────
@@ -416,8 +440,8 @@ export interface HitModifierCtx {
   /** LA PORTE du Test de la cible qui amortit un coup d'arme (VDM 11 l.288) : l'appelant pousse l'étape sur la touche `res` et
    *  SUSPEND sa résolution. Absente d'un Projectile, qu'aucun Test n'amortit. */
   ouvrirLeTestDAmorti?: (op: AmortiParTest, res: AttackResult) => void;
-  /** Les seuils qui font échouer le Sort de cette touche sur la cible (`seuilsContreLeSort`), avant les siens. */
-  seuilsDuSort?: readonly SeuilDeSauvegarde[];
+  /** Le Projectile magique qui porte cette touche. */
+  spell?: SpellData;
   /** Un TIERS a encaissé à la place de la cible (Martyr) — l'appelant en tire ce qui ne relève pas des
    *  modificateurs (l'interruption de Focalisation vit dans `combatFlow`, que ce module n'importe pas). */
   encaisse?: (c: Combatant, pb: number) => void;
@@ -432,7 +456,7 @@ export type TypeDAttaque = 'melee' | 'distance' | 'magique';
 
 /** Ce qu'un modifier lit d'une touche, sans rien écrire : l'état, les protagonistes, l'arme, la nature de l'attaque et
  *  le `res` COURANT. */
-export type LectureDeTouche = Pick<HitModifierCtx, 'attacker' | 'target' | 'weapon' | 'attaque' | 'res' | 'differe' | 'seuilsDuSort'>
+export type LectureDeTouche = Pick<HitModifierCtx, 'attacker' | 'target' | 'weapon' | 'attaque' | 'res' | 'differe' | 'spell'>
   & { etat: Jeu & Partial<CatalogueDeLaPartie> };
 
 /** Ce qu'un modifier fait d'une touche : le `res` réécrit ; les seuils d'une sauvegarde, ou le choix du Destin de la
@@ -561,21 +585,20 @@ export const TABLES = {
       // SITE UNIQUE de la sauvegarde (Démoniaque LDB 85 l.98, Protection LDB 85 l.278, le Trait qu'un Dôme
       // octroie, LDB 47 l.410, l'objet porté, ADE II 04 l.368) : un seul collecteur d'Indices, quelle que soit la
       // provenance. Ce modifier ne ROULE RIEN (#1508) : il DÉCLARE ses seuils à la porte, qui pousse l'étape
-      // de dé pour TOUT porteur (`combatFlow.pousserSauvegarde`) ; la touche revient ici avec sa sauvegarde
+      // de dé pour TOUT porteur (`pousserSauvegarde`) ; la touche revient ici avec sa sauvegarde
       // DÉCIDÉE (`res.sauvegarde`), et c'est ce champ qui interdit un second dé quand le même coup repasse
       // par les modificateurs après une autre fenêtre (Déviation Critique).
       id: 'ward-saves',
       order: 10,
-      toucher: ({ etat, attacker, target, weapon, attaque, res, seuilsDuSort = [] }) => {
-        if (!toucheAvecPrise(res)) return { res }; // LDB 85 l.98, l.278 : « après chaque coup reçu »
+      toucher: ({ etat, attacker, target, weapon, attaque, res, spell }) => {
+        if (!estUnCoupRecu(res)) return { res };
         // Sauvegarde déjà tombée : on APPLIQUE son issue. « le coup est ignoré, même s'il s'agit d'un
         // critique » (LDB 85 l.98) — le dé, lui, se lit à sa rangée ou à sa trace (`unwitnessedTraceLines`).
         if (res.sauvegarde) return { res: res.sauvegarde.sauve ? toucheSauvee(res) : res };
         const cat = catalogueDu(etat);
-        const sort = 'cible' in res.issue ? entreeDe('spells', res.issue.sort?.id, cat) : undefined;
-        const source: SourceDeDegats = attaque === 'magique' && sort ? sourceDesDegatsDuSort(attacker, sort, cat)
+        const source: SourceDeDegats = spell ? sourceDesDegatsDuSort(attacker, spell, cat)
           : { ...sourceDuCoup(weapon, attacker, cat), magique: attaque === 'magique' || vientDeMagie(target, { weapon, caster: attacker }, cat) };
-        const seuils = [...seuilsDuSort, ...seuilsDeSauvegarde(etat.battle?.combatants ?? [], attacker, target, attaque, etat.scene, source, res.location ?? 'corps', cat)];
+        const seuils = [...(spell ? seuilsContreLeSort(target, spell, cat) : []), ...seuilsDeSauvegarde(etat.battle?.combatants ?? [], attacker, target, attaque, etat.scene, source, res.location ?? 'corps', cat)];
         // GRAPPE DÉPENDANTE : les seuils partent ENSEMBLE à la porte, qui n'en ouvre qu'UN à la fois — le
         // suivant n'existe que si le précédent a raté, aucun dé n'est minté d'avance.
         return seuils.length ? { res, seuils } : { res };
@@ -590,7 +613,7 @@ export const TABLES = {
       order: 8,
       toucher: ({ etat, attacker, target, weapon, attaque, res }) => {
         if (res.hit && attaque === 'distance' && weapon && wardedAgainst(etat.battle?.combatants ?? [], attacker, target, weapon, etat.scene, catalogueDu(etat))) {
-          return { res: { ...res, woundsLost: 0, damage: 0, sansPrise: 'bouclier-anti-fleches' } };
+          return { res: { ...res, woundsLost: 0, damage: 0, autoKill: false, sansPrise: 'bouclier-anti-fleches' } };
         }
         return { res };
       },
@@ -613,7 +636,7 @@ export const TABLES = {
       id: 'destin-avant-les-degats',
       order: 20,
       toucher: ({ etat, attacker, target, res }) => {
-        if (!res.destin && !toucheAvecPrise(res)) return { res };
+        if (!res.destin && !estUnCoupRecu(res)) return { res };
         const destin = destinAvantLesDegats(target, res.destin, catalogueDu(etat));
         if (destin === 'offert') return { res, destin: true };
         if (destin === 'garde') return { res };
@@ -629,8 +652,9 @@ export const TABLES = {
       toucher: (l) => {
         const { etat, target, res } = l;
         if (res.absorption !== undefined || !toucheAvecPrise(res) || !res.woundsLost || res.autoKill || res.degatsTransferes) return { res };
-        const absorption = absorptionDeLaCible(etat, target, catalogueDu(etat));
-        return absorption && !martyrGuardOf(etat, target) && !modeDeLaTouche(l)?.() ? { res, absorption } : { res };
+        const cat = catalogueDu(etat);
+        const absorption = absorptionDeLaCible(etat, target, cat);
+        return absorption && !martyrGuardOf(etat, target, cat) && !modeDeLaTouche(l)?.() ? { res, absorption } : { res };
       },
     },
     {
@@ -640,30 +664,29 @@ export const TABLES = {
       order: 35,
       toucher: (l) => {
         const { etat, target, res } = l;
-        if (res.amorti !== undefined || !toucheAvecPrise(res) || !res.woundsLost || res.autoKill || res.degatsTransferes || !hasActiveFlag(target, 'premierCoupAmorti')) return { res };
-        if (martyrGuardOf(etat, target) || modeDeLaTouche(l)?.()) return { res };
-        return {
-          res: { ...res, amorti: bonus(effectiveChar(target, 'endurance', catalogueDu(etat))) },
-          ecrire: () => {
-            const libelle = consumeActiveFlag(target, 'premierCoupAmorti');
-            return libelle === null ? [] : [entreeDeFait(target, { genre: 'effet', cible: target.id, camp: campOf(target), op: { op: 'premierCoupAmorti' }, valeur: -1 }, { libelle: dataLabel(libelle) })];
-          },
-        };
+        if (res.amorti !== undefined || !toucheAvecPrise(res) || !res.woundsLost || res.autoKill || res.degatsTransferes) return { res };
+        const cat = catalogueDu(etat);
+        const amorti = amortiDuPremierCoup(target, cat);
+        if (amorti === undefined || martyrGuardOf(etat, target, cat) || modeDeLaTouche(l)?.()) return { res };
+        return { res: { ...res, amorti: ignoreLeBE(l, target, cat) ? 0 : amorti }, ecrire: () => consommerLAmorti(target) };
       },
     },
     {
       // Martyr : LDB 43 l.107 ; CRB 067 l.288 ; le Critique reste sur la cible (LDB 14 l.3, LDB 13 l.159).
       id: 'martyr',
       order: 40,
-      toucher: ({ etat, attacker, target, weapon, res }) => {
+      toucher: ({ etat, attacker, target, weapon, res, spell }) => {
         const raw = res.damage ?? res.woundsLost;
-        const garde = res.hit && !res.degatsTransferes && raw ? martyrGuardOf(etat, target) : null;
-        if (!garde || !raw) return { res };
-        const { priest } = garde;
-        // LDB 13 l.159, LDB 43 l.107.
-        const lieu = res.location ?? 'corps';
         const cat = catalogueDu(etat);
-        const taken = woundsFromHit(weapon, priest, lieu, raw - (garde.be ?? bonus(effectiveChar(priest, 'endurance', cat))), -paIgnoresParLaTouche(priest, lieu, weapon, jetPourToucherDe(res), cat), 1, attacker, cat, 0, res.netSL);
+        const martyr = res.hit && !res.degatsTransferes && raw ? martyrGuardOf(etat, target, cat) : null;
+        if (!martyr || !raw) return { res };
+        const { pretre: priest } = martyr;
+        // LDB 13 l.159
+        const lieu = res.location ?? 'corps';
+        const amorti = ignoreLeBE({ weapon, attacker, res, spell }, priest, cat) ? 0 : martyr.ajoutAuBE;
+        const taken = spell
+          ? blessuresApresAbsorption(blessuresDuProjectile(attacker, priest, spell, raw, lieu, cat), { amorti })
+          : woundsFromHit(weapon, priest, lieu, raw - amorti, -paIgnoresParLaTouche(priest, lieu, weapon, jetPourToucherDe(res), cat), 1, attacker, cat, 0, res.netSL);
         return {
           res: { ...res, woundsLost: 0, degatsTransferes: true, incidents: [...(res.incidents ?? []), { id: 'martyr', pretre: nomDe(priest) }] },
           encaisse: { porteur: priest, pb: taken },

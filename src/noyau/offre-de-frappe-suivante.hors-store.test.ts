@@ -20,6 +20,7 @@ import { hoteOrphelin } from './slotsDeJet';
 import { coupFerme, champAttendSaFenetre } from './targetingHolder';
 import { pushDisplay } from './rollSeam';
 import { openAttackCascade } from './combatFlow';
+import { PASSE } from './laissezPasser.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -59,7 +60,7 @@ function frappePrimaire(): string[] {
     if (hoteOrphelin(s, st)) fautes.push(st!.id);
   });
   openAttackCascade(g, banc.setState, { attackerId: 'h', targetId: 'e1', location: null, result: null }, 'Attaque', 'action/attaquer');
-  banc.setState({ pendingAttack: { ...g().pendingAttack!, result: touche(), defenseEnv: { parade: [], esquive: [] } } });
+  banc.setState({ pendingAttack: { passe: PASSE, ...g().pendingAttack!, result: touche(), defenseEnv: { parade: [], esquive: [] } } });
   g().jetValider('attaque');
   desabonner();
   return fautes;

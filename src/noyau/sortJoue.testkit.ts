@@ -31,7 +31,7 @@ export function lancer(combat: Combat, id: string, { cible, en, choix, de = 50, 
   lesDesA(de, de, () => {
     if (jeu().pendingCast?.zone && en) castCommitZone(jeu, combat.banc.setState, en);
     jeu().jetValider('incantation');
-    if (jeu().pendingCascade?.participants[jeu().pendingCascade!.cursor].kind === 'dureeDuSort') { avanceEtapeCascade(jeu); jeu().jetValider('incantation'); }
+    if (jeu().pendingCascade?.participants[jeu().pendingCascade!.cursor].kind === 'deDuSort') { avanceEtapeCascade(jeu); jeu().jetValider('incantation'); }
     draineCascade(jeu, 60, (etape) => (etape.kind === 'contactDuSort' ? REUSSIT : undefined), elire(elus));
   });
   return { ...combat, dr };

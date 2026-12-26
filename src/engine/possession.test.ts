@@ -7,6 +7,7 @@ import {
   possessionTotalEnc,
   possessionLoadEnc,
   canEmbark,
+  objetsSurElle,
   profilDeLaBete,
   type Possession,
 } from './possession';
@@ -133,12 +134,17 @@ describe('possessionRideable — EDOC 07 l.157-161 (Incidents de monte)', () => 
     expect(possessionRideable(bete({ destroyed: true }), cat)).toBe(false);
   });
 
+  it('bête Inconsciente : non montable (LDB 16 l.113)', () => {
+    expect(possessionRideable(bete({ corps: { conditions: [{ id: 'inconscient', value: 1 }] } }), cat)).toBe(false);
+    expect(possessionRideable(bete({ corps: { conditions: [{ id: 'extenue', value: 1 }] } }), cat)).toBe(true);
+  });
+
   it('un incident déclaré `preventsMount` rend la bête non montable', () => {
-    expect(possessionRideable(bete({ mountInjury: 'incident-bloquant' as never }), cat)).toBe(false);
+    expect(possessionRideable(bete({ mountInjuries: ['incident-benin', 'incident-bloquant'] as never[] }), cat)).toBe(false);
   });
 
   it('un incident sans `preventsMount` la laisse montable', () => {
-    expect(possessionRideable(bete({ mountInjury: 'incident-benin' as never }), cat)).toBe(true);
+    expect(possessionRideable(bete({ mountInjuries: ['incident-benin'] as never[] }), cat)).toBe(true);
   });
 
   it('un véhicule ne se « monte » pas (se conduit)', () => {
@@ -190,7 +196,7 @@ describe('possessionTotalEnc — scénario-étalon TERRESTRE (§5, T1-c2, #616)'
     expect(possessionTotalEnc(charrette, registry, cat)).toBe(27);
   });
 
-  it('mule chargée (avec-son-proprietaire, rien d’embarqué) : ownEnc bête (6, Taille Moyenne, MDG 12 l.25-33) + cargo (4) + items (1) = 11', () => {
+  it('mule chargée (avec-son-proprietaire, rien d’embarqué) : ownEnc bête (6, Taille Moyenne, MDG 12 l.27-35) + cargo (4) + items (1) = 11', () => {
     expect(possessionTotalEnc(muleChargee, registry, cat)).toBe(11);
   });
 
@@ -200,7 +206,7 @@ describe('possessionTotalEnc — scénario-étalon TERRESTRE (§5, T1-c2, #616)'
   });
 });
 
-describe('possessionTotalEnc — Taille d’un statbloc CUSTOM à bord (MDG 12 l.25-33)', () => {
+describe('possessionTotalEnc — Taille d’un statbloc CUSTOM à bord (MDG 12 l.27-35)', () => {
   /** Une bête à fiche d'auteur, seule, sans charge : son total est son poids propre. */
   const enc = (custom: Partial<CustomStatblock>): number => {
     const bete: Possession = {
@@ -270,6 +276,33 @@ describe('possessionLoadEnc — charge PORTÉE, EXCLUT le poids propre (#620 Lot
     const fleetRegistry = [navire, muleVideEmbarquee];
     // La barge déclarée n'a pas d'`enc` propre (0) ; la mule VIDE embarquée pèse son CORPS (6) dans la cale.
     expect(possessionTotalEnc(navire, fleetRegistry, cat)).toBe(6);
+  });
+});
+
+describe('objetsSurElle — ce qu’une bête a sur elle, et son chargement (#6267)', () => {
+  const objet = (uid: string, champs: Partial<Possession['items'][number]> = {}) => ({ uid, enc: 1, equipped: false, ...champs }) as Possession['items'][number];
+  const portee = bete({
+    items: [
+      objet('charge'), objet('selle', { equipped: true }), objet('griffe'), objet('nee', { possessionDeDepart: 'pos-1' }), objet('d-une-autre', { possessionDeDepart: 'pos-9' }),
+      objet('sacoche', { equipped: true }), objet('dans-la-sacoche', { inside: 'sacoche' }), objet('ballot'), objet('dans-le-ballot', { inside: 'ballot' }),
+    ],
+    corps: { loadouts: [{ id: 'lo-1' }, { id: 'lo-2', secondaire: 'griffe' }] },
+  }) as Possession & { nature: 'bete' };
+
+  it('ce qu’elle porte, ce que tient un de ses sets, ce qui est né avec elle, et le contenu de leurs contenants', () => {
+    expect(portee.uid, 'prémisse').toBe('pos-1');
+    expect(objetsSurElle(portee, cat).map((i) => i.uid)).toEqual(['selle', 'griffe', 'nee', 'sacoche', 'dans-la-sacoche']);
+  });
+
+  it('un serviteur a tout son sac sur lui (#6536)', () => {
+    const { uid, ownerId, location, items, ref } = portee;
+    expect(objetsSurElle({ uid, ownerId, location, items, ref, nature: 'serviteur' }, cat)).toEqual(items);
+  });
+
+  it('ce qui est né avec elle ne compte pas dans sa charge, tout le reste si (MDG 12 l.37)', () => {
+    const sansNee = { ...portee, items: portee.items.filter((i) => i.uid !== 'nee') };
+    expect(possessionLoadEnc(portee, [portee], cat)).toBe(possessionLoadEnc(sansNee, [sansNee], cat));
+    expect(possessionLoadEnc(portee, [portee], cat)).toBeGreaterThan(0);
   });
 });
 

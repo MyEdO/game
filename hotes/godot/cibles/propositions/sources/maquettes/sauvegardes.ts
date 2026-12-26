@@ -13,7 +13,7 @@ import { MAINTENANT, instantEnEntite } from './systeme.ts';
 /** L'emplacement `slot` sous son nom (`zonesDesSauvegardes`, `src/hote/sauvegardes.ts`) : la sauvegarde qu'il porte en
  *  page (son instant de jeu, le moment réel `le`), ou sa ligne « vide » ; « Charger » s'il en porte une, joué à
  *  l'Entrée s'il est `vise` ; « Sauvegarder » sur un emplacement manuel, fermé de `refus`. */
-const emplacement = (slot: AnySlot, nom: string, porte: { instant: Instant; le: string } | null, refus: string | null, vise = false): Entite => {
+const emplacement = (slot: Exclude<AnySlot, 'halte'>, nom: string, porte: { instant: Instant; le: string } | null, refus: string | null, vise = false): Entite => {
   const page = porte && instantEnEntite(`sauvegarde/${slot}`, porte.instant);
   return {
     ...entite(`emplacement/${slot}`, nom, [

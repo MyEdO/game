@@ -5614,7 +5614,8 @@
     },
     "grantGroups": [
       "bete",
-      "monstres"
+      "monstres",
+      "squigs"
     ],
     "milieux": [
       "souterrain"
@@ -6698,7 +6699,8 @@
     },
     "grantGroups": [
       "peau-verte",
-      "gobelins-et-snotlings"
+      "gobelins-et-snotlings",
+      "snotlings"
     ],
     "milieux": [
       "montagne",
@@ -6927,7 +6929,8 @@
       "species": "gobelin"
     },
     "grantGroups": [
-      "peau-verte"
+      "peau-verte",
+      "hobgobelins"
     ],
     "milieux": [
       "prairie",
@@ -10395,6 +10398,191 @@
     ]
   },
   {
+    "id": "katarina-briesach",
+    "type": "creatures",
+    "label": "Katarina Briesach",
+    "title": "Champion du Chaos (mutant)",
+    "named": true,
+    "folder": "Cultistes, les égarés et les damnés",
+    "source": {
+      "book": "altdorf-couronne-de-l-empire",
+      "page": 216,
+      "note": "ACE 11 l.78-96"
+    },
+    "descRef": {
+      "book": "altdorf-couronne-de-l-empire",
+      "ch": "11",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "le-culte-du-cadavre-exquis",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 6,
+          "sum": "ae87c4dc4d016fe5"
+        }
+      ]
+    },
+    "char": {
+      "M": 4,
+      "capacite-de-combat": 55,
+      "capacite-de-tir": 30,
+      "force": 45,
+      "endurance": 45,
+      "initiative": 45,
+      "agilite": 60,
+      "dexterite": 40,
+      "intelligence": 35,
+      "force-mentale": 55,
+      "sociabilite": 35,
+      "B": 21
+    },
+    "traits": [
+      {
+        "id": "a-distance",
+        "value": 4,
+        "arg": "bolas",
+        "range": 12
+      },
+      {
+        "id": "arme",
+        "value": 8,
+        "arg": "epee"
+      },
+      {
+        "id": "armure",
+        "value": 5
+      },
+      {
+        "id": "champion"
+      },
+      {
+        "id": "corruption",
+        "arg": "mineure"
+      },
+      {
+        "id": "mutation",
+        "arg": "articulation-supplementaire-aux-jambes"
+      },
+      {
+        "id": "mutation",
+        "arg": "beaute-surnaturelle"
+      },
+      {
+        "id": "mutation",
+        "arg": "doigts-distendus"
+      },
+      {
+        "id": "perturbant"
+      }
+    ],
+    "optionals": [],
+    "skills": [
+      {
+        "id": "athletisme",
+        "value": 65
+      },
+      {
+        "id": "calme",
+        "value": 60
+      },
+      {
+        "id": "charme",
+        "value": 45
+      },
+      {
+        "id": "commandement",
+        "value": 45
+      },
+      {
+        "id": "corps-a-corps",
+        "value": 65,
+        "spec": "bagarre"
+      },
+      {
+        "id": "corps-a-corps",
+        "value": 75,
+        "spec": "base"
+      },
+      {
+        "id": "discretion",
+        "value": 70,
+        "spec": "urbaine"
+      },
+      {
+        "id": "esquive",
+        "value": 65
+      },
+      {
+        "id": "intimidation",
+        "value": 50
+      },
+      {
+        "id": "projectiles",
+        "value": 75,
+        "spec": "lancer"
+      },
+      {
+        "id": "resistance",
+        "value": 55
+      }
+    ],
+    "talents": [
+      {
+        "id": "ambidextre",
+        "times": 2
+      },
+      {
+        "id": "battement"
+      },
+      {
+        "id": "desarmer"
+      },
+      {
+        "id": "destinee",
+        "spec": "Attention aux flammes de la passion"
+      },
+      {
+        "id": "dur-a-cuire"
+      },
+      {
+        "id": "maitrise-du-combat",
+        "times": 3
+      },
+      {
+        "id": "renversement"
+      },
+      {
+        "id": "souplesse-feline"
+      },
+      {
+        "id": "vigilance"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "bolas"
+      },
+      {
+        "id": "bouton-brulant"
+      },
+      {
+        "id": "epee"
+      }
+    ],
+    "spells": [],
+    "appearance": {
+      "species": "humain",
+      "tenue": "spadassin",
+      "armurePortee": true
+    },
+    "followsCharacterRules": true,
+    "grantGroups": [
+      "cultiste",
+      "humain"
+    ]
+  },
+  {
     "id": "sanguinaire-de-khorne",
     "type": "creatures",
     "label": "Sanguinaire de Khorne",
@@ -12964,7 +13152,10 @@
         "page": 14,
         "note": "ZI 01 l.162"
       }
-    }
+    },
+    "grantGroups": [
+      "gobelins-des-forets"
+    ]
   },
   {
     "id": "chamane-gobelin-des-forets",
@@ -14124,7 +14315,10 @@
         "page": 28,
         "note": "ZI 02 l.147"
       }
-    }
+    },
+    "grantGroups": [
+      "gobelins-de-la-nuit"
+    ]
   },
   {
     "id": "dragon-de-la-foret",
@@ -76585,7 +76779,8 @@
       "species": "gobelin"
     },
     "grantGroups": [
-      "peau-verte"
+      "peau-verte",
+      "gobelins-et-snotlings"
     ],
     "milieux": [
       "montagne",
@@ -76726,7 +76921,8 @@
       "species": "gobelin"
     },
     "grantGroups": [
-      "peau-verte"
+      "peau-verte",
+      "gobelins-et-snotlings"
     ],
     "milieux": [
       "montagne",
@@ -77479,7 +77675,7 @@
       },
       {
         "id": "focalisation",
-        "choix": true,
+        "spec": "waaagh-mineure",
         "value": 40
       },
       {
@@ -77538,7 +77734,8 @@
         "id": "magie-mineure"
       },
       {
-        "id": "magie-des-arcanes"
+        "id": "magie-des-arcanes",
+        "spec": "waaagh-mineure"
       }
     ],
     "trappings": [
@@ -77683,7 +77880,7 @@
       },
       {
         "id": "focalisation",
-        "choix": true,
+        "spec": "waaagh-mineure",
         "value": 60
       },
       {
@@ -77759,7 +77956,8 @@
         "id": "magie-mineure"
       },
       {
-        "id": "magie-des-arcanes"
+        "id": "magie-des-arcanes",
+        "spec": "waaagh-mineure"
       },
       {
         "id": "seconde-vue",
@@ -77930,7 +78128,7 @@
       },
       {
         "id": "focalisation",
-        "choix": true,
+        "spec": "waaagh-mineure",
         "value": 90
       },
       {
@@ -78004,7 +78202,8 @@
         "id": "magie-mineure"
       },
       {
-        "id": "magie-des-arcanes"
+        "id": "magie-des-arcanes",
+        "spec": "waaagh-mineure"
       },
       {
         "id": "seconde-vue",
@@ -78039,7 +78238,8 @@
       "species": "gobelin"
     },
     "grantGroups": [
-      "peau-verte"
+      "peau-verte",
+      "gobelins-et-snotlings"
     ],
     "milieux": [
       "montagne",
@@ -78098,7 +78298,8 @@
     },
     "grantGroups": [
       "peau-verte",
-      "gobelins-et-snotlings"
+      "gobelins-et-snotlings",
+      "snotlings"
     ],
     "milieux": [
       "montagne",
@@ -78283,7 +78484,8 @@
     },
     "grantGroups": [
       "peau-verte",
-      "gobelins-et-snotlings"
+      "gobelins-et-snotlings",
+      "snotlings"
     ],
     "milieux": [
       "montagne",
@@ -79629,7 +79831,7 @@
       },
       {
         "id": "focalisation",
-        "choix": true,
+        "spec": "waaagh-majeure",
         "value": 65
       },
       {
@@ -79692,7 +79894,8 @@
         "id": "magie-mineure"
       },
       {
-        "id": "magie-des-arcanes"
+        "id": "magie-des-arcanes",
+        "spec": "waaagh-majeure"
       }
     ],
     "trappings": [
@@ -79854,7 +80057,7 @@
       },
       {
         "id": "focalisation",
-        "choix": true,
+        "spec": "waaagh-majeure",
         "value": 85
       },
       {
@@ -79904,7 +80107,8 @@
         "id": "magie-mineure"
       },
       {
-        "id": "magie-des-arcanes"
+        "id": "magie-des-arcanes",
+        "spec": "waaagh-majeure"
       },
       {
         "id": "seconde-vue",
@@ -80078,7 +80282,7 @@
       },
       {
         "id": "focalisation",
-        "choix": true,
+        "spec": "waaagh-majeure",
         "value": 115
       },
       {
@@ -80145,7 +80349,8 @@
         "id": "magie-mineure"
       },
       {
-        "id": "magie-des-arcanes"
+        "id": "magie-des-arcanes",
+        "spec": "waaagh-majeure"
       },
       {
         "id": "seconde-vue",
@@ -80185,7 +80390,8 @@
       "species": "orc"
     },
     "grantGroups": [
-      "peau-verte"
+      "peau-verte",
+      "orcs"
     ],
     "milieux": [
       "montagne"
@@ -110396,6 +110602,9 @@
     "genre": {
       "id": "grand-loup"
     },
+    "grantGroups": [
+      "loups-geants"
+    ],
     "char": {
       "M": 9,
       "capacite-de-combat": 45,
@@ -111769,7 +111978,8 @@
       "species": "gobelin"
     },
     "grantGroups": [
-      "peau-verte"
+      "peau-verte",
+      "gobelins-et-snotlings"
     ],
     "provenanceDesMilieux": {
       "maison": "Musiciens attachés à la suite de leur chamane : jamais rencontrés au hasard."
@@ -123087,6 +123297,349 @@
     }
   },
   {
+    "id": "absolem-trott",
+    "type": "creatures",
+    "label": "Absolem Trott",
+    "title": "Capitaine mercenaire (Or 1)",
+    "named": true,
+    "folder": "Soldats & Mercenaires",
+    "char": {
+      "M": 4,
+      "capacite-de-combat": 54,
+      "capacite-de-tir": 35,
+      "force": 51,
+      "endurance": 51,
+      "initiative": 28,
+      "agilite": 32,
+      "dexterite": 35,
+      "intelligence": 28,
+      "force-mentale": 41,
+      "sociabilite": 29,
+      "B": 19
+    },
+    "traits": [
+      {
+        "id": "arme",
+        "value": 7,
+        "arg": "coup-de-poing"
+      },
+      {
+        "id": "arme",
+        "value": 11,
+        "arg": "marteau-de-guerre"
+      },
+      {
+        "id": "armure",
+        "value": 2,
+        "matiere": "metal"
+      }
+    ],
+    "optionals": [],
+    "skills": [
+      {
+        "id": "athletisme",
+        "value": 42
+      },
+      {
+        "id": "calme",
+        "value": 51
+      },
+      {
+        "id": "commandement",
+        "value": 39
+      },
+      {
+        "id": "corps-a-corps",
+        "value": 62,
+        "spec": "bagarre"
+      },
+      {
+        "id": "corps-a-corps",
+        "value": 59,
+        "spec": "base"
+      },
+      {
+        "id": "corps-a-corps",
+        "value": 67,
+        "spec": "deux-mains"
+      },
+      {
+        "id": "dressage",
+        "value": 38,
+        "spec": "chien"
+      },
+      {
+        "id": "emprise-sur-les-animaux",
+        "value": 46
+      },
+      {
+        "id": "escalade",
+        "value": 56
+      },
+      {
+        "id": "esquive",
+        "value": 42
+      },
+      {
+        "id": "intimidation",
+        "value": 63
+      },
+      {
+        "id": "langue",
+        "value": 33,
+        "spec": "bataille"
+      },
+      {
+        "id": "perception",
+        "value": 35
+      },
+      {
+        "id": "resistance",
+        "value": 66
+      },
+      {
+        "id": "survie-en-exterieur",
+        "value": 40
+      }
+    ],
+    "talents": [
+      {
+        "id": "charge-berserk"
+      },
+      {
+        "id": "coude-a-coude"
+      },
+      {
+        "id": "infatigable",
+        "times": 2
+      },
+      {
+        "id": "lire-ecrire"
+      },
+      {
+        "id": "maitrise-du-combat"
+      },
+      {
+        "id": "savoir-vivre",
+        "spec": "mercenaires"
+      },
+      {
+        "id": "vigilance"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "marteau-de-guerre"
+      },
+      {
+        "id": "cotte-de-mailles"
+      },
+      {
+        "id": "chausses-de-mailles"
+      }
+    ],
+    "spells": [],
+    "descRef": {
+      "book": "aventures-a-ubersreik-2",
+      "ch": "55",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "capitaine-absolem-trott",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 4,
+          "sum": "bbb4a22f4aeae07e"
+        }
+      ]
+    },
+    "source": {
+      "book": "aventures-a-ubersreik-2",
+      "page": 96
+    },
+    "appearance": {
+      "species": "humain",
+      "tenue": "garde",
+      "armurePortee": true
+    },
+    "followsCharacterRules": true,
+    "grantGroups": [
+      "humain"
+    ]
+  },
+  {
+    "id": "vidar-skarost",
+    "type": "creatures",
+    "label": "Vidar Skarost",
+    "title": "Chef mercenaire (Argent 5)",
+    "named": true,
+    "folder": "Soldats & Mercenaires",
+    "char": {
+      "M": 4,
+      "capacite-de-combat": 48,
+      "capacite-de-tir": 31,
+      "force": 42,
+      "endurance": 47,
+      "initiative": 37,
+      "agilite": 41,
+      "dexterite": 35,
+      "intelligence": 31,
+      "force-mentale": 36,
+      "sociabilite": 40,
+      "B": 15
+    },
+    "traits": [
+      {
+        "id": "arme",
+        "value": 8,
+        "arg": "hache-a-barbe"
+      },
+      {
+        "id": "armure",
+        "value": 3,
+        "matiere": "metal"
+      }
+    ],
+    "optionals": [],
+    "skills": [
+      {
+        "id": "athletisme",
+        "value": 51
+      },
+      {
+        "id": "calme",
+        "value": 41
+      },
+      {
+        "id": "corps-a-corps",
+        "value": 53,
+        "spec": "bagarre"
+      },
+      {
+        "id": "corps-a-corps",
+        "value": 57,
+        "spec": "base"
+      },
+      {
+        "id": "esquive",
+        "value": 46
+      },
+      {
+        "id": "intimidation",
+        "value": 47
+      },
+      {
+        "id": "intuition",
+        "value": 42
+      },
+      {
+        "id": "langue",
+        "value": 46,
+        "spec": "reikspiel"
+      },
+      {
+        "id": "marchandage",
+        "value": 50
+      },
+      {
+        "id": "pari",
+        "value": 41
+      },
+      {
+        "id": "perception",
+        "value": 44
+      },
+      {
+        "id": "representation",
+        "value": 51,
+        "spec": "combat"
+      },
+      {
+        "id": "resistance",
+        "value": 52
+      },
+      {
+        "id": "resistance-a-l-alcool",
+        "value": 60
+      },
+      {
+        "id": "savoir",
+        "value": 41,
+        "spec": "norsca"
+      },
+      {
+        "id": "savoir",
+        "value": 36,
+        "spec": "theologie"
+      }
+    ],
+    "talents": [
+      {
+        "id": "ambidextre"
+      },
+      {
+        "id": "combat-deloyal"
+      },
+      {
+        "id": "combat-instinctif"
+      },
+      {
+        "id": "combattant-au-contact"
+      },
+      {
+        "id": "machoires-d-acier"
+      },
+      {
+        "id": "maniement-de-deux-armes"
+      },
+      {
+        "id": "menacant"
+      },
+      {
+        "id": "renversement"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "plastron"
+      },
+      {
+        "id": "hache-a-barbe",
+        "count": {
+          "fixed": 2
+        }
+      }
+    ],
+    "spells": [],
+    "descRef": {
+      "book": "aventures-a-ubersreik-2",
+      "ch": "55",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "vidar-skarost-thane-d-horvenghaast",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "0380b9e2c11a11d3"
+        }
+      ]
+    },
+    "source": {
+      "book": "aventures-a-ubersreik-2",
+      "page": 97
+    },
+    "appearance": {
+      "species": "humain",
+      "tenue": "garde",
+      "armurePortee": true
+    },
+    "followsCharacterRules": true,
+    "grantGroups": [
+      "humain"
+    ]
+  },
+  {
     "id": "mecanicien-de-tank-a-vapeur",
     "type": "creatures",
     "label": "Mécanicien de tank à vapeur",
@@ -125384,7 +125937,8 @@
     },
     "source": {
       "book": "vents-de-la-magie",
-      "page": 65
+      "page": 65,
+      "note": "VDM 04 l.483"
     },
     "appearance": {
       "species": "fabrique-par-magie"
@@ -125440,7 +125994,8 @@
     },
     "source": {
       "book": "vents-de-la-magie",
-      "page": 89
+      "page": 89,
+      "note": "VDM 06 l.484"
     },
     "appearance": {
       "species": "homme-arbre"
@@ -125499,7 +126054,8 @@
     },
     "source": {
       "book": "vents-de-la-magie",
-      "page": 101
+      "page": 101,
+      "note": "VDM 07 l.453"
     },
     "appearance": {
       "species": "fabrique-par-magie"
@@ -125559,7 +126115,8 @@
     },
     "source": {
       "book": "vents-de-la-magie",
-      "page": 112
+      "page": 112,
+      "note": "VDM 08 l.447"
     },
     "appearance": {
       "species": "fabrique-par-magie"
@@ -125875,6 +126432,94 @@
     ],
     "provenanceDesMilieux": {
       "maison": "Oiseau de haute mer (MDG 10 l.250)."
+    }
+  },
+  {
+    "id": "araignee-crane-pourpre",
+    "type": "creatures",
+    "label": "Araignée crâne-pourpre",
+    "title": null,
+    "folder": "Les hordes de peaux-vertes",
+    "char": {
+      "M": 3,
+      "capacite-de-combat": 35,
+      "capacite-de-tir": null,
+      "force": 5,
+      "endurance": 5,
+      "initiative": 20,
+      "agilite": 35,
+      "dexterite": 30,
+      "intelligence": 5,
+      "force-mentale": 5,
+      "sociabilite": null,
+      "B": 1
+    },
+    "traits": [
+      {
+        "id": "arboricole"
+      },
+      {
+        "id": "vision-nocturne"
+      },
+      {
+        "id": "taille",
+        "arg": "minuscule"
+      },
+      {
+        "id": "venin",
+        "arg": "intermediaire"
+      },
+      {
+        "id": "morsure-du-crane-pourpre"
+      },
+      {
+        "id": "grimpant"
+      },
+      {
+        "id": "arme",
+        "value": 2,
+        "arg": "Crocs",
+        "natural": true
+      }
+    ],
+    "optionals": [],
+    "skills": [],
+    "talents": [],
+    "trappings": [],
+    "spells": [],
+    "source": {
+      "book": "tribes-and-tribulations",
+      "page": 99,
+      "note": "TT 11 l.282-294"
+    },
+    "descRef": {
+      "book": "tribes-and-tribulations",
+      "ch": "11",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "purple-skullback-spider",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 4,
+          "sum": "2dbe337c95c2ad93"
+        }
+      ]
+    },
+    "appearance": {
+      "species": "araignee-geante"
+    },
+    "grantGroups": [
+      "bete",
+      "predateur",
+      "araignees"
+    ],
+    "sansRecolte": "Araignée minuscule, sans pièce à vendre.",
+    "milieux": [
+      "foret"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Elle vit auprès des Gobelins des Forêts (TT 11 l.292), en forêt."
     }
   }
 ]

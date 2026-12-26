@@ -11,7 +11,6 @@ import { etatDeLaJauge, jaugesDuPorteur, scoreLu } from '../engine/jauges';
 import { apercoit } from '../engine/perception';
 import { campOf } from '../engine/relations';
 import type { Combatant } from '../engine/types';
-import { directionVers } from '../geometry/dir8';
 import { echelleDe } from '../geometry/grid';
 import { conditionCtxDe, type EtatDesConditions } from './bourseFlow';
 import { compagnieDeLaPlace, placeDuHeros, porteurDuFlow } from './compagnies';
@@ -127,7 +126,7 @@ export function faitsDuLieu(get: () => EtatDuLieu): { readonly monde: ConditionC
           if (!but || (corps && !apercoit(c, corps, cat))) return false;
           if (de.x === but.x && de.y === but.y) return true;
           return (corps ? cibleDegagee(scene, pointDeVueDe(c, de), { ...corps, pos: but }, clear, cat) : clear(de, but))
-            && !(cap && isFlankOrRear(cap, directionVers(de, but, echelleDe(scene))));
+            && !(cap && isFlankOrRear(cap, { x: but.x - de.x, y: but.y - de.y }));
         };
         if (vers === 'feu') return scene.entities.some((e) => propEnFeu(scene, e, cat) && largeurDeLaFlammeM(e, cat) <= feuMaxM && vu({ ...e.pos, z: e.z }))
           || (s.battle?.combatants ?? s.party).some((p) => p.id !== c.id && porteUneFlamme(p) && vu(caseDuCorps(s, p), p));

@@ -175,7 +175,7 @@ describe('#5252 — une compagnie de héros tient le camp adverse', () => {
       refuse({ rencontre: 'bataille' }, { motif: 'adversaireAttendu', id: 'bataille' });
       refuse({ rencontre: 'gobelins', camps: { adverses: [{ compagnie: o.candidats, membres: ['c1'] }] } }, { motif: 'adversaireSansEmplacement', id: 'gobelins' });
       refuse({ rencontre: 'bataille', camps: { adverses: [{ compagnie: 'inconnue', membres: ['c1'] }] } }, { motif: 'compagnieInconnue', id: 'inconnue' });
-      refuse({ rencontre: 'bataille', camps: { adverses: [{ compagnie: o.bande, membres: ['b1'] }] } }, { motif: 'compagnieTenueParUnSiege', qui: nomDeLaCompagnie(o.bande) });
+      refuse({ rencontre: 'bataille', camps: { adverses: [{ compagnie: o.bande, membres: ['b1'] }] } }, { motif: 'compagnieEnDouble', qui: nomDeLaCompagnie(o.bande) });
       refuse({ rencontre: 'bataille', camps: { adverses: [{ compagnie: o.candidats, membres: [] }] } }, { motif: 'compagnieSansMembre', qui: nomDeLaCompagnie(o.candidats) });
       refuse({ rencontre: 'bataille', camps: { adverses: [] } }, { motif: 'campSansCompagnie' });
       refuse({ rencontre: 'bataille', camps: { groupe: [{ compagnie: o.candidats, membres: ['c1'] }], adverses: [{ compagnie: o.candidats, membres: ['c2'] }] } }, { motif: 'groupeEngage' });
@@ -266,7 +266,7 @@ describe('#5252 — une compagnie de héros tient le camp adverse', () => {
       refuse({ groupe: [loin], adverses: [fort] }, { motif: 'compagnieAilleurs', qui: nomDeLaCompagnie(fort.compagnie) });
       refuse({ groupe: [{ compagnie: fort.compagnie, membres: ['f1'] }], adverses: [{ compagnie: fort.compagnie, membres: ['f2'] }] }, { motif: 'compagnieEnDouble', qui: nomDeLaCompagnie(fort.compagnie) });
       const groupe = partie.etat().compagnieDuGroupe;
-      refuse({ groupe: [fort], adverses: [{ compagnie: groupe, membres: [] }] }, { motif: 'compagnieTenueParUnSiege', qui: nomDeLaCompagnie(groupe) });
+      refuse({ groupe: [fort], adverses: [{ compagnie: groupe, membres: [] }] }, { motif: 'compagnieSansMembre', qui: nomDeLaCompagnie(groupe) });
       partie.entrer({ scene: lisiere(), combat: { rencontre: 'bataille', camps: { groupe: [fort], adverses: [faible] } } });
       const { battle, partyPos } = partie.etat();
       const ancre = scene.entryPoints!.adverse;

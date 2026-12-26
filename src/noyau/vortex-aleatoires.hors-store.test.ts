@@ -31,6 +31,7 @@ import { decayZones, type BattleZone } from './monde/zones';
 import { emptyScene, structureIsDown, wallBetween, type Scene } from './monde/scene';
 import { rayonDuCorps } from './monde/footprint';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
+import { PASSE } from './laissezPasser.testkit';
 
 const GLOBE = 'globe-dore-de-gehenna';
 const TORNADE = 'tornade-de-thorsen';
@@ -74,7 +75,7 @@ function lancer(banc: Banc, sort: string, drDOption = 0, effet?: string): void {
   if (drDOption) jeu().jetRegler('incantation', 'surincantationOption', drDOption);
   jeu().jetValider('incantation');
   const suite = jeu().pendingCascade;
-  if (suite?.participants[suite.cursor].kind === 'dureeDuSort') { // VDM 05 l.302
+  if (suite?.participants[suite.cursor].kind === 'deDuSort') { // VDM 05 l.302
     avanceEtapeCascade(jeu);
     jeu().jetValider('incantation');
   }
@@ -327,7 +328,7 @@ describe('Vortex aléatoires : l’IA', () => {
     expect(tenuParUnHumain(banc.getState(), 'sorcier')).toBe(false);
     const sort = entreeDe('spells', CENDRE, banc.getState().catalogue)!;
     imposerLesD100(5, 50, 50);
-    applyCast(banc.getState, banc.setState, lu('sorcier'), [], sort, { cast: true, roll: 13, target: 85, sl: 7, niRequired: 0, isCritical: false, isFumble: false } as never, false);
+    applyCast(banc.getState, banc.setState, PASSE, lu('sorcier'), [], sort, { cast: true, roll: 13, target: 85, sl: 7, niRequired: 0, isCritical: false, isFumble: false } as never, false);
     expect(draineEtapes(banc.getState).map((e) => [e.kind, e.de?.result !== undefined])).toEqual([['vortexDistance', true]]);
     expect(vortex()[0].vortex?.centre.x).toBeGreaterThan(7);
     expect(perdu(lu('lanceur'))).toBe(6);
@@ -384,11 +385,14 @@ describe('Vortex aléatoires : les cinq Sorts', () => {
     expect([perdu(lu('etouffe')) - avant, manqueDAir(lu('etouffe'))]).toEqual([2, false]);
   });
 
-  it.each([[0, []], [4, [['peur', 2]]]])('Cendre et poussière : %i DR à l’option, ceux que couvre le nuage subissent %j (VDM 09 l.303)', (dr, attendu) => {
+  it.each([[0, []], [4, [['peur', 2]]]])('Cendre et poussière : %i DR à l’option, à la fin du Round ceux qui voient le Soleil, sous le nuage ou non, subissent %j (VDM 09 l.303)', (dr, attendu) => {
     const { banc, lu } = ouvrirLeCombat(ennemi('bord', 15, 12, { wounds: blessuresDeBase(60) }), ennemi('hors', 10, 16));
     lancer(banc, CENDRE, dr);
     jouer(banc);
-    expect([lu('bord'), lu('hors')].map((c) => (c.psychState ?? []).map((p) => [p.type, p.indice]))).toEqual([attendu, []]);
+    const peurs = () => [lu('bord'), lu('hors')].map((c) => (c.psychState ?? []).map((p) => [p.type, p.indice]));
+    expect(peurs()).toEqual([[], []]);
+    runCombatHooks('onRoundEnd', { get: banc.getState, set: banc.setState, battle: banc.getState().battle!, sink: () => {} } as never);
+    expect(peurs()).toEqual([attendu, attendu]);
   });
 
   it.each([[0, false], [4, true]])('Cendre et poussière : %i DR à l’option, la porte que balaie le Soleil violet s’effondre : %s (VDM 09 l.303)', (dr, tombe) => {
@@ -508,7 +512,7 @@ describe('Vortex aléatoires : les cinq Sorts', () => {
         skills: [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 35 }] as never }), ...cibles);
       banc.setState({ net: { ...banc.getState().net, gmSeat: undefined } });
       banc.getState().battle!.combatants.find((c) => c.id === 'lanceur')!.pos = { x: 0, y: 23 };
-      castZoneSpell(banc.getState, banc.setState, lu('sorcier'), VENTS);
+      castZoneSpell(banc.getState, banc.setState, lu('sorcier'), VENTS, null);
       return banc.getState().pendingCast?.effetAuChoix;
     };
     expect(joues([12, 2], [22, 12], [2, 12], [12, 22])).toBe('groupes');

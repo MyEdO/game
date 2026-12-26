@@ -1,5 +1,5 @@
 /**
- * Les sorts d'un PNJ (#3715) : LDB 10 l.625, l.704-714 ; EDOC 13 l.262 ; LDB 85 l.207, l.233 ; arbitrage du 2026-11-08
+ * Les sorts d'un PNJ (#3715) : LDB 10 l.625, l.705-715 ; EDOC 13 l.262 ; LDB 85 l.207, l.233 ; arbitrage du 2026-11-08
  * au ticket #3715 (Magie des Arcanes : aucun sort d'office). Un profil de 30 partout (Bonus de Force Mentale 3).
  */
 import { describe, it, expect } from 'vitest';
@@ -23,7 +23,7 @@ const chaosSpellsOf = (id: string): readonly string[] => dieuDeTest(id).chaosSpe
 const MINEURE: TalentInstance = { talentId: TALENT_MINEUR, times: 1 };
 
 describe('les quotas que le livre chiffre se remplissent, tirés à la graine du PNJ', () => {
-  it('Magie mineure : un nombre de Sorts mineurs égal au Bonus de Force Mentale (LDB 10 l.714)', () => {
+  it('Magie mineure : un nombre de Sorts mineurs égal au Bonus de Force Mentale (LDB 10 l.715)', () => {
     const sorts = sortsDuPnj(pnj([MINEURE]), [], sourceDeLaGraine, CAT);
     expect(sorts).toHaveLength(3);
     expect(new Set(sorts).size).toBe(3);
@@ -77,7 +77,7 @@ describe('Magie des Arcanes et Traits de lanceur : rien d’office, l’auteur c
         source: { book: 'livre-de-base', page: 1 }, specsSource: 'arcaneDomains', capabilities: { spellcaster: true },
       }],
       'gods.json': [{
-        id: 'nurgle', type: 'gods', label: 'Divinité de composition', blessings: [], miracles: [], chaosSpells: ['flot-de-corruption'],
+        id: 'nurgle', type: 'gods', label: 'Divinité de composition', blessings: [], miracles: [], associatedSkills: ['priere'], chaosSpells: ['flot-de-corruption'],
       }],
     });
     const c = pnj([], [{ id, arg: 'nurgle' }]);

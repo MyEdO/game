@@ -26,6 +26,7 @@ import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTes
 import { entreeDEtapeDuSort, entreeDeSansObjet, type EntreeDuJournal } from '../engine/journal';
 import { drFixe } from '../engine/tests.testkit';
 import { nomDe } from '../engine/nom';
+import { PASSE } from './laissezPasser.testkit';
 
 const CHARS = { 'capacite-de-combat': 45, 'capacite-de-tir': 45, force: 40, endurance: 35, initiative: 30, agilite: 30, dexterite: 30, intelligence: 40, 'force-mentale': 30, sociabilite: 30 };
 
@@ -84,7 +85,7 @@ const orcSousLeNi = (sort: string): EntreeDuJournal[] => {
 function castMissile(caster: Combatant, target: Combatant, sl: number, extraTargets: Combatant[] = [], ni?: number): void {
   const spell = missileSpell();
   const mres = evaluateMissile(caster, target, spell, cr(sl, ni));
-  applyCast(banc.getState, banc.setState, caster, [target, ...extraTargets], spell, mres, true);
+  applyCast(banc.getState, banc.setState, PASSE, caster, [target, ...extraTargets], spell, mres, true);
 }
 
 
@@ -110,7 +111,7 @@ describe('#1007 DIVERGENCE 4 — Martyr (LDB 43 l.107) : la Résistance de la ci
   const setup = (targetOver: Partial<Combatant>) => {
     const w = mk('heros', 'mage');
     const priest = mk('heros', 'pretre');
-    const t = mk('ennemi', 'orc', { ...targetOver, activeEffects: [{ label: 'Martyr', bonus: 0, duration: { rounds: 3 }, martyrGuard: 'pretre' }] as never });
+    const t = mk('ennemi', 'orc', { ...targetOver, activeEffects: [{ label: 'Martyr', bonus: 0, duration: { rounds: 3 }, martyrGuard: { pretre: 'pretre', ajoutAuBE: { bonusOf: 'endurance' } } }] as never });
     setBattle([w, priest, t]);
     castMissile(w, t, 4);
     return { priest, t };
@@ -133,7 +134,7 @@ describe('#1007 DIVERGENCE 3 (périmètre) — Sort NON-Projectile : `ctx.issue`
   const cast = (t: Combatant, sl: number, extraTargets: Combatant[] = [], bystanders: Combatant[] = [], ni?: number) => {
     const w = mk('heros', 'mage');
     setBattle([w, t, ...extraTargets, ...bystanders]);
-    applyCast(banc.getState, banc.setState, w, [t, ...extraTargets], stateSpell(), cr(sl, ni), false);
+    applyCast(banc.getState, banc.setState, PASSE, w, [t, ...extraTargets], stateSpell(), cr(sl, ni), false);
   };
 
   it('DIFFÉRENTIEL : sans résistance, DR 6 → 1 + 3 = 4 pions d’Aveugle', () => {
@@ -170,7 +171,7 @@ describe('#1007 sous-point NI (arbitrage utilisateur 2026-07-31) — DR réduit 
   const castState = (t: Combatant, sl: number, ni: number, extraTargets: Combatant[] = []) => {
     const w = mk('heros', 'mage');
     setBattle([w, t, ...extraTargets]);
-    applyCast(banc.getState, banc.setState, w, [t, ...extraTargets], stateSpell(), cr(sl, ni), false);
+    applyCast(banc.getState, banc.setState, PASSE, w, [t, ...extraTargets], stateSpell(), cr(sl, ni), false);
   };
 
   it('chemin Projectile : DR 4 − 2 = 2 < NI 4 → aucune Blessure, et le journal dit la Résistance puis le NI manqué', () => {

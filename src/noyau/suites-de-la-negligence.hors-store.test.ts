@@ -8,6 +8,8 @@ import { refLabel } from '../data/schemas/catalogue/libelles';
 import { capterLesEntrees, catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { entreeDeFait, faitDePossession } from '../engine/faits';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
+import { dayIndex } from '../engine/clock';
+import { fixtureText } from '../i18n/fixtureText';
 import { lesDesA } from './battleRng.testkit';
 import { sleepParty } from './restFlow';
 import { avecLesTables } from './noyau.testkit';
@@ -93,15 +95,15 @@ const maladiesDuHeros = (b: Banc, id: string): string[] => (b.getState().party.f
 const ECHEC = 96;
 const REUSSITE = 5;
 
-/** Les étapes que reçoivent les appliers `kinds` du jeu, chacun joué tel quel, avec la longueur du journal à cet
- *  instant. */
-function etapesVues(kinds: readonly string[]): (CascadeStep & { rangAuJournal: number })[] {
-  const vues: (CascadeStep & { rangAuJournal: number })[] = [];
+/** Les étapes que reçoivent les appliers `kinds` du jeu, chacun joué tel quel, avec la longueur du journal et le jour
+ *  à cet instant. */
+function etapesVues(kinds: readonly string[]): (CascadeStep & { rangAuJournal: number; jour: number })[] {
+  const vues: (CascadeStep & { rangAuJournal: number; jour: number })[] = [];
   const jeu = tablesDuJeu().appliers;
   avecLesTables({
     appliers: {
       ...jeu,
-      ...tableTotale(kinds, (kind): CascadeApplier => (g, s, step, h, c) => { vues.push({ ...structuredClone(step), rangAuJournal: g().journal.length }); return jeu[kind]!(g, s, step, h, c); }),
+      ...tableTotale(kinds, (kind): CascadeApplier => (g, s, step, h, c) => { vues.push({ ...structuredClone(step), rangAuJournal: g().journal.length, jour: dayIndex(g().gameTime) }); return jeu[kind]!(g, s, step, h, c); }),
     },
   });
   return vues;
@@ -115,7 +117,7 @@ const finDeNuit = (b: Banc): number => b.getState().journal.map((e) => e.sorte =
 describe('la bête négligée déjà Exténuée tire ses suites (AA 09 l.15)', () => {
   it('premier Échec, sans Exténué : aucune suite', () => {
     const b = banc([monture('mule', 'h1')]);
-    const vues = etapesVues([TABLE]);
+    const vues = etapesVues(['tableDuRepos']);
     nuit(b);
     expect(possession(b, 'mule').corps?.conditions?.find((c) => c.id === 'extenue')?.value, 'prémisse : Exténuée').toBe(1);
     expect(vues).toEqual([]);
@@ -123,15 +125,15 @@ describe('la bête négligée déjà Exténuée tire ses suites (AA 09 l.15)', (
 
   it('Échec déjà Exténuée : la table passe par la porte, portée par le propriétaire, la bête liée', () => {
     const b = banc([monture('mule', 'h1')]);
-    const vues = etapesVues([TABLE]);
+    const vues = etapesVues(['tableDuRepos']);
     nuit(b);
     nuit(b, RIEN);
-    expect(vues).toMatchObject([{ kind: TABLE, actorId: 'h1', meta: { beteLiee: 'mule' }, table: { tableId: TABLE, result: { id: 'suite-fixture-rien' } } }]);
+    expect(vues).toMatchObject([{ kind: 'tableDuRepos', actorId: 'h1', meta: { beteLiee: 'mule' }, table: { tableId: TABLE, result: { id: 'suite-fixture-rien' } } }]);
   });
 
   it('règle désactivée : aucune suite', () => {
     const b = banc([monture('mule', 'h1')], { 'entretien-des-animaux-suites': false });
-    const vues = etapesVues([TABLE]);
+    const vues = etapesVues(['tableDuRepos']);
     nuit(b);
     nuit(b, FUITE);
     expect(vues).toEqual([]);
@@ -140,7 +142,7 @@ describe('la bête négligée déjà Exténuée tire ses suites (AA 09 l.15)', (
 
   it('soins repris puis repos : l’Échec suivant redevient le premier', () => {
     const b = banc([monture('mule', 'h1')]);
-    const vues = etapesVues([TABLE]);
+    const vues = etapesVues(['tableDuRepos']);
     nuit(b);
     b.setState({ party: [heros('h1', true)] });
     nuit(b, 5, REUSSITE);
@@ -151,12 +153,32 @@ describe('la bête négligée déjà Exténuée tire ses suites (AA 09 l.15)', (
   });
 });
 
+describe('le Test opposé qu’une rangée des suites ouvre', () => {
+  it('repos réglé de deux nuits, héros indemne : il se joue la nuit du tirage, avant toute étape de la suivante', () => {
+    const base = livre();
+    const rangee = { id: 'suite-fixture-opposee', min: 1, max: 10, label: 'Opposée', ops: [], consequence: {
+      kind: 'test', test: { skill: { id: 'perception' }, difficulty: 'intermediaire', opposed: { attacker: 'dexterite', attackerSkill: { id: 'escamotage' }, adversaire: { id: 'voleur' } } },
+      reussite: { kind: 'sequence', etapes: [] }, echec: { kind: 'sequence', etapes: [] },
+    } };
+    const b = ouvrirLeBanc({
+      catalogue: catalogueDeTest({ ...base, 'tables.json': base['tables.json']!.map((x) => (x.id === TABLE ? { ...tableDeFixture, entries: [rangee] } : x)) } as Livre),
+      etat: { party: [heros('h1')], possessions: [monture('mule', 'h1')] },
+    });
+    nuit(b);
+    const vues = etapesVues(['tableDuRepos', 'testOppose']);
+    b.getState().offrirLeRepos({ lieu: { nom: fixtureText('Logis') }, places: { maison: true }, days: 2 });
+    const depart = dayIndex(b.getState().gameTime);
+    lesDesA(5, ECHEC, () => { b.getState().fenetreValider('repos'); draineEtapes(b.getState); });
+    expect(vues.map((e) => [e.kind, e.jour - depart])).toEqual([['tableDuRepos', 1], ['testOppose', 1], ['tableDuRepos', 2], ['testOppose', 2]]);
+  });
+});
+
 describe('les bandes de la table des suites (AA 09 l.15)', () => {
   it('rien de plus : ni maladie, ni séquelle, ni fuite', () => {
     const b = banc([monture('mule', 'h1')]);
     nuit(b);
     nuit(b, RIEN);
-    expect([maladiesDeLaBete(b, 'mule'), possession(b, 'mule').mountInjury, possession(b, 'mule').destroyed]).toEqual([[], undefined, undefined]);
+    expect([maladiesDeLaBete(b, 'mule'), possession(b, 'mule').mountInjuries, possession(b, 'mule').destroyed]).toEqual([[], undefined, undefined]);
   });
 
   it.each([
@@ -175,14 +197,14 @@ describe('les bandes de la table des suites (AA 09 l.15)', () => {
   });
 
   it.each([
-    ['monture sans séquelle', monture('mule', 'h1'), 'perte-d-un-fer'],
+    ['monture sans séquelle', monture('mule', 'h1'), ['perte-d-un-fer']],
     ['bête sans profil de monture', beteDeStatbloc('mule', 'h1'), undefined],
-    ['monture déjà blessée', monture('mule', 'h1', { mountInjury: 'boiteux' }), 'boiteux'],
+    ['monture déjà blessée', monture('mule', 'h1', { mountInjuries: ['boiteux'] }), ['boiteux', 'perte-d-un-fer']],
   ] as const)('fer perdu, %s', (_cas, bete, sequelle) => {
     const b = banc([bete]);
     nuit(b);
     nuit(b, FER);
-    expect(possession(b, 'mule').mountInjury).toBe(sequelle);
+    expect(possession(b, 'mule').mountInjuries).toEqual(sequelle);
   });
 
   it('fuite : le propriétaire tente son Test sur la bête liée seule, et la perd sur un Échec (LDB 22 l.24)', () => {

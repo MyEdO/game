@@ -17,6 +17,7 @@ import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { calageDuDecalage, dessusSous, empreinteDuProp, offsetAncre, type Calage } from '../../data/schemas/props.types';
 import { ancreDuDecor } from './footprint';
+import { contourAuNiveau } from './volume/partsDesCases';
 import { heightAt, type Scene, type SceneDuVolume, type SceneEntity } from './scene';
 import { sceneMetresPerTile } from '../../geometry/grid';
 
@@ -65,9 +66,10 @@ export function portePar(scene: SceneDuVolume, e: SceneEntity, id: string): bool
 export function solDEtage(scene: SceneDuVolume, ent: SceneEntity, cat: Catalogue = catalogueDuProcessus()): number | undefined {
   const z = ent.z ?? 0;
   if (z === 0 || !scene.emprises?.length || scene.layers.some((l) => l.z === z)) return undefined;
-  const ancre = ancreDuDecor(ent, sceneMetresPerTile(scene), cat);
-  for (const { id, batisseur, contour } of scene.emprises) {
-    if (batisseur?.type !== 'maisonMarchande' || z >= batisseur.floors || !dansLeContour(ancre, contour)) continue;
+  const mpt = sceneMetresPerTile(scene), ancre = ancreDuDecor(ent, mpt, cat);
+  for (const emprise of scene.emprises) {
+    const { id, batisseur } = emprise;
+    if (batisseur?.type !== 'maisonMarchande' || z >= batisseur.floors || !dansLeContour(ancre, contourAuNiveau(emprise, z, mpt))) continue;
     if (z > 0) return z * batisseur.story;
     const cave = scene.batiments?.find((b) => b.emprises.includes(id))?.caveM;
     if (z === -1 && cave) return -cave;

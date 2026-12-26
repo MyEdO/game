@@ -36,9 +36,10 @@ const jouer = (effets: Parameters<typeof flowFromEffects>[0]) => {
 const surLui = (...ops: GameOp[]) => jouer([{ type: 'ops', on: 'heros', heroId: s().party[0].id, ops }]);
 
 /** Le héros seul, à la tour d'Eriksson, en scène, déjà condamné `fois` fois, pris pour un délit de gravité `gravite` ;
- *  la Blessure critique d'une bagarre perdue le touche au bras et ne saigne pas (rangée 11-20). CRB 038 l.130 */
+ *  la Blessure critique d'une bagarre perdue (`poserLesDes`, le jeu ouvert) le touche au bras et ne saigne pas (rangée 11-20). CRB 038 l.130 */
 function pris(gravite: Gravite, fois = 0): string {
   x = leGroupeEnSceneALaTour();
+  poserLesDes({ 'corps-a-corps': 99 });
   const [{ id }] = s().party;
   for (let n = 0; n < fois; n++) surLui({ op: 'delit', gravite: 'mineur' }, { op: 'delitSolde', issue: 'coupable' });
   surLui({ op: 'delit', gravite, flagrant: true }, { op: 'rangeeDeTable', table: { id: 'sanction-du-guet' }, valeur: 1 });
@@ -59,7 +60,6 @@ const clore = () => { x.partie.envoyer({ type: 'fenetreValider', args: ['interlu
 describe('le héros vendu en esclave à Skeggi (MyEdO/game#7658)', () => {
   it.each([['grave', 0, 'chain-rock'], ['odieux', 0, 'kedja-nes'], ['modere', 1, 'kedja-nes']] as const)(
     'seul engagé, pris pour un délit %s après %i condamnation(s), il est enchaîné : %s', (gravite, fois, lieu) => {
-      poserLesDes({ 'corps-a-corps': 99 });
       const id = pris(gravite, fois);
       expect([s().party, captif()?.heros.id, captif()?.lieu.lieu, captif()?.terme]).toEqual([[], id, lieu, s().gameTime + 7 * JOUR]);
       if (lieu === 'kedja-nes') expect([captif()!.heros.items!.filter((i) => i.money === undefined), toBrass(bourseOf(captif()!.heros)), captif()!.gravite]).toEqual([[], 0, gravite]);
@@ -67,7 +67,6 @@ describe('le héros vendu en esclave à Skeggi (MyEdO/game#7658)', () => {
     }, 60_000);
 
   it('de Chain Rock, il revient au groupe à son terme', () => {
-    poserLesDes({ 'corps-a-corps': 99 });
     const id = pris('grave');
     jouerUnTour();
     expect([s().detenus.length, s().party.map((h) => h.id)]).toEqual([0, [id]]);

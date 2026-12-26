@@ -24,7 +24,7 @@ import { casierPorte, type Casier } from './justice';
 /** Groupe de tout porteur d'une mutation (`groups.json`). EDOC 12 l.56, l.181. */
 export const GROUPE_DES_MUTANTS = 'mutants';
 
-/** Groupe de tout combattant monté (`Combatant.mountId`, `groups.json`). AA 04 l.204 ; Q13 A, #3045 */
+/** Groupe de tout combattant monté (`Combatant.mountId`, `groups.json`). AA 04 l.205 ; Q13 A, #3045 */
 const GROUPE_DE_LA_CAVALERIE = 'cavalerie';
 
 /** Groupe de tout porteur d'une maladie déclarée (`groups.json`). EDOC 12 l.170-192 ; Q2 A, #3045 */
@@ -178,6 +178,12 @@ export function racesDe(groupIds: readonly string[], cat: Catalogue = catalogueD
  *  Monstres). Un Groupe déjà traversé sur le chemin (cycle d'`inclut` ou d'`exceptGroups`) ne correspond pas. */
 export function groupMatch(cibleId: string, groupIds: readonly string[], cat: Catalogue = catalogueDuProcessus()): boolean {
   return correspond(cibleId, groupIds, [], cat);
+}
+
+/** Le membre des Groupes `groupes` peut-il pratiquer le Domaine `domaine` (`domains.onlyGroups`) ? TT 11 l.25-57 */
+export function domaineOuvertAuxGroupes(domaine: string | undefined, groupes: readonly string[], cat: Catalogue): boolean {
+  const reserve = entreeDe('domains', domaine, cat)?.onlyGroups;
+  return !reserve || reserve.some((g) => groupMatch(g, groupes, cat));
 }
 
 function correspond(cibleId: string, groupIds: readonly string[], chemin: readonly string[], cat: Catalogue): boolean {

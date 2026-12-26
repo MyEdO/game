@@ -80,6 +80,17 @@ test('folioGoverning tranche un span borné des deux côtés par des ancres CONT
   assert.deepEqual(folioGoverningWhy(sain, 1, 4), { folio: 151, reason: 'ok' })
 })
 
+test('folioGoverning rend à la ligne SUIVANTE l\'ancre posée en queue d\'un texte', () => {
+  // Forme de `ADE II 08` l.322 : la dernière rangée d'une table, puis l'ancre de la page d'après.
+  const enQueue = (n) =>
+    ({
+      1: ['<span data-folio="90"></span>', '| 10 | la rangée |<span id="page-92-0" data-folio="91"></span>', 'suite'],
+      2: ['<span data-folio="92"></span>'],
+    })[n] ?? null
+  assert.deepEqual(folioGoverningWhy(enQueue, 1, 2), { folio: 90, reason: 'ok' })
+  assert.deepEqual(folioGoverningWhy(enQueue, 1, 3), { folio: 91, reason: 'ok' })
+})
+
 test('folioGoverning lit TOUTES les ancres d\'une ligne : une page vide (7 puis 8 sur la même ligne) ne fait pas de trou', () => {
   const pageVide = (n) =>
     ({

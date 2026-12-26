@@ -3,6 +3,7 @@
  * LDB 48 l.254-262, l.428-435 ; LDB 85 l.134, l.174, l.278 ; VDM 04 l.487-495 ; VDM 06 l.309-315, l.474-487 ; CRB 071 l.147-153
  */
 import { describe, expect, it } from 'vitest';
+import { PASSE } from './laissezPasser.testkit';
 import { JEU_DE_TEST_5E, SANS_DEROUTE, catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineCascade } from './cascade.testkit';
 import { applyAttackResult, applyCast, effectiveSpellOf, etatDeTourNeuf } from './combatFlow';
@@ -45,7 +46,7 @@ function lancer(b: Banc, id: string, { sur = 'mage', par = 'mage', dr = 0, de }:
   const auteur = lu(b, par);
   const spell = effectiveSpellOf({ spellId: id } as Parameters<typeof effectiveSpellOf>[0], auteur, cat(b))!;
   const res = spell.missile ? evaluateMissile(auteur, lu(b, sur), spell, jet(dr), undefined, 0, cat(b)) : jet(dr);
-  applyCast(b.getState, b.setState, auteur, [lu(b, sur)], spell, res, !!spell.missile);
+  applyCast(b.getState, b.setState, PASSE, auteur, [lu(b, sur)], spell, res, !!spell.missile);
   draineCascade(b.getState, 60, () => de);
   return b;
 }
@@ -55,7 +56,7 @@ const [EPEE, GOURDIN, HACHE] = [arme({ bladed: true }), arme({ typesDeDegats: ['
 function coup(b: Banc, w: Weapon, { dr = 4, sur = 'mage', de }: { dr?: number; sur?: string; de?: number } = {}): number {
   const avant = lu(b, sur).wounds.current;
   const res = resolveMeleePassive(lu(b, 'e'), lu(b, sur), w, { roll: 45, target: 90, success: verdictFixe(true), sl: drFixe(dr), isDouble: false }, { catalogue: cat(b) });
-  applyAttackResult(b.getState, b.setState, lu(b, 'e'), lu(b, sur), w, res);
+  applyAttackResult(b.getState, b.setState, lu(b, 'e'), lu(b, sur), w, res, { suite: { passe: PASSE } });
   draineCascade(b.getState, 60, () => de);
   return avant - lu(b, sur).wounds.current;
 }
@@ -181,7 +182,7 @@ describe('Capuche vengeresse (VDM 11 l.288)', () => {
   /** Joue le coup `w` au Test `de` ; rend les Blessures perdues de chacun, et les Tests de Calme joués. */
   const jouer = (b: Banc, w: Weapon, de: number, dr = 4) => {
     const res = resolveMeleePassive(lu(b, 'e'), lu(b), { ...w, type: 'melee' }, { roll: 45, target: 90, success: verdictFixe(true), sl: drFixe(dr), isDouble: false }, { catalogue: cat(b) });
-    applyAttackResult(b.getState, b.setState, lu(b, 'e'), lu(b), w, res);
+    applyAttackResult(b.getState, b.setState, lu(b, 'e'), lu(b), w, res, { suite: { passe: PASSE } });
     let tests = 0;
     draineCascade(b.getState, 60, (e) => { if (e.kind === 'cibleDuRenvoi') return 2; if (e.kind !== 'amortiDuCoup') return undefined; tests += 1; return de; });
     return { tests, perdues: Object.fromEntries(b.getState().battle!.combatants.map((c) => [c.id, PV - c.wounds.current])) };

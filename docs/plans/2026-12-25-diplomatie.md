@@ -107,3 +107,26 @@ Une partie sous accord n'est jamais une proie (`proiesDe`). Une proposition à u
 3. Accords : catalogue, état, gestes, dû, fief, serment, trahison, journal.
 4. L'ordinateur, simulation à graine : aucun accord en boucle, moins d'un accord trahi sur quatre en vingt semaines.
 5. Écran « Diplomatie », après la maquette.
+
+## Amendement : ce qu'on peut se dire dépend de qui on est
+
+Il remplace, plus haut, le serment demandé par le joueur, le fief réclamé après deux versements et le tableau des natures. Quatre aventuriers ne traitent pas d'égal à égal avec une maison, et nul ne demande à être vassal.
+
+**Sources de plus.** AA 04 l.32 (la loyauté va à la bourse la mieux remplie ; malheur à l'employeur qui viole le contrat), l.57 (des mercenaires payés pour la durée de leur contrat), l.86 (le contrat). LDB 23 l.141-149 : les puissants préfèrent
+qu'on leur doive une Faveur plutôt que de l'argent ; Mineure, une Activité, Majeure, deux. ADE II 08 l.56 : la solde au Statut.
+
+| Nature | Qui le propose | Entente | Dure | Dû | Faveur qui l'emporte |
+|---|---|---|---|---|---|
+| trêve | qui mène des hommes en nombre | 20 | 8 semaines | | Majeure |
+| tribut | la plus faible offre de payer ; la plus forte, au double, l'exige | 5 ; 40 | sans terme | une semaine de solde | |
+| contrat d'épée | la faction en guerre, ou la compagnie qui se loue | 60 | 8 semaines | chaque semaine servie, la solde de ses hommes et les gages de ses membres | Mineure |
+| alliance | qui mène des hommes en nombre | 65 | sans terme | | Majeure |
+| mariage | deux maisons, ou un Statut Or | 70 | l'époux | une dot | |
+| garde d'un lieu | la maison noble seule | 65 | sans terme | de l'argent, ou un homme sur dix | |
+
+- **Ce qui se dit est la donnée.** `dit.premiere` et `dit.seconde` portent la phrase de chaque rang ; un rang sans phrase ne le propose pas (`neSeDemandePas`). C'est le libellé du geste et la parole de l'envoyé.
+- **Le contrat** ne court qu'entre une faction en guerre et une compagnie, une seule à la fois, jamais alliée à l'un de ses ennemis. Elle paie chaque semaine où la compagnie s'est tenue dans un lieu à elle ou chez l'un de ses ennemis (`du.servi`), condition maison ; rien n'est dû sinon, sans reproche. Les membres touchent les gages d'un engagé (LDB 75 l.5, `gagesHebdo`). Tenu jusqu'au bout, il vaut un dû réglé. Le trahir, c'est la guerre.
+- **La garde d'un lieu** remet aussitôt le lieu que le fief remettait. La dénoncer après huit semaines le rend, la trahir le garde ; le lieu pris par un autre, elle finit sans reproche. Un dû manqué s'ajoute au suivant.
+- **Une Faveur promise** emporte ce qu'on vient de refuser, jamais un accord trahi, une seule due à la fois par faction. C'est une Faveur du jeu (`grantFavor`, `Favor.faction`) : elle s'acquitte par les mêmes Activités, et la rompre, en plus de son prix habituel, trahit l'accord qu'elle a emporté (`AccordConclu.faveur`), ou note `parjure` chez cette faction s'il est fini.
+- **L'ordinateur** fait le premier pas vers une compagnie qu'il estime dix points au-delà de l'entente demandée : la garde d'un lieu, sinon, à une troupe, un contrat.
+- **Un accord à terme ne se dénonce pas** (`accordATerme`) : il finit seul.

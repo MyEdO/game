@@ -162,8 +162,9 @@ describe('Vent sur la coque', () => {
 describe('Régime du navire', () => {
   const admis = (on: string, op: object) => parserSousCatalogue(effetsDeSortSchema, feuille(on, op), g().catalogue).success;
   it('une op de navire ne s’admet qu’à la feuille du navire', () => {
-    const mod = { op: 'navireMod', m: -1, jusqua: { jours: 1 } };
-    expect([admis('navire', mod), admis('target', mod), admis('caster', mod)]).toEqual([true, false, false]);
+    const jauge = { op: 'jauge', jauge: { id: 'humeur-de-manann' }, delta: { sign: 1, dice: { n: 1, sides: 10 } } };
+    expect([admis('navire', jauge), admis('target', jauge), admis('caster', jauge)]).toEqual([true, false, false]);
+    expect(admis('navire', { op: 'navireMod', m: -1, jusqua: { jours: 1 } }), 'une op qui règle le voyage n’est pas d’un Sort').toBe(false);
   });
 
   it('la Voie d’eau double par ses propres pions', () => {

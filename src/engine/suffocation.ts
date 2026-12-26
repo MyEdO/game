@@ -9,6 +9,7 @@ import { entreeDeFait, type Applique } from './faits';
 import { campOf } from './relations';
 import { bonus, effectiveChar } from './characteristics';
 import { offTerrainSuffocates } from './ops';
+import { porteLOp } from './trauma';
 import { itemCapability } from './capabilities';
 import { t } from '../i18n';
 import type { EntreeDuJournal } from './journal';
@@ -56,10 +57,10 @@ function perdreConnaissance(c: Combatant, a: Applique, be: number, cat: Catalogu
   return (c.suffocationCountdown = be);
 }
 
-/** `c` manque-t-il d'air : un effet ou la zone où il est l'asphyxie, ou il est hors de son terrain sans arrosage, et il a besoin de respirer.
+/** `c` manque-t-il d'air : un effet ou la zone où il est l'asphyxie, ou il est hors de son terrain sans arrosage, et il a besoin de respirer (`porteLOp`).
  *  LDB 18 l.344-346 ; LDB 85 l.329 ; MDG 16 l.19 ; LDB 46 l.117 ; VDM 09 l.301 */
 export function manqueDAir(c: Readonly<Combatant>, cat: Catalogue = catalogueDuProcessus()): boolean {
-  return (hasActiveFlag(c, 'suffocates') || passifsRecus(c).some(({ op }) => op.op === 'suffocate') || (offTerrainSuffocates(c, cat) && !c.wateredThisRound)) && !hasActiveFlag(c, 'noBreath');
+  return (hasActiveFlag(c, 'suffocates') || passifsRecus(c).some(({ op }) => op.op === 'suffocate') || (offTerrainSuffocates(c, cat) && !c.wateredThisRound)) && !porteLOp(c, 'noBreath', cat);
 }
 
 /** `c` a-t-il un Round de suffocation à jouer (`suffocationTick`) : il suffoque sans `noBreath`, ou porte un décompte,

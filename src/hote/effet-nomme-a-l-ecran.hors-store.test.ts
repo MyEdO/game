@@ -3,11 +3,12 @@
  * Codex de son op appliquée (`humanizeOp`), sa durée et sa source, et se montre en puce à la révélation d'une étape
  * par sa rangée Codex (`opRow`) — une seule rédaction des ops pour le Codex, le journal et l'écran.
  */
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { describe, it, expect } from 'vitest';
 import { faitsDe, type FaitApplique } from '../engine/faits';
 import { MATRICE_DES_OPS_POSEES, jouerLeCas } from '../engine/opsAppliquees.testkit';
 import { revealToStep } from '../noyau/revealStep';
-import { humanizeLevee, humanizeOp, opRow, refLabel, type Jeu } from '../noyau/index';
+import { gardeDite, humanizeLevee, humanizeOp, opRow, refLabel, type Jeu } from '../noyau/index';
 import { contenu as contenuDuCommun } from '../scenes/fixtures/contenuDuCommun';
 import { fixtureText } from '../i18n/fixtureText';
 import { redigerLEntree } from './journal';
@@ -29,7 +30,7 @@ describe('l’op posée se rédige par le Codex', () => {
     for (const e of effetsDu(cas)) {
       if (e.sorte !== 'fait' || e.fait.genre !== 'effet' || !('op' in e.fait)) throw new Error('fait `effet` d’une op attendu');
       const phrase = redigerLEntree(e);
-      const redaction = humanizeOp(e.fait.op);
+      const redaction = e.fait.op.op === 'gardeDesCommandements' ? gardeDite(e.fait.op.flow, e.fait.envers!.nom, catalogueDuProcessus()) : humanizeOp(e.fait.op);
       if (e.fait.valeur > 0) expect(phrase).toContain(e.fait.op.op === 'poserDesQualites' && e.fait.arme ? redaction.replace('l’objet', e.fait.arme.nom) : redaction);
       expect(phrase).toContain('Aldric');
       expect(phrase).toContain(e.source?.libelle);
@@ -41,7 +42,7 @@ describe('l’op posée se rédige par le Codex', () => {
     ['suppressSymptom', 'Aldric voit le symptôme Bubons suspendu pendant 2 heures (Sort de test).'],
     ['suppressTalents', 'Aldric voit ses Talents Béni, Invocation suspendus pendant 3 jours (Sort de test).'],
     ['diseaseTestMod ciblé', `Aldric subit −10 aux Tests de maladie (${refLabel('maladies', { id: 'peste-noire' })}) (Sort de test).`],
-    ['martyr', 'Aldric voit les Dégâts qu’il subit reçus à sa place par le lanceur pendant 3 Rounds (Sort de test).'],
+    ['martyr', 'Aldric voit les Dégâts qu’il subit reçus à sa place par le lanceur, qui ajoute 3 à son Bonus d’Endurance contre eux pendant 3 Rounds (Sort de test).'],
     ['domeWard', `Aldric est sous un dôme : il gagne le Trait ${refLabel('traits', { id: 'protection' })} (6+) contre les attaques magiques ou à distance venant de l'extérieur pendant 3 Rounds (Sort de test).`],
     ['arrowWard', "Aldric est couvert par une Zone d'Effet qui détruit les projectiles organiques qui y entrent pendant 3 Rounds (Sort de test)."],
     ['augmentWeapon', `Aldric voit son arme enchantée (${refLabel('qualities', { id: 'magique' })}, +4 Dégâts) (Épée de la matrice) pendant 3 Rounds (Sort de test).`],

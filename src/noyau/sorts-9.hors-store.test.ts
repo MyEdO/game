@@ -32,6 +32,7 @@ import { testValue } from '../engine/skills';
 import { tempsSuspendu } from '../engine/suspension';
 import { drFixe } from '../engine/tests.testkit';
 import type { Combatant } from '../engine/types';
+import { PASSE } from './laissezPasser.testkit';
 
 type Coeur = '4e' | '5e';
 const COEURS: Coeur[] = ['4e', '5e'];
@@ -64,7 +65,7 @@ function lancer(b: Banc, id: string, { sur = ['mage'], choix, centre, rayon = 2,
   const auteur = lu(b, 'mage');
   const spell = effectiveSpellOf({ spellId: id, effetAuChoix: choix } as Parameters<typeof effectiveSpellOf>[0], auteur, cat(b))!;
   const cibles = sur.map((x) => lu(b, x));
-  applyCast(b.getState, b.setState, auteur, cibles, spell, jet(dr), false, undefined, {
+  applyCast(b.getState, b.setState, PASSE, auteur, cibles, spell, jet(dr), false, undefined, {
     ...(option ? { drDOption: option } : {}),
     ...(centre ? { pose: { centre, cases: discTiles(centre, rayon), forme: { kind: 'disque', rayon } } } : {}),
   });

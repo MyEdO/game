@@ -136,12 +136,17 @@ export function memoireDisponibleMo(env, mesure = mesureMemoireDisponibleMo) {
 }
 
 /** Borne du vieil espace V8 d'un worker de la suite, en Mo (`--max-old-space-size`, posée par
- *  `vitest.config.ts`, vérifiée par `src/tasDesWorkers.testkit.ts`). Paramètre de BANC, mesuré le
+ *  `vitest.config.ts`, vérifiée par `src/tas-des-workers.test.ts`). Paramètre de BANC, mesuré le
  *  2026-09-26 sur un conteneur de 4 cœurs et 15,7 Go, 3 workers (#1801) : sans borne, V8 taille le
  *  tas de chaque processus sur la machine (8 240 Mo par worker) ; à 2 048 Mo deux workers meurent
  *  (2 043 Mo vivants après compaction) ; à 3 072 Mo, suite en 339 s, pic système 11,8 Go,
  *  `worker perdu 0`. */
 export const TAS_WORKER_MO = 3072
+
+/** Taille d'une moitié du jeune espace V8 d'un worker de la suite, en Mo (`--max-semi-space-size`, posée par
+ *  `vitest.config.ts`). Paramètre de BANC, mesuré le 2026-12-26 sur huit fichiers et 3 workers (#5041) : 638 s de
+ *  processeur au défaut de V8, 612 s à 64 Mo, 610 s à 128 Mo. */
+export const JEUNE_ESPACE_MO = 64
 
 /** Délai d'un test Vitest, en ms (`testTimeout` de `vitest.config.ts`) : paramètre de
  *  BANC, deux fois le test au délai commun le plus lourd mesuré en CI (15,3 s le 2026-12-23, #5041 ; #1619) ; le
@@ -368,8 +373,8 @@ export const SENTINELLES = [
  *  `logHeapUsage` (`BaseReporter.getModuleLog` de Vitest). */
 export const TAS_UTILISE = /(\d+) MB heap used/
 
-/** Le fichier dont Vitest rend le verdict, sur la ligne de module du même reporter. */
-export const FICHIER_RENDU = new RegExp(String.raw`[✓❯×↓] (\S+${SUFFIXE_SUITE}) \(`)
+/** Le fichier dont Vitest rend le verdict et sa durée en ms, sur la ligne de module du même reporter. */
+export const FICHIER_RENDU = new RegExp(String.raw`[✓❯×↓] (\S+${SUFFIXE_SUITE}) \([^)]*\) (\d+)ms(?: |$)`)
 
 /** Silence de Vitest, en ms, au-delà duquel une partie de la suite s'arrête en nommant ses fichiers sans verdict : le
  *  double du fichier le plus long de `TETE_DE_LA_SUITE`. Paramètre maison (#5041). */
@@ -475,99 +480,241 @@ const parUniteDeCode = (a, b) => (a < b ? -1 : a > b ? 1 : 0)
 /** Empreinte d'une liste de chemins TRIÉE : 12 hex de son SHA-1. */
 const empreinteDe = (chemins) => createHash('sha1').update(chemins.join('\n')).digest('hex').slice(0, 12)
 
-/** Tête de la suite : chemin → durée en ms des fichiers mesurés à 30 s ou plus, lignes de module du reporter Vitest
- *  des jobs `suite 1/3`..`suite 3/3` de la course 51645926986 (2026-12-24, PR #7813), la troisième partie divisée par 1,3,
- *  la lenteur de sa machine. Paramètre de BANC (#5037) : les parties en tiennent, tous fichiers compris, 3 744, 3 924 et 3 695 s.
+/** Tête de la suite : chemin → durée en ms des fichiers mesurés à 10 s ou plus, lignes de module du reporter Vitest des
+ *  jobs `suite` de la PR #7914 (2026-12-26), chacune divisée par la lenteur de sa machine (`jugerLeTravail`).
+ *  Paramètre de BANC (#5037).
  *  Committée, jamais rapatriée au moment de trancher : les K jobs tranchent la même partition.
  *  Une durée périmée ne coûte que de l'équilibre ; elle se relève au mémo `durees-ci.json` (`rapatrierDureesCi`). */
 export const TETE_DE_LA_SUITE = Object.freeze({
-  'projets/malepierre/suites/page.test.ts': 299_626,
-  'projets/ubersreik/suites/visite.test.ts': 260_744,
-  'src/scene-field-editability-guard.test.ts': 259_715,
-  'src/data/field-consumers.test.ts': 226_922,
-  'projets/malepierre/suites/recette.test.ts': 215_761,
-  'src/scenes/villes/interieurs-3.test.ts': 205_233,
-  'src/compendium-field-editability-guard-1.test.ts': 198_989,
-  'src/scenes/villes/interieurs-4.test.ts': 193_532,
-  'src/compendium-field-editability-guard-14.test.ts': 185_464,
-  'src/compendium-field-editability-guard-10.test.ts': 172_355,
-  'src/scenes/villes/interieurs-2.test.ts': 170_387,
-  'src/carte-field-editability-guard.test.ts': 168_527,
-  'src/scenes/villes/interieurs-1.test.ts': 155_795,
-  'projets/chroniques/suites/recette.test.ts': 151_413,
-  'src/compendium-field-editability-guard-9.test.ts': 145_163,
-  'projets/ubersreik/suites/recette.test.ts': 132_608,
-  'hotes/godot/pont/compendium.hors-store.test.ts': 128_872,
-  'src/compendium-field-editability-guard-8.test.ts': 126_083,
-  'src/narratif-field-editability-guard.test.ts': 120_209,
-  'projets/roguelite/src/jeu/creation5e.test.ts': 117_882,
-  'projets/ubersreik/suites/joueur.test.ts': 113_545,
-  'projets/chroniques/suites/bandits.test.ts': 100_390,
-  'projets/chroniques/suites/primes.test.ts': 98_557,
-  'src/compendium-field-editability-guard-5.test.ts': 97_038,
-  'src/compendium-field-editability-guard-2.test.ts': 96_420,
-  'src/compendium-field-editability-guard-12.test.ts': 87_349,
-  'src/data/atelierDuCodex.test.ts': 83_898,
-  'src/compendium-field-editability-guard-11.test.ts': 83_656,
-  'src/compendium-field-editability-guard-13.test.ts': 83_002,
-  'hotes/godot/asset/tenue.hors-store.test.ts': 82_342,
-  'projets/ubersreik/suites/primes.test.ts': 81_047,
-  'projets/lustrie/suites/cycle.test.ts': 80_435,
-  'projets/ubersreik/suites/duche.test.ts': 79_552,
-  'src/analyse-retention-guard.test.ts': 79_200,
-  'projets/lustrie/suites/carrieres.test.ts': 78_883,
-  'src/data/structures-contrat.test.ts': 78_278,
-  'hotes/godot/construire.hors-store.test.ts': 72_103,
-  'projets/chroniques/suites/places-fortes.test.ts': 71_956,
-  'projets/chroniques/suites/joueur.test.ts': 71_371,
-  'src/compendium-field-editability-guard-4.test.ts': 65_011,
-  'projets/lustrie/suites/skeggi.test.ts': 64_589,
-  'src/noyau/creation/variante.hors-store.test.ts': 63_631,
-  'projets/chroniques/suites/page.test.ts': 63_000,
-  'src/compendium-field-editability-guard-7.test.ts': 62_273,
-  'src/eslint-ordre-total-et-purete.test.ts': 61_607,
-  'projets/ubersreik/suites/chef-de-gang.test.ts': 57_964,
-  'projets/roguelite/src/jeu/progression.test.ts': 55_727,
-  'src/noyau/roll-seam-exclusivity-guard.test.ts': 55_206,
-  'src/noyau/monde/planDuNiveau.hors-store.test.ts': 54_148,
-  'projets/atelier-pnj/suites/parite.test.ts': 50_775,
-  'projets/roguelite/src/jeu/recrues.test.ts': 50_242,
-  'src/noyau/creation/ficheDesChoixSeuls.test.ts': 48_876,
-  'projets/atelier-pnj/suites/pose.test.ts': 46_525,
-  'src/compendium-field-editability-guard-6.test.ts': 46_484,
-  'src/point-d-entree-guard.test.ts': 46_246,
-  'projets/chroniques/suites/gangs.test.ts': 45_923,
-  'hotes/texte/serveur.hors-store.test.ts': 45_471,
-  'projets/lustrie/suites/asservissement.test.ts': 44_875,
-  'hotes/godot/vivant.hors-store.test.ts': 44_252,
-  'projets/lustrie/suites/skeggi-page.test.ts': 42_203,
-  'hotes/pions/solDuCombatEnVille.test.ts': 39_157,
-  'src/hote/tour.hors-store.test.ts': 38_613,
-  'projets/roguelite/src/jeu/butin.test.ts': 38_547,
-  'hotes/pions/ecranDeCombatEnVille.test.ts': 37_456,
-  'projets/atelier-pnj/suites/divinite.test.ts': 36_984,
-  'src/noyau/ameliorer-un-familier.hors-store.test.ts': 36_691,
-  'projets/atelier-pnj/suites/page.test.ts': 36_493,
-  'projets/atelier-pnj/suites/gestes-des-rencontres.test.ts': 36_371,
-  'src/noyau/sea-voyage-flow.hors-store.test.ts': 36_327,
-  'hotes/godot/pont/editeur.hors-store.test.ts': 36_086,
-  'hotes/texte/exploration.hors-store.test.ts': 35_679,
-  'hotes/godot/pont/invite.hors-store.test.ts': 35_663,
-  'src/oversize-search-blindspot.test.ts': 34_203,
-  'src/compendium-field-editability-guard-3.test.ts': 33_928,
-  'projets/atelier-pnj/suites/creation.test.ts': 33_681,
-  'projets/chroniques/suites/partie.test.ts': 33_341,
-  'src/noyau/interlude-catalogue.hors-store.test.ts': 33_340,
-  'projets/chroniques/suites/chronique.test.ts': 32_886,
-  'src/coupe-au-caractere-guard.test.ts': 32_208,
-  'projets/atelier-pnj/suites/gabarits.test.ts': 32_033,
-  'src/label-logic-guard.test.ts': 31_980,
-  'projets/ubersreik/suites/gangs.test.ts': 31_528,
-  'src/noyau/interlude-prejet.hors-store.test.ts': 30_964,
-  'src/noyau/entrainement.hors-store.test.ts': 30_477,
-  'src/data/seam-ecriture-guard.test.ts': 30_261,
-  'projets/lustrie/suites/accueil.test.ts': 30_238,
+  'src/compendium-field-editability-guard.test.ts': 462_473,
+  'projets/ubersreik/suites/visite.test.ts': 246_603,
+  'projets/malepierre/suites/bataille-en-ligne.test.ts': 238_408,
+  'src/scene-field-editability-guard.test.ts': 214_165,
+  'src/scenes/villes/interieurs-1.test.ts': 200_713,
+  'src/data/field-consumers.test.ts': 190_000,
+  'projets/lustrie/suites/joueur.test.ts': 188_632,
+  'src/scenes/villes/interieurs-3.test.ts': 182_371,
+  'src/scenes/villes/interieurs-2.test.ts': 181_885,
+  'src/carte-field-editability-guard.test.ts': 172_780,
+  'projets/malepierre/suites/page.test.ts': 172_271,
+  'projets/lustrie/suites/premiere-heure.test.ts': 169_676,
+  'projets/malepierre/suites/partie-de-la-bande.test.ts': 158_673,
+  'src/narratif-field-editability-guard.test.ts': 154_998,
+  'hotes/godot/pont/compendium.hors-store.test.ts': 149_262,
+  'src/scenes/villes/interieurs-4.test.ts': 147_787,
+  'projets/malepierre/suites/captifs-en-ligne.test.ts': 147_198,
+  'projets/malepierre/suites/recette.test.ts': 140_000,
+  'projets/malepierre/suites/fins-en-ligne.test.ts': 125_805,
+  'projets/malepierre/suites/bataille-entre-joueurs.test.ts': 125_592,
+  'projets/malepierre/suites/factions.test.ts': 125_000,
+  'projets/ubersreik/suites/joueur.test.ts': 112_563,
+  'projets/lustrie/suites/cycle.test.ts': 112_079,
+  'projets/ubersreik/suites/duche.test.ts': 110_000,
+  'projets/malepierre/suites/en-ligne.test.ts': 102_581,
+  'projets/roguelite/src/jeu/recrues.test.ts': 93_129,
+  'src/data/atelierDuCodex.test.ts': 91_413,
+  'src/analyse-retention-guard.test.ts': 86_028,
+  'projets/lustrie/suites/carrieres.test.ts': 85_000,
+  'projets/malepierre/suites/affaires-en-ligne.test.ts': 80_883,
+  'projets/ubersreik/suites/primes.test.ts': 80_375,
+  'projets/chroniques/suites/bandits.test.ts': 77_460,
+  'hotes/godot/asset/tenue.hors-store.test.ts': 74_667,
+  'src/data/structures-contrat.test.ts': 70_860,
+  'projets/ubersreik/suites/recette.test.ts': 70_000,
+  'src/noyau/creation/variante.hors-store.test.ts': 68_918,
+  'hotes/godot/construire.hors-store.test.ts': 67_788,
+  'projets/roguelite/src/jeu/progression.test.ts': 66_390,
+  'src/point-d-entree-guard.test.ts': 66_362,
+  'projets/jeu-de-role/suites/bundled-projects.test.ts': 65_026,
+  'src/eslint-ordre-total-et-purete.test.ts': 64_765,
+  'projets/chroniques/suites/joueur.test.ts': 62_618,
+  'projets/ubersreik/suites/chef-de-gang.test.ts': 60_489,
+  'projets/atelier-pnj/suites/pose.test.ts': 60_237,
+  'src/noyau/roll-seam-exclusivity-guard.test.ts': 60_011,
+  'projets/lustrie/suites/skeggi.test.ts': 57_323,
+  'projets/atelier-pnj/suites/parite.test.ts': 56_477,
+  'projets/malepierre/suites/campagne.test.ts': 56_364,
+  'projets/roguelite/src/jeu/butin.test.ts': 55_964,
+  'projets/chroniques/suites/runes.test.ts': 54_398,
+  'hotes/godot/vivant.hors-store.test.ts': 54_066,
+  'projets/ubersreik/suites/don.test.ts': 53_820,
+  'projets/chroniques/suites/places-fortes.test.ts': 52_976,
+  'projets/chroniques/suites/recette.test.ts': 52_783,
+  'src/noyau/creation/ficheDesChoixSeuls.test.ts': 50_352,
+  'projets/atelier-pnj/suites/rencontres.test.ts': 50_296,
+  'projets/atelier-pnj/suites/gabarits.test.ts': 47_261,
+  'hotes/texte/serveur.hors-store.test.ts': 47_021,
+  'projets/chroniques/suites/gangs.test.ts': 44_462,
+  'src/noyau/monde/planDuNiveau.hors-store.test.ts': 42_398,
+  'projets/roguelite/src/jeu/relais.test.ts': 42_110,
+  'projets/roguelite/src/jeu/forge.test.ts': 42_095,
+  'src/hote/tour.hors-store.test.ts': 41_403,
+  'projets/atelier-pnj/suites/gestes-des-rencontres.test.ts': 41_059,
+  'src/oversize-search-blindspot.test.ts': 39_461,
+  'src/noyau/sea-voyage-flow.hors-store.test.ts': 38_699,
+  'hotes/pions/solDuCombatEnVille.test.ts': 38_649,
+  'projets/lustrie/suites/asservissement.test.ts': 37_946,
+  'src/hote/bandes-en-ligne.hors-store.test.ts': 37_678,
+  'projets/malepierre/suites/fondation.test.ts': 37_020,
+  'src/noyau/table-de-sites-du-projet.hors-store.test.ts': 36_902,
+  'projets/chroniques/suites/primes.test.ts': 36_418,
+  'projets/malepierre/suites/services.test.ts': 35_577,
+  'src/coupe-au-caractere-guard.test.ts': 35_267,
+  'projets/ubersreik/suites/gangs.test.ts': 35_191,
+  'projets/roguelite/src/jeu/rencontres.test.ts': 35_157,
+  'hotes/texte/exploration.hors-store.test.ts': 33_495,
+  'projets/lustrie/suites/skeggi-page.test.ts': 33_418,
+  'src/data/seam-ecriture-guard.test.ts': 33_116,
+  'hotes/godot/pont/invite.hors-store.test.ts': 33_011,
+  'hotes/pions/ecranDeCombatEnVille.test.ts': 32_871,
+  'projets/atelier-pnj/suites/page.test.ts': 32_597,
+  'src/hero-debout-guard.test.ts': 32_439,
+  'projets/atelier-pnj/suites/divinite.test.ts': 32_137,
+  'src/label-logic-guard.test.ts': 31_166,
+  'projets/lustrie/suites/accueil.test.ts': 31_071,
+  'projets/atelier-pnj/suites/creation.test.ts': 31_048,
+  'src/noyau/ameliorer-un-familier.hors-store.test.ts': 30_734,
+  'src/noyau/commande-d-artefact.hors-store.test.ts': 29_585,
+  'hotes/godot/pont/editeur.hors-store.test.ts': 28_662,
+  'projets/atelier-pnj/suites/rencontre.test.ts': 28_434,
+  'src/noyau/interlude-catalogue.hors-store.test.ts': 28_138,
+  'src/data/schemas/grammaire/prose-nommee.test.ts': 27_653,
+  'src/noyau/entrainement.hors-store.test.ts': 27_626,
+  'projets/ubersreik/suites/familier.test.ts': 27_572,
+  'projets/lustrie/suites/gardes.test.ts': 27_207,
+  'projets/atelier-pnj/suites/quel-pnj.test.ts': 27_114,
+  'src/noyau/tour-de-campagne.hors-store.test.ts': 25_756,
+  'src/noyau/codex/session.test.ts': 25_731,
+  'projets/malepierre/suites/apercus.test.ts': 24_569,
+  'src/noyau/monde/volume/matieres-en-donnee.test.ts': 24_488,
+  'hotes/pions/portesDuCombatEnVille.test.ts': 24_114,
+  'src/noyau/interlude-prejet.hors-store.test.ts': 24_096,
+  'scripts/personnage-3d/base/sources.test.ts': 24_091,
+  'projets/atelier-pnj/suites/brouillon.test.ts': 23_809,
+  'hotes/godot/asset/element.hors-store.test.ts': 23_480,
+  'src/hote/ecran.hors-store.test.ts': 23_239,
+  'hotes/pions/ecranDeCombatVivant.test.ts': 22_916,
+  'src/data/generic-domain-import-guard.test.ts': 22_891,
+  'projets/roguelite/src/jeu/creation5e.test.ts': 22_586,
+  'src/noyau/monde/bati/bati.test.ts': 22_569,
+  'projets/chroniques/suites/page.test.ts': 22_539,
+  'src/decision-du-test-guard.test.ts': 22_395,
+  'src/noyau/ambitions.hors-store.test.ts': 22_342,
+  'projets/malepierre/suites/francs-tireurs.test.ts': 21_929,
+  'projets/chroniques/suites/prisonniers.test.ts': 21_832,
+  'projets/chroniques/suites/tenir.test.ts': 21_705,
+  'src/noyau/combat/vdm-marque-arcanique.hors-store.test.ts': 21_546,
+  'projets/chroniques/suites/mine.test.ts': 21_448,
+  'src/noyau/creation/ficheDuBrouillon.test.ts': 21_391,
+  'projets/atelier-pnj/suites/lignes-de-carriere.test.ts': 21_212,
+  'projets/ubersreik/suites/page.test.ts': 21_026,
+  'hotes/godot/asset/asset.hors-store.test.ts': 21_014,
+  'projets/chroniques/suites/gouverner.test.ts': 20_816,
+  'hotes/godot/pont/composition-du-contenu.hors-store.test.ts': 20_337,
+  'hotes/godot/pont/editeur-sous-catalogue.hors-store.test.ts': 20_286,
+  'src/noyau/tuteur-a-la-porte.hors-store.test.ts': 20_229,
+  'src/noyau/interlude-abordabilite.hors-store.test.ts': 20_114,
+  'projets/lustrie/suites/carte.test.ts': 20_114,
+  'src/noyau/possessions-du-joueur.hors-store.test.ts': 19_958,
+  'src/noyau/chefsEtSolde.hors-store.test.ts': 19_504,
+  'src/hote/signalement.hors-store.test.ts': 19_390,
+  'src/noyau/pilote-cascade.test.ts': 19_315,
+  'src/data/index-vivant-guard.test.ts': 19_104,
+  'src/hote/coop/suite-de-tour-coop.hors-store.test.ts': 19_043,
+  'scripts/map/check.test.ts': 18_958,
+  'src/graphies-d-hote-guard.test.ts': 18_900,
+  'src/noyau/tour-a-la-semaine.hors-store.test.ts': 18_624,
+  'projets/roguelite/src/jeu/salle-a-choix.test.ts': 18_355,
+  'src/data/schemas/refus-en-francais.test.ts': 18_218,
+  'projets/lustrie/suites/ouverture.test.ts': 18_116,
+  'src/noyau/ids-du-monde.hors-store.test.ts': 17_855,
+  'projets/roguelite/src/jeu/soins-en-route.test.ts': 17_771,
+  'src/livres-recopies-guard.test.ts': 17_671,
+  'src/data/regles-adresses-prouvees.test.ts': 17_560,
+  'src/data/bibliotheque-sous-catalogue.test.ts': 17_455,
+  'projets/lustrie/suites/tranche.test.ts': 17_233,
+  'src/noyau/benefices-de-l-interlude.hors-store.test.ts': 17_013,
+  'projets/roguelite/src/ui/combat-de-salle.test.ts': 16_986,
+  'hotes/godot/pont/vues-figees.hors-store.test.ts': 16_863,
+  'src/scenes/villes/villes.test.ts': 16_777,
+  'src/noyau/poursuite-du-combat.hors-store.test.ts': 16_438,
+  'src/lecteurs-de-porte-guard.test.ts': 16_367,
+  'projets/lustrie/suites/primes.test.ts': 16_331,
+  'src/data/atelierDuCodex-references-qualifiees.test.ts': 16_207,
+  'src/noyau/creation-d-artefact.hors-store.test.ts': 16_161,
+  'src/noyau/creation/creationEnCours.hors-store.test.ts': 15_474,
+  'src/noyau/combat-entier-du-deplacement-libre.hors-store.test.ts': 15_463,
+  'projets/roguelite/src/noyau/partie.test.ts': 15_307,
+  'projets/lustrie/suites/skeggi-carte.test.ts': 14_834,
+  'src/noyau/incantation-du-familier.hors-store.test.ts': 14_746,
+  'src/noyau/des-du-plan.hors-store.test.ts': 14_743,
+  'src/noyau/colere-des-dieux-rangees.hors-store.test.ts': 14_469,
+  'src/data/atelierDuCodex-bibliotheque-candidate.test.ts': 14_395,
+  'src/noyau/codex/factions-au-compendium.test.ts': 14_350,
+  'projets/roguelite/src/ui/progression.test.ts': 14_114,
+  'src/noyau/appareil-au-combat.hors-store.test.ts': 14_061,
+  'src/hote/creation.hors-store.test.ts': 13_997,
+  'projets/jeu-de-role/suites/dialogue-jamais-ouvert.test.ts': 13_961,
+  'projets/atelier-pnj/suites/trois-lieux.test.ts': 13_955,
+  'src/noyau/armement-aa.hors-store.test.ts': 13_711,
+  'hotes/godot/pont/vision.hors-store.test.ts': 13_661,
+  'src/data/schemas/source/texte-d-adresse.test.ts': 13_608,
+  'projets/chroniques/suites/partie.test.ts': 13_514,
+  'src/noyau/tablesDuJeu.hors-store.test.ts': 13_488,
+  'projets/atelier-pnj/suites/statbloc.test.ts': 13_480,
+  'src/data/schemas/unions-canon.test.ts': 13_182,
+  'projets/atelier-pnj/suites/encadre-et-gestes.test.ts': 13_174,
+  'src/hote/progression.hors-store.test.ts': 12_923,
+  'src/noyau/rituel-du-familier.hors-store.test.ts': 12_661,
+  'hotes/godot/pont/route.hors-store.test.ts': 12_566,
+  'projets/roguelite/src/main.test.ts': 12_545,
+  'src/hote/camp-adverse.hors-store.test.ts': 12_507,
+  'src/data/schemas/grammaire/grammaire.test.ts': 12_477,
+  'src/noyau/obsessions-et-reves.hors-store.test.ts': 12_471,
+  'hotes/godot/servir.hors-store.test.ts': 12_446,
+  'src/noyau/tir-rapide-combats-complets.hors-store.test.ts': 12_250,
+  'src/hote/expert-consulte.hors-store.test.ts': 12_222,
+  'hotes/godot/pont/roster.hors-store.test.ts': 12_143,
+  'src/noyau/travauxDuLieu.hors-store.test.ts': 11_957,
+  'src/noyau/edition/session-sous-catalogue.test.ts': 11_899,
+  'projets/malepierre/suites/bataille-pions.test.ts': 11_878,
+  'projets/jeu-de-role/suites/routes-et-rivage.test.ts': 11_840,
+  'src/noyau/planDeNavire.test.ts': 11_832,
+  'src/noyau/entreprises.hors-store.test.ts': 11_766,
+  'hotes/godot/pont/echoppe.hors-store.test.ts': 11_580,
+  'src/hote/elfes-noirs-au-combat.hors-store.test.ts': 11_524,
+  'hotes/godot/pont/voyage.hors-store.test.ts': 11_506,
+  'src/noyau/travel-flow.hors-store.test.ts': 11_484,
+  'src/noyau/melee-enchainements-sans-gel.hors-store.test.ts': 11_452,
+  'hotes/pions/elements.test.ts': 11_428,
+  'src/noyau/composant-d-ouvrage.hors-store.test.ts': 11_279,
+  'src/noyau/chefs.hors-store.test.ts': 11_254,
+  'projets/roguelite/src/noyau/combat.test.ts': 11_109,
+  'projets/roguelite/src/jeu/camp-et-rencontre.test.ts': 11_078,
+  'projets/roguelite/src/jeu/quete.test.ts': 11_070,
+  'projets/lustrie/suites/cote.test.ts': 11_001,
+  'src/noyau/infraction-des-fenetres.hors-store.test.ts': 10_917,
+  'hotes/pions/plateaux.test.ts': 10_841,
+  'hotes/godot/pont/cascade.hors-store.test.ts': 10_814,
+  'projets/lustrie/suites/huatl.test.ts': 10_793,
+  'projets/roguelite/src/jeu/chances-du-de.test.ts': 10_622,
+  'src/noyau/creation/entree-au-niveau.hors-store.test.ts': 10_495,
+  'src/hote/sol-du-tour.hors-store.test.ts': 10_487,
+  'src/noyau/expedition-accompagnee.hors-store.test.ts': 10_479,
+  'projets/jeu-de-role/suites/drapeau-lu-produit.test.ts': 10_453,
+  'src/registry-id-branch-guard.test.ts': 10_409,
+  'src/comment-poison-guard.test.ts': 10_265,
+  'projets/atelier-pnj/suites/bases.test.ts': 10_258,
+  'src/noyau/codex/codex-talents-variantes.test.ts': 10_186,
+  'projets/roguelite/src/ui/refus.test.ts': 10_105,
 })
+
+/** Les `elements` de la tête `tete`, du plus long au plus court, puis les autres dans leur ordre : le plus long fichier
+ *  d'une tranche, parti le dernier, laisserait les autres workers sans travail (#5041). PURE. */
+export function lourdsDAbord(elements, cheminDe, tete = TETE_DE_LA_SUITE) {
+  const dureeDe = (element) => tete[cheminDe(element)] ?? 0
+  return [...elements].sort((a, b) => dureeDe(b) - dureeDe(a))
+}
 
 /** Partie (1..K) de chaque fichier de `tete` (chemin → durée en ms) PRÉSENT dans `chemins` : du plus lourd au plus
  *  léger (égalité : ordre par unité de code), chacun vers la partie la moins chargée (égalité : le plus petit
@@ -592,4 +739,39 @@ export function trancher(chemins, { i, k }, tete = TETE_DE_LA_SUITE) {
   const parties = partiesDeLaTete(chemins, k, tete)
   const fichiers = chemins.filter((c) => (parties.get(c) ?? partieDuFichier(c, k)) === i).sort(parUniteDeCode)
   return { fichiers, empreinte: empreinteDe(fichiers), empreinteListe: empreinteDe([...chemins].sort(parUniteDeCode)) }
+}
+
+/** Travail admis pour la suite entière, en ms d'une machine de référence (celle de `TETE_DE_LA_SUITE`) : une partie en
+ *  admet le K-ième. Mesuré à 208 min le 2026-12-26. Ne se relève que sur l'accord de l'utilisateur : une suite qui
+ *  l'atteint s'allège (#5041). */
+export const TRAVAIL_MAX_DE_LA_SUITE_MS = 225 * 60_000
+
+/** Durée toujours admise d'un fichier, en ms de la même machine. Paramètre maison (#5041). */
+const FICHIER_MAX_MS = 90_000
+
+/** Multiple admis de sa durée de tête, passé `FICHIER_MAX_MS`. Au plus 1,57 sur 21 parties mesurées. Paramètre maison (#5041). */
+const DERIVE_MAX = 2
+
+/** Lenteur la plus forte qu'on prête à une machine de CI : au-delà, c'est la suite entière qui a ralenti. Au plus 1,62
+ *  sur 21 parties mesurées. Paramètre maison (#5041). */
+const LENTEUR_MAX = 1.75
+
+const enMinutes = (ms) => `${(ms / 60_000).toFixed(1).replace('.', ',')} min`
+
+/** Travail d'une partie de `k` : `durees` (chemin → ms) ramenées à la machine de référence par la médiane de leurs
+ *  rapports à la tête. `refus` nomme ce qui dépasse et ce qui s'allège. PURE. */
+export function jugerLeTravail(durees, k, tete = TETE_DE_LA_SUITE) {
+  const rapports = Object.entries(durees).filter(([c]) => tete[c]).map(([c, ms]) => ms / tete[c]).sort((a, b) => a - b)
+  const lenteur = Math.min(rapports[rapports.length >> 1] ?? LENTEUR_MAX, LENTEUR_MAX)
+  const normales = Object.entries(durees).map(([c, ms]) => [c, ms / lenteur]).sort(([a, x], [b, y]) => y - x || parUniteDeCode(a, b))
+  const travail = normales.reduce((total, [, ms]) => total + ms, 0)
+  const admis = TRAVAIL_MAX_DE_LA_SUITE_MS / k
+  const refus = normales
+    .map(([c, ms]) => [c, ms, Math.max((tete[c] ?? 0) * DERIVE_MAX, FICHIER_MAX_MS)])
+    .filter(([, ms, max]) => ms > max)
+    .map(([c, ms, max]) => `${c} : ${enMinutes(ms)}, ${enMinutes(max)} admises. L’alléger ou le découper`)
+  if (travail > admis)
+    refus.push(`la partie : ${enMinutes(travail)} de travail, ${enMinutes(admis)} admises. Alléger ses fichiers les plus longs : ` +
+      normales.slice(0, 5).map(([c, ms]) => `${c} (${enMinutes(ms)})`).join(', '))
+  return { bilan: `${enMinutes(travail)} de travail sur ${enMinutes(admis)} admises, lenteur ${lenteur.toFixed(2)}`, refus }
 }

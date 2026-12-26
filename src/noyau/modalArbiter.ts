@@ -22,6 +22,7 @@ import type { AxeDuChoix, FenetreAChoix } from './choixDesFenetres';
 import { WORLD_STEP_OWNER } from './pendings';
 import type { PendingKey } from './stateFields';
 import { PORTEURS_D_ETAPE, sansCorps } from './slotsDeJet';
+import { refusDuLieuOccupe } from './compagnies';
 import { porteurParId } from './monde/combatants';
 import { payeurDeLEtape } from './relanceImposee';
 import { siegeDe, tenuParUnHumain } from './sieges';
@@ -234,7 +235,7 @@ export const MODAL_DEFS = [
   //  useTestJetProps) — `pendingTest` coexiste comme porteur de données, comme `pendingAttack` pour l'attaque.)
   // Jet d'Activité d'interlude (LDB 23) — hors combat, même règle coop qu'en combat : le PROPRIÉTAIRE
   // du héros joue, les autres voient « X joue… ».
-  { key: 'activite', when: (s) => !!s.pendingActivity, owner: (s) => s.pendingActivity?.heroId, auto: { mode: 'never' }, covers: ['pendingActivity'], flux: ['activite'] },
+  { key: 'activite', when: (s) => !!s.pendingActivity, owner: (s) => s.pendingActivity?.heroId, auto: { mode: 'never' }, covers: ['pendingActivity'], flux: ['activite'], verbes: ['depenserLaDetermination'] },
   { key: 'corruption', when: (s) => !!s.pendingCorruption, owner: (s) => s.pendingCorruption?.heroId, auto: { mode: 'self', drive: [{ verbe: 'jetLancer', flux: 'corruption' }, { verbe: 'jetValider', flux: 'corruption' }] }, covers: ['pendingCorruption'], flux: ['corruption'] },
 ] as const satisfies readonly ModalDef[];
 
@@ -270,17 +271,6 @@ export function modalHolds(s: ArbiterState): boolean {
 }
 
 /**
- * L'écran-hub de VOYAGE (`VoyageScreen`, #333) est-il la surface active ? Un voyage EN COURS (non
- * interrompu, hors recap d'arrivée), en exploration, carte fermée, hors combat → le hub plein-champ
- * HÉBERGE la cascade du jour (rendue EN SON CENTRE, `CascadeBody embedded`) au lieu d'une modale
- * flottante (le geste anti-tunnel). `ActiveModal` supprime alors la cascade flottante ; la porte de
- * consultation (Dossier navire, fiches) reste ouvrable par-dessus (règle GÉNÉRALE, pas par-écran). */
-export function voyageHubActive(s: ArbiterState): boolean {
-  return !!s.travelPlan && !s.travelPlan.interrupted && !s.travelRecap
-    && s.mode === 'exploration' && !s.worldMapOpen && !s.battle;
-}
-
-/**
  * Registre des pendings HORS-modale (#284) : pas d'entrée `MODAL_DEFS`, rendus par un ÉCRAN dédié
  * (`ScreenShell`/panneau de jeu) plutôt qu'une modale de combat — marché/butin/victoire/campagne/
  * ciblage carte… Chaque entrée déclare son OWNER coop, MÊME VOCABULAIRE que `ModalDef.owner`
@@ -310,7 +300,7 @@ export interface HorsModalDef<K extends string = string> {
 export type IssueDeFenetre = 'validation' | 'sortie';
 
 export const HORS_MODAL = [
-  { key: 'butin', pendingKey: 'pendingLoot', tientLaMain: true, owner: () => '*', verbes: ['evaluerLObjet'], sortie: 'monde' }, // Butin hors victoire : chacun voit qui l'emporte
+  { key: 'butin', pendingKey: 'pendingLoot', tientLaMain: true, owner: () => '*', verbes: ['evaluerLObjet'], sortie: 'monde', drive: 'sortie' }, // Butin hors victoire : chacun voit qui l'emporte
   { key: 'victoire', pendingKey: 'pendingVictory', tientLaMain: true, owner: () => '*', verbes: ['evaluerLObjet'], sortie: 'quorum', drive: 'sortie' }, // Écran de victoire : chaque siège se dit prêt, le quorum le ferme
   { key: 'viseeDeSiege', pendingKey: 'pendingSiegeAim', tientLaMain: true, owner: (s) => s.pendingSiegeAim?.gunnerId, verbes: ['cliquerLaCase'], sortie: 'proprietaire' }, // Placeur de case (ciblage carte, pas de modale) : le clic de case dépose l'impact
   { key: 'zoneADeplacer', pendingKey: 'pendingZoneADeplacer', tientLaMain: true, owner: (s) => s.pendingZoneADeplacer?.casterId, verbes: ['cliquerLaCase'], sortie: 'proprietaire' }, // Case où va la zone d'un Sort en cours. LDB 48 l.100
@@ -369,6 +359,11 @@ export interface SurfaceHorsPendingDef<K extends string = string> {
 /** Un combat fini en `issue` tient l'écran. */
 const combatFini = (s: ArbiterState, ...issues: IssueDuGroupe[]): boolean => s.mode === 'battle' && !!s.battle?.over && issues.includes(s.battle.over);
 
+/** Qui ferme l'écran d'une issue sans victoire : son joueur dans une bataille entre joueurs (`BattleState.sortie`), sinon le siège
+ *  du monde. MyEdO/game#6358 */
+const porteurDeLaSortie = (s: ArbiterState): string => s.battle?.sortie?.porteur ?? WORLD_STEP_OWNER;
+const sortieFaite = (s: ArbiterState): FermetureDuJet | null => (s.battle?.sortie?.faite ? 'quorumAttendu' : null);
+
 export const SURFACES_HORS_PENDING = [
   // L'anéantissement du groupe hors combat (`partyWiped`) passe devant toute autre : rien d'autre ne se joue plus. MyEdO/game#7404
   { key: 'aneantissement', tientLaMain: (s) => !!s.partyWiped, sortie: 'monde' },
@@ -386,14 +381,17 @@ export const SURFACES_HORS_PENDING = [
   { key: 'recitDeVoyage', tientLaMain: (s) => !!s.travelRecap && s.mode === 'exploration' && !s.dialogue && !s.worldMapOpen, sortie: 'monde' },
   // L'écran du lieu où se tient le groupe, sous les écrans de ses services, la carte et le récit de l'arrivée ; sa
   // sortie, « Explorer », entre dans la scène du lieu.
-  { key: 'ecranDuLieu', tientLaMain: (s) => !!s.lieuOuvert && s.mode === 'exploration' && s.screen !== 'massBattle' && !s.travelPlan && !s.dialogue && !s.interlude, sortie: 'monde' },
+  {
+    key: 'ecranDuLieu', tientLaMain: (s) => !!s.lieuOuvert && s.mode === 'exploration' && s.screen !== 'massBattle' && !s.travelPlan && !s.dialogue && !s.interlude, sortie: 'monde',
+    sortieFermee: ({ compagnies, compagnieDuGroupe }) => (compagnies && compagnieDuGroupe !== undefined && refusDuLieuOccupe({ compagnies }, compagnieDuGroupe) ? 'lieuOccupe' : null),
+  },
   // La conversation (#1262) : la scène la porte, elle ne tient pas la main ; sa réponse est une décision de groupe, au
   // siège du MONDE (`ownsGroupDecision`).
   { key: 'dialogue', tientLaMain: () => false, ouverte: (s) => !!s.dialogue, owner: () => WORLD_STEP_OWNER },
   // La défaite ou la fuite d'un combat, repli dans le combat d'une bataille de masse (ADE II 08).
   { key: 'repli', tientLaMain: (s) => combatFini(s, 'defaite', 'fuite') && !!s.massBattle?.combatScene, sortie: 'monde', drive: 'sortie' },
-  { key: 'defaite', tientLaMain: (s) => combatFini(s, 'defaite') && !s.massBattle?.combatScene, sortie: 'monde', drive: 'sortie' },
-  { key: 'fuite', tientLaMain: (s) => combatFini(s, 'fuite') && !s.massBattle?.combatScene, sortie: 'monde', drive: 'sortie' },
+  { key: 'defaite', tientLaMain: (s) => combatFini(s, 'defaite') && !s.massBattle?.combatScene, owner: porteurDeLaSortie, sortie: 'proprietaire', sortieFermee: sortieFaite, drive: 'sortie' },
+  { key: 'fuite', tientLaMain: (s) => combatFini(s, 'fuite') && !s.massBattle?.combatScene, owner: porteurDeLaSortie, sortie: 'proprietaire', sortieFermee: sortieFaite, drive: 'sortie' },
   // La bataille de masse tient la main sur son écran ; elle est ouverte aussi pendant sa préparation, que joue l'interlude
   // (ADE II 08 l.65), et ne s'y termine pas, ni sur une étape en cours, dont l'applier lit la bataille.
   {

@@ -20,12 +20,20 @@ import {
   removeActiveEffects,
 } from '../engine/conditions';
 import type { Applique } from '../engine/faits';
-import type { ActiveEffect, Combatant, LigneDeSource } from '../engine/types';
+import { prochainTestDOffice } from '../engine/issueDeSeance';
+import type {
+  ActiveEffect,
+  Combatant,
+  LigneDeSource,
+} from '../engine/types';
 import { poserLeNommeur } from '../engine/nom';
 import { poserLeNommeurDeLieu } from '../engine/nomDeLieu';
 import { nomDuSujetDeCarte } from './worldMap';
 import { poserLeLecteurDeFaction } from '../engine/groups';
-import { poserLeLecteurDElanEnSelle } from '../engine/elan';
+import { poserLeLecteurDElanEnSelle, poserLeLecteurDElanGarde } from '../engine/elan';
+import { avantagesGardes } from '../engine/combatFeatures/dispatch';
+import { campOf } from '../engine/relations';
+import { alliesAuContactParmi } from './combat/surnombre';
 import { elanEnSelle } from './mount';
 import {
   avecSource,
@@ -36,13 +44,19 @@ import {
   type JetDeTest,
   type Cible,
   type ModulateurDesJets,
+  isDoubleRoll,
   type OrigineDuJet,
 } from '../engine/tests';
 import { avantageDuTest } from '../engine/reverseToken';
-import { ecrireActeur, porteurParId } from './monde/combatants';
+import {
+  ecrireActeur,
+  inBattleId,
+  porteurParId,
+} from './monde/combatants';
 import { bus, EVT } from './bus';
 import { chargeDuJet } from './jetsEnVue';
-import { nomEnVue } from './visionDuGroupe';
+import { batailleEntreJoueurs } from './sieges';
+import { nomEnVue, nomObserve } from './visionDuGroupe';
 import { factionDuMembre } from './compagnies';
 import { relanceAuDe } from './rollFlowFactory';
 import { marquerLeChefDeGuerre, setClotureDeCascade } from './cascade';
@@ -53,6 +67,7 @@ import {
   handleWoundsLost,
 } from './combat/triggeredTest';
 import { interrompreParUnePerte } from './combatFlow';
+import { rateSurDouble } from '../engine/magic';
 import { apportsDuPorteur, lireLePorteur, porteurDuJet } from './soldeDuJet';
 import { engagerLUsage, usageDeLIA } from './usagesDeSeanceDuJet';
 import { tenuParUnHumain } from './sieges';
@@ -68,7 +83,17 @@ export interface Branchement {
 
 let branche: Branchement | null = null;
 
-/** Branche le jeu sur son propriétaire `b`, avec ses `tables`. */
+/** Les Avantages que `c` garde de ceux que `auteur`, un ennemi, lui fait perdre au contact d'un allié actif du même rang
+ *  (`avantagesGardes`). LDB 10 l.279 */
+function avantagesGardesAuRang({ battle, scene, catalogue: cat }: ReturnType<Get>, c: Combatant, auteur: string): number {
+  const ennemi = inBattleId(battle, auteur);
+  if (!battle || !ennemi || campOf(ennemi) === campOf(c)) return 0;
+  const gardes = avantagesGardes(c, cat);
+  return gardes && alliesAuContactParmi(scene, battle.combatants, c, cat).some((a) => avantagesGardes(a, cat)) ? gardes : 0;
+}
+
+/** Branche le jeu sur son propriétaire `b`, avec ses `tables`. Chaque nom se dit tel que le groupe le connaît (`nomEnVue`) ; dans la
+ *  bataille de plusieurs joueurs, tel qu'il est, que chaque siège reçoit par ses yeux (`partieVueDuSiege`, MyEdO/game#6358). */
 export function brancherLeJeu(b: Branchement, tables: TablesDuJeu): void {
   if (branche) throw new Error('[noyau] jeu déjà branché : `debrancherLeJeu` avant une seconde pose');
   branche = b;
@@ -80,9 +105,14 @@ export function brancherLeJeu(b: Branchement, tables: TablesDuJeu): void {
     interrompreParUnePerte(get, set, c);
     handleWoundsLost(get, set, c, perdues, types);
   });
-  poserLeNommeur((id) => nomEnVue(get(), id));
+  poserLeNommeur((id) => {
+    const s = get();
+    const c = s.net.mode === 'hote' && batailleEntreJoueurs(s) ? inBattleId(s.battle, id) : undefined;
+    return c ? nomObserve(c) : nomEnVue(s, id);
+  });
   poserLeNommeurDeLieu((id) => nomDuSujetDeCarte(get().worldMap, id));
   poserLeLecteurDeFaction((c) => factionDuMembre(get(), c));
+  poserLeLecteurDElanGarde((c, auteur) => avantagesGardesAuRang(get(), c, auteur));
   poserLeLecteurDElanEnSelle((c) => (c.mountId || c.riderId ? elanEnSelle(get().battle, c, get().catalogue) : undefined));
   poserLObservateurDesJets((jet, r, origine) => {
     if (estUneDefense(jet)) gacherLaVisee(get().battle, porteurDuJet(get(), jet), 'autre', get().catalogue); // CRB 036 l.175
@@ -97,7 +127,8 @@ export function brancherLeJeu(b: Branchement, tables: TablesDuJeu): void {
 
 /** L'Avantage et le Désavantage du porteur d'un jet neuf (`avantageDuTest`), et les sources qu'il y apporte (`apportsDuPorteur`),
  *  lus sur l'état sous son catalogue ; les jetons à usage unique qui ont servi lui sont retirés (`removeActiveEffects`),
- *  leur fin dite au journal. Les sources du porteur restent sur le jet, même à solde nul. Un porteur qu'aucun siège humain
+ *  leur fin dite au journal ; un Test dont la réussite lui est acquise la prend, sans rien d'autre (`prochainTestDOffice`,
+ *  HEPG 47 l.175). Les sources du porteur restent sur le jet, même à solde nul. Un porteur qu'aucun siège humain
  *  ne tient y engage ses usages de séance (`usageDeLIA`). Un Test forcé sans dé (`forcee`) n'en prend rien. CRB 024 l.50-54 ; CRB 021 l.514, l.652 */
 function avantageDuPorteur(get: Get, set: Set, jet: JetDeTest, roll: number, cible: Cible, { forcee }: OrigineDuJet): ReturnType<ModulateurDesJets> {
   const { teste } = jet;
@@ -105,13 +136,18 @@ function avantageDuPorteur(get: Get, set: Set, jet: JetDeTest, roll: number, cib
   const s = get();
   const c = porteurDuJet(s, jet);
   if (!c && !cible.sources.length) return undefined;
+  const acquise = c && prochainTestDOffice(c, { skill: teste.skill, contexte: jet.contexte }, s.catalogue);
+  if (acquise) {
+    eteindreLesEffets(get, set, c.id, (porteur) => prochainTestDOffice(porteur, { skill: teste.skill, contexte: jet.contexte }, s.catalogue)?.effets ?? []);
+    return { roll, dr: 0, solde: 0, reussite: acquise.dr };
+  }
   const usage = c && usageDeLIA(s, c, jet, cible);
   const de = usage && ('reussite' in usage ? usage.reussite.de : { category: 'talents' as const, id: usage.id });
   if (c && de) engagerLUsage(get, set, c.id, de);
   const { cible: cibleM, q, dr, echec } = apportsDuPorteur(s, { ...jet, teste }, c, usage && 'levee' in usage ? avecSource(cible, usage.levee) : cible);
   if (usage && 'reussite' in usage) return { roll, dr: 0, solde: 0, reussite: usage.reussite.sl };
   const changee = cibleM === cible ? {} : { cible: cibleM };
-  if (echec) return { roll, dr: 0, solde: 0, echec: true, ...changee };
+  if (echec || (c && isDoubleRoll(roll) && rateSurDouble(c, jet, s.catalogue))) return { roll, dr: 0, solde: 0, echec: true, ...changee };
   const m = avantageDuTest(c, q, roll, cibleM, s.catalogue, dr);
   if (!m) return cibleM === cible ? undefined : { roll, dr: 0, solde: 0, ...changee };
   for (const { id, activeEffects } of new Set(m.consommes.map(({ porteur }) => porteur))) {
@@ -179,6 +215,7 @@ export function debrancherLeJeu(): void {
   poserLeNommeurDeLieu(undefined);
   poserLeLecteurDeFaction(undefined);
   poserLeLecteurDElanEnSelle(undefined);
+  poserLeLecteurDElanGarde(undefined);
   poserLObservateurDesJets(undefined);
   poserLaLectureDuPorteur(undefined);
   poserLeModulateurDesJets(undefined);

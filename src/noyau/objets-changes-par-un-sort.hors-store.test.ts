@@ -3,6 +3,7 @@
  * ISS 14 l.19 ; RM 48 l.119, l.179 ; VDM 05 l.314 ; VDM 10 l.465-468 ; ADE3 64 l.11
  */
 import { describe, expect, it } from 'vitest';
+import { PASSE } from './laissezPasser.testkit';
 import { JEU_DE_TEST_5E, catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineCascade } from './cascade.testkit';
 import { applyCast, castTargetBlock, ciblesDeLIncantation, effectiveSpellOf, menerLeCouple } from './combatFlow';
@@ -67,7 +68,7 @@ const biens = (banc: Banc, id: string): ItemInstance[] => lu(banc, id).items ?? 
 const sort = (banc: Banc, id: string, option?: string) => effectiveSpellOf({ spellId: id, effetAuChoix: option } as Parameters<typeof effectiveSpellOf>[0], lu(banc, 'mage'), banc.getState().catalogue)!;
 /** `id` lancé par le mage sur `cible`, son effet `option`, l'objet `vise` ; l'étape de choix ouverte prend `choix`. */
 const lancer = (banc: Banc, cible: string, id: string, { vise, option, choix, pose, res = {} }: { vise?: string; option?: string; choix?: string; pose?: { x: number; y: number }; res?: Partial<CastResult> } = {}): void => {
-  applyCast(banc.getState, banc.setState, lu(banc, 'mage'), [lu(banc, cible)], sort(banc, id, option), jet(res), false, undefined, {
+  applyCast(banc.getState, banc.setState, PASSE, lu(banc, 'mage'), [lu(banc, cible)], sort(banc, id, option), jet(res), false, undefined, {
     ...(vise === undefined ? {} : { objetsVises: { [cible]: vise } }), ...(pose ? { pose: discDe(banc, pose) } : {}),
   });
   if (choix !== undefined) choisir(banc, choix);
@@ -182,7 +183,7 @@ describe('l’objet qui en devient un autre', () => {
   });
   it.each([[true, 1], [false, 0]])('« Fermentation » : un Test de Métier réussi (%s) affine le tonnelet : ISS 11 l.45-47', (reussi, raffine) => {
     const banc = ouvrir([pion('mage', 'heros', 0, [objet('nourriture-courses-journee', { qty: 2 })], { skills: [{ id: 'metier', spec: 'brasseur', advances: 40 }] } as Partial<Combatant>)]);
-    applyCast(banc.getState, banc.setState, lu(banc, 'mage'), [lu(banc, 'mage')], sort(banc, 'fermentation', 'biere'), jet(), false, undefined, { objetsVises: { mage: 'nourriture-courses-journee' } });
+    applyCast(banc.getState, banc.setState, PASSE, lu(banc, 'mage'), [lu(banc, 'mage')], sort(banc, 'fermentation', 'biere'), jet(), false, undefined, { objetsVises: { mage: 'nourriture-courses-journee' } });
     draineCascade(banc.getState, 200, () => (reussi ? 5 : 98));
     const tonnelet = biens(banc, 'mage').find((i) => i.trappingId === 'biere-tonnelet');
     expect(tonnelet).toBeDefined();
@@ -248,7 +249,7 @@ describe('l’eau et la table d’un lieu : LDB 48 l.712 ; LDB 49 l.20 ; CRB 072
       if (offrande) applyOps(lu(banc, 'e'), [{ op: 'effetDurable', effet: 'offrande-a-la-nature' }], { idNeuf: idsDeTest, auteurId: null });
       const exigence = sort(banc, 'exigence-de-rhya'), resultat = jet({ sl: drFixe(1) });
       const cibles = ciblesDeLIncantation(banc.getState(), { casterId: 'mage', targetId: 'mage', result: resultat } as Parameters<typeof ciblesDeLIncantation>[1], exigence);
-      applyCast(banc.getState, banc.setState, lu(banc, 'mage'), cibles, exigence, resultat, false, undefined, {});
+      applyCast(banc.getState, banc.setState, PASSE, lu(banc, 'mage'), cibles, exigence, resultat, false, undefined, {});
       draineCascade(banc.getState);
       return [cibles.map((c) => c.id).join(''), Object.keys(banc.getState().etatsPosesDesLieux[lieuDeTest('bourg')] ?? {})];
     };
@@ -292,20 +293,20 @@ describe('l’objet pris en main, gardé hors du monde, inaperçu', () => {
   });
   it('« Riche, pauvre, mendiant, voleur » cache un objet aux preneurs, et change ce que semble la bourse : LDB 42 l.199-203', () => {
     const banc = ouvrir([pion('mage', 'heros', 0), pion('h', 'heros', 1, JOYAUX())]);
-    applyCast(banc.getState, banc.setState, lu(banc, 'mage'), [lu(banc, 'h')], sort(banc, 'riche-pauvre-mendiant-voleur', 'objet-cache'), jet(), false, undefined, {});
+    applyCast(banc.getState, banc.setState, PASSE, lu(banc, 'mage'), [lu(banc, 'h')], sort(banc, 'riche-pauvre-mendiant-voleur', 'objet-cache'), jet(), false, undefined, {});
     draineCascade(banc.getState, 40, undefined, (e) => (['objet-cache', 'epee'].find((k) => e.options?.some((o) => o.key === k))));
     expect(objetsAPrix(lu(banc, 'h'), banc.getState().catalogue).map((i) => i.uid)).toEqual(['bouclier']);
     avancer(banc, JOUR);
     expect(objetsAPrix(lu(banc, 'h'), banc.getState().catalogue)).toHaveLength(2);
     const dr = (id: string) => skillDRBonus(lu(banc, 'h'), { id }, {}, banc.getState().catalogue);
     expect(dr('marchandage')).toBe(0);
-    applyCast(banc.getState, banc.setState, lu(banc, 'mage'), [lu(banc, 'h')], sort(banc, 'riche-pauvre-mendiant-voleur', 'bourse-vide'), jet(), false, undefined, {});
+    applyCast(banc.getState, banc.setState, PASSE, lu(banc, 'mage'), [lu(banc, 'h')], sort(banc, 'riche-pauvre-mendiant-voleur', 'bourse-vide'), jet(), false, undefined, {});
     draineCascade(banc.getState, 40, undefined, (e) => (['bourse-vide'].find((k) => e.options?.some((o) => o.key === k))));
     expect([dr('marchandage'), dr('subornation')]).toEqual([1, 0]);
   });
   it('« Substance de l’Ombre » cache aussi un objet, non celui qui le porte, et finit hors de l’ombre : VDM 08 l.530-534', () => {
     const banc = ouvrir([pion('mage', 'heros', 0, [objet('epee'), objet('dague')]), pion('e', 'ennemi', 3)], true);
-    applyCast(banc.getState, banc.setState, lu(banc, 'mage'), [lu(banc, 'mage')], sort(banc, 'substance-de-l-ombre', 'objet'), jet(), false);
+    applyCast(banc.getState, banc.setState, PASSE, lu(banc, 'mage'), [lu(banc, 'mage')], sort(banc, 'substance-de-l-ombre', 'objet'), jet(), false);
     choisir(banc, 'dague');
     draineCascade(banc.getState);
     const cat = banc.getState().catalogue;

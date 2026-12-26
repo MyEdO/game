@@ -33,7 +33,7 @@ import { corpsDuCouple, meneurDuMonde } from './monde/combatants';
 import { pointDeVueDe, type PointVu, type VoileDeVue } from './monde/lineOfSight';
 import { voileDuLieu } from './meteoDuLieu';
 import { isOutOfAction } from '../engine/conditions';
-import { campOf } from '../engine/relations';
+import { campDeNature, campOf, type Camp } from '../engine/relations';
 import { opsDuPorteur } from '../engine/trauma';
 import { isStructure } from '../engine/structures';
 import { combatGeomOfList } from './mount';
@@ -45,11 +45,11 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { effetsAgissants } from '../engine/suspension';
 
-/** Tranche d'état nécessaire au calcul de visibilité : ses champs sont les dépendances du mémo `vueDeLaScene`. */
+/** Tranche d'état nécessaire au calcul de visibilité : ses champs sont les dépendances du mémo `vuesDeLaScene`. */
 export interface VisionInput extends Pick<EtatDeJeu, 'travelPlan' | 'tourDeCampagne' | 'compagnieDuGroupe'> {
   catalogue?: Catalogue;
   scene: SceneDeLaPartie | null;
-  battle: (Pick<BattleState, 'zones'> & { combatants: Combatant[] }) | null;
+  battle: (Pick<BattleState, 'zones' | 'lumieres'> & { combatants: Combatant[] }) | null;
   party?: Combatant[];
   meneurChoisi: EtatDeJeu['meneurChoisi'];
   partyPos: Pt;
@@ -70,6 +70,7 @@ export function sceneLightSources(s: Pick<VisionInput, 'scene' | 'battle' | 'par
     sources.push({ pos, z: pos.z, radiusTiles: rayonEnCases(lumiere.radiusM, mpt), ...(vortex ? { carried: true } : {}), ...(lumiere.tone ? { tone: lumiere.tone } : {}) });
   }
   if (s.battle) {
+    sources.push(...(s.battle.lumieres ?? []));
     for (const c of s.battle.combatants) sources.push(...combatantLights(c, mpt, cat));
     return sources;
   }
@@ -133,9 +134,29 @@ export const setRevealAll = (v: boolean): void => { REVEAL_ALL = v; };
  *  de sens mais un consommateur attend un `LightField` valide. */
 const FLAT_LIGHT = Object.freeze({ at: () => 1, ambient: 1 }); // #2097
 
-/** `c` est-il du camp du groupe : lui, ou l'autre corps de son couple monté (`corpsDuCouple`). */
-export function duCampDuGroupe(s: Pick<VisionInput, 'battle'>, c: Combatant): boolean {
-  return corpsDuCouple(s.battle, c).some((x) => campOf(x) === 'groupe');
+/** Les lumières que portent `porteurs` et qui éclairent une case que le groupe de `s` voit, sans dire qui les porte
+ *  (`BattleState.lumieres`). PUR. MyEdO/game#6358 */
+export function lumieresDe(s: VisionInput, porteurs: readonly Combatant[]): LightSource[] {
+  const { scene } = s;
+  if (!scene) return [];
+  const cat = s.catalogue ?? catalogueDuProcessus();
+  const cases = [...computeStateVisible(s)].map((k) => k.split(',').map(Number));
+  return porteurs.flatMap((c) => combatantLights(c, sceneMetresPerTile(scene))).map(({ srcId: _porteur, ...source }) => source).filter((source) => {
+    const champ = computeLightField(scene, 0, [source], [], undefined, cat);
+    return cases.some(([x, y, z]) => champ.at(x, y, z) > 0);
+  });
+}
+
+/** Le camp de nature (`campDeNature`) par les yeux de qui la bataille se voit : celui des combattants de `party`, `groupe` sans eux. PUR. MyEdO/game#6358 */
+export function campDuGroupe({ battle, party }: Pick<VisionInput, 'battle' | 'party'>): Camp {
+  const engage = battle?.combatants.find((c) => party?.some((h) => h.id === c.id));
+  return engage ? campDeNature(engage) : 'groupe';
+}
+
+/** `c` est-il du camp du groupe (`campDuGroupe`) : lui, ou l'autre corps de son couple monté (`corpsDuCouple`). */
+export function duCampDuGroupe(s: Pick<VisionInput, 'battle' | 'party'>, c: Combatant): boolean {
+  const camp = campDuGroupe(s);
+  return corpsDuCouple(s.battle, c).some((x) => campOf(x) === camp);
 }
 
 /** Les cases (`x,y,z`) sous le corps (`combatGeomOfList`) de chaque combattant posé du camp du groupe (`duCampDuGroupe`),
@@ -182,7 +203,7 @@ export function spectateurDe(scene: Scene, gameTime: number, porteurs: readonly 
 
 /** La case d'où `c` regarde : la sienne en combat, sous son corps (`pointDeVueDe`), celle du groupe hors combat ; aucune
  *  en combat sans case. PUR. */
-export function caseDuRegard(s: Pick<VisionInput, 'battle' | 'partyPos'>, c: Pick<Combatant, 'pos' | 'size' | 'footprint'>): PointVu | undefined {
+export function caseDuRegard(s: Pick<VisionInput, 'battle' | 'partyPos'>, c: Pick<Combatant, 'pos' | 'size' | 'footprint' | 'altitude'>): PointVu | undefined {
   return s.battle ? c.pos && pointDeVueDe(c, c.pos) : s.partyPos;
 }
 
@@ -212,15 +233,16 @@ export function yeuxDe(s: Pick<VisionInput, 'battle'>, c: Combatant, cat: Catalo
 }
 
 /** Ceux du camp du groupe qui voient pour lui en combat : jamais un allié mené par l'IA ni une pièce inerte. PUR. */
-export function yeuxDuGroupe(s: Pick<VisionInput, 'battle'>, cat: Catalogue): Combatant[] {
-  return (s.battle?.combatants ?? []).filter((c) => c.kind === 'heros' && !c.aiControlled && !c.inert && !isOutOfAction(c, cat));
+export function yeuxDuGroupe(s: Pick<VisionInput, 'battle' | 'party'>, cat: Catalogue): Combatant[] {
+  const camp = campDuGroupe(s);
+  return (s.battle?.combatants ?? []).filter((c) => campDeNature(c) === camp && !c.aiControlled && !c.inert && !isOutOfAction(c, cat));
 }
 
 /** Les yeux du groupe : les alliés vivants en combat, sinon la position du groupe. PUR. */
 export function regardsDuGroupe(scene: Scene, s: VisionInput, cat: Catalogue): Viewer[] {
   const { battle } = s;
   if (!battle) return [{ ...spectateurDe(scene, s.gameTime, s.party ?? [], s.partyPos, cat), voile: voileDuLieu({ ...s, catalogue: cat }, null) }];
-  // Brouillard PARTY-ONLY : seuls les héros du GROUPE (manuels, ou héros coop d'autres joueurs)
+  // Brouillard PARTY-ONLY : seuls les combattants du camp du GROUPE (`campDuGroupe` : manuels, ou héros coop d'autres joueurs)
   // révèlent la carte. Un PNJ allié piloté par l'IA (`aiControlled` : défenseur de siège, équipage
   // d'une pièce) ne contribue PAS à la vue du groupe — sinon il dévoilerait tout le champ adverse.
   // Une pièce INERTE (affût de baliste/canon, côté allié `kind:'heros'` mais SANS IA) n'a pas d'yeux :
@@ -234,10 +256,10 @@ const regardsDe = (scene: Scene, s: VisionInput, c: Combatant, cat: Catalogue): 
   yeuxDe(s, c, cat).flatMap((x) => (x.pos ? [{ ...spectateurDe(scene, s.gameTime, [x], pointDeVueDe(x, x.pos), cat), voile: voileDuLieu({ ...s, catalogue: cat }, x) }] : []));
 
 /** Ce que voient les `regards`, chacun sous le champ de ses sources étendues par sa Vision nocturne (`extensionTiles`), et les
- *  cases `siens`. */
-function vueDesRegards(scene: Scene, entrees: EntreesDeLaVue, regards: readonly Viewer[], siens: Iterable<string>, cat: Catalogue): Set<string> {
+ *  cases `siens`, un corps cherché à `vise`. */
+function vueDesRegards(scene: Scene, entrees: EntreesDeLaVue, regards: readonly Viewer[], siens: Iterable<string>, cat: Catalogue, vise: number): Set<string> {
   const vues = [...new Set(regards.map((v) => v.extensionTiles ?? 0))].map((ext) => computeVisible(
-    scene, regards.filter((v) => (v.extensionTiles ?? 0) === ext), champDeLumiere(scene, entrees, cat, ext), undefined, cat));
+    scene, regards.filter((v) => (v.extensionTiles ?? 0) === ext), champDeLumiere(scene, entrees, cat, ext), undefined, cat, vise));
   return reunirLesVues(vues, siens);
 }
 
@@ -253,39 +275,47 @@ const allTiles = memoByRef((scene: Scene): Set<string> => {
   return all;
 });
 
-/** Ensemble des cases (`"x,y,z"`) actuellement visibles par le groupe : union des alliés vivants en
+/** Ensemble des cases (`"x,y,z"`) où le groupe voit actuellement un corps à `altitude`, le sol d'office : union des alliés vivants en
  *  combat, sinon depuis la position du groupe en exploration. PUR (dérivé de l'état). */
-export function computeStateVisible(s: VisionInput): Set<string> {
-  return computeStateVisibleAndLight(s).visible;
+export function computeStateVisible(s: VisionInput, altitude?: number): Set<string> {
+  return computeStateVisibleAndLight(s, altitude).visible;
 }
 
 type VueEtLumiere = { visible: Set<string>; light: LightField };
 
-/** La vue d'une scène, mémoïsée sur les entrées de `VisionInput` et le drapeau `REVEAL_ALL` : la transition du
+/** Les vues d'une scène, une par altitude des corps cherchés, mémoïsées sur les entrées de `VisionInput` et le drapeau `REVEAL_ALL` : la transition du
  *  jeu et le rendu lisent le MÊME calcul. */
-const vueDeLaScene = memoByRefDeps<Scene, VueEtLumiere>();
+const vuesDeLaScene = memoByRefDeps<Scene, Map<number, VueEtLumiere>>();
 
-/** La vue d'une scène, mémoïsée sur ses entrées écrites en JSON (celles de `computeLightField` et de `computeVisible`,
+/** Les vues d'une scène, une par altitude, mémoïsées sur ses entrées écrites en JSON (celles de `computeLightField` et de `computeVisible`,
  *  et les cases du camp du groupe, `casesDuCampDuGroupe`) et le catalogue : un pas qui ne change ni lumière, ni fumée,
  *  ni regard ni case du groupe la retrouve. */
-const vueDesEntrees = memoByRefDeps<Scene, VueEtLumiere>();
+const vuesDesEntrees = memoByRefDeps<Scene, Map<number, VueEtLumiere>>();
 
 /** `computeStateVisible` + champ de LUMIÈRE en UN calcul : le champ de lumière (potentiellement lourd) ne
  *  tourne qu'UNE fois par entrées (l'iso a besoin des deux — vue ET voile d'éclairage des sols). REVEAL_ALL /
  *  `!scene` retournent un champ PLAT (plein jour) valide pour ne jamais casser le consommateur. */
-export function computeStateVisibleAndLight(s: VisionInput): VueEtLumiere {
+export function computeStateVisibleAndLight(s: VisionInput, altitude = 0): VueEtLumiere {
   const scene = s.scene;
   if (!scene) return { visible: new Set(), light: FLAT_LIGHT };
   const cat = s.catalogue ?? catalogueDuProcessus();
-  return vueDeLaScene(scene, [s.battle, s.party, s.meneurChoisi, s.partyPos, s.gameTime, s.lightLevel, s.travelPlan, s.tourDeCampagne, s.compagnieDuGroupe, cat, REVEAL_ALL], () => {
+  const calculer = (): VueEtLumiere => {
     if (REVEAL_ALL) return { visible: allTiles(scene), light: FLAT_LIGHT };
     const entrees = entreesDeLaVue(s, cat);
-    const { ambient, sources, voile, tenebres } = entrees;
+    const { ambient, sources, voile, tenebres } = entrees, vise = voile.fumee.length ? altitude : 0;
     const viewers = regardsDuGroupe(scene, s, cat);
     const siens = casesDuCampDuGroupe(s, cat);
-    return vueDesEntrees(scene, [JSON.stringify([ambient, sources, voile, tenebres, viewers, siens]), cat], () =>
-      ({ visible: vueDesRegards(scene, entrees, viewers, siens, cat), light: champDeLumiere(scene, entrees, cat, 0) }));
-  });
+    const vues = vuesDesEntrees(scene, [JSON.stringify([ambient, sources, voile, tenebres, viewers, siens]), cat], () => new Map());
+    const connue = vues.get(vise);
+    if (connue) return connue;
+    const vue = { visible: vueDesRegards(scene, entrees, viewers, siens, cat, vise), light: champDeLumiere(scene, entrees, cat, 0) };
+    vues.set(vise, vue);
+    return vue;
+  };
+  const vues = vuesDeLaScene(scene, [s.battle, s.party, s.meneurChoisi, s.partyPos, s.gameTime, s.lightLevel, s.travelPlan, s.tourDeCampagne, s.compagnieDuGroupe, cat, REVEAL_ALL], () => new Map());
+  const vue = vues.get(altitude) ?? calculer();
+  vues.set(altitude, vue);
+  return vue;
 }
 
 /** La perception d'un combattant, mémoïsée par son IDENTITÉ (combattant muté en place, jamais gelé : `memoByRef` ne
@@ -293,17 +323,18 @@ export function computeStateVisibleAndLight(s: VisionInput): VueEtLumiere {
  *  `computeLightField` et son regard) : un tour d'IA qui ne change ni lumière, ni fumée, ni regard la retrouve. */
 const perceptionDuCombattant = memoParIdentiteEtDeps<Combatant, ReadonlySet<string>>();
 
-/** Cases qu'un combattant donné PERÇOIT (Ligne de Vue + lumière, vision nocturne incluse), avec le MÊME
+/** Cases où un combattant donné PERÇOIT un corps à `altitude` (Ligne de Vue + lumière, vision nocturne incluse), avec le MÊME
  *  champ de lumière que le groupe → vision réciproque de l'IA. PUR. */
-export function perceivedTiles(s: VisionInput, viewer: Combatant): ReadonlySet<string> {
+export function perceivedTiles(s: VisionInput, viewer: Combatant, altitude = 0): ReadonlySet<string> {
   const scene = s.scene;
   if (!scene || !viewer.pos) return new Set();
   const cat = s.catalogue ?? catalogueDuProcessus();
   const entrees = entreesDeLaVue(s, cat);
   const { ambient, sources, voile, tenebres } = entrees;
   const regards = regardsDe(scene, s, viewer, cat);
-  return perceptionDuCombattant(viewer, [scene, cat, versionDesDatasets(), JSON.stringify([ambient, sources, voile.fumee, tenebres, regards])], () =>
-    vueDesRegards(scene, entrees, regards, [], cat));
+  const vise = regards.some((r) => r.voile?.fumee.length) ? altitude : 0;
+  return perceptionDuCombattant(viewer, [scene, cat, versionDesDatasets(), JSON.stringify([ambient, sources, voile.fumee, tenebres, regards, vise])], () =>
+    vueDesRegards(scene, entrees, regards, [], cat, vise));
 }
 
 /** L'exploré de `s` où les cases `keys` sont fondues dans celui de la scène courante (union persistante, ne perd

@@ -34,7 +34,7 @@ import { monterLeGabarit } from '../kit/gabarits';
 import { menerLaCreation } from './creation.testkit';
 import { zonesDeLaPageDesReglages, zonesDesReglages } from '../../src/hote/reglages';
 import { monterLaGestion } from './pageDeGestion';
-import { dessinsDeLaPage } from './page';
+import { dessinsDeLaPage, VIE_DE_LA_PAGE } from './page';
 import { ouvrirLeBanc } from '../../src/noyau/banc.testkit';
 import { lancerLeScenario } from '../../src/noyau/lancementDeScenario';
 import { lancementDuScenario } from '../../src/scenes/test-scenarios/_shared';
@@ -74,7 +74,7 @@ function gestionDUnBien() {
     return { type: 'panneau' as const, monde: null, refus: null, zones };
   };
   const racine = document.createElement('div');
-  return { racine, vue, dossier: `bien/${uid}`, ...monterLaGestion(racine, DESSINS, () => {}) };
+  return { racine, vue, dossier: `bien/${uid}`, ...monterLaGestion(racine, DESSINS, VIE_DE_LA_PAGE, () => {}) };
 }
 
 /** La partie au bourg : un héros riche (une besace, une dague, une cape) près du colporteur (`sceneDuColporteur`),
@@ -96,7 +96,7 @@ function pageDuLieu() {
   const zones = { ...zonesDeLEtat(auBourg().partie.etat()), 'journal.lignes': [{ type: 'ligne' as const, id: 'journal/0', ton: 'neutre' as const, texte: 'Il pleut.', detail: null, touche: null }] };
   const racine = document.createElement('div');
   return {
-    racine, page: monterLaGestion(racine, DESSINS, () => {}),
+    racine, page: monterLaGestion(racine, DESSINS, VIE_DE_LA_PAGE, () => {}),
     lieu: (autres: Partial<ZonesDeLEcran> & { 'journal.lignes'?: typeof zones['journal.lignes'] } = {}) => ({ type: 'panneau' as const, monde: null, disposition: 'ecranDuLieu', refus: null, zones: { ...zones, ...autres } }),
   };
 }
@@ -234,7 +234,7 @@ describe('les éléments de la vue joués aux clics dans les pions (#5205)', () 
     indice.stades[0].documentId = 'pli';
     const o = auBourg({ lieuOuvert: false, campaignNarratif: dossier, clues: revealClue({}, indice, 0) });
     const racine = document.createElement('div');
-    const page = monterLaGestion(racine, DESSINS, () => {});
+    const page = monterLaGestion(racine, DESSINS, VIE_DE_LA_PAGE, () => {});
     const afficher = () => page.afficher({ type: 'panneau', monde: null, refus: null, zones: zonesDeLEtat(o.partie.etat(), null) });
     page.brancher((jeu) => {
       jouerLeJeu(o, jeu, null);
@@ -441,7 +441,7 @@ describe('les éléments de la vue joués aux clics dans les pions (#5205)', () 
     const o = auBourg({ lieuOuvert: false, tailleDuGroupe: 2 });
     const { panneau } = jouerLeJeu(o, { creation: { geste: 'ouvrir', args: [] } }, null);
     const racine = document.createElement('div');
-    const { afficher } = monterLaGestion(racine, DESSINS, () => {});
+    const { afficher } = monterLaGestion(racine, DESSINS, VIE_DE_LA_PAGE, () => {});
     const zones = zonesDeLEtat(o.partie.etat(), panneau);
     const menu = { zones: { 'partie.menu': [entite('menu', t('ecran.partie.menu'), [])], 'partie.gestes': [bouton('sauvegardes', t('ecran.partie.sauvegardes'), { sauvegardes: true })], 'partie.pause': [] }, raccourcis: [], reglages: { ...zonesDesReglages(null, {}, null), ...zonesDeLaPageDesReglages() } };
     afficher({ type: 'panneau', monde: null, refus: null, menu, zones });
@@ -455,6 +455,19 @@ describe('les éléments de la vue joués aux clics dans les pions (#5205)', () 
     expect(racine.querySelector<HTMLElement>('.pause')!.hidden, 'son rond armé le referme').toBe(true);
     afficher({ type: 'panneau', monde: null, refus: null, zones });
     expect(racine.querySelector('.coin-de-partie'), 'sans menu, aucun coin').toBeNull();
+  });
+
+  it('une étape de la création remontrée garde le défilement de ses listes', () => {
+    const o = auBourg({ lieuOuvert: false, tailleDuGroupe: 2 });
+    const { panneau } = jouerLeJeu(o, { creation: { geste: 'ouvrir', args: [] } }, null);
+    const racine = document.createElement('div');
+    const { afficher } = monterLaGestion(racine, DESSINS, VIE_DE_LA_PAGE, () => {});
+    const montrer = () => afficher({ type: 'panneau', monde: null, refus: null, zones: zonesDeLEtat(o.partie.etat(), panneau) });
+    const liste = () => racine.querySelector<HTMLElement>('[data-piece="choix"] [data-defile], [data-piece="choix"][data-defile]')!;
+    montrer();
+    liste().scrollTop = 40;
+    montrer();
+    expect(liste().scrollTop).toBe(40);
   });
 
   it('la page de gestion tient à part la section ouverte de la fiche et ce que le dossier d’un bien tient pressé : « Renommer » pressé au dossier, la fiche rouvre la section quittée (#7160)', () => {
@@ -508,7 +521,7 @@ describe('les éléments de la vue joués aux clics dans les pions (#5205)', () 
     const s = getState();
     const zones = zonesDeLEcran(s, projeter(s, 0, 0, { autres: 0, offres: 0, cibles: 0, gestes: 0, entites: 0 }), fenetreADessiner(s), { fiche: { porteur } }, null, []);
     const racine = document.createElement('div');
-    monterLaGestion(racine, dessinsDeLaPage(() => getState()), () => {}).afficher({ type: 'panneau', monde: null, refus: null, zones });
+    monterLaGestion(racine, dessinsDeLaPage(() => getState()), VIE_DE_LA_PAGE, () => {}).afficher({ type: 'panneau', monde: null, refus: null, zones });
     const releve = [...racine.querySelectorAll<HTMLElement>('#bandeau .case-du-heros')]
       .map((c) => [c.dataset.id, c.classList.contains('choisi'), c.querySelector('.portrait.choisi') !== null]);
     expect(releve.filter(([, choisi, portrait]) => choisi || portrait)).toEqual([[`heros/${porteur}`, true, true]]);

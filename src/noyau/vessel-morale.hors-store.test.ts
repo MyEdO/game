@@ -33,6 +33,7 @@ import { toBrass, fromBrass, type Money } from '../engine/money';
 
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { setCadence } from '../engine/cadence';
+import { willAutoResolve } from './combatAuto';
 import { fixtureText } from '../i18n/fixtureText';
 import { contractDisease, contagiousDiseases, applyContraction } from '../engine/disease';
 import { jaugeDuMoral } from '../engine/crewMorale';
@@ -270,9 +271,9 @@ describe('#4243 — l’équipage PNJ, porteur collectif : « La maladie fait ra
 });
 
 describe('Paie hebdomadaire de l’équipage salarié (MDG 14, #216) — couture à l’entretien, CADENCE AUTO', () => {
-  // En cadence auto (Rapide/Auto), la paie se résout SEULE (régulière par défaut, #216) ;
-  // en cadence manuelle un équipage salarié convoque le Conseil de bord (#229, ci-dessous).
-  beforeEach(() => { setCadence('rapide'); sansEncadrement(); });
+  // En cadence Auto, la paie se résout SEULE (régulière par défaut, #216) ;
+  // en cadence Manuelle ou Rapide un équipage salarié convoque le Conseil de bord (#229, ci-dessous).
+  beforeEach(() => { setCadence('auto'); sansEncadrement(); });
 
   /** Un navire de campagne (cogue, (É) voile 8) à un héros et `mousses` inscrits, sans bourse : sa semaine se règle. */
   const facteursDeLaSemaine = (mousses: number): string[] => {
@@ -384,6 +385,17 @@ describe('Conseil de bord (#229) — cadence MANUELLE : la paie remonte en modal
     expect(toBrass(partyMoneyTotal(banc.getState))).toBe(toBrass({ gold: 10, silver: 0, brass: 0 })); // bourse intacte
   });
 
+  /** MUTATION : `cadenceAuto()` à la place de `cadenceAutoCombat()` dans `tickCampaignVesselWeek` (`noyau/shipCrew.ts`) — rouge. */
+  it('cadence Rapide : le Conseil attend le joueur, bourse et Moral intacts (#7854)', () => {
+    withCrew();
+    setCadence('rapide');
+    banc.getState().avancerLeTemps(8 * MINUTES_PER_DAY);
+    banc.jusquA(() => false);
+    const s = banc.getState();
+    expect([s.pendingCouncil?.phase, willAutoResolve(s), semaineDuMoral(s.vessel), toBrass(partyMoneyTotal(banc.getState))])
+      .toEqual(['choix', false, 0, toBrass({ gold: 10, silver: 0, brass: 0 })]);
+  });
+
   it('choix « chiche » → facteur paie-chiche (−2d10) + demi-solde prélevée, bilan joué', () => {
     withCrew();
     banc.getState().avancerLeTemps(8 * MINUTES_PER_DAY);
@@ -452,7 +464,7 @@ describe('Saut d’horloge long (MDG 14 l.143, l.293-302, #1652) — chaque sema
   };
 
   it('cadence auto : un saut de 32 jours = quatre sauts de 8 jours (quatre soldes, quatre recalculs)', () => {
-    setCadence('rapide');
+    setCadence('auto');
     const unSaut = sauter([32]);
     const quatreSauts = sauter([8, 8, 8, 8]);
     expect(quatreSauts).toEqual({ paye: 4 * 288, semaine: 4, soldes: Array(4).fill(288), recalcs: 4, jetsAuConseil: 0 });
@@ -483,7 +495,7 @@ describe('Saut d’horloge long (MDG 14 l.143, l.293-302, #1652) — chaque sema
   });
 
   it('cadence auto : la solvabilité se juge semaine par semaine (trois soldes payées, la quatrième due)', () => {
-    setCadence('rapide');
+    setCadence('auto');
     banc.setState({ vessel: { uid: 'navire-1', vehicleId: 'barque-fluviale', jauges: moralDeTest(), crew: [{ roleId: 'mousse', count: 1 }] } });
     creditBourse(banc.getState, banc.setState, banc.getState().party[0].id, fromBrass(3 * 288));
     banc.getState().avancerLeTemps(32 * MINUTES_PER_DAY);
@@ -499,7 +511,7 @@ describe('Saut d’horloge long (MDG 14 l.143, l.293-302, #1652) — chaque sema
   });
 
   it('un navire posé par `setVessel` ne doit rien des semaines d’avant sa pose (MDG 14 l.143)', () => {
-    setCadence('rapide');
+    setCadence('auto');
     banc.setState({ gameTime: campaignStart(), lastUpkeepDay: dayIndex(campaignStart()) });
     applyEffects(banc.getState, banc.setState, [{ type: 'setVessel', navire: { id: 'esquif' }, crew: [{ roleId: 'mousse', count: 2 }] }]);
     creditBourse(banc.getState, banc.setState, banc.getState().party[0].id, { gold: 5000, silver: 0, brass: 0 });
@@ -535,7 +547,7 @@ describe('Désertion à la relâche à terre ACCORDÉE (MDG 14 l.192-202) — se
     const deserters = 15 - nombreDInscrits(banc.getState().vessel!);
     expect(deserters).toBeGreaterThan(0); // 15 inscrits × d100 ≤ 16
     const coque = coqueDuNavire();
-    expect(lines).toEqual([entreeDeFait(coque, { genre: 'equipage', cible: coque.id, camp: 'groupe', raison: 'desertion', valeur: -deserters, effectif: banc.getState().party.length + 15 - deserters, nominal: 15 })]); // héros et inscrits restants, sur 15 places (MDG 12 l.21-35)
+    expect(lines).toEqual([entreeDeFait(coque, { genre: 'equipage', cible: coque.id, camp: 'groupe', raison: 'desertion', valeur: -deserters, effectif: banc.getState().party.length + 15 - deserters, nominal: 15 })]); // héros et inscrits restants, sur 15 places (MDG 12 l.21-37)
     // même graine → même compte (déterminisme)
     lowVessel();
     relacher(makeRNG(1));

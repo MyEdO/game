@@ -173,11 +173,7 @@ export const TERMES_COLLECTION_A_CLE: readonly (readonly [terme: string, definit
   ],
   [
     'racine vivante',
-    'la racine d’un document de `src/data` qui porte une clé de dataset, en mémoire : le module JSON singleton que le seam mute EN PLACE ; `RACINES_VIVANTES` (`src/data/_racines-vivantes.generated.ts`, phase 2 de `npm run gen`) la donne par fichier, un import statique par document de l’image de `DATASET_FICHIER_DERIVE`. Ce que le save sérialise, et ce que le régime vivant navigue le long d’une clé d’espace.',
-  ],
-  [
-    'régime vivant',
-    'le régime que lit d’abord un appelant sans catalogue (`lecturesDuProcessus`, `src/data/lecturesDuProcessus.ts`) : les ids d’un espace calculés sur les racines vivantes par le calcul de la phase 2 (`idsDeLEspace`), posé par la couche donnée (`src/data/overrides.ts`) et daté par la version des clés de dataset du fichier (`memoParVersion`) — une entité créée ou renommée à l’atelier est référençable avant tout `npm run gen`. Sans régime posé (scripts, gardes), ou pour un espace d’un fichier hors des racines vivantes, l’INDEX DES IDS généré fait foi.',
+    'la racine d’un document de `src/data` qui porte une clé de dataset, en mémoire : le module JSON singleton que le seam mute EN PLACE ; `RACINES_VIVANTES` (`src/data/_racines-vivantes.generated.ts`, phase 2 de `npm run gen`) la donne par fichier, un import statique par document de l’image de `DATASET_FICHIER_DERIVE`. Ce que le save sérialise, et ce que compose le catalogue du processus (`src/data/catalogueDuProcessus.ts`) : une entité créée ou renommée à l’atelier est référençable avant tout `npm run gen`.',
   ],
   [
     'clé de dataset',
@@ -412,7 +408,7 @@ export const CONCEPTS: readonly Concept[] = [
     id: 'profil-de-propulsion',
     label: 'profil de propulsion d’un navire (sa propulsion, son Mouvement, son équipage, la Spécialisation de sa Compétence)',
     strate: 'Valeur',
-    // Porte : `vehicles.ts › propulsions` et `ship-construction.ts › standard[].propulsions` ; MDG 12 l.131 ; MDG 13 l.18.
+    // Porte : `vehicles.ts › propulsions` et `ship-construction.ts › standard[].propulsions` ; MDG 12 l.133 ; MDG 13 l.18.
     signatures: [
       { sig: 'crew,m,propulsion', statut: 'cible', note: 'propulsion à Compétence sans Spécialisation, ou d’un plan de construction (`ship-construction.json`)' },
       { sig: 'crew,m,propulsion,spec', statut: 'cible', note: 'propulsion d’un navire à Compétence spécialisée : `spec` = sa Spécialisation (MDG 13 l.18 ; LDB 09 l.571)' },
@@ -765,7 +761,7 @@ export const CONCEPTS: readonly Concept[] = [
     // `formeNarratif` sous la clé OPTIONNELLE `ouverture`.
     signatures: [
       { sig: 'pitch,titre', statut: 'cible' },
-      { sig: 'pitch,titre+…', statut: 'cible', note: '`surtitre`, `sousTitre`, `chapitre`, `ambiance` et `source` sont OPTIONNELS au schéma : ce que la projection replie en `+…` est la part facultative de la porte, pas une divergence' },
+      { sig: 'pitch,titre+…', statut: 'cible', note: '`surtitre`, `sousTitre`, `chapitre` et `source` sont OPTIONNELS au schéma : ce que la projection replie en `+…` est la part facultative de la porte, pas une divergence' },
     ],
     noyau: ['titre', 'pitch'],
   },

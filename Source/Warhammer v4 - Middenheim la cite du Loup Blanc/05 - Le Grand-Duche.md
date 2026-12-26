@@ -121,7 +121,7 @@ Le Grand-Duché contient remarquablement peu de sites liés à des habitations h
 
 ### LES SECRETS DES PIERRES
 
-- Une entité morte-vivante ancienne est prisonnière sous chaque pierre : des fantômes des druides qui entretenaient le cercle de pierres il y a de cela des millénaires. Ces druides anciens ont été abattus lors de rituels de nécromancie barbares qui ont permis une manifestation précédente de Babrakkos. Si l'on venait enfin à leur offrir le repos ou à les détruire, cela contribuerait grandement à repousser les tentatives de
+- Une entité morte-vivante ancienne est prisonnière sous chaque pierre : des fantômes des druides qui entretenaient le cercle de pierres il y a de cela des millénaires. Ces druides anciens ont été abattus lors de rituels de nécromancie barbares qui ont permis une manifestation précédente de Babrakkos. Si l'on venait enfin à leur offrir le repos ou à les détruire, cela contribuerait grandement à repousser les tentatives de la liche de revenir à la non-vie.
 
 ### **Héritages oubliés**
 

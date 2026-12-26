@@ -105,7 +105,7 @@ export function pushReachable(battle: BattleState, scene: Scene, active: Combata
   const crewIds = new Set([...hull.crewIds ?? [], ...active.mannedPoste?.crewIds ?? []]);
   const planifier = planifierTranslationFormation(battle.combatants, scene, [hull.id, ...crewIds]);
   if (scene.deplacement === 'libre') {
-    const corps = corpsEnPlace(scene, battle.combatants, (c) => c.id !== active.id && c.id !== hull.id && !crewIds.has(c.id), cat);
+    const corps = corpsEnPlace(scene, battle.combatants, active.altitude, (c) => c.id !== active.id && c.id !== hull.id && !crewIds.has(c.id), cat);
     return porteeFiltree(reachable(scene, origin, pushMovement(cat), { blocked: new Set(), corps }, cat), (k) => {
       const { x, y } = tileFromKey(k);
       return (x !== origin.x || y !== origin.y) && !!planifier(decalage(x - origin.x, y - origin.y));

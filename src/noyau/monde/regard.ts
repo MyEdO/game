@@ -9,7 +9,7 @@ import { regle, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { abscisseSurLeSegment, carreDeLaDistanceAuSegment, cordeDuDisque, cordesDuContour, croisement, dansLeContour } from '../../geometry/contour';
 import { boiteDe, indexDeBoites } from '../../geometry/indexDeBoites';
 import { emprisesDuBati } from './bati/angles';
-import type { atelierDuMonde } from './bati/atelierDuMonde';
+import type { BatiDUnMorceau } from './bati/atelierDuMonde';
 import { battantDePorte, vantauxDePorte } from './bati/charniere';
 import type { Conduit } from './bati/cheminees';
 import { bande, dansUn, entrePoints, type Paroi, type PlancherDuPlan, surLePlancher } from './batiment/plan';
@@ -98,7 +98,7 @@ export const LARGEURS_VISEES = [0, -1, 1] as const;
 export const aCouvert = (points: number, cat: Catalogue): boolean => points >= regle('couvert-silhouette-seuil', cat);
 
 /** Ce que cachent le bâti et les décors du sol de `scene`, les portes dans l'état de `ouverte`. */
-export function regardDans(scene: Scene, cat: Catalogue, { plans, vitres, portes, conduits, courtines }: ReturnType<typeof atelierDuMonde>, vis: readonly Pick<Conduit, 'contour' | 'bas' | 'haut'>[]) {
+export function regardDans(scene: Scene, cat: Catalogue, { plans, vitres, portes, conduits, courtines }: Omit<BatiDUnMorceau, 'lots'>, vis: readonly Pick<Conduit, 'contour' | 'bas' | 'haut'>[]) {
   const { enReleve } = reperesDuReleve(scene), emprises = new Map(scene.emprises?.map((e) => [e.id, e]));
   const planchers = plans.flatMap((p) => p.planchers), auPlan = new Set(planchers.flatMap((c) => c.emprise ?? []));
   const obstacles: (readonly [ReturnType<typeof boiteDe>, Obstacle])[] = [];
@@ -124,7 +124,7 @@ export function regardDans(scene: Scene, cat: Catalogue, { plans, vitres, portes
   const dalles = planchers.flatMap((c) => {
     const lieu = [c.contour, ...(c.tourelles ?? [])].flat(), dalle = (h: number, trous: Point[][]) => [boiteDe(lieu), { h, perce: (p: Point) => !surLePlancher(p, c) || dansUn(p, trous) }] as const;
     const couvert = solsDe.get(c.emprise)!.some((sol) => Math.abs(sol - c.plafond) < EPSILON);
-    return [dalle(c.sol, c.trous), ...(c.emprise && !couvert ? [dalle(c.plafond, [])] : [])];
+    return [dalle(c.sol, c.trous), ...(c.emprise && !c.aCiel && !couvert ? [dalle(c.plafond, [])] : [])];
   });
 
   const sommetDe = (e: Emprise) => {

@@ -13,7 +13,12 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { ModLine } from './combat';
 import type { TraitList } from './statEntry';
-import { armourPhysiqueAt, effetsDArmureContre, type ArmeMitigee } from './armourBypass';
+import {
+  armourPhysiqueAt,
+  effetsDArmureContre,
+  type ArmeMitigee,
+  excedentDePA,
+} from './armourBypass';
 import { encumbrancePenalties, palierAtteint } from './encumbrance';
 import { refDeRegle } from './reglesChiffrees';
 import { refLabel } from '../data/schemas/catalogue/libelles';
@@ -228,7 +233,8 @@ export function effectiveArmourAt(
   c: Combatant, location: keyof Combatant['armour'], cat: Catalogue = catalogueDuProcessus(), attaque?: ArmeMitigee,
 ): number {
   let ap = armourPhysiqueAt(c, location, cat);
-  for (const e of effetsDArmureContre(c, attaque)) ap += (e.apAll ?? 0) + (e.apAt?.[location] ?? 0);
+  for (const e of effetsDArmureContre(c, attaque)) if (!e.apNonCumules) ap += (e.apAll ?? 0) + (e.apAt?.[location] ?? 0);
+  ap += excedentDePA(c, location, attaque, cat);
   // Plancher 0 du TOTAL : un `apAll`/`apAt` NÉGATIF (op `ap` de retrait — VDM 05) érode l'armure portée
   // sans jamais la rendre négative.
   return Math.max(0, ap);
@@ -289,7 +295,8 @@ export function blessuresDUneCreatureType(c: Combatant, cat: Catalogue = catalog
  * maximum reste dans `perduesSousZero` tant que le courant est 0, et s'éteint dès qu'il remonte au-dessus.
  * PURE et IDEMPOTENTE : rend l'objet `wounds` reçu quand rien ne bouge.
  * En jeu, la seule porte est `reconcilierLesBlessures` (`engine/conditions.ts`), qui dit la baisse du courant ;
- * hors jeu, la naissance et l'achat d'une progression (`pnjDeCarriere.ts`, `noyau/partyFlow.ts`, `noyau/monde/spawn.ts`)
+ * hors jeu, la naissance et l'achat d'une progression (`pnjDeCarriere.ts`, `noyau/partyFlow.ts`, `noyau/monde/spawn.ts`),
+ * la fiche qui se dérive avec ses mutations et ses effets (`rapprocherDesMutations`, `reposerLesEffetsActifs`)
  * et toute écriture de l'état (`noyau/transitionDuJeu.ts`).
  */
 export function blessuresReconciliees(c: Combatant, cat: Catalogue = catalogueDuProcessus()): Combatant['wounds'] {

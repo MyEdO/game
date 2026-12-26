@@ -3,7 +3,7 @@ import { basename } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterEach, beforeEach, expect, it } from 'vitest';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
-import { atelierDuMonde } from '../../noyau/monde/bati/atelierDuMonde';
+import { releverLeBati } from '../../noyau/monde/bati/atelierDuMonde';
 import { battantsOuverts } from '../../noyau/monde/bati/charniere';
 import { signalementsDesMeubles } from '../../noyau/monde/batiment/meubles';
 import { maisonsVoisines, signalementsDuBatiment } from '../../noyau/monde/batiment/verifications';
@@ -38,17 +38,16 @@ export function jugerLesInterieurs(fichiers: readonly string[], url: string) {
 
   const parts = fichiers.filter((f) => /^interieurs-\d+\./.test(f)), part = parts.indexOf(basename(fileURLToPath(url)));
   const secteurs = villesDe(fichiers).flatMap(([fichier, ville]) => ville.secteurs.map(({ id }) => ({ fichier, ville, id })));
-  it.each(secteurs.filter((_, i) => i % parts.length === part))('$fichier, $id : dessert chaque étage de chaque maison, et toutes les pièces de ses bâtiments entre leurs portes ouvertes, leurs meubles et les maisons voisines, relie chaque foyer au toit, et ne pose aucun meuble dans un conduit ni devant une porte qui s’ouvre', { timeout: DELAI_DU_SECTEUR }, ({ ville, id }) => {
+  it.each(secteurs.filter((_, i) => i % parts.length === part))('$fichier, $id : dessert chaque étage de chaque maison, et toutes les pièces de ses bâtiments entre leurs portes ouvertes, leurs meubles et les maisons voisines, relie chaque foyer au toit, et ne pose aucun meuble dans un conduit, devant une porte qui s’ouvre ni devant une fenêtre', { timeout: DELAI_DU_SECTEUR }, ({ ville, id }) => {
     let n = 0;
     const { scene } = scenarioDeVille(ville, id).construire(() => `e${n++}`, cat);
     const maisons = (scene.emprises ?? []).filter((e) => etagesDe(e) > 1);
     if (!maisons.length && !scene.batiments?.length) return;
-    const decors = decorsDuBati(scene, cat);
-    const { escaliers, batiments, plans, sansAcces, conduits, portes } = atelierDuMonde(scene, decors);
+    const { escaliers, batiments, plans, sansAcces, conduits, portes, vitres } = releverLeBati(scene, decorsDuBati(scene, cat));
     const desservies = new Set([...escaliers.map((s) => s.emprise), ...batiments.flatMap((b) => b.emprises)]);
     const isoles = maisons.filter((e) => !desservies.has(e.id) || sansAcces.some((s) => s.emprise === e.id && s.niveaux.some((n) => n < etagesDe(e))));
     const meubles = obstaclesDesDecors(scene, cat, EYE_H), pleins = [...battantsOuverts(portes), ...conduits, ...meubles];
     expect([...batiments.flatMap((b, i) => signalementsDuBatiment(b, plans[i], [...pleins, ...maisonsVoisines(scene, b)])), ...isoles.map((e) => e.id),
-      ...signalementsDesMeubles({ portes, conduits }, { foyers: decors.foyers, meubles }, (decor) => decor).map(({ dit }) => dit)]).toEqual([]);
+      ...signalementsDesMeubles(scene, cat, { portes, conduits, vitres }, (decor) => decor).map(({ dit }) => dit)]).toEqual([]);
   });
 }

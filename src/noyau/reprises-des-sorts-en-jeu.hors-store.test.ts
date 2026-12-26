@@ -31,7 +31,16 @@ import { codexLookupById } from './codex/registry';
 import { combatReduit, heroDuDuel, MELEE } from './combatDeTest.testkit';
 import { jouerLEscaladeDesTraumas } from './combat/roundHooks';
 import { runCombatFlow } from './combat/triggeredTest';
-import { applyAttackResult, applyCast, collectRoundEndPsych, defenseEnv, jouerLeSortLance, openCastOpposition, poserLeRecul } from './combatFlow';
+import {
+  applyAttackResult,
+  applyCast,
+  collectRoundEndPsych,
+  crochetDeLaFrayeur,
+  defenseEnv,
+  jouerLeSortLance,
+  openCastOpposition,
+  poserLeRecul,
+} from './combatFlow';
 import { fenetreDAttaque } from './fenetreDAttaque';
 import { prisesDuRound, type BattleZone } from './monde/zones';
 import { lancerLeRoundDu } from './ouvertureDuTour.testkit';
@@ -40,6 +49,7 @@ import { chancesDuJet } from './soldeDuJet';
 import { poserLesSorts, sortDeTest } from './sortDeTest.testkit';
 import { fermeturesDuFlux } from './verbesOuverts';
 import type { PendingBase } from './rollFlowFactory';
+import { PASSE } from './laissezPasser.testkit';
 
 const OPPOSE = sortDeTest('oppose-de-fixture', { opposed: { characteristic: 'force-mentale' } } as Partial<SpellData>);
 const surLaCible = (op: object) => ({ kind: 'effet', effet: { type: 'ops', on: 'target', ops: [op] } });
@@ -150,7 +160,7 @@ describe('ce que le Round rend et ce qu’il fait tester', () => {
   it('la Peur qu’un Sort cause de son lanceur se teste à la fin du Round, son DR gardé pour le suivant, et se tait sous la stase (VDM 10 l.556)', () => {
     const dues = () => collectRoundEndPsych(banc.getState, lu('h1'), s().battle!.round).map((d) => [d.kind, d.sourceId, d.indice, d.prevDR]);
     expect(dues()).toEqual([]);
-    poser('h1', { op: 'beginPsych', type: { id: 'peur' }, indice: 9, source: 'caster' }, { caster: lu(e1), auteurId: e1 });
+    poser('h1', { op: 'beginPsych', type: { id: 'peur' }, indice: 9, source: 'caster' }, { ...crochetDeLaFrayeur(banc.getState, banc.setState), auteurId: e1 });
     expect(dues()).toEqual([['peur', e1, 9, 0]]);
     poserBattleRng(deDeLaPartie(desEnSuite([20], { boucle: true })));
     finirLeRound();
@@ -288,7 +298,7 @@ describe('ce qui réveille en jeu (LDB 47 l.277)', () => {
   const EN_SURSAUT = { trigger: 'onStartled', on: 'soi', flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'removeCondition', id: { id: 'inconscient' }, value: 1 }] } } };
   const pousser = () => { poserLeRecul(banc.getState, banc.setState, lu('h1'), { dest: { x: 9, y: 10 }, chemin: [{ x: 9, y: 10 }] }); };
   const tirer = (arme: string) => () => applyAttackResult(banc.getState, banc.setState, lu(e1), lu('h2'), armeDeTest(arme),
-    { hit: false, attackerRoll: 80, netSL: 0, damage: 0, woundsLost: 0, critical: false, advantageTo: null, defenderDefeated: false, issue: MANQUE_DE_TEST } as AttackResult);
+    { hit: false, attackerRoll: 80, netSL: 0, damage: 0, woundsLost: 0, critical: false, advantageTo: null, defenderDefeated: false, issue: MANQUE_DE_TEST } as AttackResult, { suite: { passe: PASSE } });
 
   it.each([['être poussé', pousser, false], ['un tir de poudre voisin', tirer('pistolet'), false], ['un tir d’arc voisin', tirer('arc'), true]])('%s', (_, deranger, dortEncore) => {
     Object.assign(lu('h1'), {
@@ -306,7 +316,7 @@ describe('la Durée surincantée se répète dans son unité (LDB 47 l.15)', () 
   const duree = (sort: SpellData, pas: number): number => {
     enScene('h1');
     const depart = s().gameTime;
-    applyCast(banc.getState, banc.setState, lu('h1'), [lu('h1')], sort, REUSSI, false, undefined, { durationMult: 1 + pas, overcastDurationSteps: pas });
+    applyCast(banc.getState, banc.setState, PASSE, lu('h1'), [lu('h1')], sort, REUSSI, false, undefined, { durationMult: 1 + pas, overcastDurationSteps: pas });
     const d = lu('h1').activeEffects![0].duration;
     if (d.scale !== 'clock') throw new Error('une échéance d’horloge est attendue');
     return d.until - depart;

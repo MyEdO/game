@@ -1,0 +1,13 @@
+{
+  "model": "decor--grille-de-jardin.glb",
+  "model_sha256": "1396fbf29d9831a81064c0cbe82ac40b6b7ab64b223aee599f32e90f6bbe0037",
+  "importe_le": "2026-12-23",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

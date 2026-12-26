@@ -36,6 +36,7 @@ import { objetsDuSort } from '../engine/objetsDuSort';
 import { sansVoix } from '../engine/voix';
 import { texteAuJournal } from '../hote/journal';
 import { t } from '../i18n';
+import { PASSE } from './laissezPasser.testkit';
 
 type Coeur = '4e' | '5e';
 const FM = 40;
@@ -69,7 +70,7 @@ function lancer(b: Banc, id: string, { sur = ['mage'], choix, centre, rayon = 2,
   const auteur = lu(b, 'mage');
   const spell = effectiveSpellOf({ spellId: id, effetAuChoix: choix } as Parameters<typeof effectiveSpellOf>[0], auteur, cat(b))!;
   const cibles = sur.map((x) => lu(b, x));
-  const jouer = () => applyCast(b.getState, b.setState, auteur, cibles, spell, jet(dr), false, undefined, {
+  const jouer = () => applyCast(b.getState, b.setState, PASSE, auteur, cibles, spell, jet(dr), false, undefined, {
     ...(uid ? { objetsVises: { [cibles[0].id]: uid } } : {}),
     ...(centre ? { pose: { centre, cases: discTiles(centre, rayon), forme: { kind: 'disque', rayon } } } : {}),
   });

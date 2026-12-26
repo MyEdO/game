@@ -37,13 +37,13 @@ export function paDuBouclier(c: Pick<Combatant, 'weapons' | 'bouclierAFrappe' | 
 
 /** Les PA PORTÉS par `c`, sommés sur ses Localisations : ceux de `armourPhysiqueAt` hors l'armure du Trait qui n'est pas
  *  portée (`SourceDArmure.portee`). Lustria 53 l.73 ; LDB 85 l.39 */
-export function paPortes(c: PorteurDArmure, cat: Catalogue = catalogueDuProcessus()): number {
-  if (armureOtee(c)) return 0;
-  return LOCALISATIONS_DE_COUP.reduce((n, loc) => {
-    const portees = sourcesDuTraitA(c, loc, cat).filter((s) => s.portee);
-    return n + (c.armour?.[loc] ?? 0) + sommeDesPA(portees);
-  }, 0);
-}
+export const paPortes = (c: PorteurDArmure, cat: Catalogue = catalogueDuProcessus()): number => paUnParUn(c, cat).length;
+
+/** La Localisation de chaque PA porté par `c`, un par un. HEPG 42 l.35 */
+export const paUnParUn = (c: PorteurDArmure, cat: Catalogue): HitLocation[] => (armureOtee(c) ? [] : LOCALISATIONS_DE_COUP.flatMap((loc) => {
+  const portees = sourcesDuTraitA(c, loc, cat).filter((s) => s.portee);
+  return Array<HitLocation>((c.armour?.[loc] ?? 0) + sommeDesPA(portees)).fill(loc);
+}));
 
 /** La somme des PA de `sources`. */
 export const sommeDesPA = (sources: readonly SourceDArmure[]): number => sources.reduce((n, s) => n + s.pa, 0);
@@ -122,9 +122,13 @@ export type ArmeMitigee = Pick<Weapon, 'type' | 'matiere'>;
 export const effetsDArmureContre = (c: Pick<Combatant, 'activeEffects'>, attaque: ArmeMitigee | undefined): ActiveEffect[] =>
   effetsAgissants(c).filter(({ apContre: v }) => !v || (!!attaque && (v.type ?? attaque.type) === attaque.type && (v.matiere ?? attaque.matiere) === attaque.matiere));
 
-/** PA magiques portés par les effets actifs `apAll` qui valent contre `attaque`. */
-const magicAPOf = (c: Combatant, attaque: ArmeMitigee | undefined): number =>
-  Math.max(0, effetsDArmureContre(c, attaque).reduce((s, e) => s + (e.apAll ?? 0), 0));
+/** Ce que le plus fort des effets `apNonCumules` ajoute aux PA portés à `loc` : son excédent sur eux. HEPG 42 l.49 */
+export const excedentDePA = (c: Combatant, loc: HitLocation, attaque: ArmeMitigee | undefined, cat: Catalogue): number =>
+  Math.max(0, ...effetsDArmureContre(c, attaque).filter((e) => e.apNonCumules).map((e) => (e.apAll ?? e.apAt?.[loc] ?? 0) - armourPhysiqueAt(c, loc, cat)));
+
+/** PA magiques à `loc` portés par les effets actifs `apAll` qui valent contre `attaque`. */
+const magicAPOf = (c: Combatant, loc: HitLocation, attaque: ArmeMitigee | undefined, cat: Catalogue): number =>
+  Math.max(0, effetsDArmureContre(c, attaque).reduce((s, e) => s + (e.apNonCumules ? 0 : e.apAll ?? 0), 0)) + excedentDePA(c, loc, attaque, cat);
 
 /** Les PA que `bypass` ignore, en clair : un nombre, ou une matière. */
 export const libelleDesPAIgnores = (bypass: Exclude<ArmourBypass, object>): string =>
@@ -158,7 +162,7 @@ export function bypassedAP(
   if (typeof bypass === 'object') return Math.min(totalAP, bypass.nonMetal, nonMetalTypedAPAt(target, loc, cat)); // DPG 21 l.91
   if (bypass === 'metal') return Math.min(totalAP, metalAPAt(target, loc, cat));
   if (bypass === 'nonMagic' || bypass === 'magic') {
-    const magiques = Math.min(totalAP, magicAPOf(target, attaque) + paDesPieces(target, loc, (i) => estUnObjetMagique(i, cat), cat) + paMagiquesDuCoup);
+    const magiques = Math.min(totalAP, magicAPOf(target, loc, attaque, cat) + paDesPieces(target, loc, (i) => estUnObjetMagique(i, cat), cat) + paMagiquesDuCoup);
     return bypass === 'magic' ? magiques : totalAP - magiques;
   }
   // ADE II 04 l.139

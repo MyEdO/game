@@ -1,35 +1,10 @@
-/** Le facteur d'une jauge (`jauges.json`, `src/engine/jauges.ts`), sa désignation, et la jauge que lisent les tables de mer. */
+/** La désignation du facteur d'une jauge (`jauges.json`), les constats d'un lieu, et la jauge que lisent les tables de mer. */
 import { z } from 'zod';
 import { entreeDe, type Catalogue } from '../catalogue/catalogue';
 import { nommerChamps } from './meta';
 import { structureDuDomaine } from './interne/domaine';
-import {
-  raffinementDeCatalogue,
-  ref,
-  idDe,
-} from './ref';
-import { CIBLE_D_APPARTENANCE } from './sousListes';
-import { effetSigneSchema, enumNomme, sourceRefSchema } from './valeurs';
-
-export const facteurDeJaugeSchema = structureDuDomaine(nommerChamps(z.strictObject({
-  id: z.string().min(1),
-  label: z.string().min(1),
-  effect: effetSigneSchema,
-  groupe: z.string().min(1).optional(),
-  /** SWC 03 l.418 */
-  aBord: structureDuDomaine(nommerChamps(z.strictObject({ groupe: ref(idDe('groupe', CIBLE_D_APPARTENANCE, { nue: true })), min: z.number().int().min(1) }), {
-    groupe: { label: 'Groupe' },
-    min: { label: 'Effectif minimal' },
-  }), { raison: 'un groupe compté à bord : seul un facteur de jauge le demande', ticket: 7494 }).optional(),
-  source: sourceRefSchema,
-}), {
-  id: { label: 'Identifiant' },
-  label: { label: 'Libellé' },
-  effect: { label: 'Effet' },
-  groupe: { label: 'Groupe non cumulatif', texte: { regime: 'technique' } },
-  aBord: { label: 'Compté tant qu’il y a, à bord' },
-  source: { label: 'Source' },
-}), { raison: 'ce qui déplace une jauge : seul le catalogue des jauges (`jauges.json`) déclare des facteurs', ticket: 7488 });
+import { raffinementDeCatalogue, ref } from './ref';
+import { enumNomme, sourceRefSchema } from './valeurs';
 
 /** Ce que la partie constate à un lieu chaque période d'une jauge de lieu (`noyau/humeurDesLieux.ts`), et d'un chef, d'un poste ou d'une compagnie (`noyau/viesDesChefs.ts`).
  *  EERC 103 l.13 ; EERC 108 l.5-39 ; AA 04 l.32 ; MyEdO/game#7711 */
@@ -73,7 +48,7 @@ export const constatDeJaugeSchema = enumNomme({
   captifsRendus: 'Elle lui a rendu des prisonniers sans rançon',
   chefPerdu: 'Elle lui a pris un chef',
   cadeau: 'Elle lui a fait un présent',
-  duRegle: 'Elle lui a versé son dû',
+  duRegle: 'Elle a tenu ce qu’elle lui devait',
   duManque: 'Elle ne lui a pas versé son dû',
   parjure: 'Elle a trahi un accord avec une autre',
   rancuneOubliee: 'Rien ne ravive un grief',

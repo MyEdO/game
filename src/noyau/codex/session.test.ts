@@ -21,7 +21,7 @@ import { reverseGroups } from './relations';
 import { datasetArray, datasetObject, entreesDuDataset, deDeLaTable } from '../../data/overrides';
 import { noeudDeLEntree, noeudsDesEntrees } from '../../data/schemas/validate';
 import { enregistrerEntree } from '../../data/atelierDuCodex';
-import { champsDeclares, choixDuNoeud } from './editFields';
+import { champsDeclares, champsOfferts, choixDuNoeud, elementDuNoeud } from './editFields';
 import { cleDuChapitre } from '../edition/adresseDeProse';
 import { valeurNeuveDe } from '../valeursNeuves';
 import { apparencesChoisissablesDObjet, findTrappingById, objetsAApparenceChoisie } from '../../data/apparencesObjets';
@@ -292,5 +292,20 @@ describe('#5081 — l’atelier lit l’entrée BRUTE de la bibliothèque de son
     expect(entreeDe('talents', premier.id as string, cat)?.label).toBe('Libellé de la variante active');
     const atelier = jouer(ouvert('talents', premier.id as string, cat), { geste: 'modifier' }).atelier!;
     expect(atelier.entree).toEqual(brut);
+  });
+});
+
+describe('la variante dont une adresse de prose dérive le texte', () => {
+  it('offre les mêmes champs qu’avant son texte : ceux que son schéma déclare', () => {
+    const { noeud, donnee } = (() => {
+      const { champs, donnee } = formulaireDeLAtelier(jouer(ouvert('regles', 'sort-de-contact'), { geste: 'modifier' }))!;
+      return { noeud: elementDuNoeud(champs.find((f) => f.key === 'variants')!.noeud), donnee };
+    })();
+    const [variante] = donnee.variants as Record<string, unknown>[];
+    expect(variante.descRef && variante.desc, 'variante sans texte adressé').toBeTruthy();
+    const { desc: _, ...sansTexte } = variante;
+    const cles = (v: Record<string, unknown>) => champsOfferts(noeud, v).map((f) => f.key);
+    expect(cles(variante)).toEqual(cles(sansTexte));
+    expect(cles(variante).filter((cle) => !(cle in variante)).length).toBeGreaterThan(0);
   });
 });

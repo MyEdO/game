@@ -24,6 +24,7 @@ import { dataLabel } from '../data/schemas/dataLabel';
 import { poserBattleRng, seedBattleRng } from './battleRng';
 import { deDeLaPartie, desEnSuite } from '../engine/dice.testkit';
 import type { Scene } from './monde/scene';
+import { PASSE } from './laissezPasser.testkit';
 
 const source = { book: 'livre-de-base', page: 257 };
 const ops = (o: object[]) => ({ kind: 'effet', effet: { type: 'ops', on: 'target', ops: o } });
@@ -53,7 +54,9 @@ const sort = (id: string, breathType?: string) => ({
   range: { kind: 'special', text: 'Spécial' }, target: { kind: 'special', text: 'Spécial' }, duration: { kind: 'instant' },
   effects: rien, missile: true, breathAttack: { indice: { bonusOf: 'endurance' }, portee: { sum: [20, { bonusOf: 'endurance' }] } }, ...(breathType ? { breathType: { id: breathType } } : {}),
 });
-const SORTS = [sort('flot-de-test', 'flot-de-test'), sort('poison-de-test', 'poison-de-test'), sort('souffle-de-test'), { ...sort('flot-ni6', 'flot-de-test'), cn: 6 }, { ...sort('flot-a-option', 'flot-de-test'), damagePerSL: { every: 2, amount: 2, de: 'option' } }, sort('endort-de-test', 'endort-de-test'), sort('maleflamme-de-test', 'maleflamme-de-test')];
+/** TOS 28 l.5, l'attribut d'un Domaine à la forme de sa donnée. */
+const ATTRIBUT = { trigger: 'onHit', on: 'victime', flow: { kind: 'si', condition: { kind: 'all', of: [{ kind: 'woundsDealt', op: '>', value: 0 }, { kind: 'slThreshold', op: '>=', value: 3 }] }, alors: ops([{ op: 'wounds', amount: { sl: true }, ignoreTB: true, ignoreAP: true }]) } };
+const SORTS = [sort('flot-de-test', 'flot-de-test'), sort('poison-de-test', 'poison-de-test'), sort('souffle-de-test'), { ...sort('souffle-a-attribut'), cn: 1, attributs: [ATTRIBUT] }, { ...sort('flot-ni6', 'flot-de-test'), cn: 6 }, { ...sort('flot-a-option', 'flot-de-test'), damagePerSL: { every: 2, amount: 2, de: 'option' } }, sort('endort-de-test', 'endort-de-test'), sort('maleflamme-de-test', 'maleflamme-de-test')];
 /** LDB 85 l.320, à la forme de sa donnée. */
 const SOUFFLE = {
   id: 'souffle', type: 'maneuvers', label: 'Souffle', kind: 'souffle', activation: 'free', coutEnAvantage: 2, stat: 'capacite-de-tir', defense: 'esquive',
@@ -114,7 +117,7 @@ const lance = (sl: number, niRequired?: number): CastResult => ({ cast: true, ro
 /** `lanceur` incante `id` sur `ancre` au DR `sl`, au NI `ni`, `degats` pas de Surincantation aux Dégâts, puis
  *  son Test de CT à l'étape `souffleDeSort`, au dé `de`, `drDOption` DR à son option. */
 function incanter(lanceur: Combatant, id: string, ancre: Combatant, sl: number, ni?: number, degats = 0, de = 10, drDOption = 0): void {
-  applyCast(get, banc.setState, lanceur, [ancre], entreeDe('spells', id, get().catalogue)!, lance(sl, ni), false, undefined, { overcastDamageSteps: degats, drDOption });
+  applyCast(get, banc.setState, PASSE, lanceur, [ancre], entreeDe('spells', id, get().catalogue)!, lance(sl, ni), false, undefined, { overcastDamageSteps: degats, drDOption });
   expect(avanceEtapeCascade(get, (e) => (e.kind === 'souffleDeSort' ? de : undefined))).toBe('souffleDeSort');
 }
 const perdues = (id: string, avant = 40) => avant - relu(id).wounds.current;
@@ -150,6 +153,12 @@ describe('Sort Souffle — Projectile magique délivré par l’attaque de Souff
     expect(perdues('t1')).toBe(6 + 3 + 4 - 3);
   });
 
+  /** MUTATION : `margin` du Test opposé au lieu de `marge` (`acheverLaManoeuvre`, `noyau/combatManeuvers.ts`) — rouge. */
+  it.each([[4, 3], [3, 0]])('%i DR contre un NI de 1 : l’attribut du Domaine lit la marge de l’Incantation, +%i Blessures (TOS 28 l.5)', (dr, enPlus) => {
+    incanter(combat('heros', [victime('t1', 'ennemi', 5)]), 'souffle-a-attribut', relu('t1'), dr, 1);
+    expect(perdues('t1')).toBe(6 + dr + 4 - 3 + enPlus);
+  });
+
   it.each([[0, 0], [2, 2], [4, 4]])('%i DR alloués à l’option : +%i Dégâts à la touche (LDB 51 l.17)', (dr, degats) => {
     incanter(combat('heros', [victime('t1', 'ennemi', 5)]), 'flot-a-option', relu('t1'), 4, undefined, 0, 10, dr);
     expect(perdues('t1')).toBe(6 + 4 + 4 - 3 + degats);
@@ -170,7 +179,7 @@ describe('Sort Souffle — Projectile magique délivré par l’attaque de Souff
       talents: [{ talentId: 'magie-du-chaos', spec: 'nurgle', times: 1 }],
       spells: ['flot-de-test'],
     } as Partial<Combatant>);
-    castSpell(get, banc.setState, lanceur, relu('t1'), 'flot-de-test');
+    castSpell(get, banc.setState, lanceur, relu('t1'), 'flot-de-test', null);
     expect(get().pendingCast?.missile).toBe(false);
   });
 });
@@ -218,7 +227,7 @@ describe('Vomi bileux du Troll de bile (TT 10 l.169 ; LDB 85 l.445 ; LDB 51 l.17
     const a = attaqueDeCle(troll.traits!, 'vomi-de-test', CAT)!;
     expect(a.avantage).toBe(3);
     expect(a.def.difficulty, 'à défaut, Intermédiaire').toBeUndefined();
-    resolveManeuver(get, banc.setState, troll, a.def, a.indice, jet, 0, relu('h'));
+    resolveManeuver(get, banc.setState, PASSE, troll, a.def, a.indice, jet, 0, relu('h'));
     expect(draineCascade(get)).toEqual(['defenseDeManoeuvre']);
     expect(perdues('h')).toBe(6 + 4 - 3);
     const tests = testsDeResistance();
@@ -236,7 +245,7 @@ describe('la défense d’une victime silencieuse se dit par l’opposition, qu�
     const troll = combat('heros', [victime('t1', 'ennemi', 5)], { traits: [{ id: 'vomi-de-test', arg: 'flot-de-test' }] });
     const a = attaqueDeCle(troll.traits!, 'vomi-de-test', CAT)!;
     poserBattleRng(deDeLaPartie(desEnSuite([1], { ensuite: 50 })));
-    resolveManeuver(get, banc.setState, troll, a.def, a.indice, atk, 0, relu('t1'));
+    resolveManeuver(get, banc.setState, PASSE, troll, a.def, a.indice, atk, 0, relu('t1'));
     const [, ...suite] = get().battle!.log.map((l) => l.entree);
     const opposition = (vainqueur: string) => ({
       sorte: 'opposition', attaquant: campDuJet(nomDe(troll), { libelle: dataLabel(a.def.label) }, atk),
@@ -314,7 +323,7 @@ describe('Maleflamme : le Test de Résistance décide des Dégâts (EERC 024 l.3
   const VOIES: [string, number, (lanceur: Combatant, cible: string) => unknown][] = [
     ['Trait', 6 + 4 - 3, (lanceur, cible) => {
       const a = attaqueDeCle(lanceur.traits!, 'vomi-de-test', CAT)!;
-      return resolveManeuver(get, banc.setState, lanceur, a.def, a.indice, jet, 0, relu(cible));
+      return resolveManeuver(get, banc.setState, PASSE, lanceur, a.def, a.indice, jet, 0, relu(cible));
     }],
     ['Sort', 6 + 4 + 4 - 3, (lanceur, cible) => incanter(lanceur, 'maleflamme-de-test', relu(cible), 4)],
   ];

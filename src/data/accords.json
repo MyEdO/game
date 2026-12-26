@@ -3,10 +3,15 @@
     "id": "treve",
     "type": "accords",
     "label": "Trêve",
+    "dit": {
+      "premiere": "Assez de morts. Posons les armes quelque temps."
+    },
     "cran": "neutre",
     "rupture": "hostile",
     "entente": 20,
     "semaines": 8,
+    "troupes": true,
+    "faveur": "majeure",
     "maison": "Huit semaines sans se battre. Les livres citent des trêves sans en donner la durée ; valeurs maison révisables.",
     "source": {
       "book": "altdorf-couronne-de-l-empire",
@@ -18,15 +23,21 @@
     "id": "tribut",
     "type": "accords",
     "label": "Tribut",
+    "dit": {
+      "premiere": "Combien, pour que vous nous laissiez tranquilles ?",
+      "seconde": "Payez-nous, et on vous laisse tranquilles."
+    },
     "cran": "neutre",
     "rupture": "hostile",
     "entente": 5,
     "redevable": {
-      "entente": 40,
       "verse": [
         "verserEnArgent"
       ],
-      "rapport": 2
+      "exige": {
+        "entente": 40,
+        "rapport": 2
+      }
     },
     "maison": "La plus faible paie la plus forte pour qu’elle la laisse en paix : une semaine de la solde la moindre des deux, toutes les quatre semaines. Nul ne cède à moins de deux fois plus fort que soi. Valeurs maison révisables.",
     "source": {
@@ -36,12 +47,43 @@
     }
   },
   {
+    "id": "contrat",
+    "type": "accords",
+    "label": "Contrat d’épée",
+    "dit": {
+      "premiere": "On se bat, et il nous manque des bras. Venez, vous serez payés.",
+      "seconde": "Vous avez une guerre, nous avons des épées. Parlons argent."
+    },
+    "cran": "allie",
+    "rupture": "guerre",
+    "entente": 60,
+    "semaines": 8,
+    "faveur": "mineure",
+    "redevable": {
+      "verse": [
+        "verserEnArgent"
+      ]
+    },
+    "loue": true,
+    "maison": "Une faction en guerre loue une compagnie huit semaines. Chaque semaine, elle lui paie la solde de ses hommes et les gages de ses membres, si la compagnie s’est tenue dans l’un de ses lieux ou chez l’un de ses ennemis. Changer de camp avant le terme, c’est la guerre. Valeurs maison révisables.",
+    "source": {
+      "book": "aux-armes",
+      "page": 41,
+      "note": "AA 04 l.32"
+    }
+  },
+  {
     "id": "alliance",
     "type": "accords",
     "label": "Alliance",
+    "dit": {
+      "premiere": "Nos hommes et les vôtres, du même côté. Ça vous va ?"
+    },
     "cran": "allie",
     "rupture": "rival",
     "entente": 65,
+    "troupes": true,
+    "faveur": "majeure",
     "maison": "Leurs hommes combattent côte à côte et leurs lieux leur sont ouverts, sans que l’une commande les hommes de l’autre. Valeurs maison révisables.",
     "source": {
       "book": "middenheim",
@@ -53,6 +95,9 @@
     "id": "mariage",
     "type": "accords",
     "label": "Mariage",
+    "dit": {
+      "premiere": "Et si nos deux familles n’en faisaient plus qu’une ?"
+    },
     "cran": "allie",
     "rupture": "hostile",
     "entente": 70,
@@ -69,23 +114,21 @@
   {
     "id": "serment",
     "type": "accords",
-    "label": "Serment de vassal",
+    "label": "Garde d’un lieu",
+    "dit": {
+      "seconde": "Il nous faut quelqu’un de sûr dans cette place. Ce sera vous."
+    },
     "cran": "allie",
     "rupture": "guerre",
-    "entente": 45,
+    "entente": 65,
     "redevable": {
-      "entente": 75,
       "verse": [
         "verserEnArgent",
         "verserEnHommes"
-      ],
-      "rapport": 2
+      ]
     },
-    "fief": {
-      "versements": 2,
-      "entente": 60
-    },
-    "maison": "Le vassal sert son seigneur, lui doit toutes les quatre semaines de l’argent ou un homme sur dix, et peut recevoir un fief quand il a versé deux fois son dû. Nul ne s’avoue vassal de moins de deux fois plus fort que soi. Valeurs maison révisables.",
+    "fief": true,
+    "maison": "Une maison noble confie l’un de ses lieux à qui elle estime, qui la sert et lui doit toutes les quatre semaines de l’argent ou un homme sur dix. Cela ne se demande pas : c’est elle qui le propose. Valeurs maison révisables.",
     "source": {
       "book": "livre-de-base",
       "page": 277,

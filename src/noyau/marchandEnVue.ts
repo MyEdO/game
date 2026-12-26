@@ -2,7 +2,7 @@
  * L'ÉCHOPPE EN VUE (#3534, #4574) — ce qu'un hôte montre de l'échoppe qui tient la main : la bourse du groupe ; l'étal rangé
  * par famille (`merchantFamilies`), chaque article à son prix (`prixDeLigne`), sa quantité en stock et son ajout au
  * panier ou recours de Guilde (`lignesDAchat`) ; le panier (`devisDuPanier`), chaque ligne ôtée d'une unité, son total
- * et le paiement (`marchand.payer`) ; les possessions de chaque héros à vendre, leur gain (`sellGain`) et leur refus
+ * et le paiement (`marchand.payer`) ; les possessions de chaque héros à vendre, leur gain (`sellGain`), le cours du prochain exemplaire (`coursDuProchain`) et leur refus
  * (`sellRefusal`), puis le lot (`devisDeVente`), son total et la vente (`marchand.vendre`). Prix en `Money`, ids du
  * marchand et des objets. Lecteur PUR, lu par la projection des hôtes (`hote/projection.ts`).
  */
@@ -21,6 +21,7 @@ import {
   betesDuRayon,
   ficheDeLArticle,
   contexteDAchat,
+  coursDuProchain,
   devisDeVente,
   devisDuPanier,
   dressagesReconnus,
@@ -68,7 +69,7 @@ export interface MarchandEnVue {
   bourse: Money;
   etal: FamilleEnVue[];
   panier: { lignes: LigneDuPanierEnVue[]; total: Money; payer: GesteFermable };
-  vente: { heros: HerosVendeur[]; total: Money; vendre: GesteFermable };
+  vente: { heros: HerosVendeur[]; cours: ReturnType<typeof coursDuProchain>; total: Money; vendre: GesteFermable };
 }
 
 /** Le choix `axe` de l'échoppe à la valeur `valeur`. */
@@ -166,7 +167,7 @@ export function marchandEnVue(s: Jeu, cat: Catalogue = catalogueDuProcessus()): 
   };
   return {
     marchand: m.entityId,
-    bourse: totalDesBourses(contexte.party),
+    bourse: totalDesBourses(contexte.porteurs),
     etal: etalDe(s, m, cat),
     panier: {
       lignes: devis.lignes.map((l) => ({ id: l.id, nom: catalogEntryOf(l.id, cat)?.label ?? l.id, qty: l.qty, unitaire: l.unitaire, sousTotal: l.sousTotal, oter: choix('oterDuPanier', l.id) })),
@@ -178,6 +179,7 @@ export function marchandEnVue(s: Jeu, cat: Catalogue = catalogueDuProcessus()): 
         id: h.id, nom: nomDuMembre(s, h),
         possessions: possessionsAVendre(h),
       })),
+      cours: coursDuProchain(s, m, resolveTrapping),
       total: vente.total,
       vendre: { geste: choix('vendre', true), refus: vente.refus },
     },

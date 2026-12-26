@@ -1,4 +1,6 @@
 import { describe, it, expect } from 'vitest';
+import { directionDesCorps } from './footprint';
+import type { Pt } from './path';
 import { shipOfCrew, mountedWeaponBears, applyShipPostes } from './shipPostes';
 import type { Combatant, ShipPoste } from '../../engine/types';
 
@@ -11,6 +13,7 @@ import type { Combatant, ShipPoste } from '../../engine/types';
 const hull = { id: 'cogue', pos: { x: 5, y: 5 }, crewIds: ['gunner', 'aide'] } as unknown as Combatant;
 const gunner = { id: 'gunner', pos: { x: 5, y: 5 } } as unknown as Combatant;
 const combatants = [hull, gunner];
+const vers = (cible: Pt) => directionDesCorps(null, { pos: hull.pos! }, { pos: cible });
 
 describe('shipOfCrew — la coque dont l’équipage inclut le combattant (kind-agnostique)', () => {
   it('retrouve la coque par crewIds ; rien si non équipier', () => {
@@ -24,22 +27,22 @@ describe('mountedWeaponBears — une pièce montée porte-t-elle sur la cible ?'
   const tribord = { mountSide: 'tribord' as const };
 
   it('cap Nord : la cible à l’est (tribord) porte ; à l’ouest (bâbord) non', () => {
-    expect(mountedWeaponBears(tribord, 'N', hull.pos, { x: 9, y: 5 })).toBe(true);
-    expect(mountedWeaponBears(tribord, 'N', hull.pos, { x: 0, y: 5 })).toBe(false);
+    expect(mountedWeaponBears(tribord, 'N', vers({ x: 9, y: 5 }))).toBe(true);
+    expect(mountedWeaponBears(tribord, 'N', vers({ x: 0, y: 5 }))).toBe(false);
   });
 
   it('virer le navire au Sud inverse bâbord/tribord (l’arc suit le cap)', () => {
-    expect(mountedWeaponBears(tribord, 'S', hull.pos, { x: 9, y: 5 })).toBe(false);
-    expect(mountedWeaponBears(tribord, 'S', hull.pos, { x: 0, y: 5 })).toBe(true);
+    expect(mountedWeaponBears(tribord, 'S', vers({ x: 9, y: 5 }))).toBe(false);
+    expect(mountedWeaponBears(tribord, 'S', vers({ x: 0, y: 5 }))).toBe(true);
   });
 
   it('arme NON montée (pas de mountSide) → aucune contrainte d’arc', () => {
-    expect(mountedWeaponBears({}, 'N', hull.pos, { x: 0, y: 5 })).toBe(true);
+    expect(mountedWeaponBears({}, 'N', vers({ x: 0, y: 5 }))).toBe(true);
   });
 
   it('support/cap non résolu (cap ou position absents) → aucune contrainte (défensif)', () => {
-    expect(mountedWeaponBears(tribord, undefined, hull.pos, { x: 0, y: 5 })).toBe(true);
-    expect(mountedWeaponBears(tribord, 'N', undefined, { x: 0, y: 5 })).toBe(true);
+    expect(mountedWeaponBears(tribord, undefined, vers({ x: 0, y: 5 }))).toBe(true);
+    expect(mountedWeaponBears(tribord, 'N', undefined)).toBe(true);
   });
 });
 

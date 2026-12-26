@@ -1916,10 +1916,10 @@
       "parts": [
         {
           "kind": "blocs",
-          "sec": "baron-du-crime-argent-5",
+          "sec": "receleur-halfling-humain-nain",
           "secOcc": 1,
-          "b0": 2,
-          "b1": 8,
+          "b0": 0,
+          "b1": 6,
           "sum": "49439835adce85d6"
         }
       ]
@@ -2204,10 +2204,10 @@
       "parts": [
         {
           "kind": "blocs",
-          "sec": "prophete-bronze-4",
+          "sec": "sorcier-de-village-humain",
           "secOcc": 1,
-          "b0": 5,
-          "b1": 10,
+          "b0": 0,
+          "b1": 5,
           "sum": "a2238c1125fd47d4"
         }
       ]
@@ -2231,10 +2231,10 @@
       "parts": [
         {
           "kind": "blocs",
-          "sec": "sage-de-village-bronze-5",
+          "sec": "villageois-halfling-humain-nain",
           "secOcc": 1,
-          "b0": 5,
-          "b1": 11,
+          "b0": 0,
+          "b1": 6,
           "sum": "b634a4805c4e1901"
         }
       ]
@@ -2272,10 +2272,10 @@
       "parts": [
         {
           "kind": "blocs",
-          "sec": "tarifs",
+          "sec": "cavalier-leger-elfe-sylvain-haut-elfe-humain",
           "secOcc": 1,
-          "b0": 1,
-          "b1": 4,
+          "b0": 0,
+          "b1": 3,
           "sum": "366ddcd8080b902d"
         }
       ]
@@ -2434,10 +2434,10 @@
       "parts": [
         {
           "kind": "blocs",
-          "sec": "les-reliques-sacrees",
+          "sec": "pretre-de-myrmidia-humains",
           "secOcc": 1,
-          "b0": 5,
-          "b1": 10,
+          "b0": 0,
+          "b1": 5,
           "sum": "9fc64fa7908ed752"
         }
       ]
@@ -4270,10 +4270,10 @@
       "parts": [
         {
           "kind": "blocs",
-          "sec": "baron-du-crime-argent-5",
+          "sec": "receleur-halfling-humain-nain",
           "secOcc": 1,
-          "b0": 2,
-          "b1": 8,
+          "b0": 0,
+          "b1": 6,
           "sum": "49439835adce85d6"
         }
       ]
@@ -4281,7 +4281,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 106,
-      "note": "LDB 08 l.3264"
+      "note": "LDB 08 l.3265"
     },
     "alsoIn": [
       {
@@ -4454,10 +4454,10 @@
       "parts": [
         {
           "kind": "blocs",
-          "sec": "prophete-bronze-4",
+          "sec": "sorcier-de-village-humain",
           "secOcc": 1,
-          "b0": 5,
-          "b1": 10,
+          "b0": 0,
+          "b1": 5,
           "sum": "a2238c1125fd47d4"
         }
       ]
@@ -4465,7 +4465,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 115,
-      "note": "LDB 08 l.3743"
+      "note": "LDB 08 l.3744"
     },
     "alsoIn": [
       {
@@ -6155,10 +6155,10 @@
       "parts": [
         {
           "kind": "blocs",
-          "sec": "sage-de-village-bronze-5",
+          "sec": "villageois-halfling-humain-nain",
           "secOcc": 1,
-          "b0": 5,
-          "b1": 11,
+          "b0": 0,
+          "b1": 6,
           "sum": "b634a4805c4e1901"
         }
       ]
@@ -6166,7 +6166,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 116,
-      "note": "LDB 08 l.3804"
+      "note": "LDB 08 l.3806"
     },
     "alsoIn": [
       {
@@ -7230,10 +7230,10 @@
       "parts": [
         {
           "kind": "blocs",
-          "sec": "nouveau-talent-corruption-choisie",
+          "sec": "guerrier-de-tzeentch-humain",
           "secOcc": 1,
-          "b0": 1,
-          "b1": 5,
+          "b0": 0,
+          "b1": 4,
           "sum": "8b96597c44a2738b"
         }
       ]
@@ -7241,9 +7241,9 @@
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 101,
-      "note": "MSRC 17 l.320"
+      "note": "MSRC 17 l.321"
     },
-    "maison": "Classe non imprimée (MSRC 17 l.309-320) : Guerriers, d’après le nom de la Carrière et LRCC 70 l.9 ; valeur d’adaptation du ticket MyEdO/game#6002"
+    "maison": "Classe non imprimée (MSRC 17 l.310-321) : Guerriers, d’après le nom de la Carrière et LRCC 70 l.9 ; valeur d’adaptation du ticket MyEdO/game#6002"
   },
   {
     "id": "forgeron-des-runes",
@@ -7496,7 +7496,8 @@
       "id": "lettres"
     },
     "races": [
-      "haut-elfe"
+      "haut-elfe",
+      "elfe-sylvain"
     ],
     "coeur": "4e",
     "seuilsDesDomaines": {
@@ -7521,7 +7522,8 @@
       "book": "guide-des-hauts-elfes",
       "page": 90,
       "note": "HEPG 43 l.3"
-    }
+    },
+    "maison": "HEPG 43 l.5 ne nomme que le Haut Elfe, mais HEPG 45 l.5 ouvre à l’Elfe sylvain la prêtrise de Vaul, dont HEPG 44 l.207 exige le niveau 2 de Mage ; lecture maison révisable : l’Elfe sylvain entre lui aussi dans la carrière de Mage."
   },
   {
     "id": "brasseur",
@@ -7704,6 +7706,293 @@
       "book": "guide-des-nains",
       "page": 78,
       "note": "DPG 20 l.783"
+    }
+  },
+  {
+    "id": "pretre-forgeron-de-vaul",
+    "type": "careers",
+    "label": "Prêtre-forgeron de Vaul",
+    "labelF": "Prêtresse-forgeronne de Vaul",
+    "class": {
+      "id": "lettres"
+    },
+    "races": [
+      "haut-elfe",
+      "elfe-sylvain"
+    ],
+    "coeur": "4e",
+    "prolonge": {
+      "id": "mage"
+    },
+    "statutSous": {
+      "when": {
+        "kind": "all",
+        "of": [
+          {
+            "kind": "not",
+            "of": {
+              "kind": "sorts",
+              "sorts": [
+                "touche-de-l-artiste",
+                "patience-de-vaul",
+                "grace-de-vaul",
+                "rage-de-vaul",
+                "divination-par-les-flammes",
+                "divination-par-les-pierres",
+                "feux-de-la-perfection",
+                "sagesse-de-l-acier-celeste",
+                "forteresse-de-hotek"
+              ],
+              "min": 9
+            }
+          },
+          {
+            "kind": "sorts",
+            "domaine": {
+              "id": "haute-magie"
+            },
+            "hors": [
+              "touche-de-l-artiste",
+              "patience-de-vaul",
+              "grace-de-vaul",
+              "rage-de-vaul",
+              "divination-par-les-flammes",
+              "divination-par-les-pierres",
+              "feux-de-la-perfection",
+              "sagesse-de-l-acier-celeste",
+              "forteresse-de-hotek"
+            ],
+            "min": 1
+          }
+        ]
+      },
+      "statut": {
+        "tier": "argent",
+        "standing": 2
+      }
+    },
+    "passive": [
+      {
+        "op": "testMod",
+        "amount": 1,
+        "unite": "dr",
+        "characteristic": "sociabilite",
+        "groupes": [
+          "elfe"
+        ]
+      }
+    ],
+    "maison": "HEPG 44 l.225-228 : le livre laisse au MJ de juger la conduite du prêtre ; lecture maison révisable : elle est réputée fidèle, et ses Tests de Sociabilité envers un Elfe y gagnent +1 DR.",
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "45",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "high-elf-wood-elf",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "9a008b9c405f83b5"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 100,
+      "note": "HEPG 45 l.3 ; HEPG 44 l.211, l.228"
+    }
+  },
+  {
+    "id": "tisseur-de-tempetes",
+    "type": "careers",
+    "label": "Tisseur de tempêtes",
+    "labelF": "Tisseuse de tempêtes",
+    "class": {
+      "id": "lettres"
+    },
+    "races": [
+      "haut-elfe"
+    ],
+    "coeur": "4e",
+    "prolonge": {
+      "id": "mage"
+    },
+    "statutSous": {
+      "when": {
+        "kind": "all",
+        "of": [
+          {
+            "kind": "not",
+            "of": {
+              "kind": "sorts",
+              "sorts": [
+                "lien-avec-les-poissons",
+                "sens-des-tempetes",
+                "fureur-de-l-ocean",
+                "esprits-des-vagues",
+                "armure-de-mathlann",
+                "appel-des-mers",
+                "brume-de-mathlann",
+                "maitresse-des-profondeurs",
+                "poumons-marins",
+                "brumes-tournoyantes"
+              ],
+              "min": 10
+            }
+          },
+          {
+            "kind": "sorts",
+            "domaine": {
+              "id": "haute-magie"
+            },
+            "hors": [
+              "lien-avec-les-poissons",
+              "sens-des-tempetes",
+              "fureur-de-l-ocean",
+              "esprits-des-vagues",
+              "armure-de-mathlann",
+              "appel-des-mers",
+              "brume-de-mathlann",
+              "maitresse-des-profondeurs",
+              "poumons-marins",
+              "brumes-tournoyantes"
+            ],
+            "min": 1
+          }
+        ]
+      },
+      "statut": {
+        "tier": "argent",
+        "standing": 2
+      }
+    },
+    "passive": [
+      {
+        "op": "testMod",
+        "amount": 1,
+        "unite": "dr",
+        "characteristic": "sociabilite",
+        "groupes": [
+          "elfe"
+        ]
+      }
+    ],
+    "maison": "HEPG 44 l.225-228 : le livre laisse au MJ de juger la conduite du prêtre ; lecture maison révisable : elle est réputée fidèle, et ses Tests de Sociabilité envers un Elfe y gagnent +1 DR.",
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "46",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "high-elf",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "50bdd5f029bd7baf"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 104,
+      "note": "HEPG 46 l.3 ; HEPG 44 l.211, l.228"
+    }
+  },
+  {
+    "id": "maitre-du-savoir-de-hoeth",
+    "type": "careers",
+    "label": "Maître du savoir de Hoeth",
+    "labelF": "Maîtresse du savoir de Hoeth",
+    "class": {
+      "id": "lettres"
+    },
+    "races": [
+      "haut-elfe"
+    ],
+    "coeur": "4e",
+    "prolonge": {
+      "id": "mage"
+    },
+    "statutSous": {
+      "when": {
+        "kind": "all",
+        "of": [
+          {
+            "kind": "not",
+            "of": {
+              "kind": "sorts",
+              "sorts": [
+                "stylet-divin",
+                "illumination-de-hoeth",
+                "perspicacite-arcanique",
+                "lien-spirituel-superieur",
+                "creuset-de-lumiere",
+                "maitrise-mnemonique",
+                "envoi-psychique",
+                "protections-sacrees",
+                "facon-d-ame",
+                "mots-primordiaux"
+              ],
+              "min": 10
+            }
+          },
+          {
+            "kind": "sorts",
+            "domaine": {
+              "id": "haute-magie"
+            },
+            "hors": [
+              "stylet-divin",
+              "illumination-de-hoeth",
+              "perspicacite-arcanique",
+              "lien-spirituel-superieur",
+              "creuset-de-lumiere",
+              "maitrise-mnemonique",
+              "envoi-psychique",
+              "protections-sacrees",
+              "facon-d-ame",
+              "mots-primordiaux"
+            ],
+            "min": 1
+          }
+        ]
+      },
+      "statut": {
+        "tier": "argent",
+        "standing": 2
+      }
+    },
+    "passive": [
+      {
+        "op": "testMod",
+        "amount": 1,
+        "unite": "dr",
+        "characteristic": "sociabilite",
+        "groupes": [
+          "elfe"
+        ]
+      }
+    ],
+    "maison": "HEPG 44 l.225-228 : le livre laisse au MJ de juger la conduite du prêtre ; lecture maison révisable : elle est réputée fidèle, et ses Tests de Sociabilité envers un Elfe y gagnent +1 DR.",
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "47",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "high-elf",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "9c216e374affe2ec"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 108,
+      "note": "HEPG 47 l.3 ; HEPG 44 l.211, l.228"
     }
   },
   {

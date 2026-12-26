@@ -5,6 +5,7 @@ on:
     branches: ['chantier/**', 'feat/**']
   merge_group:
     types: [checks_requested]
+  workflow_dispatch:
 
 # `main` n'avance que par la FILE DE FUSION (#2178, scripts/ops/ruleset-main.mjs) : ses checks requis
 # se jouent sur le commit de file (`merge_group`), qui est le sha poussé sur `main` — aucun run sur
@@ -34,20 +35,19 @@ on:
 # l'entrée en file tant qu'elle n'est pas verte. Un job matrice (`suite`) sauté ne déplie pas sa matrice : ses
 # checks requis, nommés par partie, manquent à la tête de la PR jusqu'à ce que `suite.yml` les y pose.
 #
+# L'ESSAI (`workflow_dispatch`, #5041) : `gh api -X POST repos/MyEdO/game/actions/workflows/ci.yml/dispatches -f ref=<branche>` joue sur la tête d'une branche tous les
+# jobs de file sauf `suite`, que `suite.yml` joue sur la PR, et `branche`, dont un check sauté masquerait le rouge du push.
+# Un lot s'y prouve pendant que sa suite tourne, au lieu de se faire éjecter de la file. Sa course a son propre groupe :
+# elle n'annule pas celle du push.
+#
 # LE MÊME ARBRE NE SE REJOUE PAS (#5041) : quand le commit de file a l'arbre de la tête de la PR (`arbreDeLaTete`,
 # scripts/gates/classerPush.mjs), les gates que cette tête a déjà jouées pour entrer en file (`gatesDeLaTete`)
 # y sont SAUTÉES par le prologue, comme celles d'un push qu'elles ne lisent pas.
 # Un rouge hors de ce sous-ensemble se découvre en file, qui éjecte la PR (`causeDEjection`,
 # scripts/ops/etapesDuTrain.mjs).
 concurrency:
-  group: ci-${{ toJSON(github.event.merge_group.head_commit.message || github.ref) }}
+  group: ci-${{ github.event_name == 'workflow_dispatch' && 'essai-' || '' }}${{ toJSON(github.event.merge_group.head_commit.message || github.ref) }}
   cancel-in-progress: true
-
-# Un `git fetch` qui reçoit moins de 1 000 octets par seconde pendant deux minutes se coupe, et `actions/checkout` le
-# relance (trois essais) : figé, il gardait la machine jusqu'au plafond du job sans jouer un test (#5041).
-env:
-  GIT_HTTP_LOW_SPEED_LIMIT: 1000
-  GIT_HTTP_LOW_SPEED_TIME: 120
 
 # UN JOB VÉRIFIANT = UN GROUPE de gates qui tourne en PARALLÈLE des autres (#2178) ; le rejeu local
 # `npm run gates` en DÉRIVE ses lanes (`lanesDeCi`, scripts/gates/toutes.mjs) : un job par lane, sauf
@@ -87,6 +87,10 @@ env:
 # rouge SKIPPE les suivants et un run ne rend qu'un verdict (runs 33717131460 et 33719038837). Le job
 # reste rouge dès qu'un step l'est — jamais de `continue-on-error`, qui rendrait le step VERT. Seul
 # l'échec du prologue coupe la suite (`steps.prologue.outcome`) : rien ne s'y jouerait.
+#
+# LE CHECKOUT SE COUPE À 5 MINUTES ET SE REJOUE UNE FOIS (`steps.depot`, #5041) : son `git fetch`, qui prend une minute,
+# reste parfois muet jusqu'au plafond du job, sans que `GIT_HTTP_LOW_SPEED_LIMIT` le coupe (job 160270316553). Il porte
+# le seul `continue-on-error` du fichier : le second checkout rend le verdict du job.
 jobs:
   # La course de BRANCHE (`JOB_DE_BRANCHE`, scripts/gates/gatesDeCi.mjs ; en tête de ce fichier), hors du
   # rejeu local (`JOBS_HORS_REJEU_LOCAL`). `test:perimetre` lit les durées par fichier de la dernière course
@@ -94,7 +98,7 @@ jobs:
   # `actions: read`. Sa base est la base commune avec `origin/main`, que `fetch-depth: 0` porte.
   branche:
     runs-on: ubuntu-latest
-    if: ${{ github.event_name == 'push' }}
+    if: ${{ github.event_name != 'merge_group' }}
     timeout-minutes: 30
     permissions:
       actions: read
@@ -103,7 +107,15 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
     steps:
-      - uses: actions/checkout@v7
+      - id: depot
+        uses: actions/checkout@v7
+        timeout-minutes: 5
+        continue-on-error: true
+        with:
+          fetch-depth: 0
+      - if: ${{ steps.depot.outcome != 'success' }}
+        uses: actions/checkout@v7
+        timeout-minutes: 5
         with:
           fetch-depth: 0
       - id: prologue
@@ -139,10 +151,18 @@ jobs:
   # Les LECTEURS de docs/ et docs/raw/.
   docs:
     runs-on: ubuntu-latest
-    if: ${{ github.event_name == 'merge_group' }}
+    if: ${{ github.event_name != 'push' }}
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v7
+      - id: depot
+        uses: actions/checkout@v7
+        timeout-minutes: 5
+        continue-on-error: true
+        with:
+          fetch-depth: 0
+      - if: ${{ steps.depot.outcome != 'success' }}
+        uses: actions/checkout@v7
+        timeout-minutes: 5
         with:
           fetch-depth: 0
       - id: prologue
@@ -180,10 +200,18 @@ jobs:
   # `docs` (`LANE_LOCALE_DE_JOB`).
   docs-tests:
     runs-on: ubuntu-latest
-    if: ${{ github.event_name == 'merge_group' }}
+    if: ${{ github.event_name != 'push' }}
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v7
+      - id: depot
+        uses: actions/checkout@v7
+        timeout-minutes: 5
+        continue-on-error: true
+        with:
+          fetch-depth: 0
+      - if: ${{ steps.depot.outcome != 'success' }}
+        uses: actions/checkout@v7
+        timeout-minutes: 5
         with:
           fetch-depth: 0
       - id: prologue
@@ -206,13 +234,21 @@ jobs:
   # `noyau:chargement` se joue ici pour répartir la durée de la course de file entre les jobs (#3412, #5037).
   types:
     runs-on: ubuntu-latest
-    if: ${{ github.event_name == 'merge_group' }}
+    if: ${{ github.event_name != 'push' }}
     timeout-minutes: 30
     permissions:
       contents: read
       issues: read
     steps:
-      - uses: actions/checkout@v7
+      - id: depot
+        uses: actions/checkout@v7
+        timeout-minutes: 5
+        continue-on-error: true
+        with:
+          fetch-depth: 0
+      - if: ${{ steps.depot.outcome != 'success' }}
+        uses: actions/checkout@v7
+        timeout-minutes: 5
         with:
           fetch-depth: 0
       - id: prologue
@@ -252,10 +288,18 @@ jobs:
   # `godot:coop` (#3009) : le relay local (`server/` installé pour lui seul) et la coop jouée par deux processus Godot.
   godot:
     runs-on: ubuntu-latest
-    if: ${{ github.event_name == 'merge_group' }}
+    if: ${{ github.event_name != 'push' }}
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v7
+      - id: depot
+        uses: actions/checkout@v7
+        timeout-minutes: 5
+        continue-on-error: true
+        with:
+          fetch-depth: 0
+      - if: ${{ steps.depot.outcome != 'success' }}
+        uses: actions/checkout@v7
+        timeout-minutes: 5
         with:
           fetch-depth: 0
       - id: prologue
@@ -281,13 +325,21 @@ jobs:
   # écran virtuel et le rendu logiciel de Mesa ; Forward+ se joue au canari (`godot-rendus-forward`, #5037).
   godot-rendus:
     runs-on: ubuntu-latest
-    if: ${{ github.event_name == 'merge_group' }}
+    if: ${{ github.event_name != 'push' }}
     timeout-minutes: 30
     env:
       # Deux fils de rastérisation Mesa par recette, deux recettes de front sur quatre vCPU.
       LP_NUM_THREADS: '2'
     steps:
-      - uses: actions/checkout@v7
+      - id: depot
+        uses: actions/checkout@v7
+        timeout-minutes: 5
+        continue-on-error: true
+        with:
+          fetch-depth: 0
+      - if: ${{ steps.depot.outcome != 'success' }}
+        uses: actions/checkout@v7
+        timeout-minutes: 5
         with:
           fetch-depth: 0
       - id: prologue
@@ -309,10 +361,18 @@ jobs:
   # (`projets/jeu-de-role/godot.ts`), puis les jeux de son lot (`projets/jeu-de-role/recettes/lot.mjs`), en natif.
   jeu-de-role-recette:
     runs-on: ubuntu-latest
-    if: ${{ github.event_name == 'merge_group' }}
+    if: ${{ github.event_name != 'push' }}
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v7
+      - id: depot
+        uses: actions/checkout@v7
+        timeout-minutes: 5
+        continue-on-error: true
+        with:
+          fetch-depth: 0
+      - if: ${{ steps.depot.outcome != 'success' }}
+        uses: actions/checkout@v7
+        timeout-minutes: 5
         with:
           fetch-depth: 0
       - id: prologue
@@ -333,10 +393,18 @@ jobs:
   # (`lot-de-recettes.mjs --natif`), sans export ni navigateur ; `canari.yml` joue le lot natif entier.
   godot-recette:
     runs-on: ubuntu-latest
-    if: ${{ github.event_name == 'merge_group' }}
+    if: ${{ github.event_name != 'push' }}
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v7
+      - id: depot
+        uses: actions/checkout@v7
+        timeout-minutes: 5
+        continue-on-error: true
+        with:
+          fetch-depth: 0
+      - if: ${{ steps.depot.outcome != 'success' }}
+        uses: actions/checkout@v7
+        timeout-minutes: 5
         with:
           fetch-depth: 0
       - id: prologue
@@ -355,7 +423,8 @@ jobs:
   # servie par interception, sans serveur, sans Godot. `chroniques:construire` (#5584) :
   # la page d'observation du projet chroniques sous `dist/chroniques/`, par la même construction commune ;
   # `malepierre:construire` (#5205) puis `malepierre:recette` : la page du projet malepierre sous `dist/malepierre/`, de
-  # même, et ses parties jouées à la souris (`scripts/recette/malepierre.mjs`) ;
+  # même, sa campagne et sa partie en ligne jouées à la souris (`scripts/recette/malepierre.mjs`), qui construit la page de ses
+  # états et ouvre le relay local (`server/` installé pour lui), avant les constructions qui écrivent les textures épinglées ;
   # `atelier-pnj:construire` (#5705) : la page de l'Atelier des PNJ sous `dist/atelier-pnj/`, de même ;
   # `atelier-des-villes:construire` (#7142) : la page de l'Atelier des villes sous `dist/atelier-des-villes/`, de même,
   # avec ses villes, leurs textures et les GLB épinglés qu'elles posent : `caches-3d` puis `recuperer-modeles.mjs` les
@@ -363,10 +432,18 @@ jobs:
   # `dist/ubersreik/`, de même, après elle, qui joue chaque fois qu'elle joue (son `lit` contient le sien, ECRIT_LU).
   roguelite-recette:
     runs-on: ubuntu-latest
-    if: ${{ github.event_name == 'merge_group' }}
+    if: ${{ github.event_name != 'push' }}
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v7
+      - id: depot
+        uses: actions/checkout@v7
+        timeout-minutes: 5
+        continue-on-error: true
+        with:
+          fetch-depth: 0
+      - if: ${{ steps.depot.outcome != 'success' }}
+        uses: actions/checkout@v7
+        timeout-minutes: 5
         with:
           fetch-depth: 0
       - id: prologue
@@ -380,6 +457,16 @@ jobs:
       - name: Malepierre — construction
         if: ${{ !contains(steps.prologue.outputs.sautees, ' malepierre:construire ') && !cancelled() && steps.prologue.outcome == 'success' }}
         run: npm run malepierre:construire
+      - if: ${{ (!contains(steps.prologue.outputs.sautees, ' roguelite:recette ') || !contains(steps.prologue.outputs.sautees, ' malepierre:recette ')) && !cancelled() && steps.prologue.outcome == 'success' }}
+        run: npx playwright install chromium
+      - name: Roguelite — recettes
+        if: ${{ !contains(steps.prologue.outputs.sautees, ' roguelite:recette ') && !cancelled() && steps.prologue.outcome == 'success' }}
+        run: npm run roguelite:recette
+      - if: ${{ !contains(steps.prologue.outputs.sautees, ' malepierre:recette ') && !cancelled() && steps.prologue.outcome == 'success' }}
+        run: npm --prefix server ci
+      - name: Malepierre — recette
+        if: ${{ !contains(steps.prologue.outputs.sautees, ' malepierre:recette ') && !cancelled() && steps.prologue.outcome == 'success' }}
+        run: npm run malepierre:recette
       - name: Atelier des PNJ — construction
         if: ${{ !contains(steps.prologue.outputs.sautees, ' atelier-pnj:construire ') && !cancelled() && steps.prologue.outcome == 'success' }}
         run: npm run atelier-pnj:construire
@@ -393,20 +480,15 @@ jobs:
       - name: Ubersreik — construction
         if: ${{ !contains(steps.prologue.outputs.sautees, ' ubersreik:construire ') && !cancelled() && steps.prologue.outcome == 'success' }}
         run: npm run ubersreik:construire
-      - if: ${{ (!contains(steps.prologue.outputs.sautees, ' roguelite:recette ') || !contains(steps.prologue.outputs.sautees, ' malepierre:recette ')) && !cancelled() && steps.prologue.outcome == 'success' }}
-        run: npx playwright install chromium
-      - name: Roguelite — recettes
-        if: ${{ !contains(steps.prologue.outputs.sautees, ' roguelite:recette ') && !cancelled() && steps.prologue.outcome == 'success' }}
-        run: npm run roguelite:recette
-      - name: Malepierre — recette
-        if: ${{ !contains(steps.prologue.outputs.sautees, ' malepierre:recette ') && !cancelled() && steps.prologue.outcome == 'success' }}
-        run: npm run malepierre:recette
-      # Les captures d'une recette rouge, dont les images comparées à la référence (`dist/roguelite-recette/images/`).
+      # Ce qu'une recette rouge laisse : ses captures, dont les images comparées à la référence (`dist/roguelite-recette/images/`),
+      # et le signalement de ses pages, que rejoue `npm run signalement:rejouer` (#7804).
       - if: ${{ failure() && steps.prologue.outcome == 'success' }}
         uses: actions/upload-artifact@v7
         with:
           name: roguelite-recette
-          path: dist/roguelite-recette
+          path: |
+            dist/roguelite-recette
+            dist/malepierre-recette
       - name: Arbre inchangé
         if: ${{ !cancelled() && steps.prologue.outcome == 'success' }}
         run: git status --porcelain && test -z "$(git status --porcelain)"
@@ -417,10 +499,18 @@ jobs:
   # (#7007), se joue au canari (`canari.yml`, #5041).
   lustrie-recette:
     runs-on: ubuntu-latest
-    if: ${{ github.event_name == 'merge_group' }}
+    if: ${{ github.event_name != 'push' }}
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v7
+      - id: depot
+        uses: actions/checkout@v7
+        timeout-minutes: 5
+        continue-on-error: true
+        with:
+          fetch-depth: 0
+      - if: ${{ steps.depot.outcome != 'success' }}
+        uses: actions/checkout@v7
+        timeout-minutes: 5
         with:
           fetch-depth: 0
       - id: prologue
@@ -433,7 +523,7 @@ jobs:
       - name: Lustrie — recettes
         if: ${{ !contains(steps.prologue.outputs.sautees, ' lustrie:recette ') && !cancelled() && steps.prologue.outcome == 'success' }}
         run: npm run lustrie:recette
-      # Les captures d'une recette rouge.
+      # Les captures d'une recette rouge et le signalement de ses pages (#7804).
       - if: ${{ failure() && steps.prologue.outcome == 'success' }}
         uses: actions/upload-artifact@v7
         with:
@@ -449,10 +539,18 @@ jobs:
   # l'histoire, elle n'est jamais sautée.
   types-hooks:
     runs-on: ubuntu-latest
-    if: ${{ github.event_name == 'merge_group' }}
+    if: ${{ github.event_name != 'push' }}
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v7
+      - id: depot
+        uses: actions/checkout@v7
+        timeout-minutes: 5
+        continue-on-error: true
+        with:
+          fetch-depth: 0
+      - if: ${{ steps.depot.outcome != 'success' }}
+        uses: actions/checkout@v7
+        timeout-minutes: 5
         with:
           fetch-depth: 0
       - id: prologue
@@ -476,10 +574,18 @@ jobs:
   # file entre les jobs (#3412).
   corpus:
     runs-on: ubuntu-latest
-    if: ${{ github.event_name == 'merge_group' }}
+    if: ${{ github.event_name != 'push' }}
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v7
+      - id: depot
+        uses: actions/checkout@v7
+        timeout-minutes: 5
+        continue-on-error: true
+        with:
+          fetch-depth: 0
+      - if: ${{ steps.depot.outcome != 'success' }}
+        uses: actions/checkout@v7
+        timeout-minutes: 5
         with:
           fetch-depth: 0
       - id: prologue
@@ -510,7 +616,15 @@ jobs:
     env:
       WFRP_TEST_PARTIE: ${{ matrix.partie }}/${{ strategy.job-total }}
     steps:
-      - uses: actions/checkout@v7
+      - id: depot
+        uses: actions/checkout@v7
+        timeout-minutes: 5
+        continue-on-error: true
+        with:
+          fetch-depth: 0
+      - if: ${{ steps.depot.outcome != 'success' }}
+        uses: actions/checkout@v7
+        timeout-minutes: 5
         with:
           fetch-depth: 0
       - id: prologue
@@ -543,10 +657,18 @@ jobs:
   # ne se cache pas.
   migrations:
     runs-on: ubuntu-latest
-    if: ${{ github.event_name == 'merge_group' }}
+    if: ${{ github.event_name != 'push' }}
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v7
+      - id: depot
+        uses: actions/checkout@v7
+        timeout-minutes: 5
+        continue-on-error: true
+        with:
+          fetch-depth: 0
+      - if: ${{ steps.depot.outcome != 'success' }}
+        uses: actions/checkout@v7
+        timeout-minutes: 5
         with:
           fetch-depth: 0
       - id: prologue

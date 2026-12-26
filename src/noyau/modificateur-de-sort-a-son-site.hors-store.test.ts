@@ -27,6 +27,7 @@ import { intentAllowedFor } from './netOwnership';
 import { chargerLaSave, exporterLaSauvegarde, lireSave, snapshotSave } from './persistance/save';
 import { rollCrewRole } from '../engine/crewMorale';
 import { fermeturesDuFlux } from './verbesOuverts';
+import { PASSE } from './laissezPasser.testkit';
 
 let banc: Banc;
 let e1: string;
@@ -146,7 +147,7 @@ describe('le modificateur du seul prochain jet (VDM 07 l.439)', () => {
     poser('h1', { op: 'incomingAttackMod', mode: 'melee', amount: 20, usage: 'prochain' });
     poser('h2', { op: 'incomingAttackMod', mode: 'melee', amount: 20, usage: 'prochain' });
     imposerLesD100(40);
-    maybeOpenDefense(banc.getState, banc.setState, lu(e1), lu('h1'), MELEE);
+    maybeOpenDefense(banc.getState, banc.setState, lu(e1), lu('h1'), MELEE, { passe: PASSE });
     expect([effets(e1), effets('h1'), effets('h2')]).toEqual([0, 0, 1]);
   });
 

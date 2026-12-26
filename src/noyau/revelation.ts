@@ -23,7 +23,7 @@ import { domainesPratiques } from '../engine/grimoire';
 import { ficheDObjetPorte, itemFromTrappingById, itemLabel, objetsVisables, objetTenu, revelerLObjet } from '../engine/items';
 import type { EntreeDuJournal, FaitRevele, IntentionRevelee, LieuRevele, MaleficeRevele, MortRevelee, ObjetRevele } from '../engine/journal';
 import { nomDe } from '../engine/nom';
-import type { GameOp, OpsCtx } from '../engine/ops';
+import type { GameOp, OpsCtx, RevelationAuLanceur } from '../engine/ops';
 import { opIsDamage, opIsHostileControl, spellIsOffensive } from '../engine/polariteDesOps';
 import { effectivelyHostile } from '../engine/relations';
 import { traitsPortes } from '../engine/talentsPossedes';
@@ -61,8 +61,7 @@ import { nomEnVue, pnjsEnVue } from './visionDuGroupe';
 import { caseDuRegard } from './visionState';
 import { lieuDuGroupe, nomDuLieu, tailleDuLieu } from './worldMap';
 
-type Revelation = Extract<GameOp, { op: 'reveler' }>;
-type ChampDUnePersonne = NonNullable<Revelation['champs']>[number];
+type ChampDUnePersonne = NonNullable<RevelationAuLanceur['champs']>[number];
 type EtatLu = Jeu & { readonly catalogue: Catalogue };
 
 /** Un être ou un objet que révèle l'op `reveler` : son id, son nom tel que le groupe le connaît, sa case, et ce que l'op en dit. */
@@ -106,7 +105,7 @@ const ATTRIBUTS_PHYSIQUES = ['force', 'endurance', 'initiative', 'agilite', 'dex
 
 /** Ce que `champ` dit de `c` : `nombre`, au plus tant de Traits ; `auRegard`, ce qui s'en voit seulement ; `sensMagique`, ce qu'en livrent les sens magiques,
  *  rien d'un être qui leur semble ordinaire ; `vents`, ces Domaines seuls. LDB 47 l.342 ; ISS 14 l.43 */
-function faitDeLaPersonne(s: EtatLu, lanceur: Combatant, c: Combatant, champ: ChampDUnePersonne, { nombre, auRegard, sensMagique, vents }: { nombre?: number; auRegard?: true } & Pick<Revelation, 'sensMagique' | 'vents'> = {}): FaitDUnePersonne {
+function faitDeLaPersonne(s: EtatLu, lanceur: Combatant, c: Combatant, champ: ChampDUnePersonne, { nombre, auRegard, sensMagique, vents }: { nombre?: number; auRegard?: true } & Pick<RevelationAuLanceur, 'sensMagique' | 'vents'> = {}): FaitDUnePersonne {
   const nom = nomDe(c), { catalogue: cat } = s;
   const muet = !!sensMagique && semble(c, 'ordinaire', cat);
   const duVent = (d: string | undefined): boolean => !muet && (!vents || vents.some((v) => v === d));
@@ -171,7 +170,7 @@ function dangersDeLObjet(s: EtatLu, it: ItemInstance): Extract<FaitRevele, { quo
 }
 
 /** Ce que `champs` disent de la mort de `c`. ADE II 02 l.829 ; VDM 09 l.465 */
-function mortDe(s: EtatLu, c: Combatant, champs: Revelation['champs'] = []): MortRevelee {
+function mortDe(s: EtatLu, c: Combatant, champs: RevelationAuLanceur['champs'] = []): MortRevelee {
   const deces = garanti(c.deces, c.id, 'décès');
   const auteurId = auteurDeLaCause(deces), entite = entiteDeLaCause(deces), auteur = auteurId ? acteursEnJeu(s).find((x) => x.id === auteurId) : undefined;
   return {
@@ -207,7 +206,7 @@ function vivantsAutour(s: EtatLu, porteur: Combatant, metres: number): (Combatan
 
 /** Les êtres à `metres` au plus de `porteur` que retient l'op `op` (`parmi`, `enVue`), avec ce que ses `champs` disent d'eux, ceux dont ils ne disent rien écartés ;
  *  `lanceur` : qui les cherche. */
-function presencesAutour(s: EtatLu, porteur: Combatant, lanceur: Combatant, metres: number, { parmi, enVue, champs }: Pick<Revelation, 'parmi' | 'enVue' | 'champs'>): PresenceRevelee[] {
+function presencesAutour(s: EtatLu, porteur: Combatant, lanceur: Combatant, metres: number, { parmi, enVue, champs }: Pick<RevelationAuLanceur, 'parmi' | 'enVue' | 'champs'>): PresenceRevelee[] {
   const lieu = faitsDuLieu(() => s);
   return vivantsAutour(s, porteur, metres).flatMap((c) => {
     if (parmi && !evalCondition(parmi, combatConditionCtx(c, { label: '', caster: lanceur, now: s.gameTime, catalogue: s.catalogue }, lieu), s.catalogue)) return [];
@@ -220,7 +219,7 @@ function presencesAutour(s: EtatLu, porteur: Combatant, lanceur: Combatant, metr
 }
 
 /** Les objets à `metres` au plus de `porteur` que retient `vise` : au sol, dans un décor qui en garde, puis parmi les possessions de ceux qui s'y tiennent et de `porteur`. VDM 04 l.290 */
-function objetsAutour(s: EtatLu, porteur: Combatant, metres: number, vise: NonNullable<Revelation['cibleObjet']>): (ObjetRevele & { id: string; pos: PresenceRevelee['pos'] })[] {
+function objetsAutour(s: EtatLu, porteur: Combatant, metres: number, vise: NonNullable<RevelationAuLanceur['cibleObjet']>): (ObjetRevele & { id: string; pos: PresenceRevelee['pos'] })[] {
   const { scene, objetsAuSol, catalogue: cat, flags } = s;
   const centre = caseDuRegard(s, porteur);
   if (!scene || !centre) return [];
@@ -242,7 +241,7 @@ function objetsAutour(s: EtatLu, porteur: Combatant, metres: number, vise: NonNu
 }
 
 /** Les lieux de `nature` à `metres` au plus du groupe, sur la carte du monde. LDB 48 l.702 ; VDM 06 l.506 ; DSLF 018 l.33 */
-function lieuxAutour(s: EtatLu, metres: number, nature: NonNullable<Revelation['nature']>): LieuRevele[] {
+function lieuxAutour(s: EtatLu, metres: number, nature: NonNullable<RevelationAuLanceur['nature']>): LieuRevele[] {
   const { worldMap, scene, catalogue: cat } = s, km = metres / 1000;
   const ici = lieuDuGroupe(s)?.id;
   const pres = (id: IdDeLieu | undefined) => (id === undefined ? {} : { pres: nomDuLieu(worldMap, id) });
@@ -289,7 +288,7 @@ export function presencesRevelees(s: EtatLu): PresenceRevelee[] {
 }
 
 /** Le cap, sur le plan de la scène, du Nord, de `cible` ou d'un objet perdu, vus de `lanceur`. LDB 47 l.241-247 ; RM 48 l.315 ; VDM 07 l.442 */
-function directionRevelee(s: EtatLu, lanceur: Combatant, cible: Combatant, { vers, objet }: Pick<Revelation, 'vers' | 'objet'>): FaitRevele {
+function directionRevelee(s: EtatLu, lanceur: Combatant, cible: Combatant, { vers, objet }: Pick<RevelationAuLanceur, 'vers' | 'objet'>): FaitRevele {
   if (vers === 'objetPerdu') {
     const perdu = objetsPerdus(s).find((o) => o.id === objet), ou = caseDuRegard(s, lanceur);
     return { quoi: 'direction', nom: perdu ? dataLabel(perdu.label) : t('journal.revelation.objetPerdu'), ...(perdu?.pos && ou && (ou.x !== perdu.pos.x || ou.y !== perdu.pos.y) ? { cap: facingToward(ou, perdu.pos, s.scene ? echelleDe(s.scene) : undefined) } : {}) };

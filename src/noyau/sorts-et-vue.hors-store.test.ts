@@ -27,6 +27,7 @@ import { eclairageDeLaCase } from './monde/vision';
 import type { BattleZone } from './monde/zones';
 import { chargerLaSave, exporterLaSauvegarde, lireSave, snapshotSave } from './persistance/save';
 import { computeStateVisible, perceivedTiles, sceneLightField, sceneLightSources, yeuxDe } from './visionState';
+import { PASSE } from './laissezPasser.testkit';
 
 const SORT = 'sort-de-la-vue-de-fixture';
 const FORCE: GameOp = { op: 'charMod', characteristic: 'force', mod: 30 };
@@ -56,9 +57,9 @@ function enCombat(etat: Partial<EtatDeJeu>, combattants: Combatant[], catalogue 
   banc.setState({ mode: 'battle', scene: dehors(), gameTime: 12 * 60, lightLevel: 1, party: [], journal: [], battle: bataille(...combattants), ...etat });
   return banc;
 }
-const lancer = (banc: Banc, extras?: Parameters<typeof applyCast>[8]): void => {
+const lancer = (banc: Banc, extras?: Parameters<typeof applyCast>[9]): void => {
   const spell = entreeDe('spells', SORT, banc.getState().catalogue)! as SpellData;
-  applyCast(banc.getState, banc.setState, lu(banc, 'mage'), [lu(banc, 'cible')], spell, { cast: true, roll: 30, target: 70, sl: drFixe(0), base: 40, isCritical: false, isFumble: false } as never, false, undefined, extras);
+  applyCast(banc.getState, banc.setState, PASSE, lu(banc, 'mage'), [lu(banc, 'cible')], spell, { cast: true, roll: 30, target: 70, sl: drFixe(0), base: 40, isCritical: false, isFumble: false } as never, false, undefined, extras);
 };
 const poser = (banc: Banc, id: string, op: GameOp, casterId?: string): void => {
   const s = banc.getState();

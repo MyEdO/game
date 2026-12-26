@@ -124,13 +124,13 @@ describe('racine-de-mandragore (LDB 71 l.35) — gate d’action par Round (test
 
   it('applier testDAgir : échec du Test → étape de CHOIX ; « garder le Mouvement » consomme l’Action de la battle', () => {
     const h = hero('h1');
-    h.activeEffects = [{ label: 'Racine de mandragore', bonus: 0, duration: { scale: 'clock', until: 99999 }, testDAgir: { tests: [{ characteristic: 'force-mentale', difficulty: 'intermediaire' }], echec: 'choix' } }];
+    h.activeEffects = [{ label: 'Racine de mandragore', bonus: 0, duration: { scale: 'clock', until: 99999 }, testDAgir: { tests: [{ characteristic: 'force-mentale', difficulty: 'intermediaire' }] } }];
     banc.setState({ party: [h], battle: battleWith(h), mode: 'battle' });
     const get = banc.getState;
     const set = banc.setState;
 
     // Échec du Test → l'applier insère l'étape de choix Action/Mouvement.
-    const out = applierDe('testDAgir')!(get, set, { id: 's1', kind: 'testDAgir', meta: { echec: 'choix' }, actorId: 'h1', result: { roll: 99, target: 30, sl: -6, success: false } } as never, h, { steps: [], index: 0 });
+    const out = applierDe('testDAgir')!(get, set, { id: 's1', kind: 'testDAgir', actorId: 'h1', result: { roll: 99, target: 30, sl: -6, success: false } } as never, h, { steps: [], index: 0 });
     expect(out?.insert?.[0]?.kind).toBe('choixDAgir');
     expect(out?.insert?.[0]?.options?.map((o: { key: string }) => o.key)).toEqual(['action', 'mouvement']);
 
@@ -143,7 +143,7 @@ describe('racine-de-mandragore (LDB 71 l.35) — gate d’action par Round (test
   it('applier testDAgir : réussite → rien à restreindre', () => {
     const h = hero('h1');
     banc.setState({ party: [h], battle: battleWith(h), mode: 'battle' });
-    const out = applierDe('testDAgir')!(banc.getState, banc.setState, { id: 's1', kind: 'testDAgir', meta: { echec: 'choix' }, actorId: 'h1', result: { roll: 2, target: 30, sl: 2, success: true } } as never, h, { steps: [], index: 0 });
+    const out = applierDe('testDAgir')!(banc.getState, banc.setState, { id: 's1', kind: 'testDAgir', actorId: 'h1', result: { roll: 2, target: 30, sl: 2, success: true } } as never, h, { steps: [], index: 0 });
     expect(out?.insert).toBeUndefined();
     expect(banc.getState().battle!.acted).toBe(false);
   });

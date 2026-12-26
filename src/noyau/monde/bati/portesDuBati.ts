@@ -4,7 +4,7 @@ import { carreDeLaDistanceAuSegment, dansLeContour, seCoupent } from '../../../g
 import { sceneMetresPerTile } from '../../../geometry/grid';
 import type { Emprise, Scene, Verrou } from '../scene';
 import { RAYON_DE_L_OEIL_M } from '../relief';
-import { contourAuRez, partsDesCases, type DecorsDuBati } from '../volume/partsDesCases';
+import { contourAuNiveau, partsDesCases, type DecorsDuBati } from '../volume/partsDesCases';
 import { emprisesDuBati, normaleDehors, planAuNiveau, type Emprise3 } from './angles';
 import { atelierDeBati, flush, type LotDeBati, type PieceDeBati, type PointDeBati } from './atelier';
 import { battantDePorte, distanceAuDebattement, NB_PANS_CINTRE, vantauxDePorte } from './charniere';
@@ -25,7 +25,9 @@ export interface PorteDuBati {
   versDehors?: true;
   ouverteAuDepart?: true;
   verrous?: readonly Verrou[];
+  /** De combien se lève le pied d'une herse, et ce que sa hauteur perd quand ses panneaux se replient l'un derrière l'autre. */
   leveeM?: number;
+  repliM?: number;
   /** La cote du seuil et l'épaisseur du mur d'une porte du dedans (`portesDuDedans`). */
   baseM?: number;
   epaisseurM?: number;
@@ -227,12 +229,26 @@ function choisirLesGonds(portes: PorteDuBati[]) {
   }
 }
 
+/** Les emprises dont l'entrée est tracée : une porte à leur façade, à celle d'une emprise du même bâtiment ou d'une tour
+ *  que rejoint leur chemin de ronde, ou un ascenseur. */
+export function emprisesAuxEntreesTracees({ emprises = [], batiments = [] }: Scene) {
+  const tracees = new Set(emprises.filter((e) => e.ajouts?.some((a) => a.cote !== undefined && (a.type === 'porteDeFacade' || a.type === 'portail'))).map((e) => e.id));
+  for (const b of batiments)
+    if (b.emprises.some((id) => tracees.has(id)) || b.passages?.some((p) => p.type === 'baie' && p.ascenseur)) for (const id of b.emprises) tracees.add(id);
+  const rondes = emprises.flatMap(({ id, batisseur: b }) => b?.type === 'maisonMarchande' ? (b.courtines ?? []).filter((c) => !c.sansRonde).map((c) => [id, c.vers]) : []);
+  for (let n = -1; n < tracees.size;) {
+    n = tracees.size;
+    for (const liees of rondes) if (liees.some((id) => tracees.has(id))) for (const id of liees) tracees.add(id);
+  }
+  return tracees;
+}
+
 /** Les huisseries relevées, complétées d'un accès sur rue ou, pour une maison enclavée, d'une communication mitoyenne. */
 export function portesDuBati(scene: Scene, pieces: readonly PieceDeBati[], decors: DecorsDuBati['auSol']): PorteDuBati[] {
   const emprises = emprisesDuBati({ ...scene, emprises: scene.emprises?.filter((e) => e.batisseur?.type === 'maisonMarchande') });
   if (!emprises.size) return [];
   const origine = scene.origineDuReleve ?? { x: 0, z: 0 }, mpc = sceneMetresPerTile(scene);
-  const rez = scene.emprises!.map((e) => ({ id: e.id, contour: contourAuRez(e, mpc) }));
+  const rez = scene.emprises!.map((e) => ({ id: e.id, contour: contourAuNiveau(e, 0, mpc) }));
   const rue = rueDuPlateau(scene, decors.map((contour) => ({ contour })), rez);
   const surRue = ({ x, z, nx, nz }: Omit<PorteDuBati, 'id'>) => [0.58, 1].every((d) => rue(x + nx * d, z + nz * d));
   const pans = new Map([...emprises.values()].map((e) => [e.id, pansDe(planAuNiveau(e, 0))]));
@@ -241,8 +257,7 @@ export function portesDuBati(scene: Scene, pieces: readonly PieceDeBati[], decor
   const releves = new Set<PieceDeBati['seuil']>();
   const vantaux = new Map<PieceDeBati['seuil'], PieceDeBati[]>();
   const ornements: PieceDeBati[] = [];
-  const entreesTracees = new Set(scene.emprises!.filter((e) => e.ajouts?.some((a) =>
-    a.cote !== undefined && (a.type === 'porteDeFacade' || a.type === 'portail'))).map((e) => e.id));
+  const entreesTracees = emprisesAuxEntreesTracees(scene);
   for (const piece of pieces) {
     if (piece.cote === null) continue;
     if (piece.ornement) ornements.push(piece);
@@ -256,7 +271,7 @@ export function portesDuBati(scene: Scene, pieces: readonly PieceDeBati[], decor
     }
     const seuil = seuilDe(piece);
     if (!seuil) continue;
-    if ((!piece.seuil || seuil.maconnerie) && entreesTracees.has(piece.emprise)) continue;
+    if (!piece.seuil && entreesTracees.has(piece.emprise)) continue;
     const pan = pans.get(piece.emprise)?.[piece.cote];
     if (!pan || voisins(pan).length) continue;
     const { milieu: m, longueur, portes } = pan;
@@ -280,7 +295,7 @@ export function portesDuBati(scene: Scene, pieces: readonly PieceDeBati[], decor
   for (const e of scene.emprises!) {
     const cotes = pans.get(e.id);
     if (!cotes) continue;
-    if (!cotes.some(({ portes }) => portes.some((p) => surRue(p) && degage(cotes, p)))) {
+    if (!entreesTracees.has(e.id) && !cotes.some(({ portes }) => portes.some((p) => surRue(p) && degage(cotes, p)))) {
       const ajout = cotes.filter((pan) => pan.longueur >= 1.5 && !e.cotesAveugles?.includes(pan.milieu.cote)
         && !voisins(pan).length && surRue(pan.milieu) && degage(cotes, pan.milieu)
         && pan.portes.every((p) => Math.hypot(p.x - pan.milieu.x, p.z - pan.milieu.z) > (p.largeur + pan.milieu.largeur) / 2 + 0.2))

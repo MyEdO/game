@@ -218,7 +218,7 @@ describe('décor volumique — chaque recette du catalogue et son corps monde', 
       'barriere', 'cloture', 'palissade', 'balustrade-loge', 'bastingage', 'escalier-bois', 'escalier-loge',
       'gargouille', 'menhir', 'rocher', 'stalagmite', 'autel', 'arche-ruine', 'fontaine', 'puits',
       'sarcophage', 'tombe', 'gibet', 'pilori', 'cage', 'cercle-runique', 'gravats',
-      'arbre', 'grand-chene', 'saule', 'haie-de-buis', 'if-taille', 'massif-de-fleurs', 'hetre', 'orme', 'pin', 'arbre-mort', 'souche', 'buisson', 'champignon', 'roseaux', 'nenuphars', 'tas-foin', 'terrier',
+      'arbre', 'grand-chene', 'grand-hetre', 'tilleul', 'bouleau', 'pommier', 'saule', 'haie-de-buis', 'if-taille', 'massif-de-fleurs', 'hetre', 'orme', 'pin', 'arbre-mort', 'souche', 'buisson', 'champignon', 'roseaux', 'nenuphars', 'tas-foin', 'terrier',
       'cocon', 'toile', 'oeuf-dragon', 'cadavre', 'ossements', 'crane-monstre', 'trophee-cranes', 'mare-sang',
       'detritus', 'banniere-chaos', 'etendard', 'rack-lances', 'tas-or', 'bourse', 'cle', 'lettre', 'panneau',
       'pieu', 'grille', 'roue-dentee', 'enclume', 'cuve-brasserie', 'stalle-ecurie', 'rouleau-de-cordage',
@@ -230,11 +230,17 @@ describe('décor volumique — chaque recette du catalogue et son corps monde', 
       // #6477 — les décors qui manquaient aux plateaux de combat de Chroniques.
       'bitte-d-amarrage', 'grue-de-quai', 'statue-d-ancetre-nain', 'colonne', 'portail-de-tombeau', 'calvaire',
       'borne-milliaire', 'cairn', 'epouvantail', 'haie-vive', 'tronc-couche', 'tas-de-bois', 'bruyere',
-      'oie', 'poule', 'meule-de-foin', 'tas-de-fumier', 'auge', 'linge-tendu', 'pilotis', 'filet',
+      'oie', 'poule', 'meule-de-foin', 'carre-de-ble', 'rang-de-choux', 'tas-de-fumier', 'auge', 'linge-tendu', 'pilotis', 'filet',
       // #7142 — l'étagère et le lampadaire d'Ubersreik.
       'etagere-de-taverne', 'lampadaire-a-deux-lanternes',
       // #7260 — la Boulangerie des Deux Sœurs.
       'four-a-pain', 'comptoir-de-boutique', 'etageres-de-pains', 'sacs-de-grain',
+      // MyEdO/game#5215 — ce que la malepierre fait aux ruines.
+      'eclats-de-malepierre', 'fissure-de-malepierre', 'bloc-de-malepierre', 'arbre-mutant', 'ronces-noires',
+      'excroissance-de-chair', 'champignons-luisants', 'mare-empoisonnee', 'charnier', 'barricade-de-fortune',
+      'statue-de-sorcier', 'racines-tentacules', 'gibet-a-cage', 'cranes-aux-bougies', 'trophee-de-piques',
+      'tete-de-colosse', 'cloche-tombee', 'corbeaux', 'etal-effondre', 'forge-froide', 'grille-de-jardin',
+      'tambours-de-colonne', 'pilier-gothique', 'jambes-de-colosse', 'pilier-gothique-brise', 'souche-de-mur', 'angle-de-mur',
       // #7260 — la Hache et le Marteau.
       'table-de-pierre', 'banc-de-pierre', 'chaise-de-pierre', 'comptoir-de-pierre', 'fut-en-perce',
       // #7260 — l'auberge de la Lune Rouge.
@@ -269,9 +275,13 @@ describe('décor volumique — chaque recette du catalogue et son corps monde', 
       'chevalet-de-menu', 'eventaire-de-livres', 'eventaire-d-herbes', 'eventaire-de-curiosites',
     ], () => ({ ns: [1, 1], eo: [1, 1] })),
     // #3198 — les grands décors gardent, par leur corps, les cases que leur billboard déclarait.
-    ...tableTotale(['abreuvoir', 'barque', 'lit', 'cheval-mort', 'cheval', 'boeuf', 'passerelle-d-embarquement', 'cargaison-bachee', 'arcade', 'trilithe', 'bouche-de-grotte', 'pirogue', 'sechoir-a-poisson', 'grande-tablee', 'grande-table-dressee', 'lit-double', 'tapis', 'appentis-a-chevaux', 'portail-de-cour', 'atre-a-chaudron', 'atre-a-broche', 'comptoir-de-soupe'], () => ({ ns: [2, 1], eo: [1, 2] })),
-    ...tableTotale(['idole-chaos', 'epave-carrosse', 'tente', 'table-ronde-2-bancs', 'statue-de-chien', 'tete-monolithique', 'racines-etrangleuses', 'cabane-sur-pilotis', 'masure-de-bois-flotte', 'chaines-au-roc'], () => ({ ns: [2, 2], eo: [2, 2] })),
+    ...tableTotale(['abreuvoir', 'barque', 'lit', 'cheval-mort', 'cheval', 'cheval-de-selle', 'boeuf', 'passerelle-d-embarquement', 'cargaison-bachee', 'arcade', 'trilithe', 'bouche-de-grotte', 'pirogue', 'sechoir-a-poisson', 'grande-tablee', 'grande-table-dressee', 'lit-double', 'tapis', 'appentis-a-chevaux', 'portail-de-cour', 'atre-a-chaudron', 'atre-a-broche', 'comptoir-de-soupe', 'engrenage-geant',
+      'pan-de-mur-gothique', 'pan-de-mur-gothique-brise', 'pan-de-mur-a-etages', 'pan-de-mur-ecroule', 'pan-de-bibliotheque',
+      'maitre-autel-de-sigmar', 'portail-gothique', 'estrade', 'charpente-tombee'], () => ({ ns: [2, 1], eo: [1, 2] })),
+    ...tableTotale(['idole-chaos', 'epave-carrosse', 'tente', 'table-ronde-2-bancs', 'statue-de-chien', 'tete-monolithique', 'racines-etrangleuses', 'cabane-sur-pilotis', 'masure-de-bois-flotte', 'chaines-au-roc', 'voute-tombee', 'beffroi'], () => ({ ns: [2, 2], eo: [2, 2] })),
+    ...tableTotale(['portique-a-fronton'], () => ({ ns: [3, 2], eo: [2, 3] })),
     ...tableTotale(['tribune', 'balustrade-bois', 'drakkar'], () => ({ ns: [3, 1], eo: [1, 3] })),
+    ...tableTotale(['cadran-d-horloge'], () => ({ ns: [3, 3], eo: [3, 3] })),
     // #7260 — le foyer rond de 2,40 m de la Hache et le Marteau.
     'foyer-central': { ns: [2, 2], eo: [2, 2] },
     // #7142 — le socle de la statue d'Ulric, à Ubersreik.
@@ -279,6 +289,11 @@ describe('décor volumique — chaque recette du catalogue et son corps monde', 
     // #7264 — la Marktplatz d'Ubersreik : étals de 3,90 × 2,30 m et de 3,62 m de côté, tentes de 5,40 × 4 m, souche de 4,10 m, socle de 5,40 × 4,40 m.
     ...tableTotale(['etal-de-primeurs', 'etal-de-drapier', 'etal-de-charcutier', 'etal-de-potier', 'etal-pavillon'], () => ({ ns: [2, 2], eo: [2, 2] })),
     'grande-tente-de-marche': { ns: [3, 2], eo: [2, 3] },
+    // #7264 — les quais du Teufel, à Ubersreik : pieux de 1,70 m, garde-corps de 4,20 m, épave de 6,60 × 2,50 m, tour de 8,60 m.
+    'pieux-d-amarrage': { ns: [1, 1], eo: [1, 1] },
+    'garde-corps-a-chaines': { ns: [3, 1], eo: [1, 3] },
+    'epave-engloutie': { ns: [4, 2], eo: [2, 4] },
+    'tour-en-ruine': { ns: [5, 5], eo: [5, 5] },
     // #7264 — le chapiteau du marché aux bestiaux et ses haubans.
     'chapiteau-de-marche': { ns: [11, 11], eo: [11, 11] },
     'souche-geante': { ns: [3, 3], eo: [3, 3] },
@@ -289,8 +304,49 @@ describe('décor volumique — chaque recette du catalogue et son corps monde', 
     'banniere-au-laurier': { ns: [1, 1], eo: [1, 1] },
     // #7264 — le coin du Soleil, à Ubersreik : la charrette chargée de la charrette à bras, la table nappée.
     'charrette-chargee': { ns: [2, 1], eo: [1, 2] },
+    'charrette-de-choux': { ns: [2, 1], eo: [1, 2] },
+    // #7264 — les deux arbres dont les branches descendent au sol.
+    'epicea': { ns: [4, 4], eo: [4, 4] },
+    'aubepine': { ns: [2, 2], eo: [2, 2] },
     'etal-nappe': { ns: [1, 1], eo: [1, 1] },
     'maison-longue-sur-pilotis': { ns: [3, 2], eo: [2, 3] },
+    // #7264, #7374 — le mobilier des forteresses d'Ubersreik.
+    ...tableTotale([
+      'buffet-a-la-carafe', 'vitre-percee', 'caque-de-brochets', 'pile-de-boulets', 'barils-de-poudre', 'ratelier-de-hallebardes', 'harnais-de-la-reiksgard',
+      'table-aux-soldats-de-plomb', 'table-a-dessin', 'banniere-d-altdorf', 'trophee-de-cerf', 'lit-de-dispensaire', 'table-de-chirurgien', 'pupitre-de-copiste',
+      'globe-celeste', 'lunette-astronomique', 'rayonnage-a-linge', 'lit-de-camp', 'vases-du-cathay', 'gravure-1', 'gravure-2', 'gravure-3', 'gravure-4',
+      'gravure-5', 'gravure-6', 'gravure-7', 'benitier-de-pierre', 'graffitis-orques',
+    ], () => ({ ns: [1, 1], eo: [1, 1] })),
+    ...tableTotale([
+      'table-du-caporal', 'tapis-au-verre-brise', 'treuil-a-contrepoids', 'piece-en-revision', 'ratelier-d-arbaletes', 'corne-a-soufflet', 'bannieres-arrachees',
+      'trone-ducal', 'table-de-siege', 'carte-au-mur', 'malles-et-draps', 'coffre-des-taxes', 'grande-bibliotheque', 'puits-d-oubliette', 'chevalet-de-question',
+      'baignoire-au-drap', 'paravent-du-cathay', 'lit-lune-du-cathay', 'table-basse-laquee', 'tableau-de-la-main-pourpre', 'statue-de-saint-arnold',
+      'travee-de-lecture', 'chaire-a-precher', 'banc-a-la-comete', 'autel-de-saint-arnold', 'cachette-de-wendelin',
+    ], () => ({ ns: [2, 1], eo: [1, 2] })),
+    'cheminee-monumentale': { ns: [3, 1], eo: [1, 3] },
+    'clavecin': { ns: [1, 2], eo: [2, 1] },
+    ...tableTotale([
+      'lit-a-baldaquin', 'estrade-des-musiciens',
+    ], () => ({ ns: [2, 2], eo: [2, 2] })),
+    // L'hôpital Saint-Bastien et la Guilde des Marchands (Livre d'Ubersreik ch. 04 l.332-354). MyEdO/game#7264
+    'cuvier-d-enfants': { ns: [2, 1], eo: [1, 2] },
+    'pateres-aux-petits-manteaux': { ns: [2, 1], eo: [1, 2] },
+    'coffre-a-jouets': { ns: [2, 1], eo: [1, 2] },
+    'fauteuils-du-cercle': { ns: [2, 1], eo: [1, 2] },
+    'ecus-des-quatre-maisons': { ns: [2, 1], eo: [1, 2] },
+    'table-du-conseil': { ns: [3, 2], eo: [2, 3] },
+    ...tableTotale([
+      'tableau-noir', 'pupitre-d-ecolier', 'vitrine-d-histoire-naturelle', 'tableau-des-bienfaiteurs',
+      'bureau-aux-registres', 'octagramme-a-la-craie', 'maquette-de-la-facade', 'cote-des-cours',
+      'balance-aux-echantillons', 'lits-d-enfants', 'etagere-aux-fromages',
+    ], () => ({ ns: [1, 1], eo: [1, 1] })),
+    // Le Vieux Grenier à Grains et ses meuniers (Livre d'Ubersreik ch. 04 l.342-358). MyEdO/game#7264
+    'sacs-de-farine': { ns: [2, 1], eo: [1, 2] },
+    ...tableTotale([
+      'bac-a-grain', 'crible-a-grain', 'tremie-d-ensachage', 'treuil-a-sacs', 'panneau-du-decret',
+      'lanterne-fermee', 'seaux-a-incendie', 'table-des-plaques', 'tableau-des-plaques',
+      'enseigne-des-meuniers', 'comptoir-a-farine', 'pateres-aux-blouses', 'restes-de-la-fete',
+    ], () => ({ ns: [1, 1], eo: [1, 1] })),
   };
 
   it('la liste des empreintes attendues couvre EXACTEMENT le catalogue des recettes', () => {

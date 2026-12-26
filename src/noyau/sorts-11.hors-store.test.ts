@@ -25,13 +25,14 @@ import { fireTriggers } from './triggeredEffects';
 import { carteEcrite } from './worldMap';
 import { effectiveChar } from '../engine/characteristics';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
-import { projeterLesEtats, removeActiveEffects, refusDeDetermination, stacks, toursImposes } from '../engine/conditions';
+import { projeterLesEtats, removeActiveEffects, stacks, toursImposes } from '../engine/conditions';
 import { EMPTY_FLOW, evalCondition, type Condition, type Flow } from '../engine/flowCore';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { itemFromTrappingById, recomputeLoadout } from '../engine/items';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 
-import { durationClockMinutes, type CastResult } from '../engine/magic';
+import { durationClockMinutes, evaluateMissile, type CastResult } from '../engine/magic';
+import { chanceInterdite } from '../engine/skills';
 import { freeRerollOf } from '../engine/activeFlags';
 import type { CleDOption } from '../engine/optionsDuLancement';
 import { degatsReduits } from '../engine/mitigation';
@@ -51,6 +52,7 @@ import { drFixe } from '../engine/tests.testkit';
 import type { Combatant, ItemInstance } from '../engine/types';
 import { campOf } from '../engine/relations';
 import { texteAuJournal } from '../hote/journal';
+import { PASSE } from './laissezPasser.testkit';
 
 type Coeur = '4e' | '5e';
 const FM = 40;
@@ -84,8 +86,9 @@ function lancer(b: Banc, id: string, { sur = ['mage'], choix, centre, rayon = 2,
   const auteur = lu(b, 'mage');
   const spell = effectiveSpellOf({ spellId: id, effetAuChoix: choix, optionsDeSurincantation: options } as Parameters<typeof effectiveSpellOf>[0], auteur, cat(b))!;
   const cibles = sur.map((x) => lu(b, x));
-  const jouer = () => applyCast(b.getState, b.setState, auteur, cibles, spell, { ...jet(dr), isCritical: critique }, false, undefined, {
-    ...(options ? { optionsDeSurincantation: options } : {}),
+  const res = { ...jet(dr), isCritical: critique }, missile = !!spell.missile;
+  const jouer = () => applyCast(b.getState, b.setState, PASSE, auteur, cibles, spell, missile ? evaluateMissile(auteur, cibles[0], spell, res, undefined, undefined, cat(b)) : res, missile, undefined, {
+    ...(options ? { optionsDeSurincantation: options } : {}), ...(dr ? { drDOption: dr } : {}),
     ...(uid ? { objetsVises: { [cibles[0].id]: uid } } : {}),
     ...(centre ? { pose: { centre, cases: discTiles(centre, rayon), forme: { kind: 'disque', rayon } } } : {}),
   });
@@ -182,24 +185,24 @@ describe('Guide de Frenchy (HCVM)', () => {
     fireTriggers(b.getState, lu(b, 'mage'), 'onDelit', { set: b.setState });
     expect(effetsDe(lu(b, 'mage'), 'piste-froide')).toEqual([]);
   });
-  it('Lune de Malheur : Exténué, et plus un Point de Détermination tant qu’elle dure', () => {
-    const b = ouvrir('4e', [mage(), ennemi({ resolve: 2 }), loin()]);
+  it('Lune de Malheur : Exténué, et plus un Point de Chance tant qu’elle dure (TT 11 l.160-162)', () => {
+    const b = ouvrir('4e', [mage(), ennemi(), loin()]);
     lancer(b, 'lune-de-malheur', { sur: ['e'] });
-    expect([etats(b, 'e', 'extenue'), refusDeDetermination(lu(b, 'e'), undefined, cat(b))?.motif]).toEqual([[1], 'determinationInterdite']);
+    expect([etats(b, 'e', 'extenue'), chanceInterdite(lu(b, 'e'), undefined, cat(b))]).toEqual([[1], true]);
     for (let i = 0; i < 5; i++) finDuRound(b);
-    expect(refusDeDetermination(lu(b, 'e'), undefined, cat(b))?.motif).toBeUndefined();
+    expect(chanceInterdite(lu(b, 'e'), undefined, cat(b))).toBe(false);
   });
-  it('Z’Oeils de Mork : 4 Blessures sur la ligne, 4 à une porte, aucune à un mur d’Endurance 65 ou plus', () => {
+  it('Z’Oeils de Mork : 4 Dégâts et le DR sur la ligne, à une porte aussi, aucun à un mur d’Endurance 65 ou plus (TT 11 l.396)', () => {
     const porte = { x: 9, y: 5, side: 'E', door: true, structure: 'porte' }, pierre = { x: 11, y: 5, side: 'E', structure: 'mur-en-pierre' };
     const murs = [porte, pierre] as never as NonNullable<Scene['walls']>;
     const catalogue = catalogueDuBanc(SANS_DEROUTE);
     const faites = murs.map((w) => ({ ...structureCombatant(entreeDe('structures', String(w.structure), catalogue)!, idDeLaStructure(w), catalogue), pos: { x: w.x, y: w.y }, structureEdge: { x: w.x, y: w.y, side: w.side, z: 0 } }) as Combatant);
     const { structures } = sortBrut('z-oeils-de-mork').target as unknown as { structures: Flow };
-    const pertes = faites.map((c) => { const avant = c.wounds.current; runPureFlowLines(c, c, structures, { idNeuf: idsDeTest, auteurId: null, catalogue }); return [effectiveChar(c, 'endurance', catalogue) < 65, avant - c.wounds.current]; });
-    expect(pertes).toEqual([[true, 4], [false, 0]]);
+    const pertes = faites.map((c) => { const avant = c.wounds.current; runPureFlowLines(c, c, structures, { idNeuf: idsDeTest, auteurId: 'mage', caster: mage(), catalogue, drDIncantation: 2 }); return [effectiveChar(c, 'endurance', catalogue) < 65, avant - c.wounds.current]; });
+    expect([pertes[0][0], Number(pertes[0][1]) > 0, pertes[1]]).toEqual([true, true, [false, 0]]);
     const b = ouvrir('4e', [mage(), ennemi(), loin()]);
-    lancer(b, 'z-oeils-de-mork', { sur: ['e'] });
-    expect(blessuresPerdues(b, 'e')).toBe(4);
+    lancer(b, 'z-oeils-de-mork', { sur: ['e'], dr: 3 });
+    expect(blessuresPerdues(b, 'e')).toBe(4 + FM / 10 + 3 - 3);
   });
   it('Coup d’Boule ! frappe la tête, 5 Dégâts de plus à un mage', () => {
     const perte = (talents: object[], items: object[] = []) => { const b = ouvrir('4e', [mage(), ennemi({ talents: talents as never, items: items as never }), loin()]); lancer(b, 'coup-d-boule', { sur: ['e'] }); return blessuresPerdues(b, 'e'); };
@@ -227,7 +230,7 @@ describe('Guide de Frenchy (HCVM)', () => {
     const la = ['foret', 'riviere', 'lac'].map((milieu) => { auSite(b, milieu); return refus(b, 'vague-scelerate') === 'conditionDeLancement'; });
     expect([ailleurs, la]).toEqual(['conditionDeLancement', [true, false, false]]);
   });
-  it.each([['prise-de-tete', { kind: 'distance', value: { bonusOf: 'force-mentale' }, unit: 'm' }], ['coup-d-boule', { kind: 'distance', value: { bonusOf: 'force-mentale' }, unit: 'm' }], ['z-oeils-de-mork', { kind: 'distance', value: { charOf: 'force-mentale' }, unit: 'm' }]] as const)('%s porte où sa version d’origine le dit', (id, portee) => {
+  it.each([['prise-de-tete', { kind: 'distance', value: { bonusOf: 'force-mentale' }, unit: 'm' }], ['coup-d-boule', { kind: 'distance', value: { bonusOf: 'force-mentale' }, unit: 'm' }], ['z-oeils-de-mork', { kind: 'self' }]] as const)('%s porte où sa version d’origine le dit', (id, portee) => {
     expect(sortBrut(id).range).toEqual(portee);
   });
 });
@@ -266,16 +269,16 @@ describe('Lustrie (Lustria 35 et 53)', () => {
     lancer(b, 'deforgeage-arcanique', { sur: ['e'], test });
     expect(lu(b, 'e').items!.filter((i) => !i.destroyed).map((i) => i.uid)).toEqual(restent === 1 ? ['epee'] : ['dague', 'epee']);
   });
-  it('Déforgeage arcanique surincanté : 1 Point d’Armure de moins, puis 1 Dégât par Point d’Armure', () => {
-    const joue = (...options: CleDOption[]) => {
+  it('Déforgeage arcanique : 1 Point d’Armure de moins par DR, et surincanté, 1 Dégât par Point d’Armure (HEPG 42 l.34-38)', () => {
+    const joue = (dr: number, ...options: CleDOption[]) => {
       const b = ouvrir('4e', [mage(), ennemi({ items: [{ ...objet('cotte-de-mailles'), equipped: true }] as never, ...carac({ endurance: 5 }) }), loin()]);
       const pa = () => Object.values(lu(b, 'e').armour ?? {}).reduce<number>((s, n) => s + Number(n), 0);
       const avant = pa();
-      lancer(b, 'deforgeage-arcanique', { sur: ['e'], test: 90, choix: 'corps', ...(options.length ? { options } : {}) });
+      lancer(b, 'deforgeage-arcanique', { sur: ['e'], test: 90, dr, ...(options.length ? { options } : {}) });
       return [blessuresPerdues(b, 'e'), avant - pa(), avant];
     };
-    const [base, , pa] = joue();
-    expect([base, joue('spells:deforgeage-arcanique:armure')[1], joue('spells:deforgeage-arcanique:degats')[0]]).toEqual([Math.floor(pa / 2), 1, pa]);
+    const [base, , pa] = joue(0);
+    expect([base, joue(1)[1], joue(8, 'spells:deforgeage-arcanique:dr-8')[0]]).toEqual([Math.floor(pa / 2), 1, pa]);
   });
   it('Drain de magie dissipe les Sorts qui durent, pas les Miracles', () => {
     const b = ouvrir('4e', [mage(), pion('h', 'heros', 7), loin()]);

@@ -7,6 +7,7 @@ import type { DocumentRemis } from './campagne';
 import type { Combatant, CharKey } from '../engine/types';
 import type { FabriqueDId } from '../engine/fabriqueDId';
 import type { EntreeDuJournal, RaisonDuRefus } from '../engine/journal';
+import type { JournalTenu } from './journal';
 import type { SupportDetail } from '../engine/skills';
 import type { StakeRef } from '../data';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
@@ -20,6 +21,7 @@ import type { Scene } from './monde/scene';
 import type { Pt } from './monde/path';
 import type { CampsDeLaRencontre } from './compagnies';
 import type { VerdictDePoursuite } from '../engine/pursuit';
+import type { PoseDuScenario } from './scenariosDeBataille';
 import type { IdDeCombattant, IdDeHeros, IdDePossession, IdDEntiteDeScene, IdDeFouille, IdDeTireurRapide, IdDIntention } from './designations';
 import type { OpenRestOpts } from './restFlow';
 import type { ActionsDuNoyau } from './actionsDuNoyau';
@@ -40,6 +42,9 @@ export interface MachinerieDuNoyau {
   /** Avance le compteur au-delà de tout id du monde que `valeur` porte, sans jamais le reculer (`idsDuMonde.ts`, #5219) :
    *  appelée sur ce qui entre dans l'état venu d'ailleurs (`fixerLeGroupe`). */
   marquerLesIdsPortes: (valeur: unknown) => void;
+  /** Laisse `PLAGE_D_IDS` ids à une partie qui part jouer hors du monde, et en rend le premier rang (`idsDuMonde.ts`,
+   *  MyEdO/game#5325). */
+  reserverDesIds: () => number;
   /** Compte un combat qui s'ouvre (`combatsOuverts`, `idsDuMonde.ts`, #3009) : appelée par la seule naissance d'un
    *  `battle` (`combatSlice.ts`), avant sa pose. */
   marquerUnCombatOuvert: () => void;
@@ -73,14 +78,16 @@ export interface MachinerieDuNoyau {
   /** Enregistre plusieurs scènes (projet multi-scènes) puis démarre l'entrée. `worldMap` = carte du
    *  monde du projet (#T2, projet v2) — null/absent : pas de voyage dans ce projet. */
   chargerLeProjet: (paquet: PaquetALancer) => void;
-  /** Pose les compagnies de départ de la carte de l'état (`MapPlace.compagnies`), lu par `poserLeDepart`. MyEdO/game#5585 */
-  poserLesCompagniesDeDepart: () => void;
+  /** Pose les compagnies de départ de la carte de l'état (`MapPlace.compagnies`), lu par `poserLeDepart` : à celles des
+   *  factions `humaines`, une compagnie sans profil, celle du groupe pour la première. MyEdO/game#5585 ; MyEdO/game#5215 */
+  poserLesCompagniesDeDepart: (humaines?: readonly string[]) => void;
   /** Pose le départ de la carte de l'état, seule couture de toute ouverture d'une partie sur une carte (`ouvrirAuGroupe`,
    *  `chargerLeProjet`) : le groupe au lieu de la scène d'entrée `entree`, sinon au lieu de départ de la carte
    *  (`WorldMap.depart`), sinon sur aucun lieu, puis les compagnies de départ (`poserLesCompagniesDeDepart`) tant
-   *  qu'aucune n'est posée. MyEdO/game#7148 */
-  poserLeDepart: (entree?: string) => void;
-  /** Pose le groupe `p` en bloc, engagé entier : la taille du groupe monte à sa longueur, jamais ne descend (#5250). */
+   *  qu'aucune n'est posée, les factions `humaines` à des compagnies sans profil. MyEdO/game#7148 ; MyEdO/game#5215 */
+  poserLeDepart: (entree?: string, humaines?: readonly string[]) => void;
+  /** Pose le groupe `p` en bloc, engagé entier : la taille du groupe monte à sa longueur, jamais ne descend (#5250) ;
+   *  refusé si la faction de sa compagnie ne l'admet pas (`refusDeLaBande`). MyEdO/game#5215 */
   fixerLeGroupe: (p: Combatant[]) => void;
   /** Change de scène vers `sceneId` du registre, au point d'entrée `entry` ou à la case `pos` (`transitionBack`) ;
    *  appelé par les Effets de scène, l'arrivée d'un trajet, la mer et l'entrée à un point d'intérêt du lieu. */
@@ -102,10 +109,10 @@ export interface MachinerieDuNoyau {
   reprendreLaCadence: () => void;
   // ── Combat ──
   /** Lance le combat de la rencontre `encounterId` ; `opts.camps`, les compagnies qui en tiennent les camps (#5252,
-   *  MyEdO/game#5753) ; `opts.poursuite`, le verdict de la poursuite qui y mène (`entrerParLaPoursuite`) ;
-   *  `opts.convoi`, la cargaison du convoi y est en jeu (`Jeu.cargoRaid`, #327). Il attend les naissances de la scène
-   *  (`confierAuxNaissances`, #7589). */
-  lancerLeCombat: (encounterId: string, onVictory?: Flow, opts?: { noSurprise?: boolean | 'groupe'; camps?: CampsDeLaRencontre; poursuite?: VerdictDePoursuite; convoi?: boolean }) => void;
+   *  MyEdO/game#5753) ; `opts.poursuite`, le verdict de la poursuite qui y mène (`entrerParLaPoursuite`) ; `opts.scenario`,
+   *  le scénario tiré pour elles (`poserLeScenario`, MyEdO/game#5215) ; `opts.convoi`, la cargaison du convoi y est en jeu (`Jeu.cargoRaid`, #327). Il attend
+   *  les naissances de la scène (`confierAuxNaissances`, #7589). */
+  lancerLeCombat: (encounterId: string, onVictory?: Flow, opts?: { noSurprise?: boolean | 'groupe'; camps?: CampsDeLaRencontre; poursuite?: VerdictDePoursuite; scenario?: PoseDuScenario; convoi?: boolean }) => void;
   /** La garde ou les poursuivants de l'Activité `fouille` sont franchis (Effet `franchirLaGarde`) : une poursuite répondue, ou
    *  la voie du site libre jusqu'à la vague suivante. Lustria 84 l.44-51, 85 l.27-51 ; MyEdO/game#7442 */
   franchirLaGarde: (fouille: IdDeFouille) => void;
@@ -119,7 +126,7 @@ export interface MachinerieDuNoyau {
   enfoncerLaPorte: (opts: { label: string; doorBE: number; doorB: number; heroIds: IdDeHeros[]; flag?: string; verrou?: string; suite?: Flow }) => void;
   orienterLesCombattants: () => void;
   orienterSelonLeChemin: (id: IdDeCombattant, path?: Pt[] | null) => void;
-  orienterVers: (id: IdDeCombattant, from?: Pt, to?: Pt) => void;
+  orienterVers: (qui: Combatant, autre: Combatant) => void;
   // ── Le clic du champ en combat : `cliquerLaCase` les joue, et un geste différé s'y relance ──
   /** Le clic d'un combattant, au mode de ciblage courant (`currentTargetingMode`), ou le tir du Tir rapide armé de la
    *  pause de Round (`preemptAiming`). */
@@ -191,6 +198,9 @@ export interface MachinerieDuNoyau {
    *  entrée `ligne`, et n'en garde que les 40 dernières et, avant elles, les 160 que le groupe a pu lire ; archive chaque fait du tour à `faitsDuTour`), portée par `porteur`, un héros ou une compagnie — ticket #319 : tout site de
    *  `journal: [...journal.slice(-40), …]` route ICI. Rend le rang de la première entrée écrite (`lignesAuJournal`). */
   ecrireAuJournal: (msg: EntreeDuJournal | EntreeDuJournal[], porteur?: string) => number;
+  /** Remplace le journal de la partie et ses repères par `tenu`, ceux que garde la compagnie qui y prend le groupe (`Compagnie.memoire`,
+   *  `donnerLeGroupe`). MyEdO/game#5325 */
+  reprendreLeJournal: (tenu: JournalTenu) => void;
   // ── Réseau (`reseau.ts`) ──
   /** Pose la session coop `net` ; rien si c'est déjà elle. */
   poserLeReseau: (net: NetState) => void;

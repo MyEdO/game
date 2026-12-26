@@ -21,6 +21,7 @@ import { chooseEnemyAction } from './monde/ai';
 import { discTiles } from './monde/zones';
 import { intentAllowedFor } from './netOwnership';
 import { jouerLeTourDeLIA } from './ouvertureDuTour.testkit';
+import { PASSE } from './laissezPasser.testkit';
 
 const modele = garanti(findSpellById('alerte'), 'alerte', 'sort modèle');
 const ops = (on: 'caster' | 'target' | 'ciblesDuSort', ...liste: GameOp[]): Flow => ({ kind: 'effet', effet: { type: 'ops', on, ops: liste } });
@@ -43,7 +44,7 @@ const pion = (id: string, kind: 'heros' | 'ennemi', x: number, y: number): Comba
   combattantDeTest({ id, label: id, kind, pos: { x, y }, movement: 4, wounds: blessuresDeBase(20) });
 const lancer = (qui: string, s: SpellData, cibles: string[], centre?: { x: number; y: number }): void => {
   const res: CastResult = { cast: true, roll: 44, target: 60, sl: drFixe(0), isCritical: false, isFumble: false };
-  applyCast(g, banc.setState, lu(qui), cibles.map(lu), s, res, false, undefined, centre ? { pose: { centre, cases: discTiles(centre, 1), forme: { kind: 'disque', rayon: 1 } } } : {});
+  applyCast(g, banc.setState, PASSE, lu(qui), cibles.map(lu), s, res, false, undefined, centre ? { pose: { centre, cases: discTiles(centre, 1), forme: { kind: 'disque', rayon: 1 } } } : {});
   donnerUnTourNeuf(banc, qui);
 };
 const offres = (qui = 'mage') => offresDeLActif({ active: lu(qui), battle: g().battle!, scene: g().scene, gameTime: g().gameTime, state: g() }).filter((o) => o.args.gesteOffertId);

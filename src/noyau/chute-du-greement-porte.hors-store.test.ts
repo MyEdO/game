@@ -46,8 +46,8 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
 const get = () => banc.getState();
 const set: Banc['setState'] = (e) => banc.setState(e);
 
-/** Le patrouilleur : 25 m → Taille MOYENNE (MDG 12 l.126) — 2d10 m au gréement, 25 m au nid-de-pie.
- *  Le nid-de-pie est une AMÉLIORATION d'instance (MDG 12 l.299), posée sur la coque du trajet. */
+/** Le patrouilleur : 25 m → Taille MOYENNE (MDG 12 l.128) — 2d10 m au gréement, 25 m au nid-de-pie.
+ *  Le nid-de-pie est une AMÉLIORATION d'instance (MDG 12 l.301), posée sur la coque du trajet. */
 function coqueMoyenne(): Combatant {
   const c = vehicleCombatant(findVehicleById('bateau-de-patrouille')!)!;
   return { ...c, upgrades: [{ id: 'nid-de-pie' }] };
@@ -75,7 +75,7 @@ function aBord(party: Combatant[], coque: Combatant): void {
 }
 
 describe('#1657 B3-2b-c — la chute du gréement traverse la porte avec SA coque', () => {
-  it('(i) la bande PORTE l’id de la coque, et la Taille s’en déduit (MDG 12 l.122-129)', () => {
+  it('(i) la bande PORTE l’id de la coque, et la Taille s’en déduit (MDG 12 l.124-131)', () => {
     const coque = coqueMoyenne();
     const [gabier, vigie] = tousLesHerosDeScenario(idsDeTest).slice(0, 2);
     const party = [{ ...gabier, station: 'greement' }, { ...vigie, station: 'nid-de-pie' }];
@@ -227,7 +227,7 @@ describe('#1657 B3-2b-c — la chute du gréement traverse la porte avec SA coqu
 
     // Le PNJ est ENREGISTRÉ à la file de combat (il est en jeu), mais absent du groupe : personne ne le
     // tient. La chute doit donc l'ATTEINDRE — un porteur en jeu n'encaisse pas dans le vide.
-    set({ battle: { combatants: [...party, gabier, coque], log: [], round: 1, turn: 0, over: false } } as never);
+    set({ battle: { combatants: [...party, gabier, coque], order: [], log: [], round: 1, turn: 0, over: false } } as never);
 
     const bande = bandeTriggeredTest(get, set, [...party, gabier], noeudMatBrise(), 'sonde-inline', { auteurId: null, idNeuf: idsDeTest, label: 'Mât brisé', hull: coque });
     expect(bande!.participants!.map((p) => p.id), 'le PNJ ne prend PAS de rangée').toEqual(party.map((h) => h.id));

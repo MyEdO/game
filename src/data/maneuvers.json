@@ -905,7 +905,8 @@
                       }
                     },
                     "ignoreTB": true,
-                    "ignoreAP": true
+                    "ignoreAP": true,
+                    "degats": true
                   }
                 ]
               }
@@ -978,6 +979,7 @@
           "note": "CRB 115 l.118"
         },
         "coutEnAvantage": 1,
+        "magic": true,
         "range": {
           "charOf": "force"
         },
@@ -1003,7 +1005,8 @@
                           }
                         },
                         "ignoreTB": true,
-                        "ignoreAP": true
+                        "ignoreAP": true,
+                        "degats": true
                       }
                     ]
                   }
@@ -1079,37 +1082,18 @@
         "trigger": "onHit",
         "on": "victime",
         "flow": {
-          "kind": "sequence",
-          "etapes": [
-            {
-              "kind": "effet",
-              "effet": {
-                "type": "ops",
-                "on": "target",
-                "ops": [
-                  {
-                    "op": "condition",
-                    "id": {
-                      "id": "assourdi"
-                    },
-                    "value": 3
-                  }
-                ]
-              }
-            },
-            {
-              "kind": "test",
-              "test": {
-                "skill": {
-                  "id": "calme"
-                },
-                "difficulty": "complexe"
-              },
-              "reussite": {
-                "kind": "sequence",
-                "etapes": []
-              },
-              "echec": {
+          "kind": "si",
+          "condition": {
+            "kind": "not",
+            "of": {
+              "kind": "effetDurable",
+              "id": "hurlement-de-la-bete-surmonte"
+            }
+          },
+          "alors": {
+            "kind": "sequence",
+            "etapes": [
+              {
                 "kind": "effet",
                 "effet": {
                   "type": "ops",
@@ -1118,15 +1102,54 @@
                     {
                       "op": "condition",
                       "id": {
-                        "id": "brise"
+                        "id": "assourdi"
                       },
                       "value": 3
                     }
                   ]
                 }
+              },
+              {
+                "kind": "test",
+                "test": {
+                  "skill": {
+                    "id": "calme"
+                  },
+                  "difficulty": "complexe"
+                },
+                "reussite": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "effetDurable",
+                        "effet": "hurlement-de-la-bete-surmonte",
+                        "finDeRencontre": true
+                      }
+                    ]
+                  }
+                },
+                "echec": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "condition",
+                        "id": {
+                          "id": "brise"
+                        },
+                        "value": 3
+                      }
+                    ]
+                  }
+                }
               }
-            }
-          ]
+            ]
+          }
         }
       }
     ],
@@ -1134,7 +1157,7 @@
       "book": "middenheim",
       "page": 115
     },
-    "stake": "Le hurlement pose 3 États Assourdi, puis un Test de Calme Complexe (-10) : échoué, il y ajoute 3 États Brisé.",
+    "stake": "Le hurlement pose 3 États Assourdi, puis un Test de Calme Complexe (-10) : échoué, il y ajoute 3 États Brisé ; réussi, il immunise contre ce hurlement jusqu’à la fin de la rencontre.",
     "stakeForm": "descripteur",
     "rendu": {
       "id": "hurlement"
@@ -1602,6 +1625,116 @@
     "stake": "Test de Force Mentale Intermédiaire (+0) — réussi : 1d10 Horreurs roses entrent dans le combat à ses côtés. Raté : aucun démon ne vient, l’Action est prise.",
     "stakeForm": "descripteur",
     "rendu": null
+  },
+  {
+    "id": "tir-parfait-de-fanmaris",
+    "type": "maneuvers",
+    "label": "Tir parfait de Fanmaris",
+    "kind": "technique",
+    "activation": "action",
+    "coutEnAvantage": 0,
+    "ciblage": "distance",
+    "source": {
+      "book": "aux-armes",
+      "page": 137
+    },
+    "stake": "Selon le DR du Test : Localisation des Dégâts au choix, Atout Perforante, Coup Critique d’office, Atout Dévastatrice.",
+    "stakeForm": "descripteur",
+    "rendu": null,
+    "surLAttaque": {
+      "apres": "visee",
+      "paliers": [
+        {
+          "dr": 1,
+          "localisationAuChoix": true
+        },
+        {
+          "dr": 2,
+          "atout": {
+            "id": "perforante"
+          },
+          "degatsSiDejaPorte": 2
+        },
+        {
+          "dr": 4,
+          "coupCritique": true
+        },
+        {
+          "dr": 6,
+          "atout": {
+            "id": "devastatrice"
+          },
+          "atoutSiDejaPorte": {
+            "id": "percutante"
+          }
+        }
+      ]
+    },
+    "effects": []
+  },
+  {
+    "id": "defense-de-leitdorf",
+    "type": "maneuvers",
+    "label": "Défense de Leitdorf",
+    "kind": "technique",
+    "activation": "action",
+    "coutEnAvantage": 0,
+    "ciblage": "melee",
+    "difficulty": "complexe",
+    "source": {
+      "book": "aux-armes",
+      "page": 137
+    },
+    "stake": "Test remporté : l’auteur subit 1d10 Dégâts qui ignorent l’Armure. Test perdu : il subit un Coup Critique.",
+    "stakeForm": "descripteur",
+    "rendu": null,
+    "surLAttaque": {
+      "apres": "engagement",
+      "acquisAdversesSuspendus": true
+    },
+    "effects": [
+      {
+        "trigger": "onHit",
+        "on": "soi",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "wounds",
+                "amount": {
+                  "dice": {
+                    "n": 1,
+                    "sides": 10
+                  }
+                },
+                "ignoreTB": false,
+                "ignoreAP": true
+              }
+            ]
+          }
+        }
+      },
+      {
+        "trigger": "onAttaquePerdue",
+        "on": "soi",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "blessureCritique",
+                "lieu": "aleatoire"
+              }
+            ]
+          }
+        }
+      }
+    ]
   },
   {
     "id": "envol-du-phenix",
@@ -2252,6 +2385,97 @@
     ],
     "stake": "1 DR : un niveau de Seigneur de guerre pendant Bonus de Force Mentale Rounds, chaque DR un niveau ou un Round de plus ; raté : tout l’Avantage perdu, un Échec stupéfiant tire le Tableau des Oups !.",
     "maison": "« Each +1 SL » : le DR total du Test (HEPG 30). Lecture révisable. Le joueur partage ses DR entre niveaux et Rounds, cinq niveaux de plus au maximum ; un choix joué d’office les met tous en Rounds."
+  },
+  {
+    "id": "runes-des-cadai",
+    "type": "maneuvers",
+    "label": "Tracer une rune des Cadai",
+    "kind": "technique",
+    "activation": "action",
+    "coutEnAvantage": 0,
+    "ciblage": "soi",
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 84,
+      "note": "HEPG 40 l.5-15"
+    },
+    "stakeForm": "descripteur",
+    "rendu": null,
+    "ouverte": {
+      "kind": "all",
+      "of": [
+        {
+          "kind": "has",
+          "who": "caster",
+          "what": "talent",
+          "ref": {
+            "id": "lire-ecrire"
+          }
+        },
+        {
+          "kind": "any",
+          "of": [
+            {
+              "kind": "has",
+              "who": "caster",
+              "what": "possession",
+              "ref": {
+                "id": "necessaire-d-ecriture"
+              }
+            },
+            {
+              "kind": "has",
+              "who": "caster",
+              "what": "possession",
+              "ref": {
+                "id": "pierres-gravees-des-runes-des-cadai"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "effects": [
+      {
+        "trigger": "onHit",
+        "on": "soi",
+        "flow": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "savoir",
+              "spec": "magie"
+            },
+            "difficulty": "intermediaire",
+            "jeteur": "auteur"
+          },
+          "reussite": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "caster",
+              "ops": [
+                {
+                  "op": "freeReroll",
+                  "domaines": [
+                    "haute-magie"
+                  ],
+                  "max": {
+                    "bonusOf": "force-mentale"
+                  },
+                  "aPorteeDeBras": true
+                }
+              ]
+            }
+          },
+          "echec": {
+            "kind": "sequence",
+            "etapes": []
+          }
+        }
+      }
+    ],
+    "stake": "Réussi : une rune, une relance d’un jet de Haute Magie, tant que vous restez à portée de bras ; raté : aucune."
   },
   {
     "id": "voie-du-givre",

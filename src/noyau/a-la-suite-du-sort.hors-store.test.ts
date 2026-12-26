@@ -272,7 +272,7 @@ describe('Ce que le lancer laisse', () => {
 
   it('le mur frappe chaque traversant à la Localisation du Test d’Incantation inversé', () => {
     const banc = ouvrirLeCombat({ wounds: blessuresDeBase(200) });
-    castZoneSpell(banc.getState, banc.setState, vivant(banc, 'lanceur'), MUR.id);
+    castZoneSpell(banc.getState, banc.setState, vivant(banc, 'lanceur'), MUR.id, null);
     banc.getState().jetLancer('incantation');
     banc.getState().jetImposerLeResultat('incantation', JET);
     castCommitZone(banc.getState, banc.setState, { x: 5, y: 4 });

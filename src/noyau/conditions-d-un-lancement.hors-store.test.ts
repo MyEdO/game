@@ -31,6 +31,7 @@ import { gainCorruption } from './corruptionFlow';
 import { humanizeCondition } from './codex/humanize';
 import { humanizeRefus } from './codex/refus';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
+import { PASSE } from './laissezPasser.testkit';
 
 const effet = (on: 'target' | 'caster', ...ops: GameOp[]): Flow => ({ kind: 'effet', effet: { type: 'ops', on, ops } }) as Flow;
 const etat = (id: string, plus: object = {}): GameOp => ({ op: 'condition', id: { id }, ...plus }) as GameOp;
@@ -170,10 +171,10 @@ describe('la Condition de lancement ferme le sort avant son jet (LDB 43 l.115)',
   });
 
   it('un sort qui vise un point lit la case visée', () => {
-    const lire = (est: 'noir' | 'plein') => placedZoneValidAt(banc.getState, { casterId: H.id, aVue: true, rangeTiles: 20, sort: { ...SORTS.auPoint, conditionDeLancement: { kind: 'eclairage', who: 'target', est: [est] } } }, { x: 12, y: 10 });
+    const lire = (est: 'noir' | 'plein') => placedZoneValidAt(banc.getState, { source: 'incantation', casterId: H.id, aVue: true, rangeTiles: 20, sort: { ...SORTS.auPoint, conditionDeLancement: { kind: 'eclairage', who: 'target', est: [est] } } }, { x: 12, y: 10 });
     enInterieur(false);
     expect([lire('noir'), lire('plein')]).toEqual([false, true]);
-    expect(castZoneSpell(banc.getState, banc.setState, H, SORTS.auPoint.id) && s().pendingCast?.spellId).toBe(SORTS.auPoint.id);
+    expect(castZoneSpell(banc.getState, banc.setState, H, SORTS.auPoint.id, null) && s().pendingCast?.spellId).toBe(SORTS.auPoint.id);
   });
 
   it('la grammaire refuse une Condition sur la cible à un sort qui vise un point', () => {
@@ -208,10 +209,10 @@ describe('ce que les Conditions lisent (VDM 07 l.366 ; LDB 43 l.91 ; VDM 02 l.32
 
   it('un sort à usage unique ne vise plus la cible qui l’a subi, après sauvegarde et reprise ; par Domaine, sous le même', () => {
     for (const cle of ['uneFois', 'parDomaine'] as const) {
-      applyCast(banc.getState, banc.setState, H, [H], SORTS[cle], MALADROIT, false, undefined, {});
+      applyCast(banc.getState, banc.setState, PASSE, H, [H], SORTS[cle], MALADROIT, false, undefined, {});
       donnerUnTourNeuf(banc, H.id);
       expect(motifs(SORTS[cle], H, H)).toBeNull();
-      applyCast(banc.getState, banc.setState, H, [H], SORTS[cle], REUSSI, false, undefined, {});
+      applyCast(banc.getState, banc.setState, PASSE, H, [H], SORTS[cle], REUSSI, false, undefined, {});
     }
     banc.setState({ battle: null, pendingCascade: null, party: [H] });
     chargerSurLeBanc(banc, sauverLeBanc(banc));
@@ -231,13 +232,13 @@ describe('ce qu’un lancement manqué joue (LDB 43 l.91 ; EDOC 13 l.519)', () =
     ['réussi', REUSSI, [0, 0]],
     ['contré', { ...MALADROIT, dispelled: true }, [0, 0]],
   ] as const)('%s', (_cas, res, attendu) => {
-    applyCast(banc.getState, banc.setState, H, [E], SORTS.echec, res, false, undefined, {});
+    applyCast(banc.getState, banc.setState, PASSE, H, [E], SORTS.echec, res, false, undefined, {});
     expect(marques()).toEqual(attendu);
   });
 
   it.each([[true, [1, 1]], [false, [0, 0]]] as const)('`incantationCritique` : critique %s', (isCritical, attendu) => {
     const critique = { ...SORTS.critique, family: 'arcane' } as SpellData;
-    applyCast(banc.getState, banc.setState, H, [E], critique, { ...REUSSI, roll: 44, isCritical }, false, 'puissance', {});
+    applyCast(banc.getState, banc.setState, PASSE, H, [E], critique, { ...REUSSI, roll: 44, isCritical }, false, 'puissance', {});
     expect(marques()).toEqual(attendu);
   });
 

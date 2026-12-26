@@ -330,6 +330,335 @@
         "min": 96,
         "max": 100
       }
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 36,
+          "note": "Random Class and Career Table, CRB 013 l.21-100"
+        },
+        "entries": [
+          {
+            "id": "apothicaire",
+            "min": 1,
+            "max": 1
+          },
+          {
+            "id": "ingenieur",
+            "min": 2,
+            "max": 2
+          },
+          {
+            "id": "juriste",
+            "min": 3,
+            "max": 3
+          },
+          {
+            "id": "nonne",
+            "min": 4,
+            "max": 5
+          },
+          {
+            "id": "medecin",
+            "min": 6,
+            "max": 6
+          },
+          {
+            "id": "pretre",
+            "min": 7,
+            "max": 11
+          },
+          {
+            "id": "erudit",
+            "min": 12,
+            "max": 13
+          },
+          {
+            "id": "sorcier",
+            "min": 14,
+            "max": 14
+          },
+          {
+            "id": "agitateur",
+            "min": 15,
+            "max": 15
+          },
+          {
+            "id": "artisan",
+            "min": 16,
+            "max": 17
+          },
+          {
+            "id": "mendiant",
+            "min": 18,
+            "max": 19
+          },
+          {
+            "id": "enqueteur",
+            "min": 20,
+            "max": 20
+          },
+          {
+            "id": "marchand",
+            "min": 21,
+            "max": 21
+          },
+          {
+            "id": "ratier",
+            "min": 22,
+            "max": 23
+          },
+          {
+            "id": "bourgeois",
+            "min": 24,
+            "max": 26
+          },
+          {
+            "id": "milicien",
+            "min": 27,
+            "max": 27
+          },
+          {
+            "id": "conseiller",
+            "min": 28,
+            "max": 28
+          },
+          {
+            "id": "artiste",
+            "min": 29,
+            "max": 29
+          },
+          {
+            "id": "duelliste",
+            "min": 30,
+            "max": 30
+          },
+          {
+            "id": "emissaire",
+            "min": 31,
+            "max": 31
+          },
+          {
+            "id": "noble",
+            "min": 32,
+            "max": 32
+          },
+          {
+            "id": "serviteur",
+            "min": 33,
+            "max": 35
+          },
+          {
+            "id": "espion",
+            "min": 36,
+            "max": 36
+          },
+          {
+            "id": "intendant",
+            "min": 37,
+            "max": 37
+          },
+          {
+            "id": "bailli",
+            "min": 38,
+            "max": 38
+          },
+          {
+            "id": "sorcier-de-village",
+            "min": 39,
+            "max": 39
+          },
+          {
+            "id": "herboriste",
+            "min": 40,
+            "max": 40
+          },
+          {
+            "id": "chasseur",
+            "min": 41,
+            "max": 42
+          },
+          {
+            "id": "mineur",
+            "min": 43,
+            "max": 43
+          },
+          {
+            "id": "mystique",
+            "min": 44,
+            "max": 44
+          },
+          {
+            "id": "eclaireur",
+            "min": 45,
+            "max": 45
+          },
+          {
+            "id": "villageois",
+            "min": 46,
+            "max": 50
+          },
+          {
+            "id": "chasseur-de-primes",
+            "min": 51,
+            "max": 51
+          },
+          {
+            "id": "cocher",
+            "min": 52,
+            "max": 52
+          },
+          {
+            "id": "saltimbanque",
+            "min": 53,
+            "max": 54
+          },
+          {
+            "id": "flagellant",
+            "min": 55,
+            "max": 56
+          },
+          {
+            "id": "messager",
+            "min": 57,
+            "max": 57
+          },
+          {
+            "id": "colporteur",
+            "min": 58,
+            "max": 58
+          },
+          {
+            "id": "patrouilleur-routier",
+            "min": 59,
+            "max": 59
+          },
+          {
+            "id": "repurgateur",
+            "min": 60,
+            "max": 60
+          },
+          {
+            "id": "batelier",
+            "min": 61,
+            "max": 62
+          },
+          {
+            "id": "nautonier",
+            "min": 63,
+            "max": 63
+          },
+          {
+            "id": "patrouilleur-fluvial",
+            "min": 64,
+            "max": 65
+          },
+          {
+            "id": "femme-du-fleuve",
+            "min": 66,
+            "max": 68
+          },
+          {
+            "id": "marin",
+            "min": 69,
+            "max": 70
+          },
+          {
+            "id": "contrebandier",
+            "min": 71,
+            "max": 71
+          },
+          {
+            "id": "debardeur",
+            "min": 72,
+            "max": 73
+          },
+          {
+            "id": "naufrageur",
+            "min": 74,
+            "max": 74
+          },
+          {
+            "id": "charlatan",
+            "min": 75,
+            "max": 75
+          },
+          {
+            "id": "receleur",
+            "min": 76,
+            "max": 76
+          },
+          {
+            "id": "pilleur-de-tombes",
+            "min": 77,
+            "max": 77
+          },
+          {
+            "id": "entremetteur",
+            "min": 78,
+            "max": 79
+          },
+          {
+            "id": "hors-la-loi",
+            "min": 80,
+            "max": 83
+          },
+          {
+            "id": "ranconneur",
+            "min": 84,
+            "max": 84
+          },
+          {
+            "id": "voleur",
+            "min": 85,
+            "max": 87
+          },
+          {
+            "id": "sorcier-dissident",
+            "min": 88,
+            "max": 88
+          },
+          {
+            "id": "cavalier",
+            "min": 89,
+            "max": 90
+          },
+          {
+            "id": "garde",
+            "min": 91,
+            "max": 92
+          },
+          {
+            "id": "chevalier",
+            "min": 93,
+            "max": 93
+          },
+          {
+            "id": "gladiateur",
+            "min": 94,
+            "max": 94
+          },
+          {
+            "id": "spadassin",
+            "min": 95,
+            "max": 95
+          },
+          {
+            "id": "soldat",
+            "min": 96,
+            "max": 99
+          },
+          {
+            "id": "pretre-guerrier",
+            "min": 100,
+            "max": 100
+          }
+        ]
+      }
     ]
   },
   {
@@ -588,6 +917,260 @@
         "min": 98,
         "max": 100
       }
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 36,
+          "note": "Random Class and Career Table, CRB 013 l.21-100"
+        },
+        "entries": [
+          {
+            "id": "apothicaire",
+            "min": 1,
+            "max": 1
+          },
+          {
+            "id": "ingenieur",
+            "min": 2,
+            "max": 2
+          },
+          {
+            "id": "juriste",
+            "min": 3,
+            "max": 4
+          },
+          {
+            "id": "medecin",
+            "min": 5,
+            "max": 6
+          },
+          {
+            "id": "erudit",
+            "min": 7,
+            "max": 8
+          },
+          {
+            "id": "agitateur",
+            "min": 9,
+            "max": 10
+          },
+          {
+            "id": "artisan",
+            "min": 11,
+            "max": 15
+          },
+          {
+            "id": "mendiant",
+            "min": 16,
+            "max": 19
+          },
+          {
+            "id": "enqueteur",
+            "min": 20,
+            "max": 21
+          },
+          {
+            "id": "marchand",
+            "min": 22,
+            "max": 25
+          },
+          {
+            "id": "ratier",
+            "min": 26,
+            "max": 28
+          },
+          {
+            "id": "bourgeois",
+            "min": 29,
+            "max": 31
+          },
+          {
+            "id": "milicien",
+            "min": 32,
+            "max": 33
+          },
+          {
+            "id": "conseiller",
+            "min": 34,
+            "max": 34
+          },
+          {
+            "id": "artiste",
+            "min": 35,
+            "max": 36
+          },
+          {
+            "id": "emissaire",
+            "min": 37,
+            "max": 37
+          },
+          {
+            "id": "serviteur",
+            "min": 38,
+            "max": 43
+          },
+          {
+            "id": "espion",
+            "min": 44,
+            "max": 44
+          },
+          {
+            "id": "intendant",
+            "min": 45,
+            "max": 46
+          },
+          {
+            "id": "bailli",
+            "min": 47,
+            "max": 47
+          },
+          {
+            "id": "herboriste",
+            "min": 48,
+            "max": 50
+          },
+          {
+            "id": "chasseur",
+            "min": 51,
+            "max": 52
+          },
+          {
+            "id": "mineur",
+            "min": 53,
+            "max": 53
+          },
+          {
+            "id": "eclaireur",
+            "min": 54,
+            "max": 54
+          },
+          {
+            "id": "villageois",
+            "min": 55,
+            "max": 57
+          },
+          {
+            "id": "chasseur-de-primes",
+            "min": 58,
+            "max": 58
+          },
+          {
+            "id": "cocher",
+            "min": 59,
+            "max": 60
+          },
+          {
+            "id": "saltimbanque",
+            "min": 61,
+            "max": 63
+          },
+          {
+            "id": "messager",
+            "min": 64,
+            "max": 65
+          },
+          {
+            "id": "colporteur",
+            "min": 66,
+            "max": 67
+          },
+          {
+            "id": "patrouilleur-routier",
+            "min": 68,
+            "max": 68
+          },
+          {
+            "id": "batelier",
+            "min": 69,
+            "max": 69
+          },
+          {
+            "id": "nautonier",
+            "min": 70,
+            "max": 70
+          },
+          {
+            "id": "patrouilleur-fluvial",
+            "min": 71,
+            "max": 71
+          },
+          {
+            "id": "femme-du-fleuve",
+            "min": 72,
+            "max": 74
+          },
+          {
+            "id": "marin",
+            "min": 75,
+            "max": 75
+          },
+          {
+            "id": "contrebandier",
+            "min": 76,
+            "max": 79
+          },
+          {
+            "id": "debardeur",
+            "min": 80,
+            "max": 82
+          },
+          {
+            "id": "charlatan",
+            "min": 83,
+            "max": 83
+          },
+          {
+            "id": "receleur",
+            "min": 84,
+            "max": 84
+          },
+          {
+            "id": "pilleur-de-tombes",
+            "min": 85,
+            "max": 85
+          },
+          {
+            "id": "entremetteur",
+            "min": 86,
+            "max": 88
+          },
+          {
+            "id": "hors-la-loi",
+            "min": 89,
+            "max": 89
+          },
+          {
+            "id": "ranconneur",
+            "min": 90,
+            "max": 90
+          },
+          {
+            "id": "voleur",
+            "min": 91,
+            "max": 94
+          },
+          {
+            "id": "garde",
+            "min": 95,
+            "max": 96
+          },
+          {
+            "id": "gladiateur",
+            "min": 97,
+            "max": 97
+          },
+          {
+            "id": "soldat",
+            "min": 98,
+            "max": 100
+          }
+        ]
+      }
     ]
   },
   {
@@ -840,6 +1423,255 @@
         "id": "villageois",
         "min": 100,
         "max": 100
+      }
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 36,
+          "note": "Random Class and Career Table, CRB 013 l.21-100"
+        },
+        "entries": [
+          {
+            "id": "apothicaire",
+            "min": 1,
+            "max": 1
+          },
+          {
+            "id": "ingenieur",
+            "min": 2,
+            "max": 4
+          },
+          {
+            "id": "juriste",
+            "min": 5,
+            "max": 6
+          },
+          {
+            "id": "medecin",
+            "min": 7,
+            "max": 7
+          },
+          {
+            "id": "erudit",
+            "min": 8,
+            "max": 9
+          },
+          {
+            "id": "agitateur",
+            "min": 10,
+            "max": 11
+          },
+          {
+            "id": "artisan",
+            "min": 12,
+            "max": 17
+          },
+          {
+            "id": "mendiant",
+            "min": 18,
+            "max": 18
+          },
+          {
+            "id": "enqueteur",
+            "min": 19,
+            "max": 20
+          },
+          {
+            "id": "marchand",
+            "min": 21,
+            "max": 24
+          },
+          {
+            "id": "ratier",
+            "min": 25,
+            "max": 25
+          },
+          {
+            "id": "bourgeois",
+            "min": 26,
+            "max": 31
+          },
+          {
+            "id": "milicien",
+            "min": 32,
+            "max": 34
+          },
+          {
+            "id": "conseiller",
+            "min": 35,
+            "max": 36
+          },
+          {
+            "id": "artiste",
+            "min": 37,
+            "max": 37
+          },
+          {
+            "id": "duelliste",
+            "min": 38,
+            "max": 38
+          },
+          {
+            "id": "emissaire",
+            "min": 39,
+            "max": 40
+          },
+          {
+            "id": "noble",
+            "min": 41,
+            "max": 41
+          },
+          {
+            "id": "serviteur",
+            "min": 42,
+            "max": 42
+          },
+          {
+            "id": "espion",
+            "min": 43,
+            "max": 43
+          },
+          {
+            "id": "intendant",
+            "min": 44,
+            "max": 45
+          },
+          {
+            "id": "bailli",
+            "min": 46,
+            "max": 47
+          },
+          {
+            "id": "chasseur",
+            "min": 48,
+            "max": 49
+          },
+          {
+            "id": "mineur",
+            "min": 50,
+            "max": 54
+          },
+          {
+            "id": "eclaireur",
+            "min": 55,
+            "max": 55
+          },
+          {
+            "id": "villageois",
+            "min": 56,
+            "max": 56
+          },
+          {
+            "id": "chasseur-de-primes",
+            "min": 57,
+            "max": 60
+          },
+          {
+            "id": "cocher",
+            "min": 61,
+            "max": 61
+          },
+          {
+            "id": "saltimbanque",
+            "min": 62,
+            "max": 63
+          },
+          {
+            "id": "messager",
+            "min": 64,
+            "max": 65
+          },
+          {
+            "id": "colporteur",
+            "min": 66,
+            "max": 67
+          },
+          {
+            "id": "batelier",
+            "min": 68,
+            "max": 69
+          },
+          {
+            "id": "nautonier",
+            "min": 70,
+            "max": 70
+          },
+          {
+            "id": "femme-du-fleuve",
+            "min": 71,
+            "max": 72
+          },
+          {
+            "id": "marin",
+            "min": 73,
+            "max": 73
+          },
+          {
+            "id": "contrebandier",
+            "min": 74,
+            "max": 75
+          },
+          {
+            "id": "debardeur",
+            "min": 76,
+            "max": 77
+          },
+          {
+            "id": "naufrageur",
+            "min": 78,
+            "max": 78
+          },
+          {
+            "id": "receleur",
+            "min": 79,
+            "max": 79
+          },
+          {
+            "id": "hors-la-loi",
+            "min": 80,
+            "max": 82
+          },
+          {
+            "id": "ranconneur",
+            "min": 83,
+            "max": 83
+          },
+          {
+            "id": "voleur",
+            "min": 84,
+            "max": 84
+          },
+          {
+            "id": "garde",
+            "min": 85,
+            "max": 87
+          },
+          {
+            "id": "gladiateur",
+            "min": 88,
+            "max": 90
+          },
+          {
+            "id": "spadassin",
+            "min": 91,
+            "max": 93
+          },
+          {
+            "id": "soldat",
+            "min": 94,
+            "max": 96
+          },
+          {
+            "id": "tueur",
+            "min": 97,
+            "max": 100
+          }
+        ]
       }
     ]
   },
@@ -1411,183 +2243,183 @@
         },
         "entries": [
           {
-            "id": "artisan",
-            "min": 1,
-            "max": 3
-          },
-          {
-            "id": "bourgeois",
-            "min": 4,
-            "max": 5
-          },
-          {
-            "id": "enqueteur",
-            "min": 6,
-            "max": 7
-          },
-          {
-            "id": "marchand",
-            "min": 8,
-            "max": 12
-          },
-          {
-            "id": "milicien",
-            "min": 13,
-            "max": 13
-          },
-          {
-            "id": "artiste",
-            "min": 14,
-            "max": 14
-          },
-          {
-            "id": "conseiller",
-            "min": 15,
-            "max": 16
-          },
-          {
-            "id": "duelliste",
-            "min": 17,
-            "max": 18
-          },
-          {
-            "id": "emissaire",
-            "min": 19,
-            "max": 21
-          },
-          {
-            "id": "espion",
-            "min": 22,
-            "max": 24
-          },
-          {
-            "id": "intendant",
-            "min": 25,
-            "max": 26
-          },
-          {
-            "id": "noble",
-            "min": 27,
-            "max": 29
-          },
-          {
-            "id": "cavalier",
-            "min": 30,
-            "max": 33
-          },
-          {
-            "id": "chevalier",
-            "min": 34,
-            "max": 34
-          },
-          {
-            "id": "garde",
-            "min": 35,
-            "max": 36
-          },
-          {
-            "id": "gladiateur",
-            "min": 37,
-            "max": 38
-          },
-          {
-            "id": "soldat",
-            "min": 39,
-            "max": 40
-          },
-          {
-            "id": "spadassin",
-            "min": 41,
-            "max": 41
-          },
-          {
-            "id": "chasseur-de-primes",
-            "min": 42,
-            "max": 44
-          },
-          {
-            "id": "messager",
-            "min": 45,
-            "max": 45
-          },
-          {
-            "id": "saltimbanque",
-            "min": 46,
-            "max": 48
-          },
-          {
             "id": "apothicaire",
-            "min": 49,
-            "max": 50
-          },
-          {
-            "id": "erudit",
-            "min": 51,
-            "max": 54
+            "min": 1,
+            "max": 2
           },
           {
             "id": "juriste",
-            "min": 55,
-            "max": 58
+            "min": 3,
+            "max": 6
           },
           {
             "id": "medecin",
-            "min": 59,
-            "max": 60
+            "min": 7,
+            "max": 8
+          },
+          {
+            "id": "erudit",
+            "min": 9,
+            "max": 12
           },
           {
             "id": "sorcier",
-            "min": 61,
-            "max": 64
+            "min": 13,
+            "max": 16
           },
           {
-            "id": "batelier",
-            "min": 65,
-            "max": 65
+            "id": "artisan",
+            "min": 17,
+            "max": 19
           },
           {
-            "id": "contrebandier",
-            "min": 66,
-            "max": 66
+            "id": "enqueteur",
+            "min": 20,
+            "max": 21
           },
           {
-            "id": "marin",
-            "min": 67,
-            "max": 81
+            "id": "marchand",
+            "min": 22,
+            "max": 26
           },
           {
-            "id": "charlatan",
-            "min": 82,
-            "max": 84
+            "id": "bourgeois",
+            "min": 27,
+            "max": 28
           },
           {
-            "id": "entremetteur",
-            "min": 85,
-            "max": 86
+            "id": "milicien",
+            "min": 29,
+            "max": 29
           },
           {
-            "id": "hors-la-loi",
-            "min": 87,
-            "max": 89
+            "id": "conseiller",
+            "min": 30,
+            "max": 31
           },
           {
-            "id": "chasseur",
-            "min": 90,
-            "max": 92
+            "id": "artiste",
+            "min": 32,
+            "max": 32
           },
           {
-            "id": "eclaireur",
-            "min": 93,
-            "max": 97
+            "id": "duelliste",
+            "min": 33,
+            "max": 34
+          },
+          {
+            "id": "emissaire",
+            "min": 35,
+            "max": 37
+          },
+          {
+            "id": "noble",
+            "min": 38,
+            "max": 40
+          },
+          {
+            "id": "espion",
+            "min": 41,
+            "max": 43
+          },
+          {
+            "id": "intendant",
+            "min": 44,
+            "max": 45
           },
           {
             "id": "herboriste",
-            "min": 98,
-            "max": 99
+            "min": 46,
+            "max": 47
+          },
+          {
+            "id": "chasseur",
+            "min": 48,
+            "max": 50
           },
           {
             "id": "mystique",
-            "min": 100,
+            "min": 51,
+            "max": 51
+          },
+          {
+            "id": "eclaireur",
+            "min": 52,
+            "max": 56
+          },
+          {
+            "id": "chasseur-de-primes",
+            "min": 57,
+            "max": 59
+          },
+          {
+            "id": "saltimbanque",
+            "min": 60,
+            "max": 62
+          },
+          {
+            "id": "messager",
+            "min": 63,
+            "max": 63
+          },
+          {
+            "id": "batelier",
+            "min": 64,
+            "max": 64
+          },
+          {
+            "id": "marin",
+            "min": 65,
+            "max": 79
+          },
+          {
+            "id": "contrebandier",
+            "min": 80,
+            "max": 80
+          },
+          {
+            "id": "charlatan",
+            "min": 81,
+            "max": 83
+          },
+          {
+            "id": "entremetteur",
+            "min": 84,
+            "max": 85
+          },
+          {
+            "id": "hors-la-loi",
+            "min": 86,
+            "max": 88
+          },
+          {
+            "id": "cavalier",
+            "min": 89,
+            "max": 92
+          },
+          {
+            "id": "garde",
+            "min": 93,
+            "max": 94
+          },
+          {
+            "id": "chevalier",
+            "min": 95,
+            "max": 95
+          },
+          {
+            "id": "gladiateur",
+            "min": 96,
+            "max": 97
+          },
+          {
+            "id": "spadassin",
+            "min": 98,
+            "max": 98
+          },
+          {
+            "id": "soldat",
+            "min": 99,
             "max": 100
           }
         ]
@@ -1719,6 +2551,130 @@
         "id": "mystique",
         "min": 96,
         "max": 100
+      }
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 36,
+          "note": "Random Class and Career Table, CRB 013 l.21-100"
+        },
+        "entries": [
+          {
+            "id": "erudit",
+            "min": 1,
+            "max": 1
+          },
+          {
+            "id": "sorcier",
+            "min": 2,
+            "max": 5
+          },
+          {
+            "id": "artisan",
+            "min": 6,
+            "max": 10
+          },
+          {
+            "id": "conseiller",
+            "min": 11,
+            "max": 14
+          },
+          {
+            "id": "artiste",
+            "min": 15,
+            "max": 18
+          },
+          {
+            "id": "emissaire",
+            "min": 19,
+            "max": 25
+          },
+          {
+            "id": "noble",
+            "min": 26,
+            "max": 31
+          },
+          {
+            "id": "espion",
+            "min": 32,
+            "max": 35
+          },
+          {
+            "id": "herboriste",
+            "min": 36,
+            "max": 42
+          },
+          {
+            "id": "chasseur",
+            "min": 43,
+            "max": 52
+          },
+          {
+            "id": "mystique",
+            "min": 53,
+            "max": 57
+          },
+          {
+            "id": "eclaireur",
+            "min": 58,
+            "max": 68
+          },
+          {
+            "id": "chasseur-de-primes",
+            "min": 69,
+            "max": 70
+          },
+          {
+            "id": "saltimbanque",
+            "min": 71,
+            "max": 75
+          },
+          {
+            "id": "messager",
+            "min": 76,
+            "max": 78
+          },
+          {
+            "id": "naufrageur",
+            "min": 79,
+            "max": 79
+          },
+          {
+            "id": "hors-la-loi",
+            "min": 80,
+            "max": 85
+          },
+          {
+            "id": "cavalier",
+            "min": 86,
+            "max": 90
+          },
+          {
+            "id": "garde",
+            "min": 91,
+            "max": 92
+          },
+          {
+            "id": "chevalier",
+            "min": 93,
+            "max": 94
+          },
+          {
+            "id": "gladiateur",
+            "min": 95,
+            "max": 96
+          },
+          {
+            "id": "soldat",
+            "min": 97,
+            "max": 100
+          }
+        ]
       }
     ]
   },
@@ -2918,6 +3874,56 @@
         "min": 72,
         "max": 73
       }
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "maison": "Les plages suivent la partie Riverains du tableau 5e (CRB 013 l.77-84) ; La Mer des Griffes les imprime pour celui du Livre de base.",
+        "entries": [
+          {
+            "id": "artilleur-de-navire",
+            "min": 61,
+            "max": 62
+          },
+          {
+            "id": "chansonnier",
+            "min": 63,
+            "max": 63
+          },
+          {
+            "id": "marin-cotier",
+            "min": 64,
+            "max": 67
+          },
+          {
+            "id": "naufrageur-cotier",
+            "min": 68,
+            "max": 68
+          },
+          {
+            "id": "nautonier-cotier",
+            "min": 69,
+            "max": 69
+          },
+          {
+            "id": "officier",
+            "min": 70,
+            "max": 71
+          },
+          {
+            "id": "pretre-marin-de-manann",
+            "min": 72,
+            "max": 72
+          },
+          {
+            "id": "ratisseur-de-plages",
+            "min": 73,
+            "max": 74
+          }
+        ]
+      }
     ]
   },
   {
@@ -2951,6 +3957,36 @@
         "id": "ratisseur-de-plages",
         "min": 74,
         "max": 77
+      }
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "maison": "Les plages suivent la partie Riverains du tableau 5e (CRB 013 l.77-84) ; La Mer des Griffes les imprime pour celui du Livre de base.",
+        "entries": [
+          {
+            "id": "artilleur-de-navire",
+            "min": 69,
+            "max": 70
+          },
+          {
+            "id": "marin-cotier",
+            "min": 71,
+            "max": 76
+          },
+          {
+            "id": "nautonier-cotier",
+            "min": 77,
+            "max": 78
+          },
+          {
+            "id": "ratisseur-de-plages",
+            "min": 79,
+            "max": 82
+          }
+        ]
       }
     ]
   },
@@ -2991,6 +4027,41 @@
         "min": 82,
         "max": 83
       }
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "maison": "Les plages suivent la partie Riverains du tableau 5e (CRB 013 l.77-84) ; La Mer des Griffes les imprime pour celui du Livre de base.",
+        "entries": [
+          {
+            "id": "artilleur-de-navire",
+            "min": 68,
+            "max": 70
+          },
+          {
+            "id": "marin-cotier",
+            "min": 71,
+            "max": 73
+          },
+          {
+            "id": "naufrageur-cotier",
+            "min": 74,
+            "max": 74
+          },
+          {
+            "id": "nautonier-cotier",
+            "min": 75,
+            "max": 76
+          },
+          {
+            "id": "officier",
+            "min": 77,
+            "max": 78
+          }
+        ]
+      }
     ]
   },
   {
@@ -3030,6 +4101,41 @@
         "min": 78,
         "max": 81
       }
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "maison": "Les plages suivent la partie Riverains du tableau 5e (CRB 013 l.77-84) ; La Mer des Griffes les imprime pour celui du Livre de base.",
+        "entries": [
+          {
+            "id": "artilleur-de-navire",
+            "min": 64,
+            "max": 64
+          },
+          {
+            "id": "chansonnier",
+            "min": 65,
+            "max": 65
+          },
+          {
+            "id": "marin-cotier",
+            "min": 66,
+            "max": 75
+          },
+          {
+            "id": "nautonier-cotier",
+            "min": 76,
+            "max": 76
+          },
+          {
+            "id": "officier",
+            "min": 77,
+            "max": 80
+          }
+        ]
+      }
     ]
   },
   {
@@ -3048,6 +4154,21 @@
         "id": "naufrageur-cotier",
         "min": 61,
         "max": 61
+      }
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "maison": "Les plages suivent la partie Riverains du tableau 5e (CRB 013 l.77-84) ; La Mer des Griffes les imprime pour celui du Livre de base.",
+        "entries": [
+          {
+            "id": "naufrageur-cotier",
+            "min": 79,
+            "max": 79
+          }
+        ]
       }
     ]
   },

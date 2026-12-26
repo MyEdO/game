@@ -9,6 +9,24 @@
     "metalness": 0
   },
   {
+    "id": "noyer",
+    "type": "materials",
+    "label": "Noyer ciré",
+    "domain": "prop",
+    "color": "#6e4a2c",
+    "roughness": 0.55,
+    "metalness": 0
+  },
+  {
+    "id": "bois-blond",
+    "type": "materials",
+    "label": "Bois blond",
+    "domain": "prop",
+    "color": "#a8845a",
+    "roughness": 0.8,
+    "metalness": 0
+  },
+  {
     "id": "pierre-atre",
     "type": "materials",
     "label": "Pierre d'âtre",
@@ -69,6 +87,15 @@
     "domain": "prop",
     "color": "#c2b79a",
     "roughness": 0.58,
+    "metalness": 0
+  },
+  {
+    "id": "gres-blond",
+    "type": "materials",
+    "label": "Grès blond",
+    "domain": "prop",
+    "color": "#c5a878",
+    "roughness": 0.92,
     "metalness": 0
   },
   {
@@ -158,6 +185,24 @@
     "label": "Toile bleu-vert",
     "domain": "prop",
     "color": "#3f726c",
+    "roughness": 0.95,
+    "metalness": 0
+  },
+  {
+    "id": "toile-bleue",
+    "type": "materials",
+    "label": "Toile bleue",
+    "domain": "prop",
+    "color": "#2c477c",
+    "roughness": 0.95,
+    "metalness": 0
+  },
+  {
+    "id": "toile-ecarlate",
+    "type": "materials",
+    "label": "Toile écarlate",
+    "domain": "prop",
+    "color": "#8e1f1c",
     "roughness": 0.95,
     "metalness": 0
   },
@@ -304,6 +349,15 @@
     "color": "#8b9096",
     "roughness": 0.45,
     "metalness": 0.4
+  },
+  {
+    "id": "argenterie",
+    "type": "materials",
+    "label": "Argenterie",
+    "domain": "prop",
+    "color": "#c4c8cc",
+    "roughness": 0.28,
+    "metalness": 0.8
   },
   {
     "id": "mailles",
@@ -523,6 +577,24 @@
     "metalness": 0.7
   },
   {
+    "id": "bronze-antique",
+    "type": "materials",
+    "label": "Bronze antique",
+    "domain": "prop",
+    "color": "#938265",
+    "roughness": 0.6,
+    "metalness": 0.4
+  },
+  {
+    "id": "bronze-poli",
+    "type": "materials",
+    "label": "Bronze poli",
+    "domain": "prop",
+    "color": "#b8a478",
+    "roughness": 0.5,
+    "metalness": 0.4
+  },
+  {
     "id": "bronze-patine",
     "type": "materials",
     "label": "Bronze",
@@ -593,6 +665,16 @@
     "color": "#73513a",
     "roughness": 0.85,
     "metalness": 0
+  },
+  {
+    "id": "malepierre",
+    "type": "materials",
+    "label": "Malepierre",
+    "domain": "prop",
+    "color": "#3fa83c",
+    "roughness": 0.2,
+    "metalness": 0,
+    "opacity": 0.85
   },
   {
     "id": "tuile",

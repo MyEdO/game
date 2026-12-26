@@ -18,6 +18,7 @@ import {
 import { heroCombatMount, heroMount, partyFullyMounted } from '../engine/mountTravel';
 import { t } from '../i18n';
 import { dataLabel } from '../data/schemas/dataLabel';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { etatInitialDuJeu, initialNet, type BattleState, type SerieSubie } from './etat';
 import { renvoyerLeHeros } from './partyFlow';
 import { creditBourse } from './bourseFlow';
@@ -32,7 +33,6 @@ import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTes
 import { creerFabriqueDIds } from './idsDuMonde';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { avecLaPosition } from './compagnies';
-import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { moralDeTest } from '../engine/moralDeTest.testkit';
 
 const initial = etatInitialDuJeu();
@@ -40,9 +40,9 @@ const initial = etatInitialDuJeu();
 /** Harnais MINIMAL (get/set) — même patron que `bourseFlow.test.ts`/`partyFlow.test.ts`. */
 function makeHarness(party: Combatant[], possessions: Possession[] = []): { get: Get; set: Set } {
   let state = {
+    catalogue: catalogueDuProcessus(),
     party,
     possessions,
-    catalogue: catalogueDuProcessus(),
     compagnieDuGroupe: initial.compagnieDuGroupe, detenus: initial.detenus,
     ...avecLaPosition(initial, { lieu: lieuDeTest('lieu-1') }),
     flags: {},
@@ -382,7 +382,7 @@ describe('mise en selle hors combat : monter, descendre (#4804, LDB 85 l.112)', 
     remiserLaPossession(get, set, a);
     expect(refus(a)).toEqual({ motif: 'pasAvecLeGroupe' });
     expect(refus(ajouterLaPossession(get, set, vehicule('h1', 'charrette')))).toEqual({ motif: 'pasMontable' });
-    set((s) => ({ possessions: s.possessions.map((p) => (p.uid === b && p.nature === 'bete' ? { ...p, mountInjury: 'boiteux' as const } : p)) }));
+    set((s) => ({ possessions: s.possessions.map((p) => (p.uid === b && p.nature === 'bete' ? { ...p, mountInjuries: ['boiteux' as const] } : p)) }));
     expect(refus(b)).toEqual({ motif: 'pasMontable' });
     set((s) => ({ party: s.party.map((h) => ({ ...h, size: 'enorme' as const })) }));
     expect(refus(ajouterLaPossession(get, set, cheval('h1')))).toEqual({ motif: 'refuseLeCavalier' });

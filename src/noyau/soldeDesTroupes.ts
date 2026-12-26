@@ -12,17 +12,18 @@ import type { CascadeStep } from './pendings';
 import type { BuiltCascadeStep } from './stepBrand';
 import { nombreDHommes, troupesDe } from '../engine/effectifs';
 import { catalogueDu } from '../engine/catalogueDu';
-import { dayIndex } from '../engine/clock';
+import { dayIndex, joursParSemaine } from '../engine/clock';
+import { gagesHebdo } from '../engine/gages';
 import { fromBrass, statusBudgetBrass, toBrass, type Money } from '../engine/money';
 import type { ModLine } from '../engine/types';
 import { ligneDeValeur, testDeRegle } from '../engine/reglesChiffrees';
 import { derivedStake } from '../data/schemas/catalogue/enjeuDeCascade';
-import { statutTenu } from '../engine/social';
+import { actorStatus, statutTenu } from '../engine/social';
 import { entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { garanti } from '../lib/garanti';
 import { payerLesGages } from './bourseFlow';
-import { avecLaCompagnie, compagnieParId, designeLaCompagnie, membresDebout } from './compagnies';
+import { avecLaCompagnie, compagnieParId, designeLaCompagnie, membresDebout, type EtatDesCompagnies } from './compagnies';
 import { compteLesSiens, rejoindreUnLieu } from './garde';
 import { refuserGeste } from './refusVisible';
 import { monoStep, openSequence } from './rollSeam';
@@ -43,6 +44,20 @@ export function soldeDuJour(c: Pick<Compagnie, 'effectif'>, cat: Catalogue): Mon
     return somme + nombre * statusBudgetBrass(tier, standing);
   }, 0));
 }
+
+/** Une semaine des épées de la compagnie `id` : la solde qu'elle verse à ses hommes en nombre, entière ou à demi, et les gages de chaque membre debout. PUR. ADE II 08 l.55-56 ; LDB 75 l.5 */
+export function semaineDesEpees(s: EtatDesCompagnies & CatalogueDeLaPartie, id: IdDeCompagnie): Money {
+  const c = compagnieParId(s, id);
+  const cat = s.catalogue;
+  const hommes = joursParSemaine(cat) * toBrass(soldeDuJour(c ?? {}, cat));
+  return fromBrass(Math.ceil(hommes / (c?.solde?.demie ? 2 : 1)) + membresDebout(s, id).reduce((somme, h) => somme + toBrass(gagesHebdo(actorStatus(h, cat), cat)), 0));
+}
+
+/** Ce que coûtent `jours` jours de la compagnie `c` à qui la paie : la solde de ses hommes en nombre, entière ou à demi ; d'une compagnie franche, ses épées
+ *  (`semaineDesEpees`), membres compris. PUR. ADE II 08 l.55-56 ; AA 04 l.57 */
+const duPour = (s: EtatDesCompagnies & CatalogueDeLaPartie, c: Compagnie, jours: number): Money => fromBrass(Math.ceil(c.franche
+  ? (toBrass(semaineDesEpees(s, c.id)) * jours) / joursParSemaine(s.catalogue)
+  : (toBrass(soldeDuJour(c, s.catalogue)) * jours) / (c.solde?.demie ? 2 : 1)));
 
 /** Ce que la solde des compagnies `ids` ajoute aux Tests de Puissance de leur camp : la pire ligne de celles de leurs hommes en
  *  nombre, demi-solde, ou impayés que leur commandant retient ; vide sinon. PUR. ADE II 08 l.56 */
@@ -75,10 +90,12 @@ const ecrireLaSolde = (set: Set, id: IdDeCompagnie, solde: Compagnie['solde']): 
 
 const dire = (get: Get, fait: FaitDuTour): void => void get().ecrireAuJournal({ sorte: 'tour', fait });
 
-/** Les hommes impayés de la compagnie `id` la quittent : ils rejoignent un lieu de sa faction (`rejoindreUnLieu`), ou se dispersent ; fait `troupe-partie`. */
+/** Les hommes impayés de la compagnie `id` la quittent : ils rejoignent un lieu de sa faction (`rejoindreUnLieu`), ou se dispersent ; fait `troupe-partie`. Franche, elle
+ *  ne se défait pas : son contrat est rompu (`suivreLesFranches`). */
 function laisserPartirLaTroupe(get: Get, set: Set, id: IdDeCompagnie): void {
   const s = get();
   const c = garanti(compagnieParId(s, id), id, 'compagnie impayée');
+  if (c.franche) return void set((x: Jeu) => ({ compagnies: avecLaCompagnie(x.compagnies, id, (y) => ({ ...y, franche: { ...c.franche!, jusqua: s.gameTime } })) }));
   const depuis = c.position?.lieu ?? s.tourDeCampagne!.trajets[id]?.vers.lieu;
   const hommes = nombreDHommes(c.effectif);
   constater(get, set, { compagnie: id }, 'sansGages');
@@ -89,27 +106,29 @@ function laisserPartirLaTroupe(get: Get, set: Set, id: IdDeCompagnie): void {
 
 /** La solde des jours franchis depuis la minute `debut`, à la clôture d'un tour, sous la règle `cout-de-la-guerre` : chaque compagnie hors
  *  d'une garde, et de la faction des déserteurs, qui vit de ce qu'elle prend (`ReglageDuTour.deserteurs`), paie ses hommes en nombre, entiers ou à demi ; une compagnie de l'IA dont la faction compte des hommes à un lieu (`compteLesSiens`)
- *  est payée par lui, valeur maison. Impayés deux jours, ils partent, sauf si son meilleur commandant debout réussit le Test qui les retient
+ *  est payée par lui, valeur maison ; une compagnie franche sous contrat l'est par qui l'emploie, sans cette règle aussi, une faction s'acquittant toujours. Impayés deux jours, ils partent, sauf si le meilleur commandant debout de qui les paie réussit le Test qui les retient
  *  autant de jours que son DR (`retenirLaTroupe`), posé en une séquence. ADE II 08 l.55-56 */
 export function solderLesTroupes(get: Get, set: Set, debut: number): void {
   const cat = catalogueDu(get());
   const jour = dayIndex(get().gameTime);
   const jours = jour - dayIndex(debut);
-  if (!regle('cout-de-la-guerre', cat) || jours <= 0) return;
+  if (jours <= 0) return;
+  const laGuerreCoute = regle('cout-de-la-guerre', cat);
   const { numero } = get().tourDeCampagne!;
   const steps: BuiltCascadeStep[] = [];
   for (const { id, garde } of get().compagnies) {
     const s = get();
     const c = compagnieParId(s, id)!;
-    if (garde || nombreDHommes(c.effectif) === 0 || (c.faction !== undefined && c.faction === s.reglageDuTour?.deserteurs?.faction)) continue;
+    const employeur = c.franche ? c.sert : id;
+    if (garde || (c.franche ? c.franche.jusqua === undefined : !laGuerreCoute || nombreDHommes(c.effectif) === 0) || (c.faction !== undefined && c.faction === s.reglageDuTour?.deserteurs?.faction)) continue;
     const { demie, impayee } = c.solde ?? {};
-    const du = fromBrass(Math.ceil((toBrass(soldeDuJour(c, cat)) * jours) / (demie ? 2 : 1)));
-    if ((c.pilotage && compteLesSiens(s, c.faction)) || payerLesGages(get, set, du, { compagnie: id }) === null) {
+    const parLesSiens = employeur === undefined || (employeur === id && c.pilotage && compteLesSiens(s, c.faction));
+    if (parLesSiens || payerLesGages(get, set, duPour(s, c, jours), { compagnie: employeur }) === null) {
       ecrireLaSolde(set, id, demie ? { demie } : undefined);
       continue;
     }
     const manques = (impayee?.jours ?? 0) + jours;
-    const debout = membresDebout(s, id);
+    const debout = membresDebout(s, employeur);
     if (manques < JOURS_SANS_SOLDE || (impayee?.tenueJusquA ?? -1) >= jour) {
       ecrireLaSolde(set, id, { ...c.solde, impayee: { ...impayee, jours: manques } });
       dire(get, { genre: 'solde', numero, compagnie: designeLaCompagnie(s, id), etat: 'impayee', jours: manques });

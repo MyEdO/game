@@ -18,6 +18,7 @@ import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import { drFixe } from '../engine/tests.testkit';
 import { nomDe } from '../engine/nom';
+import { PASSE } from './laissezPasser.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -44,14 +45,14 @@ describe('L13 — redirections', () => {
   it('Martyr : le prêtre encaisse les Dégâts bruts à 2×BE, la cible ne perd rien', () => {
     const { hero, priest, foes } = setup();
     const E = foes[0];
-    hero.activeEffects = [{ label: 'Martyr', bonus: 0, duration: { scale: 'rounds', left: 4 }, martyrGuard: priest.id }];
+    hero.activeEffects = [{ label: 'Martyr', bonus: 0, duration: { scale: 'rounds', left: 4 }, martyrGuard: { pretre: priest.id, ajoutAuBE: { bonusOf: 'endurance' } } }];
     priest.characteristics.endurance = 30; // BE 3 → doublé 6
     priest.armour.corps = 0;
     priest.wounds = blessuresDeBase(12, 12, priest);
     const heroBefore = hero.wounds.current;
     const res = { hit: true, damage: 10, woundsLost: 7, location: 'corps', critical: false, issue: TOUCHE_DE_TEST } as unknown as AttackResult;
     const weapon = { label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [] } as unknown as Weapon;
-    applyAttackResult(banc.getState, banc.setState, E, hero, weapon, res);
+    applyAttackResult(banc.getState, banc.setState, E, hero, weapon, res, { suite: { passe: PASSE } });
     expect(hero.wounds.current).toBe(heroBefore); // la cible reste indemne (dégâts renvoyés au Martyr)
     expect(priest.wounds.current).toBe(12 - Math.max(0, 10 - 6)); // 10 bruts − 2×BE(3) = 4
   });
@@ -70,7 +71,7 @@ describe('L13 — redirections', () => {
       cast: true, roll: 30, target: 70, sl: drFixe(2), isCritical: false, isFumble: false,
       hit: true, woundsLost: 5, damage: 10, location: 'corps', defenderDefeated: false, issue: { ...TOUCHE_DE_TEST, sort: { id: 'attaques-en-chaine' } },
     };
-    applyCast(banc.getState, banc.setState, hero, [E1], findSpellById('attaques-en-chaine')!, res, true);
+    applyCast(banc.getState, banc.setState, PASSE, hero, [E1], findSpellById('attaques-en-chaine')!, res, true);
     const etapes = banc.getState().battle!.log.flatMap(({ entree: e }) => (e.sorte === 'etapeDuSort' ? [e.etape] : []));
     expect(E1.wounds.current).toBe(0);
     expect(etapes[0], 'LDB 47 l.340').toEqual({ etape: 'rebond', sort: { id: 'attaques-en-chaine' }, cible: { id: E2.id, nom: nomDe(E2) } });

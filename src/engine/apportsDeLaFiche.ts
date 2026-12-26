@@ -28,7 +28,7 @@ export interface PartieDuPorteur {
   readonly whenHolds?: JugeDesConditions;
   readonly milieux?: () => readonly string[];
   readonly aLaReussite?: readonly LigneDeDR[];
-  readonly requete?: Pick<ReverseQuery, 'horsAventure' | 'activite' | 'allies' | 'suiteDeRencontre'>;
+  readonly requete?: Pick<ReverseQuery, 'horsAventure' | 'activite' | 'allies' | 'suiteDeRencontre' | 'concerne'>;
 }
 
 /** Le Test que lisent les jetons du porteur du jet `jet`. */

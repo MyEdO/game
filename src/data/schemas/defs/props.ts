@@ -6,7 +6,7 @@ import { nommerChamps } from '../grammaire/meta';
  * (`src/data/schemas/props.types.ts`) ; l'ENTRÉE elle-même est rendue par `document()`.
  */
 import { z } from 'zod';
-import { cell2Schema, deckCoverSchema, dir8Schema } from '../grammaire/valeurs';
+import { cell2Schema, deckCoverSchema, dir8Schema, exposureLevelSchema } from '../grammaire/valeurs';
 import { affinerAvecCatalogues, idDe, ref } from '../grammaire/ref';
 import { document } from '../grammaire/document';
 import { entreeDe } from '../catalogue/catalogue';
@@ -114,6 +114,8 @@ const doc = document(
     light: nommerChamps(z.strictObject({ radiusM: z.number(), tone: idDe('lightTone').optional(), feu: z.literal(true).optional() }), { radiusM: { label: 'Rayon en mètres' }, tone: { label: 'Ton' }, feu: { label: 'Feu nu', hint: 'Un sort l’allume ou l’éteint' } }).optional(),
     /** VDM 06 l.347 */
     vegetal: z.literal(true).optional(),
+    corruptionExposure: exposureLevelSchema.optional(),
+    profondeurM: z.number().positive().optional(),
     /** DPG 26 l.41-47 */
     objet: ref('trapping').optional(),
     volume: propVolumeRecipeSchema,
@@ -128,6 +130,8 @@ const doc = document(
     cover: { label: 'Couvert', hint: 'Degré de couvert offert (imparfaite/moyenne/totale)' },
     light: { label: 'Source lumineuse', hint: 'Rayon éclairé (en mètres) et ton optionnel de la source' },
     vegetal: { label: 'Plante ou arbre', hint: 'Un sort le fait pousser' },
+    corruptionExposure: { label: 'Influence corruptrice', hint: 'Degré d’Exposition à la Corruption de qui commence son tour sur ce décor ou à son contact' },
+    profondeurM: { label: 'Profondeur sous le sol', hint: 'Jusqu’où le décor plonge sous le sol de sa case, en mètres : pieu battu, épave ou tour dans l’eau' },
     objet: { label: 'Objet montré', hint: 'L’objet que ce décor est, posé dans la scène : son aura et ses runes s’y jouent' },
     volume: { label: 'Recette volumique', hint: 'Primitives (caisse/cylindre/prisme) composant le rendu volumique du décor — cotes en mètres' },
     seatSlots: { label: 'Places assises', hint: 'Ancres, orientation et case d’abord des places offertes par le décor' },
@@ -149,13 +153,13 @@ const doc = document(
   {
     // `volume` : cap cardinal seul (`defs-scenes/scene.ts`, `porteLeMarqueur`).
     espace: { marqueurs: ['volume'] },
-    /** LDB 74 l.43/56/58 ; LDB 14 l.72/81/86 */
+    /** LDB 74 l.43/56/58 ; LDB 14 l.72/81/86 ; LDB 19 l.40 */
     affinerEntree: (entree) =>
       affinerAvecCatalogues(entree.superRefine((v, ctx) => {
-        const e = v as { id: string; light?: unknown; cover?: unknown; opaque?: unknown; source?: unknown; maison?: unknown; svg?: string };
+        const e = v as { id: string; light?: unknown; cover?: unknown; opaque?: unknown; corruptionExposure?: unknown; source?: unknown; maison?: unknown; svg?: string };
         const refus = e.svg === undefined || REPERES_D_UN_DECOR.some((r) => refusDeSvg(e.svg!, r) === null) ? null : `${refusDeSvg(e.svg, 'decor')}, ou « ${Object.values(REPERES['decor-grand']).join(' ')} » pour un grand décor`;
         if (refus) ctx.addIssue({ code: 'custom', path: ['svg'], message: `${e.id} : le dessin ${refus}` });
-        const regles = (['light', 'cover', 'opaque'] as const).filter((k) => e[k] !== undefined);
+        const regles = (['light', 'cover', 'opaque', 'corruptionExposure'] as const).filter((k) => e[k] !== undefined);
         if (regles.length && e.source === undefined && (typeof e.maison !== 'string' || !e.maison))
           ctx.addIssue({
             code: 'custom',

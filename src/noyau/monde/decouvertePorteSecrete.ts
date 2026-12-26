@@ -18,10 +18,14 @@ import type { Effect, Flow } from '../../data/schemas/defs-scenes/effets';
 import { rayonEnCases } from './vision';
 import type { RoomFocus } from './rooms';
 import type { Pt } from './path';
+import { MARQUES_DU_MONDE } from './usable';
 
 /** Un déclencheur EN JEU : authoré (`Trigger`) ou dérivé d'une porte secrète, dont le Flow JOUABLE porte un
  *  Test d'enjeu de catalogue (`testDePorteSecrete`). Même patron d'élargissement que `Layer` (`./scene`). */
 export type TriggerEnJeu = Omit<Trigger, 'flow'> & { flow: Flow };
+
+/** Le drapeau que pose un déclencheur `once` joué : sa marque, lue par `checkTriggers`. */
+export const marqueDuDeclencheur = (id: string): string => `${MARQUES_DU_MONDE.declencheur}${id}`;
 
 /** Porte secrète encore à DÉCOUVRIR : masquée ET jamais tentée. */
 export function porteADecouvrir(scene: Pick<Scene, 'flags'>, seg: WallSeg): boolean {
@@ -65,7 +69,7 @@ function rectDApproche(seg: WallSeg, face: FaceDArete, n: number): Trigger['rect
 }
 
 /** Id STABLE du Trigger dérivé d'une arête : `scene.id` encodé (aucune virgule — `evalCondition` découpe
- *  l'expression de drapeau `__trigger_<id>` sur `,`) + l'arête. */
+ *  l'expression de drapeau de sa marque (`marqueDuDeclencheur`) sur `,`) + l'arête. */
 export function idDeTriggerDePorte(scene: Pick<Scene, 'id'>, seg: WallSeg): string {
   return `porte-secrete~${encodeURIComponent(scene.id)}~${seg.x}~${seg.y}~${seg.side}~${seg.z ?? 0}`;
 }

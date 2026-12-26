@@ -15,6 +15,7 @@ import type { Applique } from './faits';
 import { finDEffet, isConditionLocked, isOutOfAction, removeActiveEffects, retirerLesPions } from './conditions';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { isPrayerFamily } from './combatFeatures/types';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 
 /** Ce qu'un lancement laisse en jeu et qui le nomme : un effet porté, un pion d'État, une zone. */
@@ -125,12 +126,20 @@ export interface EffetsRetires {
  *  chaque effet puis ses États qui partent avec le Sort (#1695), que l'appelant verse à son journal. */
 export function dissipateSpell(combatants: Combatant[], spellId: string, casterId: string | undefined, recueil: Applique, cat: Catalogue = catalogueDuProcessus()): EffetsRetires[] {
   return combatants.flatMap((porteur) => {
-    const local: Applique = [];
     if (porteur.summon?.spellId === spellId && (casterId === undefined || porteur.summon.byId === casterId)) porteur.summon.expiresAtRound = 0;
     const tenus = new Set(porteur.conditions.filter((inst) => isConditionLocked(inst, porteur, cat)).map(({ id }) => id)); // LDB 48 l.353
-    const echus = removeActiveEffects(porteur, (e) => isFromSpell(e, spellId, casterId), local, cat);
-    retirerLesPions(porteur, (p, inst) => !tenus.has(inst.id) && pionLeveAvecLeSort(p, inst, porteur, spellId, casterId, cat), local, cat);
-    recueil.push(...echus.map((e) => finDEffet(porteur, e)), ...local);
-    return echus.length ? [{ porteur, echus }] : [];
+    return retirer(porteur, (e) => isFromSpell(e, spellId, casterId), recueil, cat, (local) => retirerLesPions(porteur, (p, inst) => !tenus.has(inst.id) && pionLeveAvecLeSort(p, inst, porteur, spellId, casterId, cat), local, cat));
   });
+}
+
+/** Retire de `porteur` les effets des Bénédictions et Miracles qu'il porte, comme `dissipateSpell` ceux d'un Sort. HEPG 42 l.95 */
+export const dissiperLesPrieres = (porteur: Combatant, recueil: Applique, cat: Catalogue): EffetsRetires[] =>
+  retirer(porteur, (e) => !!e.sourceSpellId && isPrayerFamily(entreeDe('spells', e.sourceSpellId, cat)?.family), recueil, cat);
+
+function retirer(porteur: Combatant, vise: (e: ActiveEffect) => boolean, recueil: Applique, cat: Catalogue, ensuite?: (local: Applique) => void): EffetsRetires[] {
+  const local: Applique = [];
+  const echus = removeActiveEffects(porteur, vise, local, cat);
+  ensuite?.(local);
+  recueil.push(...echus.map((e) => finDEffet(porteur, e)), ...local);
+  return echus.length ? [{ porteur, echus }] : [];
 }

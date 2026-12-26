@@ -17,7 +17,7 @@ import { testScene } from '../scenes/test-fixture';
 import type { Combatant } from '../engine/types';
 
 let banc: Banc;
-beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(SANS_DEROUTE) }); setCadence('rapide'); });
+beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(SANS_DEROUTE) }); setCadence('auto'); });
 afterEach(() => setCadence('manuel'));
 
 const g = () => banc.getState();
@@ -31,7 +31,7 @@ function poser(H: Combatant, du: Du): void {
   if (du === 'loseNextAction') H.loseNextAction = { kind: 'regle', id: 'maladresse-tableau-des-oups', cause: 'perdue' };
   else if (du === 'loseNextMovement') H.loseNextMovement = { kind: 'regle', id: 'maladresse-tableau-des-oups' };
   else if (du === 'dualStrikeDefensePenalty') H.dualStrikeDefensePenalty = -10;
-  else H.activeEffects = [{ label: 'Racine de mandragore', bonus: 0, duration: { scale: 'rounds', left: 9 }, testDAgir: { tests: [{ characteristic: 'force-mentale', difficulty: 'intermediaire' }], echec: 'choix' } }];
+  else H.activeEffects = [{ label: 'Racine de mandragore', bonus: 0, duration: { scale: 'rounds', left: 9 }, testDAgir: { tests: [{ characteristic: 'force-mentale', difficulty: 'intermediaire' }] } }];
 }
 
 /** Le budget du tour du héros, ses dus relus. */

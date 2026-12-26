@@ -18,6 +18,8 @@ import { evalCondition, type Condition } from '../engine/flowCore';
 import { testValueParts } from '../engine/skills';
 import { passifsPosesSur } from '../engine/suspension';
 import { issuesOffertes } from '../engine/issueDeSeance';
+import { resetCadence, setCadence } from '../engine/cadence';
+import { willAutoResolve } from './combatAuto';
 import { amenager } from './amenagements';
 import { compterLesBiens, compterLesPertes, remettreLesBiens } from './biensDEntreprise';
 import { BETE_DE_FIXTURE, DRESSE_A_LA_CHASSE, LIVRE_DE_LA_BETE, TRAITS_DE_DRESSAGE } from './betesDeFixture.testkit';
@@ -86,6 +88,17 @@ describe('les aménagements d’un niveau (ADE3 06 l.42)', () => {
   it('un choix sans alternative se fait d’office ; un autre attend l’investisseur au plus grand apport', () => {
     const banc = amenage(ouvrir([niveau({ amenagements: [choix('dotation', ['outils']), choix('train', ['ecurie', 'un-char-chacun'])] })], MARQUES, { investisseurs: [PATRON, ASSOCIE] }), 'un-char-chacun');
     expect([poses(banc), biens(banc)]).toEqual([['outils', 'un-char-chacun'], [['vehicule', PATRON], ['vehicule', ASSOCIE], [OUTIL, PATRON]]]);
+  });
+  /** MUTATION : `ouvrirLEtape` dans `amenager` (`noyau/amenagements.ts`) — rouge. */
+  it('en cadence Rapide, le choix d’un aménagement attend le joueur (#7103)', () => {
+    const banc = ouvrir([niveau({ amenagements: [choix('train', ['ecurie', 'garnison'])] })], MARQUES);
+    try {
+      setCadence('rapide');
+      amenager(banc.getState, banc.setState, REF);
+      banc.reprendreLesEnAttente();
+      const { pendingCascade } = banc.getState();
+      expect([pendingCascade?.participants.map((e) => [e.kind, e.chosen]), willAutoResolve(banc.getState()), poses(banc)]).toEqual([[['amenagement', undefined]], false, []]);
+    } finally { resetCadence(); }
   });
   it('un aménagement emploie ses gens, et ses bêtes naissent à l’établissement', () => {
     const banc = amenage(ouvrir([niveau({ amenagements: [choix('a', ['ecurie', 'garnison'], { nombre: 2 })] })], MARQUES));

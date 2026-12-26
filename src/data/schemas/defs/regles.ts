@@ -9,19 +9,29 @@
  * le livre (`rangees`) et les Tests qu'elle nomme (`tests`), que le moteur LIT
  * (`src/engine/reglesChiffrees.ts`) : #1173, commentaire 2.
  */
+import { contrecoupSchema } from '../grammaire/sort';
 import { z } from 'zod';
 import { metaDesChamps, nommerChamps } from '../grammaire/meta';
 import { document } from '../grammaire/document';
 import { opinionsExtremesSchema } from '../grammaire/opinionsExtremes';
 import { degatsDeChuteSchema } from '../grammaire/chute';
-import { composantSchema, perteDeFocalisationSchema, sansMalepierreSchema } from '../grammaire/incantation';
+import {
+  composantSchema,
+  perteDeFocalisationSchema,
+  sansMalepierreSchema,
+  influenceCorruptriceSchema,
+} from '../grammaire/incantation';
 import { desarconnementSchema } from '../grammaire/desarconnement';
 import { elanEnSelleSchema, renversementSchema, tirEnSelleSchema } from '../grammaire/enSelle';
 import { integriteSchema } from '../grammaire/integrite';
 import { faveurDuPacteSchema } from '../grammaire/pacte';
 import { passageSchema } from '../grammaire/passage';
 import { tenebresSchema } from '../grammaire/tenebres';
-import { echangeDActeRuineuxSchema, gainDActeReconnuSchema } from '../grammaire/motivation';
+import {
+  actesDeFoiSchema,
+  gainDActeReconnuSchema,
+  echangeDActeRuineuxSchema,
+} from '../grammaire/motivation';
 import { courseComplexeSchema, epreuvesDePoursuiteSchema } from '../grammaire/poursuite';
 import {
   castingNumberModSchema,
@@ -37,6 +47,7 @@ import {
   sourceRefSchema,
   gainsDeCorruptionSchema,
 } from '../grammaire/valeurs';
+import { walkConditionLeaves } from '../../../engine/flowCore';
 import { REGLE_DU_STATUT } from '../../../engine/ruleRefs';
 import { ref, refs } from '../grammaire/ref';
 import { listeCle } from '../grammaire/collection-cle';
@@ -47,6 +58,7 @@ import { reparationParUnHerosSchema } from '../grammaire/reparation';
 import { recuperationDeMunitionSchema } from '../grammaire/objetMagique';
 import {
   conditionDuTestSchema,
+  conditionSurLaVue,
   sensDuJetonSchema,
   testFixeAVoiesSchema,
   porteurDeTestFixe,
@@ -214,7 +226,7 @@ const doc = document(
     protegesDuSoin: quantiteDuTestSchema.optional(),
     /** CRB 039 l.201 */
     soinAuRepos: z.literal(true).optional(),
-    /** ADE II 04 l.94, l.98, l.371 ; ZI 13 l.878 */
+    /** ADE II 04 l.94, l.98, l.371 ; ZI 13 l.879 */
     creationDArtefact: creationDArtefactSchema.optional(),
     /** DPG 33 l.17, l.37, l.43 */
     runesNaines: runesNainesSchema.optional(),
@@ -244,7 +256,8 @@ const doc = document(
     /** CRB 070 l.123 */
     grimoireSurincante: z.boolean().optional(),
     /** LDB 46 l.89 ; VDM 02 l.157 ; CRB 070 l.127-129 */
-    influenceCorruptrice: enumNomme({ unitesA8: 'Le dé des unités à 8', testRate: 'Tout Test raté', tableRelevee: 'La table mineure relevée à la majeure' }).optional(),
+    influenceCorruptrice: influenceCorruptriceSchema.optional(),
+    contrecoupDuChaos: contrecoupSchema.optional(),
     /** VDM 02 l.205-215 ; CRB 070 l.81-91 */
     table: ref('tableDeSurincantation').optional(),
     /** CRB 070 l.75 */
@@ -273,6 +286,12 @@ const doc = document(
     tenebres: tenebresSchema.optional(),
     /** LDB 17 l.81-83 */
     acteReconnu: gainDActeReconnuSchema.optional(),
+    /** LDB 40 l.29, l.100 */
+    actesDeFoi: actesDeFoiSchema.optional(),
+    /** `target` : la victime ; `caster` : l'auteur. LDB 40 l.25-31 */
+    condition: conditionSurLaVue('Condition de la règle').superRefine((v, ctx) => walkConditionLeaves(v, (c) => {
+      if (c.kind === 'legitimeDefense') ctx.addIssue({ code: 'custom', message: 'La Condition que la règle définit ne se lit pas elle-même.' });
+    })).optional(),
     acteRuineux: echangeDActeRuineuxSchema.optional(),
     /** LDB 15 l.90-94 ; CRB 032 l.108-114 */
     obstaclesDePoursuite: ref('table', undefined, 'tiree').optional(),
@@ -350,7 +369,8 @@ const doc = document(
     drApresContreSort: { label: 'DR après un Contre-sort perdu', hint: 'Le DR que garde le Sort que le Contre-sort n’a pas dissipé' },
     niDuGrimoire: { label: 'NI au grimoire', hint: 'Les modificateurs du NI d’un Sort lu au grimoire' },
     grimoireSurincante: { label: 'Surincantation au grimoire', hint: 'Vrai : un Sort lu au grimoire se surincante' },
-    influenceCorruptrice: { label: 'Influence corruptrice', hint: 'Ce que fait la proximité d’une Influence corruptrice : ce qui déclenche une Incantation Imparfaite, ou la table où elle se lit' },
+    contrecoupDuChaos: { label: 'Contrecoup des Sorts du Chaos', hint: 'Ce que lancer ou focaliser un Sort du Chaos fait risquer au lanceur, sous sa règle optionnelle' },
+    influenceCorruptrice: { label: 'Influence corruptrice', hint: 'Ce que fait la proximité d’une Influence corruptrice au Test d’Incantation ou de Focalisation' },
     table: { label: 'Table de Surincantation', hint: 'La table où se dépense le surplus d’un Sort, colonne Dégâts comprise ; absente : un pas par +2 DR, et le DR s’ajoute aux Dégâts d’un Projectile magique' },
     plafond: { label: 'Plafond de Surincantation', hint: 'Le plus grand nombre de DR dépensés en Surincantation ; absent : sans plafond' },
     reserve: { label: 'Réserve de Focalisation', hint: 'Ce que sert la réserve de Focalisation, et comment' },
@@ -359,6 +379,8 @@ const doc = document(
     drDeSonPropreSort: { label: 'DR contre son propre Sort', hint: 'Le DR ajouté au Test de qui dissipe son propre Sort' },
     drParNiveau: { label: 'DR par Niveau de Talent', hint: 'Le DR qu’un Niveau de Talent ajoute au Test réussi que vise sa ligne « Tests » ; absent : aucun' },
     fourrage: { label: 'Rendement du fourrage', hint: 'Les personnes que nourrit le Test réussi, par méthode' },
+    condition: { label: 'Condition définie', hint: 'Ce que vérifient la victime (cible) et l’auteur (lanceur) pour que la règle s’applique' },
+    actesDeFoi: { label: 'Actes de foi', hint: 'La période où un commandement enfreint et une pénitence ne comptent qu’une fois, et les pénitences de tous les cultes' },
     integrite: { label: 'Intégrité du lieu', hint: 'Ce que risque un lieu fragile et ce qui suit, lu sur les scènes et les temps d’Étape qui désignent la règle' },
     tenebres: { label: 'Ténèbres', hint: 'Ce qu’il en coûte de courir sans voir et de porter la seule lumière' },
     passage: { label: 'Passage étroit', hint: 'Les Tailles qui y tiennent et ce qu’y subit chaque occupant, lus sur les cases des terrains qui désignent la règle' },

@@ -4,6 +4,7 @@
  * MDG 10 l.294 ; PDTC 27 l.267
  */
 import { describe, expect, it } from 'vitest';
+import { PASSE } from './laissezPasser.testkit';
 import { SANS_DEROUTE, catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineCascade } from './cascade.testkit';
 import { startCascade } from './cascade';
@@ -55,7 +56,7 @@ function ouvrir(tous: Combatant[], enCombat = false, scene: Partial<Scene> = {})
 }
 function lancer(b: Banc, id: string, sur: string[], dr = 0): void {
   const auteur = lu(b, 'mage');
-  applyCast(b.getState, b.setState, auteur, sur.map((x) => lu(b, x)), effectiveSpellOf({ spellId: id } as never, auteur, b.getState().catalogue)!, jet(dr), false, undefined, {});
+  applyCast(b.getState, b.setState, PASSE, auteur, sur.map((x) => lu(b, x)), effectiveSpellOf({ spellId: id } as never, auteur, b.getState().catalogue)!, jet(dr), false, undefined, {});
   draineCascade(b.getState, 200);
 }
 const sous = (b: Banc, sort: string) => ['mage', 'ami'].filter((id) => (lu(b, id)?.activeEffects ?? []).some((e) => e.sourceSpellId === sort));

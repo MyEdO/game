@@ -43,10 +43,10 @@ export function suspensionDe<E extends EffetSuspendable>(c: { readonly activeEff
     && (e.suppressedCondition == null || e.suppressedCondition === conditionId));
 }
 
-/** Le Trait `traitId` de `c` est-il suspendu (op `traitSuspendu`), par un passif qu'un autre porteur lui projette ou par un
- *  de ses effets ? TNP 23 l.25 ; FOB 23 l.15 */
+/** Le Trait `traitId` de `c` est-il suspendu, par un passif qu'un autre porteur lui projette ou par un de ses effets (op
+ *  `traitSuspendu`), ou par une suspension de la source (`sourceSuspended`) ? TNP 23 l.25 ; FOB 23 l.15 ; TOS 28 l.73 */
 export function traitSuspendu(c: Pick<Combatant, 'passifsProjetes' | 'activeEffects'>, traitId: string): boolean {
-  return passifsPosesSur(c).some((op) => op.op === 'traitSuspendu' && op.trait.id === traitId);
+  return sourceSuspended(c, { category: 'traits', id: traitId }) || passifsPosesSur(c).some((op) => op.op === 'traitSuspendu' && op.trait.id === traitId);
 }
 
 /** Les passifs que `c` tient sous Condition : ceux de chaque `tantQue` que la projection lui dit tenu (`passifsProjetes`,
@@ -93,12 +93,12 @@ export function parLancement<T extends { lancement?: string }>(poses: readonly T
   return [...groupes.values()];
 }
 
-/** L'effet d'id `effectId` qui agit chez `c` (`effetsAgissants`). */
-export const effetAgissant = <E extends EffetSuspendable & Pick<ActiveEffect, 'effectId'>>(c: { readonly activeEffects?: readonly E[]; readonly pos?: ActiveEffect['surPlace'] }, effectId: string): E | undefined =>
-  effetsAgissants(c).find((e) => e.effectId === effectId);
+/** L'effet d'id `effectId` qui agit chez `c` (`effetsAgissants`), celui qui désigne le Sort `surLeSort` quand il est dit. */
+export const effetAgissant = <E extends EffetSuspendable & Pick<ActiveEffect, 'effectId' | 'surLeSort'>>(c: { readonly activeEffects?: readonly E[]; readonly pos?: ActiveEffect['surPlace'] }, effectId: string, surLeSort?: string): E | undefined =>
+  effetsAgissants(c).find((e) => e.effectId === effectId && (!surLeSort || e.surLeSort === surLeSort));
 
 /** Un effet d'id `effectId` agit-il chez `c` (`effetAgissant`) ? */
-export const effetAgit = (c: Parameters<typeof effetAgissant>[0], effectId: string): boolean => effetAgissant(c, effectId) !== undefined;
+export const effetAgit = (c: Parameters<typeof effetAgissant>[0], effectId: string, surLeSort?: string): boolean => effetAgissant(c, effectId, surLeSort) !== undefined;
 
 /** POSEUR UNIQUE de la suspension — miroir de `sourceSuspended`. `effectId` (facultatif) REMPLACE
  *  l'effet de même id : un porteur qui ne doit jamais empiler deux fenêtres concurrentes le nomme.
@@ -134,6 +134,17 @@ export function quiSEcoule(c: Pick<Combatant, 'activeEffects'>): { effet: (e: Ac
 export const suiviDeLaSuspension = (c: Pick<Combatant, 'activeEffects'>): number | undefined =>
   effetsAgissants(c).flatMap((e) => (suspendLeTemps(e) && e.suspenduJusqua !== undefined ? [e.suspenduJusqua] : [])).reduce<number | undefined>((a, b) => Math.max(a ?? b, b), undefined);
 
+/** `c` est-il privé de ses Talents et de ses Augmentations de Compétence ? AA 12 l.30 */
+export const acquisSuspendus = (c: { readonly activeEffects?: readonly Partial<Pick<ActiveEffect, 'acquisSuspendus'>>[] }): boolean => !!c.activeEffects?.some((e) => e.acquisSuspendus);
+
+/** `c` privé de ses acquis par la manœuvre `manoeuvre`, jusqu'à `avecSesAcquis`, au plus tard à la fin du Round. AA 12 l.30 */
+export function sansSesAcquis<C extends Pick<Combatant, 'activeEffects'>>(c: C, manoeuvre: { id: string; label: string }): C {
+  return { ...c, activeEffects: [...avecSesAcquis(c).activeEffects ?? [], { label: manoeuvre.label, bonus: 0, duration: { scale: 'rounds', left: 1 }, acquisSuspendus: true, source: { kind: 'manoeuvre', id: manoeuvre.id } }] };
+}
+
+/** `c` rendu à ses acquis. AA 12 l.30 */
+export const avecSesAcquis = <C extends Pick<Combatant, 'activeEffects'>>(c: C): C => (acquisSuspendus(c) ? { ...c, activeEffects: c.activeEffects?.filter((e) => !e.acquisSuspendus) } : c);
+
 /** Lève la suspension que `suspendSource` a posée sous l'identité `effectId`. */
 export function leverLaSuspension(c: Combatant, effectId: string): void {
   c.activeEffects = c.activeEffects?.filter((e) => e.effectId !== effectId);
@@ -146,14 +157,13 @@ type PorteurDePassifsPoses = { readonly [K in 'activeEffects' | 'passifsProjetes
 export const passifsPosesSur = (c: PorteurDePassifsPoses): GameOp[] =>
   [...effetsAgissants(c).flatMap((e) => e.passive ?? []), ...passifsRecus(c).map((m) => m.op)];
 
-type Suspension = Extract<GameOp, { op: 'suspendreLObjet' }>;
-const suspendLesObjets = (o: GameOp, parmi: Suspension['parmi']): boolean => o.op === 'suspendreLObjet' && o.parmi === parmi;
+const suspendLesObjets = (o: GameOp, quoi: 'magiques' | 'armure'): boolean => o.op === 'suspendreLObjet' && !!o[quoi] && !o.qualites;
 
-/** `c` a-t-il ôté l'armure qu'il porte (op `suspendreLObjet`, `parmi`) ? VDM 10 l.453 */
+/** `c` a-t-il ôté l'armure qu'il porte (op `suspendreLObjet`, `armure`) ? VDM 10 l.453 */
 export const armureOtee = (c: PorteurDePassifsPoses): boolean =>
   passifsPosesSur(c).some((o) => suspendLesObjets(o, 'armure'));
 
-/** Ce qui endort la magie de tous les objets de `c` (op `suspendreLObjet`, `parmi`), porté par lui ou reçu d'une zone. ADE3 47 l.67 */
+/** Ce qui endort la magie de tous les objets de `c` (op `suspendreLObjet`, `magiques`), porté par lui ou reçu d'une zone. ADE3 47 l.67 */
 export const sommeilDesObjetsMagiques = (c: Pick<Combatant, 'activeEffects' | 'passifsProjetes'>): CodexTarget | undefined =>
   effetsAgissants(c).filter((e) => e.passive?.some((o) => suspendLesObjets(o, 'magiques'))).map(effectRef)
     .concat(passifsRecus(c).filter(({ op }) => suspendLesObjets(op, 'magiques')).map((m) => m.src)).find((src) => src !== undefined);

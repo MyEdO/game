@@ -45,6 +45,7 @@
     "atelier-pnj:construire": "node projets/atelier-pnj/construire.mjs",
     "atelier-des-villes:construire": "node projets/atelier-des-villes/construire.mjs",
     "guide:construire": "node scripts/docs/guide/construire.mjs",
+    "manuel:construire": "node scripts/docs/manuel/construire.mjs",
     "ubersreik:construire": "node projets/ubersreik/construire.mjs",
     "lustrie:construire": "node projets/lustrie/construire.mjs",
     "roguelite:recette": "node projets/roguelite/recette/lot.mjs",
@@ -164,6 +165,7 @@
   "dependencies": {
     "earcut": "3.0.1",
     "fflate": "0.8.4",
+    "meshoptimizer": "1.1.1",
     "three": "^0.188.0",
     "zod": "^4.4.3"
   },
