@@ -153,16 +153,19 @@ describe('le coup de l’invisible, et son repérage', () => {
   });
   it('surprend aussi le héros que frappe un ennemi invisible', () => {
     poserSur(e1, INVISIBLE);
+    const lignes = s().battle!.log.length;
     doAttack(banc.getState, banc.setState, PASSE, lu(e1), lu('h1'));
-    expect(surpris('h1')).toBe(true);
-    expect(s().pendingDefense).toBeNull();
+    expect(lu('h1').activeEffects?.filter((e) => e.source?.id === 'adversaire-invisible')).toHaveLength(1);
+    expect(JSON.stringify(s().battle!.log.slice(lignes))).toContain('surpris');
+    expect(s().pendingDefense, 'une cible Surprise ne s’oppose pas').toBeNull();
   });
 
   /** `victime` se souvient du coup de `invisible`, puis son tour s'ouvre `rounds` Rounds plus tard, tous ses dés à `de`. */
   const auTourDe = (victime: string, invisible: string, rounds: number, de: number): void => {
-    doAttack(banc.getState, banc.setState, PASSE, lu(invisible), lu(victime));
+    if (invisible === 'h1') frapper();
+    else doAttack(banc.getState, banc.setState, PASSE, lu(invisible), lu(victime));
     poserSur(victime, { op: 'removeCondition', id: { id: 'surpris' }, value: 1 });
-    banc.setState({ pendingDefense: null, pendingCascade: null, battle: { ...s().battle!, round: s().battle!.round + rounds } });
+    banc.setState({ pendingAttack: null, pendingDefense: null, pendingCascade: null, battle: { ...s().battle!, round: s().battle!.round + rounds } });
     deDeCombat(de);
     ouvrirLeTourSuivant(banc, invisible, victime);
   };

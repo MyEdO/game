@@ -17,7 +17,7 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { poserBattleRng } from './battleRng';
 import { jeterLeD100 } from './battleRng.testkit';
 import { frozenOpposedBatchStep, rollFrozenOpposedAttacker, runCombatFlow } from './combat/triggeredTest';
-import { draineCascade } from './cascade.testkit';
+import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
 import { runFlow } from './combatEffects';
 import { combatReduit, heroDuDuel, MELEE } from './combatDeTest.testkit';
 import { applyAttackResult, doAttack, resolveAttack, startDisengage } from './combatFlow';
@@ -155,17 +155,19 @@ describe('le Test adverse sans fenêtre', () => {
     expect(etape().result!.success && avant.success).toBe(false);
   });
 
-  it('l’attaquant du Désengagement se relance avant l’Esquive', () => {
+  it('l’attaquant du Désengagement se relance, l’Esquive gardée', () => {
     enCombat();
     maudire('e1', 'h1');
     lu('h2').engagedWith = ['e1']; lu('e1').engagedWith = ['h2'];
     banc.setState({ battle: { ...s().battle!, turn: s().battle!.order.indexOf('h2') } });
-    des(5);
     startDisengage(banc.getState, banc.setState, lu('h2'));
-    const { atk } = s().pendingDisengage!;
+    des(5, 60);
+    s().jetLancer('desengagement');
+    const { atk, def } = s().pendingDisengage!;
     des(97);
     s().jetImposerLaRelance('desengagement');
     expect([atk!.roll, s().pendingDisengage!.atk!.roll, lu('h1').fortune]).toEqual([5, 97, 1]);
+    expect(s().pendingDisengage!.def!.roll).toBe(def!.roll);
   });
 
   it('dans une bande, la rangée de l’adversaire se lance et se relance au siège du lanceur', () => {
@@ -228,20 +230,22 @@ describe('les autres coups et l’opposition d’une bande', () => {
   const cible = () => attaqueDuTir().target;
   const attaqueDuTir = () => s().pendingDefense!.result!.attackerDetail!;
 
-  it('un tir dévié se montre sur sa victime ; relancé, il manque, touche celle qu’il visait, ou dévie de nouveau', () => {
+  it('un tir dévié se montre avant le dé de sa victime ; relancé, il manque, touche celle qu’il visait, ou dévie de nouveau', () => {
     tirer(1);
     const seuil = cible();
     const issue = (de: number) => {
       tirer(seuil + 5);
-      expect([s().pendingDefense!.defenderId, s().pendingDefense!.result!.hit], 'dévié').toEqual(['e2', true]);
+      expect([s().pendingDefense!.defenderId, s().pendingDefense!.result!.hit], 'dévié').toEqual(['h2', false]);
       des(de, SEUL_ENGAGE);
       s().jetImposerLaRelance('defense');
       const pd = s().pendingDefense!;
       return [pd.defenderId, pd.result!.hit, lu('h1').fortune, defense()];
     };
-    expect([issue(97), issue(2), issue(seuil + 6)]).toEqual([['h2', false, 1, 'dejaRelance'], ['h2', true, 1, 'dejaRelance'], ['e2', true, 1, 'dejaRelance']]);
+    expect([issue(97), issue(2), issue(seuil + 6)]).toEqual([['h2', false, 1, 'dejaRelance'], ['h2', true, 1, 'dejaRelance'], ['h2', false, 1, 'dejaRelance']]);
     const avant = lu('e2').wounds.current;
+    des(SEUL_ENGAGE);
     s().jetValider('defense');
+    draineCascade(banc.getState, 5);
     expect(s().pendingDefense ?? null).toBeNull();
     expect(lu('e2').wounds.current).toBeLessThan(avant);
   });
@@ -277,7 +281,7 @@ describe('les autres coups et l’opposition d’une bande', () => {
     des(5, 97);
     const attaque = resolveAttack(banc.getState, lu('e1'), lu('h2'), lu('e1').weapons[0], jeterLeD100)!;
     applyAttackResult(banc.getState, banc.setState, lu('e1'), lu('h2'), attaque.weapon, attaque.res, { suite: { dualMain: { offWeaponUid: 'o', par: 'machine' } } } as never);
-    draineCascade(banc.getState, 5);
+    while (s().pendingCascade && !s().pendingDefense) avanceEtapeCascade(banc.getState);
     const pd = s().pendingDefense!;
     expect(pd.suite).toMatchObject({ mode: 'machine', coup: { secondeFrappe: true } });
     expect(pd.atk.roll).toBe(reverseRoll(attaque.res.attackerRoll));
