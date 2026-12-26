@@ -2,13 +2,13 @@
    ce qui s'en dit autour. Toute cote est une cote de la maquette 1920 × 1080, fois l'unité `--u` de la fenêtre ;
    un téléphone a la sienne, et range autrement ce qui se lit (à la fin). Ses teintes, communes à ses fenêtres
    (`fenetresDeScene.css`) et au noir d'un passage, sont celles du thème (`themes.ts`). */
-:is(.grande-scene, .gs-voile, .en-scene) {
+:is(.grande-scene, .gs-voile, .en-scene, .accueil-de-campagne) {
   --gs-nuit: #0c1a1e; --gs-fond: 10, 22, 26; --gs-noir: 5, 9, 11; --gs-os: #f1e9d8; --gs-os-2: #b9bfb4; --gs-voile: #c23b2a; --gs-toile: #efe3c8; --gs-lune: #7fb9b2; --gs-or: #e9b757; --gs-perte: #ffb9a6;
   --gs-arme: var(--gs-voile); --gs-arme-survol: #d64b38; --gs-sur-arme: var(--gs-os); --gs-sur-arme-2: #ffe9df; --gs-touche-armee: #ffffff66; --gs-survol: #c23b2a80; --gs-survol-leger: #c23b2a55;
   --gs-ferme: #7f8a86; --gs-ferme-2: #97a09a; --gs-refuse: #8d9892; --gs-rond: #38555a; --gs-marque: var(--gs-toile);
   --gs-socle-heros: #7fd0c6; --gs-halo: transparent; --gs-halo-cle: rgba(233, 183, 87, .55); --gs-seuil: #e9b75766, #e9b75722; --gs-lumiere: none; --gs-lumiere-de-nuit: linear-gradient(#22386aa8, #1a2a4ecc);
 }
-[data-theme-du-kit="malepierre"] :is(.grande-scene, .gs-voile, .en-scene) {
+[data-theme-du-kit="malepierre"] :is(.grande-scene, .gs-voile, .en-scene, .accueil-de-campagne) {
   --gs-nuit: #0e0a14; --gs-fond: 15, 10, 21; --gs-noir: 8, 5, 12; --gs-os: #f4ead5; --gs-os-2: #b9b0bd; --gs-voile: #c9973c; --gs-toile: #e8d9b4; --gs-lune: #b3a4d6; --gs-or: #e5b657; --gs-perte: #ff9d8a;
   --gs-arme: linear-gradient(#e2b659, #b98630); --gs-arme-survol: linear-gradient(#efc66b, #c9973c); --gs-sur-arme: #1b1208; --gs-sur-arme-2: #372405; --gs-touche-armee: #1b120888; --gs-survol: #c9973c40; --gs-survol-leger: #c9973c33;
   --gs-ferme: #8b8291; --gs-ferme-2: #a097a5; --gs-refuse: #978e9c; --gs-rond: #3a2f45; --gs-marque: #fff3d0;
