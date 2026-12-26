@@ -21,7 +21,8 @@ import { sceneEntitySchema } from '../../data/schemas/defs-scenes/scene';
 import { armourPhysiqueAt } from '../../engine/armourBypass';
 import { forceDuPorteur } from '../../engine/characteristics';
 import { listesDeSorts, refusDesSortsChoisis } from '../../engine/sortsDuPnj';
-import { choixOuvertsDuGabarit, libelleDeLOption, quotasDesGabarits, refusDesGabarits } from '../../engine/gabaritsDeCreature';
+import { choixOuvertsDuGabarit, choixParDefautDuGabarit, libelleDeLOption, quotasDesGabarits, refusDesGabarits } from '../../engine/gabaritsDeCreature';
+import { porteurDuProfil } from '../../engine/trappingChoices';
 import { adresseDeCreation } from '../../engine/adresseDeCreation';
 import { tableTotale } from '../../lib/tableTotale';
 import { weaponFromTrait } from '../../engine/creatureEquip';
@@ -554,9 +555,10 @@ describe('gabarit de créature — le Domaine que pratique un peuple (TT 11 l.25
     id: 'grand-chaman-de-test', type: 'creatureTemplates', label: 'Grand chaman', source: TT, caracteristiques: {}, talents: [{ id: 'magie-des-arcanes', choix: true }], sorts: { domaine: 2 },
     options: [{ id: 'second-domaine', talents: [{ id: 'magie-des-arcanes', spec: 'feu' }], parDomaine: [{ domaine: { id: 'feu' }, nombre: 1 }] }],
   };
+  const CHAMAN_RESERVE = { ...GRAND_CHAMAN, id: 'chaman-reserve-de-test', talents: [{ id: 'magie-des-arcanes', choix: ['bete'] }] };
   const reserve = catalogueDeTest({
     ...livre,
-    'creatures.json': [...livre['creatures.json'], NOTRE, AUTRE] as never, 'creatureTemplates.json': [...livre['creatureTemplates.json'], GRAND_CHAMAN] as never,
+    'creatures.json': [...livre['creatures.json'], NOTRE, AUTRE] as never, 'creatureTemplates.json': [...livre['creatureTemplates.json'], GRAND_CHAMAN, CHAMAN_RESERVE] as never,
     'domains.json': documents['domains.json']!.map((d) => (d.id === 'bete' ? { ...d, onlyGroups: ['gobelins'] } : d)) as never,
   });
   const gabarit = (spec: string, options?: string[]) => fixtures([{ id: GRAND_CHAMAN.id, choix: { talents: [{ id: 'magie-des-arcanes', spec }], ...(options ? { options } : {}) } }]);
@@ -566,6 +568,13 @@ describe('gabarit de créature — le Domaine que pratique un peuple (TT 11 l.25
     expect([refus(NOTRE.id, 'bete'), refus(AUTRE.id, 'bete'), refus(AUTRE.id, 'feu')]).toEqual([0, 1, 0]);
     const offerts = (groupes: string[]) => choixOuvertsDuGabarit(GRAND_CHAMAN.id, reserve, groupes)[0].options.map((o) => o.spec);
     expect([offerts(['gobelins-et-snotlings']).includes('bete'), offerts(['humains']).includes('bete')]).toEqual([true, false]);
+  });
+
+  /** MUTATION : une première option absente gardée au choix (`premieres`, `engine/gabaritsDeCreature.ts`) — rouge. */
+  it('à qui n’en pratique aucun Domaine, le gabarit se refuse au lieu de planter', () => {
+    const neuf = (ref: string) => fixtures([{ id: CHAMAN_RESERVE.id, choix: choixParDefautDuGabarit(CHAMAN_RESERVE.id, porteurDuProfil(entreeDe('creatures', ref, reserve)!, reserve), reserve) }]);
+    expect(refusDesGabarits(neuf(NOTRE.id), NOTRE.id, reserve)).toEqual([]);
+    expect(refusDesGabarits(neuf(AUTRE.id), AUTRE.id, reserve)).toHaveLength(1);
   });
 
   it('l’éditeur n’offre le Domaine réservé qu’aux personnages de ses Groupes', () => {

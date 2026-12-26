@@ -145,7 +145,7 @@ export function choixParDefautDuGabarit(id: string, porteur: PorteurDArme, cat: 
   const ouverts = choixOuvertsDuGabarit(id, cat, porteur.groups);
   const premieres = (sorte: ChoixOuvertDeGabarit['sorte']) => {
     const deLaSorte = ouverts.filter((o) => o.sorte === sorte);
-    return deLaSorte.map((o, i) => o.options[deLaSorte.slice(0, i).filter((p) => p.options === o.options).length] ?? o.options[0]);
+    return deLaSorte.flatMap((o, i) => o.options[deLaSorte.slice(0, i).filter((p) => p.options === o.options).length] ?? o.options.slice(0, 1));
   };
   const competences = premieres('competences');
   const talents = premieres('talents');
