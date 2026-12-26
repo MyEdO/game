@@ -51318,7 +51318,7 @@
       "page": 161,
       "note": "LDB 14 l.81 « Cible protégée par une couverture moyenne (une barrière en bois, par exemple). »"
     },
-    "maison": "Couverture moyenne retenue pour la façade du comptoir en bois, par analogie avec la barrière en bois (LDB 14 l.81) · rayon maison calé sur la bougie (LDB 74 l.43, 10 m)",
+    "maison": "Couverture moyenne retenue pour la façade du comptoir en bois, par analogie avec la barrière en bois (LDB 14 l.81) · rayon maison de 10 m calé sur la bougie (LDB 74 l.43)",
     "light": {
       "radiusM": 10,
       "tone": "chandelle"
