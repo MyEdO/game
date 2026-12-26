@@ -136,12 +136,17 @@ export function memoireDisponibleMo(env, mesure = mesureMemoireDisponibleMo) {
 }
 
 /** Borne du vieil espace V8 d'un worker de la suite, en Mo (`--max-old-space-size`, posée par
- *  `vitest.config.ts`, vérifiée par `src/tasDesWorkers.testkit.ts`). Paramètre de BANC, mesuré le
+ *  `vitest.config.ts`, vérifiée par `src/tas-des-workers.test.ts`). Paramètre de BANC, mesuré le
  *  2026-09-26 sur un conteneur de 4 cœurs et 15,7 Go, 3 workers (#1801) : sans borne, V8 taille le
  *  tas de chaque processus sur la machine (8 240 Mo par worker) ; à 2 048 Mo deux workers meurent
  *  (2 043 Mo vivants après compaction) ; à 3 072 Mo, suite en 339 s, pic système 11,8 Go,
  *  `worker perdu 0`. */
 export const TAS_WORKER_MO = 3072
+
+/** Taille d'une moitié du jeune espace V8 d'un worker de la suite, en Mo (`--max-semi-space-size`, posée par
+ *  `vitest.config.ts`). Paramètre de BANC, mesuré le 2026-12-26 sur huit fichiers et 3 workers (#5041) : 638 s de
+ *  processeur au défaut de V8, 612 s à 64 Mo, 610 s à 128 Mo. */
+export const JEUNE_ESPACE_MO = 64
 
 /** Délai d'un test Vitest, en ms (`testTimeout` de `vitest.config.ts`) : paramètre de
  *  BANC, deux fois le test au délai commun le plus lourd mesuré en CI (15,3 s le 2026-12-23, #5041 ; #1619) ; le

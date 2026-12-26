@@ -6,7 +6,11 @@ import { defineConfig } from 'vitest/config';
 import { proseSource } from './scripts/source/prose-source-plugin.mjs';
 import { EXCLUSIONS_DE_LA_SUITE, RACINES_DE_LA_SUITE } from './scripts/guards/lib/racinesDeLaSuite.mjs';
 import { argumentsDeGenerationCode, verdictDeGenerationCode } from './scripts/gates/generationCode.mjs';
-import { DELAI_DE_TEST_MS, TAS_WORKER_MO } from './scripts/test/partition.mjs';
+import {
+  DELAI_DE_TEST_MS,
+  TAS_WORKER_MO,
+  JEUNE_ESPACE_MO,
+} from './scripts/test/partition.mjs';
 import { ARMEMENT_DU_SOURCE, envDeRendu } from './scripts/guards/lib/serrureDesProjets.mjs';
 
 // La zone Source/ s'arme sous test (#5573) : ce processus, où joue `proseSource()`, et ses workers forks qui en héritent ;
@@ -44,7 +48,7 @@ export default defineConfig({
     isolate: false,
     restoreMocks: true,
     pool: 'forks',
-    execArgv: [`--max-old-space-size=${TAS_WORKER_MO}`],
+    execArgv: [`--max-old-space-size=${TAS_WORKER_MO}`, `--max-semi-space-size=${JEUNE_ESPACE_MO}`],
     logHeapUsage: true,
     reporters: ['default', fileURLToPath(new URL('./scripts/test/dureesVitest.mjs', import.meta.url))],
     testTimeout: DELAI_DE_TEST_MS,
