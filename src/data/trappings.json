@@ -10582,7 +10582,18 @@
       "book": "livre-de-base",
       "page": 302
     },
-    "matiere": "organique"
+    "matiere": "organique",
+    "consumable": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "ops": [
+          {
+            "op": "nourrir"
+          }
+        ]
+      }
+    }
   },
   {
     "id": "gros-morceau-de-viande",
@@ -30074,7 +30085,18 @@
       "book": "mer-des-griffes",
       "page": 127
     },
-    "matiere": "organique"
+    "matiere": "organique",
+    "consumable": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "ops": [
+          {
+            "op": "nourrir"
+          }
+        ]
+      }
+    }
   },
   {
     "id": "ration-nourriture-preservee",
@@ -30119,7 +30141,18 @@
       "book": "mer-des-griffes",
       "page": 127
     },
-    "matiere": "organique"
+    "matiere": "organique",
+    "consumable": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "ops": [
+          {
+            "op": "nourrir"
+          }
+        ]
+      }
+    }
   },
   {
     "id": "ration-soupe-chou-fermente",
@@ -30165,7 +30198,18 @@
       "book": "mer-des-griffes",
       "page": 127
     },
-    "matiere": "organique"
+    "matiere": "organique",
+    "consumable": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "ops": [
+          {
+            "op": "nourrir"
+          }
+        ]
+      }
+    }
   },
   {
     "id": "boussole",
@@ -38364,7 +38408,18 @@
       "page": 131,
       "note": "DSLF 124 l.7-24"
     },
-    "matiere": "organique"
+    "matiere": "organique",
+    "consumable": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "ops": [
+          {
+            "op": "nourrir"
+          }
+        ]
+      }
+    }
   },
   {
     "id": "ghal-maraz",
@@ -47289,6 +47344,17 @@
       "chance": 20,
       "maladie": {
         "id": "courante-galopante"
+      }
+    },
+    "consumable": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "ops": [
+          {
+            "op": "nourrir"
+          }
+        ]
       }
     }
   },

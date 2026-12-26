@@ -126,7 +126,7 @@ import { effetChangeLesArmes, rapprocherDesMutations, recomputeLoadout, type Tra
 import { afflictionsDe, changerLesAfflictions, isFrenzied, isFrenzyCapable, restoreSuppressedPsych } from './psychology';
 import { hasActiveFlag } from './activeFlags';
 import { applyActiveEffect } from './effetsActifs';
-import { isFromSpell } from './dispel';
+import { isFromSpell, lancerDe } from './dispel';
 import { isVehicle } from './coque';
 import { groupMatch } from './groups';
 import { applyOps, resolveWindowDuration } from './ops';
@@ -1747,11 +1747,15 @@ export function conditionGating(c: Combatant, cat: Catalogue, sauf?: (etat: Cond
   return { noAction, cannotDefend, sansCouvertDeStructure, movement, rampe, interdit, competences, augmentationsIgnorees, determination, volInterdit, ambitions };
 }
 
-/** Ce que les effets portés ou projetés imposent au tour de `c` (op `tourImpose`), chacun nommé, avec le lanceur du Sort qui
- *  l'impose. AA 06 l.531 ; VDM 08 l.345-346 */
-export function toursImposes(c: Combatant, cat: Catalogue): { op: Extract<GameOp, { op: 'tourImpose' }>; source: NomDeDonnee; lanceurId: string | undefined }[] {
-  return passifsSubis(c, cat).flatMap((m) => (m.op.op === 'tourImpose'
-    ? [{ op: m.op, source: dataLabel(passivePartLine(m, 0, cat).label), lanceurId: m.de ?? effetsAgissants(c).find((e) => e.passive?.some((o) => o === m.op))?.spell?.casterId }] : []));
+/** Ce que les effets portés ou projetés imposent au tour de `c` (op `tourImpose`), chacun nommé, avec le lanceur et le Sort qui
+ *  l'impose. AA 06 l.531 ; PDTC 27 l.15 ; VDM 08 l.345-346 */
+export function toursImposes(c: Combatant, cat: Catalogue): { op: Extract<GameOp, { op: 'tourImpose' }>; source: NomDeDonnee; lanceurId: string | undefined; sort: string | undefined }[] {
+  return passifsSubis(c, cat).flatMap((m) => {
+    if (m.op.op !== 'tourImpose') return [];
+    const effet = effetsAgissants(c).find((e) => e.passive?.some((o) => o === m.op));
+    const lancer = effet && lancerDe(effet);
+    return [{ op: m.op, source: dataLabel(passivePartLine(m, 0, cat).label), lanceurId: m.de ?? lancer?.casterId, sort: lancer?.spellId }];
+  });
 }
 
 /** L'attaque du plus proche que son tour impose à `c`, prise `parmi` ses adversaires ou toutes les créatures : celle d'un

@@ -115,8 +115,8 @@ function solderLaPartDue(c: Combatant, facteurs: ReadonlyMap<string, number>, en
 }
 
 /** Nombre de rations portées par un héros. */
-export function rationCount(c: Combatant): number {
-  return (c.items ?? []).filter(isRation).length;
+export function rationCount(c: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
+  return (c.items ?? []).filter((i) => isRation(i, cat)).length;
 }
 
 /** Donne `n` rations, une par une, au membre de `membres` qui en porte le moins (le premier à égalité), sans plafond
@@ -125,7 +125,7 @@ export function rationCount(c: Combatant): number {
 export function donnerLesRations(membres: readonly Combatant[], n: number, idNeuf: FabriqueDId, cat: Catalogue, source: SourceDuFait): Applique {
   const recues = new Map<Combatant, ItemInstance[]>();
   for (let i = 0; i < n && membres.length; i++) {
-    const h = membres.reduce((moins, m) => (rationCount(m) < rationCount(moins) ? m : moins));
+    const h = membres.reduce((moins, m) => (rationCount(m, cat) < rationCount(moins, cat) ? m : moins));
     const ration = itemFromGive({ trappingId: 'ration' }, idNeuf, undefined, undefined, contexteDeNaissanceDObjet(h, cat), cat);
     recevoirLObjet(h, ration, cat);
     recues.set(h, [...(recues.get(h) ?? []), ration]);
@@ -314,7 +314,7 @@ export const vivresDuGroupe: GardeManger = () => 'repas';
 /** Le sac du héros : ses objets `isRations` (`uids` : ceux-là seuls), dans l'ordre de l'inventaire. LDB 66 l.20 */
 export function rationsDuSac(c: Combatant, cat: Catalogue = catalogueDuProcessus(), uids?: readonly string[]): GardeManger {
   return (besoin, a) => {
-    const prises = (c.items ?? []).filter((i) => isRation(i) && (!uids || uids.includes(i.uid))).slice(0, besoin);
+    const prises = (c.items ?? []).filter((i) => isRation(i, cat) && (!uids || uids.includes(i.uid))).slice(0, besoin);
     if (prises.length < besoin) return null;
     const vivres = new Set(prises.map((it) => it.trappingId));
     const [seul] = vivres;
@@ -364,7 +364,7 @@ export const eauAssureeParmi = (membres: readonly Combatant[]): boolean => membr
 export function joursDeVivres(c: Combatant, cat: Catalogue): number {
   if (hasActiveFlag(c, 'noHunger')) return Infinity;
   const { due, normale } = partsDuJour(c, facteursDesQualites(c, cat), cat);
-  const rations = rationCount(c);
+  const rations = rationCount(c, cat);
   return (Math.floor(rations / due) + Math.floor((rations % due) / normale)) * (subsisteAvecPeu(c, cat) ? 2 : 1) + (c.hunger?.coveredDay ? 1 : 0);
 }
 

@@ -308,6 +308,7 @@ import {
   bouclierUtilisable,
   refusDuMecanisme,
   retirerLesUnites,
+  allongeDeLaPrise,
 } from '../engine/items';
 import { itemCapability } from '../engine/capabilities';
 import { decorVise } from './monde/decorVise';
@@ -2294,7 +2295,7 @@ export function createCombatSlice(get: Get, set: Set) {
       const objetDe = objetDuNarratif(s.campaignNarratif, s.catalogue);
       const pickable = ent && entityPickables(s.scene, ent, s.flags, objetDe, s.objetsAuSol, s.catalogue).find((p) => p.key === key);
       if (!ent || !pickable) return void refuserGesteDuSiege(get, set, { motif: 'ramasserInconnu' });
-      if (!active.pos || !aPorteeDe(get().scene, active.pos, ent, get().catalogue)) return void refuserGesteDuSiege(get, set, { motif: 'ramasserHorsDePortee', objet: dataLabel(pickable.label) });
+      if (!active.pos || !aPorteeDe(get().scene, active.pos, ent, get().catalogue, allongeDeLaPrise(active, s.objetsAuSol[entityId]?.[0].enc ?? 0, get().catalogue))) return void refuserGesteDuSiege(get, set, { motif: 'ramasserHorsDePortee', objet: dataLabel(pickable.label) });
       if (s.objetsAuSol[entityId]) {
         const faits = ramasserDuSol(get, set, entityId, active.id);
         set({ battle: { ...markActed(get, set), action: null, log: prolonger(get(), get().battle!.log, faits.map((e) => evDAction('objet', 'ramassage', e, active.id))) } });

@@ -689,6 +689,10 @@ export const ctxDuPoseur = (z: BattleZone, vise: Combatant, presents: Combatant[
   };
 };
 
+/** Ce que la zone `z` pose sur qui la traverse ou la tient dure ce qu'elle dure, au nom de son Sort. VDM 10 l.449-455 */
+const dureeEtSortDeLaZone = (z: BattleZone): Pick<OpsCtx, 'defaultDurationRounds' | 'defaultUntilTime' | 'defaultDuree' | 'sourceSpellId'> =>
+  ({ ...ctxDeLaDuree(z.duration), ...(z.source?.kind === 'sort' ? { sourceSpellId: z.source.id } : {}) });
+
 /** Ce qu'une zone fait à `cible` : le Flow à jouer dans le contexte de son poseur (`jouerLaPriseDeZone`,
  *  `noyau/combat/triggeredTest.ts`), ou la raison qui l'en laisse indemne. */
 export type PriseDeZone = {
@@ -709,7 +713,7 @@ export function priseDeLaTraversee(
   if (z.franchit ? bordFranchi(z, corps, [depart, ...path], z.franchit, scene, cat) === undefined : !zoneTraversee(z, corps, path, scene, cat)) return null;
   const sansEffet = zoneSansEffetSur(z, mover, cat);
   const franchissement = z.passiveDesPris && z.id ? { franchissement: { entrant: mover.id, zone: z.id } } : {};
-  return { zone: z, cible: mover, ...(caster ? { caster } : {}), ctx: { ...ctxDuPoseur(z, mover, [mover], cat), ...franchissement }, flow: z.onCross, ...(sansEffet ? { sansEffet } : {}) };
+  return { zone: z, cible: mover, ...(caster ? { caster } : {}), ctx: { ...ctxDuPoseur(z, mover, [mover], cat), ...dureeEtSortDeLaZone(z), ...franchissement }, flow: z.onCross, ...(sansEffet ? { sansEffet } : {}) };
 }
 
 /** La traversée de `z` ouvre-t-elle un Test ? Elle se joue alors après celles qui n'en ouvrent pas. LDB 48 l.749 */
@@ -740,8 +744,7 @@ export function prisesDuRound(
     !c.dead && !isOutOfAction(c, cat) && !tempsSuspendu(c) && dedans(c) && zoneTargets(z, c, caster, cat) && !zoneSansEffetSur(z, c, cat));
   return [
     ...(duLanceur && caster ? prises(duLanceur, [caster], {
-      ...(milieu ? { centreDeZone: milieu, casesDeZone: z.tiles } : {}), ...ctxDeLaDuree(z.duration), ...(z.drDOption !== undefined ? { drDOption: z.drDOption } : {}),
-      ...(z.source?.kind === 'sort' ? { sourceSpellId: z.source.id } : {}),
+      ...(milieu ? { centreDeZone: milieu, casesDeZone: z.tiles } : {}), ...dureeEtSortDeLaZone(z), ...(z.drDOption !== undefined ? { drDOption: z.drDOption } : {}),
     }) : []),
     ...(perRound ? prises(perRound, concernes((c) => zoneCovers(z, c, scene, cat) && !(z.abri && milieu && aCouvert(c, milieu)))) : []),
     ...(quiLaVoit && milieu ? prises(quiLaVoit, concernes((c) => !isStructure(c) && voit(c, milieu))) : []),

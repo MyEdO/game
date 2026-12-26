@@ -15,6 +15,7 @@ import { draineCascade } from './cascade.testkit';
 import { applyStructureCriticalToTarget, checkBattleOver, commitPlacedZone, leverLeSort } from './combatFlow';
 import { armeDePosteDeTest, armeDeTest, objetDeTest } from '../engine/objetsDeTest.testkit';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { ouvrirLeTourSuivant } from './ouvertureDuTour.testkit';
 import { wardedAgainst } from './combat/hitModifiers';
 import { crochetDuFeu } from './feuDuDecor';
 import { heightAt } from './monde/scene';
@@ -155,6 +156,14 @@ describe('Les dimensions d’une zone', () => {
     const passe = (prises: string[], m: number) => atteint(c(prises, m), 'e', 3);
     expect([passe([], 0), passe([], 1), passe(['hauteur'], 1), passe(['hauteur'], 2)]).toEqual([false, true, false, true]);
     expect(lignes(c(['longueur'], 0)).length).toBeGreaterThan(lignes(c([], 0)).length);
+  });
+
+  it('Édifice érigé : chaque +2 DR passe un Round de plus à bâtir, l’Action du lanceur prise à autant de ses tours (VDM 04 l.361)', () => {
+    const pris = (prises: string[]) => {
+      const c = lancer(auCombat(E('e', 28)), 'edifice-erige', { en: { x: 3, y: 4 }, prises });
+      return [0, 1, 2].map(() => { ouvrirLeTourSuivant(c.banc, 'e', 'l'); draineCascade(c.banc.getState, 40); return c.banc.getState().battle!.acted; });
+    };
+    expect([pris([]), pris(['hauteur']), pris(['hauteur', 'longueur'])]).toEqual([[false, false, false], [true, false, false], [true, true, false]]);
   });
 
   it('Pont : (Bonus de Force Mentale) mètres de côté, un seul côté de plus par +2 DR (LDB 47 l.463-471)', () => {

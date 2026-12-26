@@ -58,7 +58,7 @@ export const eauDuLieu = (s: Pick<Jeu, 'etatsPosesDesLieux' | 'gameTime'>, lieu:
  *  contraire se lève (`LEVE`). */
 export function crochetDeLEtatDuLieu(get: Get, set: Set): Required<Pick<OpsCtx, 'onEtatDuLieu'>> {
   return {
-    onEtatDuLieu: ({ etat: posee, duree: { unite } }, n) => {
+    onEtatDuLieu: ({ etatDuLieu: posee, duree: { unite } }, n) => {
       const { gameTime, catalogue } = get();
       const refus = refusDeLEtatDuLieu(get());
       const lieu = lieuDuFret(get());

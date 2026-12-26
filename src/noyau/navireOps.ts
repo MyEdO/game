@@ -389,7 +389,7 @@ export function faitsDesVivres(coque: Combatant, avant: readonly LotDeVivres[], 
 function gaterLesProvisions(get: Get, set: Set, coque: Combatant, pct: number, source: SourceDuFait | undefined, cat: Catalogue): EntreeDuJournal[] {
   const lignes: EntreeDuJournal[] = [];
   const restes = Object.fromEntries(get().party.flatMap((h) => {
-    const rations = (h.items ?? []).filter(isRation);
+    const rations = (h.items ?? []).filter((i) => isRation(i, cat));
     const gatees = rations.slice(0, Math.floor(rations.length * pct / 100));
     if (!gatees.length) return [];
     const porteur = structuredClone(membreParId(get(), h.id) ?? h);

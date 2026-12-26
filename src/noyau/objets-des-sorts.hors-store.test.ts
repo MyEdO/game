@@ -87,12 +87,12 @@ function optionsDeLObjet(banc: Banc, cible: string, s: { id: string }, dr = 0): 
 }
 
 describe('`cibleObjet` : le filtre des objets visés', () => {
-  it('la nature et la valeur, jamais la bourse : LDB 47 l.230 ; DSLF 018 l.49', () => {
+  it('la nature, la valeur, la bourse pleine parmi ce qui a de la valeur, elle seule : LDB 47 l.230 ; DSLF 018 l.49', () => {
     const banc = ouvrir([pion('mage', 'heros', 0), pion('a', 'heros', 1, [objet('ration'), objet('vin-bouteille'), objet('epee'), objet('eau'), objet('bourse', { money: { gold: 5, silver: 0, brass: 0 } })])]);
     const uids = (filtre: object) => objetsDuSort(lu(banc, 'mage'), lu(banc, 'a'), FEINTE(filtre), undefined, banc.getState().catalogue).map((o) => o.uid).sort();
     expect(uids({ nature: 'aliment' })).toEqual(['ration']);
     expect(uids({ nature: 'liquide' })).toEqual(['eau', 'vin-bouteille']);
-    expect(uids({ deValeur: true })).toEqual(['epee', 'ration', 'vin-bouteille']);
+    expect(uids({ deValeur: true })).toEqual(['bourse', 'epee', 'ration', 'vin-bouteille']);
     expect(uids({})).toEqual(['eau', 'epee', 'ration', 'vin-bouteille']);
   });
   it('`nombre: tous` les joue tous, sans choix à faire : DSLF 018 l.49', () => {

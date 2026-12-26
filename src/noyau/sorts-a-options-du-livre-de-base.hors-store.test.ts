@@ -10,7 +10,7 @@ import { stacks } from '../engine/conditions';
 import { contractDisease } from '../engine/disease';
 import { skillDRBonus } from '../engine/drDuPorteur.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { itemFromTrappingById } from '../engine/items';
+import { itemFromTrappingById, objetsAPrix } from '../engine/items';
 import { castInfo, castPenaltyLine, castPenaltyMod, castingValue, focalisationValue, priereFeraitPecher, type CastResult } from '../engine/magic';
 import { liveMorphRef } from '../engine/polymorph';
 import { tailleCourante } from '../engine/size';
@@ -253,7 +253,7 @@ describe('Chaque prise joue la clause', () => {
     prendre(banc, 'riche-pauvre-mendiant-voleur', 'effet', 'effet');
     valider(banc);
     repondre(banc, 'bourse-vide', 'tenue-riche', 'objet-cache');
-    expect([skillDRBonus(qui('c'), { id: 'marchandage' }, {}, CAT), !!qui('c').items![0].inapercu]).toEqual([1, true]);
+    expect([skillDRBonus(qui('c'), { id: 'marchandage' }, {}, CAT), objetsAPrix(qui('c'), CAT).length === 0]).toEqual([1, true]);
     expect(['c', 'l'].map((id) => actorStatus(qui(id), CAT).tier)).toEqual(['or', 'bronze']);
   });
 

@@ -814,7 +814,7 @@ function quitterSonTerrain(get: Get, set: SetFn, c: Combatant, echus: readonly A
 
 /** Joue sur `c` le Flow `flow` que son effet `e` porte, au nom de cet effet et de son lanceur. */
 function jouerLeFlowDeLEffet(get: Get, set: SetFn, c: Combatant, e: ActiveEffect, flow: Flow): void {
-  const opsCtx: ContexteDOps = { label: e.label, origineDuCoup: e.origineDuCoup, ...(e.source ? { source: e.source } : {}), ...(e.sourceSpellId ? { sourceSpellId: e.sourceSpellId } : {}) };
+  const opsCtx: ContexteDOps = { label: e.label, origineDuCoup: e.origineDuCoup, ...(e.source ? { source: e.source } : {}), ...(e.sourceSpellId ? { sourceSpellId: e.sourceSpellId } : {}), ...(e.objetUid ? { objet: e.objetUid } : {}) };
   const lancer = lancerDe(e);
   const caster = (lancer && porteurParId(get(), lancer.casterId)) ?? c;
   runCombatFlow({ get, set, target: c, caster, label: e.label, opsCtx }, flow);

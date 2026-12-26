@@ -215,8 +215,8 @@ export const MATRICE_DES_OPS_POSEES: readonly CasDOpPosee[] = [
     attendus: () => unique({ op: 'horsDuMonde' }, undefined, objetTenu(EPEE)),
   },
   {
-    nom: 'poserLEtatDeLObjet', porteur: { ...ARME, items: [{ ...EPEE }] }, ctx: { objet: EPEE.uid }, ops: [{ op: 'poserLEtatDeLObjet', etat: 'conserve', durationHours: 2 }],
-    attendus: () => unique({ op: 'poserLEtatDeLObjet', etat: 'conserve' }, { minutes: 120 }, objetTenu(EPEE)),
+    nom: 'poserLEtatDeLObjet', porteur: { ...ARME, items: [{ ...EPEE }] }, ctx: { objet: EPEE.uid, defaultUntilTime: 120 }, ops: [{ op: 'poserLEtatDeLObjet', etat: { id: 'conserve' } }],
+    attendus: () => unique({ op: 'poserLEtatDeLObjet', etat: { id: 'conserve' } }, { minutes: 120 }, objetTenu(EPEE)),
   },
   {
     nom: 'transformerLObjet', porteur: { ...ARME, items: [{ ...EPEE }] }, ctx: { objet: EPEE.uid }, ops: [{ op: 'transformerLObjet', en: { memeObjet: true }, quantite: 2 }],

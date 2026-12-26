@@ -1174,6 +1174,12 @@ function pousserLeDe(get: Get, set: SetFn, spec: Parameters<typeof pushDie>[1], 
   ouvrirAuSlotLibre(get, set, () => pushDie(set, spec, purpose));
 }
 
+/** Le choix de garder le tirage tombé, `resultat`, ou de le relancer (`DECISION_DE_RELANCE`) ; l'automate garde. DSLF 022 l.5 */
+const choixDeRelance = (resultat: string) => ({
+  icon: 'navigation/des' as const, defaultChoice: 'garder',
+  options: [{ key: 'garder', label: t('op.tirage.garder', { resultat }) }, { key: 'relancer', label: t('verbe.relancer') }],
+});
+
 /** OUVRE à la porte UN dé demandé par les ops de `cible`, au porteur qui le jette : l'auteur de l'effet pour un dé posé
  *  (`DemandeDe.posee`), la cible sinon, le monde pour la coque du navire de campagne. #1508 ; `.claude/rules/moteur-et-flux.md` */
 function ouvrirDesDOps(get: Get, set: SetFn, cible: Combatant, ops: GameOp[], ctx: OpsCtx, demande: DemandeDe, groupe?: string): void {
@@ -1197,9 +1203,7 @@ function ouvrirDesDOps(get: Get, set: SetFn, cible: Combatant, ops: GameOp[], ct
   if (demande.decision !== undefined) {
     const { label, ...etape } = spec;
     ouvrirAuSlotLibre(get, set, () => pushStep(set, (i) => choiceStep({
-      ...etape, id: `${spec.id}-${i}`, icon: 'navigation/des', label, actorId: porteur.id,
-      options: [{ key: 'garder', label: t('op.tirage.garder', { resultat: demande.decision! }) }, { key: 'relancer', label: t('verbe.relancer') }],
-      defaultChoice: 'garder',
+      ...etape, id: `${spec.id}-${i}`, label, actorId: porteur.id, ...choixDeRelance(demande.decision!),
     }), purpose));
     return;
   }
@@ -1224,6 +1228,14 @@ function ouvrirDesDOps(get: Get, set: SetFn, cible: Combatant, ops: GameOp[], ct
  * `opsDeCle`/`opsDeGroupe` (`desDeLaGrappe`) ; l'applier du `kind` ouvre le dé suivant ou joue le demandeur.
  */
 function pousserUnDeDuMonde(get: Get, set: SetFn, kind: 'operationsDuMondeDe' | 'valeurLieeDe' | 'possessionDe' | 'effetDe', demande: DemandeDe, porteurId: string | undefined, meta: CascadeStepMeta, groupe?: string): void {
+  const porte = { ...(porteurId === undefined ? {} : metaDesVoyageurs(voyageursDuHeros(get(), porteurId))), ...meta, differeLaSuite: true, opsDeCle: demande.cle, ...(groupe ? { opsDeGroupe: groupe } : {}) };
+  const { decision } = demande;
+  if (decision !== undefined) {
+    ouvrirAuSlotLibre(get, set, () => pushStep(set, (i) => choiceStep({
+      id: `${kind}-${demande.cle}-${i}`, kind, label: demande.libelle, actorId: garanti(porteurId, kind, 'porteur de la décision'), meta: porte, ...choixDeRelance(decision),
+    }), accueilDuMonde));
+    return;
+  }
   pousserLeDe(get, set, {
     id: `${kind}-${demande.cle}`,
     kind,
@@ -1233,7 +1245,7 @@ function pousserUnDeDuMonde(get: Get, set: SetFn, kind: 'operationsDuMondeDe' | 
     worldOwner: true,
     ...(demande.unite ? { unite: demande.unite } : {}),
     ...(demande.auMJ ? { auMJ: demande.auMJ } : {}),
-    meta: { ...(porteurId === undefined ? {} : metaDesVoyageurs(voyageursDuHeros(get(), porteurId))), ...meta, differeLaSuite: true, opsDeCle: demande.cle, ...(groupe ? { opsDeGroupe: groupe } : {}) },
+    meta: porte,
   }, accueilDuMonde);
 }
 
@@ -1361,7 +1373,7 @@ export function desDeLaGrappe(step: CascadeStep, { steps, index }: { steps: Casc
   const des = new Map<string, number>();
   for (const s of steps.slice(0, index + 1)) {
     const cle = s.meta?.opsDeCle;
-    const valeur = s.de?.result?.total ?? s.table?.result?.roll ?? (s.kind === 'operationsDe' && (s.chosen === 'garder' || s.chosen === 'relancer') ? DECISION_DE_RELANCE[s.chosen] : undefined);
+    const valeur = s.de?.result?.total ?? s.table?.result?.roll ?? ((s.kind === 'operationsDe' || s.kind === 'operationsDuMondeDe') && (s.chosen === 'garder' || s.chosen === 'relancer') ? DECISION_DE_RELANCE[s.chosen] : undefined);
     if (groupeDe(s) === groupe && typeof cle === 'string' && valeur !== undefined) des.set(cle, valeur);
   }
   return des;
@@ -4849,7 +4861,7 @@ export const TABLES = {
      *  suivant ouvert s'il en reste, sinon l'op rejouée avec eux. CRB 046 l.9 */
     operationsDuMondeDe: (get, set, step, _hero, sctx) => {
       const o = opsDeLEtape(step)?.[0];
-      if (!o || !step.de?.result) return;
+      if (!o || (!step.de?.result && !step.chosen)) return;
       const des = desDeLaGrappe(step, sctx);
       const heros = Array.isArray(step.meta?.mondeHeros) ? step.meta.mondeHeros.filter((x): x is string => typeof x === 'string') : [];
       const label = typeof step.meta?.mondeLabel === 'string' ? step.meta.mondeLabel : undefined;

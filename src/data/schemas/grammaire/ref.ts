@@ -129,6 +129,8 @@ export const TYPES = {
   tableDeSurincantation: { espace: 'surincantation.json', catalogue: 'tables de Surincantation' },
   // CRB 039 l.211-215 ; CRB 097 l.15-17 : `symptoms.json › groupeDeRemede` nomme un groupe de la règle des remèdes du commerce.
   groupeDeRemedes: { espace: 'regles.json#[remedes-du-commerce].groupesDeSymptomes', catalogue: 'groupes de remèdes du commerce' },
+  // LDB 47 l.97 ; RM 48 l.179
+  etatDObjet: { espace: 'etats-d-objet.json', catalogue: 'états d’un objet' },
   quality: { espace: 'qualities.json', catalogue: 'qualités' },
   characteristic: { espace: 'characteristics.json', catalogue: 'caractéristiques' },
   steamBreakdown: { espace: 'steam-breakdown.json#entries', catalogue: 'pannes de navire à vapeur' },

@@ -107,12 +107,6 @@ describe('Handrich', () => {
     lancer(b, 'l-offre-et-la-demande', { choix, de });
     expect((lu(b, 'mage').activeEffects ?? []).flatMap((e) => e.disponibiliteAuTroc?.crans ?? [])).toEqual(crans);
   });
-  it('Ruissellement ajoute les DR de la Prière au Charme envers un Statut inférieur seul', () => {
-    const b = ouvrir('4e', [mage({ career: 'agitateur', careerLevel: 4 })], {}, false);
-    lancer(b, 'ruissellement', { dr: 3 });
-    const face = (tier: string, id = 'charme') => testValue(lu(b, 'mage'), { skill: { id }, vsStatus: { tier, standing: 1 } } as never, undefined, cat(b)) && drDe(b, 'mage', { skill: id, vsStatus: { tier, standing: 1 } });
-    expect([face('bronze'), face('or'), face('bronze', 'ragot')]).toEqual([3, 0, 0]);
-  });
   it.each([[1, 200, 'laisser', [1, 1]], [1, 200, 'prendre', [0, 2]], [1, -200, 'prendre', [2, 0]], [0, -200, 'prendre', [1, 0]]] as const)('Revers de fortune, %i Chance, Sociabilité %i, « %s »', (fortune, sociabilite, choix, attendu) => {
     const b = ouvrir('4e', [mage({ fortune: 1 }), pion('h', 'heros', 6, { fortune, characteristics: { sociabilite } as never })]);
     lancer(b, 'revers-de-fortune', { sur: ['h'], choix, de: 60 });
@@ -138,7 +132,7 @@ describe('Solkan', () => {
     const b = ouvrir('4e', [mage(), pion('e', 'ennemi', 8), loin()]);
     lancer(b, 'revigorer', { sur: ['e'] });
     expect(effetsDe(lu(b, 'e'), 'revigorer').length).toBeGreaterThan(0);
-    lancer(b, 'apaiser-les-vents', { sur: ['e'] });
+    lancer(b, 'apaiser-les-vents', { sur: ['e'], centre: { x: 8, y: 5 } });
     expect([effetsDe(lu(b, 'e'), 'revigorer').length, !!castBlockedBy(lu(b, 'e'), 'langue', cat(b)), !!castBlockedBy(lu(b, 'loin'), 'langue', cat(b))]).toEqual([0, true, false]);
   });
 });

@@ -5,24 +5,36 @@
 import { describe, expect, it } from 'vitest';
 import { JEU_DE_TEST_5E, catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineCascade } from './cascade.testkit';
-import { applyCast, ciblesDeLIncantation, effectiveSpellOf } from './combatFlow';
+import { applyCast, castTargetBlock, ciblesDeLIncantation, effectiveSpellOf, menerLeCouple } from './combatFlow';
+import { offresDesGestesOfferts } from './combatSlice';
+import { auLieuDeCulte, CULTE, toutJouer } from './cultes.testkit';
+import { emitCombatEvent } from './combatEvents';
 import { avecLaPosition } from './compagnies';
+import { poserLObjet, refusDeRamasserHorsCombat } from './objetsAuSol';
 import { emptyScene } from './monde/scene';
+import { casesDeLaZdE } from './monde/zones';
+import { echelleDe } from '../geometry/grid';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 import { ouvrirLeRepos } from './restFlow';
+import { deDeCombat, franchirLeRound, lancerLeRoundDu } from './ouvertureDuTour.testkit';
 import { carteEcrite } from './worldMap';
 import { purgeClockEffects } from './upkeep';
+import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { bourseBrass, withBourseMoney } from '../engine/bourse';
+import { fromBrass } from '../engine/money';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { flowDUsage } from '../engine/consumables';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { isRation, itemFromTrappingById, objetsAPrix, recomputeLoadout, trappingDuCatalogue, valeurDeLObjet } from '../engine/items';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
-import { removeActiveEffects } from '../engine/conditions';
-import { lignesDuTestDeMagie, type CastResult } from '../engine/magic';
+import { castBlockedBy, lignesDuTestDeMagie, type CastResult } from '../engine/magic';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { skillDRBonus } from '../engine/drDuPorteur.testkit';
+import { apercoit } from '../engine/perception';
+import { estMagique } from '../engine/qualities/dispatch';
 import { rationCount } from '../engine/provisions';
-import { applyOps } from '../engine/ops';
+import { applyOps, type GameOp } from '../engine/ops';
+import { objetsDuSort } from '../engine/objetsDuSort';
 import { drFixe } from '../engine/tests.testkit';
 import type { Combatant, ItemInstance } from '../engine/types';
 
@@ -54,10 +66,17 @@ const biens = (banc: Banc, id: string): ItemInstance[] => lu(banc, id).items ?? 
 /** Le Sort `id` du mage, son effet au choix `option` retenu. */
 const sort = (banc: Banc, id: string, option?: string) => effectiveSpellOf({ spellId: id, effetAuChoix: option } as Parameters<typeof effectiveSpellOf>[0], lu(banc, 'mage'), banc.getState().catalogue)!;
 /** `id` lancé par le mage sur `cible`, son effet `option`, l'objet `vise` ; l'étape de choix ouverte prend `choix`. */
-const lancer = (banc: Banc, cible: string, id: string, { vise, option, choix, res = {} }: { vise?: string; option?: string; choix?: string; res?: Partial<CastResult> } = {}): void => {
-  applyCast(banc.getState, banc.setState, lu(banc, 'mage'), [lu(banc, cible)], sort(banc, id, option), jet(res), false, undefined, vise === undefined ? {} : { objetsVises: { [cible]: vise } });
+const lancer = (banc: Banc, cible: string, id: string, { vise, option, choix, pose, res = {} }: { vise?: string; option?: string; choix?: string; pose?: { x: number; y: number }; res?: Partial<CastResult> } = {}): void => {
+  applyCast(banc.getState, banc.setState, lu(banc, 'mage'), [lu(banc, cible)], sort(banc, id, option), jet(res), false, undefined, {
+    ...(vise === undefined ? {} : { objetsVises: { [cible]: vise } }), ...(pose ? { pose: discDe(banc, pose) } : {}),
+  });
   if (choix !== undefined) choisir(banc, choix);
   draineCascade(banc.getState);
+};
+/** Le disque de 3 m qu'un Sort pose à `centre`. */
+const discDe = (banc: Banc, centre: { x: number; y: number }) => {
+  const forme = { kind: 'disque' as const, rayon: 3 };
+  return { centre, forme, cases: casesDeLaZdE(forme, centre, centre, 0, echelleDe(banc.getState().scene)) };
 };
 function choisir(banc: Banc, cle: string): void {
   const seq = banc.getState().pendingCascade;
@@ -70,6 +89,12 @@ const avancer = (banc: Banc, minutes: number): void => {
   purgeClockEffects(banc.getState, banc.setState, minutes);
 };
 const JOUR = 24 * 60;
+/** `id` marche par les cases `xs` de sa rangée. */
+const marcher = (banc: Banc, id: string, ...xs: number[]): void => {
+  const chemin = xs.map((x) => ({ x, y: 5 }));
+  menerLeCouple(banc.getState, banc.setState, lu(banc, id), chemin, chemin.slice(1));
+  banc.setState((s) => ({ battle: { ...s.battle! } }));
+};
 
 describe('l’état d’un vivre', () => {
   it('« Conservation » en préserve un, choisi par la cible, le temps du Sort : CRB 070 l.245', () => {
@@ -97,6 +122,24 @@ describe('l’état d’un vivre', () => {
     expect(repas({ id: 'epice' })).toContain('"difficulty":"facile"');
     expect([repas(undefined, 'repas-mauvais').includes('exposeDisease'), repas({ id: 'sain' }, 'repas-mauvais').includes('exposeDisease')]).toEqual([true, false]);
     expect(repas({ id: 'sain' }, 'repas-mauvais')).toContain('nourrir');
+  });
+  it('un état écrit au catalogue suffit : ce qu’il ajoute au repas, ce dont il garde, et sa fin avec sa cause', () => {
+    const effet = (...ops: GameOp[]) => ({ kind: 'effet', effet: { type: 'ops', ops } }) as const;
+    const etat = { type: 'etats-d-objet', source: { book: 'livre-de-base', page: 240 } } as const;
+    const cat = catalogueDeTest({
+      ...livreDe(catalogueDuJeu5e()), 'etats-d-objet.json': [
+        { ...etat, id: 'sale', label: 'Salé', repas: effet({ op: 'condition', id: { id: 'sonne' } }) },
+        { ...etat, id: 'scelle', label: 'Scellé', passager: true, empeche: ['sale'] },
+      ],
+    });
+    const c = pion('mage', 'heros', 0, [objet('ration'), objet('ration', { uid: 'r2' })]);
+    const poser = (id: string, uid: string) => applyOps(c, [{ op: 'poserLEtatDeLObjet', etat: { id } }], { idNeuf: idsDeTest, catalogue: cat, objet: uid, defaultUntilTime: 90 });
+    poser('scelle', 'ration');
+    poser('sale', 'ration');
+    poser('sale', 'r2');
+    expect(c.items!.map((i) => i.etat)).toEqual([{ id: 'scelle', jusquA: 90 }, { id: 'sale' }]);
+    expect(c.items!.map((i) => isRation(i, cat))).toEqual([true, false]);
+    expect(JSON.stringify(flowDUsage(c.items![1], trappingDuCatalogue(cat), cat))).toContain('sonne');
   });
   it('« Goût du feu » épice un plat du lanceur, qui le mange par son geste : VDM 10 l.467', () => {
     const banc = ouvrir([pion('mage', 'heros', 0, [objet('ration')])]);
@@ -184,6 +227,20 @@ describe('l’eau et la table d’un lieu : LDB 48 l.712 ; LDB 49 l.20 ; CRB 072
     banc.setState({ gameTime: banc.getState().gameTime + JOUR });
     expect(repas(banc)).toBe(true);
   });
+  it('l’offrande qu’épargne « Exigence de Rhya » se fait dans un temple, pour une pistole et un an : ADE3 64 l.19', () => {
+    const banc = auLieuDeCulte('temple', [pion('mage', 'heros', 0)]);
+    banc.setState((s) => ({ party: s.party.map((h) => withBourseMoney(h, fromBrass(20), idsDeTest)) }));
+    const offert = () => (lu(banc, 'mage').activeEffects ?? []).some((e) => e.effectId === 'offrande-a-la-nature');
+    banc.getState().prendreLOffre(CULTE, 'offrande-a-la-nature');
+    toutJouer(banc, () => true);
+    expect([bourseBrass(lu(banc, 'mage')), offert()]).toEqual([8, true]);
+    avancer(banc, 399 * JOUR);
+    expect(offert()).toBe(true);
+    avancer(banc, 2 * JOUR);
+    expect(offert()).toBe(false);
+    banc.getState().prendreLOffre(CULTE, 'offrande-a-la-nature');
+    expect([bourseBrass(lu(banc, 'mage')), offert()]).toEqual([8, false]);
+  });
   it('« Exigence de Rhya » épargne qui a fait une offrande, et stérilise la terre à la cinquième victime : ADE3 64 l.19-21', () => {
     const joue = (offrande: boolean) => {
       const banc = auBourg();
@@ -246,23 +303,87 @@ describe('l’objet pris en main, gardé hors du monde, inaperçu', () => {
     draineCascade(banc.getState, 40, undefined, (e) => (['bourse-vide'].find((k) => e.options?.some((o) => o.key === k))));
     expect([dr('marchandage'), dr('subornation')]).toEqual([1, 0]);
   });
-  it('l’état, la garde et l’inaperçu d’un objet survivent à la sauvegarde', () => {
-    const banc = ouvrir([pion('mage', 'heros', 0, [objet('ration', { etat: { id: 'conserve', jusquA: 9000 } }), objet('epee', { horsDuMonde: { sort: 'coffre-en-bois', parLeSort: true } }), objet('bouclier', { inapercu: { jusquA: 9000 } })])]);
+  it('« Substance de l’Ombre » cache aussi un objet, non celui qui le porte, et finit hors de l’ombre : VDM 08 l.530-534', () => {
+    const banc = ouvrir([pion('mage', 'heros', 0, [objet('epee'), objet('dague')]), pion('e', 'ennemi', 3)], true);
+    applyCast(banc.getState, banc.setState, lu(banc, 'mage'), [lu(banc, 'mage')], sort(banc, 'substance-de-l-ombre', 'objet'), jet(), false);
+    choisir(banc, 'dague');
+    draineCascade(banc.getState);
+    const cat = banc.getState().catalogue;
+    const aPrix = () => objetsAPrix(lu(banc, 'mage'), cat).map((i) => i.uid);
+    expect([aPrix(), apercoit(lu(banc, 'e'), lu(banc, 'mage'), cat, 'net')]).toEqual([['epee'], true]);
+    marcher(banc, 'mage', 0, 1);
+    expect(aPrix()).toEqual(['epee', 'dague']);
+  });
+  it('l’état et la garde d’un objet survivent à la sauvegarde', () => {
+    const banc = ouvrir([pion('mage', 'heros', 0, [objet('ration', { etat: { id: 'conserve', jusquA: 9000 } }), objet('epee', { horsDuMonde: { sort: 'coffre-en-bois', parLeSort: true } })])]);
     const relu = ouvrir([pion('mage', 'heros', 0)]);
     chargerSurLeBanc(relu, sauverLeBanc(banc));
-    expect(biens(relu, 'mage').map((i) => [i.uid, i.etat, i.horsDuMonde, i.inapercu])).toEqual(biens(banc, 'mage').map((i) => [i.uid, i.etat, i.horsDuMonde, i.inapercu]));
+    expect(biens(relu, 'mage').map((i) => [i.uid, i.etat, i.horsDuMonde])).toEqual(biens(banc, 'mage').map((i) => [i.uid, i.etat, i.horsDuMonde]));
+  });
+});
+
+describe('la main qui s’allonge, le morceau pris à sa cible', () => {
+  it('« Longue allonge » ramasse et soulève 2 d’Encombrement au plus, à la portée du Sort : DSLF 018 l.23', () => {
+    const banc = ouvrir([pion('mage', 'heros', 0, [objet('dague'), objet('hallebarde'), objet('epee')])]);
+    for (const [uid, x] of [['dague', 3], ['hallebarde', 3], ['epee', 8]] as const) {
+      banc.setState({ partyPos: { x, y: 5 } });
+      poserLObjet(banc.getState, banc.setState, uid);
+    }
+    banc.setState({ partyPos: { x: 0, y: 5 } });
+    const refus = () => Object.entries(banc.getState().objetsAuSol).map(([decor, [o]]) => [o.uid, refusDeRamasserHorsCombat(banc.getState(), decor, o.uid, 'mage')?.motif ?? null]);
+    expect(refus()).toEqual([['dague', 'ramasserHorsDePortee'], ['hallebarde', 'ramasserHorsDePortee'], ['epee', 'ramasserHorsDePortee']]);
+    lancer(banc, 'mage', 'longue-allonge');
+    expect(refus()).toEqual([['dague', null], ['hallebarde', 'ramasserHorsDePortee'], ['epee', 'ramasserHorsDePortee']]);
+    expect(skillDRBonus(lu(banc, 'mage'), { id: 'escalade' }, {}, banc.getState().catalogue)).toBe(1);
+  });
+  it('« Longue allonge » vide à distance les poches d’un adversaire à sa portée, par un Test opposé d’Escamotage : DSLF 018 l.23', () => {
+    const adroit = { characteristics: { ...combattantDeTest({}).characteristics, dexterite: 99 } }, distrait = { characteristics: { ...combattantDeTest({}).characteristics, initiative: 1 } };
+    const banc = ouvrir([pion('mage', 'heros', 0, [], adroit), pion('pres', 'ennemi', 3, [objet('miroir-a-main'), objet('hallebarde')], distrait), pion('loin', 'ennemi', 12, [objet('dague')], distrait)], true);
+    lancer(banc, 'mage', 'longue-allonge');
+    banc.setState((e) => ({ battle: { ...e.battle!, acted: false } }));
+    const offres = () => offresDesGestesOfferts(banc.getState(), 'mage');
+    expect(offres().map((o) => o.geste.args[2])).toEqual(['pres']);
+    banc.actions.jouerLeGesteOffert('mage', offres()[0].id, 'pres');
+    draineCascade(banc.getState);
+    expect([biens(banc, 'mage').map((i) => i.trappingId), biens(banc, 'pres').map((i) => i.trappingId)]).toEqual([['miroir-a-main'], ['hallebarde']]);
+  });
+  it('qui connaît « La Main Pourpre » arrache une mèche à qui il touche, et ne la lance que sur lui : EDOC 13 l.493', () => {
+    const cultiste = { talents: [{ talentId: 'magie-du-chaos', spec: 'tzeentch', times: 1 }], spells: ['la-main-pourpre'] } as Partial<Combatant>;
+    const banc = ouvrir([pion('mage', 'heros', 0, [], cultiste), pion('a', 'ennemi', 1), pion('b', 'ennemi', 2)], true);
+    const refus = (id: string) => castTargetBlock(banc.getState, lu(banc, 'mage'), sort(banc, 'la-main-pourpre'), lu(banc, id))?.refus.motif ?? null;
+    const toucher = () => {
+      const s = banc.getState(), mage = lu(banc, 'mage');
+      emitCombatEvent('onHit', { get: banc.getState, set: banc.setState, battle: s.battle!, self: mage, sink: (l) => s.ecrireAuJournal(l), triggerCtx: { victim: lu(banc, 'a'), weapon: mage.weapons[0], location: 'corps', woundsDealt: 1, attackType: 'melee' } });
+    };
+    expect([refus('a'), refus('b')]).toEqual(['conditionDeLancement', 'conditionDeLancement']);
+    toucher(); toucher();
+    expect(biens(banc, 'mage').map((i) => [i.trappingId, i.provenance])).toEqual([['meche-de-cheveux', 'a']]);
+    expect([refus('a'), refus('b')]).toEqual([null, 'conditionDeLancement']);
+    const autre = ouvrir([pion('mage', 'heros', 0, [], { ...cultiste, spells: [] }), pion('a', 'ennemi', 1)], true);
+    emitCombatEvent('onHit', { get: autre.getState, set: autre.setState, battle: autre.getState().battle!, self: lu(autre, 'mage'), sink: () => {}, triggerCtx: { victim: lu(autre, 'a'), weapon: lu(autre, 'mage').weapons[0], location: 'corps', woundsDealt: 1, attackType: 'melee' } });
+    expect(biens(autre, 'mage')).toEqual([]);
   });
 });
 
 describe('la magie des objets éteinte, le Contre-sort armé', () => {
-  it('« Apaiser les vents » tait les objets magiques, et eux seuls, le temps du Sort : ADE3 47 l.67', () => {
-    const anneau = objet('epee', { uid: 'magique', qualities: [{ id: 'magique' }] }), banal = objet('bouclier');
-    const banc = ouvrir([pion('mage', 'heros', 0), pion('h', 'heros', 1, [anneau, banal])], true);
-    lancer(banc, 'h', 'apaiser-les-vents');
-    const suspendus = () => (lu(banc, 'h').activeEffects ?? []).flatMap((e) => e.suppressedSource?.id ?? []);
-    expect(suspendus()).toEqual(['epee']);
-    removeActiveEffects(lu(banc, 'h'), (e) => e.sourceSpellId === 'apaiser-les-vents' || !!e.suppressedSource, [], banc.getState().catalogue);
-    expect(suspendus()).toEqual([]);
+  it('« Apaiser les vents » endort la magie des objets et des lanceurs dans son aire, entrants compris, et la rend à qui en sort : ADE3 47 l.67', () => {
+    const magique = (uid: string) => objet('epee', { uid, equipped: true, qualities: [{ id: 'magique' }] });
+    const banc = ouvrir([pion('mage', 'heros', 0), pion('h', 'heros', 1, [magique('m1'), objet('bouclier')]), pion('t', 'heros', 20, [magique('m2')]), pion('e', 'ennemi', 38)], true);
+    lancer(banc, 't', 'armure-aethyrique');
+    const sorts = () => (lu(banc, 't').activeEffects ?? []).flatMap((e) => e.sourceSpellId ?? []);
+    expect(sorts()).toContain('armure-aethyrique');
+    lancer(banc, 'h', 'apaiser-les-vents', { pose: { x: 1, y: 5 } });
+    const cat = banc.getState().catalogue;
+    const dort = (id: string) => [biens(banc, id).map((i) => i.magieEndormie?.id), estMagique(lu(banc, id).weapons.find((w) => w.uid?.startsWith('m')), cat), castBlockedBy(lu(banc, id), 'langue', cat) !== null];
+    expect(dort('h')).toEqual([['apaiser-les-vents', undefined], false, true]);
+    expect(dort('t')).toEqual([[undefined], true, false]);
+    marcher(banc, 't', 20, 2);
+    expect(sorts()).toEqual([]);
+    expect(dort('t')).toEqual([['apaiser-les-vents'], false, true]);
+    marcher(banc, 't', 2, 30);
+    expect(dort('t')).toEqual([[undefined], true, false]);
+    banc.setState((e) => ({ battle: { ...e.battle!, zones: [] } }));
+    expect(dort('h')).toEqual([[undefined, undefined], true, false]);
   });
   it('« Bouclier en acier doré » aide le Contre-sort contre un Sort qui vise le lanceur, jamais contre un autre : VDM 05 l.269', () => {
     const banc = ouvrir([pion('mage', 'heros', 0)], true);
@@ -270,5 +391,40 @@ describe('la magie des objets éteinte, le Contre-sort armé', () => {
     const cat = banc.getState().catalogue;
     const dr = (vise: boolean) => lignesDuTestDeMagie(lu(banc, 'mage'), 'dissipation', 'toujours', { env: {}, vise } as never, cat).reduce((n, l) => n + l.dr, 0);
     expect([dr(true), dr(false)]).toEqual([1, 0]);
+  });
+
+  it.each([[1, true], [10, undefined]])('« Rigidité de l’acier » donne au cuir la pièce de plate, puis rend l’objet et tire 1d10 (%i, détruit : %s) : ISS 10 l.31-35', (de, detruit) => {
+    const banc = ouvrir([pion('mage', 'heros', 0, [objet('calotte-de-cuir', { equipped: true }), objet('baton-de-combat')])]);
+    const { matiere, subType, pa, qualities, enc } = biens(banc, 'mage')[0];
+    lancer(banc, 'mage', 'rigidite-de-l-acier', { vise: 'calotte-de-cuir' });
+    const calotte = () => biens(banc, 'mage').find((i) => i.uid === 'calotte-de-cuir')!;
+    expect(calotte()).toMatchObject({ matiere: 'metal', subType: 'plate', pa: objet('heaume-ouvert', {}).pa, enc: 1 });
+    expect(objetsDuSort(lu(banc, 'mage'), lu(banc, 'mage'), sort(banc, 'rigidite-de-l-acier'), undefined, banc.getState().catalogue).map((o) => o.uid)).toEqual(['baton-de-combat']);
+    chargerSurLeBanc(banc, sauverLeBanc(banc));
+    deDeCombat(de);
+    avancer(banc, JOUR);
+    draineCascade(banc.getState);
+    expect(calotte().destroyed).toBe(detruit);
+    expect(calotte()).toMatchObject({ ...(matiere ? { matiere } : {}), subType, pa, qualities, enc });
+    expect(calotte().enchants).toBeUndefined();
+  });
+  it('« Appât » attire à chaque Round qui rate son Calme vers celui qui tient l’objet, où qu’il soit passé : PDTC 27 l.15', () => {
+    const jouer = (de: number, passe = false) => {
+      const banc = ouvrir([pion('mage', 'heros', 0, [objet('ration')]), pion('ami', 'heros', 20), pion('e', 'ennemi', 9), pion('loup', 'ennemi', 5, [], { traits: [{ id: 'bestial' }] })], true);
+      lancer(banc, 'mage', 'appat', { vise: 'ration' });
+      if (passe) {
+        const [ration] = lu(banc, 'mage').items!.splice(0, 1);
+        lu(banc, 'ami').items = [ration];
+      }
+      deDeCombat(de);
+      franchirLeRound(banc, ['e', 'mage', 'ami', 'loup']);
+      lancerLeRoundDu(banc);
+      return [lu(banc, 'e'), lu(banc, 'loup')].map((c) => [!!c.activeEffects?.some((x) => x.effectId === 'tente-par-un-appat'), c.pos!.x]);
+    };
+    const [e, loup] = jouer(100);
+    expect([e[0], loup[0]]).toEqual([true, false]);
+    expect(e[1]).toBeLessThan(9);
+    expect(jouer(100, true)[0][1]).toBeGreaterThan(9);
+    expect(jouer(1)[0]).toEqual([false, 9]);
   });
 });

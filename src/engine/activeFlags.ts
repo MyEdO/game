@@ -29,6 +29,10 @@ export function consumeActiveFlag(c: Combatant, flag: ActiveFlag): string | null
   return porteur.label;
 }
 
+/** Un effet de `c` lui laisse-t-il refaire son tirage sur la table `tableId` ? DSLF 022 l.11 */
+export const relanceDeTable = (c: Combatant, tableId: string): boolean =>
+  effetsAgissants(c).some((e) => e.regimeDeRelance?.tables?.some((id) => id === tableId));
+
 /** Ce qu'une relance gratuite lit du jet, hors de sa Compétence : l'attaque qu'il porte, manquée ou non, s'il est déjà
  *  relancé, et le Trait Psychologique (id) auquel il résiste. PDTC 35 l.13 ; LDB 12 l.40 ; HEPG 09 l.158 */
 export interface JetARelancer { readonly attaque?: { readonly manquee: boolean }; readonly relance?: boolean; readonly psych?: string }

@@ -150,7 +150,9 @@
               "ops": [
                 {
                   "op": "poserLEtatDeLObjet",
-                  "etat": "conserve",
+                  "etat": {
+                    "id": "conserve"
+                  },
                   "nombre": 1,
                   "cibleObjet": {
                     "dans": "possessions",
@@ -5034,7 +5036,7 @@
                 "ops": [
                   {
                     "op": "poserLEtatDuLieu",
-                    "etat": "garantie",
+                    "etatDuLieu": "garantie",
                     "duree": {
                       "n": 0,
                       "unite": "saisons"
@@ -5096,7 +5098,7 @@
                 "ops": [
                   {
                     "op": "poserLEtatDuLieu",
-                    "etat": "eau-saine",
+                    "etatDuLieu": "eau-saine",
                     "duree": {
                       "n": 0,
                       "unite": "saisons"
@@ -5616,7 +5618,7 @@
                 "ops": [
                   {
                     "op": "poserLEtatDuLieu",
-                    "etat": "pourrie",
+                    "etatDuLieu": "pourrie",
                     "duree": {
                       "n": 0,
                       "unite": "saisons"
@@ -5695,7 +5697,7 @@
                 "ops": [
                   {
                     "op": "poserLEtatDuLieu",
-                    "etat": "eau-croupie",
+                    "etatDuLieu": "eau-croupie",
                     "duree": {
                       "n": 0,
                       "unite": "saisons"
@@ -13052,10 +13054,6 @@
               "easeSteps": 2
             },
             {
-              "op": "narrative",
-              "text": "Bouclier en acier doré : Les surfaces protégées ne peuvent pas être endommagées par des phénomènes naturels comme du feu, des tremblements de terre ou des ouragans"
-            },
-            {
               "op": "testMod",
               "amount": 1,
               "unite": "dr",
@@ -14567,8 +14565,75 @@
               }
             },
             {
-              "op": "narrative",
-              "text": "Escalier en colimaçon : Les autres sorciers de Jade qui connaissent ce Sort peuvent gravir l'escalier en réussissant un Test de **Savoir (Magie) Intermédiaire (+0)**"
+              "op": "zone",
+              "shape": "disc",
+              "radiusMeters": 10,
+              "qui": {
+                "kind": "all",
+                "of": [
+                  {
+                    "kind": "relation",
+                    "who": "target",
+                    "is": "allie"
+                  },
+                  {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "sort",
+                    "ref": {
+                      "id": "escalier-en-colimacon"
+                    }
+                  }
+                ]
+              },
+              "passive": [
+                {
+                  "op": "tantQue",
+                  "si": {
+                    "kind": "not",
+                    "of": {
+                      "kind": "effetDurable",
+                      "sort": {
+                        "id": "escalier-en-colimacon"
+                      }
+                    }
+                  },
+                  "passive": [
+                    {
+                      "op": "gesteOffert",
+                      "cout": "mouvement",
+                      "sansEcheance": true,
+                      "flow": {
+                        "kind": "test",
+                        "test": {
+                          "skill": {
+                            "id": "savoir",
+                            "spec": "magie"
+                          },
+                          "difficulty": "intermediaire"
+                        },
+                        "reussite": {
+                          "kind": "effet",
+                          "effet": {
+                            "type": "ops",
+                            "on": "target",
+                            "ops": [
+                              {
+                                "op": "altitude",
+                                "comme": "lanceur"
+                              }
+                            ]
+                          }
+                        },
+                        "echec": {
+                          "kind": "sequence",
+                          "etapes": []
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
             }
           ]
         }
@@ -17524,97 +17589,193 @@
     "avant": "b59935be717e52b0",
     "apres": {
       "effects": {
-        "kind": "effet",
-        "effet": {
-          "type": "ops",
-          "on": "target",
-          "ops": [
-            {
-              "op": "grantTrait",
-              "trait": {
-                "id": "ethere"
+        "kind": "choix",
+        "invite": "Que fondre dans l’ombre ?",
+        "options": [
+          {
+            "id": "cible",
+            "label": "La cible",
+            "flow": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "grantTrait",
+                    "trait": {
+                      "id": "ethere"
+                    }
+                  },
+                  {
+                    "op": "inapercu",
+                    "forme": "invisible"
+                  },
+                  {
+                    "op": "effetsDeclenches",
+                    "sansEcheance": true,
+                    "effects": [
+                      {
+                        "trigger": "onDeplacement",
+                        "on": "soi",
+                        "flow": {
+                          "kind": "si",
+                          "condition": {
+                            "kind": "not",
+                            "of": {
+                              "kind": "eclairage",
+                              "who": "target",
+                              "est": [
+                                "penombre"
+                              ]
+                            }
+                          },
+                          "alors": {
+                            "kind": "effet",
+                            "effet": {
+                              "type": "ops",
+                              "on": "target",
+                              "ops": [
+                                {
+                                  "op": "leverLEffetDurable",
+                                  "sort": {
+                                    "id": "substance-de-l-ombre"
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        }
+                      },
+                      {
+                        "trigger": "onRoundEnd",
+                        "on": "soi",
+                        "flow": {
+                          "kind": "si",
+                          "condition": {
+                            "kind": "not",
+                            "of": {
+                              "kind": "eclairage",
+                              "who": "target",
+                              "est": [
+                                "penombre"
+                              ]
+                            }
+                          },
+                          "alors": {
+                            "kind": "effet",
+                            "effet": {
+                              "type": "ops",
+                              "on": "target",
+                              "ops": [
+                                {
+                                  "op": "leverLEffetDurable",
+                                  "sort": {
+                                    "id": "substance-de-l-ombre"
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    ]
+                  }
+                ]
               }
-            },
-            {
-              "op": "inapercu",
-              "forme": "invisible"
-            },
-            {
-              "op": "effetsDeclenches",
-              "sansEcheance": true,
-              "effects": [
-                {
-                  "trigger": "onDeplacement",
-                  "on": "soi",
-                  "flow": {
-                    "kind": "si",
-                    "condition": {
-                      "kind": "not",
-                      "of": {
-                        "kind": "eclairage",
-                        "who": "target",
-                        "est": [
-                          "penombre"
-                        ]
-                      }
-                    },
-                    "alors": {
-                      "kind": "effet",
-                      "effet": {
-                        "type": "ops",
-                        "on": "target",
-                        "ops": [
-                          {
-                            "op": "leverLEffetDurable",
-                            "sort": {
-                              "id": "substance-de-l-ombre"
-                            }
-                          }
-                        ]
-                      }
-                    }
-                  }
-                },
-                {
-                  "trigger": "onRoundEnd",
-                  "on": "soi",
-                  "flow": {
-                    "kind": "si",
-                    "condition": {
-                      "kind": "not",
-                      "of": {
-                        "kind": "eclairage",
-                        "who": "target",
-                        "est": [
-                          "penombre"
-                        ]
-                      }
-                    },
-                    "alors": {
-                      "kind": "effet",
-                      "effet": {
-                        "type": "ops",
-                        "on": "target",
-                        "ops": [
-                          {
-                            "op": "leverLEffetDurable",
-                            "sort": {
-                              "id": "substance-de-l-ombre"
-                            }
-                          }
-                        ]
-                      }
-                    }
-                  }
-                }
-              ]
-            },
-            {
-              "op": "narrative",
-              "text": "Substance de l'Ombre : Ce Sort peut être lancé sur des objets inanimés."
             }
-          ]
-        }
+          },
+          {
+            "id": "objet",
+            "label": "Un objet qu’elle porte",
+            "flow": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "inapercu",
+                    "forme": "invisible",
+                    "cibleObjet": {
+                      "dans": "possessions"
+                    }
+                  },
+                  {
+                    "op": "effetsDeclenches",
+                    "sansEcheance": true,
+                    "effects": [
+                      {
+                        "trigger": "onDeplacement",
+                        "on": "soi",
+                        "flow": {
+                          "kind": "si",
+                          "condition": {
+                            "kind": "not",
+                            "of": {
+                              "kind": "eclairage",
+                              "who": "target",
+                              "est": [
+                                "penombre"
+                              ]
+                            }
+                          },
+                          "alors": {
+                            "kind": "effet",
+                            "effet": {
+                              "type": "ops",
+                              "on": "target",
+                              "ops": [
+                                {
+                                  "op": "leverLEffetDurable",
+                                  "sort": {
+                                    "id": "substance-de-l-ombre"
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        }
+                      },
+                      {
+                        "trigger": "onRoundEnd",
+                        "on": "soi",
+                        "flow": {
+                          "kind": "si",
+                          "condition": {
+                            "kind": "not",
+                            "of": {
+                              "kind": "eclairage",
+                              "who": "target",
+                              "est": [
+                                "penombre"
+                              ]
+                            }
+                          },
+                          "alors": {
+                            "kind": "effet",
+                            "effet": {
+                              "type": "ops",
+                              "on": "target",
+                              "ops": [
+                                {
+                                  "op": "leverLEffetDurable",
+                                  "sort": {
+                                    "id": "substance-de-l-ombre"
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        ]
       }
     }
   },
@@ -19928,6 +20089,97 @@
                         }
                       ]
                     }
+                  },
+                  "franchit": "entree",
+                  "onCross": {
+                    "kind": "si",
+                    "condition": {
+                      "kind": "not",
+                      "of": {
+                        "kind": "effetDurable",
+                        "sort": {
+                          "id": "fournaise-fletrissante"
+                        }
+                      }
+                    },
+                    "alors": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "effetsDeclenches",
+                            "effects": [
+                              {
+                                "trigger": "onWoundLoss",
+                                "on": "soi",
+                                "flow": {
+                                  "kind": "si",
+                                  "condition": {
+                                    "kind": "typeDesDegats",
+                                    "is": {
+                                      "id": "feu"
+                                    }
+                                  },
+                                  "alors": {
+                                    "kind": "effet",
+                                    "effet": {
+                                      "type": "ops",
+                                      "on": "target",
+                                      "ops": [
+                                        {
+                                          "op": "condition",
+                                          "id": {
+                                            "id": "en-flammes"
+                                          }
+                                        },
+                                        {
+                                          "op": "wounds",
+                                          "amount": {
+                                            "sl": "incantation"
+                                          },
+                                          "ignoreTB": true,
+                                          "ignoreAP": true
+                                        }
+                                      ]
+                                    }
+                                  }
+                                }
+                              }
+                            ]
+                          },
+                          {
+                            "op": "gesteOffert",
+                            "effet": "fievre-dessechante",
+                            "flow": {
+                              "kind": "effet",
+                              "effet": {
+                                "type": "ops",
+                                "on": "target",
+                                "ops": [
+                                  {
+                                    "op": "suspendreLObjet",
+                                    "parmi": "armure"
+                                  },
+                                  {
+                                    "op": "removeCondition",
+                                    "id": {
+                                      "id": "extenue"
+                                    },
+                                    "value": 1
+                                  },
+                                  {
+                                    "op": "leverLEffetDurable",
+                                    "effet": "fievre-dessechante"
+                                  }
+                                ]
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    }
                   }
                 }
               ]
@@ -20049,7 +20301,9 @@
                 "ops": [
                   {
                     "op": "poserLEtatDeLObjet",
-                    "etat": "epice",
+                    "etat": {
+                      "id": "epice"
+                    },
                     "nombre": 1,
                     "cibleObjet": {
                       "dans": "possessions",

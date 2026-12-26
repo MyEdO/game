@@ -873,7 +873,7 @@ export type RaisonDuRefus =
   | { motif: 'objetEnRecharge'; objet: NomDeDonnee; heures: number }
   | { motif: 'objetDepensePourLAventure'; objet: NomDeDonnee }
   | { motif: 'objetSansEntretien' | 'objetSansOccupant'; objet: NomDeDonnee }
-  | { motif: 'magieEndormie'; objet: NomDeDonnee; raison: { id: string } | null }
+  | { motif: 'magieEndormie'; objet: NomDeDonnee; raison: CodexTarget | null }
   | { motif: 'consommableSansObjet'; qui: NomDeDonnee; objet: NomDeDonnee; sansObjet: RaisonSansObjet | FaitDeDureeDeMaladie }
   | { motif: 'prepDone' | 'allActed' | 'sceneHorsSituation' | 'roundJoue' | 'sceneResolue' | 'rallyHorsPhase' | 'rallyNobody' | 'aleaHorsRound' }
   | { motif: 'preparationRequise'; prerequis: PrerequisDeBataille }

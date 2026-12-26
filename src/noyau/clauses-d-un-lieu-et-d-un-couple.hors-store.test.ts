@@ -103,9 +103,9 @@ const surLaCible = (...ops: object[]) => ({ kind: 'effet', effet: { type: 'ops',
 const sortQui = (nom: string, effects: SpellData['effects'], n = 1, duration: object = { kind: 'instant' }) =>
   sortDeTest(nom, { range: { kind: 'touch' }, target: { kind: 'count', n }, effects, duration } as Partial<SpellData>);
 const HEURES = { kind: 'clock', value: 4, unit: 'hours' };
-const FERTILISER = sortQui('fertiliser', surLaCible({ op: 'poserLEtatDuLieu', etat: 'garantie', duree: { n: 1, unite: 'saisons' } }));
-const POURRIR = sortQui('pourrir', surLaCible({ op: 'poserLEtatDuLieu', etat: 'pourrie', duree: { n: 0, unite: 'saisons' } }));
-const STERILISER = sortQui('steriliser', surLaCible({ op: 'poserLEtatDuLieu', etat: 'sterile', duree: { n: { dice: { n: 1, sides: 10 } }, unite: 'annees' } }));
+const FERTILISER = sortQui('fertiliser', surLaCible({ op: 'poserLEtatDuLieu', etatDuLieu: 'garantie', duree: { n: 1, unite: 'saisons' } }));
+const POURRIR = sortQui('pourrir', surLaCible({ op: 'poserLEtatDuLieu', etatDuLieu: 'pourrie', duree: { n: 0, unite: 'saisons' } }));
+const STERILISER = sortQui('steriliser', surLaCible({ op: 'poserLEtatDuLieu', etatDuLieu: 'sterile', duree: { n: { dice: { n: 1, sides: 10 } }, unite: 'annees' } }));
 const SOURCIER = sortQui('sourcier', surLaCible({
   op: 'gesteOffert', minutes: 60, cumul: { cible: { dice: { n: 1, sides: 11, plus: 4 } }, atteint: { kind: 'effet', effet: { type: 'ops', ops: [{ op: 'money', montant: { brass: 12 } }] } } },
   flow: { kind: 'test', test: { characteristic: 'force-mentale', difficulty: 'intermediaire', label: 'Suivre' }, reussite: { kind: 'sequence', etapes: [] }, echec: { kind: 'sequence', etapes: [] } },

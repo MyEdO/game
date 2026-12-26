@@ -2168,6 +2168,16 @@ const CODEX_SPECS = {
       }, cat);
     }),
   },
+  etatsDObjet: {
+    label: 'codex.fiche.etatsDObjet', genre: 'codex.genre.etatsDObjet', group: 'equipement',
+    build: (_bibliotheque, cat) => collectionDuCatalogue('etatsDObjet', cat).map((e) => depuisEnveloppe(e, {
+      sub: join(e.passager && tr('codex.fiche.etatPassager'), e.sansMaladie && tr('codex.fiche.etatSansMaladie'), e.aLAbri && tr('codex.fiche.etatALAbri')),
+      sections: sections(
+        spellFlowSection(e.repas, ETATS_DU_CODEX, tr('codex.fiche.etatAuRepas'), cat),
+        chips(tr('codex.fiche.etatEmpeche'), (e.empeche ?? []).map((id) => idRefRow('etatsDObjet', id, undefined, undefined, cat))),
+      ),
+    }, cat)),
+  },
   siegeEngines: {
     label: 'codex.fiche.enginsDeSiege', genre: 'codex.genre.enginsDeSiege', group: 'equipement',
     build: (bibliotheque, cat) => collectionDuCatalogue('siegeEngines', cat).map((t) => depuisEnveloppe(t, {
