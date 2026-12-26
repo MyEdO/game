@@ -46,23 +46,26 @@ export function opIsDamage(op: GameOp): boolean {
  *  d'un sort (`spellAffinity`). #6023 #6035 */
 export function opIsBeneficial(op: GameOp, cat: Catalogue): boolean {
   switch (op.op) {
-    case 'heal': case 'healCaster': case 'cureCriticalWound': case 'cureDisease': case 'remedeDeMaladie': case 'abregerLaFracture': case 'dissiperLesMalefices':
-    case 'reduceDiseaseDays': case 'suppressSymptom': case 'suspendreLObjet': case 'rachat': case 'fermerLeRachat': case 'manoeuvreOfferte': case 'prolongerLEffet': case 'preventInfection': case 'convalescenceAbregee': case 'guerisonDuJour': case 'aideMedicale': case 'nourrir': case 'removeCondition': case 'endPsych':
+    case 'dissiper': return op.sorts === 'hostiles';
+    case 'heal': case 'healCaster': case 'cureCriticalWound': case 'cureDisease': case 'remedeDeMaladie': case 'abregerLaFracture': case 'ouvrageEnCours':
+    case 'reduceDiseaseDays': case 'suppressSymptom': case 'rachat': case 'fermerLeRachat': case 'manoeuvreOfferte': case 'prolongerLEffet': case 'preventInfection': case 'convalescenceAbregee': case 'guerisonDuJour': case 'aideMedicale': case 'nourrir': case 'removeCondition': case 'endPsych':
     case 'grantTalent': case 'grantTrait': case 'augmentWeapon': case 'grantWeapon':
     case 'grantNaturalWeapon': case 'gainAdvantage': case 'topUpAdvantage': case 'gainFocus':
-    case 'freeReroll': case 'critTwice': case 'ignoreStatePenalties': case 'suppressPsych':
+    case 'critTwice': case 'ignoreStatePenalties': case 'suppressPsych':
     case 'noBreath': case 'noHunger': case 'subsisterAvecPeu': case 'competenceALaPlace': case 'nourriParLeFourrage': case 'nourrirLesSiens': case 'weatherWard': case 'assiseFerme': case 'deathWard': case 'retirerLIvresse': case 'consacrerLeCorps': case 'conditionWard': case 'castWard': case 'arrowWard':
     case 'domeWard': case 'attackWardFM': case 'avantageCompte': case 'multiplieLesBlessures': case 'parerLesTirs': case 'actionSupplementaire': case 'martyr': case 'giveTrapping':
     case 'lifeSteal': case 'grantFreeAttack': case 'mitigateIncoming': case 'removePsychTrait':
     case 'echecDuSortHostile': case 'briseALaPlaceDeLArmure': case 'immunitePsy': case 'peurInspiree': case 'piecesMaintenues': case 'premierEvite': case 'sentinelle':
-    case 'grantCareerSkill': case 'grantCareerTalent': case 'multiplieLesSorts': case 'imparfaiteMineureIgnoree': case 'dissipeParForceMentale': case 'dissipationSansPortee': case 'imposeLeDe': case 'maladresseEvitable': case 'blessuresContreDR': case 'statutAuxTests': case 'statutDouble': case 'disponibilite': case 'reussiteDOffice': case 'ouvrirDesTalents': case 'remiseEnPx': case 'premierCoupAmorti': case 'issueDeSeance': case 'penitenceAchevee':
+    case 'grantCareerSkill': case 'grantCareerTalent': case 'multiplieLesSorts': case 'imparfaiteMineureIgnoree': case 'magieSure': case 'dissipeParForceMentale': case 'dissipationSansPortee': case 'imposeLeDe': case 'maladresseEvitable': case 'blessuresContreDR': case 'statutAuxTests': case 'statutDouble': case 'disponibilite': case 'reussiteDOffice': case 'decalageDeMeteo': case 'determinationAuTestEtendu': case 'ouvrirDesTalents': case 'remiseEnPx': case 'premierCoupAmorti': case 'drDeFocalisationDouble': case 'issueDeSeance':
       return true;
     case 'confereDesQualites': return op.qualites.every((q) => entreeDe('qualities', q.id, cat)?.polarite === 'atout');
     case 'poserDesQualites': return op.auChoix === 'atout' || !!op.qualites?.every((q) => entreeDe('qualities', q.id, cat)?.polarite === 'atout');
     case 'castingNumberMod': return (op.modificateur.delta ?? 0) < 0 || (op.modificateur.divide ?? 1) > 1;
     case 'skillDRBonus': return montantSigne({ amount: op.bonus }, cat) > 0;
     case 'indiceMod': return montantSigne(op, cat) * (entreeDe('traits', op.trait.id, cat)?.valeur?.parPoint ?? 0) > 0;
-    case 'charMod': return op.mod > 0;
+    case 'charMod': return montantSigne({ amount: op.tirage ?? 0 }, cat) + op.mod > 0;
+    case 'suspendreLObjet': return !!op.origine;
+    case 'freeReroll': return !op.contreLui;
     case 'initiativeContre': return op.amount > 0;
     case 'tailleEnForceOpposee': return op.crans > 0;
     case 'severiteSubie': return op.amount < 0;
@@ -94,23 +97,26 @@ export function opIsHostileControl(op: GameOp, cat: Catalogue = catalogueDuProce
     case 'blessureCritique': case 'fracturer': case 'damageArmour': case 'damageWornGear': case 'deityBan': case 'prayerForAction': case 'push':
     case 'auCavalier': case 'critiqueFatal': case 'soulever': case 'interruptFocus':
     case 'senseLoss': case 'loseTurn': case 'breakBlade': case 'detruireLObjet': case 'desarconner': case 'quitterLaRencontre': case 'armourPierce': case 'suppressTalents': case 'augmentationsPerdues': case 'difficulteEnversLesFideles': case 'frappeEnDernier':
-    case 'regainDeFortune': case 'fortuneCorruptrice': case 'oublierLeSort':
+    case 'regainDeFortune': case 'fortuneCorruptrice': case 'oublierLeSort': case 'perdreUnAcquis':
     case 'incantationImparfaite': case 'oups': case 'empriseDeLOccupant': case 'sortDeLOccupant':
     case 'psychDevient': case 'gainMultiplie': case 'retraitDiffere': case 'reserveFermee': case 'detourneDeLAuteur':
       return true;
     case 'echecDExposition': return !op.retire;
     case 'poserDesQualites': return op.auChoix === 'defaut' || !!op.qualites?.every((q) => entreeDe('qualities', q.id, cat)?.polarite === 'defaut');
     case 'severiteSubie': return op.amount > 0;
+    case 'dissiper': return op.sorts !== 'hostiles';
     case 'skillDRBonus': return montantSigne({ amount: op.bonus }, cat) < 0;
     case 'indiceMod': return montantSigne(op, cat) * (entreeDe('traits', op.trait.id, cat)?.valeur?.parPoint ?? 0) < 0;
-    case 'charMod': return op.mod < 0;
+    case 'charMod': return montantSigne({ amount: op.tirage ?? 0 }, cat) + op.mod < 0;
+    case 'suspendreLObjet': return !op.origine;
+    case 'freeReroll': return op.contreLui !== undefined;
     case 'paliersDeCharge': return !op.aucun;
     case 'grantReverseToken': return (op.dr ?? 0) < 0 || (op.de ?? 0) > 0;
     case 'skillMod': case 'deitySkillMod': return op.mod < 0;
     case 'testMod': case 'diseaseTestMod': return op.amount < 0;
     case 'gainResource': return montantSigne(op, cat) < 0;
     case 'ap': return montantSigne({ amount: op.amount }, cat) < 0;
-    case 'castPenalty': return (op.mod ?? 0) < 0 || op.blocked === true || op.maxZeroDR === true;
+    case 'castPenalty': return (op.mod ?? 0) < 0 || op.blocked === true || op.maxZeroDR === true || op.doublesImparfaits !== undefined || op.doublesRates !== undefined;
     default: return false;
   }
 }

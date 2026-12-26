@@ -17,7 +17,7 @@ const offre = (suite: Suite, id: string): Bouton => suite.vue.zones['combat.offr
 
 describe('le soin par le pont', () => {
   it('soigner un allié : le patient, l’acte et le Test en choix, chacun fermé avec sa raison', () => {
-    jouer(appel('demarrer', { scenario: 'magie', graine: 7 }));
+    jouer(appel('demarrer', { scenario: 'magie', graine: 2 }));
     let suite = jouer(appel('jouer', { type: CLIC_DU_CHAMP, args: [{ x: 16, y: 11 }] }));
     for (let tours = 0; suite.vue.zones['combat.actif'][0]?.nom !== 'Tueur'; tours++) {
       expect(tours, 'Le Tueur prend la main').toBeLessThan(5);

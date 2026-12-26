@@ -82,6 +82,8 @@ export type MomentDuDefaut = { moment: 'revele'; jet?: number } | { moment: 'usu
 
 export type DetailDeDonnee =
   | { nature: 'prose' }
+  /** Ce que `nom` porte, qu'un Sort fait connaître. HEPG 36 l.43 ; HEPG 42 l.35 */
+  | { nature: 'revele'; nom: PlayerText }
   | { nature: 'evenementRegional' | 'rangeeCommune'; jet: number; libelle: PlayerText }
   | { nature: 'especeTiree' | 'carriereTiree'; jet: number }
   /** La mutation tirée de la variante d'espèce. LDB 85 l.245 */
@@ -597,7 +599,7 @@ export type RaisonDuRefus =
   | { motif: 'prevDomain'; domain: { id: string }; advances: number; known: number; sorts: number; augmentations: number }
   | { motif: 'protectionInterdite'; qui: NomDeDonnee; carriere: { id: string } }
   | { motif: 'campSansCompagnie' | 'groupeEngage' }
-  | { motif: 'sansBienDePrix' }
+  | { motif: 'sansBienDePrix' | 'sansAllie' }
   | { motif: 'reserveInsuffisante'; qui: NomDeDonnee; reserve: ReserveVariee; n: number; stock: number }
   | { motif: 'blessuresInsuffisantes'; qui: NomDeDonnee; n: number; max: number }
   | { motif: 'sansMise' | 'priantBeni' | 'sansCompetenceDeSoin' | 'sansActeDeSoin' | 'indiceSansNouveau' | 'testFerme'
@@ -624,7 +626,7 @@ export type RaisonDuRefus =
       | 'loadoutWorn' | 'mainInutilisable' | 'offHandIneligible' | 'offHandTwoHanded' | 'sangleIncompatible' | 'ramasserInconnu'
       | 'ramasserSansHeros' }
   | { motif: 'possessionIntrouvable' | 'dejaAbandonnee' | 'possessionHorsDuGroupe' | 'dejaAvecLeGroupe' | 'reprendreEmbarquee' | 'pasEmbarquee' | 'beteConvalescente'
-      | 'batailleEnCours' | 'pasMontable' | 'refuseLeCavalier' | 'pasMontee' | 'aucunNavire' | 'calesPleines' | 'lieeASonMaitre' }
+      | 'batailleEnCours' | 'pasMontable' | 'refuseLeCavalier' | 'pasMontee' | 'rienAForcer' | 'dejaForcee' | 'pasForcee' | 'aucunNavire' | 'calesPleines' | 'lieeASonMaitre' }
   | { motif: 'pasAvecLeGroupe'; geste?: 'embarquer' }
   | { motif: 'apparenceNonAdmise' | 'apparenceSansCatalogue' | 'doublureManquante' | 'inajustable' | 'mecanismeBloque' | 'mecanismeLibre' | 'poserConjure' | 'objetIncessible' | 'poserSansScene' | 'ramasserHorsDePortee'; objet: NomDeDonnee }
   | { motif: 'armureNeVaPas' | 'stowTooBig'; qui: NomDeDonnee; objet: NomDeDonnee }
@@ -755,7 +757,7 @@ export type RaisonDuRefus =
       | 'sansCandidat' | 'sansCandidatDuContexte' | 'sansEntree' | 'effetSansRachat' | 'sansMalusDIvresse' | 'loadoutSwapped' | 'hullHasNoBody' | 'alreadyEngaged' | 'cannotMove'
       | 'prone' | 'cannotRun' | 'courseDejaCourue' | 'encercle' | 'grappleResolved' | 'frappeEnAttente' | 'formationBloquee' | 'sansSortDissipable' | 'horsDIssue' | 'retenuAuCombat' | 'esquiveInterdite' | 'aucunPassageBas' | 'accule' | 'aucunGouffre' }
   | { motif: 'mouvementEpuise' | 'mouvementEntrelace' | 'nonPilote' | 'montureEmportee' | 'actionDeLaMonturePrise' | 'montureASonTour' | 'approcheNonArmee' | 'cibleDeSonCamp'; qui: NomDeDonnee }
-  | { motif: 'enVol' | 'auSol' | 'appareilDejaManoeuvre'; qui: NomDeDonnee }
+  | { motif: 'enVol' | 'auSol' | 'appareilDejaManoeuvre' | 'altitudeAuPlusHaut' | 'altitudeAuPlusBas'; qui: NomDeDonnee }
   | { motif: 'frenzyMustAttack' | 'engageAilleurs'; qui: NomDeDonnee; cible: NomDeDonnee }
   | { motif: 'detourneDeLaCible'; qui: NomDeDonnee; cible: NomDeDonnee }
   | { motif: 'cibleGratuiteInterdite' | 'cibleNonVivante'; qui: NomDeDonnee; attaque: NomDeDonnee }
@@ -826,6 +828,7 @@ export type RaisonDuRefus =
   | { motif: 'incantationBloquee' | 'priereBloquee'; qui: NomDeDonnee; par: NomDeDonnee }
   | { motif: 'talentDePriereManquant'; qui: NomDeDonnee; talent: 'beni' | 'invocation' }
   | { motif: 'talentSuspendu'; qui: NomDeDonnee; talent: { id: string } }
+  | { motif: 'ventAbsent'; qui: NomDeDonnee; sort: { id: string }; domaine: { id: string } }
   | { motif: 'talentManquant'; qui: NomDeDonnee; talent: { id: string } }
   | { motif: 'talentRetireParLePeche'; qui: NomDeDonnee; talent: 'beni' | 'invocation'; culte: { id: string }; peche: number; seuil: number }
   | { motif: 'priereImposee'; qui: NomDeDonnee; source: NomDeDonnee }
@@ -884,7 +887,7 @@ export type RaisonDuRefus =
   | { motif: 'sortSansDegats' | 'formeNonOfferte' | 'blessuresHorsBornes' | 'choixDeCiblesNonOffert' | 'optionDuSortNonOfferte' | 'capDePousseeNonOffert' | 'domaineNonOffert' | 'axeFerme' | 'aucunPasARendre'
       | 'surincantationEpuisee' | 'horsCranDOption' | 'sortNonLance' | 'aucunJetADecliner' | 'tousLesJetsFaits' }
   | { motif: 'conditionDOptionNonTenue'; condition: Condition }
-  | { motif: 'poseEnDouble'; pose: 'zone' | 'chain' }
+  | { motif: 'poseEnDouble'; pose: 'zone' | 'chain' | 'remplace' }
   | { motif: 'bandagesConditionDeLaDexterite' | 'fournitureSansEffet' | 'fournitureHorsContact' | 'soigneurEnCombat' | 'depecageEnCombat' | 'usageHorsCombat' }
   | { motif: 'consommableSansEffet'; qui: NomDeDonnee; objet: NomDeDonnee }
   | { motif: 'doseDejaPrise'; qui: NomDeDonnee; objet: NomDeDonnee; periode: PeriodeDeDose }
@@ -1064,6 +1067,8 @@ export type EntreeDuJournal = HabitCommun & (
   | { sorte: 'recolteVide'; preneur: PlayerText }
   /** Le repas que le Talent de `porteur` donne aux `siens`, et à lui s'il en est `nourri`. LDB 10 l.864, l.915 */
   | { sorte: 'repasDuTalent'; porteur: PlayerText; nourri: boolean; siens: readonly PlayerText[] }
+  /** L'allié `allie` de `nom` disparu. Lustria 83 l.116 */
+  | { sorte: 'alliePerdu'; nom: PlayerText; allie: PlayerText }
   | { sorte: 'ravitaillementEchange'; lieu: PlayerText; n: number }
   /** Un état tenu par un lieu qui change (`EtatDeJeu.ruinesAnnoncees`, `blocus`, `guetRenforce`, `jungle`) ; `n`, les Déforestations encore
    *  dues. Lustria 87 l.15, l.75, l.91 */
@@ -1302,7 +1307,7 @@ export type GesteJoue =
   | { verbe: 'virerDeBord'; cap: Dir8 }
   | { verbe: 'avancer'; cases: number; echelle?: Echelle; cap: Dir8 }
   | { verbe: 'accepterLOffre'; offre: PlayerText; lieu?: PlayerText }
-  | { verbe: 'sAsseoir' | 'seLever' | 'fouiller' | 'monterLaTente' | 'seMenager' | 'continuerAPied' | 'repasserAuPas' | 'refuserLeTribut' | 'abandonnerLaManche' | 'effacerUneChouette' | 'refuserLeMarche' | 'renierLeMarche' }
+  | { verbe: 'sAsseoir' | 'seLever' | 'fouiller' | 'monterLaTente' | 'seMenager' | 'continuerAPied' | 'reprendreLaSelle' | 'repasserAuPas' | 'refuserLeTribut' | 'abandonnerLaManche' | 'effacerUneChouette' | 'refuserLeMarche' | 'renierLeMarche' }
   /** `trouves` : les objets que `lieu` cachait, aucun s'il est vide. MyEdO/game#5215 */
   | { verbe: 'fouillerLeLieu'; lieu: Designe; trouves: readonly ObjetTenu[] }
   | { verbe: 'prendreLeNavire'; navire: Designe }

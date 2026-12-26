@@ -7,6 +7,7 @@ import { nomDe } from '../engine/nom';
 import { scoreDuMoral } from '../engine/crewMorale';
 import { rigDuNavire } from '../engine/shipBuild';
 import { estVivante, ownEnc, possessionCapacity, possessionLabel, possessionLoadEnc, possessionTotalEnc, type Possession } from '../engine/possession';
+import { sequellesDeLaBete } from '../engine/travelTables';
 import { itemLabel } from '../engine/items';
 import { qualityRefLabel } from '../data/schemas/catalogue/libelles';
 import { resolveQualities } from '../engine/qualities/dispatch';
@@ -121,6 +122,7 @@ export function dossierDuBien(s: Jeu & Partial<CatalogueDeLaPartie>, id: string,
     blessures: bien.blessures ?? (coque && { current: coque.B, max: coque.B }),
     traits: bete?.traits.map((x) => ({ ...x, icone: x.renvoi ? entreeDe('traits', x.renvoi.id, cat)?.icon : undefined }))
       ?? (piece ? resolveQualities(piece, cat).map(({ id, instance, data }) => ({ libelle: qualityRefLabel(instance, cat), desc: data?.desc, icone: entreeDe('qualities', id, cat)?.icon })) : traitsNavals(navire?.traits ?? [])),
+    sequelles: p?.nature === 'bete' ? sequellesDeLaBete(p, cat).map((i) => ({ libelle: i.label, desc: i.desc })) : [],
     degatsSubis: piece && degatsSubis(piece),
     ameliorations: traitsNavals(prive?.upgrades ?? v?.upgrades ?? []),
     equipage: (prive?.crew ?? v?.crew ?? []).map((r) => ({ nom: entreeDe('crewRoles', r.roleId, cat)?.label, nombre: r.count })),
@@ -138,6 +140,8 @@ export function dossierDuBien(s: Jeu & Partial<CatalogueDeLaPartie>, id: string,
       : emplacement === 'au-lieu' ? faire('recupererLaPossession', { kind: 'reprendre' }) : faire('remiserLaPossession', { kind: 'laisser' }),
     selle: p?.nature !== 'bete' ? null : refusGestePossession(s, uid, { kind: 'descendre' }) === null
       ? faire('quitterLaSelle', { kind: 'descendre' }) : faire('monterLaBete', { kind: 'monter' }),
+    forcage: p?.nature !== 'bete' || !sequellesDeLaBete(p, cat).some((i) => i.mount?.siForcee) ? null : p.forcage?.ordre
+      ? faire('menagerLaBete', { kind: 'menager' }) : faire('forcerLaBete', { kind: 'forcer' }),
     embarquer: embarquer && { refus: embarquer.refus, choix: embarquer.cibles.map((x) => ({
       nom: possessionLabel(x, cat), ...faire('embarquer', { kind: 'embarquer', hostUid: x.uid }), ...ouvert(x),
     })) },

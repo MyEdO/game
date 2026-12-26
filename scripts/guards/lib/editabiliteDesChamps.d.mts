@@ -77,4 +77,6 @@ export function cheminsCreditesJoues(ecrituresJouees: readonly EcritureJouee[]):
 export const ALLER_RETOUR: string;
 /** `program` absent : bâti pour CET appel (~8 s). `ecrituresJouees` : créditées par aller-retour (`ALLER_RETOUR`). */
 export function auditerLEditabilite(root: string, program: SessionProgramme | undefined, options: { racine: Racine; ecrituresJouees?: readonly EcritureJouee[] }): FieldEditability[];
+/** Les ids de champ (`Porteur.champ`) du document de la racine que le fichier `fichier` écrit, quel que soit l'appelant. */
+export function champsEcritsDans(root: string, program: SessionProgramme, racine: Racine, fichier: string): Set<string>;
 export function orphanFields(rows: FieldEditability[]): FieldEditability[];

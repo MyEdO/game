@@ -207,7 +207,7 @@ const abandon = (a: Entite, annuler: Bouton | undefined) => {
   return `${filet()}${rubrique({ texte: esc(a.nom) })}${lignes}<div class="plaques">${confirmer ? plaque(esc(confirmer.libelle), gesteDuBouton(confirmer), { armee: true, fermee: !!confirmer.refus }) : ''}${plaque(MOTS.annuler, annuler ? joue(annuler.jeu) : '')}</div>`;
 };
 
-/** Le contenu du volet ouvert : le texte du livre, les traits, les puces en états, la mesure de la cale, les lots et le
+/** Le contenu du volet ouvert : le texte du livre, les séquelles, les traits, les puces en états, la mesure de la cale, les lots et le
  *  transfert pressé, les biens à bord ; les autres éléments par `dessinerLesElements`. */
 function contenu(els: readonly Element[], cale: Jauge | undefined, mots: typeof MOTS_DU_BIEN, pressee: string, d: DessinsDeLHote): string {
   const blocs: string[] = [];
@@ -218,7 +218,7 @@ function contenu(els: readonly Element[], cale: Jauge | undefined, mots: typeof 
     if (e.type === 'puce') { puces.push(e); continue; }
     etats();
     if (e.type === 'ligne' && e.id === 'livre') blocs.push(prose([e.texte], 'texte du livre', { classe: 'livre', table: d.table }));
-    else if (e.type === 'entite' && e.id === 'traits') blocs.push(e.elements.filter((t): t is Entite => t.type === 'entite').map((t) => trait(t, d)).join(''));
+    else if (e.type === 'entite' && (e.id === 'sequelles' || e.id === 'traits')) blocs.push(e.elements.filter((t): t is Entite => t.type === 'entite').map((t) => trait(t, d)).join(''));
     else if (e.type === 'entite' && e.id.startsWith('trait/')) blocs.push(trait(e, d));
     else if (e.type === 'entite' && e.id === 'abord') blocs.push(aBord(e, cale, d));
     else if (e === lots[0]) {

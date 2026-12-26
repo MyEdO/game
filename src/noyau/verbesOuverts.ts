@@ -67,6 +67,7 @@ const FERMETURES_DES_VERBES: Partial<Record<string, FermeturesPropres>> = {
     ...(fenetreDeDetermination(s) ? {} : { depenserLaDetermination: 'nonOffert' }),
     ...(fenetreDesSoinsDuRound(s) ? {} : { ouvrirLeMedecin: 'nonOffert' }),
   },
+  activite: (s) => ({ depenserLaDetermination: fenetreDeDetermination(s) ? null : 'nonOffert' }),
   debutDuRound: (s) => ({
     cliquerLaCase: s.preemptAiming ? null : 'nonOffert',
   }),

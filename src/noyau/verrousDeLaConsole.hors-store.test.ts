@@ -96,6 +96,8 @@ const MATRICE: Record<string, { brise: boolean; sonne: boolean }> = {
   'manoeuvre-de-l-appareil': { brise: true, sonne: false },
   decollage: { brise: true, sonne: false },
   atterrissage: { brise: true, sonne: false },
+  'prendre-de-l-altitude': { brise: true, sonne: false },
+  'perdre-de-l-altitude': { brise: true, sonne: false },
   'prise-de-station': { brise: true, sonne: false },
   distraire: { brise: true, sonne: false },
   mouvement: { brise: false, sonne: false },

@@ -33,6 +33,7 @@ import { quantiteParDR, valeurSansTirage, type DrsDuCtx } from '../../engine/for
 import { EMPTY_FLOW, type Flow, type FlowTest } from '../../engine/flowCore';
 import { isDescriptiveZone, type Scene, type ZoneArea, type SceneEffectZone } from './scene';
 import { isOutOfAction } from '../../engine/conditions';
+import { effectivelyHostile } from '../../engine/relations';
 import { isProfane } from '../../engine/corruption';
 import { groupMatch, groupesDe } from '../../engine/groups';
 import { immuniseAuSort } from '../../engine/traits/dispatch';
@@ -66,6 +67,8 @@ export interface BattleZone {
   blocksLoS?: boolean;
   /** Une vapeur, qu'un regard peut percer (`vapeursPercees`) ; magique si un Sort l'a posée. MDG 06 l.261 ; DPG 34 l.183 */
   vapeur?: boolean;
+  /** Le temps qu'elle change à la ronde (`cielAlentour`, `noyau/meteoDuLieu.ts`). HEPG 46 l.135 */
+  cielAlentour?: Extract<GameOp, { op: 'zone' }>['cielAlentour'];
   /** `onCross` : ops appliquées à la traversée ; `perRound` : Flow joué sur chaque occupant à chaque fin de Round
    *  (cf. `op:'zone'`). VDM 10 l.278 */
   onCross?: GameOp[];
@@ -83,7 +86,7 @@ export interface BattleZone {
   /** BARRIÈRE : les cases sont infranchissables pour les créatures gatées (cf. `SceneEffectZone.barrier`) —
    *  injectées dans `occupied()`, donc respectées par TOUT déplacement (joueur, IA, poussée, téléport). */
   barrier?: { blockGroups?: string[] };
-  /** Les seuls que la zone concerne : barrière, traversée, Round. LDB 48 l.387-393 ; EDOC 13 l.325 */
+  /** Les seuls que la zone concerne : barrière, traversée, Round. LDB 48 l.387-393 ; EDOC 13 l.325 ; TOS 28 l.89 */
   gate?: GateDeZone;
   /** Aucun gain de Corruption pour les occupants tant que la zone est active (Protection de Phâ). */
   noCorruption?: boolean;
@@ -116,6 +119,8 @@ export interface BattleZone {
   impact?: ImpactEnAttente;
   /** Qui surgit à la case de la zone quand elle s'épuise. LDB 48 l.725 ; CRB 071 l.319 */
   arrivee?: Teleportation;
+  /** La porte que la zone ouvre : on y entre pour ressortir au `centre` de la zone `sortie`. `dedans` : qui s'y tient sans y être entré. TOS 28 l.31 */
+  porte?: { centre: Pt; sortie: string; dedans: readonly string[] };
 }
 
 /** La téléportation du combattant `id` par l'op `op`, que nomme `label`. LDB 47 l.517 ; LDB 48 l.679, l.725 ; CRB 071 l.319, l.563 */
@@ -190,14 +195,15 @@ export function auCoeur(scene: Scene | null, presents: readonly Combatant[], tra
 }
 
 type GateDeZone = NonNullable<Extract<GameOp, { op: 'zone' }>['gate']>;
-/** Qui passe chaque `gate`. LDB 48 l.387-393 ; EDOC 13 l.325 ; LDB 85 */
-const GATES: Record<GateDeZone, (c: Combatant, cat: Catalogue) => boolean> = {
+/** Qui passe chaque `gate`. LDB 48 l.387-393 ; EDOC 13 l.325 ; LDB 85 ; TOS 28 l.89 */
+const GATES: Record<GateDeZone, (c: Combatant, cat: Catalogue, lanceur?: Combatant) => boolean> = {
   profane: isProfane,
   vivant: (c, cat) => !isStructure(c) && groupMatch('vivant', groupesDe(c, cat), cat),
+  adversaire: (c, _cat, lanceur) => !!lanceur && effectivelyHostile(c, lanceur),
 };
 
-/** La zone `z` concerne-t-elle `mover` (`gate`) ? Tout le monde sans gate. */
-const zoneTargets = (z: BattleZone, mover: Combatant, cat: Catalogue): boolean => !z.gate || GATES[z.gate](mover, cat);
+/** La zone `z` de `caster` concerne-t-elle `mover` (`gate`) ? Tout le monde sans gate. */
+const zoneTargets = (z: BattleZone, mover: Combatant, cat: Catalogue, caster?: Combatant): boolean => !z.gate || GATES[z.gate](mover, cat, caster);
 
 /** Pourquoi la zone est sans effet sur `c` : posée par un Sort auquel il est immunisé (`immuniseAuSort`) ; `null` sinon.
  *  SEUL prédicat de la traversée, du Test de traversée et du Round. VDM 13 l.24, l.61 ; ZI 08 l.28 ; RM 06 l.119-121 */
@@ -554,7 +560,7 @@ export function prisesDuRound(
   const prises = (flow: Flow, vises: Combatant[], plus: Partial<PriseDeZone['ctx']> = {}): PriseDeZone[] =>
     vises.map((cible) => ({ zone: z, cible, caster, flow, ctx: { ...ctxDuPoseur(z, cible, vises, cat), ...plus } }));
   const concernes = (dedans: (c: Combatant) => boolean): Combatant[] => combatants.filter((c) =>
-    !c.dead && !isOutOfAction(c, cat) && dedans(c) && zoneTargets(z, c, cat) && !zoneSansEffetSur(z, c, cat));
+    !c.dead && !isOutOfAction(c, cat) && dedans(c) && zoneTargets(z, c, cat, caster) && !zoneSansEffetSur(z, c, cat));
   return [
     ...(duLanceur && caster ? prises(duLanceur, [caster], {
       ...(milieu ? { centreDeZone: milieu } : {}), defaultDurationRounds: z.rounds, ...(z.drDOption !== undefined ? { drDOption: z.drDOption } : {}),
@@ -563,6 +569,20 @@ export function prisesDuRound(
     ...(perRound ? prises(perRound, concernes((c) => zoneCovers(z, c, scene, cat))) : []),
     ...(quiLaVoit && milieu ? prises(quiLaVoit, concernes((c) => voit(c, milieu))) : []),
   ];
+}
+
+/** La zone posée en `centre`, et sa jumelle devant `lanceur` du côté du centre, chacune la porte de l'autre pour qui n'y est pas déjà. TOS 28 l.31-33 */
+export function portesJumelles(zone: BattleZone, centre: Pt, lanceur: Pt, idNeuf: () => string, combatants: readonly Combatant[], scene: Scene | null, cat: Catalogue): [BattleZone, BattleZone] {
+  const rayon = Math.max(...zone.tiles.map((t) => (t.forme?.kind === 'disque' ? t.forme.rayon : chebyshev(t, centre))));
+  const ecart = Math.hypot(centre.x - lanceur.x, centre.y - lanceur.y), part = ecart ? Math.min(1, (rayon + 1) / ecart) : 0;
+  const pas = (de: number, vers: number): number => (estContinue(echelleDe(scene)) ? de + (vers - de) * part : Math.round(de + (vers - de) * part));
+  const pres = { ...lanceur, x: pas(lanceur.x, centre.x), y: pas(lanceur.y, centre.y) };
+  const [dx, dy] = [pres.x - centre.x, pres.y - centre.y];
+  const [loin, proche] = [idNeuf(), idNeuf()];
+  const tuiles = clampZoneTiles(zone.tiles.map((t) => ({ ...ancreDePart({ ...t, x: t.x + dx, y: t.y + dy }, lanceur.z), ...(t.forme ? { forme: t.forme } : {}) })), scene?.dimensions);
+  const porte = (z: BattleZone, id: string, la: Pt, sortie: string): BattleZone =>
+    ({ ...z, id, porte: { centre: { ...la }, sortie, dedans: combatants.filter((c) => zoneCovers(z, c, scene, cat)).map((c) => c.id) } });
+  return [porte(zone, loin, centre, proche), porte({ ...zone, tiles: tuiles }, proche, pres, loin)];
 }
 
 /** Longueur d'un mur en mètres : base + extension « +X m par +N DR » (Mur de feu, LDB 47). */

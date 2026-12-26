@@ -77,6 +77,12 @@
   - [Sorts à deux Vents (HEPG)](#sorts-à-deux-vents-hepg) — `HEPG 37 l.5-11`, `HEPG 35 l.33-35`
   - [Haute Magie : apprentissage et incantation (HEPG)](#haute-magie--apprentissage-et-incantation-hepg) — `HEPG 35 l.17-57`, `HEPG 38 l.5-45`, `HEPG 39 l.5-7`, `HEPG 42 l.21-37`, `HEPG 43 l.11-57`
   - [Surmenage magique (HEPG)](#surmenage-magique-hepg) — `HEPG 39 l.9-17`, `HEPG 41 l.19-21`
+  - [Runes des Cadai (HEPG)](#runes-des-cadai-hepg) — `HEPG 40 l.5-15`
+  - [Domaine de la Haute Magie (HEPG)](#domaine-de-la-haute-magie-hepg) — `HEPG 42 l.5-247`
+  - [Prêtres elfes et sanctuaires (HEPG)](#prêtres-elfes-et-sanctuaires-hepg) — `HEPG 44 l.195`, `HEPG 44 l.207-228`
+  - [Prêtre-forgeron de Vaul (HEPG)](#prêtre-forgeron-de-vaul-hepg) — `HEPG 45 l.3-77`, `HEPG 45 l.85-242`
+  - [Tisseur de tempêtes, prêtre de Mathlann (HEPG)](#tisseur-de-tempêtes-prêtre-de-mathlann-hepg) — `HEPG 46 l.3-83`, `HEPG 46 l.87-243`
+  - [Maître du savoir de Hoeth (HEPG)](#maître-du-savoir-de-hoeth-hepg) — `HEPG 47 l.3-75`, `HEPG 47 l.87-244`
   - [Robes de sorcier et bâtons enchantés](#robes-de-sorcier-et-bâtons-enchantés) — `VDM 12 l.7-52`, `HEPG 41 l.27-35`
   - [Surincantation révisée + Tableau de Surincantation (VDM)](#surincantation-révisée--tableau-de-surincantation-vdm) — `VDM 02 l.194-215`
   - [Tableau des Incantations Imparfaites Mineures — révision VDM (d100 verbatim)](#tableau-des-incantations-imparfaites-mineures--révision-vdm-d100-verbatim) — `VDM 02 l.220-240`
@@ -1058,11 +1064,35 @@ Les sorts marqués **ZdE** affectent tous les individus à l'intérieur de ce **
 
 ## Magie Noire (Dhar)
 
-**Sources RAW :** `LDB 45 l.107-111`
+**Sources RAW :** `LDB 45 l.107-111`, `LDB 50 l.5-9`, `LDB 50 l.61`, `EDOC 13 l.213-232`, `EDOC 13 l.250-258`, `EDOC 13 l.293-295`
 
 *Dhar* (Magie noire) est la méthode **plus dangereuse** de lancer des sorts en utilisant plusieurs Vents simultanément (contrairement à Qhaysh). Pratiquée principalement par les enchanteurs maléfiques, nécromanciens et sorcières puissantes. Source de puissance brute mais souillée d'effets secondaires terribles — corruption, déformation physique et mentale surnaturelle.
 
 *Dhar* se perçoit comme un bourbier stagnant pour ceux ayant la Seconde vue. Il se rassemble dans les endroits saturés de mal ou de corruption. Si dense, il peut se cristalliser en **malepierre**.
+
+**Sources de *Dhar*** (`EDOC 13 l.215-222`) : malepierre, Sort de Magie noire, skaven ou du Chaos, site sacré du Chaos, pierre gardienne brisée, créature ou artefact imprégné, repaire de skavens, de nécromancien ou de vampire. Chacune donne de +1 à +3 DR aux Tests de **Focalisation (*Dhar*)** à proximité, selon sa puissance (« déterminé par le MJ »).
+
+**Lancer avec *Dhar*** (`EDOC 13 l.228-232`) :
+
+| Le Test | Ce qu'il coûte |
+|---|---|
+| Surincantation | un pas par **+1 DR** au-dessus du NI, et non par +2 DR |
+| Double, en Focalisation ou en Langue (Magick) | une Influence corruptrice mineure |
+| Résultat contenant un 8 | tous les êtres vivants à Force Mentale mètres : Influence corruptrice mineure et Incantation imparfaite mineure, un seul résultat pour tous |
+| 88 | la même zone, Influence et Incantation imparfaite majeures |
+
+> **Verbatim** (`EDOC 13 l.230`) : « Lorsque vous lancez des Sorts avec *Dhar*, des Surincantations se produisent pour chaque +1 DR obtenu au-dessus du Niveau d'Incantation du Sort, et non pour chaque +2 DR. »
+
+> **Verbatim** (`CCF 14 l.29`) : « Any target who takes damage from a Lore of Dark Magic spell experiences the sorceress's vicious spite. In addition to Overcasting, any success with 3+ SL over the CN inflicts 2 x SL additional hits to the Body Hit Location with Damage equal to the base CN of the spell that ignores Armour Points. »
+
+- **Attribut du Lore of Dark Magic** (`CCF 14 l.29`, VO) : une cible blessée, à 3 DR ou plus au-delà du NI, reçoit au Corps 2 × ces DR touches de plus, chacune aux Dégâts du NI, sans PA. Le livre ne dit pas quel « SL » se double : lu comme les DR au-delà du NI (maison, révisable).
+- **Quatre Sorts** (`CCF 14 l.9-53`, VO) : *Arnzipal's Black Horror* (NI 13, Force Complexe (−10) ou 3 Blessures, le nuage dérive), *Doombolt* (NI 7, projectile +8, +4 de plus sur un Test de Langue (Magick) Difficile (−20), raté : Imparfaite Majeure), *Shroud of Despair* (NI 8, 1 État Exténué par DR, Calme Intermédiaire (+0) ou Brisé), *Word of Pain* (NI 7, Calme Complexe (−10) diminué des DR d'Incantation ; raté, autant de DR en moins à la Capacité de Combat et de Tir).
+
+**Influence maléfique de Tzeentch** (`EDOC 13 l.250-258`) : dans une zone qu'il influence, un résultat contenant un 9 en Incantation ou en Focalisation coûte une Incantation imparfaite mineure et donne *Empreint de Magie* (+1 DR aux Sorts lancés à Bonus de Force Mentale mètres, une fois par lancement) jusqu'au début du prochain tour ; 99, une Incantation imparfaite majeure et une Horreur rose à 1d10 mètres.
+
+**Option : Sorts du Chaos** (`EDOC 13 l.293-295`) : les ingrédients n'y protègent de rien ; tout double en Focalisation ou en Langue (Magick) fait perdre 1 Augmentation hors de la Carrière actuelle, à défaut un Talent d'une autre Carrière, à défaut 1d10 Intelligence.
+
+**Domaines de Magie noire du Livre de base** (`LDB 50`) : Démonologie (l.7-57) et Nécromancie (l.59 et suivantes), quatre Sorts chacune.
 
 **Voir aussi :** [Malepierre](#malepierre), [Magie Noire — LDB 50 (sorts)](#listes-de-sorts--à-transcrire-séparément)
 
@@ -1677,7 +1707,7 @@ La Haute Magie s'apprend par la Carrière de **Mage** (haut elfe), prise au Nive
 
 **Talent *Haute Magie*** : l'inaccessibilité d'un Vent ne gêne plus l'incantation des Sorts des huit Domaines ; ses Niveaux s'ajoutent aux DR de Surincantation d'un Sort de Haute Magie lancé ; ses Sorts coûtent 200 PX par bande du Bonus d'Intelligence (200, 400, 600…).
 
-***Bénédiction de Lileath*** : +1 DR par Niveau à la Focalisation (*Qhaysh*), et un sort d'aura de plus en jeu par Niveau.
+***Bénédiction de Lileath*** : +1 DR par Niveau à la Focalisation (*Qhaysh*), et un sort d'aura de plus en jeu par Niveau (`HEPG 38 l.39`). Aucun livre ne limite le nombre d'auras en jeu : la seconde moitié n'ouvre donc rien de plus ; un même Sort, lui, ne s'ajoute jamais à lui-même (`LDB 46 l.119`).
 
 **Options de Surincantation** : certaines demandent en plus un Test du lanceur (`HEPG 42 l.35`) ; raté, l'option ne joue pas et ses DR sont dépensés.
 
@@ -1715,6 +1745,176 @@ Un **elfe** qui surincante un Sort de Haute Magie risque le surmenage dès que l
 **Voir aussi :** [Haute Magie : apprentissage et incantation (HEPG)](#haute-magie--apprentissage-et-incantation-hepg)
 
 **Implémente :** [État calculé](../implemente.generated.md#4emagiesurmenage-magique-hepg)
+
+---
+
+## Runes des Cadai (HEPG)
+
+**Sources RAW :** `HEPG 40 l.5-15`
+
+Un lanceur elfe qui possède *Lire/Écrire* trace des runes divines avant d'incanter un Sort de Haute Magie. Il lui faut un jeu de pierres gravées de ces runes, ou un nécessaire d'écriture.
+
+- **Tracer** : 1 Round par rune, sur un Test de **Savoir (Magie) Intermédiaire (+0)** ; au plus Bonus de Force Mentale runes.
+- **User d'une rune** : elle relance un seul de ces jets, au lancer d'un Sort de Haute Magie : Focalisation, Incantation, résultat d'Imparfaite, Test de Corruption, surmenage.
+- **La garder** : le lanceur la voit et reste à portée de bras. Éloigné, il doit la tracer de nouveau.
+
+> **Verbatim** (HEPG 40 l.5) : « a Character may deploy a number of Cadai runes equal to their Willpower Bonus. »
+> **Verbatim** (HEPG 40 l.7) : « provided the caster can clearly see the runes and remains within arm's length of them, they may use each rune to provide one of the following benefits when casting a High Magic spell, »
+> **Verbatim** (HEPG 40 l.15) : « they must refocus on them to receive the benefits, which means they must be deployed again. »
+
+**Voir aussi :** [Haute Magie : apprentissage et incantation (HEPG)](#haute-magie--apprentissage-et-incantation-hepg), [Surmenage magique (HEPG)](#surmenage-magique-hepg)
+
+**Implémente :** [État calculé](../implemente.generated.md#4emagierunes-des-cadai-hepg)
+
+---
+
+## Domaine de la Haute Magie (HEPG)
+
+**Sources RAW :** `HEPG 42 l.5-247`
+
+Seize sorts, réservés au Talent *Haute Magie*. Quatre portent aussi un texte de Lustria (*Apothéose*, *Déforgeage arcanique*, *Drain de magie*, *Marcher entre les mondes*) ; celui du HEPG fait foi. Ce que ce Domaine demande aux règles communes :
+
+- **Options à Test** : certaines ne jouent qu'après un Test du lanceur ; raté, le Sort garde ses valeurs et les DR sont dépensés (`l.95`, `l.247`).
+- **Dissipation d'ensemble** : *Drain de magie* ôte sans Test étendu les Sorts permanents de sa Zone et l'énergie focalisée ; à +7 DR, les Bénédictions et Miracles aussi (`l.93-95`).
+- **Aura qui se renforce** : l'Indice de Protection du *Bouclier de Saphery* gagne 1 à chaque autre Sort de Haute Magie lancé (`l.197`).
+- **Vortex** : la *Tempête* saute les deux premières étapes du vortex aléatoire et se déplace dès la troisième (`l.225`) ; à +4 DR, un volant qui rate son Test tombe ; à +5 DR, elle frappe bâtiments et machines de guerre à +15 Dégâts (`l.229`).
+- **Errance** : la victime du *Mirage de Teclis* marche dans une direction au hasard ; après trois Tests ratés, le lanceur la dirige par un Test de Commandement, qu'il refait à chaque changement de direction, et à +3 DR le Sort dure alors des heures (`l.137-139`).
+- **Phénomènes** : la *Coruscation de Finreir* ouvre un appui arcanique, Faille du Warp ou Portail magique, dont le bonus (1d10 / 2) se retire à chaque Round (`l.51-53`) ; le *Blocage* prive de leur bonus les sites de magie (`l.81`).
+- **Relance offerte à qui tire** : la *Malédiction d'attraction* fait relancer chaque tir manqué contre ses cibles (`l.65`).
+- **Doubles** : la *Fortune capricieuse* fait de tout double d'un Test de magie une Incantation Imparfaite, sans Critique, et rate les Dissipations sur un double ; ses options étendent l'échec aux autres Actions, puis la rendent Majeure (`l.123-125`).
+- **Dégâts à chaque Round** : la *Conflagration* frappe de nouveau au début de chaque Round, au DR de son incantation ; une option les fait croître ; l'immersion complète y met fin (`l.107-111`).
+- **Corps perdu** : ce que détruit le *Grand bannissement* ne revient pas, un Démon avant 1 001 jours, un Mort-vivant jamais (`l.151`) ; à +3 DR, l'*Extinction d'âme* réduit les corps en poussière (`l.213`).
+- **Mort relevé** : l'*Apothéose* à +10 DR relève un mort, qui meurt au terme sans retour (`l.19`).
+
+> **Verbatim** (HEPG 42 l.93) : « Persistent spells within the Area of Effect are immediately Dispelled without an Extended Test, and magic accumulated by Channelling spellcasters is lost. »
+> **Verbatim** (HEPG 42 l.197) : « Every time you cast another High Magic spell, improve the *Ward* Trait by 1. »
+> **Verbatim** (HEPG 42 l.225) : « it skips steps #1–2 and instead proceeds to move 2d10 yards as per step #3 »
+> **Verbatim** (HEPG 42 l.247) : « The spell's duration is increased to Intelligence Bonus minutes if you pass a **Hard (–20) Willpower** Test. »
+
+**Voir aussi :** [Haute Magie : apprentissage et incantation (HEPG)](#haute-magie--apprentissage-et-incantation-hepg), [Vortex aléatoires (nouveau — VDM)](#vortex-aléatoires-nouveau--vdm)
+
+**Implémente :** [État calculé](../implemente.generated.md#4emagiedomaine-de-la-haute-magie-hepg)
+
+---
+
+## Prêtres elfes et sanctuaires (HEPG)
+
+**Sources RAW :** `HEPG 44 l.195`, `HEPG 44 l.207-228`
+
+**Carrières** : elles couvrent les Niveaux 3 à 5 et se prennent le Niveau 2 de Mage achevé, jamais à la création. Le Niveau 4 demande les Caractéristiques et les Talents du Niveau 3 ; les Compétences des Niveaux 1 et 2 comptent. La Compétence de gain devient celle du Niveau 3.
+
+**Sorts du culte** : ce sont des Sorts de Haute Magie. Un prêtre qui apprend un autre Sort de Haute Magie avant ceux de son culte est traité comme un Étudiant mage (Argent 2) pour son Statut et ses Revenus. Un Mage peut les apprendre auprès d'un tuteur ou dans leurs livres.
+
+**Sacrifices** : certaines options de Surincantation demandent un sacrifice, et souvent un état de Yenlui ; un Mage s'y plie aussi.
+
+**Conduite** : ni Point de Péché ni Commandement. Le prêtre qui vit selon son culte peut changer de +1 ou −1 DR tout Test qui touche son Yenlui, et gagne +1 DR à ses Tests de Sociabilité envers les Elfes qui respectent son dieu.
+
+**Sanctuaire** : pour l'Elfe sorcier, mage ou prêtre qui réussit un Test de **Prière Intermédiaire (+0)**, le lieu vaut une jonction tellurique (+1 à +3 DR à l'Incantation).
+
+> **Verbatim** (HEPG 44 l.195) : « Elven Wizards, Mages, and Priests can access this divine magic by passing a **Challenging (+0) Pray** Test. »
+> **Verbatim** (HEPG 44 l.211) : « will be treated as a Student Mage (Silver 2) for the purposes of Status and *Income* Endeavours. »
+> **Verbatim** (HEPG 44 l.228) : « They may benefit from +1 SL to any Fellowship tests they make with other Elves who respect the god they follow. »
+
+**Voir aussi :** [Prêtre-forgeron de Vaul (HEPG)](#prêtre-forgeron-de-vaul-hepg), [Haute Magie : apprentissage et incantation (HEPG)](#haute-magie--apprentissage-et-incantation-hepg)
+
+**Implémente :** [État calculé](../implemente.generated.md#4emagiepretres-elfes-et-sanctuaires-hepg)
+
+---
+
+## Prêtre-forgeron de Vaul (HEPG)
+
+**Sources RAW :** `HEPG 45 l.3-77`, `HEPG 45 l.85-242`
+
+Haut elfe ou elfe sylvain. Neuf Sorts, dont six jouent sur un **objet en cours de fabrication** : un seul de ces Sorts par objet, sauf exception écrite.
+
+**Sacrifices** : l'état de Yenlui doit être Clair. La **cécité** est un sacrifice permanent. Un **objet ouvragé** inflammable d'au moins 2 CO, détruit avant la Focalisation, vaut sacrifice pour 1d10 heures.
+
+***Mind over Body*** (max 3) : 20 minutes de contemplation puis un Test de **Prière Intermédiaire (+0)** ; les effets durent 1d10 heures, plus autant de d10 que de DR. Niveau 1, insensible à la douleur ; niveau 2, vue divine et immunité à *Aveuglé* ; niveau 3, la Détermination ignore les pénalités des Blessures critiques aux Tests étendus.
+
+***Cadai Meditation*** : une heure par jour, puis un Test de **Prière Accessible (+20)** ; réussi, le Yenlui devient Clair.
+
+| Sort | NI | Effet | Options (Yenlui Clair et sacrifice) |
+|---|---|---|---|
+| *Artist's Touch* | 0 | *Raffiné*, objet non magique | — |
+| *Patience of Vaul* | 0 | DR exigés au quart, objet non magique | — |
+| *Vaul's Grace* | 7 | *Léger*, arme ou armure non magique | — |
+| *Vaul's Rage* | 5 | Projectile +6 et 2 *En flammes* à BFM mètres, Esquive ou *À terre* et *Sonné* ; +3 et 1 *En flammes* à deux fois BFM | — |
+| *Divination of Flames* | 4 | voit autour de la forge | objet : +2 DR invisibles, +3 DR cibles sans ligne de vue |
+| *Divination of Stones* | 6 | trouve les minéraux rares, de quoi servir 1d10 d'Encombrement d'objets magiques : Savoir (Magie) Difficile (−10) au lieu de Très difficile (−30) | objet : +3 DR ithilmar |
+| *Fires of Perfection* | 9 | objet magique sans Défaut, Particularité ni Malédiction | cécité : +5 DR un autre Sort sur l'objet |
+| *Wisdom of the Skysteel* | 11 | objet non magique en ithilmar, Enc −2 (minimum 0) | cécité : +4 DR fragilise l'ithilmar, Yenlui vers Sombre ; +6 DR objet magique |
+| *Fortress of Hotek* | 14 | une défense de la forge parmi quatre | cécité : une défense de plus par +2 DR |
+
+> **Verbatim** (HEPG 45 l.55) : « The sacrifice of an object will count towards the stipulation for 1d10 hours. »
+> **Verbatim** (HEPG 45 l.69) : « If you pass, you gain the following benefits for 1d10 + SLd10 hours. »
+> **Verbatim** (HEPG 45 l.87) : « Unless otherwise specified, only one such spell may be cast for the improvement of each item. »
+> **Verbatim** (HEPG 45 l.111) : « the SL required for any Extended Tests involved in the process is reduced to a quarter with no impact on the quality of the finished product. »
+
+**Voir aussi :** [Prêtres elfes et sanctuaires (HEPG)](#prêtres-elfes-et-sanctuaires-hepg), [Domaine de la Haute Magie (HEPG)](#domaine-de-la-haute-magie-hepg)
+
+**Implémente :** [État calculé](../implemente.generated.md#4emagiepretre-forgeron-de-vaul-hepg)
+
+---
+
+## Tisseur de tempêtes, prêtre de Mathlann (HEPG)
+
+**Sources RAW :** `HEPG 46 l.3-83`, `HEPG 46 l.87-243`
+
+**Sacrifices** : payés à l'incantation, en États *Exténué* et en Blessures ; ils ouvrent les options, qui demandent un Yenlui Clair.
+
+***Eye of the Storm*** (max 3) : 20 minutes de contemplation puis un Test de **Prière Intermédiaire (+0)** ; les effets durent 1d10 heures, plus autant de d10 que de DR. Niveau 1, rien n'interrompt la Focalisation ; niveau 2, *Exténué* se récupère en deux fois moins de temps et ne pénalise ni la Focalisation ni l'Incantation ; niveau 3, ±1 aux dés des tables de météo.
+
+**À bord** : un Tisseur de tempêtes au Yenlui Clair ou Équilibré ajoute +5 + 1d10 à l'Humeur de Manann.
+
+| Sort | NI | Effet | Sacrifice | Options (Yenlui Clair) |
+|---|---|---|---|---|
+| *Fishbonding* | 0 | se lie à un poisson ni magique ni prédateur, attitude améliorée d'un cran | — | — |
+| *Stormsense* | 0 | connaît les tempêtes alentour | — | — |
+| *Ocean's Fury* | 8 | tempête croissante, non magique, trois fois BFM minutes | — | — |
+| *Spirits of the Waves* | 5 | élémentaire errant ; un navire touché subit un Critique de gréement | — | +3 DR un élémentaire de plus |
+| *Armour of Mathlann* | 10 | navire à un mât : Armure 2 | 2 *Exténué* | +2 DR un mât ; +4 DR Armure 3 ; +6 DR gréement et équipage |
+| *Call of the Seas* | 14 | appelle un wyrm des mers, neutre et sans maître | 2 *Exténué*, 2 Blessures | +5 DR amical ; +8 DR il ne repart pas, Yenlui vers Sombre |
+| *Cloak of Mathlann* | 11 | navire à un mât : −3 DR pour le voir ou lui tirer dessus | 2 *Exténué*, 1 Blessure | +2 DR un mât ; +8 DR arches noires et monstres, Yenlui vers Sombre |
+| *Mistress of the Deep* | 9 | océanide : à 20 mètres, **Calme Complexe (−10)** ou envoûté, *Sans défense* et attiré vers elle | 1 *Exténué*, 1 Blessure | +3 DR elle se déplace à 6 ; +5 DR le lanceur est sourd à l'appel |
+| *Waterlungs* | 7 | la cible respire sous l'eau | 1 *Exténué* | +4 DR sens intacts ; +4 DR elle se noie à l'air, Yenlui vers Sombre |
+| *Writhing Mists* | 6 | alliés : −20 aux tirs qui les visent, +20 en Discrétion | 1 *Exténué* | +3 DR la brume se déplace ; +3 DR *Peur 1* aux alliés |
+
+> **Verbatim** (HEPG 46 l.83) : « While aboard a ship, Storm Weavers add +5 + 1d10 to Manann's Mood (see **Sea of Claws**, page 130) while their Yenlui State is Light or Balanced. »
+> **Verbatim** (HEPG 46 l.71) : « You are immune to any distractions that would normally interrupt Channelling. »
+
+**Voir aussi :** [Prêtres elfes et sanctuaires (HEPG)](#prêtres-elfes-et-sanctuaires-hepg), [Domaine de la Haute Magie (HEPG)](#domaine-de-la-haute-magie-hepg)
+
+**Implémente :** [État calculé](../implemente.generated.md#4emagietisseur-de-tempetes-pretre-de-mathlann-hepg)
+
+---
+
+## Maître du savoir de Hoeth (HEPG)
+
+**Sources RAW :** `HEPG 47 l.3-75`, `HEPG 47 l.87-244`
+
+**Sacrifices** : un Test étendu de Recherche, propre à chaque Sort, réussi dans la semaine qui précède l'incantation. Passé ce délai, un Test de **Recherche Très difficile (−30)** remémore l'étude sur-le-champ ; raté, tout est à refaire. Une bibliothèque de sorcier bien garnie donne +2 DR, celles de la Tour blanche +5 DR.
+
+***Sanctuary of the Mind*** (max 3) : 20 minutes de contemplation puis un Test de **Prière Intermédiaire (+0)** ; les effets durent 1d10 heures, plus autant de d10 que de DR. Niveau 1, aucun Point de Corruption dû à l'incantation ; niveau 2, +1 DR en Recherche ; niveau 3, aucun malus dû à l'état de Yenlui.
+
+| Sort | NI | Effet | Étude | Options (Yenlui Clair et étude) |
+|---|---|---|---|---|
+| *Divine Stylus* | 0 | écrit en caractères de lumière | — | — |
+| *Enlightenment* | 0 | animal : +20 Intelligence et Force Mentale, perd *Bestial* et *Nerveux* | — | — |
+| *Arcane Insight* | 8 | pouvoirs et malédictions d'un objet ; Test d'Intelligence pour sa création | — | — |
+| *Greater Spirit Bond* | 4 | porte le lien avec un familier à Force Mentale milles | — | — |
+| *Crucible of Light* | 6 | épée magique et *Rapide* | −10, 10 DR | +3 DR *Défensive* ou *Précise* ; +5 DR trois Talents ; +7 DR permanent, à la forge |
+| *Mnemonic Control* | 6 | le prochain Test de Savoir ou de Langue réussit | −10, 10 DR | +2 DR vaut pour l'Incantation ; +3 DR efface un souvenir |
+| *Psychic Sending* | 7 | message d'une minute au loin | −10, 10 DR | +3 DR image ; +4 DR inconnu dont on sait le nom |
+| *Sacred Wards* | 11 | zone : un effet parmi quatre | −10, 20 DR | +6 DR semaines au lieu d'heures |
+| *Soulcraft* | 10 | lie un Fantôme à une pierre gardienne ou à une ligne tellurique | — | — |
+| *The Primary Words* | 15 | communique avec toute créature mortelle | −20, 20 DR | +2 DR espèces aînées ; +4 DR esprits et Démons |
+
+> **Verbatim** (HEPG 47 l.63) : « If you fail, you may not access the Overcasting options until you make the required sacrifice again. »
+> **Verbatim** (HEPG 47 l.73) : « You are immune to any Corruption points that result from spellcasting. »
+
+**Voir aussi :** [Prêtres elfes et sanctuaires (HEPG)](#prêtres-elfes-et-sanctuaires-hepg), [Domaine de la Haute Magie (HEPG)](#domaine-de-la-haute-magie-hepg)
+
+**Implémente :** [État calculé](../implemente.generated.md#4emagiemaitre-du-savoir-de-hoeth-hepg)
 
 ---
 
@@ -3871,8 +4071,9 @@ Duration: Willpower Bonus Rounds : `TT 09 l.276`.
 
 **Un prêtre haut elfe est un mage** : il se sert des Vents de Magie. Sa Carrière commence au niveau 3. On y entre depuis Mage, ou une Carrière proche de son dieu. (HEPG 44 l.11)
 
-**Le sacrifice** paie certaines Surincantations : (HEPG 46 l.63, HEPG 47 l.61)
+**Le sacrifice** paie certaines Surincantations : (HEPG 45 l.55, HEPG 46 l.63, HEPG 47 l.61)
 
+- **Vaul, la forge** : un objet de ta main, qui brûle et vaut au moins 2 CO, détruit avant de focaliser. Il compte 1d10 heures. Tes yeux comptent pour toujours, et certains sorts n'acceptent qu'eux. (HEPG 45 l.55)
 - **Mathlann, la mer** : des *Exténué* et des Blessures, tout de suite. (HEPG 46 l.63)
 - **Hoeth, le savoir** : un Test étendu de Recherche, réussi dans la semaine qui précède. Plus vieux, il faut un Test de Recherche Très Difficile (−30) sur place. Raté, pas de Surincantation avant un nouveau sacrifice. +2 DR dans une bonne bibliothèque, +5 DR à la Tour Blanche. (HEPG 47 l.61, HEPG 47 l.63, HEPG 47 l.65)
 
@@ -3905,6 +4106,8 @@ Duration: Willpower Bonus Rounds : `TT 09 l.276`.
 > « **3 levels:** You can use Resolve to ignore Critical Wound penalties on Extended Tests (such as *Crafting* Endeavours). » — HEPG 45 l.73
 
 > « You have learned the basic divine meditation techniques for better achieving a State of Yenlui (Light). Each day during which you meditate for at least an hour and then make an **Average (+20) Pray** Test. If the Test is successful you can adjust your Yenlui State to *Yenlui (Light)*. » — HEPG 45 l.77
+
+> « When performing certain spells of Vaul, you must make a sacrifice to benefit from certain Overcasting options. Blindness counts as a permanent sacrifice, so if you are already blind, you may access the Overcasting options but you may not do so until you are blind. You may also sacrifice crafted items to Vaul. These are flammable objects of a minimum 2 GC value that you destroy before commencing Channelling. The sacrifice of an object will count towards the stipulation for 1d10 hours. After this time, if you wish to Overcast the spell, you must sacrifice another object. » — HEPG 45 l.55
 
 > « When performing certain High Elf Sea Magic spells, you must make a sacrifice to benefit from certain Overcasting options. Sacrifices are paid immediately when the spell is cast, in the form of gaining *Fatigued* Conditions and Wounds as your breath joins the storm. » — HEPG 46 l.63
 

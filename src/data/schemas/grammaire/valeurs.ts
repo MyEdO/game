@@ -1,10 +1,4 @@
 import { nommerChamps, nommerNoeud, metaDesChamps, type MetaDesChamps, type NomDeNoeud } from './meta';
-/**
- * VALEURS de la grammaire de document (#1466 L1a) — les types de VALEUR partagés par tout document
- * de l'application : source, dés, formule, difficulté, caractéristique, localisation, apparence,
- * variante réglée, recette de détail. Aucune dépendance à la MÉCANIQUE : sous la grammaire, ce
- * fichier ne compose que la RÉFÉRENCE (`refOuSpec`).
- */
 import { tableTotale } from '../../../lib/tableTotale';
 import type { Dir8 } from '../../../geometry/dir8';
 import type { Formula, FormuleAuDR, FormuleLiee, FormuleSansTirage } from '../../../engine/ops';
@@ -20,7 +14,6 @@ import { estObjet } from '../../../lib/objet.mjs';
 import { structureDuDomaine } from './interne/domaine';
 import { refusDeSvg } from './svg';
 import type { TrappingData, TrappingResolver } from '../trappings.types';
-
 import {
   type Amateur,
   type ConditionUnlock,
@@ -57,8 +50,6 @@ import { TESTS_DE_REGLE } from '../../../engine/ruleRefs';
 import { controlerSousPortee, listeCle } from './collection-cle';
 import { CIBLE_D_APPARTENANCE, INSTANCIABLE_PAR_ID, RACINE_D_APPARENCE } from './sousListes';
 import { ecartsDeCouverture } from './ecarts-de-couverture';
-
-export { ecartsDeCouverture };
 import { libelleDeValeur } from './meta';
 import { descendre } from './descente';
 import { marquerProduit, produitDe } from './interne/produits';
@@ -66,6 +57,15 @@ import { LIBELLES_DES_ICONES } from '../icons';
 import { LIBELLES_DES_COUCHES } from '../paysages/index';
 import { libellesDesMotifs } from '../motifs';
 import { MAX_FRAGMENTS, estGraphieDeChapitre } from '../source/decoupe';
+/**
+ * VALEURS de la grammaire de document (#1466 L1a) — les types de VALEUR partagés par tout document
+ * de l'application : source, dés, formule, difficulté, caractéristique, localisation, apparence,
+ * variante réglée, recette de détail. Aucune dépendance à la MÉCANIQUE : sous la grammaire, ce
+ * fichier ne compose que la RÉFÉRENCE (`refOuSpec`).
+ */
+
+
+export { ecartsDeCouverture };
 
 export const blocageDeLivraison = nommerChamps(z.strictObject({ ticket: z.string(), raison: z.string() }), {
   ticket: { label: 'ticket' }, raison: { label: 'raison' },
@@ -336,6 +336,9 @@ export type VarianteDeCible = z.infer<typeof varianteDeCibleSchema>;
 export const porteeDAssautSchema = enumNomme({ melee: 'au corps à corps', distance: 'à distance', all: 'au corps à corps et à distance' });
 export type PorteeDAssaut = z.infer<typeof porteeDAssautSchema>;
 
+/** LDB 48. */
+export const missileBypassSchema = enumNomme({ metal: 'PA métalliques', nonMagic: 'PA non magiques' });
+
 /** Restriction d'Action, de Mouvement, de défense, d'attaque et de couvert de Structure qu'un Statut impose à son porteur
  *  (`gating` de `etats.json` et de `psychology.json`), lue par `conditionGating` (`engine/conditions.ts`). LDB 16 ; LDB 21 ;
  *  CRB 042 l.61 ; AA 10 l.23. `cannotDefend` : `true` ferme toute défense, une liste celles qui se testent par ces
@@ -427,10 +430,12 @@ export const LIBELLES_DE_DISPONIBILITE = { commune: 'Commune', limitee: 'Limité
 export const availabilitySchema = enumNomme(LIBELLES_DE_DISPONIBILITE);
 /** Les Disponibilités qui se testent au d100 (`TestedAvailability`). LDB 59 l.25-30 */
 export const dispoPctAvailabilitySchema = enumNomme({ limitee: LIBELLES_DE_DISPONIBILITE.limitee, rare: LIBELLES_DE_DISPONIBILITE.rare } satisfies Record<TestedAvailability, string>);
+/** Les ouvrages qu'un effet vise à part des créatures (`Combatant.bodyShape`). HEPG 42 l.229 */
+export const ouvrageSchema = enumNomme({ structure: 'bâtiment ou ouvrage', engin: 'machine de guerre' });
 /** Les effets DURABLES qu'une op pose (`effetDurable`, `ActiveEffect.effectId`) et que la Condition `effetDurable` lit.
  *  CRB 047 l.89 ; VDM 15 l.321 ; DSLF 059 l.29 ; ADE II 04 l.451 ; DSLF 099 l.21, l.34, l.38 ; DSLF 104 l.89-90 ; LDB 22 l.56 ; MSRC 04 l.211 ; ZI 13 l.674, l.961 ; Salzenmund 65 l.41-51, l.90 ; SWC 07 l.189 ;
- *  DPG 26 l.29-35 ; CRB 071 l.507 ; CRB 074 l.11, l.39 ; TOS 20 l.9 ; TOS 21 l.21 ; HEPG 17 l.42 ; HEPG 48 l.29 ; HEPG 49 l.45 ; LDB 40 l.78, l.86, l.88 ; Middenheim 04 l.22 ; ZI 02 l.60 */
-export const effetDurableSchema = enumNomme({ 'foule-acquise': 'Foule acquise', 'oreille-d-une-foule': 'Oreille d’une foule', 'acide-sur-l-armure': 'Acide sur l’armure', 'accuse-de-sorcellerie': 'Accusé de sorcellerie', 'apparence-embellie': 'Apparence embellie', 'cri-bestial': 'Cri bestial', 'bande-du-recherche': 'Sa bande avec lui', 'bete-en-fuite': 'Bête en fuite', battue: 'Battu', 'cape-enduite': 'Cape enduite', 'bourbier-d-abattement': 'Bourbier d’abattement', 'camp-menace': 'Camp menacé', 'debout-sur-sa-pierre-de-serment': 'Debout sur sa pierre de serment', 'chasseur-aux-trousses': 'Un chasseur de primes aux trousses', 'demangeaison-attenuee': 'Démangeaison atténuée', distrait: 'Distrait', 'cecite-divine': 'Frappé de cécité', 'devotion-a-prouver': 'Dévotion à prouver', 'frenesie-tenace': 'Frénésie que rien ne calme', endolori: 'Endolori', 'marque-du-mutin': 'Marque du mutin', 'travail-bacle': 'Travail bâclé', 'sang-frais': 'Sang frais d’un ennemi vaincu', 'gros-bras': 'Gros bras à appeler', 'venin-qui-endort': 'Venin qui endort sans tuer', 'vents-defavorables-ignores': 'Vents défavorables ignorés', 'mauvaise-humeur': 'Mauvaise humeur générale', 'menace-sur-la-route': 'Menacé sur la route', 'poison-persistant': 'Poison persistant', 'paleur-cadaverique': 'Pâleur cadavérique', 'poudre-de-veine': 'Poudre de veine', 'reputation-entachee': 'Réputation entachée', 'reputation-redoree': 'Réputation redorée', souille: 'Souillé', 'membre-de-guilde': 'Membre d’une guilde', 'sang-bouillant': 'Sang bouillant', 'indice-geologie': 'Indice de prospection : la roche', 'indice-savoir-local': 'Indice de prospection : le pays', 'indice-ragot': 'Indice de prospection : les ragots', 'indice-seconde-vue': 'Indice de prospection : la seconde vue', 'indice-temps': 'Indice de prospection : deux semaines de plus', 'parmi-les-esprits': 'Perçoit les esprits et leur parle', 'style-de-combat': 'Style de combat', 'ferveur-rituelle': 'Ferveur rituelle', 'fureur-rituelle': 'Fureur rituelle', 'songes-corrupteurs': 'Songes corrupteurs', purulence: 'Plaies prêtes à s’infecter', 'sens-exacerbes': 'Sens et tentations exacerbés', 'voile-d-ombre': 'Voilé d’ombres', 'masque-enchante': 'Sous l’effet d’un masque enchanté', 'sceptre-qui-se-recharge': 'Son sceptre se recharge', 'test-compromis': 'Test compromis', 'vie-de-crime': 'Une vie de crime', 'art-de-la-troupe': 'Art de la Troupe', 'depart-ivre-mort': 'Part ivre mort', 'marchandage-d-office': 'Le Marchandage contre une Faveur', 'lettre-de-l-edition': 'Lettré de l’Édition', 'pieges-reperes': 'Pièges repérés', 'nuage-embrase': 'Nuage embrasé', 'penitence-due': 'Pénitence due', excommunie: 'Excommunié', 'chasse-par-son-dieu': 'Chassé par son dieu', 'hurlement-de-la-bete-surmonte': 'Hurlement de la Bête surmonté', 'bave-gluante': 'Couvert de bave gluante' });
+ *  DPG 26 l.29-35 ; CRB 071 l.507 ; CRB 074 l.11, l.39 ; TOS 20 l.9 ; TOS 21 l.21 ; HEPG 17 l.42 ; HEPG 44 l.195 ; HEPG 45 l.55, l.69, l.77, l.149 ; HEPG 46 l.243 ; HEPG 48 l.29 ; HEPG 49 l.45 ; LDB 40 l.78, l.86, l.88 */
+export const effetDurableSchema = enumNomme({ 'foule-acquise': 'Foule acquise', 'oreille-d-une-foule': 'Oreille d’une foule', 'acide-sur-l-armure': 'Acide sur l’armure', 'accuse-de-sorcellerie': 'Accusé de sorcellerie', 'apparence-embellie': 'Apparence embellie', 'cri-bestial': 'Cri bestial', 'bande-du-recherche': 'Sa bande avec lui', 'bete-en-fuite': 'Bête en fuite', battue: 'Battu', 'cape-enduite': 'Cape enduite', 'bourbier-d-abattement': 'Bourbier d’abattement', 'camp-menace': 'Camp menacé', 'debout-sur-sa-pierre-de-serment': 'Debout sur sa pierre de serment', 'chasseur-aux-trousses': 'Un chasseur de primes aux trousses', 'demangeaison-attenuee': 'Démangeaison atténuée', distrait: 'Distrait', 'cecite-divine': 'Frappé de cécité', 'devotion-a-prouver': 'Dévotion à prouver', 'frenesie-tenace': 'Frénésie que rien ne calme', endolori: 'Endolori', 'marque-du-mutin': 'Marque du mutin', 'travail-bacle': 'Travail bâclé', 'sang-frais': 'Sang frais d’un ennemi vaincu', 'gros-bras': 'Gros bras à appeler', 'venin-qui-endort': 'Venin qui endort sans tuer', 'vents-defavorables-ignores': 'Vents défavorables ignorés', 'mauvaise-humeur': 'Mauvaise humeur générale', 'menace-sur-la-route': 'Menacé sur la route', 'poison-persistant': 'Poison persistant', 'paleur-cadaverique': 'Pâleur cadavérique', 'poudre-de-veine': 'Poudre de veine', 'pris-de-panique': 'Pris de panique', 'reputation-entachee': 'Réputation entachée', 'reputation-redoree': 'Réputation redorée', souille: 'Souillé', 'objets-magiques-reveles': 'Objets magiques révélés', 'releve-des-morts': 'Relevé d’entre les morts', 'egare-dans-un-mirage': 'Égaré dans un mirage', 'mene-dans-un-mirage': 'Mené dans un mirage', 'membre-de-guilde': 'Membre d’une guilde', 'sang-bouillant': 'Sang bouillant', 'indice-geologie': 'Indice de prospection : la roche', 'indice-savoir-local': 'Indice de prospection : le pays', 'indice-ragot': 'Indice de prospection : les ragots', 'indice-seconde-vue': 'Indice de prospection : la seconde vue', 'indice-temps': 'Indice de prospection : deux semaines de plus', 'parmi-les-esprits': 'Perçoit les esprits et leur parle', 'style-de-combat': 'Style de combat', 'ferveur-rituelle': 'Ferveur rituelle', 'fureur-rituelle': 'Fureur rituelle', 'songes-corrupteurs': 'Songes corrupteurs', purulence: 'Plaies prêtes à s’infecter', 'sens-exacerbes': 'Sens et tentations exacerbés', 'voile-d-ombre': 'Voilé d’ombres', 'masque-enchante': 'Sous l’effet d’un masque enchanté', 'sceptre-qui-se-recharge': 'Son sceptre se recharge', 'test-compromis': 'Test compromis', 'vie-de-crime': 'Une vie de crime', 'art-de-la-troupe': 'Art de la Troupe', 'depart-ivre-mort': 'Part ivre mort', 'marchandage-d-office': 'Le Marchandage contre une Faveur', 'lettre-de-l-edition': 'Lettré de l’Édition', 'offrande-de-vaul': 'Offrande faite à Vaul', 'meditation-des-cadai': 'Méditation des Cadai faite aujourd’hui', 'esprit-domine-le-corps': 'L’esprit domine le corps', 'sanctuaire-ouvert': 'Sanctuaire ouvert', 'veille-des-flammes': 'Veille des flammes', 'oeil-de-la-tempete': 'L’œil de la tempête', 'sanctuaire-de-l-esprit': 'Sanctuaire de l’esprit', 'etude-de-hoeth': 'Étude de Hoeth', 'etude-recente': 'Étude de Hoeth encore fraîche', envoute: 'Envoûté', 'sourd-au-chant': 'Insensible au chant', 'sagesse-de-hoeth': 'Empli de la sagesse de Hoeth', 'brumes-tournoyantes': 'Caché dans la brume', 'brume-effrayante': 'Porté par une brume effrayante', 'pieges-reperes': 'Pièges repérés', 'nuage-embrase': 'Nuage embrasé', 'penitence-due': 'Pénitence due', excommunie: 'Excommunié', 'chasse-par-son-dieu': 'Chassé par son dieu', 'hurlement-de-la-bete-surmonte': 'Hurlement de la Bête surmonté', 'bave-gluante': 'Couvert de bave gluante' });
 /** Les 5 issues du Tableau d'Ivresse, affichées par la fiche de la rangée. */
 export const drunkennessOutcomeSchema = enumNomme({
   bravoure: 'Bravoure du Marienburgher',
@@ -441,6 +446,18 @@ export const drunkennessOutcomeSchema = enumNomme({
 });
 /** L'id d'un effet durable (`effetDurableSchema`). */
 export type EffetDurableId = z.infer<typeof effetDurableSchema>;
+
+const ARMES = { melee: 'Armes de mêlée', distance: 'Armes à distance' } as const;
+export const categorieDArmeSchema = enumNomme(ARMES);
+
+/** CATÉGORIE de catalogue d'une possession — id de logique qui ne s'affiche jamais nu. */
+export const trappingCategorieSchema = enumNomme({
+  ...ARMES,
+  ammunition: 'Munitions',
+  armor: 'Armures',
+  trapping: 'Équipement',
+});
+
 /** Niveau d'une Faveur (`FavorLevel`, `src/engine/favor.ts`). LDB 23 l.145-151 */
 export const favorLevelSchema = enumNomme({
   mineure: 'Faveur Mineure',
@@ -1665,6 +1682,9 @@ export const delaiDeMaladieSchema = nommerChamps(z.strictObject({
   unit: enumNomme({ weeks: 'Semaines', days: 'Jours', hours: 'Heures', minutes: 'Minutes' }),
 }), { dice: { label: 'dés' }, unit: { label: 'unité' } });
 
+/** Des dés dont le nombre est le DR du Test courant, aucun sans DR positif (« SLd10 »). HEPG 45 l.69 */
+const desAuDRSchema = nommerChamps(z.strictObject({ n: nommerChamps(z.strictObject({ sl: z.literal(true) }), { sl: { label: "DR" } }), sides: diceSpecSchema.shape.sides }), { n: { label: "nombre, le DR" }, sides: { label: "faces" } });
+
 /** Dé de TIRAGE d'une table à fourchettes (`die`) ou d'une quantité (`CountSpec.roll`) : le `DiceSpec` restreint
  *  à NdM, N et M entiers de 1. UNE déclaration pour la fabrique (`options.deDeTirage`, `grammaire/document.ts`),
  *  les tables de `arcane-phenomena.json`, les porteurs de N tables (
@@ -1719,6 +1739,9 @@ export const meteoImposeeSchema = nommerChamps(z.strictObject({
   vent: AXES_DE_LA_METEO_MARINE.vent.optional(),
 }).refine((m) => Object.keys(m).length > 0, { message: 'météo imposée VIDE : nommer au moins un axe (précipitations, température, visibilité, vent).' }), META_DE_LA_METEO_MARINE);
 export type MeteoImposee = z.output<typeof meteoImposeeSchema>;
+/** Les axes du ciel qu'une météo imposée laisse à son auteur : le temps à terre, puis ceux de la météo marine. TOS 28 l.164 */
+export const axeDuCielSchema = enumNomme({ temps: 'le temps', precipitations: 'les précipitations', temperature: 'la température', visibilite: 'la visibilité', vent: 'le vent' });
+export type AxeDuCiel = z.output<typeof axeDuCielSchema>;
 
 /** Les noms de `saisonSchema` et de `parSaison` : leurs saisons se nomment par `weather.json › seasons[]`. Le type
  *  déclaré `NomDeNoeud` garde leur inférence hors du type du `Catalogue`, qui les compose. */
@@ -1761,7 +1784,6 @@ export const prixDuLivreSchema = nommerChamps(z.strictObject({ encParPrix: z.num
  * `DiceSpec` unique du projet, jamais une expression en chaîne (`EXPRESSION_DE_DE`). #1652
  */
 export const tirageSchema = nommerChamps(z.strictObject({ dice: diceSpecSchema }), { dice: { label: "dés" } });
-
 
 /** Modificateur de dés SIGNÉ (`EffetSigne`, `src/engine/dice.ts`, lu par `totalSigne`) : MDG 14 (Moral),
  *  MDG 15 l.97-124 (Humeur de Manann). #1652 */
@@ -2129,7 +2151,7 @@ const optionsDeFormule = (soi: z.ZodType<unknown>, dialecte: DialecteDeFormule):
       marquerProduit(nommerChamps(z.strictObject({ charOf: charKeySchema }), { charOf: { label: "valeur de caractéristique" } }), 'optionsDeFormule', 'charOf'),
     ),
     ...(dialecte === 'tirage' ? [
-      marquerProduit(nommerChamps(z.strictObject({ dice: diceSpecSchema }), { dice: { label: "dés" } }), 'optionsDeFormule', 'dice'),
+      marquerProduit(nommerChamps(z.strictObject({ dice: z.union([nommerNoeud(diceSpecSchema, { label: 'nombre fixe' }), nommerNoeud(desAuDRSchema, { label: 'un par DR' })]) }), { dice: { label: "dés" } }), 'optionsDeFormule', 'dice'),
       marquerProduit(nommerChamps(z.strictObject({ rolled: z.literal(true) }), { rolled: { label: "résultat du jet" } }), 'optionsDeFormule', 'rolled'),
     ] : []),
     ...deLActeur(
@@ -2151,7 +2173,7 @@ const optionsDeFormule = (soi: z.ZodType<unknown>, dialecte: DialecteDeFormule):
       marquerProduit(termeDeBareme, 'optionsDeFormule', 'bareme'),
     ),
     // LDB 09 l.97 ; LRCC 23 l.197.
-    ...(dialecte === 'tirage' ? [marquerProduit(nommerChamps(z.strictObject({ sl: z.union([z.literal(true), z.literal('incantation'), z.literal('auteur')]) }), { sl: { label: "DR" } }), 'optionsDeFormule', 'sl')] : []),
+    ...(dialecte === 'tirage' ? [marquerProduit(nommerChamps(z.strictObject({ sl: z.union([z.literal(true), z.literal('incantation'), z.literal('option'), z.literal('auteur')]) }), { sl: { label: "DR" } }), 'optionsDeFormule', 'sl')] : []),
     ...(dialecte === 'auDR' ? [marquerProduit(nommerChamps(z.strictObject({ sl: z.union([z.literal(true), z.literal('incantation')]) }), { sl: { label: "DR" } }), 'optionsDeFormule', 'sl')] : []),
     // MDG 15 l.245.
     ...(dialecte !== 'tirage' && dialecte !== 'lie' ? [] : [marquerProduit(nommerChamps(z.strictObject({ tire: z.string().min(1), de: dialecte === 'lie' ? formulaSchema : soi.optional() }), { tire: { label: "valeur liée", texte: { regime: "technique" } }, de: { label: "tirage" } }), 'optionsDeFormule', 'tire')]),
@@ -2160,6 +2182,8 @@ const optionsDeFormule = (soi: z.ZodType<unknown>, dialecte: DialecteDeFormule):
     ...deLActeur(
       // ISS 09 l.49 ; AU2 05 l.205.
       marquerProduit(nommerChamps(z.strictObject({ corruption: z.literal(true) }), { corruption: { label: "Corruption" } }), 'optionsDeFormule', 'corruption'),
+      // HEPG 47 l.212.
+      marquerProduit(nommerChamps(z.strictObject({ mutations: z.literal(true) }), { mutations: { label: "nombre de mutations" } }), 'optionsDeFormule', 'mutations'),
       // Lustria 53 l.73.
       marquerProduit(nommerChamps(z.strictObject({ paPortes: z.literal(true) }), { paPortes: { label: "PA portés" } }), 'optionsDeFormule', 'paPortes'),
       // CRB 021 l.592.
@@ -2227,6 +2251,8 @@ export const periodeDeDoseSchema = enumNomme({
   blessureCritique: 'Une par Blessure Critique',
   comptee: 'Sans limite, comptées dans la journée',
 });
+
+export const motCleDAttaqueSchema = enumNomme({ magic: 'magique' });
 
 /** La période d'un « premier » évité (`eviterLePremier`). CRB 021 l.624 ; ADE II 04 l.485 */
 export const periodeDuPremierEviteSchema = enumNomme({ rencontre: 'de la rencontre', jour: 'du jour', aube: 'jusqu’à l’aube, l’effet dissipé', /** DPG 34 l.201 */ toujours: 'à chaque fois' });

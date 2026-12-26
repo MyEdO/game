@@ -7,7 +7,7 @@ import { dansLeContour } from '../../geometry/contour';
 import { boiteDe } from '../../geometry/indexDeBoites';
 import { t } from '../../i18n';
 import { contourDuMeuble } from './meublesDuTrace';
-import { atelierDuMonde } from '../monde/bati/atelierDuMonde';
+import { releverLeBati } from '../monde/bati/atelierDuMonde';
 import { battantsOuverts } from '../monde/bati/charniere';
 import type { RepereTrace } from '../monde/bati/tracerEmprise';
 import { emptyScene, type Emprise } from '../monde/scene';
@@ -52,7 +52,7 @@ export function interieurDuTrace(emprises: readonly Emprise[], b: Batiment, deco
   const scene = { ...emptyScene('trace', 1, 1, cat), ...rep, emprises: voisines, batiments: [b], entities: poses.map(({ d }) => d) };
   const nom = (d?: DecorPose) => entreeDe('props', d?.decor?.id, cat)?.label ?? d!.id;
   try {
-    const { batiments, plans, sansAcces, conduits, portes, vitres } = atelierDuMonde(scene, decorsDuBati(scene, cat));
+    const { batiments, plans, sansAcces, conduits, portes, vitres } = releverLeBati(scene, decorsDuBati(scene, cat));
     const obstacles = obstaclesDesDecors(scene, cat, EYE_H), sien = ({ emprise }: { emprise: string }) => b.emprises.includes(emprise);
     const fautes = signalementsDesMeubles(scene, cat, { portes: portes.filter(sien), conduits, vitres }, (id) => nom(decors.find((d) => d.id === id)));
     const meubles = poses.filter(({ d, ancre }) => siennes.some((e) => dansLeContour(ancre, contourAuNiveau(e, d.z ?? 0, rep.metresPerTile))))

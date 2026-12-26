@@ -126,7 +126,7 @@
    centre, les actions à droite, une famille par onglet au-dessus de sa rangée ; les outils du tour à cheval sur le bord
    haut, au-dessus du Mouvement qu'ils annulent */
 #barre>#tour-outils{left:22px;top:-17px;flex-direction:row;gap:9px;z-index:1}
-#barre #etat{left:13px;top:10px;width:282px;grid-template-columns:150px 114px;column-gap:18px;row-gap:5px}
+#barre #etat{left:13px;top:10px;width:282px;grid-template-columns:134px 130px;column-gap:18px;row-gap:5px}
 #etat .pas{margin-top:5px}
 #etat .tiers{grid-column:1 / 3;display:flex;align-items:center;gap:16px;height:34px}
 #etat .en-reserve{color:var(--ivoire-doux)}
