@@ -37,6 +37,7 @@ import type { AttackResult, RollBreakdown } from '../engine/combat';
 import type { EntreeDuCoup } from '../engine/journal';
 import { bus, EVT } from './bus';
 import type { Combatant } from '../engine/types';
+import { PASSE } from './laissezPasser.testkit';
 
 const CAT_5E = catalogueDuJeu5e();
 const VOL_D_AVANTAGE = 'vol-d-avantage-de-fixture';
@@ -274,7 +275,7 @@ describe('Momentum au cœur 5e, à la taverne (Middenball, NADJ 16 l.119)', () =
     } as unknown as AttackResult;
     const charges: EntreeDuCoup[] = [];
     const lache = bus.on(EVT.ANIM_ATTACK, (p) => { if ('coup' in p) charges.push(p.coup); });
-    applyAttackResult(b.getState, b.setState, E, H, MELEE, res);
+    applyAttackResult(b.getState, b.setState, E, H, MELEE, res, { suite: { passe: PASSE } });
     lache();
     const coup = b.getState().battle!.log.map((l) => l.entree).filter((e) => e.sorte === 'coup');
     expect(coup.map(texteRedige).map((l) => l.replace(nomDe(E), 'Mutant').replace(nomDe(H), 'Héros'))).toEqual([attendu]);

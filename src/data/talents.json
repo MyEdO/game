@@ -3004,6 +3004,9 @@
       "book": "livre-de-base",
       "page": 135
     },
+    "combat": {
+      "gardeLAvantagePerdu": true
+    },
     "variants": [
       {
         "when": {
@@ -5407,6 +5410,23 @@
       "book": "livre-de-base",
       "page": 137
     },
+    "combat": {
+      "auditoire": {
+        "par": {
+          "id": "commandement"
+        },
+        "fois": [
+          5,
+          10,
+          20,
+          50,
+          100,
+          200,
+          500,
+          1000
+        ]
+      }
+    },
     "variants": [
       {
         "when": {
@@ -5444,7 +5464,8 @@
               "donne": "avantage"
             }
           ]
-        }
+        },
+        "combat": {}
       }
     ]
   },
@@ -7707,7 +7728,7 @@
       "bonusOf": "intelligence"
     },
     "test": {
-      "raw": "Recherche et Langue si la vitesse de lecture est importante Vous lisez les livres à une cadence effrénée.",
+      "raw": "Recherche et Langue si la vitesse de lecture est importante",
       "matches": []
     },
     "descRef": {
@@ -7718,9 +7739,9 @@
           "kind": "blocs",
           "sec": "lecture-rapide",
           "secOcc": 1,
-          "b0": 1,
-          "b1": 2,
-          "sum": "07c3076b390b96ca"
+          "b0": 2,
+          "b1": 3,
+          "sum": "c8b86dd861bce47d"
         }
       ]
     },
@@ -10313,16 +10334,21 @@
       "page": 142
     },
     "combat": {
-      "auditoire": [
-        5,
-        10,
-        20,
-        50,
-        100,
-        200,
-        500,
-        1000
-      ]
+      "auditoire": {
+        "par": {
+          "id": "charme"
+        },
+        "fois": [
+          5,
+          10,
+          20,
+          50,
+          100,
+          200,
+          500,
+          1000
+        ]
+      }
     },
     "variants": [
       {
@@ -19737,7 +19763,7 @@
             "id": "voile",
             "spec": "aeronef"
           },
-          "manual": true
+          "contexte": "pointeDeVitesse"
         }
       ]
     },
@@ -19805,7 +19831,7 @@
               "of": {
                 "kind": "talent",
                 "id": "l-esprit-domine-le-corps",
-                "niveau": 2
+                "rang": 2
               }
             }
           ]
@@ -19882,14 +19908,14 @@
             {
               "kind": "talent",
               "id": "l-esprit-domine-le-corps",
-              "niveau": 2
+              "rang": 2
             },
             {
               "kind": "not",
               "of": {
                 "kind": "talent",
                 "id": "l-esprit-domine-le-corps",
-                "niveau": 3
+                "rang": 3
               }
             }
           ]
@@ -19973,7 +19999,7 @@
         "when": {
           "kind": "talent",
           "id": "l-esprit-domine-le-corps",
-          "niveau": 3
+          "rang": 3
         },
         "refus": {
           "texte": "Ce que donne la méditation dépend du niveau du Talent.",
@@ -20196,7 +20222,7 @@
               "of": {
                 "kind": "talent",
                 "id": "oeil-de-la-tempete",
-                "niveau": 2
+                "rang": 2
               }
             }
           ]
@@ -20271,14 +20297,14 @@
             {
               "kind": "talent",
               "id": "oeil-de-la-tempete",
-              "niveau": 2
+              "rang": 2
             },
             {
               "kind": "not",
               "of": {
                 "kind": "talent",
                 "id": "oeil-de-la-tempete",
-                "niveau": 3
+                "rang": 3
               }
             }
           ]
@@ -20370,7 +20396,7 @@
         "when": {
           "kind": "talent",
           "id": "oeil-de-la-tempete",
-          "niveau": 3
+          "rang": 3
         },
         "refus": {
           "texte": "Ce que donne la méditation dépend du niveau du Talent.",
@@ -20571,7 +20597,7 @@
               "of": {
                 "kind": "talent",
                 "id": "sanctuaire-de-l-esprit",
-                "niveau": 2
+                "rang": 2
               }
             }
           ]
@@ -20646,14 +20672,14 @@
             {
               "kind": "talent",
               "id": "sanctuaire-de-l-esprit",
-              "niveau": 2
+              "rang": 2
             },
             {
               "kind": "not",
               "of": {
                 "kind": "talent",
                 "id": "sanctuaire-de-l-esprit",
-                "niveau": 3
+                "rang": 3
               }
             }
           ]
@@ -20732,7 +20758,7 @@
         "when": {
           "kind": "talent",
           "id": "sanctuaire-de-l-esprit",
-          "niveau": 3
+          "rang": 3
         },
         "refus": {
           "texte": "Ce que donne la méditation dépend du niveau du Talent.",

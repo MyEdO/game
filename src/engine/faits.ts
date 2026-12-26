@@ -36,8 +36,8 @@ import type {
 } from './types';
 
 /** La durée d'un fait posé (État, effet) : Rounds, horloge (minutes), annonce d'une pose récurrente (pions par
- *  Round), ou la rencontre. */
-export type DureeDuFait = { rounds: number } | { minutes: number } | { parRound: number } | { rencontre: true };
+ *  Round), la rencontre, ou un nombre de Pénitences achevées. */
+export type DureeDuFait = { rounds: number } | { minutes: number } | { parRound: number } | { rencontre: true } | { penitences: number };
 
 /** Atténuation d'une perte de Blessures hors coup d'arme : `sans`, ou ce que la perte a déduit. */
 export type MitigationDesBlessures = 'sans' | { pa: 'touches' | 'ignores'; be: 'deduit' | 'ignore' };
@@ -209,8 +209,8 @@ export interface FaitDePeche extends FaitSurUneCible {
  *  saboteurs retirent à ses Tests d'équipage. MDG 14 l.141-143 ; MDG 15 l.83-125 ; MDG 13 l.148 ; MDG 14 l.45-47 */
 export interface FaitDeJauge extends FaitSurUneCible {
   genre: 'jauge';
-  /** Une jauge du catalogue (`jauges`), ou les Salissures et le sabotage par leur clé. */
-  jauge: Designe | 'salissures' | 'sabotage';
+  /** Une jauge du catalogue (`jauges`), ou les Salissures, le sabotage, l'altitude (en pieds) et l'autonomie (en minutes) par leur clé. */
+  jauge: Designe | 'salissures' | 'sabotage' | 'altitude' | 'autonomie';
   /** Variation signée du fait, jamais 0 : celle d'un facteur au recalcul est la sienne, avant les bornes de la jauge. */
   valeur: number;
   /** La jauge après le fait, bornée. */
@@ -286,12 +286,14 @@ export interface FaitDeDesignation extends FaitSurUneCible {
 export type Acquis =
   | { quoi: 'caracteristique'; caracteristique: { id: CharKey } }
   | { quoi: 'competence'; competence: RefDesignee }
-  | { quoi: 'talent'; talent: RefDesignee; sortsMineurs?: number }
+  | { quoi: 'talent'; talent: RefDesignee; sortsOfferts?: number }
   | { quoi: 'talentQuitte'; talent: RefDesignee; sortsPerdus?: number }
   | { quoi: 'sort'; sort: RefDesignee; remise?: number; inclus?: true }
   | { quoi: 'main' }
   | { quoi: 'maitrise'; objet: ObjetTenu }
   | { quoi: 'carriere'; carriere: Designe; niveau: number }
+  /** Le Niveau reconnu en jeu, à prendre (`passagesOuverts`). MyEdO/game#7827 */
+  | { quoi: 'passage'; carriere: Designe; niveau: number }
   | { quoi: 'palier'; objet: ObjetTenu; palier: PlayerText };
 
 /** Une progression acquise par la cible, hors de sa carrière quand `horsCarriere`. */

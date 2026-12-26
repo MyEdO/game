@@ -3,9 +3,19 @@ import { elanFixe } from './elan.testkit';
 import { describe, it, expect } from 'vitest';
 import type { Combatant } from './types';
 import {
-  casterTalents, spellCost, learnableSpells, canCastFromGrimoire, knownCount, talentOuvre,
-  domainSpellsKnown, domaineDuLancement, magieMineureOuverte, sortsDuGrimoire, ecrireLeGrimoire, ecrireLesGrimoires,
+  casterTalents,
+  spellCost,
+  learnableSpells,
+  canCastFromGrimoire,
+  knownCount,
+  talentOuvre,
+  domainSpellsKnown,
+  domaineDuLancement,
+  sortsDuGrimoire,
+  ecrireLeGrimoire,
+  ecrireLesGrimoires,
 } from './grimoire';
+import { choixDeSorts } from './sortsDuPnj';
 import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest, livreDe, MAINS_NUES_DE_TEST } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
@@ -99,7 +109,7 @@ describe('coûts de mémorisation (Talents LDB 10)', () => {
     };
     expect([spellCost(c, sp('flechette'), CAT), prix({ sorts: true }), prix({ sorts: true }, 33), prix({ talents: ['affable'] })]).toEqual([50, 25, 34, 50]);
   });
-  it('Magie mineure : BFM sorts INCLUS au Talent (0 PX, l.587), puis bandes inclusives ×50', () => {
+  it('Magie mineure : BFM sorts INCLUS au Talent (0 PX, LDB 10 l.715), puis bandes inclusives ×50', () => {
     const c = hero({ talents: [{ talentId: TALENT_MINEUR, times: 1 }] }); // FM 35 → BFM 3
     expect(spellCost(c, sp('flechette'), CAT)).toBe(0); // « vous mémorisez… BFM Sorts » au Talent
     c.spells = ['alerte', 'bruits']; // 2 connus < BFM → toujours inclus (ids de sort runtime)
@@ -162,7 +172,7 @@ describe('coûts de mémorisation (Talents LDB 10)', () => {
     expect(spellCost(c, feu, CAT)).toBeNull(); // Domaine des Arcanes
   });
 
-  it('Béni (Culte) : les SIX Bénédictions du culte à 0 PX, les autres refusées', () => {
+  it('Béni (Culte) : les Bénédictions du culte à 0 PX, les autres refusées', () => {
     const c = hero({ talents: [{ talentId: 'beni', spec: 'shallya', times: 1 }] });
     expect(spellCost(c, sp('benediction-de-guerison'), CAT)).toBe(0);
     expect(spellCost(c, sp('benediction-de-bataille'), CAT)).toBeNull(); // pas chez Shallya (LDB 41)
@@ -288,7 +298,7 @@ describe('listes propres d’un Groupe (LRCC 23 l.15, l.37) — MyEdO/game#5888'
   const appris = (c: Combatant, cat = CAT) => learnableSpells(c, cat).map((x) => x.spell.id);
 
   it('un non-skaven ne se voit pas offrir la Magie mineure skaven', () => {
-    expect(magieMineureOuverte(mineur(), CAT)).not.toContain(SORT_MINEUR_PROPRE);
+    expect(choixDeSorts(mineur(), [], CAT).flatMap((l) => l.offerts)).not.toContain(SORT_MINEUR_PROPRE);
     expect(appris(mineur())).not.toContain(SORT_MINEUR_PROPRE);
     expect(appris(mineur())).toContain('alerte');
   });

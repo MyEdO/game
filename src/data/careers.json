@@ -1916,10 +1916,10 @@
       "parts": [
         {
           "kind": "blocs",
-          "sec": "baron-du-crime-argent-5",
+          "sec": "receleur-halfling-humain-nain",
           "secOcc": 1,
-          "b0": 2,
-          "b1": 8,
+          "b0": 0,
+          "b1": 6,
           "sum": "49439835adce85d6"
         }
       ]
@@ -2204,10 +2204,10 @@
       "parts": [
         {
           "kind": "blocs",
-          "sec": "prophete-bronze-4",
+          "sec": "sorcier-de-village-humain",
           "secOcc": 1,
-          "b0": 5,
-          "b1": 10,
+          "b0": 0,
+          "b1": 5,
           "sum": "a2238c1125fd47d4"
         }
       ]
@@ -2231,10 +2231,10 @@
       "parts": [
         {
           "kind": "blocs",
-          "sec": "sage-de-village-bronze-5",
+          "sec": "villageois-halfling-humain-nain",
           "secOcc": 1,
-          "b0": 5,
-          "b1": 11,
+          "b0": 0,
+          "b1": 6,
           "sum": "b634a4805c4e1901"
         }
       ]
@@ -2272,10 +2272,10 @@
       "parts": [
         {
           "kind": "blocs",
-          "sec": "tarifs",
+          "sec": "cavalier-leger-elfe-sylvain-haut-elfe-humain",
           "secOcc": 1,
-          "b0": 1,
-          "b1": 4,
+          "b0": 0,
+          "b1": 3,
           "sum": "366ddcd8080b902d"
         }
       ]
@@ -2432,10 +2432,10 @@
       "parts": [
         {
           "kind": "blocs",
-          "sec": "les-reliques-sacrees",
+          "sec": "pretre-de-myrmidia-humains",
           "secOcc": 1,
-          "b0": 5,
-          "b1": 10,
+          "b0": 0,
+          "b1": 5,
           "sum": "9fc64fa7908ed752"
         }
       ]
@@ -2505,24 +2505,24 @@
           "kind": "blocs",
           "sec": "frontieres-genantes",
           "secOcc": 1,
-          "b0": 1,
-          "b1": 1,
+          "b0": 2,
+          "b1": 2,
           "sum": "9896ed23c9640420"
         },
         {
           "kind": "blocs",
           "sec": "frontieres-genantes",
           "secOcc": 1,
-          "b0": 3,
-          "b1": 5,
+          "b0": 4,
+          "b1": 6,
           "sum": "91fc9b39469c2b48"
         },
         {
           "kind": "blocs",
           "sec": "frontieres-genantes",
           "secOcc": 1,
-          "b0": 2,
-          "b1": 2,
+          "b0": 3,
+          "b1": 3,
           "sum": "46adf03144367bd2"
         }
       ]
@@ -4268,10 +4268,10 @@
       "parts": [
         {
           "kind": "blocs",
-          "sec": "baron-du-crime-argent-5",
+          "sec": "receleur-halfling-humain-nain",
           "secOcc": 1,
-          "b0": 2,
-          "b1": 8,
+          "b0": 0,
+          "b1": 6,
           "sum": "49439835adce85d6"
         }
       ]
@@ -4452,10 +4452,10 @@
       "parts": [
         {
           "kind": "blocs",
-          "sec": "prophete-bronze-4",
+          "sec": "sorcier-de-village-humain",
           "secOcc": 1,
-          "b0": 5,
-          "b1": 10,
+          "b0": 0,
+          "b1": 5,
           "sum": "a2238c1125fd47d4"
         }
       ]
@@ -6153,10 +6153,10 @@
       "parts": [
         {
           "kind": "blocs",
-          "sec": "sage-de-village-bronze-5",
+          "sec": "villageois-halfling-humain-nain",
           "secOcc": 1,
-          "b0": 5,
-          "b1": 11,
+          "b0": 0,
+          "b1": 6,
           "sum": "b634a4805c4e1901"
         }
       ]
@@ -7228,10 +7228,10 @@
       "parts": [
         {
           "kind": "blocs",
-          "sec": "nouveau-talent-corruption-choisie",
+          "sec": "guerrier-de-tzeentch-humain",
           "secOcc": 1,
-          "b0": 1,
-          "b1": 5,
+          "b0": 0,
+          "b1": 4,
           "sum": "8b96597c44a2738b"
         }
       ]

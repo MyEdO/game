@@ -1,4 +1,5 @@
 import { partDuConvoiSchema } from '../grammaire/convoi';
+import { natureDeCibleSchema, porteUneCibleADesigner } from '../grammaire/cibleDesignee';
 import { nommerChamps, nommerNoeud } from '../grammaire/meta';
 /**
  * Schéma de `activities.json` — catalogue UNIQUE des Activités (LDB 23, EDOC 8, MDG 15,
@@ -61,7 +62,7 @@ const designeSaVoie = (t: TestFixe): t is TestDOption => (t.skill === undefined)
 /** Les champs propres à l'entrée d'offre. */
 const CHAMPS_D_OFFRE = ['flow', 'temps', 'prix', 'armeAuChoix', 'enCommun'] as const;
 /** Les champs que l'entrée d'offre partage avec l'entrée à résolveur, hors enveloppe. */
-const CHAMPS_PARTAGES = ['contexts', 'gatedByRule', 'service', 'blocked', 'consultationLibre', 'expert', 'rule', 'stake', 'stakeForm', 'when', 'refus', 'enGeole', 'pasApresLaBanque', 'where'] as const;
+const CHAMPS_PARTAGES = ['contexts', 'gatedByRule', 'service', 'blocked', 'consultationLibre', 'expert', 'rule', 'stake', 'stakeForm', 'when', 'refus', 'enGeole', 'pasApresLaBanque', 'where', 'designe'] as const;
 const ADMIS_A_L_OFFRE: ReadonlySet<string> = new Set([...CLES_ENVELOPPE, 'variants', ...CHAMPS_PARTAGES, ...CHAMPS_D_OFFRE]);
 
 /** L'entrée à résolveur : ni Flow ni temps d'offre ; le refine refuse ses autres champs d'offre. */
@@ -122,7 +123,7 @@ const activityResolverSchema = z.enum([
   'income', 'learnTalent', 'identify', 'entrainement', 'mecenat',
   // Interlude — bespoke
   'ritualFocus', 'masterWeapon', 'identifyByResearch', 'memorizeDiscount', 'combatTraining',
-  'punchausen', 'knowledgeResearch', 'reputation', 'wrathOfTheGods', 'dissensionScout',
+  'punchausen', 'knowledgeResearch', 'reputation', 'dissensionScout',
   'dissensionEmeute', 'invention', 'dressageAnimal', 'reparationDArmure',
   // Interlude — Activités que joue un verbe hors du catalogue (CRB 048)
   'passageDeNiveau', 'changementDeCarriere', 'commande', 'rachatDeFaveur',
@@ -176,6 +177,8 @@ const doc = document(
     gatedByRule: ref('regleOptionnelle').optional(),
     /** Le service de la ville où l'interlude la mène ; absent : aucun en particulier. */
     service: ref('serviceDeLieu').optional(),
+    /** LDB 23 l.215, l.240 ; CRB 048 l.129, l.210 */
+    designe: z.array(natureDeCibleSchema).min(1).optional(),
     /** Tests AU CHOIX (LDB 23 l.209 ; AA 12 l.49), chacun avec sa Difficulté. */
     tests: z.array(testFixeSchema).min(1).optional(),
     /** Difficulté du Test dont la donnée ne nomme pas le sujet (`freeSkill`, résolveur qui le dérive
@@ -232,6 +235,8 @@ const doc = document(
     // ── Bataille de masse (ADE II 8) ──
     assisted: z.boolean().optional(),
     requires: z.array(preparationDeBatailleSchema).optional(),
+    /** Seul qui porte une arme à lame (`bladed`) peut la tenter. ADE II 08 l.318 */
+    lame: z.literal(true).optional(),
     grantsFlag: z.string().optional(),
     /** Réservoir de modificateur d'armée CONSOMMÉ par le Test de cette Activité (miroir de
      *  `ActivityDef.testModFrom`) — Planification dépense `planningBonus` (ADE II 8 l.75/100). */
@@ -297,6 +302,7 @@ const doc = document(
       hint: 'Situations (interlude, voyage, mer, bataille…) où l’Activité est proposée',
     },
     service: { label: 'Service où elle se mène', hint: 'Lieu de la ville où l’interlude montre l’Activité ; absent = aucun en particulier' },
+    designe: { label: 'Cible à désigner', hint: 'Les natures de cible parmi lesquelles le héros désigne celle de l’Activité ; ses effets « à désigner » la reçoivent' },
     tests: { label: 'Tests au choix', hint: 'Le Test que tente l’acteur, au choix parmi ceux-ci, chacun avec sa Difficulté' },
     difficulty: { label: 'Difficulté', hint: 'Difficulté du Test dont la Compétence est libre ou dérivée du héros' },
     combined: {
@@ -339,6 +345,7 @@ const doc = document(
     unavailableIfExtenue: { label: 'Indisponible si Exténué' },
     convoi: { label: 'Part du convoi', hint: 'Ce qu’une personne de ce poste couvre de la cargaison' },
     assisted: { label: 'Test à soutien', hint: 'Les assistants capables ajoutent un bonus au meneur du Test' },
+    lame: { label: 'Exige une lame' },
     requires: { label: 'Préparations requises', hint: 'Préparations à satisfaire avant de proposer l’Activité' },
     grantsFlag: {
       label: 'Préparation octroyée',
@@ -427,6 +434,9 @@ const doc = document(
           if (!a.tests?.length) ctx.addIssue({ code: 'custom', path: ['tests'], message: `${a.id} : un ouvrage se mène par les Tests de l’Activité.` });
           if (a.resolver) ctx.addIssue({ code: 'custom', path: ['resolver'], message: `${a.id} : un ouvrage n’a pas de résolveur.` });
           if (a.contexts.length !== 1 || !a.contexts.includes('interlude')) ctx.addIssue({ code: 'custom', path: ['contexts'], message: `${a.id} : un ouvrage se mène en interlude.` });
+        }
+        if ((a.resolver === 'dissensionEmeute' || porteUneCibleADesigner(Reflect.get(v, 'flow'))) !== ((v as { designe?: unknown }).designe !== undefined)) {
+          ctx.addIssue({ code: 'custom', path: ['designe'], message: `${a.id} : les natures de cible (« designe ») sont requises par un effet « à désigner » ou par la dissension, et leur sont réservées.` });
         }
         const variantes = a.variants ?? [];
         if ((a.tests || variantes.some((x) => x.tests)) && a.difficulty) {

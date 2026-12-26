@@ -32,7 +32,7 @@ import type { ButDeCampagne } from '../../../engine/journal';
  */
 export const CONDITION_KINDS_CARTE: ReadonlySet<Condition['kind']> = new Set<Condition['kind']>([
   'always', 'flag', 'etat', 'time', 'hasItem', 'money', 'partyDead',
-  'skill', 'talent', 'sorts', 'career', 'classeDeCarriere', 'species', 'race', 'motivation', 'status', 'effetDurable', 'casier', 'contact', 'expertConnu', 'soutien',
+  'skill', 'talent', 'sorts', 'career', 'classeDeCarriere', 'species', 'race', 'motivation', 'status', 'effetDurable', 'casier', 'contact', 'expertConnu', 'soutien', 'penitenceAFaire',
   'tenant', 'dirigeant', 'presente', 'attitude', 'position', 'etablissements', 'croissance', 'ravitaillement', 'contenanceAFlot', 'interlude', 'mecene', 'blocus', 'terreTenue', 'jungle', 'presenceDuGuet', 'agglomeration', 'lotsIllicites', 'grief', 'lieuxTenus', 'membresVivants', 'abattu', 'faveurDue', 'gereUneEntreprise', 'intrigue', 'regle',
   'all', 'any', 'not',
 ]);
@@ -179,6 +179,14 @@ export const ambitionSchema = structureDuDomaine(proseNommee(nommerChamps(z.stri
  *  HEPG 17 l.23-36 ; HEPG 18 l.19-28 */
 export const exempleDAmbitionSchema = structureDuDomaine(proseNommee(nommerChamps(z.strictObject(champsDAmbition), metaDAmbition), 'narratif.ambitions[].desc'), {
   raison: 'l’Ambition toute faite d’une sorte, que seul leur catalogue compose', ticket: 7492,
+});
+
+/** Le récit que la campagne donne à une rangée de table tirée, par l'id stable de la rangée (`rangeesNommees`), unique dans la
+ *  liste : l'hôte le dit quand le dé y tombe. MyEdO/game#7827 */
+export const recitDeRangeeSchema = structureDuDomaine(proseNommee(nommerChamps(z.strictObject({
+  rangee: z.string().min(1, 'rangée vide.'),
+}), { rangee: { label: 'rangée', texte: { regime: 'technique' } } }), 'narratif.recits[].prose'), {
+  raison: 'le récit d’une rangée tirée, que seul le narratif du paquet compose', ticket: 7827,
 });
 
 /** Métacaractères Markdown refusés dans un texte d'identité : il est substitué dans une prose AVANT son parse. */

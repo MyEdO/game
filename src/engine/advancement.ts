@@ -90,15 +90,17 @@ export type Chiffrage = { ok: true; cout: number } | { ok: false; raison: Raison
  *  le coût est multiplié par le coefficient du modèle ; `discount` : remise de Talent en carrière (LDB 10). Au-delà
  *  d'une table fermée, d'une Caractéristique inexistante (`caracteristiqueInexistante`) ou d'une Compétence interdite à
  *  l'espèce (`interditALEspece`) ou que le héros ne peut apprendre (`incompatibiliteDe`), hors carrière d'un secret du métier
- *  (`secretFerme`), ou au plafond de la Focalisation qui réunit des Vents (`plafondDeFocalisation`), l'Augmentation est
+ *  (`secretFerme`), sans aucune de ses Carrières préalables (`carrieresPrealablesManquantes`), ou au plafond de la Focalisation qui réunit des Vents (`plafondDeFocalisation`), l'Augmentation est
  *  refusée ; le prix fixe d'un Talent (`prixFixeDUneAugmentation`) vaut partout.
- *  LDB 07 l.51-70, l.91 ; CRB 045 l.33-52 ; CRB 018 l.69 ; LDB 77 l.109 ; CRB 021 l.382, l.394 ; HEPG 38 l.9 */
+ *  LDB 07 l.51-70, l.91 ; CRB 045 l.33-52 ; CRB 018 l.69 ; LDB 77 l.109 ; CRB 021 l.382, l.394 ; HEPG 38 l.9 ; VDM 03 l.600-611 */
 export function coutDeLAugmentation(hero: Combatant, cible: CibleDAugmentation, inCareer = true, discount = 0, cat: Catalogue = catalogueDuProcessus()): Chiffrage {
   if (cible.kind === 'caracteristique' && caracteristiqueInexistante(hero, cible.char, cat)) return { ok: false, raison: { motif: 'caracteristiqueInexistante' } };
   if (cible.kind === 'competence' && interditALEspece(hero, 'skill', cible.competence, cat)) return { ok: false, raison: { motif: 'interditALEspece' } };
   const avec = cible.kind === 'competence' ? incompatibiliteDe(hero, { type: 'skill', id: cible.competence.id }, cat) : null;
   if (avec) return { ok: false, raison: { motif: 'incompatible', avec } };
   if (!inCareer && cible.kind === 'competence' && secretFerme(hero, 'skill', cible.competence.id, cat)) return { ok: false, raison: { motif: 'secretDuMetier' } };
+  const carrieres = cible.kind === 'competence' ? carrieresPrealablesManquantes(hero, cible.competence.id, cat) : null;
+  if (carrieres) return { ok: false, raison: { motif: 'carrierePrealable', carrieres } };
   if (cible.kind === 'competence') {
     const plafond = plafondDeFocalisation(hero, cible.competence, cat);
     if (plafond && augmentationsAchetees(hero, cible) + modeleDe(hero).pas > plafond.augmentations) return { ok: false, raison: { motif: 'plafondDeFocalisation', ...plafond } };
@@ -439,10 +441,24 @@ export function secretFerme(hero: Combatant, quoi: 'skill' | 'talent', id: strin
     emplacements([...niveauxProlonges(hero, career, cat), ...entreesDeNiveau(career, cat)], Infinity, cat).some((s) => s.options.some((o) => o.optionId === id)));
 }
 
+/** Les Carrières préalables de la Compétence `id` (`carrieresPrealables`), quand `hero` n'en a jamais porté une seule (`carrieresAtteintes`),
+ *  ni une Carrière prise à sa place (`aLaPlaceDe`) ; `null` sinon. VDM 03 l.600-611 */
+function carrieresPrealablesManquantes(hero: Combatant, id: string, cat: Catalogue): readonly string[] | null {
+  const prealables = entreeDe('skills', id, cat)?.carrieresPrealables;
+  if (!prealables) return null;
+  const portees = new Set<string | undefined>(Object.keys(carrieresAtteintes(hero)).flatMap((c) => [c, entreeDe('careers', c, cat)?.aLaPlaceDe?.id]));
+  return prealables.some((c) => portees.has(c)) ? null : prealables;
+}
+
 /** Le Niveau `level` de `career` est-il atteint par `hero` pour la première fois ? EDOC 13 l.143 */
 export function niveauNeuf(hero: Pick<Combatant, 'career' | 'careerLevel' | 'careerHistory'>, career: string, level: number): boolean {
   return level > (carrieresAtteintes(hero)[career] ?? 0);
 }
+
+/** Le Niveau `level` de `career` est-il ouvert à `hero` par ce qu'il a fait : reconnu en jeu (`passagesOuverts`), ou déjà tenu
+ *  (`niveauNeuf`) ? MyEdO/game#7827 */
+export const passageOuvert = (hero: Pick<Combatant, 'career' | 'careerLevel' | 'careerHistory' | 'passagesOuverts'>, career: string, level: number): boolean =>
+  !niveauNeuf(hero, career, level) || (hero.passagesOuverts?.[career] ?? 0) >= level;
 
 /** Inscrit à `Combatant.niveauxPris` l'entrée `niveau` que prend `hero`, la dernière prise en fin de liste ; un rang que son
  *  niveau d'origine tient seul n'y entre pas, et ce niveau s'inscrit d'abord quand il était tenu (`dejaAtteint`). #7492 */
@@ -468,12 +484,14 @@ export function changeCareer(hero: Combatant, newCareer: string, newLevel: numbe
 }
 
 /** Met `hero` au Niveau `level` de `career`, à l'entrée `alternatif` ou d'origine (mute le héros). L'historique garde
- *  chaque Carrière à son plus haut Niveau atteint ; l'offrande du Niveau quitté s'efface. AA 12 l.5 ; EDOC 13 l.143 ; MSRC 17 l.303 */
+ *  chaque Carrière à son plus haut Niveau atteint ; l'offrande du Niveau quitté et le passage pris s'effacent. AA 12 l.5 ; EDOC 13 l.143 ; MSRC 17 l.303 */
 export function poserLaCarriere(hero: Combatant, career: string, level: number, cat: Catalogue = catalogueDuProcessus(), alternatif?: string): void {
   const history = carrieresAtteintes(hero);
   const niveau = niveauVise(career, level, alternatif, cat);
   if (niveau) inscrireLeNiveauPris(hero, niveau, !niveauNeuf(hero, career, level), cat);
   if (career !== hero.career || level !== hero.careerLevel) delete hero.offrandeAuNiveau;
+  const { [career]: ouvert, ...autres } = hero.passagesOuverts ?? {};
+  if (ouvert !== undefined && ouvert <= level) hero.passagesOuverts = Object.keys(autres).length ? autres : undefined;
   hero.careerHistory = { ...history, [career]: Math.max(history[career] ?? 0, level) };
   hero.career = career;
   hero.careerLevel = level;

@@ -21,7 +21,12 @@ import type { Cordes, Voile } from './regard';
 import { spellSLFor, zoneTalentSpellDRMod, type FormeDeZdE } from '../../engine/magic';
 import { chebyshev, porteeEnCases } from '../../engine/grid';
 import { isStructure, structureFaceCells } from '../../engine/structures';
-import type { Combatant, EffectSource, HitLocation } from '../../engine/types';
+import type {
+  AireDEffet,
+  Combatant,
+  EffectSource,
+  HitLocation,
+} from '../../engine/types';
 import type { FormuleSansTirage, GameOp, OpPassive, OpsCtx, RaisonSansObjet } from '../../engine/ops';
 import type { FormuleParDR } from '../../data/schemas/grammaire/mecanique';
 import { quantiteParDR, valeurSansTirage, type DrsDuCtx } from '../../engine/formule';
@@ -39,8 +44,12 @@ import type { EntreeDuJournal } from '../../engine/journal';
 import { sourceDuLot } from '../../engine/faits';
 
 /** Une part de zone : une case, ou la forme exacte qu'une échelle continue donne à la zone, ancrée au centre de son disque
- *  ou au départ de sa ligne, qui va `vers` un point. */
-export type PartDeZone = PiedPose & { forme?: Exclude<FormeDeZdE, { kind: 'mur' }>; vers?: Pt };
+ *  ou au départ de sa ligne, qui va `vers` un point ; une fumée y joint l'`altitude` de sa pose (`losBlockingTiles`). */
+export type PartDeZone = PoseDeZone['centre'] & { forme?: Exclude<FormeDeZdE, { kind: 'mur' }>; vers?: Pt };
+
+/** La pose d'une ZdE : sa visée, à l'altitude du corps qui la tient (LDB 85 l.437), et, quand sa forme est chiffrée, ses
+ *  cases (`casesDeLaZdE`). */
+export type PoseDeZone = { centre: PiedPose & Pick<AireDEffet, 'altitude'>; cases?: PartDeZone[] };
 
 export interface BattleZone {
   /** id STABLE de la zone authoree (`SceneEffectZone.id`), propage par `sceneZonesToBattle` — identite
@@ -49,6 +58,8 @@ export interface BattleZone {
   id?: string;
   label: string;
   tiles: PartDeZone[];
+  /** L'altitude de sa pose, en pieds ; absente : au sol. LDB 85 l.437 */
+  altitude?: number;
   /** Rounds restants (décrément à la frontière de Round, dissipation à 0). */
   rounds: number;
   /** Zone PERMANENTE (piège/hasard authoré dans la scène) : ignore le TTL — ne se dissipe jamais. */
@@ -100,6 +111,8 @@ export interface BattleZone {
   /** Le rendu qui la montre tant qu'elle dure (#3834) : celui de la zone de scène, de la fumée d'un Souffle ; une
    *  zone de sort prend celui de son sort (`source`). Aucun des deux : elle ne se voit pas. */
   rendu?: { id: string };
+  /** Le sens où son eau emporte qui s'y tient (`push`, `direction: 'courant'`). ADE II 08 l.319 */
+  courant?: Dir8;
   /** Ce qui déplace la zone et ce qu'elle fait à ce qu'elle balaie. VDM 02 l.70-97 */
   vortex?: VortexDeZone;
   /** Le Projectile magique qui tombe quand la zone s'épuise : elle demeure jusqu'à lui. LDB 48 l.147-149 ; CRB 071 l.237-239 */
@@ -198,8 +211,8 @@ export const zoneSansEffetSur = (z: BattleZone, c: Combatant, cat: Catalogue = c
   z.source?.kind === 'sort' && immuniseAuSort(c.traits, { family: entreeDe('spells', z.source.id, cat)?.family, domaine: z.domainId?.id }, cat)
     ? { motif: 'immuniteAuxSorts', sort: z.source.id } : null;
 
-/** Ce dont l'appartenance d'un corps à une zone se lit : son ancre, et son empreinte ou son rayon. */
-type CorpsDeZone = Pick<Combatant, 'pos' | 'size' | 'footprint'>;
+/** Ce dont l'appartenance d'un corps à une zone se lit : son ancre, son empreinte ou son rayon, et son altitude. */
+export type CorpsDeZone = Pick<Combatant, 'pos' | 'size' | 'footprint' | 'altitude'>;
 
 /** `tiles` couvrent-elles le corps `c`, à son étage : une case au moins de son empreinte, ou, à une échelle continue, une
  *  forme à son débord près (`debordDuCorps`), au même niveau de `scene` (`memeNiveau`) ? SEULE appartenance d'un corps à des
@@ -213,11 +226,14 @@ export function casesCouvrent(tiles: readonly PartDeZone[], c: CorpsDeZone, scen
     : (t.z ?? 0) === (pos.z ?? 0) && occupiesTile(pos, cote, t.x, t.y));
 }
 
-export const zoneCovers = (z: Pick<BattleZone, 'tiles'>, c: CorpsDeZone, scene: Scene | null = null, cat: Catalogue = catalogueDuProcessus()): boolean => casesCouvrent(z.tiles, c, scene, cat);
+/** La zone couvre-t-elle le corps `c` (`casesCouvrent`), à son altitude ? LDB 85 l.437 */
+export const zoneCovers = (z: Pick<BattleZone, 'tiles' | 'altitude'>, c: CorpsDeZone, scene: Scene | null = null, cat: Catalogue = catalogueDuProcessus()): boolean =>
+  (z.altitude ?? 0) === (c.altitude ?? 0) && casesCouvrent(z.tiles, c, scene, cat);
 
-/** Le corps `c`, qui parcourt `path`, passe-t-il dans la zone `z` : à l'un de ses points, ou par un trajet entre deux d'entre
- *  eux qui en coupe une forme, à son débord près ? LDB 48 l.286 */
-export function zoneTraversee(z: Pick<BattleZone, 'tiles'>, c: CorpsDeZone, path: readonly PiedPose[], scene: Scene | null = null, cat: Catalogue = catalogueDuProcessus()): boolean {
+/** Le corps `c`, qui parcourt `path`, passe-t-il dans la zone `z`, à son altitude : à l'un de ses points, ou par un trajet
+ *  entre deux d'entre eux qui en coupe une forme, à son débord près ? LDB 48 l.286 ; LDB 85 l.437 */
+export function zoneTraversee(z: Pick<BattleZone, 'tiles' | 'altitude'>, c: CorpsDeZone, path: readonly PiedPose[], scene: Scene | null = null, cat: Catalogue = catalogueDuProcessus()): boolean {
+  if ((z.altitude ?? 0) !== (c.altitude ?? 0)) return false;
   const debord = debordDuCorps(scene, c, cat);
   return path.some((pos) => zoneCovers(z, { ...c, pos }, scene, cat)) || path.slice(1).some((b, i) => z.tiles.some((t) =>
     t.forme && coupeLaPart(t, path[i], b, debord) && [path[i], b].some((p) => memeNiveau(scene, t, p, cat))));
@@ -285,9 +301,10 @@ export const voilesDe = (scene: Scene, parts: readonly PartDeZone[], cat: Catalo
 const percee = (z: BattleZone, percees: VapeursPercees | null): boolean =>
   !!z.vapeur && (percees === 'toutes' || (percees === 'naturelles' && z.source?.kind !== 'sort'));
 
-/** Ce qui bloque la Ligne de Vue (toutes zones opaques confondues) d'un regard qui perce les vapeurs `percees`. */
+/** Ce qui bloque la Ligne de Vue (toutes zones opaques confondues) d'un regard qui perce les vapeurs `percees`, chaque case à
+ *  l'altitude de sa zone. LDB 85 l.437 */
 export const losBlockingTiles = (zones: BattleZone[] | undefined, percees: VapeursPercees | null): PartDeZone[] =>
-  (zones ?? []).filter((z) => z.blocksLoS && !percee(z, percees)).flatMap((z) => z.tiles);
+  (zones ?? []).filter((z) => z.blocksLoS && !percee(z, percees)).flatMap(({ tiles, altitude }) => (altitude ? tiles.map((t) => ({ ...t, altitude })) : tiles));
 
 /** Disque de Chebyshev de `radiusTiles` cases (`porteeEnCases` d'un rayon en mètres). `z` propagé
  *  sur chaque case (défaut absent/0, byte-identique sans lui) — un disque posé à l'étage `z` ne
@@ -410,11 +427,11 @@ export function sceneZonesToBattle(zones: SceneEffectZone[] | undefined, dims?: 
 /** Cases d'un combattant `mover` BLOQUÉES par les barrières actives (`battle.zones[].barrier`) :
  *  une barrière sans `blockGroups` bloque tout le monde ; sinon seulement les Groupes correspondants
  *  (groupMatch), lus en direct par `groupesDe` ; un mover inconnu est bloqué par prudence quand un
- *  filtre existe. Injecté dans `occupied()` → respecté par TOUT déplacement. */
+ *  filtre existe, et celui qui n'est pas à l'altitude de la zone n'est pas bloqué (LDB 85 l.437). Injecté dans `occupied()` → respecté par TOUT déplacement. */
 export function barrierTilesFor(zones: BattleZone[] | undefined, mover: Combatant | undefined, cat: Catalogue = catalogueDuProcessus()): PartDeZone[] {
   const out: PartDeZone[] = [];
   for (const z of zones ?? []) {
-    if (!z.barrier) continue;
+    if (!z.barrier || (mover && (z.altitude ?? 0) !== (mover.altitude ?? 0))) continue;
     if (z.gate && (!mover || !zoneTargets(z, mover, cat))) continue;
     if (mover && zoneSansEffetSur(z, mover, cat)) continue; // VDM 10 l.520
     const filter = z.barrier.blockGroups;
@@ -449,6 +466,25 @@ export function wallTiles(from: PiedPose, center: PiedPose, lengthTiles: number,
     out.push(z ? { ...p, z } : p);
   }
   return out;
+}
+
+/** Une bande droite large de `metres`, d'un bord à l'autre de `scene` le long de `cap`, un cap cardinal, centrée sur `centre` :
+ *  des murs de zone jointifs (`wallTiles`). ADE II 08 l.319 */
+export function bandeDeTerrain(scene: Pick<Scene, 'dimensions' | 'metresPerTile' | 'deplacement'>, centre: Pt, cap: { gx: number; gy: number }, metres: number): PartDeZone[] {
+  const echelle = echelleDe(scene);
+  const pas = estContinue(echelle) ? porteeEnCases(EPAISSEUR_D_UN_MUR_M, echelle) : 1;
+  const rangs = Math.max(1, Math.round(porteeEnCases(metres, echelle) / pas));
+  const { w, h } = scene.dimensions;
+  const milieu = estContinue(echelle) ? { x: w / 2, y: h / 2 } : { x: Math.floor(w / 2), y: Math.floor(h / 2) };
+  const travers = { gx: Math.abs(cap.gy), gy: Math.abs(cap.gx) };
+  const tiles = Array.from({ length: rangs }, (_, i) => {
+    const ecart = (i - (rangs - 1) / 2) * pas;
+    const coord = (axe: number, travers: number, bord: number) => (travers ? axe + ecart : bord);
+    const c = { x: coord(centre.x, travers.gx, milieu.x), y: coord(centre.y, travers.gy, milieu.y) };
+    const ancre = estContinue(echelle) ? c : { x: Math.round(c.x), y: Math.round(c.y) };
+    return wallTiles({ x: ancre.x - travers.gx, y: ancre.y - travers.gy }, ancre, 2 * Math.max(w, h), undefined, echelle);
+  }).flat();
+  return clampZoneTiles(tiles, scene.dimensions);
 }
 
 /** L'entrée du journal du déplacement de la zone `z`, de `metres` vers `cap`, `null` sur place. VDM 02 l.79-97 */
@@ -502,13 +538,13 @@ export function priseDeLaTraversee(
   };
 }
 
-/** Le milieu de la zone `z` : sa case la plus proche du centre de ses cases, ou l'ancre de sa forme ; `undefined` sans case. */
-export function milieuDeLaZone(z: Pick<BattleZone, 'tiles'>): PiedPose | undefined {
+/** Le milieu de la zone `z`, à son altitude : sa case la plus proche du centre de ses cases, ou l'ancre de sa forme ; `undefined` sans case. */
+export function milieuDeLaZone(z: Pick<BattleZone, 'tiles' | 'altitude'>): PoseDeZone['centre'] | undefined {
   const n = z.tiles.length;
   const [mx, my] = [z.tiles.reduce((s, t) => s + t.x, 0) / n, z.tiles.reduce((s, t) => s + t.y, 0) / n];
   const ecart = (t: Pt): number => Math.hypot(t.x - mx, t.y - my);
   const milieu = z.tiles.reduce<PartDeZone | undefined>((a, t) => (a && ecart(a) <= ecart(t) ? a : t), undefined);
-  return milieu && ancreDePart(milieu);
+  return milieu && { ...ancreDePart(milieu), ...(z.altitude ? { altitude: z.altitude } : {}) };
 }
 
 /** Franchissement de Round : ce que la zone `z` fait à son lanceur (`duLanceur`), à chaque combattant qui s'y trouve
@@ -516,7 +552,7 @@ export function milieuDeLaZone(z: Pick<BattleZone, 'tiles'>): PiedPose | undefin
  *  LDB 85 l.302 ; LDB 10 l.1026 ; VDM 10 l.278 ; EDOC 13 l.321-325 */
 export function prisesDuRound(
   z: BattleZone, combatants: Combatant[], scene: Scene | null = null, cat: Catalogue = catalogueDuProcessus(),
-  voit: (c: Combatant, p: PiedPose) => boolean = () => false,
+  voit: (c: Combatant, p: PoseDeZone['centre']) => boolean = () => false,
 ): PriseDeZone[] {
   const { perRound, duLanceur, quiLaVoit } = z;
   const caster = z.casterId ? combatants.find((c) => c.id === z.casterId) : undefined;

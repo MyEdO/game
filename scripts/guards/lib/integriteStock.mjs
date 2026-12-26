@@ -163,6 +163,7 @@ export const TALENTS_TEXTES = [
   { famille: 'talent-texte', fichier: 'src/data/creatures.json', ref: '["helmut-beckenbauer","talents","destinee","0ef1e3bfe3dad76d33b92e423317b3cdf07c4ce049c4ada0792125164edab03e"]', occurrence: 1 },
   { famille: 'talent-texte', fichier: 'src/data/creatures.json', ref: '["jacopo-schmidt","talents","destinee","acaa903ce688ac8739242b1904961b39374b92bc743cb9447c77eeae47809f15"]', occurrence: 1 },
   { famille: 'talent-texte', fichier: 'src/data/creatures.json', ref: '["johen","talents","destinee","893c66833d93f7b56670f8f35c1cecc06bab4e1504cca79ab3521e976ebb140c"]', occurrence: 1 },
+  { famille: 'talent-texte', fichier: 'src/data/creatures.json', ref: '["katarina-briesach","talents","destinee","d625d6d230153217a1a0734cdc025fbff52602f399a1f765701f2b15c3402dc5"]', occurrence: 1 },
   { famille: 'talent-texte', fichier: 'src/data/creatures.json', ref: '["le-vieil-otto","talents","destinee","e37d9b7f9ae970e8f71866483337aad652aca6fff12831f748d2aafd031e9fbf"]', occurrence: 1 },
   { famille: 'talent-texte', fichier: 'src/data/creatures.json', ref: '["moritz-valgeir","talents","destinee","bccddc64513b6bb2a07903a6b9da645b1ef8c359600929e9949d0cdd491370ad"]', occurrence: 1 },
   { famille: 'talent-texte', fichier: 'src/data/creatures.json', ref: '["reginhard-vieth","talents","destinee","6a026951e4e5ac339efc0b5b1ef5c07843b447d6f791b1ce26b66b85389dab2f"]', occurrence: 1 },

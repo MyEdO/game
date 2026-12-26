@@ -21,7 +21,7 @@ const gainsDepuis = (o: PartieAuGroupe, avant: Map<string, number>) => new Map([
 const EFFECTIFS = [4, 3] as const;
 /** Les graines qui donnent chaque cas, essayées d'abord : le groupe ne met jamais le chef adverse hors de combat, un Homme de
  *  main l'y met, la bataille est perdue et un Homme de main survit. */
-const MESUREES = [1, 6, 13];
+const MESUREES = [1, 6, 14];
 /** Les graines où chaque test cherche son cas, chacune jouée une fois pour toute la suite : un lot qui ajoute un jet au
  *  monde décale les dés des `MESUREES`, et la recherche continue de 1 à 40. MyEdO/game#7188 */
 const GRAINES = [...MESUREES, ...Array.from({ length: 40 }, (_, i) => i + 1).filter((g) => !MESUREES.includes(g))];
@@ -38,7 +38,7 @@ function bataille(graine: number, avantLeSolde: (groupe: Combatant[], chefAdvers
     avantLeSolde(groupe, chefAdverse);
     const auteurs = groupe.filter((h) => h.misHorsDeCombat?.includes(chefAdverse));
     const apresLIssue = gainsDepuis(o, avant);
-    expect(solderLaBataille(o, chefAdverse).issue).toBe('appliquee');
+    expect(solderLaBataille(o, chefAdverse).issue, 'un groupe sans survivant n’a personne à solder').toBe(groupe.some((h) => !h.dead) ? 'appliquee' : 'refusee');
     return { graine, issue, groupe, auteurs, adversaire: adversaire.membres, apresLIssue, apresLeSolde: gainsDepuis(o, avant) };
   } finally {
     o.partie.fermer();

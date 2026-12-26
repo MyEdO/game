@@ -20,6 +20,7 @@ import { emptyScene } from './monde/scene';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { Weapon } from '../engine/types';
 import { draineCascade } from './cascade.testkit';
+import { PASSE } from './laissezPasser.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(SANS_DEROUTE) }); });
@@ -259,7 +260,7 @@ describe('Frappe Mortelle de Taille : une chaîne par Tour, nouée de touche en 
     get().ensemencerLeTirage(2);
     const { heros: [h1, h2, h3], ennemi } = geant();
     for (const h of [h2, h3]) h.pos = { x: 20, y: 20 }; // aucune cible de balayage à la première touche
-    doAttack(get, banc.setState, reluDans(get, ennemi), reluDans(get, h1));
+    doAttack(get, banc.setState, PASSE, reluDans(get, ennemi), reluDans(get, h1));
     draineCascade(get);
     expect(get().battle!.balayagesDuTour).toEqual([ennemi.id]);
     reluDans(get, h2).pos = { x: 12, y: 10 };

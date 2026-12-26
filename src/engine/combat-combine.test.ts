@@ -172,20 +172,20 @@ describe("weaponReachPenalty — Longueur d'arme (LDB 62 l.172, règle optionnel
 describe('rangeBandId / rangeBandName — table de portée unique (identité du refactor)', () => {
   const R = 10; // Portée 10 m ; échelle 1 case = 2 m
   it('modificateurs aux 5 bandes + hors de portée', () => {
-    expect(rangeBandId(0, R, 2, cat)).toBe('bout-portant'); // bout portant (m=0 ≤ 1)
-    expect(rangeBandId(2, R, 2, cat)).toBe('courte'); // courte (m=4 ≤ 5)
-    expect(rangeBandId(5, R, 2, cat)).toBe('moyenne'); // moyenne (m=10 ≤ 10)
-    expect(rangeBandId(8, R, 2, cat)).toBe('longue'); // longue (m=16 ≤ 20)
-    expect(rangeBandId(14, R, 2, cat)).toBe('extreme'); // extrême (m=28 ≤ 30)
-    expect(rangeBandId(16, R, 2, cat)).toBeNull(); // m=32 > 30
+    expect(rangeBandId(0, R, 2, {}, {}, cat)).toBe('bout-portant'); // bout portant (m=0 ≤ 1)
+    expect(rangeBandId(2, R, 2, {}, {}, cat)).toBe('courte'); // courte (m=4 ≤ 5)
+    expect(rangeBandId(5, R, 2, {}, {}, cat)).toBe('moyenne'); // moyenne (m=10 ≤ 10)
+    expect(rangeBandId(8, R, 2, {}, {}, cat)).toBe('longue'); // longue (m=16 ≤ 20)
+    expect(rangeBandId(14, R, 2, {}, {}, cat)).toBe('extreme'); // extrême (m=28 ≤ 30)
+    expect(rangeBandId(16, R, 2, {}, {}, cat)).toBeNull(); // m=32 > 30
   });
   it('noms de bande alignés sur les mêmes seuils', () => {
-    expect(rangeBandName(0, R, 2, cat)).toBe('Bout portant');
-    expect(rangeBandName(2, R, 2, cat)).toBe('Courte portée');
-    expect(rangeBandName(5, R, 2, cat)).toBe('Moyenne');
-    expect(rangeBandName(8, R, 2, cat)).toBe('Longue');
-    expect(rangeBandName(14, R, 2, cat)).toBe('Extrême');
-    expect(rangeBandName(16, R, 2, cat)).toBeNull();
+    expect(rangeBandName(0, R, 2, {}, {}, cat)).toBe('Bout portant');
+    expect(rangeBandName(2, R, 2, {}, {}, cat)).toBe('Courte portée');
+    expect(rangeBandName(5, R, 2, {}, {}, cat)).toBe('Moyenne');
+    expect(rangeBandName(8, R, 2, {}, {}, cat)).toBe('Longue');
+    expect(rangeBandName(14, R, 2, {}, {}, cat)).toBe('Extrême');
+    expect(rangeBandName(16, R, 2, {}, {}, cat)).toBeNull();
   });
 });
 

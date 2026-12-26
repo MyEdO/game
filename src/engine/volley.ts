@@ -7,13 +7,15 @@
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { d100, type RNG } from './dice';
-import type { JetDePiece } from './combat';
+import { lignesDuService, type JetDePiece } from './combat';
 import { issueAgregee } from './tests';
-import { attackDRAdjust, crewedTeamIndice } from './qualities/dispatch';
+import { attackDRAdjust } from './qualities/dispatch';
 import { mannedPosteWeapon, loadedAmmo, weaponWithAmmo } from './items';
-import { crewedFireWeapon } from './crewedWeapon';
+import { ligneAuDR } from './reglesChiffrees';
+import { armeServie, equipeDeLaPiece, serviceDeLaPiece } from './warMachineCrew';
 import { armeSousLaConsequence, sansEquipe } from './weaponDamage';
 import { exposedCrew } from './shipCritical';
+import { sommeDesModificateursDR } from './types';
 import type { Combatant, ShipPoste, Weapon, ItemInstance } from './types';
 
 export interface VolleyShot {
@@ -31,6 +33,33 @@ export interface VolleyShot {
   reload: number;
 }
 
+/** Qui sert la pièce `poste` parmi l'équipage `crew` : son tireur (`VolleyShot.tireur`), ses servants, et si l'équipage
+ *  abstrait la sert ; `null` d'une pièce que nul ne sert. MDG 14 l.39 */
+function servantsDuPoste(poste: ShipPoste, crew: Combatant[], merScale = false): { tireur: Combatant; servants: Combatant[]; abstract: boolean } | null {
+  const parId = (id: string | undefined): Combatant | undefined => crew.find((c) => c.id === id);
+  const servants = exposedCrew((poste.crewIds ?? []).map(parId).filter((c): c is Combatant => !!c));
+  const abstraits = merScale && !servants.length ? exposedCrew(crew) : [];
+  if (!servants.length && !abstraits.length) return null;
+  return { tireur: parId(poste.crewIds?.[0]) ?? [...servants, ...abstraits][0], servants, abstract: abstraits.length > 0 };
+}
+
+/** Chaque pièce de `postes` que l'équipage `crew` du navire `firingShip` peut servir : son tireur et l'arme qu'il tire,
+ *  munition, sous-effectif et pièce sans équipe compris. MDG 14 l.39 ; AA 10 l.148 */
+export function piecesServies(firingShip: Combatant, postes: readonly ShipPoste[], crew: Combatant[], merScale: boolean | undefined, cat: Catalogue): Pick<VolleyShot, 'tireur' | 'weapon' | 'ammo' | 'posteUid'>[] {
+  return postes.flatMap((poste) => {
+    const servie = servantsDuPoste(poste, crew, merScale);
+    const nue = servie && mannedPosteWeapon(firingShip, poste, cat);
+    if (!servie || !nue) return [];
+    const { tireur, servants, abstract } = servie;
+    const ammo = loadedAmmo((id) => entreeDe('trappings', id, cat), tireur.id === poste.crewIds?.[0] ? { ...tireur, mannedPoste: poste } : tireur, nue, cat);
+    const chargee = ammo ? weaponWithAmmo(nue, ammo, cat) : nue;
+    const plein = equipeDeLaPiece(chargee, cat);
+    const service = abstract ? { aptes: plein, qualifies: plein } : serviceDeLaPiece(poste, tireur, servants, cat);
+    const armee = armeServie(chargee, service, cat);
+    return [{ tireur, weapon: sansEquipe(service.qualifies) ? armeSousLaConsequence(armee, armee.perteSansEquipe) : armee, ammo, posteUid: poste.item.uid }];
+  });
+}
+
 /**
  * Résout la volée d'une bordée. `firingShip` = navire tireur ; `postes` = pièces du bord qui porte ;
  * `dr` = DR partagé du Test d'équipage ; `success` = ce Test est-il réussi (`crewTestSuccess`, MDG 14 l.13) ;
@@ -44,24 +73,9 @@ export function resolveVolley(
   opts: { merScale?: boolean } = {},
   cat: Catalogue = catalogueDuProcessus(),
 ): VolleyShot[] {
-  const byId = new Map(crew.map((c) => [c.id, c] as const));
-  const shipCrew = exposedCrew(crew);
-  const shots: VolleyShot[] = [];
-  for (const poste of postes) {
-    const servants = exposedCrew((poste.crewIds ?? []).map((id) => byId.get(id)).filter((c): c is Combatant => !!c));
-    const abstract = !!opts.merScale && !servants.length && shipCrew.length > 0; // MDG 14 l.39
-    if (!servants.length && !abstract) continue;
-    let weapon = mannedPosteWeapon(firingShip, poste, cat);
-    if (!weapon) continue;
-    const tireur = byId.get((poste.crewIds ?? [])[0]) ?? (abstract ? shipCrew[0] : servants[0]);
-    const ammo = loadedAmmo((id) => entreeDe('trappings', id, cat), tireur, weapon, cat);
-    if (ammo) weapon = weaponWithAmmo(weapon, ammo, cat);
-    const presents = abstract ? crewedTeamIndice(weapon, cat) : servants.length;
-    weapon = crewedFireWeapon(weapon, presents, cat);
-    if (sansEquipe(presents)) weapon = armeSousLaConsequence(weapon, weapon.perteSansEquipe); // AA 10 l.148
-    const gunDR = dr + attackDRAdjust(weapon, success, cat); // LDB 62 l.288, l.323
+  return piecesServies(firingShip, postes, crew, opts.merScale, cat).map((piece) => {
+    const gunDR = dr + attackDRAdjust(piece.weapon, success, cat) + sommeDesModificateursDR(lignesDuService(piece.weapon, cat).map(ligneAuDR)); // LDB 62 l.288, l.323
     const jet: JetDePiece = { piece: true, label: 'Tir de batterie', base: 0, modifier: 0, target: 0, roll: d100(rng), ...issueAgregee(gunDR, success) };
-    shots.push({ tireur, weapon, ammo, jet, posteUid: poste.item.uid, reload: weapon.reload ?? 0 });
-  }
-  return shots;
+    return { ...piece, jet, reload: piece.weapon.reload ?? 0 };
+  });
 }

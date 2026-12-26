@@ -1,0 +1,13 @@
+{
+  "model": "decor--puits-d-oubliette.glb",
+  "model_sha256": "0f4884db34fd8e4f6b6b924f92ee480c280a77c61332010c994227d19e3b3f82",
+  "importe_le": "2026-12-25",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

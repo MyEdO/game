@@ -100,15 +100,15 @@ function cheminsParFiltreDeChemin(): string[] {
   return out;
 }
 
-/** Le champ d'une entrée de dataset de `src/data` qui porte la feuille posée en `chemin`, et le nœud que déclare
+/** Le champ d'une entrée de dataset de `src/data`, ou d'un document qui n'en est pas une liste, qui porte la feuille posée en `chemin`, et le nœud que déclare
  *  le def de ce champ : sa famille mécanique admet ses champs RÉSERVÉS (`grammaire/mecanique.ts`, `CHAMPS_RESERVES`,
  *  `CONDITIONS_RESERVEES`) et ses ops à chemin restreint (`OPS_A_CHEMIN_RESTREINT`), que la famille de scène
  *  d'`effectSchema` refuse. Il se juge ENTIER, dans sa forme déclarée. */
 const champDuDataset = (chemin: string): { noeud: z.ZodType; valeur: unknown } | undefined => {
-  const m = /^src\/data\/([^/:]+\.json):\[(\d+)\]\.([^.[]+)/.exec(chemin);
+  const m = /^src\/data\/([^/:]+\.json):(?:\[(\d+)\])?\.([^.[]+)/.exec(chemin);
   const noeud = m ? (noeudDuChamp(m[1], m[3]) as z.ZodType | undefined) : undefined;
   if (!m || !noeud) return undefined;
-  const valeur = auChemin(JSON.parse(readFileSync(join(ROOT, 'src/data', m[1]), 'utf8')), [m[2], m[3]]);
+  const valeur = auChemin(JSON.parse(readFileSync(join(ROOT, 'src/data', m[1]), 'utf8')), m[2] === undefined ? [m[3]] : [m[2], m[3]]);
   return { noeud, valeur };
 };
 

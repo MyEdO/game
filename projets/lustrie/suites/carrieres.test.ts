@@ -45,8 +45,8 @@ const CAS = {
   medecin: { carriere: 'medecin', employeur: 'defricheurs-du-cap', affaire: 'camp' },
   defricheur: { carriere: 'defricheur', employeur: null, affaire: 'travail' },
 } as const satisfies Record<string, Cas>;
-/** Le poste de marche de chaque affaire qui en tient un. */
-const ROLE: Partial<Record<Affaire, string>> = { carte: 'cartographier-la-route', camp: 'soigner-au-camp-en-jungle' };
+/** Chaque affaire qui se fait en route : son poste de marche, et les Étapes d'un même trajet qu'elle demande. */
+const EN_ROUTE = { carte: { role: 'cartographier-la-route', etapes: 2 }, camp: { role: 'soigner-au-camp-en-jungle', etapes: 1 } } as const;
 
 type Partie = ReturnType<typeof partie.ouvrir>;
 const ouvertes: Partie[] = [];
@@ -154,15 +154,16 @@ const tenable = (x: Partie, temps: Weather, role: string): boolean => {
 };
 
 /** Une partie où le héros du cas `cas` est aux gages d'une compagnie que sa faction pose au départ à la Playa
- *  (MyEdO/game#7007), posté au rôle de marche de son affaire, puis suit l'expédition de son employeur jusqu'à la visite de son
- *  site ; `etapes` : l'état à la fin de chaque Étape de l'employeur (`Partie.abonner`). */
+ *  (MyEdO/game#7007), posté au rôle de marche de son affaire, puis suit l'expédition de son employeur : au bout de sa route
+ *  quand son affaire s'y fait (`EN_ROUTE`), sinon jusqu'à la visite de son site ; `etapes` : l'état à la fin de chaque Étape de
+ *  l'employeur (`Partie.abonner`). */
 function suivreLExpedition(graine: number, cas: Cas & { employeur: string }) {
   const x = ouvrir(graine);
   const h = leverLeHeros(x, cas.carriere);
   jouer(x, 'mettreEnReserve', h);
   const cie = prendreLaPlace(x, h, cas.employeur);
-  const role = ROLE[cas.affaire];
-  if (role) jouer(x, 'affecterAuRoleDeMarche', h, { activityId: role });
+  const enRoute = cas.affaire === 'carte' || cas.affaire === 'camp' ? EN_ROUTE[cas.affaire] : null;
+  if (enRoute) jouer(x, 'affecterAuRoleDeMarche', h, { activityId: enRoute.role });
   const etapes = new Map<string, ReturnType<Partie['partie']['etat']>>();
   x.partie.abonner(() => {
     const s = x.partie.etat();
@@ -170,25 +171,35 @@ function suivreLExpedition(graine: number, cas: Cas & { employeur: string }) {
     if (trajet?.stage) etapes.set(`${trajet.route}/${trajet.stage.index}`, s);
   });
   unTourAuxGages(x, h, cie);
-  for (let n = 0; n < 16 && !x.partie.etat().tourDeCampagne!.rencontres.length; n++) jouerUnTour(x);
+  const suiviesDuTrajet = () => {
+    const routes = [...etapes.values()].map((s) => s.tourDeCampagne!.trajets[cie]!.route);
+    return routes.filter((route) => route === routes[routes.length - 1]).length;
+  };
+  const arrivee = ({ rencontres, trajets }: NonNullable<ReturnType<Partie['partie']['etat']>['tourDeCampagne']>) =>
+    rencontres.length > 0 || (!!enRoute && !trajets[cie] && suiviesDuTrajet() >= enRoute.etapes);
+  for (let n = 0; n < 16 && !arrivee(x.partie.etat().tourDeCampagne!); n++) jouerUnTour(x);
+  const suivies = [...etapes.values()];
+  if (enRoute) {
+    if (suiviesDuTrajet() < enRoute.etapes) throw new Error('trop peu d’Étapes sur la route de l’employeur');
+    if (suivies.some((s) => s.tourDeCampagne!.trajets[cie]!.postes?.[h]?.activityId !== enRoute.role)) throw new Error('le héros hors de combat ne tient pas son poste');
+    return { x, h, cie, etapes: suivies };
+  }
   const [visite] = x.partie.etat().tourDeCampagne!.rencontres;
   if (!visite || !('visite' in visite)) throw new Error(`aucune visite en attente : ${JSON.stringify(visite)}`);
   expect(visite.visite, 'la visite du site par l’expédition').toBe(cie);
   expect(PAQUET.worldMap!.places.find((p) => p.id === visite.lieu.lieu)?.site, 'un site au lieu visité').toBeDefined();
-  const suivies = [...etapes.values()];
-  if (role && suivies.some((s) => s.tourDeCampagne!.trajets[cie]!.postes?.[h]?.activityId !== role)) throw new Error('le héros hors de combat ne tient pas son poste');
   if (refusHorsDEtatDAgir(placeDuHeros(x.partie.etat(), h)!.heros, x.partie.etat().catalogue)) throw new Error('le héros arrive hors d’état au site');
   return { x, h, cie, etapes: suivies };
 }
 
-/** La première expédition (`suivreLExpedition`), de `GRAINE` en montant, qui arrive à son site sans que la jungle
+/** La première expédition (`suivreLExpedition`), de `GRAINE` en montant, qui va au bout sans que la jungle
  *  l'anéantisse, le héros en état d'agir, à son poste jusque-là. MyEdO/game#7188 */
 function aLExpedition(cas: Cas & { employeur: string }) {
   let cause: unknown;
   for (let graine = GRAINE; graine < GRAINE + GRAINES; graine++) {
     try { return suivreLExpedition(graine, cas); } catch (e) { cause = e; }
   }
-  throw new Error(`Aucune des ${GRAINES} graines ne mène l’expédition à son site.`, { cause });
+  throw new Error(`Aucune des ${GRAINES} graines ne mène l’expédition à son terme.`, { cause });
 }
 
 describe('les carrières de la tranche : la place, la paie et l’affaire', () => {
@@ -216,7 +227,7 @@ describe('les carrières de la tranche : la place, la paie et l’affaire', () =
   }, 240_000);
 
   it('Éclaireur : aux gages des Défricheurs, posté à établir les cartes, il jette son Test étendu à chaque Étape dont le temps le permet, tant que la carte n’est pas achevée, la progression cumulée d’Étape en Étape', () => {
-    const role = ROLE[CAS.eclaireur.affaire]!;
+    const { role } = EN_ROUTE.carte;
     const { x, h: eclaireur, cie, etapes: etats } = aLExpedition(CAS.eclaireur);
     const etapes = etats.map((s) => {
       const tr = s.tourDeCampagne!.trajets[cie]!;
@@ -257,6 +268,7 @@ describe('les carrières de la tranche : la place, la paie et l’affaire', () =
     const d = ouvrirLaRencontre(x, contenu);
     try {
       jouer(d, 'entrerAuSite');
+      draineCascade(() => d.partie.etat(), 200, poseSansEffet);
       const fouilles = siteEnVue(d.partie.etat())!.fouilles.map((f) => ({ defense: !!activityById(f.activite)?.defense, refus: f.gestes.find((g) => g.heros === h)!.refus }));
       expect(fouilles.some((f) => f.defense), 'le site a ses défenses').toBe(true);
       expect(fouilles).toEqual(fouilles.map(({ defense }) => ({ defense, refus: defense ? null : { motif: 'defensesAFranchir' } })));
@@ -266,7 +278,7 @@ describe('les carrières de la tranche : la place, la paie et l’affaire', () =
   }, 240_000);
 
   it('Médecin : aux gages des Défricheurs, posté à monter le camp, chaque Étape dont le temps le permet et où il réussit ouvre au bilan son camp, qui peut relever un compagnon, et un de plus par DR', () => {
-    const role = ROLE[CAS.medecin.affaire]!;
+    const { role } = EN_ROUTE.camp;
     const { x, h, cie, etapes } = aLExpedition(CAS.medecin);
     const camps = etapes.map((s) => {
       const stage = s.tourDeCampagne!.trajets[cie]!.stage!;
@@ -288,15 +300,14 @@ describe('les carrières de la tranche : la place, la paie et l’affaire', () =
       .toEqual(camps.map((c) => c.releves));
   }, 240_000);
 
-  it('Défricheur : il mène le groupe, engage une recrue à gages dans sa réserve et l’ordonne en route', () => {
+  it('Défricheur : il mène le groupe, engage une recrue à gages à ses côtés et l’ordonne en route', () => {
     const x = ouvrir();
     const h = leverLeHeros(x, CAS.defricheur.carriere);
     const g = x.partie.etat().compagnieDuGroupe;
     jouer(x, 'recruterLeHeros', { brouillon: brouillon(x, CAS.garde.carriere, 1) }, g, { aGages: true });
     draineCascade(() => x.partie.etat(), 200, poseSansEffet);
     const s = x.partie.etat();
-    expect(s.party.map((m) => m.id), 'il mène le groupe').toEqual([h]);
-    expect(compagnieParId(s, g)!.reserve.map((m) => m.heros.gages?.payeeJusqua), 'la recrue à gages').toEqual([expect.any(Number)]);
+    expect(s.party.map((m) => [m.id === h, m.gages?.payeeJusqua]), 'il mène le groupe, la recrue à gages à ses côtés').toEqual([[true, undefined], [false, expect.any(Number)]]);
     const [route] = s.worldMap!.routes.filter((r) => r.a.id === positionDuGroupe(s)!.lieu).sort((a, b) => b.km - a.km);
     const ordre = { verbe: 'deplacer', route: route.id, vers: { lieu: route.b.id }, mode: route.modes[0] };
     jouer(x, 'ordonner', g, ordre);

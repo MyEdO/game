@@ -577,7 +577,7 @@
       "page": 343,
       "note": "LDB 85 l.439"
     },
-    "maison": "Le jeu ne suit pas l’altitude : est en vol, à son tir, la créature ailée qui a volé ou garde son Mouvement pour voler à ce Tour ; immobile, elle est posée.",
+    "maison": "Est en vol, à son tir : tout combattant en altitude, à bord d’un appareil ou non ; et la créature ailée qui a volé ou garde son Mouvement pour voler à ce Tour. Immobile, celle-ci est posée. DPG 29 l.58 ne renvoie au Vol que pour le gyrocoptère ; le jeu l’étend à tout aéronef. #7421",
     "rangees": [
       {
         "id": "tir-en-vol",
@@ -3960,6 +3960,39 @@
     ]
   },
   {
+    "id": "servants-manquants",
+    "type": "regles",
+    "label": "Servants manquants (artillerie naine)",
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "27",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "dwarf-artillery",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "08f452cec1247bf1"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 98,
+      "note": "DPG 27 l.7"
+    },
+    "maison": "DPG 27 l.7 demande trois servants à toutes les pièces, et leur tableau un Indice d’Arme d’équipe à chacune. Le jeu retient l’Indice de la pièce, et un seul servant quand elle n’en a pas : DPG 29 l.52 donne au gyrocoptère un pilote qui tire seul. #7421",
+    "rangees": [
+      {
+        "id": "par-servant",
+        "label": "Par servant manquant ou sans la Compétence",
+        "valeur": -10,
+        "famille": "jet"
+      }
+    ]
+  },
+  {
     "id": "configuration-du-terrain-de-bataille",
     "type": "regles",
     "label": "Configuration du terrain",
@@ -3983,6 +4016,31 @@
       "note": "ADE II 8 l.128"
     },
     "maison": "Quand une bataille n’écrit pas les Scènes d’un Round et en compte plus qu’il n’en présente, un dé désigne la première ; les suivantes viennent dans l’ordre de leur liste, qui reprend à son début."
+  },
+  {
+    "id": "cloture-de-la-bataille",
+    "type": "regles",
+    "label": "Clôture de la bataille",
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "08",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "la-bataille",
+          "secOcc": 1,
+          "b0": 5,
+          "b1": 5,
+          "sum": "f364b33ac4b463c7"
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 85,
+      "note": "ADE II 8 l.124"
+    },
+    "maison": "Les joueurs dont l’armée est vaincue choisissent : elle fuit et garde la Puissance qui lui reste, ou elle tient et tombe à 0. L’ennemi vaincu fuit toujours, comme le vaincu d’une rencontre résumée aux dés. L’armée qui a tenu pendant le tour de campagne y perd tous ses hommes, et ses membres ne s’en sauvent que par le Destin. À Puissance égale, aucune armée ne fuit ni n’est détruite."
   },
   {
     "id": "test-spectaculaire-de-puissance",
@@ -4030,7 +4088,8 @@
       "book": "archives-de-l-empire-2",
       "page": 90,
       "note": "ADE II 8 l.309"
-    }
+    },
+    "maison": "Un seul facteur pèse à la fois, et il pèse sur tous les Rounds de bataille jusqu’à la fin de la bataille, ou jusqu’à la Scène cinématique qui y met fin. Cette Scène s’ajoute à la situation du Round où le facteur tombe, puis de chaque Round tant qu’elle n’est pas réussie."
   },
   {
     "id": "escarmouche-hors-scene",
@@ -4983,7 +5042,7 @@
           "secOcc": 1,
           "b0": 1,
           "b1": 3,
-          "sum": "87b2d871a948da80"
+          "sum": "960dfbffdd7fbb08"
         }
       ]
     },
@@ -6924,7 +6983,7 @@
               "secOcc": 1,
               "b0": 0,
               "b1": 12,
-              "sum": "13a027d0df36c4e9"
+              "sum": "f723ee7d9ae4cfb4"
             },
             {
               "kind": "blocs",
@@ -13476,6 +13535,111 @@
     }
   },
   {
+    "id": "actes-de-foi",
+    "type": "regles",
+    "label": "Actes de foi",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "40",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "penitence",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "d8b355661535a797"
+        }
+      ]
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 220,
+      "note": "LDB 40 l.100, l.29, l.50"
+    },
+    "actesDeFoi": {
+      "commandement": {
+        "jours": 1
+      },
+      "penitence": {
+        "semaines": 1
+      },
+      "penitencesDeTousLesCultes": [
+        {
+          "id": "don-au-culte",
+          "label": "Faire une donation importante à un temple de son dieu",
+          "trigger": "onActivite",
+          "activites": [
+            "don-au-culte"
+          ]
+        }
+      ],
+      "gesteFerme": {
+        "jours": 1
+      }
+    },
+    "maison": "Le livre laisse au MJ la cadence des actes d’un culte (LDB 40 l.29, l.100). Valeurs maison : un même commandement enfreint ne pèse qu’une fois par jour ; les actes de pénitence d’un culte ne valent, tous ensemble, qu’une Pénitence par semaine ; la donation importante à son culte (LDB 40 l.50) en est un pour tout dieu ; et une Pénitence fait avancer tous les châtiments dus à la fois (LDB 40 l.85-86). Hors combat, le geste qu’un Test de Conscience raté refuse reste fermé un jour (LDB 41 l.76)."
+  },
+  {
+    "id": "legitime-defense",
+    "type": "regles",
+    "label": "Légitime défense",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "40",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "c-est-un-peche",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "732909d851855861"
+        }
+      ]
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 217,
+      "note": "LDB 40 l.29"
+    },
+    "condition": {
+      "kind": "all",
+      "of": [
+        {
+          "kind": "relation",
+          "who": "target",
+          "is": "hostile"
+        },
+        {
+          "kind": "not",
+          "of": {
+            "kind": "compare",
+            "subject": {
+              "who": "target",
+              "condition": "inconscient"
+            },
+            "op": ">",
+            "value": 0
+          }
+        },
+        {
+          "kind": "not",
+          "of": {
+            "kind": "compare",
+            "subject": {
+              "who": "target",
+              "condition": "surpris"
+            },
+            "op": ">",
+            "value": 0
+          }
+        }
+      ]
+    },
+    "maison": "Plusieurs dieux admettent la violence en légitime défense (LDB 29 l.41 ; LDB 31 l.36 ; LDB 33 l.47) sans que le livre la définisse : le prêtre se défend quand sa victime est du camp hostile, consciente et sur ses gardes. S’en prendre à un allié, à un neutre, à un Inconscient ou à un Surpris n’est jamais se défendre."
+  },
+  {
     "id": "chasse-a-l-homme",
     "type": "regles",
     "label": "La chasse à l’homme",
@@ -13721,7 +13885,7 @@
       "page": 277,
       "note": "LDB 54 l.84-86"
     },
-    "maison": "Au tour de campagne, une Entente chiffrée dit ce que chaque faction pense de chaque autre. Elle part de la relation du catalogue et bouge avec leurs actes, une fois par semaine. Une faction et une autre, ou la compagnie d’un joueur, passent une trêve, un tribut, une alliance, un mariage ou un serment de vassal, une proposition par semaine et par partie. Est acceptée celle dont l’Entente vaut ce que l’accord demande, 10 points de plus par doublement de force de qui propose, deux au plus, et par ennemi commun en guerre. Ce qui est dû se verse toutes les quatre semaines ; deux manques de suite valent une trahison. Trahir fait tomber l’Entente des deux côtés et ternit le nom du traître partout. Après huit semaines, qui ne doit rien peut dénoncer l’accord, et rend son fief.",
+    "maison": "Au tour de campagne, une Entente chiffrée dit ce que chaque faction pense de chaque autre. Elle part de la relation du catalogue et bouge avec leurs actes, une fois par semaine. Une faction et une autre, ou la compagnie d’un joueur, passent une trêve, un tribut, un contrat d’épée, une alliance ou un mariage, une proposition par semaine et par partie. Trêve et alliance demandent à une compagnie de mener des hommes en nombre. La garde d’un lieu ne se demande pas : une maison noble la propose à qui elle estime. Est acceptée celle dont l’Entente vaut ce que l’accord demande, 10 points de plus par doublement de force de qui propose, deux au plus, et par ennemi commun en guerre. Une Faveur promise emporte une trêve, une alliance ou un contrat qu’on vient de refuser ; la rompre trahit l’accord. Ce qui est dû se verse toutes les quatre semaines, avec ce qui a manqué ; deux manques de suite valent une trahison. Trahir fait tomber l’Entente des deux côtés et ternit le nom du traître partout. Une trêve et un contrat finissent d’eux-mêmes à leur terme. Des autres, après huit semaines, qui ne doit rien peut reprendre sa parole, et rend le lieu qu’on lui a confié.",
     "tests": [
       {
         "id": "negocier",

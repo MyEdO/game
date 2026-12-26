@@ -296,7 +296,7 @@ describe('le Contre-sort', () => {
     Object.assign(ennemi, { skills: [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 30 }], spells: ['carreau'], pos: { ...lu(maitre.id).pos!, y: lu(maitre.id).pos!.y + 2 } });
     ennemi.characteristics.intelligence = 40;
     imposerLesD100(31);
-    castSpell(g, banc.setState, ennemi, lu(maitre.id), 'carreau');
+    castSpell(g, banc.setState, ennemi, lu(maitre.id), 'carreau', null);
     if (!g().pendingCast!.result) g().jetLancer('incantation');
     if (etape().jet === 'incantation') g().jetValider('incantation');
   };
@@ -358,7 +358,7 @@ describe('le Contre-sort', () => {
 
 describe('l’Incantation', () => {
   const incanter = (maitre: Combatant, sort = SORT) => {
-    castSpell(g, banc.setState, lu(maitre.id), lu(maitre.id), sort);
+    castSpell(g, banc.setState, lu(maitre.id), lu(maitre.id), sort, null);
     expect(g().refus?.raison).toBeUndefined();
     const { ligne, ...fenetre } = fenetreDIncantation(g())!;
     return { ...fenetre, ligne: ligne! };

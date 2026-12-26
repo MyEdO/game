@@ -83,6 +83,8 @@ import {
   rationsDeCale,
   rationsDeLaCale,
   rationsDuSac,
+  rationCount,
+  rationsPour,
   testDeFaimHorsDesJours,
   vivresAssuresParmi,
   eauAssureeParmi,
@@ -91,6 +93,7 @@ import {
   type GardeManger,
 } from '../engine/provisions';
 import { coqueVisee, faitsDesVivres, navireVise } from './navireOps';
+import { rendreLesAvaries } from './reparationEnRoute';
 import { peutTenter, testValue } from '../engine/skills';
 import { estUnAnimal, HEAL_SKILL, SOIN_AUX_ANIMAUX } from '../engine/healing';
 import {
@@ -477,11 +480,11 @@ const rechargee = (it: ItemInstance): ItemInstance => {
 /** Rend leurs usages par aventure aux objets de chaque héros placé (`herosPlaces`) et de chaque bête possédée, où qu'elle soit, à chaque engin possédé
  *  et aux pièces du navire de campagne (MyEdO/game#7464), mène à terme les défauts de rune (`cloreLAventureDesRunes`), et purge leurs effets « pour la prochaine aventure » (`ActiveEffect.duration.scale === 'adventure'` —
  *  LDB 23 l.209/218/234 : Entraînement au Combat, Observer une cible, Réputation ; l'échange de ravitaillement et le
- *  blocus et le Guet renforcé des lieux, Lustria 86 l.37, Lustria 87 l.75, DSLF 084 l.18) : la borne « fin d'aventure » n'a pas d'échéance chiffrable à la pose — elle est la PROCHAINE
+ *  blocus et le Guet renforcé des lieux, Lustria 86 l.37, Lustria 87 l.75, DSLF 084 l.18 ; les réparations de fortune du navire, DPG 28 l.25) : la borne « fin d'aventure » n'a pas d'échéance chiffrable à la pose — elle est la PROCHAINE
  *  ouverture d'interlude (`ouvrirLInterlude`, seul appelant). RENVOIE les dissipations, déjà au journal. */
 export function purgeAdventureEffects(get: Get, set: Set): EntreeDuJournal[] {
   const { catalogue: cat } = get();
-  const expiredLog: EntreeDuJournal[] = [];
+  const expiredLog = rendreLesAvaries(get, set);
   if (get().modificateursDuMarcheDIntermede.length || Object.keys(get().ravitaillementEchange).length || Object.keys(get().blocus).length
     || Object.keys(get().guetRenforce).length) {
     set({ modificateursDuMarcheDIntermede: [], ravitaillementEchange: {}, blocus: {}, guetRenforce: {} });
@@ -591,10 +594,20 @@ export function nourrisDuJour(s: Jeu & CatalogueDeLaPartie, compagnie: IdDeCompa
   return nourrisAuSite(s.worldMap, sites, membres, { marcheForcee: heures > baseHoursPerDay(s.worldMap) + 1e-9, bouches }, s.catalogue);
 }
 
-/** Le sac du voyageur `h`, ou le fourrage qui l'a ravitaillé dans une Étape qui résume ses journées. LDB 66 l.20 ; Lustria 83 l.76 */
-const vivresDuVoyageur = (get: Get, h: Combatant, cat: Catalogue): GardeManger => {
+/** Le garde-manger de qui ne prend rien. */
+const AUCUNS_VIVRES: GardeManger = () => null;
+
+/** Le sac du voyageur `h`, puis ce que chacun de sa table (`table`) a de trop, sa part du jour (`due`) gardée, ou le fourrage qui l'a ravitaillé dans une Étape
+ *  qui résume ses journées. LDB 66 l.20 ; Lustria 83 l.76 ; MyEdO/game#7827 */
+const vivresDuVoyageur = (get: Get, h: Combatant, table: readonly { autre: Combatant; due: number }[], cat: Catalogue): GardeManger => {
   const fourrage = etapeResumeePour(get(), h.id)?.ravitailles[h.id];
-  return fourrage ? fourrageDeLEtape(h, fourrage, cat) : rationsDuSac(h, cat);
+  if (fourrage) return fourrageDeLEtape(h, fourrage, cat);
+  return (besoin, a) => {
+    const repas = rationsDuSac(h, cat)(besoin, a);
+    if (repas !== null) return repas;
+    const garni = table.find(({ autre, due }) => rationCount(autre) - due >= besoin);
+    return garni ? rationsDuSac(garni.autre, cat)(besoin, a) : null;
+  };
 };
 
 /** Le temps que subit en route le voyageur `heroId` (`tempsSubiPar`), aucun hors d'un trajet. EDOC 08 l.82 ; Lustria 83 l.56 */
@@ -820,10 +833,13 @@ export function prochaineAubeDuCamp(s: Jeu & CatalogueDeLaPartie): number | unde
 export function runDailyUpkeep(
   get: Get, set: Set,
   opts: { fedDaily?: CouvertDuJour; nuitPayee?: Readonly<Record<string, Money>>; reposDepuis?: number; onDeferTest: (t: DeferredUpkeepTest) => void; onContagion: (c: ContagionSpec) => void;
+    /** Ceux du groupe qui ont refusé les vivres de leur table : ils jeûnent. MyEdO/game#7827 */
+    jeuneurs?: ReadonlySet<string>;
     /** Le camp de la compagnie du groupe à l'aube du jour `day` : ses `campeurs`. LDB 09 l.554 ; MyEdO/game#5859 */
     onCamp: (campeurs: Combatant[], day: number) => void },
 ): LigneDEntretien[] {
   const absent = (c: Readonly<Combatant>): boolean => !!c.dead || attendSonDestin(get(), c);
+  const jeune = (c: Readonly<Combatant>): boolean => opts.jeuneurs?.has(c.id) ?? false;
   // Dissipations d'effets d'horloge : au FRANCHISSEMENT de jour, elles font partie du rapport
   // visible (hors franchissement — rythme combat — le journal et les icônes d'État suffisent).
   // Celles déjà dissipées par la COUTURE du temps depuis le dernier entretien (voyage terrestre,
@@ -1052,11 +1068,14 @@ export function runDailyUpkeep(
         if (opts.fedDaily === 'offert' || nourriParSonTravail(h.id, minuit) || (opts.fedDaily === 'paye' && payeParSaCompagnie(h, d))) {
           lines.push(...lignesDEntretien(feedFromMeal(h), h.id));
         }
-        attabler(h, !assure(h));
+        attabler(h, !assure(h) && !jeune(h));
       }
       for (const heros of membresNonLoges(reserveDuJour, idsAuMonde)) if (!absent(heros)) attabler(vivant(heros), !assure(heros));
       // LDB 10 l.864, l.915 ; CRB 021 l.270, l.324
       const nourris = new Map([...tables].flatMap(([compagnie, { membres, bouches }]) => [...nourrisDuJour(etat, compagnie, membres, d - 1, bouches)]));
+      const servis = new Set<Combatant>();
+      const tableDe = (h: Combatant) => ([...tables.values()].find(({ membres }) => membres.includes(h))?.membres ?? []).filter((c) => c !== h)
+        .map((autre) => ({ autre, due: servis.has(autre) || jeune(autre) || nourris.has(autre.id) || assure(autre) ? 0 : rationsPour(autre, 1, cat) }));
       for (const porteur of new Set(nourris.values())) {
         const siens = [...tables.values()].flatMap(({ bouches }) => bouches).filter((h) => h !== porteur && nourris.get(h.id) === porteur).map(nomDe);
         lines.push({ entree: { sorte: 'repasDuTalent', porteur: nomDe(porteur), nourri: nourris.has(porteur.id), siens }, actorId: porteur.id, repas: true });
@@ -1065,7 +1084,7 @@ export function runDailyUpkeep(
         if (absent(h)) continue;
         const defer = differe(get, set, h, d, opts.onDeferTest, cat);
         const lignesDuJour = journeeDuHeros(h, {
-          gardeManger: nourris.has(h.id) || assure(h) ? vivresDuGroupe : cale ? rationsDeLaCale(cale, minuit, cat) : vivresDuVoyageur(get, h, cat),
+          gardeManger: jeune(h) ? AUCUNS_VIVRES : nourris.has(h.id) || assure(h) ? vivresDuGroupe : cale ? rationsDeLaCale(cale, minuit, cat) : vivresDuVoyageur(get, h, tableDe(h), cat),
           hasWater,
           soigne: soigne(h, 'groupe', reposeDepuisLAube(d - 1, opts.reposDepuis, cat)),
           joursEntreLesTestsDeFaim: joursEntreLesTestsDeFaim(get, h.id),
@@ -1075,6 +1094,7 @@ export function runDailyUpkeep(
         finirSonEtapeDeRepos(h, d - 1);
         recuperer(h, d, defer, opts.reposDepuis);
         lines.push(...lignesDuJour);
+        servis.add(h);
       }
       for (const { entree, heros, lieu: borne, services } of reserveDuJour) {
         const h = vivant(heros);
@@ -1088,13 +1108,14 @@ export function runDailyUpkeep(
           for (const c of contagionsDesCouchages(service!.nuit, prise, h, dayIndex(debut), cat)) contagion(c);
         }
         const lignesDuJour = journeeDuHeros(h, {
-          gardeManger: nourris.has(h.id) || (!lieu && assure(h)) ? vivresDuGroupe : vivresDuVoyageur(get, h, cat), hasWater: eauDuPays || (!lieu && assure(h)), soigne: soigne(h, lieu, !nourriParSonTravail(h.id, minuit)),
+          gardeManger: nourris.has(h.id) || (!lieu && assure(h)) ? vivresDuGroupe : vivresDuVoyageur(get, h, tableDe(h), cat), hasWater: eauDuPays || (!lieu && assure(h)), soigne: soigne(h, lieu, !nourriParSonTravail(h.id, minuit)),
           joursEntreLesTestsDeFaim: joursEntreLesTestsDeFaim(get, h.id),
         }, d, gameTime, defer, cat, perdre);
         entretienDesPlaies(h, d, defer);
         finirSonEtapeDeRepos(h, d - 1);
         recuperer(h, d, defer, undefined);
         lines.push(...lignesDuJour);
+        servis.add(h);
       }
       // Un réserviste sans lieu à ce minuit n'y mange ni n'y est soigné : ses maladies le vivent.
       for (const { membre } of servicesDeLaReserve) {

@@ -490,7 +490,8 @@ const STAKE_ENTRY_POOLS = {
   arcanePhenomena: (id) => findArcanePhenomenonById(id, catalogueDuProcessus()) !== undefined,
   // L'effet d'un Domaine au lancement (`casterOps`, source `domaine`) : sa fiche porte la règle. MyEdO/game#5888
   domains: (id) => findDomainById(id) !== undefined,
-  // L'attribut d'un Dieu Sombre (`effects`, source `dieu`) : sa fiche porte la règle. CRB 074
+  // Le dieu dont un commandement est enfreint, ou l'attribut d'un Dieu Sombre (`effects`), source `dieu` : sa fiche porte la règle.
+  // LDB 40 l.25-31 ; CRB 074
   gods: (id) => findGodById(id) !== undefined,
   // La COMPÉTENCE testée est le foyer quand le jet n'existe que par elle (cumuler l'Avantage :
   // Intuition/Savoir/Survie/Prière portent chacune SA phrase de combat, LDB 09).
@@ -1521,7 +1522,7 @@ export function findManeuverById(id: string): ManeuverDef | undefined {
 export function porteurDeLaManoeuvre(id: string): PorteurDeManoeuvre | undefined {
   return porteurDeLaManoeuvreSousCatalogue(id, catalogueDuProcessus());
 }
-/** Résout un Culte/Dieu par son id STABLE (« sigmar »), sous sa forme EFFECTIVE (`composer`). */
+/** Le Culte/Dieu `id` (id STABLE, « sigmar ») du catalogue du processus, sous sa forme EFFECTIVE (`composer`), comme `findSpellById`. */
 export function findGodById(id: string): GodData | undefined {
   return entreeDe('gods', id, catalogueDuProcessus());
 }

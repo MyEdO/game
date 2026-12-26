@@ -21,7 +21,7 @@ import { couvreSaNote, logementDuLieu, logerLaCompagnieASonLieu, noteDuJour } fr
 import { revenusAPrendre, testDeGain } from './verdictsDInterlude';
 import { contexteDuJet } from '../engine/tests';
 import { composeRollLabel, idDansLaSequence, monoStep, openSequence } from './rollSeam';
-import { cloturer, MAIN_RENDUE } from './combatEffects';
+import { cloturer, comptePorteursDeSuite, MAIN_RENDUE } from './combatEffects';
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { prendreLeGain } from './gainDesRevenus';
 import type { BuiltCascadeStep } from './stepBrand';
@@ -110,8 +110,9 @@ function payerLaSemaineDue(get: Get, set: Set, id: IdDeCompagnie): void {
     }, cat);
     return step ? [{ step, titre: gain.revenus.label }] : [];
   });
-  const resolues = openSequence(get, set, { title: etapes[0]?.titre ?? '', purpose: 'test', steps: etapes.map((e) => e.step) });
-  cloturer(get, set, etapes.length > 0 && !resolues && !get().partyWiped ? MAIN_RENDUE : undefined, [{ verbe: 'poursuivreLaPaie', compagnie: id }]);
+  const avant = comptePorteursDeSuite(get());
+  openSequence(get, set, { title: etapes[0]?.titre ?? '', purpose: 'test', steps: etapes.map((e) => e.step) });
+  cloturer(get, set, comptePorteursDeSuite(get()) > avant ? MAIN_RENDUE : undefined, [{ verbe: 'poursuivreLaPaie', compagnie: id }]);
 }
 
 /** La paie de la compagnie au travail `id` après les Tests d'une semaine : sa semaine due suivante

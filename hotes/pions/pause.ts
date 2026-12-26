@@ -12,9 +12,8 @@ import { zonesDeLaPause, type JeuQuiRelitSesSauvegardes } from '../../src/hote/s
 import type { Stockage } from '../../src/lib/stockage';
 import type { DessinsDeLHote, GesteDePage } from '../kit/elements';
 import { monterLeGabarit } from '../kit/gabarits';
-import { SIGNALEMENT } from '../kit/signalement';
 import { CHOISIR_LE_THEME, choisirLeTheme, reglageDuTheme } from './page';
-import { SIGNALER } from './signalement';
+import { entreeDuSignalement, SIGNALER } from './signalement';
 import { feuilletDuClic, pageDuClic, repartirLesRegles } from '../kit/options';
 
 /** Le menu de la partie d'une vue : ses zones (`monterLeGabarit('menu')`), les gestes de la page qu'il offre après
@@ -42,7 +41,7 @@ export const refermeLeMenu = (geste: string | undefined): boolean => geste === R
 export function poserLeMenu(place: HTMLElement, menu: Menu, dessins: DessinsDeLHote): void {
   place.innerHTML = monterLeGabarit('menu', menu.zones, dessins, {
     geste: { id: REPRENDRE, libelle: t('ecran.partie.reprendre'), refus: null, icone: 'interface/jouer' }, raccourcis: menu.raccourcis,
-    aide: { id: SIGNALER, libelle: SIGNALEMENT.cadres[0].ruban, refus: null, icone: 'interface/signaler' },
+    aide: entreeDuSignalement(),
   });
 }
 

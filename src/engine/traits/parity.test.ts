@@ -284,6 +284,9 @@ const DISPATCH = new Set<string>([
   // Danse de l'épée (HEPG 30), runes des Cadai (HEPG 40) et Dons de Khaine (TOS 29) : `grantsManeuvers`, une manœuvre par technique. Dispatchés.
   'runes-des-cadai', 'coup-final-du-maitre', 'envol-du-phenix', 'ombres-de-loec', 'voie-de-la-pluie', 'voie-de-la-tempete', 'voie-des-eaux-vives', 'voie-du-faucon', 'voie-du-givre', 'voie-du-soleil',
   'cri-de-guerre-de-khaine', 'dague-de-khaine', 'danse-funeste-de-khaine', 'dard-de-khaine', 'lame-cachee-de-khaine', 'main-de-khaine', 'toucher-de-khaine', 'tourment-eternel-de-khaine',
+  // Bénéfices de l'interlude (AA 12 l.9-18, l.28-30) : `grantsManeuvers`, une manœuvre déclarée à la fenêtre d'attaque
+  // (`manoeuvresAccordees`, `engine/manoeuvreDuCoup.ts`).
+  'tir-parfait-de-fanmaris', 'defense-de-leitdorf',
   // Familier lié (ADE3 70 l.47, l.49 ; ADE3 68 l.9, l.35) : `effects` onDeath et onMortDuMaitre, capabilities
   // `corruptionPartagee`, `lienAuMaitre` et `lienDeVie` (`partageLaCorruption`, `estLieeAuMaitre`, `partageLaVie`,
   // `engine/possession.ts`), `bonusWoundsBFM` (`blessuresDesBonus`, `engine/characteristics.ts`).

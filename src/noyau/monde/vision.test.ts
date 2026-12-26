@@ -282,6 +282,11 @@ describe('mapLights — sources de lumière POSÉES (dataset props)', () => {
     const v = computeVisible(s, [{ pos: { x: 0, y: 0 }, radiusTiles: 12, darkTiles: 0, voile: { fumee: [], porteeM: 7 } }], light, undefined, CAT);
     expect([3, 4, 8].map((x) => v.has(`${x},0,0`))).toEqual([true, false, false]);
   });
+  it.each([['sur une grille', {}, {}], ['au déplacement libre', { deplacement: 'libre' }, { forme: { kind: 'disque', rayon: 0.5 } }]] as const)('%s, la fumée du voile d’un regard ne cache que le corps de son altitude (LDB 85 l.437)', (_, plus, part) => {
+    const s = { ...scene(9, 1), ...plus } as unknown as Scene;
+    const voit = (fumee: number, altitude?: number) => computeVisible(s, [{ pos: { x: 0, y: 0 }, radiusTiles: 9, darkTiles: 0, voile: { fumee: [{ x: 4, y: 0, altitude: fumee, ...part }] } }], BRIGHT, undefined, undefined, altitude).has('6,0,0');
+    expect([voit(0), voit(90), voit(0, 90)]).toEqual([false, true, true]);
+  });
   it('en ténèbres (rayon ambiant 0), on voit une source DISTANTE en vue (feu dans le noir)', () => {
     const s = { ...scene(13, 1), entities: [{ id: 'b', kind: 'prop', pos: { x: 8, y: 0 }, decor: { id: 'brasero' } }] } as unknown as Scene;
     const light = computeLightField(s, 0, mapLights(s, CAT), undefined, undefined, CAT); // ténèbres + brasero

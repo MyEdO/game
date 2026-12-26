@@ -17,7 +17,8 @@ import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { deplacementDuVortex } from '../../data/schemas/catalogue/effectTables';
 import { combatConditionCtx, optionsAdmises } from '../combat/flowEval';
 import { drsAttendus, nombreDeDesignations, valeurNetteDeZone, type SpellEvalCtx } from './aiSpellValue';
-import { balayes, casesCouvrent, centreAuContact, discTiles, trajetDuVortex, type PartDeZone } from './zones';
+import { balayes, centreAuContact, discTiles, trajetDuVortex, type PartDeZone } from './zones';
+import { occupants } from './combatGeometry';
 import type { Corps } from './footprint';
 import type { Scene } from './scene';
 import type { Pt } from './path';
@@ -26,19 +27,20 @@ import type { Pt } from './path';
 const nette = (caster: Combatant, spell: SpellData, touches: readonly Combatant[], ctx: SpellEvalCtx): number =>
   valeurNetteDeZone(caster, spell, touches.filter((c) => effectivelyHostile(caster, c)), touches.filter((c) => !effectivelyHostile(caster, c)), ctx);
 
-/** Le cap où le vortex `v` de `spell`, de `rayon`, vaut le plus pour `caster`, l'espérance de ce choix et les cases qu'il y
+/** Le cap, parmi `caps`, où le vortex `v` de `spell`, de `rayon`, vaut le plus pour `caster`, l'espérance de ce choix et les cases qu'il y
  *  balaie : son Test réussi, la direction choisie ; raté, l'un des huit caps. VDM 02 l.78-79 */
 export function meilleurCap(
-  caster: Combatant & Corps, spell: SpellData, v: VortexAleatoire, rayon: number, presents: readonly Combatant[], scene: Scene | null, ctx: SpellEvalCtx, cat: Catalogue,
+  caster: Combatant & Corps, spell: SpellData, v: VortexAleatoire, rayon: number, presents: readonly Combatant[], scene: Scene | null, ctx: SpellEvalCtx, cat: Catalogue, caps: readonly Dir8[] = DIR8_ORDER,
 ): { cap: Dir8; valeur: number; cases: PartDeZone[] } {
   const echelle = echelleDe(scene);
+  const aSonAltitude = presents.filter((c) => (c.altitude ?? 0) === (caster.altitude ?? 0)); // LDB 85 l.437
   const { distance, test } = deplacementDuVortex(v.mouvements, cat);
   const avance = porteeEnCases(formulaExpectation({ dice: distance }, caster, cat), echelle);
   const trajet = (depart: Dir8, cap: Dir8): Pt[] => trajetDuVortex(centreAuContact(scene, caster, rayon, depart, cat), cap, avance, echelle);
-  const vers = (depart: Dir8, cap: Dir8): number => nette(caster, spell, balayes(scene, presents, trajet(depart, cap), rayon, cat), ctx);
+  const vers = (depart: Dir8, cap: Dir8): number => nette(caster, spell, balayes(scene, aSonAltitude, trajet(depart, cap), rayon, cat), ctx);
   const p = probabiliteDeReussite(cibleDuTest(testValue(caster, test, undefined, cat), test.difficulty, 0, getTestPolicy(cat)), undefined, cat);
   const valeur = (cap: Dir8): number => p * vers(cap, cap) + (1 - p) * DIR8_ORDER.reduce((n, tire) => n + vers(cap, tire), 0) / DIR8_ORDER.length;
-  const mieux = maxBy(DIR8_ORDER, valeur)!;
+  const mieux = maxBy(caps, valeur)!;
   return { cap: mieux.item, valeur: mieux.value, cases: trajet(mieux.item, mieux.item).flatMap((c) => discTiles(c, rayon, c.z, echelle)) };
 }
 
@@ -67,7 +69,7 @@ export function meilleurePose(
     const zone = (c: Combatant): PartDeZone[] => (c.pos ? discTiles(c.pos, rayon, c.pos.z, echelleDe(scene)) : []);
     let groupes: Groupe[] = presents
       .filter((c) => aPortee(c) && (!noeud.parmi || evalCondition(noeud.parmi, combatConditionCtx(c, { ...drsAttendus(ctx), caster, catalogue: cat }), cat)))
-      .map((centre) => ({ centre, couverts: presents.filter((c) => casesCouvrent(zone(centre), c, scene, cat)) }));
+      .map((centre) => ({ centre, couverts: centre.pos ? occupants(scene, presents, { centre: { ...centre.pos, altitude: centre.altitude }, cases: zone(centre) }, cat) : [] }));
     const total = { valeur: 0, cases: [] as PartDeZone[] };
     for (let n = nombreDeDesignations(noeud, drsAttendus(ctx), caster, cat); n > 0; n--) {
       const mieux = meilleurGroupe(caster, sort, groupes, ctx);

@@ -235,6 +235,10 @@ Table : especesCrb/humains-reiklander
 
 (CRB 013 l.23-56, CRB 013 l.67-100)
 
+Avant de lancer, tu peux choisir de remplacer les Riverains par les Côtiers : (MDG 09 l.9) <!-- 5e -->
+
+Table : carrieresAleatoires/cotiers-humain <!-- 5e -->
+
 #### Création › Nom
 
 Prénoms : Adhemar, Anders, Artur, Beatrijs, Clementia, Detlev, Erika, Frauke, Frederich, Gerner, Gertraud, Haletha, Heinrich, Helga, Henryk, Irmina, Jehanne, Karl, Kruger, Lorelay, Marieke, Sebastien, Sigfreda, Talther, Talunda, Ulrich, Ulrika, Viola, Walther, Werther, Willelma, Wilryn, Xaver. Noms : Augenlos (borgne), Bauer (fermier), Dunn (très maigre), Fleischer (boucher), Lang (grand), Laut (voix forte), Meyer (intendant), Müller (meunier), Schmidt (forgeron), Schuster (cordonnier), Stark (fort). (CRB 008 l.39, CRB 008 l.41)
@@ -333,6 +337,10 @@ Beaucoup de nains ont la Psychologie **Animosité (elfes)**. Le groupe peut s'en
 | 97–00 | Tueur | Guerriers |
 
 (CRB 013 l.23-56, CRB 013 l.67-100)
+
+Avant de lancer, tu peux choisir de remplacer les Riverains par les Côtiers : (MDG 09 l.9) <!-- 5e -->
+
+Table : carrieresAleatoires/cotiers-nain <!-- 5e -->
 
 #### Création › Nom
 
@@ -438,6 +446,10 @@ Table : especesCrb/halflings
 
 (CRB 013 l.23-56, CRB 013 l.67-100)
 
+Avant de lancer, tu peux choisir de remplacer les Riverains par les Côtiers : (MDG 09 l.9) <!-- 5e -->
+
+Table : carrieresAleatoires/cotiers-halfling <!-- 5e -->
+
 #### Création › Nom
 
 Prénoms : Antinnerra (Anni), Augustus (Gus), Esmerelda (Esme), Ferdinand (Fred), Heironymus (Hiro), Maximilian (Max), Theodosius (Theo), Thomasina (Tina), Seralinadara (Lin), Valentina (Val). Clans : Brandysnap, Croop, Greenthistle, Fumbletoe, Hamfist, Lostpocket, Lowhaven, Rootbottom, Stoutbarrel, Thorncobble, Willowpot. (CRB 010 l.39, CRB 010 l.41)
@@ -522,6 +534,10 @@ Table : especesCrb/hauts-elfes
 
 (CRB 013 l.23-56, CRB 013 l.67-100)
 
+Avant de lancer, tu peux choisir de remplacer les Riverains par les Côtiers : (MDG 09 l.9) <!-- 5e -->
+
+Table : carrieresAleatoires/cotiers-haut-elfe <!-- 5e -->
+
 #### Création › Nom
 
 Prénoms : Aesdiaric, Athsoranel, Dorolmor, Gilandiril, Gythael, Irandyl, Linmarfin, Milambir, Morolric, Toruviel. Épithètes : Main brillante, Marcheur d'échos, Cheveux fauves, Chanteur de faucons, Front de feu, Cheveux d'or, Lame de glace, Proue de lumière, Embrun d'argent, Signe de sort. (CRB 011 l.41, CRB 011 l.39, CRB 011 l.43)
@@ -591,6 +607,10 @@ Table : especesCrb/elfes-sylvains
 | 97–00 | Soldat | Guerriers |
 
 (CRB 013 l.23-56, CRB 013 l.67-100)
+
+Avant de lancer, tu peux choisir de remplacer les Riverains par les Côtiers : (MDG 09 l.9) <!-- 5e -->
+
+Table : carrieresAleatoires/cotiers-elfe-sylvain <!-- 5e -->
 
 #### Création › Nom
 

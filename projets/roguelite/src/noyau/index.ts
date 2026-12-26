@@ -49,6 +49,7 @@ export {
   placeServices,
   type RefDeLieu,
   previsualiserLeTest,
+  leDieuReprouveLePort,
   priestCult,
   testSkillLabel,
   tirerLaBourse,

@@ -261,7 +261,7 @@ function marcheAvecLot(): void {
   const convoi: Possession = { uid: CARRIER_ID, ownerId: h.id, nature: 'vehicule', vehicleId: 'diligence', location: { kind: 'avec-son-proprietaire' }, items: [] };
   set({
     landMarket: { placeId: lieuDeTest('B'), label: 'Altdorf', market: profile(), offers: [] },
-    tradeRumours: [], journal: [], pendingCascade: null, possessions: [convoi],
+    rumeurs: [], journal: [], pendingCascade: null, possessions: [convoi],
   });
   set(persistCarriersCargo(get(), [{ carrierId: CARRIER_ID, cargo: [{ ...lot }] }]));
 }

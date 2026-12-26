@@ -49,6 +49,7 @@ import { refLabel } from '../data/schemas/catalogue/libelles';
 import { creditBourse, totalDesBourses } from './bourseFlow';
 import { fromBrass, toBrass } from '../engine/money';
 import { baseHoursPerDay, devisDeTrajet, refusDeDepart } from './travelFlow';
+import { profilNavalDe } from '../engine/coque';
 import { applyEffects } from './combatEffects';
 import { estLeNavireDeCampagne } from './monde/coqueDeCampagne';
 import { lotDeCargaison } from './carriers';
@@ -74,7 +75,7 @@ import { enJours } from '../engine/maladie.testkit';
 import { aucunDe, deFixe, deMin, desEnSuite } from '../engine/dice.testkit';
 import { garanti } from '../lib/garanti';
 import type { Possession } from '../engine/possession';
-import type { MapRoute, MapRouteTrace, WorldMap } from './worldMap';
+import { lieuDuGroupe, type MapRoute, type MapRouteTrace, type WorldMap } from './worldMap';
 import { critiquesDeNavireDe, jetDe } from '../engine/journal.testkit';
 import { texteRedige } from '../hote/journal.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
@@ -644,6 +645,25 @@ describe('cascade du JOUR fluvial — tous les jets sont influençables (purpose
     launch(true);
     get().partirEnVoyage('r-reik', 'barge-fluviale');
     expect(garanti(get().pendingCascade?.participants.find((s) => s.kind === 'fleuveNavigation'), 'r-reik', 'navigation').modsDR).toEqual([savoirFluvial(1)]);
+  });
+
+  it('le navire de campagne trop chargé perd 1 DR par tranche de 10 %, la barge louée non (MSRC 07 l.182)', () => {
+    const navigation = (enc?: number) => {
+      launch(false, 45);
+      if (enc !== undefined) {
+        applyEffects(get, set, [
+          { type: 'setVessel', navire: { id: 'barge-fluviale' }, hullMax: 60 },
+          { type: 'ops', on: 'navire', ops: [{ op: 'cargaison', enc }] },
+        ]);
+        draineCascade(get);
+      }
+      get().partirEnVoyage('r-reik', 'barge-fluviale');
+      return garanti(get().pendingCascade?.participants.find((s) => s.kind === 'fleuveNavigation'), 'r-reik', 'navigation').modsDR;
+    };
+    const contenance = garanti(profilNavalDe({ bodyShape: 'vehicule', creatureId: 'barge-fluviale' }, get().catalogue)?.capacity, 'barge-fluviale', 'contenance');
+    expect(navigation(contenance * 0.5)).toBeUndefined();
+    expect(navigation(contenance * 1.25)).toEqual([expect.objectContaining({ dr: -2, famille: 'circonstance', ref: { category: 'riverNavigation', id: 'riverNavigation' } })]);
+    expect(navigation()).toBeUndefined();
   });
 });
 
@@ -1822,7 +1842,10 @@ it.each(['arrivée', 'naufrage', 'halte'] as const)('un minuit fluvial en 5e sou
     gameTime: debut, lastUpkeepDay: 0,
     travelPlan: { ...plan, river: { ...plan.river!, pendingFinish: { etape: 'exposition', jour } } },
   });
-  if (issue === 'naufrage') poserSurLaCoqueDuTrajet(banc, 'naufrage');
+  if (issue === 'naufrage') {
+    poserSurLaCoqueDuTrajet(banc, 'naufrage');
+    set(avecLaPosition(get(), null));
+  }
   continueRiverDayAfterExposure(get, set);
   expect(get().gameTime).toBe(MINUTES_PER_DAY);
   expect(get().travelPlan?.river?.pendingFinish?.etape).toBe('contagion');
@@ -1841,6 +1864,7 @@ it.each(['arrivée', 'naufrage', 'halte'] as const)('un minuit fluvial en 5e sou
     naufrage: [entreeDeJalon({ flux: 'voyage', moment: 'naufrage' })],
     halte: [],
   }[issue]);
+  if (issue === 'naufrage') expect(lieuDuGroupe(get())?.id, 'le groupe gagne à pied le lieu le plus proche').toBe(lieuDeTest('A'));
 });
 
 // MSRC 07 l.38-41, l.72-105 ; #4574 L2

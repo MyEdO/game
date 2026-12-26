@@ -26,7 +26,9 @@ import {
 } from '../data/schemas/catalogue/catalogue';
 import { combatStakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { dureeDuCtx, resolveFormula, type Formula, type GameOp, type OpsCtx } from './ops';
-import { opDeContrecoupSchema } from '../data/schemas/grammaire/mecanique';
+import {
+  opDeContrecoupSchema,
+} from '../data/schemas/grammaire/mecanique';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import {
   CATEGORY_BY_SOURCE_KIND,
@@ -87,7 +89,7 @@ type Row = JsonRow & { min: number; max: number };
 type NestedTest = NonNullable<JsonRow['test']>;
 
 /** Une op de rangée telle que la donnée la porte, ses formules au dialecte du Péché (`opsAuPecheSchema`). */
-type OpAuPeche = NonNullable<JsonRow['ops']>[number];
+export type OpAuPeche = NonNullable<JsonRow['ops']>[number];
 
 /** `valeur` où chaque terme `{sinPoints:true}` est remplacé par `sin`, à toute profondeur. */
 function lierLePeche(valeur: unknown, sin: number): unknown {

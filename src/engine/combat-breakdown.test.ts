@@ -6,6 +6,7 @@ import {
   resolveRanged,
   rangeBandId,
   rangeBandName,
+  belowMinRangeBand,
   attackModifiers,
   psychDRAdjust,
   resolveStrayRangedHit,
@@ -99,7 +100,7 @@ it.each(['melee', 'distance'] as const)('localise un coup défendu (%s) sur la t
   });
   const jouer = (sous: typeof cat) => (genre === 'melee'
     ? resolveMelee(mk({ id: 'a' }), mk({ id: 'c' }), sword, desEnSuite([24, 96], { boucle: true }), { defense: 'parade' }, sous)
-    : resolveRanged(objetDuTest, mk({ id: 'a' }), mk({ id: 'c' }), bow, desEnSuite([24, 96], { boucle: true }), 2, undefined, undefined, { mode: 'esquive' }, 2, undefined, undefined, undefined, false, sous));
+    : resolveRanged(objetDuTest, mk({ id: 'a' }), mk({ id: 'c' }), bow, desEnSuite([24, 96], { boucle: true }), 2, undefined, undefined, { mode: 'esquive' }, 2, undefined, undefined, undefined, { deFace: false }, sous));
   const touche = jouer(toutALaTete);
   expect(touche.defenderDetail, 'le coup est défendu').toBeDefined();
   expect(touche.location).toBe('tete');
@@ -280,7 +281,7 @@ describe('AttackResult — détail des jets (breakdown) pour la modale', () => {
   });
 
   it('distance : détaille l’attaquant, pas de défenseur (non opposé)', () => {
-    const res = resolveRanged(objetDuTest, mk({ label: 'Tir' }), mk({ label: 'Cible' }), bow, makeRNG(3), undefined, undefined, undefined, undefined, 2, undefined, undefined, undefined, false, cat);
+    const res = resolveRanged(objetDuTest, mk({ label: 'Tir' }), mk({ label: 'Cible' }), bow, makeRNG(3), undefined, undefined, undefined, undefined, 2, undefined, undefined, undefined, { deFace: false }, cat);
     expect(res.attackerDetail!.label).toBe('Projectiles');
     expect(res.defenderDetail).toBeUndefined();
   });
@@ -368,16 +369,42 @@ describe('attackTestLabel — libellé du Test SUIT combatValue, ne ment jamais 
 
 describe('Bandes de portée (table des Difficultés, 14 - Critiques et Maladresses.md l.82-118)', () => {
   // Arc portée 60 m ; échelle 1 case = 2 m → distanceTiles × 2 = mètres.
-  it('Bout portant ≤ Portée÷10', () => expect(rangeBandId(2, 60, 2, cat)).toBe('bout-portant')); // 4 m ≤ 6
-  it('Courte ≤ Portée÷2', () => expect(rangeBandId(10, 60, 2, cat)).toBe('courte')); // 20 m ≤ 30
-  it('Moyenne ≤ Portée', () => expect(rangeBandId(28, 60, 2, cat)).toBe('moyenne')); // 56 m ≤ 60
-  it('Longue ≤ Portée×2', () => expect(rangeBandId(50, 60, 2, cat)).toBe('longue')); // 100 m ≤ 120
-  it('Extrême ≤ Portée×3', () => expect(rangeBandId(80, 60, 2, cat)).toBe('extreme')); // 160 m ≤ 180
-  it('hors de portée → null', () => expect(rangeBandId(100, 60, 2, cat)).toBeNull()); // 200 m > 180
+  it('Bout portant ≤ Portée÷10', () => expect(rangeBandId(2, 60, 2, {}, {}, cat)).toBe('bout-portant')); // 4 m ≤ 6
+  it('Courte ≤ Portée÷2', () => expect(rangeBandId(10, 60, 2, {}, {}, cat)).toBe('courte')); // 20 m ≤ 30
+  it('Moyenne ≤ Portée', () => expect(rangeBandId(28, 60, 2, {}, {}, cat)).toBe('moyenne')); // 56 m ≤ 60
+  it('Longue ≤ Portée×2', () => expect(rangeBandId(50, 60, 2, {}, {}, cat)).toBe('longue')); // 100 m ≤ 120
+  it('Extrême ≤ Portée×3', () => expect(rangeBandId(80, 60, 2, {}, {}, cat)).toBe('extreme')); // 160 m ≤ 180
+  it('hors de portée → null', () => expect(rangeBandId(100, 60, 2, {}, {}, cat)).toBeNull()); // 200 m > 180
   it('rangeBandName cohérent', () => {
-    expect(rangeBandName(2, 60, 2, cat)).toBe('Bout portant');
-    expect(rangeBandName(10, 60, 2, cat)).toBe('Courte portée');
-    expect(rangeBandName(50, 60, 2, cat)).toBe('Longue');
+    expect(rangeBandName(2, 60, 2, {}, {}, cat)).toBe('Bout portant');
+    expect(rangeBandName(10, 60, 2, {}, {}, cat)).toBe('Courte portée');
+    expect(rangeBandName(50, 60, 2, {}, {}, cat)).toBe('Longue');
+  });
+});
+
+describe('Bandes de portée : cible en vol, tireur au sol (LDB 85 l.437)', () => {
+  const [AU_SOL, EN_VOL] = [{}, { altitude: 90 }];
+  const bandes = (tireur: { altitude?: number }, cible: { altitude?: number }) => [2, 10, 28, 50, 80, 100].map((d) => rangeBandId(d, 60, 2, tireur, cible, cat));
+  const ORDINAIRES = ['bout-portant', 'courte', 'moyenne', 'longue', 'extreme', null];
+  it('chaque catégorie monte d’un cran, Extrême est hors de portée', () => {
+    expect(bandes(AU_SOL, EN_VOL)).toEqual(['courte', 'moyenne', 'longue', 'extreme', null, null]);
+    expect(rangeBandName(50, 60, 2, AU_SOL, EN_VOL, cat)).toBe('Extrême');
+  });
+  it('tireur en vol, cible au sol ou en vol : la portée ordinaire ; 0 pied vaut le sol', () => {
+    expect([bandes(EN_VOL, AU_SOL), bandes(EN_VOL, { altitude: 300 }), bandes(AU_SOL, { altitude: 0 })]).toEqual([ORDINAIRES, ORDINAIRES, ORDINAIRES]);
+  });
+  it('une arme à Portée unique n’a pas de cran suivant', () => {
+    const unique = new Set(['portee-d-une-arme']) as never;
+    expect([rangeBandId(10, 60, 2, AU_SOL, AU_SOL, cat, unique), rangeBandId(10, 60, 2, AU_SOL, EN_VOL, cat, unique)]).toEqual(['moyenne', null]);
+  });
+  it('la portée minimale se juge au cran monté', () => {
+    expect([belowMinRangeBand(2, 60, 'courte', 2, AU_SOL, AU_SOL, cat), belowMinRangeBand(2, 60, 'courte', 2, AU_SOL, EN_VOL, cat)]).toEqual([true, false]);
+  });
+  it('le modificateur du jet et le tir hors de portée suivent le cran', () => {
+    const lignes = (altitude?: number) => attackModifiers(mk(), mk({ altitude }), { ...bow, range: 60 }, { kind: 'distance', distanceTiles: 28, metresPerTile: 2, env: [], resolveTrapping: () => undefined }, cat).mods;
+    expect(lignes(90)).not.toEqual(lignes());
+    const tir = (altitude?: number) => resolveRanged(() => undefined, mk(), mk({ altitude }), { ...bow, range: 60 }, makeRNG(1), 80, undefined, undefined, undefined, 2, false, undefined, 1, { deFace: false }, cat).issue?.id;
+    expect([tir(90), tir() === 'horsDePortee']).toEqual(['horsDePortee', false]);
   });
 });
 
@@ -385,17 +412,17 @@ describe('Bandes de portée — échelle métrique de la Scène (#249, metresPer
   // Scène Mer (MDG 13, ~10 m/case) : les mêmes seuils EN MÈTRES tombent sur MOINS de cases —
   // Courte ≤ Portée÷2 = 30 m → 3 cases au lieu de 15 (mpt=2, cf. describe ci-dessus).
   it('mpt=10 : Courte portée ≤ 3 cases (au lieu de 15 à mpt=2)', () => {
-    expect(rangeBandId(3, 60, 10, cat)).toBe('courte'); // 30 m ≤ 30
-    expect(rangeBandId(4, 60, 10, cat)).toBe('moyenne'); // 40 m > 30 → Moyenne
-    expect(rangeBandId(15, 60, 2, cat)).toBe('courte'); // même arme, échelle person-scale : Courte à 15 cases
+    expect(rangeBandId(3, 60, 10, {}, {}, cat)).toBe('courte'); // 30 m ≤ 30
+    expect(rangeBandId(4, 60, 10, {}, {}, cat)).toBe('moyenne'); // 40 m > 30 → Moyenne
+    expect(rangeBandId(15, 60, 2, {}, {}, cat)).toBe('courte'); // même arme, échelle person-scale : Courte à 15 cases
   });
   it('mpt=10 : Bout portant/Moyenne/Longue/Extrême dérivent du MÊME seuil métrique', () => {
-    expect(rangeBandId(0, 60, 10, cat)).toBe('bout-portant'); // 0 m ≤ 6
-    expect(rangeBandId(1, 60, 10, cat)).toBe('courte'); // 10 m > 6 (Bout portant) mais ≤ 30 (Courte)
-    expect(rangeBandId(6, 60, 10, cat)).toBe('moyenne'); // 60 m ≤ 60
-    expect(rangeBandId(12, 60, 10, cat)).toBe('longue'); // 120 m ≤ 120
-    expect(rangeBandId(18, 60, 10, cat)).toBe('extreme'); // 180 m ≤ 180
-    expect(rangeBandId(19, 60, 10, cat)).toBeNull(); // 190 m > 180
+    expect(rangeBandId(0, 60, 10, {}, {}, cat)).toBe('bout-portant'); // 0 m ≤ 6
+    expect(rangeBandId(1, 60, 10, {}, {}, cat)).toBe('courte'); // 10 m > 6 (Bout portant) mais ≤ 30 (Courte)
+    expect(rangeBandId(6, 60, 10, {}, {}, cat)).toBe('moyenne'); // 60 m ≤ 60
+    expect(rangeBandId(12, 60, 10, {}, {}, cat)).toBe('longue'); // 120 m ≤ 120
+    expect(rangeBandId(18, 60, 10, {}, {}, cat)).toBe('extreme'); // 180 m ≤ 180
+    expect(rangeBandId(19, 60, 10, {}, {}, cat)).toBeNull(); // 190 m > 180
   });
   it('attackModifiers propage metresPerTile jusqu’au mod de portée affiché', () => {
     const mods = attackModifiers(mk({ label: 'A' }), mk({ label: 'B' }), bow, { kind: 'distance', distanceTiles: 3, metresPerTile: 10, resolveTrapping: objetDuTest }, cat).mods;
@@ -487,7 +514,7 @@ describe('TIR + Chance : la re-dérivation dit la MÊME Difficulté que la réso
       const a = mk({ id: 'a', weapons: [bow] });
       const repli = REDERIVATIONS.recomposees; // aucune re-composition ne doit s'ajouter (#1153 L4, R5)
       const c = mk({ id: 'c' });
-      const origine = resolveRanged(objetDuTest, a, c, bow, makeRNG(9), dist, undefined, undefined, undefined, 2, undefined, undefined, undefined, false, cat).attackerDetail!;
+      const origine = resolveRanged(objetDuTest, a, c, bow, makeRNG(9), dist, undefined, undefined, undefined, 2, undefined, undefined, undefined, { deFace: false }, cat).attackerDetail!;
       expect(origine.difficulty, 'la fixture doit VRAIMENT composer un palier').toBe(palier);
       expect(inexplique(origine)).toBe(0);
       const re = rederivePassiveAttack(a, c, bow, bumpSL(hydrateTR(origine)), 'distance', { catalogue: cat, deFace: false }, undefined, false, frozenDifficulty(origine));
@@ -543,7 +570,7 @@ describe('PIÉTINEMENT et TIR DÉVIÉ : la ligne s’explique aussi (#1153 L4)',
 
   it('tir DÉVIÉ : la cible chargée porte sa ligne nommée, jamais un `mods: []` muet', () => {
     const a = mk({ id: 'a', weapons: [bow] });
-    const origine = resolveRanged(objetDuTest, a, mk({ id: 'c' }), bow, makeRNG(9), 80, undefined, undefined, undefined, 2, undefined, undefined, undefined, false, cat).attackerDetail!; // bande Extrême (−30)
+    const origine = resolveRanged(objetDuTest, a, mk({ id: 'c' }), bow, makeRNG(9), 80, undefined, undefined, undefined, 2, undefined, undefined, undefined, { deFace: false }, cat).attackerDetail!; // bande Extrême (−30)
     // Le tir dévie vers l'allié intercalé : cible SANS le −20 du tir dans la mêlée (LDB 14 l.116).
     const d = resolveStrayRangedHit(a, mk({ id: 'x2' }), bow, evaluateTest(origine.roll, cibleDuJetDeCombat(origine.target + 20)), { catalogue: cat, deFace: false }, origine).attackerDetail!;
     expect(d.difficulty, 'même jet, même Difficulté').toBe(origine.difficulty);
@@ -579,8 +606,8 @@ describe('Re-dérivation passive = résolution passive au même dé (LDB 85 l.36
     const a = mk({ id: 'a', weapons: [w] });
     const c = cible();
     const rng = makeRNG(5);
-    let origine = resolveRanged(objetDuTest, a, c, w, rng, 10, undefined, undefined, undefined, 2, undefined, undefined, undefined, false, cat);
-    while (!origine.hit) origine = resolveRanged(objetDuTest, a, c, w, rng, 10, undefined, undefined, undefined, 2, undefined, undefined, undefined, false, cat);
+    let origine = resolveRanged(objetDuTest, a, c, w, rng, 10, undefined, undefined, undefined, 2, undefined, undefined, undefined, { deFace: false }, cat);
+    while (!origine.hit) origine = resolveRanged(objetDuTest, a, c, w, rng, 10, undefined, undefined, undefined, 2, undefined, undefined, undefined, { deFace: false }, cat);
     const re = rederivePassiveAttack(a, c, w, hydrateTR(origine.attackerDetail!), 'distance', { catalogue: cat, deFace: false }, undefined, false, frozenDifficulty(origine.attackerDetail));
     expect(re).toEqual(origine);
   });
@@ -602,8 +629,8 @@ describe('Re-dérivation passive au même dé : Charge montée, Pratique/Peu fia
       const arc: Weapon = { label: 'Arc', type: 'distance', damage: { plusBF: false, flat: 8 }, range: 60, qualities: [{ id: q }] };
       const a = mk({ id: 'a', weapons: [arc] });
       const rng = makeRNG(5);
-      let o = resolveRanged(objetDuTest, a, cible(), arc, rng, 10, undefined, undefined, undefined, 2, undefined, undefined, undefined, false, cat);
-      while (o.hit) o = resolveRanged(objetDuTest, a, cible(), arc, rng, 10, undefined, undefined, undefined, 2, undefined, undefined, undefined, false, cat);
+      let o = resolveRanged(objetDuTest, a, cible(), arc, rng, 10, undefined, undefined, undefined, 2, undefined, undefined, undefined, { deFace: false }, cat);
+      while (o.hit) o = resolveRanged(objetDuTest, a, cible(), arc, rng, 10, undefined, undefined, undefined, 2, undefined, undefined, undefined, { deFace: false }, cat);
       expect(o.netSL).toBe(o.attackerDetail!.sl + delta);
       const re = rederivePassiveAttack(a, cible(), arc, hydrateTR(o.attackerDetail!), 'distance', { catalogue: cat, deFace: false }, undefined, false, frozenDifficulty(o.attackerDetail));
       expect(re).toEqual(o);

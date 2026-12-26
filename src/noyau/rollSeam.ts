@@ -33,6 +33,7 @@
  *     `aggregateOpposeSl`, `CascadeStepMeta`) ; par défaut 0/absent.
  */
 import type { Weather } from '../engine/travelStages';
+import { difficulteEnversLesFideles } from '../engine/magic';
 import { nomDe, nomOuAbsence } from '../engine/nom';
 import type { IconId } from '../data/schemas/icons';
 import type { Get, Set } from './flowTypes';
@@ -167,7 +168,7 @@ export interface RollRequest {
    *  `testValue`). AUCUN champ de texte ici : le libellé de compétence affiché est TOUJOURS DÉRIVÉ de
    *  `skill`/`spec`/`characteristic` par `testSkillLabel` (`data`) — insurchargeable,
    *  un call-site n'injecte aucun texte en position de compétence. */
-  test: SujetDuJet & { sense?: PairedSense; menace?: MenaceId };
+  test: SujetDuJet & { sense?: PairedSense; menace?: MenaceId; contexte?: ContexteDeTest };
   difficulty: Difficulty;
   /** Requis pour un côté `participants` ; défaut `summed-dr` (Test d'équipage, MDG 14). */
   aggregate?: RollAggregate;
@@ -676,6 +677,7 @@ export interface LigneDuGroupe {
   menace?: MenaceId;
   monde?: SujetContextualise['monde'];
   vsGroups?: SujetContextualise['vsGroups'];
+  vsCulte?: SujetContextualise['vsCulte'];
   vsStatus?: SujetContextualise['vsStatus'];
   adversaire?: Combatant;
   surLaCible?: ModLine[];
@@ -731,13 +733,14 @@ export function candidatsDuTest(
   if (!resultat) return null;
   const monter = ({ actor, voie, valeur, chance, eligibles, support }: (typeof resultat.candidats)[number]): CandidatDuTest => {
     const declaree = voie.difficulty ?? ligne.difficulty;
-    const difficulty = typeof declaree === 'function' ? declaree(actor) : declaree;
+    // LDB 40 l.86, l.88
+    const difficulty = difficulteEnversLesFideles(actor, ligne, cat)?.difficulty ?? (typeof declaree === 'function' ? declaree(actor) : declaree);
     const sources = [...(ligne.sources?.(actor) ?? []), ...(voie.sources ?? [])];
     const surLeDRDe = (c: Combatant) => [...(ligne.surLeDR?.(c) ?? []), ...(voie.surLeDR?.(c) ?? [])];
     const surLeDR = surLeDRDe(actor);
     const fondues = lignes(actor);
     const { test } = voie;
-    const sujet = { skill: test.skill, characteristic: test.characteristic, sense: ligne.sense, modificateurs: ligne.modificateurs, contexte: ligne.contexte, menace: ligne.menace, vsGroups: ligne.vsGroups, vsStatus: ligne.vsStatus, adversaire: ligne.adversaire, monde: ligne.monde };
+    const sujet = { skill: test.skill, characteristic: test.characteristic, sense: ligne.sense, modificateurs: ligne.modificateurs, contexte: ligne.contexte, menace: ligne.menace, vsGroups: ligne.vsGroups, vsCulte: ligne.vsCulte, vsStatus: ligne.vsStatus, adversaire: ligne.adversaire, monde: ligne.monde };
     const surLaCible = [...(ligne.surLaCible ?? []), ...(voie.surLaCible ?? [])];
     const teste = designeDuSujet(test);
     const auCran = (s: SupportDetail | undefined): LigneDuCran => {
@@ -927,6 +930,7 @@ function buildMonoStep(get: Get, req: RollRequest, kind: GenreDEtape, meta?: Cas
     ...cibleMesuree(line),
     result: null,
     menace: req.test.menace,
+    ...(req.test.contexte ? { contexte: req.test.contexte } : {}),
     ...(req.stake ? { stake: req.stake } : {}),
     meta,
   };

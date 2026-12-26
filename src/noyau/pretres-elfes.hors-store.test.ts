@@ -227,7 +227,7 @@ describe('Offres d’un héros (HEPG 44 l.195 ; HEPG 45 l.55, l.69)', () => {
   const talent = { id: TALENT, type: 'talents', label: 'Méditant', max: 3, specs: [], source, offres: [
     offre('mediter', priere(surSoi({ op: 'effetDurable', effet: 'esprit-domine-le-corps', durationHours: DUREE })), { temps: { minutes: 20 } }),
     offre('sacrifier', surSoi({ op: 'objetPerdu', tirage: 'moinsPrecieux', valeurMin: 240 }, { op: 'effetDurable', effet: OFFRANDE, durationHours: 3 })),
-    offre('rang-deux', surSoi(etat('sonne')), { when: { kind: 'talent', id: TALENT, niveau: 2 }, refus: { texte: 'Niveau 2.', adapteDe: source } }),
+    offre('rang-deux', surSoi(etat('sonne')), { when: { kind: 'talent', id: TALENT, rang: 2 }, refus: { texte: 'Niveau 2.', adapteDe: source } }),
   ] };
   const PHENOMENES = BIBLIOTHEQUE['arcane-phenomena.json'] as { phenomena: readonly object[] };
   const catalogue = () => composer({ ...BIBLIOTHEQUE, 'talents.json': [...BIBLIOTHEQUE['talents.json'] as object[], talent], 'arcane-phenomena.json': { ...PHENOMENES, phenomena: [
@@ -291,7 +291,7 @@ describe('Offres d’un héros (HEPG 44 l.195 ; HEPG 45 l.55, l.69)', () => {
     const dr = (banc: Banc) => { banc.getState().incanterLeSort('lanceur', RESERVE.id, 'lanceur'); banc.getState().jetLancer('incantation'); banc.getState().jetImposerLeResultat('incantation', 13); const sl = banc.getState().pendingCast!.result!.sl; banc.setState({ pendingCast: null, pendingCascade: null }); return sl; };
     const banc = entrer();
     const nu = dr(banc);
-    prendre(banc, `phenomena:${LIEU}:ouvrir`, 99);
+    prendre(banc, `phenomena:${LIEU}:ouvrir`, 98);
     expect(dr(banc)).toBe(nu);
     prendre(banc, `phenomena:${LIEU}:ouvrir`, 41);
     expect(dr(banc)).toBe(nu! + 2);

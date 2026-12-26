@@ -91,6 +91,17 @@ export function suspendSource(c: Combatant, src: CodexTarget, duration: Duration
   c.activeEffects = [...garde, effet];
 }
 
+/** `c` est-il privé de ses Talents et de ses Augmentations de Compétence ? AA 12 l.30 */
+export const acquisSuspendus = (c: { readonly activeEffects?: readonly Partial<Pick<ActiveEffect, 'acquisSuspendus'>>[] }): boolean => !!c.activeEffects?.some((e) => e.acquisSuspendus);
+
+/** `c` privé de ses acquis par la manœuvre `manoeuvre`, jusqu'à `avecSesAcquis`, au plus tard à la fin du Round. AA 12 l.30 */
+export function sansSesAcquis<C extends Pick<Combatant, 'activeEffects'>>(c: C, manoeuvre: { id: string; label: string }): C {
+  return { ...c, activeEffects: [...avecSesAcquis(c).activeEffects ?? [], { label: manoeuvre.label, bonus: 0, duration: { scale: 'rounds', left: 1 }, acquisSuspendus: true, source: { kind: 'manoeuvre', id: manoeuvre.id } }] };
+}
+
+/** `c` rendu à ses acquis. AA 12 l.30 */
+export const avecSesAcquis = <C extends Pick<Combatant, 'activeEffects'>>(c: C): C => (acquisSuspendus(c) ? { ...c, activeEffects: c.activeEffects?.filter((e) => !e.acquisSuspendus) } : c);
+
 /** Lève la suspension que `suspendSource` a posée sous l'identité `effectId`. */
 export function leverLaSuspension(c: Combatant, effectId: string): void {
   c.activeEffects = c.activeEffects?.filter((e) => e.effectId !== effectId);

@@ -1,14 +1,12 @@
 /**
- * Grimoire — apprentissage et mémorisation des sorts (LDB 46 « Mémoriser des
- * Sorts » l.16-20, 47 « Grimoires » l.19-21, et Talents de lanceur, LDB 10) :
- *
- * Le prix de chaque Sort est la donnée du Talent qui l'ouvre (`combat.apprentissage`).
+ * Grimoire : apprentissage et mémorisation des sorts. Le prix de chaque Sort est la donnée du Talent qui l'ouvre
+ * (`combat.apprentissage`). LDB 10 l.105-109, l.625, l.681-723 ; LDB 46 l.16-20 ; LDB 47 l.19-21 ; CRB 021 ; ADE3 53 l.13-15
  *
  * Objet grimoire (LDB 46 l.95-97, 47 l.19-21) : ÉLIGIBILITÉ (`canCastFromGrimoire`) et mains qu'elle prend
  * (`refusDeLireAuGrimoire`) ; son NI de lecture est le champ `niDuGrimoire` de la règle « Test d'Incantation ».
  */
 import { Combatant, type ItemInstance } from './types';
-import { bonus, effectiveChar } from './characteristics';
+import { bonus, caracDeProfil } from './characteristics';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import {
   coeurDeLaPartie,
@@ -207,7 +205,13 @@ function estArcaneDuChaos(spell: SpellData, cat: Catalogue): boolean {
   return spell.family === 'chaos' && !collectionDuCatalogue('gods', cat).some((g) => g.chaosSpells?.includes(spell.id));
 }
 
-/** LDB 10 ; LDB 46 l.12-14 ; EDOC 13 l.262 ; VDM 02 l.381, l.499 ; CRB 021 l.744 ; CRB 070 l.397 ; CRB 071 l.289 */
+/** Le nombre de Bénédictions au choix que donne chaque Talent de Prière du culte de `t` (`gods.json › prieresAuChoix`),
+ *  `undefined` si son culte n'en donne pas au choix. ADE3 53 l.13-15 */
+function prieresAuChoixDe(t: Pick<CasterTalent, 'kind' | 'spec'>, cat: Catalogue): { beni: number; invocation: number } | undefined {
+  return (t.kind === 'beni' || t.kind === 'invocation') && t.spec ? entreeDe('gods', t.spec, cat)?.prieresAuChoix : undefined;
+}
+
+/** LDB 10 ; LDB 46 l.12-14 ; EDOC 13 l.262 ; VDM 02 l.381, l.499 ; CRB 021 l.744 ; CRB 070 l.397 ; CRB 071 l.289 ; ADE3 53 l.13-15 */
 export function talentOuvre(t: Pick<CasterTalent, 'kind' | 'spec' | 'seulDomaine' | 'apprentissage' | 'sortsAdmis'>, spell: SpellData, cat: Catalogue = catalogueDuProcessus()): boolean {
   if (t.sortsAdmis && !t.sortsAdmis.includes(spell.id)) return false;
   const fam = familyOf(spell);
@@ -215,7 +219,8 @@ export function talentOuvre(t: Pick<CasterTalent, 'kind' | 'spec' | 'seulDomaine
     if (fam === 'arcane') return arcaneDomainsOf(spell, cat) === null;
     return fam === 'chaos' && (t.spec == null || estArcaneDuChaos(spell, cat) || entreeDe('gods', t.spec, cat)?.chaosSpells?.includes(spell.id) === true);
   }
-  if (fam !== t.kind) return false;
+  const benitAuChoix = t.kind === 'invocation' && prieresAuChoixDe(t, cat) !== undefined;
+  if (fam !== (benitAuChoix ? 'beni' : t.kind)) return false;
   if (fam === 'arcane') {
     const allowed = arcaneDomainsOf(spell, cat);
     const libres = t.apprentissage?.domaines;
@@ -279,12 +284,6 @@ export function canaliseSesVents(c: Combatant, spell: SpellData, cat: Catalogue 
   if (!spell.vents) return true;
   const pratiques = domainesPratiques(c, cat);
   return spell.vents.every((v) => pratiques.includes(v) && focalisationDuDomaine(c, v, cat) !== undefined);
-}
-
-/** Ids des sorts de Magie mineure que `c` peut apprendre (`sortAccessible`). LDB 10 l.715 ; LRCC 23 l.37 */
-export function magieMineureOuverte(c: Combatant, cat: Catalogue = catalogueDuProcessus()): string[] {
-  const groupes = groupesDe(c, cat);
-  return collectionDuCatalogue('spells', cat).filter((sp) => sp.family === 'mineure' && sortAccessible(groupes, sp, cat)).map((sp) => sp.id);
 }
 
 /**
@@ -351,10 +350,21 @@ export const domaineDeLaFamille = (famille: string | undefined, cat: Catalogue):
 export const domaineAssocie = (spell: SortAuDomaine & { family?: string }, cat: Catalogue): string | undefined =>
   spell.domainId?.id ?? domaineDeLaFamille(spell.family, cat);
 
-/** Le Talent de `talents` qui ouvre `spell` : le premier, ou, d'Arcane, celui de `domaine`, à défaut du Domaine où `c` le
+/** Le Talent `t`, de `talents`, prend-il `spell` parmi les Prières au choix de son culte (`prieresAuChoixDe`) : Béni les
+ *  premières que `c` connaît, à son nombre, Invocation celles qui les suivent ; vrai de tout autre culte. ADE3 53 l.13-15 */
+function prendLaPriere(c: Combatant, talents: readonly CasterTalent[], t: CasterTalent, spell: SpellData, cat: Catalogue): boolean {
+  const auChoix = prieresAuChoixDe(t, cat);
+  if (!auChoix) return true;
+  const connues = (c.spells ?? []).filter((id) => entreeDe('gods', t.spec, cat)?.blessings.some((b) => b === id));
+  const rang = connues.includes(spell.id) ? connues.indexOf(spell.id) : connues.length;
+  const deBeni = talents.some((x) => x.kind === 'beni' && x.spec === t.spec) ? auChoix.beni : 0;
+  return t.kind === 'beni' ? rang < deBeni : rang >= deBeni;
+}
+
+/** Le Talent de `talents` qui ouvre `spell` : le premier qui le prend (`prendLaPriere`), ou, d'Arcane, celui de `domaine`, à défaut du Domaine où `c` le
  *  lance (`domaineDuLancement`). */
 function talentDuSort(c: Combatant, talents: readonly CasterTalent[], spell: SpellData, cat: Catalogue, domaine = domaineDuLancement(c, spell, cat)): CasterTalent | undefined {
-  const premier = talents.find((t) => talentOuvre(t, spell, cat));
+  const premier = talents.find((t) => talentOuvre(t, spell, cat) && prendLaPriere(c, talents, t, spell, cat));
   if (premier?.kind !== 'arcane') return premier;
   return talents.find((t) => t.kind === 'arcane' && t.spec !== undefined && t.spec === domaine && talentOuvre(t, spell, cat)) ?? premier;
 }
@@ -432,6 +442,20 @@ export function verdictApprentissage(c: Combatant, spell: SpellData, cat: Catalo
   return 'eligible';
 }
 
+/** Un nombre du barème d'un Talent pour `c` : le sien, ou le Bonus de la Caractéristique de son profil. LDB 10 l.681-687, l.715 */
+const nombreDuBareme = (c: Combatant, n: NombreOuBonus, cat: Catalogue): number =>
+  (typeof n === 'number' ? n : bonus(caracDeProfil(c, n.bonusOf, cat)));
+
+/** Le nombre de sorts que le Talent `t` donne à `c` au choix : celui de son culte (`prieresAuChoixDe`), sinon celui de son
+ *  barème (`apprentissage.offerts`), à chaque prise s'ils en valent une ; `undefined` s'il n'en offre aucun. ADE3 53 l.13-15 ;
+ *  LDB 10 l.625, l.705-709, l.715 ; CRB 021 l.31, l.117, l.348, l.466-468, l.744 */
+export function offertsDuTalent(c: Combatant, t: CasterTalent, cat: Catalogue = catalogueDuProcessus()): number | undefined {
+  const auChoix = prieresAuChoixDe(t, cat);
+  if (auChoix) return t.kind === 'beni' ? auChoix.beni : auChoix.invocation;
+  const bareme = t.apprentissage;
+  return bareme?.offerts ? nombreDuBareme(c, bareme.offerts, cat) * (bareme.unePrise ? t.niveau : 1) : undefined;
+}
+
 /** Le nombre de sorts, Rituels compris, que `c` tient de son `maitre` : un par Niveau de Carrière de celui-ci, au plus
  *  `SpeciesData.sortsDuMaitre` ; `null` pour une espèce sans cette borne. VDM 13 l.284 */
 export function plafondDesSorts(c: Pick<Combatant, 'species'>, maitre: MaitreDesSorts | undefined, cat: Catalogue = catalogueDuProcessus()): number | null {
@@ -447,21 +471,20 @@ export function spellCost(c: Combatant, spell: SpellData, cat: Catalogue = catal
 }
 
 /** Le prix en PX de `spell` pour `c`, sous `domaine` s'il s'y retient, quand il connaît déjà les sorts `connus` (`sortsRetenus`),
- *  dans l'ordre d'achat : celui qu'un Rituel imprime, sinon le barème du Talent qui l'ouvre (`combat.apprentissage`) ; rien
- *  sans barème ; `null` sans Talent (`eligibleTalent`). VDM 02 l.383 ; LDB 10 l.625, l.681-687, l.705-709, l.715 ;
- *  CRB 021 l.31-35, l.115-121, l.346, l.466, l.744 ; HEPG 35 l.27 */
+ *  dans l'ordre d'achat : celui qu'un Rituel imprime, rien sous ce que le Talent offre (`offertsDuTalent`), sinon le
+ *  barème du Talent (`combat.apprentissage`) ; rien sans barème ; `null` sans Talent (`eligibleTalent`). VDM 02 l.383 ;
+ *  LDB 10 l.625, l.681-687, l.705-709, l.715 ; CRB 021 l.31-35, l.115-121, l.346, l.466, l.744 ; HEPG 35 l.27 ; ADE3 53 l.13-15 */
 export function prixDuSort(c: Combatant, spell: SpellData, connus: readonly string[], cat: Catalogue = catalogueDuProcessus(), domaine?: string): number | null {
-  const talent = eligibleTalent(c, spell, cat, domaine);
+  const avecLesConnus: Combatant = { ...c, spells: [...new Set(connus)] };
+  const talent = eligibleTalent(avecLesConnus, spell, cat, domaine);
   if (!talent) return null;
   if (spell.ritual) return ritualReduction(c, spell, cat)?.xp ?? spell.ritual.xp;
   const bareme = talent.apprentissage;
   if (!bareme) return 0;
-  const avecLesConnus: Combatant = { ...c, spells: [...new Set(connus)] };
-  const nombre = (v: NombreOuBonus) => typeof v === 'number' ? v : Math.max(1, bonus(effectiveChar(c, v.bonusOf, cat)));
   const tenus = sortsDuTalent(avecLesConnus, talent, cat).length;
-  if (tenus < nombre(bareme.offerts) * (bareme.unePrise ? talent.niveau : 1)) return 0;
-  const comptes = bareme.domaines || talent.seulDomaine || talent.kind === 'chaos' ? tenus : knownCount(connus, talent.kind, cat);
-  const tranche = Math.min(bareme.plafond ?? Infinity, Math.ceil(comptes / nombre(bareme.tranche)));
+  if (tenus < (offertsDuTalent(c, talent, cat) ?? 0)) return 0;
+  const comptes = bareme.domaines || talent.seulDomaine || talent.kind === 'chaos' || prieresAuChoixDe(talent, cat) ? tenus : knownCount(connus, talent.kind, cat);
+  const tranche = Math.min(bareme.plafond ?? Infinity, Math.ceil(comptes / Math.max(1, nombreDuBareme(c, bareme.tranche, cat))));
   return bareme.cout + bareme.pas * (Math.max(1, tranche) - 1);
 }
 

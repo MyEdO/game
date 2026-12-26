@@ -29,6 +29,7 @@ import { applyAttackResult } from './combatFlow';
 import type { BattleState } from './etat';
 import { emptyScene } from './monde/scene';
 import { effectSourcesOf } from './triggeredEffects';
+import { PASSE } from './laissezPasser.testkit';
 
 const cat = catalogueDuProcessus();
 /** L'objet `id` du catalogue, gravé de `n` exemplaires de `rune`, l'argument `arg` à chacun. */
@@ -65,7 +66,7 @@ function frapper(a: Combatant, c: Combatant, res: AttackResult, de: number) {
     battle: { combatants: [a, c], order, baseOrder: order, turn: 0, round: 1, action: null, selectedSpellId: null, reachable: new Map(), movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null } as unknown as BattleState,
   });
   poserBattleRng(deDeLaPartie(deFixe(de)));
-  applyAttackResult(banc.getState, banc.setState, a, c, a.weapons[0], res);
+  applyAttackResult(banc.getState, banc.setState, a, c, a.weapons[0], res, { suite: { passe: PASSE } });
   const etapes = draineEtapes(banc.getState, 50, () => de);
   return { etapes, cible: banc.getState().battle!.combatants.find((x) => x.id === c.id)! };
 }
@@ -268,7 +269,7 @@ describe.each(['4e', '5e'] as const)('le geste de mêlée sous une rune, cœur %
     const parTir = (n: number, force = 60) => {
       const a = porteur(grave('epee'), { characteristics: { 'capacite-de-tir': 60, force } as Combatant['characteristics'] });
       const arc = { label: 'Arc', type: 'distance', range: 50, damage: { plusBF: true, flat: 0 }, qualities: [] } as never;
-      return resolveRanged(() => undefined, a, enArmure(n ? 'rune-de-rempart' : undefined, n, nu), arc, desEnSuite([9], { ensuite: 50 }), 4, 'jambeG', undefined, undefined, 2, false, undefined, undefined, false, sous).woundsLost!;
+      return resolveRanged(() => undefined, a, enArmure(n ? 'rune-de-rempart' : undefined, n, nu), arc, desEnSuite([9], { ensuite: 50 }), 4, 'jambeG', undefined, undefined, 2, false, undefined, undefined, { deFace: false }, sous).woundsLost!;
     };
     const parSort = (id: string, n: number) => evaluateMissile(cible(), enArmure(n ? 'rune-de-rempart' : undefined, n, nu), { ...entreeDe('spells', id, sous)!, damage: 10 } as never, { cast: true, roll: 44, target: 60, sl: drFixe(4), isCritical: false, isFumble: false }, 'jambeG', 0, sous).woundsLost!;
     const enMelee = (n: number) => coup(arme('epee'), enArmure(n ? 'rune-de-rempart' : undefined, n, nu), [12]).woundsLost!;

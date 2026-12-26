@@ -35,6 +35,7 @@
 - [Utiliser des grimoires — VDM 12](#utiliser-des-grimoires--vdm-12)
 - [Exemples de grimoires — VDM 12](#exemples-de-grimoires--vdm-12)
 - [Objets maudits — VDM 12](#objets-maudits--vdm-12)
+- [Le Bouton Brûlant — ACE 11](#le-bouton-brûlant--ace-11)
 - [Objets magiques tirés d'un monstre — ZI 13](#objets-magiques-tirés-dun-monstre--zi-13)
 - [Armes et munitions tirées d'un monstre — ZI 13](#armes-et-munitions-tirées-dun-monstre--zi-13)
 
@@ -289,7 +290,7 @@ Table : effectTables/histoires-d-arme-magique
 
 > « Si vous avez besoin de générer une arme magique aléatoirement, effectuez un lancer sur le tableau ci-contre pour déterminer le type d'arme. » — `ADE II 04 l.191`
 
-Tableau des armes magiques (`ADE II 04 l.193-203`). La page source a perdu ses plages au découpage : elles se lisent au tableau de la VO (`Archives of the Empire - Vol II/06 - A Touch of Magic- Magical Items and Artifice.md` l.204-212).
+Tableau des armes magiques (`ADE II 04 l.193-202`).
 
 | d100 | Résultat |
 |---|---|
@@ -330,9 +331,7 @@ Tableau de l'histoire des armes magiques (`ADE II 04 l.260-273`) :
 
 > « Certaines capacités magiques accordent des Atouts supplémentaires à l'arme. Ces Atouts ne sont pas cumulables. Par exemple, si une arme avec l'Atout Rapide obtient à nouveau cet Atout de manière différente, elle n'inflige pas de pénalité de –20 pour se défendre contre l'attaque. » — `ADE II 04 l.216`
 
-Tables et profils : `ADE II 04 l.193-203`, `ADE II 04 l.218-251`, `ADE II 04 l.260-273`.
-
-Le tableau des armes a perdu ses bandes 01–75 à la conversion de la VF (`ADE II 04 l.197-203`) ; elles viennent de la VO, `Source/Archives of the Empire - Vol II/06 - A Touch of Magic- Magical Items and Artifice.md`, lignes 207 à 212.
+Tables et profils : `ADE II 04 l.193-202`, `ADE II 04 l.218-251`, `ADE II 04 l.260-273`.
 
 **Implémente :** [État calculé](../implemente.generated.md#4eobjets-magiquesarmes-magiques-ade-ii-04)
 
@@ -1176,7 +1175,7 @@ Tables et profils : `VDM 12 l.170-181`.
 | 97–98 | Lance sur l'Instabilité Modérée |
 | 99–00 | Lance deux fois |
 
-(VDM 12 l.220-272)
+(VDM 12 l.220-273)
 
 #### Boire une potion avariée › Instabilité Modérée
 
@@ -1228,7 +1227,7 @@ Tables et profils : `VDM 12 l.170-181`.
 | 95–98 | Lance deux fois |
 | 99–00 | Lance trois fois |
 
-(VDM 12 l.220-272)
+(VDM 12 l.220-273)
 
 #### Boire une potion avariée › Instabilité Majeure
 
@@ -1265,7 +1264,7 @@ Tables et profils : `VDM 12 l.170-181`.
 | 97–98 | Lance trois fois |
 | 99–00 | Mortel ! |
 
-(VDM 12 l.220-272)
+(VDM 12 l.220-273)
 
 #### Boire une potion avariée › Instabilité Extrême
 
@@ -1309,7 +1308,7 @@ Tables et profils : `VDM 12 l.170-181`.
 | 95–96 | Lance trois fois |
 | 97–00 | Mortel ! |
 
-(VDM 12 l.220-272)
+(VDM 12 l.220-273)
 
 #### Boire une potion avariée › Les effets, de A à E
 
@@ -1450,7 +1449,7 @@ Tables et profils : `VDM 12 l.170-181`.
 
 > « **Voracité :** La potion submerge le buveur d'un besoin irrésistible de manger. Avec un effet Mineur, il doit réussir un Test de **Calme Accessible (+20)** à chaque Round durant les prochains 1d10 Rounds. S'il échoue, il doit essayer de manger la matière organique la plus proche, qu'il s'agisse d'une assiette de nourriture, d'un ami, d'un ennemi ou de fumier. Avec un effet Modéré, le buveur doit réussir un Test de **Calme Intermédiaire (+0)**. » — `VDM 12 l.336`
 
-Tables et profils : `VDM 12 l.220-272`, `VDM 12 l.322-330`.
+Tables et profils : `VDM 12 l.220-273`, `VDM 12 l.322-330`.
 
 ---
 
@@ -1681,6 +1680,24 @@ Tables et profils : `VDM 12 l.798`, `VDM 12 l.829`, `VDM 12 l.837`, `VDM 12 l.92
 
 ---
 
+## Le Bouton Brûlant — ACE 11
+
+### Règle
+
+#### Les objets maudits › Le Bouton Brûlant
+
+**Un bouton d'argent, aux mains d'une guerrière de Slaanesh.** (ACE 11 l.82, ACE 11 l.96)
+
+- **Toucher sa cible** lui donne 1 État *En flammes*. (ACE 11 l.100)
+- **En combat, ou si elle résiste** : Test opposé de Corps à corps (Bagarre), en général contre Corps à corps ou Esquive. (ACE 11 l.100)
+- **Le porter** t'expose à une Corruption Mineure. (ACE 11 l.100)
+
+### Preuves
+
+> « Le porteur de ce bouton argenté peut infliger +1 État *En flammes* à sa cible rien qu'en la touchant. Si le porteur est en combat, ou si la cible résiste, il doit faire un Test opposé de **Corps à corps (Bagarre)** (généralement opposé à la Compétence Corps à corps ou Esquive de la cible). Le bouton est une source de Corruption Mineure. » — `ACE 11 l.100`
+
+---
+
 ## Objets magiques tirés d'un monstre — ZI 13
 
 ### Règle
@@ -1709,23 +1726,23 @@ Les DR de la table remplacent les 20 DR d'un objet magique ordinaire. (ZI 13 l.8
 
 ### Preuves
 
-> « Quand le Personnage a effectué les deux Tests, ajoutez le plus faible DR obtenu sur les deux Tests pour le cumul du Test étendu. Quand vous avez atteint le nombre de DR requis, l'objet est terminé. Le DR requis pour créer un objet magique est généralement de 20, mais vous pouvez vous faciliter la tâche en rassemblant les bons composants. C'est ce que reflète le DR indiqué pour chaque objet. » — `ZI 13 l.884`
+> « Quand le Personnage a effectué les deux Tests, ajoutez le plus faible DR obtenu sur les deux Tests pour le cumul du Test étendu. Quand vous avez atteint le nombre de DR requis, l'objet est terminé. Le DR requis pour créer un objet magique est généralement de 20, mais vous pouvez vous faciliter la tâche en rassemblant les bons composants. C'est ce que reflète le DR indiqué pour chaque objet. » — `ZI 13 l.885`
 
-> « La tête de ce marteau a été forgée avec les os réduits en poudre d'une grande créature, dont le cri se fait entendre à chaque coup porté. Si le marteau est utilisé pour tuer un ennemi, ce son devient assourdissant. Les créatures vivantes dans un rayon de 10 mètres, à l'exception de l'utilisateur du marteau, doivent effectuer un Test de **Résistance Intermédiaire (+0)** ou subir un État *Assourdi* et 1d10 Blessures qui ignorent l'armure, mais pas le Bonus d'Endurance. » — `ZI 13 l.892`
+> « La tête de ce marteau a été forgée avec les os réduits en poudre d'une grande créature, dont le cri se fait entendre à chaque coup porté. Si le marteau est utilisé pour tuer un ennemi, ce son devient assourdissant. Les créatures vivantes dans un rayon de 10 mètres, à l'exception de l'utilisateur du marteau, doivent effectuer un Test de **Résistance Intermédiaire (+0)** ou subir un État *Assourdi* et 1d10 Blessures qui ignorent l'armure, mais pas le Bonus d'Endurance. » — `ZI 13 l.893`
 
-> « Une fois forgée, la lame se distingue par son tranchant redoutable et obtient l'Atout Dévastatrice. Cependant, l'utilisateur est dans l'incapacité de parler ou de produire le moindre son tant qu'il manie cette arme. Les bruits de pas et autres sons indirects peuvent être entendus, mais aucune tentative de parler ou crier ne sera audible. Cela s'applique également aux personnes blessées par cette arme, quelle que soit la gravité de la plaie. » — `ZI 13 l.905`
+> « Une fois forgée, la lame se distingue par son tranchant redoutable et obtient l'Atout Dévastatrice. Cependant, l'utilisateur est dans l'incapacité de parler ou de produire le moindre son tant qu'il manie cette arme. Les bruits de pas et autres sons indirects peuvent être entendus, mais aucune tentative de parler ou crier ne sera audible. Cela s'applique également aux personnes blessées par cette arme, quelle que soit la gravité de la plaie. » — `ZI 13 l.906`
 
-> « Si la mèche de cheveux utilisée pour fabriquer cette arme a été donnée de plein gré, il n'y a aucun autre effet. Toutefois, si elle a été prise par la force, l'utilisateur ne pourra pas utiliser le Talent Chanceux tant qu'il tient ou porte Silence. » — `ZI 13 l.907`
+> « Si la mèche de cheveux utilisée pour fabriquer cette arme a été donnée de plein gré, il n'y a aucun autre effet. Toutefois, si elle a été prise par la force, l'utilisateur ne pourra pas utiliser le Talent Chanceux tant qu'il tient ou porte Silence. » — `ZI 13 l.908`
 
-> « Ce bouclier est créé à partir de la poudre de cadavres de revenant. Il confère à son porteur la capacité de voir les créatures mort-vivantes telles qu'elles étaient avant leur trépas. Cela neutralise le Trait Peur du mort-vivant, sauf si cette créature le possédait également de son vivant. Le bouclier ne permet pas de communiquer ou de contrôler les morts-vivants, seulement d'observer leur apparence juste avant de mourir. » — `ZI 13 l.915`
+> « Ce bouclier est créé à partir de la poudre de cadavres de revenant. Il confère à son porteur la capacité de voir les créatures mort-vivantes telles qu'elles étaient avant leur trépas. Cela neutralise le Trait Peur du mort-vivant, sauf si cette créature le possédait également de son vivant. Le bouclier ne permet pas de communiquer ou de contrôler les morts-vivants, seulement d'observer leur apparence juste avant de mourir. » — `ZI 13 l.916`
 
-> « Cependant, cette capacité a aussi l'inconvénient de compliquer l'identification des ennemis dans le feu de l'action. De nombreux contes parlent de guerriers équipés de ce bouclier qui se sont ensuite retournés contre leurs compagnons et criaient des encouragements à leurs propres victimes. » — `ZI 13 l.917`
+> « Cependant, cette capacité a aussi l'inconvénient de compliquer l'identification des ennemis dans le feu de l'action. De nombreux contes parlent de guerriers équipés de ce bouclier qui se sont ensuite retournés contre leurs compagnons et criaient des encouragements à leurs propres victimes. » — `ZI 13 l.918`
 
-> « La Cape du Loup a l'apparence d'une peau de loup classique, mais en y regardant de plus près, on constate la présence d'écailles nacrées sous la fourrure. Le porteur de cette cape provoque *Peur 2* chez les loups, les lions, les chèvres et les chimères. En toute logique, si d'autres exemplaires de cet objet venaient à être créés, l'effet porterait sur les animaux composant la chimère en question. » — `ZI 13 l.933`
+> « La Cape du Loup a l'apparence d'une peau de loup classique, mais en y regardant de plus près, on constate la présence d'écailles nacrées sous la fourrure. Le porteur de cette cape provoque *Peur 2* chez les loups, les lions, les chèvres et les chimères. En toute logique, si d'autres exemplaires de cet objet venaient à être créés, l'effet porterait sur les animaux composant la chimère en question. » — `ZI 13 l.934`
 
-> « Ces gants sont dotés de la puissance brute du géant dont les ligaments ont été cousus pour former ces sinistres accessoires. Porter une paire de gants de l'étrangleur confère la force d'une créature plus grande. Dans le cadre de Tests opposés de **Force** et de jets similaires uniquement, la Taille du porteur est supérieure d'une catégorie à sa Taille réelle. Cela lui permettra généralement de l'emporter sur des adversaires de Taille similaire. Reportez-vous à **WFJDR**, p. 342, pour plus d'informations sur les effets de la Taille sur ces Tests. » — `ZI 13 l.943`
+> « Ces gants sont dotés de la puissance brute du géant dont les ligaments ont été cousus pour former ces sinistres accessoires. Porter une paire de gants de l'étrangleur confère la force d'une créature plus grande. Dans le cadre de Tests opposés de **Force** et de jets similaires uniquement, la Taille du porteur est supérieure d'une catégorie à sa Taille réelle. Cela lui permettra généralement de l'emporter sur des adversaires de Taille similaire. Reportez-vous à **WFJDR**, p. 342, pour plus d'informations sur les effets de la Taille sur ces Tests. » — `ZI 13 l.944`
 
-> « Ces objets sont créés en liant *Shyish* au crâne de certains types de morts-vivants. Si le culte de Morr avait vent de leur existence, il mettrait certainement tout en œuvre pour localiser et détruire chaque exemplaire. Lorsqu'il boit dans cette tasse (n'importe quel liquide convient), l'utilisateur peut percevoir les esprits, les fantômes et autres entités éthérées normalement invisibles qui n'ont pas encore franchi la porte de Morr. Il peut aussi entendre et communiquer avec ces créatures, qui le considèrent comme un autre esprit. Cet effet ne dure qu'une minute, mais il peut être prolongé en prenant d'autres gorgées dans le crâne. » — `ZI 13 l.960`
+> « Ces objets sont créés en liant *Shyish* au crâne de certains types de morts-vivants. Si le culte de Morr avait vent de leur existence, il mettrait certainement tout en œuvre pour localiser et détruire chaque exemplaire. Lorsqu'il boit dans cette tasse (n'importe quel liquide convient), l'utilisateur peut percevoir les esprits, les fantômes et autres entités éthérées normalement invisibles qui n'ont pas encore franchi la porte de Morr. Il peut aussi entendre et communiquer avec ces créatures, qui le considèrent comme un autre esprit. Cet effet ne dure qu'une minute, mais il peut être prolongé en prenant d'autres gorgées dans le crâne. » — `ZI 13 l.961`
 
 Tables et profils : `ZI 13 l.889`, `ZI 13 l.891`, `ZI 13 l.900`, `ZI 13 l.902`, `ZI 13 l.912`, `ZI 13 l.914`, `ZI 13 l.928`, `ZI 13 l.930`, `ZI 13 l.940`, `ZI 13 l.942`, `ZI 13 l.955`, `ZI 13 l.957`.
 
@@ -1775,19 +1792,19 @@ Tables et profils : `ZI 13 l.889`, `ZI 13 l.891`, `ZI 13 l.900`, `ZI 13 l.902`, 
 - `ZI 13 l.762` : composants que fournissent les Personnages.
 - `ZI 13 l.865-885` : DR et composants des objets magiques, Difficulté du Savoir (Magie).
 
-> « Les victimes qui subissent au moins 1 Blessure à cause d'une dague funeste reçoivent immédiatement un État *Empoisonné* auquel il est possible de résister avec un Test de **Résistance Complexe (-10)**. Chaque fois que la lame est utilisée, le MJ doit lancer un d10 en secret. Sur un 1, le poison s'est épuisé et la dague se brisera à sa prochaine utilisation. Les dagues funestes sont illégales dans toutes les provinces de l'Empire. » — `ZI 13 l.783`
+> « Les victimes qui subissent au moins 1 Blessure à cause d'une dague funeste reçoivent immédiatement un État *Empoisonné* auquel il est possible de résister avec un Test de **Résistance Complexe (-10)**. Chaque fois que la lame est utilisée, le MJ doit lancer un d10 en secret. Sur un 1, le poison s'est épuisé et la dague se brisera à sa prochaine utilisation. Les dagues funestes sont illégales dans toutes les provinces de l'Empire. » — `ZI 13 l.784`
 
-> « Les cerfs, même les grands cerfs, perdent leur ramure chaque année. Malgré tout, il est extrêmement rare d'en trouver. Une épée dotée d'une telle poignée ne se brisera jamais pendant la bataille. Elle pourra rouiller, se fissurer, plier ou même se casser en mille morceaux suite à une chute en dehors d'un affrontement, mais elle restera toujours intacte tant que son utilisateur la manie. Certains pensent que cela reflète les combats brutaux qui opposent les mâles à l'automne. » — `ZI 13 l.796`
+> « Les cerfs, même les grands cerfs, perdent leur ramure chaque année. Malgré tout, il est extrêmement rare d'en trouver. Une épée dotée d'une telle poignée ne se brisera jamais pendant la bataille. Elle pourra rouiller, se fissurer, plier ou même se casser en mille morceaux suite à une chute en dehors d'un affrontement, mais elle restera toujours intacte tant que son utilisateur la manie. Certains pensent que cela reflète les combats brutaux qui opposent les mâles à l'automne. » — `ZI 13 l.797`
 
-> « Si la ramure a été obtenue par la violence, une épée montée sur cette poignée infligera toujours un État *Hémorragique* à la fois à son utilisateur et à sa victime, chaque fois qu'elle inflige une Blessure Critique. Cette lame porte en elle l'écho de la violence infligée l'une des créatures élues de Taal, et elle se comporte en conséquence. » — `ZI 13 l.798`
+> « Si la ramure a été obtenue par la violence, une épée montée sur cette poignée infligera toujours un État *Hémorragique* à la fois à son utilisateur et à sa victime, chaque fois qu'elle inflige une Blessure Critique. Cette lame porte en elle l'écho de la violence infligée l'une des créatures élues de Taal, et elle se comporte en conséquence. » — `ZI 13 l.799`
 
-> « Les nains des Montagnes Grises prélèvent de temps à autre la serre d'un grand aigle particulièrement majestueux qu'ils ont abattu, pour en faire une arme. Les « lames » façonnées par les forgerons nains à partir de ces serres sont exceptionnelles, mais leur principal intérêt est de contrarier les elfes sylvains d'Athel Loren. » — `ZI 13 l.806`
+> « Les nains des Montagnes Grises prélèvent de temps à autre la serre d'un grand aigle particulièrement majestueux qu'ils ont abattu, pour en faire une arme. Les « lames » façonnées par les forgerons nains à partir de ces serres sont exceptionnelles, mais leur principal intérêt est de contrarier les elfes sylvains d'Athel Loren. » — `ZI 13 l.807`
 
-> « Souvent créés par les maîtres-fléchiers d'Ostermark et utilisés par les chasseurs les plus compétents, ces projectiles très prisés agissent comme des flèches elfiques. » — `ZI 13 l.829`
+> « Souvent créés par les maîtres-fléchiers d'Ostermark et utilisés par les chasseurs les plus compétents, ces projectiles très prisés agissent comme des flèches elfiques. » — `ZI 13 l.830`
 
-> « Les écailles acérées recouvrant les dragons barbelés sauvages qui rôdent dans les tunnels les plus profonds du Vieux Monde permettent de créer des pointes redoutables pour des carreaux ou des flèches. Elles sont incroyablement aiguisées et lorsqu'elles sont endommagées, le tranchant disparaît pour révéler une nouvelle pointe tout aussi affûtée. Les attaques effectuées avec ces munitions et qui infligent au moins une Blessure appliquent également un État *Hémorragique*. » — `ZI 13 l.837`
+> « Les écailles acérées recouvrant les dragons barbelés sauvages qui rôdent dans les tunnels les plus profonds du Vieux Monde permettent de créer des pointes redoutables pour des carreaux ou des flèches. Elles sont incroyablement aiguisées et lorsqu'elles sont endommagées, le tranchant disparaît pour révéler une nouvelle pointe tout aussi affûtée. Les attaques effectuées avec ces munitions et qui infligent au moins une Blessure appliquent également un État *Hémorragique*. » — `ZI 13 l.838`
 
-> « La substance utilisée par les trégaras pour réparer leur coquille est conservée dans des jarres hermétiques en terre, car elle durcit au contact de l'air. Une jarre contient assez de « sève » pour couvrir jusqu'à 6 carreaux d'arbalète. Ces derniers doivent ensuite être tirés dans la journée, avant de se fissurer sous l'effet de la sève et de devenir inutilisables. Les carreaux d'arbalète et les flèches traités ainsi gagnent l'Atout Perforante. » — `ZI 13 l.845`
+> « La substance utilisée par les trégaras pour réparer leur coquille est conservée dans des jarres hermétiques en terre, car elle durcit au contact de l'air. Une jarre contient assez de « sève » pour couvrir jusqu'à 6 carreaux d'arbalète. Ces derniers doivent ensuite être tirés dans la journée, avant de se fissurer sous l'effet de la sève et de devenir inutilisables. Les carreaux d'arbalète et les flèches traités ainsi gagnent l'Atout Perforante. » — `ZI 13 l.846`
 
 Tables et profils : `ZI 13 l.770`, `ZI 13 l.780`, `ZI 13 l.793`, `ZI 13 l.805`, `ZI 13 l.813`, `ZI 13 l.828`, `ZI 13 l.836`, `ZI 13 l.844`, `ZI 13 l.850-860`.
 

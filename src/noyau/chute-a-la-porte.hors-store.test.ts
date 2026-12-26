@@ -635,7 +635,7 @@ describe('(x) CLÔTURE DU VERBE : ce que le site allait faire APRÈS son Flow at
     banc.setState({
       battle: null, pendingCascade: null, suspendedCascades: [], journal: [], pendingTest: null,
       scene: { ...emptyScene('scene-test'), dialogues: [d] } as never, gameTime: 1000, party: [marinBlesse('h1')],
-      screen: 'campaign', dialogue: ouvrirDialogue({ dialogueHistory: [] }, d),
+      screen: 'campaign', dialogue: ouvrirDialogue({ ...banc.getState(), dialogueHistory: [] }, d),
     });
     banc.getState().fenetreChoisir('dialogue', 'reponse', 'sauter');
     expect(banc.getState().pendingCascade, 'le saut a ouvert son dé de chute').not.toBeNull();
@@ -659,7 +659,7 @@ describe('(x) CLÔTURE DU VERBE : ce que le site allait faire APRÈS son Flow at
       battle: null, pendingCascade: null, suspendedCascades: [], journal: [], pendingTest: null,
       scene: { ...emptyScene('scene-test'), dialogues: [d] } as never, gameTime: 1000, party: [marinBlesse('h1')],
       scheduledEffects: [{ executeAt: 1003, flow: DIT('événement programmé') }],
-      screen: 'campaign', dialogue: ouvrirDialogue({ dialogueHistory: [] }, d),
+      screen: 'campaign', dialogue: ouvrirDialogue({ ...banc.getState(), dialogueHistory: [] }, d),
     });
     banc.getState().fenetreChoisir('dialogue', 'reponse', 'sauter');
     expect(banc.getState().gameTime, 'l’horloge attend le dé').toBe(1000);
@@ -701,7 +701,7 @@ describe('(x) CLÔTURE DU VERBE : ce que le site allait faire APRÈS son Flow at
     banc.setState({
       battle: null, pendingCascade: null, suspendedCascades: [], journal: [], pendingTest: null,
       scene: { ...emptyScene('scene-test'), dialogues: [d] } as never, gameTime: 1000, party: [marinBlesse('h1')],
-      screen: 'campaign', dialogue: ouvrirDialogue({ dialogueHistory: [] }, d),
+      screen: 'campaign', dialogue: ouvrirDialogue({ ...banc.getState(), dialogueHistory: [] }, d),
     });
     banc.getState().fenetreChoisir('dialogue', 'reponse', 'sauter-deux-fois');
     poseLeDe(8);
@@ -789,7 +789,7 @@ describe('(x) CLÔTURE DU VERBE : ce que le site allait faire APRÈS son Flow at
     banc.setState({
       battle: null, pendingCascade: null, suspendedCascades: [], journal: [], pendingTest: null,
       scene: { ...emptyScene('scene-test'), dialogues: [d] } as never, gameTime: 1000, party: [marinBlesse('h1')],
-      screen: 'campaign', dialogue: ouvrirDialogue({ dialogueHistory: [] }, d),
+      screen: 'campaign', dialogue: ouvrirDialogue({ ...banc.getState(), dialogueHistory: [] }, d),
     });
     banc.getState().fenetreChoisir('dialogue', 'reponse', 'sauter-deux-fois');
     poseLeDe(8);
@@ -1061,7 +1061,7 @@ describe('(xii) ROUTE RÉELLE : la chute d’un Test RATÉ passe par la porte, d
   const monteLeCombat = (victimes: Combatant[], sieges: Combatant[] = victimes): void => {
     seedBattleRng(3);
     banc.setState({
-      battle: { combatants: [...victimes, coqueMoyenne()], log: [], round: 1, turn: 0, over: false } as never,
+      battle: { combatants: [...victimes, coqueMoyenne()], order: [], log: [], round: 1, turn: 0, over: false } as never,
       pendingCascade: null, suspendedCascades: [], journal: [], pendingTest: null, party: sieges,
     } as never);
   };

@@ -14,7 +14,7 @@ import { datasetArray } from '../data/overrides';
 const GROUPE = 'groupe-recompose-de-test';
 const DIEU = 'dieu-recompose-de-test';
 const groupe = { id: GROUPE, type: 'groups', label: 'Groupe recomposé' };
-const dieu = { id: DIEU, type: 'gods', label: 'Dieu recomposé', maison: 'Dieu de fixture.', grantGroups: [GROUPE], blessings: [], miracles: [] };
+const dieu = { id: DIEU, type: 'gods', label: 'Dieu recomposé', maison: 'Dieu de fixture.', grantGroups: [GROUPE], blessings: [], miracles: [], associatedSkills: ['priere'] };
 
 describe('une écriture du Compendium recomposée dans la partie ouverte', () => {
   it('le dieu se juge sous le catalogue candidat du Groupe ; la partie voit les deux à `recomposer`, la base vivante aucun', () => {

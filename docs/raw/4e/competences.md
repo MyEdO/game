@@ -478,7 +478,7 @@ Le texte de Discrétion, Crochetage, Escamotage et Signes secrets est relevé à
 | Graines de tarrabeth | Un chien à 5 mètres ou moins fait un Test de Force Mentale Accessible (+20). Raté, il renifle le sac 1d10 Rounds. À −6 DR, il oublie ta piste | 6 sous | 0 | Limitée |
 | 12 chausse-trappes | 1 Action pour couvrir 2 mètres de large. Y entrer : Test d'Athlétisme Difficile (−20), Accessible (+20) si tu les vois et marches au pas. Raté : 1d10 Dégâts à une jambe et l'État Surpris | 2 pistoles | 0 | Rare |
 | 2 crampons | Escalade : +2 DR sur le bois et la roche, +1 DR à la corde. Ailleurs : −1 DR en Athlétisme et Agilité, −2 DR en Discrétion et pour bouger | 1 CO | 1 | Exotique |
-| Périscope | Tu regardes par-dessus un mur ou à un angle sans te montrer | = | = | = |
+| Périscope | Tu regardes par-dessus un mur ou à un angle sans te montrer | 2 CO | 1 | Exotique |
 | Bombe fumigène | 10 mètres de fumée pendant 2d10 Rounds, le double dans un lieu fermé. On n'y voit rien, à 1 mètre dedans, et on y étouffe | 1 CO | 0 | Exotique |
 | Bâton télescopique | Test de Dextérité à 4 mètres, à −2 DR | = | = | = |
 | Coupe-verre | *Couper une vitre* | = | = | = |
@@ -1855,9 +1855,11 @@ Détails et effets dans *Altdorf, la Couronne de l'Empire* p.185 (l.518). Règle
 
 #### Lire le passé › Qui a le don
 
-**Un humain, à la création**, à la place d'un de ses Talents tirés au hasard. Un Devin l'a sans cela. (VDM 03 l.600, VDM 03 l.611)
+**Un humain, à la création**, à la place d'un de ses Talents tirés au hasard : tu choisis lequel, et tu la reçois à 5 points. Un Devin l'a sans cela. (VDM 03 l.600, VDM 03 l.611)
 
-**Pour l'augmenter**, sois Mystique, Sorcier de village, Nonne, Prêtre, Devin, Prêtre guerrier, Sorcier dissident ou Sorcier. (VDM 03 l.600-609)
+**Jamais avec l'Augure** : c'est l'une ou l'autre. (VDM 03 l.523)
+
+**Pour l'augmenter**, sois ou aie été Mystique, Sorcier de village, Nonne, Prêtre, Devin, Prêtre guerrier, Sorcier dissident ou Sorcier. (VDM 03 l.600-609)
 
 ### Preuves
 
@@ -1882,6 +1884,8 @@ Carrières requises (l.560-567) : Mystique, Sorcier de village, Nonne, Prêtre, 
 
 > « Ces limites ne s'appliquent pas aux Personnages dont la Carrière de départ est Devin. Seuls les Personnages humains peuvent choisir cette Compétence. »
 > — VDM 03 l.611
+
+**Lecture du jeu**, maison et révisable (MyEdO/game#7842). Le livre ne chiffre pas l'échange : 5 points, le palier haut d'une Compétence d'espèce (LDB 05 l.484). « Devrait entamer » se joue comme une obligation. Une Carrière prise à la place de l'une des huit compte pour elle : les Sorciers des Vents, le Prêtre de Myrmidia, les Carrières de la 5e. Qui a entamé l'une d'elles peut acheter la Compétence plus tard, sans l'avoir prise à la création.
 
 ### Tableau du résultat de Psychométrie
 

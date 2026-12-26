@@ -39,9 +39,9 @@ const PORTES = sortEnCombat('portes', feuilleDOps('caster', { op: 'zone', shape:
 const POUSSE = sortEnCombat('pousse', surLaCible({ op: 'push', meters: 4, direction: 'O' }), INSTANT);
 const SPASME = sortEnCombat('spasme', surLaCible({ op: 'grantFreeAttack', weapon: 'mainHand', when: 'immediate', aLaRonde: 1, nue: true }), INSTANT);
 const VIDE = sortEnCombat('vide', surLaCible({ op: 'perdreUnAcquis', parmi: ['competence'], auHasard: true, aNu: true, ouvreALAuteur: true }), INSTANT);
-const HANTISE = { op: 'grantPsychTrait', psychType: { id: 'haine' }, auChoix: ['phobie'] };
-const HANTE = sortEnCombat('hante', surLaCible({ op: 'aura', rangeMeters: 8, affects: 'tous', passive: [{ ...HANTISE, envers: 'porteur' }] }));
-const RAGE = sortEnCombat('rage', surLaCible({ ...HANTISE, auChoix: ['frenesie'], envers: 'personneChoisie', durationRounds: 2 }), INSTANT);
+const hantise = (autre: string) => ({ op: 'grantPsychTrait', auChoix: ['haine', autre].map((id) => ({ psychType: { id } })) });
+const HANTE = sortEnCombat('hante', surLaCible({ op: 'aura', rangeMeters: 8, affects: 'tous', passive: [{ ...hantise('phobie'), envers: 'porteur' }] }));
+const RAGE = sortEnCombat('rage', surLaCible({ ...hantise('frenesie'), envers: 'personneChoisie', durationRounds: 2 }), INSTANT);
 const CIEL = sortEnCombat('ciel', feuilleDOps('caster', { op: 'meteoImposee', heures: 2, auChoix: ['temps', 'vent', 'visibilite'] }), { target: { kind: 'self' }, ...INSTANT });
 const CHARME = sortEnCombat('charme', surLaCible({ op: 'testDAgir', skill: CALME, difficulty: 'intermediaire', contre: 'lunLAutre', echec: [{ op: 'condition', id: { id: 'surpris' } }] }));
 const NAPPE = sortEnCombat('nappe', surLaCible({ op: 'wounds', amount: 2, ignoreTB: true, ignoreAP: true }), { target: { kind: 'area', span: 'diameter', meters: 8 }, ...INSTANT });
@@ -161,7 +161,7 @@ describe('Le Trait psychologique au choix (TOS 28 l.133-136)', () => {
   const choisir = (cle: string) => (e: { kind: string }) => (e.kind === 'choixDOp' ? cle : undefined);
   it('projeté par une aura, il vise qui la porte, et part avec elle', () => {
     const { banc, acteur } = ouvrir({}, [temoin('pres', 10), temoin('loin', 20)]);
-    incanterEnCombat(banc, HANTE, { choisir: choisir('phobie') });
+    incanterEnCombat(banc, HANTE, { choisir: choisir('phobie/') });
     const { catalogue } = banc.getState();
     const portes = (id: string) => effectivePsychTraits(acteur(id), catalogue).map((t) => [t.type, t.cible]);
     expect([portes('pres'), portes('loin'), portes('cible')]).toEqual([[['phobie', ciblePsy.individu('cible')]], [], []]);
@@ -173,7 +173,7 @@ describe('Le Trait psychologique au choix (TOS 28 l.133-136)', () => {
 
   it('accordé, il dure ses Rounds ; un Trait sans Cible part sans elle', () => {
     const { banc, acteur } = ouvrir({}, [temoin('pres', 10)]);
-    incanterEnCombat(banc, RAGE, { choisir: choisir('frenesie') });
+    incanterEnCombat(banc, RAGE, { choisir: choisir('frenesie/') });
     const pose = acteur('cible').activeEffects!.find((e) => e.grantedPsychTrait)!;
     expect([pose.grantedPsychTrait!.type, pose.grantedPsychTrait!.cible, pose.duration]).toEqual(['frenesie', undefined, expect.objectContaining({ scale: 'rounds', left: 2 })]);
   });

@@ -8,9 +8,10 @@ import type { FormulaireDuTrace, OperationsDuTrace } from '../../src/hote/traceD
 import { esc, plaque } from '../kit/kit';
 import { preparerVilleDuCommun } from '../../src/hote/partieDuCommun';
 import { batimentsDe, emprisesDe, type Etat } from './atelierEmprises';
-import { racineDeLaPage } from './page';
+import { dessinsSansPartie, racineDeLaPage } from './page';
 import { fondDuPlan, traceDeLaVille, type PlanDuReleve, type RepereTrace } from './documentEmprises';
 import { dossierDuReleve, lire, lireLaVille, ouvrirLaScene, proposerLesVues, type VillesServies } from './immersion';
+import { installerLeSignalement } from './signalement';
 
 /** Ce que le projet passe à la porte : les opérations du tracé, le formulaire d'une emprise, l'id du document de la
  *  ville, l'emprise choisie à l'ouverture, et la lecture de la ville au dépôt servi, avec sa file d'écriture, qui ne
@@ -107,6 +108,7 @@ async function monter(racine: HTMLElement, { trace: operations, formulaire, vill
       trace: operations, formulaire, catalogue: etat.catalogue, dossierEnseignes: releve ? dossierDuReleve(base) + '/enseignes' : undefined,
       ...trace, selection, ecriture: auDepot?.ecriture, fond: fondDuPlan(plan, trace.repere, etat.scene!.dimensions),
       voir3d: (courant) => { void voir3d(courant, trace.repere); },
+      ouvrage: ({ secteurs }) => ({ nom: id, contenu: JSON.stringify({ ...donnees.ville, secteurs }) }),
     });
   } finally {
     partie.fermer();
@@ -117,6 +119,7 @@ async function monter(racine: HTMLElement, { trace: operations, formulaire, vill
 /** Monte la page de l'Atelier des villes, ou l'alerte qui dit pourquoi elle ne s'ouvre pas. */
 export async function pageDAtelierDeVille(atelier: AtelierDeVille): Promise<void> {
   const racine = racineDeLaPage();
+  installerLeSignalement(dessinsSansPartie());
   try {
     await monter(racine, atelier);
   } catch (erreur) {

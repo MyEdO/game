@@ -113,14 +113,21 @@ function departLu(s: EtatDuDepart): { route: MapRoute; mode: TravelMode; depuis:
 export interface ExpeditionEnVue { lieu: IdDeLieu; vers: string; distance: Distance; jours: number; geste: GesteDuNoyau; refus: RaisonDuRefus | null }
 
 /** Les lieux au-delà des routes qui partent du lieu `ici`, dont la dernière route se prépare (`sePrepare`), au plus court
- *  par les routes de la compagnie du groupe (`cheminVers`), sous un tour de campagne. PUR. MyEdO/game#5602 */
+ *  par les routes de la compagnie du groupe (`cheminVers`), sous un tour de campagne ; le refus d'un premier pas se lit une
+ *  fois pour tous les lieux où il mène. PUR. MyEdO/game#5602 ; MyEdO/game#5982 */
 export function expeditionsDepuis(s: EtatDuDepart, ici: IdDeLieu): ExpeditionEnVue[] {
   const id = s.compagnieDuGroupe;
   if (!s.tourDeCampagne) return [];
-  const { distance, precedent, premierPas } = routesDepuis(s, id, ici);
+  const { distance, precedent, premierPas, cheminVers: cheminDIci } = routesDepuis(s, id, ici);
+  const refus = new Map<string, RaisonDuRefus | null>();
+  const refusDuPas = ({ route, mode }: TronconPaye): RaisonDuRefus | null => {
+    const pas = `${route.id}/${mode}`;
+    if (!refus.has(pas)) refus.set(pas, refusDePartir({ ...s, preparation: { route: route.id, mode } }));
+    return refus.get(pas) ?? null;
+  };
   return [...precedent].flatMap(([lieu, route]): ExpeditionEnVue[] => {
     if (premierPas.get(lieu) === route) return [];
-    const chemin = cheminVers(s, id, ici, lieu, undefined);
+    const chemin = cheminDIci(lieu);
     const { mode, jours } = garanti(chemin[chemin.length - 1], lieu, 'chemin du lieu atteint');
     if (!sePrepare(s, route, mode, jours)) return [];
     const [premier] = chemin;
@@ -128,7 +135,7 @@ export function expeditionsDepuis(s: EtatDuDepart, ici: IdDeLieu): ExpeditionEnV
       lieu, vers: garanti(placeById(s.worldMap!, lieu), lieu, 'destination de l’expédition').label,
       distance: distanceDeRoute(garanti(distance.get(lieu), lieu, 'distance du lieu atteint'), false), jours: chemin.reduce((n, t) => n + t.jours, 0),
       geste: { verbe: 'ouvrirLesPreparatifs', args: [premier.route.id, premier.mode, lieu] },
-      refus: refusDePartir({ ...s, preparation: { route: premier.route.id, mode: premier.mode } }),
+      refus: refusDuPas(premier),
     }];
   });
 }

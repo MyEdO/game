@@ -1407,7 +1407,8 @@
       {
         "titre": "Objets maudits",
         "sections": [
-          "4e/objets-magiques#objets-maudits--vdm-12"
+          "4e/objets-magiques#objets-maudits--vdm-12",
+          "4e/objets-magiques#le-bouton-brûlant--ace-11"
         ]
       },
       {
@@ -1659,6 +1660,7 @@
         ],
         "dites": [
           "4e/aeronefs#profils-des-aéronefs",
+          "4e/aeronefs#armement-dun-aéronef",
           "4e/aeronefs#gyrocoptères--pointe-de-vitesse-et-variantes",
           "4e/aeronefs#bombes-aériennes"
         ]

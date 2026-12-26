@@ -1,0 +1,13 @@
+{
+  "model": "decor--coffre-des-taxes.glb",
+  "model_sha256": "36dcd423799450bbbc59dcb6367704424c96ec50380748af9dae95f3c1c913e5",
+  "importe_le": "2026-12-25",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

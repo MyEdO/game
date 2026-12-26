@@ -39,7 +39,7 @@ import type { Combatant } from '../engine/types';
 import { surLeDRDuJeteur } from './combat/triggeredTest';
 import { caracDuCombattant, type Referent } from '../engine/formule';
 import { estNavire, profilNavalDe } from '../engine/coque';
-import { cargoBasePrice, cargoTotalEnc, spoilCargoByEnc, spoilCargoByPct, valeurDeLaCargaison, type CargoLot } from '../engine/cargo';
+import { cargoBasePrice, cargoTotalEnc, spoilCargoByEnc, spoilCargoByPct, lotQuiBrule, valeurDeLaCargaison, type CargoLot } from '../engine/cargo';
 import {
   meteosActives,
   modificateursActifs,
@@ -55,7 +55,11 @@ import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDu } from '../engine/catalogueDu';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 
+import { navigationAerienne } from '../engine/airNavigation';
+import { brulerAuCombat, tientLeVentDeTempete } from './airVoyageFlow';
+import { encPerduParRound } from '../engine/shipCritical';
 import { ouvrirLesCritiques } from './critiqueDeNavire';
+import type { FragmentDeTables } from './tablesPosees';
 import { resoudreFlowTest } from '../engine/decisionDuTest';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { refLabel } from '../data/schemas/catalogue/libelles';
@@ -71,6 +75,7 @@ import {
   heurterLePeril,
   navireHostileEnVue,
   noteSeaLine,
+  peserLaCoque,
   persistHullWounds,
   reparationTemporaireDuNavire,
   setVesselHull,
@@ -173,7 +178,7 @@ const referentDeLaCoque = (lire: () => Jeu, coque: Combatant, cat: Catalogue): R
 
 /** Résout UNE op de navire sur `coque`, ses dés posés, `faceDuPoste` celui des postes perdus ; rend ses lignes.
  *  `ctx.label` = la source de l'état posé. */
-function appliquerOpDuNavire(get: Get, set: Set, coque: Combatant, o: OpABord, ctx: OpsCtx, faceDuPoste: number | undefined): EntreeDuJournal[] {
+export function appliquerOpDuNavire(get: Get, set: Set, coque: Combatant, o: OpABord, ctx: OpsCtx, faceDuPoste: number | undefined): EntreeDuJournal[] {
   const cat = catalogueDu(ctx);
   const ref = referentDeLaCoque(get, coque, cat);
   const quantite = (formule: Formula) => resolveFormula(formule, ref, undefined, undefined, undefined, undefined, undefined, undefined, cat);
@@ -227,8 +232,10 @@ function appliquerOpDuNavire(get: Get, set: Set, coque: Combatant, o: OpABord, c
         return poser({ ...o, perteAuDechargement: perte });
       }
       if (o.perduePct !== undefined || o.perdueEnc !== undefined) {
-        const { lots, pertes } = o.perduePct !== undefined ? spoilCargoByPct(vessel.cargo ?? [], o.perduePct) : spoilCargoByEnc(vessel.cargo ?? [], quantite(o.perdueEnc));
+        const { auFeu } = 'auFeu' in o ? o : {};
+        const { lots, pertes } = o.perduePct !== undefined ? spoilCargoByPct(vessel.cargo ?? [], o.perduePct) : spoilCargoByEnc(vessel.cargo ?? [], quantite(o.perdueEnc), auFeu && ((l) => lotQuiBrule(l, auFeu.bien?.id, cat)));
         set({ vessel: { ...vessel, cargo: lots } });
+        peserLaCoque(get);
         return faitsDeCargaison(get(), vessel.uid, pertes.map((p) => ({ ...p, enc: -p.enc })), cargoTotalEnc(lots), source);
       }
       const enc = Math.max(0, Math.round(quantite(o.enc)));
@@ -276,6 +283,43 @@ function appliquerOpDuNavire(get: Get, set: Set, coque: Combatant, o: OpABord, c
     }
   }
 }
+
+/** La cale du navire de campagne, de coque `coque`, perd `perdueEnc` par ses brèches. EER 014 l.66 */
+function fuiteDeLaCale(get: Get, set: Set, coque: Combatant, perdueEnc: number): EntreeDuJournal[] {
+  if (!perdueEnc) return [];
+  const { forgerUnId: idNeuf, catalogue } = get();
+  return appliquerOpDuNavire(get, set, coque, { op: 'cargaison', perdueEnc }, { idNeuf, auteurId: null, label: t('codex.fiche.rangeesDeCritiqueDeCoque'), catalogue }, undefined);
+}
+
+/** Ce que les Critiques `cles`, reçus hors bataille par le navire de campagne, vident d'un coup de sa cale. EER 014 l.66 */
+export function viderLaCaleHorsBataille(get: Get, set: Set, coque: Combatant, cles: readonly string[]): EntreeDuJournal[] {
+  const { battle, catalogue } = get();
+  const parRound = battle ? 0 : encPerduParRound(cles, catalogue);
+  return parRound ? fuiteDeLaCale(get, set, coque, parRound * navigationAerienne(catalogue).brecheHorsBataille.rounds) : [];
+}
+
+/** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */
+export const TABLES = {
+  crochetsDeCombat: [{
+    /** EER 014 l.66 */
+    id: 'fuite-de-cargaison',
+    phase: 'onRoundEnd',
+    order: 22,
+    run: ({ get, set, battle, sink }) => {
+      const coque = battle.combatants.find((c) => estLeNavireDeCampagne(c, get().vessel));
+      if (coque) for (const e of fuiteDeLaCale(get, set, coque, encPerduParRound(coque.critEntriesSuffered, get().catalogue))) sink(e, coque);
+    },
+  }, {
+    /** EER 014 l.43 */
+    id: 'charbon-du-vent',
+    phase: 'onRoundEnd',
+    order: 23,
+    run: ({ get, set, battle, sink }) => {
+      const coque = battle.combatants.find((c) => estLeNavireDeCampagne(c, get().vessel));
+      if (coque && tientLeVentDeTempete(get(), coque)) for (const e of brulerAuCombat(get, set, coque)) sink(e, coque);
+    },
+  }],
+} satisfies FragmentDeTables;
 
 type DesTombes = ReadonlyMap<string, number> | undefined;
 

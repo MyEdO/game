@@ -1,8 +1,9 @@
 /**
  * LA MÉTÉO DU LIEU (#5493) : le temps qu'il fait là où se tient le groupe et sa visibilité, que lisent le combat,
  * l'Exposition, le repos et le rendu. Chaque axe se replie seul, après celui qu'un Sort impose (`meteosDuCiel`) : le temps est celui du jour de voyage terrestre actif, ou
- * de l'Étape de la compagnie du groupe au tour de campagne, sinon celui de la scène ; la visibilité celle du jour de mer actif, sinon celle de la scène. Un intérieur n'en a
- * aucun. #2533 c.6071899887 ; EDOC 08 l.82
+ * de l'Étape de la compagnie du groupe au tour de campagne, sinon celui de la scène ; la visibilité celle du facteur
+ * environnemental d'une bataille de masse, sinon du jour de mer actif, sinon de la scène. Un intérieur n'en a
+ * aucun. #2533 c.6071899887 ; EDOC 08 l.82 ; ADE II 08 l.317
  */
 import type { BattleState, Jeu } from './etat';
 import type { TravelRecapDay } from './travelFlow';
@@ -29,6 +30,7 @@ import { losBlockingTiles, semisDeLaPart } from './monde/zones';
 import { casesDansLaPortee } from '../engine/grid';
 import { echelleDe } from '../geometry/grid';
 import type { IdDeCompagnie } from './designations';
+import { aleaQuiPese } from './aleaDeBataille';
 import { compagnieDeLaPlace, placeDuPorteur, type EtatDesPlaces } from './compagnies';
 
 /** Le temps (`weather.json › conditions`), celui dont le groupe subit les pénalités aux Tests (`subi` : le même, à son
@@ -63,7 +65,7 @@ export function activeDayWeather(etat: Pick<Jeu, 'travelPlan'>): Weather | undef
 }
 
 /** Ce que lit `meteoDuLieu`. */
-export type EtatDeLaMeteo = Pick<Jeu, 'scene' | 'travelPlan' | 'gameTime'> & Partial<Pick<Jeu, 'tourDeCampagne' | 'compagnieDuGroupe' | 'meteosDuCiel'>> & Partial<CatalogueDeLaPartie>;
+export type EtatDeLaMeteo = Pick<Jeu, 'scene' | 'travelPlan' | 'gameTime'> & Partial<Pick<Jeu, 'tourDeCampagne' | 'compagnieDuGroupe' | 'meteosDuCiel' | 'massBattle'>> & Partial<CatalogueDeLaPartie>;
 
 /** La météo du lieu où se tient la compagnie `compagnie`, celle du groupe par défaut, repliée axe par axe ; vide en
  *  intérieur. Une autre compagnie n'a que le temps de son Étape au tour de campagne. MyEdO/game#7127 ; TOS 28 l.164 */
@@ -80,7 +82,8 @@ export function meteoDuLieu(etat: EtatDeLaMeteo, compagnie: IdDeCompagnie | unde
   const tient = temps !== undefined && (aLEtape !== undefined || tempsPenalise(temps, etat.gameTime, cat));
   const penalise = tient && (!aLEtape || !!aLEtape.close || !abriTrouve(aLEtape.results));
   const visibiliteM = tient ? weatherVisibiliteM(temps, cat) : undefined;
-  const visibilite = duCiel.filter((m) => m.meteo?.visibilite).pop()?.meteo?.visibilite?.id ?? travelPlan?.sea?.weather?.visibilite ?? scene?.visibilite?.id;
+  const deLAlea = compagnie === etat.compagnieDuGroupe ? aleaQuiPese(etat)?.rangee.visibilite : undefined;
+  const visibilite = duCiel.filter((m) => m.meteo?.visibilite).pop()?.meteo?.visibilite?.id ?? deLAlea?.id ?? travelPlan?.sea?.weather?.visibilite ?? scene?.visibilite?.id;
   return { ...(temps && { temps }), ...(temps && penalise && { subi: temps }), ...(visibilite && { visibilite }), ...(visibiliteM !== undefined && { visibiliteM }) };
 }
 

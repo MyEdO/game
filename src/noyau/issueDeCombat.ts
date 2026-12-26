@@ -122,7 +122,7 @@ export function sortiesDIssueDeCombat(get: Get, set: Set) {
       const pl = get().pendingLoot;
       const leftover = pl?.gear ?? [];
       set({ pendingLoot: null });
-      livrerLeButin(get, set, leftover);
+      livrerLeButin(get, set, leftover, {}, pl?.title);
     },
   } satisfies Partial<SortiesDeFenetre>;
 }

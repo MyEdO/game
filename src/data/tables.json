@@ -8461,7 +8461,7 @@
                 "options": [
                   {
                     "id": "oui",
-                    "label": "Oui",
+                    "label": "Payer la moitié",
                     "prix": {
                       "montant": {
                         "brass": 2400
@@ -8485,7 +8485,7 @@
                   },
                   {
                     "id": "non",
-                    "label": "Non",
+                    "label": "Refuser de payer",
                     "flow": {
                       "kind": "effet",
                       "effet": {
@@ -9079,7 +9079,7 @@
           "options": [
             {
               "id": "oui",
-              "label": "Oui",
+              "label": "Se taire",
               "flow": {
                 "kind": "effet",
                 "effet": {
@@ -9096,7 +9096,7 @@
             },
             {
               "id": "non",
-              "label": "Non",
+              "label": "Les dénoncer",
               "flow": {
                 "kind": "effet",
                 "effet": {
@@ -10052,7 +10052,7 @@
           "options": [
             {
               "id": "oui",
-              "label": "Oui",
+              "label": "Passer sans bruit",
               "flow": {
                 "kind": "test",
                 "test": {
@@ -10092,7 +10092,7 @@
             },
             {
               "id": "non",
-              "label": "Non",
+              "label": "Faire le tour",
               "flow": {
                 "kind": "effet",
                 "effet": {
@@ -11881,7 +11881,7 @@
             "options": [
               {
                 "id": "oui",
-                "label": "Oui",
+                "label": "Encaisser l’attaque",
                 "flow": {
                   "kind": "effet",
                   "effet": {
@@ -11902,7 +11902,7 @@
               },
               {
                 "id": "non",
-                "label": "Non",
+                "label": "Lui laisser l’objet",
                 "flow": {
                   "kind": "effet",
                   "effet": {
@@ -11978,7 +11978,7 @@
             "options": [
               {
                 "id": "oui",
-                "label": "Oui",
+                "label": "Garder l’objet",
                 "flow": {
                   "kind": "effet",
                   "effet": {
@@ -11997,7 +11997,7 @@
               },
               {
                 "id": "non",
-                "label": "Non",
+                "label": "Lâcher l’objet",
                 "flow": {
                   "kind": "effet",
                   "effet": {
@@ -35893,7 +35893,7 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 57,
-      "note": "ADE II 04 l.189-203"
+      "note": "ADE II 04 l.189-202"
     },
     "entries": [
       {
@@ -47883,6 +47883,167 @@
     ]
   },
   {
+    "id": "demons-inferieurs",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "Démons inférieurs qui répondent à la Prière",
+    "maison": "Le livre fait apparaître « 1d10 démons inférieurs » sans dire lesquels (LDB 40 l.76). Valeur maison : 1d10 désigne leur sorte, à parts égales entre les démons inférieurs des quatre dieux du Chaos et la Furie du Chaos ; tous ceux d’une même Colère sont de la même sorte.",
+    "source": {
+      "book": "livre-de-base",
+      "page": 219,
+      "note": "LDB 40 l.76"
+    },
+    "die": {
+      "n": 1,
+      "sides": 10
+    },
+    "enjeu": {
+      "key": {
+        "dataset": "combat",
+        "kind": "colere-des-dieux",
+        "entryId": "colere-interferences-demoniaques",
+        "entryCategory": "imparfaiteRows"
+      }
+    },
+    "entries": [
+      {
+        "id": "demons-inferieurs-sanguinaire",
+        "min": 1,
+        "max": 2,
+        "label": "Sanguinaires de Khorne",
+        "ops": [
+          {
+            "op": "summon",
+            "creature": {
+              "id": "sanguinaire-de-khorne"
+            },
+            "count": {
+              "dice": {
+                "n": 1,
+                "sides": 10
+              }
+            },
+            "aDistance": {
+              "dice": {
+                "n": 2,
+                "sides": 10
+              }
+            },
+            "camp": "adverse"
+          }
+        ]
+      },
+      {
+        "id": "demons-inferieurs-demonette",
+        "min": 3,
+        "max": 4,
+        "label": "Démonettes de Slaanesh",
+        "ops": [
+          {
+            "op": "summon",
+            "creature": {
+              "id": "demonette-de-slaanesh"
+            },
+            "count": {
+              "dice": {
+                "n": 1,
+                "sides": 10
+              }
+            },
+            "aDistance": {
+              "dice": {
+                "n": 2,
+                "sides": 10
+              }
+            },
+            "camp": "adverse"
+          }
+        ]
+      },
+      {
+        "id": "demons-inferieurs-porte-peste",
+        "min": 5,
+        "max": 6,
+        "label": "Porte-Pestes de Nurgle",
+        "ops": [
+          {
+            "op": "summon",
+            "creature": {
+              "id": "porte-peste-de-nurgle"
+            },
+            "count": {
+              "dice": {
+                "n": 1,
+                "sides": 10
+              }
+            },
+            "aDistance": {
+              "dice": {
+                "n": 2,
+                "sides": 10
+              }
+            },
+            "camp": "adverse"
+          }
+        ]
+      },
+      {
+        "id": "demons-inferieurs-horreur",
+        "min": 7,
+        "max": 8,
+        "label": "Horreurs roses",
+        "ops": [
+          {
+            "op": "summon",
+            "creature": {
+              "id": "horreur-rose"
+            },
+            "count": {
+              "dice": {
+                "n": 1,
+                "sides": 10
+              }
+            },
+            "aDistance": {
+              "dice": {
+                "n": 2,
+                "sides": 10
+              }
+            },
+            "camp": "adverse"
+          }
+        ]
+      },
+      {
+        "id": "demons-inferieurs-furie",
+        "min": 9,
+        "max": 10,
+        "label": "Furies du Chaos",
+        "ops": [
+          {
+            "op": "summon",
+            "creature": {
+              "id": "furie-du-chaos"
+            },
+            "count": {
+              "dice": {
+                "n": 1,
+                "sides": 10
+              }
+            },
+            "aDistance": {
+              "dice": {
+                "n": 2,
+                "sides": 10
+              }
+            },
+            "camp": "adverse"
+          }
+        ]
+      }
+    ]
+  },
+  {
     "id": "invocations-sans-nom",
     "type": "tables",
     "kind": "tiree",
@@ -59207,6 +59368,92 @@
                 "id": "erudit"
               },
               "niveau": 3
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "intensite-du-feu",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "Intensité du feu",
+    "source": {
+      "book": "mer-des-griffes",
+      "page": 115,
+      "note": "MDG 13 l.594-601 ; EER 014 l.70-77"
+    },
+    "maison": "La bataille finie, le feu se joue encore au même rythme tant qu’un membre du groupe est debout à bord et qu’il reste des Blessures à la coque ; puis il est éteint. #7421",
+    "die": {
+      "n": 1,
+      "sides": 10
+    },
+    "entries": [
+      {
+        "id": "mourant",
+        "min": 1,
+        "max": 1,
+        "label": "Mourant",
+        "ops": [
+          {
+            "op": "removeCondition",
+            "id": {
+              "id": "en-flammes-navire"
+            },
+            "value": {
+              "dice": {
+                "n": 1,
+                "sides": 10
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "stable",
+        "min": 2,
+        "max": 4,
+        "label": "Stable",
+        "ops": []
+      },
+      {
+        "id": "intense",
+        "min": 5,
+        "max": 8,
+        "label": "Intense",
+        "ops": [
+          {
+            "op": "condition",
+            "id": {
+              "id": "en-flammes-navire"
+            },
+            "value": {
+              "dice": {
+                "n": 1,
+                "sides": 10
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "grandissant",
+        "min": 9,
+        "max": 10,
+        "label": "Grandissant",
+        "gagne": true,
+        "ops": [
+          {
+            "op": "condition",
+            "id": {
+              "id": "en-flammes-navire"
+            },
+            "value": {
+              "dice": {
+                "n": 1,
+                "sides": 10
+              }
             }
           }
         ]

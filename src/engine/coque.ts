@@ -1,8 +1,10 @@
-import type { Combatant, VehicleData } from './types';
+import type { CargoOverload } from './seaVoyage';
+import type { Combatant, LigneDeDR, VehicleData } from './types';
 import type { CombatantEnVoie } from './vehicle';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import type { FamilleDEngin } from '../data/schemas/grammaire/valeurs';
+import { garanti } from '../lib/garanti';
 import { memoParIdentite } from '../lib/memoParIdentite';
 import { findTableEntryIndex, tableOuverte } from './tables';
 
@@ -32,6 +34,11 @@ export type ProcedureDeVoie = EntreeDuDataset<'voiesDeDeplacement'>['procedure']
 export const procedureDeLaVoie = (voie: string | undefined, cat: Catalogue = catalogueDuProcessus()): ProcedureDeVoie =>
   entreeDe('voiesDeDeplacement', voie, cat)?.procedure ?? 'route';
 
+/** Les mètres qu'un point de Mouvement avance en un Round de combat sur la voie `voie` ; sans voie, sur celle de la route.
+ *  MDG 13 l.49 ; DPG 28 l.19 */
+export const metresParPoint = (voie: string | undefined, cat: Catalogue): number =>
+  garanti(entreeDe('voiesDeDeplacement', voie, cat) ?? voieSansVehicule(cat), voie, 'voie de la coque').metresParPoint;
+
 /** La voie `voie` se fait-elle par la route ; sans voie, oui. */
 export const estVoieTerrestre = (voie: string | undefined, cat: Catalogue = catalogueDuProcessus()): boolean =>
   procedureDeLaVoie(voie, cat) === 'route';
@@ -39,6 +46,10 @@ export const estVoieTerrestre = (voie: string | undefined, cat: Catalogue = cata
 /** La voie d'un trajet sans véhicule : la première que joue la route. LDB 51 l.178-189 */
 export const voieSansVehicule = (cat: Catalogue = catalogueDuProcessus()): EntreeDuDataset<'voiesDeDeplacement'> | undefined =>
   collectionDuCatalogue('voiesDeDeplacement', cat).find((v) => v.procedure === 'route');
+
+/** La ligne de DR que la `surcharge` donne à qui tient la barre, liée à sa table `ref` ; aucune sans palier. MSRC 07 l.182 ; EER 014 l.37. PUR. */
+export const ligneDeSurcharge = (surcharge: CargoOverload, ref: LigneDeDR['ref']): LigneDeDR[] =>
+  (surcharge.drDeManoeuvre !== 0 ? [{ label: surcharge.label, dr: surcharge.drDeManoeuvre, famille: 'circonstance', ref }] : []);
 
 /** EDOC 07 l.332-334 ; MDG 13 l.568-582 */
 export function isVehicle(c: Pick<Combatant, 'bodyShape'>): boolean {

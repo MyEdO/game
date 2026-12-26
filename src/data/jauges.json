@@ -978,6 +978,23 @@
           "page": 124,
           "note": "ch.14 « Navigation à bord de grands vaisseaux » — MODIFICATEURS DE MORAL (l.147-179)."
         }
+      },
+      {
+        "id": "famine",
+        "label": "L'équipage souffre de la famine",
+        "effect": {
+          "sign": -1,
+          "dice": {
+            "n": 4,
+            "sides": 10
+          }
+        },
+        "groupe": "nourriture",
+        "source": {
+          "book": "mer-des-griffes",
+          "page": 124,
+          "note": "ch.14 « Navigation à bord de grands vaisseaux » — MODIFICATEURS DE MORAL (l.147-179)."
+        }
       }
     ],
     "paliers": [
@@ -3058,7 +3075,7 @@
       },
       {
         "id": "du-regle",
-        "label": "Un dû versé à temps",
+        "label": "Un engagement tenu",
         "effect": {
           "sign": 1,
           "dice": {

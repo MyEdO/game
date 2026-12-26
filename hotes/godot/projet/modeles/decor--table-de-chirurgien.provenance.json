@@ -1,0 +1,13 @@
+{
+  "model": "decor--table-de-chirurgien.glb",
+  "model_sha256": "b17e35bbcbcffda9bdfc84cc5cab09dde628d958f2758ddc276dbb66b1ecda7c",
+  "importe_le": "2026-12-25",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

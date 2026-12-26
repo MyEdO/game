@@ -25,13 +25,15 @@ import {
   thirstCharPenalties,
   feedFromMeal,
   lotPerime,
+  joursALaTable,
   mangerLaCale,
-  noterLeRepas,
-  lassitudeDuJour,
+  manquesDeVivres,
   vivrePerissable,
   donnerLesRations,
   entamerLesVivresAssures,
   etapesAssurees,
+  noterLeRepas,
+  lassitudeDuJour,
 } from './provisions';
 import { applyOps, opSansObjet, type GameOp } from './ops';
 import { jourDEau, jourDeVivres, testDePrivation } from './privation.testkit';
@@ -134,6 +136,29 @@ describe('donnerLesRations — une par une au membre qui en a le moins, sans pla
     const pauvre = { ...hero(), id: 'pauvre' };
     donnerLesRations([riche, pauvre], 3, fabriqueLocale('don'), catalogueDu({}), { libelle: fixtureText('Fourrage') });
     expect([rationCount(riche), rationCount(pauvre)]).toEqual([3, 2]);
+  });
+});
+
+describe('la table du groupe (LDB 18 l.338 ; MyEdO/game#7827)', () => {
+  const [riche, pauvre] = [() => ({ ...hero({ rations: 5 }), id: 'riche' }), () => ({ ...hero(), id: 'pauvre' })];
+
+  it('le sac trop plein sert les autres d’abord : le manque ne compte que ce que nul ne porte', () => {
+    const table = [riche(), pauvre()];
+    expect([...manquesDeVivres(table, 2, catalogue)]).toEqual([]);
+    expect([...manquesDeVivres(table, 4, catalogue)].map(([h, n]) => [h.id, n])).toEqual([['pauvre', 3]]);
+    expect(joursALaTable(table, catalogue)).toBe(2);
+    expect(joursALaTable(table, catalogue, new Set(['riche'])), 'le riche nourri sans ration, son sac reste à la table').toBe(5);
+  });
+
+  it('un paquet de rations compte chacune de ses unités, et se mange unité par unité', () => {
+    const h = { ...hero(), items: [{ ...ration('paquet'), qty: 3 }] };
+    expect([rationCount(h), joursALaTable([h], catalogue)]).toEqual([3, 3]);
+    jourDeVivres(h, rationsDuSac(h), 30, makeRNG(1), catalogue);
+    expect(rationCount(h)).toBe(2);
+  });
+
+  it('nul vivant qui ait faim : la table tient sans fin', () => {
+    expect([joursALaTable([], catalogue), joursALaTable([{ ...pauvre(), dead: true }], catalogue)]).toEqual([Infinity, Infinity]);
   });
 });
 
@@ -617,6 +642,12 @@ describe('régime de bord — écrit en mangeant (MDG 14 l.230-232)', () => {
     expect(r2.ate).toBe(false);
     expect(cale.lots.map((l) => l.rations)).toEqual([1]);
     expect(rationCount(ogre)).toBe(2);
+  });
+
+  it('mangerLaCale dit le dernier jour à jeun quand aucune bouche ne mange, pas quand une seule mange (MDG 14 l.171, l.179)', () => {
+    const cale = lotsDeCale({ [FRAIS]: 4 }, 0);
+    expect(mangerLaCale(cale, 3, 2, 0, catalogue)).toMatchObject({ aJeun: false, manque: 2 });
+    expect(mangerLaCale(cale, 3, 3, 0, catalogue)).toMatchObject({ aJeun: true, manque: 5 });
   });
 
   it('mangerLaCale rend le repas de chaque jour : le vivre qui a nourri seul toutes les bouches, absent si mêlé ou à court', () => {

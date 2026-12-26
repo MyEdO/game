@@ -24,6 +24,7 @@ import { progressionModeSchema } from './naval-progression';
 import { missileBypassSchema } from '../grammaire/valeurs';
 import { waterAppliesToSchema, waterTableSchema } from './water-exposure';
 import { rigSchema } from './vehicles';
+import { coteDeCoqueSchema } from '../grammaire/localisation';
 import { posteSideSchema } from '../grammaire/valeurs';
 import { attackKindSchema } from '../grammaire/valeurs';
 import { trappingCategorieSchema } from '../grammaire/valeurs';
@@ -82,6 +83,7 @@ const MIGRES: readonly [string, unknown, Record<string, string>][] = [
     ingestion: 'Ingestion', immersion: 'Immersion',
   }],
   ['rigDuNavire (gréement dérivé)', rigSchema, { avirons: 'Avirons', voile: 'Voile', mixte: 'Mixte (voile et avirons)' }],
+  ['tables-de-coque.tirage (côté de l’attaque)', coteDeCoqueSchema, { avant: 'Avant', cote: 'Côté', arriere: 'Arrière' }],
   ['posteSideSchema (bord du poste, fiche de navire)', posteSideSchema, {
     proue: 'Proue', tribord: 'Tribord', poupe: 'Poupe', babord: 'Bâbord',
   }],

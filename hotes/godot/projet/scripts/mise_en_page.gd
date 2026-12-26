@@ -81,6 +81,8 @@ const LACETS_DES_CAPS := {N = 0.0, NO = PI / 4.0, O = PI / 2.0, SO = 3.0 * PI / 
 const LACETS_DES_BORDS := {proue = 0.0, tribord = -PI / 2.0, poupe = PI, babord = PI / 2.0}
 ## L'écart, en pixels, entre une bulle et le point de l'écran qu'elle désigne.
 const ECART_DE_BULLE := 12.0
+## Ce qu'un intertitre laisse libre au bout de sa rangée, moins qu'un élément : le flux peut rétrécir d'un défilement.
+const JEU_DE_LA_RANGEE := 24.0
 ## L'écart d'une fenêtre posée en bas de la scène au bas de la scène et au meuble de l'actif, en pixels.
 const ECART_DU_MEUBLE := 8.0
 ## La largeur la plus grande d'un bandeau de jet, en pixels.
@@ -997,6 +999,21 @@ static func bulle_au_dessus(point: Vector2, largeur: float, hauteur: float) -> V
 	return Vector2(point.x - largeur / 2.0, point.y - hauteur - ECART_DE_BULLE)
 
 
+## Le bord gauche d'une bulle de `largeur` qui voudrait commencer à `x`, tenue dans un écran de `largeur_d_ecran`.
+static func bulle_dans_l_ecran(x: float, largeur: float, largeur_d_ecran: float) -> float:
+	return clampf(x, 0.0, maxf(0.0, largeur_d_ecran - largeur))
+
+
+## Le bord gauche de la pointe d'une bulle, `pointe` dans la bulle centrée à `voulu`, quand la bulle commence à `tenu`.
+static func pointe_de_bulle(pointe: float, voulu: float, tenu: float) -> float:
+	return pointe + voulu - tenu
+
+
+## La largeur que tient un intertitre dans un flux de `largeur` : toute la rangée, moins `JEU_DE_LA_RANGEE`.
+static func largeur_d_intertitre(largeur: float) -> float:
+	return maxf(0.0, largeur - JEU_DE_LA_RANGEE)
+
+
 ## Le coin d'une bulle de `largeur` sur `hauteur`, alignée à droite du point `point` de l'écran, au-dessus de lui.
 static func bulle_au_dessus_a_droite(point: Vector2, largeur: float, hauteur: float) -> Vector2:
 	return Vector2(point.x - largeur, point.y - hauteur - ECART_DE_BULLE)
@@ -1013,16 +1030,16 @@ static func au_dessus_du_meuble(hauteur: float) -> float:
 	return -ECART_DU_MEUBLE - (hauteur + ECART_DU_MEUBLE if hauteur > 0.0 else 0.0)
 
 
-## Le décalage horizontal du poste de l'actif, de `largeur`, posé au centre d'une scène de `largeur_de_scene` qui part de
-## `origine` (abscisses de l'écran) : nul tant que ce centre le tient entre `gauche`, le bord droit de l'ordre du tour, et `droite`, le bord gauche de la fin du
-## tour, à `ECART_DU_MEUBLE` de chacun ; sinon, ce qui le centre dans cette place.
-static func decalage_du_poste(origine: float, largeur_de_scene: float, largeur: float, gauche: float, droite: float) -> float:
-	var debut := gauche + ECART_DU_MEUBLE
-	var fin := droite - ECART_DU_MEUBLE
-	var centre := origine + largeur_de_scene / 2.0
-	if centre - largeur / 2.0 >= debut and centre + largeur / 2.0 <= fin:
-		return 0.0
-	return (debut + fin) / 2.0 - centre
+## Le décalage horizontal du meuble de l'actif, posé au centre d'une scène de `largeur_de_scene` qui part de `origine`
+## (abscisses de l'écran), qui le centre sur la fenêtre, de `largeur` : sa place ne dépend pas de la fiche ouverte.
+static func decalage_du_meuble(origine: float, largeur_de_scene: float, largeur: float) -> float:
+	return largeur / 2.0 - origine - largeur_de_scene / 2.0
+
+
+## La hauteur d'un panneau posé en haut d'une scène de `hauteur_de_scene`, au-dessus d'un meuble de `hauteur`
+## (`au_dessus_du_meuble`).
+static func hauteur_au_dessus_du_meuble(hauteur_de_scene: float, hauteur: float) -> float:
+	return hauteur_de_scene + au_dessus_du_meuble(hauteur)
 
 
 ## La largeur d'un bandeau de jet centré sur une scène qui commence à `origine` (abscisses de l'écran) et fait
@@ -1048,10 +1065,12 @@ static func gauche_de_la_chronique(libre: float) -> float:
 
 
 ## Le décalage vertical du bas de la chronique, à `ECART_DU_MEUBLE` au-dessus de la fin du tour, de `hauteur_du_tour`,
-## posée au bas de la scène à `ECART_DU_MEUBLE` ; au-dessus du poste de l'actif, de `hauteur_du_poste` et posé de même,
-## quand la place `libre` à sa droite est plus étroite que `LARGEUR_DE_LA_CHRONIQUE`.
-static func bas_de_la_chronique(libre: float, hauteur_du_poste: float, hauteur_du_tour: float) -> float:
-	return -2.0 * ECART_DU_MEUBLE - (hauteur_du_tour if libre >= LARGEUR_DE_LA_CHRONIQUE else maxf(hauteur_du_poste, hauteur_du_tour))
+## dont le bas est décalé de `bas_du_tour` de celui de la scène ; au-dessus du poste de l'actif, de `hauteur_du_poste`,
+## posé au bas de la scène à `ECART_DU_MEUBLE`, quand la place `libre` à sa droite est plus étroite que
+## `LARGEUR_DE_LA_CHRONIQUE`.
+static func bas_de_la_chronique(libre: float, hauteur_du_poste: float, hauteur_du_tour: float, bas_du_tour: float) -> float:
+	var dessus_du_tour := hauteur_du_tour - bas_du_tour
+	return -ECART_DU_MEUBLE - (dessus_du_tour if libre >= LARGEUR_DE_LA_CHRONIQUE else maxf(hauteur_du_poste + ECART_DU_MEUBLE, dessus_du_tour))
 
 
 ## Le coin haut-gauche d'une liste de `taille` ouverte au-dessus d'un socle dont le haut est à `haut`, à

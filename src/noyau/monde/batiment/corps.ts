@@ -9,10 +9,11 @@ import { lotDe } from '../bati/lot';
 import type { PorteDuBati } from '../bati/portesDuBati';
 import { HAUTEUR_DE_BAIE_M, PARAPET, type PlanDeRonde } from '../bati/ronde';
 import { largeurDeBaie } from '../bati/visExterieure';
+import type { Vitre } from '../bati/vitres';
 import type { Emprise, Scene } from '../scene';
 import { pendreLesPortesDuRez } from './batir';
 import { type BalconDuCorps, boutsDeVolee, type CorpsDuNiveau, dansUn, planDuBatiment, type PlanDuBatiment, PlanRefuse, type Paroi, tremiesDe } from './plan';
-import { desservir, type Vitre } from './volees';
+import { desservir } from './volees';
 
 const enPoints = (plan: Emprise3) => plan.anneau.map(([x, y]) => ({ x, y }));
 

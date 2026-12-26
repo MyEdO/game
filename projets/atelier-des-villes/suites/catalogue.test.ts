@@ -22,6 +22,7 @@ function monte(vignetteDuTrace: typeof trace.vignetteDuTrace) {
     trace: { ...trace, vignetteDuTrace }, formulaire, catalogue, secteurs: vu, modeleInitial: formulaire.empriseNeuve(catalogue), repere, selection: 'logis', dossierEnseignes: 'enseignes',
     fond: { centre: { x: 12, y: 12 }, largeur: 20, url: undefined, matrice: undefined, fortifications: undefined },
     ecriture: { ouvrir() {}, suivre() {}, envoyer() {}, geste: (suite) => { vu = suite as Etat['secteurs']; } }, voir3d() {},
+    ouvrage: () => ({ nom: 'essai', contenu: '' }),
   });
   return { emprise: () => vu[0].emprises[0] };
 }
