@@ -147,8 +147,6 @@ const effetsDObjetPorte = restreindreSousPortee(z.array(triggeredEffectSchema), 
       return 'Une référence d’objet de campagne au réveil exige un flux exécutable sans fenêtre.';
     return;
   }
-  if (trigger === 'onRoundEnd' && flow.kind !== 'test' && avecFenetre)
-    return 'Une référence d’objet de campagne en fin de Round exige un Test à la racine du flux ou un flux sans Test.';
   if (optional === true && !avecFenetre)
     return 'Ce déclencheur n’ouvre pas de choix pour un effet facultatif sans fenêtre.';
 });

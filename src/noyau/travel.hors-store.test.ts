@@ -854,7 +854,7 @@ describe('Montures & attelages (EDOC 7, règle optionnelle voyage-allures)', () 
     ]);
   });
 
-  it('budget EN SELLE (LDB 51 l.195) : les heures déjà chevauchées du jour l’épuisent, pas celles marchées', () => {
+  it('budget EN SELLE (LDB 51 l.195) : les heures déjà faites du jour l’épuisent, chevauchées ou marchées', () => {
     reglerLaPartie('voyage-allures', true);
     const h = hero();
     setup(map(), [h], [mountPossession('m1', h.id)]);
@@ -864,9 +864,13 @@ describe('Montures & attelages (EDOC 7, règle optionnelle voyage-allures)', () 
     banc.getState().partirEnVoyage('r1', 'monture', { allure: 'trot' });
     expect(banc.getState().travelPlan).toBeNull();
     expect(banc.getState().pendingDeparture?.cause).toBe('budget');
-    // Test opposé : 6 h MARCHÉES n'usent pas le budget en selle — le groupe monté part et arrive.
     banc.setState({ pendingDeparture: null, travelDayHours: { day: jour, foot: 6, mount: 0, marched: false } });
     banc.getState().partirEnVoyage('r1', 'monture', { allure: 'trot' });
+    expect(banc.getState().travelPlan).toBeNull();
+    expect(banc.getState().pendingDeparture?.cause).toBe('budget');
+    // Test opposé : une allure plus longue, choisie au départ, laisse des heures.
+    banc.setState({ pendingDeparture: null });
+    banc.getState().partirEnVoyage('r1', 'monture', { allure: 'trot', hoursPerDay: 12 });
     expect(banc.getState().pendingDeparture).toBeNull();
     expect(positionDuGroupe(banc.getState())?.lieu).toBe('pb');
   });

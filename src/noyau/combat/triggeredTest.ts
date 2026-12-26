@@ -297,6 +297,8 @@ import {
   taireLesDons,
 } from '../combatFlow';
 import { ralentirLaCharge } from './chargeDeChoc';
+import { confierALaPerte } from './effetsDuCoup';
+import { endShanty } from '../shipCrew';
 import { desarconner, quitterLaRencontre, sAccrocher, subirEnSelle } from './desarconnement';
 import { campDuJet, entreeDeConsequencePerdue, entreeDeSansObjet, type EntreeDuJournal, type RaisonDuRefus, type SujetDuCamp } from '../../engine/journal';
 
@@ -1805,17 +1807,18 @@ export function handleConditionGained(get: Get, set: SetFn, c: Combatant, name: 
 
 /** Joue les effets `onWoundLoss` de `c`, qui vient de perdre `woundsDealt` Blessures de ces Types de Dégâts, et rend leurs lignes :
  *  à la perte hors d'un coup (`setWoundsLostHook`), et au coup encaissé, après ses Blessures critiques (`encaisserLeCoup`,
- *  Projectile magique). LDB 85 l.59, l.310 ; CRB 021 l.274 ; CRB 074 l.11 ; CRB 115 l.23, l.74 */
+ *  Projectile magique) ; sa Chanson de marin prend fin (`endShanty`, MDG 09 l.38). LDB 85 l.59, l.310 ; CRB 021 l.274 ; CRB 074 l.11 ; CRB 115 l.23, l.74 */
 export function reactionsALaPerte(get: Get, set: SetFn, c: Combatant, woundsDealt: number, typesDesDegats: readonly string[]): EntreeDuJournal[] {
   const { battle } = get();
   if (porteurParId(get(), c.id) !== c) return [];
-  const lines: EntreeDuJournal[] = [];
+  const lines: EntreeDuJournal[] = endShanty(get, c);
   emitCombatEvent('onWoundLoss', { get, set, battle: inBattleId(battle, c.id) ? battle : null, self: c, sink: (entree) => lines.push(entree), triggerCtx: { woundsDealt, typesDesDegats } });
   return lines;
 }
 
-/** `reactionsALaPerte` de `c`, au journal. */
+/** `reactionsALaPerte` de `c`, au journal, ou confiées au coup dont elle est la perte (`confierALaPerte`). */
 export function handleWoundsLost(get: Get, set: SetFn, c: Combatant, woundsDealt: number, types: readonly string[]): void {
+  if (confierALaPerte(get, set, c, { genre: 'perte', cibleId: c.id, perdues: woundsDealt, types })) return;
   enfilerAuJournal(get, set, reactionsALaPerte(get, set, c, woundsDealt, types), c.id);
 }
 

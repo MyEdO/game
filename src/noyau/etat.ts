@@ -87,6 +87,7 @@ import type {
   Suite,
   DeviationCtx,
   CommandeDOuvrage,
+  EffetDuCoup,
 } from './pendings';
 import type { MedicState } from './acteDeSoin';
 import type { PendingRest } from './restFlow';
@@ -194,8 +195,9 @@ export interface MembreDuBord { combattant: Combatant; poste: PosteDuBord }
 /** Une étape suspendue au sort de son coup (`etapeId` : Déviation `self`, Piège-à-lame, dé de la pièce que le coup menace, Test ou
  *  choix que le coup a posé ; ou la clé d'une touche, `ToucheSansJet.avantLeCoup`) : `avantLeCoup`, le porteur tel qu'avant le coup (`instantaneAvantLeCoup`), retirée quand l'étape
  *  est jouée ou tombe ; `ctx`,
- *  le coup dévié, que le dé de la pièce recompte. LDB 17 l.32 ; LDB 63 l.32 ; ADE3 27 l.25 */
-export interface CritiqueSuspendu { etapeId: string; porteurId: string; avantLeCoup: Combatant; ctx?: DeviationCtx }
+ *  le coup dévié, que le dé de la pièce recompte ; `effets`, ce que le coup fait aux autres et qui attend cette étape
+ *  (`combat/effetsDuCoup.ts`). LDB 17 l.32 ; LDB 63 l.32 ; ADE3 27 l.25 */
+export interface CritiqueSuspendu { etapeId: string; porteurId: string; avantLeCoup: Combatant; ctx?: DeviationCtx; effets?: readonly EffetDuCoup[] }
 
 /** Une bande de la rencontre : ses membres présents au début du combat, et ceux déjà comptés tués ou réduits à 0
  *  Blessure. MSRC 14 l.163-165 */
@@ -1344,7 +1346,8 @@ export interface EtatDeJeu {
   /** Sauvetage par le Destin en attente, TÊTE de sa file (LDB 17 l.29-32) ; avant les Dégâts, la touche suspendue que sa
    *  reprise rejoue, coup ou Projectile magique (CRB 025 l.25 ; CRB 070 l.31). Posé par `ouvrirLaFenetreDuDestin`. */
   pendingFateSave: ({ heroId: string } & (
-    | { source: 'hit'; avantLeCoup: Combatant; cause: Extract<CauseDuDeces, { genre: 'coup' }> }
+    /** `effets` : ce que le coup fait aux autres et qui attend ce choix ; `tranchee` : le choix est fait, ils se jouent. LDB 17 l.32 */
+    | { source: 'hit'; avantLeCoup: Combatant; cause: Extract<CauseDuDeces, { genre: 'coup' }>; effets?: readonly EffetDuCoup[]; tranchee?: true }
     | { source: 'avantLesDegats'; suite: SauvegardeSuite; cause: Extract<CauseDuDeces, { genre: 'coup' }> & { assaillantId: string } }
     | { source: 'immediate' | 'slow'; cause: CauseDuDeces }
   )) | null;
@@ -1488,10 +1491,10 @@ export interface EtatDeJeu {
   /** Fenêtres d'exposition ouvertes. LDB 20 l.206 */
   etatDeContagion: EtatDeContagion;
   /** Budget d'heures de voyage CONSOMMÉ le jour calendaire courant (#340) — SOURCE UNIQUE keyée sur
-   *  `dayIndex(gameTime)`, remise à zéro au franchissement de jour. `foot`/`mount` = heures à pied / en
-   *  selle déjà parcourues aujourd'hui (le budget RAW de 6 h se compte PAR JOUR, pas par trajet) ;
+   *  `dayIndex(gameTime)`, remise à zéro au franchissement de jour. `foot`/`mount`/`roule` = heures à pied, en
+   *  selle, en véhicule (absente : aucune) déjà parcourues aujourd'hui (le budget RAW de 6 h se compte PAR JOUR, tous modes) ;
    *  `marched` = la marche forcée du jour a déjà été testée (un seul Test de Résistance/jour, LDB 51 l.195). */
-  travelDayHours: { day: number; foot: number; mount: number; marched: boolean };
+  travelDayHours: { day: number; foot: number; mount: number; roule?: number; marched: boolean };
   /** Dernier jour calendaire (index d'horloge) où une NUIT a été jouée (`sleepParty`/`buildNightCascade`), ou dormie
    *  par le groupe au monde sous un tour de campagne (`runDailyUpkeep`, MyEdO/game#7163) — garde de la « nuit forcée » maison (#340) : un jour franchi au-delà sans sommeil coûte 1 Exténué. */
   lastNightDay: number;

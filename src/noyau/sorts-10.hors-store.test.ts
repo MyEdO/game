@@ -308,6 +308,14 @@ describe('Magie du Chaos (EDOC 13)', () => {
     lancer(m, 'parole-de-tzeentch', { sur: ['h'], test: 99 });
     expect([etats(m, 'h', 'inconscient'), corruptionDe(m, 'h')]).toEqual([[1], 1]);
   });
+  it('Parole de Tzeentch hors combat : les États partis, un seul Test de Résistance, au premier Round qui passe', () => {
+    const b = ouvrir('4e', [mage(carac({ intelligence: 80 })), pion('h', 'heros', 7, carac({ intelligence: 30, endurance: 40 }))], {}, false);
+    lancer(b, 'parole-de-tzeentch', { sur: ['h'], test: 50 });
+    projeterLesEtats(lu(b, 'h'), []);
+    lesDesA(5, 85, () => b.getState().avancerLeTemps(60));
+    draineCascade(b.getState, 40, (e) => (e.target != null ? 85 : undefined));
+    expect([corruptionDe(b, 'h'), effetsDe(lu(b, 'h'), 'parole-de-tzeentch').length]).toEqual([1, 0]);
+  });
   it('Percevoir l’écheveau dit la Motivation et l’intention d’une cible en vue', () => {
     const b = ouvrir('4e', [mage(), ennemi({}, 25)]);
     lancer(b, 'percevoir-l-echeveau', { sur: ['e'] });

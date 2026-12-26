@@ -86,7 +86,7 @@ import type { CiblesAcquises, TypeAcquis } from '../engine/psychology';
 import type { SuiteDeCorruption } from '../engine/corruption';
 import type { CiblePsy } from '../engine/psych/ciblage';
 import type { RecapLine } from './recapLine';
-import type { FaitApplique } from '../engine/faits';
+import type { FaitApplique, FaitDAvantage } from '../engine/faits';
 import type { SourceDuFait } from '../engine/journal';
 import type { RollLineParts } from './ligneDeJet';
 import type { RollParticipant, MultiPending, PendingBase } from './rollFlowFactory';
@@ -512,6 +512,8 @@ export type PendingAttack = {
   lieuDuCritique?: HitLocation;
   /** Attaque-Action en mode « des deux armes » (main directrice) : chaîne une 2ᵉ frappe si elle touche (LDB 10 l.767-773). */
   dualMode?: boolean;
+  /** Le Test de Main ensanglantée de la main secondaire est passé pour cette Action des deux armes. AA 07 l.117 */
+  secondeMainEprouvee?: boolean;
   /** Cette attaque EST la 2ᵉ frappe (off-hand) d'un Maniement de deux armes : jet imposé, pas de relance. */
   dualSecond?: boolean;
   /** L'id de la manœuvre que joue une attaque GRATUITE de créature de mêlée (Morsure/Attaque caudale/Tentacules/Piétinement — trait ou
@@ -1018,15 +1020,14 @@ export interface ToucheDeProjectile {
 /**
  * L'ENCHAÎNEMENT qui suit un coup appliqué (#1508) — une DÉCLARATION du site d'origine, jamais un
  * défaut muet : chaque site dit LEQUEL des balayages il a tranché, y compris « aucun ». Qui pose quoi :
- *  - `hero` : Frappe Mortelle du héros interactif (LDB 14 l.9), posée par `jetValider('attaque')` (ni
- *    Maniement de deux armes, ni Maladresse de l'attaquant), par le coup dans le dos (`jetValider('fuite')`), et par la gratuite de talent (`applyTalentFreeAttack`) d'un
- *    porteur que l'IA ne conduit pas. `wasChain` = ce coup était-il déjà un maillon d'un balayage en cours.
+ *  - `balayage` : la Frappe Mortelle d'un coup (LDB 14 l.9 ; LDB 85 l.362), posée par `jetValider('attaque')` (ni
+ *    Maniement de deux armes, ni Maladresse de l'attaquant), par le coup dans le dos (`jetValider('fuite')`), et par la gratuite de talent (`applyTalentFreeAttack`) ;
+ *    la machine l'enchaîne quand elle conduit l'attaquant (`aiDriven`), sinon une fenêtre l'offre. `wasChain` = ce coup était-il déjà un maillon d'un balayage en cours.
  *    Jugée sur la touche RÉELLE : l'enchaînement EXIGE une cible TUÉE, donc il se décide APRÈS le dé
  *    de sauvegarde, qui décide de la mort ;
  *  - `chaine` : maillon de balayage encore à jouer (`ChaineDeBalayage`), posé par `runCleaveChain` — y
  *    compris quand une fenêtre de défense s'interpose, qui le porte dans SA suite ;
- *  - `auto` : balayage de la MACHINE (LDB 85 l.362 : « Toutes les frappes réussies activent la règle
- *    optionnelle Frappe Mortelle »), gardé par `aiDriven` dans `autoCleave` ;
+ *  - `auto` : le défaut d'un coup qui ne déclare rien, balayage de la seule MACHINE (`autoCleave`, LDB 85 l.362) ;
  *  - `tirRapide` : la BOUCLE des Tirs rapides de l'IA (LDB 11 l.97-103), posée par `runPreemptShots` —
  *    les tireurs suivants passent après ce tir, fenêtre de défense comprise (#997). `faits` = les
  *    tireurs déjà passés ce Round ;
@@ -1041,7 +1042,7 @@ export interface ToucheDeProjectile {
  *    posé sur chacun de ses coups par `ouvrirLaSerieSubie` puis `poursuivreLaSerie`. MDG 15 l.145, l.149.
  */
 export type EnchainementDuCoup =
-  | { mode: 'heros'; wasChain: boolean }
+  | { mode: 'balayage'; wasChain: boolean }
   | ({ mode: 'chaine' } & ChaineDeBalayage)
   | ({ mode: 'bordee' } & TirsDeBordee)
   | ({ mode: 'tourbillon' } & ToucheDeTourbillon)
@@ -1118,10 +1119,10 @@ export interface SuiteDeCoup {
   /** L'enchaînement d'après CE coup — DÉCLARÉ par le site d'origine, jamais déduit à la reprise. */
   enchainement?: EnchainementDuCoup;
   /** 2ᵉ frappe du Maniement de deux armes, DÉCLARÉE par le site d'origine de la frappe de la main
-   *  principale : `par` dit qui la joue, la fenêtre `pendingDualStrike` d'un siège humain ou la machine.
+   *  principale : la fenêtre `pendingDualStrike` d'un siège humain ou la machine (`aiDriven`) la joue.
    *  Son jet se tire du coup appliqué (`lancerDeLaSecondeMain`) ; `jet` : le dé qui lui manquait est tombé.
    *  LDB 10 l.767-773 */
-  dualMain?: { offWeaponUid: string; par: 'fenetre' | 'machine'; jet?: number };
+  dualMain?: { offWeaponUid: string; jet?: number };
   /** Ce coup est la 2ᵉ frappe du Maniement de deux armes, qui n'existe que si la 1ʳᵉ a touché : sa touche
    *  donne l'Avantage des deux frappes (`applyAttackResult`). LDB 10 l.773 */
   secondeFrappe?: true;
@@ -1273,6 +1274,29 @@ export interface RenvoiDuCoup extends Pick<PendingAmorti, 'suite'> {
   amorti: AttackResult;
   corps: string[];
 }
+
+/** Un coup d'arme porté, tel que ses effets le relisent. */
+export interface CoupPorte {
+  attackerId: string;
+  targetId: string;
+  weapon: Weapon;
+  res: AttackResult;
+}
+
+/** Ce qu'un coup fait à d'autres que sa victime, et que le Destin de celle-ci peut éviter (`combat/effetsDuCoup.ts`), joué par
+ *  `combatFlow.jouerLEffetDuCoup`. JSON-sérialisable : il attend sur la fenêtre de Destin. LDB 17 l.32 */
+export type EffetDuCoup =
+  /** L'Avantage que le coup a déplacé, `touche` s'il a porté ; `gagnant`, celui dont il est le premier gain du Round. Il se
+   *  défait avec un coup évité. LDB 13 l.123 ; LDB 14 l.219 */
+  | { genre: 'avantage'; faits: readonly FaitDAvantage[]; touche: boolean; gagnant?: string }
+  | { genre: 'critique'; subie: boolean; origine: OrigineCritique; cibleId: string; auteurId?: string; lieu: HitLocation; arme?: Weapon; woundsDealt?: number }
+  | { genre: 'perte'; cibleId: string; perdues: number; types: readonly string[] }
+  | { genre: 'touche'; coup: CoupPorte }
+  | { genre: 'toucheSansJet'; attackerId: string; targetId: string; weapon: Weapon; location?: HitLocation; jet: JetPourToucher; issue?: IssueDeTest; blessures: number }
+  | { genre: 'projectile'; touche: ToucheDeProjectile; lieu: HitLocation; infligees: number; types: readonly string[] }
+  | { genre: 'sort'; sort: SortSurLaCible; blessures: number }
+  | { genre: 'rebond'; touche: ToucheDeProjectile; blessures: number }
+  | { genre: 'apresCoup'; queue: QueueDuCoup };
 
 /** L'APRÈS-COUP d'un coup appliqué (#1508 T3b-4) — UNE liste ordonnée de temps, jouée par
  *  `combatFlow.jouerLApresCoup` depuis le temps porté par la queue (`QueueDuCoup.depuis`). L'ordre est
@@ -1967,13 +1991,14 @@ export type IssueDuCoupDeFuite = 'frapper' | 'laisser' | 'poursuivre';
 /** Ce que devient un coup que la porte d'infraction ne laisse pas partir : il attend un choix ou un Test, ou il est perdu. LDB 40 l.25-31 ; LDB 41 l.76 */
 export type SortDuCoup = 'attend' | 'perdu';
 /** Le coup qu'un Test joué avant lui retient (étapes `protection`, `mainEnsanglantee` et `pointage`), par site de reprise : l'attaque
- *  déclarée `pa` ; une attaque de la série subie, les Tests `franchis` à sa reprise ; un Tir rapide de l'IA, les tireurs
+ *  déclarée `pa` ; le jet de l'attaque des deux armes ouverte (`pendingAttack`) ; une attaque de la série subie, les Tests `franchis` à sa reprise ; un Tir rapide de l'IA, les tireurs
  *  `faits` ; la 2ᵉ frappe de la machine au jet imposé `jet`, `premiere` le reste de l'après-coup de la 1ʳᵉ ; un projectile
  *  de la volée `queue` ; l'attaque gratuite `op` ; la frappe passive du défenseur, à l'après-coup `queue` ; le coup dans le dos de `fuyardId` ; la saisie au vol
  *  de l'arme `arme` que perd `porteurId` ; le guidage à `point` de l'impact de `zoneId` ; le départ du vortex `zoneId` vers `cap` ; le choix `choix` de qui dirige la zone `zoneId` ; le sort jeté
  *  (`pendingCast`), à la case `pose` de sa zone ; le renversement des créatures du chemin de `charge`. LDB 48 l.147 ; VDM 02 l.78 ; ADE II 04 l.287 ; LDB 41 l.142 ; AA 07 l.117 ; MDG 15 l.145 ; LDB 11 l.97-103 ; LDB 10 l.767-773 */
 export type CoupRetenu =
   | { mode: 'declaration'; pa: PendingAttack; title: string; icon: IconId; franchis?: ('protection')[] }
+  | { mode: 'deuxArmes' }
   | { mode: 'serie'; franchis: ('protection' | 'main')[] }
   | { mode: 'tirRapide'; cibleId: string; faits: string[]; franchis: ('protection' | 'main')[] }
   | { mode: 'secondeFrappe'; offWeaponUid: string; jet: number; premiere: QueueDuCoup }
@@ -2244,6 +2269,9 @@ export type Cloture =
   /** CRB 038 l.72+76. Les PB supplémentaires et le solde de la Blessure suivent ses Tests ; `magique` : le coup l'est
    *  (`vientDeMagie`, VDM 13 l.514). */
   | { verbe: 'cloreLeCritique'; cibleId: string; critiqueId: string; regenerable?: string; auteurId: string | null; label: string; location: HitLocation; pertes: GameOp[]; rechute?: number; magique?: true; typesDesDegats?: readonly string[] }
+  /** La cible d'une série d'attaques subies rendue à son hôte après les Tests de sa fin (`combatFlow.sortirDeLaSerieSubie`).
+   *  LDB 18 l.171 */
+  | { verbe: 'sortirDeLaSerieSubie' }
   /** Après-coup d'un coup appliqué (`combatFlow.jouerLApresCoup`), confié à l'étape que son application a poussée
    *  et qui attend (`combatFlow.applyAttackResult`). */
   | { verbe: 'apresCoup'; queue: QueueDuCoup }

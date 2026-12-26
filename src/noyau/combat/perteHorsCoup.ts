@@ -26,6 +26,7 @@ import {
   leverLeSort,
   etapeDeDissipation,
 } from '../combatFlow';
+import { coupDeLaPerte } from './effetsDuCoup';
 import { prendreFeu } from '../incendieDeCoque';
 import { ouvrirLUsure } from '../usureDArmure';
 import { estUnMalefice } from '../revelation';
@@ -34,14 +35,14 @@ import { crochetDeMaladie } from '../maladiesALaPorte';
 import { martyrGuardOf } from './hitModifiers';
 import { jouerLesFinsDEffet, routeTriggeredTest } from './triggeredTest';
 
-/** La perte hors coup est `perdreDesBlessures` sur le porteur tel qu'avant elle ; celle d'une touche, `porterUneTouche` ;
+/** La perte hors coup est `perdreDesBlessures` sur le porteur tel qu'avant elle, ou avant le coup qui l'inflige (`coupDeLaPerte`) ; celle d'une touche, `porterUneTouche` ;
  *  la séquence qu'elle ouvre hors combat et qu'aucun siège ne tient se joue d'office (`ouvrirAuSlotLibre`). LDB 18 l.17 ; CRB 038 l.9 ; AA 07 l.36 */
 export function crochetsDeBlessure(get: Get, set: Set): Required<Pick<OpsCtx, 'onProjectile' | 'onPerteHorsCoup' | 'martyrDe' | 'onBlessureCritique' | 'onDissiper' | 'onTestImpose' | 'onPieceMenacee' | 'onChute' | 'onTempsDeMaladie' | 'onCoqueEnFlammes'>> {
   return {
     ...crochetDuProjectile(get, set),
     onPerteHorsCoup: (cible, perte, sortie) => ouvrirAuSlotLibre(get, set, () => (perte.touche
       ? porterUneTouche(get, set, cible, perte, perte.touche, sortie)
-      : perdreDesBlessures(get, set, cible, perte, sortie, instantaneAvantLeCoup(cible)))),
+      : perdreDesBlessures(get, set, cible, perte, sortie, coupDeLaPerte(cible) ?? instantaneAvantLeCoup(cible)))),
     martyrDe: (cible) => martyrGuardOf(get(), cible, get().catalogue),
     onBlessureCritique: (cible, blessure, sortie, sort) => subirUneBlessureCritique(get, set, cible, blessure, sortie, sort),
     onDissiper: (cible, { sorts, prieres, domaines, chaos, essai }, sortie, auteur) => {

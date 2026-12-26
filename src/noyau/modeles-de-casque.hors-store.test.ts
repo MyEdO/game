@@ -45,6 +45,8 @@ import { zonesDeLaFiche } from '../hote/fiche';
 import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
 import { PASSE } from './laissezPasser.testkit';
+import { elanDe } from '../engine/elan';
+import { porteurParId } from './monde/combatants';
 
 const ADE3 = catalogueDuBanc({ 'armures-ade3': true, 'combat-deviation-critique': true });
 const ETEINTE = catalogueDuBanc();
@@ -313,6 +315,15 @@ describe('le dé de l’armet (ADE3 27 l.21-28)', () => {
       };
       return { ...f, frapper, des, etat, eviter };
     };
+
+    it.each(['heaume', 'armet'])('l’Avantage des deux armes se défait avec le coup, sous le %s (LDB 10 l.773)', (id) => {
+      const f = heros(porte(id), 2);
+      f.frapper(EPEE, true, { suite: { passe: PASSE, enchainement: { mode: 'aucun' }, deferAttackerAdvantage: true, secondeFrappe: true } } as ApplicationDuCoup);
+      const deE = () => elanDe(porteurParId(f.s(), f.e.id)!);
+      f.eviter();
+      expect(deE()).toBe(0);
+    });
+
     const intact = (pb: number) => ({ pb, usure: undefined, critiques: 0, etats: [], destin: 0, suspendus: [] });
 
     it.each<[string, Weapon, number, typeof ADE3]>([
@@ -324,6 +335,7 @@ describe('le dé de l’armet (ADE3 27 l.21-28)', () => {
         expect(f.eviter(), `chemin : dés en attente sous ${id}`).toBe(des);
         f.drainer(3);
         expect([f.etat(), f.s().pendingCascade], id).toEqual([intact(pb), null]);
+        expect(elanDe(porteurParId(f.s(), f.e.id)!), `l’Avantage du coup évité, sous ${id}`).toBe(0);
       }
     });
 

@@ -97,6 +97,8 @@ import {
   reprendreApresSauvegarde,
   cloreLaReprise,
   avancerLaFileDuDestin,
+  jouerLesEffetsEnAttente,
+  relierDAvantLeCoup,
   laisserTomberLeCoup,
   poursuivreLaSerie,
   advanceTurn,
@@ -296,11 +298,6 @@ import {
   backstabWeapon,
   hydrateAttackTR,
 } from '../engine/combat';
-import {
-  setContact,
-  setEngaged,
-} from '../engine/engagement';
-import { setGrapple } from '../engine/grapple';
 import { groupAdvantage, mirrorPools } from '../engine/advantagePool';
 import { avantageDiffere, campGain, cederLeMomentum, spendableAdvantage, startAdvantagePools } from './combat/advantagePool';
 import { ciblesDuGesteOffert, gacherLaVisee, gestesAuGreDe } from './visee';
@@ -1380,9 +1377,6 @@ function resoudreLeCoup(get: Get, set: Set, pa: AttaqueJetee, victimeId?: string
   // mesurée ICI parce qu'elle exclut le balayage que ce site déclare ci-dessous.
   const fumbled = attackerFumbled(lance, weapon, attacker, get().catalogue);
   const off = isDualMain ? paireDeLaDoubleFrappe(get, attacker)?.secondaire : undefined;
-  // L'enchaînement se déclare par le conducteur du frappeur, partition de `aiDriven` (#5042) : la machine joue
-  // son balayage et sa 2ᵉ frappe, le siège humain les choisit à la fenêtre.
-  const machine = aiDriven(get(), attacker);
   const principal = coupPrincipal(get(), attacker, pa);
   // Frénésie (LDB 21 l.33), `grantFreeAttack{available}` : la suite rend l'Action (`restitution`) ;
   // plafond /Round via `freeAttacksThisTurn['arme']`.
@@ -1438,8 +1432,8 @@ function resoudreLeCoup(get: Get, set: Set, pa: AttaqueJetee, victimeId?: string
     // L'ENCHAÎNEMENT se DÉCLARE, toujours : une Maladresse de l'attaquant ou une frappe du Maniement
     // de deux armes n'en ouvrent AUCUN (`aucun`) — sans déclaration, la queue partagée tomberait dans
     // le balayage de la machine (LDB 85 l.362), que ce site écarte. Manœuvre gratuite : LDB 14 l.9.
-    enchainement: tourbillon ?? (fumbled || isDualMain || isDualSecond || pa.tourbillon ? { mode: 'aucun' } : machine ? { mode: 'auto' } : { mode: 'heros', wasChain }),
-    ...(isDualMain && off?.uid ? { dualMain: { offWeaponUid: off.uid, par: machine ? 'machine' as const : 'fenetre' as const } } : {}),
+    enchainement: tourbillon ?? (fumbled || isDualMain || isDualSecond || pa.tourbillon ? { mode: 'aucun' } : { mode: 'balayage', wasChain }),
+    ...(isDualMain && off?.uid ? { dualMain: { offWeaponUid: off.uid } } : {}),
     ...(isDualSecond ? { secondeFrappe: true as const } : {}),
     ...(pa.tirImmobile ? { tirImmobile: true as const } : {}),
     ...(pa.reaction ? { reaction: pa.reaction } : {}),
@@ -2534,7 +2528,7 @@ export function createCombatSlice(get: Get, set: Set) {
       if (!pc || coupEnCours(get()) || !cible || !attaquant || !franchirLaPorte(get, set, attaquant, [agressionDe(cible)], { verbe: 'frapperEnBalayage', args: [targetId] }, { enchaine: true })) return;
       set({ pendingAttack: { attackerId: pc.attackerId, targetId, location: null, result: null, cleave: true } }); // sur l'offre du coup précédent (#5636)
     },
-    frapperDeLaSecondeArme: (targetId: string) => frapperDeLaSeconde(get, set, targetId, false),
+    frapperDeLaSecondeArme: (targetId: string) => frapperDeLaSeconde(get, set, targetId),
 
 
     lancerLeCombat: (encounterId: string, onVictory?: Flow, opts?: Parameters<MachinerieDuNoyau['lancerLeCombat']>[2]) => {
@@ -3083,6 +3077,7 @@ export function choixDuCombat(get: Get, set: Set): Pick<CorpsDesChoix, 'destin' 
       }
       const tete = get().pendingFateSave;
       tranchee = (tete?.source === 'avantLesDegats' || tete?.source === 'hit') && !porteurParId(get(), tete.heroId)?.fate ? tete : null;
+      if (tranchee?.source === 'hit') jouerLesEffetsEnAttente(get, set, tranchee, false);
       if (tranchee) avancerLaFileDuDestin(get, set);
     }
     if (get().pendingFateSave) {
@@ -3100,30 +3095,28 @@ export function choixDuCombat(get: Get, set: Set): Pick<CorpsDesChoix, 'destin' 
       if (p?.source !== 'hit' && p?.source !== 'avantLesDegats') return; // `fateSaveOptions` : seul un coup s'évite
       if (p.source === 'hit') laisserTomberLeCoup(get, set, p); // LDB 17 l.32
       const hero = porteurParId(get(), p.heroId);
-      avancerLaFileDuDestin(get, set);
-      if (!hero) return;
+      if (!hero) return avancerLaFileDuDestin(get, set);
       // LDB 17 l.32 : le porteur rendu à son état d'avant le coup, puis le Point de Destin dépensé ; CRB 025 l.25 : avant
       // les Dégâts, le coup n'a encore rien écrit sur lui.
       if (p.source === 'hit') {
         for (const cle of Object.keys(hero)) if (!(cle in p.avantLeCoup)) delete (hero as unknown as Record<string, unknown>)[cle];
         Object.assign(hero, p.avantLeCoup);
-        // Les liens levés par la mise hors de combat (`clearEngagementOf`), reposés des deux côtés sur les vivants ; un lien
-        // vers un absent ou un hors de combat sort de la liste du héros.
-        for (const [cle, lier] of [['engagedWith', setEngaged], ['contactWith', setContact], ['grapplingWith', setGrapple]] as const) {
-          const vivants = (hero[cle] ?? []).map((id) => porteurParId(get(), id)).filter((o): o is Combatant => !!o && !isOutOfAction(o, get().catalogue));
-          if (hero[cle]) hero[cle] = vivants.map((o) => o.id);
-          for (const o of vivants) lier(hero, o);
-        }
+        relierDAvantLeCoup(get, hero, p.avantLeCoup);
+        const reserves = get().battle?.advantagePools;
+        if (reserves) mirrorPools(reserves, [hero]); // AA 11 l.11-13
       }
       const sacrifice = varierLaReserve(hero, 'fate', -1);
       journaliser(get, set, sacrifice ? [entreeDeFait(hero, sacrifice, { libelle: t('journal.destin.eviter') })] : [], 'information', { actorId: hero.id });
       animositeDuDestin(get, set, hero, p.cause.assaillantId);
+      if (p.source === 'hit') jouerLesEffetsEnAttente(get, set, p, true);
+      avancerLaFileDuDestin(get, set);
       reprendreApresLeChoix(p, 'eviter');
     },
     survivre: () => {
       const p = get().pendingFateSave;
       if (!p || p.source === 'avantLesDegats') return; // `fateSaveOptions` : survivre ne s'offre qu'à la mort
       const hero = porteurParId(get(), p.heroId);
+      if (p.source === 'hit') jouerLesEffetsEnAttente(get, set, p, false);
       avancerLaFileDuDestin(get, set);
       if (!hero) return;
       const defaite = hero.mortEnSuspens?.defaite;
@@ -3136,6 +3129,7 @@ export function choixDuCombat(get: Get, set: Set): Pick<CorpsDesChoix, 'destin' 
     accepter: () => {
       const p = get().pendingFateSave;
       if (!p) return;
+      if (p.source === 'hit') jouerLesEffetsEnAttente(get, set, p, false);
       avancerLaFileDuDestin(get, set);
       reprendreApresLeChoix(p, 'accepter');
     },
@@ -3695,10 +3689,8 @@ export function cloturesDuCombat(get: Get, set: Set) {
         journaliser(get, set, [], 'information', { extra: [evDuGeste('fuite', { id: mover.id, nom: nomDe(mover) }, { verbe: 'seDesengager', voie: 'fuite', cible: { id: foe.id, nom: nomDe(foe) } }, entiteDAction('desengagement'))] });
         // Attaque GRATUITE (elle ne consomme pas l'Action du fuyard, dont c'est le tour) : l'Action rendue
         // est la SUITE du coup, jouée par son après-coup — à la reprise quand le coup est suspendu.
-        // Enchaînement déclaré par le conducteur du frappeur, partition de `aiDriven` (`applyTalentFreeAttack`).
-        const enchainement: EnchainementDuCoup = aiDriven(get(), foe) ? { mode: 'auto' } : { mode: 'heros', wasChain: false };
         const suspended = applyAttackResult(get, set, foe, mover, backstabWeapon(foe, get().catalogue), res,
-          { suite: { passe: garanti(pd.coup, foe.id, 'laissez-passer du coup dans le dos'), restitution: { prevActed: battle.acted }, manoeuvre: { id: 'dos' }, enchainement } });
+          { suite: { passe: garanti(pd.coup, foe.id, 'laissez-passer du coup dans le dos'), restitution: { prevActed: battle.acted }, manoeuvre: { id: 'dos' }, enchainement: { mode: 'balayage', wasChain: false } } });
         const jet = toucheSlot?.jet;
         const broken = jet && !jet.success ? 1 + Math.max(0, -jet.sl) : 0; // échec → 1 + DR négatif (LDB 15 l.66)
         if (suspended) {

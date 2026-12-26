@@ -9281,129 +9281,39 @@
                             "trigger": "onRoundEnd",
                             "on": "soi",
                             "flow": {
-                              "kind": "si",
-                              "condition": {
-                                "kind": "compare",
-                                "subject": {
-                                  "who": "target",
-                                  "condition": []
+                              "kind": "test",
+                              "test": {
+                                "skill": {
+                                  "id": "resistance"
                                 },
-                                "op": "==",
-                                "value": 0
-                              },
-                              "alors": {
-                                "kind": "sequence",
-                                "etapes": [
-                                  {
-                                    "kind": "effet",
-                                    "effet": {
-                                      "type": "ops",
-                                      "on": "target",
-                                      "ops": [
-                                        {
-                                          "op": "leverLEffetDurable",
-                                          "sort": {
-                                            "id": "parole-de-tzeentch"
-                                          }
-                                        }
-                                      ]
-                                    }
+                                "difficulty": "accessible",
+                                "menace": "magie",
+                                "gate": {
+                                  "kind": "compare",
+                                  "subject": {
+                                    "who": "target",
+                                    "condition": []
                                   },
-                                  {
-                                    "kind": "test",
-                                    "test": {
-                                      "skill": {
-                                        "id": "resistance"
-                                      },
-                                      "difficulty": "accessible",
-                                      "menace": "magie"
-                                    },
-                                    "reussite": {
-                                      "kind": "sequence",
-                                      "etapes": []
-                                    },
-                                    "echec": {
-                                      "kind": "si",
-                                      "condition": {
-                                        "kind": "maladresse"
-                                      },
-                                      "alors": {
-                                        "kind": "effet",
-                                        "effet": {
-                                          "type": "ops",
-                                          "on": "target",
-                                          "ops": [
-                                            {
-                                              "op": "rollMutation",
-                                              "table": {
-                                                "id": "edoc-mental-tzeentch"
-                                              }
-                                            },
-                                            {
-                                              "op": "effetDurable",
-                                              "effet": "sans-ambition-courte",
-                                              "durationHours": {
-                                                "times": {
-                                                  "of": {
-                                                    "dice": {
-                                                      "n": 1,
-                                                      "sides": 10
-                                                    }
-                                                  },
-                                                  "factor": 168
-                                                }
-                                              },
-                                              "passive": [
-                                                {
-                                                  "op": "restriction",
-                                                  "gating": {
-                                                    "ambitions": [
-                                                      "ambition-courte"
-                                                    ]
-                                                  }
-                                                }
-                                              ]
-                                            }
-                                          ]
-                                        }
-                                      },
-                                      "sinon": {
-                                        "kind": "effet",
-                                        "effet": {
-                                          "type": "ops",
-                                          "on": "target",
-                                          "ops": [
-                                            {
-                                              "op": "corruption",
-                                              "amount": 1
-                                            }
-                                          ]
-                                        }
+                                  "op": "==",
+                                  "value": 0
+                                }
+                              },
+                              "reussite": {
+                                "kind": "effet",
+                                "effet": {
+                                  "type": "ops",
+                                  "on": "target",
+                                  "ops": [
+                                    {
+                                      "op": "leverLEffetDurable",
+                                      "sort": {
+                                        "id": "parole-de-tzeentch"
                                       }
                                     }
-                                  }
-                                ]
-                              }
-                            }
-                          },
-                          {
-                            "trigger": "onHorloge",
-                            "tousLes": {
-                              "minutes": 1
-                            },
-                            "on": "soi",
-                            "flow": {
-                              "kind": "si",
-                              "condition": {
-                                "kind": "compare",
-                                "subject": {
-                                  "who": "target",
-                                  "condition": []
-                                },
-                                "op": "==",
-                                "value": 0
+                                  ]
+                                }
                               },
-                              "alors": {
+                              "echec": {
                                 "kind": "sequence",
                                 "etapes": [
                                   {
@@ -9422,75 +9332,61 @@
                                     }
                                   },
                                   {
-                                    "kind": "test",
-                                    "test": {
-                                      "skill": {
-                                        "id": "resistance"
-                                      },
-                                      "difficulty": "accessible",
-                                      "menace": "magie"
+                                    "kind": "si",
+                                    "condition": {
+                                      "kind": "maladresse"
                                     },
-                                    "reussite": {
-                                      "kind": "sequence",
-                                      "etapes": []
-                                    },
-                                    "echec": {
-                                      "kind": "si",
-                                      "condition": {
-                                        "kind": "maladresse"
-                                      },
-                                      "alors": {
-                                        "kind": "effet",
-                                        "effet": {
-                                          "type": "ops",
-                                          "on": "target",
-                                          "ops": [
-                                            {
-                                              "op": "rollMutation",
-                                              "table": {
-                                                "id": "edoc-mental-tzeentch"
+                                    "alors": {
+                                      "kind": "effet",
+                                      "effet": {
+                                        "type": "ops",
+                                        "on": "target",
+                                        "ops": [
+                                          {
+                                            "op": "rollMutation",
+                                            "table": {
+                                              "id": "edoc-mental-tzeentch"
+                                            }
+                                          },
+                                          {
+                                            "op": "effetDurable",
+                                            "effet": "sans-ambition-courte",
+                                            "durationHours": {
+                                              "times": {
+                                                "of": {
+                                                  "dice": {
+                                                    "n": 1,
+                                                    "sides": 10
+                                                  }
+                                                },
+                                                "factor": 168
                                               }
                                             },
-                                            {
-                                              "op": "effetDurable",
-                                              "effet": "sans-ambition-courte",
-                                              "durationHours": {
-                                                "times": {
-                                                  "of": {
-                                                    "dice": {
-                                                      "n": 1,
-                                                      "sides": 10
-                                                    }
-                                                  },
-                                                  "factor": 168
+                                            "passive": [
+                                              {
+                                                "op": "restriction",
+                                                "gating": {
+                                                  "ambitions": [
+                                                    "ambition-courte"
+                                                  ]
                                                 }
-                                              },
-                                              "passive": [
-                                                {
-                                                  "op": "restriction",
-                                                  "gating": {
-                                                    "ambitions": [
-                                                      "ambition-courte"
-                                                    ]
-                                                  }
-                                                }
-                                              ]
-                                            }
-                                          ]
-                                        }
-                                      },
-                                      "sinon": {
-                                        "kind": "effet",
-                                        "effet": {
-                                          "type": "ops",
-                                          "on": "target",
-                                          "ops": [
-                                            {
-                                              "op": "corruption",
-                                              "amount": 1
-                                            }
-                                          ]
-                                        }
+                                              }
+                                            ]
+                                          }
+                                        ]
+                                      }
+                                    },
+                                    "sinon": {
+                                      "kind": "effet",
+                                      "effet": {
+                                        "type": "ops",
+                                        "on": "target",
+                                        "ops": [
+                                          {
+                                            "op": "corruption",
+                                            "amount": 1
+                                          }
+                                        ]
                                       }
                                     }
                                   }

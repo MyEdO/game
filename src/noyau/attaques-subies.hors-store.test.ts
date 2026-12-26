@@ -296,7 +296,7 @@ describe('série d’attaques subies hors bataille (#3892)', () => {
   });
 
   /** La série de 2 attaques d'où le héros sort après un Critique encaissé (« Subir ») à la première, la sévérité POSÉE à
-   *  `severite`, la localisation au d100 `lieu`, sa révélation validée, la seconde attaque parée : la série fermée. */
+   *  `severite`, la localisation au d100 `lieu`, sa révélation validée, la seconde attaque parée : la rencontre terminée. */
   function serieFermeeApresUnCritique(severite: number, lieu: number, catalogue?: EntreesDuBanc['catalogue']) {
     const { banc, H } = serieOuverte([22, 23, lieu, 20], 2, undefined, catalogue);
     defendre(banc, 97);
@@ -304,7 +304,6 @@ describe('série d’attaques subies hors bataille (#3892)', () => {
     const pc = banc.getState().pendingCascade!;
     if (pc.participants[pc.cursor].kind === 'critique') banc.getState().jetValider('cascade');
     expect(defendre(banc, 5).hit).toBe(false);
-    expect(banc.getState().serieSubie).toBeNull();
     return { banc, H, etape };
   }
 
@@ -314,6 +313,7 @@ describe('série d’attaques subies hors bataille (#3892)', () => {
 
   it('Critique encaissé pendant la série, maladies « full » : l’Infection mineure s’ouvre à la fermeture et frappe le héros rendu au groupe : LDB 20 l.90', () => {
     const { banc, H } = serieFermeeApresUnCritique(1, 50, composerLeJeu({ regles: { 'maladie-mode': 'full' } }));
+    expect(banc.getState().serieSubie).toBeNull();
     const [etape, ...autres] = etapesDeFinDeRencontre(banc.getState());
     expect(autres).toEqual([]);
     expect(etape).toMatchObject({ kind: 'maladieDeFinDeCombat', meta: { entry: 'infection', disease: 'infection-mineure' } });
@@ -327,6 +327,7 @@ describe('série d’attaques subies hors bataille (#3892)', () => {
 
   it('Critique encaissé pendant la série, maladies « off » : aucune étape de fin de rencontre : LDB 20 l.90', () => {
     const { banc } = serieFermeeApresUnCritique(1, 50, composerLeJeu({ regles: { 'maladie-mode': 'off' } }));
+    expect(banc.getState().serieSubie).toBeNull();
     expect(etapesDeFinDeRencontre(banc.getState())).toEqual([]);
     expect(banc.getState().party[0].diseases ?? []).toEqual([]);
   });
@@ -338,6 +339,14 @@ describe('série d’attaques subies hors bataille (#3892)', () => {
     return ouvertes[0];
   }
 
+  /** Le héros résiste à l'Infection mineure, dernier Test de la fin de rencontre. LDB 20 l.90 */
+  function resisterALInfection(banc: Banc, H: Combatant) {
+    expect(etapesDeFinDeRencontre(banc.getState()).filter((x) => !x.committed).map((x) => x.kind)).toEqual(['maladieDeFinDeCombat']);
+    imposerLesD100(1);
+    banc.getState().jetLancer('cascadeEnBande', H.id);
+    banc.getState().jetValider('cascade');
+  }
+
   /** Lance l'étape `id` de la séquence au d100 `de` POSÉ, puis la valide. */
   function lancerLEtape(banc: Banc, id: string, de: number) {
     imposerLesD100(de);
@@ -345,7 +354,7 @@ describe('série d’attaques subies hors bataille (#3892)', () => {
     banc.getState().jetValider('cascade');
   }
 
-  it('« Coupure à l’orteil » encaissée pendant la série : le Test s’ouvre à la fermeture en étape de la séquence, son échec ampute le héros rendu au groupe : LDB 18 l.171', () => {
+  it('« Coupure à l’orteil » encaissée pendant la série : le Test s’ouvre à la fin de la rencontre en étape de la séquence, son échec ampute le héros : LDB 18 l.171', () => {
     const { banc, H, etape } = serieFermeeApresUnCritique(46, 85);
     expect(etape.table?.result?.id).toBe('coupure-a-l-orteil');
     let s = banc.getState();
@@ -363,11 +372,31 @@ describe('série d’attaques subies hors bataille (#3892)', () => {
     const [amputation] = amputations;
     expect(suite.participants[suite.cursor]).toBe(amputation);
     expect(amputation).toMatchObject({ actorId: H.id, difficulty: 'accessible', label: 'Plaie d’amputation' });
+    expect(banc.getState().serieSubie, 'le héros sort de la série après le dernier de ses Tests').toMatchObject({ cibleId: H.id });
     expect(banc.getState().party[0].traumas?.find((t) => t.traumaId === 'orteil-ampute')).toMatchObject({ location: 'jambeG', count: 1 });
     lancerLEtape(banc, amputation.id, 5);
+    resisterALInfection(banc, H);
     s = banc.getState();
     expect(s.serieSubie).toBeNull();
     expect(s.party[0].traumas?.find((t) => t.traumaId === 'orteil-ampute')).toMatchObject({ location: 'jambeG', count: 1 });
+  });
+
+  /** MUTATION : `sortirDeLaSerieSubie` joué sans attendre les Tests (`cloturer` sans `enAttente`) — rouge, le héros reste
+   *  Inconscient et Sonné au groupe. */
+  it('le Test d’amputation raté de 4 DR en fin de série : l’Inconscient et le Sonné tombent avec la rencontre, comme en bataille : LDB 18 l.53, l.171, l.237 ; #4984', () => {
+    const { banc, H } = serieFermeeApresUnCritique(46, 85);
+    banc.setState({ party: banc.getState().party.map((h) => ({ ...h, characteristics: { ...h.characteristics, endurance: 20 } })) });
+    const enAttente = () => banc.getState().pendingCascade!.participants[banc.getState().pendingCascade!.cursor];
+    lancerLEtape(banc, enAttente().id, 99);
+    const poses = () => faitsDe(banc.getState().journal).filter((f) => f.genre === 'etat' && f.cible === H.id && f.valeur > 0).map((f) => (f.genre === 'etat' ? f.id : ''));
+    const deja = poses().length;
+    lancerLEtape(banc, enAttente().id, 99);
+    expect(poses().slice(deja)).toEqual([COND.aTerre, COND.sonne, COND.inconscient]);
+    resisterALInfection(banc, H);
+    const s = banc.getState();
+    expect(s.serieSubie).toBeNull();
+    expect([COND.sonne, COND.inconscient].map((id) => stacks(s.party[0], id))).toEqual([0, 0]);
+    expect(s.party[0].traumas?.find((x) => x.traumaId === 'orteil-ampute')).toMatchObject({ location: 'jambeG' });
   });
 
   it('« Orteil contusionné » encaissé pendant la série : son Test est la seule fenêtre, sa clôture ouvre la Défense suivante, la série se ferme au compte juste : criticals.json `orteil-contusionne`, LDB 18 l.164 ; #4011', () => {

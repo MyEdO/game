@@ -92,6 +92,7 @@ import { pushDie } from '../rollSeam';
 import { revealPurpose } from '../combatEffects';
 import type { SauvegardeSuite } from '../pendings';
 import { objetDuNarratif } from '../monde/resolveursDuNarratif';
+import { critiqueASubir } from './effetsDuCoup';
 import { reveiller, uneAttaqueLeReveille } from './reveil';
 import { effetsAgissants } from '../../engine/suspension';
 
@@ -299,17 +300,12 @@ export function destinEnAttente(s: Pick<Jeu, 'pendingFateSave' | 'fateSaveQueue'
 export const attendSonDestin = (s: Pick<Jeu, 'pendingFateSave' | 'fateSaveQueue'>, c: Readonly<Combatant>): boolean =>
   !!c.mortEnSuspens || !!destinEnAttente(s, c.id);
 
-/** Les étapes d'une Blessure critique qui reste à subir. LDB 18 l.53 ; LDB 63 l.30 */
-const CRITIQUE_A_SUBIR: ReadonlySet<string> = new Set(['localisationDuCritiqueSansTouche', 'deviation']);
-
 /** `porteurId` tel qu'avant le coup que son Destin peut encore éviter : sa mort attend son choix, ou il lui reste une
  *  Blessure critique de ce coup à subir ; aucun sinon. LDB 17 l.29-32 */
 export function avantLeCoupEnSuspens(s: Pick<Jeu, 'pendingFateSave' | 'fateSaveQueue' | 'critiquesSuspendus' | 'pendingCascade' | 'suspendedCascades'>, porteurId: string): Combatant | undefined {
   const destin = destinEnAttente(s, porteurId);
   if (destin?.source === 'hit') return destin.avantLeCoup;
-  const etapes = [s.pendingCascade, ...s.suspendedCascades].flatMap((c) => c?.participants ?? []);
-  return s.critiquesSuspendus.find((c) => c.porteurId === porteurId && (c.avantLeCoup.fate ?? 0) > 0
-    && etapes.some((e) => e.id === c.etapeId && CRITIQUE_A_SUBIR.has(e.kind)))?.avantLeCoup;
+  return s.critiquesSuspendus.find((c) => c.porteurId === porteurId && (c.avantLeCoup.fate ?? 0) > 0 && critiqueASubir(s, c))?.avantLeCoup;
 }
 
 /** Projectile « constitué de matière organique » (Bouclier anti-flèches, LDB 47) — flag maison
