@@ -487,7 +487,7 @@ export function magazineSize(w: QualityCarrier | undefined, cat: Catalogue = cat
 }
 
 /** Indice d'À répétition de `w`, undefined sans la qualité. CRB 086 l.296 ; LDB 62 l.229 */
-export function indiceDeRepetition(w: QualityCarrier | undefined, cat: Catalogue = catalogueDuProcessus()): number | undefined {
+function indiceDeRepetition(w: QualityCarrier | undefined, cat: Catalogue = catalogueDuProcessus()): number | undefined {
   const r = resolveQualities(w, cat).find((x) => x.caps?.magazine);
   return r ? r.indice ?? 1 : undefined;
 }

@@ -152,7 +152,7 @@ const cat = catalogueDeTest({
     {
       id: COQUE, type: 'vehicles', label: 'Coque de test', source: SOURCE,
       hull: { char: { endurance: 40, B: 40 }, bodyShape: 'vehicule', footprint: 4 }, voies: [{ voie: { id: 'maritime' } }],
-      ship: { crew: 1, manoeuvre: 1, lengthM: 4, capacity: 1, traits: [] },
+      manoeuvre: 1, ship: { crew: 1, lengthM: 4, capacity: 1, traits: [] },
     },
     { id: BILLET, type: 'vehicles', label: 'Passage de test', travel: { movement: 3, classes: [] }, voies: [{ voie: { id: 'terrestre' } }], source: SOURCE },
   ],

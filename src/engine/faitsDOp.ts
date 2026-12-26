@@ -268,11 +268,12 @@ export const estOpDAttaquesSubies = (o: GameOp): o is Extract<GameOp, { op: 'att
  *  - `zone` : posée par le crochet `onZone` (`crochetDeZone`) à sa durée, ou par le sort qui la porte (`placeSpellZone`) ;
  *  - `grantFreeAttack` : jouée par `resolveFreeAttacks` (effet déclenché) ou par le plafond des attaques d'Arme gratuites
  *    (passif) ;
- *  - `breakBlade`, `tenirEnSelle`, `ralentirLaCharge`, `quitterLaRencontre` : marqueurs des Flows que le combat construit (`runCombatFlow`), jamais d'auteur. */
+ *  - `breakBlade`, `tenirEnSelle`, `ralentirLaCharge`, `quitterLaRencontre`, `prendreLaSelle`,
+ *    `prendreLePiedDansLEtrier` : marqueurs des Flows que le combat construit (`runCombatFlow`), jamais d'auteur. */
 export const estNomDOpDifferee = (op: string): boolean => op === 'delayed';
 export const estNomDeZone = (op: string): boolean => op === 'zone';
 export const estNomDAttaqueGratuite = (op: string): boolean => op === 'grantFreeAttack';
-const MARQUEURS_DE_COMBAT = ['breakBlade', 'tenirEnSelle', 'ralentirLaCharge', 'quitterLaRencontre'] as const satisfies readonly GameOp['op'][];
+const MARQUEURS_DE_COMBAT = ['breakBlade', 'tenirEnSelle', 'ralentirLaCharge', 'quitterLaRencontre', 'prendreLaSelle', 'prendreLePiedDansLEtrier'] as const satisfies readonly GameOp['op'][];
 export type NomDeMarqueurDeCombat = (typeof MARQUEURS_DE_COMBAT)[number];
 export const estNomDeMarqueurDeCombat = (op: string): boolean => (MARQUEURS_DE_COMBAT as readonly string[]).includes(op);
 /** Les ops jouées par un crochet du WALKER DE COMBAT (`applyLeafOps`, `ctxRepris`, `noyau/combatEffects.ts`) :
@@ -282,8 +283,9 @@ export const estNomDeMarqueurDeCombat = (op: string): boolean => (MARQUEURS_DE_C
  *  - `incantationImparfaite` : `onImparfaite` (`crochetDImparfaite`) ;
  *  - `lierLaBete`, `desapprendreLeTrait` : `onBetePossedee` (`crochetDuLien`), sur la bête possédée qu'elles visent ;
  *  - `auCavalier`, `desarconner` : `onCavalier` (`crochetDuCavalier`), sur la monture ou le cavalier qu'elles visent ;
- *  - `naitreLeFamilier` : le même qu'à la bête, sur le créateur du familier. #5698 #7465 ; ADE II 04 l.162 */
-const OPS_DU_WALKER_DE_COMBAT = ['summon', 'scheduleRespawn', 'interruptFocus', 'incantationImparfaite', 'lierLaBete', 'naitreLeFamilier', 'desapprendreLeTrait', 'auCavalier', 'desarconner'] as const satisfies readonly GameOp['op'][];
+ *  - `naitreLeFamilier` : le même qu'à la bête, sur le créateur du familier ;
+ *  - `avancerLaCoque`, `conduire` : jouées par `runCombatFlow` (`noyau/conduiteDeCoque.ts`). #5698 #7465 #7491 ; ADE II 04 l.162 */
+const OPS_DU_WALKER_DE_COMBAT = ['summon', 'scheduleRespawn', 'interruptFocus', 'incantationImparfaite', 'lierLaBete', 'naitreLeFamilier', 'desapprendreLeTrait', 'auCavalier', 'desarconner', 'avancerLaCoque', 'conduire', 'subirUnProbleme'] as const satisfies readonly GameOp['op'][];
 export type NomDOpDuWalkerDeCombat = (typeof OPS_DU_WALKER_DE_COMBAT)[number];
 export const estNomDOpDuWalkerDeCombat = (op: string): boolean => (OPS_DU_WALKER_DE_COMBAT as readonly string[]).includes(op);
 /** `oups` : tirée par `onOups` (`crochetDeLOups`), sur le jet manqué de l'auteur. HEPG 30 l.17 */
@@ -728,7 +730,7 @@ const DES_DUNE_OP: { [K in keyof ChampsDOp]: (o: Extract<GameOp, { op: K }>, tar
     if (!tientLaJauge(target, jauge, cat)) return [];
     const de = (spec: DiceSpec | undefined): DeDeclare<'jauge'>[] => (spec ? [{ champ: 'jauge', spec, libelle: dataLabel(jauge.label) }] : []);
     if ('score' in o && o.score !== undefined) return [];
-    if (!('facteur' in o) || o.facteur === undefined) return de(o.delta.dice.n ? o.delta.dice : undefined);
+    if (!('facteur' in o) || o.facteur === undefined) return de(typeof o.delta === 'object' && 'sign' in o.delta && o.delta.dice.n ? o.delta.dice : undefined);
     const { id } = o.facteur;
     const dejaDit = jauge.uneFois && avant.some((v) => v.op === 'jauge' && v.jauge.id === jauge.id && 'facteur' in v && v.facteur?.id === id);
     return dejaDit ? [] : de(deDuFacteur(etatDeLaJauge(target.jauges, jauge), jauge, facteurDeLaJauge(jauge, id)));
@@ -810,7 +812,7 @@ type ChampsDe<O> = O extends unknown ? Extract<keyof O, string> : never;
 /** Les champs dont `appliquerAuNavire` (`noyau/navireOps.ts`) résout la formule en jouant une op À BORD ; ceux qu'elle garde
  *  pour plus tard, et ceux des Flows qu'elle porte, demandent leurs dés quand ils se jouent. MDG 15 l.83-125, l.132-262 */
 const FORMULES_A_BORD: { readonly [K in OpABord['op']]: readonly ChampsDe<Extract<OpABord, { op: K }>>[] } = {
-  jauge: [], shipCritical: ['count'], navireMod: ['jusqua'], meteoImposee: ['jours', 'heures'],
+  jauge: ['delta'], shipCritical: ['count'], navireMod: ['jusqua'], meteoImposee: ['jours', 'heures'],
   cargaison: ['perteAuDechargement', 'perdueEnc', 'enc'], provisions: ['rations', 'eauTonneaux', 'jours'], equipage: ['delta'],
   perilDeMer: [], navireHostile: [], infestation: [], combatEnMer: [], commission: ['montant'], constructeurDEscale: [], rationsDEscale: ['montant'],
 };

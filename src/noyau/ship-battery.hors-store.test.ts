@@ -337,7 +337,7 @@ describe('bordée — chaque coup passe par la couture du coup, quelle que soit 
     jouerLesTirsDeBordee(banc.getState, banc.setState, { passe: PASSE, targetId: 'target', actedAvant: false, tirs: [...tirs(ship, 12), ...tirs(ship, 17)] });
     draineCascade(banc.getState, 10);
     const portees = banc.getState().battle!.log.flatMap(({ entree: e }) => (e.sorte === 'coup' && 'chiffres' in e ? [e.chiffres.emplacement] : []));
-    expect(portees).toEqual(['coque', 'ballon']);
+    expect(portees).toEqual([{ id: 'coque' }, { id: 'ballon' }]);
   });
 
   it('suspension : un coup qui ouvre une sauvegarde suspend, le coup suivant attend sa fermeture', () => {

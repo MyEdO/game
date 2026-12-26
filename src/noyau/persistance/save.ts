@@ -22,6 +22,7 @@ import { etatInitialDuJeu, initialNet, type EtatDeJeu } from '../etat';
 import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
 import { pruneSeatAssignments } from '../monde/seating';
 import { rencontreEngagee } from '../monde/combatants';
+import { servantsALeurPiece } from '../monde/shipPostes';
 import { narratifDuPaquet } from '../monde/registreDesScenes';
 import { combattantsReecrits } from '../combattantsDeLEtat';
 import { competencesDeLAtelier, refusDeLEntrepriseDeDepart } from '../entreprises';
@@ -603,9 +604,9 @@ function lotsAdmis(lots: unknown, cat: Catalogue): boolean {
 const cargaisonsRefusees = (data: DonneesDeSave, cat: Catalogue): boolean =>
   [data.vessel?.cargo, ...(data.possessions ?? []).map((p) => p.cargo)].some((lots) => lots !== undefined && !lotsAdmis(lots, cat));
 
-/** Une pièce du navire de campagne de `data` est-elle d'un engin, ou son coffre d'une munition, que le catalogue ne porte
+/** Une pièce du navire de campagne ou d'un véhicule possédé de `data` est-elle d'un engin, ou son coffre d'une munition, que le catalogue ne porte
  *  pas, ou en quantité qui n'est pas un entier positif ? MDG 12 l.412-426 */
-const piecesRefusees = ({ vessel }: DonneesDeSave, cat: Catalogue): boolean => (vessel?.pieces ?? []).some(({ item, ammo }) =>
+const piecesRefusees = ({ vessel, possessions }: DonneesDeSave, cat: Catalogue): boolean => [vessel, ...(possessions ?? [])].flatMap((x) => (x && 'pieces' in x && x.pieces) || []).some(({ item, ammo }) =>
   !entreeDe('siegeEngines', item.trappingId, cat) || (ammo ?? []).some((m) => !entreeDe('trappings', m.trappingId, cat) || !z.int().positive().safeParse(m.qty).success));
 
 /** L'échange de ravitaillement d'un lieu (`EtatDeJeu.ravitaillementEchange`) à la frontière de la save : un entier non
@@ -1115,6 +1116,7 @@ export function chargerLaSave(lue: SaveGame, cat: Catalogue = catalogueDuProcess
     ...etatInitialDuJeu(save.gameTime),
     ...data,
     ...(scene ? { scene } : {}),
+    ...(data.battle ? { battle: servantsALeurPiece(data.battle) } : {}),
     vessel: data.vessel ?? null,
     pendingCouncil: data.pendingCouncil ?? null,
     screen: 'campaign',

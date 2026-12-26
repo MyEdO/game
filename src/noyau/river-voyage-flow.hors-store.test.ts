@@ -33,7 +33,7 @@ import {
 import { hasCondition, stacks } from '../engine/conditions';
 import { ouvrirLesCritiques } from './critiqueDeNavire';
 import { subirLesCritiques } from './critiqueDeNavire.testkit';
-import { devisDeChantier, voyageShip } from './seaVoyageFlow';
+import { devisDeChantier, reparationTemporaireTient, voyageShip } from './seaVoyageFlow';
 import { poserSurLaCoqueDuTrajet } from './coqueDuTrajet.testkit';
 import { findRiverPeril } from '../engine/riverNavigation';
 import { applierDe } from './cascade';
@@ -1948,7 +1948,7 @@ describe('États du bateau fluvial : la coque du trajet en porte la seule vérit
       embarquer();
       expect(coque().critEntriesSuffered).toEqual([]);
       expect(stacks(coque(), 'voie-d-eau', get().catalogue)).toBe(0);
-      expect(get().vessel!.reparationTemporaire).toBe(true);
+      expect(reparationTemporaireTient(get().vessel!)).toBe(true);
     });
 
     it('la commande réparée oublie le Critique qui l’avait ôtée, et lui seul', () => {
@@ -2173,7 +2173,7 @@ describe('les périls subis d’une table du jour', () => {
         { id: HAUT_FOND, label: 'Haut-fond', kind: 'certain', echouage: true, ref: 'SYL 09 l.139', source },
         { id: ECUEIL, label: 'Écueil', kind: 'navigation', difficulty: 'complexe', manoeuvre: true, onFail: { hullHits: 1, damagePerHit: 12, plusDR: true, echouageChancePct: 20 }, ref: 'SYL 09 l.138', source },
       ] },
-      'vehicles.json': fond['vehicles.json'].map((v) => (v.id === 'barge-fluviale' && v.ship ? { ...v, ship: { ...v.ship, manoeuvre: 2 } } : v)),
+      'vehicles.json': fond['vehicles.json'].map((v) => (v.id === 'barge-fluviale' ? { ...v, manoeuvre: 2 } : v)),
     }));
     set({ travelPlan: planDeDescente(get, 'r-reik', lieuDeTest('A'), lieuDeTest('B'), reik(), 'barge-fluviale')! });
     return garanti(buildRiverDayCascade(get, set, reik()).steps.find((s) => s.kind === 'fleuveTestDePeril'), perilId, 'péril');
@@ -2188,6 +2188,16 @@ describe('les périls subis d’une table du jour', () => {
     expect(vitesseDeDescente(reik(), 'barge-fluviale', coque(), get().catalogue)).toBe(avant - 1);
     const barre = garanti(buildRiverDayCascade(get, set, reik()).steps.find((s) => s.kind === 'fleuveNavigation'), 'barre', 'Navigation');
     expect(barre.modsDR).toContainEqual(expect.objectContaining({ label: 'Alourdi', dr: -1 }));
+  });
+
+  it('une route qui pose la vitesse du bateau la perd comme la sienne : une avarie la réduit de même (MDG 13 l.710-718)', () => {
+    devant(ALGUES);
+    const coque = structuredClone(get().travelPlan!.vehicle!);
+    const vitesse = (route: MapRoute) => vitesseDeDescente(route, 'barge-fluviale', coque, get().catalogue);
+    const sienne = vitesse(reik()), posee: MapRoute = { ...reik(), speed: { 'barge-fluviale': sienne } };
+    expect(vitesse(posee), 'témoin : intacte').toBe(sienne);
+    coque.critEntriesSuffered = ['vergue-detachee'];
+    expect([vitesse(reik()), vitesse(posee)]).toEqual([sienne / 2, sienne / 2]);
   });
 
   it('l’échouage subi blesse la coque et ouvre le renflouage (SYL 09 l.139)', () => {

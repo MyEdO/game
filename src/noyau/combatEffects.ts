@@ -78,6 +78,7 @@ import {
   estLigneDeDR,
   type Difficulty,
   type DiseaseExposure,
+  type ShipPoste,
   type EffectSource,
   type LigneDeModificateur,
   type ModificateursDuTest,
@@ -130,6 +131,7 @@ import {
   type FaitApplique,
 } from '../engine/faits';
 import { catalogueDu } from '../engine/catalogueDu';
+import { bordQuiSepare } from './monde/shipPostes';
 import { choixDeLAuteur, estOpAChoix, resoudreLeChoixDOp, type OpAChoix } from '../engine/opAChoix';
 import { corruptionTarget, crochetsDeCorruption } from './corruptionFlow';
 import {
@@ -215,18 +217,25 @@ import { ambitionsDeLaPartie, documentDuNarratif, indiceDuNarratif, objetDuNarra
 import { recitDeLaRangee } from './recitDeRangee';
 import { revealClue, discreditClue } from './monde/clues';
 import { jaugeDuMoral, scoreDuMoral } from '../engine/crewMorale';
-import { jaugesNeuves } from '../engine/jauges';
+import { etatAZeroTenu } from '../engine/shipBuild';
+import { etatDeLaJauge, jaugeDuCatalogue, jaugesNeuves, jaugesTenues, sureteDe } from '../engine/jauges';
+import { emitCombatEvent } from './combatEvents';
 import {
   varierLaJaugeDuNavire,
   clampSaboteurDR,
   contracterABord,
   effectifNominal,
+  noterLaBlessure,
   perdreUnMembreDuBord,
   porteursABord,
   posteDuMembre,
   shipboardSouls,
   type PorteurABord,
+  blessureDuMembre,
+  membreDuBord,
+  membresSansFiche,
 } from './shipCrew';
+import { suffocationTick } from '../engine/suffocation';
 import { etatDeLaRecolte, harvestSizeOf, harvestYield, testsDeConservation, testsDeRecolte } from '../engine/harvest';
 import { harvestProfileFor } from './recolteDeLaCreature';
 import { applySummon } from './summonFlow';
@@ -418,6 +427,7 @@ import {
   pushDie,
   tableStep,
   sourceAuxFaces,
+  sourceDeLaGraine,
   dieStep,
   jouerLaSequence,
 } from './rollSeam';
@@ -1138,7 +1148,7 @@ export function applyLeafOps(get: Get, set: SetFn, visee: Combatant, feuille: Ef
   }
   programmerLesDifferees(get, set, c, rest, ctx);
   const immediates = rest.filter((o) => o.op !== 'delayed');
-  if (immediates.length) lignes.push(...applyOps(c, immediates, ctx));
+  if (immediates.length) lignes.push(...appliquerLesOps(get, set, c, immediates, ctx));
   // La touche de la feuille se lit aux nœuds suivants du Flow, comme au marcheur pur (`runPureFlowLines`).
   base.woundsDealt = ctx.woundsDealt;
   base.blessuresRecues = ctx.blessuresRecues;
@@ -1149,6 +1159,40 @@ export function applyLeafOps(get: Get, set: SetFn, visee: Combatant, feuille: Ef
   return MAIN_RENDUE;
 }
 
+/** Applique `ops` à `c`, puis juge la réserve ou la plage sûre qu'elles déplacent (`emettreHorsSurete`), leurs lignes déjà au journal. */
+function appliquerLesOps(get: Get, set: SetFn, c: Combatant, ops: GameOp[], ctx: OpsCtx): EntreeDuJournal[] {
+  const avant = ecartALaSurete(c, catalogueDu(ctx)) === undefined ? undefined : photoDeLaReserve(c);
+  const lignes = applyOps(c, ops, ctx);
+  if (!avant || ctx.horsDuTour || ecartALaSurete({ ...c, ...avant }, catalogueDu(ctx)) === ecartALaSurete(c, catalogueDu(ctx))) return lignes;
+  enfilerAuJournal(get, set, lignes, c.id);
+  emettreHorsSurete(get, set, c, { etat: avant, dUnServant: !!ctx.caster && ctx.caster.id !== c.id });
+  return [];
+}
+
+/** Ce qu'il faut du véhicule `c` pour juger sa réserve après coup (`emettreHorsSurete`). */
+const photoDeLaReserve = ({ conditions, jauges }: Combatant): Pick<Combatant, 'conditions' | 'jauges'> => structuredClone({ conditions, jauges });
+
+/** De combien la réserve du véhicule `c` sort de sa plage sûre (`sureteDe`) ; `undefined` sans réserve à plage. EW 18 l.13-15 */
+function ecartALaSurete(c: Combatant, cat: Catalogue): number | undefined {
+  const jauge = jaugesTenues(c, cat).find((j) => j.surete);
+  const surete = jauge && sureteDe(c, jauge, cat);
+  if (!surete) return undefined;
+  const { score } = etatDeLaJauge(c.jauges, jauge);
+  return Math.max(0, surete.min - score, score - surete.max);
+}
+
+/** ÉMETTEUR UNIQUE d'`onHorsSurete`, sur le véhicule `c` dont la réserve est hors de sa plage sûre (`Jauge.surete`) : au début du
+ *  Round (sans `avant`) ; pendant un Tour, quand elle en sort, le score ou la borne déplacés, ou quand le geste d'un servant l'en
+ *  éloigne. Une épave n'en émet pas (`etatAZeroTenu`). EW 17 l.28 ; EW 18 l.13-15 ; EW 19 l.122 */
+export function emettreHorsSurete(get: Get, set: SetFn, c: Combatant, avant?: { etat: Pick<Combatant, 'conditions' | 'jauges'>; dUnServant: boolean }): void {
+  const { battle, catalogue } = get();
+  if (!battle || isOutOfAction(c, catalogue) || etatAZeroTenu(c, catalogue)) return;
+  const dehors = ecartALaSurete(c, catalogue);
+  const deja = avant && (ecartALaSurete({ ...c, ...avant.etat }, catalogue) ?? 0);
+  if (!dehors || (deja !== undefined && (dehors <= deja || (deja > 0 && !avant?.dUnServant)))) return;
+  emitCombatEvent('onHorsSurete', { get, set, battle, audience: [c], sink: (e, porteur) => enfilerAuJournal(get, set, [e], (porteur ?? c).id) });
+}
+
 /** Joue `ops` sur `cible` par le chemin complet d'une feuille (`applyLeafOps`) ; rend les lignes du journal à dire tout de
  *  suite, aucune quand ses dés sont partis à la porte : la conséquence se dit alors à leur chute. */
 export function jouerDesOps(get: Get, set: SetFn, cible: Combatant, ops: readonly GameOp[], base: OpsCtx): EntreeDuJournal[] {
@@ -1156,6 +1200,10 @@ export function jouerDesOps(get: Get, set: SetFn, cible: Combatant, ops: readonl
   const issue = applyLeafOps(get, set, cible, { type: 'ops', ops: [...ops] }, base);
   return issue === MAIN_RENDUE ? [] : issue;
 }
+
+/** Prend `cout` à la réserve de `coque`, au nom de `auteur`. EW 16 l.17-31 ; EW 18 l.31 ; EW 19 l.7 */
+export const payerDeLaReserve = (get: Get, set: SetFn, auteur: Combatant, coque: Combatant, { en, points }: NonNullable<ShipPoste['cout']>): EntreeDuJournal[] =>
+  jouerDesOps(get, set, coque, [{ op: 'jauge', jauge: { id: jaugeDuCatalogue(en.id, get().catalogue).id }, delta: -points }], { idNeuf: get().forgerUnId, auteurId: auteur.id, caster: auteur });
 
 /** L'acteur `c` relu de l'état quand une op de `ops` s'est jouée sur les héros visés, dont le geste écrit un acteur neuf
  *  (`ecrireActeur`) ; `c` sinon. */
@@ -1369,10 +1417,10 @@ function programmerLesDifferees(get: Get, set: SetFn, cible: Combatant, ops: rea
 
 function applyOpsReprises(get: Get, set: SetFn, cible: Combatant, ops: GameOp[], ctx: OpsCtx) {
   programmerLesDifferees(get, set, cible, ops, ctx);
-  const journal = applyOps(cible, ops, ctx);
+  const journal = appliquerLesOps(get, set, cible, ops, ctx);
   set(touchActors(get()));
   if (!get().battle) ouvrirLesContagions(get, set, [cible.id]);
-  return { applique: journal };
+  return { applique: [...drainPendingLog(get, set).map((e) => e.entree), ...journal] };
 }
 
 /** La suite d'une feuille de combat différée, sa touche (`woundsDealt`, `blessuresRecues`) écrite par les ops reprises :
@@ -2018,20 +2066,36 @@ function exposerLEquipage(get: Get, set: SetFn, equipage: PorteurABord, expositi
 
 /** Le `membre` de l'équipage à son `poste` sort de la série d'attaques subies : mort, ou en condition de mort
  *  (`inDeathCondition`) et sa mort alors constatée, il quitte l'effectif et son registre (`perdreUnMembreDuBord`) ; sinon
- *  il revient à l'équipage, qui reçoit ses expositions. Ses Blessures, Critiques et États ne persistent pas. LDB 18 l.34 ;
- *  LDB 20 l.25/51 ; MDG 15 l.145 */
-export function rendreALEquipage(get: Get, set: SetFn, membre: Combatant, poste: PosteDuBord): void {
+ *  il revient à l'équipage, qui reçoit ses expositions, et son registre note ce qu'il lui reste de Blessures (`noterLaBlessure`) ; ses
+ *  Critiques et ses États ne persistent pas. Rend ses entrées. LDB 18 l.34, l.294 ; LDB 20 l.25/51 ; MDG 15 l.145 */
+export function rendreALEquipage(get: Get, set: SetFn, membre: Combatant, poste: PosteDuBord): Applique {
   const cat = get().catalogue;
   if (membre.dead || inDeathCondition(membre, cat)) {
     const a: Applique = [];
     if (!membre.dead) constaterDeces(membre, causeDeLaMortLente(membre), null, a, cat);
-    get().ecrireAuJournal([...a, ...perdreUnMembreDuBord(get, set, poste)]);
-    return;
+    return [...a, ...perdreUnMembreDuBord(get, set, poste)];
   }
   const sortie: Applique = [];
   sortirDeLaRencontre(membre, 'retourABord', null, sortie, cat);
-  get().ecrireAuJournal(sortie);
+  noterLaBlessure(get, set, poste, membre.wounds.current < membre.wounds.max ? membre.wounds.current : undefined);
   exposerLEquipage(get, set, equipageABord(get, set), membre.diseaseExposure ?? []);
+  return sortie;
+}
+
+/** Un Round où les membres du bord sans fiche subissent `ops`, au nom de `source`, l'air qui leur manque compris (`suffocationTick`) ; qui était déjà à
+ *  0 Blessure en meurt, le registre ne tenant pas son décompte (maison). LDB 18 l.344-346 ; DPG 30 l.117 */
+export function eprouverLesSansFiche(get: Get, set: SetFn, ops: readonly GameOp[], source: OpsCtx['source']): Applique {
+  const { catalogue: cat, forgerUnId, gameTime } = get();
+  const postes = membresSansFiche(get());
+  if (!postes.length) return [];
+  const rendus = postes.flatMap((poste) => {
+    const membre = membreDuBord(poste, forgerUnId('membre-du-bord'), sourceDeLaGraine, cat);
+    applyOps(membre, [...ops], { idNeuf: forgerUnId, auteurId: null, source, catalogue: cat, now: gameTime });
+    if (blessureDuMembre(poste) === 0) membre.suffocationCountdown = 1;
+    suffocationTick(membre, cat);
+    return rendreALEquipage(get, set, membre, poste);
+  });
+  return [entreeDeNarration(t('air.bordSuffoque', { n: postes.length })), ...rendus];
 }
 
 /** Le genre de la bande de Contraction de l'équipage collectif (`appliquerALEquipage`). */
@@ -2158,7 +2222,7 @@ function preparerLeTestDeScene(
   }, voies, {
     difficulty: (acteur) => decisionDe(acteur).difficulty,
     sources: (acteur: Combatant) => [...duRegard(acteur).filter((l) => 'sens' in l), ...sociauxPsy(acteur).sources, ...duStatut(acteur).sources],
-    surLeDR: (acteur: Combatant) => [...duRegard(acteur).filter(estLigneDeDR), ...sociauxPsy(acteur).modsDR, ...duStatut(acteur).modsDR, ...lignesDuJeteur(spec, acteur, ccDuTesteur(cc, acteur, cat), cat).surLeDR],
+    surLeDR: (acteur: Combatant) => [...duRegard(acteur).filter(estLigneDeDR), ...sociauxPsy(acteur).modsDR, ...duStatut(acteur).modsDR, ...lignesDuJeteur(spec, acteur, ccDuTesteur(cc, acteur, cat), cat, s.battle).surLeDR],
     sense: spec.sense, modificateurs: spec.modificateurs, contexte: spec.contexte, menace: spec.menace, vsGroups: spec.vsGroups, ...(pnj ? { vsCulte: culteDe(pnj, cat) } : {}), vsStatus: spec.vsStatus, adversaire, monde: cc.monde, pont: activeSeaPrecipitation(() => s), temps: (acteur: Combatant) => tempsSubiPar(s, acteur.id), // MDG 13 l.185 ; EDOC 08 l.82
     whenHolds: conditionsTenues(s),
   }, cat);
@@ -2626,7 +2690,7 @@ function ouvrirLeTestDeChacun(get: Get, set: SetFn, node: Extract<Flow, { kind: 
     if (!decision.joue) return [];
     const { difficulty = decision.difficulty, ...voie } = voieDuHeros(s, actor, voies, decision.difficulty, node.test, cat) ?? {};
     const sujet = { ...decision.sujet, ...voie };
-    const apports = lignesDuJeteur(node.test, actor, cc, cat);
+    const apports = lignesDuJeteur(node.test, actor, cc, cat, s.battle);
     return [{ actor, difficulty, ...(porteur?.activiteDuTest ? { cadreDuTest: { activite: porteur.activiteDuTest } } : {}), ligne: { test: testEnSituation(node.test, sujet, cc), whenHolds, pont, temps: tempsSubiPar(s, actor.id), surLaCible: [...subis.mods, ...apports.surLaCible], sources: subis.sources, surLeDR: [...subis.modsDR, ...apports.surLeDR] } }];
   });
   if (!porteurs.length) return false;
@@ -3091,7 +3155,7 @@ function apprentiDuSort(s: Jeu & Partial<CatalogueDeLaPartie>, porteurId: string
 
 /** Les cibles du souffle `e` dans le disque (`combatantsWithinRadius`) : en combat par position de chaque
  *  combattant ; hors combat, le groupe entier est à partyPos. PUR. */
-function ciblesDuSouffle(s: Jeu, e: Extract<Effect, { type: 'zoneBlast' }>): Combatant[] {
+function ciblesDuSouffle(s: Jeu & Partial<CatalogueDeLaPartie>, e: Extract<Effect, { type: 'zoneBlast' }>): Combatant[] {
   const pp = s.partyPos;
   // Hors combat : on positionne virtuellement les héros à partyPos pour la géométrie d'aire partagée.
   const pool: Combatant[] = s.battle ? s.battle.combatants : s.party.filter((c) => c.kind === 'heros').map((c) => ({ ...c, pos: pp }));
@@ -3101,7 +3165,7 @@ function ciblesDuSouffle(s: Jeu, e: Extract<Effect, { type: 'zoneBlast' }>): Com
   // le groupe dès que `pp.z` n'est pas 0 (bombe posée à l'étage, #opera). En combat, le centre
   // reste tel qu'authoré (les combattants réels portent chacun leur propre étage).
   const center = s.battle ? e.center : { ...e.center, z: pp.z };
-  return combatantsWithinRadius(s.scene, center, 0, e.radius, pool, (c) => !c.dead);
+  return combatantsWithinRadius(s.scene, center, 0, e.radius, pool, (c) => !c.dead && !bordQuiSepare(pool, undefined, c, catalogueDu(s)));
 }
 
 /** Le héros de l'effet `inflictDisease` porte-t-il déjà la maladie ? */
@@ -3839,13 +3903,13 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
       const surLaFile = !!env.get().battle && !apresLeReport(env.get());
       if (e.to && surLaFile && sc) for (const c of targets) {
         const { battle, forgerUnId, catalogue } = env.get();
-        journaliser(env.get, env.set, emporterHorsDuBord(battle!.combatants, c, { idNeuf: forgerUnId, catalogue }), 'etat', { actorId: c.id });
+        journaliser(env.get, env.set, emporterHorsDuBord(battle!, c, { idNeuf: forgerUnId, catalogue }), 'etat', { actorId: c.id });
         placerLeCouple(battle, sc, c, e.to, catalogue);
       }
       if (e.to && !surLaFile) poserLeGroupe(env.get, env.set, e.to);
       if (targets.length) {
         env.set(touchActors(env.get()));
-        for (const c of targets) ouvrirChute(env.get, env.set, c, m);
+        if (m > 0) for (const c of targets) ouvrirChute(env.get, env.set, c, m);
       }
     },
     refs: (e, ctx) => {

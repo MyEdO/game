@@ -4,25 +4,32 @@
  */
 import type { Combatant, EffectSource } from '../../engine/types';
 import type { Applique } from '../../engine/faits';
+import type { IssueDeTest } from '../../engine/issueDeTest';
+import type { TestDe } from '../../engine/ruleRefs';
 import { hauteurDeSelle, SOURCE_DE_CHUTE } from '../../engine/movement';
 import { COND, hasCondition, isOutOfAction, sortirDeLaRencontre, tenirEnSelle } from '../../engine/conditions';
 import { EMPTY_FLOW, flowFromEffects, testFlow } from '../../engine/flowCore';
 import { testDeRegle } from '../../engine/reglesChiffrees';
-import { entreeDe, regleActive } from '../../data/schemas/catalogue/catalogue';
+import { issueAgregee } from '../../engine/tests';
+import { entreeDe, regleActive, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import type { Effect, Flow } from '../../data/schemas/defs-scenes/effets';
 import { bus, EVT } from '../bus';
 import { enfilerAuJournal } from '../combatEffects';
-import { rentrerDansLOrdre } from '../combatFlow';
+import { rentrerDansLOrdre, sortirDeLOrdre } from '../combatFlow';
 import type { Get, Set } from '../flowTypes';
 import { libelleDeLEntite } from '../codex/humanize';
 import { inBattleId } from '../monde/combatants';
-import { chevaucher, dismount, mountOf, riderOf } from '../mount';
+import { chevaucher, dismount, mountOf, mountUp, riderOf, sansTourPropre } from '../mount';
+import { isSkittishMount } from '../../engine/traits/dispatch';
+import { garanti } from '../../lib/garanti';
+import { risquerLEtrier, trainesPar } from './etrier';
 import { resolveRecoverTest } from './recover';
 import { routeTriggeredTest, runCombatFlow } from './triggeredTest';
 
 const FICHE = 'tomber-d-une-monture';
 const SOURCE: EffectSource = { kind: 'regle', id: FICHE };
-const op = (nom: 'desarconner' | 'tenirEnSelle' | 'quitterLaRencontre'): Flow => flowFromEffects<Effect>([{ type: 'ops', on: 'target', ops: [{ op: nom }] }]);
+const SAUT = 'sauter-en-marche';
+const op = (nom: 'desarconner' | 'tenirEnSelle' | 'quitterLaRencontre' | 'prendreLaSelle'): Flow => flowFromEffects<Effect>([{ type: 'ops', on: 'target', ops: [{ op: nom }] }]);
 
 /** Celui des deux corps du couple dont la chute vient. */
 export type CorpsDuCouple = 'cavalier' | 'monture';
@@ -60,21 +67,66 @@ export function sAccrocher(get: Get, cavalier: Combatant): void {
   if (etat) tenirEnSelle(cavalier, etat);
 }
 
-/** `cavalier` tombe de sa monture par le fait de `origine` : le lien défait, puis la chute, son dé à la porte. Sans effet à pied ;
- *  `dejaTombe`, il ne tombe pas une seconde fois. La monture debout rentre dans l'ordre du Round, et peut partir seule. AA 09 l.114-116, l.124 */
-export function desarconner(get: Get, set: Set, cavalier: Combatant, origine: CorpsDuCouple, dejaTombe = false): void {
-  const { battle, scene, catalogue: cat } = get();
+/** `cavalier` tombe de sa monture par le fait de `origine` : le lien défait, puis la chute, son dé à la porte, et l'étrier au Test
+ *  d'issue `issue` qui l'a fait tomber (`risquerLEtrier`). Sans effet à pied ; `dejaTombe`, il ne tombe pas une seconde fois. La monture debout rentre dans l'ordre du Round, et peut partir seule. AA 09 l.114-116, l.124 */
+export function desarconner(get: Get, set: Set, cavalier: Combatant, origine: CorpsDuCouple, dejaTombe = false, issue?: IssueDeTest): void {
+  const { battle, catalogue: cat } = get();
   const monture = battle && mountOf(battle, cavalier);
-  if (!battle || !scene || !monture) return;
+  if (!monture) return;
+  viderLaSelle(get, set, cavalier, monture, dejaTombe ? null : hauteurDeSelle(monture.size, cat), SOURCE, issue);
+  if (origine === 'cavalier') laisserLaMonture(get, set, monture);
+}
+
+/** `cavalier` quitte la selle de `monture`, et en tombe de `metres`, dit par `source`. AA 09 l.114-116 ; EDOC 07 l.180, l.328 */
+function viderLaSelle(get: Get, set: Set, cavalier: Combatant, monture: Combatant, metres: number | null, source: EffectSource, issue: Pick<IssueDeTest, 'reussi' | 'sl'> | undefined): void {
+  const { battle, scene, catalogue: cat } = get();
+  if (!battle || !scene) return;
   const lien: Applique = [];
   dismount(battle, scene, cavalier, lien);
   enfilerAuJournal(get, set, lien, cavalier.id);
   if (battle.order[battle.turn] === cavalier.id) Object.assign(battle, { action: null, reachable: new Map() });
   if (!isOutOfAction(monture, cat)) rentrerDansLOrdre(battle, monture.id);
   bus.emit(EVT.SCENE_DIRTY);
-  if (!cavalier.dead && !dejaTombe) runCombatFlow({ get, set, target: cavalier, caster: cavalier, label: libelleDeLEntite(SOURCE, cat), opsCtx: { source: SOURCE, auteurId: null } },
-    flowFromEffects<Effect>([{ type: 'ops', on: 'target', ops: [{ op: 'fall', hauteur: { metres: hauteurDeSelle(monture.size, cat) } }] }]));
-  if (origine === 'cavalier') laisserLaMonture(get, set, monture);
+  if (!cavalier.dead && metres !== null) runCombatFlow({ get, set, target: cavalier, caster: cavalier, label: libelleDeLEntite(source, cat), opsCtx: { source, auteurId: null } }, chuteDe(metres));
+  risquerLEtrier(get, set, cavalier, monture, issue);
+}
+
+const chuteDe = (metres: number): Flow => flowFromEffects<Effect>([{ type: 'ops', on: 'target', ops: [{ op: 'fall', hauteur: { metres } }] }]);
+const chuteDuSaut = (cat: Catalogue): number => garanti(entreeDe('regles', SAUT, cat)?.chuteDuSautManque, SAUT, 'chute du saut manqué');
+
+/** `sauteur`, à terre, saute sur `monture` en marche, au Test `cle` : la selle d'une bête nerveuse se tient, celle d'un cavalier
+ *  se gagne ; tout échec le fait tomber. EDOC 07 l.328-330 */
+export function sauterEnSelle(get: Get, set: Set, sauteur: Combatant, monture: Combatant, cle: TestDe<'sauter-en-marche'>): void {
+  const { battle, catalogue: cat } = get();
+  const enPlace = battle && riderOf(battle, monture), chute = chuteDe(chuteDuSaut(cat)), assis = op('prendreLaSelle');
+  const enSelle = (test: TestDe<'sauter-en-marche'>) => ({ ...testDeRegle(SAUT, test, cat), skill: chevaucher(monture, cat) });
+  const suite = enPlace ? testFlow<Effect>({
+    ...enSelle('monture-montee'),
+    opposed: { attacker: garanti(entreeDe('skills', 'chevaucher', cat)?.characteristic, 'chevaucher', 'Caractéristique de la Compétence'), attackerSkill: { id: 'chevaucher' }, defenderMustWin: true },
+  }, assis, chute)
+    : isSkittishMount(monture.traits, cat) ? testFlow<Effect>(enSelle('monture-nerveuse'), assis, chute) : assis;
+  routeTriggeredTest(get, set, sauteur, enPlace ?? monture, testFlow<Effect>(testDeRegle(SAUT, cle, cat), suite, chute), { idNeuf: get().forgerUnId, auteurId: null, source: { kind: 'regle', id: SAUT } });
+}
+
+/** `sauteur` prend la selle de `porteur`, une monture, ou celle du cavalier `porteur`, que l'issue `issue` de leur Test opposé en
+ *  éjecte. EDOC 07 l.328 */
+export function prendreLaSelle(get: Get, set: Set, sauteur: Combatant, porteur: Combatant, issue: IssueDeTest | undefined): void {
+  const { battle, catalogue: cat } = get();
+  const monture = battle && (mountOf(battle, porteur) ?? porteur);
+  if (!monture || sauteur.dead) return;
+  const perdu = issue && issueAgregee(-issue.sl, false);
+  if (monture !== porteur) viderLaSelle(get, set, porteur, monture, chuteDuSaut(cat), { kind: 'regle', id: SAUT }, perdu && { reussi: perdu.success, sl: perdu.sl });
+  enfilerAuJournal(get, set, monterSur(get, set, sauteur, monture), sauteur.id);
+}
+
+/** `c` est en selle sur `monture`, qui quitte l'ordre du Round si elle n'y a pas de tour propre. LDB 14 l.182 ; CRB 115 l.274 */
+export function monterSur(get: Get, set: Set, c: Combatant, monture: Combatant): Applique {
+  const { battle, catalogue: cat } = get();
+  const lien: Applique = [];
+  mountUp(c, monture, lien);
+  if (battle && sansTourPropre(battle.combatants, monture, cat)) sortirDeLOrdre(get, set, battle, new Set([monture.id]));
+  bus.emit(EVT.SCENE_DIRTY);
+  return lien;
 }
 
 /** `monture`, dont le cavalier vient de tomber, le remarque-t-elle ? Sinon elle s'éloigne. AA 09 l.116 ; règle
@@ -85,10 +137,10 @@ function laisserLaMonture(get: Get, set: Set, monture: Combatant): void {
   routeTriggeredTest(get, set, monture, monture, testFlow<Effect>(testDeRegle(FICHE, 'remarquer-la-chute', cat), EMPTY_FLOW, op('quitterLaRencontre')), { idNeuf: get().forgerUnId, auteurId: null, source: SOURCE });
 }
 
-/** `c` s'éloigne et sort de la rencontre. AA 09 l.116 */
+/** `c` s'éloigne et sort de la rencontre, sauf si elle traîne son cavalier. AA 09 l.116 ; EDOC 07 l.182 */
 export function quitterLaRencontre(get: Get, set: Set, c: Combatant): void {
   const { battle, catalogue: cat } = get();
-  if (!battle || inBattleId(battle, c.id) !== c || isOutOfAction(c, cat) || c.riderId) return;
+  if (!battle || inBattleId(battle, c.id) !== c || isOutOfAction(c, cat) || c.riderId || trainesPar(battle, c, cat).length) return;
   const a: Applique = [];
   sortirDeLaRencontre(c, 'fuite', null, a, cat);
   enfilerAuJournal(get, set, a, c.id);

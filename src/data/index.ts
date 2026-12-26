@@ -351,7 +351,6 @@ import axesJson from './axes.json';
 import seaNavigationJson from './sea-navigation.json';
 import seaPerilsJson from './sea-perils.json';
 import seaEventsJson from './sea-events.json';
-import steamBreakdownJson from './steam-breakdown.json';
 import seaWeatherJson from './sea-weather.json';
 import shipConstructionJson from './ship-construction.json';
 import riverNavigationJson from './river-navigation.json';
@@ -370,7 +369,6 @@ import type * as waterExposureDef from './schemas/defs/water-exposure';
 import type * as seaPerilsDef from './schemas/defs/sea-perils';
 import type * as seaShantiesDef from './schemas/defs/sea-shanties';
 import type * as seaEventsDef from './schemas/defs/sea-events';
-import type * as steamBreakdownDef from './schemas/defs/steam-breakdown';
 import type * as landCargoDef from './schemas/defs/land-cargo';
 import type * as contrebandeDef from './schemas/defs/contrebande';
 
@@ -485,6 +483,8 @@ const STAKE_ENTRY_POOLS = {
   sortesDAmbition: (id) => sortesDAmbition.some((s) => s.id === id),
   jauges: (id) => jauges.some((j) => j.id === id),
   optionsDeCreation: (id) => optionsDeCreation.some((o) => o.id === id),
+  // La pression d'une voie sous la surface (`pression.effects`, source `voieDeDeplacement`) : sa fiche porte la règle. DPG 30 l.119
+  voiesDeDeplacement: (id) => voiesDeDeplacement.some((v) => v.id === id),
   // L'effet d'un lieu sur le dé d'une incantation (`chiffres`, source `phenomene`) : sa fiche porte la règle. EDOC 13 l.258
   arcanePhenomena: (id) => findArcanePhenomenonById(id, catalogueDuProcessus()) !== undefined,
   // L'effet d'un Domaine au lancement (`casterOps`, source `domaine`) : sa fiche porte la règle. MyEdO/game#5888
@@ -987,9 +987,6 @@ export const shipConstruction = datasetDe<typeof shipConstructionDef>(shipConstr
 /** Événements de bord et d'escale, Voyage rapide (MDG 15 l.32-262), lus par `engine/seaVoyage.ts`. */
 export type SeaEventsData = DatasetDe<typeof seaEventsDef>;
 export const seaEvents = datasetDe<typeof seaEventsDef>(seaEventsJson);
-/** Le tableau PANNE DE VAPEUR (MDG 12 l.315-354), lu par `engine/shipBuild.ts`. */
-export type SteamBreakdownEntry = RangeeDe<typeof steamBreakdownDef>;
-export const STEAM_BREAKDOWNS: SteamBreakdownEntry[] = rangeesDe<typeof steamBreakdownDef>(steamBreakdownJson);
 
 /** MSRC 07 */
 export const riverNavigation = datasetDe<typeof riverNavigationDef>(riverNavigationJson);

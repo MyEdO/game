@@ -122,7 +122,7 @@ export function marquesDuCombattant(c: Combatant, battle: Pick<BattleState, 'sta
     ...posturesDeTir(battle?.stances?.[c.id], cat).map((id) => marqueDeLEntite(id, cat)),
     ...(c.focus ? [marqueDeLEntite(actionJouee(cat, 'focaliserLeSort'), cat, { sort: c.focus.spell, lanceur: c })] : []),
     ...(c.dispel ? [marqueDeLEntite(actionJouee(cat, 'dissiperLeSort'), cat, { sort: c.dispel.spellId, lanceur: porteur(c.dispel.spellCasterId) })] : []),
-    ...(isVehicle(c) && c.altitude ? [marqueDeLEntite({ kind: 'trait', id: 'vol' }, cat)] : []), // LDB 85 l.437
+    ...(isVehicle(c) && (c.altitude ?? 0) > 0 ? [marqueDeLEntite({ kind: 'trait', id: 'vol' }, cat)] : []), // LDB 85 l.437
     ...pertesDuTour(c).map(({ cause, perte }) => marqueDeLEntite(cause, cat, { perte })),
   ];
   const vues = new Set<string>();

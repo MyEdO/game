@@ -31,7 +31,7 @@ import { cibleMesuree, estJete, reverseRoll } from '../engine/tests';
 import { type RollBreakdown } from '../engine/combat';
 import { hitLocationByShape } from '../engine/localisationDuCoup';
 import { entreeDeGeste, entreeDeJalon, type EntreeDuJournal, type RaisonDuRefus, type RecapTone } from '../engine/journal';
-import { fireWakeTriggers } from './clockHooks';
+import { fireWakeTriggers, reposSansReserve } from './clockHooks';
 import { betesHorsRencontre, porteurParId, possessionEnJeu } from './monde/combatants';
 import { placeDuPorteur } from './compagnies';
 import { touchActors } from './combatOrParty';
@@ -299,7 +299,8 @@ export function sleepParty(
   });
 }
 
-/** LDB 18 l.296 ; MSRC 16 l.101 ; CRB 021 l.203 ; LDB 16 l.76, l.105 ; #4855 */
+/** Le repos s'arrête à la minute où la réserve de la coque s'épuise (`reposSansReserve`).
+ *  LDB 18 l.296 ; MSRC 16 l.101 ; CRB 021 l.203 ; LDB 16 l.76, l.105 ; DPG 30 l.117 ; #4855 */
 function reprendreLeRepos(get: Get, set: Set, reprise: RepriseDuRepos): void {
   if (get().battle || get().partyWiped) return;
   const n = reprise.nuits;
@@ -323,6 +324,11 @@ function reprendreLeRepos(get: Get, set: Set, reprise: RepriseDuRepos): void {
   for (let rang = reprise.rang; rang < n;) {
     if (phase.genre === 'aube') {
       const pas = pasDeNuit(get());
+      const court = reposSansReserve(get, pas.fin - pas.debut);
+      if (court !== undefined) {
+        get().avancerLeTemps(court);
+        break;
+      }
       phase = { genre: 'horloge', pas };
       if (jouerLEntretienDesRoundsEcoules(get, set, pas.fin - pas.debut, pas.fin) === MAIN_RENDUE) {
         confierLeRepos(rang, phase);
@@ -1296,7 +1302,8 @@ export const TITRE_DE_LA_NUIT = { auberge: 'rf.nightInn', maison: 'rf.nightHome'
  *  l'ouvre en cascade influençable, en portant `nightsLeft` (nuits ENCORE à enchaîner après celle-ci)
  *  sur la cascade — sa clôture (`continueRestNights`, appelée par `dispatchCascadeDone`) reprend alors
  *  la nuit suivante. `extraContagion` (repas de la qualité à risque) ne s'applique qu'à la nuit d'ARRIVÉE (repas
- *  du soir posé une fois en amont par `dormir`).
+ *  du soir posé une fois en amont par `dormir`). La nuit s'arrête à la minute où la réserve de la coque s'épuise, le voyage
+ *  interrompu (`reposSansReserve`). DPG 30 l.117
  */
 export function openRestNight(
   get: Get, set: Set, p: PendingRest, nightsLeft: number, extraContagion: ContagionSpec[] = [], apresLesRounds?: true,
@@ -1334,6 +1341,12 @@ export function openRestNight(
     reprise = undefined;
   }
   const pas = reprise?.pas ?? pasDeNuit(get());
+  const court = apresLesRounds || reprise ? undefined : reposSansReserve(get, pas.fin - pas.debut);
+  if (court !== undefined) {
+    const { travelPlan } = get();
+    if (travelPlan) set({ travelPlan: { ...travelPlan, interrupted: true } });
+    return get().avancerLeTemps(court);
+  }
   if (!apresLesRounds && jouerLEntretienDesRoundsEcoules(get, set, pas.fin - pas.debut, pas.fin) === MAIN_RENDUE) {
     confierLaSuite(set, [{ verbe: 'reprendreLaNuit', p, nightsLeft, extraContagion }]);
     return;

@@ -17,10 +17,11 @@ import type { Scene } from './monde/scene';
  *  (gratuit, défense jetée). */
 type GesteDuTireur = 'action' | 'mouvement' | 'autre';
 
-/** `c` fait un geste : sa visée est perdue par une Action, et sous `perdueATout` par tout autre geste. L'annulation du
+/** `c` fait un geste : sa visée est perdue par une Action, comme la tâche de plusieurs Rounds qu'il menait (`tache`), et sous `perdueATout` par tout autre geste. L'annulation du
  *  Mouvement ne la rend que perdue par lui (`MoveSnapshot.visee`). Mute `c` et l'instantané de `battle`.
- *  LDB 14 l.61 ; CRB 036 l.175 */
+ *  LDB 14 l.61 ; CRB 036 l.175 ; MDG 13 l.676 */
 export function gacherLaVisee(battle: Pick<BattleState, 'moveSnapshot'> | null | undefined, c: Combatant | null | undefined, geste: GesteDuTireur, cat: Catalogue): void {
+  if (geste === 'action') delete c?.tache;
   if (!c || (geste !== 'action' && !entreeDe('regles', 'viser', cat)?.perdueATout)) return;
   if (geste !== 'mouvement') delete battle?.moveSnapshot?.visee[c.id];
   if (c.aiming) c.aiming = false;

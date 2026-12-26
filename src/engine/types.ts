@@ -445,6 +445,8 @@ export interface Weapon extends ProprietesIntrinsequesDArme {
    *  laisser ABSENT et de retomber sur `weaponIdentity` (uid d'instance) — JAMAIS un id re-slugifié
    *  depuis le libellé, qui ré-introduirait la logique-par-label que ce champ existe pour supprimer. */
   trappingId?: string;
+  /** Le trapping de la munition fusionnée à l'arme (`weaponWithAmmo`), dont la fiche dit les ratés et l'emplacement frappé. DPG 30 l.151-167 */
+  munition?: string;
   /** Rechargement : Indice DR à cumuler (Test étendu de Projectiles) ; 0 = aucun, tire chaque Round. */
   reload?: number;
   /** Ignorance de PA de l'arme (Épée de justice → 'all', etc.) — fusionnée par `enchantedWeapon`,
@@ -619,6 +621,8 @@ export interface ConditionInstance {
   /** Auteur de la dernière pose qui en nomme un (`sourceDeLEtat`) ; un État qui s'oppose à sa source le porte par pion
    *  (`Entrave.sourceId`). #5347 */
   sourceId?: string;
+  /** DR déjà réunis du Test étendu qui retire l'État (`EtatData.recover.drCible`). MDG 13 l.491 */
+  drCumule?: number;
   /** Le cavalier que cet État retient s'est accroché à sa monture (`corpsQuiForce`). AA 09 l.134 */
   tenuEnSelle?: true;
   /** Durée en Rounds d'un État non cumulable, décrémentée en fin de Round : l'État se dissipe à 0. Une pose de plus garde la
@@ -715,7 +719,7 @@ export interface CastPenalty {
 export type EffectSourceKind =
   | 'sort' | 'priere' | 'talent' | 'trait' | 'objet' | 'qualite' | 'maladie' | 'symptome'
   | 'mutation' | 'etat' | 'psychologie' | 'manoeuvre' | 'creature' | 'activite' | 'regle' | 'regleOptionnelle'
-  | 'jeuDeTaverne' | 'action' | 'domaine' | 'station' | 'dieu' | 'motivation' | 'ambition' | 'jauge' | 'optionDeCreation' | 'phenomene'
+  | 'jeuDeTaverne' | 'action' | 'domaine' | 'station' | 'dieu' | 'motivation' | 'ambition' | 'jauge' | 'optionDeCreation' | 'voieDeDeplacement' | 'phenomene'
   // Un facteur environnemental d'une bataille de masse. ADE II 08 l.311-322
   | 'aleaDeBataille'
   // Une RANGÉE tirée d'une table d'Incantation Imparfaite ou de Colère des dieux (`miscastRowSource`). LDB 46 ; LDB 40
@@ -729,7 +733,7 @@ export const CATEGORY_BY_SOURCE_KIND = {
   sort: 'spells', priere: 'spells', talent: 'talents', trait: 'traits', objet: 'trappings',
   qualite: 'qualities', maladie: 'maladies', symptome: 'symptoms', mutation: 'mutations',
   etat: 'etats', psychologie: 'psychologies', manoeuvre: 'maneuvers', creature: 'creatures',
-  activite: 'activities', regle: 'regles', regleOptionnelle: 'reglesOptionnelles', jeuDeTaverne: 'tavernGames', action: 'actions', domaine: 'domains', station: 'stations', dieu: 'gods', motivation: 'motivations', ambition: 'sortesDAmbition', jauge: 'jauges', optionDeCreation: 'optionsDeCreation', phenomene: 'arcanePhenomena',
+  activite: 'activities', regle: 'regles', regleOptionnelle: 'reglesOptionnelles', jeuDeTaverne: 'tavernGames', action: 'actions', domaine: 'domains', station: 'stations', dieu: 'gods', motivation: 'motivations', ambition: 'sortesDAmbition', jauge: 'jauges', optionDeCreation: 'optionsDeCreation', voieDeDeplacement: 'voiesDeDeplacement', phenomene: 'arcanePhenomena',
   imparfaite: 'imparfaiteRows', aleaDeBataille: 'massBattleHazards',
 } as const satisfies Record<EffectSourceKind, string>;
 
@@ -764,6 +768,10 @@ export interface ModLine {
    *  texte composé dans `label`. Rendu en micro-chips à côté de la chip de la règle. */
   by?: ModProvenance[];
 }
+
+/** L'ouvrage entamé sur un Critique de navire : les DR réunis, l'avarie trouvée, le jour du dernier repérage manqué.
+ *  MDG 13 l.692, l.709, l.727 ; LDB 12 l.170-174 */
+export interface OuvrageDeCoque { dr?: number; repere?: true; essaiLe?: number }
 
 /** UN modificateur ÉTIQUETÉ du DR d'un Test (« Visée +1 DR ») : le pendant de `ModLine`, compté au DR du jet, jamais à
  *  sa valeur. CRB 024 l.58-75 */
@@ -1702,7 +1710,14 @@ export interface ShipPoste extends Omit<AuthoredShipPoste, 'engin' | 'ammo' | 's
    *  recharge, consommée au tir. La munition se fixe AU CHARGEMENT : changer la sélection d'une pièce chargée la
    *  DÉCHARGE (arbitrage utilisateur 2026-08-16, AskUserQuestion). */
   loadedAmmoUid?: string;
+  /** La pièce ne tire plus (`refusDeLaPiece`). EW 17 l.32 */
+  horsService?: true;
+  /** Le coup coincé dans la pièce, qui ne tire ni ne se recharge tant qu'il y reste (`refusDeLaPiece`). DPG 30 l.165-167 */
+  minuterie?: MinuterieDePiece;
 }
+
+/** Les Rounds où un coup reste coincé dans sa pièce ; à leur terme il repart, ou il y éclate à ce DR. DPG 30 l.165-167 */
+export interface MinuterieDePiece { rounds: number; explosion?: { dr: number } }
 
 /** Set d'armes nommé (les 2 mains). `secondaire` ignoré si l'arme `main` est à 2 mains. uids → ItemInstance. */
 export interface WeaponLoadout {
@@ -2042,6 +2057,13 @@ export interface Combatant {
    *  le joueur l'épingle (`affecterALaStation`) ou la prend (`prendreLaStation`) ; sans défaut, sauf à bord d'un appareil en
    *  vol (`stationsDOffice`), à l'entrée en combat comme en voyage. Orthogonale à `shipRole`. */
   station?: string;
+  /** L'état d'une COQUE que des bêtes tirent, ou d'une MONTURE (`noterLAllure`, `noyau/mount.ts` ; EDOC 07 l.182, l.330), d'un
+   *  Tour à l'autre : son allure en points de Mouvement, le Round de sa dernière avance et, tant qu'elle n'est pas finie, les cases qu'elle y a parcourues ; celui d'un engin que meut sa réserve :
+   *  ce Round, et le `trace` que son conducteur lui fait jouer (`noyau/conduiteDeCoque.ts`). SWC 05 l.101, l.141 ; EW 18 l.31-35 */
+  conduite?: { allure: number; avanceAuRound?: number; parcouru?: number; trace?: string };
+  /** La paroi ou l'échelle que `c` grimpe d'un Tour à l'autre (`noyau/combat/paroi.ts`) : la case où elle mène, et les mètres
+   *  gravis depuis la sienne. LDB 15 l.55-57 ; CRB 032 l.13-15 */
+  escalade?: { arrivee: { x: number; y: number; z?: number }; gravis: number };
   /** File transitoire d'attaques gratuites de créature restant à résoudre ce tour (ids de
    *  manœuvre) — pilotée par aiCreatureFreeAttacks à travers la modale de défense. */
   pendingFreeAttacks?: string[];
@@ -2066,6 +2088,9 @@ export interface Combatant {
    *  par `clé:cible` (une fois par chargeur). Posé par `applyTalentFreeAttack`, purgé au franchissement de Round.
    *  CRB 021 l.294 ; LDB 10 l.78 ; LDB 10 l.500 */
   freeAttacksThisRound?: Partial<Record<string, number>>;
+  /** Les stations et les pièces de ce VÉHICULE qu'un geste ou un tir a servies ce ROUND, par id de `stations.json` ou par uid (`unParRound`) ; purgé avec
+   *  `freeAttacksThisRound`. EW 16 l.17-31 */
+  servisCeRound?: string[];
   /** Dissipation (LDB 46 l.156 : « un seul Sort chaque Round ») — Contre-sort déjà tenté ce Round. */
   dispelledThisRound?: boolean;
   characteristics: Characteristics;
@@ -2400,7 +2425,7 @@ export interface Combatant {
    *  `effectiveTalents`, et par `passiveMods` pour ceux qui ont un `kind` (Qualité, Talent). Dérivés, jamais persistés (`snapshotSave`). Chaque op voyage
    *  emballée en `PassiveMod` : son `src` porte le trait, l'effet ou la jauge émetteurs, ce qui NOMME la chip du jet. */
   passifsProjetes?: import('./ops').PassiveMod[];
-  /** Les jauges de personnage (`jauges.json`) qu'une op `jauge` a posées sur lui, par id (`jouerLOpDeJauge`) : leurs paliers
+  /** Les jauges (`jauges.json`) qu'une op `jauge` a posées sur lui, personnage ou véhicule, par id (`jouerLOpDeJauge`) : leurs paliers
    *  donnent ses passifs (`passifsDesJaugesDuPersonnage`). */
   jauges?: import('./jauges').JaugesPortees;
   // Avancement par Points d'Expérience (héros uniquement, LDB Carrières)
@@ -2437,6 +2462,9 @@ export interface Combatant {
   altitude?: number;
   /** D'un véhicule : les usages pris de son matériel de bord, par objet (`materielDeBord`). EER 014 l.79 */
   materielUse?: Readonly<Record<string, number>>;
+  /** VÉHICULE : l'ouvrage entamé de chacun de ses Critiques, par sa clé au registre (`critEntriesSuffered`), que le navire de campagne
+   *  garde (`CampaignVessel.reparationsEnCours`). MDG 13 l.692 */
+  reparationsEnCours?: Readonly<Record<string, OuvrageDeCoque>>;
   initiative?: number;
   /** A gagné de l'Avantage durant le Round courant, lu par la règle `finDeRound` de l'élan (`engine/elan`). LDB 14 l.219 */
   gainedAdvThisRound?: boolean;
@@ -2466,6 +2494,8 @@ export interface Combatant {
   /** Action Viser engagée : la rangée `viser` s'applique au prochain tir, contre la seule `cible` quand la règle la
    *  retient (`viseLaCible`), tant que rien ne la gâche (`gacherLaVisee`). LDB 14 l.61 ; CRB 036 l.175 */
   aiming?: boolean | { cible: string };
+  /** Rounds déjà consacrés de suite à l'État `etat` d'un véhicule (`EtatData.recover.rounds`). MDG 13 l.676 */
+  tache?: { etat: string; rounds: number };
   /** Le pointage raté de l'arme `arme` (`uid`) : ce qu'il retire à son prochain tir. DPG 27 l.133 */
   pointage?: { arme: string; mod: number };
   /** Temps du lieu sous lequel ce combattant agit (EDOC 8 l.82, #341) : posé à l'ouverture du combat
@@ -2583,10 +2613,10 @@ export type Amateur = 'amateurDArt' | 'amateurDeTheatre';
  *  `incantation` LDB 46 l.22-24, HEPG 16 l.42 ; amateurs ACE 12 l.60-62 ;
  *  `dissipation` ADE II 04 l.479 ; `poison` ADE II 04 l.483 ; `toxineAmbiante` DPG 34 l.307 ; `toxineSoporifique` EDO App.2 l.139 ; `contraction` ADE II 04 l.494 ; `document` ADE II 04 l.498 ;
  *  `contact` LDB 10 l.741, CRB 021 l.250 ; `etat` DPG 19 l.103 ; `froid`, `chaleur` (`ExposureKind`) SWC 06 l.81, l.107, RM 48 l.121 ; `intrigue` HEPG 52 l.11-13 ; `influence` VDM 04 l.428 ; `empetre` VDM 11 l.475 ;
- *  `oppose` CRB 021 l.644 ; `mendicite` LDB 08 l.63, CRB 021 l.460 ; `mensonge` LDB 10 l.790, CRB 021 l.113 ; `foule` LDB 10 l.520, CRB 021 l.490 ;
+ *  `conduite` SWC 05 l.33-45 ; `oppose` CRB 021 l.644 ; `mendicite` LDB 08 l.63, CRB 021 l.460 ; `mensonge` LDB 10 l.790, CRB 021 l.113 ; `foule` LDB 10 l.520, CRB 021 l.490 ;
  *  `rencontreDExpedition` Lustria 88 l.60 ; `oppositionDeMelee` DPG 34 l.143 ; `desDeuxArmes` DPG 34 l.45, LDB 10 l.773 ; `pointeDeVitesse` DPG 21 l.159, DPG 29 l.58. */
 export type ContexteDeTest = 'psych' | 'tenirSaPlace' | 'etatBrise' | 'perilDesEaux' | 'bandages' | 'course' | 'saut' | 'chute' | 'premierJourEnMer' | 'tempeteEnMer'
-  | 'dechiffrage' | 'detailsPrecis' | 'objetsEloignes' | 'lieuxMagiques' | 'equipage' | 'apaiserLEquipage' | 'endormissement' | 'incantation' | 'dissipation' | 'poison' | 'toxineAmbiante' | 'toxineSoporifique' | 'contraction' | 'document' | 'contact' | 'etat' | 'froid' | 'chaleur' | 'intrigue' | 'influence' | 'empetre' | 'oppose' | 'mendicite' | 'reparation' | 'oppositionDeMelee' | 'desDeuxArmes' | 'tourbillonADeuxArmes' | 'rencontreDExpedition' | 'mensonge' | 'foule' | 'potDeVin' | 'pointeDeVitesse' | Amateur;
+  | 'dechiffrage' | 'detailsPrecis' | 'objetsEloignes' | 'lieuxMagiques' | 'equipage' | 'apaiserLEquipage' | 'endormissement' | 'incantation' | 'dissipation' | 'poison' | 'toxineAmbiante' | 'toxineSoporifique' | 'contraction' | 'document' | 'contact' | 'etat' | 'froid' | 'chaleur' | 'intrigue' | 'influence' | 'empetre' | 'conduite' | 'oppose' | 'mendicite' | 'reparation' | 'oppositionDeMelee' | 'desDeuxArmes' | 'tourbillonADeuxArmes' | 'rencontreDExpedition' | 'mensonge' | 'foule' | 'potDeVin' | 'pointeDeVitesse' | Amateur;
 
 /** Le contexte d'un jet de rôle : le Test d'équipage, ou la pointe de vitesse d'un appareil. MDG 09 l.54 ; DPG 21 l.159 */
 export type ContexteDEquipage = Extract<ContexteDeTest, 'equipage' | 'pointeDeVitesse'>;

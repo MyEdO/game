@@ -64,6 +64,7 @@ import type {
   RollMask,
   IssueDuGroupe,
   AttackOptions,
+  DerivationDeTouche,
 } from '../engine/combat';
 import type { ManoeuvreComposee } from '../engine/creatureAttacks';
 import type { CauseCoupCritique, CriticalResolved, OrigineCritique } from '../engine/critical';
@@ -414,8 +415,8 @@ export type PendingAttack = {
   attackerId: string;
   targetId: string;
   location: HitLocation | null;
-  /** Emplacement de coque visé (`localisations-de-coque.json`). EDOC 07 l.314 */
-  emplacement?: string;
+  /** Emplacement de coque visé (`localisations-de-coque.json`), et la pièce choisie. EDOC 07 l.314 ; EW 19 l.126-131 */
+  emplacement?: DerivationDeTouche['emplacement'];
   /** Arme choisie pour cette attaque (uid d'ItemInstance du loadout actif) ; absent = auto-choix. */
   weaponUid?: string;
   /** AA 08 l.69-77 */
@@ -749,6 +750,8 @@ export interface DeviationCtx {
   source?: EffectSource;
   /** Les Blessures du coup, que lit l'après d'un Critique. #316 */
   woundsDealt?: number;
+  /** L'emplacement de coque que frappe la perte hors d'un coup d'où naît le Critique. DPG 30 l.151 */
+  emplacement?: DerivationDeTouche['emplacement'];
   /** Les Types des Dégâts de la perte hors d'un coup d'où naît la Blessure. LDB 85 l.298 ; CRB 115 l.202 */
   typesDesDegats?: readonly string[];
 }
@@ -1094,6 +1097,8 @@ export interface SuiteDeCoup {
   /** Ce coup est la 2ᵉ frappe du Maniement de deux armes, qui n'existe que si la 1ʳᵉ a touché : sa touche
    *  donne l'Avantage des deux frappes (`applyAttackResult`). LDB 10 l.773 */
   secondeFrappe?: true;
+  /** Le coup d'un engin sur qui il traverse : ni Avantage gagné par lui, ni Engagement. EW 18 l.39 */
+  eperonnage?: true;
   /** Réaction de Porte-Bouclier DÉCLARÉE par le défenseur qui a paré (variante `AA 13 l.84`) : jouée
    *  au temps `reaction` de l'après-coup, APRÈS l'application — suspendue ou non. */
   reaction?: ReactionDeBouclier;
@@ -1370,7 +1375,7 @@ export interface PendingBladeTrap {
 export interface PendingDefense {
   attackerId: string; // ennemi
   defenderId: string; // qui jette la défense
-  /** La coque que le coup touche, quand son pilote (`defenderId`) s'oppose à sa place. DPG 28 l.23 */
+  /** Le véhicule que le coup touche, quand `defenderId` s'oppose à sa place (`quiDefend`). DPG 28 l.23 ; EW 19 l.116 */
   cibleId?: string;
   weapon: Weapon; // arme active de l'attaquant, figée
   location: HitLocation | null; // visée par l'IA (absente tant qu'aucune localisation choisie → null)
@@ -1491,10 +1496,11 @@ export interface ChargeDeChoc {
 }
 /** Une file de frappes accordées en cours (`combatFlow.poursuivreLesFrappes`) : celles qui restent à jouer, dans l'ordre, et
  *  la suite que joue sa fin. Chaque frappe porte son frappeur, les corps entre lesquels il choisit, la clé d'imputation
- *  (`freeAttacksThisRound`), le Flow qui l'accorde, son entité `source` et le Test de l'auteur qu'elle peut lire ; `arretSansCible` : sa cible
+ *  (`freeAttacksThisRound`), le Flow qui l'accorde, son entité `source` et le Test de l'auteur qu'elle peut lire ; `prendLAction` : ce qui
+ *  prend l'Action de son frappeur, qui la porte ou la garde ; `arretSansCible` : sa cible
  *  hors jeu, la file s'arrête là, sans sa fin ; `apresLeCoup` : elle suit la manœuvre de son frappeur. JSON-sérialisable : elle voyage dans sa clôture. CRB 035 l.57 ; #7491 */
 export interface FileDeFrappes {
-  frappes: { frappeurId: string; cibles: string[]; cle: string; label: string; flow: Flow; jetDeLAuteur?: OpsCtxGele['jetDeLAuteur']; source?: OpsCtxGele['source']; arretSansCible?: true; designee?: true; apresLeCoup?: FreeAttackFreeze['apresLeCoup'] }[];
+  frappes: { frappeurId: string; cibles: string[]; cle: string; label: string; flow: Flow; jetDeLAuteur?: OpsCtxGele['jetDeLAuteur']; source?: OpsCtxGele['source']; prendLAction?: EffectSource; arretSansCible?: true; designee?: true; apresLeCoup?: FreeAttackFreeze['apresLeCoup'] }[];
   fin: Suite;
 }
 
@@ -1835,6 +1841,8 @@ export interface OpposedFreeze {
   /** Bonus de DR ajouté au jet du DÉFENSEUR avant l'opposition (Piège-lame, LDB 62 l.280) — `FlowTest.
    *  opposed.bonusSL` figé : chaque (re)résolution oppose `def.sl + bonusSL` à `aT`. Absent/0 = Assommante. */
   bonusSL?: number;
+  /** Les lignes de DR ajoutées au jet figé de l'attaquant, déjà comptées dans `aT` (`FlowTest.opposed.attackerBonusSL`). SWC 05 l.125 */
+  modsDR?: LigneDeDR[];
   /** Difficulté DÉCLARÉE de l'opposition (LDB 12 l.166) — celle du pré-jet de l'attaquant, que sa ligne
    *  LIT ; le défenseur jette la sienne, résolue (`resoudreFlowTest`). Absente pour un freeze réhydraté
    *  sans elle. */
@@ -1968,6 +1976,8 @@ export interface BladeTrapFreeze {
 export type Cloture =
   /** Avancée du dialogue (nœud suivant, ou fermeture) — la clôture du choix `dialogue.reponse`/de `jetValider('test')`. */
   | { verbe: 'dialogueSuivant'; transition: DialogueTransition }
+  /** L'Esquive de `corpsId` sur la route de l'engin `coqueId`, contre le jet `jet` de la marche (`conduiteDeCoque.ts`). EW 18 l.37-41 */
+  | { verbe: 'subirLEperonnage'; coqueId: string; corpsId: string; jet: TestResult }
   /** Avancée d'horloge d'un verbe (fouille, dialogue) : `avancerLeTemps` (`avancerLHorloge`) en tire
    *  les effets PROGRAMMÉS et les ticks — donc APRÈS le dé, sur des Blessures encaissées. */
   | { verbe: 'avancerHorloge'; minutes: number }
@@ -2112,8 +2122,20 @@ export type Cloture =
   }
   | { verbe: 'reprendreLeRepos'; reprise: import('./restFlow').RepriseDuRepos }
   | { verbe: 'terminerLInterlude'; suite: import('./interludeFlow').SuiteDuReposDInterlude }
-  /** La fin de la Panne de Vapeur `panneId` que seul un Critique de coque faisait attendre (`seaVoyageFlow.ts`). MDG 12 l.351-354 */
-  | { verbe: 'cloreLaPanne'; panneId: string }
+  /** Le Test de la Compétence `teste` joué sur la coque `coqueId`, que son dé `roll` éprouve au moteur (`critiqueDeNavire.ts`).
+   *  MDG 12 l.315 ; MSRC 12 l.255 */
+  | { verbe: 'eprouverLeMoteur'; coqueId: string; teste: RefDesignee; reussi: boolean; sl: number; roll: number }
+  /** L'épreuve `test` d'un coup à plusieurs `victimes`, une fois tombés les dés de ses Dégâts (`problemeDeVehicule.ts`).
+   *  SWC 05 l.95, l.173-174 */
+  | { verbe: 'eprouverLesVictimes'; id: string; victimes: string[]; test: import('../engine/flowCore').FlowTestNode; ctx: OpsCtxPorte; horsOrdres?: true }
+  /** Un coup a brisé en marche le véhicule `coqueId` : qui le conduit l'éprouve (`problemeDeVehicule.ts`). SWC 05 l.55 ;
+   *  EDOC 07 l.334 */
+  | { verbe: 'eprouverLaConduite'; coqueId: string }
+  /** La manche que l'équipage joue contre les États de la coque `meta.hullId`, en voyage (`combatFlow.ts`). MDG 13 l.672-676 ;
+   *  MDG 12 l.331-350 */
+  | { verbe: 'secourirLaCoque'; meta: CascadeStepMeta }
+  /** Le reste du jour en mer, après la Progression et la panne qu'elle a causée (`seaVoyageFlow.ts`). MDG 12 l.315 */
+  | { verbe: 'poursuivreLeJourEnMer' }
   /** La tranche de vol que les Critiques d'un « Tenir l'air » raté ont suspendue (`airVoyageFlow.ts`). EER 014 l.29 */
   | { verbe: 'poursuivreLeVol' }
   /** Le héros `heroId`, tel que la partie vient de l'écrire, porté au roster de l'hôte (`plateforme.persisterLeHeros`). */
@@ -2155,6 +2177,8 @@ export type Cloture =
   /** La suite de la chaîne de Conduite d'attelage du jour, après les dés d'un Problème de véhicule (`travelFlow.ts`).
    *  EDOC 07 l.266-286 */
   | { verbe: 'cloreLePasDeCourse'; journee: { km: number; hours: number } }
+  /** Le jour du véhicule à machine continue derrière un incident (`machineEnRoute.ts`). EW 17 */
+  | { verbe: 'poursuivreLaMarche'; marche: import('./machineEnRoute').MarcheALaMachine }
   /** Ce que le véhicule du cocher `cocher` et ses passagers deviennent dans la poursuite, après les dés de son Problème
    *  (`poursuiteComplexe.ts`). EDOC 07 l.266-286 */
   | { verbe: 'suivreLAttelage'; cocher: string }
@@ -2238,8 +2262,8 @@ export type ChuteDispersee =
   | { genre: 'explosion' } & SouffleAuPoint;
 
 /** Le souffle de la pièce `arme` sur une case : ses Dégâts, le jet qui la porte, le lieu touché, la distance de son tir en
- *  cases ; `rebond`, il est le second. LDB 62 l.254 ; DPG 27 l.117 */
-export interface SouffleAuPoint { passe: LaissezPasser; attaquantId: string; distanceTiles: number; arme: Weapon; degats: number; jet: JetPourToucher; lieu: HitLocation; rebond?: true }
+ *  cases ; `margin`, le DR du tir qui touche ; `rebond`, il est le second. LDB 62 l.254 ; DPG 27 l.117 */
+export interface SouffleAuPoint { passe: LaissezPasser; attaquantId: string; distanceTiles: number; arme: Weapon; degats: number; jet: JetPourToucher; lieu: HitLocation; margin?: number; rebond?: true }
 
 /** La Dispersion en attente de ses dés : le lanceur et la cible, les dés de distance et leur unité, le plafond de la
  *  distance en mètres, la direction déjà tombée ou choisie, la distance choisie en `unite`, et ce qui tombe à l'arrivée.
@@ -2303,6 +2327,8 @@ type OptionAuJet = { id: string; rangee?: string };
 /** Le lancer garanti d'un Sort qu'un de ses dés fait attendre (`deDuSort`), ceux déjà tombés compris. */
 export type SortGaranti = { casterId: string; targetId: string; spellId: string; des?: DesDuSort };
 
+/** L'engin que mène un Test de Conduite et ceux qu'il traverse, dans l'ordre de sa route. EW 18 l.37 */
+interface EperonnageEnRoute { coqueId: string; corps: string[] }
 
 /** Paramètres SÉRIALISABLES de la conséquence d'une étape (jamais de closure — coop : le pending est
  *  snapshoté/transmis). Index primitif (`days`/`count`/`severity`/… lus par `String()`/`Number()`) +
@@ -2341,6 +2367,7 @@ export interface CascadeStepMeta {
     | [import('./combatEffects').EffetATirer]
     | EffectSource
     | EtapeDeVortex
+    | EperonnageEnRoute
     | import('./recolte').EtatDeRecolte
     | Pick<import('./sites').EtatDuSite, 'closes' | 'vague' | 'voieLibre' | 'jour'>
     | Extract<Effect, { type: 'confierUneActivite' | 'seFaireAider' }>
@@ -2487,10 +2514,20 @@ export interface CascadeStepMeta {
   critiqueSansTouche?: CritiqueSansTouche;
   /** La file dont l'étape tire un dé. MDG 13 l.664 */
   critiquesDeNavire?: import('./critiqueDeNavire').FileDeCritiques;
+  /** Le Critique, par sa clé, dont l'étape tire le risque de la montée. MDG 13 l.709 */
+  critiqueDeLaMontee?: string;
   /** Le feu dont l'étape tire un dé. MDG 13 l.590-601 */
   incendie?: import('./incendieDeCoque').Incendie;
   /** Ce que répare le Test de l'étape. EER 014 l.115 ; DPG 28 l.25 */
   reparation?: import('./reparationEnRoute').GesteDeReparation;
+  /** Le choix de réparer se tient avant la Progression du jour en mer, qui le suit. MDG 13 l.692 */
+  duJour?: true;
+  /** Le jet d'un Round écoulé hors bataille : le Round suivant suit de lui-même (`secourirAuRound`). MDG 13 l.670-692 */
+  auRound?: true;
+  /** Combien de membres du bord la rangée du monde représente : ce que leur Test ôte se compte pour chacun. MDG 14 l.39 */
+  hommes?: number;
+  /** Le repérage réussi répare à l'heure, sans Test étendu. MDG 13 l.692, l.709 */
+  aLHeure?: true;
   /** L'Explosion que les Tests de l'étape évitent. EER 014 l.85 */
   souffleDeCoque?: import('./combatArea').SouffleDeCoque;
   /** L'exposition que le d100 de l'étape décide. LDB 66 l.5 ; ACE 04 l.247 */
@@ -2633,6 +2670,8 @@ export interface CascadeStepMeta {
   /** UID de la possession de la bête liée à l'étape : celle que vise le Test d'incident, celle dont la table des suites
    *  de la négligence tire le sort (AA 09 l.15). */
   beteLiee?: string;
+  /** L'autre Test qui retire l'État (`recover.autrement`). EDOC 07 l.182 */
+  autrement?: boolean;
   rangeeDeLIncident?: string;
   /** LDB 85 l.106 ; CRB 115 l.338 */
   apprentissageDeDressage?: import('./verdictsDInterlude').CibleDeDressage;
@@ -2694,8 +2733,8 @@ export interface CascadeStepMeta {
   onSuccess?: Flow;
   /** Branche d'échec d'une étape `testDeclenche`. */
   onFail?: Flow;
-  /** Ops d'échec d'un Test de cycle de maladie (`maladie-test-quotidien`, `engine/disease.ts`) ou d'une Fuite de vapeur
-   *  (`mer-fuite-de-vapeur`), appliquées à plat par `applyOps` dans l'applier de leur genre. */
+  /** Ops d'échec d'un Test de cycle de maladie (`maladie-test-quotidien`, `engine/disease.ts`), appliquées à plat par
+   *  `applyOps` dans l'applier de leur genre. */
   opsEchec?: GameOp[];
   /** Les options d'une étape `choixDeclenche`, `choixDeFlux` ou `volontaireDeFlux`, par la clé de `options` : leurs effets,
    *  leur coût d'Avantage et leur prix, débités avant eux (`offreDesOptions`, `noyau/noeudDeChoix.ts`). */
@@ -2737,12 +2776,16 @@ export interface CascadeStepMeta {
   repartition?: RepartitionEnCours;
   /** Ids des personnes indexés par rang d'option et scène d'origine du choix (VDM 10 l.327, #4017). */
   personnesEnOption?: IdentitesDuChoix;
+  /** Le nœud dont une étape `quantiteDeclenchee` pose le nombre. #7491 */
+  quantite?: Extract<Flow, { kind: 'quantite' }>;
   /** CIBLE de la branche d'un `choixDeclenche`, ou des ops d'un `operationsDe`, quand elle DIFFÈRE du porteur de
    *  l'étape (`on:'victime'` : le décideur est le porteur/attaquant `caster`, mais la branche `yes` vise la VICTIME —
    *  Déstabilisante : Test opposé contre la cible touchée ; un dé posé par l'auteur, `DemandeDe.posee`). Id
    *  sérialisable, restauré en `ctx.target` par l'applier. Absent ⇒ la cible = le porteur (Frappe réactive : Test sur
    *  soi, le tiers voyage dans `freeAttack`). */
   choiceTargetId?: string;
+  /** Le dé que vaut l'étape, sans jet (`FlowTest.deImpose`). SWC 05 l.125 */
+  deImpose?: 100;
   /** CONTINUATION reprise APRÈS la branche d'un `testDeclenche`/`choixDeclenche` enfoui dans un Flow (le
    *  reste du `seq` qui suivait le nœud). Pur-donnée (voyage en coop) ; rejouée par l'applier via
    *  `runCombatFlow`. Absent (= EMPTY_FLOW) pour un nœud top-level (Mâchoires) → aucune suite. */
@@ -2775,6 +2818,8 @@ export interface CascadeStepMeta {
   defenseDeManoeuvre?: ManeuverDefenseFreeze;
   /** Ce que prend chaque rangée qui n'esquive pas un jet (applier `esquiveDuJet`) ; le jet d'attaque voyage dans `opposed.aT`. */
   esquiveDuJet?: ToucheDuJet;
+  /** L'éperonnage que joue ce Test de Conduite. */
+  eperonnage?: EperonnageEnRoute;
   /** RÉFÉRENT des Formules de la branche (« votre Force Mentale » — Forêt d'épines LDB 48 l.749) quand
    *  il DIFFÈRE du combattant qui jette (`hero`) — le LANCEUR d'un effet posé par un tiers (zone de
    *  Sort, Trait déclenché d'un attaquant). Id sérialisable : la bande (`testDeclencheEnBande`) le résout
@@ -3285,7 +3330,7 @@ export type RowSurface = 'pv' | 'tirages';
  *  surface de rangées qu'il avait déclarée, que chaque commit de bande de la suite honore ; `arret` = l'étape où il
  *  rend la main à la fenêtre : `'vraisChoix'`, chaque vrai choix d'un siège (`cascade.jouerLaJournee`, #3534) ;
  *  `'tenues'`, chaque étape qu'un siège humain tient (`rollSeam.openSequence`, #5042) ; `'horsOrdres'`, chaque étape
- *  qu'un siège humain tient et qu'aucun ordre ne commande (`voyageCadence.KINDS_HORS_ORDRES`, traversée commandée). */
+ *  qu'un siège humain tient et qu'aucun ordre ne commande (`meta.horsOrdres`, traversée commandée). */
 export type ReprisePilote = { sansContexte?: true; rowSurface?: RowSurface; arret?: 'vraisChoix' | 'tenues' | 'horsOrdres' };
 
 /** Une séquence que le pilote immédiat a parquée, et qu'il reprend (`reprendreLePilote`). */

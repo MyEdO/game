@@ -108,7 +108,6 @@ import {
   NAVAL_TRAITS,
   WATER_EXPOSURE,
   navalPorts,
-  STEAM_BREAKDOWNS,
   seaNavigation,
   seaPerils,
   seaWeather,
@@ -288,7 +287,6 @@ const ARRAYS = {
   // du dataset perdrait les marqueurs. Le Compendium, lui, n'affiche que les marchandises (filtre à la
   // VUE, `noyau/codex/registry.ts`).
   cargoes: CARGO_ENTRIES, riverPerils: RIVER_PERILS,
-  steamBreakdowns: STEAM_BREAKDOWNS,
   criticalsTete, criticalsBras, criticalsCorps, criticalsJambe,
   aaCriticalsTete, aaCriticalsBras, aaCriticalsCorps, aaCriticalsJambe,
   crbCriticalsTete, crbCriticalsBras, crbCriticalsCorps, crbCriticalsJambe,

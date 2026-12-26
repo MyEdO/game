@@ -2960,6 +2960,17 @@
     "hint": "LDB 65 l.44 dit seulement « des pénalités » sans les chiffrer : valeur maison retirée au Test de Résistance contre le froid sans Manteau/Cape porté(e)."
   },
   {
+    "id": "boulet-traverse-une-file",
+    "type": "reglesOptionnelles",
+    "label": "Un boulet traverse une file",
+    "ref": "EW 19 l.58",
+    "maison": "EW 19 l.58 laisse au MJ les cibles alignées qu’un boulet peut toucher. Valeur maison : derrière sa cible, dans l’axe du tir et à portée, chacun prend les Dégâts que le précédent n’a pas encaissés, jusqu’à ce qu’il n’en reste plus. Par défaut, seule l’Explosion frappe les voisins.",
+    "group": "Combat",
+    "kind": "flag",
+    "default": false,
+    "hint": "Un boulet de canon qui touche continue sa course : derrière sa cible, dans l’axe du tir, chaque personnage subit les Dégâts que le précédent n’a pas absorbés avec son Bonus d’Endurance et son armure. Personne n’esquive. Qui est pris dans l’explosion du boulet ne le reçoit pas une seconde fois."
+  },
+  {
     "id": "engin-de-siege-vitesse-de-poussee",
     "type": "reglesOptionnelles",
     "label": "Vitesse de poussée d’un engin de siège",
@@ -3421,6 +3432,20 @@
     "hint": "Chaque manche d’une poursuite tire son épreuve selon le lieu : courir, sauter un ruisseau, passer une porte gardée. Le bonus de Mouvement ne vaut qu’aux manches courues. Sans effet sous la Poursuite complexe, qui a ses propres Obstacles."
   },
   {
+    "id": "voyage-tests-contre-un-etat-par-jour",
+    "type": "reglesOptionnelles",
+    "label": "Tests par jour contre l’avarie qui retarde le navire",
+    "ref": "LDB 12 l.174 ; MDG 12 l.331-350 ; MSRC 12 l.262-264",
+    "maison": "Chaque Test prend un Round, comme un Test étendu (LDB 12 l.174). Les livres relancent ces Tests jusqu’à la réussite sans en borner le nombre : au vingtième Test de la journée, l’équipage remet l’ouvrage au lendemain, et le navire perd le reste du jour. Un État qui s’aggrave à chaque Round se combat sans cette borne. #7491",
+    "group": "Voyage",
+    "kind": "param",
+    "default": 20,
+    "min": 1,
+    "max": 100,
+    "step": 1,
+    "hint": "En voyage, le nombre de Tests que l’équipage tente chaque jour contre les États qui ralentissent son navire sans s’aggraver."
+  },
+  {
     "id": "choix-du-creancier",
     "type": "reglesOptionnelles",
     "label": "Entreprises : sanction du créancier",
@@ -3498,6 +3523,25 @@
     "default": true,
     "hint": "Entre deux aventures, dans un lieu que tiennent les Royaumes nains, le groupe tire après les Événements l’humeur des Nains, que ses Rancunes réglées ou perdues améliorent ou gâtent. Désactivée : aucun tirage.",
     "maison": "LSS 48 l.39 laisse au MJ de tirer la table ou d’en choisir le résultat. Le tirage est une adaptation."
+  },
+  {
+    "id": "chaudiere-manquee",
+    "type": "reglesOptionnelles",
+    "label": "Chaudière : Test manqué",
+    "ref": "EW 18 l.23",
+    "maison": "EW 18 l.23 laisse au MJ d’augmenter ou de réduire la quantité annoncée, dans la limite des DR négatifs. Réduite par défaut.",
+    "group": "Combat",
+    "kind": "mode",
+    "default": "reduire",
+    "options": [
+      "reduire",
+      "augmenter"
+    ],
+    "libelles": {
+      "reduire": "Quantité réduite",
+      "augmenter": "Quantité augmentée"
+    },
+    "hint": "Quand le Test de qui sert une chaudière est un Échec, la quantité annoncée change d’autant de points que de DR négatifs, un au moins. « Quantité réduite » : la réserve varie moins, sans jamais varier à l’inverse. « Quantité augmentée » : elle varie davantage et peut quitter sa plage sûre."
   },
   {
     "id": "marchandage-contre-faveur",

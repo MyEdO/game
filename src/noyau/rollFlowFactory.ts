@@ -510,7 +510,7 @@ export interface RollFlowSpec<P extends PendingBase, Slot extends PendingBase = 
   premierJet?: (get: Get, set: Set, p: P) => boolean;
   /** Patch de re-rendu après mutation en place de l'acteur. Défaut : `touchActors` (combat ⇄ groupe). */
   touch?: (s: Jeu) => PatchDeFlux;
-  /** Le jet du slot est IMPOSÉ (2ᵉ frappe du Maniement de deux armes, LDB 10 l.767-773) : ni relance, ni Pacte, ni
+  /** Le jet du slot est IMPOSÉ (2ᵉ frappe du Maniement de deux armes, LDB 10 l.767-773 ; dé que l'étape vaut, SWC 05 l.125) : ni relance, ni Pacte, ni
    *  inversion, ni annulation. Absent : aucun jet imposé. */
   jetImpose?: (slot: Slot) => boolean;
   /** Le jet du pending est FIGÉ par une réaction déjà jouée contre lui : ce qui le change (relance, +1 DR, Pacte,
@@ -536,6 +536,8 @@ export interface RollFlowSpec<P extends PendingBase, Slot extends PendingBase = 
   /** Les slots dont l'issue du Test (`jouerLIssueDuTest`) se joue ailleurs qu'à la clôture de la fenêtre : au corps de
    *  cette clôture, ou à une clôture passée. Absent : aucun. */
   issueDejaJouee?: (slot: Slot, p: P) => boolean;
+  /** La coque sur laquelle porte le Test. MDG 12 l.315 */
+  coqueDuTest?: (p: P) => string;
   /** Le corps de la clôture joue la Colère de ses Tests de Prière (`jouerLaColereDuTest`), sous ses cibles. Absent : leur issue la
    *  joue. LDB 40 l.36, l.64 */
   colereAuCorps?: true;
@@ -603,8 +605,9 @@ export interface RollFlowHandlers {
    *  peut avoir de ligne à la fois VRAIE et alignée sur le seam — d'où la garde
    *  `rollflow-outcome-invariant`. `null` si le pending est fermé ou le `pid` inconnu. */
   outcomeOf: (get: Get, pid?: string) => TestOutcome | null;
-  /** L'issue de chaque Test lancé de la fenêtre que sa clôture ne joue pas (`issueDejaJouee`), et sa décision
-   *  (`issueDecideeDe`) : un dé qui n'est pas un Test n'en a pas. MSRC 16 l.152 ; LDB 17 l.81 ; HEPG 17 l.21 */
+  /** L'issue de chaque Test lancé de la fenêtre que sa clôture ne joue pas (`issueDejaJouee`), sa décision
+   *  (`issueDecideeDe`) et l'épreuve du moteur de sa coque (`coqueDuTest`) : un dé qui n'est pas un Test n'en a pas.
+   *  MSRC 16 l.152 ; LDB 17 l.81 ; HEPG 17 l.21 */
   issuesDesTests: (get: Get) => Cloture[];
   annuler: (get: Get, set: Set) => void;
   /** Sombre Pacte (LDB 19 l.17) : +1 Point de Corruption pour RELANCER un Test déjà jeté, répétable
@@ -1173,9 +1176,12 @@ export function makeRollFlow<P extends PendingBase, Slot extends PendingBase = P
         const acteur = spec.rolled(slot, s) && !spec.issueDejaJouee?.(slot, p) ? spec.actor(s, slot, p) : undefined;
         const jet = acteur && jetDuDe(s, slot, acteur, p);
         if (!acteur || !jet) return [];
-        const { won, sl } = spec.outcome(slot, s);
-        return [{ verbe: 'issueDuTest' as const, actorId: acteur.id, reussi: won, sl, de: spec.colereAuCorps ? null : dieRead?.(slot, acteur, p, s)?.roll ?? null, jet: structuredClone(jet), peche: acteur.sinPoints ?? 0 }, ...issueDecideeDe(acteur.id, slot)]; // #2097
-
+        const { won, sl, roll } = spec.outcome(slot, s);
+        const coqueId = spec.coqueDuTest?.(p);
+        return [
+          { verbe: 'issueDuTest' as const, actorId: acteur.id, reussi: won, sl, de: spec.colereAuCorps ? null : dieRead?.(slot, acteur, p, s)?.roll ?? null, jet: structuredClone(jet), peche: acteur.sinPoints ?? 0 }, ...issueDecideeDe(acteur.id, slot), // #2097
+          ...(coqueId !== undefined && jet.teste.skill ? [{ verbe: 'eprouverLeMoteur' as const, coqueId, teste: structuredClone(jet.teste.skill), reussi: won, sl, roll }] : []),
+        ];
       });
     },
     // OÙ vit le dé de ce slot (LDB 17 l.68 : « vous choisissez le résultat ») : l'ACCESSEUR, point.

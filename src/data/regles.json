@@ -292,12 +292,18 @@
     "source": {
       "book": "livre-de-base",
       "page": 161,
-      "note": "LDB 14, Tableau des Difficultés de Combat"
+      "note": "LDB 14, Tableau des Difficultés de Combat ; EDOC 07 l.314 ; SWC 05 l.49"
     },
     "rangees": [
       {
         "id": "localisation",
         "label": "Localisation visée",
+        "palier": "difficile",
+        "famille": "circonstance"
+      },
+      {
+        "id": "vehicule-en-marche",
+        "label": "Véhicule en marche",
         "palier": "difficile",
         "famille": "circonstance"
       }
@@ -330,6 +336,12 @@
           {
             "id": "localisation",
             "label": "Localisation visée",
+            "dr": -2,
+            "famille": "circonstance"
+          },
+          {
+            "id": "vehicule-en-marche",
+            "label": "Véhicule en marche",
             "dr": -2,
             "famille": "circonstance"
           }
@@ -3282,7 +3294,7 @@
       },
       {
         "id": "cibler-le-cavalier",
-        "label": "Cibler le cavalier (plus petit que la monture)",
+        "label": "Cibler qui est porté (plus petit que la monture ou la bête de trait)",
         "valeur": -10,
         "famille": "circonstance",
         "canal": "melee"
@@ -3326,7 +3338,7 @@
           },
           {
             "id": "cibler-le-cavalier",
-            "label": "Cibler le cavalier (plus petit que la monture)",
+            "label": "Cibler qui est porté (plus petit que la monture ou la bête de trait)",
             "sens": "desavantage",
             "famille": "circonstance",
             "canal": "melee",
@@ -3534,6 +3546,61 @@
     }
   },
   {
+    "id": "traine-au-sol",
+    "type": "regles",
+    "label": "Traîné au sol",
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 26,
+      "note": "EDOC 07 l.176-182"
+    },
+    "maison": "Le trot commence à la deuxième bande du tableau des chars : le livre ne chiffre pas le pas d’une monture. Un Round traîné coûte au moins 1 Blessure, armure et Bonus d’Endurance déduits. Hors du plateau, la monture traîne son cavalier un Round, puis s’arrête ; en route, il s’en dégage alors sans Test, faute de Rounds à compter. Le conducteur d’un véhicule cassé n’est pas traîné : le livre dit « peut-être », et ce véhicule s’arrête, ses bêtes détachées.",
+    "descRef": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": "07",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "traine-au-sol",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "0566814394890006"
+        }
+      ]
+    },
+    "tests": [
+      {
+        "id": "sortir-son-pied",
+        "label": "Sortir son pied de l’étrier",
+        "source": {
+          "book": "ennemi-dans-l-ombre-compagnon",
+          "page": 26,
+          "note": "EDOC 07 l.180"
+        },
+        "test": {
+          "skill": {
+            "id": "esquive"
+          },
+          "difficulty": "intermediaire"
+        }
+      }
+    ],
+    "traine": {
+      "pied": {
+        "id": "pied-dans-l-etrier"
+      },
+      "enMouvement": [
+        "a-terre",
+        "traine-au-sol"
+      ],
+      "degatsAuPas": 1,
+      "degatsPlusVite": {
+        "mouvement": true
+      }
+    }
+  },
+  {
     "id": "rechargement",
     "type": "regles",
     "label": "Rechargement",
@@ -3611,7 +3678,7 @@
     "rangees": [
       {
         "id": "esquive-montee",
-        "label": "Esquive à cheval",
+        "label": "Esquive en selle ou à bord d’un char",
         "palier": "difficile",
         "famille": "circonstance"
       }
@@ -3643,7 +3710,7 @@
         "rangees": [
           {
             "id": "esquive-montee",
-            "label": "Esquive à cheval",
+            "label": "Esquive en selle ou à bord d’un char",
             "sens": "desavantage",
             "famille": "circonstance"
           }
@@ -5005,30 +5072,6 @@
     }
   },
   {
-    "id": "degagement-debris-marins",
-    "type": "regles",
-    "label": "Débris marins — Empêtrement et dégagement",
-    "descRef": {
-      "book": "mer-des-griffes",
-      "ch": "13",
-      "parts": [
-        {
-          "kind": "blocs",
-          "sec": "debris-marins",
-          "secOcc": 1,
-          "b0": 2,
-          "b1": 3,
-          "sum": "b28f3659dc46ff42"
-        }
-      ]
-    },
-    "source": {
-      "book": "mer-des-griffes",
-      "page": 112,
-      "note": "MDG 13 l.487-491"
-    }
-  },
-  {
     "id": "salissures-navire",
     "type": "regles",
     "label": "Salissures",
@@ -6171,6 +6214,52 @@
           "plusFacileDes": 5
         }
       }
+    ]
+  },
+  {
+    "id": "escalade",
+    "type": "regles",
+    "label": "Escalade",
+    "source": {
+      "book": "livre-de-base",
+      "page": 165,
+      "note": "LDB 15 l.53-57 ; CRB 032 l.13-17"
+    },
+    "maison": "Le livre ne dit pas ce que devient un grimpeur entre deux Tours : il reste à sa hauteur, sans pouvoir marcher, et tombe de cette hauteur s’il meurt ou subit un État qui fait lâcher prise. Ranger son arme pour libérer ses mains est le changement de set gratuit du Tour.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "15",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "escalade",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "8a0c38722de35d99"
+        }
+      ]
+    },
+    "tests": [
+      {
+        "id": "echelle",
+        "label": "Grimper plus vite à une échelle",
+        "source": {
+          "book": "livre-de-base",
+          "page": 165,
+          "note": "LDB 15 l.55 ; CRB 032 l.13"
+        },
+        "test": {
+          "skill": {
+            "id": "escalade"
+          },
+          "difficulty": "accessible"
+        }
+      }
+    ],
+    "lachePrise": [
+      "a-terre",
+      "inconscient"
     ]
   },
   {
@@ -14746,6 +14835,275 @@
       "page": 196,
       "note": "CRB 048 l.33-37"
     }
+  },
+  {
+    "id": "conduite-de-coque",
+    "type": "regles",
+    "label": "Allure d’un véhicule attelé",
+    "source": {
+      "book": "sea-wardens-of-cothique",
+      "page": 77,
+      "note": "SWC 05 l.31-45"
+    },
+    "maison": "Accélérer choisit une bande et la mène à son haut, sans dépasser deux fois le Mouvement de l’attelage : le livre ne dit ni de combien un véhicule accélère, ni son maximum. Il imprime 13 à 16 puis 16+ : la dernière bande s’ouvre à 17.",
+    "descRef": {
+      "book": "sea-wardens-of-cothique",
+      "ch": "05",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "speed-of-a-chariot",
+          "secOcc": 1,
+          "b0": 0,
+          "finSec": "manoeuvre-test-modifiers",
+          "finSecOcc": 1,
+          "b1": 1,
+          "sum": "ee6b508f1196caac"
+        }
+      ]
+    },
+    "rangees": [
+      {
+        "id": "pas",
+        "label": "Au pas",
+        "famille": "circonstance",
+        "seuil": 1
+      },
+      {
+        "id": "trot",
+        "label": "Au trot",
+        "famille": "circonstance",
+        "seuil": 5,
+        "dr": -1
+      },
+      {
+        "id": "petit-galop",
+        "label": "Au petit galop",
+        "famille": "circonstance",
+        "seuil": 9,
+        "dr": -2
+      },
+      {
+        "id": "galop",
+        "label": "Au galop",
+        "famille": "circonstance",
+        "seuil": 13,
+        "dr": -3
+      },
+      {
+        "id": "ventre-a-terre",
+        "label": "Ventre à terre",
+        "famille": "circonstance",
+        "seuil": 17,
+        "dr": -4
+      }
+    ]
+  },
+  {
+    "id": "plate-forme-de-combat",
+    "type": "regles",
+    "label": "Plate-forme de combat",
+    "source": {
+      "book": "sea-wardens-of-cothique",
+      "page": 80,
+      "note": "SWC 05 l.153-157"
+    },
+    "maison": "Qui chevauche une bête de l’attelage suit le combat monté, jamais la plate-forme en plus. Viser l’un des gens à bord coûte sa pénalité dès qu’une bête en état de l’attelage est plus grande que l’attaquant : le livre parle d’une monture, un attelage en compte plusieurs.",
+    "descRef": {
+      "book": "sea-wardens-of-cothique",
+      "ch": "05",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "fighting-platforms",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "d508c8436bb6da06"
+        }
+      ]
+    },
+    "rangees": [
+      {
+        "id": "cible-plus-petite",
+        "label": "Plate-forme de combat (cible plus petite)",
+        "dr": 2,
+        "famille": "circonstance",
+        "canal": "melee"
+      }
+    ]
+  },
+  {
+    "id": "sauter-en-marche",
+    "type": "regles",
+    "label": "Sauter en marche",
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 29,
+      "note": "EDOC 07 l.326-330"
+    },
+    "maison": "Deux véhicules vont à la même allure quand leurs vitesses tombent dans la même bande du tableau des chars : le livre ne chiffre pas la correspondance. Quitter un véhicule en marche se joue au même Test que le rejoindre depuis l’arrêt, avec la même chute : le livre ne traite que la montée. Une monture va à l’allure de son dernier Tour, lue dans les mêmes bandes. Son Test de Chevaucher raté, le sauteur tombe de 2 mètres comme d’un saut manqué ; à égalité, le cavalier en place reste en selle : le livre n’en dit rien.",
+    "descRef": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": "07",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "on-ne-s-arrete-pas",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "f97ce2062a82d8e1"
+        }
+      ]
+    },
+    "tests": [
+      {
+        "id": "meme-allure",
+        "label": "Sauter à bord à la même allure",
+        "source": {
+          "book": "ennemi-dans-l-ombre-compagnon",
+          "page": 29,
+          "note": "EDOC 07 l.328"
+        },
+        "test": {
+          "skill": {
+            "id": "athletisme"
+          },
+          "difficulty": "intermediaire"
+        }
+      },
+      {
+        "id": "allure-differente",
+        "label": "Sauter en marche",
+        "source": {
+          "book": "ennemi-dans-l-ombre-compagnon",
+          "page": 29,
+          "note": "EDOC 07 l.330"
+        },
+        "test": {
+          "skill": {
+            "id": "athletisme"
+          },
+          "difficulty": "difficile"
+        }
+      },
+      {
+        "id": "monture-nerveuse",
+        "label": "Tenir sur une monture nerveuse",
+        "source": {
+          "book": "ennemi-dans-l-ombre-compagnon",
+          "page": 29,
+          "note": "EDOC 07 l.328"
+        },
+        "test": {
+          "skill": {
+            "id": "chevaucher"
+          },
+          "difficulty": "intermediaire"
+        }
+      },
+      {
+        "id": "monture-montee",
+        "label": "Prendre la selle à son cavalier",
+        "source": {
+          "book": "ennemi-dans-l-ombre-compagnon",
+          "page": 29,
+          "note": "EDOC 07 l.328"
+        },
+        "test": {
+          "skill": {
+            "id": "chevaucher"
+          },
+          "difficulty": "intermediaire"
+        }
+      }
+    ],
+    "chuteDuSautManque": 2
+  },
+  {
+    "id": "eperonner",
+    "type": "regles",
+    "label": "Éperonner",
+    "source": {
+      "book": "emperors-wrath",
+      "page": 23,
+      "note": "EW 18 l.37-41"
+    },
+    "maison": "Celui que l’engin traverse se tient ensuite à côté, sur la case libre la plus proche. Sans personne aux commandes, l’engin éperonne ses adversaires à 0 DR, comme les siens. Un coup porté sans Test frappe le Corps, n’est jamais un Coup Critique et n’ajoute aucun dé des unités à ses Dégâts. Un corps hors de combat ne se fait plus éperonner.",
+    "descRef": {
+      "book": "emperors-wrath",
+      "ch": "18",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "combat-movement",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 5,
+          "sum": "b5873932a0169cd7"
+        }
+      ]
+    },
+    "tests": [
+      {
+        "id": "esquiver",
+        "label": "Esquiver l’engin",
+        "source": {
+          "book": "emperors-wrath",
+          "page": 23,
+          "note": "EW 18 l.37"
+        },
+        "test": {
+          "skill": {
+            "id": "esquive"
+          },
+          "difficulty": "intermediaire"
+        }
+      }
+    ]
+  },
+  {
+    "id": "grimper-sur-un-engin",
+    "type": "regles",
+    "label": "Grimper sur un engin",
+    "source": {
+      "book": "emperors-wrath",
+      "page": 24,
+      "note": "EW 19 l.13, l.116"
+    },
+    "maison": "Grimper prend le Mouvement du Tour, comme rejoindre une station, sur un engin à l’arrêt ou en marche. Un engin est en marche au Round où il a avancé. Manqué, qui grimpait reste où il était ; si l’engin est en marche, il tombe comme d’un saut manqué. Il part du sol, jamais d’un autre véhicule. La trappe reste ouverte tant que gît là qui la tenait ; un occupant qui en redescend la referme et le rentre avec lui.",
+    "descRef": {
+      "book": "emperors-wrath",
+      "ch": "19",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "opening-the-top-hatch",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "25fbf57c2ac67e43"
+        }
+      ]
+    },
+    "tests": [
+      {
+        "id": "grimper",
+        "label": "Grimper sur l’engin",
+        "source": {
+          "book": "emperors-wrath",
+          "page": 24,
+          "note": "EW 19 l.13"
+        },
+        "test": {
+          "skill": {
+            "id": "athletisme"
+          },
+          "difficulty": "intermediaire"
+        }
+      }
+    ]
   },
   {
     "id": "runes-naines-regles",

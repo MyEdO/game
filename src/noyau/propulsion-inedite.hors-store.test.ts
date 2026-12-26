@@ -11,7 +11,7 @@ import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { vehicleCombatant } from '../engine/vehicle';
 import { rigDuNavire, tableDeLaCoque } from '../engine/shipBuild';
 import { critiqueLu } from '../engine/shipCritical.testkit';
-import { composer, entreeDe } from '../data/schemas/catalogue/catalogue';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { vehiculeDuLivreDeTest } from './navireDuLivreDeTest.testkit';
 import { emptyScene } from './monde/scene';
@@ -24,10 +24,6 @@ import { voyageEnVue } from './voyageEnVue';
 import { seedBattleRng } from './battleRng';
 import type { MapRoute, WorldMap } from './worldMap';
 import { buildRiverDayCascade, buildRiverPlan, continueRiverDayAfterCascade } from './riverVoyageFlow';
-import { applierDe } from './cascade';
-import { avanceJusquAuGenre } from './cascade.testkit';
-import type { CascadeStep } from './pendings';
-import { cibleDuTest, evaluateTest } from '../engine/tests';
 import { garanti } from '../lib/garanti';
 
 const NACELLE = 'nacelle-de-fixture';
@@ -36,8 +32,6 @@ const PEDALES = 'pedales-de-fixture';
 const CERF_VOLANT = 'cerf-volant-de-fixture';
 const RIVIERE = 'riviere-de-fixture';
 const PIROGUE = 'pirogue-de-fixture';
-const VAPORETTO = 'vaporetto-de-fixture';
-const CHAUDIERE = 'chaudiere-de-fixture';
 const SOURCE = { book: 'livre-de-base', page: 1 } as const;
 
 const CAT = (() => {
@@ -47,7 +41,6 @@ const CAT = (() => {
     'propulsions.json': [...base['propulsions.json']!,
       { id: CERF_VOLANT, type: 'propulsions', label: 'Cerf-volant', source: SOURCE, competence: { id: 'escalade' }, vent: 'voiles', colonne: 'voile', localisations: ['greement'] },
       { id: PEDALES, type: 'propulsions', label: 'Pédales', source: SOURCE, competence: { id: 'athletisme' }, colonne: 'avirons', localisations: ['avirons'] },
-      { id: CHAUDIERE, type: 'propulsions', label: 'Chaudière', source: SOURCE, competence: { id: 'metier', spec: 'ingenieur' }, colonne: 'avirons', localisations: ['coque'] },
     ],
     'voies-de-deplacement.json': [...base['voies-de-deplacement.json']!,
       { id: CANAL, type: 'voies-de-deplacement', label: 'Canal', source: SOURCE, procedure: 'mer', metresParPoint: 2, tableDeCoque: { id: 'navire' }, decor: { relief: ['relief-fleuve'], avant: [], equipage: 'barge' } },
@@ -56,18 +49,13 @@ const CAT = (() => {
     'vehicles.json': [...base['vehicles.json']!, {
       ...vehiculeDuLivreDeTest(NACELLE), voies: [{ voie: { id: CANAL }, m: 7 }],
       hull: { char: { endurance: 30, B: 40 }, bodyShape: 'vehicule' },
-      ship: { crew: 2, manoeuvre: 0, lengthM: 10, capacity: 100, traits: [] },
+      manoeuvre: 0, ship: { crew: 2, lengthM: 10, capacity: 100, traits: [] },
       propulsions: [{ propulsion: { id: CERF_VOLANT }, m: 5, crew: 2 }, { propulsion: { id: PEDALES }, m: 4, crew: 1 }],
     }, {
       ...vehiculeDuLivreDeTest(PIROGUE), voies: [{ voie: { id: RIVIERE } }],
       hull: { char: { endurance: 30, B: 40 }, bodyShape: 'vehicule' },
-      ship: { crew: 2, manoeuvre: 0, lengthM: 10, capacity: 100, traits: [] },
+      manoeuvre: 0, ship: { crew: 2, lengthM: 10, capacity: 100, traits: [] },
       propulsions: [{ propulsion: { id: CERF_VOLANT }, m: 5, crew: 2 }, { propulsion: { id: PEDALES }, m: 4, crew: 1 }],
-    }, {
-      ...vehiculeDuLivreDeTest(VAPORETTO), voies: [{ voie: { id: CANAL } }],
-      hull: { char: { endurance: 30, B: 40 }, bodyShape: 'vehicule' },
-      ship: { crew: 2, manoeuvre: 0, lengthM: 10, capacity: 100, traits: [] },
-      propulsions: [{ propulsion: { id: CHAUDIERE }, m: 5, crew: 2 }],
     }],
   } as never);
 })();
@@ -192,38 +180,11 @@ describe('au fleuve, la descente suit la propulsion en vigueur', () => {
   });
 });
 
-// MDG 12 l.315
-describe('à la vapeur, la panne naît du Test de la propulsion', () => {
-  /** Les tirages de panne qu'ouvre la Progression où `rate` jette `de`, raté, et les autres un 01 réussi. */
-  const pannes = (rate: (skill: string | undefined) => boolean, de = 99, catalogue = CAT) => {
-    banc.setState({
-      party: get().party.map((h, i) => (i === 1 ? { ...h, skills: [...h.skills, { id: 'metier', characteristic: 'intelligence', advances: 25, spec: 'ingenieur' }] } : h)),
-      vessel: { ...get().vessel!, vehicleId: VAPORETTO },
-    } as never);
-    get().partirEnVoyage('r1', 'mer', { cadence: 'jourParJour' });
-    const etape = avanceJusquAuGenre(get, 'equipage-progression');
-    const participants = etape.participants!.map((p) => {
-      const jet = evaluateTest(rate(p.teste?.skill?.id) ? de : 1, cibleDuTest(30), undefined, undefined, catalogue);
-      return { ...p, result: { roll: jet.roll, target: jet.target, sl: jet.sl, success: jet.success } };
-    });
-    expect(participants.filter((p) => p.result.roll === de)).toHaveLength(1);
-    const jouee: CascadeStep = { ...etape, participants, result: participants[0].result };
-    const suite = applierDe('equipage-progression')!(() => ({ ...get(), catalogue }), banc.setState, jouee, undefined, { steps: [jouee], index: 0 });
-    return (suite?.insert ?? []).filter((s) => s.kind === 'mer-panne-de-vapeur').length;
-  };
-
-  it('le double raté du Capitaine n’en tire aucune', () => expect(pannes((id) => id === 'commandement')).toBe(0));
-  it('celui de la personne au moteur en tire une', () => expect(pannes((id) => id === 'metier')).toBe(1));
-  it.each([['4e', 0], ['5e', 1]] as const)('un échec à −5 DR sans double, au cœur %s de la partie : %i panne', (coeur, attendu) => {
-    expect(pannes((id) => id === 'metier', 80, composer(livreDe(CAT), { coeur, regles: {} }))).toBe(attendu);
-  });
-});
-
 describe('le catalogue livré', () => {
   // MDG 13 l.17-19, l.715-718, l.751-756
   it('un navire à voiles et avirons, mât brisé, rame ; bancs fracassés, il s’arrête', () => {
     const chebec = (criticals: string[]) => mDeCroisiere({ vehicleId: 'chebec-arabien', criticals }, 'maritime', CAT);
-    const m = Object.fromEntries(entreeDe('vehicles', 'chebec-arabien', CAT)!.propulsions!.map((p) => [p.propulsion.id, p.m]));
+    const m = Object.fromEntries(entreeDe('vehicles', 'chebec-arabien', CAT)!.propulsions!.flatMap((p) => ('m' in p ? [[p.propulsion.id, p.m]] : [])));
     expect([chebec([]), chebec([MAT_BRISE]), chebec([MAT_BRISE, BANCS_FRACASSES])]).toEqual([m.voile, m.avirons, 0]);
   });
 

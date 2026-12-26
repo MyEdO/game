@@ -1,11 +1,14 @@
 /** Les postes et les réglages de semaine se lisent sur le navire et les héros de la partie. MyEdO/game#5236. */
 import { expect, it } from 'vitest';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
+import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catalogue';
 import { estUnAeronef } from '../engine/airNavigation';
 import { ouvrirLeBanc } from '../noyau/banc.testkit';
 import { heroDuDuel } from '../noyau/combatDeTest.testkit';
+import { ficheDuPorteur } from '../noyau/ficheDuPorteur';
+import { garanti } from '../lib/garanti';
 import { bord } from './bord';
+import { zonesDeLaFiche } from './fiche';
 import { moralDeTest } from '../engine/moralDeTest.testkit';
 
 it('les stations suivent la pose au chantier et la mise reste individuelle', () => {
@@ -36,6 +39,35 @@ it('les stations suivent la pose au chantier et la mise reste individuelle', () 
   });
 });
 
+it('l’attelage ne se propose à aucun héros : ses bêtes le tiennent', () => {
+  const banc = ouvrirLeBanc();
+  banc.setState({ party: [heroDuDuel()], vessel: { uid: 'navire-1', vehicleId: 'avant-coureur', jauges: moralDeTest() } });
+  const stations = bord(banc.getState(), false, 3)[1].elements.map((e) => e.id).filter((id) => id.startsWith('station/'));
+  expect(stations).toContain('station/pont');
+  expect(stations).not.toContain('station/attelage');
+});
+
+it('une bête du groupe s’attelle et se dételle par un geste, et la fiche du navire dit son état', () => {
+  const banc = ouvrirLeBanc();
+  const heros = heroDuDuel();
+  banc.getState().fixerLeGroupe([heros]);
+  banc.setState({ vessel: { uid: 'navire-1', vehicleId: 'avant-coureur', jauges: moralDeTest() } });
+  const uid = banc.getState().ajouterLaPossession({ nature: 'bete', ownerId: heros.id, location: { kind: 'avec-son-proprietaire' }, items: [], ref: { id: 'jeune-drake-infernal' } });
+  const zones = () => bord(banc.getState(), false, 3);
+  const boutons = () => zones().find((z) => z.id === `bord/bete/${uid}`)?.elements.map((e) => (e.type === 'bouton' ? [e.id, e.presse] : []));
+  const puce = () => zones()[0].elements.find((e) => e.id === `bete/${uid}`);
+  expect([boutons(), puce()]).toEqual([[['station/attelage', false], ['station/libre', true]], undefined]);
+
+  banc.getState().affecterALaStation(uid, 'attelage');
+  expect(boutons()).toEqual([['station/attelage', true], ['station/libre', false]]);
+  const [, max] = garanti(ficheDuPorteur(banc.getState(), uid), uid, 'fiche').blessures;
+  expect(puce()).toMatchObject({ valeur: `${max} / ${max}`, detail: 'tire le navire', ton: 'neutre' });
+  expect(zonesDeLaFiche(banc.getState(), { porteur: uid })['fiche.porteur'][0].elements).toContainEqual(expect.objectContaining({ id: 'tire', valeur: 'Avant-coureur' }));
+
+  banc.setState({ possessions: banc.getState().possessions.map((p) => (p.nature === 'bete' ? { ...p, destroyed: true, corps: { ...p.corps, dead: true } } : p)) });
+  expect([puce(), boutons()]).toMatchObject([{ valeur: 'Hors de combat', ton: 'alerte' }, undefined]);
+});
+
 it('à bord d’un aéronef, seules les stations se tiennent : ni rôle d’équipage, ni moral', () => {
   const banc = ouvrirLeBanc();
   const cat = catalogueDuProcessus();
@@ -43,5 +75,5 @@ it('à bord d’un aéronef, seules les stations se tiennent : ni rôle d’équ
   banc.setState({ party: [heroDuDuel()], vessel: { uid: 'navire-1', vehicleId: aeronef.id, jauges: moralDeTest() } });
   const [navire, heros] = bord(banc.getState(), false, 1);
   expect(navire.elements.map((e) => e.id)).toEqual(['jour', 'marins', 'coque']);
-  expect(heros.elements.map((e) => e.id)).toEqual([...aeronef.stations!.map((x) => 'station/' + x.station.id), 'station/libre']);
+  expect(heros.elements.map((e) => e.id)).toEqual([...aeronef.stations!.filter((x) => !entreeDe('stations', x.station.id, cat)?.posee).map((x) => 'station/' + x.station.id), 'station/libre']);
 });

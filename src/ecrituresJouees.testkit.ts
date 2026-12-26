@@ -68,18 +68,18 @@ function jouer(s: SessionDEdition, geste: GesteDEdition): SessionDEdition {
   return attendu ? editer(joue, { geste: 'chapitre', book: attendu.book, ch: attendu.ch, texte: CORPUS.texte(attendu.book, attendu.ch) }) : joue;
 }
 
-/** Deux jauges de personnage à deux facteurs : le catalogue livré n'en offre aucune aux ops et aux Conditions d'une
- *  scène, et la première offerte se pose d'office. */
+/** Deux jauges de personnage à deux facteurs et une de véhicule : le catalogue livré n'offre aucune des premières aux ops et
+ *  aux Conditions d'une scène, une seule des secondes au prix d'un poste, et la première offerte se pose d'office. */
 const PAGE_DE_TEST = { book: 'livre-de-base', page: 1 };
-const JAUGES_DE_PERSONNAGE = ['a', 'b'].map((id) => ({
+const JAUGES_DU_BANC = [...['a', 'b'].map((id) => ({
   id: `jauge-de-test-${id}`, type: 'jauges', label: `Jauge de test ${id}`, porteur: 'personnage', base: 0, source: PAGE_DE_TEST,
   facteurs: ['a', 'b'].map((f) => ({ id: `facteur-de-test-${f}`, label: `Facteur de test ${f}`, effect: { sign: 1, dice: { n: 0, sides: 10, plus: 1 } }, source: PAGE_DE_TEST })),
-}));
+})), { id: 'jauge-de-vehicule-de-test', type: 'jauges', label: 'Jauge de véhicule de test', porteur: 'vehicule', base: 0, surete: { min: 0, max: 5 }, facteurs: [], source: PAGE_DE_TEST }];
 
 /** La session d'édition du paquet `paquet`, ouverte comme le pont l'ouvre (`hotes/godot/pont/pont.ts`, méthode
  *  `ouvrir`) : le manifeste du corpus du banc (`CORPUS`) et les entrées des fiches du contenu de test servis, sous
- *  `catalogue` (celui du processus et `JAUGES_DE_PERSONNAGE` à défaut). */
-const ouvrir = (paquet: ReturnType<typeof paquetDuJeu>, catalogue: Catalogue = catalogueAvec({ 'jauges.json': JAUGES_DE_PERSONNAGE } as never)): SessionDEdition =>
+ *  `catalogue` (celui du processus et `JAUGES_DU_BANC` à défaut). */
+const ouvrir = (paquet: ReturnType<typeof paquetDuJeu>, catalogue: Catalogue = catalogueAvec({ 'jauges.json': JAUGES_DU_BANC } as never)): SessionDEdition =>
   ouvrirLEdition(paquet, { duDepot: false, manifeste: manifesteDe(CORPUS), entreesDeFiche: entreesDesFiches(contenu.dossiers) }, catalogue);
 
 /** Les zones d'une session réduites à son inspecteur (`inspecteurDeLaSession`), seul lu par le jeu de ses offres, sous

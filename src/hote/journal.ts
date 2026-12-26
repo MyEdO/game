@@ -304,8 +304,11 @@ function texteDuGeste(acteur: Designe | null, g: GesteJoue): string {
     case 'agirEnDernier': return t('journal.geste.agirEnDernier', { name });
     case 'agirEnPremier': return t(g.rapide ? 'journal.geste.agirEnPremier.rapide' : 'journal.geste.agirEnPremier', { name });
     case 'franchir': return t(`journal.geste.franchir.${g.passage}`, { name });
+    case 'grimper': return t(g.reste ? 'journal.geste.grimper' : 'journal.geste.grimper.fin', { name, metres: g.metres, reste: g.reste });
     case 'virerDeBord': return t('journal.geste.virerDeBord', { name, cap: g.cap });
-    case 'avancer': return t('journal.geste.avancer', { name, distance: distanceEnMots(g.cases, g.echelle), cap: g.cap });
+    case 'avancer':
+    case 'reculer':
+    case 'secarter': return t(`journal.geste.${g.verbe}`, { name, distance: distanceEnMots(g.cases, g.echelle), cap: g.cap });
     case 'accepterLOffre': return g.lieu
       ? t('journal.geste.accepterLOffre.lieu', { name, offre: g.offre, lieu: g.lieu })
       : t('journal.geste.accepterLOffre', { name, offre: g.offre });
@@ -1024,13 +1027,15 @@ function texteDuCritique(c: CritiqueDuCombattant): string {
 
 /** La ligne d'un Critique de navire : le marin exposé qui encaisse le coup à l'Équipage (MDG 13 l.584), ou la coque — le
  *  repli d'un coup à l'Équipage sans marin exposé (MSRC 07 l.70), sa Localisation, sa rangée, l'Indice d'Éclats qui
- *  s'applique, les stations visées que la coque n'a pas (MSRC 07 l.94). MDG 13 l.664/696 ; MSRC 07 l.72-94 */
+ *  s'applique, la pièce mise hors service (EW 17 l.32), les stations visées que la coque n'a pas (MSRC 07 l.94). MDG 13 l.664/696 ; MSRC 07 l.72-94 */
 function texteDuCritiqueDeNavire(c: CritiqueDuNavire): string {
   if (c.marin !== undefined) return t('shipCrit.crewExpose', { name: c.marin });
   const phrase = t('shipCrit.line', { loc: refLabel('localisationsDeCoque', { id: c.localisation }), label: refLabel(c.rangee.category, { id: c.rangee.id }) });
   return [
     ...(c.repliSansExpose ? [t('shipCrit.crewNoneExposed', { loc: refLabel('localisationsDeCoque', { id: c.localisation }) })] : []),
     ponctuee(c.eclats ? t('shipCrit.eclats', { phrase, n: c.eclats }) : phrase),
+    ...(c.anonymes ? [t('shipCrit.anonymes', { n: c.anonymes, s: pluriel(c.anonymes) })] : []),
+    ...(c.piece ? [t('shipCrit.pieceHorsService', { arme: c.piece.nom })] : []),
     ...(c.stationsFermees ?? []).map((id) => t('shipCrit.stationFermee', { loc: refLabel('stations', { id }) })),
   ].join(' ');
 }
@@ -1057,7 +1062,7 @@ function phraseDeTouche(touche: ToucheDuCoup, chiffres: Extract<EntreeDuCoup, { 
   if (sansPrise === 'bouclier-anti-fleches') return t('cf.bouclierAntiFlechesDesagrege', { name: touche.cible });
   const tete = touche.surSoi ? t('touche.teteSurSoi', { attaquant: touche.attaquant }) : touche.sort ? t('touche.teteDuSort', { attaquant: touche.attaquant, sort: refLabel('spells', touche.sort), cible: touche.cible }) : t('touche.tete', { attaquant: touche.attaquant, cible: touche.cible });
   if (touche.coque) return t('touche.sansEffetCoque', { tete, raison: t(touche.coque === 'petites-armes' ? 'touche.coquePetitesArmes' : 'touche.coqueTropPetit') });
-  const nomme = chiffres.emplacement ? refLabel('localisationsDeCoque', { id: chiffres.emplacement }) : chiffres.lieu ? locationLabel(chiffres.lieu, touche.forme) : '';
+  const nomme = chiffres.emplacement ? refLabel('localisationsDeCoque', { id: chiffres.emplacement.id }) : chiffres.lieu ? locationLabel(chiffres.lieu, touche.forme) : '';
   const { blessures } = chiffres;
   const aTirer = chiffres.relance === 'aTirer';
   const lieu = aTirer ? t('touche.nouvelleLocalisationATirer') : nomme && chiffres.relance ? t('touche.nouvelleLocalisation', { lieu: nomme }) : nomme;

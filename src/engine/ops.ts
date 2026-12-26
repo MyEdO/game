@@ -19,7 +19,7 @@ import { revelerLeDefaut } from './defautDeRune';
 import type { IssueDeTest } from './issueDeTest';
 import type { RegleOptionnelleId } from './policy';
 import type { FabriqueDId } from './fabriqueDId';
-import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { refLabel as libelleDeRef } from '../data/schemas/catalogue/libelles';
 import {
   type DiceSpec,
@@ -97,6 +97,7 @@ import {
   type QualityInstance,
   type GravureDeRune,
 } from './types';
+import type { DerivationDeTouche } from './combat';
 import type { CeQueTeste, TestResult } from './tests';
 import type { TermeDeBareme } from './modeleDeProgression';
 import type { SujetDuJet } from '../data/schemas/grammaire/mecanique';
@@ -593,6 +594,9 @@ export type FormuleDe<J> =
   /** MISE du joueur, en sous de cuivre, figée en littéral à la composition de l'Activité qui la lit (`flowDeLActivite`) ;
    *  0 hors d'elle. DSLF 040 l.17-19 */
   | { mise: true }
+  /** RÉSERVE du véhicule de l'auteur (`OpsCtx.hull`, à défaut l'auteur) : son score, ou ce qui le sépare de son maximum sûr
+   *  (`Jauge.surete`), négatif au-dessus. 0 sans réserve. EW 18 l.7-9 */
+  | { reserve: 'score' | 'marge' }
   /** STANDING du référent dans son Échelon (`actorStatus`, `engine/social`). LSS 41 l.41 */
   | { standing: true }
   | SurLaCible<J>;
@@ -634,7 +638,7 @@ export function avantageDeCampSansFiche(avant: Elan, ops: readonly GameOp[], pla
 /** Clés reconnues d'une `Formula` OBJET — SOURCE UNIQUE, alignée sur l'union `Formula` et sur les
  *  branches de `resolveFormula`. Réutilisée par le garde-fou d'intégrité des données
  *  (`src/data/data-wellformed.test.ts`) pour valider les champs Formula des `GameOp` sans re-coder la liste. */
-export const FORMULA_OBJECT_KEYS = ['bonusOf', 'charOf', 'dice', 'rolled', 'indiceOf', 'stacks', 'engagedAdvantageGap', 'woundsDealt', 'degatsDuCoup', 'blessuresMax', 'misHorsDeCombat', 'tailleDuNavire', 'valeurCargaison', 'bareme', 'sl', 'tire', 'rule', 'sum', 'times', 'minimum', 'parTranche', 'corruption', 'mutations', 'dosesDuJour', 'paPortes', 'paDuBouclier', 'mouvement', 'cransSousLaTaille', 'niveauDuTalent', 'tailleDuLieu', 'mise', 'standing', 'surLaCible'] as const;
+export const FORMULA_OBJECT_KEYS = ['bonusOf', 'charOf', 'dice', 'rolled', 'indiceOf', 'stacks', 'engagedAdvantageGap', 'woundsDealt', 'degatsDuCoup', 'blessuresMax', 'misHorsDeCombat', 'tailleDuNavire', 'valeurCargaison', 'bareme', 'sl', 'tire', 'rule', 'sum', 'times', 'minimum', 'parTranche', 'corruption', 'mutations', 'dosesDuJour', 'paPortes', 'paDuBouclier', 'mouvement', 'cransSousLaTaille', 'niveauDuTalent', 'tailleDuLieu', 'mise', 'standing', 'surLaCible', 'reserve'] as const;
 
 /** Une valeur est-elle une `Formula` VALIDE — résoluble par `resolveFormula` sans planter ? `number` FINI,
  *  ou objet portant exactement une clé connue (`sum` récursif). PUR. Rejette une string (un `'$indice'`
@@ -786,6 +790,11 @@ function diviseurDuJetDeTrait(c: Combatant, source: EffectSource | undefined, ca
 export function requiredTerrains(c: Combatant, cat: Catalogue = catalogueDuProcessus()): string[] {
   return [...new Set(offTerrainOps(c, cat).map((o) => o.terrain.id))];
 }
+
+/** `c` est-il dans son élément sous la surface : son terrain d'élection (`requiredTerrains`) est celui d'une voie de plongée,
+ *  et il y est ? MDG 16 l.17-19 ; DPG 30 l.115 */
+export const estDansLEau = (c: Combatant, cat: Catalogue): boolean =>
+  !c.offTerrain && requiredTerrains(c, cat).some((id) => collectionDuCatalogue('voiesDeDeplacement', cat).some((v) => v.terrain?.id === id));
 
 /** Mouvement IMPOSÉ hors de son terrain (op `offTerrainMod.mSet` — Créature marine : « son M tombe à 1 »,
  *  MDG 16 l.17 ; Aquatique : « ne peut pas se déplacer sur la terre ferme », MSRC 15 l.150 → 0), actif seulement
@@ -1062,6 +1071,8 @@ export interface PerteHorsCoup {
   source?: SourceDuFait;
   /** Les Types de ses Dégâts. LDB 85 l.298 ; CRB 115 l.23 */
   types?: readonly string[];
+  /** L'emplacement de coque qu'elle frappe, où porte le Critique qui en naît. DPG 30 l.151 */
+  emplacement?: DerivationDeTouche['emplacement'];
   /** La perte vient d'une touche sans jet propre, donc d'une attaque : son arme, ses Dégâts avant encaisse, le jet que lit
    *  l'armure ; `onHit` quand les effets de touche de l'arme suivent ; `dejaJugee` quand elle naît d'un effet de touche, le
    *  coup ayant déjà passé la sauvegarde et le Destin de la cible. LDB 63 l.30 ; AA 07 l.36 ; LDB 62 l.254 ; LDB 85 l.98 */
@@ -1316,6 +1327,9 @@ export interface OpsCtx {
   /** Le porteur, actif, a-t-il bougé ou agi pendant son tour — précalculé par le dispatcher de combat sur la `battle`.
    *  Résout la Condition `aBougeOuAgi`. */
   aBougeOuAgi?: boolean;
+  /** L'effet se joue-t-il hors de tout Tour, à l'ouverture du combat ou entre deux Rounds : la réserve d'un véhicule qui sort de
+   *  sa plage sûre y attend le début du Round. EW 18 l.13-15 */
+  horsDuTour?: true;
   /** L'attaque résolue du porteur est-elle une Maladresse (`onAttackResolved`) : résout la Condition `maladresse`.
    *  LDB 48 l.274 ; CRB 071 l.195 */
   maladresse?: true;
@@ -1385,6 +1399,9 @@ export interface OpsCtx {
    *  op `condition` dont l'État en devient un autre sur une coque (`EtatData.surUneCoque`). Sans crochet (moteur pur), rien.
    *  MDG 13 l.588 ; EER 014 l.68 */
   onCoqueEnFlammes?: (coque: Combatant, n: number, ctx: OpsCtx) => Applique;
+  /** Branché par la couche state (`noyau/combat/perteHorsCoup.crochetsDeBlessure`) : RAMÈNE à la surface la coque en plongée `coque`
+   *  (op `remonterEnSurface`). Sans crochet (moteur pur), rien. DPG 30 l.115 */
+  onRemontee?: (coque: Combatant) => Applique;
   /** Branché par la couche state (`noyau/combatFlow.crochetDePoussee`) : REPOUSSE `cible` de `metres` (DR compris) et
    *  rend la distance parcourue en mètres et ce qu'elle heurte. Sans crochet (moteur pur), l'op reste inerte. #5698 */
   onPoussee?: (op: Extract<GameOp, { op: 'push' }>, metres: number, cible: Combatant, ctx: OpsCtx) => {
@@ -1468,7 +1485,7 @@ function minutesDHorloge(o: OpDuree, sujets: SujetsDeFormule, ctx: OpsCtx): numb
  *  boucle d'`applyOps`. */
 function formuleDuCtx(f: Formula, sujets: SujetsDeFormule, ctx: OpsCtx): number {
   const cat = catalogueDu(ctx);
-  return resolveFormula(f, { ...referentDuLancer(sujets.ref, sujets.cible, cat), degatsDuCoup: () => ctx.degatsDuCoup ?? 0 }, ctx.rolled, ctx.indice, ctx.stacks, ctx.engagedAdvantageGap, ctx.woundsDealt, ctx, cat);
+  return resolveFormula(f, { ...referentDuLancer(sujets.ref, sujets.cible, cat), degatsDuCoup: () => ctx.degatsDuCoup ?? 0, ...(ctx.hull ? { reserve: caracDuCombattant(ctx.hull, cat).reserve } : {}) }, ctx.rolled, ctx.indice, ctx.stacks, ctx.engagedAdvantageGap, ctx.woundsDealt, ctx, cat);
 }
 
 /** Les sujets d'une Formule d'op : son référent (`ref`, le lanceur à défaut la cible) et la cible de l'op (`surLaCible`). */
@@ -1659,7 +1676,7 @@ export const OPS_CTX_GELES = [
   'defaultDurationRounds', 'defaultUntilTime', 'now', 'round', 'issue', 'drDIncantation', 'jetDeLAuteur', 'drDOption', 'overcastDurationSteps', 'chosenTableRolls',
   'issueTue', 'woundsDealt', 'degatsDuCoup', 'blessuresRecues', 'defenses', 'rolled', 'indice', 'stacks', 'engagedAdvantageGap',
   'engagedAdvantageLead', 'location', 'emplacement', 'membreAleatoire', 'causeDeRetenue', 'attackKind', 'origineDuCoup', 'magique', 'typesDesDegats', 'critiqueId', 'regenerable', 'matiereAdverse', 'contactDuCorps', 'groupeAdverse', 'mainAdverse', 'startleCause', 'foeInLoS', 'affliction', 'cibleEnVue',
-  'hiddenFromFoes', 'enPleineLumiere', 'terrain', 'engaged', 'nearestFoeDist', 'aBougeOuAgi', 'elanEnJeu', 'maladresse', 'alliesAuContact', 'weapon', 'jet', 'centreDeZone', 'ciblesDesignables', 'tourDeLAuteur', 'tourQuiSOuvre', 'armeVisee', 'objetUtilise', 'trajet', 'pertesDeFinDeRound',
+  'hiddenFromFoes', 'enPleineLumiere', 'terrain', 'engaged', 'nearestFoeDist', 'aBougeOuAgi', 'horsDuTour', 'elanEnJeu', 'maladresse', 'alliesAuContact', 'weapon', 'jet', 'centreDeZone', 'ciblesDesignables', 'tourDeLAuteur', 'tourQuiSOuvre', 'armeVisee', 'objetUtilise', 'trajet', 'pertesDeFinDeRound',
 ] as const;
 /** PAR RÉFÉRENCE : des Combattants — leur ID voyage, l'état les redonne (`actorIn`/`coqueParId`). */
 export const OPS_CTX_PAR_REFERENCE = ['caster', 'victime', 'hull', 'crew'] as const;
@@ -1667,7 +1684,7 @@ export const OPS_CTX_PAR_REFERENCE = ['caster', 'victime', 'hull', 'crew'] as co
  *  le nom des individus, le résolveur d'objets et les hooks de Corruption (`noyau/corruptionFlow.crochetsDeCorruption`), de perte hors coup, d'Avantage
  *  et du sol, qui reçoivent leur cible en argument (`onOpposingAdvantage` sur le porteur `caster`), et les dés eux-mêmes (relus sur les étapes
  *  sœurs — jamais recopiés). */
-export const OPS_CTX_REBATIS = ['onMeteo', 'idNeuf', 'catalogue', 'resolveTrapping', 'onCorruption', 'onCorruptionExposure', 'onPerteHorsCoup', 'martyrDe', 'onBlessureCritique', 'onDissiper', 'onTestImpose', 'onPieceMenacee', 'onChute', 'onCoqueEnFlammes', 'onTempsDeMaladie', 'onGainAdvantage', 'onSpendAdvantage', 'onOpposingAdvantage', 'onLacher', 'onZone', 'onInvocation', 'onReconstitution', 'onImparfaite', 'onOups', 'onFrayeur', 'onPoussee', 'onTeleportation', 'onChoixDOp', 'onBetePossedee', 'onCavalier', 'onDon', 'nomDIndividu', 'des', 'onOccupant', 'onTourPerdu'] as const;
+export const OPS_CTX_REBATIS = ['onMeteo', 'idNeuf', 'catalogue', 'resolveTrapping', 'onCorruption', 'onCorruptionExposure', 'onPerteHorsCoup', 'martyrDe', 'onBlessureCritique', 'onDissiper', 'onTestImpose', 'onPieceMenacee', 'onChute', 'onCoqueEnFlammes', 'onRemontee', 'onTempsDeMaladie', 'onGainAdvantage', 'onSpendAdvantage', 'onOpposingAdvantage', 'onLacher', 'onZone', 'onInvocation', 'onReconstitution', 'onImparfaite', 'onOups', 'onFrayeur', 'onPoussee', 'onTeleportation', 'onChoixDOp', 'onBetePossedee', 'onCavalier', 'onDon', 'nomDIndividu', 'des', 'onOccupant', 'onTourPerdu'] as const;
 
 type CleClassee =
   | (typeof OPS_CTX_GELES)[number] | (typeof OPS_CTX_PAR_REFERENCE)[number]
@@ -1850,6 +1867,14 @@ export type RaisonSansObjet =
   | { motif: 'critiqueEcartee'; cause: 'sansTable' | 'premiereDuJour' }
   /** Le Critique d'Équipage que son déclencheur n'inflige pas à l'équipage. MDG 13 l.568-584 */
   | { motif: 'critiqueEcartee'; cause: 'equipageEpargne' }
+  /** La rangée `rangee` d'une coque qui la relance (`relanceSi`). EW 17 l.32, l.36 */
+  | { motif: 'critiqueEcartee'; cause: 'relance'; rangee: string }
+  /** La rangée `rangee` qu'une visée remplace (`siVise`). EW 19 l.128-129 */
+  | { motif: 'critiqueEcartee'; cause: 'visee'; rangee: string }
+  /** La rangée `rangee`, ou la localisation `localisation`, sans objet sur cette coque : la rangée `par` ou la localisation
+   *  `vers` joue à sa place. MDG 13 l.763-766 */
+  | { motif: 'critiqueEcartee'; cause: 'inapplicable'; rangee: string; par: string }
+  | { motif: 'critiqueEcartee'; cause: 'inapplicable'; localisation: string; vers: string }
   | { motif: 'critiqueEcartee'; cause: 'armure'; localisation: HitLocation; forme?: BodyShape }
   /** L'État `etat` qu'écarte l'armure de la `localisation` (`attenue`). ADE II 04 l.366 */
   | { motif: 'etatEcarte'; etat: string; localisation: HitLocation; forme?: BodyShape }
@@ -2324,7 +2349,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         // PA de la Localisation (si non ignorés) + PA situationnels du coup (`extraAP` : poupe/Bélier de collision…).
         const restants = o.ignoreAP === false ? Math.max(0, totalAP - bypass) : 0;
         const types = [...(o.typeDeDegats ? [o.typeDeDegats.id] : []), ...typesDuSort(ctx.sourceSpellId, undefined, cat)];
-        const ap = paContreLesTypes(touche, locDesPA, { bruts: totalAP, restants }, types, cat) + (o.extraAP ?? 0); // HEPG 09 l.82-85
+        const ap = Math.max(0, paContreLesTypes(touche, locDesPA, { bruts: totalAP, restants }, types, cat) + (o.extraAP ?? 0)); // HEPG 09 l.82-85
         const { degats, sansBlessure } = degatsReduits(touche, degatsAttenues(touche, locDesPA, types, raw, cat), { types, distanceOuSort: vientDUnSort(ctx.sourceSpellId, cat) }, cat, true);
         // LDB 13 l.159 ; EDO 11 l.95
         const plancher = ctx.attackKind != null && isStructure(touche) ? 0 : o.min ?? 0;
@@ -2497,7 +2522,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         const v = o.all ? 'tous' : formuleDuCtx(o.value ?? 1, sujets, ctx) + slBonus(ctx, o.valuePerSL);
         if (v !== 'tous' && v <= 0) break;
         const portes = pionsPortes(target, id);
-        absorber(retirerLEtat(target, id, v, cat, sourceDuLot(ctx), o.verrouCompris ? 'verrouCompris' : 'natifs'));
+        absorber(retirerLEtat(target, id, v, cat, sourceDuLot(ctx), o.verrouCompris ? 'verrouCompris' : 'natifs', ctx));
         const retires = portes - pionsPortes(target, id);
         if (o.devient && retires > 0) absorber(applyOps(target, [{ op: 'condition', id: o.devient, value: retires }], imbrique()));
         break;
@@ -3097,6 +3122,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         absorber(abregerLaFracture(target, lecteurDe(iOp, desDeclaresDe(o, target, ctx))('jours'), cat));
         break;
       case 'dissiper': ctx.onDissiper?.(target, o, sortie, ctx.caster); break;
+      case 'remonterEnSurface': absorber(ctx.onRemontee?.(target) ?? []); break;
       case 'blessureCritique': ctx.onBlessureCritique?.(target, o, sortie, sortDeLIllusion(ctx)); break;
       case 'cureCriticalWound': {
         const n = Math.max(0, (o.count ?? 1) + slBonus(ctx, o.countPerSL));
@@ -3228,7 +3254,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         break;
       }
       case 'jauge': {
-        const { portees, entrees, sansObjet } = jouerLOpDeJauge(target, target.jauges, o, { now: ctx.now, lancer: () => lecteurDe(iOp, desDeclaresDe(o, target, ctx))('jauge'), source: sourceDuLot(ctx), cat });
+        const { portees, entrees, sansObjet } = jouerLOpDeJauge(target, target.jauges, o, { now: ctx.now, lancer: () => lecteurDe(iOp, desDeclaresDe(o, target, ctx))('jauge'), valeurDe: (f) => formuleDuCtx(f, { ref: ctx.caster ?? target, cible: target }, ctx), source: sourceDuLot(ctx), cat });
         target.jauges = portees;
         lines.push(...(sansObjet ? [entreeSansObjet(target, sansObjet)] : entrees));
         break;
@@ -3880,10 +3906,15 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       case 'grantFreeAttack':
       case 'interruptFocus':
       case 'breakBlade':
+      case 'avancerLaCoque':
+      case 'conduire':
+      case 'subirUnProbleme':
       case 'desarconner':
       case 'tenirEnSelle':
       case 'ralentirLaCharge':
       case 'quitterLaRencontre':
+      case 'prendreLaSelle':
+      case 'prendreLePiedDansLEtrier':
       case 'chain':
       case 'delayed':
       case 'shipCritical':
@@ -4072,6 +4103,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       case 'fouleComptee':
       case 'avantageCompte':
       case 'incomingTestMod':
+      case 'jaugeSurete':
       case 'incomingAttackMod': {
         const duree = o.op === 'avantageCompte' && o.auProchainTour ? jusquALaFinDuTourDe(target.id) : durationFromCtx(ctx);
         target.activeEffects = target.activeEffects ?? [];

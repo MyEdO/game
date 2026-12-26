@@ -5,7 +5,10 @@ import type { QuantitesDeVivres } from '../../engine/provisions';
 import type { CampaignVessel } from '../etat';
 import type { SceneEntity } from './scene';
 import { hydratePoste } from '../../engine/items';
-import type { AuthoredShipPoste, Combatant } from '../../engine/types';
+import type { Possession } from '../../engine/possession';
+import { projeterLesEtats } from '../../engine/conditions';
+import { synchroniserLesEtatsNavals } from '../../engine/shipCritical';
+import type { AuthoredShipPoste, Combatant, ShipPoste } from '../../engine/types';
 
 export type CombattantDeRencontreOuTrajet = CombatantEnVoie & {
   /** Identité du navire de campagne représenté par la coque. */
@@ -28,6 +31,7 @@ export function lierLaCoqueDeCampagne(coque: CombattantDeRencontreOuTrajet, vess
   if (uid === undefined) return false;
   coque.navireDeCampagneUid = uid;
   coque.materielUse = vessel.materielUse;
+  coque.reparationsEnCours = vessel.reparationsEnCours;
   return true;
 }
 
@@ -38,6 +42,9 @@ export function estLeNavireDeCampagne(
   return vessel?.uid !== undefined && coque?.navireDeCampagneUid === vessel.uid;
 }
 
+/** Ce qui garde les pièces de sa coque : le navire de campagne, ou un véhicule possédé. */
+type PorteurDePieces = Pick<CampaignVessel, 'uid' | 'pieces'>;
+
 /** L'uid de la pièce que tient chacun des postes d'auteur `postes` du navire `vessel` : son engin, et son rang parmi ceux du
  *  même engin, communs à toute scène qui pose ce navire. */
 const uidsDesPieces = (vessel: Pick<CampaignVessel, 'uid'>, postes: readonly AuthoredShipPoste[]): string[] =>
@@ -45,7 +52,7 @@ const uidsDesPieces = (vessel: Pick<CampaignVessel, 'uid'>, postes: readonly Aut
 
 /** Arme la coque de campagne `coque` aux postes d'auteur `postes` : chaque pièce que le navire a déjà servie y revient dans son
  *  état, une pièce détruite n'y revient pas. Mute `coque`. MyEdO/game#7464 */
-export function prendreLesPieces(coque: Combatant, vessel: CampaignVessel, postes: readonly AuthoredShipPoste[], cat: Catalogue): void {
+export function prendreLesPieces(coque: Combatant, vessel: PorteurDePieces, postes: readonly AuthoredShipPoste[], cat: Catalogue): void {
   const uids = uidsDesPieces(vessel, postes);
   coque.postes = postes.flatMap((auteur, i) => {
     const piece = vessel.pieces?.find((p) => p.item.uid === uids[i]);
@@ -53,20 +60,67 @@ export function prendreLesPieces(coque: Combatant, vessel: CampaignVessel, poste
   });
 }
 
+/** Les pièces en état que le navire `vessel` a à bord sans sa scène : celles de sa fiche, et celles que d'autres postes lui ont
+ *  laissées (`CampaignVessel.pieces`). PUR. MDG 12 l.412-426 */
+export function piecesABord(vessel: CampaignVessel, cat: Catalogue): ShipPoste[] {
+  const serie = postesDeLaCoque(undefined, entreeDe('vehicles', vessel.vehicleId, cat)) ?? [];
+  const uids = uidsDesPieces(vessel, serie);
+  const siennes = serie.map((auteur, i) => ({ ...hydratePoste(structuredClone(auteur), uids[i], cat), ...structuredClone(vessel.pieces?.find((p) => p.item.uid === uids[i])) }));
+  const autres = (vessel.pieces ?? []).filter((p) => !uids.includes(p.item.uid));
+  return [...siennes, ...structuredClone(autres)].filter((p) => !p.item.destroyed);
+}
+
+/** Les pièces du navire `vessel` après un Critique : celles d'`avant` que `restent` ne compte plus sont perdues, celles qu'il a mises
+ *  hors service le restent. PUR. MDG 13 l.763, l.765 */
+export function perdreLesPieces(vessel: CampaignVessel, avant: readonly ShipPoste[], restent: readonly ShipPoste[]): NonNullable<CampaignVessel['pieces']> {
+  const perdues = avant.filter((p) => !restent.some((r) => r.item.uid === p.item.uid));
+  const touchees = [...perdues, ...restent.filter((p) => p.horsService)];
+  return [
+    ...(vessel.pieces ?? []).filter((p) => !touchees.some((x) => x.item.uid === p.item.uid)),
+    ...perdues.map(({ item }) => ({ item: { ...item, destroyed: true as const } })),
+    ...restent.flatMap(({ item, ammo, ammoUid, horsService }) => (horsService ? [{ item, horsService, ...(ammo ? { ammo } : {}), ...(ammoUid ? { ammoUid } : {}) }] : [])),
+  ];
+}
+
 /** Les pièces du navire `vessel` après le combat de sa coque `coque`, armée aux `postes` : celles qu'elle tient encore, dans leur
  *  état ; celles qu'elle a perdues, détruites ; celles d'autres postes, inchangées. PUR. MDG 13 l.765 ; DPG 34 l.431 */
-export function rendreLesPieces(coque: Combatant, vessel: CampaignVessel, postes: readonly AuthoredShipPoste[], cat: Catalogue): NonNullable<CampaignVessel['pieces']> {
+export function rendreLesPieces(coque: Combatant, vessel: PorteurDePieces, postes: readonly AuthoredShipPoste[], cat: Catalogue): NonNullable<CampaignVessel['pieces']> {
   const uids = uidsDesPieces(vessel, postes);
   const rendues = postes.map((auteur, i) => {
     const poste = coque.postes?.find((p) => p.item.uid === uids[i]);
-    const { item, ammo, ammoUid } = poste ?? vessel.pieces?.find((p) => p.item.uid === uids[i]) ?? hydratePoste(auteur, uids[i], cat);
-    return { item: poste ? item : { ...item, destroyed: true }, ...(ammo ? { ammo } : {}), ...(ammoUid ? { ammoUid } : {}) };
+    const { item, ammoUid, horsService, ...reste } = poste ?? vessel.pieces?.find((p) => p.item.uid === uids[i]) ?? hydratePoste(auteur, uids[i], cat);
+    // DPG 30 l.167 (maison)
+    const coince = poste?.minuterie?.explosion ? poste.loadedAmmoUid ?? ammoUid ?? reste.ammo?.[0]?.uid : undefined;
+    const ammo = coince === undefined ? reste.ammo : reste.ammo?.flatMap((m) => (m.uid !== coince ? [m] : (m.qty ?? 0) > 1 ? [{ ...m, qty: m.qty! - 1 }] : []));
+    return { item: poste ? item : { ...item, destroyed: true }, ...(ammo ? { ammo } : {}), ...(ammoUid ? { ammoUid } : {}), ...(poste && horsService ? { horsService } : {}) };
   });
   return [...(vessel.pieces ?? []).filter((p) => !uids.includes(p.item.uid)), ...rendues];
 }
 
-/** Les pièces de `vessel` face à l'armement de sa fiche : ce que l'achat `achats` y remet, chaque pièce détruite à sa place,
- *  coffre vide, puis chaque munition à un coffre, et ce qui s'achète, `achats` compris. PUR. MDG 12 l.412-426 */
+/** Pose sur `coque`, neuve de sa fiche, l'état que garde le véhicule possédé `p` : ses Blessures, ses États, ses pièces. Mute
+ *  `coque`. EDOC 07 l.266-286 ; EW 17 l.20-40 */
+export function reprendreLaCoque(coque: Combatant, p: Possession & { nature: 'vehicule' }, cat: Catalogue): void {
+  if (p.wounds) coque.wounds = { ...coque.wounds, current: p.wounds.current };
+  if (p.conditions) projeterLesEtats(coque, structuredClone(p.conditions));
+  const postes = postesDeLaCoque(undefined, entreeDe('vehicles', p.vehicleId, cat));
+  if (postes) prendreLesPieces(coque, p, postes, cat);
+}
+
+/** Le véhicule possédé `p` sous l'état de sa coque `coque` : ses Blessures, absentes au maximum, ses États persistants
+ *  (`synchroniserLesEtatsNavals`) et ses pièces (`rendreLesPieces`). PUR. EDOC 07 l.266-286 ; EW 17 l.20-40 */
+export function garderLaCoque(p: Possession & { nature: 'vehicule' }, coque: Combatant, cat: Catalogue): Possession {
+  const { current, max } = coque.wounds;
+  const etats: Pick<Combatant, 'conditions'> = { conditions: [] };
+  synchroniserLesEtatsNavals(etats, coque, cat);
+  const postes = coque.postes && postesDeLaCoque(undefined, entreeDe('vehicles', p.vehicleId, cat));
+  return {
+    ...p, wounds: current < max ? { current, max } : undefined, conditions: etats.conditions.length ? etats.conditions : undefined,
+    ...(postes ? { pieces: rendreLesPieces(coque, p, postes, cat) } : {}),
+  };
+}
+
+/** Les pièces de `vessel` face à l'armement de sa fiche : ce que l'achat `achats` y remet, chaque pièce détruite à sa place, celles
+ *  d'autres postes comprises, coffre vide, puis chaque munition à un coffre, et ce qui s'achète, `achats` compris. PUR. MDG 12 l.412-426 */
 export function regarnirLesPieces(
   vessel: Pick<CampaignVessel, 'uid' | 'vehicleId' | 'pieces'>, achats: QuantitesDeVivres, cat: Catalogue,
 ): { pieces: CampaignVessel['pieces']; perdues: Map<Id<'engin'>, number>; munitions: Map<Id<'trapping'>, number> } {
@@ -81,11 +135,12 @@ export function regarnirLesPieces(
   };
   const pieces = vessel.pieces?.map((piece) => {
     const rang = uids.indexOf(piece.item.uid);
-    if (rang < 0) return piece;
-    const { item: neuve, ammo: plein = [] } = hydratePoste(serie[rang], uids[rang], cat);
+    const engin = rang < 0 ? piece.item.trappingId : serie[rang].engin.id;
+    if (engin === undefined) return piece;
+    const { item: neuve, ammo: plein = [] } = hydratePoste(serie[rang] ?? { engin: { id: engin } }, piece.item.uid, cat);
     let garnie = piece;
     if (piece.item.destroyed) {
-      const id = serie[rang].engin.id as Id<'engin'>;
+      const id = engin as Id<'engin'>;
       perdues.set(id, (perdues.get(id) ?? 0) + 1);
       if (!prendre(id, 1)) return piece;
       garnie = { item: neuve, ammo: [] };

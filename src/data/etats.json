@@ -145,11 +145,14 @@
         "persistsAfterCombat": null,
         "heuresParDefaut": null,
         "aLaSortie": null,
+        "aLEcheance": null,
         "revientSiSaCauseTient": null,
         "retireAvec": null,
         "grantGroups": null,
         "typeDeDegats": null,
-        "surUneCoque": null
+        "localisation": null,
+        "surUneCoque": null,
+        "sansVirage": null
       }
     ]
   },
@@ -245,12 +248,15 @@
         "persistsAfterCombat": null,
         "heuresParDefaut": null,
         "aLaSortie": null,
+        "aLEcheance": null,
         "revientSiSaCauseTient": null,
         "retireAvec": null,
         "grantGroups": null,
         "typeDeDegats": null,
         "surUneCoque": null,
-        "blessureRetenueParPion": null
+        "blessureRetenueParPion": null,
+        "localisation": null,
+        "sansVirage": null
       },
       {
         "when": {
@@ -322,11 +328,14 @@
         "persistsAfterCombat": null,
         "heuresParDefaut": null,
         "aLaSortie": null,
+        "aLEcheance": null,
         "revientSiSaCauseTient": null,
         "retireAvec": null,
         "grantGroups": null,
         "typeDeDegats": null,
-        "surUneCoque": null
+        "localisation": null,
+        "surUneCoque": null,
+        "sansVirage": null
       }
     ]
   },
@@ -495,11 +504,14 @@
         "persistsAfterCombat": null,
         "heuresParDefaut": null,
         "aLaSortie": null,
+        "aLEcheance": null,
         "revientSiSaCauseTient": null,
         "retireAvec": null,
         "grantGroups": null,
         "typeDeDegats": null,
-        "surUneCoque": null
+        "localisation": null,
+        "surUneCoque": null,
+        "sansVirage": null
       }
     ]
   },
@@ -809,11 +821,14 @@
         "persistsAfterCombat": true,
         "heuresParDefaut": null,
         "aLaSortie": [],
+        "aLEcheance": null,
         "revientSiSaCauseTient": null,
         "retireAvec": null,
         "grantGroups": null,
         "typeDeDegats": null,
-        "surUneCoque": null
+        "localisation": null,
+        "surUneCoque": null,
+        "sansVirage": null
       }
     ]
   },
@@ -929,12 +944,111 @@
         "persistsAfterCombat": null,
         "heuresParDefaut": null,
         "aLaSortie": null,
+        "aLEcheance": null,
         "revientSiSaCauseTient": null,
         "retireAvec": null,
         "grantGroups": null,
         "typeDeDegats": null,
-        "surUneCoque": null
+        "localisation": null,
+        "surUneCoque": null,
+        "sansVirage": null
       }
+    ]
+  },
+  {
+    "id": "pied-dans-l-etrier",
+    "type": "etats",
+    "label": "Pied pris dans l’étrier",
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 26,
+      "note": "EDOC 07 l.180-182"
+    },
+    "descRef": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": "07",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "traine-au-sol",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 2,
+          "sum": "a24bd364dac7ff1d"
+        }
+      ]
+    },
+    "maison": "La lame tranche la sangle depuis l’équipement que le cavalier porte encore, en main ou non : le livre dit « à portée de main ». La monture morte, ou hors de combat, vaut une monture immobile.",
+    "nonCumulable": true,
+    "gating": {
+      "movement": "none"
+    },
+    "recover": {
+      "skill": {
+        "id": "athletisme"
+      },
+      "difficulty": "intermediaire",
+      "drCible": 3,
+      "exige": "sourceALArret",
+      "enjeu": "Test étendu d’Athlétisme Intermédiaire (+0), la monture à l’arrêt : au total de 3 DR, le pied sort de l’étrier.",
+      "form": "descripteur",
+      "autrement": {
+        "characteristic": "capacite-de-combat",
+        "difficulty": "tresDifficile",
+        "exige": "lameAPortee",
+        "enjeu": "Test de Capacité de Combat Très Difficile (–30) : réussi, la lame tranche la sangle de l’étrier.",
+        "form": "descripteur"
+      }
+    },
+    "icon": "etat/empetre",
+    "severity": 62,
+    "aiThreat": 5,
+    "marqueCouleur": "#8a6a3a",
+    "marqueVisuel": "liens"
+  },
+  {
+    "id": "traine-au-sol",
+    "type": "etats",
+    "label": "Traîné au sol",
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 26,
+      "note": "EDOC 07 l.182"
+    },
+    "descRef": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": "07",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "traine-au-sol",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "abf503fdf6a2df08"
+        }
+      ]
+    },
+    "nonCumulable": true,
+    "passive": [
+      {
+        "op": "condition",
+        "id": {
+          "id": "empetre"
+        },
+        "value": 1
+      }
+    ],
+    "gating": {
+      "movement": "none"
+    },
+    "icon": "etat/empetre",
+    "severity": 64,
+    "aiThreat": 5,
+    "marqueCouleur": "#8a6a3a",
+    "marqueVisuel": "liens",
+    "retireAvec": [
+      "pied-dans-l-etrier"
     ]
   },
   {
@@ -1379,11 +1493,14 @@
             "effet": "venin-qui-endort"
           }
         ],
+        "aLEcheance": null,
         "revientSiSaCauseTient": null,
         "retireAvec": null,
         "grantGroups": null,
         "typeDeDegats": null,
-        "surUneCoque": null
+        "localisation": null,
+        "surUneCoque": null,
+        "sansVirage": null
       }
     ]
   },
@@ -1561,6 +1678,7 @@
         "persistsAfterCombat": true,
         "heuresParDefaut": null,
         "aLaSortie": null,
+        "aLEcheance": null,
         "revientSiSaCauseTient": null,
         "retireAvec": null,
         "grantGroups": [
@@ -1569,9 +1687,11 @@
         "typeDeDegats": {
           "id": "feu"
         },
+        "localisation": null,
         "surUneCoque": {
           "id": "en-flammes-navire"
-        }
+        },
+        "sansVirage": null
       }
     ]
   },
@@ -1658,11 +1778,14 @@
         "persistsAfterCombat": true,
         "heuresParDefaut": null,
         "aLaSortie": null,
+        "aLEcheance": null,
         "revientSiSaCauseTient": null,
         "retireAvec": null,
         "grantGroups": null,
         "typeDeDegats": null,
-        "surUneCoque": null
+        "localisation": null,
+        "surUneCoque": null,
+        "sansVirage": null
       }
     ]
   },
@@ -1771,6 +1894,7 @@
         },
         "passive": [],
         "aLaSortie": [],
+        "aLEcheance": null,
         "revientSiSaCauseTient": null,
         "retireAvec": null,
         "condition": true,
@@ -1820,7 +1944,9 @@
         "grantGroups": null,
         "typeDeDegats": null,
         "surUneCoque": null,
-        "blessureRetenueParPion": null
+        "blessureRetenueParPion": null,
+        "localisation": null,
+        "sansVirage": null
       },
       {
         "when": {
@@ -1850,6 +1976,7 @@
             }
           }
         ],
+        "aLEcheance": null,
         "revientSiSaCauseTient": null,
         "retireAvec": null,
         "condition": null,
@@ -1899,7 +2026,9 @@
         "grantGroups": null,
         "typeDeDegats": null,
         "surUneCoque": null,
-        "blessureRetenueParPion": null
+        "blessureRetenueParPion": null,
+        "localisation": null,
+        "sansVirage": null
       }
     ]
   },
@@ -2009,11 +2138,14 @@
         "persistsAfterCombat": true,
         "heuresParDefaut": 3,
         "aLaSortie": [],
+        "aLEcheance": null,
         "revientSiSaCauseTient": true,
         "retireAvec": null,
         "grantGroups": null,
         "typeDeDegats": null,
-        "surUneCoque": null
+        "localisation": null,
+        "surUneCoque": null,
+        "sansVirage": null
       }
     ]
   },
@@ -2310,11 +2442,14 @@
             "durationMinutes": 5
           }
         ],
+        "aLEcheance": null,
         "revientSiSaCauseTient": null,
         "retireAvec": null,
         "grantGroups": null,
         "typeDeDegats": null,
-        "surUneCoque": null
+        "localisation": null,
+        "surUneCoque": null,
+        "sansVirage": null
       }
     ]
   },
@@ -2483,11 +2618,14 @@
         "persistsAfterCombat": null,
         "heuresParDefaut": null,
         "aLaSortie": null,
+        "aLEcheance": null,
         "revientSiSaCauseTient": null,
         "retireAvec": null,
         "grantGroups": null,
         "typeDeDegats": null,
-        "surUneCoque": null
+        "localisation": null,
+        "surUneCoque": null,
+        "sansVirage": null
       }
     ]
   },
@@ -2540,7 +2678,8 @@
     "marqueVisuel": "feu",
     "marqueSon": {
       "id": "crepitement"
-    }
+    },
+    "persistsAfterCombat": true
   },
   {
     "id": "voie-d-eau",
@@ -2575,7 +2714,19 @@
         }
       }
     ],
-    "marqueCouleur": "#4a8ad0"
+    "marqueCouleur": "#4a8ad0",
+    "persistsAfterCombat": true,
+    "recover": {
+      "skill": {
+        "id": "metier",
+        "spec": "charpentier"
+      },
+      "difficulty": "intermediaire",
+      "drCible": 20,
+      "enjeu": "Test étendu de Métier (Charpentier) Intermédiaire (+0) — au total de 20 DR, le trou est rebouché.",
+      "form": "descripteur"
+    },
+    "maison": "MDG 13 l.740-744 : la voie d’eau qu’ouvre un Critique se rebouche par la ligne de ce Critique ; celle qu’ouvre autre chose, sans barème, prend le plus léger, celui de la rangée 8. #7286"
   },
   {
     "id": "inondation",
@@ -2681,12 +2832,76 @@
                   ]
                 }
               }
+            },
+            {
+              "kind": "si",
+              "condition": {
+                "kind": "all",
+                "of": [
+                  {
+                    "kind": "compare",
+                    "subject": {
+                      "who": "target",
+                      "condition": "inondation"
+                    },
+                    "op": "<",
+                    "value": {
+                      "who": "target",
+                      "characteristic": "endurance",
+                      "factor": 0.5
+                    }
+                  },
+                  {
+                    "kind": "compare",
+                    "subject": {
+                      "who": "target",
+                      "condition": "alourdi"
+                    },
+                    "op": ">",
+                    "value": 0
+                  }
+                ]
+              },
+              "alors": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "removeCondition",
+                      "id": {
+                        "id": "alourdi"
+                      },
+                      "all": true
+                    }
+                  ]
+                }
+              }
             }
           ]
         }
       }
     ],
-    "marqueCouleur": "#3a6ab0"
+    "marqueCouleur": "#3a6ab0",
+    "persistsAfterCombat": true,
+    "recover": {
+      "characteristic": "force",
+      "difficulty": "intermediaire",
+      "aLaReussite": 0,
+      "rounds": 10,
+      "enjeu": "Dix Rounds à écoper, puis Test de Force Intermédiaire (+0) — 1 pion Inondation retiré par DR positif.",
+      "form": "descripteur"
+    },
+    "aLaSortie": [
+      {
+        "op": "removeCondition",
+        "id": {
+          "id": "alourdi"
+        },
+        "all": true
+      }
+    ]
   },
   {
     "id": "alourdi",
@@ -2708,7 +2923,8 @@
         "unite": "dr"
       }
     ],
-    "marqueCouleur": "#8a7a6a"
+    "marqueCouleur": "#8a7a6a",
+    "persistsAfterCombat": true
   },
   {
     "id": "encrasse",
@@ -2755,7 +2971,8 @@
       "page": 124
     },
     "desc": "L'Inondation a atteint l'Endurance du navire : le vaisseau COULE (MDG 13).",
-    "marqueCouleur": "#2a5a90"
+    "marqueCouleur": "#2a5a90",
+    "persistsAfterCombat": true
   },
   {
     "id": "derive",
@@ -2766,7 +2983,15 @@
       "page": 29
     },
     "desc": "Le gréement ou les rames sont hors d'usage (Critique de bateau fluvial, MSRC 7) : tant qu'ils ne sont pas réparés ou remplacés, le bateau ne peut que se laisser dériver.",
-    "marqueCouleur": "#6aa0c0"
+    "marqueCouleur": "#6aa0c0",
+    "persistsAfterCombat": true,
+    "passive": [
+      {
+        "op": "moveScale",
+        "num": 0,
+        "den": 1
+      }
+    ]
   },
   {
     "id": "gouvernail-brise",
@@ -2777,7 +3002,170 @@
       "page": 29
     },
     "desc": "Le gouvernail a volé en éclat (Critique de bateau fluvial, MSRC 7) : tant qu'il n'est pas réparé, tous les Tests de Navigation pour diriger le bateau sont Très Difficiles (–30).",
-    "marqueCouleur": "#a07040"
+    "marqueCouleur": "#a07040",
+    "persistsAfterCombat": true,
+    "passive": [
+      {
+        "op": "testMod",
+        "amount": -30
+      }
+    ]
+  },
+  {
+    "id": "mat-fissure",
+    "type": "etats",
+    "label": "Mât fissuré",
+    "source": {
+      "book": "mer-des-griffes",
+      "page": 118,
+      "note": "MDG 13 l.716"
+    },
+    "desc": "Le mât tient encore : à chaque Tour, le navire réussit un Test de Résistance Facile (+40), ou son mât se brise.",
+    "effects": [
+      {
+        "trigger": "onRoundEnd",
+        "on": "soi",
+        "flow": {
+          "kind": "test",
+          "test": {
+            "characteristic": "endurance",
+            "difficulty": "facile",
+            "gate": {
+              "kind": "roundDeCombat"
+            }
+          },
+          "reussite": {
+            "kind": "sequence",
+            "etapes": []
+          },
+          "echec": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "shipCritical",
+                  "location": {
+                    "id": "greement"
+                  },
+                  "rangee": {
+                    "par": "mat-brise",
+                    "remplace": "mat-fissure"
+                  },
+                  "count": 1
+                }
+              ]
+            }
+          }
+        }
+      }
+    ],
+    "marqueCouleur": "#a07040",
+    "persistsAfterCombat": true,
+    "maison": "MDG 13 juge ce risque « à chaque Tour » : hors bataille, le navire le court une fois par jour de route. #7286"
+  },
+  {
+    "id": "barre-brisee",
+    "type": "etats",
+    "label": "Barre brisée",
+    "source": {
+      "book": "mer-des-griffes",
+      "page": 119,
+      "note": "MDG 13 l.728"
+    },
+    "desc": "La barre a cédé : le navire ne se dirige plus tant qu’elle n’est pas réparée.",
+    "sansVirage": true,
+    "marqueCouleur": "#a07040",
+    "persistsAfterCombat": true
+  },
+  {
+    "id": "ancre-a-la-traine",
+    "type": "etats",
+    "label": "Ancre à la traîne",
+    "source": {
+      "book": "mer-des-griffes",
+      "page": 120,
+      "note": "MDG 13 l.762"
+    },
+    "desc": "L’ancre file sous le navire et ne se relève plus : à chaque Tour, elle a 10 % de chances de se prendre au fond et de l’arrêter.",
+    "effects": [
+      {
+        "trigger": "onRoundEnd",
+        "on": "soi",
+        "flow": {
+          "kind": "si",
+          "condition": {
+            "kind": "roundDeCombat"
+          },
+          "alors": {
+            "kind": "si",
+            "condition": {
+              "kind": "compare",
+              "subject": {
+                "who": "target",
+                "condition": "ancre-prise"
+              },
+              "op": "==",
+              "value": 0
+            },
+            "alors": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "rollThreshold",
+                    "sides": 100,
+                    "thresholds": [
+                      {
+                        "atLeast": 91,
+                        "ops": [
+                          {
+                            "op": "condition",
+                            "id": {
+                              "id": "ancre-prise"
+                            },
+                            "value": 1
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    ],
+    "marqueCouleur": "#6aa0c0",
+    "persistsAfterCombat": true,
+    "maison": "MDG 13 juge ce risque « à chaque Tour » : hors bataille, le navire le court une fois par jour de route. #7286"
+  },
+  {
+    "id": "ancre-prise",
+    "type": "etats",
+    "label": "Ancre prise",
+    "source": {
+      "book": "mer-des-griffes",
+      "page": 120,
+      "note": "MDG 13 l.762"
+    },
+    "desc": "L’ancre s’est prise au fond : le navire ne bouge plus tant que le cabestan n’est pas réparé ou l’ancre levée.",
+    "passive": [
+      {
+        "op": "moveScale",
+        "num": 0,
+        "den": 1
+      }
+    ],
+    "retireAvec": [
+      "ancre-a-la-traine"
+    ],
+    "marqueCouleur": "#6aa0c0",
+    "persistsAfterCombat": true
   },
   {
     "id": "echoue",
@@ -2810,7 +3198,8 @@
       ]
     },
     "marqueCouleur": "#8a6a3a",
-    "nonCumulable": true
+    "nonCumulable": true,
+    "persistsAfterCombat": true
   },
   {
     "id": "empetre-navire",
@@ -2836,7 +3225,558 @@
       ]
     },
     "marqueCouleur": "#5a7a4a",
-    "nonCumulable": true
+    "nonCumulable": true,
+    "persistsAfterCombat": true,
+    "recover": {
+      "characteristic": "force",
+      "difficulty": "accessible",
+      "drCible": 10,
+      "enjeu": "Test étendu de Force Accessible (+20) — au total de 10 DR, le navire est dégagé des débris.",
+      "form": "descripteur"
+    }
+  },
+  {
+    "id": "moteur-qui-broute",
+    "type": "etats",
+    "label": "Moteur qui broute",
+    "source": {
+      "book": "mer-des-griffes",
+      "page": 99,
+      "note": "MDG 12 l.326-351"
+    },
+    "descRef": {
+      "book": "mer-des-griffes",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "ralentisseurs-lateraux",
+          "secOcc": 1,
+          "row": "01-40",
+          "col": "Effet",
+          "sum": "30ee9693799570a4"
+        }
+      ]
+    },
+    "marqueCouleur": "#b06a3a",
+    "nonCumulable": true,
+    "persistsAfterCombat": true,
+    "localisation": {
+      "id": "moteur"
+    },
+    "passive": [
+      {
+        "op": "moveMod",
+        "mod": -3
+      }
+    ]
+  },
+  {
+    "id": "moteur-qui-broute-fluvial",
+    "type": "etats",
+    "label": "Moteur qui broute, à la dérive",
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 69,
+      "note": "MSRC 12 l.260"
+    },
+    "descRef": {
+      "book": "mort-sur-le-reik-compagnon",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "vapeur",
+          "secOcc": 1,
+          "row": "01–40",
+          "col": "Résultat",
+          "sum": "47445040229b6157"
+        }
+      ]
+    },
+    "marqueCouleur": "#b06a3a",
+    "nonCumulable": true,
+    "persistsAfterCombat": true,
+    "localisation": {
+      "id": "moteur"
+    },
+    "passive": [
+      {
+        "op": "moveScale",
+        "num": 0,
+        "den": 1
+      }
+    ]
+  },
+  {
+    "id": "pression-perdue",
+    "type": "etats",
+    "label": "Pression perdue",
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 69,
+      "note": "MSRC 12 l.262 ; MDG 12 l.326-351"
+    },
+    "descRef": {
+      "book": "mort-sur-le-reik-compagnon",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "vapeur",
+          "secOcc": 1,
+          "row": "61–80",
+          "col": "Résultat",
+          "sum": "1a52704c2c537f9f"
+        }
+      ]
+    },
+    "marqueCouleur": "#b06a3a",
+    "nonCumulable": true,
+    "persistsAfterCombat": true,
+    "localisation": {
+      "id": "moteur"
+    },
+    "passive": [
+      {
+        "op": "moveScale",
+        "num": 0,
+        "den": 1
+      }
+    ],
+    "recover": {
+      "skill": {
+        "id": "metier",
+        "spec": "ingenieur"
+      },
+      "difficulty": "intermediaire",
+      "enjeu": "Test de Métier (Ingénieur) Intermédiaire (+0) : le moteur redémarre, et la pression remonte en 5 – DR Rounds.",
+      "form": "descripteur",
+      "ensuite": [
+        {
+          "op": "condition",
+          "id": {
+            "id": "pression-qui-remonte"
+          },
+          "value": 1,
+          "durationRounds": {
+            "minimum": 0,
+            "of": {
+              "sum": [
+                5,
+                {
+                  "times": {
+                    "of": {
+                      "sl": true
+                    },
+                    "factor": -1
+                  }
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "pression-qui-remonte",
+    "type": "etats",
+    "label": "Pression qui remonte",
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 69,
+      "note": "MSRC 12 l.262 ; MDG 12 l.326-351"
+    },
+    "descRef": {
+      "book": "mort-sur-le-reik-compagnon",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "vapeur",
+          "secOcc": 1,
+          "row": "61–80",
+          "col": "Résultat",
+          "sum": "1a52704c2c537f9f"
+        }
+      ]
+    },
+    "marqueCouleur": "#b06a3a",
+    "nonCumulable": true,
+    "persistsAfterCombat": true,
+    "localisation": {
+      "id": "moteur"
+    },
+    "passive": [
+      {
+        "op": "moveScale",
+        "num": 0,
+        "den": 1
+      }
+    ]
+  },
+  {
+    "id": "foyer-noye",
+    "type": "etats",
+    "label": "Foyer noyé",
+    "source": {
+      "book": "mer-des-griffes",
+      "page": 99,
+      "note": "MDG 12 l.326-351"
+    },
+    "descRef": {
+      "book": "mer-des-griffes",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "propulsion-a-vapeur",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "bd9f2c94f334da5b"
+        }
+      ]
+    },
+    "marqueCouleur": "#b06a3a",
+    "nonCumulable": true,
+    "persistsAfterCombat": true,
+    "localisation": {
+      "id": "moteur"
+    },
+    "passive": [
+      {
+        "op": "moveScale",
+        "num": 0,
+        "den": 1
+      }
+    ],
+    "recover": {
+      "characteristic": "force",
+      "difficulty": "intermediaire",
+      "drCible": 10,
+      "enjeu": "Test étendu de Force Intermédiaire (+0) : au total de 10 DR, le charbon humide est retiré et remplacé.",
+      "form": "descripteur",
+      "ensuite": [
+        {
+          "op": "condition",
+          "id": {
+            "id": "pression-perdue"
+          },
+          "value": 1
+        }
+      ]
+    }
+  },
+  {
+    "id": "charbon-humide",
+    "type": "etats",
+    "label": "Charbon humide",
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 69,
+      "note": "MSRC 12 l.263"
+    },
+    "descRef": {
+      "book": "mort-sur-le-reik-compagnon",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "vapeur",
+          "secOcc": 1,
+          "row": "81–90",
+          "col": "Résultat",
+          "sum": "7ed0a26267b81003"
+        }
+      ]
+    },
+    "marqueCouleur": "#b06a3a",
+    "nonCumulable": true,
+    "persistsAfterCombat": true,
+    "localisation": {
+      "id": "moteur"
+    },
+    "passive": [
+      {
+        "op": "moveScale",
+        "num": 0,
+        "den": 1
+      }
+    ],
+    "aLaSortie": [
+      {
+        "op": "condition",
+        "id": {
+          "id": "pression-perdue"
+        },
+        "value": 1
+      }
+    ]
+  },
+  {
+    "id": "reservoir-rompu",
+    "type": "etats",
+    "label": "Réservoir rompu",
+    "source": {
+      "book": "mer-des-griffes",
+      "page": 99,
+      "note": "MDG 12 l.326-351"
+    },
+    "descRef": {
+      "book": "mer-des-griffes",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "propulsion-a-vapeur",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "bd9f2c94f334da5b"
+        }
+      ]
+    },
+    "marqueCouleur": "#b06a3a",
+    "nonCumulable": true,
+    "persistsAfterCombat": true,
+    "localisation": {
+      "id": "moteur"
+    },
+    "passive": [
+      {
+        "op": "moveMod",
+        "mod": -3
+      }
+    ],
+    "recover": {
+      "characteristic": "force",
+      "difficulty": "intermediaire",
+      "drCible": 10,
+      "enjeu": "Test étendu de Force Intermédiaire (+0) : au total de 10 DR, le charbon humide est retiré et remplacé.",
+      "form": "descripteur",
+      "ensuite": [
+        {
+          "op": "condition",
+          "id": {
+            "id": "moteur-qui-refroidit"
+          },
+          "value": 1,
+          "durationMinutes": {
+            "sum": [
+              20,
+              {
+                "dice": {
+                  "n": 1,
+                  "sides": 10
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "moteur-qui-refroidit",
+    "type": "etats",
+    "label": "Moteur qui refroidit",
+    "source": {
+      "book": "mer-des-griffes",
+      "page": 99,
+      "note": "MDG 12 l.326-351"
+    },
+    "descRef": {
+      "book": "mer-des-griffes",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "propulsion-a-vapeur",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "bd9f2c94f334da5b"
+        }
+      ]
+    },
+    "marqueCouleur": "#b06a3a",
+    "nonCumulable": true,
+    "persistsAfterCombat": true,
+    "localisation": {
+      "id": "moteur"
+    },
+    "passive": [
+      {
+        "op": "moveMod",
+        "mod": -3
+      }
+    ],
+    "aLaSortie": [
+      {
+        "op": "condition",
+        "id": {
+          "id": "moteur-a-reparer"
+        },
+        "value": 1
+      }
+    ]
+  },
+  {
+    "id": "moteur-a-reparer",
+    "type": "etats",
+    "label": "Moteur à réparer",
+    "source": {
+      "book": "mer-des-griffes",
+      "page": 99,
+      "note": "MDG 12 l.326-351"
+    },
+    "descRef": {
+      "book": "mer-des-griffes",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "propulsion-a-vapeur",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "bd9f2c94f334da5b"
+        }
+      ]
+    },
+    "marqueCouleur": "#b06a3a",
+    "nonCumulable": true,
+    "persistsAfterCombat": true,
+    "localisation": {
+      "id": "moteur"
+    },
+    "passive": [
+      {
+        "op": "moveMod",
+        "mod": -3
+      }
+    ],
+    "recover": {
+      "skill": {
+        "id": "metier",
+        "spec": "ingenieur"
+      },
+      "difficulty": "complexe",
+      "enjeu": "Test de Métier (Ingénieur) Complexe (–10) : le moteur est réparé, il reste à le redémarrer.",
+      "form": "descripteur",
+      "ensuite": [
+        {
+          "op": "condition",
+          "id": {
+            "id": "pression-perdue"
+          },
+          "value": 1
+        }
+      ]
+    }
+  },
+  {
+    "id": "reservoir-rompu-fluvial",
+    "type": "etats",
+    "label": "Réservoir rompu, à la dérive",
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 69,
+      "note": "MSRC 12 l.264"
+    },
+    "descRef": {
+      "book": "mort-sur-le-reik-compagnon",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "vapeur",
+          "secOcc": 1,
+          "row": "91–95",
+          "col": "Résultat",
+          "sum": "d94740ffc22dc66c"
+        }
+      ]
+    },
+    "marqueCouleur": "#b06a3a",
+    "nonCumulable": true,
+    "persistsAfterCombat": true,
+    "localisation": {
+      "id": "moteur"
+    },
+    "passive": [
+      {
+        "op": "moveScale",
+        "num": 0,
+        "den": 1
+      }
+    ],
+    "aLaSortie": [
+      {
+        "op": "condition",
+        "id": {
+          "id": "moteur-a-reparer-fluvial"
+        },
+        "value": 1
+      }
+    ]
+  },
+  {
+    "id": "moteur-a-reparer-fluvial",
+    "type": "etats",
+    "label": "Moteur à réparer, à la dérive",
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 69,
+      "note": "MSRC 12 l.264"
+    },
+    "descRef": {
+      "book": "mort-sur-le-reik-compagnon",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "vapeur",
+          "secOcc": 1,
+          "row": "91–95",
+          "col": "Résultat",
+          "sum": "d94740ffc22dc66c"
+        }
+      ]
+    },
+    "marqueCouleur": "#b06a3a",
+    "nonCumulable": true,
+    "persistsAfterCombat": true,
+    "localisation": {
+      "id": "moteur"
+    },
+    "passive": [
+      {
+        "op": "moveScale",
+        "num": 0,
+        "den": 1
+      }
+    ],
+    "recover": {
+      "skill": {
+        "id": "metier",
+        "spec": "ingenieur"
+      },
+      "difficulty": "complexe",
+      "enjeu": "Test de Métier (Ingénieur) Complexe (–10) : le moteur est réparé, il reste à le redémarrer.",
+      "form": "descripteur",
+      "ensuite": [
+        {
+          "op": "condition",
+          "id": {
+            "id": "pression-perdue"
+          },
+          "value": 1
+        }
+      ]
+    }
   },
   {
     "id": "hors-de-controle",
@@ -2862,7 +3802,8 @@
       ]
     },
     "marqueCouleur": "#4a8ab0",
-    "nonCumulable": true
+    "nonCumulable": true,
+    "persistsAfterCombat": true
   },
   {
     "id": "chavire",
@@ -2888,7 +3829,8 @@
       ]
     },
     "marqueCouleur": "#3a5a80",
-    "nonCumulable": true
+    "nonCumulable": true,
+    "persistsAfterCombat": true
   },
   {
     "id": "reparation-temporaire",
@@ -2920,7 +3862,8 @@
       ]
     },
     "marqueCouleur": "#b08a50",
-    "nonCumulable": true
+    "nonCumulable": true,
+    "persistsAfterCombat": true
   },
   {
     "id": "vehicule-endommage",
@@ -2945,7 +3888,141 @@
         }
       ]
     },
+    "effects": [
+      {
+        "trigger": "onAllureForcee",
+        "on": "soi",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "condition",
+                "id": {
+                  "id": "vehicule-force"
+                },
+                "durationRounds": {
+                  "dice": {
+                    "n": 1,
+                    "sides": 10
+                  }
+                },
+                "unlessCondition": {
+                  "id": "vehicule-force"
+                }
+              }
+            ]
+          }
+        }
+      }
+    ],
     "marqueCouleur": "#9a7a5a",
+    "nonCumulable": true,
+    "persistsAfterCombat": true
+  },
+  {
+    "id": "vehicule-force",
+    "type": "etats",
+    "label": "Véhicule près de casser",
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 28,
+      "note": "EDOC 07 l.280"
+    },
+    "descRef": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": "07",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "endommage",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "4b46677ad691af4f"
+        }
+      ]
+    },
+    "maison": "Le délai court du premier départ à une allure plus vive que le pas ; ralentir ensuite ne l’arrête pas, le livre ne le dit pas.",
+    "aLEcheance": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "on": "target",
+        "ops": [
+          {
+            "op": "subirUnProbleme",
+            "id": {
+              "id": "casse"
+            }
+          }
+        ]
+      }
+    },
+    "marqueCouleur": "#8a5a3a",
+    "nonCumulable": true,
+    "persistsAfterCombat": true,
+    "retireAvec": [
+      "vehicule-endommage"
+    ]
+  },
+  {
+    "id": "vehicule-incontrolable",
+    "type": "etats",
+    "label": "Véhicule incontrôlable",
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 28,
+      "note": "EDOC 07 l.284-286"
+    },
+    "descRef": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": "07",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "incontrolable",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "c5a8f94eccf2fc3f"
+        }
+      ]
+    },
+    "maison": "Un obstacle qui arrête le véhicule vaut l’échéance ; à l’arrêt sans dommage, il n’est plus incontrôlable.",
+    "gating": {
+      "action": "none"
+    },
+    "recover": {
+      "skill": {
+        "id": "conduite-d-attelage"
+      },
+      "difficulty": "intermediaire",
+      "enjeu": "Test de Conduite d’attelage Intermédiaire (+0), par qui conduit le véhicule : réussi, il le reprend. Jusque-là, le véhicule file droit devant à son allure, et aucune manœuvre ne se tente.",
+      "form": "descripteur",
+      "stations": [
+        "conduite"
+      ]
+    },
+    "aLEcheance": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "on": "target",
+        "ops": [
+          {
+            "op": "subirUnProbleme",
+            "id": {
+              "id": "incontrolable"
+            },
+            "nonMaitrise": true
+          }
+        ]
+      }
+    },
+    "marqueCouleur": "#a8503a",
     "nonCumulable": true
   },
   {
@@ -3009,7 +4086,311 @@
       "movement": "none"
     },
     "marqueCouleur": "#6a4a3a",
-    "nonCumulable": true
+    "nonCumulable": true,
+    "persistsAfterCombat": true
+  },
+  {
+    "id": "vehicule-renverse",
+    "type": "etats",
+    "label": "Renversé",
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 30,
+      "note": "EDOC 07 l.343"
+    },
+    "alsoIn": [
+      {
+        "book": "sea-wardens-of-cothique",
+        "page": 78,
+        "note": "SWC 05 l.95",
+        "quote": "The chariot topples over."
+      }
+    ],
+    "descRef": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": "07",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "roues",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "77fb5cd47250a499"
+        }
+      ]
+    },
+    "marqueCouleur": "#5a4632",
+    "nonCumulable": true,
+    "persistsAfterCombat": true
+  },
+  {
+    "id": "emballement",
+    "type": "etats",
+    "label": "Emballement",
+    "source": {
+      "book": "emperors-wrath",
+      "page": 22,
+      "note": "EW 17 l.20"
+    },
+    "descRef": {
+      "book": "emperors-wrath",
+      "ch": "17",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "out-of-control",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "078a87d421d00799"
+        }
+      ]
+    },
+    "marqueCouleur": "#b05a2a",
+    "nonCumulable": true,
+    "persistsAfterCombat": true,
+    "passive": [
+      {
+        "op": "moveScale",
+        "num": 0,
+        "den": 1
+      }
+    ],
+    "effects": [
+      {
+        "trigger": "onRoundEnd",
+        "on": {
+          "station": {
+            "id": "locomotion"
+          },
+          "vacante": true
+        },
+        "flow": {
+          "kind": "sequence",
+          "etapes": [
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "shipCritical",
+                    "location": "aleatoire",
+                    "count": {
+                      "minimum": 0,
+                      "of": {
+                        "sum": [
+                          1,
+                          {
+                            "times": {
+                              "of": {
+                                "minimum": 0,
+                                "of": {
+                                  "reserve": "score"
+                                }
+                              },
+                              "factor": -1
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "avancerLaCoque",
+                    "direction": {
+                      "dice": {
+                        "n": 1,
+                        "sides": 8
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "recover": {
+      "skill": {
+        "id": "conduite-d-attelage"
+      },
+      "difficulty": "intermediaire",
+      "stations": [
+        "locomotion"
+      ],
+      "enjeu": "Test de Conduite Intermédiaire (+0) : le véhicule obéit de nouveau à son conducteur.",
+      "form": "descripteur"
+    },
+    "maison": "EW 17 l.20 laisse au MJ la direction : un dé la tire parmi les huit caps, et l’engin y va tout droit. Sans conducteur en fin de Round, il s’emballe là, même si un conducteur parti l’a vu courir dans ce Round. Un engin déjà emballé ne s’emballe pas davantage : l’incident se relance."
+  },
+  {
+    "id": "fuite-de-vapeur",
+    "type": "etats",
+    "label": "Fuite de vapeur",
+    "source": {
+      "book": "emperors-wrath",
+      "page": 22,
+      "note": "EW 17 l.24"
+    },
+    "descRef": {
+      "book": "emperors-wrath",
+      "ch": "17",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "leaking-steam",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "2b42c0066f95b03f"
+        }
+      ]
+    },
+    "marqueCouleur": "#8fb0b8",
+    "perStack": true,
+    "persistsAfterCombat": true,
+    "passive": [
+      {
+        "op": "moveMod",
+        "mod": -1
+      }
+    ],
+    "effects": [
+      {
+        "trigger": "onRoundEnd",
+        "on": "sonVehicule",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "jauge",
+                "jauge": {
+                  "id": "points-de-vapeur"
+                },
+                "delta": {
+                  "times": {
+                    "of": {
+                      "stacks": "self"
+                    },
+                    "factor": -1
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "surchauffe",
+    "type": "etats",
+    "label": "Surchauffe",
+    "source": {
+      "book": "emperors-wrath",
+      "page": 22,
+      "note": "EW 17 l.28"
+    },
+    "descRef": {
+      "book": "emperors-wrath",
+      "ch": "17",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "overheating",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "48adfd2c7270a133"
+        }
+      ]
+    },
+    "marqueCouleur": "#c8502a",
+    "perStack": true,
+    "persistsAfterCombat": true,
+    "passive": [
+      {
+        "op": "moveMod",
+        "mod": -1
+      },
+      {
+        "op": "jaugeSurete",
+        "jauge": {
+          "id": "points-de-vapeur"
+        },
+        "amount": -1
+      }
+    ]
+  },
+  {
+    "id": "epave",
+    "type": "etats",
+    "label": "Épave",
+    "source": {
+      "book": "emperors-wrath",
+      "page": 27,
+      "note": "EW 19 l.122"
+    },
+    "descRef": {
+      "book": "emperors-wrath",
+      "ch": "19",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "battling-against-a-steam-tank",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "fb89b2342e6da971"
+        }
+      ]
+    },
+    "marqueCouleur": "#4a4040",
+    "nonCumulable": true,
+    "persistsAfterCombat": true
+  },
+  {
+    "id": "acces-detruit",
+    "type": "etats",
+    "label": "Accès détruit",
+    "source": {
+      "book": "emperors-wrath",
+      "page": 27,
+      "note": "EW 19 l.131"
+    },
+    "descRef": {
+      "book": "emperors-wrath",
+      "ch": "19",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "battling-against-a-steam-tank",
+          "secOcc": 1,
+          "b0": 7,
+          "b1": 7,
+          "sum": "9e62b5ffac49e7ea"
+        }
+      ]
+    },
+    "marqueCouleur": "#8a5a3a",
+    "nonCumulable": true,
+    "persistsAfterCombat": true
   },
   {
     "id": "digere",
@@ -3120,11 +4501,14 @@
         "persistsAfterCombat": true,
         "heuresParDefaut": null,
         "aLaSortie": null,
+        "aLEcheance": null,
         "revientSiSaCauseTient": null,
         "retireAvec": null,
         "grantGroups": null,
         "typeDeDegats": null,
-        "surUneCoque": null
+        "localisation": null,
+        "surUneCoque": null,
+        "sansVirage": null
       }
     ]
   },
@@ -3313,6 +4697,43 @@
       }
     ],
     "marqueCouleur": "#a08cc8"
+  },
+  {
+    "id": "betes-perdues",
+    "type": "etats",
+    "label": "Bêtes perdues",
+    "source": {
+      "book": "temple-of-spite",
+      "page": 60,
+      "note": "TOS 24 l.11"
+    },
+    "descRef": {
+      "book": "temple-of-spite",
+      "ch": "24",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "new-boat-trait",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "e2649f210dcfca52"
+        }
+      ]
+    },
+    "marqueCouleur": "#7a5a3a",
+    "nonCumulable": true,
+    "persistsAfterCombat": true,
+    "localisation": {
+      "id": "harnachement"
+    },
+    "passive": [
+      {
+        "op": "moveScale",
+        "num": 0,
+        "den": 1
+      }
+    ]
   },
   {
     "id": "harpon-barbele",

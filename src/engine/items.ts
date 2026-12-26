@@ -140,7 +140,7 @@ import { itemCapability, type CapaciteDObjet } from './capabilities';
 import { traitCapability } from './traits/dispatch';
 import { sujetDeLObjet } from './remedesDuCommerce';
 import {
-  loadRegister, objetSourceDeLArme, traitSourceDeLArme, modifierEtatDArmeDuTrait, chambrePleine, isHeld, isWeaponActive, type WeaponLoadState,
+  loadRegister, objetSourceDeLArme, traitSourceDeLArme, modifierEtatDArmeDuTrait, chambrePleine, isHeld, weaponLoaded, isWeaponActive, type WeaponLoadState,
 } from './weaponLoad';
 import { ligneDeRegle } from './reglesChiffrees';
 import type { RuleId } from './ruleRefs';
@@ -331,6 +331,7 @@ export const CLES_INTRINSEQUES_D_OBJET = {
   bouclierDEquipe: true,
   indirect: true,
   bladed: true,
+  formesALame: true,
   organicProjectile: true,
   matiere: true,
   onHitEffects: true,
@@ -406,6 +407,7 @@ export interface WeaponSpec extends ProprietesIntrinsequesDArme {
   perteSansEquipe?: ConsequenceDeManiement;
   indirect?: boolean;
   bladed?: boolean;
+  formesALame?: string[];
   organicProjectile?: boolean;
   onHitEffects?: TriggeredEffect[];
   minRangeBand?: RangeBandId;
@@ -496,6 +498,10 @@ export const bouclierUtilisable = (c: Pick<Combatant, 'weapons' | 'items' | 'bou
   const sangle = profilDuBouclierSangle(c, cat);
   return sangle && !bouclierQuiAFrappe(c, sangle) ? sangle : undefined;
 };
+
+/** L'arme ou l'objet `x` porte-t-il une lame, par lui-même ou par sa forme ? LDB 62 l.278 ; EDOC 07 l.182 */
+export const porteUneLame = (x: Pick<Weapon, 'bladed' | 'formesALame' | 'shape'>): boolean =>
+  !!x.bladed || !!x.formesALame?.some((id) => id === x.shape?.id);
 
 /** #2967 */
 export type SourceDeForme = Pick<Weapon, 'shape' | 'apparence' | 'natural' | 'trappingId'>;
@@ -2197,6 +2203,15 @@ export function newLoadoutId(c: Combatant): string {
   return nextEntityId(PREFIXE_DE_SET, (c.loadouts ?? []).map((l) => l.id));
 }
 
+/** Le set sans arme de `c`, créé s'il n'en a pas. LDB 13 l.106 */
+export function loadoutVide(c: Combatant): WeaponLoadout {
+  const connu = c.loadouts?.find((l) => !l.main && !l.secondaire);
+  if (connu) return connu;
+  const neuf: WeaponLoadout = { id: newLoadoutId(c) };
+  c.loadouts = [...(c.loadouts ?? []), neuf];
+  return neuf;
+}
+
 /** Crée un loadout vide, le rend actif, et renvoie son id. */
 export function loadoutCreate(c: Combatant): string {
   const id = newLoadoutId(c);
@@ -3113,14 +3128,25 @@ export function loadWeapon(
   if (!weapon && !poste) return;
   // Munition capturée : celle choisie pour CETTE arme ; pour une pièce dont l'arme n'est pas résolue
   // (équipage sans arme dérivée), la sélection persistante de la pièce fait foi (MDG 12).
-  const captured = weapon ? selectedAmmo(resolveTrapping, c, weapon, cat)?.uid : poste?.ammoUid;
+  const munition = weapon && selectedAmmo(resolveTrapping, c, weapon, cat);
+  const captured = weapon ? munition?.uid : poste?.ammoUid;
   const reg: WeaponLoadState = poste ?? loadRegister(c, weapon!, 'ecriture');
   reg.loaded = true;
   reg.reloadProgress = 0;
   reg.degagement = undefined;
   reg.atoutEntame = undefined;
+  reg.minuterie = undefined;
   reg.loadedAmmoUid = captured;
-  if (weapon) reg.chambered = magazineSize(weapon, cat); // LDB 62 l.229, l.231
+  if (weapon) reg.chambered = magazineSize(munition ? weaponWithAmmo(weapon, munition, cat) : weapon, cat); // LDB 62 l.229, l.231 ; TOS 19 l.50
+}
+
+/** La Recharge atteinte de `weapon` de `c` : un tir de plus au chargeur d'une Salve, le plein de toute autre (`loadWeapon`).
+ *  Mute en place. AA 10 l.195 ; DPG 24 l.17 ; EW 19 l.34 */
+export function acheverLaRecharge(resolveTrapping: TrappingResolver, c: Combatant, weapon: Weapon, cat: Catalogue = catalogueDuProcessus()): void {
+  const restants = weaponLoaded(c, weapon) ? loadRegister(c, weapon).chambered ?? 0 : 0;
+  loadWeapon(resolveTrapping, c, weapon, undefined, cat);
+  const reg = loadRegister(c, weapon, 'ecriture');
+  if (reg.chambered !== undefined && qualiteACapacite(weapon, 'salvo', cat)) reg.chambered = Math.min(reg.chambered, restants + 1);
 }
 
 /** Un coup resté en chambre : `weapon` de `c` garde sa charge, un tir de plus que son chargeur entamé, et la `munition` qu'il
@@ -3172,6 +3198,7 @@ export function unloadWeapon(c?: Combatant, weapon?: Weapon, poste?: ShipPoste, 
     reg.loadedAmmoUid = undefined;
     reg.chambered = undefined; // LDB 62 l.229, l.231
     reg.atoutEntame = undefined;
+    reg.minuterie = undefined;
   }
 }
 
@@ -3196,7 +3223,7 @@ export function choisirLaMunition(
   const arme = c && weapon ? { c, weapon } : undefined;
   const reg: WeaponLoadState | undefined = poste ?? (arme ? loadRegister(arme.c, arme.weapon, 'ecriture') : undefined);
   if (!reg) return false;
-  const chargee = arme ? chambrePleine(arme.c, arme.weapon) : reg.loaded !== false;
+  const chargee = !reg.minuterie && (arme ? chambrePleine(arme.c, arme.weapon) : reg.loaded !== false);
   const coup = arme ? loadedAmmo(resolveTrapping, arme.c, arme.weapon, cat)?.uid : reg.loadedAmmoUid ?? reg.ammoUid;
   reg.ammoUid = uid;
   return chargee && coup !== uid;
@@ -3254,6 +3281,7 @@ export function weaponWithAmmo(weapon: Weapon, munition: ItemInstance, cat: Cata
     : 'aucun' in w ? (a ?? w) : w; // arme « Spécial » (literal) → inchangée
   const fusionnee: Weapon = {
     ...weapon, damage, qualities,
+    ...(munition.trappingId !== undefined ? { munition: munition.trappingId } : {}),
     ...(ammo.removedQualities ? { removedQualities: [...new Set([...(weapon.removedQualities ?? []), ...ammo.removedQualities])] } : {}),
     ...(ammo.onHitEffects ? { onHitEffects: [...(weapon.onHitEffects ?? []), ...ammo.onHitEffects] } : {}),
     ...(payants.length ? { atoutsPayants: payants, atoutOptionnel: retenu?.id ?? SANS_ATOUT } : {}),

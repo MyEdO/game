@@ -7,20 +7,25 @@
 import { entreeDeFait, type Applique } from '../engine/faits';
 import { campOf } from '../engine/relations';
 import type { Combatant, Weapon } from '../engine/types';
-import { armeTientUnPion, conditionGating, isOutOfAction } from '../engine/conditions';
+import { armeTientUnPion, conditionGating, hasCondition, isOutOfAction } from '../engine/conditions';
 import { combinerLElan, partenaireDElan, priveDElan, quitterLaReserve, type ElanEnSelle } from '../engine/elan';
 import { groupAdvantage, mirrorPools } from '../engine/advantagePool';
 import { hasSkillAdvance, possesses } from '../engine/skills';
 import { effectiveMovement, mouvementDeVol } from '../engine/encumbrance';
+import { hullNavalTraits } from '../engine/navalTraits';
+import { RANGEES_DE_REGLE, estRegleAUneRangee, type RegleChiffree } from '../engine/ruleRefs';
+import { stationOuverte, tireLaCoque } from '../engine/shipCritical';
 import { sizeGap, type SizeCategory } from '../engine/size';
+import { isVehicle, seDeplace } from '../engine/coque';
 import { dirigeSansAction, fearSizeAsMount, fleeMovementBonus, reglesIgnorees, runMovementBonus, verseUnMoveDeFuite } from '../engine/combatFeatures/dispatch';
 import type { AttackOptions } from '../engine/combat';
 import type { LigneDeModificateur, LigneDeSource } from '../engine/types';
-import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { groupeDeLArme } from '../data/schemas/catalogue/objets';
 import { bonusDeForce } from '../engine/characteristics';
 import { assertAttackWeapon } from '../engine/combat';
-import { ligneDeRegle, rangeeDeRegle } from '../engine/reglesChiffrees';
+import { ligneDeRegle, rangeeDeRegle, rangeesDeRegle } from '../engine/reglesChiffrees';
+import type { TestDe } from '../engine/ruleRefs';
 import { cibleDeMeleeOuverte, detourneDe, disengageFrom, isEngagedWith, reachTiles, meleeReachTiles, meleeReachRank } from '../engine/engagement';
 import { Scene, heightAt, isWalkable } from './monde/scene';
 import { gradeBetween } from './monde/relief';
@@ -45,7 +50,12 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { placeCombatant } from './monde/spawn';
 import { accepteUnCavalier, hasNoRun, isSkittishMount, multiplicateurDeFoulee, runMultiplier } from '../engine/traits/dispatch';
 import { meleeWarMachineHullOf } from './siegePush';
-import { vehiculeDeBord } from './monde/shipPostes';
+import {
+  shipOfCrew,
+  stationTenue,
+  vehiculeDeBord,
+  bordDe,
+} from './monde/shipPostes';
 import { structureImmune } from '../engine/structures';
 import {
   approcheUtile,
@@ -70,11 +80,20 @@ export const isRider = (c: Combatant): boolean => !!c.mountId;
 /** Ce combattant porte-t-il un cavalier (= monture) ? */
 export const isMount = (c: Combatant): boolean => !!c.riderId;
 
-/** Monture CHEVAUCHÉE sans tour d'initiative propre tant qu'elle est montée (exclue de `battle.order`) : celle dont un
- *  Trait porte `skittishMount` sous `cat`, ou, si `montureNonDresseeSansTour` de la fiche `diriger-la-monture` le dit,
- *  celle qu'aucun dressage ne fait `montureDeGuerre`. LDB 14 l.182 ; AA 09 l.44-46 ; CRB 115 l.274 */
-export function isControlledMount(c: Combatant, cat: Catalogue): boolean {
-  return !!c.riderId && (isSkittishMount(c.traits, cat) || (!!entreeDe('regles', DIRIGER, cat)?.montureNonDresseeSansTour && montureNonDressee(c, cat)));
+/** La bête `c` de `combatants` n'a pas de tour d'initiative propre (exclue de `battle.order`) : montée, si un de ses Traits
+ *  porte `skittishMount` sous `cat` ou, quand `montureNonDresseeSansTour` de la fiche `diriger-la-monture` le dit, si aucun
+ *  dressage n'en fait une `montureDeGuerre` ; tirant son véhicule (`tireLaCoque`), si elle n'est pas dressée pour la guerre
+ *  (`montureNonDressee`). LDB 14 l.182 ; AA 09 l.44-46 ; CRB 115 l.274 ; SWC 05 l.157 */
+export function sansTourPropre(combatants: readonly Combatant[], c: Combatant, cat: Catalogue): boolean {
+  if (c.riderId) return isSkittishMount(c.traits, cat) || (!!entreeDe('regles', DIRIGER, cat)?.montureNonDresseeSansTour && montureNonDressee(c, cat));
+  return !!vehiculeDeBord(combatants, c, cat) && tireLaCoque(c, cat) && montureNonDressee(c, cat);
+}
+
+/** `c` tire-t-il un navire en état (`tireLaCoque`), dont le cap et l'allure mènent seuls sa place ? TOS 24 l.11 */
+function retenuAuHarnais(combatants: readonly Combatant[], c: Combatant, cat: Catalogue): boolean {
+  if (!tireLaCoque(c, cat) || !stationTenue(combatants, c, cat) || vehiculeDeBord(combatants, c, cat)) return false;
+  const coque = shipOfCrew(combatants, c.id);
+  return !!coque && !isOutOfAction(coque, cat);
 }
 
 /** La fiche de l'Action dirigée, et la clé d'imputation (`freeAttacksThisRound`) de l'Action de la monture. */
@@ -90,7 +109,7 @@ export function prendreLActionDeLaMonture(monture: Combatant): void {
 
 /** Celui dont le geste de `c` est l'acte : le cavalier qui a dirigé l'Action de sa monture à son Tour, sinon `c`. AA 09 l.27-30 ; LDB 40 l.25-31 */
 export function auteurDeLActe(battle: BattleState | null, c: Combatant, cat: Catalogue): Combatant {
-  const cavalier = isControlledMount(c, cat) && actionDeLaMonturePrise(c) ? inBattleId(battle, c.riderId) : undefined;
+  const cavalier = battle && c.riderId && sansTourPropre(battle.combatants, c, cat) && actionDeLaMonturePrise(c) ? inBattleId(battle, c.riderId) : undefined;
   return cavalier && tientLeTour(battle, cavalier.id) ? cavalier : c;
 }
 
@@ -106,13 +125,13 @@ export function courtSansAction(battle: BattleState, c: Combatant, cat: Catalogu
 }
 
 /** Les adversaires que `monture` peut frapper à son Allonge, moins `exclus`. Dressée pour la guerre, ou de tour
- *  propre (`isControlledMount`), tous ; sinon ceux qui se sont Engagés avec elle, à défaut tous, à défaut aucun si elle est
+ *  propre (`sansTourPropre`), tous ; sinon ceux qui se sont Engagés avec elle, à défaut tous, à défaut aucun si elle est
  *  Nerveuse. AA 09 l.44-53 ; LDB 13 l.169-171 ; LDB 09 l.219 */
 export function ciblesDeLaMonture(scene: Scene | null, battle: BattleState, monture: Combatant, cat: Catalogue, exclus: readonly string[] = []): Combatant[] {
   const allonge = meleeReachTiles(monture.weapons, echelleDe(scene));
   const aPortee = battle.combatants.filter((c) => campOf(c) !== campOf(monture) && !isOutOfAction(c, cat) && !!c.pos && !exclus.includes(c.id)
     && !detourneDe(monture, c, battle.combatants, cat) && cibleDeMeleeOuverte(monture, c, battle.combatants, cat) && distanceDeContact(scene, monture, c, cat) <= allonge);
-  if (!montureNonDressee(monture, cat) || !isControlledMount(monture, cat)) return aPortee;
+  if (!montureNonDressee(monture, cat) || !sansTourPropre(battle.combatants, monture, cat)) return aPortee;
   const assaillants = aPortee.filter((c) => isEngagedWith(monture, c, cat));
   return assaillants.length || isSkittishMount(monture.traits, cat) ? assaillants : aPortee;
 }
@@ -126,8 +145,8 @@ export function ciblesDirigees(scene: Scene | null, battle: BattleState, cavalie
   return montureNonDressee(monture, cat) ? cibles.slice(0, 1) : cibles;
 }
 
-/** Réinsère `id` dans une liste d'ordre triée par Initiative DÉCROISSANTE (descente d'une monture sans tour
- *  propre, `isControlledMount`, qui le retrouve) — avant le premier combattant d'Initiative strictement inférieure. PUR. */
+/** Réinsère `id` dans une liste d'ordre triée par Initiative DÉCROISSANTE (une bête sans tour propre, `sansTourPropre`,
+ *  qui le retrouve) — avant le premier combattant d'Initiative strictement inférieure. PUR. */
 export function insertByInitiative(orderIds: string[], combatants: Combatant[], id: string): string[] {
   if (orderIds.includes(id)) return orderIds;
   const init = (cid: string) => combatants.find((c) => c.id === cid)?.initiative ?? -Infinity;
@@ -434,8 +453,9 @@ export function metresDeFuite(battle: BattleState, c: Combatant, cat: Catalogue)
 /** Le budget de Déplacement du Tour en CASES à l'échelle `echelle` : le Mouvement à pied (`metresDuMouvement`), ou
  *  le Vol en mètres (`mouvementDeVol`) s'il porte plus loin. LDB 15 l.18-31 ; CRB 035 l.9 ; LDB 85 l.433.
  *  Plancher d'une case de `casesDansLaPortee` sur la Marche : `maison`, lacune (LDB 15 l.12 ne règle que la grille à
- *  2 m), #4127. */
+ *  2 m), #4127. Nul au harnais d'un navire (`retenuAuHarnais`). */
 export function mountMovement(battle: BattleState, c: Combatant, echelle: Echelle, cat: Catalogue = catalogueDuProcessus()): number {
+  if (retenuAuHarnais(battle.combatants, c, cat)) return 0;
   const vol = mouvementDeVol(mountOf(battle, c) ?? c, cat) ?? 0;
   return Math.max(casesDansLaPortee(metresDuMouvement(battle, c, cat), echelle), casesDansLaPortee(vol, echelle));
 }
@@ -583,8 +603,9 @@ export function mouvementDuTour(battle: BattleState, c: Combatant, echelle: Eche
  *  mais NON entrelacé avec l'Action (règle maison) : `mouvementEntrelace` une fois l'Action prise SI du Mouvement a
  *  déjà été parcouru avant elle (pas de « Mouvement → Action → Mouvement »), sauf les réserves, qui ne sont pas le
  *  Mouvement du Tour ; `mouvementEpuise` sans Mouvement restant. Faire « Action puis Mouvement » reste permis. À bord d'un véhicule sans ponts, on ne marche pas :
- *  `piedATerreRequis`. */
-export function refusDuMouvement(battle: BattleState, c: Combatant, echelle: Echelle, cat: Catalogue = catalogueDuProcessus()): 'mouvementEpuise' | 'mouvementEntrelace' | 'piedATerreRequis' | null {
+ *  `piedATerreRequis`. Sur une paroi, on ne fait que grimper (`enGrimpant`) : `surLaParoi`. */
+export function refusDuMouvement(battle: BattleState, c: Combatant, echelle: Echelle, cat: Catalogue = catalogueDuProcessus(), enGrimpant = false): 'mouvementEpuise' | 'mouvementEntrelace' | 'piedATerreRequis' | 'surLaParoi' | null {
+  if (c.escalade && !enGrimpant) return 'surLaParoi';
   if (vehiculeDeBord(battle.combatants, c, cat)) return 'piedATerreRequis';
   if (mouvementClos(battle) && !resteDeLaReserve(battle, c, 'reserveDeMouvement') && !resteDeLaReserve(battle, c, 'moveDeFuite')) return 'mouvementEntrelace';
   return movementRemaining(battle, c, echelle, cat, true) > 0 ? null : 'mouvementEpuise';
@@ -595,14 +616,33 @@ export function refusDuMouvement(battle: BattleState, c: Combatant, echelle: Ech
 export const peutTournerSaMonture = (battle: BattleState, c: Combatant, echelle: Echelle, immobile: boolean, cat: Catalogue): boolean =>
   !immobile && battle.order[battle.turn] === c.id && refusDuMouvement(battle, c, echelle, cat) === null;
 
-/** Les lignes de Combat monté de l'attaque de `attacker` sur `target` avec `weapon`, sur le canal de l'arme : la cible plus
- *  petite que la monture du cavalier, bornée au Groupe `armeDuGroupe` de sa rangée ; le cavalier ciblé par plus petit que
- *  sa monture, sauf l'arme d'Allonge `exempteDesLAllonge` ou plus longue. LDB 14 l.180-181 ; CRB 036 l.240-241 */
+/** Ce que donne à `c`, sans monture et parmi les gens d'un véhicule (`bordDe`), la station de celui-ci qui porte une
+ *  `regle` : la coque, les bêtes en état qui la tirent, et la règle, absente quand `c` ou la coque porte un État de
+ *  `perdueSous`. SWC 05 l.95, l.157, l.165 */
+function plateFormeDe(combatants: readonly Combatant[], c: Combatant, cat: Catalogue): { coque: Combatant; betes: Combatant[]; regle?: RegleChiffree } | undefined {
+  const bord = c.mountId ? undefined : bordDe(combatants, c, cat);
+  if (!bord?.gens.some((x) => x.id === c.id)) return undefined;
+  const { vehicule: coque, betes } = bord;
+  const station = collectionDuCatalogue('stations', cat).find((s) => s.regle && stationOuverte(coque.creatureId, hullNavalTraits(coque, cat), s.id, cat));
+  if (!station?.regle) return undefined;
+  const { regle: { id }, perdueSous } = station;
+  const perdue = perdueSous?.some((etat) => hasCondition(c, etat, cat) || hasCondition(coque, etat, cat));
+  return { coque, betes: betes.filter((b) => !isOutOfAction(b, cat)), ...(!perdue && estRegleAUneRangee(id) ? { regle: id } : {}) };
+}
+
+/** Les lignes de l'attaque de `attacker` sur `target` avec `weapon` quand l'un ou l'autre est porté, sur le canal de l'arme.
+ *  Qui frappe plus petit que ce qui le porte : sa monture, dans le Groupe `armeDuGroupe` de la rangée, sinon la
+ *  plate-forme (`plateFormeDe`). Qui vise une cible portée en étant plus petit que sa monture, ou qu'une bête en état du
+ *  véhicule dont elle tient la plate-forme, sauf l'arme d'Allonge `exempteDesLAllonge` ou plus longue.
+ *  LDB 14 l.180-181 ; CRB 036 l.240-241 ; SWC 05 l.157 */
 export function mountedAttackMods(battle: BattleState, attacker: Combatant, target: Combatant | null, weapon: Weapon, cat: Catalogue): LigneDeModificateur[] {
   if (!target) return [];
   const canal = weapon.type === 'distance' ? 'distance' : 'melee';
   const attMount = mountOf(battle, attacker);
+  const attPlateForme = plateFormeDe(battle.combatants, attacker, cat);
   const tgtMount = mountOf(battle, target);
+  const tgtPlateForme = plateFormeDe(battle.combatants, target, cat);
+  const porteurs = tgtMount ? [tgtMount] : tgtPlateForme?.regle ? tgtPlateForme.betes : [];
   const duGroupe = (): boolean => {
     const groupe = rangeeDeRegle('combat-monte', 'cible-plus-petite', cat)?.armeDuGroupe;
     return !groupe || groupeDeLArme(weapon, cat) === groupe.id;
@@ -615,15 +655,16 @@ export function mountedAttackMods(battle: BattleState, attacker: Combatant, targ
   };
   return [
     attMount && sizeGap(attMount.size, target.size, cat) >= 1 && duGroupe() ? ligneDeRegle('combat-monte', 'cible-plus-petite', { canal }, cat) : null,
-    tgtMount && sizeGap(attacker.size, tgtMount.size, cat) <= -1 && !exempteParLAllonge() ? ligneDeRegle('combat-monte', 'cibler-le-cavalier', { canal }, cat) : null,
+    attPlateForme?.regle && sizeGap(attPlateForme.coque.size, target.size, cat) >= 1 ? ligneDeRegle(attPlateForme.regle, RANGEES_DE_REGLE[attPlateForme.regle][0], { canal }, cat) : null,
+    porteurs.some((p) => sizeGap(attacker.size, p.size, cat) <= -1) && !exempteParLAllonge() ? ligneDeRegle('combat-monte', 'cibler-le-cavalier', { canal }, cat) : null,
   ].filter((l): l is LigneDeModificateur => l !== null);
 }
 
-/** La ligne d'Esquive d'un cavalier, sauf qui ignore la règle `esquive-montee` ; aucune à pied. Producteur de l'Esquive
- *  de `defenseEnv`, que lisent le jet résolu, la défense réactive et le pré-jet (#1153 L4). LDB 14 l.184 ; LDB 10 l.30 ;
- *  CRB 036 l.244 ; CRB 021 l.698-700 */
-export function mountedDodgeMods(defender: Combatant, cat: Catalogue): LigneDeModificateur[] {
-  const l = defender.mountId && !reglesIgnorees(defender, undefined, cat).has('esquive-montee') ? ligneDeRegle('esquive-montee', 'esquive-montee', undefined, cat) : null;
+/** La ligne d'Esquive d'un cavalier ou des gens d'un véhicule à plate-forme, même perdue (`plateFormeDe`), sauf qui ignore la
+ *  règle `esquive-montee` ; aucune à pied. Producteur de l'Esquive de `defenseEnv`, que lisent le jet résolu, la défense
+ *  réactive et le pré-jet (#1153 L4). LDB 14 l.184 ; LDB 10 l.30 ; CRB 036 l.244 ; CRB 021 l.698-700 ; SWC 05 l.157 */
+export function mountedDodgeMods(combatants: readonly Combatant[], defender: Combatant, cat: Catalogue): LigneDeModificateur[] {
+  const l = (defender.mountId || plateFormeDe(combatants, defender, cat)) && !reglesIgnorees(defender, undefined, cat).has('esquive-montee') ? ligneDeRegle('esquive-montee', 'esquive-montee', undefined, cat) : null;
   return l ? [l] : [];
 }
 
@@ -672,21 +713,45 @@ export function sourcesDeMonture(combattants: readonly Combatant[] | undefined, 
 const accepteSonMaitre = (p: Possession | undefined, rider: Combatant): boolean =>
   p?.nature !== 'bete' || (p.ownerId === rider.id && accepteUnCavalier(profilDeLaBete(p), rider));
 
-/** Montures LIBRES que `rider` (à pied) peut enfourcher, de la plus proche à la plus lointaine :
+/** Le Test que `c` passe pour sauter sur `corps`, véhicule ou monture (règle `sauter-en-marche`) : aucun à l'arrêt ; à la même
+ *  allure quand le corps qu'il quitte tient la même bande de `conduite-de-coque` (`maison`). EDOC 07 l.328-330 */
+export function sautVers(combatants: readonly Combatant[], c: Combatant, corps: Combatant, cat: Catalogue): TestDe<'sauter-en-marche'> | undefined {
+  if (!seDeplace(corps)) return undefined;
+  const bande = (v: Combatant) => rangeesDeRegle('conduite-de-coque', cat).filter(({ seuil }) => (seuil ?? 0) <= (v.conduite?.allure ?? 0)).length;
+  return bande(corpsQuiPorte(combatants, c)) === bande(corps) ? 'meme-allure' : 'allure-differente';
+}
+
+/** `corps`, une monture, vient de suivre `chemin` : son allure de ce Round, en points de Mouvement. EDOC 07 l.182, l.330 */
+export function noterLAllure(battle: BattleState, scene: Scene, corps: Combatant, chemin: readonly Pt[]): void {
+  if (isVehicle(corps) || (!corps.mountable && !corps.riderId)) return;
+  const unites = chemin.slice(1).reduce((n, p, i) => n + distanceEntre(echelleDe(scene), chemin[i], p), 0);
+  const deja = corps.conduite?.avanceAuRound === battle.round ? corps.conduite.allure : 0;
+  corps.conduite = { allure: deja + Math.ceil((unites * sceneMetresPerTile(scene)) / METRES_PAR_POINT.marche), avanceAuRound: battle.round };
+}
+
+/** La monture en marche `m` que `c` peut rejoindre d'un saut, à pied, en selle ou à bord : au contact du corps qui le porte,
+ *  libre et de son camp, ou montée par quiconque. EDOC 07 l.328 */
+const peutYSauter = (battle: BattleState, scene: Scene | null, c: Combatant, m: Combatant, cat: Catalogue): boolean =>
+  seDeplace(m) && !isVehicle(m) && m.id !== c.mountId && !c.riderId && !isOutOfAction(c, cat) && !isOutOfAction(m, cat) && !!c.pos && !!m.pos
+  && (!!m.riderId || (!!m.mountable && campOf(m) === campOf(c))) && accepteUnCavalier(m, c) && auContact(scene, corpsQuiPorte(battle.combatants, c), m);
+
+/** Montures que `rider` peut enfourcher, de la plus proche à la plus lointaine : les LIBRES, à pied, et celles en marche qu'il
+ *  peut rejoindre d'un saut (`peutYSauter`) ; les libres :
  *  aucune à bord d'un véhicule ; marquées `mountable`, du MÊME camp (on n'enfourche pas la monture d'un ennemi), sans cavalier, à une
  *  case de leur empreinte (LDB 14) ; une possession en jeu (`possessionEnJeu`) ne s'offre qu'à son propriétaire (#4804).
  *  SOURCE UNIQUE de la disponibilité de « Monter » — la pastille de CHAQUE monture en naît, et le dispatcher y retrouve
  *  celle qu'on a désignée. */
 export function mountablesNear(s: Pick<Jeu, 'possessions'>, battle: BattleState, scene: Scene | null, rider: Combatant): Combatant[] {
-  if (vehiculeDeBord(battle.combatants, rider)) return [];
+  const cat = catalogueDuProcessus(), aBord = !!vehiculeDeBord(battle.combatants, rider);
+  const libre = (m: Combatant) => !aBord && !!m.mountable && campOf(m) === campOf(rider) && canMount(scene, rider, m);
   return battle.combatants
-    .filter((m) => m.mountable && campOf(m) === campOf(rider) && canMount(scene, rider, m) && accepteSonMaitre(possessionEnJeu(s, m.id), rider))
+    .filter((m) => (libre(m) || peutYSauter(battle, scene, rider, m, cat)) && (!!m.riderId || accepteSonMaitre(possessionEnJeu(s, m.id), rider)))
     .map((m) => ({ m, d: m.pos && rider.pos ? distanceEntre(echelleDe(scene), m.pos, rider.pos) : Infinity }))
     .sort((a, b) => a.d - b.d)
     .map((x) => x.m);
 }
 
-/** La PLUS PROCHE des montures enfourchables (`mountablesNear`) — le défaut quand aucune n'est désignée. */
+/** La PLUS PROCHE des montures enfourchables sans Test (`mountablesNear`, à l'arrêt). */
 export function mountableNear(s: Pick<Jeu, 'possessions'>, battle: BattleState, scene: Scene | null, rider: Combatant): Combatant | undefined {
-  return mountablesNear(s, battle, scene, rider)[0];
+  return mountablesNear(s, battle, scene, rider).find((m) => !seDeplace(m));
 }

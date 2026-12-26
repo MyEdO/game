@@ -26,6 +26,7 @@
 - [Critiques de gréement et propulsion](#critiques-de-gréement-et-propulsion)
 - [Collision / éperonnage](#collision--éperonnage)
 - [Moral du navire](#moral-du-navire)
+- [Navires menés par une bête (Temple of Spite)](#navires-menés-par-une-bête-temple-of-spite)
 
 ---
 
@@ -601,9 +602,15 @@ d'un personnage (`LDB 18 l.53`) ; ni MDG ni MSRC ne disent quel lancer elle pren
 
 **Implémente :** [État calculé](../implemente.generated.md#4ecombat-navalcritiques-de-navire-eclats-voie-d-eau-en-flammes)
 
-**État du code.** `applyHullCritical` résout la localisation en combat. En voyage, `applyVesselCritical`
-reçoit celle de l’événement. Les deux appellent la résolution de rangée qui pose les États de coque,
-les Éclats et les coups à l’équipage. Le cumul d’inondation et l’écopage hors combat relèvent de #1595.
+**État du code.** `ouvrirLesCritiques` (`src/noyau/critiqueDeNavire.ts`) résout la localisation, la rangée et ses effets,
+en bataille, en route et à quai : les États de coque, les Éclats et les coups à l’équipage. Les Éclats touchent tout le bord, héros,
+inscrits et troupe, par un dé ; un inscrit blessé garde ses Blessures au registre (`CrewHire.blessures`). Une rangée ou une
+localisation que le navire n’a pas de quoi subir cède sa place (`rangeeQuiJoue`, `localisationApplicable`, valeur maison de
+`tables-de-coque.json`). Hors combat, l’équipage se bat contre l’eau aux Rounds mêmes où elle monte : un marin rebouche le Critique,
+les autres écopent (`secoursDuRound`, `src/noyau/reparationEnRoute.ts`), les inscrits et la troupe par un Test pour tous (maison).
+✅ **Réparations.** La ligne « Réparation » de chaque rangée est en donnée (`critiques-de-coque.json › reparation`) : le chiffre de la
+rangée en heures à qui sait le Métier, ses outils sur lui, ou à l’équipage d’un grand navire (`MDG 13 l.692`), son Test étendu quand
+le temps presse, en bataille ou contre l’eau, à −2 DR quand l’Entretien remplace un Métier (`MDG 14 l.120`).
 ✅ **Intensité du feu.** À chaque fin de Round, un d10 par Localisation en feu (`MDG 13 l.594-601`, `src/noyau/incendieDeCoque.ts`),
 et 1d10 Enc de cargaison perdus par État de la Cargaison (`MDG 13 l.592`), sauf ce qui résiste au feu : le métal et le sel (maison).
 Un coup qui pose *En flammes* sur la coque allume un foyer à l'emplacement touché, des États que pose l'arme ; un marin l'éteint comme
@@ -635,8 +642,10 @@ réparent complètement à terre. [Arbitrage utilisateur du 28 novembre 2026](ht
 Pendant « Bateau endommagé », le navire subit un Coup Critique de localisation aléatoire (`MDG 15 l.143`). Appliquer les effets de la rangée (`MDG 13 l.664`). La procédure de voyage rapide dispense des dégâts d’Éclats et des coups à l’Équipage parce que les pertes de son tableau les couvrent déjà (`MDG 15 l.49-51`).
 
 **État du code.** Les rangées portent les effets de Mouvement et de DR. Le navire garde la clé de
-la rangée jusqu’à sa réparation. Les anciennes notes de sauvegarde restent affichées et réparables.
-En voyage comme en combat, le M et le DR de Voile se lisent sur les critiques actifs.
+la rangée jusqu’à sa réparation. Une rangée réparée de fortune y reste, sous l’effet de sa réparation (`reparation.fortune`). Les anciennes notes de sauvegarde restent affichées et réparables.
+En voyage comme en combat, le M et le DR de Voile se lisent sur les critiques actifs. Ce que `MDG 13 l.712-756` juge « à chaque Tour »
+(mât fissuré, ancre à la traîne) se juge une fois par jour de route hors bataille (maison) ; le Test à la montée des cordages
+rompus et la rupture de la barre sont ceux de leur rangée (`aLaMontee`, `rupture`).
 
 [Progression d’un navire](deplacement.md#progression-dun-navire-mdg) · [Vitesse des longs voyages](deplacement.md#longs-voyages--résolution-et-vitesse-mdg) · [Entretien du navire](activites.md#entretien-du-navire)
 
@@ -671,6 +680,39 @@ d'une **Rude épreuve** réduisent le Moral d'autant.
 **État du code.** ✅ Moral 75 par défaut, bande de DR au Test d'équipage, pont campagne→combat. ✅ Rude épreuve :
 Test d'équipage de voyage (`MDG 15 l.27`), jouée par la traversée rapide (`seaVoyageFlow.ts`, `startFastVoyage`),
 jamais une action de combat ; le Moral qu'elle réduit est celui du voyage. ⬜ mutinerie.
+
+---
+
+## Navires menés par une bête (Temple of Spite)
+
+**Sources RAW :** `TOS 24 l.7` (la bête au combat) · `TOS 24 l.9-11` (Trait *Captive Beast*) · `TOS 24 l.13-23` (les trois navires) · `TOS 24 l.41-47` (profils) · `TOS 15 l.305-424` (leurs bêtes) · `TOS 19 l.34, l.46, l.50` (reaper bolt thrower).
+
+- Une créature marine vivante porte ou tire le navire : ses Tests de Navigation se font à l’**Animal Training** au lieu de Sail ou Row (l.11).
+- La créature morte, le navire est **encalminé** (l.11) ; la Death Fortress, elle, **sombre** avec sa bête (l.19).
+- Au combat, la créature propulse le navire et **se bat pour son équipage**, réduit (l.7) ; le Doomreaver n’a pas d’arme montée et compte
+  sur la férocité de son helldrake contre les navires adverses (l.15).
+- Le Mouvement *Swim* porte entre parenthèses l’équipage minimum, comme *Sail* et *Oar* (l.41-47).
+
+| Navire | Équipage | Swim M (min.) | Man | Taille | E | B | Contenance | Traits | Bête |
+|---|---|---|---|---|---|---|---|---|---|
+| Doomreaver | 10 | 6 (2) | +2 DR | 30 | 60 | 100 | 300 | Captive Beast | helldrake |
+| Death Fortress | 20 | 6 (2) | – | 50 | 60 | 200 | 600 | Armoured, Captive Beast | sea dragon |
+| Harbinger | 2 | 4 (1) | +2 DR | 15 | 30 | 40 | 80 | Captive Beast | juvenile helldrake |
+
+- La Death Fortress porte trois *reaper bolt throwers*, à bâbord, à tribord et en poupe (l.19).
+- *Reaper bolt thrower* : Groupe Crossbow, Portée 120, Dégâts +12, ou +9 en Salve, Accurate, Salvo 6, Crewed 2, Reload 12, 120 CO (`TOS 19 l.46, l.50`).
+- Le vent : la colonne des navires « propulsés par d’autres moyens » (`MDG 13 l.274`).
+
+**État du code.** ✅ En bataille, la bête est un combattant : sa place à l’eau devant la proue (`autoFormCrews`), qu’elle reprend quand la
+coque bouge, son tour (`isPassengerInBattle`), visée pour elle-même ; ni marin, ni couverte, ni touchée, ni prise, ni noyée avec la coque
+(`tireLaCoque`). ✅ Morte, `tenirLesBetesDuNavire` arrête le navire et joue la `perte` de son profil. ✅ La Salve de la faucheuse vient de sa
+munition. ⬜ Les trois balistes de la Death Fortress.
+
+> **Verbatim** (`TOS 24 l.11`) : « Should the creature die, the ship is becalmed. »
+
+**Implémente :** [État calculé](../implemente.generated.md#4ecombat-navalnavires-menes-par-une-bete-temple-of-spite)
+
+**Voir aussi :** [Manœuvre / Navigation du navire](#manœuvre--navigation-du-navire), [Critiques de gréement et propulsion](#critiques-de-gréement-et-propulsion)
 
 ---
 

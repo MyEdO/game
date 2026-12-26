@@ -71,6 +71,7 @@ import type {
   IdDeStation,
   IdDePoste,
   IdDeTraitNaval,
+  IdDeVehicule,
   IdDeCompetence,
   IdDAttaque,
   IdDeManoeuvre,
@@ -166,8 +167,9 @@ export interface VerbesDeLaBarre {
   /** Entrée en Frénésie d'un héros (LDB 21 l.31) : ouvrir la modale, lancer le Test de FM, Chance/Résilience, appliquer. */
   entrerEnFrenesie: () => void;
   /** Capacité SUR SOI octroyée par un trait (Métamorphose humain↔hybride de l'Enfant d'Ulric) : résout la
-   *  manœuvre `ciblage:'soi'` sur l'acteur et consomme l'Action (la 2ᵉ vient du `loseTurn` de ses effets). */
-  manoeuvrerSurSoi: (maneuverId: IdDeManoeuvre) => void;
+   *  manœuvre `ciblage:'soi'` sur l'acteur et consomme l'Action (la 2ᵉ vient du `loseTurn` de ses effets). Celle qui mène un
+   *  engin montre d'abord la route de `trace` (`battle.preview`), un pas par point ; le même tracé rejoué l'engage. EW 18 l.31-35 */
+  manoeuvrerSurSoi: (maneuverId: IdDeManoeuvre, trace?: HorsDesignation<string>) => void;
   /** Combat monté (cadre : LDB 14 l.175-187) : enfourcher une monture libre adjacente / en descendre.
    *  Coût = MOUVEMENT sans jet ni Action — MAISON [entériné 2026-07-17] (« Met les en Maison pour le
    *  moment », #526 ; aucune clause de coût citable, LDB 14/15/09 + AA 9 fouillés en entier) ;
@@ -181,7 +183,7 @@ export interface VerbesDeLaBarre {
   calmerLaMonture: (etat: IdDeCondition) => void;
   /** Le cavalier actif fait attaquer sa monture. AA 09 l.27-30 */
   dirigerLaMonture: (cibleId: IdDeCombattant) => void;
-  /** L'actif, à bord ou au contact du véhicule `vehiculeId` de son camp, y prend la station `station` (`stationsAPrendre`) ;
+  /** L'actif, à bord ou au contact du véhicule `vehiculeId`, y prend la station `station` (`stationsAPrendre`) ;
    *  en changer est le même geste. Refusée quand elle est pleine (`vehicles.json › stations[].nombre`). Même coût que
    *  `monterEnSelle` : le Mouvement, sans jet ni Action. */
   prendreLaStation: (vehiculeId: IdDeCombattant, station: IdDeStation) => void;
@@ -215,12 +217,19 @@ export interface VerbesDeLaBarre {
   decoller: () => void;
   /** Il le pose. DPG 29 l.21, l.58 */
   sePoser: () => void;
+  /** L'actif ordonne à la coque qu'il mène de plonger d'un cran, en fin de Round (`ordonnerLaProfondeur`). DPG 30 l.107-115 */
+  plonger: () => void;
+  /** Il lui ordonne de remonter à la surface. DPG 30 l.107-115 */
+  remonter: () => void;
   /** Il le fait monter de son Mouvement, sans Test (`altitudeDuMouvement`). DPG 28 l.19 */
   prendreDeLAltitude: () => void;
   /** Il le fait descendre. DPG 28 l.19 */
   perdreDeLAltitude: () => void;
   /** L'actif choisit un foyer de la coque qui le porte et de quoi l'éteindre, puis joue son Test (`etapeDExtinction`). EER 014 l.79, l.105 */
   eteindreLaCoque: () => void;
+  /** Un servant du Tour (`pieceADesamorcer`) tente de désamorcer le coup coincé dans la pièce `posteUid`, à défaut la première : son Test, puis
+   *  éjecter le coup ou arrêter sa minuterie. DPG 30 l.167 */
+  desarmerLaPiece: (posteUid?: IdDePoste) => void;
   /** Chanson de marin (Talent, MDG 09 l.32-40) : ouvre la modale du chanteur (choix de chanson + Test de Chant). */
   chanterLaChanson: (shipId: IdDeCombattant) => void;
   /** Annule TOUT le déplacement décomposé du Tour (R6) tant qu'aucune Action n'a été prise :
@@ -251,8 +260,10 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
   /** Évacue la réserve de Focalisation de `lanceurId`, pour son Action, sans Test ni Incantation Imparfaite (VDM 02 l.141). */
   quitterLaFocalisation: (lanceurId: IdDeCombattant) => void;
   /** `porteurId` tente de se remettre de `affliction` par un Test : un État qu'il porte, en combat (LDB 16 l.66, l.84), ou
-   *  un effet qui le permet (`rachatsPortes`), en combat pour son Action comme hors combat (MSRC 04 l.211). */
-  seRemettre: (porteurId: IdDeCombattant, affliction: IdDAffliction) => void;
+   *  un effet qui le permet (`rachatsPortes`), en combat pour son Action comme hors combat (MSRC 04 l.211) ; ou combat un
+   *  État du véhicule `coqueId` dont il est l'équipage (MDG 13 l.491, l.588, l.676). `autrement` : par l'autre Test que l'État offre
+   *  (`recover.autrement`, EDOC 07 l.182). */
+  seRemettre: (porteurId: IdDeCombattant, affliction: IdDAffliction, coqueId?: IdDeCombattant | null, autrement?: boolean) => void;
   /** Dissipe le Sort permanent `spellId` que porte `porteurId`, pour l'Action de `lanceurId` (LDB 46 l.158-162). */
   dissiperLeSort: (lanceurId: IdDeCombattant, spellId: IdDeSort, porteurId: IdDeCombattant) => void;
   /** Le porteur du consommable `uid` (`porteurDeLObjet`) l'utilise, sous sa préparation `preparation` ou celle par défaut,
@@ -586,8 +597,8 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
   // (Psychologie de combat (LDB 21 l.9, l.25) : passes de Round openRoundStartPsych / openRoundEndCascade,
   //  résolues par les verbes de jet de la cascade, applier 'psychologieDeCombat'.)
   ouvrirLaCarte: () => void;
-  /** Ouvre la fenêtre du départ par la route `route` en `modeDeVoyage`, jusqu'au lieu `vers` au-delà d'elle s'il est donné (`Jeu.preparation`). MyEdO/game#5602 */
-  ouvrirLesPreparatifs: (route: IdDeRoute, modeDeVoyage: IdDeModeDeVoyage, vers?: IdDeLieu) => void;
+  /** Ouvre la fenêtre du départ par la route `route` en `modeDeVoyage`, jusqu'au lieu `vers` au-delà d'elle s'il est donné, à l'allure ou au rythme forcé de `conduite` (`Jeu.preparation`). MyEdO/game#5602 */
+  ouvrirLesPreparatifs: (route: IdDeRoute, modeDeVoyage: IdDeModeDeVoyage, vers?: IdDeLieu, conduite?: Pick<import('./travelFlow').OptionsDeDepart, 'allure' | 'rythme'>) => void;
   /** Montre la carte au cadre `cadre` (`Jeu.cadreDeLaCarte`) : le plan de la ville à plan (`Region.plan`) d'id `cadre`,
    *  `null` : la carte du monde ; tout autre id ne change rien. MyEdO/game#4277 */
   changerDeCadre: (cadre: IdDeRegion | null) => void;
@@ -612,11 +623,11 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
   /** MDG 14 l.11. Épingle (`roleId`) ou détache (`null`) le rôle d'ÉQUIPAGE naval d'un marin (`shipRole`) —
    *  interface de gestion du navire. Patche `party` ET `battle.combatants` (l'équipage vit dans la bataille en mer). */
   affecterAuRoleABord: (crewId: IdDeCombattant, roleId: IdDeRoleABord | null) => void;
-  /** Épingle (`station`) ou détache (`null`) la STATION à bord d'un marin (`station`, id de
+  /** Épingle (`station`) ou détache (`null`) la STATION à bord d'un marin ou d'une bête possédée (`station`, id de
    *  `stations.json`) — où il se TROUVE quand un Critique frappe une présence (`MDG 13 l.680`,
    *  `MSRC 07 l.78/l.82/l.94`). Aucun défaut : détaché, il n'est visé par aucune présence. Même patron
    *  qu'`affecterAuRoleABord`. */
-  affecterALaStation: (crewId: IdDeCombattant, station: IdDeStation | null) => void;
+  affecterALaStation: (tenantId: IdDeCombattant | IdDePorteur, station: IdDeStation | null) => void;
   /** Sélectionne la munition PERSISTANTE du poste `posteUid` (`ShipPoste.ammoUid`, MDG 12 l.412-426), sur le porteur
    *  qui le tient dans la bataille. `null` → retour au défaut (1re compatible). */
   approvisionnerLaPiece: (posteUid: IdDePoste, ammoUid: IdDObjet | null) => void;
@@ -634,6 +645,10 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
   monterLaBete: (possessionUid: IdDePossession) => void;
   /** Descend de la monture hors combat : elle reste sans cavalier (#4804). */
   quitterLaSelle: (possessionUid: IdDePossession) => void;
+  /** Met la bête à l'attelage d'un véhicule possédé du groupe (#6875). */
+  attelerLaBete: (possessionUid: IdDePossession, vehiculeUid: IdDePossession) => void;
+  /** Retire la bête de l'attelage de son véhicule (#6875). */
+  detelerLaBete: (possessionUid: IdDePossession) => void;
   /** Force la bête malgré ses séquelles : elle se monte, porte et suit l'allure du groupe, à leur prix. EDOC 07 l.159, l.167 */
   forcerLaBete: (possessionUid: IdDePossession) => void;
   /** Cesse de forcer la bête. EDOC 07 l.159, l.167 */
@@ -644,6 +659,8 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
   ouvrirLePort: () => void;
   /** MDG 15 l.302-306 */
   ouvrirEntretienDuNavire: () => void;
+  /** La plongée du navire de campagne en mer, par pas de dix minutes (`plongee.plongerEnMer`). DPG 30 l.107-119 */
+  plongerEnMer: () => void;
   /** Confie la coque au chantier du lieu. MDG 13 l.643 ; MSRC 7 l.111 ; EDOC 07 l.351-355 */
   reparerLeNavire: () => void;
   /** Le groupe répare lui-même la coque au chantier du lieu, par un Test de Métier. MDG 13 l.641-643 ; MSRC 7 l.109-111 ; EDOC 07 l.351-355 */
@@ -653,7 +670,7 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
   /** Carène en cale sèche (Salissures, MDG 13 l.150-159). */
   carenerLeNavire: () => void;
   /** Installe une Amélioration navale (coût par bande de Taille, MDG 12). */
-  installerLAmelioration: (traitId: IdDeTraitNaval, units?: number) => void;
+  installerLAmelioration: (traitId: IdDeTraitNaval, units?: number, modele?: IdDeVehicule) => void;
   /** Recrute `count` PNJ salariés au rôle `roleId` (escale-hub #228 — barème `crew-roles.json`, MDG 14 l.293-302). */
   recruterLEquipage: (roleId: IdDeRoleABord, count?: number) => void;
   /** Débarque `count` PNJ salariés du rôle `roleId` (#228). */

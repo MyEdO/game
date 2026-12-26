@@ -22,7 +22,10 @@ import { etatDeLaJauge, jaugesTenues, palierDeLaJauge, passifsDuPalier } from '.
 import { destineeDe, talentDeDestinee } from '../engine/acquisitionTalents';
 import { catalogueDu } from '../engine/catalogueDu';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
-import { porteurParId } from './monde/combatants';
+import { porteurParId, possessionEnJeu } from './monde/combatants';
+import { shipOfCrew } from './monde/shipPostes';
+import { nomDuNavire } from './carriers';
+import { tireLaCoque } from '../engine/shipCritical';
 import { recitDeLaRangee } from './recitDeRangee';
 import { nomDIndividu, pnjDeSceneHorsRencontre } from './monde/sceneNpc';
 import { nomDe } from '../engine/nom';
@@ -55,7 +58,8 @@ import {
 } from '../engine/types';
 import { caracInitiale, charModLines, effectiveArmourAt, effectiveChar, forceDuPorteur } from '../engine/characteristics';
 import { chargeSurLeMouvement, effectiveMovement, mouvementSansCharge } from '../engine/encumbrance';
-import { isVehicle } from '../engine/coque';
+import { estNavire, isVehicle } from '../engine/coque';
+import { CARACTERISTIQUE_D_OBJET } from '../engine/inanimate';
 import { isEngin } from '../engine/structures';
 import { isPrayerFamily } from '../engine/combatFeatures/types';
 import { effectiveSkillCharKey, testValue } from '../engine/skills';
@@ -180,6 +184,8 @@ export interface FicheDuPorteur {
   carriere: Renvoyable | null;
   /** La rangée de sa Conscience professionnelle (`conscienceDuPorteur`), que seul le siège MJ lit. AA 09 l.450-471 */
   conscience?: Renvoyable;
+  /** Le navire qu'il tire (`tireLaCoque`). TOS 24 l.9 */
+  tire?: string;
   /** Ce que ses tirages de personnage montrent de lui (`rangeesDeCaractere`), et ceux qu'il peut tirer. GMB 36 l.154-209 ;
    *  GMI 01 l.38-64 */
   caractere?: { rangees: { id: string; etape: string; avec: PlayerText | null; rangee: Renvoyable }[]; tirages: ReturnType<typeof gestesDesTirages> };
@@ -194,7 +200,7 @@ export interface FicheDuPorteur {
   /** Ce qu'il porte jusqu'à la fin de l'aventure (`effetsDeLAventure`) : ce qui le lui a donné, la cible contre qui vaut son jeton, et combien de
    *  fois. LDB 23 l.209, l.218, l.244 ; AA 12 l.9, l.28, l.33 */
   aventure: (Renvoyable & { cible: PlayerText | null; fois: number })[];
-  /** Les jauges qu'il tient (`jaugesTenues`), dès leur base quand elles sont réservées à des Groupes, une fois posées sinon ;
+  /** Les jauges qu'il tient (`jaugesTenues`), dès leur base quand elles sont réservées à des Groupes ou qu'il est une coque, une fois posées sinon ;
    *  leur palier au score, `null` sans palier, et les effets passifs qu'il lui donne (`passifsDuPalier`). */
   jauges: { id: string; libelle: string; score: number; palier: string | null; effets: readonly OpPassive[] }[];
   /** Sa bourse (`bourseOf`). */
@@ -205,6 +211,8 @@ export interface FicheDuPorteur {
   chargeSurLeMouvement: number;
   caracteristiques: CaracteristiqueDeLaFiche[];
   armes: ArmeDeLaFiche[];
+  /** D'une coque (`isVehicle`), ses pièces d'artillerie (`Combatant.postes`), comptées ensemble quand elles se nomment et tirent pareil. EW 17 l.32 */
+  pieces?: { libelle: string; horsService: boolean; nombre: number }[];
   armure: ArmureDeLaFiche[];
   traits: EntreeDeLaFiche[];
   mutations: EntreeDeLaFiche[];
@@ -271,8 +279,8 @@ const instance = (categorie: string, id: string | undefined, libelle: string, ca
 /** L'en-tête de la fiche : son porteur, sa carrière, ses Blessures et ses États, ce que la carte d'un héros montre. */
 export type EnTeteDeFiche = Pick<FicheDuPorteur, 'id' | 'nom' | 'carriere' | 'blessures' | 'etats'>;
 
-/** Le combattant `c` s'il a une fiche : une coque (navire, engin) n'a pas de profil de personnage. */
-const aUneFiche = (c: Combatant | undefined): c is Combatant => !!c && !isVehicle(c) && !isEngin(c);
+/** Le combattant `c` s'il a une fiche : un engin de siège, sans Blessures, n'en a pas. */
+const aUneFiche = (c: Combatant | undefined): c is Combatant => !!c && !isEngin(c);
 
 /** L'en-tête de la fiche du combattant `c`, lu sur lui, sous le nom `nom`. */
 const enTeteDuCombattant = (c: Combatant, nom: PlayerText, cat: Catalogue): EnTeteDeFiche => ({
@@ -309,7 +317,17 @@ function conscienceDuPorteur(s: Jeu & Partial<CatalogueDeLaPartie>, c: Combatant
   return renvoyable('effectTableRows', c.conscience, refLabel('effectTableRows', { id: c.conscience }, undefined, cat), cat);
 }
 
-/** La fiche du porteur `id`, `null` sans porteur ou pour une coque (`ficheDuCombattant`). PUR. */
+/** Le nom du navire que tire `c` (`tireLaCoque`) : celui à l'attelage duquel il est en bataille, sinon, pour une bête du groupe,
+ *  le navire de campagne. TOS 24 l.9 */
+function navireTire(s: Jeu & Partial<CatalogueDeLaPartie>, c: Combatant): string | undefined {
+  const cat = catalogueDu(s);
+  if (!tireLaCoque(c, cat)) return undefined;
+  const coque = s.battle && shipOfCrew(s.battle.combatants, c.id);
+  if (coque) return estNavire(coque, cat) ? nomDe(coque) : undefined;
+  return s.vessel && possessionEnJeu(s, c.id) ? nomDuNavire(s.vessel, cat) : undefined;
+}
+
+/** La fiche du porteur `id`, `null` sans porteur ou pour un engin de siège (`ficheDuCombattant`). PUR. */
 export function ficheDuPorteur(s: Jeu & Partial<CatalogueDeLaPartie>, id: string): FicheDuPorteur | null {
   const c = porteurDeLaFiche(s, id);
   const cat = catalogueDu(s);
@@ -318,6 +336,7 @@ export function ficheDuPorteur(s: Jeu & Partial<CatalogueDeLaPartie>, id: string
   const gestes = gestesDeLaDestinee(s, id);
   const prediction = gestes ? destineeDe(c, cat) : c.destinee;
   const conscience = conscienceDuPorteur(s, c);
+  const tire = navireTire(s, c);
   const rangees = rangeesDeCaractere(s, c).map(({ etape, cible, libelle, avec }, i) => ({
     id: `${etape.id}/${i}`, etape: etape.label, avec, rangee: renvoyable(cible.category, cible.id, libelle, cat),
   }));
@@ -325,6 +344,7 @@ export function ficheDuPorteur(s: Jeu & Partial<CatalogueDeLaPartie>, id: string
   return {
     ...fiche,
     ...(conscience ? { conscience } : {}),
+    ...(tire === undefined ? {} : { tire }),
     ...(rangees.length || tirages.length ? { caractere: { rangees, tirages } } : {}),
     ...(prediction || gestes ? {
       destinee: {
@@ -338,7 +358,7 @@ export function ficheDuPorteur(s: Jeu & Partial<CatalogueDeLaPartie>, id: string
   };
 }
 
-/** L'en-tête de la fiche du porteur `id`, au domaine de `ficheDuPorteur` : `null` sans lui ou pour une coque. PUR. */
+/** L'en-tête de la fiche du porteur `id`, au domaine de `ficheDuPorteur` : `null` sans lui ou pour un engin de siège. PUR. */
 export function enTeteDuPorteur(s: Jeu & Partial<CatalogueDeLaPartie>, id: string): EnTeteDeFiche | null {
   const c = porteurDeLaFiche(s, id);
   return aUneFiche(c) ? enTeteDuCombattant(c, nomEnVue(s, id) ?? nomObserve(c), catalogueDu(s)) : null;
@@ -394,6 +414,16 @@ function psychologiesAcquises(c: Combatant, cat: Catalogue): PsychTrait[] {
   return effectivePsychTraits(c, cat).filter((p) => !dits.has(identiteDeCiblage(p.type, p.cible)));
 }
 
+/** Les pièces d'artillerie de la coque `c`, comptées ensemble quand elles se nomment et tirent pareil. EW 17 l.32 */
+function piecesDeLaCoque(c: Combatant, cat: Catalogue): NonNullable<FicheDuPorteur['pieces']> {
+  const pieces = new Map<string, NonNullable<FicheDuPorteur['pieces']>[number]>();
+  for (const { item, horsService = false } of c.postes ?? []) {
+    const libelle = itemLabel(item, cat), cle = `${horsService}/${libelle}`;
+    pieces.set(cle, { libelle, horsService, nombre: (pieces.get(cle)?.nombre ?? 0) + 1 });
+  }
+  return [...pieces.values()];
+}
+
 /** Les effets de `c` qui durent l'aventure, un par origine, par nom et par cible du jeton (un effet durable la dit dans son nom) ; `fois`, le nombre d'exemplaires du même effet. */
 function effetsDeLAventure(c: Combatant, cat: Catalogue): FicheDuPorteur['aventure'] {
   const parOrigine = new Map<string, FicheDuPorteur['aventure'][number]>();
@@ -412,7 +442,7 @@ function effetsDeLAventure(c: Combatant, cat: Catalogue): FicheDuPorteur['aventu
   return [...parOrigine.values()];
 }
 
-/** La fiche du combattant `c`, les individus que nomment ses Traits par `nom` ; `null` pour une coque (`aUneFiche`). PUR. */
+/** La fiche du combattant `c`, les individus que nomment ses Traits par `nom` ; `null` pour un engin de siège (`aUneFiche`). PUR. */
 export function ficheDuCombattant(c: Combatant, nom: NomDIndividu, cat: Catalogue = catalogueDuProcessus(), now = 0): FicheDuPorteur | null {
   if (!aUneFiche(c)) return null;
   const items = c.items ?? [];
@@ -449,7 +479,7 @@ export function ficheDuCombattant(c: Combatant, nom: NomDIndividu, cat: Catalogu
     }),
     aventure: effetsDeLAventure(c, cat),
     espece: espece ? renvoyable('especes', espece.id, espece.label, cat) : null,
-    jauges: jaugesTenues(c, cat).filter((j) => j.onlyGroups || c.jauges?.[j.id]).map((j) => {
+    jauges: jaugesTenues(c, cat).filter((j) => j.onlyGroups || isVehicle(c) || c.jauges?.[j.id]).map((j) => {
       const { score } = etatDeLaJauge(c.jauges, j);
       const palier = palierDeLaJauge(j, score);
       return { id: j.id, libelle: j.label, score, palier: palier?.label ?? null, effets: palier ? passifsDuPalier(palier, c.details?.age) : [] };
@@ -459,7 +489,7 @@ export function ficheDuCombattant(c: Combatant, nom: NomDIndividu, cat: Catalogu
     mouvement: effectiveMovement(c, cat),
     mouvementSansCharge: mouvementSansCharge(c, cat),
     chargeSurLeMouvement: chargeSurLeMouvement(c, cat),
-    caracteristiques: CHAR_KEYS.map((cle) => {
+    caracteristiques: CHAR_KEYS.filter((cle) => !isVehicle(c) || cle === CARACTERISTIQUE_D_OBJET).map((cle) => {
       return { cle, abrege: charAbr(cle, cat), libelle: CHAR_LABELS[cle], valeur: effectiveChar(c, cle, cat), initiale: caracInitiale(c, cle, cat), augmentations: c.charAdvances?.[cle] ?? 0,
         // Les Traits et les Talents acquis sont déjà dans l'initiale (`caracDeProfil`).
         modificateurs: charModLines(c, cle, cat).filter((l) => l.ref?.category !== 'traits' && !(l.ref?.category === 'talents' && c.talents.some((x) => x.talentId === l.ref?.id))).map((l) => ({ libelle: l.label, valeur: l.value })) };
@@ -469,6 +499,7 @@ export function ficheDuCombattant(c: Combatant, nom: NomDIndividu, cat: Catalogu
       qualites: qualitesDeLaFiche(c, w, cat),
       icone: iconeDeLObjet(w, cat),
     })),
+    ...(isVehicle(c) ? { pieces: piecesDeLaCoque(c, cat) } : {}),
     armure: LOCALISATIONS_DE_COUP.flatMap((l) => {
       const pa = effectiveArmourAt(c, l, cat);
       return pa > 0 ? [{ localisation: { id: l, nom: locationLabel(l, c.bodyShape) }, pa }] : [];

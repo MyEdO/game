@@ -58,7 +58,7 @@ export function touchActors(state: Jeu, qui?: readonly string[]): PatchDeFlux {
   const reserves = qui ? state.compagnies.filter((c) => c.reserve.some((m) => qui.includes(m.heros.id))) : state.compagnies;
   const horsDuGroupe = [...reserves.flatMap((c) => c.reserve.map((m) => m.heros.id)), ...state.detenus.flatMap((d) => (!qui || qui.includes(d.heros.id) ? [d.heros.id] : []))];
   if (state.battle) return { ...ecrireActeur(state, horsDuGroupe, (h) => h), ...betes };
-  return { ...ecrireActeur(state, horsDuGroupe, (h) => h), ...(state.serieSubie ? { serieSubie: { ...state.serieSubie } } : {}), ...(state.sequence && fichesDeLaCourse(state).length ? { sequence: { ...state.sequence } } : {}), ...(state.pnjsHeberges.length ? { pnjsHeberges: state.pnjsHeberges.map((h) => ({ ...h })) } : {}), ...betes };
+  return { ...ecrireActeur(state, horsDuGroupe, (h) => h), ...(state.serieSubie ? { serieSubie: { ...state.serieSubie } } : {}), ...(state.sequence && fichesDeLaCourse(state).length ? { sequence: { ...state.sequence } } : {}), ...(state.travelPlan?.attelage ? { travelPlan: { ...state.travelPlan } } : {}), ...(state.pnjsHeberges.length ? { pnjsHeberges: state.pnjsHeberges.map((h) => ({ ...h })) } : {}), ...betes };
 }
 
 /**

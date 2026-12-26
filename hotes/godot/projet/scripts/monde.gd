@@ -39,6 +39,7 @@ const AU_DESSUS_DU_LIEU_M := 1.0
 const ITEM_ATTEIGNABLE := 0
 const ITEM_CIBLE := 1
 const ITEM_SURVOL := 2
+const ITEM_TRAJET := 3
 ## Les actions du clavier qui mènent la caméra et l'œil, dans l'ordre des forces (`forces_du_clavier`).
 const ACTIONS_DE_MARCHE: Array[StringName] = [&"gauche", &"droite", &"avant", &"arriere"]
 

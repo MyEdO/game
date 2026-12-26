@@ -9,6 +9,8 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { regleActive, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { sizeGap, type SizeCategory } from './size';
 import { actorStatus } from './social';
+import { etatDeLaJauge, jaugesTenues, sureteDe } from './jauges';
+import { garanti } from '../lib/garanti';
 import { niveauDuTalent } from './talentsPossedes';
 import { formatDice, type DiceSpec } from './dice';
 import type { CharKey, Combatant } from './types';
@@ -29,14 +31,14 @@ export type LectureDeCarac = (k: CharKey) => number;
 /** Le RÉFÉRENT d'une formule : ses Caractéristiques (`charOf`), leurs Bonus (`bonusOf`) et, pour un combattant,
  *  ses Blessures maximales (`blessuresMax`), ceux qu'il a mis hors de combat (`misHorsDeCombat`), son barème de
  *  récompense (`bareme`), sa Corruption (`corruption`), ses mutations (`mutations`), ses doses du jour (`dosesDuJour`), ses PA portés (`paPortes`) et ceux de son bouclier (`paDuBouclier`), son Mouvement (`mouvement`),
- *  ses crans de Taille sous une autre (`cransSousLaTaille`), le niveau de ses Talents (`niveauDuTalent`), son Standing (`standing`) ; pour le navire de campagne, sa Taille (`tailleDuNavire`) et
+ *  ses crans de Taille sous une autre (`cransSousLaTaille`), le niveau de ses Talents (`niveauDuTalent`), son Standing (`standing`), pour un véhicule sa réserve (`reserve`) ; pour le navire de campagne, sa Taille (`tailleDuNavire`) et
  *  la valeur de sa cargaison (`valeurCargaison`), ou, au groupe aussi, celle de ses seuls lots illicites ; pour une op, les Dégâts du coup
  *  qui la cause (`degatsDuCoup`). `cible` est le référent de la cible de l'op (`surLaCible`). */
 export interface Referent {
   carac: LectureDeCarac; bonusDe: LectureDeCarac; blessuresMax?: () => number; misHorsDeCombat?: (victime: string | undefined) => number;
   bareme?: (t: TermeDeBareme) => number; tailleDuNavire?: () => number; valeurCargaison?: (lots: true | 'illicite') => number; corruption?: () => number; mutations?: () => number; dosesDuJour?: (objet: string) => number; paPortes?: () => number; paDuBouclier?: () => number; mouvement?: () => number;
   cransSousLaTaille?: (taille: SizeCategory) => number; niveauDuTalent?: (id: string) => number; standing?: () => number;
-  degatsDuCoup?: () => number;
+  degatsDuCoup?: () => number; reserve?: (quoi: 'score' | 'marge') => number;
   cible?: Referent;
 }
 
@@ -62,6 +64,12 @@ export const caracDuCombattant = (ref: Combatant, cat: Catalogue = catalogueDuPr
   cransSousLaTaille: (taille) => Math.max(0, sizeGap(taille, ref.size, cat)),
   niveauDuTalent: (id) => niveauDuTalent(ref, id, cat),
   standing: () => actorStatus(ref, cat).standing,
+  reserve: (quoi) => {
+    const jauge = jaugesTenues(ref, cat).find((j) => j.porteur === 'vehicule');
+    if (!jauge) return 0;
+    const { score } = etatDeLaJauge(ref.jauges, jauge);
+    return quoi === 'score' ? score : garanti(sureteDe(ref, jauge, cat), jauge.id, 'plage sûre d’une réserve').max - score;
+  },
 });
 
 /** Le référent du lanceur `ref`, la cible de l'op `cible` lisible par `surLaCible`. #6215 */
@@ -108,6 +116,7 @@ export function evaluer<J>(
   if ('cransSousLaTaille' in f) return ref.cransSousLaTaille?.(f.cransSousLaTaille) ?? 0;
   if ('niveauDuTalent' in f) return ref.niveauDuTalent?.(f.niveauDuTalent.id) ?? 0;
   if ('tailleDuLieu' in f || 'mise' in f) return 0;
+  if ('reserve' in f) return ref.reserve?.(f.reserve) ?? 0;
   if ('standing' in f) return ref.standing?.() ?? 0;
   if ('surLaCible' in f) return evaluer((f as { surLaCible: FormuleDe<J> }).surLaCible, ref.cible ?? cibleNonLiee(), jet, indice, stacks, gap, woundsDealt, cat);
   if ('rule' in f) { const v = regleActive(f.rule, cat); return typeof v === 'number' && Number.isFinite(v) ? v : 0; }

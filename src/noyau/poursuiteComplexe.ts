@@ -20,8 +20,6 @@ import {
 } from '../engine/courseComplexe';
 import { itemLabel, retirerLesUnites } from '../engine/items';
 import { entreeDeCompte, entreeDeGeste, entreeDeJalon, type EntreeDuJournal } from '../engine/journal';
-import { resolveDraggedByStirrup, STIRRUP_FREE_DR } from '../engine/mountedManeuvers';
-import { mountProfileById } from '../engine/mountTravel';
 import { nomDe } from '../engine/nom';
 import { maxBy } from '../engine/pick';
 import type { PursuitPolicy, RuptureDeCombat } from '../engine/pursuit';
@@ -30,13 +28,14 @@ import { peutTenter, testValue, type TestDesigne } from '../engine/skills';
 import { reprendreSonSouffle, suffocationTick } from '../engine/suffocation';
 import { getTestPolicy } from '../engine/testPolicy';
 import { estJete, type JetPose } from '../engine/tests';
-import { vehicleTravel } from '../engine/travel';
 import type { Combatant, Difficulty, EffectSource, ItemInstance, LigneDeDR, ModLine } from '../engine/types';
 import { t } from '../i18n';
 import type { PlayerText } from '../i18n/playerText';
 import { garanti } from '../lib/garanti';
 import { tableTotale } from '../lib/tableTotale';
+import { attelageDuTrajet } from './attelage';
 import type { CascadeApplier } from './cascade';
+import { risquerLEtrier } from './combat/etrier';
 import { etapeDeRecuperation, issueDeLaRecuperation } from './combat/recover';
 import { applyLeafOps, MAIN_RENDUE } from './combatEffects';
 import { touchActors } from './combatOrParty';
@@ -48,7 +47,6 @@ import type { Get, Set } from './flowTypes';
 import { ecrireActeur, porteurParId } from './monde/combatants';
 import { spawnEnemy } from './monde/spawn';
 import type { CascadeStep, Cloture, Suite } from './pendings';
-import { progresDeLEtape } from './progresEtendu';
 import {
   CONDUITE_D_ATTELAGE,
   DIFFICULTE_DE_REPRISE,
@@ -99,13 +97,11 @@ export interface CourseEnPoints extends CampsDePoursuite, PositionsDeCourse {
   aPied: string[];
   /** Les enlisés, sur quelle rangée d'Obstacle et depuis combien de Rounds. AA 10 l.398 */
   enlises: Record<string, { rangee: string; rounds: number }>;
-  /** Le pied pris dans l'étrier, et le DR cumulé pour l'en tirer. EDOC 07 l.180 */
-  etrier: Record<string, number>;
   /** Les poursuivis que chaque poursuivant a dépassés. AA 10 l.346 */
   depasses: Record<string, string[]>;
-  /** Le coureur qui mène le véhicule du trajet, la fiche de ses bêtes, et ceux qu'il transporte. AA 10 l.328 */
-  attelage?: { cocher: string; betes: string; passagers: string[] };
-  /** Les fiches hébergées qui ne courent pas : bêtes de trait et passants. */
+  /** Le coureur qui mène le véhicule du trajet, les bêtes qui le tirent (`attelageDuTrajet`), et ceux qu'il transporte. AA 10 l.328 */
+  attelage?: { cocher: string; betes: string[]; passagers: string[] };
+  /** Les fiches hébergées qui ne courent pas : les passants. */
   figurants: string[];
   /** Le prochain numéro d'Obstacle. */
   prochain: number;
@@ -126,7 +122,7 @@ declare module './sequenceContract' {
 
 /** Les genres d'étape que ce module déclare (table `appliers`). */
 export const GENRES_D_ETAPE = [
-  'courseRupture', 'courseRound', 'courseRelevement', 'courseLiberation', 'courseEtreinte', 'courseCalme', 'courseNoyade', 'courseEtrier', 'courseEtrierDegagement', 'courseVehicule', 'courseControle',
+  'courseRupture', 'courseRound', 'courseRelevement', 'courseLiberation', 'courseEtreinte', 'courseCalme', 'courseNoyade', 'courseVehicule', 'courseControle',
   'coursePerception', 'courseDevantLObstacle', 'courseFranchir', 'courseEpreuve', 'courseCasse', 'courseRattrapage', 'courseCreer', 'courseChercher', 'coursePoser', 'courseEpuisement',
   'courseRelancer', 'courseObstacle', 'courseDistance', 'courseTrouver',
 ] as const;
@@ -157,18 +153,21 @@ const sans = <T>(r: Readonly<Record<string, T>>, id: string): Record<string, T> 
 
 // ── LES COUREURS ─────────────────────────────────────────────────────────────────────────────────
 
-/** Un coureur de la course : son rôle, sa Compétence de Mouvement, et le corps qui porte la course : sa monture, les bêtes
- *  de son attelage, sinon lui. AA 10 l.328, l.408-421 */
-interface Coureur { h: Combatant; role: RoleDansLaPoursuite; allure: 'aPied' | 'enSelle' | 'attele'; skill: string; corps: Combatant; teste?: TestDesigne }
+/** Un coureur de la course : son rôle, sa Compétence de Mouvement, ses `betes`, sa monture ou son attelage, et le corps
+ *  qui porte la course : la plus mal en point d'entre elles, sinon lui. AA 10 l.328, l.408-421 */
+interface Coureur { h: Combatant; role: RoleDansLaPoursuite; allure: 'aPied' | 'enSelle' | 'attele'; skill: string; betes: Combatant[]; corps: Combatant; teste?: TestDesigne }
 
 function coureurDe(s: JeuLu, p: CourseEnPoints, h: Combatant): Coureur {
   const base = p.aPied.includes(h.id) ? competenceDe(s, 'a-pied') : p.skill;
   const skill = mouvementPar(s, h, base);
   const allure = skill === competenceDe(s, 'en-selle') ? 'enSelle' : skill === competenceDe(s, 'a-l-attelage') ? 'attele' : 'aPied';
-  const betes = p.attelage?.cocher === h.id ? p.fiches?.find((f) => f.id === p.attelage!.betes) : undefined;
+  const cat = catalogueDu(s);
+  const montee = monture(s, h, base);
+  const betes = montee ? [montee] : p.attelage?.cocher === h.id ? p.attelage.betes.flatMap((id) => porteurParId(s, id) ?? []) : [];
   const coureur = [...p.fuyards, ...p.poursuivants].find((c) => c.id === h.id);
   return {
-    h, skill, allure, role: p.fuyards.some((c) => c.id === h.id) ? 'fleeing' : 'pursuing', corps: monture(s, h, base) ?? betes ?? h,
+    h, skill, allure, role: p.fuyards.some((c) => c.id === h.id) ? 'fleeing' : 'pursuing', betes,
+    corps: betes.find((b) => estTerrasse(b, cat)) ?? betes.find((b) => entraves(b, cat).length) ?? betes[0] ?? h,
     ...(coureur?.teste ? { teste: coureur.teste } : {}),
   };
 }
@@ -181,25 +180,25 @@ const tous = (s: JeuLu, p: CourseEnPoints): Coureur[] => [...camp(s, p, 'fleeing
 const coureur = (get: Get, id: string | undefined): Coureur => coureurDe(get(), laCourse(get), garanti(porteurParId(get(), id ?? ''), id ?? '', 'coureur'));
 
 /** Les États de `c` qui l'empêchent de se déplacer librement : au sol, sur place, ou sans Action. AA 10 l.351-353 ;
- *  LDB 16 l.35, l.66, l.125, l.135 */
+ *  LDB 16 l.35, l.66, l.125, l.135 ; EDOC 07 l.180 */
 const entraves = (c: Combatant, cat: Catalogue): Combatant['conditions'][number][] =>
   c.conditions.filter((e) => { const g = entreeDe('etats', e.id, cat)?.gating; return g?.action === 'none' || g?.movement === 'crawl' || g?.movement === 'none'; });
 
 /** L'État qui tient `c` en place et dont il se libère par un Test (`recover`). AA 10 l.351-353 ; LDB 16 l.66 */
 const prise = (c: Combatant, cat: Catalogue): Combatant['conditions'][number] | undefined => entraves(c, cat).find((e) => entreeDe('etats', e.id, cat)?.recover);
 
-/** `c` ne se déplace plus librement : un État l'entrave, chez lui ou sous lui, ou son pied reste pris. AA 10 l.351-353 */
-const gene = (p: CourseEnPoints, { h, corps }: Coureur, cat: Catalogue): boolean =>
-  p.etrier[h.id] !== undefined || [h, corps].some((c) => entraves(c, cat).length > 0);
+/** `c` ne se déplace plus librement : un État l'entrave, chez lui ou sous lui. AA 10 l.351-353 */
+const gene = ({ h, corps }: Coureur, cat: Catalogue): boolean =>
+  [h, corps].some((c) => entraves(c, cat).length > 0);
 
 /** `c` ne peut plus reprendre la course : terrassé, ou entravé par un État qu'aucun geste ne lève. LDB 18 l.15 */
 const horsDeCourse = ({ h, corps }: Coureur, cat: Catalogue): boolean =>
   [h, corps].some((c) => estTerrasse(c, cat) || entraves(c, cat).some((e) => isConditionLocked(e, c, cat)));
 
-const libre = (p: CourseEnPoints, c: Coureur, cat: Catalogue): boolean => !horsDeCourse(c, cat) && !gene(p, c, cat);
+const libre = (c: Coureur, cat: Catalogue): boolean => !horsDeCourse(c, cat) && !gene(c, cat);
 
 /** Les coureurs libres de leur Mouvement. */
-const libres = (s: JeuLu, p: CourseEnPoints, role?: RoleDansLaPoursuite): Coureur[] => (role ? camp(s, p, role) : tous(s, p)).filter((c) => libre(p, c, catalogueDu(s)));
+const libres = (s: JeuLu, p: CourseEnPoints, role?: RoleDansLaPoursuite): Coureur[] => (role ? camp(s, p, role) : tous(s, p)).filter((c) => libre(c, catalogueDu(s)));
 
 /** L'écart d'un poursuivi au plus proche des poursuivants qui ne l'ont pas dépassé, `Infinity` quand ils l'ont tous fait.
  *  AA 10 l.310, l.346 */
@@ -254,18 +253,15 @@ const impressionnant = (r: JetPose, cat: Catalogue): boolean => !r.success && r.
 
 /** Le véhicule que mène le groupe en route : ses bêtes entrent dans la course, le meilleur cocher y court pour tous.
  *  AA 10 l.328, l.418 */
-function atteler(s: JeuLu, camps: CampsDePoursuite): Pick<CourseEnPoints, 'fuyards' | 'poursuivants' | 'fiches' | 'attelage' | 'figurants'> {
+function atteler(s: JeuLu, camps: CampsDePoursuite): Pick<CourseEnPoints, 'fuyards' | 'poursuivants' | 'attelage'> {
   const cat = catalogueDu(s);
   const role = roleDansLaPoursuite(s, camps) === 'fleeing' ? 'fuyards' : 'poursuivants';
-  const trait = s.travelPlan && camps.skill === competenceDe(s, 'a-l-attelage') ? vehicleTravel(s.travelPlan.mode, cat)?.draft : undefined;
-  const bord = trait ? porteurs(s, camps, camps[role]) : [];
+  const bord = s.travelPlan?.vehicle && camps.skill === competenceDe(s, 'a-l-attelage') ? porteurs(s, camps, camps[role]) : [];
   const cocher = maxBy(bord.filter((h) => peutTenter(h, CONDUITE_D_ATTELAGE, cat)), (h) => testValue(h, CONDUITE_D_ATTELAGE, undefined, cat))?.item;
-  const bete = trait && garanti(mountProfileById(trait.montureId, cat)?.creatureIds[0], trait.montureId, 'bête de trait');
-  if (!cocher || !bete) return { fuyards: camps.fuyards, poursuivants: camps.poursuivants, ...(camps.fiches ? { fiches: camps.fiches } : {}), figurants: [] };
-  const betes = spawnEnemy({ ref: bete }, 'attelage', undefined, sourceSansDe, undefined, cat);
+  if (!cocher) return { fuyards: camps.fuyards, poursuivants: camps.poursuivants };
   return {
-    fuyards: camps.fuyards, poursuivants: camps.poursuivants, [role]: camps[role].filter((c) => c.id === cocher.id), fiches: [...(camps.fiches ?? []), betes], figurants: [betes.id],
-    attelage: { cocher: cocher.id, betes: betes.id, passagers: bord.filter((h) => h !== cocher).map((h) => h.id) },
+    fuyards: camps.fuyards, poursuivants: camps.poursuivants, [role]: camps[role].filter((c) => c.id === cocher.id),
+    attelage: { cocher: cocher.id, betes: attelageDuTrajet(s, cat).flatMap(({ bete }) => (bete.dead ? [] : [bete.id])), passagers: bord.filter((h) => h !== cocher).map((h) => h.id) },
   };
 }
 
@@ -316,8 +312,8 @@ export function ouvrirLaPoursuiteComplexe(get: Get, set: Set, camps: CampsDePour
   if (rompu && parRupture !== undefined) positions[rompu.id] = avance(parRupture);
   const p: CourseEnPoints = {
     ...camps, ...attelage, phase: 'course', round: 1, evasion, policy, positions, reste: {}, obstacles: [], arretes: [], foulees: {},
-    auPas: attelage.attelage && s.travelPlan && vehiculeAuPas(s.travelPlan, catalogueDu(s)) ? [attelage.attelage.cocher] : [], aPied: [], enlises: {}, etrier: {}, depasses: {},
-    prochain: 1,
+    auPas: attelage.attelage && s.travelPlan && vehiculeAuPas(s.travelPlan, catalogueDu(s)) ? [attelage.attelage.cocher] : [], aPied: [], enlises: {}, depasses: {},
+    figurants: [], prochain: 1,
   };
   const enRoute: CourseEnPoints = rompu?.rupture.voie === 'fuite' ? { ...p, phase: 'rupture', round: 0, rompu: { id: rompu.id, coup: !rompu.rupture.sansCoup } } : ouvrirLeRound(s, p, 1);
   s.ecrireAuJournal(entreeDeJalon({ flux: 'poursuite', moment: 'ouverture', role: roleDansLaPoursuite(s, p), distance: distanceDeLaCourse(p), evasion }));
@@ -342,14 +338,10 @@ function difficulteDeCourse(s: JeuLu, c: Coureur, mouvement: number): Difficulty
 
 const mouvementDe = (s: JeuLu, c: Coureur): number => mouvementDeCourse(s, c.h, c.role, c.skill);
 
-/** Ce que fait de son Round un coureur entravé : tirer son pied de l'étrier, se libérer, ou se relever. AA 10 l.351-353 ;
- *  EDOC 07 l.180 */
-function etapeDeLEntrave(get: Get, p: CourseEnPoints, c: Coureur): BuiltCascadeStep | undefined {
+/** Ce que fait de son Round un coureur entravé : se libérer, ou se relever. AA 10 l.351-353 ; EDOC 07 l.180 */
+function etapeDeLEntrave(get: Get, c: Coureur): BuiltCascadeStep | undefined {
   const cat = catalogueDu(get());
   const nom = nomDe(c.h);
-  if (p.etrier[c.h.id] !== undefined) {
-    return monoStep({ ...carte(get, 'courseEtrierDegagement', c.h.id), label: t('step.course.etrierDegage', { nom }), ...testDe(get, c.h), test: { skill: { id: 'athletisme' } }, difficulty: 'intermediaire', stake: enjeu(cat) }, cat);
-  }
   const pris = [c.h, c.corps].find((x) => prise(x, cat));
   const etat = pris && prise(pris, cat);
   return etat ? etapeDeRecuperation(get, pris, etat.id, { ...carte(get, 'courseLiberation', c.h.id), label: t('step.course.libere', { nom: nomDe(pris) }) })
@@ -361,9 +353,9 @@ function etapesDeLaCourse(get: Get, p: CourseEnPoints): (BuiltCascadeStep | unde
   const s = get();
   const cat = catalogueDu(s);
   const ordre = tous(s, p).filter((c) => !horsDeCourse(c, cat)).sort((a, b) => comparerEn4e(a.h, b.h, cat));
-  const rangees = ordre.filter((c) => libre(p, c, cat)).map((c) => rangeeDeCourse(s, c.h, c.role, c.skill, { propre: c.teste, difficulty: difficulteDeCourse(s, c, mouvementDe(s, c)) }));
+  const rangees = ordre.filter((c) => libre(c, cat)).map((c) => rangeeDeCourse(s, c.h, c.role, c.skill, { propre: c.teste, difficulty: difficulteDeCourse(s, c, mouvementDe(s, c)) }));
   return [
-    ...ordre.filter((c) => gene(p, c, cat)).map((c) => etapeDeLEntrave(get, p, c)),
+    ...ordre.filter((c) => gene(c, cat)).map((c) => etapeDeLEntrave(get, c)),
     bandStep({
       ...carte(get, 'courseRound', String(p.round)), label: t('step.course.manche'),
       stake: combatStakeRef('poursuite-course', { values: { distance: distanceDeLaCourse(p), evasion: p.evasion } }, cat),
@@ -488,19 +480,20 @@ function etapesDeCreation(get: Get, p: CourseEnPoints): (BuiltCascadeStep | unde
   return [...parSiege.values()].map((siens) => etapeQuiCree(get, p, siens, []));
 }
 
-/** Les coureurs dont ce Round de course exige un Test de Résistance. AA 10 l.390-421 */
+/** Les coureurs dont ce Round de course exige un Test de Résistance, de chaque bête qu'ils mènent ou d'eux-mêmes à pied. AA 10 l.381-421 */
 const essouffles = (s: JeuLu, p: CourseEnPoints) => libres(s, p).flatMap((c) => {
   const epreuve = epreuveDEpuisement(regleLue(s).epuisement[c.allure], p.foulees[c.h.id] ?? 0);
-  return epreuve ? [{ c, epreuve }] : [];
+  return epreuve ? (c.allure === 'aPied' ? [c.h] : c.betes).map((corps) => ({ c, corps, epreuve })) : [];
 });
 
 function etapesDEpuisement(get: Get, p: CourseEnPoints): (BuiltCascadeStep | undefined)[] {
   const s = get();
   const cat = catalogueDu(s);
-  return essouffles(s, p).map(({ c, epreuve }) => {
+  return essouffles(s, p).map(({ c, corps, epreuve }) => {
     const pire: ModLine[] = epreuve.mod ? [{ label: t('ecran.jet.longueCourse'), value: epreuve.mod, famille: 'circonstance', ref: { category: 'regles', id: 'poursuite' } }] : [];
     return monoStep({
-      ...carte(get, 'courseEpuisement', c.h.id), label: t('step.course.epuisement', { nom: nomDe(c.corps) }), ...testDe(get, c.corps, { surLaCible: pire }),
+      ...carte(get, 'courseEpuisement', c.h.id, corps === c.h ? {} : { beteLiee: corps.id }), ...(c.betes.length > 1 ? { id: idDansLaSequence(get, `courseEpuisement-${corps.id}`) } : {}),
+      label: t('step.course.epuisement', { nom: nomDe(corps) }), ...testDe(get, corps, { surLaCible: pire }),
       test: { skill: { id: 'resistance' } }, difficulty: epreuve.difficulty, stake: enjeu(cat),
     }, cat);
   });
@@ -601,8 +594,7 @@ function sortirDeLaCourse(get: Get, set: Set, p: CourseEnPoints): void {
   const duGroupe = new Set(s.party.map((h) => h.id));
   const applique: EntreeDuJournal[] = [];
   for (const h of porteurs(s, p, [...p.fuyards, ...p.poursuivants, ...p.abandonnes].filter((c) => duGroupe.has(c.id)))) {
-    const { corps } = coureurDe(s, p, h);
-    if (corps !== h && !p.figurants.includes(corps.id)) Object.assign(corps, carryOverState(corps, applique, cat));
+    for (const bete of coureurDe(s, p, h).betes) Object.assign(bete, carryOverState(bete, applique, cat));
   }
   set(touchActors(get()));
   const sorties = new Map(get().party.map((h) => [h.id, sortieDeRencontre(h, h, applique, cat)]));
@@ -624,7 +616,7 @@ function rendre(p: CourseEnPoints): CourseEnPoints {
 const denouer: NonNullable<SequenceDef<CourseEnPoints>['denouer']> = (get, set, seq, issue) => {
   const p = seq.chargeUtile;
   for (const h of porteurs(get(), p, Object.keys(p.enlises).map((id) => ({ id })))) {
-    for (const c of [h, coureurDe(get(), p, h).corps]) reprendreSonSouffle(c, REGLE);
+    for (const c of [h, ...coureurDe(get(), p, h).betes]) reprendreSonSouffle(c, REGLE);
   }
   set(touchActors(get()));
   if (!get().battle) sortirDeLaCourse(get, set, p);
@@ -662,7 +654,7 @@ const inserer = (...etapes: (BuiltCascadeStep | undefined)[]): BuiltCascadeStep[
  *  (`suivreLAttelage`), puis `suite`. EDOC 07 l.266-286 */
 function briserLeVehicule(get: Get, set: Set, id: string, rangee: string, avant: readonly EntreeDuJournal[], suite: Suite) {
   const bord = [id, ...(laCourse(get).attelage?.passagers ?? [])];
-  const applique = infligerLeProbleme(get, set, rangee, porteurs(get(), laCourse(get), bord.map((x) => ({ id: x }))), avant);
+  const applique = infligerLeProbleme(get, set, garanti(get().travelPlan?.vehicle, id, 'véhicule du trajet'), porteurs(get(), laCourse(get), bord.map((x) => ({ id: x }))), rangee, avant, coureur(get, id).h);
   return { applique, suite: [{ verbe: 'suivreLAttelage', cocher: id }, ...suite] satisfies Suite };
 }
 
@@ -672,7 +664,7 @@ function suivreLAttelage(get: Get, set: Set, { cocher: id }: Extract<Cloture, { 
   const plan = garanti(get().travelPlan, id, 'trajet du véhicule');
   const cat = catalogueDu(get());
   finirAPied(get, set);
-  if (vehiculeHorsDUsage(plan, cat)) {
+  if (vehiculeHorsDUsage(plan.vehicle, cat)) {
     changer(get, set, (p) => {
       const cle = p.fuyards.some((c) => c.id === id) ? 'fuyards' : 'poursuivants';
       return {
@@ -694,11 +686,8 @@ function tomber(get: Get, set: Set, step: CascadeStep, id: string, r: JetPose): 
   if (c.allure === 'attele' && laCourse(get).attelage?.cocher === id && s.travelPlan?.vehicle && stupefiant(r, cat)) {
     return { lignes, suite: tableStep({ ...carte(get, 'courseVehicule', id), id: `${step.id}-probleme-${id}`, label: t('step.problemeDeVehicule'), actorId: id, table: { tableId: PROBLEMES_DE_VEHICULE }, stake: stakeRef('voyage', 'route-probleme-vehicule', undefined, cat) }) };
   }
-  return {
-    lignes, ...(c.allure === 'enSelle' && stupefiant(r, cat) ? {
-      suite: monoStep({ ...carte(get, 'courseEtrier', id), id: `${step.id}-etrier-${id}`, label: t('step.course.etrier', { nom: nomDe(c.h) }), ...testDe(get, c.h), test: { skill: { id: 'esquive' } }, difficulty: 'intermediaire', stake: enjeu(cat) }, cat),
-    } : {}),
-  };
+  if (c.allure === 'enSelle') risquerLEtrier(get, set, c.h, c.corps, { reussi: r.success, sl: r.sl }, laCourse(get).auPas.includes(id));
+  return { lignes };
 }
 
 /** Le Test, celui du coureur ou d'un passant, qu'un Obstacle raté impose encore. AA 10 l.403-404 */
@@ -839,22 +828,6 @@ export const TABLES = {
       const o = obstacleDe(get(), String(step.meta?.rangee));
       return { applique: infliger(get, set, prisDe(get, step), garanti(o.enlisement, o.id, 'enlisement').noyade.echec, dataLabel(o.label)) };
     }),
-    /** Le pied pris, la monture lancée traîne son cavalier jusqu'au bout de son élan, puis s'arrête (valeur maison, #451).
-     *  EDOC 07 l.180-182 */
-    courseEtrier: auTest((get, set, _step, r, id) => {
-      const { h, corps } = coureur(get, id);
-      const { piedPris, degatsParRound } = resolveDraggedByStirrup({ esquive: r, allure: laCourse(get).auPas.includes(id) ? 'pas' : 'galop', mouvementMonture: corps.movement });
-      if (!piedPris) return {};
-      changer(get, set, (p) => ({ etrier: { ...p.etrier, [id]: 0 } }));
-      return { applique: infliger(get, set, h, [{ op: 'wounds', amount: degatsParRound, ignoreTB: false, ignoreAP: false }]) };
-    }),
-    /** EDOC 07 l.180 */
-    courseEtrierDegagement: auTest((get, set, _step, r, id) => {
-      souffler(get, set, id);
-      const { total, done } = progresDeLEtape(r, laCourse(get).etrier[id] ?? 0, STIRRUP_FREE_DR, catalogueDu(get()));
-      changer(get, set, (p) => ({ etrier: done ? sans(p.etrier, id) : { ...p.etrier, [id]: total } }));
-      return {};
-    }),
     /** EDOC 07 l.253-286 */
     courseVehicule: (get, set, step) => {
       const tiree = step.table?.result;
@@ -862,7 +835,7 @@ export const TABLES = {
       const cat = catalogueDu(get());
       const id = idDuCoureur(step);
       const { h } = coureur(get, id);
-      const { subie, aMaitriser, dites } = suiteDuProbleme(get, tiree.id, laCourse(get).auPas.includes(id));
+      const { subie, aMaitriser, dites } = suiteDuProbleme(get, garanti(get().travelPlan?.vehicle, step.id, 'véhicule du trajet'), tiree.id, laCourse(get).auPas.includes(id));
       const reprise = aMaitriser ? monoStep({
         ...carte(get, 'courseControle', id, { subie }), id: `${step.id}-reprise`, label: t('step.reprendreControle'), ...testDe(get, h), test: CONDUITE_D_ATTELAGE, difficulty: DIFFICULTE_DE_REPRISE, stake: enjeu(cat),
       }, cat) : undefined;
@@ -991,8 +964,9 @@ export const TABLES = {
       const s = get();
       const cat = catalogueDu(s);
       const { relancer, epuisement: { betes } } = regleLue(s);
-      const { h, corps, skill, allure } = coureur(get, id);
-      const bete = corps !== h;
+      const { h, skill, allure } = coureur(get, id);
+      const bete = step.meta?.beteLiee !== undefined;
+      const corps = garanti(porteurParId(s, String(step.meta?.beteLiee ?? h.id)), step.id, 'coureur éprouvé');
       const applique = infliger(get, set, corps, [
         { op: 'condition', id: { id: COND.extenue }, value: 1 }, ...(bete && impressionnant(r, cat) ? betes.pireEchec : []), ...(bete && stupefiant(r, cat) ? betes.stupefiant : []),
       ]);

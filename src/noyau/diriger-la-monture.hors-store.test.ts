@@ -15,7 +15,7 @@ import { advanceTurn, runEnemyAI } from './combatFlow';
 import { deDeCombat, ouvrirLeTourSuivant } from './ouvertureDuTour.testkit';
 import { offresDeLActif } from './actionRegistry';
 import { refusDeCourse } from './refusDuTour';
-import { actionDeLaMonturePrise, ciblesDeLaMonture, isControlledMount, mountUp } from './mount';
+import { actionDeLaMonturePrise, ciblesDeLaMonture, mountUp, sansTourPropre } from './mount';
 import { seedBattleRng } from './battleRng';
 import { sourceDeLaGraine } from './rollSeam';
 
@@ -83,7 +83,7 @@ describe('la monture dirigée au cœur 4e', () => {
   it('seule la monture dressée pour la guerre et sans Nerveux joue son propre tour. AA 09 l.44-46', () => {
     for (const [traits, sansTour] of [[[], true], [[NERVEUX], true], [[GUERRE, NERVEUX], true], [[GUERRE], false]] as const) {
       selle({ traits: [...traits] });
-      expect(isControlledMount(monture, cat), traits.join()).toBe(sansTour);
+      expect(sansTourPropre(banc.getState().battle!.combatants, monture, cat), traits.join()).toBe(sansTour);
       expect(offres().some((o) => o.gate.ok), traits.join()).toBe(sansTour && !(traits.length === 1));
     }
   });
@@ -222,7 +222,7 @@ describe('la monture dirigée au cœur 5e', () => {
 
   it('garde son propre tour, et n’attend pas l’ordre d’attaquer. CRB 115 l.274', () => {
     selle({ traits: [NERVEUX] });
-    expect(isControlledMount(monture, cat)).toBe(false);
+    expect(sansTourPropre(banc.getState().battle!.combatants, monture, cat)).toBe(false);
     expect(offres()).toEqual([]);
   });
 

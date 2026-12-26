@@ -13,12 +13,13 @@ import type { Possession, PossessionLocation, PossessionInput } from '../engine/
 import { findTraitById } from '../data';
 import type { CauseDuDeces, Combatant } from '../engine/types';
 import { estLieeAuMaitre, estVivante, idDuCatalogue, refusDEmbarquer, possessionLabel, possessionRideable, profilDeLaBete } from '../engine/possession';
-import { betesQuiPeuventLePorter, heroCombatMount } from '../engine/mountTravel';
+import { betesQuiPeuventLePorter, heroCombatMount, tropPetitePourTirer } from '../engine/mountTravel';
 import { sequellesDeLaBete } from '../engine/travelTables';
 import { accepteUnCavalier } from '../engine/traits/dispatch';
 import { possessionGrantsFromRefs } from '../engine/possessionGrants';
 import { dotationsDeLaClasse, resolveTrappingChoices } from '../engine/trappingChoices';
 import type { Get, Set } from './flowTypes';
+import { betesAttelees, betesDemandees, vehiculesDeRoute } from './attelage';
 import { coquesAQuai, faitsDeCargaison, nomDuNavire } from './carriers';
 import { catalogueDu } from '../engine/catalogueDu';
 import { cleDeDe, type DemandeDe } from '../engine/ops';
@@ -26,7 +27,8 @@ import { entreeDeDonnee, type EntreeDuJournal, type RaisonDuRefus, type SourceDu
 import { entreeDeFait, faitDePossession, type Applique } from '../engine/faits';
 import { hydratePoste } from '../engine/items';
 import { garanti } from '../lib/garanti';
-import { actorIn, ecrireActeur, rencontreEngagee } from './monde/combatants';
+import { actorIn, ecrireActeur, ecrireLePorteur, rencontreEngagee } from './monde/combatants';
+import { tireLaCoque } from '../engine/shipCritical';
 import { cocherLaDotation } from '../engine/casesDeCarriere';
 import { payerLePrixDuJour } from './journeeEnSelle';
 import type { CampaignVessel, Jeu } from './etat';
@@ -99,7 +101,8 @@ export function renommerLaPossession(get: Get, set: Set, uid: string, label: str
 }
 
 /** Geste sur une possession (registre `PossessionsScreen`, hôte texte, invité) : sa localisation, la mise en selle d'une
- *  bête (`monter`, `descendre`, #4804), ou l'ordre de la forcer malgré ses séquelles (`forcer`, `menager`). EDOC 07 l.159, l.167 */
+ *  bête (`monter`, `descendre`, #4804) ou à l'attelage d'un véhicule possédé (`atteler`, `deteler`, #6875), ou l'ordre de la
+ *  forcer malgré ses séquelles (`forcer`, `menager`). EDOC 07 l.159, l.167 */
 export type GesteDePossession =
   | { kind: 'laisser' }
   | { kind: 'reprendre' }
@@ -108,6 +111,8 @@ export type GesteDePossession =
   | { kind: 'embarquer'; hostUid: string }
   | { kind: 'monter' }
   | { kind: 'descendre' }
+  | { kind: 'atteler'; vehiculeUid: string }
+  | { kind: 'deteler' }
   | { kind: 'forcer' }
   | { kind: 'menager' };
 
@@ -161,6 +166,7 @@ const REGLES: { [K in GesteDePossession['kind']]: RegleDeGeste<Extract<GesteDePo
       if (rencontreEngagee(s)) return { motif: 'batailleEnCours' };
       if (p.location.kind !== 'avec-son-proprietaire') return { motif: 'pasAvecLeGroupe' };
       if (p.nature !== 'bete' || !possessionRideable(p)) return { motif: 'pasMontable' };
+      if (p.atteleeA !== undefined) return { motif: 'dejaAttelee' };
       return accepteUnCavalier(profilDeLaBete(p), proprietaire(p, s)) ? null : { motif: 'refuseLeCavalier' };
     },
   },
@@ -168,6 +174,28 @@ const REGLES: { [K in GesteDePossession['kind']]: RegleDeGeste<Extract<GesteDePo
     condition: (p, s) => {
       if (rencontreEngagee(s)) return { motif: 'batailleEnCours' };
       return heroCombatMount(proprietaire(p, s), s.possessions)?.uid === p.uid ? null : { motif: 'pasMontee' };
+    },
+  },
+  // EDOC 07 l.159, l.231-249 ; SWC 05 l.161
+  atteler: {
+    condition: (p, s, { vehiculeUid }) => {
+      if (rencontreEngagee(s)) return { motif: 'batailleEnCours' };
+      const cat = catalogueDu(s);
+      const refus = refusDeTirer(p, s, cat);
+      if (refus) return refus;
+      const vehicule = s.possessions.find((v) => v.uid === vehiculeUid && !v.destroyed);
+      if (!vehicule) return { motif: 'possessionIntrouvable' };
+      const demandees = vehicule.nature === 'vehicule' ? betesDemandees(vehicule.vehicleId, cat) : undefined;
+      const nom = dataLabel(possessionLabel(vehicule, cat));
+      if (!demandees) return { motif: 'vehiculeSansAttelage', vehicule: nom };
+      if (!vehiculesDeRoute(s, cat).some((v) => v.uid === vehiculeUid)) return { motif: 'possessionAilleurs', chose: nom };
+      return betesAttelees(s, vehiculeUid).length < demandees.max ? null : { motif: 'attelageAuComplet', vehicule: nom, max: demandees.max };
+    },
+  },
+  deteler: {
+    condition: (p, s) => {
+      if (rencontreEngagee(s)) return { motif: 'batailleEnCours' };
+      return p.nature === 'bete' && p.atteleeA !== undefined ? null : { motif: 'pasAttelee' };
     },
   },
   forcer: {
@@ -185,6 +213,16 @@ const REGLES: { [K in GesteDePossession['kind']]: RegleDeGeste<Extract<GesteDePo
     },
   },
 };
+
+/** Ce qui empêche `p` de se mettre à l'attelage d'aucun véhicule : elle n'est pas avec le groupe, n'est pas une bête en état de tirer, est
+ *  trop petite, déjà attelée ou montée. EDOC 07 l.159, l.231-249 */
+function refusDeTirer(p: Possession, s: EtatDesPossessions, cat: Catalogue): RaisonDuRefus | null {
+  if (p.location.kind !== 'avec-son-proprietaire') return { motif: 'pasAvecLeGroupe' };
+  if (p.nature !== 'bete' || !possessionRideable(p, cat)) return { motif: 'pasAttelable' };
+  if (tropPetitePourTirer(p, cat)) return { motif: 'tropPetitePourTirer' };
+  if (p.atteleeA !== undefined || tireLaCoque({ station: p.corps?.station }, cat)) return { motif: 'dejaAttelee' };
+  return heroCombatMount(proprietaire(p, s), s.possessions, cat)?.uid === p.uid ? { motif: 'beteEnSelle' } : null;
+}
 
 /** Le héros propriétaire de `p`, que `refusDeDetention` a trouvé au groupe. */
 const proprietaire = (p: Possession, s: EtatDesPossessions): Combatant => s.party.find((h) => h.id === p.ownerId)!;
@@ -215,7 +253,7 @@ export function refusGestePossession(s: EtatDesPossessions, uid: string, geste: 
 /** Refus commun à tout geste : la possession existe, n'est pas abandonnée, et appartient au groupe. */
 function refusDeDetention(s: EtatDesPossessions, p: Possession | undefined): RaisonDuRefus | null {
   if (!p) return { motif: 'possessionIntrouvable' };
-  if (p.destroyed) return { motif: 'dejaAbandonnee' };
+  if (p.destroyed) return { motif: p.nature === 'bete' && p.corps?.dead ? 'beteMorte' : 'dejaAbandonnee' };
   return s.party.some((h) => h.id === p.ownerId) ? null : { motif: 'possessionHorsDuGroupe' };
 }
 
@@ -229,6 +267,17 @@ export function ciblesDEmbarquement(s: EtatDesPossessions, uid: string): { cible
   const refus = refusDeDetention(s, p)
     ?? (p!.location.kind !== 'avec-son-proprietaire' ? { motif: 'pasAvecLeGroupe', geste: 'embarquer' } : navires.length === 0 ? { motif: 'aucunNavire' } : { motif: 'calesPleines' });
   return { cibles, refus };
+}
+
+/** Les véhicules du groupe où la bête `uid` s'attelle MAINTENANT, et la raison quand il n'y en a aucun. */
+export function ciblesDAttelage(s: EtatDesPossessions, uid: string): { cibles: Possession[]; refus: RaisonDuRefus | null } {
+  const cat = catalogueDu(s);
+  const atteles = vehiculesDeRoute(s, cat).filter((v) => betesDemandees(v.vehicleId, cat));
+  const refus = atteles.map((v) => refusGestePossession(s, uid, { kind: 'atteler', vehiculeUid: v.uid }));
+  const cibles = atteles.filter((_, i) => refus[i] === null);
+  if (cibles.length) return { cibles, refus: null };
+  const p = s.possessions.find((x) => x.uid === uid);
+  return { cibles, refus: refus[0] ?? refusDeDetention(s, p) ?? refusDeTirer(p!, s, cat) ?? { motif: 'aucunVehiculeAAtteler' } };
 }
 
 /** Réécriture de chaque possession du registre, dérivée de l'état du geste accepté. */
@@ -246,10 +295,21 @@ function gesteDePossession(get: Get, set: Set, uid: string, geste: GesteDePosses
   return true;
 }
 
-/** Patch qui pose `location` sur la possession `uid`. */
+/** `p` dételée, si elle l'était. */
+function sansAttelage(p: Possession): Possession {
+  if (p.nature !== 'bete' || p.atteleeA === undefined) return p;
+  const { atteleeA: _retire, ...reste } = p;
+  return reste;
+}
+
+/** `p` dételée quand la possession `uid`, elle ou le véhicule qu'elle tire, change de lieu ou se perd. */
+const sansSonAttelage = (p: Possession, uid: string): Possession =>
+  (p.uid === uid || (p.nature === 'bete' && p.atteleeA === uid) ? sansAttelage(p) : p);
+
+/** Patch qui pose `location` sur la possession `uid`, et la dételle. */
 const deplacer = (uid: string, location: (s: EtatDesPossessions) => PossessionLocation): Patch => (s) => {
   const l = location(s);
-  return (p) => (p.uid === uid ? { ...p, location: l } : p);
+  return (p) => (p.uid === uid ? { ...sansSonAttelage(p, uid), location: l } : sansSonAttelage(p, uid));
 };
 
 /** Dépose la possession au lieu courant du groupe (auberge, écurie…). */
@@ -293,6 +353,16 @@ export function quitterLaSelle(get: Get, set: Set, uid: string): void {
     b.uid === uid && b.nature === 'bete' ? { ...b, sansCavalier: true } : b);
 }
 
+/** Met la bête `uid` à l'attelage du véhicule `vehiculeUid`. EDOC 07 l.231-249 ; #6875 */
+export function attelerLaBete(get: Get, set: Set, uid: string, vehiculeUid: string): void {
+  gesteDePossession(get, set, uid, { kind: 'atteler', vehiculeUid }, () => (b) => (b.uid === uid && b.nature === 'bete' ? { ...b, atteleeA: vehiculeUid } : b));
+}
+
+/** Retire la bête `uid` de l'attelage. */
+export function detelerLaBete(get: Get, set: Set, uid: string): void {
+  gesteDePossession(get, set, uid, { kind: 'deteler' }, () => (b) => (b.uid === uid ? sansAttelage(b) : b));
+}
+
 /** Le propriétaire force la bête `uid` malgré ses séquelles ; hors voyage, elle en paie aussitôt le prix du jour, en voyage
  *  sur la route (`etapeDesBetesMenees`). EDOC 07 l.159, l.167 ; MyEdO/game#7478 */
 export function forcerLaBete(get: Get, set: Set, uid: string): void {
@@ -331,7 +401,7 @@ export function cederLaPossession(get: Get, set: Set, uid: string): void {
  *  de ses Blessures. */
 export function detruireLaPossession(get: Get, set: Set, uid: string, source: SourceDuFait | undefined, deces?: CauseDuDeces): Applique {
   const perdue = garanti(get().possessions.find((p) => p.uid === uid), uid, 'possession détruite');
-  set((s) => ({ possessions: s.possessions.map((p) => (p.uid !== uid ? p : deces && estVivante(p) ? { ...p, destroyed: true, corps: { ...p.corps, dead: true, deces } } : { ...p, destroyed: true })) }));
+  set((s) => ({ possessions: s.possessions.map((x) => sansSonAttelage(x, uid)).map((p) => (p.uid !== uid ? p : deces && estVivante(p) ? { ...p, destroyed: true, corps: { ...p.corps, dead: true, deces } } : { ...p, destroyed: true })) }));
   const proprietaire = garanti(membreParId(get(), perdue.ownerId), perdue.ownerId, 'propriétaire de la possession détruite');
   const nom = possessionLabel(perdue, catalogueDu(get()));
   return [entreeDeFait(proprietaire, faitDePossession(proprietaire, { possession: { id: uid, nom } }, -1), source)];
@@ -399,6 +469,8 @@ export function creerActionsDesPossessions(get: Get, set: Set) {
     debarquer: (possessionUid) => debarquer(get, set, possessionUid),
     monterLaBete: (possessionUid) => monterLaBete(get, set, possessionUid),
     quitterLaSelle: (possessionUid) => quitterLaSelle(get, set, possessionUid),
+    attelerLaBete: (possessionUid, vehiculeUid) => attelerLaBete(get, set, possessionUid, vehiculeUid),
+    detelerLaBete: (possessionUid) => detelerLaBete(get, set, possessionUid),
     forcerLaBete: (possessionUid) => forcerLaBete(get, set, possessionUid),
     menagerLaBete: (possessionUid) => menagerLaBete(get, set, possessionUid),
     cederLaPossession: (possessionUid) => cederLaPossession(get, set, possessionUid),
@@ -431,6 +503,7 @@ export function sinistrerLesCoques(
       return coulees.flatMap((p) => detruireLaPossession(get, set, p.uid, source, { genre: 'noyade' }));
     }
     const applique = perdreLeNavireDeCampagne(get, set, c.vessel, source);
+    set((s) => ecrireLePorteur(s, s.possessions.flatMap((p) => (p.nature === 'bete' && tireLaCoque({ station: p.corps?.station }, cat) ? [p.uid] : [])), (b) => ({ ...b, station: undefined })));
     return applique.length ? applique : [entreeDeDonnee({ category: 'vehicles', id: c.vessel.vehicleId }, { nature: 'coqueSinistree', nom })];
   });
 }

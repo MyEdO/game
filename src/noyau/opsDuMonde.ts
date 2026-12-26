@@ -155,7 +155,8 @@ import { gaterLesVivres, ouvrirLActiviteSupplementaire, ouvrirLeTestDExposition 
 import { rangeeDeRencontreDuJour } from './rencontresDeVoyage';
 import { changerLesEtapes, ecrireLEtatDEtape, trajetDEtape, voyageursDuHeros, type TrajetDEtape } from './voyageursDuTrajet';
 import { seNoyer } from './noyade';
-import { aCoule, subirLePeril } from './riverVoyageFlow';
+import { subirLePeril } from './riverVoyageFlow';
+import { aCoule } from './seaVoyageFlow';
 import { prendreLeRetardDesEtapes, prendreUnJourDeRetard, tomberDansLEmbuscade } from './travelFlow';
 import { garanti } from '../lib/garanti';
 

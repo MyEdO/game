@@ -97,7 +97,7 @@ export function opIsHostileControl(op: GameOp, cat: Catalogue = catalogueDuProce
     case 'suffocate': case 'exposeDisease': case 'contractDisease':
     case 'blessureCritique': case 'fracturer': case 'damageArmour': case 'damageWornGear': case 'deityBan': case 'prayerForAction': case 'push':
     case 'auCavalier': case 'critiqueFatal': case 'soulever': case 'interruptFocus':
-    case 'senseLoss': case 'loseTurn': case 'breakBlade': case 'detruireLObjet': case 'desarconner': case 'quitterLaRencontre': case 'armourPierce': case 'suppressTalents': case 'augmentationsPerdues': case 'difficulteEnversLesFideles': case 'frappeEnDernier':
+    case 'senseLoss': case 'loseTurn': case 'breakBlade': case 'detruireLObjet': case 'desarconner': case 'quitterLaRencontre': case 'prendreLePiedDansLEtrier': case 'armourPierce': case 'suppressTalents': case 'augmentationsPerdues': case 'difficulteEnversLesFideles': case 'frappeEnDernier':
     case 'regainDeFortune': case 'fortuneCorruptrice': case 'oublierLeSort': case 'perdreUnAcquis':
     case 'incantationImparfaite': case 'oups': case 'empriseDeLOccupant': case 'sortDeLOccupant':
     case 'psychDevient': case 'gainMultiplie': case 'retraitDiffere': case 'reserveFermee': case 'detourneDeLAuteur':
@@ -105,6 +105,7 @@ export function opIsHostileControl(op: GameOp, cat: Catalogue = catalogueDuProce
     case 'echecDExposition': return !op.retire;
     case 'poserDesQualites': return op.auChoix === 'defaut' || !!op.qualites?.every((q) => entreeDe('qualities', q.id, cat)?.polarite === 'defaut');
     case 'severiteSubie': return op.amount > 0;
+    case 'jaugeSurete': return op.amount < 0;
     case 'dissiper': return op.sorts !== 'hostiles';
     case 'skillDRBonus': return montantSigne({ amount: op.bonus }, cat) < 0;
     case 'indiceMod': return montantSigne(op, cat) * (entreeDe('traits', op.trait.id, cat)?.valeur?.parPoint ?? 0) < 0;

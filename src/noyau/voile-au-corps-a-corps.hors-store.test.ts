@@ -18,7 +18,8 @@ import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.t
 import { imposerLesD100, lesDesA } from './battleRng.testkit';
 import { draineCascade } from './cascade.testkit';
 import { donnerUnTourNeuf } from './combatDeTest.testkit';
-import { buildAirPlan, piloteQuiSOppose, type AirVoyageState } from './airVoyageFlow';
+import { buildAirPlan, type AirVoyageState } from './airVoyageFlow';
+import { quiDefend } from './conduiteDeCoque';
 import { applyEffects } from './combatEffects';
 import { doAttack, runEnemyAI, tirerLaBordeeDeLIA } from './combatFlow';
 import { cliquerSurLeCombattant } from './combatOrParty';
@@ -156,8 +157,8 @@ describe('le pilote d’une coque en marche jette sa Voile (DPG 28 l.23)', () =>
     lancer();
     manoeuvrer(PILOTE_ADVERSE, ADVERSE);
     const abordeur = lu(GUERRIER_AMI);
-    expect(piloteQuiSOppose(g(), abordeur, lu(ADVERSE))?.id).toBe(PILOTE_ADVERSE);
-    expect(piloteQuiSOppose(g(), lu(GUERRIER_ADVERSE), lu(ADVERSE)), 'l’équipier').toBeUndefined();
+    expect(quiDefend(g(), abordeur, lu(ADVERSE))?.id).toBe(PILOTE_ADVERSE);
+    expect(quiDefend(g(), lu(GUERRIER_ADVERSE), lu(ADVERSE)), 'l’équipier').toBeUndefined();
     abordeur.pos = { ...lu(ADVERSE).pos! };
     lu(AMIE).crewIds = [PILOTE_AMI];
     lu(ADVERSE).crewIds = [...lu(ADVERSE).crewIds!, GUERRIER_AMI];
@@ -187,13 +188,13 @@ describe('le pilote d’une coque en marche jette sa Voile (DPG 28 l.23)', () =>
     manoeuvrer(PILOTE_ADVERSE, ADVERSE);
     roundSuivant(GUERRIER_AMI);
     expect(g().battle!.survolees).toEqual({});
-    expect(piloteQuiSOppose(g(), lu(GUERRIER_AMI), lu(ADVERSE))?.id).toBe(PILOTE_ADVERSE);
+    expect(quiDefend(g(), lu(GUERRIER_AMI), lu(ADVERSE))?.id).toBe(PILOTE_ADVERSE);
     expect(frapper(GUERRIER_AMI, ADVERSE, 31).opposant).toBe(PILOTE_ADVERSE);
     g().jetAnnuler('attaque');
     manoeuvrer(PILOTE_ADVERSE, ADVERSE, 0);
-    expect(piloteQuiSOppose(g(), lu(GUERRIER_AMI), lu(ADVERSE)), 'il s’est arrêté').toBeUndefined();
+    expect(quiDefend(g(), lu(GUERRIER_AMI), lu(ADVERSE)), 'il s’est arrêté').toBeUndefined();
     roundSuivant(GUERRIER_AMI);
-    expect(piloteQuiSOppose(g(), lu(GUERRIER_AMI), lu(ADVERSE)), 'le Round d’après').toBeUndefined();
+    expect(quiDefend(g(), lu(GUERRIER_AMI), lu(ADVERSE)), 'le Round d’après').toBeUndefined();
   });
 
   it('4. l’attaquant qui a peur du pilote : l’Intimidation ne s’offre pas, sa Voile seule, que rien ne remplace', () => {

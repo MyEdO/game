@@ -181,9 +181,9 @@ export function pointeurDeplace(battle: BattleState, id: string, turn: number): 
 export type SerieSubie = { assaillant: Combatant; cibleId: string; restantes: number; apresSuite?: Suite }
   & ({ avant: Combatant; membre?: never } | { membre: MembreDuBord; avant?: never });
 
-/** Le poste d'un inscrit : son rôle, le registre qui l'y compte, et le terme de son service sans solde (`jusqua`).
- *  MDG 14 l.293-302 ; MDG 15 l.161 */
-export interface PosteDInscrit extends Omit<import('../engine/crewMorale').CrewHireATerme, 'count'> { registre: RegistreDuBord }
+/** Le poste d'un inscrit : son rôle, le registre qui l'y compte, le terme de son service sans solde (`jusqua`), et ce qu'il
+ *  reste de Blessures à un blessé. MDG 14 l.293-302 ; MDG 15 l.161 ; LDB 18 l.294-296 */
+export interface PosteDInscrit extends Omit<import('../engine/crewMorale').CrewHireATerme, 'count' | 'blessures'> { registre: RegistreDuBord; blessure?: number }
 /** Ce qu'est un membre du bord sans fiche : un inscrit à son poste, ou un homme de la troupe du groupe. MyEdO/game#7672 */
 export type PosteDuBord = PosteDInscrit | { homme: import('../engine/effectifs').HommeDuLieu };
 
@@ -248,12 +248,13 @@ export interface BattleState {
   turn: number;
   round: number;
   /** Marins ayant déjà contribué à un Test d'équipage CE ROUND, par navire (`shipId → crewId[]`). Réinitialisé au début de
-   *  chaque Round (`enterRoundStartPause`) ; un marin déjà listé qui contribue à un 2e Test (manœuvre + bordée) → cumul à
-   *  +2 crans de Difficulté (Manque de bras, MDG 14 l.53). Un aéronef s'y inscrit lui-même une fois sa manœuvre du Round
+   *  chaque Round (`enterRoundStartPause`) ; un marin déjà listé cumule (MDG 14 l.53). Un aéronef s'y inscrit lui-même une fois sa manœuvre du Round
    *  faite (`appareilAManoeuvre`). DPG 28 l.19 */
   crewActed?: Record<string, string[]>;
   /** Par aéronef, les cases de son ancre au long de ses manœuvres de ce Round, vidées avec `crewActed`. DPG 27 l.115 */
   survolees?: Record<string, Pt[]>;
+  /** L'altitude où chaque coque ordonnée se porte en fin de Round (`plongee.ordonnerLaProfondeur`). DPG 30 l.107, l.111 */
+  profondeurs?: Record<string, number>;
   /** Les coques qui ont quitté une case au moins au Round d'avant (`survolees`), écrites au changement de Round. DPG 28 l.23 */
   enMarche?: string[];
   /** Le navire de campagne a brûlé son carburant de combat ce Round (`brulerAuCombat`) ; vidé avec `crewActed`. EER 014 l.43 */
@@ -432,13 +433,15 @@ export interface BattleState {
    *  1er geste de fin de tour a été posé — le 2ᵉ finit le tour tant qu'elle vaut encore. */
   endTurnArmed?: string;
   /** Aperçu « tap 1 » du modèle de clic implicite (tap aperçu → tap confirme). Purgé au commit,
-   *  à chaque changement de Tour/Round, et remplacé par tout nouveau tap. */
+   *  à chaque changement de Tour/Round, et remplacé par tout nouveau tap. `cap` : celui que prend le véhicule sur la route qui
+   *  mène à la cible. `marche` : le tracé que son conducteur prépare à un engin (`routeDuTrace`), arrivée et route. */
   preview?:
+    | { kind: 'marche'; maneuverId: string; trace: string; tile: Pt; path: Pt[] }
     | { kind: 'deplacement'; tile: Pt; path: Pt[]; cost: number }
     | { kind: 'course'; tile: Pt; path: Pt[]; cost: number }
     | { kind: 'attaque'; targetId: string }
     | { kind: 'charge'; targetId: string; dest: Pt; path: Pt[]; adv: 0 | 1 }
-    | { kind: 'deplacementEtAttaque'; targetId: string; dest: Pt; path: Pt[]; cost: number }
+    | { kind: 'deplacementEtAttaque'; targetId: string; dest: Pt; path: Pt[]; cost: number; cap?: Dir8 }
     | null;
 }
 
@@ -562,15 +565,13 @@ export interface CampaignVessel {
   /** Ses pièces telles que son dernier combat les a rendues (`rendreLesPieces`), la pièce perdue `destroyed` ; absent, celles
    *  de ses postes (`postesDeLaCoque`). L'avitaillement rend ce qui manque à l'armement de sa fiche. MyEdO/game#7464 ;
    *  MDG 12 l.412-426 ; MDG 13 l.765 ; AA 10 l.270-277 ; DPG 34 l.431 */
-  pieces?: Pick<import('../engine/types').ShipPoste, 'item' | 'ammo' | 'ammoUid'>[];
+  pieces?: import('../engine/possession').PieceGardee[];
   /** Améliorations d'INSTANCE posées au chantier (MDG 12 — Clinfoc, Blindage, Ancre…), recopiées
    *  sur la coque au départ (`voyageShip`). */
   upgrades?: import('../engine/types').NavalTraitRef[];
   /** Salissures (MDG 13 l.144-159) : niveau 0-5 + garde hebdomadaire du Test. */
   fouling?: { level: number; lastTestDay?: number };
-  /** Coque tenue par une réparation temporaire, jusqu'à la réparation au port (`reparerAuPort`). MDG 13 l.651 */
-  reparationTemporaire?: true;
-  /** États que la coque garde jusqu'à son nettoyage à un lieu où elle s'amarre (`MapPlace.amarrage`). SYL 09 l.137 */
+  /** Ceux de ses États (`conditions`) qu'ôte son nettoyage à un lieu où elle s'amarre (`MapPlace.amarrage`). SYL 09 l.137 */
   etatsJusquAuNettoyage?: string[];
   /** Les jauges que le navire tient (`jauges.json`), nées avec lui (`jaugesNeuves`) ; absente, une jauge vaut sa base.
    *  MDG 14 l.141-143 ; MDG 15 l.85 */
@@ -582,6 +583,8 @@ export interface CampaignVessel {
   saboteurDR?: number;
   /** Les usages pris de son matériel de bord (`Combatant.materielUse`), rendus par l'avitaillement. EER 014 l.79 */
   materielUse?: Combatant['materielUse'];
+  /** L'ouvrage entamé de ses Critiques (`Combatant.reparationsEnCours`). MDG 13 l.692 */
+  reparationsEnCours?: Combatant['reparationsEnCours'];
   /** Celles de ses Blessures que rend une réparation de fortune, perdues de nouveau à la fin de l'aventure
    *  (`purgeAdventureEffects`). DPG 28 l.25 */
   blessuresRafistolees?: number;
@@ -589,6 +592,9 @@ export interface CampaignVessel {
   cargo?: import('../engine/cargo').CargoLot[];
   /** MDG 13 l.692, l.710-718 */
   criticals?: string[];
+  /** Les États persistants de sa coque (`EtatData.persistsAfterCombat`), écrits avec ses Blessures (`persistHullWounds`),
+   *  recopiés sur la coque au départ (`voyageShip`). MDG 13 l.651, l.670-676 ; MSRC 07 l.72-105 */
+  conditions?: import('../engine/types').Combatant['conditions'];
   /** Modificateurs de M et de Manœuvre posés par un événement (op `navireMod`). MDG 15 l.152, l.154 */
   modificateurs?: import('../engine/seaVoyage').ModificateurDuNavire[];
   /** Les effets que la coque porte à l'horloge, un sort lancé sur elle : écrits par `ecrireLesEffetsDuNavire`, rechargés par
@@ -1178,8 +1184,8 @@ export interface EtatDeJeu {
    *  `castSpell`) et ceux qui doivent un Test d'entretien ou vivent des Rounds écoulés, le temps des étapes qu'ils
    *  portent. Lus par `acteursEnJeu` et par la lecture des fiches gardées (`ficheGardee`), renouvelés par
    *  `touchActors` (le conteneur, jamais le combattant muté en place), rendus au registre par `libererLesPnjsHeberges`.
-   *  #5166 #5350 */
-  pnjsHeberges: FicheDePnjGardee[];
+   *  Un membre du bord que les Éclats touchent y attend, à son `poste`, les dés qu'il doit (MDG 13 l.668). #5166 #5350 */
+  pnjsHeberges: (FicheDePnjGardee | { poste: PosteDuBord; fiche: Combatant; sceneId?: undefined })[];
   /** Les Blessures critiques suspendues à une étape de la séquence, chacune avec son porteur d'avant le coup. */
   critiquesSuspendus: CritiqueSuspendu[];
   campaignSceneId: string | null;

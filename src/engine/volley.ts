@@ -9,11 +9,11 @@ import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { lignesDuService } from './combat';
 import { issueAgregee, type TestResult } from './tests';
 import { attackDRAdjust } from './qualities/dispatch';
-import { mannedPosteWeapon, loadedAmmo, weaponWithAmmo } from './items';
+import { mannedPosteWeapon, loadedAmmo, porteeDeTir, weaponWithAmmo } from './items';
 import { ligneAuDR } from './reglesChiffrees';
 import { armeServie, equipeDeLaPiece, serviceDeLaPiece } from './warMachineCrew';
 import { armeSousLaConsequence, sansEquipe } from './weaponDamage';
-import { exposedCrew } from './shipCritical';
+import { exposedCrew, occupantsExposes } from './shipCritical';
 import { sommeDesModificateursDR } from './types';
 import type { Combatant, ShipPoste, Weapon, ItemInstance } from './types';
 
@@ -34,19 +34,27 @@ export interface VolleyShot {
 
 /** Qui sert la pièce `poste` parmi l'équipage `crew` : son tireur (`VolleyShot.tireur`), ses servants, et si l'équipage
  *  abstrait la sert ; `null` d'une pièce que nul ne sert. MDG 14 l.39 */
-function servantsDuPoste(poste: ShipPoste, crew: Combatant[], merScale = false): { tireur: Combatant; servants: Combatant[]; abstract: boolean } | null {
+function servantsDuPoste(poste: ShipPoste, crew: Combatant[], merScale: boolean | undefined, cat: Catalogue): { tireur: Combatant; servants: Combatant[]; abstract: boolean } | null {
   const parId = (id: string | undefined): Combatant | undefined => crew.find((c) => c.id === id);
   const servants = exposedCrew((poste.crewIds ?? []).map(parId).filter((c): c is Combatant => !!c));
-  const abstraits = merScale && !servants.length ? exposedCrew(crew) : [];
+  const abstraits = merScale && !servants.length ? occupantsExposes(crew, cat) : [];
   if (!servants.length && !abstraits.length) return null;
   return { tireur: parId(poste.crewIds?.[0]) ?? [...servants, ...abstraits][0], servants, abstract: abstraits.length > 0 };
+}
+
+/** La portée (m) de la pièce `poste` de `ship` : celle de la munition qu'elle porte (`porteeDeTir`), aux mains de qui la
+ *  sert (`servantsDuPoste`), à défaut du navire. `null` pour une pièce sans portée. LDB 62 l.198-206 ; MDG 12 l.412-426 */
+export function porteeDeLaPiece(ship: Combatant, poste: ShipPoste, crew: Combatant[], opts: { merScale?: boolean }, cat: Catalogue): number | null {
+  const weapon = mannedPosteWeapon(ship, poste, cat);
+  const tireur: Combatant = { ...(servantsDuPoste(poste, crew, opts.merScale, cat)?.tireur ?? ship), mannedPoste: poste };
+  return weapon ? porteeDeTir((id) => entreeDe('trappings', id, cat), tireur, weapon, cat) : null;
 }
 
 /** Chaque pièce de `postes` que l'équipage `crew` du navire `firingShip` peut servir : son tireur et l'arme qu'il tire,
  *  munition, sous-effectif et pièce sans équipe compris. MDG 14 l.39 ; AA 10 l.148 */
 export function piecesServies(firingShip: Combatant, postes: readonly ShipPoste[], crew: Combatant[], merScale: boolean | undefined, cat: Catalogue): Pick<VolleyShot, 'tireur' | 'weapon' | 'ammo' | 'posteUid'>[] {
   return postes.flatMap((poste) => {
-    const servie = servantsDuPoste(poste, crew, merScale);
+    const servie = servantsDuPoste(poste, crew, merScale, cat);
     const nue = servie && mannedPosteWeapon(firingShip, poste, cat);
     if (!servie || !nue) return [];
     const { tireur, servants, abstract } = servie;

@@ -5,7 +5,7 @@ import { z } from 'zod';
 import { document } from '../grammaire/document';
 import { enumNomme, plageSchema } from '../grammaire/valeurs';
 
-/** Les 4 issues du tableau (`DrivingMishapOutcome`, lu par `mishapCausesCrash`). */
+/** Les 4 issues du tableau. */
 export const drivingMishapOutcomeSchema = enumNomme({
   harness: 'Harnais cassé',
   jolt: 'Cahots de la route',

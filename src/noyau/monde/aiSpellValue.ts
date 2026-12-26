@@ -41,6 +41,7 @@ import {
   partDeTailleDuCoup,
 } from '../../engine/combat';
 import { talentDamageBonus } from '../../engine/combatFeatures/dispatch';
+import { hullNavalTraits } from '../../engine/navalTraits';
 import { armeSousLaConsequence, effectiveWeaponDamage, supplementDeLaFrappe } from '../../engine/weaponDamage';
 import { degatsDuProjectile, missileDamage, sortDesVoisins, toucheParLIncantation } from '../../engine/magic';
 import { garanti } from '../../lib/garanti';
@@ -63,6 +64,7 @@ import {
   type DrsDuCtx,
   valeurAuxDes,
 } from '../../engine/formule';
+import { etatDeLaJauge, jaugesTenues, sureteDe } from '../../engine/jauges';
 import {
   totalDuDe,
   type DiceSpec,
@@ -90,6 +92,7 @@ import {
   type NoeudDeRepartition,
   spellEffectOps,
   issuesDuFlow,
+  lierLesTirages,
   optionDOffice,
   repartitionHorsDuLancer,
   walkFlow,
@@ -126,7 +129,7 @@ import { adversairesEngages } from '../combat/surnombre';
 import { adversairesADesigner } from './combatGeometry';
 import { SANS_VOILE } from './lineOfSight';
 import type { Scene } from './scene';
-import { vehiculeDeBord } from './shipPostes';
+import { bordDe, vehiculeDeBord } from './shipPostes';
 import {
   etatExige,
   tenuSansDefense,
@@ -135,6 +138,7 @@ import {
   isOutOfAction,
 } from '../../engine/conditions';
 import { effectivelyHostile } from '../../engine/relations';
+import { toucheeDOffice } from '../../engine/structures';
 import { RefIrresoluble, spawnEnemy } from './spawn';
 import { sourceSansDe } from '../rollSeam';
 
@@ -168,22 +172,23 @@ export type OptionsDeLaFrappe = AttackModOpts & { gratuite?: true; monture?: rea
 
 /** La cible du Test d'attaque attendu, sources d'Avantage comprises, et ce que la fiche de l'attaquant y apporte
  *  (`modulationDeLaFiche`, `null` si elle l'impose raté) ; `null` sur une valeur indéfinie. */
-function attaqueAttendue(attacker: Combatant, target: Combatant, weapon: Weapon, opts: OptionsDeLaFrappe, cat: Catalogue): { cible: Cible; modulation: ModulationDuJet | null } | null {
+function attaqueAttendue(attacker: Combatant, target: Combatant, weapon: Weapon, opts: OptionsDeLaFrappe, cat: Catalogue): { cible: Cible; modulation: ModulationDuJet | null; dOffice: boolean } | null {
   const val = combatValue(attacker, opts.kind, weapon, cat);
   const m = attackModifiers(attacker, target, weapon, opts, cat);
   const targetVal = finite(val + combineMods(m.mods, cat), NaN);
   if (!Number.isFinite(targetVal)) return null;
   const cible = m.sources.reduce(avecSource, cibleDuJetDeCombat(targetVal, 'intermediaire', 0, getTestPolicy(cat), sommeDesModificateursDR(m.modsDR)));
-  return { cible, modulation: modulationDeLaFiche(attacker, { teste: attackTestOf(attacker, weapon, opts.kind, { cat }) }, cible, cat, { monture: opts.monture }) };
+  return { cible, modulation: modulationDeLaFiche(attacker, { teste: attackTestOf(attacker, weapon, opts.kind, { cat }) }, cible, cat, { monture: opts.monture }), dOffice: opts.kind === 'melee' && toucheeDOffice(target, opts.emplacement, cat) };
 }
 
-const chancesDeToucher = ({ cible, modulation }: { cible: Cible; modulation: ModulationDuJet | null }, cat: Catalogue): number =>
-  (modulation ? probabiliteDeReussite(cible, getTestPolicy(cat), cat, modulation) : 0);
+const chancesDeToucher = ({ cible, modulation, dOffice }: NonNullable<ReturnType<typeof attaqueAttendue>>, cat: Catalogue): number =>
+  (dOffice ? 1 : modulation ? probabiliteDeReussite(cible, getTestPolicy(cat), cat, modulation) : 0);
 
 /**
  * Probabilité de TOUCHER (0..1) d'une attaque, dérivée de la valeur cible RAW (base + modificateurs
  * plafonnés par `combineMods`, comme la résolution) : la réussite du Test à cette cible (`probabiliteDeReussite`), ce que
- * la fiche de l'attaquant y apporte compris (`modulationDeLaFiche`), 0 si elle l'impose raté.
+ * la fiche de l'attaquant y apporte compris (`modulationDeLaFiche`), 0 si elle l'impose raté ; 1 contre une cible
+ * `toucheeDOffice`.
  * PUR, sans dé.
  */
 export function hitProbability(attacker: Combatant, target: Combatant, weapon: Weapon, opts: OptionsDeLaFrappe, cat: Catalogue = catalogueDuProcessus()): number {
@@ -246,9 +251,15 @@ export interface OpEvalCtx { refEnemy: Combatant | null; horizon: number; catalo
   /** Les combattants de la bataille, d'où une manœuvre tire ceux qu'elle fait frapper et ses adversaires Engagés. #7491 */
   combatants?: readonly Combatant[];
   /** La scène du combat, où se mesurent les adversaires qu'une manœuvre désigne. HEPG 30 */
-  scene?: Scene | null }
+  scene?: Scene | null;
+  /** Un frappeur a-t-il encore l'Action que sa frappe lui prend (`sansAction`) ? Tous, sans elle. SWC 05 l.141 */
+  aSonAction?: (c: Combatant) => boolean;
+  /** L'arme de choc du véhicule de l'auteur contre sa cible (`armeDeChoc`). SWC 05 l.73 */
+  choc?: Weapon }
 /** Les DR que lisent les échelles sous `ctx`. */
 export const drsAttendus = ({ drDOption = MED_DR, catalogue }: Pick<OpEvalCtx, 'drDOption' | 'catalogue'>): DrsDesOps => ({ ...drsMedians(catalogueDu({ catalogue })), drDOption });
+/** Un dé à sa moyenne. */
+const deMoyen = (d: DiceSpec): number => totalDuDe(d, d.n * (d.sides + 1) / 2);
 /** Contexte de scoring d'UN sort lancé : ajoute la fiabilité d'incantation `landProb` (fournie). */
 export interface SpellEvalCtx extends OpEvalCtx { landProb: number }
 /** Qui un Projectile atteint au-delà de sa cible : les autres combattants de sa Zone, la cible du rebond suivant depuis
@@ -482,7 +493,6 @@ function gainDuBonusAuxTests(subject: Combatant, op: Extract<GameOp, { op: 'test
  *  se résout pas vaut un proxy borné. */
 function summonValue(op: Extract<GameOp, { op: 'summon' }>, caster: Combatant, ctx: OpEvalCtx, cat: Catalogue): number {
   const drs = drsAttendus(ctx);
-  const deMoyen = (d: DiceSpec): number => totalDuDe(d, d.n * (d.sides + 1) / 2);
   const count = Math.max(1, Math.round(finite(valeurAuxDes(op.count, caster, deMoyen, cat, undefined, undefined, undefined, undefined, drs), 1)) + slBonus(drs, op.countPerSL));
   try {
     const c = spawnEnemy({ ref: op.creature.id }, '__ai-eval__', { x: 0, y: 0 }, sourceSansDe, undefined, cat);
@@ -566,6 +576,16 @@ export function opChiffree(op: GameOp, caster: Combatant, subject: Combatant, ct
       return Math.abs(finite(formulaExpectation(op.amount, caster, cat, subject), 0));
     case 'gainResource':
       return 3 * Math.abs(op.amount);
+    // RÉSERVE du véhicule — les points qui la rapprochent de son maximum sûr. EW 18 l.7-23
+    case 'jauge': {
+      const reserve = op.facteur === undefined ? jaugesTenues(subject, cat).find((j) => j.id === op.jauge.id && j.surete) : undefined;
+      const surete = reserve && sureteDe(subject, reserve, cat);
+      if (!surete || op.facteur !== undefined || (typeof op.delta === 'object' && 'sign' in op.delta)) return null;
+      const { max } = surete;
+      const { score } = etatDeLaJauge(subject.jauges, reserve);
+      const apres = op.delta === undefined ? op.score : score + valeurAuVehicule(op.delta, caster, subject, drs, cat);
+      return Math.max(0, Math.abs(max - score) - Math.abs(max - apres));
+    }
     // INVOCATION — un démon « hors de contrôle » (camp autre que le sien) ne vaut rien pour le lanceur.
     case 'summon':
       return (op.camp ?? 'lanceur') !== 'lanceur' ? 0 : summonValue(op, caster, ctx, cat);
@@ -590,13 +610,27 @@ export const chanceDeLOppose = (attaque: number, defense: number): number =>
 const chanceEnMelee = (auteur: Combatant, cible: Combatant, cat: Catalogue): number =>
   chanceDeLOppose(effectiveChar(auteur, 'capacite-de-combat', cat), Math.max(effectiveChar(cible, 'capacite-de-combat', cat), effectiveChar(cible, 'agilite', cat)));
 
-/** La chance que le Test `ft` de `jeteur`, sous l'auteur du Flow, soit réussi : au DR exigé (`probabiliteDeReussite`), ou, opposé
- *  à l'auteur, approchée (`chanceDeLOppose`). */
-function chanceDuTest(ft: FlowTest, jeteur: Combatant, auteur: Combatant, difficulty: Difficulty, cat: Catalogue): number {
-  if (ft.opposed) {
-    const { attacker, attackerSkill, valeur } = ft.opposed;
-    return chanceDeLOppose(testValue(jeteur, ft, undefined, cat), valeur ?? testValue(auteur, { characteristic: attacker, skill: attackerSkill }, undefined, cat));
+/** `f`, ses Conditions de tête jugées sous `cc`, celles d'un Test imbriqué laissées à son issue. */
+const sousLIssue = (f: Flow, cc: ConditionCtx, cat: Catalogue): Flow =>
+  f.kind === 'sequence' ? { ...f, etapes: f.etapes.map((e) => sousLIssue(e, cc, cat)) } : f.kind === 'si' ? sousLIssue(brancheOuverte(cc, cat)(f) as Flow, cc, cat) : f;
+
+/** Les issues du Test `ft` de `jeteur` opposé au jet réussi d'`auteur`, une par DR net, à sa part des dizaines des deux dés ;
+ *  `chocDR` : le DR que le jet gardé y gagne (`attackerBonusSL`). SWC 05 l.125-135 */
+function issuesDeLOppose(ft: FlowTest & Pick<Required<FlowTest>, 'opposed'>, jeteur: Combatant, auteur: Combatant, cc: ConditionCtx, chocDR: number, cat: Catalogue): { net: number; gagne: boolean; poids: number }[] {
+  const { attacker, attackerSkill, attackerBonusSL, valeur } = ft.opposed;
+  const sien = testValue(jeteur, ft, undefined, cat), adverse = valeur ?? testValue(auteur, { characteristic: attacker, skill: attackerSkill }, undefined, cat);
+  const duJeteur = ft.deImpose && evalCondition(ft.deImpose.when, cc, cat) ? [ft.deImpose.de / 10] : [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
+  const reussies = Array.from({ length: Math.max(1, Math.floor(adverse / 10)) }, (_, d) => d);
+  const parts = new Map<number, number>();
+  for (const a of reussies) for (const d of duJeteur) {
+    const net = Math.floor(sien / 10) - d - (Math.floor(adverse / 10) - a + (attackerBonusSL ? chocDR : 0));
+    parts.set(net, (parts.get(net) ?? 0) + 1 / (reussies.length * duJeteur.length));
   }
+  return [...parts].map(([net, poids]) => ({ net, gagne: net > 0 || (net === 0 && sien > adverse), poids }));
+}
+
+/** La chance que le Test `ft` de `jeteur` soit réussi, au DR exigé (`probabiliteDeReussite`). */
+export function chanceDuTest(ft: FlowTest, jeteur: Combatant, auteur: Combatant, difficulty: Difficulty, cat: Catalogue): number {
   const penalite = combatTestPenalty(jeteur, { characteristic: effectiveSkillCharKey(jeteur, ft, undefined, cat) }, cat) + elanDuTestDeCombat(jeteur, ft, cat).reduce((n, l) => n + l.value, 0);
   const accordes = (ft.bonusSL ?? []).filter(({ when }) => !when || evalCondition(when, combatConditionCtx(jeteur, { caster: auteur, catalogue: cat }), cat)).reduce((n, { dr }) => n + dr, 0);
   const policy = getTestPolicy(cat);
@@ -615,10 +649,19 @@ export function vautSaChance(option: { flow?: Flow }, repli: { flow?: Flow }, po
   return valeur(option.flow) > valeur(repli.flow);
 }
 
+/** Ce que vaut `f` pour `auteur`, la réserve lue sur `vehicule`, un dé à sa moyenne. EW 18 l.7-9 */
+const valeurAuVehicule = (f: Formula, auteur: Combatant, vehicule: Combatant, drs: DrsDuCtx, cat: Catalogue): number =>
+  valeurAuxDes(f, { ...caracDuCombattant(auteur, cat), reserve: caracDuCombattant(vehicule, cat).reserve }, deMoyen, cat, undefined, undefined, undefined, undefined, drs);
+
 /** Les branches que l'IA attend d'un nœud du Flow d'`auteur` joué sur `cible` : la Condition jugée, le Test à sa chance, la
  *  première option admise d'un choix que ses `elan` paient, ou que sa Chance paie (`vautSaChance`), et qui n'exige aucun
  *  autre prix, la dernière à défaut. #7491 */
 function branchesAttendues(n: Exclude<NoeudABranches, { kind: 'pourChaque' | 'repartition' }>, auteur: Combatant, cible: Combatant, elan: number, plateau: PlateauDeLIA, cat: Catalogue): BrancheOuverte[] {
+  // EW 18 l.9
+  if (n.kind === 'quantite') {
+    const defaut = Math.round(valeurAuVehicule(n.defaut, auteur, cible, drsMedians(cat), cat));
+    return [{ flow: lierLesTirages({ choisie: { tire: n.tire, de: defaut }, puis: n.puis }, () => defaut).puis, poids: 1 }];
+  }
   if (n.kind === 'choix') {
     const payable = (option: (typeof n.options)[number]): boolean => {
       const points = option.cout?.points ?? 0;
@@ -632,8 +675,17 @@ function branchesAttendues(n: Exclude<NoeudABranches, { kind: 'pourChaque' | 're
   const jeteur = jeteurDuTest(n.test, cible, auteur);
   const { joue, difficulty } = resoudreFlowTest(n.test, { cc, sujet: jeteur, catalogue: cat });
   if (!joue) return [{ flow: undefined, poids: 1 }];
+  const { opposed } = n.test, duSien = jeteur.id === auteur.id;
+  if (opposed) {
+    const coque = vehiculeDeBord(plateau.combatants ?? [], auteur, cat);
+    const chocDR = coque ? hullNavalTraits(coque, cat).reduce((somme, { id }) => somme + (entreeDe('navalTraits', id, cat)?.choc?.drDuConducteur ?? 0), 0) : 0;
+    return issuesDeLOppose({ ...n.test, opposed }, jeteur, auteur, cc, chocDR, cat)
+      .flatMap(({ net, gagne, poids }) => {
+        const lue = { ...cc, issue: issueDeMarge(net) };
+        return [{ flow: sousLIssue(n.reussite, lue, cat), poids: gagne ? poids : 0, defavorable: !duSien }, { flow: sousLIssue(n.echec, lue, cat), poids: gagne ? 0 : poids, defavorable: duSien }];
+      });
+  }
   const chance = chanceDuTest(n.test, jeteur, auteur, difficulty, cat);
-  const duSien = jeteur.id === auteur.id;
   return [{ flow: n.reussite, poids: chance, defavorable: !duSien }, { flow: n.echec, poids: 1 - chance, defavorable: duSien }];
 }
 
@@ -642,11 +694,13 @@ function branchesAttendues(n: Exclude<NoeudABranches, { kind: 'pourChaque' | 're
 interface OpAttendue { op: GameOp; sujet: Combatant; cible: Combatant; defavorable: boolean }
 
 /** Les Blessures espérées des frappes que `op` accorde sous une manœuvre d'`auteur` contre `cible` : celles de `sujet`, ou de
- *  chacun du bord de l'auteur, à la meilleure arme de mêlée tenue ou à celle du catalogue ; sur le jet de l'auteur, la
- *  touche est acquise. Une riposte (`sujet` autre que l'auteur, hors `frappeurs`) compte en moins. SWC 05 ; HEPG 30 ; TOS 29 */
-function valeurDesFrappes(op: Extract<GameOp, { op: 'grantFreeAttack' }>, auteur: Combatant, { sujet, cible }: Pick<OpAttendue, 'sujet' | 'cible'>, combatants: readonly Combatant[], cat: Catalogue): number {
-  const bord = op.frappeurs && vehiculeDeBord(combatants, auteur, cat);
-  const frappeurs = op.frappeurs ? combatants.filter((c) => bord && !isOutOfAction(c, cat) && vehiculeDeBord(combatants, c, cat)?.id === bord.id) : [sujet];
+ *  chacun du bord de l'auteur, à la meilleure arme de mêlée tenue ou à celle du catalogue, ou de son véhicule, à son arme de
+ *  `choc` ; sur le jet de l'auteur, la touche est acquise. Une riposte (`sujet` autre que l'auteur, hors `frappeurs`) compte en
+ *  moins. SWC 05 ; HEPG 30 ; TOS 29 */
+function valeurDesFrappes(op: Extract<GameOp, { op: 'grantFreeAttack' }>, auteur: Combatant, { sujet, cible }: Pick<OpAttendue, 'sujet' | 'cible'>, { combatants = [], aSonAction = () => true, choc }: Pick<OpEvalCtx, 'combatants' | 'aSonAction' | 'choc'>, cat: Catalogue): number {
+  const bord = op.frappeurs || op.weapon === 'choc' ? bordDe(combatants, auteur, cat) : undefined;
+  if (op.weapon === 'choc') return bord && choc && effectivelyHostile(auteur, cible) ? finite(blessuresDUneTouche({ ...bord.vehicule, size: cible.size }, cible, choc, 0, cat), 0) : 0;
+  const frappeurs = (op.frappeurs ? ((op.frappeurs === 'attelage' ? bord?.betes : bord?.gens) ?? []).filter((c) => !isOutOfAction(c, cat)) : [sujet]).filter((c) => !op.sansAction || aSonAction(c));
   const riposte = !op.frappeurs && sujet.id !== auteur.id;
   const vise = riposte ? auteur : cible;
   if (!effectivelyHostile(auteur, riposte ? sujet : cible)) return 0;
@@ -687,7 +741,8 @@ export function parValeurAttendue(faire: Flow, auteur: Combatant, candidats: rea
  *  prix payé : chaque issue, à sa chance ; `plateau`, d'où `pourChaque` tire les adversaires Engagés ou désignés. #7491 */
 export function issuesDeLaManoeuvre(def: { readonly effects?: readonly { readonly on?: NonNullable<ManeuverDef['effects']>[number]['on']; readonly flow: Flow }[] }, auteur: Combatant, cible: Combatant, elan: number, cat: Catalogue, plateau: PlateauDeLIA = {}): { poids: number; ops: OpAttendue[] }[] {
   return (def.effects ?? []).reduce<{ poids: number; ops: OpAttendue[] }[]>((debuts, e) => {
-    const vise = e.on === 'soi' ? auteur : cible;
+    const vise = e.on === 'soi' ? auteur : e.on === 'sonVehicule' ? vehiculeDeBord(plateau.combatants ?? [], auteur, cat) : cible;
+    if (!vise) return debuts;
     // La cible de chaque nœud d'un sous-Flow joué contre un adversaire Engagé. HEPG 30
     const sousFlow = new Map<object, Combatant>();
     const contre = (adversaire: Combatant, faire: Flow): Flow => {
@@ -720,7 +775,7 @@ export function valeurDeLaManoeuvre(def: ManeuverDef, auteur: Combatant, cibles:
 /** La mesure d'une op qu'une issue d'`auteur` joue (`OpAttendue`), l'unité d'`opValue`. */
 const valeurDUneOp = (auteur: Combatant, ctx: OpEvalCtx & { indice?: number }) => ({ op, sujet, cible, defavorable }: OpAttendue): number => {
   const cat = catalogueDu(ctx);
-  if (op.op === 'grantFreeAttack') return valeurDesFrappes(op, auteur, { sujet, cible }, ctx.combatants ?? [], cat);
+  if (op.op === 'grantFreeAttack') return valeurDesFrappes(op, auteur, { sujet, cible }, ctx, cat);
   const nuit = opIsDamage(op) || opIsHostileControl(op, cat);
   if (effectivelyHostile(auteur, sujet)) return nuit ? harmOfOps(auteur, sujet, [op], cat, ctx.indice) : 0;
   if (!nuit) return opValue(op, auteur, sujet, ctx);

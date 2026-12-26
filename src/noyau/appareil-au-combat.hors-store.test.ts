@@ -495,11 +495,11 @@ describe('la mêlée contre un appareil', () => {
     expect(frapper(heros().id, 94)).toMatchObject({ hit: true, attackerDetail: { success: false } });
   });
 
-  it.each(['charrette', 'cogue'])('%s garde sa règle : aucune ligne, l’attaque ratée manque', (vehicule) => {
+  it.each(['charrette', 'cogue'])('%s garde sa règle : aucune ligne, l’attaque ratée touche d’office, à 0 DR (EDOC 07 l.314 ; MDG 13 l.612)', (vehicule) => {
     auPied(vehicule);
     expect(frapper(heros().id, 11)!.attackerDetail!.modsDR ?? []).not.toContainEqual(immobile);
     auPied(vehicule);
-    expect(frapper(heros().id, 94)!.hit).toBe(false);
+    expect(frapper(heros().id, 94)).toMatchObject({ hit: true, netSL: 0, attackerDetail: { success: false } });
   });
 
   it('un ennemi monté à bord frappe la coque en vol ; un occupant du même camp non', () => {

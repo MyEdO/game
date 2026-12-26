@@ -144,9 +144,9 @@ describe('la coque offre ses emplacements à la visée', () => {
     viser('essieu');
     viser('nacelle');
     expect(etat().refus?.raison).toMatchObject({ motif: 'choixInconnu', cle: 'nacelle', voies: ['essieu', 'plateau'] });
-    expect(etat().pendingAttack).toMatchObject({ emplacement: 'essieu', location: null });
+    expect(etat().pendingAttack).toMatchObject({ emplacement: { id: 'essieu' }, location: null });
     viser('tete');
-    expect(etat().pendingAttack).toMatchObject({ emplacement: 'essieu', location: null });
+    expect(etat().pendingAttack).toMatchObject({ emplacement: { id: 'essieu' }, location: null });
   });
 });
 
@@ -235,8 +235,8 @@ describe('où porte chaque coup sur un aéronef : le dé d’attaque inversé, a
     declarer();
     partie!.envoyer({ type: 'jetLancer', args: ['attaque'] });
     partie!.envoyer({ type: 'jetImposerLeResultat', args: ['attaque', 17] });
-    expect(etat().pendingAttack!.result).toMatchObject({ hit: true, critical: false, emplacement: lieu });
-    expect(fenetreDAttaque(etat())!.issue!.coup).toMatchObject({ chiffres: { emplacement: lieu } });
+    expect(etat().pendingAttack!.result).toMatchObject({ hit: true, critical: false, emplacement: { id: lieu } });
+    expect(fenetreDAttaque(etat())!.issue!.coup).toMatchObject({ chiffres: { emplacement: { id: lieu } } });
     partie!.envoyer({ type: 'jetValider', args: ['attaque'] });
     expect(touches()).toHaveLength(1);
     expect(redigerLEntree(touches()[0])).toMatch(new RegExp(`Coque.* \\(${lieu}\\) : `));
@@ -327,5 +327,15 @@ describe('les véhicules du livre (EDOC 07 l.190-249, l.332-347)', () => {
     expect(critiquesDits().map((c) => c.rangee?.id)).toEqual(['roue-cassee']);
     expect(hasCondition(enJeu(COQUE), 'vehicule-hors-d-usage', CAT)).toBe(true);
     expect(faitsDe(entrees()).filter((f) => OCCUPANTS.includes(f.cible))).toEqual([]);
+  });
+
+  it.each([['diligence', 'chargement', 1], ['charrette', 'roues', 10]] as [string, string, number][])('%s, %s : la bête qui la tire n’est pas un occupant (EDOC 07 l.343, l.347)', (vehicule, lieu, de) => {
+    face(vehicule, SOLDAT);
+    declarer();
+    viser(lieu);
+    enJeu(OCCUPANTS[0]).station = 'attelage';
+    for (const id of OCCUPANTS) enJeu(id).characteristics.endurance = 10;
+    frapper(de);
+    expect([...new Set(faitsDe(entrees()).filter((f) => f.genre === 'blessures' && OCCUPANTS.includes(f.cible)).map((f) => f.cible))]).toEqual([OCCUPANTS[1]]);
   });
 });

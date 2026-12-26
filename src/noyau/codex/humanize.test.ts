@@ -43,6 +43,17 @@ describe('humanize — registre JOUEUR', () => {
     expect(humanizeFlowSentence({ kind: 'test', test: { characteristic: 'force', opposed: { attacker: 'force' } }, reussite: rien, echec: rien }, AUCUN_ETAT, CAT)).toMatch(/^Jet opposé de Force : /);
   });
 
+  it('nœud `test` : sa Difficulté posée se dit, celle d’une autre voie et celle que décide une Condition aussi ; rien sans elle (#7491)', () => {
+    const rien: Flow = { kind: 'sequence', etapes: [] };
+    const jet = (test: Extract<Flow, { kind: 'test' }>['test']) => humanizeFlowSentence({ kind: 'test', test, reussite: rien, echec: rien }, AUCUN_ETAT, CAT).split(' : en cas')[0];
+    const [accessible, complexe] = [libelleDeDifficulte('accessible', '4e'), libelleDeDifficulte('complexe', '4e')];
+    expect(jet({ characteristic: 'force' })).toBe('Jet de Force');
+    expect(jet({ characteristic: 'force', difficulty: 'accessible' })).toBe(`Jet de Force ${accessible}`);
+    expect(jet({ characteristic: 'force', difficulty: 'accessible', ou: [{ characteristic: 'agilite', difficulty: 'complexe' }] })).toBe(`Jet de Force ou Agilité ${accessible} (Agilité : ${complexe})`);
+    const cond: Condition = { kind: 'compare', subject: { who: 'target', condition: 'extenue' }, op: '>=', value: 1 };
+    expect(jet({ characteristic: 'force', difficultyBy: [{ cond, difficulty: 'complexe' }, { cond, crans: 1 }, { cond, crans: -2 }] })).toMatch(/^Jet de Force \(.* si .*\) \(1 cran plus facile si .*\) \(2 crans plus difficile si .*\)$/);
+  });
+
   it('humanizeCondition : négation NATURELLE poussée dans la feuille (pas de « NON( … ) »)', () => {
     const c: Condition = { kind: 'not', of: { kind: 'has', who: 'target', what: 'talent', ref: { id: 'magie-des-arcanes', spec: 'feu' } } };
     expect(humanizeCondition(c, AUCUN_ETAT, false, CAT)).toBe('la cible ne possède pas le Talent Magie des Arcanes (Feu)');

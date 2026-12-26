@@ -202,6 +202,7 @@ export const contexteDeTestSchema = enumNomme({
   desDeuxArmes: 'en frappant des deux armes',
   etat: 'pour éviter ou retirer un État',
   froid: 'pour résister au froid',
+  conduite: 'pour manœuvrer un véhicule attelé',
   influence: 'pour résister au Charme et à l’Intimidation',
   empetre: 'pour éviter l’État Empêtré',
   chaleur: 'pour résister à la chaleur',
@@ -525,7 +526,6 @@ export const typeDeFoyerSchema = enumNomme({
   spell: 'Sort',
   psychology: 'État psychologique',
   symptome: 'Symptôme',
-  steamBreakdown: 'Panne de navire à vapeur',
   navalTrait: 'Trait de navire',
 });
 export type TypeDeFoyer = z.infer<typeof typeDeFoyerSchema>;
@@ -2200,6 +2200,8 @@ const optionsDeFormule = (soi: z.ZodType<unknown>, dialecte: DialecteDeFormule):
       marquerProduit(nommerChamps(z.strictObject({ niveauDuTalent: ref('talent') }), { niveauDuTalent: { label: "niveau du Talent" } }), 'optionsDeFormule', 'niveauDuTalent'),
       // LDB 23 l.118.
       marquerProduit(nommerChamps(z.strictObject({ tailleDuLieu: z.literal(true) }), { tailleDuLieu: { label: "Taille du lieu" } }), 'optionsDeFormule', 'tailleDuLieu'),
+      // EW 18 l.7-9.
+      marquerProduit(nommerChamps(z.strictObject({ reserve: enumNomme({ score: 'son score', marge: 'ce qui la sépare de son maximum' }) }), { reserve: { label: "réserve de son véhicule" } }), 'optionsDeFormule', 'reserve'),
       // DSLF 040 l.17.
       marquerProduit(nommerChamps(z.strictObject({ mise: z.literal(true) }), { mise: { label: "mise" } }), 'optionsDeFormule', 'mise'),
     ),

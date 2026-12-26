@@ -11,6 +11,8 @@
  *  - `summon`, `scheduleRespawn`, `interruptFocus`, `incantationImparfaite`, `lierLaBete`, `naitreLeFamilier`, `desapprendreLeTrait` (`opsDuWalkerDeCombat`, #5698, #7465) : sort, effet déclenché d'une source que
  *    `effectSourcesOf` énumère (crochets du walker de combat), hors des déclencheurs tirés hors du combat, et manœuvre sur
  *    soi (`resolveManeuver`), et la rangée d'une table de `tables.json`, que seul l'un d'eux tire ;
+ *  - `avancerLaCoque`, `conduire` (`opsDeConduite`, #7491) : les mêmes, moins la rangée de table, `runCombatFlow` ne les lisant
+ *    qu'au premier niveau d'une feuille ;
  *  - `push` (`poussees`, #5698) : les mêmes, moins la manœuvre ;
  *  - `teleport` (`teleportations`, #5698) : sort, dont le tour du lanceur garde ouvert le choix de la case d'arrivée, et
  *    effet d'une manœuvre, dont le tour de l'auteur fait de même (#7491) ;
@@ -23,8 +25,10 @@ import { describe, expect, it } from 'vitest';
 import { executeesDe, fenetreDeDeterminationSchema, flowSchema, gameOpSchema, passifsDe } from './mecanique';
 import { effectSchema, sceneFlowSchema, zoneBlastSchema } from '../defs-scenes/effets';
 import { rangee, schema as tablesSchema } from '../defs/tables';
+import etatsJson from '../../etats.json';
 import stationsJson from '../../stations.json';
 import tablesDeCoqueJson from '../../tables-de-coque.json';
+import { schema as etatsSchema } from '../defs/etats';
 import { schema as stationsSchema } from '../defs/stations';
 import { schema as tablesDeCoqueSchema } from '../defs/tables-de-coque';
 import { schema as psychologiesSchema } from '../defs/psychology';
@@ -80,6 +84,8 @@ const MARQUEUR = { op: 'breakBlade' };
 const INTERRUPTION = { op: 'interruptFocus' };
 const INVOCATION = { op: 'summon', creature: { id: CREATURE }, count: 1 };
 const RECONSTITUTION = { op: 'scheduleRespawn', creature: { id: 'self' }, delayDays: 1 };
+const AVANCE = { op: 'avancerLaCoque' };
+const CONDUITE = { op: 'conduire', virage: 90 };
 const IMPARFAITE = { op: 'incantationImparfaite', gravite: 'mineure' };
 const LIEN = { op: 'lierLaBete', trait: { id: 'familier-lie' } };
 const NAISSANCE = { op: 'naitreLeFamilier' };
@@ -135,6 +141,7 @@ const OUVERTS: { op: string; temoin: (c: Conteneur) => unknown; ouverts: Contene
     ouverts: ['sort (`spells.json` effects)', 'effet déclenché d’un Trait', 'effet déclenché d’un Talent', 'effet déclenché d’un État psychologique', 'effet à la touche d’un objet (`onHitEffects`)', 'effet déclenché d’une Manœuvre', 'passif d’un État psychologique'],
   },
   ...[INVOCATION, RECONSTITUTION, INTERRUPTION, IMPARFAITE, LIEN, NAISSANCE, DESAPPRENTISSAGE].map((temoin) => ({ op: temoin.op, temoin: () => temoin, ouverts: TOUS.filter((c) => c === 'consommable (`trappings.json` consumable)' || c === 'effet déclenché d’une Manœuvre' || c === 'effet déclenché d’un Domaine' || c === 'rangée `ops` de `tables.json`' || DU_WALKER.includes(c)) })),
+  ...[AVANCE, CONDUITE].map((temoin) => ({ op: temoin.op, temoin: () => temoin, ouverts: [...DU_WALKER, 'effet déclenché d’une Manœuvre'] as Conteneur[] })),
   { op: 'push', temoin: () => POUSSEE, ouverts: [...DU_WALKER, 'rangée `ops` de `tables.json`'] },
   { op: 'teleport', temoin: () => TELEPORTATION, ouverts: ['sort (`spells.json` effects)', 'effet déclenché d’une Manœuvre'] },
   { op: 'chain', temoin: () => REBOND, ouverts: ['sort (`spells.json` effects)'] },
@@ -151,6 +158,17 @@ describe('#7422 — l’op du walker de combat d’une manœuvre ne se joue que 
     expect(fautes(manoeuvresSchema, manoeuvre('soi', INVOCATION))).toEqual([]);
     for (const ciblage of ['melee', 'distance', 'zone', 'toutAutour']) expect(fautes(manoeuvresSchema, manoeuvre(ciblage, INVOCATION))).toEqual([REFUS]);
     expect(fautes(manoeuvresSchema, manoeuvre('melee', JOUEE))).toEqual([]);
+  });
+
+  it('#7491 — la route : elle mène à une seule cible par « vers », joue les ops de conduite et nulle autre du walker', () => {
+    const ROUTE = '0.effects manoeuvre-de-la-fixture-7422 : « avancerLaCoque » mène à une cible (« vers », un seul) et finit son avance (« reste ») sous le ciblage « surLaRoute », et sous lui seul.';
+    const sousLaRoute = (...ops: object[]) => manoeuvre('surLaRoute', JOUEE).map((m) => ({ ...m, effects: declenche(ops) }));
+    const [flanc, contact, reste] = [{ ...AVANCE, vers: 'flanc' }, { ...AVANCE, vers: 'contact' }, { ...AVANCE, reste: true }];
+    for (const ops of [[flanc], [contact, reste], [flanc, CONDUITE, AVANCE]]) expect(fautes(manoeuvresSchema, sousLaRoute(...ops))).toEqual([]);
+    for (const ops of [[AVANCE], [reste], [flanc, contact]]) expect(fautes(manoeuvresSchema, sousLaRoute(...ops))).toEqual([ROUTE]);
+    expect(fautes(manoeuvresSchema, sousLaRoute(flanc, INVOCATION))).toEqual([REFUS]);
+    for (const op of [flanc, reste]) expect(fautes(manoeuvresSchema, manoeuvre('soi', op))).toEqual([ROUTE]);
+    expect(gameOpSchema.safeParse({ ...flanc, reste: true }).success).toBe(false);
   });
 });
 
@@ -174,6 +192,7 @@ describe('#5676 — une op à crochet n’est exprimable que là où son exécut
     expect(fautes(effectSchema, feuille([MARQUEUR], 'groupe'))).toContain('ops.0.op « breakBlade » est une op interne au combat : ce conteneur ne la joue pas.');
     expect(fautes(flowSchema, effet([POUSSEE]))).toContain('effet.ops.0.op « push » est une poussée : ce conteneur ne la joue pas.');
     expect(fautes(flowSchema, effet([INVOCATION]))).toContain('effet.ops.0.op « summon » est une op du walker de combat : ce conteneur ne la joue pas.');
+    expect(fautes(rangee, { min: 1, max: 10, ops: [CONDUITE] })).toContain('ops.0.op « conduire » est une op de conduite d’un véhicule : ce conteneur ne la joue pas.');
     expect(fautes(champ('traits.json', 'effects'), declenche([TELEPORTATION]))).toContain('0.flow.effet.ops.0.op « teleport » est une téléportation : ce conteneur ne la joue pas.');
     expect(fautes(champ('traits.json', 'effects'), declenche([REBOND]))).toContain('0.flow.effet.ops.0.op « chain » est un rebond de Projectile magique : ce conteneur ne la joue pas.');
   });
@@ -241,6 +260,16 @@ describe('#5676 — le `delayed` d’une rangée en ligne ne se programme que da
 
   it('dans un Flow de catalogue : refusé comme op différée', () => {
     expect(fautes(flowSchema, effet([table([DIFFEREE])]))).toEqual(['effet.ops.0.entries.0.ops.0.op GameOp « rollTable » : « delayed » est une op différée : ce conteneur ne la joue pas.']);
+  });
+});
+
+describe('#7491 — une rangée en ligne ne porte aucune op de conduite', () => {
+  const enLigne = (op: unknown) => ({ op: 'rollTable', die: { n: 1, sides: 10 }, entries: [{ min: 1, max: 10, ops: [op] }] });
+  const refus = (op: { op: string }) => `0.flow.effet.ops.0.entries.0.ops.0.op GameOp « rollTable » : « ${op.op} » est une op de conduite d’un véhicule : ce conteneur ne la joue pas.`;
+
+  it.each(['maneuvers.json', 'traits.json'])('%s : refusée à son `op`', (dataset) => {
+    expect(fautes(champ(dataset, 'effects'), declenche([enLigne(JOUEE)]))).toEqual([]);
+    for (const op of [AVANCE, CONDUITE]) expect(fautes(champ(dataset, 'effects'), declenche([enLigne(op)]))).toEqual([refus(op)]);
   });
 });
 
@@ -507,6 +536,7 @@ describe('#7587 — ce qui se joue sans ouvrir de dé à la porte refuse le dé'
 
   it.each([
     ['l’effet d’une station', stationsSchema, stationsJson, 'passive'],
+    ['la sortie d’un État', etatsSchema, etatsJson, 'aLaSortie'],
     ['les Éclats d’une table de coque', tablesDeCoqueSchema, tablesDeCoqueJson, 'shrapnelHit'],
   ] as const)('%s', (_cas, schema, doc, champ) => {
     const avec = (amount: unknown) => fautes(schema, [{ ...doc[0], [champ]: [{ op: 'heal', amount }] }]);

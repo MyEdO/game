@@ -1,6 +1,7 @@
 /** Schéma de `tables-de-coque.json` — où un coup porte sur une coque, et ce qui vaut pour tous ses Critiques :
  *  MDG 13 l.571-601, l.656-668, l.678-688 ; MSRC 07 l.48-74 ; EER 014 l.49-115 ; DPG 28 l.25. */
 import { z } from 'zod';
+import { critiqueSurBlessuresSchema } from '../grammaire/critiqueSurBlessures';
 import { document } from '../grammaire/document';
 import { executeesDe, refuserLesDes } from '../grammaire/mecanique';
 import { ecartsDeCouverture, enumNomme } from '../grammaire/valeurs';
@@ -20,9 +21,13 @@ const doc = document(
     parDefaut: ref('localisationDeCoque').optional(),
     /** MDG 13 l.656 ; MSRC 07 l.74 ; EDOC 07 l.334 ; EER 014 l.62 */
     critiqueAZero: enumNomme({ toutCoup: 'Tout coup à 0 Blessure', depassement: 'Le coup qui dépasse les Blessures restantes' }),
+    /** EW 19 l.124 */
+    critiqueSurBlessures: critiqueSurBlessuresSchema.optional(),
+    /** EW 19 l.122 */
+    etatAZero: ref('etat').optional(),
     /** MDG 13 l.603-637 ; DPG 28 l.23 */
     comparaisonDesTailles: z.literal(true).optional(),
-    /** DPG 28 l.23 */
+    /** DPG 28 l.23 ; EW 19 l.116 */
     drDuDefenseurImmobile: z.number().int().negative().optional(),
     /** MDG 13 l.590-601 ; EER 014 l.68-105 */
     feu: feuDeCoqueSchema.optional(),
@@ -39,8 +44,10 @@ const doc = document(
     tirage: { label: 'Tirage de la localisation', hint: 'Où porte un coup, au dé à cent faces, selon la propulsion du véhicule, selon le côté d’où vient l’attaque ou en une seule colonne ; vide : aucun coup ne se localise' },
     parDefaut: { label: 'Localisation par défaut', hint: 'Celle qui encaisse le coup à l’équipage quand aucun marin n’est exposé, et le Critique que rien ne localise' },
     critiqueAZero: { label: 'Critique à 0 Blessure', hint: 'Le coup qui cause une Blessure critique sur une coque à bout de Blessures' },
+    critiqueSurBlessures: { label: 'Critique selon les Blessures', hint: 'Les Blessures d’une seule attaque qui causent ou permettent un Critique ; vide : tout Critique compte, aucune perte n’en cause' },
+    etatAZero: { label: 'État à 0 Blessure', hint: 'L’État que prend la coque réduite à 0 Blessure : plus de marche, plus de tir, plus de réserve ni de Critique ; vide : aucun' },
     comparaisonDesTailles: { label: 'Comparaison des Tailles', hint: 'Au corps à corps, le Bonus d’Endurance de la coque suit le tableau de comparaison des Tailles ; elle ignore aussi les tirs de petites armes. Vide : la coque encaisse comme un personnage' },
-    drDuDefenseurImmobile: { label: 'DR du défenseur immobile', hint: 'Attaqué au corps à corps à l’arrêt, ou depuis son bord, l’appareil ne jette pas et compte ce DR. Vide : l’attaque ne rencontre aucune opposition' },
+    drDuDefenseurImmobile: { label: 'DR du défenseur immobile', hint: 'Attaqué au corps à corps à l’arrêt, sans conducteur, ou depuis son bord, le véhicule ne jette pas et compte ce DR. Vide : l’attaque ne rencontre aucune opposition' },
     feu: { label: 'Feu à bord', hint: 'Ce qui ne brûle pas, où le feu se répand et ce qu’il gâte. Vide : la coque ne prend pas feu' },
     souffle: { label: 'Souffle d’une Explosion', hint: 'Qui une Explosion prend à bord, et la Difficulté de l’éviter. Vide : tout l’équipage exposé, sans Test' },
     reparations: { label: 'Réparations', hint: 'Ce que le groupe répare en route avec les outils du Métier, et ce que rend le chantier d’une ville. Vide : rien' },

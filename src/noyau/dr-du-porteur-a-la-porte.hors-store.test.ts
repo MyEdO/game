@@ -243,8 +243,8 @@ describe('le marin d’un Test d’équipage (MDG 09 l.54)', () => {
   it('forcé sous une avarie de −9 DR, il garde un DR d’au moins 1 (LDB 17 l.68)', () => {
     const cle = 'voiles-trouees'; // MDG 13 l.710-714
     const barreur = combattantDeTest({ id: 'T', label: 'T', kind: 'heros', characteristics: { agilite: 30 }, skills: [{ ...NAVIGATION, characteristic: 'agilite', advances: 5 }] });
-    const force = (n: number) => forceCrewRole(barreur, 'timonier', NAVIGATION, false, undefined, Array.from({ length: n }, () => cle))!;
-    const parAvarie = drDuCritiqueDeNavire([cle], 'voile');
+    const force = (n: number) => forceCrewRole(barreur, 'timonier', NAVIGATION, false, undefined, { critEntriesSuffered: Array.from({ length: n }, () => cle), conditions: [] })!;
+    const parAvarie = drDuCritiqueDeNavire({ critEntriesSuffered: [cle], conditions: [] }, { id: 'voile' });
     expect([force(0).sl, force(9).sl], `${parAvarie} DR par avarie`).toEqual([3, 1]);
   });
 

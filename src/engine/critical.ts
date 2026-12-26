@@ -34,7 +34,7 @@ import { auPlus } from './formule';
 import { type Formula, type GameOp } from './ops';
 import { isStructure, isEngin, isInanimate } from './structures';
 import { isVehicle, type CoqueEnVoie } from './coque';
-import { tableDeLaCoque } from './shipBuild';
+import { etatAZeroTenu, tableDeLaCoque } from './shipBuild';
 import { usesSuddenDeath } from './conditions';
 
 export type { CritTableKey, JeuDeCritique };
@@ -253,6 +253,8 @@ interface RegimeDePorteur {
   passageAZeroEstCoupCritique(jeu: JeuDeCritique): boolean;
   /** LDB 63 l.30 : la victime choisit (fenêtre Dévier/Subir). */
   fenetre: boolean;
+  /** Ce que les Blessures d'une attaque règlent de ses Critiques (`tables-de-coque.json`). EW 19 l.124 */
+  surBlessures?: { seuil?: number; minimum?: number };
   /** Le coup se clôt sur les PB du porteur : Premier sang, 0 PB (LDB 18 l.15), liens levés ; AA 10 l.127. */
   clore: boolean;
 }
@@ -285,8 +287,10 @@ export function regimeDePorteur(
 ): RegimeDePorteur {
   const porteur = porteurDeCritique(c);
   const regime = REGIMES_DE_PORTEUR[porteur];
-  const critiqueAZero = porteur === 'coque' ? tableDeLaCoque(c, cat)?.critiqueAZero : undefined;
-  return critiqueAZero ? { ...regime, aZeroToutCoup: critiqueAZero === 'toutCoup', depassement: critiqueAZero === 'depassement' } : regime;
+  const table = porteur === 'coque' ? tableDeLaCoque(c, cat) : undefined;
+  if (!table) return regime;
+  const { critiqueAZero, critiqueSurBlessures: surBlessures } = table;
+  return { ...regime, aZeroToutCoup: critiqueAZero === 'toutCoup', depassement: critiqueAZero === 'depassement', ...(surBlessures ? { surBlessures } : {}) };
 }
 
 /** La Localisation de la Blessure critique se relance-t-elle ? SEUL prédicat, lu à la naissance du coup ;
@@ -322,6 +326,8 @@ function compteNe(critiques: readonly CritiqueDuCoup[], mortSubite: boolean, rel
  * Les Blessures critiques d'UN coup, dans leur ordre d'application — SOURCE UNIQUE du compte, pour l'arme
  * et la magie. `coup.relance` est le verdict de `relanceLaLocalisation`, jamais recalculé ici.
  * Prise : ADE II 08 l.296, l.300 ; MDG 13 l.605, l.614 ; LDB 85 l.98, l.278 ; LDB 47 l.358.
+ * Coque à `surBlessures` : une attaque seule ouvre, au `seuil` ou au Critique d'au moins `minimum` Blessures ; plus rien une fois
+ * son État à 0 Blessure tenu. EW 19 l.122-124.
  * Mort subite : LDB 18 l.44, l.46 ; AA 07 l.65, l.67 ; CRB 038 l.96-98 ; #1595 c.6219992594.
  */
 export function critiquesDuCoup(
@@ -335,12 +341,16 @@ export function critiquesDuCoup(
     const seuilAtteint = jeu === 'crb' ? atteintZero(lost, current) : depasse(jeu, coup.touche, lost, current);
     return compteNe([], R.depassement && jeu !== 'aa' && seuilAtteint, false, lost);
   }
+  const { surBlessures } = R;
+  if (surBlessures && (!coup.touche || etatAZeroTenu(c, cat))) return compteNe([], false, false, lost);
   const overkill = Math.max(0, lost - current);
   const critiques: CritiqueDuCoup[] = [];
   const cc = coup.coupCritique !== null && R.coupCritiqueCompte(lost, current);
   if (cc) critiques.push({ origine: 'coup-critique', overkill: R.coupCritiqueNu(jeu) ? 0 : overkill });
   else if (coup.touche && R.aZeroToutCoup && current <= 0) critiques.push({ origine: 'a-zero', overkill });
   if (R.depassement && (coup.critiqueAZero ? atteintZero(lost, current) : depasse(jeu, coup.touche, lost, current))) critiques.push({ origine: coup.touche && R.passageAZeroEstCoupCritique(jeu) ? 'coup-critique' : 'depassement', overkill });
+  if (lost < (surBlessures?.minimum ?? 0)) critiques.length = 0;
+  if (surBlessures?.seuil !== undefined && lost >= surBlessures.seuil) critiques.push({ origine: 'imposee', overkill });
   // CRB 038 l.45+51+53 ; #6164 c.7652331641
   if (jeu === 'crb' && R.plafond(jeu) === 2) critiques.reverse();
   return compteNe(critiques.slice(0, R.plafond(jeu)), false, coup.relance, lost);

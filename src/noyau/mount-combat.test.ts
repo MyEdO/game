@@ -98,7 +98,7 @@ describe('cibler le cavalier quand on est plus petit que sa monture (LDB 14 l.18
 
 describe('Esquive montée (LDB 14 l.184 ; LDB 10 l.30 ; CRB 036 l.244 ; CRB 021 l.698-700)', () => {
   const acrobate = [{ talentId: TALENT_ACROBATE, times: 1 }] as Combatant['talents'];
-  const esquive = (cat: Catalogue, extra: Partial<Combatant>) => montants(mountedDodgeMods(mk('x', 'moyenne', extra), cat));
+  const esquive = (cat: Catalogue, extra: Partial<Combatant>) => montants(mountedDodgeMods([], mk('x', 'moyenne', extra), cat));
 
   it('5e : Désavantage à cheval, levé par qui ignore la règle ; rien à pied', () => {
     expect([esquive(CAT_5E, { mountId: 'h' }), esquive(CAT_5E, { mountId: 'h', talents: acrobate }), esquive(CAT_5E, {})]).toEqual([['desavantage'], [], []]);

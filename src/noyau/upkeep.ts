@@ -47,7 +47,7 @@ import {
   rendreLeCiel,
   tempsSubiPar,
 } from './meteoDuLieu';
-import { engagerLesRecueillis, porteursABord, tickCampaignVesselWeek } from './shipCrew';
+import { engagerLesRecueillis, porteursABord, reposerLesBlesses, tickCampaignVesselWeek } from './shipCrew';
 import { cloreLAventureDesRunes } from './defautsDeRune';
 import { jugerLesTrainsDeVie } from './trainDeVie';
 import { soignerLesCompagnies } from './medicFlow';
@@ -96,6 +96,7 @@ import {
   type LotDeVivres,
 } from '../engine/provisions';
 import { coqueVisee, faitsDesVivres, navireVise } from './navireOps';
+import { persistHullWounds } from './seaVoyageFlow';
 import { rendreLesAvaries } from './reparationEnRoute';
 import { peutTenter, testValue } from '../engine/skills';
 import { estUnAnimal, HEAL_SKILL, SOIN_AUX_ANIMAUX } from '../engine/healing';
@@ -143,7 +144,7 @@ import { tickTraumaRecovery } from '../engine/trauma';
 import { applyOps } from '../engine/ops';
 import { rechargerPourLAventure } from '../engine/recharge';
 import { traitCapability } from '../engine/traits/dispatch';
-import { fireWakeTriggers } from './clockHooks';
+import { coquesHorsBataille, fireWakeTriggers } from './clockHooks';
 import { fichesGardees, veilleursDeLaScene } from './monde/sceneNpc';
 import { garderLesFichesDesPnj, hebergerLePnjGarde } from './combatPlacement';
 import { bus, EVT } from './bus';
@@ -323,16 +324,17 @@ export function vivreLesMaladiesDuPas(get: Get, set: Set, depuis: number): void 
 }
 
 /** Joue `geste` sur chaque porteur que l'horloge suit : le groupe, les réservistes suivis (MyEdO/game#5302), les détenus,
- *  les bêtes et serviteurs suivis (`betesEntretenues`, #6159, #6536, #7726), les combattants d'une bataille en cours et les fiches de PNJ
- *  gardées. `geste` reçoit si l'entretien suit aussi ce porteur (un adversaire n'en est pas) et la scène qui garde sa fiche ; il
- *  rend `true` s'il a touché son porteur ; l'état s'écrit alors. */
+ *  les bêtes et serviteurs suivis (`betesEntretenues`, #6159, #6536, #7726), la coque du trajet et celle du navire de campagne, les combattants
+ *  d'une bataille en cours et les fiches de PNJ gardées. `geste` reçoit si l'entretien suit aussi ce porteur (un adversaire n'en
+ *  est pas) et la scène qui garde sa fiche ; il rend `true` s'il a touché son porteur ; l'état s'écrit alors. */
 function surLesPorteursDHorloge(get: Get, set: Set, geste: (h: Combatant, place: { suivi: boolean; sceneId?: string }) => boolean): void {
   const reserve = reserveSoumiseALEntretien(get()).map((m) => m.heros);
   const detenus = get().detenus.map((d) => d.heros);
   const gardees = fichesGardees(get());
   // Chaque porteur une fois, sur sa copie vivante : un héros ou un PNJ de scène en bataille l'est par sa copie, que la
   // sortie de rencontre reporte sur sa fiche (`REPORT_DE_COMBATTANT`).
-  const suivis = [...get().party, ...reserve, ...detenus, ...betesEntretenues(get()).map((b) => b.heros), ...gardees.map((g) => g.fiche)];
+  const coques = coquesHorsBataille(get());
+  const suivis = [...get().party, ...reserve, ...detenus, ...betesEntretenues(get()).map((b) => b.heros), ...coques, ...gardees.map((g) => g.fiche)];
   const idsSuivis = new Set(suivis.map((h) => h.id));
   let touche = false;
   for (const h of avecLaBataille(get(), suivis)) {
@@ -342,6 +344,7 @@ function surLesPorteursDHorloge(get: Get, set: Set, geste: (h: Combatant, place:
     const { compagnies, detenus: gardes } = ecrireActeur(get(), [...reserve, ...detenus].map((h) => h.id), (h) => h);
     set({ party: [...get().party], compagnies, detenus: gardes, possessions: possessionsDesBetesTouchees(get()) });
     garderSousLeursScenes(get, set, gardees);
+    for (const coque of coques) persistHullWounds(get, set, coque);
   }
 }
 
@@ -498,7 +501,7 @@ const rechargee = (it: ItemInstance): ItemInstance => {
 };
 
 /** Rend leurs usages par aventure aux objets de chaque héros placé (`herosPlaces`), aux `items` de chaque possession non détruite, à la pièce d'un engin
- *  et à celles du navire de campagne (MyEdO/game#7464 ; #6267), mène à terme les défauts de rune (`cloreLAventureDesRunes`), et purge des héros, des bêtes et des serviteurs les effets « pour la prochaine aventure » (`ActiveEffect.duration.scale === 'adventure'` —
+ *  et à celles du navire de campagne (MyEdO/game#7464 ; #6267), mène à terme les défauts de rune (`cloreLAventureDesRunes`), et purge des héros, des bêtes et des serviteurs les effets d'une aventure (`ActiveEffect.duration.scale === 'adventure'` —
  *  LDB 23 l.209/218/234 : Entraînement au Combat, Observer une cible, Réputation ; l'échange de ravitaillement et le
  *  blocus et le Guet renforcé des lieux, Lustria 86 l.37, Lustria 87 l.75, DSLF 084 l.18 ; les réparations de fortune du navire, DPG 28 l.25) : la borne « fin d'aventure » n'a pas d'échéance chiffrable à la pose — elle est la PROCHAINE
  *  ouverture d'interlude (`ouvrirLInterlude`, seul appelant). RENVOIE les dissipations, déjà au journal. */
@@ -1461,6 +1464,7 @@ export function runDailyUpkeep(
     for (const [id, part] of Object.entries(nuitPayee ?? {})) dater(id, today, toBrass(part));
     garderSousLeursScenes(get, set, gardees);
     if (reposDesGardes.length) get().ecrireAuJournal(reposDesGardes);
+    lines.push(...lignesDEntretien(reposerLesBlesses(get, set, today - last)));
     lines.push(...lignesDEntretien(tickCampaignVesselWeek(get, set, today, (de) => opts.onDeferTest({ ...de, heroId: WORLD_STEP_OWNER, day: today }))));
     lines.push(...reglerLesGages(get, set, today).map(({ entree, compagnie }) => ({ entree, actorId: compagnie })));
     suivreLesAffiches(get, set, today);

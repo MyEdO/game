@@ -119840,6 +119840,91 @@
     }
   },
   {
+    "id": "poisson-volant-geant",
+    "type": "creatures",
+    "label": "Poisson volant géant",
+    "title": null,
+    "folder": "Bestiaire d'Ulthuan",
+    "trappings": [],
+    "spells": [],
+    "talents": [],
+    "skills": [],
+    "optionals": [
+      {
+        "id": "dresse-dompte"
+      },
+      {
+        "id": "dresse-trait"
+      },
+      {
+        "id": "dresse-guerre"
+      }
+    ],
+    "char": {
+      "M": 8,
+      "capacite-de-combat": 35,
+      "capacite-de-tir": null,
+      "force": 45,
+      "endurance": 40,
+      "initiative": 45,
+      "agilite": 50,
+      "dexterite": null,
+      "intelligence": 10,
+      "force-mentale": 25,
+      "sociabilite": null,
+      "B": 30
+    },
+    "traits": [
+      {
+        "id": "amphibie"
+      },
+      {
+        "id": "bestial"
+      },
+      {
+        "id": "creature-marine"
+      },
+      {
+        "id": "a-sang-froid"
+      },
+      {
+        "id": "taille",
+        "arg": "grande"
+      },
+      {
+        "id": "arme",
+        "value": 7,
+        "natural": true
+      }
+    ],
+    "source": {
+      "book": "sea-wardens-of-cothique",
+      "page": 79,
+      "note": "SWC 05 l.145"
+    },
+    "maison": "Aucun livre n’imprime le profil des poissons volants qui tirent les chars des Asurs (SWC 05 l.145) : le squale du bestiaire, plus vif et moins féroce, à la Taille d’une bête de trait.",
+    "appearance": {
+      "species": "requin"
+    },
+    "grantGroups": [
+      "bete"
+    ],
+    "milieux": [
+      "mer"
+    ],
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "sea-wardens-of-cothique",
+        "page": 79,
+        "note": "SWC 05 l.145"
+      }
+    },
+    "harvest": {
+      "rarity": "exotique",
+      "maison": "Bête d’Ulthuan, qu’il faut rapporter d’outre-mer comme le Carnosaure (ZI 13 l.331)."
+    }
+  },
+  {
     "id": "kraken",
     "type": "creatures",
     "label": "Kraken",

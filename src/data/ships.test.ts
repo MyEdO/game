@@ -33,10 +33,10 @@ describe('Navires MDG (ch.12) — profils en donnée', () => {
 
   // MDG 12 l.89, l.91
   it.each([
-    ['barque-fluviale', { crew: 2, manoeuvre: 2 }],
-    ['barge-fluviale', { crew: 4, manoeuvre: 0 }],
+    ['barque-fluviale', { manoeuvre: 2, ship: { crew: 2 } }],
+    ['barge-fluviale', { manoeuvre: 0, ship: { crew: 4 } }],
   ] as const)('profil naval de %s', (id, profil) => {
-    expect(findVehicleById(id)?.ship).toMatchObject(profil);
+    expect(findVehicleById(id)).toMatchObject(profil);
   });
 
   // MSRC 07 l.174-178 ; MDG 12 l.89-93
@@ -79,10 +79,10 @@ describe('Navires MDG (ch.12) — profils en donnée', () => {
 
   it('Bateau-trésor cathayen : ligne verbatim de la table (MDG 12 l.105)', () => {
     const bt = ships.find((s) => s.id === 'bateau-tresor-cathayen')!;
-    expect(bt.purchase!.price.gold).toBe(10000);
+    expect(bt.purchase!.price!.gold).toBe(10000);
     expect(bt.hull!.char).toEqual({ endurance: 50, B: 400 });
     expect(rigDuNavire(bt, catalogueDuProcessus())).toBe('voile');
-    expect(bt.ship!).toMatchObject({ crew: 220, manoeuvre: 0, lengthM: 130, capacity: 4000 });
+    expect(bt).toMatchObject({ manoeuvre: 0, ship: { crew: 220, lengthM: 130, capacity: 4000 } });
     expect(bt.propulsions).toEqual([{ propulsion: { id: 'voile' }, m: 9, crew: 200, spec: expect.any(String) }]);
   });
 
@@ -103,8 +103,8 @@ describe('Tables d’une COQUE — chaque voie cite la sienne, chaque localisati
     [...new Set((tirage?.entries ?? []).flatMap(({ min: _min, max: _max, ...lieux }) => Object.values(lieux).map((lieu) => lieu.id)))];
   const frappeEquipage = (id: string) => entreeDe('localisationsDeCoque', id, cat)?.frappeEquipage === true;
 
-  it('chaque voie cite sa table (MDG 13 l.568-582, l.656 ; MSRC 07 l.48-94 ; EDOC 07 l.200 ; EER 014 l.49-58)', () => {
-    expect(voiesDeDeplacement.map((v) => [v.id, v.tableDeCoque?.id])).toEqual([['terrestre', 'vehicule-a-quatre-roues'], ['fluvial', 'navire-fluvial'], ['maritime', 'navire'], ['aerien', 'dirigeable']]);
+  it('chaque voie cite sa table (MDG 13 l.568-582, l.656 ; MSRC 07 l.48-94 ; EDOC 07 l.200 ; EER 014 l.49-58 ; DPG 30 l.107)', () => {
+    expect(voiesDeDeplacement.map((v) => [v.id, v.tableDeCoque?.id])).toEqual([['terrestre', 'vehicule-a-quatre-roues'], ['fluvial', 'navire-fluvial'], ['maritime', 'navire'], ['aerien', 'dirigeable'], ['sous-marin', 'navire']]);
   });
 
   it('la table du dirigeable, verbatim ; celle d’un appareil sans enveloppe lit la Coque à la place du Ballon (EER 014 l.53-62)', () => {
@@ -125,7 +125,7 @@ describe('Tables d’une COQUE — chaque voie cite la sienne, chaque localisati
   it('chaque aéronef lit sa table, sans gréement ; en l’air, une barge et une diligence gardent la leur (DPG 28 l.27 ; DPG 29 l.29-36)', () => {
     const aeronefs = vehicles.filter((v) => v.voies.some(({ voie }) => voie.id === 'aerien'));
     expect(aeronefs.map((v) => [v.id, rigDuNavire(v, cat), tableDeLaCoque(vehicleCombatant(v)!, cat)?.id])).toEqual([
-      ['gyrocoptere', null, 'gyrocoptere'], ['gyrobombardier', null, 'gyrocoptere'],
+      ['char-fend-ciel', null, 'vehicule-a-deux-roues'], ['gyrocoptere', null, 'gyrocoptere'], ['gyrobombardier', null, 'gyrocoptere'],
       ...['gyrocoptere-au-canon-a-soufre', 'gyrocoptere-sans-canon', 'gyrocoptere-rapide', 'gyrocoptere-de-bat', 'gyrocoptere-de-bat-arme', 'gyrobombardier-de-ravitaillement'].map((id) => [id, null, 'gyrocoptere']), ['ballon-de-guerre', null, 'dirigeable'],
       ['dirigeable-petit', null, 'dirigeable'], ['dirigeable-moyen', null, 'dirigeable'], ['dirigeable-grand', null, 'dirigeable'],
     ]);
@@ -145,9 +145,9 @@ describe('Tables d’une COQUE — chaque voie cite la sienne, chaque localisati
     expect(sous('navire').error?.issues.map((i) => i.message)).toEqual([expect.stringContaining('aucune des siennes n\'a de colonne')]);
   });
 
-  it('la localisation par défaut d’une table a son document (MDG 13 l.584 ; MSRC 07 l.70)', () => {
+  it('la localisation par défaut d’une table a son document (MDG 13 l.584 ; MSRC 07 l.70 ; EW 19 l.124)', () => {
     expect(tables.flatMap(({ id, parDefaut }) => (parDefaut ? [[id, critiquesDeLaTable(id, parDefaut.id, cat)?.document.id]] : [])))
-      .toEqual([['navire', 'navire-coque'], ['navire-fluvial', 'navire-fluvial-coque'], ['dirigeable', 'aeronef-coque'], ['gyrocoptere', 'aeronef-coque']]);
+      .toEqual([['navire', 'navire-coque'], ['navire-fluvial', 'navire-fluvial-coque'], ['engin-a-vapeur', 'engin-a-vapeur-rouages'], ['dirigeable', 'aeronef-coque'], ['gyrocoptere', 'aeronef-coque']]);
   });
 });
 
@@ -156,15 +156,18 @@ describe('Taille et Dégâts des véhicules (DPG 28 l.23)', () => {
     const cat = catalogueDuProcessus();
     expect(collectionDuCatalogue('tablesDeCoque', cat).filter((t) => t.comparaisonDesTailles).map((t) => t.id)).toEqual(['navire', 'navire-fluvial']);
     const lues = vehicles.filter((v) => v.hull).map((v) => [v.voies[0].voie.id, tableDeLaCoque(vehicleCombatant(v)!, cat)?.comparaisonDesTailles ?? false]);
-    expect([...new Set(lues.map((l) => l.join(' ')))].sort()).toEqual(['aerien false', 'fluvial true', 'maritime true', 'terrestre false']);
+    expect([...new Set(lues.map((l) => l.join(' ')))].sort()).toEqual(['aerien false', 'fluvial true', 'maritime false', 'maritime true', 'terrestre false']);
   });
 
-  it('les aéronefs seuls ont une Taille, sur leur combattant aussi, sans toucher à leurs Blessures', () => {
+  it('les aéronefs, les chars, les chariots et les tanks seuls ont une Taille, sur leur combattant aussi, sans toucher à leurs Blessures', () => {
     const tailles = vehicles.flatMap((v) => (v.hull?.size ? [[v.id, vehicleCombatant(v)!.size]] : []));
     expect(Object.fromEntries(tailles)).toEqual({
+      diligence: 'grande', charrette: 'grande', 'chariot-leger': 'grande', 'chariot-moyen': 'grande', 'chariot-lourd': 'grande', 'char-leger': 'grande', 'char-moyen': 'grande',
+      'char-de-tiranoc': 'grande', 'char-des-lions-blancs': 'grande', 'char-lourd': 'grande', 'char-scourgerunner': 'grande', 'char-de-sang-froid': 'grande', 'char-fend-ciel': 'grande', 'char-fend-maree': 'grande',
       gyrocoptere: 'enorme', gyrobombardier: 'enorme', 'gyrocoptere-au-canon-a-soufre': 'enorme', 'gyrocoptere-sans-canon': 'enorme', 'gyrocoptere-rapide': 'enorme',
       'gyrocoptere-de-bat': 'enorme', 'gyrocoptere-de-bat-arme': 'enorme', 'gyrobombardier-de-ravitaillement': 'enorme', 'ballon-de-guerre': 'enorme',
       'dirigeable-petit': 'monstrueuse', 'dirigeable-moyen': 'monstrueuse', 'dirigeable-grand': 'monstrueuse',
+      'tank-a-vapeur-au-triple-canon': 'enorme', 'tank-a-vapeur-au-canon-a-vapeur': 'enorme',
     });
     for (const v of vehicles.filter((w) => w.hull)) {
       const c = vehicleCombatant(v)!;
@@ -218,7 +221,8 @@ describe('Navires des Hauts elfes (HEPG 11 l.37-44 ; HEPG 13 l.11-15)', () => {
     ['torda', 4, 6, 2, 1, 20, 40, 65, 50, 10],
   ] as const)('%s : profil imprimé, appareille et tient sa vitesse', (id, crew, m, voiliers, manoeuvre, lengthM, endurance, B, capacity, jours) => {
     const navire = findVehicleById(id)!;
-    expect(navire.ship).toMatchObject({ crew, manoeuvre, lengthM, capacity });
+    expect(navire.ship).toMatchObject({ crew, lengthM, capacity });
+    expect(navire.manoeuvre).toBe(manoeuvre);
     expect(navire.hull!.char).toEqual({ endurance, B });
     expect(navire.propulsions).toEqual([expect.objectContaining({ m, crew: voiliers })]);
     const enRoute = { vehicleId: id };

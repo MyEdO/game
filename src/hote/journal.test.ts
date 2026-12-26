@@ -408,7 +408,7 @@ describe('le journal rédige un coup (#4574)', () => {
   it('une touche sans prise ne chiffre rien ; l’Éthéré, le Bouclier anti-flèches et l’Empoignade se disent (LDB 85 l.134 ; LDB 14 l.159)', () => {
     expect(redigerLEntree(coup(touche, {}, { sansPrise: 'sauvegarde' }))).toBe('Brawn touche Gobelin (Corps), mais la sauvegarde ignore le coup.');
     expect(redigerLEntree(coup({ ...touche, surSoi: true }, {}, {}))).toMatch(/^Brawn se touche \(Corps\) : /);
-    expect(redigerLEntree(entreeDeDonnee({ category: 'oups', id: 'arme-qui-explose' }, { nature: 'maladresse', nom: fixtureText('Brawn'), jet: 9, libelle: fixtureText('L’arme explose.') }))).toBe('Brawn — Maladresse ! 9 : L’arme explose.');
+    expect(redigerLEntree(entreeDeDonnee({ category: 'issuesDIncidentDeTir', id: 'arme-qui-explose' }, { nature: 'maladresse', nom: fixtureText('Brawn'), jet: 9, libelle: fixtureText('L’arme explose.') }))).toBe('Brawn — Maladresse ! 9 : L’arme explose.');
     expect(redigerLEntree(coup(touche, {}, { sansPrise: 'ethere' }))).toBe('Brawn touche Gobelin… mais le coup passe au travers (seules les attaques magiques la blessent).');
     expect(redigerLEntree(coup(touche, {}, { sansPrise: 'bouclier-anti-fleches' }))).toBe('Le projectile se désagrège en entrant dans la zone — Gobelin est indemne (Bouclier anti-flèches).');
     expect(redigerLEntree(coup(touche, {}, { sansPrise: 'empoignade' }))).toBe('Brawn touche Gobelin (Corps). Brawn empoigne Gobelin : ils sont Empoignés et Gobelin gagne l’État Empêtré.');
@@ -535,9 +535,9 @@ describe('le journal rédige le Round d’un Test étendu, par son test et sa ph
       [{ sorte: 'etendu', test: 'scene', objet: serrure, cumul: 2, cible: 6 }, 'Serrure : DR cumulé 2 / 6.', 'neutre'],
       [{ sorte: 'etendu', test: 'scene', objet: serrure, cumul: 7, cible: 6 }, 'Serrure : réussi (DR cumulé 7 / 6).', 'neutre'],
       [{ sorte: 'etendu', test: 'scene', objet: serrure, cumul: 3, cible: 6, echoue: true }, 'Serrure : échoué (DR cumulé 3 / 6).', 'echec'],
-      [{ sorte: 'etendu', test: 'degagement', objet: debris, cumul: 3, cible: 6 }, 'Débris : le dégagement progresse (3/6 DR).', 'neutre'],
-      [{ sorte: 'etendu', test: 'degagement', objet: debris, cumul: 6, cible: 6 }, 'Débris : le dégagement progresse (6/6 DR).', 'neutre'],
-      [{ sorte: 'etendu', test: 'degagement', objet: debris, cumul: 0, cible: 6, echoue: true }, 'Débris : le dégagement échoue, il repart de zéro.', 'echec'],
+      [{ sorte: 'etendu', test: 'degagement', objet: debris, cumul: 3, cible: 6 }, 'Débris : l’effort de l’équipage progresse (3/6 DR).', 'neutre'],
+      [{ sorte: 'etendu', test: 'degagement', objet: debris, cumul: 6, cible: 6 }, 'Débris : l’effort de l’équipage progresse (6/6 DR).', 'neutre'],
+      [{ sorte: 'etendu', test: 'degagement', objet: debris, cumul: 0, cible: 6, echoue: true }, 'Débris : l’effort de l’équipage échoue, il repart de zéro.', 'echec'],
       [{ sorte: 'etendu', test: 'evasion', objet: remous, cumul: 4, cible: 10 }, 'Remous : évasion 4/10 DR.', 'neutre'],
       [{ sorte: 'etendu', test: 'evasion', objet: remous, cumul: 11, cible: 10 }, "Remous : le navire s'en arrache (11/10 DR).", 'neutre'],
       [{ sorte: 'etendu', test: 'evasion', objet: remous, cumul: 0, cible: 10, echoue: true }, "Remous : l'évasion échoue, elle repart de zéro.", 'echec'],
@@ -550,9 +550,9 @@ describe('le journal rédige le Round d’un Test étendu, par son test et sa ph
       [{ sorte: 'etendu', test: 'foyer', objet: fixtureText('Feu éteint'), cumul: 4, cible: 10 }, 'Feu éteint : le charbon se retire du foyer (4/10 DR).', 'neutre'],
       [{ sorte: 'etendu', test: 'foyer', objet: fixtureText('Feu éteint'), cumul: 11, cible: 10 }, 'Feu éteint : le foyer est vidé (11/10 DR).', 'neutre'],
       [{ sorte: 'etendu', test: 'foyer', objet: fixtureText('Feu éteint'), cumul: 0, cible: 10, echoue: true }, 'Feu éteint : le retrait du charbon échoue, il repart de zéro.', 'echec'],
-      [{ sorte: 'etendu', test: 'voile', objet: mouette, cumul: 5, cible: 80 }, 'La Mouette : voile improvisée, 5/80 DR.', 'neutre'],
-      [{ sorte: 'etendu', test: 'voile', objet: mouette, cumul: 80, cible: 80 }, 'L’équipage a installé une voile improvisée.', 'neutre'],
-      [{ sorte: 'etendu', test: 'voile', objet: mouette, cumul: 0, cible: 80, echoue: true }, "La Mouette : l'installation de la voile improvisée échoue, elle repart de zéro.", 'echec'],
+      [{ sorte: 'etendu', test: 'reparation', objet: mouette, cumul: 5, cible: 80 }, 'Réparation de « La Mouette » : 5/80 DR.', 'neutre'],
+      [{ sorte: 'etendu', test: 'reparation', objet: mouette, cumul: 80, cible: 80 }, 'Réparation de « La Mouette » : l’ouvrage est achevé.', 'neutre'],
+      [{ sorte: 'etendu', test: 'reparation', objet: mouette, cumul: 0, cible: 80, echoue: true }, 'Réparation de « La Mouette » : l’ouvrage échoue, il repart de zéro.', 'echec'],
     ];
     expect(cas.map(([e]) => [redigerLEntree(e), tonDeLEntree(e)])).toEqual(cas.map(([, phrase, ton]) => [phrase, ton]));
   });
@@ -1307,6 +1307,10 @@ describe('le journal rédige l’op, l’Effet, l’événement ou l’étape re
       [{ motif: 'critiqueEcartee', cause: 'premiereDuJour' }, 'Cobaye ignore sa première Blessure Critique du jour.'],
       [{ motif: 'critiqueEcartee', cause: 'equipageEpargne' }, "Cobaye : le Critique vise l'Équipage, que ce voyage épargne."],
       [{ motif: 'critiqueEcartee', cause: 'sansTable' }, t('cf.coqueSansCritique', { name: 'Cobaye' })],
+      [{ motif: 'critiqueEcartee', cause: 'inapplicable', rangee: 'canon-perdu', par: 'canon-detache' },
+        `Cobaye : « ${refLabel('rangeesDeCritiqueDeCoque', { id: 'canon-perdu' })} » est sans objet à bord, « ${refLabel('rangeesDeCritiqueDeCoque', { id: 'canon-detache' })} » joue à la place.`],
+      [{ motif: 'critiqueEcartee', cause: 'inapplicable', localisation: 'equipements', vers: 'coque' },
+        `Cobaye n’a rien à la localisation ${refLabel('localisationsDeCoque', { id: 'equipements' })} : le Critique porte sur la localisation ${refLabel('localisationsDeCoque', { id: 'coque' })}.`],
       [{ motif: 'critiqueEcartee', cause: 'armure', localisation: 'tete' }, t('cf.critiqueIgnoreParLArmure', { name: 'Cobaye', loc: locationLabel('tete') })],
       [{ motif: 'critiqueEcartee', cause: 'armure', localisation: 'brasG', forme: 'quadrupede' }, t('cf.critiqueIgnoreParLArmure', { name: 'Cobaye', loc: locationLabel('brasG', 'quadrupede') })],
     ],
@@ -1399,7 +1403,7 @@ describe('le journal dit la prose d’une donnée désignée, lue au Codex (#457
   /** MUTATION : rendre `libelle` au lieu de la `desc` de la fiche pour la nature `prose` (`texteDeDonnee`). */
   it('chaque entrée des collections désignées se dit par sa `desc`, celle que le noyau écrivait, en ton neutre', () => {
     const cat = catalogueDuProcessus();
-    for (const category of ['seaFastVoyage', 'seaPortEvents', 'steamBreakdowns'] as const) {
+    for (const category of ['seaFastVoyage', 'seaPortEvents'] as const) {
       for (const { id, desc } of collectionDuCatalogue(category, cat)) {
         const e = entreeDeDonnee({ category, id }, { nature: 'prose' });
         expect(redigerLEntree(e), `${category}/${id}`).toBe(desc);

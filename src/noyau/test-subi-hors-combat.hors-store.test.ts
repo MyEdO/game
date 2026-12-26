@@ -112,6 +112,7 @@ function feuilles(f: Flow | undefined): { on?: string; ops: GameOp[] }[] {
   if (f.kind === 'si') return [...feuilles(f.alors), ...feuilles(f.sinon)];
   if (f.kind === 'test') return [...feuilles(f.reussite), ...feuilles(f.echec)];
   if (f.kind === 'pourChaque') return feuilles(f.faire);
+  if (f.kind === 'quantite') return feuilles(f.puis);
   if (f.kind === 'repartition') return feuilles(f.effets);
   return f.options.flatMap((o) => feuilles(o.flow));
 }

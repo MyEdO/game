@@ -2,7 +2,7 @@
 import type { Combatant } from '../engine/types';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { TriggeredEffect } from '../engine/flowCore';
-import { flowHasTest, flowLitLaCondition, flowPorteUneOp, spellOps } from '../engine/flowCore';
+import { flowHasTest, flowLitLaCondition, flowPorteUneOp, spellOps, seJoueAuxRoundsDeCombat } from '../engine/flowCore';
 import {
   endOfRound,
   tickDeath,
@@ -15,9 +15,11 @@ import {
   saigneAuRound,
   inconscientAuSeuil,
   limiteDeCritiques,
+  isOutOfAction,
   pionsQuiBlessent,
   raisonVerrouEtat,
 } from '../engine/conditions';
+import { isPersistentCondition } from '../engine/persistence';
 import { suffocationAuRound } from '../engine/suffocation';
 import { escaladeEnCours } from '../engine/trauma';
 import { regimeDesBlessures } from '../engine/regimeDesBlessures';
@@ -45,11 +47,14 @@ import {
   minuteVecue,
   porteurParId,
   betesEntretenues,
+  coqueParId,
 } from './monde/combatants';
 import { jouerLesFinsDEffet } from './combat/triggeredTest';
 import { jouerLEscaladeDesTraumas, offrirLesProlongations } from './combat/roundHooks';
 import { purgeDHorlogeDue, purgerLHorlogeAuRound } from './upkeep';
 import { reserveSoumiseALEntretien } from './compagnies';
+import { persistHullWounds } from './seaVoyageFlow';
+import { isInanimate } from '../engine/structures';
 import { ficheGardee, fichesGardees } from './monde/sceneNpc';
 import { hebergerLePnjGarde } from './combatPlacement';
 import { libererLesPnjsHeberges } from './cascade';
@@ -59,6 +64,7 @@ import { TIME_COST } from '../engine/timeCost';
 import { instantDuRound } from './sortieDeLEtat';
 import type { EntreeDuJournal } from '../engine/journal';
 import type { Applique } from '../engine/faits';
+import { secourirAuRound, secoursDuRound } from './reparationEnRoute';
 
 interface EffetDEtatEnFinDeRound {
   effet: TriggeredEffect;
@@ -77,8 +83,8 @@ interface EntretienDuPorteur {
   effetsRestants?: EffetDEtatEnFinDeRound[];
 }
 
-/** Un porteur des Rounds écoulés : un héros du groupe ou de la réserve soumise à l'entretien, ou la fiche gardée d'un PNJ
- *  sous sa scène (`sceneId`) ; les Rounds d'avant la minute `vecu` se sont joués chez son joueur (`minuteVecue`). */
+/** Un porteur des Rounds écoulés : un héros du groupe ou de la réserve soumise à l'entretien, la coque du trajet, ou la fiche
+ *  gardée d'un PNJ sous sa scène (`sceneId`) ; les Rounds d'avant la minute `vecu` se sont joués chez son joueur (`minuteVecue`). */
 interface PorteurDesRounds {
   id: string;
   vecu?: number;
@@ -101,21 +107,30 @@ export interface RepriseEntretienDesRounds {
   entretien?: EntretienDuPorteur;
 }
 
-/** Les effets de fin de Round des États de `c` et de ses effets actifs. */
+/** Les effets de fin de Round des États de `c` et de ses effets actifs, hors ceux que seul un Round de combat joue. */
 function effetsDEtatEnFinDeRound(c: Combatant, cat: Catalogue): EffetDEtatEnFinDeRound[] {
   return [...sourcesDEtats(c, cat), ...sourcesDesEffetsActifs(c)].flatMap(({ effects, stacks, condition }) =>
-    effects.filter((effet) => effet.trigger === 'onRoundEnd').map((effet) => ({ effet, stacks: stacks ?? 1, ...(condition ? { condition } : {}) })));
+    effects.filter((effet) => effet.trigger === 'onRoundEnd' && !seJoueAuxRoundsDeCombat(effet.flow)).map((effet) => ({ effet, stacks: stacks ?? 1, ...(condition ? { condition } : {}) })));
 }
 
-function infligeDesDegats({ effet }: EffetDEtatEnFinDeRound): boolean {
-  return spellOps(effet.flow, 'target').some((op) => op.op === 'wounds');
+/** Un des `effets` inflige-t-il des Dégâts à `c` ? Un objet inanimé à 0 Blessure n'en perd plus. MDG 13 l.656 */
+function subitDesDegats(c: Readonly<Combatant>, effets: readonly EffetDEtatEnFinDeRound[]): boolean {
+  return (c.wounds.current > 0 || !isInanimate(c)) && effets.some(({ effet }) => spellOps(effet.flow, 'target').some((op) => op.op === 'wounds'));
 }
 
-/** Sans péril (agonie ou dégâts), un effet ne joue hors combat que s'il porte un Test, lève un effet durable
- *  (`leverLEffetDurable`) ou dit sa conduite hors des Rounds de combat (Condition `roundDeCombat`). #1877 ; #6156 */
-function joueSansPeril({ effet }: EffetDEtatEnFinDeRound): boolean {
-  return flowHasTest(effet.flow) || flowPorteUneOp(effet.flow, (op) => op.op === 'leverLEffetDurable') || flowLitLaCondition(effet.flow, 'roundDeCombat');
+/** À 0 Blessure, un porteur agonise, pas un objet inanimé. LDB 18 l.15 ; MDG 13 l.656 */
+const agonise = (c: Readonly<Combatant>): boolean => c.wounds.current <= 0 && !isInanimate(c);
+
+/** Sans péril (agonie ou dégâts), un effet ne joue hors combat que s'il porte un Test, lève un effet
+ *  durable (`leverLEffetDurable`), dit sa conduite hors des Rounds
+ *  de combat (Condition `roundDeCombat`), ou pose un État qui survit au combat. #1877 ; #6156 ; MDG 13 l.672-674 */
+function joueSansPeril({ effet }: EffetDEtatEnFinDeRound, cat: Catalogue): boolean {
+  return flowHasTest(effet.flow) || flowPorteUneOp(effet.flow, (op) => op.op === 'leverLEffetDurable') || flowLitLaCondition(effet.flow, 'roundDeCombat')
+    || spellOps(effet.flow, 'target').some((op) => op.op === 'condition' && isPersistentCondition(op.id.id, cat));
 }
+
+/** Le porteur ne vit plus les Rounds : mort, ou objet inanimé hors de combat. MDG 13 l.674 */
+const neVitPlus = (c: Readonly<Combatant>, cat: Catalogue): boolean => !!c.dead || (isInanimate(c) && isOutOfAction(c, cat));
 
 /** Le Round ouvre-t-il à `c` le Test de sortie d'un État qu'un soin retire, dont la fenêtre offre ce soin
  *  (`fenetreDesSoinsDuRound`) ? MyEdO/game#7415 */
@@ -126,15 +141,15 @@ function sonTestOffreLeSoin(get: Get, c: Combatant): boolean {
     && spellOps(flow, 'target').some((op) => op.op === 'removeCondition' && op.id?.id === source.id));
 }
 
-/** Le premier État qui blesse `c` en fin de Round (`pionsQuiBlessent`) et que son Action retire par un Test : aucun pour qui
- *  ne peut agir (`refusHorsDEtatDAgir`), ni sous un verrou (`raisonVerrouEtat`). LDB 16 l.84 ; CRB 042 l.43 */
+/** Le premier État qui blesse `c` en fin de Round (`pionsQuiBlessent`) et que son Action retire par un Test : aucun pour un
+ *  objet inanimé ni pour qui ne peut agir (`refusHorsDEtatDAgir`), ni sous un verrou (`raisonVerrouEtat`). LDB 16 l.84 ; CRB 042 l.43 */
 function etatQueSonActionRetire(c: Readonly<Combatant>, cat: Catalogue): string | undefined {
   const inst = c.conditions.find((x) => {
     const def = entreeDe('etats', x.id, cat);
-    return def?.recover && def.effects?.some((effet) => infligeDesDegats({ effet, stacks: 1 }))
+    return def?.recover && subitDesDegats(c, (def.effects ?? []).map((effet) => ({ effet, stacks: 1 })))
       && pionsQuiBlessent(c, x.id, cat) > 0 && !raisonVerrouEtat(x, c, cat);
   });
-  return inst && !refusHorsDEtatDAgir(c, cat) ? inst.id : undefined;
+  return inst && !isInanimate(c) && !refusHorsDEtatDAgir(c, cat) ? inst.id : undefined;
 }
 
 /** `c` porte-t-il une durée en Rounds que `tickDurations` décompte, ou un compte de Rounds depuis la pose qu'il avance ? */
@@ -161,14 +176,20 @@ function direLEntretien(get: Get, set: Set, c: Combatant, lignes: readonly Entre
   journaliser(get, set, [...lignes, ...drainPendingLog(get, set).map((event) => event.entree)], 'etat', { actorId: c.id });
 }
 
+/** L'équipage du navire du trajet a-t-il à faire ce Round sur `c`, sa coque ? MDG 13 l.670-692 */
+function equipageAuTravail(get: Get, c: Readonly<Combatant>): boolean {
+  const coque = get().travelPlan?.vehicle;
+  return coque !== undefined && c === coque && secoursDuRound(get, coque) !== undefined;
+}
+
 /** Les Rounds muets devant `c` d'ici la minute `fin`, que son entretien (`reprendreEntretienDesRounds`) passerait sans dé,
  *  sans ligne, sans État posé ou retiré ni échéance : 0 dès que le Round parlerait ou au doute, le Round du seuil se
  *  jouant seul ; `Infinity` sans borne, ou pour un porteur que le Round passe. Patron : `pasDeLAttente`. #6400 ;
  *  LDB 18 l.15 ; LDB 16 l.115 ; CRB 038 l.9 */
 function roundsMuetsDevant(c: Readonly<Combatant>, fin: number, catalogue: Catalogue): number {
   const effets = effetsDEtatEnFinDeRound(c, catalogue);
-  if (effets.some((e) => infligeDesDegats(e) || joueSansPeril(e)) || faitPasserUnRound(c, fin, catalogue) || c.roundsAvantMortParCritiques != null) return 0;
-  if (c.wounds.current > 0) return Infinity;
+  if (subitDesDegats(c, effets) || effets.some((e) => joueSansPeril(e, catalogue)) || faitPasserUnRound(c, fin, catalogue) || c.roundsAvantMortParCritiques != null) return 0;
+  if (!agonise(c)) return Infinity;
   if (effets.length || pendingPlusExtensions(c).some((o) => prolongationDue(o, fin)) || purgeDHorlogeDue(c, fin)
     || hemorragieImmediate(c, catalogue) || saigneAuRound(c) || inDeathCondition(c, catalogue) || suffocationAuRound(c, catalogue)) return 0;
   if (regimeDesBlessures(catalogue).regime === 'crb') return Infinity;
@@ -180,21 +201,30 @@ function roundsMuetsDevant(c: Readonly<Combatant>, fin: number, catalogue: Catal
 
 /** Les Rounds que `minutes` font passer hors combat jusqu'à la minute `fin`, joués par l'entretien du groupe, de la
  *  réserve soumise à l'entretien (`reserveSoumiseALEntretien`), des détenus, des bêtes et serviteurs suivis (`betesEntretenues`),
+ *  de la coque du trajet (`travelPlan.vehicle`),
  *  puis des fiches gardées des PNJ de scène (`fichesGardees`), où que soit leur scène. #5350 ; MyEdO/game#5585 ; #6143 */
 export function jouerLEntretienDesRoundsEcoules(get: Get, set: Set, minutes: number, fin: number): SignalDeSuite {
   const rounds = Math.floor(minutes / TIME_COST.combatRound);
   if (get().battle || rounds <= 0) return undefined;
+  const coque = get().travelPlan?.vehicle;
   const suivis = [...get().party, ...reserveSoumiseALEntretien(get()).map(({ heros }) => heros), ...get().detenus.map(({ heros }) => heros), ...betesEntretenues(get()).map(({ heros }) => heros)];
   const porteurs = [
     ...suivis.map(({ id }) => ({ id, vecu: minuteVecue(get(), id) })),
+    ...(coque ? [{ id: coque.id }] : []),
     ...fichesGardees(get()).map((g) => ({ id: g.fiche.id, sceneId: g.sceneId })),
   ];
   return reprendreEntretienDesRounds(get, set, { rounds, fin, porteurs, index: 0, roundActif: false });
 }
 
-/** Le porteur `p` : le héros (`porteurParId`), ou la fiche gardée du PNJ (`ficheGardee`), lue sans copie. */
+/** Le porteur `p` : le héros (`porteurParId`), la coque du trajet (`coqueParId`), ou la fiche gardée du PNJ (`ficheGardee`), lue sans copie. */
 function porteurDesRounds(get: Get, p: PorteurDesRounds): Readonly<Combatant> | undefined {
-  return p.sceneId === undefined ? porteurParId(get(), p.id) : ficheGardee(get(), p.sceneId, p.id);
+  return p.sceneId === undefined ? porteurParId(get(), p.id) ?? coqueParId(get(), p.id) : ficheGardee(get(), p.sceneId, p.id);
+}
+
+/** Les porteurs mutés en place se publient, et la coque du trajet s'écrit sur le navire de campagne. */
+function publierLesPorteurs(get: Get, set: Set): void {
+  set(touchActors(get()));
+  if (get().travelPlan?.vehicle) persistHullWounds(get, set);
 }
 
 /** Combien des `rounds` Rounds qui restent jusqu'à la minute `fin` le porteur `p` a encore à vivre (`PorteurDesRounds.vecu`). */
@@ -209,7 +239,7 @@ const occupes = (get: Get, porteurs: readonly PorteurDesRounds[]): string[] => p
 
 /** Rend la main au porteur qui la tient : les porteurs se publient et l'entretien reprend à `reprise`. */
 function rendreLaMain(get: Get, set: Set, reprise: RepriseEntretienDesRounds): SignalDeSuite {
-  set(touchActors(get()));
+  publierLesPorteurs(get, set);
   confierLaSuite(set, [{ verbe: 'reprendreEntretienDesRounds', reprise }]);
   return MAIN_RENDUE;
 }
@@ -241,12 +271,12 @@ export function reprendreEntretienDesRounds(get: Get, set: Set, reprise: Reprise
         const dejaVecus = rounds - roundsAVivre(p, rounds, finDesRounds);
         const lu = porteurDesRounds(get, p);
         if (dejaVecus) muets = Math.min(muets, dejaVecus);
-        else if (lu && !lu.dead && !attendSonDestin(get(), lu)) muets = Math.min(muets, roundsMuetsDevant(lu, finDesRounds, catalogue));
+        else if (lu && !neVitPlus(lu, catalogue) && !attendSonDestin(get(), lu)) muets = Math.min(muets, equipageAuTravail(get, lu) ? 0 : roundsMuetsDevant(lu, finDesRounds, catalogue));
       }
       if (muets >= 2) {
         for (const p of porteurs) {
           const lu = porteurDesRounds(get, p);
-          if (roundsAVivre(p, rounds, finDesRounds) === rounds && lu && !lu.dead && lu.wounds.current <= 0 && !attendSonDestin(get(), lu)) passerSesRoundsMuets(p, lu, muets);
+          if (roundsAVivre(p, rounds, finDesRounds) === rounds && lu && !neVitPlus(lu, catalogue) && agonise(lu) && !attendSonDestin(get(), lu)) passerSesRoundsMuets(p, lu, muets);
         }
         rounds -= muets;
         continue;
@@ -278,12 +308,12 @@ export function reprendreEntretienDesRounds(get: Get, set: Set, reprise: Reprise
         if (comptePorteursDeSuite(get()) > avant) return rendreLaMain(get, set, enCours({ index, ...(soigne ? { soigne } : {}) }));
       }
       const lu = porteurDesRounds(get, p);
-      if (!lu || lu.dead) continue;
+      if (!lu || neVitPlus(lu, get().catalogue)) continue;
       const neuf = !entretien;
       if (!entretien) {
         const effets = effetsDEtatEnFinDeRound(lu, get().catalogue);
-        const avecAgonie = lu.wounds.current <= 0 || lu.roundsAvantMortParCritiques != null || effets.some(infligeDesDegats);
-        if (!avecAgonie && !effets.some(joueSansPeril) && !faitPasserUnRound(lu, finDesRounds, get().catalogue)) continue;
+        const avecAgonie = agonise(lu) || lu.roundsAvantMortParCritiques != null || subitDesDegats(lu, effets);
+        if (!avecAgonie && !effets.some((e) => joueSansPeril(e, get().catalogue)) && !faitPasserUnRound(lu, finDesRounds, get().catalogue) && !equipageAuTravail(get, lu)) continue;
         entretien = { avecAgonie };
       }
       // Le PNJ qui vit ce Round entre parmi les acteurs en jeu, comme un héros. #5350
@@ -294,7 +324,9 @@ export function reprendreEntretienDesRounds(get: Get, set: Set, reprise: Reprise
         delete c.perteDeFinDeRound; // CRB 042 l.13
         const avant = comptePorteursDeSuite(get());
         const prisAuRound = (): string[] => [...soigneurs, ...occupes(get, porteurs)];
-        const soigneur = soigne || surfaceDuChoix(get, c.id) ? undefined : soignerDOffice(get, set, c, prisAuRound);
+        const auxPompes = !soigne && c === get().travelPlan?.vehicle;
+        if (auxPompes) secourirAuRound(get, set, c, prisAuRound());
+        const soigneur = soigne || auxPompes || surfaceDuChoix(get, c.id) ? undefined : soignerDOffice(get, set, c, prisAuRound);
         if (soigneur) soigneurs = [...soigneurs, soigneur];
         else if (!soigne && !sonTestOffreLeSoin(get, c)) offrirLeSoinDuRound(get, set, c, prisAuRound);
         if (comptePorteursDeSuite(get()) > avant) return rendreLaMain(get, set, enCours({ index, soigne: true }));
@@ -304,14 +336,14 @@ export function reprendreEntretienDesRounds(get: Get, set: Set, reprise: Reprise
         const resolveTrapping = objetDuNarratif(campaignNarratif, catalogue);
         const fin = endOfRound(c, forgerUnId, resolveTrapping, catalogue, instant, crochetsDeBlessure(get, set));
         // CRB 042 l.73. Le Round compté depuis la pose peut faire échoir une perte périodique.
-        if (!entretien.avecAgonie && effetsDEtatEnFinDeRound(c, catalogue).some(infligeDesDegats)) entretien = { ...entretien, avecAgonie: true };
+        if (!entretien.avecAgonie && subitDesDegats(c, effetsDEtatEnFinDeRound(c, catalogue))) entretien = { ...entretien, avecAgonie: true };
         direLEntretien(get, set, c, [...fin.journal, ...jouerLesFinsDEffet(get, set, c, fin.echus)]);
         if (comptePorteursDeSuite(get()) > avant) return rendreLaMain(get, set, enCours({ index, entretien }));
       }
 
       const { avecAgonie } = entretien;
       const effets = entretien.effetsRestants ?? effetsDEtatEnFinDeRound(c, get().catalogue)
-        .filter((e) => avecAgonie || joueSansPeril(e));
+        .filter((e) => avecAgonie || joueSansPeril(e, get().catalogue));
       for (const [position, { effet, stacks, condition }] of effets.entries()) {
         if (attendSonDestin(get(), c)) break;
         const avant = comptePorteursDeSuite(get());
@@ -360,7 +392,7 @@ export function reprendreEntretienDesRounds(get: Get, set: Set, reprise: Reprise
     roundActif = false;
     soigneurs = [];
   }
-  if (mute) set(touchActors(get()));
+  if (mute) publierLesPorteurs(get, set);
   libererLesPnjsHeberges(get, set);
   return undefined;
 }

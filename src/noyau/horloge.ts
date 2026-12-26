@@ -1,7 +1,18 @@
 /** Horloge de jeu : l'avance du temps et ce qui la suit hors combat (#668, #T2, #T3). */
 import type { RaisonDuRefus } from '../engine/journal';
 import { comptePorteursDeSuite, confierLaSuite, drainPendingLog, fireScheduledEffects, MAIN_RENDUE, pushReveal } from './combatEffects';
-import { echeancesDuPas, type EcheanceDHorloge, type ExpositionRetenue, jouerLEcheance, jouerLesExpositions, releverLesCadences } from './clockHooks';
+import {
+  echeancesDuPas,
+  type EcheanceDHorloge,
+  type ExpositionRetenue,
+  jouerLEcheance,
+  jouerLesExpositions,
+  pasDeLaReserve,
+  porteurDeLEcheance,
+  releverLesCadences,
+  reserveEpuisee,
+} from './clockHooks';
+import { persistHullWounds } from './seaVoyageFlow';
 import { touchActors } from './combatOrParty';
 import {
   dissipationsEnAttente,
@@ -18,9 +29,10 @@ import { temperatureDef, weatherCondition } from '../engine/travelStages';
 import { DIFFICULTE_PAR_DEFAUT } from '../engine/types';
 import { meteoDuLieu } from './meteoDuLieu';
 import { tenirLExpositionDesEtapes } from './voyageursDuTrajet';
-import { groupeEnJeu, porteurParId } from './monde/combatants';
+import { groupeEnJeu } from './monde/combatants';
 import type { Cloture } from './pendings';
 import { dayIndex, MINUTES_PER_DAY } from '../engine/clock';
+import type { Combatant } from '../engine/types';
 import { compteurDeSequence, ouvertureAuSlotLibre } from './cascade';
 import { TIME_COST } from '../engine/timeCost';
 import { jouerLEntretienDesRoundsEcoules, reprendreEntretienDesRounds } from './outOfCombatUpkeep';
@@ -41,6 +53,8 @@ import { refuserGeste } from './refusVisible';
 import { jusquAuBout } from '../lib/jusquAuBout';
 import { t } from '../i18n';
 import { arreterLesDefautsEchus } from './defautsDeRune';
+import type { EntreeDuJournal } from '../engine/journal';
+import type { FaitDeJauge } from '../engine/faits';
 import type { Jeu } from './etat';
 import type { GesteFermable } from './actionsDuNoyau';
 import type { Get, Set, SetDesClesReservees } from './flowTypes';
@@ -67,13 +81,38 @@ export function creerActionsDAvanceeDHorloge(get: Get, set: SetDesClesReservees)
   } satisfies FabriqueDuNoyau;
 }
 
+/** `b` à la suite de `a` en une entrée, la même jauge du même porteur poursuivie sans changer de palier entre elles ; `undefined` sinon. */
+function fondreLesJauges(a: EntreeDuJournal, b: EntreeDuJournal): EntreeDuJournal | undefined {
+  if (a.sorte !== 'fait' || b.sorte !== 'fait' || a.fait.genre !== 'jauge' || b.fait.genre !== 'jauge') return undefined;
+  const id = ({ jauge }: FaitDeJauge) => (typeof jauge === 'string' ? jauge : jauge.id);
+  const memes = a.fait.cible === b.fait.cible && id(a.fait) === id(b.fait) && !a.fait.facteur && !b.fait.facteur && !a.fait.bande;
+  return memes ? { ...b, fait: { ...b.fait, valeur: a.fait.valeur + b.fait.valeur } } : undefined;
+}
+
 /** Joue les échéances d'un pas d'horloge de `minutes`, l'une après l'autre, puis sa purge. Avant chacune, son porteur perd ce
  *  qui a échu avant elle ; l'effet qui échoit à sa minute la joue encore. La dernière de son porteur à sa minute joue les
  *  Influences corruptrices `retenues` (`jouerLesExpositions`). Une fenêtre ouverte emporte le reste, purge comprise. */
 function jouerLesEcheances(get: Get, set: Set, echeances: EcheanceDHorloge[], minutes: number, dejaRetenues: readonly ExpositionRetenue[]): void {
   let retenues = [...dejaRetenues];
+  // Une jauge que l'horloge déplace de minute en minute se dit en une ligne (`fondreLesJauges`).
+  let enCours: { entree: EntreeDuJournal; actorId: string } | undefined;
+  const ecrire = (): void => {
+    if (!enCours) return;
+    get().ecrireAuJournal([enCours.entree]);
+    dissipationsEnAttente(get).push(enCours);
+    enCours = undefined;
+  };
+  // Une échéance qui ne dit rien se montre avec la suivante qui parle.
+  let aMontrer = false;
+  const coques: Combatant[] = [];
+  const montrer = (): void => {
+    if (!aMontrer) return;
+    aMontrer = false;
+    set(touchActors(get()));
+    for (const coque of coques.splice(0)) persistHullWounds(get, set, coque);
+  };
   for (const [i, echeance] of echeances.entries()) {
-    const h = porteurParId(get(), echeance.porteur);
+    const { h, coque } = porteurDeLEcheance(get, echeance.porteur);
     const suivante: EcheanceDHorloge | undefined = echeances[i + 1];
     const derniere = suivante?.porteur !== echeance.porteur || suivante.minute !== echeance.minute;
     if (!h || h.dead || attendSonDestin(get(), h)) {
@@ -81,20 +120,35 @@ function jouerLesEcheances(get: Get, set: Set, echeances: EcheanceDHorloge[], mi
       continue;
     }
     const avant = comptePorteursDeSuite(get());
-    get().ecrireAuJournal(purgerLHorlogeAuRound(get, set, h, echeance.minute - 1));
+    const purge = purgerLHorlogeAuRound(get, set, h, echeance.minute - 1);
+    if (purge.length) {
+      ecrire();
+      get().ecrireAuJournal(purge);
+    }
     const purgeSuspendue = comptePorteursDeSuite(get()) > avant;
+    let dites = purge.length;
     if (!purgeSuspendue && !h.dead && !attendSonDestin(get(), h)) {
       const lignes = [...jouerLEcheance(get, set, h, echeance, retenues), ...(derniere ? jouerLesExpositions(get, set, retenues) : []), ...drainPendingLog(get, set).map((e) => e.entree)];
-      get().ecrireAuJournal(lignes);
-      dissipationsEnAttente(get).push(...lignes.map((entree) => ({ entree, actorId: h.id })));
+      dites += lignes.length;
+      for (const entree of lignes) {
+        const suite = enCours && fondreLesJauges(enCours.entree, entree);
+        if (!suite) ecrire();
+        enCours = { entree: suite ?? entree, actorId: h.id };
+      }
     }
     if (derniere && !purgeSuspendue) retenues = [];
-    set(touchActors(get()));
+    aMontrer = true;
+    if (coque && !coques.includes(coque)) coques.push(coque);
+    // La coque au mouillage se rebâtit à chaque lecture (`navireVise`).
+    if (dites || comptePorteursDeSuite(get()) > avant || (coque && coque !== get().travelPlan?.vehicle)) montrer();
     if (comptePorteursDeSuite(get()) > avant) {
+      ecrire();
       confierLaSuite(set, [{ verbe: 'echeancesDHorloge', restantes: echeances.slice(purgeSuspendue ? i : i + 1), minutes, retenues }]);
       return;
     }
   }
+  montrer();
+  ecrire();
   purgeSurAvanceDHorloge(get, set, minutes);
   releverLesCadences(get);
 }
@@ -134,7 +188,7 @@ function* pasDHorloge(get: Get, set: Set, restantes: number, reprise?: Extract<C
     const coupes = s.battle ? [] : [
       ...(momentDeLaRecuperation(s.catalogue) === 'finDuJour' ? [minuit] : []), ...(aube === undefined ? [] : [aube]),
     ];
-    const minutes = reprise?.minutes ?? Math.min(restantes, ...coupes.map((coupe) => coupe - s.gameTime));
+    const minutes = reprise?.minutes ?? pasDeLaReserve(get, Math.min(restantes, ...coupes.map((coupe) => coupe - s.gameTime)));
     // LDB 20 l.206 ; MSR 08 l.72
     const contagion = reprise ? reprise.contagion ?? [] : calculerLesTestsDExposition(get, set, minutes, [groupeAuMemeLieu(get, set)], incubationPendantLeVoyage(get));
     const suite = { verbe: 'reprendreEntretienDeLHorloge', minutes, ...(contagion.length ? { contagion } : {}) } as const;
@@ -242,7 +296,8 @@ function pasDeLAttente(get: Get, minutes: number): { duree: number; echeance?: E
   return { duree: fin - s.gameTime, ...(heros.length ? { echeance: { heros, temperature } } : {}) };
 }
 
-/** CRB 037 l.55-59. Résoudre chaque bande à son heure, avant de courir le délai mortel. */
+/** CRB 037 l.55-59. Résoudre chaque bande à son heure, avant de courir le délai mortel. L'attente s'arrête à la minute où la
+ *  réserve d'une coque s'épuise (`pasDeLaReserve`) : le reste n'est pas joué. DPG 30 l.117 */
 function poursuivreLAttente(get: Get, set: Set, minutes: number, echeance?: EcheanceDExposition): void {
   while (minutes > 0 || echeance) {
     const avant = comptePorteursDeSuite(get());
@@ -256,8 +311,9 @@ function poursuivreLAttente(get: Get, set: Set, minutes: number, echeance?: Eche
       openSequence(get, set, { title: t(titre), icon: 'repos/froid', purpose: 'upkeep', steps: bande });
       echeance = undefined;
     } else {
-      const pas = pasDeLAttente(get, minutes);
-      minutes -= pas.duree;
+      const sure = reserveEpuisee(get()) ? minutes : pasDeLaReserve(get, minutes);
+      const pas = pasDeLAttente(get, sure);
+      minutes = sure < minutes && pas.duree === sure ? 0 : minutes - pas.duree;
       echeance = pas.echeance;
       get().avancerLeTemps(pas.duree);
     }

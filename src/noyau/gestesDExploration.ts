@@ -13,7 +13,7 @@
 import type { RaisonDuRefus } from '../engine/journal';
 import { positionDuGroupe } from './compagnies';
 import { refusDOuvrirLaCarte } from './travelFlow';
-import { aretesUtilisables, casesADenivele, GESTES_DEPLACANTS, type ContexteAretes } from './aretes';
+import { aretesUtilisables, caseOpposee, casesADenivele, GESTES_DEPLACANTS, type ContexteAretes } from './aretes';
 import { aretesOffertes, gesteDArete, gesteDeDenivele, gesteDeLArete, gestesDeplacantsOuverts } from './gesteDArete';
 import { cheminMarchable, gesteDeLaPorte, marcheOuverte, porteActionnable, portesDuMobile, refusDeLaPorte } from './marcheDuGroupe';
 import { offresDesHeros, offresDExploration } from './interactionsDExploration';
@@ -22,6 +22,7 @@ import { estDebout, meneurDuMonde } from './monde/combatants';
 import { cheminsDuGroupe, exploreMovePlan, optionsDeCheminDuGroupe } from './monde/exploreNav';
 import { memeCase } from './monde/seating';
 import { atterrissagesDeSaut, type CheminsDepuis, type Pt } from './monde/path';
+import { climbEdgeBetween, escaladeDuPas, metresDEscalade } from './monde/scene';
 import { computeStateVisible } from './visionState';
 import { entiteConnue } from './visionDuGroupe';
 import { flowEffects } from '../engine/flowCore';
@@ -35,6 +36,9 @@ import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { catalogueDu } from '../engine/catalogueDu';
 import { marqueDuDeclencheur } from './monde/decouvertePorteSecrete';
 import { avecLeMontant } from '../engine/money';
+import { DIFFICULTE_PAR_DEFAUT, libelleDeDifficulte } from '../engine/types';
+import { coeurDeLaPartie } from '../data/schemas/catalogue/catalogue';
+import type { PlayerText } from '../i18n/playerText';
 
 /** Un geste d'exploration : son libellé joueur, la suite de gestes du noyau qui le joue, et la raison qui le refuse. */
 export interface GesteDExploration {
@@ -62,10 +66,23 @@ const denivelesBordes = (ctx: ContexteAretes) =>
 
 /** Les dénivelés que borde le mobile du tour, à son étage ; aucun, le geste refusé (`gesteDArete`). */
 function denivelesDuTour(s: Jeu & Partial<CatalogueDeLaPartie>): GesteDExploration[] {
-  const v = gesteDArete(s);
+  const v = gesteDArete(s, 'escalade');
   if ('refus' in v) return [];
+  const cat = catalogueDu(s), { escalade } = v.mobile;
+  const aPied = gestesDeplacantsOuverts(s);
+  const nommer = (geste: PlayerText, arrivee: Pt, reste: number): PlayerText => {
+    const climb = climbEdgeBetween(v.scene, v.case, arrivee, cat)?.climb, metres = { geste, gravis: escalade?.gravis ?? 0, reste };
+    return climb?.kind === 'surface' ? t('arete.paroi', { ...metres, difficulte: libelleDeDifficulte(climb.difficulty ?? DIFFICULTE_PAR_DEFAUT, coeurDeLaPartie(cat)) }) : t('arete.echelle', metres);
+  };
   const ctx = { scene: v.scene, visible: computeStateVisible(s), controleur: v.case, corps: v.mobile, activeZ: v.case.z ?? 0, catalogue: catalogueDu(s) };
-  return denivelesBordes(ctx).map(({ arete, geste }) => ({ libelle: arete.libelle, gestes: [geste] }));
+  const offres = denivelesBordes(ctx).flatMap(({ arete, geste }): GesteDExploration[] => {
+    const arrivee = arete.capacite === 'escalade' ? escaladeDuPas(v.scene, v.case, caseOpposee(arete), cat)?.arrivee : undefined;
+    if (!arrivee) return aPied ? [{ libelle: arete.libelle, gestes: [geste] }] : [];
+    if (escalade && !memeCase(arrivee, escalade.arrivee)) return [];
+    return [{ libelle: nommer(arete.libelle, arrivee, metresDEscalade(v.scene, v.case, arrivee) - (escalade?.gravis ?? 0)), gestes: [geste] }];
+  });
+  if (!escalade) return offres;
+  return [...offres, { libelle: nommer(t('arete.revenirSurSesPas'), escalade.arrivee, escalade.gravis), gestes: [{ verbe: 'franchirLArete', args: [v.case, 'escalade'] }] }];
 }
 
 /** Les gestes d'arête du mobile du tour : ses dénivelés (`denivelesDuTour`), et les portes qu'il actionne

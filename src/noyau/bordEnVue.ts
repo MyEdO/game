@@ -9,9 +9,12 @@ import { estUnAeronef } from '../engine/airNavigation';
 import { catalogueDu } from '../engine/catalogueDu';
 import { commerceDOpportunite } from '../engine/seaVoyage';
 import { scoreDuMoral } from '../engine/crewMorale';
+import { voieDePlongee } from '../engine/coque';
+import { refusDePlongerEnMer } from './plongee';
+import { etatDeLaJauge, jaugesTenues, palierDeLaJauge, sureteDe } from '../engine/jauges';
 import { vesselNavalTraits } from '../engine/navalTraits';
 import { rationsDeCale } from '../engine/provisions';
-import { stationOuverte } from '../engine/shipCritical';
+import { stationOuverte, tireLaCoque } from '../engine/shipCritical';
 import { encLibreNominale, nomDuNavire } from './carriers';
 import { reglageDuChoixDeFenetre } from './choixDeFenetre';
 import type { Jeu } from './etat';
@@ -19,7 +22,10 @@ import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { reposAsPoste } from './poste';
 import { seaActivitiesCatalog } from './seaActivities';
 import { avarieImmobilisante, blessuresDeCoqueARestaurer, coqueDuNavireDeCampagne } from './seaVoyageFlow';
-import { equipageApte } from './monde/combatants';
+import { equipageApte, laBeteEnJeu } from './monde/combatants';
+import { isOutOfAction } from '../engine/conditions';
+import { possessionLaOuEstLeGroupe } from './compagnies';
+import { possessionLabel } from '../engine/possession';
 import { navigationDuNavire, shipboardSouls, shipDefaultRoles } from './shipCrew';
 
 /** Les Tests d'équipage que la journée de mer jouera, chacun sous son enjeu. MDG 14 l.63, l.88, l.98-104, l.116-124 */
@@ -48,7 +54,9 @@ export function bordEnVue(s: Jeu & Partial<CatalogueDeLaPartie>, semaine: boolea
   const v = s.vessel;
   if (!v) return null;
   const traits = vesselNavalTraits(v, cat);
-  const stations = collectionDuCatalogue('stations', cat).filter((x) => stationOuverte(v.vehicleId, traits, x.id, cat));
+  const ouvertes = collectionDuCatalogue('stations', cat).filter((x) => stationOuverte(v.vehicleId, traits, x.id, cat));
+  const stations = ouvertes.filter((x) => !x.posee);
+  const attelages = ouvertes.filter((x) => tireLaCoque({ station: x.id }, cat));
   const essentiels = (id: string) => collectionDuCatalogue('crewTestTypes', cat).filter((x) => x.essential.id === id).map((x) => dataLabel(x.label, x.id));
   const enVol = estUnAeronef(v.vehicleId, cat);
   const roles = enVol ? [] : collectionDuCatalogue('crewRoles', cat).map((r) => ({
@@ -66,12 +74,25 @@ export function bordEnVue(s: Jeu & Partial<CatalogueDeLaPartie>, semaine: boolea
     return [{ id: test, nom: refLabel('stakes', { id: enjeu }, undefined, cat), icone: role.icone, competence: role.competence, role: role.label, tenants: s.party.filter((h) => tenus.get(h.id) === role.id).map((h) => h.label) }];
   });
   const activites = semaine ? seaActivitiesCatalog(s.pendingSeaActivities?.escale, cat) : [];
+  const jauge = jaugesTenues({ creatureId: v.vehicleId }, cat).find((j) => j.surete);
+  const surete = jauge && (vehicule ? sureteDe(vehicule, jauge, cat) : jauge.surete);
   const { crew: marins, troupe } = shipboardSouls(s);
   return {
     catalogue: cat, nom: nomDuNavire(v, cat), marins, troupe,
     coque, immobile, journee, encLibre: encLibreNominale(s, cat), moral: enVol ? null : scoreDuMoral(v.jauges, cat), eau: v.waterLitres,
+    // DPG 30 l.117
+    reserve: surete ? { libelle: jauge.label, score: etatDeLaJauge(v.jauges, jauge).score, surete, bas: palierDeLaJauge(jauge, surete.min - 1)?.label } : null,
+    // DPG 30 l.107-119
+    plongee: s.travelPlan?.sea && voieDePlongee(v.vehicleId, cat) ? { altitude: vehicule?.altitude ?? 0, refus: refusDePlongerEnMer(s) } : null,
     vivres: v.provisions == null ? null : rationsDeCale(v.provisions),
-    roles, stations, repos: reposAsPoste(),
+    roles, stations, attelages, repos: reposAsPoste(),
+    // TOS 24 l.9-11 ; MSRC 07 l.38
+    betes: attelages.length ? s.possessions.flatMap((p) => {
+      const morte = !!p.destroyed;
+      if (p.nature !== 'bete' || (morte && !p.corps?.dead) || !possessionLaOuEstLeGroupe(s, { ...p, destroyed: undefined })) return [];
+      const c = laBeteEnJeu(s, p);
+      return [{ id: p.uid, nom: dataLabel(possessionLabel(p, cat)), station: c.station, tire: attelages.some((x) => x.id === c.station), morte, enEtat: !isOutOfAction(c, cat), blessures: c.wounds }];
+    }) : [],
     heros: s.party.filter((h) => !h.dead && !h.outOfRencontre).map((h) => {
       const regler = (axe: 'activite' | 'investir' | 'cacher') => reglageDuChoixDeFenetre(s, 'activitesEnMer', axe, h.id, cat);
       const choix = semaine ? regler('activite') : null;

@@ -81,15 +81,22 @@ export function displaceSmaller(get: Get, set: SetFn, mover: Combatant): boolean
   for (const c of battle.combatants) {
     if (c.id === mover.id || c.mountId || estSuspendu(c) || isOutOfAction(c) || !c.pos) continue; // un cavalier suit sa monture, LDB 14 l.179
     if (vehiculeDeBord(battle.combatants, c, cat)) continue;
-    if (!degageDeSonChemin(mover, c, cat) || !seChevauchent(scene, mover, c, cat)) continue;
-    const free = caseLibreAutourDe(scene, battle, c, c.pos, cat); // co-occupation tolérée sans case libre
-    if (!free) continue;
-    const depart = { ...c.pos };
-    placerLeCouple(battle, scene, c, free);
-    applyZoneCrossings(get, set, c, depart, trajetSubi(scene, depart, free));
-    moved = true;
+    if (degageDeSonChemin(mover, c, cat) && degagerDeDessous(get, set, mover, c)) moved = true;
   }
   return moved;
+}
+
+/** Pose `c` et son couple à la case libre la plus proche (`caseLibreAutourDe`) quand il est sous l'empreinte de `mover`, les
+ *  zones de son trajet traversées (`applyZoneCrossings`) ; rend `true` si déplacé. Mute sa `pos`, comme `displaceSmaller`. */
+export function degagerDeDessous(get: Get, set: SetFn, mover: Combatant, c: Combatant): boolean {
+  const { battle, scene, catalogue: cat } = get();
+  if (!battle || !scene || !seChevauchent(scene, mover, c, cat)) return false;
+  const libre = c.pos && caseLibreAutourDe(scene, battle, c, c.pos, cat);
+  if (!c.pos || !libre) return false;
+  const depart = { ...c.pos };
+  placerLeCouple(battle, scene, c, libre);
+  applyZoneCrossings(get, set, c, depart, trajetSubi(scene, depart, libre));
+  return true;
 }
 
 /** La place la plus proche de `centre`, à son étage, où le corps de `c` tient hors de tout autre (anneaux de 1 à 6, d'abord

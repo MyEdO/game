@@ -10,7 +10,7 @@ import {
 import { lierLaCoqueDeCampagne } from './monde/coqueDeCampagne';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
-import { reparerAuPort, synchroniserAvariesDuNavire, voyageShip } from './seaVoyageFlow';
+import { reparationTemporaireTient, reparerAuPort, synchroniserAvariesDuNavire, voyageShip } from './seaVoyageFlow';
 import { poserSurLaCoqueDuTrajet } from './coqueDuTrajet.testkit';
 import { ouvrirLeTestDEquipage } from './navireOps';
 import { manoeuvrerParLeBarreur } from './shipManeuver';
@@ -180,7 +180,7 @@ describe('mer — réparation temporaire de l’Entretien du soir (MDG 13 l.651,
     expect(get().journal.slice(depuis).filter((e) => e.sorte === 'fait' && e.fait.genre === 'etat')).toEqual([
       expect.objectContaining({ source: { libelle: t('codex.fiche.reparationsAuPort') }, fait: expect.objectContaining({ genre: 'etat', id: 'reparation-temporaire', camp: 'groupe', valeur: -1 }) }),
     ]);
-    expect(get().vessel!.reparationTemporaire).toBeUndefined();
+    expect(reparationTemporaireTient(get().vessel!)).toBe(false);
     prendreLaMer();
     expect(testsDeReparation(journee())).toEqual([]);
   });
@@ -198,7 +198,7 @@ describe('mer — réparation temporaire de l’Entretien du soir (MDG 13 l.651,
       { sorte: 'fait', fait: { genre: 'etat', id: 'reparation-temporaire', valeur: -1 } },
       { sorte: 'compte', compte: { flux: 'voyage', quoi: 'travaux', minutes: 60 } },
     ]);
-    expect(get().vessel!.reparationTemporaire).toBeUndefined();
+    expect(reparationTemporaireTient(get().vessel!)).toBe(false);
     prendreLaMer();
     expect(testsDeReparation(journee())).toEqual([]);
   });
@@ -235,7 +235,7 @@ describe('combat naval — la Manœuvre du navire réparé est suivie du Test d�
     set({
       battle: { combatants: [ship(), helm()], order: ['helm'], turn: 0, acted: false, log: [] } as never, party: [helm()], facing: { ship: 'N' },
       pendingShipManeuver: null, pendingCascade: null, suspendedCascades: [], scene: null as never, travelPlan: null, worldMap: carteDuReik,
-      vessel: { uid: 'navire-1', vehicleId: 'bateau-de-patrouille', jauges: moralDeTest(), wounds: { current: 30, max: 40 }, ...(reparationTemporaire ? { reparationTemporaire: true } : {}) },
+      vessel: { uid: 'navire-1', vehicleId: 'bateau-de-patrouille', jauges: moralDeTest(), wounds: { current: 30, max: 40 }, ...(reparationTemporaire ? { conditions: [{ id: 'reparation-temporaire', value: 1 }] } : {}) },
     } as never);
     lierLaCoqueDeCampagne(coqueDuCombat(), get().vessel!);
     synchroniserAvariesDuNavire(coqueDuCombat(), get().vessel!, get().catalogue);
@@ -431,7 +431,7 @@ describe('fleuve — réparation temporaire d’une coque percée (MSRC 7 l.115-
     set({ travelPlan: plan });
     poserSurLaCoqueDuTrajet(banc, 'voie-d-eau');
     colmater();
-    expect(get().vessel!.reparationTemporaire).toBe(true);
+    expect(reparationTemporaireTient(get().vessel!)).toBe(true);
     set({ travelPlan: null });
     set({ travelPlan: planDeDescente(get, 'r-reik', lieuDeTest('A'), lieuDeTest('B'), route, 'barge-fluviale')! });
     expect(testsDeReparation(journee())).toHaveLength(1);
@@ -472,7 +472,7 @@ it('la cale sèche applique le tarif, les Blessures et les heures du catalogue d
         suspendedCascades: [],
         party: tousLesHerosDeScenario(idsDeTest).slice(0, 1),
         vessel: { uid: 'navire-cale', escale, vehicleId: 'barge-fluviale', jauges: moralDeTest(),
-          wounds: { current: 40, max: 70 }, reparationTemporaire: true },
+          wounds: { current: 40, max: 70 }, conditions: [{ id: 'reparation-temporaire', value: 1 }] },
       });
       creditBourse(get, set, get().party[0].id, { gold: 50, silver: 0, brass: 0 });
       const or = totalDesBourses(get().party).gold;
@@ -494,7 +494,7 @@ it('la cale sèche applique le tarif, les Blessures et les heures du catalogue d
         { sorte: 'fait', nom: nomDe(coque), source, fait: { genre: 'etat', cible: 'navire-cale', camp: 'groupe', id: 'reparation-temporaire', valeur: -1, tous: true } },
         { sorte: 'fait', nom: nomDe(payeur), source, fait: { genre: 'argent', cible: payeur.id, camp: 'groupe', valeur: -n * tarif * 240 } },
       ]);
-      expect(get().vessel?.reparationTemporaire).toBeUndefined();
+      expect(reparationTemporaireTient(get().vessel!)).toBe(false);
       expect(totalDesBourses(get().party).gold).toBe(or - n * tarif);
       expect(get().gameTime).toBe(debut + heures * 60);
     }
@@ -509,7 +509,7 @@ describe('fleuve — la réparation à la cale sèche se refuse par la raison du
   beforeEach(() => set({
     ...avecLaPosition(get(), { lieu: escale }), pendingCascade: null, suspendedCascades: [],
     party: tousLesHerosDeScenario(idsDeTest).slice(0, 1),
-    vessel: { uid: 'navire-cale', escale, vehicleId: 'barge-fluviale', jauges: moralDeTest(), wounds: { current: 40, max: 70 }, reparationTemporaire: true },
+    vessel: { uid: 'navire-cale', escale, vehicleId: 'barge-fluviale', jauges: moralDeTest(), wounds: { current: 40, max: 70 }, conditions: [{ id: 'reparation-temporaire', value: 1 }] },
   }));
 
   it.each([

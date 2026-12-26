@@ -48,10 +48,11 @@ import { parseRefKey, refKey } from '../engine/careerSlots';
 import { estNeeEnPersonnage, exemplairesDeLaPossession } from '../engine/possession';
 import { nomDeLOption, nomDeLOuvrage, ouvrageFixeDe, runesGravables } from '../engine/ouvrages';
 import { locationLabel, type Combatant, type OuvrageEnCours } from '../engine/types';
+import { dataLabel } from '../data/schemas/dataLabel';
 import { cleDuTravail } from '../engine/repair';
 import { competencesDeLAtelier } from './entreprises';
 import { testeDeLaCle } from '../engine/skills';
-import { libelleDuTeste } from './rollSeam';
+import { libelleDuTeste, stepPrecision } from './rollSeam';
 import { libelleDePsy } from '../engine/psych/ciblage';
 import { travelModeLabels, travelVehicles, vehicleTravel } from '../engine/travel';
 import { actionsDe, libelleDAction } from './monde/usable';
@@ -111,6 +112,7 @@ import { battleSceneById, postesDeBataille } from './massBattleFlow';
 import { runesDormantesDe } from './defautsDeRune';
 import { deliberationDe, deliberationsOuvertes, gouvernementEnPlace, villeDe } from './villes';
 import { garanti } from '../lib/garanti';
+import { critiquesReparables, entreeDuCritiqueDeNavire } from '../engine/critiquesAuRegistre';
 
 /** Un combattant : la file de combat et le groupe (`porteurParId`, `monde/combatants.ts`). */
 export type IdDeCombattant = string;
@@ -245,7 +247,8 @@ export type IdDePanoplie = string;
 export type IdDeCondition = string;
 /** Une rune capricieuse qui dort sur ce que porte ou sert un combattant (`runesDormantesDe`), par sa Qualité. DPG 33 l.60 */
 export type IdDeRuneDormante = string;
-/** Ce dont un combattant se remet (`seRemettre`) : un État du catalogue, ou la source d'un effet qu'il porte (`rachatsPortes`). */
+/** Ce dont un combattant se remet (`seRemettre`) : un État du catalogue, la source d'un effet qu'il porte (`rachatsPortes`), ou un Critique de
+ *  son véhicule, par sa clé (`Combatant.critEntriesSuffered`). MDG 13 l.692 */
 export type IdDAffliction = string;
 /** Un acte de soin de l'infirmerie : un acte du corps, ou l'État que l'acte retire (`actesDeSoin`). */
 export type IdDActeDeSoin = HealMode;
@@ -372,6 +375,8 @@ export type IdDeStation = string;
 export type IdDePoste = string;
 /** Un trait naval du catalogue (`naval-traits.json`) : Amélioration ou trait de navire. */
 export type IdDeTraitNaval = string;
+/** Le modèle d'une Embarcation de bord. MDG 12 l.264-274 */
+export type IdDeVehicule = string;
 /** La rangée d'un flux de jet à plusieurs jets ouvert, par l'id de son slot (`RollFlowHandlers.rangees`), ou d'un choix de
  *  fenêtre, par l'id de son héros (`CorpsDesChoix`). */
 export type IdDeRangee = string;
@@ -448,10 +453,12 @@ const lesAmbitions = (s: JeuDesDesignations) => [...ambitionsDeLaPartie(s.campai
 const lieuxDeLattaque = (s: Parameters<Designation['lire']>[0]) => {
   const cat = catalogueDu(s);
   const cible = inBattleId(s.battle, s.pendingAttack?.targetId);
-  const lieux = cible ? lieuxVisables(cible, cat) : LOCALISATIONS_A_L_ECRAN.map((location) => ({ location, emplacement: undefined }));
-  return lieux.map((l) => l.location !== undefined
-    ? { id: l.location, label: locationLabel(l.location, cible?.bodyShape) }
-    : { id: l.emplacement, label: refLabel('localisationsDeCoque', { id: l.emplacement }, undefined, cat) });
+  const lieux = cible ? lieuxVisables(cible, cat) : LOCALISATIONS_A_L_ECRAN.map((location) => ({ location }));
+  return lieux.map((l) => {
+    if (l.location !== undefined) return { id: l.location, label: locationLabel(l.location, cible?.bodyShape) };
+    const lieu = refLabel('localisationsDeCoque', { id: l.emplacement }, undefined, cat);
+    return l.piece ? { id: l.piece.uid, label: stepPrecision(lieu, dataLabel(l.piece.label)) } : { id: l.emplacement, label: lieu };
+  });
 };
 /** Les combattants ; hors combat, le groupe et les bêtes qui y agissent (`betesActrices`). VDM 02 l.511 */
 const lesCombattants = (s: Jeu) => avecLaBataille(s, s.battle ? s.party : [...s.party, ...betesActrices(s)]);
@@ -702,8 +709,10 @@ export const DESIGNATIONS = {
   },
   IdDAffliction: {
     mot: 'id d’État ou d’effet porté',
-    lire: (s) => [...ids(collectionDuCatalogue('etats', catalogueDu(s))), ...sansDoublon(lesCombattants(s).flatMap((c) => ids(rachatsPortes(c))))],
-    nom: (s) => parLabel([...collectionDuCatalogue('etats', catalogueDu(s)), ...lesCombattants(s).flatMap(rachatsPortes).map((r) => ({ id: r.id, label: r.effet.label }))]),
+    lire: (s) => [...ids(collectionDuCatalogue('etats', catalogueDu(s))), ...sansDoublon(lesCombattants(s).flatMap((c) => [...ids(rachatsPortes(c)), ...critiquesReparables(c, catalogueDu(s))]))],
+    nom: (s) => parLabel([...collectionDuCatalogue('etats', catalogueDu(s)), ...lesCombattants(s).flatMap(rachatsPortes)
+      .map((r) => ({ id: r.id, label: r.effet.label })), ...lesCombattants(s).flatMap((c) => critiquesReparables(c, catalogueDu(s)))
+      .map((id) => ({ id, label: entreeDuCritiqueDeNavire(id, catalogueDu(s)).entree.label }))]),
   },
   IdDActeDeSoin: {
     mot: 'id d’acte de soin',
@@ -912,6 +921,7 @@ export const DESIGNATIONS = {
   IdDeStation: { mot: 'id de station', ...designationDeCollection('stations') },
   IdDePoste: { mot: 'id de poste', lire: (s) => lesPostes(s).map((p) => p.item.uid), nom: (s) => indexe(lesPostes(s), (p) => p.item.uid, (p) => itemLabel(p.item)) },
   IdDeTraitNaval: { mot: 'id de trait naval', ...designationDeCollection('navalTraits') },
+  IdDeVehicule: { mot: 'id de véhicule', ...designationDeCollection('vehicles') },
   IdDeRangee: { mot: 'id de rangée', lire: (s) => sansDoublon([...FLUX_A_RANGEES.flatMap((flux) => FLOWS[flux].rangees(() => s)), ...ids(herosDeLInterlude(s))]), nom: (s) => parLabel([...lesCombattants(s), ...herosDeLInterlude(s)]) },
   IdDeCompetence: { mot: 'id de Compétence', ...designationDeCollection('skills') },
   IdDeManoeuvre: { mot: 'id de Manœuvre', ...designationDeCollection('maneuvers') },

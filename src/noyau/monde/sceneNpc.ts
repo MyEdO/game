@@ -202,7 +202,7 @@ export type EtatDesFichesDePnj = Pick<Jeu, 'campaignNarratif' | 'pnjsHeberges' |
 /** Les fiches gardées où se lit un PNJ de scène : les hébergés (`pnjsHeberges`) et le registre (`fichesDesPnj`). */
 type FichesGardees = Pick<Jeu, 'pnjsHeberges' | 'fichesDesPnj'>;
 
-const memeFiche = (sceneId: string, id: string) => (g: FicheDePnjGardee): boolean => g.sceneId === sceneId && g.fiche.id === id;
+const memeFiche = (sceneId: string, id: string) => (g: Jeu['pnjsHeberges'][number]): g is FicheDePnjGardee => g.sceneId === sceneId && g.fiche.id === id;
 
 /** LA LECTURE UNIQUE de la fiche gardée du PNJ `id` de la scène `sceneId`, sans copie : l'hébergé tel qu'il est en jeu ;
  *  sinon la fiche du registre, que l'appelant copie avant de l'écrire. `undefined` quand rien ne la garde. #5350 */
@@ -213,7 +213,7 @@ export function ficheGardee(s: FichesGardees, sceneId: string, id: string): Read
 /** Toutes les fiches gardées, chacune sous sa scène, lues par `ficheGardee` : celles du registre, puis les hébergés que
  *  le registre ne porte pas encore. Le temps passe sur elles (`upkeep`, `outOfCombatUpkeep`). #5350 */
 export function fichesGardees(s: FichesGardees): FicheDePnjGardee[] {
-  const horsRegistre = s.pnjsHeberges.filter((h) => !s.fichesDesPnj.some(memeFiche(h.sceneId, h.fiche.id)));
+  const horsRegistre = s.pnjsHeberges.flatMap((h) => (h.sceneId === undefined || s.fichesDesPnj.some(memeFiche(h.sceneId, h.fiche.id)) ? [] : [h]));
   return [...s.fichesDesPnj.map((g) => s.pnjsHeberges.find(memeFiche(g.sceneId, g.fiche.id)) ?? { sceneId: g.sceneId, fiche: structuredClone(g.fiche) }), ...horsRegistre];
 }
 

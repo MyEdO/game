@@ -34,7 +34,7 @@ export const NAVIRE_A_PORTE = 'navire-a-porte-du-livre-de-test';
  *  sur une coque maritime d'empreinte 3 qui avance aux avirons. */
 export const navireAPorteDuLivreDeTest = (): Vehicule => ({
   ...vehiculeDuLivreDeTest(NAVIRE_A_PORTE),
-  ship: { crew: 2, manoeuvre: 0, lengthM: 10, capacity: 100, traits: [] }, propulsions: [{ propulsion: { id: 'avirons' }, m: 3, crew: 2 }],
+  manoeuvre: 0, ship: { crew: 2, lengthM: 10, capacity: 100, traits: [] }, propulsions: [{ propulsion: { id: 'avirons' }, m: 3, crew: 2 }],
   ponts: [[['+ + + + + +', ' c c:c c c ', '+ + + + + +', ' c c c c c ', '+ + + + + +', ' c c c c c ', '+ + + + + +'].join('\n')], { c: 0 }],
 });
 
@@ -49,7 +49,7 @@ const pontDeBarge = (rangs: readonly [string, string, string]): string =>
  *  cabine de deux cases 1,4 m au-dessus, sur une coque maritime d'empreinte 3 qui avance aux avirons. */
 export const bargeDuLivreDeTest = (id = BARGE, pont = 0.8): Vehicule => ({
   ...vehiculeDuLivreDeTest(id),
-  ship: { crew: 2, manoeuvre: 0, lengthM: 10, capacity: 100, traits: [] }, propulsions: [{ propulsion: { id: 'avirons' }, m: 3, crew: 2 }],
+  manoeuvre: 0, ship: { crew: 2, lengthM: 10, capacity: 100, traits: [] }, propulsions: [{ propulsion: { id: 'avirons' }, m: 3, crew: 2 }],
   ponts: [[
     pontDeBarge(['           ', '   c c c   ', '           ']),
     pontDeBarge([' p p p p p ', ' p p p p p ', ' p p p p p ']),

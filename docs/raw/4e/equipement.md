@@ -2368,12 +2368,12 @@ Yenlui becomes Balanced : `HEPG 09 l.157`.
 
 | Char | End. | Bless. | Choc | Enc. | Porte |
 |---|---|---|---|---|---|
-| Du fouetteur | 50 | 18 | M | 15 | 26 |
-| À sang-froids | 60 | 20 | M + 1 | 20 | 30 |
+| Char Scourgerunner | = | = | = | = | = |
+| Char de Sang-Froid | = | = | = | = | = |
 
 (TOS 24 l.29-30)
 
-**Deux bêtes chacun.** Le char du fouetteur porte un harpon du ravageur. (TOS 22 l.9, TOS 24 l.29-30)
+**Deux bêtes chacun.** Le Char Scourgerunner porte un harpon du ravageur. (TOS 22 l.9, TOS 24 l.29-30)
 
 #### Équipement des Elfes noirs › Navires
 
@@ -2383,9 +2383,9 @@ Yenlui becomes Balanced : `HEPG 09 l.157`.
 | Barque-tempête | = | = | – | – | = | = | = | = |
 | Soute-épave | = | = | = | – | = | = | = | = |
 | Fléau des marées | = | = | = | = | = | = | = | = |
-| Doomreaver | 10 | 6, une bête | – | +2 DR | 30 m | 60 | 100 | 300 |
-| Forteresse de mort | 20 | 6, une bête | – | – | 50 m | 60 | 200 | 600 |
-| Harbinger | 2 | 4, une bête | – | +2 DR | 15 m | 30 | 40 | 80 |
+| Moissonneur funeste | = | 6, une bête | – | = | = | = | = | = |
+| Forteresse de mort | = | 6, une bête | – | – | = | = | = | = |
+| Avant-coureur | = | 4, une bête | – | = | = | = | = | = |
 
 (TOS 24 l.36-39, TOS 24 l.45-47)
 
@@ -2491,6 +2491,8 @@ Yenlui becomes Balanced : `HEPG 09 l.157`.
 | Scourgerunner | 15 | 26 | Exotic | 2 A | 50 | 18 | M | TOS 24 l.29 |
 |---|---|---|---|---|---|---|---|---|
 | Cold One Chariot | 20 | 30 | Scarce | 2 A | 60 | 20 | M+1 | TOS 24 l.30 |
+
+Les règles qui jouent ces chars : [`chars.md`](chars.md#véhicules-et-profil-dun-char).
 
 | Ravenship | 65 | 10 (18) | 4 (30) | + 1 SL | 50 | 75 | 180 | 350 | Armoured, Flying Jib | TOS 24 l.36 |
 |---|---|---|---|---|---|---|---|---|---|---|

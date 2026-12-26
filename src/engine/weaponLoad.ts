@@ -1,4 +1,4 @@
-import type { Combatant, ItemInstance, ShipPoste, Weapon, WeaponLoadout } from './types';
+import type { Combatant, ItemInstance, MinuterieDePiece, ShipPoste, Weapon, WeaponLoadout } from './types';
 import type { TraitInstance } from './statEntry';
 
 /**
@@ -16,6 +16,8 @@ export interface WeaponLoadState {
   chambered?: number;
   /** L'Atout au choix du chargeur entamé, que gardent ses coups restants. Lustria 38 l.23, l.33 ; HEPG 11 l.52 */
   atoutEntame?: string;
+  /** Le coup coincé dans une pièce de siège (`ShipPoste.minuterie`). DPG 30 l.165-167 */
+  minuterie?: MinuterieDePiece;
 }
 
 const CHAMPS_DE_CHARGE = ['ammoUid', 'loadedAmmoUid', 'loaded', 'reloadProgress', 'chambered'] as const satisfies readonly (keyof WeaponLoadState)[];
@@ -64,8 +66,8 @@ export function loadRegister(c: Combatant, weapon: Weapon, mode: 'lecture' | 'ec
 /** CETTE arme est-elle prête à tirer : une PIÈCE non renseignée est réputée amorcée (`loaded !== false`), une arme
  *  personnelle chargée (`loaded === true`). LDB 62 l.335 */
 export function weaponLoaded(c: Combatant, weapon: Weapon): boolean {
-  if ((weapon.reload ?? 0) <= 0) return true;
   const reg = loadRegister(c, weapon);
+  if ((weapon.reload ?? 0) <= 0) return true;
   return reg === c.mannedPoste ? reg.loaded !== false : reg.loaded === true;
 }
 

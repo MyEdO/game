@@ -842,6 +842,47 @@
     "rendu": null
   },
   {
+    "id": "degagement-de-l-etrier",
+    "type": "actions",
+    "label": "Dégager son pied",
+    "icon": "action/se-liberer",
+    "surface": "situation",
+    "gate": [
+      "action-libre",
+      "etat-porte",
+      "etat-recuperable-par-test",
+      "remede-atteignable"
+    ],
+    "run": "seRemettre",
+    "coutAction": "action",
+    "rule": {
+      "id": "pied-dans-l-etrier",
+      "type": "etat"
+    },
+    "rendu": null
+  },
+  {
+    "id": "sangle-tranchee",
+    "type": "actions",
+    "label": "Trancher la sangle",
+    "icon": "action/se-liberer",
+    "surface": "situation",
+    "gate": [
+      "action-libre",
+      "etat-porte",
+      "etat-recuperable-par-test",
+      "remede-atteignable"
+    ],
+    "run": "seRemettre",
+    "coutAction": "action",
+    "rule": {
+      "id": "pied-dans-l-etrier",
+      "type": "etat"
+    },
+    "autrement": true,
+    "rendu": null
+  },
+  {
     "id": "remise-d-un-effet",
     "type": "actions",
     "label": "Se remettre d’un effet",
@@ -859,6 +900,23 @@
       "book": "mort-sur-le-reik-compagnon",
       "page": 14,
       "note": "MSRC 04 l.211"
+    },
+    "rendu": null
+  },
+  {
+    "id": "secours-a-la-coque",
+    "type": "actions",
+    "label": "Porter secours au véhicule",
+    "icon": "voyage/reparer",
+    "surface": "gestes",
+    "gate": "secours-ouvert",
+    "run": "seRemettre",
+    "candidates": "etats-de-la-coque",
+    "coutAction": "action",
+    "source": {
+      "book": "mer-des-griffes",
+      "page": 115,
+      "note": "MDG 13 l.588, l.491, l.676"
     },
     "rendu": null
   },
@@ -1112,7 +1170,7 @@
     "run": "monterEnSelle",
     "candidates": "montures-adjacentes",
     "coutAction": "mouvement",
-    "maison": "enfourcher n’exige aucun Test : l’imputation au Mouvement est notre arbitrage (la guideline ne tranche que les actes à Test).",
+    "maison": "enfourcher n’exige aucun Test : l’imputation au Mouvement est notre arbitrage (la guideline ne tranche que les actes à Test). En marche, la règle « Sauter en marche » s’applique.",
     "rule": {
       "id": "combat-monte",
       "type": "regle"
@@ -1132,7 +1190,7 @@
     ],
     "run": "mettrePiedATerre",
     "coutAction": "mouvement",
-    "maison": "descendre n’exige aucun Test : l’imputation au Mouvement est notre arbitrage.",
+    "maison": "Descendre à l’arrêt n’exige aucun Test : l’imputation au Mouvement est notre arbitrage. En marche, la règle « Sauter en marche » s’applique.",
     "rule": {
       "id": "combat-monte",
       "type": "regle"
@@ -1224,12 +1282,13 @@
     "surface": "pastille-entite",
     "gate": [
       "mouvement-intact",
-      "hors-verrou-d-etat"
+      "hors-verrou-d-etat",
+      "place-a-bord"
     ],
     "run": "prendreLaStation",
     "candidates": "stations-a-prendre",
     "coutAction": "mouvement",
-    "maison": "prendre une station n’exige aucun Test : l’imputation au Mouvement est notre arbitrage, celui de « Monter ».",
+    "maison": "Prendre une station à l’arrêt n’exige aucun Test : l’imputation au Mouvement est notre arbitrage, celui de « Monter ». En marche, la règle « Sauter en marche » s’applique. L’allié avec qui l’on échange sa place change la sienne sans rien dépenser.",
     "rule": {
       "id": "combat-monte",
       "type": "regle"
@@ -1259,6 +1318,28 @@
     "rendu": null
   },
   {
+    "id": "service-poste-a-bord",
+    "type": "actions",
+    "label": "Servir cette pièce",
+    "icon": "action/servir-l-engin",
+    "surface": "pastille-entite",
+    "gate": [
+      "mouvement-intact",
+      "hors-verrou-d-etat",
+      "place-a-bord"
+    ],
+    "run": "servirLePoste",
+    "candidates": "pieces-a-bord",
+    "coutAction": "mouvement",
+    "source": {
+      "book": "emperors-wrath",
+      "page": 21,
+      "note": "EW 16 l.31"
+    },
+    "rendu": null,
+    "maison": "l’allié avec qui l’on échange sa place change la sienne sans rien dépenser."
+  },
+  {
     "id": "abandon-poste",
     "type": "actions",
     "label": "Quitter la pièce",
@@ -1271,6 +1352,26 @@
       "book": "livre-de-base",
       "page": 158,
       "note": "LDB 13 l.106 « Actions gratuites »"
+    },
+    "rendu": null
+  },
+  {
+    "id": "abandon-poste-a-bord",
+    "type": "actions",
+    "label": "Quitter la pièce",
+    "icon": "action/quitter-le-poste",
+    "surface": "geste-d-etat",
+    "gate": [
+      "poste-a-bord-servi",
+      "mouvement-intact",
+      "hors-verrou-d-etat"
+    ],
+    "run": "quitterLePoste",
+    "coutAction": "mouvement",
+    "source": {
+      "book": "emperors-wrath",
+      "page": 21,
+      "note": "EW 16 l.31"
     },
     "rendu": null
   },
@@ -1611,6 +1712,56 @@
     "rendu": null
   },
   {
+    "id": "plongee",
+    "type": "actions",
+    "label": "Plonger",
+    "icon": "action/tenir-la-barre",
+    "surface": "geste-d-etat",
+    "gate": [
+      "coque-qui-plonge",
+      "plongee-ouverte",
+      "action-libre"
+    ],
+    "run": "plonger",
+    "coutAction": "action",
+    "maison": "DPG 30 l.107-111 donne moins d’une minute à la plongée, sans dire ce qu’elle coûte : une Action de qui tient la barre, qui prend effet en fin de Round. Chaque ordre de plonger descend d’une fois la profondeur sûre. Valeur maison révisable. #7491",
+    "rule": {
+      "id": "voile",
+      "type": "skill"
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 115,
+      "note": "DPG 30 l.107, l.111"
+    },
+    "rendu": null
+  },
+  {
+    "id": "remontee",
+    "type": "actions",
+    "label": "Remonter",
+    "icon": "action/tenir-la-barre",
+    "surface": "geste-d-etat",
+    "gate": [
+      "coque-qui-plonge",
+      "coque-en-plongee",
+      "action-libre"
+    ],
+    "run": "remonter",
+    "coutAction": "action",
+    "maison": "DPG 30 l.107-111 donne moins d’une minute à la plongée, sans dire ce qu’elle coûte : une Action de qui tient la barre, qui prend effet en fin de Round. Chaque ordre de plonger descend d’une fois la profondeur sûre. Valeur maison révisable. #7491",
+    "rule": {
+      "id": "voile",
+      "type": "skill"
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 115,
+      "note": "DPG 30 l.107, l.111"
+    },
+    "rendu": null
+  },
+  {
     "id": "prendre-de-l-altitude",
     "type": "actions",
     "label": "Prendre de l’altitude",
@@ -1785,6 +1936,27 @@
     "rule": {
       "id": "recharge",
       "type": "quality"
+    },
+    "rendu": null
+  },
+  {
+    "id": "desamorcage-piece",
+    "type": "actions",
+    "label": "Désamorcer la pièce",
+    "icon": "journal/rechargement",
+    "surface": "situation",
+    "gate": "piece-a-desamorcer",
+    "run": "desarmerLaPiece",
+    "coutAction": "action",
+    "maison": "DPG 30 l.167 donne à l’équipage 2d3 Rounds pour éjecter la torpille ou en arrêter la minuterie, sans dire comment : une Action d’un servant de la pièce, Test de Métier (Ingénieur) Intermédiaire (+0) ; réussi, il choisit. Valeur maison révisable. #7491",
+    "rule": {
+      "id": "metier",
+      "type": "skill"
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 116,
+      "note": "DPG 30 l.167"
     },
     "rendu": null
   },

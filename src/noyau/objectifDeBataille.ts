@@ -16,6 +16,7 @@ import { herosPlaces } from './compagnies';
 import type { BattleState, Jeu, ReserveDeScenario, ScenarioEnBataille } from './etat';
 import { inBattleId, possessionEnJeu } from './monde/combatants';
 import { inRect } from './monde/combatGeometry';
+import { sansTourPropre } from './mount';
 import { pointDeCase, type Pt } from './monde/path';
 import { sceneZoneTiles } from './monde/zones';
 import { structureIsDown, type Scene, type VictoryCondition } from './monde/scene';
@@ -36,28 +37,28 @@ export const introductionAdverse = (scenario: Pick<ScenarioEnBataille, 'label' |
   [introductionDuScenario(scenario, 'groupe'), introductionDuScenario(scenario, 'ennemis')];
 
 /** `c` est-il un combattant engagé de `camp` : ni objet inanimé (`isInanimate`), ni possession en jeu
- *  (`possessionEnJeu`, #4804). */
-const estEngageDuCamp = (s: Pick<Jeu, 'possessions'>, c: Combatant, camp: Camp): boolean =>
-  campOf(c) === camp && !isInanimate(c) && !possessionEnJeu(s, c.id);
+ *  (`possessionEnJeu`, #4804), ni bête sans tour propre (`sansTourPropre`). */
+const estEngageDuCamp = (s: Pick<Jeu, 'possessions' | 'battle'>, c: Combatant, camp: Camp, cat: Catalogue): boolean =>
+  campOf(c) === camp && !isInanimate(c) && !possessionEnJeu(s, c.id) && !(s.battle && sansTourPropre(s.battle.combatants, c, cat));
 
 /** `c` tient-il `camp` ouvert dans l'issue du combat (`checkBattleOver`, `butsAuSol`) ? Un combattant engagé de ce camp
  *  (`estEngageDuCamp`), en action.
  *  LDB 13 l.19 ; CRB 033 l.19 ; MDG 13 l.119 ; MDG 14 l.128 ; LDB 14 l.184 ; CRB 036 l.243 */
-export function tientSonCamp(s: Pick<Jeu, 'possessions'>, c: Combatant, camp: Camp, cat: Catalogue): boolean {
-  return estEngageDuCamp(s, c, camp) && !isOutOfAction(c, cat);
+export function tientSonCamp(s: Pick<Jeu, 'possessions' | 'battle'>, c: Combatant, camp: Camp, cat: Catalogue): boolean {
+  return estEngageDuCamp(s, c, camp, cat) && !isOutOfAction(c, cat);
 }
 
 /** La réserve (`ScenarioEnBataille.reserve`) que `camp` a hors du plateau : elle le tient ouvert tant qu'elle n'est pas
  *  entrée, sauf s'il a fui, plus un des siens debout. MSRC 14 l.163 */
-export function reserveDuCamp(s: Pick<Jeu, 'possessions'>, battle: BattleState, camp: Camp, cat: Catalogue): ReserveDeScenario | undefined {
+export function reserveDuCamp(s: Pick<Jeu, 'possessions' | 'battle'>, battle: BattleState, camp: Camp, cat: Catalogue): ReserveDeScenario | undefined {
   const reserve = battle.scenario?.reserve;
   if (!reserve || CAMPS[reserve.camp].camp !== camp) return undefined;
-  const aFui = battle.combatants.some((c) => estEngageDuCamp(s, c, camp) && c.exitReason === 'fuite');
+  const aFui = battle.combatants.some((c) => estEngageDuCamp(s, c, camp, cat) && c.exitReason === 'fuite');
   return aFui && !battle.combatants.some((c) => tientSonCamp(s, c, camp, cat)) ? undefined : reserve;
 }
 
 /** `camp` a-t-il encore quelqu'un au combat : un des siens debout (`tientSonCamp`), ou sa réserve (`reserveDuCamp`) ? */
-export const campAuCombat = (s: Pick<Jeu, 'possessions'>, battle: BattleState, camp: Camp, cat: Catalogue): boolean =>
+export const campAuCombat = (s: Pick<Jeu, 'possessions' | 'battle'>, battle: BattleState, camp: Camp, cat: Catalogue): boolean =>
   battle.combatants.some((c) => tientSonCamp(s, c, camp, cat)) || !!reserveDuCamp(s, battle, camp, cat);
 
 /** Ce que vaut au groupe un camp qu'il ne tient plus : la fuite si un de ses héros est parti debout, sinon la défaite. */
@@ -66,7 +67,7 @@ export type SortieDuGroupe = Exclude<IssueDuGroupe, 'victoire'>;
 /** La sortie du groupe, `null` tant qu'il a quelqu'un au combat (`campAuCombat`). Ses héros engagés (`herosPlaces`), l'un
  *  parti debout et plus aucun qui tienne ni en réserve devant un adversaire au combat, l'en sortent même quand des alliés
  *  qui les suivaient restent dans la scène. MyEdO/game#7448 ; LDB 13 l.19 ; CRB 033 l.19 */
-export function sortieDuGroupe(s: Pick<Jeu, 'party' | 'detenus' | 'compagnies' | 'possessions'>, battle: BattleState, cat: Catalogue): SortieDuGroupe | null {
+export function sortieDuGroupe(s: Pick<Jeu, 'party' | 'detenus' | 'compagnies' | 'possessions' | 'battle'>, battle: BattleState, cat: Catalogue): SortieDuGroupe | null {
   const heros = herosPlaces(s).flatMap((h) => inBattleId(battle, h.id) ?? []).filter((c) => campOf(c) === 'groupe');
   const fuite = heros.some(partiDebout);
   const rompu = fuite && !heros.some((c) => tientSonCamp(s, c, 'groupe', cat)) && !reserveDuCamp(s, battle, 'groupe', cat) && campAuCombat(s, battle, 'hostile', cat);
@@ -100,7 +101,7 @@ export interface ButAuSol {
 /** Les buts au sol de la bataille `battle` : ceux de son objectif `vc`, une arrivée par camp de `reachZone`, son nombre
  *  borné à la moitié, arrondie au-dessus, de l'effectif engagé de ce camp, ou un lieu par zone de `tenirLesZones` ; puis
  *  ceux de son scénario, chaque lieu qui reste à fouiller et chacun de ses objets au sol. PUR. */
-export function butsAuSol(s: Pick<Jeu, 'possessions' | 'objetsAuSol'>, vc: VictoryCondition | undefined, battle: BattleState, scene: Scene | null, cat: Catalogue): ButAuSol[] {
+export function butsAuSol(s: Pick<Jeu, 'battle' | 'objetsAuSol' | 'possessions'>, vc: VictoryCondition | undefined, battle: BattleState, scene: Scene | null, cat: Catalogue): ButAuSol[] {
   if (!scene) return [];
   const debout = (dedans: (p: Pt, c: Combatant) => boolean): ButAuSol['debout'] => {
     const n = ({ camp }: { camp: Camp }) => battle.combatants.filter((c) => tientSonCamp(s, c, camp, cat) && c.pos && dedans(c.pos, c)).length;
@@ -118,7 +119,7 @@ export function butsAuSol(s: Pick<Jeu, 'possessions' | 'objetsAuSol'>, vc: Victo
     ...arrivees.map(({ camp, rect, nombre, avecLObjet }) => ({
       cases: scene.layers.flatMap(({ z }) => Array.from({ length: rect.w * rect.h }, (_, i) => pointDeCase(rect.x + (i % rect.w), rect.y + Math.floor(i / rect.w), z))),
       debout: debout((p, c) => inRect(p, rect) && (!avecLObjet || objetsDuScenarioPortes(battle, c).length > 0)),
-      arrivee: { camp, ...(avecLObjet ? { avecLObjet } : {}), nombre: nombreDArrivees(nombre, battle.combatants.filter((c) => estEngageDuCamp(s, c, CAMPS[camp].camp)).length) },
+      arrivee: { camp, ...(avecLObjet ? { avecLObjet } : {}), nombre: nombreDArrivees(nombre, battle.combatants.filter((c) => estEngageDuCamp(s, c, CAMPS[camp].camp, cat)).length) },
     })),
     ...(battle.scenario?.cache?.aFouiller ?? []).map((id): ButAuSol => ({ ...lieu(id), aFouiller: true })),
     ...objetsDuScenarioAuSol(s, battle).map(({ entityId, objet }): ButAuSol => {
@@ -139,7 +140,7 @@ const autourDe = (p: Pt): Pt[] => [-1, 0, 1].flatMap((dy) => [-1, 0, 1].map((dx)
  *  proches, au nombre qu'il demande (l'arrivée, son nombre, parmi les porteurs d'un objet du scénario quand elle les
  *  veut ; le lieu à tenir, un de plus que l'adversaire n'y en a ; le lieu à fouiller et l'objet au sol, un) ;
  *  `undefined` pour les autres, qui se battent. PUR. */
-export function butDeLIA(s: Pick<Jeu, 'possessions' | 'objetsAuSol'>, battle: BattleState, scene: Scene, c: Combatant, cat: Catalogue): ButDeLIA | undefined {
+export function butDeLIA(s: Pick<Jeu, 'battle' | 'objetsAuSol' | 'possessions'>, battle: BattleState, scene: Scene, c: Combatant, cat: Catalogue): ButDeLIA | undefined {
   const camp = (['groupe', 'ennemis'] as const).find((x) => CAMPS[x].camp === campOf(c));
   if (!camp) return undefined;
   const adverse = camp === 'groupe' ? 'ennemis' : 'groupe';
@@ -183,7 +184,7 @@ export interface FinDeLObjectif { issue: IssueDuGroupe; raison?: RaisonDeLIssue 
 /** La fin que l'objectif `vc` donne au groupe, `null` tant qu'aucun camp ne l'a rempli. Absent = `allEnemiesDead`.
  *  `auCombat` dit la sortie du groupe (`sortieDuGroupe`) et si l'adversaire a encore quelqu'un au combat (`campAuCombat`) : à
  *  un but au sol, un camp qui n'a plus personne perd, avant tout décompte ; les deux anéantis, l'issue est celle d'`allEnemiesDead`. PUR. #197 */
-export function issueDeLObjectif(s: Pick<Jeu, 'possessions' | 'objetsAuSol'>, vc: VictoryCondition | undefined, battle: BattleState, scene: Scene | null, auCombat: { sortieDuGroupe: SortieDuGroupe | null; ennemis: boolean }, cat: Catalogue): FinDeLObjectif | null {
+export function issueDeLObjectif(s: Pick<Jeu, 'battle' | 'objetsAuSol' | 'possessions'>, vc: VictoryCondition | undefined, battle: BattleState, scene: Scene | null, auCombat: { sortieDuGroupe: SortieDuGroupe | null; ennemis: boolean }, cat: Catalogue): FinDeLObjectif | null {
   const victoireSi = (remplie: boolean): FinDeLObjectif | null => (remplie ? { issue: 'victoire' } : null);
   const adversaireAneanti = victoireSi(!auCombat.ennemis);
   const elimination = (): FinDeLObjectif | null => {

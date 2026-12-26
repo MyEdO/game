@@ -135,10 +135,7 @@ function unanchoredCallsites(): Callsite[] {
  * Le déclencheur est nommé pour que le trou se comble, pas qu'il se compte. Cette liste ne peut que
  * décroître : ancrer un callsite (poser `effectId`/`sourceSpellId` sur son `OpsCtx`) impose de l'ôter d'ici.
  */
-const BASELINE: string[] = [
-  'engine/shipCritical.ts | crit.ops | { idNeuf, crew, auteurId: auteur, catalogue: cat, ...(des ? { des } : {}) }', // ops d'un critique de navire (équipage)
-  "engine/shipCritical.ts | garanti(shrapnelHit, crit.critique.rangee.id, 'effet d’Éclats de la table de coque') | { idNeuf, auteurId: auteur, catalogue: cat, ...crochets }", // éclats d'un critique de navire
-];
+const BASELINE: string[] = [];
 
 describe('ancrage de règle des ActiveEffect posés', () => {
   it('les kinds posants sont LUS dans le switch d’applyOps (le périmètre suit le moteur)', () => {

@@ -13,7 +13,7 @@ import { emptyScene, type Scene, type VictoryCondition } from './monde/scene';
 import { butDeLIA, butsAuSol, issueDeLObjectif } from './objectifDeBataille';
 
 const cat = catalogueDuProcessus();
-const S = { possessions: [], objetsAuSol: {} } as Pick<Jeu, 'possessions' | 'objetsAuSol'>;
+const S = { possessions: [], objetsAuSol: {}, battle: null } as Pick<Jeu, 'possessions' | 'objetsAuSol' | 'battle'>;
 const lieu = (id: string, x: number) => ({ id, label: `Le ${id}`, area: { kind: 'rect' as const, x, y: 5, w: 2, h: 2 } });
 const scene: Scene = { ...emptyScene('lieux', 20, 12), effectZones: [lieu('puits', 4), lieu('etal', 9), lieu('porche', 14)] };
 const mk = (id: string, kind: 'heros' | 'ennemi', x: number, y: number, o: Partial<Combatant> = {}): Combatant => blessuresSurLeProfil({
@@ -86,7 +86,7 @@ describe('le but que l’IA donne à chacun (`butDeLIA`, MyEdO/game#5215)', () =
 
   it('un objet du scénario au sol prend le plus proche de chaque camp, à une case de lui ; les autres se battent', () => {
     const decor = { ...scene, entities: [{ id: 'sac', kind: 'prop' as const, pos: { x: 9, y: 2 } }] };
-    const s = { possessions: [], objetsAuSol: { sac: [{ uid: 'u1', trappingId: 'coffre' }], autre: [{ uid: 'u2' }] } } as unknown as typeof S;
+    const s = { possessions: [], battle: null, objetsAuSol: { sac: [{ uid: 'u1', trappingId: 'coffre' }], autre: [{ uid: 'u2' }] } } as unknown as typeof S;
     const b = { ...bataille([mk('a', 'ennemi', 12, 5), mk('b', 'ennemi', 14, 5), mk('h', 'heros', 5, 5)], 2, undefined), victoryCondition: undefined, scenario: scenario() } as BattleState;
     const [a, bb, h] = b.combatants.map((c) => butDeLIA(s, b, decor as Scene, c, cat));
     expect(a).toMatchObject({ ramasser: { entityId: 'sac', key: 'u1' } });

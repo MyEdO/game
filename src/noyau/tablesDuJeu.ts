@@ -22,6 +22,8 @@ import { TABLES as triggeredTest } from './combat/triggeredTest';
 import { TABLES as possessionsFlow } from './possessionsFlow';
 import { TABLES as riverVoyageFlow } from './riverVoyageFlow';
 import { TABLES as airVoyageFlow } from './airVoyageFlow';
+import { TABLES as pieceCoincee } from './pieceCoincee';
+import { TABLES as plongee } from './plongee';
 import { TABLES as rumeursDeCommerce } from './rumeursDeCommerce';
 import { TABLES as travelFlow } from './travelFlow';
 import { TABLES as journeeEnSelle } from './journeeEnSelle';
@@ -41,6 +43,7 @@ import { TABLES as poursuiteParObstacles } from './poursuiteParObstacles';
 import { TABLES as combatEffects } from './combatEffects';
 import { TABLES as corruptionFlow } from './corruptionFlow';
 import { TABLES as rollSeam } from './rollSeam';
+import { TABLES as conduiteDeCoque } from './conduiteDeCoque';
 import { TABLES as shipManeuver } from './shipManeuver';
 import { TABLES as shipwreck } from './shipwreck';
 import { TABLES as roundHooks } from './combat/roundHooks';
@@ -55,6 +58,8 @@ import { TABLES as reparationFlow } from './reparationFlow';
 import { TABLES as ecritureDeParchemin } from './ecritureDeParchemin';
 import { TABLES as prismeDePouvoir } from './prismeDePouvoir';
 import { TABLES as critiqueDeNavire } from './critiqueDeNavire';
+import { TABLES as problemeDeVehicule } from './problemeDeVehicule';
+import { TABLES as machineEnRoute } from './machineEnRoute';
 import { TABLES as ventVariable } from './ventVariable';
 import { TABLES as jaugesALaPorte } from './jaugesALaPorte';
 import { TABLES as maladiesALaPorte } from './maladiesALaPorte';
@@ -149,6 +154,8 @@ function assembler() {
   const appliers = disjointes('appliers',
     agonie.appliers,
     airVoyageFlow.appliers,
+    pieceCoincee.appliers,
+    plongee.appliers,
     authorPerils.appliers,
     chargeDeChoc.appliers,
     cibleAcquise.appliers,
@@ -156,6 +163,7 @@ function assembler() {
     combatEffects.appliers,
     combatFlow.appliers,
     combatManeuvers.appliers,
+    conduiteDeCoque.appliers,
     combatSlice.appliers,
     conscience.appliers,
     surmenage.appliers,
@@ -201,6 +209,8 @@ function assembler() {
     poursuiteDuCombat.appliers,
     poursuiteDuDesengage.appliers,
     poursuiteParObstacles.appliers,
+    problemeDeVehicule.appliers,
+    machineEnRoute.appliers,
     pursuitFlow.appliers,
     rencontresDeVoyage.appliers,
     restFlow.appliers,
@@ -238,8 +248,10 @@ function assembler() {
     combatFlow.clotures,
     combatManeuvers.clotures,
     combatSlice.clotures,
+    conduiteDeCoque.clotures,
     consumableFlow.clotures,
     controleDeCargaison.clotures,
+    critiqueDeNavire.clotures,
     conversation.clotures,
     delegationDuPlan.clotures,
     entreeEnScene.clotures,
@@ -254,6 +266,8 @@ function assembler() {
     partyFlow.clotures,
     poursuiteComplexe.clotures,
     poursuiteDuCombat.clotures,
+    problemeDeVehicule.clotures,
+    machineEnRoute.clotures,
     pursuitFlow.clotures,
     restFlow.clotures,
     rituelFlow.clotures,
@@ -292,6 +306,7 @@ function assembler() {
       ...maladiesALaPorte.famillesTirables,
       ...massBattleFlow.famillesTirables,
       ...partyFlow.famillesTirables,
+      ...problemeDeVehicule.famillesTirables,
       ...rencontresDeVoyage.famillesTirables,
       ...restFlow.famillesTirables,
       ...riverVoyageFlow.famillesTirables,
@@ -302,7 +317,7 @@ function assembler() {
       ...travelFlow.famillesTirables,
       ...usureDArmure.famillesTirables,
     ],
-    crochetsDeCombat: uniques('crochetsDeCombat', [...roundHooks.crochetsDeCombat, ...gages.crochetsDeCombat, ...deroute.crochetsDeCombat, ...integrite.crochetsDeCombat, ...grappins.crochetsDeCombat, ...navireOps.crochetsDeCombat, ...incendieDeCoque.crochetsDeCombat, ...objetsEnCombat.crochetsDeCombat]),
+    crochetsDeCombat: uniques('crochetsDeCombat', [...roundHooks.crochetsDeCombat, ...gages.crochetsDeCombat, ...deroute.crochetsDeCombat, ...integrite.crochetsDeCombat, ...grappins.crochetsDeCombat, ...plongee.crochetsDeCombat, ...pieceCoincee.crochetsDeCombat, ...navireOps.crochetsDeCombat, ...incendieDeCoque.crochetsDeCombat, ...objetsEnCombat.crochetsDeCombat]),
     modificateursDeTouche: uniques('modificateursDeTouche', hitModifiers.modificateursDeTouche),
     clotures,
     lancerLeSort: combatFlow.lancerLeSort,

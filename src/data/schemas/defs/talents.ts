@@ -197,7 +197,7 @@ const doc = document(
     effects: { label: 'Effets déclenchés' },
     passive: {
       label: 'Effets passifs',
-      inverseCodex: { operations: { grantCareerSkill: 'skill', grantCareerTalent: 'talent', ouvrirDesTalents: 'talent' } },
+      inverseCodex: { operations: { grantCareerSkill: 'skill', grantTalent: 'talent', grantCareerTalent: 'talent', ouvrirDesTalents: 'talent' } },
     },
     passiveParSpec: { label: 'Effets passifs par spécialisation', hint: 'Joués par le seul porteur de l’une de ces spécialisations' },
     aura: { label: 'Aura', hint: 'Effets passifs que le Talent projette autour de son porteur, leur montant multiplié par le Niveau' },

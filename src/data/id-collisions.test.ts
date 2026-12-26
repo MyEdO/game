@@ -57,7 +57,8 @@
  *           folio 138, qui la RENVOIE), chute (les Dégâts de chute, LDB 15 l.78 folio 166, vs le Sort
  *           d'Arcane « Chute », LDB 47 l.380 folio 243), mouvement (le Mouvement au cours d'un combat,
  *           LDB 15 l.14 folio 165, vs l'Attribut « Mouvement (M) », LDB 05 l.447 folio 35), aeskhaine (l'état conté,
- *           HEPG 49 l.19-23 folio 113, vs le Trait qui en porte l'effet, HEPG 49 l.23).
+ *           HEPG 49 l.19-23 folio 113, vs le Trait qui en porte l'effet, HEPG 49 l.23),
+ *           escalade (la procédure, LDB 15 l.53-57 folio 165, vs la Compétence homonyme).
  *       • règle↔sort : mal-de-mer — la maladie de bord (MDG 14 l.211-222 folio 125), que la fiche de RÈGLE adresse,
  *           vs le Miracle homonyme (MDG folio 91), qui y renvoie.
  *       • cargaison↔trapping : pieces-detachees-de-navire — la possession de bord (MDG 14 l.255, l.281)
@@ -83,7 +84,7 @@ const CATEGORIES: Record<string, { id: string }[]> = {
 /** Ensemble VOULU des ids partagés entre ≥ 2 catalogues (cf. familles documentées ci-dessus). */
 const KNOWN_CROSS = [
   'aeskhaine', 'alambic', 'arme', 'beni', 'boeuf', 'bouclier-magique', 'bourse', 'brasero', 'broyeur-d-os', 'carreau', 'chaise', 'charrette', 'cheval', 'chien', 'chute', 'cochon', 'coffre',
-  'cornes', 'corruption', 'effrayant', 'enclume-du-destin', 'epouvantail', 'etendard', 'etreinte-glaciale',
+  'cornes', 'corruption', 'effrayant', 'enclume-du-destin', 'epouvantail', 'escalade', 'etendard', 'etreinte-glaciale',
   'filet', 'flechette', 'frenesie', 'frisson-paralysant', 'fuite', 'girouette', 'grappin', 'haine', 'hamac', 'hurlement-de-la-bete-indomptable',
   'hurlement-fantomatique', 'infecte', 'langue-prehensile', 'magique', 'mal-de-mer', 'malveillance', 'marmite', 'maudit', 'mauvais-oeil',
   'morsure', 'mouton', 'mouvement', 'obsession', 'ogre', 'ours', 'perturbant', 'pieces-detachees-de-navire', 'pistolet', 'poudre-impregnee-d-aqshy',

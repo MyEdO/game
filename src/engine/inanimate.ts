@@ -1,19 +1,12 @@
 /**
- * Builder UNIQUE d'un OBJET INANIMÉ comme `Combatant`. Source de vérité du squelette npc inerte,
- * partagée par les trois saveurs d'objet inanimé (le modèle « OBJET INANIMÉ généralisé ») :
- *  - **structure** de siège (ADE II 8, porte/mur) — DESTRUCTIBLE : profil à PV {E,B} ;
- *  - **véhicule**-coque (navire/chariot/barge, MDG 12-13) — DESTRUCTIBLE : profil à PV {E,B} ;
- *  - **engin de siège** (affût servi, AA 10 l.136-195) — INERTE NON-DESTRUCTIBLE : aucun profil à PV. Le RAW
- *    ne donne aucune Endurance/Blessures à un engin (c'est une « Arme d'équipe ») → on le neutralise en
- *    tuant son équipage, pas en le détruisant. `hull` ABSENT ⇒ Blessures {0,0,0} (immune via `woundsFromHit`).
- *
- * `structureCombatant` (`engine/structures.ts`) et `vehicleCombatant` (`engine/vehicle.ts`) sont de
- * minces adaptateurs vers ce builder : donnée → `InanimateSpec` → ici.
+ * Bâtisseur unique d'un objet inanimé comme `Combatant` : une structure de siège (`structureCombatant`), une coque de
+ * véhicule (`vehicleCombatant`), un engin de siège, sans profil à Blessures. ADE II 08 ; MDG 12 ; AA 10 l.136-195
  */
 import { ELAN_NUL } from './elan';
 import type { Combatant, Characteristics, BodyShape, CharKey } from './types';
 import type { TraitList } from './statEntry';
 import { emptyArmour } from './items';
+import { parsePsychTraits } from './psych/registry';
 import { blessuresPosees } from './characteristics';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -39,12 +32,12 @@ export interface InanimateSpec {
   bodyShape: BodyShape;
   /** PRÉSENT ⇒ destructible (encaisse les Dégâts) ; ABSENT ⇒ engin inerte (Blessures 0, immune). */
   hull?: HullProfile;
-  /** Atouts d'objet (Résistant/Impénétrable d'une structure) — réfs par id. Omis pour un véhicule/engin. */
+  /** Atouts d'une structure, Traits d'une coque (`hull.traits`), dont la Peur et la Terreur se lisent comme d'un corps. EW 19 l.114 */
   traits?: TraitList;
   /** Empreinte de grille (`footprintN`) : coque (`hull.footprint`), engin qui en déclare une (`siegeFootprint`). Posée
    *  seulement si fournie. */
   footprint?: number;
-  /** DPG 28 l.23 */
+  /** La Taille que la coque déclare (`hull.size`). DPG 28 l.23 ; EW 19 l.118 */
   size?: Combatant['size'];
   /** Pièce SERVIE explicitement inerte (affût d'artillerie) : pas de tour propre, pas de PV. */
   inert?: boolean;
@@ -71,8 +64,8 @@ export function inanimateCombatant(s: InanimateSpec, cat: Catalogue = catalogueD
     movement: 0,
     ...(s.size ? { size: s.size } : {}),
   };
+  if (s.traits) Object.assign(sansBlessures, parsePsychTraits(s.traits, cat), { traits: s.traits });
   const c: Combatant = { ...sansBlessures, wounds: blessuresPosees(sansBlessures, s.hull?.woundsB ?? 0, undefined, cat) };
-  if (s.traits) c.traits = s.traits;
   if (s.footprint != null) c.footprint = s.footprint;
   if (s.inert) c.inert = true;
   return c;

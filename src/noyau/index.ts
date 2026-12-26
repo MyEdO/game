@@ -40,8 +40,8 @@ export type { Jeton } from './plateforme';
 export { horlogeVirtuelle, PLAFOND_DE_REPRISES, type Programme } from './horlogeVirtuelle';
 export { integritesDeLieu } from './integrite';
 export { argsAvecIntentionLocale, porteesDuTour } from './localIntent';
+export { marcheDe, routeDuTrace } from './conduiteDeCoque';
 export { previewAttack, activeCombatant, casesDeLaPose, objetsPrisEnMain, ordreDuRoundSuivant, touchesDeLaPose, zoneSousLeCurseur } from './combatFlow';
-
 export {
   AVAILABILITIES,
   CHAR_KEYS,
@@ -138,7 +138,8 @@ export {
 } from '../engine/journal';
 export { LIBELLE_DE_GRAVITE, type TirageDeFiasco } from '../engine/miscast';
 export { findCritEntrySuffered, type CritiqueDuCombattant } from '../engine/critical';
-export { critiquesEnVigueur, entreeDuCritiqueDeNavire, estRafistole, type CritiqueDuNavire } from '../engine/shipCritical';
+export { critiquesEnVigueur, entreeDuCritiqueDeNavire, estRafistole } from '../engine/critiquesAuRegistre';
+export type { CritiqueDuNavire } from '../engine/shipCritical';
 export type { CritiqueDeStructure } from '../engine/structureCritical';
 export { SIZE_LABEL } from '../engine/size';
 export type { IncidentDuCoup, IssueDuGroupe, ToucheDuCoup } from '../engine/combat';
@@ -175,6 +176,12 @@ export { dailyWaterLitres, seaWeatherLabel, type SeaWeather, type WindDirection 
 export { riverForceLabel } from '../engine/riverNavigation';
 export { isEngagedWith } from '../engine/engagement';
 export {
+  etatDeLaJauge,
+  jaugesTenues,
+  palierDeLaJauge,
+  sureteDe,
+} from '../engine/jauges';
+export {
   hashSeed,
   makeRNG,
   type RNG,
@@ -199,7 +206,14 @@ export { domainesPratiques, spellCost, talentOuvre } from '../engine/grimoire';
 export { spellSupportOf } from '../engine/spellspec';
 export { castingKindOf } from '../engine/combatFeatures/dispatch';
 export { reloadProgressOf } from '../engine/weaponLoad';
-export { armeDeLaRecharge, rechargeDuTour, seuilDeRecharge } from './monde/shipPostes';
+export {
+  shipOfCrew,
+  armeDeLaRecharge,
+  rechargeDuTour,
+  seuilDeRecharge,
+  vehiculeDeBord,
+} from './monde/shipPostes';
+export { refusDeLaPiece } from './combatManeuvers';
 export { armesDuCombattant } from './equipementDessine';
 export { peutTenter, testValue, type TestDesigne } from '../engine/skills';
 export {
@@ -443,9 +457,9 @@ export {
 export { formesDeTeteSchema, type FormesDeTete, type Sexe } from '../data/schemas/grammaire/valeurs';
 export { estFormeDeTete } from '../lib/formesDeTete';
 export { SLOTS } from '../lib/palette';
-export { mouvementDuTour } from './mount';
+export { corpsQuiPorte, mouvementDuTour } from './mount';
 export { premiereCaseEnAnneaux, tientDebout } from './monde/combatGeometry';
-export { coteDeLEmpreinte, entiteFootTiles, footprintN, rayonDuCorps } from './monde/footprint';
+export { coteDeLEmpreinte, entiteFootTiles, footprintN, pointsDuCorps, rayonDuCorps } from './monde/footprint';
 export { distanceDeCombat } from './monde/lineOfSight';
 export {
   bonusDe,

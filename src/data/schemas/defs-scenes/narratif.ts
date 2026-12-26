@@ -32,7 +32,7 @@ import { fautesDeSites, sitesDuNarratif } from './refs-narratives';
 import type { FormeDEtatKind } from './formes-d-etat';
 import { origineSchema } from './origine';
 
-export const CHAMPS_DE_POSSESSION_RESERVES_AU_CATALOGUE = ['variants', 'qualitesAuChoix', 'preparation', 'preparations'] as const;
+export const CHAMPS_DE_POSSESSION_RESERVES_AU_CATALOGUE = ['variants', 'qualitesAuChoix', 'preparation', 'preparations', 'incidentDeTir', 'sousLaFlottaison', 'traverse'] as const;
 
 /** Un stade RÉVÉLABLE d'un indice : la prose dévoilée à ce palier, le document qu'il croise
  *  (`narratif.documents`, #679), ou les deux — au moins l'un (`raffineNarratif`). */
@@ -205,7 +205,7 @@ const raffineNarratif = (lire: LecturesDuRaffinement) => {
         if (objet[champ] !== undefined) faute(['objets', i, champ], 'Ce champ est réservé aux possessions du catalogue global.');
       }
       if (objet.consumable) verifierEnjeux(objet.consumable, ['objets', i, 'consumable']);
-      objet.effects?.forEach((effet, rang) => verifierEnjeux(effet.flow, ['objets', i, 'effects', rang, 'flow']));
+      objet.effects?.forEach((effet, rang) => verifierEnjeux(effet.flow as z.output<typeof flowDeConsommableSchema>, ['objets', i, 'effects', rang, 'flow']));
     });
 
     refuserLesAmbitionsFautives(

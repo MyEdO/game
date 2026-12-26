@@ -1,5 +1,4 @@
 import { expect, it, vi } from 'vitest';
-import { resetData, setDataset } from '../data/overrides';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { nomDe } from '../engine/nom';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
@@ -30,14 +29,13 @@ const carte: WorldMap = {
   }],
 };
 
-const panne = 'Fuite de vapeur du banc';
-const estLaPanne = (e: EntreeDuJournal): boolean => e.sorte === 'donnee' && e.cible.category === 'steamBreakdowns' && e.cible.id === 'panne-test';
+const estLaPanne = (e: EntreeDuJournal): boolean => e.sorte === 'critiqueDeNavire' && e.critique.rangee?.id === 'fuite-de-vapeur';
 /** La clé d'identité d'une entrée du journal, pour compter ses occurrences. */
 const cle = (e: unknown): string => JSON.stringify(e);
 
 it.each([
   { voie: 'sans vigie', vapeur: false },
-  { voie: 'sans vigie après la sauvegarde de vapeur', vapeur: true },
+  { voie: 'sans vigie après la fuite du moteur', vapeur: true },
 ])('#4184 — $voie : la reprise classe chaque ligne et chaque entrée au jour du combat', ({ vapeur }) => {
   const banc = ouvrirLeBanc();
   const get = banc.getState;
@@ -73,34 +71,21 @@ it.each([
   set({ travelPlan: { ...plan, kmDone: 270 }, vessel: { ...get().vessel!, daysToEvent: compteur } });
 
   if (vapeur) {
-    setDataset('steamBreakdowns', [{
-      id: 'panne-test', min: 1, max: 100, label: panne, desc: 'La chaudière fuit.',
-      failDamage: { dice: { n: 1, sides: 10, plus: -5 } },
-      source: { book: 'mer-des-griffes', page: 99 },
-    }]);
-    banc.recomposerSurLaBase();
+    const rng = battleRng();
+    const tirer = rng.int;
+    let aPoser = 2; // le Test de Progression, puis la rangée du Critique au moteur
+    vi.spyOn(rng, 'int').mockImplementation((min, max) => (min === 1 && max === 100 && aPoser-- > 0 ? 55 : tirer(min, max)));
     try {
-      const rng = battleRng();
-      const tirer = rng.int;
-      let premierD100 = true;
-      vi.spyOn(rng, 'int').mockImplementation((min, max) => {
-        if (min !== 1 || max !== 100 || !premierD100) return tirer(min, max);
-        premierD100 = false;
-        return 55;
-      });
       runSeaDay(get, set);
     } finally {
       vi.restoreAllMocks();
-      resetData();
     }
     const jour = get().pendingCascade!;
     const fuite = jour.participants[jour.cursor];
-    expect([fuite.kind, fuite.actorId]).toEqual(['mer-fuite-de-vapeur', heros.id]);
+    expect([fuite.kind, fuite.participants?.map((r) => r.id)]).toEqual(['testDeclencheEnBande', [heros.id]]);
     expect(get().battle).toBeNull();
     get().affecterAuRoleABord(heros.id, 'capitaine');
-    get().jetLancer('cascade', fuite.id);
-    get().jetImposerLeResultat('cascade', 1, fuite.id);
-    get().jetValider('cascade');
+    avanceEtapeCascade(get, () => 1);
   } else {
     runSeaDay(get, set);
   }
@@ -111,13 +96,13 @@ it.each([
   const [suspendu] = get().suspendedCascades;
   expect(get().suspendedCascades.map((c) => c.purpose)).toEqual(['travelDay']);
   expect(suspendu.participants.find((etape) => etape.kind === 'equipage-embuscade')?.worldOwner).toBe(true);
-  if (!vapeur) expect(suspendu.participants.map((etape) => etape.kind)).toEqual(['equipage-embuscade']);
+  if (!vapeur) expect(suspendu.participants.map((etape) => etape.kind)).toEqual(['equipage-embuscade', 'liberation']);
   const interrompu = get().travelPlan!;
   expect(interrompu.log ?? []).toEqual([]);
   expect(get().vessel?.daysToEvent).toBe(compteur - 1);
   const pvAuCombat = interrompu.procesVerbal ?? [];
   expect(interrompu.sea!.lines.filter(estLaPanne)).toHaveLength(vapeur ? 1 : 0);
-  expect(pvAuCombat.map((e) => e.d?.roll)).toEqual(vapeur ? [55] : []);
+  expect(pvAuCombat.map((e) => e.d?.roll)).toEqual(vapeur ? [55, 1] : []);
 
   set({ battle: { ...combat!, combatants: combat!.combatants.map((c) => c.kind === 'ennemi' ? { ...c, dead: true } : c) } });
   checkBattleOver(get, set);
@@ -140,7 +125,7 @@ it.each([
   const [premierJour] = premierSoir.log!;
   const entreesDuPremierJour = premierJour.entries ?? [];
   expect(entreesDuPremierJour.map((e) => e.stake && 'key' in e.stake ? e.stake.key.kind : undefined))
-    .toEqual(vapeur ? ['equipage-progression', 'equipage-orientation'] : []);
+    .toEqual(vapeur ? ['equipage-progression', 'bateau-coup-equipage', 'equipage-orientation'] : []);
   expect(entreesDuPremierJour.slice(0, pvAuCombat.length)).toEqual(pvAuCombat);
   expect(premierSoir.procesVerbal ?? []).toEqual([]);
   const entreesAuCombat = interrompu.sea!.lines.map(cle);

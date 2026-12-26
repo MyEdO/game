@@ -16,7 +16,7 @@ import { substitutionJetee, type SubstitutionJetee } from '../engine/combat';
 import { cannotDefend, isOutOfAction } from '../engine/conditions';
 import { cargoTotalEnc, removeCargo } from '../engine/cargo';
 import { dawnMinute, duskMinute, isTravelDaylight, minutesUntilNext, MINUTES_PER_DAY } from '../engine/clock';
-import { isVehicle, premiereVoie, procedureDeLaVoie, profilNavalDe, voieEnVigueur } from '../engine/coque';
+import { defenseDuVehicule, isVehicle, premiereVoie, procedureDeLaVoie, voieEnVigueur } from '../engine/coque';
 import { entreeDeFait, faitDeJauge, type Applique } from '../engine/faits';
 import { entreeDeDonnee, entreeDeRefus, type RaisonDuRefus } from '../engine/journal';
 import { navigationFluviale } from '../engine/riverNavigation';
@@ -37,7 +37,7 @@ import { memoParIdentite } from '../lib/memoParIdentite';
 import { bus, EVT } from './bus';
 import { faitsDeCargaison, persistCarriersCargo, surchargeDuNavireDeCampagne } from './carriers';
 import { estLeNavireDeCampagne } from './monde/coqueDeCampagne';
-import { accueilDuMonde, jouerLaJournee, pushStep, type TableStepDef } from './cascade';
+import { accueilDuMonde, jouerLaJournee, pushStep, type CascadeApplier, type TableStepDef } from './cascade';
 import { ouvrirLesCritiques, TABLES as CRITIQUES, type FileDeCritiques } from './critiqueDeNavire';
 import { ecraser } from './ecrasement';
 import { touchActors } from './combatOrParty';
@@ -55,7 +55,6 @@ import { accosterLeTrajet, lignesDuJour, trajetDuPlan } from './riverVoyageFlow'
 import { etapeDuChoixDeReparation } from './reparationEnRoute';
 import { choiceStep, dieStep, idDansLaSequence, monoStep, ouvrirLEtape, tableStep, testeurDOffice } from './rollSeam';
 import { damageVesselHull, openSeaHalt, peserLaCoque, voyageShip } from './seaVoyageFlow';
-import { provenanceDesNavires } from './planDeNavire';
 import { nombreDInscrits, propulsionEnJeu } from './shipCrew';
 import { cloreLeTrajetPerdu } from './shipwreck';
 import type { BuiltCascadeStep } from './stepBrand';
@@ -63,6 +62,7 @@ import type { FragmentDeTables, GenreDEtape, PartDeTable } from './tablesPosees'
 import { avancerLeTrajet, type TravelPlan, type TravelRecapDay } from './travelFlow';
 import { DEFAULT_VOYAGE_ORDERS, traverseeCommandee, type VoyageCadence } from './voyageCadence';
 import type { MapRoute } from './worldMap';
+import { contenanceDuNavire } from '../engine/navalTraits';
 
 /** Ce que le pilote fait d'un vent Très fort de côté ou contraire. EER 014 l.29 */
 export type TempeteEnVol = 'tenir' | 'fuir';
@@ -188,9 +188,9 @@ function propulsionsPretes(s: EtatDuVol, vol: CompteDuVol, facteur = 1): Propuls
   const { vessel } = s;
   if (!vessel) return [];
   const cat = catalogueDu(s);
-  const critiques = coqueDuVol(s).critEntriesSuffered;
+  const coque = coqueDuVol(s);
   return propulsionsDuVol(s).flatMap((p) => {
-    const avarie = avarieDeLaPropulsion(p.propulsion, critiques, cat);
+    const avarie = avarieDeLaPropulsion(p.propulsion, coque, cat);
     const minutes = minutesDeVol(feuxDuVol(s, vol, p.carburant, facteur), vessel.cargo);
     const m = mApresAvarie(p.m, avarie);
     return avarie.bloque || m <= 0 || minutes < 1 ? [] : [{ ...p, m, minutes }];
@@ -791,9 +791,9 @@ function fuir(get: Get, set: Set): SuiteDeVol {
 
 type CoqueEnVol = Pick<Combatant, 'id' | 'creatureId' | 'critEntriesSuffered'>;
 
-/** L'altitude de `coque` en pieds, là où elle vit : la bataille, sinon le vol du trajet. */
+/** L'altitude de vol de `coque` en pieds, là où elle vit : la bataille, sinon le vol du trajet ; 0 sous la surface. */
 const altitudeDe = (get: Get, { id }: CoqueEnVol): number =>
-  (get().battle ? inBattleId(get().battle, id)?.altitude : get().travelPlan?.air?.altitude) ?? 0;
+  Math.max(0, (get().battle ? inBattleId(get().battle, id)?.altitude : get().travelPlan?.air?.altitude) ?? 0);
 
 /** L'étape du dé de l'altitude que `coque` perd ; `undefined` au sol, et quand ses Critiques ne lui laissent aucun plafond.
  *  EER 014 l.29, l.103 ; DPG 29 l.21 */
@@ -829,6 +829,9 @@ export function perdreDeLAltitude(get: Get, set: Set, coque: Combatant, pieds: n
   return brutale ? [perte, ...ecraser(get, set, coque)] : [perte];
 }
 
+/** `coque` tombe de toute l'altitude où elle vole, et s'écrase (`perdreDeLAltitude`). SWC 05 l.147 */
+export const tomberDuCiel = (get: Get, set: Set, coque: Combatant): Applique => perdreDeLAltitude(get, set, coque, altitudeDe(get, coque));
+
 // ── Décoller, se poser en bataille ───────────────────────────────────────────────────────────────
 
 /** L'aéronef de la bataille que mène `active`, coque ou membre de son équipage, et les siens qui savent le piloter :
@@ -851,32 +854,32 @@ export const estMeneeParSonPilote = (combatants: Combatant[], c: Combatant, merS
 export const prendreLeMouvementDuPilote = (battle: BattleState, pilote: Combatant, echelle: Echelle, cat: Catalogue): Pick<BattleState, 'movementUsed' | 'action' | 'preview' | 'reachable'> =>
   ({ movementUsed: Math.max(1, prendreToutLeMouvement(battle, pilote, echelle, cat).movementUsed), action: null, preview: null, reachable: new Map() });
 
-/** La surcharge de la coque `coque` d'une bataille. EER 014 l.37 */
+/** La surcharge de la coque `coque` d'une bataille, sous la charge que son navire de campagne lui recopie (`chargeDuNavireDeCampagne`). EER 014 l.37 */
 const surchargeEnBataille = (coque: Combatant, travelPlan: TravelPlan | null | undefined, cat: Catalogue): CargoOverload =>
-  cargoOverload(coque.cargoEnc ?? 0, profilNavalDe(coque, cat)?.capacity ?? 0, procedureDeLaVoie(voieEnVigueur(coque, travelPlan, cat), cat), cat);
+  cargoOverload(coque.cargoEnc ?? 0, contenanceDuNavire(coque.creatureId, coque.upgrades, cat), procedureDeLaVoie(voieEnVigueur(coque, travelPlan, cat), cat), cat);
 
 /** L'aéronef `coque` est-il en marche : en vol, une case au moins quittée à sa dernière manœuvre, celle du Round, à défaut
  *  celle du Round d'avant (`BattleState.enMarche`). DPG 28 l.23 */
 const estEnMarche = ({ survolees, enMarche }: Pick<BattleState, 'survolees' | 'enMarche'>, coque: Combatant): boolean =>
-  !!coque.altitude && (survolees?.[coque.id] ? survolees[coque.id].length > 0 : !!enMarche?.includes(coque.id));
+  (coque.altitude ?? 0) > 0 && (survolees?.[coque.id] ? survolees[coque.id].length > 0 : !!enMarche?.includes(coque.id));
 
-/** Le pilote qui s'oppose à la place de l'aéronef `coque` au coup de corps à corps de `attaquant` : le meilleur de ses
- *  pilotes en état de se défendre, la coque en marche et l'attaquant hors de son bord, équipier ou sur ses ponts ;
- *  `undefined` : personne ne jette. DPG 28 l.23 */
-export function piloteQuiSOppose(s: Pick<Jeu, 'scene' | 'battle'> & Partial<CatalogueDeLaPartie>, attaquant: Combatant, coque: Combatant): Combatant | undefined {
-  const { battle, scene } = s;
+/** Le pilote qui s'oppose à la place de l'aéronef `coque` : le meilleur de ses pilotes en état de se défendre, la coque en
+ *  marche ; `undefined` : personne ne jette. DPG 28 l.23 */
+export function piloteQuiSOppose(s: Pick<Jeu, 'battle'> & Partial<CatalogueDeLaPartie>, coque: Combatant): Combatant | undefined {
+  const { battle } = s;
   const cat = catalogueDu(s);
   if (!battle || !isVehicle(coque) || tableDeLaCoque(coque, cat)?.drDuDefenseurImmobile === undefined || !estEnMarche(battle, coque)) return undefined;
-  const pont = attaquant.pos && scene ? provenanceDesNavires(scene, cat).cases.get(`${attaquant.pos.x},${attaquant.pos.y},${attaquant.pos.z ?? 0}`) : undefined;
-  if (coque.crewIds?.includes(attaquant.id) || (pont !== undefined && inBattleId(battle, pont) === coque)) return undefined;
   const pilotes = appareilAuxCommandes(battle, coque, cat)?.pilotes.filter((p) => !cannotDefend(p, cat)) ?? [];
   return membreAuTest(pilotes, { skill: competenceDePilotage({ ...coque, vehicleId: coque.creatureId }, cat) }, 'meilleur', cat);
 }
 
-/** La défense que `pilote` jette à la place de l'aéronef `coque` : la Compétence qui le pilote, ses lignes de DR de la
- *  manœuvre. DPG 28 l.23 ; EER 014 l.7, l.37 */
+/** La défense que `pilote` jette à la place de `coque` (`quiDefend`) : la Compétence que dit la fiche du véhicule
+ *  (`defenseDuVehicule`), à défaut celle qui le pilote et ses lignes de DR de la manœuvre. DPG 28 l.23 ; EER 014 l.7, l.37 ;
+ *  EW 19 l.116 */
 export function defenseDuPilote(s: Pick<Jeu, 'travelPlan'> & Partial<CatalogueDeLaPartie>, pilote: Combatant, coque: Combatant): SubstitutionJetee {
   const cat = catalogueDu(s);
+  const conduite = defenseDuVehicule(coque, cat)?.competence;
+  if (conduite) return { ...substitutionJetee(pilote, conduite, cat), par: pilote };
   const competence = competenceDePilotage({ ...coque, vehicleId: coque.creatureId }, cat);
   return { ...substitutionJetee(pilote, competence, cat), par: pilote, modsDR: lignesDeDRDuPilote(pilote, coque, competence.id, surchargeEnBataille(coque, s.travelPlan, cat), cat) };
 }
@@ -976,63 +979,69 @@ export const GENRES_D_ETAPE = [
 
 const motifDe = (step: CascadeStep): MotifDAtterrissage | undefined => step.meta?.motifDAtterrissage as MotifDAtterrissage | undefined;
 
+/** Les étapes d'un appareil en vol ; aucune ne s'applique plus quand il s'est écrasé. EER 014 l.109 */
+const enVol = <G extends string>(etapes: Record<G, CascadeApplier>): Record<G, CascadeApplier> =>
+  Object.fromEntries(Object.entries<CascadeApplier>(etapes).map(([genre, applier]) => [genre, (get, ...reste) => (estEcrase(get()) ? undefined : applier(get, ...reste))] satisfies [string, CascadeApplier])) as Record<G, CascadeApplier>;
+
 /** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */
 export const TABLES = {
   appliers: {
-    volVentForce: (get, set, step) => {
-      const force = step.table?.result?.id;
-      if (!force) return;
-      patchVol(get, set, { windForce: force });
-      return suspendre(etapeDuVent(get, 'volVentDirection'));
-    },
-    volVentDirection: (get, set, step) => {
-      const direction = step.table?.result?.id;
-      if (!direction) return;
-      patchVol(get, set, { windDir: direction as RiverWindDirId, revue: leJour(get).heure });
-      return direPuis(direLeVent(get), ouvrirLaTranche(get, set));
-    },
-    /** EER 014 l.13 */
-    volGuet: (get, set, step) => {
-      if (!step.result) return;
-      patchJour(get, set, { guet: step.result.success });
-      return suspendre(etapeDeRevue(get, 'volRevueDuVent'));
-    },
-    volRevueDuVent: (get, set, step) => {
-      const tiree = step.table?.result;
-      if (!tiree) return;
-      const { catalogue } = get();
-      if (!findTableEntry(rangeesDeRevue(catalogue).revue, tiree.die).change) return apresLaRevue(get, set);
-      return deuxSensPossibles(leVol(get).windForce, catalogue) ? suspendre(etapeDeRevue(get, 'volSensDuVent')) : apresLaRevue(get, set, true);
-    },
-    volSensDuVent: (get, set, step) => (step.table?.result ? apresLaRevue(get, set, findTableEntry(rangeesDeRevue(get().catalogue).sens, step.table.result.die).forcit) : undefined),
-    volTempeteAvant: (get, set, step) => (step.chosen === 'sePoser' ? sePoser(get, set, 'enRoute') : tenirLaTranche(get, set)),
-    volDecollage: (get, set, step) => (step.result ? apresLeDecollage(get, set, step) : undefined),
-    volAtterrissage: (get, set, step) => (step.result ? apresLAtterrissage(get, set, garanti(motifDe(step), step.id, 'motif d’atterrissage'), step) : undefined),
-    /** DPG 29 l.21 */
-    volDegats: (get, set, step) => {
-      const degats = step.de?.result?.total;
-      if (degats === undefined) return;
-      const coque = garanti(get().travelPlan?.vehicle, step.id, 'coque du vol');
-      return direPuis(damageVesselHull(get, set, coque, degats, { label: t('air.coqueAbimee') }), ouvrirLaTranche(get, set));
-    },
-    /** EER 014 l.11, l.45 ; DPG 29 l.27 */
-    volAltitude: (get, set, step) => {
-      if (!step.chosen) return;
-      patchVol(get, set, { altitudeVoulue: Number(step.chosen) });
-      prendreSonAltitude(get, set);
-      return choisirLaPropulsion(get, set);
-    },
-    volPropulsion: (get, set, step) => (step.chosen ? louvoyer(get, set, step.chosen as Id<'propulsion'>) : undefined),
-    /** EER 014 l.28 */
-    volVirementDeBord: (get, set, step) => {
-      if (!step.result) return;
-      const { reussi } = issueDuPilote(get, step);
-      const pourcentage = reussi ? effetDuVent(get).pourcentage ?? 0 : 0;
-      patchJour(get, set, { allure: { pourcentage } });
-      return voler(get, set);
-    },
-    volTempete: (get, set, step) => (step.chosen === 'fuir' ? fuir(get, set) : step.chosen === 'tenir' ? tenirLAir(get, set) : sePoser(get, set, 'dansLaTempete')),
-    volTenirLAir: (get, set, step) => (step.result ? apresAvoirTenu(get, set, step) : undefined),
+    ...enVol({
+      volVentForce: (get, set, step) => {
+        const force = step.table?.result?.id;
+        if (!force) return;
+        patchVol(get, set, { windForce: force });
+        return suspendre(etapeDuVent(get, 'volVentDirection'));
+      },
+      volVentDirection: (get, set, step) => {
+        const direction = step.table?.result?.id;
+        if (!direction) return;
+        patchVol(get, set, { windDir: direction as RiverWindDirId, revue: leJour(get).heure });
+        return direPuis(direLeVent(get), ouvrirLaTranche(get, set));
+      },
+      /** EER 014 l.13 */
+      volGuet: (get, set, step) => {
+        if (!step.result) return;
+        patchJour(get, set, { guet: step.result.success });
+        return suspendre(etapeDeRevue(get, 'volRevueDuVent'));
+      },
+      volRevueDuVent: (get, set, step) => {
+        const tiree = step.table?.result;
+        if (!tiree) return;
+        const { catalogue } = get();
+        if (!findTableEntry(rangeesDeRevue(catalogue).revue, tiree.die).change) return apresLaRevue(get, set);
+        return deuxSensPossibles(leVol(get).windForce, catalogue) ? suspendre(etapeDeRevue(get, 'volSensDuVent')) : apresLaRevue(get, set, true);
+      },
+      volSensDuVent: (get, set, step) => (step.table?.result ? apresLaRevue(get, set, findTableEntry(rangeesDeRevue(get().catalogue).sens, step.table.result.die).forcit) : undefined),
+      volTempeteAvant: (get, set, step) => (step.chosen === 'sePoser' ? sePoser(get, set, 'enRoute') : tenirLaTranche(get, set)),
+      volDecollage: (get, set, step) => (step.result ? apresLeDecollage(get, set, step) : undefined),
+      volAtterrissage: (get, set, step) => (step.result ? apresLAtterrissage(get, set, garanti(motifDe(step), step.id, 'motif d’atterrissage'), step) : undefined),
+      /** DPG 29 l.21 */
+      volDegats: (get, set, step) => {
+        const degats = step.de?.result?.total;
+        if (degats === undefined) return;
+        const coque = garanti(get().travelPlan?.vehicle, step.id, 'coque du vol');
+        return direPuis(damageVesselHull(get, set, coque, degats, { label: t('air.coqueAbimee') }), ouvrirLaTranche(get, set));
+      },
+      /** EER 014 l.11, l.45 ; DPG 29 l.27 */
+      volAltitude: (get, set, step) => {
+        if (!step.chosen) return;
+        patchVol(get, set, { altitudeVoulue: Number(step.chosen) });
+        prendreSonAltitude(get, set);
+        return choisirLaPropulsion(get, set);
+      },
+      volPropulsion: (get, set, step) => (step.chosen ? louvoyer(get, set, step.chosen as Id<'propulsion'>) : undefined),
+      /** EER 014 l.28 */
+      volVirementDeBord: (get, set, step) => {
+        if (!step.result) return;
+        const { reussi } = issueDuPilote(get, step);
+        const pourcentage = reussi ? effetDuVent(get).pourcentage ?? 0 : 0;
+        patchJour(get, set, { allure: { pourcentage } });
+        return voler(get, set);
+      },
+      volTempete: (get, set, step) => (step.chosen === 'fuir' ? fuir(get, set) : step.chosen === 'tenir' ? tenirLAir(get, set) : sePoser(get, set, 'dansLaTempete')),
+      volTenirLAir: (get, set, step) => (step.result ? apresAvoirTenu(get, set, step) : undefined),
+    }),
     /** EER 014 l.29 ; DPG 29 l.21, l.58 */
     altitudePerdue: (get, set, step) => {
       if (step.meta?.critiquesDeNavire) return CRITIQUES.appliers.deDuCritiqueDeNavire(get, set, step);

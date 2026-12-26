@@ -13,7 +13,8 @@ import { basculesDeForce } from './forceDuVent';
 import { riverForces } from './riverNavigation';
 import type { CargoOverload } from './seaVoyage';
 import type { PropulsionDuNavire } from './shipBuild';
-import { drDuCritiqueDeNavire, entreeDuCritiqueDeNavire } from './shipCritical';
+import { entreeDuCritiqueDeNavire } from './critiquesAuRegistre';
+import { drDuCritiqueDeNavire, navigationSousSesEtats } from './shipCritical';
 import { possesses } from './skills';
 import { palierDuJet } from './tests';
 import type { Combatant, LigneDeDR } from './types';
@@ -126,7 +127,7 @@ export function vapeurPerdue(carburant: Carburant, deja: number, tirs: number, c
 /** Les lignes de DR du pilote `pilote` de l'aéronef `coque` à son Test de la Compétence `competence`, sous la `surcharge` de sa
  *  cale et ses Critiques. EER 014 l.7, l.37, l.99 ; DPG 28 l.19. PUR. */
 export function lignesDeDRDuPilote(
-  pilote: Combatant, coque: Pick<Combatant, 'creatureId' | 'critEntriesSuffered'>, competence: string, surcharge: CargoOverload, cat: Catalogue,
+  pilote: Combatant, coque: Pick<Combatant, 'creatureId' | 'critEntriesSuffered' | 'conditions'>, competence: string, surcharge: CargoOverload, cat: Catalogue,
 ): LigneDeDR[] {
   const savoir = entreeDe('vehicles', coque.creatureId, cat)?.ship?.savoirDuPilote;
   const lignes: LigneDeDR[] = [];
@@ -134,11 +135,11 @@ export function lignesDeDRDuPilote(
     lignes.push({ label: t('air.sansLaCompetence', { competence: refLabel('skills', savoir.competence, undefined, cat) }), dr: savoir.dr, famille: 'circonstance', ref: { category: 'skills', id: savoir.competence.id } });
   lignes.push(...ligneDeSurcharge(surcharge, { category: 'airNavigation', id: 'airNavigation' }));
   for (const cle of coque.critEntriesSuffered ?? []) {
-    const dr = drDuCritiqueDeNavire([cle], competence, cat);
+    const dr = drDuCritiqueDeNavire({ critEntriesSuffered: [cle], conditions: [] }, { id: competence }, cat);
     const { id, label } = entreeDuCritiqueDeNavire(cle, cat).entree;
     if (dr !== 0) lignes.push({ label, dr, famille: 'circonstance', ref: { category: 'rangeesDeCritiqueDeCoque', id } });
   }
-  return lignes;
+  return [...lignes, ...navigationSousSesEtats(coque, { id: competence }, cat)];
 }
 
 /** Ce que coûte un décollage ou un atterrissage raté : les heures perdues, et à l'Échec stupéfiant le dé des Dégâts de

@@ -6,6 +6,7 @@
  * discriminée par `nature` (§4.1 « pas de God-object » — arbitrage user 2026-07-19).
  */
 import type { RefDeLieu } from '../data/schemas/grammaire/lieu';
+import { chargementDuVehicule } from './coque';
 import { contenanceDuNavire } from './navalTraits';
 import type {
   Characteristics,
@@ -13,6 +14,7 @@ import type {
   ItemInstance,
   NavalTraitRef,
   QualityInstance,
+  ShipPoste,
 } from './types';
 import type { FacesDeNaissance } from './dice';
 import type { CargoLot } from './cargo';
@@ -62,6 +64,9 @@ interface PossessionCommon {
   destroyed?: boolean; // perdue/morte — journal, filtrée partout
 }
 
+/** L'état d'une pièce montée que garde le registre entre deux combats. MyEdO/game#7464 ; EW 17 l.32 */
+export type PieceGardee = Pick<ShipPoste, 'item' | 'ammo' | 'ammoUid' | 'horsService'>;
+
 /** CORPS — union discriminée : zéro champ étranger à sa nature. */
 export type Possession = PossessionCommon &
   (
@@ -79,6 +84,7 @@ export type Possession = PossessionCommon &
             forcage?: { ordre?: true; paye?: number }; // l'ordre de la forcer malgré ses séquelles, le jour du dernier prix payé. EDOC 07 l.159, l.167
             convalescente?: string; // la rangée qui la garde au lieu jusqu'à l'intermède suivant (`incidentDeBete.convalescence`), LSS 41 l.45
             sansCavalier?: true; // LDB 85 l.112, #4804
+            atteleeA?: string; // uid du véhicule possédé qu'elle tire (`betesAttelees`), EDOC 07 l.231-249 ; #6875
             learnedTraits?: string[]; // dresse-* appris (LDB 23 → LDB 85)
             valeursDesTraitsAppris?: Record<string, number>; // LDB 85 l.106 ; CRB 115 l.338
             jeune?: true; // ADE3 69 l.5-13
@@ -94,6 +100,9 @@ export type Possession = PossessionCommon &
         vehicleId: string; // vehicles.json (catalogue UNIFIÉ post T0-a)
         qualities?: QualityInstance[]; // ADE3 09 l.27, l.91 ; ADE3 10 l.19
         wounds?: { current: number; max: number };
+        conditions?: Combatant['conditions']; // les États persistants de sa coque, EW 17 l.20-40
+        pieces?: PieceGardee[]; // ses pièces telles que la route ou le combat les a rendues, EW 17 l.32
+        heuresDeMarche?: number; // depuis le dernier Test de son machiniste, EW 16 l.35
       }
     | {
         // T2 (#267/#250)
@@ -141,7 +150,7 @@ export function possessionCapacity(p: Possession, cat: Catalogue = catalogueDuPr
     case 'serviteur':
       return undefined; // porte son sac (ItemInstance) comme un héros — pas de bât dédié (LDB 75)
     case 'vehicule':
-      return entreeDe('vehicles', p.vehicleId, cat)?.chargement;
+      return chargementDuVehicule(entreeDe('vehicles', p.vehicleId, cat));
     case 'navire':
       return entreeDe('vehicles', p.vehicleId, cat)?.ship && contenanceDuNavire(p.vehicleId, p.upgrades, cat);
     case 'engin':
@@ -211,11 +220,11 @@ export const sansLeLienDeVie = (p: Possession & { nature: 'bete' }, cat: Catalog
  *  les gardes de sa mise hors de combat (`slainNotified`, `mortNotifiee`, #5347 ; `zeroNotifie`, #5578), sa faim (`hunger`), ses effets actifs,
  *  dont `projeterLaBete` rejoue l'état accordé (`reposerLesEffetsActifs`), sa Chance et son Destin, le soin de
  *  Blessures reçu depuis la rencontre (`soinRencontreUtilise`), sa mort (`dead`), sous sa cause (`deces`), sa Corruption, ses
- *  mutations et ses sets d'armes.
+ *  mutations, ses sets d'armes et la station qu'elle tient à bord (`station`).
  *  Les Blessures courantes vivent à part (`blessures`).
  *  LDB 16 ; LDB 18 l.25, l.34, l.338 ; LDB 20 l.127-129 ; LDB 46 l.93 ; LDB 09 l.527 ; AA 09 l.13 ; CRB 070 l.27 ;
- *  CRB 038 l.31+92 ; CRB 039 l.175 ; CRB 042 l.55 ; #6143 ; #6145 ; #6146 ; #6159 ; #6267 ; #6268 ; #6306 ; #6536 */
-const CHAMPS_DU_CORPS_DE_LA_BETE = ['dead', 'deces', 'conditions', 'criticalWounds', 'critEntriesSuffered', 'critiquesEnCours', 'traumas', 'handGates', 'diseases', 'maladiesSurvecues', 'protectionsDeMaladie', 'finsDeSymptome', 'residualDiseaseTestMod', 'slainNotified', 'mortNotifiee', 'zeroNotifie', 'hunger', 'activeEffects', 'fortune', 'fate', 'soinRencontreUtilise',
+ *  CRB 038 l.31+92 ; CRB 039 l.175 ; CRB 042 l.55 ; TOS 24 l.9 ; #6143 ; #6145 ; #6146 ; #6159 ; #6267 ; #6268 ; #6306 ; #6536 */
+const CHAMPS_DU_CORPS_DE_LA_BETE = ['station', 'dead', 'deces', 'conditions', 'criticalWounds', 'critEntriesSuffered', 'critiquesEnCours', 'traumas', 'handGates', 'diseases', 'maladiesSurvecues', 'protectionsDeMaladie', 'finsDeSymptome', 'residualDiseaseTestMod', 'slainNotified', 'mortNotifiee', 'zeroNotifie', 'hunger', 'activeEffects', 'fortune', 'fate', 'soinRencontreUtilise',
   'plaieOuverte', 'infectionsDePlaie', 'recuperationsEnAttente', 'blessuresDExposition', 'roundsAvantMortParCritiques', 'mortEnSuspens',
   'corruption', 'mutations', 'loadouts', 'activeLoadoutId'] as const satisfies readonly (keyof Combatant)[];
 
@@ -255,7 +264,7 @@ function traitsPsyAcquis(c: Pick<Combatant, 'traits' | 'psychTraits' | 'activeEf
   return reposes.reduce<PsychTrait[]>((reste, pt) => sansLeTraitPsy(reste, pt) ?? reste, (c.psychTraits ?? []).filter((x) => x.src?.kind !== 'mutation'));
 }
 
-/** La bête ou le serviteur `p` sous l'état de corps de `c`, sa projection (`projeterLaBete`) : morte, détruite ; ses Blessures
+/** La bête ou le serviteur `p` sous l'état de corps de `c`, sa projection (`projeterLaBete`) : morte, détruite et dételée (SWC 05 l.161) ; ses Blessures
  *  courantes, absentes au maximum du profil, et son corps (`CHAMPS_DU_CORPS_DE_LA_BETE`), réduit aux champs qui portent
  *  une valeur, sa Corruption et ses mutations telles quelles ; née en Personnage, ses champs de Personnage aussi
  *  (`CHAMPS_DU_PERSONNAGE_DE_LA_BETE`), tels quels ; et les objets de `c` à la place de ceux qu'elle avait sur elle
@@ -280,6 +289,7 @@ export function ecrireLeCorpsDeLaBete(p: PossessionVivante, c: Pick<Combatant, '
     ...(blessures !== undefined ? { blessures } : {}),
     ...(Object.keys(corps).length ? { corps } : {}),
   };
+  if (c.dead && suivante.nature === 'bete') delete suivante.atteleeA;
   return memeJsonCanonique(suivante, p) ? p : suivante;
 }
 
@@ -300,7 +310,7 @@ export function possessionLabel(p: Possession | PossessionInput, cat: Catalogue 
 }
 
 /** Les exemplaires de la possession `p` : ce qu'elle porte, et la pièce qu'est un engin. PUR. MyEdO/game#7464 */
-export const exemplairesDeLaPossession = (p: Possession): ItemInstance[] => (p.nature === 'engin' ? [p.exemplaire, ...p.items] : p.items);
+export const exemplairesDeLaPossession = (p: Possession): ItemInstance[] => (p.nature === 'engin' ? [p.exemplaire, ...p.items] : p.nature === 'vehicule' && p.pieces ? [...p.pieces.map(({ item }) => item), ...p.items] : p.items);
 
 /** L'id de catalogue d'une possession (créature, véhicule, engin), `undefined` pour un statbloc custom. PUR. */
 export function idDuCatalogue(p: Possession | PossessionInput): string | undefined {

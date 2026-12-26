@@ -29,6 +29,7 @@ import { Combatant, Weapon } from '../../engine/types';
 import { Scene } from './scene';
 import { echelleDe, sceneMetresPerTile, type Echelle } from '../../geometry/grid';
 import { parUnitesDeCode } from '../../lib/ordre.mjs';
+import { bordQuiSepare } from './shipPostes';
 import { positionPosee } from './spawn';
 import { capEnCombat } from '../planDeNavire';
 import { franchissementsDeLaScene, type Franchissement } from '../aretes';
@@ -211,7 +212,7 @@ export type EnemyAction =
   | { kind: 'ramassage'; entityId: string; key: string } // l'objet du but au sol (`ButDeLIA.ramasser`) MyEdO/game#5215
   | { kind: 'saut'; arrivee: Pt; thenTargetId: string } // saut du joueur (`sautsDuTour`) qui rapproche la route ; l'IA re-décide ensuite
   | { kind: 'ouvrirLaPorte'; porte: IdDePorte; thenTargetId: string } // la porte fermée au contact (`actionnerLaPorte`) qui ouvre la route ; l'IA re-décide ensuite
-  | { kind: 'liberation'; state: string } // se libérer, se rouler au sol (LDB 16 l.66/84), ou jouer un rachat porté (`rachatsPortes`, MSRC 04 l.211)
+  | { kind: 'liberation'; state: string; autrement?: true } // l'État, par son Test ou l'autre, ou un rachat porté (`rachatsPortes`) (LDB 16 l.66/84 ; MSRC 04 l.211 ; EDOC 07 l.180-182)
   | { kind: 'eteindreLaCoque' } // le feu de la coque qui le porte (EER 014 l.79, l.105)
   | { kind: 'depenseDeRessource'; resource: 'determination'; via: 'retirerEtat'; id: string } // dépense PROACTIVE de Détermination pour retirer un État verrouillant (Brisé) et se ressaisir (LDB 17 l.57-61)
   | { kind: 'empoignade'; targetId: string; resolution: 'briser' | 'test' } // Empoigné à son tour (LDB 14 l.161) : son Action EST le Test opposé de Force, OU « Briser » (Avantage supérieur) pour regagner sa liberté d'action puis re-décider
@@ -264,6 +265,9 @@ export interface EnemyTurnInput {
   sansAction?: boolean;
   /** La décision ne porte que sur une incantation, celle qu'une Action gratuite offre. CRB 021 l.728. ABSENT = toute action. */
   incantationSeule?: true;
+  /** Le Test que l'étrier où son pied est pris lui laisse (`recover.exige`), posé par l'appelant ; ABSENT : son pied est libre, ou
+   *  aucun Test ne s'ouvre. EDOC 07 l.180-182 */
+  sortieDeLEtrier?: { state: string; autrement?: true };
   /** La cible que la Frénésie impose au joueur (`frenzyTarget`, LDB 21 l.33), posée par l'appelant ; `null` ou ABSENT :
    *  aucune contrainte. */
   cibleDeFrenesie?: Combatant | null;
@@ -779,7 +783,16 @@ export function decisionNotee(input: EnemyTurnInput): { action: EnemyAction; uti
   const forced = (action: EnemyAction): { action: EnemyAction; utilite: number } => { if (AI_TRACE) _lastRanking = []; return { action, utilite: 0 }; };
   const meleeDeStructure = input.meleeDeStructure;
   const structuresDeMelee = meleeDeStructure?.cibles ?? input.structures ?? [];
-  if (adversaires.length === 0 && structuresDeMelee.length === 0) return forced({ kind: 'fin' });
+  /** Les manœuvres sur soi offertes qui prennent l'Action et valent (`valeurDeLaManoeuvre`) face à `refEnemy`. */
+  const capacitesSurSoi = (refEnemy: Combatant | null): { action: EnemyAction; valeur: number }[] => selfManeuversOf(enemy, input.catalogue).flatMap((def) => {
+    if (def.activation !== 'action' || !input.manoeuvresSurSoiOffertes.includes(def.id)) return [];
+    const valeur = valeurDeLaManoeuvre(def, enemy, [enemy], { elan: elanDe(enemy), refEnemy, horizon: HORIZON_DE_BENEFICE, catalogue: input.catalogue, combatants: input.combatants, scene: input.scene });
+    return valeur > 0 ? [{ action: { kind: 'manoeuvreSurSoi', maneuverId: def.id }, valeur }] : [];
+  });
+  // EW 16 l.17-31 ; EW 19 l.13
+  const faireServir = adversaires.length === 0 && structuresDeMelee.length === 0
+    ? capacitesSurSoi(null).sort((a, b) => b.valeur - a.valeur)[0]?.action : undefined;
+  if (adversaires.length === 0 && structuresDeMelee.length === 0 && !faireServir) return forced({ kind: 'fin' });
   if (!canTakeAction(enemy, cat) && effectiveMovement(enemy, cat) === 0) return forced({ kind: 'fin' }); // ni Action ni Mouvement (Surpris LDB 16 l.135…) → passe la main (gating data-driven, plus de nom en dur)
   // En flammes (LDB 16 l.84) : un ennemi NON frénétique se roule au sol pour éteindre le feu (1d10/Round
   // est mortel). Un frénétique ignore le danger et continue d'attaquer (Frénésie, LDB 21 l.33) ; un
@@ -831,7 +844,7 @@ export function decisionNotee(input: EnemyTurnInput): { action: EnemyAction; uti
 
   // Adversaires au Combat rapproché (au contact). Avec une arme de mêlée, on les frappe plutôt que
   // de tirer : une arme à distance sans Atout Pistolet ne tire pas en mêlée (LDB Armes l.297-298).
-  const adjacentFoes = heroes.filter(inMelee);
+  const adjacentFoes = heroes.filter((h) => inMelee(h) && !bordQuiSepare(input.combatants ?? heroes, enemy, h, cat)); // EW 19 l.11-15
   // Ligne de Vue (LDB 13 l.114) : on ne vise au tir/sort qu'une cible visible. Occupants ignorés
   // ici (une créature ne BLOQUE pas la vue — elle ne donne qu'un couvert imparfait, géré au jet).
   const regard = pointDeVueDe(enemy, pos);
@@ -995,6 +1008,12 @@ export function decisionNotee(input: EnemyTurnInput): { action: EnemyAction; uti
     return proche ? { kind: 'deplacement', to: proche.place, thenTargetId: target.id } : null;
   };
 
+  /** Le Tour laisse-t-il de quoi jouer `f` : le Mouvement de tout le geste, l'Action d'une paroi, ou l'un des deux sur une
+   *  échelle, gravie en plusieurs fois ? Le Grimpant n'a que son Mouvement. LDB 15 l.55-57 ; LDB 85 l.162 */
+  const grimpable = (f: Franchissement): boolean => {
+    if (f.geste !== 'escalade' || hasAutoClimb(enemy.traits, input.catalogue)) return f.mouvement <= input.movement;
+    return !input.sansAction || (!f.parAction && input.movement > 0);
+  };
   /** Les pas d'approche de `target` depuis sa case, sa route restante mesurée par son approche : chaque case atteignable qui vaut
    *  son pas (`approcheUtile`), chaque geste d'arête (`franchissementsDeLaScene`) qui la raccourcit, Mouvement couvert, et
    *  chaque saut ouvert qui la raccourcit plus que toute case où il marche. Un combattant de mêlée ne retient jamais une case
@@ -1009,7 +1028,7 @@ export function decisionNotee(input: EnemyTurnInput): { action: EnemyAction; uti
       pas.push({ action: { kind: 'deplacement', to, thenTargetId: target.id }, arrivee: to, reste, mouvement });
     }
     for (const f of franchissementsDeLaScene(scene, input.catalogue, input.echelleDeMarche)) {
-      if (tileKey(f.de.x, f.de.y, f.de.z ?? 0) !== hereKey || f.mouvement > input.movement) continue;
+      if (tileKey(f.de.x, f.de.y, f.de.z ?? 0) !== hereKey || !grimpable(f)) continue;
       const reste = mesure(tileKey(f.arrivee.x, f.arrivee.y, f.arrivee.z ?? 0));
       if (reste === undefined || (ici !== undefined && reste >= ici)) continue;
       pas.push({ action: { kind: 'franchir', vers: f.vers, geste: f.geste, thenTargetId: target.id }, arrivee: f.arrivee, reste, mouvement: f.mouvement });
@@ -1103,7 +1122,7 @@ export function decisionNotee(input: EnemyTurnInput): { action: EnemyAction; uti
     const closest = lePlusProche(adversaires)
       ?? lePlusProche(attaquesDeStructure.flatMap(({ cible, approche }) => (approche ? [cible] : [])))
       ?? lePlusProche(adversaires, true);
-    if (!closest) return forced({ kind: 'fin' });
+    if (!closest) return forced(faireServir ?? { kind: 'fin' });
     const porte = closest.approche.parLesPortes && gesteVersLaPorte(closest.approche, closest.c);
     if (porte) return forced(porte);
     // Un tireur sans vue quitte sa case même sans en trouver une plus proche : la vue s'ouvre ailleurs.
@@ -1359,10 +1378,8 @@ export function decisionNotee(input: EnemyTurnInput): { action: EnemyAction; uti
   // `transform` mesure le gain de combat réel du clone transformé), à l'unité d'`attackUtility`. Seules les manœuvres que la barre du joueur
   // offre ouvertes et qui prennent l'Action concourent (`manoeuvresSurSoiOffertes`) ; l'argmax décide vs frapper. Une
   // gratuite ne remplace aucune Action : la boucle de dépense de `deciderLeTour` la joue.
-  for (const def of selfManeuversOf(enemy, input.catalogue)) {
-    if (def.activation !== 'action' || !input.manoeuvresSurSoiOffertes.includes(def.id)) continue;
-    const v = valeurDeLaManoeuvre(def, enemy, [enemy], { elan: elanDe(enemy), refEnemy, horizon: HORIZON_DE_BENEFICE, catalogue: input.catalogue, combatants: input.combatants, scene: input.scene });
-    if (v > 0) candidates.push({ action: { kind: 'manoeuvreSurSoi', maneuverId: def.id }, kind: 'manoeuvreSurSoi', utility: Weff.damageDealt * v + (refEnemy ? Weff.threat * threatOf(refEnemy) : 0), targetId: enemy.id, coord: pos });
+  for (const { action, valeur } of capacitesSurSoi(refEnemy)) {
+    candidates.push({ action, kind: 'manoeuvreSurSoi', utility: Weff.damageDealt * valeur + (refEnemy ? Weff.threat * threatOf(refEnemy) : 0), targetId: enemy.id, coord: pos });
   }
 
   // === ATTAQUES IMMÉDIATES (`attaquesDeZone`) : leur valeur sur ceux qu'elles atteignent d'ici, et, `surLeTrajet`, la
@@ -1629,6 +1646,7 @@ export function decisionNotee(input: EnemyTurnInput): { action: EnemyAction; uti
   const chosen = argmax(priereImposee ? jouables.filter((c) => permisSousPriereImposee(c.action, spells, hasAutoClimb(enemy.traits, input.catalogue))) : jouables);
   if (chosen) return { action: chosen.action, utilite: chosen.utility };
 
+  if (input.sortieDeLEtrier && !priereImposee && !input.sansAction) return { action: { kind: 'liberation', ...input.sortieDeLEtrier }, utilite: 0 };
   // Aucun candidat jouable : un Empêtré (Mouvement nul, LDB 16 l.64) se libère par son Action, s'il l'a encore,
   // plutôt que perdre son tour (Test opposé de Force contre la source, l.66), puis se remet de l'effet qu'il porte. Sinon,
   // passe la main.

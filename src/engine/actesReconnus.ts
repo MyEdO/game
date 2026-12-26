@@ -52,8 +52,9 @@ export function acteVise(acte: Omit<ActeReconnu, 'cle' | 'uneFoisPar'>, c: Comba
 export const cleDuConsentement = (cle: string, victime: Pick<Combatant, 'id'> | undefined): string => (victime ? `${cle}@${victime.id}` : cle);
 
 /** Pourquoi un coup, ou une arme prise en main, n'attend pas la porte d'infraction (`sansChoix`) : la frappe passive que la règle
- *  porte sans offrir d'y renoncer (LDB 85 l.71), ou l'attaque d'un événement subi (MDG 15 l.163-164). */
-export type SansChoix = 'frappePassive' | 'attaqueSubie';
+ *  porte sans offrir d'y renoncer (LDB 85 l.71), l'attaque d'un événement subi (MDG 15 l.163-164), ou des mains qui se vident
+ *  (LDB 15 l.57). */
+export type SansChoix = 'frappePassive' | 'attaqueSubie' | 'mainsVidees';
 
 declare const franchie: unique symbol;
 

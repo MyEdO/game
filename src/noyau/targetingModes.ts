@@ -18,7 +18,7 @@ import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import type { IdDeModeDeCiblage } from '../data/schemas/defs/actions';
 import type { Get, Set } from './flowTypes';
 import type { ActionDeClasse } from './classesDesActions';
-import type { Combatant, ModLine, ShipPoste } from '../engine/types';
+import type { Combatant, FireArc, ModLine, ShipPoste } from '../engine/types';
 import { memeSource } from '../engine/suspension';
 import { refDeRegle } from '../engine/reglesChiffrees';
 import type { DifficultyShown } from '../engine/combat';
@@ -37,8 +37,7 @@ import {
   attaqueSaCible,
 } from '../engine/magic';
 import { overcastSourceOf } from '../engine/overcast';
-import { bonusDeForce } from '../engine/characteristics';
-import { effectiveRange } from '../engine/weaponDamage';
+import { porteeDeLaPiece } from '../engine/volley';
 import { isOutOfAction, refusVerrouDAction } from '../engine/conditions';
 import { refusActionDepensee, refusHorsDEtatDAgir, refusPriereImposee } from './refusDuTour';
 import { cibleDeMeleeOuverte, isEngaged, reachTiles } from '../engine/engagement';
@@ -52,6 +51,7 @@ import { testSkillLabel } from '../data/schemas/catalogue/libelles';
 import { isInanimate, isStructure, structureImmune } from '../engine/structures';
 import { tileKey, type Pt } from './monde/path';
 import { echelleDe, sceneMetresPerTile } from '../geometry/grid';
+import { rotateDir8 } from '../geometry/dir8';
 import {
   corpsDe,
   directionDesCorps,
@@ -61,10 +61,12 @@ import {
 } from './monde/footprint';
 import { drsMedians } from './monde/aiSpellValue';
 import { distanceDeCombat } from './monde/lineOfSight';
+import { isMerScene } from './monde/scene';
 import { targetArc } from './monde/fireArc';
+import type { routeVers } from './conduiteDeCoque';
 import { capEnCombat } from './planDeNavire';
 import { bearingPostes, piecesDuBord } from './monde/shipBattery';
-import { serveTargetPoste, isPosteManned } from './monde/shipPostes';
+import { bordQuiSepare, motifDeSeparation, serveTargetPoste, isPosteManned, vehiculeDeBord } from './monde/shipPostes';
 import { executerPoussee } from './pousseeDeCombat';
 import { opsContreUnAdversaire, spellOps, spellOpsVisees, testDeLAuteur, walkFlow } from '../engine/flowCore';
 import { opIsBeneficial, opIsDamage, opIsHostileControl } from '../engine/polariteDesOps';
@@ -134,17 +136,18 @@ import {
   freeAttackTargetOk,
   auContactEligible,
   refusDEmpoignade,
-  etapeDeManoeuvre,
-  testDeLAttaquant,
+  ciblesDeManoeuvre,
   refusDeCibleDeManoeuvre,
   type AttackOption,
-  ciblesDeManoeuvre,
+  etapeDeManoeuvre,
+  testDeLAttaquant,
 } from './combatManeuvers';
 import { captureMoveSnapshot, campAuContact } from './monde/combatGeometry';
 import { frapperAuBout, menerAuBout } from './combat/approche';
 import { ouvrirLaChargeDeChoc } from './combat/chargeDeChoc';
 import type { IdDIntention } from './designations';
 import { nomDe } from '../engine/nom';
+import { garanti } from '../lib/garanti';
 
 export type HoverTargeting =
   | { kind: 'none' }
@@ -296,43 +299,43 @@ function effetParRelation(flow: EntreeDuDataset<'spells'>['effects']): boolean {
 
 /** Les pièces de `ship` qui tirent au bord `side` (`piecesQuiTirent`) et dont la vue atteint `target` : celle de leur chef
  *  posté en état d'agir, sinon celle de la coque. PUR. LDB 13 l.114 ; EDOC 08 l.76, l.82 */
-export function piecesQuiVoient(get: Get, ship: Combatant, side: ShipPoste['side'], target: Combatant): ShipPoste[] {
+function piecesQuiVoient(get: Get, ship: Combatant, side: ShipPoste['side'], target: Combatant): ShipPoste[] {
   const { battle } = get();
   const cat = catalogueDu(get());
   return piecesQuiTirent(get, ship, side).filter((p) => {
     const chef = p.crewIds?.length ? inBattleId(battle, p.crewIds[0]) : undefined;
     const tireur = chef?.pos && !chef.outOfRencontre && !isOutOfAction(chef, cat) ? chef : ship;
-    return !castTargetSightBlocked(get, tireur, target);
+    return !castTargetSightBlocked(get, tireur, target, p.item.uid);
   });
 }
 
 /**
- * BORDÉE — ce qui EMPÊCHE la volée sur cette cible, ou `null`. MESURE UNIQUE : le survol en tire son
- * `invalid` (rien ne s'affiche) et le commit (`ouvrirLaBordee`) en tire son refus DIT — sans elle, le
- * clic tirait hors de portée (aucun gate au commit) et l'arc ne se disait qu'au journal.
+ * BORDÉE — les pièces du bord `side` (à défaut, celui qui porte) qui tirent sur cette cible, ou ce qui EMPÊCHE la volée.
+ * MESURE UNIQUE du survol, du commit (`ouvrirLaBordee`, `tirerLaBordeeDeLIA`), de la volée et de l'IA de coque : chaque pièce
+ * chargée du bord à sa portée (`porteeDeLaPiece`), dans les bandes de `portee-d-une-arme`. LDB 62 l.198-206 ; MDG 14 l.128
  */
-export function batteryBlock(get: Get, ship: Combatant, target: Combatant): { reason: 'arc' | 'range' | 'los' | 'tirEmpecheParLeTemps'; refus: RaisonDuRefus } | null {
+export function batteryBlock(get: Get, ship: Combatant, target: Combatant, side: FireArc = targetArc(capEnCombat(get(), ship.id) ?? 'N', directionDesCorps(get().scene, corpsDe(ship)!, corpsDe(target)!, catalogueDu(get())))):
+  { postes: ShipPoste[] } | { reason: 'arc' | 'range' | 'los' | 'tirEmpecheParLeTemps'; refus: RaisonDuRefus } {
   const s = get();
   const cat = catalogueDu(s);
-  const side = targetArc(capEnCombat(s, ship.id) ?? 'N', directionDesCorps(s.scene, corpsDe(ship)!, corpsDe(target)!, cat));
-  const chargees = bearingPostes(ship, side); // sur ce bord ET chargées (pas en cours de recharge, ch.12)
+  const chargees = bearingPostes(ship, side); // MDG 12 l.403
   if (!chargees.length) return { reason: 'arc', refus: { motif: 'bordeeNoArc', navire: nomDe(ship), cote: side } };
-  const postes = piecesQuiTirent(get, ship, side);
-  if (!postes.length) return { reason: 'tirEmpecheParLeTemps', refus: { motif: 'tirEmpecheParLeTemps', arme: dataLabel(chargees[0]!.item.label) } };
-  // PORTÉE : les BANDES du socle (`rangeBandId`, rangées de `portee-d-une-arme`, LDB 62 l.198-206).
-  // En deçà, le tir passe AVEC son modificateur de bande ; au-delà seulement, refus. Jamais
-  // un seuil écrit ici : la pièce la plus longue du bord donne la Portée moyenne, le socle fait le reste.
-  const mpt = sceneMetresPerTile(s.scene);
-  const gbf = () => bonusDeForce(ship, cat); // paresseux : la portée navale est fixe (number) → BF jamais évalué
+  const quiTirent = piecesQuiTirent(get, ship, side);
+  if (!quiTirent.length) return { reason: 'tirEmpecheParLeTemps', refus: { motif: 'tirEmpecheParLeTemps', arme: dataLabel(chargees[0]!.item.label) } };
+  const eaux = quiTirent.flatMap((p) => { const motif = motifDeSeparation(s.battle?.combatants ?? [], ship, target, cat, p.item.uid); return motif === 'enPlongee' || motif === 'cibleHorsDeLEau' ? [motif] : []; });
+  if (eaux.length === quiTirent.length) return { reason: 'los', refus: { motif: eaux[0]! } };
   const voient = piecesQuiVoient(get, ship, side, target);
-  const maxRange = Math.max(...(voient.length ? voient : postes).map((p) => effectiveRange(p.item.range, gbf) ?? 0)); // mètres — la plus longue pièce du bord
+  const crew = (s.battle?.combatants ?? []).filter((c) => ship.crewIds?.includes(c.id));
   const distance = distanceDeCombat(s.scene, ship, target, cat);
-  if (maxRange && rangeBandId(distance, maxRange, mpt, ship, target, cat) == null)
-    return { reason: 'range', refus: { motif: 'bordeeHorsPortee', navire: nomDe(ship) } };
+  const postes = (voient.length ? voient : quiTirent).filter((p) => {
+    const portee = porteeDeLaPiece(ship, p, crew, { merScale: isMerScene(s.scene) }, cat);
+    return !portee || rangeBandId(distance, portee, sceneMetresPerTile(s.scene), ship, target, cat) != null;
+  });
+  if (!postes.length) return { reason: 'range', refus: { motif: 'bordeeHorsPortee', navire: nomDe(ship) } };
   if (!voient.length) return { reason: 'los', refus: { motif: 'ligneDeVueMasquee' } };
   // MDG 14 l.39
-  if (!piecesDuBord(s.scene, s.battle, ship, side, cat).length) return { reason: 'arc', refus: { motif: 'bordeeSansServant', navire: nomDe(ship) } };
-  return null;
+  if (!piecesDuBord(s.scene, s.battle, ship, postes, cat).length) return { reason: 'arc', refus: { motif: 'bordeeSansServant', navire: nomDe(ship) } };
+  return { postes };
 }
 
 /** Mode BORDÉE (navire) : le bord qui porte est dérivé de la cible (`targetArc`) ; réticule si une pièce
@@ -340,7 +343,7 @@ export function batteryBlock(get: Get, ship: Combatant, target: Combatant): { re
 function batteryAffordance(get: Get, active: Combatant, target: Combatant): HoverTargeting {
   if (campOf(target) === campOf(active) || isOutOfAction(target, catalogueDu(get()))) return { kind: 'none' };
   const block = batteryBlock(get, active, target);
-  if (block) return { kind: 'invalid', reason: block.reason };
+  if ('refus' in block) return { kind: 'invalid', reason: block.reason };
   const side = targetArc(capEnCombat(get(), active.id) ?? 'N', directionDesCorps(get().scene, corpsDe(active)!, corpsDe(target)!, catalogueDu(get())));
   return { kind: 'ok', line: 'dashed', title: `Bordée ${side}`, skill: 'Tir de batterie', base: 0, mod: 0, dmg: null };
 }
@@ -408,7 +411,7 @@ function castAffordance(get: Get, active: Combatant, target: Combatant): HoverTa
  */
 export function gesteAuTestDArme(get: Get<Jeu & Partial<CatalogueDeLaPartie>>, active: Combatant, target: Combatant, option: AttackOption): boolean {
   const battle = get().battle;
-  if (target.postes?.length && battle && serveTargetPoste(get().scene, active, target, battle.combatants)) return false;
+  if (target.postes?.length && battle && serveTargetPoste(get().scene, active, target, battle.combatants, get().catalogue)) return false;
   return option.targeting === 'melee';
 }
 
@@ -477,10 +480,12 @@ export function refusDAttaque(get: Get, active: Combatant, target: Combatant, op
   if (option.freeManeuverId && !freeAttackTargetOk(s.scene, battle, active, option.freeManeuverId, target, cat)) {
     return { reason: 'cible-gratuite', raison: { motif: 'cibleGratuiteInterdite', qui: nomDe(target), attaque: dataLabel(option.label) } };
   }
-  const horsDAtteinte = option.targeting === 'zone' && option.def && refusDeCibleDeManoeuvre(s.scene, battle, voileDuLieu(s, active), active, option.def, target, cat);
+  const horsDAtteinte = option.targeting === 'zone' && option.def && refusDeCibleDeManoeuvre(s.scene, battle, voileDuLieu(s, active), s.possessions, active, option.def, target, cat);
   if (horsDAtteinte) {
-    return { reason: horsDAtteinte, raison: horsDAtteinte === 'interdite' ? { motif: 'cibleNonVivante', qui: nomDe(target), attaque: dataLabel(option.label) } : { motif: horsDAtteinte === 'range' ? 'cibleHorsDePortee' : 'ligneDeVueMasquee' } };
+    return { reason: horsDAtteinte === 'horsDeLaRoute' ? 'range' : horsDAtteinte, raison: horsDAtteinte === 'interdite' ? { motif: 'cibleNonVivante', qui: nomDe(target), attaque: dataLabel(option.label) } : horsDAtteinte === 'horsDeLaRoute' ? { motif: 'horsDeLaRoute', qui: nomDe(target) } : { motif: horsDAtteinte === 'range' ? 'cibleHorsDePortee' : 'ligneDeVueMasquee' } };
   }
+  const piece = option.def?.arme === undefined ? null : firedAttackBlock(get, active, target, option.def.arme); // EW 19 l.5-7, l.66
+  if (piece) return { reason: piece.motif, raison: piece };
   if (!plan) return null;
   // Le Mouvement paie l'attaque : aucun ne reste pour l'approche. LDB 85 l.314 ; CRB 115 l.374
   if (option.cost.movement && plan.kind !== 'attaque' && plan.kind !== 'bloque') return { reason: 'range', raison: { motif: 'meleeOutOfRange' } };
@@ -526,7 +531,7 @@ function attackAffordance(get: Get, active: Combatant, target: Combatant): Hover
   // servi, renfort sinon) → réticule « Servir » ; le clic rejoint l'équipe (jamais une attaque futile sur l'engin
   // inerte). Prioritaire. SOURCE `serveTargetPoste` (= hotbar/IA). Le tooltip d'ÉQUIPE (IsoStage) montre le détail.
   if (target.postes?.length) {
-    const p = serveTargetPoste(get().scene, active, target, battle.combatants);
+    const p = serveTargetPoste(get().scene, active, target, battle.combatants, get().catalogue);
     if (!p) return { kind: 'none' };
     const join = isPosteManned(p, battle.combatants);
     return { kind: 'ok', line: 'solid', title: `${join ? 'Renfort' : 'Servir'} : ${p.item.label}`, skill: join ? "Renfort d'équipe" : 'Chef de pièce', base: 0, mod: 0, dmg: null };
@@ -546,8 +551,10 @@ function attackAffordance(get: Get, active: Combatant, target: Combatant): Hover
   const plan = planDuGeste(get, active, target, option);
   const refus = refusDAttaque(get, active, target, option, plan, { approche: chargeArmee(intentionLocale(get)) });
   if (refus) return { kind: 'invalid', reason: refus.reason };
-  if (option.targeting === 'zone') // Souffle/Vomi/Langue/Regard/Étreinte : réticule simple
-    return { kind: 'ok', line: 'dashed', title: option.label, ...testDeLaManoeuvre(active, option, cat), base: 0, mod: 0, dmg: null };
+  if (option.targeting === 'zone') { // Souffle/Vomi/Langue/Regard/Étreinte : réticule simple
+    const route = option.def && ciblesDeManoeuvre(s.scene, battle, voileDuLieu(get(), active), get().possessions, active, option.def, target, cat).route;
+    return { kind: 'ok', line: route ? 'solid' : 'dashed', title: option.label, ...testDeLaManoeuvre(active, option, cat), base: 0, mod: 0, dmg: null, ...(route ? { path: route.chemin } : {}) };
+  }
   if (option.targeting === 'aucontact') // « Au Contact » (LDB 62 l.176) : Test opposé de Corps à corps, pas une frappe
     return auContactEligible(active, target)
       ? { kind: 'ok', line: 'dashed', title: 'Au contact', skill: 'Corps à corps', base: 0, mod: 0, dmg: null }
@@ -661,7 +668,7 @@ function dualAffordance(get: Get, _active: Combatant, target: Combatant): HoverT
 /** Le Test que jette `active` pour la manœuvre `option`, nommé : son attaque (`testDeLAttaquant`), à défaut le Test de l'auteur
  *  que porte son Flow (`testDeLAuteur`), sinon aucun. #7491 */
 function testDeLaManoeuvre(active: Combatant, { id, def }: AttackOption, cat: Catalogue): { skill?: string } {
-  const a = attaqueDeCle(traitsPortes(active, cat), id, cat);
+  const a = attaqueDeCle(traitsPortes(active, cat), id, cat, active);
   const test = a?.def.stat ? testDeLAttaquant(active, a, 0, cat).teste : def?.effects.map((e) => testDeLAuteur(e.flow)).find(Boolean);
   return test ? { skill: testSkillLabel(test, cat) } : {};
 }
@@ -670,10 +677,17 @@ function testDeLaManoeuvre(active: Combatant, { id, def }: AttackOption, cat: Ca
  *  d'attaquant (`stat`) elle se résout sur-le-champ, sinon l'étape de son Test s'ouvre. LDB 85 l.170, l.290 ; CRB 115 l.374 */
 export function lancerLaManoeuvre(get: Get, set: Set, passe: LaissezPasser, active: Combatant, option: AttackOption, cible?: Combatant): void {
   const battle = get().battle!;
-  set({ battle: { ...battle, action: null, selectedAttack: undefined } });
+  set({ battle: { ...battle, action: null, selectedAttack: undefined, preview: null } });
   if (!option.def?.stat) return jouerLaManoeuvreSansTest(get, set, passe, active, option.id, cible);
   const etape = etapeDeManoeuvre(get, active, { attaque: option.id, cible: cible?.id, avantage: option.modeDAvantage === 'variable' ? spendableAdvantage(battle, active) : option.cost.advantage, passe });
   if (etape) ouvrirLEtape(get, set, etape, t('fenetre.manoeuvre'));
+}
+
+/** L'aperçu de la course (`routeVers`) où `active` mène son véhicule à la cible `id` : où il l'atteint, ses cases, son cap. SWC 05 l.141 */
+function apercuDeLaRoute(get: Get, active: Combatant, id: string, route: NonNullable<ReturnType<typeof routeVers>>): BattleState['preview'] {
+  const etat = get(), coque = garanti(vehiculeDeBord(etat.battle!.combatants, active, etat.catalogue), active.id, 'véhicule conduit');
+  const cap = rotateDir8(garanti(capEnCombat(etat, coque.id), coque.id, 'cap du véhicule conduit'), route.virage);
+  return { kind: 'deplacementEtAttaque', targetId: id, dest: route.chemin[route.cases], path: route.chemin, cost: route.cases, cap };
 }
 
 /** ATTAQUE : approche-puis-frappe — le SEUL exécuteur charge/moveAttack du jeu ; `active`/`id`/`opts`
@@ -686,7 +700,7 @@ function attackClickCommit(get: Get, set: Set, active: Combatant, id: string, op
   // Pièce de siège : un clic REJOINT l'équipe (chef/renfort) au lieu d'attaquer l'engin inerte — MÊME chemin que le
   // bouton hotbar (`servirLePoste`) et l'IA (`serveAtPoste`). `serveTargetPoste` = source unique de la cible.
   if (target.postes?.length) {
-    const p = serveTargetPoste(get().scene, active, target, battle.combatants);
+    const p = serveTargetPoste(get().scene, active, target, battle.combatants, get().catalogue);
     if (p) { get().servirLePoste(p.item.uid); return; }
   }
   // ATTAQUE unifiée : l'`AttackOption` armée (`selectedAttack`, défaut 'arme' ; les modes
@@ -712,29 +726,37 @@ function attackClickCommit(get: Get, set: Set, active: Combatant, id: string, op
   if (option.targeting === 'aucontact') return get().ouvrirLAuContact(target.id);
   // Empoignade (LDB 14 l.161) : action de Test opposé de Force entre deux Empoignés → flux dédié.
   if (option.targeting === 'grapple') return get().ouvrirLEmpoignade(target.id, option.kind);
-  if (option.targeting === 'zone') {
-    const passe = franchir(option.def ? ciblesDeManoeuvre(scene, battle, voileDuLieu(get(), active), active, option.def, target, cat).affected : []);
+  const visees = option.def && ciblesDeManoeuvre(scene, battle, voileDuLieu(get(), active), get().possessions, active, option.def, target, cat);
+  const route = visees?.route;
+  if (option.targeting === 'zone' && !route) {
+    const passe = franchir(visees?.affected ?? []);
     if (passe) lancerLaManoeuvre(get, set, passe, active, option, target);
     return;
   }
 
   // === MÊLÉE : approche-puis-frappe (le SEUL exécuteur charge/moveAttack du jeu) ===
-  if (!plan || plan.kind === 'bloque') return;
+  const apercu = route ? apercuDeLaRoute(get, active, id, route) : !plan || plan.kind === 'bloque' ? null : plan.kind === 'attaque' ? { kind: plan.kind, targetId: id } : { ...plan, targetId: id };
+  if (!apercu) return;
   // Tap 1 : APERÇU — sauf confirmation (tests), ré-entrée du choix cavalier/monture,
   // ou re-tap de la même cible avec le même plan.
   const prev = battle.preview;
-  const samePreview = !!prev && 'targetId' in prev && prev.targetId === id && prev.kind === plan.kind;
+  const samePreview = !!prev && 'targetId' in prev && prev.targetId === id && prev.kind === apercu.kind;
   if (!opts?.confirm && !opts?.skipMountChoice && !samePreview) {
-    set({ battle: { ...battle, preview: plan.kind === 'attaque' ? { kind: 'attaque', targetId: id } : { ...plan, targetId: id } } });
+    set({ battle: { ...battle, preview: apercu } });
     bus.emit(EVT.SCENE_DIRTY);
     return;
   }
-  // Tap 2 : COMMIT. Choix parmi les corps de la case (LDB 14 l.181) AVANT toute résolution — on n'ouvre la
+  if (!plan || plan.kind === 'bloque') {
+    const passe = franchir(visees?.affected ?? []);
+    if (passe) lancerLaManoeuvre(get, set, passe, active, option, target);
+    return;
+  }
+  // Tap 2 : COMMIT. Choix parmi les corps de la case qu'aucun bord fermé ne cache (LDB 14 l.181 ; EW 16 l.11) AVANT toute résolution — on n'ouvre la
   // modale qu'une fois (skipMountChoice évite la ré-entrée après le choix).
   if (!opts?.skipMountChoice) {
     const porteur = corpsQuiPorte(battle.combatants, target);
     const ids = [...battle.combatants.filter((c) => c !== porteur && corpsQuiPorte(battle.combatants, c) === porteur), porteur]
-      .filter((c) => c.kind !== 'heros' && !isOutOfAction(c, cat)).map((c) => c.id);
+      .filter((c) => c.kind !== 'heros' && !isOutOfAction(c, cat) && !bordQuiSepare(battle.combatants, active, c, cat)).map((c) => c.id);
     if (ids.length > 1) {
       set({ pendingMountTarget: { ids, intentionId: opts?.intentionId } });
       return;
@@ -825,7 +847,7 @@ function attackClickCommit(get: Get, set: Set, active: Combatant, id: string, op
 
 /** Ceux que `spell`, lancé sur `cible`, viserait : elle, ou ceux du Souffle qu'il délivre. */
 export const visesDuClic = (s: Jeu & CatalogueDeLaPartie, active: Combatant, spell: EntreeDuDataset<'spells'>, cible: Combatant): Combatant[] => {
-  return spell.breathAttack && s.battle ? ciblesDeManoeuvre(s.scene, s.battle, voileDuLieu(s, active), active, souffleDuSort(active, spell, spell.breathAttack, drsMedians(s.catalogue), s.catalogue).def, cible, s.catalogue).affected : [cible];
+  return spell.breathAttack && s.battle ? ciblesDeManoeuvre(s.scene, s.battle, voileDuLieu(s, active), s.possessions, active, souffleDuSort(active, spell, spell.breathAttack, drsMedians(s.catalogue), s.catalogue).def, cible, s.catalogue).affected : [cible];
 };
 
 /** CAST : un token n'est pas une cible de ZONE (la zone se pose après le jet) → modale ; sinon

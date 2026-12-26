@@ -125,7 +125,11 @@ export type RuleId =
   /** LDB 22 l.5 */
   | 'evenements-d-intermede'
   /** LDB 46 l.150-152 ; CRB 070 l.143 */
-  | 'repousser-les-vents';
+  | 'repousser-les-vents'
+  /** SWC 05 l.31-43 */
+  | 'conduite-de-coque'
+  /** SWC 05 l.153-157 */
+  | 'plate-forme-de-combat';
 
 /**
  * Les règles CHIFFRÉES et les rangées que le moteur lit de leur fiche (`regles.json`, champ `rangees`) :
@@ -137,7 +141,7 @@ export const RANGEES_DE_REGLE = {
   exposition: ['sans-armure', 'couchage'],
   'faim-et-soif': ['test-suivant'],
   viser: ['viser'],
-  'viser-une-localisation': ['localisation'],
+  'viser-une-localisation': ['localisation', 'vehicule-en-marche'],
   'superiorite-numerique': ['deux-contre-un', 'trois-contre-un', 'encercle'],
   'tirer-dans-le-tas': ['petit-groupe', 'groupe-important', 'foule', 'groupe'],
   'sur-la-defensive': ['sur-la-defensive'],
@@ -175,6 +179,8 @@ export const RANGEES_DE_REGLE = {
   desengagement: ['en-surnombre'],
   encombrement: ['resister-a-l-extenue'],
   'allure-forcee-attelage': ['par-km'],
+  'conduite-de-coque': ['pas', 'trot', 'petit-galop', 'galop', 'ventre-a-terre'],
+  'plate-forme-de-combat': ['cible-plus-petite'],
   'lieu-de-l-entretien-du-navire': ['en-mer', 'chantier-specialise'],
   'cout-de-la-guerre': ['demi-solde', 'solde-impayee'],
   'affamer-une-place': ['vivres-epuises', 'garnison-affamee'],
@@ -220,6 +226,11 @@ export const TESTS_DE_REGLE = {
   'juger-le-dressage': ['juger'],
   'cavalerie-de-choc': ['esquiver'],
   saut: ['avec-elan', 'sans-elan'],
+  'sauter-en-marche': ['meme-allure', 'allure-differente', 'monture-nerveuse', 'monture-montee'],
+  'traine-au-sol': ['sortir-son-pied'],
+  escalade: ['echelle'],
+  'eperonner': ['esquiver'],
+  'grimper-sur-un-engin': ['grimper'],
   desengagement: ['poursuivre'],
   fuite: ['touche-en-fuyant'],
   'calme-d-approche': ['se-rapprocher', 'source-se-rapproche'],

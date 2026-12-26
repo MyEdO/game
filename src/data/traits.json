@@ -11671,6 +11671,638 @@
     "horsDeLaCreation": true
   },
   {
+    "id": "conduite-de-char",
+    "type": "traits",
+    "label": "Conduite de char",
+    "source": {
+      "book": "sea-wardens-of-cothique",
+      "page": 78,
+      "note": "SWC 05 l.101-111, l.121-141"
+    },
+    "descRef": {
+      "book": "sea-wardens-of-cothique",
+      "ch": "05",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "drivers",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 6,
+          "sum": "fb07b9aab7af6171"
+        },
+        {
+          "kind": "blocs",
+          "sec": "trample-and-crush",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "47c2bbaccee7454d"
+        },
+        {
+          "kind": "blocs",
+          "sec": "hit-and-run",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "5c30981ed5d5ebd1"
+        }
+      ]
+    },
+    "grantsManeuvers": [
+      {
+        "id": "tenir-le-cap"
+      },
+      {
+        "id": "manoeuvre-simple"
+      },
+      {
+        "id": "tirer-sur-les-renes"
+      },
+      {
+        "id": "manoeuvre-rapide"
+      },
+      {
+        "id": "manoeuvre-complexe"
+      },
+      {
+        "id": "attaque-de-passage"
+      },
+      {
+        "id": "pietiner-et-ecraser"
+      }
+    ],
+    "maison": "Manqué de moins de 6, le Test d’un véhicule brisé en marche prend l’avance du Round : le véhicule va tout droit, et ce qui suit se joue de là où il arrive.",
+    "effects": [
+      {
+        "trigger": "onVehiculeBrise",
+        "on": "soi",
+        "flow": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "conduite-d-attelage"
+            },
+            "difficulty": "difficile",
+            "contexte": "conduite"
+          },
+          "reussite": {
+            "kind": "si",
+            "condition": {
+              "kind": "slThreshold",
+              "op": ">=",
+              "value": 0
+            },
+            "alors": {
+              "kind": "sequence",
+              "etapes": []
+            },
+            "sinon": {
+              "kind": "si",
+              "condition": {
+                "kind": "slThreshold",
+                "op": "<=",
+                "value": -6
+              },
+              "alors": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "subirUnProbleme",
+                      "id": {
+                        "id": "renverse"
+                      }
+                    }
+                  ]
+                }
+              },
+              "sinon": {
+                "kind": "si",
+                "condition": {
+                  "kind": "compare",
+                  "subject": {
+                    "who": "victime",
+                    "field": "woundsCurrent"
+                  },
+                  "op": "<=",
+                  "value": 0
+                },
+                "alors": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "subirUnProbleme",
+                        "tirage": true
+                      }
+                    ]
+                  }
+                },
+                "sinon": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "avancerLaCoque"
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "echec": {
+            "kind": "si",
+            "condition": {
+              "kind": "slThreshold",
+              "op": "<=",
+              "value": -6
+            },
+            "alors": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "subirUnProbleme",
+                    "id": {
+                      "id": "renverse"
+                    }
+                  }
+                ]
+              }
+            },
+            "sinon": {
+              "kind": "si",
+              "condition": {
+                "kind": "compare",
+                "subject": {
+                  "who": "victime",
+                  "field": "woundsCurrent"
+                },
+                "op": "<=",
+                "value": 0
+              },
+              "alors": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "subirUnProbleme",
+                      "tirage": true
+                    }
+                  ]
+                }
+              },
+              "sinon": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "avancerLaCoque"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      {
+        "trigger": "onSlain",
+        "on": {
+          "station": {
+            "id": "conduite"
+          },
+          "enMarche": true,
+          "vacante": true
+        },
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "subirUnProbleme",
+                "id": {
+                  "id": "incontrolable"
+                }
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "rendu": null
+  },
+  {
+    "id": "bete-d-attelage",
+    "type": "traits",
+    "label": "Bête d’attelage",
+    "source": {
+      "book": "sea-wardens-of-cothique",
+      "page": 80,
+      "note": "SWC 05 l.159-174"
+    },
+    "descRef": {
+      "book": "sea-wardens-of-cothique",
+      "ch": "05",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "death-of-a-draft-animal",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "465e246982e18c3e"
+        }
+      ]
+    },
+    "maison": "Une bête mise hors d’état sans mourir vaut une bête morte, que le livre assimile pour l’arrêt du véhicule. Si nul n’est en état de le conduire, le véhicule se renverse comme au pire palier du Test.",
+    "effects": [
+      {
+        "trigger": "onSlain",
+        "on": {
+          "station": {
+            "id": "conduite"
+          },
+          "enMarche": true
+        },
+        "flow": {
+          "kind": "sequence",
+          "etapes": [
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "conduire",
+                    "arret": true
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "test",
+              "test": {
+                "skill": {
+                  "id": "conduite-d-attelage"
+                },
+                "difficulty": "intermediaire"
+              },
+              "reussite": {
+                "kind": "si",
+                "condition": {
+                  "kind": "slThreshold",
+                  "op": ">=",
+                  "value": 3
+                },
+                "alors": {
+                  "kind": "sequence",
+                  "etapes": []
+                },
+                "sinon": {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "slThreshold",
+                    "op": ">=",
+                    "value": 0
+                  },
+                  "alors": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "subirUnProbleme",
+                          "id": {
+                            "id": "arret-brusque"
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  "sinon": {
+                    "kind": "si",
+                    "condition": {
+                      "kind": "slThreshold",
+                      "op": "<=",
+                      "value": -3
+                    },
+                    "alors": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "subirUnProbleme",
+                            "id": {
+                              "id": "renverse"
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "sinon": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "subirUnProbleme",
+                            "id": {
+                              "id": "arret-en-cahots"
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                }
+              },
+              "echec": {
+                "kind": "si",
+                "condition": {
+                  "kind": "slThreshold",
+                  "op": "<=",
+                  "value": -3
+                },
+                "alors": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "subirUnProbleme",
+                        "id": {
+                          "id": "renverse"
+                        }
+                      }
+                    ]
+                  }
+                },
+                "sinon": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "subirUnProbleme",
+                        "id": {
+                          "id": "arret-en-cahots"
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "trigger": "onSlain",
+        "on": {
+          "station": {
+            "id": "conduite"
+          },
+          "enMarche": true,
+          "vacante": true
+        },
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "subirUnProbleme",
+                "id": {
+                  "id": "renverse"
+                }
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "rendu": null
+  },
+  {
+    "id": "chaudiere",
+    "type": "traits",
+    "label": "Service de la chaudière",
+    "source": {
+      "book": "emperors-wrath",
+      "page": 23,
+      "note": "EW 18 l.17-27, l.9"
+    },
+    "descRef": {
+      "book": "emperors-wrath",
+      "ch": "18",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "working-the-boiler",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 5,
+          "sum": "6a738204e9fed99b"
+        }
+      ]
+    },
+    "effects": [
+      {
+        "trigger": "onCombatStart",
+        "on": "sonVehicule",
+        "flow": {
+          "kind": "si",
+          "condition": {
+            "kind": "has",
+            "who": "caster",
+            "what": "skill",
+            "ref": {
+              "id": "metier",
+              "spec": "ingenieur"
+            }
+          },
+          "alors": {
+            "kind": "quantite",
+            "invite": "Combien de points la réserve tient-elle au début du combat ?",
+            "tire": "points",
+            "min": 0,
+            "max": {
+              "minimum": 0,
+              "of": {
+                "reserve": "marge"
+              }
+            },
+            "defaut": {
+              "minimum": 0,
+              "of": {
+                "reserve": "marge"
+              }
+            },
+            "puis": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "jauge",
+                    "jauge": {
+                      "id": "points-de-vapeur"
+                    },
+                    "delta": {
+                      "tire": "points"
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          "sinon": {
+            "kind": "sequence",
+            "etapes": []
+          }
+        }
+      }
+    ],
+    "grantsManeuvers": [
+      {
+        "id": "chauffer"
+      },
+      {
+        "id": "purger"
+      }
+    ],
+    "rendu": null
+  },
+  {
+    "id": "conduite-d-engin",
+    "type": "traits",
+    "label": "Conduite d’engin",
+    "source": {
+      "book": "emperors-wrath",
+      "page": 23,
+      "note": "EW 18 l.31-35"
+    },
+    "descRef": {
+      "book": "emperors-wrath",
+      "ch": "18",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "combat-movement",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "e2404baf48ff1bec"
+        }
+      ]
+    },
+    "effects": [
+      {
+        "trigger": "onTurnStart",
+        "on": "sonVehicule",
+        "flow": {
+          "kind": "si",
+          "condition": {
+            "kind": "compare",
+            "subject": {
+              "who": "target",
+              "condition": "emballement"
+            },
+            "op": ">=",
+            "value": 1
+          },
+          "alors": {
+            "kind": "sequence",
+            "etapes": [
+              {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "shipCritical",
+                      "location": "aleatoire",
+                      "count": {
+                        "minimum": 0,
+                        "of": {
+                          "sum": [
+                            1,
+                            {
+                              "times": {
+                                "of": {
+                                  "minimum": 0,
+                                  "of": {
+                                    "reserve": "score"
+                                  }
+                                },
+                                "factor": -1
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "avancerLaCoque",
+                      "direction": {
+                        "dice": {
+                          "n": 1,
+                          "sides": 8
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "grantsManeuvers": [
+      {
+        "id": "mener-l-engin"
+      }
+    ],
+    "rendu": null
+  },
+  {
     "id": "envol-du-phenix",
     "type": "traits",
     "label": "Envol du Phénix",

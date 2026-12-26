@@ -407,6 +407,7 @@ export function bakeConsumableFlow(flow: Flow, heroId: string, untilTime: number
       case 'test': return { kind: 'test', test: structuredClone(f.test), reussite: bake(f.reussite), echec: bake(f.echec) };
       case 'choix': return parOption(f, bake);
       case 'pourChaque': return { ...f, faire: bake(f.faire) };
+      case 'quantite': return { ...f, puis: bake(f.puis) };
       case 'repartition': return f.effets ? { ...f, effets: bake(f.effets) } : f;
     }
   };

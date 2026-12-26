@@ -289,7 +289,7 @@ export function rederiveAttack(resolveTrapping: TrappingResolver, s: Jeu & Parti
     // défense de la résolution (`defenseEnv`) — jamais un défaut forgé.
     // LDB 18 l.30 ; AA 07 l.59
     const mode = dd.mode ?? bestDefenseMode(target, cat);
-    // La Compétence substituée vient du jet de défense figé. LDB 09 l.207, l.287 ; DPG 28 l.23
+    // La Compétence substituée vient du jet de défense figé. LDB 09 l.207, l.287 ; DPG 28 l.23 ; EW 19 l.116
     const sub = r.opposant !== undefined ? defenseDuPilote({ ...s, catalogue: cat }, garanti(inBattleId(s.battle, r.opposant), r.opposant, 'pilote opposé'), target)
       : dd.competenceSubstituee && substitutionJetee(target, dd.competenceSubstituee, cat);
     const binome = combatants ? bouclierDuBinomeEnDefense(scene, combatants, target, cat) : undefined;
@@ -386,12 +386,12 @@ function forcedOpposedAtk(p: PendingDefense, def: TestResult): TestResult {
   return p.atk.sl >= minimum ? p.atk : bumpSL(p.atk, minimum - p.atk.sl);
 }
 
-/** Celui que touche le coup de la défense `p` : la coque dont le pilote s'oppose, sinon qui se défend. DPG 28 l.23 */
+/** Celui que touche le coup de la défense `p` : la coque dont le pilote s'oppose, sinon qui se défend. DPG 28 l.23 ; EW 19 l.116 */
 export const cibleDeLaDefense = (s: Jeu, p: Pick<PendingDefense, 'cibleId' | 'defenderId'>): Combatant | undefined => porteurParId(s, p.cibleId ?? p.defenderId);
 
 /** La défense de `defender` dans `p` par une Compétence substituée, celle du pilote de la coque visée comprise ; `undefined`
- *  hors du mode `substituee`. LDB 09 l.207, l.287 ; CRB 021 l.262 ; DPG 28 l.23 */
-export function defenseSubOf(s: Jeu & Partial<CatalogueDeLaPartie>, defender: Combatant, p: PendingDefense): SubstitutionJetee | undefined {
+ *  hors du mode `substituee`. LDB 09 l.207, l.287 ; CRB 021 l.262 ; DPG 28 l.23 ; EW 19 l.116 */
+export function defenseSubOf(s: Jeu & Partial<CatalogueDeLaPartie>, defender: Combatant, p: Pick<PendingDefense, 'mode' | 'competenceSubstituee' | 'cibleId' | 'defenderId'>): SubstitutionJetee | undefined {
   if (p.mode !== 'substituee' || !p.competenceSubstituee) return undefined;
   return p.cibleId === undefined ? substitutionJetee(defender, p.competenceSubstituee, catalogueDu(s)) : defenseDuPilote(s, defender, garanti(cibleDeLaDefense(s, p), p.cibleId, 'coque attaquée'));
 }
@@ -581,7 +581,7 @@ function crewRoleFlowSpec<P extends import('./rollFlowFactory').PendingBase & { 
   key: 'pendingShipManeuver' | 'pendingShipBattery',
 ): import('./rollFlowFactory').RollFlowSpec<P, ShipManeuverParticipant> {
   const die = roll3Die<ShipManeuverParticipant, P>((s: Jeu & Partial<CatalogueDeLaPartie>, r, actor) => testeDuRole(r, actor, catalogueDu(s)));
-  const critiquesDuNavire = (s: Jeu, p: P) => inBattleId(s.battle, p.shipId)?.critEntriesSuffered;
+  const navireDuTest = (s: Jeu, p: P) => inBattleId(s.battle, p.shipId);
   return {
     key,
     multi: { slots: (p) => p.participants, idOf: (r) => r.id, replace: (p, parts) => ({ ...p, participants: parts }) },
@@ -590,19 +590,20 @@ function crewRoleFlowSpec<P extends import('./rollFlowFactory').PendingBase & { 
       ...die,
       write: (s, r, actor, get, tr, p) => {
         const { catalogue: cat } = get();
-        const role = entreeDe('crewRoles', r.roleId, cat);
-        const used = actor && role && crewRoleValue(actor, role, r.navigation, r.sense, cat).used;
-        return die.write(s, r, actor, get, used ? bumpSL(tr, drCompte(tr, drDuCritiqueDeNavire(critiquesDuNavire(s, p), used.id, cat))) : tr, p);
+        const sujet = testeDuRole(r, actor, cat);
+        const dr = sujet && 'skill' in sujet && sujet.skill ? drDuCritiqueDeNavire(navireDuTest(s, p), sujet.skill, cat) : 0;
+        return die.write(s, r, actor, get, bumpSL(tr, drCompte(tr, dr)), p);
       },
     },
     actor: (s, r) => porteurParId(s, r.id),
+    coqueDuTest: (p) => p.shipId,
     clotures: { annuler: 'toujours' },
     caps: { forcer: true },
     resolve: (s, r, actor, get, forced, p) => {
       if (!actor || !p || refusSansJet(r) != null) return null; // LDB 09 l.30 ; #2588 Q1
-      const critiques = critiquesDuNavire(s, p);
-      if (!forced) return rollCrewRole(actor, r.roleId, r.navigation, battleRng(), r.cumul, r.sense, critiques, get().catalogue, r.contexte);
-      const rr = forceCrewRole(actor, r.roleId, r.navigation, r.cumul, r.sense, critiques, get().catalogue, r.contexte);
+      const navire = navireDuTest(s, p);
+      if (!forced) return rollCrewRole(actor, r.roleId, r.navigation, battleRng(), r.cumul, r.sense, navire, get().catalogue, r.contexte);
+      const rr = forceCrewRole(actor, r.roleId, r.navigation, r.cumul, r.sense, navire, get().catalogue, r.contexte);
       return rr ? { result: rr } : null;
     },
     outcome: (r) => cleanRollOutcome(r.result), // d100 propre réussi (LDB 12 l.25-28)
@@ -1567,13 +1568,9 @@ export const FLOWS = paresseux({
         // Une étape à DR exigé rend au moins `requireSL` DR. LDB 17 l.68 ; LDB 12 l.92-94
         return { result: drDuJetDeCascade(st, jeterLEtape(jetDeLEtape(st), st, die, { plancher: plancherDeCascade(st, stepOpposedFreeze(st), st.requireSL) })) };
       }
-      if (st.evaluation === 'seuil') return { result: roulerDeEtape(st, battleRng()) };
-      const t = jeterLEtape(jetDeLEtape(st), st, d100(battleRng()));
-      // Test OPPOSÉ : l'issue success/sl du défenseur vient de `resolveOpposed(jetDéfenseur, aT figé)`
-      // (l'attaquant garde son jet — calque `recover`/`disengage`), PAS de `roll ≤ target`. Le défenseur
-      // RÉSISTE si l'attaquant ne l'emporte PAS (défenseur OU égalité). Simple sinon (réussite ≤ cible).
-      return { result: drDuJetDeCascade(st, t, stepOpposedFreeze(st)) };
+      return { result: roulerDeEtape(st, battleRng()) };
     },
+    jetImpose: (st) => st.meta?.deImpose !== undefined,
     // Étape OPPOSÉE : l'issue est le jet propre, la perte de l'opposition est `perdu` (`RollInfluenceView`). LDB 12 l.13, l.160 ; LDB 17 l.68
     outcome: (st) => (stepOpposedFreeze(st) ? cleanRollOutcome(st.result) : testOutcome(issueEntiere(st))),
     perdu: (st) => estJete(st.result) && (!st.result.success || !!st.result.statuQuo),

@@ -168,7 +168,8 @@ describe('la bordée subit le temps du lieu', () => {
   function bordeeSous(...args: Parameters<typeof coquesSous>) {
     const { banc, c } = coquesSous(...args);
     const [a, b] = [c('tireuse'), c('cible')];
-    return { bloc: batteryBlock(banc.getState, a, b)?.reason ?? null, tire: tirerLaBordeeDeLIA(banc.getState, banc.setState, a, a, b.id) };
+    const feu = batteryBlock(banc.getState, a, b);
+    return { bloc: 'reason' in feu ? feu.reason : null, tire: tirerLaBordeeDeLIA(banc.getState, banc.setState, a, a, b.id) };
   }
   it('au-delà de la portée de la vue, ou la poudre mouillée, aucune pièce ne tire', () => {
     expect(bordeeSous('neige', 5)).toEqual({ bloc: null, tire: true });

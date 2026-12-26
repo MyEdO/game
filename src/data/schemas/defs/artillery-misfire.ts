@@ -2,6 +2,7 @@ import { nommerChamps, metaDesChamps } from '../grammaire/meta';
 /** AA 10 l.270-277 */
 import { z } from 'zod';
 import { document } from '../grammaire/document';
+import { tirPerduSchema } from '../grammaire/incidentDeTir';
 import { plageSchema } from '../grammaire/valeurs';
 
 export const file = 'artillery-misfire.json';
@@ -17,7 +18,8 @@ export const rangee = nommerChamps(z.strictObject({
 
   destroyed: z.boolean(),
 
-  strayFire: z.boolean().optional(),
+  /** AA 10 l.277 ; EW 19 l.102 */
+  strayFire: tirPerduSchema.optional(),
   note: z.string(),
 }), {
   ...metaDesChamps(plageSchema, { exigees: true }),

@@ -29,11 +29,8 @@ import { findTableEntry } from './tables';
 import { reverseRoll } from './tests';
 import { reparationMaritime } from './seaNavigation';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { datasetDe } from '../data/schemas/datasets';
-import type * as steamBreakdown from '../data/schemas/defs/steam-breakdown';
 import { entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { garanti } from '../lib/garanti';
-import { getTestPolicy } from './testPolicy';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
 import type { Combatant, NavalTraitRef, VehicleData } from './types';
 import type { DerivationDeTouche, ShipRig } from './combat';
@@ -48,9 +45,6 @@ type NavalInstall = NonNullable<EntreeDuDataset<'navalTraits'>['install']>;
 type InstallBareme = NavalInstall['installation'];
 type InstallBand = Exclude<InstallBareme, 'modele'>['bands'][number];
 
-/** Compétence de la personne au moteur (MDG 12 l.315-328). */
-export const STEAM_SKILL = { id: 'metier', spec: 'ingenieur' } as const;
-
 /** Une propulsion d'un navire sur une voie : son entrée, M, Compétence de Navigation, gréement (colonne de
  *  Localisation, MDG 13), équipage minimum (É), carburant. */
 export interface PropulsionDuNavire {
@@ -63,7 +57,7 @@ export interface PropulsionDuNavire {
   /** DPG 29 l.58 */
   pointe?: number;
   /** EER 014 l.43 ; DPG 29 l.52, l.66 */
-  carburant?: NonNullable<VehicleData['propulsions']>[number]['carburant'];
+  carburant?: Extract<NonNullable<VehicleData['propulsions']>[number], { carburant?: unknown }>['carburant'];
 }
 
 /** Gréement des propulsions de CONCEPTION d'un véhicule, deux colonnes ensemble = `mixte` (MDG 13 l.568-582) ; `null` =
@@ -87,6 +81,18 @@ export function tableDeLaCoque(coque: CoqueEnVoie, cat: Catalogue = catalogueDuP
   return (lisible ? enVoie : undefined) ?? deLaVoie(premiereVoie(coque.creatureId, cat));
 }
 
+/** Le DR que compte sans jeter un véhicule attaqué au corps à corps, et sa table (`tables-de-coque.json › drDuDefenseurImmobile`). DPG 28 l.23 ; EW 19 l.116. PUR. */
+export function defenseurImmobile(defender: Pick<Combatant, 'bodyShape'> & CoqueEnVoie, cat: Catalogue): { dr: number; table: string } | undefined {
+  const table = isVehicle(defender) ? tableDeLaCoque(defender, cat) : undefined;
+  return table?.drDuDefenseurImmobile === undefined ? undefined : { dr: table.drDuDefenseurImmobile, table: table.id };
+}
+
+/** L'État que la table de `coque` pose à 0 Blessure (`etatAZero`), quand elle le porte. EW 19 l.122. PUR. */
+export function etatAZeroTenu(coque: CoqueEnVoie & Pick<Combatant, 'conditions'>, cat: Catalogue): string | undefined {
+  const etat = coque.conditions.length ? tableDeLaCoque(coque, cat)?.etatAZero?.id : undefined;
+  return etat !== undefined && coque.conditions.some((c) => c.id === etat) ? etat : undefined;
+}
+
 /** La Localisation que lit sur `coque` le d100 `jet` inversé d'un coup venu du côté `cote`, à une table qui se tire selon le
  *  côté ; `undefined` pour une autre table ou un autre corps. EDOC 07 l.334 ; EER 014 l.49-58. PUR. */
 export function localisationDeLaCoque(coque: Pick<Combatant, 'bodyShape'> & CoqueEnVoie, jet: number, cote: DerivationDeTouche['cote'], cat: Catalogue = catalogueDuProcessus()) {
@@ -104,11 +110,15 @@ export function propulsionsDuNavire(
   if (!vehicule?.propulsions) return [];
   const rig = rigDuNavire(vehicule, cat);
   const mDeLaVoie = vehicule.voies.find((v) => v.voie.id === voie)?.m;
-  const conception = vehicule.propulsions.map(({ propulsion: { id }, m, crew, spec, pointe, carburant }): PropulsionDuNavire => {
+  const conception = vehicule.propulsions.flatMap((p): PropulsionDuNavire[] => {
+    const { propulsion: { id }, m, crew, spec } = p;
+    const pointe = 'pointe' in p ? p.pointe : undefined;
+    const carburant = 'carburant' in p ? p.carburant : undefined;
+    if (m === undefined || crew === undefined) return [];
     const propulsion = garanti(entreeDe('propulsions', id, cat), id, 'propulsion');
-    return { propulsion, m: mDeLaVoie ?? m, competence: { ...propulsion.competence, ...(spec ? { spec } : {}) }, rig, crew, ...(pointe === undefined ? {} : { pointe }), ...(carburant ? { carburant } : {}) };
+    return [{ propulsion, m: mDeLaVoie ?? m, competence: { ...propulsion.competence, ...(spec ? { spec } : {}) }, rig, crew, ...(pointe === undefined ? {} : { pointe }), ...(carburant ? { carburant } : {}) }];
   });
-  const apportees = navalTraitsDe(vehicleId, upgrades, cat).flatMap((ref): PropulsionDuNavire[] => {
+  const apportees = navalTraitsDe(vehicleId, upgrades, undefined, cat).flatMap((ref): PropulsionDuNavire[] => {
     const apport = entreeDe('navalTraits', ref.id, cat)?.apporte;
     if (!apport) return [];
     const propulsion = garanti(entreeDe('propulsions', apport.propulsion.id, cat), apport.propulsion.id, 'propulsion');
@@ -134,7 +144,7 @@ export interface ShipBuildSpec {
 export interface ShipBuildResult {
   size: ShipSize;
   /** La principale en tête. */
-  propulsions: NonNullable<VehicleData['propulsions']>;
+  propulsions: EntreeDuDataset<'shipHullSizes'>['propulsions'];
   manDR: number;
   e: number;
   b: number;
@@ -253,22 +263,4 @@ export function piecesDeLaReparation(wounds: number, lissage: boolean, cat: Cata
 export function blessuresPayeesParLesPieces(enc: number, lissage: boolean, cat: Catalogue = catalogueDuProcessus()): number {
   const { piecesEncParTranche: encParTranche, piecesBlessuresParTranche: blessuresParTranche } = reparationMaritime(cat);
   return blessuresParTranche * Math.floor(enc / (encParTranche * facteurDeLissage(lissage, cat)));
-}
-
-// ── Panne de Vapeur (MDG 12 l.315-354) ────────────────────────────────────────────────────────
-
-type SteamBreakdownEntry = Catalogue['steam-breakdown.json']['entries'][number];
-
-/** La table des Pannes de Vapeur : son dé, ses rangées et le plafond des Rounds de redémarrage. MDG 12 l.315-354 */
-export const pannesDeVapeur = (cat: Catalogue) =>
-  datasetDe<typeof steamBreakdown>(garanti(cat['steam-breakdown.json'], 'steam-breakdown', 'document steam-breakdown.json'));
-
-/** MDG 12 l.315-354 */
-export function steamBreakdownFor(roll: number, cat: Catalogue = catalogueDuProcessus()): SteamBreakdownEntry {
-  return findTableEntry(pannesDeVapeur(cat).entries, roll);
-}
-
-/** Le Test de Métier (Ingénieur) déclenche-t-il une Panne de Vapeur (ch.12 l.313) ? Paliers du cœur, CRB 024 l.97-108. */
-export function steamBreakdownTriggered(t: { success: boolean; sl: number; isDouble?: boolean }, cat: Catalogue = catalogueDuProcessus()): boolean {
-  return !t.success && (!!t.isDouble || t.sl <= -getTestPolicy(cat).paliers.stupefiant);
 }

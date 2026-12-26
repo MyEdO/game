@@ -46,8 +46,8 @@ describe('départ en voyage depuis la carte de l’hôte texte', () => {
     const hote = table();
     expect(hote.nouvelle('commerce-fluvial', { graine: 7 }).erreur).toBeNull();
     const carte = hote.lire('carte');
-    expect(carte.texte).toMatch(/^r-grunburg-altdorf · Altdorf \(p-altdorf\) · 45 km\n {2}barge-fluviale · Barge fluviale · 1 j\n {2}`jouer .+\n {2}pied · À pied · refus : Le groupe est trop chargé pour avancer — allégez les sacs\.$/m);
-    expect(carte.texte).not.toContain('"r-grunburg-altdorf", "pied"');
+    expect(carte.texte).toMatch(/^r-grunburg-hornlach · Hornlach \(p-hornlach\) · 30 km\n {2}barge-fluviale · Barge fluviale · 1 j\n {2}`jouer .+\n {2}pied · À pied · refus : Le groupe est trop chargé pour avancer — allégez les sacs\.$/m);
+    expect(carte.texte).not.toContain('"r-grunburg-hornlach", "pied"');
   });
 
   it('pagine les lignes de la carte sans perdre les entités de la scène', () => {
@@ -87,7 +87,7 @@ describe('départ en voyage depuis la carte de l’hôte texte', () => {
     expect(hote.lire('verbes', { id: 'partirenvoy' }).lignes).toEqual(exacte.lignes);
     expect(exacte.lignes[0]).toBe(signature('partirEnVoyage', VERBES.partirEnVoyage));
     expect(exacte.lignes.slice(1).join(' ')).toMatch(
-      /^opts : \{"classeId"\?: .+ "hoursPerDay"\?: nombre, "allure"\?: .+ "seaPace"\?: nombre, "fast"\?: booleen, "cadence"\?:\s+"commande" \| "jourParJour"\}$/,
+      /^opts : \{"classeId"\?: .+ "hoursPerDay"\?: nombre, "allure"\?: .+ "rythme"\?: nombre, "fast"\?: booleen, "cadence"\?:\s+"commande" \| "jourParJour"\}$/,
     );
     expect(hote.lire('verbes', { id: 'fenetreChoisir' }).texte).toBe(signature('fenetreChoisir', VERBES.fenetreChoisir));
   });

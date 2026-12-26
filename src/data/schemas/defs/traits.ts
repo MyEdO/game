@@ -285,7 +285,7 @@ const doc = document(
     horsDeLaCreation: z.boolean().optional(),
     /** `allieAuContact` (Stupide, LDB 85 l.335) n'y est admise qu'au début du Round, `aBougeOuAgi` (TT 10 l.181) qu'à la
      *  fin du tour (`affinerEntree`). */
-    effects: z.array(mecaniqueDe({ 'condition.allieAuContact': 'admis', 'condition.aBougeOuAgi': 'admis', ...REGIMES_DES_EFFETS_DECLENCHES }).triggeredEffect).optional(),
+    effects: z.array(mecaniqueDe({ 'condition.allieAuContact': 'admis', 'condition.aBougeOuAgi': 'admis', critiquesDeCoque: 'admis', ...REGIMES_DES_EFFETS_DECLENCHES }).triggeredEffect).optional(),
     grantsManeuvers: z.array(ref('maneuver')).optional(),
     /** Désignateur : `careerTalentAdditions` (`engine/talentEffects.ts`), déplié à l'avancement (`noyau/monde/advancement.ts`). */
     passive: passifsDe(mecaniqueDe({ 'grantCareerTalent.talent': 'specOuChoixFacultatifs', 'competenceDeBase.skill': 'specOuChoixFacultatifs', 'testMod.terrain': 'admis' }).gameOp).optional(),
@@ -357,7 +357,7 @@ const doc = document(
     horsDeLaCreation: { label: 'Hors de la création', hint: 'Jamais offert en variante d’espèce à la création d’un héros (règle `facultatifs-a-la-creation`)' },
     effects: { label: 'Effets déclenchés' },
     grantsManeuvers: { label: 'Manœuvres accordées', inverseCodex: true },
-    passive: { label: 'Effets passifs' },
+    passive: { label: 'Effets passifs', inverseCodex: { operations: { grantTalent: 'talent', grantCareerTalent: 'talent' } } },
     disciplineDeDressage: { label: 'Appris par le Dressage' },
     prerequisDeDressage: { label: 'Dressage préalable', hint: 'Trait que la bête possède déjà pour apprendre celui-ci' },
     disciplineDeChasse: { label: 'Discipline de chasse', hint: 'Bêtes qui l’apprennent, par Spécialisation de Dressage, et Difficulté de l’apprentissage' },
@@ -369,7 +369,7 @@ const doc = document(
       hint: 'Sac de flags fermé (vol, immunités, résistances structurelles…)',
     },
     suppressesCapabilities: { label: 'Capacités supprimées' },
-    aura: { label: 'Aura', hint: 'Effet passif diffusé à portée aux alliés, aux ennemis, à tous ou au maître lié' },
+    aura: { label: 'Aura', inverseCodex: { type: 'talent' }, hint: 'Effet passif diffusé à portée aux alliés, aux ennemis, à tous ou au maître lié' },
     especes: { label: 'Espèces', hint: 'Seules espèces de familier à qui ce Trait est offert' },
     standard: { label: 'Trait standard' },
     incompatible: metaDIncompatible,

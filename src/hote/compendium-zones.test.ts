@@ -15,6 +15,7 @@ import {
   type SessionDuCompendium,
   valeurNeuveDe,
 } from '../noyau/index';
+import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { triggeredEffectSchema } from '../data/schemas/grammaire/mecanique';
 import { compendiumOuvert, gesteDuCompendium, zonesDuCompendium } from './compendium';
 import type { Bouton, Choix, Entite } from './elements';
@@ -115,16 +116,16 @@ describe('la période d’un effet déclenché, à l’atelier', () => {
     const neuf = ecrire(jouer({ geste: 'categorie', categorie: 'etats' }, { geste: 'creer' }), ['effects', 0], valeurNeuveDe(triggeredEffectSchema, CAT));
     const enRounds = ecrire(choisir(ecrire(neuf, ['effects', 0, 'trigger'], 'onRoundEnd'), PERIODE, 'Rounds'), ['effects', 0, 'tousLes'], 3);
     expect(effet(enRounds)).toMatchObject({ trigger: 'onRoundEnd', tousLes: 3 });
-    expect(triggeredEffectSchema.safeParse(effet(enRounds)).error?.issues ?? []).toEqual([]);
+    expect(parserSousCatalogue(triggeredEffectSchema, effet(enRounds), CAT).error?.issues ?? []).toEqual([]);
 
     const declencheur = zonesDuCompendium(enRounds)['compendium.atelier'].find((e): e is Choix => e.id === TRIGGER)!;
     const horloge = declencheur.valeurs.find((v) => 'args' in v.jeu && v.jeu.args.includes('onHorloge'))!;
     const enJours = ecrire(choisir(choisir(enRounds, TRIGGER, horloge.libelle), PERIODE, 'Jours'), ['effects', 0, 'tousLes', 'jours'], 2);
     expect(effet(enJours)).toMatchObject({ trigger: 'onHorloge', tousLes: { jours: 2 } });
-    expect(triggeredEffectSchema.safeParse(effet(enJours)).error?.issues ?? []).toEqual([]);
+    expect(parserSousCatalogue(triggeredEffectSchema, effet(enJours), CAT).error?.issues ?? []).toEqual([]);
 
     const enSemaines = choisir(enJours, PERIODE, 'Semaines');
     expect(effet(enSemaines)).toMatchObject({ trigger: 'onHorloge', tousLes: { semaines: 1 } });
-    expect(triggeredEffectSchema.safeParse(effet(enSemaines)).error?.issues ?? []).toEqual([]);
+    expect(parserSousCatalogue(triggeredEffectSchema, effet(enSemaines), CAT).error?.issues ?? []).toEqual([]);
   });
 });

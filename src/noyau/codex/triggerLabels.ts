@@ -9,11 +9,14 @@ import { refLabel } from '../../data/schemas/catalogue/libelles';
 import { humanizeCondition, humanizeFormula } from './humanize';
 
 /** Libellé de la CIBLE d'un effet déclenché — chaîne simple (nœud `effectOnSchema`), géométrie
- *  (`{near, radiusMeters, radiusInnerMeters?, centreCompris?, parmi?, auHasard?}`) ou sélection limitée d'un adversaire engagé (`{pick, sizeAtMost, max}`) :
- *  les deux formes OBJET n'ont pas d'univers de valeurs, elles se composent ici. */
+ *  (`{near, radiusMeters, radiusInnerMeters?, centreCompris?, parmi?, auHasard?}`), sélection limitée d'un adversaire
+ *  engagé (`{pick, sizeAtMost, max}`) ou station d'un véhicule (`{station, enMarche?, vacante?}`) : les formes OBJET
+ *  n'ont pas d'univers de valeurs, elles se composent ici. */
 export const onLabel = (on: TriggeredEffect['on'], cat: Catalogue): string =>
   typeof on === 'object'
-    ? 'pick' in on
+    ? 'station' in on
+      ? t(on.vacante ? 'codex.on.stationVacante' : 'codex.on.station', { station: refLabel('stations', on.station, undefined, cat) }) + (on.enMarche ? t('codex.on.enMarche') : '')
+      : 'pick' in on
       ? t(on.sizeAtMost === 'soi' ? 'codex.on.engagesTaille' : 'codex.on.engages', { n: on.max, s: pluriel(on.max) })
       : t(on.auHasard ? 'codex.on.uneAuHasard' : 'codex.on.lesCibles')
         + t(on.near === 'soi' ? 'codex.on.rayonSoi' : 'codex.on.rayonVictime', { m: humanizeFormula(on.radiusMeters, cat) })

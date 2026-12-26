@@ -47,7 +47,7 @@ const CAT = catalogueDeTest({
   'trappings.json': LIVRE_DES_ASSISES['trappings.json'].filter((entree) => entree.id === 'mains-nues'),
   'sizes.json': {
     id: 'sizes', type: 'sizes', valeur: {}, provenanceDeLaValeur: { maison: 'fixture' }, label: 'Tailles du score',
-    blessures: BLESSURES_DU_BANC, cranCRB: TAILLES, compteAuSurnombre: TAILLES, shipboardEnc: TAILLES, footprintSide: TAILLES,
+    blessures: BLESSURES_DU_BANC, cranCRB: TAILLES, compteAuSurnombre: TAILLES, shipboardEnc: TAILLES, vehicleEnc: TAILLES, footprintSide: TAILLES,
   },
   'reglesOptionnelles.json': [...REGLES_DU_COMBAT, ...REGLES_D_INCANTATION],
   'etats.json': [

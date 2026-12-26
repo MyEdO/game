@@ -152,7 +152,7 @@ describe('#27 Forcer le rythme (MDG 13 l.95-107)', () => {
     // Voile est une Compétence Avancée (LDB 09 l.30) : un PJ formé tente le Test du rythme forcé.
     const [marin, ...reste] = get().party;
     set({ party: [{ ...marin, skills: [...marin.skills, { id: 'voile', characteristic: 'agilite', advances: 10 }] }, ...reste] } as never);
-    get().partirEnVoyage('r1', 'mer', { seaPace: 1, cadence: 'jourParJour' });
+    get().partirEnVoyage('r1', 'mer', { rythme: 1, cadence: 'jourParJour' });
     const vues: CascadeStep[] = [];
     const kinds = await runOneSeaDay(vues);
     expect(vues.filter((st) => st.kind === 'mer-forcer-le-rythme')).toHaveLength(1);
@@ -179,7 +179,7 @@ describe('#27 Forcer le rythme (MDG 13 l.95-107)', () => {
     seedBattleRng(1);
     // Aucun prétiré n'a d'Augmentation en Voile : le rythme demandé ne peut pas être tenté.
     expect(get().party.some((h) => h.skills.some((sk) => sk.id === 'voile' && (sk.advances ?? 0) > 0))).toBe(false);
-    get().partirEnVoyage('r1', 'mer', { seaPace: 1, cadence: 'jourParJour' });
+    get().partirEnVoyage('r1', 'mer', { rythme: 1, cadence: 'jourParJour' });
     const kinds = await runOneSeaDay();
     const refus = get().travelPlan!.log!.slice(-1)[0]!.lines.flatMap((l) => (l.entree.sorte === 'refus' ? [l.entree.raison] : []));
     expect(refus.map((r) => humanizeRefus(r))).toEqual(['Personne dans le groupe ne peut tenter le Test de Voile (Cogue).']);

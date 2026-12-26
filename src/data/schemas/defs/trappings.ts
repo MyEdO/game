@@ -82,6 +82,7 @@ import {
   fabricationSchema,
   modDOuvrageSchema,
 } from '../grammaire/fabrication';
+import { incidentDeMunitionSchema } from '../grammaire/incidentDeTir';
 import { extinctionSchema } from '../grammaire/localisation';
 import { outillageSchema } from '../grammaire/outillage';
 import { DECLARABLE_PAR_UN_PORTEUR, INSTANCIABLE_PAR_ID, RACINE_D_APPARENCE } from '../grammaire/sousListes';
@@ -210,10 +211,13 @@ type EntreeDePossessionAAffiner = QualitesDuProfil & {
   id: string;
   categorie: Categorie;
   subType: { id: string } | null;
+  sousLaFlottaison?: unknown;
+  incidentDeTir?: unknown;
   shape?: { id: string };
   gatedByRule?: { id: string };
   atoutsPayants?: readonly string[];
   qualitesHorsArme?: readonly unknown[];
+  traverse?: true;
   avantagesDuModele?: { usure?: { table: { id: string } } };
   specsSource?: string;
   remplace?: readonly string[];
@@ -246,7 +250,7 @@ export function affinerLesAtoutsAuChoix(id: string, { qualities, qualitesAuChoix
 }
 
 function affinerLesQualites(
-  { id, categorie, atoutsPayants, qualitesHorsArme }: EntreeDePossessionAAffiner,
+  { id, categorie, atoutsPayants, qualitesHorsArme, traverse }: EntreeDePossessionAAffiner,
   { qualities, qualitesAuChoix }: QualitesDuProfil,
   ctx: z.RefinementCtx,
   chemin: (string | number)[] = [],
@@ -259,6 +263,7 @@ function affinerLesQualites(
   if (categorie !== 'ammunition' && (atoutsPayants || qualitesHorsArme)) {
     ctx.addIssue({ code: 'custom', path: [...chemin, atoutsPayants ? 'atoutsPayants' : 'qualitesHorsArme'], message: `${id} : seule une munition porte des Atouts payants ou des Qualités hors de ses armes` });
   }
+  if (categorie !== 'ammunition' && traverse) ctx.addIssue({ code: 'custom', path: [...chemin, 'traverse'], message: `${id} : seule une munition traverse une file` });
   atoutsPayants?.forEach((payant, i) => {
     if (!qualities.some((q) => q.id === payant)) ctx.addIssue({ code: 'custom', path: [...chemin, 'atoutsPayants', i], message: `${id} : l’Atout payant « ${payant} » doit figurer parmi les Qualités de ce profil` });
   });
@@ -280,6 +285,8 @@ const doc = document(
     atoutsPayants: z.array(idDe('quality')).min(1).optional(),
     /** ADE I 08 l.99 */
     qualitesHorsArme: listeSansCle(z.array(qualiteDObjetRefSchema).min(1)).optional(),
+    /** EW 19 l.58 */
+    traverse: z.literal(true).optional(),
     packSize: z.number().optional(),
     /** CATÉGORIE de catalogue — vocabulaire FERMÉ de `trappingCategorieSchema`, obligatoire sur toute
      *  entrée. ≠ `Weapon.type` du moteur (`src/engine/types.ts`, `'melee' | 'distance'`, persisté) et
@@ -296,6 +303,8 @@ const doc = document(
     shield: z.literal(true).optional(),
     /** LDB 62 l.278 */
     bladed: z.boolean().optional(),
+    /** LDB 62 l.127, l.278 */
+    formesALame: refs('apparence', { sousListe: RACINE_D_APPARENCE, min: 1 }).optional(),
     /** LDB 47 */
     organicProjectile: z.boolean().optional(),
     /** LDB 48 l.134 ; LRCC 23 l.245 ; AA 08 l.120, l.128, l.153, l.228, l.234, l.268, l.351 */
@@ -328,6 +337,10 @@ const doc = document(
     /** LDB 62 l.28 ; LDB 68 l.11 ; LDB 69 l.9 ; LDB 59 l.15 ; LDB 62 l.31 ; LDB 45 l.113-119 ; MDG 10 l.112 */
     availability: z.union([availabilitySchema, z.literal('ND')]).nullable(),
     ammoRangeMod: ammoRangeModSchema.nullable().optional(),
+    /** DPG 30 l.151 */
+    sousLaFlottaison: ref('localisationDeCoque').optional(),
+    /** DPG 30 l.159-167 */
+    incidentDeTir: incidentDeMunitionSchema.optional(),
     loc: z.string().nullable().optional(),
     pa: z.number().nullable().optional(),
     penalitesDePort: z.array(penaliteDePortSchema).optional(),
@@ -418,6 +431,7 @@ const doc = document(
     atoutsPayants: { label: 'Atouts payants', hint: 'Qualités de la munition que le tireur choisit avant son Test et paie d’une munition de plus par cible touchée' },
     qualitesHorsArme: { label: 'Qualités hors de ses armes', hint: 'Ce que la munition donne à une arme de sa famille qui ne la nomme pas ; présent, une telle arme la charge, sur choix seulement' },
     rangement: { label: 'Rangement', hint: 'Emplacement du corps où l’objet porté se range hors des mains' },
+    traverse: { label: 'Traverse une file', hint: 'Sous la règle optionnelle « Un boulet traverse une file », la munition frappe qui se tient derrière sa cible' },
     packSize: { label: 'Taille du lot', hint: 'Nombre d’unités vendues ensemble (munitions groupées)' },
     categorie: {
       label: 'Catégorie',
@@ -438,6 +452,7 @@ const doc = document(
       label: 'Porte une lame (maison)',
       hint: 'Approximation maison : l’arme a une lame (condition de la Qualité Piège-lame)',
     },
+    formesALame: { label: 'Formes à lame (maison)', hint: 'Celles des formes proposées qui portent une lame' },
     organicProjectile: {
       label: 'Projectile organique (maison)',
       hint: 'Approximation maison : le projectile est organique (arrêté par le Bouclier anti-flèches)',
@@ -476,6 +491,8 @@ const doc = document(
       label: 'Modificateur de portée (munition)',
       hint: 'Fraction, ou mètres ajoutés ou retranchés à la Portée de l’arme',
     },
+    sousLaFlottaison: { label: 'Frappe sous la flottaison', hint: 'La munition de siège n’atteint que ce qui est dans l’eau, et touche une coque à cette Localisation sans la tirer' },
+    incidentDeTir: { label: 'Ratés de la munition', hint: 'Remplacent l’Incident de Tir de l’arme de siège qui la tire' },
     loc: { label: 'Localisation protégée', hint: 'Zone du corps couverte par l’armure' },
     pa: { label: 'Points d’armure' },
     penalitesDePort: { label: 'Pénalités de port', hint: 'Pénalités propres à la pièce portée, en plus de celles de son type d’armure' },
@@ -593,6 +610,8 @@ const doc = document(
             ctx.addIssue({ code: 'custom', path: ['lecture'], message: `${e.id} : l'objet qui lance un Sort le tient de sa fiche (\`lecture.sort\`) ou de sa spécialisation (\`specsSource\` « sorts »), jamais des deux` });
           if (e.ecriture && !e.lecture)
             ctx.addIssue({ code: 'custom', path: ['ecriture'], message: `${e.id} : un objet s’écrit quand il se lit (\`lecture\`)` });
+          for (const champ of ['sousLaFlottaison', 'incidentDeTir'] as const) if (e[champ] !== undefined && e.categorie !== 'ammunition')
+            ctx.addIssue({ code: 'custom', path: [champ], message: `${e.id} : seule une munition porte ce champ` });
           affinerLesQualites(e, e, ctx);
           e.variants?.forEach((variante, i) => affinerLesQualites({ ...e, categorie: variante.categorie ?? e.categorie }, {
             qualities: variante.qualities ?? e.qualities,

@@ -1,5 +1,5 @@
 /** Schéma de `critiques-de-coque.json` — les Critiques d'une localisation de coque, un document par localisation :
- *  MDG 13 l.656-766 ; MSRC 07 l.72-94. */
+ *  MDG 13 l.656-766 ; MSRC 07 l.72-94 ; MDG 12 l.315-354 ; MSRC 12 l.255-265. */
 import { document } from '../grammaire/document';
 import { couvertureDeclareeDuDe, type TableTiree } from '../grammaire/couverture-table';
 import { shipCritEntrySchema as rangee } from '../grammaire/mecanique';
@@ -9,7 +9,7 @@ import { entreeDe } from '../catalogue/catalogue';
 export const file = 'critiques-de-coque.json';
 export const famille = 'entite';
 
-type Rangee = { id: string; min?: number; max?: number; shrapnel?: number };
+type Rangee = { id: string; min?: number; max?: number; shrapnel?: number; relanceSi?: unknown; siVise?: readonly { localisation: { id: string }; par?: string }[] };
 type DocumentDeCritiques = { id: string; localisation: { id: string }; tables: string[]; die?: unknown; entries: readonly Rangee[] };
 
 const doc = document(
@@ -37,6 +37,19 @@ const doc = document(
       couvertureDeclareeDuDe<TableTiree>(file, () => 'fermee')(entree).superRefine((v, ctx) => {
         const { id, die, entries } = v as DocumentDeCritiques;
         if (!die && entries.length !== 1) ctx.addIssue({ code: 'custom', path: ['entries'], message: `${file} › ${id} : sans dé, une seule rangée.` });
+        // EW 17 l.32
+        if (entries.every((r) => r.relanceSi !== undefined)) ctx.addIssue({ code: 'custom', path: ['entries'], message: `${file} › ${id} : chaque rangée se relance, le dé ne finirait pas.` });
+        // EW 19 l.126-130
+        entries.forEach((r, i) => r.siVise?.forEach(({ localisation, par }, j) => {
+          if (par !== undefined && (par === r.id || !entries.some((autre) => autre.id === par)))
+            ctx.addIssue({ code: 'custom', path: ['entries', i, 'siVise', j, 'par'], message: `la rangée « ${r.id} » se remplace par une autre rangée de son document, pas par « ${par} ».` });
+          if (r.siVise!.findIndex((v) => v.localisation.id === localisation.id) !== j)
+            ctx.addIssue({ code: 'custom', path: ['entries', i, 'siVise', j, 'localisation'], message: `la rangée « ${r.id} » écrit deux fois la visée « ${localisation.id} ».` });
+        }));
+        for (const vise of new Set(entries.flatMap((r) => r.siVise?.map((v) => v.localisation.id) ?? []))) {
+          const jouee = (r: Rangee): Rangee => entries.find((autre) => autre.id === r.siVise?.find((v) => v.localisation.id === vise)?.par) ?? r;
+          if (entries.every((r) => jouee(r).relanceSi !== undefined)) ctx.addIssue({ code: 'custom', path: ['entries'], message: `${file} › ${id} : visée « ${vise} », chaque rangée se relance, le dé ne finirait pas.` });
+        }
         entries.forEach((r, i) => {
           for (const borne of ['min', 'max'] as const) {
             if ((r[borne] === undefined) === !!die)

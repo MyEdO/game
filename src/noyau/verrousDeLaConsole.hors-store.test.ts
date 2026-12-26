@@ -99,6 +99,8 @@ const MATRICE: Record<string, { brise: boolean; sonne: boolean }> = {
   'prendre-de-l-altitude': { brise: true, sonne: false },
   'perdre-de-l-altitude': { brise: true, sonne: false },
   'prise-de-station': { brise: true, sonne: false },
+  'service-poste-a-bord': { brise: true, sonne: false },
+  'abandon-poste-a-bord': { brise: true, sonne: false },
   distraire: { brise: true, sonne: false },
   mouvement: { brise: false, sonne: false },
   course: { brise: false, sonne: true },

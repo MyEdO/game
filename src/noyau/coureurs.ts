@@ -23,6 +23,7 @@ import type { Combatant, Difficulty, LigneDeDR } from '../engine/types';
 import { t } from '../i18n';
 import type { PlayerText } from '../i18n/playerText';
 import { garanti } from '../lib/garanti';
+import { tractionDe, vehiculeDuGroupeEnRoute } from './attelage';
 import { battleRng } from './battleRng';
 import { rollBatchParticipant } from './cascade';
 import { jouerLesClotures } from './combatEffects';
@@ -97,8 +98,11 @@ export function monture(s: JeuLu, h: Combatant, skill: string): Combatant | unde
 
 /** Le Mouvement du véhicule que mène `h`, du groupe en route, quand la course se fait par la Compétence `skill` de
  *  l'attelage. LDB 15 l.92 ; CRB 032 l.81 */
-const mouvementDuVehicule = (s: JeuLu, h: Combatant, skill: string): number | undefined =>
-  (s.travelPlan && campOf(h) === 'groupe' && skill === competenceDe(s, 'a-l-attelage') ? vehicleTravel(s.travelPlan.mode, catalogueDu(s))?.movement : undefined);
+function mouvementDuVehicule(s: JeuLu, h: Combatant, skill: string): number | undefined {
+  if (!s.travelPlan || campOf(h) !== 'groupe' || skill !== competenceDe(s, 'a-l-attelage')) return undefined;
+  const possede = vehiculeDuGroupeEnRoute(s);
+  return possede ? tractionDe(s, possede).marche : vehicleTravel(s.travelPlan.mode, catalogueDu(s))?.movement;
+}
 
 /** La Compétence dont `h` court : celle de sa monture en selle, celle d'une course à pied pour qui n'est pas du véhicule que
  *  mène le groupe, sinon `skill`. LDB 15 l.92 ; CRB 032 l.81 ; AA 10 l.328 */
