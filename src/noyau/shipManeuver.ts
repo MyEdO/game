@@ -147,7 +147,7 @@ export function deriveManeuverFromCrew(ship: Combatant, crewTotal: number, voie:
 
 /** Le barreur : le testeur d'office de `competence` (Voile/Ramer) parmi l'équipage présent (`exposedCrew`).
  *  LDB 16 l.113 */
-function bestHelmsman(crew: Combatant[], competence: RefDesignee, cat: Catalogue): Combatant | undefined {
+export function bestHelmsman(crew: Combatant[], competence: RefDesignee, cat: Catalogue): Combatant | undefined {
   return testeurDOffice({ membres: exposedCrew(crew), sansSoutien: true }, { skill: competence }, 'role', cat)?.actor;
 }
 
@@ -358,12 +358,16 @@ export function creerActionsDeManoeuvre(get: Get, set: Set) {
       journaliser(get, set, [], 'deplacement', { extra: [evDuGeste('deplacement', { id: ship.id, nom: nomDe(ship) }, { verbe: 'virerDeBord', cap: next })] });
       bus.emit(EVT.SCENE_DIRTY);
     },
-    avancerLeNavire: (shipId, cases) => {
+    avancerLeNavire: (shipId, cases, vers) => {
       const etat = get();
       const { battle, scene, catalogue: cat } = etat;
-      const dir = capEnCombat(etat, shipId);
+      const dir = vers ?? capEnCombat(etat, shipId);
       const hull = inBattleId(battle, shipId);
       if (!battle || !hull?.pos || !dir) return 0;
+      if (!vers && battle.zones?.some((z) => z.retenus?.[shipId] !== undefined)) {
+        refuserGeste(get, set, { motif: 'corpsImmobile', qui: nomDe(hull) });
+        return 0;
+      }
       const d = DIR8_DELTA[dir];
       let moved = 0;
       let victim: Combatant | undefined;

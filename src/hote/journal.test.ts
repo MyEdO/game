@@ -1449,6 +1449,7 @@ describe('C21 — l’hôte rédige chaque jalon de flux (#7051)', () => {
     ['joueur sous la table', { flux: 'jeuDeTaverne', moment: 'arret', cause: 'sousLaTable', joueur: lieu('Anna') }, 'Anna roule sous la table : la partie s’arrête là.'],
     ['plus de miseur', { flux: 'jeuDeTaverne', moment: 'arret', cause: 'plusDeMiseur' }, 'Il ne reste personne pour miser : la partie s’arrête.'],
     ['pot vide', { flux: 'jeuDeTaverne', moment: 'potVide' }, 'Le pot est vide : la manche s’arrête.'],
+    ['detroit', { flux: 'detroit', moment: 'courant', detroit: lieu('Fort'), milles: -40 }, 'Fort : le courant entraîne le navire de -40 milles.'],
     ['tourbillon', { flux: 'tourbillon', moment: 'ouverture', tourbillon: lieu('Le Maelström'), cible: 6 }, 'Le Maelström : Évasion = Test étendu de Manœuvre pour 6 DR.'],
     ['Scène de bataille, ouverture', { flux: 'sceneDeBataille', moment: 'ouverture', scene }, "Scène « Duel de fixture » : les Personnages s'engagent dans la mêlée."],
     ['Scène de bataille remportée', { flux: 'sceneDeBataille', moment: 'cloture', scene, issue: 'victoire', touches: 4, neutralises: 3 }, 'Combat « Duel de fixture » remporté : 4 touche(s), 3 ennemi(s) neutralisé(s).'],

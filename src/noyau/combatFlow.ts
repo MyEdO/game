@@ -602,7 +602,7 @@ import { effectiveCastingNumber } from '../engine/castingNumber';
 import { franchiseDuSurmenage, surmenageEncouru } from '../engine/surmenage';
 import { risquerLeSurmenage } from './surmenage';
 import {
-  rollMiscast, cadrerLeContrecoup, contrecoupALier, componentDowngrade, miscastTableId, miscastTableRows, miscastRowSource, miscastDie, miscastTables, LIBELLE_DE_GRAVITE,
+  lierLePeche, rollMiscast, cadrerLeContrecoup, contrecoupALier, componentDowngrade, miscastTableId, miscastTableRows, miscastRowSource, miscastDie, miscastTables, LIBELLE_DE_GRAVITE,
   type MiscastSeverity, type MiscastResult,
 } from '../engine/miscast';
 import {
@@ -8944,7 +8944,8 @@ export function refusDIncanter(s: JeuAvecCatalogue, caster: Combatant, spell: Sp
   if (interdite) return interdite;
   const blocked = castBlockedBy(caster, priere ? 'priere' : 'langue', cat, spell.id);
   if (blocked) return { motif: priere ? 'priereBloquee' : 'incantationBloquee', qui: nomDe(caster), par: dataLabel(blocked) };
-  if (opsDuSortAuNavire(spell.effects).length && !navireVise(s)) return { motif: 'sansNavire' };
+  const tourbillonEnJeu = s.battle?.zones?.some((z) => z.tourbillon); // MDG 10 l.238-242
+  if (opsDuSortAuNavire(spell.effects).some((o) => !(tourbillonEnJeu && o.op === 'perilDeMer' && o.apaise)) && !navireVise(s)) return { motif: 'sansNavire' };
   if (!priere && spell.cn === null) return { motif: 'rituelNoFormula', sort: { id: spell.id } };
   const talentManquant = prayerTalentMissing(caster, spell, cat);
   if (talentManquant) return { motif: 'talentDePriereManquant', qui: nomDe(caster), talent: talentManquant };
@@ -9335,7 +9336,7 @@ const porteePropreDuSort = (caster: Combatant, spell: SortJoue, echelle: Echelle
   spell.breathAttack?.portee !== undefined ? porteeEnCases(valeurSansTirage(spell.breathAttack.portee, caster, cat), echelle) : null;
 
 /** La portée en cases du Sort tel qu'il se joue, `null` non chiffrée. */
-const porteeDuSort = (caster: Combatant, spell: SortJoue, echelle: Echelle, cat: Catalogue): number | null =>
+export const porteeDuSort = (caster: Combatant, spell: SortJoue, echelle: Echelle, cat: Catalogue): number | null =>
   porteePropreDuSort(caster, spell, echelle, cat) ?? spellRangeTiles(spell, caster, echelle, cat);
 
 /** Les options de Surincantation ouvertes à `caster` qui changent la Portée de `spell`. LDB 47 l.17 ; CRB 072 l.150 */
@@ -10661,7 +10662,8 @@ function lancerLeSortGaranti(get: Get, set: SetFn, caster: Combatant, target: Co
  * L'ENTITÉ PORTEUSE (`source: {kind:'spell', id}`) entre dans l'`opsCtx` ICI, une fois pour les trois
  * appelants : c'est elle que les `ActiveEffect` posés portent, et c'est d'elle que les `FlowTest`
  * authorés dans `spells.json` DÉRIVENT leur enjeu (#1262 V2 L6d) — « ce qui se joue » EST le sort. */
-function runCastFlow(get: Get, set: SetFn, target: Combatant, caster: Combatant, flow: Flow, opsCtx: OpsCtx): EntreeDuJournal[] {
+function runCastFlow(get: Get, set: SetFn, target: Combatant, caster: Combatant, ecrit: Flow, opsCtx: OpsCtx): EntreeDuJournal[] {
+  const flow = lierLePeche(ecrit, caster.sinPoints ?? 0) as Flow; // MDG 10 l.284
   const source = sourceDuCtx(opsCtx);
   const withSpell: OpsCtx = { ...opsCtx, ...(source ? { source } : {}) };
   // Le lancer est un geste délibéré : un effet certain sans objet sur cette cible se DIT, `applyOps` le tait.
@@ -11833,7 +11835,7 @@ function zoneDeLOp(get: Get, caster: Combatant, pz: Extract<GameOp, { op: 'zone'
   const domaine = domaineLance ?? (sort && domaineDuLancement(caster, sort, get().catalogue));
   return {
     label, tiles, duration: dureeDeLOp(get, caster, pz, duration), casterId: caster.id,
-    ...(pz.barriere?.test || pz.passiveDesPris || pz.nombre !== undefined || pz.structure || (pz.sol && !pz.sol.permanent) ? { id: get().forgerUnId('zone') } : {}),
+    ...(pz.barriere?.test || pz.passiveDesPris || pz.nombre !== undefined || pz.structure || (pz.sol && !pz.sol.permanent) || pz.tourbillon ? { id: get().forgerUnId('zone') } : {}),
     ...(pz.sol && !pz.sol.permanent ? { sol: solDeLOp(pz.sol, caster, drs, get().catalogue) } : {}),
     ...(drs.drDIncantation !== undefined ? { drDIncantation: drs.drDIncantation } : {}),
     ...(pz.duLanceur ? { duLanceur: pz.duLanceur, drDOption: drs.drDOption ?? 0 } : {}),
@@ -11854,6 +11856,7 @@ function zoneDeLOp(get: Get, caster: Combatant, pz: Extract<GameOp, { op: 'zone'
     ...(pz.passive ? { passive: pz.passive.map((op) => passifAuDR(op, drs)) } : {}),
     ...(pz.passiveDesPris ? { passiveDesPris: pz.passiveDesPris } : {}),
     ...(pz.franchitAuDelaDe ? { franchitAuDelaDe: pz.franchitAuDelaDe } : {}),
+    ...(pz.tourbillon ? { tourbillon: { id: pz.tourbillon.id, centre: { ...centre } } } : {}),
     ...(pz.vueMaxM === undefined ? {} : { vueMaxM: valeurSansTirage(pz.vueMaxM, caster, get().catalogue) }),
     ...(!pz.lumiere ? {} : { lumiere: pz.lumiere === 'tenebres' ? pz.lumiere : { centre: { ...centre }, radiusM: valeurSansTirage(pz.lumiere.radiusMeters, caster, get().catalogue), ...(pz.lumiere.tone ? { tone: pz.lumiere.tone.id } : {}) } }),
     ...(source ? { source } : {}),

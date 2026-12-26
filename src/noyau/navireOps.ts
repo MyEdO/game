@@ -60,10 +60,12 @@ import { dataLabel } from '../data/schemas/dataLabel';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
 import { applyVesselCrewLoss, deDesPostesPerdus, nombreDInscrits, postesPerdus, roleParDefaut, shipboardSouls } from './shipCrew';
+import { estLeNavireDeCampagne } from './monde/coqueDeCampagne';
 import { REGISTRES_DU_BORD, type CampaignVessel, type EtatDeJeu, type Jeu, type RegistreDuBord } from './etat';
 import {
   combattreEnMer,
   coqueDuNavireDeCampagne,
+  apaiserLeCourant,
   entrerDansLeTourbillon,
   etapeDEquipage,
   heurterLePeril,
@@ -156,8 +158,8 @@ const referentDeLaCoque = (lire: () => Jeu, coque: Combatant, cat: Catalogue): R
 });
 
 /** Résout UNE op de navire sur `coque`, ses dés posés, `faceDuPoste` celui des postes perdus ; rend ses lignes.
- *  `ctx.label` = la source de l'état posé. */
-function appliquerOpDuNavire(get: Get, set: Set, coque: Combatant, o: OpABord, ctx: OpsCtx, faceDuPoste: number | undefined): EntreeDuJournal[] {
+ *  `ctx.label` = la source de l'état posé, `jusqua` la minute où finit la feuille. */
+function appliquerOpDuNavire(get: Get, set: Set, coque: Combatant, o: OpABord, ctx: OpsCtx, faceDuPoste: number | undefined, jusqua: number | undefined): EntreeDuJournal[] {
   const cat = catalogueDu(ctx);
   const ref = referentDeLaCoque(get, coque, cat);
   const quantite = (formule: Formula) => resolveFormula(formule, ref, undefined, undefined, undefined, undefined, undefined, undefined, cat);
@@ -168,7 +170,7 @@ function appliquerOpDuNavire(get: Get, set: Set, coque: Combatant, o: OpABord, c
   switch (o.op) {
     case 'jauge': {
       const vessel = garanti(get().vessel, o.op, 'navire de campagne de la coque visée');
-      const { portees, entrees, sansObjet } = jouerLOpDeJauge(coque, vessel.jauges, o, { now: get().gameTime, lancer: () => garanti(ctx.des?.get(cleDeDe(0, o.op)), o.op, 'dé de la jauge'), source, cat });
+      const { portees, entrees, sansObjet } = jouerLOpDeJauge(coque, vessel.jauges, o, { now: get().gameTime, jusqua, lancer: () => garanti(ctx.des?.get(cleDeDe(0, o.op)), o.op, 'dé de la jauge'), source, cat });
       set({ vessel: { ...vessel, jauges: portees } });
       return sansObjet ? [entreeSansObjet(coque, sansObjet)] : entrees;
     }
@@ -226,6 +228,7 @@ function appliquerOpDuNavire(get: Get, set: Set, coque: Combatant, o: OpABord, c
     case 'equipage':
       return changerLEquipage(get, set, coque, variationDEquipage(get(), coque, o, cat), 'role' in o ? o.role?.id : undefined, 'sansSolde' in o ? o.sansSolde : undefined, faceDuPoste, sourceDuLot(ctx), cat);
     case 'perilDeMer':
+      if (o.apaise) return apaiserLeCourant(get, set) ? poser(o) : [entreeDeSansObjet(dataLabel(nomDeSource(ctx)), { motif: 'zoneSansCible' })];
       return o.collision !== undefined ? heurterLePeril(get, set, coque, o.collision.id) : entrerDansLeTourbillon(get, set, o.tourbillon.id, nomDeSource(ctx));
     case 'navireHostile':
       return navireHostileEnVue(get, set, coque, o, nomDeSource(ctx));
@@ -497,7 +500,7 @@ export function appliquerAuNavire(get: Get, set: Set, e: EffectOp, base: OpsCtx,
   /** `false` : leurs dés sont à la porte, le reste de la file leur est confié. */
   const jouerLesPures = (): boolean => {
     if (!pures.length) return true;
-    const issue = applyLeafOps(get, set, coque, { ...e, ops: pures }, ctx);
+    const issue = applyLeafOps(get, set, get().battle?.combatants.find((c) => estLeNavireDeCampagne(c, get().vessel)) ?? coque, { ...e, ops: pures }, ctx);
     if (issue === MAIN_RENDUE) { persister([]); confierLeReste(); return false; }
     persister(issue);
     lignes.push(...issue);
@@ -524,7 +527,7 @@ export function appliquerAuNavire(get: Get, set: Set, e: EffectOp, base: OpsCtx,
     if (posee.op === 'delayed') { scheduleDelayedOps(get, set, coque, posee, { now: get().gameTime, label: nomDeSource(ctx), source: ctx.source }, { on: 'navire' }); continue; }
     if (!estOpABord(posee)) continue;
     const avant = comptePorteursDeSuite(get());
-    const dites = appliquerOpDuNavire(get, set, coque, posee, { ...ctx, des: tombes }, tombes.get(CLE_DES_POSTES));
+    const dites = appliquerOpDuNavire(get, set, coque, posee, { ...ctx, des: tombes }, tombes.get(CLE_DES_POSTES), e.untilTime);
     noteSeaLine(get, set, dites);
     lignes.push(...dites);
     if (comptePorteursDeSuite(get()) > avant) { confierLeReste(); return lignes; }

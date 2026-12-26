@@ -1142,6 +1142,7 @@ export type JalonDeFlux =
   | { flux: 'jeuDeTaverne'; moment: 'cloture'; jeu: CodexTarget; joueur: Designe; adversaire: Designe; resultat: TavernGameResult; abandon?: true;
       partie: { forme: 'pot'; mise: number } | { forme: 'torchon' | 'equipe' | 'camps' | 'volee' | 'etendu' } | { forme: 'oppose'; departage?: { mien: number; sien: number } } }
   | { flux: 'tourbillon'; moment: 'ouverture'; tourbillon: Designe; cible: number }
+  | { flux: 'detroit'; moment: 'courant'; detroit: Designe; milles: number }
   | { flux: 'sceneDeBataille'; moment: 'ouverture'; scene: CodexTarget }
   | { flux: 'sceneDeBataille'; moment: 'cloture'; scene: CodexTarget; issue: 'victoire'; touches: number; neutralises: number }
   | { flux: 'sceneDeBataille'; moment: 'cloture'; scene: CodexTarget; issue: 'defaite'; touches: number }

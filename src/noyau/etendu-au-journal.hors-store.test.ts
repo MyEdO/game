@@ -42,6 +42,7 @@ import { poserSurLaCoqueDuTrajet } from './coqueDuTrajet.testkit';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { CARTE_DE_FIXTURE, LIVRE_DE_LA_CARTE } from '../engine/profilsDeVoyageDeTest.testkit';
 import { documentDeCritiques } from '../engine/shipCritical.testkit';
+import { moralDeTest } from '../engine/moralDeTest.testkit';
 import type { CascadeStep } from './pendings';
 import { fixtureText } from '../i18n/fixtureText';
 import { t } from '../i18n';
@@ -538,7 +539,7 @@ describe('C3-e — chaque Round de la voile improvisée dit son cumul, son achè
     } as never, base.composition);
     banc = ouvrirLeBanc({ catalogue: cat });
     const h = combattantDeTest({ id: 'mousse', label: 'Mousse', kind: 'heros' });
-    banc.setState({ party: [h], vessel: { uid: 'navire', vehicleId: 'navire-de-test', label: 'La Mouette de test', criticals: [MAT] } as never });
+    banc.setState({ party: [h], vessel: { uid: 'navire', vehicleId: 'navire-de-test', label: 'La Mouette de test', jauges: moralDeTest(), criticals: [MAT] } as never });
     return {
       id: 'voile', kind: 'merEntretienCritique', label: fixtureText('voile'), actorId: h.id, extendedDrTarget: 80,
       result: { roll: 0, target: 0, sl: drFixe(dr), success: verdictFixe(dr >= 0) },

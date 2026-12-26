@@ -166,7 +166,9 @@ import { hasCondition, poserLEtat, projeterLesEtats, retirerLEtat, sourceDeLEtat
 import { effectiveChar, blessuresPosees } from '../engine/characteristics';
 import {
   findSeaHazard,
+  findStrait,
   findWhirlpool,
+  type StraitDef,
   strandingPenaltyLine,
   penaliteDEmpetrement,
   type SeaHazardDef,
@@ -242,7 +244,7 @@ import {
   confierLaSuite,
   fireScheduledEffects,
 } from './combatEffects';
-import { EMPTY_FLOW, evalCondition, type EffectOp } from '../engine/flowCore';
+import { EMPTY_FLOW, evalCondition, walkConditionLeaves, type EffectOp } from '../engine/flowCore';
 import type { DemandeDe } from '../engine/faitsDOp';
 import {
   applyContraction,
@@ -275,6 +277,7 @@ import {
   rollStep,
   monoStep,
   tableStep,
+  coutureStep,
   displayStep,
   bandStep,
   buildBand,
@@ -308,8 +311,10 @@ import { garanti } from '../lib/garanti';
 import { appliquerAuNavire, faitsDesVivres, lierLesRetoursDesMarins, navireVise, referentDuNavire, scinderLeRetourDesMarins } from './navireOps';
 import type { PlayerText } from '../i18n/playerText';
 import type { FabriqueDuNoyau } from './machinerieDuNoyau';
-import type { FragmentDeTables, GenreDEtape, PartDeTable } from './tablesPosees';
+import { tablesPosees, type FragmentDeTables, type GenreDEtape, type PartDeTable } from './tablesPosees';
+import { refusDuLancer } from './combatFlow';
 import { nomDe } from '../engine/nom';
+import { sortsDisponibles } from '../engine/sortsDuPnj';
 import { talentQuiDispense } from '../engine/talentsPossedes';
 import { conditionsTenues } from './soldeDuJet';
 import {
@@ -402,6 +407,9 @@ export interface SeaVoyageState {
   lighthouseDR?: number;
   /** Voiles affalées aujourd'hui (vents trop forts) : ancre jetée ou dérive à 25 % (ch.13 l.294). */
   sailsDown?: boolean;
+  /** Ce que le Détroit de la route a fait aujourd'hui : le navire déjà entraîné, ou son courant apaisé. MDG 13 l.501-511 ;
+   *  MDG 10 l.238-242 */
+  detroitDuJour?: 'entraine' | 'apaise';
   /** Ce qui a fait la Progression du jour (`SeaRecapChrome.progression`), vidé au jour suivant. */
   causeDuJour?: CauseDuJourEnMer;
   /** Panne de machine du jour (`SeaRecapChrome.panne`), vidée au jour suivant. MDG 12 l.313 */
@@ -831,7 +839,7 @@ export function etapeDEquipage(get: Get, testTypeId: string, kind: GenreDEtape, 
   // + Manque de bras, et son plafond) et l'ID de son prédicat de succès (`crew-test` →
   // `crewTestSuccess`, MDG 14 l.13) : l'agrégat générique ne connaît aucun seuil naval.
   const flatDR = drPlats + navDirDR + undercrew.dr;
-  const modsDR = [...(opts.surLeDR ?? []), ...(participants.some((p) => p.teste?.skill?.id === navigation.id) ? navigationSousSesEtats(ship, catalogue).surLeDR : []), ...(opts.distanceVueM === undefined || contributors.every((a) => vapeursPercees(a.crew, catalogue)) ? [] : visibilityTestDRMods(plan.sea?.weather?.visibilite, opts.distanceVueM, catalogue))];
+  const modsDR = [...(opts.surLeDR ?? []), ...(participants.some((p) => p.teste?.skill?.id === navigation.id) ? [...navigationSousSesEtats(ship, catalogue).surLeDR, ...drDuDetroit(get)] : []), ...(opts.distanceVueM === undefined || contributors.every((a) => vapeursPercees(a.crew, catalogue)) ? [] : visibilityTestDRMods(plan.sea?.weather?.visibilite, opts.distanceVueM, catalogue))];
   // La POSSESSION de la bande est posée par le socle (`bandStep`) : N contributeurs ⇒ `groupOwner`, un
   // seul ⇒ son porteur. Déclarée nulle part ici — c'est ce qui laissait la fenêtre à l'hôte seul (#1268).
   const st = bandStep({
@@ -903,11 +911,38 @@ function buildForcePaceStep(get: Get, set: Set): BuiltCascadeStep | undefined {
     label: composeRollLabel(undefined, t('sv.forcePace'), { skill }, get().catalogue),
     difficulty: diff,
     // LDB 12 l.187-200
-    groupe: { membres: get().party }, test: { skill }, ligne: { pont: activeSeaPrecipitation(get) },
+    groupe: { membres: get().party }, test: { skill }, ligne: { pont: activeSeaPrecipitation(get), surLeDR: () => drDuDetroit(get) },
     stake: stakeRef('voyage', 'mer-forcer-le-rythme', { values: { paceM: sea.forcePace ?? 0 } }, get().catalogue),
     ...(modificateurDR ? { meta: { modificateurDR } } : {}),
   }, get().catalogue);
 }
+
+/** Le Détroit de la route du trajet, que nul n'a apaisé aujourd'hui, et le sens de son courant le long du trajet. MDG 13 l.501-511 */
+function detroitTraverse(get: Get): { def: StraitDef; sens: -1 | 0 | 1 } | undefined {
+  const { travelPlan: plan, worldMap, catalogue } = get();
+  const { detroit, courantDuDetroit } = worldMap?.routes.find((r) => r.id === plan?.routeId) ?? {};
+  if (!detroit || !courantDuDetroit || !plan?.sea || plan.sea.detroitDuJour === 'apaise') return undefined;
+  return { def: garanti(findStrait(detroit.id, catalogue), detroit.id, 'Détroit'), sens: DRIFT_ALONG_ROUTE[windAspect(plan.sea.heading, directionOpposee(courantDuDetroit))] };
+}
+
+/** Le courant du Détroit entraîne le navire au M du Détroit, une fois par jour, avant sa Progression. MDG 13 l.507 */
+function entrainerDansLeDetroit(get: Get, set: Set): void {
+  const { travelPlan: plan, catalogue } = get();
+  const detroit = detroitTraverse(get);
+  if (!detroit || !plan?.sea || plan.sea.detroitDuJour) return;
+  const { def, sens } = detroit;
+  const milles = sens * Math.round(seaMilesPerDay(def.m, true, 0, catalogue));
+  const kmDone = Math.min(plan.km, Math.max(0, plan.kmDone + milles));
+  set({ travelPlan: { ...plan, kmDone } });
+  patchSea(get, set, { detroitDuJour: 'entraine' });
+  tell(get, set, [entreeDeJalon({ flux: 'detroit', moment: 'courant', detroit: { id: def.id, nom: def.label }, milles: Math.round(kmDone - plan.kmDone) })]);
+}
+
+/** Ce que le Détroit traversé retire à un Test de Navigation. MDG 13 l.509-511 */
+const drDuDetroit = (get: Get): LigneDeDR[] => {
+  const def = detroitTraverse(get)?.def;
+  return def ? [{ label: dataLabel(def.label), famille: 'jet', dr: def.navDR }] : [];
+};
 
 /** Compétence des Tests de Navigation du navire du voyage (MDG 13 l.18-19, l.32). */
 function helmSkill(get: Get): RefDesignee {
@@ -923,7 +958,7 @@ function buildNavProgressionStep(get: Get): BuiltCascadeStep | undefined {
     id: 'merProgressionNavigation', kind: 'merProgressionNavigation', icon: 'voyage/ancre',
     label: composeRollLabel(undefined, t('sv.progression'), { skill }, get().catalogue),
     difficulty: 'intermediaire',
-    groupe: { membres: get().party }, test: { skill }, ligne: { pont: activeSeaPrecipitation(get) },
+    groupe: { membres: get().party }, test: { skill }, ligne: { pont: activeSeaPrecipitation(get), surLeDR: () => drDuDetroit(get) },
     stake: stakeRef('voyage', 'progression-navigation', undefined, get().catalogue),
     ...(modificateurDR ? { meta: { modificateurDR } } : {}),
   }, get().catalogue);
@@ -1402,6 +1437,7 @@ function construireLaProgressionDuJour(get: Get, set: Set, proposerLeTravail = t
   }
   const ouvrage = proposerLeTravail ? proposerLaVoileImprovisee(get) : undefined;
   if (ouvrage) return [ouvrage];
+  entrainerDansLeDetroit(get, set);
   // 2. Vents « Affaler les voiles » (ch.13 l.288) : posé AVANT le jet (le d100 ne décide QUE d'un
   // Critique au gréement, jamais du fait que les voiles soient affalées ce jour — RAW).
   const eff = effectiveSeaM(get);
@@ -1668,7 +1704,7 @@ export function startFastVoyage(
   const faveur = reglerLesFacteursDuBord(get, set);
   const st = buildVoyageCrewStep(get, TEST_DU_VOYAGE_RAPIDE, 'equipage-voyage-rapide');
   // Sans équipage apte au Test, le palier se tire sans DR.
-  startCascade(get, set, { title: t('sv.fastTitle'), icon: 'voyage/vague', purpose: 'test', steps: [...(faveur ? [faveur] : []), st ?? etapeDuPalierRapide(get, 0)] });
+  startCascade(get, set, { title: t('sv.fastTitle'), icon: 'voyage/vague', purpose: 'test', steps: [...(faveur ? [faveur] : []), st ?? calculDeLHumeur(get, PALIER_RAPIDE)] });
   return true;
 }
 
@@ -1930,13 +1966,41 @@ function buildSeaBoardEventStep(get: Get): BuiltCascadeStep | undefined {
       spec: { ...JOURS_ENTRE_EVENEMENTS_DE_BORD }, unite: 'jour(s)',
     });
   }
-  return vessel.daysToEvent > 0 ? undefined : tirageDeLEvenementDeBord(get);
+  return vessel.daysToEvent > 0 ? undefined : calculDeLHumeur(get, SEA_BOARD_EVENT_KIND);
+}
+
+/** Le tirage `tirage`, ou d'abord l'offre faite au premier héros hors de `sollicites` qui sait un Miracle du calcul de l'Humeur
+ *  (Condition `calculDHumeur`) et que rien n'empêche. MDG 10 l.284 */
+function calculDeLHumeur(get: Get, tirage: keyof typeof TIRAGES_SOUS_HUMEUR, meta: CascadeStepMeta = {}, sollicites: string[] = []): BuiltCascadeStep {
+  const s = get();
+  const { catalogue, party, vessel } = s;
+  const coque = vessel && navireVise(s)?.coque;
+  for (const hero of coque ? party : []) {
+    if (sollicites.includes(hero.id) || !peutTenter(hero, {}, catalogue)) continue;
+    const miracles = sortsDisponibles(hero, catalogue).flatMap((id) => {
+      const spell = entreeDe('spells', id, catalogue);
+      let duCalcul = false;
+      if (spell?.conditionDeLancement) walkConditionLeaves(spell.conditionDeLancement, (c) => { duCalcul ||= c.kind === 'calculDHumeur'; });
+      if (!spell || !duCalcul) return [];
+      const refus = refusDuLancer({ ...s, vessel: { ...vessel!, humeurACalculer: true } }, hero, coque!, spell);
+      return [{ key: spell.id, label: dataLabel(spell.label), ...(refus ? { refus } : {}) }];
+    });
+    if (miracles.every((m) => m.refus)) continue;
+    return garanti(choiceStep({
+      id: `${CALCUL_DE_L_HUMEUR}-${hero.id}`, kind: CALCUL_DE_L_HUMEUR, icon: 'voyage/vague', actorId: hero.id, label: t('step.seaHumeur'),
+      options: [...miracles, { key: RENONCER, label: t('opt.renoncer') }], defaultChoice: RENONCER,
+      meta: { ...meta, tirage, sollicites: [...sollicites, hero.id] },
+    }), CALCUL_DE_L_HUMEUR, 'offre d’un Miracle avant le calcul de l’Humeur');
+  }
+  return TIRAGES_SOUS_HUMEUR[tirage](get, meta);
 }
 
 const METEO_EN_MER = 'mer-meteo';
 const METEO_QUI_EMPIRE = 'mer-meteo-imposee';
 const DIRECTION_DU_VENT = 'mer-vent-direction';
 const PROCHAIN_EVENEMENT = 'mer-evenement-prochain';
+const CALCUL_DE_L_HUMEUR = 'mer-calcul-de-l-humeur';
+const RENONCER = 'renoncer';
 const FACTEUR_DU_BORD = 'mer-facteur-du-bord';
 const PALIER_RAPIDE = 'mer-voyage-rapide';
 const EVENEMENT_DE_PORT = 'mer-evenement-de-port';
@@ -1949,6 +2013,13 @@ const BLESSURES_DE_L_ENTRETIEN = 'equipage-entretien-blessures';
 const SEA_BOARD_EVENT_KIND = 'mer-evenement-de-bord';
 const ETAPE_D_EVENEMENT_DE_BORD = () => ({ id: SEA_BOARD_EVENT_KIND, kind: SEA_BOARD_EVENT_KIND, worldOwner: true, icon: 'voyage/vague', label: t('step.seaBoardEvent') } as const);
 export const SEA_BOARD_EVENT_TABLE = 'evenements-de-bord';
+
+/** Les tirages que décale l'Humeur de Manann, lue à leur ouverture. MDG 15 l.28, l.89, l.129 */
+const TIRAGES_SOUS_HUMEUR = {
+  [SEA_BOARD_EVENT_KIND]: tirageDeLEvenementDeBord,
+  [PALIER_RAPIDE]: (get, meta) => etapeDuPalierRapide(get, Number(meta.crewDR ?? 0)),
+  [EVENEMENT_DE_PORT]: (get, meta) => tirageDeLEvenementDePort(get, meta.relache === true),
+} satisfies Record<string, (get: Get, meta: CascadeStepMeta) => BuiltCascadeStep>;
 
 /** Les tables du voyage en mer. MDG 13 l.324-331 ; MDG 15 l.30-37, l.89, l.129, l.132-262 */
 const tablesDuVoyageEnMer = memoParIdentite((cat: Catalogue) => {
@@ -2372,7 +2443,7 @@ export function continueSeaDayAfterExhaustion(get: Get, set: Set, doneSteps?: Ca
   patchSea(get, set, {
     daysAtSea, lines: [],
     meteoDue: true,
-    milesToday: 0, effMToday: undefined, modeToday: undefined, sailsDown: false, lighthouseDR: 0, paceToday: undefined, manieursToday: undefined,
+    milesToday: 0, effMToday: undefined, modeToday: undefined, sailsDown: false, lighthouseDR: 0, paceToday: undefined, manieursToday: undefined, detroitDuJour: undefined,
     causeDuJour: undefined, panneDuJour: undefined,
     ...(sea.zone ? { zone: { ...sea.zone, jour: undefined } } : {}),
     hullAtDayStart: hull.wounds.current,
@@ -2953,6 +3024,15 @@ export function entrerDansLeTourbillon(get: Get, set: Set, whirlpoolId: string, 
   return [entreeDeJalon({ flux: 'tourbillon', moment: 'ouverture', tourbillon: { id: w.id, nom: w.label }, cible: w.evasion.drCible })];
 }
 
+/** Le M du Tourbillon qui tient le navire, ou du Détroit qu'il traverse, tombe à 0 : l'un le lâche, l'autre ne pèse plus du
+ *  jour ; `false` sans l'un ni l'autre. MDG 10 l.238-242 */
+export function apaiserLeCourant(get: Get, set: Set): boolean {
+  const tenu = get().travelPlan?.sea?.crisis?.kind === 'tourbillon';
+  if (!tenu && !detroitTraverse(get)) return false;
+  patchSea(get, set, tenu ? { crisis: undefined } : { detroitDuJour: 'apaise' });
+  return true;
+}
+
 // ── Services PORTUAIRES (#30 — réparation, carénage, Améliorations, construction) ────────────────
 // MDG 12 l.108-164 ; MDG 13 l.639-651 ; MDG 15 l.254
 
@@ -3512,19 +3592,24 @@ function trancherLaRelache(get: Get, set: Set, allow: boolean): void {
   finalizePortArrivalTo(get, set, p.to, allow);
 }
 
+/** Le tirage de l'événement de port : l'Humeur de Manann décale ses dés. MDG 15 l.129 */
+function tirageDeLEvenementDePort(get: Get, relache: boolean): BuiltCascadeStep {
+  const { vessel, catalogue } = get();
+  return garanti(tableStep({
+    id: EVENEMENT_DE_PORT, kind: EVENEMENT_DE_PORT, worldOwner: true, icon: 'voyage/ancre', label: t('step.seaPortEvent'),
+    table: { tableId: EVENEMENT_DE_PORT, mod: modDeLEvenementDePort(scoreDHumeur(vessel?.jauges, catalogue), catalogue) },
+    stake: stakeRef('voyage', EVENEMENT_DE_PORT, undefined, catalogue), meta: { relache },
+  }), EVENEMENT_DE_PORT, 'tirage de l’événement de port');
+}
+
 /** Finalise un ACCOSTAGE : l'événement de port se tire (`EVENEMENT_DE_PORT`), puis le groupe arrive au lieu
  *  (`arriverAuLieu`). SOURCE UNIQUE des deux gestes enchaînés, partagée par `trancherLaRelache` (inline) et la clôture
  *  de cascade surfacée (`dispatchCascadeDone`). MDG 15 l.129, l.245 */
 export function finalizePortArrivalTo(get: Get, set: Set, to: MapPlace, allow: boolean): void {
   const accostage = accosterLeNavire(get, set, to.id);
   if (accostage.length) log(get, set, accostage);
-  const { vessel, catalogue } = get();
-  if (vessel && portDuLieu(to, conditionCtxDe(get()))) {
-    const resolue = ouvrirLEtape(get, set, garanti(tableStep({
-      id: EVENEMENT_DE_PORT, kind: EVENEMENT_DE_PORT, worldOwner: true, icon: 'voyage/ancre', label: t('step.seaPortEvent'),
-      table: { tableId: EVENEMENT_DE_PORT, mod: modDeLEvenementDePort(scoreDHumeur(vessel.jauges, catalogue), catalogue) },
-      stake: stakeRef('voyage', EVENEMENT_DE_PORT, undefined, catalogue), meta: { relache: allow },
-    }), EVENEMENT_DE_PORT, 'tirage de l’événement de port'), t('step.seaPortEvent'));
+  if (get().vessel && portDuLieu(to, conditionCtxDe(get()))) {
+    const resolue = ouvrirLEtape(get, set, calculDeLHumeur(get, EVENEMENT_DE_PORT, { relache: allow }), t('step.seaPortEvent'));
     const casc = get().pendingCascade;
     if (!resolue && casc) { set({ pendingCascade: { ...casc, portArrival: { toPlaceId: to.id, allow, evenementTire: true } } }); return; }
   }
@@ -3598,7 +3683,7 @@ function livrerLeTribut(get: Get, set: Set, face: number | undefined): Applique 
 
 /** Les genres d'étape que ce module déclare (table `appliers`). */
 export const GENRES_D_ETAPE = [
-  METEO_EN_MER, METEO_QUI_EMPIRE, DIRECTION_DU_VENT, FACTEUR_DU_BORD, SEA_BOARD_EVENT_KIND, PROCHAIN_EVENEMENT, PALIER_RAPIDE, EVENEMENT_DE_PORT, DUREE_AVANT_L_EVENEMENT_DE_PORT, CHANGEMENT_DE_CAP,
+  METEO_EN_MER, METEO_QUI_EMPIRE, DIRECTION_DU_VENT, FACTEUR_DU_BORD, CALCUL_DE_L_HUMEUR, SEA_BOARD_EVENT_KIND, PROCHAIN_EVENEMENT, PALIER_RAPIDE, EVENEMENT_DE_PORT, DUREE_AVANT_L_EVENEMENT_DE_PORT, CHANGEMENT_DE_CAP,
   DIRECTION_DE_LA_DERIVE, CHANCE_D_EMPETREMENT, CHANCE_D_ECHOUAGE, BLESSURES_DE_L_ENTRETIEN, 'equipage-extermination-duree', 'mer-forcer-le-rythme', 'mer-scorbut', 'mer-mal-de-mer',
   TEST_DE_REPARATION_FLUVIALE, DEGATS_DE_REPARATION_FLUVIALE, DUREE_DE_REPARATION_FLUVIALE,
   'mer-tonneau-expose', 'mer-tonneau-contamine', 'mer-epuisement', 'equipage-progression', PANNE_DE_VAPEUR, DUREE_DE_LA_PANNE, REDEMARRAGE, 'mer-fuite-de-vapeur', 'mer-fuite-de-vapeur-degats', 'mer-survitesse',
@@ -3669,13 +3754,27 @@ export const TABLES = {
       });
       return get().travelPlan?.sea?.fast ? { applique } : { applique, insert: etapesDuBord(get, set) };
     },
+    /** Le Miracle retenu s'incante, puis le calcul reprend : au héros suivant, ou au dé. MDG 10 l.284 */
+    [CALCUL_DE_L_HUMEUR]: (get, set, step) => {
+      const { tirage, sollicites, ...meta } = step.meta ?? {};
+      const lanceur = step.chosen === RENONCER ? undefined : get().party.find((h) => h.id === step.actorId);
+      const { vessel } = get();
+      const coque = navireVise(get())?.coque;
+      if (step.chosen !== undefined && lanceur && vessel && coque) {
+        set({ vessel: { ...vessel, humeurACalculer: true } });
+        tablesPosees().lancerLeSort(get, set, lanceur, coque, step.chosen);
+        return { insert: [coutureStep({ id: `${step.id}-suite`, kind: CALCUL_DE_L_HUMEUR, icon: 'voyage/vague', label: t('step.seaHumeur'), meta: step.meta })] };
+      }
+      if (vessel?.humeurACalculer) { const { humeurACalculer: _faite, ...reste } = vessel; set({ vessel: reste }); }
+      return { insert: [calculDeLHumeur(get, tirage as keyof typeof TIRAGES_SOUS_HUMEUR, meta, sollicites as string[])] };
+    },
     /** Le délai du prochain événement de bord, ce jour compté. MDG 15 l.89 */
     [PROCHAIN_EVENEMENT]: (get, set, step) => {
       const { vessel } = get();
       if (!step.de?.result || !vessel) return;
       const daysToEvent = step.de.result.total - 1;
       set({ vessel: { ...vessel, daysToEvent } });
-      return daysToEvent > 0 ? undefined : { insert: [tirageDeLEvenementDeBord(get)] };
+      return daysToEvent > 0 ? undefined : { insert: [calculDeLHumeur(get, SEA_BOARD_EVENT_KIND)] };
     },
     /** Le palier de la traversée rapide, appliqué après une embuscade ancrée éventuelle (`finalizeFastVoyage`,
      *  RÉ-ENTRANT). MDG 15 l.28-37 */
@@ -4174,7 +4273,7 @@ export const TABLES = {
     'equipage-voyage-rapide': (get, set, step) => {
       if (!step.result) return;
       moralDuTestDEquipage(get, set, step);
-      return { insert: [etapeDuPalierRapide(get, step.result.sl)] };
+      return { insert: [calculDeLHumeur(get, PALIER_RAPIDE, { crewDR: step.result.sl })] };
     },
     /** Entretien du soir (remplace le Métier à −2 DR, MDG 14 l.116-124 ; réparation TEMPORAIRE ch.13 l.647). */
     'equipage-entretien': (get, set, step) => {

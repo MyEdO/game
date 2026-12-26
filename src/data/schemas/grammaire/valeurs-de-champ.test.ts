@@ -726,6 +726,8 @@ const NOMMES = [
   // `choix.par` et `suspendreLObjet.parmi`. ADE2 02 l.808 ; Lustria 53 l.73 ; VDM 10 l.453
   'cible',
   'magiques|armure',
+  // `variationDeJaugeSchema` : le sens de la variation d'une jauge du navire. MDG 10 l.284
+  'versZero',
   // `cleDeTableDuDomaineSchema` (`defs/domains.ts`) : la clé de rôle d'une table d'un Domaine (`tables`), visée par
   // `domainTable` d'une rangée de miscast, VDM 02 l.238.
   'arcaneMark',

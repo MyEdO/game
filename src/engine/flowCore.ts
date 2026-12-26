@@ -351,6 +351,8 @@ export interface FaitsDuLieu {
   readonly terrain: string | undefined;
   /** Aucun intérieur ne l'abrite du ciel. */
   readonly pleinAir: boolean;
+  /** Le navire de campagne calcule l'Humeur de Manann. MDG 10 l.284 */
+  readonly calculDHumeur: boolean;
   /** Les milieux du site (`milieux.json`). */
   readonly milieux: readonly string[];
   readonly enEspaceClos: boolean;
@@ -362,6 +364,8 @@ export interface FaitsDuLieu {
   readonly nearestFoeDist: number;
   /** Il voit le lanceur, ou le point visé, et ne lui tourne pas le dos. LDB 48 l.355-365 */
   readonly regarde: (vers: Extract<Condition, { kind: 'regarde' }>['vers']) => boolean;
+  /** Le score des jauges du navire de campagne à son bord, par id ; aucune hors de lui. MDG 15 l.85 */
+  readonly jaugesDuBord: Readonly<Record<string, number>>;
 }
 
 /** Contexte d'évaluation d'une Condition (lecture seule) — ensemble CLOS : drapeaux, horloge, et état
@@ -547,7 +551,7 @@ function lireLeSujet(sel: CompareSubject, ctx: ConditionCtx): number | undefined
   if ('characteristic' in sel) { const v = a.chars[sel.characteristic]; return sel.bonus ? Math.floor(v / 10) : v; }
   if ('skill' in sel) return a.competences?.[sel.skill.id];
   if ('dosesDuJour' in sel) return a.dosesDuJour?.[sel.dosesDuJour.id] ?? 0;
-  if ('jauge' in sel) return a.jauges?.[sel.jauge.id];
+  if ('jauge' in sel) return a.jauges?.[sel.jauge.id] ?? ctx.faitsDuLieu?.(sel.who)?.jaugesDuBord?.[sel.jauge.id];
   if ('ecartAvecLeLieu' in sel) {
     const lieu = ctx.monde?.echelonDuLieu;
     return a.statut && lieu && ecartDeStatuts(sel.ecartAvecLeLieu, a.statut([]), { tier: lieu, standing: 0 });
@@ -776,6 +780,7 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
       return cond.est.some((t) => t === terrain);
     }
     case 'pleinAir': return !!faitLu(ctx, cond.kind, 'pleinAir');
+    case 'calculDHumeur': return !!faitLu(ctx, cond.kind, 'calculDHumeur');
     case 'milieu': return trouveDans(faitLu(ctx, cond.kind, 'milieux') ?? [], cond.est, cat);
     case 'aBougeOuAgi': return !!ctx.aBougeOuAgi;
     case 'elanEnJeu': return !!ctx.elanEnJeu;
@@ -891,7 +896,7 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
 }
 
 /** Les Conditions vraies d'un monde ou d'un site entiers, quel que soit le corps jugé. */
-const KINDS_SANS_CORPS: ReadonlySet<Condition['kind']> = new Set<Condition['kind']>(['always', 'time', 'pleinAir', 'milieu', 'astreVisible', 'environnement', 'casterChaosDomain']);
+const KINDS_SANS_CORPS: ReadonlySet<Condition['kind']> = new Set<Condition['kind']>(['always', 'time', 'pleinAir', 'calculDHumeur', 'milieu', 'astreVisible', 'environnement', 'casterChaosDomain']);
 
 /** Le côté `c` d'une comparaison se lit-il sur le lanceur, sans l'autre acteur ? */
 const luDuLanceurSeul = (c: object): boolean => 'who' in c && c.who === 'caster' && !('ecart' in c);

@@ -124,6 +124,11 @@ export interface BattleZone {
   vortex?: VortexDeZone;
   /** Le Projectile magique qui tombe quand la zone s'épuise : elle demeure jusqu'à lui. LDB 48 l.147-149 ; CRB 071 l.237-239 */
   impact?: ImpactEnAttente;
+  /** Le tourbillon qu'elle fait de la mer, le temps que son M vaut 0, et les navires qu'il retient en son centre, chacun à ses DR
+   *  d'Évasion (`combat/tourbillon.ts`). MDG 13 l.514-537 ; MDG 10 l.238-242 */
+  tourbillon?: { id: string; centre: Pt };
+  apaise?: Duration;
+  retenus?: Record<string, number>;
   /** Qui surgit à la case de la zone quand elle s'épuise. LDB 48 l.725 ; CRB 071 l.319 */
   arrivee?: Teleportation;
 }
@@ -673,7 +678,10 @@ export const zoneEpuisee = ({ duration: d }: Pick<BattleZone, 'duration'>, now: 
 /** Une frontière de Round, à l'heure `now` : les zones épuisées se dissipent, dont `journal` dit la fin, hors celles dont l'impact ou
  *  l'arrivée est dû. LDB 47 l.15 */
 export function decayZones(zones: BattleZone[] | undefined, now: number): { zones: BattleZone[]; finies: BattleZone[]; journal: EntreeDuJournal[] } {
-  const next = (zones ?? []).map((z) => ({ ...z, duration: tickRound(z.duration) }));
+  const next = (zones ?? []).map(({ apaise, ...z }) => {
+    const calme = apaise && tickRound(apaise);
+    return { ...z, duration: tickRound(z.duration), ...(calme && !zoneEpuisee({ duration: calme }, now) ? { apaise: calme } : {}) };
+  });
   const finie = (z: BattleZone): boolean => zoneEpuisee(z, now) && !z.impact && !z.arrivee;
   const finies = next.filter(finie);
   return { zones: next.filter((z) => !finie(z)), finies, journal: finies.map((z) => entreeDeZone(z, 'dissipee')) };

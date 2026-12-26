@@ -2348,6 +2348,8 @@ export interface CascadeStepMeta {
   dispersion?: DispersionDifferee;
   /** VDM 02 l.78-97 */
   vortex?: EtapeDeVortex;
+  /** La zone du tourbillon où est le navire `hullId`. MDG 13 l.514-537 */
+  zoneId?: string;
   /** CRB 021 l.195 */
   desarmement?: DesarmementEnSuspens;
   /** Le décor ou le bâtiment qui surgit ailleurs hors combat, les écarts en cases où il tient, celui d'Est en Ouest une fois retenu. VDM 08 l.403 */

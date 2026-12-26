@@ -7,7 +7,8 @@ import { ESQUIVE } from '../engine/combat';
 import { peutPrendrePourCible } from '../engine/conditions';
 import { walkFlow, type Flow } from '../engine/flowCore';
 import { valeurSansTirage } from '../engine/formule';
-import type { GesteOffertPorte } from '../engine/gesteOffert';
+import { gestesDesEffets, type GesteOffertPorte } from '../engine/gesteOffert';
+import { shipOfCrew } from './monde/shipPostes';
 import type { JetDeTest } from '../engine/tests';
 import type { Combatant } from '../engine/types';
 import { sceneMetresPerTile } from '../geometry/grid';
@@ -56,6 +57,13 @@ function porteeDuGeste(flow: Flow, porteur: Combatant, cat: Catalogue): number {
     return undefined;
   });
   return portee;
+}
+
+/** Les gestes que `c` joue à son gré : ceux que lui offrent ses effets, et ceux que les effets de la coque qui le porte, parmi
+ *  `combattants`, offrent à l'équipage. MSRC 04 l.211 ; MDG 02 l.205 */
+export function gestesAuGreDe(combattants: readonly Combatant[], c: Combatant): GesteOffertPorte[] {
+  const coque = shipOfCrew(combattants, c.id);
+  return [...gestesDesEffets(c), ...(coque ? gestesDesEffets(coque).map((g) => ({ ...g, coque })) : [])];
 }
 
 /** Les cibles entre lesquelles `porteur` choisit pour le geste `offert` : celles du Sort qui l'offre, ni mortes ni sorties,

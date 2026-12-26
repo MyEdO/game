@@ -3552,6 +3552,40 @@
     }
   },
   {
+    "id": "tourbillon-manoeuvre",
+    "type": "stakes",
+    "label": "Manœuvre dans un Tourbillon",
+    "cascade": "combat",
+    "template": "Réussi : le navire continue sa route. Raté, il est entraîné vers le centre du Tourbillon.",
+    "form": "descripteur",
+    "rule": {
+      "id": "test-equipage-manoeuvre",
+      "type": "regle"
+    },
+    "source": {
+      "book": "mer-des-griffes",
+      "page": 113,
+      "note": "MDG 13 l.522-526"
+    }
+  },
+  {
+    "id": "tourbillon-evasion",
+    "type": "stakes",
+    "label": "Évasion d’un Tourbillon",
+    "cascade": "combat",
+    "template": "Les DR s’accumulent jusqu’au seuil d’Évasion ; d’ici là, la coque encaisse les Dégâts du centre à chaque Round.",
+    "form": "descripteur",
+    "rule": {
+      "id": "test-equipage-manoeuvre",
+      "type": "regle"
+    },
+    "source": {
+      "book": "mer-des-griffes",
+      "page": 113,
+      "note": "MDG 13 l.528-537"
+    }
+  },
+  {
     "id": "combat-psychologie",
     "type": "stakes",
     "label": "Psychologie en combat",

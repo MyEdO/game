@@ -463,6 +463,7 @@ export function texteDuJalon(j: JalonDeFlux): string {
           }
         default: { const jamais: never = j; return jamais; }
       }
+    case 'detroit': return t('journal.jalon.detroit.courant', { detroit: j.detroit.nom, n: j.milles, s: pluriel(Math.abs(j.milles)) });
     case 'tourbillon': return t('journal.jalon.tourbillon.ouverture', { tourbillon: j.tourbillon.nom, cible: j.cible });
     case 'sceneDeBataille': {
       const scene = refLabel(j.scene.category, { id: j.scene.id });

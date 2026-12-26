@@ -13,7 +13,6 @@
 
 export const SPELL_NARRATIF_STOCK = [
   { fichier: 'src/data/spells.json', ref: 'almanach', occurrence: 1 },
-  { fichier: 'src/data/spells.json', ref: 'apaiser-les-eaux', occurrence: 1 },
   { fichier: 'src/data/spells.json', ref: 'art-de-la-malediction', occurrence: 1 },
   { fichier: 'src/data/spells.json', ref: 'aspect-sublime', occurrence: 1 },
   { fichier: 'src/data/spells.json', ref: 'avantage-de-tzeentch', occurrence: 1 },
@@ -26,7 +25,6 @@ export const SPELL_NARRATIF_STOCK = [
   { fichier: 'src/data/spells.json', ref: 'creer-une-propriete-de-pierre-gardienne', occurrence: 1 },
   { fichier: 'src/data/spells.json', ref: 'ecouler-le-butin', occurrence: 1 },
   { fichier: 'src/data/spells.json', ref: 'excretions-incontrolables', occurrence: 1 },
-  { fichier: 'src/data/spells.json', ref: 'faire-fi-de-l-humeur-de-manann', occurrence: 1 },
   { fichier: 'src/data/spells.json', ref: 'frappe-rapide', occurrence: 1 },
   { fichier: 'src/data/spells.json', ref: 'glamour', occurrence: 1 },
   { fichier: 'src/data/spells.json', ref: 'graver-une-pierre-d-ogham', occurrence: 1 },
@@ -46,7 +44,6 @@ export const SPELL_NARRATIF_STOCK = [
   { fichier: 'src/data/spells.json', ref: 'perte-de-memoire', occurrence: 1 },
   { fichier: 'src/data/spells.json', ref: 'que-d-eau-que-d-eau', occurrence: 1 },
   { fichier: 'src/data/spells.json', ref: 'seigneur-de-la-chasse', occurrence: 1 },
-  { fichier: 'src/data/spells.json', ref: 'tourbillon', occurrence: 1 },
   { fichier: 'src/data/spells.json', ref: 'visage-oublie', occurrence: 1 },
   { fichier: 'src/data/spells.json', ref: 'voie-des-terres-sauvages', occurrence: 1 },
 ];
