@@ -16,7 +16,7 @@ import type { Combatant } from '../engine/types';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { actionGate, offresDeLActif } from './actionRegistry';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { imposerLesD100 } from './battleRng.testkit';
+import { imposerLesD100, jeterLeD100 } from './battleRng.testkit';
 import {
   advanceTurn, buildAiInput, castTargetBlock, cleaveTargets, firedAttackBlock, frenzyTarget, jouerLInfluence, resolveAttack, runEnemyAI,
 } from './combatFlow';
@@ -220,7 +220,7 @@ describe('Emprise sur les animaux en combat', () => {
       const { H, A, bete } = detourne();
       const { battle, scene, catalogue: cat, campaignNarratif } = banc.getState();
       const b = battle!, arme = vif(bete).weapons[0];
-      expect([H, A].map((c) => !!resolveAttack(banc.getState, vif(bete), vif(c), arme))).toEqual([false, true]);
+      expect([H, A].map((c) => !!resolveAttack(banc.getState, vif(bete), vif(c), arme, jeterLeD100))).toEqual([false, true]);
       expect([H, A].map((c) => freeAttackTargetOk(scene, b, vif(bete), MORSURE, vif(c), cat))).toEqual([false, true]);
       const morsure = (cat['maneuvers.json'] as readonly { id: string }[]).find((m) => m.id === MORSURE)!;
       expect([H, A].map((c) => refusDeCibleDeManoeuvre(scene, b, voileDuLieu(banc.getState(), vif(bete)), vif(bete), morsure as never, vif(c), cat))).toEqual(['interdite', null]);

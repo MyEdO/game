@@ -23,21 +23,26 @@ function placePourLeGroupe(s: Jeu, id: string): 'loin' | 'aupres' | undefined {
  *  des nouvelles du monde, seul un secret (`estUnSecret`). MyEdO/game#7574 */
 function arriveAilleurs(s: Jeu, entree: EntreeDuJournal, porteur: string | undefined): boolean {
   if (estUneNouvelle(entree)) return entree.sorte === 'tour' && estUnSecret(s, entree.fait);
-  const places = [porteur, entree.sorte === 'fait' ? entree.fait.cible : undefined].map((id) => id === undefined ? undefined : placePourLeGroupe(s, id));
+  const sujet = entree.sorte === 'fait' ? entree.fait.cible : entree.sorte === 'geste' ? entree.acteur?.id : undefined;
+  const places = [porteur, sujet].map((id) => id === undefined ? undefined : placePourLeGroupe(s, id));
   return places.includes('loin') && !places.includes('aupres');
 }
 
 /** Le fait du tour `fait` est-il un secret pour le groupe : la rumeur qu'apprend une compagnie loin de lui
  *  (`placePourLeGroupe`), ou un fait qui nomme un lieu hors de son brouillard (`visiblePlaces`) ; aucun sans un héros au
  *  groupe. MyEdO/game#7128 */
-function estUnSecret(s: Jeu, fait: FaitDuTour): boolean {
+export function estUnSecret(s: Jeu, fait: FaitDuTour): boolean {
   if (!s.party.length) return false;
   if (fait.genre === 'rumeur' && placePourLeGroupe(s, fait.compagnie.id) === 'loin') return true;
   const caches = new Set<string>((s.worldMap?.places ?? []).filter((p) => p.when !== undefined).map((p) => p.id));
   if (!caches.size) return false;
   for (const p of visiblePlaces(s.worldMap!, conditionCtxDe(s))) caches.delete(p.id);
-  return Object.values(fait).flat(2).some((v) => typeof v === 'object' && v !== null && 'id' in v && caches.has(String(v.id)));
+  return nommeLUn(fait, caches);
 }
+
+/** Le fait du tour `fait` nomme-t-il l'un des `ids` ? PUR. */
+export const nommeLUn = (fait: FaitDuTour, ids: ReadonlySet<string>): boolean =>
+  Object.values(fait).flat(2).some((v) => typeof v === 'object' && v !== null && 'id' in v && ids.has(String(v.id)));
 
 /** L'entrée est-elle une nouvelle du monde : un fait du tour, l'état d'un lieu ? */
 const estUneNouvelle = (e: EntreeDuJournal): boolean => e.sorte === 'tour' || e.sorte === 'etatDuLieu';

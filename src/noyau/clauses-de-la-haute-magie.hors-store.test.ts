@@ -12,7 +12,7 @@ import { armeDeTest } from '../engine/objetsDeTest.testkit';
 import { applyOps, type GameOp } from '../engine/ops';
 import type { Combatant } from '../engine/types';
 import type { Banc } from './banc.testkit';
-import { draineEtapes, type PoseDe } from './cascade.testkit';
+import { avanceEtapeCascade, draineEtapes, type PoseDe } from './cascade.testkit';
 import { idDeFixture } from '../data/idDeFixture.testkit';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
@@ -215,7 +215,7 @@ describe('Créature qui panique (VDM 11 l.276)', () => {
     const { banc, acteur } = ouvrir({ characteristics: { 'capacite-de-combat': 95, force: 60 }, weapons: [armeDeTest('marteau-a-bec-de-corbin')] }, [combattantDeTest({ id: 'autre', label: 'Autre', kind: 'ennemi', pos: { x, y: 6 }, wounds: blessuresDeBase(60) })]);
     incanterEnCombat(banc, PANIQUE);
     banc.getState().terminerLeTour();
-    draineEtapes(banc.getState, 40, () => 11);
+    for (let n = 0; n < 40 && banc.getState().pendingCascade && !banc.getState().pendingDefense; n++) avanceEtapeCascade(banc.getState, () => 11);
     return { attaque: banc.getState().pendingDefense?.defenderId, muet: !!acteur('cible').activeEffects?.some((e) => e.sansVoix) };
   };
 

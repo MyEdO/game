@@ -32,6 +32,7 @@ import {
   avecLaSpecialisation,
   desDesDotations,
   desDuPhysique,
+  destineeDuBrouillon,
   draftSpecies,
   draftStatus,
   draftWealth,
@@ -71,6 +72,7 @@ import type { SortiesDeFenetre } from '../sortieDeFenetre';
 import { decidingSeat } from '../netOwnership';
 import { nomDuSiege, siegeDe } from '../sieges';
 import { recruterLeHeros, remplacerLeHeros } from '../partyFlow';
+import { admisParLOrigine } from '../origines';
 import { refuserGeste } from '../refusVisible';
 import { dieStep, openSequence, tableStep, type JetDeSource } from '../rollSeam';
 import type { TableStepDef } from '../cascade';
@@ -160,8 +162,8 @@ function poserLaCreation(get: Get, set: Set, pose: { creation: CreationEnCours; 
 }
 
 /** L'ouverture de la création en cours sur le brouillon `depart`, sinon sur le prochain de la partie, au porteur du
- *  prochain rang (`tirerUnBrouillon`), à engager par `entree`, à destination de sa compagnie (`versLaCompagnie`), au siège qui décide (`decidingSeat`) ; refusée et dite par
- *  `refusDOuvrirLaCreation`. */
+ *  prochain rang (`tirerUnBrouillon`), à engager par `entree`, à ce qu'admet son origine (`admisParLOrigine`), à destination
+ *  de sa compagnie (`versLaCompagnie`), au siège qui décide (`decidingSeat`) ; refusée et dite par `refusDOuvrirLaCreation`. */
 export function creerActionsDeLaCreation(get: Get, set: Set) {
   return {
     ouvrirLaCreation: (entree, depart) => {
@@ -172,8 +174,9 @@ export function creerActionsDeLaCreation(get: Get, set: Set) {
       }
       const tire = get().tirerUnBrouillon();
       const compagnie = 'horsGroupe' in entree ? null : 'compagnie' in entree ? entree.compagnie : get().compagnieDuGroupe;
+      const admis = 'origine' in entree && entree.origine !== undefined ? admisParLOrigine(get(), entree.origine) : undefined;
       const destine = versLaCompagnie(get(), depart ? structuredClone(depart) : tire.brouillon, compagnie);
-      poserLaCreation(get, set, { creation: { ...tire, brouillon: destine, entree }, siege: decidingSeat(get()) });
+      poserLaCreation(get, set, { creation: { ...tire, brouillon: { ...destine, ...(admis && { admis }) }, entree }, siege: decidingSeat(get()) });
     },
   } satisfies Pick<ActionsDuNoyau, 'ouvrirLaCreation'>;
 }
@@ -225,7 +228,7 @@ export function sortiesDeLaCreation(get: Get, set: Set) {
  *  astral sur le Tableau des Signes astrologiques et le sous-tirage de sa rangée à variantes, l'ascendant et chaque
  *  demeure céleste sur le même Tableau ; chaque Talent d'espèce tiré sur sa table, et la spécialisation d'un Talent que
  *  personne ne choisit (1dN parmi les libres) ; chaque d10 de la bourse de départ, et les dés de chaque dotation ; chaque
- *  réservoir du nom (1dN), et chaque jet du physique. LDB 04 l.91 ; CRB 006 l.5-17 ; LDB 76 l.45 ; LDB 85 l.245 ;
+ *  réservoir du nom (1dN), chaque jet du physique, et la prédiction de sa mort sur la table de son Talent. LDB 04 l.91 ; LDB 10 l.315 ; CRB 006 l.5-17 ; CRB 021 l.203 ; LDB 76 l.45 ; LDB 85 l.245 ;
  *  LDB 05 l.208-212, l.337, l.484, l.552, l.574-580, l.621-633, l.701-768 ; LDB 10 l.17 ; CRB 006 l.29 ; AA 02 l.109-113 ; ADE II 03 l.36-63, l.496, l.514 ; HEPG 19 l.13, l.27 ; HEPG 20 l.9 ; #6048 */
 export const GENRES_D_ETAPE = [
   'tirageDEspece',
@@ -248,6 +251,7 @@ export const GENRES_D_ETAPE = [
   'jetDuPlan',
   'jetDuNom',
   'jetDuPhysique',
+  'tirageDeLaDestinee',
 ] as const;
 type GenreDeLaCreation = (typeof GENRES_D_ETAPE)[number];
 
@@ -405,6 +409,15 @@ function etapeDeLAstrologie(porteur: string, cat: Catalogue, demeure?: { id: str
   });
 }
 
+/** L'étape du jet de la prédiction qui manque au brouillon `d` (`destineeDuBrouillon`), sur la table de son Talent. LDB 10 l.315 ; CRB 021 l.203 */
+function etapeDeLaDestinee(d: CreatorDraft, porteur: string, cat: Catalogue): BuiltCascadeStep | undefined {
+  const destinee = d.jetDeLaDestinee === undefined ? destineeDuBrouillon(d, cat) : undefined;
+  return destinee && tableStep({
+    id: `tirageDeLaDestinee-${porteur}`, kind: 'tirageDeLaDestinee', actorId: porteur, label: refLabel('talents', { id: destinee.talentId }, undefined, cat),
+    table: { tableId: destinee.table }, stake: stakeRef('flux', 'destinee', undefined, cat),
+  });
+}
+
 /** Les Tableaux des Talents aléatoires (`talentsAleatoires`), un par table imprimée : la ligne tirée est le Talent.
  *  LDB 05 l.514-531 ; CRB 006 l.31-54 */
 const tablesDesTalents = memoParIdentite((cat: Catalogue) => new Map(collectionDuCatalogue('talentsAleatoires', cat).map((doc): [string, TableStepDef] => {
@@ -505,6 +518,7 @@ function etapeDuGeste(
     case 'tirerLePlan': return { page: 'career', etapes: g.args[1].map((jet) => etapeDuPlan(porteur, jet)) };
     case 'tirerUnNom': return { page: 'details', etapes: etapesDuNom(d, porteur, cat) };
     case 'tirerLePhysique': return { page: 'details', etapes: etapesDuPhysique(d, porteur, cat) };
+    case 'tirerLaDestinee': return { page: 'details', etapes: [etapeDeLaDestinee(d, porteur, cat)] };
     default: return undefined;
   }
 }
@@ -780,6 +794,14 @@ export const TABLES = {
       const connues = new Set(etapesDuPhysique(avant, porteur, cat).map((e) => e?.id));
       const appelees = etapesDuPhysique(apres, porteur, cat).filter((e): e is BuiltCascadeStep => !!e && !connues.has(e.id));
       return appelees.length ? { insert: appelees } : undefined;
+    },
+    /** La prédiction de la rangée que le jet tombé atteint (`jetDeLaDestinee`). LDB 10 l.315 ; CRB 021 l.203 */
+    tirageDeLaDestinee: (get, set, step) => {
+      const ou = ouMene(get, step.actorId);
+      const { brouillon, porteur } = menee(get, ou);
+      const { roll, id } = garanti(step.table?.result, step.id, 'ligne tirée');
+      ecrire(get, set, ou, { ...brouillon, jetDeLaDestinee: roll });
+      return { applique: [entreeDeDonnee({ category: 'effectTableRows', id }, { nature: 'destinee', nom: nomDe({ id: porteur, label: brouillon.label }) })] };
     },
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
   famillesTirables: [tablesDesRaces, tablesDesCarrieres, tablesDesSignes, tablesDesTalents],

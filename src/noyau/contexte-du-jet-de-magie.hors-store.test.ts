@@ -33,6 +33,7 @@ import type { ActiveEffect, Combatant, ItemInstance } from '../engine/types';
 import type { GameOp } from '../engine/ops';
 import { COND, projeterLesEtats } from '../engine/conditions';
 import { garanti } from '../lib/garanti';
+import { d100 } from '../engine/dice';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 
 const PRIERE = { ...SORT_COMMUN, id: 'priere-du-contexte', label: 'Prière de test', family: 'beni' as const };
@@ -235,7 +236,7 @@ describe('l’estimation est la fréquence des cent dés du jet (#6820)', () => 
   /** Fréquence des Sorts partis sur les cent dés du jet réel. */
   const frequence = (w: Combatant, extraMod: number, sea = {}) => {
     let partis = 0;
-    for (let r = 1; r <= 100; r++) if (resolveCasting(w, spellDe(SORT_A.id), deFixe(r), undefined, extraMod, sea as never, undefined, {}, undefined, g().catalogue).cast) partis++;
+    for (let r = 1; r <= 100; r++) if (resolveCasting(w, spellDe(SORT_A.id), d100(deFixe(r)), undefined, extraMod, sea as never, undefined, {}, undefined, g().catalogue).cast) partis++;
     return partis / 100;
   };
   const TEMPETE = { atSea: true, wind: 'violente-tempete' };
@@ -367,7 +368,7 @@ describe('le DR d’un effet du lanceur entre une fois à chaque jet de magie (C
     const chance = (activeEffects: ActiveEffect[]) => {
       const w = lanceur({ activeEffects });
       let partis = 0;
-      for (let r = 1; r <= 100; r++) if (resolveCasting(w, spellDe(SORT_A.id), deFixe(r), undefined, 0, {}, undefined, {}, undefined, g().catalogue).cast) partis++;
+      for (let r = 1; r <= 100; r++) if (resolveCasting(w, spellDe(SORT_A.id), r, undefined, 0, {}, undefined, {}, undefined, g().catalogue).cast) partis++;
       expect(castLandProbability(w, spellDe(SORT_A.id), { env: {} }, g().catalogue)).toBe(partis / 100);
       return partis;
     };
@@ -438,7 +439,7 @@ for (const [edition, fond] of [['4e', undefined], ['5e', catalogueDuJeu5e]] as c
 
     it('l’Incantation est refusée avant le dé, dont un 03 lancerait le Sort', () => {
       const facile = { ...sortDe(SORT_A.id), cn: 0 };
-      expect(resolveCasting(muet(), facile, deFixe(3), undefined, 0, undefined, undefined, {}, undefined, g().catalogue).cast, 'prémisse : le 03 réussit').toBe(true);
+      expect(resolveCasting(muet(), facile, d100(deFixe(3)), undefined, 0, undefined, undefined, {}, undefined, g().catalogue).cast, 'prémisse : le 03 réussit').toBe(true);
       const { w, h } = auCombat(muet());
       expect(refusDuLancer(g(), w, h, sortDe(SORT_A.id))).toMatchObject({ motif: 'incantationBloquee', par: 'Langue amputée' });
       castSpell(g, banc.setState, w, h, SORT_A.id, null);

@@ -19,7 +19,7 @@ import { catalogueDuBanc, catalogueDuJeu5e, JEU_DE_TEST, JEU_DE_TEST_5E, ouvrirL
 import { imposerLesD100 } from './battleRng.testkit';
 import { MELEE } from './combatDeTest.testkit';
 import { runFlow } from './combatEffects';
-import { maybeOpenDefense } from './combatFlow';
+import { ouvrirLaDefense } from './defenseReactive.testkit';
 import { frequenceDuDe } from './frequenceDuDe.testkit';
 import { hitProbability } from './monde/aiSpellValue';
 import { testFlow } from './monde/flow';
@@ -80,7 +80,7 @@ const SITES: Record<string, { flux: Flux; pid?: string; skill: string; ouvrir: (
       const [h, e] = [heros(over), ennemi()];
       const banc = enCombat(h, e, cat);
       imposerLesD100(40);
-      maybeOpenDefense(banc.getState, banc.setState, e, h, ARME, { passe: PASSE });
+      ouvrirLaDefense(banc.getState, banc.setState, e, h, ARME, { passe: PASSE });
       banc.setState({ pendingDefense: { ...banc.getState().pendingDefense!, mode } });
       return banc;
     },

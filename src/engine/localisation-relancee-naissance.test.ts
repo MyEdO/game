@@ -6,6 +6,7 @@ import { setRule, resetRule } from './policy';
 import type { RNG } from './dice';
 import type { Combatant, Weapon } from './types';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
+import { desDe } from './dice.testkit';
 
 /** Le verdict de relance naît avec la touche (`applyHit`), sans dé : la nouvelle Localisation reste à tirer. LDB 18 l.53, l.55 ; AA 07 l.25, l.32 ; #1595 c.6226467544. */
 
@@ -33,7 +34,7 @@ function desScriptes(...d100: number[]): RNG & { tires: () => number } {
 }
 
 const frappe = (rng: RNG, cible: Partial<Combatant> = {}) =>
-  resolveMelee(combattant('a'), combattant('d', cible), epee, rng, { defense: 'aucune' });
+  resolveMelee(combattant('a'), combattant('d', cible), epee, desDe(rng), { defense: 'aucune' });
 
 describe('T2 — le verdict de relance est posé dès la sortie de `resolveMelee`, sans dé de plus', () => {
   beforeEach(() => setRule('combat-aa-blessures', 'aa'));

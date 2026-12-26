@@ -18,10 +18,9 @@
  */
 import { groupesDe, groupMatch, GROUPE_DES_MUTANTS } from './groups';
 import { blessuresInfligeesPar, degatsReduits, vientDUnSort } from './mitigation';
-import { d100, type RNG } from './dice';
 import { maxBy } from './pick';
 import {
-  jeterLeTest,
+  jeterLeDe,
   resolveOpposed,
   isDoubleRoll,
   evaluateTest,
@@ -1479,11 +1478,16 @@ function modulateurDuTestDeMagie(caster: Combatant, kind: CastTestKind, ctx: Cas
   };
 }
 
-/** Test d'Incantation / de Prière. */
+/** Le lancement d'un Sort sans Test, au d100 de Localisation `localisation` de sa touche s'il en porte une.
+ *  ADE II 04 l.459, l.465 */
+export const lancementSansTest = (localisation = 0): CastResult =>
+  ({ cast: true, sansTest: true, roll: localisation, target: 0, base: 0, sl: ECHEC_SANS_JET.sl, isCritical: false, isFumble: false });
+
+/** Test d'Incantation / de Prière, sur son d100 tombé `de`. */
 export function resolveCasting(
   caster: Combatant,
   spell: SpellLike,
-  rng: RNG,
+  de: number,
   difficulty: Difficulty = DIFFICULTE_PAR_DEFAUT,
   /** Modificateur ponctuel au Test, calculé par l'ÉTAT qui connaît la géométrie :
    *  LDB 43 l.145. */
@@ -1503,12 +1507,10 @@ export function resolveCasting(
   /** Les sources d'Avantage du Test (`SupportDetail.avantage`). CRB 024 l.144 */
   sources: readonly LigneDeSource[] = [],
 ): CastResult {
-  if (castInfo(spell).sansTest) {
-    return { cast: true, sansTest: true, roll: toucheParLIncantation(spell) ? d100(rng) : 0, target: 0, base: 0, sl: ECHEC_SANS_JET.sl, isCritical: false, isFumble: false };
-  }
+  if (castInfo(spell).sansTest) return lancementSansTest(toucheParLIncantation(spell) ? de : 0);
   const cible = castTestTarget(caster, spell, difficulty, extraMod, cat, sources);
   if (!cible) return { cast: false, roll: 0, target: 0, sl: ECHEC_SANS_JET.sl, isCritical: false, isFumble: false };
-  const jet = jeterLeTest({ porteur: caster.id, ...testDuLancement(caster, spell, cat) }, cible, rng, undefined, getTestPolicy(cat), cat);
+  const jet = jeterLeDe({ porteur: caster.id, ...testDuLancement(caster, spell, cat) }, de, cible, undefined, getTestPolicy(cat), cat);
   const adj = withCastTestDRMods(caster, 'incantation', jet, { spell, sea, wind, env }, cat);
   // Malepierre (`LDB 46 l.173`, règle INCONDITIONNELLE) : doublement du DR obtenu tant que
   // la réserve de NI de l'objet PORTÉ n'est pas épuisée. Lecture SEULE ici (`malepierreReserveOf`) ;
@@ -1901,7 +1903,7 @@ export function resolveMagicMissile(
   caster: Combatant,
   target: Combatant,
   spell: SortNomme,
-  rng: RNG,
+  de: number,
   extraMod = 0,
   /** Magie des mers (MDG 02 l.178-186) : le Projectile magique EST un Test d'Incantation
    *  (LDB 46 l.24 : « Pour lancer un Sort, effectuez un Test de Langue (Magick) ») — même contexte que `resolveCasting`. */
@@ -1913,7 +1915,7 @@ export function resolveMagicMissile(
   cat: Catalogue = catalogueDuProcessus(),
   sources: readonly LigneDeSource[] = [],
 ): MissileResult {
-  const cr = resolveCasting(caster, spell, rng, castInfo(spell).difficulte, extraMod, sea, wind, env, undefined, cat, sources);
+  const cr = resolveCasting(caster, spell, de, castInfo(spell).difficulte, extraMod, sea, wind, env, undefined, cat, sources);
   return evaluateMissile(caster, target, spell, cr, undefined, undefined, cat);
 }
 

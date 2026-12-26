@@ -22,7 +22,7 @@ import {
 } from './commun.mjs';
 
 /** Le refus du noyau d'un acte de soin de 20 CO que les bourses de la compagnie ne couvrent pas (`refus.bourseInsuffisante`). */
-const TROP_CHER = 'Pas assez d’argent : il faut 20 CO.';
+const TROP_CHER = 'Pas assez d’argent : il faut 20 couronnes.';
 /** Les établissements d'une partie neuve (`nouvellePartie`) : la partie bâtit depuis le premier palier. */
 const SANS_ETABLISSEMENT = (e) => poserLesNiveaux(e, { relais: 0, hospice: 0, salle: 0, forge: 0, cartographe: 0 });
 

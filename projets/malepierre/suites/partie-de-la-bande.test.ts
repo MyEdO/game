@@ -423,7 +423,7 @@ describe('les scénarios de bataille traversent leur partie dérivée', () => {
     expect('camps' in rencontre && rencontre.camps.flat(), 'prémisse : la bande de l’hôte se bat').toContain(groupe);
     const derivee = ouvrirLaRencontre(o, jeu);
     expect(etat(derivee).scene!.startMessage!.texte, 'prémisse : le scénario se joue').toContain(SCENARIOS.find((x) => x.id === id)!.label);
-    const { issue } = jouerLeCombat(derivee, [derivee.lancement], { choisir: choisirSansJoueur });
+    const { issue } = jouerLeCombat(derivee, [derivee.lancement]);
     jouerLesGestesAttendus(derivee, [], { choisir: choisirSansJoueur }, () => null);
     etat(derivee);
     const { get, set } = garanti(jeuBranche(), 'jeu', 'partie branchée');

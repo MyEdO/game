@@ -254,7 +254,7 @@ import {
   applyFocusInterruption,
   applyBladeTrap,
   confierLaSuiteDeLEtape,
-  defenseEnCours,
+  coupEnCours,
   adversaireAuContact,
   toucherLesCouverts,
   interrompreParUnEtat,
@@ -1716,7 +1716,7 @@ export const TABLES = {
       const cibleId = step.meta?.choiceTargetId;
       const cible = typeof cibleId === 'string' ? porteurParId(get(), cibleId) : hero;
       if (!cible || (cible !== hero && cible.dead)) return { applique: [entreeDeConsequencePerdue({ libelle: dataLabel(step.label) }, 'cible')] };
-      const oppose = defenseEnCours(get());
+      const oppose = coupEnCours(get());
       const issue = issueDeLEtape(step, step.result, get().catalogue);
       const main = releverLaMain(get);
       const journal = applyTriggeredTestBranch(cible, issue, { onSuccess, onFail },
@@ -1728,7 +1728,7 @@ export const TABLES = {
       // Continuation `after` (le reste du `sequence` qui suivait le `test`) — peut ré-appender une étape
       // `testDeclenche` à la MÊME cascade (commitStep `liveMerge` repart des participants courants).
       const applique = [...journal, ...suiteDEtape(get, set, cible, step.meta?.after, nomDeSource(step), repris, fa, rendue)];
-      return { applique, ...confierLaSuiteDeLEtape(set, step, !oppose && defenseEnCours(get()) ? MAIN_RENDUE : undefined) };
+      return { applique, ...confierLaSuiteDeLEtape(set, step, !oppose && coupEnCours(get()) ? MAIN_RENDUE : undefined) };
 
     },
     /**
@@ -1759,11 +1759,11 @@ export const TABLES = {
       const ctx: ExecCtx = { get, set, target: branchTarget, caster: hero, label: step.label ?? 'Réaction', opsCtx: oc, ...(freeAttack ? { freeAttack } : {}) };
       const branche = (can ? brancheDeLEtape(step, hero, alliesDuHeros(get(), hero.id), get().catalogue) : dOffice.flow) ?? EMPTY_FLOW;
       if (can) consentir(hero, faitsDeLaGratuite(ctx, branche), get().gameTime, get().catalogue);
-      const oppose = defenseEnCours(get());
+      const oppose = coupEnCours(get());
 
       runCombatFlow(ctx, { kind: 'sequence', etapes: [branche, step.meta?.after ?? EMPTY_FLOW] });
       if (prixRefuse) refuserGeste(get, set, prixRefuse);
-      return { applique: drainPendingLog(get, set).map((e) => e.entree), ...confierLaSuiteDeLEtape(set, step, !oppose && defenseEnCours(get()) ? MAIN_RENDUE : undefined) };
+      return { applique: drainPendingLog(get, set).map((e) => e.entree), ...confierLaSuiteDeLEtape(set, step, !oppose && coupEnCours(get()) ? MAIN_RENDUE : undefined) };
     },
     /**
      * Étape `personneChoisie` (VDM 10 l.327, « nommer ou désigner la personne ») : le décideur a désigné la

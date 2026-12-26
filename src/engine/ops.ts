@@ -2142,6 +2142,24 @@ export const sansObjetDeLaRangee = (c: Combatant, ops: readonly GameOp[], ctx: C
 export const sourceDuCtx = (ctx: Pick<OpsCtx, 'source' | 'sourceSpellId'>): EffectSource | undefined =>
   ctx.source ?? (ctx.sourceSpellId ? { kind: 'sort', id: ctx.sourceSpellId } : undefined);
 
+/** Attribue à l'entité du contexte `ctx` les effets actifs de `c` posés depuis `avant` : identité et NI du Sort (Dissipation,
+ *  `sourceSpell`), id et lancer de tout lancement (`sourceSpellId`, `lancement`), id stable de l'effet en cours (`effectId`),
+ *  Blessure critique (`critiqueId`, `regenerable`) et source. LDB 46 */
+export function attribuerLesEffetsPoses(c: Combatant, avant: ReadonlySet<ActiveEffect>, ctx: Pick<OpsCtx, 'sourceSpell' | 'sourceSpellId' | 'lancement' | 'effectId' | 'critiqueId' | 'regenerable' | 'source'>): void {
+  const source = structuredClone(ctx.source); // #2097
+  for (const e of c.activeEffects ?? []) {
+    if (avant.has(e)) continue;
+    if (ctx.critiqueId && !e.critiqueId) e.critiqueId = ctx.critiqueId;
+    if (ctx.regenerable && !e.regenerable) e.regenerable = ctx.regenerable;
+    // CRB 071 l.87
+    if (ctx.sourceSpell && !e.spell && !(e.attrMods && e.duration.scale === 'permanent')) e.spell = ctx.sourceSpell;
+    if (ctx.sourceSpellId && !e.sourceSpellId) e.sourceSpellId = ctx.sourceSpellId;
+    if (ctx.lancement && !e.lancement) e.lancement = ctx.lancement;
+    if (ctx.effectId && !e.effectId) e.effectId = ctx.effectId;
+    if (source && !e.source) e.source = source;
+  }
+}
+
 const unParCle = (choix: readonly ChoixDOp[]): ChoixDOp[] => [...new Map(choix.map((x) => [x.key, x])).values()];
 
 /** Ce que l'op `suspendreLObjet` au choix offre à son auteur chez `c` : les Sorts qu'il porte, ses objets magiques, puis les
@@ -3269,6 +3287,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
           label: nomDeSource(ctx), bonus: 0,
           duration: duree,
           deuxJets: ['critique'],
+          ...(o.auProchain ? { deuxJetsUneFois: true } : {}),
         });
         appliquer(o, duree);
         break;
@@ -4595,22 +4614,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       }
     }
   }
-  // Marque les effets actifs POSÉS par ce sort source (durables) : identité + NI → Dissipation (Sorts
-  // seulement, `sourceSpell`) ET id du sort (TOUT lancement, Prières comprises, `sourceSpellId`)
-  // ET id STABLE de l'effet en cours (`effectId` — transform/chansons de marin…, retrait par IDENTITÉ).
-  if ((ctx.sourceSpell || ctx.sourceSpellId || ctx.effectId || ctx.critiqueId || ctx.regenerable || source) && target.activeEffects) {
-    for (const e of target.activeEffects) {
-      if (preEffects!.has(e)) continue;
-      if (ctx.critiqueId && !e.critiqueId) e.critiqueId = ctx.critiqueId;
-      if (ctx.regenerable && !e.regenerable) e.regenerable = ctx.regenerable;
-      // CRB 071 l.87
-      if (ctx.sourceSpell && !e.spell && !(e.attrMods && e.duration.scale === 'permanent')) e.spell = ctx.sourceSpell;
-      if (ctx.sourceSpellId && !e.sourceSpellId) e.sourceSpellId = ctx.sourceSpellId;
-      if (ctx.lancement && !e.lancement) e.lancement = ctx.lancement;
-      if (ctx.effectId && !e.effectId) e.effectId = ctx.effectId;
-      if (source && !e.source) e.source = source;
-    }
-  }
+  if (preEffects) attribuerLesEffetsPoses(target, preEffects, ctx);
   if (ctx.causeDeRetenue) lierLaRetenue(target, preEffects!, ctx.causeDeRetenue, cat);
   // Toute op qui bouge un fait SOURCE d'État dérivé passe par ici (`aggravateSymptom`/`attenuateSymptom`/
   // `grantSymptom`/`contractDisease`/`suppressSymptom`…) : la réconciliation clôt l'application, une fois,

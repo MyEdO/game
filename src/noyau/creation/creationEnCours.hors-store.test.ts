@@ -40,6 +40,7 @@ import { findTableEntry } from '../../engine/tables';
 import { randomSpeciesTable, rangeeDuSigneAuJet, signeAuJet } from '../../engine/creation';
 import {
   buildHero,
+  carrieresOffertes,
   charRollPairs,
   desDesDotations,
   draftStatus,
@@ -58,6 +59,9 @@ import { engagement } from './engagement';
 import { rosterExport, rosterImport } from '../persistance/roster';
 import { catalogueDeTest, livreDe } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import { collectionDuCatalogue, entreeDe } from '../../data/schemas/catalogue/catalogue';
+import type { Condition } from '../../engine/flowCore';
+import { emptyNarratif } from '../monde/campaignNarratif';
+import type { Origine } from '../../data/schemas/defs-scenes/narratif';
 import type { Sexe } from '../../data/schemas/grammaire/valeurs';
 import { gainDeStatut } from '../../engine/money';
 import { catalogueAvecDotations, CARRIERE_FIXTURE } from '../../data/schemas/catalogue/dotationsDeTest.testkit';
@@ -698,5 +702,45 @@ describe('la création en cours, slot de la partie (#6048)', () => {
     banc.getState().fenetreChoisir('creation', 'jouer', premierOuvert(banc).cle);
     const c = banc.getState().creation;
     expect(chargerLaSave(JSON.parse(JSON.stringify(snapshotSave(banc.getState(), '2026-12-05T00:00:00.000Z'))), banc.getState().catalogue).etat.creation).toEqual(c);
+  });
+});
+
+describe('la création d’un personnage dont l’origine est choisie d’abord', () => {
+  /** La création ouverte pour l'origine que `when` réserve, au cœur `coeur`. */
+  const pour = (when: Condition | undefined): Banc => {
+    const banc = ouvrirLeBanc();
+    banc.getState().chargerLeProjet({
+      scenes: [testScene()], entryId: testScene().id, projet: null,
+      narratif: { ...emptyNarratif(), origines: [{ id: 'la-sienne', titre: 'La sienne', desc: 'Le récit.', ...(when && { when, refus: { texte: 'Réservée.' } }) }] as unknown as Origine[] },
+    });
+    banc.getState().ouvrirLaCreation({ idDeLEntree: rosterDeTest('session')(GENRE_DU_HEROS), origine: 'la-sienne' });
+    return banc;
+  };
+  const ecran = (banc: Banc) => ({ d: banc.getState().creation!.brouillon, cat: banc.getState().catalogue });
+  const gestes = (banc: Banc) => { const { d, cat } = ecran(banc); return gestesOfferts(d, cat).map((g) => g.geste); };
+
+  it('ouverte à tous, elle ne restreint rien', () => {
+    expect(ecran(pour(undefined)).d.admis).toBeUndefined();
+  });
+
+  it('réservée à une Espèce : la création n’offre qu’elle, sans dé d’Espèce, avec toutes ses Carrières', () => {
+    const banc = pour({ kind: 'species', id: 'nains' } as Condition);
+    const { d, cat } = ecran(banc);
+    expect(d.admis).toMatchObject({ especes: ['nains'] });
+    expect(especesOffertes(d, cat).map((e) => e.id)).toEqual(['nains']);
+    expect(gestes(banc).some((g) => g.geste === 'tirerLEspece')).toBe(false);
+    const nain = withSpecies(d, 'nains', cat);
+    expect(carrieresOffertes(nain, cat)).toEqual(carrieresOffertes({ ...nain, admis: undefined }, cat));
+  });
+
+  it('réservée à une classe : la création n’offre que ses Carrières, et que les Espèces qui en ont une', () => {
+    const { d, cat } = ecran(pour({ kind: 'classeDeCarriere', classes: ['cotiers'] } as unknown as Condition));
+    const offertes = especesOffertes(d, cat);
+    expect(offertes.length).toBeGreaterThan(0);
+    for (const e of offertes) {
+      const siennes = carrieresOffertes(withSpecies(d, e.id, cat), cat);
+      expect(siennes.length, e.id).toBeGreaterThan(0);
+      expect(siennes.map((c) => c.class.id).filter((c) => c !== 'cotiers'), e.id).toEqual([]);
+    }
   });
 });

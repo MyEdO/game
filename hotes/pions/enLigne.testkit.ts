@@ -167,10 +167,10 @@ export function pagesEnLigne({ demarrer, partie, deMarc, dAnna, reduire }: {
         await clic(`.rang-des-ecus [data-id="faction/${faction}"]`);
         await clic(`.fonder [data-id="choisir/${faction}"]:enabled`);
       },
-      /** Fonde sa bande de cinq ; rend les noms de ses membres. */
+      /** Fonde sa bande de cinq, une recrue partie sitôt payée remplacée par la suivante ; rend les noms de ses membres. */
       async fonder() {
         await clic('[data-id^="recruter/chef-pret/"]:enabled');
-        for (let n = 0; n < 4; n++) await clic('[data-id^="engager/"]:enabled');
+        for (let n = 0; n < 12 && j.membres().length < 5; n++) await clic('[data-id^="engager/"]:enabled');
         return j.membres();
       },
       /** Répond à la question de l'écran titre : reprendre la campagne en hôte, ou ouvrir le salon. */
@@ -193,8 +193,8 @@ export function pagesEnLigne({ demarrer, partie, deMarc, dAnna, reduire }: {
       },
       /** Ce que son écran attend de lui : sa fenêtre, ou sa visite d'un site. */
       suite: () => [
-        '[data-repartir]:enabled', '.vue :is([data-zone], [data-place]) .plaque.armee[data-jeu]:enabled',
-        ...['jetValider', 'jetLancer', 'fenetreValider'].map((v) => `.vue [data-jeu*="${v}"]:enabled`),
+        '[data-repartir]:enabled', ...['jetValider', 'jetLancer', 'fenetreValider'].map((v) => `.vue [data-jeu*="${v}"]:enabled`),
+        '.vue :is([data-zone], [data-place]) .plaque.armee[data-jeu]:enabled', '.vue [data-jeu*="ecartee"]:enabled',
         ...['fouillerLeSite', 'quitterLeSite', 'entrerAuSite'].map((v) => `.lieu-ouvert [data-jeu*="${v}"]:enabled`), '.vue [data-jeu*="fenetreFermer"]:enabled',
       ].find((s) => $(s)),
       /** Presse ce que son écran attend de lui. */

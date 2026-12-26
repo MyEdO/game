@@ -183,7 +183,7 @@ interface PosteEnVue { activite: { id: string; nom: string } | null; qui: string
  *  il n'y en a pas) et celui qui la pose ou la retire. MyEdO/game#5602 */
 export interface RecrutementEnVue {
   poste: string;
-  candidats: (Pick<CandidatEnVue, 'id' | 'metier' | 'valeur' | 'gages' | 'refus'> & { nom: string; competence: string; geste: GesteDuNoyau })[];
+  candidats: (Pick<CandidatEnVue, 'id' | 'metier' | 'trait' | 'valeur' | 'gages' | 'refus'> & { nom: string; competence: string; geste: GesteDuNoyau })[];
   affiche: (AfficheEnVue & { posee: boolean; autresGages: GesteDuNoyau | null; geste: GesteDuNoyau }) | null;
   retour: GesteDuNoyau;
 }
@@ -208,7 +208,7 @@ export interface DepartEnVue {
   argent: { bourse: Money; passages: Money; peages: Money; auberges: Money; epargne: Money };
   /** Garder moins, ou plus, au cas où ; `null` : à sa borne. */
   epargner: { moins: GesteDuNoyau | null; plus: GesteDuNoyau | null };
-  /** Tout ce qui manque et s'achète ici ; `null` : rien. */
+  /** Tout ce qui manque et s'achète ici, d'un coup ; `null` : un achat au plus. */
   tout: { prix: Money; geste: GesteDuNoyau } | null;
   refus: RaisonDuRefus | null;
 }
@@ -300,8 +300,8 @@ function recrutementEnVue(s: EtatDuDepart, vers: IdDeLieu): RecrutementEnVue | n
   const suivants = affiche && affiche.offres[(affiche.offres.indexOf(affiche.gages) + 1) % affiche.offres.length];
   return {
     poste: garanti(entreeDe('activities', poste, cat), poste, 'poste cherché').label,
-    candidats: candidatsDuDepart(s).map(({ id, heros, metier, competence, valeur, gages, refus }) => ({
-      id, nom: heros.label, metier, competence: competence ? refLabel('skills', competence, undefined, cat) : '', valeur, gages, refus, geste: choix('engager', id),
+    candidats: candidatsDuDepart(s).map(({ id, heros, metier, trait, competence, valeur, gages, refus }) => ({
+      id, nom: heros.label, metier, trait, competence: competence ? refLabel('skills', competence, undefined, cat) : '', valeur, gages, refus, geste: choix('engager', id),
     })),
     affiche: affiche && {
       ...afficheEnVue(s, { compagnie: s.compagnieDuGroupe, poste: { activite: poste }, vers, gages: affiche.gages }), posee: affiche.posee,
@@ -352,7 +352,7 @@ export function departEnVue(s: EtatDuDepart): DepartEnVue | null {
     vivres: vivres ? { jours: Math.floor(vivres.present / bouches), sur: previsions.aNourrir } : null,
     argent: { bourse: fromBrass(bourseDuGroupe(s)), passages: fromBrass(previsions.passages), peages: fromBrass(previsions.peages), auberges: fromBrass(previsions.auberges), epargne: fromBrass(epargne) },
     epargner: { moins: epargne > min ? choix('epargne', Math.max(min, epargne - pas)) : null, plus: epargne < max ? choix('epargne', Math.min(max, epargne + pas)) : null },
-    tout: emplettes.length ? { prix: prixDes(emplettes), geste: choix('acheter', TOUT) } : null,
+    tout: emplettes.length > 1 ? { prix: prixDes(emplettes), geste: choix('acheter', TOUT) } : null,
     refus: refusDePartir(s),
   };
 }

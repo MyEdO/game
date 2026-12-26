@@ -10,7 +10,7 @@ import { blessuresReconciliees, effectiveChar } from '../engine/characteristics'
 import { defenseTargetMods, initiativeEnCombat, resolveMelee, resolveRanged, type AttackResult } from '../engine/combat';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { COND, hasCondition, poserLEtat } from '../engine/conditions';
-import { deDeLaPartie, deFixe, desEnSuite } from '../engine/dice.testkit';
+import { deDeLaPartie, deFixe, desEnSuite, desDe } from '../engine/dice.testkit';
 import { isWeatherWarded } from '../engine/exposure';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { damageArmour, deviatableArmourAt, itemFromTrappingById, recomputeLoadout } from '../engine/items';
@@ -50,7 +50,7 @@ const cible = (reste: Partial<Combatant> = {}): Combatant =>
 
 /** L'attaque de `a` sur `c` au jet `jet`, sans défense. */
 const attaquer = (a: Combatant, c: Combatant, jet: number, location: HitLocation = 'corps'): AttackResult =>
-  resolveMelee(a, c, a.weapons[0], desEnSuite([jet], { ensuite: 50 }), { defense: 'aucune', location }, cat);
+  resolveMelee(a, c, a.weapons[0], desDe(desEnSuite([jet], { ensuite: 50 })), { defense: 'aucune', location }, cat);
 /** Ce que `lire` rend de l'épée gravée de un puis trois exemplaires de `rune`, moins ce qu'il rend de l'épée nue. */
 const ecarts = (rune: string, lire: (c: Combatant) => number): number[] => {
   const nue = lire(porteur(grave('epee')));
@@ -229,7 +229,7 @@ describe.each(['4e', '5e'] as const)('le geste de mêlée sous une rune, cœur %
   const sous = catalogueAvec({}, { regles: {}, coeur });
   const ctx = (location?: HitLocation): OpsCtx => ({ catalogue: sous, auteurId: null, idNeuf: idsDeTest, ...(location ? { location } : {}) });
   const coup = (a: Combatant, c: Combatant, jets: number[], defense: 'aucune' | 'parade' | 'esquive' = 'aucune', location: HitLocation = 'corps'): AttackResult =>
-    resolveMelee(a, c, a.weapons[0], desEnSuite(jets, { ensuite: 50 }), { defense, location }, sous);
+    resolveMelee(a, c, a.weapons[0], desDe(desEnSuite(jets, { ensuite: 50 })), { defense, location }, sous);
   const arme = (id: string, rune?: string, n = 1, reste: Partial<Combatant> = {}): Combatant => porteur(grave(id, rune, n), reste);
   const enArmure = (rune: string | undefined, n = 1, reste: Partial<Combatant> = {}, ...autres: ItemInstance[]): Combatant =>
     porteur(grave('epee'), { id: 'e', kind: 'ennemi', pos: { x: 1, y: 0 }, wounds: blessuresDeBase(60), ...reste }, [grave('plastron-en-gromril', rune, n), ...autres]);
@@ -269,7 +269,7 @@ describe.each(['4e', '5e'] as const)('le geste de mêlée sous une rune, cœur %
     const parTir = (n: number, force = 60) => {
       const a = porteur(grave('epee'), { characteristics: { 'capacite-de-tir': 60, force } as Combatant['characteristics'] });
       const arc = { label: 'Arc', type: 'distance', range: 50, damage: { plusBF: true, flat: 0 }, qualities: [] } as never;
-      return resolveRanged(() => undefined, a, enArmure(n ? 'rune-de-rempart' : undefined, n, nu), arc, desEnSuite([9], { ensuite: 50 }), 4, 'jambeG', undefined, undefined, 2, false, undefined, undefined, { deFace: false }, sous).woundsLost!;
+      return resolveRanged(() => undefined, a, enArmure(n ? 'rune-de-rempart' : undefined, n, nu), arc, desDe(desEnSuite([9], { ensuite: 50 })), 4, 'jambeG', undefined, undefined, 2, false, undefined, { deFace: false }, sous).woundsLost!;
     };
     const parSort = (id: string, n: number) => evaluateMissile(cible(), enArmure(n ? 'rune-de-rempart' : undefined, n, nu), { ...entreeDe('spells', id, sous)!, damage: 10 } as never, { cast: true, roll: 44, target: 60, sl: drFixe(4), isCritical: false, isFumble: false }, 'jambeG', 0, sous).woundsLost!;
     const enMelee = (n: number) => coup(arme('epee'), enArmure(n ? 'rune-de-rempart' : undefined, n, nu), [12]).woundsLost!;

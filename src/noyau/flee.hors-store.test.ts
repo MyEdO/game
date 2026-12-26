@@ -373,7 +373,7 @@ describe('Fuir — coup dans le dos : flux canonique à 2 slots (LDB 15 l.63-66)
     expect(fleeBackstab(pd)!.result!.cleave, 'pré-requis : la touche d’un plus grand pose le balayage').toBe(true);
     if (fleeToucheDu(pd)) banc.getState().jetLancer('fuite', fleeTouche(pd)!.id);
     banc.getState().jetValider('fuite');
-    draineCascade(banc.getState);
+    for (let i = 0; i < 10 && !banc.getState().pendingDefense; i++) draineCascade(banc.getState, 1);
     const pdef = banc.getState().pendingDefense;
     expect(pdef?.attackerId, 'le frappeur enchaîne : fenêtre de défense du voisin du fuyard').toBe(E.id);
     expect(pdef?.defenderId).toBe(voisin.id);

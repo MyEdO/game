@@ -30,10 +30,10 @@ import {
   checkBattleOver,
   crochetDePoussee,
   crochetDuCavalier,
-  defenseEnCours,
+  coupEnCours,
   finalizeBattle,
   openRoundEndCascade,
-  resolveCritSeverity,
+  critSeverityDecl,
 } from './combatFlow';
 import { jouerLesFinsDEffet } from './combat/triggeredTest';
 import { runCombatHooks } from './combatHooks';
@@ -43,6 +43,7 @@ import { barrierTilesFor, decayZones, zoneCovers } from './monde/zones';
 import { placerLeCouple } from './monde/spawn';
 import { structureIsDown, type Scene } from './monde/scene';
 import { auCombat, CAT, incanter, prendre, prendreLaForme, sort, valider } from './optionsDeSurincantation.testkit';
+import { jeuDeCritique, resolveCritique } from '../engine/critical';
 
 type Combat = ReturnType<typeof auCombat>;
 const finDuRound = ({ banc }: Combat) => runCombatHooks('onRoundEnd', { get: banc.getState, set: banc.setState, battle: banc.getState().battle!, sink: () => {} });
@@ -134,8 +135,7 @@ describe('Malédiction du Destin', () => {
   };
   it('sans Point de Destin, le prochain Coup Critique vaut « 00 » ; avec un, elle le perd', () => {
     const sans = maudire(0);
-    const severite = () => resolveCritSeverity(sans.qui('c'), 'corps', 0, undefined, 1, { get: sans.banc.getState }).crit.roll;
-    expect(severite()).toBeGreaterThanOrEqual(100);
+    expect(critSeverityDecl(sans.qui('c'), 'corps', 0, false, sans.banc.getState().catalogue).forcedRoll).toBe(100);
     const avec = maudire(1);
     expect([avec.qui('c').fate, avec.qui('c').activeEffects?.some((e) => e.critiqueFatal) ?? false]).toEqual([0, false]);
   });
@@ -143,7 +143,7 @@ describe('Malédiction du Destin', () => {
     const combat = maudire(0);
     const marquee = () => combat.qui('c').activeEffects?.some((e) => e.critiqueFatal) ?? false;
     expect(marquee()).toBe(true);
-    applyCriticalToTarget(combat.qui('c'), 'corps', 0, [], combat.banc.setState, { get: combat.banc.getState });
+    applyCriticalToTarget(combat.qui('c'), 'corps', 0, [], combat.banc.setState, { get: combat.banc.getState, prerolled: resolveCritique(jeuDeCritique(false, CAT), combat.qui('c'), 'corps', { forcedRoll: 1 }, CAT) });
     expect(marquee()).toBe(false);
   });
   /** Le Sort s'ouvre-t-il sur `cible` ? */
@@ -359,7 +359,7 @@ describe('Bête indomptée', () => {
     const versElle = rangee(4).map((op) => (op.op === 'push' ? { ...op, direction: 'versLePlusProche' as const } : op));
     const combat = auCombat({ id: 'c', x: 10 }, { id: 'v', x: 12, kind: 'heros' });
     mainsNuesSiDesarme(combat.qui('c'), combat.qui('c').weapons, false, CAT);
-    expect(defenseEnCours(jouer(combat, versElle).banc.getState())).toBe(true);
+    expect(coupEnCours(jouer(combat, versElle).banc.getState())).toBe(true);
   });
   it('l’animal, son cavalier en selle, s’enfuit jusqu’à dissipation', () => {
     const combat = auCombat({ id: 'c', x: 10 }, { id: 'v', x: 10 });

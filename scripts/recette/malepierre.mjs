@@ -46,6 +46,9 @@ const PASSER = `${JOUEUR} .combat :is(.chrome-du-combat, .attente-du-tour) #fin 
 const SUITE = [`${JOUEUR} .vue :is([data-zone], [data-place]) .plaque.armee[data-jeu]:enabled:visible`,
   ...['jetValider', 'jetLancer', 'fenetreValider'].map((v) => `${JOUEUR} .vue [data-jeu*="${v}"]:enabled:visible`)].join(', ')
 
+/** Une carte du choix que la fenêtre du groupe laisse à trancher, quand rien d'autre ne la mène. */
+const CARTE = `${JOUEUR} .vue [data-place^="fenetre/carte-"] [data-jeu][aria-pressed="false"]:enabled:visible`
+
 /** La visite d'un site gagné, et ses gestes dans l'ordre : partir, fouiller, quitter, entrer. */
 const VISITE = `${JOUEUR} [data-repartir]`
 const GESTES_DE_LA_VISITE = [`${VISITE}:enabled`, ...['fouillerLeSite', 'quitterLeSite', 'entrerAuSite'].map((v) => `${JOUEUR} .lieu-ouvert [data-jeu*="${v}"]:enabled`),
@@ -147,7 +150,7 @@ async function repondre(page) {
     await jouerLaBataille(page)
     return true
   }
-  const gestes = [TOUT_RESOUDRE, SUITE, ...await page.locator(VISITE).count() ? GESTES_DE_LA_VISITE : []]
+  const gestes = [TOUT_RESOUDRE, SUITE, CARTE, ...await page.locator(VISITE).count() ? GESTES_DE_LA_VISITE : []]
   for (const geste of gestes) {
     const bouton = await page.locator(geste).first().elementHandle({ timeout: 100 }).catch(() => null)
     if (!bouton) continue
@@ -165,7 +168,7 @@ async function menerAuTourSuivant(page, rendu = `${TOUR}, ${FINI}`) {
   const combat = `${JOUEUR} .combat:visible`
   let batailles = 0
   for (let n = 0; n < 300; n++) {
-    await page.locator(`${rendu}, ${SUITE}, ${VISITE}:visible, ${combat}`).first().waitFor()
+    await page.locator(`${rendu}, ${SUITE}, ${CARTE}, ${VISITE}:visible, ${combat}`).first().waitFor()
     if (!await page.locator(combat).count() && await page.locator(rendu).count()) return batailles
     if (await repondre(page)) batailles++
   }
@@ -189,9 +192,15 @@ async function reglerLaCadence(clic, cadence) {
   await clic('.vue [data-piece="fermer"]')
 }
 
+/** Quitte l'écran titre par son entrée `par` ; la partie s'ouvre sous le voile. */
+async function entrer(page, clic, par) {
+  await clic(`[data-piece="entrees"] [data-id="${par}"]`)
+  await page.locator('[data-piece="entrees"]').waitFor({ state: 'hidden' })
+}
+
 async function campagne(page, clic) {
   await reglerLaCadence(clic, 'auto')
-  await clic('[data-piece="entrees"] [data-id="jouer"]')
+  await entrer(page, clic, 'jouer')
   const ecus = page.locator(`${JOUEUR} .rang-des-ecus button`)
   assert.equal(await ecus.count(), 8, 'les huit factions')
   for (let i = 0; i < 8; i++) {
@@ -209,13 +218,13 @@ async function campagne(page, clic) {
   await engagerJusqua(page, 4)
   assert.equal(await page.locator(LANCER).isDisabled(), true, 'quatre membres ne partent pas')
   await page.reload()
-  await clic('[data-piece="entrees"] [data-id="continuer"]')
+  await entrer(page, clic, 'continuer')
   assert.equal(await page.locator(`${JOUEUR} .membre`).count(), 4, 'la fondation reprise')
   await engagerJusqua(page, 5)
   await toutTient(page, 'la bande de cinq')
   await clic(`${LANCER}:enabled`)
   await page.reload()
-  await clic('[data-piece="entrees"] [data-id="continuer"]')
+  await entrer(page, clic, 'continuer')
   await page.locator(`${JOUEUR} .lieu-ouvert [data-id^="trajet/"]`).filter({ hasText: QUARTIER }).locator('button:enabled').first().click()
   await clic(TOUR)
   assert.ok(await menerAuTourSuivant(page) > 0, `aucune bataille à ${QUARTIER}`)

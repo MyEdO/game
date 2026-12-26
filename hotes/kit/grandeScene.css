@@ -1,5 +1,6 @@
 /* La grande scène et le choix d'une origine (`grandeScene.ts`, `origines.ts`, MyEdO/game#7827) : le plateau en plein écran,
-   ce qui s'en dit autour. Toute cote est une cote de la maquette 1920 × 1080, fois l'unité `--u` de la fenêtre. */
+   ce qui s'en dit autour. Toute cote est une cote de la maquette 1920 × 1080, fois l'unité `--u` de la fenêtre ;
+   un téléphone a la sienne, et range autrement ce qui se lit (à la fin). */
 .grande-scene {
   --u: min(100vw / 1920, 100vh / 1080);
   --gs-nuit: #0c1a1e; --gs-fond: 10, 22, 26; --gs-os: #f1e9d8; --gs-os-2: #b9bfb4; --gs-voile: #c23b2a; --gs-toile: #efe3c8; --gs-lune: #7fb9b2; --gs-or: #e9b757; --gs-perte: #ffb9a6;
@@ -11,15 +12,17 @@
 .grande-scene button:focus-visible { outline: calc(3 * var(--u)) solid var(--gs-or); outline-offset: calc(2 * var(--u)); }
 .gs-champ { position: absolute; inset: 0; overflow: hidden; cursor: pointer; user-select: none; -webkit-user-select: none; }
 .gs-champ.glisse { cursor: grabbing; }
-.gs-champ > .plateau { transition: transform .45s ease-out; }
+.gs-champ > .plateau { transition: transform .45s ease-out, opacity .3s linear; }
 .gs-champ:is(.glisse, .tout-de-suite, .marche) > .plateau, .gs-sorties.marche > .gs-sortie, .gs-champ:is(.glisse, .tout-de-suite) ~ .gs-sorties > .gs-sortie { transition: none; }
-.gs-champ :is(.plateau, .plateau-sol, .pions, .pion, .gs-noms) { will-change: transform; }
-.gs-champ.a-repeindre :is(.plateau, .plateau-sol, .pions, .pion, .gs-noms) { will-change: auto; }
+.gs-champ :is(.plateau, .sol-en-image, .pions, .pion, .gs-noms) { will-change: transform; }
+.gs-champ.a-repeindre :is(.plateau, .pions, .pion, .gs-noms) { will-change: auto; }
+.sol-en-image { position: absolute; display: block; }
+.gs-champ.se-peint > .plateau { opacity: 0; }
 .gs-champ .pion.marche .figurine { animation: gs-pas .33s ease-in-out infinite; }
 @keyframes gs-pas { 50% { transform: translateY(-5px); } }
 .gs-champ .pion .pv-fig { display: none; }
 .gs-champ .pion .socle { stroke: #d8cfb8; stroke-width: 1.2; }
-.gs-champ .pion.camp-heros .socle { stroke: #7fd0c6; stroke-width: 3; }
+.gs-champ .pion.camp-heros:not(.abordable) .socle { stroke: #7fd0c6; stroke-width: 3; }
 .gs-champ .pion.camp-heros.actif::before { display: none; }
 .gs-champ .pion.abordable { cursor: pointer; }
 .gs-champ .pion.cle .socle { stroke: #ffce6b; stroke-width: 3; }
@@ -34,13 +37,15 @@
 .grande-scene.parle > .gs-ombre { background: linear-gradient(rgba(var(--gs-fond), .8), transparent 18%, transparent 42%, rgba(var(--gs-fond), .96) 84%); }
 /* les noms : dans le repère du plateau, à la taille de l'écran */
 .gs-nom {
-  position: absolute; width: max-content; transform: translate(-50%, -100%) scale(calc(1 / var(--k, 1))); transform-origin: 50% 100%; cursor: pointer;
+  position: absolute; width: max-content; transform: translate(-50%, calc(-100% + var(--monte, 0px))) scale(calc(1 / var(--k, 1))); transform-origin: 50% 100%; cursor: pointer;
   font: 700 calc(20 * var(--u))/1.15 "Alegreya Sans", sans-serif; text-align: center; text-shadow: 0 0 6px #000, 0 1px 3px #000, 0 0 14px #000; white-space: nowrap;
 }
 .gs-nom small { display: block; font-weight: 400; font-size: calc(17 * var(--u)); color: #e8e0cc; }
 .gs-nom.vise > b { color: var(--gs-or); }
-.gs-nom.chose { font-weight: 400; color: #e8e0cc; opacity: 0; pointer-events: none; transition: opacity .15s; }
-.gs-nom.chose.vise, .gs-champ:hover > .plateau .gs-nom.chose.pres { opacity: 1; }
+.gs-nom.tait { visibility: hidden; }
+.gs-nom:not(.cle, .vise, .pres) > small { display: none; }
+.gs-nom.chose { font-weight: 400; color: #e8e0cc; pointer-events: none; }
+.grande-scene:not(.noms) :is(.gs-nom:not(.cle, .vise, .pres), .gs-sortie:not(.cle, .vise, .pres, :focus-visible) > :is(b, small)) { display: none; }
 .gs-nom.cle { color: #ffe2a0; }
 .gs-marque { display: block; width: calc(18 * var(--u)); height: calc(18 * var(--u)); margin: 0 auto calc(10 * var(--u)); transform: rotate(45deg); background: var(--gs-voile); border: calc(2 * var(--u)) solid var(--gs-toile); }
 /* les sorties : à leur case, ramenées au bord de l'écran quand la vue ne les montre pas */
@@ -50,9 +55,13 @@
 @keyframes gs-seuil { 50% { opacity: .45; } }
 .gs-sorties { position: absolute; inset: 0; pointer-events: none; }
 .grande-scene .gs-sortie {
-  position: absolute; left: 0; top: 0; display: inline-flex; align-items: center; gap: calc(10 * var(--u)); padding: calc(8 * var(--u)) calc(16 * var(--u)) calc(8 * var(--u)) calc(12 * var(--u)); white-space: nowrap; pointer-events: auto; will-change: transform;
+  position: absolute; left: 0; top: 0; display: inline-flex; align-items: center; justify-content: center; gap: calc(10 * var(--u)); min-width: calc(40 * var(--u)); min-height: calc(40 * var(--u)); padding: calc(8 * var(--u)) calc(12 * var(--u)); white-space: nowrap; pointer-events: auto; will-change: transform;
   background: rgba(var(--gs-fond), .86); border: calc(1.5 * var(--u)) solid var(--gs-or); font: 700 calc(20 * var(--u))/1.1 "Alegreya Sans", sans-serif; transition: transform .45s ease-out;
 }
+.grande-scene:not(.noms) .gs-sortie:not(.cle, .vise, .pres, :focus-visible) { background: none; border-color: transparent; color: var(--gs-or); }
+.grande-scene:not(.noms) .gs-sortie:not(.cle, .vise, .pres, :focus-visible) i { filter: drop-shadow(0 0 calc(2 * var(--u)) #000) drop-shadow(0 calc(1 * var(--u)) calc(3 * var(--u)) #000); }
+.gs-sortie::before { content: ""; position: absolute; inset: calc(-12 * var(--u)); }
+.gs-sortie.vise, .gs-nom.vise { z-index: 9999 !important; }
 .gs-sortie:not([aria-disabled="true"]):hover { background: var(--gs-or); color: var(--gs-nuit); }
 .gs-sortie small { font-weight: 400; font-size: calc(18 * var(--u)); color: var(--gs-os-2); }
 .gs-sortie:not([aria-disabled="true"]):hover small { color: inherit; }
@@ -77,7 +86,7 @@
 .gs-fil { position: absolute; isolation: isolate; left: calc(44 * var(--u)); top: calc(34 * var(--u)); width: calc(620 * var(--u)); text-shadow: 0 1px 10px #000c; }
 .gs-fil::before { content: ""; position: absolute; z-index: -1; inset: calc(-120 * var(--u)) calc(-140 * var(--u)) calc(-90 * var(--u)) calc(-140 * var(--u)); background: radial-gradient(closest-side, rgba(var(--gs-fond), .82), rgba(var(--gs-fond), .62) 55%, transparent); }
 .gs-ambition { font: 400 calc(20 * var(--u))/1.2 "Alegreya Sans", sans-serif; color: var(--gs-os-2); }
-.gs-but { margin-top: calc(4 * var(--u)); font: 500 calc(38 * var(--u))/1.08 "Grenze Gotisch", serif; }
+.gs-but { width: fit-content; margin-top: calc(4 * var(--u)); font: 500 calc(38 * var(--u))/1.08 "Grenze Gotisch", serif; }
 .gs-pourquoi { max-width: calc(520 * var(--u)); margin-top: calc(6 * var(--u)) !important; line-height: 1.3; color: var(--gs-os); }
 .gs-chrome .gs-aller { display: inline-flex; align-items: center; gap: calc(12 * var(--u)); margin-top: calc(16 * var(--u)); padding: calc(9 * var(--u)) calc(18 * var(--u)) calc(9 * var(--u)) calc(10 * var(--u)); background: var(--gs-voile); font: 700 calc(21 * var(--u)) "Alegreya Sans", sans-serif; text-shadow: none; }
 .gs-chrome .gs-aller > * { white-space: nowrap; }
@@ -90,6 +99,7 @@
 .gs-outils .gs-outil { display: inline-flex; align-items: center; gap: calc(8 * var(--u)); font: 700 calc(20 * var(--u)) "Alegreya Sans", sans-serif; }
 .gs-outils .gs-outil:hover .gs-touche { background: var(--gs-os); color: var(--gs-nuit); }
 .gs-outils .gs-outil[aria-disabled="true"] { opacity: .5; }
+.gs-outils .gs-outil[aria-pressed="true"] { color: var(--gs-or); }
 .gs-equipe { position: absolute; left: calc(44 * var(--u)); bottom: calc(34 * var(--u)); display: flex; gap: calc(14 * var(--u)); }
 .gs-equipe .gs-membre { width: calc(108 * var(--u)); font: 700 calc(18 * var(--u))/1.1 "Alegreya Sans", sans-serif; text-align: center; text-shadow: 0 1px 6px #000; }
 .gs-rond { display: block; width: calc(92 * var(--u)); height: calc(92 * var(--u)); margin: 0 auto calc(6 * var(--u)); overflow: hidden; border: calc(3 * var(--u)) solid var(--gs-toile); border-radius: 50%; background: #38555a; }
@@ -107,7 +117,9 @@
 .gs-lieu .gs-outils { justify-content: flex-end; margin-top: calc(14 * var(--u)); }
 .gs-nouvelles { position: absolute; left: 50%; bottom: calc(180 * var(--u)); width: calc(760 * var(--u)); transform: translateX(-50%); display: grid; gap: calc(6 * var(--u)); text-align: center; text-shadow: 0 1px 6px #000, 0 0 12px #000; }
 .gs-nouvelles p { animation: gs-nouvelle 9s forwards; }
-.parle > .gs-nouvelles { bottom: auto; top: calc(40 * var(--u)); }
+.parle > .gs-nouvelles { bottom: auto; top: calc(40 * var(--u)); padding: calc(10 * var(--u)) calc(20 * var(--u)); }
+.parle > .gs-nouvelles:has(p) { background: rgba(var(--gs-fond), .8); animation: gs-nouvelle 9s forwards; }
+.parle > .gs-fil > .gs-pourquoi, .grande-scene.parle .gs-noms { display: none; }
 .gs-chrome .gs-refus { justify-self: center; padding: calc(8 * var(--u)) calc(18 * var(--u)); background: rgba(var(--gs-fond), .93); color: var(--gs-perte); }
 @keyframes gs-nouvelle { 0% { opacity: 0; } 6%, 80% { opacity: 1; } 100% { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .gs-champ > .plateau, .gs-lumiere, .gs-sortie { transition: none; } .gs-seuil { animation: none; } }
@@ -138,8 +150,8 @@
 .gs-marques .gs-marque-combat { color: #ff9c86; }
 .gs-marques .gs-marque-titre { color: var(--gs-lune); }
 .gs-reponse[aria-disabled="true"] { color: #8d9892; }
-.gs-reponses:not(:hover) > .gs-reponse:not([aria-disabled="true"]):first-child, .gs-reponse:not([aria-disabled="true"]):is(:hover, :focus-visible) { background: var(--gs-voile); }
-.gs-reponses:not(:hover) > .gs-reponse:not([aria-disabled="true"]):first-child :is(small, em), .gs-reponse:not([aria-disabled="true"]):is(:hover, :focus-visible) :is(small, em) { color: #ffe9df; }
+.gs-reponses:not(:hover) > .gs-reponse:not([aria-disabled="true"]):only-child, .gs-reponse:not([aria-disabled="true"]):is(:hover, :focus-visible) { background: var(--gs-voile); }
+.gs-reponses:not(:hover) > .gs-reponse:not([aria-disabled="true"]):only-child :is(small, em), .gs-reponse:not([aria-disabled="true"]):is(:hover, :focus-visible) :is(small, em) { color: #ffe9df; }
 /* le choix d'une origine */
 .grande-scene.au-depart > .gs-ombre { background: linear-gradient(90deg, #0a161af5 0, #0a161ae0 24%, #0a161a30 40%, #0a161a30 56%, #0a161ae8 68%, #0a161af5), linear-gradient(#0a161a80, transparent 18%, transparent 70%, #0a161ad0); }
 .grande-scene.au-depart > .gs-champ { cursor: default; }
@@ -171,6 +183,25 @@
 .gs-commencer .gs-appel { padding: calc(20 * var(--u)) calc(26 * var(--u)); background: var(--gs-voile); font: 500 calc(42 * var(--u)) "Grenze Gotisch", serif; text-align: center; }
 .gs-commencer .gs-discret { font: calc(20 * var(--u)) "Alegreya Sans", sans-serif; text-align: center; color: var(--gs-os-2); }
 .gs-commencer .gs-discret:hover { color: var(--gs-os); }
+.gs-commencer:has(.gs-discret ~ .gs-discret) { grid-template-columns: 1fr 1fr; }
+.gs-commencer > :not(.gs-discret) { grid-column: 1 / -1; }
+/* le personnage qui se compose */
+.gs-volets { display: flex; gap: calc(34 * var(--u)); margin: 0 0 calc(14 * var(--u)) calc(64 * var(--u)); }
+.gs-volets button { padding: calc(4 * var(--u)) 0; border-bottom: calc(3 * var(--u)) solid transparent; font: 700 calc(26 * var(--u)) "Alegreya Sans", sans-serif; color: var(--gs-os-2); }
+.gs-volets button:is(.choisi, :hover) { color: var(--gs-os); border-color: var(--gs-or); }
+.gs-volets ~ .gs-debut { padding-block: calc(9 * var(--u)); }
+.gs-volets ~ .gs-debut b { font-size: calc(34 * var(--u)); }
+.gs-sous { display: grid; grid-template-columns: 1fr 1fr; padding: calc(8 * var(--u)) calc(20 * var(--u)) calc(14 * var(--u)) calc(50 * var(--u)); background: #0a161a99; }
+.gs-sous .gs-metier { padding: calc(7 * var(--u)) calc(14 * var(--u)); text-align: left; color: var(--gs-os-2); }
+.gs-metier b { font: calc(24 * var(--u))/1.15 "Alegreya", serif; }
+.gs-metier:hover { color: var(--gs-os); background: #c23b2a55; }
+.gs-metier.choisi { color: #fff; box-shadow: inset calc(4 * var(--u)) 0 var(--gs-or); }
+.gs-qui input { box-sizing: border-box; width: 88%; padding: 0 calc(12 * var(--u)); border: 0; border-bottom: 1px solid #ffffff40; background: none; color: inherit; font: 500 calc(min(48, 1150 / var(--lettres)) * var(--u))/1.15 "Grenze Gotisch", serif; text-align: center; pointer-events: auto; }
+.gs-qui input:is(:hover, :focus) { border-color: var(--gs-or); outline: none; }
+.gs-sexe { display: flex; justify-content: center; gap: calc(26 * var(--u)); margin-top: calc(8 * var(--u)); pointer-events: auto; }
+.gs-sexe button { padding: calc(4 * var(--u)) calc(8 * var(--u)); color: var(--gs-os-2); }
+.gs-sexe b { display: inline; font: 700 calc(22 * var(--u)) "Alegreya Sans", sans-serif; }
+.gs-sexe button:is(.choisi, :hover) { color: var(--gs-or); }
 /* derrière une fenêtre, le lieu assombri et le héros dont elle parle ; la page de la compagnie, ses membres debout */
 .grande-scene.sous-fenetre > .gs-ombre { background: rgba(var(--gs-fond), .55); }
 .grande-scene.en-fond > .gs-champ { cursor: default; pointer-events: none; }
@@ -185,7 +216,7 @@
 .gs-pied svg.figurine { position: absolute; left: 50%; bottom: 0; width: auto; height: 100%; transform: translateX(-50%); overflow: visible; filter: brightness(.62); transition: filter .15s; }
 .gs-pied svg.figurine > :not(defs, .corps) { display: none; }
 .gs-compagnon:is(.choisi, :hover) .gs-pied svg.figurine { filter: none; }
-.gs-compagnon.choisi { border-bottom-color: var(--gs-voile); }
+.gs-chrome:not(.gs-recrutement) .gs-compagnon.choisi { border-bottom-color: var(--gs-voile); }
 .gs-compagnon > b { display: block; margin-top: calc(14 * var(--u)); font: 500 calc(34 * var(--u))/1.05 "Grenze Gotisch", serif; }
 .gs-compagnon > span:not(.gs-pied, .gs-vie) { display: block; margin: calc(3 * var(--u)) 0 calc(10 * var(--u)); font: calc(19 * var(--u))/1.2 "Alegreya Sans", sans-serif; color: var(--gs-os-2); }
 .gs-compagnon > .gs-etat { font-style: normal; }
@@ -194,6 +225,7 @@
 .gs-ordres h2 { font-size: calc(46 * var(--u)); }
 .gs-ordres > p { margin-top: calc(6 * var(--u)); font: 700 calc(20 * var(--u)) "Alegreya Sans", sans-serif; color: var(--gs-or); }
 .gs-ordres h3 { margin: calc(22 * var(--u)) calc(36 * var(--u)) 0; font: 700 calc(20 * var(--u)) "Alegreya Sans", sans-serif; color: var(--gs-or); }
+.gs-ordres > .gs-affaires { font-weight: 400; line-height: 1.4; color: var(--gs-os); }
 .gs-tenu { margin: calc(10 * var(--u)) 0 0; padding: calc(14 * var(--u)) calc(36 * var(--u)); background: var(--gs-voile); }
 .gs-tenu b { font-size: calc(26 * var(--u)); }
 .gs-ordres :is(.gs-tenu p, .gs-famille p, .gs-role small) { margin: calc(2 * var(--u)) 0 0; font: 400 calc(19 * var(--u))/1.35 "Alegreya Sans", sans-serif; color: var(--gs-os-2); }
@@ -206,6 +238,32 @@
 .gs-famille summary em { font: 700 calc(18 * var(--u)) "Alegreya Sans", sans-serif; color: var(--gs-or); }
 .gs-famille summary:hover { background: #c23b2a80; }
 .gs-ordres .gs-famille p { margin: 0 calc(36 * var(--u)) calc(8 * var(--u)) calc(60 * var(--u)); }
+/* le recrutement : le groupe debout, ceux qui s'offrent à ses pieds */
+.gs-compagnie > .gs-poste { position: absolute; left: calc(66 * var(--u)); top: calc(112 * var(--u)); margin: 0; font: 700 calc(23 * var(--u)) "Alegreya Sans", sans-serif; color: var(--gs-or); text-shadow: 0 1px 6px #000; }
+.gs-recrutement > .gs-bagages { top: calc(148 * var(--u)); }
+.gs-recrutement .gs-pied svg.figurine { transform: translateX(-50%) scale(1.45); transform-origin: 50% 100%; }
+.gs-recrutement .gs-rang { left: calc(64 * var(--u)); right: calc(64 * var(--u)); top: calc(90 * var(--u)); bottom: calc(372 * var(--u)); gap: calc(20 * var(--u)); }
+.gs-recrues { position: absolute; left: 0; right: 0; bottom: 0; height: calc(360 * var(--u)); box-sizing: border-box; display: flex; justify-content: center; align-items: stretch; gap: calc(28 * var(--u)); padding: calc(40 * var(--u)) calc(64 * var(--u)) calc(30 * var(--u)); background: rgba(var(--gs-fond), .93); }
+.gs-recrues > .gs-personne { align-self: center; margin: 0; width: calc(420 * var(--u)); font-size: calc(26 * var(--u)); color: var(--gs-os-2); text-align: center; }
+.gs-recrue { flex: 0 1 calc(520 * var(--u)); min-width: 0; display: grid; grid-template-columns: calc(190 * var(--u)) 1fr; grid-template-rows: 1fr auto auto; column-gap: calc(22 * var(--u)); background: #ffffff0d; }
+.gs-buste { grid-row: 1 / 4; position: relative; overflow: hidden; background: #00000055; }
+.grande-scene .gs-buste :is(.portrait, .portrait > div, svg) { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; clip-path: none; }
+.grande-scene .gs-buste .portrait::before, .grande-scene .gs-buste .portrait::after { display: none; }
+.gs-recrue > div { padding: calc(10 * var(--u)) calc(16 * var(--u)) 0 0; }
+.gs-recrue b { display: block; font: 500 calc(34 * var(--u))/1.05 "Grenze Gotisch", serif; }
+.gs-recrue > div > span { display: block; margin-top: calc(6 * var(--u)); font: calc(21 * var(--u))/1.25 "Alegreya Sans", sans-serif; color: var(--gs-os-2); }
+.gs-recrue > div > .gs-gages { font-weight: 700; color: var(--gs-or); }
+.gs-chrome .gs-engager { justify-self: start; padding: calc(12 * var(--u)) calc(30 * var(--u)); background: var(--gs-voile); font: 700 calc(22 * var(--u)) "Alegreya Sans", sans-serif; text-align: center; }
+.gs-chrome .gs-engager:hover { background: #d64b38; }
+.gs-chrome .gs-engager[aria-disabled="true"] { background: #ffffff14; color: var(--gs-os-2); }
+.gs-recrue .gs-engager { margin-bottom: calc(14 * var(--u)); }
+.gs-recrue > small { grid-column: 2; margin: calc(-10 * var(--u)) calc(16 * var(--u)) calc(14 * var(--u)) 0; font: calc(18 * var(--u))/1.25 "Alegreya Sans", sans-serif; color: var(--gs-perte); }
+.gs-affiche { flex: 0 1 calc(500 * var(--u)); min-width: 0; display: flex; flex-direction: column; justify-content: space-between; }
+.gs-papier { padding: calc(20 * var(--u)) calc(26 * var(--u)); background: var(--gs-toile); color: #2b1a10; transform: rotate(-1deg); box-shadow: 0 calc(6 * var(--u)) calc(18 * var(--u)) #0008; }
+.gs-papier b { font: 500 calc(28 * var(--u))/1.1 "Grenze Gotisch", serif; }
+.gs-papier p { margin: calc(8 * var(--u)) 0 0; font: calc(20 * var(--u))/1.3 Alegreya, serif; }
+.gs-poser { display: flex; justify-content: flex-end; gap: calc(12 * var(--u)); }
+.gs-poser .gs-engager { background: #ffffff1f; padding-inline: calc(22 * var(--u)); }
 .gs-chrome .gs-role { display: block; width: 100%; padding: calc(9 * var(--u)) calc(36 * var(--u)) calc(9 * var(--u)) calc(60 * var(--u)); font-size: calc(23 * var(--u)); }
 .gs-roles > .gs-role { padding-left: calc(36 * var(--u)); }
 .gs-role small { display: block; }
@@ -213,3 +271,99 @@
 .gs-role.choisi { background: var(--gs-voile); }
 .gs-role.choisi small { color: #ffe9df; }
 .gs-role[aria-disabled="true"] { color: #8d9892; }
+/* un téléphone tenu droit : 720 cotes de large, tout s'y empile */
+@media (max-width: 899px) and (orientation: portrait) {
+  .grande-scene, .gs-voile { --u: calc(100vw / 720); }
+  .gs-touche { display: none; }
+  .gs-chrome > .gs-outils { left: calc(14 * var(--u)); right: calc(14 * var(--u)); top: calc(8 * var(--u)); justify-content: space-between; gap: 0; }
+  .gs-outils .gs-outil { padding: calc(22 * var(--u)) calc(14 * var(--u)); font-size: calc(23 * var(--u)); }
+  .gs-fil { left: calc(28 * var(--u)); top: calc(94 * var(--u)); }
+  .gs-lieu { right: calc(14 * var(--u)); bottom: calc(18 * var(--u)); }
+  .gs-lieu :is(h1, p) { margin-right: calc(14 * var(--u)); }
+  .gs-lieu .gs-outils { margin-top: 0; }
+  .gs-equipe { left: calc(24 * var(--u)); }
+  .gs-chrome:has(.gs-membre:nth-child(3)) > .gs-lieu { bottom: calc(190 * var(--u)); }
+  .gs-nouvelles { bottom: calc(260 * var(--u)); width: calc(640 * var(--u)); }
+  .gs-conversation, .gs-conversation.sans-visage { left: 0; right: 0; bottom: 0; grid-template-columns: 1fr; min-height: 0; }
+  .gs-visage { left: calc(16 * var(--u)); bottom: 100%; width: calc(226 * var(--u)); height: calc(260 * var(--u)); }
+  .gs-dit, .sans-visage .gs-dit { padding: calc(28 * var(--u)) calc(36 * var(--u)) calc(20 * var(--u)); }
+  .gs-reponses { max-height: 44vh; padding-block: calc(8 * var(--u)) calc(24 * var(--u)); overflow: auto; }
+  .gs-reponses .gs-reponse { grid-template-columns: 1fr auto; padding: calc(16 * var(--u)) calc(36 * var(--u)); font-size: calc(25 * var(--u)); }
+  .gs-reponse small { grid-column: 1 / 3; font-size: calc(20 * var(--u)); }
+  .gs-page { box-sizing: border-box; width: calc(680 * var(--u)); max-height: 94vh; padding: calc(48 * var(--u)) calc(40 * var(--u)); overflow: auto; }
+  .gs-page h1 { font-size: calc(58 * var(--u)); }
+  .grande-scene.au-depart > .gs-ombre { background: rgba(var(--gs-fond), .8); }
+  .gs-origines { display: flex; flex-direction: column; box-sizing: border-box; padding: calc(28 * var(--u)) 0; }
+  .gs-origines > :is(h1, .gs-debuts, article, .gs-commencer) { position: static; width: auto; }
+  .gs-origines > :is(h1, article, .gs-commencer) { margin-inline: calc(36 * var(--u)); }
+  .gs-origines > .gs-debuts { flex: 0 1 auto; min-height: calc(200 * var(--u)); margin-block: calc(18 * var(--u)); }
+  .gs-debuts :is(.gs-debut, p) { padding-inline: calc(36 * var(--u)); margin-left: 0; }
+  .gs-debut:not(.choisi) span, .gs-debuts > p, .gs-debut.ferme, .gs-qui { display: none; }
+  .gs-origines > article { flex: 1 1 0; min-height: calc(420 * var(--u)); font-size: calc(26 * var(--u)); }
+  .gs-origines > .gs-commencer { flex: none; margin-top: calc(18 * var(--u)); }
+  .gs-commencer .gs-discret { padding: calc(12 * var(--u)); font-size: calc(24 * var(--u)); }
+  .gs-qui:has(input) { display: flex; position: static; width: auto; margin-inline: calc(36 * var(--u)); align-items: center; gap: calc(20 * var(--u)); }
+  .gs-qui:has(input) > span { display: none; }
+  .gs-qui input { flex: 1 1 auto; width: auto; min-width: 0; text-align: left; font-size: calc(min(44, 900 / var(--lettres)) * var(--u)); }
+  .gs-sexe { flex: none; margin: 0; }
+  .gs-volets { margin-left: calc(36 * var(--u)); }
+  .gs-sous { grid-template-columns: 1fr; padding-inline: calc(36 * var(--u)); }
+  .gs-sous .gs-metier { padding-block: calc(13 * var(--u)); }
+  .gs-origines > .gs-heros { left: auto; right: calc(10 * var(--u)); top: calc(20 * var(--u)); bottom: auto; width: calc(250 * var(--u)); height: calc(370 * var(--u)); pointer-events: none; }
+  .gs-origines:has(> .gs-heros) > .gs-debuts { min-height: calc(320 * var(--u)); margin-right: calc(260 * var(--u)); }
+  .gs-fond { display: none; }
+  .gs-compagnie > .gs-outils { justify-content: flex-end; }
+  .gs-compagnie > h1 { left: calc(28 * var(--u)); }
+  .gs-compagnie > .gs-bagages { left: calc(30 * var(--u)); }
+  .gs-rang { left: calc(14 * var(--u)); right: calc(14 * var(--u)); top: calc(150 * var(--u)); bottom: 60%; }
+  .gs-pied { height: calc(290 * var(--u)); }
+  .gs-ordres { left: 0; right: 0; top: 41%; bottom: 0; width: auto; max-height: none; }
+  .gs-compagnie > .gs-poste { left: calc(30 * var(--u)); top: calc(156 * var(--u)); right: calc(28 * var(--u)); font-size: calc(26 * var(--u)); }
+  .gs-recrutement > h1 { top: calc(84 * var(--u)); }
+  .gs-recrutement > .gs-bagages { top: calc(194 * var(--u)); }
+  .gs-recrutement .gs-rang { left: calc(14 * var(--u)); right: calc(14 * var(--u)); top: calc(230 * var(--u)); bottom: 56%; gap: 0; }
+  .gs-recrues { height: 55%; flex-direction: column; justify-content: flex-start; gap: calc(18 * var(--u)); padding: calc(34 * var(--u)) calc(24 * var(--u)); overflow: auto; }
+  .gs-recrues > * { flex: none; }
+  .gs-recrue { grid-template-columns: calc(170 * var(--u)) 1fr; min-height: calc(230 * var(--u)); }
+  .gs-recrue > div > span, .gs-papier p { font-size: calc(25 * var(--u)); }
+  .gs-chrome .gs-engager { padding: calc(18 * var(--u)) calc(34 * var(--u)); font-size: calc(27 * var(--u)); }
+  .gs-recrue > small { font-size: calc(22 * var(--u)); }
+  .gs-papier { margin-bottom: calc(20 * var(--u)); }
+}
+/* couché : 760 cotes de haut */
+@media (max-height: 500px) and (orientation: landscape) {
+  .grande-scene, .gs-voile { --u: calc(100vh / 760); }
+  .gs-touche { display: none; }
+  .gs-chrome > .gs-outils { top: calc(12 * var(--u)); gap: 0; }
+  .gs-outils .gs-outil { padding: calc(20 * var(--u)) calc(16 * var(--u)); font-size: calc(23 * var(--u)); }
+  .gs-nouvelles { bottom: calc(40 * var(--u)); width: calc(620 * var(--u)); }
+  .gs-conversation { left: calc(260 * var(--u)); right: 0; bottom: 0; grid-template-columns: 1fr 1fr; min-height: calc(330 * var(--u)); }
+  .gs-conversation.sans-visage { left: 0; }
+  .gs-visage { width: calc(330 * var(--u)); height: calc(380 * var(--u)); }
+  .gs-dit { padding-left: calc(100 * var(--u)); }
+  .gs-reponses { max-height: 80vh; overflow: auto; }
+  .gs-reponses .gs-reponse { grid-template-columns: 1fr auto; padding: calc(16 * var(--u)) calc(30 * var(--u)); font-size: calc(25 * var(--u)); }
+  .gs-reponse small { grid-column: 1 / 3; font-size: calc(21 * var(--u)); }
+  .gs-page { max-height: 96vh; box-sizing: border-box; overflow: auto; }
+  .gs-origines > h1 { top: calc(24 * var(--u)); }
+  .gs-debuts { top: calc(100 * var(--u)); bottom: calc(16 * var(--u)); width: calc(520 * var(--u)); }
+  .gs-debut:not(.choisi) span { display: none; }
+  .gs-sous .gs-metier { padding-block: calc(12 * var(--u)); }
+  .gs-qui input { font-size: calc(min(44, 800 / var(--lettres)) * var(--u)); }
+  .gs-heros { left: calc(520 * var(--u)); bottom: calc(150 * var(--u)); width: calc(360 * var(--u)); height: calc(520 * var(--u)); }
+  .gs-qui { left: calc(500 * var(--u)); bottom: calc(40 * var(--u)); width: calc(400 * var(--u)); }
+  .gs-qui span { display: none; }
+  .gs-origines article { left: auto; width: calc(580 * var(--u)); top: calc(36 * var(--u)); bottom: calc(190 * var(--u)); }
+  .gs-commencer { width: calc(580 * var(--u)); bottom: calc(24 * var(--u)); }
+  .gs-fond { display: none; }
+  .gs-rang { top: calc(150 * var(--u)); bottom: calc(20 * var(--u)); }
+  .gs-pied { height: calc(360 * var(--u)); }
+  .gs-ordres { top: calc(90 * var(--u)); max-height: calc(650 * var(--u)); box-sizing: border-box; }
+  .gs-recrutement > :is(.gs-poste, .gs-bagages) { top: calc(104 * var(--u)); }
+  .gs-recrutement > .gs-bagages { top: calc(136 * var(--u)); }
+  .gs-recrutement .gs-rang { left: calc(20 * var(--u)); right: auto; width: calc(560 * var(--u)); top: calc(170 * var(--u)); bottom: calc(16 * var(--u)); gap: 0; }
+  .gs-recrues { left: calc(600 * var(--u)); top: calc(90 * var(--u)); height: auto; flex-direction: column; justify-content: flex-start; padding: calc(30 * var(--u)) calc(24 * var(--u)); overflow: auto; }
+  .gs-recrues > * { flex: none; }
+  .gs-recrue { min-height: calc(210 * var(--u)); }
+  .gs-papier { margin-bottom: calc(20 * var(--u)); }
+}

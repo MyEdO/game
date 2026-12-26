@@ -92,7 +92,7 @@ describe('Plaies ouvertes', () => {
   it('Corps 86 contracte une Blessure Purulente à incubation tirée, déjà prise en compte pour le Test quotidien', () => {
     // CRB 038 l.167, CRB 039 l.63-69+173
     const h = heros();
-    const critique = resolveCritique('crb', h, 'corps', aucunDe, { forcedRoll: 86 }, cat);
+    const critique = resolveCritique('crb', h, 'corps', { forcedRoll: 86 }, cat);
     applyOps(h, critique.ops.filter((op) => op.op === 'contractDisease'), {
       catalogue: cat, auteurId: null, idNeuf: idsDeTest, now: 0, onTempsDeMaladie: auxDes(deFixe(3), cat),
     });

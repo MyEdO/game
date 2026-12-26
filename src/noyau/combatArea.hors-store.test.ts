@@ -11,7 +11,7 @@ import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import { elanFixe } from '../engine/elan.testkit';
 import { deFixe, desEnSuite } from '../engine/dice.testkit';
 import { rollTest } from '../engine/tests';
-import { JET_DE_TEST } from '../engine/tests.testkit';
+import { JET_DE_TEST, verdictFixe, drFixe } from '../engine/tests.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { resolveWeaponArea, areaTargets, blastRadiusTiles, type AreaHit } from './combatArea';
 import { resolveQualities } from '../engine/qualities/dispatch';
@@ -307,8 +307,8 @@ describe('l’aire d’un tir qui abat sa cible (LDB 62 l.254 ; AA 08 l.93)', ()
 
   it('la bordée : la pièce qui tire après la chute de la cible frappe encore son aire (MDG 14 l.128)', () => {
     const { get, set, atk, cible, voisin } = devantLaCible();
-    const jet = { piece: true, label: 'Tir de batterie', base: 0, modifier: 0, target: 0, roll: 31, sl: 1, success: true } as never;
-    const tir = { tireurId: atk.id, weapon: rangedWeapon([{ id: EXPLOSION, value: 3 }], 60, 8), jet };
+    const issue = { success: verdictFixe(true), sl: drFixe(1) };
+    const tir = { tireurId: atk.id, weapon: rangedWeapon([{ id: EXPLOSION, value: 3 }], 60, 8), issue, de: 31 };
     jouerLesTirsDeBordee(get, set, { passe: PASSE, targetId: cible.id, actedAvant: false, tirs: [tir] });
     draineEtapes(get, 20);
     const apresUne = 20 - voisin.wounds.current;

@@ -1,6 +1,7 @@
 /** LDB 18 l.71, l.74 ; AA 07 l.96. */
 import { describe, it, expect, vi } from 'vitest';
 import { resolveCritique } from './critical';
+import { lancerDuTableau } from './critical.testkit';
 import { fireCritTriggers, poserLesSequelles, stampCriticalEscalation } from './trauma';
 import { spellOps, type FlowTestNode } from './flowCore';
 import { faitsDe } from './faits';
@@ -62,22 +63,22 @@ const hasCondOp = (ops: ReturnType<typeof spellOps>, id: string) =>
 /** LDB 18 l.71 ; AA 07 l.96. */
 describe('occurrence d’une rangée de Critique', () => {
   it('première occurrence → la séquelle de base et l’id de la rangée', () => {
-    const crit = resolveCritique('ldb', C(), 'tete', deFixe(4), undefined, cat);
+    const crit = resolveCritique('ldb', C(), 'tete', { forcedRoll: lancerDuTableau('ldb', 'tete', deFixe(4), cat) }, cat);
     expect(crit.critique.rangee.id).toBe(recurrent);
     expect(crit.traumas.map((t) => t.traumaId)).toEqual([trouble]);
   });
 
   it('une récidive remplace la séquelle de base et conserve l’opération immédiate', () => {
     const c = C({ critEntriesSuffered: [recurrent] });
-    const crit = resolveCritique('ldb', c, 'tete', deFixe(4), undefined, cat);
+    const crit = resolveCritique('ldb', c, 'tete', { forcedRoll: lancerDuTableau('ldb', 'tete', deFixe(4), cat) }, cat);
     expect(crit.traumas.map((t) => t.traumaId)).toEqual([recidive]);
     expect(hasCondOp(crit.ops, 'assourdi')).toBe(false);
     expect(crit.ops).toContainEqual({ op: 'wounds', amount: 2, ignoreTB: true, ignoreAP: true });
   });
 
   it('le second jeu de Critiques lit aussi sa clause de récidive', () => {
-    const premiere = resolveCritique('aa', C(), 'tete', deFixe(3), undefined, cat);
-    const seconde = resolveCritique('aa', C({ critEntriesSuffered: [`${recurrent}-aa`] }), 'tete', deFixe(3), undefined, cat);
+    const premiere = resolveCritique('aa', C(), 'tete', { forcedRoll: lancerDuTableau('aa', 'tete', deFixe(3), cat) }, cat);
+    const seconde = resolveCritique('aa', C({ critEntriesSuffered: [`${recurrent}-aa`] }), 'tete', { forcedRoll: lancerDuTableau('aa', 'tete', deFixe(3), cat) }, cat);
     expect(premiere.critique.rangee.id).toBe(`${recurrent}-aa`);
     expect(premiere.traumas.map((t) => t.traumaId)).toEqual([trouble]);
     expect(seconde.traumas.map((t) => t.traumaId)).toEqual([recidive]);
@@ -91,7 +92,7 @@ describe('occurrence d’une rangée de Critique', () => {
     const lireC = vi.spyOn(politique, 'catalogueBranche').mockReturnValue(c);
     try {
       const cas = essais.map(({ catalogue, porteur }) => {
-        const critique = resolveCritique('ldb', porteur, 'tete', deFixe(4), undefined, catalogue);
+        const critique = resolveCritique('ldb', porteur, 'tete', { forcedRoll: lancerDuTableau('ldb', 'tete', deFixe(4), catalogue) }, catalogue);
         applyOps(porteur, critique.ops, { catalogue, auteurId: null, idNeuf: idsDeTest });
         const faits = faitsDe(poserLesSequelles(porteur, critique.traumas));
         return { rangee: critique.critique.rangee.id, pb: porteur.wounds.current,
@@ -111,7 +112,7 @@ describe('occurrence d’une rangée de Critique', () => {
 /** LDB 18 l.74. */
 describe('Test différé armé par une rangée de Critique', () => {
   it('résoudre la rangée avec la clause arme le Test différé à la tête', () => {
-    const crit = resolveCritique('ldb', C(), 'tete', deFixe(5), undefined, cat);
+    const crit = resolveCritique('ldb', C(), 'tete', { forcedRoll: lancerDuTableau('ldb', 'tete', deFixe(5), cat) }, cat);
     expect(crit.critique.rangee.id).toBe(declencheur);
     const trig = crit.traumas.find((t) => t.critTrigger)?.critTrigger;
     expect(trig).toMatchObject({ location: 'tete', whileCondition: 'extenue', test: { test: { difficulty: 'intermediaire' } } });
@@ -119,7 +120,7 @@ describe('Test différé armé par une rangée de Critique', () => {
   });
 
   it('la rangée sans cette clause dans le second jeu n’arme aucun Test', () => {
-    const crit = resolveCritique('aa', C(), 'tete', deFixe(5), undefined, cat);
+    const crit = resolveCritique('aa', C(), 'tete', { forcedRoll: lancerDuTableau('aa', 'tete', deFixe(5), cat) }, cat);
     expect(crit.critique.rangee.id).toBe(`${declencheur}-aa`);
     expect(crit.traumas.some((t) => t.critTrigger)).toBe(false);
   });
@@ -153,7 +154,7 @@ describe('Test différé armé par une rangée de Critique', () => {
 
   it('le Critique suivant rend le Test différé et ne joue aucune de ses branches', () => {
     const c = C({ traumas: [armed()], conditions: [extenue] });
-    const crit = resolveCritique('ldb', c, 'tete', deFixe(2), undefined, cat);
+    const crit = resolveCritique('ldb', c, 'tete', { forcedRoll: lancerDuTableau('ldb', 'tete', deFixe(2), cat) }, cat);
     expect(crit.critique.rangee.id).toBe(apres);
     const noeud = crit.testFlow;
     if (noeud?.kind !== 'test') throw new Error('Test différé attendu');

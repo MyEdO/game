@@ -472,16 +472,50 @@ describe('la création d’un héros au gabarit du kit', () => {
     expect(page0().querySelector('.bulle-refus')).toBeNull();
   });
 
-  it('la fenêtre qui tient la main : posée devant le parcours, inerte sous elle, son geste jouable ; sans elle, le parcours joue', () => {
-    const lancer = bouton('lancer', 'Lancer le dé', { focus: true });
-    const jet: Jet = { type: 'jet', id: 'jets/0/0', ton: 'neutre', libelle: 'Race au d100', qui: null, combattant: null, cible: null, resultat: null, dr: null, verdict: null, modificateurs: [], detail: null };
-    const page = poser({ ...zones('chars', [METHODE]), 'fenetre.titre': [ligne('titre', 'Race')], 'fenetre.corps': [jet], 'fenetre.gestes': [lancer] });
+  /** Un dé de la création encore à lancer, à fixer d'un formulaire. */
+  const JET: Jet = { type: 'jet', id: 'jets/0/0', ton: 'neutre', libelle: 'Race au d100', qui: null, combattant: null, cible: null, resultat: null, dr: null, verdict: null, modificateurs: [], detail: null };
+  const FIXER: Formulaire = { type: 'formulaire', id: 'fixer', libelle: 'Fixer le dé', verbe: 'fixer', focus: false, refus: null, champs: [
+    { type: 'saisieNombre', id: 'fixer/roll', nom: 'roll', optionnel: false, ton: 'neutre', libelle: 'Dé', valeur: 7, min: 1, max: 100, pas: 1 }] };
+  const poserUneRangee = (id: string) => bouton(`rangees/${id}`, id, { jeu: { type: 'fixer', args: [id] } });
+  const rangees = (...ids: string[]): Choix => ({ ...choix('rangees', ids.map(poserUneRangee)), type: 'liste', libelle: 'Choisir la rangée' });
+  const jeuDe = (el: Element | HTMLElement | null) => JSON.parse((el as HTMLElement).dataset.jeu!) as Jeu;
+
+  it('la fenêtre qui demande un choix : posée devant le parcours, inerte sous elle, son geste jouable ; sans elle, le parcours joue', () => {
+    const prendre = bouton('prendre', 'Prendre', { focus: true });
+    const page = poser({ ...zones('chars', [METHODE]), 'fenetre.titre': [ligne('titre', 'Variante')], 'fenetre.corps': [JET], 'fenetre.gestes': [prendre, choix('option', [bouton('option/0', 'Cornu')])] });
     expect(page.querySelector('.parcours-par-etapes')!.hasAttribute('inert')).toBe(true);
     const fenetre = page.querySelector<HTMLElement>('.scene-fixe > [data-piece="fenetre"]')!;
     expect(fenetre.dataset.rect).toBe(CADRES.fenetre.join(' '));
-    expect([fenetre.querySelector('.ruban')!.textContent, fenetre.querySelector<HTMLElement>('[data-zone="fenetre.gestes"] .plaque.armee')!.dataset.id]).toEqual(['Race', 'lancer']);
+    expect(fenetre.querySelector('.ruban')!.textContent).toBe('Variante');
     expect(fenetre.closest('.parcours-par-etapes')).toBeNull();
     expect([page0().querySelector('.parcours-par-etapes')!.hasAttribute('inert'), page0().querySelector('[data-piece="fenetre"]')]).toEqual([false, null]);
+  });
+
+  it('un dé en main se pose à la place de sa valeur, son chiffre à écrire sur sa face, sans fenêtre ; les autres places inertes. MyEdO/game#7883', () => {
+    const tirage = bouton('tirage', 'Race au d100');
+    const page = poser({ ...zones('species', [tirage, choix('famille', [bouton('famille/0', 'Humains')])]), 'fenetre.titre': [ligne('titre', 'Race')], 'fenetre.corps': [JET], 'fenetre.gestes': [bouton('lancer', 'Lancer le dé', { focus: true }), FIXER, rangees('humains', 'nains')] });
+    expect(page.querySelector('[data-piece="fenetre"]')).toBeNull();
+    const auDe = place(page, 'rangee-1')!;
+    const form = auDe.querySelector<HTMLFormElement>('form[data-verbe="fixer"]')!;
+    expect([form.querySelector('.de-a-ecrire input')!.getAttribute('value'), [...form.querySelectorAll('.gestes-du-de button')].map((b) => b.textContent!.trim())]).toEqual(['7', ['Fixer le dé', 'Lancer le dé']]);
+    const arbre = JSON.parse(auDe.querySelector<HTMLElement>('[data-arbre]')!.dataset.arbre!) as { entrees: { nom: string }[] };
+    expect(arbre.entrees.map((e) => e.nom), 'les rangées hors de la page, à choisir sous le dé').toEqual(['humains', 'nains']);
+    expect(['rangee-1', 'colonne-1'].map((nom) => place(page, nom)!.hasAttribute('inert'))).toEqual([false, true]);
+    expect(['#etapes', '#pas', '#detail'].map((s) => page.querySelector(s)!.hasAttribute('inert'))).toEqual([true, true, true]);
+  });
+
+  it('les rangées que la page montre déjà se choisissent dans sa liste, sans être redites sous le dé. MyEdO/game#7883', () => {
+    const famille = choix('famille', [bouton('famille/0', 'Humains', { jeu: poserUneRangee('humains').jeu })]);
+    const page = poser({ ...zones('species', [bouton('tirage', 'Race au d100'), famille]), 'fenetre.corps': [JET], 'fenetre.gestes': [bouton('lancer', 'Lancer le dé'), FIXER, rangees('humains')] });
+    expect([place(page, 'colonne-1')!.hasAttribute('inert'), jeuDe(place(page, 'colonne-1')!.querySelector('[data-jeu]'))]).toEqual([false, famille.valeurs[0].jeu]);
+    expect(place(page, 'rangee-1')!.querySelector('[data-arbre]')).toBeNull();
+  });
+
+  it('le dé en main se pose où est l’élément qui l’a appelé. MyEdO/game#7883', () => {
+    const page = document.createElement('main');
+    const titre = { ...ligne('page', 'titre'), etapes: [bouton('details', 'Identité', { presse: true })] };
+    page.innerHTML = parcoursParEtapes({ ...zones('details', [bouton('nom', 'Tirer un nom'), bouton('physique', 'Tirer le physique')]), 'creation.titre': [titre], 'fenetre.corps': [JET], 'fenetre.gestes': [bouton('lancer', 'Lancer le dé')] }, CREATION, dessins, { tire: 'physique' });
+    expect(['rangee-1', 'rangee-3'].map((nom) => !!place(page, nom)!.querySelector('.de-en-main'))).toEqual([false, true]);
   });
 
   it('la compagnie en bande : chaque héros au rang, son portrait et ce qu’il est, sans ses mesures ; sans personne, ce qu’elle en dit ; aucun socle', () => {

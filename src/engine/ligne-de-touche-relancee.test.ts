@@ -5,7 +5,7 @@ import { resolveMelee, coupAuJet } from './combat';
 import { reverseRoll } from './tests';
 import type { Combatant, Weapon } from './types';
 import type { RNG } from './dice';
-import { desEnSuite } from './dice.testkit';
+import { desEnSuite, desDe } from './dice.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
 
 /** L'entrée du coup au jet porte la Localisation relancée : LDB 18 l.53, l.55 ; AA 07 l.32. */
@@ -23,7 +23,7 @@ const des = (...d: number[]): RNG => desEnSuite(d);
 describe('l’entrée du coup au jet (`coupAuJet`)', () => {
   it('double 22 : le lieu est à tirer, puis celui du dé, jamais le Bras gauche de l’inversion', () => {
     const a = combattant('A'), d = combattant('D');
-    const res = resolveMelee(a, d, epee, des(22), { defense: 'aucune' });
+    const res = resolveMelee(a, d, epee, desDe(des(22)), { defense: 'aucune' });
     expect(hitLocationByShape(reverseRoll(22))).toBe('brasG');
     const { entree } = coupAuJet(d, res, epee, a);
     expect(entree).toMatchObject({ sorte: 'coup', issue: { id: 'touche' }, chiffres: { relance: 'aTirer' } });
