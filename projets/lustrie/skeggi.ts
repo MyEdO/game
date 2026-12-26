@@ -4,6 +4,7 @@
 import type { ContenuDUnJeu } from '../../src/hote/contenu';
 import { partieDeCampagne } from '../../src/hote/partieDeCampagne';
 import { campagneDuPaquet, PA_PER_CO, type BuiltinCampaign, type ProfilsDeCompagnie, type ReglageDuTour } from '../../src/noyau';
+import { CARACTERES_DE_SKEGGI } from './caracteres';
 import { prets } from './herosPrets';
 import { PEUPLES_DE_SKEGGI } from './peuplesDeSkeggi';
 import skeggiProjet from './skeggi-projet.json';
@@ -188,7 +189,7 @@ const JUSTICE_DE_SKEGGI = {
  *  Étapes de la jungle (`voyage-etapes`, Lustria 83 l.11), un trajet durant sa distance à sa vitesse (EDOC 08 l.9 ;
  *  valeur d'adaptation MyEdO/game#7616), les jeux de taverne d'un seul Test (`jeux-de-taverne-rapides`,
  *  NADJ 16 l.9-11), et le niveau de Carrière reconnu en jeu (`avancement-reconnu-en-jeu`,
- *  MyEdO/game#7827) ; sa seule campagne, ni scénario de test ni fiche de dossier. */
+ *  MyEdO/game#7827), des compagnons qui ont un caractère (`caractere-des-compagnons`, MyEdO/game#7915) ; sa seule campagne, ni scénario de test ni fiche de dossier. */
 export const contenu: ContenuDUnJeu<typeof LIVRE_DE_SKEGGI> = {
   id: 'lustrie-skeggi',
   formatDuContenu: null,
@@ -196,7 +197,7 @@ export const contenu: ContenuDUnJeu<typeof LIVRE_DE_SKEGGI> = {
   offreLesPretires: true,
   richesseDeDepartDeCompagnie: { gold: 20, silver: 0, brass: 0 },
   profilsDeCompagnie: PROFILS, reglageDuTour: REGLAGE_DU_TOUR,
-  composition: { regles: { 'voyage-etapes': true, 'avancement-reconnu-en-jeu': true, 'jeux-de-taverne': true, 'jeux-de-taverne-rapides': true }, coeur: '5e', livre: LIVRE_DE_SKEGGI, modifications: { effectTables: JUSTICE_DE_SKEGGI, activities: { 'payer-l-amende': { label: 'Racheter sa liberté' } }, ...TEXTES_COURTS } },
+  composition: { regles: { 'voyage-etapes': true, 'avancement-reconnu-en-jeu': true, 'caractere-des-compagnons': true, 'jeux-de-taverne': true, 'jeux-de-taverne-rapides': true }, coeur: '5e', livre: LIVRE_DE_SKEGGI, modifications: { effectTables: { ...JUSTICE_DE_SKEGGI, ...CARACTERES_DE_SKEGGI }, activities: { 'payer-l-amende': { label: 'Racheter sa liberté' } }, ...TEXTES_COURTS } },
   tailleDuGroupe: 4,
   campagnes: [paquet],
   scenarios: [],

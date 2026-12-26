@@ -249,14 +249,14 @@
 .gs-buste { grid-row: 1 / 4; position: relative; overflow: hidden; background: #00000055; }
 .grande-scene .gs-buste :is(.portrait, .portrait > div, svg) { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; clip-path: none; }
 .grande-scene .gs-buste .portrait::before, .grande-scene .gs-buste .portrait::after { display: none; }
-.gs-recrue > div { padding: calc(18 * var(--u)) calc(16 * var(--u)) 0 0; }
+.gs-recrue > div { padding: calc(10 * var(--u)) calc(16 * var(--u)) 0 0; }
 .gs-recrue b { display: block; font: 500 calc(34 * var(--u))/1.05 "Grenze Gotisch", serif; }
 .gs-recrue > div > span { display: block; margin-top: calc(6 * var(--u)); font: calc(21 * var(--u))/1.25 "Alegreya Sans", sans-serif; color: var(--gs-os-2); }
 .gs-recrue > div > .gs-gages { font-weight: 700; color: var(--gs-or); }
 .gs-chrome .gs-engager { justify-self: start; padding: calc(12 * var(--u)) calc(30 * var(--u)); background: var(--gs-voile); font: 700 calc(22 * var(--u)) "Alegreya Sans", sans-serif; text-align: center; }
 .gs-chrome .gs-engager:hover { background: #d64b38; }
 .gs-chrome .gs-engager[aria-disabled="true"] { background: #ffffff14; color: var(--gs-os-2); }
-.gs-recrue .gs-engager { margin-bottom: calc(18 * var(--u)); }
+.gs-recrue .gs-engager { margin-bottom: calc(14 * var(--u)); }
 .gs-recrue > small { grid-column: 2; margin: calc(-10 * var(--u)) calc(16 * var(--u)) calc(14 * var(--u)) 0; font: calc(18 * var(--u))/1.25 "Alegreya Sans", sans-serif; color: var(--gs-perte); }
 .gs-affiche { flex: 0 1 calc(500 * var(--u)); min-width: 0; display: flex; flex-direction: column; justify-content: space-between; }
 .gs-papier { padding: calc(20 * var(--u)) calc(26 * var(--u)); background: var(--gs-toile); color: #2b1a10; transform: rotate(-1deg); box-shadow: 0 calc(6 * var(--u)) calc(18 * var(--u)) #0008; }

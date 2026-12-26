@@ -3589,7 +3589,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
       const { personne } = e;
       if ('entite' in personne) {
         const { id } = personne.entite;
-        const engagement = engagementDuPersonnage(garanti(env.get().scene?.entities.find((x) => x.id === id), id, e.type), catalogue);
+        const engagement = engagementDuPersonnage(garanti(env.get().scene?.entities.find((x) => x.id === id), id, e.type), catalogue, personne.nom);
         const connus = new Set(env.get().party.map((h) => h.id));
         if (!engagement || !recruterLeHeros(env.get, env.set, engagement, e.compagnie?.id, A_GAGES)) return;
         removeEntity(env.get, env.set, id);

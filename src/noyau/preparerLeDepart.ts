@@ -183,7 +183,7 @@ interface PosteEnVue { activite: { id: string; nom: string } | null; qui: string
  *  il n'y en a pas) et celui qui la pose ou la retire. MyEdO/game#5602 */
 export interface RecrutementEnVue {
   poste: string;
-  candidats: (Pick<CandidatEnVue, 'id' | 'metier' | 'valeur' | 'gages' | 'refus'> & { nom: string; competence: string; geste: GesteDuNoyau })[];
+  candidats: (Pick<CandidatEnVue, 'id' | 'metier' | 'trait' | 'valeur' | 'gages' | 'refus'> & { nom: string; competence: string; geste: GesteDuNoyau })[];
   affiche: (AfficheEnVue & { posee: boolean; autresGages: GesteDuNoyau | null; geste: GesteDuNoyau }) | null;
   retour: GesteDuNoyau;
 }
@@ -300,8 +300,8 @@ function recrutementEnVue(s: EtatDuDepart, vers: IdDeLieu): RecrutementEnVue | n
   const suivants = affiche && affiche.offres[(affiche.offres.indexOf(affiche.gages) + 1) % affiche.offres.length];
   return {
     poste: garanti(entreeDe('activities', poste, cat), poste, 'poste cherché').label,
-    candidats: candidatsDuDepart(s).map(({ id, heros, metier, competence, valeur, gages, refus }) => ({
-      id, nom: heros.label, metier, competence: competence ? refLabel('skills', competence, undefined, cat) : '', valeur, gages, refus, geste: choix('engager', id),
+    candidats: candidatsDuDepart(s).map(({ id, heros, metier, trait, competence, valeur, gages, refus }) => ({
+      id, nom: heros.label, metier, trait, competence: competence ? refLabel('skills', competence, undefined, cat) : '', valeur, gages, refus, geste: choix('engager', id),
     })),
     affiche: affiche && {
       ...afficheEnVue(s, { compagnie: s.compagnieDuGroupe, poste: { activite: poste }, vers, gages: affiche.gages }), posee: affiche.posee,
