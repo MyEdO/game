@@ -56,6 +56,7 @@ export const FILE_CONCEPTS = new Map([
   ['src/engine/croissances.ts', "Croissance d'un lieu : valeur écrite, établissements bâtis, croissance qui vaut pour lui"],
   ['src/engine/jauges.ts', "Jauges nommées : état sur le porteur, compte d'un facteur, recalcul périodique, paliers et leurs passifs"],
   ['src/engine/faitsDeJauge.ts', "Jouer l'op `jauge` : variation ou facteur, palier atteint et lignes de journal"],
+  ['src/engine/fichesFigees.ts', 'Fiches figées le temps d’une lecture : chaque collecte ne s’y fait qu’une fois'],
   ['src/engine/fixedDie.ts', 'Dés fixés'],
   ['src/engine/capabilities.ts', "Capacités d'entité (aptitudes)"],
   ['src/engine/careerSlots.ts', "Carrières : emplacements, statut en carrière"],
