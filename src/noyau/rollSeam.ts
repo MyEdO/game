@@ -253,7 +253,7 @@ export function composeRollLabel(actor: Combatant | undefined, action: string, t
 
 /*
  * FABRIQUES DE FORME du libellé d'étape (#1318 V8a₁) — minteur (c), la famille de `composeRollLabel`.
- * Chacune rend un GABARIT du catalogue (`step.*`, `i18n/messages/fr.ts`) : une étape N+1 d'une forme
+ * Chacune rend un GABARIT du catalogue (`step.*`, `i18n/messages/fr/`) : une étape N+1 d'une forme
  * déjà connue est UN appel, ZÉRO clé neuve. Les parties variables sont elles-mêmes des `PlayerText` —
  * un littéral FR ne s'y glisse pas, et une 2ᵉ langue réordonne le gabarit sans toucher aux call-sites.
  */

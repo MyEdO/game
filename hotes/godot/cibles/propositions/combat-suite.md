@@ -13,7 +13,7 @@ ou la fenêtre du bas qui prend sa place ; le Test spectaculaire de Puissance et
 au-dessus du bandeau (gabarit 7). `bataille-de-masse-preparation` est un état de l'écran `interlude`.
 Rien n'est validé : chaque « choix à valider » attend l'utilisateur.
 
-Textes repris du jeu : libellés de `src/i18n/messages/fr.ts` (« Surincantation », « {restant} pas sur {budget} »,
+Textes repris du jeu : libellés de `src/i18n/messages/fr/` (« Surincantation », « {restant} pas sur {budget} »,
 « Cibles supplémentaires : … à cliquer sur la carte », « Contrer seul », « S’unir », « Passer », « Déclarer »,
 « Dissipation », « Dissiper », « Focalisation », « Focalisation : {dr}/{ni} DR. », « Incantation Critique », « Puissance
 totale », « Force inéluctable », « Résistance », « Corruption », « Nature de la Corruption », « Je te renie ! », « Maladresse », « Se désengager »,

@@ -14,7 +14,7 @@ en onglets, « Action », « Situation », « Gestes ») et ses
 `sources/combat/` garde les socles de la cour (`cour.js`, `socle.js` et leurs feuilles) ; les pièces du jet sont au kit (`hotes/kit/jet.ts`, `jet.css`).
 Rien n'est validé : chaque « choix à valider » attend l'utilisateur.
 
-Textes repris du jeu : libellés de `src/i18n/messages/fr.ts` (« Localisation », « Au hasard », « Retenir ses coups »,
+Textes repris du jeu : libellés de `src/i18n/messages/fr/` (« Localisation », « Au hasard », « Retenir ses coups »,
 « Début du round », « Agir en premier », « Commencer le round », « Incantation », « Victoire », « Défaite », les six
 localisations) ; critique « Coup percutant » verbatim de `src/data/criticals.json` ; malus de visée −20 (LDB 14 l.73,
 `src/engine/combat.ts:1047`).
@@ -130,7 +130,7 @@ localisations) ; critique « Coup percutant » verbatim de `src/data/criticals.j
   perdues ; à droite le nom du Critique en gothique et le texte du livre en sérif droit ; un seul geste « Continuer ».
 - La barre de l'Orc compte le coup et le Critique (LDB 14 l.3) : 9 / 14 dans l'ordre et sur le pion, soit
   10 dégâts − 7 (BE 4 + PA 3, `src/data/creatures.json`) = 3 Blessures, puis les 2 du Critique (LDB 18 l.65). Le
-  journal dit le coup au format du jeu (`touche.chiffree`, `touche.critique`, `src/i18n/messages/fr.ts:103-105`).
+  journal dit le coup au format du jeu (`touche.chiffree`, `touche.critique`, `src/i18n/messages/fr/`).
 - À valider : le DR net d'exemple du coup (+4, avec les Dégâts +6 du bâton) ; l'état montré est celui d'après
   l'application des deux pertes.
 
@@ -171,7 +171,7 @@ localisations) ; critique « Coup percutant » verbatim de `src/data/criticals.j
 
 ## fin-defaite, fin-fuite, fin-repli, fin-aneantissement (F2)
 - Un cartouche par fenêtre du noyau, titre et bouton au libellé du jeu (`fenetre.*`, `verbe.*.fermer`,
-  `src/i18n/messages/fr.ts:388-390`, `fr.ts:503-505`) : « Défaite » et « Reprendre » ; « Combat rompu » et « Reprendre » ; « Repoussés » et
+  `src/i18n/messages/fr/`) : « Défaite » et « Reprendre » ; « Combat rompu » et « Reprendre » ; « Repoussés » et
   « Poursuivre la bataille » ; « Le groupe a péri » et « Retour au menu ».
 - Verbes : `fenetreFermer('defaite')`, `fenetreFermer('fuite')`, `fenetreFermer('repli')`, `fenetreFermer('aneantissement')`.
 - Réfs : le repli est la défaite d'une Scène de combat de bataille de masse, la bataille continue (ADE II 08 l.175,
@@ -215,8 +215,7 @@ portés, pictogrammes) ; les états vivent dans `sources/combat/cour.js`.
   `jetLancer('defense')` ; « Résilience », `jetForcerLaReussite('defense')`. Pas d'« Annuler » : le flux n'en a pas.
 - Réfs : LDB 13 l.167 (réaction), LDB 13 l.123, AA 13 l.76-84 (Porte-bouclier : bouclier, 2 Avantages, une fois par
   Round), LDB 10 l.1028-1037 (Riposte : arme Rapide) ; ce que le noyau offre : `src/noyau/fenetreDeDefense.ts:118-140` ;
-  libellés `reglage.defense.*`, `defense.porteBouclier`, `defense.secondaire` (`src/i18n/messages/fr.ts:123-125`,
-  `fr.ts:222-225`).
+  libellés `reglage.defense.*`, `defense.porteBouclier`, `defense.secondaire` (`src/i18n/messages/fr/`).
 - À valider : deux images parce que le noyau n'offre jamais Porte-bouclier et Riposte ensemble (l'un veut un bouclier
   qui pare, l'autre une arme Rapide) ; la Rapière de `defense-riposte` est un exemple hors de la fiche de Berta ;
   colonnes inégales (330, centre, 384) pour loger le dé tombé de l'attaquant ; un réglage que le jet n'offre pas est
@@ -229,7 +228,7 @@ portés, pictogrammes) ; les états vivent dans `sources/combat/cour.js`.
   Tireuse : « Viser », « Recharger » (fermée : aucune arme à recharger), pastille « Munition ». Chef de pièce :
   « Recharger », « Diriger l'équipe », et « Quitter la pièce » dans la niche du poste.
 - Une offre fermée dit sa raison en bulle au survol : « Course », « ne peut que ramper : se relever d'abord »
-  (`refus.prone`, `src/i18n/messages/fr.ts:2548`).
+  (`refus.prone`, `src/i18n/messages/fr/`).
 - États : sceaux de cire nommés, sous les mesures du meuble et sous la barre de vie des rangs de l'ordre, le cumul en
   chiffre (« Hémorragique 2 »). À Terre : Mouvement 2 / 2 et zone atteignable de deux cases (LDB 16 l.35).
 - Offres portées par une entité du champ (`surface: 'pastille-entite'`, `src/data/actions.json`) : « Monter » sur le
@@ -285,7 +284,7 @@ portés, pictogrammes) ; les états vivent dans `sources/combat/cour.js`.
   `jetLancer('attaque')`, `jetForcerLaReussite('attaque')`, `jetAnnuler('attaque')`.
 - Réfs : LDB 10 l.767-773, LDB 14 l.78 (main secondaire, −20), LDB 14 l.159, AA 07 l.59-61 ; conditions de chaque
   réglage : `src/noyau/fenetreDAttaque.ts:166-253` ; libellés `reglage.attaque.*`, `attaque.armeSecondaire`,
-  `attaque.empoigner.note` (`src/i18n/messages/fr.ts:215-221`, `fr.ts:1187`, `fr.ts:1208`).
+  `attaque.empoigner.note` (`src/i18n/messages/fr/`).
 - À valider : deux images, le noyau n'offrant « Empoigner » qu'à mains nues, sans choix d'arme ; « Des deux armes »
   allumée retire la rangée « Arme » ; « Tirer sans la corde » et « Localisation du Critique » : `jet-avant-le-de-harpon`
   et `localisation-du-critique`, plus bas.
@@ -297,7 +296,7 @@ portés, pictogrammes) ; les états vivent dans `sources/combat/cour.js`.
 - Verbes : la cible, `cliquerLaCase` ; « Renoncer au second coup », `fenetreFermer('secondeFrappe')` ; « Arrêter »,
   `fenetreFermer('frappeMortelle')`.
 - Réfs : LDB 10 l.767-773 ; LDB 14 l.5-9 (option Frappe mortelle) ; `fenetre.secondeFrappe`, `fenetre.frappeMortelle`,
-  `consigne.deuxArmes`, `consigne.frappeMortelle` (`src/i18n/messages/fr.ts:489-490`, `fr.ts:4451-4452`).
+  `consigne.deuxArmes`, `consigne.frappeMortelle` (`src/i18n/messages/fr/`).
 - À valider : aucune plaque de laiton plein (le clic du champ commet) ; les dés
   vides de l'enchaînement annoncent le jet à venir ; la cible montée et la visée de siège : `cible-montee` et
   `visee-de-siege`, plus bas.
@@ -310,7 +309,7 @@ portés, pictogrammes) ; les états vivent dans `sources/combat/cour.js`.
   `fenetreValider('debutDuRound')`.
 - Réfs : LDB 11 l.97-103 (le tir coûte l'Action et le Mouvement du tour à venir) ; LDB 17 l.25 ;
   `src/noyau/choixDeFenetre.ts:358-364`, `src/noyau/combatSlice.ts:2170` ; `verbe.debutDuRound.viser`,
-  `valeur.viser.aucun` (`src/i18n/messages/fr.ts:323`, `fr.ts:399`).
+  `valeur.viser.aucun` (`src/i18n/messages/fr/`).
 - À valider : « Préempter » est le libellé du jeu, « Tir rapide » le nom du Talent ; l'étiquette « Action et
   Mouvement » ; Berta porte ici son Arbalète.
 
@@ -332,7 +331,7 @@ portés, pictogrammes) ; les états vivent dans `sources/combat/cour.js`.
   `jetLancer('attaque')`, `jetForcerLaReussite('attaque')`, `jetAnnuler('attaque')`.
 - Réfs : ADE II 02 l.720 ; offerte au tir d'un héros dont l'arme porte `ropeMode` (`src/noyau/fenetreDAttaque.ts:182`,
   `:244-246`, `src/data/trappings.json`, `lance-harpon`) ; libellés `reglage.attaque.sansLaCorde`,
-  `attaque.sansLaCorde.noteTenue` (`src/i18n/messages/fr.ts:221`, `fr.ts:1204`).
+  `attaque.sansLaCorde.noteTenue` (`src/i18n/messages/fr/`).
 - À valider : le Lance-harpon, arme d'ogre, est hors de la fiche de Berta ; seuil 33 d'exemple (CT de Berta) ; la
   cible d'un tir en bloc sans dé, comme celle d'un sort (`vise`, `sources/combat/socle.js`).
 
@@ -343,7 +342,7 @@ portés, pictogrammes) ; les états vivent dans `sources/combat/cour.js`.
   Résilience de Berta à 0.
 - Verbes : `jetRegler('attaque', 'localisationDuCritique', lieu)`, `jetValider('attaque')`.
 - Réfs : LDB 17 l.68 ; `critiqueALocaliser` (`src/noyau/fenetreDAttaque.ts:288-291`) ;
-  `reglage.attaque.localisationDuCritique` (`src/i18n/messages/fr.ts:216`).
+  `reglage.attaque.localisationDuCritique` (`src/i18n/messages/fr/`).
 - À valider : la silhouette d'avant le dé reprise après le dé ; aucun malus affiché (le choix est gratuit) ; dés et
   seuils d'exemple.
 
@@ -354,7 +353,7 @@ portés, pictogrammes) ; les états vivent dans `sources/combat/cour.js`.
 - Verbes : `fenetreChoisir('cibleDeMonture', 'cible', id)`, `fenetreFermer('cibleDeMonture')`.
 - Réfs : LDB 14 l.180 (cavalier ou monture ; −10 en combat rapproché à qui vise le cavalier et est plus petit que la
   monture) ; `src/noyau/choixDeFenetre.ts:247-252`, `src/noyau/modalArbiter.ts:170` ; `fenetre.cibleDeMonture`,
-  `verbe.cibleDeMonture.cible`, `verbe.cibleDeMonture.fermer` (`src/i18n/messages/fr.ts:458`, `fr.ts:295`, `fr.ts:354`).
+  `verbe.cibleDeMonture.cible`, `verbe.cibleDeMonture.fermer` (`src/i18n/messages/fr/`).
 - À valider : carte puis plaque alors que le noyau clôt la fenêtre à la pose du choix (l'hôte tient la carte) ; le
   malus écrit sur la carte du cavalier ; gobelin à cheval dessiné pour l'image.
 
@@ -365,7 +364,7 @@ portés, pictogrammes) ; les états vivent dans `sources/combat/cour.js`.
 - Verbes : la case, `cliquerLaCase` ; « Annuler », `fenetreFermer('viseeDeSiege')`.
 - Réfs : AA 10 l.169, l.171 (catapulte, mortier : tir indirect) ; `src/noyau/combatSlice.ts:1024-1031`, `:2602`,
   `src/noyau/modalArbiter.ts:340`, `src/noyau/combatFlow.ts:5949` ; `fenetre.viseeDeSiege`, `consigne.poseDeLaZone`,
-  `verbe.viseeDeSiege.fermer` (`src/i18n/messages/fr.ts:484`, `fr.ts:4454`, `fr.ts:372`).
+  `verbe.viseeDeSiege.fermer` (`src/i18n/messages/fr/`).
 - À valider : le gabarit de `seconde-frappe` (consigne et un geste de sortie, aucune plaque pleine) ; aire d'une case
   de rayon, exemple (le noyau la lit à l'arme, `siegeBlastRadiusTiles`) ; mortier dessiné pour l'image.
 

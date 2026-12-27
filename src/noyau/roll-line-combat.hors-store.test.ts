@@ -649,7 +649,7 @@ describe('DIFFICULTÉ COMBINÉE — étanchéité du vocabulaire et du champ dé
    *  l'adjectif minuscule accentué d'une prose (« tête combinée » d'un descriptif d'arme) n'est pas le mot de
    *  la Difficulté. Les deux exemptions se nomment par chemin. */
   const MAISON = 'src/noyau/difficultyText.ts';
-  const CATALOGUE = 'src/i18n/messages/fr.ts';
+  const CATALOGUE = 'src/i18n/messages/fr/';
   const COUCHES_SANS_PROSE = porteeDeGarde(['engine', 'noyau']).map((d) => `${d}/`);
   const sansCommentaires = (src: string): string => src.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '');
   // Les LITTÉRAUX de chaîne du code restant (simples, doubles, gabarits) — c'est là que le mot
@@ -659,14 +659,15 @@ describe('DIFFICULTÉ COMBINÉE — étanchéité du vocabulaire et du champ dé
   const motifDe = (rel: string): RegExp =>
     COUCHES_SANS_PROSE.some((c) => rel.startsWith(c)) ? /combin[ée]e/i : /combinee|Combin[ée]e|COMBIN[ÉE]E/;
   const porteLeMot = (f: Pick<CorpusFile, 'rel' | 'text'>): boolean => litteraux(f.text).some((s) => motifDe(f.rel).test(s));
-  const fuit = (f: Pick<CorpusFile, 'rel' | 'text'>): boolean => f.rel !== MAISON && f.rel !== CATALOGUE && porteLeMot(f);
+  const fuit = (f: Pick<CorpusFile, 'rel' | 'text'>): boolean => f.rel !== MAISON && !f.rel.startsWith(CATALOGUE) && porteLeMot(f);
 
   it('le mot ne se MANIPULE que dans sa maison, `noyau/difficultyText.ts`, et le catalogue i18n', () => {
     const fichiers = readCorpus(['src']);
     expect(fichiers.length, 'le scan doit VOIR des fichiers — un scan cassé serait vert à vide').toBeGreaterThan(1000);
     expect(fichiers.filter(fuit).map((f) => f.rel)).toEqual([]);
     // Le scan MORD : le même détecteur trouve le mot dans la maison et dans le catalogue, sinon il ne mesure rien.
-    expect(fichiers.filter(porteLeMot).map((f) => f.rel).sort()).toEqual([CATALOGUE, MAISON]);
+    const porteurs = fichiers.filter(porteLeMot).map((f) => (f.rel.startsWith(CATALOGUE) ? CATALOGUE : f.rel));
+    expect([...new Set(porteurs)].sort()).toEqual([CATALOGUE, MAISON]);
   });
 
   it('le scan MORD sur toute forme dans les couches sans prose, et sur le libellé partout ailleurs', () => {

@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { readCorpus, type CorpusFile } from '../../scripts/guards/lib/sourceCorpus.mjs';
 import { porteeDeGarde } from '../../scripts/guards/lib/couches.mjs';
 import { analyserCorpus } from '../../scripts/guards/lib/dialecte.mjs';
+import { fr } from '../i18n/messages/fr';
 import * as ts from 'typescript/ast';
 
 /**
@@ -113,17 +114,13 @@ const CONTENT_DIRS = porteeDeGarde(['noyau', 'engine', 'hote']);
  * Ce que ce volet ne voit pas : un re-print recomposé au call-site à partir de deux clés,
  * ou une paraphrase du dé (« {roll} sur {target} ») — même angle mort que le compteur de code.
  */
-const CATALOG_FILE = 'src/i18n/messages/fr.ts';
 const REDACTEUR_FILE = 'src/hote/journal.ts';
 
 /** Une valeur de catalogue dit-elle un dé ET sa cible ? */
 const porteUnJet = (valeur: string): boolean => /\{roll\}/.test(valeur) && /\{target\}/.test(valeur);
 
-/** Les entrées clé → valeur du catalogue, valeurs sur plusieurs lignes comprises. */
-function entreesDuCatalogue(): Map<string, string> {
-  const src = readFileSync(join(ROOT, CATALOG_FILE), 'utf8');
-  return new Map([...src.matchAll(/^\s*'([\w.]+)':\s*(['"])((?:\\.|(?!\2)[\s\S])*)\2/gm)].map((m) => [m[1], m[3]] as const));
-}
+/** Les entrées clé → valeur du catalogue composé. */
+const entreesDuCatalogue = (): Map<string, string> => new Map(Object.entries(fr));
 
 /** Les clés que nomme le rédacteur des jets : chaque littéral de son source qui est une clé du catalogue. */
 function clesDuRedacteur(catalogue: ReadonlyMap<string, string>): Set<string> {

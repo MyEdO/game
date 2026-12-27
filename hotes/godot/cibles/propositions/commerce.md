@@ -1,7 +1,7 @@
 # Propositions : commerce (2026-11-17, #3935)
 
 Compte rendu des dix états dessinés pour la halle, le Marchandage et le port, des écrans sans image d'intention.
-Contenu lu au code (`src/hote/`, `src/noyau/`, `src/i18n/messages/fr.ts`), jamais le design d'un écran existant.
+Contenu lu au code (`src/hote/`, `src/noyau/`, `src/i18n/messages/fr/`), jamais le design d'un écran existant.
 Sources au dépôt : trois écrans de `sources/maquettes/`, chacun la liste de ses états au format de
 `sources/maquettes/maquette.ts`, dessinés par `sources/rendu.html` (`node scripts/maquettes/rendre.mjs <écran> <sortie.png>
 --format 16:9 [--etat <état>]`) : `halle` (`halle-achat`, `halle-vente`, et `la-main`, la halle vue d'un invité, au compte rendu de `outils.md`), `marchandage` (`marchandage-avant-le-de`,
@@ -28,8 +28,7 @@ lieu ; Marchandage : le bandeau de jet du combat à sa place). Règles du 2026-1
 parmi beaucoup d'éléments se met en scène dans son lieu avec ses PNJ ; un service vit sur la page des services de son
 lieu.
 
-Textes repris du jeu : libellés de `src/i18n/messages/fr.ts` (`ecran.marche.*` l.1150-1164, `out.bargain*`
-l.1899-1910, `lm.rumeur` l.2589, `port.*` l.4061-4104) ; répliques d'accueil de `src/data/lieux-services.json` ; port
+Textes repris du jeu : libellés de `src/i18n/messages/fr/` (`ecran.marche.*`, `out.bargain*`, `lm.rumeur`, `port.*`) ; répliques d'accueil de `src/data/lieux-services.json` ; port
 de Salzenmund de `src/data/naval-ports.json`.
 
 Exemples chiffrés, sans valeur de règle : bourses des héros et part de chacun, seuil de Marchandage d'Aldric (45),

@@ -287,7 +287,7 @@ describe('CLIQUET — le libellé d’une LIGNE de jet nomme la Compétence lanc
  * source de la même forme (précédent : `riverVoyageFlow.ts`, étape `fleuve-navigation`, #1111).
  *
  * MESURE : les quatre portes d'une parenthèse de libellé — la fabrique `stepPrecision(sujet, precision)`,
- * tout gabarit de LIBELLÉ D'ÉTAPE du catalogue FR (`step.*`, `i18n/messages/fr.ts`) dont un
+ * tout gabarit de LIBELLÉ D'ÉTAPE du catalogue FR (`step.*`, `i18n/messages/fr/`) dont un
  * paramètre est écrit entre parenthèses (`'{sujet} ({precision})'`), appelé par `t(`/`tr(`, le gabarit
  * LITTÉRAL (`` `… (${…})` ``) et la CONCATÉNATION (`' (' + … + ')'`) —, dont l'argument de la parenthèse
  * est un libellé du catalogue des Compétences/Caractéristiques : appel `refLabel('skills', …)`,
