@@ -48,7 +48,7 @@ function poser(netMode: 'hote' | 'local'): void {
   banc.setState({
     mode: 'battle', scene: testScene(), party: [doc, al],
     battle: { combatants: [doc, al], order, baseOrder: order, turn: 0, round: 1, action: 'soins', selectedSpellId: null, reachable: new Map(), movementUsed: 0, movedPreAction: false, acted: true, log: [], over: null } as never,
-    pendingHeal: null, refus: null,
+    refus: null,
     net: netMode === 'hote'
       ? { ...NET0, mode: 'hote', mySeat: 0, gmSeat: undefined, ownership: { doc: 1, al: 0 }, slots: [1, 1, 0, 0], seatNames: { 0: 'Hôte', 1: 'Invité' } }
       : NET0,
@@ -57,8 +57,8 @@ function poser(netMode: 'hote' | 'local'): void {
 
 /** Le geste est le CLIC du combattant ; `ouvrirLaGuerison` est sa machinerie (#3370). La Course, Action dépensée, n'a pas de
  *  geste : le clic de case ne l'offre pas (`resolveMovement`). */
-const gestes: [string, string, unknown[], 'pendingHeal'][] = [
-  ['soins', 'cliquerLaCase', [{ x: 6, y: 5 }, 'al'], 'pendingHeal'],
+const gestes: [string, string, unknown[], 'pendingCascade'][] = [
+  ['soins', 'cliquerLaCase', [{ x: 6, y: 5 }, 'al'], 'pendingCascade'],
 ];
 
 describe('Refus d’un geste en coop : dit au siège qui a agi, jamais chez l’hôte', () => {

@@ -2,6 +2,7 @@
  * Soin aux animaux (#4804, lot C3) : le Test qui soigne un animal (Groupe `animaux-a-soigner`, #6147). LDB 09 l.521-528 ;
  * LDB 09 l.535
  */
+import { lancerLeSoin, poserLIssue, soinTenu, validerLeSoin } from './soin.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { createHero } from '../engine/character';
@@ -94,16 +95,16 @@ describe('Soin aux animaux au noyau : le chien compagnon soigné en combat', () 
     const gob = { ...homme(), id: 'gob', kind: 'ennemi', pos: { x: 9, y: 9 } } as Combatant;
     const combatants = [...allies, gob];
     const order = combatants.map((c) => c.id);
-    banc.setState({ mode: 'battle', pendingHeal: null, battle: { combatants, order, baseOrder: order, turn: 0, round: 1, action: 'soins', selectedSpellId: null, reachable: new Map(), movementUsed: 0, acted: false, log: [], over: null } as never });
+    banc.setState({ mode: 'battle', battle: { combatants, order, baseOrder: order, turn: 0, round: 1, action: 'soins', selectedSpellId: null, reachable: new Map(), movementUsed: 0, acted: false, log: [], over: null } as never });
   }
   const enCombat = (id: string) => garanti(banc.getState().battle?.combatants.find((c) => c.id === id), id, 'combattant');
   function soigne(patientId: string, success: boolean, sl: number) {
     banc.getState().ouvrirLaGuerison(patientId);
-    banc.getState().jetLancer('soins');
-    const ph = garanti(banc.getState().pendingHeal, patientId, 'soin');
-    banc.setState({ pendingHeal: { ...ph, roll: success ? 10 : 99, success: verdictFixe(success), sl: drFixe(sl) } });
-    const intBonus = garanti(banc.getState().pendingHeal, patientId, 'soin').intBonus;
-    banc.getState().jetValider('soins');
+    lancerLeSoin(banc);
+    const ph = garanti(soinTenu(banc.getState()), patientId, 'soin');
+    poserLIssue(banc, { roll: success ? 10 : 99, success: verdictFixe(success), sl: drFixe(sl) });
+    const intBonus = garanti(soinTenu(banc.getState()), patientId, 'soin').intBonus;
+    validerLeSoin(banc);
     return { test: ph.test, intBonus };
   }
 
@@ -141,6 +142,6 @@ describe('Soin aux animaux au noyau : le chien compagnon soigné en combat', () 
     al.wounds.current = 2;
     combat([doc(), al]);
     banc.getState().ouvrirLaGuerison('al');
-    expect(banc.getState().pendingHeal).toBeNull();
+    expect(soinTenu(banc.getState())).toBeNull();
   });
 });

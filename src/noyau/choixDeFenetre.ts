@@ -23,7 +23,8 @@ import { piloteIAAgit } from './netOwnership';
 import { compagnieParId, effectifDeLaCompagnie, estDetenu, herosDeLInterlude, membreParId } from './compagnies';
 import { porteursDeLaCotisation } from './bourseFlow';
 import { fateSaveOptions } from '../engine/fortune';
-import { refusDuPatient } from './acteDeSoin';
+import { actesDeSoin, libelleDeLActe } from '../engine/healing';
+import { acteDeLInfirmerie, refusDeLActeALInfirmerie, refusDuPatient, soinDeLInfirmerie } from './acteDeSoin';
 import { nomDIndividu } from './monde/sceneNpc';
 import { porteurParId, porteursDuGroupe, possessionEnJeu } from './monde/combatants';
 import { facteursDuConstat, jaugeDuMoral, payChoiceCostBrass, payChoices, recommendedPayChoiceId, type PayChoice } from '../engine/crewMorale';
@@ -680,11 +681,9 @@ export const OUVERTS_DU_CHOIX = {
       const verrou: RaisonDuRefus | null = soinEnCours(s) ? { motif: 'jetFerme', fermeture: 'soinEnCours' } : null;
       return porteursDuGroupe(s).map((h) => ouverte(h.id, nomDuMembre(s, h), verrou ?? refusDuPatient(s, h.id, s.medic ?? {})));
     }, (s) => s.medic?.patientId ?? null),
-    abandon: reglage('infirmerie', 'abandon', (s) => {
-      if (s.pendingSurgery?.roll != null && s.pendingSurgery.drCible == null) return [];
-      return s.medic?.surgery || s.pendingSurgery ? [ouverte(true, libelleDuChoix('infirmerie', 'abandon'))] : [];
-    }),
-    plaie: reglage('infirmerie', 'plaie', (s) => plaiesNommees(s).map((p) => ouverte(p.uid, p.libelle)), (s) => s.medic?.surgery?.traumaUid ?? s.pendingHeal?.plaie ?? null),
+    acte: reglage('infirmerie', 'acte', (s, _pid, cat) => actesDeSoin(cat).map((a) => ouverte(a, libelleDeLActe(a, cat), refusDeLActeALInfirmerie(s, a))), (s) => acteDeLInfirmerie(s)),
+    abandon: reglage('infirmerie', 'abandon', (s) => (s.medic?.surgery ? [ouverte(true, libelleDuChoix('infirmerie', 'abandon'))] : [])),
+    plaie: reglage('infirmerie', 'plaie', (s) => plaiesNommees(s).map((p) => ouverte(p.uid, p.libelle)), (s) => soinDeLInfirmerie(s)?.plaie ?? null),
   },
   dialogue: { reponse: reglage('dialogue', 'reponse', (s) => reponsesDuNoeud(s).map((r) => ouverte(r.id, r.label, r.refus ?? (conversationRepond(s) ? null : { motif: 'mainTenue' })))) },
   // EDO 02 l.91 : seuls les héros vivants se désignent.

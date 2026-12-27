@@ -109,8 +109,7 @@ import { budgetsDAllure, cibleImposee, courseGratuite } from './refusDuTour';
 import { parametresDuSoin, remedeDuSoin, soinAEngager } from './acteDeSoin';
 import { porteurDeLObjet } from './monde/carrier';
 import { aiDriven } from './netOwnership';
-import type { PendingHeal } from './pendings/soin';
-import type { ArgumentsDuReglage } from './reglagesDuJet';
+import type { SoinPret } from './pendings/soin';
 import { estSoignable, estUneOuverture, objetsAEngager, ouvertureDuSoin, refusDuModeDuSoin, soinOuvert, soinSousLActe, soinSousLaFourniture } from './soin';
 import { chancesDuJet } from './soldeDuJet';
 import { effectSourcesOf, maneuverEffects } from './triggeredEffects';
@@ -149,8 +148,8 @@ interface Evaluation {
   geste?: GesteDuNoyau;
   /** Le combattant à cliquer, l'offre armée. */
   clic?: Combatant;
-  /** Les réglages à déclarer dans la fenêtre que le clic ouvre. */
-  reglages?: readonly ArgumentsDuReglage[];
+  /** Le soin à ouvrir d'un trait au clic. */
+  soin?: SoinPret;
   /** Le choix à prendre dans l'étape que le geste ouvre. */
   choix?: string;
   /** Ce que le geste prend, le coût de l'offre à défaut. */
@@ -310,34 +309,30 @@ const manoeuvrerSurSoi: ValeurDuGeste = (x, { args }) => {
 
 // ── Le soin ───────────────────────────────────────────────────────────────────────────────────────────────────
 
-interface SoinJouable { soin: PendingHeal; reglages: ArgumentsDuReglage[] }
-
-/** Les soins que l'acteur peut mener au bout sur `patient`, et les réglages qui les déclarent : chaque acte que la fenêtre
- *  offre (`refusDuModeDuSoin`), l'objet dont il vit engagé (`soinAEngager`), pris à un combattant que l'IA conduit. */
-function soinsJouables({ s, moi }: Plateau, patient: Combatant): SoinJouable[] {
+/** Les soins que l'acteur peut mener au bout sur `patient` : chaque acte que la fenêtre offre (`refusDuModeDuSoin`), l'objet
+ *  dont il vit engagé (`soinAEngager`), pris à un combattant que l'IA conduit. */
+function soinsJouables({ s, moi }: Plateau, patient: Combatant): SoinPret[] {
   const ouverture = ouvertureDuSoin(s, moi, patient);
   if (!estUneOuverture(ouverture)) return [];
   const ouvert = soinOuvert(s, moi, patient, ouverture);
-  const auSoin = (soin: PendingHeal): Etat => ({ ...s, pendingHeal: soin });
-  return actesDeSoinOfferts(s.catalogue).flatMap((mode): SoinJouable[] => {
-    if (mode !== ouvert.mode && refusDuModeDuSoin(auSoin(ouvert), mode)) return [];
-    const soin = mode === ouvert.mode ? ouvert : soinSousLActe(auSoin(ouvert), mode);
-    const acte: ArgumentsDuReglage[] = mode === ouvert.mode ? [] : [['soins', 'mode', mode]];
-    if (!soinAEngager(soin)) return [{ soin, reglages: acte }];
+  return actesDeSoinOfferts(s.catalogue).flatMap((mode): SoinPret[] => {
+    if (mode !== ouvert.mode && refusDuModeDuSoin(s, ouvert, mode)) return [];
+    const soin = mode === ouvert.mode ? ouvert : soinSousLActe(s, ouvert, mode);
+    if (!soinAEngager(soin)) return [soin];
     return objetsAEngager(s, soin).filter((uid) => aiDriven(s, garanti(porteurParId(s, porteurDeLObjet(s, uid) ?? ''), uid, 'porteur de l’objet engagé')))
-      .map((uid) => ({ soin: soinSousLaFourniture(auSoin(soin), uid), reglages: [...acte, ['soins', 'fourniture', uid]] }));
+      .map((uid) => soinSousLaFourniture(s, soin, uid));
   });
 }
 
 /** Ce que rend à `patient` le soin `soin` de l'acteur, à la chance de son Test : les Blessures, plafonnées, et la force
  *  d'attaque de qui se relève ; les pions d'État retirés ; ce que l'Aide Médicale lève. LDB 09 l.260-262 ; LDB 16 l.76 ;
  *  LDB 18 l.308-311 */
-function valeurDuSoin(x: Plateau, patient: Combatant, soin: PendingHeal): number {
+function valeurDuSoin(x: Plateau, patient: Combatant, soin: SoinPret): number {
   const { s, moi, cat } = x;
   const remede = remedeDuSoin(s, soin);
   if (remede) return valeurDeLaManoeuvre({ coutEnAvantage: 0, effects: [{ on: 'victime', flow: remede.flow }] }, moi, [patient], x.ops);
   const { drDOption: dr } = drsMedians(cat);
-  const chance = soinSansTest(soin.test, cat, null, soin.mode) ? 1 : probabiliteDeReussite(cibleDe(soin), undefined, cat);
+  const chance = soinSansTest(soin.test, cat, null, soin.mode) ? 1 : probabiliteDeReussite(cibleDe(soin.ligne), undefined, cat);
   const etat = entreeDe('etats', soin.mode, cat);
   if (etat?.retireParSoins) {
     return chance * opValue({ op: 'removeCondition', id: { id: etat.id }, value: pionsRetiresParSoins(etat.retireParSoins, dr, stacks(patient, etat.id, cat), true, parametresDuSoin(s, soin), cat, soin.intBonus) }, moi, patient, x.ops);
@@ -355,7 +350,7 @@ const unDesSiensAgit = (x: Plateau): boolean => siens(x).some((c) => c.id !== x.
 
 const soigner: ValeurDuGeste = (x) => siens(x)
   .filter((c) => c.id === x.moi.id || auContact(x.s.scene, x.moi, c, x.cat))
-  .flatMap((c) => soinsJouables(x, c).map(({ soin, reglages }) => ({ valeur: valeurDuSoin(x, c, soin), cible: c, clic: c, reglages })));
+  .flatMap((c) => soinsJouables(x, c).map((soin) => ({ valeur: valeurDuSoin(x, c, soin), cible: c, clic: c, soin })));
 
 /** L'acteur, libre de tout contact, peut-il marcher, puis jouer l'Action `action` là où il arrive ? */
 const marcheEtAgit = ({ s, battle, moi, cat, input }: Plateau, action: ActionId): boolean => input.movement > 0 && !adversairesEngages({ active: moi, battle }, cat).length
@@ -370,7 +365,7 @@ const marcherVersLeBlesse: ValeurDuGeste = (x) => {
   const corps = mountOf(battle, moi) ?? moi;
   const cases = casesDuMouvement(s.scene, battle, corps, cat);
   return blesses.flatMap((c): Evaluation[] => {
-    const valeur = Math.max(0, ...soinsJouables(x, c).map(({ soin }) => valeurDuSoin(x, c, soin)));
+    const valeur = Math.max(0, ...soinsJouables(x, c).map((soin) => valeurDuSoin(x, c, soin)));
     const vers = valeur > 0 && bestAdjacentReachable(cases, s.scene, corps, c, cat);
     return vers ? [{ valeur, cible: c, marche: true, economie: 'action', geste: { verbe: 'cliquerLaCase', args: [vers, undefined, { confirm: true }] } }] : [];
   });
@@ -994,7 +989,7 @@ function priseDeLaDecision(x: Plateau): Record<'action' | 'mouvement', boolean> 
 function retenir(x: Plateau, offre: Offre, e: Evaluation): GesteRetenu | null {
   const geste = e.geste ?? offre.geste;
   if (!geste) return null;
-  const { clic, choix, reglages = [] } = e;
+  const { clic, choix, soin } = e;
   return {
     cle: JSON.stringify([geste.verbe, ...geste.args, clic?.id ?? null]),
     actionId: offre.actionId, economie: e.economie ?? offre.economie, ...(e.cible ? { cibleId: e.cible.id } : {}),
@@ -1003,8 +998,8 @@ function retenir(x: Plateau, offre: Offre, e: Evaluation): GesteRetenu | null {
       if (!clic || geste.verbe !== 'desarmerLeMode') (a[geste.verbe] as (...args: unknown[]) => void)(...geste.args);
       const etape = choix === undefined ? undefined : x.get().pendingCascade?.participants.find((p) => !p.committed && p.options?.some((o) => o.key === choix));
       if (etape && choix !== undefined) a.jetRegler('cascade', 'choix', choix, etape.id);
-      if (clic?.pos) a.cliquerLaCase({ ...clic.pos }, clic.id, { confirm: true });
-      for (const reglage of reglages) a.jetRegler(...reglage);
+      if (soin) x.get().ouvrirLaGuerison(soin.targetId, soin);
+      else if (clic?.pos) a.cliquerLaCase({ ...clic.pos }, clic.id, { confirm: true });
       if (clic && x.get().battle?.action) a.desarmerLeMode();
     },
   };

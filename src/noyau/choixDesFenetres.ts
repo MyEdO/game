@@ -24,6 +24,7 @@ import type {
   IdDeLigneDeButin,
   IdDeRangee,
   IdDeLigneDeRepartition,
+  IdDActeDeSoin,
   IdDePlaieDeLOperation,
   IdDeQualiteDArtisanat,
   IdDeReponseDeDialogue,
@@ -101,8 +102,10 @@ export interface ChoixDesFenetres {
   };
   infirmerie: {
     patient: IdDePatient;
+    /** L'acte que « Soigner » ouvrira (`acteDeLInfirmerie`). */
+    acte: IdDActeDeSoin;
     abandon: true;
-    /** La Blessure Critique que l'opération armée, ou le brouillon d'une opération, vise (`plaiesDeLOperation`). */
+    /** La Blessure Critique que l'opération à venir vise (`plaiesDeLOperation`). */
     plaie: IdDePlaieDeLOperation;
   };
   dialogue: {
@@ -393,7 +396,7 @@ export const CHOIX_DES_FENETRES = {
   cibleDeMonture: { cible: clot },
   conseil: { paie: clotParLeMonde },
   relacheATerre: { accorder: clotParLeMonde },
-  infirmerie: { patient: reprenable, abandon: clot, plaie: reprenable },
+  infirmerie: { patient: reprenable, acte: reprenable, abandon: clot, plaie: reprenable },
   dialogue: { reponse: clotParLeMonde },
   designationHeros: { heros: clot },
   activitesEnMer: { activite: duHeros, investir: duHeros, cacher: duHeros },

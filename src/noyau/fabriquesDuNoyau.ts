@@ -70,7 +70,7 @@ import { creerActionsDuMecanisme } from './usureDArmure';
 import { creerActionsDeTaverne, sortiesDeLaTaverne, type TavernOpponent } from './tavernFlow';
 import { creerActionsDesDes } from './battleRng';
 import { choixDuButin, creerActionsDIssueDeCombat, sortiesDIssueDeCombat } from './issueDeCombat';
-import { choixDuMedecin, cloturesDuMedecin, creerActionsDuMedecin, sortiesDuMedecin } from './medicFlow';
+import { choixDuMedecin, creerActionsDuMedecin, sortiesDuMedecin, validationsDuMedecin } from './medicFlow';
 import { choixDuRepos, creerActionsDuRepos, sortiesDuRepos, validationsDuRepos } from './restFlow';
 import { choixDeLEquipage, creerActionsDeLEquipage, sortiesDeLEquipage } from './shipCrew';
 import { cloturesDesTestsDeScene, creerActionsDesTestsDeScene, reglagesDesTestsDeScene } from './testsDeScene';
@@ -1949,7 +1949,6 @@ function cloturesDuJet(get: Get, set: SetDesClesReservees): CloturesDuJet {
   return {
     ...cloturesDuCombat(get, set),
     ...cloturesDuLotDEtal(get, set),
-    ...cloturesDuMedecin(get, set),
     ...cloturesDesTestsDeScene(get, set),
   } satisfies CloturesDuJet;
 }
@@ -2018,6 +2017,7 @@ function validationsDeFenetre(get: Get, set: SetDesClesReservees): ValidationsDe
     ...validationsDInterlude(get, set),
     ...validationsDuMarchand(get, set),
     ...validationsDuRepos(get, set),
+    ...validationsDuMedecin(get, set),
     ...validationsDuVoyage(get, set),
     ...validationsDesPreparatifs(get, set),
     ...validationsDeLaSemaineEnMer(get, set),

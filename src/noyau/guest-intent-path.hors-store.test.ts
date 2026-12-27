@@ -260,8 +260,7 @@ describe('#2903 — Annuler un jet par intention : seul le siège du porteur ref
  * possession suit le PORTEUR du jet (`jetOwner`), joué par `appliquerLIntentionDUnSiege`.
  */
 describe('#2961 — annulations et jets d’un flux mono : la possession suit le porteur du jet', () => {
-  const ANNULATIONS_NUES = ['jetAnnuler@chirurgie'];
-  const AUTRES = ['jetAnnuler@incantation', 'jetAnnuler@soins', 'jetLancer@attaque', 'jetLancer@incantation', 'jetLancer@desengagement'];
+  const GESTES = ['jetAnnuler@incantation', 'jetLancer@attaque', 'jetLancer@incantation', 'jetLancer@desengagement'];
   /** Le verbe, le flux et le porteur du geste `verbe@flux`. */
   const geste = (cle: string) => {
     const [verbe, flux] = cle.split('@') as [string, keyof typeof FLOW_VERBS];
@@ -270,7 +269,7 @@ describe('#2961 — annulations et jets d’un flux mono : la possession suit le
     return { verbe, args: [flux], route: w.jetOwner };
   };
 
-  it.each([...ANNULATIONS_NUES, ...AUTRES])('%s : routé par le porteur, un siège tiers est refusé, celui du porteur passe', (cle) => {
+  it.each(GESTES)('%s : routé par le porteur, un siège tiers est refusé, celui du porteur passe', (cle) => {
     setup();
     const { verbe, args, route } = geste(cle);
     const pending = { [route.field]: 'h2' };
@@ -278,14 +277,6 @@ describe('#2961 — annulations et jets d’un flux mono : la possession suit le
     expect(applyIntent(2, verbe, args)).toBe('refusee');
     expect((banc.getState() as unknown as Record<string, unknown>)[route.pending]).toBe(pending);
     expect(intentAllowedFor(banc.getState(), 1, verbe, args)).toBe(true);
-  });
-
-  it.each(ANNULATIONS_NUES)('%s : le siège du porteur referme son jet', (cle) => {
-    setup();
-    const { verbe, args, route } = geste(cle);
-    banc.setState({ [route.pending]: { [route.field]: 'h2' } } as never);
-    expect(applyIntent(1, verbe, args)).toBe('appliquee');
-    expect((banc.getState() as unknown as Record<string, unknown>)[route.pending]).toBeNull();
   });
 
   it('jetAnnuler@cascade : l’étape annulable du héros de l’invité — un siège tiers est refusé, le siège du porteur la referme', () => {

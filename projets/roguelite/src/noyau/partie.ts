@@ -23,6 +23,7 @@ import {
   coeurDeLaPartie,
   emptyNarratif,
   fenetreDuJeu,
+  type FenetreDuJeu,
   fermeturesDeLaFenetre,
   FORMAT_DES_CONTENUS_DE_PROJET,
   type Intention,
@@ -51,12 +52,12 @@ export const lignesDuJournal = (r: Resultat): string[] =>
   r.journal.flatMap((l) => { const t = redigerLEntree(l.de === 'journal' ? l.entree : l.evenement.entree); return t ? [t] : []; });
 
 /** Une partie ouverte par `ouvrirEnAuto`. `recevoir` et `envoyer` reprennent les jetons de chaque résultat avant de rendre
- *  la main ; `pomper` joue la fenêtre qui tient la main jusqu'à ce qu'il n'y ait plus rien à jouer. */
+ *  la main ; `pomper` joue la fenêtre qui tient la main jusqu'à ce qu'il n'y ait plus rien à jouer, ou que la fenêtre `jusqua` la tienne. */
 export interface PartieEnAuto {
   partie: PartieOuverte;
   recevoir: (r: Resultat) => void;
   envoyer: (type: string, args: readonly unknown[]) => void;
-  pomper: () => void;
+  pomper: (jusqua?: FenetreDuJeu['cle']) => void;
   /** Joue le premier geste de la fenêtre qui tient la main que `choisi` retient (`fenetreDuJeu`), s'il y en a un. */
   jouerDansLaFenetre: (choisi: (g: GesteDuJeu) => boolean) => void;
 }
@@ -273,8 +274,8 @@ export function piloterLaPartie({ partie, jetons }: PartieAuGroupe, ecouter: (r:
     }
   };
   const envoyer = (type: string, args: readonly unknown[]) => recevoir(partie.envoyer({ type, args } as unknown as Intention));
-  const pomper = () => {
-    for (let n = 0; n < PLAFOND_DE_POMPE && jouerLaFenetre(partie, recevoir); n++);
+  const pomper = (jusqua?: FenetreDuJeu['cle']) => {
+    for (let n = 0; n < PLAFOND_DE_POMPE && fenetreDuJeu(partie.etat())?.cle !== (jusqua ?? null) && jouerLaFenetre(partie, recevoir); n++);
   };
   const jouerDansLaFenetre = (choisi: (g: GesteDuJeu) => boolean) => {
     const g = fenetreDuJeu(partie.etat() as never)?.gestes.find(choisi);

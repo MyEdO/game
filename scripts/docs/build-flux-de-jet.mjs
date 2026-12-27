@@ -167,8 +167,6 @@ function rendu() {
     ['makeRollFlow', FACTORY],
     ['testOutcome', SPECS],
     ['cleanRollOutcome', SPECS],
-    ['flatRollLens', SPECS],
-    ['resultRollLens', SPECS],
     ['opposedBinaryFlow', SPECS],
     ['creerVerbesDeJet', SPECS],
   ].map(([nom, chemin]) => site(chemin, nom))

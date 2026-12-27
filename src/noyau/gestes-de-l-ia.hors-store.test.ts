@@ -1,5 +1,6 @@
 /** Les gestes que l'IA note et joue, par le tour réel (`runEnemyAI`) : chaque offre ouverte de la barre concourt avec la
  *  décision (`gesteVoulu`). #5042 */
+import { soinTenu } from './soin.testkit';
 import { PASSE } from './laissezPasser.testkit';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -159,7 +160,7 @@ describe('Les gestes de l’IA (#5042)', () => {
     deDeCombat(5);
     jouer('soigneur');
     expect(aJoue('soins', 'soigneur')).toBe(true);
-    expect(banc.getState().pendingHeal).toBeNull();
+    expect(soinTenu(banc.getState())).toBeNull();
     expect(unitesDe('saignant')).toBe(1);
   });
 
@@ -167,7 +168,7 @@ describe('Les gestes de l’IA (#5042)', () => {
     bataille(auxDoigtsSurs('heros'), saignant('heros'), fiche('adverse', 'ennemi', ICI.x + 11));
     deDeCombat(5);
     jouer('soigneur');
-    expect(banc.getState().pendingHeal).toBeNull();
+    expect(soinTenu(banc.getState())).toBeNull();
     expect(unitesDe('saignant')).toBe(2);
   });
 
@@ -314,10 +315,10 @@ describe('Les gestes de l’IA (#5042)', () => {
     bataille(soigneur({ weapons: [EPEE] }), fiche('blesse', 'ennemi', ICI.x - 1, {}, 1), fiche('heros', 'heros', ICI.x + 1, DEJA_CRAINTIF));
     setEngaged(vif('soigneur'), vif('heros'));
     // Le geste refusé au jeu, l'offre encore ouverte.
-    const vrai = banc.getState().cliquerLaCase;
+    const vrai = banc.getState().ouvrirLaGuerison;
     let refus = 0;
-    const sourd: typeof vrai = (pos, id, opts) => { if (id === 'blesse' && refus < 3) refus++; else vrai(pos, id, opts); };
-    banc.setState({ cliquerLaCase: sourd });
+    const sourd: typeof vrai = (id, soin) => { if (id === 'blesse' && refus < 3) refus++; else vrai(id, soin); };
+    banc.setState({ ouvrirLaGuerison: sourd });
     deDeCombat(5);
     jouer('soigneur');
     expect([refus, banc.getState().pendingDefense?.attackerId]).toEqual([1, 'soigneur']);

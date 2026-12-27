@@ -25,7 +25,6 @@ import { memoriserLesPersonnesVues } from './visionDuGroupe';
 import type { EtatDeJeu, PorteurDObjectif } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { catalogueDu } from '../engine/catalogueDu';
-import { brouillonTenu } from './acteDeSoin';
 import {
   aurasDuCombat,
   passifsDesZones,
@@ -86,7 +85,7 @@ import { distanceDeCombat, type CibleVisee } from './monde/lineOfSight';
 import type { Pt } from './monde/path';
 
 /**
- * Rend l'écriture que la transition de `prev` à `s` appelle, ou `null` ; ce qu'elle dit au journal va dans `dits`. Elle compose dix
+ * Rend l'écriture que la transition de `prev` à `s` appelle, ou `null` ; ce qu'elle dit au journal va dans `dits`. Elle compose neuf
  * observations de la même écriture : l'état des objets portés (`objetsSuivis`), le sommeil des runes voisines
  * (`runesSuivies`), les Blessures des combattants touchés
  * (`blessuresSuivies`),
@@ -94,7 +93,7 @@ import type { Pt } from './monde/path';
  * du panier qui l'a quitté (`payeurParti`), le patron qui a quitté sa place ou qui est mort (`patronsTombes`, sur les
  * Blessures réconciliées), les Ambitions prises par un héros sorti (`prisesSansPorteur`), les passifs projetés (`passifsProjetesSuivis`) sur le combat et les héros que ces écritures rendent, puis les objets que ces passifs endorment (`objetsSuivis`, ADE3 47 l.67),
  * puis la mémoire de la vue (`memoireDeLaVue`), lue sur l'état que les huit premières rendent : la vision qu'elles changent est celle que le
- * propriétaire va poser ; enfin le brouillon du soin de l'infirmerie (`brouillonTenu`), sur les Blessures réconciliées.
+ * propriétaire va poser.
  */
 export function transitionDuJeu(prev: EtatDeJeu, s: EtatDeJeu & Partial<CatalogueDeLaPartie>, dits: EntreeDuJournal[] = []): Partial<EtatDeJeu> | null {
   const objets = objetsSuivis(prev, s);
@@ -106,7 +105,6 @@ export function transitionDuJeu(prev: EtatDeJeu, s: EtatDeJeu & Partial<Catalogu
   Object.assign(ecriture, projetes);
   if (Object.keys(projetes).length) Object.assign(ecriture, objetsSuivis(prev, { ...s, ...ecriture }));
   Object.assign(ecriture, memoireDeLaVue(prev, { ...s, ...ecriture }));
-  Object.assign(ecriture, brouillonTenu({ ...s, ...ecriture }));
   return Object.keys(ecriture).length ? ecriture : null;
 }
 

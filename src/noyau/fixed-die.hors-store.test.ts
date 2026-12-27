@@ -167,67 +167,67 @@ describe('option OFF — l’option gate l’AFFORDANCE de celui qui clique, pas
 
 describe('Résilience — le choix du dé reste OFFERT sans l’option (deux affordances, un sélecteur)', () => {
   it('le choix du dé n’est plus le privilège des flux à `caps.picker` : un flux à LENTILLE l’expose aussi', () => {
-    // `recuperation`/`soins` ne déclarent AUCUN `caps.picker` — la fabrique le dérive de
+    // `test`/`cascade` ne déclarent AUCUN `caps.picker` — la fabrique le dérive de
     // leur lentille (`dieTarget` + `actorTR`), suggestion `bestForcedRoll` avant le jet.
-    for (const key of ['soins', 'chirurgie'] as const) {
+    for (const key of ['test', 'cascade'] as const) {
       expect(typeof FLOWS[key].picker, key).toBe('function');
     }
   });
 });
 
 describe('provenance & re-dérivation — le dé courant fait foi (sonde `lens` promue)', () => {
-  /** La Chirurgie : flux à LENTILLE, dé raté 88 vs cible 60. */
-  function ouvrirLaChirurgie() {
+  /** Le Test de scène : flux à LENTILLE, dé raté 88 vs cible 60. */
+  function ouvrirLeTest() {
     banc.setState({
       battle: { combatants: [C({ id: 'H', label: 'Héros', resilience: 3 })], log: [] } as never,
-      pendingSurgery: { healerId: 'H', ligne: { base: 60, mods: [], target: 60, difficulty: 'facile' }, target: 60, roll: 88, sl: -3, success: false } as never,
+      pendingTest: { sujet: { characteristic: 'force' }, actorId: 'H', label: 'T', skillValue: 60, difficulty: 'intermediaire', requireSL: 0, target: 60, roll: 88, sl: -3, success: false, onSuccess: [], onFailure: [] } as never,
     });
   }
 
   it('Résilience puis DEUX changements de dé successifs : chacun re-dérive (la cible reste lisible)', () => {
-    ouvrirLaChirurgie();
-    banc.getState().jetForcerLaReussite('chirurgie');
-    expect(banc.getState().pendingSurgery!.roll).toBe(bestForcedRoll(60));
-    banc.getState().jetImposerLeResultat('chirurgie', 11);
-    expect(banc.getState().pendingSurgery!.roll).toBe(11);
-    banc.getState().jetImposerLeResultat('chirurgie', 55);
-    const p = banc.getState().pendingSurgery!;
+    ouvrirLeTest();
+    banc.getState().jetForcerLaReussite('test');
+    expect(banc.getState().pendingTest!.roll).toBe(bestForcedRoll(60));
+    banc.getState().jetImposerLeResultat('test', 11);
+    expect(banc.getState().pendingTest!.roll).toBe(11);
+    banc.getState().jetImposerLeResultat('test', 55);
+    const p = banc.getState().pendingTest!;
     expect(p.roll).toBe(55);
     expect(p.sl).toBe(Math.max(evaluateTest(55, cibleDuTest(60)).sl, 1));
     expect(p.success).toBe(true);
   });
 
   it('dé FIXÉ raté PUIS Résilience : la Résilience RE-TIRE le dé, la provenance « dé fixé » s’efface (LDB 17 l.68)', () => {
-    ouvrirLaChirurgie();
+    ouvrirLeTest();
     setDesFixes(true);
-    banc.getState().jetImposerLeResultat('chirurgie', 95);
-    expect(banc.getState().pendingSurgery!.fixed).toBe(true);
-    expect(banc.getState().pendingSurgery!.success, 'évalué au naturel : 95 > 60').toBe(false);
-    banc.getState().jetForcerLaReussite('chirurgie');
-    const p = banc.getState().pendingSurgery!;
+    banc.getState().jetImposerLeResultat('test', 95);
+    expect(banc.getState().pendingTest!.fixed).toBe(true);
+    expect(banc.getState().pendingTest!.success, 'évalué au naturel : 95 > 60').toBe(false);
+    banc.getState().jetForcerLaReussite('test');
+    const p = banc.getState().pendingTest!;
     expect([p.forcee, p.success, !!p.fixed]).toEqual([true, true, false]);
   });
 
   it('pending FERMÉ (post-Appliquer) : le verbe est inerte, aucun crash', () => {
-    ouvrirLaChirurgie();
+    ouvrirLeTest();
     setDesFixes(true);
-    banc.setState({ pendingSurgery: null });
-    expect(() => banc.getState().jetImposerLeResultat('chirurgie', 11)).not.toThrow();
-    expect(banc.getState().pendingSurgery).toBeNull();
+    banc.setState({ pendingTest: null });
+    expect(() => banc.getState().jetImposerLeResultat('test', 11)).not.toThrow();
+    expect(banc.getState().pendingTest).toBeNull();
   });
 
   it('un dé FIXÉ ne consomme ni ne marque la Résilience', () => {
-    ouvrirLaChirurgie();
+    ouvrirLeTest();
     setDesFixes(true);
-    banc.getState().jetImposerLeResultat('chirurgie', 41);
-    expect(banc.getState().pendingSurgery!.forcee).toBeFalsy();
+    banc.getState().jetImposerLeResultat('test', 41);
+    expect(banc.getState().pendingTest!.forcee).toBeFalsy();
     expect(banc.getState().battle!.combatants[0].resilience).toBe(3);
   });
 
   it('journal : mention NOMINATIVE de la valeur appliquée', () => {
-    ouvrirLaChirurgie();
+    ouvrirLeTest();
     setDesFixes(true);
-    banc.getState().jetImposerLeResultat('chirurgie', 41);
+    banc.getState().jetImposerLeResultat('test', 41);
     expect(entreesDeCombat()).toContainEqual({ ...dePoseDe(fixtureText('Héros'), 41), deFixe: true });
   });
 });

@@ -1,7 +1,8 @@
+import { lancerLeSoin, soinTenu, validerLeSoin } from './soin.testkit';
 import { bibliothequeDe, collectionDuCatalogue, composer, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest, idDeFixtureSousCatalogue, livreDe, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
-import { capterLesEntrees, ouvrirLeBanc, refusAuSiegeDuMonde, type Banc } from './banc.testkit';
+import { capterLesEntrees, catalogueDuBanc, ouvrirLeBanc, refusAuSiegeDuMonde, type Banc } from './banc.testkit';
 import { seedBattleRng } from './battleRng';
 import { bonus, effectiveChar } from '../engine/characteristics';
 import {
@@ -86,6 +87,7 @@ const competenceDeBataille = (id: string, characteristic: CharKey) => ({
   id, characteristic, label: id, acces: 'base' as const, type: 'skills' as const, source,
 });
 const catalogueDeBataille = catalogueDeTest({
+  'actions.json': livreDe(catalogueDuBanc())['actions.json']!.filter((a) => a.id === 'soins'),
   ...LIVRE_DES_EMPREINTES,
   ...LIVRE_DU_PERSONNAGE,
   ...LIVRE_DES_COMPETENCES,
@@ -1372,10 +1374,9 @@ describe('Rassemblement (ADE II 8 l.122)', () => {
     banc.setState({ party: [blesser({ ...blesse, soinRencontreUtilise: true }), aguerri(soigneur, 'guerison', 60)] });
     choquer();
     banc.getState().ouvrirLeMedecin(blesse.id);
-    expect(banc.getState().pendingHeal).toMatchObject({ mode: 'blessures', healerId: soigneur.id, targetId: blesse.id });
+    expect(soinTenu(banc.getState())).toMatchObject({ mode: 'blessures', healerId: soigneur.id, targetId: blesse.id });
     seedBattleRng(1234);
-    banc.getState().jetLancer('soins');
-    banc.getState().jetValider('soins');
+    lancerLeSoin(banc); validerLeSoin(banc);
     expect(blessuresDe(blesse.id)).toBeGreaterThan(1);
     banc.getState().fenetreFermer('infirmerie');
     banc.setState({ party: banc.getState().party.map((h) => (h.id === blesse.id ? blesser(h) : h)) });

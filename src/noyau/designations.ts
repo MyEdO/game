@@ -199,7 +199,7 @@ export type IdDActiviteEnMer = string;
 export type IdDeReponseDeDialogue = string;
 /** Un geste que la vue du brouillon de la création en cours offre, par sa clé (`gestesOfferts`, `vueDeLaCreation.ts`). #6048 */
 export type IdDeGesteDeCreation = string;
-/** Une Blessure Critique que l'opération armée ou son brouillon peut viser, par son `uid` (`plaiesDeLOperation`, `acteDeSoin.ts`). */
+/** Une Blessure Critique que l'opération armée ou le soin de l'infirmerie peut viser, par son `uid` (`plaiesDeLOperation`, `acteDeSoin.ts`). */
 export type IdDePlaieDeLOperation = string;
 /** Un accès de pièce que le mobile du monde emprunte, par son `id` (`portesDuMobile`, `marcheDuGroupe.ts`). */
 export type IdDePorte = string;

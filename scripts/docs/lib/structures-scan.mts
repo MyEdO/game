@@ -3,8 +3,7 @@ import { estModule } from '../../guards/lib/importGraph.mjs';
 import { estSuiteVitest } from '../../guards/lib/fichierVitest.mjs';
 // SONDE des structures OBSERVÉES dans la donnée — moteur de mesure partagé par le générateur
 // `scripts/docs/build-structures.mts` et la garde `src/data/structures-contrat.test.ts`.
-// Aucun rendu ici : uniquement des mesures (l'affichage vit dans le générateur, le stock dans
-// `scripts/guards/lib/structuresStock.mjs`).
+// Uniquement des mesures : l'affichage vit dans le générateur, le stock dans `scripts/guards/lib/structuresStock.mjs`.
 //
 // Deux RACINES de documents : `src/data`, déclarée UNE fois (`RACINE_DES_DONNEES`), et les paquets de scène, le corpus que
 // l'appelant passe, le contenu du commun par défaut (`paquetsDuCommun`), rangés sous `RACINE_DES_PAQUETS`.
@@ -13,8 +12,7 @@ import { estSuiteVitest } from '../../guards/lib/fichierVitest.mjs';
 // LE CŒUR EST L'INDEX DES IDS, SCOPÉ PAR DATASET (`id → Set<dataset>`) : la résolution se mesure
 // PAR SITE `(dataset, champ, clé)`, jamais par chaîne globale. Cinq passes, dans cet ordre
 // (l'ordre est un angle mort déclaré) :
-//   1. INDEX RACINE   — l'identité de chaque entrée de racine (`id`/`key`/`nom`, ou la clé du
-//      record) : `id → Set<dataset>`.
+//   1. INDEX RACINE   — l'identité de chaque entrée de racine (`id`/`key`/`nom`, ou la clé du record) : `id → Set<dataset>`.
 //   2. SITES          — pour chaque site `(dataset, champ, clé)`, combien de ses valeurs résolvent
 //      et vers QUELS datasets. Cible(s) MAJORITAIRE(S) = celles qui couvrent ≥ 50 % des valeurs
 //      résolvantes du site ; une valeur qui ne résout que hors d'elles est AMBIGUË.

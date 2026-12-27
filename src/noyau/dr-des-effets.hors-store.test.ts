@@ -3,6 +3,7 @@
  * lancé, choisi ou relu, et le plafond de DR d'un Test réussi.
  * LDB 10 l.19 ; LDB 40 l.57 ; CRB 024 l.58-63 ; CRB 065 l.44 ; CRB 076 l.91
  */
+import { lancerLeSoin, soinTenu } from './soin.testkit';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -117,8 +118,8 @@ const SITES: Record<string, (bonus: number, de: number, coeur: Coeur) => Issue> 
     ], coeur, true);
     banc.getState().ouvrirLeMedecin('patient');
     imposerLesD100(de);
-    banc.getState().jetLancer('soins');
-    const p = banc.getState().pendingHeal!;
+    lancerLeSoin(banc);
+    const p = soinTenu(banc.getState())!;
     return { success: p.success!, sl: p.sl! };
   },
 };

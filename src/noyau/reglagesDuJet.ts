@@ -49,6 +49,7 @@ import { porteurDeLObjet } from './monde/carrier';
 import { attaqueDeCle } from '../engine/creatureAttacks';
 import { catalogueDu } from '../engine/catalogueDu';
 import { chansonsDuChanteur } from './shipCrew';
+import { soinDeLEtape } from './acteDeSoin';
 
 /** Le verbe qui règle un jet (`ActionsDuNoyau.jetRegler`). */
 export const VERBE_DE_REGLAGE = 'jetRegler' as const satisfies keyof VerbeDeReglage;
@@ -149,6 +150,14 @@ export interface ReglagesDuJet {
     domaine: IdDeDomaineDuLancement;
     /** La chanson de marin que l'étape entonne (`meta.chanson`). MDG 09 l.32-40 */
     chanson: IdDeChanson;
+    /** L'acte du soin que joue l'étape en combat (`meta.soin`). */
+    acte: IdDActeDeSoin;
+    /** LDB 74 l.41 */
+    test: TestDeSoin;
+    /** L'objet que le soin engage. LDB 74 l.41 ; LDB 67 l.13 ; `null` : sans objet. */
+    fourniture: IdDObjet | null;
+    /** Le héros qui soigne à l'infirmerie, soutenu par les autres (LDB 12). */
+    soigneur: IdDeHerosPlace;
   };
   desengagement: {
     /** LDB 15 l.47 */
@@ -157,15 +166,6 @@ export interface ReglagesDuJet {
     fuir: true;
     /** Représentation (Acrobaties) au lieu de l'Esquive. CRB 035 l.49 */
     acrobaties: boolean;
-  };
-  soins: {
-    mode: IdDActeDeSoin;
-    /** LDB 74 l.41 */
-    test: TestDeSoin;
-    /** LDB 74 l.41 ; LDB 67 l.13 ; `null` : sans objet. */
-    fourniture: IdDObjet | null;
-    /** Le héros qui soigne à l'infirmerie, soutenu par les autres (LDB 12). */
-    soigneur: IdDeHerosPlace;
   };
   test: {
     /** Les participants du Test de scène (`CascadeStep.candidats`). LDB 12 l.187-200 ; #6561 */
@@ -217,7 +217,7 @@ export interface DeclarationDuReglage {
   portee: PorteeDuReglage;
   effet: EffetDuChoix;
   qui?: 'monde';
-  porteurDeLaValeur?: (s: Pick<Jeu, 'pendingHeal' | 'battle' | 'party' | 'compagnies' | 'detenus' | 'possessions'>, valeur: unknown) => string | undefined;
+  porteurDeLaValeur?: (s: Pick<Jeu, 'pendingCascade' | 'battle' | 'party' | 'compagnies' | 'detenus' | 'possessions'>, valeur: unknown) => string | undefined;
   offre?: (s: Jeu) => FermetureDuJet | null;
 }
 
@@ -261,6 +261,9 @@ const offreDesIssues = (s: Jeu): FermetureDuJet | null => {
   return e?.result && e.options?.some((o) => o.key !== e.defaultChoice) ? null : 'nonOffert';
 };
 
+/** Le soin ne se règle que sur l'étape courante qui le joue, avant son dé (`soinDeLEtape`). */
+const offreDuSoin = (s: Pick<Jeu, 'pendingCascade'>): FermetureDuJet | null => (soinDeLEtape(s) ? null : 'nonOffert');
+
 /** La déclaration de chaque réglage, table TOTALE sur `ReglagesDuJet`. */
 export const REGLAGES_DU_JET = {
   attaque: { localisation: avant, localisationDuCritique: apres, arme: avant, atoutOptionnel: avant, deuxArmes: avant, retenirSesCoups: avant, feinte: { ...avant, offre: (s) => (feinteDuCoupEnAttente(s) ? null : 'nonOffert') }, imposerLeDe: { ...avant, offre: (s) => (tirImposeEnAttente(s) ? null : 'nonOffert') }, sansLaCorde: avant, empoigner: avant, tourbillon: { ...avant, offre: (s) => (tourbillonOffert(s) === undefined ? 'nonOffert' : null) }, manoeuvre: { ...avant, offre: (s) => (manoeuvreOfferte(s) ? null : 'nonOffert') }, localisationAuPalier: { ...apres, offre: (s) => (localisationAuPalierEnAttente(s) ? null : 'nonOffert') } },
@@ -286,17 +289,16 @@ export const REGLAGES_DU_JET = {
     avantage: { ...avant, portee: 'rangee', offre: offreDeLAvantage },
     domaine: { ...avant, portee: 'rangee', offre: offreDuDomaine },
     chanson: { ...avant, portee: 'rangee', offre: (s) => (chansonsDuChanteur(s).length < 2 ? 'nonOffert' : null) },
+    acte: { ...avant, portee: 'rangee', offre: (s) => (s.battle ? offreDuSoin(s) : 'nonOffert') },
+    test: { ...avant, portee: 'rangee', offre: offreDuSoin },
+    // LDB 74 l.41 ; `user-arbitrage-coop-inventaire-par-proprietaire-bg3`
+    fourniture: { ...avant, portee: 'rangee', offre: offreDuSoin, porteurDeLaValeur: (s, valeur) => porteurDeLObjet(s, typeof valeur === 'string' ? valeur : soinDeLEtape(s)?.soin.fourniture ?? '') },
+    soigneur: { ...avant, portee: 'rangee', offre: (s) => (s.battle ? 'nonOffert' : offreDuSoin(s)) },
   },
   desengagement: {
     sacrifier: { ...horsDuJet, effet: 'clot', offre: (s) => (s.pendingDisengage?.phase === 'choix' && s.pendingDisengage.canSacrifice ? null : 'nonOffert') },
     fuir: { ...horsDuJet, effet: 'clot', offre: (s) => (s.pendingDisengage?.phase === 'choix' && s.pendingDisengage.canFuir !== false ? null : 'nonOffert') },
     acrobaties: { ...avant, offre: (s) => (s.pendingDisengage?.phase === 'choix' && s.pendingDisengage.acrobaties ? null : 'nonOffert') },
-  },
-  soins: {
-    mode: avant, test: avant,
-    // LDB 74 l.41 ; `user-arbitrage-coop-inventaire-par-proprietaire-bg3`
-    fourniture: { ...avant, porteurDeLaValeur: (s, valeur) => porteurDeLObjet(s, typeof valeur === 'string' ? valeur : s.pendingHeal?.fourniture ?? '') },
-    soigneur: avant,
   },
   test: { participants: { ...avant, offre: offreDesParticipants }, voie: { ...avant, offre: offreDeLaVoie } },
   testEtendu: { participants: { ...avant, offre: offreDesParticipants } },

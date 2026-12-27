@@ -534,7 +534,7 @@ export function stepInteraction(step: CascadeStep): 'jet' | 'table' | 'de' | 'ba
  *  batch → TOUS les participants INTERACTIFS ont un `result` ; quantité → un nombre est posé
  *  (`amount` — le mint en pose un d'ouverture, cf. `rollSeam.quantityStep`) ; choix → tranchée
  *  (`chosen`) ; affichage → toujours, sauf une étape HÔTE dont la fenêtre n'a pas rendu sa donnée
- *  (`slotsDeJet.hoteEnAttente`, #1765).
+ *  (`slotsDeJet.hoteEnAttente`, #1765) et une étape qui attend ce qu'un réglage engage (`aEngager`).
  *
  *  CONTRAT d'une rangée TÉMOIN (`interactive:false`) : elle NAÎT avec son `result` — c'est son
  *  PRODUCTEUR qui le roule à la construction (`coureurs.rangeeDeCourse`). Rien ne
@@ -551,7 +551,7 @@ export function stepReady(step: CascadeStep, s: Partial<Jeu>): boolean {
     case 'batch': return step.participants!.every((p) => p.interactive === false || !!p.result);
     case 'quantite': return step.amount != null;
     case 'choix': return step.chosen != null;
-    case 'affichage': return !hoteEnAttente(s, step);
+    case 'affichage': return !step.aEngager && !hoteEnAttente(s, step);
   }
 }
 
@@ -2120,7 +2120,7 @@ export function dropSceneEntrySteps(get: Get, set: Set): void {
  */
 function porteurDe(st: CascadeStep): string {
   const voyageurs = voyageursDuMeta(st.meta);
-  return st.actorId ?? (voyageurs === 'groupe' ? WORLD_STEP_OWNER : voyageurs.compagnie);
+  return st.decideur ?? st.actorId ?? (voyageurs === 'groupe' ? WORLD_STEP_OWNER : voyageurs.compagnie);
 }
 
 /**
@@ -2691,7 +2691,7 @@ function repriseDe(ctx: ContexteDuPilote | undefined): ReprisePilote {
 /**
  * L'étape attend-elle un VRAI CHOIX d'un siège humain (#3534) ? Le jet qu'un siège lance (puis sa Chance, son
  * Pacte, sa Résilience), la rangée d'une bande qu'un siège tient, le tirage qu'un siège peut fixer (`canFixDie`)
- * ou qu'un siège distant tient, le choix et la quantité du porteur qu'un siège tient. Une étape d'affichage, un tirage que le siège local tient
+ * ou qu'un siège distant tient, le choix, la quantité et l'objet à engager (`aEngager`) du porteur qu'un siège tient. Une étape d'affichage, un tirage que le siège local tient
  * sans le fixer n'en sont pas : ils s'appliquent et vont au journal. Jugé au porteur (`porteurDe`), comme toute
  * surface.
  */
@@ -2704,7 +2704,7 @@ export function attendUnVraiChoix(get: Get, st: CascadeStep): boolean {
     case 'table': return tirage(!!st.table!.result);
     case 'de': return tirage(!!st.de!.result);
     case 'choix': case 'quantite': return tenuParUnHumain(get(), p);
-    case 'affichage': return false;
+    case 'affichage': return !!st.aEngager && tenuParUnHumain(get(), p);
   }
 }
 

@@ -113,8 +113,6 @@ const PARTIES_DES_ATTENTES = {
   pendingDisengage: (p) => [p.moverId, p.foeId],
   pendingCast: (p) => [p.casterId, p.targetId],
   pendingCastOpposition: (p, s) => [s.pendingCast?.casterId, ...p.participants.map((x) => x.id)],
-  pendingHeal: (p) => [p.healerId, p.targetId],
-  pendingSurgery: (p) => [p.healerId, p.targetId],
   pendingTest: (p) => [p.actorId, p.subi?.casterId],
   sequence: (p) => (p.definition === TAVERN_SEQUENCE ? [(p.chargeUtile as TavernPayload).challengerId, (p.chargeUtile as TavernPayload).opponentId] : []),
 } satisfies { [K in keyof EtatDeJeu]?: (p: NonNullable<EtatDeJeu[K]>, s: EtatDeJeu) => readonly (string | undefined)[] };
@@ -126,10 +124,10 @@ const CLES_DE_PARTIE = ['adversaire', 'cible', 'esquiveContreId', 'lanceurDuSort
 function partiesDeLEtape({ pendingCascade: p }: Pick<EtatDeJeu, 'pendingCascade'>): (string | undefined)[] {
   const step = p?.participants[p.cursor];
   if (!step) return [];
-  const { casterId, cibleDuSort, opposed, defenseDeManoeuvre, intimidation, psychologieDeCombat, psychologieDeRencontre } = { ...step.meta, ...step };
+  const { casterId, cibleDuSort, opposed, defenseDeManoeuvre, intimidation, psychologieDeCombat, psychologieDeRencontre, soin } = { ...step.meta, ...step };
   return [
     step.actorId, ...(step.participants ?? []).map((r) => r.id), ...CLES_DE_PARTIE.map((k) => step.meta?.[k]).filter((id) => typeof id === 'string'), casterId, cibleDuSort,
-    opposed?.attackerId, defenseDeManoeuvre?.attackerId, intimidation?.mover, ...(intimidation?.cibles ?? []), psychologieDeCombat?.sourceId, psychologieDeRencontre?.sourceId,
+    opposed?.attackerId, defenseDeManoeuvre?.attackerId, intimidation?.mover, ...(intimidation?.cibles ?? []), psychologieDeCombat?.sourceId, psychologieDeRencontre?.sourceId, soin?.targetId,
   ];
 }
 

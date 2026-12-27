@@ -2,6 +2,7 @@
  * Le DR du porteur d'un jet, compté une fois à chaque porte de son dé (jeté, forcé, choisi, inversé, relancé) et dans ses
  * chances, son Talent à Condition compris. LDB 10 l.19 ; LDB 12 l.42 ; LDB 17 l.68 ; CRB 024 l.50-63
  */
+import { lancerLeSoin, soinTenu } from './soin.testkit';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { type Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -282,8 +283,8 @@ describe('un PNJ soigneur jette sous les DR de sa fiche de scène (LDB 10 l.19 ;
       medic: { patientId: 'h', npc: { id: 'barbier', label: fixtureText('Barbier') as never, skill: { id: 'guerison', value: 43 }, intBonus: 4, acts: [{ act: 'blessures' }] } },
     });
     imposerLesD100(de);
-    banc.getState().jetLancer('soins');
-    const { success, sl } = banc.getState().pendingHeal!;
+    lancerLeSoin(banc);
+    const { success, sl } = soinTenu(banc.getState())!;
     return { success, sl };
   };
   it.each([['5e', 1, true], ['4e', 0, false]] as const)('au cœur %s, le dé juste au-dessus du seuil gagne %i DR', (coeur, dr, success) => {

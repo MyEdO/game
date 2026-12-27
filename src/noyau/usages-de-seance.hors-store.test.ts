@@ -3,6 +3,7 @@
  * (CRB 021 l.652), la réussite d'office contre une menace (CRB 021 l.514 ; LDB 10 l.1016-1020), l'objet prévu
  * (CRB 021 l.740 ; LDB 10) et les Blessures guéries en plus (CRB 021 l.534). #7376
  */
+import { poserLIssue, soinTenu, validerLeSoin } from './soin.testkit';
 import { describe, expect, it } from 'vitest';
 import { catalogueAvec, sourceDuCoeur } from '../data/catalogueAvec.testkit';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -40,7 +41,6 @@ import { testFlow } from './monde/flow';
 import { intentAllowedFor } from './netOwnership';
 import { objetsPrevusEnVue, refusDeLObjetPrevu } from './objetPrevu';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
-import { viseeDuSoinDeclare } from './rollFlowSpecs';
 import { fermeturesDuFlux } from './verbesOuverts';
 import { corruptionDue } from './corruptionDue.testkit';
 
@@ -146,14 +146,6 @@ describe('le Test sans modificateur négatif (CRB 021 l.652)', () => {
     ouvrirLeTest(b);
     const s: Jeu = { ...b.getState(), net: { ...initialNet(), mode: 'hote', seats: [0, 1], ownership: { H: 1 } } as Jeu['net'] };
     expect([0, 1].map((siege) => intentAllowedFor(s, siege, 'jetJouerSansMalus', ['test']))).toEqual([false, true]);
-  });
-
-  it('les chances du soin annoncé en tiennent compte', () => {
-    const b = seul(catAvec(SANS_MALUS));
-    const soin = { healerId: 'H', targetId: 'H', mode: 'blessures', test: 'guerison', bandages: false, skillValue: 40, difficulty: 'difficile', intBonus: 3, roll: null } as unknown as NonNullable<Jeu['pendingHeal']>;
-    const chances = (p: typeof soin & { sansMalus?: true }) => viseeDuSoinDeclare({ ...b.getState(), pendingHeal: p }, p).chances;
-    expect(chances({ ...soin, sansMalus: true })).toBeCloseTo(chances({ ...soin, difficulty: 'intermediaire' }));
-    expect(chances(soin)).toBeLessThan(chances({ ...soin, sansMalus: true }));
   });
 
   describe('à l’attaque, dont les modificateurs de DR se comptent après le dé', () => {
@@ -366,12 +358,13 @@ describe('les Blessures guéries en plus par Test (CRB 021 l.534)', () => {
   const cat = catAvec({ guerisonEnPlus: 2 });
   const GUERISON = [{ id: 'guerison', advances: 30, characteristic: 'intelligence' }] as never;
   const soigner = (healerId: 'H' | 'A', success: boolean) => {
-    const b = seul(cat, heros({ wounds: blessuresDeBase(20, 5), skills: GUERISON }));
-    const autre = combattantDeTest({ id: 'A', kind: 'heros', skills: GUERISON });
-    b.setState({ party: [b.getState().party[0], autre], pendingHeal: {
-      healerId, targetId: 'H', mode: 'blessures', test: 'guerison', bandages: false, skillValue: 60, intBonus: 3, difficulty: 'intermediaire', roll: 20, target: 60, success: verdictFixe(success), sl: drFixe(success ? 2 : -2),
-    } as never });
-    b.getState().jetValider('soins');
+    const b = seul(cat, heros({ wounds: blessuresDeBase(20, 5), skills: healerId === 'H' ? GUERISON : [] }));
+    const bandages = garanti(itemFromTrappingById('bandages', idsDeTest), 'bandages', 'Bandages');
+    const autre = combattantDeTest({ id: 'A', kind: 'heros', skills: healerId === 'A' ? GUERISON : [], items: [bandages] });
+    b.setState({ party: [b.getState().party[0], autre], medic: { patientId: 'H' } });
+    poserLIssue(b, { roll: 20, success: verdictFixe(success), sl: drFixe(success ? 2 : -2) });
+    expect(soinTenu(b.getState())?.healerId).toBe(healerId);
+    validerLeSoin(b);
     return b.getState().party[0].wounds.current - 5;
   };
   it('le porteur qui se soigne lui-même en guérit deux de plus ; soigné par un autre, non ; à l’échec, rien', () => {

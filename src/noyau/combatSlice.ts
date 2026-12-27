@@ -24,7 +24,7 @@ import { refLabel } from '../data/schemas/catalogue/libelles';
 import { atoutsAChoisir } from '../engine/atoutsOptionnels';
 import type { Get, Set } from './flowTypes';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
-import type { CatalogueDeLaPartie, MachinerieDuNoyau } from './machinerieDuNoyau';
+import type { CatalogueDeLaPartie, JeuDuNoyau, MachinerieDuNoyau } from './machinerieDuNoyau';
 import { catalogueDu } from '../engine/catalogueDu';
 import { tickCombatAuto } from './combatAuto';
 import type { ModeDeTouche } from '../data/schemas/grammaire/valeurs/combat';
@@ -253,7 +253,9 @@ import { ouvrirLeDesamorcage } from './pieceCoincee';
 import { coqueQuiPlonge, ordonnerLaProfondeur } from './plongee';
 import { type CombatEvent, entiteDAction, ev, evDAction, evDuGeste, evLines, journaliser, prolonger } from './combatLog';
 import { auteurDeLaCause, constaterDeces, survivreParLeDestin } from '../engine/fortune';
-import { appliquerLeSoin, ouvrirLaMaladresseDeSoin, reprendreLOperationApresLeDestin } from './medicFlow';
+import { reprendreLOperationApresLeDestin } from './medicFlow';
+import { ouvrirLeSoin, poserLeSoin } from './etapeDuSoin';
+import type { SoinDeclare, SoinPret } from './pendings/soin';
 import { courseArmee, intentionDuClic, intentionDuProprietaire, sautArme } from './localIntent';
 import { refuserGeste, refuserGesteDuSiege } from './refusVisible';
 import { agressionDe, faitsDuSort, franchirLaConscience, franchirLaPorte, refuseParSonDieu } from './infraction';
@@ -364,7 +366,7 @@ import {
   soinSousLActe,
   soinSousLaFourniture,
 } from './soin';
-import { parametresDuSoin, patientDuSoin, soinDeLActe } from './acteDeSoin';
+import { parametresDuSoin, patientDuSoin, soinDeLActe, soinDeLEtape } from './acteDeSoin';
 import { avecSesAcquis, suspendSource, effetsAgissants } from '../engine/suspension';
 import { armeAuPalier } from '../engine/manoeuvreDuCoup';
 import { compteursDeRencontreRemis, entreeEnRencontre } from '../engine/persistence';
@@ -2921,7 +2923,7 @@ export function createCombatSlice(get: Get, set: Set) {
     },
 
     // ── Guérison (LDB 09 l.254-269) — soin de Blessures / arrêt d'Hémorragie ──
-    ouvrirLaGuerison: (targetId: string) => {
+    ouvrirLaGuerison: (targetId: string, voulu?: SoinPret) => {
       // La barre du geste (`barreDuGeste`) ; le Soin armé.
       const barre = barreDuGeste(get());
       if (barre.forme !== 'ouverte') return void refuserGesteDuSiege(get, set, barre.raison);
@@ -2931,13 +2933,11 @@ export function createCombatSlice(get: Get, set: Set) {
       const target = inBattleId(battle, targetId);
       if (!target) return void refuserGesteDuSiege(get, set, { motif: 'patientIntrouvable' });
       if (!campAuContact(get().scene, battle, healer).some((c) => c.id === target.id)) return void refuserGesteDuSiege(get, set, { motif: 'patientHorsDeContact', qui: nomDe(target) });
-      // L'acte d'ouverture : le premier que le soigneur ouvre sur la cible ; il se change par `jetRegler('soins', 'mode')`.
+      // Le soin `voulu` de l'IA (`gestesDeLIA.soigner`), sinon l'acte d'ouverture : le premier que le soigneur ouvre sur la cible ; il se change par `jetRegler('cascade', 'acte')`.
       const ouverture = ouvertureDuSoin(get(), healer, target);
       if (!estUneOuverture(ouverture)) return void refuserGesteDuSiege(get, set, ouverture);
-      set({
-        pendingHeal: soinOuvert(get(), healer, target, ouverture),
-        battle: { ...battle, action: null },
-      });
+      set({ battle: { ...battle, action: null } });
+      ouvrirLeSoin(get, set, voulu ?? soinOuvert(get(), healer, target, ouverture));
     },
 
     // ── Contre-mesure « Asperger d'eau » (MDG 16 l.19, #497 ; VDM 10 l.314) ──
@@ -3302,7 +3302,15 @@ export function choixDuCombat(get: Get, set: Set): Pick<CorpsDesChoix, 'destin' 
 }
 
 /** Les réglages des jets du combat (`CorpsDesReglages`) : `jetRegler` les joue, dans leur phase (`REGLAGES_DU_JET`). */
-export function reglagesDuCombat(get: Get, set: Set): Pick<CorpsDesReglages, 'attaque' | 'defense' | 'incantation' | 'cascade' | 'desengagement' | 'soins' | 'manoeuvreDuNavire'> {
+export function reglagesDuCombat(get: Get, set: Set): Pick<CorpsDesReglages, 'attaque' | 'defense' | 'incantation' | 'cascade' | 'desengagement' | 'manoeuvreDuNavire'> {
+  /** Refait le soin de l'étape courante `pid`, ou dit le refus que `regler` rend ; `null` : rien ne change. */
+  const reglerLeSoin = (pid: string | undefined, regler: (s: JeuDuNoyau, soin: SoinDeclare) => SoinPret | RaisonDuRefus | null): void => {
+    const tenu = soinDeLEtape(get());
+    if (tenu?.etape.id !== garanti(pid, 'cascade', 'étape du soin')) return;
+    const regle = regler(get(), tenu.soin);
+    if (regle && 'motif' in regle) refuserGesteDuSiege(get, set, regle);
+    else if (regle) poserLeSoin(get, set, regle);
+  };
   /** Une option de l'attaque posée sur `pendingAttack`, qui en retire le tourbillon et la manœuvre ; `duGeste` : option fermée
    *  au coup dont la suite est déclarée (`PendingAttack.suite`). DPG 21 l.205 */
   const option = (champ: 'harpoonRopeCut' | 'withhold' | 'feinte' | 'grapple', duGeste = false) => (on: boolean) => {
@@ -3426,40 +3434,6 @@ export function reglagesDuCombat(get: Get, set: Set): Pick<CorpsDesReglages, 'at
       riposte: (riposte) => {
         const pd = get().pendingDefense;
         if (pd) set({ pendingDefense: { ...pd, riposte } });
-      },
-    },
-    soins: {
-      /** Jugé par `refusDuModeDuSoin`. Hors combat, l'acte recalcule son soin entier (`soinDeLActe` : soigneur,
-       *  ligne, Difficulté) ; en combat, la Difficulté dépend du mode (`healDifficulty`). */
-      mode: (mode) => {
-        const ph = garanti(get().pendingHeal, mode, 'soin de l’acte');
-        const raison = refusDuModeDuSoin(get(), mode);
-        if (raison) return void refuserGesteDuSiege(get, set, raison);
-        if (!get().battle) return void set({ pendingHeal: soinDeLActe(get(), mode, ph.fourniture) });
-        set({ pendingHeal: soinSousLActe(get(), mode) });
-      },
-      /** Jugé par `refusDuTestDuSoin` ; valeur, Difficulté et ligne re-dérivées du soigneur combattant (un PNJ soigneur
-       *  ne jette que sa Guérison). */
-      test: (test) => {
-        const ph = get().pendingHeal;
-        if (!ph) return;
-        if (refuseSi(get, set, () => refusDuTestDuSoin(get(), test))) return;
-        const soigneur = garanti(porteurParId(get(), ph.healerId), ph.healerId, 'soigneur du Test');
-        const patient = garanti(patientDuSoin(get(), ph.targetId), ph.targetId, 'patient du soin');
-        set({ pendingHeal: { ...ph, ...soinDuTest(get(), soigneur, test, ph.mode, patient, ph.support, parametresDuSoin(get(), ph).remede) } });
-      },
-      /** Jugé par `refusDeLaFourniture` ; la route coop n'admet que le siège du porteur (`porteurDeLaValeur`). */
-      fourniture: (uid) => {
-        if (!get().pendingHeal) return;
-        if (refuseSi(get, set, () => refusDeLaFourniture(get(), uid))) return;
-        set({ pendingHeal: soinSousLaFourniture(get(), uid) });
-      },
-      /** Jugé par `refusDuSoigneur` ; l'acte recalcule son soin entier autour du soigneur choisi (`soinDeLActe`). */
-      soigneur: (soigneurId) => {
-        const ph = garanti(get().pendingHeal, soigneurId, 'soin du soigneur');
-        if (refuseSi(get, set, () => refusDuSoigneur(get(), soigneurId))) return;
-        const medic = { ...garanti(get().medic, soigneurId, 'infirmerie du soigneur'), soigneurId };
-        set({ medic, pendingHeal: soinDeLActe({ ...get(), medic }, ph.mode, ph.fourniture) });
       },
     },
     incantation: {
@@ -3592,6 +3566,21 @@ export function reglagesDuCombat(get: Get, set: Set): Pick<CorpsDesReglages, 'at
         if (etapeDeLaChanson(get())?.id === pid && chansonsDuChanteur(get()).includes(id)) poserLaChanson(get, set, id);
       },
       voie: (voie, pid) => poserLaVoie(get, set, voie, garanti(pid, 'cascade', 'étape du Test de groupe')),
+      /** Jugé par `refusDuModeDuSoin` ; la Difficulté dépend de l'acte (`difficulteDuSoin`). */
+      acte: (acte, pid) => reglerLeSoin(pid, (s, soin) => refusDuModeDuSoin(s, soin, acte) ?? soinSousLActe(s, soin, acte)),
+      /** Jugé par `refusDuTestDuSoin` ; valeur, Difficulté et ligne re-dérivées du soigneur combattant (un PNJ soigneur ne
+       *  jette que sa Guérison). */
+      test: (test, pid) => reglerLeSoin(pid, (s, soin) => (test === soin.test ? null : refusDuTestDuSoin(s, soin, test)
+        ?? { ...soin, ...soinDuTest(s, garanti(porteurParId(s, soin.healerId), soin.healerId, 'soigneur du Test'), test, soin.mode, garanti(patientDuSoin(s, soin.targetId), soin.targetId, 'patient du soin'), soin.support, parametresDuSoin(s, soin).remede) })),
+      /** Jugé par `refusDeLaFourniture` ; la route coop n'admet que le siège du porteur (`porteurDeLaValeur`). */
+      fourniture: (uid, pid) => reglerLeSoin(pid, (s, soin) => refusDeLaFourniture(s, soin, uid) ?? soinSousLaFourniture(s, soin, uid)),
+      /** Jugé par `refusDuSoigneur` ; l'acte recalcule son soin entier autour du soigneur choisi (`soinDeLActe`). */
+      soigneur: (soigneurId, pid) => reglerLeSoin(pid, (s, soin) => {
+        const refus = refusDuSoigneur(s, soin, soigneurId);
+        if (refus) return refus;
+        set({ medic: { ...garanti(s.medic, soigneurId, 'infirmerie du soigneur'), soigneurId } });
+        return soinDeLActe(get(), soin.mode, soin.fourniture);
+      }),
       // L'étape courante de la manœuvre reconstruite à l'Avantage dépensé, de 1 au dépensable : sa ligne lit le reste. LDB 85 l.290
       avantage: (n, pid) => {
         const pc = get().pendingCascade;
@@ -3905,19 +3894,6 @@ export function cloturesDuCombat(get: Get, set: Set) {
           passe: suite.coup.passe, suite: suite.coup, ...(reaction ? { reaction } : {}), ...riposte,
         });
       });
-    },
-    /** « Appliquer » : applique le soin (le jet est déjà figé). Coûte l'Action en combat. L'infirmerie
-     *  (`infirmerie`) n'est PAS touchée : la modale persistante reste ouverte pour l'acte suivant. */
-    soins: () => {
-      const ph = get().pendingHeal;
-      if (!ph) return;
-      if (ph.roll == null) {
-        // CRB 042 l.57 ; LDB 67 l.13. Valider directement, sans jet et sans consommer une Action si le geste est devenu impossible.
-        const refus = refusDuModeDuSoin(get(), ph.mode) ?? refusDeLaFourniture(get(), ph.fourniture);
-        if (refus) return void refuserGesteDuSiege(get, set, refus);
-      }
-      set({ pendingHeal: null });
-      if (!ouvrirLaMaladresseDeSoin(get, set, ph, ph.mode)) appliquerLeSoin(get, set, ph);
     },
     incantation: () => {
       const { pendingCast: pc } = get();

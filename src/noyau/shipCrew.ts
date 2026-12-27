@@ -19,7 +19,7 @@ import { journaliser } from './combatLog';
 import type { Combatant } from '../engine/types';
 import { collectionDuCatalogue, entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { refCouvre } from '../data/schemas/grammaire/ref';
+import { refCouvre, type RefDesignee } from '../data/schemas/grammaire/ref';
 import {
   crewRoleValue,
   competencesDuRole,
@@ -68,14 +68,14 @@ import { perdreUnHomme } from './garde';
 import { avecLeBlesse, nombreDHommes, POSTES_DU_LIEU, troupesDe } from '../engine/effectifs';
 import type { NightEntry } from './restFlow';
 import type { PendingBase } from './rollFlowFactory';
-import type { PairedSense, PassiveMod } from '../engine/ops';
+import { applyOps, type PairedSense, type PassiveMod } from '../engine/ops';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { SHIP_SIZE_ORDER, estNavire, hullShipSize, voieEnVigueur, profilNavalDe } from '../engine/coque';
 import { estLeNavireDeCampagne } from './monde/coqueDeCampagne';
 import { espacesDEquipageOccupes, postesRecrutables, type CarrierStateSlice } from './carriers';
 import { exposedCrew, occupantsExposes, propulsionAvarieeDuNavire, tireLaCoque, type PropulsionEnVigueur } from '../engine/shipCritical';
 import { propulsionsDuNavire, type PropulsionDuNavire } from '../engine/shipBuild';
-import { autonomieDeLaCale } from '../engine/airNavigation';
+import { autonomieDeLaCale, estUnAeronef } from '../engine/airNavigation';
 import { windAspect, windEffect, windForces, type WindAspect, type WindDirection, type WindEffectCell } from '../engine/seaWeather';
 import { brasDeLEquipage, knownShanties } from '../engine/combatFeatures/dispatch';
 import { peutTenter } from '../engine/skills';
@@ -99,8 +99,6 @@ import { desDuRecalcul, ouvrirLeRecalculDuNavire, type DeDuRecalcul } from './ja
 import { faitDuDeplacement, faitsDuRecalcul } from '../engine/faitsDeJauge';
 import { drDuTypeDeTest, hullNavalTraits, navalPassiveOps, navalTestTypeDR, shipHasNavalTrait } from '../engine/navalTraits';
 import { catalogueDu } from '../engine/catalogueDu';
-import { applyOps } from '../engine/ops';
-import { estUnAeronef } from '../engine/airNavigation';
 import { momentDeLaRecuperation } from '../engine/regimeDesBlessures';
 import { applyRecoveryDay } from '../engine/rest';
 import { finDEffet, removeActiveEffects, isOutOfAction, sortirDeLaRencontre } from '../engine/conditions';
@@ -112,7 +110,6 @@ import { touchActors } from './combatOrParty';
 import { changerLaCompagnie, compagnieParId, navireAmarreAilleurs, reserveSoumiseALEntretien } from './compagnies';
 import { garanti } from '../lib/garanti';
 import type { SeaVoyageState } from './voyageEnMer/etat';
-import type { RefDesignee } from '../data/schemas/grammaire/ref';
 import type { Dir8 } from '../geometry/dir8';
 import { capEnCombat } from './planDeNavire';
 import { choisirLaMunition } from '../engine/items/munitions';

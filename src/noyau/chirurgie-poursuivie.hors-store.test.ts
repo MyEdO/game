@@ -1,3 +1,4 @@
+import { imposerAuSoin, lancerLeSoin, reglerLeSoin, soinTenu, validerLeSoin } from './soin.testkit';
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -69,33 +70,31 @@ const leChirurgien = () => s().party.find((c) => c.id === 'doc')!;
 
 /** Arme l'opération sur la Fracture et joue sa première passe, au jet imposé `jet` (Guérison 70), sa Critique comprise. */
 function opererUnePasse(p: Combatant, jet: number, doc: Combatant = chirurgien()): void {
-  banc.setState({ mode: 'exploration', battle: null, party: [doc, p], pendingHeal: null, pendingSurgery: null, medic: null, pendingCascade: null, journal: [], gameTime: 0 });
+  banc.setState({ mode: 'exploration', battle: null, party: [doc, p], medic: null, pendingCascade: null, journal: [], gameTime: 0 });
   s().ouvrirLeMedecin('p');
-  s().jetRegler('soins', 'mode', 'chirurgie');
-  s().jetLancer('soins');
+  reglerLeSoin(banc, 'acte', 'chirurgie');
   passe(jet);
 }
 
 function passe(jet: number): void {
-  s().jetLancer('chirurgie');
-  s().jetImposerLeResultat('chirurgie', jet);
-  s().jetValider('chirurgie');
+  lancerLeSoin(banc);
+  imposerAuSoin(banc, jet);
+  validerLeSoin(banc);
   for (const genre of ['blessuresDeChirurgie', 'deviation']) if (s().pendingCascade?.participants[s().pendingCascade!.cursor]?.kind === genre) avanceEtapeCascade(s);
 }
 
-/** L'opération reste armée sans passe posée : le brouillon de l'infirmerie en offre la reprise. */
+/** L'opération reste armée sans passe posée : l'infirmerie en offre la reprise. */
 function attendLaReprise(): void {
   expect(s().medic?.surgery, 'l’opération reste armée').toBeDefined();
-  expect(s().pendingSurgery, 'aucune passe posée entre deux passes').toBeNull();
-  expect(s().pendingHeal?.mode, 'le brouillon offre la reprise de l’opération').toBe('chirurgie');
+  expect(soinTenu(s()), 'aucune passe posée, sa reprise offerte').toMatchObject({ mode: 'chirurgie', etape: undefined });
 }
 
 /** Joue l'acte immédiat `mode` au jet imposé `jet`, entre deux passes. */
 function soigner(mode: 'hemorragique' | 'blessures', jet: number): void {
-  s().jetRegler('soins', 'mode', mode);
-  s().jetLancer('soins');
-  s().jetImposerLeResultat('soins', jet);
-  s().jetValider('soins');
+  reglerLeSoin(banc, 'acte', mode);
+  lancerLeSoin(banc);
+  imposerAuSoin(banc, jet);
+  validerLeSoin(banc);
   draineCascade(s);
 }
 
@@ -107,8 +106,7 @@ it('une extraction : sa propre cible de DR, ses minutes par passe, ni Blessure, 
   opererUnePasse(patient(12, { criticalWounds: 1, roundsAvantMortParCritiques: 2, traumas: [{ uid: 'eclat', traumaId: eclat.id, label: eclat.label, location: 'corps', needsSurgery: true }] as never }), 30);
   draineCascade(s);
   expect([s().medic?.surgery?.drCible, ...etat()]).toEqual([8, 12, false, 30, 1, 1, 2]);
-  s().jetRegler('soins', 'mode', 'chirurgie');
-  s().jetLancer('soins');
+  reglerLeSoin(banc, 'acte', 'chirurgie');
   passe(30);
   expect([s().medic?.surgery, s().pendingCascade, ...etat()]).toEqual([undefined, null, 12, false, 60, 0, 1, 2]);
 });
@@ -127,10 +125,9 @@ describe('#5470 — entre deux passes, les actes immédiats sans perdre le cumul
     soigner('blessures', 20);
     expect(lePatient().wounds.current, 'BI + DR, au plafond').toBe(12);
     expect(s().medic?.surgery?.cumDR, 'le cumul du Test étendu est gardé').toBe(cumul);
-    s().jetRegler('soins', 'mode', 'blessures');
-    expect(s().pendingHeal?.mode, 'un seul jet de soin des Blessures par rencontre (LDB 09 l.258)').not.toBe('blessures');
-    s().jetRegler('soins', 'mode', 'chirurgie');
-    s().jetLancer('soins');
+    reglerLeSoin(banc, 'acte', 'blessures');
+    expect(soinTenu(s())?.mode, 'un seul jet de soin des Blessures par rencontre (LDB 09 l.258)').not.toBe('blessures');
+    reglerLeSoin(banc, 'acte', 'chirurgie');
     passe(30);
     draineCascade(s);
     expect(s().medic?.surgery, 'la cible atteinte clôt l’opération').toBeUndefined();
@@ -182,24 +179,23 @@ describe('#5173 — une passe de Chirurgie poursuivie à 0 Blessures', () => {
     opererUnePasse(patient(1), 85);
     expect(lePatient().dead).toBe(true);
     expect(s().medic?.surgery).toBeUndefined();
-    expect(s().pendingSurgery).toBeNull();
+    expect(soinTenu(s())).toBeNull();
     // Le texte de cette interruption est vérifié dans hote/journal-chirurgie.test.ts.
     expect(s().journal).toContainEqual({ sorte: 'chirurgie', phase: 'interruption', soignant: nomDe(leChirurgien()) });
   });
 
   it('un chirurgien Inconscient pendant la passe ferme l’opération', () => {
     const doc = chirurgien();
-    banc.setState({ mode: 'exploration', battle: null, party: [doc, patient(12)], pendingHeal: null, pendingSurgery: null, medic: null, pendingCascade: null, journal: [] });
+    banc.setState({ mode: 'exploration', battle: null, party: [doc, patient(12)], medic: null, pendingCascade: null, journal: [] });
     s().ouvrirLeMedecin('p');
-    s().jetRegler('soins', 'mode', 'chirurgie');
-    s().jetLancer('soins');
-    s().jetLancer('chirurgie');
-    s().jetImposerLeResultat('chirurgie', 85);
+    reglerLeSoin(banc, 'acte', 'chirurgie');
+    lancerLeSoin(banc);
+    imposerAuSoin(banc, 85);
     projeterLesEtats(leChirurgien(), [...leChirurgien().conditions, { id: 'inconscient', value: 1 }]);
-    s().jetValider('chirurgie');
+    validerLeSoin(banc);
     expect(avanceEtapeCascade(s)).toBe('blessuresDeChirurgie');
     expect(s().medic?.surgery).toBeUndefined();
-    expect(s().pendingSurgery).toBeNull();
+    expect(soinTenu(s())).toBeNull();
   });
 
   it('une Critique létale ouvre le Destin ; « Comment ça a pu rater ? » rend le patient d’avant la passe, puis joue le Round, l’opération armée attend sa reprise', () => {
@@ -209,6 +205,7 @@ describe('#5173 — une passe de Chirurgie poursuivie à 0 Blessures', () => {
     expect(s().pendingFateSave?.heroId).toBe('p');
     expect(s().gameTime, 'la passe s’arrête au Destin').toBe(0);
     s().fenetreChoisir('destin', 'issue', 'eviter');
+    expect(avanceEtapeCascade(s)).toBe('critique');
     const p = lePatient();
     expect(p.fate).toBe(0);
     expect(p.wounds.current).toBe(1);
@@ -238,7 +235,7 @@ describe('#5173 — une passe de Chirurgie poursuivie à 0 Blessures', () => {
     opererUnePasse(patient(1, { fate: 2 }), 85);
     s().fenetreChoisir('destin', 'issue', 'survivre');
     expect(s().medic?.surgery).toBeUndefined();
-    expect(s().pendingSurgery).toBeNull();
+    expect(soinTenu(s())).toBeNull();
     draineCascade(s);
     s().fenetreFermer('infirmerie');
     des.d100 = 50;

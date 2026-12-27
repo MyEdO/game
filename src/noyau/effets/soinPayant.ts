@@ -55,6 +55,6 @@ export function soigneurDuSoinPayant(s: Jeu & Partial<CatalogueDeLaPartie>, e: E
 export function actesDuSoinPayant(s: Jeu & Partial<CatalogueDeLaPartie>, e: Extract<Effect, { type: 'medicalAid' }>, patientId: string): (MedicNpc['acts'][number] & { refus: RaisonDuRefus | null })[] | { refus: RaisonDuRefus } {
   const npc = soigneurDuSoinPayant(s, e);
   if ('refus' in npc) return { refus: npc.refus };
-  const infirmerie = { ...s, medic: { npc, patientId }, pendingSurgery: null };
+  const infirmerie = { ...s, medic: { npc, patientId } };
   return npc.acts.map((a) => ({ ...a, refus: refusDeLActeALInfirmerie(infirmerie, a.act) }));
 }

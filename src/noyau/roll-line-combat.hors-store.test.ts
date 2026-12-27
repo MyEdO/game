@@ -1,3 +1,4 @@
+import { reglerLeSoin, soinTenu } from './soin.testkit';
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -86,7 +87,7 @@ function setBattle(combatants: Combatant[], activeId: string) {
       action: null, selectedSpellId: null, reachable: new Map(), movementUsed: 0, acted: false,
       log: [], over: null,
     },
-    pendingHeal: null, pendingCascade: null,
+    pendingCascade: null,
   } as never);
 }
 
@@ -142,11 +143,11 @@ describe('Guérison en combat (combatSlice) — canal HORS COMBAT (`testValue`),
 
     banc.setState({ battle: { ...get().battle!, action: 'soins' } }); // le Soin se commet depuis son mode armé (`HEAL_MODE`)
     get().ouvrirLaGuerison('bl');
-    const ph = get().pendingHeal!;
+    const ph = soinTenu(get())!;
     expect(ph.target).toBe(clampTarget(cibleDuTest(v + modificateurDeDifficulte(ph.difficulty, '4e'))).target);
 
-    get().jetRegler('soins', 'mode', 'hemorragique');
-    const ph2 = get().pendingHeal!;
+    reglerLeSoin(banc, 'acte', 'hemorragique');
+    const ph2 = soinTenu(get())!;
     expect(ph2.target).toBe(clampTarget(cibleDuTest(v + modificateurDeDifficulte(ph2.difficulty, '4e'))).target);
 
     const ligne = rollLine({ actor: doc, test: { skill: { id: 'guerison' } }, difficulty: ph2.difficulty, valeur: ph2.skillValue });

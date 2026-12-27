@@ -3,7 +3,7 @@
  *
  * Chaque entrée de `FLOWS` déclare la partie MÉTIER d'un flux (comment résoudre le jet, quand il
  * est relançable, comment la Chance « +1 DR » et la Résilience re-dérivent le résultat) ; le store
- * câble les handlers générés sous les noms canoniques (`jetLancer('soins')`, `jetRelancer('soins')`…) ; le corps
+ * câble les handlers générés sous les noms canoniques (`jetLancer('test')`, `jetRelancer('test')`…) ; le corps
  * de « Appliquer » (`CloturesDuJet`) et l'undo d'« Annuler » (`onCancel`) restent métier.
  *
  * Fidélité : chaque `resolve`/`derive` reprend À L'IDENTIQUE le code historique du store
@@ -21,7 +21,7 @@ import type { IdDeRangee } from './designations';
 import type { IssueOpposee, PendingAttack } from './pendings/attaque';
 import type { PendingShipManeuver, ShipManeuverParticipant, PendingShipBattery, ShipBatteryParticipant } from './pendings/navire';
 import type { PendingTest } from './pendings/test';
-import type { PendingHeal, PendingSurgery } from './pendings/soin';
+import type { SoinPret } from './pendings/soin';
 import type { PendingDefense } from './pendings/defense';
 import type { PendingCast, PendingCastOpposition, OppositionParticipant } from './pendings/incantation';
 import type { PendingDisengage, FleeSlot, FleeBackstabSlot } from './pendings/fuite';
@@ -36,7 +36,7 @@ import { catalogueDu } from '../engine/catalogueDu';
 import { getTestPolicy } from '../engine/testPolicy';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
-import { soinSansTest, HEAL_SKILL, IDS_DU_TEST_DE_SOIN, type TestDeSoin } from '../engine/healing';
+import { IDS_DU_TEST_DE_SOIN } from '../engine/healing';
 import type { MenaceId } from '../engine/menace';
 import type { FermetureDuJet, RaisonDuRefus } from '../engine/journal';
 import type { Get, PatchDeFlux, Set } from './flowTypes';
@@ -46,10 +46,8 @@ import {
   deDuJet,
   FERMETURES_DITES,
   makeRollFlow,
-  type ForcedPick,
   type RollFlowSpec,
   type RollFlowHandlers,
-  type RollFlowLens,
   type PendingBase,
 } from './rollFlowFactory';
 import {
@@ -132,7 +130,6 @@ import {
   jetPose,
   type JetPose,
   avecModificateur,
-  avecSource,
   estJete,
   refusSansJet,
   type EchecSansJet,
@@ -143,8 +140,6 @@ import {
   type JetDeTest,
   type Jeteur,
   type Cible,
-  type DR,
-  type Verdict,
   auDRRequis,
   issueAgregee,
   cibleDe,
@@ -221,8 +216,6 @@ import { aiDriven, refusDeDecisionDeGroupe } from './netOwnership';
 import { crochetsDeBlessure } from './combat/perteHorsCoup';
 import { blessuresContreDREnAttente } from './reglagesDIncantation';
 import { payerLUsage } from './consumableFlow';
-import { estOperation, roundSansTest, soinAEngager, soinSansAcces } from './acteDeSoin';
-import { lancerLActeDeSoin } from './medicFlow';
 import { crewRoleValue, rollCrewRole } from '../engine/crewMorale';
 import { cibleDeLaRangee, porteurDeLaRangee, rangeesDuRoundCourant } from './progresEtendu';
 import { nomDe, nomOuAbsence } from '../engine/nom';
@@ -420,26 +413,11 @@ function testeDeLAttaque(s: Jeu & Partial<CatalogueDeLaPartie>, p: PendingAttack
 const armeDuJet = (s: Jeu & Partial<CatalogueDeLaPartie>, p: PendingAttack, actor: Combatant, target: Combatant): Weapon =>
   p.weapon ?? firedWeapon(objetDuNarratif(s.campaignNarratif, catalogueDu(s)), s.scene, actor, target, p.weaponUid, s.battle?.combatants, p.harpoonRopeCut, undefined, catalogueDu(s));
 
-/** Ce que teste le soin `test` : Guérison, ou Dextérité. LDB 09 */
-const testeDuSoin = (test: TestDeSoin): TestDesigne => designeGaranti(IDS_DU_TEST_DE_SOIN[test], test);
-
-/** Jet d'un Test de Guérison ou de Dextérité de soin (`FLOWS.soins`, `FLOWS.chirurgie`) par le soigneur `porteur` : le dé
- *  contre la cible figée du pending (avant bornage). */
-function jetDeSoin(porteur: string, cible: Cible, test: TestDeSoin): IssueDuDe & CibleMesuree {
-  return patchDeLIssue(jeterLeTest({ porteur, teste: testeDuSoin(test) }, cible, battleRng()));
-}
-
-/** Le jet du soin déclaré `p` (`FLOWS.soins`). */
-export const jetDuSoin = (p: PendingHeal): IssueDuDe & CibleMesuree => jetDeSoin(p.healerId, cibleDuSoin(p), p.test);
-
-/** La cible du dé du soin déclaré `p`. */
-const cibleDuSoin = (p: PendingHeal): Cible => cibleDuTest(p.skillValue, p.difficulty);
-
-/** Le seuil que le soin déclaré `p` annoncera (`seuilDuJet`) et sa probabilité (0 à 1) de réussite, tels que son dé les
- *  rend (`jetDuSoin`, `chancesDuJet`), ce que son porteur a pris avant lui compris (`prisesEnAttente`). CRB 024 l.50-54 ; CRB 021 l.652 */
-export function viseeDuSoinDeclare(s: Jeu, p: PendingHeal): { seuil: number; chances: number } {
-  const jet = { porteur: p.healerId, teste: testeDuSoin(p.test) };
-  const cible = (FLOWS.soins.prisesEnAttente(() => ({ ...s, pendingHeal: p }))?.sources ?? []).reduce(avecSource, cibleDuSoin(p));
+/** Le seuil que le soin déclaré `soin` annoncera (`seuilDuJet`) et sa probabilité (0 à 1) de réussite, tels que l'étape qui
+ *  le joue les rend (`etapeDuSoin.ts`, `chancesDuJet`). CRB 024 l.50-54 ; CRB 021 l.652 */
+export function viseeDuSoinDeclare(s: Jeu, soin: SoinPret): { seuil: number; chances: number } {
+  const jet = { porteur: soin.healerId, teste: designeGaranti(IDS_DU_TEST_DE_SOIN[soin.test], soin.test) };
+  const cible = cibleDe(soin.ligne);
   return { seuil: seuilDuJet(s, jet, cible), chances: chancesDuJet(s, jet, cible) };
 }
 
@@ -449,16 +427,6 @@ const patchDeLIssue = (tr: JetPose): IssueDuDe & CibleMesuree => ({
   drComptes: undefined, drDAvantage: undefined, drDeSequelle: undefined, drDeReussite: undefined, deNaturel: undefined, deEcarte: undefined, soldeDAvantage: undefined, echecImpose: undefined,
   ...cibleMesuree(tr), roll: tr.roll, sl: tr.sl, success: tr.success,
 });
-
-/** Accesseur du dé fixé d'un Test de soin : lit le jet posé (sinon la cible, tant qu'il reste à forcer) et réécrit
- *  l'issue (`patchDeLIssue`). */
-function deDuSoin<P extends PendingBase & { roll: number | null; target: number; clamped?: number; sl: DR; success: Verdict }>(test: (p: P) => TestDeSoin, aForcer: (p: P) => boolean) {
-  return {
-    read: (p: P): ForcedPick | null => (p.roll != null ? deDuJet({ roll: p.roll, ...cibleMesuree(p) }) : aForcer(p) ? { roll: bestForcedRoll(cibleDe(p).valeur), cible: cibleDe(p), critable: false } : null),
-    write: (_s: Jeu, _p: P, _actor: Combatant | undefined, _get: Get, tr: TestResult) => patchDeLIssue(tr) as Partial<P>,
-    teste: (_s: Jeu, p: P) => testeDuSoin(test(p)),
-  };
-}
 
 /** Le nom de l'acteur `id` du jet tel que le groupe le connaît (`nomEnVue`, #4017). */
 const nomDeLActeur = (s: Jeu, id: string): NomDeDonnee => garanti(nomEnVue(s, id), id, 'acteur du jet');
@@ -479,7 +447,7 @@ function fermetureDeLEtape(p: PendingCascade, s: Jeu): FermetureDuJet | null {
   const etape = p.participants[p.cursor];
   if (!etape) return 'etapesJouees';
   if (stepReady(etape, s)) return null;
-  return stepInteraction(etape) === 'choix' ? 'choixDu' : 'jetNonLance';
+  return stepInteraction(etape) === 'choix' || etape.aEngager ? 'choixDu' : 'jetNonLance';
 }
 
 /** La cascade `p` où chaque étape de `etapes` remplace celle de même id. */
@@ -685,21 +653,6 @@ const prunedFleeSlots = (slots: FleeSlot[]): FleeSlot[] => {
  *  Test Étendu / cascade simple) dont le `bonus.derive` répétait `{ result: { ...r.result, sl: r.result.sl + 1 } }`. */
 const bumpResultSL = <R extends Omit<JetPose, 'success'>>(slot: { result?: R | EchecSansJet | null }): { result: Exclude<R, EchecSansJet> } | null =>
   estJete(slot.result) ? { result: bumpSL(slot.result) } : null;
-
-/** Lentille PARTAGÉE des Tests PLATS (le jet vit au niveau du pending : `roll`/`target`/`sl`/`success`) —
- *  `actorTR` reconstruit le TestResult, `applyRoll` re-projette le jet (`patchDeLIssue`, identiques d'un flux à
- *  l'autre) ; seuls `dieTarget` (cible du dé forcé ; `null` = déjà réussi → rien à forcer) et ce que le jet teste
- *  (`teste`) varient. Soin/Chirurgie/Rechargement/Évaluation. Chance « +1 DR » par `bumpSL` (success intact),
- *  Résilience LDB 17 l.68. */
-const flatRollLens = <P extends import('./rollFlowFactory').PendingBase & { roll: number | null; target: number; clamped?: number; sl: DR; success: Verdict }>(
-  dieTarget: (p: P) => Cible | null,
-  teste: (p: P, actor: Combatant, cat: Catalogue) => CeQueTeste,
-): RollFlowLens<P> => ({
-  actorTR: (p) => p.roll != null ? hydrateTR({ roll: p.roll, ...cibleMesuree(p), success: p.success, sl: p.sl }) : null,
-  applyRoll: (_s, _slot, _actor, _get, tr) => patchDeLIssue(tr) as Partial<P>,
-  dieTarget,
-  teste: (s, p, actor) => teste(p, actor, catalogueDu(s)),
-});
 
 /** L'action engagée (le Test opposé qui EST l'Action, ou la Fuite) ne se renonce plus : le refus dit qui l'a engagée. */
 const refusDeRenoncer = (s: Jeu, porteurId: string): RaisonDuRefus =>
@@ -1516,7 +1469,8 @@ export const FLOWS = paresseux({
     cloture: fermetureDeLEtape,
     annulation: (p) => { const e = p.participants[p.cursor]; return !e?.annulable ? 'nonOffert' : e.result ? 'jetLance' : null; },
     onCancel: (get, set) => annulerLEtapeCourante(get, set),
-    multi: { slots: (p) => p.participants, idOf: (st) => st.id, replace: (p, parts) => ({ ...p, participants: parts }), refusDuSlot: refusDuJetDEtape, sansRangee: toutResoudre },
+    multi: { slots: (p) => p.participants, idOf: (st) => st.id, replace: (p, parts) => ({ ...p, participants: parts }), refusDuSlot: refusDuJetDEtape, sansRangee: toutResoudre,
+      slotSansJet: (p, pid) => { const e = p.participants[p.cursor]; return e?.id === pid && stepInteraction(e) === 'affichage'; } },
     rolled: (st) => !!st.result,
     actor: (s, st) => (st.actorId ? porteurParId(s, st.actorId) : undefined),
     // ACCESSEUR DE DÉ de l'étape (une étape sans jet — `target` nul — n'en a pas). En Test OPPOSÉ,
@@ -2012,48 +1966,6 @@ export const FLOWS = paresseux({
     },
   }),
 
-  /** Soin de Guérison (LDB 09) — combat ⇄ hors combat (`porteurParId`). La Chirurgie (Test étendu
-   *  multi-passes) a son propre flux `chirurgie` ci-dessous (une passe = une modale influençable). */
-  soins: () => makeRollFlow<PendingHeal>({
-    key: 'pendingHeal',
-    // CRB 042 l.57 ; LDB 67 l.13
-    sansJet: (p, s) => soinSansTest(p.test, catalogueDu(s), p.roll, p.mode) || soinAEngager(p) || soinSansAcces(s, p) || roundSansTest(s, p),
-    cloture: (p, s) => (soinAEngager(p) || soinSansAcces(s, p) ? 'nonOffert' : null),
-    // Hors combat, le premier jet, quel que soit le geste qui le pose, part de l'infirmerie (`lancerLActeDeSoin` : refus
-    // de l'acte, tarif du PNJ, opération armée) ; son brouillon se change d'acte (`soins.mode`) et ne s'annule pas.
-    premierJet: (get, set, p) => !!get().battle || lancerLActeDeSoin(get, set, p),
-    annulation: (_p, s) => (s.battle ? null : 'acteAChanger'),
-    rolled: (p) => p.roll != null,
-    actor: (s, p) => porteurParId(s, p.healerId),
-    caps: { forcer: true },
-    resolve: (_s, p) => jetDuSoin(p),
-    outcome: (p) => rollOutcome(p),
-    // Résilience GLOBALE via la lentille plate ; le garde du forceSuccess (déjà réussi OU brouillon d'une opération, que le lancer arme :
-    // rien à forcer) vit dans `dieTarget` (→ null), pas dans `actorTR` (qui sert aussi le `ajouterUnDR`).
-    lens: flatRollLens((p) => (p.success || estOperation(p.mode)) ? null : cibleDe(p), (p) => testeDuSoin(p.test)),
-    die: deDuSoin<PendingHeal>((p) => p.test, (p) => !p.success && !estOperation(p.mode)),
-    // Inversion (LDB 23 l.209/218 ; LDB 10 l.899) : le Test déclaré, sous le contexte `bandages` quand une Guérison
-    // engage des Bandages ; le dé renversé s'évalue comme `resolve`.
-    reverse: {
-      skillOf: (_s, p) => (p.test === 'guerison' ? { skill: { id: HEAL_SKILL }, ...(p.fourniture && p.mode !== 'remede' ? { contexte: 'bandages' as const } : {}) } : IDS_DU_TEST_DE_SOIN[p.test]),
-      current: (p) => (p.roll != null ? { roll: p.roll, ...cibleMesuree(p) } : null),
-      evaluate: (_s, _p, _actor, _get, tr) => ({ patch: () => patchDeLIssue(tr), issue: tr }),
-    },
-  }),
-
-  /** CRB 038 l.27+88 ; LDB 10 l.184. Le verdict est appliqué dans medicFlow. */
-  chirurgie: () => makeRollFlow<PendingSurgery>({
-    key: 'pendingSurgery',
-    rolled: (p) => p.roll != null,
-    actor: (s, p) => porteurParId(s, p.healerId),
-    caps: { forcer: true },
-    resolve: (_s, p) => jetDeSoin(p.healerId, cibleDe(p.ligne), p.test ?? 'guerison'),
-    outcome: (p) => rollOutcome(p),
-    // Résilience GLOBALE via la lentille plate ; le garde du forceSuccess (déjà réussi → rien à forcer)
-    // vit dans `dieTarget` (→ null), pas dans `actorTR` (qui sert aussi le `ajouterUnDR`).
-    lens: flatRollLens((p) => p.success ? null : cibleDe(p), (p) => testeDuSoin(p.test ?? 'guerison')),
-    die: deDuSoin<PendingSurgery>((p) => p.test ?? 'guerison', (p) => !p.success),
-  }),
 } satisfies Record<FlowKey, () => RollFlowHandlers>);
 
 /** Les rangées INTERACTIVES d'une opposition au Sort encore sans jet : la clôture les attend (`jetValider('opposition')`). */

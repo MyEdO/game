@@ -1,3 +1,4 @@
+import { soinTenu } from '../soin.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { refDeRegle } from '../../engine/reglesChiffrees';
 import { ouvrirLeBanc, type Banc } from '../banc.testkit';
@@ -98,13 +99,13 @@ describe('#4105 — la coque de la barge d’embuscade-fluviale', () => {
     banc.jouerLaCase('soins');
     expect(banc.getState().battle!.action, 'le Soin armé par sa case').toBe('soins');
     banc.getState().ouvrirLaGuerison(H2.id);
-    expect(banc.getState().pendingHeal).toBeFalsy();
+    expect(soinTenu(banc.getState())).toBeFalsy();
     expect(banc.getState().refus?.raison).toEqual({ motif: 'patientHorsDeContact', qui: H2.label });
     expect(banc.getState().battle!.action, 'le refus laisse le Soin armé').toBe('soins');
     poser(H2, { x: 5, y: 9, z: 0 });
     expect(contact(H, H2), 'la case voisine de la cale est au contact').toBe(1);
     banc.getState().ouvrirLaGuerison(H2.id);
-    expect(banc.getState().pendingHeal?.targetId).toBe(H2.id);
+    expect(soinTenu(banc.getState())?.targetId).toBe(H2.id);
   });
 
   it('pont (7,10,1) et nageur voisin (7,9,0) : l’arête se lit à la couche la plus haute, le contact tient', () => {

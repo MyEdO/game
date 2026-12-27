@@ -117,7 +117,6 @@ function reset() {
     pendingDefense: null,
     pendingDisengage: null,
     pendingCast: null,
-    pendingHeal: null,
     pendingRoundStart: null,
     pendingFateSave: null,
     pendingCascade: null,
