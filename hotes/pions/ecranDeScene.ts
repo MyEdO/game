@@ -22,6 +22,7 @@ import type { VueDuRecrutement } from '../kit/recrutementDeScene';
 import { hauteurDeLaFigurine } from './figures';
 import { poserLePas } from './ecranDeCombat';
 import { retirerLeSolEnImage, solEnDessin, solEnImage } from './solEnImage';
+import { gesteALaTouche, nomDeLaTouche, repondAEntree } from './touches';
 import { caseSousLePoint, ECHELLE_DES_FIGURINES, PIED_DU_PION, placeDuPion, type Plateau, type SolDuCombat } from './plateau';
 
 type Etat = ReturnType<PartieDeLHote['partie']['etat']>;
@@ -312,11 +313,10 @@ export function monterLEcranDeScene(racine: HTMLElement, dessins: DessinsDeLHote
     if (racine.hidden || !racine.isConnected) return;
     if (marche?.attendue) return void (e.preventDefault(), marche.finir());
     if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || (e.target as Element | null)?.closest?.(`input, textarea, select, dialog, .pause${e.key !== 'Escape' && racine.matches('.en-fond, .sous-fenetre') ? ', .vue' : ''}`)) return;
-    const touche = e.key === 'Enter' ? 'Entrée' : e.key === 'Escape' ? 'Échap' : e.key.toUpperCase();
-    // Le bouton qui tient le focus répond lui-même à Entrée, hors le début déjà choisi.
-    if (touche === 'Entrée' && pose.contains(document.activeElement) && document.activeElement!.getAttribute('aria-pressed') !== 'true') return;
+    const touche = nomDeLaTouche(e);
+    if (touche === 'Entrée' && repondAEntree(pose)) return;
     const reponses = pose.querySelectorAll<HTMLElement>('[data-reponse]');
-    const bouton = [...pose.querySelectorAll<HTMLElement>('[data-touche]')].find((b) => b.dataset.touche === touche)
+    const bouton = gesteALaTouche(pose, touche)
       ?? (touche === 'Entrée' && reponses.length === 1 ? reponses[0] : undefined)
       ?? (touche === 'Échap' ? document.querySelector<HTMLElement>('.en-scene .retour') : null);
     if (!bouton || bouton.closest('[aria-disabled="true"], :disabled')) return;

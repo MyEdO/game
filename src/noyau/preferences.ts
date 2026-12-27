@@ -84,8 +84,8 @@ const TABLE = [
     libelles: { manuel: 'Manuel', rapide: 'Rapide', auto: 'Auto' } satisfies Record<Cadence, string>,
     default: CADENCE_DEFAULT,
     aides: {
-      manuel: 'Chaque jet d’un héros passe par sa modale.',
-      rapide: 'Les jets se lancent et s’appliquent seuls, sans dépenser Chance, Résilience ni Sombre Pacte ; le Sauvetage par le Destin reste une modale.',
+      manuel: 'Chaque jet d’un héros attend votre geste.',
+      rapide: 'Les jets se lancent et s’appliquent seuls, sans dépenser Chance, Résilience ni Sombre Pacte ; seul le sauvetage par le Destin vous est demandé.',
       auto: 'L’IA joue aussi les héros et dépense le Destin pour leur éviter la mort.',
     } satisfies Record<Cadence, string>,
     get: cadence,

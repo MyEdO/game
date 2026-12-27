@@ -21,7 +21,7 @@ import { bouton, choix, type Appel, type Bouton, type Choix, type Entite, type J
 import { jouerLeJeu, jouerLeResultat, type CoupJoue, type PartieDeLHote } from '../../src/hote/jouerLeJeu';
 import { temoinDeLaRencontre, type RencontreClose } from '../../src/hote/rencontre';
 import type { Stockage } from '../../src/lib/stockage';
-import { brancherLesElements, dessinerLesElements, type DessinsDeLHote } from '../kit/elements';
+import { brancherLesElements, dessinerLesElements, joue, type DessinsDeLHote } from '../kit/elements';
 import { ajusterLaScene, place, type Rect } from '../kit/ecran';
 import { monterLeGabarit } from '../kit/gabarits';
 import { chromeDuCombat, tourDeCombat } from '../kit/tour';
@@ -74,6 +74,7 @@ import { jouerUnReglage } from '../../src/hote/reglages';
 import { reglesDuStockage } from '../../src/hote/reglesMaison';
 import { lecteurDeSons, type Son } from '../kit/sons';
 import { clicAuxOptions, menuDeLaPage, poserLeMenu, poserLesOptions, refermeLeMenu, repriseDuMenu, type OptionsTenues } from './pause';
+import { ouvrirLaPauseDeScene, type PartieEnPause } from './pauseDeScene';
 import { t } from '../../src/i18n';
 
 /** Le lecteur des sons de l'écran de combat, au gain que les préférences du joueur donnent à chacun (`gainDuSon`). */
@@ -309,6 +310,8 @@ export interface SourceVivante {
   dessins: DessinsDeLHote;
   fin: (issue: IssueDuCombat & RencontreClose) => void;
   quitter?: () => void;
+  /** Les règles que règle un jeu qui se joue en scène : la pause du combat est celle de la scène (`ouvrirLaPauseDeScene`). */
+  enScene?: PartieEnPause['reglesDuJeu'];
   /** Joue un geste à la table en ligne d'où vient la partie. */
   aLaTable?: (jeu: Extract<Jeu, { table: unknown }>) => void;
 }
@@ -362,13 +365,13 @@ interface Vus { pas: Pas | null; journal: number; coups: number; effets: number 
 const RIEN_DE_VU: Vus = { pas: null, journal: 0, coups: 0, effets: 0 };
 
 /** L'écran de combat ouvert : ses défauts surchargés, sa file de pas et sa source, figée ou vivante, le rang du pas posé et ce
- *  qui en est posé, le journal ouvert en entier (`journalOuvert`), la pause (`pause` : le menu de la partie, ou les options qu'il ouvre, telles qu'il les tient), le minuteur du pas suivant, celui qui rend la vue tenue sur un impact (`tenirLaVue`, 0 sans), tous ses minuteurs en vol (`differer`), que
+ *  qui en est posé, le journal ouvert en entier (`journalOuvert`), la pause (`pause` : le menu de la partie, ou les options qu'il ouvre, telles qu'il les tient) et celle d'un jeu en scène (`pauseDeScene`), le minuteur du pas suivant, celui qui rend la vue tenue sur un impact (`tenirLaVue`, 0 sans), tous ses minuteurs en vol (`differer`), que
  *  `arreterLesEffets` annule ensemble, l'avis posé tant que le sol se dresse (`attente`, `dresserLeSol`), le calque qui peint les effets sur le plateau, les animations des pions arrêtées
  *  sur image, l'arrêt du son en boucle de chaque marque qui dure, par sa clé (`bouclerLesMarques`) ; au sol d'un combat sans
  *  cases, ses dessins en train (`dessinerParACoups`), ce que l'actif du joueur peut en faire (`porterLeTour`) et le point visé
  *  (`viserLeSol`). */
 let enCours: (Required<Pick<CombatDuProjet, 'gloser' | 'stockage'>> & {
-  scene: HTMLElement; pas: Pas[]; fige: SourceFigee | null; vivant: Vivant | null; i: number; vus: Vus; journalOuvert: boolean; pause: 'menu' | OptionsTenues | null; minuteur: number; impact: number;
+  scene: HTMLElement; pas: Pas[]; fige: SourceFigee | null; vivant: Vivant | null; i: number; vus: Vus; journalOuvert: boolean; pause: 'menu' | OptionsTenues | null; pauseDeScene: ReturnType<typeof ouvrirLaPauseDeScene> | null; minuteur: number; impact: number;
   minuteurs: Set<number>; attente: HTMLElement | null; calque: CalqueDEffets | null; figees: Animation[]; boucles: Map<string, () => void>;
   travaux: Map<string, Iterator<void, void>>; tour: SolDuTourEnVue | null; vise: { x: number; y: number } | null;
 }) | null = null;
@@ -719,7 +722,7 @@ export function ouvrirLeCombat(ecran: HTMLElement, projet: CombatDuProjet): Ecra
     },
     zoomer: zoom.zoomer,
   });
-  const etat = { scene: ecran, gloser, stockage, i: 0, vus: RIEN_DE_VU, journalOuvert: false, pause: null, minuteur: 0, impact: 0, minuteurs: new Set<number>(), attente: null, calque: null, figees: [], boucles: new Map(), travaux: new Map(), tour: null, vise: null };
+  const etat = { scene: ecran, gloser, stockage, i: 0, vus: RIEN_DE_VU, journalOuvert: false, pause: null, pauseDeScene: null, minuteur: 0, impact: 0, minuteurs: new Set<number>(), attente: null, calque: null, figees: [], boucles: new Map(), travaux: new Map(), tour: null, vise: null };
   if (!vivante) {
     enCours = { ...etat, pas: source.issue.pas, fige: source, vivant: null };
     poserLeRondDuMenu();
@@ -786,7 +789,11 @@ const dessinsDeLaPause = (): DessinsDeLHote => enCours!.vivant?.dessins ?? DESSI
  *  combat » quand la source l'offre (`SourceVivante.quitter`). */
 const menuDuCombat = () => {
   const { stockage, vivant } = enCours!;
-  const menu = menuDeLaPage(stockage, null, vivant?.partie.partie.etat() ?? null, (jeu) => 'quitter' in jeu && !!vivant?.quitter);
+  const etat = vivant?.partie.partie.etat() ?? null;
+  const menu = menuDeLaPage(stockage, null, etat, (jeu) => 'quitter' in jeu && !!vivant?.quitter, [], etat && vivant?.enScene ? {
+    sous: t('ecran.combat.enCours'), bourse: null, garde: null, reglesDuJeu: vivant.enScene, catalogue: etat.catalogue,
+    sortie: vivant.quitter ? { nom: t('ecran.combat.quitter'), precision: null, touche: 'Q', attrs: joue({ quitter: true }) } : null,
+  } : undefined);
   return { ...menu, zones: { ...menu.zones, 'partie.gestes': menu.zones['partie.gestes']?.map((b) => ('quitter' in b.jeu ? { ...b, libelle: t('ecran.combat.quitter') } : b)) } };
 };
 
@@ -804,9 +811,18 @@ function tenirLaPause(pause: NonNullable<typeof enCours>['pause']) {
   const place = $('.pause');
   place.hidden = pause === null;
   for (const el of $('.combat-ecran').children) if (el !== place && el !== $('.dialogues')) (el as HTMLElement).inert = pause !== null;
-  if (pause === null) place.replaceChildren();
+  if (pause === null) {
+    r.pauseDeScene?.clore();
+    r.pauseDeScene = null;
+    place.replaceChildren();
+  }
   planifier();
   if (pause === null) return;
+  if (r.pauseDeScene) return r.pauseDeScene.rendre();
+  if (r.vivant?.enScene) {
+    r.pauseDeScene = ouvrirLaPauseDeScene(place, 'menu', { menu: () => menuDuCombat().enScene!, dessins: dessinsDeLaPause(), regler, fermer: () => tenirLaPause(null) });
+    return;
+  }
   const ajuster = () => ajusterLaScene(HAUTEUR_DE_LA_SCENE);
   if (pause !== 'menu') return poserLesOptions(place, menuDuCombat(), pause, dessinsDeLaPause(), ajuster);
   poserLeMenu(place, menuDuCombat(), dessinsDeLaPause());
@@ -1576,6 +1592,7 @@ export function fermerLeCombat() {
 /** Le plateau reste disponible pour le recadrage, sa ville 3D démontée. Un seul écran doit porter le menu du combat. */
 function retirerLEcran() {
   arreterLesEffets();
+  enCours!.pauseDeScene?.clore();
   plateau?.demonter?.();
   const ecran = enCours!.scene;
   ecran.querySelector('.coin-de-partie')?.remove();

@@ -79,7 +79,7 @@ export interface ProjetDAtelier extends Pick<Gestes, 'saisir' | 'fiche'> {
     saisir: Gestes['saisir'];
     /** Joue un combat de la mesure en cours ; vrai s'il en reste. */
     avancerLaMesure: () => boolean;
-    jouer: () => Required<Omit<SourceVivante, 'dessins' | 'aLaTable'>>;
+    jouer: () => Required<Omit<SourceVivante, 'dessins' | 'aLaTable' | 'enScene'>>;
     poserSurLeTerrain: (scene: Scene) => void;
     exporter: () => { nom: string; contenu: string };
   };

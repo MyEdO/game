@@ -6,7 +6,7 @@
 import { t } from '../../src/i18n';
 import type { Jeu } from '../../src/hote/elements';
 import { zonesDeLaPartie, zonesDuMenuDeLaPartie } from '../../src/hote/groupe';
-import { zonesDeLaPageDesReglages, zonesDesReglages } from '../../src/hote/reglages';
+import { reglagesEnScene, zonesDeLaPageDesReglages, zonesDesReglages } from '../../src/hote/reglages';
 import { reglesDuStockage } from '../../src/hote/reglesMaison';
 import { zonesDeLaPause, type JeuQuiRelitSesSauvegardes } from '../../src/hote/sauvegardes';
 import type { Stockage } from '../../src/lib/stockage';
@@ -15,18 +15,21 @@ import { monterLeGabarit } from '../kit/gabarits';
 import { CHOISIR_LE_THEME, choisirLeTheme, reglageDuTheme } from './page';
 import { entreeDuSignalement, SIGNALER } from './signalement';
 import { feuilletDuClic, pageDuClic, repartirLesRegles } from '../kit/options';
+import type { MenuEnScene, PartieEnPause } from './pauseDeScene';
 
 /** Le menu de la partie d'une vue : ses zones (`monterLeGabarit('menu')`), la sauvegarde que dit la pause lue à son ouverture, les gestes de la page qu'il offre après
- *  ceux de la partie, et les zones des options qu'il ouvre (`monterLeGabarit('options')`), composées à leur ouverture. */
-export type Menu = { zones: Parameters<typeof monterLeGabarit<'menu'>>[1]; raccourcis: GesteDePage[]; reglages: Parameters<typeof monterLeGabarit<'options'>>[1] };
+ *  ceux de la partie, et les zones des options qu'il ouvre (`monterLeGabarit('options')`), composées à leur ouverture ; `enScene` :
+ *  d'un jeu qui se joue en scène, ce que montre sa pause à leur place (`ouvrirLaPauseDeScene`). */
+export type Menu = { enScene: MenuEnScene | null; zones: Parameters<typeof monterLeGabarit<'menu'>>[1]; raccourcis: GesteDePage[]; reglages: Parameters<typeof monterLeGabarit<'options'>>[1] };
 
 /** Le menu de la partie `etat` du jeu `jeu` sur `stockage` : les options, que la page ouvre elle-même, et les gestes de
  *  la partie que son projet sert (`sert`), puis ses `raccourcis`. `etat` vaut `null` sans partie à lire (un combat
- *  rejoué), `jeu` là où aucune sauvegarde ne se lit. */
-export function menuDeLaPage(stockage: Stockage | null, jeu: JeuQuiRelitSesSauvegardes | null, etat: (Parameters<typeof zonesDeLaPartie>[0] & NonNullable<Parameters<typeof zonesDesReglages>[2]>) | null, sert: (jeu: Jeu) => boolean, raccourcis: GesteDePage[] = []): Menu {
+ *  rejoué), `jeu` là où aucune sauvegarde ne se lit. `enScene` : d'un jeu en scène, ce que sa partie dit à son menu, `null` sans partie. */
+export function menuDeLaPage(stockage: Stockage | null, jeu: JeuQuiRelitSesSauvegardes | null, etat: (Parameters<typeof zonesDeLaPartie>[0] & NonNullable<Parameters<typeof zonesDesReglages>[2]>) | null, sert: (jeu: Jeu) => boolean, raccourcis: GesteDePage[] = [], enScene?: PartieEnPause | null): Menu {
   const partie = etat ? zonesDeLaPartie(etat, null, []) : zonesDuMenuDeLaPartie();
   return {
     zones: { 'partie.menu': partie['partie.menu'], 'partie.gestes': partie['partie.gestes'].filter((b) => 'reglages' in b.jeu || sert(b.jeu)), get 'partie.pause'() { return zonesDeLaPause(stockage, jeu)['partie.pause']; } }, raccourcis,
+    enScene: enScene === undefined ? null : { partie: enScene, raccourcis, reglages: () => reglagesEnScene(stockage, reglesDuStockage(stockage), etat, enScene?.reglesDuJeu ?? jeu?.composition.regles ?? {}) },
     get reglages() { return { ...zonesDesReglages(stockage, reglesDuStockage(stockage), etat), ...zonesDeLaPageDesReglages() }; },
   };
 }

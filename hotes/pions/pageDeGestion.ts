@@ -42,6 +42,7 @@ import {
   type Menu,
   type OptionsTenues,
 } from './pause';
+import { ouvrirLaPauseDeScene, type PageDeLaPause } from './pauseDeScene';
 
 type ZonesDuPanneau = ZonesDeLEcran & Partial<ZonesDeLaSuite>;
 
@@ -52,9 +53,9 @@ export const vueDesSauvegardes = (stockage: Stockage | null, jeu: JeuQuiRelitSes
 
 /** La vue de l'accueil du jeu `jeu` sur `stockage`, à son titre `titre` : l'écran titre, « Continuer » sur sa sauvegarde
  *  la plus récente, les entrées que la page sert (« Jouer », les sauvegardes de la partie) et les options, que la page
- *  ouvre elle-même. */
-export const vueDeLAccueil = (stockage: Stockage | null, jeu: JeuQuiRelitSesSauvegardes, titre: TitreDuJeu, entrees: readonly EntreeDeLAccueil[] = ['jouer']) => ({
-  type: 'accueil' as const, menu: menuDeLaPage(stockage, jeu, null, () => false),
+ *  ouvre elle-même, celles d'un jeu qui se joue `enScene`. */
+export const vueDeLAccueil = (stockage: Stockage | null, jeu: JeuQuiRelitSesSauvegardes, titre: TitreDuJeu, entrees: readonly EntreeDeLAccueil[] = ['jouer'], enScene = false) => ({
+  type: 'accueil' as const, menu: menuDeLaPage(stockage, jeu, null, () => false, [], enScene ? null : undefined),
   zones: {
     ...zonesDeLEcranTitre(stockage, jeu, titre),
     ...zonesDeLAccueil(stockage, jeu, entrees),
@@ -129,7 +130,18 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote, vi
   // Les options, que le menu ouvre sur la vue et que leur croix referme.
   let options: OptionsTenues | undefined;
   let montree: Vue | undefined;
+  // La pause d'un jeu en scène, et ce qu'un réglage y joue.
+  let enScene: ReturnType<typeof ouvrirLaPauseDeScene> | undefined;
+  let reglerEnScene: (reglage: Appel) => void = () => undefined;
+  /** Pose la pause d'un jeu en scène à sa page `page`, ou, `null`, la retire. */
+  const poserLaPauseDeScene = (page: PageDeLaPause | null): void => {
+    enScene?.clore();
+    enScene = undefined;
+    pause.hidden = !page;
+    if (page) enScene = ouvrirLaPauseDeScene(pause, page, { menu: () => menu!.enScene!, dessins, regler: (r) => reglerEnScene(r), fermer: () => poserLaPauseDeScene(null) });
+  };
   const poserLaPause = (ouverte: boolean): void => {
+    if (enScene || (ouverte && menu?.enScene)) return poserLaPauseDeScene(ouverte && menu?.enScene ? 'menu' : null);
     pause.hidden = !ouverte || !menu;
     if (pause.hidden || !menu) return pause.replaceChildren();
     poserLeMenu(pause, menu, dessins);
@@ -374,7 +386,8 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote, vi
     menu = v.menu;
     const auCoin = (): string => (menu ? rondDuMenu(menu.zones, dessins) : '');
     const coin = auCoin();
-    if (!pause.hidden) poserLaPause(true);
+    if (enScene && menu?.enScene) enScene.rendre();
+    else if (!pause.hidden) poserLaPause(true);
     if (!menu) options = undefined;
     if (options && menu) {
       return poserLesOptions(vue, menu, options, dessins, () => {
@@ -582,6 +595,7 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote, vi
     /** `j` joue un geste de la partie ; `regler`, celui d'une page qui montre un menu de la partie, un geste des
      *  réglages (`jouerUnReglage`) pressé dans les options, que la page ouvre et ferme elle-même. */
     brancher: (j: (jeu: Jeu) => void, regler: (reglage: Appel) => void = j) => {
+      reglerEnScene = regler;
       // Ce qui se prépare à quai et la valeur à retenir d'un choix restent à la page ; ce qui se joue les solde.
       const auCommerce = (n: NonNullable<typeof negoce>, jeu: Appel): void => {
         if (quitteLeLieuTenu(jeu)) {
@@ -599,6 +613,7 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote, vi
       };
       jouer = (jeu) => {
         if ('reglages' in jeu) {
+          if (menu?.enScene) return poserLaPauseDeScene(jeu.reglages ? 'options' : null);
           options = jeu.reglages ? { rangs: [0] } : undefined;
           if (montree) afficher(montree);
         } else if (options && 'type' in jeu) regler(jeu);

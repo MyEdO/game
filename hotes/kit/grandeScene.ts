@@ -57,7 +57,7 @@ const replique = (texte: string): string => texte.split(/\n{2,}/).map((p) => {
   return vu ? `<p class="gs-vu">${esc(vu[1])}</p>` : `<p>${enLigne(p)}</p>`;
 }).join('');
 
-const conversation = ({ orateur, replique: dit, reponses }: NonNullable<EnScene['conversation']>, d: DessinsDeLHote): string => `<div class="gs-conversation${orateur?.visage ? '' : ' sans-visage'}">
+const conversation = ({ orateur, replique: dit, reponses }: NonNullable<EnScene['conversation']>, recentes: string, d: DessinsDeLHote): string => `<div class="gs-conversation${orateur?.visage ? '' : ' sans-visage'}">${recentes}
   ${orateur?.visage ? `<div class="gs-visage">${d.portrait(orateur.id, 'affiche')}</div>` : ''}
   ${panneauDeScene({ titre: orateur?.nom, corps: `<div class="gs-replique">${replique(dit)}</div>`, pied: reponses.map(reponse).join('') }, d)}
 </div>`;
@@ -77,8 +77,8 @@ export function grandeScene(v: VueDeLaGrandeScene, d: DessinsDeLHote): string {
   return `<div class="gs-chrome${parle ? ' parle' : ''}">
     ${v.fenetre ? '' : filDeLHistoire(scene, libre ? v.mener : null)}
     ${libre ? outilsDeScene(outils) : ''}
-    ${libre ? '' : recentes}
-    ${parle ? conversation(parle, d) : libre ? `<div class="gs-au-pied">${recentes}<div class="gs-equipe">${equipe.map((m) => membre(m, d)).join('')}</div>
+    ${v.fenetre && !parle ? recentes : ''}
+    ${parle ? conversation(parle, recentes, d) : libre ? `<div class="gs-au-pied">${recentes}<div class="gs-equipe">${equipe.map((m) => membre(m, d)).join('')}</div>
     <div class="gs-lieu">${scene.lieu === null ? '' : `<h1>${esc(scene.lieu)}</h1>`}<p>${esc(scene.quand)} · ${esc(scene.bourse)}</p>${outilsDeScene(pied)}</div></div>` : ''}
   </div>`;
 }
