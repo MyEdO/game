@@ -1,0 +1,130 @@
+// @vitest-environment jsdom
+/** La semaine de la bande jouée au clic à la page de Malepierre : la page préremplie, ce que l'on y change, la semaine qui passe d'un
+ *  trait, et son bilan. MyEdO/game#7875 */
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { combatOuvert } from '../../../hotes/pions/ecranDeCombat';
+import { jouerAuClic } from '../../../hotes/pions/ecranDeCombat.testkit';
+import { AUX_ORDRES, EN_SCENE, pageDeLaFaction } from '../../../hotes/pions/joueurDeCampagne.testkit';
+import { poserLEcranDeJsdom } from '../../../hotes/pions/ecranDeJsdom.testkit';
+import { sousLaCadence } from '../../../src/hote/cadence.testkit';
+import { bourseDeLaCompagnie, toBrass, type Jeu as Partie } from '../../../src/noyau';
+import type { Bande } from '../livre';
+import { demarrer } from '../page';
+import { JEU, partie } from '../partie';
+
+type Page = ReturnType<typeof enBande>;
+/** La bande de la faction `faction`, entrée dans la cité avec `hommes` recrues, ou avec autant des moins chères que sa bourse en paie. */
+function enBande(faction: Bande, hommes: number | 'moins-cheres') {
+  const p = pageDeLaFaction({ demarrer, jeu: JEU, partie });
+  p.choisir(faction);
+  p.prendreUnChef();
+  if (hommes !== 'moins-cheres') p.engager(hommes);
+  else for (let n = 0; n < 12; n++) p.tous('.joueur-de-campagne [data-id^="engager/"]:not([aria-disabled="true"])').slice(-1)[0]?.click();
+  p.clic('[data-geste="commencer"]:enabled');
+  return p;
+}
+const dans = (sel: string) => `${EN_SCENE} ${sel}`;
+const presser = (key: string) => document.body.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
+const missions = (p: Page) => p.tous(dans(':is(.gs-mission, .gs-groupe > b)')).map((e) => e.textContent);
+const bourse = (s: Partie) => toBrass(bourseDeLaCompagnie(s, s.compagnieDuGroupe));
+const sous = (texte: string) => {
+  const [, co, p, s] = /(?:(\d+)\sCO\s?)?(?:(\d+)\/(\d+|–))?$/.exec(texte.trim())!;
+  return (Number(co ?? 0) * 20 + Number(p ?? 0)) * 12 + (s && s !== '–' ? Number(s) : 0);
+};
+/** Les comptes du bilan : ce que la bourse tenait, ses mouvements, ce qu'il en reste, en sous. */
+const comptes = (p: Page) => p.tous(dans('.gs-comptes tr')).map((tr) => ({ nom: tr.querySelector('th')!.textContent!, sous: (tr.classList.contains('depense') ? -1 : 1) * sous(tr.querySelector('td')!.textContent!) }));
+/** Joue ce qui demande le joueur jusqu'au bilan ; rend ce que ces fenêtres ont montré. */
+function jusquAuBilan(p: Page): string[] {
+  const vues: string[] = [];
+  for (let n = 0; n < 200 && !p.$(dans('[data-bilan-lu]')); n++) {
+    if (combatOuvert()) { jouerAuClic(p.$('.joueur-de-campagne .combat')!, () => !combatOuvert()); continue; }
+    vues.push(p.$('.joueur-de-campagne .vue')!.textContent!.trim());
+    p.clic(['.vue .plaque.armee[data-jeu*="jetValider"]', '.vue :is([data-zone], [data-place]) .plaque.armee[data-jeu]', ...['jetValider', 'jetLancer', 'fenetreValider'].map((v) => `.vue [data-jeu*="${v}"]`)]
+      .map((sel) => `.joueur-de-campagne ${sel}:enabled`).find((sel) => p.$(sel))!);
+  }
+  return vues;
+}
+
+describe('la semaine de la bande (MyEdO/game#7875)', () => {
+  poserLEcranDeJsdom();
+  sousLaCadence('auto');
+  beforeEach(() => { vi.useFakeTimers(); });
+  afterEach(() => { vi.useRealTimers(); });
+
+  it('« R » ouvre la page préremplie ; Échap rend la scène, rien joué', () => {
+    const p = enBande('bande-de-mordheim', 2);
+    const avant = p.gardee()!;
+    presser('r');
+    expect(p.$(dans('h1'))?.textContent).toBe('Une semaine à Essen');
+    expect(missions(p).length, 'chaque meneur et chaque groupe à sa mission').toBeGreaterThan(0);
+    expect(missions(p), 'nul sans mission').not.toContain('Se reposer');
+    expect(p.tous(dans('.gs-appel')).map((b) => [b.textContent, b.getAttribute('aria-disabled')]), 'un seul grand bouton, qui passe la semaine').toEqual([['EntréePasser la semaine', null]]);
+    presser('Escape');
+    expect(p.$(AUX_ORDRES), 'la scène rendue').not.toBeNull();
+    const apres = p.gardee()!;
+    expect([apres.gameTime, apres.interlude, bourse(apres), apres.lignesAuJournal]).toEqual([avant.gameTime, avant.interlude, bourse(avant), avant.lignesAuJournal]);
+  }, 120_000);
+
+  it('un ordre se donne au groupe, ou à un seul homme, qui en sort ; ce qu’il ne peut pas mener se ferme sur ce qui lui manque', () => {
+    const p = enBande('clan-eshin', 'moins-cheres');
+    presser('r');
+    const groupes = () => p.tous(dans('.gs-groupe'));
+    const mission = (nom: string) => p.tous(dans('.gs-panneau .gs-corps button.gs-ligne')).find((b) => b.querySelector('b')!.textContent === nom)!;
+    expect(groupes(), 'les hommes de main ensemble').toHaveLength(1);
+    p.cliquer(groupes()[0]);
+    const combien = groupes()[0].querySelectorAll('.gs-rond').length;
+    expect(combien).toBeGreaterThan(1);
+    p.clic(dans('[data-semaine-volet="seul"]'));
+    p.clic(dans('.gs-panneau [data-semaine-membres]'));
+    const tenue = p.$(dans('.gs-panneau .tenu b'))!.textContent;
+    p.cliquer(mission('Apprentissage particulier'));
+    expect([mission('Apprentissage particulier').getAttribute('aria-disabled'), mission('Apprentissage particulier').querySelector('small')!.textContent]).toEqual(['true', expect.stringMatching(/PX insuffisants/)]);
+    expect([p.$(dans('.gs-panneau .tenu b'))!.textContent, groupes().length], 'sa mission lui reste').toEqual([tenue, 1]);
+    p.cliquer(mission('Dernières nouvelles'));
+    expect(groupes().map((g) => g.querySelectorAll('.gs-rond').length).sort(), 'il quitte le groupe').toEqual([1, combien - 1]);
+    expect(p.$(dans('.gs-panneau .tenu b'))?.textContent).toBe('Dernières nouvelles');
+    expect(p.tous(dans('.gs-appel')).map((b) => b.getAttribute('aria-disabled')), 'la semaine se passe').toEqual([null]);
+  }, 120_000);
+
+  it('Entrée passe la semaine d’un trait, puis le bilan dit l’occupation de chacun, et ses comptes tombent juste', () => {
+    const p = enBande('clan-eshin', 3);
+    const avant = p.gardee()!;
+    presser('r');
+    const annonce = p.$(dans('.gs-bourse small'))!.textContent!;
+    presser('Enter');
+    const vues = jusquAuBilan(p);
+    expect(vues.filter((x) => /Entretien|Événement|Activité/.test(x)), 'nulle fenêtre d’entretien, d’événement ni d’Activité').toEqual([]);
+    expect(p.$(dans('h1'))?.textContent).toBe('La semaine a passé');
+    const lignes = comptes(p), [lundi, ...suite] = lignes, reste = suite.pop()!;
+    expect([lundi, reste.nom]).toEqual([{ nom: 'En bourse lundi', sous: bourse(avant) }, 'Il vous reste']);
+    expect(suite.some((l) => l.nom.startsWith('Gages d')), 'la solde des hommes').toBe(true);
+    expect(-suite.filter((l) => /^(Gages d|Repas et coucher$)/.test(l.nom)).reduce((n, l) => n + l.sous, 0), 'ce que la page annonçait').toBe(sous(annonce));
+    expect(suite.reduce((n, l) => n + l.sous, lundi.sous)).toBe(reste.sous);
+    expect(p.tous(dans('.gs-carte')).length, 'ce que chacun a vécu').toBeGreaterThan(0);
+    p.clic(dans('[data-bilan-lu]'));
+    expect(p.$(AUX_ORDRES)).not.toBeNull();
+    const apres = p.gardee()!;
+    expect([apres.tourDeCampagne!.numero, bourse(apres)], 'un tour, sa bourse').toEqual([avant.tourDeCampagne!.numero + 1, reste.sous]);
+  }, 180_000);
+
+  it('« Finir la semaine » mène au même bilan, qui dit ce que chaque quartier tenu a rapporté et à qui', () => {
+    const p = enBande('clan-eshin', 3);
+    p.clic('.gs-sortie[data-partir="quartier-pauvre"]');
+    for (let n = 0; n < 20 && !p.$(AUX_ORDRES); n++) vi.runAllTimers();
+    const quartiers: string[] = [];
+    for (let semaine = 0; semaine < 3 && !quartiers.length; semaine++) {
+      presser('o');
+      presser('Enter');
+      jusquAuBilan(p);
+      const rapporte = p.gardee()!.journal.filter((e) => e.sorte === 'tour' && e.fait.genre === 'rapport' && e.fait.compagnie.id === p.gardee()!.compagnieDuGroupe).length;
+      const titre = p.tous(dans('.gs-panneau h3')).find((h) => h.textContent === 'Vos quartiers');
+      if (rapporte) {
+        expect(titre, 'le bilan range ses quartiers').toBeDefined();
+        const ligne = titre!.nextElementSibling!;
+        quartiers.push(`${ligne.querySelector('b')!.textContent} : ${ligne.querySelector('small')!.textContent}`);
+      }
+      p.clic(dans('[data-bilan-lu]'));
+    }
+    expect(quartiers).toEqual([expect.stringMatching(/^Quartier Pauvre : .+/)]);
+  }, 240_000);
+});

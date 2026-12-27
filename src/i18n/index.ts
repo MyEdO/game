@@ -147,5 +147,8 @@ export function pluriel(n: number): string {
   return Math.abs(n) > 1 ? 's' : '';
 }
 
+/** Où l'on est, au lieu `lieu` : « à Essen », « au Havre de Sigmar », « aux Quais ». */
+export const aLieu = (lieu: string): string => (/^Les? /.test(lieu) ? lieu.replace(/^Le(s?) /, (_, s: string) => (s ? 'aux ' : 'au ')) : `à ${lieu.replace(/^L(a |’)/, 'l$1')}`);
+
 /** `nom` et son compte, tu à l'unité. */
 export const nomEtNombre = ({ nom, nombre }: { nom: string; nombre: number }): string => (nombre > 1 ? t('site.adversaire', { nom, nombre }) : nom);

@@ -85,6 +85,7 @@ export {
   gainsSommes,
   surUnePieceDArmure,
   type DureeDuFait,
+  type Acquis,
   type FaitApplique,
   type ObjetPossede,
   type FaitDeBlessures,
@@ -166,6 +167,7 @@ export {
   formatJourImperial,
   heureImperiale,
   jourImperial,
+  joursParSemaine,
   MINUTES_PER_DAY,
   toDate,
   type DayPhaseId,
@@ -997,10 +999,11 @@ export { refusDeLaBoutique } from './merchantFlow';
 export { refusDuPort } from './portFlow';
 export { offresDuLot } from './etalLotFlow';
 export { refusDuMarche } from './landMarketFlow';
-export { chefDeBande, rangsDeLaBande, type RangDuMembre } from './lieutenants';
+export { chefDeBande, porteursDuPot, rangsDeLaBande, type RangDuMembre } from './lieutenants';
 export { refusDeNommer, refusDeRevoquer } from './lieutenantsFlow';
 export { planEnVue } from './planEnVue';
-export { refusDeFixerLaProgression } from './progressionDOffice';
+export { refusDeFixerLaProgression, suitDOffice } from './progressionDOffice';
+export { objetQuiExpose } from './clockHooks';
 export {
   compagnieTenante,
   employeurDuGroupe,
@@ -1029,6 +1032,7 @@ export {
   type LieuDInterlude,
 } from './interludeEnVue';
 export { faitsDeLaPratique, RYTHME_DES_ACTIVITES } from './interludeFlow';
+export { activiteDuChangement } from './verdictsDInterlude';
 export { batailleEnVue } from './batailleEnVue';
 export { reposEnVue, type ReposEnVue } from './reposEnVue';
 export { LIBELLES_DE_CHAMBRE, TITRE_DE_LA_NUIT, gesteDuRepos, refusDuRepos } from './restFlow';

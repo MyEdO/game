@@ -1,0 +1,175 @@
+/**
+ * LE BILAN DE LA SEMAINE (MyEdO/game#7875) : ce que la semaine a laissé à la bande, lu dans les entrées que le journal en a écrites et que
+ * lit le siège local ; à chacun ce qui l'a touché, à chaque quartier tenu ce qu'il a rapporté, à la bourse ce qui l'a remplie et vidée,
+ * et ce que la bande sait des autres.
+ */
+import {
+  formatMoney,
+  fromBrass,
+  lieuDuGroupe,
+  membresDeLaCompagnieDuGroupe,
+  porteursDuPot,
+  toBrass,
+  toDate,
+  type EntreeDuJournal,
+  type Money,
+} from '../noyau/index';
+import { nomEtNombre, t } from '../i18n';
+import { bandeEnScene, groupeEnScene, type MembreDeLaBande } from './enScene';
+import type { PartieDeLHote } from './jouerLeJeu';
+import { libelleDeLaSource, libelleDeLObjetPossede, nomDeLAcquis, redigerLEntree, seLitAuSiege } from './journal';
+import { effetDe, enTeteEtSuite, jourDit } from './semaine';
+
+type Partie = ReturnType<PartieDeLHote['partie']['etat']>;
+type Fait = Extract<EntreeDuJournal, { sorte: 'fait' }>;
+type FaitDuTour = Extract<EntreeDuJournal, { sorte: 'tour' }>['fait'];
+
+/** Ce qui est arrivé à ceux que la semaine a traités de même : une ligne par effet, et le ton du plus grave. */
+export interface CarteDuBilan { membres: Pick<MembreDeLaBande, 'id' | 'nom' | 'rang'>[]; lignes: string[]; ton: 'bien' | 'blesse' | 'nouvelle' }
+
+export interface BilanDeLaSemaine {
+  sous: string;
+  meneurs: CarteDuBilan[];
+  hommes: CarteDuBilan[];
+  /** Ce qui est arrivé à la bande entière, une phrase chacun. */
+  bande: string[];
+  /** Ce que chaque quartier tenu a rapporté. */
+  quartiers: { nom: string; lignes: string[] }[];
+  /** La bourse au premier jour, `null` quand le journal ne remonte plus jusque-là ; ce qui l'a changée, son signe et son montant ; et ce qu'il en reste. */
+  comptes: { depart: Money | null; lignes: { nom: string; signe: 1 | -1; montant: Money }[]; reste: Money };
+  ailleurs: string[];
+  prets: number;
+  membres: number;
+}
+
+const estLaCloture = (e: EntreeDuJournal): boolean => e.sorte === 'tour' && e.fait.genre === 'cloture';
+/** Ce que la fin d'un tour laisse encore à jouer : l'Exposition de ce qu'un quartier a rapporté. */
+const suitLaCloture = (e: EntreeDuJournal): boolean => (e.sorte === 'jalon' && e.jalon.flux === 'corruption') || e.sorte === 'jet' || (e.sorte === 'fait' && e.fait.genre === 'corruption');
+
+/** Une semaine de la bande : ce que le journal en a écrit, et sa bourse commune au premier jour, en sous ; `null` quand le journal ne remonte plus jusque-là. */
+export interface SemaineVecue { entrees: EntreeDuJournal[]; depart: number | null }
+
+const bourse = (s: Partie): number => toBrass(groupeEnScene(s).argent);
+const somme = (lignes: readonly { sous: number }[]): number => lignes.reduce((n, l) => n + l.sous, 0);
+
+/** Une semaine qui commence. */
+export const semaineNeuve = (s: Partie): SemaineVecue => ({ entrees: [], depart: bourse(s) });
+
+/** La semaine en cours au journal de `s` ; `finie` : la dernière que le monde a close. PUR. */
+export function semaineAuJournal(s: Partie, finie: boolean): SemaineVecue {
+  const { journal, reperesDuJournal } = s;
+  const clotures = journal.flatMap((e, i) => (estLaCloture(e) ? [i] : []));
+  const avant = clotures[clotures.length - (finie ? 2 : 1)] ?? -1;
+  const debut = journal.findIndex((e, i) => i > avant && (avant < 0 || !suitLaCloture(e)));
+  if (debut < 0) return semaineNeuve(s);
+  const entrees = journal.slice(debut);
+  const tenue = s.lignesAuJournal - reperesDuJournal[debut].rang === entrees.length && (avant >= 0 || reperesDuJournal[debut].rang === 0);
+  return { entrees, depart: tenue ? bourse(s) - somme(mouvementsDe(entrees, s)) : null };
+}
+
+/** Les faits d'un membre que le bilan dit de la phrase du journal : ce qui lui reste une fois la semaine passée. */
+const DURABLES: ReadonlySet<Fait['fait']['genre']> = new Set(['corruption', 'mortSuspendue', 'presence', 'maladie', 'mutation', 'sequelle', 'psychologie', 'niveauDeCarriere', 'standing', 'trainDeVie', 'logement', 'privation', 'aideMedicale', 'depot', 'ouvrage'] as const);
+/** Les faits du tour de la bande que ses cartes, ses quartiers ou sa bourse disent déjà, ou qui n'annoncent que la suite. */
+const DITS_AUTREMENT: ReadonlySet<FaitDuTour['genre']> = new Set(['ordre', 'depart', 'arrivee', 'rencontre', 'cloture', 'rapport', 'plans-suivis', 'hommes-equipes'] as const);
+
+/** Les noms de `noms`, chacun son compte. */
+const comptes = (noms: readonly string[]): string => [...new Set(noms)].map((nom) => nomEtNombre({ nom, nombre: noms.filter((x) => x === nom).length })).join(', ');
+const fois = (nom: string, n: number): string[] => Array.from({ length: Math.abs(n) }, () => nom);
+
+/** Ce que la semaine a fait au membre `id`, une ligne par effet. */
+function lignesDuMembre(entrees: readonly EntreeDuJournal[], id: string): string[] {
+  const siens = entrees.flatMap((e) => (e.sorte === 'fait' && e.fait.cible === id ? [e] : []));
+  const effets = siens.flatMap(({ fait, source }) => (fait.genre === 'effet' && fait.valeur > 0 && source?.entite?.kind === 'activite' ? effetDe(source.entite.id) ?? [] : []));
+  const occupations = entrees.flatMap((e) => (e.sorte === 'geste' && e.acteur?.id === id && e.geste.verbe === 'accepterLOffre' && !e.geste.lieu ? [e.geste.offre] : []));
+  const acquis = [
+    ...siens.flatMap(({ fait }) => (fait.genre === 'acquis' ? [fait.acquis] : [])),
+    ...entrees.flatMap((e) => (e.sorte === 'tour' && e.fait.genre === 'plans-suivis' ? e.fait.progres.flatMap((p) => (p.heros.id === id ? p.acquis : [])) : [])),
+  ];
+  const biens = new Map<string, number>();
+  for (const { fait } of siens) if (fait.genre === 'possession') biens.set(libelleDeLObjetPossede(fait.objet), (biens.get(libelleDeLObjetPossede(fait.objet)) ?? 0) + fait.valeur);
+  const [recus, perdus] = [1, -1].map((sens) => comptes([...biens].flatMap(([nom, n]) => (n * sens > 0 ? fois(nom, n) : []))));
+  const px = siens.reduce((n, { fait }) => n + (fait.genre === 'px' && fait.valeur > 0 ? fait.valeur : 0), 0);
+  return [
+    ...occupations, ...new Set(effets),
+    ...(px ? [t('ecran.bilan.px', { px })] : []),
+    ...(acquis.length ? [t('ecran.bilan.progres', { quoi: comptes(acquis.map(nomDeLAcquis)) })] : []),
+    ...(recus ? [t('ecran.bilan.recu', { quoi: recus })] : []), ...(perdus ? [t('ecran.bilan.perdu', { quoi: perdus })] : []),
+    ...new Set(siens.flatMap((e) => (DURABLES.has(e.fait.genre) || (e.fait.genre === 'gages' && (e.fait.depart || e.fait.valeur === 0)) ? redigerLEntree(e) ?? [] : []))),
+  ];
+}
+
+/** Une carte par membre, ou par groupe de ceux dont les lignes sont les mêmes ; qui n'a rien vécu n'en a pas. */
+function cartesDe(membres: readonly MembreDeLaBande[], entrees: readonly EntreeDuJournal[]): CarteDuBilan[] {
+  const parLignes = new Map<string, CarteDuBilan>();
+  for (const { id, nom, rang, vie: [reste, max] } of membres) {
+    const lignes = [...lignesDuMembre(entrees, id), ...(reste < max ? [t('ecran.bilan.blesse', { reste, max })] : [])];
+    if (!lignes.length) continue;
+    const cle = lignes.join('\n');
+    const carte = parLignes.get(cle) ?? { membres: [], lignes, ton: reste < max ? 'blesse' as const : 'bien' as const };
+    carte.membres.push({ id, nom, rang });
+    parLignes.set(cle, carte);
+  }
+  return [...parLignes.values()];
+}
+
+/** Le rapport d'un quartier que la bande tient. */
+const estRapport = (e: EntreeDuJournal, s: Partie): e is Extract<EntreeDuJournal, { sorte: 'tour' }> & { fait: Extract<FaitDuTour, { genre: 'rapport' }> } =>
+  e.sorte === 'tour' && e.fait.genre === 'rapport' && e.fait.compagnie.id === s.compagnieDuGroupe;
+
+/** Les quartiers que la bande tient, et ce que chacun a rapporté : l'argent, qui a reçu quoi, qui s'y est exposé à la Corruption. */
+function quartiersDe(entrees: readonly EntreeDuJournal[], s: Partie): BilanDeLaSemaine['quartiers'] {
+  return entrees.flatMap((e, i) => {
+    if (!estRapport(e, s)) return [];
+    const { nom } = e.fait.lieu;
+    const suite = entrees.slice(i + 1), fin = suite.findIndex((x) => x.sorte === 'tour');
+    const siens = fin < 0 ? suite : suite.slice(0, fin);
+    const faits = siens.flatMap((x) => (x.sorte === 'fait' && x.source?.libelle === nom ? [x] : []));
+    const sous = faits.reduce((n, { fait }) => n + (fait.genre === 'argent' ? fait.valeur : 0), 0);
+    const parPorteur = new Map<string, string[]>();
+    for (const { fait, nom: porteur } of faits) if (fait.genre === 'possession' && fait.valeur > 0) parPorteur.set(porteur, [...parPorteur.get(porteur) ?? [], ...fois(libelleDeLObjetPossede(fait.objet), fait.valeur)]);
+    const lignes = [
+      ...(sous > 0 ? [formatMoney(fromBrass(sous))] : []),
+      ...[...parPorteur].map(([porteur, objets]) => t('ecran.bilan.recuPar', { objets: comptes(objets), nom: porteur })),
+      ...siens.flatMap((x) => (x.sorte === 'jalon' && x.jalon.flux === 'corruption' && x.jalon.test === 'exposition' ? [t('ecran.bilan.expose', { nom: x.jalon.porteur.nom })] : [])),
+    ];
+    return [{ nom, lignes: lignes.length ? lignes : [t('ecran.bilan.rienDePris')] }];
+  });
+}
+
+/** Ce qui a rempli et vidé la bourse commune (`porteursDuPot`), par ce qui l'a payé ou versé ; un partage entre ses porteurs s'y annule. */
+function mouvementsDe(entrees: readonly EntreeDuJournal[], s: Partie): { nom: string; sous: number }[] {
+  const pot = new Set(porteursDuPot(s, membresDeLaCompagnieDuGroupe(s)).map((h) => h.id));
+  const payes = new Set(entrees.flatMap((e) => (e.sorte === 'fait' && e.fait.genre === 'gages' && e.fait.valeur > 0 && !pot.has(e.fait.cible) ? [e.fait.cible] : []))).size;
+  const parNom = new Map<string, number>();
+  for (const e of entrees) {
+    if (e.sorte !== 'fait' || e.fait.genre !== 'argent' || !pot.has(e.fait.cible)) continue;
+    const libelle = e.source && libelleDeLaSource(e.source);
+    const nom = libelle === t('ecran.gages') ? payes === 1 ? t('ecran.bilan.gagesDUn') : t('ecran.bilan.gages', { n: payes }) : e.source?.entite?.kind === 'regle' && e.source.entite.id === 'statut' ? t('ecran.bilan.repas') : libelle ?? t('ecran.bilan.divers');
+    parNom.set(nom, (parNom.get(nom) ?? 0) + e.fait.valeur);
+  }
+  return [...parNom].flatMap(([nom, sous]) => (sous ? [{ nom, sous }] : []));
+}
+
+/** La bande du groupe est-elle de ceux que nomme le fait `f` ? */
+const nousNomme = (f: FaitDuTour, nous: ReadonlySet<string>): boolean =>
+  Object.values(f).flat(2).some((v) => typeof v === 'object' && v !== null && 'id' in v && nous.has(String(v.id)));
+
+/** Le bilan de la semaine `entrees`, que la bourse a commencée à `depart`, dans l'état `s`. PUR. */
+export function bilanDeLaSemaine(s: Partie, { entrees, depart }: SemaineVecue): BilanDeLaSemaine {
+  const lues = entrees.filter((e) => !e.ailleurs && seLitAuSiege(e, s));
+  const bande = bandeEnScene(s), [meneurs, hommes] = enTeteEtSuite(bande), { prets, argent } = groupeEnScene(s);
+  const nous = new Set<string>([s.compagnieDuGroupe, s.compagnies.find((c) => c.id === s.compagnieDuGroupe)?.faction ?? []].flat());
+  const nouvelles = lues.flatMap((e) => (e.sorte === 'etatDuLieu' || (e.sorte === 'tour' && !DITS_AUTREMENT.has(e.fait.genre))
+    ? [{ texte: redigerLEntree(e)!, nous: e.sorte === 'tour' && ((e.fait.genre === 'objectif-rempli' && !e.fait.porteur) || nousNomme(e.fait, nous)) }] : []));
+  const phrases = (deNous: boolean) => [...new Set(nouvelles.flatMap((n) => (n.nous === deNous ? [n.texte] : [])))];
+  const tenus = new Set(lues.flatMap((e) => (estRapport(e, s) ? [e.fait.lieu.nom] : [])));
+  const horsQuartiers = lues.filter((e) => !(e.sorte === 'fait' && e.fait.genre === 'possession' && e.source?.libelle && tenus.has(e.source.libelle)));
+  const lignes = mouvementsDe(lues, s), ecart = depart === null ? 0 : bourse(s) - depart - somme(lignes);
+  return {
+    sous: [lieuDuGroupe(s)?.label, t('ecran.bilan.jour', { jour: jourDit(s.gameTime), an: toDate(s.gameTime).year })].filter(Boolean).join(', '),
+    meneurs: cartesDe(meneurs, horsQuartiers), hommes: cartesDe(hommes, horsQuartiers),
+    bande: phrases(true), ailleurs: phrases(false), quartiers: quartiersDe(lues, s),
+    comptes: { depart: depart === null ? null : fromBrass(depart), reste: argent, lignes: [...lignes, ...(ecart ? [{ nom: t('ecran.bilan.divers'), sous: ecart }] : [])].map(({ nom, sous }) => ({ nom, signe: sous < 0 ? -1 : 1, montant: fromBrass(Math.abs(sous)) })) },
+    prets, membres: bande.length,
+  };
+}

@@ -204,5 +204,9 @@ export const contenu: ContenuDUnJeu<typeof LIVRE_DE_SKEGGI> = {
   dossiers: [],
 };
 
+/** Ce que chaque membre fait d'office de sa semaine, dans l'ordre : servir le maître qui le tient captif, guérir l'esprit qui souffre,
+ *  s'entraîner au combat. Valeurs d'adaptation MyEdO/game#7658 ; MyEdO/game#7875 ; ADE II 04 l.219 ; CRB 048 l.74-76 */
+const SEMAINE = ['servir-le-sterk', 'convalescence', 'entrainement-au-combat-5e'];
+
 /** La partie de Skeggi et Pahuax. */
-export const partie = partieDeCampagne(paquet, contenu, { prets });
+export const partie = partieDeCampagne(paquet, contenu, { prets, semaine: SEMAINE });

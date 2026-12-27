@@ -53,6 +53,7 @@ import {
   type EtenduAcheveParUnFait,
   type IncidentDuCoup,
   type ToucheDuCoup,
+  type Acquis,
   type FaitApplique,
   type ObjetPossede,
   type FaitDeBlessures,
@@ -1537,15 +1538,28 @@ function texteDeDesignation(d: Extract<FaitApplique, { genre: 'designation' }>['
   }
 }
 
+/** Ce qui s'est acquis, par son seul nom. */
+export function nomDeLAcquis(a: Acquis): string {
+  switch (a.quoi) {
+    case 'caracteristique': return CHAR_LABELS[a.caracteristique.id];
+    case 'competence': return refLabel('skills', a.competence);
+    case 'talent': case 'talentQuitte': return refLabel('talents', a.talent);
+    case 'sort': return refLabel('spells', a.sort);
+    case 'main': return t('ecran.bilan.main');
+    case 'maitrise': case 'palier': return a.objet.nom;
+    case 'carriere': case 'passage': return a.carriere.nom;
+  }
+}
+
 /** La phrase d'une progression acquise, dite hors carrière quand le fait le porte. LDB 07 l.91-148 ; LDB 46 l.14-20 ;
  *  ACE 12 l.55 ; CRB 038 l.280 ; LDB 73 l.19, l.23 */
 function texteDAcquis(f: Extract<FaitApplique, { genre: 'acquis' }>, name: string): string {
   const hors = f.horsCarriere ? t('journal.acquis.horsCarriere') : '';
   const a = f.acquis;
   switch (a.quoi) {
-    case 'caracteristique': return t('journal.acquis.caracteristique', { name, what: CHAR_LABELS[a.caracteristique.id], hors });
-    case 'competence': return t('journal.acquis.competence', { name, what: refLabel('skills', a.competence), hors });
-    case 'talent': return t('journal.acquis.talent', { name, label: refLabel('talents', a.talent), hors, offerts: a.sortsOfferts ? t('pf.sortsOfferts', { n: a.sortsOfferts, s: pluriel(a.sortsOfferts) }) : '' });
+    case 'caracteristique': return t('journal.acquis.caracteristique', { name, what: nomDeLAcquis(a), hors });
+    case 'competence': return t('journal.acquis.competence', { name, what: nomDeLAcquis(a), hors });
+    case 'talent': return t('journal.acquis.talent', { name, label: nomDeLAcquis(a), hors, offerts: a.sortsOfferts ? t('pf.sortsOfferts', { n: a.sortsOfferts, s: pluriel(a.sortsOfferts) }) : '' });
     case 'talentQuitte': return t('journal.acquis.talentQuitte', { name, label: refLabel('talents', a.talent), sorts: a.sortsPerdus ? t('journal.acquis.sortsPerdus', { n: a.sortsPerdus }) : '' });
     case 'sort': return a.inclus ? t('pf.spellGranted', { name, spell: refLabel('spells', a.sort) })
       : t('journal.acquis.sort', { name, spell: refLabel('spells', a.sort), remise: a.remise ? t('pf.fragSpellDiscount', { n: a.remise }) : '' });

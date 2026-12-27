@@ -141,7 +141,7 @@ const placeLibre = (chef: string, tenue: boolean, d: DessinsDeLHote): string =>
   `<button type="button" class="gs-compagnon gs-libre" data-nommer aria-pressed="${tenue}">${piedDeScene(chef, undefined, d)}<b>${MOTS.nommer}</b><span>${MOTS.libre}</span></button>`;
 
 /** Le panneau d'une place libre : qui peut la prendre, puis les autres sous leur raison. */
-function panneauDeLaPlace({ candidats }: NominationsEnScene, d: DessinsDeLHote): string {
+export function panneauDeLaPlace({ candidats }: NominationsEnScene, d: DessinsDeLHote): string {
   const raisons = new Map<string, Set<string>>();
   for (const { nom, refus } of candidats) {
     if (refus === null) continue;

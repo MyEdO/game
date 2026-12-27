@@ -121,14 +121,13 @@ describe('la page de Skeggi, à la tour d’Eriksson', () => {
       expect(texteDe($('.gs-chrome'))).toContain('Captif : Les esclaves du sterk, La tour d’Eriksson, 10 CO pour sa liberté.');
       expect($('[data-ouvrir="carte"]') ?? $('[data-geste="nuit"]'), 'un captif ne voyage ni ne loge où il veut').toBeNull();
       clic('[data-interlude]');
-      // L'événement de la période qui propose une Faveur se décline.
-      const jet = () => ['jetValider', 'jetLancer', '\\"non\\"'].map((v) => `.joueur-de-campagne .vue [data-jeu*="${v}"]:enabled`).find((sel) => $(sel));
-      for (let sel = jet(); sel; sel = jet()) clic(sel);
-      const boutons = [...page.querySelectorAll<HTMLButtonElement>('.joueur-de-campagne .vue button')];
-      const ouvert = (nom: string) => boutons.find((b) => b.textContent!.startsWith(nom))?.disabled;
-      expect(['Évasion', 'Servir le sterk', 'Racheter sa liberté'].map(ouvert), 'sans bourse, le rachat est fermé').toEqual([false, false, true]);
-      expect(boutons.filter((b) => b.textContent!.includes(t('interlude.carriere'))), 'rien que la geôle n’ouvre pas').toEqual([]);
-      expect(ouvert('Banque')).toBeUndefined();
+      const missions = page.querySelector('.gs-semaine .gs-panneau')!;
+      const fermee = (nom: string) => [...missions.querySelectorAll('button')].filter((b) => texteDe(b)!.startsWith(nom)).map((b) => b.getAttribute('aria-disabled') === 'true');
+      expect(texteDe(missions.querySelector('.tenu')), 'une semaine de captif').toMatch(/^Servir le sterk/);
+      expect(['Évasion', 'Servir le sterk', 'Banque'].map(fermee), 'rien que la geôle n’ouvre pas').toEqual([[false], [false], []]);
+      expect(texteDe(missions)).not.toContain(t('interlude.carriere'));
+      clic('[data-semaine-rester]');
+      expect($('.gs-chrome'), 'la scène rendue').not.toBeNull();
     }, x);
   }, 120000);
 });
