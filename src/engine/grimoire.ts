@@ -18,7 +18,7 @@ import {
   type EntreeDuDataset,
 } from '../data/schemas/catalogue/catalogue';
 import { effectiveTalents } from './talentsPossedes';
-import { collecteDeLaFiche } from './fichesFigees';
+import { collecteDeLaFiche, surFichesFigees } from './fichesFigees';
 import { prixRemise } from './talentEffects';
 import type { CastingKind } from './combatFeatures/types';
 import { itemCapability } from './capabilities';
@@ -503,13 +503,13 @@ export interface SortApprenable { spell: SpellData; domaine?: string; cost: numb
 /** Tous les sorts apprenables MAINTENANT par le héros, une fois par Domaine où il peut les retenir, de son `maitre` s'il
  *  les tient de lui, avec leur coût. */
 export function learnableSpells(c: Combatant, cat: Catalogue = catalogueDuProcessus(), maitre?: MaitreDesSorts): SortApprenable[] {
-  return collectionDuCatalogue('spells', cat).flatMap((spell) => {
+  return surFichesFigees([c], () => collectionDuCatalogue('spells', cat).flatMap((spell) => {
     const domaines = domainesOuRetenir(c, spell, cat);
     return (domaines.length ? domaines : [undefined]).flatMap((domaine) => {
       const cost = spellCost(c, spell, cat, { domaine, maitre });
       return cost === null ? [] : [{ spell, cost, ...(domaine ? { domaine } : {}) }];
     });
-  });
+  }));
 }
 
 /** Les grimoires lisibles du paquetage de `c` : capacité par objet `isGrimoire`, non gatée sur le port. LDB 47 l.19-21 */

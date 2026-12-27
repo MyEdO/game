@@ -5,7 +5,7 @@
  */
 import { describe, it, expect, afterEach } from 'vitest';
 import { etats, seaEvents, weatherPhysicalTestChars, structureCriticalsLabel } from './index';
-import { setDataset, resetData, datasetArray, ancetreDuDe, champDEnTete, deDeLaTable, setEnTete, type DatasetKey } from './overrides';
+import { OBJECT_DATASET_KEYS, setDataset, resetData, datasetArray, ancetreDuDe, champDEnTete, deDeLaTable, setEnTete, type DatasetKey } from './overrides';
 import { modDeLEvenementDePort } from '../engine/seaVoyage';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
 import { versionDuDataset } from './versionDataset';
@@ -39,6 +39,7 @@ describe('overrides — mutation en place de la façade', () => {
     const intact = datasetArray('symptoms');
     const [entreeIntacte] = intact;
     const vIntact = versionDuDataset('symptoms');
+    const vObjets = OBJECT_DATASET_KEYS.map(versionDuDataset);
     const n0 = etats.length;
     setDataset('etats', [fakeEtat]);
     resetData();
@@ -46,6 +47,7 @@ describe('overrides — mutation en place de la façade', () => {
     expect(etats.some((e) => e.label === 'TEST')).toBe(false);
     expect(versionDuDataset('symptoms'), 'aucun index du dataset intact ne se reconstruit').toBe(vIntact);
     expect(intact[0], 'le dataset intact garde ses entrées').toBe(entreeIntacte);
+    expect(OBJECT_DATASET_KEYS.map(versionDuDataset), 'un dataset-objet intact non plus').toEqual(vObjets);
   });
 });
 
