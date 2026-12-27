@@ -3,27 +3,27 @@
  * Clés stables `domaine.cle` ; patrons à `{param}` interpolés par `t()`. Une 2ᵉ langue = un fichier frère
  * (mêmes clés) ; la logique ne change pas. Phase B : on y MIGRE les maps de labels jusqu'ici en dur.
  */
-import { codex } from './fr/codex';
-import { combat } from './fr/combat';
-import { crea } from './fr/crea';
-import { ecran } from './fr/ecran';
-import { edition } from './fr/edition';
-import { exploration } from './fr/exploration';
-import { fiche } from './fr/fiche';
-import { jets } from './fr/jets';
-import { journal } from './fr/journal';
-import { magie } from './fr/magie';
-import { mer } from './fr/mer';
-import { objets } from './fr/objets';
-import { op } from './fr/op';
-import { refus } from './fr/refus';
-import { soins } from './fr/soins';
-import { step } from './fr/step';
-import { systeme } from './fr/systeme';
-import { tour } from './fr/tour';
-import { verbe } from './fr/verbe';
-import { ville } from './fr/ville';
-import { voyage } from './fr/voyage';
+import { codex } from './fr/codex.ts';
+import { combat } from './fr/combat.ts';
+import { crea } from './fr/crea.ts';
+import { ecran } from './fr/ecran.ts';
+import { edition } from './fr/edition.ts';
+import { exploration } from './fr/exploration.ts';
+import { fiche } from './fr/fiche.ts';
+import { jets } from './fr/jets.ts';
+import { journal } from './fr/journal.ts';
+import { magie } from './fr/magie.ts';
+import { mer } from './fr/mer.ts';
+import { objets } from './fr/objets.ts';
+import { op } from './fr/op.ts';
+import { refus } from './fr/refus.ts';
+import { soins } from './fr/soins.ts';
+import { step } from './fr/step.ts';
+import { systeme } from './fr/systeme.ts';
+import { tour } from './fr/tour.ts';
+import { verbe } from './fr/verbe.ts';
+import { ville } from './fr/ville.ts';
+import { voyage } from './fr/voyage.ts';
 import type { NomDeParametre, ParametreDuVerbe } from '../nomsDeParametre.generated';
 
 /** Le libellé d'un argument d'un verbe (`libelleDuParametre`, `noyau/libelles.ts`) : `parametre.<verbe>.<nom>`, sinon
