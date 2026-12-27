@@ -9,6 +9,7 @@
 //
 //   node scripts/gen-verbes.mjs            écrit les cibles
 //   node scripts/gen-verbes.mjs --check    compare sans écrire
+import { tableTotale } from '../src/lib/tableTotale.ts'
 import { SORTIE_VERBES as SORTIE, SORTIE_NOMS_DE_PARAMETRE } from './docs/lib/cibles-registres.mjs'
 import { lancerDepuisCLI } from './docs/lib/ecriture-derives.mjs'
 import { partieLue } from './docs/lib/verbesDeLaPartie.mjs'
@@ -64,7 +65,7 @@ const texteDeSortie = ({ verbes, reglages, choix, formes }) => {
     + `};\n\n`
     + `/** Les noms des verbes de la partie, lus du type de \`ActionsDuNoyau\`. */\n`
     + `export const NOM_DE_VERBE = {\n`
-    + lignes(Object.fromEntries(Object.keys(verbes).map((nom) => [nom, nom])))
+    + lignes(tableTotale(Object.keys(verbes), (nom) => nom))
     + `} as const;\n\n`
     + `/** La forme de la valeur de chaque réglage de chaque flux de jet, lue du type de \`ReglagesDuJet\`. */\n`
     + `export const REGLAGES: Readonly<Record<string, Readonly<Record<string, Forme>>>> = {\n`
