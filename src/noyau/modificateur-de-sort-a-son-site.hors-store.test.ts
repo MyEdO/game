@@ -30,6 +30,7 @@ import { rollCrewRole } from '../engine/crewMorale';
 import { fermeturesDuFlux } from './verbesOuverts';
 import { PASSE } from './laissezPasser.testkit';
 import { idDuTest, testOuvert } from './testDeScene.testkit';
+import { jetSeul, jeterAuRound, testEtendu } from './testEtendu.testkit';
 
 let banc: Banc;
 let e1: string;
@@ -162,10 +163,10 @@ describe('le modificateur du seul prochain jet (VDM 07 l.439)', () => {
   it('un Round d’un Test étendu l’éteint', () => {
     enScene({ ...PROCHAIN, skills: [{ id: 'crochetage' }] });
     lu('h1').skills = [{ id: 'crochetage', characteristic: 'dexterite', advances: 10 }] as never;
-    banc.setState({ pendingExtendedTest: { actorId: 'h1', label: 'Serrure', skillLabel: 'Crochetage', skill: { id: 'crochetage' }, target: 55, drCible: 5, total: 0, rounds: [{ id: 'round-1', interactive: true, result: null }] } as never });
+    s().ouvrirLeTestEtendu({ jet: jetSeul('h1', 55, { skill: { id: 'crochetage' } }), label: 'Serrure', drCible: 5 });
     imposerLesD100(50);
-    s().jetLancer('testEtendu', 'round-1');
-    expect(estJete(s().pendingExtendedTest!.rounds[0].result)).toBe(true);
+    jeterAuRound(banc);
+    expect(estJete(testEtendu(s())!.rangees[0].result)).toBe(true);
     expect(effets('h1')).toBe(0);
   });
 

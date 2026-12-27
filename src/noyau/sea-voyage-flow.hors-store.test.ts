@@ -5610,9 +5610,7 @@ describe('Une journée de mer en vol ne se relance pas, la bande d’équipage r
           prieres++;
           expect(pile(), `le Test de Prière se joue sous le jour en vol (${cas})`).toEqual(['travelDay']);
           expect(get().travelPlan!.sea!.daysAtSea, `aucune journée comptée sous le Test (${cas})`).toBe(0);
-          get().jetLancer('cascade', idDuTest(get()));
-          get().jetImposerLeResultat('cascade', issue === 'reussi' ? 1 : 99, idDuTest(get()));
-          get().jetValider('cascade');
+          avanceEtapeCascade(get, () => (issue === 'reussi' ? 1 : 99));
         } else unPas();
       }
       expect(prieres, `un Test de Prière joué (${cas})`).toBe(1);
@@ -6139,8 +6137,7 @@ describe('Une journée de mer en vol ne se relance pas, la bande d’équipage r
         expect(get().travelPlan!.sea!.daysAtSea, `aucune journée comptée sous le Test (${cas})`).toBe(0);
         expect(get().pendingRest, `aucune halte sous le Test (${cas})`).toBeNull();
         expect(get().pendingShoreLeave, `aucun accostage sous le Test (${cas})`).toBeNull();
-        get().jetLancer('cascade', idDuTest(get())); get().jetValider('cascade');
-        banc.reprendreTout();
+        unPas();
       }
       expect(tours, `le Test s’est clos (${cas})`).toBeLessThan(10);
       expect(get().flags.branche, `la branche du Test est jouée (${cas})`).toBe(true);

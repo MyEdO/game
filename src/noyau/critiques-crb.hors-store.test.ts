@@ -96,18 +96,14 @@ function tomber(lieu: 'combat' | 'exploration', metres: number, jet: number, { b
     { kind: 'effet', effet: { type: 'setFlag', flag: 'apres' } },
   ] })).toBe(get().pendingCascade ? MAIN_RENDUE : undefined);
   let tests = 0;
-  for (let i = 0; i < 30 && (testOuvert(get()) || get().pendingCascade); i++) {
+  for (let i = 0; i < 30 && get().pendingCascade; i++) {
     const etape = get().pendingCascade?.participants[get().pendingCascade!.cursor];
     const localisation = etape?.kind === 'localisationDeCritique';
     if (etape?.kind !== 'critique' && etape?.kind !== 'deviation' && !localisation) {
       tests++;
       expect(get().flags.apres, 'la suite du Flow attend le Test').toBeUndefined();
     }
-    if (testOuvert(get())) {
-      get().jetLancer('cascade', idDuTest(get()));
-      get().jetImposerLeResultat('cascade', jet, idDuTest(get()));
-      get().jetValider('cascade');
-    } else avanceEtapeCascade(get, () => (localisation ? tirage : jet));
+    avanceEtapeCascade(get, () => (localisation ? tirage : jet));
   }
   expect(get().flags.apres).toBe(true);
   return { tests, tombants: (get().battle?.combatants ?? get().party).map((c) => ({

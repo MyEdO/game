@@ -48,7 +48,7 @@ import { emptyScene } from './monde/scene';
 import { poserLesSorts, sortDeTest } from './sortDeTest.testkit';
 import { purgeExpiredSummons } from './summonFlow';
 import { fireTriggers } from './triggeredEffects';
-import { idDuTest } from './testDeScene.testkit';
+import { jeterAuRound, testEtendu } from './testEtendu.testkit';
 
 const source = { book: 'guide-des-hauts-elfes', page: 100 };
 const ops = (on: 'target' | 'caster', ...liste: object[]) => ({ kind: 'effet', effet: { type: 'ops', on, ops: liste } });
@@ -255,10 +255,7 @@ describe('Offres d’un héros (HEPG 44 l.195 ; HEPG 45 l.55, l.69)', () => {
       const { participants, cursor } = get().pendingCascade!;
       const etape = participants[cursor];
       if (etape?.de) des.push(etape.de.spec);
-      if (etape?.kind !== 'testDeScene') { avanceEtapeCascade(get, poser); continue; }
-      get().jetLancer('cascade', idDuTest(get()));
-      get().jetImposerLeResultat('cascade', d100, idDuTest(get()));
-      get().jetValider('cascade');
+      avanceEtapeCascade(get, etape?.kind === 'testDeScene' ? () => d100 : poser);
     }
     return des;
   }
@@ -435,11 +432,9 @@ describe('Étude d’un Sort (HEPG 47 l.61-63)', () => {
     const etudier = (sort: string) => {
       const flow = { kind: 'effet', effet: { type: 'extendedTest', characteristic: 'intelligence', difficulty: 'intermediaire', label: 'Étude', drCible: 1, reussite: [etudie(sort)] } };
       runFlow(banc.getState, banc.setState, flow as never, 'Étude', { heroId: 'lanceur' });
-      const p = banc.getState().pendingExtendedTest!;
-      expect(p.actorId).toBe('lanceur');
-      banc.getState().jetLancer('testEtendu', p.rounds[0].id);
-      banc.getState().jetImposerLeResultat('testEtendu', 11, p.rounds[0].id);
-      banc.getState().jetValider('testEtendu');
+      expect(testEtendu(banc.getState())!.actorId).toBe('lanceur');
+      jeterAuRound(banc, 11);
+      banc.getState().jetValider('cascade');
       draineEtapes(banc.getState, 20);
     };
     etudier(RESERVE.id); etudier(COURONNES.id); etudier(RESERVE.id);

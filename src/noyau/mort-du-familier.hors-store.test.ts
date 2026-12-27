@@ -38,7 +38,7 @@ import { reglerLaPartie } from './reglesDeLaPartie.testkit';
 import { sleepParty } from './restFlow';
 import { beginShipwreck } from './shipwreck';
 import { siegeDe } from './sieges';
-import { idDuTest, testOuvert } from './testDeScene.testkit';
+import { testOuvert } from './testDeScene.testkit';
 
 type Bete = Possession & { nature: 'bete' };
 
@@ -91,18 +91,7 @@ const PREMIER: ChoisitCle = (e) => e.defaultChoice ?? e.options?.[0].key;
 /** Joue tout ce que la mort ouvre, le Test à l'issue `reussi`, la survivante selon `esprit`. */
 const jouer = (reussi: boolean, choisir: ChoisitCle = PREMIER) => {
   const de = reussi ? 1 : 100;
-  const jouees: CascadeStep[] = [];
-  for (let i = 0; i < 40 && g().pendingCascade; i++) {
-    const p = g().pendingCascade!;
-    const cur = p.participants[p.cursor];
-    if (cur?.kind === 'testDeScene') {
-      jouees.push(cur);
-      g().jetLancer('cascade', idDuTest(g()));
-      g().jetImposerLeResultat('cascade', de, idDuTest(g()));
-      g().jetValider('cascade');
-    } else jouees.push(...draineEtapes(banc.getState, 1, (e) => (estLEpreuve(e) ? de : undefined), choisir));
-  }
-  return jouees;
+  return draineEtapes(banc.getState, 40, (e) => (estLEpreuve(e) ? de : undefined), choisir);
 };
 const devenirEsprit: ChoisitCle = (e) => (e.kind === 'destinDeLaSurvivante' ? 'esprit' : PREMIER(e));
 

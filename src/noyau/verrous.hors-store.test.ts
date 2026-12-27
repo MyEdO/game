@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { createHero } from '../engine/character';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { itemFromTrappingById } from '../engine/items/gabarit';
-import { drFixe, verdictFixe } from '../engine/tests.testkit';
+import { drFixe } from '../engine/tests.testkit';
 import type { CastResult } from '../engine/magic';
 import type { Combatant, ItemInstance } from '../engine/types';
 import type { SpellData } from '../data';
@@ -28,6 +28,7 @@ import {
   basculerLaPorteBatie, emptyScene, FABRIQUES_DE_CLE_D_ARETE, setDoorOpen, structureIsDown, verrouKey, verrousDe, verrousDeLArete, verrousMis, wallIsOpen,
   type Scene, type SceneEntity, type Verrou, type WallSeg,
 } from './monde/scene';
+import { jouerLeRound, testEtendu } from './testEtendu.testkit';
 
 const SERRURE: Verrou = { genre: 'serrure', qualite: 'securisee', cle: { id: 'clef' } };
 const PORTE = (verrous: Verrou[]): WallSeg => ({ x: 1, y: 1, side: 'N', door: true, closed: true, verrous });
@@ -58,12 +59,6 @@ function devant(scene: Scene, party: Combatant[], coeur?: '5e'): { banc: Banc; g
 const porteDe = (g: Banc['getState']) => garanti(portesDuMobile(g()).find((p) => 'edge' in p && p.edge.side === 'N' && p.edge.x === 1 && p.edge.y === 1), 'N', 'porte de la pièce');
 const mis = (g: Banc['getState']) => verrousMis(g().scene!, verrousDeLArete(g().scene!.walls![0])).length;
 const moyens = (g: Banc['getState']) => gestesDExploration(g()).flatMap((x) => x.gestes).flatMap((x) => (x.verbe === 'actionnerLaPorte' ? [x.args[1]] : []));
-/** Le Round courant du Test étendu rend `dr`. */
-function round(banc: Banc, dr: number): void {
-  const p = garanti(banc.getState().pendingExtendedTest, 'crochetage', 'Test étendu ouvert');
-  banc.setState({ pendingExtendedTest: { ...p, rounds: [...p.rounds.slice(0, -1), { ...p.rounds[p.rounds.length - 1], result: { target: 50, roll: dr < 0 ? 90 : 13, sl: drFixe(dr), success: verdictFixe(dr >= 0) } }] } });
-  banc.actions.jetValider('testEtendu');
-}
 
 describe('le document', () => {
   const fautes = (v: object) => (parserSousCatalogue(wallSegSchema, { x: 0, y: 0, side: 'N', ...v }, catalogueDuProcessus()).error?.issues ?? []).map((i) => i.path.join('.'));
@@ -111,17 +106,17 @@ describe('la porte verrouillée', () => {
     const { banc, g } = devant(piece([SERRURE]), [heros([], true)], coeur);
     expect(moyens(g)).toEqual(['crochetage', 'force']);
     g().actionnerLaPorte(porteDe(g).id, 'crochetage');
-    expect(g().pendingExtendedTest).toMatchObject({ drCible, skill: { id: 'crochetage' } });
-    round(banc, 1);
+    expect(testEtendu(g())).toMatchObject({ drCible, teste: { skill: { id: 'crochetage' } } });
+    jouerLeRound(banc, 1);
     expect(mis(g)).toBe(1);
-    round(banc, 5);
-    expect([mis(g), g().pendingExtendedTest]).toEqual([0, null]);
+    jouerLeRound(banc, 5);
+    expect([mis(g), testEtendu(g())]).toEqual([0, null]);
   });
   it('les crochets improvisés ôtent 10 au Test', () => {
     const cible = (items: string[]) => {
       const { g } = devant(piece([SERRURE]), [heros(items, true)]);
       g().actionnerLaPorte(porteDe(g).id, 'crochetage');
-      return g().pendingExtendedTest!.target;
+      return testEtendu(g())!.target;
     };
     expect(cible(['outils-de-crochetage']) - cible([])).toBe(10);
   });
@@ -130,12 +125,12 @@ describe('la porte verrouillée', () => {
     const { banc, g } = devant(piece([simple]), [heros()]);
     expect(moyens(g)).toEqual(['dexterite', 'force']);
     g().actionnerLaPorte(porteDe(g).id, 'dexterite');
-    expect(g().pendingExtendedTest).toMatchObject({ characteristic: 'dexterite', target: 30, tentativesMax: 1 });
-    round(banc, -2);
-    expect([g().pendingExtendedTest, mis(g), moyens(g)]).toEqual([null, 1, ['force']]);
+    expect(testEtendu(g())).toMatchObject({ teste: { characteristic: 'dexterite' }, target: 30, tentativesMax: 1 });
+    jouerLeRound(banc, -2);
+    expect([testEtendu(g()), mis(g), moyens(g)]).toEqual([null, 1, ['force']]);
     const reussie = devant(piece([simple]), [heros()]);
     reussie.g().actionnerLaPorte(porteDe(reussie.g).id, 'dexterite');
-    round(reussie.banc, 0);
+    jouerLeRound(reussie.banc, 0);
     expect(mis(reussie.g)).toBe(0);
     expect(moyens(devant(piece([SERRURE]), [heros()]).g)).toEqual(['force']);
   });
@@ -173,7 +168,7 @@ describe('le contenant verrouillé', () => {
     expect(offres()).toEqual(['crochetage', 'force']);
     expect(entityPickables(g().scene, COFFRE, {}, objetDuNarratif(g().campaignNarratif), { coffre: [objet('clef')] })).toEqual([]);
     g().jouerAction('coffre', 'crochetage');
-    round(banc, 5);
+    jouerLeRound(banc, 5);
     expect(offres()).toEqual(['fouiller']);
   });
 });

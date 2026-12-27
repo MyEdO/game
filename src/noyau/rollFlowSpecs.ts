@@ -24,7 +24,7 @@ import type { SoinPret } from './pendings/soin';
 import type { PendingDefense } from './pendings/defense';
 import type { PendingCast, PendingCastOpposition, OppositionParticipant } from './pendings/incantation';
 import type { PendingDisengage, FleeSlot, FleeBackstabSlot } from './pendings/fuite';
-import type { PendingExtendedTest, ExtendedTestRound, PendingForceDoor, ForceDoorParticipant } from './pendings/testEtendu';
+import type { PendingForceDoor, ForceDoorParticipant } from './pendings/testEtendu';
 import type { DeTombe } from './pendings/lotDeDes';
 import type { PendingCascade, CascadeRoll, CascadeStep, BatchParticipant } from './pendings/cascade';
 import type { CascadeStepMeta } from './pendings/etape';
@@ -66,7 +66,6 @@ import { plageNaturelle } from '../engine/dice';
 import { touchActors } from './combatOrParty';
 import { defenseDuPilote } from './airVoyageFlow';
 import { actorIn, inBattleId, porteurParId } from './monde/combatants';
-import { arreterLeTestEtendu } from './testsDeScene';
 import { paresseux } from '../lib/paresseux';
 import { garanti } from '../lib/garanti';
 import { zoneEnPose } from './targetingHolder';
@@ -155,6 +154,7 @@ import { sommeDesModificateursDR } from '../engine/types';
 import { ligneDeRegle, type TestNomme } from '../engine/reglesChiffrees';
 import { forceCrewRole, manoeuvreSansTest } from './shipManeuver';
 import {
+  bandeEntamee,
   deDEtape,
   poserLeDeDEtape,
   refusDuDeDEtape,
@@ -214,7 +214,6 @@ import { crochetsDeBlessure } from './combat/perteHorsCoup';
 import { blessuresContreDREnAttente } from './reglagesDIncantation';
 import { payerLUsage } from './consumableFlow';
 import { crewRoleValue, rollCrewRole } from '../engine/crewMorale';
-import { cibleDeLaRangee, porteurDeLaRangee, rangeesDuRoundCourant } from './progresEtendu';
 import { nomDe, nomOuAbsence } from '../engine/nom';
 import { campDeNature } from '../engine/relations';
 import { effetAgissant } from '../engine/suspension';
@@ -828,8 +827,6 @@ export function refusDAnnulerLAttaque(s: Jeu, pa: PendingAttack): RaisonDuRefus 
   return null;
 }
 
-/** Ce que teste le Test Étendu `p` : sa Compétence, sinon sa Caractéristique. LDB 12 l.42 */
-export const testeDuTestEtendu = (p: PendingExtendedTest): TestDesigne => designeGaranti({ skill: p.skill, characteristic: p.characteristic }, p.actorId);
 
 /** Ligne du Test `test` que nomme une fiche (`testDeRegle`), sur l'acteur vivant : lue par le résolveur et par la
  *  fenêtre de la Course, de l'Approche, de la Chute, de la Fuite et de la Corruption. */
@@ -1339,70 +1336,25 @@ export const FLOWS = paresseux({
   }),
 
   /**
-   * Test Étendu (LDB 12 l.172-174) — flux multi SÉQUENTIEL : un Round à la fois, chacun son cycle
-   * Chance/+1 DR/Pacte/Résilience. Ici `resolve` ne fait QUE le jet du Round ; le CUMUL du DR (et la
-   * dépendance au total des Rounds précédents) vit dans `jetValider('testEtendu')` (store). Même fabrique
-   * que le Contre-sort PARALLÈLE — seule la progression (un slot après l'autre) change.
-   */
-  testEtendu: () => makeRollFlow<PendingExtendedTest, ExtendedTestRound>({
-    key: 'pendingExtendedTest',
-    // La rangée range son jet avec sa cible mesurée (`jetPose`) ; un dé neuf s'évalue contre celle de son porteur
-    // (`cibleDeLaRangee` : l'aidant, sinon le meneur, CRB 076 l.115).
-    die: {
-      read: (r, _a, p) => (r.result && p ? { roll: r.result.roll, cible: cibleDeLaRangee(p, r), critable: false } : null),
-      write: (_s, _r, _a, _g, tr) => ({ result: jetPose(tr) }),
-      teste: (_s, _r, _a, p) => testeDuTestEtendu(p),
-    },
-    multi: { slots: (p) => p.rounds, idOf: (r) => r.id, replace: (p, rounds) => ({ ...p, rounds }) },
-    // Un Round clos a joué l'issue de ses jets à sa propre clôture. LDB 12 l.174
-    issueDejaJouee: (r, p) => !rangeesDuRoundCourant(p).includes(r),
-    clotures: { annuler: 'toujours' },
-    onCancel: arreterLeTestEtendu,
-    rolled: (r) => !!r.result,
-    actor: (s, r, p) => (p ? porteurParId(s, porteurDeLaRangee(p, r)) : undefined),
-    resolve: (_s, r, _actor, _get, forced, p) => {
-      if (!p) return null;
-      const jet: JetDeTest = { porteur: porteurDeLaRangee(p, r), teste: testeDuTestEtendu(p), ...contexteDuJet(p) };
-      const cible = cibleDeLaRangee(p, r);
-      if (forced) {
-        // Résilience « Je ne faillirai pas ! » : Round garanti réussi (dé MEILLEUR → DR max), LDB 17 l.68.
-        const die = bestForcedRoll(clampTarget(cible).target);
-        return { result: jetPose(forcedTR(jet, die, cible, { plancher: 1 })) };
-      }
-      // Cible déjà ajustée à la difficulté, rangée à l'ouverture.
-      return { result: jetPose(jeterLeTest(jet, cible, battleRng())) };
-    },
-    outcome: (r) => testOutcome(r.result),
-    caps: { forcer: true },
-    bonus: {
-      derive: (_s, r) => (estJete(r.result) ? { result: bumpSL(r.result) } : null),
-    },
-    // Inversion (LDB 12 l.42) du Round : le Test du Test étendu (Studieux LDB 11 l.55, Lecture rapide
-    // LDB 10 l.635 sur Recherche ; jetons).
-    reverse: {
-      skillOf: (_s, _r, _a, _g, p) => ({ skill: p.skill, characteristic: p.characteristic }),
-      current: (r) => r.result ?? null,
-      evaluate: (_s, _r, _a, _g, tr) => ({ patch: () => ({ result: jetPose(tr) }), issue: tr }),
-    },
-  }),
-
-  /**
    * CASCADE séquentielle (jets de NUIT / VOYAGE) — flux multi SÉQUENTIEL générique : une étape à la
    * fois (l'étape courante = `participants[cursor]`), chacune son cycle Chance/+1 DR/Pacte/Résilience.
    * Le JET est kind-agnostique (Test « +0 » sur `step.target`, difficulté déjà appliquée) ; la
    * CONSÉQUENCE par `kind` + l'avancée du curseur vivent dans la clôture (`jetValider('cascade')` → `advanceCascade`,
-   * noyau/cascade.ts), ouverte sur toute étape prête (`fermetureDeLEtape`). Même fabrique que le Test Étendu — seule la
-   * sémantique d'étape change.
+   * noyau/cascade.ts), ouverte sur toute étape prête (`fermetureDeLEtape`).
    */
   cascade: () => makeRollFlow<PendingCascade, CascadeStep>({
     key: 'pendingCascade',
     issueDejaJouee: () => true,
     clotures: { valider: 'toujours', annuler: 'toujours' },
     cloture: fermetureDeLEtape,
-    annulation: (p) => { const e = p.participants[p.cursor]; return !e?.annulable ? 'nonOffert' : e.result ? 'jetLance' : null; },
+    annulation: (p) => { const e = p.participants[p.cursor]; return !e?.annulable ? 'nonOffert' : e.result || bandeEntamee(e) ? 'jetLance' : null; },
     onCancel: (get, set) => annulerLEtapeCourante(get, set),
     multi: { slots: (p) => p.participants, idOf: (st) => st.id, replace: (p, parts) => ({ ...p, participants: parts }), refusDuSlot: refusDuJetDEtape, sansRangee: toutResoudre,
-      slotSansJet: (p, pid) => { const e = p.participants[p.cursor]; return e?.id === pid && stepInteraction(e) === 'affichage'; } },
+      fermetureSansJet: (p, pid) => {
+        const e = p.participants[p.cursor];
+        const interaction = e?.id === pid ? stepInteraction(e) : null;
+        return interaction === 'affichage' ? 'nonOffert' : interaction === 'batch' ? (bandeEntamee(e) ? 'jetLance' : 'nonOffert') : null;
+      } },
     rolled: (st) => !!st.result,
     actor: (s, st) => (st.actorId ? porteurParId(s, st.actorId) : undefined),
     // ACCESSEUR DE DÉ de l'étape (une étape sans jet — `target` nul — n'en a pas). En Test OPPOSÉ,

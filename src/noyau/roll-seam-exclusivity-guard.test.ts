@@ -726,7 +726,7 @@ describe('CLIQUET — l’arithmétique de ligne vit dans le monteur, pas dans l
  *
  * COUVERTURE DÉCLARÉE (ce que le scanner compte, dette ou pas — le stock est un COMPTE, pas un
  * verdict) : il attrape aussi (a) les DÉCLARATIONS de type qui portent `kind` + `target`
- * (`DeferredUpkeepTest`, `PendingExtendedTest`, `RestRoll`…) et (b) les RELAIS d'une ligne déjà
+ * (`DeferredUpkeepTest`, `RestRoll`…) et (b) les RELAIS d'une ligne déjà
  * montée ailleurs (`deferredUpkeepSteps` recopie `t.base`/`t.target` du wrapper d'entretien, par le
  * régime `MonoSpec.montee`). Ces deux familles sont annotées entrée par entrée ci-dessous. Angle
  * mort : une étape dont le littéral est éclaté sur plusieurs variables

@@ -100,7 +100,6 @@ export const FENETRE_DU_JET: Record<NonNullable<CascadeStep['jet']>, { flux: Flo
       { flux: 'opposition', rangees: (s) => s.pendingCastOpposition?.participants, drive: [{ verbe: 'jetLancer', flux: 'opposition' }, { verbe: 'jetValider', flux: 'opposition' }] },
     ],
   },
-  testEtendu: { flux: 'testEtendu', rangees: (s) => s.pendingExtendedTest?.rounds, verbes: VERBES_DE_LA_DETERMINATION },
   desengagement: {
     flux: 'desengagement',
     reactives: [{ flux: 'fuite', rangees: (s) => s.pendingDisengage?.fuir?.participants.map((p) => ({ id: p.id, interactive: p.interactive, result: p.kind === 'backstab' ? p.result : p.jet })), drive: [{ verbe: 'jetLancer', flux: 'fuite' }, { verbe: 'jetValider', flux: 'fuite' }] }],
@@ -148,7 +147,7 @@ export function jouerLaPaireDuJet(get: Get, jet: HostJet): void {
 /**
  * Politique d'auto-résolution par TYPE de jet de cascade de COMBAT. `self` = jet propre piloté par son
  * flux bespoke (`drive` = roll → confirm, qui avance la cascade) ; `choice` = vrai choix laissé au joueur
- * en Rapide (Surincantation, menu de Désengagement) ou multi-participant rare (Test étendu, Enfoncer la
+ * en Rapide (Surincantation, menu de Désengagement) ou multi-participant rare (Enfoncer la
  * porte) — tranché par l'IA en Auto-combat (C4). Record total : ajouter un `jet` force une politique.
  */
 export const JET_AUTO: Record<NonNullable<CascadeStep['jet']>, AutoPolicy> = {
@@ -156,7 +155,6 @@ export const JET_AUTO: Record<NonNullable<CascadeStep['jet']>, AutoPolicy> = {
   defense: { mode: 'self', drive: paireDuJet('defense') },
   incantation: { mode: 'choice', autoDrive: paireDuJet('incantation') }, // Rapide : le joueur décide (surincantation) ; Auto-combat : l'IA incante et surincante (`aiOvercastPlan`)
   desengagement: { mode: 'choice', autoDrive: paireDuJet('desengagement') }, // Rapide : le joueur choisit (Fuir / Esquiver / sacrifier) ; Auto-combat : la décision de l'IA l'a réglé
-  testEtendu: { mode: 'choice' },   // multi-participant (rare en combat)
   enfoncerLaPorte: { mode: 'choice' },  // multi groupOwner (rare en combat)
 };
 

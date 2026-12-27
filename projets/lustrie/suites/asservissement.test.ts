@@ -15,6 +15,7 @@ import { drainerCeQuiArrete } from '../../../src/tourAuSiege.testkit';
 import { partie } from '../skeggi';
 import { leGroupeEnSceneALaTour, rechargerAvec, type Ouverte } from './skeggi.testkit';
 import { idDuTest, testOuvert } from '../../../src/noyau/testDeScene.testkit';
+import { testEtendu } from '../../../src/noyau/testEtendu.testkit';
 
 const JOUR = 24 * 60;
 let x: Ouverte;
@@ -22,12 +23,15 @@ afterEach(() => x.partie.fermer());
 const s = () => x.partie.etat();
 const jouerUnTour = () => drainerCeQuiArrete(x, () => partie.jouerLeTour(x));
 const captif = () => s().detenus.filter(estDetention).find((d) => d.compagnie === s().compagnieDuGroupe);
-const jetOuvert = (): ['cascade', string] | ['testEtendu'] | null => (testOuvert(s()) ? ['cascade', idDuTest(s())] : s().pendingExtendedTest ? ['testEtendu'] : null);
+const jetOuvert = (): ['cascade' | 'cascadeEnBande', string] | null => {
+  const etendu = testEtendu(s());
+  return testOuvert(s()) ? ['cascade', idDuTest(s())] : etendu && ['cascadeEnBande', etendu.actorId];
+};
 /** Joue les Tests ouverts, aux dés posés. */
 const jeter = () => {
   for (let f = jetOuvert(); f; f = jetOuvert()) {
     x.partie.envoyer({ type: 'jetLancer', args: f });
-    x.partie.envoyer({ type: 'jetValider', args: [f[0]] });
+    x.partie.envoyer({ type: 'jetValider', args: ['cascade'] });
   }
 };
 const jouer = (effets: Parameters<typeof flowFromEffects>[0]) => {

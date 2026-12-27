@@ -61,7 +61,7 @@ import type { PendingAttack, PendingSiegeAim, PendingZoneADeplacer, PendingCleav
 import type { PendingShipManeuver, PendingShipBattery } from './pendings/navire';
 import type { PendingDefense } from './pendings/defense';
 import type { PendingCast, PendingCastOpposition } from './pendings/incantation';
-import type { PendingExtendedTest, PendingForceDoor, PendingDesignationHeros } from './pendings/testEtendu';
+import type { PendingForceDoor, PendingDesignationHeros } from './pendings/testEtendu';
 import type { ExpositionDUnLie, DeviationCtx } from './pendings/critique';
 import type { PendingCascade } from './pendings/cascade';
 import type { EtatDialogue, CommandeDOuvrage } from './pendings/dialogue';
@@ -1248,9 +1248,6 @@ export interface EtatDeJeu {
    *  d'une place longe la table, et la fouille/assise s'y déclenchait à mi-parcours, hors de l'abord). */
   pendingInteract: PendingInteract | null;
   pendingCast: PendingCast | null;
-  /** Test Étendu en cours (LDB 12 : DR cumulé vers une cible, ex. crochetage) : flux multi
-   *  SÉQUENTIEL — un Round à la fois (`FLOWS.testEtendu`), cumul dans `jetValider('testEtendu')`. */
-  pendingExtendedTest: PendingExtendedTest | null;
   /** Enfoncer une porte à PLUSIEURS (EDO Appendice 2 : objet BE/B) : flux multi PARALLÈLE — chaque
    *  héros frappe (`FLOWS.enfoncerLaPorte`), cumul des dégâts vs B dans `jetValider('enfoncerLaPorte')`. */
   pendingForceDoor: PendingForceDoor | null;

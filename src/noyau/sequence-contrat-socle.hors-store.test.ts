@@ -58,6 +58,7 @@ import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { PASSE } from './laissezPasser.testkit';
 import { PROJECTILE_DE_ZONE, poserLesSorts } from './sortDeTest.testkit';
 import { idDuTest, testOuvert } from './testDeScene.testkit';
+import { jouerAuxDes, testEtendu } from './testEtendu.testkit';
 
 /** Une entrée du journal telle que l'hôte la rédige. */
 
@@ -268,7 +269,7 @@ function groupe(): void {
   const [a, b] = tousLesHerosDeScenario(idsDeTest).slice(0, 2);
   const meneur = { ...a, aiControlled: false, characteristics: { ...a.characteristics, force: 8, agilite: 5 } };
   const automate = { ...b, aiControlled: true, characteristics: { ...b.characteristics, force: 4, agilite: 60 } };
-  set({ party: [meneur, automate], flags: {}, pendingCascade: null, pendingExtendedTest: null, pendingForceDoor: null } as never);
+  set({ party: [meneur, automate], flags: {}, pendingCascade: null, pendingForceDoor: null } as never);
 }
 /** Le Sorcier, Langue (Magick) à 10 avances au moins, tenu par le siège local ou conduit par l'IA. */
 function sorcier(aiControlled: boolean): ReturnType<typeof herosDeScenario> {
@@ -317,19 +318,15 @@ describe('#4006 — la sortie d’hôte d’un Test de scène reprend la séquen
   it('Test étendu mené à son terme : la séquence parquée est reprise', () => {
     parquerSous(etendu);
     let garde = 0;
-    while (get().pendingExtendedTest && garde++ < 60) {
-      const p = get().pendingExtendedTest!;
-      get().jetLancer('testEtendu', p.rounds[p.rounds.length - 1].id);
-      get().jetValider('testEtendu');
-    }
-    expect(get().pendingExtendedTest).toBeNull();
+    while (testEtendu(get()) && garde++ < 60) jouerAuxDes(banc);
+    expect(testEtendu(get())).toBeNull();
     reprise();
   });
 
   it('Test étendu renoncé : la séquence parquée est reprise', () => {
     parquerSous(etendu);
-    get().jetAnnuler('testEtendu');
-    expect(get().pendingExtendedTest).toBeNull();
+    get().jetAnnuler('cascade');
+    expect(testEtendu(get())).toBeNull();
     reprise();
   });
 

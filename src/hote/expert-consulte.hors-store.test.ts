@@ -210,7 +210,7 @@ function relancer(banc: Banc, des: readonly number[]): { montre: number | null |
 describe('le beau parleur ne se distingue pas (LDB 23 l.118 ; CRB 048 l.90)', () => {
   it.each(EDITIONS)('cœur $coeur : à même tirage, tout ce que l’hôte montre est le même, avant et après la relance', ({ coeur, consulter }) => {
     const party = deux(coeur);
-    const [vrai, faux] = [true, false].map((reussi) => {
+    const montrer = (reussi: boolean) => {
       const banc = monter(coeur, { ici: VILLE, party });
       const pendant: unknown[] = [];
       lesDesA(1, reussi ? 1 : 99, () => pratiquer(banc.getState, HERTA, consulter));
@@ -233,7 +233,8 @@ describe('le beau parleur ne se distingue pas (LDB 23 l.118 ; CRB 048 l.90)', ()
       expect(relancer(banc, [30, 30])).toEqual({ montre: 30, tires: reussi ? 1 : 2 });
       pendant.push(vu(banc));
       return { banc, pendant };
-    });
+    };
+    const vrai = montrer(true), faux = montrer(false);
     for (const [i, moment] of ['le dé de la table à jeter', 'l’expert trouvé', 'le Test raté', 'le Test relancé', 'l’expert reconsulté', 'son conseil relancé'].entries()) expect(faux.pendant[i], moment).toEqual(vrai.pendant[i]);
     const caches = textes(faux.banc).filter((x) => x.includes('jet caché'));
     expect(caches, 'une seule ligne « jet caché », sans dé').toHaveLength(1);

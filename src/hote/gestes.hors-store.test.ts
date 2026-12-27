@@ -107,8 +107,8 @@ describe('un argument qui désigne un élément de l’état se choisit parmi se
     expect(membres.flatMap((m) => (m.genre === 'chaine' && m.designe ? [m.designe.cle] : []))).toEqual([cle]);
   });
 
-  it.each(['cascade', 'test', 'testEtendu'] as const)('réglage %s.participants : une liste qui désigne des IdDeCombattant (#6561)', (flux) => {
-    const f = REGLAGES[flux].participants;
+  it('réglage cascade.participants : une liste qui désigne des IdDeCombattant (#6561)', () => {
+    const f = REGLAGES.cascade.participants;
     expect(f.genre === 'tableau' && f.element.genre === 'chaine' ? f.element.designe?.cle : f.genre).toBe('IdDeCombattant');
   });
 

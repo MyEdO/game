@@ -37,7 +37,7 @@ import { modificateursDeLActivite } from './verdictsDInterlude/periode';
 import { pctDuTuteur } from './verdictsDInterlude/tuteur';
 import { devisDeDepot } from './verdictsDInterlude/banque';
 import { applyOps } from '../engine/ops';
-import { idDuTest, testOuvert } from './testDeScene.testkit';
+import { testOuvert } from './testDeScene.testkit';
 
 const REGIONAUX = 'evenements-regionaux';
 const PERSONNAGE = 'evenements-de-personnage';
@@ -249,12 +249,8 @@ describe('rangée à Test et à choix — la conséquence portée par le héros 
       let teste = false;
       for (let i = 0; i < 60 && banc.getState().pendingCascade; i++) {
         const p = banc.getState().pendingCascade!;
-        if (p.participants[p.cursor]?.kind === 'testDeScene') {
-          teste = true;
-          banc.actions.jetLancer('cascade', idDuTest(banc.getState()));
-          banc.actions.jetImposerLeResultat('cascade', d100, idDuTest(banc.getState()));
-          banc.actions.jetValider('cascade');
-        } else avanceEtapeCascade(banc.getState, (e) => (e.table && !e.table.result ? des[e.id] : undefined), () => 'oui');
+        teste ||= p.participants[p.cursor]?.kind === 'testDeScene';
+        avanceEtapeCascade(banc.getState, (e) => (e.kind === 'testDeScene' ? d100 : e.table && !e.table.result ? des[e.id] : undefined), () => 'oui');
       }
       expect(teste, 'le Test de défense passe par la séquence').toBe(competent);
       const favors = banc.getState().favors ?? [];

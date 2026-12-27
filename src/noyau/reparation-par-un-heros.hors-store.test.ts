@@ -31,6 +31,7 @@ import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { garanti } from '../lib/garanti';
 import type { Possession } from '../engine/possession';
 import type { Combatant, ItemInstance } from '../engine/types';
+import { jetSeul, jouerLeRound, poserLeDR, testEtendu } from './testEtendu.testkit';
 
 const HEURE = 60;
 const SOIR = 3 * MINUTES_PER_DAY + 10 * HEURE;
@@ -152,12 +153,6 @@ describe('sans la règle des armures d’ADE3 : à ses heures, sans Test (LDB 63
 
 const epee = (degats: number) => objet('epee', { damageTaken: degats });
 const degatsDe = (banc: Banc) => banc.getState().party.flatMap((h) => h.items ?? []).find((i) => i.uid === 'epee')?.damageTaken;
-/** Pose le Round courant à `dr` DR et le valide. */
-function jouerLeRound(banc: Banc, dr: number): void {
-  const p = banc.getState().pendingExtendedTest!;
-  banc.setState({ pendingExtendedTest: { ...p, rounds: [...p.rounds.slice(0, -1), { ...p.rounds[p.rounds.length - 1], result: { target: 50, roll: 13, sl: drFixe(dr), success: verdictFixe(dr >= 0) } }] } });
-  banc.actions.jetValider('testEtendu');
-}
 
 describe('une arme au cœur 4e : à ses heures, sans Test (LDB 62 l.135)', () => {
   const forgeron = (degats: number, plus: ItemInstance[] = [objet('outils-professionnels')]) => [heros('Forgeron', [epee(degats), ...plus], 'forgeron')];
@@ -182,7 +177,7 @@ describe('une arme au cœur 4e : à ses heures, sans Test (LDB 62 l.135)', () =>
   it('sous la règle des armures d’ADE3, l’arme garde ses heures sans Test', () => {
     const banc = aBourg(forgeron(2), { forgeron: true, catalogue: catADE3 });
     banc.actions.reparerParLeMetier('epee');
-    expect([banc.getState().pendingExtendedTest, degatsDe(banc), banc.getState().gameTime - SOIR]).toEqual([null, undefined, 2 * HEURE]);
+    expect([testEtendu(banc.getState()), degatsDe(banc), banc.getState().gameTime - SOIR]).toEqual([null, undefined, 2 * HEURE]);
   });
 });
 
@@ -192,10 +187,10 @@ describe('au cœur 5e : un Test étendu Accessible de Métier (Forgeron), 5 DR p
   it('l’arme : arrêté à 6 DR sur 10, il en répare un point et compte ses heures', () => {
     const banc = a5e([epee(2)]);
     banc.actions.reparerParLeMetier('epee');
-    expect(banc.getState().pendingExtendedTest).toMatchObject({ drCible: 10, drComptes: 2, skill: { id: 'metier', spec: 'forgeron' } });
+    expect(testEtendu(banc.getState())).toMatchObject({ drCible: 10, teste: { skill: { id: 'metier', spec: 'forgeron' } }, rangees: [{ drComptes: 2 }] });
     jouerLeRound(banc, 3);
     jouerLeRound(banc, 3);
-    banc.actions.jetAnnuler('testEtendu');
+    banc.actions.jetAnnuler('cascade');
     expect([degatsDe(banc), banc.getState().gameTime - SOIR]).toEqual([1, 2 * HEURE]);
     expect(reparees(banc.getState())).toEqual([1]);
   });
@@ -213,9 +208,9 @@ describe('au cœur 5e : un Test étendu Accessible de Métier (Forgeron), 5 DR p
     expect(refusDeReparerParLeMetier(a5e([veste()], { metier: 'tailleur' }).getState(), 'veste-de-cuir')).toMatchObject({ motif: 'nonTentable' });
     const banc = a5e([veste()]);
     banc.actions.reparerParLeMetier('veste-de-cuir');
-    expect(banc.getState().pendingExtendedTest).toMatchObject({ drCible: 10, drComptes: 2 });
+    expect(testEtendu(banc.getState())).toMatchObject({ drCible: 10, rangees: [{ drComptes: 2 }] });
     jouerLeRound(banc, 10);
-    expect([banc.getState().pendingExtendedTest, usureDe(banc.getState(), 'veste-de-cuir'), banc.getState().gameTime - SOIR]).toEqual([null, undefined, HEURE]);
+    expect([testEtendu(banc.getState()), usureDe(banc.getState(), 'veste-de-cuir'), banc.getState().gameTime - SOIR]).toEqual([null, undefined, HEURE]);
   });
 });
 
@@ -226,57 +221,50 @@ describe('sous la règle des armures d’ADE3 : un Test étendu, une heure par T
     banc.actions.reparerParLeMetier('plastron');
     return banc;
   }
-  /** Pose le Round courant à `dr` DR. */
-  function jeter(banc: Banc, dr: number): void {
-    const p = banc.getState().pendingExtendedTest!;
-    const courant = p.rounds[p.rounds.length - 1];
-    banc.setState({ pendingExtendedTest: { ...p, rounds: [...p.rounds.slice(0, -1), { ...courant, result: { target: 50, roll: 13, sl: drFixe(dr), success: verdictFixe(dr >= 0) } }] } });
-  }
-  const round = (banc: Banc, dr: number): void => { jeter(banc, dr); banc.actions.jetValider('testEtendu'); };
 
   it('1 PA de plate : 15 DR au Test Intermédiaire du Métier, rendu à l’achèvement', () => {
     const banc = etabli(1);
-    expect(banc.getState().pendingExtendedTest).toMatchObject({ drCible: 15, skill: { id: 'metier', spec: 'forgeron' } });
-    round(banc, 8);
+    expect(testEtendu(banc.getState())).toMatchObject({ drCible: 15, teste: { skill: { id: 'metier', spec: 'forgeron' } } });
+    jouerLeRound(banc, 8);
     expect(banc.getState().gameTime, 'les heures se comptent à la clôture').toBe(SOIR);
-    round(banc, 7);
-    expect(banc.getState().pendingExtendedTest).toBeNull();
+    jouerLeRound(banc, 7);
+    expect(testEtendu(banc.getState())).toBeNull();
     expect(usureDe(banc.getState(), 'plastron')).toBeUndefined();
     expect(banc.getState().gameTime - SOIR).toBe(2 * HEURE);
   });
 
   it('arrêté à 20 DR sur 30, il rend 1 PA et compte ses heures', () => {
     const banc = etabli(2);
-    expect(banc.getState().pendingExtendedTest).toMatchObject({ drCible: 30 });
-    round(banc, 10);
-    round(banc, 10);
-    banc.actions.jetAnnuler('testEtendu');
-    expect([banc.getState().pendingExtendedTest, banc.getState().pendingCascade]).toEqual([null, null]);
+    expect(testEtendu(banc.getState())).toMatchObject({ drCible: 30 });
+    jouerLeRound(banc, 10);
+    jouerLeRound(banc, 10);
+    banc.actions.jetAnnuler('cascade');
+    expect([testEtendu(banc.getState()), banc.getState().pendingCascade]).toEqual([null, null]);
     expect(usureDe(banc.getState(), 'plastron')).toEqual({ corps: 1 });
     expect(banc.getState().gameTime - SOIR).toBe(2 * HEURE);
     expect(reparees(banc.getState())).toEqual([1]);
   });
 
-  it('un Round jeté compte à l’arrêt ; arrêté avant tout jet, rien ne passe', () => {
-    const rate = etabli(2);
-    round(rate, 16);
-    jeter(rate, -3);
-    rate.actions.jetAnnuler('testEtendu');
-    expect([usureDe(rate.getState(), 'plastron'), rate.getState().gameTime - SOIR]).toEqual([{ corps: 2 }, 2 * HEURE]);
+  it('un Round jeté se valide, il ne s’arrête plus ; arrêté avant tout jet, rien ne passe', () => {
+    const jete = etabli(2);
+    jouerLeRound(jete, 16);
+    poserLeDR(jete, -3);
+    jete.actions.jetAnnuler('cascade');
+    expect(testEtendu(jete.getState())).toMatchObject({ round: 2, total: 16 });
 
     const renonce = etabli(2);
-    renonce.actions.jetAnnuler('testEtendu');
-    expect([renonce.getState().pendingExtendedTest, usureDe(renonce.getState(), 'plastron'), renonce.getState().gameTime]).toEqual([null, { corps: 2 }, SOIR]);
+    renonce.actions.jetAnnuler('cascade');
+    expect([testEtendu(renonce.getState()), usureDe(renonce.getState(), 'plastron'), renonce.getState().gameTime]).toEqual([null, { corps: 2 }, SOIR]);
   });
 
   it('un Test étendu sans temps par Round garde son arrêt sans issue', () => {
     const banc = aBourg([heros('Voleur', [])]);
     const h = banc.getState().party[0];
-    banc.getState().ouvrirLeTestEtendu({ actorId: h.id, label: 'Crocheter', skillLabel: 'Crochetage', characteristic: 'dexterite', target: 50, drCible: 5, flag: 'serrure' });
-    round(banc, 2);
+    banc.getState().ouvrirLeTestEtendu({ jet: jetSeul(h.id, 50, { characteristic: 'dexterite' }), label: 'Crocheter', drCible: 5, flag: 'serrure' });
+    jouerLeRound(banc, 2);
     const journal = banc.getState().journal.length;
-    banc.actions.jetAnnuler('testEtendu');
-    expect([banc.getState().pendingExtendedTest, banc.getState().gameTime, banc.getState().journal.length]).toEqual([null, SOIR, journal]);
+    banc.actions.jetAnnuler('cascade');
+    expect([testEtendu(banc.getState()), banc.getState().gameTime, banc.getState().journal.length]).toEqual([null, SOIR, journal]);
   });
 });
 
@@ -371,10 +359,8 @@ describe('le Talent qui répare tout (CRB 021 l.688)', () => {
     const duree = (h: Combatant) => {
       const banc = aBourg([h], { catalogue: catalogueDuBanc({ 'armures-ade3': true }) });
       banc.actions.reparerParLeMetier('veste-de-cuir');
-      const p = banc.getState().pendingExtendedTest!;
-      banc.setState({ pendingExtendedTest: { ...p, rounds: [{ ...p.rounds[0], result: { target: 50, roll: 13, sl: drFixe(p.drCible), success: verdictFixe(true) } }] } });
-      banc.actions.jetValider('testEtendu');
-      expect(banc.getState().pendingExtendedTest).toBeNull();
+      jouerLeRound(banc, testEtendu(banc.getState())!.drCible);
+      expect(testEtendu(banc.getState())).toBeNull();
       return banc.getState().gameTime - SOIR;
     };
     expect([duree(heros('Tailleur', abime(), 'tailleur')), duree(doue(heros('Doué', abime(), 'tailleur')))]).toEqual([HEURE, HEURE / 2]);

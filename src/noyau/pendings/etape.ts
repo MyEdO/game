@@ -160,6 +160,7 @@ export interface CascadeStepMeta {
     | [import('../../data/schemas/grammaire/reference').TrappingRef]
     | readonly (readonly string[])[]
     | import('./test').TestDeScene
+    | import('./testEtendu').TestEtendu
     | import('../effets/testDuFlux').TestSocialEnAttente
     | TirAuHasardDu
     | TirsDeBordee
@@ -372,6 +373,8 @@ export interface CascadeStepMeta {
   travail?: Extract<Effect, { type: 'confierUneActivite' | 'seFaireAider' }>;
   /** Ce que joue le Test de scène de l'étape (`openSkillTest`), une fois validé. */
   testDeScene?: import('./test').TestDeScene;
+  /** Le Test étendu dont l'étape `testEtendu` joue un Round (`testsDeScene.ts`). LDB 12 l.170-185 */
+  testEtendu?: import('./testEtendu').TestEtendu;
   /** Ce que porte le Test d'une Activité (`openCatalogActivity`). LDB 23 l.5 */
   activiteEnCours?: import('../interlude/activite').ActiviteEnCours;
   malus?: number;
@@ -648,11 +651,11 @@ interface CascadeStepCore extends Omit<RollParticipant, 'interactive'> {
   /** Héros qui lance (résolu via `actorIn`). Absent → étape de groupe (rare). */
   actorId?: string;
   icon?: IconId;
-  /** Étape-JET : le jet d'attaque/défense/magie/Test étendu/désengagement/porte EST l'étape 0 de
+  /** Étape-JET : le jet d'attaque/défense/magie/désengagement/porte EST l'étape 0 de
    *  la séquence, rendu dans la fenêtre de la cascade → une seule fenêtre. Les données vivent dans `pendingAttack`/
-   *  `pendingDefense`/`pendingCast`/`pendingExtendedTest`/`pendingDisengage`/
+   *  `pendingDefense`/`pendingCast`/`pendingDisengage`/
    *  `pendingForceDoor` (coexistants — comme l'attaque), résolus par leur `jetValider(flux)` qui ferme la cascade. */
-  jet?: 'attaque' | 'defense' | 'incantation' | 'testEtendu' | 'desengagement' | 'enfoncerLaPorte';
+  jet?: 'attaque' | 'defense' | 'incantation' | 'desengagement' | 'enfoncerLaPorte';
   /** Étape de GROUPE (action collective : enfoncer une porte à plusieurs) — l'arbitre coop lui donne
    *  l'owner '*' (chacun pilote ses héros) au lieu de `actorId` (une étape forceDoor n'a pas d'acteur
    *  unique). Absent sur les autres `kind` → repli sur `actorId` (identique à aujourd'hui). */
@@ -771,7 +774,7 @@ interface CascadeStepCore extends Omit<RollParticipant, 'interactive'> {
   /** L'étape se joue quand rien d'autre n'attend dans sa séquence : ce qui y entre passe devant, et une troncature la garde
    *  (`cascade.enFinDeSequence`). LDB 17 l.32 : ce qu'un coup laisse se tranche avant elle. */
   attendLaFin?: true;
-  /** L'étape s'annule avant son dé (`annulerLEtapeCourante`) : elle se valide sans jet, son applier n'y faisant rien,
+  /** L'étape s'annule avant son dé (`annulerLEtapeCourante`) : elle se valide sans jet, ce que son applier lit,
    *  et les étapes de `remplacement` prennent sa place. */
   annulable?: { remplacement?: readonly CascadeStep[] };
   /** L'étape d'affichage attend qu'un réglage engage ce dont elle vit (`acteDeSoin.soinAEngager`) : elle ne se valide pas,

@@ -18,7 +18,6 @@ import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { bourseOf, withBourseMoney } from '../engine/bourse';
 import { fromBrass, toBrass } from '../engine/money';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { garanti } from '../lib/garanti';
 import { engage } from './creation/engagement.testkit';
 import { applyEffects } from './effets/effets';
@@ -32,6 +31,7 @@ import { DIFFICULTES, type Difficulty } from '../engine/types';
 import type { GameOp } from '../engine/ops';
 import type { WorldMap } from './worldMap';
 import { testOuvert } from './testDeScene.testkit';
+import { jouerLeRound, poserAuRound, testEtendu } from './testEtendu.testkit';
 
 const [POSTE, PRISON] = ['guerite-de-fixture', 'bagne-de-fixture'];
 const GARDE = factionDeTest('garde-de-fixture');
@@ -109,12 +109,9 @@ const detenuG1 = (...avant: GameOp[]) => (banc: Banc) => void jouer(banc, 'g1', 
 
 /** Joue le Round courant du Test étendu par le héros `qui`, à `dr` DR. */
 function round(banc: Banc, dr: number, qui?: string): void {
-  if (qui) banc.setState((s) => ({ pendingExtendedTest: { ...s.pendingExtendedTest!, actorId: qui } }));
-  const p = garanti(banc.getState().pendingExtendedTest, 'evasion', 'Test étendu ouvert');
-  const courant = p.rounds[p.rounds.length - 1];
-  banc.setState({ pendingExtendedTest: { ...p, rounds: [...p.rounds.slice(0, -1), { ...courant, result: { target: 50, roll: dr < 0 ? 95 : 10, sl: drFixe(dr), success: verdictFixe(dr >= 0) } }] } });
-  banc.actions.jetValider('testEtendu');
-  if (!banc.getState().pendingExtendedTest) draineCascade(banc.getState);
+  if (qui) poserAuRound(banc, { id: qui });
+  jouerLeRound(banc, dr);
+  if (!testEtendu(banc.getState())) draineCascade(banc.getState);
 }
 
 describe('l’interlude d’un détenu', () => {
@@ -143,11 +140,11 @@ describe('l’évasion', () => {
     for (const [gravite, difficulty, drCible] of [['mineur', 'facile', 2], ['odieux', 'difficile', 6]] as const) {
       const banc = monter({}, detenuG1({ op: 'delit', gravite }));
       pratiquer(banc.getState, 'g1', EVASION);
-      expect(banc.getState().pendingExtendedTest).toMatchObject({ actorId: 'g1', target: cible(difficulty), drCible, tentativesMax: 3 });
+      expect(testEtendu(banc.getState())).toMatchObject({ actorId: 'g1', target: cible(difficulty), drCible, tentativesMax: 3 });
     }
     const auPoste = monter({}, (b) => void jouer(b, 'g1', { op: 'delit', gravite: 'odieux' }, enPrison('poste')));
     pratiquer(auPoste.getState, 'g1', EVASION);
-    expect(auPoste.getState().pendingExtendedTest).toMatchObject({ target: cible('intermediaire'), drCible: 0, tentativesMax: 1 });
+    expect(testEtendu(auPoste.getState())).toMatchObject({ target: cible('intermediaire'), drCible: 0, tentativesMax: 1 });
   });
 
   it('réussie, il retrouve le groupe, hors la loi au lieu du bagne ; ses compagnons n’y perdent rien', () => {
@@ -186,7 +183,7 @@ describe('l’évasion', () => {
       const banc = monter({ ici: B }, (b) => void jouer(b, 'g1', { op: 'delit', gravite: 'mineur' }, enPrison('poste')));
       pratiquer(banc.getState, 'g1', EVASION);
       round(banc, dr);
-      expect([place(banc, 'g1'), banc.getState().pendingExtendedTest, prises(banc, 'g1')], String(dr)).toEqual([ou, null, [EVASION]]);
+      expect([place(banc, 'g1'), testEtendu(banc.getState()), prises(banc, 'g1')], String(dr)).toEqual([ou, null, [EVASION]]);
     }
   });
 
@@ -195,7 +192,7 @@ describe('l’évasion', () => {
     const banc = monter({}, detenuG1());
     sansActivite(banc, 'g1', 'g3');
     pratiquer(banc.getState, 'g1', EVASION);
-    expect(banc.getState().pendingExtendedTest?.actorId).toBe('g2');
+    expect(testEtendu(banc.getState())?.actorId).toBe('g2');
     round(banc, 5);
     expect([place(banc, 'g1'), prises(banc, 'g1'), prises(banc, 'g2'), prises(banc, 'g3')]).toEqual(['groupe', [], [EVASION], []]);
     const seul = monter({}, detenuG1());
@@ -207,9 +204,8 @@ describe('l’évasion', () => {
     const banc = monter({}, detenuG1());
     pratiquer(banc.getState, 'g1', EVASION);
     round(banc, -5);
-    banc.getState().jetRegler('testEtendu', 'participants', ['g2']);
-    const { rounds, actorId } = banc.getState().pendingExtendedTest!;
-    expect([actorId, rounds.map((r) => r.result?.sl ?? null)]).toEqual(['g2', [-5, null]]);
+    banc.getState().jetRegler('cascade', 'participants', ['g2'], testEtendu(banc.getState())!.etape.id);
+    expect(testEtendu(banc.getState())).toMatchObject({ actorId: 'g2', round: 2, rates: [-5] });
   });
 
   it('ailleurs que le groupe, nul ne l’aide', () => {

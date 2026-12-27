@@ -26,6 +26,7 @@ import type { Combatant } from '../engine/types';
 import type { Jeu } from './etat';
 import { sourceDeLaGraine } from './rollSeam';
 import { testOuvert } from './testDeScene.testkit';
+import { jetSeul, testEtendu } from './testEtendu.testkit';
 
 let banc: Banc;
 beforeEach(() => {
@@ -57,8 +58,8 @@ const MEMBRES: readonly { jet: string; tenu: (s: Jeu) => unknown; porteur: (ia: 
     ouvrir: (c) => { openSkillTest(banc.getState, banc.setState, { characteristic: 'force-mentale', difficulty: 'difficile' } as never, condCtx(banc.getState), EMPTY_FLOW, EMPTY_FLOW, { actorId: c.id }); },
   },
   {
-    jet: 'testEtendu', tenu: (s) => s.pendingExtendedTest, porteur: heros,
-    ouvrir: (c) => banc.getState().ouvrirLeTestEtendu({ actorId: c.id, label: 'Enfoncer la porte', skillLabel: 'Force', characteristic: 'force', target: 70, drCible: 2 }),
+    jet: 'testEtendu', tenu: testEtendu, porteur: heros,
+    ouvrir: (c) => banc.getState().ouvrirLeTestEtendu({ jet: jetSeul(c.id, 70), label: 'Enfoncer la porte', drCible: 2 }),
   },
   {
     jet: 'incantation', tenu: (s) => s.pendingCast, porteur: sorcier,
@@ -90,8 +91,8 @@ describe('Étape hôte hors bataille : tenue, elle parque ; non tenue, ses verbe
   it('Test étendu NON TENU à plusieurs Rounds : une paire par Round jusqu’à la borne d’essais', () => {
     const c = heros(true);
     banc.setState({ party: [c] });
-    banc.getState().ouvrirLeTestEtendu({ actorId: c.id, label: 'Enfoncer la porte', skillLabel: 'Force', characteristic: 'force', target: 70, drCible: 100, tentativesMax: 3 });
-    expect(banc.getState().pendingExtendedTest, 'trois Rounds joués : la borne d’essais clôt le Test').toBeNull();
+    banc.getState().ouvrirLeTestEtendu({ jet: jetSeul(c.id, 70), label: 'Enfoncer la porte', drCible: 100, tentativesMax: 3 });
+    expect(testEtendu(banc.getState()), 'trois Rounds joués : la borne d’essais clôt le Test').toBeNull();
     expect(banc.getState().pendingCascade).toBeNull();
     const rounds = banc.getState().journal.flatMap((e) => (e.sorte === 'etendu' ? [{ test: e.test, objet: e.objet, cible: e.cible, echoue: e.echoue }] : []));
     const round = { test: 'scene', objet: 'Enfoncer la porte', cible: 100, echoue: undefined };

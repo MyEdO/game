@@ -58,8 +58,8 @@ function porteursDuFlux(s: Partie, flux: FlowKey, pid: string | undefined): (str
   if (flux === 'cascadeEnBande') return [s.pendingCascade?.participants[s.pendingCascade.cursor]?.meta?.opposed?.attackerId, pid];
   if (w.kind === 'multi' && w.pidIsActor) return [pid];
   if (w.kind === 'multi') {
-    const st = flux === 'testEtendu' ? undefined : s.pendingCascade?.participants.find((x) => x.id === pid);
-    return flux === 'testEtendu' ? [s.pendingExtendedTest?.actorId] : [st?.meta?.opposed?.attackerId, st?.actorId];
+    const st = s.pendingCascade?.participants.find((x) => x.id === pid);
+    return [st?.meta?.opposed?.attackerId, st?.actorId];
   }
   const pending = (s as unknown as Record<string, Record<string, unknown> | null | undefined>)[w.jetOwner.pending];
   const enFace = flux === 'defense' ? s.pendingDefense?.attackerId : flux === 'desengagement' ? s.pendingDisengage?.foeId : undefined;

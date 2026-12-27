@@ -412,8 +412,9 @@ export interface RollFlowSpec<P extends PendingBase, Slot extends PendingBase = 
     /** Le jet sans rangée de la fenêtre, quand il n'est pas celui de chaque rangée à lancer (`rangeesALancer`) : la
      *  séquence entière (« Tout résoudre », `cascade`). Absent : chaque rangée à lancer. */
     sansRangee?: (get: Get, set: Set) => void;
-    /** Le slot `pid` se joue maintenant sans jet : ses réglages d'avant le dé se jouent, aucun verbe de jet. */
-    slotSansJet?: (p: P, pid: string) => boolean;
+    /** Ce qui ferme les verbes de jet du slot `pid` dont le jet n'est pas le sien (affichage, bande), ses réglages suivant leur
+     *  phase ; `null` : le slot jette le sien, ou n'a pas la main. */
+    fermetureSansJet?: (p: P, pid: string) => FermetureDuJet | null;
   };
   /** Le jet du slot porte une attaque. PDTC 35 l.13 */
   attaque?: true;
@@ -1223,8 +1224,8 @@ export function makeRollFlow<P extends PendingBase, Slot extends PendingBase = P
       const fenetre = !!spec.multi && pid == null;
       const valider = spec.clotures?.valider === 'toujours' || jetPose(p, s) ? spec.cloture?.(p, s) ?? null : 'jetNonLance';
       const slot = fenetre ? slotDe(p, s) : slotLu(get, p, pid);
-      const seJoueSansJet = !fenetre && pid != null && !!spec.multi?.slotSansJet?.(p, pid);
-      if (!slot) return fenetre || seJoueSansJet ? { ...partout(fenetre ? 'sansJet' : 'nonOffert'), annuler: fermetureDeLAnnulation(s, p), valider } : partout('sansJet');
+      const sansJet = fenetre || pid == null ? null : spec.multi?.fermetureSansJet?.(p, pid) ?? null;
+      if (!slot) return fenetre || sansJet ? { ...partout(sansJet ?? 'sansJet'), annuler: fermetureDeLAnnulation(s, p), valider } : partout('sansJet');
       const actor = spec.actor(s, slot, p);
       const rolled = spec.rolled(slot, s);
       const faits: RollInfluenceView = { rolled, failed: isFailed(slot, s), rerolled: slot.rerolled, relanceTenue: slot.relanceTenue, forcee: slot.forcee };

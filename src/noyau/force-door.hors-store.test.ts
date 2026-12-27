@@ -10,6 +10,7 @@ import { TOUT_RESOUDRE } from './combatAuto';
 import { cleDuGeste, modalOwnerOf } from './modalArbiter';
 import { drFixe } from '../engine/tests.testkit';
 import type { RaisonDuRefus } from '../engine/journal';
+import { herosDeScenario } from '../scenes/test-scenarios/_heros';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -113,11 +114,11 @@ describe('Enfoncer une porte à plusieurs (objet BE/B, jets indépendants)', () 
     expect(fenetreADessiner(get())?.gestes.some((geste) => geste.cle === cle) ?? false).toBe(false);
   });
 
-  it('sur un Test étendu attribué, le refus de siège précède l’attente de l’étape', () => {
-    const [a] = heroes();
+  it('sur une incantation attribuée, le refus de siège précède l’attente de l’étape', () => {
+    const a = { ...herosDeScenario(idsDeTest, 'sorcier'), spells: ['armure-aethyrique'] };
     const { getState: get } = banc;
-    banc.setState({ net: { ...get().net, mode: 'hote', ownership: { [a.id]: 1 }, slots: [1, 0, 0, 0] } });
-    get().ouvrirLeTestEtendu({ actorId: a.id, label: 'Test étendu', skillLabel: 'Force', characteristic: 'force', target: 70, drCible: 15 });
+    banc.setState({ party: [a], net: { ...get().net, mode: 'hote', ownership: { [a.id]: 1 }, slots: [1, 0, 0, 0] } });
+    get().incanterLeSort(a.id, 'armure-aethyrique', a.id);
     const avant = get();
     const cle = cleDuGeste(TOUT_RESOUDRE);
     const motifDeSiege = { motif: 'jetFerme', fermeture: 'horsSiege' };
@@ -133,7 +134,6 @@ describe('Enfoncer une porte à plusieurs (objet BE/B, jets indépendants)', () 
     appliquerLIntentionDUnSiege(get, 1, 'jetLancer', ['cascade'], (texte) => refus.push(texte));
     expect(refus).toEqual([motifDAttente]);
     expect(get().pendingCascade).toBe(avant.pendingCascade);
-    expect(get().pendingExtendedTest).toBe(avant.pendingExtendedTest);
   });
 
   it('EDO : DR + BF < BE → 0 dégât (la porte ne bouge pas) — objets sans minimum 1', () => {

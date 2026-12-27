@@ -25,7 +25,7 @@ import { gestesDeLObjet } from './gestesDeLObjet';
 import type { BattleState } from './etat';
 import { magieDuLieu } from './magieDuLieu';
 import { emptyScene } from './monde/scene';
-import { rangeesDuRoundCourant } from './progresEtendu';
+import { jeterAuRound, testEtendu } from './testEtendu.testkit';
 
 const neuf = (id: string, qty = 1): ItemInstance => ({ ...garanti(itemFromTrappingById(id, idsDeTest), id, 'objet'), qty });
 let banc: Banc;
@@ -95,10 +95,8 @@ describe('le prisme de pouvoir (VDM 03 l.771-789)', () => {
   };
   function tester(...des: number[]): void {
     for (const de of des) {
-      const round = rangeesDuRoundCourant(banc.getState().pendingExtendedTest!)[0].id;
-      banc.getState().jetLancer('testEtendu', round);
-      banc.getState().jetImposerLeResultat('testEtendu', de, round);
-      banc.getState().jetValider('testEtendu');
+      jeterAuRound(banc, de);
+      banc.getState().jetValider('cascade');
     }
   }
 
@@ -106,8 +104,8 @@ describe('le prisme de pouvoir (VDM 03 l.771-789)', () => {
     const { uid } = sorcier('feu', dominant);
     expect(poses(uid).filter((c) => !c.refus).map((c) => c.geste.args)).toEqual([[uid, voie]]);
     banc.actions.poserLePrisme(uid, voie);
-    expect(banc.getState().pendingExtendedTest).toMatchObject({ drCible });
-    for (let i = 0; i < 20 && banc.getState().pendingExtendedTest; i++) tester(1);
+    expect(testEtendu(banc.getState())).toMatchObject({ drCible });
+    for (let i = 0; i < 20 && testEtendu(banc.getState()); i++) tester(1);
     expect(ventsDominants(magieDuLieu(banc.getState(), banc.getState().party[0]))).toEqual(dominants);
     expect(poses(uid)).toHaveLength(2);
   });
@@ -118,7 +116,7 @@ describe('le prisme de pouvoir (VDM 03 l.771-789)', () => {
     banc.setState({ travelPlan: { mode: 'mer' } as never });
     expect(poses(uid).map((c) => [c.geste.args[1], !c.refus])).toEqual([['attirer', true], ['alterer', true]]);
     banc.actions.poserLePrisme(uid, 'alterer');
-    for (let i = 0; i < 20 && banc.getState().pendingExtendedTest; i++) tester(1);
+    for (let i = 0; i < 20 && testEtendu(banc.getState()); i++) tester(1);
     const env = magieDuLieu(banc.getState(), banc.getState().party[0]);
     expect(env.refraction).toEqual({ de: { id: 'vie' }, vers: { id: 'feu' }, echange: true });
     const feu = { domainId: { id: 'feu' } } as SpellLike;
@@ -138,7 +136,7 @@ describe('le prisme de pouvoir (VDM 03 l.771-789)', () => {
   it('sans Domaine à servir, ne se pose pas', () => {
     const { uid } = sorcier();
     banc.actions.poserLePrisme(uid, 'attirer');
-    expect(banc.getState().pendingExtendedTest).toBeNull();
+    expect(testEtendu(banc.getState())).toBeNull();
   });
 });
 

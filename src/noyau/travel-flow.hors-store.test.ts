@@ -162,7 +162,7 @@ function drainCascade(): void {
   draineCascade(get);
 }
 /** Draine la cascade OUVERTE au geste `pose` ; le Test de scène qu'une conséquence de Rencontre y ouvre
- *  (`testDeScene`) se joue par les verbes de Test, au dé `de` s'il est posé. Rend les genres d'étape
+ *  (`testDeScene`) se joue au dé `de` s'il est posé. Rend les genres d'étape
  *  joués et ce Test (sa Compétence, son dé, son verdict). LDB 51 l.215-221 */
 function draineEtJoueLeTest(pose?: PoseDe, de?: number) {
   let test: { skill: string | undefined; roll: number | null | undefined; success: boolean | undefined } | undefined;
@@ -171,12 +171,10 @@ function draineEtJoueLeTest(pose?: PoseDe, de?: number) {
     const p = get().pendingCascade!;
     const cur = p.participants[p.cursor];
     if (cur) etapes.push(cur.kind);
-    if (cur?.kind !== 'testDeScene') { avanceEtapeCascade(get, pose); continue; }
-    get().jetLancer('cascade', idDuTest(get()));
-    if (de !== undefined) get().jetImposerLeResultat('cascade', de, idDuTest(get()));
-    const jete = garanti(testOuvert(get()), cur.id, 'Test de scène');
-    test = { skill: jete.sujet.skill?.id, roll: jete.roll, success: jete.success };
-    get().jetValider('cascade');
+    avanceEtapeCascade(get, cur?.kind === 'testDeScene' ? () => de : pose, undefined, () => {
+      const jete = testOuvert(get());
+      if (jete) test = { skill: jete.sujet.skill?.id, roll: jete.roll, success: jete.success };
+    });
   }
   return { etapes, test };
 }
@@ -1142,7 +1140,7 @@ describe('péril d’auteur dont l’effet ouvre un nœud de scène sous la jour
     expect(jours(), `aucune journée comptée sous le nœud (${noeud})`).toBe(0);
     expect(get().pendingRest, `aucune halte sous le nœud (${noeud})`).toBeNull();
     for (let i = 0; i < 20 && get().pendingCascade; i++) {
-      if (testOuvert(get())) { get().jetLancer('cascade', idDuTest(get())); get().jetValider('cascade'); } else avanceEtapeCascade(get);
+      avanceEtapeCascade(get);
       if (get().flags.branche) break;
     }
     expect(get().flags.branche, `la branche du nœud est jouée (${noeud})`).toBe(true);
@@ -1173,7 +1171,7 @@ describe('péril d’auteur dont l’effet ouvre un nœud de scène sous la jour
     ] }), [h]);
     get().partirEnVoyage('r1', 'pied');
     for (let i = 0; i < 30 && get().pendingCascade; i++) {
-      if (testOuvert(get())) { get().jetLancer('cascade', idDuTest(get())); get().jetValider('cascade'); } else avanceEtapeCascade(get);
+      avanceEtapeCascade(get);
     }
     expect(get().flags.branche, `prémisse (${noeud}) : la branche du nœud est jouée`).toBe(true);
     expect(get().scene?.id, `la branche a changé de scène (${noeud})`).toBe('lieu-b-scene');
@@ -1201,7 +1199,7 @@ describe('péril d’auteur dont l’effet ouvre un nœud de scène sous la jour
     ] }), [h]);
     get().partirEnVoyage('r1', 'pied');
     for (let i = 0; i < 30 && get().pendingCascade; i++) {
-      if (testOuvert(get())) { get().jetLancer('cascade', idDuTest(get())); get().jetValider('cascade'); } else avanceEtapeCascade(get);
+      avanceEtapeCascade(get);
     }
     expect(get().scene?.id, `prémisse (${niveau}) : le groupe est dans la scène du départ`).toBe('lieu-a-scene');
     expect(get().travelPlan?.interrupted, `le voyage n’est pas interrompu (${niveau})`).toBe(false);
@@ -1245,7 +1243,7 @@ describe('péril d’auteur, dernière étape du jour tenu au slot, dont l’eff
         expect(jours(), `aucune journée comptée sous le nœud (${etat()})`).toBe(0);
         expect(get().pendingRest, `aucune halte sous le nœud (${etat()})`).toBeNull();
         expect(get().suspendedCascades.map((c) => [c.purpose, c.cursor === c.participants.length]), `le jour attend en pile, fini (${etat()})`).toEqual([['travelDay', true]]);
-        if (testOuvert(get())) { get().jetLancer('cascade', idDuTest(get())); get().jetValider('cascade'); } else avanceEtapeCascade(get);
+        avanceEtapeCascade(get);
         banc.reprendreTout();
       }
       expect(tours, `le nœud s’est clos (${etat()})`).toBeLessThan(80);
@@ -1302,7 +1300,7 @@ describe('péril d’auteur qui émet une révélation, dernière étape du jour
       if (vues[vues.length - 1] !== vue) vues.push(vue);
       expect(jours(), `aucune journée comptée tant que le slot est tenu (${etat()})`).toBe(0);
       expect(get().pendingRest, `aucune halte tant que le slot est tenu (${etat()})`).toBeNull();
-      if (testOuvert(get())) { get().jetLancer('cascade', idDuTest(get())); get().jetValider('cascade'); } else avanceEtapeCascade(get);
+      avanceEtapeCascade(get);
       banc.reprendreTout();
     }
     expect(get().suspendedCascades, `la pile est vide (${etat()})`).toEqual([]);
@@ -1416,7 +1414,7 @@ describe('Rencontre d’Étape dont l’applier ouvre un nœud sous la journée 
       expect(get().suspendedCascades.map((c) => c.purpose), `le jour attend en pile (${cas}, ${etat()})`).toEqual(['travelDay']);
       const noeud = get().pendingCascade?.participants.find((p) => p.kind === etape);
       if (noeud) rangeesDuNoeud = noeud.participants ?? [];
-      if (testOuvert(get())) { get().jetLancer('cascade', idDuTest(get())); get().jetValider('cascade'); } else avanceEtapeCascade(get, undefined, volontaire);
+      avanceEtapeCascade(get, undefined, volontaire);
     }
     banc.reprendreTout();
     expect(tours, `le nœud s’est clos (${cas}, ${etat()})`).toBeLessThan(20);
@@ -1563,7 +1561,7 @@ describe('Rencontre d’Étape porteuse d’une conséquence : jouée sous la jo
       for (let i = 0; i < 40 && get().pendingCascade; i++) {
         const noeud = get().pendingCascade?.participants.find((st) => st.kind === 'maladieDeFinDeCombat');
         if (noeud) rangees = noeud.participants ?? [];
-        if (testOuvert(get())) { get().jetLancer('cascade', idDuTest(get())); get().jetValider('cascade'); } else avanceEtapeCascade(get);
+        avanceEtapeCascade(get);
       }
       banc.reprendreTout();
       for (const m of get().party) {
@@ -1657,7 +1655,6 @@ describe('Rencontre « Très mauvais temps » : +40 au prochain jet de Météo (
   const jouer = (pose: PoseDe, fin: () => boolean) => {
     for (let i = 0; i < 400 && !fin(); i++) {
       if (get().pendingCascade) avanceEtapeCascade(get, pose);
-      else if (testOuvert(get())) { get().jetLancer('cascade', idDuTest(get())); get().jetValider('cascade'); }
       else if (get().pendingRest) get().fenetreValider('repos');
       else banc.reprendreTout();
     }
@@ -1823,7 +1820,6 @@ describe('Rencontre « Temps libre » : une Activité de voyage supplémentaire 
   const jouer = (fin: () => boolean, choix?: ChoisitCle, pose?: PoseDe) => {
     for (let i = 0; i < 300 && !fin(); i++) {
       if (get().pendingCascade) avanceEtapeCascade(get, pose, choix);
-      else if (testOuvert(get())) { get().jetLancer('cascade', idDuTest(get())); get().jetValider('cascade'); }
       else banc.reprendreTout();
     }
   };
@@ -2578,7 +2574,6 @@ describe('Rencontre « Monture en fuite » : chaque volontaire part chercher la 
     const choisir: ChoisitCle = (etape) => (etape.kind === 'volontaireDeFlux' ? (volontaires.includes(etape.actorId ?? '') ? 'oui' : 'non') : undefined);
     for (let i = 0; i < 300 && !finDuJour(); i++) {
       if (get().pendingCascade) avanceEtapeCascade(get, pose, choisir);
-      else if (testOuvert(get())) { get().jetLancer('cascade', idDuTest(get())); get().jetValider('cascade'); }
       else banc.reprendreTout();
     }
     expect(jouees.filter((j) => j.kind === 'rencontreDeVoyage'), 'prémisse : la Rencontre est tirée').toHaveLength(1);

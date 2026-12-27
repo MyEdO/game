@@ -289,7 +289,7 @@ export function flowTestsWithoutStake(src: string): number[] {
  * `testFlow`) ; or un jet se DÉCRIT dans un littéral, et ce littéral entre par bien d'autres portes :
  * un nœud `{ kind:'test', test:{…} }` monté à la main, un `FlowTest` passé DIRECTEMENT à
  * `openSkillTest`, un `spec` d'`openPartyTest`, un `extendedTest`, l'argument de `ouvrirLeTestEtendu`
- * (qui pose son enjeu sur l'étape `jetEtendu`), l'opération armée de chirurgie
+ * (qui pose son enjeu sur l'étape de son Round), l'opération armée de chirurgie
  * (`medic.surgery`, dont `useSurgeryJetProps` lit l'enjeu). Toutes produisent un jet, aucune n'était
  * mesurée.
  *

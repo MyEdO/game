@@ -340,8 +340,8 @@ describe('ce qu’un Trait d’accueil fait aux Tests des gens (LDB 21 l.19, l.4
     const nommes = (test: object, lieu: Partial<PlaceService>) => {
       const banc = entrer(structuredClone(DEUX), { lieu });
       repondre(banc, test, 50);
-      const { pendingCascade, pendingExtendedTest, journal } = banc.getState();
-      const ecrit = JSON.stringify([pendingCascade, pendingExtendedTest, journal.filter((e) => e.sorte === 'jet')]);
+      const { pendingCascade, journal } = banc.getState();
+      const ecrit = JSON.stringify([pendingCascade, journal.filter((e) => e.sorte === 'jet')]);
       return DEUX.map((h) => h.id).filter((id) => ecrit.includes(`"${id}"`));
     };
 

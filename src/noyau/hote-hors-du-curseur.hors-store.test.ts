@@ -161,7 +161,7 @@ describe('#6586 — rangée de bande opposée : le DR de réussite du porteur', 
     banc.setState({ party: [] });
     const meta: CascadeStepMeta = { opposed: { aT: evaluateTest(100, cibleDuTest(1), 1), attackerName: fixtureText('Adversaire') } };
     seedBattleRng(11);
-    const temoin = surfaceRow(g, 'r', rangee(), meta);
+    const temoin = surfaceRow(g, 'r', rangee(), { meta });
     seedBattleRng(11);
     expect(temoin.result).toEqual(rollBatchParticipant(rangee(), battleRng(), stepOpposedFreeze({ meta })));
     seedBattleRng(11);

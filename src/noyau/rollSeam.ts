@@ -449,17 +449,17 @@ const relanceOfferte = (s: Jeu, step: CascadeStep, porteurId: string | undefined
  *
  * Une rangée qui porte DÉJÀ un résultat (bande restaurée d'une sauvegarde) le garde : pas de second
  * dé, pas de seconde voie de témoin. `meta` : celle de la bande qui l'accueille (`BandSpec.meta`), dont le témoin
- * d'une bande opposée se roule contre le jet figé (`stepOpposedFreeze`).
+ * d'une bande opposée se roule contre le jet figé (`stepOpposedFreeze`) ; `aLaMain` : la bande garde sa fenêtre en cadence rapide.
  */
-export function surfaceRow(get: Get, porteurId: string | undefined, row: BatchParticipant, meta?: CascadeStepMeta): BatchParticipant {
-  if (surfaceDuJet(get, porteurId)) return { ...row, interactive: true, result: row.result ?? null };
+export function surfaceRow(get: Get, porteurId: string | undefined, row: BatchParticipant, { meta, aLaMain }: Pick<BandSpec, 'meta' | 'aLaMain'> = {}): BatchParticipant {
+  if (surfaceDuJet(get, porteurId) || (aLaMain && surfaceDuChoix(get, porteurId))) return { ...row, interactive: true, result: row.result ?? null };
   return { ...row, interactive: false, result: row.result ?? rollBatchParticipant(row, battleRng(), stepOpposedFreeze({ meta })) };
 }
 
 
 /** DÉCLARATION d'une bande : ce que l'appelant sait de la SITUATION (l'entrée de règle mise en jeu).
  *  La POSSESSION (`groupOwner`) n'y est pas — c'est `bandStep` qui la pose. */
-export interface BandSpec {
+export interface BandSpec extends Pick<CascadeStep, 'annulable' | 'aLaMain' | 'candidats'> {
   /** Id de l'étape. Dédoublé en `#n` par `bandStepId` quand la même clé revient dans une séquence. */
   id: string;
   kind: GenreDeCascade;
@@ -519,6 +519,9 @@ export function bandStep(spec: BandSpec, rows: readonly BatchParticipant[]): Bui
     ...(spec.psychologieDeRencontre ? { psychologieDeRencontre: spec.psychologieDeRencontre } : {}),
     ...(spec.contexte ? { contexte: spec.contexte } : {}),
     ...(spec.requireSL ? { requireSL: spec.requireSL } : {}),
+    ...(spec.annulable ? { annulable: spec.annulable } : {}),
+    ...(spec.aLaMain ? { aLaMain: spec.aLaMain } : {}),
+    ...(spec.candidats ? { candidats: spec.candidats } : {}),
     ...(spec.meta ? { meta: spec.meta } : {}),
   // eslint-disable-next-line murs/marques -- #1262 : porte `bandStep` du seam — forger `BuiltCascadeStep` depuis sa spec est son corps de métier.
   } as BuiltCascadeStep;
@@ -819,10 +822,10 @@ export function candidatsDuTest(
       const aidant = garanti([...(groupe.soutiens?.(actor, test) ?? membres)].find((c) => c.id === id), id, 'aidant du Test étendu');
       const siennes = ligne.sources?.(aidant) ?? [];
       const sesDR = surLeDRDe(aidant);
-      return { id, ...cibleMesuree(rollStep({
+      return { id, difficulty, ...rollStep({
         actor: aidant, test: sujet, difficulty, whenHolds: ligne.whenHolds, ...(siennes.length ? { sources: siennes } : {}),
         ...(surLaCible.length ? { surLaCible } : {}), ...(sesDR.length ? { surLeDR: sesDR } : {}),
-      }, cat)) };
+      }, cat) };
     }) : [];
     return {
       id: actor.id, chance, valeur, difficulty, ...(teste ? { teste } : {}), eligibles, lignes: crans, ...(aidants.length ? { aidants } : {}),
@@ -934,9 +937,36 @@ export function avecLaLigneDe<T extends object>(porteur: T, c: JetDuGroupe): T {
   return { ...sansLaLigne(porteur), ...ligneDuCandidat(c), ...soutienDuCandidat(c), ...outilDuCandidat(c), difficulty: c.difficulty } as T;
 }
 
-/** `porteur` qui ne tient que la cible mesurée (le Test étendu, sa Difficulté fondue dans `target`), avec celle de `c`. */
-export function avecLaCibleDe<T extends object>(porteur: T, c: JetDuGroupe): T {
-  return { ...sansLaLigne(porteur), ...cibleMesuree(c), ...soutienDuCandidat(c) } as T;
+/** Les rangées d'un Round du Test étendu que compose le jet `jet`, au cumul `cumul` : son meneur, puis chacun de ses aidants.
+ *  CRB 076 l.115 */
+export function rangeesDuTestEtendu(jet: JetDuGroupe, cumul: Required<Pick<BatchParticipant, 'extendedDrTarget' | 'extendedDrDone'>>): Omit<BatchParticipant, 'interactive'>[] {
+  const commun = { teste: garanti(jet.teste, jet.id, 'sujet du Test étendu'), result: null, extendedDrPartage: true, ...cumul };
+  return [
+    { id: jet.id, difficulty: jet.difficulty, ...ligneDuCandidat(jet), ...(jet.support ? { support: jet.support } : {}), ...commun },
+    ...(jet.aidants ?? []).map((a) => ({ ...a, ...commun })),
+  ];
+}
+
+/** Les champs d'une rangée de Test étendu que son Round suivant reprend, son dé et ses influences rendus. */
+const CHAMPS_DU_ROUND = ['id', 'teste', 'difficulty', 'base', 'mods', 'modsDR', 'support', 'contexte', 'psych', 'extendedDrTarget', 'extendedDrPartage'] as const;
+
+/** La rangée `r` au Round suivant de son Test étendu, au cumul `cumul`. LDB 12 l.174 */
+export const rangeeDuRoundSuivant = (r: BatchParticipant, cumul: number): Omit<BatchParticipant, 'interactive'> => ({
+  ...(Object.fromEntries(CHAMPS_DU_ROUND.flatMap((k) => (r[k] === undefined ? [] : [[k, r[k]]]))) as Pick<BatchParticipant, (typeof CHAMPS_DU_ROUND)[number]>),
+  ...cibleMesuree({ ...r, forcee: undefined, sansDe: undefined }), extendedDrDone: cumul, result: null,
+});
+
+/** La bande `etape` d'un Test étendu, redite avec les rangées `rows`. */
+export const bandeDuTestEtendu = ({ id, kind, label, stake, contexte, annulable, aLaMain, candidats, meta }: CascadeStep, rows: Omit<BatchParticipant, 'interactive'>[]): BandRowsSpec & { meta?: CascadeStepMeta } =>
+  ({ id, kind, label, stake, contexte, annulable, aLaMain, candidats, meta, rows });
+
+/** La bande `etape` d'un Test étendu que jette désormais `jet` ; la rangée dont la ligne ne change pas garde son dé de témoin.
+ *  LDB 12 l.187-200 ; CRB 076 l.115 */
+export function avecLesRangeesDe(get: Get, etape: CascadeStep, jet: JetDuGroupe): CascadeStep {
+  const { participants = [] } = etape;
+  const { extendedDrTarget = 0, extendedDrDone = 0 } = garanti(participants[0], etape.id, 'meneur du Test étendu');
+  const rows = rangeesDuTestEtendu(jet, { extendedDrTarget, extendedDrDone }).map((r) => ({ ...r, result: participants.find((p) => p.id === r.id && p.target === r.target)?.result ?? null }));
+  return garanti(buildBand(get, bandeDuTestEtendu(etape, rows)), etape.id, 'bande du Test étendu');
 }
 
 /** Refus de la porte pour un jet qui ne nomme pas ce qu'il teste (#4848) : aucun jet ouvert. */
@@ -1202,14 +1232,14 @@ export type BandOpenSpec = BandRowsSpec & { title: string; purpose: PendingCasca
  * Rangée ORPHELINE (un `id` qu'aucun combattant ne porte) : refusée. Surfacée, elle nommerait un
  * propriétaire fantôme ; en témoin, elle roulerait un dé pour personne.
  */
-function rowSurfacee(get: Get, r: Omit<BatchParticipant, 'interactive'>, cle: string, meta: CascadeStepMeta | undefined): BatchParticipant | undefined {
+function rowSurfacee(get: Get, r: Omit<BatchParticipant, 'interactive'>, cle: string, bande: Pick<BandSpec, 'meta' | 'aLaMain'>): BatchParticipant | undefined {
   const actor = porteurParId(get(), r.id);
   if (!actor) {
     refusePorte(`bande « ${cle} » : rangée « ${r.id} » sans combattant — ni jet, ni propriétaire à lui donner. Rangée écartée.`);
     return undefined;
   }
   if (r.result) return { ...r, interactive: false };
-  return surfaceRow(get, actor.id, { ...r, interactive: true }, meta);
+  return surfaceRow(get, actor.id, { ...r, interactive: true }, bande);
 }
 
 /**
@@ -1223,8 +1253,8 @@ function rowSurfacee(get: Get, r: Omit<BatchParticipant, 'interactive'>, cle: st
 export function buildBand(get: Get, spec: BandRowsSpec): BuiltCascadeStep | undefined {
   const { catalogue: cat } = get();
   const rows = spec.porteurs
-    ? spec.porteurs.flatMap((p) => { const row = bandRow(p, spec.difficulty, cat); return row ? [surfaceRow(get, row.id, row, spec.meta)] : []; })
-    : (spec.rows ?? []).flatMap((r) => rowSurfacee(get, r, spec.id, spec.meta) ?? []);
+    ? spec.porteurs.flatMap((p) => { const row = bandRow(p, spec.difficulty, cat); return row ? [surfaceRow(get, row.id, row, spec)] : []; })
+    : (spec.rows ?? []).flatMap((r) => rowSurfacee(get, r, spec.id, spec) ?? []);
   return bandStep(spec, rows);
 }
 

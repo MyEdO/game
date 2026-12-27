@@ -96,13 +96,6 @@ const ETAPES_HOTES: Record<HostJet, Fixture> = {
     },
     flux: ['incantation', 'opposition'],
   },
-  testEtendu: {
-    patch: {
-      pendingCascade: cascade(etapeHote('testEtendu')),
-      pendingExtendedTest: { actorId: H.id, label: 'Porte', skillLabel: 'Force', characteristic: 'force', target: 45, drCible: 4, total: 0, rounds: [{ id: 'r1', result: { target: 45, roll: 21, sl: drFixe(2), success: verdictFixe(true) } }] },
-    },
-    flux: ['testEtendu'],
-  },
   desengagement: {
     patch: { pendingCascade: cascade(etapeHote('desengagement')), pendingDisengage: { moverId: H.id, foeId: E.id, canSacrifice: false, phase: 'esquive', atk: tr(30, 45), def: tr(20, 40), result: 'reussite' } },
     flux: ['desengagement'],

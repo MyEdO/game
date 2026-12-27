@@ -4,21 +4,19 @@
  * atteint, celui des fabriques (`creerActionsDuNoyau`) et des flux qui les appellent.
  */
 import type { DocumentRemis } from './campagne';
-import type { Combatant, CharKey } from '../engine/types';
+import type { Combatant, ContexteDeTest } from '../engine/types';
 import type { FabriqueDId } from '../engine/fabriqueDId';
 import type { EntreeDuJournal, RaisonDuRefus } from '../engine/journal';
 import type { JournalTenu } from './journal';
-import type { SupportDetail } from '../engine/skills';
 import type { StakeRef } from '../data';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
 import type { NarratifBlock } from '../data/schemas/defs-scenes/narratif';
 import type { MassBattleSpec } from '../engine/massBattle';
 import type { LignesDesArmees, SuiteDeBataille } from './massBattleFlow';
 import type { PossessionInput } from '../engine/possession';
-import type { CandidatDuTest } from './pendings/test';
+import type { CandidatDuTest, JetDuGroupe } from './pendings/test';
 import type { SoinPret } from './pendings/soin';
-import type { PendingDesignationHeros, PendingExtendedTest } from './pendings/testEtendu';
-import type { CibleMesuree } from '../engine/tests';
+import type { PendingDesignationHeros, TestEtendu } from './pendings/testEtendu';
 import type { Scene } from './monde/scene';
 import type { Pt } from './monde/path';
 import type { CampsDeLaRencontre } from './compagnies';
@@ -122,8 +120,8 @@ export interface MachinerieDuNoyau {
   amorcerLaBataille: (spec: MassBattleSpec, suite?: SuiteDeBataille, lignes?: LignesDesArmees) => void;
   /** Passe de la phase pré-bataille (Discours/Planification) aux Rounds de bataille. */
   engagerLaBataille: () => void;
-  /** Test Étendu SÉQUENTIEL (LDB 12) : ouvre le flux (ex. crocheter DR 5) ; un Round à la fois. */
-  ouvrirLeTestEtendu: (opts: Omit<CibleMesuree, 'forcee' | 'drDAvantage'> & { actorId: IdDeCombattant; label: string; skillLabel: string; skill?: PendingExtendedTest['skill']; characteristic?: CharKey; drCible: number; tentativesMax?: number; flag?: string; support?: SupportDetail; aidants?: PendingExtendedTest['aidants']; candidats?: CandidatDuTest[]; outcome?: PendingExtendedTest['outcome']; minutesParRound?: number; contexte?: PendingExtendedTest['contexte']; stake?: StakeRef; suite?: Flow }) => void;
+  /** Ouvre le Test étendu `label` que jette `jet` : une étape par Round, jusqu'à `drCible`. LDB 12 l.170-200 */
+  ouvrirLeTestEtendu: (opts: { jet: JetDuGroupe; label: string; candidats?: CandidatDuTest[]; contexte?: ContexteDeTest; stake?: StakeRef } & Pick<TestEtendu, 'drCible' | 'tentativesMax' | 'flag' | 'outcome' | 'minutesParRound'>) => void;
   /** Enfoncer une porte à PLUSIEURS (EDO Appendice 2) : ouvre le flux (objet BE/B) ; chacun frappe. */
   enfoncerLaPorte: (opts: { label: string; doorBE: number; doorB: number; heroIds: IdDeHeros[]; flag?: string; verrou?: string; suite?: Flow }) => void;
   orienterLesCombattants: () => void;

@@ -27,6 +27,7 @@ import { cleDeFixture } from './noyau.testkit';
 import { jouerLActivite, jouerLIssueDuTest } from './triggeredEffects';
 import { issueDeMarge } from '../engine/issueDeTest';
 import { idDuTest } from './testDeScene.testkit';
+import { jetSeul, jouerLeRound, testEtendu } from './testEtendu.testkit';
 
 const cat = catalogueDuProcessus();
 let banc: Banc;
@@ -207,19 +208,14 @@ describe('chaque Test joué dit son issue une fois, à sa clôture', () => {
   it('le Test étendu : un Round réussi paie à sa validation, l’abandon qui suit ne reprend rien, le Round suivant ne repaie pas le premier (LDB 12 l.174)', () => {
     seul({ motivation: 'rebelle' });
     const g = banc.getState;
-    g().ouvrirLeTestEtendu({ actorId: heros().id, label: 'Serrure', skillLabel: 'Crochetage', skill: { id: 'crochetage' }, target: 70, drCible: 15 });
-    const reussirLeRound = (reussi: boolean): void => {
-      const p = g().pendingExtendedTest!;
-      banc.setState({ pendingExtendedTest: { ...p, rounds: p.rounds.map((r) => (r.result ? r : { ...r, result: { target: 70, roll: reussi ? 11 : 80, sl: drFixe(reussi ? 6 : -1), success: verdictFixe(reussi) } })) } });
-      g().jetValider('testEtendu');
-    };
-    reussirLeRound(true);
-    expect([heros().resolve, g().pendingExtendedTest?.rounds.length]).toEqual([1, 2]);
+    g().ouvrirLeTestEtendu({ jet: jetSeul(heros().id, 70, { skill: { id: 'crochetage' } }), label: 'Serrure', drCible: 15 });
+    jouerLeRound(banc, 6);
+    expect([heros().resolve, testEtendu(g())?.round]).toEqual([1, 2]);
     banc.setState((s) => ({ party: s.party.map((h) => ({ ...h, actesReconnus: undefined })) }));
-    reussirLeRound(false);
+    jouerLeRound(banc, -1);
     expect(heros().resolve, 'le Round raté ne rejoue pas l’issue du premier').toBe(1);
-    g().jetAnnuler('testEtendu');
-    expect([heros().resolve, g().pendingExtendedTest]).toEqual([1, null]);
+    g().jetAnnuler('cascade');
+    expect([heros().resolve, testEtendu(g())]).toEqual([1, null]);
   });
 
   it('le Test combiné n’est réussi que si ses deux lectures le sont (LDB 12 l.206)', () => {

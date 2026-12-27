@@ -63,7 +63,7 @@ import type { BuiltCascadeStep } from './stepBrand';
 import type { SujetDuJet } from '../data/schemas/grammaire/mecanique/valeursDOp';
 import { malusDeLaLigne } from './ligneDeJet';
 import {
-  avecLaCibleDe,
+  avecLesRangeesDe,
   avecLaLigneDe,
   candidatsDeLEtape,
   composerLeJet,
@@ -74,7 +74,6 @@ import {
   surfaceDeLEtapeA,
   deNuDOffice,
 } from './rollSeam';
-import { rangeesDuRound, rangeesDuRoundCourant, roundsOuverts } from './progresEtendu';
 import { garanti } from '../lib/garanti';
 import { getTestPolicy } from '../engine/testPolicy';
 import { dataLabel } from '../data/schemas/dataLabel';
@@ -250,23 +249,9 @@ function clotureDeCascade(done: PendingCascade | null): void {
   clotureInjectee(done);
 }
 
-/**
- * Conséquence d'une ISSUE de TEST ÉTENDU (`PendingExtendedTest.outcome`, #273 Étape 1) — calque exact
- * de `CascadeApplier` ci-dessus (mute get/set, renvoie son `Applique`), appliquée à la CLÔTURE du
- * Test étendu (`jetValider('testEtendu')`, noyau/testsDeScene.ts) qu'il ait atteint sa cible OU buté sur `tentativesMax`.
- * `reached` = `total ≥ drCible` ; `false` = borne d'essais épuisée sans réussir (Commerce d'opportunité,
- * MDG 15 : « 10 DR en ≤ 3 tentatives » — l'échec de la borne EST une issue, jamais une boucle infinie).
- * Table séparée des appliers (`TablesDuJeu.issuesDeTestEtendu` : un Test étendu n'est PAS une étape de
- * cascade — `pendingExtendedTest` coexiste comme porteur de données à côté d'une cascade-hôte à 1 étape
- * `jet:'testEtendu'`).
- */
-export type ExtendedTestOutcomeApplier = (
-  get: Get,
-  set: Set,
-  p: import('./pendings/testEtendu').PendingExtendedTest,
-  total: number,
-  reached: boolean,
-) => { applique?: Applique } | void;
+/** L'issue de domaine d'un Test étendu clos (`TestEtendu.outcome`, table `issuesDeTestEtendu`) : il a `atteint` sa cible, ou
+ *  ses Rounds sont épuisés. MDG 15 l.274-286 */
+export type ExtendedTestOutcomeApplier = (get: Get, set: Set, clos: import('./pendings/testEtendu').TestEtenduClos, atteint: boolean) => { applique?: Applique } | void;
 
 /**
  * TABLES tirables par une étape (`CascadeStep.table.tableId`, `TablesDuJeu.tablesTirables` et
@@ -2271,18 +2256,23 @@ function poserLeCurseur(get: Get, p: PendingCascade, arrivee = true): PendingCas
  * PORTE PUBLIQUE du curseur (#1426), rendue en VALEUR — pose le curseur d'une cascade OUVERTE sur
  * l'étape `i` : un `{ …casc, cursor: i }` écrit à la main court-circuite le pilote, et une table qu'aucun
  * siège ne joue reste alors non tirée. En valeur, le site publie `pendingCascade` DANS LE MÊME `set`
- * qu'un autre champ : le réglage `testEtendu.participants` change le porteur du Test ET celui de l'étape, et deux
- * `set` successifs publient entre eux un état où les deux porteurs divergent (un abonné rend cet inter-état).
+ * qu'un autre champ : le réglage `participants` d'une incantation change son Soutien ET son étape, et deux
+ * `set` successifs publient entre eux un état où les deux divergent (un abonné rend cet inter-état).
  */
 export function curseurPose(get: Get, casc: PendingCascade, i: number): PendingCascade {
   return poserLeCurseur(get, { ...casc, cursor: i });
 }
 
-/** Le porteur du jet de groupe de l'étape `etape` : le Test étendu ou l'incantation qu'elle héberge, sinon elle. */
-const porteurDuJetDeGroupe = (s: Pick<Jeu, 'pendingExtendedTest' | 'pendingCast'>, etape: CascadeStep): Parameters<typeof participantsDuJet>[0] => {
+/** Le porteur du jet de groupe de l'étape `etape` : l'incantation qu'elle héberge, le meneur du Test étendu qu'elle joue et ses
+ *  aidants, sinon elle. */
+export const porteurDuJetDeGroupe = (s: Pick<Jeu, 'pendingCast'>, etape: CascadeStep): Parameters<typeof participantsDuJet>[0] => {
   if (etape.jet === 'incantation' && s.pendingCast) return { actorId: s.pendingCast.casterId, support: s.pendingCast.soutien };
-  return (etape.jet === 'testEtendu' ? s.pendingExtendedTest : null) ?? etape;
+  const [meneur, ...aidants] = (etape.meta?.testEtendu && etape.participants) || [];
+  return meneur ? { actorId: meneur.id, support: meneur.support, ...(aidants.length ? { aidants } : {}) } : etape;
 };
+
+/** Un dé de la bande `etape` est-il tombé à l'une des rangées que ses porteurs jouent ? */
+export const bandeEntamee = (etape: Pick<CascadeStep, 'participants'>): boolean => !!etape.participants?.some((r) => r.interactive !== false && !!r.result);
 
 /** L'étape `stepId` de la cascade ouverte, l'étape courante sans `stepId`, et son rang. */
 function etapeDuReglage(get: Get, stepId: string | undefined): { pc: PendingCascade; i: number; etape: CascadeStep } | null {
@@ -2317,8 +2307,8 @@ export function poserLaVoie(get: Get, set: Set, voie: IdDeVoie, stepId?: string)
 }
 
 /** Les `participants` jettent le Test de groupe de l'étape `etape`, au rang `i` de la cascade `pc` : le jet qu'ils
- *  composent (`composerLeJet`) parmi ses candidats remplace l'étape, son outil compris, et la ligne du Test étendu qu'elle héberge
- *  (`pendingExtendedTest`) ou le Soutien de l'incantation (`pendingCast`), son sujet, son libellé et le jet figé qui lui fait face (`OpposedFreeze.selonLeJeteur`) compris, et le curseur se re-pose sur le nouveau porteur par la porte
+ *  composent (`composerLeJet`) parmi ses candidats remplace l'étape, son outil compris, les rangées du Test étendu qu'elle joue
+ *  (`avecLesRangeesDe`) ou le Soutien de l'incantation (`pendingCast`), son sujet, son libellé et le jet figé qui lui fait face (`OpposedFreeze.selonLeJeteur`) compris, et le curseur se re-pose sur le nouveau porteur par la porte
  *  du pilote (`curseurPose`) — dans le même `set`, sans quoi un abonné rendrait un état où la fenêtre suit un porteur et
  *  l'étape l'autre. Refus nommé d'une équipe qui ne compose pas le jet. LDB 12 l.187-200 */
 function poserLeJetDuGroupe(get: Get, set: Set, { pc, i, etape }: { pc: PendingCascade; i: number; etape: CascadeStep }, participants: readonly string[]): void {
@@ -2328,20 +2318,14 @@ function poserLeJetDuGroupe(get: Get, set: Set, { pc, i, etape }: { pc: PendingC
     return;
   }
   const { id } = jet;
-  const { pendingExtendedTest: pet, pendingCast } = get();
+  const { pendingCast } = get();
   const teste = jet.teste ? { teste: jet.teste, rollLabel: libelleDuTeste(jet.teste, get().catalogue) } : {};
   const opposed = etape.meta?.opposed;
   const aT = opposed?.selonLeJeteur?.[id];
   const face = opposed && aT ? { meta: { ...etape.meta, opposed: { ...opposed, aT } } } : {};
-  const recible = etape.jet === undefined ? avecLaLigneDe({ ...etape, actorId: id, ...teste, ...face } as typeof etape, jet) : { ...etape, actorId: id };
+  const recible = etape.meta?.testEtendu ? avecLesRangeesDe(get, etape, jet) : etape.jet === undefined ? avecLaLigneDe({ ...etape, actorId: id, ...teste, ...face } as typeof etape, jet) : { ...etape, actorId: id };
   set({
     pendingCascade: curseurPose(get, { ...pc, participants: pc.participants.map((st, k) => (k === i ? recible : st)) }, pc.cursor),
-    ...(etape.jet === 'testEtendu' && pet ? {
-      pendingExtendedTest: {
-        ...avecLaCibleDe(pet, jet), actorId: id,
-        rounds: [...pet.rounds.slice(0, -rangeesDuRoundCourant(pet).length), ...rangeesDuRound(jet, roundsOuverts(pet))],
-      },
-    } : {}),
     ...(etape.jet === 'incantation' && pendingCast ? { pendingCast: { ...pendingCast, soutien: jet.support } } : {}),
   });
 }
@@ -2853,7 +2837,7 @@ function piloteImmediat(
  * L'ÉTAPE HÔTE QU'AUCUN HUMAIN NE TIENT, parquée dans le slot (#3892) : elle se joue par les MÊMES verbes qu'un
  * humain sur sa fenêtre (`combatAuto.jouerLaPaireDuJet`), sur ce slot — `sieges.tenuParUnHumain` : « leur étape se
  * résout d'office et se montre au bilan ». Les réglages que la décision de l'IA a posés pour elle se jouent d'abord
- * (`prendreLesReglagesDeLaDecision`, #5042). Une paire par manche (Test étendu), tant qu'elle fait bouger l'état (le
+ * (`prendreLesReglagesDeLaDecision`, #5042). Une paire par manche (porte enfoncée), tant qu'elle fait bouger l'état (le
  * slot de la cascade ou celui du jet) et que le curseur reste sur cette étape non validée ; rien ne bouge : l'étape
  * reste parquée. Borne : `SEQUENCE_HARD_MAX_ROUNDS` manches.
  */

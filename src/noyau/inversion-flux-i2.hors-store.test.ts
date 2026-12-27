@@ -22,10 +22,11 @@ import { EMPTY_FLOW } from '../engine/flowCore';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import type { Combatant, ContexteDeTest } from '../engine/types';
 import type { BatchParticipant } from './pendings/cascade';
-import type { PendingExtendedTest } from './pendings/testEtendu';
+import type { JetDuGroupe } from './pendings/test';
 import type { PendingCascade } from './pendings/cascade';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { cascadeDuTest, idDuTest, testOuvert } from './testDeScene.testkit';
+import { jetSeul, poserAuRound, testEtendu } from './testEtendu.testkit';
 
 const CHARS = { force: 40, dexterite: 40, agilite: 40, endurance: 40, 'force-mentale': 55, 'capacite-de-combat': 45, 'capacite-de-tir': 45, initiative: 40, intelligence: 40, sociabilite: 40 };
 const heros = (id: string, over: Partial<Combatant> = {}): Combatant => blessuresSurLeProfil({
@@ -47,23 +48,26 @@ const RATE = { target: 55, roll: 64, sl: drFixe(-1), success: verdictFixe(false)
 const INVERSE = { roll: 46, sl: drFixe(1), success: verdictFixe(true) };
 
 describe('Test étendu : le Round s’inverse sur la Compétence du Test', () => {
-  const etendu = (skill?: PendingExtendedTest['skill']): PendingExtendedTest => ({
-    actorId: 'H', label: 'Recherche', skillLabel: 'Recherche', ...(skill ? { skill } : { characteristic: 'force' }), target: 55, drCible: 5, total: 0,
-    rounds: [{ id: 'round-1', interactive: true, result: { ...RATE } }],
-  });
+  /** Le Test étendu de `h` sur `teste`, son Round raté. */
+  const rater = (banc: Banc, h: string, teste: JetDuGroupe['teste']): void => {
+    banc.getState().ouvrirLeTestEtendu({ jet: jetSeul(h, 55, teste), label: 'Recherche', drCible: 5 });
+    poserAuRound(banc, { result: { ...RATE } });
+  };
 
   it('Studieux sur une Recherche étendue : offert 46 réussite DR +1, le clic écrit le Round', () => {
     const banc = ouvrirLeBanc();
-    banc.setState({ battle: null, party: [heros('H', talent('studieux'))], pendingExtendedTest: etendu({ id: 'recherche' }) });
-    expect(FLOWS.testEtendu.reversePreview(banc.getState, 'round-1')).toEqual(INVERSE);
-    banc.getState().jetInverser('testEtendu', 'round-1');
-    expect(banc.getState().pendingExtendedTest!.rounds[0].result).toEqual({ ...INVERSE, target: 55 });
+    banc.setState({ battle: null, party: [heros('H', talent('studieux'))] });
+    rater(banc, 'H', { skill: { id: 'recherche' } });
+    expect(FLOWS.cascadeEnBande.reversePreview(banc.getState, 'H')).toEqual(INVERSE);
+    banc.getState().jetInverser('cascadeEnBande', 'H');
+    expect(testEtendu(banc.getState())!.rangees[0].result).toEqual({ ...INVERSE, target: 55 });
   });
 
   it('Studieux sur un Test étendu de Force : non offert', () => {
     const banc = ouvrirLeBanc();
-    banc.setState({ battle: null, party: [heros('H', talent('studieux'))], pendingExtendedTest: etendu() });
-    expect(FLOWS.testEtendu.reverseAvailable(banc.getState, 'round-1')).toBe(false);
+    banc.setState({ battle: null, party: [heros('H', talent('studieux'))] });
+    rater(banc, 'H', { characteristic: 'force' });
+    expect(FLOWS.cascadeEnBande.reverseAvailable(banc.getState, 'H')).toBe(false);
   });
 
   it('coop : seul le siège de l’acteur du Test inverse son Round', () => {
@@ -72,13 +76,13 @@ describe('Test étendu : le Round s’inverse sur la Compétence du Test', () =>
       battle: { combatants: [jeton(heros('h2'), {}), heros('h3')], order: ['h2', 'h3'], turn: 0, round: 1, log: [], over: null } as never,
       mode: 'battle', party: [],
       net: { ...initialNet(), mode: 'hote', mySeat: 0, ownership: { h2: 1, h3: 2 }, slots: [1, 2, 0, 0], seatNames: { 0: 'Hôte', 1: 'A', 2: 'B' } },
-      pendingExtendedTest: { ...etendu({ id: 'crochetage' }), actorId: 'h2' },
     });
-    expect(appliquerLIntentionDUnSiege(banc.getState, 2, 'jetInverser', ['testEtendu', 'round-1'])).toBe('refusee');
-    expect(appliquerLIntentionDUnSiege(banc.getState, 0, 'jetInverser', ['testEtendu', 'round-1'])).toBe('refusee');
-    expect(banc.getState().pendingExtendedTest!.rounds[0].result!.roll).toBe(64);
-    expect(appliquerLIntentionDUnSiege(banc.getState, 1, 'jetInverser', ['testEtendu', 'round-1'])).toBe('appliquee');
-    expect(banc.getState().pendingExtendedTest!.rounds[0].result).toEqual({ ...INVERSE, target: 55 });
+    rater(banc, 'h2', { skill: { id: 'crochetage' } });
+    expect(appliquerLIntentionDUnSiege(banc.getState, 2, 'jetInverser', ['cascadeEnBande', 'h2'])).toBe('refusee');
+    expect(appliquerLIntentionDUnSiege(banc.getState, 0, 'jetInverser', ['cascadeEnBande', 'h2'])).toBe('refusee');
+    expect(testEtendu(banc.getState())!.rangees[0].result!.roll).toBe(64);
+    expect(appliquerLIntentionDUnSiege(banc.getState, 1, 'jetInverser', ['cascadeEnBande', 'h2'])).toBe('appliquee');
+    expect(testEtendu(banc.getState())!.rangees[0].result).toEqual({ ...INVERSE, target: 55 });
   });
 });
 

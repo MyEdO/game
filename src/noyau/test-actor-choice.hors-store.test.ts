@@ -23,6 +23,7 @@ import type { FlowDeScene } from '../data/schemas/defs-scenes/effets';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { capterLeJournal } from '../hote/journal.testkit';
 import { idDuTest, testOuvert } from './testDeScene.testkit';
+import { jeterAuRound, testEtendu } from './testEtendu.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -247,30 +248,27 @@ describe('composerLeJet — au cœur 5e', () => {
   });
 });
 
-/** Test ÉTENDU de l'Effet `extendedTest` : le réglage `testEtendu.participants` avant le premier Round. LDB 12 l.170-200 ; #6561 */
+/** Test ÉTENDU de l'Effet `extendedTest` : le réglage `cascade.participants` avant le premier Round. LDB 12 l.170-200 ; #6561 */
 describe('Test étendu — les participants du meneur', () => {
-  beforeEach(() => { banc.setState({ battle: null, flags: {}, pendingExtendedTest: null, pendingCascade: null, suspendedCascades: [] } as never); });
+  beforeEach(() => { banc.setState({ battle: null, flags: {}, pendingCascade: null, suspendedCascades: [] } as never); });
   const gravir = () => runFlow(banc.getState, banc.setState, { kind: 'effet', effet: { type: 'extendedTest', skill: { id: 'athletisme' }, difficulty: 'intermediaire', label: 'Gravir la falaise', drCible: 3, flag: 'gravie' } });
+  const regler = (...ids: string[]) => banc.getState().jetRegler('cascade', 'participants', ids, testEtendu(banc.getState())!.etape.id);
 
   it('retirer le plus fort : le suivant mène, soutenu par les moins forts, son Round re-ciblé', () => {
     banc.setState({ party: [grimpeur('h1', 55), grimpeur('h2', 35), grimpeur('h3', 30)] });
     gravir();
-    expect(banc.getState().pendingExtendedTest).toMatchObject({ actorId: 'h1', target: 80 });
-    expect(selection()?.geste).toEqual({ verbe: 'jetRegler', flux: 'testEtendu', reglage: 'participants' });
-    banc.getState().jetRegler('testEtendu', 'participants', ['h2', 'h3']);
-    const p = banc.getState().pendingExtendedTest!;
-    expect(p).toMatchObject({ actorId: 'h2', target: 50, support: { count: 1, ids: ['h3'] } });
-    expect(p.rounds).toHaveLength(1);
-    expect(banc.getState().pendingCascade!.participants.find((e) => e.jet === 'testEtendu')?.actorId).toBe('h2');
+    expect(testEtendu(banc.getState())).toMatchObject({ actorId: 'h1', target: 80 });
+    expect(selection()?.geste).toEqual({ verbe: 'jetRegler', flux: 'cascade', reglage: 'participants' });
+    regler('h2', 'h3');
+    expect(testEtendu(banc.getState())).toMatchObject({ actorId: 'h2', target: 50, support: { count: 1, ids: ['h3'] }, round: 1, rangees: [{ id: 'h2' }] });
   });
 
   it('le premier Round jeté, les participants ne se règlent plus', () => {
     banc.setState({ party: [grimpeur('h1', 55), grimpeur('h2', 35)] });
     gravir();
-    const p = banc.getState().pendingExtendedTest!;
-    banc.getState().jetLancer('testEtendu', p.rounds[0].id);
+    jeterAuRound(banc);
     expect(selection()).toBeUndefined();
-    banc.getState().jetRegler('testEtendu', 'participants', ['h2']);
-    expect(banc.getState().pendingExtendedTest!.actorId).toBe('h1');
+    regler('h2');
+    expect(testEtendu(banc.getState())!.actorId).toBe('h1');
   });
 });

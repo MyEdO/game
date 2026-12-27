@@ -61,7 +61,7 @@ export const ISSUES_DE_TEST_ETENDU = ['crochetage'] as const;
 export const TABLES = {
   issuesDeTestEtendu: {
     /** LDB 09 l.168 */
-    crochetage: (get, set, p, _total, done) => {
+    crochetage: (get, set, p, done) => {
       const { scene, catalogue } = get();
       const { cle, moyen } = p.outcome?.meta ?? {};
       const tenu = scene && fermetureDe(scene, String(cle), catalogue);

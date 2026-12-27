@@ -115,7 +115,6 @@ import { opposedAttackerLabel, stepPrecision } from './rollSeam';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
 import type { SupportDetail } from '../engine/skills';
 import { FLOWS, ligneDuTestNomme, parryWeaponOf } from './rollFlowSpecs';
-import { cibleDeLaRangee, porteurDeLaRangee, rangeesDuRoundCourant } from './progresEtendu';
 import { JET_FIGE, jetFigeRevele } from './netOwnership';
 import { estLeMJ } from './sieges';
 import { tonDuFait } from './recapLine';
@@ -985,15 +984,14 @@ const jete = <T extends object>(r: T | EchecSansJet | null | undefined): T | nul
 /** Une étape est un Test étendu quand elle, ou l'une de ses rangées, porte sa valeur cible. LDB 12 l.174 */
 const estEtendue = (step: CascadeStep): boolean => step.extendedDrTarget != null || !!step.participants?.some((p) => p.extendedDrTarget != null);
 
-function sorteDe(flux: FlowKey, lignes: LigneLue[], oppose: OppositionEnVue | null): SorteDeJet {
+function sorteDe(lignes: LigneLue[], oppose: OppositionEnVue | null): SorteDeJet {
   if (oppose) return 'oppose';
-  if (flux === 'testEtendu') return 'etendu';
   if (lignes.every((l) => l.genre === 'de')) return 'de';
   if (lignes.every((l) => l.genre === 'table')) return 'table';
   return lignes.length > 1 ? 'multiple' : 'simple';
 }
 
-const vue = (flux: FlowKey, lignes: LigneLue[], oppose: OppositionEnVue | null = null, modsDR?: LigneDeDR[], sorte = sorteDe(flux, lignes, oppose)): JetLuEnVue =>
+const vue = (flux: FlowKey, lignes: LigneLue[], oppose: OppositionEnVue | null = null, modsDR?: LigneDeDR[], sorte = sorteDe(lignes, oppose)): JetLuEnVue =>
   ({ flux, sorte, lignes, oppose, ...(modsDR?.length ? { modsDR } : {}) });
 
 const oppositionEnVue = (o: Pick<OpposedResult, 'winner' | 'netSL'>): OppositionEnVue =>
@@ -1140,15 +1138,6 @@ const LECTEURS: Record<FlowKey, (s: Jeu & Partial<CatalogueDeLaPartie>, cat: Cat
     if (!pcs) return null;
     const lignes = rangees(pcs.participants, (p) => ligne(p.id, libelleDOppositionDeSort(pcs, cat), p.result?.oppose, p.ligne, { reference: referenceDuSujet(pcs.test), mods: p.ligne.mods }, cat));
     return vue('opposition', lignes, null, undefined, 'oppose');
-  },
-  testEtendu: (s, cat) => {
-    const p = s.pendingExtendedTest;
-    const rangees = p ? rangeesDuRoundCourant(p) : [];
-    if (!p || !rangees.length) return null;
-    return vue('testEtendu', rangees.map((r) => {
-      const annonce = clampTarget(cibleDeLaRangee(p, r), getTestPolicy(cat));
-      return ligne(porteurDeLaRangee(p, r), p.skillLabel, r.result && { ...r.result, target: annonce.target }, annonce, { id: r.id, reference: referenceDuSujet(p) }, cat);
-    }));
   },
   cascade: (s, cat) => {
     const cur = etapeCourante(s);

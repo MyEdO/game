@@ -8,25 +8,23 @@
 import { choixDu } from './noeudDeChoix';
 import type { RaisonDuRefus } from '../engine/journal';
 import type { Jeu } from './etat';
-import type { CascadeStep } from './pendings/cascade';
+import type { BatchParticipant, CascadeStep } from './pendings/cascade';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { Combatant } from '../engine/types';
 import type { OptionDeDetermination } from './combatSlice';
 import type { ChoixNomme } from './reglages';
 import type { IdDeCombattant } from './designations';
 import { fenetreDuJeu } from './combatAuto';
-import { bandeCourante, testDeSceneDe, testeDuTestEtendu } from './rollFlowSpecs';
+import { bandeCourante, testDeSceneDe } from './rollFlowSpecs';
 import { actorIn } from './monde/combatants';
 import { poseDeterminationCanceller, refusDeDetermination } from '../engine/conditions';
 import { passifsPosesSur } from '../engine/suspension';
 import { testValue } from '../engine/skills';
-import { avecModificateur, cibleDe, clampTarget, contexteDuJet, sansCibleMesuree, type CibleMesuree } from '../engine/tests';
+import { avecModificateur, cibleDe, clampTarget, contexteDuJet, sansCibleMesuree } from '../engine/tests';
 import { getTestPolicy } from '../engine/testPolicy';
 import { RULE_REF } from '../engine/ruleRefs';
 import type { JetDUneFiche } from '../engine/apportsDeLaFiche';
 import { apportsDuPorteur } from './soldeDuJet';
-import { rangeesDuRoundCourant } from './progresEtendu';
-import { etapeDActivite } from './interlude/activite';
 import { subitLIvresse } from '../engine/passifsDIvresse';
 import { catalogueDu } from '../engine/catalogueDu';
 import { depenseOfferteDe, entreeDe } from '../data/schemas/catalogue/catalogue';
@@ -61,53 +59,55 @@ export function refusDImmunite(s: Jeu & Partial<CatalogueDeLaPartie>, porteur: C
   return refusDeDetermination(porteur, undefined, catalogueDu(s)) ?? (jet || s.battle ? undefined : { motif: 'determinationHorsCombat' });
 }
 
+/** L'étape courante qui joue un Test étendu, celui d'une scène ou la séance d'un ouvrage, et la ligne de son meneur. */
+function testEtenduOuvert(s: Pick<Jeu, 'pendingCascade'>): { etape: CascadeStep; ligne: CascadeStep | BatchParticipant; meneur: string | undefined; critiquesIgnorees?: true } | null {
+  const etape = s.pendingCascade?.participants[s.pendingCascade.cursor];
+  const { testEtendu, activiteEnCours } = etape?.meta ?? {};
+  const [meneur] = etape?.participants ?? [];
+  if (etape && testEtendu && meneur) return { etape, ligne: meneur, meneur: meneur.id, critiquesIgnorees: testEtendu.critiquesIgnorees };
+  return etape?.extendedDrTarget != null && activiteEnCours ? { etape, ligne: etape, meneur: etape.actorId, critiquesIgnorees: activiteEnCours.critiquesIgnorees } : null;
+}
+
 /** Le Test étendu ouvert de `porteur` dont sa Détermination ignore les pénalités de Critique (op passive
- *  `determinationAuTestEtendu`) : celui d'une scène ou la séance d'un ouvrage ; `null` sans lui. HEPG 45 l.73 */
-function testEtenduDuPorteur(s: Jeu, porteur: Combatant): { lance: boolean } | null {
-  if (!passifsPosesSur(porteur).some((o) => o.op === 'determinationAuTestEtendu')) return null;
-  const scene = s.pendingExtendedTest;
-  if (scene?.actorId === porteur.id) return { lance: !!rangeesDuRoundCourant(scene)[0]?.result };
-  const seance = etapeDActivite(s)?.etape;
-  return seance?.extendedDrTarget != null && seance.actorId === porteur.id ? { lance: !!seance.result } : null;
+ *  `determinationAuTestEtendu`) ; `null` sans lui. HEPG 45 l.73 */
+function testEtenduDuPorteur(s: Pick<Jeu, 'pendingCascade'>, porteur: Combatant): ReturnType<typeof testEtenduOuvert> {
+  const ouvert = testEtenduOuvert(s);
+  return ouvert?.meneur === porteur.id && passifsPosesSur(porteur).some((o) => o.op === 'determinationAuTestEtendu') ? ouvert : null;
 }
 
 /** Le Test étendu ouvert de `porteur` (`testEtenduDuPorteur`) sans les pénalités de ses Blessures critiques : ce qu'elles ôtent à
- *  sa valeur et à son DR (`poseDeterminationCanceller`) rendu à sa cible, pour tous ses Rounds, le jeteur arrêté comme par
+ *  sa valeur et à son DR (`poseDeterminationCanceller`) rendu à sa ligne, pour tous ses Rounds, le jeteur arrêté comme par
  *  `jetImmunise` ; `null` quand elles n'y pèsent pas ou s'y ignorent déjà. PUR. HEPG 45 l.73 */
-export function testEtenduSansCritiques(s: Jeu & Partial<CatalogueDeLaPartie>, porteur: Combatant): Partial<Pick<Jeu, 'pendingExtendedTest' | 'pendingCascade'>> | null {
-  if (!testEtenduDuPorteur(s, porteur)) return null;
+export function testEtenduSansCritiques(s: Jeu & Partial<CatalogueDeLaPartie>, porteur: Combatant): Pick<Jeu, 'pendingCascade'> | null {
+  const ouvert = testEtenduDuPorteur(s, porteur);
+  const { pendingCascade: pc } = s;
+  if (!ouvert || !pc || ouvert.critiquesIgnorees) return null;
+  const { etape, ligne } = ouvert;
+  const { teste, target } = ligne;
+  if (!teste || 'puissance' in teste || target === undefined) return null;
   const cat = catalogueDu(s);
   const libre = structuredClone(porteur);
   poseDeterminationCanceller(libre, { scale: 'rounds', left: 1 }, porteur.label, [], cat);
-  const { pendingExtendedTest: scene, pendingCascade: pc } = s;
-  const rendre = (p: CibleMesuree, jet: JetDUneFiche): { valeur: number; mesure: CibleMesuree } | null => {
-    const cible = cibleDe(p);
-    const lue = (c: Combatant) => ({ valeur: testValue(c, jet.teste, undefined, cat), dr: apportsDuPorteur(s, jet, c, cible).dr });
-    const [avec, sans] = [lue(porteur), lue(libre)];
-    const valeur = Math.max(0, sans.valeur - avec.valeur);
-    const dr = Math.max(0, sans.dr - avec.dr);
-    if (!valeur && !dr) return null;
-    return { valeur, mesure: clampTarget(avecModificateur(cible, valeur, dr), getTestPolicy(cat), cat) };
-  };
-  if (scene?.actorId === porteur.id) {
-    const rendu = scene.critiquesIgnorees ? null : rendre(scene, { teste: testeDuTestEtendu(scene) });
-    if (!rendu) return null;
-    const fige = pc && { ...pc, participants: pc.participants.map((st, i) => (i === pc.cursor ? (({ candidats: _candidats, voie: _voie, voies: _voies, ...reste }) => reste)(st) : st)) };
-    return { pendingExtendedTest: { ...sansCibleMesuree(scene), ...rendu.mesure, critiquesIgnorees: true }, ...(fige ? { pendingCascade: fige } : {}) };
-  }
-  const { etape: seance, activite } = garanti(etapeDActivite(s), porteur.id, 'séance d’ouvrage');
-  if (!pc || !seance.teste || 'puissance' in seance.teste || activite.critiquesIgnorees) return null;
-  const rendu = rendre(seance, { teste: seance.teste, ...contexteDuJet(seance) });
-  if (!rendu) return null;
+  const cible = cibleDe({ ...ligne, target });
+  const jet: JetDUneFiche = { teste, ...contexteDuJet(ligne) };
+  const lue = (c: Combatant) => ({ valeur: testValue(c, teste, undefined, cat), dr: apportsDuPorteur(s, jet, c, cible).dr });
+  const [blesse, sans] = [lue(porteur), lue(libre)];
+  const valeur = Math.max(0, sans.valeur - blesse.valeur);
+  const dr = Math.max(0, sans.dr - blesse.dr);
+  if (!valeur && !dr) return null;
   const source = RULE_REF.determination;
-  const mods = [...(seance.mods ?? []), ...(rendu.valeur ? [{ label: refLabel(source.category, source, undefined, cat), value: rendu.valeur, famille: 'jet' as const, ref: source }] : [])];
-  const allegee: CascadeStep = { ...sansCibleMesuree(seance), ...rendu.mesure, mods, meta: { ...seance.meta, activiteEnCours: { ...activite, critiquesIgnorees: true as const } } };
-  return { pendingCascade: { ...pc, participants: pc.participants.map((st) => (st.id === seance.id ? allegee : st)) } };
+  const mods = [...(ligne.mods ?? []), ...(valeur ? [{ label: refLabel(source.category, source, undefined, cat), value: valeur, famille: 'jet' as const, ref: source }] : [])];
+  const mesure = { ...clampTarget(avecModificateur(cible, valeur, dr), getTestPolicy(cat), cat), mods };
+  const { testEtendu, activiteEnCours } = etape.meta ?? {};
+  const { candidats: _candidats, voie: _voie, voies: _voies, ...figee } = etape;
+  const avec = (libree: CascadeStep): Pick<Jeu, 'pendingCascade'> => ({ pendingCascade: { ...pc, participants: pc.participants.map((st) => (st.id === etape.id ? libree : st)) } });
+  if (testEtendu) return avec({ ...figee, participants: etape.participants?.map((r) => (r === ligne ? { ...sansCibleMesuree(r), ...mesure } : r)), meta: { ...etape.meta, testEtendu: { ...testEtendu, critiquesIgnorees: true } } });
+  return activiteEnCours && figee.teste ? avec({ ...sansCibleMesuree(figee), ...mesure, meta: { ...etape.meta, activiteEnCours: { ...activiteEnCours, critiquesIgnorees: true } } }) : null;
 }
 
-/** Le refus d'ignorer les Critiques au Test étendu `test` de `porteur` : avant son dé, quand ils y pèsent, une fois. HEPG 45 l.73 */
-function refusAuTestEtendu(s: Jeu & Partial<CatalogueDeLaPartie>, porteur: Combatant, { lance }: { lance: boolean }): RaisonDuRefus | null {
-  if (lance) return { motif: 'jetFerme', fermeture: 'jetLance' };
+/** Le refus d'ignorer les Critiques au Test étendu ouvert de `porteur`, sa ligne `ligne` : avant son dé, quand ils y pèsent, une fois. HEPG 45 l.73 */
+function refusAuTestEtendu(s: Jeu & Partial<CatalogueDeLaPartie>, porteur: Combatant, { ligne }: { ligne: { result?: unknown } }): RaisonDuRefus | null {
+  if (ligne.result) return { motif: 'jetFerme', fermeture: 'jetLance' };
   return refusDeDetermination(porteur, undefined, catalogueDu(s)) ?? (testEtenduSansCritiques(s, porteur) ? null : { motif: 'jetFerme', fermeture: 'nonOffert' });
 }
 
@@ -148,7 +148,7 @@ const libelle = (parametre: string): string => garanti(libelleDuParametre(DEPENS
  *  Critiques ; `null` hors d'elles. PUR. */
 export function fenetreDeDetermination(s: Jeu & Partial<CatalogueDeLaPartie>): FenetreDeDetermination | null {
   const { etape } = fenetreDuJeu(s) ?? {};
-  const etendu = etape?.jet === 'testEtendu' ? s.pendingExtendedTest?.actorId : etapeDActivite(s)?.etape.actorId;
+  const etendu = testEtenduOuvert(s)?.meneur;
   const auTestEtendu = etendu === undefined ? undefined : actorIn(s, etendu);
   if (auTestEtendu ? !testEtenduDuPorteur(s, auTestEtendu) : !etape) return null;
   const sortie = testDeSortie(s);

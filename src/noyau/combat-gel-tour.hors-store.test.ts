@@ -21,7 +21,6 @@ import { fixtureText } from '../i18n/fixtureText';
 import { cleDeFixture } from './noyau.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { PASSE } from './laissezPasser.testkit';
-import { idDuTest, testOuvert } from './testDeScene.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -193,22 +192,10 @@ function jouerJusquAuBout(borne = 40): { armes: string[]; reperes: string[]; dou
     if (cur?.jet === 'defense' && g().pendingDefense) {
       armes.push(String(g().pendingDefense!.weapon.label));
       reperes.push(`${cur.id}|${g().pendingDefense!.weapon.label}`);
-      g().jetLancer('defense');
-      g().jetValider('defense');
-      continue;
     }
-    // Épreuve hôtée (Test de Résistance d'un État, d'un effet d'arme…) : Lancer → Appliquer.
-    if (cur?.kind === 'testDeScene' && testOuvert(g())) {
-      if (testOuvert(g())!.roll == null) g().jetLancer('cascade', idDuTest(g()));
-      g().jetValider('cascade');
-      continue;
-    }
-    if (pc) {
-      // « Lancer » (jet, table, dé) puis CHOIX (Subir / Dévier un Critique, LDB 14) : la 1ʳᵉ voie.
-      avanceEtapeCascade(g, undefined, (st) => st.options![0].key);
-      continue;
-    }
-    break;
+    if (!pc) break;
+    // « Lancer » (jet, table, dé) puis CHOIX (Subir / Dévier un Critique, LDB 14) : la 1ʳᵉ voie.
+    avanceEtapeCascade(g, undefined, (st) => st.options![0].key);
   }
   return { armes, reperes, doublons };
 }
@@ -316,7 +303,7 @@ describe('#1852 — la file des gratuites S’ARRÊTE à la première fenêtre o
 });
 
 describe('#1852 — hôte ORPHELIN : le prédicat est TOTAL, et le curseur ne s’y pose jamais', () => {
-  const JETS: HostJet[] = ['attaque', 'defense', 'incantation', 'testEtendu', 'desengagement', 'enfoncerLaPorte'];
+  const JETS: HostJet[] = ['attaque', 'defense', 'incantation', 'desengagement', 'enfoncerLaPorte'];
 
   // Le prédicat dit « cette étape a de quoi rendre un corps » : il doit couvrir TOUTES les causes de
   // `null` du hook de props du jet (`useXJetProps`), slot ET acteurs, sinon le renderer inconditionnel
@@ -326,7 +313,6 @@ describe('#1852 — hôte ORPHELIN : le prédicat est TOTAL, et le curseur ne s�
     attaque: { battle: battleDe('a', 'h'), pendingAttack: { attackerId: 'a', targetId: 'h' } },
     defense: { battle: battleDe('a', 'h'), pendingDefense: { attackerId: 'a', defenderId: 'h' } },
     incantation: { pendingCast: {} },
-    testEtendu: { battle: battleDe('h'), pendingExtendedTest: { actorId: 'h' } },
     desengagement: { pendingDisengage: {} },
     enfoncerLaPorte: { pendingForceDoor: {} },
   };
@@ -342,9 +328,8 @@ describe('#1852 — hôte ORPHELIN : le prédicat est TOTAL, et le curseur ne s�
   });
 
   it('2ᵉ cause de `null` du hook : l’ACTEUR a quitté le `battle` ⇒ orphelin', () => {
-    // useDefenseJetProps:51 / useAttackJetProps:57 /
-    // useExtendedTestJetProps:34 — `if (!attacker || !target) return null`.
-    for (const jet of ['attaque', 'defense', 'testEtendu'] as HostJet[]) {
+    // useDefenseJetProps:51 / useAttackJetProps:57 — `if (!attacker || !target) return null`.
+    for (const jet of ['attaque', 'defense'] as HostJet[]) {
       expect(hoteOrphelin({ ...ETAT_COMPLET[jet], battle: battleDe('personne') } as never, etape(jet)), `${jet} sans acteur`).toBe(true);
       expect(hoteOrphelin({ ...ETAT_COMPLET[jet], battle: null } as never, etape(jet)), `${jet} hors combat`).toBe(true);
     }

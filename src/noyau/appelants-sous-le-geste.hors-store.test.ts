@@ -18,6 +18,7 @@ import type { FlowDeScene as Flow } from '../data/schemas/defs-scenes/effets';
 import type { Combatant } from '../engine/types';
 import { texteRedige } from '../hote/journal.testkit';
 import { idDuTest, testOuvert } from './testDeScene.testkit';
+import { testEtendu } from './testEtendu.testkit';
 
 let banc: Banc;
 /** Le narratif du paquet de test, et deux documents que la sonde A ouvre l'un après l'autre. */
@@ -64,7 +65,7 @@ beforeEach(() => {
   banc.setState({
     screen: 'campaign', battle: null, mode: 'exploration', party: [heros(1), heros(2)], partyPos: { x: 2, y: 2 },
     flags: {}, etats: {}, journal: [], dialogue: null, document: null, pendingDesignationHeros: null,
-    pendingExtendedTest: null, pendingCascade: null, scheduledEffects: [],
+    pendingCascade: null, scheduledEffects: [],
     campaignNarratif: NARRATIF,
   });
   get().ensemencerLeTirage(7);
@@ -103,9 +104,9 @@ describe('déclencheurs de la même case (sonde A) : le suivant attend le geste 
       declencheur('t2', journal('SUIVANT')),
     ]) });
     checkTriggers(get, banc.setState);
-    expect(get().pendingExtendedTest).not.toBeNull();
+    expect(testEtendu(get())).not.toBeNull();
     expect(marqueurs()).toEqual([]);
-    get().jetAnnuler('testEtendu');
+    get().jetAnnuler('cascade');
     expect(marqueurs()).toEqual(['SUIVANT']);
   });
 

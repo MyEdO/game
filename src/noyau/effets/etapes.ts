@@ -100,7 +100,7 @@ export const ISSUES_DE_TEST_ETENDU = ['opsDuPorteur'] as const;
 export const TABLES = {
   issuesDeTestEtendu: {
     /** Les ops de `extendedTest.reussite`, sur celui qui l'a mené. HEPG 47 l.59 */
-    opsDuPorteur: (get, set, p, _total, done) => {
+    opsDuPorteur: (get, set, p, done) => {
       if (done) jouerFlowEntier(applyEffects(get, set, [{ type: 'ops', on: 'heros', heroId: String(p.outcome?.meta?.heroId), ops: p.outcome?.meta?.operationsDe as GameOp[] }], undefined, p.label));
     },
   } satisfies PartDeTable<'issuesDeTestEtendu', typeof ISSUES_DE_TEST_ETENDU>,

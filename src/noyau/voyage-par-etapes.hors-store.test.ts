@@ -243,7 +243,6 @@ function poursuivreJusquALArrivee(poserLeDe?: PoseDe, choisir?: ChoisitCle): num
   for (let i = 0; i < 400 && get().travelPlan; i++) {
     jours = Math.max(jours, (get().travelPlan?.log?.length ?? 0) + 1);
     if (get().pendingCascade) avanceEtapeCascade(get, poserLeDe, choisir);
-    else if (testOuvert(get())) { get().jetLancer('cascade', idDuTest(get())); get().jetValider('cascade'); }
     else if (get().pendingRest) get().fenetreValider('repos');
     else banc.reprendreTout();
     if (get().travelPlan?.log) log = get().travelPlan!.log!;

@@ -27,11 +27,11 @@ import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTes
 import { JET_DE_TEST } from '../engine/tests.testkit';
 import { t } from '../i18n';
 import type { CascadeRoll, CascadeStep } from './pendings/cascade';
-import type { PendingExtendedTest } from './pendings/testEtendu';
 import { cascadeDeTest, TESTE_DE_TEST } from './cascade.testkit';
 import { monoStep } from './rollSeam';
 import { cleDeFixture } from './noyau.testkit';
 import { fixtureText } from '../i18n/fixtureText';
+import { jetSeul, poserAuRound, testEtendu } from './testEtendu.testkit';
 
 const CAT_5E = catalogueDuJeu5e();
 const p5 = () => getTestPolicy(CAT_5E);
@@ -154,11 +154,10 @@ describe('Test étendu au 5e (CRB 076 l.111-113)', () => {
     const banc = ouvrirLeBanc({ catalogue: CAT_5E });
     const h = heros('H');
     banc.setState({ battle: null, party: [h] });
-    banc.getState().ouvrirLeTestEtendu({ actorId: h.id, label: 'Forcer', skillLabel: 'Force', characteristic: 'force', target: 40, drCible: 10 });
-    const p = banc.getState().pendingExtendedTest!;
-    banc.setState({ pendingExtendedTest: { ...p, total: 1, rounds: [{ id: 'round-1', interactive: true, result: { ...jet(70, 40), target: 40 } }] } });
-    banc.getState().jetValider('testEtendu');
-    expect(banc.getState().pendingExtendedTest).toBeNull();
+    banc.getState().ouvrirLeTestEtendu({ jet: jetSeul(h.id, 40), label: 'Forcer', drCible: 10 });
+    poserAuRound(banc, { result: { ...jet(70, 40), target: 40 } }, { total: 1 });
+    banc.getState().jetValider('cascade');
+    expect(testEtendu(banc.getState())).toBeNull();
   });
 
   it('une Dissipation qui échoue efface le cumul du lanceur et laisse le Sort', () => {
@@ -212,13 +211,11 @@ describe('règles du 4e sous le cœur 5e', () => {
 
   it('la voie d’inversion manuelle n’est pas offerte : Studieux sur une Recherche étendue (CRB 024 l.50-54)', () => {
     const banc = ouvrirLeBanc({ catalogue: CAT_5E });
-    const etendu: PendingExtendedTest = {
-      actorId: 'H', label: 'Recherche', skillLabel: 'Recherche', skill: { id: 'recherche' }, target: 55, drCible: 5, total: 0,
-      rounds: [{ id: 'round-1', interactive: true, result: { ...jet(64, 55), target: 55 } }],
-    };
-    banc.setState({ battle: null, party: [heros('H', [{ talentId: 'studieux', times: 1 }] as Combatant['talents'])], pendingExtendedTest: etendu });
-    expect(FLOWS.testEtendu.reverseAvailable(banc.getState, 'round-1')).toBe(false);
-    expect(FLOWS.testEtendu.fermetures(banc.getState, 'round-1').inverser).toBe('nonOffert');
+    banc.setState({ battle: null, party: [heros('H', [{ talentId: 'studieux', times: 1 }] as Combatant['talents'])] });
+    banc.getState().ouvrirLeTestEtendu({ jet: jetSeul('H', 55, { skill: { id: 'recherche' } }), label: 'Recherche', drCible: 5 });
+    poserAuRound(banc, { result: { ...jet(64, 55), target: 55 } });
+    expect(FLOWS.cascadeEnBande.reverseAvailable(banc.getState, 'H')).toBe(false);
+    expect(FLOWS.cascadeEnBande.fermetures(banc.getState, 'H').inverser).toBe('nonOffert');
   });
 });
 

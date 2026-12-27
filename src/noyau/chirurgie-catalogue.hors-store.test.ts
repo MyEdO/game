@@ -114,26 +114,22 @@ it('sans le Talent, la Guérison seule ne permet pas d’opérer', () => {
   expect(refusDeLActeALInfirmerie(banc.getState(), 'chirurgie')).not.toBeNull();
 });
 
-it('une réussite à zéro DR répare sans passe supplémentaire ni infection, même avec Aux Armes', () => {
-  for (const aa of [false, true]) {
-    const { valider } = operationDuCoeur({ aa, soinUtilise: false });
-    const patient = valider(49, true);
-    expect(patient.traumas).toEqual([]);
-    expect(patient.conditions).toEqual([]);
-    expect(patient.wounds.current).toBe(2);
-    expect(patient.soinRencontreUtilise).toBeFalsy();
-  }
+it.each([false, true])('une réussite à zéro DR répare sans passe supplémentaire ni infection (Aux Armes : %s)', (aa) => {
+  const { valider } = operationDuCoeur({ aa, soinUtilise: false });
+  const patient = valider(49, true);
+  expect(patient.traumas).toEqual([]);
+  expect(patient.conditions).toEqual([]);
+  expect(patient.wounds.current).toBe(2);
+  expect(patient.soinRencontreUtilise).toBeFalsy();
 });
 
-it('un échec laisse la plaie, seule la Maladresse coûte des PB sans rouvrir le soin de l’incident', () => {
-  for (const roll of [83, 88]) {
-    const { valider } = operationDuCoeur();
-    const patient = valider(roll, false);
-    expect(patient.traumas).toHaveLength(1);
-    expect(patient.conditions).toEqual([]);
-    expect(patient.wounds.current).toBe(roll === 88 ? 1 : 2);
-    expect(patient.soinRencontreUtilise).toBe(true);
-  }
+it.each([83, 88])('un échec (%i) laisse la plaie, seule la Maladresse coûte des PB sans rouvrir le soin de l’incident', (roll) => {
+  const { valider } = operationDuCoeur();
+  const patient = valider(roll, false);
+  expect(patient.traumas).toHaveLength(1);
+  expect(patient.conditions).toEqual([]);
+  expect(patient.wounds.current).toBe(roll === 88 ? 1 : 2);
+  expect(patient.soinRencontreUtilise).toBe(true);
 });
 
 it('le chirurgien emploie Soin aux animaux pour une bête', () => {

@@ -1,22 +1,14 @@
-import type { CharKey, ContexteDeTest } from '../../engine/types';
-import type { JetPose, CibleMesuree, DR } from '../../engine/tests';
-import type { RollParticipant, MultiPending, PendingBase } from '../rollFlowFactory';
-import type { SupportDetail } from '../../engine/skills';
-import type { RefDesignee } from '../../data/schemas/grammaire/ref';
+import type { Difficulty } from '../../engine/types';
+import type { CibleMesuree, DR } from '../../engine/tests';
+import type { PlayerText } from '../../i18n/playerText';
+import type { RollParticipant, MultiPending } from '../rollFlowFactory';
+import type { LigneMontee } from '../rollSeam';
 import type { IssueDeTestEtendu } from '../tablesPosees';
 import type { Suite } from './cloture';
 import type { CascadeStepMeta } from './etape';
 
-/** Une rangée d'un Round de Test Étendu (slot du flux multi SÉQUENTIEL) : le jet du meneur, qui ouvre son Round, ou celui
- *  d'un aidant, dont le DR s'ajoute au total partagé. CRB 076 l.115 */
-export interface ExtendedTestRound extends RollParticipant {
-  result: JetPose | null;
-  /** L'aidant qui jette cette rangée ; absent : le meneur (`PendingExtendedTest.actorId`). */
-  aidant?: string;
-}
-
-/** Un aidant d'un Test Étendu et la cible de son propre Test. CRB 076 l.115 */
-export type AidantDuTestEtendu = { id: string } & Omit<CibleMesuree, 'forcee' | 'drDAvantage'>;
+/** Un aidant d'un Test Étendu et la ligne de son propre Test. CRB 076 l.115 */
+export type AidantDuTestEtendu = { id: string; difficulty: Difficulty } & LigneMontee;
 /** Un héros qui frappe la porte : participant du flux MULTI PARALLÈLE (son propre jet + dégâts). */
 export interface ForceDoorParticipant extends RollParticipant {
   /** Arme choisie avant le jet (réglage `enfoncerLaPorte.arme`, `armesDEnfoncement`) ; absente = mains nues. */
@@ -48,46 +40,33 @@ export interface PendingDesignationHeros {
   suite?: Suite;
 }
 
-/** Test Étendu (LDB 12 l.172-174 : « atteindre un certain DR … les DR obtenus à chaque Round sont
- *  additionnés jusqu'à atteindre une valeur cible … Si le DR total passe en dessous de 0, recommencer
- *  depuis le début »). Flux multi SÉQUENTIEL : un Round à la fois (chacun son cycle Chance/Pacte/
- *  Résilience), le DR de chaque Round CUMULÉ — la réussite d'un Round DÉPEND du total des précédents.
- *  Ex. enfoncer une porte renforcée (DR cible 20). Le câblage par Round vit dans `FLOWS.testEtendu`,
- *  la progression (cumul + Round suivant + réussite) dans `jetValider('testEtendu')`. */
-export interface PendingExtendedTest extends PendingBase, Omit<CibleMesuree, 'forcee' | 'drDAvantage'> {
-  actorId: string; // qui effectue le Test (solo)
-  label: string; // « Enfoncer la porte »
-  skillLabel: string; // « Force » / « Athlétisme » (affichage)
-  /** Test lancé en STRUCTURE (Compétence + Spécialisation), lu par l'inversion (Talent, jeton) ; absent :
-   *  Test de la Caractéristique `characteristic`. LDB 12 l.42 */
-  skill?: RefDesignee;
-  characteristic?: CharKey;
-  /** Le contexte du Test. CRB 021 l.688 */
-  contexte?: ContexteDeTest;
-  drCible: number; // DR CUMULÉ à atteindre (LDB 12 : « une valeur cible »)
-  total: number; // DR cumulé courant (dépend des Rounds précédents → c'est ce qui rend le flux SÉQUENTIEL)
-  rounds: ExtendedTestRound[];
-  /** BORNE d'essais (Commerce d'opportunité, MDG 15 l.274-286 : « 10 DR en ≤ 3 tentatives ») — la
-   *  borne ATTEINTE sans réussir est une ISSUE (résolue par `outcome`), jamais une boucle infinie.
-   *  Absent = pas de plafond (crochetage/porte : on retente jusqu'à réussite ou renoncement). */
+/** Le Test étendu que joue l'étape `testEtendu` : ce qu'il garde d'un Round au suivant, une étape chacun, dont les rangées sont le
+ *  meneur puis ses aidants. LDB 12 l.170-185 ; CRB 076 l.111-115 */
+export interface TestEtendu {
+  /** Le DR cumulé à atteindre ; nul : un Test simple, qu'une réussite clôt. */
+  drCible: number;
+  /** Le DR cumulé des Rounds clos. */
+  total: number;
+  /** Le rang de ce Round, depuis 1. */
+  round: number;
+  /** Le nombre de Rounds au plus ; absent : jusqu'à la réussite ou au renoncement. MDG 15 l.274-286 */
   tentativesMax?: number;
-  /** Flag de scène posé à la RÉUSSITE (DR cumulé ≥ cible) — gate la suite (porte/serrure d'éditeur). */
+  /** Drapeau de scène posé à la réussite. */
   flag?: string;
-  /** SOUTIEN (LDB 12 l.187-196) : le meneur (`actorId`) lance, +10 par soutien plafonné au Bonus de
-   *  Caractéristique (`assistedTest`). Déjà FONDU dans `target` ; conservé pour l'affichage (« +20, 2 soutiens »). */
-  support?: SupportDetail;
-  /** Au `5e`, les aidants : chacun jette à chaque Round et son DR s'ajoute au total partagé. CRB 076 l.115 */
-  aidants?: AidantDuTestEtendu[];
-  /** Ceux qui ont jeté ou aidé aux Rounds clos (`participantsDuJet`). DSLF 095 l.5 */
-  impliques?: readonly string[];
-  /** Issue de DOMAINE en donnée (kind-agnostique — Commerce d'opportunité, artisanat futur…) : résolue
-   *  par la table `issuesDeTestEtendu` (calque de la table `appliers`) à la clôture du Test,
-   *  qu'il ait ATTEINT sa cible ou buté sur `tentativesMax`. `meta` = paramètres sérialisables (jamais de
-   *  closure — coop). Absent ⇒ le `flag`, à la réussite seule. */
+  /** L'issue de domaine (table `issuesDeTestEtendu`) jouée à la clôture du Test, réussi ou non ; ses paramètres sérialisables. */
   outcome?: { kind: IssueDeTestEtendu; meta?: CascadeStepMeta };
-  /** Le temps que prend chaque Round, en minutes, compté à la clôture ; l'arrêt en joue alors l'issue et le temps.
-   *  ADE3 24 l.17 */
+  /** Le temps que prend chaque Round, en minutes, compté à la clôture ; l'arrêt en joue alors l'issue et le temps. ADE3 24 l.17 */
   minutesParRound?: number;
+  /** Le DR de chaque jet raté des Rounds clos. DSLF 095 l.15-19 */
+  rates: readonly number[];
+  /** Ceux qui ont jeté ou aidé aux Rounds clos (`participantsDuJet`). DSLF 095 l.5 */
+  impliques: readonly string[];
   /** Le meneur y ignore ses pénalités de Critique (`testEtenduSansCritiques`). HEPG 45 l.73 */
   critiquesIgnorees?: true;
+}
+
+/** Un Test étendu clos, tel que son issue de domaine le lit : son dernier Round compris. */
+export interface TestEtenduClos extends TestEtendu {
+  label: PlayerText;
+  meneur: string;
 }
