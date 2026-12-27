@@ -1086,6 +1086,12 @@ function origineCalculee(identifiant, sf, contexte) {
   return module ? { module, nom: l.nom } : null;
 }
 
+const nomsParTable = new WeakMap();
+/** Les noms exportés que liste la table `fonctions`, tous modules réunis.
+ * @param {Readonly<Record<string, readonly string[]>>} fonctions @returns {ReadonlySet<string>} */
+const nomsDeLaTable = (fonctions) =>
+  nomsParTable.get(fonctions) ?? nomsParTable.set(fonctions, new Set(Object.values(fonctions).flat())).get(fonctions);
+
 /**
  * APPEL à une fonction DÉCLARÉE par son module : un callee `f` lié par un import nommé (renommé ou
  * non ; le nom exporté fait foi) ou `ns.f` sur un `import * as ns`, dont l'origine est une clé de
@@ -1098,9 +1104,14 @@ function origineCalculee(identifiant, sf, contexte) {
  */
 export function estAppelDeclare(appel, sf, fonctions, contexte) {
   exigerContexte(sf, contexte);
-  const liaison = liaisonDAppele(appel.expression, sf, ['*'], contexte);
+  const e = appel.expression;
+  const attendus = nomsDeLaTable(fonctions);
+  // Le symbole, un aller-retour au vérificateur, ne se demande qu'à un appel qui peut lier un nom de la table.
+  if (!(ts.isIdentifier(e) ? contexte.liaisonsDuNom(e.text).some((l) => attendus.has(l.importe.nom))
+    : ts.isPropertyAccessExpression(e) && attendus.has(e.name.text))) return null;
+  const liaison = liaisonDAppele(e, sf, ['*'], contexte);
   const nom = liaison?.nom;
-  if (!nom || !Object.values(fonctions).some((noms) => noms.includes(nom))) return null;
+  if (!nom || !attendus.has(nom)) return null;
   const module = contexte.module(liaison.spec);
   return module && (fonctions[module] ?? []).includes(nom) ? nom : null;
 }
@@ -1130,9 +1141,13 @@ export function sansDeclarationsDeMetadonnees(fichier, sourceFile, checker) {
       n.forEachChild(walk);
     };
     walk(sf);
-    let texte = fichier.text;
-    for (const [debut, fin] of plages.sort((a, b) => b[0] - a[0])) texte = texte.slice(0, debut) + texte.slice(debut, fin).replace(/[^\r\n]/g, ' ') + texte.slice(fin);
-    return texte;
+    const morceaux = [];
+    let lu = 0;
+    for (const [debut, fin] of plages.sort((a, b) => a[0] - b[0])) {
+      morceaux.push(fichier.text.slice(lu, debut), fichier.text.slice(debut, fin).replace(/[^\r\n]/g, ' '));
+      lu = fin;
+    }
+    return morceaux.join('') + fichier.text.slice(lu);
   });
 }
 
