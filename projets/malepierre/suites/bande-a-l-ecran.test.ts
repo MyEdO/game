@@ -2,6 +2,8 @@
 /** Ce que la bande de Malepierre décide à l'écran, joué au clic : ses lieutenants, le plan qu'un membre suit seul, la piste d'une autre
  *  bande. MyEdO/game#7875 */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { idsDeTest } from '../../../src/engine/idsDeTest.testkit';
+import { itemFromTrappingById } from '../../../src/engine/items';
 import { mondeEnVue } from '../../../src/noyau';
 import { stockageEnMemoire } from '../../../src/lib/stockage.testkit';
 import type { Stockage } from '../../../src/lib/stockage';
@@ -37,10 +39,9 @@ function menerALaScene(p: Page): void {
   }
   expect(p.$(AUX_ORDRES), 'la scène, et les ordres à donner').not.toBeNull();
 }
-/** Finit la semaine sans ordre, depuis la carte. */
-function finirLaSemaine(p: Page): void {
-  presser('o');
-  presser('Enter');
+/** Passe la semaine au camp. */
+function resterAuCamp(p: Page): void {
+  presser('r');
   menerALaScene(p);
 }
 
@@ -79,7 +80,7 @@ describe('les décisions de la bande à l’écran (MyEdO/game#7875)', () => {
     rangDe(second);
     p.clic('.joueur-de-campagne [data-id="lieutenant"]');
     fermer();
-    finirLaSemaine(p);
+    resterAuCamp(p);
     expect(rangDe(second), 'la fondation passée').toEqual({ rang: null, geste: 'Nommer lieutenant', refus: expect.stringContaining('pas survécu à assez de batailles') });
   }, 120_000);
 
@@ -125,6 +126,76 @@ describe('les décisions de la bande à l’écran (MyEdO/game#7875)', () => {
     expect(p.$('.gs-fiche .gs-onglets > .tenu')?.textContent, 'de retour à la bande, donner ouvre ce qu’il possède').toBe('Possessions');
   }, 120_000);
 
+  /** La bande `p` reprise, `sac` au sac de son premier membre. */
+  const chargee = (p: Page, sac: Record<string, number>): Page => {
+    const save = lireLaSauvegarde(p.stockage, JOUEUR, AUTO_SLOT)!;
+    const [chef] = save.data.party;
+    chef.items = [...chef.items ?? [], ...Object.entries(sac).flatMap(([id, n]) => Array.from({ length: n }, (_, i) => ({ ...itemFromTrappingById(id, idsDeTest)!, uid: `${id}-${i}` })))];
+    const stockage = stockageEnMemoire();
+    ecrireLaSauvegarde(stockage, JOUEUR, AUTO_SLOT, save);
+    return ouvrirLaPage(stockage);
+  };
+  const sac = (p: Page, k = 0) => (p.gardee()!.party[k].items ?? []).map((i) => i.trappingId);
+  const combien = (p: Page, id: string, k = 0) => sac(p, k).filter((x) => x === id).length;
+
+  it('trop chargé : le départ refusé mène à qui déborde, la bande se répartit la charge d’un geste et le dit', () => {
+    const p = chargee(enVille(), { marchandises: 60 });
+    const chef = p.gardee()!.party[0];
+    presser('o');
+    const versLaBande = '.carte-du-tour [data-alleger]';
+    for (const lieu of p.tous('.carte-du-tour .lieux .lieu[data-lieu] .prise')) {
+      if (!p.$(versLaBande)) lieu.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    }
+    expect(p.$(versLaBande)?.textContent, 'le geste de la carte, à la place du départ fermé').toBe(`Alléger ${chef.label}`);
+    p.clic(versLaBande);
+    expect([p.$('.gs-compagnie .gs-panneau h2')?.textContent, p.$('.gs-compagnie .gs-panneau .gs-mesure.passee small')?.textContent], 'son sac, et ce qu’il lui coûte').toEqual([chef.label, expect.stringContaining('Ne peut plus avancer')]);
+    const mesures = () => p.tous('.gs-compagnie .gs-compagnon .gs-mesure.passee').length;
+    expect(mesures()).toBe(1);
+    p.clic('.gs-compagnie [data-jeu*="repartirLaCharge"]');
+    expect(combien(p, 'marchandises')).toBeLessThan(60);
+    expect(p.$('.gs-compagnie .gs-dit')?.textContent).toMatch(/objets changent de sac/);
+  }, 120_000);
+
+  it('des objets identiques tiennent sur une ligne : on en donne un, quelques-uns ou tous, sans perdre sa page ; le suivant du sac se choisit alors', () => {
+    const p = chargee(enVille(), { epee: 4, marchandises: 2 });
+    const [, second] = p.gardee()!.party;
+    p.clic(`${EN_SCENE} .gs-membre`);
+    p.clic('.gs-fiche [data-onglet-de-fiche="possessions"]');
+    p.clic('.gs-fiche [data-id="possession/epee-0"]');
+    const titre = () => p.$('.gs-fiche .gs-panneau h2')!.textContent;
+    const nombres = () => p.tous('.gs-fiche [data-id^="combien/"]').map((b) => [b.textContent, b.getAttribute('aria-pressed') === 'true']);
+    const avant = combien(p, 'epee', 1);
+    expect(nombres()).toEqual([['Un', true], ['2', false], ['3', false], ['Tout', false]]);
+    p.clic('.gs-fiche [data-id="donner"]');
+    const aLui = `.gs-fiche .gs-corps [data-id^="donner/"][data-jeu*="${second.id}"]`;
+    p.clic(aLui);
+    expect([combien(p, 'epee'), combien(p, 'epee', 1) - avant, titre(), p.$('.gs-fiche .gs-onglets > .tenu')!.textContent], 'un seul part, la même ligne reste ouverte').toEqual([3, 1, 'Épée', 'Possessions']);
+    p.clic('.gs-fiche [data-id="combien/2"]');
+    p.clic(aLui);
+    expect([combien(p, 'epee'), nombres()], 'deux d’un coup').toEqual([1, []]);
+    p.clic(aLui);
+    expect(combien(p, 'epee')).toBe(0);
+    expect([p.$('.gs-fiche h1')!.textContent, p.$('.gs-fiche .gs-tuile[aria-pressed="true"]')?.dataset.id, p.$(aLui) !== null], 'le suivant de son sac, le don toujours ouvert')
+      .toEqual([p.gardee()!.party[0].label, 'possession/marchandises-0', true]);
+    p.clic('.gs-fiche [data-id="combien/2"]');
+    p.clic('.gs-fiche .gs-panneau footer [data-id="poser"]');
+    expect(combien(p, 'marchandises'), 'tous au sol').toBe(0);
+  }, 120_000);
+
+  it('poser tout le butin se confirme une fois, sa valeur dite, et laisse ce qu’il porte, tient et mange', () => {
+    const p = chargee(enVille(), { epee: 2, marchandises: 3, ration: 1 });
+    const portes = p.gardee()!.party[0].items!.filter((i) => i.equipped).map((i) => i.uid);
+    p.clic(`${EN_SCENE} .gs-membre`);
+    p.clic('.gs-fiche [data-onglet-de-fiche="possessions"]');
+    const poser = '.gs-fiche .gs-a-confirmer [data-id="poser-le-butin/tout"]';
+    expect(p.$(poser)).toBeNull();
+    presser('t');
+    expect([p.$(`${poser} b`)!.textContent, p.$(`${poser} small`)!.textContent]).toEqual([expect.stringMatching(/^Poser \d+ objets$/), expect.stringMatching(/^Ils valent .*\d/)]);
+    p.clic(poser);
+    expect([combien(p, 'marchandises'), combien(p, 'ration') > 0, p.$('.gs-a-confirmer')]).toEqual([0, true, null]);
+    expect(p.gardee()!.party[0].items!.map((i) => i.uid)).toEqual(expect.arrayContaining(portes));
+  }, 120_000);
+
   it('à la fiche d’un membre, à côté de « Suivre le plan », le réglage qui le lui laisse suivre seul', () => {
     const p = ouvrirLaPage();
     p.choisir('bande-de-mordheim');
@@ -140,40 +211,21 @@ describe('les décisions de la bande à l’écran (MyEdO/game#7875)', () => {
     expect([p.gardee()!.party[0].suitSonPlan, plaques()[1]]).toEqual([false, 'Suit son plan seul : non']);
   }, 60_000);
 
-  it('sur la carte, le panneau d’une bande en vue met la bande du groupe sur sa piste ; l’ordre donné se montre, et se retire du même geste', () => {
+  it('sur la cité, le lieu où se voit une bande offre de la suivre : l’ordre joue la semaine, et la bande rentre (MyEdO/game#7875)', () => {
     const p = enVille();
     const suivie = () => mondeEnVue(p.gardee()!)!.compagnies.find((c) => c.piste);
-    for (let n = 0; n < 6 && !suivie(); n++) {
-      finirLaSemaine(p);
-    }
+    for (let n = 0; n < 6 && !suivie(); n++) resterAuCamp(p);
     const proie = suivie()!;
-    expect(proie.piste).toMatchObject({ refus: null, donne: false });
-    const { groupe, tour } = (({ compagnieDuGroupe, tourDeCampagne }) => ({ groupe: compagnieDuGroupe, tour: tourDeCampagne!.numero }))(p.gardee()!);
-    const surSaPiste = (page: Page) => {
-      presser('o');
-      page.$(`.carte-du-tour [data-compagnie="${proie.id}"]`)!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
-      return page.$('.carte-du-tour .fiche-de-la-carte [data-jeu*="ordonner"]');
-    };
-    const save = p.stockage.getItem(p.cle)!;
-    const geste = surSaPiste(p);
-    expect(geste?.textContent).toBe('Suivre sa piste');
-    p.cliquer(geste);
+    expect(proie.piste).toMatchObject({ refus: null });
+    const { compagnieDuGroupe: groupe, tourDeCampagne } = p.gardee()!;
+    p.clic(AUX_ORDRES);
+    p.clic(`.gs-quartier[data-quartier="${(proie.ou as { lieu: string }).lieu}"]`);
+    p.clic(`.gs-cite [data-id="suivre/${proie.id}"]`);
     menerALaScene(p);
     const s = p.gardee()!;
-    expect(s.tourDeCampagne!.numero, 'l’ordre donné finit la semaine').toBe(tour + 1);
+    expect(s.tourDeCampagne!.numero, 'l’ordre donné finit la semaine').toBe(tourDeCampagne!.numero + 1);
     expect(s.faitsDuTour.flatMap(({ fait }) => (fait.genre === 'piste' ? [[fait.compagnie.id, fait.suivie.id]] : []))).toEqual([[groupe, proie.id]]);
-
-    const stockage = stockageEnMemoire();
-    stockage.setItem(p.cle, save);
-    const o = partie.recharger(lireLaSauvegarde(stockage, JOUEUR, AUTO_SLOT)!);
-    o.partie.envoyer({ type: proie.piste!.geste.verbe, args: proie.piste!.geste.args } as never);
-    ecrireLaSauvegarde(stockage, JOUEUR, AUTO_SLOT, partie.sauver(o, '2026-01-01T00:00:00.000Z'));
-    o.partie.fermer();
-    const relue = ouvrirLaPage(stockage);
-    const donne = surSaPiste(relue);
-    expect([donne?.textContent, relue.$('.carte-du-tour .cartouche .etiquette')?.textContent]).toEqual(['Ne plus suivre sa piste', `Suivre sa piste · ${proie.nom}`]);
-    relue.cliquer(donne);
-    expect([relue.gardee()!.tourDeCampagne!.numero, relue.gardee()!.tourDeCampagne!.ordres[groupe], relue.$('.carte-du-tour .fiche-de-la-carte [data-jeu*="ordonner"]')?.textContent])
-      .toEqual([tour, { verbe: 'tenir' }, 'Suivre sa piste']);
+    const moi = s.compagnies.find((c) => c.id === groupe)!;
+    expect(moi.position?.lieu, 'rentrée').toBe(moi.camp);
   }, 240_000);
 });

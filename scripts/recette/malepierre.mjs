@@ -34,42 +34,36 @@ const SIGNALEMENTS = fileURLToPath(new URL('../../dist/malepierre-recette', impo
 /** L'écran du joueur que la page montre. */
 const JOUEUR = '.joueur-de-campagne:not([hidden])'
 const LANCER = `${JOUEUR} [data-geste="commencer"]`
-/** La scène où marche la bande, son geste qui ouvre la carte, et celui de la carte qui finit la semaine. */
+/** La scène où vit la bande, son geste qui ouvre la carte de sa semaine, et cette carte. */
 const SCENE = `${JOUEUR} .grande-scene:not([hidden])`
-const ORDRES = `${SCENE} .gs-lieu [data-ouvrir="carte"]:visible`
-const TOUR = `${JOUEUR} .carte-du-tour [data-tour]:enabled:visible`
-/** Mène la bande de `page`, de son camp ou de sa rue, à `quartier`, et finit sa semaine. */
+const ORDRES = `${SCENE} .gs-fil [data-ouvrir="carte"]:visible`
+const CITE = `${SCENE} .gs-cite`
+/** Fait sortir la bande de `page`, de son camp, dans le quartier `quartier`. */
 async function partir(page, quartier) {
-  const sorties = page.locator(`${SCENE} .gs-sortie[data-partir]`)
-  const vers = sorties.filter({ hasText: quartier })
-  await sorties.first().waitFor()
-  if (!await vers.count()) await sorties.click()
-  await vers.click()
-  // La bande marche jusqu'à la sortie, puis la scène s'efface.
-  await page.locator(ORDRES).waitFor({ state: 'hidden' })
+  await page.locator(ORDRES).click()
+  await page.locator(`${SCENE} .gs-quartier.offert > .gs-plaque`).filter({ hasText: quartier }).click()
+  await page.locator(`${CITE} [data-id="sortir"]`).click()
+  await page.locator(CITE).waitFor({ state: 'hidden' })
 }
 /** Le siège de la page à la table en ligne, sa bande sans survivant ou sa campagne finie. */
 const FINI = `${JOUEUR} .siege[aria-current]:has-text("Sans semaine à jouer"):visible`
 /** Le siège de la page quand une autre bande de joueur tient la semaine du lieu. */
 const ENSUITE = `${JOUEUR} .siege[aria-current]:has-text("Attend son tour"):visible`
-/** Le geste mis en avant de la fenêtre qui tient la main au combat, sa fin, et les cartes d'un choix qu'elle laisse à trancher. */
-const GESTE_ARME = '.main [data-zone="fenetre.gestes"] .plaque.armee[data-jeu], .main .ecran-plein :is(#fin, [data-piece="issue"]) [data-jeu]'
-const CARTE_A_CHOISIR = '.main #jet [data-place^="fenetre/carte-"] [data-jeu]'
+/** Le geste mis en avant de la fenêtre qui tient la main au combat, sa fin, et les lignes d'un choix qu'elle laisse à trancher. */
+const GESTE_ARME = '.main .gs-devant .gs-appel[data-jeu], .main .gs-fenetre .gs-ligne.tenu[data-jeu]'
+const CARTE_A_CHOISIR = '.main .gs-fenetre .gs-ligne[data-jeu]'
 /** Le rond qui saute à la fin de ce qui se déroule, redessiné à chaque pas du combat. */
 const PASSER = `${JOUEUR} .combat :is(.chrome-du-combat, .attente-du-tour) #fin [data-jeu]`
 /** Les gestes qui mènent une fenêtre du groupe hors combat ; une bande croisée s'attaque ; une carte déjà retenue ne se represse pas. */
 const SUITE = [`${JOUEUR} .vue [data-jeu*='"attaquer"']:not(.armee):visible`, `${JOUEUR} .vue :is([data-zone], [data-place]) .plaque.armee:not(.carte)[data-jeu]:not([data-jeu*='"jetRegler"']):enabled:visible`,
   ...['jetValider', 'jetLancer', 'fenetreValider'].map((v) => `${JOUEUR} .vue [data-jeu*="${v}"]:enabled:visible`)].join(', ')
 
-/** Une carte du choix que la fenêtre du groupe laisse à trancher, quand rien d'autre ne la mène. */
-const CARTE = `${JOUEUR} .vue [data-place^="fenetre/carte-"] [data-jeu][aria-pressed="false"]:enabled:visible`
+/** Une ligne du choix que la fenêtre du groupe laisse à trancher, quand rien d'autre ne la mène. */
+const CARTE = `${JOUEUR} .vue .gs-fenetre .gs-ligne[data-jeu]:visible`
 
-/** La visite d'un site gagné, et ses gestes dans l'ordre : partir, fouiller, quitter, entrer. */
-const AU_LIEU = `${SCENE} .gs-lieu:has([data-touche="A"])`
-const AU_SITE = ['fouillerLeSite', 'quitterLeSite'].map((v) => `${SCENE} .gs-conversation [data-jeu*="${v}"]`)
-const VISITE = [AU_LIEU, ...AU_SITE].map((s) => `${s}:visible`).join(', ')
-const GESTES_DE_LA_VISITE = [`${AU_LIEU} [data-repartir]`, ...AU_SITE, `${AU_LIEU} [data-offre="site"]`,
-  `${JOUEUR} .vue [data-jeu*="fenetreFermer"]:enabled`]
+/** Le geste qui ferme la fouille lue, et celui d'une fenêtre qui n'attend que d'être fermée. */
+const LUE = `${SCENE} [data-fouille-lue]:visible`
+const FERMER = `${JOUEUR} .vue [data-jeu*="fenetreFermer"]:enabled:visible`
 
 /** Le geste qui joue d'un coup toute la bande de Tests ouverte. */
 const TOUT_RESOUDRE = `${JOUEUR} .vue [data-jeu*='"jetLancer","args":["cascade"]']:enabled:visible`
@@ -164,14 +158,14 @@ async function jouerLaBataille(page) {
   assert.equal(await combat.isVisible(), false, 'la bataille reste ouverte')
 }
 
-/** Joue ce que la page demande au joueur hors des ordres de sa semaine : une fenêtre du groupe, un geste de sa visite d'un
- *  site, ou sa bataille entière ; vrai pour celle-ci. */
+/** Joue ce que la page demande au joueur hors des ordres de sa semaine : une fenêtre du groupe, sa fouille à lire,
+ *  ou sa bataille entière ; vrai pour celle-ci. */
 async function repondre(page) {
   if (await page.locator(`${JOUEUR} .combat`).isVisible()) {
     await jouerLaBataille(page)
     return true
   }
-  const gestes = [TOUT_RESOUDRE, SUITE, CARTE, ...await page.locator(VISITE).count() ? GESTES_DE_LA_VISITE : []]
+  const gestes = [TOUT_RESOUDRE, SUITE, CARTE, LUE, FERMER]
   for (const geste of gestes) {
     const bouton = await page.locator(geste).first().elementHandle({ timeout: 100 }).catch(() => null)
     if (!bouton) continue
@@ -189,7 +183,7 @@ async function menerALaScene(page, rendu = `${ORDRES}, ${FINI}`) {
   const combat = `${JOUEUR} .combat:visible`
   let batailles = 0
   for (let n = 0; n < 300; n++) {
-    await page.locator(`${rendu}, ${SUITE}, ${CARTE}, ${VISITE}, ${combat}`).first().waitFor()
+    await page.locator(`${rendu}, ${SUITE}, ${CARTE}, ${LUE}, ${FERMER}, ${combat}`).first().waitFor()
     if (!await page.locator(combat).count() && await page.locator(rendu).count()) return batailles
     if (await repondre(page)) batailles++
   }
@@ -390,7 +384,8 @@ async function ouvrirLeJoueur(nom, relay, erreurs, { cadence, garde = {}, densit
       await menerALaScene(page)
       if (!await page.locator(ORDRES).count()) return
       await clic(ORDRES)
-      await clic(TOUR)
+      await clic(`${CITE} [data-interlude]`)
+      await menerALaScene(page, `${ORDRES}, ${FINI}, ${ENSUITE}, ${JOUEUR} .table-en-ligne:visible`)
     },
     dit: () => page.locator('body').textContent(),
     /** Ferme le navigateur ; rend ce qu'il garde. */

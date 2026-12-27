@@ -146,6 +146,8 @@ export interface ChoixDesFenetres {
     releverLePrix: IdDObjet;
     /** L'achat payé que prend le héros de la rangée. */
     repartition: IdDeLigneDeRepartition;
+    /** Pour qui se prend le prochain article ; `null` : la répartition le dira. MyEdO/game#7875 */
+    destinataire: IdDeMembre | null;
     /** Le membre dont la bourse paie le panier ; `null` : la cotisation du groupe. */
     payeur: IdDeMembre | null;
     /** Titulaire du rabais de l'intermède et article auquel il s'applique. CRB 047 l.41 */
@@ -397,7 +399,7 @@ export const CHOIX_DES_FENETRES = {
     ajouterALaVente: reprenable, retirerDeLaVente: reprenable, viderLaVente: reprenable,
     baisserLePrix: reprenable, releverLePrix: reprenable, repartition: duHerosParLeMonde,
     beneficiaireDuRabais: reprenable, articleAuRabais: reprenable,
-    payeur: reprenable, jugerLeDressage: figeParLeMonde, payer: figeParLeMonde, vendre: figeParLeMonde, refuser: figeParLeMonde, marchander: figeParLeMonde, chercher: figeParLeMonde, reparer: figeParLeMonde,
+    destinataire: reprenable, payeur: reprenable, jugerLeDressage: figeParLeMonde, payer: figeParLeMonde, vendre: figeParLeMonde, refuser: figeParLeMonde, marchander: figeParLeMonde, chercher: figeParLeMonde, reparer: figeParLeMonde,
     trocCeder: reprenable, trocRecevoir: reprenable, trocQuantite: reprenable, troquer: figeParLeMonde,
   },
   butin: { ligne: duHerosParLeMonde },

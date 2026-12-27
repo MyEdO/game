@@ -1193,11 +1193,11 @@ export const TABLES = {
       }
       if (cat['oups.json']) {
         const rows = oupsTable(cat);
-        tables.set('oups', { label: dataLabel(documentDesOups(cat).label), die: oupsDie(cat), rows, lines: (jet) => [findTableEntry(rows, jet).label], entryCategory: 'oups' });
+        tables.set('oups', { label: dataLabel(documentDesOups(cat).label), die: oupsDie(cat), rows, lines: (jet) => [findTableEntry(rows, jet).label], entryCategory: 'oups', seLit: true });
       }
       for (const [id, table] of tablesDIncidentDeTir(cat)) {
         const rows = [...table.entries];
-        tables.set(id, { label: tr('step.incidentDeTir'), die: deDeLaTableTiree(table), rows, lines: (jet) => [findTableEntry(rows, jet).label], entryCategory: 'issuesDIncidentDeTir' });
+        tables.set(id, { label: tr('step.incidentDeTir'), die: deDeLaTableTiree(table), rows, lines: (jet) => [findTableEntry(rows, jet).label], entryCategory: 'issuesDIncidentDeTir', seLit: true });
       }
       return tables;
     }),

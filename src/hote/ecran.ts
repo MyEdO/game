@@ -660,13 +660,13 @@ function jetDeLaLigne(etat: Jeu & { readonly catalogue?: Catalogue }, id: string
     ? renvoyable(r.genre === 'competence' ? 'skills' : 'characteristics', r.id, l.test, cat) : null;
   const apercu = teste && apercuDuRenvoyable(teste, cat);
   const nomme = apercu ? { apercu } : {};
-  const chances = l.genre === 'test' && etat.scene && !etat.battle && l.etat !== 'masque' ? chancesDeLaLigne(l, cat) : null;
+  const chances = l.genre === 'test' && etat.scene && l.etat !== 'masque' ? chancesDeLaLigne(l, cat) : null;
   switch (l.genre) {
     case 'test':
       if (l.etat === 'masque') return jet(id, { ...qui, libelle: l.test, resultat: t('ecran.jet.cache') });
       return jet(id, {
         ...qui, ...nomme, ...(l.poste ? { poste: l.poste } : {}), ...(l.objet ? { objet: l.objet } : {}), ...(l.porteur ? { porteur: l.porteur } : {}), libelle: l.test, cible: l.cible === null ? null : t('ecran.jet.cible', { cible: l.cible }), modificateurs: [...(l.porteurHorsDeVue ? [] : puces(id, cat, l.mods, l.modsDR, l.sources)), ...(l.jet?.ecarte === undefined ? [] : [puce(`${id}/ecarte`, t('ecran.jet.deEcarte'), String(l.jet.ecarte))])],
-        ...(chances === null ? {} : { chances: t(l.sources?.some((x) => x.sens === 'avantage') ? 'ecran.jet.chances.avantage' : 'ecran.jet.chances', { chances }) }),
+        ...(chances === null ? {} : { chances: { pourcent: chances, dit: t(l.sources?.some((x) => x.sens === 'avantage') ? 'ecran.jet.chances.avantage' : 'ecran.jet.chances', { chances }) } }),
         ...(l.jet ? {
           resultat: String(l.jet.d100),
           dr: l.jet.dr === null || l.seuil ? null : t('ecran.jet.dr', { dr: avecSigne(l.jet.dr) }),
@@ -1145,6 +1145,13 @@ function ecranDuLieu(etat: Jeu & { readonly catalogue?: Catalogue }, p: Projecti
 /** Un choix de valeurs en boutons, en liste au-delà de `CHOIX_EN_BOUTONS`. */
 const typeDuChoix = (n: number): Choix['type'] => (n > CHOIX_EN_BOUTONS ? 'liste' : 'choix');
 
+/** Ce que la clôture de l'interlude `itl` fera payer : les établissements qui y perdraient un niveau, les dettes et les quotas de ses membres. */
+export const echeancesDeLInterlude = (itl: NonNullable<Projection['interlude']>) => [
+  ...itl.entretiensManques.map((e, i) => ligne(`repit/entretien/${i}`, t('ecran.repit.entretien', e), 'alerte')),
+  ...itl.dettes.map((d, i) => ligne(`repit/dette/${i}`, t(!d.payee ? 'ecran.repit.detteEntiere' : d.reste ? 'ecran.repit.detteDue' : 'ecran.repit.dettePayee', { nom: d.nom, payee: formatMoney(d.payee ?? fromBrass(0)), reste: formatMoney(d.reste ?? fromBrass(0)) }), d.reste ? 'alerte' : 'neutre')),
+  ...itl.quotas.map((q, i) => ligne(`repit/quota/${i}`, t(q.paye ? 'ecran.repit.quotaPaye' : 'ecran.repit.quotaDu', { nom: q.nom, sorte: q.sorte, montant: formatMoney(q.montant) }), q.paye ? 'neutre' : 'alerte')),
+];
+
 /** L'interlude ouvert (`Projection.interlude`) : sa durée, son rythme au détail (`RYTHME_DES_ACTIVITES`), l'événement
  *  régional, la perte de la clôture, les établissements qui y perdraient un niveau et les quotas de ses membres ; chaque héros en entité, ses Activités restantes en jauge sur celles qu'il a
  *  reçues, ses PX, sa bourse et l'Événement de sa période en puces, l'Activité qu'il compose en entité à son nom, son
@@ -1162,9 +1169,7 @@ function herosDeLInterlude(etat: Jeu & { readonly catalogue?: Catalogue }, p: Pr
     })),
     ...(itl.regional ? [ligne('repit/regional', t('ecran.repit.regional', { evenement: itl.regional.nom }))] : []),
     ...(itl.gaspille ? [ligne('repit/cloture', t('ecran.repit.cloture', { montant: formatMoney(itl.gaspille) }), 'alerte')] : []),
-    ...itl.entretiensManques.map((e, i) => ligne(`repit/entretien/${i}`, t('ecran.repit.entretien', e), 'alerte')),
-    ...itl.dettes.map((d, i) => ligne(`repit/dette/${i}`, t(!d.payee ? 'ecran.repit.detteEntiere' : d.reste ? 'ecran.repit.detteDue' : 'ecran.repit.dettePayee', { nom: d.nom, payee: formatMoney(d.payee ?? fromBrass(0)), reste: formatMoney(d.reste ?? fromBrass(0)) }), d.reste ? 'alerte' : 'neutre')),
-    ...itl.quotas.map((q, i) => ligne(`repit/quota/${i}`, t(q.paye ? 'ecran.repit.quotaPaye' : 'ecran.repit.quotaDu', { nom: q.nom, sorte: q.sorte, montant: formatMoney(q.montant) }), q.paye ? 'neutre' : 'alerte')),
+    ...echeancesDeLInterlude(itl),
     ...(itl.achats ?? []).map((g) => boutonDuNoyau(`repit/achats/${g.id}`, g, cat)),
     ...itl.heros.map((h): Entite => ({
       type: 'entite', id: `repit/${h.id}`, ton: h.restantes ? 'neutre' : 'alerte', nom: h.nom,
@@ -1206,40 +1211,60 @@ function lieuDUneActivite(etat: Jeu & { readonly catalogue?: Catalogue }, heroId
 /** La catégorie du Compendium des valeurs d'un axe de l'interlude, dont chacune montre l'aperçu au survol. */
 const CATEGORIE_DE_L_AXE: Readonly<Partial<Record<string, string>>> = { activite: 'activities', talent: 'talents', ouvrage: 'trappings', sort: 'spells', benediction: 'spells', dieu: 'gods' };
 
-/** Les choix, les Activités jouées par leur verbe et le formulaire de dépôt d'un héros de l'interlude, chaque valeur
- *  sous l'aperçu de l'entrée du catalogue qu'elle prend (`CATEGORIE_DE_L_AXE`), chaque geste au lieu de la ville où il se
- *  joue. */
-function gestesDActiviteDeLInterlude(etat: Jeu & { readonly catalogue?: Catalogue }, h: NonNullable<Projection['interlude']>['heros'][number]): Element[] {
+type HerosDInterlude = NonNullable<Projection['interlude']>['heros'][number];
+type JeuDeLInterlude = Jeu & { readonly catalogue?: Catalogue };
+
+/** L'aperçu de l'entrée `id` de la catégorie `categorie` du Compendium, sous le nom `nom`. */
+const apercuDeLEntree = (cat: Catalogue, categorie: string | undefined, id: unknown, nom: string) => (categorie && typeof id === 'string' ? apercuDuRenvoyable(renvoyable(categorie, id, nom, cat), cat) : undefined);
+
+/** Le dessin de l'Activité `id` et le lieu où le héros `heroId` la mène (`lieuDUneActivite`). */
+const aSonLieu = (etat: JeuDeLInterlude, heroId: string, id: string, forces: ReturnType<typeof forcesAPreparer> = null) => ({ dessin: entreeDe('activities', id, catalogueDu(etat))?.icon, ...lieuDUneActivite(etat, heroId, id, forces) });
+
+/** Les choix de l'Activité que compose le héros `h` de l'interlude, chaque valeur sous l'aperçu de l'entrée du catalogue qu'elle prend
+ *  (`CATEGORIE_DE_L_AXE`). */
+export function compositionDeLInterlude(etat: JeuDeLInterlude, h: HerosDInterlude): (Choix | Formulaire)[] {
   const cat = catalogueDu(etat);
-  const apercu = (categorie: string | undefined, id: unknown, nom: string) => (categorie && typeof id === 'string' ? apercuDuRenvoyable(renvoyable(categorie, id, nom, cat), cat) : undefined);
+  const heros = porteurParId(etat, h.id);
+  return h.composition.map((c): Choix | Formulaire => c.quantite || c.texte ? formulaireDuNoyau(
+    `${c.axe}/${h.id}`, t('verbe.valider'), { geste: { verbe: VERBE_DE_CHOIX, args: ['interlude', c.axe] }, refus: null }, [
+      { id: 'valeur', ton: 'neutre', nom: 'valeur', optionnel: false, libelle: c.libelle, ...(c.quantite ? { type: 'saisieNombre', ...c.quantite } : { type: 'saisieTexte', valeur: c.texte?.valeur ?? '' }) },
+      { type: 'fixe', id: 'pid', nom: 'pid', optionnel: false, valeur: h.id },
+    ], cat,
+  ) : ({
+    type: typeDuChoix(c.valeurs.length), id: c.axe, ton: 'neutre', libelle: c.libelle, focus: false, refus: null,
+    valeurs: c.valeurs.map((v, i) => ({
+      ...boutonDeGeste(`${c.axe}/${i}`, avecCout(v.libelle, v.cout), v.geste, humanizeRefus(v.refus, cat), v.choisie), apercu: apercuDeLEntree(cat, CATEGORIE_DE_L_AXE[c.axe], v.geste.args[2], v.libelle),
+      ...(c.axe === 'activite' && typeof v.geste.args[2] === 'string' ? { detail: trahison(etat, heros, [{ trigger: 'onActivite', activite: v.geste.args[2] }]) } : {}),
+      ...(c.axe === 'activite' ? aSonLieu(etat, h.id, String(v.geste.args[2])) : {}),
+    })),
+  }));
+}
+
+/** Le formulaire de dépôt du héros `h` à la banque, chaque genre nommé ; aucun quand il n'y dépose pas. LDB 23 l.164-176 */
+export function depotDeLInterlude(etat: JeuDeLInterlude, h: HerosDInterlude): Formulaire[] {
+  const cat = catalogueDu(etat);
+  return h.depot ? [{ ...formulaireDuNoyau(`depot/${h.id}`, t('ecran.repit.depot'), h.depot, h.depot.refus ? [] : [
+    saisieDeValeurs('genre', t('ecran.repit.genre'), h.depot.genres.map((g) => ({ ...g, libelle: t(`interlude.genre.${g.valeur}`), refus: humanizeRefus(g.refus, cat) }))),
+    { type: 'saisieNombre', id: 'montant', ton: 'neutre', nom: 'montant', optionnel: false, libelle: t('ecran.repit.montant'), valeur: h.depot.pas, min: h.depot.pas, max: h.depot.max, pas: h.depot.pas },
+  ], cat), lieu: laBanque(cat) }] : [];
+}
+
+/** Les choix (`compositionDeLInterlude`), les Activités jouées par leur verbe et le dépôt (`depotDeLInterlude`) d'un héros de l'interlude,
+ *  chaque geste au lieu de la ville où il se joue. */
+function gestesDActiviteDeLInterlude(etat: JeuDeLInterlude, h: HerosDInterlude): Element[] {
+  const cat = catalogueDu(etat);
   const heros = porteurParId(etat, h.id);
   const composition = etat.interlude?.perHero[h.id]?.composition;
-  const aSonLieu = (id: string, forces: ReturnType<typeof forcesAPreparer> = null) => ({ dessin: entreeDe('activities', id, cat)?.icon, ...lieuDUneActivite(etat, h.id, id, forces) });
   return [
-    ...h.composition.map((c): Choix | Formulaire => c.quantite || c.texte ? formulaireDuNoyau(
-      `${c.axe}/${h.id}`, t('verbe.valider'), { geste: { verbe: VERBE_DE_CHOIX, args: ['interlude', c.axe] }, refus: null }, [
-        { id: 'valeur', ton: 'neutre', nom: 'valeur', optionnel: false, libelle: c.libelle, ...(c.quantite ? { type: 'saisieNombre', ...c.quantite } : { type: 'saisieTexte', valeur: c.texte?.valeur ?? '' }) },
-        { type: 'fixe', id: 'pid', nom: 'pid', optionnel: false, valeur: h.id },
-      ], cat,
-    ) : ({
-      type: typeDuChoix(c.valeurs.length), id: c.axe, ton: 'neutre', libelle: c.libelle, focus: false, refus: null,
-      valeurs: c.valeurs.map((v, i) => ({
-        ...boutonDeGeste(`${c.axe}/${i}`, avecCout(v.libelle, v.cout), v.geste, humanizeRefus(v.refus, cat), v.choisie), apercu: apercu(CATEGORIE_DE_L_AXE[c.axe], v.geste.args[2], v.libelle),
-        ...(c.axe === 'activite' && typeof v.geste.args[2] === 'string' ? { detail: trahison(etat, heros, [{ trigger: 'onActivite', activite: v.geste.args[2] }]) } : {}),
-        ...(c.axe === 'activite' ? aSonLieu(String(v.geste.args[2])) : {}),
-      })),
-    })),
+    ...compositionDeLInterlude(etat, h),
     ...(h.pratiquer ? [{ ...boutonDuNoyau('pratiquer', { ...h.pratiquer, libelle: avecCout(h.pratiquer.libelle, h.pratiquer.cout) }, cat), detail: heros && composition ? trahison(etat, heros, faitsDeLaPratique(heros, composition, cat)) : null }] : []),
     ...h.activites.map((a): Bouton | Choix => {
-      const fiche = { apercu: apercu('activities', a.activite, a.libelle) };
+      const fiche = { apercu: apercuDeLEntree(cat, 'activities', a.activite, a.libelle) };
       return a.cible
         ? { type: typeDuChoix(a.gestes.length), id: a.id, ton: 'neutre', libelle: a.libelle, focus: false, refus: humanizeRefus(a.refus, cat), valeurs: a.gestes.map((g, i) => ({ ...boutonDeGeste(`${a.id}/${i}`, avecCout(g.libelle, g.cout), g.geste, humanizeRefus(g.refus, cat)), ...fiche })), ...(a.activite ? lieuDUneActivite(etat, h.id, a.activite) : {}) }
-        : { ...boutonDuNoyau(a.id, a.gestes[0], cat), ...fiche, ...aSonLieu(a.id, forcesAPreparer(etat)) };
+        : { ...boutonDuNoyau(a.id, a.gestes[0], cat), ...fiche, ...aSonLieu(etat, h.id, a.id, forcesAPreparer(etat)) };
     }),
-    ...(h.depot ? [{ ...formulaireDuNoyau(`depot/${h.id}`, t('ecran.repit.depot'), h.depot, h.depot.refus ? [] : [
-      saisieDeValeurs('genre', t('ecran.repit.genre'), h.depot.genres.map((g) => ({ ...g, libelle: t(`interlude.genre.${g.valeur}`), refus: humanizeRefus(g.refus, cat) }))),
-      { type: 'saisieNombre', id: 'montant', ton: 'neutre', nom: 'montant', optionnel: false, libelle: t('ecran.repit.montant'), valeur: h.depot.pas, min: h.depot.pas, max: h.depot.max, pas: h.depot.pas },
-    ], cat), lieu: laBanque(cat) }] : []),
+    ...depotDeLInterlude(etat, h),
   ];
 }
 
@@ -1552,7 +1577,7 @@ function echoppe(etat: Jeu & { readonly catalogue?: Catalogue }, p: Projection):
     },
     ...m.vente.heros.map((h): Entite => ({
       type: 'entite', id: `vente/${h.id}`, ton: 'neutre', nom: h.nom,
-      elements: h.possessions.map((o) => ({ ...boutonDeGeste(o.uid, o.nombre > 1 ? t('ecran.echoppe.pareilles', { nom: o.nom, qty: o.nombre, prix: argentEnMots(o.gain) }) : aPrix(o.nom, o.gain), o.basculer, humanizeRefus(o.refus, cat), o.auLot), apercu: apercuDuRenvoyable(renvoyable('trappings', o.objet ?? undefined, o.nom, cat), cat) })),
+      elements: h.possessions.map((o) => ({ ...boutonDeGeste(o.uid, o.uids.length > 1 ? t('ecran.echoppe.pareilles', { nom: o.nom, qty: o.uids.length, prix: argentEnMots(o.gain) }) : aPrix(o.nom, o.gain), o.basculer, humanizeRefus(o.refus, cat), o.auLot), apercu: apercuDuRenvoyable(renvoyable('trappings', o.objet ?? undefined, o.nom, cat), cat) })),
     })),
     ...m.vente.cours.map((c) => ligne(`cours/${c.marche}`, t('ecran.echoppe.cours', { objet: c.objet, part: c.part }))),
     boutonDeGeste('vendre', toBrass(m.vente.total) ? t('ecran.echoppe.vendre', { total: argentEnMots(m.vente.total) }) : t('verbe.marchand.vendre'), m.vente.vendre.geste, humanizeRefus(m.vente.vendre.refus, cat)),

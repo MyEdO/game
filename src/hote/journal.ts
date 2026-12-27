@@ -1,5 +1,16 @@
 /** Le rédacteur commun du journal du noyau : la phrase qu'un hôte affiche pour une entrée (#4574). */
-import { deElide, elision, listeEt, nomEtNombre, pluriel, t, type MsgKey } from '../i18n';
+import {
+  compteEnLettres,
+  deElide,
+  elision,
+  enTete as enCapitale,
+  listeEt,
+  nomEtNombre,
+  pluriel,
+  t,
+  type MsgKey,
+  contracter,
+} from '../i18n';
 import type { PlayerText } from '../i18n/playerText';
 import { garanti } from '../lib/garanti';
 import {
@@ -55,6 +66,7 @@ import {
   type EtenduAcheveParUnFait,
   type IncidentDuCoup,
   type ToucheDuCoup,
+  type Acquis,
   type FaitApplique,
   type ObjetPossede,
   type FaitDeBlessures,
@@ -423,6 +435,12 @@ function texteDuGeste(acteur: Designe | null, g: GesteJoue): string {
     case 'inscrire': return t('journal.geste.inscrire', { name, sort: refLabel('spells', g.sort), objet: g.objet.nom });
     case 'sortir': return t('journal.geste.sortir', { name, objet: g.objet.nom });
     case 'transmettre': return t('journal.geste.transmettre', { name, objet: g.objet.nom, a: g.a.nom });
+    case 'repartir': {
+      const objets = g.objets > 1 ? t('journal.geste.repartir.objets', { objets: enCapitale(compteEnLettres(g.objets)) }) : t('journal.geste.repartir.unObjet');
+      const [premier, ...autres] = g.restent;
+      return autres.length ? t('journal.geste.repartir.restent', { objets, qui: listeEt(g.restent.map((r) => t('journal.geste.repartir.de', r))) })
+        : premier ? t('journal.geste.repartir.reste', { objets, ...premier }) : t('journal.geste.repartir', { objets });
+    }
     case 'presenterLeBillet': return t('journal.geste.presenterLeBillet', { name, mode: travelModeLabels(catalogueDu({}))[g.mode].toLowerCase() });
     case 'demanderLaPause': return t(g.levee ? 'journal.geste.demanderLaPause.levee' : 'journal.geste.demanderLaPause.baissee');
     case 'accorderLaRelache': return t(g.accordee ? 'journal.geste.accorderLaRelache.accordee' : 'journal.geste.accorderLaRelache.refusee', { name });
@@ -767,7 +785,9 @@ function texteDuTour(f: FaitDuTour): string {
       if (f.assaut) return t('tour.journal.assaille', { numero: f.numero, compagnie: f.compagnie.nom });
       if (f.approche) return t(`tour.journal.ordre.${f.approche.verbe}`, { numero: f.numero, compagnie: f.compagnie.nom, lieu: f.approche.lieu.nom });
       if (f.but && f.cible) return t(`tour.journal.but.${f.but}`, { numero: f.numero, compagnie: f.compagnie.nom, cible: f.cible.nom });
-      if (f.guet) return t('tour.journal.guette', { numero: f.numero, compagnie: f.compagnie.nom, de: deElide(f.guet[0].nom), a: f.guet[1].nom });
+      if (f.guet) return 'nom' in f.guet ? t('tour.journal.guetteUnLieu', { numero: f.numero, compagnie: f.compagnie.nom, lieu: deElide(f.guet.nom) })
+        : t('tour.journal.guette', { numero: f.numero, compagnie: f.compagnie.nom, de: deElide(f.guet[0].nom), a: f.guet[1].nom });
+      if (f.camp && f.vers) return t('tour.journal.campe', { numero: f.numero, compagnie: f.compagnie.nom, lieu: contracter('à', f.vers.nom) });
       return f.vers ? t('tour.journal.marche', { numero: f.numero, compagnie: f.compagnie.nom, lieu: f.vers.nom }) : t('tour.journal.tient', { numero: f.numero, compagnie: f.compagnie.nom });
     case 'depart': {
       const date = jourImperial(toDate(f.arrivee));
@@ -885,14 +905,18 @@ function texteDuTour(f: FaitDuTour): string {
         default: return t(`tour.journal.siege.${suite}`, { lieu });
       }
     }
-    case 'rapport': return t('tour.journal.rapport', { lieu: f.lieu.nom, compagnie: f.compagnie.nom });
+    case 'rapport': {
+      const gain = [...(f.argent ? [formatMoney(fromBrass(f.argent))] : []), ...f.objets.map(({ nom, n }) => nomEtNombre({ nom, nombre: n }))];
+      return gain.length ? t('tour.journal.rapport', { lieu: f.lieu.nom, compagnie: f.compagnie.nom, gain: listeEt(gain) }) : t('tour.journal.rapport.rien', { lieu: f.lieu.nom, compagnie: f.compagnie.nom });
+    }
     case 'bras-de-fer': {
       const sujet = { lieu: f.lieu.nom, camp: noms(f.camps[0]), nt: nt(f.camps[0]), adverse: noms(f.camps[1]), dr: f.dr[0], drAdverse: f.dr[1] };
       if (!f.vainqueurs) return t('tour.journal.brasDeFerNul', sujet);
       const perdant = f.vainqueurs[0].id === f.camps[0][0].id ? f.camps[1] : f.camps[0];
       return t('tour.journal.brasDeFer', { ...sujet, perdant: noms(perdant), ntDuPerdant: nt(perdant) });
     }
-    case 'croisement': return t(f.fouilles ? 'tour.journal.croisement.fouille' : 'tour.journal.croisement', { lieu: f.lieu.nom, bandes: listeEt(f.compagnies.map((c) => c.nom)) });
+    case 'croisement': return f.compagnies.length === 1 ? t('tour.journal.croisement.seule', { lieu: contracter('à', f.lieu.nom), bande: f.compagnies[0].nom }) : t(f.fouilles ? 'tour.journal.croisement.fouille' : 'tour.journal.croisement', { lieu: f.lieu.nom, bandes: listeEt(f.compagnies.map((c) => c.nom)) });
+    case 'fouille': return t('tour.journal.fouille', { compagnie: f.compagnie.nom, lieu: f.lieu.nom, rangee: f.rangee.nom });
     case 'contrat-offert': return t('tour.journal.contratOffert', { contrat: f.contrat.nom, etablissement: f.etablissement.nom, lieu: f.lieu.nom });
     case 'bande-partie': return t('tour.journal.bandePartie', { compagnie: f.compagnie.nom });
     case 'oubli': {
@@ -1176,7 +1200,7 @@ function phraseDeTouche(touche: ToucheDuCoup, chiffres: Extract<EntreeDuCoup, { 
   if (touche.immunite) return t('touche.immunite', { tete: localisee, type: refLabel('damageTypes', { id: touche.immunite }) });
   const damage = chiffres.degats * (touche.siege ?? 1);
   const degats = touche.siege ? t('touche.degatsDoubles', { degats: chiffres.degats, total: damage }) : damage;
-  const phrase = sansPrise || transferee ? localisee : aTirer || blessures === undefined ? t('touche.degatsSeuls', { tete: localisee, degats }) : t('touche.chiffree', { tete: localisee, degats, absorbes: damage - blessures, mitigation: libelleDeMitigation(touche), blessures });
+  const phrase = sansPrise || transferee ? localisee : aTirer || blessures === undefined ? t('touche.degatsSeuls', { tete: localisee, degats }) : t('touche.chiffree', { tete: localisee, degats, absorbes: damage - blessures, mitigation: libelleDeMitigation(touche), blessures, s: pluriel(blessures) });
   const dite = ponctuee(chiffres.critique ? t('touche.critique', { phrase }) : phrase);
   // LDB 14 l.159
   return sansPrise === 'empoignade' ? `${dite} ${t('cf.debutDEmpoignade', { name: touche.attaquant, foe: touche.cible })}` : dite;
@@ -1587,15 +1611,28 @@ function texteDeDesignation(d: Extract<FaitApplique, { genre: 'designation' }>['
   }
 }
 
+/** Ce qui s'est acquis, par son seul nom. */
+export function nomDeLAcquis(a: Acquis): string {
+  switch (a.quoi) {
+    case 'caracteristique': return CHAR_LABELS[a.caracteristique.id];
+    case 'competence': return refLabel('skills', a.competence);
+    case 'talent': case 'talentQuitte': return refLabel('talents', a.talent);
+    case 'sort': return refLabel('spells', a.sort);
+    case 'main': return t('ecran.bilan.main');
+    case 'maitrise': case 'palier': return a.objet.nom;
+    case 'carriere': case 'passage': return a.carriere.nom;
+  }
+}
+
 /** La phrase d'une progression acquise, dite hors carrière quand le fait le porte. LDB 07 l.91-148 ; LDB 46 l.14-20 ;
  *  ACE 12 l.55 ; CRB 038 l.280 ; LDB 73 l.19, l.23 */
 function texteDAcquis(f: Extract<FaitApplique, { genre: 'acquis' }>, name: string): string {
   const hors = f.horsCarriere ? t('journal.acquis.horsCarriere') : '';
   const a = f.acquis;
   switch (a.quoi) {
-    case 'caracteristique': return t('journal.acquis.caracteristique', { name, what: CHAR_LABELS[a.caracteristique.id], hors });
-    case 'competence': return t('journal.acquis.competence', { name, what: refLabel('skills', a.competence), hors });
-    case 'talent': return t('journal.acquis.talent', { name, label: refLabel('talents', a.talent), hors, offerts: a.sortsOfferts ? t('pf.sortsOfferts', { n: a.sortsOfferts, s: pluriel(a.sortsOfferts) }) : '' });
+    case 'caracteristique': return t('journal.acquis.caracteristique', { name, what: nomDeLAcquis(a), hors });
+    case 'competence': return t('journal.acquis.competence', { name, what: nomDeLAcquis(a), hors });
+    case 'talent': return t('journal.acquis.talent', { name, label: nomDeLAcquis(a), hors, offerts: a.sortsOfferts ? t('pf.sortsOfferts', { n: a.sortsOfferts, s: pluriel(a.sortsOfferts) }) : '' });
     case 'talentQuitte': return t('journal.acquis.talentQuitte', { name, label: refLabel('talents', a.talent), sorts: a.sortsPerdus ? t('journal.acquis.sortsPerdus', { n: a.sortsPerdus }) : '' });
     case 'sort': return a.inclus ? t('pf.spellGranted', { name, spell: refLabel('spells', a.sort) })
       : t('journal.acquis.sort', { name, spell: refLabel('spells', a.sort), remise: a.remise ? t('pf.fragSpellDiscount', { n: a.remise }) : '' });

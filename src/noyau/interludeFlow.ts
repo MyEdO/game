@@ -249,6 +249,7 @@ import {
   sansLeTirageDesRevenus,
   activitesDeLaPeriode,
   activitesNettes,
+  coutDeLActivite,
   verificationDeFaillite,
   modificateursDeLActivite,
   periodeDeLInterlude,
@@ -992,6 +993,16 @@ function purseStep(): CascadeStep {
   };
 }
 
+/** Les `commandes` passées au comptoir (`aSolder`) prennent à l'interlude ouvert l'Activité de qui les a passées ; sans Activité qui lui reste, la sienne attend le prochain. MyEdO/game#7875 */
+function solderLesCommandes(get: Get, set: Set, commandes: readonly Extract<Jeu['pendingOrders'][number], { genre: 'commande' }>[]): void {
+  for (const { aSolder: _due, ...o } of commandes) {
+    const def = activiteDeLEdition(garanti(herosDeLInterlude(get()).find((h) => h.id === o.heroId), o.heroId, 'commanditaire'), 'commande', get().catalogue);
+    const solde = activitesNettes(get(), o.heroId) >= coutDeLActivite(get(), o.heroId, def);
+    if (solde) depenserDesActivites(get, set, o.heroId, def);
+    set((s) => ({ pendingOrders: [...s.pendingOrders, solde ? o : { ...o, aSolder: true }] }));
+  }
+}
+
 /** Pourquoi l'interlude ne s'ouvre pas : option éteinte (LDB 21 l.108), en combat, déjà ouvert, ou aucun héros vivant ;
  *  `null` s'il s'ouvre. Le verdict de l'effet `interlude`. PUR. */
 export function refusDeLInterlude(s: Pick<Jeu, 'battle' | 'interlude'> & EtatDesParticipants & Partial<CatalogueDeLaPartie>): RaisonDuRefus | null {
@@ -1041,6 +1052,7 @@ export function ouvrirLInterlude(get: Get, set: Set, weeks = 1): void {
   const livraisons: CascadeStep[] = [];
   const expeditions: CascadeStep[] = [];
   const enAttente: Jeu['pendingOrders'] = [];
+  const aSolder: Extract<Jeu['pendingOrders'][number], { genre: 'commande' }>[] = [];
   const unitesLivrees: { hero: Combatant; unit: UniteVendue; source: SourceDuFait }[] = [];
   const differes: CascadeStep[] = [];
   for (const [rang, o] of (get().pendingOrders ?? []).entries()) {
@@ -1065,6 +1077,7 @@ export function ouvrirLInterlude(get: Get, set: Set, weeks = 1): void {
       continue;
     }
     if (!hero) continue;
+    if (o.aSolder) { aSolder.push(o); continue; }
     const source = { entite: { kind: 'activite', id: activiteDeLEdition(hero, 'commande', cat).id } } as const;
     const unit = catalogEntryOf(o.articleId, cat)?.unit;
     if (unit) { unitesLivrees.push({ hero, unit, source }); continue; }
@@ -1087,6 +1100,7 @@ export function ouvrirLInterlude(get: Get, set: Set, weeks = 1): void {
   }
   const regional = regionalDe(party, get());
   set({ interlude: { weeks: w, phase: 'tirage', perHero, ...(regional ? { regional } : {}) }, bank: get().bank ?? [], pendingOrders: enAttente, screen: 'interlude', compagnies: ecrireActeur(get(), blesses.map((h) => h.id), (h) => h).compagnies });
+  solderLesCommandes(get, set, aSolder);
   lines.push(...jouerLesSejours(get, set));
   for (const l of lines) get().ecrireAuJournal(l);
   // Le dé d'Événement de CHAQUE héros est une étape à TABLE, poussée NON RÉSOLUE (#1426) : aucun
@@ -1099,7 +1113,9 @@ export function ouvrirLInterlude(get: Get, set: Set, weeks = 1): void {
   const [premier] = party;
   const suites = [...etapesDesSuites(get, set, party), ...etapesDesVisites(party, cat), ...etapesDesCiblesARenommer(get, party, cat)];
   const steps: CascadeStep[] = [...recalculs, ...livraisons, ...expeditions, ...differes, ...(regional ? [regionalStep(regional.tableId, cat)] : []), ...suites, ...(premier && !get().reglageDuTour?.sansEvenements ? [etapeDeLEvenement(premier, get())] : [])];
-  startCascade(get, set, { title: msg('if.drawTitle'), icon: 'navigation/des', purpose: INTERLUDE_PURPOSE, steps: [...steps, purseStep()] });
+  // Une période où rien ne se tire n'ouvre aucune fenêtre. MyEdO/game#7875
+  if (steps.length || unitesLivrees.length) startCascade(get, set, { title: msg('if.drawTitle'), icon: 'navigation/des', purpose: INTERLUDE_PURPOSE, steps: [...steps, purseStep()] });
+  else get().ecrireAuJournal(finishInterludeDraw(get, set));
   // Le dé de ce que la vente a appris à l'animal s'ajoute à la séquence ouverte (`resoudreLeDressage`). ADE3 69 l.13
   for (const { hero, unit, source } of unitesLivrees) {
     const { uid, appris } = livrerLUnite(get, set, unit, hero.id, INTERLUDE_PURPOSE);

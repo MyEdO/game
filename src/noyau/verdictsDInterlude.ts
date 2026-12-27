@@ -1499,10 +1499,10 @@ export function optionDEntrainement(h: Combatant, cle: IdDEntrainement, cat: Cat
 
 /** Refus de l'Activité `def` qui exige l'expert (`ActivityDef.expert`, `pourAvancee` pour une Compétence `avancee`) au
  *  héros qui n'en connaît pas, sans modificateur de la période qui l'en dispense (`sansExpert`) ni offre de la période qui
- *  la lui ouvre chez l'artisan (`offreDe`). LDB 23 l.184 ; CRB 048 l.80, l.216 ; CRB 046 l.21 ;
+ *  la lui ouvre chez l'artisan (`offreDe`), ni commande chez un artisan connu (`commande-au-comptoir`, MyEdO/game#7875). LDB 23 l.184 ; CRB 048 l.80, l.216 ; CRB 046 l.21 ;
  *  CRB 047 l.49 */
 function refusDExpert(s: EtatDInterlude, h: Combatant, def: ActivityDef, avancee: boolean): RaisonDuRefus | null {
-  if (h.expertConnu || !(def.expert === 'requis' || (def.expert === 'pourAvancee' && avancee))) return null;
+  if (h.expertConnu || (def.resolver === 'commande' && regle('commande-au-comptoir', catalogueDu(s))) || !(def.expert === 'requis' || (def.expert === 'pourAvancee' && avancee))) return null;
   const dispense = offreDe(s, h.id, def.id) >= 0 || modificateursDeLActivite(s, h.id, def.id).some((m) => m.sansExpert);
   return dispense ? null : { motif: 'expertRequis', qui: nomDe(h), activite: dataLabel(def.label) };
 }

@@ -202,16 +202,13 @@ describe('recette du projet malepierre', () => {
     expect(patrons(recharger(relue(sauver(o, DATE))).partie.etat().party)).toEqual(attendus);
   });
 
-  it('la bande entre au site par le dé à graine fixe puis par sa rangée, fouille, reçoit le butin, et le site revient de la sauvegarde avec ses fouilles closes', () => {
+  it('la bande entre au site par le dé tombé d’office puis par sa rangée, fouille, reçoit le butin, et le site revient de la sauvegarde avec ses fouilles closes', () => {
     const o = ouvrir(13);
     for (let i = 0; i < 3; i++) {
       expect(o.partie.envoyer({ type: 'recruterLeHeros', args: [{ brouillon: brouillonLeve(o, brouillonDeLaPartie(13, i)) }] }).issue, `recrue ${i}`).toBe('appliquee');
     }
     expect(o.partie.envoyer({ type: 'entrerAuSite', args: [undefined, 0, false, TABLE_DES_RUINES] }).issue).toBe('appliquee');
-    const etape = o.partie.etat().pendingCascade!.participants[0];
-    expect(o.partie.envoyer({ type: 'jetLancer', args: ['cascadeTirage', etape.id] }).issue).toBe('appliquee');
-    expect(o.partie.envoyer({ type: 'jetValider', args: ['cascade'] }).issue).toBe('appliquee');
-    expect(o.partie.etat().site).toMatchObject({ surPiste: false, closes: [] });
+    expect(o.partie.etat(), 'le dé du site tombe sans fenêtre').toMatchObject({ pendingCascade: null, site: { surPiste: false, closes: [] } });
 
     expect(o.partie.envoyer({ type: 'entrerAuSite', args: [RANGEES.profanee] }).issue).toBe('appliquee');
     const [heros] = o.partie.etat().party;

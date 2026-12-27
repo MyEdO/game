@@ -414,9 +414,8 @@ describe('l’expédition qu’un siège accompagne se joue en scène, une seule
       rendreLaRencontreJouee(o, derivee);
       draineLeTour(o);
       const s = o.partie.etat();
-      const rangees: readonly string[] = Object.values(RANGEES);
-      expect([s.tourDeCampagne!.rencontres, visitees(), s.journal.filter((e) => e.sorte === 'donnee' && rangees.includes(e.cible.id)).length, s.sitesVisites[RUINES]?.rangee], 'rendue, la visite du siège jouée sur la rangée déjà tirée ; une seule table tirée')
-        .toEqual([[], [true, true, true], 1, rangee]);
+      expect([s.tourDeCampagne!.rencontres, visitees(), leFait(o, 'fouille').map(({ fait }) => fait.genre === 'fouille' && fait.rangee.id), s.sitesVisites[RUINES]?.rangee], 'rendue, la visite du siège jouée sur la rangée déjà tirée ; une seule table tirée')
+        .toEqual([[], [true, true, true], [rangee, rangee], rangee]);
     } finally {
       o.partie.fermer();
     }
@@ -497,7 +496,7 @@ describe('l’expédition qu’un siège accompagne se joue en scène, une seule
     }
   }, 120_000);
 
-  it('sous la fouille d’après bataille, la garde combattue n’est pas une issue du tour : une seule issue, une visite par camp (MyEdO/game#5274)', () => {
+  it('sous la fouille d’après bataille, la visite que le siège tient se joue d’office : une seule issue, une visite par camp, le tour repris (MyEdO/game#5274 ; MyEdO/game#7875)', () => {
     const jeu = jeuAccompagne({ ...REGLAGE, fouille: { vainqueur: 10 } });
     const o = lancer(carteAuSite({ rangee: RANGEES.ensevelie }), jeu, {}, { scenes: [ruinesATenir()], graine: GRAINE_DE_LA_GARDE });
     try {
@@ -508,18 +507,8 @@ describe('l’expédition qu’un siège accompagne se joue en scène, une seule
       const { numero, rencontres: [r] } = o.partie.etat().tourDeCampagne!;
       const rapport = rapportDeLaRencontre(o.partie.etat(), 'camps' in r && r.camps[0].includes(c) ? 'victoire' : 'defaite');
       expect(avecSesReprises(o, o.partie.rendreLaRencontre({ ...rapport, journal: [] })).issue).toBe('appliquee');
-      expect(o.partie.etat().tourDeCampagne!.rencontres.map((x) => 'visite' in x && x.visite), 'prémisse : la visite du vainqueur, puis celle du vaincu').toEqual([c, l]);
-      const { derivee } = enScene(o, (d) => {
-        const entree = envoyerAuSiege(d, 'entrerAuSite');
-        expect(entree.issue).toBe('appliquee');
-        expect(combattre(d, FOUILLES.defense, [entree]).issue).toBe('victoire');
-        const e = d.partie.etat();
-        expect([e.site?.voieLibre, refusDeFouillerLeSite(e, 'r1', FOUILLES.aTest), leFait(d, 'issue').length], 'la voie libre, sans autre issue').toEqual([true, null, 1]);
-        expect(envoyerAuSiege(d, 'quitterLeSite').issue).toBe('appliquee');
-        return null;
-      }, jeu);
-      rendreLaRencontreJouee(o, derivee);
       const s = o.partie.etat();
+      expect(leFait(o, 'fouille').map(({ fait }) => fait.genre === 'fouille' && fait.compagnie.id), 'la visite du vainqueur, puis celle du vaincu').toEqual([c, l]);
       expect([leFait(o, 'issue').length, s.tourDeCampagne!.rencontres, s.tourDeCampagne!.numero]).toEqual([1, [], numero + 1]);
     } finally {
       o.partie.fermer();

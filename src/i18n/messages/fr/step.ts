@@ -288,8 +288,9 @@ export const step = {
   'step.reassort': 'Réassort',
   // Poursuite
   'step.pursuitMouvement': 'Mouvement',
-  'step.croisement': 'À {lieu}, {bande} croise {autres}',
-  'step.croisement.rupture': 'À {lieu}, la bataille gagnée, {bande} reste face à {autres}',
+  'step.croisement': '{bande}, à {lieu}. En face : {autres}',
+  'step.ramassage': '{dit} Ce que vos gens ont trouvé corrompt qui le ramasse.',
+  'step.croisement.rupture': '{bande}, à {lieu}, la bataille gagnée. En face : {autres}',
   'step.recherche.rejoint': '{nom} est rejoint : se rendre, ou se battre ?',
   'step.pursuitRattrapes': 'Rattrapés — que fait le groupe ?',
   'step.poursuite.obstacle': 'L’Obstacle de {nom}',

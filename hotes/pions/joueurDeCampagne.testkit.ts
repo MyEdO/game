@@ -10,9 +10,9 @@ import type { pageDeCampagne } from './pageDeCampagne';
 
 type Demarrer = ReturnType<typeof pageDeCampagne>;
 
-/** La scène montrée au joueur, et son geste qui ouvre la carte où donner les ordres de la semaine. MyEdO/game#7875 */
+/** La scène montrée au joueur, et son geste qui ouvre, du camp, la carte où choisir la semaine. MyEdO/game#7875 */
 export const EN_SCENE = '.grande-scene:not([hidden]) .gs-chrome';
-export const AUX_ORDRES = `${EN_SCENE} .gs-lieu [data-ouvrir="carte"]`;
+export const AUX_ORDRES = `${EN_SCENE} .gs-fil [data-ouvrir="carte"]`;
 
 /** Recrute le premier pré-tiré offert à la page `page`, et joue à leur fenêtre les dés de sa dotation, jusqu'au groupe à
  *  composer. #7589 */

@@ -28,10 +28,10 @@ import { engage } from './creation/engagement.testkit';
 import { sEquiperDeSaBourse } from './delegationDuPlan';
 import { ARTICLE, DECLARES, ECHOPPE, ouvrirLeBancDuPlan, type BancDuPlan } from './delegationDuPlan.testkit';
 import type { BattleState, EtatDeJeu } from './etat';
-import { reglerLesGages } from './gages';
+import { coutDeLaSemaine, reglerLesGages } from './gages';
 import { gestesDeLObjet } from './gestesDeLObjet';
 import { capturer } from './justiceFlow';
-import { estHommeDeMain, tientSaBourse } from './lieutenants';
+import { estHommeDeMain, receveursDuButin, tientSaBourse } from './lieutenants';
 import { devisDeTroc, objetsAReparer } from './merchantFlow';
 import { cleDuNoeud } from '../data/schemas/grammaire/lieu';
 import { ecrireActeur } from './monde/combatants';
@@ -189,6 +189,18 @@ describe('qui porte le pot se paie dessus', () => {
     const faits = dits.flatMap(({ entree }) => (entree.sorte === 'fait' ? [entree.fait] : []));
     return { restent, bourses: restent.map(lu.bourse), faits };
   }
+
+  it('la semaine annoncée au joueur est ce que le pot perd : les gages d’un membre stupide y restent', () => {
+    const lu = bande(24000);
+    const { getState, setState } = lu.banc;
+    setState({ reglageDuTour: { ...RANGS, giteEtCouvert: 'payes' } } as never);
+    setState((s) => ecrireActeur(s, 'a4', (h) => ({ ...h, traits: [{ id: 'stupide' }] as never })));
+    const pot = () => toBrass(partyMoneyTotal(getState)), avant = pot();
+    const repas = TOUS.reduce((n, id) => n + semaine(lu, id), 0), annoncee = toBrass(coutDeLaSemaine(getState())!);
+    reglerLesGages(getState, setState, dayIndex(getState().gameTime) + joursParSemaine(SOUS_LA_REGLE));
+    expect(lu.bourse('a4'), 'ses gages').toBeGreaterThan(24000);
+    expect(annoncee).toBe(repas + avant - pot());
+  });
 
   it('le chef captif, son seul lieutenant paie les hommes du pot, et ses gages sans qu’un sou bouge', () => {
     const lu = bande(24000);
@@ -436,11 +448,6 @@ describe('ce que possède qui s’équipe seul', () => {
     expect([enMain(lu, 'a3').includes('dague'), lu.heros('a3').items!.find((i) => i.uid === veste.uid)!.equipped]).toEqual([true, true]);
     g().transmettreLObjet(dague.uid, 'a1');
     expect(refus(lu)).toMatchObject({ motif: 'bienDeLHomme' });
-    const [ligne] = [{ uid: 'l1', label: 'Dague', magic: false, transfert: { porteur: 'mort', lot: [{ ...dague, uid: 'butin' }] } }];
-    livrerLeButin(g, setState, [ligne] as never, { l1: 'a3' });
-    expect(lu.heros('a3').items!.some((i) => i.uid === 'butin')).toBe(true);
-    livrerLeButin(g, setState, [{ ...ligne, transfert: { porteur: 'mort', lot: [{ ...dague, uid: 'butin-2' }] } }] as never, { l1: 'a4' });
-    expect(lu.heros('a1').items!.some((i) => i.uid === 'butin-2')).toBe(true);
   });
 
   it('loué à une autre compagnie, le chef garde la main sur sa bourse et son équipement', () => {
@@ -489,8 +496,9 @@ describe('l’équipement de la bande ne va pas aux hommes de main', () => {
     expect(gestesDeLObjet(lu.banc.getState(), 'a3', armure.uid)!.porter!.refus).toMatchObject({ motif: 'hommeDeMainSEquipe' });
   });
 
-  it('une ligne de butin se refuse à lui, et sans destinataire va au pot', () => {
+  it.each([['un plan', {}], ['aucun plan', { career: 'herboriste', planDeCarriere: undefined }]])('une ligne de butin se refuse à l’homme de main que guide %s, et celle qu’on lui destine va au pot', (_quoi, carriere) => {
     const lu = bande();
+    lu.banc.setState((s) => ecrireActeur(s, ['a3', 'a4'], (h) => ({ ...h, ...carriere })));
     const ligne = (uid: string) => ({ uid, label: 'Dague', magic: false, effect: { type: 'giveTrapping', objet: { id: 'dague' } } }) as never;
     lu.banc.setState({ pendingLoot: { title: 'Butin', gear: [ligne('l1')] } } as never);
     const verdict = (id: string) => refusDuChoixNomme(lu.banc.getState(), 'butin', 'ligne', 'l1', id as never);
@@ -499,6 +507,13 @@ describe('l’équipement de la bande ne va pas aux hommes de main', () => {
     const avant = TOUS.map(dagues);
     livrerLeButin(lu.banc.getState, lu.banc.setState, [ligne('l2')], { l2: 'a3' });
     expect(TOUS.map(dagues)).toEqual([avant[0] + 1, ...avant.slice(1)]);
+  });
+
+  it('un butin se répartit entre le chef et ses lieutenants ; sans l’un ni l’autre à la bataille, il va au chef, jamais à l’homme de main', () => {
+    const lu = bande();
+    const s = lu.banc.getState(), tous = TOUS.map(lu.heros);
+    const recoivent = (ids: readonly string[]) => receveursDuButin(s, tous.filter((h) => ids.includes(h.id)), tous).map((h) => h.id);
+    expect([recoivent(TOUS), recoivent(['a3', 'a4'])]).toEqual([['a1', 'a2'], ['a1']]);
   });
 
   it('un sac garni d’une arme ne passe ni à lui, ni de lui à un autre', () => {

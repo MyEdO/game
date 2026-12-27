@@ -14,6 +14,8 @@
  */
 import {
   CAUSES_DE_REFUS_DE_SAVE,
+  effectifDeLaCompagnie,
+  exporterLaSauvegarde,
   formatImperial,
   heureImperiale,
   lireSave,
@@ -104,6 +106,16 @@ export function relireLaPartie(save: SaveGame, jeu: JeuQuiRelitSesSauvegardes): 
   return typeof lue === 'string' ? null : lue;
 }
 
+/** Le fichier de la sauvegarde `save` que le joueur emporte : son nom, daté du moment où elle fut écrite, et son texte. */
+export const fichierDeLaSauvegarde = (save: SaveGame): { nom: string; texte: string } => ({ nom: `sauvegarde-${save.savedAt.slice(0, 16).replace(/\D/g, '-')}.json`, texte: exporterLaSauvegarde(save) });
+
+/** La sauvegarde du jeu `jeu` que porte le texte `texte` d'un fichier du joueur, sinon pourquoi elle ne se reprend pas. */
+export function sauvegardeDuFichier(texte: string, jeu: JeuQuiRelitSesSauvegardes): SaveGame | { refus: string } {
+  const lue = lireSave(texte, jeu.formatDuContenu, composerLeJeu(jeu.composition));
+  if (typeof lue !== 'string') return lue;
+  return { refus: t(lue === 'illisible' ? 'saveload.error.import' : lue === 'sceneInvalide' ? 'saveload.error.import.sceneInvalide' : 'saveload.error.import.autreFormat') };
+}
+
 /** Ce qu'une partie neuve du jeu `jeu` annonce avant son premier geste : la sauvegarde automatique de `stockage` qu'il
  *  remplacera (`texte`) et le geste qui l'accepte (`remplacer`), `null` sans elle. */
 export const avisDeRemplacement = (stockage: Stockage | null, jeu: JeuQuiRelitSesSauvegardes) => (lireLaSauvegarde(stockage, jeu, AUTO_SLOT)
@@ -156,6 +168,12 @@ const bouton = (id: string, libelle: string, jeu: Bouton['jeu'], refus: string |
  *  (`refusDeSauvegarde`) et reprend au geste suivant. */
 export const sauvegardable = (etat: Partie): boolean => refusDeSauvegarde(etat) === null;
 
+/** Pourquoi la partie `etat` ne s'écrit pas maintenant, en mots ; `null` quand elle s'écrit. */
+export const refusDeGarder = (etat: Partie): string | null => {
+  const refus = refusDeSauvegarde(etat);
+  return refus && t(MESSAGE_DU_REFUS[refus]);
+};
+
 /** Une ligne d'alerte par sauvegarde du jeu `jeu` retirée de `stockage` depuis la dernière prise. */
 export const avisDesRetraits = (stockage: Stockage | null, jeu: JeuQuiSauvegarde): Ligne[] =>
   prendreLesRetraitsDeSauvegardes(stockage, jeu).map((r) => ligne(`retrait/${r.slot}`, t(MESSAGE_DU_RETRAIT[r.cause], { emplacement: nomDEmplacement(r.slot) }), 'alerte'));
@@ -163,7 +181,7 @@ export const avisDesRetraits = (stockage: Stockage | null, jeu: JeuQuiSauvegarde
 /** Les zones des sauvegardes du jeu `jeu` dans `stockage` ; `etat` : la partie ouverte, `null` sans partie. */
 export function zonesDesSauvegardes(stockage: Stockage | null, jeu: JeuQuiRelitSesSauvegardes, etat: Partie | null): ZonesDesSauvegardes {
   const catalogue = composerLeJeu(jeu.composition);
-  const refus = etat ? refusDeSauvegarde(etat) : null;
+  const refus = etat && refusDeGarder(etat);
   const lues = [AUTO_SLOT, ...SAVE_SLOTS].map((slot) => ({ slot, save: lireLaSauvegarde(stockage, jeu, slot) }));
   const recente = lues.reduce<string | null>((max, { save }) => (save && (max === null || save.savedAt > max) ? save.savedAt : max), null);
   const emplacements = lues.map(({ slot, save }): Entite => {
@@ -175,7 +193,7 @@ export function zonesDesSauvegardes(stockage: Stockage | null, jeu: JeuQuiRelitS
       elements: [
         ligne('fiche', fiche),
         ...(save ? [{ ...bouton(`charger/${slot}`, t('saveload.btn.load'), { charger: slot }), focus: save.savedAt === recente }] : []),
-        ...(etat && slot !== AUTO_SLOT ? [bouton(`sauvegarder/${slot}`, t('saveload.btn.save'), { sauvegarder: slot }, refus && t(MESSAGE_DU_REFUS[refus]))] : []),
+        ...(etat && slot !== AUTO_SLOT ? [bouton(`sauvegarder/${slot}`, t('saveload.btn.save'), { sauvegarder: slot }, refus)] : []),
       ],
       ...(instant && le ? { page: { ...instant, elements: [...instant.elements, ligne('le', t('saveload.slot.le', { quand: le }))] } } : {}),
     };
@@ -203,4 +221,50 @@ export function zonesDeLaPause(stockage: Stockage | null, jeu: JeuQuiRelitSesSau
       ...(jeu && auto ? [ligne('auto', t('ecran.partie.derniereAuto', { heure: heureImperiale(toDate(auto.gameTime, composerLeJeu(jeu.composition))) }))] : []),
     ],
   };
+}
+
+/** Une sauvegarde telle que le menu d'une partie en scène la montre : où elle fut écrite et le document de ce lieu, le meneur
+ *  à la case `ou`, la semaine du monde (`null` au jour le jour) et sa date, combien de membres le groupe avait, et quand elle
+ *  fut écrite, `automatique` ou par le joueur. MyEdO/game#7875 */
+export interface SauvegardeEnScene {
+  slot: AnySlot; lieu: string; scene: SaveGame['data']['scene']; ou: { x: number; y: number }; semaine: number | null; date: string; membres: number;
+  quand: string; automatique: boolean;
+}
+
+const MINUTE_MS = 60_000, JOUR_MS = 24 * 60 * MINUTE_MS;
+
+/** L'instant `le` tel qu'un joueur le dit à l'instant `maintenant` : à l'instant, il y a n minutes, aujourd'hui, hier, avant-hier,
+ *  le jour de la semaine passée, sinon le jour du mois. */
+export function momentReel(le: Date, maintenant: Date): string {
+  const minutes = Math.floor((maintenant.getTime() - le.getTime()) / MINUTE_MS);
+  if (minutes < 1) return t('saveload.moment.instant');
+  if (minutes < 60) return t(minutes === 1 ? 'saveload.moment.uneMinute' : 'saveload.moment.minutes', { n: minutes });
+  const minuit = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+  const jours = Math.round((minuit(maintenant) - minuit(le)) / JOUR_MS);
+  const nom = le.toLocaleDateString('fr-FR', jours < 7 ? { weekday: 'long' } : { day: 'numeric', month: 'long' });
+  const jour = jours === 0 ? t('saveload.moment.aujourdhui') : jours === 1 ? t('saveload.moment.hier') : jours === 2 ? t('saveload.moment.avantHier') : nom[0].toUpperCase() + nom.slice(1);
+  return t('saveload.moment.jour', { jour, h: le.getHours(), min: String(le.getMinutes()).padStart(2, '0') });
+}
+
+/** Les sauvegardes du jeu `jeu` dans `stockage`, celles que le jeu écrit seul d'abord, puis la plus récente en tête ; leur semaine
+ *  se tait `auJourLeJour`. */
+export function sauvegardesEnScene(stockage: Stockage | null, jeu: JeuQuiRelitSesSauvegardes, { maintenant, auJourLeJour }: { maintenant: Date; auJourLeJour: boolean }): SauvegardeEnScene[] {
+  const catalogue = composerLeJeu(jeu.composition);
+  return [AUTO_SLOT, HALTE_SLOT, ...SAVE_SLOTS]
+    .flatMap((slot) => { const save = lireLaSauvegarde(stockage, jeu, slot); return save ? [{ slot, save, automatique: slot === AUTO_SLOT || slot === HALTE_SLOT }] : []; })
+    .sort((a, b) => Number(b.automatique) - Number(a.automatique) || b.save.savedAt.localeCompare(a.save.savedAt))
+    .map(({ slot, save: { data, sceneLabel, savedAt, gameTime }, automatique }) => ({
+      slot, automatique, lieu: sceneLabel, scene: data.scene, ou: data.partyPos, date: formatImperial(gameTime, catalogue),
+      semaine: auJourLeJour ? null : data.tourDeCampagne?.numero ?? null,
+      membres: effectifDeLaCompagnie(data, data.compagnieDuGroupe).filter((h) => !h.dead).length, quand: momentReel(new Date(savedAt), maintenant),
+    }));
+}
+
+/** Où écrire une sauvegarde de plus du jeu `jeu` parmi celles que `gardees` montre : le premier emplacement libre du joueur, sinon
+ *  la plus ancienne de ses sauvegardes, qu'elle `remplace`. */
+export function ouGarder(gardees: readonly SauvegardeEnScene[]): { slot: SaveSlot; remplace: SauvegardeEnScene | null } {
+  const libre = SAVE_SLOTS.find((slot) => !gardees.some((g) => g.slot === slot));
+  if (libre !== undefined) return { slot: libre, remplace: null };
+  const remplace = gardees[gardees.length - 1];
+  return { slot: remplace.slot as SaveSlot, remplace };
 }

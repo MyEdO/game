@@ -118,7 +118,7 @@ export const CLASSE_DES_ACTIONS_DU_NOYAU = {
   // universel).
   approvisionnerLaPiece: 'invité',
   // L'ordre d'une compagnie au tour de campagne, ses hommes, leur solde, l'indemnité des habitants, ses captifs, les chefs et les factions à qui elle a affaire et le poste d'un de ses héros : le siège qui la tient (`siegeDeLaCompagnie`, MyEdO/game#5221).
-  ordonner: 'invité', affecterDesHommes: 'invité', fixerLaSolde: 'invité', indemniserLesHabitants: 'invité', prendreLePoste: 'invité', peserSurUneVoix: 'invité', parlerAuConseil: 'invité', voterAuConseil: 'invité', briguerUnSiege: 'invité', proposerUneAffaire: 'invité', quitterLeCommandement: 'invité',
+  ordonner: 'invité', passerChezSoi: 'invité', affecterDesHommes: 'invité', fixerLaSolde: 'invité', indemniserLesHabitants: 'invité', prendreLePoste: 'invité', peserSurUneVoix: 'invité', parlerAuConseil: 'invité', voterAuConseil: 'invité', briguerUnSiege: 'invité', proposerUneAffaire: 'invité', quitterLeCommandement: 'invité',
   deciderDuCaptif: 'invité', echangerDesCaptifs: 'invité', racheterLeSien: 'invité', tenterLEvasion: 'invité', traiterAvecLeChef: 'invité', traiterAvecUneFranche: 'invité', proposerUnAccord: 'invité', traiterAvecUneFaction: 'invité', sommerLaPlace: 'invité', rendreLaPlace: 'invité',
   // ═══ monde : la décision de GROUPE hors de tout combattant, au siège du monde (`worldSeat`, #4530, #4813) ═══
   // Exploration : la carte, le lieu, le voyage, la fouille, l'offre d'une entité (pastille), le Test que le monde fixe
@@ -126,7 +126,7 @@ export const CLASSE_DES_ACTIONS_DU_NOYAU = {
   ouvrirLaCarte: 'monde', ouvrirLesPreparatifs: 'monde', changerDeCadre: 'monde', ouvrirLeLieu: 'monde', prendreLOffre: 'monde', partirEnVoyage: 'monde', marchanderLeBillet: 'monde',
   reprendreLeVoyage: 'monde', fixerLaCadence: 'monde', fouillerLaPiece: 'monde', jouerAction: 'monde',
   tenterLeTest: 'monde', avancerDUnPas: 'monde', pivoterLeGroupe: 'monde',
-  designerLeMeneur: 'monde', fixerLaDestinee: 'monde',
+  designerLeMeneur: 'monde', fixerLaDestinee: 'monde', repartirLaCharge: 'monde',
   // L'entrée du groupe sur un site, sa sortie (Lustria 84 l.9-11) et son combat contre la garde (Lustria 84 l.44-51).
   entrerAuSite: 'monde', quitterLeSite: 'monde', affronterLaGarde: 'monde',
   // La création d'une compagnie (MyEdO/game#5251), le passage d'un héros d'une compagnie à une autre (#5303) et le lieu

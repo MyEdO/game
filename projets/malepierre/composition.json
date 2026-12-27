@@ -282,6 +282,7 @@
   },
   "trappings": {
    "malepierre-brute": {
+    "icon": "objet/cristal",
     "price": {
      "gold": 3,
      "silver": 0,
@@ -300,6 +301,7 @@
     }
    },
    "malepierre-raffinee": {
+    "icon": "objet/cristal",
     "price": {
      "gold": 3,
      "silver": 0,
@@ -316,6 +318,12 @@
       ]
      }
     }
+   },
+   "joyau": {
+    "icon": "objet/joyau"
+   },
+   "ration": {
+    "icon": "ressource/vivres"
    }
   }
  },
@@ -347,7 +355,7 @@
       "min": 11,
       "max": 35,
       "label": "Demeure effondrée",
-      "desc": "Le toit a cédé, les coffres sont restés.",
+      "desc": "Le toit a cédé, l’escalier ne mène plus à rien.",
       "fouilles": [
        "fouiller-la-demeure"
       ]
@@ -357,7 +365,7 @@
       "min": 36,
       "max": 60,
       "label": "Échoppe abandonnée",
-      "desc": "Le marchand a fui sans fermer sa caisse.",
+      "desc": "Le marchand a fui sans fermer sa porte.",
       "fouilles": [
        "vider-l-echoppe"
       ]
@@ -377,7 +385,7 @@
       "min": 76,
       "max": 90,
       "label": "Maison noble",
-      "desc": "Les tapisseries pourrissent, les bijoux non.",
+      "desc": "Les tapisseries pourrissent sur les murs.",
       "fouilles": [
        "fouiller-la-maison-noble"
       ]

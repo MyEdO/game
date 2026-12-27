@@ -1,0 +1,142 @@
+// @vitest-environment jsdom
+/** La fenêtre qui attend un choix, en scène (`fenetreDeScene`), et la touche qui la joue (`presserDevant`). MyEdO/game#7875 */
+import { beforeEach, describe, expect, it } from 'vitest';
+import { ligne, puce, type Bouton, type Choix, type Jet } from '../../src/hote/elements';
+import { presserDevant } from '../pions/touches';
+import type { DessinsDeLHote } from './elements';
+import { fenetreDeScene, type VueDeLaFenetre } from './fenetreDeScene';
+
+const DESSINS = { icone: () => ({ trace: '' }), portrait: (id: string) => `<i data-portrait="${id}"></i>` } as unknown as DessinsDeLHote;
+const bouton = (id: string, libelle: string, type: string, args: unknown[], reste: Partial<Bouton> = {}): Bouton =>
+  ({ type: 'bouton', id, libelle, jeu: { type, args }, presse: false, focus: false, detail: null, touche: null, refus: null, ...reste }) as Bouton;
+const VALIDER = bouton('valider', 'Continuer', 'jetValider', ['cascade']);
+const attaquer = bouton('a', 'Attaquer', 'jetRegler', ['cascade', 'choix', 'attaquer'], { detail: 'La bataille commence aussitôt.' });
+const passer = bouton('b', 'Laisser passer', 'jetRegler', ['cascade', 'choix', 'laisserPasser'], { presse: true });
+const choix = (...valeurs: Bouton[]) => ({ type: 'choix', id: 'choix', ton: 'neutre', libelle: '', valeurs }) as unknown as Choix;
+const zones = (reste: Partial<VueDeLaFenetre['zones']> = {}): VueDeLaFenetre['zones'] =>
+  ({ 'fenetre.titre': [ligne('titre', 'Une rencontre')], 'fenetre.reglages': [choix(attaquer, passer)], 'fenetre.gestes': [VALIDER], ...reste }) as VueDeLaFenetre['zones'];
+const poser = (v: Partial<VueDeLaFenetre> = {}) => { document.body.innerHTML = fenetreDeScene({ zones: zones(), rencontre: null, refus: null, ...v }, DESSINS); };
+const lignes = () => [...document.querySelectorAll<HTMLElement>('button.gs-ligne')];
+const jeuDe = (el: HTMLElement | null | undefined) => JSON.parse(el!.dataset.jeu!) as unknown;
+
+/** Les jeux pressés depuis la pose. */
+let presses: unknown[] = [];
+beforeEach(() => {
+  presses = [];
+  document.body.onclick = (e) => { const el = (e.target as Element).closest<HTMLElement>('[data-jeu]'); if (el) presses.push(jeuDe(el)); };
+});
+const appuyer = (key: string, code = '') => presserDevant(document.body, new KeyboardEvent('keydown', { key, code }));
+
+describe('la fenêtre d’un seul choix', () => {
+  it('chaque valeur est une ligne à son chiffre, avec ce qu’elle entraîne, celle qui est retenue dite pressée', () => {
+    poser();
+    expect(lignes().map((l) => [l.dataset.touche, l.querySelector('b')!.textContent, l.querySelector('small')?.textContent, l.getAttribute('aria-pressed')])).toEqual([
+      ['1', 'Attaquer', 'La bataille commence aussitôt.', 'false'], ['2', 'Laisser passer', undefined, 'true'],
+    ]);
+  });
+  it('un clic la choisit et valide ; rien d’autre ne reste à presser', () => {
+    poser();
+    lignes()[0].click();
+    expect([presses, document.querySelectorAll('button')]).toEqual([[{ suite: [attaquer.jeu, VALIDER.jeu] }], expect.objectContaining({ length: 2 })]);
+  });
+  it('le chiffre du clavier la joue, quelle qu’en soit la langue ; Entrée joue la retenue', () => {
+    poser();
+    expect([appuyer('&', 'Digit1'), appuyer('Enter'), appuyer('9', 'Digit9')]).toEqual([true, true, false]);
+    expect(presses).toEqual([{ suite: [attaquer.jeu, VALIDER.jeu] }, { suite: [passer.jeu, VALIDER.jeu] }]);
+  });
+  it('sans choix déjà pris, Entrée joue le premier ouvert, montré comme tel, et ce que demande un choix se lit à sa ligne', () => {
+    const libre = { ...passer, presse: false, exige: 'Résistance 45' };
+    poser({ zones: zones({ 'fenetre.reglages': [choix({ ...attaquer, refus: 'Personne n’est en état.' }, libre)] }) });
+    expect(lignes().map((l) => [l.getAttribute('aria-pressed'), l.querySelector('.gs-marques')?.textContent])).toEqual([['false', undefined], ['true', 'Résistance 45']]);
+    appuyer('Enter');
+    expect(presses).toEqual([{ suite: [libre.jeu, VALIDER.jeu] }]);
+  });
+  it('une valeur fermée dit sa raison et ne se joue pas', () => {
+    poser({ zones: zones({ 'fenetre.reglages': [choix({ ...attaquer, refus: 'Personne n’est en état.' }, passer)] }) });
+    expect([lignes()[0].querySelector('small')!.textContent, lignes()[0].dataset.jeu, appuyer('1', 'Digit1')]).toEqual(['Personne n’est en état.', undefined, false]);
+  });
+});
+
+describe('une autre fenêtre', () => {
+  it('le nom de qui choisit ne se redit pas quand une ligne le dit ; tout autre se dit', () => {
+    const dite = (texte: string) => {
+      poser({ zones: zones({ 'fenetre.titre': [ligne('titre', 'La fouille')], 'fenetre.etape': [ligne('etape', texte)], 'fenetre.reglages': [choix({ ...attaquer, libelle: 'Skritt la ramasse' }, passer)] }) });
+      return document.querySelector('.gs-corps')!.textContent!.trim();
+    };
+    expect([dite('Skritt'), dite('Le filon luit. · Skritt'), dite('Ratichon')]).toEqual(['', 'Le filon luit.', 'Ratichon']);
+  });
+  it('une pause que son étape seule situe se dit à passer ; un second geste la retient', () => {
+    const nue = (...gestes: Bouton[]) => { poser({ zones: zones({ 'fenetre.titre': [ligne('titre', 'Round 1')], 'fenetre.etape': [ligne('sous', 'le round débute')], 'fenetre.reglages': [], 'fenetre.gestes': gestes }) }); return document.querySelector('.gs-fenetre.nue') !== null; };
+    expect([nue(VALIDER), nue(VALIDER, bouton('c', 'Chance', 'jetRelancer', ['x']))]).toEqual([true, false]);
+  });
+  it('à deux choix, chacun se règle, et le geste les valide à Entrée', () => {
+    poser({ zones: zones({ 'fenetre.reglages': [choix(attaquer), { ...choix(passer), id: 'autre' }] }) });
+    lignes()[0].click();
+    appuyer('Enter');
+    expect(presses).toEqual([attaquer.jeu, VALIDER.jeu]);
+  });
+  it('à deux gestes sans réglage, chacun est une ligne à son chiffre', () => {
+    const refuser = bouton('r', 'Refuser', 'fenetreFermer', ['accord']), accepter = bouton('v', 'Accepter', 'fenetreValider', ['accord']);
+    poser({ zones: zones({ 'fenetre.reglages': [], 'fenetre.gestes': [accepter, refuser] }) });
+    appuyer('2', 'Digit2');
+    expect([lignes().map((l) => l.querySelector('b')!.textContent), presses]).toEqual([['Accepter', 'Refuser'], [refuser.jeu]]);
+  });
+  it('la rencontre montre chaque bande à son chef', () => {
+    poser({ rencontre: { lieu: 'Les ruines', vous: 'Vous êtes 4.', bandes: [{ id: 'x', nom: 'La garde', chef: 'c', combien: '3 combattants', presence: 'De passage, comme vous.' }] } });
+    const bande = document.querySelector('.gs-en-face article')!;
+    expect([bande.querySelector('[data-portrait]')!.getAttribute('data-portrait'), bande.querySelector('h3')!.textContent, document.querySelector('.gs-sous-titre')!.textContent]).toEqual(['c', 'La garde', 'Les ruines · Vous êtes 4.']);
+  });
+});
+
+describe('la fenêtre où un dé se joue', () => {
+  const jet = (reste: Partial<Jet> = {}): Jet => ({ type: 'jet', id: 'jet', ton: 'neutre', qui: 'Skritt', combattant: 's', libelle: 'Endurance', cible: '≤ 45', resultat: null, dr: null, verdict: null, modificateurs: [], detail: null, chances: { pourcent: 45, dit: '' }, ...reste }) as Jet;
+  const LANCER = bouton('jetLancer@cascade', 'Lancer', 'jetLancer', ['cascade'], { focus: true });
+  const enjeu = { type: 'entite', id: 'enjeu', ton: 'neutre', nom: '', elements: [puce('enjeu/0', 'réussite', 'Rien ne se passe.'), puce('enjeu/1', 'échec', 'Il gagne 1 Point de Corruption.')] } as never;
+  const auDe = (reste: Partial<Jet> = {}, ...autres: VueDeLaFenetre['zones'][]) =>
+    poser({ zones: Object.assign(zones({ 'fenetre.corps': [jet(reste), ligne('phrase', 'Il ramasse la pierre.'), ligne('sorte', 'Test simple'), enjeu], 'fenetre.reglages': [], 'fenetre.gestes': [LANCER] }), ...autres) });
+  const dit = (sel: string) => document.querySelector(sel)?.textContent;
+
+  it('dit qui tente quoi, ses chances et ce que donne chaque issue, sans dé ni genre de Test', () => {
+    auDe();
+    expect([document.querySelector('.gs-jet [data-portrait]')!.getAttribute('data-portrait'), dit('.gs-jet h3'), dit('.gs-jet p'), dit('.gs-chances b')]).toEqual(['s', 'Skritt', 'Il ramasse la pierre.', '45 %']);
+    expect([...document.querySelectorAll('.gs-issues > div')].map((e) => [...e.children].map((x) => x.textContent))).toEqual([['Réussite', 'Rien ne se passe.'], ['Échec', 'Il gagne 1 Point de Corruption.']]);
+    expect(document.body.textContent).not.toMatch(/≤|Test simple/);
+  });
+  it('le dé tombé, son issue prend la place des chances et ce qui en découle se lit dessous', () => {
+    auDe({ resultat: '78', verdict: 'échec', ton: 'echec', chances: undefined }, { 'fenetre.corps': [jet({ resultat: '78', verdict: 'échec', ton: 'echec', chances: undefined }), puce('consequence/0', 'Corruption', '+1')], 'fenetre.gestes': [VALIDER] });
+    expect([dit('.gs-issue.echec b'), dit('.gs-chances'), dit('.gs-puces'), document.querySelector('.gs-issues')]).toEqual(['Échec', undefined, 'Corruption +1', null]);
+    expect(document.body.textContent).not.toContain('78');
+  });
+  it('un seul geste est doré, celui qui mène ; un autre moyen se prend à côté, un moyen fermé ne se montre pas', () => {
+    const relancer = bouton('r', 'Relancer', 'jetRelancer', ['cascade'], { detail: '1 Chance' });
+    auDe({}, { 'fenetre.gestes': [relancer, bouton('x', 'Tricher', 'jetForcer', ['cascade'], { refus: 'Plus de Chance.' }), LANCER] });
+    appuyer('Enter');
+    const autres = [...document.querySelectorAll<HTMLElement>('button:not(.gs-appel)')];
+    autres[0].click();
+    expect([document.querySelectorAll('.gs-appel').length, autres.map((b) => b.textContent), presses]).toEqual([1, ['Relancer 1 Chance'], [LANCER.jeu, relancer.jeu]]);
+  });
+  it('un réglage sans suite dite tient en puces, la retenue pressée', () => {
+    auDe({}, { 'fenetre.reglages': [choix({ ...attaquer, detail: null }, passer)] });
+    document.querySelector<HTMLElement>('.gs-puces button')!.click();
+    expect([[...document.querySelectorAll('.gs-puces button')].map((b) => b.getAttribute('aria-pressed')), presses]).toEqual([['false', 'true'], [attaquer.jeu]]);
+  });
+  it('un moyen qui a plus à dire tient sa ligne', () => {
+    auDe({}, { 'fenetre.gestes': [bouton('r', 'Relancer', 'jetRelancer', ['cascade'], { detail: 'Coûte 1 Point de Chance, ce jet est perdu.' }), LANCER] });
+    expect(lignes().map((l) => [l.querySelector('b')!.textContent, l.querySelector('small')!.textContent])).toEqual([['Relancer', 'Coûte 1 Point de Chance, ce jet est perdu.']]);
+  });
+  it('celui qui lui répond garde son visage et ses chances', () => {
+    auDe({ id: 'defense/jet' }, { 'fenetre.corps': [jet({ id: 'defense/jet' }), jet({ id: 'attaque', qui: 'Ratichon', combattant: 'r', chances: { pourcent: 38, dit: '' } })] });
+    expect([document.querySelector('.gs-autres-jets [data-portrait]')!.getAttribute('data-portrait'), dit('.gs-autres-jets b'), dit('.gs-autres-jets em')]).toEqual(['r', 'Ratichon', '38 %']);
+  });
+  it.each([['sa cible', 'Cible : Ratichon', false], ['un autre que sa cible', 'Cible : Anna', true]])('un coup qui a blessé %s : son compte en bulle, que la phrase ne dit que si nul ne le lit ailleurs', (_qui, vise, enPhrase) => {
+    const compte = 'Skritt touche Ratichon : 9 − 4 = 5 Blessures.';
+    const tombe = { resultat: '12', verdict: 'réussite', ton: 'reussite', chances: undefined } as const;
+    auDe(tombe, { 'fenetre.corps': [jet(tombe), ligne('cible', vise), { ...puce('consequence/blessures/0', 'Blessures', '−5'), detail: 'Ratichon · Blessures' } as never, ligne('issue', compte)], 'fenetre.gestes': [VALIDER] });
+    const enBulle = document.querySelector<HTMLElement>('.gs-issue')!.dataset.bulle!.includes(compte);
+    expect([document.querySelector('.gs-jet')!.textContent!.includes(compte), enBulle, dit('.gs-puces')]).toEqual([enPhrase, !enPhrase, 'Blessures −5']);
+  });
+  it('une fenêtre qui n’a rien à faire lire se dit à passer', () => {
+    poser({ zones: zones({ 'fenetre.corps': [jet({ resultat: '6' })], 'fenetre.reglages': [], 'fenetre.gestes': [VALIDER] }), passe: true });
+    expect(document.querySelector('.gs-fenetre.nue .gs-appel')).not.toBeNull();
+  });
+});

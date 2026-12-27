@@ -24,7 +24,7 @@ import { applyCast, advanceTurn, maybeRunEnemyTurn } from './combat/enchainement
 import { checkBattleOver } from './combat/finDeCombat';
 import { alliesAuContactParmi } from './combat/surnombre';
 import { jouerLesFinsDEffet } from './combat/triggeredTest';
-import { butinDesVaincus, avantLesPertes, pertesDuCombat } from './combatEffects';
+import { butinDesVaincus, avantLesPertes, pertesDuCombat, vaincusADepouiller } from './combatEffects';
 import { draineCascade } from './cascade.testkit';
 import { combatReduit, donnerUnTourNeuf, heroDuDuel } from './combatDeTest.testkit';
 import { initialNet } from './etat';
@@ -219,7 +219,7 @@ describe('la fin du combat', () => {
 
   it('le butin et les pertes lisent le camp de nature', () => {
     lu(e1).items = [{ uid: 'it-butin', trappingId: 'dague', qualities: [] }] as never;
-    const butin = () => { let n = 0; return butinDesVaincus(s().battle!.combatants, 'hostile', new Set(), ((p: string) => `${p}-${n++}`) as never, CAT); };
+    const butin = () => { let n = 0; return butinDesVaincus(vaincusADepouiller(s().battle!.combatants, 'hostile', new Set(), CAT), ((p: string) => `${p}-${n++}`) as never, CAT); };
     const pertes = () => pertesDuCombat(avantLesPertes([]), [{ ...lu('h2'), dead: true }], s().battle!.combatants, 'groupe', CAT);
     lu(e1).dead = true;
     const avant = [butin(), pertes()];

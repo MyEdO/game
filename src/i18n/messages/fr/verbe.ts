@@ -115,6 +115,7 @@ export const verbe = {
   'verbe.marchand.baisserLePrix': 'Brader de moitié',
   'verbe.marchand.releverLePrix': 'Prix plein',
   'verbe.marchand.repartition': 'Répartir',
+  'verbe.marchand.destinataire': 'Pour qui',
   'verbe.marchand.payeur': 'Qui paie',
   'verbe.marchand.beneficiaireDuRabais': 'Bénéficiaire du rabais',
   'verbe.marchand.articleAuRabais': 'Article à moitié prix',

@@ -3,6 +3,8 @@ import { zonesDeLAccueil, zonesDeLEcranTitre, type TitreDuJeu } from '../../src/
 import { zonesDesSauvegardes, type JeuQuiRelitSesSauvegardes, type ZonesDesSauvegardes } from '../../src/hote/sauvegardes';
 import { auService, preparerAQuai, type TenueAuCommerce } from '../../src/hote/commerce';
 import { quitteLeLieuTenu } from '../../src/hote/lieuTenu';
+import type { RecitEnScene } from '../../src/hote/recit';
+import type { RencontreEnScene } from '../../src/hote/rencontreEnScene';
 import type { ZonesDeLaSuite, ZonesDeLEcran } from '../../src/hote/ecran';
 import { clesARetenir, cleDuJeu } from '../../src/hote/fenetreDeCombat';
 import { zonesDeLaPartie, zonesDuMenuDeLaPartie } from '../../src/hote/groupe';
@@ -42,6 +44,7 @@ import {
   type Menu,
   type OptionsTenues,
 } from './pause';
+import { ouvrirLaPauseDeScene, type PageDeLaPause } from './pauseDeScene';
 
 type ZonesDuPanneau = ZonesDeLEcran & Partial<ZonesDeLaSuite>;
 
@@ -52,9 +55,9 @@ export const vueDesSauvegardes = (stockage: Stockage | null, jeu: JeuQuiRelitSes
 
 /** La vue de l'accueil du jeu `jeu` sur `stockage`, à son titre `titre` : l'écran titre, « Continuer » sur sa sauvegarde
  *  la plus récente, les entrées que la page sert (« Jouer », les sauvegardes de la partie) et les options, que la page
- *  ouvre elle-même. */
-export const vueDeLAccueil = (stockage: Stockage | null, jeu: JeuQuiRelitSesSauvegardes, titre: TitreDuJeu, entrees: readonly EntreeDeLAccueil[] = ['jouer']) => ({
-  type: 'accueil' as const, menu: menuDeLaPage(stockage, jeu, null, () => false),
+ *  ouvre elle-même, celles d'un jeu qui se joue `enScene`. */
+export const vueDeLAccueil = (stockage: Stockage | null, jeu: JeuQuiRelitSesSauvegardes, titre: TitreDuJeu, entrees: readonly EntreeDeLAccueil[] = ['jouer'], enScene = false) => ({
+  type: 'accueil' as const, menu: menuDeLaPage(stockage, jeu, null, () => false, [], enScene ? null : undefined),
   zones: {
     ...zonesDeLEcranTitre(stockage, jeu, titre),
     ...zonesDeLAccueil(stockage, jeu, entrees),
@@ -68,6 +71,7 @@ interface Consigne { objectif: string; aide: string }
 type Vue = { refus: string | null; menu?: Menu } & (
   | { type: 'repos' }
   | { type: 'recit'; zones: Parameters<typeof monterLeGabarit<'recit'>>[1]; surLaCarte?: true }
+  | { type: 'recitDeScene'; recit: RecitEnScene }
   | { type: 'accueil'; zones: Parameters<typeof monterLeGabarit<'accueil'>>[1] }
   | { type: 'gestion'; zones: ZonesDeLEcran; depart: DepartDeLaCompagnie }
   | ({ type: 'fondation'; decor: readonly string[]; pressee?: string; geste?: GesteDePage; retour: GesteDePage; zones: Parameters<typeof monterLeGabarit<'faction'>>[1] & Parameters<typeof monterLeGabarit<'fondation'>>[1]; gabarit: 'faction' | 'fondation' })
@@ -75,7 +79,7 @@ type Vue = { refus: string | null; menu?: Menu } & (
   | { type: 'table'; decor: readonly string[]; retour: GesteDePage; zones: Parameters<typeof monterLeGabarit<'table'>>[1] }
   | { type: 'sauvegardes'; zones: ZonesDesSauvegardes & Pick<ZonesDeLEcran, 'partie.menu'>; confirmation: string }
   | { type: 'lieu'; zones: ZonesDuPanneau; consigne?: Consigne; sortie?: PagesDuLieu['sortie']; avis?: string; colonie?: import('../../src/hote/domaines').DomaineEnVue }
-  | { type: 'panneau'; disposition?: string; garde?: true; monde: MondeAMontrer | null; surLaCarte?: true; auCarnet?: () => void; quitterLeLieu?: () => void; rolesDeRoute?: string; auLieu?: Omit<PagesDuLieu, 'volet'>; commerce?: (tenue: TenueAuCommerce) => Partial<ZonesDeLEcran> | null; pagesDuLieu?: Record<PageDuLieu, (tenue: TenueAuCommerce) => Partial<ZonesDeLEcran> | null>; duJet?: Partial<ZonesDeLEcran> | null; zones: ZonesDuPanneau; etape?: Consigne & { fond?: import('../../src/hote/domaines').DomaineEnVue } }
+  | { type: 'panneau'; disposition?: string; scene?: { rencontre: RencontreEnScene | null }; garde?: true; monde: MondeAMontrer | null; surLaCarte?: true; auCarnet?: () => void; quitterLeLieu?: () => void; rolesDeRoute?: string; auLieu?: Omit<PagesDuLieu, 'volet'>; commerce?: (tenue: TenueAuCommerce) => Partial<ZonesDeLEcran> | null; pagesDuLieu?: Record<PageDuLieu, (tenue: TenueAuCommerce) => Partial<ZonesDeLEcran> | null>; duJet?: Partial<ZonesDeLEcran> | null; zones: ZonesDuPanneau; etape?: Consigne & { fond?: import('../../src/hote/domaines').DomaineEnVue } }
 );
 
 /** Les pages que l'écran d'un lieu ouvre, la plaque qui y mène et leur décor. */
@@ -129,7 +133,18 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote, vi
   // Les options, que le menu ouvre sur la vue et que leur croix referme.
   let options: OptionsTenues | undefined;
   let montree: Vue | undefined;
+  // La pause d'un jeu en scène, et ce qu'un réglage y joue.
+  let enScene: ReturnType<typeof ouvrirLaPauseDeScene> | undefined;
+  let reglerEnScene: (reglage: Appel) => void = () => undefined;
+  /** Pose la pause d'un jeu en scène à sa page `page`, ou, `null`, la retire. */
+  const poserLaPauseDeScene = (page: PageDeLaPause | null): void => {
+    enScene?.clore();
+    enScene = undefined;
+    pause.hidden = !page;
+    if (page) enScene = ouvrirLaPauseDeScene(pause, page, { menu: () => menu!.enScene!, dessins, regler: (r) => reglerEnScene(r), fermer: () => poserLaPauseDeScene(null) });
+  };
   const poserLaPause = (ouverte: boolean): void => {
+    if (enScene || (ouverte && menu?.enScene)) return poserLaPauseDeScene(ouverte && menu?.enScene ? 'menu' : null);
     pause.hidden = !ouverte || !menu;
     if (pause.hidden || !menu) return pause.replaceChildren();
     poserLeMenu(pause, menu, dessins);
@@ -374,7 +389,8 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote, vi
     menu = v.menu;
     const auCoin = (): string => (menu ? rondDuMenu(menu.zones, dessins) : '');
     const coin = auCoin();
-    if (!pause.hidden) poserLaPause(true);
+    if (enScene && menu?.enScene) enScene.rendre();
+    else if (!pause.hidden) poserLaPause(true);
     if (!menu) options = undefined;
     if (options && menu) {
       return poserLesOptions(vue, menu, options, dessins, () => {
@@ -485,6 +501,7 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote, vi
       });
     }
     if (v.type === 'recit') return poser(monterLeGabarit('recit', v.zones, dessins, { dessus: message, decor: v.surLaCarte ? '' : decorDuLieu?.() || dessins.paysage(PAYSAGE_DU_SOIR) }));
+    if (v.type === 'recitDeScene') return poser(monterLeGabarit('recitDeScene', { recit: v.recit, refus: v.refus }, dessins));
     if (v.type === 'sauvegardes') return poser(monterLeGabarit('sauvegardes', v.zones, dessins, { avis: message + (v.confirmation ? `<span class="ombre" role="status">${esc(v.confirmation)}</span>` : '') }));
     if (tableau && annonces) return poser(monterLeGabarit('carnet', annonces, dessins, { dessus: message, fermer: true, pressee: tableau.pressee }));
     if (v.type === 'lieu') {
@@ -509,6 +526,9 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote, vi
           vue.querySelector('.ecran-plein')!.scrollTop = hauteur;
         });
       }
+      const tenues = { ...v.zones, ...v.duJet };
+      const devantLaScene = v.scene && tenues['fenetre.titre'].length ? { zones: tenues, rencontre: v.scene.rencontre, refus: v.refus } : null;
+      if (v.duJet && devantLaScene) return poser(monterLeGabarit('fenetreDeScene', devantLaScene, dessins));
       if (carnet.ouvert) return poser(monterLeGabarit('carnet', v.zones, dessins, { dessus: message, fermer: true, pressee: carnet.pressee }));
       const ici = v.monde?.lieux.find((l) => l.ici);
       if (disposition === 'carteDuMonde') surLeMonde = { vue: v, tenue: surLeMonde?.tenue ?? {} };
@@ -554,13 +574,14 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote, vi
       const auChevet = !v.etape && monterLeGabarit('soins', v.zones, dessins, { ...o, decor: v.zones['soins.praticien']?.length ? decorDuCabinet() : decorDuLieu?.() || o.decor, auJet: soinAuJet, duJet: v.duJet });
       if (auChevet) return poser(auChevet);
       const derriere = !!repit;
-      const decision = !v.etape && monterLeGabarit('decision', { ...v.zones, ...v.duJet }, dessins, { disposition, avis: v.refus ? esc(v.refus) : '', surLaCarte: v.surLaCarte, decor: decorDuLieu?.(), repit });
+      if (devantLaScene) return poser(monterLeGabarit('fenetreDeScene', devantLaScene, dessins));
+      const decision = !v.etape && monterLeGabarit('decision', tenues, dessins, { disposition, avis: v.refus ? esc(v.refus) : '', surLaCarte: v.surLaCarte, decor: decorDuLieu?.(), repit });
       if (decision) {
         return poser(decision, () => {
           if (derriere) vue.querySelectorAll<HTMLElement>('.interlude .scene-fixe > :not(.fenetre-au-role, [data-piece="fenetre"], .avis-de-la-scene)').forEach((el) => { el.inert = true; });
         });
       }
-      const z = { 'journal.lignes': [], ...v.zones, ...v.duJet };
+      const z = { 'journal.lignes': [], ...tenues };
       return sansRonds(v.etape ? monterLeGabarit('etape', z, dessins, { etape: v.etape, disposition, dessus: message })
         : monterLeGabarit('panneaux', z, dessins, { disposition, dessus: coin + message }));
     }
@@ -582,6 +603,7 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote, vi
     /** `j` joue un geste de la partie ; `regler`, celui d'une page qui montre un menu de la partie, un geste des
      *  réglages (`jouerUnReglage`) pressé dans les options, que la page ouvre et ferme elle-même. */
     brancher: (j: (jeu: Jeu) => void, regler: (reglage: Appel) => void = j) => {
+      reglerEnScene = regler;
       // Ce qui se prépare à quai et la valeur à retenir d'un choix restent à la page ; ce qui se joue les solde.
       const auCommerce = (n: NonNullable<typeof negoce>, jeu: Appel): void => {
         if (quitteLeLieuTenu(jeu)) {
@@ -599,6 +621,7 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote, vi
       };
       jouer = (jeu) => {
         if ('reglages' in jeu) {
+          if (menu?.enScene) return poserLaPauseDeScene(jeu.reglages ? 'options' : null);
           options = jeu.reglages ? { rangs: [0] } : undefined;
           if (montree) afficher(montree);
         } else if (options && 'type' in jeu) regler(jeu);

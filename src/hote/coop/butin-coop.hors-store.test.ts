@@ -135,10 +135,12 @@ it('en coop, l’invité destine une ligne de la victoire à son seul héros ; l
   await vi.advanceTimersToNextTimerAsync();
   expect(invite.getState().net).toMatchObject({ mode: 'invite', mySeat: 1, ownership: { [ally.id]: 1 } });
   const [premiere, seconde] = attribution(invite.getState());
+  const repartis = hote.getState().pendingVictory!.destinataires;
+  expect(Object.keys(repartis)).toEqual(expect.arrayContaining([premiere, seconde]));
   expect([premiere, seconde]).toEqual(lignes.map((ligne) => ligne.uid));
 
   choisirLaLigne(hote, premiere, hero.id);
-  expect(hote.getState().pendingVictory?.destinataires).toEqual({ [premiere]: hero.id });
+  expect(hote.getState().pendingVictory?.destinataires).toEqual({ ...repartis, [premiere]: hero.id });
 
   Reflect.apply(invite.getState().fenetreChoisir, undefined, ['victoire', 'ligne', premiere, hero.id]);
   Reflect.apply(invite.getState().fenetreChoisir, undefined, ['victoire', 'ligne', 0, ally.id]);
@@ -146,20 +148,20 @@ it('en coop, l’invité destine une ligne de la victoire à son seul héros ; l
   expect(refusRecus).toEqual([t('refus.jetFerme.horsSiege'), t('refus.jetFerme.horsSiege')]);
   expect(appliquer.mock.calls, 'le héros d’un autre siège : refusé par l’hôte').toEqual([['fenetreChoisir', ['victoire', 'ligne', premiere, hero.id], 1]]);
   expect(appliquer.mock.results.map((r) => r.value)).toEqual([expect.any(String)]);
-  expect(hote.getState().pendingVictory?.destinataires).toEqual({ [premiere]: hero.id });
+  expect(hote.getState().pendingVictory?.destinataires).toEqual({ ...repartis, [premiere]: hero.id });
 
   choisirLaLigne(invite, premiere, ally.id);
   await vi.advanceTimersByTimeAsync(0);
   expect(appliquer.mock.calls.slice(1)).toEqual([['fenetreChoisir', ['victoire', 'ligne', premiere, ally.id], 1]]);
   expect(appliquer.mock.results[1].value).toBeUndefined();
-  expect(hote.getState().pendingVictory?.destinataires).toEqual({ [premiere]: ally.id });
+  expect(hote.getState().pendingVictory?.destinataires).toEqual({ ...repartis, [premiere]: ally.id });
   expect(hote.getState().pendingVictory?.gear?.map((ligne) => ligne.uid)).toEqual([premiere, seconde]);
   expect(inventaires(hote)).toEqual([[], []]);
   expect(destinatairesDesRefus()).toEqual([1, 1]);
   expect(hote.getState().refus).toBeNull();
 
   await vi.advanceTimersToNextTimerAsync();
-  expect(invite.getState().pendingVictory?.destinataires).toEqual({ [premiere]: ally.id });
+  expect(invite.getState().pendingVictory?.destinataires).toEqual({ ...repartis, [premiere]: ally.id });
 });
 
 it('l’évaluation de victoire offre la ligne destinée comme les autres ; la fermeture livre chacune, son identification gardée', () => {

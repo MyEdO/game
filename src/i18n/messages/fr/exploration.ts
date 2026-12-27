@@ -97,6 +97,7 @@ export const exploration = {
   'arete.enjamber': 'Enjamber',
   'site.entrer': 'Explorer {lieu}',
   'site.sortir': 'Quitter le site',
+  'site.fouille.titre': 'La fouille · {lieu}',
   'site.fouille': '{nom} · {heros}',
   'site.fouilleDuree': '{nom} · {heros} · {jours} j',
   'site.affronter': 'Combattre à {engages} contre {adversaires}',

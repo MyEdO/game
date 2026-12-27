@@ -201,13 +201,12 @@ export interface PendingVictory {
   /** PX gagnés, par id de héros placé (`herosPlaces`) : seuls ceux qui en ont gagné. */
   xp: Readonly<Record<string, number>>;
   gold: Money;
-  /** Équipement (giveTrapping) du butin — ATTRIBUABLE par portrait sur l'écran (qualités/teinte
-   *  conservées), au lieu d'aller d'office au 1er héros. Non attribué → 1er héros à la fermeture. */
+  /** Les objets du butin, hors l'argent des vaincus, déjà versé (`verserLesBourses`) et compté dans `gold`. MyEdO/game#7875 */
   gear?: LootGear[];
   /** Les vaincus par fiche et par vue du groupe (`porteurEnVue`) : un groupe hors de vue porte le nom neutre (#4017). */
   defeated: { nom: PlayerText; count: number; creatureId?: string; enVue: boolean }[];
-  /** Le destinataire de chaque ligne de `gear`, par `uid` de ligne (`destinerLaLigne`), que la sortie de la victoire
-   *  livre ; une ligne sans destinataire va au premier héros (`livrerLeButin`). */
+  /** Le destinataire de chaque ligne de `gear`, par `uid` de ligne : réparti à l'ouverture (`repartirLeButin`), changé par
+   *  `destinerLaLigne`, livré à la sortie (`livrerLeButin`) ; la dépouille sans destinataire reste sur place. MyEdO/game#7875 */
   destinataires: Readonly<Record<string, string>>;
   /** Créatures déjà récoltées (« Précieuses Entrailles », ZI) sur cet écran — grise le bouton (par id). */
   harvested?: string[];
@@ -2139,6 +2138,9 @@ export type Cloture =
   | { verbe: 'jugerLeTour'; gestes?: readonly import('./justiceDuTour').GesteDeJustice[] }
   /** Ce que rapporte le lieu tenu `lieu` à la clôture du tour (`tourDeCampagne.ts`). MyEdO/game#7431 */
   | { verbe: 'rapporterLeLieu'; lieu: IdDeLieu }
+  /** Le rapport du lieu `lieu` à la compagnie `compagnie`, une fois joué ce qu'il lui vaut : ce qu'a reçu le héros `porteur`, qui portait `avant`, et son
+   *  partage (`tourDeCampagne.ts`). MyEdO/game#7431 */
+  | { verbe: 'direLeRapport'; lieu: IdDeLieu; compagnie: IdDeCompagnie; porteur: string; avant: { argent: number; objets: Readonly<Record<string, number>> } }
   /** Le contrôle dû par les lots `lots` (`CargoLot.uid`) à l'entrée du lieu `lieu` (`controleDeCargaison.ts`). MyEdO/game#7473 */
   | { verbe: 'controlerLaCargaison'; lieu: IdDeLieu; lots: readonly string[] }
   /** L'ouverture de la halle du lieu après le contrôle de la cargaison (`landMarketFlow.ts`). MyEdO/game#7473 */
@@ -3375,8 +3377,8 @@ interface CascadeStepCore extends Omit<RollParticipant, 'interactive'> {
   /** Étape « choix » : options présentées au joueur (l'option retenue pilote la conséquence). Leur
    *  `label` est du TEXTE JOUEUR marqué (#1318 V8a₁), comme celui de l'étape qui les porte. `refus` =
    *  la CAUSE d'indisponibilité de CETTE option (coût d'Avantage hors de portée…), rendue au survol/
-   *  focus/tap par `OptionChooser`/`GatedAction` — jamais en texte inline (arbitrage 2026-08-24). */
-  options?: { key: string; label: PlayerText; detail?: string; refus?: RaisonDuRefus }[];
+   *  focus/tap par `OptionChooser`/`GatedAction` — jamais en texte inline (arbitrage 2026-08-24). `exige` = le Test que l'option coûte. */
+  options?: { key: string; label: PlayerText; detail?: string; exige?: string; refus?: RaisonDuRefus }[];
   /** Option retenue (clé) — analogue de `result` pour une étape « choix ». */
   chosen?: string;
   /** Clé consommée par `runCascadeImmediate` (résolution immédiate) SEUL — SANS elle, une cascade
