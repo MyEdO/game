@@ -9,6 +9,7 @@ import type { CaractereDeChef } from '../data/schemas/grammaire/jauge';
 import { BELLIGERANTE, FACTIONS_DES_CRANS, GUILDE, LIGUE } from '../engine/factionsDeTest.testkit';
 import type { JeuOuvert, PartieAuGroupe } from '../hote/partie';
 import { redigerLEntree } from '../hote/journal';
+import { rencontreEnScene } from '../hote/rencontreEnScene';
 import { garanti } from '../lib/garanti';
 import { avecSesReprises, draineLeTour, resoudreAuSiege } from '../tourAuSiege.testkit';
 import { jeuBranche } from './branchement';
@@ -82,7 +83,6 @@ const deCaractere = (id: string, caractere: CaractereDeChef) => {
   ecrireLaVie(get, set, { compagnie: id }, (vie) => ({ ...vie, caractere }));
 };
 const batailles = (o: PartieAuGroupe) => etat(o).tourDeCampagne!.rencontres.flatMap((r) => ('camps' in r ? [r.camps.map((c) => [...c].sort())] : []));
-const visites = (o: PartieAuGroupe) => etat(o).tourDeCampagne!.rencontres.flatMap((r) => ('visite' in r ? [r.visite] : []));
 const tenant = (o: PartieAuGroupe) => etat(o).worldMap!.places.find((p) => p.id === RUINES)!.tenant?.faction?.id;
 const or = (o: PartieAuGroupe, id: string) => effectifDeLaCompagnie(etat(o), id).flatMap(objets).filter((x) => x === OBJETS.or).length;
 /** Les offres de chaque choix ouvert, par la bande qui choisit. */
@@ -109,7 +109,7 @@ describe('deux bandes hostiles au même lieu (MyEdO/game#7875)', () => {
     resoudreLeTour(o);
     expect([leFait(o, 'rencontre').length, tenant(o), ids.map((id) => or(o, id)), etat(o).sitesVisites, etat(o).tourDeCampagne!.numero]).toEqual([0, BELLIGERANTE, [1, 1], {}, numero + 1]);
     const [croise] = etat(o).journal.filter((e) => e.sorte === 'tour' && e.fait.genre === 'croisement');
-    expect(redigerLEntree(croise)).toContain('À Ruines, Guilde et Ligue se croisent sans se battre, et chacune fouille de son côté.');
+    expect(redigerLEntree(croise)).toContain('Guilde et Ligue se croisent à Ruines sans se battre, et chacune fouille de son côté.');
   }, 60_000);
 
   it('au siège, chaque bande choisit entre attaquer et laisser passer ; aucune n’attaque, chacune a sa fouille', () => {
@@ -119,8 +119,33 @@ describe('deux bandes hostiles au même lieu (MyEdO/game#7875)', () => {
     expect([offres(o), batailles(o)]).toEqual([[[g, ['attaquer', 'laisserPasser']], [l, ['attaquer', 'laisserPasser']]], []]);
     choisir(o, { [g]: 'laisserPasser', [l]: 'laisserPasser' });
     const [{ fait }] = leFait(o, 'croisement');
-    expect([batailles(o), visites(o), tenant(o)]).toEqual([[], [l], BELLIGERANTE]);
-    expect(fait, 'le groupe entre au site à son gré').toMatchObject({ fouilles: [{ id: g }, { id: l }] });
+    expect([batailles(o), tenant(o), or(o, g), or(o, l)], 'chacune a fouillé d’office').toEqual([[], BELLIGERANTE, 1, 1]);
+    expect(fait).toMatchObject({ fouilles: [{ id: g }, { id: l }] });
+  }, 60_000);
+
+  it.each<[string, string | undefined, string]>([
+    ['venue fouiller comme lui', undefined, 'Venue fouiller au même endroit que vous.'],
+    ['dont la faction tient le lieu', LIGUE, 'Les siens tiennent ce lieu.'],
+  ])('l’écran du groupe dit qui il a en face, %s, combien, son chef, et combien ils sont eux-mêmes ; chaque choix, ce qu’il entraîne', (_cas, tenant, presence) => {
+    const o = lancee(AU_CHOIX, tenant);
+    duJoueur(o, GUILDE, 'Guilde', 2);
+    const l = auxRuines(o, LIGUE, 'Ligue', 3);
+    expect(rencontreEnScene(etat(o)), 'hors d’elle').toBeNull();
+    jusquAuxChoix(o);
+    const [chef] = effectifDeLaCompagnie(etat(o), l);
+    expect(rencontreEnScene(etat(o))).toEqual({
+      lieu: 'Ruines', vous: 'Vous êtes 2.', bandes: [{ id: l, nom: 'Ligue', chef: chef.id, combien: `3 combattants, avec ${chef.label} à leur tête`, presence }],
+    });
+    const [etape] = etat(o).pendingCascade!.participants;
+    expect(etape.options!.every((x) => !!x.detail)).toBe(true);
+  }, 60_000);
+
+  it('l’écran du groupe distingue la bande qui garde les lieux de celle qui y fouille', () => {
+    const o = lancee();
+    duJoueur(o, GUILDE, 'Guilde');
+    const [l, x] = [auxRuines(o, LIGUE, 'Ligue'), auxRuines(o, BELLIGERANTE, 'Tierce', 1, 'gardiens')];
+    jusquAuxChoix(o);
+    expect(Object.fromEntries(rencontreEnScene(etat(o))!.bandes.map((b) => [b.id, b.presence]))).toEqual({ [l]: 'Venue fouiller au même endroit que vous.', [x]: 'Cette bande garde les lieux.' });
   }, 60_000);
 
   it('une seule qui attaque suffit à la bataille', () => {

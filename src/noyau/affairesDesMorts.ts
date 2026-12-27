@@ -6,9 +6,10 @@
  */
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { palierAtteint } from '../engine/encumbrance';
-import { armesDuSet, compatibleAmmo, isShieldItem, loadoutSetSlot, recomputeLoadout, setADeuxMains } from '../engine/items';
+import { armesDuSet, compatibleAmmo, isShieldItem, itemsEncumbrance, loadoutSetSlot, maxEncumbrance, recomputeLoadout, setADeuxMains, totalEncumbrance } from '../engine/items';
 import type { Combatant, ItemInstance, Main } from '../engine/types';
 import { memoParIdentite } from '../lib/memoParIdentite';
+import { lignesPareilles, objetsDeLaLigne } from './combatEffects';
 import { membreParId } from './compagnies';
 import type { ActionsDuNoyau } from './actionsDuNoyau';
 import type { Get } from './flowTypes';
@@ -18,6 +19,7 @@ import { expectedDamage } from './monde/aiSpellValue';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import type { Jeu } from './etat';
 import { applyEquip, refusDePorter, refusEmplacementDeMain } from './partyFlow';
+import type { LootGear } from './pendings';
 import type { ObjetDuPreparatif, Preparatif } from './preparatifs';
 
 /** Un objet pris à un mort : son uid, l'id de qui le prend, et la main du set où il le tient. */
@@ -78,13 +80,13 @@ const essaiDe = memoParIdentite((cat: Catalogue) => memoParIdentite((h: Combatan
 /** L'objet `it` répond-il à l'objet `o` d'un préparatif : son trapping, et l'un de ses sujets s'il en demande. */
 const repond = (it: ItemInstance, o: ObjetDuPreparatif): boolean => it.trappingId === o.id && !it.destroyed && (!o.sujets || (it.spec !== undefined && o.sujets.includes(it.spec)));
 
-/** Ce que les vivants de `membres` prennent à leurs morts, sans qu'aucun passe un palier d'Encombrement (`palierAtteint`) :
+/** Ce que les `preneurs` prennent des objets `offerts`, sans qu'aucun passe un palier d'Encombrement (`palierAtteint`) :
  *  chaque armure, arme et bouclier à qui il apporte le plus, puis les munitions à qui en porte le moins de ceux qui les
- *  tirent, puis ce qui manque des `preparatifs`, la première voie que les morts portent entière. PUR. MyEdO/game#7616 */
-export function prisesSurLesMorts(s: Pick<Jeu, 'campaignNarratif'> & CatalogueDeLaPartie, membres: readonly Combatant[], preparatifs: () => readonly Preparatif[]): PriseSurUnMort[] {
+ *  tirent, puis ce qui manque des `preparatifs`, la première voie que les offerts couvrent entière. PUR. MyEdO/game#7616 */
+function prisesUtiles(s: Pick<Jeu, 'campaignNarratif'> & CatalogueDeLaPartie, preneurs: readonly Combatant[], offerts: readonly ItemInstance[], preparatifs: () => readonly Preparatif[]): PriseSurUnMort[] {
   const cat = s.catalogue;
-  const vivants = new Map(membres.filter((h) => !h.dead).map((h) => [h.id, h]));
-  let restes = membres.filter((h) => h.dead).flatMap((h) => h.items ?? []);
+  const vivants = new Map(preneurs.map((h) => [h.id, h]));
+  let restes = [...offerts];
   if (!vivants.size || !restes.length) return [];
   const prises: PriseSurUnMort[] = [];
   const tient = (id: string, apres: Combatant): boolean => palierAtteint(apres, cat) <= palierAtteint(vivants.get(id)!, cat);
@@ -129,6 +131,43 @@ export function prisesSurLesMorts(s: Pick<Jeu, 'campaignNarratif'> & CatalogueDe
     }
   }
   return prises;
+}
+
+/** Ce que les vivants de `membres` prennent à leurs morts (`prisesUtiles`). PUR. MyEdO/game#7616 */
+export const prisesSurLesMorts = (s: Pick<Jeu, 'campaignNarratif'> & CatalogueDeLaPartie, membres: readonly Combatant[], preparatifs: () => readonly Preparatif[]): PriseSurUnMort[] =>
+  prisesUtiles(s, membres.filter((h) => !h.dead), membres.filter((h) => h.dead).flatMap((h) => h.items ?? []), preparatifs);
+
+/** Le destinataire de chaque ligne de `lignes` parmi `receveurs`, par `uid` : à qui son objet apporte le plus (`prisesUtiles`), sinon,
+ *  les lignes pareilles (`lignesPareilles`) ensemble, à qui il reste le plus de place, jamais au-delà de sa charge maximale
+ *  (`maxEncumbrance`) ; une dépouille que nul ne peut porter n'a pas de destinataire, un don va à qui il reste le plus de place.
+ *  PUR. MyEdO/game#7875 */
+export function repartirLeButin(s: Pick<Jeu, 'campaignNarratif'> & CatalogueDeLaPartie, lignes: readonly LootGear[], receveurs: readonly Combatant[]): Record<string, string> {
+  if (!receveurs.length) return {};
+  const cat = s.catalogue;
+  const place = new Map(receveurs.map((h) => [h.id, maxEncumbrance(h, cat) - totalEncumbrance(h, cat)]));
+  const objets = new Map(lignes.map((g) => [g, objetsDeLaLigne(s, g)]));
+  const poids = (its: readonly LootGear[], h: Combatant) => its.reduce((n, g) => n + itemsEncumbrance(objets.get(g)!, cat, h), 0);
+  const destinataires: Record<string, string> = {};
+  const donner = (its: readonly LootGear[], h: Combatant): void => {
+    place.set(h.id, place.get(h.id)! - poids(its, h));
+    for (const g of its) destinataires[g.uid] = h.id;
+  };
+  const tient = (its: readonly LootGear[], h: Combatant): boolean => poids(its, h) <= Math.max(0, place.get(h.id)!);
+  const auPlusLarge = (hs: readonly Combatant[]): Combatant | undefined => hs.reduce<Combatant | undefined>((a, h) => (a && place.get(a.id)! >= place.get(h.id)! ? a : h), undefined);
+  for (const { uid, vers } of prisesUtiles(s, receveurs, lignes.map((g) => objets.get(g)![0]), () => [])) {
+    const g = lignes.find((l) => objets.get(l)![0].uid === uid)!;
+    const h = receveurs.find((r) => r.id === vers)!;
+    if (tient([g], h)) donner([g], h);
+  }
+  for (const pareilles of lignesPareilles(lignes.filter((g) => !(g.uid in destinataires)))) {
+    const entier = auPlusLarge(receveurs.filter((h) => tient(pareilles, h)));
+    if (entier) donner(pareilles, entier);
+    else for (const g of pareilles) {
+      const h = auPlusLarge(receveurs.filter((r) => tient([g], r))) ?? (g.effect && auPlusLarge(receveurs));
+      if (h) donner([g], h);
+    }
+  }
+  return destinataires;
 }
 
 /** Porte l'objet `uid` de `heroId` s'il se porte (`gestesDeLObjet`). */

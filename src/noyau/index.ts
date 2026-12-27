@@ -81,6 +81,8 @@ export { EMPTY_FLOW } from '../engine/flowCore';
 export type { ConditionCondCtx } from '../data/schemas/grammaire/campagne';
 export {
   nomDeSource,
+  estUnBien,
+  estUnGain,
   faitsDe,
   gainsSommes,
   surUnePieceDArmure,
@@ -213,7 +215,7 @@ export {
   type VerdictDuJet,
 } from '../engine/tests';
 export { chancesDuJet } from './soldeDuJet';
-export { actesDuSoinPayant, previsualiserLeTest, voiesDuTestDeFlux } from './combatEffects';
+export { actesDuSoinPayant, lignesPareilles, objetsDeLaLigne, previsualiserLeTest, voiesDuTestDeFlux } from './combatEffects';
 export { TIME_COST } from '../engine/timeCost';
 export { encumbrancePenalties } from '../engine/encumbrance';
 export { vivresAssuresParmi } from '../engine/provisions';
@@ -474,7 +476,7 @@ export { interlocuteursEnScene, type InterlocuteurEnScene } from './interlocuteu
 export { aLInterieur, sortiesDeLaScene, versLaPersonne } from './sortiesDeLaScene';
 export { texteDuGain, type GainDAmbition } from './paieDesAmbitions';
 export { swimTestLabel, type DocumentDeNaufrage } from './shipwreck';
-export { fenetreDesParticipants, rangeesAPoser, stepInteraction, tableStepDef } from './cascade';
+export { fenetreDesParticipants, rangeesAPoser, stepInteraction, tableStepDef, tirageSansLecture } from './cascade';
 export { lanceurDeLaCorde } from './grappins';
 export type {
   ArmourPoints,
@@ -998,6 +1000,7 @@ export { refusDuPort } from './portFlow';
 export { offresDuLot } from './etalLotFlow';
 export { refusDuMarche } from './landMarketFlow';
 export { chefDeBande, rangsDeLaBande, type RangDuMembre } from './lieutenants';
+export { bandesCroisees, type PresenceAuCroisement } from './croisement';
 export { refusDeNommer, refusDeRevoquer } from './lieutenantsFlow';
 export { planEnVue } from './planEnVue';
 export { refusDeFixerLaProgression } from './progressionDOffice';
@@ -1009,7 +1012,7 @@ export {
   retenusDuGroupe,
   groupeSansBande,
 } from './compagnies';
-export { poursuitesEnVue, siteEnVue, siteDuLieuEnVue, type FouilleEnVue, type SiteEnVue } from './sites';
+export { fouilleAuJournal, poursuitesEnVue, siteEnVue, siteDuLieuEnVue, type FouilleEnVue, type SiteEnVue } from './sites';
 export { voyageEnVue, type VoyageEnVue } from './voyageEnVue';
 export { CADENCES_AU_CHOIX, DEFAULT_VOYAGE_ORDERS, cadenceAUnEffet } from './voyageCadence';
 export { recitEnVue, type RecitEnVue } from './recitEnVue';
@@ -1197,7 +1200,7 @@ export {
 export { lotDeLObjet } from './monde/carrier';
 export { butsAuSol, lieuxTenus, objetsDuScenarioPortes, type ButAuSol } from './objectifDeBataille';
 export { poseDuScenario, scenarioDeLaRencontre, sceneDuScenario } from './scenariosDeBataille';
-export { sceneAuteurDuRegistre, sceneDuRegistre } from './monde/registreDesScenes';
+export { sceneAuteurDuRegistre, sceneDuLieu, sceneDuRegistre } from './monde/registreDesScenes';
 export { desFixes } from '../engine/fixedDie';
 export { choisirLaPreference } from './proprietaireDuJeu';
 export { reglesMaisonMutables } from './reglesMaison';

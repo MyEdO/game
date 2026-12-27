@@ -1,6 +1,7 @@
 /**
  * LES ZONES DU RÉCIT (#5742) : la fin d'un combat que le noyau tient (`recitDeLaFenetre`), titre et suite, pertes par
- * membre touché, vaincus, butin à attribuer depuis le geste de la fenêtre, et le geste qui la ferme ; puis l'issue
+ * membre touché, vaincus, butin à attribuer depuis le geste de la fenêtre, et le geste qui la ferme ; le même en
+ * images pour la scène (`recitEnScene`) ; puis l'issue
  * figée d'un combat joué sans fenêtre (`recitDeLIssue`).
  */
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
@@ -14,7 +15,7 @@ import { datasetArray, setDataset } from '../data/overrides';
 import { fixtureText } from '../i18n/fixtureText';
 import type { Jeu } from '../noyau/index';
 import { recitDeLIssue, type IssueDuCombat } from './combat';
-import { recitDeLaFenetre, type ZonesDuRecit } from './recit';
+import { recitDeLaFenetre, recitEnScene, type ZonesDuRecit } from './recit';
 import type { Element } from './elements';
 
 /** Une Blessure critique de test, posée dans une table par le registre lu à l'appel. */
@@ -127,6 +128,48 @@ describe('recitDeLaFenetre : la victoire', () => {
     expect(titreDe(r)).toEqual([['Victoire', 'reussite', []]]);
     expect(r['recit.pertes']).toEqual([]);
     expect(textes(r['recit.vaincus'])).toEqual(['Gobelin']);
+  });
+});
+
+describe('recitEnScene (MyEdO/game#7875)', () => {
+  const lignes = ['c1', 'c2', 'c3'].map((uid) => ({ uid, label: fixtureText('Corde'), magic: false, transfert: { porteur: 'o1', lot: [{ uid: `o-${uid}`, label: fixtureText('Corde'), kind: 'misc', qualities: [], enc: 1, equipped: false }] } }));
+  const hache = { uid: 'h1', label: fixtureText('Hache'), magic: false, transfert: { porteur: 'o1', lot: [{ uid: 'o-h1', label: fixtureText('Hache'), kind: 'misc', qualities: [], enc: 2, equipped: false }] } };
+  const victoire = (pose: Partial<NonNullable<Jeu['pendingVictory']>> = {}) => {
+    const groupe = [membre('kurt'), membre('berta')];
+    return finDuCombat(groupe, [{ ...structuredClone(groupe[0]), dead: true, critEntriesSuffered: [CRITIQUE] }, structuredClone(groupe[1]), vaincu('o1', 'Orc'), vaincu('o2', 'Orc')], {
+      gear: [...lignes, hache] as never, defeated: VAINCUS, xp: { kurt: 20, berta: 20 }, gold: { gold: 1, silver: 4, brass: 0 }, destinataires: { c1: 'berta', c2: 'berta', c3: 'berta' }, ...pose,
+    });
+  };
+
+  it('les gains, les pertes et les vaincus, chacun une fois ; de qui est mort, sa mort seule', () => {
+    const r = recitEnScene(victoire().getState())!;
+    expect([r.victoire, r.titre, r.gains.map((g) => [g.nom, g.nombre, g.argent]), r.pertes.map((p) => [p.id, p.mort, p.maux]), r.vaincus?.texte]).toEqual([
+      true, 'Victoire', [['Argent', undefined, { gold: 1, silver: 4, brass: 0 }], ['PX pour chacun', 20, undefined]], [['kurt', true, ['Mort']]], 'Orc ×2 et Gobelin',
+    ]);
+  });
+  it('un lot par objets pareils, à qui il est donné, sa charge avant et après, et ce que nul ne porte', () => {
+    const { butin } = recitEnScene(victoire().getState())!;
+    expect(butin.map((l) => [l.nom, l.nombre, l.laisses])).toEqual([['Corde', 3, 0], ['Hache', 1, 1]]);
+    const berta = butin[0].preneurs.find((p) => p.id === 'berta')!;
+    expect([berta.nombre, berta.charge.apres - berta.charge.avant]).toEqual([3, 3]);
+  });
+  it('donner un lot en change toutes les lignes ; le partager les répartit', () => {
+    const banc = victoire({ destinataires: {} });
+    const lot = () => recitEnScene(banc.getState())!.butin[0];
+    const jouer = (jeu: { suite: readonly { args: readonly unknown[] }[] } | null) => {
+      for (const { args } of jeu!.suite) banc.getState().fenetreChoisir(...(args as Parameters<ReturnType<typeof banc.getState>['fenetreChoisir']>));
+    };
+    const parts = () => lot().preneurs.map((p) => p.nombre).sort();
+    const receveur = lot().preneurs.find((p) => p.jeu)!;
+    jouer(receveur.jeu);
+    expect([lot().preneurs.find((p) => p.id === receveur.id)!.nombre, lot().laisses]).toEqual([3, 0]);
+    jouer(lot().partager);
+    expect(parts()).toEqual([1, 2]);
+  });
+  it('à la défaite, les pertes et le sort du groupe, sans gain ni butin', () => {
+    const groupe = [membre('kurt'), membre('berta')];
+    const r = recitEnScene(finDuCombat(groupe, [{ ...structuredClone(groupe[0]), dead: true }, { ...structuredClone(groupe[1]), conditions: [{ id: COND.inconscient, value: 1 }] }, debout('orc', 'Orc')]).getState())!;
+    expect([r.victoire, r.gains, r.butin, r.pertes.map((p) => p.id).includes('kurt'), r.suite.length > 0]).toEqual([false, [], [], true, true]);
   });
 });
 

@@ -371,7 +371,7 @@ export function surfaceDeLEtape(get: Get, step: CascadeStep): Surface {
  */
 export function surfaceDesEtapes(get: Get, steps: readonly CascadeStep[]): Surface {
   const s = get();
-  const tenus = steps.flatMap((st) => porteursDeLEtape(st).filter((id) => tenuParUnHumain(s, id) || relanceOfferte(s, st, id)));
+  const tenus = steps.flatMap((st) => (deDuMondeDOffice(s, st) ? [] : porteursDeLEtape(st).filter((id) => tenuParUnHumain(s, id) || relanceOfferte(s, st, id))));
   // MOMENT PARTAGÉ : une étape qui DÉCLARE `groupOwner` SANS rangées (l'incantation d'un ennemi,
   // `combatFlow.openCastCascade`) est possédée par TOUS les sièges (`modalArbiter` → `'*'`) : elle est
   // tenue par construction, quel que soit son porteur. Une BANDE, elle, répond par ses rangées.
@@ -419,9 +419,25 @@ export function surfaceDuChoix(get: Get<Jeu>, porteurId: string | undefined): bo
  *  LDB 48 l.197 */
 export const surfaceDuJet = (get: Get<Jeu>, porteurId: string | undefined): boolean => surfaceOf(get, porteurId) || !!payeurHumain(get(), porteurId);
 
+/** Le jeu `s` jette-t-il sans fenêtre les dés qui ne sont à aucun personnage (`ReglageDuTour.desDuMondeDOffice`), sans meneur pour les
+ *  jeter ? MyEdO/game#7875 */
+const jetteLesDesDuMonde = (s: Pick<Jeu, 'reglageDuTour' | 'net'>): boolean => !!s.reglageDuTour?.desDuMondeDOffice && s.net.gmSeat == null;
+
+/** Le dé de l'étape `step`, tombé ou non, n'est-il à aucun personnage dans un jeu qui le jette sans fenêtre (`jetteLesDesDuMonde`) ? MyEdO/game#7875 */
+export const deDuMondeDOffice = (s: Pick<Jeu, 'reglageDuTour' | 'net'>, step: CascadeStep): boolean =>
+  !step.actorId && !!(step.table ?? step.de ?? (step.target != null)) && jetteLesDesDuMonde(s);
+
+/** La table ou le dé nu de l'étape `step`, tombé ou non, se tire-t-il à l'arrivée de la séquence d'une bataille, son porteur tenu ou non ? Un Test
+ *  reste à qui le passe. MyEdO/game#7875 */
+export const deNuDOffice = (s: Pick<Jeu, 'reglageDuTour' | 'net' | 'battle'>, step: CascadeStep): boolean =>
+  !!s.battle && !!(step.table ?? step.de) && jetteLesDesDuMonde(s);
+
+/** Les dés du monde se montrent-ils à qui le tient (`surfaceOf`) ? MyEdO/game#7875 */
+export const surfaceDuMonde = (get: Get<Jeu>): boolean => !jetteLesDesDuMonde(get()) && surfaceOf(get, WORLD_STEP_OWNER);
+
 /** L'étape `step` se surface-t-elle : son jet (`surfaceDuJet`, une relance déjà payée comprise), sinon son porteur (`surfaceOf`). */
 export const surfaceDeLEtapeA = (get: Get<Jeu>, step: CascadeStep, porteurId: string | undefined): boolean =>
-  surfaceOf(get, porteurId) || (!cadenceAuto() && relanceOfferte(get(), step, porteurId));
+  !deDuMondeDOffice(get(), step) && (surfaceOf(get, porteurId) || (!cadenceAuto() && relanceOfferte(get(), step, porteurId)));
 
 /** Un siège humain peut-il faire relancer le jet de `step`, ou de sa rangée `porteurId`, ou l'a-t-il déjà payé ? */
 const relanceOfferte = (s: Jeu, step: CascadeStep, porteurId: string | undefined): boolean =>
@@ -1243,8 +1259,8 @@ export interface ChoiceSpec {
   groupOwner?: never;
   /** Les VOIES offertes. `label` est du TEXTE JOUEUR marqué (#1318 V8a₁) : un bouton de choix est lu
    *  par le joueur au même titre que le titre de l'étape — le murage vaut donc aussi pour lui. `refus` =
-   *  la cause qui FERME cette voie, recopiée sur l'étape (`CascadeStep.options`). */
-  options: readonly { key: string; label: PlayerText; detail?: string; refus?: RaisonDuRefus }[];
+   *  la cause qui FERME cette voie, recopiée sur l'étape (`CascadeStep.options`) ; `exige` = le Test que la voie coûte. */
+  options: readonly { key: string; label: PlayerText; detail?: string; exige?: string; refus?: RaisonDuRefus }[];
   /** Clé retenue d'office par une résolution IMMÉDIATE (`runCascadeImmediate`) — l'une des `options`. */
   defaultChoice?: string;
   /** Enjeu annoncé avant le choix, lorsque les options modifient un test à venir. */
@@ -2111,7 +2127,7 @@ export function hostStep(get: Get, spec: HostSpec): BuiltCascadeStep | undefined
  * `runCascadeImmediate`) : un préfixe n'est pas une séquence résolue.
  *
  * L'entretien (`purpose: 'upkeep'`) d'un jeu qui le joue d'office (`ReglageDuTour.entretienDOffice`) se résout sur place, quel que
- * soit le siège qui tient ses porteurs ; seul un choix sans défaut y rend la main. MyEdO/game#7875
+ * soit le siège qui tient ses porteurs ; seul un choix sans défaut y rend la main. Un dé qui n'est à aucun personnage n'ouvre pas de fenêtre (`deDuMondeDOffice`). MyEdO/game#7875
  *
  * Une borne de fin de Tour, de Round ou de combat exige un slot pour son dénouement. Seule une séquence
  * sans borne peut se résoudre sur place. Les bornes de repos passent par `openRestNight` → `startCascade`.

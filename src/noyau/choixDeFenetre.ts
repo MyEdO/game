@@ -17,7 +17,7 @@ import { t, type MsgKey } from '../i18n';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { garanti } from '../lib/garanti';
 import { nomDuMembre, nomEnVue } from './visionDuGroupe';
-import { refusDEquiperLHomme, tientSaBourse } from './lieutenants';
+import { refusDEquiperLHomme, refusDeLuiDestinerLeButin, tientSaBourse } from './lieutenants';
 import { piloteIAAgit } from './netOwnership';
 import { compagnieParId, effectifDeLaCompagnie, estDetenu, herosDeLInterlude, membreParId } from './compagnies';
 import { porteursDeLaCotisation } from './bourseFlow';
@@ -285,10 +285,10 @@ const baissesDe = (m: MerchantState, it: ItemInstance): number => m.sellHalvings
 const enVente = (m: MerchantState, it: ItemInstance): boolean => (m.sellCart ?? []).some((c) => c.uid === it.uid);
 /** Le héros `pid` d'une rangée, hors de toute rangée tout héros : un héros du groupe. */
 const duGroupe = (s: Jeu, pid: IdDeHeros | undefined): boolean => pid === undefined || s.party.some((h) => h.id === pid);
-/** Ce qui empêche de remettre une ligne de butin au héros `pid` de la rangée (`refusDEquiperLHomme`) ; `null` : rien. */
+/** Ce qui empêche de remettre une ligne de butin au héros `pid` de la rangée (`refusDeLuiDestinerLeButin`) ; `null` : rien. */
 const refusDuButin = (s: Jeu, pid: IdDeHeros | undefined): RaisonDuRefus | null => {
   const heros = pid === undefined ? undefined : membreParId(s, pid);
-  return heros ? refusDEquiperLHomme(s, heros) : null;
+  return heros ? refusDeLuiDestinerLeButin(s, heros) : null;
 };
 /** Qui peut payer seul le panier de l'échoppe `m` : les porteurs de sa compagnie, et le membre à gages qui achète pour lui
  *  (`tientSaBourse`, `piloteIAAgit`). MyEdO/game#7875 */

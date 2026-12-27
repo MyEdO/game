@@ -391,6 +391,35 @@ describe('la rencontre ouverte de « La salle et le réduit » jouée dans l’�
     }
   });
 
+  it('en scène, le butin est déjà donné ; un clic sur un visage lui donne la ligne, et un seul appel, à Entrée aussi, reprend la partie (MyEdO/game#7875)', () => {
+    installerLaPage();
+    const v = ouvrir('auto', 3, { butin: ['Hache', 'Arc'] });
+    v.racine.classList.add('en-scene');
+    const recit = () => v.racine.querySelector<HTMLElement>('.main .gs-recit');
+    try {
+      for (let n = 0; n < 5 && !recit(); n++) {
+        avancerJusquALaMain(v.ecran, v.racine);
+        if (!recit()) presserLaFenetre(v.racine);
+      }
+      const lots = () => [...recit()!.querySelectorAll<HTMLElement>('.gs-lot')];
+      const tenus = () => lots().map((l) => [...l.querySelectorAll<HTMLElement>('.gs-preneur[aria-pressed="true"]')].map((p) => p.dataset.preneur));
+      const avant = tenus();
+      expect([lots().length, avant.every((t) => t.length === 1), v.racine.classList.contains('recit-pose')], 'chaque ligne a déjà son porteur').toEqual([2, true, true]);
+      const autre = lots()[0].querySelector<HTMLElement>('.gs-preneur[aria-pressed="false"]')!;
+      const { preneur } = autre.dataset;
+      cliquer(autre);
+      vi.runAllTimers();
+      expect(tenus()).toEqual([[preneur], avant[1]]);
+      expect(v.etat().pendingVictory!.destinataires[lots()[0].dataset.lot!]).toBe(preneur);
+      expect(recit()!.querySelectorAll('.gs-appel')).toHaveLength(1);
+      dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', code: 'Enter' }));
+      vi.runAllTimers();
+      expect([v.close()?.issue, v.ecran.hidden]).toEqual(['victoire', true]);
+    } finally {
+      v.fermer();
+    }
+  });
+
   it('une victoire qui coûte une perte, donne des PX et laisse un vaincu à dépecer se lit au récit : les PX en suite, la perte en ligne, « Dépecer » au bout du vaincu, qui joue son jeu', () => {
     const v = ouvrir('auto', 21, { adverses: ['gobelin', 'grand-loup'], px: 20 });
     try {

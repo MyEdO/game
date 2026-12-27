@@ -75,6 +75,7 @@ import { accueilDuGroupe, haisDeLInterlocuteur, refusDInteragir } from './accuei
 import { revealToStep } from './revealStep';
 import {
   Combatant,
+  ItemInstance,
   estLigneDeDR,
   type Difficulty,
   type DiseaseExposure,
@@ -333,7 +334,7 @@ import {
   type Besoin,
 } from '../engine/provisions';
 import { appliquerLEchecDePrivation } from './echecDePrivation';
-import { bourseOf } from '../engine/bourse';
+import { BOURSE_TRAPPING_ID, bourseOf } from '../engine/bourse';
 import { toBrass, fromBrass } from '../engine/money';
 import {
   payerLePrix,
@@ -348,6 +349,8 @@ import {
   cotisationDeLaCompagnie,
   cotisationQuiPaieLeHeros,
   creditBourse,
+  faitsDuMouvement,
+  mouvementDeLaBourseDuGroupe,
   partagerLeGain,
   payerUnHerosDeLaCompagnie,
   bourseDeLaCotisation,
@@ -441,7 +444,7 @@ import { PSY } from '../engine/psych/registry';
 import { sourcePsyAuCombat } from './monde/porteurs';
 import { etiquetteDeLaZone, zonesEnJeu, type BattleZone } from './monde/zones';
 import { campDeNature, campOf, type Camp } from '../engine/relations';
-import { lotDeLObjet, patchDuTransfert } from './monde/carrier';
+import { ecrireLesPorteurs, lotDeLObjet, patchDuTransfert } from './monde/carrier';
 import { touchActors } from './combatOrParty';
 import {
   acteursEnJeu,
@@ -473,6 +476,7 @@ import {
 import { espacesDEquipageOccupes } from './carriers';
 import { marinsDuRole } from '../engine/shipCritical';
 import { garanti } from '../lib/garanti';
+import { jsonCanonique } from '../lib/jsonCanonique.mjs';
 import { chasseEncore } from './mandats';
 import { humanizeFlowSentence } from './codex/humanize';
 import { humanizeRefus } from './codex/refus';
@@ -535,7 +539,7 @@ import {
   detentionDe,
   alliesDuHeros,
 } from './compagnies';
-import { estHommeDeMain, sEquipeSeul, type LotAPrendre } from './lieutenants';
+import { estHommeDeMain, type LotAPrendre } from './lieutenants';
 import { avecLaMinuterie, bandeDeLaMinuterie, donnerAuxAutresBandes, porteurDeLaBande } from './bandesDeJoueurs';
 import {
   entreeDeConsequencePerdue,
@@ -735,20 +739,58 @@ export function gearFromEffects(
 /** Une ligne de butin qui donne un objet neuf (`gearFromEffects`). */
 type LigneDeDon = Extract<LootGear, { effect: object }>;
 
-/** Les lignes de butin des possessions des vaincus de `combattants` : chaque combattant du camp `vaincu` hors de combat sans `exitReason`
- *  et hors des `rentres`, qui survivent et regagnent leur compagnie, laisse un lot (`lotDeLObjet`) par objet qu'aucun de ses contenants ne tient, que la ligne `transfert` fige, son armure faite pour lui
- *  (`quitterSonPorteur`). #5201 § 7 ; ADE3 22 l.11 ; MyEdO/game#7875 */
-export function butinDesVaincus(
-  combattants: readonly Combatant[], vaincu: Camp, rentres: ReadonlySet<string>, idNeuf: FabriqueDId, cat: Catalogue = catalogueDuProcessus(),
-): LootGear[] {
-  return combattants.filter((c) => campDeNature(c) === vaincu && !c.exitReason && !rentres.has(c.id) && isOutOfAction(c, cat)).flatMap((c) => {
-    const items = c.items ?? [];
+/** Ceux de `combattants` qui laissent leurs possessions au vainqueur : chaque combattant du camp `vaincu` hors de combat sans
+ *  `exitReason` et hors des `rentres`, qui survivent et regagnent leur compagnie. #5201 § 7 ; MyEdO/game#7875 */
+export const vaincusADepouiller = (combattants: readonly Combatant[], vaincu: Camp, rentres: ReadonlySet<string>, cat: Catalogue): Combatant[] =>
+  combattants.filter((c) => campDeNature(c) === vaincu && !c.exitReason && !rentres.has(c.id) && isOutOfAction(c, cat));
+
+/** Les lignes de butin des possessions de `vaincus` : un lot (`lotDeLObjet`) par objet qu'aucun de ses contenants ne tient, que la
+ *  ligne `transfert` fige, l'armure faite pour son porteur (`quitterSonPorteur`) ; leur Bourse va à `verserLesBourses`.
+ *  #5201 § 7 ; ADE3 22 l.11 ; MyEdO/game#7875 */
+export function butinDesVaincus(vaincus: readonly Combatant[], idNeuf: FabriqueDId, cat: Catalogue): LootGear[] {
+  return vaincus.flatMap((c) => {
+    const items = (c.items ?? []).filter((i) => i.trappingId !== BOURSE_TRAPPING_ID);
     const uids = new Set(items.map((i) => i.uid));
     return items.filter((i) => !i.inside || !uids.has(i.inside)).map((objet) => ({
       uid: idNeuf('it'), label: itemLabel(objet, cat), magic: porteUneAura(objet),
       transfert: { porteur: c.id, lot: lotDeLObjet(items, objet.uid).map((i) => quitterSonPorteur(i, c, cat)) },
     }));
   });
+}
+
+/** Vide les Bourses de `vaincus` dans celles de la compagnie `compagnie` (`mouvementDeLaBourseDuGroupe`), le journal les dit, et
+ *  rend la somme, en sous de cuivre. DPG 34 l.313 ; MyEdO/game#7875 */
+export function verserLesBourses(get: Get, set: SetFn, vaincus: readonly Combatant[], compagnie: IdDeCompagnie): number {
+  const sommes = new Map(vaincus.map((c) => [c.id, (c.items ?? []).reduce((n, i) => n + (i.money ? toBrass(i.money) : 0), 0)]));
+  const total = [...sommes.values()].reduce((n, x) => n + x, 0);
+  if (!total) return 0;
+  const vider = (items: ItemInstance[]) => items.map((i) => (i.money ? { ...i, money: fromBrass(0) } : i));
+  const vides = [...sommes].filter(([, x]) => x).map(([id]) => id);
+  set(ecrireLesPorteurs(get(), Object.fromEntries(vides.map((id) => [id, vider])), get().catalogue));
+  const source = { libelle: t('fenetre.butin') };
+  const pris = Object.fromEntries(vides.filter((id) => membreParId(get(), id)).map((id) => [id, fromBrass(sommes.get(id)!)]));
+  const [preneur] = porteursDeLaCotisation(get(), { compagnie }).filter((h) => !h.dead);
+  const verses = mouvementDeLaBourseDuGroupe(get, set, total, { compagnie });
+  get().ecrireAuJournal([...faitsDuMouvement(get(), pris, -1, source), ...faitsDuMouvement(get(), verses, 1, source), ...(preneur ? chatierLeProfanateur(garanti(membreParId(get(), preneur.id), preneur.id, 'membre de la bande'), get().catalogue) : [])]);
+  return total;
+}
+
+/** Les objets de la ligne de butin `g`, celui qu'elle nomme en tête, tels qu'un sac les reçoit. PUR. */
+export const objetsDeLaLigne = (s: Pick<Jeu, 'campaignNarratif'> & CatalogueDeLaPartie, g: LootGear): ItemInstance[] => {
+  const [tete, ...contenu] = g.transfert ? g.transfert.lot : [objetDuDon(s, g.effect, () => g.uid, undefined)];
+  return [{ ...tete, equipped: false, inside: undefined }, ...contenu];
+};
+
+/** Les lignes de `lignes` groupées par objet pareil à l'œil : même nom, mêmes qualités, ni magie (`LootGear.magic`) ni contenu. PUR.
+ *  MyEdO/game#7875 */
+export function lignesPareilles(lignes: readonly LootGear[]): LootGear[][] {
+  const groupes = new Map<string, LootGear[]>();
+  for (const g of lignes) {
+    const qualites = (g.transfert ? g.transfert.lot[0].qualities : g.effect.qualities) ?? [];
+    const cle = g.magic || (g.transfert && g.transfert.lot.length > 1) ? g.uid : jsonCanonique([g.label, g.transfert?.lot[0].qty ?? g.effect?.qty ?? 1, qualites]);
+    groupes.set(cle, [...(groupes.get(cle) ?? []), g]);
+  }
+  return [...groupes.values()];
 }
 
 /** Ce que portaient les héros avant la réécriture de fin de combat (`finalizeBattle`), par id : le nombre de leurs
@@ -780,25 +822,24 @@ export function pertesDuCombat(avant: AvantLesPertes, heros: readonly Combatant[
   });
 }
 
-/** Qui reçoit une ligne de butin destinée à `destinataire`, à défaut au premier du groupe (`choisirHeros`) : lui, ou, pour qui
- *  s'équipe seul (`sEquipeSeul`) et pour un homme de main (`estHommeDeMain`) que personne n'a désigné, le premier porteur de sa compagnie.
- *  MyEdO/game#7875 */
+/** Qui reçoit une ligne de butin destinée à `destinataire`, à défaut au premier du groupe (`choisirHeros`) : lui, ou, pour un homme de
+ *  main (`estHommeDeMain`), le premier porteur de sa compagnie. MyEdO/game#7875 */
 function receveurDuButin(s: Jeu & CatalogueDeLaPartie, destinataire: string | undefined): Combatant | null {
   const voulu = choisirHeros(s, undefined, destinataire);
-  const place = voulu && (destinataire === undefined ? estHommeDeMain : sEquipeSeul)(s, voulu) ? placeDuHeros(s, voulu.id) : undefined;
+  const place = voulu && estHommeDeMain(s, voulu) ? placeDuHeros(s, voulu.id) : undefined;
   const [porteur] = place ? porteursDeLaCotisation(s, { compagnie: compagnieDeLaPlace(s, place) }).filter((h) => !h.dead) : [];
   return porteur ?? voulu;
 }
 
-/** Livre chaque ligne de `lignes` à son destinataire (`destinataires`, par `uid` de ligne ; défaut : le premier du groupe ;
- *  `receveurDuButin`), dans l'ordre des lignes. Une ligne `transfert` change son lot de porteur par le cœur de
+/** Livre chaque ligne de `lignes` à son destinataire (`destinataires`, par `uid` de ligne, `receveurDuButin`), dans l'ordre des
+ *  lignes ; sans lui, un don va au premier du groupe, et une dépouille reste sur place. Une ligne `transfert` change son lot de porteur par le cœur de
  *  `transmettreLObjet` (`patchDuTransfert`), son porteur écrit s'il est encore en jeu ; une
  *  ligne `effect` donne son objet (`remettreLeDon`) ; le journal les dit de `titre`. Dépouiller un mort est une profanation
  *  (`chatierLeProfanateur`). */
 export function livrerLeButin(get: Get, set: SetFn, lignes: readonly LootGear[], destinataires: Readonly<Record<string, string>> = {}, titre: string = t('fenetre.butin')): void {
   const parReceveur = new Map<string, { receveur: Combatant; transferts: NonNullable<LootGear['transfert']>[] }>();
   for (const g of lignes) {
-    const receveur = g.transfert ? receveurDuButin(get(), destinataires[g.uid]) : null;
+    const receveur = g.transfert && destinataires[g.uid] !== undefined ? receveurDuButin(get(), destinataires[g.uid]) : null;
     if (receveur) parReceveur.set(receveur.id, { receveur, transferts: [...(parReceveur.get(receveur.id)?.transferts ?? []), g.transfert!] });
   }
   for (const { receveur, transferts } of parReceveur.values()) {
@@ -3396,16 +3437,22 @@ export function actesDuSoinPayant(s: Jeu & Partial<CatalogueDeLaPartie>, e: Extr
   return npc.acts.map((a) => ({ ...a, refus: refusDeLActeALInfirmerie(infirmerie, a.act) }));
 }
 
+/** L'objet neuf de la feuille `e`, né pour `destinataire`. PUR. */
+function objetDuDon(s: Pick<Jeu, 'campaignNarratif'> & Partial<CatalogueDeLaPartie>, e: Extract<Effect, { type: 'giveTrapping' }>, idNeuf: FabriqueDId, destinataire: Combatant | undefined): ItemInstance {
+  const cat = catalogueDu(s);
+  const price = e.price && { gold: e.price.gold ?? 0, silver: e.price.silver ?? 0, brass: e.price.brass ?? 0 };
+  return itemFromGive(
+    { ...e, trappingId: e.objet?.id, spec: e.objet?.spec, price }, idNeuf, undefined, objetDuNarratif(s.campaignNarratif, cat),
+    destinataire ? contexteDeNaissanceDObjet(destinataire, cat) : undefined, cat,
+  );
+}
+
 /** Donne au héros `heroId`, à défaut au premier du groupe du Flow (`choisirHeros`), l'objet neuf de la feuille `e`. */
 function donnerLObjet(e: Extract<Effect, { type: 'giveTrapping' }>, env: EffectEnv, heroId: string | undefined): void {
   const destinataire = env.hero(heroId);
   const etat = env.get();
   const cat = catalogueDu(etat);
-  const price = e.price && { gold: e.price.gold ?? 0, silver: e.price.silver ?? 0, brass: e.price.brass ?? 0 };
-  const ne = itemFromGive(
-    { ...e, trappingId: e.objet?.id, spec: e.objet?.spec, price }, etat.forgerUnId, undefined, objetDuNarratif(etat.campaignNarratif, cat),
-    destinataire ? contexteDeNaissanceDObjet(destinataire, cat) : undefined, cat,
-  );
+  const ne = objetDuDon(etat, e, etat.forgerUnId, destinataire ?? undefined);
   const ecrit = destinataire ? ecrireLeGrimoire(ne, jetsDeLIdentite(ne.uid), cat) : ne;
   const it = e.heroId ? ecrit : quitterSonPorteur(ecrit, undefined, cat);
   // Butin magique : qualités ajoutées, objet non identifié, aura connue. ADE II 04 l.43-52 ; LDB 10 l.336

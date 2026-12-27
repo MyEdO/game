@@ -438,7 +438,7 @@ export interface BandeDeDeserteurs { faction: Id<'faction'>; profil: IdDeProfil;
  *  `pistage`, sous `vue` : une bande en suit une autre par son ordre (`noyau/pistage.ts`) ; absent, aucune. `lieutenants` : le chef d'une bande nomme des lieutenants (`noyau/lieutenants.ts`) ; absent, aucun.
  *  `planDOffice` : à la clôture de la semaine, les membres réglés ainsi dépensent leurs PX selon leur plan (`noyau/progressionDOffice.ts`) ; absent, nul ne le fait.
  *  `sansLouage` : la bande d'un joueur ne part à gages avec nulle autre (`noyau/compagnieRejointe.ts`) ; absent, elle le peut. `sansEvenements` : l'intermède ne tire
- *  aucun Événement (`noyau/interludeFlow.ts`) ; absent, il en tire. `entretienDOffice` : l'entretien quotidien se joue sans fenêtre, dit au journal (`openSequence`) ;
+ *  aucun Événement (`noyau/interludeFlow.ts`) ; absent, il en tire. `entretienDOffice` : l'entretien quotidien se joue sans fenêtre, dit au journal (`openSequence`) ; `desDuMondeDOffice` : un dé qui n'est à aucun personnage tombe sans fenêtre (`deDuMondeDOffice`), et en bataille toute table ou tout dé nu (`deNuDOffice`) ;
  *  absent, chaque Test d'un héros tenu s'ouvre. MyEdO/game#7875 */
 export interface ReglageDuTour {
   duree: number | { semaines: number };
@@ -464,6 +464,7 @@ export interface ReglageDuTour {
   sansLouage?: true;
   sansEvenements?: true;
   entretienDOffice?: true;
+  desDuMondeDOffice?: true;
 }
 
 /** Les levées du réglage `r`, faction par faction, dans leur ordre de déclaration. */
@@ -3316,14 +3317,12 @@ function fouillesDeLIssue(s: Jeu, r: Extract<RencontreDuTour, { camps: unknown }
 }
 
 /** Ouvre les fouilles `fouilles` (`fouillesDeLIssue`) d'une rencontre au lieu `ou`, d'issue au rang `fait` : la visite
- *  passée du lieu effacée (`sitesVisites`), chacune a la sienne. Celle du groupe tenue par un siège
- *  y entre à son gré (`entrerAuSite`) ; toute autre la joue avant les affaires suivantes (`resumerLaRencontre`).
- *  MyEdO/game#5274 ; MyEdO/game#5215 */
+ *  passée du lieu effacée (`sitesVisites`), chacune a la sienne, tenue par un siège ou non, jouée d'office avant les affaires
+ *  suivantes (`resumerLaRencontre`). MyEdO/game#5274 ; MyEdO/game#5215 ; MyEdO/game#7875 */
 function ouvrirLaFouille(get: Get, set: Set, ou: RefDeLieu, fouilles: readonly IdDeCompagnie[], fait: number): void {
   const s = get();
   set({ sitesVisites: sansLeSite(ou.lieu, s.sitesVisites) });
-  const visites = fouilles.filter((id) => id !== s.compagnieDuGroupe || visiteAuxDesDuMonde(s, id));
-  avecLeTour(set, (tour) => ({ ...tour, rencontres: [...visites.map((visite) => ({ visite, lieu: ou, minute: s.gameTime, fait })), ...tour.rencontres] }));
+  avecLeTour(set, (tour) => ({ ...tour, rencontres: [...fouilles.map((visite) => ({ visite, lieu: ou, minute: s.gameTime, fait })), ...tour.rencontres] }));
 }
 
 /** La visite `r` suit-elle une bataille de lieu, ou un croisement (`ouvrirLaFouille`) : son fait est l'une ou l'autre. PUR. */
@@ -3611,7 +3610,8 @@ function ouvrirLeRound(get: Get, set: Set, rencontre: Extract<RencontreDuTour, {
 /** La première affaire de la file de `get`, aux dés du monde (`rencontreAuxDesDuMonde`) : une visite se joue hors scène
  *  (`visiteAuxDesDuMonde`, `visiterLeSite`), retirée, puis la reprise du pas (`reprendreLeTour`), qui confie sa suite à
  *  la séquence qu'elle ouvre ou résume la suivante (MyEdO/game#7015, MyEdO/game#7201), ou la suite d'une affaire de
- *  lieu (`reprendreApresLeLieu`) pour la fouille d'après bataille (`suitUneBataille`), qui attend la fin d'une séquence.
+ *  lieu (`reprendreApresLeLieu`) pour la fouille d'après bataille (`suitUneBataille`), que joue aussi la compagnie qu'un siège
+ *  tient, et qui attend la fin d'une séquence (MyEdO/game#7875).
  *  Une rencontre, sous un réglage qui les résume
  *  (`ReglageDuTour.rencontres`), et sous tout réglage, un joueur la tenant ou non, quand un camp a des hommes en nombre
  *  (`Compagnie.effectif`), se résout sans combat : la Puissance de départ de ses deux camps (`puissancesDeLaRencontre`) ; l'issue
@@ -3624,12 +3624,14 @@ function resumerLaRencontre(get: Get, set: Set): void {
   const rencontre = s.tourDeCampagne!.rencontres[0];
   if (!rencontre) return;
   if ('visite' in rencontre) {
-    if (!visiteAuxDesDuMonde(s, rencontre.visite)) return;
-    const reprendre = suitUneBataille(s, rencontre) ? reprendreApresLeLieu : reprendreLeTour;
-    if (reprendre === reprendreApresLeLieu && sequenceEnAttente(s)) return reprendre(get, set);
+    const apresBataille = suitUneBataille(s, rencontre);
+    if (!apresBataille && !visiteAuxDesDuMonde(s, rencontre.visite)) return;
+    if (apresBataille && sequenceEnAttente(s)) return reprendreApresLeLieu(get, set);
     avecLeTour(set, (tour) => ({ ...tour, rencontres: tour.rencontres.slice(1) }));
+    const avant = comptePorteursDeSuite(get());
     visiterLeSite(get, set, rencontre.visite);
-    return reprendre(get, set);
+    if (apresBataille) return cloturer(get, set, comptePorteursDeSuite(get()) > avant ? MAIN_RENDUE : undefined, [{ verbe: 'reprendreApresLeLieu' }]);
+    return reprendreLeTour(get, set);
   }
   const enNombre = compagniesDe(rencontre).some((id) => nombreDHommes(compagnieParId(s, id)?.effectif) > 0);
   if (!enNombre && (s.reglageDuTour!.rencontres !== 'resumees' || !rencontreAuxDesDuMonde(s))) return;
@@ -3733,8 +3735,7 @@ function retirerLesAbsents(get: Get, set: Set, engages: readonly Combatant[], ra
  *  et à son rang, les possessions de ses membres vivants remplacées, le compteur d'ids avancé au-delà des ids portés
  *  (`marquerLesIdsPortes`), son journal ajouté, ses morts (`journaliserLesMorts`), la fin de la visite au site du
  *  rapport (`finirLaVisite`), la visite retirée, puis la suivante résumée si elle peut l'être (`resumerLaRencontre`),
- *  et quand aucune n'attend plus, la reprise du pas (`reprendreLeTour`), ou la suite d'une affaire de lieu
- *  (`reprendreApresLeLieu`) pour la fouille d'après bataille (`suitUneBataille`). D'une rencontre : la réserve de ses
+ *  et quand aucune n'attend plus, la reprise du pas (`reprendreLeTour`). D'une rencontre : la réserve de ses
  *  compagnies (jamais leur position ni leur faction), le groupe engagé (`party`) quand la compagnie du groupe en est,
  *  et les possessions de leurs membres (`membresDe`) remplacés, le compteur d'ids avancé, son journal ajouté, puis la
  *  suite de son issue (`suivreLIssue`). Rend le refus (`refusDeRendreLaRencontre`), sans rien écrire ; `null` : le
@@ -3761,8 +3762,7 @@ export function rendreLaRencontre(get: Get, set: Set, rendu: RapportDeRencontre)
     journaliserLesMorts(get, morts);
     finirLaVisite(set, rencontre.visite, site);
     avecLeTour(set, (tour) => ({ ...tour, rencontres: tour.rencontres.slice(1) }));
-    if (suitUneBataille(get(), rencontre)) reprendreApresLeLieu(get, set);
-    else if (get().tourDeCampagne!.rencontres.length) resumerLaRencontre(get, set);
+    if (get().tourDeCampagne!.rencontres.length) resumerLaRencontre(get, set);
     else reprendreLeTour(get, set);
     return null;
   }

@@ -5,14 +5,15 @@
  * Les gestes du récit sont ceux que la fenêtre offre (`fenetreADessiner`, `elementsDesGestes`), jamais une liste à part.
  */
 import {
-  cleDuGeste, findCritEntrySuffered, fenetreDuJeu, formatMoney, herosPlaces, libelleDeSequelle, maxEncumbrance, nomEnVue, totalEncumbrance,
-  traumaFicheById, VERBE_DE_CHOIX, VERBE_DE_SORTIE, type GesteDuJeu, type Jeu,
+  catalogueDu, cleDuGeste, findCritEntrySuffered, fenetreDuJeu, formatMoney, herosPlaces, iconeDeLObjet, itemsEncumbrance, libelleDeSequelle, lignesPareilles,
+  maxEncumbrance, nomEnVue, objetsDeLaLigne, totalEncumbrance, traumaFicheById, VERBE_DE_CHOIX, VERBE_DE_SORTIE, type Catalogue, type GesteDuJeu, type Jeu,
 } from '../noyau/index';
 import { garanti } from '../lib/garanti';
 import { jsonCanonique } from '../lib/jsonCanonique.mjs';
 import { listeEt, pluriel, t } from '../i18n';
-import { bilanDeLIssue } from './objectif';
-import { elementsDesGestes, ligne, type Bouton, type Element, type Entite, type Ligne } from './elements';
+import { bilanDeLIssue, objetsEmportes, raisonDeLIssue } from './objectif';
+import { elementsDesGestes, ligne, type Appel, type Bouton, type Element, type Entite, type Ligne } from './elements';
+import { auCoursDuMarche, gainDArgent, gainsDObjets, type GainEnScene } from './gainsEnScene';
 import { fenetreADessiner, renduDe, type GesteDeLaFenetre } from './gestes';
 
 export interface ZonesDuRecit {
@@ -47,17 +48,20 @@ export const titre = (nom: string, ton: Entite['ton'], suite: readonly string[])
 const premierSang = (etat: Jeu): string[] =>
   (etat.battle?.combatants ?? []).filter((c) => c.exitReason === 'firstBlood').map((c) => t('ecran.issue.premierSang', { nom: garanti(nomEnVue(etat, c.id), c.id, 'combattant du duel') }));
 
+/** Les PX de la victoire `v`, du plus fort montant au plus faible, et combien de membres `n` les gagnent, `null` quand un seul montant
+ *  touche tout l'effectif (`herosPlaces`). */
+function pxParMontant(etat: Jeu, v: Victoire): { px: number; n: number | null }[] {
+  const parMontant = new Map<number, number>();
+  for (const px of Object.values(v.xp)) parMontant.set(px, (parMontant.get(px) ?? 0) + 1);
+  const montants = [...parMontant].sort(([a], [b]) => b - a);
+  return montants.map(([px, n]) => ({ px, n: montants.length === 1 && n === herosPlaces(etat).length ? null : n }));
+}
+
 /** Ce que rapporte la victoire `v` sur `etat`, un morceau par gain : les PX par montant, du plus fort au plus faible,
  *  « pour chaque membre » quand un seul montant touche tout l'effectif (`herosPlaces`), puis l'argent réparti s'il
  *  n'est pas nul. */
 function gainsDeLaVictoire(etat: Jeu, v: Victoire): string[] {
-  const parMontant = new Map<number, number>();
-  for (const px of Object.values(v.xp)) parMontant.set(px, (parMontant.get(px) ?? 0) + 1);
-  const montants = [...parMontant].sort(([a], [b]) => b - a);
-  const effectif = herosPlaces(etat).length;
-  const px = montants.length === 1 && montants[0][1] === effectif
-    ? [t('ecran.victoire.px.chacun', { px: montants[0][0] })]
-    : montants.map(([montant, n]) => t('ecran.victoire.px', { px: montant, n, s: pluriel(n) }));
+  const px = pxParMontant(etat, v).map(({ px: montant, n }) => (n === null ? t('ecran.victoire.px.chacun', { px: montant }) : t('ecran.victoire.px', { px: montant, n, s: pluriel(n) })));
   const argent = v.gold.gold || v.gold.silver || v.gold.brass ? [t('ecran.victoire.bourses', { argent: formatMoney(v.gold) })] : [];
   return [...px, ...argent];
 }
@@ -108,11 +112,18 @@ function vaincus(v: Victoire, depecer: Element | undefined): Element[] {
   ]);
 }
 
+/** Le sort de la compagnie après la fin `cle`, autre que la victoire : qui a saigné, au duel, sinon ce qu'elle devient. */
+function sortDeLaCompagnie(etat: Jeu, cle: keyof typeof SUITES): string {
+  const sang = premierSang(etat);
+  if (sang.length) return sang.join(' ');
+  if (cle === 'repli' && etat.battle?.over === 'fuite') return t('fenetre.repli.fuite.suite');
+  return t(cle === 'defaite' && etat.party.every((h) => h.dead) ? 'fenetre.defaite.sansSurvivant' : SUITES[cle]);
+}
+
 /** La suite de la défaite ou de la fuite `cle` : le sort de la compagnie, puis ce qu'elle y a perdu (`battle.pertes`), les
  *  tués, les hors de combat, et les critiques et séquelles des survivants. MyEdO/game#6891 */
 function suiteDeLaPerte(etat: Jeu, cle: 'defaite' | 'fuite'): string {
   const pertes = etat.battle?.pertes ?? [];
-  const sang = premierSang(etat);
   const nom = (m: PertesDuMembre) => garanti(nomEnVue(etat, m.heroId), m.heroId, 'membre de la perte');
   const touches = (genre: Perte['genre']) => pertes.filter((m) => m.pertes.some((p) => p.genre === genre));
   const tues = touches('mort'), horsDeCombat = touches('horsDeCombat');
@@ -121,7 +132,7 @@ function suiteDeLaPerte(etat: Jeu, cle: 'defaite' | 'fuite'): string {
     return maux.length ? [`${nom(m)} (${listeEt(maux)})`] : [];
   });
   return [
-    ...(sang.length ? sang : [t(cle === 'defaite' && etat.party.every((h) => h.dead) ? 'fenetre.defaite.sansSurvivant' : SUITES[cle])]),
+    sortDeLaCompagnie(etat, cle),
     ...(tues.length ? [t('journal.jalon.combat.bilan.morts', { noms: listeEt(tues.map(nom)) })] : []),
     ...(horsDeCombat.length ? [t('journal.jalon.combat.bilan.horsDeCombat', { noms: listeEt(horsDeCombat.map(nom)) })] : []),
     ...(atteintes.length ? [t('ecran.issue.atteintes', { noms: listeEt(atteintes) })] : []),
@@ -141,7 +152,7 @@ export function recitDeLaFenetre(etat: Jeu): ZonesDuRecit | null {
     elements: m.pertes.map((p, i) => ligneDeLaPerte(p, i)),
   }));
   const bilan = bilanDeLIssue(etat);
-  if (cle !== 'victoire') return { 'recit.titre': titre(t(`fenetre.${cle}`), 'echec', [...bilan, cle === 'defaite' || cle === 'fuite' ? suiteDeLaPerte(etat, cle) : t(cle === 'repli' && etat.battle?.over === 'fuite' ? 'fenetre.repli.fuite.suite' : SUITES[cle])]), 'recit.pertes': [], 'recit.vaincus': [], 'recit.butin': [], 'recit.geste': geste };
+  if (cle !== 'victoire') return { 'recit.titre': titre(t(`fenetre.${cle}`), 'echec', [...bilan, cle === 'defaite' || cle === 'fuite' ? suiteDeLaPerte(etat, cle) : sortDeLaCompagnie(etat, cle)]), 'recit.pertes': [], 'recit.vaincus': [], 'recit.butin': [], 'recit.geste': geste };
   const v = garanti(etat.pendingVictory, cle, 'victoire de la fenêtre');
   const depecer = ouvert({ verbe: VERBE_DE_CHOIX, fenetre: cle, axe: 'depecer' });
   return {
@@ -150,5 +161,96 @@ export function recitDeLaFenetre(etat: Jeu): ZonesDuRecit | null {
     'recit.vaincus': vaincus(v, depecer && elementsDesGestes([depecer])[0]),
     'recit.butin': butin(etat, v, ouvert({ verbe: VERBE_DE_CHOIX, fenetre: cle, axe: 'ligne' })),
     'recit.geste': geste,
+  };
+}
+
+/** Un membre à qui un lot peut aller : combien il en a, sa charge avant et après tout ce qu'on lui destine, sur son maximum, et le geste
+ *  qui lui donne le lot entier ; `null` quand ce siège ne le lui donne pas. */
+export interface PreneurEnScene { id: string; nom: string; nombre: number; charge: { avant: number; apres: number; max: number }; jeu: { suite: Appel[] } | null }
+/** Un lot du butin : ses objets pareils, son image, ceux que personne ne peut porter (`laisses`), qui peut le prendre, le geste qui
+ *  le partage entre eux. */
+export interface LotEnScene { id: string; nom: string; nombre: number; icone: string; precieux: boolean; laisses: number; preneurs: PreneurEnScene[]; partager: { suite: Appel[] } | null }
+
+/** LE RÉCIT EN SCÈNE (MyEdO/game#7875) : la fin d'un combat pour un écran, ses gains et son butin en images, ses pertes à leur visage. */
+export interface RecitEnScene {
+  victoire: boolean;
+  titre: string;
+  suite: string[];
+  gains: GainEnScene[];
+  /** Ses membres atteints ; de qui est `mort`, le `maux` ne dit que sa mort. */
+  pertes: { id: string; nom: string; mort: boolean; maux: string[] }[];
+  vaincus: { texte: string; depecer: Bouton[] } | null;
+  butin: LotEnScene[];
+  /** Les vaincus n'ont rien laissé, quand le vainqueur les dépouille. */
+  sansButin: boolean;
+  geste: Bouton[];
+}
+
+/** Au-delà, les vaincus se comptent. */
+const VAINCUS_NOMMES = 4;
+
+/** Le butin de la victoire `v`, un lot par objets pareils (`lignesPareilles`) ; `offre`, le geste qui en change le destinataire. */
+function lotsDuButin(etat: Jeu & { catalogue?: Catalogue }, v: Victoire, offre: GesteDeLaFenetre | undefined): LotEnScene[] {
+  const lignes = v.gear ?? [], cat = catalogueDu(etat), etatEnJeu = { ...etat, catalogue: cat };
+  const offerts = new Set((offre?.arguments.find((a) => a.nom === 'pid')?.valeurs ?? []).filter((p) => p.refus === null).map((p) => p.valeur));
+  const places = herosPlaces(etat).filter((h) => offerts.has(h.id) || lignes.some((g) => v.destinataires[g.uid] === h.id));
+  const membres = places.map((h) => {
+    const avant = totalEncumbrance(h, cat);
+    const recus = lignes.filter((g) => v.destinataires[g.uid] === h.id).reduce((n, g) => n + itemsEncumbrance(objetsDeLaLigne(etatEnJeu, g), cat, h), 0);
+    return { h, nom: garanti(nomEnVue(etat, h.id), h.id, 'membre du butin'), charge: { avant, apres: avant + recus, max: maxEncumbrance(h, cat) } };
+  });
+  const donner = (uid: string, vers: string): Appel => ({ type: VERBE_DE_CHOIX, args: ['victoire', 'ligne', uid, vers] });
+  return lignesPareilles(lignes).map((lot) => {
+    const [tete] = objetsDeLaLigne(etatEnJeu, lot[0]);
+    const libres = membres.filter(({ h }) => offerts.has(h.id));
+    return {
+      id: lot[0].uid, nom: lot[0].label, nombre: lot.length * (tete.qty ?? 1), icone: iconeDeLObjet(tete, cat), precieux: auCoursDuMarche(tete.trappingId, cat),
+      laisses: lot.filter((g) => v.destinataires[g.uid] === undefined).length,
+      preneurs: membres.map(({ h, nom, charge }) => ({
+        id: h.id, nom, charge, nombre: lot.filter((g) => v.destinataires[g.uid] === h.id).length,
+        jeu: offerts.has(h.id) ? { suite: lot.map((g) => donner(g.uid, h.id)) } : null,
+      })),
+      partager: lot.length > 1 && libres.length > 1 ? { suite: lot.map((g, i) => donner(g.uid, libres[i % libres.length].h.id)) } : null,
+    };
+  });
+}
+
+/** Les vaincus de la victoire `v` en une ligne, les premiers nommés, et le geste qui en dépèce une créature. */
+function vaincusEnScene(v: Victoire, depecer: Element | undefined): RecitEnScene['vaincus'] {
+  const total = v.defeated.reduce((n, d) => n + d.count, 0);
+  if (!total) return null;
+  const nommes = v.defeated.slice(0, v.defeated.length > VAINCUS_NOMMES + 1 ? VAINCUS_NOMMES : undefined);
+  const autres = total - nommes.reduce((n, d) => n + d.count, 0);
+  const noms = nommes.map((d) => (d.count > 1 ? t('ecran.victoire.vaincus', { nom: d.nom, nombre: d.count }) : d.nom));
+  return {
+    texte: listeEt([...noms, ...(autres ? [t('ecran.recit.autres', { n: autres })] : [])]),
+    depecer: depecer?.type === 'choix' || depecer?.type === 'liste' ? depecer.valeurs.map((b) => ({ ...b, libelle: t('ecran.recit.depecer', { nom: b.libelle }) })) : [],
+  };
+}
+
+/** Le récit en scène de la fenêtre de fin de combat qui tient la main sur `etat` ; `null` hors d'elle. PUR. */
+export function recitEnScene(etat: Jeu & { catalogue?: Catalogue }): RecitEnScene | null {
+  const cle = fenetreDuJeu(etat)?.cle;
+  const dit = recitDeLaFenetre(etat);
+  if (!dit || !estUneFin(cle)) return null;
+  const pertes = (etat.battle?.pertes ?? []).map((m) => {
+    const mort = m.pertes.filter((p) => p.genre === 'mort');
+    return { id: m.heroId, nom: garanti(nomEnVue(etat, m.heroId), m.heroId, 'membre de la perte'), mort: mort.length > 0, maux: (mort.length ? mort : m.pertes).map((p, i) => ligneDeLaPerte(p, i).texte) };
+  });
+  const [{ nom }] = dit['recit.titre'];
+  const raison = raisonDeLIssue(etat);
+  const commun = { titre: nom, pertes, geste: dit['recit.geste'] };
+  if (cle !== 'victoire') {
+    return { ...commun, victoire: false, suite: [...(raison ? [raison] : []), sortDeLaCompagnie(etat, cle)], gains: [], vaincus: null, butin: [], sansButin: false };
+  }
+  const v = garanti(etat.pendingVictory, cle, 'victoire de la fenêtre');
+  const ouverts = (fenetreADessiner(etat)?.gestes ?? []).filter((g) => g.ouvert);
+  const choix = (axe: string) => ouverts.find((g) => g.cle === cleDuGeste({ verbe: VERBE_DE_CHOIX, fenetre: cle, axe } as GesteDuJeu));
+  const depecer = choix('depecer');
+  const emportes = gainsDObjets(objetsEmportes(etat), catalogueDu(etat));
+  const px = pxParMontant(etat, v).map(({ px: nombre, n }): GainEnScene => ({ id: `px/${nombre}`, nom: n === null ? t('ecran.gain.px.chacun') : t('ecran.gain.px', { n, s: pluriel(n) }), icone: 'ressource/experience', precieux: false, nombre }));
+  return {
+    ...commun, victoire: true, suite: [...(raison ? [raison] : []), ...premierSang(etat)], gains: [...emportes, ...gainDArgent(v.gold), ...px],
+    vaincus: vaincusEnScene(v, depecer && elementsDesGestes([depecer])[0]), butin: lotsDuButin(etat, v, choix('ligne')), sansButin: !v.gear?.length && !!etat.battle?.butinDesVaincus,
   };
 }

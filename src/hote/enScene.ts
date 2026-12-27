@@ -124,9 +124,9 @@ export interface EnScene {
   porteurs: PorteurEnScene[];
   /** Les sorties de la scène, à leur case (`sortiesDeLaScene`), chacune avec le départ qu'elle joue. */
   sorties: SortieEnScene[];
-  /** Qui parle, montré à son visage, ou une chose de la scène, sans `visage` : le dialogue, sinon ce que proposent la compagnie ou l'établissement abordés, sinon ce qui se joue au site où le groupe est entré ou contre ses poursuivants (`siteEnScene`) ; `null`
+  /** Qui parle, montré à son visage, ou une chose de la scène, sans `visage` : le dialogue, sinon ce que proposent la compagnie ou l'établissement abordés, sinon ce qui se joue au site où le groupe est entré, de nom `site`, ou contre ses poursuivants (`siteEnScene`) ; `null`
    *  hors des deux, et sous la fenêtre qui les suspend (`surfaceTientLaMain`). */
-  conversation: { orateur: { id: string; nom: string; visage: boolean } | null; replique: string; reponses: ReponseEnScene[] } | null;
+  conversation: { orateur: { id: string; nom: string; visage: boolean } | null; site?: string; replique: string; reponses: ReponseEnScene[] } | null;
   /** Plus aucun des siens n'est libre : le groupe attend en geôle, où ses semaines se jouent. */
   captif: boolean;
   /** Le groupe commande au lieu où il se tient (`commandeIci`). */
@@ -403,10 +403,11 @@ function siteEnScene(s: Partie, cat: Catalogue): EnScene['conversation'] {
   if (!poursuites.length && !site) return null;
   const sortie = site && siteDuLieuEnVue(s);
   const fouilles = poursuites.length ? poursuites : site!.fouilles.filter((f) => !f.close);
-  const garde = fouilles.some((f) => f.combat);
+  const { rangee } = site ?? {};
+  const etat = fouilles.some((f) => f.combat) ? t('ecran.enScene.garde') : fouilles.length && !rangee?.dit ? t('ecran.enScene.voieLibre') : null;
   return {
-    orateur: null,
-    replique: poursuites.length ? t('ecran.enScene.poursuite') : [lieuDuGroupe(s)?.prose, t(garde ? 'ecran.enScene.garde' : 'ecran.enScene.voieLibre')].filter(Boolean).join('\n\n'),
+    orateur: null, ...(poursuites.length || !rangee ? {} : { site: rangee.nom }),
+    replique: poursuites.length ? t('ecran.enScene.poursuite') : [fouilles.length ? lieuDuGroupe(s)?.prose : undefined, rangee?.dit, etat].filter(Boolean).join('\n\n'),
     reponses: [
       ...fouilles.flatMap((f) => gestesDeLaFouille(s, f, cat)),
       ...(sortie && !poursuites.length ? [{ id: sortie.geste.verbe, texte: sortie.nom, marques: [], note: null, refus: humanizeRefus(sortie.refus, cat), jeu: { type: sortie.geste.verbe, args: sortie.geste.args } }] : []),
@@ -414,8 +415,8 @@ function siteEnScene(s: Partie, cat: Catalogue): EnScene['conversation'] {
   };
 }
 
-/** Le héros `h` au pied de l'écran : ses Blessures, ses États et son rang. */
-const membreEnScene = (h: Combatant, rangs: ReturnType<typeof rangsDeLaBande>): EnScene['equipe'][number] => ({ rang: rangs(h.id), id: h.id, nom: h.label, vie: [h.wounds.current, h.wounds.max], etats: h.conditions.map((e) => (e.value > 1 ? `${conditionLabel(e.id)} ×${e.value}` : conditionLabel(e.id))) });
+/** Le héros `h` au pied de l'écran : ses Blessures, ses États, ou sa mort, et son rang. */
+const membreEnScene = (h: Combatant, rangs: ReturnType<typeof rangsDeLaBande>): EnScene['equipe'][number] => ({ rang: rangs(h.id), id: h.id, nom: h.label, vie: [h.wounds.current, h.wounds.max], etats: h.dead ? [t('ecran.mort')] : h.conditions.map((e) => (e.value > 1 ? `${conditionLabel(e.id)} ×${e.value}` : conditionLabel(e.id))) });
 
 /** Un membre de la bande et sa troupe : les membres sans rang d'un même profil, une créature du bestiaire ou une Carrière ;
  *  `null` à qui a un rang, ou partout sans rangs. */

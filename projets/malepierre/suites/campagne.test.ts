@@ -221,7 +221,7 @@ describe('la campagne de Mordheim (MyEdO/game#5215)', () => {
     const o = monde({ [BANDE]: 'marche', 'la-bete': 'marche' }, { marche: 'la-bete' }, { graine: 2 });
     const { rencontres, journal } = jouer(o);
     expect(rencontres.map((r) => 'lieu' in r && r.lieu.lieu)).toEqual(['marche']);
-    const rangees = journal.flatMap((e) => (e.sorte === 'donnee' && e.cible.category === 'rangeesDeSite' ? [e.cible.id] : []));
+    const rangees = journal.flatMap((e) => (e.sorte === 'tour' && e.fait.genre === 'fouille' ? [e.fait.rangee.id] : []));
     expect(rangees, 'la rangée que tire la fouille de chaque camp').toHaveLength(2);
     expect(LIVRE['sites.json'][0].entries.map((r) => r.id)).toEqual(expect.arrayContaining(rangees));
     const mod = REGLAGE_DU_TOUR.fouille!.vainqueur;

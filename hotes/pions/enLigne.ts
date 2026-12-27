@@ -36,6 +36,7 @@ import { etatDeLaBataille, factionsEnLigne, zonesDeLaTable, type TableVue } from
 import { enListe } from '../../src/lib/enListe';
 import { garanti } from '../../src/lib/garanti';
 import { ecrireLeTexte, lireDictionnaire, type Stockage } from '../../src/lib/stockage';
+import { gestesDuClic } from './gestesDuClic';
 import type { joueurDeCampagne, TableDeLaSession } from './joueurDeCampagne';
 import { dessinsDeLaPage, type installerLaPage } from './page';
 import { monterLaGestion } from './pageDeGestion';
@@ -96,8 +97,8 @@ export function partieEnLigne({ campagne, jeu, duGroupe, reseau, poser, graine, 
   // Ce que joue ce joueur : chez l'hôte, sa bande au monde ; chez un invité, la partie reçue, `rendue` une fois rendue,
   // `close` une fois au monde : elle se relit, elle ne se joue plus.
   let monde: Session | null = null;
-  // Un geste d'un invité est parti au monde, dont il attend la suite : aucun autre ne part.
-  let gesteParti = false;
+  // Ce qu'un invité demande au monde dans la fenêtre qu'il y tient.
+  const demandes = gestesDuClic((action, args) => salon.jouerAuMonde(action, args));
   let sienne: { id: string; sorte: SorteDePartie; session: Session; rendue: Omit<PartieRendue, 'id'> | null; close: boolean } | null = null;
   // Ce que l'hôte tient du monde : ses règles, ses bandes de joueurs par faction, celles que leur joueur dit prêtes, la
   // cité ouverte, les semaines où il a donné ses ordres et demandé la résolution, les parties trop grosses.
@@ -184,13 +185,18 @@ export function partieEnLigne({ campagne, jeu, duGroupe, reseau, poser, graine, 
         else if (ecran === 'factions' && moi.faction !== choisie) ecran = 'table';
         rendre();
       },
-      recevoirLaPartie,
+      recevoirLaPartie(envoyee) {
+        recevoirLaPartie(envoyee);
+        if (envoyee.sorte === 'jet') demandes.joue();
+        else demandes.oublier();
+      },
       recevoirLaVue: ({ id, data }) => { if (reflet?.id === id) reflet.recevoir(data); },
       cloreLaPartie(id) {
         if (reflet?.id === id) return quitterLaBataille();
         if (sienne?.id !== id) return;
         sienne = { ...sienne, rendue: null, close: true };
         if (sienne.sorte !== 'jet') return rendre();
+        demandes.oublier();
         sienne.session.fermer();
         sienne = null;
         montrerLaTable();
@@ -495,7 +501,6 @@ export function partieEnLigne({ campagne, jeu, duGroupe, reseau, poser, graine, 
   function recevoirLaPartie(envoyee: PartieEnvoyee): void {
     const { id, sorte, save } = envoyee;
     if (sorte === 'bataille') return ouvrirLaBataille(envoyee);
-    gesteParti = false;
     if (sienne?.id === id) {
       if (sienne.rendue) salon.rendreLaPartie({ id, ...sienne.rendue });
       return;
@@ -528,11 +533,7 @@ export function partieEnLigne({ campagne, jeu, duGroupe, reseau, poser, graine, 
       // Le reflet du monde : rien ne s'y joue tout seul, ses gestes partent à l'hôte.
       const { etat } = session.partie.partie;
       etat().poserLeReseau({ ...etat().net, mode: 'invite' });
-      etat().transmettreLesIntentions((action, args) => {
-        if (gesteParti) return;
-        gesteParti = true;
-        salon.jouerAuMonde(action, args);
-      });
+      etat().transmettreLesIntentions(demandes.demander);
     }
     sienne = { id, sorte, session, rendue: null, close: false };
     montrerLaSession();
@@ -587,7 +588,7 @@ export function partieEnLigne({ campagne, jeu, duGroupe, reseau, poser, graine, 
       : salon.rejoindre(get, () => {}, geste.code, geste.nom, aviser, (texte) => {
         if (reflet) return reflet.refuser(texte);
         if (!sienne || (!sienne.rendue && sienne.sorte !== 'jet')) return aviser(texte);
-        gesteParti = false;
+        demandes.oublier();
         sienne.rendue = null;
         // Une affaire refusée se rejoue du début, au geste du joueur (`reprendre`) : son refus se lit à la table.
         if (sienne.sorte === 'affaire') return aviser(texte);

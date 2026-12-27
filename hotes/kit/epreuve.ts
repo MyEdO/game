@@ -65,7 +65,7 @@ export function fenetreDuTest(t: Testeur, ts: readonly Testeur[], z: Zones, arre
   const corps = z['fenetre.corps'] ?? [], { jet } = t, enBande = ts.length > 1;
   const enjeux = jet.poste?.enjeux ?? [];
   const { titre, question } = nommerLeTest([arret?.nomme ? '' : textesDe(z['fenetre.etape']), enBande ? textesDe(z['fenetre.titre']) : '', jet.libelle]);
-  const phrase = [question, arret?.nomme ? '' : ['voyage/enjeu', 'cascade/enjeu', 'phrase'].map((id) => texteDe(corps, id)).find(Boolean) ?? '', enBande ? '' : jet.chances ?? ''].filter(Boolean).join(' · ');
+  const phrase = [question, arret?.nomme ? '' : ['voyage/enjeu', 'cascade/enjeu', 'phrase'].map((id) => texteDe(corps, id)).find(Boolean) ?? '', enBande ? '' : jet.chances?.dit ?? ''].filter(Boolean).join(' · ');
   const sur = arret ? [arret.titre, arret.jour].filter(Boolean).join(' · ') : '';
   const suivants = (z['fenetre.gestes'] ?? []).map((g) => (enBande && g.type === 'bouton' && g.id === 'jetLancer@cascade*' ? { ...g, libelle: MOTS.suite, detail: MOTS.suiteDetail } : g));
   return fenetreDeCombat({
@@ -83,7 +83,7 @@ export function fenetreDuTest(t: Testeur, ts: readonly Testeur[], z: Zones, arre
 }
 
 /** L'élément `e` de la fenêtre porte-t-il un dé : un jet, ou un tirage au large (`fenetreDuCombat`) ? */
-const auDe = (e: Element): boolean => e.type === 'jet' || e.id === 'table' || e.id === 'tirage';
+export const auDe = (e: Element): boolean => e.type === 'jet' || e.id === 'table' || e.id === 'tirage';
 
 /** L'épreuve ouverte aux zones `z` : la bande de ceux qui la passent, quand les héros portent leur Test ou qu'ils se suivent à la
  *  fenêtre (`rangee/<k>`), sinon son jet, aux places de l'hôte (`fenetreDuCombat`). Vide quand aucun dé ne se joue. */
@@ -101,7 +101,7 @@ export function fenetreHorsDuCombat(z: Zones, d: DessinsDeLHote): string {
   const [titre, etape, corps, reglages, gestes] = [z['fenetre.titre'] ?? [], z['fenetre.etape'] ?? [], z['fenetre.corps'] ?? [], z['fenetre.reglages'] ?? [], z['fenetre.gestes'] ?? []];
   const auJet = nommerLeTest([textesDe(titre), ...de(corps, 'jet').map((j) => j.libelle)]);
   if (corps.some(auDe)) {
-    const jets = de(corps, 'jet'), dite = jets.length === 1 ? [texteDe(corps, 'cascade/enjeu'), jets[0].chances ?? ''].filter(Boolean).join(' ') : '';
+    const jets = de(corps, 'jet'), dite = jets.length === 1 ? [texteDe(corps, 'cascade/enjeu'), jets[0].chances?.dit ?? ''].filter(Boolean).join(' ') : '';
     const dits = dite ? [...corps.filter((e) => e.id !== 'cascade/enjeu'), ligneDit(jets[0].verdict === null ? 'phrase' : 'issue', dite)] : corps;
     return fenetreDeCombat({
       'fenetre.titre': auJet.question ? [ligneDit('titre', auJet.titre)] : titre, 'fenetre.etape': etape,

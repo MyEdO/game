@@ -190,8 +190,8 @@ export interface Jet {
   verdict: string | null;
   /** le Test tombé est critique (`DeDuTest.critique`) ; absent sinon. Le kit le rend, Godot non (`ChampDuKit`). */
   critique?: ChampDuKit<true>;
-  /** les chances d'un Test que le dé attend, dans la scène où l'on marche. Le kit les rend, Godot non (`ChampDuKit`). */
-  chances?: ChampDuKit<string>;
+  /** les chances d'un Test que le dé attend, en pour cent et en phrase, dans la scène où l'on marche. Le kit les rend, Godot non (`ChampDuKit`). */
+  chances?: ChampDuKit<{ pourcent: number; dit: string }>;
   /** les modificateurs de la cible ou des DR, une puce par part. */
   modificateurs: Puce[];
   /** la composition de la cible (base, Difficulté et ses paliers, écrêtage) et ce que le dé deviendrait, une ligne par part. */
@@ -382,7 +382,7 @@ export interface Choix {
 
 /** Une valeur d'une saisie à choix : ce qu'elle dit, ce qu'elle vaut, ce que son libellé tait (`detail`), si elle
  *  est la valeur courante, pourquoi elle est refusée. */
-export interface Valeur { libelle: string; detail?: string; valeur: unknown; presse: boolean; refus: string | null }
+export interface Valeur { libelle: string; detail?: string; exige?: string; valeur: unknown; presse: boolean; refus: string | null }
 
 /** Une saisie d'un formulaire : sa position parmi les arguments du verbe (`nom`), et son contrôle. `fixe` : posée par
  *  la fenêtre, jamais saisie ; `saisieChoix` : `attente`, ce qui ferme le formulaire tant qu'aucune de ses valeurs
@@ -677,7 +677,7 @@ const canoniqueDeLObjet = memoByRef((valeur: object): string => jsonCanonique(va
 const valeursDuChoix = (g: GesteDeLaFenetre, a: ArgumentDuGeste): Bouton[] =>
   (a.valeurs ?? []).map((v): Bouton => ({
     type: 'bouton', id: `${g.cle}/${typeof v.valeur === 'object' && v.valeur !== null ? canoniqueDeLObjet(v.valeur) : jsonCanonique(v.valeur)}`, libelle: v.libelle, jeu: { type: g.verbe, args: argumentsAvec(g, a.nom, v.valeur) },
-    presse: estPressee(a, v.valeur), focus: false, detail: v.detail ?? (v.valeur === true ? a.note : null), touche: null, refus: v.refus ?? g.raison,
+    presse: estPressee(a, v.valeur), focus: false, detail: v.detail ?? (v.valeur === true ? a.note : null), touche: null, refus: v.refus ?? g.raison, ...(v.exige ? { exige: v.exige } : {}),
   }));
 
 /** Le geste `g` n'a qu'un oui à dire : sa valeur porte alors son nom, sans libellé au-dessus. */

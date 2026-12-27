@@ -23,6 +23,7 @@ import { joursParSemaine } from '../engine/clock';
 import { activitesDuSite, siteEnVue, visiterLeSite } from './sites';
 import { COND } from '../engine/conditions';
 import { garanti } from '../lib/garanti';
+import { premierTour } from './tourDeCampagne';
 import { FOUILLES, OBJETS, REGLE_DU_SITE, RUINES, carteAuSite, poserLaTableDesSites, poserLesRangees } from './sites.testkit';
 
 const SOURCE = { book: 'lustria', page: 208 } as const;
@@ -65,6 +66,7 @@ function bancDeLaCompagnie(graine: number, rangee = RUINEE, initiative = HABILE)
     graine,
     etat: {
       flags: {},
+      tourDeCampagne: premierTour(0, 1),
       worldMap: carteAuSite({ rangee }),
       compagnies: [{ id: 'c-ia', label: 'Défricheurs', reserve: [{ heros: membre, lieu: null }], position: { lieu: RUINES }, pilotage: { profil: 'explorateurs', dernierTour: 0, expedition: { site: RUINES, fait: 0 } } }],
     },

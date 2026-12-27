@@ -35,6 +35,8 @@ import type { FenetreADessiner } from './gestes';
 import type { Projection } from './projection';
 
 type Fenetre = Pick<ZonesDeLEcran, 'fenetre.titre' | 'fenetre.etape' | 'fenetre.corps' | 'fenetre.reglages' | 'fenetre.gestes'>;
+export { tirageSansLecture } from '../noyau/index';
+
 type Partie = Jeu & { readonly catalogue?: Catalogue };
 
 /** Le dessin d'une conséquence, par le genre de son fait ; un État porte le sien, un autre genre s'écrit. */
@@ -316,8 +318,9 @@ function confirmer(valeurs: readonly Bouton[]): Bouton {
 
 /** La fenêtre `fenetre` sous les ids que le gabarit de la fenêtre de combat place. Son étape la titre quand elle est un jet
  *  de son flux, une révélation (Défense, Coup Critique, Maladresse) ou la suite d'un jet qui a nommé la séquence (Déroute,
- *  Blessure critique) ; sinon elle dit sur quoi le jet porte. `retenue`, la clé (`cleDuJeu`) de la valeur retenue. */
-export function fenetreDuCombat(etat: Partie, p: Projection, fenetre: FenetreADessiner, z: Fenetre, retenue: string | null = null): Fenetre {
+ *  Blessure critique) ; sinon elle dit sur quoi le jet porte. `retenue`, la clé (`cleDuJeu`) de la valeur retenue ;
+ *  absente, une valeur se joue de son seul clic. */
+export function fenetreDuCombat(etat: Partie, p: Projection, fenetre: FenetreADessiner, z: Fenetre, retenue?: string | null): Fenetre {
   const pc = etat.pendingCascade;
   const etape = pc?.participants[pc.cursor];
   const [ouvrante] = pc?.participants ?? [];
@@ -365,7 +368,7 @@ export function fenetreDuCombat(etat: Partie, p: Projection, fenetre: FenetreADe
   const offerts = z['fenetre.gestes'].filter((g): g is Choix => g.type === 'choix')
     .map((c) => (aRetenir.includes(c) ? { ...c, valeurs: c.valeurs.map((b) => ({ ...b, presse: cleDuJeu(b.jeu) === retenue })) } : c));
   const regles = [...reglages, ...offerts].map((r) => (r.type !== 'choix' ? r : etat.pendingRoundStart ? duDebutDuRound(etat, r) : axeDuChoix(r) === 'choix' ? { ...r, libelle: '' } : r));
-  const gestes = aRetenir.length ? [confirmer(offerts.flatMap((c) => c.valeurs))] : z['fenetre.gestes'].filter((g) => g.type !== 'choix');
+  const gestes = aRetenir.length && retenue !== undefined ? [confirmer(offerts.flatMap((c) => c.valeurs))] : z['fenetre.gestes'].filter((g) => g.type !== 'choix');
   const sauvetage = offerts.length ? destin(etat, corps, offerts[0]) : null;
   if (sauvetage) return rendre(sauvetage.corps, sauvetage.reglages, gestes);
   const enChoix = regles.some((r) => r.type === 'choix');

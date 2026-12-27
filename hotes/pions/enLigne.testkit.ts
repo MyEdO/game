@@ -197,16 +197,15 @@ export function pagesEnLigne({ demarrer, partie, deMarc, dAnna, reduire }: {
         for (let n = 0; n < 50 && j.suite() && !$('[data-tour]:enabled'); n++) await j.pas();
         await clic('[data-tour]:enabled');
       },
-      /** Ce que son écran attend de lui : sa fenêtre, sa visite d'un site, ou, devant une bande qu'il croise, de l'attaquer. */
+      /** Ce que son écran attend de lui : sa fenêtre, d'une bande qu'il croise l'attaque, ou d'avoir lu sa fouille. */
       suite: () => [
-        '[data-repartir]:enabled', '.vue .plaque.armee[data-jeu*="jetValider"]:enabled', '.vue :is([data-zone], [data-place]) .plaque.armee[data-jeu]:enabled',
-        PREDICTION, ...['jetValider', 'jetLancer', 'fenetreValider'].map((v) => `.vue [data-jeu*="${v}"]:enabled`),
-        ...['fouillerLeSite', 'quitterLeSite'].map((v) => `.gs-conversation [data-jeu*="${v}"]`), '.gs-lieu:has([data-touche="A"]) [data-offre="site"]', '.vue [data-jeu*="fenetreFermer"]:enabled',
-        '.vue [data-jeu*=\'"attaquer"\']:enabled',
+        '.vue .plaque.armee[data-jeu*="jetValider"]:enabled', '.vue :is([data-zone], [data-place]) .plaque.armee[data-jeu]:enabled',
+        '.vue .gs-fenetre:has([data-jeu*="ecartee"][aria-pressed="true"]) .gs-appel:enabled', PREDICTION, ...['jetValider', 'jetLancer', 'fenetreValider'].map((v) => `.vue [data-jeu*="${v}"]:enabled`),
+        '.vue .gs-fenetre footer [data-jeu]:enabled', '[data-fouille-lue]', '.vue [data-jeu*="fenetreFermer"]:enabled',
       ].find((s) => $(s)),
       /** Presse ce que son écran attend de lui. */
       pas: () => clic(j.suite() ?? 'une suite'),
-      /** Mène ses fenêtres et sa visite d'un site jusqu'à la table ou à sa scène. */
+      /** Mène ses fenêtres et sa fouille jusqu'à la table ou à sa scène. */
       async mener() {
         for (let n = 0; n < 300 && !$('.table-en-ligne') && ($(PREDICTION) || !$(AUX_ORDRES)) && !j.seBat(); n++) await j.pas();
       },

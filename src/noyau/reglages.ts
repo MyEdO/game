@@ -13,9 +13,9 @@ import { VERBE_DE_REGLAGE, declarationDuReglageNomme, type EffetDuChoix, type Fl
 import { declarationDuChoixNomme } from './choixDesFenetres';
 import type { SansMarqueNonAffichable } from '../i18n/playerText';
 
-/** Une valeur qu'un argument prend : celle que le verbe reçoit, son libellé, ce qu'elle engage (`detail`), et la raison
+/** Une valeur qu'un argument prend : celle que le verbe reçoit, son libellé, ce qu'elle engage (`detail`), le Test qu'elle coûte (`exige`), et la raison
  *  qui la ferme (`null` : ouverte). */
-export interface ValeurDuReglage { valeur: string | number | boolean | readonly string[] | null; libelle: SansMarqueNonAffichable; refus: RaisonDuRefus | null; detail?: string }
+export interface ValeurDuReglage { valeur: string | number | boolean | readonly string[] | null; libelle: SansMarqueNonAffichable; refus: RaisonDuRefus | null; detail?: string; exige?: string }
 
 /** Un choix d'une fenêtre : le geste qui le règle (`GesteDuJeu`), le paramètre qu'il règle (absent : le premier argument
  *  libre du verbe), son libellé, la valeur retenue et les valeurs offertes, chacune avec la raison qui la ferme
@@ -86,7 +86,7 @@ export const reglageDuChoix = (geste: GesteDuJeu) => (e: CascadeStep): Reglage =
   geste,
   libelle: e.label ?? null,
   courant: e.chosen ?? null,
-  valeurs: (e.options ?? []).map((o) => ({ valeur: o.key, libelle: o.label, refus: o.refus ?? null, ...(o.detail ? { detail: o.detail } : {}) })),
+  valeurs: (e.options ?? []).map((o) => ({ valeur: o.key, libelle: o.label, refus: o.refus ?? null, ...(o.detail ? { detail: o.detail } : {}), ...(o.exige ? { exige: o.exige } : {}) })),
   bornes: null,
   note: null,
 });

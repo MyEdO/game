@@ -11,6 +11,7 @@ import { relireLaPartie, type JeuQuiRelitSesSauvegardes } from '../../src/hote/s
 import type { Stockage } from '../../src/lib/stockage';
 import { poserLesCouches } from '../kit/pose';
 import { ouvrirLeCombat } from './ecranDeCombat';
+import { gestesDuClic } from './gestesDuClic';
 import { dessinsDeLaPage } from './page';
 
 type GesteALaTable = Extract<Jeu, { table: unknown }>;
@@ -40,14 +41,10 @@ export function ouvrirLeReflet({ campagne, jeu, envoyee: { id, save }, siege, se
   const { partie, jetons } = campagne.recharger(lue);
   const etat = partie.etat;
   let recu = save.data as unknown as Record<string, unknown>;
-  let parti = false;
   let attente: AttenteDeLaBataille | null = null;
   etat().poserLeReseau({ ...etat().net, mode: 'invite', mySeat: siege });
-  etat().transmettreLesIntentions((action, args) => {
-    if (parti) return;
-    parti = true;
-    envoyer(action, args);
-  });
+  const demandes = gestesDuClic(envoyer);
+  etat().transmettreLesIntentions(demandes.demander);
   partie.recevoir(recu);
   const o: PartieDeLHote = {
     partie: { ...partie, reprendreLaCadence: () => {
@@ -74,14 +71,15 @@ export function ouvrirLeReflet({ campagne, jeu, envoyee: { id, save }, siege, se
   return {
     id,
     recevoir(data) {
-      parti = false;
-      if (!Object.keys(data).length) return;
-      recu = { ...recu, ...data };
-      ecran.recevoir(partie.recevoir(recu));
-      poserLAvis();
+      if (Object.keys(data).length) {
+        recu = { ...recu, ...data };
+        ecran.recevoir(partie.recevoir(recu));
+        poserLAvis();
+      }
+      demandes.joue();
     },
     refuser(texte) {
-      parti = false;
+      demandes.oublier();
       ecran.refuser(texte);
     },
     attendre(nouvelle) {
