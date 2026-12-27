@@ -8,6 +8,7 @@ import { refusDuChoix } from './choixDeFenetre';
 import type { FenetreDuMarche } from './cargaison';
 import type { ArgumentsDuChoix } from './choixDesFenetres';
 import type { CascadeStep } from './pendings/cascade';
+import type { LotDeDes } from './pendings/lotDeDes';
 import { evaluateTest, cibleDuTest } from '../engine/tests';
 import { garanti } from '../lib/garanti';
 import { jetsEnVue, type ConsequenceEnVue } from './jetsEnVue';
@@ -22,14 +23,17 @@ import type { EntreeDuJournal, RaisonDuRefus } from '../engine/journal';
 import type { PortProfile } from '../engine/seaVoyage';
 import { moralDeTest } from '../engine/moralDeTest.testkit';
 
-/** Valide les dés tombés du lot du marché, si sa fenêtre s'est ouverte. */
-export const validerLeLotDeDes = (get: () => Jeu): void => { if (get().pendingEtalLot) get().jetValider('etalLot'); };
+/** Le lot de dés du monde que porte l'étape courante. */
+export const lotOuvert = (s: Pick<Jeu, 'pendingCascade'>): LotDeDes | null => s.pendingCascade?.participants[s.pendingCascade.cursor]?.lot ?? null;
+/** Valide les dés tombés du lot du marché, si sa fenêtre s'est ouverte, par `valider` (défaut : le verbe du noyau). */
+export const validerLeLotDeDes = (get: () => Jeu, valider: () => void = () => get().jetValider('cascade')): void => { if (lotOuvert(get())) valider(); };
 
 /** Achète `enc` de l'offre `offre` sur le porteur `porteur` au marché `fenetre`, chaque choix joué par `jouer` (défaut :
  *  le verbe du noyau), les dés du marchand validés (`validerLeLotDeDes`) ; rend le refus qui l'a arrêté, `null` s'il s'est conclu. */
 export function acheterAuMarche(
   get: () => Jeu, fenetre: FenetreDuMarche, porteur: string, offre: string, enc: number,
   jouer: (args: ArgumentsDuChoix) => void = (args) => get().fenetreChoisir(...args),
+  valider?: () => void,
 ): RaisonDuRefus | null {
   const choix: ArgumentsDuChoix[] = [[fenetre, 'offre', offre], [fenetre, 'porteur', porteur], [fenetre, 'encombrement', enc], [fenetre, 'acheter', true]];
   for (const args of choix) {
@@ -37,7 +41,7 @@ export function acheterAuMarche(
     jouer(args);
     if (refus) return refus;
   }
-  validerLeLotDeDes(get);
+  validerLeLotDeDes(get, valider);
   return null;
 }
 
@@ -69,8 +73,9 @@ export function trouverLAcheteur(get: () => Jeu, reprendre: () => void, de: numb
   const id = etapeCourante(get).id;
   get().jetLancer('cascade', id);
   get().jetImposerLeResultat('cascade', de, id);
-  lesDesA(d10, d100, () => { get().jetValider('cascade'); reprendre(); });
-  validerLeLotDeDes(get);
+  const valider = () => { get().jetValider('cascade'); reprendre(); };
+  lesDesA(d10, d100, valider);
+  validerLeLotDeDes(get, valider);
   const p = get().pendingCascade;
   return p?.participants[p.cursor];
 }

@@ -101,8 +101,8 @@ export interface MedicState {
     difficulty: Difficulty;
     healerId: string;
     healerName: PlayerText;
-    skill: number;
-    /** SOUTIEN (LDB 12) des assistants, déjà fondu dans `skill` — recopié sur chaque passe (affichage). */
+    skillValue: number;
+    /** SOUTIEN (LDB 12) des assistants, déjà fondu dans `skillValue` — recopié sur chaque passe (affichage). */
     support?: SupportDetail;
     intBonus: number;
     /** La Blessure Critique visée, parmi `plaiesDeLOperation` ; absente quand l'opération n'en vise aucune (verrous
@@ -212,7 +212,7 @@ const soigneursLibres = (s: EtatDesPatients, patient: Combatant): Combatant[] =>
 function soigneurDeLActe(s: EtatDesPatients & Pick<Jeu, 'medic'>, act: HealMode, patient: Combatant, fourniture?: string | null): Soigneur | null {
   const m = s.medic;
   const sg = m?.surgery;
-  if (sg?.kind === act) return { id: sg.healerId, label: sg.healerName, skill: sg.skill, intBonus: sg.intBonus, support: sg.support, test: sg.test };
+  if (sg?.kind === act) return { id: sg.healerId, label: sg.healerName, skill: sg.skillValue, intBonus: sg.intBonus, support: sg.support, test: sg.test };
   if (m?.npc) {
     const test = testDuPraticien(patient, catalogueDu(s));
     const skill = test === 'guerison' ? m.npc.skill.value : m.npc.soinAnimal;

@@ -1,5 +1,13 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { acheterAuMarche, deDuMarchandeur, marchander, marchanderEtLire, ouvrirLeMarchandageDeVente, poserLeDeDuMarchandeur } from './cargaison.testkit';
+import {
+  acheterAuMarche,
+  deDuMarchandeur,
+  marchander,
+  marchanderEtLire,
+  ouvrirLeMarchandageDeVente,
+  poserLeDeDuMarchandeur,
+  lotOuvert,
+} from './cargaison.testkit';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import type { Combatant } from '../engine/types';
 import { emptyScene } from './monde/scene';
@@ -99,7 +107,7 @@ function marchanderAuDe(d100: number): void {
 /** Ouvre la halle, valide les dés de son étal, puis joue le Ragot qui le suit. */
 function entrerALaHalle(): void {
   get().ouvrirLeMarche();
-  if (get().pendingEtalLot) get().jetValider('etalLot');
+  if (lotOuvert(get())) get().jetValider('cascade');
   draineCascadeDifferee(get, () => banc.reprendreLesEnAttente());
 }
 

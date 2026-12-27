@@ -16,6 +16,7 @@ import { cleDeFixture } from './noyau.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { MANQUE_DE_TEST } from '../engine/journal.testkit';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
+import { fixtureText } from '../i18n/fixtureText';
 
 export const HERO: Combatant = blessuresSurLeProfil({
   id: 'H', name: 'H', label: 'Héros', kind: 'heros',
@@ -133,12 +134,11 @@ export const FIXTURES: Partial<Record<FlowKey, Fixture>> = {
       return { roll: r.roll, success: r.success };
     },
   },
-  // LOT DE DÉS d'un étal (#1426) : le seul verbe est la POSE. La rangée n'a ni cible ni réussite —
-  // ce qu'on vérifie est le SEUL contrat qui existe ici : la valeur SAISIE est la valeur APPLIQUÉE.
-  etalLot: {
-    state: { pendingEtalLot: { label: 'Halle', lot: { cible: 'land' }, participants: [{ id: 'de-1', label: 'Présence d’un marchand (≤ 90)', spec: { n: 1, sides: 100 }, value: 88, interactive: true, result: null }] } },
+  // Dés du monde d'une étape : ils tombent, ni réussite ni échec ; la garde lit la valeur posée contre la cible commune.
+  lotDeDes: {
+    state: { pendingCascade: cascadeDeTest([{ id: 'l1', kind: 'lotDeDes', worldOwner: true, lot: { lot: { cible: 'milieu' }, participants: [{ id: 'de-1', label: fixtureText('Présence d’un marchand (≤ 90)'), spec: { n: 1, sides: 100 }, value: 88, interactive: true, result: null }] } }]) },
     pid: 'de-1',
-    read: (s) => { const v = P<{ participants: { value: number }[] }>(s, 'pendingEtalLot').participants[0].value; return { roll: v, success: v <= T }; },
+    read: (s) => { const v = P<{ participants: { lot: { participants: { value: number }[] } }[] }>(s, 'pendingCascade').participants[0].lot.participants[0].value; return { roll: v, success: v <= T }; },
   },
   enfoncerLaPorte: {
     state: { pendingForceDoor: { doorId: 'd', participants: [{ id: 'H', interactive: true, result: { roll: 88, target: T, sl: -4, damage: 0 } }] } },

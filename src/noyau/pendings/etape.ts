@@ -56,6 +56,7 @@ import type { CorruptionDue, CoupALocaliser, CritiqueSansTouche, IllusionDeCriti
 import type { CritiqueDeStructureDu, TirAuHasardDu, TirsDeBordee } from './coup';
 import type { EtapeDeVortex, PendingAmorti, QueueDuCoup, RenvoiDuCoup, PendingWardSave, PendingAbsorption, PendingCasseDArme } from './suiteDuCoup';
 import type { SoinDeclare, SoinJoue } from './soin';
+import type { LotDeDes } from './lotDeDes';
 import type { PorteurDuFlow } from './dialogue';
 import type { RepartitionEnCours } from './butin';
 import type { SeuilVerdict, CascadeRoll, CascadeTableDecl, CascadeDeDecl, CascadeStep, CascadeSecondRead, BatchParticipant, CascadeAggregate } from './cascade';
@@ -766,6 +767,8 @@ interface CascadeStepCore extends Omit<RollParticipant, 'interactive'> {
   /** L'étape d'affichage attend qu'un réglage engage ce dont elle vit (`acteDeSoin.soinAEngager`) : elle ne se valide pas,
    *  elle se règle ou s'annule. */
   aEngager?: true;
+  /** Les dés du monde tombés ensemble (`etalLotFlow`), chacun reposable (flux `lotDeDes`) tant que l'étape est courante. */
+  lot?: LotDeDes;
   /** Conséquence appliquée à la validation (journal) — gardée pour rester lisible dans la pile.
    *  Ligne STRUCTURÉE (#349) : `RecapLine[]`. */
   outcome?: RecapLine[];

@@ -1,8 +1,6 @@
 import type { CharKey, ContexteDeTest } from '../../engine/types';
-import type { DiceSpec } from '../../engine/dice';
 import type { JetPose, CibleMesuree, DR } from '../../engine/tests';
 import type { RollParticipant, MultiPending, PendingBase } from '../rollFlowFactory';
-import type { PlayerText } from '../../i18n/playerText';
 import type { SupportDetail } from '../../engine/skills';
 import type { RefDesignee } from '../../data/schemas/grammaire/ref';
 import type { IssueDeTestEtendu } from '../tablesPosees';
@@ -48,27 +46,6 @@ export interface PendingDesignationHeros {
   etat: string;
   invite?: string;
   suite?: Suite;
-}
-
-/** UN dé du lot d'étal : une rangée POSABLE, sans acteur — c'est le MONDE qui le lance. `value` est
- *  le total NATUREL courant de ses dés `spec` (tombé, ou reposé si le siège le fixe) ; `auMJ` : seul le
- *  siège MJ le lit. */
-export interface EtalLotRow extends RollParticipant {
-  /** Ce que CE dé décide, en clair (« Présence d’un marchand (≤ 40) », « Quantité — Vin »). */
-  label: PlayerText;
-  spec: DiceSpec;
-  value: number;
-  auMJ?: true;
-  /** Aucun jet à relancer : le dé est TOMBÉ, il se REPOSE (pas de cycle Chance/Pacte/Résilience). */
-  result: null;
-}
-
-/** LE LOT DE DÉS D'UN ÉTAL (#1426) — flux multi PARALLÈLE dégénéré : N dés du MONDE, tous déjà tombés,
- *  chacun reposable, validés d'un bloc. `lot` dit QUEL générateur se rejouera à la validation, sur les dés posés. */
-export interface PendingEtalLot extends MultiPending<EtalLotRow> {
-  /** Titre de la fenêtre (« Halle de Grünburg », « Port de Marienburg »). */
-  label: PlayerText;
-  lot: import('../etalLotFlow').LotDuMarche;
 }
 
 /** Test Étendu (LDB 12 l.172-174 : « atteindre un certain DR … les DR obtenus à chaque Round sont

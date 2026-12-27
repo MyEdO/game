@@ -76,7 +76,6 @@ interface Fixture { patch: Partial<Jeu> | (() => Partial<Jeu>); flux: readonly J
 const FENETRES_A_JET: Partial<Record<ModalKey, Fixture>> = {
   manoeuvreDuNavire: { patch: { pendingShipManeuver: { shipId: 'nef', turnSteps: 0, participants: [{ id: H.id, roleId: 'timonier', essential: true, navigation: { id: 'navigation' }, contexte: 'equipage', result: jet(40, 45) }] } }, flux: ['manoeuvreDuNavire'] },
   tirDeBatterie: { patch: { pendingShipBattery: { passe: PASSE, shipId: 'nef', targetId: 'autre', side: 'babord', participants: [{ id: H.id, roleId: 'capitaine', essential: false, navigation: { id: 'navigation' }, contexte: 'equipage', result: jet(40, 45) }] } }, flux: ['tirDeBatterie'] },
-  etalLot: { patch: { pendingEtalLot: { label: 'Étal', lot: { cible: 'land' }, participants: [{ id: 'q', label: 'Quantité', spec: { n: 1, sides: 6 }, value: 4, interactive: true, result: null }] } } as Partial<Jeu>, flux: ['etalLot'] },
 };
 
 /** Chaque étape-JET hôte de cascade (`HostJet`) et les flux que sa fenêtre héberge. Table TOTALE. */
@@ -135,7 +134,8 @@ const FUITE: Fixture = {
 const PART = { id: H.id, difficulty: 'intermediaire' as const, teste: { skill: { id: 'calme' } }, base: 40, target: 40, result: jet(25, 40) };
 
 /** Les interactions de cascade qui lancent un dé, hors étape hôte. */
-const INTERACTIONS: Record<'jet' | 'jetOppose' | 'batch' | 'batchOppose' | 'table' | 'de' | 'bilan', Fixture> = {
+const INTERACTIONS: Record<'jet' | 'jetOppose' | 'batch' | 'batchOppose' | 'table' | 'de' | 'lot' | 'bilan', Fixture> = {
+  lot: { patch: { pendingCascade: cascade({ id: 'lot', kind: 'lotDeDes', worldOwner: true, label: fixtureText('Étal'), lot: { lot: { cible: 'milieu' }, participants: [{ id: 'q', label: fixtureText('Quantité'), spec: { n: 1, sides: 6 }, value: 4, interactive: true, result: null }] } }) }, flux: ['lotDeDes'] },
   jet: { patch: { pendingCascade: cascade({ id: 'j', kind: 'testDeclenche', actorId: H.id, rollLabel: 'Résistance', difficulty: 'intermediaire', teste: RESISTANCE, target: 45, base: 45, result: jet(30, 45) }) }, flux: ['cascade'] },
   jetOppose: {
     patch: { pendingCascade: cascade({ id: 'j', kind: 'testDeclenche', actorId: H.id, rollLabel: 'Résistance', difficulty: 'intermediaire', teste: RESISTANCE, target: 45, base: 45, result: { ...jet(30, 45), success: verdictFixe(true) }, meta: { opposed: { aT: tr(40, 50), attackerId: E.id, attackerName: fixtureText(E.label) } } }) },
@@ -218,11 +218,6 @@ describe('jetsEnVue — la classe des fenêtres à jet', () => {
     const [avant, apres] = [lue(null), lue(jete)].map((l) => (l.genre === 'test' ? l : null)!);
     expect(avant.cible).toBeGreaterThan(0);
     expect([avant.jet, avant.cible]).toEqual([null, apres.cible]);
-  });
-
-  it('lot d’étal : chaque dé du lot se lit avec sa valeur', () => {
-    const s = { ...BASE, ...(FENETRES_A_JET.etalLot!.patch as Partial<Jeu>) } as Jeu;
-    expect(jetsEnVue(s)).toMatchObject([{ flux: 'etalLot', sorte: 'de', oppose: null, lignes: [{ genre: 'de', etat: 'revele', qui: null, de: 'Quantité', jet: { naturel: 4, total: 4, lecture: '4' } }] }]);
   });
 
   it('le dé écarté d’un Test jeté deux fois se dit à côté du dé gardé (VDM 07 l.422)', () => {

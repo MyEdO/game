@@ -25,7 +25,8 @@ import type { SoinPret } from './pendings/soin';
 import type { PendingDefense } from './pendings/defense';
 import type { PendingCast, PendingCastOpposition, OppositionParticipant } from './pendings/incantation';
 import type { PendingDisengage, FleeSlot, FleeBackstabSlot } from './pendings/fuite';
-import type { PendingExtendedTest, ExtendedTestRound, PendingForceDoor, PendingEtalLot, EtalLotRow, ForceDoorParticipant } from './pendings/testEtendu';
+import type { PendingExtendedTest, ExtendedTestRound, PendingForceDoor, ForceDoorParticipant } from './pendings/testEtendu';
+import type { DeTombe } from './pendings/lotDeDes';
 import type { PendingCascade, CascadeRoll, CascadeStep, BatchParticipant } from './pendings/cascade';
 import type { CascadeStepMeta } from './pendings/etape';
 import { fleeBackstab, fleeTouche, fleeToucheDu } from './pendings/fuite';
@@ -1565,20 +1566,16 @@ export const FLOWS = paresseux({
   }),
 
   /**
-   * LOT DE DÉS D'UN ÉTAL (#1426) — flux multi PARALLÈLE dégénéré : les dés sont DÉJÀ TOMBÉS (le
-   * générateur les a tirés à l'ouverture), chaque rangée n'offre donc que la POSE, jamais un
-   * relancement. D'où `rolled: () => true` (aucune phase pré-jet, aucun bouton « Lancer ») et
-   * `resolve: () => null` (rien à résoudre — le dé ne se re-jette pas, il se REMPLACE).
-   *
-   * Aucun acteur : ce sont des dés du MONDE. `actor` rend `undefined`, et c'est le sentinel
-   * `WORLD_STEP_OWNER` qui porte la fenêtre (cf. `modalArbiter`) — même possession que toute étape de
-   * monde. Le cycle d'influence (Chance/Pacte/Résilience) n'existe pas ici : on n'influence pas la
-   * météo d'un étal, on la POSE ou on la subit.
+   * LOT DE DÉS du monde (#1426) : les dés de l'étape COURANTE qui en porte un (`CascadeStep.lot`), tous tombés. Un dé se POSE
+   * et ne se relance pas ; nulle influence, nul acteur, une issue scellée neutre sur sa valeur ; la cascade valide l'étape.
    */
-  etalLot: () => makeRollFlow<PendingEtalLot, EtalLotRow>({
-    key: 'pendingEtalLot',
-    clotures: { valider: 'toujours' },
-    multi: { slots: (p) => p.participants, idOf: (r) => r.id, replace: (p, parts) => ({ ...p, participants: parts }) },
+  lotDeDes: () => makeRollFlow<PendingCascade, DeTombe>({
+    key: 'pendingCascade',
+    multi: {
+      slots: (p) => p.participants[p.cursor]?.lot?.participants ?? [],
+      idOf: (r) => r.id,
+      replace: (p, parts) => ({ ...p, participants: p.participants.map((st, i) => (i === p.cursor && st.lot ? { ...st, lot: { ...st.lot, participants: parts } } : st)) }),
+    },
     rolled: () => true,
     actor: () => undefined,
     die: {
@@ -1586,14 +1583,8 @@ export const FLOWS = paresseux({
       write: (_s, _r, _a, _g, tr) => ({ value: tr.roll }),
       teste: () => undefined, // un dé d'étal tombe, il ne teste rien
     },
-    // La POSE passe par l'ACCESSEUR (`die.write` ci-dessus), jamais par ici : le socle réévalue le dé
-    // saisi lui-même. `resolve` n'a donc rien à faire — le dé est déjà tombé, il ne se re-jette pas.
     resolve: () => null,
-    // `caps.forced` OUVRE le geste de pose (`imposerLeResultat` y est gardé). La Résilience, elle, n'est pas
-    // offerte : le flux ne déclare pas le verbe `forcerLaReussite` — on n'achète pas la marchandise d'un étal.
     caps: { forcer: true },
-    // Un dé de lot ne REUSSIT ni n’ECHOUE : il tombe. L’issue est scellée neutre sur sa valeur —
-    // le socle exige une issue, le domaine n’en a pas à donner.
     outcome: (r) => sealOutcome(true, 0, r.value, plageNaturelle(r.spec).max),
   }),
 

@@ -1826,7 +1826,7 @@ function deGarde(etape: DieStepSpec, garde: CascadeDeResult): BuiltCascadeStep |
 
 /** Ce qui est vrai de TOUTE étape d'AFFICHAGE : une conséquence DÉJÀ arrivée, donnée à LIRE. Zéro dé,
  *  zéro décision — l'étape est l'interaction `'affichage'` (`stepInteraction`), acquittée par « Continuer ». */
-interface DisplayBase extends Pick<CascadeStep, 'annulable' | 'decideur' | 'aLaMain'> {
+interface DisplayBase extends Pick<CascadeStep, 'annulable' | 'decideur' | 'aLaMain' | 'lot'> {
   id: string;
   kind: GenreDeCascade;
   label: PlayerText;
@@ -1882,6 +1882,7 @@ export function displayStep(spec: DisplaySpec): BuiltCascadeStep {
     ...(spec.decideur ? { decideur: spec.decideur } : {}),
     ...(spec.aLaMain ? { aLaMain: spec.aLaMain } : {}),
     ...(spec.aEngager ? { aEngager: true } : {}),
+    ...(spec.lot ? { lot: spec.lot } : {}),
   // eslint-disable-next-line murs/marques -- #1262 : porte `displayStep` du seam — forger `BuiltCascadeStep` depuis sa spec est son corps de métier.
   } as BuiltCascadeStep;
 }

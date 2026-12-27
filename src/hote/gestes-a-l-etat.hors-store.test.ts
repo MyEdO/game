@@ -173,7 +173,7 @@ describe('un argument qui désigne une ligne se choisit parmi les lignes que sa 
       ];
       const patient = { ...etat.party[0], traumas };
       const surgery = {
-        kind: 'chirurgie', difficulty: 'intermediaire', healerId: patient.id, test: 'guerison', healerName: fixtureText('Berta'), skill: 40, intBonus: 3,
+        kind: 'chirurgie', difficulty: 'intermediaire', healerId: patient.id, test: 'guerison', healerName: fixtureText('Berta'), skillValue: 40, intBonus: 3,
         traumaUid: 'trauma-2', drCible: 5, cumDR: 0, last: { roll: 60, sl: -1 },
       } as const;
       return snapshotSave({

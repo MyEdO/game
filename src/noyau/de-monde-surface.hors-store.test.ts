@@ -56,7 +56,7 @@ import { faitsDe } from '../engine/faits';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { planEnMer } from './aubeDeVoyage.testkit';
 import { moralDeTest } from '../engine/moralDeTest.testkit';
-import { validerLeLotDeDes } from './cargaison.testkit';
+import { validerLeLotDeDes, lotOuvert } from './cargaison.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -635,7 +635,7 @@ describe('#1426 — la fenêtre de LOT d’un étal (halle terrestre)', () => {
 
   function halle(): void {
     marcheAvecLot();
-    set({ landMarket: null, pendingEtalLot: null });
+    set({ landMarket: null, pendingCascade: null });
     seedBattleRng(9);
   }
 
@@ -643,9 +643,9 @@ describe('#1426 — la fenêtre de LOT d’un étal (halle terrestre)', () => {
     halle();
     resetDesFixes();
     ouvrirLeMarche(get, set);
-    expect(get().pendingEtalLot, 'la fenêtre suit la SURFACE du monde, pas l’option de confort').toBeTruthy();
+    expect(lotOuvert(get()), 'la fenêtre suit la SURFACE du monde, pas l’option de confort').toBeTruthy();
     expect(canFixDie(get(), WORLD_STEP_OWNER), 'option OFF : la pose n’est pas offerte').toBe(false);
-    get().jetValider('etalLot');
+    get().jetValider('cascade');
     expect(get().landMarket, 'l’étal existe après validation').toBeTruthy();
   });
 
@@ -654,7 +654,7 @@ describe('#1426 — la fenêtre de LOT d’un étal (halle terrestre)', () => {
     setDesFixes(true); // l’option ne rattrape rien : la cadence domine la surface
     setCadence('auto');
     ouvrirLeMarche(get, set);
-    expect(get().pendingEtalLot, 'cadence auto : rien à montrer, rien à poser').toBeNull();
+    expect(lotOuvert(get()), 'cadence auto : rien à montrer, rien à poser').toBeNull();
     expect(get().landMarket, 'l’étal existe').toBeTruthy();
   });
 
@@ -670,11 +670,11 @@ describe('#1426 — la fenêtre de LOT d’un étal (halle terrestre)', () => {
       resetCadence();
       setDesFixes(option);
       ouvrirLeMarche(get, set);
-      const lot = get().pendingEtalLot;
+      const lot = lotOuvert(get());
       expect(lot, 'la fenêtre de lot s’ouvre AVANT l’écran').toBeTruthy();
       expect(lot!.participants.length, 'un lot vide n’aurait rien à poser').toBeGreaterThan(0);
-      get().jetValider('etalLot');
-      expect(get().pendingEtalLot, 'la validation referme la fenêtre').toBeNull();
+      get().jetValider('cascade');
+      expect(lotOuvert(get()), 'la validation referme la fenêtre').toBeNull();
       expect(etal(), `option ${option ? 'ON' : 'OFF'} : la fenêtre ne change RIEN par sa seule existence`).toEqual(sansFenetre);
     }
   });
@@ -683,17 +683,17 @@ describe('#1426 — la fenêtre de LOT d’un étal (halle terrestre)', () => {
     halle();
     setDesFixes(true);
     ouvrirLeMarche(get, set);
-    const avant = (() => { const g = get(); return g.pendingEtalLot!.participants.map((r) => r.value); })();
+    const avant = (() => { const g = get(); return lotOuvert(g)!.participants.map((r) => r.value); })();
     // On pose le DERNIER dé (un prix/une quantité, jamais la présence du marchand) à une valeur
     // franchement différente : l'étal doit suivre.
-    const parts0 = get().pendingEtalLot!.participants;
+    const parts0 = lotOuvert(get())!.participants;
     const dernier = parts0[parts0.length - 1];
     const neuf = dernier.value === dernier.spec.n * dernier.spec.sides ? dernier.spec.n : dernier.spec.n * dernier.spec.sides;
-    get().jetImposerLeResultat('etalLot', neuf, dernier.id);
-    const apres = get().pendingEtalLot!.participants.map((r) => r.value);
+    get().jetImposerLeResultat('lotDeDes', neuf, dernier.id);
+    const apres = lotOuvert(get())!.participants.map((r) => r.value);
     expect(apres[apres.length - 1], 'la valeur saisie est la valeur posée').toBe(neuf);
     expect(apres.slice(0, -1), 'aucun autre dé n’a bougé').toEqual(avant.slice(0, -1));
-    get().jetValider('etalLot');
+    get().jetValider('cascade');
     expect(get().landMarket, 'l’étal est ouvert après validation').toBeTruthy();
   });
 
@@ -701,22 +701,22 @@ describe('#1426 — la fenêtre de LOT d’un étal (halle terrestre)', () => {
     halle();
     setDesFixes(true);
     ouvrirLeMarche(get, set);
-    const lot = get().pendingEtalLot!;
+    const lot = lotOuvert(get())!;
     // Il faut deux dés de valeurs DIFFÉRENTES pour que la permutation se voie.
     const paire = lot.participants.findIndex((r, i) => i > 0 && r.value !== lot.participants[i - 1].value);
     if (paire < 1) return; // graine dégénérée : rien à permuter, le cas ne dit rien
-    get().jetValider('etalLot');
+    get().jetValider('cascade');
     const direct = etal();
 
     halle();
     setDesFixes(true);
     ouvrirLeMarche(get, set);
-    const l2 = get().pendingEtalLot!;
+    const l2 = lotOuvert(get())!;
     const a = l2.participants[paire - 1];
     const b = l2.participants[paire];
-    get().jetImposerLeResultat('etalLot', b.value, a.id);
-    get().jetImposerLeResultat('etalLot', a.value, b.id);
-    get().jetValider('etalLot');
+    get().jetImposerLeResultat('lotDeDes', b.value, a.id);
+    get().jetImposerLeResultat('lotDeDes', a.value, b.id);
+    get().jetValider('cascade');
     expect(etal(), 'deux dés permutés ne peuvent pas rendre le même étal').not.toEqual(direct);
   });
 
@@ -724,7 +724,7 @@ describe('#1426 — la fenêtre de LOT d’un étal (halle terrestre)', () => {
     halle();
     setDesFixes(true);
     ouvrirLeMarche(get, set);
-    for (const r of get().pendingEtalLot!.participants) {
+    for (const r of lotOuvert(get())!.participants) {
       expect(r.label.length, 'chaque rangée dit ce que son dé décide').toBeGreaterThan(0);
       expect(r.value).toBeGreaterThanOrEqual(r.spec.n);
       expect(r.value).toBeLessThanOrEqual(r.spec.n * r.spec.sides);

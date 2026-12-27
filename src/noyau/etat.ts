@@ -62,7 +62,7 @@ import type { PendingAttack, PendingSiegeAim, PendingZoneADeplacer, PendingCleav
 import type { PendingShipManeuver, PendingShipBattery } from './pendings/navire';
 import type { PendingDefense } from './pendings/defense';
 import type { PendingCast, PendingCastOpposition } from './pendings/incantation';
-import type { PendingExtendedTest, PendingForceDoor, PendingDesignationHeros, PendingEtalLot } from './pendings/testEtendu';
+import type { PendingExtendedTest, PendingForceDoor, PendingDesignationHeros } from './pendings/testEtendu';
 import type { ExpositionDUnLie, DeviationCtx } from './pendings/critique';
 import type { PendingCascade } from './pendings/cascade';
 import type { EtatDialogue, CommandeDOuvrage } from './pendings/dialogue';
@@ -1258,8 +1258,6 @@ export interface EtatDeJeu {
   pendingForceDoor: PendingForceDoor | null;
   /** DÉSIGNATION d'un héros pour un état de campagne (Effet `designerHeros`, EDO 02 l.91). */
   pendingDesignationHeros: PendingDesignationHeros | null;
-  /** LOT DE DÉS d'un étal (#1426) : les tirages d'ouverture d'un marché/port, posables d'un bloc. */
-  pendingEtalLot: PendingEtalLot | null;
   /** CASCADE séquentielle influençable (jets de NUIT / VOYAGE) : une étape à la fois (`FLOWS.cascade`),
    *  conséquence par `kind` + avancée du curseur dans `jetValider('cascade')` (`advanceCascade`, noyau/cascade.ts). */
   pendingCascade: PendingCascade | null;

@@ -192,7 +192,7 @@ describe('flux figés : la ligne posée à l’ouverture est celle que le résol
     const patient = heros('p', { traumas: [{ uid: 't1', label: 'Épaule luxée', location: 'brasD', drCible: 6 } as never] });
     banc.setState({
       battle: null, party: [chirurgien, patient],
-      medic: { patientId: 'p', surgery: { kind: 'reeducation', difficulty: 'accessible', healerId: 'c', healerName: 'c', skill: 81, test: 'guerison', intBonus: 6, drCible: 6, cumDR: 0 } } as never,
+      medic: { patientId: 'p', surgery: { kind: 'reeducation', difficulty: 'accessible', healerId: 'c', healerName: 'c', skillValue: 81, test: 'guerison', intBonus: 6, drCible: 6, cumDR: 0 } } as never,
     });
     seedBattleRng(7);
     const ligne = etapeDuSoinDe(banc);

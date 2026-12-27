@@ -132,8 +132,9 @@ describe('les vies du duché', () => {
       draineCascade(banc.getState);
     }
     const offre = offreDuJour()!;
-    expect(acheterAuMarche(banc.getState, 'marcheDeTerre', porteur.uid, offre.cargoId, minCargoEnc())).toBeNull();
-    draineCascade(banc.getState);
+    expect(acheterAuMarche(banc.getState, 'marcheDeTerre', porteur.uid, offre.cargoId, minCargoEnc(), undefined,
+      () => { banc.actions.jetValider('cascade'); banc.reprendreLesEnAttente(); })).toBeNull();
+    draineCascadeDifferee(banc.getState, () => banc.reprendreLesEnAttente());
     const [ref] = bulkCargoRefs(banc.getState());
     expect(ref.lot).toMatchObject({ cargoId: offre.cargoId, enc: minCargoEnc() });
     banc.actions.fenetreFermer('marcheDeTerre');

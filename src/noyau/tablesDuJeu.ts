@@ -111,6 +111,7 @@ import { TABLES as issueDeCombat } from './issueDeCombat';
 import { TABLES as combatSlice } from './combatSlice';
 import { TABLES as testsDeScene } from './testsDeScene';
 import { TABLES as medicFlow } from './medicFlow';
+import { TABLES as etalLotFlow } from './etalLotFlow';
 import { TABLES as consumableFlow } from './consumableFlow';
 import { TABLES as enfants } from './enfants';
 import { TABLES as sites } from './sites';
@@ -201,6 +202,7 @@ function assembler() {
     noyade.appliers,
     massBattleFlow.appliers,
     medicFlow.appliers,
+    etalLotFlow.appliers,
     merchantFlow.appliers,
     naissances.appliers,
     paieDesAmbitions.appliers,

@@ -218,7 +218,6 @@ export const jets = {
   'valeur.test.dexterite': 'Dextérité',
   // Le titre d'une fenêtre qui tient la main (`libelleDeLaFenetre`, `noyau/libelles.ts`), par sa clé (`CLES_DE_FENETRE`).
   'fenetre.destin': 'Le Destin',
-  'fenetre.etalLot': 'Arrivage du marché',
   'fenetre.designationHeros': 'Désigner un héros',
   'fenetre.battement': 'Battement',
   'fenetre.distraire': 'Distraire',

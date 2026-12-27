@@ -1,4 +1,5 @@
 /** Un aéronef posé en un lieu, et le carburant que tout navire y embarque : EER 014 l.43 ; DPG 29 l.21 ; MSRC 07 l.109-111 */
+import { lotOuvert } from './cargaison.testkit';
 import { describe, expect, it } from 'vitest';
 import { findSiegeEngineById } from '../data';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
@@ -248,7 +249,7 @@ describe('l’avitaillement à l’écran', () => {
   it.each([[ZEPPELIN, true], [COGUE, false]])('à la halle d’un lieu sans port, %s : %s', (vehicleId, offert) => {
     const banc = pose(vehicleId, { halle: true });
     banc.actions.ouvrirLeMarche();
-    if (banc.getState().pendingEtalLot) banc.actions.jetValider('etalLot');
+    if (lotOuvert(banc.getState())) banc.actions.jetValider('cascade');
     banc.setState({ pendingCascade: null });
     const etat = banc.getState();
     expect(etat.landMarket).not.toBeNull();

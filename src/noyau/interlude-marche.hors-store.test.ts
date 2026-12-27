@@ -2,6 +2,7 @@
  * Le droit personnel issu du jet « What a Bargain! » et son achat par l'échoppe de l'intermède.
  * CRB 044 l.23 ; CRB 047 l.41.
  */
+import { lotOuvert } from './cargaison.testkit';
 import { describe, expect, it } from 'vitest';
 import { findTrappingById } from '../data';
 import { composerLeJeu } from '../hote/catalogue';
@@ -571,7 +572,7 @@ describe('conditions du marché pour la prochaine aventure', () => {
     try {
       tirerLeRabais(partie);
       ouvrirParLInterlude(partie, PREMIER);
-      expect(partie.etat().pendingEtalLot?.lot.cible).toBe('reassort');
+      expect(lotOuvert(partie.etat())?.lot.cible).toBe('reassort');
       partie.envoyer({ type: 'fenetreValider', args: ['interlude'] });
       expect(partie.etat().interlude?.phase).toBe('achats');
       expect(droit(partie)).toBeDefined();

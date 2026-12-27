@@ -50,7 +50,6 @@ const STATE_FIELDS = {
   pendingCast: { init: null, resetOn: ['combatStart'] },
   pendingExtendedTest: { init: null, resetOn: [] },
   /** LOT DE DÉS d'un étal (#1426) : ouvert AVANT l'écran de marché/port, refermé à sa validation. */
-  pendingEtalLot: { init: null, resetOn: ['scene'] },
   pendingForceDoor: { init: null, resetOn: [] },
   // Désignation NON annulable (EDO 02 l.91) : elle survit au changement de scène jusqu'au choix.
   pendingDesignationHeros: { init: null, resetOn: [] },

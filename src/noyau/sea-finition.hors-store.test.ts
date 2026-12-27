@@ -1,5 +1,5 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { acheterAuMarche } from './cargaison.testkit';
+import { acheterAuMarche, lotOuvert } from './cargaison.testkit';
 import { reglageDuChoixDeFenetre } from './choixDeFenetre';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { t } from '../i18n';
@@ -361,7 +361,7 @@ async function drainPortSellCascade(): Promise<void> {
 /** Ouvre le port et valide les dés de son étal, dont la fenêtre tient la main. */
 function entrerAuPort(): void {
   get().ouvrirLePort();
-  if (get().pendingEtalLot) get().jetValider('etalLot');
+  if (lotOuvert(get())) get().jetValider('cascade');
 }
 
 describe('#30 Écran Port — commerce maritime (MDG 15 l.309-399)', () => {

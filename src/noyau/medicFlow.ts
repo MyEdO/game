@@ -351,7 +351,7 @@ export function reprendreLOperationApresLeDestin(get: Get, set: Set, heroId: str
 
 /** L'opération étendue que la passe jetée `p` commence, son cumul à zéro. LDB 10 l.184 */
 const operationCommencee = (p: SoinDeclare & Pick<JetPose, 'roll' | 'sl'>, kind: ActeOperatoire, drCible: number): NonNullable<MedicState['surgery']> => ({
-  kind, difficulty: p.difficulty, healerId: p.healerId, healerName: p.healerName, skill: p.skillValue, support: p.support, intBonus: p.intBonus,
+  kind, difficulty: p.difficulty, healerId: p.healerId, healerName: p.healerName, skillValue: p.skillValue, support: p.support, intBonus: p.intBonus,
   ...(p.plaie ? { traumaUid: p.plaie } : {}), drCible, test: p.test, cumDR: 0, last: { roll: p.roll, sl: p.sl },
 });
 

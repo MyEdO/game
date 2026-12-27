@@ -20,6 +20,7 @@ import type { IssueOpposee } from './pendings/attaque';
 import type { PendingCastOpposition } from './pendings/incantation';
 import type { PendingDefense } from './pendings/defense';
 import type { ShipManeuverParticipant } from './pendings/navire';
+import type { LotDeDes } from './pendings/lotDeDes';
 import { crewRoleValue } from '../engine/crewMorale';
 import { ligneDuRole, manoeuvreSansTest } from './shipManeuver';
 import { fleeBackstab, fleeTouche } from './pendings/fuite';
@@ -1156,6 +1157,10 @@ const LECTEURS: Record<FlowKey, (s: Jeu & Partial<CatalogueDeLaPartie>, cat: Cat
     const cur = etapeCourante(s);
     return cur && !cur.jet && (cur.table || cur.de) ? lireEtape(s, cur, true, cat)[0] ?? null : null;
   },
+  lotDeDes: (s) => {
+    const lot = etapeCourante(s)?.lot;
+    return lot ? vueDuLot(s, lot) : null;
+  },
   cascadeEnBande: (s, cat) => {
     const cur = etapeCourante(s);
     if (!cur?.participants) return null;
@@ -1163,9 +1168,6 @@ const LECTEURS: Record<FlowKey, (s: Jeu & Partial<CatalogueDeLaPartie>, cat: Cat
     if (lectures.length === 1) return lectures[0];
     return vue('cascadeEnBande', lectures.flatMap((v) => v.lignes), null, cur.meta?.aggregateDRMods, 'oppose');
   },
-  etalLot: (s) => s.pendingEtalLot && vue('etalLot', s.pendingEtalLot.participants.map((r) => ({
-    genre: 'de', id: r.id, qui: null, de: r.label, jet: r.auMJ && s.net.gmSeat != null && !estLeMJ(s) ? null : { naturel: r.value, total: totalDuDe(r.spec, r.value), lecture: String(totalDuDe(r.spec, r.value)) },
-  }))),
   enfoncerLaPorte: (s, cat) => s.pendingForceDoor && vue('enfoncerLaPorte', rangees(s.pendingForceDoor.participants, (p) => ligneFixe(p.id, 'bagarre', p.result, undefined, undefined, cat))),
   desengagement: (s, cat) => {
     const pd = s.pendingDisengage;
@@ -1200,6 +1202,12 @@ const fluxDeLEtape = (jet: HostJet): readonly FlowKey[] => {
   const { flux, reactives = [] } = FENETRE_DU_JET[jet];
   return [flux, ...reactives.map((r) => r.flux)];
 };
+
+/** Les dés d'un lot, ceux du MJ tus à qui ne tient pas son siège. */
+const vueDuLot = (s: Jeu, lot: LotDeDes): JetLuEnVue => vue('lotDeDes', lot.participants.map((r) => {
+  const total = totalDuDe(r.spec, r.value);
+  return { genre: 'de', id: r.id, qui: null, de: r.label, jet: r.auMJ && s.net.gmSeat != null && !estLeMJ(s) ? null : { naturel: r.value, total, lecture: String(total) } };
+}));
 
 function etapeCourante(s: Jeu): CascadeStep | undefined {
   const p = s.pendingCascade;
@@ -1336,6 +1344,7 @@ function lireEtape(s: Jeu & Partial<CatalogueDeLaPartie>, step: CascadeStep, cou
     return [vue('cascadeTirage', [{ genre: 'table', qui: step.actorId ?? null, table: rencontreTiree(step, cat) ?? libelleDeTable(step, cat) ?? step.label ?? step.id,
       reference, jet: r ? { d100: r.roll, effectif: r.die, ligne: r.lines[0] ?? '' } : null, ...faitsPublies(s, step, faitsDeLEtape(s, step)) }])];
   }
+  if (step.lot) return [vueDuLot(s, step.lot)];
   if (step.de) {
     const r = step.de.auMJ && !estLeMJ(s) ? null : step.de.result;
     return [vue('cascadeTirage', [{ genre: 'de', qui: step.actorId ?? null, de: libelleDuDe(step), jet: r ? { naturel: r.roll, total: r.total, lecture: lectureDuTotal(step.de, r.total, cat) } : null,

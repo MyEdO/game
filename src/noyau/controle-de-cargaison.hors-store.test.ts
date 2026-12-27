@@ -6,7 +6,7 @@
 import { describe, expect, it } from 'vitest';
 import { ouvrirLeBanc, type Banc, type EntreesDuBanc } from './banc.testkit';
 import { avanceEtapeCascade, naitreDOffice } from './cascade.testkit';
-import { etapeCourante } from './cargaison.testkit';
+import { etapeCourante, lotOuvert } from './cargaison.testkit';
 import { confirmerLeTestDuFlow } from './interlude.testkit';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { composer } from '../data/schemas/catalogue/catalogue';
@@ -278,7 +278,7 @@ describe('les portes du contrôle', () => {
     aller(banc, B);
     expect(banc.getState().pendingCascade, 'la charrette attend en B').toBeNull();
     banc.actions.recupererLaPossession(CHARRETTE as never);
-    const etal = () => banc.getState().landMarket !== null || banc.getState().pendingEtalLot !== null;
+    const etal = () => banc.getState().landMarket !== null || lotOuvert(banc.getState()) !== null;
     banc.actions.ouvrirLeMarche();
     expect([banc.getState().pendingCascade !== null, etal()]).toEqual([true, false]);
     const { qui } = mener(banc, { plaide: true });
