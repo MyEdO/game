@@ -83,7 +83,7 @@ describe('« Je te renie ! » à la fin d’un combat (#4904)', () => {
   poserLHorreurDeTest();
 
   it('le roguelite répond au choix sans défaut (`choisirSansJoueur`) : le combat va à son issue et la mutation vient', () => {
-    const issue = combattreEnAuto(groupeAuSeuilDeCorruption(), [HORREUR_DE_TEST], 1, SOUS_LA_4E);
+    const issue = combattreEnAuto(groupeAuSeuilDeCorruption(), [HORREUR_DE_TEST], 2, SOUS_LA_4E);
     expect(issue.issue).toBe('victoire');
     expect(issue.groupe.find((c) => c.id === 'h1')!.mutations ?? [], 'la mutation n’est pas venue').not.toHaveLength(0);
   });

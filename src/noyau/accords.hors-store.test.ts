@@ -104,6 +104,15 @@ describe('le contrat d’épée', () => {
     }));
   });
 
+  it('un groupe dont le tour rend la main ne loue pas ses épées (MyEdO/game#7939)', () => {
+    const o = enGuerre();
+    fermer(o, () => {
+      const s = etat(o);
+      const refuse = (rendLaMain: Partial<NonNullable<Jeu['reglageDuTour']>>) => refusDeProposerUnAccord({ ...s, reglageDuTour: { ...s.reglageDuTour!, ...rendLaMain } }, groupeDe(o), propositionDe(groupeDe(o), GUILDE as never, 'contrat' as never, false))?.motif;
+      expect([refuse({}), refuse({ rendLaMain: true })]).toEqual([undefined, 'neSeDemandePas']);
+    });
+  });
+
   it('elle paie la solde de qui s’est tenu chez son ennemi, rien à qui s’en est gardé', () => {
     const [sert, dort] = [enGuerre(loue), face({}, loue)];
     fermer(sert, () => fermer(dort, () => {
@@ -205,12 +214,15 @@ describe('la semaine des accords', () => {
     })));
   });
 
-  it('une faction s’acquitte toujours, et la compagnie qui la protège touche son tribut', () => {
-    const o = face({}, (avant, s) => lies('tribut', [elle(GUILDE), moi(avant)], s.gameTime, { du: { echeance: s.gameTime + 1, manques: 0 } }));
+  it('une faction s’acquitte toujours, et la compagnie qui la protège touche son tribut, entier au premier debout', () => {
+    const o = face({}, (avant, s) => ({
+      ...lies('tribut', [elle(GUILDE), moi(avant)], s.gameTime, { du: { echeance: s.gameTime + 1, manques: 0 } }),
+      party: [...s.party, ...['second', 'dernier'].map((id) => withBourseMoney(heros(id, 40, []), fromBrass(0), idsDeTest))],
+    }));
     fermer(o, () => {
       const avant = bourse(o);
       tour(o, groupeDe(o));
-      expect([bourse(o) - avant >= 240]).toEqual([true]);
+      expect([bourse(o) - avant >= 240, ...etat(o).party.slice(1).map((h) => toBrass(bourseOf(h)))]).toEqual([true, 0, 0]);
     });
   });
 

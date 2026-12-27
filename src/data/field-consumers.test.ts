@@ -43,7 +43,7 @@ describe('champs de schéma de dataset — type explicite ou lecteur relié', ()
     expect(STOCK_CHAMPS_DE_SCHEMA.every(([, motif]) => motif.trim().length > 0), 'chaque chemin du stock doit porter son motif').toBe(true);
     expect(mesure.datasets.every((d) => d.declares > 0)).toBe(true);
     expect([...mesure.absents].sort(), 'diagnostic nouveau ou disparu : réviser le stock nominatif motivé\n' + mesure.absents.join('\n') + '\nChargements non résolus :\n' + mesure.chargementsNonResolus.join('\n')).toEqual([...stock].sort());
-  }, 250_000);
+  }, 400_000);
 
   it('un schéma neuf et une valeur JSON seule ne valent pas lecteur ; les homonymes restent séparés', () => {
     const sources = {

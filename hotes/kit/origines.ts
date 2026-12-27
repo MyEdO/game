@@ -1,13 +1,25 @@
 /**
  * LE DÉPART D'UN HÉROS (MyEdO/game#7827, #7883), en écrans d'une même forme : où commence l'histoire (`origines`), et
  * qui peut la vivre ; puis qui la vit (`personnages`), un héros prêt ou celui que le joueur crée, ceux à qui elle est fermée
- * et pourquoi ; et celui qu'il compose (`composition`), peuple et métier, toujours debout devant lui. La liste à gauche, le héros en pied devant le lieu, le récit de ce qui est choisi à droite. Chaînes HTML que
- * dessine `grandeScene.css` ; le plateau du fond est à l'hôte.
+ * et pourquoi ; et celui qu'il compose (`composition`), peuple et métier, toujours debout devant lui. La liste à gauche, le héros en pied devant le lieu, le récit de ce qui est
+ * choisi à droite. Chaînes HTML que dessinent `piecesDeScene.css` et `grandeScene.css` ; le plateau du fond est à l'hôte.
  */
 import type { ChoixDuPersonnage, EntreeDeChoix } from '../../src/hote/herosPrets';
 import type { OrigineAChoisir } from '../../src/hote/joueurDeCampagne';
 import type { DessinsDeLHote } from './elements';
 import { esc } from './kit';
+import {
+  appelDeScene,
+  ligneDeScene,
+  modesDeScene,
+  ongletsDeScene,
+  outilsDeScene,
+  pageDeScene,
+  panneauDeScene,
+  piedDeScene,
+  type GesteDeScene,
+  type ValeurDeScene,
+} from './piecesDeScene';
 
 /** Le héros montré : son nom, et ce qu'il est en une ligne. */
 export interface HerosAuDepart { id: string; nom: string; qui: string }
@@ -63,27 +75,15 @@ const MOTS = {
   peuple: 'Peuple', metier: 'Métier', nom: 'Nom', autreNom: 'Autre nom', M: 'Homme', F: 'Femme', forts: 'Points forts', porte: 'Sur soi', prendrePret: 'Personnages prêts', regler: 'Tout régler moi-même',
 };
 
-const entree = (titre: string, sous: string, attrs: string, { choisie = false, fermee = false } = {}): string =>
-  `<button type="button" class="gs-debut${choisie ? ' choisi' : ''}${fermee ? ' ferme' : ''}" aria-pressed="${choisie}" ${attrs}><b>${esc(titre)}</b><span>${esc(sous)}</span></button>`;
-
 const alineas = (texte: string): string => texte.split(/\n{2,}/).map((p) => `<p>${esc(p)}</p>`).join('');
 
-/** Le héros `id` en pied devant le lieu. */
-export const herosEnPied = (id: string, d: DessinsDeLHote): string => `<div class="gs-heros">${d.figurine?.(id) ?? ''}</div>`;
-
-/** La forme commune : le titre, la liste, le héros en pied, le récit choisi, l'appel et le geste discret. */
-function depart(d: DessinsDeLHote, v: { titre: string; liste: string; heros: HerosAuDepart | null; nom?: string; recit: string; appel: string; discret: string; refus: string | null }): string {
-  return `<div class="gs-chrome gs-origines">
-    <h1>${v.titre}</h1>
-    <div class="gs-debuts" data-defile="debuts">${v.liste}</div>
-    ${v.heros ? `${herosEnPied(v.heros.id, d)}<div class="gs-qui">${v.nom ?? `<b>${esc(v.heros.nom)}</b>`}<span>${esc(v.heros.qui)}</span></div>` : ''}
-    <article>${v.recit}</article>
-    <div class="gs-commencer">${v.refus ? `<p class="gs-refus" role="alert">${esc(v.refus)}</p>` : ''}${v.appel}${v.discret}</div>
-  </div>`;
-}
-
-const appel = (nom: string, attrs: string): string => `<button type="button" class="gs-appel" ${attrs} data-touche="Entrée">${nom}</button>`;
-const discret = (nom: string, attrs: string): string => `<button type="button" class="gs-discret" ${attrs}>${nom}</button>`;
+/** La forme commune : le titre, la liste, le héros en pied, le récit choisi, l'appel et les gestes discrets. */
+const depart = (d: DessinsDeLHote, v: { titre: string; liste: string; heros: HerosAuDepart | null; nom?: string; recit: { titre: string; corps: string } | null; appel: GesteDeScene | null; discrets: readonly GesteDeScene[]; refus: string | null }): string => pageDeScene({
+  classe: 'gs-depart', titre: v.titre, refus: v.refus,
+  corps: `<div class="gs-liste" data-defile="debuts">${v.liste}</div>
+    ${v.heros ? `<div class="gs-qui">${piedDeScene(v.heros.id, undefined, d)}<div>${v.nom ?? `<b>${esc(v.heros.nom)}</b>`}<small>${esc(v.heros.qui)}</small></div></div>` : ''}
+    ${v.recit ? panneauDeScene({ ...v.recit, pied: outilsDeScene(v.discrets) + (v.appel ? appelDeScene({ ...v.appel, touche: 'Entrée' }) : '') }, d) : ''}`,
+});
 
 const rubrique = (nom: string, texte: string): string => `<h3>${nom}</h3><p>${esc(texte)}</p>`;
 
@@ -91,10 +91,9 @@ export function origines({ origines: toutes, choisie, refus }: VueDesOrigines, d
   const vue = toutes.find((o) => o.id === choisie);
   return depart(d, {
     titre: MOTS.ou, heros: null, refus,
-    liste: toutes.map((o) => entree(o.titre, o.sousTitre, `data-origine="${esc(o.id)}"`, { choisie: o === vue })).join(''),
-    recit: vue ? `<h2>${esc(vue.titre)}</h2>${alineas(vue.desc)}${rubrique(MOTS.vivre, vue.reserve ?? MOTS.chacun)}${vue.reserve && vue.prets.length ? rubrique(MOTS.prets, vue.prets.join(', ')) : ''}` : '',
-    appel: appel(MOTS.suite, `data-origine-dite="${esc(choisie)}"`),
-    discret: '',
+    liste: toutes.map((o) => ligneDeScene({ nom: o.titre, precision: o.sousTitre, attrs: `data-origine="${esc(o.id)}"`, tenue: o === vue })).join(''),
+    recit: vue ? { titre: vue.titre, corps: `${alineas(vue.desc)}${rubrique(MOTS.vivre, vue.reserve ?? MOTS.chacun)}${vue.reserve && vue.prets.length ? rubrique(MOTS.prets, vue.prets.join(', ')) : ''}` } : null,
+    appel: { nom: MOTS.suite, attrs: `data-origine-dite="${esc(choisie)}"` }, discrets: [],
   });
 }
 
@@ -102,27 +101,26 @@ export function personnages({ personnages: tous, heros, recit, selonLui, commenc
   const [ouverts, fermes] = [tous.filter((p) => !p.refus), tous.filter((p) => p.refus)];
   return depart(d, {
     titre: MOTS.qui, heros, refus,
-    liste: ouverts.map((p) => entree(p.nom, p.sous, `${p.attrs}${p.perd ? ` data-confirme="${esc(p.perd)}"` : ''}`, { choisie: p.choisi })).join('')
-      + (fermes.length ? `<p>${MOTS.fermes}</p>${fermes.map((p) => entree(p.nom, p.sous, `aria-disabled="true" title="${esc(p.refus!)}"`, { fermee: true })).join('')}` : ''),
-    recit: `<h2>${esc(recit.titre)}</h2>${alineas(recit.texte)}${selonLui ? rubrique(MOTS.parce, selonLui) : ''}`,
-    appel: heros ? appel(MOTS.commencer, `data-commencer="${esc(commencer)}"`) : '',
-    discret: (retoucher ? discret(MOTS.retoucher, retoucher) : '') + discret(MOTS.revenir, 'data-origine-dite=""'),
+    liste: ouverts.map((p) => ligneDeScene({ nom: p.nom, precision: p.sous, attrs: `${p.attrs}${p.perd ? ` data-confirme="${esc(p.perd)}"` : ''}`, tenue: p.choisi })).join('')
+      + (fermes.length ? `<h3>${MOTS.fermes}</h3>${fermes.map((p) => ligneDeScene({ nom: p.nom, precision: p.sous, attrs: '', fermee: p.refus })).join('')}` : ''),
+    recit: { titre: recit.titre, corps: `${alineas(recit.texte)}${selonLui ? rubrique(MOTS.parce, selonLui) : ''}` },
+    appel: heros && { nom: MOTS.commencer, attrs: `data-commencer="${esc(commencer)}"` },
+    discrets: [...(retoucher ? [{ nom: MOTS.retoucher, attrs: retoucher }] : []), { nom: MOTS.revenir, attrs: 'data-origine-dite=""' }],
   });
 }
 
-const entreeDeChoix = (choix: ChoixDuPersonnage, { id, nom, choisie }: EntreeDeChoix, classe: string): string =>
-  `<button type="button" class="${classe}${choisie ? ' choisi' : ''}" aria-pressed="${choisie}" data-choix="${choix}" data-choisi="${esc(id)}"><b>${esc(nom)}</b></button>`;
+const valeurDuChoix = (choix: ChoixDuPersonnage, { id, nom, choisie }: EntreeDeChoix): ValeurDeScene => ({ nom, attrs: `data-choix="${choix}" data-choisi="${esc(id)}"`, tenue: choisie });
 
 export function composition({ volet, entrees, sous, heros, sexe, recit, forts, porte, selonLui, commencer, retoucher, refus }: VueDeLaComposition, d: DessinsDeLHote): string {
   const [choix, dedans] = volet === 'peuple' ? (['espece', 'espece'] as const) : (['classe', 'carriere'] as const);
   return depart(d, {
     titre: MOTS.qui, heros, refus,
-    liste: `<div class="gs-volets">${(['peuple', 'metier'] as const).map((v) => `<button type="button" class="${v === volet ? 'choisi' : ''}" aria-pressed="${v === volet}" data-volet-du-heros="${v}">${MOTS[v]}</button>`).join('')}</div>`
-      + entrees.map((e) => entreeDeChoix(choix, e, 'gs-debut') + (e.choisie && sous.length ? `<div class="gs-sous">${sous.map((s) => entreeDeChoix(dedans, s, 'gs-metier')).join('')}</div>` : '')).join(''),
+    liste: ongletsDeScene((['peuple', 'metier'] as const).map((v) => ({ nom: MOTS[v], attrs: `data-volet-du-heros="${v}"`, tenue: v === volet })))
+      + entrees.map((e) => ligneDeScene(valeurDuChoix(choix, e)) + (e.choisie && sous.length ? `<div class="gs-sous">${sous.map((s) => ligneDeScene(valeurDuChoix(dedans, s))).join('')}</div>` : '')).join(''),
     nom: `<input type="text" data-champ="nom-du-heros" maxlength="40" aria-label="${MOTS.nom}" style="--lettres:${Math.max(1, heros.nom.length)}" value="${esc(heros.nom)}">`
-      + `<div class="gs-sexe">${(['F', 'M'] as const).map((s) => entreeDeChoix('sexe', { id: s, nom: MOTS[s], choisie: s === sexe }, '')).join('')}<button type="button" data-geste="autre-nom"><b>${MOTS.autreNom}</b></button></div>`,
-    recit: `<h2>${esc(recit.titre)}</h2>${alineas(recit.texte)}${selonLui ? rubrique(MOTS.parce, selonLui) : ''}${rubrique(MOTS.forts, forts.join(', '))}${rubrique(MOTS.porte, porte.join(', '))}`,
-    appel: appel(MOTS.commencer, `data-commencer="${esc(commencer)}"`),
-    discret: discret(MOTS.regler, retoucher) + discret(MOTS.prendrePret, `data-origine-dite="${esc(commencer)}"`),
+      + `<div class="gs-reglages">${modesDeScene((['F', 'M'] as const).map((s) => valeurDuChoix('sexe', { id: s, nom: MOTS[s], choisie: s === sexe })))}${outilsDeScene([{ nom: MOTS.autreNom, attrs: 'data-geste="autre-nom"' }])}</div>`,
+    recit: { titre: recit.titre, corps: `${alineas(recit.texte)}${selonLui ? rubrique(MOTS.parce, selonLui) : ''}${rubrique(MOTS.forts, forts.join(', '))}${rubrique(MOTS.porte, porte.join(', '))}` },
+    appel: { nom: MOTS.commencer, attrs: `data-commencer="${esc(commencer)}"` },
+    discrets: [{ nom: MOTS.regler, attrs: retoucher }, { nom: MOTS.prendrePret, attrs: `data-origine-dite="${esc(commencer)}"` }],
   });
 }

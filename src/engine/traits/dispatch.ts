@@ -400,11 +400,6 @@ export function isMindless(traits: TraitList | undefined, cat: Catalogue = catal
   return traitCapability(traits, 'mindless', cat);
 }
 
-/** Bestial (LDB 85 l.59). */
-export function isBestial(traits: TraitList | undefined, cat: Catalogue = catalogueDuProcessus()): boolean {
-  return traitCapability(traits, 'bestial', cat);
-}
-
 /** À sang-froid : capacité `coldBlooded`. LDB 85 l.13 */
 export function isColdBlooded(traits: TraitList | undefined, cat: Catalogue = catalogueDuProcessus()): boolean {
   return traitCapability(traits, 'coldBlooded', cat);

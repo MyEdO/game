@@ -93,10 +93,10 @@ export interface BancDuPlan {
 }
 
 /** Le groupe `a1` et la compagnie formée au Bourg avec `b1`, chacun soldat au plan de la suite, `xp` PX et 100 CO ; le
- *  groupe passe au Hameau si `groupeAilleurs` ; l'échoppe est d'une sorte sans offre de boutique si `sansBoutique`. */
-export function ouvrirLeBancDuPlan(xp: number, groupeAilleurs: boolean, sansBoutique = false): BancDuPlan {
+ *  groupe passe au Hameau si `groupeAilleurs` ; l'échoppe est d'une sorte sans offre de boutique si `sansBoutique` ; sous `catalogue`. */
+export function ouvrirLeBancDuPlan(xp: number, groupeAilleurs: boolean, sansBoutique = false, catalogue = CATALOGUE): BancDuPlan {
   resetSceneRegistry();
-  const banc = ouvrirLeBanc({ catalogue: CATALOGUE });
+  const banc = ouvrirLeBanc({ catalogue });
   const g = banc.getState;
   g().chargerLeProjet({ scenes: [scene('scene-bourg'), scene('scene-hameau')], entryId: 'scene-bourg', worldMap: carte(sansBoutique), projet: null });
   g().recruterLeHeros(engage('a1'));

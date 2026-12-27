@@ -22,12 +22,13 @@ const ROUTE = 'route-du-fort';
 const sortes = collectionDuCatalogue('lieuxServices', catalogueDuBanc());
 const PROFILS = collectionDuCatalogue('profilsDeVoyage', catalogueDuBanc()).map((x) => x.id);
 const HEBERGEMENT = garanti(sortes.find((x) => x.hebergement), 'hebergement', 'service d’hébergement').id;
-/** Le Bourg, ses services de sorte `kinds`, et le Fort, à trois Étapes sans auberge, sous le profil de voyage `profil`. */
-const carte = (kinds: readonly string[], profil: string): WorldMap => ({
+const services = (lieu: string, kinds: readonly string[]) => kinds.map((id, i) => ({ id: etablissementDeTest(`${lieu}-${i}`), label: id, kind: { id } }));
+/** Le Bourg, ses services de sorte `kinds`, et le Fort, ceux de sorte `auFort`, à trois Étapes sans auberge, sous le profil de voyage `profil`. */
+const carte = (kinds: readonly string[], profil: string, auFort: readonly string[] = []): WorldMap => ({
   id: 'carte', label: 'Carte', regions: [{ id: regionDeTest('pays'), label: 'Pays', profilDeVoyage: { id: profil } }],
   places: [
-    { id: BOURG, label: 'Bourg', pos: { x: 0, y: 0 }, taille: 3, scene: { id: 'scene-bourg' }, services: kinds.map((id, i) => ({ id: etablissementDeTest(`service-${i}`), label: id, kind: { id } })) },
-    { id: FORT, label: 'Fort', pos: { x: 10, y: 0 }, scene: { id: 'scene-fort' } },
+    { id: BOURG, label: 'Bourg', pos: { x: 0, y: 0 }, taille: 3, scene: { id: 'scene-bourg' }, services: services('bourg', kinds) },
+    { id: FORT, label: 'Fort', pos: { x: 10, y: 0 }, taille: 3, scene: { id: 'scene-fort' }, services: services('fort', auFort) },
   ],
   routes: [{ id: ROUTE, a: { id: BOURG }, b: { id: FORT }, km: 100, modes: ['pied'], etapes: 3, region: { id: regionDeTest('pays') } }],
 }) as never;
@@ -66,6 +67,16 @@ describe('Préparer le départ (MyEdO/game#5602)', () => {
     const reste = toBrass(bourseOf(s().party[0]));
     expect([reste < max, reste >= min]).toEqual([true, true]);
     expect(depart().tout, 'plus rien à prendre').toBeNull();
+  });
+
+  it('ce qui ne se vend pas au lieu dit où il se vend, et « introuvable » quand nul étal ne le tient (MyEdO/game#7939)', () => {
+    const sorte = etal();
+    const vises = depart().preparatifs.filter((p) => p.achat).map((p) => p.id);
+    poser([HEBERGEMENT]);
+    const refus = () => depart().preparatifs.filter((p) => vises.includes(p.id)).map((p) => p.refus);
+    expect(refus()).toEqual(vises.map(() => ({ motif: 'absentDesEtals' })));
+    banc.setState({ worldMap: carte([HEBERGEMENT], PROFILS[0], [sorte]) });
+    expect(refus()).toEqual(vises.map(() => ({ motif: 'enVenteAilleurs', lieu: 'Fort' })));
   });
 
   it('toute la bourse gardée, rien ne s’achète', () => {

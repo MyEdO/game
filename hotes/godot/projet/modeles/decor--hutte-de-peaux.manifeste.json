@@ -1,0 +1,61 @@
+{
+  "schema": 3,
+  "categorie": "decor",
+  "cle": {
+    "prop": "hutte-de-peaux"
+  },
+  "liaison": {
+    "mode": "rigide"
+  },
+  "surfaces": [
+    {
+      "nom": "tanne",
+      "palette": "cuir",
+      "matiere": "prop--cuir-tanne"
+    },
+    {
+      "nom": "fourrure",
+      "palette": "cuir",
+      "matiere": "prop--fourrure"
+    },
+    {
+      "nom": "use",
+      "palette": "cuir",
+      "matiere": "prop--cuir-use"
+    },
+    {
+      "nom": "bois",
+      "palette": "bois",
+      "matiere": "prop--bois-chene"
+    },
+    {
+      "nom": "os",
+      "palette": "corps",
+      "matiere": "prop--os"
+    },
+    {
+      "nom": "ombre",
+      "palette": "accent",
+      "matiere": "prop--ombre"
+    },
+    {
+      "nom": "corne",
+      "palette": "accent",
+      "matiere": "prop--corne"
+    },
+    {
+      "nom": "corde",
+      "palette": "accent",
+      "matiere": "prop--corde"
+    },
+    {
+      "nom": "pierre",
+      "palette": "corps",
+      "matiere": "prop--pierre-atre"
+    }
+  ],
+  "glb": {
+    "sha256": "f79aeb8cc72cdca9904f5c072d74df05e55ff74e6ba72a123facbfc7d2d11aed",
+    "octets": 141208
+  }
+}

@@ -99,6 +99,8 @@ export interface Mesurage {
   montrePar: (op: Extract<GameOp, { op: 'percer' }>) => Combatant | undefined;
   /** La chance que `jeteur` réussisse le Test `test` contre l'auteur. */
   reussite: (test: TestAJauger, jeteur: Combatant, difficulty: Difficulty) => number;
+  /** La chance que `jeteur` joue la réussite du Test `test` de l'auteur, sa décision prise (`resoudreFlowTest`). */
+  reussiteDuFlow: (test: FlowTest, jeteur: Combatant) => number;
   /** La Condition `si` tient-elle sur `qui`, à défaut le sujet ? */
   tient: (si: Extract<GameOp, { op: 'tantQue' }>['si'], qui?: Combatant) => boolean;
   /** Le sujet est-il dans le noir ? */
@@ -124,9 +126,9 @@ export const incante = (c: Combatant, juge?: string): boolean => !!c.spells?.som
 /** Ce que lit d'un Test la chance de le réussir. */
 export type TestAJauger = SujetContextualise & Pick<FlowTest, 'opposed' | 'bonusSL' | 'requireSL'>;
 /** Un Test qu'un combat impose, ou qu'un geste y ouvre. */
-type TestDuCombat = SujetContextualise & { skill: RefDesignee; difficulty: Difficulty };
+type TestDuCombat = SujetContextualise & { skill: RefDesignee; difficulty?: Difficulty };
 /** Le Test de la Psychologie `type` que `source` inspire, Peur écartée ou non. */
-export function testDePsy(type: string, sansPeur: boolean, source: Combatant, cat: Catalogue): TestDuCombat {
+export function testDePsy(type: string, sansPeur: boolean, source: Combatant, cat: Catalogue): TestDuCombat & { difficulty: Difficulty } {
   const groupes = groupesDe(source, cat);
   return { ...psychTest(type, sansPeur, cat), contexte: 'psych', psych: type, vsGroups: groupes, psychGroups: groupes };
 }
@@ -134,7 +136,7 @@ export function testDePsy(type: string, sansPeur: boolean, source: Combatant, ca
  *  d'influence qui lui sont ouverts contre lui. LDB 09 l.101-108, l.217-219 */
 export function testsDuCombat(c: Combatant, adverse: Combatant, cat: Catalogue): TestDuCombat[] {
   const magicien = incante(adverse);
-  const de = (id: string, reste: Partial<TestDuCombat> = {}): TestDuCombat => ({ skill: { id }, difficulty: DIFFICULTE_PAR_DEFAUT, vsGroups: groupesDe(adverse, cat), ...reste });
+  const de = (id: string, reste: Partial<TestDuCombat> = {}): TestDuCombat => ({ skill: { id }, vsGroups: groupesDe(adverse, cat), ...reste });
   return [testDePsy(PSY.peur, sansPeurVs(c, sourceCombattant(adverse), cat), adverse, cat), de('resistance', magicien ? { menace: 'magie' } : {}), de('calme', { contexte: 'influence' }),
     ...(magicien && incante(c) ? [de('langue', { skill: { id: 'langue', spec: 'magick' }, contexte: 'dissipation' })] : []), de('intimidation'), de('commandement'),
     ...(sensibleAuCharme(c, adverse, cat) ? [de('charme')] : []), ...(regleDElanJoue('empriseDuLDB', cat) && estUnAnimal(adverse, cat) ? [de('emprise-sur-les-animaux')] : [])];
@@ -260,10 +262,13 @@ export const nullifieUnType = (m: Mesurage): number => PART_DUNE_GARDE * m.round
 /** Ce que rend la vue à qui se bat dans le noir. LDB 14 l.79 ; CRB 024 l.31 */
 export const voirDansLeNoir = (m: Mesurage): number => (m.dansLeNoir() ? PART_DUNE_GARDE * m.rounds * m.coup(m.sujet, m.adverse) : 0);
 
-/** Le Trait psychologique que l'op donne envers la personne choisie, donné envers `adverse`. VDM 10 l.326-327 */
-function enversLui(op: OpDe<'grantPsychTrait'>, adverse: Combatant): GameOp {
-  const { envers: _envers, resistanceSiAmis: _resistance, ...trait } = op;
-  return { ...trait, cible: refDeCible(ciblePsy.individu(adverse.id)) };
+/** Le Trait psychologique que l'op donne envers la personne choisie : un ami du sujet quand l'auteur lui est hostile, qui prend
+ *  sa part de ses coups s'il n'y résiste pas ; sinon l'adverse. VDM 10 l.326-327 */
+function enversLaPersonneChoisie(op: OpDe<'grantPsychTrait'>, m: Mesurage): number | GameOp {
+  const { envers: _envers, resistanceSiAmis: resistance, ...trait } = op;
+  if (!effectivelyHostile(m.auteur, m.sujet)) return { ...trait, cible: refDeCible(ciblePsy.individu(m.adverse.id)) };
+  const eprouve = resistance ? 1 - m.reussiteDuFlow(resistance, m.sujet) : 1;
+  return -eprouve * m.rounds * PART_DUN_TOUR_DETOURNE * m.coup(m.sujet, m.adverse);
 }
 
 /** Ce que coûte une incantation empêchée ou gênée par l'op, sur ses Rounds : tous les Sorts du sujet, ou la part qu'elle nomme. */
@@ -284,7 +289,7 @@ function abriDeLaZone(op: OpDe<'zone'>, m: Mesurage): number {
   const assaut = m.sujet.engagedWith?.includes(m.adverse.id) ? 0 : m.coup(m.adverse, m.sujet, 'melee');
   const test = barriere?.test;
   const retenu = barriere && !barriere.deuxSens && (!qui || m.tient(qui, m.adverse)) && (!barriere.si || m.tient(barriere.si, m.adverse))
-    ? assaut * (test ? 1 - m.reussite(test, m.adverse, test.difficulty ?? 'intermediaire') : 1) : 0;
+    ? assaut * (test ? 1 - m.reussiteDuFlow(test, m.adverse) : 1) : 0;
   const ralenti = entreeDe('terrains', op.sol?.terrain?.id, m.cat)?.difficulte ? assaut - m.coup(m.sujet, m.adverse, 'melee') : 0;
   const masque = op.blocksLoS || op.vueMaxM !== undefined ? aDistance(m.adverse, m.sujet) - aDistance(m.sujet, m.adverse) : 0;
   const noirci = op.lumiere === 'tenebres' && !m.dansLeNoir() ? m.coup(m.adverse, m.sujet) : 0;
@@ -356,7 +361,7 @@ export const MESURE_DES_OPS: { readonly [K in NomDOpDuCombattant]: MesureDOp<K> 
   },
   // États et Psychologie.
   beginPsych: psychologiePosee,
-  grantPsychTrait: (op, m) => (op.envers === 'personneChoisie' ? enversLui(op, m.adverse) : op),
+  grantPsychTrait: (op, m) => (op.envers === 'personneChoisie' ? enversLaPersonneChoisie(op, m) : op),
   suppressPsych: (op, m) => m.surLaFiche(op) + psychologieEcartee(PSY.peur, m),
   psychDevient: (op, m) => (m.inspire(op.de.id) ? 1 : PART_DUNE_GARDE) * (psychologie(op.vers.id, m) - psychologie(op.de.id, m)),
   etatRetenu: (op, m) => (hasCondition(m.sujet, op.etat.id, m.cat) ? -PART_DUNE_GARDE * Math.max(0, m.desOps([{ op: 'removeCondition', id: op.etat, all: true }])) : 0),
@@ -395,7 +400,7 @@ export const MESURE_DES_OPS: { readonly [K in NomDOpDuCombattant]: MesureDOp<K> 
   // Ce que chacun aperçoit de l'autre.
   percer: (op, m) => {
     const cache = m.montrePar(op);
-    return cache ? (op.test ? m.reussite(op.test, m.sujet, op.test.difficulty ?? 'intermediaire') : 1) * m.rounds * PART_DUN_TOUR_DETOURNE * m.coup(m.sujet, cache) : 0;
+    return cache ? (op.test ? m.reussite(op.test, m.sujet, op.test.difficulty ?? DIFFICULTE_PAR_DEFAUT) : 1) * m.rounds * PART_DUN_TOUR_DETOURNE * m.coup(m.sujet, cache) : 0;
   },
   revele: (_op, m) => (apercoit(m.adverse, m.sujet, m.cat, 'adversaire') ? 0 : -m.rounds * PART_DUN_TOUR_DETOURNE * m.coup(m.adverse, m.sujet)),
   light: (_op, m) => voirDansLeNoir(m),
@@ -439,7 +444,7 @@ export const MESURE_DES_OPS: { readonly [K in NomDOpDuCombattant]: MesureDOp<K> 
   prayerForAction: { tour: tourSansAction },
   // Attaquer n'importe qui rend son Action à ses adversaires ; attaquer les siens ne coûte qu'à qui ferait mieux d'autre chose.
   tourImpose: { tour: (op, m) => ({ action: op.geste !== 'attaquer' ? 0 : op.parmi === 'tous' ? -m.action() : m.action('melee') }) },
-  testDAgir: { tour: (op, m) => ({ action: m.action() * Math.max(0, ...op.tests.map((t) => m.reussite(t, m.sujet, t.difficulty ?? 'intermediaire'))) }) },
+  testDAgir: { tour: (op, m) => ({ action: m.action() * Math.max(0, ...op.tests.map((t) => m.reussite(t, m.sujet, t.difficulty ?? DIFFICULTE_PAR_DEFAUT))) }) },
   actionSupplementaire: (op, m) => (op.quoi === 'mouvement' ? valeurDuDeplacement(m, op.metres ?? Infinity) : actionDuSujet(m)),
   allegeance: { tour: (_op, m) => ({ action: effectivelyHostile(m.auteur, m.sujet) ? -m.action() : m.action() }) },
   detourneDeLAuteur: { tour: (_op, m) => ({ action: (1 - PART_DUN_TOUR_DETOURNE) * m.action() }) },

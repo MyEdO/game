@@ -156,7 +156,7 @@ function parRepere<E extends HTMLElement>(racine: ParentNode, selecteur: string)
 
 /** L'état où chaque `details` a été dessiné : s'il en diffère, l'utilisateur l'a changé. */
 const dessines = new WeakMap<HTMLDetailsElement, boolean>();
-const DEFILES = '.ecran-plein, .fond, .defile, .dialogue > .corps';
+const DEFILES = '.ecran-plein, .fond, .defile, .dialogue > .corps, .gs-corps[data-cle], .gs-lecture, .gs-page';
 
 // ───────── le remplacement
 

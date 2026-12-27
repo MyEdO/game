@@ -18,7 +18,7 @@ import { sourceDeLaGraine } from '../noyau/rollSeam';
 /** Le combat du scénario `id` sous le jeu `jeu`, contre `groupe` s'il remplace celui du scénario : ses combattants nés, puis ses coups. */
 function combat(id: string, jeu: JeuOuvert, groupe?: Combatant[]) {
   const scenario = testScenarios.find((s) => s.id === id)!;
-  const o = ouvrirLeLancement({ graine: 1, regles: {}, cadence: 'auto', desFixes: false }, jeu, (_idNeuf, cat) => {
+  const o = ouvrirLeLancement({ graine: 6, regles: {}, cadence: 'auto', desFixes: false }, jeu, (_idNeuf, cat) => {
     const l = lancementDuScenario(scenario, idsDeTest, cat);
     return groupe ? { ...l, party: groupe } : l;
   }, () => {});

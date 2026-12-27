@@ -139,7 +139,7 @@ describe('Membre flétri, la malédiction du pilleur de tombe (VDM 09 l.416)', (
     const corps = getState().battle!.combatants;
     setState({ battle: null, mode: 'exploration' });
     expect(etat(c)).toEqual([0, 0]);
-    const lignes = butinDesVaincus([corps.find((x) => x.id === 'mort')!], 'hostile', idsDeTest, CAT);
+    const lignes = butinDesVaincus([corps.find((x) => x.id === 'mort')!], 'hostile', new Set(), idsDeTest, CAT);
     lesDesA(1, 1, () => { livrerLeButin(getState, setState, lignes, Object.fromEntries(lignes.map((l) => [l.uid, 'h'])), corps); draineCascade(getState, 20); });
     expect([maudits(getState().party.find((x) => x.id === 'h')!), maudits(getState().party.find((x) => x.id === 'l')!)]).toEqual([1, 0]);
     lesDesA(1, 1, () => { livrerLeButin(getState, setState, lignes, Object.fromEntries(lignes.map((l) => [l.uid, 'l'])), corps); });

@@ -4,6 +4,8 @@
  * de fixture.
  */
 import { describe, expect, it } from 'vitest';
+import { catalogueAvec } from '../data/catalogueAvec.testkit';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { withBourseMoney } from '../engine/bourse';
@@ -15,14 +17,18 @@ import { garanti } from '../lib/garanti';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { lesDesA } from './battleRng.testkit';
 import { totalDesBourses } from './bourseFlow';
+import { jouerPourLIA } from './cascade';
+import { landBulkCarriers, vueDuMarche } from './carriers';
 import { avecLaPosition, effectifDeLaCompagnie, porteurDeLaCompagnie } from './compagnies';
 import { besoinsDeLaCargaison, besoinsDuConvoi, cargaisonDe, donsDeLaCargaison, livraisonDe, lotsDe, placeDansLesSacs } from './convoi';
 import { engage } from './creation/engagement.testkit';
 import type { IdDeCompagnie } from './designations';
 import { prendreLaCargaison } from './embuscade';
+import { devisDAchatDeCargaison } from './landMarketFlow';
 import { ecrireActeur } from './monde/combatants';
 import { emptyScene, type Scene } from './monde/scene';
 import { lieuxDuNegoce, negocier } from './negoceDesCompagnies';
+import { WORLD_STEP_OWNER } from './pendings';
 import { effectifNominal } from './shipCrew';
 import type { WorldMap } from './worldMap';
 
@@ -51,8 +57,8 @@ let banc: Banc;
 const g = () => banc.getState();
 
 /** Le groupe au Pauvre ; la compagnie des marchands `m1`, `m2` à la Halle, à `or` couronnes, un chariot lourd à `m1`. */
-function ouvrir(or = 100): IdDeCompagnie {
-  banc = ouvrirLeBanc();
+function ouvrir(or = 100, catalogue = catalogueDuProcessus()): IdDeCompagnie {
+  banc = ouvrirLeBanc({ catalogue });
   g().chargerLeProjet({ scenes: LIEUX.map((l) => scene(`scene-${l === HALLE ? 'halle' : l === FLORISSANT ? 'florissant' : 'pauvre'}`)), entryId: 'scene-pauvre', worldMap: carte, projet: null });
   g().recruterLeHeros(engage('a1'));
   g().creerLaCompagnie('Marchands');
@@ -163,6 +169,18 @@ describe('le négoce d’une compagnie de l’IA', () => {
     expect(lieuxDuNegoce(g(), id, HALLE, LIEUX, () => 1_000_000), 'la route mange le profit').toEqual([]);
     const pauvres = ouvrir(1);
     expect(lieuxDuNegoce(g(), pauvres, HALLE, LIEUX, gratuit), 'sans de quoi payer le lot minimal').toEqual([]);
+  });
+
+  it('la bourse d’un membre à gages n’y compte pas, sous la règle : ni affaire en vue, ni achat à la halle (MyEdO/game#7875)', () => {
+    const { composition } = catalogueDuProcessus();
+    for (const regle of [true, false]) {
+      const id = ouvrir(0, catalogueAvec({}, { ...composition, regles: { ...composition.regles, 'solde-des-hommes-de-main': regle } }));
+      banc.setState((s) => ecrireActeur(s, 'm2', (h) => withBourseMoney({ ...h, gages: { payeeJusqua: 99 } }, { gold: 100, silver: 0, brass: 0 }, idsDeTest)));
+      expect(lieuxDuNegoce(g(), id, HALLE, LIEUX, gratuit)).toEqual(regle ? [] : [HALLE]);
+      jouerPourLIA(g, WORLD_STEP_OWNER, (actions) => actions.ouvrirLeMarche(id));
+      const [porteur] = landBulkCarriers(vueDuMarche(g()), g().catalogue);
+      expect(devisDAchatDeCargaison(g(), porteur.id, g().landMarket!.offers[0].id, undefined, g().catalogue).refus?.motif).toBe(regle ? 'bourseSousPlancher' : undefined);
+    }
   });
 
   it('chargée, elle va où ses lots rapportent le plus', () => {

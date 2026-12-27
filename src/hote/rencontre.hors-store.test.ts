@@ -8,6 +8,7 @@
 import { describe, it, expect } from 'vitest';
 import { ouvrirLeLancement, type PartieOuverte } from './partie';
 import { JEU_DE_TEST } from '../noyau/banc.testkit';
+import { reglerUnePreference } from './preferences';
 import { choisirSansJoueur, jouerLaRencontre, rencontreParReprise, type EcouteDeLaRencontre, type IssueDeRencontre, type RencontreClose } from './rencontre';
 import { buildScene, type EncounterSpec } from '../noyau/mapSpec';
 import type { CustomStatblock } from '../engine/statblock';
@@ -183,14 +184,14 @@ describe('l’hôte écoute la rencontre et répond à ses choix sans défaut (#
 
   it('« Je te renie ! » ouvert : la rencontre joue le choix sans joueur (`choisirSansJoueur`), puis va à son issue ; sans réponse, elle s’arrête en impasse sur cette fenêtre', () => {
     const vues: string[] = [];
-    const repondu = jouer(ouvrir(1, groupeAuSeuilDeCorruption(), [HORREUR_DE_TEST]), {
+    const repondu = jouer(ouvrir(2, groupeAuSeuilDeCorruption(), [HORREUR_DE_TEST]), {
       choisir: (f, e) => { vues.push(f.cle); return choisirSansJoueur(f, e); },
     });
     expect(vues, 'la fenêtre du renoncement ne s’est pas ouverte').toContain('renier');
     expect(close(repondu.issue).issue).toBe('victoire');
     expect(repondu.apres.party.find((h) => h.id === 'h1')!.mutations ?? [], 'la mutation n’est pas venue').not.toHaveLength(0);
 
-    expect(jouer(ouvrir(1, groupeAuSeuilDeCorruption(), [HORREUR_DE_TEST])).issue).toEqual({ issue: 'impasse', fenetre: 'renier' });
+    expect(jouer(ouvrir(2, groupeAuSeuilDeCorruption(), [HORREUR_DE_TEST])).issue).toEqual({ issue: 'impasse', fenetre: 'renier' });
   });
 });
 
@@ -334,6 +335,21 @@ describe('deux parties ouvertes, une branchée (#4862)', () => {
       expect([cadence(), b.partie.relever().issue], 'fermer la partie suspendue débranche l’autre').toEqual(['auto', 'appliquee']);
     } finally {
       b.partie.fermer();
+    }
+  });
+
+  it('la cadence que le joueur choisit dans une partie vaut aussi pour la partie suspendue (#7875)', () => {
+    const a = ouvrir(1, groupe(), ['jeune-gobelin'], 'manuel');
+    const b = ouvrir(2, groupe(), ['jeune-gobelin'], 'manuel');
+    try {
+      b.partie.etat();
+      reglerUnePreference(null, 'combat-cadence', 'auto');
+      a.partie.relever();
+      expect(cadence()).toBe('auto');
+    } finally {
+      a.partie.fermer();
+      b.partie.fermer();
+      reglerUnePreference(null, 'combat-cadence', 'manuel');
     }
   });
 

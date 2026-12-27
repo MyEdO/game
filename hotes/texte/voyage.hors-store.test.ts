@@ -45,9 +45,11 @@ describe('départ en voyage depuis la carte de l’hôte texte', () => {
   it('donne le refus d’un mode sans durée ni geste et la durée du mode ouvert', () => {
     const hote = table();
     expect(hote.nouvelle('commerce-fluvial', { graine: 7 }).erreur).toBeNull();
-    const carte = hote.lire('carte');
-    expect(carte.texte).toMatch(/^r-grunburg-hornlach · Hornlach \(p-hornlach\) · 30 km\n {2}barge-fluviale · Barge fluviale · 1 j\n {2}`jouer .+\n {2}pied · À pied · refus : Le groupe est trop chargé pour avancer — allégez les sacs\.$/m);
-    expect(carte.texte).not.toContain('"r-grunburg-hornlach", "pied"');
+    const premiere = hote.lire('carte').lignes;
+    const suite: { quoi: string; depuis: number } = JSON.parse(/`lire (\{.+\})`/.exec(premiere[premiere.length - 1])![1]);
+    const carte = [...premiere.slice(0, -1), ...hote.lire('carte', suite).lignes].join('\n');
+    expect(carte).toMatch(/^r-grunburg-altdorf · Altdorf \(p-altdorf\) · 45 km\n {2}barge-fluviale · Barge fluviale · 1 j\n {2}`jouer .+\n {2}pied · À pied · refus : Impossible d’avancer, trop de poids sur le dos : Berta Kaufmann \(Encombrement 27 pour 4\)\. Il faut .+\n {4}\S.+$/m);
+    expect(carte).not.toContain('"r-grunburg-altdorf", "pied"');
   });
 
   it('pagine les lignes de la carte sans perdre les entités de la scène', () => {

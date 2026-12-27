@@ -7,11 +7,11 @@ import {
   candidatsOfferts,
   compagnieParId,
   entreeDe,
+  ficheDuCombattant,
   formatMoney,
   membresDeLaCompagnieDuGroupe,
   placeDuHeros,
   toBrass,
-  totalDesBourses,
   type Combatant,
 } from '../../../src/noyau';
 import { sousLaCadence } from '../../../src/hote/cadence.testkit';
@@ -120,18 +120,19 @@ describe('la fondation d’une bande (MyEdO/game#5215)', () => {
     }
   };
 
-  it('chaque recrue dit ce qu’elle demande d’abord, puis sa semaine, à sa carte et au survol ; engagée, la bourse de la bande perd sa prime (MyEdO/game#7875)', () => {
+  it('chaque recrue dit ce qu’elle demande d’abord, puis sa semaine, à sa carte et au survol ; engagée, la bourse de la bande perd ce qu’elle demandait (MyEdO/game#7875)', () => {
     const { joueur, etat, jouer, chef } = fonder('bande-de-mordheim');
     chef();
     const [recrue] = joueur.fondation()['fondation.recrues'];
     const offre = candidatsOfferts(etat())[0]!;
-    const cout = `${formatMoney({ gold: 16, silver: 6, brass: 0 })}, puis ${formatMoney(offre.gages)} la semaine`;
-    expect(recrue!.elements.find((e) => e.id === 'gages')).toMatchObject({ texte: cout });
+    const demande = { gold: 16, silver: 6, brass: 0 };
+    const cout = `${formatMoney(demande)}, puis ${formatMoney(offre.gages)} la semaine`;
+    expect(recrue!.elements.flatMap((e) => (e.type === 'ligne' && (e.id === 'prix' || e.id === 'gages') ? [e.texte] : []))).toEqual(cout.split(', '));
     expect((recrue!.elements.find((e) => e.type === 'bouton') as Bouton).apercu!.lignes).toEqual([{ nom: t('ecran.groupe.engager'), valeur: cout }]);
     const bourse = () => toBrass(bourseDeLaCompagnie(etat(), etat().compagnieDuGroupe));
-    const avant = bourse() + toBrass(totalDesBourses([placeDuHeros(etat(), offre.id)!.heros]));
+    const avant = bourse();
     jouer(offre.engagement);
-    expect(avant - bourse()).toBe(toBrass(offre.prime!));
+    expect(avant - bourse()).toBe(toBrass(demande));
   });
 
   it.each(['bande-de-mordheim', 'mercenaires-de-marienburg'] as const)('« %s » : les plus chères d’abord, la bourse vide laisse assez de membres pour partir (MyEdO/game#7875)', (faction) => {
@@ -164,6 +165,27 @@ describe('la fondation d’une bande (MyEdO/game#5215)', () => {
     expect(titre!.elements.find((e) => e.id === 'places')).toMatchObject({ courant: membres.length, max });
     expect(joueur.refusDuDepart()).toBeNull();
   }, 60_000);
+
+  it('un chef prêt dit son profil entier, ses Blessures, ses armes et ses Talents avant d’être pris', () => {
+    const { joueur, etat } = fonder('clan-eshin');
+    const [offert] = prets(joueur);
+    const f = ficheDuCombattant(joueur.chef(offert!.id)!, () => undefined, etat().catalogue!)!;
+    const texte = (id: string) => offert!.elements.flatMap((e) => (e.type === 'ligne' && e.id === id ? [e.texte] : []))[0];
+    expect(offert!.elements.flatMap((e) => (e.type === 'puce' ? [[e.libelle, e.valeur]] : []))).toEqual(f.caracteristiques.map((x) => [x.abrege, `${x.valeur}`]));
+    expect(f.caracteristiques).toHaveLength(10);
+    expect(texte('faits')).toBe([`${t('ecran.jauge.blessures')} ${f.blessures[1]}`, ...f.armes.map((a) => `${a.libelle} ${a.valeur}`)].join(t('ecran.separateur')));
+    expect(texte('talents')).toBe(f.talents.map((x) => x.libelle).join(t('ecran.separateur')));
+  });
+
+  it('au clan Eshin, qui vaut moins se paie moins, du Rat géant au Rat ogre (MyEdO/game#7875)', () => {
+    const { etat, chef } = fonder('clan-eshin');
+    chef();
+    const prix = new Map(candidatsOfferts(etat()).map((c) => [placeDuHeros(etat(), c.id)!.heros.creatureId as string, toBrass(c.prime!)]));
+    const rangs = ['rat-geant', 'jeune-skaven', 'skaven', 'coureur-nocturne', 'coureur-d-egouts', 'rat-ogre'];
+    expect(new Set(prix.keys())).toEqual(new Set(rangs));
+    const croissant = rangs.map((id) => prix.get(id)!);
+    expect(croissant).toEqual([...new Set(croissant)].sort((a, b) => a - b));
+  });
 
   it('la graine de la partie fait ses chefs prêts : les mêmes pour deux parties d’une même graine, d’autres sous une autre', () => {
     const deGraine = (graine: number) => { const { joueur } = fonder('bande-de-mordheim', graine); return prets(joueur).map((c) => joueur.chef(c.id)!); };

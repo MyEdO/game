@@ -21,7 +21,6 @@ import { libelleDAuteur, refLabel as libelleDeRefAuCatalogue } from '../data/sch
 import { VERROUS_AU_PLUS, verrouSchema } from '../data/schemas/grammaire/arete';
 import { choixDeLaFeuilleDId } from '../data/schemas/catalogue/choix';
 import { carriereOuverteA } from '../data/schemas/catalogue/carrieresAleatoires';
-import { rangeesNommees } from '../data/schemas/catalogue/effectTables';
 import { levelsForCareer, premierNiveau } from '../data/schemas/catalogue/porteurs';
 import { matieresDuCatalogue } from '../data/schemas/catalogue/matieres';
 import {
@@ -1023,7 +1022,7 @@ function libelleDeLaRangeeTiree({ id, tirage }: EntreeDuDataset<'generateurs'>['
   if (tirage.sur === 'carrieres') return garanti(entreeDe('careers', rangee, cat), rangee, 'carrière tirée').label;
   const table = tirage.sur === 'table' ? tirage.table : tirage.tables[rangees[tirage.etape.id]];
   if (table.type === 'especesAleatoires') return garanti(entreeDe('species', rangee, cat), rangee, 'espèce tirée').label;
-  return rangeesNommees(cat).find((r) => r.table.id === table.id && r.rangee.id === rangee)?.rangee.label ?? rangee;
+  return entreeDe('effectTables', table.id, cat)?.entries.find((r) => r.id === rangee)?.label ?? rangee;
 }
 
 /** Le formulaire qui tire du générateur `gen` en imposant la rangée de certaines étapes (`{ type: 'tirer', args:

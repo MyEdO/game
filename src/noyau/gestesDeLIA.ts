@@ -15,6 +15,7 @@ import {
   canTakeAction,
   COND,
   hasCondition,
+  isActionLocked,
   isOutOfAction,
   pionsQuiBlessent,
   poseDeterminationCanceller,
@@ -433,7 +434,13 @@ const asperger: ValeurDuGeste = (x, { args: { targetId } }) => {
 // ── Les gestes de l'élan et du commandement ───────────────────────────────────────────────────────────────────
 
 /** Un pas d'élan de plus à l'acteur, le Round qu'il dure au moins. LDB 09 l.108, l.219 */
-const gainDUnPas = (x: Plateau): number => gainDuClone(x, x.moi, 1, (c) => poserLElan(c, elanDe(c) + 1));
+const gainDUnPas = memoParIdentite((x: Plateau): number => gainDuClone(x, x.moi, 1, (c) => poserLElan(c, elanDe(c) + 1)));
+
+/** Ce que l'acteur perd à ne garder que tel élan, mesuré une fois par plateau et par élan gardé. */
+const gainAGarder = memoParIdentite((x: Plateau) => {
+  const gains = new Map<number, number>();
+  return (garde: number): number => gains.get(garde) ?? garanti(gains.set(garde, gainDuClone(x, x.moi, 1, (c) => poserLElan(c, garde))).get(garde), x.moi.id, 'élan gardé mesuré');
+});
 
 const gagnerLAvantage: ValeurDuGeste = (x, { args: { skillId } }) => (skillId === undefined ? [] : [{
   valeur: chanceDuSien(x, { skill: { id: skillId } }) * gainDUnPas(x),
@@ -442,7 +449,7 @@ const gagnerLAvantage: ValeurDuGeste = (x, { args: { skillId } }) => (skillId ==
 /** Ce que gagnent `allies` et ce que perd l'acteur quand son élan leur passe. CRB 021 l.228 ; CRB 037 l.29 ; LDB 09 l.128 */
 function donDElan(x: Plateau, allies: readonly Combatant[], donne: number, garde: number): number {
   const recu = allies.reduce((n, a) => n + gainDuClone(x, a, 1, (c) => poserLElan(c, elanDe(c) + donne)), 0);
-  return recu + gainDuClone(x, x.moi, 1, (c) => poserLElan(c, garde));
+  return recu + gainAGarder(x)(garde);
 }
 
 const transmettreLeMomentum: ValeurDuGeste = (x, { args }) => {
@@ -476,15 +483,14 @@ function gainAuCalme(c: Combatant, cat: Catalogue): number {
 const encourager: ValeurDuGeste = (x, { args, geste }) => {
   const allie = inBattleId(x.battle, args.targetId);
   if (!allie) return [];
-  const chance = chanceDuSien(x, { skill: { id: 'commandement' } });
-  const rendu = Math.max(1, x.coup(allie, x.foe));
+  const rendu = (): number => chanceDuSien(x, { skill: { id: 'commandement' } }) * Math.max(1, x.coup(allie, x.foe)) * HORIZON_DE_BENEFICE;
   if (!regleDElanJoue('commandementDuLDB', x.cat)) {
     const etat = geste?.args[1];
     if (typeof etat !== 'string' || !alliesAEncourager(x.s.scene, x.moi, x.battle.combatants, etat, x.cat).includes(allie)) return [];
-    return [{ cible: allie, valeur: chance * rendu * HORIZON_DE_BENEFICE / Math.max(1, stacks(allie, etat, x.cat)) }];
+    return [{ cible: allie, valeur: rendu() / Math.max(1, stacks(allie, etat, x.cat)) }];
   }
   const craint = (allie.psychState ?? []).some(sousPeur) && !effetsAgissants(allie).some((e) => e.testModContexte === 'psych');
-  return craint ? [{ cible: allie, valeur: chance * rendu * HORIZON_DE_BENEFICE * gainAuCalme(allie, x.cat) }] : [];
+  return craint ? [{ cible: allie, valeur: rendu() * gainAuCalme(allie, x.cat) }] : [];
 };
 
 // ── Les gestes contre un adversaire ───────────────────────────────────────────────────────────────────────────
@@ -841,7 +847,7 @@ const mettrePiedATerre: ValeurDuGeste = (x) => {
   const { scene } = x.s;
   const monture = mountOf(x.battle, x.moi);
   const { imposee, action } = x.decision;
-  if (!monture || !scene || !(imposee === 'montureEmportee' || hasCondition(monture, COND.brise, x.cat) || (action.kind === 'fin' && !x.battle.acted))) return [];
+  if (!monture || !scene || !(imposee === 'montureEmportee' || isActionLocked(monture, x.cat) || (action.kind === 'fin' && !x.battle.acted))) return [];
   const aPied = (mouvementPris: boolean): number => noteApres(x, (battle, moi) => {
     dismount(battle, scene, moi, []);
     return mouvementPris ? prendreToutLeMouvement(battle, moi, echelleDe(scene), x.cat) : {};

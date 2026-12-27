@@ -4,6 +4,7 @@
  * scène engagée à gages, la reprise d'une conversation, l'Ambition quittée pour une autre. Scène et carte CONSTRUITES.
  */
 import { describe, expect, it } from 'vitest';
+import { totalDesBourses } from '../noyau/bourseFlow';
 import { ouvrirLeBanc, type Banc } from '../noyau/banc.testkit';
 import { draineCascade } from '../noyau/cascade.testkit';
 import { engage } from '../noyau/creation/engagement.testkit';
@@ -21,11 +22,14 @@ import { avecLaPosition } from '../noyau/compagnies';
 import { ecrireActeur } from '../noyau/monde/combatants';
 import { bourseOf, withBourseMoney } from '../engine/bourse';
 import { chebyshev } from '../engine/grid';
-import { fromBrass, toBrass } from '../engine/money';
+import { argentEnMots, fromBrass, toBrass } from '../engine/money';
+import { joursParSemaine } from '../engine/clock';
+import { coutDUnJour } from '../engine/trainDeVie';
+import { REGLAGE } from '../noyau/tourDeCampagne.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { plateauEnVue, projeter } from './projection';
 import { composerLeJeu } from './catalogue';
-import { enScene } from './enScene';
+import { enScene, groupeEnScene } from './enScene';
 import type { Ambition, Origine } from '../data/schemas/defs-scenes/narratif';
 import type { Effect } from '../data/schemas/defs-scenes/effets';
 import type { WorldMap } from '../noyau/worldMap';
@@ -167,6 +171,18 @@ describe('où mène l’objectif', () => {
     expect([departVers(partie(banc), PORT), departVers(partie(banc), VILLE_HAUTE)]).toEqual([null, null]);
   });
 
+  it('quand le tour paie les repas, nul chemin ne se compte en vivres et la bourse dit ce que coûte la semaine, repas et gages. LDB 57 l.36 (MyEdO/game#7875)', () => {
+    const banc = auPort();
+    jouer(banc, vers(RUINE));
+    const lire = () => { const s = partie(banc); return [enScene(s)!.but!.depart!.vivres, groupeEnScene(s).vivres, enScene(s)!.bourse, groupeEnScene(s).bourse]; };
+    const bourse = argentEnMots(fromBrass(2400));
+    expect(lire()).toEqual([0, 0, bourse, bourse]);
+    banc.setState({ reglageDuTour: { ...REGLAGE, giteEtCouvert: 'payes' } });
+    const { party: [heros], catalogue } = banc.getState();
+    const semaine = `${bourse} · ${t('ecran.enScene.parSemaine', { prix: argentEnMots(fromBrass(joursParSemaine(catalogue) * coutDUnJour(heros, catalogue))) })}`;
+    expect(lire()).toEqual([null, null, semaine, semaine]);
+  });
+
   it('l’Ambition du meneur est le fil au-dessus : ses étapes ne prennent jamais la place de l’objectif', () => {
     const banc = auPort();
     jouer(banc, vers(RUINE), { type: 'poserAmbition', ambitionId: 'envie', heroId: 'h1' } as Effect);
@@ -233,6 +249,18 @@ describe('la conversation', () => {
     expect(party.map((h) => h.label)).toEqual([party[0].label, 'Ada']);
     expect(scene!.entities.some((e) => e.id === 'ada')).toBe(false);
     expect([dialogue?.speakerId, enScene(partie(banc))!.conversation?.orateur?.nom]).toEqual([party[1].id, 'Ada']);
+  });
+
+  it('qui vient pour sa part du butin ne demande ni avance ni gages (MyEdO/game#7939)', () => {
+    const banc = enConversation(auPort(['h1'], (port) => {
+      port.dialogues = JSON.parse(JSON.stringify(port.dialogues).replace('"entite":{"id":"ada"}', '"entite":{"id":"ada"},"sansGages":true'));
+    }));
+    const bourse = totalDesBourses(banc.getState().party);
+    expect(enScene(partie(banc))!.conversation!.reponses.find((r) => r.id === 'engager')!.marques).toEqual([]);
+    repondre(banc, 'engager');
+    draineCascade(banc.getState);
+    const { party } = banc.getState();
+    expect([party.map((h) => h.gages), toBrass(totalDesBourses(banc.getState().party)) >= toBrass(bourse)]).toEqual([[undefined, undefined], true]);
   });
 
   it('un groupe complet n’engage personne : la réponse se voit, fermée', () => {

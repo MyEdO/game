@@ -138,7 +138,7 @@ function renduDuProgramme(session) {
     return { rows, defaut: { kind: defaut[1], quoi: plat(defaut[2]) } }
   })()
 
-  // ── Les BRANCHES du collecteur : une par SOURCE, mesurées dans le corps de `passiveMods` ───────────
+  // ── Les BRANCHES du collecteur : une par SOURCE, mesurées dans le corps de `collecterLesPassifs` ───────────
 
   /** Commentaire de TÊTE (`//` consécutifs) d'un fragment de trivia, aplati, 1re phrase. */
   function noteDeTete(triviaBrut) {
@@ -166,14 +166,15 @@ function renduDuProgramme(session) {
   }
 
   const PASSIVE_MODS = corpsDeFonction('passiveMods')
+  const COLLECTE = corpsDeFonction('collecterLesPassifs')
 
   /** Une BRANCHE = une instruction de premier niveau du collecteur qui émet des `PassiveMod`. Chacune
    *  rend : sa ligne, les `kind` littéraux qu'elle pose, les producteurs qu'elle appelle, et son
    *  commentaire de tête (les mots du CODE, jamais une reformulation). */
   const BRANCHES = (() => {
     const out = []
-    let prevEnd = PASSIVE_MODS.body.getStart(TR_SF) + 1
-    for (const st of PASSIVE_MODS.body.statements) {
+    let prevEnd = COLLECTE.body.getStart(TR_SF) + 1
+    for (const st of COLLECTE.body.statements) {
       const src = st.getText(TR_SF)
       const trivia = TR_SRC.slice(prevEnd, st.getStart(TR_SF))
       prevEnd = st.getEnd()
@@ -201,7 +202,7 @@ function renduDuProgramme(session) {
         note: noteDeTete(trivia),
       })
     }
-    if (out.length < 5) abandon(`moins de 5 branches d'émission lues dans \`passiveMods\` (${TRAUMA}) — le collecteur a changé de forme`)
+    if (out.length < 5) abandon(`moins de 5 branches d'émission lues dans \`collecterLesPassifs\` (${TRAUMA}) — le collecteur a changé de forme`)
     return out
   })()
 
@@ -376,7 +377,8 @@ ${TRAUMA_OP_KIND.rows.map((r) => `\`${r.op}\` → \`${r.kind}\``).join(' · ')},
 ## 3. Le collecteur — \`passiveMods(c)\`
 
 \`passiveMods\` (\`${TRAUMA}:${ligne(TR_SF, PASSIVE_MODS.name.getStart(TR_SF))}\`) est le **point de
-lecture UNIQUE**. Ses ${BRANCHES.length} branches d'émission, dans l'ordre du code :
+lecture UNIQUE** ; une fiche figée y rend ce qu'elle a déjà collecté. Les ${BRANCHES.length} branches d'émission de
+\`collecterLesPassifs\`, dans l'ordre du code :
 
 ${tableauMarkdown(['Ligne', '`kind` émis', 'Producteur', 'Ce que la branche collecte (commentaire du code)'], BRANCHES.map((b) => [`\`${TRAUMA}:${b.l}\``, `${b.kinds.length ? b.kinds.map((k) => `\`${k}\``).join(', ') : '—'}`, `${b.producteurs.length ? b.producteurs.map((p) => `\`${p}\``).join(', ') : 'inline'}`, `${b.note ?? '—'}`]))}
 

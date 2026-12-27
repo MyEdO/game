@@ -32,6 +32,7 @@ import type {
   IdDeFormeConjuree,
   IdDeHerosPlace,
   IdDeRangee,
+  IdDArme,
   IdDObjet,
   IdDOptionDeSurincantation,
   IdDOptionDEtape,
@@ -64,7 +65,7 @@ export interface ReglagesDuJet {
     /** LDB 17 l.68 */
     localisationDuCritique: HitLocation;
     /** `null` : l'arme par défaut du loadout actif. */
-    arme: IdDObjet | null;
+    arme: IdDArme | null;
     /** AA 08 l.69-77 */
     atoutOptionnel: IdDAtoutOptionnel;
     /** LDB 10 l.767-773 */
@@ -90,7 +91,7 @@ export interface ReglagesDuJet {
     /** `renoncement` : aucune défense, où la règle l'offre (`defenseRenoncable`). LDB 13 l.123 ; LDB 09 l.105, l.207, l.287 ; CRB 036 l.187 */
     reaction: ModeDeDefenseArmee | IdDeDefenseSubstituee | 'renoncement';
     /** `null` : la main principale. */
-    armeDeParade: IdDObjet | null;
+    armeDeParade: IdDArme | null;
     /** AA 13 l.84 ; `null` : aucune. */
     porteBouclier: ReactionDeBouclier | null;
     /** LDB 10 l.1037 */
@@ -194,7 +195,7 @@ export interface ReglagesDuJet {
   };
   enfoncerLaPorte: {
     /** EDO 11 l.93 ; `null` : à mains nues. */
-    arme: IdDObjet | null;
+    arme: IdDArme | null;
   };
 }
 

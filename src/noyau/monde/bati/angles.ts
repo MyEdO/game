@@ -134,6 +134,12 @@ function grilleDeBoites(boites: readonly Boite[]) {
     if (rangs) rangs.push(i);
     else grille.set(cle, [i]);
   }));
+  /** Les bornes des boîtes, à plat (`lo` puis `hi`) : un vide entre deux intervalles les sépare sans lire leurs boîtes. */
+  const bornes = Float64Array.from(boites.flatMap(({ lo, hi }) => [...lo, ...hi]));
+  const ecartees = ({ lo, hi }: Boite, i: number) => {
+    const k = 6 * i;
+    return hi[0] < bornes[k] || lo[0] > bornes[k + 3] || hi[2] < bornes[k + 2] || lo[2] > bornes[k + 5] || hi[1] < bornes[k + 1] || lo[1] > bornes[k + 4];
+  };
   const vuPar = new Int32Array(boites.length);
   let demande = 0;
   return (b: Boite): number[] => {
@@ -143,7 +149,7 @@ function grilleDeBoites(boites: readonly Boite[]) {
       for (const i of grille.get(cle) ?? []) {
         if (vuPar[i] === demande) continue;
         vuPar[i] = demande;
-        if (!disjointe(b, boites[i])) voisines.push(i);
+        if (!ecartees(b, i) && !disjointe(b, boites[i])) voisines.push(i);
       }
     });
     return voisines.sort((x, y) => x - y);
