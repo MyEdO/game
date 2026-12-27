@@ -18,6 +18,7 @@ import { fabriqueLocale, type FabriqueDId } from '../../engine/fabriqueDId';
 import { tableTotale } from '../../lib/tableTotale';
 import { CharKey, CHAR_KEYS, Characteristics, Combatant, type EntrepriseDeDepart, type HeroDetails, type ReferenceDeCouleur } from '../../engine/types';
 import { garanti } from '../../lib/garanti';
+import { memoParIdentite, memoParIdentiteEtDeps } from '../../lib/memoParIdentite';
 import {
   fromBrass,
   gainDeStatut,
@@ -670,12 +671,19 @@ export function withCareer(d: CreatorDraft, id: string): CreatorDraft {
 }
 
 // ── 2bis) Options de création ──
+interface OptionDuBrouillon { readonly option: OptionDeCreation; readonly seuil: number | null }
+const optionsRetenues = memoParIdentite((_cat: Catalogue) => new Map<string, readonly OptionDuBrouillon[]>());
 /** Les options de création que le brouillon offre, dans l'ordre de leur donnée, chacune son seuil d'accès (`null` : elle
- *  se choisit) ; aucune sans espèce. */
-export function optionsDuBrouillon(d: Pick<CreatorDraft, 'procedure' | 'speciesId' | 'careerId'>, cat: Catalogue = catalogueDuProcessus()): { option: OptionDeCreation; seuil: number | null }[] {
+ *  se choisit) ; aucune sans espèce ; retenues par procédure, espèce et carrière. */
+export function optionsDuBrouillon(d: Pick<CreatorDraft, 'procedure' | 'speciesId' | 'careerId'>, cat: Catalogue = catalogueDuProcessus()): readonly OptionDuBrouillon[] {
   if (!draftSpecies(d, cat) || !collectionDuCatalogue('optionsDeCreation', cat).length) return [];
-  const sujet = sujetDesOptions(d, cat);
-  return optionsOffertes(sujet, cat).map((option) => ({ option, seuil: seuilDAcces(option, sujet, cat) }));
+  const retenues = optionsRetenues(cat), cle = `${d.procedure}|${d.speciesId}|${d.careerId}`;
+  let offertes = retenues.get(cle);
+  if (!offertes) {
+    const sujet = sujetDesOptions(d, cat);
+    retenues.set(cle, offertes = optionsOffertes(sujet, cat).map((option) => ({ option, seuil: seuilDAcces(option, sujet, cat) })));
+  }
+  return offertes;
 }
 
 /** L'option de seuil `seuil` s'ouvre-t-elle à son état `etat` ? HEPG 19 l.13 */
@@ -1107,10 +1115,11 @@ export function probeHero(d: CreatorDraft, withCareerTalent = true, charsAlloc =
   return { characteristics, species: d.speciesId, talents: acquis.talents ?? [], skills: [], movement: sp?.movement ?? 0 } as unknown as Combatant;
 }
 
+const competencesRetenues = memoParIdentiteEtDeps<CreatorDraft, readonly CompetenceDeCarriere[]>();
 /** Compétences de carrière allouables : un emplacement par entrée du Niveau 1 (LDB 05 l.535) — `cle`
- *  indexe `d.skillAdvances` (`competencesDeCarriere`, la lecture de `createHero`). */
-export function careerSkillEntries(d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): CompetenceDeCarriere[] {
-  return competencesDeCarriere(draftLevel(d, undefined, cat), probeHero(d, undefined, undefined, cat), d.specChoices, cat).filter((c) => !c.ajout);
+ *  indexe `d.skillAdvances` (`competencesDeCarriere`, la lecture de `createHero`) ; retenues par brouillon. */
+export function careerSkillEntries(d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): readonly CompetenceDeCarriere[] {
+  return competencesRetenues(d, [cat], () => competencesDeCarriere(draftLevel(d, undefined, cat), probeHero(d, undefined, undefined, cat), d.specChoices, cat).filter((c) => !c.ajout));
 }
 
 /** « Répartition simple » (étape 5) : la répartition par défaut de `createHero`

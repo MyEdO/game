@@ -32,7 +32,7 @@ const UNDOCUMENTED_ENGINE_EXPORTS_MAX = 288;
 describe('cliquet de la dette de JSDoc de src/engine (#903bis)', () => {
   const undocumented = detenteur(() => allEngineExports(ENGINE_ROOT).filter((r) => !r.role));
 
-  it('le nombre d\'exports publics sans JSDoc ne dépasse pas le plafond cliqueté', { timeout: 30_000 }, () => {
+  it('le nombre d\'exports publics sans JSDoc ne dépasse pas le plafond cliqueté', () => {
     expect(undocumented().length).toBeLessThanOrEqual(UNDOCUMENTED_ENGINE_EXPORTS_MAX);
   });
 

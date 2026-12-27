@@ -48,7 +48,7 @@ describe('les portées du tour', () => {
   it('la Course ne se dessine qu’armée, après la Marche', () => {
     const zones = (localIntent: Jeu['localIntent']) => [...new Set([...solDuTourEnVue(auTourDe('chasseur', { localIntent }), true)!.portees(REZ)].map((p) => p.zone))];
     expect(zones({ actionId: 'course' })).toEqual(['marche', 'course']);
-  }, 30_000);
+  });
 
   it('la Course n’a pas de trou au large, derrière le coin de la maison', () => {
     const e = auTourDe('soldat', { localIntent: { actionId: 'course' } }), { course } = porteesDuTour(() => e, true);
@@ -57,7 +57,7 @@ describe('les portées du tour', () => {
     const points = autour({ x: 23, y: 36.6 }, 1, 0.07).filter((p) => course.has(tileKey(p.x, p.y, 0)));
     expect(points.length).toBeGreaterThan(400);
     expect(points.filter((p) => !dessine(p) && !autour(p, 0.03, 0.03).some(dessine))).toEqual([]);
-  }, 30_000);
+  });
 
   it('hors du tour du joueur, et sur une grille, rien ne se dessine', () => {
     const e = auTourDe('chasseur');

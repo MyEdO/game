@@ -26,6 +26,8 @@ const origine = 'http://malepierre.recette'
 /** La faction jouée, et le quartier gardé voisin de son départ. */
 const FACTION = 'clan-eshin'
 const QUARTIER = 'La Fosse'
+/** La graine des parties hors ligne : la bande de trois y survit à sa bataille. */
+const GRAINE = 7919
 /** Où une recette rouge laisse le signalement de sa page. */
 const SIGNALEMENTS = fileURLToPath(new URL('../../dist/malepierre-recette', import.meta.url))
 
@@ -131,9 +133,13 @@ async function toutTient(page, quoi) {
   }
 }
 
+/** Tire l'entropie des pages de `contexte` (`src/hote/entropie.ts`) d'une suite à la graine `graine` : la même partie à
+ *  chaque passage. */
+const tirerSous = (contexte, graine) => contexte.addInitScript((g) => { let n = g; Math.random = () => (n = n * 16807 % 2147483647) / 2147483647 }, graine)
+
 /** La page neuve, son écran titre posé, que `jouer` mène ; aucune erreur de page. */
 async function partie(jouer) {
-  const page = await pageServie(navigateur, { sortie: racine, origine, erreurs }, [1280, 720], {}, '[data-piece="entrees"]')
+  const page = await pageServie(navigateur, { sortie: racine, origine, erreurs, avant: (contexte) => tirerSous(contexte, GRAINE) }, [1280, 720], {}, '[data-piece="entrees"]')
   page.setDefaultTimeout(60_000)
   const clic = async (selecteur) => {
     await page.locator(selecteur).first().click()
@@ -319,10 +325,6 @@ async function brancherLeRelay(contexte, url) {
 
 /** Répond vide aux sons, que le site publié pose à côté de la page (`scripts/web/construire-le-site.mjs`). */
 const taireLesSons = (contexte) => contexte.route(`${origine}/sons/**`, (r) => r.fulfill({ status: 204 }))
-
-/** Tire l'entropie des pages de `contexte` (`src/hote/entropie.ts`) d'une suite à la graine `graine` : la même partie à
- *  chaque passage. */
-const tirerSous = (contexte, graine) => contexte.addInitScript((g) => { let n = g; Math.random = () => (n = n * 16807 % 2147483647) / 2147483647 }, graine)
 
 /** Aucune des `erreurs` relevées, sauf l'envoi d'une page qui se recharge ou se ferme : la socket simulée de Playwright le
  *  refuse, celle d'un navigateur l'ignore. */

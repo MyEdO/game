@@ -813,7 +813,7 @@ const PAR_LA_PORTE = { nom: 'la porte `readCorpus`', code: "import { readCorpus 
 
 describe('ordre total dans les tests des zones — mur mesuré sur la config RÉSOLUE (#1709 C3c-1)', () => {
   for (const dir of SOUS_LE_MUR) {
-    it(`${dir} : les formes de marche brute sont prises, les formes neutres et \`readCorpus\` passent`, { timeout: 30_000 }, () => {
+    it(`${dir} : les formes de marche brute sont prises, les formes neutres et \`readCorpus\` passent`, () => {
       const chemin = `${ROOT}/${sondeTest(dir)}`;
       const table = tableLint([...FORMES_MARCHE, ...FORMES_NEUTRES, PAR_LA_PORTE],chemin,m=>m.message.includes('Ordre total'));
       const de = (formes: { nom: string }[]) => Object.fromEntries(formes.map((f) => [f.nom, table[f.nom]]));
@@ -823,7 +823,7 @@ describe('ordre total dans les tests des zones — mur mesuré sur la config RÉ
     });
   }
 
-  it('LOCALE : sur un générateur réel, les formes de la locale sont prises, les formes neutres passent', { timeout: 30_000 }, async () => {
+  it('LOCALE : sur un générateur réel, les formes de la locale sont prises, les formes neutres passent', async () => {
     const chemin = `${ROOT}/scripts/docs/build-all.mjs`;
     const table = tableLint([...FORMES_LOCALE,...FORMES_LOCALE_NEUTRES],chemin,m=>m.message.includes('Ordre total'));
     expect(table, `sonde : ${chemin}`).toEqual({
@@ -832,7 +832,7 @@ describe('ordre total dans les tests des zones — mur mesuré sur la config RÉ
     });
   });
 
-  it('PÉRIMÈTRE : les sélecteurs du mur sont résolus pour les couches couvertes, et ABSENTS des autres', { timeout: 30_000 }, async () => {
+  it('PÉRIMÈTRE : les sélecteurs du mur sont résolus pour les couches couvertes, et ABSENTS des autres', async () => {
     const selecteursDe = async (rel: string) => {
       const cfg = await eslint.calculateConfigForFile(`${ROOT}/${rel}`);
       return JSON.stringify(Object.entries(cfg.rules ?? {}).filter(([r]) => r.startsWith('murs/')));

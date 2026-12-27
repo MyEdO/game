@@ -7,6 +7,7 @@
  */
 import type { CibleNommee } from '../data/schemas/grammaire/cibleDesignee';
 import { cleDeLaCible } from '../engine/cibleDesignee';
+import { surFichesFigees } from '../engine/fichesFigees';
 import { ciblesDesignables } from './cibleDesignee';
 import { gagesDeLaPersonne, type PersonneAEngager } from './creation/engagement';
 import { walkFlow } from '../engine/flowCore';
@@ -1106,7 +1107,7 @@ export const COUTS_DE_L_INTERLUDE: Partial<Record<AxeDe<'interlude'>, (s: Jeu, p
 export const reglageDuChoixDeFenetre = (
   s: Jeu & Partial<CatalogueDeLaPartie>, fenetre: FenetreAChoix, axe: AxeDuChoix, pid?: IdDeRangee, cat: Catalogue = catalogueDu(s),
 ): Reglage =>
-  (OUVERTS_DU_CHOIX[fenetre] as Readonly<Record<string, (s: Jeu, pid: IdDeRangee | undefined, cat: Catalogue) => Reglage>>)[axe](s, pid, cat);
+  surFichesFigees(s.party, () => (OUVERTS_DU_CHOIX[fenetre] as Readonly<Record<string, (s: Jeu, pid: IdDeRangee | undefined, cat: Catalogue) => Reglage>>)[axe](s, pid, cat));
 
 /** Un réglage ouvre-t-il une valeur ? */
 const ouvreUneValeur = (r: Reglage): boolean => !!r.bornes || !!r.texteLibre || !!r.valeurs?.length;
