@@ -9,7 +9,7 @@ import { avecLaPosition } from './compagnies';
 import { etatInitialDuJeu, type Jeu } from './etat';
 import { reglageDuChoixDeFenetre } from './choixDeFenetre';
 import { gestesDeLObjet } from './gestesDeLObjet';
-import { pratiquer, tirerSansEffet } from './interlude.testkit';
+import { pratiquer, tirerSansEffet, activiteOuverte, issueDActivite, idDeLActivite } from './interlude.testkit';
 import { emptyScene } from './monde/scene';
 import { intentAllowedFor } from './netOwnership';
 import { refusDeLIntention } from './intentionsDeSiege';
@@ -309,10 +309,10 @@ describe('l’Activité « Réparer une armure » (ADE3 24 l.26-30)', () => {
   it('un Test Accessible du Métier de la pièce, 1 PA par DR, le plus abîmé d’abord', () => {
     const { banc, h } = interlude([objet('cotte-de-mailles', { usure: { corps: 2, brasG: 1, brasD: 1 } }), objet('outils-professionnels-forgeron')], 'forgeron');
     pratiquer(banc.getState, h.id, ACTIVITE, { itemUid: 'cotte-de-mailles' });
-    expect(banc.getState().pendingActivity).toMatchObject({ teste: { skill: { id: 'metier', spec: 'forgeron' } }, difficulty: 'accessible' });
-    banc.actions.jetLancer('activite');
-    banc.setState((s) => ({ pendingActivity: { ...s.pendingActivity!, roll: 12, success: verdictFixe(true), sl: drFixe(3) } }));
-    banc.actions.jetValider('activite');
+    expect(activiteOuverte(banc.getState())).toMatchObject({ teste: { skill: { id: 'metier', spec: 'forgeron' } }, difficulty: 'accessible' });
+    banc.actions.jetLancer('cascade', idDeLActivite(banc.getState()));
+    banc.setState((s) => issueDActivite(s, { roll: 12, success: verdictFixe(true), sl: drFixe(3) }));
+    banc.actions.jetValider('cascade');
     expect(Object.values(usureDe(banc.getState(), 'cotte-de-mailles')!)).toEqual([1]);
     expect(reparees(banc.getState())).toEqual([3]);
   });
@@ -321,7 +321,7 @@ describe('l’Activité « Réparer une armure » (ADE3 24 l.26-30)', () => {
     const refus = (items: ItemInstance[], metier?: string, cat = catADE3) => {
       const { banc, h } = interlude(items, metier, cat);
       pratiquer(banc.getState, h.id, ACTIVITE, { itemUid: 'veste-de-cuir' });
-      expect(banc.getState().pendingActivity).toBeNull();
+      expect(activiteOuverte(banc.getState())).toBeNull();
       return { refus: refusDit(banc), h };
     };
     const veste = () => objet('veste-de-cuir', { usure: { corps: 1 } });

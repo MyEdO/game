@@ -46,7 +46,7 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { nourri } from '../engine/privation.testkit';
 import { coutDUnJour } from '../engine/trainDeVie';
 import { avecLaCompagnie, avecLaPosition } from './compagnies';
-import { clore, pratiquer, tirerSansEffet } from './interlude.testkit';
+import { clore, pratiquer, tirerSansEffet, activiteOuverte, idDeLActivite } from './interlude.testkit';
 import { catalogueDeTest, livreDe, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { validateDataset } from '../data/schemas/validate';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
@@ -307,10 +307,10 @@ const revenus = (banc: Banc, id = MENEUR) => activiteDuVerbe(banc.getState().par
  *  Compétence du Test et son état d'interlude. */
 function gagner(banc: Banc, sourceId?: string, id = MENEUR) {
   pratiquer(banc.getState, id, revenus(banc, id), sourceId === undefined ? {} : { sourceId });
-  const test = banc.getState().pendingActivity?.skillLabel;
-  banc.getState().jetLancer('activite');
-  banc.getState().jetImposerLeResultat('activite', 5);
-  banc.getState().jetValider('activite');
+  const test = activiteOuverte(banc.getState())?.rollLabel;
+  banc.getState().jetLancer('cascade', idDeLActivite(banc.getState()));
+  banc.getState().jetImposerLeResultat('cascade', 5, idDeLActivite(banc.getState()));
+  banc.getState().jetValider('cascade');
   tomberLesDes(banc.getState);
   return { test, st: banc.getState().interlude!.perHero[id] };
 }

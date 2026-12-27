@@ -1892,7 +1892,7 @@ async function parcoursRepit() {
   await capturer('3328-m1-1-repit')
   await choisirDansLaListe(undefined, 'Revenus')
   await cliquerAmene('Entreprendre', 1)
-  await attendreLaVue("v.disposition === 'activite'")
+  await attendreLaVue("v.disposition === 'cascade'")
   await capturer('3328-m1-2-revenus')
   await marquer()
   await realKey(session, { key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13 })

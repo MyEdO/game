@@ -32,7 +32,7 @@ import { canFixDie } from './netOwnership';
 import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
 import type { Combatant } from '../engine/types';
 import type { GameOp } from '../engine/ops';
-import { pratiquer } from './interlude.testkit';
+import { pratiquer, activiteOuverte } from './interlude.testkit';
 import { faitsDeLEtape } from './jetsEnVue';
 import { faitsDe } from '../engine/faits';
 import { ouSeTient, regionDe } from './worldMap';
@@ -287,7 +287,7 @@ describe('Événement d’interlude — un tirage par héros en étape à table 
     banc.getState().ouvrirLInterlude(2);
     banc.setState({ refus: null });
     pratiquer(banc.getState, party[0].id, 'revenus');
-    expect(banc.getState().pendingActivity, 'Activité ouverte pendant le tirage').toBeNull();
+    expect(activiteOuverte(banc.getState()), 'Activité ouverte pendant le tirage').toBeNull();
     expect(banc.getState().refus?.raison).toEqual({ motif: 'drawPending', qui: nomDe(party[0]) });
     // Les autres portes d'Activité tiennent le même garde (le budget se dépense partout ailleurs aussi).
     banc.getState().commanderLObjet(party[0].id, 'dague');
@@ -307,7 +307,7 @@ describe('Événement d’interlude — un tirage par héros en étape à table 
     banc.getState().jetValider('cascade');
     banc.setState({ refus: null });
     pratiquer(banc.getState, party[0].id, 'revenus');
-    expect(banc.getState().pendingActivity).toBeNull();
+    expect(activiteOuverte(banc.getState())).toBeNull();
     expect(banc.getState().refus?.raison).toEqual({ motif: 'incomeBlocked', qui: nomDe(party[0]), evenement: { category: 'effectTableRows', id: 'complications-monstrueuses' } });
   });
 

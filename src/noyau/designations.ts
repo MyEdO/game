@@ -173,7 +173,7 @@ export type IdDuClic = string;
 export type IdDeCombattantPromouvable = string;
 /** Un tireur que le choix `debutDuRound.viser` et `declencherLeTirPreventif` acceptent (`preemptShooterIds`, `targeting.ts`). */
 export type IdDeTireurRapide = string;
-/** Une chanson que le réglage `chansonDeMarin.chanson` accepte (`chansonsDuChanteur`, `shipCrew.ts`). */
+/** Une chanson que le réglage `cascade.chanson` accepte (`chansonsDuChanteur`, `shipCrew.ts`). */
 export type IdDeChanson = string;
 /** Une forme que le Sort en attente laisse au choix de son lanceur (`formesAuChoix`), par l'id de son arme ou de sa créature. LDB 47 l.321 ; LDB 48 l.23 */
 export type IdDeFormeConjuree = string;

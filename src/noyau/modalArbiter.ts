@@ -159,7 +159,6 @@ export const MODAL_DEFS = [
   { key: 'cibleDeMonture', when: (s) => !!s.pendingMountTarget, owner: (s) => (s.battle ? s.battle.order[s.battle.turn] : undefined), auto: { mode: 'choice' }, covers: ['pendingMountTarget'], sortie: 'proprietaire' }, // l'attaquant actif qui a cliqué le couple
   { key: 'manoeuvreDuNavire', when: (s) => !!s.pendingShipManeuver, owner: (s) => s.pendingShipManeuver?.shipId, auto: { mode: 'choice' }, covers: ['pendingShipManeuver'], flux: ['manoeuvreDuNavire'], rangees: (s) => s.pendingShipManeuver?.participants }, // Test d'équipage MULTI : chaque PJ pilote SON jet (cf. RollRow), pas d'auto-drive mono
   { key: 'tirDeBatterie', when: (s) => !!s.pendingShipBattery, owner: (s) => s.pendingShipBattery?.shipId, auto: { mode: 'choice' }, covers: ['pendingShipBattery'], flux: ['tirDeBatterie'], rangees: (s) => s.pendingShipBattery?.participants }, // Tir de batterie MULTI (Artilleurs) — idem manœuvre
-  { key: 'chansonDeMarin', when: (s) => !!s.pendingShanty, owner: (s) => s.pendingShanty?.singerId, auto: { mode: 'choice' }, covers: ['pendingShanty'], flux: ['chansonDeMarin'] }, // Chanson de marin : CHOIX de la chanson (pré-jet) — jamais auto-résolue
   // Infirmerie OUVERTE : c'est ELLE qui rend les jets EMBARQUÉS (soin OU passe de Chirurgie) — la modale
   // autonome `soins` (entrée ci-dessous) ne sert qu'au combat, et la Chirurgie est toujours hors combat.
   // Owner : le décideur du soin lancé ou de la passe (`decideurDuSoin`), sinon tous. `pendingSurgery` vit
@@ -232,9 +231,6 @@ export const MODAL_DEFS = [
   //  L'auto-résolution passe donc par `JET_AUTO['attack']` (combatAuto).)
   // (Le Test de scène est une cascade `jet:'test'` rendue par `cascade` ci-dessus (CascadeModal →
   //  useTestJetProps) — `pendingTest` coexiste comme porteur de données, comme `pendingAttack` pour l'attaque.)
-  // Jet d'Activité d'interlude (LDB 23) — hors combat, même règle coop qu'en combat : le PROPRIÉTAIRE
-  // du héros joue, les autres voient « X joue… ».
-  { key: 'activite', when: (s) => !!s.pendingActivity, owner: (s) => s.pendingActivity?.heroId, auto: { mode: 'never' }, covers: ['pendingActivity'], flux: ['activite'], verbes: ['depenserLaDetermination'] },
 ] as const satisfies readonly ModalDef[];
 
 export type ModalKey = (typeof MODAL_DEFS)[number]['key'];

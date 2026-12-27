@@ -150,6 +150,8 @@ import {
   reprendreLeClic,
   critiqueDeLaFocalisation,
 } from './etapes';
+import { appliquerLaChanson } from './chansonDeMarin';
+import { CHANSON_KIND } from '../shipCrew';
 import { PERTE_DE_FOCALISATION_KIND } from './focalisation';
 import {
   CORPS_A_FRAPPER_KIND,
@@ -274,7 +276,7 @@ export const GENRES_D_ETAPE = [
   'mouvementDeFuite', 'sauvegarde', 'absorption', 'amortiDuCoup', 'cibleDuRenvoi', 'casseDArme', 'jetDeMaladresse', 'toucheDeMaladresse', INCIDENT_EVITE_KIND, 'deDuSort', 'sortAuHasard', 'epreuveDOption', 'deviation', 'tableDIncantationImparfaite', 'ventsDuLancement', 'maladieDeFinDeCombat',
   'issueDuPiegeALame', 'piegeALame', 'psychologieDeCombat', 'nombreDAttaquesSubies', 'dispersionDe',
   'nombreDeLaVolee', 'cibleDeLaVolee', 'recuperationDeMunition', 'jetDeSecondeFrappe', 'deDePiece', 'critiqueDeStructure',
-  'localisationDuCoup', 'localisationDuCritiqueSansTouche', 'souffleDeSort', 'localisationDeCritique', 'imparfaiteAIgnorer', 'imparfaiteARelancer', 'maladresseAAnnuler', 'dissipationAImposer', 'reductionDImparfaite', 'saisieEnLAir', 'arriveeDuDecor', 'ecartDeLEsquive', VISEE_KIND, RECHARGE_KIND, DISSIPATION_KIND, FRENESIE_KIND, FOCALISATION_KIND, PERTE_DE_FOCALISATION_KIND, APPROCHE_KIND, COURSE_KIND, 'liberation', 'distraire', 'intimider', 'desarmer', 'issueDuDesarmer', 'directionDuDesarmer', 'guidageDeLImpact', 'pointDImpact', 'battement', 'protection', 'mainEnsanglantee', 'pointage', 'manoeuvre', 'auContact', 'issueDAuContact', 'suiteDeLaLangue', CORPS_A_FRAPPER_KIND, 'ouvertureDEmpoignade', 'empoignade', 'issueDEmpoignade', DECLARATION_DE_CONTRE_SORT_KIND, CONTRE_SORT_KIND, 'destinDeLaSurvivante',
+  'localisationDuCoup', 'localisationDuCritiqueSansTouche', 'souffleDeSort', 'localisationDeCritique', 'imparfaiteAIgnorer', 'imparfaiteARelancer', 'maladresseAAnnuler', 'dissipationAImposer', 'reductionDImparfaite', 'saisieEnLAir', 'arriveeDuDecor', 'ecartDeLEsquive', VISEE_KIND, RECHARGE_KIND, DISSIPATION_KIND, FRENESIE_KIND, CHANSON_KIND, FOCALISATION_KIND, PERTE_DE_FOCALISATION_KIND, APPROCHE_KIND, COURSE_KIND, 'liberation', 'distraire', 'intimider', 'desarmer', 'issueDuDesarmer', 'directionDuDesarmer', 'guidageDeLImpact', 'pointDImpact', 'battement', 'protection', 'mainEnsanglantee', 'pointage', 'manoeuvre', 'auContact', 'issueDAuContact', 'suiteDeLaLangue', CORPS_A_FRAPPER_KIND, 'ouvertureDEmpoignade', 'empoignade', 'issueDEmpoignade', DECLARATION_DE_CONTRE_SORT_KIND, CONTRE_SORT_KIND, 'destinDeLaSurvivante',
 ] as const;
 /** Les genres d'étape à pli que ce module déclare (table `plis`). */
 export const PLIS = ['deviation'] as const satisfies readonly (typeof GENRES_D_ETAPE)[number][];
@@ -294,6 +296,7 @@ export const TABLES = {
     },
     [DISSIPATION_KIND]: (get, set, step) => (estJete(step.result) ? { applique: appliquerLaDissipation(get, set, { ...step, result: step.result }) } : {}),
     [FRENESIE_KIND]: (get, set, step) => (estJete(step.result) ? { applique: appliquerLaFrenesie(get, set, { ...step, result: step.result }) } : {}),
+    [CHANSON_KIND]: (get, set, step) => (estJete(step.result) ? { applique: appliquerLaChanson(get, set, { ...step, result: step.result }) } : {}),
     [FOCALISATION_KIND]: (get, set, step) => (estJete(step.result) ? { applique: appliquerLaFocalisation(get, set, { ...step, result: step.result }) } : {}),
     [PERTE_DE_FOCALISATION_KIND]: (get, set, step) => (step.de?.result ? { applique: appliquerLaPerte(get, set, step, step.de.result.total) } : {}),
     [APPROCHE_KIND]: (get, set, step) => {

@@ -20,12 +20,12 @@ import { qualityIndice } from '../engine/qualities/dispatch';
 import { isRepairable, reparationParUnHeros } from '../engine/repair';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { hasTrait } from '../engine/traits/dispatch';
-import type { Combatant, ItemInstance } from '../engine/types';
+import { sommeDesModificateursDR, type Combatant, type ItemInstance } from '../engine/types';
 import { catalogueDuBanc, catalogueDuJeu5e, ditParLeGeste, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { rollLine } from './ligneDeJet';
 import { draineCascade, TESTE_DE_TEST } from './cascade.testkit';
 import { fermeturesDuFlux } from './verbesOuverts';
-import { outiller, pratiquer, tirerSansEffet } from './interlude.testkit';
+import { outiller, pratiquer, tirerSansEffet, activiteOuverte, issueDActivite, idDeLActivite } from './interlude.testkit';
 import { withBourseMoney } from '../engine/bourse';
 import { createHero } from '../engine/character';
 import { corruptionsDues } from './corruptionDue.testkit';
@@ -353,10 +353,10 @@ describe('la matière tirée d’un objet (HEPG 09 l.186)', () => {
   const ouvrer = (banc: Banc, ouvrage: string) => {
     banc.setState((s) => ({ party: s.party.map((h) => ({ ...h, ouvrages: h.ouvrages!.map((o) => ({ ...o, fait: o.cible - 1 })) })) }));
     pratiquer(banc.getState, 'A', 'craft');
-    const { dr } = banc.getState().pendingActivity!;
-    banc.actions.jetLancer('activite');
-    banc.setState((s) => ({ pendingActivity: { ...s.pendingActivity!, roll: 1, success: verdictFixe(true), sl: drFixe(8) } }));
-    banc.actions.jetValider('activite');
+    const dr = sommeDesModificateursDR(activiteOuverte(banc.getState())!.modsDR);
+    banc.actions.jetLancer('cascade', idDeLActivite(banc.getState()));
+    banc.setState((s) => issueDActivite(s, { roll: 1, success: verdictFixe(true), sl: drFixe(8) }));
+    banc.actions.jetValider('cascade');
     return { dr, ne: heros(banc).items!.filter((i) => i.trappingId === ouvrage).slice(-1)[0]! };
   };
   it.each([['hallebarde', BOIS, BATON, -4, 4], ['arc', BOIS, BATON, -4, 4], ['arme-simple', FER, 'corde', 2, 2]])('%s de « %s » : consomme un exemplaire, pèse sur le Test et transmet Solide', (ouvrage, matiere, objetDebite, dr, indice) => {

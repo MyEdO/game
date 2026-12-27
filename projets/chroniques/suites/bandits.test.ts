@@ -8,7 +8,7 @@ import { ouvrirLeBanc, type Banc } from '../../../src/noyau/banc.testkit';
 import { poserLaCampagne } from '../../../src/noyau/campagne.testkit';
 import { campagneDuJeu } from '../../../src/noyau/campagneLivree';
 import { draineCascade, naitreDOffice } from '../../../src/noyau/cascade.testkit';
-import { clore, confirmerLeTestDuFlow, interludeAuLieu, pratiquer } from '../../../src/noyau/interlude.testkit';
+import { clore, confirmerLeTestDuFlow, interludeAuLieu, pratiquer, issueDActivite, idDeLActivite } from '../../../src/noyau/interlude.testkit';
 import { equipesEnCampagne, mefaits, ouvrirLeTour, passerLeTour } from '../../../src/noyau/equipes.testkit';
 import { activiteDuVerbe } from '../../../src/noyau/verdictsDInterlude/accueil';
 import { refusDuChoix } from '../../../src/noyau/choixDeFenetre';
@@ -60,9 +60,9 @@ const refusDesRevenus = (banc: Banc) => refusDuChoix(banc.getState(), 'interlude
  *  `tribut` tranche celui du Roi des bandits. Rend les Activités qui lui restent. */
 function gagner(banc: Banc, de?: number, tribut: 'oui' | 'non' = 'oui'): number {
   pratiquer(banc.getState, lui(banc).id, revenus(banc));
-  banc.actions.jetLancer('activite');
-  banc.setState((s) => ({ pendingActivity: { ...s.pendingActivity!, roll: 10, success: verdictFixe(true), sl: drFixe(1) } }));
-  banc.actions.jetValider('activite');
+  banc.actions.jetLancer('cascade', idDeLActivite(banc.getState()));
+  banc.setState((s) => issueDActivite(s, { roll: 10, success: verdictFixe(true), sl: drFixe(1) }));
+  banc.actions.jetValider('cascade');
   const [reponses, des] = [[de === undefined ? 'non' : 'oui', tribut], [de]];
   draineCascade(banc.getState, 50, () => des.shift(), () => reponses.shift());
   return banc.getState().interlude!.perHero[lui(banc).id].left;

@@ -78,7 +78,7 @@ import { propulsionsDuNavire, type PropulsionDuNavire } from '../engine/shipBuil
 import { autonomieDeLaCale } from '../engine/airNavigation';
 import { windAspect, windEffect, windForces, type WindAspect, type WindDirection, type WindEffectCell } from '../engine/seaWeather';
 import { brasDeLEquipage, knownShanties } from '../engine/combatFeatures/dispatch';
-import { peutTenter, testValue } from '../engine/skills';
+import { peutTenter } from '../engine/skills';
 import { maxBy } from '../engine/pick';
 import { MINUTES_PER_DAY } from '../engine/clock';
 import {
@@ -128,7 +128,7 @@ import { avecLesDus } from './maladiesALaPorte';
 import { applyContraction, expositionSansObjet, type PorteurDeMaladies } from '../engine/disease';
 import type { SujetContextualise } from '../engine/skills';
 import { ligneDeContraction } from './contraction';
-import { WORLD_STEP_OWNER, type BatchParticipant } from './pendings/cascade';
+import { WORLD_STEP_OWNER, type BatchParticipant, type CascadeStep } from './pendings/cascade';
 import type { BandPorteur } from './rollSeam';
 import type { SujetDuJet } from '../data/schemas/grammaire/mecanique/valeursDOp';
 import {
@@ -532,11 +532,6 @@ const SHANTY_LABEL = (label: string): string => t('crew.shantyLabel', { label })
 /** MDG 09 l.36. */
 export const TEST_DE_CHANSON = { skill: { id: 'divertissement', spec: 'chant' } } as const;
 
-/** Valeur du Test de Chanson de marin — MDG 09 l.34-36. */
-export function valeurDeChanson(singer: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
-  return testValue(singer, TEST_DE_CHANSON, undefined, cat);
-}
-
 /** Durée en minutes de l'effet d'une Chanson de marin au DR `sl` — MDG 09 l.38. */
 export function dureeDeChanson(sl: number): number {
   return 3 + Math.max(0, sl);
@@ -600,7 +595,7 @@ export function passifsDesCoques(combatants: readonly Combatant[], cat: Catalogu
  * d'équipage APTE (« Une chanson de marin affecte un équipage entier », l.36) et ses `captainOps` sur les
  * figures d'autorité à bord (`rolesDAutorite`, l.246-252). Durée : « trois minutes plus un
  * nombre de minutes égal au DR » (l.38) → effets d'HORLOGE (`defaultUntilTime`). Pose l'identité de chant
- * sur le chanteur (interruption sur Dégâts, l.38) et consomme le QUART du navire (l.40). Renvoie le journal.
+ * sur le chanteur (interruption sur Dégâts, l.38). Renvoie le journal.
  */
 export function applyShantyToCrew(get: Get, ship: Combatant, singer: Combatant, shantyId: string, sl: number): EntreeDuJournal[] {
   const { catalogue } = get();
@@ -617,7 +612,6 @@ export function applyShantyToCrew(get: Get, ship: Combatant, singer: Combatant, 
     if (!officiers.length) lines.push(entreeDeSansObjet(dataLabel(shanty.label), { motif: 'roleSansTitulaire', role: 'capitaine' }));
   }
   singer.singingShanty = { shantyId, label };
-  ship.lastShantyQuart = quartIndex(get().gameTime);
   return lines;
 }
 
@@ -975,14 +969,23 @@ export function refusDeChoixDePaie(s: Jeu & Partial<CatalogueDeLaPartie>, decisi
   return choixDePaieOuverts(s).includes(decision) ? null : { motif: 'paieHorsBourse' };
 }
 
-/** Les chansons que réglage `chansonDeMarin.chanson` accepte : celles que le chanteur de `pendingShanty` connaît (`knownShanties`) et que
- *  le catalogue porte, tant que le jet n'est pas tombé. MDG 09 l.32-40. */
+/** Le genre de l'étape-jet d'une chanson de marin. MDG 09 l.36 */
+export const CHANSON_KIND = 'chansonDeMarin';
+
+/** L'étape de chanson courante, son dé à jeter. */
+export function etapeDeLaChanson(s: Pick<Jeu, 'pendingCascade'>): CascadeStep | undefined {
+  const etape = s.pendingCascade?.participants[s.pendingCascade.cursor];
+  return etape?.kind === CHANSON_KIND && !etape.result ? etape : undefined;
+}
+
+/** Les chansons que `chanteur` connaît (`knownShanties`) et que le catalogue porte. MDG 09 l.32 */
+export const chansonsConnues = (chanteur: Combatant, cat: Catalogue): string[] => knownShanties(chanteur, cat).filter((id) => entreeDe('seaShanties', id, cat));
+
+/** Les chansons que le réglage `cascade.chanson` accepte : celles que connaît le chanteur de l'étape courante
+ *  (`etapeDeLaChanson`). MDG 09 l.32-40 */
 export function chansonsDuChanteur(s: Jeu & Partial<CatalogueDeLaPartie>): string[] {
-  const p = s.pendingShanty;
-  const chanteur = p && !p.result && s.battle ? inBattleId(s.battle, p.singerId) : undefined;
-  if (!chanteur) return [];
-  const cat = catalogueDu(s);
-  return knownShanties(chanteur, cat).filter((id) => entreeDe('seaShanties', id, cat));
+  const chanteur = inBattleId(s.battle, etapeDeLaChanson(s)?.actorId ?? '');
+  return chanteur ? chansonsConnues(chanteur, catalogueDu(s)) : [];
 }
 
 /** Le rôle tenu par défaut par un membre de l'équipage sans autre poste. MDG 14 l.15 */

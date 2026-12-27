@@ -6,7 +6,7 @@ import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { effectTableDie } from '../../data/schemas/catalogue/effectTables';
 
 /** Les genres d'étape que ce module déclare (table `appliers`). */
-export const GENRES_D_ETAPE = ['evenementRegional', 'tableDuGroupe', 'tableDEvenement', 'choixDeLEntreprise', 'choixDuPret', 'suiteDEvenement', 'evenementDuBien', 'exploitationDuBien', 'evolutionDuContact', 'evenementDInterlude', 'inversionDEvenement', 'bourseDInterlude', 'deBancaire', 'interetBancaire', 'chargesDuPouvoir', 'choixDeBete', 'testDeBete', 'choixDUnObjet', 'bonusDeDressage', 'expeditionFinancee', 'effetDiffere', 'conscienceDeLExecutant', 'ordreALExecutant', 'activiteConfiee', 'seanceDArtefact', 'produitFini', 'qualiteDObjet', 'cibleRenommee'] as const;
+export const GENRES_D_ETAPE = ['activite', 'evenementRegional', 'tableDuGroupe', 'tableDEvenement', 'choixDeLEntreprise', 'choixDuPret', 'suiteDEvenement', 'evenementDuBien', 'exploitationDuBien', 'evolutionDuContact', 'evenementDInterlude', 'inversionDEvenement', 'bourseDInterlude', 'deBancaire', 'interetBancaire', 'chargesDuPouvoir', 'choixDeBete', 'testDeBete', 'choixDUnObjet', 'bonusDeDressage', 'expeditionFinancee', 'effetDiffere', 'conscienceDeLExecutant', 'ordreALExecutant', 'activiteConfiee', 'seanceDArtefact', 'produitFini', 'qualiteDObjet', 'cibleRenommee'] as const;
 /** Le d100 d'un dépôt (`etapeDuDeBancaire`). */
 export const DE_BANCAIRE = 'deBancaire' satisfies (typeof GENRES_D_ETAPE)[number];
 /** Le d10 de l'Indice d'un placement (`etapeDeLIndice`). */

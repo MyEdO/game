@@ -414,7 +414,7 @@ describe('les variantes du jet de combat', () => {
     });
 
     it('pose un choix en cartes, son détail au survol, la retenue armée', () => {
-      const chanson = axe('chansonDeMarin', 'chanson', 'Chanson', [['Naviguons', 'naviguons'], ['Jacques Bret', 'jacquesBret']]);
+      const chanson = axe('cascade', 'chanson', 'Chanson', [['Naviguons', 'naviguons'], ['Jacques Bret', 'jacquesBret']]);
       chanson.valeurs[0].detail = '+10 aux Tests individuels';
       const page = fenetre({ ...zones, 'fenetre.corps': [ligne('sujet', 'La Sterne'), ligne('sorte', 'Test simple'), avant], 'fenetre.reglages': [chanson] });
       const cartes = [1, 2].map((k) => page.querySelector(`[data-place="fenetre/reglage-carte-${k}"] [data-primitive="carte"]`)!);

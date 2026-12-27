@@ -20,7 +20,7 @@ import { hasCondition } from '../engine/conditions';
 import { chaosSpellsOf, findSpeciesById, findSpellById, spells } from '../data';
 import { prixDuSort } from './depenseDePx';
 import { testScene } from '../scenes/test-fixture';
-import { pratiquer } from './interlude.testkit';
+import { pratiquer, activiteOuverte, issueDActivite, idDeLActivite } from './interlude.testkit';
 import { reglageDuChoixDeFenetre } from './choixDeFenetre';
 import { t } from '../i18n';
 import { donneeDe } from '../engine/journal.testkit';
@@ -55,9 +55,9 @@ describe('Catalogue d’Activités d’interlude (ACE Annexe I, data-driven)', (
   function hero() { return banc.getState().party[0]; }
   function st() { return banc.getState().interlude!.perHero[hero().id]; }
   const forceRoll = (roll: number, success: boolean, sl: number) => {
-    banc.getState().jetLancer('activite');
-    banc.setState({ pendingActivity: { ...banc.getState().pendingActivity!, roll, success: verdictFixe(success), sl: drFixe(sl) } });
-    banc.getState().jetValider('activite');
+    banc.getState().jetLancer('cascade', idDeLActivite(banc.getState()));
+    banc.setState((s) => issueDActivite(s, { roll, success: verdictFixe(success), sl: drFixe(sl) }));
+    banc.getState().jetValider('cascade');
   };
 
   it('gate `where` : hors d’Altdorf (le groupe à aucun lieu), la Pénitence n’est pas offerte, et le geste est refusé', () => {
@@ -67,15 +67,14 @@ describe('Catalogue d’Activités d’interlude (ACE Annexe I, data-driven)', (
     expect(offertes).not.toContain('penitence');
     const journal = banc.getState().journal.length;
     pratiquer(banc.getState, hero().id, 'penitence');
-    expect(banc.getState().pendingActivity).toBeNull();
+    expect(activiteOuverte(banc.getState())).toBeNull();
     expect([banc.getState().journal.map((e) => texteRedige(e)).slice(journal), banc.getState().refus?.raison]).toEqual([[], { motif: 'choixFerme' }]);
   });
 
   it('Pénitence — succès : −1 Péché (−2 dès +4 DR), Activité consommée, note VERBATIM à l’écran', () => {
     hero().sinPoints = 3;
     pratiquer(banc.getState, hero().id, 'penitence');
-    const pa = banc.getState().pendingActivity;
-    expect(pa?.kind).toBe('catalog');
+    const pa = activiteOuverte(banc.getState());
     expect(pa?.activityId).toBe('penitence');
     expect(pa?.difficulty).toBe('accessible'); // « Test de Prière Accessible (+20) »
     forceRoll(5, true, 4);
@@ -156,9 +155,8 @@ describe('Catalogue d’Activités d’interlude (ACE Annexe I, data-driven)', (
   it('Entraînement : la compétence est IMPOSÉE par l’arme ; le succès inscrit la maîtrise (masteredWeapons)', () => {
     armUnusualWeapon();
     pratiquer(banc.getState, hero().id, 'entrainement-arme-inhabituelle', { itemUid: 'wm1' });
-    const pa = banc.getState().pendingActivity;
-    expect(pa?.kind).toBe('catalog');
-    expect(pa?.skillLabel).toMatch(/Corps à corps/); // arme de mêlée → CC imposé (« selon la spécialisation de l'arme »)
+    const pa = activiteOuverte(banc.getState());
+    expect(pa?.rollLabel).toMatch(/Corps à corps/); // arme de mêlée → CC imposé (« selon la spécialisation de l'arme »)
     expect(pa?.difficulty).toBe('complexe'); // « Complexe (−10) »
     const avant = banc.getState().journal.length;
     forceRoll(4, true, 2);
@@ -179,7 +177,7 @@ describe('Catalogue d’Activités d’interlude (ACE Annexe I, data-driven)', (
     const ordinary = hero().items!.find((i) => i.uid !== 'wm1' && (i.kind === 'melee' || i.kind === 'distance'));
     if (ordinary) {
       pratiquer(banc.getState, hero().id, 'entrainement-arme-inhabituelle', { itemUid: ordinary.uid });
-      expect(banc.getState().pendingActivity).toBeNull();
+      expect(activiteOuverte(banc.getState())).toBeNull();
     }
   });
 
@@ -196,10 +194,9 @@ describe('Catalogue d’Activités d’interlude (ACE Annexe I, data-driven)', (
     const before = toBrass(partyMoneyTotal(banc.getState));
     const depot = banc.getState().bank[0].uid;
     banc.getState().retirerDeLaBanque(depot);
-    const pa = banc.getState().pendingActivity;
-    expect(pa?.kind).toBe('catalog');
+    const pa = activiteOuverte(banc.getState());
     expect(pa?.depotId).toBe(depot);
-    expect(pa?.skillLabel).toMatch(/valuation/); // Test d'Évaluation
+    expect(pa?.rollLabel).toMatch(/valuation/); // Test d'Évaluation
     forceRoll(2, true, 6);
     expect(banc.getState().bank).toHaveLength(0);
     expect(toBrass(partyMoneyTotal(banc.getState))).toBe(before + Math.floor(stake * 1.2)); // « profit de 20 % »
@@ -232,8 +229,7 @@ describe('Catalogue d’Activités d’interlude (ACE Annexe I, data-driven)', (
     h.xp = 500;
     banc.setState({ party: [...banc.getState().party] });
     pratiquer(banc.getState, h.id, 'recherche-universitaire', { spellId: feu[4] });
-    const pa = banc.getState().pendingActivity;
-    expect(pa?.kind).toBe('catalog');
+    const pa = activiteOuverte(banc.getState());
     expect(pa?.spellId).toBe(feu[4]);
     forceRoll(10, true, 1); // +1 DR → remise 100 : 200 − 100 = 100 PX
     expect(hero().spells).toContain(feu[4]);
@@ -260,7 +256,7 @@ describe('Catalogue d’Activités d’interlude (ACE Annexe I, data-driven)', (
 
   it('Recherche universitaire : sans sort payant à mémoriser, l’Activité ne s’ouvre pas', () => {
     pratiquer(banc.getState, hero().id, 'recherche-universitaire', { spellId: 'drain' });
-    expect(banc.getState().pendingActivity).toBeNull(); // soldat sans Talent de lanceur
+    expect(activiteOuverte(banc.getState())).toBeNull(); // soldat sans Talent de lanceur
   });
 
   it('les DEUX voies d’identification coexistent : ADE II (Savoir Magie) ET ACE (Recherche, à Altdorf)', () => {
@@ -268,9 +264,9 @@ describe('Catalogue d’Activités d’interlude (ACE Annexe I, data-driven)', (
     const h = hero();
     h.skills.push({ id: 'savoir', spec: 'magie', characteristic: 'intelligence', advances: 10 } as never);
     pratiquer(banc.getState, h.id, 'identify', { itemUid: 'art1' }); // voie ADE II (Savoir Magie)
-    expect(banc.getState().pendingActivity?.activityId).toBe('identify');
-    banc.getState().jetAnnuler('activite');
+    expect(activiteOuverte(banc.getState())?.activityId).toBe('identify');
+    banc.getState().jetAnnuler('cascade');
     pratiquer(banc.getState, h.id, 'tester-objets-magiques', { itemUid: 'art1' }); // voie ACE
-    expect(banc.getState().pendingActivity?.kind).toBe('catalog');
+    expect(activiteOuverte(banc.getState())?.activityId).toBe('tester-objets-magiques');
   });
 });

@@ -38,7 +38,7 @@ import type { Combatant } from '../engine/types';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { avecLaPosition } from './compagnies';
-import { pratiquer, tirerSansEffet } from './interlude.testkit';
+import { pratiquer, tirerSansEffet, issueDActivite, idDeLActivite } from './interlude.testkit';
 import { PASSE } from './laissezPasser.testkit';
 import { desDe } from '../engine/dice.testkit';
 
@@ -308,9 +308,9 @@ describe('l’Activité « Pénitence » (ACE 12 l.15)', () => {
     g().ouvrirLInterlude(1);
     tirerSansEffet(g);
     pratiquer(g, 'h', 'penitence');
-    g().jetLancer('activite');
-    banc.setState({ pendingActivity: { ...g().pendingActivity!, roll, success: verdictFixe(reussi), sl: drFixe(reussi ? 1 : -1) } });
-    g().jetValider('activite');
+    g().jetLancer('cascade', idDeLActivite(g()));
+    banc.setState((s) => issueDActivite(s, { roll, success: verdictFixe(reussi), sl: drFixe(reussi ? 1 : -1) }));
+    g().jetValider('cascade');
   };
 
   it('réussie, elle acquitte aussi une Pénitence due, même sans Péché', () => {

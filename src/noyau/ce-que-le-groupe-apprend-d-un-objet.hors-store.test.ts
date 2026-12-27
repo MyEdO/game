@@ -15,7 +15,7 @@ import type { Combatant, ItemInstance } from '../engine/types';
 import { dayIndex } from '../engine/clock';
 import { fromBrass } from '../engine/money';
 import { fixtureText } from '../i18n/fixtureText';
-import { pratiquer } from './interlude.testkit';
+import { pratiquer, activiteOuverte, idDeLActivite } from './interlude.testkit';
 import { lesDesA } from './battleRng.testkit';
 import { draineCascade } from './cascade.testkit';
 import { gestesDeLObjet } from './gestesDeLObjet';
@@ -102,7 +102,7 @@ const E = (h: Combatant, x: ConnaissanceDObjet, src?: SourceDuFait) => entreeDeF
 /** Le banc d'un intermède ouvert, trois Activités à Alma, qui porte `items`. */
 function intermede(h: Combatant): Banc {
   const banc = ouvrirLeBanc({ desFixes: true, catalogue: CAT });
-  banc.setState({ party: [h], battle: null, pendingActivity: null });
+  banc.setState({ party: [h], battle: null, pendingCascade: null });
   banc.setState({ interlude: { weeks: 1, phase: 'activities', perHero: { [h.id]: { left: 3, granted: 3, revenueBrass: 0 } } } });
   return banc;
 }
@@ -114,10 +114,10 @@ function jouerLActivite(banc: Banc, activite: string, cible: number, d100: numbe
   const entrees = capterLesEntrees(banc);
   const get = banc.getState;
   pratiquer(get, 'a', activite, { itemUid });
-  get().jetLancer('activite');
-  expect(get().pendingActivity!.target, 'la valeur du Test avant le dé').toBe(cible);
-  get().jetImposerLeResultat('activite', d100);
-  get().jetValider('activite');
+  get().jetLancer('cascade', idDeLActivite(get()));
+  expect(activiteOuverte(get())!.target, 'la valeur du Test avant le dé').toBe(cible);
+  get().jetImposerLeResultat('cascade', d100, idDeLActivite(get()));
+  get().jetValider('cascade');
   etapesJouees = draineCascade(get);
   return entrees.filter((e) => e.sorte === 'fait');
 }
@@ -221,7 +221,7 @@ describe('l’identification d’un artefact, Savoir (Magie) Intermédiaire (ADE
     const h = { ...alma([art([Q0])]), skills: [] };
     const banc = intermede(h);
     pratiquer(banc.getState, 'a', IDENTIFICATION, { itemUid: 'art1' });
-    expect(banc.getState().pendingActivity).toBeNull();
+    expect(activiteOuverte(banc.getState())).toBeNull();
     expect(banc.getState().refus?.raison).toEqual({ motif: 'noSavoirMagie', qui: nomDe(h) });
   });
 
@@ -229,10 +229,10 @@ describe('l’identification d’un artefact, Savoir (Magie) Intermédiaire (ADE
     const h = alma([art([Q0])]);
     const banc = intermede(h);
     pratiquer(banc.getState, 'a', IDENTIFICATION, { itemUid: 'art1' });
-    expect(banc.getState().pendingActivity).toMatchObject({ kind: 'catalog', activityId: IDENTIFICATION, difficulty: 'intermediaire' });
-    banc.getState().jetLancer('activite');
-    banc.getState().jetImposerLeResultat('activite', 25);
-    banc.getState().jetValider('activite');
+    expect(activiteOuverte(banc.getState())).toMatchObject({ activityId: IDENTIFICATION, difficulty: 'intermediaire' });
+    banc.getState().jetLancer('cascade', idDeLActivite(banc.getState()));
+    banc.getState().jetImposerLeResultat('cascade', 25, idDeLActivite(banc.getState()));
+    banc.getState().jetValider('cascade');
     expect(banc.getState().interlude!.perHero.a.left).toBe(2);
   });
 });

@@ -75,7 +75,6 @@ const STATE_FIELDS = {
   detenus: { init: [], resetOn: [] },
   pendingShipManeuver: { init: null, resetOn: ['scene', 'combatStart'] },
   pendingShipBattery: { init: null, resetOn: ['scene', 'combatStart'] },
-  pendingShanty: { init: null, resetOn: ['scene', 'combatStart'] },
   pendingRoundStart: { init: null, resetOn: [] },
   preemptAiming: { init: null, resetOn: ['scene', 'combatStart'] },
   pendingFateSave: { init: null, resetOn: [] },
@@ -113,9 +112,6 @@ const STATE_FIELDS = {
   // Commandes d'interlude (LDB 22-23) : purgées explicitement à l'ouverture du prochain interlude
   // (`ouvrirLInterlude`), jamais par `resetFields` (elles doivent SURVIVRE au combat/aux scènes entre-temps).
   pendingOrders: { init: [], resetOn: [] },
-  // Jet d'Activité d'interlude/bataille de masse : clos par `jetAnnuler('activite')`/`jetValider('activite')`, jamais
-  // par un changement de scène/combat (l'interlude n'ouvre pas de combat pendant qu'une Activité est en cours).
-  pendingActivity: { init: null, resetOn: [] },
   // Cadre de campagne (#717) : l'ouverture est posée par `chargerLeProjet` APRÈS `lancerLaScene` et le récap
   // est armé en plein jeu — tous deux doivent SURVIVRE aux transitions de scène et à l'ouverture d'un
   // combat (`resetOn: []`, patron `campaignDoc`) ; ils meurent avec la partie (`lancerLaScene` → init).

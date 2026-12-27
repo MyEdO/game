@@ -28,6 +28,7 @@ import { accueilDuGroupe } from './accueil';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { EtatDeJeu } from './etat';
 import { faitsDuLieu, type EtatDuLieu } from './faitsDuLieu';
+import { etapeDActivite } from './interlude/activite';
 import { voileDuLieu } from './meteoDuLieu';
 import { drDuChefDeGuerreEnVue } from './monde/commandTeam';
 import { milieuxDuTest } from './milieuxDeLaCarte';
@@ -77,8 +78,10 @@ export const porteurDuJet = (s: PartieLue, { porteur }: Pick<JetDeTest, 'porteur
   (porteur === null ? null : porteurParId(s, porteur) ?? ficheDuPnjDeScene(s, porteur, accueilDuGroupe(s)) ?? adversaireDeLaPartie(s, porteur) ?? null);
 
 /** L'Activité d'interlude que le héros `heroId` jette : celle du porteur de son jet d'Activité ou du Flow qu'il porte. */
-const activiteJetee = (s: EtatDeJeu, heroId: string): string | undefined =>
-  [{ heroId: s.pendingActivity?.heroId, activite: s.pendingActivity?.activityId }, s.pendingTest?.porteur].find((p) => p?.heroId === heroId)?.activite;
+const activiteJetee = (s: EtatDeJeu, heroId: string): string | undefined => {
+  const jetee = etapeDActivite(s)?.activite;
+  return jetee?.heroId === heroId ? jetee.activityId : s.pendingTest?.porteur?.heroId === heroId ? s.pendingTest.porteur.activite : undefined;
+};
 
 /** Les sources de Désavantage que les ennemis de `c` posent sur son incantation en cours : celui qu'elle vise, et ceux qui le
  *  voient (`incantationAdverse`), hors ceux qui y `renoncent`. DPG 34 l.237, l.349 */

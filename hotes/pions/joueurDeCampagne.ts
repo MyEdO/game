@@ -332,12 +332,12 @@ export function joueurDeCampagne(campagne: PartieDeCampagne, jeu: JeuQuiRelitSes
           balade.controle.suspendre(false);
         } else if (!balade.marchand || !s.merchant) balade.controle.fermer();
       }
-      // En route, avec l'employeur du groupe, ou tant qu'une séquence ou un Test d'Activité se joue, la carte du monde, la
+      // En route, avec l'employeur du groupe, ou tant qu'une séquence se joue, la carte du monde, la
       // fenêtre qui tient la main posée dessus ; pendant l'interlude, c'est lui qu'elle garde derrière elle.
       const dit = recitDeLaFenetre(s), aRepris = !!dit && s.partyWiped && !!lireLaSauvegarde(garde, projet, HALTE_SLOT);
       const recit = dit && aRepris
         ? { ...dit, 'recit.titre': dit['recit.titre'].map((e) => ({ ...e, elements: [...e.elements, ligne('suite/halte', t('ecran.enScene.halte'))] })) } : dit;
-      const sequence = calculDu || !!(s.pendingCascade || s.pendingActivity || recit);
+      const sequence = calculDu || !!(s.pendingCascade || recit);
       const enMarche = employeur ? !disposition || disposition === 'ecranDuLieu' : !ici && !disposition;
       const enInterlude = !!s.interlude && sequence && !calculDu && !recit && !panneau;
       route.hidden = !(commencee() && monde && (lecture ? lecture === 'carte' : !panneau && !enInterlude && (sequence || enMarche)));

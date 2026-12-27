@@ -75,7 +75,7 @@ describe('la valeur d’un réglage de jet ou d’un choix de fenêtre se contr�
   });
 
   it('un id que l’état ne désigne pas se refuse en nommant les ids valides', () => {
-    expect(refus(['chansonDeMarin', 'chanson', 'pas-une-chanson'])).toContain('pas-une-chanson');
+    expect(refus(['cascade', 'chanson', 'pas-une-chanson'])).toContain('pas-une-chanson');
   });
   describe('un choix de fenêtre', () => {
     const choix = refusDe('fenetreChoisir');

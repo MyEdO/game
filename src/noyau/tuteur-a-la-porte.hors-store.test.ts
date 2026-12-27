@@ -15,7 +15,7 @@ import { withBourseMoney, bourseOf } from '../engine/bourse';
 import { fromBrass, toBrass } from '../engine/money';
 import { cleDEntrainement, entrainementOptions, type ActivityDef, type EntrainementOption } from '../engine/activities';
 import { chargerLaSave, snapshotSave } from './persistance/save';
-import { pratiquer, tirerSansEffet } from './interlude.testkit';
+import { pratiquer, tirerSansEffet, activiteOuverte, issueDActivite } from './interlude.testkit';
 import { testScene } from '../scenes/test-fixture';
 import { garanti } from '../lib/garanti';
 import type { CleDeProgression } from '../engine/modeleDeProgression';
@@ -57,7 +57,7 @@ function ouvrir(progression: CleDeProgression, bourse: number, o: { prises?: num
   const heros = (id: string, sous: number, talents: { talentId: string; times: number }[] = []) =>
     withBourseMoney(combattantDeTest({ id, label: id, kind: 'heros', ...(progression === '5e' ? { progression } : {}), xp: 2000, talents }), fromBrass(sous), idsDeTest);
   const banc = ouvrirLeBanc({ desFixes: true });
-  banc.setState({ party: [heros(HEROS, bourse, o.prises ? [{ talentId: TALENT, times: o.prises }] : []), ...(o.autre === undefined ? [] : [heros(AUTRE, o.autre)])], battle: null, interlude: null, bank: [], pendingOrders: [], pendingActivity: null, journal: [] });
+  banc.setState({ party: [heros(HEROS, bourse, o.prises ? [{ talentId: TALENT, times: o.prises }] : []), ...(o.autre === undefined ? [] : [heros(AUTRE, o.autre)])], battle: null, interlude: null, bank: [], pendingOrders: [], pendingCascade: null, journal: [] });
   banc.getState().lancerLaScene(testScene());
   banc.getState().ouvrirLInterlude(1);
   tirerSansEffet(banc.getState);
@@ -78,35 +78,35 @@ describe('T4 — Apprentissage 4e : le dé du tuteur à la porte, le prix au Tes
   it('(a) la prise ouvre le dé du tuteur au monde ; aucun jet, bourse et Activités intactes', () => {
     const banc = ouvrir('4e', 5000);
     pratiquer(banc.getState, HEROS, APPRENDRE_4E, { talentId: TALENT });
-    expect([etapes(banc), banc.getState().pendingActivity, bourse(banc), restantes(banc)])
+    expect([etapes(banc), activiteOuverte(banc.getState()), bourse(banc), restantes(banc)])
       .toEqual([[{ kind: 'valeurLieeDe', worldOwner: true, spec: { n: 2, sides: 10 } }], null, 5000, 2]);
   });
 
   it('(b) le dé posé à 7, le Test s’ouvre au prix de 84 sous', () => {
     const banc = ouvrir('4e', 5000);
     pratiquer(banc.getState, HEROS, APPRENDRE_4E, { talentId: TALENT, tuteur: 7 });
-    expect(banc.getState().pendingActivity?.prixDuChoix).toBe(84);
+    expect(activiteOuverte(banc.getState())?.prixDuChoix).toBe(84);
   });
 
   it('(c) Test raté : le tuteur est payé quand même, la tentative comptée', () => {
     const banc = ouvrir('4e', 5000);
     pratiquer(banc.getState, HEROS, APPRENDRE_4E, { talentId: TALENT, tuteur: 7 });
-    banc.setState((s) => ({ pendingActivity: { ...garanti(s.pendingActivity, HEROS, 'jet d’Activité'), roll: 95, success: verdictFixe(false), sl: drFixe(-3) } }));
-    banc.getState().jetValider('activite');
+    banc.setState((s) => issueDActivite(s, { roll: 95, success: verdictFixe(false), sl: drFixe(-3) }));
+    banc.getState().jetValider('cascade');
     expect([bourse(banc), banc.getState().party[0].echecsDApprentissage?.[TALENT], restantes(banc)]).toEqual([5000 - 84, 1, 1]);
   });
 
   it('(d) une bourse de 50 sous : le prix tiré est refusé, l’Activité n’est pas consommée', () => {
     const banc = ouvrir('4e', 50);
     pratiquer(banc.getState, HEROS, APPRENDRE_4E, { talentId: TALENT, tuteur: 7 });
-    expect([banc.getState().pendingActivity, bourse(banc), restantes(banc), banc.getState().refus?.raison])
+    expect([activiteOuverte(banc.getState()), bourse(banc), restantes(banc), banc.getState().refus?.raison])
       .toEqual([null, 50, 2, { motif: 'bourseInsuffisante', cout: fromBrass(84) }]);
   });
 
   it('(e) le prix est celui du héros : la bourse d’un autre ne le couvre pas', () => {
     const banc = ouvrir('4e', 50, { autre: 5000 });
     pratiquer(banc.getState, HEROS, APPRENDRE_4E, { talentId: TALENT, tuteur: 7 });
-    expect([banc.getState().pendingActivity, bourse(banc), restantes(banc)]).toEqual([null, 50, 2]);
+    expect([activiteOuverte(banc.getState()), bourse(banc), restantes(banc)]).toEqual([null, 50, 2]);
   });
 
   it('A10 — tant que le dé du tuteur attend, une seconde prise est refusée, et dite', () => {
@@ -153,7 +153,7 @@ describe('T7 — la période ajuste le prix du tuteur, au tirage comme au refus 
   it('−20 % : une tranche posée à 10 coûte 96 sous', () => {
     const banc = ouvrir('4e', 5000, { modificateurs: rabais });
     pratiquer(banc.getState, HEROS, APPRENDRE_4E, { talentId: TALENT, tuteur: 10 });
-    expect(banc.getState().pendingActivity?.prixDuChoix).toBe(96);
+    expect(activiteOuverte(banc.getState())?.prixDuChoix).toBe(96);
   });
 
   it('une bourse de 20 sous passe le refus avant le tirage (au plus bas, 19 sous)', () => {
@@ -169,6 +169,6 @@ describe('T8 — sauvegardée pendant que le dé du tuteur attend, la partie rep
     pratiquer(banc.getState, HEROS, APPRENDRE_4E, { talentId: TALENT });
     banc.setState(chargerLaSave(JSON.parse(JSON.stringify(snapshotSave(banc.getState(), 'x')))).etat);
     poser(banc, 7);
-    expect(banc.getState().pendingActivity?.prixDuChoix).toBe(84);
+    expect(activiteOuverte(banc.getState())?.prixDuChoix).toBe(84);
   });
 });

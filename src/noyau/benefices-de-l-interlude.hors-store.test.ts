@@ -16,7 +16,7 @@ import type { Difficulty } from '../engine/types';
 import { texteRedige } from '../hote/journal.testkit';
 import { catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { avanceEtapeCascade, draineEtapes, poseSansEffet } from './cascade.testkit';
-import { confirmerLeTestDuFlow, pratiquer } from './interlude.testkit';
+import { confirmerLeTestDuFlow, pratiquer, activiteOuverte, issueDActivite, idDeLActivite } from './interlude.testkit';
 import { imposerLesD100 } from './battleRng.testkit';
 import { FLOWS } from './rollFlowSpecs';
 import { runFlow } from './effets/effets';
@@ -169,10 +169,10 @@ describe.each(COEURS)('Semer la dissension au cœur %s (LDB 23 l.240-248 ; CRB 0
   function semer(reussi: boolean): void {
     banc.setState((s) => ({ interlude: { ...s.interlude!, perHero: { ...s.interlude!.perHero, a: { ...s.interlude!.perHero.a, dissensionReady: true } } } }));
     pratiquer(banc.getState, 'a', ACTIVITE, { cible: OTTO });
-    expect(banc.getState().pendingActivity?.activityId, 'témoin').toBe(ACTIVITE);
-    banc.getState().jetLancer('activite');
-    banc.setState({ pendingActivity: { ...banc.getState().pendingActivity!, roll: reussi ? 1 : 95, success: verdictFixe(reussi), sl: drFixe(reussi ? 2 : -2) } });
-    banc.getState().jetValider('activite');
+    expect(activiteOuverte(banc.getState())?.activityId, 'témoin').toBe(ACTIVITE);
+    banc.getState().jetLancer('cascade', idDeLActivite(banc.getState()));
+    banc.setState((s) => issueDActivite(s, { roll: reussi ? 1 : 95, success: verdictFixe(reussi), sl: drFixe(reussi ? 2 : -2) }));
+    banc.getState().jetValider('cascade');
   }
   const foules = () => (lieuEnVue(banc.getState())?.services.flatMap((s) => s.gestes) ?? []).map((g) => String(g.geste.args[1])).filter((id) => /foule/.test(id));
   /** Prend l'offre de foule `id` et joue son Test ; rend sa Difficulté. */

@@ -26,7 +26,7 @@ import { testDeGain } from './verdictsDInterlude/voiesDuTest';
 import { lireSave, snapshotSave } from './persistance/save';
 import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
 import { draineLeTourDuBanc } from './equipes.testkit';
-import { pratiquer, tirerSansEffet } from './interlude.testkit';
+import { pratiquer, tirerSansEffet, idDeLActivite } from './interlude.testkit';
 import { garanti } from '../lib/garanti';
 import { lesDesA } from './battleRng.testkit';
 import type { Combatant } from '../engine/types';
@@ -314,8 +314,8 @@ describe.each(COEURS)('le groupe prend ses Revenus au tour par l’ordre `travai
     tirerSansEffet(interlude.getState);
     lesDesA(5, 1, () => {
       pratiquer(interlude.getState, HEROS, garanti(testDeGain(banc.getState(), membre(banc, HEROS)), HEROS, 'Revenus du héros').revenus.id);
-      interlude.actions.jetLancer('activite');
-      interlude.actions.jetValider('activite');
+      interlude.actions.jetLancer('cascade', idDeLActivite(interlude.getState()));
+      interlude.actions.jetValider('cascade');
       draineCascade(interlude.getState);
     });
     expect(vus.get(HEROS)?.[0], 'témoin : un gain').toBeGreaterThan(0);

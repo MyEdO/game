@@ -69,8 +69,6 @@ export const FLOW_VERBS = {
   // Test générique : `actorId` est MUTABLE (réglage `test.participants` — le Test change de jeteur en place) ; la
   // possession se résout À LA LECTURE de l'état, donc sur le jeteur COURANT.
   test:         { kind: 'mono', verbs: ['lancer', 'gagnerUnAvantage', 'jouerSansMalus', 'jouerLeModificateur', 'relancer', 'imposerLaRelance', 'ajouterUnDR', 'pactiser', 'forcerLaReussite', 'imposerLeResultat', 'deciderLIssue', 'annuler', 'inverser', 'valider'], jetOwner: { pending: 'pendingTest', field: 'actorId' } },
-  activite:     { kind: 'mono', verbs: ['lancer', 'gagnerUnAvantage', 'jouerSansMalus', 'jouerLeModificateur', 'relancer', 'imposerLaRelance', 'ajouterUnDR', 'pactiser', 'forcerLaReussite', 'imposerLeResultat', 'annuler', 'inverser', 'valider'], jetOwner: { pending: 'pendingActivity', field: 'heroId' } },
-  chansonDeMarin: { kind: 'mono', verbs: ['lancer', 'gagnerUnAvantage', 'jouerSansMalus', 'jouerLeModificateur', 'relancer', 'imposerLaRelance', 'ajouterUnDR', 'forcerLaReussite', 'imposerLeResultat', 'pactiser', 'annuler', 'valider'], jetOwner: { pending: 'pendingShanty', field: 'singerId' } },
   // `pid` = id d'ÉTAPE (`CascadeStep.id`), pas un combattant : la possession d'un geste de cascade
   // vient du owner de la modale (`modalArbiter` : acteur de l'étape courante / '*' / siège MONDE).
   // `deciderLIssue`, `inverser`, `jouerSansMalus` et `jouerLeModificateur` font exception : ils DÉPENSENT la ressource de l'acteur de l'étape (talent, effet,

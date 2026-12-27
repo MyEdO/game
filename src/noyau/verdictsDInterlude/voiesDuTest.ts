@@ -18,8 +18,9 @@ import { rollLine } from '../ligneDeJet';
 import type { RollLineParts } from '../ligneDeJet';
 import { buildWeapon } from '../../engine/items/arme';
 import { reparationParUnHeros } from '../../engine/repair';
+import { drDesMatieres } from '../../engine/qualities/craftEconomy';
 import { concoctionsDe, voiesDeGainParTalent } from '../../engine/combatFeatures/dispatch';
-import type { ContexteDeTest, CharKey, Combatant, Difficulty } from '../../engine/types';
+import type { ContexteDeTest, CharKey, Combatant, Difficulty, LigneDeDR } from '../../engine/types';
 import { combatValue, weaponSkillId } from '../../engine/combat';
 import type { ModLine } from '../../engine/combat';
 import { RULE_REF } from '../../engine/ruleRefs';
@@ -43,7 +44,7 @@ import { metierDeLOuvrage, modDuSupportVoisin, concoctionEnCours } from './metie
 import { savoirDeLaMagie } from './specialisations';
 import { contexteDuTravail } from './ouverture';
 import { herosDe } from './etat';
-import { activiteALaPeriode, modsDeLaPeriode } from './periode';
+import { activiteALaPeriode, ligneDeLaPeriode } from './periode';
 
 /** L'Activité `def` lit-elle une cible (objet, sort, Trait psychologique, Source de revenu sans Compétence de gain de carrière) absente d'`opts` ? */
 export function cibleAChoisir(s: EtatDInterlude, h: Combatant, def: ActivityDef, opts: CiblesChoisies): boolean {
@@ -150,11 +151,15 @@ function difficulteDuTravail(s: EtatDInterlude, h: Combatant, def: ActivityDef, 
   return difficulteDeLOuvrage(o, optionsDuChantier(s, h, o, c?.activite === def.id ? c : {}).flatMap(({ valeurs }) => valeurs), o.prealable !== undefined);
 }
 
+/** Les DR nommés que l'objet `objet` ajoute aux Tests de son ouvrage : son Plan et ses matières. CRB 048 l.165-169 ; HEPG 09 l.186 */
+const drDeLObjet = (objet: Chantier['ouvrage']['objet'], cat: Catalogue): LigneDeDR[] =>
+  (objet ? [...(objet.drDuPlan ? [{ label: t('ligne.planDeLOuvrage'), dr: objet.drDuPlan, famille: 'jet' as const }] : []), ...drDesMatieres(objet.atouts, cat)] : []);
+
 /** Voies du Test de l'ouvrage que `h` engage ou poursuit (`chantier`) par `def` : du Métier dont il a l'outillage
  *  (`metierDeLOuvrage`), à la Difficulté de l'objet qu'il fait ou de la rune qu'il grave (`coteDeLaRune`), sinon celles de l'Activité et de son
  *  équipe, à celle du travail (`difficulteDuTravail`) ; `undefined` sans objet en cours ou sans Métier.
  *  LDB 23 l.76-95 ; LSS 42 l.17, l.50 ; DPG 33 l.7, l.33 */
-function voiesDeLOuvrage(s: EtatDInterlude, h: Combatant, def: ActivityDef, chantier: Chantier | undefined): { voies?: VoieDActivite[]; mods?: ModLine[] } | undefined {
+function voiesDeLOuvrage(s: EtatDInterlude, h: Combatant, def: ActivityDef, chantier: Chantier | undefined): { voies?: VoieDActivite[]; mods?: ModLine[]; surLeDR?: LigneDeDR[] } | undefined {
   const fixe = ouvrageFixeDe(def);
   const { objet, rune } = chantier?.ouvrage ?? {};
   const grave = ouvrageDeRuneDe(def);
@@ -166,7 +171,7 @@ function voiesDeLOuvrage(s: EtatDInterlude, h: Combatant, def: ActivityDef, chan
   if (!fixe && !objet) return undefined;
   if (!fixe || fixe.outillage) {
     const lu = metierDeLOuvrage(s, h, def, objet?.id, concoctionEnCours(s, h, def.id, objet));
-    return 'refus' in lu ? undefined : { voies: [{ test: { skill: lu.metier }, difficulty: objet?.difficulty ?? (fixe && difficulteDuTravail(s, h, def, fixe, chantier)) }], mods: lu.mods };
+    return 'refus' in lu ? undefined : { voies: [{ test: { skill: lu.metier }, difficulty: objet?.difficulty ?? (fixe && difficulteDuTravail(s, h, def, fixe, chantier)) }], mods: lu.mods, surLeDR: drDeLObjet(objet, catalogueDu(s)) };
   }
   const difficulty = difficulteDuTravail(s, h, def, fixe, chantier);
   const voie = tientLeTestDeLEquipe(s, h, chantier) ? fixe.equipe?.voie : undefined;
@@ -179,7 +184,7 @@ function voiesDeLOuvrage(s: EtatDInterlude, h: Combatant, def: ActivityDef, chan
  *  ADE II 4 l.41, VDM 02 l.129-141, ADE3 11 l.19 */
 function voiesDuTest(
   s: EtatDInterlude, h: Combatant, def: ActivityDef, cibles: CiblesChoisies,
-): { voies?: VoieDActivite[]; mods?: ModLine[]; contexte?: ContexteDeTest } | undefined {
+): { voies?: VoieDActivite[]; mods?: ModLine[]; surLeDR?: LigneDeDR[]; contexte?: ContexteDeTest } | undefined {
   const cat = catalogueDu(s);
   if (def.ouvrage) return voiesDeLOuvrage(s, h, def, chantierVise(s, h, def, cibles));
   switch (def.resolver) {
@@ -274,7 +279,7 @@ export function soutienDInterlude(s: EtatDInterlude, h: Combatant, test: SujetDu
 /** PRÉ-JET d'une Activité d'interlude : la voie, sa valeur, sa Difficulté et ses modificateurs, par la
  *  spec UNIQUE des Activités (`travelActivitySpec`), et sa LIGNE de jet montée par `rollLine` (base nue,
  *  composantes nommées, cible).
- *  Le geste (`openCatalogActivity`) en pose son pending, le volet en rend la ligne. `undefined` = rien à jeter (Activité sans Test, cible absente). */
+ *  Le geste (`openCatalogActivity`) en pose l'étape, le volet en rend la ligne. `undefined` = rien à jeter (Activité sans Test, cible absente). */
 export function preJetDActivite(
   s: EtatDInterlude, heroId: string, def: ActivityDef, cibles: CiblesChoisies = {},
 ): PreJetDActivite | undefined {
@@ -283,12 +288,13 @@ export function preJetDActivite(
   const cat = catalogueDu(s);
   const jouee = activiteALaPeriode(s, heroId, def);
   if (!h || !voies) return undefined;
-  const spec = travelActivitySpec(h, jouee, { ...voies, mods: (test) => [...(voies.mods ?? []), ...modsDeLaPeriode(s, heroId, def.id), ...soutienDInterlude(s, h, test)] }, cat);
+  const { surLaCible, surLeDR } = ligneDeLaPeriode(s, heroId, def.id);
+  const spec = travelActivitySpec(h, jouee, { ...voies, mods: (test) => [...(voies.mods ?? []), ...surLaCible, ...soutienDInterlude(s, h, test)] }, cat);
   if (!spec || spec.target === null) return undefined;
   // Une valeur POSÉE par la voie (arme visée, Focalisation) ne se décompose pas en Niveau de Compétence.
   const valeurPosee = (voies.voies ?? []).some((v) => v.valeur != null);
   const ligne = rollLine({
-    actor: h, test: { ...spec.test, ...contexteDuJet(voies) }, valeur: spec.value, difficulty: spec.difficulty, surLaCible: spec.mods, whenHolds: conditionsTenues(s),
+    actor: h, test: { ...spec.test, ...contexteDuJet(voies) }, valeur: spec.value, difficulty: spec.difficulty, surLaCible: spec.mods, surLeDR: [...surLeDR, ...(voies.surLeDR ?? [])], whenHolds: conditionsTenues(s),
     ...(valeurPosee ? { valeurEtrangere: true } : {}),
   }, cat);
   return { ...spec, ligne, ...(voies.contexte ? { contexte: voies.contexte } : {}) };

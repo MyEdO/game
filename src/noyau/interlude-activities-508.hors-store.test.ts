@@ -16,7 +16,7 @@ import { applyReverse } from '../engine/reverseToken';
 import { cibleDuTest } from '../engine/tests';
 import { easeDifficulty } from '../engine/tests';
 import { testValue } from '../engine/skills';
-import { faireConnaitreUnLieu, pratiquer } from './interlude.testkit';
+import { faireConnaitreUnLieu, pratiquer, activiteOuverte, issueDActivite, idDeLActivite } from './interlude.testkit';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { pointsDesEffets } from '../engine/auStatut.testkit';
 
@@ -25,7 +25,7 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
 
 function setup(careerId: string) {
   const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId, label: 'H', seed: 1 });
-  banc.setState({ party: [h], battle: null, interlude: null, bank: [], pendingOrders: [], pendingActivity: null, journal: [] });
+  banc.setState({ party: [h], battle: null, interlude: null, bank: [], pendingOrders: [], pendingCascade: null, journal: [] });
   banc.getState().lancerLaScene(testScene());
   creditBourse(banc.getState, banc.setState, h.id, fromBrass(20000));
   banc.getState().ensemencerLeTirage(13);
@@ -67,12 +67,12 @@ describe('Gate de Classe (LDB 23 l.197 / AA 12 l.5) — appliqué au chemin rée
   it('Activité de Guerrier AA (Fabuleuse Vente de Punchausen) : hors Classe, la Difficulté durcit d’un Niveau', () => {
     const guerrierId = setup('soldat');
     pratiquer(banc.getState, guerrierId, 'punchausen');
-    const guerrierDifficulty = banc.getState().pendingActivity?.difficulty;
+    const guerrierDifficulty = activiteOuverte(banc.getState())?.difficulty;
     expect(guerrierDifficulty).toBeTruthy();
 
     const eruditId = setup('erudit'); // classe lettres, PAS guerriers
     pratiquer(banc.getState, eruditId, 'punchausen');
-    expect(banc.getState().pendingActivity?.difficulty).toBe(easeDifficulty(guerrierDifficulty!, -1));
+    expect(activiteOuverte(banc.getState())?.difficulty).toBe(easeDifficulty(guerrierDifficulty!, -1));
   });
 
   it('Punchausen : Charme et Divertissement (Narration) à égalité de valeur brute — le flux retient la voie de CIBLE la plus favorable (Divertissement, Intermédiaire), pas la première Compétence déclarée (Charme, Complexe)', () => {
@@ -85,7 +85,7 @@ describe('Gate de Classe (LDB 23 l.197 / AA 12 l.5) — appliqué au chemin rée
     banc.setState({ party: [h] });
     expect(testValue(h, { skill: { id: 'charme' } })).toBe(testValue(h, { skill: { id: 'divertissement', spec: 'narration' } }));
     pratiquer(banc.getState, heroId, 'punchausen');
-    const pa = banc.getState().pendingActivity!;
+    const pa = activiteOuverte(banc.getState())!;
     expect(pa.teste.skill).toEqual({ id: 'divertissement', spec: 'narration' });
     expect(pa.difficulty).toBe('intermediaire');
   });
@@ -95,10 +95,10 @@ describe('Fabuleuse Vente de Punchausen (AA 12 l.45-49) — la vente dite par so
   it('réussie, 2d10 posés à 7 : le fait de 7 pistoles, à la source de l’Activité', () => {
     const heroId = setup('soldat');
     pratiquer(banc.getState, heroId, 'punchausen');
-    banc.getState().jetLancer('activite');
-    banc.setState({ pendingActivity: { ...banc.getState().pendingActivity!, roll: 1, success: verdictFixe(true), sl: drFixe(2) } });
+    banc.getState().jetLancer('cascade', idDeLActivite(banc.getState()));
+    banc.setState((s) => issueDActivite(s, { roll: 1, success: verdictFixe(true), sl: drFixe(2) }));
     const journal = capterLesEntrees(banc);
-    banc.getState().jetValider('activite');
+    banc.getState().jetValider('cascade');
     expect(avanceEtapeCascade(banc.getState, poseSurDeNonTombe(7))).toBe('operationsDe');
     const h = banc.getState().party[0];
     expect(journal.find((e) => e.sorte === 'fait' && e.fait.genre === 'argent')).toMatchObject(entreeDeFait(h, faitDArgent(h, 7 * PA_PER_SC), { entite: { kind: 'activite', id: 'punchausen' } }));
@@ -109,13 +109,13 @@ describe('Entraînement au Combat (LDB 23 l.205-209) — jeton d’inversion SCO
   it('succès → grantReverseToken scopé, consommable une fois pour la Compétence testée', () => {
     const heroId = setup('soldat');
     pratiquer(banc.getState, heroId, 'entrainement-au-combat');
-    const pa = banc.getState().pendingActivity!;
+    const pa = activiteOuverte(banc.getState())!;
     expect(pa.activityId).toBe('entrainement-au-combat');
     expect(['corps-a-corps', 'projectiles']).toContain(pa.teste.skill?.id);
-    banc.getState().jetLancer('activite');
-    banc.setState({ pendingActivity: { ...banc.getState().pendingActivity!, roll: 1, success: verdictFixe(true), sl: drFixe(2) } });
-    banc.getState().jetValider('activite');
-    expect(banc.getState().pendingActivity).toBeNull();
+    banc.getState().jetLancer('cascade', idDeLActivite(banc.getState()));
+    banc.setState((s) => issueDActivite(s, { roll: 1, success: verdictFixe(true), sl: drFixe(2) }));
+    banc.getState().jetValider('cascade');
+    expect(activiteOuverte(banc.getState())).toBeNull();
     const hero = banc.getState().party[0];
     const inverse = () => applyReverse(hero, { skill: { id: pa.teste.skill!.id } }, 71, cibleDuTest(50), []);
     expect(inverse()).toMatchObject({ roll: 17 });
@@ -128,10 +128,10 @@ describe('Réputation (LDB 23 l.228-234) — coût dépensé DANS TOUS LES CAS, 
     const heroId = setup('agitateur'); // classe citadins
     pratiquer(banc.getState, heroId, 'reputation');
     const before = toBrass(partyMoneyTotal(banc.getState));
-    expect(banc.getState().pendingActivity?.costBrass).toBeGreaterThan(0);
-    banc.getState().jetLancer('activite');
-    banc.setState({ pendingActivity: { ...banc.getState().pendingActivity!, roll: 1, success: verdictFixe(true), sl: drFixe(2) } });
-    banc.getState().jetValider('activite');
+    expect(activiteOuverte(banc.getState())?.costBrass).toBeGreaterThan(0);
+    banc.getState().jetLancer('cascade', idDeLActivite(banc.getState()));
+    banc.setState((s) => issueDActivite(s, { roll: 1, success: verdictFixe(true), sl: drFixe(2) }));
+    banc.getState().jetValider('cascade');
     const hero = banc.getState().party[0];
     expect(banc.getState().interlude?.perHero[heroId].closeOps).toEqual([{ ops: [{ op: 'statusMod', amount: 1, pourLaProchaineAventure: 'pendant' }], ctx: { auteurId: null, label: 'Réputation', source: { kind: 'activite', id: 'reputation' }, issue: { reussi: true, sl: 2, maladresse: false } } }]);
     expect(pointsDesEffets(hero), 'posé avant la prochaine aventure').toEqual([]);
@@ -144,23 +144,23 @@ describe('Semer la dissension (LDB 23 l.236-248) — DEUX Activités, la 2ᵉ ga
     const heroId = setup('agitateur');
     const cible = faireConnaitreUnLieu(banc);
     pratiquer(banc.getState, heroId, 'semer-dissension-emeute', { cible });
-    expect(banc.getState().pendingActivity).toBeNull(); // gate : Repérage non encore réussi
+    expect(activiteOuverte(banc.getState())).toBeNull(); // gate : Repérage non encore réussi
 
     pratiquer(banc.getState, heroId, 'semer-dissension-reperage');
-    banc.getState().jetLancer('activite');
-    banc.setState({ pendingActivity: { ...banc.getState().pendingActivity!, roll: 1, success: verdictFixe(true), sl: drFixe(2) } });
+    banc.getState().jetLancer('cascade', idDeLActivite(banc.getState()));
+    banc.setState((s) => issueDActivite(s, { roll: 1, success: verdictFixe(true), sl: drFixe(2) }));
     const entrees = capterLesEntrees(banc);
-    banc.getState().jetValider('activite');
+    banc.getState().jetValider('cascade');
     expect(entrees, 'la fenêtre a montré le verdict, le déblocage se lit à l’offre : rien d’autre au journal').toEqual([]);
     const itl = banc.getState().interlude!;
     expect(itl.perHero[heroId].dissensionReady).toBe(true);
 
     pratiquer(banc.getState, heroId, 'semer-dissension-emeute', { cible });
-    expect(banc.getState().pendingActivity?.activityId).toBe('semer-dissension-emeute');
-    banc.getState().jetLancer('activite');
-    banc.setState({ pendingActivity: { ...banc.getState().pendingActivity!, roll: 1, success: verdictFixe(true), sl: drFixe(2) } });
+    expect(activiteOuverte(banc.getState())?.activityId).toBe('semer-dissension-emeute');
+    banc.getState().jetLancer('cascade', idDeLActivite(banc.getState()));
+    banc.setState((s) => issueDActivite(s, { roll: 1, success: verdictFixe(true), sl: drFixe(2) }));
     const emeute = capterLesEntrees(banc);
-    banc.getState().jetValider('activite');
+    banc.getState().jetValider('cascade');
     expect(emeute.map((e) => e.sorte === 'fait' && [e.fait.genre, e.fait.cible]), 'la fenêtre a montré le verdict : le journal ne dit que la foule acquise et son oreille (LDB 23 l.246-248)').toEqual([['effet', heroId], ['effet', heroId]]);
     expect(banc.getState().interlude!.perHero[heroId].dissensionReady).toBe(false); // consommé
   });

@@ -50,8 +50,6 @@ const P = <T2,>(s: object, k: string): T2 => (s as Record<string, T2>)[k];
 const part3 = (id = 'H'): ShipManeuverParticipant => ({ id, roleId: 'mousse', essential: false, interactive: true, cumul: false, contexte: 'equipage', navigation: propulsionsDuNavire('cogue', undefined, 'maritime', catalogueDuProcessus())[0].competence, result: { roll: 88, target: T, sl: drFixe(-4) } });
 /** Jet à PLAT sur le pending. */
 const flatRead = (k: string) => (s: object) => ({ roll: P<{ roll: number }>(s, k).roll, success: P<{ success: boolean }>(s, k).success });
-/** Jet rangé sous `result`. */
-const resultRead = (k: string) => (s: object) => ({ roll: P<{ result: { roll: number } }>(s, k).result.roll, success: P<{ result: { success: boolean } }>(s, k).result.success });
 /** Participant à 3 champs : la réussite est le d100 propre (≤ cible). */
 const partRead = (get: (s: object) => { roll: number }) => (s: object) => { const r = get(s); return { roll: r.roll, success: r.roll <= T }; };
 /** Tests OPPOSÉS binaires : `def` = jet de l'acteur, `atk` figé, issue `'reussite'`. */
@@ -127,10 +125,6 @@ export const FIXTURES: Partial<Record<FlowKey, Fixture>> = {
     state: { pendingTest: { sujet: TESTE_DE_TEST, actorId: 'H', label: 'T', skillValue: T, difficulty: 'intermediaire', requireSL: 0, ...rate, onSuccess: [], onFailure: [] } },
     read: flatRead('pendingTest'),
   },
-  activite: {
-    state: { pendingActivity: { teste: TESTE_DE_TEST, heroId: 'H', activityId: 'a', skillValue: T, difficulty: 'intermediaire', ligne: { base: T, mods: [], target: T, difficulty: 'intermediaire' }, ...rate } },
-    read: flatRead('pendingActivity'),
-  },
   soins: {
     state: { pendingHeal: { healerId: 'H', targetId: 'H', mode: 'blessures', intBonus: 4, test: 'guerison', fourniture: null, skillValue: T, difficulty: 'intermediaire', ...rate } },
     read: flatRead('pendingHeal'),
@@ -139,7 +133,6 @@ export const FIXTURES: Partial<Record<FlowKey, Fixture>> = {
     state: { pendingSurgery: { healerId: 'H', targetId: 'H', ligne: { base: T, mods: [], target: T, difficulty: 'intermediaire' }, ...rate } },
     read: flatRead('pendingSurgery'),
   },
-  chansonDeMarin: { state: { pendingShanty: { singerId: 'H', shantyId: 'x', result: rate } }, read: resultRead('pendingShanty') },
   testEtendu: {
     state: { pendingExtendedTest: { actorId: 'H', label: 'X', skillLabel: 'Force', characteristic: 'force', target: T, drCible: 6, total: 0, rounds: [{ id: 'r1', interactive: true, result: { roll: 88, sl: -4, success: false } }] } },
     pid: 'r1',

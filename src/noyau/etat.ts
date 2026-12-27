@@ -39,7 +39,6 @@ import type {
   Teleportation,
 } from './monde/zones';
 import type { InterludeState, BankDeposit } from './interlude/etat';
-import type { PendingActivity } from './interlude/activite';
 import type { Favor } from '../engine/favor';
 import type { VieDeChef } from '../engine/vieDeChef';
 import type { MassBattleState } from './massBattleFlow';
@@ -60,7 +59,7 @@ import type { PendingVictory, PertesDuMembre, ScheduledEffect } from './pendings
 import type { PendingLoot } from './pendings/butin';
 import type { PendingTest } from './pendings/test';
 import type { PendingAttack, PendingSiegeAim, PendingZoneADeplacer, PendingCleave, PendingDualStrike } from './pendings/attaque';
-import type { PendingShipManeuver, PendingShipBattery, PendingShanty } from './pendings/navire';
+import type { PendingShipManeuver, PendingShipBattery } from './pendings/navire';
 import type { PendingDefense } from './pendings/defense';
 import type { PendingCast, PendingCastOpposition } from './pendings/incantation';
 import type { PendingExtendedTest, PendingForceDoor, PendingDesignationHeros, PendingEtalLot } from './pendings/testEtendu';
@@ -1324,7 +1323,6 @@ export interface EtatDeJeu {
   /** Tir de batterie en cours (MDG 14 : Test d'équipage des Artilleurs → volée sur la cible). */
   pendingShipBattery: PendingShipBattery | null;
   /** Chanson de marin en cours (Talent, MDG 09 l.32-40 : choix de la chanson + Test de Divertissement (Chant)). */
-  pendingShanty: PendingShanty | null;
   // (Psychologie de combat : cascade de Round, cf. openRoundStartPsych/openRoundEndCascade.)
   /** Modale d'ordre de Round en attente (Chance, 3e usage : pré-emption d'initiative). */
   pendingRoundStart: { round: number; readyBySeat?: Record<number, boolean> } | null;
@@ -1375,8 +1373,6 @@ export interface EtatDeJeu {
   /** Système de Faveurs (LDB 23 l.139-151, #509) — contrepartie future acceptée en échange d'une
    *  aide immédiate ; persistée SOURCE UNIQUE, même patron que `bank`/`pendingOrders`. */
   favors: Favor[];
-  /** Jet d'Activité en attente (Revenus / lancer d'Artisanat — modale, fabrique rollFlow). */
-  pendingActivity: PendingActivity | null;
   /** Combat de masse / Puissance de Bataille (ADE II 08) : état de la bataille abstraite en cours
    *  (Puissance des deux armées, Round, Scènes) — null hors bataille. */
   massBattle: MassBattleState | null;

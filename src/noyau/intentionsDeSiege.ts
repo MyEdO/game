@@ -104,9 +104,6 @@ const OUVERTURE_DES_FLUX = {
   soins: { parInvite: ['cliquerLaCase', 'fenetreChoisir', 'ouvrirLeMedecin'] },
   chirurgie: { interne: 'medicFlow.lancerLActeDeSoin (jetLancer d’un acte d’opération ou de sa reprise)' },
   test: { parMonde: ['tenterLeTest'], interne: 'effets/testDuFlux.openSkillTest (Effet de scène, dialogue, consommable)' },
-  // Interlude : le choix `interlude.pratiquer`, au siège du héros (`CHOIX_DES_FENETRES`).
-  activite: { parInvite: ['fenetreChoisir'] },
-  chansonDeMarin: { parInvite: ['chanterLaChanson'] },
 } as const;
 type FluxOuverts = keyof typeof OUVERTURE_DES_FLUX;
 const _ouvertureTotale: Record<FluxMono, Ouverture> & Record<Exclude<FluxOuverts, FluxMono>, never> = OUVERTURE_DES_FLUX;

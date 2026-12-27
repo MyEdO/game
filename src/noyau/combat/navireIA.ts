@@ -9,11 +9,11 @@ import type { Dir8 } from '../../geometry/dir8';
 import { corpsDe, auContact, directionDesCorps } from '../monde/footprint';
 import { portDe } from '../../engine/actesReconnus';
 import { enfreint, franchirLaConscience } from '../infraction';
-import { knownShanties } from '../../engine/combatFeatures/dispatch';
 import type { GameOp } from '../../engine/ops';
 import { refLabel } from '../../data/schemas/catalogue/libelles';
 import { occupantsExposes, tireLaCoque } from '../../engine/shipCritical';
-import { auditoireDuChant, chanteurDuNavire } from '../shipCrew';
+import { ouvrirLaChanson } from './chansonDeMarin';
+import { auditoireDuChant, chansonsConnues, chanteurDuNavire } from '../shipCrew';
 import { inBattleId } from '../monde/combatants';
 import { garanti } from '../../lib/garanti';
 import { campOf, effectivelyHostile } from '../../engine/relations';
@@ -252,7 +252,8 @@ function manoeuvrerLaCoque(get: Get, set: SetFn, ship: Combatant, meneur: Combat
   const heading = capEnCombat(get(), ship.id) ?? 'N';
   const vers = directionDesCorps(scene, corpsDe(ship)!, corpsDe(target)!, get().catalogue);
   const distMetres = distanceDeCombat(scene, ship, target, cat) * mpt;
-  entonnerLaChanson(get, ship);
+  entonnerLaChanson(get, set, ship);
+  if (combatAdvanceBlocked(get())) return 'fenetre';
   // Chaque chef de pièce sans tour propre recharge la sienne ; une fenêtre ouverte reprend le tour à sa clôture. MDG 14 l.37
   for (let recharge = rechargeDuTour(ship, battle, undefined, get().catalogue), chef = ''; recharge && recharge.porteur.id !== chef; recharge = rechargeDuTour(ship, get().battle!, undefined, get().catalogue)) {
     const { arme, porteur } = recharge;
@@ -287,9 +288,9 @@ function manoeuvrerLaCoque(get: Get, set: SetFn, ship: Combatant, meneur: Combat
   return null;
 }
 
-/** Le chant du navire que conduit l'IA, par les verbes du joueur : la chanson connue qui vaut le plus à qui l'entend, si elle
+/** Le chant du navire que conduit l'IA : la chanson connue qui vaut le plus à qui l'entend, si elle
  *  vaut quelque chose. MDG 09 l.32-40 */
-function entonnerLaChanson(get: Get, ship: Combatant): void {
+function entonnerLaChanson(get: Get, set: SetFn, ship: Combatant): void {
   const { battle, scene, catalogue, net, gameTime } = get();
   if (!battle || !actionGate('chanson-de-marin', { active: ship, battle, scene, netMode: net.mode, gameTime, catalogue }).ok) return;
   const chanteur = garanti(chanteurDuNavire(ship, battle, catalogue), ship.id, 'chanteur du navire');
@@ -297,17 +298,12 @@ function entonnerLaChanson(get: Get, ship: Combatant): void {
   const refEnemy = battle.combatants.find((c) => effectivelyHostile(ship, c) && !isVehicle(c) && !isOutOfAction(c, catalogue)) ?? null;
   const gain = (ops: readonly GameOp[] | undefined, qui: readonly Combatant[]): number => (ops ?? []).reduce((n, op) =>
     n + qui.reduce((m, c) => m + opValue(op, chanteur, c, { refEnemy, horizon: HORIZON_DE_BENEFICE, catalogue, combatants: battle.combatants, scene }), 0), 0);
-  const choix = maxBy(knownShanties(chanteur, catalogue), (id) => {
+  const choix = maxBy(chansonsConnues(chanteur, catalogue), (id) => {
     const chanson = entreeDe('seaShanties', id, catalogue);
     return gain(chanson?.crewOps, equipage) + gain(chanson?.captainOps, officiers);
   });
   if (!choix || choix.value <= 0) return;
-  jouerSousLePiloteIA(get, ship, (a) => {
-    a.chanterLaChanson(ship.id);
-    a.jetRegler('chansonDeMarin', 'chanson', choix.item);
-    a.jetLancer('chansonDeMarin');
-    a.jetValider('chansonDeMarin');
-  });
+  jouerSousLePiloteIA(get, ship, () => ouvrirLaChanson(get, set, ship, choix.item));
 }
 
 /** `c` marche-t-il jusqu'au contact d'une de `cibles`, debout ou `aTerre` (`terrainsFermesA`) ? */

@@ -18,7 +18,8 @@ import { modalOwnerOf } from './modalArbiter';
 import { fermerLeSiege, seatOwns } from './sieges';
 import { setCadence, resetCadence } from '../engine/cadence';
 import { etatInitialDuJeu, initialNet, type Jeu } from './etat';
-import { cascadeDeTest } from './cascade.testkit';
+import { cascadeDeTest, TESTE_DE_TEST } from './cascade.testkit';
+import { ACTIVITE_KIND } from './interlude/activite';
 import { GUEST_INTENTS } from './intentionsDeSiege';
 import { TAILLE_DU_GROUPE_DE_TEST } from './banc.testkit';
 
@@ -341,9 +342,9 @@ describe('Activités d’interlude en coop (audit M7/M8) — chacun mène SES h�
   });
 
   it('modale de jet d’Activité (arbitre M8) : owner = héros du pending', () => {
-    const s = interludeState({ pendingActivity: { heroId: 'h2', kind: 'catalog', activityId: 'revenus' } as Jeu['pendingActivity'] });
+    const s = interludeState({ pendingCascade: cascadeDeTest([{ id: 'a', kind: ACTIVITE_KIND, actorId: 'h2', rollLabel: 'Test', teste: TESTE_DE_TEST, difficulty: 'intermediaire', target: 40, result: null }]) });
     expect(modalOwnerOf(s)).toBe('h2');
-    expect(intentAllowedFor(s, 1, 'jetLancer', ['activite'])).toBe(true);
-    expect(intentAllowedFor(s, 0, 'jetLancer', ['activite'])).toBe(false);
+    expect(intentAllowedFor(s, 1, 'jetLancer', ['cascade', 'a'])).toBe(true);
+    expect(intentAllowedFor(s, 0, 'jetLancer', ['cascade', 'a'])).toBe(false);
   });
 });

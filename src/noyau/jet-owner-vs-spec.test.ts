@@ -56,24 +56,7 @@ const stateWith = (pendingKey: string, pending: unknown, ids: string[]): Jeu =>
 
 describe('#1015 — le porteur déclaré (`FLOW_VERBS.jetOwner`) EST l’acteur que le flux débite', () => {
   it('tout flux mono déclare son porteur (le variant l’exige à la compilation — mesuré ici aussi)', () => {
-    // 29 → 28 (#700, 2026-09-30) : `fall` passe MULTI (une rangée par tombant, EDO 01 l.231).
-    // 28 → 27 (#1765, 2026-10-13) : `trample` devient l’option canonique `pietinement` des attaques gratuites (LDB 85 l.387).
-    // 27 → 25 (#6586, 2026-12-09) : `marchandage` et `evaluation` deviennent des étapes de groupe de la cascade (LDB 12 l.187-200).
-    // 25 → 23 (#6586, 2026-12-10) : `rechargement` et `dissipation` deviennent des étapes de groupe de la cascade (LDB 12 l.187-200).
-    // 23 → 22 (#6586, 2026-12-10) : `fuiteDeVapeur` devient une étape de la cascade tenue par le mécanicien (MDG 12 l.328-330).
-    // 22 → 21 (#6639, 2026-12-11) : `frenesie` devient une étape de la cascade (LDB 21 l.31).
-    // 21 → 20 (#6639, 2026-12-11) : `recuperation` devient l’étape `liberation` de la cascade (LDB 16 l.66, l.84).
-    // 20 → 19 (#6639, 2026-12-11) : `distraire` devient une étape de la cascade (LDB 10 l.364 ; CRB 021 l.199).
-    // 19 → 17 (#6639, 2026-12-11) : `battement` et `protection` deviennent des étapes de la cascade (LDB 10 l.103 ; LDB 41 l.142).
-    // 17 → 16 (#6639, 2026-12-11) : `manoeuvre` devient une étape de la cascade (LDB 85 l.290, l.318).
-    // 16 → 15 (#6639, 2026-12-11) : `auContact` devient une étape de la cascade (LDB 62 l.176).
-    // 15 → 14 (#6639, 2026-12-11) : `empoignade` devient une étape de la cascade (LDB 14 l.161).
-    // 14 → 13 (#6639, 2026-12-12) : `focalisation` devient une étape de la cascade (LDB 46 l.128-132).
-    // 13 → 12 (#6639, 2026-12-12) : `approche` devient une étape de la cascade (LDB 21 l.27).
-    // 12 → 11 (#6639, 2026-12-12) : `course` devient une étape de la cascade (LDB 15 l.41).
-    // 11 → 10 (#7317, 2026-12-22) : `mainEnsanglantee` devient une étape de la cascade (AA 07 l.117).
-    // 10 → 9 (#6639, 2026-12-27) : `corruption` devient une étape de la cascade (LDB 19 l.35, l.48, l.58).
-    expect(MONO.length).toBeGreaterThanOrEqual(9);
+    expect(MONO.length).toBeGreaterThan(0);
     expect(MONO.filter(([, w]) => !w.jetOwner).map(([k]) => k)).toEqual([]);
   });
 

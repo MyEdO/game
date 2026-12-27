@@ -1201,12 +1201,6 @@ const LECTEURS: Record<FlowKey, (s: Jeu & Partial<CatalogueDeLaPartie>, cat: Cat
     const p = s.pendingTest;
     return p && vue('test', [ligne(p.actorId, libelleDuTestDeScene(p), p.roll != null ? { ...cibleMesuree(p), roll: p.roll, sl: p.sl, success: p.success } : null, p, { reference: referenceDuSujet(p.sujet), mods: p.mods, modsDR: surLeDR(s, p.actorId, { ...p, teste: designeDuSujet(p.sujet) }, p.roll != null ? p : null, cat), sources: p.sources, support: p.support }, cat)]);
   },
-  activite: (s, cat) => {
-    const pa = s.pendingActivity;
-    return pa && vue('activite', [ligne(pa.heroId, pa.skillLabel, pa.roll != null ? { ...cibleMesuree(pa), roll: pa.roll, sl: pa.sl, success: pa.success } : null, pa.ligne,
-      { reference: referenceDuSujet(pa.teste), mods: pa.ligne.mods, modsDR: surLeDR(s, pa.heroId, { ...pa, modsDR: pa.ligne.modsDR }, pa.roll != null ? pa : null, cat) }, cat)]);
-  },
-  chansonDeMarin: (s, cat) => s.pendingShanty && vue('chansonDeMarin', [ligneFixe(s.pendingShanty.singerId, 'chant', s.pendingShanty.result, undefined, undefined, cat)]),
   manoeuvreDuNavire: (s, cat) => s.pendingShipManeuver && vue('manoeuvreDuNavire', rangees(manoeuvreSansTest(s) ? [] : s.pendingShipManeuver.participants, (p) => rangeeDEquipage(s, p, cat))),
   tirDeBatterie: (s, cat) => {
     const p = s.pendingShipBattery;

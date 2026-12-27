@@ -2,7 +2,7 @@ import type { FireArc, ContexteDEquipage, LigneDeDR } from '../../engine/types';
 import type { LaissezPasser } from '../../engine/actesReconnus';
 import type { RefusNonTentable } from '../../engine/journal';
 import type { PairedSense } from '../../engine/ops';
-import type { JetPose, JetTente } from '../../engine/tests';
+import type { JetTente } from '../../engine/tests';
 import type { RollParticipant, MultiPending } from '../rollFlowFactory';
 import type { RefDesignee } from '../../data/schemas/grammaire/ref';
 
@@ -67,17 +67,4 @@ export interface PendingShipManeuver extends MultiPending<ShipManeuverParticipan
   undercrew?: { dr: number; capSuccesMinime: boolean };
   /** DR plats du navire au total du Test d'équipage (`drPlatsDEquipage`). */
   extraDR?: number;
-}
-/** CHANSON DE MARIN en attente (Talent, MDG 09 l.32-40) : le chanteur choisit sa chanson CONNUE (pré-jet,
- *  OptionChooser — specs du Talent) puis lance son Test de **Divertissement (Chant)** ; sur un succès,
- *  l'effet (`crewOps`/`captainOps` de `sea-shanties.json`) est posé sur TOUT l'équipage pour
- *  « trois minutes plus un nombre de minutes égal au DR » (l.38). Une chanson par QUART (l.40). */
-export interface PendingShanty {
-  shipId: string;
-  singerId: string;
-  /** Chanson choisie (id `sea-shanties.json`) — null tant que le chanteur n'a pas choisi (pré-jet). */
-  shantyId: string | null;
-  result: JetPose | null;
-  rerolled?: boolean;
-  forcee?: true;
 }

@@ -8,7 +8,7 @@ import { describe, it, expect } from 'vitest';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineCascade } from './cascade.testkit';
-import { pratiquer, expertDeTest } from './interlude.testkit';
+import { pratiquer, expertDeTest, activiteOuverte } from './interlude.testkit';
 import { createHero } from '../engine/character';
 import { adresseDeCreation } from '../engine/adresseDeCreation';
 import { makeRNG } from '../engine/dice';
@@ -261,7 +261,7 @@ describe('Changement de carrière (CRB 048 l.72)', () => {
 describe('Entraînement et Apprentissage hors carrière (CRB 048 l.214-226)', () => {
   function interlude(h: Combatant) {
     const banc = ouvrirLeBanc();
-    banc.setState({ party: [h], battle: null, interlude: null, bank: [], pendingOrders: [], pendingActivity: null, journal: [] });
+    banc.setState({ party: [h], battle: null, interlude: null, bank: [], pendingOrders: [], pendingCascade: null, journal: [] });
     banc.getState().lancerLaScene(testScene());
     creditBourse(banc.getState, banc.setState, h.id, fromBrass(100_000));
     banc.getState().ensemencerLeTirage(13);
@@ -289,7 +289,7 @@ describe('Entraînement et Apprentissage hors carrière (CRB 048 l.214-226)', ()
     expect(o.xpCost).toBe(100);
     const avant = argent();
     pratiquer(banc.getState, lu().id, 'learn-5e', { talentId: cleDuTalentAApprendre(o), tuteur: 4 });
-    expect(banc.getState().pendingActivity, 'aucun Test ne s’ouvre').toBeNull();
+    expect(activiteOuverte(banc.getState()), 'aucun Test ne s’ouvre').toBeNull();
     expect(lu().talents.find((t) => t.talentId === o.id)?.times).toBe(1);
     expect(lu().xp).toBe(100_000 - 100);
     expect(avant - argent()).toBe(4 * PA_PER_SC);

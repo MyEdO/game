@@ -28,7 +28,17 @@ import type { EntreeDuJournal } from '../engine/journal';
 import { avecLaPosition } from './compagnies';
 import { avecLEntreprise, entrepriseDe, entrepriseDuHeros, entrepriseSuspendue, refusDeLEntrepriseDeDepart } from './entreprises';
 import { COUTS_DE_L_INTERLUDE, refusDuChoix, reglageDuChoixDeFenetre } from './choixDeFenetre';
-import { outiller, pratiquer, tirerSansEffet, type Composee, ouvrageDe, ouvrageDObjet, approcherLesOuvrages } from './interlude.testkit';
+import {
+  outiller,
+  pratiquer,
+  tirerSansEffet,
+  type Composee,
+  ouvrageDe,
+  ouvrageDObjet,
+  approcherLesOuvrages,
+  issueDActivite,
+  idDeLActivite,
+} from './interlude.testkit';
 import { activiteDuVerbe } from './verdictsDInterlude/accueil';
 import { inventionsPlanifiees } from './verdictsDInterlude/inventions';
 import { preJetDActivite, testDeGain } from './verdictsDInterlude/voiesDuTest';
@@ -190,9 +200,9 @@ describe('la gravure à l’atelier d’autrui doit une Faveur Mineure (DPG 33 l
   const graver = (banc: Banc) => pratiquer(banc.getState, A, GRAVER, { itemUid: lui(banc).items!.find((i) => i.trappingId === 'epee')!.uid, qualites: [DECOUPE] });
   const seances = (banc: Banc, ...sls: number[]) => sls.forEach((sl) => {
     pratiquer(banc.getState, A, GRAVER);
-    banc.actions.jetLancer('activite');
-    banc.setState((s) => ({ pendingActivity: { ...s.pendingActivity!, roll: 12, success: verdictFixe(true), sl: drFixe(sl) } }));
-    banc.actions.jetValider('activite');
+    banc.actions.jetLancer('cascade', idDeLActivite(banc.getState()));
+    banc.setState((s) => issueDActivite(s, { roll: 12, success: verdictFixe(true), sl: drFixe(sl) }));
+    banc.actions.jetValider('cascade');
     draineEtapes(banc.getState, 5, undefined, (e) => (e.kind === 'choixDeFlux' ? 'oui' : undefined));
   });
 
@@ -417,9 +427,9 @@ describe('l’atelier d’une Entreprise (ADE3 11 l.19)', () => {
     fonder(banc, refKey('metier', 'ingenieur'));
     expect(plan()).toEqual([20]);
     pratiquer(banc.getState, A, activiteDuVerbe(lui(banc), 'invention', CAT)!.id, { ouvrage: 'pistolet-a-repetition' });
-    banc.actions.jetLancer('activite');
-    banc.actions.jetImposerLeResultat('activite', 5);
-    banc.actions.jetValider('activite');
+    banc.actions.jetLancer('cascade', idDeLActivite(banc.getState()));
+    banc.actions.jetImposerLeResultat('cascade', 5, idDeLActivite(banc.getState()));
+    banc.actions.jetValider('cascade');
     const [{ materiaux }] = inventionsPlanifiees(lui(banc), CAT);
     const avant = brass(banc);
     pratiquer(banc.getState, A, ARTISANAT);

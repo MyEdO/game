@@ -35,7 +35,7 @@ import type { Combatant } from '../engine/types';
 import type { Flow } from '../engine/flowCore';
 import { withBourseMoney } from '../engine/bourse';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
-import { outiller, pratiquer, tirerSansEffet } from './interlude.testkit';
+import { outiller, pratiquer, tirerSansEffet, issueDActivite, idDeLActivite } from './interlude.testkit';
 import { reparerDeFortune } from '../engine/critiquesAuRegistre';
 import { applierDe } from './cascade';
 import { navireVise } from './navireOps';
@@ -296,10 +296,10 @@ function interlude(fixtures: Partial<Record<'trappings.json', readonly unknown[]
 
 /** Lance l'Activité en attente, pose son Round à `dr` DR, réussi si `dr >= 0`, puis l'applique ; rend les entrées qu'il écrit. */
 function roundDActivite(dr: number): EntreeDuJournal[] {
-  g().jetLancer('activite');
-  banc.setState({ pendingActivity: { ...g().pendingActivity!, roll: dr >= 0 ? 1 : 99, success: verdictFixe(dr >= 0), sl: drFixe(dr) } });
+  g().jetLancer('cascade', idDeLActivite(g()));
+  banc.setState((s) => issueDActivite(s, { roll: dr >= 0 ? 1 : 99, success: verdictFixe(dr >= 0), sl: drFixe(dr) }));
   const j0 = g().journal.length;
-  g().jetValider('activite');
+  g().jetValider('cascade');
   return g().journal.slice(j0).map(({ deFixe: _pose, ...e }) => e as EntreeDuJournal);
 }
 

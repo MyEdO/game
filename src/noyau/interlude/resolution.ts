@@ -1,18 +1,16 @@
 import { herosDeLInterlude } from '../compagnies';
 import { touchActors } from '../combatOrParty';
-import { ecrireActeur, ecrireLePorteur, porteurParId } from '../monde/combatants';
+import { ecrireActeur, ecrireLePorteur } from '../monde/combatants';
 import type { Jeu } from '../etat';
 import { entreeDeFait, faitDAcquis, faitDeConnaissance, faitDObjet } from '../../engine/faits';
 import type { ConnaissanceDObjet } from '../../engine/faits';
 import { garanti } from '../../lib/garanti';
-import { isImpressiveSuccess, isImpressiveFailure, isAstoundingSuccess, isAstoundingFailure, ECHEC_SANS_JET } from '../../engine/tests';
+import { isImpressiveSuccess, isImpressiveFailure, isAstoundingSuccess, isAstoundingFailure, ECHEC_SANS_JET, estJete } from '../../engine/tests';
 import { aggregateBatchRolls } from '../cascade';
 import { jouerLesOpsDuMonde } from '../opsDuMonde';
 import { estOpDuMonde } from '../../engine/faitsDOp';
 import { drainPendingLog } from '../effets/journal';
 import { jouerDesOps } from '../effets/ops';
-import { jouerFlowEntier } from '../effets/marche';
-import { runFlow } from '../effets/effets';
 import { resoudreLeDressage } from '../dressageDInterlude';
 import { chantierDe, cumulerLOuvrage, depenserDesActivites, differerALaCloture } from '../opsDIntermede';
 import type { Cloture, SoupconDObjet } from '../pendings/cloture';
@@ -44,7 +42,6 @@ import { applyOps, entreeSansObjet, gelerOpsCtx, reussiteSansObjet } from '../..
 import type { GameOp } from '../../engine/ops';
 import { issueDeMarge, issueDeTest } from '../../engine/issueDeTest';
 import type { IssueDeTest } from '../../engine/issueDeTest';
-import { jouerLIssueDuTest } from '../triggeredEffects';
 import { subirLEnergieEtrangere } from '../combat/enchainement';
 import { energieDe } from '../../engine/energieEtrangere';
 import { cleDuSortAApprendre } from '../depenseDePx';
@@ -65,9 +62,9 @@ import type { EntreeDuJournal } from '../../engine/journal';
 import { paireDeLArtefact, etapesDuProduitFini, porterLePlan, seanceDeLOuvrage } from './ouvrages';
 import type { ResolverResult } from './revenus';
 import { gagnerLesRevenus, regagnerUnStandingAuxRevenus, compteCommeLesRevenus, mecenatPayout } from './revenus';
-import type { PendingActivity } from './activite';
+import type { ActiviteJetee } from './activite';
 import type { InterludeHeroState } from './etat';
-import { activitySource } from './activite';
+import { activitySource, heroState } from './activite';
 import { apprendreLeTalent, payerLeTuteur } from './entrainement';
 import { depenserPourLaReputation, FOULE_ACQUISE } from './reputation';
 import { INTERLUDE_PURPOSE } from './budget';
@@ -91,10 +88,7 @@ export const appliquerLaSeance: CascadeApplier = (get, set, step, _hero, sctx) =
     const def = garanti(activityById(chantier.ouvrage.activite, cat), chantier.ouvrage.activite, 'Activité de l’artefact');
     const issue = issueDeTest(ECHEC_SANS_JET, { gagne: jet.success, net: jet.sl }, cat);
     const suites = matchOutcomes(def, { issue, roll: null }, cat).flatMap(({ consequence }) => consequence ?? []);
-    if (!suites.length) return { applique };
-    get().ecrireAuJournal(applique);
-    jouerLesSuitesDIssue(get, set, suites, def, vise.ouvrageDe, issue, vise.chantier);
-    return { applique, dejaDites: true };
+    return { applique, ...(suites.length ? { suite: [suiteDeLIssue(suites, def, vise.ouvrageDe, issue, vise.chantier)] } : {}) };
   }
   const insert = etapesDuProduitFini(vise, step.icon, (role, { label }) => {
     const jete = garanti(paire[role === 'savant' ? 0 : 1], role, 'Test du créateur');
@@ -126,8 +120,8 @@ function prendreLesRevenus(get: Get, set: Set, h: Combatant, pct: number, prise:
 
 /** Les Revenus que vaut l'Activité `pa` pour le héros dont la carrière la compte comme telle (`compteCommeRevenus`) :
  *  toute la part sur une réussite de l'Activité, la moitié sur son échec ; rien pour un autre héros. CRB 048 l.131, l.153 */
-function revenusDeLActivite(get: Get, set: Set, pa: PendingActivity, h: Combatant, reussie: boolean): ResolverResult {
-  const def = pa.activityId === undefined ? undefined : activityById(pa.activityId, get().catalogue);
+function revenusDeLActivite(get: Get, set: Set, pa: ActiviteJetee, h: Combatant, reussie: boolean): ResolverResult {
+  const def = activityById(pa.activityId, get().catalogue);
   return compteCommeLesRevenus(def, h) ? prendreLesRevenus(get, set, h, reussie ? 100 : 50, { gain: { carriere: h.career, reussi: reussie } }) : { lines: [] };
 }
 
@@ -136,14 +130,15 @@ const ownedByInterlude = (r: ActivityResolver): r is ResolverOf<'interlude'> => 
 
 /** Dispatch des résolveurs BESPOKE d'issue d'Activité (`ActivityDef.resolver` + bandes `resolver`) —
  *  chacun RÉUTILISE une logique PURE existante et implémente la règle RAW vérifiée. Le `patch` porte
- *  les deltas d'état d'interlude (le `set` final est fait par `jetValider('activite')`). FERMÉ sur le
+ *  les deltas d'état d'interlude (le `set` final est fait par `appliquerLActivite`). FERMÉ sur le
  *  sous-ensemble POSSÉDÉ par l'interlude (`RESOLVER_OWNER`) : un résolveur d'une autre famille qui
  *  arriverait ici est une erreur de routage, elle CRIE. */
-function runActivityResolver(get: Get, set: Set, resolver: ActivityResolver, pa: PendingActivity, h: Combatant, st: InterludeHeroState, bande?: Pick<OutcomeBand, 'payoutPct'>): ResolverResult {
+function runActivityResolver(get: Get, set: Set, resolver: ActivityResolver, pa: ActiviteJetee, h: Combatant, st: InterludeHeroState, bande?: Pick<OutcomeBand, 'payoutPct'>): ResolverResult {
   if (!ownedByInterlude(resolver)) {
     throw new Error(`résolveur ${resolver} (famille ${RESOLVER_OWNER[resolver]}) invoqué par le dispatch d'INTERLUDE`);
   }
   const cat = get().catalogue;
+  const def = garanti(activityById(pa.activityId, cat), pa.activityId, 'Activité du catalogue');
   switch (resolver) {
     case 'dressageAnimal': {
       if (!pa.success || !pa.dressage) return { lines: [] };
@@ -154,10 +149,9 @@ function runActivityResolver(get: Get, set: Set, resolver: ActivityResolver, pa:
       // à `income` qui compte son propre Statut (`statut`) n'en a que le gain, sauf à compter comme les Revenus ; les Revenus par une Source de
       // l'Entreprise du héros, au Statut de la Source, la Source notée pour son repos. LDB 08 l.110-118 ; LDB 23 l.191 ;
       // CRB 048 l.143-155 ; Lustria 88 l.49-52 ; ADE3 06 l.40 ; ADE3 18 l.27 ; ADE3 19 l.25
-      const def = pa.activityId === undefined ? undefined : activityById(pa.activityId, cat);
       const pct = bande?.payoutPct ?? 100;
       const gain = { carriere: carriereDesRevenus(h, pa.identite, cat), reussi: pa.success, parTalent: pa.parTalent };
-      if (def?.statut) return compteCommeLesRevenus(def, h) ? prendreLesRevenus(get, set, h, pct, { statut: def.statut, gain }) : gagnerLesRevenus(get, set, h, pct, { statut: def.statut });
+      if (def.statut) return compteCommeLesRevenus(def, h) ? prendreLesRevenus(get, set, h, pct, { statut: def.statut, gain }) : gagnerLesRevenus(get, set, h, pct, { statut: def.statut });
       const source = sourceDuHeros(get(), h.id, pa.sourceId);
       const emprunt = pa.identite === undefined ? undefined : { ...garanti(entreeDe('careerLevels', pa.identite, cat), pa.identite, 'identité').status, impose: true } as const;
       const revenus = prendreLesRevenus(get, set, h, pct, source ? { statut: source.statut, sourceId: source.id } : { statut: emprunt, gain });
@@ -173,7 +167,7 @@ function runActivityResolver(get: Get, set: Set, resolver: ActivityResolver, pa:
       // Tuteur payé dans TOUS les cas — débité APRÈS l'écriture des PX (`depenserPx`) : la Bourse se lit
       // sur l'acteur écrit (`actorIn`).
       const tuteur = garanti(prixDeLEtape(get(), pa, h.id), cle, 'prix du tuteur');
-      const sourceDuTuteur = { entite: garanti(activitySource(pa), cle, 'Activité du tuteur') };
+      const sourceDuTuteur = { entite: activitySource(pa) };
       if (pa.success) {
         // Achat jugé avant la confirmation (`refusDeConfirmerLActivite`) : sans Talent acquis, rien n'est débité.
         const ligne = apprendreLeTalent(get, set, h, cle, tuteur, sourceDuTuteur);
@@ -188,7 +182,6 @@ function runActivityResolver(get: Get, set: Set, resolver: ActivityResolver, pa:
     }
     case 'reparationDArmure': {
       // ADE3 24 l.26-30 ; ADE3 22 l.27
-      const def = garanti(activityById(garanti(pa.activityId, resolver, 'Activité du catalogue'), cat), resolver, 'Activité du catalogue');
       const travail = ciblesDActivite(get(), h, def).armures.find((x) => x.cle === pa.itemUid);
       if (!travail || !pa.success || pa.sl <= 0) return { lines: [] };
       const { item, pour } = travail;
@@ -200,7 +193,7 @@ function runActivityResolver(get: Get, set: Set, resolver: ActivityResolver, pa:
       const fait = pour
         ? faitDObjet(h, objetTenu(item), 'ajustee', pointsRendus, pointsRendus < total ? { reste: total - pointsRendus } : {})
         : faitDObjet(h, objetTenu(item), 'reparee', pointsRendus);
-      return { lines: [entreeDeFait(h, fait, activite ? { entite: activite } : undefined)] };
+      return { lines: [entreeDeFait(h, fait, { entite: activite })] };
     }
     case 'identify': {
       // ADE II 04 l.43-52 ; paliers du cœur, CRB 024 l.97-108
@@ -208,7 +201,7 @@ function runActivityResolver(get: Get, set: Set, resolver: ActivityResolver, pa:
       const it = (h.items ?? []).find((i) => i.uid === pa.itemUid);
       if (!it) return { lines: [] };
       const activite = activitySource(pa);
-      const apprend = (x: ConnaissanceDObjet) => ({ lines: [entreeDeFait(h, faitDeConnaissance(h, objetTenu(it), x), activite ? { entite: activite } : undefined)] });
+      const apprend = (x: ConnaissanceDObjet) => ({ lines: [entreeDeFait(h, faitDeConnaissance(h, objetTenu(it), x), { entite: activite })] });
       if (pa.success) {
         if (isImpressiveSuccess(pa.success, pa.sl, paliers) || pa.sl < paliers.normal) { // ADE II 04 l.45-46, l.48
           revelerLObjet(it);
@@ -219,7 +212,7 @@ function runActivityResolver(get: Get, set: Set, resolver: ActivityResolver, pa:
         return apprend({ issue: 'identifiee', valeur: 1 });
       }
       if (isImpressiveFailure(pa.success, pa.sl, paliers)) { // ADE II 04 l.51-52
-        return { lines: seMeprendre(get, set, h, { objet: it.uid, ...(activite ? { activite } : {}), nombre: isAstoundingFailure(pa.success, pa.sl, paliers) ? 2 : 1, soupcons: [] }) };
+        return { lines: seMeprendre(get, set, h, { objet: it.uid, activite, nombre: isAstoundingFailure(pa.success, pa.sl, paliers) ? 2 : 1, soupcons: [] }) };
       }
       if (pa.sl <= -2) return apprend({ issue: 'meprise', valeur: 0 }); // ADE II 04 l.50-52
       return { lines: [] }; // ADE II 04 l.49
@@ -230,15 +223,14 @@ function runActivityResolver(get: Get, set: Set, resolver: ActivityResolver, pa:
       const maitrisee = it.trappingId;
       set((s) => ecrireLePorteur(s, h.id, (c) => ({ ...c, masteredWeapons: [...new Set([...(c.masteredWeapons ?? []), maitrisee])] })));
       const activite = activitySource(pa);
-      return { lines: [entreeDeFait(h, faitDAcquis(h, { quoi: 'maitrise', objet: objetTenu(it) }, false), activite ? { entite: activite } : undefined)] };
+      return { lines: [entreeDeFait(h, faitDAcquis(h, { quoi: 'maitrise', objet: objetTenu(it) }, false), { entite: activite })] };
     }
     case 'identifyByResearch': {
       // ACE 12 l.33-42 ; paliers du cœur, CRB 024 l.97-108
-      const def = garanti(activityById(pa.activityId ?? '', cat), h.id, 'Activité du jet');
       const it = ciblesDActivite(get(), h, def).artefacts.find((i) => i.uid === pa.itemUid);
       if (!it) return { lines: [] };
       const activite = activitySource(pa);
-      const apprend = (x: ConnaissanceDObjet) => ({ lines: [entreeDeFait(h, faitDeConnaissance(h, objetTenu(it), x), activite ? { entite: activite } : undefined)] });
+      const apprend = (x: ConnaissanceDObjet) => ({ lines: [entreeDeFait(h, faitDeConnaissance(h, objetTenu(it), x), { entite: activite })] });
       if (pa.sl >= getTestPolicy(cat).paliers.impressionnant) {
         revelerLObjet(it);
         it.magicKnown = true;
@@ -275,7 +267,7 @@ function runActivityResolver(get: Get, set: Set, resolver: ActivityResolver, pa:
       const entite = activitySource(pa);
       return depenserPourLaReputation(get, set, h, pa.costBrass ?? 0,
         isAstoundingSuccess(pa.success, pa.sl, getTestPolicy(cat).paliers) ? 2 : pa.success ? 1 : isAstoundingFailure(pa.success, pa.sl, getTestPolicy(cat).paliers) ? -1 : 0,
-        entite && { entite });
+        { entite });
     }
     case 'dissensionScout': {
       // Semer la dissension (LDB 23 l.236-248), 1ʳᵉ des DEUX Activités requises : Ragot Accessible
@@ -298,7 +290,7 @@ function runActivityResolver(get: Get, set: Set, resolver: ActivityResolver, pa:
       // Plan d'une invention : CRB 048 l.165, l.169
       const id = garanti(pa.invention, h.id, 'invention du Plan');
       const bonus = Math.max(0, pa.sl);
-      if (pa.success) porterLePlan(get, h, garanti(activityById(pa.activityId ?? '', cat), h.id, 'Activité du Plan'), id, bonus);
+      if (pa.success) porterLePlan(get, h, def, id, bonus);
       const plan = { genre: 'ouvrage', cible: h.id, camp: campOf(h), ouvrage: { id }, etape: 'planifie' } as const;
       return { lines: [entreeDeFait(h, pa.success ? { ...plan, valeur: 1, bonus } : { ...plan, valeur: -1 })] };
     }
@@ -379,35 +371,29 @@ function jouerLesOpsDIssue(get: Get, set: Set, h: Combatant, ops: GameOp[], def:
   return lines;
 }
 
-/** Joue les `suites` de l'issue `issue` de l'Activité `def`, portées par le héros `heroId` et l'ouvrage `ouvrage` de la séance. DPG 33 l.49 */
-function jouerLesSuitesDIssue(get: Get, set: Set, suites: Flow[], def: ActivityDef, heroId: string, issue: IssueDeTest, ouvrage?: string): void {
-  if (suites.length) jouerFlowEntier(runFlow(get, set, { kind: 'sequence', etapes: suites }, def.label, { heroId, activite: def.id, ...(ouvrage === undefined ? {} : { ouvrage }) }, issue));
-}
+/** La clôture qui joue les `suites` de l'issue `issue` de l'Activité `def`, portées par le héros `heroId` et l'ouvrage `ouvrage` de la séance. DPG 33 l.49 */
+const suiteDeLIssue = (suites: Flow[], def: ActivityDef, heroId: string, issue: IssueDeTest, ouvrage?: string): Cloture =>
+  ({ verbe: 'reprendreFlow', flow: { kind: 'sequence', etapes: suites }, label: def.label, porteur: { heroId, activite: def.id, ...(ouvrage === undefined ? {} : { ouvrage }) }, issue });
 
-/** Applique le jet d'une Activité à résolveur confirmé (consomme l'Activité) ; une entrée d'offre se joue par son Flow
+/** Applique le Test jeté d'une Activité à résolveur (consomme l'Activité) ; une entrée d'offre se joue par son Flow
  *  (`pratiquer`), et un ouvrage avance ou s'achève (`seanceDeLOuvrage`). L'issue vient de la DONNÉE de l'`ActivityDef` — bandes `outcomes` (GameOp, `resolver` et `consequence` de bande) OU
  *  `resolver` DIRECT (Revenus/Artisanat/Apprentissage/Identification, sans table). Les `patch` des résolveurs sont
- *  ACCUMULÉS puis fusionnés dans l'unique écriture finale. */
-export function appliquerLActivite(get: Get, set: Set): void {
-  const pa = get().pendingActivity;
-  if (!pa || !pa.activityId) return;
-  const itl = get().interlude;
-  const st = itl?.perHero[pa.heroId];
-  const h = porteurParId(get(), pa.heroId);
-  const peche = h?.sinPoints ?? 0; // LDB 40 l.36, l.46
+ *  ACCUMULÉS puis fusionnés dans l'unique écriture finale ; les Flows de l'issue suivent ses lignes (`suite`). */
+export const appliquerLActivite: CascadeApplier = (get, set, { id, result, teste, meta }, h) => {
+  if (!estJete(result) || !teste || 'puissance' in teste) return;
+  const enCours = garanti(meta?.activiteEnCours, id, 'Activité du Test');
+  const pa: ActiviteJetee = { ...enCours, teste, jet: result, sl: result.sl, success: result.success };
+  const st = heroState(get(), pa.heroId);
   const def = activityById(pa.activityId, get().catalogue);
-  set({ pendingActivity: null });
-  if (refuseSi(get, set, (s) => refusDeConfirmerLActivite(s, pa))) return;
-  if (!itl || !st || !h || !def) return;
+  if (refuseSi(get, set, (s) => refusDeConfirmerLActivite(s, pa)) || !st || !h || !def) return;
   const lines: EntreeDuJournal[] = [];
   const closeOps: GameOp[] = [];
   const opsDuMonde: GameOp[] = [];
   let patch: Partial<InterludeHeroState> = {};
   const suites: Flow[] = [];
-  const source: EffectSource = { kind: 'activite', id: def.id };
+  const source = activitySource(pa);
   // La Maladresse choisit les bandes `on:'maladresse'` (`matchOutcomes`). LDB 12 l.127 ; ACE 12 l.15
-  const roll = garanti(pa.roll, pa.heroId, 'jet de l’Activité');
-  const issue = issueDeTest({ ...pa, roll }, { requis: 0 }, get().catalogue);
+  const issue = issueDeTest(result, { requis: 0 }, get().catalogue);
   // TT 11 l.114-120
   if (!pa.success) {
     const { artefacts, sorts } = ciblesDActivite(get(), h, def);
@@ -419,48 +405,41 @@ export function appliquerLActivite(get: Get, set: Set): void {
   const seance = pa.chantier && def.ouvrage ? seanceDeLOuvrage(get, set, pa, h, def) : undefined;
   if (seance) lines.push(...seance.lines);
   const outcomes = def.outcomes?.length || !def.resolver || !ownedByInterlude(def.resolver) ? def.outcomes : activiteDuVerbe(h, def.resolver, get().catalogue)?.outcomes;
-  // Résolveur DIRECT (pas de table d'issues) : Revenus/Apprentissage/Identification —
-  // ils agissent/consomment MÊME sur échec (RAW). Les résolveurs de BANDE restent dans la boucle.
-  if (def.resolver && !outcomes?.length) {
-    const r = runActivityResolver(get, set, def.resolver, pa, h, st);
+  const resoudre = (resolver: ActivityResolver, bande?: OutcomeBand): void => {
+    const r = runActivityResolver(get, set, resolver, pa, h, st, bande);
     lines.push(...r.lines);
     closeOps.push(...(r.closeOps ?? []));
-    if (r.patch) patch = { ...patch, ...r.patch };
-  } else {
-    // Défs à TABLE d'issues (bandes de DR).
-    const bands = matchOutcomes({ ...def, outcomes }, { issue, roll }, get().catalogue);
-    for (const band of bands) {
+    patch = { ...patch, ...r.patch };
+  };
+  // Résolveur DIRECT (pas de table d'issues) : Revenus/Apprentissage/Identification —
+  // ils agissent/consomment MÊME sur échec (RAW). Les résolveurs de BANDE restent dans la boucle.
+  if (def.resolver && !outcomes?.length) resoudre(def.resolver);
+  else {
+    for (const band of matchOutcomes({ ...def, outcomes }, { issue, roll: result.roll }, get().catalogue)) {
       if (band.note) lines.push(entreeDeNarration(dataLabel(band.note)));
       opsDuMonde.push(...(band.ops ?? []).filter(estOpDuMonde));
       lines.push(...jouerLesOpsDIssue(get, set, h, (band.ops ?? []).filter((o) => !estOpDuMonde(o)), def, issue));
       if (band.consequence) suites.push(band.consequence);
       if (band.payoutPct != null && pa.depotId) lines.push(...mecenatPayout(get, set, h, pa.depotId, band.payoutPct, { entite: source }));
-      if (band.resolver) {
-        const r = runActivityResolver(get, set, band.resolver, pa, h, st, band);
-        lines.push(...r.lines);
-        closeOps.push(...(r.closeOps ?? []));
-        if (r.patch) patch = { ...patch, ...r.patch };
-      }
+      if (band.resolver) resoudre(band.resolver, band);
     }
   }
-  // L'issue d'un Test d'Activité (chemin JOUEUR hors combat ; Crampes abdominales : rate l'Artisanat → Sonné,
-  // MSRC 16 l.152 ; LDB 17 l.81) se joue AVANT l'écriture UNIQUE, qui capte ses mutations. CADENCE-AWARE : `set` threadé → le
-  // sous-Test de FM (palier 2) d'un héros s'ouvre en MODALE de jet scène (`routeTriggeredTest` hors combat), qui SURVIT à
-  // l'écriture interlude/party finale (clés disjointes).
-  lines.push(...jouerLIssueDuTest(get, pa.heroId, { issue, de: pa.roll, jet: { porteur: pa.heroId, teste: pa.teste }, peche, set }));
   lines.push(...drainPendingLog(get, set).map((e) => e.entree));
   // Écriture UNIQUE : diffère les issues de clôture, consomme l'Activité, fusionne le patch des résolveurs.
   differerALaCloture(get, set, pa.heroId, { ops: closeOps, ctx: gelerOpsCtx({ idNeuf: get().forgerUnId, auteurId: null, label: def.label, source, issue }) });
   depenserDesActivites(get, set, pa.heroId, def, def.resolver === 'mecenat' ? { ...patch, aBanque: true } : patch, pa);
   if (patch.didRevenus) set(leverLeTirage(get(), h, get().catalogue));
   set(touchActors(get()));
-  for (const l of lines) get().ecrireAuJournal(l);
   // Après l'écriture du héros : une op du monde réécrit l'état qu'elle lit. LSS 41 l.33
   const { lignes } = jouerLesOpsDuMonde(get, set, opsDuMonde, { label: def.label, issue, referent: () => h, heros: () => [h.id] });
-  for (const l of lignes) get().ecrireAuJournal(l);
-  for (const flow of seance?.flows ?? []) jouerFlowEntier(runFlow(get, set, flow, def.label, { heroId: garanti(pa.chantier, h.id, 'ouvrage du Test').heroId, activite: def.id }));
   // DSLF 099 l.23-41
   const revenus = patch.didRevenus && pa.sourceId === undefined && h.career ? entreeDe('careers', h.career, get().catalogue)?.suiteDesRevenus : undefined;
   if (revenus) suites.push(revenus);
-  jouerLesSuitesDIssue(get, set, suites, def, h.id, issue, pa.chantier?.uid);
-}
+  return {
+    applique: [...lines, ...lignes],
+    suite: [
+      ...(seance?.flows ?? []).map((flow): Cloture => ({ verbe: 'reprendreFlow', flow, label: def.label, porteur: { heroId: garanti(pa.chantier, h.id, 'ouvrage du Test').heroId, activite: def.id } })),
+      ...(suites.length ? [suiteDeLIssue(suites, def, h.id, issue, pa.chantier?.uid)] : []),
+    ],
+  };
+};

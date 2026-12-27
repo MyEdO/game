@@ -4,7 +4,6 @@
  */
 import type { PendingExtendedTest, ExtendedTestRound } from './pendings/testEtendu';
 import type { CascadeStep } from './pendings/cascade';
-import type { PendingActivity } from './interlude/activite';
 import {
   cibleDe,
   cibleDuTest,
@@ -122,13 +121,6 @@ export function progresDeLaSeance(
 ): ReturnType<typeof extendedTestStep> {
   const isDouble = jets.some((r) => r?.sl === jet.sl && r.roll !== undefined && isDoubleRoll(r.roll));
   return extendedTestStep(avant, { ...jet, isDouble }, cible, getTestPolicy(cat));
-}
-
-/** Progrès d'une Activité à Test étendu (Artisanat) après son jet, `null` sans cible. Lu par le
- *  résolveur (`interlude/activite`), la narration et la fenêtre. LDB 23 l.78, l.102 ; LDB 12 l.170-185 */
-export function progresDActivite(pa: PendingActivity, cat: Catalogue = catalogueDuProcessus()): (ReturnType<typeof extendedTestStep> & { cible: number }) | null {
-  if (pa.drTarget == null) return null;
-  return { ...extendedTestStep(pa.drBefore ?? 0, { success: !!pa.success, sl: pa.sl, isDouble: pa.roll != null && isDoubleRoll(pa.roll) }, pa.drTarget, getTestPolicy(cat)), cible: pa.drTarget };
 }
 
 /** Progrès d'une Focalisation de `sort` par `lanceur` après son jet `res`, depuis la réserve du lanceur qui sert CE Sort

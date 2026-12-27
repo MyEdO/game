@@ -24,7 +24,6 @@ import type { Combatant } from '../engine/types';
 import type { BatchParticipant } from './pendings/cascade';
 import type { PendingExtendedTest } from './pendings/testEtendu';
 import type { PendingTest } from './pendings/test';
-import type { PendingActivity } from './interlude/activite';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 
 const CHARS = { force: 40, dexterite: 40, agilite: 40, endurance: 40, 'force-mentale': 55, 'capacite-de-combat': 45, 'capacite-de-tir': 45, initiative: 40, intelligence: 40, sociabilite: 40 };
@@ -83,32 +82,32 @@ describe('Test étendu : le Round s’inverse sur la Compétence du Test', () =>
 });
 
 describe('Activité d’interlude : Talents, jamais un jeton d’aventure', () => {
-  const activite = (skillId: string, over: Partial<PendingActivity> = {}): PendingActivity => ({
-    heroId: 'H', kind: 'catalog', label: 'A', skillLabel: 'A', skillValue: 55, difficulty: 'intermediaire', ligne: {} as never,
-    roll: 64, target: 55, sl: drFixe(-1), success: verdictFixe(false), teste: { skill: { id: skillId } }, ...over,
-  } as PendingActivity);
+  const activite = (banc: Banc, h: Combatant, skillId: 'recherche' | 'ragot' | 'corps-a-corps') => banc.setState({
+    battle: null, party: [h], interlude: { weeks: 1, phase: 'activities', perHero: {} },
+    pendingCascade: cascadeDeTest([{ id: 'a', kind: cleDeFixture('test'), actorId: 'H', rollLabel: 'A', base: 55, target: 55, difficulty: 'intermediaire', teste: { skill: { id: skillId } }, result: { ...RATE } }]),
+  });
 
   it('Studieux sur la Recherche d’une Activité d’interlude : offert 46', () => {
     const banc = ouvrirLeBanc();
-    banc.setState({ party: [heros('H', talent('studieux'))], pendingActivity: activite('recherche') });
-    expect(FLOWS.activite.reversePreview(banc.getState)).toEqual(INVERSE);
-    banc.getState().jetInverser('activite');
-    expect(banc.getState().pendingActivity).toMatchObject({ roll: 46, sl: 1, success: true });
+    activite(banc, heros('H', talent('studieux')), 'recherche');
+    expect(FLOWS.cascade.reversePreview(banc.getState, 'a')).toEqual(INVERSE);
+    banc.getState().jetInverser('cascade', 'a');
+    expect(banc.getState().pendingCascade!.participants[0].result).toMatchObject({ roll: 46, sl: 1, success: true });
   });
 
   it('Sociable sur le Ragot d’une Activité : offert ; sur la Recherche : non', () => {
     const banc = ouvrirLeBanc();
-    banc.setState({ party: [heros('H', talent('sociable'))], pendingActivity: activite('ragot') });
-    expect(FLOWS.activite.reverseAvailable(banc.getState)).toBe(true);
-    banc.setState({ pendingActivity: activite('recherche') });
-    expect(FLOWS.activite.reverseAvailable(banc.getState)).toBe(false);
+    activite(banc, heros('H', talent('sociable')), 'ragot');
+    expect(FLOWS.cascade.reverseAvailable(banc.getState, 'a')).toBe(true);
+    activite(banc, heros('H', talent('sociable')), 'recherche');
+    expect(FLOWS.cascade.reverseAvailable(banc.getState, 'a')).toBe(false);
   });
 
   it('jeton d’Entraînement (Corps à corps) : non offert entre deux aventures', () => {
     const banc = ouvrirLeBanc();
     const h = jeton(heros('H'), { skill: { id: 'corps-a-corps' } });
-    banc.setState({ party: [h], pendingActivity: activite('corps-a-corps') });
-    expect(FLOWS.activite.reverseAvailable(banc.getState)).toBe(false);
+    activite(banc, h, 'corps-a-corps');
+    expect(FLOWS.cascade.reverseAvailable(banc.getState, 'a')).toBe(false);
   });
 });
 

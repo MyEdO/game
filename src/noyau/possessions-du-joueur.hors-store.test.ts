@@ -5,6 +5,7 @@
  * pour l'intention d'un siège (`intentAllowedFor`) comme pour son propre geste (`refusDeLIntention`, `Partie.envoyer`) ;
  * ce que personne ne possède est au siège du monde (`siegeDe`). Solo : tout passe.
  */
+import { activiteOuverte } from './interlude.testkit';
 import { describe, it, expect } from 'vitest';
 import { creerPartie, type EntreesDeLaPartie, type EtatDeJeu, type Intention, type Partie } from './index';
 import { initialNet, type Jeu, type NetState } from './etat';
@@ -159,7 +160,7 @@ describe('#5287 — chaque verbe de ce que possède un héros, au siège de son 
   it('le jet d’Activité du héros d’un autre siège : l’hôte qui le lance est refusé, le jet reste entier', () => {
     const banc = ouvrirLeBanc();
     const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'A', seed: 1 });
-    banc.setState({ net: initialNet(), party: [h], battle: null, interlude: null, bank: [], pendingOrders: [], pendingActivity: null, pendingCascade: null, journal: [] });
+    banc.setState({ net: initialNet(), party: [h], battle: null, interlude: null, bank: [], pendingOrders: [], pendingCascade: null, journal: [] });
     banc.getState().lancerLaScene(testScene());
     banc.getState().ensemencerLeTirage(13);
     banc.getState().ouvrirLInterlude(3);
@@ -173,7 +174,7 @@ describe('#5287 — chaque verbe de ce que possède un héros, au siège de son 
     try {
       partie.envoyer(intention('fenetreChoisir', ['interlude', 'activite', 'revenus', h.id], 1));
       partie.envoyer(intention('fenetreChoisir', ['interlude', 'pratiquer', true, h.id], 1));
-      expect(partie.etat().pendingActivity?.heroId, 'le siège du héros a ouvert son Activité').toBe(h.id);
+      expect(activiteOuverte(partie.etat())?.heroId, 'le siège du héros a ouvert son Activité').toBe(h.id);
       const avant = horsJournal(partie);
       expect(ditParLAppel(partie, partie.envoyer(intention('jetLancer', ['activite'])))).toEqual({ journal: [], refus: { motif: 'jetFerme', fermeture: 'horsSiege' } });
       expect(horsJournal(partie), 'l’hôte a lancé le jet du héros d’un autre siège').toBe(avant);

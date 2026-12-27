@@ -485,6 +485,7 @@ export { interlocuteursEnScene, type InterlocuteurEnScene } from './interlocuteu
 export { aLInterieur, sortiesDeLaScene, versLaPersonne } from './sortiesDeLaScene';
 export { texteDuGain, type GainDAmbition } from './paieDesAmbitions';
 export { swimTestLabel, type DocumentDeNaufrage } from './shipwreck';
+export { fenetreDeLaChanson } from './combat/chansonDeMarin';
 export { fenetreDesParticipants, rangeesAPoser, stepInteraction, tableStepDef, tirageSansLecture } from './cascade';
 export { lanceurDeLaCorde } from './grappins';
 export type {
@@ -1068,6 +1069,7 @@ export {
 export { faitsDeLaPratique } from './interlude/pratique';
 export { refusDeLInterlude } from './interlude/ouverture';
 export { RYTHME_DES_ACTIVITES } from './interlude/budget';
+export { ACTIVITE_KIND } from './interlude/activite';
 export { activiteDuChangement } from './verdictsDInterlude/accueil';
 export { seDonneDOffice } from './verdictsDInterlude/cibles';
 export { batailleEnVue } from './batailleEnVue';

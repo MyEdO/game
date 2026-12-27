@@ -5,7 +5,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { clore, pratiquer, tirerSansEffet } from './interlude.testkit';
+import { clore, pratiquer, tirerSansEffet, issueDActivite, idDeLActivite } from './interlude.testkit';
 import { draineCascade } from './cascade.testkit';
 import { avecLaPosition } from './compagnies';
 import { activiteDuVerbe } from './verdictsDInterlude/accueil';
@@ -90,9 +90,9 @@ const bandes = (banc: Banc) => banc.getState().worldMap!.places.flatMap((p) => (
 /** Le Chef gagne ses Revenus, son jet réussi, et tranche la suite par `cle` : les étapes de choix ouvertes. */
 function gagner(banc: Banc, cle: 'oui' | 'non'): string[] {
   pratiquer(banc.getState, CHEF, GAGNER);
-  banc.actions.jetLancer('activite');
-  banc.setState((s) => ({ pendingActivity: { ...s.pendingActivity!, roll: 10, success: verdictFixe(true), sl: drFixe(1) } }));
-  banc.actions.jetValider('activite');
+  banc.actions.jetLancer('cascade', idDeLActivite(banc.getState()));
+  banc.setState((s) => issueDActivite(s, { roll: 10, success: verdictFixe(true), sl: drFixe(1) }));
+  banc.actions.jetValider('cascade');
   return draineCascade(banc.getState, 50, undefined, () => cle);
 }
 

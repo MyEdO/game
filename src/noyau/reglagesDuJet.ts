@@ -48,6 +48,7 @@ import { inBattleId } from './monde/combatants';
 import { porteurDeLObjet } from './monde/carrier';
 import { attaqueDeCle } from '../engine/creatureAttacks';
 import { catalogueDu } from '../engine/catalogueDu';
+import { chansonsDuChanteur } from './shipCrew';
 
 /** Le verbe qui règle un jet (`ActionsDuNoyau.jetRegler`). */
 export const VERBE_DE_REGLAGE = 'jetRegler' as const satisfies keyof VerbeDeReglage;
@@ -146,6 +147,8 @@ export interface ReglagesDuJet {
     avantage: number;
     /** Le Domaine où l'étape focalise son Sort (`meta.domaine`). HEPG 35 l.29 */
     domaine: IdDeDomaineDuLancement;
+    /** La chanson de marin que l'étape entonne (`meta.chanson`). MDG 09 l.32-40 */
+    chanson: IdDeChanson;
   };
   desengagement: {
     /** LDB 15 l.47 */
@@ -163,10 +166,6 @@ export interface ReglagesDuJet {
     fourniture: IdDObjet | null;
     /** Le héros qui soigne à l'infirmerie, soutenu par les autres (LDB 12). */
     soigneur: IdDeHerosPlace;
-  };
-  chansonDeMarin: {
-    /** MDG 09 l.32-40 */
-    chanson: IdDeChanson;
   };
   test: {
     /** Les participants du Test de scène (`CascadeStep.candidats`). LDB 12 l.187-200 ; #6561 */
@@ -286,6 +285,7 @@ export const REGLAGES_DU_JET = {
     voie: { ...avant, portee: 'rangee', offre: offreDeLaVoie },
     avantage: { ...avant, portee: 'rangee', offre: offreDeLAvantage },
     domaine: { ...avant, portee: 'rangee', offre: offreDuDomaine },
+    chanson: { ...avant, portee: 'rangee', offre: (s) => (chansonsDuChanteur(s).length < 2 ? 'nonOffert' : null) },
   },
   desengagement: {
     sacrifier: { ...horsDuJet, effet: 'clot', offre: (s) => (s.pendingDisengage?.phase === 'choix' && s.pendingDisengage.canSacrifice ? null : 'nonOffert') },
@@ -298,7 +298,6 @@ export const REGLAGES_DU_JET = {
     fourniture: { ...avant, porteurDeLaValeur: (s, valeur) => porteurDeLObjet(s, typeof valeur === 'string' ? valeur : s.pendingHeal?.fourniture ?? '') },
     soigneur: avant,
   },
-  chansonDeMarin: { chanson: avant },
   test: { participants: { ...avant, offre: offreDesParticipants }, voie: { ...avant, offre: offreDeLaVoie } },
   testEtendu: { participants: { ...avant, offre: offreDesParticipants } },
   manoeuvreDuNavire: { virage: horsDuJet, distance: { ...avant, offre: (s) => (s.pendingShipManeuver?.distance === undefined ? 'nonOffert' : null) } },

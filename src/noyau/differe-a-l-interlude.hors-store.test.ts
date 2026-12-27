@@ -8,8 +8,21 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 import { draineCascade } from './cascade.testkit';
 import {
-  BOURSE, MERCENAIRE, PRIX, auMercenaire, bourse, differe, drapeau, jouer, ops, participant, pratiquer, tirerSansEffet,
+  BOURSE,
+  MERCENAIRE,
+  PRIX,
+  auMercenaire,
+  bourse,
+  differe,
+  drapeau,
+  jouer,
+  ops,
+  participant,
+  pratiquer,
+  tirerSansEffet,
   faireConnaitreUnLieu,
+  activiteOuverte,
+  idDeLActivite,
 } from './interlude.testkit';
 import { applyEffects } from './effets/effets';
 import { ecrireActeur } from './monde/combatants';
@@ -56,9 +69,9 @@ describe('l’offre d’un mercenaire de scène', () => {
     expect(cout('b')).toBe(moitie);
     banc.setState((s) => ecrireActeur(s, 'b', (h) => withBourseMoney(h, fromBrass(moitie), idsDeTest)));
     pratiquer(banc.getState, 'b', 'reputation');
-    expect(banc.getState().pendingActivity).toMatchObject({ heroId: 'b', costBrass: moitie });
-    banc.actions.jetLancer('activite');
-    banc.actions.jetValider('activite');
+    expect(activiteOuverte(banc.getState())).toMatchObject({ heroId: 'b', costBrass: moitie });
+    banc.actions.jetLancer('cascade', idDeLActivite(banc.getState()));
+    banc.actions.jetValider('cascade');
     expect(bourse(banc, 'b')).toBe(0);
   });
 });

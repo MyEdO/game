@@ -24,7 +24,7 @@ import type { Combatant, SkillInstance } from '../engine/types';
 import { reglageDuChoixDeFenetre } from './choixDeFenetre';
 import type { AxeDe } from './choixDesFenetres';
 import { avecLaPosition } from './compagnies';
-import { ouvrageDe, outiller, pratiquer, tirerSansEffet, type Composee } from './interlude.testkit';
+import { ouvrageDe, outiller, pratiquer, tirerSansEffet, type Composee, activiteOuverte, issueDActivite, idDeLActivite } from './interlude.testkit';
 import { chargerLaSave, exporterLaSauvegarde, lireSave, snapshotSave } from './persistance/save';
 import { NOUVEAU_CHANTIER } from './verdictsDInterlude/ouvrages';
 import type { MapPlace } from './worldMap';
@@ -130,9 +130,9 @@ const refusDEntrer = (banc: Banc, def: string) => reglage(banc, 'activite').find
 /** La séance de `id` par `def`, son Test posé au DR `dr`. */
 function seance(banc: Banc, def: string, dr: number, c: Composee = {}, id = A): void {
   pratiquer(banc.getState, id, def, c);
-  banc.actions.jetLancer('activite');
-  banc.setState((s) => ({ pendingActivity: { ...s.pendingActivity!, roll: 1, success: verdictFixe(dr >= 0), sl: drFixe(dr) } }));
-  banc.actions.jetValider('activite');
+  banc.actions.jetLancer('cascade', idDeLActivite(banc.getState()));
+  banc.setState((s) => issueDActivite(s, { roll: 1, success: verdictFixe(dr >= 0), sl: drFixe(dr) }));
+  banc.actions.jetValider('cascade');
 }
 const suivis = (banc: Banc, id = A) => (lui(banc, id).ouvrages ?? []).map((o) => [o.activite, o.objet?.id, o.fait, o.cible]);
 const tour = (banc: Banc, lieu = ICI) => banc.getState().worldMap!.places.find((p) => p.id === lieu)!.services!.filter((x) => x.kind.id === DE_LA_TOUR).map((x) => (x.marques ?? []).map((m) => m.id));
@@ -151,7 +151,7 @@ describe('un travail à DR fixe (LSS 42 l.46-73)', () => {
     const avant = brass(banc);
     pratiquer(banc.getState, A, FACONNER, { options });
     expect([suivis(banc), avant - brass(banc)]).toEqual([[[FACONNER, undefined, 0, dr]], 10]);
-    expect(banc.getState().pendingActivity).toMatchObject({ difficulty: 'accessible', drTarget: dr });
+    expect(activiteOuverte(banc.getState())).toMatchObject({ difficulty: 'accessible', extendedDrTarget: dr });
   });
 
   it('n’offre plus d’option au-delà du plus que prend son groupe, et une prise se retire', () => {
@@ -229,7 +229,7 @@ describe('plusieurs ouvrages à la fois (LDB 23 l.102)', () => {
     const banc = monter([heros(A, FORGERON)]);
     pratiquer(banc.getState, A, FACONNER);
     expect(reglage(banc, 'abandonner').map((v) => v.refus)).toEqual(['deEnAttente']);
-    banc.actions.jetAnnuler('activite');
+    banc.actions.jetAnnuler('cascade');
     expect(reglage(banc, 'abandonner').map((v) => v.refus)).toEqual([null]);
   });
 
@@ -239,7 +239,7 @@ describe('plusieurs ouvrages à la fois (LDB 23 l.102)', () => {
     pratiquer(banc.getState, A, ARTISANAT, { chantier: NOUVEAU_CHANTIER, ouvrage: OUVRAGE });
     const [premier, second] = lui(banc).ouvrages!;
     pratiquer(banc.getState, A, ARTISANAT, { chantier: premier.uid });
-    expect(banc.getState().pendingActivity?.chantier?.uid).toBe(premier.uid);
+    expect(activiteOuverte(banc.getState())?.chantier?.uid).toBe(premier.uid);
     expect(reglage(banc, 'abandonner')).toEqual([{ valeur: premier.uid, refus: 'deEnAttente' }, { valeur: second.uid, refus: null }]);
     banc.actions.fenetreChoisir('interlude', 'abandonner', second.uid, A);
     expect(lui(banc).ouvrages!.map((o) => o.uid)).toEqual([premier.uid]);
@@ -283,11 +283,11 @@ describe('un travail mené sur place, à plusieurs (LSS 42 l.13-44)', () => {
   it('un second héros le poursuit ; un seul, le même, tient le Test de l’équipe', () => {
     const banc = monter([heros(A), heros(B, GEOLOGUE), heros(C, GEOLOGUE)]);
     seance(banc, BATIR, 1);
-    const voies = (id: string) => { pratiquer(banc.getState, id, BATIR); return banc.getState().pendingActivity!.teste?.skill?.id; };
+    const voies = (id: string) => { pratiquer(banc.getState, id, BATIR); return activiteOuverte(banc.getState())!.teste?.skill?.id; };
     expect(voies(B)).toBe('savoir');
-    banc.actions.jetLancer('activite');
-    banc.setState((s) => ({ pendingActivity: { ...s.pendingActivity!, roll: 1, success: verdictFixe(true), sl: drFixe(2) } }));
-    banc.actions.jetValider('activite');
+    banc.actions.jetLancer('cascade', idDeLActivite(banc.getState()));
+    banc.setState((s) => issueDActivite(s, { roll: 1, success: verdictFixe(true), sl: drFixe(2) }));
+    banc.actions.jetValider('cascade');
     expect([suivis(banc), suivis(banc, B)]).toEqual([[[BATIR, undefined, 3, 6]], []]);
     expect([ouvrageDe(lui(banc))!.equipiers, ouvrageDe(lui(banc))!.specialiste, voies(C)]).toEqual([[A, B], B, 'resistance']);
   });
@@ -318,7 +318,7 @@ describe('un travail mené sur place, à plusieurs (LSS 42 l.13-44)', () => {
     seance(banc, BATIR, 1, {}, B);
     banc.setState((s) => ({ party: s.party.filter((h) => h.id !== B) }));
     pratiquer(banc.getState, C, BATIR);
-    expect(banc.getState().pendingActivity!.teste?.skill?.id).toBe('savoir');
+    expect(activiteOuverte(banc.getState())!.teste?.skill?.id).toBe('savoir');
   });
 
   it('une autre Activité reprend ce qu’il a bâti', () => {

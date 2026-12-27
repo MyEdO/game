@@ -740,8 +740,6 @@ const HORS_PERIMETRE_COMBAT = [
 const ETAPE_A_LA_MAIN_STOCK: Record<string, number> = {
   // TYPES (aucun montage) — `kind` + `target` en position de DÉCLARATION
   'src/data/schemas/defs-scenes/effets.ts': 2, // schémas `inflictPsychology` et `exposureNight`
-  'src/noyau/interlude/activite.ts': 1, // PendingActivity (type)
-  'src/noyau/interlude/catalogue.ts': 1, // `target: 0` sentinelle d'ouverture
   // RELAIS d'une ligne DÉJÀ montée par le monteur (rien à recalculer ici) — EXEMPTION AU SITE
   'src/noyau/restFlow.ts': 1, // `deferredUpkeepSteps` : `montee` recopie base/target/mods/clamped de la
   // ligne que `rollStep` a montée AU MOMENT DÛ (`differe`, `upkeep.ts`). Le scanner est TEXTUEL : il ne voit pas

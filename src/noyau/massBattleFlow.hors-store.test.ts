@@ -35,7 +35,7 @@ import { brancherLeCatalogue } from '../engine/policy';
 import { LIVRE_D_AMBIANCE } from './monde/ambianceCatalogue.testkit';
 import { LIVRE_DU_PERSONNAGE } from './monde/sceneCatalogue.testkit';
 import { LIVRE_DES_EMPREINTES } from './monde/sceneRulesCatalogue.testkit';
-import { pratiquer } from './interlude.testkit';
+import { pratiquer, activiteOuverte, issueDActivite } from './interlude.testkit';
 import { buildScene } from './mapSpec';
 import { fixtureText } from '../i18n/fixtureText';
 import { applyEffects } from './effets/effets';
@@ -381,7 +381,7 @@ describe('amorcerLaBataille / état', () => {
     expect(etape()).toMatchObject({
       kind: 'bataille-preparation', meta: { activite: 'inspire' }, stake: { key: { kind: 'bataille-preparation', entryId: 'inspire' } },
     });
-    expect(banc.getState().pendingActivity).toBeNull();
+    expect(activiteOuverte(banc.getState())).toBeNull();
   });
 });
 
@@ -1441,15 +1441,14 @@ describe('Budget PARTAGÉ (C2b) — ADE II 8 l.65 : « comme à l\'accoutumée, 
     expect(mbState().scouted).toBe(true);
 
     pratiquer(banc.getState, hero, 'exercice-au-camp');
-    const pa = banc.getState().pendingActivity!;
-    banc.setState({ pendingActivity: { ...pa, roll: 50, success: verdictFixe(true), sl: drFixe(1) } });
-    banc.getState().jetValider('activite');
+    banc.setState((s) => issueDActivite(s, { roll: 50, success: verdictFixe(true), sl: drFixe(1) }));
+    banc.getState().jetValider('cascade');
     expect(leftOf(hero)).toBe(0);
 
     prep('sabotage');
     expect(etape()).toBeNull();
     pratiquer(banc.getState, hero, 'exercice-au-camp');
-    expect(banc.getState().pendingActivity).toBeNull();
+    expect(activiteOuverte(banc.getState())).toBeNull();
     expect(derniereLigne()).toEqual({ motif: 'noActivityLeft', qui: banc.getState().party[0].label });
   });
 

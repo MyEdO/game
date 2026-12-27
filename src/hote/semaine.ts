@@ -34,6 +34,7 @@ import {
   suitDOffice,
   toBrass,
   toDate,
+  ACTIVITE_KIND,
   type FenetreDuJeu,
   type InterludeEnVue,
   type Money,
@@ -125,13 +126,12 @@ const auNomDe = (jeu: Geste, ids: readonly string[], id: string): Geste => ({ ..
 /** La fenêtre `f` demande-t-elle le joueur : un choix de son chef ou d'un lieutenant, ou un de leurs Tests
  *  où dépenser de la Chance (`enjeuDuTest`) ? PUR. MyEdO/game#7875 */
 export function demandeLeJoueur(s: Parameters<typeof fenetreDuJeu>[0], f: FenetreDuJeu): boolean {
-  if (f.cle !== 'cascade' && f.cle !== 'activite') return true;
+  if (f.cle !== 'cascade') return true;
   const mene = (id: string | undefined) => id !== undefined && porteurParId(s, id)?.patron === undefined && !!porteurParId(s, id);
-  if (f.cle === 'activite') return mene(s.pendingActivity!.heroId);
   const { etape } = f;
   if (!etape || ![etape.actorId, ...(etape.participants ?? []).map((p) => p.id)].some(mene)) return false;
   const interaction = stepInteraction(etape);
-  return interaction === 'choix' || interaction === 'quantite' || enjeuDuTest(s, etape) === 'aDecider';
+  return etape.kind === ACTIVITE_KIND || interaction === 'choix' || interaction === 'quantite' || enjeuDuTest(s, etape) === 'aDecider';
 }
 
 /** Joue sous le panneau `panneau`, chaque coup remis à `poser`, les fenêtres de `o` qui ne demandent pas le joueur ; `true` : la partie l'attend. */

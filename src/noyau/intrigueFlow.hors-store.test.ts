@@ -20,7 +20,7 @@ import { carnetEnVue } from './campagne';
 import { refusDuChoix } from './choixDeFenetre';
 import { applyEffects, relireLesConditionsDEtat } from './effets/effets';
 import { reponsesDuNoeud } from './dialogue';
-import { clore, confirmerLeTestDuFlow, pratiquer, tirerSansEffet } from './interlude.testkit';
+import { clore, confirmerLeTestDuFlow, pratiquer, tirerSansEffet, activiteOuverte } from './interlude.testkit';
 import { emptyNarratif } from './monde/campaignNarratif';
 import { flowFromEffects } from './monde/flow';
 import { emptyScene, type Scene } from './monde/scene';
@@ -335,7 +335,7 @@ describe.each([['4e', 'emissaire', 'soldat', 'revenus', 0], ['5e', 'emissaire-5e
     entrer();
     expect([revenusFermes(INTRIGANT), fermee(REDORER)?.motif]).toEqual([null, 'accesReserve']);
     pratiquer(banc.getState, INTRIGANT, revenus);
-    expect(s().pendingActivity?.heroId).toBe(INTRIGANT);
+    expect(activiteOuverte(s())?.heroId).toBe(INTRIGANT);
   });
 
   it('redorée une fois, une réputation entachée de nouveau ne se redore qu’à l’interlude suivant', () => {

@@ -31,7 +31,7 @@ import { creerActionsDeManoeuvre } from './shipManeuver';
 import { sortiesDuChapitre, validationsDuChapitre } from './chapitreRecap';
 import { choixDeCampagne, creerActionsDeCampagne, sortiesDeCampagne } from './campagne';
 import { creerActionsDEntreeEnScene } from './entreeEnScene';
-import { choixDInterlude, cloturesDInterlude, validationsDInterlude } from './interlude/choix';
+import { choixDInterlude, validationsDInterlude } from './interlude/choix';
 import { creerActionsDInterlude } from './interlude/cloture';
 import {
   choixDeLaBataille,
@@ -1948,7 +1948,6 @@ function cloturesDuJet(get: Get, set: SetDesClesReservees): CloturesDuJet {
   return {
     ...cloturesDuCombat(get, set),
     ...cloturesDuLotDEtal(get, set),
-    ...cloturesDInterlude(get, set),
     ...cloturesDuMedecin(get, set),
     ...cloturesDesTestsDeScene(get, set),
   } satisfies CloturesDuJet;

@@ -18,7 +18,7 @@ import { jouerDesOps } from './effets/ops';
 import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
 import { etapeDeFocalisation, jetNaturelDIncantation } from './combat/incantation';
 import { refusDAcquerirLeTalent } from './depenseDePx';
-import { pratiquer } from './interlude.testkit';
+import { pratiquer, idDeLActivite } from './interlude.testkit';
 import type { Scene } from './monde/scene';
 
 const SOURCE = { book: 'livre-de-base', page: 1 } as const;
@@ -402,9 +402,9 @@ describe('l’étranger qui manie l’énergie du Domaine (TT 11 l.114-120)', ()
     poser([], c, false);
     banc.setState({ interlude: { weeks: 1, phase: 'activities', perHero: { w: { left: 3, granted: 3, revenueBrass: 0 } } } });
     pratiquer(g, 'w', g().catalogue['activities.json']!.find((a) => a.resolver === resolver && !a.where)!.id, cibles);
-    g().jetLancer('activite');
-    g().jetImposerLeResultat('activite', de);
-    g().jetValider('activite');
+    g().jetLancer('cascade', idDeLActivite(g()));
+    g().jetImposerLeResultat('cascade', de, idDeLActivite(g()));
+    g().jetValider('cascade');
   }
 
   it.each(['identify', 'identifyByResearch'])('l’étude de l’objet (%s) : l’étranger qui la rate s’expose et tire une fois ; les siens, l’objet sans énergie et la réussite, rien', (resolver) => {

@@ -12,7 +12,7 @@ import { lesDesA } from '../battleRng.testkit';
 import { draineEtapes } from '../cascade.testkit';
 import { humanizeRefus } from '../codex/refus';
 import { ficheDuPorteur } from '../ficheDuPorteur';
-import { clore, pratiquer, tirerSansEffet } from '../interlude.testkit';
+import { clore, pratiquer, tirerSansEffet, idDeLActivite } from '../interlude.testkit';
 import { interludeEnVue } from '../interludeEnVue';
 import { lancerLeScenario } from '../lancementDeScenario';
 
@@ -38,8 +38,8 @@ const ferme = (banc: Banc, axe: string, valeur: string): string | null => {
 /** Une séance de gravure au d100 `de`, la rune gardée sans défaut. */
 const seance = (banc: Banc, de: number): void => {
   pratiquer(banc.getState, SNORRI, GRAVER);
-  lesDesA(1, de, () => banc.actions.jetLancer('activite'));
-  banc.actions.jetValider('activite');
+  lesDesA(1, de, () => banc.actions.jetLancer('cascade', idDeLActivite(banc.getState())));
+  banc.actions.jetValider('cascade');
   draineEtapes(banc.getState, 5);
 };
 /** `heros` prend en main l'objet `id`. */

@@ -30,7 +30,7 @@ import { texteRedige } from '../hote/journal.testkit';
 import { humanizeRefus } from './codex/refus';
 import { applyLeafOps } from './effets/ops';
 import { soutiensPossibles } from './effets/testEtendu';
-import { clore, confirmerLeTestDuFlow, offreALOp, pratiquer, tirerSansEffet } from './interlude.testkit';
+import { clore, confirmerLeTestDuFlow, offreALOp, pratiquer, tirerSansEffet, activiteOuverte, issueDActivite, idDeLActivite } from './interlude.testkit';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 import { interludeEnVue } from './interludeEnVue';
 import { porteurParId } from './monde/combatants';
@@ -229,9 +229,9 @@ const familier = () => porteurParId(g(), betes()[0].uid)!;
 const bourse = () => toBrass(bourseOf(g().party[0]));
 /** Lance le Test de l'Activité, le pose, puis le confirme. */
 function tester(success: boolean, sl: number, roll = success ? 10 : 95): void {
-  banc.actions.jetLancer('activite');
-  banc.setState((s) => ({ pendingActivity: { ...s.pendingActivity!, roll, success: verdictFixe(success), sl: drFixe(sl) } }));
-  banc.actions.jetValider('activite');
+  banc.actions.jetLancer('cascade', idDeLActivite(banc.getState()));
+  banc.setState((s) => issueDActivite(s, { roll, success: verdictFixe(success), sl: drFixe(sl) }));
+  banc.actions.jetValider('cascade');
 }
 /** Le familier est le même après sauvegarde, et son offre est prise. */
 function relu(): void {
@@ -262,7 +262,7 @@ describe('le familier accomplit son Activité (VDM 02 l.783-790)', () => {
     const avant = { xp: familier().xp!, bourse: bourse(), maitre: sansLaBourse(g().party[0]) };
     const { xpCost } = learnableTalents(familier(), cat()).find((o) => o.id === TALENT)!;
     pratiquer(g, uid, 'learn', { talentId: TALENT, tuteur: 5 });
-    expect(g().pendingActivity).toMatchObject({ heroId: uid, talent: TALENT, difficulty: 'difficile' });
+    expect(activiteOuverte(g())).toMatchObject({ heroId: uid, talent: TALENT, difficulty: 'difficile' });
     tester(reussi, reussi ? 1 : -1);
     expect((familier().talents ?? []).filter((x) => x.talentId === TALENT)).toHaveLength(fois);
     expect(familier().xp).toBe(avant.xp - xpCost);
@@ -277,7 +277,7 @@ describe('le familier accomplit son Activité (VDM 02 l.783-790)', () => {
     const rare = { ...itemFromTrappingById('dague', () => 'rare', undefined, undefined, cat())!, requiresMastery: true };
     banc.setState({ possessions: betes().map((p) => ({ ...p, items: [...p.items, rare] })) });
     pratiquer(g, uid, ARME, { itemUid: 'rare' });
-    expect(g().pendingActivity).toMatchObject({ heroId: uid, difficulty: 'complexe' });
+    expect(activiteOuverte(g())).toMatchObject({ heroId: uid, difficulty: 'complexe' });
     tester(true, 1);
     expect(familier().masteredWeapons).toEqual(['dague']);
     expect(g().party[0].masteredWeapons).toBeUndefined();
@@ -289,7 +289,7 @@ describe('le familier accomplit son Activité (VDM 02 l.783-790)', () => {
     const objet = { ...itemFromTrappingById('dague', () => 'mystere', undefined, undefined, cat())!, identified: false as const };
     banc.setState({ party: g().party.map((h) => ({ ...h, items: [...h.items!, objet] })) });
     pratiquer(g, uid, OBJETS, { itemUid: 'mystere' });
-    expect(g().pendingActivity).toMatchObject({ heroId: uid, skillValue: testValue(familier(), { skill: { id: 'recherche' } }) });
+    expect(activiteOuverte(g())).toMatchObject({ heroId: uid, teste: { skill: { id: 'recherche' } } });
     tester(true, 4);
     expect(g().party[0].items!.find((i) => i.uid === 'mystere')).toMatchObject({ magicKnown: true });
     expect(g().party[0].items!.find((i) => i.uid === 'mystere')!.identified).not.toBe(false);

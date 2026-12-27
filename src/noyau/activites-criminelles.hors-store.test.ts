@@ -5,7 +5,7 @@
  */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
-import { clore, confirmerLeTestDuFlow, offreALOp, pratiquer, tirerSansEffet, type Composee } from './interlude.testkit';
+import { clore, confirmerLeTestDuFlow, offreALOp, pratiquer, tirerSansEffet, type Composee, activiteOuverte } from './interlude.testkit';
 import { draineCascade } from './cascade.testkit';
 import { avecLaPosition } from './compagnies';
 import { reglageDuChoixDeFenetre, refusDuChoix } from './choixDeFenetre';
@@ -259,7 +259,7 @@ describe('l’identité d’emprunt', () => {
       const revenus = activiteDeLEdition(de(banc), 'income', catalogue);
       const investir = devisDeDepot(banc.getState(), LUI, 'investir', 100).refus?.motif;
       pratiquer(banc.getState, LUI, revenus.id, coeur === '5e' ? { identite: identite.id } : {});
-      const pa = banc.getState().pendingActivity!;
+      const pa = activiteOuverte(banc.getState())!;
       return { bronze: investir === 'bankTierKo', difficulte: pa.difficulty, identite: pa.identite === identite.id };
     };
     expect(essai('4e')).toEqual({ bronze: true, difficulte: 'accessible', identite: false });

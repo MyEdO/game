@@ -1,4 +1,3 @@
-import type { CloturesDuJet } from '../rollFlowSpecs';
 import { garanti } from '../../lib/garanti';
 import type { IdDeQualiteDArtisanat } from '../designations';
 import { avecLOption, sansLOption } from '../verdictsDInterlude/ouvrages';
@@ -13,7 +12,6 @@ import { composerLActivite } from './ouvrages';
 import { abandonnerLOuvrage, pratiquer } from './pratique';
 import { refuserLaDette, cloreLInterlude } from './cloture';
 import { fixerLaPhaseDInterlude } from './evenement';
-import { appliquerLActivite } from './resolution';
 
 /** Le corps des choix de l'interlude (`fenetreChoisir('interlude', …)`) : le héros `pid` compose son Activité — une autre
  *  Activité recommence la composition —, puis la pratique. */
@@ -103,8 +101,4 @@ export function validationsDInterlude(get: Get, set: Set) {
       else cloreLInterlude(get, set);
     },
   } satisfies Partial<ValidationsDeFenetre>;
-}
-
-export function cloturesDInterlude(get: Get, set: Set) {
-  return { activite: () => appliquerLActivite(get, set) } satisfies Partial<CloturesDuJet>;
 }

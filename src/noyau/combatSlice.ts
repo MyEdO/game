@@ -77,6 +77,7 @@ import { hostStep, idDansLaSequence, ouvrirLEtape, pushDisplay, pushHost, source
 import { selfManeuversOf } from '../engine/creatureAttacks';
 import { activeCombatant, firedWeapon, refusDuDetourne, manoeuvreOfferte, paireDeLaDoubleFrappe, attackWeaponOf, refusDuLargage } from './combat/arme';
 import { ouvrirLaRecharge, etapeDeFrenesie, entrerEnFrenesieSansTest, etapeDeCourse, payerLesActions, startVisee } from './combat/etapes';
+import { ouvrirLaChanson, poserLaChanson } from './combat/chansonDeMarin';
 import { ouvertureDeLaDissipation, contreSortAttendu, pousserLeContreSort } from './combat/contreSort';
 import {
   etapeDeFocalisation,
@@ -407,10 +408,7 @@ import {
   shipCrewAssignments,
   drPlatsDEquipage,
   shipUndercrew,
-  applyShantyToCrew,
-  quartIndex,
-  quartChante,
-  chanteurDuNavire,
+  etapeDeLaChanson,
   withCrewActed,
   chansonsDuChanteur,
 } from './shipCrew';
@@ -428,7 +426,6 @@ import { rechargerLesAvariesDuNavire } from './voyageEnMer/coque';
 import { continueSeaActivitiesAfterCascade } from './seaActivities';
 import { synchroniserLesEtatsNavals } from '../engine/shipCritical';
 import { crewTestSuccess, crewRoleValue } from '../engine/crewMorale';
-import { knownShanties } from '../engine/combatFeatures/dispatch';
 import { testerLAnimosite } from './cibleAcquise';
 import { combatStakeRef, derivedStake } from '../data/schemas/catalogue/enjeuDeCascade';
 import {
@@ -2045,22 +2042,11 @@ export function createCombatSlice(get: Get, set: Set) {
       for (const part of opened.participants) if (!part.interactive) get().jetLancer('tirDeBatterie', part.id); // témoins (marins PNJ) auto-roulés
     },
 
-    // ── CHANSON DE MARIN (Talent, MDG 09 l.32-40) : le chanteur (équipage doté du Talent) choisit une
-    //    chanson CONNUE (spec du Talent) puis lance son Test de Divertissement (Chant) ; réussi → l'effet
-    //    (`crewOps`/`captainOps`) couvre l'équipage 3 min + DR. Tâche PARALLÈLE du tour du navire (comme
-    //    Recharger : le chant occupe le CHANTEUR, pas l'Action du navire) ; une chanson par QUART (l.40). ──
+    // MDG 09 l.32-40
     chanterLaChanson: (shipId: string) => {
-      const { battle, catalogue } = get();
-      if (!battle || battle.over) return;
-      const ship = inBattleId(battle, shipId);
-      if (!ship || quartChante(ship, get().gameTime)) return;
-      const singer = chanteurDuNavire(ship, battle, catalogue);
-      if (!singer) return;
-      const known = knownShanties(singer, catalogue);
-      set({
-        pendingShanty: { shipId: ship.id, singerId: singer.id, shantyId: known.length === 1 ? entreeDe('seaShanties', known[0], catalogue)?.id ?? null : null, result: null },
-        battle: { ...battle, action: null, preview: null },
-      });
+      const { battle } = get();
+      const ship = battle?.over ? undefined : inBattleId(battle, shipId);
+      if (ship) ouvrirLaChanson(get, set, ship);
     },
 
 
@@ -3316,7 +3302,7 @@ export function choixDuCombat(get: Get, set: Set): Pick<CorpsDesChoix, 'destin' 
 }
 
 /** Les réglages des jets du combat (`CorpsDesReglages`) : `jetRegler` les joue, dans leur phase (`REGLAGES_DU_JET`). */
-export function reglagesDuCombat(get: Get, set: Set): Pick<CorpsDesReglages, 'attaque' | 'defense' | 'incantation' | 'cascade' | 'desengagement' | 'soins' | 'manoeuvreDuNavire' | 'chansonDeMarin'> {
+export function reglagesDuCombat(get: Get, set: Set): Pick<CorpsDesReglages, 'attaque' | 'defense' | 'incantation' | 'cascade' | 'desengagement' | 'soins' | 'manoeuvreDuNavire'> {
   /** Une option de l'attaque posée sur `pendingAttack`, qui en retire le tourbillon et la manœuvre ; `duGeste` : option fermée
    *  au coup dont la suite est déclarée (`PendingAttack.suite`). DPG 21 l.205 */
   const option = (champ: 'harpoonRopeCut' | 'withhold' | 'feinte' | 'grapple', duGeste = false) => (on: boolean) => {
@@ -3602,6 +3588,9 @@ export function reglagesDuCombat(get: Get, set: Set): Pick<CorpsDesReglages, 'at
         if (domainesEnAttente(get()).some((d) => d.id === id)) poserLeDomaineDeFocalisation(get, set, id);
         else refuserGeste(get, set, { motif: 'domaineNonOffert' });
       },
+      chanson: (id, pid) => {
+        if (etapeDeLaChanson(get())?.id === pid && chansonsDuChanteur(get()).includes(id)) poserLaChanson(get, set, id);
+      },
       voie: (voie, pid) => poserLaVoie(get, set, voie, garanti(pid, 'cascade', 'étape du Test de groupe')),
       // L'étape courante de la manœuvre reconstruite à l'Avantage dépensé, de 1 au dépensable : sa ligne lit le reste. LDB 85 l.290
       avantage: (n, pid) => {
@@ -3730,12 +3719,6 @@ export function reglagesDuCombat(get: Get, set: Set): Pick<CorpsDesReglages, 'at
         const coque = inBattleId(get().battle, p?.shipId);
         if (!p || !coque || !bornes || !Number.isInteger(metres) || metres < bornes.min || metres > bornes.max) return;
         set({ pendingShipManeuver: { ...p, distance: metres } });
-      },
-    },
-    chansonDeMarin: {
-      chanson: (shantyId) => {
-        const p = get().pendingShanty;
-        if (p && chansonsDuChanteur(get()).includes(shantyId)) set({ pendingShanty: { ...p, shantyId } });
       },
     },
   };
@@ -3885,21 +3868,6 @@ export function cloturesDuCombat(get: Get, set: Set) {
       set({ battle: { ...bB, action: null, preview: null, crewActed: withCrewActed(bB.crewActed, p.shipId, p.participants.map((x) => x.id)) } }); // Artilleurs engagés ce Round
       p.participants.forEach((x) => gacherLaVisee(get().battle, inBattleId(get().battle, x.id), 'action', get().catalogue));
       if (!suspendu) checkBattleOver(get, set);
-      bus.emit(EVT.SCENE_DIRTY);
-    },
-    chansonDeMarin: () => {
-      const { battle, pendingShanty: p } = get();
-      if (!battle || !p || !p.shantyId) return;
-      const lance = garanti(p.result, p.singerId, 'jet de la Chanson');
-      const ship = inBattleId(battle, p.shipId);
-      const singer = inBattleId(battle, p.singerId);
-      set({ pendingShanty: null });
-      if (!ship || !singer) return;
-      gacherLaVisee(battle, singer, 'autre', get().catalogue); // CRB 036 l.175
-      if (!lance.success) ship.lastShantyQuart = quartIndex(get().gameTime); // la chanson a été chantée (30 s) — le quart est consommé, sans effet
-      const lignes = lance.success ? applyShantyToCrew(get, ship, singer, p.shantyId, lance.sl) : [];
-      set({ battle: { ...get().battle! } });
-      journaliser(get, set, lignes, 'information', { actorId: singer.id, entite: entiteDAction('chanson-de-marin') });
       bus.emit(EVT.SCENE_DIRTY);
     },
     attaque: () => {

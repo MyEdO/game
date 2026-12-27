@@ -74,6 +74,7 @@ export interface CascadeStepMeta {
     | readonly { naturel: number; effectif: number }[]
     | import('../chasse').ActeDeTraque
     | import('../intrigueFlow').ActeEnJeu
+    | import('../interlude/activite').ActiviteEnCours
     | ArriveeDuDecor
     | BladeTrapFreeze
     | ActeReconnu
@@ -368,6 +369,8 @@ export interface CascadeStepMeta {
    *  donne (`interlude/activiteConfiee.ouvrirLeTravailPaye`), et le modificateur de l'employé qui le bâcle faute d'ordre.
    *  AA 09 l.450-471 */
   travail?: Extract<Effect, { type: 'confierUneActivite' | 'seFaireAider' }>;
+  /** Ce que porte le Test d'une Activité (`openCatalogActivity`). LDB 23 l.5 */
+  activiteEnCours?: import('../interlude/activite').ActiviteEnCours;
   malus?: number;
   /** Le compte de l'exploitation du bien que l'étape chiffre (`deDeLExploitation`). Salzenmund 65 l.76 */
   compte?: number;

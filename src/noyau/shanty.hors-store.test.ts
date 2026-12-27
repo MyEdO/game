@@ -10,7 +10,9 @@ import { testValue, testValueParts } from '../engine/skills';
 import { contexteDeBord } from './monde/shipPostes';
 import { crewRoleValue, crewTestModOf, rollCrewRole } from '../engine/crewMorale';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
-import { endShanty, applyShantyToCrew, quartIndex, QUART_MINUTES } from './shipCrew';
+import { fenetreDeLaChanson } from './combat/chansonDeMarin';
+import { fermetureDuReglage } from './rollFlowSpecs';
+import { endShanty, applyShantyToCrew, etapeDeLaChanson, quartIndex, QUART_MINUTES } from './shipCrew';
 import { makeRNG } from '../engine/dice';
 import { deFixe } from '../engine/dice.testkit';
 import { rollBatchParticipant } from './cascade';
@@ -83,6 +85,7 @@ const CHANT = {
   id: 'chant-de-la-fixture-6926', type: 'sea-shanties', label: 'Chant (fixture)', desc: 'Chant de la fixture.', source: { book: 'livre-de-test', page: 1 },
   crewOps: [{ op: 'skillDRBonus', skill: { id: 'corps-a-corps' }, bonus: 1 }],
 } satisfies NonNullable<LivreDeTest['sea-shanties.json']>[number];
+const AUTRE_CHANT = { ...CHANT, id: 'autre-chant-de-la-fixture', label: 'Autre chant (fixture)', crewOps: [{ op: 'crewTestMod', mod: 10 }] } satisfies NonNullable<LivreDeTest['sea-shanties.json']>[number];
 const singer = (): Combatant => mk('barde', {
   characteristics: { ...chars, sociabilite: 50 },
   skills: [{ id: 'divertissement', spec: 'chant', characteristic: 'sociabilite', advances: 20 } as SkillInstance],
@@ -92,46 +95,72 @@ const marin = (): Combatant => mk('marin', { skills: [{ id: 'voile', characteris
 const ship = (over: Partial<Combatant> = {}): Combatant =>
   mk('ship', { kind: 'heros', bodyShape: 'vehicule', creatureId: 'coracle', crewIds: ['barde', 'marin'], ...over });
 
-function openShanty() {
+/** La chanson ouverte par `chanterLaChanson`, le chanteur connaissant `connues`. */
+function openShanty(connues: readonly string[] = [CHANT.id]) {
+  const barde = { ...singer(), talents: connues.map((spec) => ({ talentId: 'chanson-de-marin', spec, times: 1 })) };
   seedBattleRng(3);
   banc.setState({
-    battle: { combatants: [ship(), singer(), marin()], order: ['ship'], turn: 0, round: 1, acted: false, log: [] } as never,
-    party: [singer(), marin()], facing: { ship: 'N' }, pendingShanty: null, scene: null as never, gameTime: 0,
+    battle: { combatants: [ship(), barde, marin(), mk('ennemi', { kind: 'ennemi' })], order: ['ship'], turn: 0, round: 1, acted: false, log: [] } as never,
+    party: [barde, marin()], facing: { ship: 'N' }, scene: null as never, gameTime: 0,
   });
   banc.getState().chanterLaChanson('ship');
 }
+const etape = () => etapeDeLaChanson(banc.getState());
+/** Le Test réussi d'office (Résilience), puis validé. */
+function reussir() {
+  banc.getState().jetForcerLaReussite('cascade', etape()!.id);
+  banc.getState().jetValider('cascade');
+}
+const surLePont = (id: string): Combatant => banc.getState().battle!.combatants.find((c) => c.id === id)!;
 
 describe('Flux « Chanson de marin » (Talent, MDG 09 l.32-40)', () => {
-  beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueDeTest({ ...livreDe(catalogueDuBanc()), 'sea-shanties.json': [CHANT] }) }); });
+  beforeEach(() => { banc = ouvrirLeBanc({ desFixes: true, catalogue: catalogueDeTest({ ...livreDe(catalogueDuBanc()), 'sea-shanties.json': [CHANT, AUTRE_CHANT] }) }); });
 
-  it('chanterLaChanson ouvre la modale (chanteur = le marin au Talent) ; UNE chanson connue → présélectionnée', () => {
+  it('chanterLaChanson ouvre l’étape du chanteur (le marin au Talent) ; UNE chanson connue : rien à régler', () => {
     openShanty();
-    const p = banc.getState().pendingShanty!;
-    expect(p.singerId).toBe('barde');
-    expect(p.shantyId).toBe(CHANT.id); // sa seule chanson connue (spec du Talent)
+    expect(etape()).toMatchObject({ actorId: 'barde', label: CHANT.label, meta: { chanson: CHANT.id, navire: 'ship' } });
+    expect(fermetureDuReglage(banc.getState, 'cascade', 'chanson', etape()!.id)).toBe('nonOffert');
+  });
+
+  it('DEUX chansons connues : la fenêtre les offre, et l’étape entonne la retenue', () => {
+    openShanty([CHANT.id, AUTRE_CHANT.id]);
+    const { id } = etape()!;
+    const offre = () => fenetreDeLaChanson(banc.getState())?.chanson;
+    expect(offre()).toMatchObject({ choisie: CHANT.id, options: [{ valeur: CHANT.id }, { valeur: AUTRE_CHANT.id }] });
+    banc.getState().jetRegler('cascade', 'chanson', AUTRE_CHANT.id, id);
+    expect(etape()).toMatchObject({ id, label: AUTRE_CHANT.label, meta: { chanson: AUTRE_CHANT.id } });
+    expect(offre()?.choisie).toBe(AUTRE_CHANT.id);
+    reussir();
+    expect(surLePont('barde').singingShanty?.shantyId).toBe(AUTRE_CHANT.id);
+    expect(crewTestModOf(surLePont('marin'))).toBe(10);
+    expect(skillDRBonus(surLePont('marin'), { id: 'corps-a-corps' })).toBe(0);
   });
 
   it('réussite → l’effet couvre TOUT l’équipage (3 min + DR) ; le quart est consommé (l.40)', () => {
     openShanty();
-    // Jet FORCÉ (Résilience) : succès garanti, déterministe — le flux réel passe par la même modale.
-    banc.getState().jetForcerLaReussite('chansonDeMarin');
-    banc.getState().jetValider('chansonDeMarin');
-    const st = banc.getState();
-    const crew = st.battle!.combatants.filter((c) => c.id === 'barde' || c.id === 'marin');
-    for (const c of crew) expect(skillDRBonus(c, { id: 'corps-a-corps' })).toBe(1); // « +1 DR sur tout Test de Corps à corps réussi »
-    const hull = st.battle!.combatants.find((c) => c.id === 'ship')!;
-    expect(hull.lastShantyQuart).toBe(quartIndex(0));
-    const bard = st.battle!.combatants.find((c) => c.id === 'barde')!;
-    expect(bard.singingShanty?.shantyId).toBe(CHANT.id);
-    // « Une seule chanson de marin peut être chantée lors de chaque quart » → 2e tentative refusée.
+    reussir();
+    for (const id of ['barde', 'marin']) expect(skillDRBonus(surLePont(id), { id: 'corps-a-corps' })).toBe(1);
+    expect(surLePont('ship').lastShantyQuart).toBe(quartIndex(0));
+    expect(surLePont('barde').singingShanty?.shantyId).toBe(CHANT.id);
+    delete surLePont('barde').singingShanty;
     banc.getState().chanterLaChanson('ship');
-    expect(banc.getState().pendingShanty).toBeNull();
+    expect(etape()).toBeUndefined();
+  });
+
+  it('échec → aucun effet, et le quart est consommé (l.40)', () => {
+    openShanty();
+    const { id } = etape()!;
+    banc.getState().jetLancer('cascade', id);
+    banc.getState().jetImposerLeResultat('cascade', 99, id);
+    banc.getState().jetValider('cascade');
+    expect(surLePont('barde').singingShanty).toBeUndefined();
+    expect(skillDRBonus(surLePont('marin'), { id: 'corps-a-corps' })).toBe(0);
+    expect(surLePont('ship').lastShantyQuart).toBe(quartIndex(0));
   });
 
   it('fin de chant sur Dégâts (l.38) : endShanty retire l’effet de TOUT l’équipage, et dit sa fin sur chaque porteur', () => {
     openShanty();
-    banc.getState().jetForcerLaReussite('chansonDeMarin');
-    banc.getState().jetValider('chansonDeMarin');
+    reussir();
     const st = banc.getState();
     const bard = st.battle!.combatants.find((c) => c.id === 'barde')!;
     const marinC = st.battle!.combatants.find((c) => c.id === 'marin')!;
@@ -143,8 +172,7 @@ describe('Flux « Chanson de marin » (Talent, MDG 09 l.32-40)', () => {
 
   it('les effets de chant portent effectId === shantyId ; endShanty retire PAR effectId (pas par libellé)', () => {
     openShanty();
-    banc.getState().jetForcerLaReussite('chansonDeMarin');
-    banc.getState().jetValider('chansonDeMarin');
+    reussir();
     const st = banc.getState();
     const bard = st.battle!.combatants.find((c) => c.id === 'barde')!;
     const marinC = st.battle!.combatants.find((c) => c.id === 'marin')!;
@@ -163,13 +191,12 @@ describe('Flux « Chanson de marin » (Talent, MDG 09 l.32-40)', () => {
 
   it('QUART = 4 h : au quart suivant, on peut de nouveau chanter', () => {
     openShanty();
-    banc.getState().jetForcerLaReussite('chansonDeMarin');
-    banc.getState().jetValider('chansonDeMarin');
+    reussir();
     banc.setState({ gameTime: QUART_MINUTES }); // quart suivant
     const bard = banc.getState().battle!.combatants.find((c) => c.id === 'barde')!;
     delete bard.singingShanty; // le chant précédent est fini
     banc.getState().chanterLaChanson('ship');
-    expect(banc.getState().pendingShanty).not.toBeNull();
+    expect(etape()).toBeDefined();
   });
 });
 

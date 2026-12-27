@@ -1,11 +1,9 @@
-import { drDesMatieres } from '../../engine/qualities/craftEconomy';
 import { estDetenu, positionDuGroupe } from '../compagnies';
 import type { EtatDesParticipants } from '../compagnies';
 import { activitesDeLaBete } from '../../engine/traits/dispatch';
 import { porteurParId } from '../monde/combatants';
 import type { Jeu } from '../etat';
 import { garanti } from '../../lib/garanti';
-import { ISSUE_AVANT_LE_JET } from '../../engine/tests';
 import { fromBrass, formatMoney } from '../../engine/money';
 import { metaDuPrix } from '../bourseFlow';
 import type { PrixResolu } from '../bourseFlow';
@@ -13,9 +11,10 @@ import { chantierVise } from '../verdictsDInterlude/ouvrages';
 import { cibleDeLaComposition } from '../verdictsDInterlude/composition';
 import { ciblesDActivite } from '../verdictsDInterlude/artefact';
 import { preJetDActivite } from '../verdictsDInterlude/voiesDuTest';
-import { modificateursDeLActivite, coutDeReputation } from '../verdictsDInterlude/periode';
+import { coutDeReputation } from '../verdictsDInterlude/periode';
 import { refusDeLaGeole } from '../verdictsDInterlude/accueil';
 import type { CiblesChoisies } from '../verdictsDInterlude/cibles';
+import type { EtatDInterlude } from '../verdictsDInterlude/etat';
 import { battlePrepEntries } from '../massBattleFlow';
 import { activitiesFor, learnOptionOf, activityAvailableAt } from '../../engine/activities';
 import type { ActivityDef } from '../../engine/activities';
@@ -24,15 +23,19 @@ import { offertASonEdition } from '../../data/schemas/catalogue/catalogue';
 import { catalogueDu } from '../../engine/catalogueDu';
 import { testSkillLabel } from '../../data/schemas/catalogue/libelles';
 import { idDObjet } from '../../data/schemas/catalogue/objets';
-import type { Combatant } from '../../engine/types';
+import type { Combatant, OuvrageEnCours } from '../../engine/types';
 import { cleDeProgression } from '../../engine/modeleDeProgression';
 import { t } from '../../i18n';
 import type { Get, Set } from '../flowTypes';
 import { dataLabel } from '../../data/schemas/dataLabel';
-import { stepDetail } from '../rollSeam';
+import type { PlayerText } from '../../i18n/playerText';
+import { derivedStake, stakeRef } from '../../data/schemas/catalogue/enjeuDeCascade';
+import { idDansLaSequence, monoStep, stepDetail } from '../rollSeam';
+import { pushStep } from '../cascade';
 import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
-import { heroState } from './activite';
-import type { PendingActivity } from './activite';
+import { ACTIVITE_KIND, heroState } from './activite';
+import type { ActiviteEnCours } from './activite';
+import { INTERLUDE_PURPOSE } from './budget';
 
 // ── Catalogue d'Activités data-driven (`activities.json`, contexte 'interlude') ────────────────
 
@@ -59,81 +62,74 @@ export function ouverteSansCible(def: ActivityDef): never {
   throw new Error(`Activité « ${def.id} » ouverte par refusDOuvertureDActivite sans la cible ou la compétence que son ouverture lit.`);
 }
 
-/** Ouvre la modale d'une Activité du CATALOGUE (TOUTES les Activités à jet d'interlude passent ici), que le verdict
- *  `refusDOuvertureDActivite` ouvre : le choix `pratiquer` et le retrait de Mécénat le jugent.
- *  Le Test (voie, valeur, Difficulté, modificateurs) est le PRÉ-JET de l'Activité (`preJetDActivite`),
- *  celui qu'affiche son volet ; le résolveur n'annexe que ses champs propres : Test étendu en cours
- *  (`Chantier`), Talent et prix lié du tuteur `tuteur` (`learnTalent`), coût (`reputation`), objet
- *  étudié (`identify`). Cibles éventuelles : objet (`itemUid`), sort (`spellId` — achat immédiat), dépôt
- *  (`depotId`), Talent (`talentId`). */
+/** Ouvre le Test d'une Activité du catalogue que le verdict `refusDOuvertureDActivite` ouvre : le choix `pratiquer` et le
+ *  retrait de Mécénat le jugent. Une étape de l'interlude, jetée par `heroId` au pré-jet de l'Activité (`preJetDActivite`),
+ *  celui qu'affiche son volet, et qui porte ce que son application lit (`ActiviteEnCours`) : l'ouvrage poursuivi, le Talent et
+ *  le prix lié du tuteur `tuteur`, le coût, les cibles `opts`. LDB 23 l.5 */
 export function openCatalogActivity(get: Get, set: Set, heroId: string, def: ActivityDef, opts: CiblesChoisies, tuteur?: PrixResolu): void {
   const cat = get().catalogue;
-  const activityId = def.id;
-  const st = heroState(get(), heroId);
   const h = porteurParId(get(), heroId);
-  if (!st || !h) return ouverteSansCible(def);
-  // Champs de pending propres au résolveur (Test étendu, Talent, item…) — annexés à la fin.
-  const extra: Partial<PendingActivity> = {};
-  const chantier = def.ouvrage && chantierVise(get(), h, def, opts);
-  if (def.ouvrage) {
-    // LDB 23 l.74-102 ; LSS 42 l.17, l.50
-    if (!chantier) return ouverteSansCible(def);
-    const { proprietaire, ouvrage } = chantier;
-    extra.chantier = { heroId: proprietaire.id, uid: ouvrage.uid };
-    if (!seJoueDUnTest(ouvrage)) Object.assign(extra, { drBefore: ouvrage.fait, drTarget: ouvrage.cible });
-    if (ouvrage.objet?.concoction !== undefined) extra.concoction = ouvrage.objet.concoction;
-    if (objetDeLOuvrageEnCours(ouvrage, cat) !== undefined) extra.label = stepDetail(dataLabel(def.label), dataLabel(nomDeLOuvrage(ouvrage, cat)));
-  } else if (def.resolver === 'invention') {
-    extra.invention = garanti(idDObjet(st.composition?.ouvrage, cat), heroId, 'invention composée');
-  } else if (def.resolver === 'dressageAnimal') {
-    const { animalUid, disciplineId } = opts;
-    if (animalUid === undefined || disciplineId === undefined) return ouverteSansCible(def);
-    extra.dressage = { animalUid, disciplineId };
-  } else if (def.resolver === 'learnTalent') {
-    // LDB 23 l.66-72
-    const opt = opts.talentId === undefined ? undefined : learnOptionOf(h, opts.talentId, cat);
-    if (!opt || !tuteur) return ouverteSansCible(def);
-    extra.talent = opts.talentId;
-    extra.xpCost = opt.xpCost;
-    Object.assign(extra, metaDuPrix(tuteur));
-    extra.label = stepDetail(dataLabel(def.label), dataLabel(opt.label));
-  } else if (def.resolver === 'identify' || def.resolver === 'reparationDArmure') {
-    const { artefacts, armures } = ciblesDActivite(get(), h, def);
-    const travail = armures.find((x) => x.cle === opts.itemUid);
-    const item = travail?.item ?? artefacts.find((i) => i.uid === opts.itemUid);
-    if (!item) return ouverteSansCible(def);
-    extra.label = stepDetail(dataLabel(def.label), travail?.pour ? t('ajustement.titre', { objet: item.label }) : dataLabel(item.label));
-  } else if (def.resolver === 'reputation') {
-    // Réputation (LDB 23 l.228-234) : coût = « le maximum de vos revenus standards », dépensé DANS TOUS
-    // LES CAS (même sur échec).
-    const cost = coutDeReputation(get(), h, def.id);
-    extra.costBrass = cost;
-    extra.label = stepDetail(dataLabel(def.label), dataLabel(formatMoney(fromBrass(cost))));
-  }
-  if (def.designe) extra.designee = cibleDeLaComposition(get(), heroId, def, { cibles: opts }) ?? ouverteSansCible(def);
+  if (!heroState(get(), heroId) || !h) return ouverteSansCible(def);
   const preJet = preJetDActivite(get(), heroId, def, opts) ?? ouverteSansCible(def);
-  // Modificateurs NOMMÉS du pré-jet, fondus en UNE ligne de mod (`pa.mod`/`modLabel`), comme la Menace.
-  const mod = preJet.mods.reduce((n, m) => n + m.value, 0);
-  const ligneDeMod = mod ? { mod, modLabel: preJet.mods.map((m) => m.label).join(' + ') } : {};
-  const dr = modificateursDeLActivite(get(), heroId, def.id).reduce((n, m) => n + (m.dr ?? 0), 0)
-    + (chantier?.ouvrage.objet ? (chantier.ouvrage.objet.drDuPlan ?? 0) + drDesMatieres(chantier.ouvrage.objet.atouts, cat) : 0);
-  set({
-    pendingActivity: {
-      heroId, kind: 'catalog', activityId, label: def.label,
-      skillLabel: testSkillLabel(preJet.test, cat), skillValue: preJet.value, ligne: preJet.ligne,
-      roll: null, target: preJet.ligne.target, ...ISSUE_AVANT_LE_JET,
-      ...ligneDeMod,
-      ...(dr ? { dr } : {}),
-      teste: structuredClone(preJet.test), // #2097
-      ...(opts.itemUid ? { itemUid: opts.itemUid } : {}),
-      ...(opts.spellId ? { spellId: opts.spellId } : {}),
-      ...(opts.depotId ? { depotId: opts.depotId } : {}),
-      ...(opts.sourceId === undefined ? {} : { sourceId: opts.sourceId }),
-      ...(opts.identite === undefined ? {} : { identite: opts.identite }),
-      ...(opts.parTalent === undefined ? {} : { parTalent: opts.parTalent }),
-      ...(preJet.contexte ? { contexte: preJet.contexte } : {}),
-      ...extra,
-      difficulty: preJet.difficulty,
+  const { label, cumul, ...portee } = porteeDeLActivite(get(), h, def, opts, tuteur);
+  const { itemUid, spellId, depotId, sourceId, identite, parTalent } = opts;
+  const etape = monoStep({
+    id: idDansLaSequence(get, ACTIVITE_KIND, INTERLUDE_PURPOSE), kind: ACTIVITE_KIND, label, ...(def.icon ? { icon: def.icon } : {}),
+    actor: h, montee: preJet.ligne, teste: structuredClone(preJet.test), difficulty: preJet.difficulty,
+    rollLabel: testSkillLabel(preJet.test, cat), ...(preJet.contexte ? { contexte: preJet.contexte } : {}),
+    ...(cumul ? { extendedDrDone: cumul.fait, extendedDrTarget: cumul.cible } : {}),
+    stake: def.stake ? stakeRef('activite', def.id, undefined, cat) : derivedStake({ kind: 'activite', id: def.id }, cat),
+    meta: {
+      source: { kind: 'activite', id: def.id },
+      activiteEnCours: structuredClone({ heroId, activityId: def.id, label: def.label, itemUid, spellId, depotId, sourceId, identite, parTalent, ...portee }),
     },
-  });
+    annulable: {},
+  }, cat);
+  if (etape) pushStep(set, etape, INTERLUDE_PURPOSE);
+}
+
+/** Ce que le résolveur de l'Activité `def` ajoute au Test de `h` sous les cibles `opts` : le libellé de sa fenêtre, le cumul du
+ *  Test étendu de son ouvrage, et ce que lit son application. LDB 23 l.66-102, l.228-234 ; LSS 42 l.17, l.50 */
+function porteeDeLActivite(
+  s: EtatDInterlude, h: Combatant, def: ActivityDef, opts: CiblesChoisies, tuteur: PrixResolu | undefined,
+): Partial<ActiviteEnCours> & { label: PlayerText; cumul?: Pick<OuvrageEnCours, 'fait' | 'cible'> } {
+  const cat = catalogueDu(s);
+  const label = dataLabel(def.label);
+  const precise = (detail: string) => stepDetail(label, dataLabel(detail));
+  const designee = def.designe ? { designee: cibleDeLaComposition(s, h.id, def, { cibles: opts }) ?? ouverteSansCible(def) } : {};
+  if (def.ouvrage) {
+    const { proprietaire, ouvrage } = chantierVise(s, h, def, opts) ?? ouverteSansCible(def);
+    const concoction = ouvrage.objet?.concoction;
+    return {
+      ...designee, label: objetDeLOuvrageEnCours(ouvrage, cat) === undefined ? label : precise(nomDeLOuvrage(ouvrage, cat)),
+      chantier: { heroId: proprietaire.id, uid: ouvrage.uid }, ...(concoction === undefined ? {} : { concoction }),
+      ...(seJoueDUnTest(ouvrage) ? {} : { cumul: ouvrage }),
+    };
+  }
+  switch (def.resolver) {
+    case 'invention':
+      return { ...designee, label, invention: garanti(idDObjet(s.interlude?.perHero[h.id]?.composition?.ouvrage, cat), h.id, 'invention composée') };
+    case 'dressageAnimal': {
+      const { animalUid, disciplineId } = opts;
+      return animalUid === undefined || disciplineId === undefined ? ouverteSansCible(def) : { ...designee, label, dressage: { animalUid, disciplineId } };
+    }
+    case 'learnTalent': {
+      // LDB 23 l.66-72
+      const opt = opts.talentId === undefined ? undefined : learnOptionOf(h, opts.talentId, cat);
+      return opt && tuteur ? { ...designee, label: precise(opt.label), talent: opts.talentId, xpCost: opt.xpCost, ...metaDuPrix(tuteur) } : ouverteSansCible(def);
+    }
+    case 'identify':
+    case 'reparationDArmure': {
+      const { artefacts, armures } = ciblesDActivite(s, h, def);
+      const travail = armures.find((x) => x.cle === opts.itemUid);
+      const item = travail?.item ?? artefacts.find((i) => i.uid === opts.itemUid) ?? ouverteSansCible(def);
+      return { ...designee, label: travail?.pour ? stepDetail(label, t('ajustement.titre', { objet: item.label })) : precise(item.label) };
+    }
+    case 'reputation': {
+      const costBrass = coutDeReputation(s, h, def.id);
+      return { ...designee, label: precise(formatMoney(fromBrass(costBrass))), costBrass };
+    }
+    default:
+      return { ...designee, label };
+  }
 }

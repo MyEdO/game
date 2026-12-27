@@ -8,6 +8,7 @@
 import { choixDu } from './noeudDeChoix';
 import type { RaisonDuRefus } from '../engine/journal';
 import type { Jeu } from './etat';
+import type { CascadeStep } from './pendings/cascade';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { Combatant } from '../engine/types';
 import type { OptionDeDetermination } from './combatSlice';
@@ -25,6 +26,7 @@ import { RULE_REF } from '../engine/ruleRefs';
 import type { JetDUneFiche } from '../engine/apportsDeLaFiche';
 import { apportsDuPorteur } from './soldeDuJet';
 import { rangeesDuRoundCourant } from './progresEtendu';
+import { etapeDActivite } from './interlude/activite';
 import { subitLIvresse } from '../engine/passifsDIvresse';
 import { catalogueDu } from '../engine/catalogueDu';
 import { depenseOfferteDe, entreeDe } from '../data/schemas/catalogue/catalogue';
@@ -63,20 +65,21 @@ export function refusDImmunite(s: Jeu & Partial<CatalogueDeLaPartie>, porteur: C
  *  `determinationAuTestEtendu`) : celui d'une scène ou la séance d'un ouvrage ; `null` sans lui. HEPG 45 l.73 */
 function testEtenduDuPorteur(s: Jeu, porteur: Combatant): { lance: boolean } | null {
   if (!passifsPosesSur(porteur).some((o) => o.op === 'determinationAuTestEtendu')) return null;
-  const { pendingExtendedTest: scene, pendingActivity: seance } = s;
+  const scene = s.pendingExtendedTest;
   if (scene?.actorId === porteur.id) return { lance: !!rangeesDuRoundCourant(scene)[0]?.result };
-  return seance?.drTarget != null && seance.heroId === porteur.id ? { lance: seance.roll != null } : null;
+  const seance = etapeDActivite(s)?.etape;
+  return seance?.extendedDrTarget != null && seance.actorId === porteur.id ? { lance: !!seance.result } : null;
 }
 
 /** Le Test étendu ouvert de `porteur` (`testEtenduDuPorteur`) sans les pénalités de ses Blessures critiques : ce qu'elles ôtent à
  *  sa valeur et à son DR (`poseDeterminationCanceller`) rendu à sa cible, pour tous ses Rounds, le jeteur arrêté comme par
  *  `jetImmunise` ; `null` quand elles n'y pèsent pas ou s'y ignorent déjà. PUR. HEPG 45 l.73 */
-export function testEtenduSansCritiques(s: Jeu & Partial<CatalogueDeLaPartie>, porteur: Combatant): Partial<Pick<Jeu, 'pendingExtendedTest' | 'pendingActivity' | 'pendingCascade'>> | null {
+export function testEtenduSansCritiques(s: Jeu & Partial<CatalogueDeLaPartie>, porteur: Combatant): Partial<Pick<Jeu, 'pendingExtendedTest' | 'pendingCascade'>> | null {
   if (!testEtenduDuPorteur(s, porteur)) return null;
   const cat = catalogueDu(s);
   const libre = structuredClone(porteur);
   poseDeterminationCanceller(libre, { scale: 'rounds', left: 1 }, porteur.label, [], cat);
-  const { pendingExtendedTest: scene, pendingActivity: seance, pendingCascade: pc } = s;
+  const { pendingExtendedTest: scene, pendingCascade: pc } = s;
   const rendre = (p: CibleMesuree, jet: JetDUneFiche): { valeur: number; mesure: CibleMesuree } | null => {
     const cible = cibleDe(p);
     const lue = (c: Combatant) => ({ valeur: testValue(c, jet.teste, undefined, cat), dr: apportsDuPorteur(s, jet, c, cible).dr });
@@ -92,11 +95,14 @@ export function testEtenduSansCritiques(s: Jeu & Partial<CatalogueDeLaPartie>, p
     const fige = pc && { ...pc, participants: pc.participants.map((st, i) => (i === pc.cursor ? (({ candidats: _candidats, voie: _voie, voies: _voies, ...reste }) => reste)(st) : st)) };
     return { pendingExtendedTest: { ...sansCibleMesuree(scene), ...rendu.mesure, critiquesIgnorees: true }, ...(fige ? { pendingCascade: fige } : {}) };
   }
-  const rendu = !seance || seance.critiquesIgnorees ? null : rendre(seance.ligne, { teste: seance.teste, ...contexteDuJet(seance) });
-  if (!seance || !rendu) return null;
+  const { etape: seance, activite } = garanti(etapeDActivite(s), porteur.id, 'séance d’ouvrage');
+  if (!pc || !seance.teste || 'puissance' in seance.teste || activite.critiquesIgnorees) return null;
+  const rendu = rendre(seance, { teste: seance.teste, ...contexteDuJet(seance) });
+  if (!rendu) return null;
   const source = RULE_REF.determination;
-  const mods = [...seance.ligne.mods, ...(rendu.valeur ? [{ label: refLabel(source.category, source, undefined, cat), value: rendu.valeur, famille: 'jet' as const, ref: source }] : [])];
-  return { pendingActivity: { ...seance, target: rendu.mesure.target, ligne: { ...sansCibleMesuree(seance.ligne), ...rendu.mesure, mods }, critiquesIgnorees: true } };
+  const mods = [...(seance.mods ?? []), ...(rendu.valeur ? [{ label: refLabel(source.category, source, undefined, cat), value: rendu.valeur, famille: 'jet' as const, ref: source }] : [])];
+  const allegee: CascadeStep = { ...sansCibleMesuree(seance), ...rendu.mesure, mods, meta: { ...seance.meta, activiteEnCours: { ...activite, critiquesIgnorees: true as const } } };
+  return { pendingCascade: { ...pc, participants: pc.participants.map((st) => (st.id === seance.id ? allegee : st)) } };
 }
 
 /** Le refus d'ignorer les Critiques au Test étendu `test` de `porteur` : avant son dé, quand ils y pèsent, une fois. HEPG 45 l.73 */
@@ -141,8 +147,8 @@ const libelle = (parametre: string): string => garanti(libelleDuParametre(DEPENS
  *  porteurs sont le testeur, chaque rangée de la bande ; celle d'un Test étendu ou d'une séance d'ouvrage, pour qui y ignore ses
  *  Critiques ; `null` hors d'elles. PUR. */
 export function fenetreDeDetermination(s: Jeu & Partial<CatalogueDeLaPartie>): FenetreDeDetermination | null {
-  const { etape, cle } = fenetreDuJeu(s) ?? {};
-  const etendu = etape?.jet === 'testEtendu' ? s.pendingExtendedTest?.actorId : cle === 'activite' ? s.pendingActivity?.heroId : undefined;
+  const { etape } = fenetreDuJeu(s) ?? {};
+  const etendu = etape?.jet === 'testEtendu' ? s.pendingExtendedTest?.actorId : etapeDActivite(s)?.etape.actorId;
   const auTestEtendu = etendu === undefined ? undefined : actorIn(s, etendu);
   if (auTestEtendu ? !testEtenduDuPorteur(s, auTestEtendu) : !etape) return null;
   const sortie = testDeSortie(s);

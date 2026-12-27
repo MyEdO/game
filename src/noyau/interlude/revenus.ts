@@ -34,7 +34,7 @@ export function mecenatPayout(get: Get, set: Set, h: Combatant, depotId: IdDeDep
 
 /** Issue d'un résolveur d'Activité : les lignes de journal + un `patch` de l'état d'interlude du
  *  héros (deltas NON exprimables en `GameOp` : DR du Test étendu, crédit différé des Revenus,
- *  compteur d'acharnement — fusionnés dans l'écriture finale de `jetValider('activite')`). */
+ *  compteur d'acharnement — fusionnés dans l'écriture finale de `appliquerLActivite`). */
 export interface ResolverResult { lines: EntreeDuJournal[]; patch?: Partial<InterludeHeroState>; closeOps?: GameOp[] }
 
 /** Prend le gain des Revenus de `h`, comme le dit `prise` (`revenusAPrendre`), crédité après le gaspillage (`prendreLeGain`), et

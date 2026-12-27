@@ -8,15 +8,17 @@ import { ouvrirLeBanc } from './banc.testkit';
 import { refusDuChoixNomme, reglageDuChoixDeFenetre, semaineAReprendre } from './choixDeFenetre';
 import { DESIGNATIONS } from './designations';
 import { etatInitialDuJeu, type Jeu } from './etat';
-import { choixDInterlude, cloturesDInterlude } from './interlude/choix';
+import { choixDInterlude } from './interlude/choix';
+import { appliquerLActivite } from './interlude/resolution';
+import { etapeDActivite } from './interlude/activite';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { choixDeLaBataille, type MassBattleState } from './massBattleFlow';
 import { flowFromEffects } from './monde/flow';
 import { emptyScene } from './monde/scene';
 import { seaActivitiesCatalog, validationsDeLaSemaineEnMer } from './seaActivities';
 import { brouillonDe } from './verdictsDInterlude/composition';
-import { refusDeConfirmerLActivite } from './verdictsDInterlude/confirmation';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
+import { estJete } from '../engine/tests';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { moralDeTest } from '../engine/moralDeTest.testkit';
 
@@ -275,28 +277,22 @@ it('compose et confirme l’activité locale de l’interlude sous le catalogue 
     expect(pratique.valeurs).toEqual([{ valeur: true, libelle: expect.any(String), refus: null }]);
     expect(refusDuChoixNomme(get(), 'interlude', 'pratiquer', true, heros.id)).toBeNull();
     choix.pratiquer(true, heros.id);
-    const pending = get().pendingActivity!;
-    expect(pending).toMatchObject({ activityId: id, label: def.label, roll: null });
+    const { etape } = etapeDActivite(get())!;
+    expect(etape.meta?.activiteEnCours).toMatchObject({ activityId: id, label: def.label });
+    expect(estJete(etape.result)).toBe(false);
 
-    const resultat = { ...pending, roll: 20, target: 40, sl: drFixe(2), success: verdictFixe(true) };
-    const confirmer = cloturesDInterlude(get, banc.setState).activite;
+    const jetee = { ...etape, result: { roll: 20, target: 40, sl: drFixe(2), success: verdictFixe(true) } };
+    const appliquer = () => appliquerLActivite(get, banc.setState, jetee, get().party[0], { steps: [jetee], index: 0 });
     const interludeCompose = get().interlude!;
     if (catalogue === b) {
       const st = interludeCompose.perHero[heros.id]!;
-      banc.setState({
-        interlude: { ...interludeCompose, perHero: { ...interludeCompose.perHero, [heros.id]: { ...st, left: 1 } } },
-        pendingActivity: resultat,
-      });
-      const refus = { motif: 'noActivityLeft', qui: nomDe(heros) };
-      expect(refusDeConfirmerLActivite(get(), resultat)).toEqual(refus);
-      confirmer();
-      expect(get().pendingActivity).toBeNull();
+      banc.setState({ interlude: { ...interludeCompose, perHero: { ...interludeCompose.perHero, [heros.id]: { ...st, left: 1 } } } });
+      expect(appliquer()).toBeUndefined();
       expect(get().interlude?.perHero[heros.id]?.left).toBe(1);
-      expect(get().refus?.raison).toEqual(refus);
+      expect(get().refus?.raison).toEqual({ motif: 'noActivityLeft', qui: nomDe(heros) });
     }
-    banc.setState({ interlude: interludeCompose, pendingActivity: resultat });
-    confirmer();
-    expect(get().pendingActivity).toBeNull();
+    banc.setState({ interlude: interludeCompose, pendingCascade: null });
+    appliquer();
     expect(get().interlude?.perHero[heros.id]?.left).toBe(2 - (def.endeavours ?? 1));
   }
 });

@@ -93,8 +93,8 @@ export const PART_DES_CLES = {
   pendingCast: 'partie', pendingExtendedTest: 'partie', pendingForceDoor: 'partie', pendingDesignationHeros: 'partie', pendingEtalLot: 'partie',
   pendingCascade: 'partie', pendingCastOpposition: 'partie', pendingHeal: 'partie', pendingSurgery: 'partie', pendingRest: 'partie',
   pendingCouncil: 'partie', pendingCleave: 'partie', pendingDualStrike: 'partie', pendingLogQueue: 'partie', pendingShipManeuver: 'partie',
-  pendingShipBattery: 'partie', pendingShanty: 'partie', pendingRoundStart: 'partie', pendingFateSave: 'partie', pendingVictory: 'partie',
-  pendingLoot: 'partie', pendingCampaign: 'partie', pendingActivity: 'partie', pendingMountTarget: 'partie', pendingDeparture: 'partie',
+  pendingShipBattery: 'partie', pendingRoundStart: 'partie', pendingFateSave: 'partie', pendingVictory: 'partie',
+  pendingLoot: 'partie', pendingCampaign: 'partie', pendingMountTarget: 'partie', pendingDeparture: 'partie',
   pendingSeaActivities: 'partie', pendingShoreLeave: 'partie', preparation: 'partie',
 } as const satisfies { [K in keyof DonneesDeSave]: PartDUneCle | CleDeParticipant<K> };
 

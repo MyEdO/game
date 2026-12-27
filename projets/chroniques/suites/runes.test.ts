@@ -6,7 +6,7 @@ import { poserLaCampagne } from '../../../src/noyau/campagne.testkit';
 import { campagneDuJeu } from '../../../src/noyau/campagneLivree';
 import { draineCascade } from '../../../src/noyau/cascade.testkit';
 import { avecLaPosition } from '../../../src/noyau/compagnies';
-import { outiller, pratiquer, tirerSansEffet } from '../../../src/noyau/interlude.testkit';
+import { outiller, pratiquer, tirerSansEffet, activiteOuverte, issueDActivite, idDeLActivite } from '../../../src/noyau/interlude.testkit';
 import { offresDInterlude, refusDePrendreLOffre } from '../../../src/noyau/lieuFlow';
 import { spawnEnemy } from '../../../src/noyau/monde/spawn';
 import { sourceSansDe } from '../../../src/noyau/rollSeam';
@@ -55,9 +55,9 @@ function apprendre(banc: Banc): number {
   banc.actions.fenetreValider('interlude');
   const avant = toBrass(bourseOf(lui(banc)));
   pratiquer(banc.getState, lui(banc).id, 'learn', { talentId: cleDuTalentAApprendre({ id: TALENT, spec: DECOUPE }), tuteur: 5 });
-  banc.actions.jetLancer('activite');
-  banc.setState((s) => ({ pendingActivity: { ...s.pendingActivity!, roll: 10, success: verdictFixe(true), sl: drFixe(1) } }));
-  banc.actions.jetValider('activite');
+  banc.actions.jetLancer('cascade', idDeLActivite(banc.getState()));
+  banc.setState((s) => issueDActivite(s, { roll: 10, success: verdictFixe(true), sl: drFixe(1) }));
+  banc.actions.jetValider('cascade');
   draineCascade(banc.getState);
   expect(lui(banc).talents).toContainEqual({ talentId: TALENT, spec: DECOUPE, times: 1 });
   return avant - toBrass(bourseOf(lui(banc)));
@@ -67,7 +67,7 @@ function enclume(banc: Banc): number[] {
   const epee = lui(banc).items!.find((i) => i.trappingId === 'epee')!;
   pratiquer(banc.getState, lui(banc).id, 'graver-une-rune', { itemUid: epee.uid, qualites: [DECOUPE] });
   pratiquer(banc.getState, lui(banc).id, 'graver-une-rune');
-  return banc.getState().pendingActivity!.ligne!.mods.filter((m) => m.ref?.id === 'enclume-du-destin').map((m) => m.value);
+  return activiteOuverte(banc.getState())!.mods!.filter((m) => m.ref?.id === 'enclume-du-destin').map((m) => m.value);
 }
 
 /** Les Faveurs dues du graveur, leur niveau et leur créancier. */

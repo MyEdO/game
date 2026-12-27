@@ -326,11 +326,11 @@ export function refusDeLaComposition(s: EtatDInterlude, heroId: string, c: Compo
 
 /** Refus, au héros `heroId`, de ce qu'un Test ou un tirage ouvert viserait encore : un dé est en vol. LDB 23 l.5 */
 const refusDuDeEnVol = (s: EtatDInterlude, heroId: string): RaisonDuRefus | null =>
-  (s.pendingCascade || s.pendingActivity ? { motif: 'deEnAttente', qui: nomDuHeros(s, heroId) } : null);
+  (s.pendingCascade ? { motif: 'deEnAttente', qui: nomDuHeros(s, heroId) } : null);
 
 /** Refus, au héros `heroId`, d'abandonner l'ouvrage `uid` : son Test, ou sa séance d'artefact, est ouvert. LDB 23 l.102 */
 export const refusDAbandonner = (s: EtatDInterlude, heroId: string, uid: IdDeChantier): RaisonDuRefus | null =>
-  (s.pendingActivity?.chantier?.uid === uid || s.pendingCascade?.participants.some(({ meta }) => meta?.chantier === uid) ? { motif: 'deEnAttente', qui: nomDuHeros(s, heroId) } : null);
+  (s.pendingCascade?.participants.some(({ meta }) => meta?.chantier === uid || meta?.activiteEnCours?.chantier?.uid === uid) ? { motif: 'deEnAttente', qui: nomDuHeros(s, heroId) } : null);
 
 /** Refus de l'Activité composée `c` hors du dé en vol (`refusDeLaComposition`). */
 function refusDeComposer(s: EtatDInterlude, heroId: string, c: CompositionDActivite, conclue: boolean): RaisonDuRefus | null {

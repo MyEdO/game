@@ -36,7 +36,7 @@ import { reecrireFlow } from '../../engine/flowCore';
 import { recevoirLObjet } from '../../engine/items/reception';
 import { isolerDuLot, retirerLesUnites, unitesDeLObjet } from '../../engine/items/inventaire';
 import type { IdDeTalent } from '../designations';
-import { progresDActivite } from '../progresEtendu';
+import { progresDeLEtape } from '../progresEtendu';
 import { inventionsPlanifiees } from '../verdictsDInterlude/inventions';
 import {
   objetDuChantier,
@@ -105,7 +105,7 @@ import type { Id, RefDesignee } from '../../data/schemas/grammaire/ref';
 import { refCouvre } from '../../data/schemas/grammaire/ref';
 import type { EntreeDuJournal, SourceDuFait } from '../../engine/journal';
 import { heroState, activitySource } from './activite';
-import type { PendingActivity } from './activite';
+import type { ActiviteJetee } from './activite';
 import { INTERLUDE_PURPOSE } from './budget';
 import { executantDe } from './activiteConfiee';
 
@@ -351,7 +351,7 @@ export function acheverLOuvrageFixe(get: Get, { proprietaire: h, ouvrage }: Chan
  *  achèvement. D'une équipe, `h` compte parmi ceux qui le poursuivent, et tient seul le Test qu'un seul tente
  *  (`equipe.voie`) s'il l'a passé. Un ouvrage qui se joue d'un seul Test (`seJoueDUnTest`) attend sa réussite.
  *  LDB 23 l.78, l.102 ; LDB 12 l.174 ; LSS 42 l.17 ; DPG 33 l.9 ; VDM 03 l.665-681, l.736 ; #897 */
-export function seanceDeLOuvrage(get: Get, set: Set, pa: PendingActivity, h: Combatant, def: ActivityDef): { lines: EntreeDuJournal[]; flows: Flow[] } {
+export function seanceDeLOuvrage(get: Get, set: Set, pa: ActiviteJetee, h: Combatant, def: ActivityDef): { lines: EntreeDuJournal[]; flows: Flow[] } {
   const cat = get().catalogue;
   const { proprietaire, ouvrage } = chantierDe(get, garanti(pa.chantier, h.id, 'ouvrage du Test'));
   const fixe = ouvrageFixeDe(def);
@@ -360,7 +360,7 @@ export function seanceDeLOuvrage(get: Get, set: Set, pa: PendingActivity, h: Com
     const { aPreparer, ...prepare } = ouvrage;
     return aPreparer ? { lines: [cumulerLOuvrage({ proprietaire, ouvrage: prepare }, 0, false, cat)], flows: [] } : acheverLOuvrageFixe(get, { proprietaire, ouvrage }, def, fixe, pa.sl);
   }
-  const { total, done, echoue } = garanti(progresDActivite(pa, cat), h.id, 'cible de l’ouvrage');
+  const { total, done, echoue } = progresDeLEtape(pa.jet, ouvrage.fait, ouvrage.cible, cat);
   const voie = fixe?.equipe?.voie;
   const suivi: OuvrageEnCours = fixe?.equipe ? {
     ...ouvrage, oeuvre: true, equipiers: [...new Set([...(ouvrage.equipiers ?? []), h.id])],

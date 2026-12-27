@@ -6,7 +6,18 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { capterLesEntrees, catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
-import { clore, depecer, outiller, piecesDe, pratiquer, tirerSansEffet, type Composee, ouvrageDe, approcherLesOuvrages } from './interlude.testkit';
+import {
+  clore,
+  depecer,
+  outiller,
+  piecesDe,
+  pratiquer,
+  tirerSansEffet,
+  type Composee,
+  ouvrageDe,
+  approcherLesOuvrages,
+  activiteOuverte,
+} from './interlude.testkit';
 import { faitsDe } from '../engine/faits';
 import { avanceEtapeCascade, avanceJusquAuGenre, draineCascade, type ChoisitCle, type PoseDe } from './cascade.testkit';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
@@ -116,7 +127,7 @@ describe('composer l’artefact (ADE II 04 l.25-36, l.92-94)', () => {
     expect([avant - toBrass(bourseOf(heros(banc, 'A'))), ouvrageDe(heros(banc, 'A'))!.cible]).toEqual([60, 15]);
     expect(reglageDuChoixDeFenetre(banc.getState(), 'interlude', 'associe', 'A').valeurs).toEqual([]);
     pratiquer(banc.getState, 'A', ARTISANAT);
-    expect([banc.getState().pendingCascade, banc.getState().pendingActivity?.heroId]).toEqual([null, 'A']);
+    expect([banc.getState().pendingCascade?.participants.length, activiteOuverte(banc.getState())?.heroId]).toEqual([1, 'A']);
   });
 });
 

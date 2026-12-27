@@ -12,7 +12,7 @@ import { draineCascade } from './cascade.testkit';
 import { createHero } from '../engine/character';
 import { withBourseMoney } from '../engine/bourse';
 import { battleActivityById, peutTenterAction } from './massBattleFlow';
-import { outiller, pratiquer } from './interlude.testkit';
+import { outiller, pratiquer, activiteOuverte, idDeLActivite } from './interlude.testkit';
 
 /** Le refus « plus d'Activité » du héros de ce banc. */
 const PLUS_D_ACTIVITE = { motif: 'noActivityLeft', qui: 'Vétéran' };
@@ -67,7 +67,7 @@ function sansActivite(): { banc: Banc; heroId: string } {
 /** L'empreinte de ce qu'un geste d'Activité peut changer. */
 const empreinte = (banc: Banc) => {
   const s = banc.getState();
-  return JSON.stringify([s.interlude, s.bank, s.favors, s.pendingOrders, s.pendingActivity, s.party.map((h) => [h.items, h.xp, h.skills, h.ouvrages])]);
+  return JSON.stringify([s.interlude, s.bank, s.favors, s.pendingOrders, activiteOuverte(s), s.party.map((h) => [h.items, h.xp, h.skills, h.ouvrages])]);
 };
 
 /** Les gestes qui CONSOMMENT une Activité, par leur intention. */
@@ -100,13 +100,13 @@ describe('refusDActivite — un geste qui consomme une Activité', () => {
   it('jetValider@activite : une Activité ouverte puis plus couverte par le budget se refuse à la validation', () => {
     const { banc, heroId } = apresLeTirage();
     pratiquer(banc.getState, heroId, 'revenus');
-    expect(banc.getState().pendingActivity?.heroId, 'témoin : les Revenus sont ouverts').toBe(heroId);
-    banc.actions.jetLancer('activite');
-    expect(banc.getState().pendingActivity?.roll, 'témoin : le jet est posé').toBeTypeOf('number');
+    expect(activiteOuverte(banc.getState())?.heroId, 'témoin : les Revenus sont ouverts').toBe(heroId);
+    banc.actions.jetLancer('cascade', idDeLActivite(banc.getState()));
+    expect(activiteOuverte(banc.getState())?.roll, 'témoin : le jet est posé').toBeTypeOf('number');
     epuiser(banc, heroId);
     const st = () => banc.getState().interlude!.perHero[heroId];
     const avant = JSON.stringify(st());
-    expect(ditParLeGeste(banc, () => banc.actions.jetValider('activite'))).toEqual({ journal: [], refus: PLUS_D_ACTIVITE });
+    expect(ditParLeGeste(banc, () => banc.actions.jetValider('cascade'))).toEqual({ journal: [], refus: PLUS_D_ACTIVITE });
     expect(JSON.stringify(st()), 'les Revenus ont été gagnés sans Activité').toBe(avant);
   });
 });

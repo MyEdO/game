@@ -17,7 +17,7 @@ import { garanti } from '../lib/garanti';
 import { reglageDuChoixDeFenetre } from './choixDeFenetre';
 import type { AxeDe } from './choixDesFenetres';
 import { avecLaPosition } from './compagnies';
-import { pratiquer, tirerSansEffet, type Composee } from './interlude.testkit';
+import { pratiquer, tirerSansEffet, type Composee, activiteOuverte, issueDActivite, idDeLActivite } from './interlude.testkit';
 
 const [VILLE, BOURG] = ['ville', 'bourg'].map(lieuDeTest);
 const ORDINAIRE = 'alchimie-ordinaire';
@@ -49,10 +49,10 @@ const refusDEntrer = (banc: Banc, def: string) => reglage(banc, 'activite').find
 /** La séance de `def`, son Test posé au DR `dr` ; rend la Difficulté de ce Test. */
 function seance(banc: Banc, def: string, dr: number, c: Composee = {}) {
   pratiquer(banc.getState, 'A', def, c);
-  const difficulte = banc.getState().pendingActivity?.difficulty;
-  banc.actions.jetLancer('activite');
-  banc.setState((s) => ({ pendingActivity: { ...s.pendingActivity!, roll: dr >= 0 ? 1 : 92, success: verdictFixe(dr >= 0), sl: drFixe(dr) } }));
-  banc.actions.jetValider('activite');
+  const difficulte = activiteOuverte(banc.getState())?.difficulty;
+  banc.actions.jetLancer('cascade', idDeLActivite(banc.getState()));
+  banc.setState((s) => issueDActivite(s, { roll: dr >= 0 ? 1 : 92, success: verdictFixe(dr >= 0), sl: drFixe(dr) }));
+  banc.actions.jetValider('cascade');
   return difficulte;
 }
 

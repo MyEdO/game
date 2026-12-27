@@ -20,7 +20,7 @@ import { ACTIVITIES, careers, findTrappingById, offertASonEdition } from '../dat
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { freeRerollOf } from '../engine/activeFlags';
-import type { Combatant } from '../engine/types';
+import { sommeDesModificateursDR, type Combatant } from '../engine/types';
 import { catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineEtapes, poseSansEffet, jetSansEffet, draineCascade } from './cascade.testkit';
 import { fabriqueDuCatalogue } from '../engine/ouvrages';
@@ -32,6 +32,9 @@ import {
   ouvrageDe,
   expertDeTest,
   chercherUnExpert,
+  activiteOuverte,
+  issueDActivite,
+  idDeLActivite,
 } from './interlude.testkit';
 import { DESIGNATIONS } from './designations';
 import { walkFlow } from '../engine/flowCore';
@@ -83,9 +86,9 @@ const rangeeDe = (tableId: string, forme: (o: ReturnType<typeof evenementDuJet>[
 
 /** Joue le jet d'Activité en attente, posé à `success`. */
 function jouerLeJet(banc: Banc, success: boolean): void {
-  banc.actions.jetLancer('activite');
-  banc.setState((s) => ({ pendingActivity: { ...s.pendingActivity!, roll: success ? 10 : 99, success: verdictFixe(success), sl: drFixe(success ? 1 : -2) } }));
-  banc.actions.jetValider('activite');
+  banc.actions.jetLancer('cascade', idDeLActivite(banc.getState()));
+  banc.setState((s) => issueDActivite(s, { roll: success ? 10 : 99, success: verdictFixe(success), sl: drFixe(success ? 1 : -2) }));
+  banc.actions.jetValider('cascade');
 }
 
 /** Une autre carrière 5e de la Classe de `careerId` (`meme`) ou d'une autre, ouverte aux humains. */
@@ -147,7 +150,7 @@ describe('Combat Training et Levy : une relance d’un Test de combat pour l’a
     const banc = bancDe(heros('soldat-5e', '5e'));
     ouvrir(banc);
     pratiquer(banc.getState, lui(banc).id, COMBAT.id);
-    expect([banc.getState().pendingActivity, accordees(banc) - restantes(banc), freeRerollOf(lui(banc), 'corps-a-corps', true)]).toEqual([null, 1, false]);
+    expect([activiteOuverte(banc.getState()), accordees(banc) - restantes(banc), freeRerollOf(lui(banc), 'corps-a-corps', true)]).toEqual([null, 1, false]);
     clore(banc);
     expect([freeRerollOf(lui(banc), 'corps-a-corps', true), freeRerollOf(lui(banc), 'charme', true)]).toEqual([true, false]);
   });
@@ -311,9 +314,9 @@ describe('Invent! : le Plan, puis la Construction par l’Artisanat ou la Commis
   const AUTRE = 'pistolet';
   /** Joue le Test d'Activité en attente, posé au DR `sl`. */
   const jouer = (banc: Banc, sl: number) => {
-    banc.actions.jetLancer('activite');
-    banc.setState((s) => ({ pendingActivity: { ...s.pendingActivity!, roll: sl < 0 ? 99 : 10, success: verdictFixe(sl >= 0), sl: drFixe(sl) } }));
-    banc.actions.jetValider('activite');
+    banc.actions.jetLancer('cascade', idDeLActivite(banc.getState()));
+    banc.setState((s) => issueDActivite(s, { roll: sl < 0 ? 99 : 10, success: verdictFixe(sl >= 0), sl: drFixe(sl) }));
+    banc.actions.jetValider('cascade');
   };
 
   /** Le Plan de l'invention `ouvrage`, au DR `sl`. */
@@ -325,17 +328,17 @@ describe('Invent! : le Plan, puis la Construction par l’Artisanat ou la Commis
   it('le Plan se tente à la Difficulté de son Test, et réussi, le plan est prêt : chaque DR vaut +1 DR, un Endeavour', () => {
     const banc = inventeur();
     pratiquer(banc.getState, lui(banc).id, INVENTER.id, { ouvrage: RESULTAT });
-    expect(banc.getState().pendingActivity?.difficulty).toBe(PLAN);
-    banc.actions.jetLancer('activite');
-    banc.setState((s) => ({ pendingActivity: { ...s.pendingActivity!, roll: 10, success: verdictFixe(true), sl: drFixe(2) } }));
-    banc.actions.jetValider('activite');
+    expect(activiteOuverte(banc.getState())?.difficulty).toBe(PLAN);
+    banc.actions.jetLancer('cascade', idDeLActivite(banc.getState()));
+    banc.setState((s) => issueDActivite(s, { roll: 10, success: verdictFixe(true), sl: drFixe(2) }));
+    banc.actions.jetValider('cascade');
     const { aConstruire, drDuPlan, difficulty, id } = ouvrageDe(lui(banc))!.objet!;
     expect([aConstruire, drDuPlan, difficulty, id, accordees(banc) - restantes(banc)]).toEqual([true, 2, CONSTRUCTION, RESULTAT, 1]);
   });
 
   it.each<[string, (banc: Banc) => void]>([
     ['raté', (banc) => planifier(banc, -1)],
-    ['annulé', (banc) => { pratiquer(banc.getState, lui(banc).id, INVENTER.id, { ouvrage: RESULTAT }); banc.actions.jetAnnuler('activite'); }],
+    ['annulé', (banc) => { pratiquer(banc.getState, lui(banc).id, INVENTER.id, { ouvrage: RESULTAT }); banc.actions.jetAnnuler('cascade'); }],
   ])('le Plan %s ne laisse aucun ouvrage', (_cas, jouer) => {
     const banc = inventeur();
     jouer(banc);
@@ -343,15 +346,15 @@ describe('Invent! : le Plan, puis la Construction par l’Artisanat ou la Commis
   });
 
   it.each<[string, (banc: Banc) => void]>([
-    ['tiré', (banc) => { imposerLesD100(10); banc.actions.jetLancer('activite'); }],
-    ['fixé', (banc) => { setDesFixes(true); imposerLesD100(90); banc.actions.jetLancer('activite'); banc.actions.jetImposerLeResultat('activite', 10); }],
+    ['tiré', (banc) => { imposerLesD100(10); banc.actions.jetLancer('cascade', idDeLActivite(banc.getState())); }],
+    ['fixé', (banc) => { setDesFixes(true); imposerLesD100(90); banc.actions.jetLancer('cascade', idDeLActivite(banc.getState())); banc.actions.jetImposerLeResultat('cascade', 10, idDeLActivite(banc.getState())); }],
   ])('le DR du Plan compte au dé %s de la Construction', (_voie, jouer) => {
     const banc = inventeur();
     planifier(banc, 2);
     pratiquer(banc.getState, lui(banc).id, ARTISANAT.id);
-    const { ligne } = banc.getState().pendingActivity!;
+    const etape = activiteOuverte(banc.getState())!;
     jouer(banc);
-    expect(banc.getState().pendingActivity!.sl).toBe(evaluateTest(10, cibleDe(ligne)).sl + 2);
+    expect(activiteOuverte(banc.getState())!.sl).toBe(evaluateTest(10, cibleDe(etape)).sl);
   });
 
   it('le dé 8 sur 8 choisi à la Construction par la Résilience : son DR 0 et les 2 du Plan (LDB 17 l.68)', () => {
@@ -359,9 +362,9 @@ describe('Invent! : le Plan, puis la Construction par l’Artisanat ou la Commis
     planifier(banc, 2);
     pratiquer(banc.getState, lui(banc).id, ARTISANAT.id);
     banc.setState((s) => ({ party: s.party.map((h) => ({ ...h, fortuneDeBase: 1 })) }));
-    banc.actions.jetForcerLaReussite('activite');
-    banc.actions.jetImposerLeResultat('activite', 8);
-    const { success, sl } = banc.getState().pendingActivity!;
+    banc.actions.jetForcerLaReussite('cascade', idDeLActivite(banc.getState()));
+    banc.actions.jetImposerLeResultat('cascade', 8, idDeLActivite(banc.getState()));
+    const { success, sl } = activiteOuverte(banc.getState())!;
     expect([success, sl]).toEqual([true, 2]);
   });
 
@@ -370,8 +373,8 @@ describe('Invent! : le Plan, puis la Construction par l’Artisanat ou la Commis
     planifier(banc, 2);
     const avant = toBrass(bourseOf(lui(banc)));
     pratiquer(banc.getState, lui(banc).id, ARTISANAT.id);
-    const pa = banc.getState().pendingActivity!;
-    expect([avant - toBrass(bourseOf(lui(banc))), pa.difficulty, pa.dr, ouvrageDe(lui(banc))?.objet?.aConstruire]).toEqual([INVENTER.materiauxDeConstruction! * composants, CONSTRUCTION, 2, undefined]);
+    const pa = activiteOuverte(banc.getState())!;
+    expect([avant - toBrass(bourseOf(lui(banc))), pa.difficulty, sommeDesModificateursDR(pa.modsDR), ouvrageDe(lui(banc))?.objet?.aConstruire]).toEqual([INVENTER.materiauxDeConstruction! * composants, CONSTRUCTION, 2, undefined]);
   });
 
   it('Construction par la Commission : l’invention commandée au multiple du prix des composants, le plan consommé', () => {
@@ -420,7 +423,8 @@ describe('Invent! : le Plan, puis la Construction par l’Artisanat ou la Commis
       const nes = () => lui(banc).items!.filter((i) => i.trappingId === AUTRE).length;
       const avant = nes();
       pratiquer(banc.getState, lui(banc).id, ARTISANAT.id, { chantier: b.uid });
-      expect(banc.getState().pendingActivity).toMatchObject({ chantier: { uid: b.uid }, dr: 2 });
+      const construction = activiteOuverte(banc.getState())!;
+      expect([construction.chantier?.uid, sommeDesModificateursDR(construction.modsDR)]).toEqual([b.uid, 2]);
       jouer(banc, 1);
       expect(ouvrages(banc)).toMatchObject([a, { uid: b.uid, fait: 1 }]);
       clore(banc);

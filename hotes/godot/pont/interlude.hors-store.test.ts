@@ -84,10 +84,10 @@ describe('l’interlude par le pont', () => {
     const revenus = parLibelle(heros(suite, SIGMUND)).Entreprendre as Bouton;
     expect(revenus.refus, 'les Revenus se pratiquent').toBeNull();
     suite = jouer(revenus);
-    expect(suite.vue.disposition, 'le jet des Revenus tient la main').toBe('activite');
+    expect(suite.vue.disposition, 'le jet des Revenus tient la main').toBe('cascade');
     expect(suite.vue.zones['fenetre.corps'].some((e) => e.type === 'entite'), 'l’interlude ne se montre pas sous le jet').toBe(false);
     suite = jouer(focus(suite));
-    suite = jouer(suite.vue.zones['fenetre.gestes'].find((b): b is Bouton => b.type === 'bouton' && b.libelle === 'Appliquer')!);
+    suite = jouer(focus(suite));
     expect(suite.vue.disposition, 'le dé du gain, à la porte').toBe('cascade');
     suite = jouer(focus(suite));
     suite = jouer(focus(suite));

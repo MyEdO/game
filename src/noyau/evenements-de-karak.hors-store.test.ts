@@ -10,7 +10,7 @@ import { describe, expect, it } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { avecLaPosition } from './compagnies';
 import { draineEtapes, type ChoisitCle } from './cascade.testkit';
-import { pratiquer, ouvrageDObjet } from './interlude.testkit';
+import { pratiquer, ouvrageDObjet, idDeLActivite } from './interlude.testkit';
 import { etablissementDeTest, lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { createHero } from '../engine/character';
@@ -71,9 +71,9 @@ const reste = (banc: Banc, id: string) => banc.getState().interlude!.perHero[id]
 
 /** Le Test de l'Activité ouverte, au dé `de`, confirmé, et ce qui le suit. */
 function jeter(banc: Banc, de: number): void {
-  banc.actions.jetLancer('activite');
-  banc.actions.jetImposerLeResultat('activite', de);
-  banc.actions.jetValider('activite');
+  banc.actions.jetLancer('cascade', idDeLActivite(banc.getState()));
+  banc.actions.jetImposerLeResultat('cascade', de, idDeLActivite(banc.getState()));
+  banc.actions.jetValider('cascade');
   draineEtapes(banc.getState, 20);
 }
 

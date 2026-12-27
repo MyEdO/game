@@ -11,6 +11,7 @@
  * verbes ouvreurs de la barre : `faireUnBattement` (offre `battement`, exposé par #1017) et `rompreLEngagement` (offre
  * `disengage`, d'une autre famille — la même garde les sert, ce qui prouve que la CLASSE est fermée, pas un cas).
  */
+import { activiteOuverte } from './interlude.testkit';
 import { elanFixe } from '../engine/elan.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
@@ -180,9 +181,9 @@ describe('appliquerLIntentionDUnSiege — allowlist, possession, siège du trans
  */
 describe('#2903 — Annuler un jet par intention : seul le siège du porteur referme', () => {
   /** Interlude coop : le héros du siège 1 ouvre son Activité « Revenus » par SA propre intention. */
-  function activiteOuverte() {
+  function revenusOuverts() {
     const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'A', seed: 1 });
-    banc.setState({ net: NET0, party: [h], battle: null, interlude: null, bank: [], pendingOrders: [], pendingActivity: null, pendingCascade: null, journal: [] });
+    banc.setState({ net: NET0, party: [h], battle: null, interlude: null, bank: [], pendingOrders: [], pendingCascade: null, journal: [] });
     banc.getState().lancerLaScene(testScene());
     banc.getState().ensemencerLeTirage(13);
     banc.getState().ouvrirLInterlude(3);
@@ -195,16 +196,16 @@ describe('#2903 — Annuler un jet par intention : seul le siège du porteur ref
     });
     expect(applyIntent(1, 'fenetreChoisir', ['interlude', 'activite', 'revenus', h.id])).toBe('appliquee');
     expect(applyIntent(1, 'fenetreChoisir', ['interlude', 'pratiquer', true, h.id])).toBe('appliquee');
-    expect(banc.getState().pendingActivity?.heroId).toBe(h.id);
+    expect(activiteOuverte(banc.getState())?.heroId).toBe(h.id);
     return h;
   }
 
   it('Activité : un siège tiers est refusé et le jet reste ouvert ; le siège du héros le referme', () => {
-    const h = activiteOuverte();
-    expect(applyIntent(2, 'jetAnnuler', ['activite'])).toBe('refusee');
-    expect(banc.getState().pendingActivity?.heroId, 'le jet d’autrui reste ouvert').toBe(h.id);
-    expect(applyIntent(1, 'jetAnnuler', ['activite'])).toBe('appliquee');
-    expect(banc.getState().pendingActivity).toBeNull();
+    const h = revenusOuverts();
+    expect(applyIntent(2, 'jetAnnuler', ['cascade'])).toBe('refusee');
+    expect(activiteOuverte(banc.getState())?.heroId, 'le jet d’autrui reste ouvert').toBe(h.id);
+    expect(applyIntent(1, 'jetAnnuler', ['cascade'])).toBe('appliquee');
+    expect(activiteOuverte(banc.getState())).toBeNull();
   });
 
   it('Désengagement : un siège tiers est refusé ; le siège du héros renonce et la cascade-hôte se ferme', () => {
@@ -259,8 +260,8 @@ describe('#2903 — Annuler un jet par intention : seul le siège du porteur ref
  * possession suit le PORTEUR du jet (`jetOwner`), joué par `appliquerLIntentionDUnSiege`.
  */
 describe('#2961 — annulations et jets d’un flux mono : la possession suit le porteur du jet', () => {
-  const ANNULATIONS_NUES = ['jetAnnuler@chansonDeMarin'];
-  const AUTRES = ['jetAnnuler@incantation', 'jetAnnuler@soins', 'jetAnnuler@chirurgie', 'jetLancer@attaque', 'jetLancer@incantation', 'jetLancer@desengagement'];
+  const ANNULATIONS_NUES = ['jetAnnuler@chirurgie'];
+  const AUTRES = ['jetAnnuler@incantation', 'jetAnnuler@soins', 'jetLancer@attaque', 'jetLancer@incantation', 'jetLancer@desengagement'];
   /** Le verbe, le flux et le porteur du geste `verbe@flux`. */
   const geste = (cle: string) => {
     const [verbe, flux] = cle.split('@') as [string, keyof typeof FLOW_VERBS];

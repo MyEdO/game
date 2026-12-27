@@ -5,7 +5,7 @@
 import { describe, expect, it } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from '../banc.testkit';
 import { avanceEtapeCascade, draineCascade } from '../cascade.testkit';
-import { bourse, participant, pratiquer, tirerSansEffet } from '../interlude.testkit';
+import { bourse, participant, pratiquer, tirerSansEffet, activiteOuverte, idDeLActivite } from '../interlude.testkit';
 import { lesDesA } from '../battleRng.testkit';
 import { coutDeReputation } from '../verdictsDInterlude/periode';
 import { lancerLeScenario } from '../lancementDeScenario';
@@ -67,9 +67,9 @@ describe('de l’offre à la phase d’Activités', () => {
     banc.actions.jetValider('test');
     expect(participant(banc, meneur).modificateurs?.length).toBe(1);
     pratiquer(banc.getState, meneur, 'reputation');
-    expect(banc.getState().pendingActivity).toMatchObject({ heroId: meneur, costBrass: aide });
-    banc.actions.jetLancer('activite');
-    banc.actions.jetValider('activite');
+    expect(activiteOuverte(banc.getState())).toMatchObject({ heroId: meneur, costBrass: aide });
+    banc.actions.jetLancer('cascade', idDeLActivite(banc.getState()));
+    banc.actions.jetValider('cascade');
     expect(participant(banc, meneur).modificateurs).toEqual([]);
     expect(cout()).toBeGreaterThan(aide);
   });

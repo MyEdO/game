@@ -267,7 +267,7 @@ export function rejouer(get: Get, set: SetFn, acteurId: string, { verbe, args }:
     auRejeu = false;
   }
   const s = get();
-  if (!s.battle && !s.pendingCascade && !s.pendingActivity) retirerLesConsentements(get, set, acteurId);
+  if (!s.battle && !s.pendingCascade) retirerLesConsentements(get, set, acteurId);
 }
 
 /** Les genres d'étape que ce module déclare (table `appliers`). */

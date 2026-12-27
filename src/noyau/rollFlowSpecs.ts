@@ -19,7 +19,7 @@ import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { bouclierDuBinomeEnDefense, bouclierDuBinomeEnJeu, surnombreSubi } from './combat/surnombre';
 import type { IdDeRangee } from './designations';
 import type { IssueOpposee, PendingAttack } from './pendings/attaque';
-import type { PendingShipManeuver, ShipManeuverParticipant, PendingShipBattery, ShipBatteryParticipant, PendingShanty } from './pendings/navire';
+import type { PendingShipManeuver, ShipManeuverParticipant, PendingShipBattery, ShipBatteryParticipant } from './pendings/navire';
 import type { PendingTest } from './pendings/test';
 import type { PendingHeal, PendingSurgery } from './pendings/soin';
 import type { PendingDefense } from './pendings/defense';
@@ -31,7 +31,6 @@ import type { CascadeStepMeta } from './pendings/etape';
 import { fleeBackstab, fleeTouche, fleeToucheDu } from './pendings/fuite';
 import { cloturer, comptePorteursDeSuite } from './effets/suites';
 import { MAIN_RENDUE } from './effets/marche';
-import type { PendingActivity } from './interlude/activite';
 import type { Combatant, ReverseQuery, Weapon } from '../engine/types';
 import { catalogueDu } from '../engine/catalogueDu';
 import { getTestPolicy } from '../engine/testPolicy';
@@ -159,7 +158,7 @@ import {
   relancer,
 } from '../engine/tests';
 import { issueDeTest } from '../engine/issueDeTest';
-import { sommeDesModificateursDR, type Difficulty } from '../engine/types';
+import { sommeDesModificateursDR } from '../engine/types';
 import { ligneDeRegle, type TestNomme } from '../engine/reglesChiffrees';
 import { forceCrewRole, manoeuvreSansTest } from './shipManeuver';
 import {
@@ -192,7 +191,6 @@ import { drDuCritiqueDeNavire } from '../engine/shipCritical';
 import { designeDuSujet, designeGaranti, malusDeLaLigne, malusDeLaLigneDeCombat, rollLine, type RollLineParts } from './ligneDeJet';
 import { armeDEnfoncement, testDEnfoncement, valeurDEnfoncement } from './enfoncerUnePorte';
 import { degatsDEnfoncement } from '../engine/woundsCalc';
-import { TEST_DE_CHANSON, valeurDeChanson } from './shipCrew';
 import {
   testValue,
   skillBaseValue,
@@ -489,10 +487,10 @@ const remplacerLEtape = (p: PendingCascade, etapes: CascadeStep[]): PendingCasca
   ({ ...p, participants: p.participants.map((x) => etapes.find((e) => e.id === x.id) ?? x) });
 
 /** Le Test qu'une inversion vise sur une étape de cascade : ce que la rangée teste (`teste`), la menace et le Trait
- *  Psychologique qu'elle résiste, et le contexte que l'étape déclare (`CascadeStepCore.contexte`). */
-function requeteDEtape(st: CascadeStep, rangee: { teste?: CeQueTeste; menace?: MenaceId; psych?: string }): ReverseQuery {
+ *  Psychologique qu'elle résiste, le contexte que l'étape déclare (`CascadeStepCore.contexte`), et l'intermède ouvert. LDB 23 l.5 */
+function requeteDEtape(s: Pick<Jeu, 'interlude'>, st: CascadeStep, rangee: { teste?: CeQueTeste; menace?: MenaceId; psych?: string }): ReverseQuery {
   const t = rangee.teste;
-  return { skill: t?.skill, ...(t?.characteristic ? { characteristic: t.characteristic } : {}), ...contexteDuJet({ contexte: st.contexte, psych: rangee.psych, menace: rangee.menace ?? st.menace }) };
+  return { skill: t?.skill, ...(t?.characteristic ? { characteristic: t.characteristic } : {}), ...contexteDuJet({ contexte: st.contexte, psych: rangee.psych, menace: rangee.menace ?? st.menace }), ...(s.interlude ? { horsAventure: true as const } : {}) };
 }
 
 // ── Les verbes de jet du noyau : un par verbe de `VERBES_DE_JET`, le flux en premier argument ──
@@ -632,12 +630,6 @@ function testeDuRole(r: ShipManeuverParticipant, crew: Combatant | undefined, ca
   return used && { skill: used };
 }
 
-/** L'issue du dé `tr` de l'Activité `p`, les DR de la période (`p.dr`) comptés : SOURCE UNIQUE du dé jeté, fixé, choisi,
- *  forcé et inversé. CRB 046 l.29 */
-function lireDeDActivite(s: Partial<CatalogueDeLaPartie>, p: PendingActivity, tr: JetPose): IssueDuDe & CibleMesuree {
-  return patchDeLIssue(bumpSL(tr, drCompte(tr, p.dr ?? 0), getTestPolicy(catalogueDu(s))));
-}
-
 // ── Fabriques d'ISSUE CANONIQUE (cf. `TestOutcome`) — les DEUX formes récurrentes, écrites UNE fois.
 //    Chaque flux passe SON champ de résultat ; les cas particuliers (attaque/opposition/DR de Course/
 //    Focalisation…) gardent leur `outcome` explicite en dessous. ──
@@ -707,19 +699,6 @@ const flatRollLens = <P extends import('./rollFlowFactory').PendingBase & { roll
   applyRoll: (_s, _slot, _actor, _get, tr) => patchDeLIssue(tr) as Partial<P>,
   dieTarget,
   teste: (s, p, actor) => teste(p, actor, catalogueDu(s)),
-});
-
-/** Lentille PARTAGÉE des Tests dont le jet vit sous `p.result` (`{ roll, target, sl, success }`) — même
- *  `actorTR`/`applyRoll` que `flatRollLens` mais imbriqués sous `result` ; seuls `dieTarget` et `teste` varient
- *  (Chanson/Dissipation). */
-const resultRollLens = <P extends import('./rollFlowFactory').PendingBase & { result: JetPose | null | undefined }>(
-  dieTarget: NonNullable<RollFlowLens<P>['dieTarget']>,
-  teste: CeQueTeste,
-): RollFlowLens<P> => ({
-  actorTR: (p) => p.result ? hydrateTR(p.result) : null,
-  applyRoll: (_s, _slot, _actor, _get, tr) => ({ result: jetPose(tr) } as Partial<P>),
-  dieTarget,
-  teste: () => teste,
 });
 
 /** L'action engagée (le Test opposé qui EST l'Action, ou la Fuite) ne se renonce plus : le refus dit qui l'a engagée. */
@@ -814,37 +793,6 @@ function opposedBinaryFlow<P extends import('./rollFlowFactory').PendingBase & {
     },
   });
 }
-
-/**
- * Cœur PARTAGÉ du jet d'un Test SIMPLE (jet vs cible unique, LDB 12) : `rollTest(jet, valeur, Difficulté, rng)`
- * → le TestResult à 4 champs `{roll,target,sl,success}` (ou `null` sans acteur live). `value` lit le pending +
- * l'acteur ; `difficulty` fixe ou fonction du pending ; `teste` dit ce que le jet teste, le sujet que la lentille
- * du flux déclare aussi ; le dé est celui du RNG de bataille (`battleRng()`, semé par l'hôte). Les poses
- * ci-dessous (FLAT / `result`) ne diffèrent QUE par l'ENDROIT où elles rangent ce résultat : un Test DÉCLARE sa
- * valeur et sa Difficulté — il n'a PAS à re-coder sa résolution. Cf. `opposedBinaryFlow` pour les Tests OPPOSÉS.
- */
-function simpleRoll<P extends PendingBase>(
-  p: P, actor: Combatant | undefined,
-  value: (p: P, actor: Combatant) => number,
-  difficulty: Difficulty | ((p: P) => Difficulty),
-  teste: (p: P, actor: Combatant, cat: Catalogue) => CeQueTeste,
-  cat: Catalogue,
-): JetPose | null {
-  if (!actor) return null;
-  const difficulte = typeof difficulty === 'function' ? difficulty(p) : difficulty;
-  return jetPose(rollTest({ porteur: actor.id, teste: teste(p, actor, cat) }, value(p, actor), difficulte, battleRng(), 0, getTestPolicy(cat)));
-}
-
-/** Chemin NORMAL d'un Test simple dont le jet vit sous `result` (`resultRollLens`). Un flux à branche `forced`/`bonus`
- *  garde ces branches et ne délègue QUE son chemin normal. */
-const simpleTestResultResolve = <P extends PendingBase>(
-  value: (p: P, actor: Combatant) => number,
-  difficulty: Difficulty | ((p: P) => Difficulty),
-  teste: CeQueTeste,
-) => (s: Jeu & Partial<CatalogueDeLaPartie>, p: P, actor: Combatant | undefined): Partial<P> | null => {
-  const r = simpleRoll(p, actor, value, difficulty, () => teste, catalogueDu(s));
-  return r ? ({ result: r } as unknown as Partial<P>) : null;
-};
 
 /** ACCESSEUR DE DÉ (`RollFlowSpec.die`) du jet d'un PARTICIPANT rangé sous `result` à 3 champs ({roll,target,sl}), qui
  *  teste `teste` : une forme, jamais une résolution (`makeRollFlow` évalue le dé saisi et re-dérive le DR). Un flux à
@@ -1634,7 +1582,7 @@ export const FLOWS = paresseux({
     // Inversion (LDB 12 l.42) sur une étape-Test : la Compétence et le contexte de l'étape. Un dé lu en
     // seuil n'est pas un Test.
     reverse: {
-      skillOf: (_s, st) => (st.evaluation === 'seuil' ? null : requeteDEtape(st, st)),
+      skillOf: (s, st) => (st.evaluation === 'seuil' ? null : requeteDEtape(s, st, st)),
       current: (st) => (st.target != null && !st.jet && estJete(st.result) ? st.result : null),
       evaluate: (_s, st, _a, _g, tr) => {
         if (st.target == null || !estJete(st.result)) return null;
@@ -1996,7 +1944,7 @@ export const FLOWS = paresseux({
     reverse: {
       skillOf: (s, r) => {
         const st = s.pendingCascade?.participants[s.pendingCascade.cursor];
-        return !st || st.evaluation === 'seuil' ? null : requeteDEtape(st, r);
+        return !st || st.evaluation === 'seuil' ? null : requeteDEtape(s, st, r);
       },
       current: (r) => (!r.immune && estJete(r.result) ? r.result : null),
       evaluate: (s, r, _a, _g, tr) => {
@@ -2015,78 +1963,6 @@ export const FLOWS = paresseux({
         return { result: opp ? opposedCascadeRoll(hydrateTR({ ...jet, base: r.base }), opp, r.target, r.base) : jet };
       },
     },
-  }),
-
-  /** CHANSON DE MARIN (Talent, MDG 09 l.32-40) : Test de **Divertissement (Chant)** du chanteur — la
-   *  chanson doit être CHOISIE au pré-jet (OptionChooser). Réussi → effet 3 min + DR sur l'équipage
-   *  (`jetValider('chansonDeMarin')`). Résilience : 01 → DR max (durée maximale). */
-  chansonDeMarin: () => makeRollFlow<PendingShanty>({
-    key: 'pendingShanty',
-    rolled: (p) => !!p.result,
-    actor: (s, p) => porteurParId(s, p.singerId),
-    caps: { forcer: true },
-    resolve: (s, p, actor, get) => p.shantyId // chanson non choisie → pas de jet
-      ? simpleTestResultResolve((_p, a) => valeurDeChanson(a, get().catalogue), 'intermediaire', TEST_DE_CHANSON)(s, p, actor)
-      : null,
-    outcome: (p) => testOutcome(p.result),
-    // Chance/Résilience GLOBALES via la lentille `result` (LDB 17) : +1 DR = +1 min de chant (MDG 09 l.38, durée ∝ DR).
-    lens: resultRollLens((_p, actor, s) => cibleDuTest(valeurDeChanson(actor, catalogueDu(s ?? {}))), TEST_DE_CHANSON),
-  }),
-
-  /** Activité (LDB 23 interlude / EDOC voyage / MDG mer) : Test de Compétence dont l'issue est appliquée par
-   *  `jetValider('activite')` — un jet vs une cible. Le cycle Chance/Pacte/Résilience vit ICI ; l'application vit dans
-   *  `jetValider('activite')`. */
-  activite: () => makeRollFlow<PendingActivity>({
-    issueDejaJouee: () => true,
-    die: {
-      read: (p) => (p.roll == null ? null : deDuJet({ roll: p.roll, ...cibleMesuree(p.ligne) })), // `lireDeDActivite` recompte ses DR
-      write: (s, p, _a, _g, tr) => lireDeDActivite(s, p, tr),
-      floorSL: (p) => 1 - drCompte(p, p.dr ?? 0),
-      teste: (_s, p) => p.teste,
-    },
-    key: 'pendingActivity',
-    rolled: (p) => p.roll != null,
-    actor: (s, p) => porteurParId(s, p.heroId),
-    // Vrai Test joueur → Résilience GLOBALE (LDB 17 l.68, `caps.forced` + verbe `forcerLaReussite`) ; Chance
-    // « +1 DR ». Le dé se CHOISIT (LDB 17 l.68) via l'accesseur déclaré plus haut — `critable` reste faux : un Test
-    // d'Activité n'a AUCUN Coup Critique (concept de COMBAT seul).
-    caps: { forcer: true },
-    resolve: (s, p, _actor, _get, forced) => {
-      // Cible EFFECTIVE : celle de la ligne montée à l'ouverture (`p.ligne`, `rollLine`, `preJetDActivite`), que la
-      // fenêtre rend.
-      const effTarget = p.ligne.target;
-      const cible = cibleDe(p.ligne);
-      const jet: JetDeTest = { porteur: p.heroId, teste: p.teste, ...contexteDuJet(p) };
-      if (forced) {
-        if (p.success) return null; // rien à forcer si DÉJÀ réussie
-        // Résilience « vous choisissez le résultat » (LDB 17 l.68) : LE MEILLEUR dé (`bestForcedRoll`) → DR MAXIMUM.
-        const die = bestForcedRoll(effTarget);
-        return lireDeDActivite(s, p, forcedTR(jet, die, cible, { plancher: 1 - drCompte(p, p.dr ?? 0) }));
-      }
-      // d100 vs la cible EFFECTIVE (mod inclus) — renseigne `p.target` sans jamais l'écraser par une cible SANS mod.
-      return lireDeDActivite(s, p, jeterLeTest(jet, cible, battleRng(), undefined, undefined, catalogueDu(s)));
-    },
-    outcome: (p) => testOutcome(p),
-    bonus: {
-      // Chance « +1 DR » (LDB 17 l.24) : `success` n'est jamais réécrit ici (il reste dérivé du d100, LDB 12 l.11).
-      derive: (_s, p) => {
-        const b = bumpSL({ ...cibleMesuree(p), roll: p.roll ?? 0, sl: p.sl, success: p.success }, 1);
-        return { sl: b.sl, ...(b.drComptes !== p.drComptes ? { drComptes: b.drComptes } : {}) };
-      },
-    },
-    // Inversion (LDB 12 l.42) : la Compétence du Test (Studieux LDB 11 l.55 et Lecture rapide LDB 10 l.635
-    // sur Recherche, Sociable LDB 11 l.25 sur Ragot). Une Activité se joue « Entre deux aventures » (LDB 23 l.5) :
-    // aucun jeton « pour votre prochaine aventure » n'y vaut (LDB 23 l.209/218).
-    reverse: {
-      skillOf: (_s, p) => ({ skill: 'skill' in p.teste ? p.teste.skill : undefined, horsAventure: true as const }),
-      // Sans les DR de la période, que `lireDeDActivite` recompte.
-      current: (p, _p, s) => (p.roll != null ? bumpSL({ ...cibleMesuree({ ...p, target: p.target ?? 0 }), roll: p.roll, sl: p.sl ?? 0, success: p.success }, -drCompte(p, p.dr ?? 0), getTestPolicy(catalogueDu(s))) : null),
-      evaluate: (s, p, _a, _g, tr) => {
-        const patch = lireDeDActivite(s, p, tr);
-        return { patch: () => patch, issue: patch };
-      },
-    },
-    touch: touchActors,
   }),
 
   /** Test de compétence interactif (Effet de scène `test`). `requireSL` = seuil de DR exigé. */

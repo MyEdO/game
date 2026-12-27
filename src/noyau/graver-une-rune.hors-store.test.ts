@@ -26,7 +26,7 @@ import { refusDuChoix, reglageDuChoixDeFenetre } from './choixDeFenetre';
 import { ficheDuPorteur } from './ficheDuPorteur';
 import { registerScene, resetSceneRegistry } from './monde/registreDesScenes';
 import { emptyScene, type Scene } from './monde/scene';
-import { outiller, pratiquer, tirerSansEffet, type Composee } from './interlude.testkit';
+import { outiller, pratiquer, tirerSansEffet, type Composee, activiteOuverte, issueDActivite, idDeLActivite } from './interlude.testkit';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 import { NOUVEAU_CHANTIER } from './verdictsDInterlude/ouvrages';
 
@@ -82,9 +82,9 @@ const engager = (banc: Banc, itemUid: string, rune: string, c: Composee = {}, id
 /** Une séance de `id` au DR `sl`, le défaut décliné (`oui`) ou pris (`non`). */
 function seance(banc: Banc, sl: number, cle: 'oui' | 'non' = 'oui', id = A): void {
   pratiquer(banc.getState, id, GRAVER);
-  banc.actions.jetLancer('activite');
-  banc.setState((s) => ({ pendingActivity: { ...s.pendingActivity!, roll: 12, success: verdictFixe(true), sl: drFixe(sl) } }));
-  banc.actions.jetValider('activite');
+  banc.actions.jetLancer('cascade', idDeLActivite(banc.getState()));
+  banc.setState((s) => issueDActivite(s, { roll: 12, success: verdictFixe(true), sl: drFixe(sl) }));
+  banc.actions.jetValider('cascade');
   draineEtapes(banc.getState, 5, undefined, (e) => (e.kind === 'choixDeFlux' ? cle : undefined));
 }
 /** Les Dégâts de `a` frappant de son arme en main au jet 12. */
@@ -167,12 +167,12 @@ describe('ce qui ferme la gravure, avant qu’une Activité se dépense', () => 
     seance(banc, 4);
     banc.setState((s) => ({ party: s.party.map((h) => ({ ...h, items: h.items!.map((i) => (i.uid === epee.uid ? { ...i, qualities: [{ id: 'magique' }] } : i)) })) }));
     pratiquer(banc.getState, A, GRAVER);
-    expect([refusDuChoix(banc.getState(), 'interlude', 'pratiquer', true, A), banc.getState().pendingActivity, reste(banc), lui(banc).ouvrages![0].fait]).toEqual([{ motif: 'dejaMagique' }, null, 2, 4]);
+    expect([refusDuChoix(banc.getState(), 'interlude', 'pratiquer', true, A), activiteOuverte(banc.getState()), reste(banc), lui(banc).ouvrages![0].fait]).toEqual([{ motif: 'dejaMagique' }, null, 2, 4]);
   });
 });
 
 describe('le Test de gravure', () => {
-  const lignes = (banc: Banc) => banc.getState().pendingActivity!.ligne!.mods.filter((m) => m.famille === 'circonstance').map((m) => [m.ref?.id, m.value]);
+  const lignes = (banc: Banc) => activiteOuverte(banc.getState())!.mods!.filter((m) => m.famille === 'circonstance').map((m) => [m.ref?.id, m.value]);
   const test = (id: string, catalogue: Catalogue = cat, sac: string[] = []) => {
     const arme = objet(id, [], catalogue);
     const banc = intermede([connait(forgeron(A, [arme, ...sac.map((x) => objet(x, [], catalogue))]), DECOUPE)], catalogue);
@@ -223,7 +223,7 @@ describe('un engin possédé se grave là où il est (DPG 33 l.7, l.29-33)', () 
     const { banc, engin } = servant('canon-a-flammes-nain-ade2');
     engager(banc, engin().uid, TIR);
     pratiquer(banc.getState, A, GRAVER);
-    expect(banc.getState().pendingActivity!.ligne!.mods.flatMap((m) => (m.ref?.id === 'rune-d-ingenierie' ? [m.value] : []))).toEqual([-20]);
+    expect(activiteOuverte(banc.getState())!.mods!.flatMap((m) => (m.ref?.id === 'rune-d-ingenierie' ? [m.value] : []))).toEqual([-20]);
   });
 
   it('cédé à un allié, la gravure s’achève sur lui ; perdu, la séance se refuse sans dépenser d’Activité', () => {
@@ -233,7 +233,7 @@ describe('un engin possédé se grave là où il est (DPG 33 l.7, l.29-33)', () 
     const parc = banc.getState().possessions;
     banc.setState({ possessions: [] });
     pratiquer(banc.getState, A, GRAVER);
-    expect([refusDuChoix(banc.getState(), 'interlude', 'pratiquer', true, A), banc.getState().pendingActivity, reste(banc), lui(banc).ouvrages![0].fait]).toEqual([{ motif: 'objetSansPorteur' }, null, 2, 2]);
+    expect([refusDuChoix(banc.getState(), 'interlude', 'pratiquer', true, A), activiteOuverte(banc.getState()), reste(banc), lui(banc).ouvrages![0].fait]).toEqual([{ motif: 'objetSansPorteur' }, null, 2, 2]);
     banc.setState({ possessions: parc.map((p) => ({ ...p, ownerId: B })) });
     seance(banc, lui(banc).ouvrages![0].cible - 2);
     expect([lui(banc).ouvrages ?? [], gravees(engin()).map((q) => q.id)]).toEqual([[], [TIR]]);
@@ -247,7 +247,7 @@ describe('l’Enclume du Destin aide la gravure', () => {
     poser(banc);
     engager(banc, epee.uid, DECOUPE);
     pratiquer(banc.getState, A, GRAVER);
-    return banc.getState().pendingActivity!.ligne!.mods.filter((m) => m.ref?.id === 'enclume-du-destin').map((m) => m.value);
+    return activiteOuverte(banc.getState())!.mods!.filter((m) => m.ref?.id === 'enclume-du-destin').map((m) => m.value);
   };
   const decoree = (id: string, decor: string): Scene => ({ ...emptyScene(id, 6, 4), entities: [{ id: 'decor-1', kind: 'prop', decor: { id: decor }, pos: { x: 1, y: 0 } } as unknown as Scene['entities'][number]] });
   const posee = (banc: Banc) => banc.setState({ scene: decoree('forge', 'enclume-du-destin') });

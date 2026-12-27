@@ -84,7 +84,8 @@ import { bankDeposit, bankWithdraw, appliquerLeDeBancaire, appliquerLIndiceBanca
 import { orderItem } from './commande';
 import { reprendreAvecLeTuteur } from './entrainement';
 import { jeterLActiviteConfiee, travaillerSelonSaConscience, faireLeTravailPaye, appliquerLActiviteConfiee } from './activiteConfiee';
-import { reprendreLesRevenus, seMeprendre, appliquerLaSeance } from './resolution';
+import { reprendreLesRevenus, seMeprendre, appliquerLActivite, appliquerLaSeance } from './resolution';
+import { ACTIVITE_KIND } from './activite';
 import { finishRegionalEvent, choixDInverser, finishInterludeDraw, entreesDesPertes, denouementDuTirage } from './evenement';
 import { denouerLaTableDuGroupe, eventStep, denouerLEvenementDuBien, pousserLEvenementSuivant, denouerLEvolutionDuContact } from './tirages';
 import { finishInterludeEvent, appliquerLExpedition } from './suites';
@@ -422,6 +423,7 @@ export const TABLES = {
       faireLeTravailPaye(get, set, meta, step.result?.success ? undefined : meta.malus);
       return { applique: [] };
     },
+    [ACTIVITE_KIND]: appliquerLActivite,
     activiteConfiee: appliquerLActiviteConfiee,
     seanceDArtefact: appliquerLaSeance,
     produitFini: appliquerLeProduitFini,

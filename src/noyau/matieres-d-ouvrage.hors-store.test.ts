@@ -28,6 +28,8 @@ import {
   ouvrageDe,
   approcherLesOuvrages,
   expertDeTest,
+  issueDActivite,
+  idDeLActivite,
 } from './interlude.testkit';
 
 const ARTISANAT = 'craft';
@@ -65,9 +67,9 @@ function offertes(banc: Banc, ouvrage: string): string[] {
 function achever(banc: Banc, ouvrage: string) {
   approcherLesOuvrages(banc);
   pratiquer(banc.getState, 'A', ARTISANAT);
-  banc.actions.jetLancer('activite');
-  banc.setState((s) => ({ pendingActivity: { ...s.pendingActivity!, roll: 1, success: verdictFixe(true), sl: drFixe(2) } }));
-  banc.actions.jetValider('activite');
+  banc.actions.jetLancer('cascade', idDeLActivite(banc.getState()));
+  banc.setState((s) => issueDActivite(s, { roll: 1, success: verdictFixe(true), sl: drFixe(2) }));
+  banc.actions.jetValider('cascade');
   return heros(banc).items!.filter((i) => i.trappingId === ouvrage).slice(-1)[0]!;
 }
 

@@ -62,7 +62,7 @@ export default {
       ligne('sujet', 'La Sterne · une seule chanson par quart'), ligne('sorte', 'Test simple'),
       aSonPoste('jet', 'aldric', 'Chansonnier', 'Divertissement (Chant)', 43),
       ligne('phrase', 'L’effet dure trois minutes plus un nombre de minutes égal au DR.'),
-    ], [regler('chansonDeMarin', 'chanson', 'Chanson', [
+    ], [regler('cascade', 'chanson', 'Chanson', [
       ['Naviguons tous ensemble, ho hisse, ho hisse…', 'naviguons', { presse: true, detail: '+10 sur les Tests individuels d’un Test d’équipage' }],
       ['Jacques Bret a rencontré notre acier sur les mers !', 'jacquesBret', { detail: '+1 DR sur tout Test de Corps à corps réussi' }],
     ])]),

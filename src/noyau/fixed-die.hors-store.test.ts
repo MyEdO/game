@@ -169,7 +169,7 @@ describe('Résilience — le choix du dé reste OFFERT sans l’option (deux aff
   it('le choix du dé n’est plus le privilège des flux à `caps.picker` : un flux à LENTILLE l’expose aussi', () => {
     // `recuperation`/`soins` ne déclarent AUCUN `caps.picker` — la fabrique le dérive de
     // leur lentille (`dieTarget` + `actorTR`), suggestion `bestForcedRoll` avant le jet.
-    for (const key of ['soins', 'chirurgie', 'chansonDeMarin'] as const) {
+    for (const key of ['soins', 'chirurgie'] as const) {
       expect(typeof FLOWS[key].picker, key).toBe('function');
     }
   });

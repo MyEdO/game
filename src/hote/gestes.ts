@@ -26,6 +26,7 @@ import {
   fenetreDIncantation,
   fenetreDeDefense,
   fenetreDuSoin,
+  fenetreDeLaChanson,
   fenetreDeManoeuvre,
   fenetreDesParticipants,
   fenetreDuButin,
@@ -182,6 +183,7 @@ const LECTEURS: readonly { lire: (s: Jeu) => object | null; regle?: (g: GesteDuJ
   // que la carte tient (`carte`), sauf les jets sur le Tableau, un réglage qu'elle ne nomme pas.
   { lire: fenetreDIncantation, regle: duFlux('incantation', reglagesDuFlux('incantation').filter((r) => r !== 'jetsDeTable')) },
   { lire: fenetreDuSoin },
+  { lire: fenetreDeLaChanson, regle: duFlux('cascade', ['chanson']) },
   { lire: fenetreDeManoeuvre, regle: duFlux('manoeuvreDuNavire', ['distance']) },
   // Les participants d'un Test de groupe se retiennent parmi les membres qui peuvent y participer (#6561), sur la voie
   // retenue parmi celles du Test (LDB 12 l.195).

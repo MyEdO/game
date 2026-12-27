@@ -6,7 +6,7 @@
 import { describe, expect, it } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { avanceEtapeCascade, draineEtapes, poseSansEffet } from './cascade.testkit';
-import { clore, confirmerLeTestDuFlow, pratiquer } from './interlude.testkit';
+import { clore, confirmerLeTestDuFlow, pratiquer, activiteOuverte, issueDActivite } from './interlude.testkit';
 import { avecLaPosition } from './compagnies';
 import { refusDeRevenus, revenusDeLaPeriode } from './verdictsDInterlude/revenus';
 import { jouerLOpDIntermede } from './opsDIntermede';
@@ -63,7 +63,7 @@ function tirer(banc: Banc, rangee: number, { reussi = true, paye = false, de = 4
   pratiquer(banc.getState, H, revenusDe(banc));
   let test: { difficulte?: string } | undefined;
   let des = 0;
-  for (let i = 0; i < 60 && (banc.getState().pendingCascade || banc.getState().pendingTest); i++) {
+  for (let i = 0; i < 60 && !activiteOuverte(banc.getState()) && (banc.getState().pendingCascade || banc.getState().pendingTest); i++) {
     const enCours = banc.getState().pendingTest;
     if (enCours) {
       test = { difficulte: enCours.difficulty };
@@ -75,9 +75,9 @@ function tirer(banc: Banc, rangee: number, { reussi = true, paye = false, de = 4
 /** Confirme le Test de Revenus ouvert, réussi, le gain tiré à `graine` ; rend ce qu'il rapporte. */
 function prendre(banc: Banc, graine = GRAINE): number {
   const avant = st(banc).revenueBrass;
-  banc.setState((s) => ({ pendingActivity: { ...s.pendingActivity!, roll: 5, success: verdictFixe(true), sl: drFixe(1) } }));
+  banc.setState((s) => issueDActivite(s, { roll: 5, success: verdictFixe(true), sl: drFixe(1) }));
   seedBattleRng(graine);
-  banc.actions.jetValider('activite');
+  banc.actions.jetValider('cascade');
   draineEtapes(banc.getState);
   return st(banc).revenueBrass - avant;
 }
@@ -93,7 +93,7 @@ describe('les événements de contrebande pèsent sur les Revenus de la carrièr
     const banc = monter();
     const reste = st(banc).left;
     tirer(banc, 2);
-    expect(banc.getState().pendingActivity, 'le Test de Revenus s’ouvre après le tirage').toMatchObject({ heroId: H, activityId: 'revenus' });
+    expect(activiteOuverte(banc.getState()), 'le Test de Revenus s’ouvre après le tirage').toMatchObject({ heroId: H, activityId: 'revenus' });
     const [base] = gains(banc);
     expect([prendre(banc), st(banc).left, st(banc).didRevenus]).toEqual([Math.floor(base * 1.5), reste - 1, true]);
     tirer(banc, 4);
@@ -132,7 +132,7 @@ describe('les événements de contrebande pèsent sur les Revenus de la carrièr
       aller(banc, ici);
       if (!banc.getState().interlude) ouvrir(banc);
       pratiquer(banc.getState, H, 'revenus');
-      expect([banc.getState().refus?.raison, banc.getState().pendingCascade, banc.getState().pendingActivity]).toEqual([{ motif: 'revenusInterditsIci', qui: H }, null, null]);
+      expect([banc.getState().refus?.raison, banc.getState().pendingCascade, activiteOuverte(banc.getState())]).toEqual([{ motif: 'revenusInterditsIci', qui: H }, null, null]);
     }
     aller(banc, AILLEURS);
     tirer(banc, 2);
@@ -169,7 +169,7 @@ describe('les événements de contrebande pèsent sur les Revenus de la carrièr
   it.each(EFFETS)('%s', (_titre, rangee, { reussi, ...m }, attendu, test) => {
     const banc = monter(m);
     const vu = tirer(banc, rangee, { reussi });
-    expect(banc.getState().pendingActivity?.heroId, 'le Test de Revenus s’ouvre').toBe(H);
+    expect(activiteOuverte(banc.getState())?.heroId, 'le Test de Revenus s’ouvre').toBe(H);
     expect(pct(banc)).toBe(attendu);
     if (test) expect(vu).toMatchObject(test);
     else expect(vu).toBeUndefined();
@@ -200,15 +200,15 @@ describe('le tirage', () => {
   it('un héros d’une autre carrière ne tire rien', () => {
     const banc = monter({ careerId: 'soldat' });
     pratiquer(banc.getState, H, 'revenus');
-    expect([banc.getState().pendingCascade, banc.getState().pendingActivity?.heroId]).toEqual([null, H]);
+    expect([banc.getState().pendingCascade?.participants.length, activiteOuverte(banc.getState())?.heroId]).toEqual([1, H]);
   });
 
   it('ne se rejoue pas : pratiquer de nouveau est refusé tant que le tirage, son Test ou celui des Revenus est ouvert', () => {
     const banc = monter();
     const refuse = (quand: string) => {
-      const avant = JSON.stringify([banc.getState().pendingCascade, banc.getState().pendingTest, banc.getState().pendingActivity, st(banc).modificateurs]);
+      const avant = JSON.stringify([banc.getState().pendingCascade, banc.getState().pendingTest, activiteOuverte(banc.getState()), st(banc).modificateurs]);
       pratiquer(banc.getState, H, 'revenus');
-      expect(JSON.stringify([banc.getState().pendingCascade, banc.getState().pendingTest, banc.getState().pendingActivity, st(banc).modificateurs]), quand).toBe(avant);
+      expect(JSON.stringify([banc.getState().pendingCascade, banc.getState().pendingTest, activiteOuverte(banc.getState()), st(banc).modificateurs]), quand).toBe(avant);
     };
     pratiquer(banc.getState, H, 'revenus');
     refuse('le dé ouvert');
@@ -219,8 +219,7 @@ describe('le tirage', () => {
     expect(banc.getState().pendingTest, 'témoin : le Test de la rangée est ouvert').toBeTruthy();
     refuse('le Test de la rangée ouvert');
     confirmerLeTestDuFlow(banc, true, 1);
-    draineEtapes(banc.getState);
-    expect(banc.getState().pendingActivity?.heroId).toBe(H);
+    expect(activiteOuverte(banc.getState())?.heroId).toBe(H);
     refuse('le Test de Revenus ouvert');
     expect(pct(banc)).toBe(100);
   });
@@ -229,6 +228,6 @@ describe('le tirage', () => {
     const banc = monter();
     jouerLOpDIntermede(banc.getState, banc.setState, { op: 'revenusInterdits' }, [H]);
     pratiquer(banc.getState, H, 'revenus');
-    expect([banc.getState().pendingCascade, banc.getState().pendingActivity, banc.getState().refus?.raison.motif]).toEqual([null, null, 'incomeBlocked']);
+    expect([banc.getState().pendingCascade, activiteOuverte(banc.getState()), banc.getState().refus?.raison.motif]).toEqual([null, null, 'incomeBlocked']);
   });
 });

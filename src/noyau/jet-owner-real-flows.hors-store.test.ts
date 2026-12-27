@@ -28,7 +28,7 @@ import { testScene } from '../scenes/test-fixture';
 import { createHero } from '../engine/character';
 import type { Combatant, Weapon } from '../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
-import { pratiquer } from './interlude.testkit';
+import { pratiquer, activiteOuverte, idDeLActivite } from './interlude.testkit';
 import { corruptionDue } from './corruptionDue.testkit';
 
 let banc: Banc;
@@ -70,7 +70,7 @@ const CORRUPTION_VERBS = verbs('cascadeEnBande', [...INFLUENCE, 'deciderLIssue']
 const HEAL_VERBS = verbs('soins', INFLUENCE);
 const RUN_VERBS = verbs('cascade', ['lancer', 'relancer', 'ajouterUnDR', 'forcerLaReussite', 'imposerLeResultat', 'pactiser']);
 const DISENGAGE_VERBS = verbs('desengagement', ['relancer', 'ajouterUnDR', 'pactiser', 'forcerLaReussite', 'imposerLeResultat']);
-const ACTIVITY_VERBS = verbs('activite', INFLUENCE);
+const ACTIVITY_VERBS = verbs('cascade', INFLUENCE);
 
 describe('#1015 — sonde 1 : `corruption` sous une fenêtre PRIORITAIRE d’un autre siège', () => {
   it('le siège du CORROMPU dépense, celui de la fenêtre active non', () => {
@@ -132,16 +132,16 @@ describe('#1015 — sonde 5 : `activity` (hors combat) — accord avec la route 
   it('le propriétaire du héros joue son Activité, et les deux routes d’`intentAllowedFor` concordent', () => {
     const hero = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'charlatan', label: 'H', seed: 1 });
     hero.id = 'b';
-    banc.setState({ party: [hero], battle: null, interlude: null, bank: [], pendingOrders: [], pendingActivity: null, net: NET_COOP });
+    banc.setState({ party: [hero], battle: null, interlude: null, bank: [], pendingOrders: [], pendingCascade: null, net: NET_COOP });
     g().lancerLaScene(testScene());
     banc.setState({ net: NET_COOP });
     g().ouvrirLInterlude(3);
     draineCascade(banc.getState); // les dés d'Événement sont des étapes de séquence : elle se joue avant les Activités
     withActingSeat(1, () => pratiquer(g, 'b', 'revenus'));
-    expect(g().pendingActivity?.heroId, 'précondition : l’Activité du héros `b` est ouverte').toBe('b');
+    expect(activiteOuverte(g())?.heroId, 'précondition : l’Activité du héros `b` est ouverte').toBe('b');
     // Route du choix de l'interlude (le héros de la rangée) et route par PORTEUR nomment le même siège.
     expect([0, 1, 2].map((s) => intentAllowedFor(g(), s, 'fenetreChoisir', ['interlude', 'pratiquer', true, 'b']))).toEqual([false, true, false]);
-    for (const i of ACTIVITY_VERBS) expect(seats(i), i).toEqual([false, true, false]);
+    for (const i of ACTIVITY_VERBS) expect(seats(i, idDeLActivite(g())), i).toEqual([false, true, false]);
   });
 });
 
@@ -158,13 +158,13 @@ describe('#1015 — sonde 6 : SOLO bit-à-bit', () => {
   it('HORS COMBAT (Activité d’interlude) : idem', () => {
     const hero = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'charlatan', label: 'H', seed: 2 });
     hero.id = 'a';
-    banc.setState({ party: [hero], battle: null, interlude: null, bank: [], pendingOrders: [], pendingActivity: null, net: NET_SOLO });
+    banc.setState({ party: [hero], battle: null, interlude: null, bank: [], pendingOrders: [], pendingCascade: null, net: NET_SOLO });
     g().lancerLaScene(testScene());
     banc.setState({ net: NET_SOLO });
     g().ouvrirLInterlude(3);
     draineCascade(banc.getState); // les dés d'Événement sont des étapes de séquence : elle se joue avant les Activités
     pratiquer(g, 'a', 'revenus');
-    expect(g().pendingActivity?.heroId).toBe('a');
-    for (const i of ACTIVITY_VERBS) expect(intentAllowedFor(g(), 0, ...geste(i)), i).toBe(true);
+    expect(activiteOuverte(g())?.heroId).toBe('a');
+    for (const i of ACTIVITY_VERBS) expect(intentAllowedFor(g(), 0, ...geste(i, idDeLActivite(g()))), i).toBe(true);
   });
 });

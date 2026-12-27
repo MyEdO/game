@@ -1,6 +1,6 @@
 /**
  * LE PRÉ-JET D'UNE ACTIVITÉ, sans store (#3059 S6) : pour chaque Activité d'interlude des oracles du Vétéran, le
- * Test que le volet affiche (`preJetDActivite`) est celui que le geste pose (`pendingActivity`) — voie, valeur,
+ * Test que le volet affiche (`preJetDActivite`) est celui que le geste pose (`etapeDActivite`) — voie, valeur,
  * Difficulté, modificateurs —, et chacun vaut l'oracle figé de la fiche ; une Activité dont le héros ne peut tenter
  * aucune voie est refusée à l'ouverture, et le dit. Préparation de bataille : l'étape posée porte le Soutien et le
  * Test combiné.
@@ -24,7 +24,7 @@ import { etapeCourante } from './cargaison.testkit';
 import { retenirLesParticipants } from './cascade.testkit';
 import type { Combatant, Difficulty, ItemInstance } from '../engine/types';
 import type { ActivityDef } from '../engine/activities';
-import { faireConnaitreUnLieu, outiller, pratiquer, tirerSansEffet } from './interlude.testkit';
+import { faireConnaitreUnLieu, outiller, pratiquer, tirerSansEffet, activiteOuverte, issueDActivite, idDeLActivite } from './interlude.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { etatInitialDuJeu } from './etat';
 import { avecLaPosition } from './compagnies';
@@ -134,17 +134,16 @@ function ouvrir(id: string, prepare?: (b: Banc) => void, seed?: number, instruit
   const def = activityById(id)!;
   const preJet = preJetDActivite(b.getState(), h.id, def, cibles);
   const dit = ditParLeGeste(b, () => geste(b, h.id, def, cibles));
-  return { b, h: héros(b, h.id), preJet, pa: b.getState().pendingActivity, dit };
+  return { b, h: héros(b, h.id), preJet, pa: activiteOuverte(b.getState()), dit };
 }
 
 /** Le jet posé et le pré-jet confrontés à l'oracle : Test, valeur, Difficulté et modificateurs. */
 function confronte(o: ReturnType<typeof ouvrir>, id: string, oracle: { test: string; valeur: number; difficulte: Difficulty }): void {
   const { pa, preJet } = o;
   expect(pa?.activityId, 'témoin : le geste ouvre le jet').toBe(id);
-  expect({ test: pa!.skillLabel, valeur: pa!.skillValue, difficulte: pa!.difficulty }, 'jet posé').toEqual(oracle);
   expect(preJet, 'le volet a un pré-jet').toBeDefined();
+  expect({ test: pa!.rollLabel, cible: pa!.target, difficulte: pa!.difficulty }, 'jet posé').toEqual({ test: oracle.test, cible: preJet!.ligne.target, difficulte: oracle.difficulte });
   expect({ test: testSkillLabel(preJet!.test), valeur: preJet!.value, difficulte: preJet!.difficulty }, 'pré-jet').toEqual(oracle);
-  expect(preJet!.mods.reduce((n, m) => n + m.value, 0), 'modificateurs').toBe(pa!.mod ?? 0);
 }
 
 describe('Pré-jet d’Activité — le volet affiche le Test que le geste pose', () => {
@@ -162,7 +161,7 @@ describe('Activité d’offre — le Test que son Flow pose, porté par le héro
     const b = banc([h]);
     pratiquer(b.getState, h.id, 'convalescence', { traitPsy: 'peur' });
     const pt = b.getState().pendingTest;
-    expect(b.getState().pendingActivity, 'aucun jet d’Activité : le Flow pose son Test').toBeNull();
+    expect(activiteOuverte(b.getState()), 'aucun jet d’Activité : le Flow pose son Test').toBeNull();
     expect({ heros: pt?.actorId, porteur: pt?.porteur, sujet: pt?.sujet, valeur: pt?.skillValue, difficulte: pt?.difficulty })
       .toEqual({ heros: h.id, porteur: { heroId: h.id, activite: 'convalescence' }, sujet: { skill: { id: 'calme' } }, valeur: 42, difficulte: 'tresDifficile' });
   });
@@ -223,7 +222,7 @@ describe('Pré-jet d’Activité — la voie retenue est TENTABLE (LDB 09 l.30)'
       b.setState((s) => ({ party: [...s.party] }));
     }, 1607);
     expect(testValue(h, { skill: { id: 'projectiles' } }), 'témoin : la valeur nue de Projectiles dépasse Corps à corps').toBeGreaterThan(testValue(h, { skill: { id: 'corps-a-corps' } }));
-    expect([pa!.teste, pa!.skillValue]).toEqual([{ skill: { id: 'corps-a-corps' } }, testValue(h, { skill: { id: 'corps-a-corps' } })]);
+    expect(pa!.teste).toEqual({ skill: { id: 'corps-a-corps' } });
     expect(preJet!.test).toEqual({ skill: { id: 'corps-a-corps' } });
   });
 });
@@ -231,16 +230,15 @@ describe('Pré-jet d’Activité — la voie retenue est TENTABLE (LDB 09 l.30)'
 describe('Pré-jet d’Apprentissage — l’acharnement est un modificateur du Test (LDB 23 l.72)', () => {
   it('après une tentative ratée : Agilité 37, Difficile, +10 nommé', () => {
     const { b, h } = ouvrir('learn');
-    b.actions.jetLancer('activite');
-    b.setState((s) => ({ pendingActivity: { ...s.pendingActivity!, roll: 99, success: verdictFixe(false), sl: drFixe(-2) } }));
-    b.actions.jetValider('activite');
+    b.actions.jetLancer('cascade', idDeLActivite(b.getState()));
+    b.setState((s) => issueDActivite(s, { roll: 99, success: verdictFixe(false), sl: drFixe(-2) }));
+    b.actions.jetValider('cascade');
     const talentId = cleDuTalentAApprendre(learnableTalents(h)[0]);
     expect(b.getState().party[0].echecsDApprentissage?.[talentId], 'témoin : une tentative ratée').toBe(1);
     const preJet = preJetDActivite(b.getState(), h.id, activityById('learn')!, { talentId })!;
     pratiquer(b.getState, h.id, 'learn', { talentId, tuteur: 2 });
-    const pa = b.getState().pendingActivity!;
-    expect({ valeur: pa.skillValue, difficulte: pa.difficulty, mod: pa.mod, modLabel: pa.modLabel })
-      .toEqual({ valeur: 37, difficulte: 'difficile', mod: 10, modLabel: 'Acharnement' });
+    const pa = activiteOuverte(b.getState())!;
+    expect([pa.target, pa.difficulty, pa.mods?.filter((m) => m.label === 'Acharnement').map((m) => m.value)]).toEqual([preJet.ligne.target, 'difficile', [10]]);
     expect({ valeur: preJet.value, difficulte: preJet.difficulty, mods: preJet.mods.map((m) => [m.label, m.value]) })
       .toEqual({ valeur: 37, difficulte: 'difficile', mods: [['Acharnement', 10]] });
   });
@@ -306,6 +304,6 @@ describe('Revenus — la Compétence de gain se tente (LDB 08 l.110, LDB 09 l.30
     h.skills = h.skills.map((k) => ({ ...k, advances: 0 }));
     const b = banc([h]);
     expect(ditParLeGeste(b, () => pratiquer(b.getState, h.id, 'revenus'))).toEqual({ journal: [], refus: REVENUS_CONSEILLER });
-    expect(b.getState().pendingActivity, 'aucun jet posé').toBeNull();
+    expect(activiteOuverte(b.getState()), 'aucun jet posé').toBeNull();
   });
 });

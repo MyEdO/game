@@ -46,9 +46,6 @@ export const mer = {
   // ── #1318 V8c₃ — ÉQUIPAGE DE NAVIRE (`noyau/shipCrew.ts`, `crew.*`, MDG 09/13/14/15) : chansons de
   // marin, résolution d'unité navale, Moral et solde hebdomadaire, désertion. ──
   'crew.shantyLabel': 'Chanson de marin — {label}',
-  'crew.shantyPorte': '« {shanty} » porte {min} minute(s) : {desc}',
-  'crew.shantyPorteSansTexte': '« {shanty} » porte {min} minute(s).',
-  'crew.shantyAPlat': 'La chanson tombe à plat — aucun effet (le quart est consommé).',
   'crew.moraleDelta': "Moral de l'équipage : {delta} ({before} → {after}).",
   'crew.moraleFacteur': '{facteur} : {delta} (Moral à {total})',
   // La PROSE citée est la `desc` de la bande de Moral (donnée) — seuls les guillemets sont de la locale.

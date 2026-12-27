@@ -46,6 +46,9 @@ import type { GameOp } from '../engine/ops';
 import { avanceEtapeCascade, draineCascade, poseSansEffet, poseSurDeNonTombe, type ChoisitCle } from './cascade.testkit';
 import { desFixes, setDesFixes } from '../engine/fixedDie';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
+import { estJete } from '../engine/tests';
+import { etapeDActivite } from './interlude/activite';
+import type { CascadeRoll } from './pendings/cascade';
 import { engage } from './creation/engagement.testkit';
 import { placeDuHeros } from './compagnies';
 import { ecrireActeur } from './monde/combatants';
@@ -273,3 +276,23 @@ export const participant = (banc: Banc, id: string) => garanti(banc.getState().i
 export const journal = (banc: Banc): string => banc.getState().journal.map((e) => texteOuNomDe(e)).join('\n');
 /** Joue `flow` sous le héros `heroId`, au libellé du mercenaire. */
 export const jouer = (banc: Banc, flow: FlowDeScene, heroId: string) => runFlow(banc.getState, banc.setState, flow, MERCENAIRE, { heroId });
+
+/** Le Test d'Activité ouvert de la partie `s`, à plat : son étape, ce qu'elle porte et son issue ; `null` sans lui. */
+export function activiteOuverte(s: Pick<Jeu, 'pendingCascade'>) {
+  const ouverte = etapeDActivite(s);
+  if (!ouverte) return null;
+  const { etape, activite } = ouverte;
+  const { result, teste } = etape;
+  if (!teste || 'puissance' in teste) throw new Error(`${etape.id} : Test d’Activité sans Compétence ni Caractéristique`);
+  return { ...etape, ...activite, teste, target: garanti(etape.target, etape.id, 'cible du Test'), roll: estJete(result) ? result.roll : null, success: result?.success, sl: result?.sl };
+}
+
+/** La cascade de la partie `s`, le Test d'Activité ouvert à l'issue `issue`, son dé jeté ou non. */
+export function issueDActivite(s: Pick<Jeu, 'pendingCascade'>, issue: Pick<CascadeRoll, 'roll' | 'success' | 'sl'>): Pick<Jeu, 'pendingCascade'> {
+  const { etape } = garanti(etapeDActivite(s), 'pendingCascade', 'Test d’Activité ouvert');
+  const cascade = garanti(s.pendingCascade, etape.id, 'cascade');
+  return { pendingCascade: { ...cascade, participants: cascade.participants.map((e) => (e.id === etape.id && e.target !== undefined ? { ...e, result: { target: e.target, ...e.result, ...issue } } : e)) } };
+}
+
+/** L'étape du Test d'Activité ouvert de la partie `s`, que nomment ses verbes de jet. */
+export const idDeLActivite = (s: Pick<Jeu, 'pendingCascade'>): string => garanti(etapeDActivite(s), 'pendingCascade', 'Test d’Activité ouvert').etape.id;

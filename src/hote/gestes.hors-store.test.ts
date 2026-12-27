@@ -97,7 +97,7 @@ describe('un argument qui désigne un élément de l’état se choisit parmi se
   });
 
   it.each([
-    ['chansonDeMarin', 'chanson', 'IdDeChanson'],
+    ['cascade', 'chanson', 'IdDeChanson'],
     ['incantation', 'formeConjuree', 'IdDeFormeConjuree'],
     ['soins', 'fourniture', 'IdDObjet'],
     ['enfoncerLaPorte', 'arme', 'IdDArme'],

@@ -315,8 +315,8 @@ Les phrases de récit sur les cartes des héros et sur l'image sont des exemples
 ## combat-naval-chanson
 - Même écran que `combat-naval` : « Chanson de marin » ouvre son bandeau, avant le dé. À gauche le Chansonnier, Aldric ; au
   centre le Test et la durée de l'effet ; à droite les chansons du jeu en cartes, la première armée.
-- Verbe `chanterLaChanson(shipId)` (`:112`), réglage `jR('chansonDeMarin', 'chanson', id)`
-  (`src/noyau/combatSlice.ts:1186`, `src/noyau/shipCrew.ts:245`, `:609`).
+- Verbe `chanterLaChanson(shipId)` (`:112`), réglage `jR('cascade', 'chanson', id)`
+  (`src/noyau/combat/chansonDeMarin.ts`).
 - Règle montrée : Chanson de marin (MDG 09 l.32-40, `src/data/sea-shanties.json`, titres et effets du jeu).
 - À valider : les chansons en cartes dans la colonne de droite du bandeau ; « une seule chanson par quart » en
   sous-titre.

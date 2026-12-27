@@ -1,5 +1,5 @@
 /**
- * Le dé des unités qu'un Talent donne à un Test réussi, le même par chaque flux : fenêtre, Activité, étape de cascade,
+ * Le dé des unités qu'un Talent donne à un Test réussi, le même par chaque flux : fenêtre, étape de cascade,
  * soin, Test étendu, save relue. CRB 021 l.680 ; CRB 038 l.17, l.19 ; CRB 076 l.111-113
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -9,7 +9,7 @@ import type { LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.test
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { EMPTY_FLOW } from '../engine/flowCore';
-import { cibleDe, ISSUE_AVANT_LE_JET } from '../engine/tests';
+import { cibleDe } from '../engine/tests';
 import type { Combatant } from '../engine/types';
 import { t } from '../i18n';
 import { fixtureText } from '../i18n/fixtureText';
@@ -18,7 +18,6 @@ import { imposerLesD100 } from './battleRng.testkit';
 import { jetDeLEtape, jeterLEtape } from './cascade';
 import { runFlow } from './effets/effets';
 import { jetsEnVue } from './jetsEnVue';
-import { rollLine } from './ligneDeJet';
 import { testFlow } from './monde/flow';
 import { lireSave } from './persistance/save';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
@@ -58,18 +57,6 @@ const FLUX: Record<string, (h: Combatant, de: number) => number | null> = {
     imposerLesD100(de);
     banc.getState().jetLancer('test');
     const p = banc.getState().pendingTest!;
-    return p.success ? p.sl : null;
-  },
-  activite: (h, de) => {
-    const banc = banque(h);
-    const ligne = rollLine({ actor: h, test: ESCALADE, difficulty: 'intermediaire' }, CAT);
-    banc.setState({ pendingActivity: {
-      heroId: 'h', kind: 'catalog', label: 'A', skillLabel: 'A', skillValue: 63, difficulty: 'intermediaire', ligne,
-      roll: null, target: 63, ...ISSUE_AVANT_LE_JET, teste: ESCALADE,
-    } });
-    imposerLesD100(de);
-    banc.getState().jetLancer('activite');
-    const p = banc.getState().pendingActivity!;
     return p.success ? p.sl : null;
   },
   cascade: (h, de) => {

@@ -172,8 +172,6 @@ const FIXTURES: Partial<Record<FlowKey, Fix>> = {
     // métier ne l'est pas. L'issue canonique doit rester celle du d100 (`LDB 12 l.11`).
     composite: () => ({ battle: arena(), pendingTest: { sujet: TESTE_DE_TEST, actorId: 'A', skillValue: 40, difficulty: 'intermediaire', target: 40, requireSL: 3, roll: 8, sl: drFixe(1), success: verdictFixe(false) } }),
   },
-  activite: { make: (win) => ({ battle: arena(), pendingActivity: { teste: TESTE_DE_TEST, heroId: 'A', kind: 'catalog', label: 'x', skillLabel: 'x', skillValue: 40, difficulty: 'intermediaire', ligne: { base: 40, mods: [], target: 40, difficulty: 'intermediaire' }, mod: 0, roll: win ? 8 : 95, target: 40, sl: drFixe(win ? 3 : -5), success: verdictFixe(win) } }) },
-  chansonDeMarin: { make: (win) => ({ battle: arena(), pendingShanty: { singerId: 'A', shantyId: 'x', result: win ? WIN : LOSE } }) },
   // ── MULTI (participant/round/étape « A ») ──
   opposition: { pid: 'A', plancherOppose: 2, make: (win) => ({
     battle: arena(),
@@ -231,8 +229,8 @@ beforeEach(() => {
 });
 
 describe('Issue canonique (outcome) — la Chance est gatée par l’issue RÉELLE (failed dérivé == won)', () => {
-  // Les 9 flux « à risque » (issues multi-valeurs : combiné/opposé/DR/jet-propre-vs-issue) DOIVENT être couverts.
-  const REQUIRED: readonly FlowKey[] = ['activite', 'attaque', 'defense', 'incantation', 'opposition', 'desengagement', 'fuite', 'cascadeEnBande'];
+  // Les 8 flux « à risque » (issues multi-valeurs : combiné/opposé/DR/jet-propre-vs-issue) DOIVENT être couverts.
+  const REQUIRED: readonly FlowKey[] = ['attaque', 'defense', 'incantation', 'opposition', 'desengagement', 'fuite', 'cascadeEnBande'];
   it('couvre tous les flux à risque (multi-valeurs)', () => {
     const missing = REQUIRED.filter((p) => !(p in FIXTURES));
     expect(missing, 'flux à risque sans fixture').toEqual([]);
@@ -413,14 +411,6 @@ describe.each([{ rapide: true, mode: 'rapide' }, { rapide: false, mode: 'standar
       banc.getState().jetValider('cascade');
       expect(banc.getState().party[0].focus?.dr, 'le DR appliqué est celui du dé choisi').toBe(drDuDe(22, 40));
       expect(banc.getState().pendingCascade?.participants.filter((e) => e.kind === 'tableDIncantationImparfaite'), 'une Imparfaite Mineure est due').toMatchObject([{ incantationImparfaite: { severity: 'mineure' } }]);
-    });
-
-    it('activité simple : le DR du dé par défaut est acquis avant toute saisie', () => {
-      banc.setState(FIXTURES.activite!.make(false) as never);
-      banc.getState().jetForcerLaReussite('activite');
-      expect(banc.getState().pendingActivity).toMatchObject({
-        forcee: true, success: verdictFixe(true), target: 40, roll: rapide ? 40 : 1, sl: drFixe(4),
-      });
     });
   },
 );

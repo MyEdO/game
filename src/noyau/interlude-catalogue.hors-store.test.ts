@@ -30,7 +30,7 @@ import type { Favor } from '../engine/favor';
 import type { PsychTrait } from '../engine/psychology';
 import { ciblePsy, identiteDeCiblage } from '../engine/psych/ciblage';
 import { applyOps } from '../engine/ops';
-import { horsComposition, pratiquer, tirerSansEffet } from './interlude.testkit';
+import { horsComposition, pratiquer, tirerSansEffet, activiteOuverte } from './interlude.testkit';
 import { texteRedige } from '../hote/journal.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { etatInitialDuJeu } from './etat';
@@ -69,7 +69,7 @@ function auLieu(fiche: Fiche = {}, favors: (heroId: string) => Favor[] = () => [
 /** L'empreinte de ce qu'un geste refusé ne doit pas changer. */
 const empreinte = (banc: Banc) => {
   const s = banc.getState();
-  return JSON.stringify([horsComposition(s.interlude), s.pendingActivity, s.favors, s.bank, s.massBattle?.activitiesDone, s.party.map((h) => [h.items, h.sinPoints, h.psychTraits])]);
+  return JSON.stringify([horsComposition(s.interlude), activiteOuverte(s), s.favors, s.bank, s.massBattle?.activitiesDone, s.party.map((h) => [h.items, h.sinPoints, h.psychTraits])]);
 };
 
 /** Joue `geste`, vérifie que rien n'a changé ni n'attend : ce qu'il a dit, au journal et à l'écran (`ditParLeGeste`). */
@@ -77,7 +77,7 @@ function refuse(banc: Banc, geste: () => void): { journal: EntreeDuJournal[]; re
   const avant = empreinte(banc);
   const dit = ditParLeGeste(banc, geste);
   expect(empreinte(banc), 'Activité consommée, jet en attente ou fiche changée').toBe(avant);
-  expect(banc.getState().pendingActivity).toBeNull();
+  expect(activiteOuverte(banc.getState())).toBeNull();
   return dit;
 }
 
@@ -107,10 +107,10 @@ describe('Catalogue — aucune Activité d’interlude n’est muette', () => {
       else if (activityRolls(def)) expect(s.pendingTest?.porteur, 'les verdicts ouvrent, le Flow pose son Test, porté par le héros').toEqual({ heroId, activite: def.id });
     } else if (verdict == null) {
       expect(s.interlude!.perHero[heroId].left, 'ouvrir ne consomme rien').toBe(left);
-      expect(s.pendingActivity?.activityId, 'les verdicts ouvrent, le geste ouvre').toBe(def.id);
+      expect(activiteOuverte(s)?.activityId, 'les verdicts ouvrent, le geste ouvre').toBe(def.id);
     } else {
       expect(s.interlude!.perHero[heroId].left, 'un refus ne consomme rien').toBe(left);
-      expect(s.pendingActivity, 'un verdict refuse, le geste refuse').toBeNull();
+      expect(activiteOuverte(s), 'un verdict refuse, le geste refuse').toBeNull();
       expect([s.journal.map((e) => texteRedige(e)).slice(journal), s.refus?.raison]).toEqual([[], verdict]);
     }
   });

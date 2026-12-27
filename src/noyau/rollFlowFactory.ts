@@ -1546,6 +1546,8 @@ export interface RollParticipant extends PendingBase {
   cadreDuTest?: CadreDuTest;
   /** Valeur cible d'un Test ÉTENDU : sa présence fait de ce jet un Test étendu. LDB 12 l.174 */
   extendedDrTarget?: number;
+  /** Cumul AVANT ce jet d'un Test étendu. EDOC 8 l.161 ; LDB 12 l.174 */
+  extendedDrDone?: number;
   /** Contexte du Test de CE jet (`rollStep`), lu par la porte des jets (`JetDeTest`). LDB 09 l.126 */
   contexte?: ContexteDeTest;
   /** Sous le contexte `psych`, le Trait Psychologique que CE jet résiste (`rollStep`). CRB 028 l.220 */

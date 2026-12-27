@@ -31,7 +31,7 @@ import { FICHE_DE_TEST, poserFicheDeTest, restaurerFiche, testDeFiche, testDuJeu
 import type { Flow } from '../data/schemas/defs-scenes/effets';
 import { draineCascade, draineEtapes } from './cascade.testkit';
 import { cliquerSurLeCombattant } from './combatOrParty';
-import { pratiquer } from './interlude.testkit';
+import { pratiquer, issueDActivite, idDeLActivite } from './interlude.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { avecLaPosition } from './compagnies';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
@@ -246,7 +246,7 @@ describe('Tests nommés — compétence et Difficulté de la fiche, posées par 
     const hero = heros();
     hero.items = [...(hero.items ?? []), { uid: 'art1', name: 'Amulette étrange', kind: 'trapping', qualities: [], enc: 0, equipped: false, identified: false } as never];
     hero.skills.push({ id: 'recherche', characteristic: 'intelligence', advances: 5 }); // le Test de Recherche se tente (LDB 09 l.30)
-    banc.setState({ party: [hero], interlude: null, bank: [], pendingOrders: [], pendingActivity: null });
+    banc.setState({ party: [hero], interlude: null, bank: [], pendingOrders: [], pendingCascade: null });
     g().lancerLaScene(testScene());
     banc.abandonner();
     banc.setState({ worldMap: { id: 'w', label: 'Monde', places: [{ id: lieuDeTest('altdorf'), label: 'Altdorf', pos: { x: 50, y: 50 }, scene: { id: testScene().id } }], routes: [] }, ...avecLaPosition(banc.getState(), { lieu: lieuDeTest('altdorf') }) });
@@ -256,9 +256,9 @@ describe('Tests nommés — compétence et Difficulté de la fiche, posées par 
     itl.perHero[hero.id] = { ...itl.perHero[hero.id], modificateurs: undefined, left: 3 };
     banc.setState({ interlude: { ...itl } });
     pratiquer(g, hero.id, 'tester-objets-magiques', { itemUid: 'art1' });
-    g().jetLancer('activite');
-    banc.setState({ pendingActivity: { ...g().pendingActivity!, roll: 98, success: verdictFixe(false), sl: drFixe(-5) } });
-    g().jetValider('activite');
+    g().jetLancer('cascade', idDeLActivite(g()));
+    banc.setState((s) => issueDActivite(s, { roll: 98, success: verdictFixe(false), sl: drFixe(-5) }));
+    g().jetValider('cascade');
     expect(corruptionDue(g())).toMatchObject({ nature: 'physique', test: testDeFiche('influences-corruptrices', 'physique') });
   });
 

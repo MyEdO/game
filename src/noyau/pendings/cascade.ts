@@ -90,8 +90,6 @@ export interface BatchParticipant extends RollParticipant {
   roleId?: string;
   /** Contribue DOUBLE à l'agrégat sommé (rôle essentiel MDG 14 l.19 — « compte double », générique). */
   essential?: boolean;
-  /** Cumul AVANT ce jet d'un Test étendu porté par la rangée. EDOC 8 l.161 ; LDB 12 l.174 */
-  extendedDrDone?: number;
   /** Le cumul est COMMUN aux rangées de la bande qui le déclarent (cartographie de groupe, EDOC 8 l.161) :
    *  leurs jets s'enchaînent dans l'ordre des rangées. Absent : le cumul est propre à la rangée (Peur). */
   extendedDrPartage?: boolean;

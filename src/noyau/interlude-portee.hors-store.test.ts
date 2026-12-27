@@ -15,7 +15,7 @@ import { toBrass } from '../engine/money';
 import { blocageDeRevenus, revenusDeLaPeriode } from './verdictsDInterlude/revenus';
 import { devisDeDepot } from './verdictsDInterlude/banque';
 import type { BankDeposit } from './interlude/etat';
-import { clore, pratiquer } from './interlude.testkit';
+import { clore, pratiquer, issueDActivite, idDeLActivite } from './interlude.testkit';
 import { fortuneMax } from '../engine/talentEffects';
 import { testValue } from '../engine/skills';
 import { hasCondition } from '../engine/conditions';
@@ -77,9 +77,9 @@ function revenusDeB(deA: number, carriereB: string, deB = DE.sansEffet): number 
   const { banc, b } = tirage(deA, carriereB, deB);
   banc.actions.ensemencerLeTirage(42);
   pratiquer(banc.getState, b, 'revenus');
-  banc.actions.jetLancer('activite');
-  banc.setState((s) => ({ pendingActivity: { ...s.pendingActivity!, roll: 10, success: verdictFixe(true), sl: drFixe(1) } }));
-  banc.actions.jetValider('activite');
+  banc.actions.jetLancer('cascade', idDeLActivite(banc.getState()));
+  banc.setState((s) => issueDActivite(s, { roll: 10, success: verdictFixe(true), sl: drFixe(1) }));
+  banc.actions.jetValider('cascade');
   tomberLesDes(banc.getState);
   return banc.getState().interlude!.perHero[b].revenueBrass;
 }
