@@ -15,9 +15,9 @@ const BORNE = 180;
 
 export function pilote(o: PartieDeLHote) {
   const etat = o.partie.etat;
-  function zones() {
+  function zones(fenetre = fenetreADessiner(etat())) {
     const s = etat();
-    return zonesDeLEcran(s, projeter(s, 0, o.lignes, PROJECTION_SANS_BORNE), fenetreADessiner(s), null, null, []);
+    return zonesDeLEcran(s, projeter(s, 0, o.lignes, PROJECTION_SANS_BORNE), fenetre, null, null, []);
   }
   /** Joue `jeu`, puis le relais du cycle ; lève le premier refus. */
   function agir(jeu: Jeu | ResultatDeLAppel) {
@@ -32,8 +32,9 @@ export function pilote(o: PartieDeLHote) {
    *  fenêtre est ouverte et que `arret` est faux. */
   function passer(arret = () => false) {
     for (let i = 0; i < BORNE; i++) {
-      if (!fenetreADessiner(etat()) || arret()) return;
-      const z = zones();
+      const fenetre = fenetreADessiner(etat());
+      if (!fenetre || arret()) return;
+      const z = zones(fenetre);
       const gestes = [...z['fenetre.gestes'].flatMap((e) => (e.type === 'choix' ? e.valeurs : [e])), ...z['groupe.heros'].flatMap((h) => h.elements)]
         .filter((e): e is Bouton => e.type === 'bouton' && 'type' in e.jeu && !e.refus);
       const reglage = z['fenetre.reglages'].flatMap((e) => e.type === 'choix' || e.type === 'liste' ? e.valeurs : [])
