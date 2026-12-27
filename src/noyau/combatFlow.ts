@@ -9701,7 +9701,8 @@ type OptionsDeLImparfaite = { suppressReveal?: boolean; componentDowngrade?: boo
 export function subirLEnergieEtrangere(get: Get, set: SetFn, c: Combatant, domaines: readonly (string | undefined)[], tire?: string): EntreeDuJournal[] {
   const { catalogue: cat, forgerUnId: idNeuf, gameTime: now } = get();
   return energiesEtrangeres(c, domaines, cat).flatMap(({ id, exposition: level }) => [
-    ...jouerDesOps(get, set, c, [{ op: 'corruptionExposure', level }], { idNeuf, auteurId: null, now, source: { kind: 'domaine', id }, catalogue: cat }),
+    ...jouerDesOps(get, set, c, [{ op: 'corruptionExposure', level, nature: 'spirituelle' }], // LDB 19 l.29 ; valeur maison MyEdO/game#7875
+      { idNeuf, auteurId: null, now, source: { kind: 'domaine', id }, catalogue: cat }),
     ...(id === tire ? [] : applyMiscast(get, set, c, 'mineure', { horsDuTest: true, domaineDesImparfaites: id })),
   ]);
 }

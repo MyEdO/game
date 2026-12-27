@@ -56,8 +56,8 @@ function bordee(cible: Combatant, graine: number): string[] {
 describe('bordée : chaque coup naît sur la cible vivante (MDG 14 l.128)', () => {
   for (const graine of [1, 7]) it(`ldb, graine ${graine} : le 2e coup compte la PA ôtée par la Déviation du 1er (LDB 63 l.30)`, () => {
     const [premier, second] = bordee(pirate(5, { important: true }), graine);
-    expect(premier).toContain('17 dégâts − 4 (BE+PA) = 13 Blessures');
-    expect(second, 'Bras droit : BE 3 + PA 0 après deux Déviations, la 2e recomptée sur la PA vivante').toContain('17 dégâts − 3 (BE+PA) = 14 Blessures');
+    expect(premier).toContain('17 dégâts − 4 (Endurance et armure) = 13 Blessures');
+    expect(second, 'Bras droit : BE 3 + PA 0 après deux Déviations, la 2e recomptée sur la PA vivante').toContain('17 dégâts − 3 (Endurance et armure) = 14 Blessures');
   });
 
   for (const graine of [1, 2, 3, 7]) it(`aa, graine ${graine} : le 2e coup frappe une cible à 0 Blessure, sa Localisation est relancée (AA 07 l.25, l.52)`, () => {

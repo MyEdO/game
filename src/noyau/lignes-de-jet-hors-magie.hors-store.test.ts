@@ -20,7 +20,6 @@ import { evaluerLObjet } from './merchantFlow';
 import { applyEffects } from './combatEffects';
 import { ligneDuTestNomme } from './rollFlowSpecs';
 import { etapeDeFrenesie, retenuParLaPeur } from './combatFlow';
-import { fenetreDeCorruption, refusDeLaNature } from './fenetreDeCorruption';
 import { jetsEnVue } from './jetsEnVue';
 import { emptyScene } from './monde/scene';
 import { seedBattleRng } from './battleRng';
@@ -30,7 +29,6 @@ import { cibleMesuree } from '../engine/tests';
 import { catalogueDu } from '../engine/catalogueDu';
 import { regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
-import { NATURES_D_INFLUENCE } from '../data/schemas/grammaire/valeurs';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
 import type { Combatant, ItemInstance } from '../engine/types';
 import type { Jeu } from './etat';
@@ -139,13 +137,12 @@ describe('flux sur l’acteur vivant : la cible annoncée par le lecteur est cel
     expect(enVue, 'jetsEnVue').toBe(annoncee.target);
   });
 
-  it('Corruption (nature spirituelle choisie) : la ligne du Test retenu = la cible du jet', () => {
+  it('Corruption (nature spirituelle) : la ligne du Test retenu = la cible du jet', () => {
     poserFicheDeTest();
     const banc = ouvrirLeBanc();
     banc.setState({ battle: null, party: [heros()] });
     banc.getState().ensemencerLeTirage(13);
-    applyEffects(banc.getState, banc.setState, [{ type: 'corruptionExposure', level: 'mineure', heroId: 'h' }]);
-    banc.getState().jetRegler('corruption', 'nature', 'spirituelle');
+    applyEffects(banc.getState, banc.setState, [{ type: 'corruptionExposure', level: 'mineure', nature: 'spirituelle', heroId: 'h' }]);
     exterue(banc, 'h');
     const annoncee = cibleMesuree(ligneDuTestNomme(acteur(banc.getState(), 'h'), banc.getState().pendingCorruption!.test, banc.getState().catalogue));
     const enVue = cibleEnVue(banc.getState(), 'corruption', 'h');
@@ -220,50 +217,5 @@ describe('flux figés : la ligne posée à l’ouverture est celle que le résol
     expect({ base: apres.base, mods: apres.mods, difficulty: apres.difficulty }, 'la ligne que la fenêtre lit avant le jet').toEqual({ base: avant.base, mods: avant.mods, difficulty: avant.difficulty });
     expect(apres.result?.target, 'la cible jetée est la cible annoncée').toBe(avant.target);
     expect(apres.target, 'la cible est bornée (LDB 12 l.25-28)').toBeLessThan(110);
-  });
-});
-
-describe('Corruption : la nature que la fenêtre offre est celle que le verbe accepte (LDB 19 l.29)', () => {
-  const ouvrir = (nature?: 'physique' | 'spirituelle') => {
-    poserFicheDeTest();
-    const banc = ouvrirLeBanc();
-    banc.setState({ battle: null, party: [heros()] });
-    banc.getState().ensemencerLeTirage(13);
-    applyEffects(banc.getState, banc.setState, [{ type: 'corruptionExposure', level: 'mineure', heroId: 'h', ...(nature ? { nature } : {}) }]);
-    return banc;
-  };
-
-  for (const cle of NATURES_D_INFLUENCE) {
-    it(`l’option ${cle} annonce la cible du Test que son choix fait jeter`, () => {
-      const banc = ouvrir();
-      const option = fenetreDeCorruption(banc.getState())!.nature!.options.find((o) => o.valeur === cle)!;
-      banc.getState().jetRegler('corruption', 'nature', cle);
-      banc.getState().jetLancer('corruption');
-      expect(banc.getState().pendingCorruption!.target).toBe(option.cible);
-    });
-  }
-
-  for (const lance of [false, true]) {
-    it(`contrat ${lance ? 'après' : 'avant'} le jet : refus annoncé ⇔ verbe sans effet`, () => {
-      const banc = ouvrir();
-      if (lance) banc.getState().jetLancer('corruption');
-      for (const cle of NATURES_D_INFLUENCE) {
-        const autre = cle === 'physique' ? 'spirituelle' : 'physique';
-        if (!lance) banc.getState().jetRegler('corruption', 'nature', autre);
-        const refus = fenetreDeCorruption(banc.getState())!.nature!.options.find((o) => o.valeur === cle)!.refus;
-        expect(refus).toEqual(refusDeLaNature(banc.getState()));
-        const avant = banc.getState().pendingCorruption!.nature;
-        banc.getState().jetRegler('corruption', 'nature', cle);
-        expect(banc.getState().pendingCorruption!.nature === cle, `nature ${cle}`).toBe(refus === null || avant === cle);
-        expect(refus === null, `nature ${cle}`).toBe(!lance);
-      }
-    });
-  }
-
-  it('nature imposée par la source : aucun choix offert, le verbe ne change rien', () => {
-    const banc = ouvrir('spirituelle');
-    expect(fenetreDeCorruption(banc.getState())!.nature).toBeNull();
-    banc.getState().jetRegler('corruption', 'nature', 'physique');
-    expect(banc.getState().pendingCorruption!.nature).toBe('spirituelle');
   });
 });

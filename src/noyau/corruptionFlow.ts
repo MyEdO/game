@@ -80,6 +80,7 @@ import { campOf } from '../engine/relations';
 import { nomDe } from '../engine/nom';
 import { pushReveal } from './combatEffects';
 import { emitCombatEvent } from './combatEvents';
+import { libelleDeLEntite } from './codex/humanize';
 import { jouerLeGainDeCorruption } from './triggeredEffects';
 import { checkPartyWiped } from './partyWipe';
 import { combatEndBands } from './combatEndBands';
@@ -91,10 +92,9 @@ import { rollSansPilote } from './testSansFenetre';
 import { lanceDeuxFois } from '../engine/combatFeatures/dispatch';
 import type { CareerData } from '../data';
 import { type BuiltCascadeStep } from './stepBrand';
-import { t } from '../i18n';
-import { NATURES_D_INFLUENCE, type NatureDInfluence } from '../data/schemas/grammaire/valeurs';
+import { pluriel, t } from '../i18n';
+import type { NatureDInfluence } from '../data/schemas/grammaire/valeurs';
 import { testDeRegle } from '../engine/reglesChiffrees';
-import type { CorpsDesReglages } from './reglagesDuJet';
 import type { CorpsDesChoix } from './choixDesFenetres';
 import type { FragmentDeTables, GenreDEtape, PartDeTable } from './tablesPosees';
 import { debiterLaChance } from './reserveCommune';
@@ -103,7 +103,7 @@ import { campDuJet, entreeDeJalon, type EntreeDuJournal } from '../engine/journa
 
 /** Le Test d'EXPOSITION de nature `nature` : la fiche `influences-corruptrices` (LDB 19 l.29), à la Difficulté
  *  `difficulty` quand la source en imprime une (ZI 13 l.197). SEULE construction du Test, pour tout producteur
- *  (scène, interlude, fin de combat, op `corruptionExposure`) et le choix du joueur. */
+ *  (scène, interlude, fin de combat, op `corruptionExposure`). */
 export function testDExposition(nature: NatureDInfluence, difficulty: Difficulty | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): Pick<PendingCorruption, 'nature' | 'test'> {
   const test = testDeRegle('influences-corruptrices', nature, cat);
   return { nature, test: difficulty ? { ...test, difficulty } : test };
@@ -113,10 +113,9 @@ export function testDExposition(nature: NatureDInfluence, difficulty: Difficulty
 const suiteDe = ({ align, natureDeLaMutation, source }: SuiteDeCorruption): SuiteDeCorruption =>
   ({ ...(align ? { align } : {}), ...(natureDeLaMutation ? { natureDeLaMutation } : {}), ...(source ? { source } : {}) });
 
-/** Le pending du Test d'EXPOSITION que pose le crochet (`crochetsDeCorruption`) : nature imposée par la
- *  source (`natureFixee`), ou indéterminée — le joueur tranche, la modale part de `NATURES_D_INFLUENCE[0]`. */
-function expositionPending(heroId: string, { niveau, surEchec, mutation, align }: ExpositionDue, nature: NatureDInfluence | undefined, difficulty: Difficulty | undefined, domaine: string | undefined, cat: Catalogue): PendingCorruption {
-  return { heroId, level: niveau, ...(surEchec === undefined ? {} : { surEchec }), ...(mutation && { mutation }), ...(align ? { align } : {}), ...(domaine === undefined ? {} : { domaine }), ...testDExposition(nature ?? NATURES_D_INFLUENCE[0], difficulty, cat), natureFixee: nature != null, difficulteFixee: difficulty, menace: 'corruption' };
+/** Le pending du Test d'EXPOSITION que pose le crochet (`crochetsDeCorruption`). */
+function expositionPending(heroId: string, { niveau, surEchec, mutation, align, origine }: ExpositionDue, nature: NatureDInfluence, difficulty: Difficulty | undefined, domaine: string | undefined, cat: Catalogue): PendingCorruption {
+  return { heroId, level: niveau, ...(surEchec === undefined ? {} : { surEchec }), ...(mutation && { mutation }), ...(align ? { align } : {}), ...(domaine === undefined ? {} : { domaine }), ...(origine === undefined ? {} : { origine }), ...testDExposition(nature, difficulty, cat), menace: 'corruption' };
 }
 
 /**
@@ -190,17 +189,18 @@ export function crochetsDeCorruption(get: Get, set: Set): Required<Pick<OpsCtx, 
 
 type Exposition = Parameters<NonNullable<OpsCtx['onCorruptionExposure']>>;
 /** Ouvre le Test d'Exposition que doit un personnage. */
-type OuvertureDExposition = (c: Combatant, due: ExpositionDue, nature: NatureDInfluence | undefined, difficulty: Difficulty | undefined, domaine: string | undefined) => EntreeDuJournal[];
+type OuvertureDExposition = (c: Combatant, due: ExpositionDue, nature: NatureDInfluence, difficulty: Difficulty | undefined, domaine: string | undefined) => EntreeDuJournal[];
 
 /** L'Exposition de la cible à la source, et celle de ses liés (`liesParLaCorruption`), chacune ouverte par `ouvrir`. */
 function exposer(get: Get, set: Set, [cible, source, nature, difficulty]: Exposition, ouvrir: OuvertureDExposition): EntreeDuJournal[] {
   const { catalogue: cat } = get();
   if (!recoitLaCorruption(cible, cat, source.sort !== undefined)) return [];
+  const origine = source.origine ?? (source.entite && libelleDeLEntite(source.entite, cat));
   const lies = liesParLaCorruption(get(), cible);
   const sort = entreeDe('spells', source.sort, cat);
   const domaine = sort && domaineDuLancement(cible, sort, cat);
   const dus = lies.length ? new Set(testsDusParLesLies(get, set, cible, lies, source)) : new Set([cible.id]);
-  return [cible, ...lies].filter((c) => dus.has(c.id)).flatMap((c) => exposerSousAbri(c, source, nature, difficulty, c.id === cible.id ? domaine : undefined, ouvrir));
+  return [cible, ...lies].filter((c) => dus.has(c.id)).flatMap((c) => exposerSousAbri(c, { ...source, origine }, nature, difficulty, c.id === cible.id ? domaine : undefined, ouvrir));
 }
 
 /** Les `expositions` d'un même moment : les Tests que doivent plusieurs héros des joueurs s'ouvrent en une fenêtre, une bande par niveau ;
@@ -221,38 +221,39 @@ export function exposerEnsemble(get: Get, set: Set, expositions: readonly Exposi
 const EXPOSITION_A_LA_CORRUPTION = 'expositionALaCorruption' satisfies GenreDEtape;
 
 /** L'étape du Test d'Exposition de `c` au niveau `niveau`, que `combatEndBands` réunit à celles du même niveau. LDB 19 l.29 */
-export function etapeDExposition(c: Combatant, niveau: SourceDExposition['niveau'], nature: NatureDInfluence | undefined, difficulty: Difficulty | undefined, cat: Catalogue): BuiltCascadeStep | null {
-  const degre = libelleDeSpecSource('exposureLevels', niveau, cat), { test } = testDExposition(nature ?? NATURES_D_INFLUENCE[0], difficulty, cat);
+export function etapeDExposition(c: Combatant, niveau: SourceDExposition['niveau'], nature: NatureDInfluence, difficulty: Difficulty | undefined, cat: Catalogue): BuiltCascadeStep | null {
+  const degre = libelleDeSpecSource('exposureLevels', niveau, cat), { test } = testDExposition(nature, difficulty, cat);
+  const gainEchec = corruptionGain(niveau, false, 0, cat);
   return monoStep({
     id: `${EXPOSITION_A_LA_CORRUPTION}-${c.id}`, kind: EXPOSITION_A_LA_CORRUPTION, actor: c, icon: 'navigation/mutation',
     difficulty: test.difficulty,
     ligne: { test: { skill: test.skill }, combat: { kind: 'test' } },
     label: stepPrecision(t('step.expoCorruption'), dataLabel(degre)), meta: { level: niveau },
-    stake: combatStakeRef('exposition-a-la-corruption', { values: { niveau: degre, gainEchec: corruptionGain(niveau, false, 0, cat) } }, cat),
+    stake: combatStakeRef('exposition-a-la-corruption', { values: { gainEchec, s: pluriel(gainEchec) } }, cat),
     menace: 'corruption',
   }, cat);
 }
 
-/** Ce qu'une source d'Exposition coûte à qui la subit : son niveau, les Points en plus d'un échec, la mutation qu'impose le seuil, sa Puissance. */
-type ExpositionDue = Pick<SourceDExposition, 'niveau' | 'surEchec' | 'mutation' | 'align'>;
+/** Ce qu'une source d'Exposition coûte à qui la subit : son niveau, les Points en plus d'un échec, la mutation qu'impose le seuil, sa Puissance, son nom. */
+type ExpositionDue = Pick<SourceDExposition, 'niveau' | 'surEchec' | 'mutation' | 'align' | 'origine'>;
 
 /** L'Exposition de `c` au niveau de la source, que son abri atténue (`corruptionEaseSteps`) : son Test, ou le fait
  *  de sa protection quand l'abri l'annule. VDM 05 l.269 */
-function exposerSousAbri(c: Combatant, { niveau: impose, surEchec, mutation, align }: ExpositionDue, nature: NatureDInfluence | undefined, difficulty: Difficulty | undefined, domaine: string | undefined, ouvrir: OuvertureDExposition): EntreeDuJournal[] {
+function exposerSousAbri(c: Combatant, { niveau: impose, surEchec, mutation, align, origine }: ExpositionDue, nature: NatureDInfluence, difficulty: Difficulty | undefined, domaine: string | undefined, ouvrir: OuvertureDExposition): EntreeDuJournal[] {
   const niveau = easeExposure(impose, corruptionEaseSteps(c));
-  if (niveau) return ouvrir(c, { niveau, surEchec, mutation, align }, nature, difficulty, domaine);
+  if (niveau) return ouvrir(c, { niveau, surEchec, mutation, align, origine }, nature, difficulty, domaine);
   return [entreeDeFait(c, { genre: 'corruption', cible: c.id, camp: campOf(c), valeur: 0, contre: 'protection' })];
 }
 
 /** Le Test d'Exposition de `cible` à `due` : sa modale s'il est tenu par un siège humain, sinon joué par la porte
  *  sans pilote. LDB 19 l.29 */
-function ouvrirLExposition(get: Get, set: Set, cible: Combatant, due: ExpositionDue, nature: NatureDInfluence | undefined, difficulty: Difficulty | undefined, domaine: string | undefined): EntreeDuJournal[] {
+function ouvrirLExposition(get: Get, set: Set, cible: Combatant, due: ExpositionDue, nature: NatureDInfluence, difficulty: Difficulty | undefined, domaine: string | undefined): EntreeDuJournal[] {
   const { catalogue: cat } = get();
   if (tenuParUnHumain(get(), cible.id)) {
     poseCorruptionPending(get, set, expositionPending(cible.id, due, nature, difficulty, domaine, cat));
     return [entreeDeJalon({ flux: 'corruption', moment: 'ouverture', porteur: { id: cible.id, nom: nomDe(cible) }, test: 'exposition', niveau: due.niveau })];
   }
-  const { test } = testDExposition(nature ?? NATURES_D_INFLUENCE[0], difficulty, cat);
+  const { test } = testDExposition(nature, difficulty, cat);
   return rollSansPilote(get, cible, { skill: test.skill }, testValue(cible, test, undefined, cat), test.difficulty, battleRng(), (tst) => [
     { sorte: 'jet', camp: campDuJet(nomDe(cible), { teste: { skill: test.skill }, difficulte: test.difficulty }, tst), reussi: tst.success },
     ...denouementDExposition(get, set, cible, corruptionGain(due.niveau, tst.success, tst.sl, cat, due.surEchec), suiteDe(due), due.mutation),
@@ -723,20 +724,6 @@ export function corruptionTarget(s: Jeu, heroId: string | undefined = undefined,
 /** Le choix de « Je te renie ! » (`CorpsDesChoix`, LDB 17 l.67) : `resolveRenounce`. */
 export function choixDeCorruption(get: Get, set: Set): Pick<CorpsDesChoix, 'renier'> {
   return { renier: { renier: (renier) => resolveRenounce(get, set, renier) } };
-}
-
-/** Le réglage de l'exposition à une Influence corruptrice (`CorpsDesReglages`) : en EXPOSITION seulement, jamais quand la
- *  source impose la nature. LDB 19 l.29, l.70 */
-export function reglagesDeCorruption(get: Get, set: Set): Pick<CorpsDesReglages, 'corruption'> {
-  return {
-    corruption: {
-      nature: (nature) => {
-        const pc = get().pendingCorruption;
-        if (!pc || pc.kind === 'seuil' || pc.natureFixee) return;
-        set({ pendingCorruption: { ...pc, ...testDExposition(nature, pc.difficulteFixee, get().catalogue) } });
-      },
-    },
-  };
 }
 
 /** Les genres d'étape que ce module déclare (table `appliers`). */

@@ -2346,62 +2346,11 @@
     }
   },
   {
-    "id": "corruption-mineure",
-    "type": "stakes",
-    "label": "Influence corruptrice mineure",
-    "cascade": "flux",
-    "template": "Échec : 1 Point de Corruption. Réussite : aucun.",
-    "form": "descripteur",
-    "rule": {
-      "id": "influences-corruptrices",
-      "type": "regle"
-    },
-    "source": {
-      "book": "livre-de-base",
-      "page": 182,
-      "note": "LDB 19 l.35"
-    }
-  },
-  {
-    "id": "corruption-moderee",
-    "type": "stakes",
-    "label": "Influence corruptrice modérée",
-    "cascade": "flux",
-    "template": "Échec : 2 Points de Corruption. Réussite de 0-1 DR : 1. Réussite de 2 DR ou plus : aucun.",
-    "form": "descripteur",
-    "rule": {
-      "id": "influences-corruptrices",
-      "type": "regle"
-    },
-    "source": {
-      "book": "livre-de-base",
-      "page": 183,
-      "note": "LDB 19 l.48"
-    }
-  },
-  {
-    "id": "corruption-majeure",
-    "type": "stakes",
-    "label": "Influence corruptrice majeure",
-    "cascade": "flux",
-    "template": "Échec : 3 Points de Corruption. Réussite de 0-1 DR : 2. De 2-3 DR : 1. De 4 DR ou plus : aucun.",
-    "form": "descripteur",
-    "rule": {
-      "id": "influences-corruptrices",
-      "type": "regle"
-    },
-    "source": {
-      "book": "livre-de-base",
-      "page": 183,
-      "note": "LDB 19 l.58"
-    }
-  },
-  {
     "id": "corruption-seuil",
     "type": "stakes",
     "label": "Seuil de Corruption",
     "cascade": "flux",
-    "template": "Réussi : la Corruption est contenue, pour cette fois. Raté : une mutation est tirée — la Résilience « Je te renie ! » peut encore l’éviter.",
+    "template": "S’il réussit, la Corruption est contenue, pour cette fois. S’il échoue, une mutation le menace : il peut encore la renier.",
     "form": "descripteur",
     "rule": {
       "id": "influences-corruptrices",
@@ -2872,7 +2821,7 @@
         "when": {
           "coeur": "5e"
         },
-        "template": "L’un veut faire peur, l’autre garde son calme, ou son chef le garde pour lui. S’il cède, il a Peur : Indice 1, plus 1 par DR au-delà du premier.",
+        "template": "L’un menace, l’autre tient bon, ou son chef pour lui. S’il craque, il a peur, d’autant plus que la menace a réussi.",
         "source": {
           "book": "core-rulebook-5e",
           "page": 169,
@@ -3338,7 +3287,7 @@
     "type": "stakes",
     "label": "Exposition à la Corruption",
     "cascade": "combat",
-    "template": "Échec : {gainEchec} point(s) de Corruption (exposition {niveau}) — au seuil, une mutation.",
+    "template": "Ce qu’il a affronté ou approché l’expose à la Corruption. S’il échoue, il gagne {gainEchec} Point{s} de Corruption.",
     "form": "descripteur",
     "rule": {
       "id": "influences-corruptrices",

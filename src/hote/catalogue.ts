@@ -15,6 +15,7 @@ import {
   type Livre,
   type Modifications,
 } from '../data/schemas/catalogue/composition';
+import { direLaVO } from '../noyau/codex/effetEnClair';
 import { memoByDeps, memoParIdentite } from '../lib/memoParIdentite';
 
 /** La bibliothèque de l'hôte du processus : `BIBLIOTHEQUE` au départ. */
@@ -47,7 +48,7 @@ const jugeesSurLaBibliotheque = memoByDeps<(m: Modifications) => (l: Livre) => S
 
 /** Le catalogue de la bibliothèque de l'hôte (`bibliothequeDeLHote`) sous `composition` (`composerLaComposition`), mémoïsé
  *  par la bibliothèque, la version de la base vivante (#5068), l'identité de ses modifications, celle de son livre,
- *  l'empreinte de ses règles, un mémo par cœur (`coeurDeLaComposition` : le défaut et le cœur qui le nomme partagent leur
+ *  l'empreinte de ses règles, précédée de ce qui se lit de la VO, un mémo par cœur (`coeurDeLaComposition` : le défaut et le cœur qui le nomme partagent leur
  *  catalogue). Une composition jugée (`aJuger`) et refusée LÈVE en nommant ses refus. */
 export function composerLeJeu(composition: CompositionAJuger): Catalogue {
   const coeur = coeurDeLaComposition(composition);
@@ -55,12 +56,12 @@ export function composerLeJeu(composition: CompositionAJuger): Catalogue {
   if (!retenu) retenus.set(coeur, (retenu = memoByDeps<Catalogue>()));
   const { modifications = AUCUNE_MODIFICATION, livre = AUCUN_LIVRE } = composition;
   const base = [bibliotheque, versionDeLaBibliotheque()];
-  const regles = empreinte(composition.regles);
+  const regles = `${composition.proseVO ?? ''}${empreinte(composition.regles)}`;
   return retenu([...base, modifications, livre, regles], () => {
     const jugees = jugeesSurLaBibliotheque(base, () => memoParIdentite(() => memoParIdentite(() => new Set<string>())))(modifications)(livre);
     const cle = `${coeur}${regles}`;
-    if (!aJuger() || jugees.has(cle)) return composerSansJuger(bibliotheque, composition);
-    const composee = composerLaComposition(bibliotheque, composition);
+    if (!aJuger() || jugees.has(cle)) return composerSansJuger(bibliotheque, composition, direLaVO);
+    const composee = composerLaComposition(bibliotheque, composition, direLaVO);
     if (!composee.ok) throw new Error(`Composition refusée :\n${composee.refus.map(texteDuRefus).join('\n')}`);
     jugees.add(cle);
     return composee.catalogue;

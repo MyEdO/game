@@ -6032,7 +6032,8 @@
             "ops": [
               {
                 "op": "corruptionExposure",
-                "level": "mineure"
+                "level": "mineure",
+                "nature": "physique"
               }
             ]
           }
@@ -6583,7 +6584,8 @@
             "ops": [
               {
                 "op": "corruptionExposure",
-                "level": "moderee"
+                "level": "moderee",
+                "nature": "physique"
               }
             ]
           }
@@ -7654,7 +7656,8 @@
             "ops": [
               {
                 "op": "corruptionExposure",
-                "level": "mineure"
+                "level": "mineure",
+                "nature": "physique"
               }
             ]
           }

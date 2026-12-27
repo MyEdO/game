@@ -391,19 +391,19 @@ describe('le journal rédige un coup (#4574)', () => {
   });
 
   it('une touche dit sa Localisation, ses Dégâts, ce qui les a mitigés et ses Blessures (LDB 18 l.53, l.55)', () => {
-    expect(redigerLEntree(coup(touche, { lieu: 'brasD' }))).toBe('Brawn touche Gobelin (Bras droit) : 9 dégâts − 4 (BE+PA) = 5 Blessures.');
-    expect(redigerLEntree(coup(touche, { lieu: 'tete', relance: true, critique: true }))).toBe('Brawn touche Gobelin (nouvelle Localisation : Tête) : 9 dégâts − 4 (BE+PA) = 5 Blessures — CRITIQUE !');
-    expect(redigerLEntree({ sorte: 'coup', issue: touche, chiffres: { relance: false, critique: false, degats: 9, blessures: 5 } })).toBe('Brawn touche Gobelin : 9 dégâts − 4 (BE+PA) = 5 Blessures.');
+    expect(redigerLEntree(coup(touche, { lieu: 'brasD' }))).toBe('Brawn touche Gobelin (Bras droit) : 9 dégâts − 4 (Endurance et armure) = 5 Blessures.');
+    expect(redigerLEntree(coup(touche, { lieu: 'tete', relance: true, critique: true }))).toBe('Brawn touche Gobelin (nouvelle Localisation : Tête) : 9 dégâts − 4 (Endurance et armure) = 5 Blessures — CRITIQUE !');
+    expect(redigerLEntree({ sorte: 'coup', issue: touche, chiffres: { relance: false, critique: false, degats: 9, blessures: 5 } })).toBe('Brawn touche Gobelin : 9 dégâts − 4 (Endurance et armure) = 5 Blessures.');
   });
 
   it('les termes d’une touche : Structure, Atout Siège, coque, Sort (AA 10 l.98 ; ADE II 08 l.292 ; MDG 13 l.605 ; LDB 46 l.30)', () => {
     const structure = { ...touche, structure: { be: 6, mult: 3, taille: 'enorme', tailleAttaquant: 'moyenne' } } as const;
-    expect(redigerLEntree(coup(structure, { lieu: undefined, degats: 25, blessures: 7 }))).toBe('Brawn touche Gobelin : 25 dégâts − 18 (BE 6 × 3 (Taille Énorme contre Moyenne) = 18, +PA) = 7 Blessures.');
-    expect(redigerLEntree(coup({ ...touche, siege: 2 }, { lieu: undefined, degats: 7, blessures: 10 }))).toBe('Brawn touche Gobelin : 7, doublés (Atout Siège), soit 14 dégâts − 4 (BE+PA) = 10 Blessures.');
+    expect(redigerLEntree(coup(structure, { lieu: undefined, degats: 25, blessures: 7 }))).toBe('Brawn touche Gobelin : 25 dégâts − 18 (Endurance 6 × 3, soit 18, Taille Énorme contre Moyenne, et armure) = 7 Blessures.');
+    expect(redigerLEntree(coup({ ...touche, siege: 2 }, { lieu: undefined, degats: 7, blessures: 10 }))).toBe('Brawn touche Gobelin : 7, doublés (Atout Siège), soit 14 dégâts − 4 (Endurance et armure) = 10 Blessures.');
     expect(redigerLEntree(coup({ ...touche, coque: 'petites-armes' }))).toBe('Brawn touche Gobelin, sans effet sur la coque (les tirs de petites armes n’infligent pas assez de Dégâts pour avoir un effet sur un vaisseau).');
     expect(redigerLEntree(coup({ ...touche, coque: 'taille' }))).toBe('Brawn touche Gobelin, sans effet sur la coque (trop petit pour entamer cette coque).');
     const sort = { ...touche, sort: { id: 'sort-de-test' }, mitigation: { pa: 'ignores', be: 'deduit' } } as const;
-    expect(redigerLEntree(coup(sort, { degats: 8, blessures: 5 }))).toBe(`Brawn lance ${refLabel('spells', { id: 'sort-de-test' })} sur Gobelin (Corps) : 8 dégâts − 3 (BE) = 5 Blessures.`);
+    expect(redigerLEntree(coup(sort, { degats: 8, blessures: 5 }))).toBe(`Brawn lance ${refLabel('spells', { id: 'sort-de-test' })} sur Gobelin (Corps) : 8 dégâts − 3 (Endurance) = 5 Blessures.`);
     expect(redigerLEntree(coup({ ...sort, mitigation: { pa: 'ignores', be: 'ignore' } }, { degats: 8, blessures: 8 }))).toBe(`Brawn lance ${refLabel('spells', { id: 'sort-de-test' })} sur Gobelin (Corps) : 8 dégâts − 0 (rien) = 8 Blessures.`);
   });
 
@@ -418,7 +418,7 @@ describe('le journal rédige un coup (#4574)', () => {
 
   it('chaque incident suit la ligne du coup, sur les noms du coup (LDB 14 l.106, l.116 ; LDB 43 l.107)', () => {
     const avec = (incidents: IncidentDuCoup[]) => redigerLEntree(coup(touche, {}, { incidents }));
-    const tete = 'Brawn touche Gobelin (Corps) : 9 dégâts − 4 (BE+PA) = 5 Blessures.';
+    const tete = 'Brawn touche Gobelin (Corps) : 9 dégâts − 4 (Endurance et armure) = 5 Blessures.';
     expect(avec([{ id: 'tirDansLeTas', reussiteDueAuBonus: true }])).toBe(`${tete} Tir dans le tas : Gobelin est touché au hasard (succès dû au bonus → 0 DR).`);
     expect(avec([{ id: 'tirDansLeTas', reussiteDueAuBonus: false }])).toBe(`${tete} Tir dans le tas : Gobelin est touché au hasard.`);
     expect(avec([{ id: 'tirDevieDansLaMelee' }])).toBe(`${tete} Le tir dévie dans la mêlée et touche Gobelin !`);

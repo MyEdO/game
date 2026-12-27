@@ -1805,6 +1805,8 @@ const DECLARATIONS_D_OPS = {
     mutation: ref('mutation').optional(),
   }).superRefine((o, ctx) => {
     if (o.parade && Object.keys(o).length > 2) ctx.addIssue({ code: 'custom', path: ['parade'], message: '« parade » abrite des gains à venir : elle n’expose à rien et exclut les autres champs.' });
+    // LDB 19 l.29 ; valeur maison MyEdO/game#7875
+    if (!o.parade && o.easeSteps === undefined) for (const champ of ['level', 'nature'] as const) if (!o[champ]) ctx.addIssue({ code: 'custom', path: [champ], message: `une Exposition dit « ${champ} » : ni le joueur ni le jeu n’en décident.` });
   }), { op: { label: "opération"  }, level: { label: "niveau"  }, nature: { label: "nature de l’Influence" }, difficulty: { label: "difficulté" }, align: { label: "Puissance du Chaos" }, easeSteps: { label: "crans de facilité" }, surEchec: { label: "Points de Corruption en plus sur un échec" }, mutation: { label: "mutation imposée au seuil" }, parade: { label: "parade des gains", hint: "Le Test que la cible fait à chaque gain de Corruption, et dont la réussite l’annule" } }),
   /** Sans `disease`, le symptôme est octroyé le temps de sa durée (`ActiveEffect.grantedSymptom`) : son entrée ne porte rien
    *  que seule une maladie compte (capacité de maladie, passif visible, cycle à jours actifs). CRB 040 l.7 ; CRB 031 l.92-94 */

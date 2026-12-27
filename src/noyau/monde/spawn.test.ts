@@ -377,7 +377,7 @@ describe('possessions de fiche à l’apparition (#4348)', () => {
     expect(armourPhysiqueAt(c, 'corps', cat)).toBe(0);
   });
 
-  it('seules les possessions de catalogue d’une fiche préréglée deviennent des objets', () => {
+  it('d’une fiche préréglée, les possessions de catalogue deviennent des objets, et l’argent sa bourse', () => {
     const base = entreeDe('creatures', 'kanker-flett', cat)!;
     const presetCreature: CreatureData = { ...base, trappings: [
       { id: 'bequille' },
@@ -387,8 +387,8 @@ describe('possessions de fiche à l’apparition (#4348)', () => {
       { id: 'diligence', type: 'vehicle' },
     ] };
     const c = spawnEnemy({ presetCreature, presetId: 'alter-ego' }, 'alter-ego', undefined, sourceDeLaGraine, undefined, cat);
-    expect(c.items?.map((it) => it.trappingId)).toEqual(['bequille']);
-    expect(bourseOf(c).gold).toBe(0);
+    expect(c.items?.map((it) => it.trappingId)).toEqual(['bequille', 'bourse']);
+    expect(bourseOf(c).gold).toBe(1);
     expect(presetCreature.trappings[1]).toEqual({ text: 'Une poignée de souvenirs' });
   });
 
@@ -918,6 +918,19 @@ describe('L’argent des PNJ : les dés du Statut, sans Test, dans la Bourse (ED
     const c = ficheDEntite({ ...doktor('langstrasse'), inventaire: { bourse: { money: somme } } }, sansPreset, sourceDeLaGraine, undefined, cat);
     expect(bourseOf(c)).toEqual(somme);
     expect((c.items ?? []).filter((i) => i.trappingId === 'bourse'), 'une seule Bourse').toHaveLength(1);
+  });
+});
+
+describe('L’argent que la fiche d’une créature imprime (MyEdO/game#7875)', () => {
+  const HALAGRUNDSOR = { ref: 'l-abominable-halagrundsor' };
+  const bourses = (c: Combatant) => c.items!.filter((i) => i.trappingId === 'bourse').length;
+  it('ses pièces, tirées à la graine, naissent dans sa seule Bourse', () => {
+    const c = spawnEnemy(HALAGRUNDSOR, 'nain', undefined, sourceDeLaGraine, undefined, cat);
+    const pistoles = toBrass(bourseOf(c)) / 12;
+    expect([Number.isInteger(pistoles) && pistoles >= 6 && pistoles <= 60, bourses(c)], String(pistoles)).toEqual([true, 1]);
+  });
+  it('un engagé dont l’argent se tire ailleurs naît sans elles', () => {
+    expect(toBrass(bourseOf(spawnEnemy(HALAGRUNDSOR, 'nain', undefined, sourceDeLaGraine, { sansBourse: true }, cat)))).toBe(0);
   });
 });
 

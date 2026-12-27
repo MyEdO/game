@@ -588,7 +588,7 @@ export const giveSinSchema = nommerChamps(z.strictObject({
 export const corruptionExposureSchema = nommerChamps(z.strictObject({
   type: z.literal('corruptionExposure'),
   level: exposureLevelSchema,
-  nature: natureDInfluenceSchema.optional(),
+  nature: natureDInfluenceSchema,
   heroId: z.string().optional(),
 }), { type: { label: "type"  }, level: { label: "niveau"  }, nature: { label: "nature de l’Influence" }, heroId: { label: "héros" , texte: { regime: "technique"} } });
 

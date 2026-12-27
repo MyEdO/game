@@ -50,7 +50,7 @@ function frapper(evenement: 'onHit' | 'onCrit', attaquant: Combatant, victime: C
   });
 }
 
-const PENDING_MINEURE = { level: 'mineure', nature: 'physique', natureFixee: true, menace: 'corruption' } as const;
+const PENDING_MINEURE = { level: 'mineure', nature: 'physique', menace: 'corruption' } as const;
 
 describe('Exposition à la Corruption en combat — LDB 19 l.29', () => {
   it('héros tenu par un humain, blessé par un pistolet à malepierre : la modale de Corruption s’ouvre chez lui, le gain suit la table', () => {
@@ -136,7 +136,7 @@ describe('Exposition à la Difficulté imprimée par la source (ZI 13 l.197, l.2
   it('héros blessé par un canon ratling : le Test de Corruption Mineure s’ouvre Accessible (+20)', () => {
     const { H, E } = setup();
     frapper('onHit', E, H, arme('canon-ratling'));
-    expect(get().pendingCorruption).toMatchObject({ heroId: H.id, ...PENDING_MINEURE, difficulteFixee: 'accessible', test: { difficulty: 'accessible' } });
+    expect(get().pendingCorruption).toMatchObject({ heroId: H.id, ...PENDING_MINEURE, test: { difficulty: 'accessible' } });
   });
 
   it('PNJ personnage sans siège blessé par un canon ratling : le Test sans pilote est Accessible (+20)', () => {
@@ -157,10 +157,9 @@ describe('Exposition à la Difficulté imprimée par la source (ZI 13 l.197, l.2
     expect(get().pendingCorruption).toMatchObject({ heroId: H.id, level: 'moderee', nature: 'physique', test: { difficulty: 'intermediaire' } });
   });
 
-  it('nature laissée au joueur : la Difficulté imposée survit à son choix', () => {
+  it('spirituelle, la Difficulté imposée remplace celle du Test de Calme', () => {
     const { H } = setup();
-    applyLeafOps(get, banc.setState, combattant(H.id), { type: 'ops', ops: [{ op: 'corruptionExposure', level: 'mineure', difficulty: 'accessible' }] }, { auteurId: null, idNeuf: idsDeTest });
-    get().jetRegler('corruption', 'nature', 'spirituelle');
+    applyLeafOps(get, banc.setState, combattant(H.id), { type: 'ops', ops: [{ op: 'corruptionExposure', level: 'mineure', nature: 'spirituelle', difficulty: 'accessible' }] }, { auteurId: null, idNeuf: idsDeTest });
     expect(get().pendingCorruption).toMatchObject({ nature: 'spirituelle', test: { skill: { id: 'calme' }, difficulty: 'accessible' } });
   });
 });

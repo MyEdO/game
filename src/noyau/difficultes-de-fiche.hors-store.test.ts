@@ -229,12 +229,10 @@ describe('Tests nommés — compétence et Difficulté de la fiche, posées par 
     expect({ rollLabel: etape.rollLabel, difficulty: etape.difficulty }).toEqual({ rollLabel: refLabel('skills', skill), difficulty });
   });
 
-  it('Exposition d’un effet de scène : le Test de `influences-corruptrices` à la clé choisie, posé puis jeté', () => {
+  it('Exposition d’un effet de scène : le Test de `influences-corruptrices` à sa nature, posé puis jeté', () => {
     const hero = heros();
     banc.setState({ party: [hero] });
-    applyEffects(g, banc.setState, [{ type: 'corruptionExposure', level: 'mineure', heroId: hero.id }]);
-    expect(g().pendingCorruption).toMatchObject({ nature: 'physique', test: testDeFiche('influences-corruptrices', 'physique') });
-    g().jetRegler('corruption', 'nature', 'spirituelle');
+    applyEffects(g, banc.setState, [{ type: 'corruptionExposure', level: 'mineure', nature: 'spirituelle', heroId: hero.id }]);
     expect(g().pendingCorruption).toMatchObject({ nature: 'spirituelle', test: testDeFiche('influences-corruptrices', 'spirituelle') });
     g().jetLancer('corruption');
     expect(g().pendingCorruption!.target).toBe(cible(hero, 'influences-corruptrices', 'spirituelle'));

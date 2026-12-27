@@ -2265,7 +2265,8 @@
           "ops": [
             {
               "op": "corruptionExposure",
-              "level": "majeure"
+              "level": "majeure",
+              "nature": "spirituelle"
             }
           ],
           "imparfaite": "majeure"
@@ -2285,7 +2286,8 @@
           "ops": [
             {
               "op": "corruptionExposure",
-              "level": "mineure"
+              "level": "mineure",
+              "nature": "spirituelle"
             }
           ],
           "imparfaite": "mineure"
@@ -2297,7 +2299,8 @@
           "ops": [
             {
               "op": "corruptionExposure",
-              "level": "mineure"
+              "level": "mineure",
+              "nature": "spirituelle"
             }
           ]
         }

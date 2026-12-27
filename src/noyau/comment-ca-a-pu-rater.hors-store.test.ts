@@ -502,7 +502,7 @@ describe('« Comment ça a pu rater ? » emporte la Corruption que le coup doit 
     const banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(REGLES) });
     const { H, E, T } = ouvrirLeDuel(banc, { scene: testScene(), party: [heroDuDuel(), createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'T', seed: 2 })] }, 'enc-mutants', 'heros');
     H.wounds.current = 1;
-    const effet = { trigger: 'onHit', on: { near: 'victime', radiusMeters: 100, centreCompris: true }, flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'corruptionExposure', level: 'mineure' }] } } };
+    const effet = { trigger: 'onHit', on: { near: 'victime', radiusMeters: 100, centreCompris: true }, flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'corruptionExposure', level: 'mineure', nature: 'physique' }] } } };
     coupLetal(banc, H, E, { ...MELEE, onHitEffects: [effet] } as Weapon);
     banc.getState().fenetreChoisir('destin', 'issue', issue);
     expect(dues(banc).some(([id]) => id === T!.id)).toBe(due);
@@ -557,7 +557,7 @@ describe('« Comment ça a pu rater ? » emporte la Corruption que le coup doit 
   const sortQuiExpose = (banc: LeBanc, E: Combatant, H: Combatant) => {
     const sort = { ...(SORT_A_DEGATS as object), effects: { kind: 'sequence', etapes: [
       ...(SORT_A_DEGATS as { effects: { etapes: object[] } }).effects.etapes,
-      { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'corruptionExposure', level: 'mineure' }] } },
+      { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'corruptionExposure', level: 'mineure', nature: 'physique' }] } },
     ] } } as never;
     imposerLesD100(1, 100);
     applyCast(banc.getState, banc.setState, PASSE, E, [H], sort, INCANTATION_CRITIQUE, false, 'critique');
@@ -575,12 +575,11 @@ describe('« Comment ça a pu rater ? » emporte la Corruption que le coup doit 
     });
   }
 
-  it('changée de nature à sa fenêtre, l’Exposition reste celle du coup', () => {
+  it('jetée à sa fenêtre, l’Exposition reste celle du coup', () => {
     const { banc, H, E } = deuxHerosBlindes();
     sortQuiExpose(banc, E, H);
-    banc.getState().jetRegler('corruption', 'nature', 'spirituelle');
     banc.getState().jetLancer('corruption');
-    expect(banc.getState().pendingCorruption, 'chemin : la fenêtre changée puis jetée').toMatchObject({ nature: 'spirituelle', roll: expect.any(Number) });
+    expect(banc.getState().pendingCorruption, 'chemin : la fenêtre jetée').toMatchObject({ roll: expect.any(Number) });
     imposerLesD100(1, 100);
     subirJusquAuDestin(banc);
     eviter(banc);

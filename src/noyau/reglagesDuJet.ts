@@ -10,7 +10,6 @@
  */
 import { traitsPortes } from '../engine/talentsPossedes';
 import type { HitLocation } from '../engine/types';
-import type { NatureDInfluence } from '../data/schemas/grammaire/valeurs';
 import type { TestDeSoin } from '../engine/healing';
 import type { ModeDeDefenseArmee } from '../engine/combat';
 import type { OvercastAxis } from '../engine/overcast';
@@ -169,10 +168,6 @@ export interface ReglagesDuJet {
     /** Le héros qui soigne à l'infirmerie, soutenu par les autres (LDB 12). */
     soigneur: IdDeHerosPlace;
   };
-  corruption: {
-    /** LDB 19 l.29 */
-    nature: NatureDInfluence;
-  };
   chansonDeMarin: {
     /** MDG 09 l.32-40 */
     chanson: IdDeChanson;
@@ -307,7 +302,6 @@ export const REGLAGES_DU_JET = {
     fourniture: { ...avant, porteurDeLaValeur: (s, valeur) => porteurDeLObjet(s, typeof valeur === 'string' ? valeur : s.pendingHeal?.fourniture ?? '') },
     soigneur: avant,
   },
-  corruption: { nature: avant },
   chansonDeMarin: { chanson: avant },
   test: { participants: { ...avant, offre: offreDesParticipants }, voie: { ...avant, offre: offreDeLaVoie } },
   testEtendu: { participants: { ...avant, offre: offreDesParticipants } },

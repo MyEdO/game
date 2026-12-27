@@ -237,6 +237,7 @@ function jets(etat: Partie, p: Projection, corps: readonly Element[], titre: str
     ...(marche ? marchandage(marche, corps, tombe) : []),
     ...corps.filter((e) => e.type === 'puce' && e.id.startsWith('jets/')).map((e, k) => ({ ...e, id: `modificateur/${k}` })),
     ...(enjeux.length ? [entite('enjeu', premier.poste!.nom, enjeux.map(({ genre, titre, effet }, k) => puce(`enjeu/${k}`, titre || t(`ecran.jet.${genre === 'reussite' ? 'reussite' : 'echec'}`), effet)))] : []),
+    ...corps.filter((e) => e.type === 'entite' && e.id === 'enjeu'),
     ...consequences(etat, p),
     ...opposition(p.jets[0], premier === fige ? 0 : 1, premier.ton === 'reussite'),
     ...(tombe ? issues.map((e) => ({ ...e, id: 'issue' })) : []),

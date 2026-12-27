@@ -79,7 +79,7 @@ describe('l’Exposition se partage, dans les deux sens (ADE3 70 l.47)', () => {
     poser(familier('pos-a', maitre.id));
     exposer(qui === 'maitre' ? maitre.id : 'pos-a');
     expect(tests()).toEqual([maitre.id, 'pos-a'].sort());
-    for (const p of fenetres()) expect(p).toMatchObject({ level: 'moderee', nature: 'spirituelle', natureFixee: true, difficulteFixee: 'difficile' });
+    for (const p of fenetres()) expect(p).toMatchObject({ level: 'moderee', nature: 'spirituelle', test: { difficulty: 'difficile' } });
   });
 
   it('une même source qui frappe les deux : un Test chacun ; deux coups, deux chacun', () => {
@@ -181,10 +181,10 @@ describe('la bête subit la Corruption comme un humain (ADE3 70 l.47)', () => {
   it('son Test s’ouvre au siège de son maître, sa fenêtre et son jet le nomment', () => {
     poser(familier('pos-a', maitre.id));
     banc.setState({ net: { ...initialNet(), mode: 'hote', mySeat: 0, ownership: { [maitre.id]: 1 }, slots: [0, 1, 0, 0] } });
-    applyLeafOps(banc.getState, banc.setState, porteur('pos-a'), { type: 'ops', on: 'target', ops: [{ op: 'corruptionExposure', level: 'mineure' }] }, { idNeuf: idsDeTest, auteurId: null });
+    applyLeafOps(banc.getState, banc.setState, porteur('pos-a'), { type: 'ops', on: 'target', ops: [{ op: 'corruptionExposure', level: 'mineure', nature: 'physique' }] }, { idNeuf: idsDeTest, auteurId: null });
     expect(g().pendingCorruption?.heroId).toBe('pos-a');
     expect(modalOwnerOf(g())).toBe('pos-a');
-    expect(fenetreDeCorruption(g())?.nature?.options.length).toBeGreaterThan(0);
+    expect(fenetreDeCorruption(g())?.issues[0]).toMatchObject({ reussi: false, points: 1 });
     banc.setState({ pendingCorruption: { ...g().pendingCorruption!, roll: 99, target: 30, success: verdictFixe(false), sl: drFixe(-6) } });
     expect(jetsEnVue(g()).find((j) => j.flux === 'corruption')?.lignes[0].consequences, 'le gain prévu').toMatchObject([{ qui: 'pos-a', valeur: 1 }]);
   });

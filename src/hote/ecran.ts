@@ -124,6 +124,7 @@ import {
   defenseAttendueDe,
   fenetreDAttaque,
   fenetreDIncantation,
+  fenetreDeCorruption,
   fenetreDeDefense,
   fenetreDuSoin,
   fenetreDeManoeuvre,
@@ -900,6 +901,7 @@ function corpsDeLaFenetre(etat: Jeu & { readonly catalogue?: Catalogue }, p: Pro
     ...(defenseVisible && defense?.issue ? [ligne('defense/issue', texteDuCoup(defense.issue.coup))] : []),
     ...revelationDeLEtape(etat),
     ...issueDeLEtape(etat),
+    ...corruptionEnJeu(etat, cle),
     ...destinEnJeu(etat, cle),
     ...victoire(etat),
     ...texteDuDocument(etat),
@@ -1725,6 +1727,25 @@ function incidentDeNavigation(etat: Jeu & { readonly catalogue?: Catalogue }, cl
     ];
   }
   return [];
+}
+
+/** Ce qui expose à la Corruption et ce que coûte chaque issue du Test, le dé à jeter ; au seuil, ce qu'il décide.
+ *  LDB 19 l.29-70 */
+function corruptionEnJeu(etat: Jeu & { readonly catalogue?: Catalogue }, cle: string): Element[] {
+  const pc = etat.pendingCorruption;
+  if (cle !== 'corruption' || !pc || pc.roll != null || !porteurEnVue(etat, pc.heroId)) return [];
+  const f = fenetreDeCorruption(etat);
+  if (!f) return [ligne('corruption/enjeu', garanti(texteDeLEnjeu({ dataset: 'flux', kind: 'corruption-seuil' }, catalogueDu(etat))?.texte, 'corruption-seuil', 'enjeu du seuil'))];
+  const issue = ({ reussi, de, a }: (typeof f.issues)[number]): string => {
+    if (!reussi) return t('ecran.jet.echec');
+    if (a === undefined) return de ? t('ecran.corruption.reussiteDes', { de }) : t('ecran.jet.reussite');
+    return a === de ? t('ecran.corruption.reussiteA', { de }) : t('ecran.corruption.reussiteDe', { de, a });
+  };
+  return [
+    ...(f.origine ? [ligne('corruption/enjeu', t('ecran.corruption.origine', { origine: f.origine }))] : []),
+    entite('enjeu', t('ecran.corruption.decide'), f.issues.map((x, k) =>
+      puce(`issue/${k}`, issue(x), x.points ? t('ecran.corruption.points', { n: x.points, s: pluriel(x.points) }) : t('ecran.corruption.aucun')))),
+  ];
 }
 
 /** Un seul enjeu pour toute la bande, sauf si ses postes le détaillent déjà ; une fois tirée, la rangée du Critique d'un

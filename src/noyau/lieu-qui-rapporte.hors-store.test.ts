@@ -165,7 +165,7 @@ describe('un lieu tenu rapporte à la bande qui le tient (MyEdO/game#7431)', () 
   });
 
   it('l’exposition d’un réserviste du groupe ouvre sa fenêtre, et son jet lui donne ses Points', () => {
-    const o = lancer({ [B]: { faction: GUILDE, rapporte: flowFromEffects([{ type: 'corruptionExposure', level: 'majeure' }]) } }, [heros('meneur', 40, [])]);
+    const o = lancer({ [B]: { faction: GUILDE, rapporte: flowFromEffects([{ type: 'corruptionExposure', level: 'majeure', nature: 'physique' }]) } }, [heros('meneur', 40, [])]);
     try {
       const groupe = groupeALaGuilde(o);
       jeuBranche()!.set((s) => ({ compagnies: s.compagnies.map((c) => (c.id === groupe ? { ...c, reserve: [...c.reserve, { heros: heros('renfort', 40, []), lieu: null }] } : c)) }));
@@ -174,7 +174,7 @@ describe('un lieu tenu rapporte à la bande qui le tient (MyEdO/game#7431)', () 
       draineCascade(o.partie.etat); // LDB 09 l.554 : le camp du renfort
       const etat = () => o.partie.etat();
       expect(etat().pendingCorruption).toMatchObject({ heroId: 'renfort', level: 'majeure' });
-      expect(fenetreDeCorruption(etat())?.nature?.options.map((x) => x.cible), 'la nature se choisit, chacune à sa cible').toEqual([expect.any(Number), expect.any(Number)]);
+      expect(fenetreDeCorruption(etat())?.origine, 'le lieu qui expose se nomme').toBe(etat().worldMap!.places.find((p) => p.id === B)!.label);
       expect(jetsEnVue(etat()).find((j) => j.flux === 'corruption')?.lignes, 'la cible du jet s’annonce').toMatchObject([{ genre: 'test', cible: expect.any(Number) }]);
       etat().jetLancer('corruption');
       jeuBranche()!.set((s) => ({ pendingCorruption: { ...s.pendingCorruption!, success: false as never } }));

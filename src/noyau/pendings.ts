@@ -715,12 +715,8 @@ export interface PendingCorruption extends Partial<CibleMesuree>, Pick<PendingBa
   /** Test de la fiche à cette clé (`influences-corruptrices`, ou `corrompu` au seuil), posé par son
    *  producteur (`testDExposition`, `gainCorruption`). */
   test: TestNomme;
-  /** EXPOSITION : nature imposée par la source → pas de choix joueur. Absent/false = indéterminée
-   *  (LDB 19 l.29) → la modale propose les Tests de `influences-corruptrices` (cf. réglage `corruption.nature`). */
-  natureFixee?: boolean;
-  /** EXPOSITION : Difficulté imprimée par la source (op `corruptionExposure.difficulty`, ZI 13 l.197), qui
-   *  survit au choix de la nature ; absente, celle du Test de `influences-corruptrices`. */
-  difficulteFixee?: Difficulty;
+  /** Le nom de ce qui expose (`SourceDExposition.origine`). EXPOSITION seulement. */
+  origine?: string;
   /** EXPOSITION : les Points en plus que coûte un échec (op `corruptionExposure.surEchec`). Salzenmund 24 l.28 */
   surEchec?: number;
   /** La mutation qu'impose l'échec du Test de seuil (op `corruptionExposure.mutation`). SYL 35 l.97 */
