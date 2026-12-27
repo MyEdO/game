@@ -8,7 +8,7 @@ import {
 } from '../noyau/index';
 import { enPhrase, listeEt, nomEtNombre, pluriel, t } from '../i18n';
 import type { Jeu as JeuDeLHote } from './elements';
-import { pisteEnScene } from './enScene';
+import { aAlleger, pisteEnScene, type DepartEnScene } from './enScene';
 import { quandDuMonde } from './projection';
 
 type Partie = Jeu & { readonly catalogue?: Catalogue };
@@ -20,8 +20,8 @@ export interface GesteDeLaCite { id: string; nom: string; precision: string; ref
  *  voit (`dessous`), les icônes de ce qu'il rapporte et ouvre. */
 export interface LieuDeLaCite { id: string; nom: string; x: number; y: number; etat: 'camp' | 'offert' | 'loin'; sien: boolean; couleur: string | null; dessous: string | null; signes: string[] }
 
-/** Le lieu choisi : à qui il est, ce qui s'en dit, une phrase chacun, et ce qui s'y fait. */
-export interface QuartierChoisi { id: string; titre: string; tenant: string; phrases: string[]; gestes: GesteDeLaCite[] }
+/** Le lieu choisi : à qui il est, ce qui s'en dit, une phrase chacun, ce qui s'y fait, et le membre à alléger d'abord pour y aller. */
+export interface QuartierChoisi { id: string; titre: string; tenant: string; phrases: string[]; gestes: GesteDeLaCite[]; aAlleger: DepartEnScene['aAlleger'] }
 
 export interface CiteEnScene {
   lieux: LieuDeLaCite[];
@@ -98,7 +98,7 @@ function campChoisi(vue: CampEnVue, noms: ReadonlyMap<string, string>, cat: Cata
   const { camp, lieux } = vue, siens = lieux.filter((l) => l.sien);
   return {
     id: camp, titre: t('ecran.cite.votreCamp'), tenant: vue.logis ?? noms.get(camp) ?? '', phrases: siens.length ? [] : [t('ecran.cite.sansQuartier')],
-    gestes: siens.flatMap((l) => passageAuLieu(l, cat).map((g) => ({ ...g, id: `passer/${l.id}`, nom: noms.get(l.id) ?? l.id, precision: listeEt(l.ouvertures.map((o) => o.nom)) }))),
+    aAlleger: null, gestes: siens.flatMap((l) => passageAuLieu(l, cat).map((g) => ({ ...g, id: `passer/${l.id}`, nom: noms.get(l.id) ?? l.id, precision: listeEt(l.ouvertures.map((o) => o.nom)) }))),
   };
 }
 
@@ -117,14 +117,15 @@ function quartierChoisi(s: Partie, monde: PlanMisEnPage, l: LieuVuDuCamp, noms: 
       ...(l.mene.length ? [t('ecran.cite.mene', { lieux: listeEt(l.mene.map((id) => enPhrase(noms.get(id) ?? id))) })] : []),
       ...(l.aPortee ? [] : [t('ecran.cite.loin')]),
     ],
-    gestes: gestesDuLieu(s, l, ici, cat),
+    gestes: gestesDuLieu(s, l, ici, cat), aAlleger: l.gestes.map((g) => aAlleger(s, g.refus)).find((m) => m) ?? null,
   };
 }
 
-/** Le lieu que l'écran choisit de lui-même : celui de l'objectif s'il est à portée, sinon le premier où l'on sort, sinon le camp. */
+/** Le lieu que l'écran choisit de lui-même : celui de l'objectif s'il est à portée, sinon le premier où l'on sort, ou qui dit pourquoi l'on ne sort pas, sinon le camp. */
 function lieuParDefaut(s: Partie, { camp, lieux }: CampEnVue): string {
   const but = objectifEnTete(objectifsDeLaPartie(s.objectives))?.vers?.lieu.id;
-  const offerts = lieux.filter((l) => l.gestes.some((g) => g.ordre === 'sortir' && g.refus === null));
+  const voisins = lieux.filter((l) => l.gestes.some((g) => g.ordre === 'sortir')), ouverts = voisins.filter((l) => l.gestes.some((g) => g.ordre === 'sortir' && g.refus === null));
+  const offerts = ouverts.length ? ouverts : voisins;
   return (offerts.find((l) => l.id === but) ?? offerts.find((l) => !l.sien) ?? offerts[0])?.id ?? camp;
 }
 

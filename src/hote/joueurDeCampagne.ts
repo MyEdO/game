@@ -28,7 +28,6 @@ import {
   PARTICIPANT_LOCAL,
   partieEnCours,
   refusDeLancer,
-  refusDeLInterlude,
   refusDePrendreLOffre,
   refusDeRecruter,
   refusDuRepos,
@@ -421,8 +420,8 @@ export function ouvrirLaPartieJoueur(campagne: PartieDeCampagne, lancement: Lanc
     tenirLesAutres: (panneau: PanneauDeLHote): CoupJoue[] => aOrdonner()
       .map((compagnie) => jouerLeJeu(o, { type: NOM_DE_VERBE.ordonner, args: [compagnie, { verbe: 'tenir' }] }, panneau)),
     ouvrirLeLieu,
-    /** Ouvre l'interlude d'une semaine ; d'une bande qui vit à son camp et n'en a plus l'usage (`refusDeLInterlude`), rien : sa semaine s'y passe. */
-    semaine: (panneau: PanneauDeLHote): CoupJoue => (etat().reglageDuTour?.depuisLeCamp && refusDeLInterlude(etat()) ? { panneau, journal: [], resultats: [] } : jouer([{ type: 'interlude', weeks: 1 }], panneau)),
+    /** Ouvre l'interlude d'une semaine. */
+    semaine: (panneau: PanneauDeLHote): CoupJoue => jouer([{ type: 'interlude', weeks: 1 }], panneau),
     /** Le tour se déroule-t-il de lui-même (`tourADerouler`), rien n'attendant le joueur. MyEdO/game#7827 */
     tourDu: () => tourADerouler(etat()) && !etat().battle && !fenetreDuJeu(etat()),
     /** Résout le tour de campagne (`gesteDeResoudreLeTour`) de l'écran du lieu du groupe, ses fenêtres laissées au joueur, et cède

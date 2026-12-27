@@ -6,7 +6,7 @@
  */
 import {
   activiteDuChangement, autresCarrieres, buildAdvancementView, catalogueDu, changementVers, coutDeLaSemaine, fenetreDuJeu, flowFromEffects, formatMoney, fromBrass, gagesDuGroupe, humanizeRefus,
-  interludeEnVue, joursParSemaine, libelleDuDepot, lieuDuGroupe, objetQuiExpose, porteurParId, repasPayes, snapshotSave, stepInteraction, suitDOffice, toBrass, toDate,
+  interludeEnVue, joursParSemaine, libelleDuDepot, lieuDuGroupe, objetQuiExpose, porteurParId, refusDeLInterlude, repasPayes, snapshotSave, stepInteraction, suitDOffice, toBrass, toDate,
   type FenetreDuJeu, type InterludeEnVue, type Money, type RaisonDuRefus,
 } from '../noyau/index';
 import { aLieu, t, type MsgKey } from '../i18n';
@@ -158,7 +158,9 @@ export function preparerLaSemaine(o: PartieDeLHote, campagne: Pick<PartieDeCampa
   const impossibles = new Map<string, string>();
   let base: Partie | null = null;
   let apercu: PartieDeLHote | null = null;
-  let lancee = false;
+  /** Nul de la bande n'a l'usage de l'interlude : sa semaine passe sans rien y préparer. */
+  const sansInterlude = () => !etat().interlude && refusDeLInterlude(etat()) !== null;
+  let lancee = sansInterlude();
   const fermer = () => {
     apercu?.partie.fermer();
     apercu = base = null;
@@ -354,6 +356,7 @@ export function preparerLaSemaine(o: PartieDeLHote, campagne: Pick<PartieDeCampa
     /** Joue la semaine sous le panneau `panneau`, chaque coup remis à `poser`, jusqu'à ce qui demande le joueur (`false`) ou jusqu'à sa fin (`true`) ; qui a joué sa
      *  mission et garde une Activité la reçoit à nouveau de la page. LDB 23 l.5 */
     avancer(poser: (c: CoupJoue) => void, panneau: CoupJoue['panneau']): boolean {
+      if (sansInterlude()) return true;
       const jouer = (jeu: Jeu) => poser(jouerLeJeu(o, jeu, panneau));
       if (!etat().interlude) {
         fermer();
