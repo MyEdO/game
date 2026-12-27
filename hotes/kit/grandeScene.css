@@ -99,9 +99,7 @@
 .gs-lieu .gs-outils { justify-content: flex-end; margin: calc(5 * var(--u)) 0 -9px; }
 .gs-nouvelles { position: absolute; left: 50%; bottom: calc(180 * var(--u)); width: calc(760 * var(--u)); transform: translateX(-50%); display: grid; gap: calc(6 * var(--u)); text-align: center; text-shadow: 0 1px 6px #000, 0 0 12px #000; }
 .gs-nouvelles p { animation: gs-nouvelle 9s forwards; }
-.gs-au-pied > .gs-nouvelles { bottom: calc(100% + 16 * var(--u)); }
-.parle > .gs-nouvelles { bottom: auto; top: calc(40 * var(--u)); padding: calc(10 * var(--u)) calc(20 * var(--u)); }
-.parle > .gs-nouvelles:has(p) { background: rgba(var(--gs-fond), .8); animation: gs-nouvelle 9s forwards; }
+:is(.gs-au-pied, .gs-conversation) > .gs-nouvelles { bottom: calc(100% + 16 * var(--u)); }
 .parle > .gs-fil > .gs-pourquoi, .grande-scene.parle .gs-noms { display: none; }
 .gs-nouvelles > :is(.gs-refus, .gs-outils) { justify-self: center; }
 @keyframes gs-nouvelle { 0% { opacity: 0; } 6%, 80% { opacity: 1; } 100% { opacity: 0; } }

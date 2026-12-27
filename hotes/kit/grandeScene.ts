@@ -83,7 +83,7 @@ const replique = (texte: string): string => texte.split(/\n{2,}/).map((p) => {
 const trouve = ({ par, gains }: NonNullable<VueDeLaGrandeScene['trouvaille']>, d: DessinsDeLHote): string =>
   `<div class="gs-trouvaille"><div>${rondDeScene(par.id, undefined, d)}<span><b>${esc(par.nom)}</b> a trouvé</span></div>${gainsDeScene(gains, d)}</div>`;
 
-const conversation = ({ orateur, site, replique: dit, reponses }: NonNullable<EnScene['conversation']>, trouvaille: VueDeLaGrandeScene['trouvaille'], d: DessinsDeLHote): string => `<div class="gs-conversation${orateur?.visage ? '' : ' sans-visage'}">
+const conversation = ({ orateur, site, replique: dit, reponses }: NonNullable<EnScene['conversation']>, trouvaille: VueDeLaGrandeScene['trouvaille'], recentes: string, d: DessinsDeLHote): string => `<div class="gs-conversation${orateur?.visage ? '' : ' sans-visage'}">${recentes}
   ${orateur?.visage ? `<div class="gs-visage">${d.portrait(orateur.id, 'affiche')}</div>` : ''}
   ${panneauDeScene({ titre: orateur?.nom ?? site, corps: `${dit ? `<div class="gs-replique">${replique(dit)}</div>` : ''}${trouvaille ? trouve(trouvaille, d) : ''}`, pied: reponses.map(reponse).join('') }, d)}
 </div>`;
@@ -110,8 +110,8 @@ export function grandeScene(v: VueDeLaGrandeScene, d: DessinsDeLHote): string {
   return `<div class="gs-chrome${parle ? ' parle' : ''}">
     ${v.fenetre ? '' : filDeLHistoire(scene, libre ? v.mener : null)}
     ${libre ? bourseDeScene(v.bourse, d) + outilsDeScene(outils) : ''}
-    ${libre ? '' : recentes}
-    ${parle ? conversation(parle, v.trouvaille, d) : libre ? `<div class="gs-au-pied">${recentes}${membresAuPied(equipe, d)}
+    ${v.fenetre && !parle ? recentes : ''}
+    ${parle ? conversation(parle, v.trouvaille, recentes, d) : libre ? `<div class="gs-au-pied">${recentes}${membresAuPied(equipe, d)}
     <div class="gs-lieu">${scene.lieu === null ? '' : `<h1>${esc(scene.lieu)}</h1>`}<p>${esc(scene.quand)}</p>${outilsDeScene(pied)}</div></div>` : ''}
   </div>`;
 }

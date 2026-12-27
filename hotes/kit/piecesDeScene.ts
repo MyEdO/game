@@ -1,6 +1,8 @@
 /**
  * LES PIÈCES D'UN ÉCRAN EN SCÈNE (MyEdO/game#7875) : la page et sa tête, le panneau, l'appel, l'outil, la ligne qui se choisit,
- * les onglets, les modes, la tuile, les scores, les puces, la bourse, les gains, la barre de Blessures, la mesure et la charge, le membre en rond ou en pied. Chaînes HTML que dessine `piecesDeScene.css`,
+ * les onglets, les modes, la tuile, les scores, les puces, la bourse, les gains, la barre de Blessures, la mesure et la charge, le membre en rond
+ * ou en pied, l'entrée d'un menu, le curseur, la tuile qui se règle, la recherche, la sauvegarde et la demande. Chaînes HTML que dessine
+ * `piecesDeScene.css`,
  * aux teintes `--gs-*` du thème ; un texte s'y donne nu, un `corps`, un `pied` ou une `sous` en HTML.
  */
 import type { ChargeDuMembre } from '../../src/hote/charge';
@@ -8,6 +10,7 @@ import type { MarcheurEnScene } from '../../src/hote/enScene';
 import type { GainEnScene } from '../../src/hote/gainsEnScene';
 import type { DessinsDeLHote } from './elements';
 import { esc, picto } from './kit';
+import { reglette } from './marques';
 
 type Rang = MarcheurEnScene['rang'];
 
@@ -80,6 +83,31 @@ export const pucesDeScene = (puces: readonly PuceDeScene[]): string => (puces.le
   const classe = [mal ? 'mal' : '', pale ? 'pale' : ''].filter(Boolean).join(' ');
   return attrs === undefined ? `<span class="${classe}">${dedans}</span>` : `<button type="button" class="${classe}" aria-pressed="${!!tenue}" ${presser({ touche: t, attrs })}>${dedans}</button>`;
 }).join('')}</div>` : '');
+
+/** L'entrée d'un menu : son nom en grand, ce qu'elle fait ou la raison qui la ferme, sa touche à droite. */
+export const entreeDeScene = ({ nom, precision, ...g }: GesteDeScene & { precision?: string | null }): string =>
+  `<button type="button" class="gs-entree" ${presser(g)}><span><b>${esc(nom)}</b>${dessous(g.fermee ?? precision)}</span>${touche(g.touche)}</button>`;
+
+/** Un nombre qui se tire entre ses bornes, dit `texte` ; `attrs` le jouent. */
+export interface CurseurDeScene { nom: string; valeur: number; min: number; max: number; pas: number; texte: string; attrs: string; ferme: boolean }
+export const curseurDeScene = ({ nom, valeur, min, max, pas, texte, attrs, ferme }: CurseurDeScene): string =>
+  `<span class="gs-curseur" ${attrs}>${reglette((valeur - min) / (max - min), null, { prise: `min="${min}" max="${max}" step="${pas}" value="${valeur}" aria-label="${esc(nom)}" aria-valuetext="${esc(texte)}"${ferme ? ' disabled' : ''}` })}<output>${esc(texte)}</output></span>`;
+
+/** La tuile qui se règle : son nom, ce qu'il en dit, son `reglage` en HTML ; avec `attrs`, elle se choisit. */
+export const reglageDeScene = ({ nom, precision, reglage, attrs, tenue }: { nom: string; precision?: string | null; reglage: string; attrs?: string; tenue?: boolean }): string =>
+  `<div class="gs-reglage${tenue ? ' tenu' : ''}">${attrs === undefined ? `<b>${esc(nom)}</b>` : `<button type="button" aria-pressed="${!!tenue}" ${attrs}>${esc(nom)}</button>`}${reglage}${dessous(precision)}</div>`;
+
+/** Le champ où chercher, sous son nom et sa touche. */
+export const rechercheDeScene = ({ nom, valeur, attrs, touche: t }: { nom: string; valeur: string; attrs: string; touche: string }): string =>
+  `<label class="gs-recherche" data-touche="${esc(t)}">${touche(t)}<input type="search" placeholder="${esc(nom)}" aria-label="${esc(nom)}" value="${esc(valeur)}" ${attrs}></label>`;
+
+/** Une sauvegarde : l'image de son lieu, son nom, ce qui s'en dit. */
+export const sauvegardeDeScene = ({ nom, faits, image, attrs, tenue }: { nom: string; faits: readonly string[]; image: string | null; attrs: string; tenue: boolean }): string =>
+  `<button type="button" class="gs-sauvegarde" aria-pressed="${tenue}" ${attrs}><span class="gs-vue">${image ? `<img src="${esc(image)}" alt="">` : ''}</span><span><b>${esc(nom)}</b>${faits.map(dessous).join('')}</span></button>`;
+
+/** Ce qui se demande avant de perdre quelque chose. */
+export const demandeDeScene = ({ question, oui, non }: { question: string; oui: GesteDeScene; non: GesteDeScene }): string =>
+  `<div class="gs-demande" role="alertdialog" aria-label="${esc(question)}"><p>${esc(question)}</p>${outilsDeScene([non])}${appelDeScene(oui)}</div>`;
 
 type Argent = Readonly<Record<'gold' | 'silver' | 'brass', number>>;
 /** L'argent `argent` : ses couronnes, puis ses pistoles et ses sous. */

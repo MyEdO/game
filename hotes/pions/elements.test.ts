@@ -450,7 +450,7 @@ describe('les éléments de la vue joués aux clics dans les pions (#5205)', () 
     const racine = document.createElement('div');
     const { afficher } = monterLaGestion(racine, DESSINS, vie.signal, () => {});
     const zones = zonesDeLEtat(o.partie.etat(), panneau);
-    const menu = { zones: { 'partie.menu': [entite('menu', t('ecran.partie.menu'), [])], 'partie.gestes': [bouton('sauvegardes', t('ecran.partie.sauvegardes'), { sauvegardes: true })], 'partie.pause': [] }, raccourcis: [], reglages: { ...zonesDesReglages(null, {}, null), ...zonesDeLaPageDesReglages() } };
+    const menu = { enScene: null, zones: { 'partie.menu': [entite('menu', t('ecran.partie.menu'), [])], 'partie.gestes': [bouton('sauvegardes', t('ecran.partie.sauvegardes'), { sauvegardes: true })], 'partie.pause': [] }, raccourcis: [], reglages: { ...zonesDesReglages(null, {}, null), ...zonesDeLaPageDesReglages() } };
     afficher({ type: 'panneau', monde: null, refus: null, menu, zones });
     expect(racine.querySelector('[data-piece="etapes"]'), 'au gabarit `parcours`').not.toBeNull();
     const rond = racine.querySelector<HTMLElement>('[data-piece="coins"] > .coin-de-partie [data-geste="menu"]')!;

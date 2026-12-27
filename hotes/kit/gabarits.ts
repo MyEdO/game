@@ -75,6 +75,8 @@ import { SOINS, soins } from './soins';
 import { CHAPITRE, chapitre } from './chapitre';
 import { EXPLORATION, exploration, type RegardSurLaScene } from './exploration';
 import { FICHE_DE_SCENE, ficheDeScene, type VueDeLaFiche } from './ficheDeScene';
+import { MENU_DE_SCENE, menuDeScene, type VueDuMenuDeScene } from './menuDeScene';
+import { OPTIONS_DE_SCENE, optionsDeScene, type VueDesOptionsDeScene } from './optionsDeScene';
 import { COMPAGNIE_DE_SCENE, compagnieDeScene, fondDeScene, type VueDeLaCompagnie } from './compagnieDeScene';
 import { bilanDeScene, type VueDuBilan } from './bilanDeScene';
 import { semaineDeScene, type VueDeLaSemaine } from './semaineDeScene';
@@ -226,7 +228,7 @@ const GABARITS_PAR_ZONES = {
 export const GABARITS = {
   ...GABARITS_PAR_ZONES, hameau: HAMEAU, voyage: VOYAGE, comptoir: COMPTOIR, enTeteDuComptoir: EN_TETE_DU_COMPTOIR, enTeteDuGroupe: EN_TETE_DU_GROUPE,
   visite: VISITE, annonce: ANNONCE, signalement: SIGNALEMENT, enRoute: EN_ROUTE, atelier: ATELIER, grandeScene: GRANDE_SCENE, origines: ORIGINES, personnages: ORIGINES, composition: ORIGINES,
-  compagnieDeScene: COMPAGNIE_DE_SCENE, recrutementDeScene: COMPAGNIE_DE_SCENE, semaineDeScene: COMPAGNIE_DE_SCENE, bilanDeScene: COMPAGNIE_DE_SCENE, fondDeScene: COMPAGNIE_DE_SCENE, ficheDeScene: FICHE_DE_SCENE, recitDeScene: RECIT_DE_SCENE, fenetreDeScene: FENETRE_DE_SCENE, citeDeScene: CITE_DE_SCENE, lieuxDeLaCite: CITE_DE_SCENE, solDeLaCite: CITE_DE_SCENE,
+  compagnieDeScene: COMPAGNIE_DE_SCENE, recrutementDeScene: COMPAGNIE_DE_SCENE, semaineDeScene: COMPAGNIE_DE_SCENE, bilanDeScene: COMPAGNIE_DE_SCENE, fondDeScene: COMPAGNIE_DE_SCENE, ficheDeScene: FICHE_DE_SCENE, recitDeScene: RECIT_DE_SCENE, fenetreDeScene: FENETRE_DE_SCENE, citeDeScene: CITE_DE_SCENE, lieuxDeLaCite: CITE_DE_SCENE, solDeLaCite: CITE_DE_SCENE, menuDeScene: MENU_DE_SCENE, optionsDeScene: OPTIONS_DE_SCENE,
 };
 interface VuesPropres {
   comptoir: VueDuComptoir; enTeteDuComptoir: Entete; enTeteDuGroupe: VueDeLEnTeteDuGroupe; visite: VueDeLaVisite; annonce: VueDeLAnnonce;
@@ -247,6 +249,8 @@ interface VuesPropres {
   citeDeScene: VueDeLaCite;
   lieuxDeLaCite: VueDesLieuxDeLaCite;
   solDeLaCite: { dessin: string };
+  menuDeScene: VueDuMenuDeScene;
+  optionsDeScene: VueDesOptionsDeScene;
 }
 type Gabarits = typeof GABARITS;
 /** Les zones d'un cadre `C`, en liste ou place par place. */
@@ -396,6 +400,8 @@ export function monterLeGabarit(...montage: Montage<keyof Gabarits>): string {
   if (montage[0] === 'lieuxDeLaCite') return lieuxDeLaCite(montage[1], montage[2]);
   if (montage[0] === 'solDeLaCite') return solDeLaCite(montage[1]);
   if (montage[0] === 'fondDeScene') return fondDeScene();
+  if (montage[0] === 'menuDeScene') return menuDeScene(montage[1], montage[2]);
+  if (montage[0] === 'optionsDeScene') return optionsDeScene(montage[1], montage[2]);
   if (montage[0] === 'atelier') return atelierDuKit(montage[1], montage[2]);
   const [nom, zones, d, o = {}] = montage;
   return (o.dessus ?? '') + parZones(nom, zones, d, o);

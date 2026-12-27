@@ -163,6 +163,48 @@ footer > .gs-ligne:only-child:not([aria-disabled="true"]) > .gs-touche { border-
 .gs-insigne.lieutenant { width: calc(38 * var(--u)); height: calc(38 * var(--u)); border: calc(2 * var(--u)) solid var(--gs-or); background: rgb(var(--gs-fond)); color: var(--gs-or); }
 .gs-pied > .gs-insigne { position: absolute; left: 50%; bottom: 0; transform: translate(-50%, 46%); }
 .gs-rond > .gs-insigne { position: absolute; right: -8%; top: -10%; width: 44%; height: 44%; }
+/* l'entrée d'un menu */
+.gs-chrome .gs-entree { box-sizing: border-box; display: flex; justify-content: space-between; align-items: center; gap: calc(16 * var(--u)); width: 100%; padding: calc(15 * var(--u)) calc(24 * var(--u)); background: rgba(var(--gs-fond), .9); }
+.gs-entree b { display: block; font: 500 calc(34 * var(--u))/1.1 "Grenze Gotisch", serif; }
+.gs-entree small { display: block; }
+.gs-entree[aria-disabled="true"] { color: var(--gs-refuse); }
+.gs-chrome .gs-entree:not([aria-disabled="true"]):hover { background: linear-gradient(var(--gs-survol), var(--gs-survol)), rgba(var(--gs-fond), .9); }
+/* le réglage : son curseur, sa tuile */
+.gs-curseur { display: inline-flex; align-items: center; justify-content: flex-end; gap: calc(14 * var(--u)); font: 700 calc(22 * var(--u))/1.2 "Alegreya Sans", sans-serif; color: var(--gs-marque); }
+.gs-curseur > output { min-width: 2ch; text-align: right; }
+.gs-curseur .reglette { flex: none; width: calc(130 * var(--u)); height: max(40px, calc(40 * var(--u))); }
+.gs-curseur .reglette::before { top: calc(50% - 2.5 * var(--u)); height: calc(5 * var(--u)); border-radius: 0; background: #ffffff2a; box-shadow: none; }
+.gs-curseur .reglette u { top: calc(50% - 2.5 * var(--u)); height: calc(5 * var(--u)); border-radius: 0; background: var(--gs-or); }
+.gs-curseur .reglette i { top: calc(50% - 7.5 * var(--u)); width: calc(15 * var(--u)); height: calc(15 * var(--u)); margin-left: calc(-7.5 * var(--u)); background: var(--gs-or); box-shadow: none; }
+.gs-curseur .reglette > input:focus-visible ~ i { outline-color: var(--gs-os); }
+.gs-curseur .reglette:has(> :disabled) :is(u, i) { background: var(--gs-refuse); }
+.gs-chrome .gs-reglage { box-sizing: border-box; position: relative; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: calc(4 * var(--u)) calc(16 * var(--u)); min-height: max(40px, calc(56 * var(--u))); padding: calc(6 * var(--u)) calc(16 * var(--u)); border: calc(3 * var(--u)) solid transparent; background: rgba(var(--gs-fond), .9); }
+.gs-chrome .gs-reglage > :is(b, button):first-child { flex: 1 1 min-content; min-width: 0; font: 500 calc(21 * var(--u))/1.2 Alegreya, serif; overflow-wrap: break-word; }
+.gs-reglage > button:first-child::before { content: ""; position: absolute; inset: 0; }
+.gs-reglage > :is(.gs-modes, .gs-curseur) { position: relative; flex: none; max-width: 100%; }
+.gs-reglage > em { font: 700 calc(19 * var(--u))/1.2 "Alegreya Sans", sans-serif; color: var(--gs-or); text-align: right; }
+.gs-reglage > small { flex: 1 0 100%; }
+.gs-chrome .gs-reglage:not(.tenu):has(> button:first-child):hover { background: linear-gradient(var(--gs-survol), var(--gs-survol)), rgba(var(--gs-fond), .9); }
+.gs-chrome .gs-reglage.tenu { border-color: var(--gs-or); background: var(--gs-choisi) border-box, rgba(var(--gs-fond), .95); box-shadow: 0 0 calc(18 * var(--u)) var(--gs-eclat); }
+.gs-reglage .gs-modes > button { min-height: 40px; }
+/* la recherche */
+.gs-recherche { box-sizing: border-box; flex: 0 1 calc(420 * var(--u)); display: flex; align-items: center; gap: calc(12 * var(--u)); min-height: 40px; padding: calc(9 * var(--u)) calc(16 * var(--u)); border: 1px solid var(--gs-rond); background: rgba(var(--gs-fond), .9); pointer-events: auto; }
+.gs-recherche:focus-within { border-color: var(--gs-or); }
+.gs-recherche > input { flex: 1; min-width: 0; padding: 0; border: 0; outline: 0; background: none; font: 400 max(16px, calc(20 * var(--u)))/1.25 "Alegreya Sans", sans-serif; color: var(--gs-os); color-scheme: dark; }
+.gs-recherche > input:focus-visible { outline: 0; }
+.gs-recherche > input::placeholder { color: var(--gs-os-2); opacity: 1; }
+/* la sauvegarde, à l'image de son lieu */
+.gs-chrome .gs-sauvegarde { box-sizing: border-box; display: grid; grid-template-columns: calc(190 * var(--u)) minmax(0, 1fr); gap: calc(18 * var(--u)); align-items: center; flex: 0 1 calc(172 * var(--u)); width: 100%; min-height: max(72px, calc(92 * var(--u))); padding: calc(10 * var(--u)) calc(32 * var(--u)); }
+.gs-sauvegarde > .gs-vue { position: relative; box-sizing: border-box; align-self: stretch; border: 1px solid var(--gs-rond); background: rgb(var(--gs-noir)); }
+.gs-sauvegarde img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.gs-sauvegarde b { display: block; font: 500 calc(27 * var(--u))/1.1 "Grenze Gotisch", serif; }
+.gs-sauvegarde small { display: block; line-height: 1.35; }
+.gs-chrome .gs-sauvegarde:not([aria-pressed="true"]):hover { background: var(--gs-survol); }
+.gs-chrome .gs-sauvegarde[aria-pressed="true"] { background: var(--gs-choisi); box-shadow: inset calc(4 * var(--u)) 0 var(--gs-or); }
+.gs-sauvegarde[aria-pressed="true"] > .gs-vue { border-color: var(--gs-or); }
+/* ce qui se demande avant de perdre */
+.gs-demande > p { padding: calc(16 * var(--u)) calc(32 * var(--u)) 0; font: calc(22 * var(--u))/1.35 Alegreya, serif; }
+.gs-panneau > footer > .gs-demande > .gs-outils { padding: calc(14 * var(--u)) calc(32 * var(--u)) calc(18 * var(--u)); }
 /* au doigt, ce qui se presse prend sa place, sans touche */
 @media (max-width: 899px) and (orientation: portrait), (max-height: 500px) and (orientation: landscape) {
   .gs-touche { display: none; }
