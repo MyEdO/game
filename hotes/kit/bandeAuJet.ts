@@ -28,7 +28,7 @@ function laRangee(j: Jet, gestes: readonly Bouton[], d: DessinsDeLHote): string 
   const suites = pucesDeScene((j.suites ?? []).map((p) => ({ nom: p.libelle, valeur: p.valeur, mal: p.ton === 'echec' || p.ton === 'alerte' })));
   const bout = tombe ? majuscule(j.verdict ?? '') : j.chances ? `${j.chances.pourcent} %` : j.cible ?? '';
   return `<li>${j.combattant ? rondDeScene(j.combattant, undefined, d) : ''}<div><b>${esc(quiJette(j))}</b><small>${esc(dit.filter(Boolean).join(' · '))}</small></div>
-    ${pucesDeScene(gestes.map((b) => ({ nom: b.libelle, attrs: `${designe('bouton', b.id)} ${joue(b.jeu)}` })))}${suites}
+    ${suites}${pucesDeScene(gestes.map((b) => ({ nom: b.libelle, attrs: `${designe('bouton', b.id)} ${joue(b.jeu)}` })))}
     <em class="${j.ton === 'neutre' ? '' : j.ton}" data-bulle="${esc(calcul(j))}">${esc(bout)}</em></li>`;
 }
 

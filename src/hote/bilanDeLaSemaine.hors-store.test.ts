@@ -47,6 +47,11 @@ describe('le bilan de la semaine', () => {
     expect(bande).toEqual(['Vos gens fouillent la tour de l’Horloge : Cave murée.', 'Objectif atteint : Engager une compagnie', 'Objectif manqué : Tenir la place']);
   });
 
+  it('qui est parti faute de gages se dit pour toute la bande', () => {
+    const { bande } = bilan([{ ...fait({ genre: 'gages', cible: 'parti', camp: 'groupe', valeur: 0, depart: 'impaye' }), nom: fixtureText('Odo') } as EntreeDuJournal]);
+    expect(bande).toEqual(['Odo, impayé, quitte sa compagnie.']);
+  });
+
   it('chaque ligne des comptes nomme sa cause', () => {
     const { comptes } = bilan([fait(faitDArgent(MIRA, 120), { libelle: 'Travail honnête' }), fait(faitDArgent(MIRA, -24), { libelle: 'Vivres des captifs' })]);
     expect(comptes.lignes.map((l) => [l.nom, l.signe])).toEqual([['Travail honnête', '+'], ['Vivres des captifs', '−']]);

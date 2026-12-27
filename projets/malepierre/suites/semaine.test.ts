@@ -108,6 +108,17 @@ describe('la semaine de la bande (MyEdO/game#7875)', () => {
     expect([apres.tourDeCampagne!.numero, bourse(apres)], 'un tour, sa bourse').toEqual([avant.tourDeCampagne!.numero + 1, reste.sous]);
   }, 180_000);
 
+  it('qui la bourse ne paie pas s’annonce avant la semaine, hors du compte des prêts, et le bilan dit son départ', () => {
+    const p = enBande('mercenaires-de-marienburg', 3);
+    presser('r');
+    const annonces = p.tous(dans('.gs-pret p')).map((e) => e.textContent!);
+    const noms = /^(.+) quitte(?:nt)? la bande cette semaine\.$/.exec(annonces.find((x) => /la bande cette semaine/.test(x)) ?? '')?.[1];
+    expect([annonces[0], noms, annonces.some((x) => x.startsWith('Il manque '))]).toEqual(['Tous prêts à se battre', expect.any(String), true]);
+    presser('Enter');
+    jusquAuBilan(p);
+    expect(p.tous(dans('.gs-echo')).map((e) => e.textContent!).filter((x) => x.includes('impayé')).length).toBe(noms!.split(/, | et /).length);
+  }, 120_000);
+
   it('une semaine de sortie mène au même bilan, qui dit ce que le quartier pris a rapporté et à qui', () => {
     const p = enBande('clan-eshin', 3);
     presser('c');

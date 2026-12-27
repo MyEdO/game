@@ -203,7 +203,7 @@ export function bilanDeLaSemaine(s: Partie, { entrees, depart }: SemaineVecue): 
   return {
     sous: [lieuDuGroupe(s)?.label, t('ecran.bilan.jour', { jour: jourDit(s.gameTime), an: toDate(s.gameTime).year })].filter(Boolean).join(', '),
     meneurs: cartesDe(meneurs, horsQuartiers, heros), hommes: cartesDe(hommes, horsQuartiers, heros),
-    bande: phrases(true), ailleurs: phrases(false), quartiers: quartiersDe(lues, s),
+    bande: [...lues.flatMap((e) => (e.sorte === 'fait' && e.fait.genre === 'gages' && e.fait.depart && !heros.has(e.fait.cible) ? [redigerLEntree(e)!] : [])), ...phrases(true)], ailleurs: phrases(false), quartiers: quartiersDe(lues, s),
     comptes: { depart: depart === null ? null : fromBrass(depart), reste: argent, lignes: lignes.map(({ nom, sous }) => ({ nom, signe: avecSigne(sous, () => ''), depense: sous < 0, montant: fromBrass(Math.abs(sous)) })) },
     prets, membres: bande.length,
   };

@@ -165,19 +165,20 @@ function guerisonDe(s: Partie, membres: readonly NonNullable<ReturnType<typeof p
   ];
 }
 
-/** Les alertes de la semaine : la bourse qui ne paie pas la semaine, qui garde un objet qui corrompt, qui porte une séquelle. */
-function alertesDe(s: Partie, membres: readonly MembreDeLaBande[]): string[] {
+/** Les alertes de la semaine : la bourse qui ne paie pas la semaine, ceux qui la quittent, qui garde un objet qui corrompt, qui porte une séquelle. */
+function alertesDe(s: Partie, membres: readonly MembreDeLaBande[], partants: readonly string[]): string[] {
   const manque = toBrass(coutDe(s)) - toBrass(groupeEnScene(s).argent);
+  const exposes = new Map<string, string[]>();
+  for (const { id, nom } of membres) {
+    const objet = objetQuiExpose(s, porteurParId(s, id)!);
+    if (objet) exposes.set(objet, [...exposes.get(objet) ?? [], nom]);
+  }
+  const sequelles = membres.filter(({ id }) => (porteurParId(s, id)!.traumas ?? []).some((x) => !x.cosmetic)).map((m) => m.nom);
   return [
     ...(manque > 0 ? [t('ecran.semaine.impayable', { manque: formatMoney(fromBrass(manque)) })] : []),
-    ...membres.flatMap(({ id, nom }) => {
-      const h = porteurParId(s, id)!;
-      const objet = objetQuiExpose(s, h);
-      return [
-        ...(objet ? [t('ecran.semaine.corrompt', { nom, objet })] : []),
-        ...((h.traumas ?? []).some((x) => !x.cosmetic) ? [t('ecran.semaine.sequelle', { nom })] : []),
-      ];
-    }),
+    ...(partants.length ? [t('ecran.semaine.partants', { noms: listeEt(partants), nb: partants.length })] : []),
+    ...[...exposes].map(([objet, noms]) => t('ecran.semaine.corrompt', { noms: listeEt(noms), nb: noms.length, objet })),
+    ...(sequelles.length ? [t('ecran.semaine.sequelle', { noms: listeEt(sequelles), nb: sequelles.length })] : []),
   ];
 }
 
@@ -365,6 +366,7 @@ export function preparerLaSemaine(o: PartieDeLHote, campagne: Pick<PartieDeCampa
       const communes = (liste: (h: HerosDInterlude) => Omit<MissionEnVue, 'tenue'>[]): MissionEnVue[] => (premier && premier.restantes > 0 ? liste(premier).filter(seMontre).map(tenir) : []);
       const toutes = communes(composees), autres = premier ? directes(premier) : [];
       const enAvant = [...communes(() => autres.filter((f) => f.nom === null).flatMap((f) => f.missions)), ...toutes.filter((m) => m.effet !== null)];
+      const restent = apercu!.partie.etat(), restants = new Set(bandeEnScene(restent).map((m) => m.id));
       const groupe = groupeEnScene(s), cout = coutDe(s);
       const manque = membres.find((m) => m.mission?.manque);
       const planifie = s.reglageDuTour?.planDOffice && choisis.some((h) => porteurParId(s, h.id)?.career);
@@ -372,7 +374,7 @@ export function preparerLaSemaine(o: PartieDeLHote, campagne: Pick<PartieDeCampa
       return {
         ...enTete(s, v.semaines * joursParSemaine(cat)),
         vivres: groupe.vivres, argent: groupe.argent, cout: toBrass(cout) > 0 ? t(repasPayes(s) ? 'ecran.semaine.cout' : 'ecran.semaine.gages', { prix: formatMoney(cout) }) : null,
-        meneurs, groupes: [...new Set(hommes.map((m) => m.mission?.id))].map((id) => hommes.filter((m) => m.mission?.id === id)), prets: groupe.prets, alertes: [...alertesDe(s, membres), ...(v.gaspille ? [t('ecran.semaine.gaspille', { montant: formatMoney(v.gaspille) })] : []), ...echeancesDeLInterlude(v).map((e) => e.texte)], commencee: !!s.interlude,
+        meneurs, groupes: [...new Set(hommes.map((m) => m.mission?.id))].map((id) => hommes.filter((m) => m.mission?.id === id)), prets: groupeEnScene(restent).prets, alertes: [...alertesDe(s, membres, [...bande.values()].filter((m) => !restants.has(m.id)).map((m) => m.nom)), ...(v.gaspille ? [t('ecran.semaine.gaspille', { montant: formatMoney(v.gaspille) })] : []), ...echeancesDeLInterlude(v).map((e) => e.texte)], commencee: !!s.interlude,
         auPassage: [...achats, ...v.depots.map((d) => ({ id: d.uid, nom: libelleDuDepot(d), effet: t('ecran.semaine.retirer'), refus: humanizeRefus(d.refus, cat), jeu: gesteDe(d.geste) }))]
           .map((m) => ({ ...m, tenue: auPassage.has(cle(m.jeu)) })),
         choix: {

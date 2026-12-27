@@ -52,16 +52,18 @@ const appariement = (r: RecrueDuProfil<Livre>, cat: Catalogue): ((h: Combatant) 
   'fiche' in r ? (h) => h.creatureId === r.fiche.ref && gabaritsDe(h.porteurDeFiche) === gabaritsDe(r.fiche) : (h) => h.career === carriereDeLaRecrue(r, cat);
 
 /** Les recrues du profil `p` qu'aucun des membres vivants `vivants` ne couvre, dans leur ordre, chacun couvrant une recrue qui
- *  l'apparie (`appariement`), d'abord celle qui porte son nom, et les membres `enPlus` qui n'en couvrent aucune. */
+ *  l'apparie (`appariement`), d'abord une dont le nom est pris (`nomDeLaRecrue`), et les membres `enPlus` qui n'en couvrent aucune. */
 function rangsDuProfil(p: Pick<ProfilDeCompagnie<Livre>, 'recrues'>, vivants: readonly Combatant[], cat: Catalogue): { vides: RecrueDuProfil<Livre>[]; enPlus: Combatant[] } {
-  const enPlus = [...vivants], parNom = new Map<string, Combatant>(vivants.map((h) => [nomDe(h), h]));
-  const couvrir = (r: RecrueDuProfil<Livre>, h: Combatant | undefined): boolean => {
-    const i = h && appariement(r, cat)(h) ? enPlus.indexOf(h) : -1;
+  const enPlus = [...vivants];
+  const portes = new Set<string>(vivants.map((h) => nomDe(h)));
+  const nomPris = (r: RecrueDuProfil<Livre>): boolean => 'fiche' in r && r.fiche.nom !== undefined && portes.has(r.fiche.nom);
+  const rangs = [...p.recrues.keys()];
+  const couverts = new Set([...rangs.filter((k) => nomPris(p.recrues[k]!)), ...rangs.filter((k) => !nomPris(p.recrues[k]!))].filter((k) => {
+    const i = enPlus.findIndex(appariement(p.recrues[k]!, cat));
     if (i >= 0) enPlus.splice(i, 1);
     return i >= 0;
-  };
-  const anonymes = p.recrues.filter((r) => !('fiche' in r && r.fiche.nom !== undefined && couvrir(r, parNom.get(r.fiche.nom))));
-  return { vides: anonymes.filter((r) => !couvrir(r, enPlus.find(appariement(r, cat)))), enPlus };
+  }));
+  return { vides: p.recrues.filter((_, k) => !couverts.has(k)), enPlus };
 }
 
 /** Les recrues de la liste du profil `p` qu'aucun des vivants `vivants` ne couvre (`rangsDuProfil`). MyEdO/game#5958 ; MyEdO/game#5215 */

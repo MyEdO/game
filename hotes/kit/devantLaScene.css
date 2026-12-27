@@ -54,14 +54,16 @@
 .gs-autres-jets em.echec { color: var(--gs-perte); }
 .gs-exposition { padding: calc(12 * var(--u)) calc(32 * var(--u)) 0; }
 .gs-exposition p { font: calc(25 * var(--u))/1.32 Alegreya, serif; }
-.gs-chrome .gs-rangees { list-style: none; margin: calc(12 * var(--u)) calc(32 * var(--u)) 0; padding: 0; }
-.gs-rangees > li { display: flex; align-items: center; gap: calc(14 * var(--u)); min-height: calc(80 * var(--u)); border-top: 1px solid var(--gs-rond); }
-.gs-rangees .gs-rond { flex: none; width: calc(62 * var(--u)); }
-.gs-rangees > li > div:first-of-type { flex: 1; min-width: 0; }
+.gs-chrome .gs-rangees { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto auto; column-gap: calc(14 * var(--u)); list-style: none; margin: calc(12 * var(--u)) calc(32 * var(--u)) 0; padding: 0; }
+.gs-rangees > li { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; align-items: center; min-height: calc(80 * var(--u)); border-top: 1px solid var(--gs-rond); }
+.gs-rangees .gs-rond { width: calc(62 * var(--u)); }
+.gs-rangees > li > div:first-of-type { min-width: 0; }
 .gs-rangees b { display: block; font: 500 calc(27 * var(--u))/1.15 Alegreya, serif; }
 .gs-chrome .gs-rangees small { display: block; font-size: calc(21 * var(--u)); }
-.gs-chrome .gs-rangees .gs-puces { flex: none; margin: 0; }
-.gs-rangees em { flex: none; min-width: calc(110 * var(--u)); text-align: right; font: 500 calc(34 * var(--u))/1 "Grenze Gotisch", serif; color: var(--gs-or); }
+.gs-chrome .gs-rangees .gs-puces { grid-column: 3; margin: 0; }
+.gs-chrome .gs-rangees .gs-puces:has(> button) { grid-column: 4; }
+.gs-rangees > li > em { grid-column: 5; }
+.gs-rangees em { min-width: calc(110 * var(--u)); text-align: right; font: 500 calc(34 * var(--u))/1 "Grenze Gotisch", serif; color: var(--gs-or); }
 .gs-rangees .gs-puces em { min-width: 0; font: inherit; color: inherit; }
 .gs-rangees > li > em.echec { color: var(--gs-perte); }
 .gs-chrome .gs-tirage > :is(h3, p) { margin: calc(8 * var(--u)) calc(32 * var(--u)) 0; }

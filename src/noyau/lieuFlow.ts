@@ -358,6 +358,13 @@ export function objectifsDeLOffre(offre: Pick<OffreDEtablissement, 'flow'>, cat:
   return ids;
 }
 
+/** Le nom du contrat qu'est l'offre `offre` : le titre de l'objectif que son Flow pose, sinon son libellé. PUR. MyEdO/game#7018 */
+export function nomDuContrat(offre: OffreDEtablissement): string {
+  let titre: string | undefined;
+  walkFlow(offre.flow, (n) => { if (n.kind === 'effet' && n.effet.type === 'setObjective') titre ??= n.effet.titre; });
+  return titre ?? libelleDAction(offre);
+}
+
 /** L'offre `offre` est-elle un contrat : à `when`, son Flow pose un objectif (`objectifsDeLOffre`). MyEdO/game#7018 */
 const estUnContrat = (offre: OffreDEtablissement, cat: Catalogue): boolean => offre.when !== undefined && objectifsDeLOffre(offre, cat).size > 0;
 

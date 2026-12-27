@@ -3,7 +3,7 @@ import type { Id } from '../data/schemas/grammaire/ref';
 import type { DR, Verdict } from '../engine/tests';
 import type { TestNomme } from '../engine/reglesChiffrees';
 import type { NatureDInfluence } from '../data/schemas/grammaire/valeurs';
-import { fixtureText } from '../i18n/fixtureText';
+import { t } from '../i18n';
 import { avanceEtapeCascade, cascadeDeTest } from './cascade.testkit';
 import type { Jeu } from './etat';
 import type { BatchParticipant, CascadeStep, CorruptionDue } from './pendings';
@@ -72,7 +72,7 @@ export function trancherLeReniement(getState: () => Jeu, renier: boolean): void 
 /** L'étape où `heroId` choisit de renier la mutation qui le menace. LDB 17 l.67 */
 export const reniementAPoser = (heroId: string): Pick<Jeu, 'pendingCascade'> => ({
   pendingCascade: cascadeDeTest([{
-    id: `renier-${heroId}`, kind: 'renierLaMutation', label: fixtureText('Reniement'), actorId: heroId, defaultChoice: 'muter', meta: { corruption: {} },
-    options: [{ key: 'renier', label: fixtureText('Renier') }, { key: 'muter', label: fixtureText('Muter') }],
+    id: `renier-${heroId}`, kind: 'renierLaMutation', label: t('cor.renier'), actorId: heroId, defaultChoice: 'muter', meta: { corruption: {} },
+    options: [{ key: 'renier', label: t('cor.renier') }, { key: 'muter', label: t('cor.muter') }],
   }]),
 });

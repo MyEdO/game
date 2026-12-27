@@ -268,7 +268,7 @@ import {
   ecrireLaCarte,
   regionsDe,
 } from './worldMap';
-import { cleDuContrat, contratsOuverts, lieuxDesContrats } from './lieuFlow';
+import { cleDuContrat, contratsOuverts, lieuxDesContrats, nomDuContrat } from './lieuFlow';
 import { LIEU_NEUF, refDeLieuDe } from '../data/schemas/grammaire/lieu';
 import { batir, developper, refusDeBatir, refusDeDevelopper } from './developpement';
 import { mettreEnAttente, reporterALaProchaineAventure } from './opsDIntermede';
@@ -518,7 +518,7 @@ import {
 import { composerLeJet, stepPrecision, stepDetail, type LigneMontee } from './rollSeam';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { flowStakeRef } from '../data';
-import { actionsAuthorees, cleFeuilleRamassee, libelleDAction, objetDuSol, type Drapeaux } from './monde/usable';
+import { actionsAuthorees, cleFeuilleRamassee, objetDuSol, type Drapeaux } from './monde/usable';
 import type { Scene, SceneEntity } from './monde/scene';
 import { campAdvantageHooks, creditOpposingAdvantage } from './combat/advantagePool';
 import { poserLeGroupe } from './marcheDuGroupe';
@@ -4964,7 +4964,7 @@ function annoncerLesContrats(get: Get, set: SetFn): void {
   const tour = get().tourDeCampagne;
   if (!tour || !neufs.length) return;
   get().ecrireAuJournal(neufs.map((c) => ({ sorte: 'tour' as const, fait: {
-    genre: 'contrat-offert' as const, numero: tour.numero, contrat: { id: c.offre.id, nom: libelleDAction(c.offre) },
+    genre: 'contrat-offert' as const, numero: tour.numero, contrat: { id: c.offre.id, nom: nomDuContrat(c.offre) },
     etablissement: { id: c.etablissement.id, nom: c.etablissement.label }, lieu: designeLeLieu(s.worldMap, c.lieu),
   } })));
 }
