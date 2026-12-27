@@ -99,8 +99,8 @@ it.each([false, true])('l’essai est une capacité de l’hôte, indépendante 
 it('l’inspecteur offre un véhicule du catalogue de la session et le geste valeur l’écrit', () => {
   const id = 'vehicule-du-quai';
   const base = vehiculeDuLivreDeTest(CHARRETTE);
-  const a = catalogueDeTest({ 'vehicles.json': [base, { ...vehiculeDuLivreDeTest(id), label: 'Véhicule du quai' }] });
-  const b = catalogueDeTest({ 'vehicles.json': [base] });
+  const a = catalogueAvec({ 'vehicles.json': [base, { ...vehiculeDuLivreDeTest(id), label: 'Véhicule du quai' }] });
+  const b = catalogueAvec({ 'vehicles.json': [base] });
   const ent = navire('NE', { vehicule: { id: CHARRETTE }, pos: { x: 12, y: 12 } });
   const scene = bassin(ent);
   const geste = valeur('n', ['vehicule', 'id'], id);

@@ -297,10 +297,10 @@ describe('l’armement d’une bataille à l’autre (MDG 12 l.412-426 ; AA 10 l
     expect(bataille(vessel).entree, 'l’armement de série l’attendait, entier').toEqual([[BRISEUR, 10], [BRISEUR, 10]]);
   });
 
-  it('perdue, la pièce que pose une scène ne se rachète pas : la fiche ne la donne pas', () => {
+  it('perdue, la pièce que pose une scène se rachète, seule, au port', () => {
     const postes = [{ engin: { id: ORGUE }, side: 'proue', crewIds: [PILOTE] }];
     const { sortie, vessel } = bataille({}, exploser, { postes, ...QUI_EXPLOSE });
-    expect([sortie, enVente(vessel)]).toEqual([[null], []]);
+    expect([sortie, enVente(vessel)]).toEqual([[null], [[ORGUE, 1]]]);
   });
 });
 

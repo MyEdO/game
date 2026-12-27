@@ -3009,7 +3009,20 @@
       "page": 118,
       "note": "MDG 13 l.716"
     },
-    "desc": "Le mât tient encore : à chaque Tour, le navire réussit un Test de Résistance Facile (+40), ou son mât se brise.",
+    "descRef": {
+      "book": "mer-des-griffes",
+      "ch": "13",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "blessures-critiques-sur-le-greement",
+          "secOcc": 1,
+          "row": "Mât fissuré",
+          "col": "Effets",
+          "sum": "d49b530a4603937d"
+        }
+      ]
+    },
     "effects": [
       {
         "trigger": "onRoundEnd",
@@ -3063,7 +3076,20 @@
       "page": 119,
       "note": "MDG 13 l.728"
     },
-    "desc": "La barre a cédé : le navire ne se dirige plus tant qu’elle n’est pas réparée.",
+    "descRef": {
+      "book": "mer-des-griffes",
+      "ch": "13",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "blessures-critiques-sur-la-coque",
+          "secOcc": 1,
+          "row": "Barre abîmée",
+          "col": "Effets",
+          "sum": "9313aa39221c6f24"
+        }
+      ]
+    },
     "sansVirage": true,
     "marqueCouleur": "#a07040",
     "persistsAfterCombat": true
@@ -3077,7 +3103,20 @@
       "page": 120,
       "note": "MDG 13 l.762"
     },
-    "desc": "L’ancre file sous le navire et ne se relève plus : à chaque Tour, elle a 10 % de chances de se prendre au fond et de l’arrêter.",
+    "descRef": {
+      "book": "mer-des-griffes",
+      "ch": "13",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "blessures-critiques-sur-les-equipements",
+          "secOcc": 1,
+          "row": "Cabestan bloqué",
+          "col": "Effets",
+          "sum": "04e8e2cd0e4f0fce"
+        }
+      ]
+    },
     "effects": [
       {
         "trigger": "onRoundEnd",
@@ -3142,7 +3181,20 @@
       "page": 120,
       "note": "MDG 13 l.762"
     },
-    "desc": "L’ancre s’est prise au fond : le navire ne bouge plus tant que le cabestan n’est pas réparé ou l’ancre levée.",
+    "descRef": {
+      "book": "mer-des-griffes",
+      "ch": "13",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "blessures-critiques-sur-les-equipements",
+          "secOcc": 1,
+          "row": "Cabestan bloqué",
+          "col": "Effets",
+          "sum": "04e8e2cd0e4f0fce"
+        }
+      ]
+    },
     "passive": [
       {
         "op": "moveScale",

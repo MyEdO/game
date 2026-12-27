@@ -138,6 +138,7 @@ describe('Stock de munitions du poste (MDG 12 l.412-426)', () => {
     const p = banc.getState().pendingShipBattery!;
     banc.setState({ pendingShipBattery: { ...p, participants: p.participants.map((x) => ({ ...x, result: { roll: 95, target: 55, sl: -4 } })) } } as never);
     banc.getState().jetValider('tirDeBatterie');
+    tomberLesDes(banc.getState);
 
     expect(banc.getState().battle!.combatants.find((c) => c.id === 'target')!.wounds.current).toBe(before); // aucune Blessure
     expect(poste.loaded).toBe(false); // … mais la pièce a fait feu : déchargée
