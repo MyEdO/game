@@ -83,18 +83,17 @@ export const pucesDeScene = (puces: readonly PuceDeScene[]): string => (puces.le
 
 type Argent = Readonly<Record<'gold' | 'silver' | 'brass', number>>;
 /** L'argent `argent` : ses couronnes, puis ses pistoles et ses sous. */
-function monnaie({ gold, silver, brass }: Argent): string {
-  const petite = silver || brass ? `${silver}/${brass || '–'}` : '';
-  return `${gold || !petite ? `${gold} CO ` : ''}<em>${petite}</em>`;
+export function montantDeScene({ gold, silver, brass }: Argent): string {
+  const monnaie = silver || brass ? `${silver}/${brass || '–'}` : '';
+  return `${gold || !monnaie ? `${gold} CO ` : ''}<em>${monnaie}</em>`;
 }
-
-/** L'argent `argent` en grand à côté de sa pièce (`monnaie`), et ce qu'on en dit dessous. */
+/** L'argent `argent` en grand à côté de sa pièce, et ce qu'on en dit dessous. */
 export const bourseDeScene = ({ argent, precision }: { argent: Argent; precision?: string | null }, d: DessinsDeLHote): string =>
-  `<div class="gs-bourse"><i>${picto(d.icone('ressource/bourse'))}</i><span><b>${monnaie(argent)}</b>${dessous(precision)}</span></div>`;
+  `<div class="gs-bourse"><i>${picto(d.icone('ressource/bourse'))}</i><span><b>${montantDeScene(argent)}</b>${dessous(precision)}</span></div>`;
 
 /** Ce qui vient d'être gagné : une grande image par chose, combien, et son nom. */
 export const gainsDeScene = (gains: readonly GainEnScene[], d: DessinsDeLHote): string => (gains.length ? `<ul class="gs-gains">${gains.map((g) =>
-  `<li${g.precieux ? ' class="precieux"' : ''}><i>${picto(d.icone(g.icone))}</i><b>${g.argent ? monnaie(g.argent) : g.nombre}</b><span>${esc(g.nom)}</span></li>`).join('')}</ul>` : '');
+  `<li${g.precieux ? ' class="precieux"' : ''}><i>${picto(d.icone(g.icone))}</i><b>${g.argent ? montantDeScene(g.argent) : g.nombre}</b><span>${esc(g.nom)}</span></li>`).join('')}</ul>` : '');
 
 /** La barre des Blessures qui restent. */
 export function vieDeScene([courant, max]: MarcheurEnScene['vie']): string {

@@ -54,6 +54,7 @@ const avancer = (p: Page): void => p.clic(['.vue .plaque.armee[data-jeu*="jetVal
 function menerALaScene(p: Page): void {
   for (let n = 0; n < 200 && !p.$(AUX_ORDRES); n++) {
     if (combatOuvert()) jouerAuClic(p.$('.joueur-de-campagne .combat')!, () => !combatOuvert());
+    else if (p.$(`${EN_SCENE} [data-bilan-lu]`)) p.clic(`${EN_SCENE} [data-bilan-lu]`);
     else avancer(p);
   }
   expect(p.$(AUX_ORDRES), 'la scène, et les ordres à donner').not.toBeNull();

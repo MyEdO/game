@@ -1099,7 +1099,9 @@ export function ouvrirLInterlude(get: Get, set: Set, weeks = 1): void {
   const [premier] = party;
   const suites = [...etapesDesSuites(get, set, party), ...etapesDesVisites(party, cat), ...etapesDesCiblesARenommer(get, party, cat)];
   const steps: CascadeStep[] = [...recalculs, ...livraisons, ...expeditions, ...differes, ...(regional ? [regionalStep(regional.tableId, cat)] : []), ...suites, ...(premier && !get().reglageDuTour?.sansEvenements ? [etapeDeLEvenement(premier, get())] : [])];
-  startCascade(get, set, { title: msg('if.drawTitle'), icon: 'navigation/des', purpose: INTERLUDE_PURPOSE, steps: [...steps, purseStep()] });
+  // Une période où rien ne se tire n'ouvre aucune fenêtre. MyEdO/game#7875
+  if (steps.length || unitesLivrees.length) startCascade(get, set, { title: msg('if.drawTitle'), icon: 'navigation/des', purpose: INTERLUDE_PURPOSE, steps: [...steps, purseStep()] });
+  else get().ecrireAuJournal(finishInterludeDraw(get, set));
   // Le dé de ce que la vente a appris à l'animal s'ajoute à la séquence ouverte (`resoudreLeDressage`). ADE3 69 l.13
   for (const { hero, unit, source } of unitesLivrees) {
     const { uid, appris } = livrerLUnite(get, set, unit, hero.id, INTERLUDE_PURPOSE);

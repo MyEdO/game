@@ -28,7 +28,7 @@ import { engage } from './creation/engagement.testkit';
 import { sEquiperDeSaBourse } from './delegationDuPlan';
 import { ARTICLE, DECLARES, ECHOPPE, ouvrirLeBancDuPlan, type BancDuPlan } from './delegationDuPlan.testkit';
 import type { BattleState, EtatDeJeu } from './etat';
-import { reglerLesGages } from './gages';
+import { coutDeLaSemaine, reglerLesGages } from './gages';
 import { gestesDeLObjet } from './gestesDeLObjet';
 import { capturer } from './justiceFlow';
 import { estHommeDeMain, receveursDuButin, tientSaBourse } from './lieutenants';
@@ -189,6 +189,18 @@ describe('qui porte le pot se paie dessus', () => {
     const faits = dits.flatMap(({ entree }) => (entree.sorte === 'fait' ? [entree.fait] : []));
     return { restent, bourses: restent.map(lu.bourse), faits };
   }
+
+  it('la semaine annoncée au joueur est ce que le pot perd : les gages d’un membre stupide y restent', () => {
+    const lu = bande(24000);
+    const { getState, setState } = lu.banc;
+    setState({ reglageDuTour: { ...RANGS, giteEtCouvert: 'payes' } } as never);
+    setState((s) => ecrireActeur(s, 'a4', (h) => ({ ...h, traits: [{ id: 'stupide' }] as never })));
+    const pot = () => toBrass(partyMoneyTotal(getState)), avant = pot();
+    const repas = TOUS.reduce((n, id) => n + semaine(lu, id), 0), annoncee = toBrass(coutDeLaSemaine(getState())!);
+    reglerLesGages(getState, setState, dayIndex(getState().gameTime) + joursParSemaine(SOUS_LA_REGLE));
+    expect(lu.bourse('a4'), 'ses gages').toBeGreaterThan(24000);
+    expect(annoncee).toBe(repas + avant - pot());
+  });
 
   it('le chef captif, son seul lieutenant paie les hommes du pot, et ses gages sans qu’un sou bouge', () => {
     const lu = bande(24000);

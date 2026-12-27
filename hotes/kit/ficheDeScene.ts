@@ -72,7 +72,7 @@ const formulaire = (f: Formulaire): string => `<form class="gs-formulaire" ${des
   f.refus === null ? `<button type="button" class="gs-outil" data-a="formulaire">${esc(f.libelle)}</button>` : ligneDeScene({ nom: f.libelle, fermee: f.refus })}</form>`;
 
 /** Les éléments `els` à la suite, chacun à sa pièce : les puces de rang ensemble, un choix en segments, une liste repliée sous son nom. */
-function aLaSuite(els: readonly Element[]): string {
+export function aLaSuite(els: readonly Element[]): string {
   const rendus: string[] = [];
   let file: Puce[] = [];
   const vider = () => { rendus.push(pucesDeScene(file.map(puceDe))); file = []; };

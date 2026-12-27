@@ -44,6 +44,8 @@ describe('les affaires d’un invité (MyEdO/game#5325)', () => {
     await marc.mener();
     expect([affaires(), anna.$('[data-fouille-lue]') !== null], 'le site fouillé d’office, sans autre affaire, et elle lit ce qu’elle y trouve').toEqual([[false], true]);
     await anna.mener();
+    expect(marc.$('[data-bilan-lu]'), 'la visite d’Anna finie, le bilan de l’hôte').not.toBeNull();
+    await marc.mener();
     expect([marc, anna].map((j) => j.$(AUX_ORDRES) !== null), 'la semaine 2 chez chacun').toEqual([true, true]);
   }, 240_000);
 

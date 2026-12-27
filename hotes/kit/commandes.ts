@@ -13,7 +13,7 @@ export const COMMANDES = {
   noms: { touche: 'V', nom: 'Noms', usage: 'montrer ou cacher tous les noms autour de vous' },
   ordres: { touche: 'O', nom: 'Donner les ordres de la semaine', usage: 'dans une campagne à la semaine, choisir sur la carte où aller, puis finir la semaine' },
   lieu: { touche: 'E', nom: 'Ce que le lieu offre', usage: 'dans une campagne à la semaine, ce que le lieu offre sans personne pour le tenir : entrer, fouiller, recruter ; F, G, H et K pour les suivants' },
-  interlude: { touche: 'R', nom: 'Une semaine d’interlude', usage: 'dans une campagne à la semaine, passer la semaine à ses propres affaires' },
+  interlude: { touche: 'R', nom: 'Passer la semaine ici', usage: 'dans une campagne à la semaine, choisir ce que chacun en fait, puis la passer sur place' },
   table: { touche: 'T', nom: 'Retour à la table', usage: 'en ligne, voir où en est chaque joueur' },
   menu: { touche: 'Échap', nom: 'Menu', usage: 'fermer ce qui est ouvert, puis ouvrir le menu' },
 } as const satisfies Readonly<Record<string, { touche: string; nom: string; usage: string }>>;

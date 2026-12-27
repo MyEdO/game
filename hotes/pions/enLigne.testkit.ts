@@ -199,6 +199,7 @@ export function pagesEnLigne({ demarrer, partie, deMarc, dAnna, reduire }: {
       },
       /** Ce que son écran attend de lui : sa fenêtre, d'une bande qu'il croise l'attaque, ou d'avoir lu sa fouille. */
       suite: () => [
+        '[data-repartir]:enabled', '[data-bilan-lu]',
         '.vue .plaque.armee[data-jeu*="jetValider"]:enabled', '.vue :is([data-zone], [data-place]) .plaque.armee[data-jeu]:enabled',
         '.vue .gs-fenetre:has([data-jeu*="ecartee"][aria-pressed="true"]) .gs-appel:enabled', PREDICTION, ...['jetValider', 'jetLancer', 'fenetreValider'].map((v) => `.vue [data-jeu*="${v}"]:enabled`),
         '.vue .gs-fenetre footer [data-jeu]:enabled', '[data-fouille-lue]', '.vue [data-jeu*="fenetreFermer"]:enabled',
