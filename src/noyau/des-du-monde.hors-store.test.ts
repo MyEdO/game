@@ -5,11 +5,14 @@ import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { MINUTES_PER_DAY } from '../engine/clock';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { imposerLesD100 } from './battleRng.testkit';
+import { demandeLeJoueur } from '../hote/semaine';
+import { fenetreDuJeu } from './combatAuto';
 import { startCascade, tirageSansLecture } from './cascade';
 import { avanceJusquAuGenre } from './cascade.testkit';
+import { combatStakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { MELEE, poser } from './combatDeTest.testkit';
 import { openAttackCascade } from './combatFlow';
-import { dieStep, openSequence } from './rollSeam';
+import { dieStep, openPartyTest, openSequence } from './rollSeam';
 import type { ReglageDuTour } from './tourDeCampagne';
 import { etapeDuVentVariable } from './ventVariable';
 
@@ -37,6 +40,17 @@ describe('un dé sans personnage', () => {
 });
 it('le dé d’un héros reste à son joueur', () => {
   expect(ouvertes(DU_HEROS(), { desDuMondeDOffice: true })).toEqual([DU_MONDE().kind]);
+});
+
+it.each([[1, true], [0, false]])('hors combat, le Test d’un meneur se jette sans lui ; raté, il ne l’arrête qu’avec de quoi le relancer (Chance : %i)', (fortune, arrete) => {
+  banc.setState({ party: [combattantDeTest({ id: 'h', kind: 'heros', fortune })], battle: null, pendingCascade: null });
+  openPartyTest(banc.getState, banc.setState, { skill: { id: 'ragot' }, actionLabel: 'Se renseigner', difficulty: 'intermediaire', stake: combatStakeRef('marchand-ragot', undefined, banc.getState().catalogue) }, 'marchand-ragot');
+  const fenetre = () => fenetreDuJeu(banc.getState())!;
+  expect(demandeLeJoueur(banc.getState(), fenetre()), 'le dé pas encore jeté').toBe(false);
+  imposerLesD100(99);
+  const lancer = fenetre().gestes.find((g) => g.verbe === 'jetLancer')!;
+  banc.getState().jetLancer(lancer.flux as never);
+  expect([banc.getState().pendingCascade!.participants[0].result?.success, demandeLeJoueur(banc.getState(), fenetre())]).toEqual([false, arrete]);
 });
 
 describe('en bataille, une table ou un dé nu', () => {

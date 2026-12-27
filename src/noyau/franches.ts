@@ -17,7 +17,7 @@ import type { Troupe } from '../engine/effectifs';
 import { ennemies, relationsDe } from '../engine/factions';
 import { fromBrass, toBrass, type Money } from '../engine/money';
 import { garanti } from '../lib/garanti';
-import { avecLaCompagnie, compagnieParId, designeLaCompagnie } from './compagnies';
+import { avecLaCompagnie, changerLaCompagnie, compagnieParId, designeLaCompagnie } from './compagnies';
 import { factionDuTenant, tenantEnPersonne } from './garde';
 import { semaineDesEpees } from './soldeDesTroupes';
 import { jouerLOpDeLaTenue } from './tenueFlow';
@@ -43,7 +43,7 @@ export const estLibre = (c: Pick<Compagnie, 'franche'>): boolean => c.franche !=
 
 /** Écrit de la compagnie franche `id` ce que `f` en fait. */
 export const ecrireLaFranche = (set: Set, id: IdDeCompagnie, f: (franche: NonNullable<Compagnie['franche']>, c: Compagnie) => NonNullable<Compagnie['franche']>): void =>
-  set((s: Jeu) => ({ compagnies: avecLaCompagnie(s.compagnies, id, (c) => ({ ...c, franche: f(garanti(c.franche, id, 'compagnie franche'), c) })) }));
+  changerLaCompagnie(set, id, (c) => ({ ...c, franche: f(garanti(c.franche, id, 'compagnie franche'), c) }));
 
 /** La compagnie `id` se loue dès le départ, avec ses `hommes` : son contrat finit dans `semaines` semaines, 0 : elle est libre. */
 export function louerDesLeDepart(get: Get, set: Set, id: IdDeCompagnie, semaines: number, hommes?: readonly Troupe[]): void {

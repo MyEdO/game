@@ -264,7 +264,7 @@ describe('Tests nommés — compétence et Difficulté de la fiche, posées par 
     const { H, E } = auCombat();
     E.traits = [...(E.traits ?? []), { id: 'corruption', arg: 'mineure' }] as Combatant['traits'];
     openCombatEndCascade(g, banc.setState, 'victoire');
-    const bande = g().pendingCascade!.participants.find((s) => s.kind === 'corruptionDeFinDeCombat')!;
+    const bande = g().pendingCascade!.participants.find((s) => s.kind === 'expositionALaCorruption')!;
     const rangee = bande.participants!.find((p) => p.id === H.id)!;
     const { skill, difficulty } = testDeFiche('influences-corruptrices', 'physique');
     expect({ label: rangee.label, difficulty: rangee.difficulty }).toEqual({ label: refLabel('skills', skill), difficulty });

@@ -168,7 +168,7 @@ describe('#4860 — les fenêtres de fin ouvertes après le report écrivent `pa
   it('(5) l’Exposition de fin n’est jetée qu’une fois, fenêtres d’après le report comprises', () => {
     rencontre({ auSeuil: 1, resilience: 2, corrupteur: true });
     let bandes = 0;
-    const compter = () => { bandes += (g().pendingCascade?.participants ?? []).filter((s) => s.kind === 'corruptionDeFinDeCombat').length; };
+    const compter = () => { bandes += (g().pendingCascade?.participants ?? []).filter((s) => s.kind === 'expositionALaCorruption').length; };
     checkBattleOver(g, banc.setState);
     compter();
     jouerLaBande(false);

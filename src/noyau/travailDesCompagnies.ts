@@ -14,7 +14,7 @@ import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { IdDeCompagnie } from './designations';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import type { Cloture } from './pendings';
-import { compagnieParId, effectifDeLaCompagnie, avecLaCompagnie } from './compagnies';
+import { compagnieParId, effectifDeLaCompagnie, avecLaCompagnie, changerLaCompagnie } from './compagnies';
 import { estHabite, lieuDuGroupe, type MapPlace } from './worldMap';
 import type { RefDeLieu } from '../data/schemas/grammaire/lieu';
 import { couvreSaNote, logementDuLieu, logerLaCompagnieASonLieu, noteDuJour } from './lieuDeLaReserve';
@@ -85,7 +85,7 @@ export function seMettreAuTravail(get: Get, set: Set, id: IdDeCompagnie): void {
  *  travail : son ordre autre que `travailler`, une rencontre qui l'engage, un déplacement, sa chasse hors de la carte. */
 export function quitterLeTravail(get: Get, set: Set, id: IdDeCompagnie): void {
   if (!compagnieParId(get(), id)?.travail) return;
-  set((s: Jeu) => ({ compagnies: avecLaCompagnie(s.compagnies, id, ({ travail: _travail, ...c }) => c) }));
+  changerLaCompagnie(set, id, ({ travail: _travail, ...c }) => c);
 }
 
 /** La première semaine due de la compagnie au travail `id` (`travail.semaine`, avant la semaine courante), hors combat et
@@ -99,7 +99,7 @@ function payerLaSemaineDue(get: Get, set: Set, id: IdDeCompagnie): void {
   const travail = compagnieParId(get(), id)?.travail;
   if (get().battle || get().partyWiped || !travail || travail.semaine >= semaineCourante(get())) return;
   const w = travail.semaine;
-  set((s: Jeu) => ({ compagnies: avecLaCompagnie(s.compagnies, id, (c) => ({ ...c, travail: { ...garanti(c.travail, id, 'travail de la compagnie'), semaine: w + 1 } })) }));
+  changerLaCompagnie(set, id, (c) => ({ ...c, travail: { ...garanti(c.travail, id, 'travail de la compagnie'), semaine: w + 1 } }));
   const cat = get().catalogue;
   const prises: IdDeSource[] = [];
   const etapes = effectifDeLaCompagnie(get(), id).flatMap((h) => {

@@ -23,7 +23,7 @@ import { entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catal
 import { dataLabel } from '../data/schemas/dataLabel';
 import { garanti } from '../lib/garanti';
 import { payerLesGages } from './bourseFlow';
-import { avecLaCompagnie, compagnieParId, designeLaCompagnie, membresDebout, type EtatDesCompagnies } from './compagnies';
+import { avecLaCompagnie, changerLaCompagnie, compagnieParId, designeLaCompagnie, membresDebout, type EtatDesCompagnies } from './compagnies';
 import { compteLesSiens, rejoindreUnLieu } from './garde';
 import { refuserGeste } from './refusVisible';
 import { monoStep, openSequence } from './rollSeam';
@@ -86,7 +86,7 @@ export function refusDeFixerLaSolde(s: Jeu & Partial<CatalogueDeLaPartie>, id: I
 
 /** Écrit la solde `solde` de la compagnie `id`, absente quand elle est entière et payée. */
 const ecrireLaSolde = (set: Set, id: IdDeCompagnie, solde: Compagnie['solde']): void =>
-  set((s: Jeu) => ({ compagnies: avecLaCompagnie(s.compagnies, id, ({ solde: _solde, ...c }) => (solde?.demie || solde?.impayee ? { ...c, solde } : c)) }));
+  changerLaCompagnie(set, id, ({ solde: _solde, ...c }) => (solde?.demie || solde?.impayee ? { ...c, solde } : c));
 
 const dire = (get: Get, fait: FaitDuTour): void => void get().ecrireAuJournal({ sorte: 'tour', fait });
 

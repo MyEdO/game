@@ -84,7 +84,7 @@ import {
 } from './jouerLeJeu';
 import { accroche, apresLeChoix, brouillonAuxChoix, choixDuPersonnage, leverLeHeros, type ChoixDuPersonnage, type HerosPret } from './herosPrets';
 import type { OffreDuRepaire, PartieDeCampagne } from './partieDeCampagne';
-import { choisirSansJoueur, jouerLesGestesAttendus, rencontreParReprise, type IssueDeRencontre, type RencontreClose } from './rencontre';
+import { choisirSansJoueur, jouerLesGestesAttendus, rencontreParReprise, enjeuDuTest, type IssueDeRencontre, type RencontreClose } from './rencontre';
 import { sauvegardable } from './sauvegardes';
 import { departEnScene } from './enScene';
 import { redigerLEntree } from './journal';
@@ -118,17 +118,18 @@ function decisionEnRoute(s: Partie): boolean {
   const offre = (verbe: string) => fenetreADessiner(s)!.gestes.some((g) => g.verbe === verbe && g.ouvert && !g.raison);
   const interaction = stepInteraction(etape);
   if (offre(NOM_DE_VERBE.depenserLaDetermination)) return true;
-  const verdicts = etape.jet !== 'test' ? (etape.participants ?? [etape]).flatMap((x) => (x.result ? [x.result.success] : []))
-    : s.pendingTest && s.pendingTest.roll !== null ? [s.pendingTest.success] : [];
-  if (verdicts.length) return verdicts.some((v) => !v) && offre(NOM_DE_VERBE.jetRelancer);
+  const enjeu = enjeuDuTest(s, etape);
+  if (enjeu) return enjeu === 'aDecider';
   return etape.jet !== 'test' && !etape.de && !LUES_EN_CHEMIN.has(etape.kind) && (interaction === 'choix' || interaction === 'quantite' || interaction === 'affichage');
 }
 
 /** La fenêtre qui tient la main dans un lieu ne demande-t-elle rien au joueur : des dés nus, le bilan de dés et de
- *  choix déjà pris, ou ce qu'on vient de lui remettre, que son sac reçoit ? PUR. MyEdO/game#7827 ; MyEdO/game#7875 */
+ *  choix déjà pris, ou ce qu'on vient de lui remettre, que son sac reçoit ? Hors d'une conversation, un jeu qui jette d'office les dés du
+ *  monde (`ReglageDuTour.desDuMondeDOffice`) y joue aussi les Tests, comme sur la route (`decisionEnRoute`). PUR. MyEdO/game#7827 ; MyEdO/game#7875 */
 function sansDecisionDansUnLieu(s: Partie): boolean {
   const f = fenetreDuJeu(s);
   if (s.battle) return false;
+  if (s.reglageDuTour?.desDuMondeDOffice && !s.dialogue && !decisionEnRoute(s)) return true;
   return f?.cle === 'butin' || (f?.cle === 'cascade' && (f.etape ? !!f.etape.de : garanti(s.pendingCascade, 'pendingCascade', 'cascade au bilan').participants.every((p) => p.de || stepInteraction(p) === 'choix')));
 }
 

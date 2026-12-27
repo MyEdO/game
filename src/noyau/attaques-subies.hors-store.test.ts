@@ -309,7 +309,7 @@ describe('série d’attaques subies hors bataille (#3892)', () => {
 
   /** Les étapes de fin de rencontre ouvertes (Contraction, Exposition à la Corruption). */
   const etapesDeFinDeRencontre = (s: ReturnType<Banc['getState']>) =>
-    (s.pendingCascade?.participants ?? []).filter((x) => x.kind === 'maladieDeFinDeCombat' || x.kind === 'corruptionDeFinDeCombat');
+    (s.pendingCascade?.participants ?? []).filter((x) => x.kind === 'maladieDeFinDeCombat' || x.kind === 'expositionALaCorruption');
 
   it('Critique encaissé pendant la série, maladies « full » : l’Infection mineure s’ouvre à la fermeture et frappe le héros rendu au groupe : LDB 20 l.90', () => {
     const { banc, H } = serieFermeeApresUnCritique(1, 50, composerLeJeu({ regles: { 'maladie-mode': 'full' } }));

@@ -60,7 +60,7 @@ import { natureDeMutationDe } from '../data/schemas/catalogue/mutations';
 import { TABLES_DE_CIBLES } from '../data/schemas/catalogue/obsessions';
 import { mutationKindSchema, tablesDeCiblesSchema, type TableDeCibles } from '../data/schemas/grammaire/valeurs';
 import { combatStakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
-import { careerLabelFor, refLabel } from '../data/schemas/catalogue/libelles';
+import { careerLabelFor, libelleDeSpecSource, refLabel } from '../data/schemas/catalogue/libelles';
 import { libelleDeValeur } from '../data/schemas/grammaire/meta';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { deDeLaTableTiree, findTableEntry } from '../engine/tables';
@@ -82,10 +82,11 @@ import { pushReveal } from './combatEffects';
 import { emitCombatEvent } from './combatEvents';
 import { jouerLeGainDeCorruption } from './triggeredEffects';
 import { checkPartyWiped } from './partyWipe';
+import { combatEndBands } from './combatEndBands';
 import { journaliser } from './combatLog';
 import { tenuParUnHumain } from './sieges';
 import { inversionsPassives } from '../engine/reverseToken';
-import { gardeDeDeuxJets, monoStep, plusHaut, tableStep, stepDetail, worldStep, type DeuxJets, type TableSpec } from './rollSeam';
+import { gardeDeDeuxJets, monoStep, openSequence, plusHaut, tableStep, stepDetail, stepPrecision, worldStep, type DeuxJets, type TableSpec } from './rollSeam';
 import { rollSansPilote } from './testSansFenetre';
 import { lanceDeuxFois } from '../engine/combatFeatures/dispatch';
 import type { CareerData } from '../data';
@@ -183,16 +184,53 @@ export function laisserTomberLesCorruptions(get: Get, set: Set, duCoup: (avantLe
 export function crochetsDeCorruption(get: Get, set: Set): Required<Pick<OpsCtx, 'onCorruption' | 'onCorruptionExposure'>> {
   return {
     onCorruption: (cible, n, suite) => gainCorruption(get, set, cible, n, suite),
-    onCorruptionExposure: (cible, source, nature, difficulty) => {
-      const { catalogue: cat } = get();
-      if (!recoitLaCorruption(cible, cat, source.sort !== undefined)) return [];
-      const lies = liesParLaCorruption(get(), cible);
-      const sort = entreeDe('spells', source.sort, cat);
-      const domaine = sort && domaineDuLancement(cible, sort, cat);
-      const dus = lies.length ? new Set(testsDusParLesLies(get, set, cible, lies, source)) : new Set([cible.id]);
-      return [cible, ...lies].filter((c) => dus.has(c.id)).flatMap((c) => exposerSousAbri(get, set, c, source, nature, difficulty, c.id === cible.id ? domaine : undefined));
-    },
+    onCorruptionExposure: (...exposition) => exposer(get, set, exposition, (c, ...due) => ouvrirLExposition(get, set, c, ...due)),
   };
+}
+
+type Exposition = Parameters<NonNullable<OpsCtx['onCorruptionExposure']>>;
+/** Ouvre le Test d'Exposition que doit un personnage. */
+type OuvertureDExposition = (c: Combatant, due: ExpositionDue, nature: NatureDInfluence | undefined, difficulty: Difficulty | undefined, domaine: string | undefined) => EntreeDuJournal[];
+
+/** L'Exposition de la cible à la source, et celle de ses liés (`liesParLaCorruption`), chacune ouverte par `ouvrir`. */
+function exposer(get: Get, set: Set, [cible, source, nature, difficulty]: Exposition, ouvrir: OuvertureDExposition): EntreeDuJournal[] {
+  const { catalogue: cat } = get();
+  if (!recoitLaCorruption(cible, cat, source.sort !== undefined)) return [];
+  const lies = liesParLaCorruption(get(), cible);
+  const sort = entreeDe('spells', source.sort, cat);
+  const domaine = sort && domaineDuLancement(cible, sort, cat);
+  const dus = lies.length ? new Set(testsDusParLesLies(get, set, cible, lies, source)) : new Set([cible.id]);
+  return [cible, ...lies].filter((c) => dus.has(c.id)).flatMap((c) => exposerSousAbri(c, source, nature, difficulty, c.id === cible.id ? domaine : undefined, ouvrir));
+}
+
+/** Les `expositions` d'un même moment : les Tests que doivent plusieurs héros des joueurs s'ouvrent en une fenêtre, une bande par niveau ;
+ *  un Test seul, celui d'un PNJ ou d'une source qui coûte plus que son niveau, à sa porte (`ouvrirLExposition`). LDB 19 l.29 */
+export function exposerEnsemble(get: Get, set: Set, expositions: readonly Exposition[]): EntreeDuJournal[] {
+  const dus: Parameters<OuvertureDExposition>[] = [];
+  const lignes = expositions.flatMap((x) => exposer(get, set, x, (...due) => { dus.push(due); return []; }));
+  const nue = ({ surEchec, mutation, align }: ExpositionDue) => surEchec === undefined && !mutation && !align;
+  const ensemble = dus.filter(([c, due]) => nue(due) && tenuParUnHumain(get(), c.id));
+  if (ensemble.length < 2) return [...lignes, ...dus.flatMap((x) => ouvrirLExposition(get, set, ...x))];
+  const seuls = dus.filter((x) => !ensemble.includes(x)).flatMap((x) => ouvrirLExposition(get, set, ...x));
+  const etapes = ensemble.flatMap(([c, { niveau }, nature, difficulty]) => etapeDExposition(c, niveau, nature, difficulty, get().catalogue) ?? []);
+  openSequence(get, set, { title: t('step.expoCorruption'), icon: 'navigation/mutation', purpose: 'sequence', steps: combatEndBands(etapes) });
+  return [...lignes, ...seuls];
+}
+
+/** Le genre de l'étape où l'on résiste à une Influence corruptrice, une rangée par exposé. LDB 19 l.29 */
+const EXPOSITION_A_LA_CORRUPTION = 'expositionALaCorruption' satisfies GenreDEtape;
+
+/** L'étape du Test d'Exposition de `c` au niveau `niveau`, que `combatEndBands` réunit à celles du même niveau. LDB 19 l.29 */
+export function etapeDExposition(c: Combatant, niveau: SourceDExposition['niveau'], nature: NatureDInfluence | undefined, difficulty: Difficulty | undefined, cat: Catalogue): BuiltCascadeStep | null {
+  const degre = libelleDeSpecSource('exposureLevels', niveau, cat), { test } = testDExposition(nature ?? NATURES_D_INFLUENCE[0], difficulty, cat);
+  return monoStep({
+    id: `${EXPOSITION_A_LA_CORRUPTION}-${c.id}`, kind: EXPOSITION_A_LA_CORRUPTION, actor: c, icon: 'navigation/mutation',
+    difficulty: test.difficulty,
+    ligne: { test: { skill: test.skill }, combat: { kind: 'test' } },
+    label: stepPrecision(t('step.expoCorruption'), dataLabel(degre)), meta: { level: niveau },
+    stake: combatStakeRef('exposition-a-la-corruption', { values: { niveau: degre, gainEchec: corruptionGain(niveau, false, 0, cat) } }, cat),
+    menace: 'corruption',
+  }, cat);
 }
 
 /** Ce qu'une source d'Exposition coûte à qui la subit : son niveau, les Points en plus d'un échec, la mutation qu'impose le seuil, sa Puissance. */
@@ -200,9 +238,9 @@ type ExpositionDue = Pick<SourceDExposition, 'niveau' | 'surEchec' | 'mutation' 
 
 /** L'Exposition de `c` au niveau de la source, que son abri atténue (`corruptionEaseSteps`) : son Test, ou le fait
  *  de sa protection quand l'abri l'annule. VDM 05 l.269 */
-function exposerSousAbri(get: Get, set: Set, c: Combatant, { niveau: impose, ...due }: ExpositionDue, nature: NatureDInfluence | undefined, difficulty: Difficulty | undefined, domaine: string | undefined): EntreeDuJournal[] {
+function exposerSousAbri(c: Combatant, { niveau: impose, surEchec, mutation, align }: ExpositionDue, nature: NatureDInfluence | undefined, difficulty: Difficulty | undefined, domaine: string | undefined, ouvrir: OuvertureDExposition): EntreeDuJournal[] {
   const niveau = easeExposure(impose, corruptionEaseSteps(c));
-  if (niveau) return ouvrirLExposition(get, set, c, { ...due, niveau }, nature, difficulty, domaine);
+  if (niveau) return ouvrir(c, { niveau, surEchec, mutation, align }, nature, difficulty, domaine);
   return [entreeDeFait(c, { genre: 'corruption', cible: c.id, camp: campOf(c), valeur: 0, contre: 'protection' })];
 }
 

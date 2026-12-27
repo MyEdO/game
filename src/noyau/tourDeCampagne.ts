@@ -77,7 +77,7 @@ import { nomDe } from '../engine/nom';
 import {
   compagniesDuParticipant,
   participantDeLaCompagnie,
-  avecLaCompagnie,
+  avecLaCompagnie, changerLaCompagnie,
   avecLaReserve,
   bandeSortie,
   compagnieParId,
@@ -867,7 +867,7 @@ function ordresPossibles(s: Jeu, compagnie: IdDeCompagnie): OrdreDeCampagne[] {
 /** Les ordres `a` et `b` sont-ils le même : même verbe, pour un guet même route ou même lieu, pour une approche, une sortie ou un camp même lieu, pour une piste même proie, et pour une marche, même route vers le même lieu au même mode ;
  *  l'allure n'y entre pas (plan § 3.17, § 3.18). */
 const memeOrdre = (a: OrdreDeCampagne, b: OrdreDeCampagne): boolean =>
-  'lieu' in a ? b.verbe === a.verbe && 'lieu' in b && a.lieu === b.lieu : a.verbe === 'embusquer' ? b.verbe === 'embusquer' && 'route' in b && a.route === b.route : a.verbe === 'pister' ? b.verbe === 'pister' && a.proie === b.proie : a.verbe !== 'deplacer' ? b.verbe === a.verbe
+  'lieu' in a ? b.verbe === a.verbe && 'lieu' in b && a.lieu === b.lieu : a.verbe === 'embusquer' ? b.verbe === 'embusquer' && !('lieu' in b) && a.route === b.route : a.verbe === 'pister' ? b.verbe === 'pister' && a.proie === b.proie : a.verbe !== 'deplacer' ? b.verbe === a.verbe
     : b.verbe === 'deplacer' && a.route === b.route && a.mode === b.mode && a.vers.lieu === b.vers.lieu && a.vers.etablissement === b.vers.etablissement;
 
 /** Le tour déclaré : un réglage et un tour ; sinon le refus. */
@@ -1854,7 +1854,7 @@ function proiesDe(s: Jeu & Partial<CatalogueDeLaPartie>, bande: Compagnie, guet:
   const force = membresDebout(s, bande.id).length;
   return s.compagnies.flatMap((c) => {
     const tr = marches[c.id];
-    if (!tr || !('route' in guet ? tr.route === guet.route : tr.vers.lieu === guet.lieu && !tr.piste) || c.id === bande.id || !enLice(s, c) || membresDebout(s, c.id).length > force) return [];
+    if (!tr || !('lieu' in guet ? tr.vers.lieu === guet.lieu && !tr.piste : tr.route === guet.route) || c.id === bande.id || !enLice(s, c) || membresDebout(s, c.id).length > force) return [];
     if (procedureDeLaVoie(premiereVoie(tr.mode, relations.cat), relations.cat) === 'fleuve') return [];
     if ((bande.faction !== undefined && bande.faction === c.faction) || estAllieDe(relations, bande, c)) return [];
     if (estTenueParUnSiege(s, bande.id) && estTenueParUnSiege(s, c.id)) return [];
@@ -1978,7 +1978,7 @@ function journaliserLOrdre(get: Get, id: IdDeCompagnie, ordre: OrdreDeCampagne):
     ...(ordre.verbe === 'camper' ? { camp: true as const } : {}),
     ...(ordre.verbe === 'travailler' ? { travail: true as const } : {}),
     ...(ordre.verbe === 'assaillir' ? { assaut: true as const } : {}),
-    ...(ordre.verbe === 'embusquer' ? { guet: 'route' in ordre ? designeLaRoute(s, ordre.route) : designeLeLieu(s.worldMap, ordre.lieu) } : {}),
+    ...(ordre.verbe === 'embusquer' ? { guet: 'lieu' in ordre ? designeLeLieu(s.worldMap, ordre.lieu) : designeLaRoute(s, ordre.route) } : {}),
     ...(estUneApproche(ordre) && estDUnJoueur(garanti(compagnieParId(s, id), id, 'compagnie qui reçoit l’ordre')) ? { approche: { verbe: ordre.verbe, lieu: designeLeLieu(s.worldMap, ordre.lieu) } } : {}),
     ...(motif ? { but: motif.but, cible: designeLeLieu(s.worldMap, motif.cible.lieu) } : {}),
   });
@@ -2592,7 +2592,7 @@ function rentrerAuxCamps(get: Get, set: Set): void {
     if (ancien === undefined || c.garde || !aUnMembreVivant(get(), id)) continue;
     const ordre = ordres[id];
     const camp = ordre?.verbe === 'camper' && c.position?.lieu === ordre.lieu && !c.vaincue ? ordre.lieu : ancien;
-    set((s: Jeu) => ({ compagnies: avecLaCompagnie(s.compagnies, id, (x) => ({ ...x, camp })) }));
+    changerLaCompagnie(set, id, (x) => ({ ...x, camp }));
     if (c.position?.lieu === camp) continue;
     avecLeTour(set, (tour) => ({ ...tour, trajets: sansLaCompagnie(tour.trajets, id) }));
     gagner(get, set, id, camp);
@@ -3953,7 +3953,7 @@ export function creerActionsDuTourDeCampagne(get: Get, set: Set) {
     passerChezSoi: (compagnie, lieu) => {
       const refus = refusDePasserChezSoi(get(), compagnie, lieu);
       if (refus) return void refuserGeste(get, set, refus);
-      set((s: Jeu) => ({ compagnies: avecLaCompagnie(s.compagnies, compagnie, aSonCamp) }));
+      changerLaCompagnie(set, compagnie, aSonCamp);
       gagner(get, set, compagnie, lieu);
       if (compagnie === get().compagnieDuGroupe) get().ouvrirLeLieu();
     },

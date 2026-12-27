@@ -12,6 +12,7 @@ import {
 import { appelDuGeste } from './elements';
 import { envoyerLIntention } from './geste';
 import { fenetreADessiner } from './gestes';
+import { NOM_DE_VERBE } from './verbes.generated';
 import { jusquAuBout } from '../lib/jusquAuBout';
 import { valider, type PartieAuGroupe } from './partie';
 
@@ -80,6 +81,18 @@ export const intentionDuGeste = (g: GesteDuJeu): Intention => ({ type: g.verbe, 
 /** Le choix qu'une étape sans défaut reçoit quand personne ne pilote, par son genre : l'infraction renoncée (LDB 40 l.25-31),
  *  la mort écartée de la prédiction (LDB 10 l.315). */
 const CHOIX_SANS_JOUEUR: Partial<Record<string, string>> = { infraction: 'renoncer', choixDeDestinee: 'ecartee' };
+
+/** Ce que l'étape `etape` d'un Test laisse à décider : un point de Chance à dépenser, avant le dé pour l'Avantage ou après un échec pour le
+ *  reprendre (`aDecider`), le dé tombé à lire, ou rien (`null`), le dé restant à jeter. PUR. LDB 17 l.23-24 ; CRB 025 l.9-10 ;
+ *  MyEdO/game#7827 ; MyEdO/game#7875 */
+export function enjeuDuTest(s: Jeu, etape: Parameters<typeof stepInteraction>[0]): 'aDecider' | 'aLire' | null {
+  const verdicts = etape.jet !== 'test' ? (etape.participants ?? [etape]).flatMap((x) => (x.result ? [x.result.success] : []))
+    : s.pendingTest && s.pendingTest.roll !== null ? [s.pendingTest.success] : [];
+  const offre = (...verbes: string[]) => fenetreADessiner(s)!.gestes.some((g) => verbes.includes(g.verbe) && g.ouvert && !g.raison);
+  if (offre(NOM_DE_VERBE.jetGagnerUnAvantage)) return 'aDecider';
+  if (!verdicts.length) return null;
+  return verdicts.some((v) => !v) && offre(NOM_DE_VERBE.jetRelancer, NOM_DE_VERBE.jetAjouterUnDR) ? 'aDecider' : 'aLire';
+}
 
 /** La réponse aux choix sans défaut d'un combat que personne ne pilote (`EcouteDeLaRencontre.choisir`) : « Je te
  *  renie ! » refusé, la validation de la cascade que rien ne ferme, à défaut le choix par défaut de son étape ou celui de son

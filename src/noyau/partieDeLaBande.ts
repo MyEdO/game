@@ -20,7 +20,7 @@ import type { IdDeLieu } from '../lib/idDeLieu';
 import type { SceneEntity } from './monde/scene';
 import { sansBandeAuGroupe, vuDeLaBande } from './bandesDeJoueurs';
 import {
-  avecLaCompagnie,
+  changerLaCompagnie,
   bandeSortie,
   compagnieDeLaPlace,
   compagnieParId,
@@ -330,7 +330,7 @@ export function envoyerLaBande(get: Get<Monde>, set: Set, compagnie: IdDeCompagn
   const refus = refusDEnvoyer(get(), compagnie);
   if (refus) return { refus };
   const ids = get().reserverDesIds();
-  set((s: Jeu) => ({ compagnies: avecLaCompagnie(s.compagnies, compagnie, (c) => ({ ...c, sortie: ids })) }));
+  changerLaCompagnie(set, compagnie, (c) => ({ ...c, sortie: ids }));
   return partieDeLaBande(get(), compagnie, ids);
 }
 

@@ -250,6 +250,6 @@ describe('la remise au vainqueur précède la fin de la rencontre (MyEdO/game#52
     tomber(...ADVERSES);
     checkBattleOver(get, banc.setState);
     expect([porte('b1'), get().battle!.scenario!.exposes]).toEqual([[ECLAT], ['b1']]);
-    expect(get().pendingCascade!.participants.map((x) => x.kind)).toEqual(['corruptionDeFinDeCombat']);
+    expect(get().pendingCascade!.participants.map((x) => x.kind)).toEqual(['expositionALaCorruption']);
   });
 });

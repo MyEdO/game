@@ -55,6 +55,7 @@ export {
   type EffectSource,
 } from '../engine/types';
 export { adresseDeCreation } from '../engine/adresseDeCreation';
+export { REGLE_DES_GAGES } from '../engine/ruleRefs';
 export { elanDe, libelleDElan, libelleDeLUnite, uniteDElan, type UniteDElan } from '../engine/elan';
 export {
   argentEnMots,

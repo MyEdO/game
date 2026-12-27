@@ -23,7 +23,7 @@ import { otherEnd, placeServices, routesConnues, type MapPlace } from './worldMa
 /** Une chose que rapporte un lieu à qui le tient : de l'argent, en sous ; `n` unités d'un objet ; l'un des objets d'une table ; une Exposition à la
  *  Corruption ; ou l'hostilité d'une faction. */
 export type ApportDuLieu =
-  | { genre: 'argent'; sous: number }
+  | { genre: 'bourse'; sous: number }
   | { genre: 'objet'; objet: Id<'trapping'>; n: number }
   | { genre: 'tirage'; objets: { objet: Id<'trapping'>; n: number }[] }
   | { genre: 'exposition'; niveau: ExposureLevel }
@@ -45,7 +45,7 @@ const objetsDonnes = (ops: readonly GameOp[]): { objet: Id<'trapping'>; n: numbe
 /** Ce que l'op `op` d'un lieu vaut à qui le tient sous la faction `faction`. */
 function apportsDeLOp(op: GameOp, faction: Id<'faction'> | undefined): ApportDuLieu[] {
   switch (op.op) {
-    case 'money': return typeof op.montant.brass === 'number' ? [{ genre: 'argent', sous: op.montant.brass }] : [];
+    case 'money': return typeof op.montant.brass === 'number' ? [{ genre: 'bourse', sous: op.montant.brass }] : [];
     case 'giveTrapping': return objetsDonnes([op]).map((o) => ({ genre: 'objet', ...o }));
     case 'rollTable': return [{ genre: 'tirage', objets: (op.entries ?? []).flatMap((e) => objetsDonnes(e.ops ?? [])) }];
     case 'corruptionExposure': return op.level ? [{ genre: 'exposition', niveau: op.level }] : [];

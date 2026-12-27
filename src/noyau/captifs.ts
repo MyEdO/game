@@ -22,7 +22,7 @@ import {
   estDetention,
   estDUnJoueur,
   hommesDebout,
-  avecLaCompagnie,
+  changerLaCompagnie,
   partieDUneBande,
   seJoueAilleurs,
 } from './compagnies';
@@ -136,7 +136,7 @@ export function nourrir(get: Get, set: Set, g: Garde, nombre: number, jours: num
 
 /** La compagnie `compagnie` laisse `affaire` au monde, qui la règle au départ du tour (`reglerLesCaptifs`). */
 export const laisserAuMonde = (set: Set, compagnie: IdDeCompagnie, affaire: CaptifARegler): void =>
-  set((s: Jeu) => ({ compagnies: avecLaCompagnie(s.compagnies, compagnie, (c) => ({ ...c, captifsARegler: [...c.captifsARegler ?? [], affaire] })) }));
+  changerLaCompagnie(set, compagnie, (c) => ({ ...c, captifsARegler: [...c.captifsARegler ?? [], affaire] }));
 
 /** La garde `g` touche `montant` sous de rançon, au départ du tour si sa bourse se joue ailleurs : le groupe en garde la dette (`laisserAuMonde`). */
 export function toucherLaRancon(get: Get, set: Set, g: Garde, montant: number): void {

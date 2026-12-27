@@ -186,7 +186,7 @@ describe('#1117 L4 (#1262 B7) — la bande d’Exposition à la Corruption est P
 
     openCombatEndCascade(g, banc.setState, 'victoire');
 
-    const vues = bandes('corruptionDeFinDeCombat');
+    const vues = bandes('expositionALaCorruption');
     expect(vues.length, 'l’exposition est GLOBALE (pire Degré affronté) : UNE entrée de règle').toBe(1);
     const bande = vues[0];
     expect(bande.participants!.map((r) => r.id)).toEqual([H[0].id, H[1].id]);
@@ -208,7 +208,7 @@ describe('#1117 L4 — RAFALE de seuils de Corruption (LDB 19 l.70) : une file, 
     for (const c of porteurs) c.corruption = corruptionThreshold(c);
 
     openCombatEndCascade(g, banc.setState, 'victoire');
-    expect(bandes('corruptionDeFinDeCombat').length).toBe(1);
+    expect(bandes('expositionALaCorruption').length).toBe(1);
     jouerBande(false); // les DEUX rangées échouent → +1 Point chacune → deux seuils dus
 
     expect(porteurs.map((c) => c.corruption)).toEqual(porteurs.map((c) => corruptionThreshold(c) + 1));
@@ -269,7 +269,7 @@ describe('#4574 — la rangée d’Exposition prévoit le fait que son gain appl
     const rangee = () => jetsEnVue(g()).flatMap((j) => j.lignes).find((l) => l.qui === H[0].id);
     const fait = { genre: 'corruption', cible: H[0].id, camp: 'groupe', valeur: 1, total: 1 } as const;
     expect(rangee()?.consequences, 'la rangée jetée prévoit le gain').toEqual([{ genre: 'corruption', valeur: 1, qui: H[0].id, ton: 'echec', detail: { total: 1 } }]);
-    const bande = bandes('corruptionDeFinDeCombat')[0];
+    const bande = bandes('expositionALaCorruption')[0];
     g().jetValider('cascade');
     expect(bande.participants!.find((r) => r.id === H[0].id)!.faits, 'le fait appliqué est le fait prévu').toEqual([fait]);
     expect(porteur.corruption).toBe(1);

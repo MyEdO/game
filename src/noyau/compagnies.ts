@@ -7,6 +7,7 @@ import type { Combatant } from '../engine/types';
 import type { Designe, RaisonDuRefus } from '../engine/journal';
 import type { Possession } from '../engine/possession';
 import type { Compagnie, Detenu, Jeu, MembreDeLaReserve, Objective, PorteurDObjectif } from './etat';
+import type { Set } from './flowTypes';
 import type { IdDeCompagnie, IdDeHerosPlace } from './designations';
 import { PARTICIPANT_LOCAL, type IdParticipantDeCampagne } from './participantsDeCampagne';
 import { cleDuNoeud, type RefDeLieu } from '../data/schemas/grammaire/lieu';
@@ -231,6 +232,11 @@ export function refusAutreLieu(s: Pick<Jeu, 'compagnies'>, de: IdDeCompagnie, ve
 /** Les compagnies de `compagnies`, celle d'id `id` passée par `changer`, les autres intactes. MyEdO/game#5474 */
 export const avecLaCompagnie = (compagnies: readonly Compagnie[], id: IdDeCompagnie, changer: (c: Compagnie) => Compagnie): Compagnie[] =>
   compagnies.map((c) => (c.id === id ? changer(c) : c));
+
+/** La compagnie `id` de la partie devient `changer` d'elle-même (`avecLaCompagnie`). */
+export function changerLaCompagnie(set: Set, id: IdDeCompagnie, changer: (c: Compagnie) => Compagnie): void {
+  set((s: Jeu) => ({ compagnies: avecLaCompagnie(s.compagnies, id, changer) }));
+}
 
 /** Les drapeaux de la partie (`EtatDeJeu.flags`) et les compagnies de `s` quand `compagnie` y devient celle du groupe :
  *  l'ancienne reprend ceux de la partie (`Compagnie.flags`), `compagnie` y porte les siens et les marques d'épuisement du

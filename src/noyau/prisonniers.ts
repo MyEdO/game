@@ -36,7 +36,7 @@ import {
 } from './captifs';
 import { posteDuHeros } from './chefsDePoste';
 import {
-  avecLaCompagnie,
+  changerLaCompagnie,
   compagnieParId,
   designeLaCompagnie,
   effectifDeLaCompagnie,
@@ -214,7 +214,7 @@ export function enrolerLeCaptif(get: Get, set: SetFn, c: Captif, compagnie: IdDe
   const hommes = retirerDuLot(get, set, c, nombre);
   const { nom } = c;
   if (nom !== undefined && engagerEnFiche(get, set, compagnie, troupesDe(hommes)[0].id, { nom })) return;
-  set((s: Jeu) => ({ compagnies: avecLaCompagnie(s.compagnies, compagnie, (x) => ({ ...x, effectif: reunis(x.effectif ?? {}, hommes) })) }));
+  changerLaCompagnie(set, compagnie, (x) => ({ ...x, effectif: reunis(x.effectif ?? {}, hommes) }));
 }
 
 /** Le captif `c` est-il aux mains de l'IA : sa compagnie gardienne est la sienne, ou nulle compagnie d'un joueur ne commande le lieu. PUR. */

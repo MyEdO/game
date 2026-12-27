@@ -649,7 +649,7 @@ import {
   faitDuGainDeCorruption,
   gainCorruption,
   liesParLaCorruption,
-  testDExposition,
+  etapeDExposition,
   crochetsDeCorruption,
   acquerirLesCorruptions,
   laisserTomberLesCorruptions,
@@ -14953,19 +14953,7 @@ function ouvrirLaFinDeRencontre(get: Get, set: SetFn, combattants: readonly Comb
   // ADE3 70 l.47
   for (const { c, niveau } of [...exposes.values()]) for (const lie of liesParLaCorruption(get(), c)) if (!exposes.has(lie.id)) exposes.set(lie.id, { c: lie, niveau });
   for (const { c, niveau } of exposes.values()) {
-    const degre = libelleDeSpecSource('exposureLevels', niveau, get().catalogue);
-    const { test } = testDExposition('physique', undefined, get().catalogue);
-    const step = monoStep({
-      id: `corruptionDeFinDeCombat-${c.id}`, kind: 'corruptionDeFinDeCombat', actor: c, icon: 'navigation/mutation',
-      difficulty: test.difficulty,
-      ligne: { test: { skill: test.skill }, combat: { kind: 'test' } },
-      label: stepPrecision(tr('step.expoCorruption'), dataLabel(degre)), meta: { level: niveau },
-      // L'enjeu DIT le coût de l'échec, lu à l'applier : `corruptionGain(niveau, false, …)` est constant
-      // par niveau (1/2/3) — la valeur interpolée vient donc du MÊME calcul que la conséquence.
-      stake: combatStakeRef('combat-fin-corruption', { values: { niveau: degre, gainEchec: corruptionGain(niveau, false, 0, get().catalogue) } }, get().catalogue),
-      menace: 'corruption', // Test d'Exposition = « résister à la Corruption » (Résistance (Menace), LDB 10)
-    }, get().catalogue);
-    pousseSi(monos, step);
+    pousseSi(monos, etapeDExposition(c, niveau, 'physique', undefined, get().catalogue));
   }
   // Rangée qui rejoint la cascade influençable : porteur SURFACÉ (#1262 — le héros d'un autre siège en
   // est, c'est SON joueur qui roule) et pas hors d'action, sinon par sa fuite. `isOutOfAction` est le critère MÉTIER du
@@ -15035,7 +15023,7 @@ function gainDeLaRangeeDExposition(band: CascadeStep, row: BatchParticipant, cat
  *  à la validation (`corruptionFlow.gainCorruption`, LDB 19 l.70) n'en est pas : un dé le tire. */
 export function faitsPrevusDeLaRangee(s: JeuAvecCatalogue, band: CascadeStep, row: BatchParticipant): FaitApplique[] {
   const hero = porteurParId(s, row.id);
-  if (band.kind !== 'corruptionDeFinDeCombat' || !hero || !row.result) return [];
+  if (band.kind !== 'expositionALaCorruption' || !hero || !row.result) return [];
   const gain = gainDeLaRangeeDExposition(band, row, catalogueDu(s));
   const fait = gain > 0 ? faitDuGainDeCorruption(s, hero, gain, catalogueDu(s)) : null;
   return fait ? [fait] : [];
@@ -18564,7 +18552,7 @@ const appliquerLIncidentEvite: CascadeApplier = (get, set, step) => {
 /** Les genres d'étape que ce module déclare (table `appliers`). */
 export const GENRES_D_ETAPE = [
   'mouvementDeFuite', 'sauvegarde', 'absorption', 'amortiDuCoup', 'cibleDuRenvoi', 'casseDArme', 'jetDeMaladresse', 'toucheDeMaladresse', INCIDENT_EVITE_KIND, 'deDuSort', 'sortAuHasard', 'epreuveDOption', 'deviation', 'tableDIncantationImparfaite', 'ventsDuLancement', 'maladieDeFinDeCombat',
-  'corruptionDeFinDeCombat', 'issueDuPiegeALame', 'piegeALame', 'psychologieDeCombat', 'nombreDAttaquesSubies', 'dispersionDe',
+  'expositionALaCorruption', 'issueDuPiegeALame', 'piegeALame', 'psychologieDeCombat', 'nombreDAttaquesSubies', 'dispersionDe',
   'nombreDeLaVolee', 'cibleDeLaVolee', 'recuperationDeMunition', 'jetDeSecondeFrappe', 'deDePiece', 'critiqueDeStructure',
   'localisationDuCoup', 'localisationDuCritiqueSansTouche', 'souffleDeSort', 'localisationDeCritique', 'imparfaiteAIgnorer', 'imparfaiteARelancer', 'maladresseAAnnuler', 'dissipationAImposer', 'reductionDImparfaite', 'saisieEnLAir', 'arriveeDuDecor', 'ecartDeLEsquive', VISEE_KIND, RECHARGE_KIND, DISSIPATION_KIND, FRENESIE_KIND, FOCALISATION_KIND, PERTE_DE_FOCALISATION_KIND, APPROCHE_KIND, COURSE_KIND, 'liberation', 'distraire', 'intimider', 'desarmer', 'issueDuDesarmer', 'directionDuDesarmer', 'guidageDeLImpact', 'pointDImpact', 'battement', 'protection', 'mainEnsanglantee', 'pointage', 'manoeuvre', 'auContact', 'issueDAuContact', 'suiteDeLaLangue', CORPS_A_FRAPPER_KIND, 'ouvertureDEmpoignade', 'empoignade', 'issueDEmpoignade', DECLARATION_DE_CONTRE_SORT_KIND, CONTRE_SORT_KIND, 'destinDeLaSurvivante',
 ] as const;
@@ -19456,10 +19444,10 @@ export const TABLES = {
       if (!disease) return [];
       return avecLesDus(get, set, (ouvrir) => applyContraction(hero, disease, row.result!.success, ouvrir, dayIndex(get().gameTime), { ...(meta.instant === true ? { instant: true } : {}), ...(meta.transmetteur ? { transmetteur: meta.transmetteur } : {}) }, get().catalogue));
     }),
-    /** Conséquence d'une RANGÉE de bande `corruptionDeFinDeCombat` (LDB 19) : Test `influences-corruptrices` RÉSOLU →
+    /** Conséquence d'une RANGÉE de bande `expositionALaCorruption` (LDB 19) : Test `influences-corruptrices` RÉSOLU →
      *  `corruptionGain` selon le Degré et le DR, puis `gainCorruption` (seuil/mutation via sa propre
      *  modale, mise en file quand le slot est déjà pris). */
-    corruptionDeFinDeCombat: bandeDeFinDeCombat((get, set, band, row, hero, meta) => {
+    expositionALaCorruption: bandeDeFinDeCombat((get, set, band, row, hero, meta) => {
       if (!meta.level || !recoitLaCorruption(hero, get().catalogue)) return [];
       // #5790 : le Degré affronté est la situation de la bande, que sa rangée ou sa trace dit.
       const gain = gainDeLaRangeeDExposition(band, row, get().catalogue);

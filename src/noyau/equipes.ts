@@ -14,7 +14,7 @@ import { fromBrass, toBrass } from '../engine/money';
 import { garanti } from '../lib/garanti';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import { creditBourse, faitsDuMouvement, payWithAllocation } from './bourseFlow';
-import { avecLaCompagnie, effectifDeLaCompagnie, equipesDe, placeDuHeros } from './compagnies';
+import { changerLaCompagnie, effectifDeLaCompagnie, equipesDe, placeDuHeros } from './compagnies';
 import type { IdDeCompagnie, IdDeProfil } from './designations';
 import { biensTenus, niveauDe } from './developpement';
 import { tientSaBourse } from './lieutenants';
@@ -57,7 +57,7 @@ export function attacheDeLEquipe(s: Jeu, c: Compagnie): IdDeLieu | undefined {
 /** Les membres de la compagnie `id` quittent le poste `poste` du repaire `ref`, dont elle devient une équipe. */
 export function partirEnEquipe(get: Get, set: Set, id: IdDeCompagnie, ref: RefDeLieu, poste: string): void {
   demarquer(get, set, ref, { op: 'demarquer', marques: [poste], n: effectifDeLaCompagnie(get(), id).length }, id, Number, undefined);
-  set((s: Jeu) => ({ compagnies: avecLaCompagnie(s.compagnies, id, (c) => ({ ...c, pilotage: { ...garanti(c.pilotage, id, 'pilotage de l’équipe'), equipe: { ...ref, poste } } })) }));
+  changerLaCompagnie(set, id, (c) => ({ ...c, pilotage: { ...garanti(c.pilotage, id, 'pilotage de l’équipe'), equipe: { ...ref, poste } } }));
 }
 
 /** Les hommes vivants de l'équipe `c`, déjà sortie de l'état, reprennent leur poste au repaire, dans la limite de ceux qui y

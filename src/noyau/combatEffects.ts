@@ -278,7 +278,7 @@ import {
 import { cleDuContrat, contratsOuverts, lieuxDesContrats } from './lieuFlow';
 import { LIEU_NEUF, refDeLieuDe } from '../data/schemas/grammaire/lieu';
 import { batir, developper, refusDeBatir, refusDeDevelopper } from './developpement';
-import { reporterALaProchaineAventure } from './opsDIntermede';
+import { mettreEnAttente, reporterALaProchaineAventure } from './opsDIntermede';
 import { leverAuLieu } from './etatsDesLieux';
 import {
   apresLaPrise,
@@ -790,9 +790,9 @@ export function verserLesBourses(get: Get, set: SetFn, vaincus: readonly Combata
   if (!total) return 0;
   const vider = (items: ItemInstance[]) => items.map((i) => (i.money ? { ...i, money: fromBrass(0) } : i));
   const vides = [...sommes].filter(([, x]) => x).map(([id]) => id);
-  set(ecrireLesPorteurs(get(), Object.fromEntries(vides.map((id) => [id, vider])), get().catalogue));
+  set(ecrireLesPorteurs(get(), tableTotale(vides, () => vider), get().catalogue));
   const source = { libelle: t('fenetre.butin') };
-  const pris = Object.fromEntries(vides.filter((id) => membreParId(get(), id)).map((id) => [id, fromBrass(sommes.get(id)!)]));
+  const pris = tableTotale(vides.filter((id) => membreParId(get(), id)), (id) => fromBrass(sommes.get(id)!));
   const [preneur] = porteursDeLaCotisation(get(), { compagnie }).filter((h) => !h.dead);
   const verses = mouvementDeLaBourseDuGroupe(get, set, total, { compagnie });
   get().ecrireAuJournal([...faitsDuMouvement(get(), pris, -1, source), ...faitsDuMouvement(get(), verses, 1, source), ...(preneur ? chatierLeProfanateur(garanti(membreParId(get(), preneur.id), preneur.id, 'membre de la bande'), get().catalogue) : [])]);
@@ -4293,7 +4293,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
     apply: (e, env) => {
       if (e.auProchainInterlude) {
         const heroId = env.porteurId ?? garanti(meneurDuMonde(env.get()), e.type, 'meneur du groupe').id;
-        env.set((s: Jeu) => ({ pendingOrders: [...s.pendingOrders, { genre: 'differe', heroId, flow: e.flow, label: dataLabel(env.label, t('eff.titreDeFlux')), ...(e.cancelFlag ? { cancelFlag: e.cancelFlag } : {}) }] }));
+        mettreEnAttente(env.set, { genre: 'differe', heroId, flow: e.flow, label: dataLabel(env.label, t('eff.titreDeFlux')), ...(e.cancelFlag ? { cancelFlag: e.cancelFlag } : {}) });
         return;
       }
       // Échéance absolue (minute `gameTime`), résolue par `scheduleAt` (engine/clock — source unique).

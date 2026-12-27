@@ -147,6 +147,9 @@ export function pluriel(n: number): string {
   return Math.abs(n) > 1 ? 's' : '';
 }
 
+/** Le nom de lieu `lieu` se dit-il sans mot devant : « Essen », « Le Roc de Sigmar », « L’Amphithéâtre », jamais « Quartier Pauvre » ? */
+export const seNommeSeul = (lieu: string): boolean => /^(L(es?|a) |L’|\S+$)/.test(lieu);
+
 /** Où l'on est, au lieu `lieu` : « à Essen », « au Havre de Sigmar », « aux Quais ». */
 export const aLieu = (lieu: string): string => (/^Les? /.test(lieu) ? lieu.replace(/^Le(s?) /, (_, s: string) => (s ? 'aux ' : 'au ')) : `à ${lieu.replace(/^L(a |’)/, 'l$1')}`);
 

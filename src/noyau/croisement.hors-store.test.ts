@@ -109,7 +109,7 @@ describe('deux bandes hostiles au même lieu (MyEdO/game#7875)', () => {
     resoudreLeTour(o);
     expect([leFait(o, 'rencontre').length, tenant(o), ids.map((id) => or(o, id)), etat(o).sitesVisites, etat(o).tourDeCampagne!.numero]).toEqual([0, BELLIGERANTE, [1, 1], {}, numero + 1]);
     const [croise] = etat(o).journal.filter((e) => e.sorte === 'tour' && e.fait.genre === 'croisement');
-    expect(redigerLEntree(croise)).toContain('Guilde et Ligue se croisent à Ruines sans se battre, et chacune fouille de son côté.');
+    expect(redigerLEntree(croise)).toContain('À Ruines, Guilde et Ligue se croisent sans se battre, et chacune fouille de son côté.');
   }, 60_000);
 
   it('au siège, chaque bande choisit entre attaquer et laisser passer ; aucune n’attaque, chacune a sa fouille', () => {

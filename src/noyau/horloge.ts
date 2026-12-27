@@ -95,8 +95,8 @@ function fondreLesJauges(a: EntreeDuJournal, b: EntreeDuJournal): EntreeDuJourna
 }
 
 /** Joue les échéances d'un pas d'horloge de `minutes`, l'une après l'autre, puis sa purge. Avant chacune, son porteur perd ce
- *  qui a échu avant elle ; l'effet qui échoit à sa minute la joue encore. La dernière de son porteur à sa minute joue les
- *  Influences corruptrices `retenues` (`jouerLesExpositions`). Une fenêtre ouverte emporte le reste, purge comprise. */
+ *  qui a échu avant elle ; l'effet qui échoit à sa minute la joue encore. La dernière de sa minute joue les
+ *  Influences corruptrices `retenues` de tous leurs porteurs (`jouerLesExpositions`). Une fenêtre ouverte emporte le reste, purge comprise. */
 function jouerLesEcheances(get: Get, set: Set, echeances: EcheanceDHorloge[], minutes: number, dejaRetenues: readonly ExpositionRetenue[]): void {
   let retenues = [...dejaRetenues];
   // Une jauge que l'horloge déplace de minute en minute se dit en une ligne (`fondreLesJauges`).
@@ -119,12 +119,21 @@ function jouerLesEcheances(get: Get, set: Set, echeances: EcheanceDHorloge[], mi
   for (const [i, echeance] of echeances.entries()) {
     const { h, coque } = porteurDeLEcheance(get, echeance.porteur);
     const suivante: EcheanceDHorloge | undefined = echeances[i + 1];
-    const derniere = suivante?.porteur !== echeance.porteur || suivante.minute !== echeance.minute;
-    if (!h || h.dead || attendSonDestin(get(), h)) {
-      if (derniere) retenues = [];
-      continue;
-    }
+    const derniere = suivante?.minute !== echeance.minute;
     const avant = comptePorteursDeSuite(get());
+    const exposer = (): EntreeDuJournal[] => {
+      const dues = retenues;
+      retenues = [];
+      return jouerLesExpositions(get, set, dues);
+    };
+    if (!h || h.dead || attendSonDestin(get(), h)) {
+      if (derniere) get().ecrireAuJournal(exposer());
+      if (comptePorteursDeSuite(get()) === avant) continue;
+      montrer();
+      ecrire();
+      confierLaSuite(set, [{ verbe: 'echeancesDHorloge', restantes: echeances.slice(i + 1), minutes, retenues }]);
+      return;
+    }
     const purge = purgerLHorlogeAuRound(get, set, h, echeance.minute - 1);
     if (purge.length) {
       ecrire();
@@ -133,15 +142,14 @@ function jouerLesEcheances(get: Get, set: Set, echeances: EcheanceDHorloge[], mi
     const purgeSuspendue = comptePorteursDeSuite(get()) > avant;
     let dites = purge.length;
     if (!purgeSuspendue && !h.dead && !attendSonDestin(get(), h)) {
-      const lignes = [...jouerLEcheance(get, set, h, echeance, retenues), ...(derniere ? jouerLesExpositions(get, set, retenues) : []), ...drainPendingLog(get, set).map((e) => e.entree)];
+      const lignes = [...jouerLEcheance(get, set, h, echeance, retenues), ...(derniere ? exposer() : []), ...drainPendingLog(get, set).map((e) => e.entree)];
       dites += lignes.length;
       for (const entree of lignes) {
         const suite = enCours && fondreLesJauges(enCours.entree, entree);
         if (!suite) ecrire();
         enCours = { entree: suite ?? entree, actorId: h.id };
       }
-    }
-    if (derniere && !purgeSuspendue) retenues = [];
+    } else if (derniere && !purgeSuspendue) get().ecrireAuJournal(exposer());
     aMontrer = true;
     if (coque && !coques.includes(coque)) coques.push(coque);
     // La coque au mouillage se rebâtit à chaque lecture (`navireVise`).

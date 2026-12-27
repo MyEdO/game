@@ -24,6 +24,7 @@ import { actorIn, ecrireActeur, meneurDuMonde, possessionEnJeu } from './monde/c
 import { ecrireLesPorteurs } from './monde/carrier';
 import { tientSonSac } from '../engine/possession';
 import { entreeDeRefus, type EntreeDuJournal, type RaisonDuRefus, type SourceDuFait } from '../engine/journal';
+import { REGLE_DES_GAGES } from '../engine/ruleRefs';
 import {
   compagnieDeLaPlace,
   compagnieDeLObjectif,
@@ -514,7 +515,7 @@ export function encaisserLePaiement(get: Get, set: Set, debits: Record<string, M
 /** Les gages `montant` payés à `heros` sur l'allocation `debits` (`payerLesGagesDuHeros`) : chaque bourse débitée, la
  *  sienne créditée de `recu`, défaut tout le montant, puis sa paie ; sa seule paie sans débit ; rien pour un montant nul. LDB 75 l.5 */
 export function faitsDesGagesPayes(s: Jeu, debits: Record<string, Money>, heros: Combatant, montant: Money, recu = montant): EntreeDuJournal[] {
-  const source = { libelle: t('ecran.gages') };
+  const source = { entite: { kind: 'regle', id: REGLE_DES_GAGES }, libelle: t('ecran.gages') } as const;
   const brass = toBrass(montant);
   if (!brass) return [];
   if (!Object.keys(debits).length) return [entreeDeFait(heros, faitDeGages(heros, brass))];

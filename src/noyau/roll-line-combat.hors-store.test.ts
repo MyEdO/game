@@ -212,7 +212,7 @@ describe('Fin de rencontre (combatFlow) — Contraction et Corruption', () => {
       expect(maladie.target).toBe(clampTarget(cibleDuTest(maladie.base! + modificateurDeDifficulte(maladie.difficulty!, '4e') + penalite)).target);
       expect(inexplique(maladie), 'la pénalité de combat est NOMMÉE, pas « autres »').toBe(0);
     }
-    const corruption = steps.find((s) => s.kind === 'corruptionDeFinDeCombat')?.participants?.find((r) => r.id === 'sv');
+    const corruption = steps.find((s) => s.kind === 'expositionALaCorruption')?.participants?.find((r) => r.id === 'sv');
     if (corruption) {
       expect(corruption.base, 'base = Niveau de Compétence NU (l’État sort en chip)').toBe(skillBaseValue(survivant, { skill: { id: 'resistance' } }));
       expect(corruption.target, 'pénalité de combat comptée UNE fois').toBe(clampTarget(cibleDuTest(rawCombatTestBase(survivant, { skill: { id: 'resistance' } }) + modificateurDeDifficulte('intermediaire', '4e') + penalite)).target);
@@ -221,7 +221,7 @@ describe('Fin de rencontre (combatFlow) — Contraction et Corruption', () => {
     // Les DEUX familles de BANDE doivent être produites, chacune avec la rangée du survivant (#1117 L4).
     // La fixture porte les DEUX entrées de Contraction (Blessure critique + exposition) : deux bandes.
     expect(steps.map((s) => s.kind), 'les DEUX familles de bande doivent être produites')
-      .toEqual(['maladieDeFinDeCombat', 'maladieDeFinDeCombat', 'corruptionDeFinDeCombat']);
+      .toEqual(['maladieDeFinDeCombat', 'maladieDeFinDeCombat', 'expositionALaCorruption']);
     expect(corruption?.id).toBe('sv');
   });
 });

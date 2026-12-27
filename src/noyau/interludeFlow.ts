@@ -88,6 +88,7 @@ import {
   regionOuSeTientLeGroupe,
   jouerLOpDIntermede,
   poserLaRune,
+  mettreEnAttente,
 } from './opsDIntermede';
 import { tirerEnSecret } from './testSansFenetre';
 import { type RollLineParts, designeGaranti, rollLine } from './ligneDeJet';
@@ -999,7 +1000,7 @@ function solderLesCommandes(get: Get, set: Set, commandes: readonly Extract<Jeu[
     const def = activiteDeLEdition(garanti(herosDeLInterlude(get()).find((h) => h.id === o.heroId), o.heroId, 'commanditaire'), 'commande', get().catalogue);
     const solde = activitesNettes(get(), o.heroId) >= coutDeLActivite(get(), o.heroId, def);
     if (solde) depenserDesActivites(get, set, o.heroId, def);
-    set((s) => ({ pendingOrders: [...s.pendingOrders, solde ? o : { ...o, aSolder: true }] }));
+    mettreEnAttente(set, solde ? o : { ...o, aSolder: true });
   }
 }
 
@@ -2257,7 +2258,8 @@ export function orderItem(get: Get, set: Set, heroId: string, articleId: IdDArti
   const commande = activiteDeLEdition(h, 'commande', cat);
   const source = { entite: { kind: 'activite', id: commande.id } } as const;
   const verses = planifiee ? [] : verserLesComposants(get, set, heroId, composantsACommander(garanti(articleACommander(articleId, cat), articleId, 'article commandé')), source).faits;
-  set({ ...touchActors(get()), pendingOrders: [...(get().pendingOrders ?? []), { genre: 'commande', heroId, articleId }] });
+  set(touchActors(get()));
+  mettreEnAttente(set, { genre: 'commande', heroId, articleId });
   depenserDesActivites(get, set, heroId, commande);
   const differe: EntreeDuJournal = { sorte: 'differe', echeance: 'prochainInterlude', fait: faitDePossession(h, article.unit ? { custom: dataLabel(article.label) } : { trapping: parseRefKey(articleId).id, nom: dataLabel(article.label) }, 1), nom: nomDe(h) };
   for (const e of [...faitsDuMouvement(get(), debits, -1, source), ...verses, differe]) get().ecrireAuJournal(e);

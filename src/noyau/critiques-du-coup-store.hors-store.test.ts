@@ -837,7 +837,7 @@ describe('la ligne de touche du journal dit le coup APPLIQUÉ (LDB 18 l.53, l.55
     const r = joue({ pa: 2, current: 20, tenu: true, choisir: () => 'subir' });
     expect(r.finale.critiques).toBe(1);
     expect(r.ligne).toContain(`(${lieu(r.cible, r.finale)})`);
-    expect(r.ligne).toContain(`= ${r.finale.woundsLost} Blessures — CRITIQUE !`);
+    expect(r.ligne).toMatch(new RegExp(`= ${r.finale.woundsLost} Blessures? — CRITIQUE !`));
   });
 
   it("'aa' : le Chanceux dévie le Critique de la chute à 0 — les Blessures recomptées à PA−1 (AA 07 l.36 ; LDB 63 l.32)", () => {
@@ -903,7 +903,7 @@ describe('Projectile magique : une seule ligne de touche, celle du coup APPLIQU�
     const r = carreau('critique', { choix: 'subir' });
     expect(r.finale.critiques).toBe(1);
     expect(r.lignes).toHaveLength(1);
-    expect(r.lignes[0]).toContain(`= ${r.finale.woundsLost} Blessures — CRITIQUE !`);
+    expect(r.lignes[0]).toMatch(new RegExp(`= ${r.finale.woundsLost} Blessures? — CRITIQUE !`));
     expect(r.lignes[0], 'aucun point après « ! »').not.toContain('!.');
     expect(r.lignes[0].split('CRITIQUE').length - 1).toBe(1);
   });

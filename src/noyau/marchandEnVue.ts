@@ -49,8 +49,8 @@ import type { UniteAchetable } from '../data/schemas/merchants.types';
  *  `surCommande`, s'il se fabrique. AA 09 l.67 */
 export interface ArticleEnVue { id: string; nom: string; stock: number; prix: Money | null; auPanier: number; recoursDeGuilde: boolean; surCommande?: LigneDAchat['surCommande']; ajouter: GesteFermable; dressage?: { reconnus: string[] | null; juger: GesteFermable } }
 
-/** Une famille de l'étal et ses articles, du plus courant au plus rare puis par nom. */
-export interface FamilleEnVue { id: string; nom: string; articles: ArticleEnVue[] }
+/** Une famille de l'étal, son nom de l'onglet (`nomCourt`) s'il est autre, et ses articles, du plus courant au plus rare puis par nom. */
+export interface FamilleEnVue { id: string; nom: string; nomCourt?: string; articles: ArticleEnVue[] }
 
 /** Une ligne du panier : l'article, sa quantité, son prix unitaire et son sous-total (`null` : sans prix), et le geste
  *  qui en ôte une unité. */
@@ -136,7 +136,7 @@ function etalDe(s: Jeu, m: MerchantState, cat: Catalogue): FamilleEnVue[] {
   });
   return indexDesFamilles(cat).familles.flatMap((f): FamilleEnVue[] => {
     const siens = lignes.filter((l) => familleDeLArticle(l.id, cat) === f.id);
-    return siens.length ? [{ id: f.id, nom: f.label, articles: siens.map(article) }] : [];
+    return siens.length ? [{ id: f.id, nom: f.label, ...(f.nomCourt ? { nomCourt: f.nomCourt } : {}), articles: siens.map(article) }] : [];
   });
 }
 

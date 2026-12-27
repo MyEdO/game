@@ -171,7 +171,7 @@ export function jouerLOpDIntermede(get: Get, set: Set, o: OpDIntermede, heroIds:
   }
   if (o.op === 'faveurAcquittee') return heroIds.flatMap((id) => rappelerLaDette(get, set, o, id));
   if (o.op === 'financerUneExpedition') {
-    financerUneExpedition(get, set, o, heroIds);
+    financerUneExpedition(set, o, heroIds);
     return [];
   }
   if (o.op === 'commanderUnOuvrage') return commanderUnOuvrage(get, set, o, heroIds);
@@ -225,11 +225,16 @@ function interdireLesRevenusIci(get: Get, set: Set, heroIds: readonly string[]):
   set(ecrireActeur(get(), heroIds, (h) => ({ ...h, revenusInterditsAux: [...(h.revenusInterditsAux ?? []).filter((x) => x !== ici), ici] })));
 }
 
+/** `commandes` attendent un prochain interlude (`pendingOrders`). */
+export function mettreEnAttente(set: Set, ...commandes: Jeu['pendingOrders']): void {
+  set((s) => ({ pendingOrders: [...s.pendingOrders, ...commandes] }));
+}
+
 /** Chaque héros `heroIds` finance l'expédition `o`, en attente jusqu'à l'ouverture de l'interlude suivant
  *  (`pendingOrders`), sa mise figée par la composition de l'Activité. Lustria 88 l.76-78 */
-function financerUneExpedition(get: Get, set: Set, o: Extract<OpDIntermede, { op: 'financerUneExpedition' }>, heroIds: readonly string[]): void {
+function financerUneExpedition(set: Set, o: Extract<OpDIntermede, { op: 'financerUneExpedition' }>, heroIds: readonly string[]): void {
   const mise = garanti(o.mise, o.op, 'mise posée par la composition (`flowDeLActivite`)');
-  set({ pendingOrders: [...get().pendingOrders, ...heroIds.map((heroId) => ({ genre: 'expedition' as const, heroId, table: o.table.id, mise }))] });
+  mettreEnAttente(set, ...heroIds.map((heroId) => ({ genre: 'expedition' as const, heroId, table: o.table.id, mise })));
 }
 
 /** L'id de l'artisan au rôle `role` de la commande de l'ouvrage `objet`. */
@@ -260,7 +265,7 @@ const semainesDeCreation = (trappingId: string | undefined, cat: Catalogue): num
 /** L'ouvrage `objet` du héros `heroId` attend `semaines` semaines, son produit fini à jeter sous les termes `commande`. */
 function mettreAuTravail(get: Get, set: Set, heroId: string, objet: ItemInstance, semaines: number, commande?: CommandeDOuvrage): void {
   const pretLe = dayIndex(get().gameTime) + semaines * joursParSemaine(get().catalogue);
-  set({ pendingOrders: [...get().pendingOrders, { genre: 'ouvrage', heroId, objet, pretLe, ...(commande ? { commande } : {}) }] });
+  mettreEnAttente(set, { genre: 'ouvrage', heroId, objet, pretLe, ...(commande ? { commande } : {}) });
 }
 
 /** Garde sur la commande de l'ouvrage `objet` les faces `faces` de ses artisans (`Cloture`). ADE II 04 l.83 ; #7589 */

@@ -52,7 +52,7 @@ function tirageEnMots(objets: { objet: string; n: number }[], cat: Catalogue): s
 
 /** Ce que rapporte un lieu à qui le tient, en phrases : ses gains d'une phrase, puis chaque risque. */
 function apportsEnPhrases(apports: readonly ApportDuLieu[], cat: Catalogue): string[] {
-  const gains = apports.flatMap((a) => (a.genre === 'argent' ? [argentEnMots(fromBrass(a.sous))] : a.genre === 'objet' ? [objetEnMots(a, cat)] : a.genre === 'tirage' ? [tirageEnMots(a.objets, cat)] : []));
+  const gains = apports.flatMap((a) => (a.genre === 'bourse' ? [argentEnMots(fromBrass(a.sous))] : a.genre === 'objet' ? [objetEnMots(a, cat)] : a.genre === 'tirage' ? [tirageEnMots(a.objets, cat)] : []));
   return [
     ...(gains.length ? [t('ecran.cite.rapporte', { gains: listeEt(gains) })] : []),
     ...apports.flatMap((a) => (a.genre === 'exposition' ? [t(RISQUES[a.niveau])] : a.genre === 'hostilite' ? [t('ecran.cite.hostile', { faction: entreeDe('factions', a.faction, cat)?.label ?? a.faction })] : [])),
@@ -63,7 +63,7 @@ function apportsEnPhrases(apports: readonly ApportDuLieu[], cat: Catalogue): str
 function signesDuLieu({ apports, ouvertures }: LieuVuDuCamp, cat: Catalogue): string[] {
   const deLObjet = (objet: string): string => iconeDeLObjet({ trappingId: objet }, cat);
   return [...new Set([
-    ...apports.flatMap((a) => (a.genre === 'argent' ? ['ressource/bourse'] : a.genre === 'objet' ? [deLObjet(a.objet)] : a.genre === 'tirage' && a.objets.length ? [deLObjet(a.objets[0].objet)] : [])),
+    ...apports.flatMap((a) => (a.genre === 'bourse' ? ['ressource/bourse'] : a.genre === 'objet' ? [deLObjet(a.objet)] : a.genre === 'tirage' && a.objets.length ? [deLObjet(a.objets[0].objet)] : [])),
     ...(ouvertures.some((o) => o.recrute) ? ['outil-de-carte/personnage'] : []),
   ])];
 }

@@ -26,7 +26,7 @@ import { idDuGenre } from '../engine/fabriqueDId';
 import { GENRE_DU_HEROS } from '../lib/idDeHerosDuRoster';
 import { carriereDeLaRecrue, effectifComplet, leveUneRecrue, recruesManquantes, vivantsDe } from './besoinsDeCompagnie';
 import {
-  avecLaCompagnie,
+  avecLaCompagnie, changerLaCompagnie,
   compagnieParId,
   effectifDeLaCompagnie,
   herosPlaces,
@@ -212,7 +212,7 @@ export function offrirDesRecrues(get: Get, set: Set, profil: IdDeProfil, label: 
   creerLaCompagnie(get, set, label, undefined, { sansRichesseDeDepart: true });
   const { compagnies } = get();
   const { id } = compagnies[compagnies.length - 1];
-  set((s) => ({ compagnies: avecLaCompagnie(s.compagnies, id, (c) => ({ ...c, candidats: true })) }));
+  changerLaCompagnie(set, id, (c) => ({ ...c, candidats: true }));
   engagerLEffectifDeDepart(get, set, id, get().profilsDeCompagnie[profil], offre.offertes);
 }
 

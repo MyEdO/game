@@ -9,12 +9,14 @@ import {
   lieuDuGroupe,
   membresDeLaCompagnieDuGroupe,
   porteursDuPot,
+  REGLE_DES_GAGES,
   toBrass,
   toDate,
   type EntreeDuJournal,
   type Money,
 } from '../noyau/index';
 import { nomEtNombre, t } from '../i18n';
+import { avecSigne } from '../lib/avecSigne';
 import { bandeEnScene, groupeEnScene, type MembreDeLaBande } from './enScene';
 import type { PartieDeLHote } from './jouerLeJeu';
 import { libelleDeLaSource, libelleDeLObjetPossede, nomDeLAcquis, redigerLEntree, seLitAuSiege } from './journal';
@@ -42,7 +44,7 @@ export interface BilanDeLaSemaine {
   /** Ce que chaque quartier tenu a rapporté. */
   quartiers: { nom: string; lignes: string[] }[];
   /** La bourse au premier jour, `null` quand le journal ne remonte plus jusque-là ; ce qui l'a changée, son signe et son montant ; et ce qu'il en reste. */
-  comptes: { depart: Money | null; lignes: { nom: string; signe: 1 | -1; montant: Money }[]; reste: Money };
+  comptes: { depart: Money | null; lignes: { nom: string; signe: string; depense: boolean; montant: Money }[]; reste: Money };
   ailleurs: string[];
   prets: number;
   membres: number;
@@ -149,7 +151,7 @@ function mouvementsDe(entrees: readonly EntreeDuJournal[], s: Partie): { nom: st
   for (const e of entrees) {
     if (e.sorte !== 'fait' || e.fait.genre !== 'argent' || !pot.has(e.fait.cible)) continue;
     const libelle = e.source && libelleDeLaSource(e.source);
-    const nom = libelle === t('ecran.gages') ? payes === 1 ? t('ecran.bilan.gagesDUn') : t('ecran.bilan.gages', { n: payes }) : e.source?.entite?.kind === 'regle' && e.source.entite.id === 'statut' ? t('ecran.bilan.repas') : libelle ?? t('ecran.bilan.divers');
+    const nom = e.source?.entite?.kind === 'regle' && e.source.entite.id === REGLE_DES_GAGES ? payes === 1 ? t('ecran.bilan.gagesDUn') : t('ecran.bilan.gages', { n: payes }) : libelle ?? t('ecran.bilan.divers');
     parNom.set(nom, (parNom.get(nom) ?? 0) + e.fait.valeur);
   }
   return [...parNom].flatMap(([nom, sous]) => (sous ? [{ nom, sous }] : []));
@@ -174,7 +176,7 @@ export function bilanDeLaSemaine(s: Partie, { entrees, depart }: SemaineVecue): 
     sous: [lieuDuGroupe(s)?.label, t('ecran.bilan.jour', { jour: jourDit(s.gameTime), an: toDate(s.gameTime).year })].filter(Boolean).join(', '),
     meneurs: cartesDe(meneurs, horsQuartiers), hommes: cartesDe(hommes, horsQuartiers),
     bande: phrases(true), ailleurs: phrases(false), quartiers: quartiersDe(lues, s),
-    comptes: { depart: depart === null ? null : fromBrass(depart), reste: argent, lignes: [...lignes, ...(ecart ? [{ nom: t('ecran.bilan.divers'), sous: ecart }] : [])].map(({ nom, sous }) => ({ nom, signe: sous < 0 ? -1 : 1, montant: fromBrass(Math.abs(sous)) })) },
+    comptes: { depart: depart === null ? null : fromBrass(depart), reste: argent, lignes: [...lignes, ...(ecart ? [{ nom: t('ecran.bilan.divers'), sous: ecart }] : [])].map(({ nom, sous }) => ({ nom, signe: avecSigne(sous, () => ''), depense: sous < 0, montant: fromBrass(Math.abs(sous)) })) },
     prets, membres: bande.length,
   };
 }

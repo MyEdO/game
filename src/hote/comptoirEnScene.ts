@@ -36,7 +36,7 @@ import {
   type Money,
   type ObjetAuComptoir,
 } from '../noyau/index';
-import { accorder, listeEt, nomEtNombre, t, type MsgKey } from '../i18n';
+import { accorder, listeEt, nomEtNombre, t } from '../i18n';
 import { garanti } from '../lib/garanti';
 import type { Appel, Jeu as JeuDeLHote } from './elements';
 import { NOM_DE_VERBE } from './verbes.generated';
@@ -86,11 +86,20 @@ export interface ComptoirEnScene {
 }
 
 const choix = (axe: string, valeur: unknown, qui?: string): Appel => ({ type: NOM_DE_VERBE.fenetreChoisir, args: ['marchand', axe, valeur, ...(qui === undefined ? [] : [qui])] });
-/** L'onglet d'une famille : son nom en un mot quand le sien est trop long pour une rangée d'onglets. */
-const COURTES: Record<string, MsgKey> = { melee: 'ecran.comptoir.famille.melee', ranged: 'ecran.comptoir.famille.ranged', unites: 'ecran.comptoir.famille.unites' };
-const enUnMot = (f: { id: string; nom: string }): string => (COURTES[f.id] ? t(COURTES[f.id]) : f.nom);
 const majuscule = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const minuscule = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
+
+interface Rayon { cle: string; nom: string }
+/** Les tuiles des choses `choses`, au rayon de chacune, les rayons `dabord` en tête et même vides. */
+function enRayons<T>(choses: readonly T[], rayonDe: (x: T) => Rayon, tuileDe: (x: T) => TuileAuComptoir, dabord: readonly Rayon[] = []): { nom: string; tuiles: TuileAuComptoir[] }[] {
+  const rayons = new Map(dabord.map(({ cle, nom }) => [cle, { nom, tuiles: [] as TuileAuComptoir[] }]));
+  for (const x of choses) {
+    const { cle, nom } = rayonDe(x);
+    if (!rayons.has(cle)) rayons.set(cle, { nom, tuiles: [] });
+    rayons.get(cle)!.tuiles.push(tuileDe(x));
+  }
+  return [...rayons.values()];
+}
 
 const ZONES = ['tete', 'corps', 'membres'] as const;
 /** La zone du corps que couvre l'armure `it` : son buste, sinon sa tête, sinon ses membres. */
@@ -200,19 +209,16 @@ function acheter(s: Partie, m: Marchand, regard: RegardAuComptoir, cat: Catalogu
   const articles = (famille?.articles ?? []).filter((a) => montre(a) || a.auPanier > 0).sort((a, b) => toBrass(a.prix ?? fromBrass(0)) - toBrass(b.prix ?? fromBrass(0)) || a.nom.localeCompare(b.nom));
   const choisi = articles.find((a) => a.id === regard.choisi) ?? articles.find((a) => !a.surCommande && !a.recoursDeGuilde) ?? articles[0];
   const parZone = articles.length > 0 && articles.every((a) => a.chose?.sorte === 'armure');
-  const rayonDe = (a: (typeof articles)[number]): string => {
-    if (parZone) return t(`ecran.comptoir.zone.${zoneDe(a.chose!.objet)}`);
-    const nom = a.chose?.groupe?.nom ?? famille!.nom;
-    return a.surCommande === 'jamaisEnRayon' ? t('ecran.comptoir.rayonSurCommande', { nom }) : nom;
+  const duRayon = (z: (typeof ZONES)[number]): Rayon => ({ cle: z, nom: t(`ecran.comptoir.zone.${z}`) });
+  const rayonDe = (a: (typeof articles)[number]): Rayon => {
+    if (parZone) return duRayon(zoneDe(a.chose!.objet));
+    const { id, nom } = a.chose?.groupe ?? famille!;
+    return a.surCommande === 'jamaisEnRayon' ? { cle: `${id}/surCommande`, nom: t('ecran.comptoir.rayonSurCommande', { nom }) } : { cle: id, nom };
   };
-  const rayons = new Map<string, TuileAuComptoir[]>(parZone ? ZONES.map((z) => [t(`ecran.comptoir.zone.${z}`), []]) : []);
-  for (const a of articles) {
-    const nom = rayonDe(a);
-    rayons.set(nom, [...(rayons.get(nom) ?? []), {
+  const rayons = enRayons(articles, rayonDe, (a) => ({
       id: a.id, nom: a.nom, precision: a.chose ? enBref(a.chose) || null : null, prix: a.prix, tenue: a.id === choisi?.id, pale: false,
       mention: a.surCommande ? t(a.surCommande === 'epuise' ? 'ecran.comptoir.epuise' : 'ecran.comptoir.surCommande') : a.recoursDeGuilde ? t('ecran.comptoir.parLaGuilde') : null,
-    }]);
-  }
+  }), parZone ? ZONES.map(duRayon) : []);
   const plein = m.cart.length > 0;
   const essais = choisi ? essaisDeLArticle(s, m, choisi.id, cat) : [];
   const servi = premierServi(essais);
@@ -230,8 +236,8 @@ function acheter(s: Partie, m: Marchand, regard: RegardAuComptoir, cat: Catalogu
       ? [{ nom: t(`verbe.marchand.${axe}`), valeurs: valeurs.map((v) => ({ nom: v.nom, precision: null, jeu: choix(axe, v.valeur), refus: v.refus, tenu: v.valeur === courant })) }] : [];
   });
   return {
-    onglets: parFamille.map((f) => ({ nom: enUnMot(f), tenue: f.id === famille?.id, regard: { onglet: f.id, choisi: null } })),
-    rayons: { liste: [...rayons].map(([nom, tuiles]) => ({ nom, tuiles })), cote: parZone },
+    onglets: parFamille.map((f) => ({ nom: f.nomCourt ?? f.nom, tenue: f.id === famille?.id, regard: { onglet: f.id, choisi: null } })),
+    rayons: { liste: rayons, cote: parZone },
     vide: articles.length ? null : t(famille ? 'ecran.comptoir.rienAManier' : 'ecran.comptoir.etalVide'),
     choisi: choisi ? {
       cle: choisi.id, nom: choisi.nom,
@@ -288,15 +294,11 @@ function vendre(s: Partie, m: Marchand, regard: RegardAuComptoir, cat: Catalogue
   const surSoi = regard.onglet === 'surSoi';
   const cotes = biens.filter((b) => b.surSoi === surSoi);
   const choisi = cotes.find((b) => b.p.uid === regard.choisi) ?? cotes.find((b) => b.deTrop) ?? cotes.find((b) => !b.p.refus) ?? cotes[0];
-  const rayons = new Map<string, TuileAuComptoir[]>();
-  for (const { p, objet, porteur, deTrop } of cotes) {
-    const nom = nomDuMembre(s, porteur);
-    rayons.set(nom, [...(rayons.get(nom) ?? []), {
+  const rayons = enRayons(cotes, ({ porteur }) => ({ cle: porteur.id, nom: nomDuMembre(s, porteur) }), ({ p, objet, deTrop }) => ({
       id: p.uid, nom: nomEtNombre({ nom: p.nom, nombre: p.uids.length }), prix: p.refus ? null : p.gain, tenue: p === choisi?.p, pale: !!p.refus,
       precision: p.refus ? humanizeRefus(p.refus, cat) : objet.identified === false ? t('ecran.comptoir.valeurInconnue') : deTrop ? t('ecran.comptoir.deTrop') : null,
       mention: p.auLot ? t('ecran.comptoir.auLot') : objet.identified === false ? t('ecran.comptoir.aEvaluer') : null,
-    }]);
-  }
+  }));
   const lot = biens.filter((b) => b.p.auLot || m.sellCart?.some((c) => c.uid === b.p.uid));
   const parUid = new Map(s.party.flatMap((h) => (h.items ?? []).map((it) => [it.uid, { it, h }] as const)));
   const libres = biens.filter((b) => b.deTrop && !b.p.auLot);
@@ -314,7 +316,7 @@ function vendre(s: Partie, m: Marchand, regard: RegardAuComptoir, cat: Catalogue
       { nom: t('ecran.comptoir.dansLesSacs'), tenue: !surSoi, regard: { onglet: null, choisi: null } },
       { nom: t('ecran.comptoir.surEux'), tenue: surSoi, regard: { onglet: 'surSoi', choisi: null } },
     ],
-    rayons: { liste: [...rayons].map(([nom, tuiles]) => ({ nom, tuiles })), cote: false },
+    rayons: { liste: rayons, cote: false },
     vide: cotes.length ? null : t('ecran.comptoir.rienAVendre'),
     choisi: choisi ? {
       cle: choisi.p.uid, nom: choisi.p.nom,
@@ -351,13 +353,12 @@ function reparer(s: Partie, m: Marchand, regard: RegardAuComptoir, cat: Catalogu
   const resoudre = objetDuNarratif(s.campaignNarratif, cat);
   const travaux = objetsAReparer(s, m, resoudre, cat).filter((x) => x.refus?.motif !== 'bienDeLHomme').map((x) => ({ ...x, prix: coutDeReparation(s, x.item, resoudre, cat, x.pour) }));
   const choisi = travaux.find((x) => x.cle === regard.choisi) ?? travaux.find((x) => !x.refus) ?? travaux[0];
-  const rayons = new Map<string, TuileAuComptoir[]>();
-  for (const x of travaux) {
-    const nom = nomDuMembre(s, x.hero), sansRemede = x.refus?.motif === 'irreparable';
-    rayons.set(nom, [...(rayons.get(nom) ?? []), { id: x.cle, nom: itemLabel(x.item, cat), prix: sansRemede ? null : x.prix, precision: t(sansRemede ? 'ecran.comptoir.irreparable' : x.pour ? 'ecran.comptoir.aAjuster' : 'ecran.comptoir.abime'), mention: null, tenue: x === choisi, pale: sansRemede }]);
-  }
+  const rayons = enRayons(travaux, ({ hero }) => ({ cle: hero.id, nom: nomDuMembre(s, hero) }), (x) => {
+    const sansRemede = x.refus?.motif === 'irreparable';
+    return { id: x.cle, nom: itemLabel(x.item, cat), prix: sansRemede ? null : x.prix, precision: t(sansRemede ? 'ecran.comptoir.irreparable' : x.pour ? 'ecran.comptoir.aAjuster' : 'ecran.comptoir.abime'), mention: null, tenue: x === choisi, pale: sansRemede };
+  });
   return {
-    onglets: [], rayons: { liste: [...rayons].map(([nom, tuiles]) => ({ nom, tuiles })), cote: false }, vide: travaux.length ? null : t('ecran.comptoir.rienAReparer'),
+    onglets: [], rayons: { liste: rayons, cote: false }, vide: travaux.length ? null : t('ecran.comptoir.rienAReparer'),
     choisi: choisi ? { cle: choisi.cle, nom: itemLabel(choisi.item, cat), faits: [t(choisi.pour ? 'ecran.comptoir.ajustee' : 'ecran.comptoir.remiseANeuf', { nom: nomDuMembre(s, choisi.hero) })].join(''), membres: null, gestes: [] } : null,
     lignes: null, gestes: [], annonce: choisi ? reste(s, choisi.prix) : null,
     suite: choisi ? { touche: 'Entrée', nom: t(choisi.pour ? 'ecran.comptoir.ajuster' : 'ecran.comptoir.reparer', { prix: formatMoney(choisi.prix) }), precision: null, jeu: choix('reparer', choisi.cle), refus: humanizeRefus(choisi.refus, cat) } : null,

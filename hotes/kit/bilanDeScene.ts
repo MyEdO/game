@@ -31,7 +31,7 @@ export function bilanDeScene({ bilan, journal, suite, refus }: VueDuBilan, d: De
     corps: `<div class="gs-vecu" data-cle="bilan">${cartes(meneurs.some((c) => c.membres.some((m) => m.rang)) ? MOTS.lieutenants : MOTS.bande, meneurs.map((c) => carte(c, d)))}${cartes(MOTS.hommes, hommes.map((c) => carte(c, d)))}${
       cartes('Pour toute la bande', bande.map((x) => `<li class="gs-echo nouvelle"><div><b>${esc(x)}</b></div></li>`))}${vide ? `<p>${MOTS.calme}</p>` : ''}</div>
     <div class="gs-cote">${panneauDeScene({ titre: MOTS.comptes, cle: 'comptes', corps: `<table class="gs-comptes">${comptes.depart ? compte(MOTS.lundi, montantDeScene(comptes.depart)) : ''}${
-      comptes.lignes.map((l) => compte(l.nom, `${l.signe < 0 ? '–' : '+'} ${montantDeScene(l.montant)}`, l.signe < 0 ? 'depense' : 'recette')).join('')}${compte(MOTS.reste, montantDeScene(comptes.reste), 'reste')}</table>${
+      comptes.lignes.map((l) => compte(l.nom, `${l.signe} ${montantDeScene(l.montant)}`, l.depense ? 'depense' : 'recette')).join('')}${compte(MOTS.reste, montantDeScene(comptes.reste), 'reste')}</table>${
       quartiers.length ? `<h3>${MOTS.quartiers}</h3>${quartiers.map((q) => ligneDeScene({ nom: q.nom, precision: q.lignes.join(' · ') })).join('')}` : ''}${
       ailleurs.length ? `<h3>${MOTS.ailleurs}</h3>${ailleurs.map((x) => ligneDeScene({ nom: x })).join('')}` : ''}` }, d)}
       <div class="gs-pret">${pretsAuCombat(prets, membres) ? `<p>${esc(pretsAuCombat(prets, membres))}</p>` : ''}${appelDeScene(suite)}</div></div>`,

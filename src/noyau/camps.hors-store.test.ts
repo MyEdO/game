@@ -238,7 +238,7 @@ describe('une bande vit à son camp (MyEdO/game#7875)', () => {
     expect([vue().camp, vue().revenir, vue().lieux.map((l) => [l.id, l.aPortee])]).toEqual([A, null, [[B, true], [C, false], [D, false], [E, false]]]);
     expect(lieu(B)).toMatchObject({
       sien: false, treve: false, mene: [C], passer: null, ouvertures: ['recruteur', 'auberge'].map((id) => ({ id, nom: id, recrute: false })),
-      apports: [{ genre: 'argent', sous: 480 }, { genre: 'objet', objet: 'malepierre-brute', n: 2 }, { genre: 'exposition', niveau: 'moderee' }],
+      apports: [{ genre: 'bourse', sous: 480 }, { genre: 'objet', objet: 'malepierre-brute', n: 2 }, { genre: 'exposition', niveau: 'moderee' }],
     });
     expect([lieu(B).gestes.map((x) => [x.ordre, x.refus]), lieu(C).gestes]).toEqual([[['sortir', null], ['embusquer', null]], []]);
     jeuBranche()!.set((s) => ({ tenants: { ...s.tenants, [B]: { faction: { id: LIGUE } } } }));
