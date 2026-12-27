@@ -52,23 +52,13 @@ describe('la semaine de la bande (MyEdO/game#7875)', () => {
   beforeEach(() => { vi.useFakeTimers(); });
   afterEach(() => { vi.useRealTimers(); });
 
-  it('« R » ouvre la page préremplie ; Échap rend la scène, rien joué', () => {
-    const p = enBande('bande-de-mordheim', 2);
+  it('« R » ouvre la page préremplie : un ordre se donne au groupe, ou à un seul homme, qui en sort ; ce qu’il ne peut pas mener se ferme sur ce qui lui manque ; Échap rend la scène, rien joué', () => {
+    const p = enBande('bande-de-mordheim', 'moins-cheres');
     const avant = p.gardee()!;
     presser('r');
     expect(p.$(dans('h1'))?.textContent).toBe('Une semaine à Essen');
     expect(missions(p).length, 'chaque meneur et chaque groupe à sa mission').toBeGreaterThan(0);
-    expect(missions(p), 'nul sans mission').not.toContain('Se reposer');
     expect(p.tous(dans('.gs-appel')).map((b) => [b.textContent, b.getAttribute('aria-disabled')]), 'un seul grand bouton, qui passe la semaine').toEqual([['EntréePasser la semaine', null]]);
-    presser('Escape');
-    expect(p.$(AUX_ORDRES), 'la scène rendue').not.toBeNull();
-    const apres = p.gardee()!;
-    expect([apres.gameTime, apres.interlude, bourse(apres), apres.lignesAuJournal]).toEqual([avant.gameTime, avant.interlude, bourse(avant), avant.lignesAuJournal]);
-  }, 120_000);
-
-  it('un ordre se donne au groupe, ou à un seul homme, qui en sort ; ce qu’il ne peut pas mener se ferme sur ce qui lui manque', () => {
-    const p = enBande('bande-de-mordheim', 'moins-cheres');
-    presser('r');
     const groupes = () => p.tous(dans('.gs-groupe'));
     const mission = (nom: string) => p.tous(dans('.gs-panneau .gs-corps button.gs-ligne')).find((b) => b.querySelector('b')!.textContent === nom)!;
     expect(groupes(), 'les hommes de main ensemble').toHaveLength(1);
@@ -85,12 +75,17 @@ describe('la semaine de la bande (MyEdO/game#7875)', () => {
     expect(groupes().map((g) => g.querySelectorAll('.gs-rond').length).sort(), 'il quitte le groupe').toEqual([1, combien - 1]);
     expect(p.$(dans('.gs-panneau .tenu b'))?.textContent).toBe('Dernières nouvelles');
     expect(p.tous(dans('.gs-appel')).map((b) => b.getAttribute('aria-disabled')), 'la semaine se passe').toEqual([null]);
+    presser('Escape');
+    expect(p.$(AUX_ORDRES), 'la scène rendue').not.toBeNull();
+    const apres = p.gardee()!;
+    expect([apres.gameTime, apres.interlude, bourse(apres), apres.lignesAuJournal]).toEqual([avant.gameTime, avant.interlude, bourse(avant), avant.lignesAuJournal]);
   }, 120_000);
 
-  it('Entrée passe la semaine d’un trait, puis le bilan dit l’occupation de chacun, et ses comptes tombent juste', () => {
+  it('Entrée passe la semaine d’un trait, puis le bilan dit l’occupation de chacun, et ses comptes tombent juste ; une semaine de sortie mène au même bilan, qui dit ce que le quartier pris a rapporté et à qui', () => {
     const p = enBande('clan-eshin', 3);
     const avant = p.gardee()!;
     presser('r');
+    expect(missions(p), 'nul sans mission').not.toContain('Se reposer');
     const annonce = p.$(dans('.gs-bourse small'))!.textContent!;
     presser('Enter');
     const vues = jusquAuBilan(p);
@@ -106,7 +101,15 @@ describe('la semaine de la bande (MyEdO/game#7875)', () => {
     expect(p.$(AUX_ORDRES)).not.toBeNull();
     const apres = p.gardee()!;
     expect([apres.tourDeCampagne!.numero, bourse(apres)], 'un tour, sa bourse').toEqual([avant.tourDeCampagne!.numero + 1, reste.sous]);
-  }, 180_000);
+    presser('c');
+    p.clic('.gs-quartier[data-quartier="porte-sud"]');
+    presser('Enter');
+    jusquAuBilan(p);
+    const titre = p.tous(dans('.gs-panneau h3')).find((h) => h.textContent === 'Vos quartiers');
+    const ligne = titre!.nextElementSibling!;
+    expect(`${ligne.querySelector('b')!.textContent} : ${ligne.querySelector('small')!.textContent}`).toMatch(/^La porte Sud : .+/);
+    p.clic(dans('[data-bilan-lu]'));
+  }, 240_000);
 
   it('qui la bourse ne paie pas s’annonce avant la semaine, hors du compte des prêts, et le bilan dit son départ', () => {
     const p = enBande('mercenaires-de-marienburg', 3);
@@ -118,16 +121,4 @@ describe('la semaine de la bande (MyEdO/game#7875)', () => {
     jusquAuBilan(p);
     expect(p.tous(dans('.gs-echo')).map((e) => e.textContent!).filter((x) => x.includes('impayé')).length).toBe(noms!.split(/, | et /).length);
   }, 120_000);
-
-  it('une semaine de sortie mène au même bilan, qui dit ce que le quartier pris a rapporté et à qui', () => {
-    const p = enBande('clan-eshin', 3);
-    presser('c');
-    p.clic('.gs-quartier[data-quartier="porte-sud"]');
-    presser('Enter');
-    jusquAuBilan(p);
-    const titre = p.tous(dans('.gs-panneau h3')).find((h) => h.textContent === 'Vos quartiers');
-    const ligne = titre!.nextElementSibling!;
-    expect(`${ligne.querySelector('b')!.textContent} : ${ligne.querySelector('small')!.textContent}`).toMatch(/^La porte Sud : .+/);
-    p.clic(dans('[data-bilan-lu]'));
-  }, 240_000);
 });
