@@ -7,7 +7,7 @@ import { catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc } from './banc.testkit'
 import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
 import { rollTableStep, tableStepDef } from './cascade';
 import { runFlow } from './combatEffects';
-import { checkBattleOver } from './combatFlow';
+import { checkBattleOver } from './combat/finDeCombat';
 import { gestesDeLObjet } from './gestesDeLObjet';
 import { reserveDuHeros } from './compagnies';
 import { emptyScene } from './monde/scene';

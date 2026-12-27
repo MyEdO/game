@@ -10,7 +10,7 @@ import { issueDuCoupDeTest } from '../../engine/journal.testkit';
 import type { Combatant, HitLocation, Weapon } from '../../engine/types';
 import { ouvrirLeBanc, SANS_DEROUTE, type Banc } from '../banc.testkit';
 import { seedBattleRng } from '../battleRng';
-import { applyAttackResult } from '../combatFlow';
+import { applyAttackResult } from './enchainement';
 import { emptyScene } from '../monde/scene';
 import { PASSE } from '../laissezPasser.testkit';
 

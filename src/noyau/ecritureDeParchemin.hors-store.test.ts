@@ -12,7 +12,7 @@ import { SORT_COMMUN } from '../engine/ventsDeTest.testkit';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineCascade } from './cascade.testkit';
 import { fenetreDIncantation } from './fenetreDIncantation';
-import { effectiveSpellOf } from './combatFlow';
+import { effectiveSpellOf } from './combat/surincantation';
 import { gestesDeLObjet } from './gestesDeLObjet';
 import { rangeesDuRoundCourant } from './progresEtendu';
 

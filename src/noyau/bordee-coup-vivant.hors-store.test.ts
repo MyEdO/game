@@ -2,7 +2,7 @@ import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { seedBattleRng } from './battleRng';
-import { jouerLesTirsDeBordee } from './combatFlow';
+import { jouerLesTirsDeBordee } from './combat/enchainement';
 import { draineCascade } from './cascade.testkit';
 import { resolveVolley } from '../engine/volley';
 import type { Combatant, ShipPoste } from '../engine/types';

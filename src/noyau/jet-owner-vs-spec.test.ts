@@ -3,7 +3,7 @@
  * `jetOwner.{pending,field}` déclaré en DONNÉE désigne-t-il bien l'acteur que le flux DÉBITE ?
  *
  * Pourquoi elle est nécessaire : `netOwnership` et `rollFlowSpecs` portent la même information deux
- * fois (la dérivation directe est impossible — cycle d'initialisation `rollFlowSpecs`→`combatFlow`→
+ * fois (la dérivation directe est impossible — cycle d'initialisation `rollFlowSpecs`→`combat/`→
  * `netOwnership`), et la garde nominative voisine (`cast-intent-ownership.test.ts`) POSE sa fixture
  * d'après la table elle-même : inverser `field` y reste VERT. Ici les deux côtés sont INDÉPENDANTS —
  *  - GAUCHE : `FLOWS[flux].actorOf(get)`, qui traverse `spec.actor`, l'entrée exacte de `opReroll`/

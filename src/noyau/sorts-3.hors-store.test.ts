@@ -7,7 +7,10 @@ import { JEU_DE_TEST_5E, SANS_DEROUTE, catalogueDuBanc, catalogueDuJeu5e, ouvrir
 import { lesDesA } from './battleRng.testkit';
 import { draineCascade } from './cascade.testkit';
 import { donnerUnTourNeuf } from './combatDeTest.testkit';
-import { advanceTurn, applyCast, castTargetBlock, effectiveSpellOf, etatDeTourNeuf, refusDIncanter, sortsDissipables } from './combatFlow';
+import { advanceTurn, applyCast } from './combat/enchainement';
+import { castTargetBlock, refusDIncanter, sortsDissipables } from './combat/incantation';
+import { effectiveSpellOf } from './combat/surincantation';
+import { etatDeTourNeuf } from './combat/tour';
 import { applyZoneCrossings, purgerLesZonesPosees } from './combatPlacement';
 import { crochetDuFeu } from './feuDuDecor';
 import { chargerLaSave, exporterLaSauvegarde, lireSave, snapshotSave } from './persistance/save';

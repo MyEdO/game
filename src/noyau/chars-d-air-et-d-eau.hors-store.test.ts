@@ -15,7 +15,7 @@ import type { Combatant } from '../engine/types';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
 import { lesDesA } from './battleRng.testkit';
 import { avanceEtapeCascade, draineCascade, draineEtapes, type PoseDe } from './cascade.testkit';
-import { checkBattleOver, constaterLesMisesHorsDeCombat } from './combatFlow';
+import { checkBattleOver, constaterLesMisesHorsDeCombat } from './combat/finDeCombat';
 import { donnerUnTourNeuf, heroDuDuel } from './combatDeTest.testkit';
 import { positionDuGroupe } from './compagnies';
 import { buildScene } from './mapSpec';

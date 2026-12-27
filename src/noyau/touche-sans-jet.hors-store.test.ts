@@ -27,7 +27,10 @@ import { appliquerEnChaine, draineCascade, draineEtapes } from './cascade.testki
 import { crochetsDeBlessure } from './combat/perteHorsCoup';
 import { resolveWeaponArea } from './combatArea';
 import { journaliser } from './combatLog';
-import { applyOups, firedWeapon, jouerLesTirsDeBordee, previewAttack } from './combatFlow';
+import { applyOups } from './combat/oups';
+import { firedWeapon } from './combat/arme';
+import { jouerLesTirsDeBordee } from './combat/enchainement';
+import { previewAttack } from './combat/apercu';
 import { choiceStep } from './rollSeam';
 import { fireTriggers } from './triggeredEffects';
 import { PASSE } from './laissezPasser.testkit';

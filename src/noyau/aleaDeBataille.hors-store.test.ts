@@ -15,7 +15,7 @@ import { bandeDeLAlea } from './aleaDeBataille';
 import { ouvrirLeBanc } from './banc.testkit';
 import { avanceEtapeCascade } from './cascade.testkit';
 import { emitCombatEvent } from './combatEvents';
-import { ecrireLaMaladresse } from './combatFlow';
+import { ecrireLaMaladresse } from './combat/passive';
 import { emettreLeDeplacement } from './combatPlacement';
 import type { BattleState, Jeu } from './etat';
 import { meteoDuLieu } from './meteoDuLieu';

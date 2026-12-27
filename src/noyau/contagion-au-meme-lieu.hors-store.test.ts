@@ -17,7 +17,7 @@ import { etapesDeContagion } from './contagion';
 import { lesDesA } from './battleRng.testkit';
 import { draineEtapes } from './cascade.testkit';
 import { applyEffects } from './combatEffects';
-import { openCombatEndCascade } from './combatFlow';
+import { openCombatEndCascade } from './combat/finDeCombat';
 import { avecLaCompagnie, reserveDuHeros } from './compagnies';
 import { calculerLePasDExposition, calculerLesTestsDExposition, exposer, groupeAuMemeLieu } from './expositionAMaladie';
 import { arena } from './mapSpec';

@@ -1,6 +1,7 @@
 import { elanFixe } from '../engine/elan.testkit';
 import { afterEach, describe, it, beforeEach, expect, vi } from 'vitest';
-import { applySurprise, computeMoveReach } from './combatFlow';
+import { applySurprise } from './combat/protection';
+import { computeMoveReach } from './combat/deplacement';
 import { chooseEnemyAction } from './monde/ai';
 import { effectiveMovement } from '../engine/encumbrance';
 import { seedBattleRng } from './battleRng';

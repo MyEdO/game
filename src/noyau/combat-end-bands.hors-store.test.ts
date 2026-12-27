@@ -15,7 +15,7 @@ import { projeterLesEtats } from '../engine/conditions';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { openCombatEndCascade } from './combatFlow';
+import { openCombatEndCascade } from './combat/finDeCombat';
 import { combatEndBands } from './combatEndBands';
 import { splitBandRows } from './nightBands';
 import { setCadence } from '../engine/cadence';

@@ -11,7 +11,7 @@
  * LDB 17 l.61 : « Retirez un État : si vous retirez l'État à Terre, regagnez 1 Point de Blessure
  * lorsque vous vous mettez debout. » — UN État, jamais la source entière.
  *
- * CHEMIN RÉEL de bout en bout : le Sort du catalogue est lancé par `applyCast` (`noyau/combatFlow`,
+ * CHEMIN RÉEL de bout en bout : le Sort du catalogue est lancé par `applyCast` (`noyau/combat/enchainement`,
  * l'appel même que la confirmation d'incantation fait, `resoudreLeSortDeZone`), la Surincantation de
  * Durée passe par ses pas (`overcast.duration` → `overcastDurationParts`), la Détermination par le
  * noyau (`depenserLaDetermination`) et la fin de Round par ses hooks (`runCombatHooks('onRoundEnd')`,
@@ -22,7 +22,7 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import type { BattleState } from './etat';
-import { applyCast } from './combatFlow';
+import { applyCast } from './combat/enchainement';
 import { runCombatHooks } from './combatHooks';
 import { effectSourcesOf } from './triggeredEffects';
 import { seedBattleRng } from './battleRng';
@@ -81,7 +81,7 @@ const vue = (id: string): Combatant => banc.getState().battle!.combatants.find((
 
 /**
  * Lance Transmutation de Chamon sur `cible`, `steps` pas de Surincantation de DURÉE — MÊME appel que la
- * confirmation d'incantation (`resoudreLeSortDeZone`, `noyau/combatFlow.ts` : `overcastDurationParts(overcastSourceOf(spell),
+ * confirmation d'incantation (`resoudreLeSortDeZone`, `noyau/combat/enchainement.ts` : `overcastDurationParts(overcastSourceOf(spell),
  * pc.overcast?.duration ?? 0)` → `durationMult`/`durationBonusRounds`).
  */
 function lancerChamon(caster: Combatant, cible: Combatant, steps = 0): void {

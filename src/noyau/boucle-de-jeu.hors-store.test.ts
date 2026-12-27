@@ -25,7 +25,10 @@ import { modificateurDeDifficulte, type Combatant, type ItemInstance, type Weapo
 import { isOutOfAction, projeterLesEtats } from '../engine/conditions';
 import { CAP_GROUPE, capDuGroupe } from './monde/combatants';
 import { fleeBackstab, fleeTouche } from './pendings';
-import { applyAttackResult, applyOups, computeMoveReach, advanceTurn, activeCombatant } from './combatFlow';
+import { applyAttackResult, advanceTurn } from './combat/enchainement';
+import { applyOups } from './combat/oups';
+import { computeMoveReach } from './combat/deplacement';
+import { activeCombatant } from './combat/arme';
 import { mountUp } from './mount';
 import { combatValue, resolveMeleePassive } from '../engine/combat';
 import { seedBattleRng } from './battleRng';

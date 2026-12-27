@@ -35,20 +35,10 @@ import { aiDriven, influencesLocally } from './netOwnership';
 import { fermeturesDuFlux } from './verbesOuverts';
 import { magieDuLieu } from './magieDuLieu';
 import { fermetureDuReglage } from './rollFlowSpecs';
-import {
-  capaciteDeCibles,
-  ciblesDeLIncantation,
-  castOvercastAxes,
-  contreSortAttendu,
-  effectiveSpellOf,
-  poseDuSupport,
-  formeDuLancer,
-  libelleDuLancement,
-  overcastTargetCandidates,
-  optionsEnTrop,
-  previewCast,
-  surincantationRejugee,
-} from './combatFlow';
+import { capaciteDeCibles, ciblesDeLIncantation, poseDuSupport, formeDuLancer, overcastTargetCandidates, surincantationRejugee } from './combat/incantation';
+import { castOvercastAxes, effectiveSpellOf, optionsEnTrop } from './combat/surincantation';
+import { contreSortAttendu } from './combat/contreSort';
+import { libelleDuLancement, previewCast } from './combat/apercu';
 import { ancreDeLaZdE, choixDuLancement } from '../engine/spellRange';
 import { domaineDuLancement } from '../engine/grimoire';
 import { chanceDeSurmenage, surmenageEncouru } from '../engine/surmenage';

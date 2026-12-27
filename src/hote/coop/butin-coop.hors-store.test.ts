@@ -9,7 +9,7 @@ import { ouvrirLeBanc, type Banc } from '../../noyau/banc.testkit';
 import { draineCascade } from '../../noyau/cascade.testkit';
 import { etapeCourante } from '../../noyau/cargaison.testkit';
 import { applyEffects } from '../../noyau/combatEffects';
-import { checkBattleOver } from '../../noyau/combatFlow';
+import { checkBattleOver } from '../../noyau/combat/finDeCombat';
 import { poserLeCombat } from '../../noyau/combatOrParty.testkit';
 import { appliquerLInstantane } from '../../noyau/coop';
 import { etatInitialDuJeu, type Jeu } from '../../noyau/etat';

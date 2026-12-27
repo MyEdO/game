@@ -71,54 +71,65 @@ import {
 } from '../engine/types';
 import { hostStep, idDansLaSequence, ouvrirLEtape, pushDisplay, pushHost, sourceSansDe, temoinSiSansJet } from './rollSeam';
 import { selfManeuversOf } from '../engine/creatureAttacks';
+import { activeCombatant, firedWeapon, refusDuDetourne, manoeuvreOfferte, paireDeLaDoubleFrappe, attackWeaponOf, refusDuLargage } from './combat/arme';
+import { ouvrirLaRecharge, etapeDeFrenesie, entrerEnFrenesieSansTest, etapeDeCourse, payerLesActions, startVisee } from './combat/etapes';
+import { ouvertureDeLaDissipation, contreSortAttendu, pousserLeContreSort } from './combat/contreSort';
 import {
-  activeCombatant,
-  ouvrirLaRecharge,
-  ouvertureDeLaDissipation,
   etapeDeFocalisation,
-  etapeDeFrenesie,
-  entrerEnFrenesieSansTest,
-  firedWeapon,
+  startGrapple,
+  castSpell,
+  choixDuSortPermis,
+  refusDuLancer,
+  refusDeLaCibleNommee,
+  ciblesDeLIncantation,
+  overcastTargetCandidates,
+  spellSightOf,
+  castZoneSpell,
+  centreDeLIA,
+  hoteDIncantation,
+  openCastOppositionStep,
+  capaciteDeCibles,
+  surincantationRejugee,
+  poserLeDomaineDeFocalisation,
+  refusDIncanter,
+  refusDuSupport,
+  sortsDissipables,
+} from './combat/incantation';
+import {
   atteintsDeLAttaque,
   atteintsDuCoup,
-  openAttackCascade,
-  withArmedStance,
-  fermerLEnchainement,
+  autresDuTourbillon,
+  avancerLaFileDuDestin,
+  relierDAvantLeCoup,
+  laisserTomberLeCoup,
+  siegeBlastRadiusTiles,
+} from './combat/critique';
+import { openAttackCascade, fermerLEnchainement, ciblesDuBalayage, frapperDeLaSeconde, confierLaSuiteDeLEtape } from './combat/attaque';
+import { withArmedStance, coupEnCours, openSurfacedDefense } from './combat/defense';
+import {
   startDisengage,
-  menerLeCouple,
   rouvrirLeMouvement,
   sacrifierLAvantagePourPartir,
   seDesengagerDe,
-  completeFlee,
-  fuirDevant,
   fuitSansRiposte,
   startAuContact,
-  perdreToutLElan,
-  startGrapple,
-  refusDuDetourne,
+  resolveMovement,
+  refusDuPrudent,
+  retenuParLaPeur,
+  sautVersLaCase,
+  caseDeLaMontureEmportee,
+} from './combat/deplacement';
+import { menerLeCouple } from './combat/crochets';
+import { completeFlee, finishPlayerAction, checkBattleOver, cloreLaReprise, finishCombatEnd, releaseSeatsOfCombatants } from './combat/finDeCombat';
+import { fuirDevant } from './combat/gratuites';
+import { perdreToutLElan, markActed, sealApproachMoves, clearApproachMoves } from './combat/tourPilote';
+import {
   applyAttackResult,
   jouerLesTirsDeBordee,
-  modificateursDeVisibiliteDuTir,
-  coupEnCours,
-  openSurfacedDefense,
-  manoeuvreOfferte,
-  castSpell,
-  choixDuSortPermis,
   renoncerAuLancement,
-  refusDuLancer,
-  refusDeLaCibleNommee,
-  effectiveSpellOf,
-  autresDuTourbillon,
-  ciblesDeLIncantation,
-  finishPlayerAction,
-  checkBattleOver,
   resumeEnemyTurn,
   reprendreApresSauvegarde,
-  cloreLaReprise,
-  avancerLaFileDuDestin,
   jouerLesEffetsEnAttente,
-  relierDAvantLeCoup,
-  laisserTomberLeCoup,
   poursuivreLaSerie,
   advanceTurn,
   franchirLeTour,
@@ -126,75 +137,25 @@ import {
   reprendreLaLimiteDuRound,
   enterRoundStartPause,
   lancerLeRound,
-  inFiringBand,
   maybeRunEnemyTurn,
   resumeSuspendedAI,
   resumeManeuverDefense,
-  attackerFumbled,
-  ciblesDuBalayage,
-  frapperDeLaSeconde,
-  paireDeLaDoubleFrappe,
-  overcastTargetCandidates,
-  overcastReset,
-  attackWeaponOf,
-  tirImposeEnAttente,
-  victimeDuCoup,
-  localiserLeCritique,
-  confierLaSuiteDeLEtape,
-  jouerLaManoeuvre,
-  spellSightOf,
-  castZoneSpell,
-  centreDeLIA,
   castCommitZone,
-  ancreDuLanceur,
   resoudreLeSortDeZone,
-  contreSortAttendu,
-  hoteDIncantation,
-  pousserLeContreSort,
-  deDuSortDu,
-  epreuveDue,
-  pousserLEpreuve,
-  pousserLeDeDuSort,
-  openCastOppositionStep,
-  capaciteDeCibles,
-  surincantationRejugee,
-  poserLeDomaineDeFocalisation,
-  applySurprise,
-  rentrerDansLOrdre,
-  resolveMovement,
-  refusDuPrudent,
-  retenuParLaPeur,
-  changerDePiece,
-  servirLaPiece,
-  etapeDeCourse,
-  markActed,
-  payerLesActions,
-  sautVersLaCase,
-  sealApproachMoves,
-  clearApproachMoves,
-  finishCombatEnd,
   pilonner,
-  refusDuLargage,
-  siegeBlastRadiusTiles,
-  startleOnStormAtCombatStart,
-  stampEnvWeatherAtCombatStart,
-  gaterLaPoudreAuDebutDuCombat,
-  releaseSeatsOfCombatants,
-  payerLeTirRapide,
-  defenseEnv,
-  piecesQuiTirent,
-  tenirLaPanoplie,
-  refusDIncanter,
-  objetsPrisEnMain,
-  refusDuSupport,
-  sortsDissipables,
-  caseDeLaMontureEmportee,
-  startVisee,
   reprendreLaRelance,
-  coupDeFrenesie,
-  coupPrincipal,
-  accorderLOrdreDesAppareils,
-} from './combatFlow';
+} from './combat/enchainement';
+import { modificateursDeVisibiliteDuTir, tirImposeEnAttente, defenseEnv } from './combat/environnement';
+import { effectiveSpellOf, overcastReset, epreuveDue } from './combat/surincantation';
+import { inFiringBand, payerLeTirRapide } from './combat/oups';
+import { attackerFumbled } from './combat/focalisation';
+import { victimeDuCoup, localiserLeCritique, coupDeFrenesie, coupPrincipal } from './combat/resolution';
+import { jouerLaManoeuvre } from './combat/passive';
+import { ancreDuLanceur, deDuSortDu, pousserLEpreuve, pousserLeDeDuSort } from './combat/lancer';
+import { applySurprise } from './combat/protection';
+import { rentrerDansLOrdre, accorderLOrdreDesAppareils } from './combat/tour';
+import { changerDePiece, servirLaPiece, tenirLaPanoplie, objetsPrisEnMain } from './combat/pieces';
+import { startleOnStormAtCombatStart, stampEnvWeatherAtCombatStart, gaterLaPoudreAuDebutDuCombat, piecesQuiTirent } from './combat/meteo';
 import {
   auContactEligible,
   refusDEmpoignade,
@@ -316,7 +277,7 @@ import {
 } from './combatEffects';
 import { combatConditionCtx } from './combat/flowEval';
 import { faitsDuLieu } from './faitsDuLieu';
-import type { MovementBlockReason } from './combatFlow';
+import type { MovementBlockReason } from './combat/deplacement';
 import { entrerParLaPoursuite, mettreAuContactDeLaProie, partirSansCoup, trancherLeCoupDeLaFuite } from './poursuiteDuCombat';
 import { t } from '../i18n';
 import {
@@ -1934,7 +1895,7 @@ export function createCombatSlice(get: Get, set: Set) {
       currentTargetingMode(get).commitCombatant?.(get, set, active, id, clickOpts);
     },
     // ── Sélection d'ATTAQUE (« Attaque ▾ ») : arme une `AttackOption` (Arme + gratuites/zone/Piétinement/
-    // Tentacule). Source des entrées : `availableAttacks` (combatFlow). Le clic-ennemi résout l'armée. ──
+    // Tentacule). Source des entrées : `availableAttacks` (combat/). Le clic-ennemi résout l'armée. ──
     armerLAttaque: (attaqueId: string) => {
       const avant = get().battle;
       if (!avant || avant.over) return;
@@ -2527,7 +2488,7 @@ export function createCombatSlice(get: Get, set: Set) {
 
     // Posture de TIR pré-armée (spec HUD §1a G5) : le choix se pose AVANT toute cible, sur le
     // combattant actif (`battle.stances`), et la construction du `PendingAttack` le consomme
-    // (`withArmedStance`, combatFlow). Bascule, pas une Action.
+    // (`withArmedStance`, combat/defense). Bascule, pas une Action.
     basculerLaPosture: (stance: ShootingStanceKey) => {
       const battle = get().battle;
       if (!battle || battle.over) return;

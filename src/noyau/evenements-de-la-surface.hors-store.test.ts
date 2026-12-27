@@ -20,7 +20,7 @@ import { SANS_DEROUTE, surUnBancHorsTest } from './banc.testkit';
 import { composerLeJeu } from '../hote/catalogue';
 import { createHero } from '../engine/character';
 import { poserLElan } from '../engine/elan';
-import { aiCreatureFreeAttacks } from './combatFlow';
+import { aiCreatureFreeAttacks } from './combat/vueIA';
 import { naitreDOffice } from './cascade.testkit';
 import { estJete } from '../engine/tests';
 

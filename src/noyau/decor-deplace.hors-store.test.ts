@@ -5,7 +5,10 @@
 import { describe, expect, it } from 'vitest';
 import { SANS_DEROUTE, catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineCascade } from './cascade.testkit';
-import { applyCast, castTargetBlock, etatDeTourNeuf, poserLeTeleporte } from './combatFlow';
+import { applyCast } from './combat/enchainement';
+import { castTargetBlock } from './combat/incantation';
+import { etatDeTourNeuf } from './combat/tour';
+import { poserLeTeleporte } from './combat/crochets';
 import { doorKey, emptyScene, tileAt, type Scene, type SceneEntity, type WallSeg } from './monde/scene';
 import { decorVise } from './monde/decorVise';
 import { mutationDeLaScene, sceneDeLaMutation } from './monde/sceneInstance';

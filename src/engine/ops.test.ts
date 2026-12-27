@@ -853,7 +853,7 @@ describe('applyOps — opérations unitaires', () => {
 
 describe('applyActiveEffect — pose réelle (applyOps charMod) puis effectiveChar', () => {
   const sort = (id: string, casterId = 'm') => ({ source: { kind: 'sort' as const, id }, sourceSpell: { spellId: id, ni: 5, casterId, label: id } });
-  /** ctx de `runCastFlow` (`src/noyau/combatFlow.ts`) : `source.kind` vaut `sort` pour TOUT lancement. */
+  /** ctx de `runCastFlow` (`src/noyau/combat/lancer.ts`) : `source.kind` vaut `sort` pour TOUT lancement. */
   const priere = (id: string) => ({ source: { kind: 'sort' as const, id }, sourceSpellId: id });
   const pose = (c: Combatant, mod: number, ctx: object) => applyOps(c, [{ op: 'charMod', characteristic: 'force', mod }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, label: 'Effet', defaultDurationRounds: 6, ...ctx });
   it('deux Prières DIFFÉRENTES se somment ; la MÊME Prière ne se cumule pas (LDB 40 l.19)', () => {

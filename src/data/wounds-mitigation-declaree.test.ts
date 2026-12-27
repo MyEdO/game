@@ -22,7 +22,7 @@ import { listerDossier } from '../../scripts/guards/lib/lister.mjs';
  * PÉRIMÈTRE MESURÉ — les `wounds` écrits en DONNÉE (`src/data/*.json`), tous fichiers, toute
  * profondeur. HORS MESURE — les `wounds` construits en TypeScript, qui héritent du même défaut sans
  * qu'aucune assertion ne les touche : `src/noyau/combatEffects.ts` (deux sites),
- * `src/noyau/massBattleFlow.ts`, `src/noyau/combatFlow.ts` et `src/noyau/combatSlice.ts`. Les 70 ops de la colonne « Blessures » d'Aux Armes
+ * `src/noyau/massBattleFlow.ts`, `src/noyau/combat/` et `src/noyau/combatSlice.ts`. Les 70 ops de la colonne « Blessures » d'Aux Armes
  * (AA 07 l.40) sont SOUS cette garde : elles vivent en donnée, dans `criticals.json`.
  */
 

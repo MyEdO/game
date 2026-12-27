@@ -1433,7 +1433,7 @@ export function pushStep(set: Set, step: CascadeStep | ((index: number) => Casca
  *  - `runCascadeImmediate` bloqué sur un CHOIX sans défaut authoré : il installe `pendingCascade` en
  *    direct pour surfacer l'impasse (#351) — les étapes qu'il porte viennent de son appelant ;
  *  - les REMPLACEMENTS d'étape courante en vol : insertion de conséquence (`commitStep`), reminte du
- *    `cast` partagé (`combatFlow`) et du désengagement à deux joués (`combatSlice`) — ils réécrivent
+ *    `cast` partagé (`combat/`) et du désengagement à deux joués (`combatSlice`) — ils réécrivent
  *    une étape DÉJÀ entrée, sans repasser par une porte.
  * DEV : la violation THROW ; en PROD elle se journalise et la séquence s'ouvre (même politique).
  */

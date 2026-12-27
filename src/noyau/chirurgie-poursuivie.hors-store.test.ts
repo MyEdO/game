@@ -18,7 +18,7 @@ import { texteRedige } from '../hote/journal.testkit';
 import { faitsDe } from '../engine/faits';
 import { nomDe } from '../engine/nom';
 import { testScene } from '../scenes/test-fixture';
-import { constaterLesMisesHorsDeCombat, finalizeBattle } from './combatFlow';
+import { constaterLesMisesHorsDeCombat, finalizeBattle } from './combat/finDeCombat';
 import { jouerLEntretienDesRoundsEcoules } from './outOfCombatUpkeep';
 import { applyEffects } from './combatEffects';
 import { collectionDuCatalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';

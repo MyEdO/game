@@ -1,7 +1,7 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { applyAttackResult } from './combatFlow';
+import { applyAttackResult } from './combat/enchainement';
 import { draineCascade } from './cascade.testkit';
 import { findCritEntrySuffered } from '../engine/critical';
 import { createHero } from '../engine/character';

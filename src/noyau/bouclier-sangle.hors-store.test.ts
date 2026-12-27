@@ -7,7 +7,7 @@ import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { itemFromTrappingById, mainLibrePour, recomputeLoadout } from '../engine/items';
 import { emptyScene } from './monde/scene';
-import { runEnemyAI } from './combatFlow';
+import { runEnemyAI } from './combat/enchainement';
 import { ouvrirLeBanc } from './banc.testkit';
 import { gesteDeLaPanoplie, gestesDeLObjet } from './gestesDeLObjet';
 

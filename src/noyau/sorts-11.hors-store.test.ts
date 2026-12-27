@@ -8,15 +8,11 @@ import { imposerLesD100, lesDesA } from './battleRng.testkit';
 import { draineCascade } from './cascade.testkit';
 import { jouerLesFinsDEffet } from './combat/triggeredTest';
 import { runFlow } from './combatEffects';
-import {
-  advanceTurn,
-  applyCast,
-  castTargetBlock,
-  effectiveSpellOf,
-  etatDeTourNeuf,
-  fuitSansRiposte,
-  refusDIncanter,
-} from './combatFlow';
+import { advanceTurn, applyCast } from './combat/enchainement';
+import { castTargetBlock, refusDIncanter } from './combat/incantation';
+import { effectiveSpellOf } from './combat/surincantation';
+import { etatDeTourNeuf } from './combat/tour';
+import { fuitSansRiposte } from './combat/deplacement';
 import { avecLaPosition } from './compagnies';
 import { emptyScene, type Scene } from './monde/scene';
 import { testFlow } from './monde/flow';

@@ -21,7 +21,9 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { initialNet } from './etat';
-import { applySurprise, approachFearTrigger, resolveFreeAttacks } from './combatFlow';
+import { applySurprise } from './combat/protection';
+import { approachFearTrigger } from './combat/tourPilote';
+import { resolveFreeAttacks } from './combat/gratuites';
 import { applyTriggeredEffects } from './triggeredEffects';
 import { createHero } from '../engine/character';
 import { seedBattleRng } from './battleRng';
@@ -148,7 +150,7 @@ describe('#1262 lot 3 — un Test déclenché HORS fin de Round ne se roule pas 
 
   /**
    * CONTRAT de la porte, figé (sonde 2 du juge) : `resolveFlowTest` ne filtre QUE sur la surface — un
-   * porteur hors d'action reçoit son étape. Le gate d'Action du tour (`combatFlow`), lui, filtre : cette
+   * porteur hors d'action reçoit son étape. Le gate d'Action du tour (`combat/`), lui, filtre : cette
    * divergence est MESURÉE et attend son arbitrage (#1265), elle ne s'harmonise pas au passage. Sans
    * cette sonde, ajouter `isOutOfAction` ici passerait toutes les suites.
    *

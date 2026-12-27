@@ -18,7 +18,7 @@ import { avecLesTables, cleDeFixture } from './noyau.testkit';
 import { t } from '../i18n';
 import { tablesDuJeu } from './tablesDuJeu';
 import { imposerLesD100 } from './battleRng.testkit';
-import { checkBattleOver } from './combatFlow';
+import { checkBattleOver } from './combat/finDeCombat';
 import { applyEffects } from './combatEffects';
 import { registerScene } from './monde/registreDesScenes';
 import { emptyScene } from './monde/scene';

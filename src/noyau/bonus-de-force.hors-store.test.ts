@@ -1,7 +1,8 @@
 import { issueDeMarge } from '../engine/issueDeTest';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, beforeEach, expect } from 'vitest';
-import { previewAttack, resolveGrappleWin } from './combatFlow';
+import { previewAttack } from './combat/apercu';
+import { resolveGrappleWin } from './combat/deplacement';
 import { resolveManeuver } from './combatManeuvers';
 import type { TestResult } from '../engine/tests';
 import { issue } from '../engine/tests.testkit';

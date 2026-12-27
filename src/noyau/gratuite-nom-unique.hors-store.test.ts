@@ -12,7 +12,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
 import { hoverTargeting } from './targeting';
 import { availableAttacks } from './combatManeuvers';
-import { attackWeaponOf } from './combatFlow';
+import { attackWeaponOf } from './combat/arme';
 import { ouvrirLaDefense } from './defenseReactive.testkit';
 import { createHero } from '../engine/character';
 import { attaqueNaturelle } from '../engine/creatureAttacks';

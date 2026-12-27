@@ -8,7 +8,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { initialNet, type BattleState } from './etat';
-import { openAttackCascade } from './combatFlow';
+import { openAttackCascade } from './combat/attaque';
 import { seedBattleRng } from './battleRng';
 import { fenetreDeDefense } from './fenetreDeDefense';
 import { fenetreADessiner } from '../hote/gestes';

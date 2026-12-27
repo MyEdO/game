@@ -21,7 +21,7 @@ import type { Evenement } from './partie';
 import { sauverLeBanc, chargerSurLeBanc } from './persistance/save.testkit';
 import { sortirDeLaRencontre, poserLEtat } from '../engine/conditions';
 import type { Applique } from '../engine/faits';
-import { finalizeBattle } from './combatFlow';
+import { finalizeBattle } from './combat/finDeCombat';
 import { applyEffects } from './combatEffects';
 
 const DECOR = 'decor-du-livre-de-test';

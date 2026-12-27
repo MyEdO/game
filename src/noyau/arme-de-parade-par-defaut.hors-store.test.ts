@@ -10,7 +10,7 @@ import type { Combatant, Weapon } from '../engine/types';
 import { ouvrirLeBanc } from './banc.testkit';
 import { imposerLesD100 } from './battleRng.testkit';
 import { MELEE, poser } from './combatDeTest.testkit';
-import { openAttackCascade } from './combatFlow';
+import { openAttackCascade } from './combat/attaque';
 import { fenetreDeDefense } from './fenetreDeDefense';
 
 const ARC: Weapon = { label: 'Arc', type: 'distance', damage: { plusBF: false, flat: 4 }, range: 50, hand: 'main', uid: 'arc', qualities: [] };

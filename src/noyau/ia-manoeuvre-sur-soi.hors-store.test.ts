@@ -7,7 +7,7 @@ import { tientLeTour } from './monde/combatants';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
 import { poserLeDataset } from '../data/datasetDeTest.testkit';
-import { buildAiInput } from './combatFlow';
+import { buildAiInput } from './combat/vueIA';
 import { chooseEnemyAction } from './monde/ai';
 import { heroFaceAUnEnnemi, reluDans } from './combatDeTest.testkit';
 import { jouerLeTourDeLIA } from './ouvertureDuTour.testkit';

@@ -3,7 +3,7 @@ import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { parseQualityInstance } from '../../data/refFormatLivre';
 import { isUnarmed } from '../../engine/items';
 import { ouvrirLeBanc, type Banc } from '../banc.testkit';
-import { proposerLePiegeALame } from '../combatFlow';
+import { proposerLePiegeALame } from './defense';
 import { createHero } from '../../engine/character';
 import { seedBattleRng } from '../battleRng';
 import { imposerLesD100 } from '../battleRng.testkit';

@@ -7,7 +7,7 @@
 import { describe, expect, it } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { engage } from './creation/engagement.testkit';
-import { applyAttackResult, applyCast } from './combatFlow';
+import { applyAttackResult, applyCast } from './combat/enchainement';
 import { ouvrirLaFenetreDuDestin } from './combat/hitModifiers';
 import { inBattleId } from './monde/combatants';
 import {

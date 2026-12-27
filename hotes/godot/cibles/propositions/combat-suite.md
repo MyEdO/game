@@ -67,7 +67,7 @@ exemple.
   seuils et la condition de portée (LDB 46 l.156 : la cible à une distance en mètres égale à la Force Mentale),
   « S’unir » est fermée quand aucun autre lanceur n'est là, « Passer » rappelle qu'un seul Sort se dissipe par Round
   (LDB 46 l.156). Chaque candidat tenu déclare à son tour, en étape de la séquence (`pousserLeContreSort`,
-  `src/noyau/combatFlow.ts`) ; « Déclarer » valide son choix, « Annuler » vaut « Passer ». Toutes les déclarations faites,
+  `src/noyau/combat/contreSort.ts`) ; « Déclarer » valide son choix, « Annuler » vaut « Passer ». Toutes les déclarations faites,
   la bande des jeteurs suit (seconde image), puis l'hôte d'incantation reprend au jet figé.
 - Le Test tombé : `apresLeDe` du socle, « Relancer » et « Résilience » fermées sur la réussite (LDB 17 l.23, l.68),
   « Chance : +1 DR » ouverte (LDB 17 l.24), les trois réserves à gauche des gestes.
@@ -92,7 +92,7 @@ exemple.
   centre le Dôme, son Niveau d'incantation et le cumul déjà acquis, « Encore 5 DR pour dissiper le Dôme. » ; à droite
   le lanceur du Sort ; au pied `avantLeDe` du socle : les trois réserves, « Lancer », « Résilience » (LDB 17 l.68),
   « Annuler ».
-- Verbes : l'étape `dissipation` de la cascade (`etapeDeDissipation`, `src/noyau/combatFlow.ts`) :
+- Verbes : l'étape `dissipation` de la cascade (`etapeDeDissipation`, `src/noyau/combat/incantation.ts`) :
   `jetLancer('cascade', etapeId)`, `jetForcerLaReussite('cascade', etapeId)`, `jetValider('cascade')`
   (`FLOW_VERBS.cascade`, `src/noyau/flowVerbs.ts`) ; un seul réglage, `jetRegler('cascade', 'participants', ids, etapeId)`,
   les lanceurs du même Domaine qui s'ajoutent au Test (LDB 46 l.162). « Annuler » n'a pas de verbe sur l'étape.
@@ -114,7 +114,7 @@ exemple.
 
 ## focalisation
 - La Focalisation en Test étendu (LDB 46 l.128-136), étape `focalisation` de la cascade (`etapeDeFocalisation`,
-  `src/noyau/combatFlow.ts`), dans le gabarit de la Dissipation :
+  `src/noyau/combat/incantation.ts`), dans le gabarit de la Dissipation :
   à gauche le lanceur et son jet de Focalisation ; au centre le Sort, son Niveau d'incantation et le cumul des DR en
   losanges, « Focalisation : 4/7 DR. » (`etendu.focalisation.avance`) ; à droite ce que la Focalisation ouvre : le NI ramené à
   0 au Round suivant (l.132), le Critique qui rend le Sort lançable au Round suivant quel que soit le cumul (l.136),
@@ -148,7 +148,7 @@ exemple.
   dit `etendu.focalisation.atteint`), la ligne « 7 DR cumulés » de la colonne
   de droite en cire (LDB 46 l.132). Critique : un double réussi, « Critique » sous le sceau, la ligne « Critique » en
   cire, le Sort lançable au Round suivant quel que soit le cumul (LDB 46 l.136, `appliquerLaFocalisation`,
-  `src/noyau/combatFlow.ts`).
+  `src/noyau/combat/enchainement.ts`).
   Gestes d'après le dé du socle, « Relancer » et « Résilience » fermées sur la réussite.
 - Verbes : `jetValider('cascade')` sur « Appliquer » ; `jetAjouterUnDR`, `jetPactiser` sur `('cascade', etapeId)` restent
   ouverts.

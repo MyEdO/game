@@ -43,7 +43,7 @@ import { detientLAutoriteDuJeu } from './netOwnership';
 import { testJeteEnVue, testsJetesMasques } from './jetsEnVue';
 import { cloturer, jouerFlowEntier, refusDOuvrirLeFlow, relireLesConditionsDEtat, runFlow } from './combatEffects';
 import { acheverLesEffetsSansEtat } from './combat/triggeredTest';
-import { constaterLesMisesHorsDeCombat } from './combatFlow';
+import { constaterLesMisesHorsDeCombat } from './combat/finDeCombat';
 import { travailEnCours } from './reprises';
 import { franchirLesEtapesSansSiege } from './cascade';
 import { jouerLesAppelsEnAttente } from './summonFlow';

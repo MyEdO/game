@@ -25,7 +25,7 @@ import { montantDe, type Combatant, type HitLocation, type ItemInstance } from '
 import { ouvrirLeBanc } from './banc.testkit';
 import { poserBattleRng } from './battleRng';
 import { draineEtapes } from './cascade.testkit';
-import { applyAttackResult } from './combatFlow';
+import { applyAttackResult } from './combat/enchainement';
 import type { BattleState } from './etat';
 import { emptyScene } from './monde/scene';
 import { effectSourcesOf } from './triggeredEffects';

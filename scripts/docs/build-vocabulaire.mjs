@@ -156,9 +156,9 @@ function rendu() {
     const files = RESOLVER_ROOTS.flatMap((r) => fichiersSources(r, EXTENSIONS_DE_SCRIPT)).filter((f) => f !== OPS_SRC)
     for (const f of files) {
       const text = readFileSync(f, 'utf8')
-      // Restreint aux modules du vocabulaire (ils importent/manipulent `GameOp`) : évite qu'un
-      // `case 'push'` d'un mode de ciblage soit compté comme résolveur de l'op `push`.
-      if (!text.includes('GameOp')) continue
+      // Restreint aux modules du vocabulaire (ils nomment le type d'une op ou discriminent sur `.op`) : évite
+      // qu'un `case 'push'` d'un mode de ciblage soit compté comme résolveur de l'op `push`.
+      if (!/GameOp|OpChargee|OpPassive|\.op\s*[!=]==/.test(text)) continue
       for (const name of opNames) {
         // Formes RÉELLES d'une référence à une op dans le code : discrimination (`.op === 'x'`,
         // `.op !== 'x'`), construction (`op: 'x'`), aiguillage (`case 'x'`), argument d'un collecteur

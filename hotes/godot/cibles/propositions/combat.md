@@ -363,7 +363,7 @@ portés, pictogrammes) ; les états vivent dans `sources/combat/cour.js`.
   l'aire du tir suit la case survolée, son centre plus marqué.
 - Verbes : la case, `cliquerLaCase` ; « Annuler », `fenetreFermer('viseeDeSiege')`.
 - Réfs : AA 10 l.169, l.171 (catapulte, mortier : tir indirect) ; `src/noyau/combatSlice.ts:1024-1031`, `:2602`,
-  `src/noyau/modalArbiter.ts:340`, `src/noyau/combatFlow.ts:5949` ; `fenetre.viseeDeSiege`, `consigne.poseDeLaZone`,
+  `src/noyau/modalArbiter.ts:340`, `src/noyau/combat/` ; `fenetre.viseeDeSiege`, `consigne.poseDeLaZone`,
   `verbe.viseeDeSiege.fermer` (`src/i18n/messages/fr/`).
 - À valider : le gabarit de `seconde-frappe` (consigne et un geste de sortie, aucune plaque pleine) ; aire d'une case
   de rayon, exemple (le noyau la lit à l'arme, `siegeBlastRadiusTiles`) ; mortier dessiné pour l'image.

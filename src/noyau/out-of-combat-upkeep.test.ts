@@ -23,7 +23,7 @@ import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { initialNet } from './etat';
 import { modalOwnerOf } from './modalArbiter';
 import { seatOwns } from './sieges';
-import { applyCriticalToTarget } from './combatFlow';
+import { applyCriticalToTarget } from './combat/critique';
 import { garderLesFichesDesPnj } from './combatPlacement';
 import { battleRng } from './battleRng';
 import { sourcesDEtats } from './triggeredEffects';

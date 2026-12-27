@@ -15,7 +15,7 @@ import { entreeDe, regleActive, type Catalogue } from '../../data/schemas/catalo
 import type { Effect, Flow } from '../../data/schemas/defs-scenes/effets';
 import { bus, EVT } from '../bus';
 import { enfilerAuJournal } from '../combatEffects';
-import { rentrerDansLOrdre, sortirDeLOrdre } from '../combatFlow';
+import { rentrerDansLOrdre, sortirDeLOrdre } from './tour';
 import type { Get, Set } from '../flowTypes';
 import { libelleDeLEntite } from '../codex/humanize';
 import { inBattleId } from '../monde/combatants';

@@ -9,7 +9,7 @@ import type { IdDeCompagnie } from './designations';
 import type { Compagnie, Jeu } from './etat';
 import type { Get, Set } from './flowTypes';
 import { garanti } from '../lib/garanti';
-import { ouvrirLesContagions } from './combatFlow';
+import { ouvrirLesContagions } from './combat/finDeCombat';
 import { avecLaCompagnie, compagnieDeLaPlace, compagnieParId, estDetention, placeDuPorteur, reserveDuHeros } from './compagnies';
 import { ecrireActeur } from './monde/combatants';
 import { maladiesALArrivee, ouSeTient, regionDe, type OuSurLaCarte } from './worldMap';

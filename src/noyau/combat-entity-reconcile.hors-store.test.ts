@@ -2,7 +2,7 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
 import { draineCascade } from './cascade.testkit';
-import { checkBattleOver, finishCombatEnd } from './combatFlow';
+import { checkBattleOver, finishCombatEnd } from './combat/finDeCombat';
 import { removeEntities } from './combatPlacement';
 import { seatPoseOf, seatSlotsOf } from './monde/seating';
 import { createHero } from '../engine/character';

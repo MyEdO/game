@@ -55,7 +55,7 @@ Câblé par des **Effects** (`src/data/schemas/defs-scenes/effets.ts`), jamais e
 
 **Bridge campagne ⇄ combat** : au DÉBUT du combat, toute coque spawnée dont `creatureId === vessel.vehicleId`
 repart de l'état persisté (`src/noyau/combatSlice.ts`) ; à la FIN, ses dégâts sont réécrits dans le navire
-de campagne (`src/noyau/combatFlow.ts`). Sans `setVessel` (ou avec un autre `vehicleId`), aucune
+de campagne (`src/noyau/combat/`). Sans `setVessel` (ou avec un autre `vehicleId`), aucune
 persistance — chaque combat spawn une coque fraîche.
 
 ## 3. Routes et voyage (`worldMap.routes`, `MapRoute`)
@@ -251,7 +251,7 @@ par défaut, duel). `onVictory` = un `Flow` (aplati en Effets).
 `EncounterDef.siege` (`groupe` ou `ennemis`, le camp qui donne l'assaut) est un champ **SÉPARÉ** :
 il ouvre les structures destructibles de la scène (porte, mur) au choix de cible de l'IA de ce camp, jamais à celle du
 défenseur. Absent, aucun camp ne les vise ; un objectif `destroyStructure` ne l'active PAS. Lu par `assiege`
-(`src/noyau/combatFlow.ts`), consommé par `buildAiInput` ; sans effet sur les dégâts, l'immunité
+(`src/noyau/combat/vueIA.ts`), consommé par `buildAiInput` ; sans effet sur les dégâts, l'immunité
 (`structureImmune`) ni le ciblage joueur. `EncounterDef.depart` nomme le point d'entrée où le camp du groupe se forme
 (absent : là où se tient le groupe).
 

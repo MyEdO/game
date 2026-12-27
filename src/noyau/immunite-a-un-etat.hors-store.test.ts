@@ -5,7 +5,7 @@
 import { describe, it, expect } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc } from './banc.testkit';
 import { draineCascade } from './cascade.testkit';
-import { applyCast } from './combatFlow';
+import { applyCast } from './combat/enchainement';
 import { opValue } from './monde/aiSpellValue';
 import { humanizeOp } from './codex/humanize';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';

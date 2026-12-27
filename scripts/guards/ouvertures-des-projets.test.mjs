@@ -60,7 +60,7 @@ test('une ligne neuve peut importer un affichage et garde les portes et les droi
   assert.deepEqual(temoin5198.importe, [...table.DROITS_D_UN_PROJET.importe, 'godot'])
   assert.equal(table.fermeture('temoin5198', 'godot', false), null)
   assert.equal(table.fermeture('temoin5198', 'engine', true), 'type')
-  assert.deepEqual(table.porteManquee('temoin5198', 'noyau', 'src/noyau/combatFlow.ts'), table.SURFACES_DU_NOYAU)
+  assert.deepEqual(table.porteManquee('temoin5198', 'noyau', 'src/noyau/combat/registre.ts'), table.SURFACES_DU_NOYAU)
   assert.equal(Object.getPrototypeOf(temoin5198), null)
   assert.equal(Object.getPrototypeOf(temoin5198.portes), null)
   assert.throws(() => table.ligneDeProjet('projets/temoin5198', { engine: 4932 }), /ligneDeProjet/)
@@ -85,7 +85,7 @@ test('mutations du registre de production : ajout, déplacement, changement de n
   const solde = await charger(sourceAvec({}))
   assert.deepEqual(verifierOuvertures(solde, BASE, sansReseau), { ouvertures: 0, tickets: 0 })
   assert.equal(solde.fermeture('roguelite', 'engine', false), 'type')
-  assert.deepEqual(solde.porteManquee('jeu-de-role', 'noyau', 'src/noyau/combatFlow.ts'), solde.SURFACES_DU_NOYAU)
+  assert.deepEqual(solde.porteManquee('jeu-de-role', 'noyau', 'src/noyau/combat/registre.ts'), solde.SURFACES_DU_NOYAU)
   assert.throws(() => verifierOuvertures(BASE, solde, sansReseau), /projets\/roguelite.*engine.*#4932/)
 })
 
@@ -145,7 +145,7 @@ test('refuse un droit élargi même produit par le constructeur ou hérité des 
     [affichages, `    importe: Object.freeze([...DROITS_D_UN_PROJET.importe, ...ouvertes, 'data']),\n${affichages}`, /projets\/roguelite.*data.*importe/],
     [affichages, `    importe: '*',\n${affichages}`, /roguelite.*importe.*tableau/],
     [affichages, `    types: Object.freeze(['data']),\n${affichages}`, /projets\/roguelite.*data.*types/],
-    [affichages, `    portes: dictionnaireFige({ noyau: Object.freeze(['src/noyau/combatFlow.ts']) }),\n${affichages}`, /projets\/roguelite.*noyau.*porte/],
+    [affichages, `    portes: dictionnaireFige({ noyau: Object.freeze(['src/noyau/combat/registre.ts']) }),\n${affichages}`, /projets\/roguelite.*noyau.*porte/],
   ]
   for (const [avant, apres, diagnostic] of cas) {
     const table = await charger(remplacer(SOURCE_DU_BANC, avant, apres))

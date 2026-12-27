@@ -9,7 +9,7 @@ import { ouvrirLeBanc } from './banc.testkit';
 import { engage } from './creation/engagement.testkit';
 import { deuxCompagnies } from './compagnies.testkit';
 import { buildScene } from './mapSpec';
-import { resolveRoundBoundary } from './combatFlow';
+import { resolveRoundBoundary } from './combat/enchainement';
 import { COND, limiteDeCritiques, poserLEtat } from '../engine/conditions';
 import { cadence } from '../engine/cadence';
 import type { Scene } from './index';

@@ -28,18 +28,13 @@ import { armeALaBandeDuTir } from '../engine/combat';
 import { reglesIgnorees } from '../engine/combatFeatures/dispatch';
 import { donnerUnTourNeuf, heroDuDuel, MELEE } from './combatDeTest.testkit';
 import { applyEffects } from './combatEffects';
-import {
-  applyCast,
-  attackPlan,
-  castTargetBlock,
-  castWardLine,
-  finalizeBattle,
-  inFiringBand,
-  overcastTargetCandidates,
-  placedZoneValidAt,
-  previewAttack,
-  runEnemyAI,
-} from './combatFlow';
+import { applyCast, runEnemyAI } from './combat/enchainement';
+import { attackPlan } from './combat/resolution';
+import { castTargetBlock, overcastTargetCandidates, placedZoneValidAt } from './combat/incantation';
+import { castWardLine } from './combat/contexteDuSort';
+import { finalizeBattle } from './combat/finDeCombat';
+import { inFiringBand } from './combat/oups';
+import { previewAttack } from './combat/apercu';
 import { cibleDEcartDeTaille, ciblesDeManoeuvre, resolveManeuver } from './combatManeuvers';
 import { cliquerSurLeCombattant, exposeAuxVents } from './combatOrParty';
 import { faitDuGainDeCorruption } from './corruptionFlow';

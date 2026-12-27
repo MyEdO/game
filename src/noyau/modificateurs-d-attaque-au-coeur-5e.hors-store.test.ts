@@ -5,7 +5,11 @@
  * CRB 115 l.206-216 ; CRB 116 l.3-19 ; CRB 021 l.63.
  */
 import { describe, it, expect } from 'vitest';
-import { attackEnv, engagesDuTirDansLaMelee, intoCrowdStanceBlock, previewDefense, resolveAttack, tirAuHasard } from './combatFlow';
+import { attackEnv } from './combat/environnement';
+import { engagesDuTirDansLaMelee } from './combat/arme';
+import { intoCrowdStanceBlock } from './combat/defense';
+import { previewDefense } from './combat/apercu';
+import { resolveAttack, tirAuHasard } from './combat/resolution';
 import { battleRng, poserBattleRng } from './battleRng';
 import { initialNet, type BattleState } from './etat';
 import type { JeuDuNoyau } from './machinerieDuNoyau';

@@ -1,12 +1,13 @@
 // Propose un découpage sans cycle d'un fichier, à partir de thèmes donnés par leur ligne de début. Les blocs
 // mutuellement récursifs restent entiers ; une déclaration change de thème quand une de ses dépendances l'exige.
 // Les citations de types ne comptent pas : elles s'importent par `import type`, sans effet au chargement.
-// node proposer-decoupage.mjs <fichier> <thèmes.txt : « ligne module » par ligne> <sortie.json> [secondes]
+// Un nom de module donné en dernier reçoit le plus gros de ces blocs, quand il court sur plusieurs thèmes.
+// node proposer-decoupage.mjs <fichier> <thèmes.txt : « ligne module » par ligne> <sortie.json> [secondes] [module du bloc]
 import { createRequire } from 'node:module'
 import { readFileSync, writeFileSync } from 'node:fs'
 
 const { parseSync } = createRequire(`${process.cwd()}/package.json`)('oxc-parser')
-const [fichier, themesTxt, sortie, secondes = '25'] = process.argv.slice(2)
+const [fichier, themesTxt, sortie, secondes = '25', moduleDuBloc] = process.argv.slice(2)
 const source = readFileSync(fichier, 'utf8')
 const { program } = parseSync(fichier, source)
 
@@ -41,6 +42,16 @@ const parNom = new Map()
 const tete = declarations.map((_, i) => i)
 const teteDe = (i) => (tete[i] === i ? i : teteDe(tete[i]))
 declarations.forEach((x, i) => x.noms.forEach((nom) => { if (parNom.has(nom)) tete[i] = teteDe(parNom.get(nom)); else parNom.set(nom, i) }))
+
+// Un import ne s'écrit pas : ce qui affecte une variable du module reste avec elle.
+function ecrire(n, i) {
+  if (!n || typeof n !== 'object') return
+  if (Array.isArray(n)) { n.forEach((x) => ecrire(x, i)); return }
+  const cible = n.type === 'AssignmentExpression' ? n.left : n.type === 'UpdateExpression' ? n.argument : null
+  if (cible?.type === 'Identifier' && parNom.has(cible.name)) tete[teteDe(i)] = teteDe(parNom.get(cible.name))
+  Object.values(n).forEach((x) => ecrire(x, i))
+}
+declarations.forEach((x, i) => ecrire(x.d, i))
 
 const appelle = declarations.map(() => new Set())
 const HORS_VALEUR = new Set(['type', 'start', 'end', 'typeAnnotation', 'returnType', 'typeParameters', 'typeArguments'])
@@ -90,6 +101,7 @@ declarations.forEach((x, i) => {
 })
 appelle.forEach((cibles, i) => cibles.forEach((j) => { if (blocDe.get(i) !== blocDe.get(j)) blocs[blocDe.get(i)].dependances.add(blocDe.get(j)) }))
 blocs.forEach((b) => { b.theme = [...b.parTheme].sort((x, y) => y[1] - x[1])[0][0]; b.dependances = [...b.dependances] })
+if (moduleDuBloc) blocs.filter((b) => b.membres.length > 1).sort((x, y) => y.lignes - x.lignes)[0].theme = themes.push(moduleDuBloc) - 1
 
 // Un ordre des thèmes donne à chaque bloc le premier module permis par ses dépendances ; on cherche, par recuit
 // simulé à graine fixe, l'ordre qui déplace le moins de lignes hors de leur thème.

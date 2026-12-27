@@ -7,7 +7,7 @@ import { parseWalledAscii, scanMarkers } from '../../noyau/monde/asciiMap';
 import { avecRencontres } from '../../noyau/monde/encounterAuthoring';
 import type { Pt } from '../../noyau/monde/path';
 import { ouvrirLeBanc, type Banc } from '../banc.testkit';
-import { buildAiInput } from '../../noyau/combatFlow';
+import { buildAiInput } from '../combat/vueIA';
 import { chooseEnemyAction } from '../../noyau/monde/ai';
 import { seedBattleRng } from '../../noyau/battleRng';
 import { isStructure } from '../../engine/structures';

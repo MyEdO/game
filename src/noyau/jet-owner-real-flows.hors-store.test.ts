@@ -18,7 +18,7 @@ import { describe, it, beforeEach, expect } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { initialNet, type BattleState } from './etat';
 import { draineCascade } from './cascade.testkit';
-import { openAttackCascade } from './combatFlow';
+import { openAttackCascade } from './combat/attaque';
 import { gainCorruption } from './corruptionFlow';
 import { ouvrirLeMedecin } from './medicFlow';
 import { intentAllowedFor, withActingSeat } from './netOwnership';

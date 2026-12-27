@@ -42,7 +42,11 @@ export { horlogeVirtuelle, PLAFOND_DE_REPRISES, type Programme } from './horloge
 export { integritesDeLieu } from './integrite';
 export { argsAvecIntentionLocale, porteesDuTour } from './localIntent';
 export { marcheDe, routeDuTrace } from './conduiteDeCoque';
-export { previewAttack, activeCombatant, casesDeLaPose, objetsPrisEnMain, ordreDuRoundSuivant, touchesDeLaPose, zoneSousLeCurseur } from './combatFlow';
+export { previewAttack } from './combat/apercu';
+export { activeCombatant } from './combat/arme';
+export { casesDeLaPose, touchesDeLaPose, zoneSousLeCurseur } from './combat/incantation';
+export { objetsPrisEnMain } from './combat/pieces';
+export { ordreDuRoundSuivant } from './combat/tour';
 export {
   AVAILABILITIES,
   CHAR_KEYS,
@@ -901,7 +905,7 @@ export {
 } from './ficheDuPorteur';
 export { noteDesConditionnels, rangeSpecLabel, weaponStatParts } from '../engine/weaponStats';
 export { agressionDe, avertissementDInfraction } from './infraction';
-export { atteintsDuCoup } from './combatFlow';
+export { atteintsDuCoup } from './combat/critique';
 export type { FaitAccompli } from '../engine/actesReconnus';
 export { gestesDeLObjet, gesteDeLaPanoplie, type GesteAChoix } from './gestesDeLObjet';
 export { objetsPrevusEnVue } from './objetPrevu';

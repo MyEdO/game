@@ -21,7 +21,7 @@
  *                   Pénitence achevée (`tickPenitence`), inerte ailleurs.
  *
  * Les échelles sont MUTUELLEMENT EXCLUSIVES par construction (un sort a une durée en Rounds OU en
- * minutes/heures/jours, jamais les deux — cf. `combatFlow` : `clockMin` n'est calculé que si `rounds`
+ * minutes/heures/jours, jamais les deux — cf. `combat/` : `clockMin` n'est calculé que si `rounds`
  * est absent), ce que l'union discriminée reflète exactement.
  */
 export type Duration =

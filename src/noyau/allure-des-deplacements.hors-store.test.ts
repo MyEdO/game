@@ -11,7 +11,7 @@ import { createHero } from '../engine/character';
 import { testScene } from '../scenes/test-fixture';
 import { effectiveMovement } from '../engine/encumbrance';
 import { cliquerSurLeCombattant } from './combatOrParty';
-import { poserLeRecul } from './combatFlow';
+import { poserLeRecul } from './combat/coup';
 import { bus, EVT, type ChargeDeDeplacement } from './bus';
 import type { Combatant } from '../engine/types';
 import { avanceEtapeCascade } from './cascade.testkit';

@@ -24,9 +24,11 @@ import { garanti } from '../../lib/garanti';
 import { libelleDeLEntite } from '../codex/humanize';
 import { drainPendingLog } from '../combatEffects';
 import { journaliser } from '../combatLog';
-import {
-  armerLaSuite, attackPlan, budgetDeCharge, declarerLaCharge, markActed, maybeRunEnemyTurn, noteApproachMove, porteursDuDeplacement,
-} from '../combatFlow';
+import { armerLaSuite, maybeRunEnemyTurn } from './enchainement';
+import { attackPlan } from './resolution';
+import { budgetDeCharge } from './deplacement';
+import { declarerLaCharge } from './gratuites';
+import { markActed, noteApproachMove, porteursDuDeplacement } from './tourPilote';
 import type { AttackOption } from '../combatManeuvers';
 import { tourEnCoursDe, type BattleState } from '../etat';
 import type { Get, Set } from '../flowTypes';

@@ -1,6 +1,6 @@
 /**
  * Dispatcher PUR des capacités de TALENTS (LDB 10) : agrège les champs du registre par porteur
- * (niveau = `times` du talent) et expose des helpers typés consommés par combat.ts / combatFlow /
+ * (niveau = `times` du talent) et expose des helpers typés consommés par combat.ts / combat/ /
  * rollFlowSpecs / store. Aucune mutation. Même patron que `engine/qualities/dispatch.ts`.
  */
 import type {

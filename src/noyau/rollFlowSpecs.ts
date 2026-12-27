@@ -93,26 +93,15 @@ import { paresseux } from '../lib/paresseux';
 import { garanti } from '../lib/garanti';
 import { zoneEnPose } from './targetingHolder';
 import { nomEnVue } from './visionDuGroupe';
-import {
-  lancerLAttaque,
-  lancerLIncantation,
-  renoncerALIncantation,
-  jeterLAttaqueEnAttente,
-  jeterLIncantation,
-  attackWeaponOf,
-  firedWeapon,
-  effectiveSpellOf,
-  disengageOutcome,
-  jetNaturelDIncantation,
-  clearApproachMoves,
-  overcastReset,
-  surincantationDuMoteur,
-  defenseEnv,
-  previewAttack,
-  previewCast,
-  ligneDeDefense,
-  corpsACorpsFige,
-} from './combatFlow';
+import { lancerLAttaque, renoncerALIncantation } from './combat/enchainement';
+import { lancerLIncantation, jeterLIncantation, jetNaturelDIncantation, surincantationDuMoteur } from './combat/incantation';
+import { jeterLAttaqueEnAttente } from './combat/resolution';
+import { attackWeaponOf, firedWeapon } from './combat/arme';
+import { effectiveSpellOf, overcastReset } from './combat/surincantation';
+import { disengageOutcome, corpsACorpsFige } from './combat/deplacement';
+import { clearApproachMoves } from './combat/tourPilote';
+import { defenseEnv } from './combat/environnement';
+import { previewAttack, previewCast, ligneDeDefense } from './combat/apercu';
 import {
   bestDefenseMode,
 } from './combatManeuvers';

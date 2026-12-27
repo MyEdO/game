@@ -1140,7 +1140,7 @@ export interface ActiveEffect {
    *  `effetDeDeuxJets`. LDB 41 l.170 */
   deuxJets?: GenreDeDeuxJets[];
   /** Les `deuxJets` ne valent qu'à la prochaine Blessure critique que le porteur inflige, dont le tirage les consomme
-   *  (`combatFlow.pushDeviationStep`). CRB 066 l.175 */
+   *  (`combat/critique.pushDeviationStep`). CRB 066 l.175 */
   deuxJetsUneFois?: true;
   /** « Ne subit aucune pénalité causée par les États » (Endurance de l'anachorète, LDB 42) —
    *  lu par combatTestPenalty/testStatePenalty. */
@@ -1159,7 +1159,7 @@ export interface ActiveEffect {
    *  `chanceInterdite`). Lu par `chanceInterdite` (engine/skills). Lustria 83 l.126 ; CRB 047 l.77 */
   chanceInterdite?: CharKey | 'toute';
   /** Au plus `plafond` points de Chance regagnés à la fois (op `regainDeFortune`), lu par `varierLaReserve` et
-   *  `restoreFortune` ; levé par la trahison (`leverParLaTrahison`, noyau/combatFlow) ou consommé au regain, selon `jusqua`.
+   *  `restoreFortune` ; levé par la trahison (`leverParLaTrahison`, noyau/combat/coup) ou consommé au regain, selon `jusqua`.
    *  CRB 070 l.206 ; CRB 065 l.67 */
   regainDeFortune?: { plafond: number; jusqua: 'intermedeOuTrahison' | 'prochainRegain' };
   /** Chaque point de Chance que dépense le porteur lui donne 1 Point de Corruption (op `fortuneCorruptrice`), lu par
@@ -1168,7 +1168,7 @@ export interface ActiveEffect {
   /** L'aire hors de laquelle l'effet prend fin (op marquée `dansLAire`). CRB 070 l.173 */
   aire?: AireDEffet;
   /** La première Maladresse du porteur est ignorée, et l'effet consommé (op `maladresseIgnoree`). Consommé à la
-   *  Maladresse d'arme et à l'Incantation imparfaite mineure (`maladresseIgnoree`, noyau/combatFlow). CRB 047 l.21 */
+   *  Maladresse d'arme et à l'Incantation imparfaite mineure (`maladresseIgnoree`, noyau/combat/passive). CRB 047 l.21 */
   maladresseIgnoree?: true;
   /** Le premier coup qui touche le porteur compte deux fois son Bonus d'Endurance, et l'effet est consommé (op
    *  `premierCoupAmorti`). LSS 42 l.65 */
@@ -2478,7 +2478,7 @@ export interface Combatant {
   /** La cause de sa dernière chute à 0 Blessure, quand le chemin la dit : celle qu'`onZeroWounds` porte (`zeroNotifie`).
    *  EDOC 13 l.443 */
   reduitAZero?: { source?: EffectSource };
-  /** Le dernier coup d'arme encaissé (`marquerLeCoup`, `noyau/combatFlow.ts`) : son auteur et son type d'attaque, jusqu'au
+  /** Le dernier coup d'arme encaissé (`marquerLeCoup`, `noyau/combat/critique.ts`) : son auteur et son type d'attaque, jusqu'au
    *  balayage des mises hors de combat, qui le lit pour `onKill`. TOS 29 l.9 ; #7492 */
   dernierCoup?: { par: string; attaque: Weapon['type'] };
   /** Les ids des adversaires que ce combattant a mis hors de combat dans la rencontre (`onKill`). #5347 */

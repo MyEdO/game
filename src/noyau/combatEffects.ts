@@ -247,21 +247,13 @@ import { contractDiseaseOnce, exposerALaMaladie, applyContraction, expositionSan
 import { HEAL_SKILL, SOIN_AUX_ANIMAUX } from '../engine/healing';
 import { ouvrirLeMedecin, refusDeSoins } from './medicFlow';
 import { pratiqueLActe, refusDeLActeALInfirmerie, type MedicNpc } from './acteDeSoin';
-import {
-  crochetDePoussee,
-  crochetDuCavalier,
-  crochetDeTeleportation,
-  crochetDeZoneDeplacee,
-  crochetDeZone,
-  crochetsDInvocation,
-  crochetDImparfaite,
-  crochetDeLOups,
-  crochetDeLaFrayeur,
-  ouvrirLeNombreDAttaquesSubies,
-  contagionsDues,
-  ouvrirLesContagions,
-  refusDuLancer,
-} from './combatFlow';
+import { crochetDePoussee, crochetDImparfaite } from './combat/enchainement';
+import { crochetDuCavalier, crochetDeTeleportation, crochetsDInvocation, crochetDeLaFrayeur } from './combat/crochets';
+import { crochetDeZoneDeplacee, refusDuLancer } from './combat/incantation';
+import { crochetDeZone } from './combat/coup';
+import { crochetDeLOups } from './combat/passive';
+import { ouvrirLeNombreDAttaquesSubies } from './combat/attaque';
+import { contagionsDues, ouvrirLesContagions } from './combat/finDeCombat';
 import { crochetsDeBlessure } from './combat/perteHorsCoup';
 import { crochetDuTourPerdu } from './mount';
 import { activeSeaPrecipitation, openPortAt, setVesselHull } from './seaVoyageFlow';
@@ -571,7 +563,7 @@ import { deDeReactionAuStatut, deDuCapricieux } from '../data/schemas/catalogue/
 // (setFlag/journal/dons/transitions/tests/soins…) + la brique de butin ATTRIBUABLE
 // (`gearFromEffects`/`applyEffectsLoot`/`attribuerLaLigne`), les déclencheurs de zone
 // (`checkTriggers`) et l'empilement des révélations en étapes d'affichage (`pushReveal`).
-// Module FEUILLE — n'importe RIEN de combatFlow.
+// Module FEUILLE — n'importe RIEN de combat/.
 
 /**
  * SÉQUENCE D'ACCUEIL d'une révélation (#942 L8) — évaluée sur l'état qui reçoit l'étape :
@@ -1144,7 +1136,7 @@ export type SignalDeSuite = typeof MAIN_RENDUE | undefined;
  * - la suite d'une sortie d'hôte (`cascade.sortirDeLHote`, `jetValider('attaque')` et `jetValider('defense')`,
  *   #5636) : un coup suspendu sur une ÉTAPE (sauvegarde, Déviation) l'a poussée dans la fenêtre d'insertion de
  *   l'hôte, et le curseur avance DESSUS.
- * - l'applier du dernier dé d'une Maladresse (`combatFlow.appliquerLeDeDeLaCasse`) : l'après-coup qui tient
+ * - l'applier du dernier dé d'une Maladresse (`combat/registre.appliquerLeDeDeLaCasse`) : l'après-coup qui tient
  *   la main a poussé ses étapes DERRIÈRE la sienne, et le curseur avance dessus.
  *
  * Ce qui suit AILLEURS (horloge, dialogue, retrait de décor, seam de Test raté) n'est PAS exempté :
@@ -1915,7 +1907,7 @@ export const genreDeCible = (on: EffectOp['on']): string | undefined => (typeof 
  * les `on` que le marcheur de sa racine honore, sous le libellé du RÔLE réel. Sa PREMIÈRE entrée est le
  * `on` d'une feuille qui n'en porte pas.
  *  - `scene` : handler `ops` (`EFFECT_HANDLERS.ops`, `effectTargets`) ;
- *  - `sort` : `runCastFlow` sur `spellFlowFor(…, 'target' | 'caster')` (`combatFlow.ts`), sa feuille du navire par `appliquerAuNavire` ; et le sacrifice et l'échec d'un
+ *  - `sort` : `runCastFlow` sur `spellFlowFor(…, 'target' | 'caster')` (`combat/lancer.ts`), sa feuille du navire par `appliquerAuNavire` ; et le sacrifice et l'échec d'un
  *    Rituel (`jouerPuis`, `rituelFlow.ts`) ;
  *  - `declenche` : `runPureFlowLines(cible, porteur, …)` (`triggeredEffects.ts`), les témoins cuits par `figerLEvenement` ; un Flow à `test` passe
  *    par la porte `routeTriggeredTest` (voie routée) ou par `resolveInlineFlowTest` (entretien hors combat) ; et le Flow
@@ -1923,7 +1915,7 @@ export const genreDeCible = (on: EffectOp['on']): string | undefined => (typeof 
  *    du Tableau d'Ivresse (`drunkenness.json`) ; et le Test qu'impose la chute (`regles.json`, `onTestImpose`) ; et le prix d'une bête
  *    forcée (`incidents-monture.json`, `payerLePrixDuJour`, `journeeEnSelle.ts`) ;
  *  - `critique` : `routeTriggeredTest(victime, victime, …)`, depuis `applyCriticalToTarget` et
- *    `openCombatEndCascade` (`combatFlow.ts`) ;
+ *    `openCombatEndCascade` (`combat/finDeCombat.ts`) ;
  *  - `maladie` : `spellOps(node.fail, 'target')` (`engine/disease.ts`, `opsDeLEchec`), et `flattenFlow` de la branche
  *    d'échec d'un Test à la fin d'un symptôme (`aLaFin`, applier `maladie-fin-de-symptome`, `noyau/restFlow.ts`)
  *    et de la `persistance` d'un symptôme (`applyDiseasePersist`, `engine/disease.ts`) ;
@@ -4536,7 +4528,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
       // Le PNJ de scène incante hébergé : ses écritures et ses étapes le trouvent parmi les acteurs en jeu.
       const caster = hebergerLePnjGarde(get, set, get().scene?.id, lancer.caster);
       if (forcer) {
-        // Exécuteur déclaré par `combatFlow` (table `lancerLeSortGaranti`). #98
+        // Exécuteur déclaré par `combat/enchainement` (table `lancerLeSortGaranti`). #98
         for (const line of tablesPosees().lancerLeSortGaranti(get, set, caster, target, spell.id)) env.get().ecrireAuJournal(line, env.porteurId);
       } else tablesPosees().lancerLeSort(get, set, caster, target, spell.id);
       libererLesPnjsHeberges(get, set);

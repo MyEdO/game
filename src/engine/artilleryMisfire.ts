@@ -1,7 +1,7 @@
 import { findTableEntry } from './tables';
 import { collectionDuCatalogue, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 
-/** id de la table dans les tables tirables (`tablesTirables`, `noyau/combatFlow.ts`) — ÉCRITURE
+/** id de la table dans les tables tirables (`tablesTirables`, `noyau/combat/`) — ÉCRITURE
  *  UNIQUE, lue par la déclaration comme par la demande de dé de la grappe d'Oups ! (`desDOups`). */
 export const TABLE_SALVE_MISFIRE = 'artillerie-salve-incident';
 

@@ -5,7 +5,7 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { it, expect } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { aiTurnLog, clearAiTurnLog } from './combatFlow';
+import { aiTurnLog, clearAiTurnLog } from './combat/journalIA';
 import { fenetreDuJeu } from './combatAuto';
 import { groupeDeScenario } from '../scenes/test-scenarios/_heros';
 import { testScene } from '../scenes/test-fixture';

@@ -1,7 +1,7 @@
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { startleOnStormAtCombatStart } from './combatFlow';
+import { startleOnStormAtCombatStart } from './combat/meteo';
 import { stacks, hasCondition, COND } from '../engine/conditions';
 import type { Combatant } from '../engine/types';
 import type { BattleState } from './etat';

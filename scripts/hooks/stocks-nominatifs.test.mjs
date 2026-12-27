@@ -165,7 +165,7 @@ test('périmètre — les porteurs de stock, et eux seuls', () => {
   assert.equal(estPorteurDeStock('scripts/guards/raw-blind-refs-stock.json'), true, 'stock nominatif tenu hors du dossier `raw/` par `rawRefIntegrity.mjs`')
   assert.equal(estPorteurDeStock('scripts/guards/lib/decisions-baseline.json'), true, 'stock NOMINATIF de sites du détecteur de commentaires')
   assert.equal(estPorteurDeStock('knip-exports-baseline.json'), true, 'gel d\'exports à clés-chemins, à la RACINE')
-  assert.equal(estPorteurDeStock('src/noyau/combatFlow.ts'), false, 'un module de prod n\'est pas un stock')
+  assert.equal(estPorteurDeStock('src/noyau/combat/registre.ts'), false, 'un module de prod n\'est pas un stock')
   assert.equal(estPorteurDeStock('docs/architecture.md'), false)
 })
 
@@ -540,7 +540,7 @@ test('entrée — le cas FONDATEUR : une clé de registre en NOM DE FICHIER nu',
 })
 
 test('entrée — tuple dont le fichier est la CLÉ ou la QUEUE', () => {
-  assert.equal(estEntreeNominative("  ['src/noyau/combatFlow.ts', { n: 32, kind: 'mixte' }],"), true)
+  assert.equal(estEntreeNominative("  ['src/noyau/combat/registre.ts', { n: 32, kind: 'mixte' }],"), true)
   assert.equal(estEntreeNominative("  ['CritEscalation', 'onRepeat', 'src/engine/critical.ts:325'],"), true)
 })
 
@@ -614,7 +614,7 @@ test('croissance — un diff qui n’est PAS une chaîne LÈVE, et un « 0 » ne
 })
 
 test('croissance — hors fichier PORTEUR, la règle se tait', () => {
-  assert.deepEqual(croissanceDesStocks(diffDe('src/noyau/combatFlow.ts', [ENTREE_A, ENTREE_B]), REPLI), [])
+  assert.deepEqual(croissanceDesStocks(diffDe('src/noyau/combat/registre.ts', [ENTREE_A, ENTREE_B]), REPLI), [])
 })
 
 test('CLIQUET — le message couvre le fichier s il annonce le BON compte et un motif', () => {
@@ -775,7 +775,7 @@ test('portée — le RETRAIT se juge sur le PRÉ-image : retirer une fixture ne 
 // ARGUMENT d'un appel est local — le corps d'un `test`/`it`/`describe`, pas une déclaration.
 test('portée — aucune ENVELOPPE ne cache un stock de module', () => {
   const f = 'scripts/guards/lib/xStock.mjs'
-  const E = ["  'src/noyau/combatFlow.ts',", "  'src/hote/RollShell.tsx',", "  'src/hote/Tabs.tsx',"]
+  const E = ["  'src/noyau/combat/registre.ts',", "  'src/hote/RollShell.tsx',", "  'src/hote/Tabs.tsx',"]
   const diff = [
     `diff --git a/${f} b/${f}`, `--- a/${f}`, `+++ b/${f}`, `@@ -2,0 +2,${E.length} @@`, ...E.map((e) => `+${e}`),
   ].join('\n')
@@ -805,7 +805,7 @@ test('portée — aucune ENVELOPPE ne cache un stock de module', () => {
 /** Les quatre formes de stock du dépôt, et les lignes (1-based) où vivent leurs entrées. */
 const FORMES = {
   'tableau de chaînes': {
-    corps: ['const STOCK = [', "  'src/noyau/combatFlow.ts',", "  'src/hote/Tabs.tsx',", ']'],
+    corps: ['const STOCK = [', "  'src/noyau/combat/registre.ts',", "  'src/hote/Tabs.tsx',", ']'],
     entrees: [2, 3],
   },
   'tableau d’objets': {

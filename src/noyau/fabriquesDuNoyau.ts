@@ -103,7 +103,7 @@ import { creerActionsDeLaPlongee } from './plongee';
 import { choixDeLaSemaineEnMer, creerActionsDesActivitesEnMer, validationsDeLaSemaineEnMer } from './seaActivities';
 import type { BattleState, NetState, ShootingStanceKey } from './etat';
 import type { ModeDeTouche } from '../data/schemas/grammaire/valeurs';
-import type { AttackPlan, MovementResolution } from './combatFlow';
+import type { AttackPlan, MovementResolution } from './combat/deplacement';
 import type {
   CounterDeclaration,
   EnchainementDuCoup,

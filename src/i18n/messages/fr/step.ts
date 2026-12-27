@@ -54,7 +54,7 @@ export const step = {
   'step.dispersion.direction': 'Dispersion : direction',
   'step.dispersion.distance': 'Dispersion : distance',
   // ── #1318 V8a₁ — LIBELLÉS D'ÉTAPE de cascade (`step.*`). Namespace DISTINCT de `out.*` (narration
-  // d'ISSUE, l.462) et de `cf.*`/`cs.*` (narration de combatFlow/combatSlice) : une étape se NOMME
+  // d'ISSUE, l.462) et de `cf.*`/`cs.*` (narration de combat/ et combatSlice) : une étape se NOMME
   // avant tout jet, alors que ces deux-là racontent ce qui vient d'arriver. Patrons byte-identiques
   // aux littéraux d'origine (stock gelé par `src/player-text-ratchet.test.ts`).
   // Les trois premiers sont les GABARITS que les fabriques du seam (`noyau/rollSeam.ts`) rendent.

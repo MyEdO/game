@@ -16,7 +16,9 @@ import { catalogueDuBanc, mettreLeMJ, ouvrirLeBanc, SANS_DEROUTE, type Banc } fr
 import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
 import { lesDesA } from './battleRng.testkit';
 import { donnerUnTourNeuf, heroDuDuel, MELEE } from './combatDeTest.testkit';
-import { aiTurnLog, applyCast, checkBattleOver, clearAiTurnLog, cloreLeCombatQuitte, runEnemyAI } from './combatFlow';
+import { aiTurnLog, clearAiTurnLog } from './combat/journalIA';
+import { applyCast, runEnemyAI } from './combat/enchainement';
+import { checkBattleOver, cloreLeCombatQuitte } from './combat/finDeCombat';
 import { subirLesCritiques } from './critiqueDeNavire.testkit';
 import type { CampaignVessel } from './etat';
 import { buildScene } from './mapSpec';

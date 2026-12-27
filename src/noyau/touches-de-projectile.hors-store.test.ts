@@ -6,7 +6,9 @@
 import { describe, expect, it } from 'vitest';
 import { JEU_DE_TEST_5E, SANS_DEROUTE, catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineCascade, type PoseDe } from './cascade.testkit';
-import { applyCast, buildAiInput, castCommitZone, castTargetBlock, openRoundEndCascade } from './combatFlow';
+import { applyCast, castCommitZone, openRoundEndCascade } from './combat/enchainement';
+import { buildAiInput } from './combat/vueIA';
+import { castTargetBlock } from './combat/incantation';
 import { decayZones } from './monde/zones';
 import { poserLesSorts, sortDeTest } from './sortDeTest.testkit';
 import { emptyScene } from './monde/scene';

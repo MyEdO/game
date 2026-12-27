@@ -2392,7 +2392,7 @@ export const formuleNommee = nommerNoeud(z.lazy(() => formulaSchema), { label: '
 
 /** Terme « (Points de Péché) » du porteur du jet — `LDB 40 l.58/62/65/68/73/75`. Lié à
  *  l'EXPANSION d'une rangée de Colère des dieux (`engine/miscast.ts::lierLesOps`), jamais à
- *  l'application de l'op : le Péché est expié AVANT `applyOps` (`noyau/combatFlow.ts`). */
+ *  l'application de l'op : le Péché est expié AVANT `applyOps` (`noyau/combat/`). */
 export const sinPointsSchema = nommerChamps(z.strictObject({ sinPoints: z.literal(true) }), { sinPoints: { label: "Points de Péché" } });
 
 /** `Formula` du dialecte de la Colère des dieux : leur SOMME — la seule composition que le livre imprime

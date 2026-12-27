@@ -136,7 +136,7 @@ const ROLL_LABEL_RX = /rollLabel:\s*(['"])((?:\\.|(?!\1)[\s\S])*?)\1/g;
  *
  *  DEUX trous de la première écriture, refermés à la micro-passe (chacun laissait ré-ouvrir la fuite) :
  *  la clé PARAMÉTRÉE (`t('cle', { … })` — la parenthèse ne fermait pas juste après la clé) et l'ALIAS
- *  `tr(` (les fichiers où `t` est un identifiant local — `combatFlow`, `trauma`, `seaVoyageFlow`). */
+ *  `tr(` (les fichiers où `t` est un identifiant local — `combat/registre`, `trauma`, `seaVoyageFlow`). */
 const ROLL_LABEL_KEY_RX = /rollLabel:\s*t\s*r?\(\s*'([^']+)'\s*[,)]/g;
 
 /** Rend les `rollLabel` littéraux qui nomment autre chose qu'une Compétence (exporté pour la preuve

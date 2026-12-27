@@ -326,7 +326,7 @@ const repondant = (id: string, result: unknown): ParticipantDeJetFige[] => [{ id
 export const JET_FIGE = {
   defense: (pd: PendingDefense): JetFige => ({ ownerId: pd.attackerId, participants: repondant(pd.defenderId, pd.result) }),
   /** Les répondants de l'incantation : l'opposition de cible, et les candidats au Contre-sort dont la déclaration
-   *  reste due (`attendus`, `combatFlow.contreSortAttendu`), à qui le jet du lanceur reste caché. Fiche
+   *  reste due (`attendus`, `combat/contreSort.contreSortAttendu`), à qui le jet du lanceur reste caché. Fiche
    *  `user-doctrine-declaration-avant-jets` */
   incantation: (s: Pick<Jeu, 'pendingCastOpposition'>, pc: PendingCast, attendus: readonly { id: string }[]): JetFige => ({
     ownerId: pc.casterId,

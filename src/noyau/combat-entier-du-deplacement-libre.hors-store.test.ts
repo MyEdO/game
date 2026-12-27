@@ -12,7 +12,7 @@ import { nouvelEntete, ouvrirLaPartie } from '../hote/partieDeTest';
 import { choisirSansJoueur, jouerLaRencontre } from '../hote/rencontre';
 import { JEU_DE_TEST, SANS_DEROUTE } from './banc.testkit';
 import { portesDuMobile } from './marcheDuGroupe';
-import { activeCombatant } from './combatFlow';
+import { activeCombatant } from './combat/arme';
 import * as empreinte from './monde/footprint';
 import * as chemins from './monde/path';
 import * as cases from './monde/scene';

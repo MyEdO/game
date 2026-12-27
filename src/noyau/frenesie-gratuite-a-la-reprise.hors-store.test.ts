@@ -5,7 +5,7 @@ import { testScene } from '../scenes/test-fixture';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { heroFaceAUnEnnemi } from './combatDeTest.testkit';
 import { imposerLesD100 } from './battleRng.testkit';
-import { doAttack } from './combatFlow';
+import { doAttack } from './combat/enchainement';
 import { armeDeTest } from '../engine/objetsDeTest.testkit';
 import { reglerLaPartie } from './reglesDeLaPartie.testkit';
 import { avanceEtapeCascade } from './cascade.testkit';

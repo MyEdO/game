@@ -41,13 +41,9 @@ import type {
 } from './designations';
 import { domainesEnAttente, offreDeLIncantation, type ReglageOffertDeLIncantation } from './reglagesDIncantation';
 import { sequenceAbandonOf } from './sequenceCore';
-import {
-  feinteDuCoupEnAttente,
-  localisationAuPalierEnAttente,
-  manoeuvreOfferte,
-  tourbillonOffert,
-  tirImposeEnAttente,
-} from './combatFlow';
+import { feinteDuCoupEnAttente, tirImposeEnAttente } from './combat/environnement';
+import { localisationAuPalierEnAttente } from './combat/resolution';
+import { manoeuvreOfferte, tourbillonOffert } from './combat/arme';
 import { candidatsDeLEtape, plusieursParticipants } from './rollSeam';
 import { inBattleId } from './monde/combatants';
 import { porteurDeLObjet } from './monde/carrier';

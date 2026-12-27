@@ -12,7 +12,9 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import type { BattleState, GesteDeSuite } from './etat';
-import { advanceTurn, aiTurnLog, clearAiTurnLog, finalizeHeroDeath, instantaneAvantLeCoup, maybeRunEnemyTurn } from './combatFlow';
+import { advanceTurn, maybeRunEnemyTurn } from './combat/enchainement';
+import { aiTurnLog, clearAiTurnLog } from './combat/journalIA';
+import { finalizeHeroDeath, instantaneAvantLeCoup } from './combat/critique';
 import { appliquerLIntentionDUnSiege } from './intentionsDeSiege';
 import { readCorpus } from '../../scripts/guards/lib/sourceCorpus.mjs';
 import { seedBattleRng } from './battleRng';
@@ -783,6 +785,6 @@ describe('#3059 — la Charge d’un héros MANUEL fait « être Chargé » ; sa
         appels.push(`${rel}:${fonction}`);
       }
     }
-    expect(appels.sort()).toEqual(['src/noyau/combatFlow.ts:declarerLaCharge']);
+    expect(appels.sort()).toEqual(['src/noyau/combat/gratuites.ts:declarerLaCharge']);
   });
 });

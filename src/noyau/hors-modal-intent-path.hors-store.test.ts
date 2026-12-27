@@ -42,7 +42,7 @@ const mk = (id: string, kind: 'heros' | 'ennemi', pos: { x: number; y: number })
      resolve: 2, fortune: 2, armour: ARM(), movement: 4 }) as unknown as Combatant);
 
 /** Arène coop : `h2` (siège 1) au contact de `e1`/`e2` et ACTIF ; `h3` (siège 2) est la VICTIME dont
- *  le `destin` s'ouvre par-dessus. `turn: -1` = pause de début de Round (combatFlow:5959) : aucun
+ *  le `destin` s'ouvre par-dessus. `turn: -1` = pause de début de Round (combat/) : aucun
  *  combattant actif — l'état RÉEL pendant `pendingRoundStart`. */
 function setup(net: Record<string, unknown> = {}, turn = 0) {
   seedBattleRng(7);

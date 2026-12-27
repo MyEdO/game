@@ -141,7 +141,7 @@ function sousLeChoixDuLancement(flow: Flow<unknown>, chemin: readonly (string | 
   return porteur && porteur === noeud ? chemin.slice(rang + 3) : chemin;
 }
 
-/** La zone d'un sort est posée par `placeSpellZone`, et son rebond déclaré par `applyCast` (`noyau/combatFlow.ts`), qui
+/** La zone d'un sort est posée par `placeSpellZone`, et son rebond déclaré par `applyCast` (`noyau/combat/enchainement.ts`), qui
  *  les lisent aux feuilles `on: caster` : des zones, un seul vortex, et un rebond par sort, chacun dans une feuille `on: caster` de premier
  *  niveau, d'une option du choix fait au lancement (`choixDuLancement`), ou, pour la zone, de chaque branche d'un « si » sur le lanceur
  *  (`zonesDuSort`), joués quelle que soit l'issue d'un Test ; la zone sans `durationRounds`, qu'elle tient du sort. #5676 #5698 ; TT 11 l.200 */
@@ -190,7 +190,7 @@ function refuserLeGabaritHorsDUneSource(flow: Flow<unknown>, ctx: z.RefinementCt
   });
 }
 
-/** Une répartition se joue une fois par lancer, après ses cibles (`applyCast`, `noyau/combatFlow.ts`) : jamais sous un Test,
+/** Une répartition se joue une fois par lancer, après ses cibles (`applyCast`, `noyau/combat/enchainement.ts`) : jamais sous un Test,
  *  un choix joué par cible, une autre répartition ou le Flow que porte une op. Le choix fait au lancement (`choixDuLancement`) se joue une fois au lancer.
  *  VDM 06 l.427 */
 function refuserLaRepartitionHorsDuLancer(flow: Flow<unknown>, ctx: z.RefinementCtx, chemin: readonly (string | number)[] = []): void {

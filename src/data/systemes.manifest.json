@@ -4,7 +4,7 @@
     "type": "systemes.manifest",
     "label": "Combat (arène tactique)",
     "modules": [
-      "src/noyau/combatFlow.ts",
+      "src/noyau/combat/registre.ts",
       "src/noyau/combatHooks.ts",
       "src/noyau/combatSlice.ts",
       "src/noyau/combatSetup.ts",
@@ -12,7 +12,7 @@
     ],
     "etat": "complet",
     "ticket": null,
-    "notes": "Barils combatFlow + hooks universels combatHooks.ts (docs/combat-events-coherence.md)."
+    "notes": "Flux de combat (`src/noyau/combat/`) + hooks universels combatHooks.ts (docs/combat-events-coherence.md)."
   },
   {
     "id": "magie",

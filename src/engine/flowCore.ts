@@ -1066,7 +1066,7 @@ export type JetFixe<K extends 'skill' | 'difficulty' = never> = z.output<typeof 
  */
 export type Flow<E = EffectOp, T = FlowTest, C = CoutDuChoix, D = Condition> = ArbreDeFlow<E, T, C, D>;
 
-/** Mot RÉSERVÉ de `scheduleRespawn.creature`, la créature DÉFUNTE elle-même (`noyau/combatFlow › programmerLaReconstitution`). */
+/** Mot RÉSERVÉ de `scheduleRespawn.creature`, la créature DÉFUNTE elle-même (`noyau/combat/crochets › programmerLaReconstitution`). */
 export const SELF_REF = 'self';
 /** Une donnée (effets, passifs, variantes) lit-elle l'argument de son instance quelque part : par le gabarit `ARG_TEMPLATE`,
  *  ou par un Test `argGroup` ? Une option à source d'entrées (`parmi`) remplit le sien. */
@@ -1100,7 +1100,7 @@ export const EMPTY_FLOW = gelerLaConstante<{ kind: 'sequence'; etapes: [] }>({ k
 /** DÉCLENCHEUR d'un effet déclenché : la sortie d'`effectTriggerSchema` (`data/schemas/grammaire/mecanique.ts`). */
 export type EffectTrigger = z.output<typeof effectTriggerSchema>;
 
-/** Les déclencheurs où `resolveFreeAttacks`, ou `jouerLesAttaquesDeFin` à la fin du combat (`noyau/combatFlow.ts`), joue
+/** Les déclencheurs où `resolveFreeAttacks`, ou `jouerLesAttaquesDeFin` à la fin du combat (`noyau/combat/finDeCombat.ts`), joue
  *  l'attaque gratuite d'un effet déclenché, dont le `trigger` les lit : à tout autre, le bus (`applyTriggeredEffects`) saute le Flow qui en porte une. #5676 */
 export const DECLENCHEURS_D_ATTAQUE_GRATUITE = ['onHit', 'onCharged', 'onGainCondition', 'onCombatEnd'] as const satisfies readonly EffectTrigger[];
 export type DeclencheurDAttaqueGratuite = (typeof DECLENCHEURS_D_ATTAQUE_GRATUITE)[number];

@@ -22,7 +22,7 @@ import { catalogueDuBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
 import { lesDesA } from './battleRng.testkit';
 import { avanceEtapeCascade, draineCascade, type PoseDe } from './cascade.testkit';
 import { codexLookupById, type CodexRow } from './codex/registry';
-import { atteintsDuCoup } from './combatFlow';
+import { atteintsDuCoup } from './combat/critique';
 import { refusDeLaManoeuvre, refusDeLaPiece } from './combatManeuvers';
 import { cliquerSurLeCombattant } from './combatOrParty';
 import { apaiser, avancer, corpsDuBanc, homme, lancerLEngin, MENER, tourDe, type Mise, type Station } from './enginQuiEperonne.testkit';

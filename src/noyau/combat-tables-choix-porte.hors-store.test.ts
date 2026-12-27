@@ -3,9 +3,10 @@ import { poserLElan } from '../engine/elan';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import {
-  applyCoupCritiqueSec, instantaneAvantLeCoup, applyAttackResult, applyMiscast, applyBladeTrap, startDisengage, STRUCTURE_CRIT_TABLE,
-} from './combatFlow';
+import { applyCoupCritiqueSec, applyAttackResult, applyMiscast } from './combat/enchainement';
+import { instantaneAvantLeCoup, STRUCTURE_CRIT_TABLE } from './combat/critique';
+import { applyBladeTrap } from './combat/piege';
+import { startDisengage } from './combat/deplacement';
 import { displayStep, hostStep, tableStep } from './rollSeam';
 import { stepInteraction } from './cascade';
 import { fixtureText } from '../i18n/fixtureText';

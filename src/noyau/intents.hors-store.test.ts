@@ -46,7 +46,7 @@ describe('#2724 — table TOTALE des classes coop : une action non classée ne c
   });
 
   it('une ouverture `interne` nomme son site `<module>.<fonction>`', () => {
-    const site: Ouverture = { interne: 'combatFlow.maybeOpenDefense' };
+    const site: Ouverture = { interne: 'combat/defense.maybeOpenDefense' };
     // @ts-expect-error — ouverture muette
     const muette: Ouverture = { interne: '' };
     // @ts-expect-error — aucun site nommé

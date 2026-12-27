@@ -10,7 +10,7 @@ import { FakeTransport } from './transport.testkit';
 import { HostSession, GuestSession } from './session';
 import { ouvrirLeBanc } from '../../noyau/banc.testkit';
 import { appliquerLIntentionDUnSiege } from '../../noyau/intentionsDeSiege';
-import { castSpell } from '../../noyau/combatFlow';
+import { castSpell } from '../../noyau/combat/incantation';
 import { testScene } from '../../scenes/test-fixture';
 import { appliquerLInstantane, instantaneDeLaCoop } from '../../noyau/coop';
 import { fenetreDIncantation, type FenetreDIncantation } from '../../noyau/fenetreDIncantation';

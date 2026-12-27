@@ -151,7 +151,7 @@ export const combat = {
   'formation.devant': 'Devant',
   'formation.derriere': 'Derrière',
   'formation.rang': 'Rang au départ',
-  // ── Phase C : narration du flux de combat (noyau/combatFlow). ──
+  // ── Phase C : narration du flux de combat (noyau/combat/). ──
   'cf.libelleDuSort': 'Incantation / NI {ni}',
   'cf.libelleDeLaPriere': 'Prière',
   'cf.libelleDeLaFrappe': 'Rune',
@@ -199,7 +199,7 @@ export const combat = {
   'vision.horsDeVue': 'Inconnu',
   // La fiche refusée d'un combattant hors de la vue du groupe (`hotes/godot/pont/pont.ts`, `fiche`).
   'vision.ficheHorsDeVue': 'le groupe ne voit pas ce combattant',
-  // #1318 V8c₂ — les DEUX lignes de `combatFlow.ts` que la 7ᵉ forme du garde (`return [ … ]`) a
+  // #1318 V8c₂ — les DEUX lignes de `combat/` que la 7ᵉ forme du garde (`return [ … ]`) a
   // révélées : le fichier était déclaré MIGRÉ, son invariant ZÉRO ne les voyait pas.
   'cf.composanteAbsorbe': "{name} : le composant absorbe l'Incantation Imparfaite Mineure (aucun effet).",
   'cf.mortDuProprietaire': 'mort de {name}',

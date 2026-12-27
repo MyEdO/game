@@ -19,7 +19,7 @@ import type { Combatant, ItemInstance } from '../engine/types';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { battleRng, poserBattleRng } from './battleRng';
 import { avanceJusquAuGenre } from './cascade.testkit';
-import { applyAttackResult } from './combatFlow';
+import { applyAttackResult } from './combat/enchainement';
 import { runFlow } from './combatEffects';
 import { applyMutation, crochetsDeCorruption, gainCorruption } from './corruptionFlow';
 import { EMPTY_FLOW, testFlow } from '../engine/flowCore';

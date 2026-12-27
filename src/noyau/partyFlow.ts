@@ -1,6 +1,6 @@
 /**
  * Actions GROUPE (hors combat) — module à part du store, même patron
- * `(get, set)` que combatFlow : équipement (équiper/transférer), avancement PX
+ * `(get, set)` que combat/ : équipement (équiper/transférer), avancement PX
  * (caractéristiques/compétences/talents/carrière, prothèses), consommables de fiche, butin.
  */
 import { entreeDeDonnee, entreeDeGeste, type Designe, type EntreeDuJournal, type RaisonDuRefus, type SourceDuFait } from '../engine/journal';
@@ -95,7 +95,7 @@ import { faitsDesGriefs } from './griefs';
 import { carriersColocated } from '../engine/cargo';
 import { refuserGeste, refuserGesteDuSiege } from './refusVisible';
 import { portDe, type LaissezPasser } from '../engine/actesReconnus';
-import { objetsPrisEnMain } from './combatFlow';
+import { objetsPrisEnMain } from './combat/pieces';
 import type { GesteRetenu } from './pendings';
 import { franchirLaPorte, retirerLesConsentements } from './infraction';
 import { accomplirLActe, jouerLAugmentation, jouerLePort } from './triggeredEffects';
@@ -249,7 +249,7 @@ import type { PorteeDeCotisation } from '../data/schemas/grammaire/mecanique';
 import { patchAvecIdsNeufs } from './idsDuMonde';
 import { nomDuPorteur, poserLObjet } from './objetsAuSol';
 import { ACTION_GATES, etatDeLaBarre } from './actionRegistry';
-import { finishPlayerAction } from './combatFlow';
+import { finishPlayerAction } from './combat/finDeCombat';
 
 import type { Get, Set, SetDesClesReservees } from './flowTypes';
 import { surfaceTientLaMain, type ArbiterState } from './modalArbiter';
@@ -283,7 +283,7 @@ import type { EtatDAvancement } from './monde/advancement';
 import { activiteDuChangement, refusDuChangementDeCarriere, savoirsDuHeros } from './verdictsDInterlude';
 import { depenserDesActivites } from './opsDIntermede';
 import { memeSpecialisation, type Id, type RefDesignee } from '../data/schemas/grammaire/ref';
-import { applyMiscast } from './combatFlow';
+import { applyMiscast } from './combat/enchainement';
 import { competencesDuTalent } from '../engine/skills';
 import { gainCorruption, ouvrirLaMutationDEntreeDeNiveau, type MutationDEntreeDeNiveau } from './corruptionFlow';
 import { touchActors } from './combatOrParty';

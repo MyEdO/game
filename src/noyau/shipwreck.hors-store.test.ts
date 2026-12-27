@@ -9,7 +9,7 @@ import { t } from '../i18n';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { beginShipwreck } from './shipwreck';
 import { runSeaDay } from './seaVoyageFlow';
-import { checkBattleOver, constaterLesMisesHorsDeCombat } from './combatFlow';
+import { checkBattleOver, constaterLesMisesHorsDeCombat } from './combat/finDeCombat';
 import { vehicleCombatant } from '../engine/vehicle';
 import { lierLaCoqueDeCampagne } from './monde/coqueDeCampagne';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';

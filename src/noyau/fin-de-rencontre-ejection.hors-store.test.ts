@@ -14,7 +14,7 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { finalizeBattle } from './combatFlow';
+import { finalizeBattle } from './combat/finDeCombat';
 import { siegesRequis, quorumAtteint } from './netOwnership';
 import { emptyScene } from './monde/scene';
 import { createHero } from '../engine/character';

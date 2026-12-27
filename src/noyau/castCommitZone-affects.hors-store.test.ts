@@ -1,5 +1,5 @@
 /**
- * `castCommitZone` (`src/noyau/combatFlow.ts`) — `affects` (`SpellTarget` kind:'area',
+ * `castCommitZone` (`src/noyau/combat/enchainement.ts`) — `affects` (`SpellTarget` kind:'area',
  * `src/engine/spellRange.ts`) : la Zone d'Effet déclare EN DONNÉE, par une `Condition` du
  * vocabulaire existant (`src/data/schemas/grammaire/mecanique.ts`), quels candidats elle retient.
  *  - champ absent = LDB 47 l.28 ;
@@ -10,7 +10,7 @@ import { elanFixe } from '../engine/elan.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { castCommitZone } from './combatFlow';
+import { castCommitZone } from './combat/enchainement';
 import { herosDeScenario } from '../scenes/test-scenarios/_heros';
 import type { Combatant } from '../engine/types';
 import type { SpellTarget } from '../engine/spellRange';

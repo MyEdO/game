@@ -8,7 +8,7 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { heroFaceAUnEnnemi } from './combatDeTest.testkit';
-import { openAttackCascade } from './combatFlow';
+import { openAttackCascade } from './combat/attaque';
 import { tickCombatAuto } from './combatAuto';
 import { intentAllowedFor } from './netOwnership';
 import { fermeturesDuFlux } from './verbesOuverts';

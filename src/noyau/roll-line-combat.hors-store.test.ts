@@ -5,7 +5,8 @@ import { inexplique } from './cascade.testkit';
 import { etapeDuGenre } from './cargaison.testkit';
 import { garanti } from '../lib/garanti';
 import { rollLine, assertSeparabilite, SEPARABILITE, type RollLineCombat } from './ligneDeJet';
-import { openCombatEndCascade, openContractionCascade, openAttackCascade } from './combatFlow';
+import { openCombatEndCascade, openContractionCascade } from './combat/finDeCombat';
+import { openAttackCascade } from './combat/attaque';
 import { resolveActGates } from './combat/turnHooks';
 import { forceCrewRole } from './shipManeuver';
 import { attackTestOf, combatBaseValue, combatValue, combineMods, type ModLine } from '../engine/combat';
@@ -154,7 +155,7 @@ describe('Guérison en combat (combatSlice) — canal HORS COMBAT (`testValue`),
   });
 });
 
-describe('Fin de rencontre (combatFlow) — Contraction et Corruption', () => {
+describe('Fin de rencontre (combat/finDeCombat) — Contraction et Corruption', () => {
   it('Contraction hors combat (`openContractionCascade`) : base NUE, Hémorragique −10 à résister à l’Infection mineure (LDB 16 l.105)', () => {
     const patient = hero({
       id: 'pa', label: 'Patient', conditions: [{ id: 'hemorragique', value: 1 }] as never,

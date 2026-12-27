@@ -7,7 +7,7 @@ import { describe, it, expect } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { combattantDeTest, FICHE_DE_TEST } from '../engine/combattantDeTest.testkit';
 import { lesDesA } from './battleRng.testkit';
-import { openCombatEndCascade, finishCombatEnd, contagionsDues, ouvrirLesContagions } from './combatFlow';
+import { openCombatEndCascade, finishCombatEnd, contagionsDues, ouvrirLesContagions } from './combat/finDeCombat';
 import { sleepParty } from './restFlow';
 import { avanceEtapeCascade, draineEtapes } from './cascade.testkit';
 import { applyOps } from '../engine/ops';

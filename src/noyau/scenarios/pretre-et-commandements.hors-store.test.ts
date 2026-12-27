@@ -6,7 +6,7 @@ import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from '../banc.testkit';
 import { avanceEtapeCascade } from '../cascade.testkit';
 import { seedBattleRng } from '../battleRng';
-import { activeCombatant } from '../combatFlow';
+import { activeCombatant } from '../combat/arme';
 import { ADVERSAIRES, HEROS, idDe, RENCONTRE, scenario } from '../../scenes/test-scenarios/pretre-et-commandements';
 
 const CAT = catalogueDuBanc();

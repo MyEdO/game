@@ -6,7 +6,9 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { capterLesEntrees, catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
-import { applyCast, castOvercastAxes, castSpell } from './combatFlow';
+import { applyCast } from './combat/enchainement';
+import { castOvercastAxes } from './combat/surincantation';
+import { castSpell } from './combat/incantation';
 import { resolveManeuver } from './combatManeuvers';
 import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
 import { attaqueDeCle } from '../engine/creatureAttacks';

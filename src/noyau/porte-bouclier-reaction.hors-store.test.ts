@@ -9,7 +9,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { itemFromTrappingById, weaponFromItem } from '../engine/items';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import type { BattleState } from './etat';
-import { applyAttackResult } from './combatFlow';
+import { applyAttackResult } from './combat/enchainement';
 import { shieldReactionCost } from '../engine/combatFeatures/dispatch';
 import { seedBattleRng } from './battleRng';
 import { reglerLaPartie, retablirLaPartie } from './reglesDeLaPartie.testkit';

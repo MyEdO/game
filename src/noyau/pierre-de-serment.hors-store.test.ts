@@ -15,7 +15,7 @@ import { EMPTY_FLOW } from '../engine/flowCore';
 import { combatConditionCtx } from './combat/flowEval';
 import { surnombreSubi } from './combat/surnombre';
 import { simpleTriggeredTestStep, withDerivedStake } from './combat/triggeredTest';
-import { attackEnv } from './combatFlow';
+import { attackEnv } from './combat/environnement';
 import { refusDeConsommer } from './verdictDeConsommation';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import type { Scene } from './monde/scene';

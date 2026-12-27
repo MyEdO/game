@@ -546,7 +546,7 @@ export function fingersLost(c: Combatant, loc: HitLocation, cat: Catalogue = cat
 
 /** Doigts perdus sur la main la PLUS affectée qu'IMPLIQUE `weapon` (`weaponUsesHand`) — 0 si aucune main
  *  impliquée n'a de doigt perdu. Base de l'escalade de Maladresse par doigt perdu (LDB 18 l.251, #144) :
- *  lue par `attackerFumbled`/`defenderFumbled` (combatFlow.ts), jamais un recomptage dupliqué. */
+ *  lue par `attackerFumbled`/`defenderFumbled` (combat/oups.ts), jamais un recomptage dupliqué. */
 export function maxFingersLostForWeapon(c: Combatant, weapon: Weapon, cat: Catalogue = catalogueDuProcessus()): number {
   if (c.traumas?.some((t) => t.crb && partiePerdue(t, cat) === 'doigts')) return 0;
   let max = 0;

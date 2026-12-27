@@ -7,7 +7,9 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineEtLit, avanceEtapeCascade } from './cascade.testkit';
-import { applyCast, checkFocusInterruption, openCastCascade } from './combatFlow';
+import { applyCast } from './combat/enchainement';
+import { checkFocusInterruption } from './combat/focalisation';
+import { openCastCascade } from './combat/incantation';
 import { refLabel } from '../data';
 import { testDeRegle } from '../engine/reglesChiffrees';
 import { imposerLesD100 } from './battleRng.testkit';

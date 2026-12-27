@@ -16,7 +16,7 @@ import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from '../banc.
 import { lesDesA } from '../battleRng.testkit';
 import { MELEE, reluDans } from '../combatDeTest.testkit';
 import { draineCascade } from '../cascade.testkit';
-import { jouerLaManoeuvre } from '../combatFlow';
+import { jouerLaManoeuvre } from './passive';
 import { bus, EVT } from '../bus';
 import { cliquerSurLeCombattant } from '../combatOrParty';
 import type { BattleState } from '../etat';

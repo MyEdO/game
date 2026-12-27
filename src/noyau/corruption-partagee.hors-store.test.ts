@@ -24,7 +24,7 @@ import type { Combatant, EffectSource } from '../engine/types';
 import { testScene } from '../scenes/test-fixture';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { applyLeafOps } from './combatEffects';
-import { openCombatEndCascade } from './combatFlow';
+import { openCombatEndCascade } from './combat/finDeCombat';
 import { fenetreDeCorruption } from './fenetreDeCorruption';
 import { gainCorruption } from './corruptionFlow';
 import { initialNet } from './etat';

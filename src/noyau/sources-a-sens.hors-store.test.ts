@@ -10,7 +10,7 @@ import { ouvrirLeBanc, catalogueDuBanc, catalogueDuJeu5e } from './banc.testkit'
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { initialNet } from './etat';
 import { battleRng, poserBattleRng } from './battleRng';
-import { resolveAttack, victimeEnVue } from './combatFlow';
+import { resolveAttack, victimeEnVue } from './combat/resolution';
 import { emptyScene } from './monde/scene';
 import type { JeuDuNoyau } from './machinerieDuNoyau';
 import { ligneDeRegle, ligneDeValeur } from '../engine/reglesChiffrees';

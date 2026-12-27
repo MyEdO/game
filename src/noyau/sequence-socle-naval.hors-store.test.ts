@@ -50,8 +50,8 @@ describe('Structure d’orchestrateur — garde structurelle (elle ne connaît a
     expect(imports).not.toContain('../engine/pursuit');
     expect(imports).not.toContain('../engine/tavernGame');
     // `rollSeam` contient « sea » : on nomme les MODULES de domaine, pas une sous-chaîne au hasard.
-    const domaines = ['pursuitFlow', 'tavernFlow', 'pursuit', 'tavernGame', 'seaVoyageFlow', 'riverVoyageFlow', 'seaActivities', 'combatFlow', 'travelFlow', 'massBattleFlow'];
-    expect(imports.filter((i) => domaines.includes(i.split('/').pop()!)), 'aucun module de domaine').toEqual([]);
+    const domaines = ['pursuitFlow', 'tavernFlow', 'pursuit', 'tavernGame', 'seaVoyageFlow', 'riverVoyageFlow', 'seaActivities', 'travelFlow', 'massBattleFlow'];
+    expect(imports.filter((i) => domaines.includes(i.split('/').pop()!) || (i.startsWith('./combat/') && i !== './combat/advantagePool')), 'aucun module de domaine').toEqual([]);
   });
 
   it('aucun mot de domaine dans le CODE (la charge utile est opaque au socle)', () => {

@@ -13,7 +13,7 @@ import type { Combatant, ItemInstance } from '../engine/types';
 import { SORT_COMMUN } from '../engine/ventsDeTest.testkit';
 import { testScene } from '../scenes/test-fixture';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { applyAttackResult, applyMiscast } from './combatFlow';
+import { applyAttackResult, applyMiscast } from './combat/enchainement';
 import type { BattleState } from './etat';
 import { PASSE } from './laissezPasser.testkit';
 

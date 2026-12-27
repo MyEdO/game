@@ -22,7 +22,7 @@ import { planDeDescente, planEnMer } from './aubeDeVoyage.testkit';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { lesDesA } from './battleRng.testkit';
 import { avanceJusquAuGenre, draineCascade } from './cascade.testkit';
-import { finalizeBattle } from './combatFlow';
+import { finalizeBattle } from './combat/finDeCombat';
 import { avecLaPosition } from './compagnies';
 import { emptyScene, type Scene } from './monde/scene';
 import { poserLAltitude } from './monde/shipPostes';

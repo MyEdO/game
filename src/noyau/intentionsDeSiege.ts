@@ -95,7 +95,7 @@ export type Ouverture = { parInvite?: Ouvreurs<'invité'>; parMonde?: Ouvreurs<'
   & ({ parInvite: unknown } | { parMonde: unknown } | { interne: unknown });
 const OUVERTURE_DES_FLUX = {
   attaque: { parInvite: ['cliquerLaCase'] },
-  defense: { interne: 'réaction : combatFlow.maybeOpenDefense / openSurfacedDefense' },
+  defense: { interne: 'réaction : combat/defense.maybeOpenDefense / openSurfacedDefense' },
   incantation: { parInvite: ['cliquerLaCase', 'incanterLeSort', 'incanterEnActionGratuite'] },
   desengagement: { parInvite: ['rompreLEngagement'] },
   // Main ensanglantée (AA 07 l.117) : posé par l'ouverture d'attaque (interne) ET par la 2ᵉ frappe à

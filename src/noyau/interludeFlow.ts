@@ -349,7 +349,7 @@ import { ecrireLeGrimoire, jetsDeLIdentite, ecrireLesGrimoires } from '../engine
 import { accomplirLActe, jouerLAugmentation, jouerLIssueDuTest } from './triggeredEffects';
 import { franchirLaPorte } from './infraction';
 import type { FaitAccompli } from '../engine/actesReconnus';
-import { subirLEnergieEtrangere } from './combatFlow';
+import { subirLEnergieEtrangere } from './combat/enchainement';
 import { energieDe } from '../engine/energieEtrangere';
 import { cleDuSortAApprendre } from './depenseDePx';
 import { depenserPx, jouerAchatDeProgression } from './partyFlow';

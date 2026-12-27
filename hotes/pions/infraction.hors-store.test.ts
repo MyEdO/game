@@ -8,7 +8,7 @@ import { zonesDeLEcran } from '../../src/hote/ecran';
 import { fenetreDuCombat } from '../../src/hote/fenetreDeCombat';
 import { fenetreADessiner } from '../../src/hote/gestes';
 import { casesAtteignables, champDuClic, cleDeLaCase, projeter } from '../../src/hote/projection';
-import { zoneSousLeCurseur } from '../../src/noyau/combatFlow';
+import { zoneSousLeCurseur } from '../../src/noyau/combat/incantation';
 import { montrerLaZone, poserLaMain } from './mainDuJoueur';
 import { t } from '../../src/i18n';
 import { ouvrirLeBanc } from '../../src/noyau/banc.testkit';

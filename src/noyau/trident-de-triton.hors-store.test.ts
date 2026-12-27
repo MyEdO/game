@@ -12,7 +12,7 @@ import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { spawnEnemy } from './monde/spawn';
 import { seedBattleRng } from './battleRng';
-import { applyAttackResult } from './combatFlow';
+import { applyAttackResult } from './combat/enchainement';
 import { jouerLaFile } from './critiqueDeNavire.testkit';
 import { emptyScene } from './monde/scene';
 import { critiquesDeNavireDe, jetDe } from '../engine/journal.testkit';

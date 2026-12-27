@@ -1,6 +1,6 @@
 /**
  * Actions MARCHAND (#2, LDB 59/60) — module à part du store, même patron
- * `(get, set)` que combatFlow : ouverture/réassort, panier, achat/vente/réparation, Marchandage
+ * `(get, set)` que combat/ : ouverture/réassort, panier, achat/vente/réparation, Marchandage
  * (Test opposé), Évaluation.
  */
 import { passifsPosesSur } from '../engine/suspension';
@@ -214,7 +214,7 @@ import { noeudsDuLieu, tenantDe } from '../engine/factions';
 import { estIncessible, francTireur, semaineCourante } from '../engine/gages';
 import { noterLeRecel, receleurDuHeros, type Receleur } from './adhesions';
 import type { RefDeLieu } from '../data/schemas/grammaire/lieu';
-import { subirLEnergieEtrangere } from './combatFlow';
+import { subirLEnergieEtrangere } from './combat/enchainement';
 import {
   campDuJet,
   entreeDeCompte,

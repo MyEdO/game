@@ -20,7 +20,7 @@ import { draineEtapes } from './cascade.testkit';
 import { runFlow } from './combatEffects';
 import { jouerLesFinsDEffet } from './combat/triggeredTest';
 import { combatReduit, heroDuDuel } from './combatDeTest.testkit';
-import { doAttack } from './combatFlow';
+import { doAttack } from './combat/enchainement';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
 import { testFlow } from './monde/flow';
 import { chargerLaSave, exporterLaSauvegarde, lireSave, snapshotSave } from './persistance/save';

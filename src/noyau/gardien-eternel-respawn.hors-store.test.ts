@@ -3,7 +3,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { faitsDe } from '../engine/faits';
 import { ouvrirLeBanc } from './banc.testkit';
 import { draineCascade } from './cascade.testkit';
-import { constaterLesMisesHorsDeCombat } from './combatFlow';
+import { constaterLesMisesHorsDeCombat } from './combat/finDeCombat';
 import { sortirDeLaRencontre } from '../engine/conditions';
 import { constaterDeces } from '../engine/fortune';
 import { fireScheduledEffects } from './combatEffects';

@@ -1494,7 +1494,7 @@ const DECLARATIONS_D_OPS = {
     saufMagiques: z.literal(true).optional(),
   }), { op: { label: "opération" }, count: { label: "nombre de maladies" }, countPerSL: { label: "nombre par DR" }, disease: { label: "maladie", texte: { regime: "technique"} }, saufMagiques: { label: "contractées naturellement" } }),
   /** Ceux qui frappent, leur riposte et ce que la frappe a de particulier sont réservés aux effets d'une manœuvre ou d'un Sort, dont
-   *  la file (`poursuivreLesFrappes`, `noyau/combatFlow.ts`) les joue. #7491 */
+   *  la file (`poursuivreLesFrappes`, `noyau/combat/gratuites.ts`) les joue. #7491 */
   grantFreeAttack: declarerPayload({
     op: z.literal('grantFreeAttack'),
     weapon: z.union([
@@ -3268,7 +3268,7 @@ const DECLARATIONS_D_OPS = {
   allegeance: nommerChamps(z.strictObject({ op: z.literal('allegeance'), conduite: conduiteDuCombattantSchema, prudent: z.literal(true).optional(), portage: z.literal(true).optional() }), { op: { label: 'opération' }, conduite: { label: 'conduite' }, prudent: { label: 'refuse un ordre très dangereux' }, portage: { label: 'porte la charge du voyage' } }),
   /** `tourImpose` — passif : ce que l'effet impose au tour du porteur. `attaquer` : le plus proche, ou la `designee`
    *  (`ActiveEffect.cibleDesignee`), seule cible ouverte (`cibleImposee`, `noyau/refusDuTour.ts`) ; `errer`, `rejoindre` : son Mouvement, joué à l'ouverture de son tour
-   *  (`jouerLeMouvementImpose`, `noyau/combatFlow.ts`). AA 06 l.531 ; PDTC 27 l.15, l.192, l.267, l.383 ; VDM 08 l.345-346 ;
+   *  (`jouerLeMouvementImpose`, `noyau/combat/finDeCombat.ts`). AA 06 l.531 ; PDTC 27 l.15, l.192, l.267, l.383 ; VDM 08 l.345-346 ;
    *  VDM 11 l.278-279 */
   tourImpose: z.union([
     nommerNoeud(nommerChamps(z.strictObject({ ...nomDOpTourImpose, geste: z.literal('attaquer'), parmi: enumNomme({ adversaires: 'le plus proche de ses adversaires', tous: 'la plus proche des créatures, alliées comprises', allies: 'le plus proche de ses alliés', designee: 'celle que son invocateur désigne' }), durationRounds: formulaSchema.optional() }), { op: { label: 'opération' }, geste: { label: 'geste' }, parmi: { label: 'cible' }, durationRounds: { label: 'durée en Rounds', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } } }), { label: 'attaquer' }),
@@ -3536,7 +3536,7 @@ const DECLARATIONS_D_OPS = {
   multiplieLesSorts: nommerChamps(z.strictObject({
     op: z.literal('multiplieLesSorts'), axe: enumNomme({ portee: 'Portée', duree: 'Durée' }), facteur: z.number().int().min(2),
   }), { op: { label: "opération" }, axe: { label: "axe multiplié" }, facteur: { label: "facteur" } }),
-  /** Lu par `applyMiscast` (`noyau/combatFlow.ts`). ADE II 04 l.450 */
+  /** Lu par `applyMiscast` (`noyau/combat/enchainement.ts`). ADE II 04 l.450 */
   imparfaiteMineureIgnoree: nommerChamps(z.strictObject({ op: z.literal('imparfaiteMineureIgnoree') }), { op: { label: "opération" } }),
   /** Lu par `voieDuContreSort` (`engine/magic.ts`). DPG 34 l.219, l.361 */
   dissipeParForceMentale: nommerChamps(z.strictObject({ op: z.literal('dissipeParForceMentale') }), { op: { label: "opération" } }),
@@ -3547,7 +3547,7 @@ const DECLARATIONS_D_OPS = {
     op: z.literal('imposeLeDe'), de: z.int().min(1).max(100),
     test: enumNomme({ dissipation: 'Test de dissipation', tirCritique: 'Attaque à distance, Critique à la Localisation choisie si elle réussit' }),
   }), { op: { label: "opération" }, de: { label: "dé imposé" }, test: { label: "Test visé" } }),
-  /** Lu par `proposerDAnnulerLaMaladresse` (`noyau/combatFlow.ts`). DPG 34 l.383 */
+  /** Lu par `proposerDAnnulerLaMaladresse` (`noyau/combat/passive.ts`). DPG 34 l.383 */
   maladresseEvitable: nommerChamps(z.strictObject({ op: z.literal('maladresseEvitable') }), { op: { label: "opération" } }),
   /** Ce que la magie ne coûte plus au porteur : l'interruption de sa Focalisation (`checkFocusInterruption`), ou les Points de
    *  Corruption qui viennent d'un Sort (`recoitLaCorruption`). HEPG 46 l.71 ; HEPG 47 l.73 */
@@ -4815,7 +4815,7 @@ const OPS_A_CHEMIN_RESTREINT = {
   /** Mise en file par le walker de combat (`crochetDeTeleportation`), posée au tour du lanceur d'un sort ou de l'auteur
    *  d'une manœuvre. */
   teleportations: { estNom: estNomDeTeleportation, genre: 'une téléportation' },
-  /** Déclaré par `applyCast` (`noyau/combatFlow.ts`) sur la touche d'un Projectile magique. */
+  /** Déclaré par `applyCast` (`noyau/combat/enchainement.ts`) sur la touche d'un Projectile magique. */
   rebonds: { estNom: estNomDeRebond, genre: 'un rebond de Projectile magique' },
 } as const;
 type ClasseRestreinte = keyof typeof OPS_A_CHEMIN_RESTREINT;
@@ -7222,7 +7222,7 @@ function refuserLaFrappeSansJet(flow: Flow<unknown>, ctx: z.RefinementCtx): void
   });
 }
 
-/** Hors sort, la zone porte sa durée et, en disque, son rayon (`crochetDeZone`, `noyau/combatFlow.ts`). #4202 #5676 */
+/** Hors sort, la zone porte sa durée et, en disque, son rayon (`crochetDeZone`, `noyau/combat/coup.ts`). #4202 #5676 */
 export function refuserLaZoneSansTerme(ops: readonly { op: string; durationRounds?: unknown; shape?: unknown; radiusMeters?: unknown; vortex?: unknown }[], chemin: readonly PropertyKey[], ctx: z.RefinementCtx): void {
   ops.forEach((zone, i) => {
     if (zone.op !== 'zone') return;
@@ -7938,7 +7938,7 @@ type AuPeche<O> = O extends { op: 'effetsDeclenches' } ? Omit<O, 'effects'> & { 
   : O extends unknown ? { [K in keyof O]: FeuilleAuPeche<O[K]> } : never;
 
 /** Les régimes d'une rangée de contrecoup : le dénouement joue l'invocation, la poussée et la zone (`finishMiscast`,
- *  `noyau/combatFlow.ts`), et la cible y choisit son Trait psychologique. CRB 070 l.192, l.202 ; TOS 27 l.46 ; LDB 40 l.83 */
+ *  `noyau/combat/enchainement.ts`), et la cible y choisit son Trait psychologique. CRB 070 l.192, l.202 ; TOS 27 l.46 ; LDB 40 l.83 */
 const REGIMES_DU_CONTRECOUP = { 'grantPsychTrait.auChoix': 'admis', opsDuWalkerDeCombat: 'admis', poussees: 'admis', zones: 'admis', 'grantPsychTrait.envers': 'admis', [DUREE_DE_LA_SOURCE]: 'admis' } as const satisfies Regimes;
 /** Liste d'ops EXÉCUTÉE au dialecte du Péché (régime `formule: 'peche'`), portée par une rangée de `miscast.json`. LDB 40 l.46 */
 export const opsAuPecheSchema = executeesDe(mecaniqueDe({ formule: 'peche', ...REGIMES_DU_CONTRECOUP }).gameOp);

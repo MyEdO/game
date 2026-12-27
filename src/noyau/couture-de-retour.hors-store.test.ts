@@ -11,7 +11,7 @@ import { testScene } from '../scenes/test-fixture';
 import { emptyScene } from './monde/scene';
 import { effetDArgentDuGroupe, flowFromEffects } from './monde/flow';
 import { applyEffects } from './combatEffects';
-import { finalizeBattle } from './combatFlow';
+import { finalizeBattle } from './combat/finDeCombat';
 import { inBattleId, laBeteEnJeu } from './monde/combatants';
 import { touchActors } from './combatOrParty';
 import { entrerEnCarriere } from './partyFlow';
@@ -350,8 +350,8 @@ describe('dépenses de PX refusées en combat (LDB 05 l.907)', () => {
     'src/noyau/monde/advancement.ts | xp: () => xp,': 'lecture',
     'src/noyau/pendings.ts | xp: Readonly<Record<string, number>>;': 'type',
     'src/engine/persistence.ts | xp: PERSISTE, xpGagnes: PERSISTE, charAdvances: PERSISTE, careerLevel: PERSISTE, careerSlotChoices: PERSISTE, choixDeDotation: PERSISTE,': 'type',
-    'src/noyau/combatFlow.ts | set({ pendingVictory: { xp: {}, gold: fromBrass(0), ...(gear.length ? { gear } : {}), defeated: vaincusDuCombat(get(), get().battle!, \'groupe\'), destinataires: destinees(gear, receveur) } });': 'lecture',
-    'src/noyau/combatFlow.ts | xp: Object.fromEntries(herosPlaces(get()).flatMap((h) => {': 'lecture',
+    'src/noyau/combat/finDeCombat.ts | set({ pendingVictory: { xp: {}, gold: fromBrass(0), ...(gear.length ? { gear } : {}), defeated: vaincusDuCombat(get(), get().battle!, \'groupe\'), destinataires: destinees(gear, receveur) } });': 'lecture',
+    'src/noyau/combat/registre.ts | xp: Object.fromEntries(herosPlaces(get()).flatMap((h) => {': 'lecture',
     'src/engine/character.ts | xp: opts.xpBonus ?? 0,': 'creation',
     'src/engine/character.ts | xp: number;': 'type',
     'src/engine/character.ts | xp: r.xp,': 'creation',

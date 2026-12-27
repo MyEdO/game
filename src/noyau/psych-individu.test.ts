@@ -20,7 +20,7 @@ import { gameOpSchema } from '../data/schemas/grammaire/mecanique';
 import { mapPlaceSchema, routePerilSchema } from '../data/schemas/defs-scenes/worldmap';
 import { projetDoc } from '../data/schemas/defs-scenes/projet';
 import { adversairesDe, chooseEnemyAction, type EnemyTurnInput } from './monde/ai';
-import { aiApproachPlan } from './combatFlow';
+import { aiApproachPlan } from './combat/deplacement';
 import { CHAR_KEYS } from '../engine/types';
 import { tableTotale } from '../lib/tableTotale';
 import { emptyScene, type Scene } from './monde/scene';

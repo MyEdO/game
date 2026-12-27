@@ -15,7 +15,7 @@ import { faitsDuJournal } from '../combatLog.testkit';
 import { jouerLeTourDeLIA } from '../ouvertureDuTour.testkit';
 import { actionGate } from '../actionRegistry';
 import { fenetreDuJeu } from '../combatAuto';
-import { checkBattleOver } from '../combatFlow';
+import { checkBattleOver } from './finDeCombat';
 import { inBattleId } from '../monde/combatants';
 import { COND, poserLEtat } from '../../engine/conditions';
 import { testScene } from '../../scenes/test-fixture';

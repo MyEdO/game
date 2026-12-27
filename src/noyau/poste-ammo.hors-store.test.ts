@@ -5,7 +5,7 @@ import { compatibleAmmo, selectedAmmo, consumeAmmo } from '../engine/items';
 import { weaponLoaded, loadRegister } from '../engine/weaponLoad';
 import { resolveVolley } from '../engine/volley';
 import { serveChef } from './monde/shipPostes';
-import { applyOups } from './combatFlow';
+import { applyOups } from './combat/oups';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import {
   avanceEtapeCascade,

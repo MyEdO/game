@@ -22,7 +22,7 @@ import { texteRedige } from '../hote/journal.testkit';
 import { t } from '../i18n';
 import { ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
 import { avanceEtapeCascade, draineEtapes, type PoseDe } from './cascade.testkit';
-import { applyAttackResult, applyCast } from './combatFlow';
+import { applyAttackResult, applyCast } from './combat/enchainement';
 import { resolveManeuver } from './combatManeuvers';
 import { PASSE } from './laissezPasser.testkit';
 import { emptyScene } from './monde/scene';

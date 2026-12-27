@@ -54,7 +54,7 @@ import { TABLES as vortex } from './combat/vortex';
 import { TABLES as agonie } from './combat/agonie';
 import { TABLES as cibleAcquise } from './cibleAcquise';
 import { TABLES as hitModifiers } from './combat/hitModifiers';
-import { TABLES as combatFlow } from './combatFlow';
+import { TABLES as combatFlow } from './combat/registre';
 import { TABLES as reparationFlow } from './reparationFlow';
 import { TABLES as ecritureDeParchemin } from './ecritureDeParchemin';
 import { TABLES as prismeDePouvoir } from './prismeDePouvoir';

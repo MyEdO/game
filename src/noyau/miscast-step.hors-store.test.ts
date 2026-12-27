@@ -2,7 +2,7 @@ import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeT
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { applyMiscast } from './combatFlow';
+import { applyMiscast } from './combat/enchainement';
 import { seedBattleRng, battleRng } from './battleRng';
 import { rollDice } from '../engine/dice';
 import { createHero } from '../engine/character';

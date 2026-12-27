@@ -11,7 +11,7 @@ import { applyEffects } from './combatEffects';
 import { sceneFearSources } from './encounterPsychFlow';
 import { groupesPercus } from '../engine/groups';
 import { carryOverState } from '../engine/persistence';
-import { finalizeHeroDeath, instantaneAvantLeCoup } from './combatFlow';
+import { finalizeHeroDeath, instantaneAvantLeCoup } from './combat/critique';
 import { applierDe } from './cascade';
 import { avanceEtapeCascade, draineEtapes, draineEtLit } from './cascade.testkit';
 import { garanti } from '../lib/garanti';

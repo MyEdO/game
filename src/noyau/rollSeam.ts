@@ -373,7 +373,7 @@ export function surfaceDesEtapes(get: Get, steps: readonly CascadeStep[]): Surfa
   const s = get();
   const tenus = steps.flatMap((st) => porteursDeLEtape(st).filter((id) => tenuParUnHumain(s, id) || relanceOfferte(s, st, id)));
   // MOMENT PARTAGÉ : une étape qui DÉCLARE `groupOwner` SANS rangées (l'incantation d'un ennemi,
-  // `combatFlow.openCastCascade`) est possédée par TOUS les sièges (`modalArbiter` → `'*'`) : elle est
+  // `combat/incantation.openCastCascade`) est possédée par TOUS les sièges (`modalArbiter` → `'*'`) : elle est
   // tenue par construction, quel que soit son porteur. Une BANDE, elle, répond par ses rangées.
   const partage = steps.some((st) => st.groupOwner && !st.participants);
   return surfaceDesTenus(s, tenus, steps.map((st) => st.kind), partage);
@@ -458,7 +458,7 @@ export interface BandSpec {
   stake?: StakeRef;
   menace?: MenaceId;
   /** CHARGES d'applier — l'entrée de règle affrontée (type, source, cible, Indice) dont chaque rangée
-   *  joue le Test : « Psychologie de combat » (`combatFlow`) et « Psychologie de rencontre »
+   *  joue le Test : « Psychologie de combat » (`combat/`) et « Psychologie de rencontre »
    *  (`encounterPsychFlow`). Recopiées telles quelles — une charge n'est pas une forme : elle ne rend
    *  rien et ne change pas l'interaction de la bande, elle est ce que l'applier LIT pour chaque rangée
    *  résolue. */
@@ -1261,11 +1261,11 @@ export interface ChoiceSpec {
   /** Lignes de conséquence DÉJÀ écrites qui exposent l'enjeu du choix (Piège-lame : ce que chaque voie
    *  coûte). Structurées (`RecapLine[]`), rendues par le renderer partagé. */
   outcome?: RecapLine[];
-  /** CHARGE de l'applier « déviation » (`combatFlow`) : le Critique pré-tiré et le contexte d'attaque
+  /** CHARGE de l'applier « déviation » (`combat/`) : le Critique pré-tiré et le contexte d'attaque
    *  dont la voie choisie décide. Recopiée telle quelle — une charge n'est pas une forme : elle ne
    *  rend rien et ne change pas l'interaction de l'étape, elle est ce que l'applier LIT au commit. */
   deviation?: PendingDeviation;
-  /** CHARGE de l'applier « piège-lame » (`combatFlow`) : le contexte du Test opposé de Force. */
+  /** CHARGE de l'applier « piège-lame » (`combat/`) : le contexte du Test opposé de Force. */
   piegeLame?: PendingBladeTrap;
   /** CHARGE de l'applier de garde (`gardeDeDeuxJets`) : l'étape doublée et ses deux jets. */
   deuxJets?: PendingDeuxJets;
@@ -1617,15 +1617,15 @@ export interface TableSpec {
   options?: readonly { key: string; label: PlayerText; detail?: string }[];
   /** Clé retenue d'office par une résolution IMMÉDIATE — l'une des `options`. */
   defaultChoice?: string;
-  /** CHARGE de l'applier « déviation » (`combatFlow`) quand elle est connue AU MINT (aucune table à
+  /** CHARGE de l'applier « déviation » (`combat/`) quand elle est connue AU MINT (aucune table à
    *  tirer : variante Aux Armes, chemins auto-contenus). Avec une table, c'est le PLI post-dé
    *  (table `plis`) qui la pose — le Critique n'existe qu'après le tirage. */
   deviation?: PendingDeviation;
-  /** CHARGE de l'applier « sévérité du Critique » (`combatFlow`) : de quel coup le d100 posé décide.
+  /** CHARGE de l'applier « sévérité du Critique » (`combat/`) : de quel coup le d100 posé décide.
    *  Recopiée telle quelle — une charge n'est pas une forme : elle ne rend rien et ne change pas
    *  l'interaction de l'étape, elle est ce que l'applier LIT quand le dé est posé. */
   critSeverity?: PendingCritSeverity;
-  /** CHARGE de l'applier « Imparfaite/Colère » (`combatFlow`) : sévérité, domaine, relance en cours. */
+  /** CHARGE de l'applier « Imparfaite/Colère » (`combat/`) : sévérité, domaine, relance en cours. */
   incantationImparfaite?: PendingMiscastStep;
   /** CHARGE des appliers de MUTATION (`corruptionFlow`) : le porteur, l'alignement de la source, la
    *  nature déjà tirée et la table en cours — ce que l'applier LIT pour chaîner le tirage suivant. */
@@ -1815,7 +1815,7 @@ interface DisplayBase {
   outcome?: RecapLine[];
   /** Les faits appliqués dont `outcome` est la lecture (#4574). */
   faits?: FaitApplique[];
-  /** CHARGE de l'applier « reprise de fuite » (`combatFlow`) : qui fuit, devant qui, et combien de
+  /** CHARGE de l'applier « reprise de fuite » (`combat/`) : qui fuit, devant qui, et combien de
    *  rangs de Brisé attendent la fin du coup gratuit (LDB 15 l.68). */
   fuite?: NonNullable<CascadeStep['fuite']>;
   meta?: CascadeStepMeta;

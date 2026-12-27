@@ -51,7 +51,7 @@ import { touchActors } from '../combatOrParty';
 import { drainPendingLog } from '../combatEffects';
 import { rollSansPilote } from '../testSansFenetre';
 import { fireTriggers } from '../triggeredEffects';
-import { checkFocusInterruption, eprouverLaGardeDeLaReserve } from '../combatFlow';
+import { checkFocusInterruption, eprouverLaGardeDeLaReserve } from './focalisation';
 import { focalisationRompueParLeTour, reserveAGarder } from '../../engine/magic';
 import { perdreLAction } from '../endTurnGuard';
 import { t } from '../../i18n';
@@ -63,7 +63,7 @@ import { campDuJet, type EntreeDuJournal } from '../../engine/journal';
 import { effetsAgissants, tempsSuspendu } from '../../engine/suspension';
 
 /** Effets « début de tour » authorés du combattant qui DEVIENT actif (`onTurnStart`), joués par l'ouverture de tour
- *  unique (`ouvrirLeTour`, combatFlow). Inerte tant qu'aucune donnée ne porte un effet `onTurnStart`.
+ *  unique (`ouvrirLeTour`, combat/oups). Inerte tant qu'aucune donnée ne porte un effet `onTurnStart`.
  *  Journalisé en `detail` (kind agnostique — l'IA comme le héros). No-op si hors d'action. Il matérialise d'abord la
  *  barre du combattant (`materialiserLaBarre`), avant tout rendu de son tour, et retient le Degré des décors
  *  corrupteurs qu'il côtoie (`expositionDesDecors`). */

@@ -18,7 +18,7 @@ import { evaluateTest, cibleDuTest, estJete } from '../engine/tests';
 import { setDesFixes } from '../engine/fixedDie';
 import { findSpellById } from '../data/index';
 import { itemFromTrappingById } from '../engine/items';
-import { previewCast } from './combatFlow';
+import { previewCast } from './combat/apercu';
 import { actorIn } from './monde/combatants';
 import type { Combatant } from '../engine/types';
 import { deFixe } from '../engine/dice.testkit';

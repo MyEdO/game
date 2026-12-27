@@ -1,0 +1,453 @@
+import type { RefDesignee } from '../../data/schemas/grammaire/ref';
+import type { IconId } from '../../data/schemas/icons';
+import type { Jeu, BattleState, PosteDuBord } from '../etat';
+import type { Get, PatchDeFlux, Set as SetFn } from '../flowTypes';
+import type { PendingAttack, CascadeStep, DepenseDuTir, TirsDeBordee, CoupRetenu, SuiteDeCoup, Suite } from '../pendings';
+import type { Combatant, Weapon, Main } from '../../engine/types';
+import { brasDeLaMain } from '../../engine/localisations';
+import { entiteDAction, journaliser } from '../combatLog';
+import { t as tr } from '../../i18n';
+import type { Applique } from '../../engine/faits';
+import type { AttackResult } from '../../engine/combat';
+import { attackHandGate } from '../../engine/combat';
+import { detourneDe, reachTiles } from '../../engine/engagement';
+import { cibleImposee, hasFreeWeaponAttack } from '../refusDuTour';
+import { auContact } from '../monde/footprint';
+import { qualiteACapacite } from '../../engine/qualities/dispatch';
+import type { LaissezPasser } from '../../engine/actesReconnus';
+import { agressionDe, enfreint, franchirLaPorte } from '../infraction';
+import { applyOps } from '../../engine/ops';
+import type { GameOp } from '../../engine/ops';
+import { effectiveChar, bonus } from '../../engine/characteristics';
+import { ouvrirLesNaissancesPuis } from '../naissances';
+import { porteurDuPoste } from '../shipCrew';
+import { actorIn, inBattleId, porteurParId } from '../monde/combatants';
+import { checkPartyWiped } from '../partyWipe';
+import { garanti } from '../../lib/garanti';
+import { isWeaponActive } from '../../engine/weaponLoad';
+import type { TrappingResolver } from '../../engine/items';
+import { crochetDuSol } from '../objetsAuSol';
+import { isOutOfAction, peutPrendrePourCible } from '../../engine/conditions';
+import { sortieDeRencontre } from '../../engine/persistence';
+import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
+import { catalogueDu } from '../../engine/catalogueDu';
+import { regle } from '../../data/schemas/catalogue/catalogue';
+import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
+import { stakeRef } from '../../data/schemas/catalogue/enjeuDeCascade';
+import type { Scene } from '../monde/scene';
+import { echelleDe } from '../../geometry/grid';
+import { placerLeCouple } from '../monde/spawn';
+import { mountOf } from '../mount';
+import { voileDuLieu } from '../meteoDuLieu';
+import type { Pt } from '../monde/path';
+import { displaceSmaller, ancreSurLaCaseLiberee } from '../combatPlacement';
+import { combatAdvanceBlocked } from '../combatGate';
+import { objetDuNarratif } from '../monde/resolveursDuNarratif';
+import { cloturer, comptePorteursDeSuite, confierLaSuite, revealPurpose, jouerLesClotures, rendreALEquipage, MAIN_RENDUE } from '../combatEffects';
+import type { SignalDeSuite } from '../combatEffects';
+import { aiDriven } from '../netOwnership';
+import { tenuParUnHumain } from '../sieges';
+import { sansCorps } from '../slotsDeJet';
+import { pushStep, sortirDeLHote, etapesDeLaFenetre, purposeDeLaCascadeEnCours } from '../cascade';
+import { monoStep, hostStep, idDansLaSequence, openSequence, pushHost, pushDie, ouvrirLEtape } from '../rollSeam';
+import type { BuiltCascadeStep } from '../stepBrand';
+import type { EntreeDuJournal } from '../../engine/journal';
+import { withArmedStance } from './defense';
+import { etapeDeProtection } from './protection';
+import { attackWeaponOf, firedWeapon, refusDuDetourne, activeCombatant } from './arme';
+import { ciblesDeLaDoubleFrappe, resolveDualSecond } from './resolution';
+import { atteintsDeLAttaque } from './critique';
+import { constaterLesMisesHorsDeCombat, ouvrirLaFinDeRencontre } from './finDeCombat';
+import { changerDePiece } from './pieces';
+import { servirLeTir, faireAttaquerLaMonture } from './gratuites';
+import { distanceDeLAttaque } from './environnement';
+import type { JeuAvecCatalogue } from './arme';
+import { jouerSousLePiloteIA, jouerLOffre, offreDuGeste, frappePiloteeEnAttente } from './tourPilote';
+import { aiCreatureFreeAttacks } from './vueIA';
+
+/**
+ * OUVRE l'Action d'attaque `pa` (geste d'attaque, Tir rapide, Pilonnage) : le Test que la cible d'un Tir rapide exige avant un acte
+ * hostile (`etapeDeProtection`), que `cliquerLeCombattant` joue pour tout autre geste ; puis le Test de main (`testerLaMain`) quand
+ * l'arme du coup est tenue dans une main gatée (`attackHandGate`), dont l'applier ouvre l'attaque ; sinon le Test qui
+ * pointe l'arme (`pointerLArme`) ; sinon la fenêtre d'attaque. `pa.weaponUid` résolu ; absent, la main directrice. Le
+ * balayage et la 2ᵉ frappe continuent la MÊME Action.
+ * RENVOIE si une fenêtre est ouverte ou un Test joué : la pose peut REFUSER l'étape hôte, et l'appelant décide alors de
+ * l'Action sans fenêtre. AA 07 l.117 ; DPG 27 l.133
+ */
+export function openAttackCascade(get: Get, set: SetFn, pa0: PendingAttack, title: string, icon: IconId, franchis: readonly 'protection'[] = []): boolean {
+  const pa = withArmedStance(get, pa0);
+  const attacker = actorIn(get(), pa.attackerId);
+  const cible = pa.interrupt && !franchis.includes('protection') ? actorIn(get(), pa.targetId) : undefined;
+  const garde: CoupRetenu = { mode: 'declaration', pa, title, icon, franchis: ['protection'] };
+  const etape = attacker && cible && etapeDeProtection(get, attacker, cible, { coupRetenu: garde });
+  if (etape) {
+    jouerAvantLeCoup(get, set, garde, () => etape);
+    return true;
+  }
+  const hand = attacker ? attackHandGate(attacker, pa.weaponUid) : null;
+  if (attacker && hand) {
+    testerLaMain(get, set, attacker, hand, { mode: 'declaration', pa, title, icon });
+    return true;
+  }
+  return (attacker && pointerLArme(get, set, attacker, { mode: 'declaration', pa, title, icon })) || poserLEtapeDAttaque(get, set, pa, title, icon);
+}
+
+/** Joue le Test qui pointe l'arme du coup déclaré `coup`, si une de ses qualités en demande un : l'étape `pointage`, dont
+ *  l'applier fait partir le tir. RENVOIE si le Test est joué. DPG 27 l.133 */
+function pointerLArme(get: Get, set: SetFn, tireur: Combatant, coup: Extract<CoupRetenu, { mode: 'declaration' }>): boolean {
+  const { battle, campaignNarratif, scene, catalogue: cat } = get();
+  const cible = battle && inBattleId(battle, coup.pa.targetId);
+  if (!battle || !cible) return false;
+  const arme = attackWeaponOf(objetDuNarratif(campaignNarratif, cat), scene, battle, tireur, cible, coup.pa, cat);
+  const test = qualiteACapacite(arme, 'pointage', cat)?.qualite.caps?.pointage;
+  const uid = arme.uid;
+  if (!test || !uid) return false;
+  jouerAvantLeCoup(get, set, coup, () => monoStep({
+    id: idDansLaSequence(get, 'pointage'), kind: 'pointage', label: tr('fenetre.visee', { weapon: arme.label }), actor: tireur,
+    ligne: { test: { skill: test.competence } }, difficulty: test.difficulty,
+    stake: stakeRef('flux', 'pointage-test', undefined, cat),
+    meta: { source: entiteDAction('attaque'), armePointee: uid, malusParDR: test.parDR, coupRetenu: coup },
+    annulable: {},
+  }, cat));
+  return true;
+}
+
+/** Joue le Test de Dextérité Accessible de `porteur` avant le coup `coup`, tenu dans la main gatée `main` : l'étape
+ *  `mainEnsanglantee`, dont l'applier rend le coup à son cours (`rendreLeCoup`). AA 07 l.117 */
+export function testerLaMain(get: Get, set: SetFn, porteur: Combatant, main: Main, coup: CoupRetenu): void {
+  const cat = get().catalogue;
+  jouerAvantLeCoup(get, set, coup, () => monoStep({
+    id: idDansLaSequence(get, 'main-ensanglantee'), kind: 'mainEnsanglantee', label: tr('fenetre.mainEnsanglantee'), actor: porteur,
+    ligne: { test: { characteristic: 'dexterite' } }, difficulty: 'accessible',
+    stake: stakeRef('flux', 'main-ensanglantee-test', undefined, cat),
+    meta: { source: entiteDAction('attaque'), mainGatee: main, coupRetenu: coup },
+    ...(coup.mode === 'declaration' ? { annulable: {} } : {}),
+  }, cat));
+}
+
+/** Joue le Test qui retient le coup `coup` : celui d'une séquence de combat en cours y pousse son étape, devant l'offre que
+ *  prend un coup déclaré ; les autres l'ouvrent seule (`ouvrirLEtape`). */
+export function jouerAvantLeCoup(get: Get, set: SetFn, coup: CoupRetenu, etape: () => BuiltCascadeStep | undefined): void {
+  if (purposeDeLaCascadeEnCours(get()) === 'combat') return pushStep(set, etape, 'combat', coup.mode === 'declaration' || coup.mode === 'deuxArmes' ? { avantLeCurseur: true } : {});
+  const st = etape();
+  if (st) ouvrirLEtape(get, set, st, garanti(st.label, st.id, 'titre du Test'));
+}
+
+/** La suite confiée à l'étape `step`, quand ce que son applier ouvre tient la main (`signal`) : elle passe à ce qu'il a
+ *  ouvert ; sinon elle se joue au commit de l'étape. */
+export function confierLaSuiteDeLEtape(set: SetFn, step: CascadeStep, signal: SignalDeSuite): { suite?: Suite } {
+  const suite = step.meta?.apresSuite ?? [];
+  if (signal !== MAIN_RENDUE || !suite.length) return {};
+  confierLaSuite(set, suite);
+  return { suite: [] };
+}
+
+/** La 2ᵉ frappe du Maniement de deux armes sur `targetId`. LDB 10 l.767-773 */
+export function frapperDeLaSeconde(get: Get, set: SetFn, targetId: string): void {
+  const { battle, pendingDualStrike: ds } = get();
+  if (!battle || !ds) return;
+  const attacker = inBattleId(battle, ds.attackerId);
+  const target = inBattleId(battle, targetId);
+  if (!attacker || !target) return;
+  const off = attacker.weapons.find((w) => w.uid === ds.offWeaponUid);
+  if (!off) { fermerLEnchainement(get, set, { pendingDualStrike: null }); return; }
+  if (!ciblesDeLaDoubleFrappe(get()).some((t) => t.id === targetId)) return;
+  const frappe: PendingAttack = { attackerId: attacker.id, targetId, location: null, result: null, weaponUid: off.uid, dualSecond: true };
+  const passe = franchirLaPorte(get, set, attacker, atteintsDeLAttaque(get, frappe).map(agressionDe), { verbe: 'frapperDeLaSecondeArme', args: [targetId] }, { enchaine: true });
+  if (!passe) return;
+  // 2ᵉ frappe : jet IMPOSÉ + pénalité main 2nde + nouveau jet de défense (LDB 10 l.767-773).
+  const { res, defenseEnv } = resolveDualSecond(get, attacker, target, off, ds.jet);
+  // La frappe suivante pose son slot sur l'offre que la 1ʳᵉ frappe a poussée (#5636) ; l'attente fige les lignes de
+  // défense que le jet a lues.
+  set({ pendingAttack: { attackerId: attacker.id, targetId, location: res.location ?? null, result: res, defenseEnv, passe, dualSecond: true, weaponUid: off.uid } });
+}
+
+/** Pose `pa` dans son slot et l'étape `attack` qui le rend, appendue à la séquence de combat ouverte ou
+ *  dans une séquence neuve (`openAttackCascade`). La frappe suivante d'un enchaînement pose son slot sur
+ *  l'offre que le coup a poussée (`reconcilierLOffre`). */
+export function poserLEtapeDAttaque(get: Get, set: SetFn, pa: PendingAttack, title: string, icon?: IconId): boolean {
+  set({ pendingAttack: pa });
+  // Une chaîne d'attaques (balayage, deux armes, gratuite) rejoint la séquence déjà ouverte : l'id se
+  // distingue par le compteur de la séquence d'accueil (#1852).
+  const step = hostStep(get, { id: idDansLaSequence(get, 'attack-jet', 'combat'), kind: 'jetDAttaque', jet: 'attaque', actorId: pa.attackerId });
+  if (!step) return false;
+  openSequence(get, set, { title, icon, purpose: 'combat', steps: [step] });
+  return true;
+}
+
+/** Le Test de Main ensanglantée raté de `attacker` : l'objet de la main `hand` glisse (op `disarm`). Rend les lignes, et
+ *  `tient` quand rien n'a glissé (gantelet verrouillé, objet qu'on n'arrache pas) : l'Action se poursuit alors.
+ *  AA 07 l.117 ; AA 08 l.236 ; ADE II 02 l.738 */
+export function glisseDeLaMain(get: Get, set: SetFn, attacker: Combatant, hand: Main): { lignes: EntreeDuJournal[]; tient: boolean } {
+  const tenues = attacker.weapons.flatMap((w) => (w.uid ? [w.uid] : []));
+  const lignes = applyOps(attacker, [{ op: 'disarm' }], { idNeuf: get().forgerUnId, auteurId: null, catalogue: get().catalogue, location: brasDeLaMain(hand), causeDeRetenue: { mainGatee: hand }, ...crochetDuSol(get, set) });
+  return { lignes, tient: tenues.every((uid) => isWeaponActive(attacker, uid)) };
+}
+
+/** Un coup que le jeu porte hors du geste d'attaque : gratuite, projectile d'une volée, maillon d'un balayage, Tir rapide
+ *  ou attaque de la machine, 2ᵉ frappe. `suite` dit ce qui le suit, le prix étant déjà payé. */
+export interface CoupAPorter {
+  attaquant: Combatant;
+  cible: Combatant;
+  arme: Weapon;
+  suite: SuiteDeCoup;
+  fromCharge?: boolean;
+  /** Nul ne s'oppose à ce coup. CRB 086 l.246 */
+  sansOpposition?: boolean;
+  /** La feinte que la machine déclare. CRB 021 l.262 */
+  feinte?: RefDesignee;
+  /** Le tir dont le Mouvement est déjà payé. LDB 14 l.70 */
+  tirImmobile?: boolean;
+  /** Le jet d'attaquant déjà tombé. LDB 10 l.773 */
+  resolu?: ReturnType<typeof resolveDualSecond>;
+}
+
+/** L'arme d'un coup instantané de `attaquant` sur `cible`, hors bataille comprise. */
+export const armeDuCoupInstantane = (get: Get, attaquant: Combatant, cible: Combatant): Weapon =>
+  firedWeapon(objetDuNarratif(get().campaignNarratif, get().catalogue), get().scene, attaquant, cible, undefined, get().battle?.combatants, undefined, undefined, get().catalogue);
+
+/** La cible de la série d'attaques subies : un héros du groupe, ou le membre de l'équipage tiré à son `poste`. */
+export type CibleDeLaSerie = { heros: Combatant } | { poste: PosteDuBord };
+
+/** OUVRE à la porte le dé `nombre` de l'op `attaquesSubies` sur la `cible` (patron `ouvrirChute`) : l'op voyage dans le
+ *  `meta` de l'étape ; le héros est son `actorId`, le poste du membre de l'équipage est porté par le monde
+ *  (`worldOwner`) et voyage dans le `meta`. L'applier `nombreDAttaquesSubies` ouvre la série au dé tombé.
+ *  MDG 15 l.145, l.149 */
+export function ouvrirLeNombreDAttaquesSubies(set: SetFn, op: Extract<GameOp, { op: 'attaquesSubies' }>, cible: CibleDeLaSerie): void {
+  pushDie(set, {
+    id: `nombreDAttaquesSubies-${'heros' in cible ? cible.heros.id : 'equipage'}`,
+    kind: 'nombreDAttaquesSubies',
+    label: tr('step.nombreDAttaquesSubies'),
+    icon: 'action/attaquer',
+    spec: op.nombre.dice,
+    ...('heros' in cible ? { actorId: cible.heros.id } : { worldOwner: true }),
+    meta: { differeLaSuite: true, attaquesSubies: [op], ...('poste' in cible ? { posteDuMembre: cible.poste } : {}) },
+  }, revealPurpose('sequence', false));
+}
+
+/** Ouvre la SÉRIE D'ATTAQUES SUBIES de `op` sur la `cible`, hors bataille : l'assaillant naît de son statbloc
+ *  (`spawnEnemy`, sans case), ses dés et ceux du membre du bord à la porte d'abord (`ouvrirLesNaissancesPuis`, puis la
+ *  clôture `commencerLaSerieSubie`) ; un héros entre dans la rencontre (`entreeEnRencontre`) et le groupe l'héberge, un membre
+ *  de l'équipage naît au profil de son rôle (`membreDuBord`) et la série l'héberge. `restantes` est le dé tombé
+ *  à la porte, `apresSuite` la suite que ce dé faisait attendre (#1508), gardée par la série jusqu'à sa fermeture ;
+ *  puis la première attaque part par `attaqueDeLaSerie`.
+ *  MDG 15 l.145, l.149 */
+export function ouvrirLaSerieSubie(get: Get, set: SetFn, cible: CibleDeLaSerie, op: Extract<GameOp, { op: 'attaquesSubies' }>, restantes: number, apresSuite: Suite | undefined): void {
+  const assaillant = { id: get().forgerUnId('assaillant'), porteur: { statblock: op.assaillant.statblock } };
+  const membre = 'poste' in cible ? { poste: cible.poste, id: get().forgerUnId('membre-du-bord') } : undefined;
+  ouvrirLesNaissancesPuis(get, set, { individus: [assaillant, ...(membre ? [{ id: membre.id, porteur: porteurDuPoste(membre.poste, get().catalogue), sansBourse: true as const }] : [])] }, {
+    verbe: 'commencerLaSerieSubie', assaillant: assaillant.id, op, restantes, ...(apresSuite ? { apresSuite } : {}),
+    cible: 'heros' in cible ? { heros: cible.heros.id } : garanti(membre, 'membre', 'membre du bord visé'),
+  });
+}
+
+/** Ferme la série d'attaques subies, sa sortie unique : les mises hors de combat constatées (`constaterLesMisesHorsDeCombat`)
+ *  tant que l'assaillant est en jeu et la marque de la cible intacte, puis la fin de rencontre décidée sur ses combattants
+ *  (`ouvrirLaFinDeRencontre`), ses Tests en étapes de la séquence. La cible sort de la série (`sortirDeLaSerieSubie`) après
+ *  ceux dont la conséquence se fait attendre, amputation différée en tête : leurs États sont de la rencontre, comme en
+ *  bataille (`combatEndBoundary`). Hôte groupe : la décision porte sur le héros et l'assaillant ; hôte série, sur
+ *  l'assaillant seul. Un Test ou un choix poussé par le dernier coup est déjà résolu : il portait l'après-coup qui ferme la
+ *  série (`applyAttackResult`, #4011). Rend `MAIN_RENDUE` quand la sortie attend.
+ *  LDB 18 l.53, l.171 ; LDB 20 l.25, l.90 ; MDG 15 l.145 ; #4984 */
+export function fermerLaSerieSubie(get: Get, set: SetFn): SignalDeSuite {
+  constaterLesMisesHorsDeCombat(get, set);
+  const serie = garanti(get().serieSubie, 'serieSubie', 'série d’attaques subies');
+  const cible = garanti(porteurParId(get(), serie.cibleId), serie.cibleId, 'cible de la série d’attaques subies');
+  const avant = comptePorteursDeSuite(get());
+  ouvrirLaFinDeRencontre(get, set, serie.avant ? [cible, serie.assaillant] : [serie.assaillant]);
+  const enAttente = comptePorteursDeSuite(get()) > avant ? MAIN_RENDUE : undefined;
+  cloturer(get, set, enAttente, [{ verbe: 'sortirDeLaSerieSubie' }]);
+  return enAttente;
+}
+
+/** La cible de la série close rendue à son hôte et la série vidée, PUIS sa suite jouée (`jouerLesClotures`). Le héros revient
+ *  au groupe par la couture de retour (`sortieDeRencontre`), la défaite du groupe constatée (`checkPartyWiped`, qui purge la
+ *  suite et les Tests ouverts) ; le membre revient à l'équipage (`rendreALEquipage`). Dans cet ordre : la suite s'applique à
+ *  la cible rendue, que la sortie n'écrase plus, et hors de toute série, qu'elle peut rouvrir. */
+export function sortirDeLaSerieSubie(get: Get, set: SetFn): void {
+  const serie = garanti(get().serieSubie, 'serieSubie', 'série d’attaques subies');
+  const cible = garanti(porteurParId(get(), serie.cibleId), serie.cibleId, 'cible de la série d’attaques subies');
+  const { avant, membre } = serie;
+  const sortieDuReport: Applique = [];
+  set((s: Jeu) => ({ ...(avant ? { party: s.party.map((h) => (h.id === serie.cibleId ? sortieDeRencontre(avant, h, sortieDuReport, get().catalogue) : h)) } : {}), serieSubie: null }));
+  if (sortieDuReport.length) get().ecrireAuJournal(sortieDuReport);
+  if (membre) get().ecrireAuJournal(rendreALEquipage(get, set, cible, membre.poste));
+  else if (checkPartyWiped(get, set)) return;
+  jouerLesClotures(get, set, serie.apresSuite ?? []);
+}
+
+/** Ce que dépense la pièce de `tir`, que son tireur sert (`changerDePiece`). MDG 14 l.128 ; MDG 12 l.412-426 */
+export function depenserLeTirDeBordee(get: Get, set: SetFn, passe: LaissezPasser, battle: BattleState, targetId: string, tir: TirsDeBordee['tirs'][number]): DepenseDuTir {
+  const tireur = inBattleId(battle, tir.tireurId);
+  const cible = inBattleId(battle, targetId);
+  if (!tireur || !cible) return {};
+  changerDePiece(get, set, passe, tireur, tir.weapon.uid);
+  const lignes: EntreeDuJournal[] = [];
+  const depense = servirLeTir(get, set, tireur, tir.weapon, lignes, { cible, res: { hit: tir.issue.success } });
+  journaliser(get, set, lignes, 'tir', { actorId: tireur.id });
+  return depense;
+}
+
+// ---------------------------------------------------------------------------
+// Frappe Mortelle — balayage (LDB 14 - Critiques et Maladresses.md l.9-12 + 85 l.299)
+// ---------------------------------------------------------------------------
+
+/** Cibles de balayage à portée de l'arme qui jouera le maillon. LDB 14 l.9 ; LDB 62 l.163-164 */
+export function cleaveTargets(resolveTrapping: TrappingResolver, scene: Scene | null, battle: BattleState, attacker: Combatant, hitIds: string[], cat: Catalogue = catalogueDuProcessus()): Combatant[] {
+  const echelle = echelleDe(scene);
+  return battle.combatants.filter((c) => {
+    if (!peutPrendrePourCible(attacker, c, cat) || hitIds.includes(c.id) || detourneDe(attacker, c, battle.combatants, cat)) return false;
+    const weapon = firedWeapon(resolveTrapping, scene, attacker, c, undefined, battle.combatants, undefined, undefined, cat);
+    return weapon.type === 'melee' && distanceDeLAttaque({ scene, battle }, attacker, c, weapon, cat) <= reachTiles(weapon, echelle);
+  });
+}
+
+/** Les cibles que le balayage en attente (`pendingCleave`) peut frapper maintenant (`cleaveTargets`), aucune passé ses
+ *  BCC enchaînements (LDB 14 l.9) : celles que `frapperEnBalayage` accepte. */
+export function ciblesDuBalayage(s: JeuAvecCatalogue): Combatant[] {
+  const pc = s.pendingCleave;
+  const attaquant = pc && s.battle ? inBattleId(s.battle, pc.attackerId) : undefined;
+  if (!pc || !s.battle || !attaquant || pc.count >= bonus(effectiveChar(attaquant, 'capacite-de-combat', catalogueDu(s)))) return [];
+  return cleaveTargets(objetDuNarratif(s.campaignNarratif, catalogueDu(s)), s.scene, s.battle, attaquant, pc.hitIds, catalogueDu(s));
+}
+
+/** Recalage du balayage, y compris le corps qui porte le cavalier, d'où son empreinte tient (`ancreSurLaCaseLiberee`).
+ *  LDB 14 l.9, l.175-187 ; LDB 85 l.373-374 */
+export function placerSurLaCaseLiberee(get: Get, set: SetFn, attacker: Combatant, pos: Pt): void {
+  const { battle, scene, catalogue: cat } = get();
+  const corps = (battle && mountOf(battle, attacker)) ?? attacker;
+  const ancre = battle && scene && ancreSurLaCaseLiberee(scene, battle, corps, pos, cat);
+  if (!ancre) return;
+  placerLeCouple(battle, scene, attacker, ancre, cat);
+  displaceSmaller(get, set, corps);
+}
+
+/** Ouvre la chaîne de balayage du Tour de `attaquant` : `true` si la sienne s'y est déjà ouverte, alors aucune autre
+ *  ne naît. LDB 14 l.9 ; LDB 85 l.362 ; ADE II 02 l.623 ; arbitrage #5031 du 2026-11-25 */
+export function ouvrirLeBalayageDuTour(get: Get, attaquant: Combatant): boolean {
+  const battle = get().battle;
+  if (!battle) return false;
+  if (battle.balayagesDuTour?.includes(attaquant.id)) return true;
+  battle.balayagesDuTour = [...(battle.balayagesDuTour ?? []), attaquant.id];
+  return false;
+}
+
+/** Balayage d'un HÉROS (interactif) : appelé après l'application d'une attaque. Démarre le balayage
+ *  sur une touche d'un plus grand (`res.cleave`), ou le poursuit si `wasChain` (un enchaînement vient
+ *  d'être résolu). Ouvre/maintient `pendingCleave` tant qu'il reste des cibles à portée ET que le
+ *  nombre d'enchaînements reste < BCC (LDB 14 l.9) ; sinon le ferme. Déplacement sur la case d'une
+ *  cible tuée (l.9). Un attaquant hors de combat la ferme. Rend `true` quand la chaîne reste ouverte :
+ *  elle emporte alors la `restitution` du coup qui l'a ouverte. */
+export function maybeHeroCleave(get: Get, set: SetFn, attacker: Combatant, target: Combatant, res: AttackResult, wasChain: boolean, restitution?: SuiteDeCoup['restitution']): boolean {
+  // SURFACE (#1426), jamais l'affordance LOCALE : le balayage d'un héros possédé par un siège DISTANT
+  // est une FENÊTRE qui appartient à ce siège (`pendingCleave` → `modalArbiter`). Les deux chemins du
+  // balayage se PARTAGENT tous les porteurs sans trou : ici ceux qu'un siège humain tient, `autoCleave`
+  // (gaté `aiDriven`) ceux qu'un automate conduit — un prédicat seat-local laisserait un porteur entre
+  // les deux, donc un enchaînement dû (LDB 14 l.9 / 85 l.362) jamais offert ni résolu.
+  const enAction = !isOutOfAction(attacker, get().catalogue);
+  const pc = get().pendingCleave;
+  if (enAction && !pc && !tenuParUnHumain(get(), attacker.id)) return false;
+  const sizeCleave = !!res.cleave; // Taille : enchaîne sur une simple TOUCHE (LDB 85 l.362)
+  // Démarrage Frappe Mortelle (option, hors Taille) : la cible doit être TUÉE en un coup (LDB 14 l.9).
+  const fmStart = !pc && !sizeCleave && !!regle('combat-frappe-mortelle', get().catalogue) && isOutOfAction(target, get().catalogue);
+  if (!pc && ((!sizeCleave && !fmStart) || ouvrirLeBalayageDuTour(get, attacker))) return false; // ni balayage en cours, ni déclenché par cette touche
+  const fm = pc ? !!pc.fm : fmStart; // mode porté par le pending (Taille vs Frappe Mortelle)
+  const count = wasChain ? (pc?.count ?? 0) + 1 : pc?.count ?? 0; // un enchaînement résolu consomme une attaque
+  const hitIds = pc ? [...new Set([...pc.hitIds, target.id])] : [target.id];
+  if (enAction && isOutOfAction(target, get().catalogue) && target.pos) placerSurLaCaseLiberee(get, set, attacker, target.pos);
+  const battle = get().battle!;
+  const bcc = bonus(effectiveChar(attacker, 'capacite-de-combat', get().catalogue));
+  const remaining = cleaveTargets(objetDuNarratif(get().campaignNarratif, get().catalogue), get().scene, battle, attacker, hitIds, get().catalogue);
+  // Frappe Mortelle : la poursuite EXIGE d'avoir tué la cible enchaînée (LDB 14 l.9) ; la Taille enchaîne sur une touche.
+  const fmStop = wasChain && !(fm ? isOutOfAction(target, get().catalogue) : res.hit);
+  if (enAction && !battle.over && count < bcc && remaining.length && !fmStop) {
+    // La chaîne garde la restitution du coup qui l'a ouverte : une gratuite qui la rejoint en cours
+    // (Assaut féroce sur la cible primaire) ne la remplace pas.
+    const portee = pc?.restitution ?? restitution;
+    set({ pendingCleave: { attackerId: attacker.id, hitIds, count, fm, ...(portee ? { restitution: portee } : {}) }, battle: { ...battle } });
+    return true;
+  }
+  set({ pendingCleave: null, battle: { ...battle } });
+  return false;
+}
+
+/** Une OFFRE de frappe suivante de `acteurId` : son étape `attaque` non validée, sans frappe posée (#5636). */
+function estUneOffre(s: Jeu, st: CascadeStep, acteurId: string): boolean {
+  return st.jet === 'attaque' && !st.committed && st.actorId === acteurId && sansCorps(s, st);
+}
+
+/**
+ * L'OFFRE DE FRAPPE SUIVANTE (#5636), jouée au temps `suite` de l'après-coup juste après `jouerLaSuiteDuCoup`, donc
+ * après les gratuites « à la touche » et la défense qu'elles ouvrent : un
+ * enchaînement ouvert (`pendingCleave`, `pendingDualStrike`) de l'attaquant a UNE étape `attaque` sans donnée dans
+ * la séquence de combat, poussée derrière ce que le coup a poussé ; un enchaînement fermé n'en garde aucune
+ * (`fermerLEnchainement`). Réconciliation : un coup qui rouvre l'enchaînement déjà offert n'en pousse pas une seconde.
+ */
+export function reconcilierLOffre(get: Get, set: SetFn, attacker: Combatant): void {
+  const s = get();
+  const ouvert = s.pendingCleave?.attackerId === attacker.id || s.pendingDualStrike?.attackerId === attacker.id;
+  const etapes = s.pendingCascade?.purpose === 'combat' ? [...s.pendingCascade.participants, ...etapesDeLaFenetre()] : etapesDeLaFenetre();
+  const offerte = etapes.some((st) => estUneOffre(s, st, attacker.id));
+  if (ouvert && !offerte) pushHost(get, set, (index) => ({ id: `attack-jet-${index}`, kind: 'jetDAttaque', jet: 'attaque', actorId: attacker.id }));
+  else if (!ouvert && offerte) fermerLEnchainement(get, set, {});
+}
+
+/**
+ * FERMER L'ENCHAÎNEMENT (#5636) — renoncer, 2ᵉ main ratée, arme absente, maillon annulé, fermeture par un coup :
+ * l'offre de frappe suivante sort par la sortie d'hôte, dans le même état que la fenêtre fermée (`libere` : le pending
+ * d'enchaînement, la restitution de l'Action).
+ */
+export function fermerLEnchainement(get: Get, set: SetFn, libere: Pick<PatchDeFlux, 'pendingCleave' | 'pendingDualStrike' | 'battle'>): void {
+  sortirDeLHote(get, set, { pendingAttack: null, ...libere }, () => {});
+}
+
+// ---------------------------------------------------------------------------
+// Piétinement — action gratuite à 1 Avantage (LDB 85 - Traits de creature.md l.387)
+// ---------------------------------------------------------------------------
+
+/** L'attaque d'Arme GRATUITE « disponible » (`grantFreeAttack {when:'available'}`, la Frénésie, LDB 21 l.33) d'un
+ *  combattant que l'IA conduit (`aiDriven`), par le GESTE du joueur (#5042) : l'offre de l'arme tenue, sans coût
+ *  d'Action (`availableAttacks`), cliquée sur un adversaire au contact que son dieu ne protège pas (`enfreint`,
+ *  LDB 40 l.25-31), celui que son tour lui impose s'il y en a un (`cibleImposee`) ; le joueur la joue lui-même.
+ *
+ *  REND SA SUSPENSION (#1852) : une frappe qui ouvre une fenêtre ARRÊTE la file — une attaque gratuite est un
+ *  Test d'attaque COMPLET (LDB 85 l.41-43), résolu entièrement avant que la suivante soit déclarée. */
+export function aiAvailableFreeAttack(get: Get, actor: Combatant): boolean {
+  if (!aiDriven(get(), actor) || isOutOfAction(actor, get().catalogue) || !hasFreeWeaponAttack(actor, get().catalogue)) return false;
+  const battle = get().battle;
+  if (!battle || battle.over || !actor.pos) return false;
+  const imposee = cibleImposee(get(), () => voileDuLieu(get(), actor), actor, get().catalogue);
+  const target = battle.combatants.find(
+    (t) => (imposee ? t.id === imposee.id : peutPrendrePourCible(actor, t, get().catalogue)) && !!t.pos && !refusDuDetourne(get, actor, t) && auContact(get().scene, actor, t, get().catalogue)
+      && !enfreint(actor, [agressionDe(t)], get().gameTime, get().catalogue),
+  );
+  if (!target) return false;
+  jouerSousLePiloteIA(get, actor, () => jouerLOffre(get, offreDuGeste(get, actor, undefined), target), target.id);
+  return !get().battle!.over && (combatAdvanceBlocked(get()) || frappePiloteeEnAttente(get().battle!, actor.id));
+}
+
+/**
+ * LES GRATUITES D'UN COMBATTANT, EN UNE FILE (#1852) — les attaques d'Arme « disponibles » (Frénésie,
+ * LDB 21 l.33) PUIS les gratuites de créature (Morsure/Caudale/Piétinement…, LDB 85), dans l'ordre du
+ * code existant (inchangé : le RAW est muet sur l'ordre de N gratuites). UN SEUL appel pour les sites qui
+ * chaînaient les deux résolveurs sans lire le verdict du premier (le tour d'IA, la reprise de manœuvre) : la file S'ARRÊTE à la PREMIÈRE fenêtre ouverte, et l'appelant qui
+ * reçoit `true` ne reprend NI le tour NI la suite. Les unités NON consommées restent en tête de
+ * `pendingFreeAttacks` ; la fermeture les rappelle : `resumeManeuverDefense`, et `resumeSuspendedAI` au
+ * dénouement de la séquence de combat (défense et Blessure critique comprises).
+ *
+ * L'attaque de la monture que dirige librement son cavalier part la première (`faireAttaquerLaMonture`). AA 09 l.30
+ *
+ * Les gratuites d'Arme partent quand l'Action de ce tour est faite par l'acteur actif (LDB 21 l.33) : un
+ * état de la bataille, jamais une déclaration du site qui reprend la main (#4011).
+ *
+ * Les gratuites de créature ne partent qu'au TOUR de la créature (garde d'entrée d'`aiCreatureFreeAttacks`,
+ * LDB 13 l.14, LDB 85 l.43) : hors de son tour, la file reste intacte et l'appelant reprend sa suite.
+ */
+export function drainerLesGratuites(get: Get, actor: Combatant): boolean {
+  if (combatAdvanceBlocked(get())) return true; // une fenêtre tient la main (barre tenue) : la file attend sa fermeture
+  const battle = get().battle;
+  const aSonTour = !!battle && activeCombatant(battle)?.id === actor.id;
+  if (aSonTour && faireAttaquerLaMonture(get, actor)) return true;
+  if (aSonTour && battle.acted && aiAvailableFreeAttack(get, actor)) return true;
+  return aiCreatureFreeAttacks(get, actor);
+}

@@ -11,7 +11,7 @@ import { paPortes } from '../engine/armourBypass';
 import type { Combatant, Weapon } from '../engine/types';
 import { imposerLesD100, jeterLeD100 } from './battleRng.testkit';
 import { draineCascade, type PoseDe } from './cascade.testkit';
-import { resolveAttack, resolveDualSecond } from './combatFlow';
+import { resolveAttack, resolveDualSecond } from './combat/resolution';
 import { cliquerSurLeCombattant } from './combatOrParty';
 import { enSequence, feuilleDOps, incanterEnCombat, ouvrirLeCombatDeSorts, sortEnCombat } from './incantationEnCombat.testkit';
 import { franchirLeRound, lancerLeRoundDu, ouvrirLeTourSuivant } from './ouvertureDuTour.testkit';

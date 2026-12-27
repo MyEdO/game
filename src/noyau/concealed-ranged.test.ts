@@ -1,6 +1,6 @@
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect } from 'vitest';
-import { attackEnv, modificateursDeVisibiliteDuTir } from './combatFlow';
+import { attackEnv, modificateursDeVisibiliteDuTir } from './combat/environnement';
 import type { Get } from './flowTypes';
 import { attackModifiers, combineMods } from '../engine/combat';
 import { montantDe, type Combatant, type LigneDeModificateur, type Weapon } from '../engine/types';

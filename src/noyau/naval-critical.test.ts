@@ -1,6 +1,8 @@
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
-import { applyCoupCritiqueSec, applyCriticalToTarget, instantaneAvantLeCoup, jouerLaFinDuRound, resolveAttack } from './combatFlow';
+import { applyCoupCritiqueSec, jouerLaFinDuRound } from './combat/enchainement';
+import { applyCriticalToTarget, instantaneAvantLeCoup } from './combat/critique';
+import { resolveAttack } from './combat/resolution';
 import { jouerLaFile, subirLesCritiques, type DesDuCritiqueDeNavire } from './critiqueDeNavire.testkit';
 import { seedBattleRng } from './battleRng';
 import { vehicleCombatant } from '../engine/vehicle';

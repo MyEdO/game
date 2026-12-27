@@ -69,7 +69,7 @@ test('un fichier scanné DANS un dépôt est jugé ; le même hors dépôt (scra
 
 // Les familles JSDoc orpheline et renvoi de ligne passent par le même volet poison, au même dépôt.
 test('une JSDoc orpheline et un renvoi de ligne DANS un dépôt sont jugés ; les mêmes hors dépôt (scratchpad) → silence', () => {
-  const fautes = 'export const a = 1\n/** Perdue. */\n/** Doc de f. */\nexport function f() {}\n// voir combatFlow.' + 'ts l.12\n'
+  const fautes = 'export const a = 1\n/** Perdue. */\n/** Doc de f. */\nexport function f() {}\n// voir registre.' + 'ts l.12\n'
   const poser = (dossier) => {
     const cible = join(dossier, 'scripts', 'x.mjs')
     mkdirSync(dirname(cible), { recursive: true })

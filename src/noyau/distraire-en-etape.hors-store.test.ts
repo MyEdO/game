@@ -15,7 +15,7 @@ import { emptyScene } from './monde/scene';
 import { effetActif } from '../engine/conditions';
 import { EFFET_DISTRAIT } from '../engine/effetsActifs';
 import type { Combatant } from '../engine/types';
-import { runEnemyAI } from './combatFlow';
+import { runEnemyAI } from './combat/enchainement';
 import { fermetureDuReglage } from './rollFlowSpecs';
 
 const TALENT = 'distraire-de-la-fixture';

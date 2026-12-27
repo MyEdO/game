@@ -10,7 +10,7 @@
  *  (e) SURFACE RÉSEAU : le sous-ensemble de verbes réellement atteignable par un invité
  *      (`GUEST_INTENTS`, consulté AVANT `intentAllowedFor` par `hote/coop/session.ts`) est asserté par flux.
  *
- * La chaîne réparée : un Sort ennemi ouvre son étape en `groupOwner` (`combatFlow.openCastCascade`) →
+ * La chaîne réparée : un Sort ennemi ouvre son étape en `groupOwner` (`combat/incantation.openCastCascade`) →
  * `modalArbiter` rend l'owner `'*'` (pour que cible et contre-lanceurs voient la fenêtre) → sans route
  * par porteur, `intentAllowedFor` acceptait `jetForcerLaReussite('incantation')` de N'IMPORTE quel siège.
  *

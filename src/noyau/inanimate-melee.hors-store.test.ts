@@ -1,7 +1,7 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { applyAttackResult } from './combatFlow';
+import { applyAttackResult } from './combat/enchainement';
 import { coupApplique, resolveMelee } from '../engine/combat';
 import { vehicleCombatant } from '../engine/vehicle';
 import { isInanimate } from '../engine/structures';

@@ -11,7 +11,7 @@ import { jouerLaFile, poseDuCritiqueDeNavire } from './critiqueDeNavire.testkit'
 import { hydratePoste } from '../engine/items';
 import { seedBattleRng } from './battleRng';
 import { runSeaDay } from './seaVoyageFlow';
-import { applyCriticalToTarget } from './combatFlow';
+import { applyCriticalToTarget } from './combat/critique';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { emptyScene } from './monde/scene';
 import { resolveStake, voyageStakeRef } from '../data';

@@ -18,29 +18,12 @@ import { composeRollLabel, stepPrecision, type RollLabelRef } from './rollSeam';
 import { oppositionDuCoup, type OppositionEnVue } from './jetsEnVue';
 import { echelleDe, sceneMetresPerTile } from '../geometry/grid';
 import { porteurParId } from './monde/combatants';
-import {
-  attackWeaponOf,
-  victimeEnVue,
-  crowdEligible,
-  previewAttack,
-  previewDefense,
-  distanceDeLAttaque,
-  surfacedDefensePending,
-  heldGroundStanceBlock,
-  intoCrowdStanceBlock,
-  tireSansEquipe,
-  faitsAuJet,
-  feinteDuCoupEnAttente,
-  tourbillonOffert,
-  defenseEnv,
-  refusDeLApercu,
-  opposantDuCoup,
-  paireDeLaDoubleFrappe,
-  tirImposeEnAttente,
-  localisationAuPalierOuverte,
-  critiqueALocaliser,
-  manoeuvreOfferte,
-} from './combatFlow';
+import { attackWeaponOf, crowdEligible, tireSansEquipe, tourbillonOffert, paireDeLaDoubleFrappe, manoeuvreOfferte } from './combat/arme';
+import { victimeEnVue, refusDeLApercu, localisationAuPalierOuverte, critiqueALocaliser } from './combat/resolution';
+import { previewAttack, previewDefense } from './combat/apercu';
+import { distanceDeLAttaque, feinteDuCoupEnAttente, defenseEnv, tirImposeEnAttente } from './combat/environnement';
+import { surfacedDefensePending, heldGroundStanceBlock, intoCrowdStanceBlock } from './combat/defense';
+import { faitsAuJet, opposantDuCoup } from './combat/critique';
 import { defenseDeMelee } from './combatManeuvers';
 import { defenseDuPilote } from './airVoyageFlow';
 import { quiDefend } from './conduiteDeCoque';

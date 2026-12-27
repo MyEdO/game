@@ -2,7 +2,7 @@ import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from '../banc.testkit';
-import { advanceTurn } from '../combatFlow';
+import { advanceTurn } from './enchainement';
 import { createHero } from '../../engine/character';
 import { seedBattleRng, battleRng } from '../battleRng';
 import { COND, poserLEtat } from '../../engine/conditions';

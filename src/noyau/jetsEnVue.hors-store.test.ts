@@ -16,7 +16,7 @@ import type { CascadeStep, PendingAttack, PendingCascade } from './pendings';
 import { fenetreDuJeu } from './combatAuto';
 import { rollCrewRole } from '../engine/crewMorale';
 import { makeRNG } from '../engine/dice';
-import { CRIT_TABLE_IDS } from './combatFlow';
+import { CRIT_TABLE_IDS } from './combat/critique';
 import { tableStepDef } from './cascade';
 import { evaluateTest, type TestResult, cibleDuTest } from '../engine/tests';
 import type { AttackResult, RollBreakdown } from '../engine/combat';

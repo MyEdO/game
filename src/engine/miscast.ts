@@ -104,7 +104,7 @@ export function lierLePeche(valeur: unknown, sin: number): unknown {
 /**
  * Les ops d'une rangée, le Péché lié à `sin`, lues par le vocabulaire canonique (`opDeContrecoupSchema`) sous `cat`. C'est le SEUL
  * endroit où le Péché entre dans la chaîne des ops : la liaison se fait à l'EXPANSION de la rangée
- * (`rollMiscast`), et non à l'application de l'op, car `noyau/combatFlow.ts` expie le Péché avant `applyOps`.
+ * (`rollMiscast`), et non à l'application de l'op, car `noyau/combat/` expie le Péché avant `applyOps`.
  * LDB 40 l.46
  */
 function lierLesOps(ops: readonly OpAuPeche[], sin: number, cat: Catalogue): GameOp[] {

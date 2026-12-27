@@ -623,7 +623,7 @@ export const learnSpellSchema = nommerChamps(z.strictObject({
  *  (défaut) route par le flux d'incantation STANDARD (`castSpell`, cadence-aware ; modale influençable
  *  si le lanceur est piloté par un humain — jamais un jet silencieux). `mode:'forcerLaReussite'` = arbitrage
  *  D'AUTEUR explicite (rituel garanti, sans jet) : le sort réussit à DR = NI et son Flow se joue par le
- *  walker d'acteur, choix et paliers compris (`combatFlow.lancerLeSortGaranti`) — dérogation VOULUE,
+ *  walker d'acteur, choix et paliers compris (`combat/enchainement.lancerLeSortGaranti`) — dérogation VOULUE,
  *  jamais un défaut. */
 export const castSpellSchema = nommerChamps(z.strictObject({
   type: z.literal('castSpell'),

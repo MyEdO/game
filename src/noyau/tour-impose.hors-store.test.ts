@@ -21,16 +21,11 @@ import { JEU_DE_TEST_5E, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { auContact } from './monde/footprint';
 import { seedBattleRng } from './battleRng';
 import { draineCascade } from './cascade.testkit';
-import {
-  accorderLAttaqueGratuite,
-  applyCast,
-  buildAiInput,
-  checkBattleOver,
-  computeMoveReach,
-  maybeRunEnemyTurn,
-  refusDIncanter,
-  resolveMovement,
-} from './combatFlow';
+import { accorderLAttaqueGratuite, applyCast, maybeRunEnemyTurn } from './combat/enchainement';
+import { buildAiInput } from './combat/vueIA';
+import { checkBattleOver } from './combat/finDeCombat';
+import { computeMoveReach, resolveMovement } from './combat/deplacement';
+import { refusDIncanter } from './combat/incantation';
 import { combatReduit, donnerUnTourNeuf, heroDuDuel, MELEE } from './combatDeTest.testkit';
 import { refusDuPrixDeLEmpoignade } from './combatManeuvers';
 import { initialNet } from './etat';

@@ -5,7 +5,7 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { avanceEtapeCascade, draineEtapes } from './cascade.testkit';
-import { aiOvercastPlan } from './combatFlow';
+import { aiOvercastPlan } from './combat/incantation';
 import { runCombatFlow } from './combat/triggeredTest';
 import { risquerLeSurmenage } from './surmenage';
 import { purgeClockEffects } from './upkeep';

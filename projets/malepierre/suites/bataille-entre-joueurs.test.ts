@@ -38,19 +38,13 @@ import { blessuresPosees } from '../../../src/engine/characteristics';
 import { campOf } from '../../../src/engine/relations';
 import { ouvrirLeBanc } from '../../../src/noyau/banc.testkit';
 import { appliquerLIntentionDUnSiege, intentionAuJeu } from '../../../src/noyau/intentionsDeSiege';
-import {
-  applyMiscast,
-  attackEnv,
-  castSpell,
-  crochetsDInvocation,
-  heldGroundStanceBlock,
-  finishCombatEnd,
-  franchirLeTour,
-  hoteDIncantation,
-  intoCrowdStanceBlock,
-  openAttackCascade,
-  zoneSousLeCurseur,
-} from '../../../src/noyau/combatFlow';
+import { applyMiscast, franchirLeTour } from '../../../src/noyau/combat/enchainement';
+import { attackEnv } from '../../../src/noyau/combat/environnement';
+import { castSpell, hoteDIncantation, zoneSousLeCurseur } from '../../../src/noyau/combat/incantation';
+import { crochetsDInvocation } from '../../../src/noyau/combat/crochets';
+import { heldGroundStanceBlock, intoCrowdStanceBlock } from '../../../src/noyau/combat/defense';
+import { finishCombatEnd } from '../../../src/noyau/combat/finDeCombat';
+import { openAttackCascade } from '../../../src/noyau/combat/attaque';
 import { ev } from '../../../src/noyau/combatLog';
 import { fenetreDAttaque } from '../../../src/noyau/fenetreDAttaque';
 import type { PendingAttack } from '../../../src/noyau/pendings';

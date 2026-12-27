@@ -17,16 +17,13 @@ import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { actionGate, offresDeLActif } from './actionRegistry';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { imposerLesD100, jeterLeD100 } from './battleRng.testkit';
-import {
-  advanceTurn,
-  buildAiInput,
-  castTargetBlock,
-  cleaveTargets,
-  firedAttackBlock,
-  resolveAttack,
-  runEnemyAI,
-  jouerLInfluence,
-} from './combatFlow';
+import { advanceTurn, runEnemyAI } from './combat/enchainement';
+import { buildAiInput } from './combat/vueIA';
+import { castTargetBlock } from './combat/incantation';
+import { cleaveTargets } from './combat/attaque';
+import { firedAttackBlock } from './combat/environnement';
+import { resolveAttack } from './combat/resolution';
+import { jouerLInfluence } from './combat/coup';
 import { ciblesDeManoeuvre, freeAttackTargetOk, refusDeCibleDeManoeuvre } from './combatManeuvers';
 import { voileDuLieu } from './meteoDuLieu';
 import { combatAdvanceBlocked } from './combatGate';

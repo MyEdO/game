@@ -14,15 +14,10 @@ import {
 } from '../../engine/dispel';
 import { ouvrirAuSlotLibre, pushStep } from '../cascade';
 import type { Get, Set } from '../flowTypes';
-import {
-  crochetDuProjectile,
-  instantaneAvantLeCoup,
-  perdreDesBlessures,
-  porterUneTouche,
-  subirUneBlessureCritique,
-  leverLeSort,
-  etapeDeDissipation,
-} from '../combatFlow';
+import { crochetDuProjectile, perdreDesBlessures, porterUneTouche, subirUneBlessureCritique } from './enchainement';
+import { instantaneAvantLeCoup } from './critique';
+import { leverLeSort } from './etapes';
+import { etapeDeDissipation } from './incantation';
 import { forcerLaRemontee } from '../plongee';
 import { coupDeLaPerte } from './effetsDuCoup';
 import { prendreFeu } from '../incendieDeCoque';

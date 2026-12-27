@@ -14,16 +14,10 @@ import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.t
 import { lesDesA } from './battleRng.testkit';
 import { avanceEtapeCascade, draineCascade, type PoseDe } from './cascade.testkit';
 import { donnerUnTourNeuf } from './combatDeTest.testkit';
-import {
-  commitPlacedZone,
-  distanceDeLAttaque,
-  enterRoundStartPause,
-  placedZoneValidAt,
-  placingZoneOf,
-  previewAttack,
-  runEnemyAI,
-  type AttackPreview,
-} from './combatFlow';
+import { commitPlacedZone, enterRoundStartPause, runEnemyAI } from './combat/enchainement';
+import { distanceDeLAttaque } from './combat/environnement';
+import { placedZoneValidAt, placingZoneOf } from './combat/incantation';
+import { previewAttack, type AttackPreview } from './combat/apercu';
 import { arena } from './mapSpec';
 import { capEnCombat } from './planDeNavire';
 import { avecRencontres } from './monde/encounterAuthoring';
@@ -228,7 +222,7 @@ describe('une bombe à côté explose où elle se disperse (DPG 27 l.117 ; LDB 1
     expect(pris()).toEqual([40]);
   });
 
-  /** MUTATION : `victimeDuTir` sans `seLargue` (`noyau/combatFlow.ts`) — rouge. */
+  /** MUTATION : `victimeDuTir` sans `seLargue` (`noyau/combat/`) — rouge. */
   it('à côté d’une case où l’on se bat, elle se disperse sans dévier dans la mêlée', () => {
     lancer({ altitude: 36, cibles: [SOUS], siens: [{ x: 41, y: 10 }] });
     engage(lu(SIENS[0]), lu(CIBLES[0]));

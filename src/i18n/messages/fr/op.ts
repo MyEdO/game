@@ -196,7 +196,7 @@ export const op = {
   'op.tirageCommun.autreHeros.de': 'Quel autre héros est touché ?',
   // ── #1318 V8c₅ (8ᵉ forme) — FRAGMENTS et REPLIS passés en PARAMÈTRE de `t()` : ils s'affichaient tels
   // quels (« pas compté » n'a jamais voulu dire « au catalogue »). Sites : `engine/ops.ts`,
-  // `noyau/combatFlow.ts`, `noyau/combatSlice.ts`.
+  // `noyau/combat/`, `noyau/combatSlice.ts`.
   'op.etatsTous': "tout l'État",
   'op.etatsCertains': '{n} État',
   'op.inversionUneFois': 'une fois',

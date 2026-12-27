@@ -1,10 +1,10 @@
 /**
- * Les deux ouvertures d'un tour pilotées sur un banc (`ouvrirLeTour`, combatFlow) : le tour suivant du même Round
+ * Les deux ouvertures d'un tour pilotées sur un banc (`ouvrirLeTour`, combat/oups) : le tour suivant du même Round
  * (`advanceTurn`) et le premier tour d'un Round neuf (franchissement, pause de début de Round, `ouvrirLeRound`).
  */
 import type { Banc } from './banc.testkit';
 import type { JeuDuNoyau } from './machinerieDuNoyau';
-import { advanceTurn } from './combatFlow';
+import { advanceTurn } from './combat/enchainement';
 import { combatAdvanceBlocked } from './combatGate';
 import { battleRng } from './battleRng';
 import { draineCascade } from './cascade.testkit';

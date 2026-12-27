@@ -6,7 +6,7 @@
 import { describe, it, beforeEach, afterEach, expect, vi } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import type { BattleState } from './etat';
-import { openAttackCascade } from './combatFlow';
+import { openAttackCascade } from './combat/attaque';
 import { testScene } from '../scenes/test-fixture';
 import { emptyScene } from './monde/scene';
 import { fenetreDuJeu } from './combatAuto';

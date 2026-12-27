@@ -45,7 +45,7 @@ import type * as vortex from './combat/vortex';
 import type * as agonie from './combat/agonie';
 import type * as cibleAcquise from './cibleAcquise';
 import type * as combatEffects from './combatEffects';
-import type * as combatFlow from './combatFlow';
+import type * as registre from './combat/registre';
 import type * as critiqueDeNavire from './critiqueDeNavire';
 import type * as problemeDeVehicule from './problemeDeVehicule';
 import type * as ventVariable from './ventVariable';
@@ -164,7 +164,7 @@ export type GenreDEtape =
   | (typeof tourbillon.GENRES_D_ETAPE)[number]
   | (typeof vortex.GENRES_D_ETAPE)[number]
   | (typeof combatEffects.GENRES_D_ETAPE)[number]
-  | (typeof combatFlow.GENRES_D_ETAPE)[number]
+  | (typeof registre.GENRES_D_ETAPE)[number]
   | (typeof critiqueDeNavire.GENRES_D_ETAPE)[number]
   | (typeof problemeDeVehicule.GENRES_D_ETAPE)[number]
   | (typeof ventVariable.GENRES_D_ETAPE)[number]
@@ -244,7 +244,7 @@ export type GenreDEtape =
  *  modules, et les genres de révélation (`RevealEntry['kind']`, minteur `revealToStep`). */
 export type GenreHote =
   | (typeof combatEffects.GENRES_HOTES)[number]
-  | (typeof combatFlow.GENRES_HOTES)[number]
+  | (typeof registre.GENRES_HOTES)[number]
   | (typeof testsDeScene.GENRES_HOTES)[number]
   | (typeof travelPostes.GENRES_HOTES)[number]
   | RevealEntry['kind'];

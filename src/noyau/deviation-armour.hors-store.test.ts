@@ -4,7 +4,7 @@ import { degatsSubis } from '../engine/repair';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import type { BattleState } from './etat';
 import { tenuParUnHumain } from './sieges';
-import { applyAttackResult, resolveDeviation } from './combatFlow';
+import { applyAttackResult, resolveDeviation } from './combat/enchainement';
 import { seedBattleRng, battleRng } from './battleRng';
 import { attacherLaMutation, deviatableArmourAt, damageArmour } from '../engine/items';
 import { capacitesDeLArmureA } from '../engine/pieceDArmure';

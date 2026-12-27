@@ -2,7 +2,7 @@ import { doctrines } from '../../data';
 import { elanFixe } from '../../engine/elan.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from '../banc.testkit';
-import { runEnemyAI } from '../combatFlow';
+import { runEnemyAI } from './enchainement';
 import { entiteDeLaLigne } from '../combatLog';
 import { seedBattleRng } from '../battleRng';
 import { resolveRecoverTest } from './recover';

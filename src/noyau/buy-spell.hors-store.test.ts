@@ -6,7 +6,7 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { effectiveSpellOf } from './combatFlow';
+import { effectiveSpellOf } from './combat/surincantation';
 import {
   castingNumberOf,
   niSansFocalisation,
