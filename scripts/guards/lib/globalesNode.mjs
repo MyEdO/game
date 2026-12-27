@@ -1,7 +1,7 @@
 import { analyserCorpus } from './dialecte.mjs';
 /**
- * Valeur ABSTRAITE des expressions d'une source parmi les globales et modules intégrés de Node que lisent
- * les gardes de #1801 (`pointDEntree.mjs`, `graphiesDHote.mjs`), sur l'AST TypeScript : un commentaire
+ * Valeur ABSTRAITE des expressions d'une source parmi les globales et modules intégrés de Node que lit
+ * la garde de #1801 (`graphiesDHote.mjs`), sur l'AST TypeScript : un commentaire
  * n'est pas du code, une chaîne non plus.
  *
  * Valeurs CONTENEURS, transmises par une liaison à un nom (déclaration, paramètre, affectation `=`,

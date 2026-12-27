@@ -23,8 +23,7 @@
  * l'entrée (`remplacerAncre`, `scripts/source/reecriture-ancree.mjs`) ; le compte TEXTUEL est
  * confronté au compte STRUCTUREL — divergence = sortie 1.
  *
- * `migrer(brut, lecteur)` lit le Source par son lecteur, le disque par défaut :
- * `src/data/regles-migration-fidelite.test.ts` la rejoue sur la pré-image, au lecteur de la porte du Source.
+ * `migrer(brut, lecteur)` lit le Source par son lecteur, le disque par défaut.
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';

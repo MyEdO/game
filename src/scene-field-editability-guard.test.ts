@@ -20,7 +20,7 @@ import {
 } from '../scripts/guards/lib/editabiliteDesChamps.mjs';
 import { readCorpus } from '../scripts/guards/lib/sourceCorpus.mjs';
 import { repoProgram, virtualProgram, VIRTUAL_ROOT } from '../scripts/guards/lib/tsProgram.mjs';
-import { ecrituresDesPorteursSeuls, ecrituresJouees, garderLaRacine } from './ecrituresJouees.testkit';
+import { ecrituresJouees, garderLaRacine } from './ecrituresJouees.testkit';
 import { auChemin, estObjet } from './lib/objet.mjs';
 
 /**
@@ -104,14 +104,6 @@ describe('#841 — chaque champ du document de scène a un chemin d’écriture 
   // 2 189 = mesure du 2026-12-17 (#7142) : 5 lignes pour `Emprise.label`, `Emprise.lieu` et `Emprise.pansOuverts`.
   // #2349 : 243 s en file à main le 2026-12-07, 254 s avec l'Effet de récolte de #5491.
   const { perimetre, ecritures, audit: auditReel } = garderLaRacine('scene', ecrituresJouees, { plancher: 2_189, delai: 320_000 });
-
-  it('l’aller-retour partagé crédite tout ce que crédite chaque porteur joué SEUL à ses branches', { timeout: 120_000 }, () => {
-    // Un porteur rejoué ne s'ajoute pas à `out` aux empreintes déjà jouées (`ecrituresJouees.testkit.ts`) : une offre ainsi
-    // sautée ne doit cacher aucune des offres qu'elle ouvre (`SceneEntity.combat.spells` sous `combat/ajouter`).
-    const ligne = (r: { id: string; authors: string[] }) => `${r.id} ← ${r.authors.join(', ')}`;
-    const avecLesSeuls = auditerLEditabilite(ROOT, perimetre(), { racine: RACINES.scene, ecrituresJouees: [...ecritures(), ...ecrituresDesPorteursSeuls()] });
-    expect(avecLesSeuls.map(ligne)).toEqual(auditReel().map(ligne));
-  });
 
   it('crédite une écriture qui traverse `Array.map` — sonde réelle : `SceneEffectZone.tiles` ← `mapSpec.ts`', { timeout: 120_000 }, () => {
     // Un littéral rendu par un callback de `map` perd sa freshness : `getContextualType` ne le

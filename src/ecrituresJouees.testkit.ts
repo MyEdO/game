@@ -564,29 +564,6 @@ export function ecrituresJouees(): EcritureJouee[] {
   return avecModele('scene', out);
 }
 
-/** Les écritures de chaque porteur joué à ses branches (`FICHES`, `ENROLE`, `BRANCHES_DU_PRESET`, `A_DIALOGUE`, `COQUE`),
- *  SEUL : posé dans une scène où rien n'est joué avant lui, sa partie à lui. Ce qu'elles créditent, `ecrituresJouees` le
- *  crédite déjà, ou une écriture sautée par empreinte cachait une offre. */
-export function ecrituresDesPorteursSeuls(): EcritureJouee[] {
-  const neuve = sceneNeuve();
-  const aRencontre = ajouter(neuve, 'rencontre', []);
-  const seuls: [SessionDEdition, readonly string[]][] = [
-    ...FICHES.map(([fiche, branches]): [SessionDEdition, readonly string[]] => [poserPersonnage(neuve, fiche, 5, 5), branches]),
-    [enroler(aRencontre, selectionne(aRencontre), ENROLE.fiche, 5, 5), ENROLE.branches],
-    [poserPersonnage(sceneNeuve(), FICHES[0][0], 5, 5), BRANCHES_DU_PRESET],
-    [personnageDuDialogue(), A_DIALOGUE.branches],
-    [tenancier(), BRANCHES_DU_TENANCIER],
-    [coqueChoisie(), COQUE.branches],
-    [coqueEnVol(), BRANCHES_DU_VOL],
-    [membreDeLaCoque(), BRANCHES_DU_BORD],
-  ];
-  return avecModele('scene', seuls.flatMap(([s, branches]) => {
-    const out: EcritureJouee[] = [];
-    jouerLInspecteur(s, out, branches);
-    return out;
-  }));
-}
-
 /** La session `s` où le bouton d'id `id` est pressé ; l'écriture du champ `champ` du porteur sélectionné, relu après,
  *  s'ajoute à `out`. */
 function consigner(s: SessionDEdition, id: string, champ: Segment[], out: EcritureJouee[], variante?: string): SessionDEdition {

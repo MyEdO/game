@@ -25,6 +25,7 @@ import {
   libelleDuDepot,
   lieuDuGroupe,
   objetQuiExpose,
+  participantDeLInterlude,
   porteurParId,
   refusDeRecuperation,
   repasPayes,
@@ -267,7 +268,7 @@ export function preparerLaSemaine(o: PartieDeLHote, campagne: Pick<PartieDeCampa
   function confier(id: string, jeu: Geste): void {
     const avant = ordres.get(id);
     composer(id, jeu);
-    const h = vue().heros.find((x) => x.id === id)!;
+    const h = participantDeLInterlude(apercu!.partie.etat(), id)!;
     if (!h.pratiquer?.refus || choixLibre(h)) return;
     const ferme = h.composition.find((c) => c.axe !== 'activite' && !c.valeurs.some((v) => v.choisie))?.valeurs.find((v) => v.refus)?.refus;
     impossibles.set(`${id} ${jeu.args[2]}`, humanizeRefus(ferme ?? h.pratiquer.refus, catalogueDu(etat()))!);
@@ -278,7 +279,7 @@ export function preparerLaSemaine(o: PartieDeLHote, campagne: Pick<PartieDeCampa
   /** Précise la mission du membre `id` par la première valeur ouverte de chaque choix qui l'attend ; `false` : elle ne se complète pas ainsi. */
   function completer(id: string): boolean {
     for (let n = 0; n < 8; n++) {
-      const h = vue().heros.find((x) => x.id === id)!;
+      const h = participantDeLInterlude(apercu!.partie.etat(), id)!;
       if (h.pratiquer?.refus === null) return true;
       const libre = choixLibre(h);
       if (!libre) return false;

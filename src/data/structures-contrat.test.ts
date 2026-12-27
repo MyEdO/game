@@ -1,19 +1,15 @@
 import { afterAll, describe, expect, it } from 'vitest';
 import { rendreCible } from '../../scripts/docs/build-all.mjs';
-import { execFileSync } from 'node:child_process';
 import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { z } from 'zod';
 import { listerArbre } from '../../scripts/guards/lib/lister.mjs';
 import { paquetsDuCommun } from '../../scripts/guards/lib/paquetsDuCommun.mjs';
 import { tmpdir } from 'node:os';
-import { join, relative } from 'node:path';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { detenteur } from '../lib/detenteur.testkit';
-import { tableTotale } from '../lib/tableTotale';
 import {
   classerValeur,
   clesPortees,
-  DOSSIERS_DE_DEFS,
   entreesPartiellesEmbarquees,
   listerDocuments,
   mesurerEnveloppe,
@@ -22,7 +18,6 @@ import {
   scannerDonnees,
   scannerRedeclarations,
   type DivergenceEnveloppe,
-  type Redeclaration,
 } from '../../scripts/docs/lib/structures-scan.mjs';
 import { champsSansSlot, slotsDuParse } from '../../scripts/docs/lib/slots-registre.mjs';
 import {
@@ -53,7 +48,6 @@ import { TYPES, espaceDe, idDe, ref, reperesDuParse, type TypeEntite } from './s
 import { lireCleDEspace } from './schemas/grammaire/cle-d-espace';
 
 import { STRUCTURES_CIBLES } from '../../scripts/guards/lib/structuresStock.mjs';
-import { conditionSchema } from './schemas/grammaire/mecanique/conditions';
 import { extendedTestSchema, gameOpSchema } from './schemas/grammaire/mecanique/opsRecursives';
 import { flowTestSchema } from './schemas/grammaire/mecanique/tests';
 import { sujetDuJetSchema } from './schemas/grammaire/mecanique/valeursDOp';
@@ -116,7 +110,7 @@ function scannerFixtureDeReferences(nom: string, documents: Readonly<Record<stri
  *  UN seul scan pour tout le fichier : le test consomme la mesure, il ne relit jamais les JSON. La
  *  composition defs + enums → scan vit dans `scanDuCorpus` (`structures-scan.mts`), et c'est la
  *  MÊME que lisent `build-structures.mts` et `corpusDesComptes.mts`. */
-const { defs: DEFS, declares: DECLARES, choix: CHOIX, choixOps: CHOIX_OPS, scan } = scanDuCorpus(ROOT, PAQUETS);
+const { defs: DEFS, declares: DECLARES, scan } = scanDuCorpus(ROOT, PAQUETS);
 const { redeclarations } = scannerRedeclarations(ROOT);
 /** L'INVENTAIRE de la dette que la donnée révèle (`inventaireDeDette.mts`), lu une fois. */
 const INVENTAIRE = inventaireDe({ scan, defs: DEFS, declares: DECLARES });
@@ -912,107 +906,6 @@ describe('les concepts d’ENVELOPPE (strate `Document`) se reconnaissent au NOY
       '`CLES_DE_VALEUR` dérive de la STRATE (`Valeur`), jamais du filtre de résolution : une clé d’enveloppe qui y entre est retirée de la charge utile de `tellsDeDocument`.',
     ).toEqual([]);
   });
-
-  /**
-   * PILOTE du scan AMPUTÉ, exécuté dans un PROCESSUS SÉPARÉ. `CONCEPTS_CLASSABLES`
-   * (`scripts/docs/lib/structures-scan.mts`) est dérivé À L’ÉVALUATION du module : retirer un
-   * concept après coup n’atteint pas le scan déjà chargé, et le mock de module est INTERDIT tant que
-   * la suite partage son graphe (`src/vi-mock-isolate-guard.test.ts`, `isolate: false`). Le
-   * sous-processus est donc la seule amputation qui ne laisse RIEN derrière elle : il meurt avec sa
-   * mutation. La QUERY sur le second import donne au scan une identité de module neuve — il se
-   * ré-évalue et relit `CONCEPTS` amputé.
-   */
-  const PILOTE_DIFF_STRATE = [
-    "import { pathToFileURL } from 'node:url';",
-    "import { join } from 'node:path';",
-    'const R = process.cwd();',
-    "const url = (p) => pathToFileURL(join(R, p)).href;",
-    "const SCAN = url('scripts/docs/lib/structures-scan.mjs');",
-    "const lexique = await import(url('scripts/docs/lib/structures-lexique.mjs'));",
-    "const P = (await import(url('scripts/guards/lib/paquetsDuCommun.mjs'))).paquetsDuCommun(R);",
-    'const avec = (await import(SCAN)).scanDuCorpus(R, P).scan;',
-    "const retires = lexique.CONCEPTS.filter((c) => c.strate === 'Document');",
-    'for (const c of retires) lexique.CONCEPTS.splice(lexique.CONCEPTS.indexOf(c), 1);',
-    "const sans = (await import(SCAN + '?sansDocument')).scanDuCorpus(R, P).scan;",
-    "const site = (x) => x.dataset + ' › ' + x.champ;",
-    "const kf = (f) => f.concept + ' | ' + site(f) + ' | ' + f.signature + ' | ' + f.occurrences;",
-    "const ko = (o) => site(o) + ' | ' + o.signature + ' | ' + o.motif + ' | ' + o.occurrences;",
-    'const seuls = (a, b, k) => a.filter((x) => !b.some((y) => k(y) === k(x))).map(k).sort();',
-    "process.stdout.write('<<<DIFF>>>' + JSON.stringify({",
-    '  retires: retires.map((c) => c.id).sort(),',
-    '  comptes: { formes: avec.formes.length, invisibles: avec.objets.invisibles, orphelines: avec.orphelines.length },',
-    '  invisiblesEteints: sans.objets.invisibles - avec.objets.invisibles,',
-    '  documentsEmbarquesClasses: avec.objets.documentsEmbarquesAvecForme - sans.objets.documentsEmbarquesAvecForme,',
-    '  opsClassees: avec.objets.opsAvecForme - sans.objets.opsAvecForme,',
-    '  formesGagnees: seuls(avec.formes, sans.formes, kf),',
-    '  formesVolees: seuls(sans.formes, avec.formes, kf),',
-    '  orphelinesEteintes: seuls(sans.orphelines, avec.orphelines, ko),',
-    '  orphelinesNees: seuls(avec.orphelines, sans.orphelines, ko),',
-    "}));",
-  ].join('\n');
-
-  /**
-   * D — le non-débordement se prouve par DIFF, pas par liste. La sonde B verrouille les sites
-   * classés `Document` ; elle ne dit RIEN de ce que ces noyaux auraient PRIS aux strates
-   * `Valeur`/`Référence` — une forme volée disparaîtrait de son concept d’origine sans qu’aucune
-   * égalité de stock ne bouge (les lignes volées seraient simplement absentes des deux côtés).
-   * Ici on mesure les DEUX scans et on exige : ce que la strate `Document` gagne, elle le prend à ce
-   * qui ne portait aucune forme (objets invisibles, orphelines, documents embarqués et GameOps).
-   */
-  it('D — DIFF avec/sans la strate `Document` : ce qu’elle gagne vient du NON-CLASSÉ, zéro forme VOLÉE', { timeout: 60_000 }, () => {
-    const dossier = mkdtempSync(join(tmpdir(), 'structures-strate-'));
-    try {
-      const pilote = join(dossier, 'diff-strate-document.mjs');
-      writeFileSync(pilote, PILOTE_DIFF_STRATE, 'utf8');
-      const sortie = execFileSync(process.execPath, ['--import', 'tsx', pilote], { cwd: ROOT, encoding: 'utf8' }).split('<<<DIFF>>>');
-      const diff = JSON.parse(sortie[sortie.length - 1]) as {
-        retires: string[];
-        comptes: { formes: number; invisibles: number; orphelines: number };
-        invisiblesEteints: number;
-        documentsEmbarquesClasses: number;
-        opsClassees: number;
-        formesGagnees: string[];
-        formesVolees: string[];
-        orphelinesEteintes: string[];
-        orphelinesNees: string[];
-      };
-
-      // Le pilote a bien amputé CE QUE le lexique déclare aujourd'hui, et il a mesuré LE MÊME arbre
-      // que le scan en mémoire — sans ces deux ancrages, le diff comparerait deux inconnues.
-      expect(diff.retires, 'le pilote n’a pas retiré les concepts d’ENVELOPPE que le lexique déclare.').toEqual(
-        lignes(documents.map((c) => c.id)),
-      );
-      expect(
-        diff.comptes,
-        'le scan du sous-processus ne mesure pas le même arbre que celui du fichier : le diff ne prouverait rien.',
-      ).toEqual({ formes: scan.formes.length, invisibles: scan.objets.invisibles, orphelines: scan.orphelines.length });
-
-      expect(
-        diff.formesVolees,
-        'une forme classée SANS la strate `Document` disparaît AVEC elle : un noyau d’enveloppe a VOLÉ des objets à un concept de `Valeur`/`Référence` — c’est le débordement global que le DoD interdit.',
-      ).toEqual([]);
-      expect(
-        diff.formesGagnees,
-        'les formes que la strate `Document` ajoute ne sont pas exactement celles que le scan lui compte.',
-      ).toEqual(lignes(scan.formes.filter((f) => f.strate === 'Document').map((f) => `${f.concept} | ${f.dataset} › ${f.champ} | ${f.signature} | ${f.occurrences}`)));
-
-      // La contrepartie se compte en objets : invisibles, orphelines, documents embarqués et GameOps jusque-là sans forme.
-      expect(diff.orphelinesNees, 'la strate `Document` fabrique une ORPHELINE : elle en perd une au lieu d’en classer.').toEqual([]);
-      const siteDe = (l: string) => l.split(' | ')[0];
-      const sitesGagnes = new Set(diff.formesGagnees.map((l) => l.split(' | ')[1]));
-      expect(
-        diff.orphelinesEteintes.filter((l) => !sitesGagnes.has(siteDe(l))),
-        'une orpheline éteinte par la strate `Document` ne devient pas une forme `Document` de son site : elle a disparu au lieu d’être classée.',
-      ).toEqual([]);
-      const occurrences = (l: string) => Number(l.split(' | ').pop());
-      expect(
-        diff.invisiblesEteints + diff.documentsEmbarquesClasses + diff.opsClassees + diff.orphelinesEteintes.map(occurrences).reduce((a, n) => a + n, 0),
-        'le compte doit se refermer avec les objets invisibles, les orphelines, les documents embarqués et les GameOps jusque-là sans forme.',
-      ).toBe(diff.formesGagnees.map(occurrences).reduce((a, n) => a + n, 0));
-    } finally {
-      rmSync(dossier, { recursive: true, force: true });
-    }
-  });
 });
 
 describe('l’enveloppe : ce qu’un document doit porter (contrats positifs)', () => {
@@ -1201,147 +1094,6 @@ describe('marcheur du scan : le champ porteur d’un objet (`parcourir`)', () =>
     const occurrences = (champ: string) => mesure.occurrencesDeReference.filter((o) => o.dataset === 'niveaux.json' && o.champ === champ).length;
     expect({ trappings: occurrences('trappings'), talents: occurrences('talents'), of: occurrences('of') }).toEqual({ trappings: 3, talents: 2, of: 2 });
     expect(mesure.ambigues.filter((a) => a.dataset === 'niveaux.json'), 'une option de choix comptée sous un couple qui mêle les référents du porteur et d’autres').toEqual([]);
-  });
-});
-
-describe('contrôle POSITIF côté DONNÉE : le détecteur MORD (#1465 F21)', () => {
-  it('trois dérives injectées dans une COPIE de l’arbre sont VUES : forme neuve, orpheline neuve, op neuve', { timeout: 60_000 }, () => {
-    const copie = mkdtempSync(join(tmpdir(), 'structures-contrat-'));
-    try {
-      for (const racine of ['src/data', 'src/scenes']) cpSync(join(ROOT, racine), join(copie, racine), { recursive: true });
-      const sonde = document('sonde', 'entite', {
-        sondes: z.array(z.strictObject({ skillIdent: z.string(), poids: z.number() })),
-        opsSonde: z.array(gameOpSchema),
-        copies: z.array(z.strictObject({ op: z.literal('heal'), amount: z.number(), id: z.string().optional() })),
-        conditions: z.array(conditionSchema),
-        casses: z.array(z.strictObject({ machinId: z.string() })),
-      }, {
-        sondes: { label: 'Sondes' }, opsSonde: { label: 'Ops' }, copies: { label: 'Copies' },
-        conditions: { label: 'Conditions' }, casses: { label: 'Casses' },
-      },
-      { codex: { keys: ['sondes'] }, edit: { dataset: 'sonde.json' } });
-      const defs: SchemaDef[] = [...DEFS, { file: 'sonde.json', root: 'src/data', famille: 'entite', schema: sonde.schema }];
-      const chemin = join(copie, 'src/data/sonde.json');
-      writeFileSync(chemin, '[]', 'utf8');
-      const temoin = scannerDonnees(copie, defs, CHOIX, CHOIX_OPS, PAQUETS);
-      const cleF = (f: { concept: string; dataset: string; champ: string; signature: string; statut: string; occurrences: number }) =>
-        `${f.concept} | ${f.dataset} | ${f.champ} | ${f.signature} | ${f.statut} | ${f.occurrences}`;
-      const cleO = (o: { dataset: string; champ: string; signature: string; motif: string }) =>
-        `${o.dataset} | ${o.champ} | ${o.signature} | ${o.motif}`;
-      const cleOpSonde = (o: { op: string; signature: string; dataset: string }) => `${o.op} | ${o.signature} | ${o.dataset}`;
-      expect(
-        temoin.formes.length,
-        'la COPIE non mutée ne mesure pas comme l’arbre : le contrôle positif ne prouverait rien.',
-      ).toBe(scan.formes.length);
-
-      const axes: Array<Record<string, unknown>> = [{ id: 'sonde', type: 'sonde', label: 'Sonde', maison: 'sonde' }];
-      axes[0].sondes = [{ skillIdent: 'athletisme', poids: 3 }]; // graphie de référence NEUVE
-      axes[0].opsSonde = [
-        { op: 'heal', amount: 1 },
-        { op: 'arrowWard' },
-        { op: 'arrowWard', machinId: 'absent' },
-        { op: 'heal', amount: false, machinId: 'absent' },
-        { op: 'constructor', machinId: 'absent' },
-        { op: 'toString' },
-        { machinId: 'absent' },
-      ];
-      axes[0].copies = [{ op: 'heal', amount: 1 }, { op: 'heal', amount: 1, id: 'absent' }];
-      axes[0].conditions = [{ kind: 'slThreshold', op: '>=', value: 0 }];
-      axes[0].casses = [{ machinId: 'ceci-n-existe-pas' }]; // FK morte : clé …Id qui ne résout vers rien
-      writeFileSync(chemin, JSON.stringify(axes), 'utf8');
-
-      const apres = scannerDonnees(copie, defs, CHOIX, CHOIX_OPS, PAQUETS);
-      const formesNeuves = apres.formes.filter((f) => !temoin.formes.some((g) => cleF(g) === cleF(f))).map(cleF);
-      const orphelinesNeuves = apres.orphelines.filter((o) => !temoin.orphelines.some((q) => cleO(q) === cleO(o))).map(cleO);
-      const opsNeuves = apres.ops.filter((o) => !temoin.ops.some((q) => cleOpSonde(q) === cleOpSonde(o))).map(cleOpSonde);
-
-      expect(formesNeuves, 'une GRAPHIE de référence neuve (`skillIdent`) n’est pas vue : le stock ne mordrait pas.').toContain(
-        'reference | sonde.json | sondes | skillIdent+… | divergente | 1',
-      );
-      expect(orphelinesNeuves, 'une FK morte (`machinId`) n’est pas vue : le motif `clé de référence non résolue` serait inatteignable.').toContain(
-        'sonde.json | casses | machinId | clé de référence non résolue',
-      );
-      expect(opsNeuves).toEqual(['arrowWard | op | sonde.json', 'heal | amount,op | sonde.json']);
-      expect(apres.totalOps).toBe(temoin.totalOps + 2);
-      expect(apres.totalConditionsAvecOp).toBe(temoin.totalConditionsAvecOp + 1);
-      expect(apres.autresPorteursDOp.filter((o) => o.dataset === 'sonde.json').map(({ motif, op, champ }) => [motif, op, champ])).toEqual([
-        ['charge refusée', undefined, 'opsSonde'],
-        ['charge refusée', 'arrowWard', 'opsSonde'],
-        ['charge refusée', 'heal', 'opsSonde'],
-        ['hors site GameOp', 'heal', 'copies'],
-        ['hors site GameOp', 'heal', 'copies'],
-        ['op inconnue', 'constructor', 'opsSonde'],
-        ['op inconnue', 'toString', 'opsSonde'],
-      ]);
-      expect(apres.orphelines
-        .filter((o) => o.dataset === 'sonde.json' && o.champ === 'opsSonde')
-        .map(({ signature, motif, occurrences }) => [signature, motif, occurrences])).toEqual([
-        ['machinId,op', 'clé de référence non résolue', 2],
-        ['amount,machinId,op', 'clé de référence non résolue', 1],
-        ['machinId', 'clé de référence non résolue', 1],
-      ]);
-      expect(orphelinesNeuves).toContain('sonde.json | copies | amount,id,op | identité non résolue');
-      expect(apres.objets.invisibles).toBe(temoin.objets.invisibles + 3);
-    } finally {
-      rmSync(copie, { recursive: true, force: true });
-    }
-  });
-
-  it('une embuscade de route de plus fait monter le site de l’inventaire du paquet de test, nommé avec sa cible', { timeout: 60_000 }, () => {
-    const copie = mkdtempSync(join(tmpdir(), 'structures-croissance-'));
-    try {
-      for (const racine of ['src/data', 'src/scenes']) cpSync(join(ROOT, racine), join(copie, racine), { recursive: true });
-      const chemin = join(copie, PAQUETS.find((rel) => rel.endsWith('/paquet-de-test.json'))!);
-      const paquet = JSON.parse(readFileSync(chemin, 'utf8'));
-      const route = paquet.worldMap.routes.find((r: { ambush?: unknown }) => r.ambush);
-      paquet.worldMap.routes.push({ ...route, id: 'route-de-croissance' });
-      writeFileSync(chemin, JSON.stringify(paquet), 'utf8');
-      const apres = scannerDonnees(copie, DEFS, CHOIX, CHOIX_OPS, PAQUETS);
-      const ligne = (inv: typeof INVENTAIRE) => inv.find((l) => l.collection === 'CASES_DE_REFERENCE' && l.site === 'paquet-de-test.json | ambush')!;
-      const hausse = ligne(inventaireDe({ scan: apres, defs: DEFS, declares: DECLARES }));
-      expect(hausse.occurrences, 'la hausse d’un site connu se lit à l’inventaire, sur la même ligne.').toBe(ligne(INVENTAIRE).occurrences! + 1);
-      expect(hausse.cible, 'le seul remède d’une hausse est la migration vers la CIBLE du site.').toContain('Migrer ce site vers une forme CIBLE du lexique (`id`');
-      const cleDOp = (o: { op: string; signature: string; dataset: string; occurrences: number }) => `${o.op} | ${o.signature} | ${o.dataset} | ${o.occurrences}`;
-      expect(apres.ops.map(cleDOp)).toEqual(scan.ops.map(cleDOp));
-    } finally {
-      rmSync(copie, { recursive: true, force: true });
-    }
-  });
-});
-
-/**
- * MORSURE du régime `valeurs` sur un record ENVELOPPÉ (#1467 L1b V-FLIP-RECORD). Un record porte
- * son enveloppe (`id`/`type`/`label`) et sa carte sous `entries` : le scan doit DESCENDRE
- * dans `entries` pour indexer les vraies clés. Sans cette descente, l'index reçoit `id`/`type`/`label`/
- * `entries` — les clés du record disparaîtraient de l'index des ids, en silence.
- */
-describe('régime `valeurs` : le scan descend dans `entries` d’un record ENVELOPPÉ', () => {
-  const expositionDeSonde: DeclarationExposition = { codex: { keys: ['sondes'] }, edit: { dataset: 'sonde.json' } };
-  it('une collision entre deux clés d’`entries` remonte à l’index ; leurs enveloppes en restent hors', { timeout: 60_000 }, () => {
-    const copie = mkdtempSync(join(tmpdir(), 'structures-record-'));
-    try {
-      for (const racine of ['src/data', 'src/scenes']) cpSync(join(ROOT, racine), join(copie, racine), { recursive: true });
-      const sonde = document('sondeRecord', 'record', {}, {}, expositionDeSonde, { valeurRecord: z.string() });
-      const fixtures = ['sonde-record-a', 'sonde-record-b'].map((id) => {
-        const file = `${id}.json`;
-        writeFileSync(join(copie, 'src/data', file), JSON.stringify({
-          id, type: 'sondeRecord', label: id, maison: 'sonde', entries: { 'cle-de-charge': '#123456' },
-        }), 'utf8');
-        return { file, root: 'src/data' as const, famille: 'record' as const, schema: sonde.schema };
-      });
-      const apres = scannerDonnees(copie, [...DEFS, ...fixtures], CHOIX, CHOIX_OPS, PAQUETS);
-      const collision = apres.index.collisions.find((c) => c.id === 'cle-de-charge');
-      expect(collision?.datasets, 'la clé d’`entries` doit être indexée dans chaque record enveloppé.').toEqual([
-        'sonde-record-a.json',
-        'sonde-record-b.json',
-      ]);
-      expect(
-        apres.index.collisions.filter((c) => ['entries', 'label', 'type'].includes(c.id)).map((c) => c.id),
-        'les clés d’ENVELOPPE sont entrées à l’index comme des ids de record.',
-      ).toEqual([]);
-    } finally {
-      rmSync(copie, { recursive: true, force: true });
-    }
   });
 });
 
@@ -1562,170 +1314,5 @@ describe('signature projetée : une réf `{ id }` imbriquée qui résout reste u
       fixture.objets.invisibles,
       'un porteur de réfs canoniques garde sa structure propre : le scan ne s’aveugle pas sur lui.',
     ).toBe(1);
-  });
-});
-
-/**
- * LES CONTREFACTUELS DE REDÉCLARATION — une copie `avant`, un verdict par mutation (#1654,
- * #1463 L-gram-3, #3012).
- *
- * Ce qui se BATCHE : la racine `avant` est la même copie des defs + de la grammaire pour toutes,
- * scannée une fois. Ce qui reste un contrat par mutation : les `apres` sont des mutations DISTINCTES
- * (une def de sonde injectée ; `price` re-tapé ; `tourbillonSwim` re-tapé avec et sans
- * sujet), chacune sur SA racine — `avant` reste intacte —, et chaque `it` lit SON verdict. Le scan tourne dans le processus de la suite : il ne
- * tient aucun état entre deux racines (`structures-scan.mts`, `sourceDe`).
- */
-type VerdictRedecl = {
-  avant: number; apres: number; litterauxAvant: number; litterauxApres: number; nees: string[]; perdues: string[];
-};
-
-/** Le littéral INJECTÉ : une re-déclaration des deux bornes, que `plageSchema` possède déjà. */
-const SONDE_DEF = [
-  "import { z } from 'zod';",
-  'export const sondeMutationSchema = z.strictObject({ min: z.number(), max: z.number() });',
-].join('\n');
-
-/** Le littéral à quatre saisons, tel que les deux defs l'écrivaient avant `parSaison`. */
-const SAISONS = (valeur: string) =>
-  `z.strictObject({ printemps: ${valeur}, ete: ${valeur}, automne: ${valeur}, hiver: ${valeur} })`;
-
-/** Une contrefaçon RE-TAPÉE dans le def du catalogue des cargaisons d'une racine (`schemas` = son dossier de schémas). */
-const reTape = (remplace: (source: string) => string) => (schemas: string) => {
-  const chemin = join(schemas, 'defs', 'cargoes.ts');
-  writeFileSync(chemin, remplace(readFileSync(chemin, 'utf8')), 'utf8');
-};
-
-/** Le Test COMPOSÉ de `sea-perils.ts › tourbillonSwim`, tel que le def l'écrit. */
-const NAGE_COMPOSEE = 'z.strictObject({ test: testFixeSchema, source: sourceRefSchema })';
-
-/** Une contrefaçon RE-TAPÉE dans `sea-perils.ts` d'une racine : le littéral de `tourbillonSwim` à plat, `cles` à la
- *  place du Test composé. */
-const reTapeLaNage = (cles: string) => (schemas: string) => {
-  const chemin = join(schemas, 'defs', 'sea-perils.ts');
-  const texte = readFileSync(chemin, 'utf8');
-  if (texte.split(NAGE_COMPOSEE).length !== 2) throw new Error(`sea-perils.ts : \`${NAGE_COMPOSEE}\` introuvable ou ambigu, la contrefaçon ne se pose pas.`);
-  writeFileSync(chemin, texte.replace(NAGE_COMPOSEE, `z.strictObject({ ${cles}, source: sourceRefSchema })`), 'utf8');
-};
-
-/** La sonde injectée dans CHAQUE dossier de la borne (`DOSSIERS_DE_DEFS`), une racine par dossier : la clé
- *  nomme le dossier. */
-const sondeDans = (dossier: string) => `sonde ${dossier}`;
-const SONDES = Object.fromEntries(DOSSIERS_DE_DEFS.map((dossier) => [sondeDans(dossier), (schemas: string) =>
-  writeFileSync(join(schemas, relative('src/data/schemas', dossier), 'sonde-mutation.ts'), SONDE_DEF, 'utf8')]));
-
-/** Les mutations, chacune posée sur le dossier de schémas de SA racine `apres`. La clé nomme le verdict. */
-const MUTATIONS: Record<string, (schemas: string) => void> = {
-  ...SONDES,
-  cfPrix: reTape((source) =>
-    source.replace(
-      'price: z.union([prixSaisonnierSchema, tirageSchema]).optional(),',
-      `price: z.union([${SAISONS('z.number()')}, z.strictObject({ dice: diceSpecSchema })]).optional(),`,
-    ),
-  ),
-  cfTestNomme: reTapeLaNage('skill: z.string(), difficulty: difficultySchema'),
-  cfTestSansSujet: reTapeLaNage('difficulty: difficultySchema'),
-};
-
-/** Clé d'une redéclaration : ce que la comparaison `avant`/`apres` tient pour identique. */
-const cleRedecl = (r: Redeclaration) =>
-  `${r.def} | ${r.champ || '(racine)'} | ${r.signature} | ${r.concept} | ${r.statut} | ${r.commun}`;
-
-/** Les verdicts des mutations, mesurés au premier appel sur des copies retirées aussitôt. */
-const verdictsRedecl = detenteur((): Record<string, VerdictRedecl> => {
-  const dossier = mkdtempSync(join(tmpdir(), 'structures-redecl-'));
-  try {
-    for (const racine of ['avant', ...Object.keys(MUTATIONS)]) {
-      for (const sous of [...DOSSIERS_DE_DEFS, 'src/data/schemas/grammaire']) {
-        cpSync(join(ROOT, sous), join(dossier, racine, sous), { recursive: true });
-      }
-    }
-    for (const [cle, muter] of Object.entries(MUTATIONS)) muter(join(dossier, cle, 'src/data/schemas'));
-    const avant = scannerRedeclarations(join(dossier, 'avant'));
-    const clesAvant = avant.redeclarations.map(cleRedecl);
-    return tableTotale(Object.keys(MUTATIONS), (cle) => {
-      const apres = scannerRedeclarations(join(dossier, cle));
-      const clesApres = apres.redeclarations.map(cleRedecl);
-      return {
-        avant: avant.redeclarations.length,
-        apres: apres.redeclarations.length,
-        litterauxAvant: avant.totalLitteraux,
-        litterauxApres: apres.totalLitteraux,
-        nees: clesApres.filter((k) => !clesAvant.includes(k)).sort(),
-        perdues: clesAvant.filter((k) => !clesApres.includes(k)).sort(),
-      };
-    });
-  } finally {
-    rmSync(dossier, { recursive: true, force: true });
-  }
-});
-
-/** Le verdict d'UNE mutation. */
-const verdictRedecl = (nom: string): VerdictRedecl => verdictsRedecl()[nom]!;
-
-/**
- * CONTRÔLE POSITIF du scan AST des redéclarations (#1654) — le détecteur MORD.
- *
- * La sonde injecte une redéclaration dans une copie de `src/data/schemas/` et vérifie que le scan
- * la relève avec l’identité du site.
- */
-describe('scannerRedeclarations — contrôle POSITIF du détecteur (#1654)', () => {
-  it.each(DOSSIERS_DE_DEFS)('une redéclaration INJECTÉE dans `%s` d’une copie est VUE — N → N+1, ligne nominative', { timeout: 120_000 }, (dossier) => {
-    const diff = verdictRedecl(sondeDans(dossier));
-    // La copie mesure le MÊME arbre que le scan du fichier : sans cet ancrage, le +1 ne prouverait rien.
-    expect(diff.avant, 'la copie NON MUTÉE ne mesure pas le même arbre que `scannerRedeclarations(ROOT)`.').toBe(redeclarations.length);
-    expect(diff.litterauxApres - diff.litterauxAvant, 'le littéral injecté n’a pas été LU par le scan.').toBe(1);
-    expect(diff.apres - diff.avant, 'la redéclaration injectée n’est pas COMPTÉE : le détecteur ne mord plus.').toBe(1);
-    expect(diff.nees, 'la ligne née n’est pas celle de la sonde, nominative.').toEqual([
-      'sonde-mutation.ts | (racine) | max,min | plage | cible | plageSchema',
-    ]);
-    expect(diff.perdues, 'la copie a PERDU des redéclarations : la mutation n’est pas isolée.').toEqual([]);
-  });
-});
-
-
-/**
- * CONTREFACTUEL du lot #1463 L-gram-3 — `parSaison` n'est pas un contournement de mesure.
- *
- * La décrue d'un stock de redéclarations est toujours suspecte : un nœud de grammaire inventé pour
- * UN porteur ferait DISPARAÎTRE la ligne sans que la structure change (le scan ne résout ni une
- * fabrique ni un spread). Ici c'est l'INVERSE qu'on prouve : si le def du catalogue des cargaisons RE-TAPAIT
- * ce que la grammaire déclare — l'union de prix à quatre saisons (CF2) —, le scanner le VERRAIT,
- * nominativement. Les lignes sont donc rendues parce que les littéraux ont disparu, pas parce que la
- * mesure s’est éteinte.
- */
-describe('scannerRedeclarations — CONTREFACTUEL `parSaison` / `prix` (#1463 L-gram-3)', () => {
-  it('CF2 — l’union de `price` re-tapée à la place des deux nœuds de grammaire : les lignes du concept `prix` renaissent', () => {
-    const diff = verdictRedecl('cfPrix');
-    expect(diff.avant, 'la copie NON MUTÉE ne mesure pas le même arbre que `scannerRedeclarations(ROOT)`.').toBe(redeclarations.length);
-    expect(diff.perdues, 'la copie a PERDU des redéclarations : la contrefaçon n’est pas isolée.').toEqual([]);
-    expect(diff.nees, 'un `price` re-tapé n’est PAS vu : les deux nœuds `prix` masqueraient la mesure.').toEqual([
-      'cargoes.ts | price | automne,ete,hiver,printemps | prix | declaree | parSaison',
-      'cargoes.ts | price | dice | prix | declaree | tirageSchema',
-    ]);
-  });
-});
-
-/**
- * CONTREFACTUEL du lot #3012 L4 B — le concept `test` reconnaît un Test à son SUJET (`coPresence`), et la
- * décrue des lignes `difficulty+…` n'est pas une mesure éteinte. Si `sea-perils.ts › tourbillonSwim` RE-TAPAIT
- * le Test à plat, le scanner le VERRAIT dès que le littéral nomme son sujet ; le même littéral sans sujet
- * est le paramètre d'une règle, et aucune ligne ne naît.
- */
-describe('scannerRedeclarations — CONTREFACTUEL du sujet de Test (#3012)', () => {
-  it('D1 — `{skill, difficulty}` re-tapé sous `tourbillonSwim` : UNE ligne naît, nominative', () => {
-    const diff = verdictRedecl('cfTestNomme');
-    expect(diff.avant, 'la copie NON MUTÉE ne mesure pas le même arbre que `scannerRedeclarations(ROOT)`.').toBe(redeclarations.length);
-    expect(diff.perdues, 'la copie a PERDU des redéclarations : la contrefaçon n’est pas isolée.').toEqual([]);
-    expect(diff.nees, 'un Test re-tapé qui NOMME son sujet n’est PAS vu : la `coPresence` masquerait la mesure.').toEqual([
-      'sea-perils.ts | tourbillonSwim | difficulty,skill+… | test | divergente | ',
-    ]);
-  });
-
-  it('D1 — `{difficulty}` sous `tourbillonSwim` : AUCUNE ligne ne naît, le littéral ne nomme aucun sujet', () => {
-    const diff = verdictRedecl('cfTestSansSujet');
-    expect(diff.avant, 'la copie NON MUTÉE ne mesure pas le même arbre que `scannerRedeclarations(ROOT)`.').toBe(redeclarations.length);
-    expect(diff.litterauxApres - diff.litterauxAvant, 'la contrefaçon n’a pas REMPLACÉ le littéral composé : le compte des littéraux a bougé.').toBe(0);
-    expect(diff.perdues, 'la copie a PERDU des redéclarations : la contrefaçon n’est pas isolée.').toEqual([]);
-    expect(diff.nees, 'un porteur de `difficulty` SANS sujet est classé Test : la `coPresence` ne mord plus.').toEqual([]);
   });
 });

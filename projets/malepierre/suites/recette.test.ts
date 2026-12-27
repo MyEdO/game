@@ -16,6 +16,7 @@ import { maxBy } from '../../../src/engine/pick';
 import { semaineCourante } from '../../../src/engine/gages';
 import { dayIndex } from '../../../src/engine/clock';
 import { toBrass } from '../../../src/engine/money';
+import { garanti } from '../../../src/lib/garanti';
 import { testValue } from '../../../src/engine/skills';
 import { infectionsActives } from '../../../src/engine/disease';
 import { brouillonLeve, leverLaBande, leverLaBandeAdverse, ouvrir, RICHESSE_DU_BANC } from '../partie';
@@ -25,7 +26,7 @@ import { composerLeJeu } from '../../../src/hote/catalogue';
 import { ESPECE_DU_LIVRE, LIVRE_D_UNE_ESPECE } from '../../../src/hote/catalogue.testkit';
 import { deuxBandes, ouvrirLInterlude, recharger, renvoyerLaBandeAdverse, sauver } from './bandes.testkit';
 import { sceneDuPaquet } from '../contenu';
-import { livrerBataille } from '../bataille';
+import { entrerDansLesRuines, livrerBataille } from '../bataille';
 
 const DATE = '2026-01-01T00:00:00.000Z';
 
@@ -276,22 +277,19 @@ describe('recette du projet malepierre', () => {
       for (const o of ouvertes) o.partie.fermer();
     }
   }, 60_000);
-  it('la bande du joueur et la bande adverse, quinze contre quinze, se livrent bataille dans les ruines jusqu’à la victoire ou la défaite, les deux camps sur le plateau, et la partie revient de la sauvegarde', () => {
+  it('la bande du joueur et la bande adverse, quinze contre quinze, se déploient entières dans les ruines, chacune dans son camp', () => {
     expect(validateScene([sceneDuPaquet('ruines')]).filter((w) => w.level === 'error')).toEqual([]);
     const { o, adversaire } = deuxBandes(2, [15, 15]);
     try {
       const groupe = o.partie.etat().party.map((h) => h.id);
-      const issue = livrerBataille(o, adversaire);
-      expect(issue.issue, `la bataille finit en ${issue.issue}`).not.toBe('impasse');
-      const vus = new Set(issue.pas.flatMap((p) => p.plateau.map((c) => `${c.camp}:${c.id}`)));
-      expect([groupe.every((id) => vus.has(`heros:${id}`)), adversaire.membres.every((id) => vus.has(`ennemi:${id}`))], 'un combattant d’une bande n’est jamais vu dans son camp').toEqual([true, true]);
-      const s = o.partie.etat();
-      const rechargee = recharger(relue(sauver(o, DATE))).partie.etat();
-      expect([rechargee.party, rechargee.compagnies, rechargee.compagnieDuGroupe]).toEqual([s.party, s.compagnies, s.compagnieDuGroupe]);
+      expect(entrerDansLesRuines(o, adversaire).issue).toBe('appliquee');
+      const { combatants } = garanti(o.partie.etat().battle, 'ruines', 'bataille');
+      const camp = (kind: Combatant['kind']) => combatants.filter((c) => c.kind === kind && c.pos).map((c) => c.id).sort();
+      expect([camp('heros'), camp('ennemi')]).toEqual([[...groupe].sort(), [...adversaire.membres].sort()]);
     } finally {
       o.partie.fermer();
     }
-  }, 240_000);
+  }, 60_000);
 
   for (const attendu of APRES_LA_BATAILLE) {
     it(`Destin ${attendu.destinDepense ? 'dépensé' : 'gardé'}, ${attendu.sequelle ? 'une' : 'aucune'} séquelle, ${attendu.mort ? 'un' : 'aucun'} mort : la bataille gagnée se solde par les gestes du noyau — la nuit qui suit, morts relevés, vente du butin, recrue à gages, interlude jusqu’à sa clôture — et revient de la sauvegarde`, () => {

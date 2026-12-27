@@ -443,6 +443,10 @@ export const VARIABLE_PARTIE = 'WFRP_TEST_PARTIE'
  *  la zone (`selectionDeLaZone`, scripts/test/selectionDeZone.mjs) ; absente ou vide, dans la suite entière. */
 export const VARIABLE_ZONE = 'WFRP_TEST_ZONE'
 
+/** La variable des essais que le push écarte (`essaisEcartes`, scripts/test/essaisEcartes.mjs), séparés d'une espace :
+ *  la tranche se prend dans la suite sans eux ; absente ou vide, dans la suite entière. */
+export const VARIABLE_ECARTES = 'WFRP_TEST_ECARTES'
+
 /** Partie demandée : `null` quand la variable est ABSENTE, `{ i, k }` pour `i/K` avec 1 ≤ i ≤ K, sinon
  *  `{ refus }` nommé. Une valeur vide est MAL FORMÉE, jamais absente. */
 export function partieDe(valeur) {
@@ -497,7 +501,6 @@ export const TETE_DE_LA_SUITE = Object.freeze({
   'projets/malepierre/suites/partie-de-la-bande.test.ts': 163_728,
   'projets/malepierre/suites/recette.test.ts': 161_672,
   'src/scenes/villes/interieurs-3.test.ts': 158_296,
-  'src/data/field-consumers.test.ts': 155_468,
   'src/narratif-field-editability-guard.test.ts': 153_104,
   'projets/lustrie/suites/carrieres.test.ts': 138_703,
   'src/scenes/villes/interieurs-2.test.ts': 133_507,
@@ -511,7 +514,6 @@ export const TETE_DE_LA_SUITE = Object.freeze({
   'hotes/godot/asset/tenue.hors-store.test.ts': 96_710,
   'projets/malepierre/suites/captifs-en-ligne.test.ts': 96_104,
   'projets/malepierre/suites/en-ligne.test.ts': 91_979,
-  'src/analyse-retention-guard.test.ts': 89_250,
   'projets/chroniques/suites/bandits.test.ts': 88_393,
   'projets/roguelite/src/jeu/recrues.test.ts': 83_139,
   'projets/malepierre/suites/campagne.test.ts': 82_468,
@@ -548,7 +550,6 @@ export const TETE_DE_LA_SUITE = Object.freeze({
   'projets/atelier-pnj/suites/gabarits.test.ts': 44_922,
   'projets/chroniques/suites/runes.test.ts': 44_722,
   'src/noyau/roll-seam-exclusivity-guard.test.ts': 44_508,
-  'src/oversize-search-blindspot.test.ts': 43_894,
   'src/data/atelierDuCodex.test.ts': 42_971,
   'projets/malepierre/suites/fondation.test.ts': 42_482,
   'projets/atelier-pnj/suites/gestes-des-rencontres.test.ts': 42_193,
@@ -569,7 +570,6 @@ export const TETE_DE_LA_SUITE = Object.freeze({
   'projets/atelier-pnj/suites/divinite.test.ts': 33_746,
   'hotes/texte/exploration.hors-store.test.ts': 33_659,
   'src/data/seam-ecriture-guard.test.ts': 33_423,
-  'src/noyau/ia-se-sert-des-sorts-5e-toutes-regles-2.hors-store.test.ts': 33_301,
   'projets/lustrie/suites/skeggi-page.test.ts': 32_582,
   'projets/atelier-pnj/suites/page.test.ts': 32_233,
   'projets/ubersreik/suites/gangs.test.ts': 31_155,
@@ -577,7 +577,6 @@ export const TETE_DE_LA_SUITE = Object.freeze({
   'src/noyau/monde/volume/matieres-en-donnee.test.ts': 31_110,
   'hotes/pions/ecranDeCombatEnVille.test.ts': 30_974,
   'hotes/godot/pont/editeur.hors-store.test.ts': 30_912,
-  'src/noyau/ia-se-sert-des-sorts-5e-toutes-regles-1.hors-store.test.ts': 30_869,
   'projets/lustrie/suites/ouverture.test.ts': 30_641,
   'projets/malepierre/suites/bataille-pions.test.ts': 30_365,
   'projets/lustrie/suites/gardes.test.ts': 30_249,
@@ -587,22 +586,18 @@ export const TETE_DE_LA_SUITE = Object.freeze({
   'src/noyau/monde/bati/bati.test.ts': 29_451,
   'projets/atelier-pnj/suites/rencontre.test.ts': 29_439,
   'src/noyau/commande-d-artefact.hors-store.test.ts': 29_380,
-  'src/point-d-entree-guard.test.ts': 28_470,
   'src/noyau/vehicule-attele.hors-store.test.ts': 28_451,
   'src/noyau/ia-se-sert-des-sorts-5e-2.hors-store.test.ts': 27_793,
   'src/noyau/creation/ficheDuBrouillon.test.ts': 27_493,
   'src/noyau/combat-entier-du-deplacement-libre.hors-store.test.ts': 27_424,
-  'src/data/generic-domain-import-guard.test.ts': 27_214,
   'src/noyau/ia-se-sert-des-manoeuvres-4e-2.hors-store.test.ts': 26_558,
   'projets/ubersreik/suites/page.test.ts': 26_415,
-  'src/noyau/ia-se-sert-des-sorts-4e-toutes-regles-2.hors-store.test.ts': 26_345,
   'src/hote/camp-adverse.hors-store.test.ts': 26_251,
   'src/noyau/ameliorer-un-familier.hors-store.test.ts': 25_655,
   'projets/malepierre/suites/francs-tireurs.test.ts': 25_647,
   'src/noyau/entrainement.hors-store.test.ts': 25_638,
   'projets/ubersreik/suites/familier.test.ts': 25_536,
   'hotes/pions/ecranDeCombatVivant.test.ts': 25_159,
-  'src/noyau/ia-se-sert-des-sorts-4e-toutes-regles-1.hors-store.test.ts': 24_990,
   'src/noyau/ia-se-sert-des-sorts-5e-3.hors-store.test.ts': 23_956,
   'projets/chroniques/suites/page.test.ts': 23_668,
   'src/noyau/combat/vdm-marque-arcanique.hors-store.test.ts': 23_374,
@@ -646,7 +641,6 @@ export const TETE_DE_LA_SUITE = Object.freeze({
   'projets/chroniques/suites/tenir.test.ts': 19_212,
   'src/noyau/melee-enchainements-sans-gel.hors-store.test.ts': 19_025,
   'projets/roguelite/src/ui/combat-de-salle.test.ts': 18_755,
-  'src/data/regles-adresses-prouvees.test.ts': 18_730,
   'src/noyau/poursuite-du-combat.hors-store.test.ts': 18_676,
   'src/noyau/interlude-prejet.hors-store.test.ts': 18_522,
   'src/noyau/tanks-du-catalogue.hors-store.test.ts': 18_076,
@@ -683,11 +677,9 @@ export const TETE_DE_LA_SUITE = Object.freeze({
   'hotes/godot/pont/rapides.hors-store.test.ts': 14_140,
   'projets/roguelite/src/jeu/chances-du-de.test.ts': 14_128,
   'hotes/godot/pont/route.hors-store.test.ts': 14_125,
-  'src/noyau/ia-se-sert-des-gestes-4e-toutes-regles-1.hors-store.test.ts': 14_081,
   'projets/chroniques/suites/chronique.test.ts': 14_074,
   'src/noyau/armement-aa.hors-store.test.ts': 14_066,
   'src/noyau/edition/session-sous-catalogue.test.ts': 13_924,
-  'src/noyau/ia-se-sert-des-manoeuvres-5e-toutes-regles-1.hors-store.test.ts': 13_909,
   'src/noyau/entreprises.hors-store.test.ts': 13_900,
   'src/hote/progression.hors-store.test.ts': 13_666,
   'src/hote/expert-consulte.hors-store.test.ts': 13_507,
@@ -715,7 +707,6 @@ export const TETE_DE_LA_SUITE = Object.freeze({
   'projets/roguelite/src/noyau/epreuve.test.ts': 11_949,
   'projets/roguelite/src/ui/services.test.ts': 11_932,
   'src/noyau/creation/entree-au-niveau.hors-store.test.ts': 11_795,
-  'src/noyau/ia-se-sert-des-gestes-5e-toutes-regles-1.hors-store.test.ts': 11_791,
   'src/hote/combat.hors-store.test.ts': 11_750,
   'projets/jeu-de-role/suites/drapeau-lu-produit.test.ts': 11_714,
   'src/data/structures-locales.test.ts': 11_686,

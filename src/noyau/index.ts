@@ -1076,6 +1076,7 @@ export { captifsEnVue } from './captifsEnVue';
 export {
   forcesAPreparer,
   interludeEnVue,
+  participantDeLInterlude,
   libelleDuDepot,
   lieuDeLActivite,
   banqueDInterlude,

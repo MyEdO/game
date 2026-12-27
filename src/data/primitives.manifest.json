@@ -522,15 +522,6 @@
     "verrou": "scripts/gen-formats.test.mjs, P3 de scripts/guards/lib/versionsDerivees.mjs"
   },
   {
-    "id": "pointDEntree",
-    "type": "primitives.manifest",
-    "label": "import.meta.main",
-    "fichier": "scripts/guards/lib/pointDEntree.mjs",
-    "concept": "ce module est-il le point d'entrée du processus (lancé, pas importé)",
-    "perimetre": "tout script de scripts/ et server/ qui porte un main",
-    "verrou": "src/point-d-entree-guard.test.ts"
-  },
-  {
     "id": "descendre",
     "type": "primitives.manifest",
     "label": "descendre/enfantsDe/declarerEnfants/declarationDEnfants/valeursAdmises",
@@ -753,7 +744,7 @@
     "fichier": "scripts/source/lieux.mjs",
     "concept": "lieux d'un texte dans son livre par la relation de texte (aligner) : les suites minimales de blocs contigus au fil qui le contiennent, un bloc seul compris ; plusPetiteUnite est l'adresse la plus petite qui contient un lieu (le tableau entier par adresseDe quand une table l'ouvre) ; prouver établit une adresse figée (résolution, contenance et ajoute consigné, unicité du lieu, plus petite unité)",
     "perimetre": "raison d'un ECHEC de judge (scripts/source/derive-decoupes.mjs) et migrations qui adressent une prose par table figée (scripts/migrations/lib/adressesFigees.mjs)",
-    "verrou": "src/data/regles-adresses-prouvees.test.ts ; src/data/schemas/source/aligner-oracle.test.ts"
+    "verrou": "src/data/schemas/source/aligner-oracle.test.ts"
   },
   {
     "id": "freeAttackWeapon",
@@ -834,7 +825,7 @@
     "fichier": "src/noyau/monde/sceneMemo.ts",
     "concept": "mémoïsation par IDENTITÉ datée par la version des datasets : `memoByRef` par référence de la clé (gelée en développement), `memoByRefDeps` un `memoByDeps` par clé ; tous deux oublient toute valeur retenue à une écriture au catalogue (`versionDesDatasets`), et composent le cœur sans version `memoParIdentite`/`memoParIdentiteEtDeps` (`src/lib/memoParIdentite.ts`)",
     "perimetre": "tout cache dérivé de la `Scene` ou d'un objet de donnée (volume du monde, toits, arêtes, opacité, cuisson du rendu web)",
-    "verrou": "src/noyau/monde/sceneMemo.test.ts ; mémo nourri d'un corpus refusé (`MEMOS`, `scripts/guards/lib/analyseRetenue.mjs`, `src/analyse-retention-guard.test.ts`)"
+    "verrou": "src/noyau/monde/sceneMemo.test.ts"
   },
   {
     "id": "memoParIdentite",
@@ -843,7 +834,7 @@
     "fichier": "src/lib/memoParIdentite.ts",
     "concept": "cœur de la mémoïsation par IDENTITÉ, sans version ni gel : `memoParIdentite` une valeur par référence de la clé, `memoByDeps` d'une variante par jeu de dépendances comparées par `===` position par position, dont le constructeur reçoit la variante précédente, `memoParIdentiteEtDeps` un `memoByDeps` par clé ; un `memoByDeps` nu qui lit un catalogue reçoit sa version en dépendance",
     "perimetre": "tout calcul qui reprend sa variante précédente ; les lectures du catalogue passé en valeur (`src/data/schemas/catalogue/catalogue.ts`, `src/data/catalogueDuProcessus.ts`)",
-    "verrou": "src/noyau/monde/sceneMemo.test.ts ; mémo nourri d'un corpus refusé (`MEMOS`, `scripts/guards/lib/analyseRetenue.mjs`, `src/analyse-retention-guard.test.ts`)"
+    "verrou": "src/noyau/monde/sceneMemo.test.ts"
   },
   {
     "id": "paresseux",
@@ -1239,7 +1230,7 @@
     "fichier": "scripts/guards/lib/tsProgram.mjs",
     "concept": "sessions natives avec libération explicite et collective conservant toutes les erreurs : dépôt recouvert, vérification de types de sources virtuelles isolées ou analyse syntaxique d'un corpus fermé aux noms originaux ; membres d'une union ou d'une intersection lus une fois par type (`membresDe`)",
     "perimetre": "toute garde ou tout générateur qui a besoin d'un vérificateur de types ; syntaxProgram pour les AST et diagnostics syntaxiques, avec deux chemins réservés et des références aux chemins originaux sans encodage, refus nommé des chemins contenant les deux guillemets ou un séparateur de ligne",
-    "verrou": "ts-program-fabrique-guard.test.ts, analyse-retention-guard.test.ts, scripts/guards/lib/tsProgram.test.mjs, scripts/guards/lib/dialecte.test.mjs"
+    "verrou": "ts-program-fabrique-guard.test.ts, scripts/guards/lib/tsProgram.test.mjs, scripts/guards/lib/dialecte.test.mjs"
   },
   {
     "id": "gardeCleDeSite",
@@ -1595,10 +1586,10 @@
   {
     "id": "schemaFieldConsumers",
     "type": "primitives.manifest",
-    "label": "mesurerChampsDeSchema/ciblesDeCatalogue",
+    "label": "ciblesDeCatalogue",
     "fichier": "scripts/guards/lib/schemaFieldConsumers.mjs",
-    "concept": "mesure des lecteurs et des vues explicites des champs déclarés par les schémas de datasets, avec provenance par dataset ; sur la même jointure des chargements, le type explicite de l'entrée de chaque catalogue (`ciblesDeCatalogue`), ou la raison mesurée de son absence",
-    "perimetre": "toute garde ou tout diagnostic de consommation des champs de schéma ; les cibles de catalogue du rapport des consommateurs par champ",
+    "concept": "sur la jointure des chargements de datasets, le type explicite de l'entrée de chaque catalogue, ou la raison mesurée de son absence",
+    "perimetre": "les cibles de catalogue du rapport des consommateurs par champ",
     "verrou": "src/data/field-consumers.test.ts"
   },
   {

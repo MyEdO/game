@@ -396,6 +396,9 @@ describe('ce qu’une bande invitée fait en semaine ne change aucune clé qu’
   }, 240_000);
 });
 
+/** Un scénario par situation d'un lieu : tenu, libre, chemin ; `bataille-entre-joueurs` les joue tous. */
+const UN_PAR_SITUATION = ['defense-du-butin', 'prospection', 'combat-de-rue'];
+
 describe('les scénarios de bataille traversent leur partie dérivée', () => {
   sousLaCadence('auto');
   const SCENARIOS = REGLAGE_DU_TOUR.scenarios!;
@@ -440,7 +443,7 @@ describe('les scénarios de bataille traversent leur partie dérivée', () => {
     return { o, jeu, rivale, groupe: s.compagnieDuGroupe };
   };
 
-  it.each(SCENARIOS.map((x) => [x.id]))('« %s » : le corps et le sac de chaque membre, et ce que la bataille a posé, se retrouvent au monde, avant la suite du tour', (id) => {
+  it.each(UN_PAR_SITUATION)('« %s » : le corps et le sac de chaque membre, et ce que la bataille a posé, se retrouvent au monde, avant la suite du tour', (id) => {
     const { o, jeu, groupe } = auCombat(id);
     const [rencontre] = etat(o).tourDeCampagne!.rencontres;
     expect('camps' in rencontre && rencontre.camps.flat(), 'prémisse : la bande de l’hôte se bat').toContain(groupe);

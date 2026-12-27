@@ -1,8 +1,7 @@
 // Cibles de GRAMMAIRE du rapport « consommateurs par champ » (#903) : les sous-schémas NOMMÉS, partagés
 // entre documents ou internes à une entrée, qui n'ont pas de dataset propre. Les cibles de CATALOGUE ne
 // s'écrivent pas ici : `ciblesDeCatalogue` (`schemaFieldConsumers.mjs`) les dérive de la jointure des
-// chargements. Lecteurs : le générateur (`scripts/docs/build-field-consumers.mts`) et la mesure des
-// champs de schéma (`schemaFieldConsumers.mjs`).
+// chargements. Lecteur : le générateur (`scripts/docs/build-field-consumers.mts`).
 import { enfantsDe } from '../../../src/data/schemas/grammaire/descente'
 import { nomDeNoeud } from '../../../src/data/schemas/grammaire/meta'
 import * as valeurs from '../../../src/data/schemas/grammaire/valeurs'

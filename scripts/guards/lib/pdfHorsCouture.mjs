@@ -121,18 +121,6 @@ export const EXEMPTIONS = [
     date: "2026-09-23",
   },
   {
-    fichier: "src/data/field-consumers.test.ts",
-    ancre: "BookData: ['dir', 'language', 'niveauDeSection', '\u0070df', 'teneur', 'titresCites'],",
-    raison: "stock des zéros du registre des livres : le NOM du champ `pdf`, aucun chemin",
-    date: "2026-11-13",
-  },
-  {
-    fichier: "src/data/field-consumers.test.ts",
-    ancre: "'BookData.\u0070df': 'lu sous la vue `EntreeDeLivre` par `scripts/raw/_lib.mjs#pdfDe`',",
-    raison: "raison du zéro du champ `pdf` du registre : son nom et sa couture, aucun chemin",
-    date: "2026-11-13",
-  },
-  {
     fichier: "scripts/docs/build-reprise.mjs",
     ancre: "quoi: `PDFs de \\`Source/*.\u0070df\\` (\\`${motif('*.\u0070df')}\\`)`,",
     raison: "motif `.gitignore` de TOUS les PDF, cité par le doc de reprise — aucun livre",
