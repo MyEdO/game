@@ -9,7 +9,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync }
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
-import { sortir } from './complements.mjs'
+import { MARQUE, sortir } from './complements.mjs'
 import { construireUnePage, construireUnePlanche, deposerLesRessourcesDImmersion } from './construire-une-page.mjs'
 import { clotureDImports } from '../guards/lib/importGraph.mjs'
 import { cheminDuDepot, fichiersAdresses } from '../source/adresses.mjs'
@@ -94,12 +94,29 @@ test('les longs textes et les dessins de la donnée sortent du paquet, et se lis
   }
 })
 
+test('les solides d’un décor sortent du paquet, et se lisent à leur place (#7810)', async () => {
+  const racine = mkdtempSync(join(tmpdir(), 'construire-une-page-'))
+  try {
+    const source = cheminDuDepot('src/data/props.json')
+    writeFileSync(join(racine, 'page.ts'), `export { default as donnee } from ${JSON.stringify(source)};\n`)
+    writeFileSync(join(racine, 'facade.ts'), 'export const facade = true;\n')
+    const sortie = join(racine, 'dist')
+    await construireUnePage({ racine, sortie, facade: 'facade.ts', entree: 'page.ts', titre: 'Décors', theme: 'gestion' })
+    assert.ok(!readFileSync(join(sortie, 'noyau.js'), 'utf8').concat(readFileSync(join(sortie, 'jeu.js'), 'utf8')).includes('center'))
+    const { donnee } = await import(pathToFileURL(join(sortie, 'jeu.js')).href)
+    assert.deepEqual(donnee, JSON.parse(readFileSync(source, 'utf8')))
+  } finally {
+    rmSync(racine, { recursive: true, force: true })
+  }
+})
+
 test('une entrée à variantes garde ses propres textes et ses variantes ; ses dessins imbriqués sortent (#7810)', () => {
   const dessin = '<svg>'.padEnd(200, 'x')
   const phrase = 'mot '.repeat(40)
   const donnee = [{ id: 'baliste', desc: phrase, vues: { S: dessin }, variants: [{ when: { coeur: '5e' }, desc: phrase }] }]
   const attendue = structuredClone(donnee)
-  assert.deepEqual(sortir(donnee), { places: [[[0, 'vues'], ['S']]], valeurs: [dessin] })
+  assert.deepEqual(sortir(donnee), [dessin])
+  assert.equal(donnee[0].vues.S, MARQUE)
   donnee[0].vues.S = dessin
   assert.deepEqual(donnee, attendue)
 })
