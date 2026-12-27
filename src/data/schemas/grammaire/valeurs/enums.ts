@@ -279,7 +279,7 @@ export const chaosAlignSchema = enumNomme({
 /**
  * Palier d'une Influence corruptrice (`ExposureLevel`, `src/engine/corruption.ts` ; LDB 19 l.23-75) —
  * UNE déclaration pour la charge de l'op `corruptionExposure` (`grammaire/mecanique/`), l'effet de
- * scène `corruptionExposure.level` (`defs-scenes/effets.ts`) et le Degré du Trait Corruption
+ * scène `corruptionExposure.niveau` (`defs-scenes/effets.ts`) et le Degré du Trait Corruption
  * (`grammaire/vocabulaires.ts`). Libellés : `LDB 19 l.33`, `l.43`, `l.56`.
  */
 export const exposureLevelSchema = enumNomme({ mineure: 'Mineure', moderee: 'Modérée', majeure: 'Majeure' });

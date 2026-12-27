@@ -41,7 +41,7 @@ const sur = (id: string, effects: object[], plus: object = {}) => technique(id, 
 const blessures = (amount: number, plus: object = {}) => ops([{ op: 'wounds', amount, ignoreTB: true, ignoreAP: true, ...plus }]);
 const NUEE = { kind: 'has', who: 'target', what: 'trait', ref: { id: 'nuee' } };
 const AU_MOINS_AUSSI_VIF = { kind: 'compare', subject: { who: 'target', field: 'initiativeDeCombat' }, op: '>=', value: { who: 'caster', field: 'initiativeDeCombat' } };
-const PAS_DE_CHAT = { minimum: 5, of: { times: { of: { mouvement: true }, factor: { sl: 'auteur' } } } };
+const PAS_DE_CHAT = { minimum: 5, of: { times: { of: { mouvement: true }, facteur: { sl: 'auteur' } } } };
 
 const M = {
   cascade: technique('cascade-de-test', effets('soi', chaque({ kind: 'si', condition: NUEE, alors: suite(frappe(), frappe(), frappe()), sinon: frappe() }, { aPortee: true }))),
@@ -55,9 +55,9 @@ const M = {
   chocMele: sur('choc-mele-de-test', effets('victime', suite(blessures(3, { localisationAuHasard: true }), frappe(), etat('assourdi')))),
   chocSuivi: sur('choc-suivi-de-test', effets('victime', blessures(3, { localisationAuHasard: true }), suite(frappe(), etat('assourdi')))),
   rasage: sur('rasage-de-test', effets('victime', suite(frappe({ frappeurs: 'aBord', sansAction: true }), { kind: 'si', condition: AU_MOINS_AUSSI_VIF, alors: frappe({}, 'target') }))),
-  bond: technique('bond-de-test', effets('soi', ops([{ op: 'teleport', meters: 10 }]))),
-  envol: technique('envol-de-test', effets('soi', suite(chaque(frappe()), ops([{ op: 'teleport', meters: 10 }])))),
-  ombres: technique('ombres-de-test', effets('soi', test(AUTEUR, suite(chaque(test({ characteristic: 'initiative' }, ops([]), etat('surpris'))), ops([{ op: 'teleport', meters: PAS_DE_CHAT, terrain: true }]))))),
+  bond: technique('bond-de-test', effets('soi', ops([{ op: 'teleport', metres: 10 }]))),
+  envol: technique('envol-de-test', effets('soi', suite(chaque(frappe()), ops([{ op: 'teleport', metres: 10 }])))),
+  ombres: technique('ombres-de-test', effets('soi', test(AUTEUR, suite(chaque(test({ characteristic: 'initiative' }, ops([]), etat('surpris'))), ops([{ op: 'teleport', metres: PAS_DE_CHAT, terrain: true }]))))),
 };
 poserLeDataset('maneuvers', (livre) => [...livre, ...Object.values(M)] as never);
 const LIVRE_DES_FIGURES = Object.values(M).map((m) => ({ id: `trait-${m.id}`, type: 'traits', label: m.id, grantsManeuvers: [{ id: m.id }], source: SOURCE }));

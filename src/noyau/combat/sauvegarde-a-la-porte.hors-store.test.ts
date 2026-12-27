@@ -82,7 +82,7 @@ const touche = (): AttackResult => ({
 
 /** Aura de Dôme portée par `gardien`, d'Indice `indice` (la DONNÉE du sort, op `domeWard`). */
 const dome = (indice: number): Combatant['activeEffects'] =>
-  ([{ label: 'Dôme', bonus: 0, duration: { scale: 'permanent' }, domeWard: { radiusMeters: 4, ward: { id: 'protection', value: indice } } }] as unknown as Combatant['activeEffects']);
+  ([{ label: 'Dôme', bonus: 0, duration: { scale: 'permanent' }, domeWard: { radiusM: 4, ward: { id: 'protection', value: indice } } }] as unknown as Combatant['activeEffects']);
 
 /** L'étape COURANTE de la séquence en vol (celle que la fenêtre servirait). */
 const etapeCourante = (): CascadeStep | undefined => {

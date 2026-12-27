@@ -15,7 +15,7 @@ import { niveauxDeLaCarriere } from './monde/advancement';
 
 const cat = catalogueDuBanc();
 const sansLaRegle = catalogueDuBanc({ 'carrieres-d-ulthuan-hepg': false });
-const niveau = (species: string, carriere: string, n: number, c: Catalogue = cat) => ligneDuHeros({ species }, carriere, c).find((l) => l.level === n)!;
+const niveau = (species: string, carriere: string, n: number, c: Catalogue = cat) => ligneDuHeros({ species }, carriere, c).find((l) => l.niveau === n)!;
 const imprime = (carriere: string, n: number) => niveau('humains-reiklander', carriere, n);
 const asur = (speciesId: string, careerId: string, careerLevel = 1, c: Catalogue = cat) =>
   createHero({ idNeuf: idsDeTest, speciesId, careerId, careerLevel, label: 'A', seed: 7 }, c);

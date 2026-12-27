@@ -14,8 +14,8 @@ export type RegainDeCaracteristique = z.infer<typeof regainDeCaracteristiqueSche
 /** Délai d'une maladie, en dés et unité : son Incubation, sa Durée, ce qui la prolonge. LDB 20 l.10-14 ; EDOC 08 l.122 */
 export const delaiDeMaladieSchema = nommerChamps(z.strictObject({
   dice: diceSpecSchema,
-  unit: enumNomme({ weeks: 'Semaines', days: 'Jours', hours: 'Heures', minutes: 'Minutes' }),
-}), { dice: { label: 'dés' }, unit: { label: 'unité' } });
+  unite: enumNomme({ weeks: 'Semaines', days: 'Jours', hours: 'Heures', minutes: 'Minutes' }),
+}), { dice: { label: 'dés' }, unite: { label: 'unité' } });
 
 /** Des dés dont le nombre est le DR du Test courant, aucun sans DR positif (« SLd10 »). HEPG 45 l.69 */
 export const desAuDRSchema = nommerChamps(z.strictObject({ n: nommerChamps(z.strictObject({ sl: z.literal(true) }), { sl: { label: "DR" } }), sides: diceSpecSchema.shape.sides }), { n: { label: "nombre, le DR" }, sides: { label: "faces" } });

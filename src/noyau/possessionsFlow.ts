@@ -52,7 +52,7 @@ function genererLesDotations({ party, possessions, gameTime, catalogue }: EtatDe
   const dotees = party.flatMap((hero) => {
     if (!hero.career || possessions.some((p) => p.ownerId === hero.id)) return [];
     // #2089 « Semis des Possessions : les choix de dotation du créateur sont ignorés »
-    const niveaux = ligneDuHeros(hero, hero.career, catalogue).filter((l) => l.level <= (hero.careerLevel ?? 1));
+    const niveaux = ligneDuHeros(hero, hero.career, catalogue).filter((l) => l.niveau <= (hero.careerLevel ?? 1));
     const refs = resolveTrappingChoices(dotationsEchangeables([...dotationsDeLaClasse(hero.career, catalogue), ...niveaux.flatMap((l) => l.trappings)], hero, catalogue), hero.choixDeDotation ?? {}, catalogue).map(({ ref }) => ref);
     return possessionGrantsFromRefs(refs, hero.id, (spec, dotee) => tirer({
       id: `${hero.id}:${idDuCatalogue(dotee)}`, label: t('possession.deDeDotation', { dotation: possessionLabel(dotee, catalogue), name: nomDe(hero) }), spec,

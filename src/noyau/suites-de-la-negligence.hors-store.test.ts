@@ -32,7 +32,7 @@ const VEROLE = idDeFixtureSousCatalogue('maladie', 'maladie-de-bete-a', undefine
 const PARASITES = idDeFixtureSousCatalogue('maladie', 'maladie-de-bete-b', undefined, vide);
 const TABLE = 'animal-neglige-suite';
 const SOURCE = { book: 'livre-de-base', page: 1 } as const;
-const JOURS = { dice: { n: 1, sides: 10 }, unit: 'days' } as const;
+const JOURS = { dice: { n: 1, sides: 10 }, unite: 'days' } as const;
 const SOIN_AUX_ANIMAUX = { id: 'soin-aux-animaux', characteristic: 'intelligence', advances: 10 } as const;
 
 type Maladie = NonNullable<Livre['maladies.json']>[number];
@@ -166,7 +166,7 @@ describe('le Test opposé qu’une rangée des suites ouvre', () => {
     });
     nuit(b);
     const vues = etapesVues(['tableDuRepos', 'testOppose']);
-    b.getState().offrirLeRepos({ lieu: { nom: fixtureText('Logis') }, places: { maison: true }, days: 2 });
+    b.getState().offrirLeRepos({ lieu: { nom: fixtureText('Logis') }, places: { maison: true }, jours: 2 });
     const depart = dayIndex(b.getState().gameTime);
     lesDesA(5, ECHEC, () => { b.getState().fenetreValider('repos'); draineEtapes(b.getState); });
     expect(vues.map((e) => [e.kind, e.jour - depart])).toEqual([['tableDuRepos', 1], ['testOppose', 1], ['tableDuRepos', 2], ['testOppose', 2]]);

@@ -4691,7 +4691,7 @@
           "n": 1,
           "sides": 10
         },
-        "rayonMeters": 1.5
+        "radiusM": 1.5
       }
     },
     "artefacts": [
@@ -4858,7 +4858,7 @@
               "ops": [
                 {
                   "op": "corruptionExposure",
-                  "level": "mineure",
+                  "niveau": "mineure",
                   "nature": "physique"
                 }
               ]
@@ -4934,7 +4934,7 @@
             "ops": [
               {
                 "op": "corruptionExposure",
-                "level": "mineure",
+                "niveau": "mineure",
                 "nature": "physique"
               }
             ]
@@ -6032,7 +6032,7 @@
             "ops": [
               {
                 "op": "corruptionExposure",
-                "level": "mineure",
+                "niveau": "mineure",
                 "nature": "physique"
               }
             ]
@@ -6455,7 +6455,7 @@
     "passive": [
       {
         "op": "ventsSurLesSorts",
-        "radiusMeters": 10
+        "radiusM": 10
       }
     ]
   },
@@ -6584,7 +6584,7 @@
             "ops": [
               {
                 "op": "corruptionExposure",
-                "level": "moderee",
+                "niveau": "moderee",
                 "nature": "physique"
               }
             ]
@@ -7668,7 +7668,7 @@
             "ops": [
               {
                 "op": "corruptionExposure",
-                "level": "mineure",
+                "niveau": "mineure",
                 "nature": "physique"
               }
             ]
@@ -8283,7 +8283,7 @@
                   },
                   {
                     "op": "push",
-                    "meters": {
+                    "metres": {
                       "dice": {
                         "n": 1,
                         "sides": 10
@@ -8494,7 +8494,7 @@
               "of": {
                 "bonusOf": "endurance"
               },
-              "factor": 2
+              "facteur": 2
             }
           }
         }
@@ -10064,7 +10064,7 @@
     "passive": [
       {
         "op": "visionLointaine",
-        "porteeM": 2400
+        "rangeM": 2400
       }
     ],
     "selonLObjet": [
@@ -10073,7 +10073,7 @@
         "passive": [
           {
             "op": "visionLointaine",
-            "porteeM": 3200
+            "rangeM": 3200
           }
         ]
       },
@@ -10082,7 +10082,7 @@
         "passive": [
           {
             "op": "visionLointaine",
-            "porteeM": 6400
+            "rangeM": 6400
           }
         ]
       }
@@ -10380,7 +10380,7 @@
                     "op": "castPenalty",
                     "blocked": true,
                     "sort": "dissipe",
-                    "hours": {
+                    "heures": {
                       "bonusOf": "force-mentale"
                     }
                   }
@@ -10406,7 +10406,7 @@
                     "op": "castPenalty",
                     "blocked": true,
                     "sort": "dissipe",
-                    "weeks": {
+                    "semaines": {
                       "bonusOf": "force-mentale"
                     }
                   }
@@ -12236,7 +12236,7 @@
         "trigger": "onObjetUtilise",
         "on": {
           "near": "victime",
-          "radiusMeters": 6
+          "radiusM": 6
         },
         "flow": {
           "kind": "effet",
@@ -12584,12 +12584,12 @@
         "trigger": "onObjetUtilise",
         "on": {
           "near": "soi",
-          "radiusMeters": {
+          "radiusM": {
             "times": {
               "of": {
                 "charOf": "endurance"
               },
-              "factor": 2
+              "facteur": 2
             }
           }
         },

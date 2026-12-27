@@ -22,7 +22,7 @@ import type { Scene } from './monde/scene';
 import { echelleDe } from '../geometry/grid';
 
 type Foule = NonNullable<EntreeDuDataset<'domains'>['castBonus']>;
-type Rayon = Foule['rayon'];
+type Rayon = Foule['radiusM'];
 /** Un Groupe compté : ses membres à portée, ceux que son lanceur compte en plus (`fouleComptee`) compris, et les unités qu'ils font. */
 interface LigneDeFoule { groupe: string; membres: number; unites: number }
 type FouleComptee = Extract<PassiveMod['op'], { op: 'fouleComptee' }>;
@@ -68,7 +68,7 @@ function lignesDeFoule(s: Jeu, lanceur: Combatant, { compte }: Foule, rayon: Ray
 }
 
 /** Les pions de l'État que compte `foule` à portée de `lanceur`, les siens compris, en combat. LDB 48 l.203 */
-function pionsDeLEtat(s: Jeu, lanceur: Combatant, { compte, rayon }: Foule, cat: Catalogue): number {
+function pionsDeLEtat(s: Jeu, lanceur: Combatant, { compte, radiusM: rayon }: Foule, cat: Catalogue): number {
   if (!('etat' in compte) || !lanceur.pos) return 0;
   const portee = porteeEnCases(valeurSansTirage(rayon, lanceur, cat), echelleDe(s.scene));
   return (s.battle?.combatants ?? [])
@@ -87,7 +87,7 @@ export function apportDeLaFoule(s: Jeu, lanceur: Combatant, domaine: string | un
   const { mod, dr, donne, isole, tests } = foule;
   const refDuDomaine = { category: 'domains', id: domaine };
   const comptees = foulesComptees(lanceur, cat);
-  const lignes = !tests || tests.includes(test) ? lignesDeFoule(s, lanceur, foule, foule.rayon, comptees, cat).filter((l) => l.unites) : [];
+  const lignes = !tests || tests.includes(test) ? lignesDeFoule(s, lanceur, foule, foule.radiusM, comptees, cat).filter((l) => l.unites) : [];
   const unites = lignes.reduce((n, l) => n + l.unites, 0) + (!tests || tests.includes(test) ? pionsDeLEtat(s, lanceur, foule, cat) : 0);
   return {
     mod: (mod ?? 0) * unites,
@@ -107,7 +107,7 @@ export function ajoutDeLaFoule(s: Jeu, lanceur: Combatant, domaine: string, cat:
   const ajout = contrecoup?.imparfaites?.foule;
   if (!castBonus || !ajout) return 0;
   const comptees = foulesComptees(lanceur, cat);
-  const lignes = lignesDeFoule(s, lanceur, castBonus, ajout.rayon, comptees.filter((f) => !f.brutAuxImparfaites), cat);
+  const lignes = lignesDeFoule(s, lanceur, castBonus, ajout.radiusM, comptees.filter((f) => !f.brutAuxImparfaites), cat);
   const bruts = comptees.filter((f) => f.brutAuxImparfaites).reduce((n, f) => n + nombreCompte(f, lanceur, cat), 0);
   return ajout.mod * lignes.reduce((n, l) => n + l.unites, 0) + bruts;
 }

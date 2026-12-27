@@ -88,7 +88,7 @@ const REFUS_DU_COMMERCE = 'Fixture : commerce refusé.';
 const COMMERCE_REFUSE = { motif: 'accesReserve', texte: REFUS_DU_COMMERCE };
 const MECENE = { kind: 'mecene' } as const;
 /** La Faveur importante due au mécène du lieu, qu'elle lui donne (Lustria 86 l.38). */
-const COURTISER = { op: 'faveurAcquise', level: 'importante', sens: 'due', mecene: true } as const;
+const COURTISER = { op: 'faveurAcquise', niveau: 'importante', sens: 'due', mecene: true } as const;
 const auGroupe = (...ops: object[]) => ({ kind: 'effet', effet: { type: 'ops', on: 'groupe', ops } });
 const DIX_CO = { montant: { brass: 2400 }, payeur: 'groupe' };
 const DIX_SOUS = { op: 'money', montant: { brass: 120 }, groupe: true };
@@ -120,7 +120,7 @@ const LIVRE = {
     { id: PORT, type: 'lieux-services', label: 'Port de fixture', niveaux: [niveau(150, -1, RAVITAILLE)], offres: OFFRES_DU_PORT },
     { id: AUBERGE, type: 'lieux-services', label: 'Auberge de fixture', hebergement: true, niveaux: [niveau(150, -1, RAVITAILLE)] },
   ],
-  'vehicles.json': [{ id: COQUE, type: 'vehicles', label: 'Coque de fixture', manoeuvre: 0, ship: { crew: 4, lengthM: 20, capacity: 30, traits: [] }, voies: [{ voie: { id: 'maritime' } }], propulsions: [{ propulsion: { id: 'avirons' }, m: 3, crew: 4 }], source }],
+  'vehicles.json': [{ id: COQUE, type: 'vehicles', label: 'Coque de fixture', manoeuvre: 0, ship: { crew: 4, longueurM: 20, capacity: 30, traits: [] }, voies: [{ voie: { id: 'maritime' } }], propulsions: [{ propulsion: { id: 'avirons' }, m: 3, crew: 4 }], source }],
   'croissances.json': [{
     id: CROISSANCE, type: 'croissances', label: 'Colonie de fixture', source,
     commerce: { kind: 'etablissements', sortes: [PORT], min: 1, enFonction: true },
@@ -135,7 +135,7 @@ const LIVRE = {
   }],
   'maladies.json': [{
     id: MALADIE, type: 'maladies', label: 'Fièvre de fixture', desc: 'Fixture.', contractDifficulty: 'accessible',
-    incubation: { dice: { n: 1, sides: 10 }, unit: 'hours' }, duration: 'jusquAuTraitement', symptoms: [], source,
+    incubation: { dice: { n: 1, sides: 10 }, unite: 'hours' }, duration: 'jusquAuTraitement', symptoms: [], source,
   }],
   'activities.json': [{
     type: 'activities', id: CONSTRUCTION, label: 'Chantier de fixture', contexts: ['interlude'], source, temps: { activites: 1 },
@@ -774,7 +774,7 @@ describe('le mécène d’une colonie (Lustria 86 l.38)', () => {
   it('courtisé, il donne la Réputation établie à deux structures, contre une Faveur importante due ; un second se refuse', () => {
     const sans = aLInterlude(monter({ services: [...etablissements(FERME, 2), ...etablissements(CONSOMMATRICE, 2)] }));
     const banc = courtise();
-    expect([vraie(sans, reputation), vraie(banc, reputation), faveur(banc)?.level, faveur(banc)?.sens, faveur(banc)?.heroId])
+    expect([vraie(sans, reputation), vraie(banc, reputation), faveur(banc)?.niveau, faveur(banc)?.sens, faveur(banc)?.heroId])
       .toEqual([false, true, 'importante', 'due', 'colon']);
     const faveurs = banc.getState().favors.length;
     pratiquer(banc.getState, 'colon', MECENAT);

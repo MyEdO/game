@@ -343,7 +343,7 @@ describe('portalsForParty — mêmes sorties que la recherche de chemin, sur le 
     for (const mass of body.masses)
       for (const cell of massFootprintCells(mass.footprint)) {
         const [x, y] = cell.split(',').map(Number);
-        for (let z = mass.z - mass.levels + 1; z <= mass.z; z++) couvertes.add(`${x},${y},${z}`);
+        for (let z = mass.z - mass.niveaux + 1; z <= mass.z; z++) couvertes.add(`${x},${y},${z}`);
       }
 
   const casesOu = (garde: (x: number, y: number, z: number) => boolean, z: number, combien: number): Pt[] => {

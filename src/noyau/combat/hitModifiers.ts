@@ -113,7 +113,7 @@ export function martyrGuardOf(etat: Jeu, target: Combatant, cat: Catalogue): { p
  *  vivant dont le rayon contient la CIBLE et PAS l'attaquant (« provenant de l'extérieur » /
  *  « s'ils entrent dans la Zone d'Effet »). SITE UNIQUE de cette géométrie — les deux lectures
  *  (présence, charge de l'aura) en dérivent. */
-function aurasCouvrant<T extends { radiusMeters: number }>(
+function aurasCouvrant<T extends { radiusM: number }>(
   combatants: Combatant[],
   attacker: Combatant,
   target: Combatant,
@@ -126,7 +126,7 @@ function aurasCouvrant<T extends { radiusMeters: number }>(
     for (const e of effetsAgissants(w)) {
       const aura = lire(e);
       if (!aura) continue;
-      const r = porteeEnCases(aura.radiusMeters, echelleDe(scene));
+      const r = porteeEnCases(aura.radiusM, echelleDe(scene));
       const couverts = combatantsWithinRadius(scene, w.pos, w.altitude, r, [target, attacker], undefined, (_centre, c) => distanceDeCombat(scene, w, c));
       if (couverts.includes(target) && !couverts.includes(attacker)) out.push(aura);
     }

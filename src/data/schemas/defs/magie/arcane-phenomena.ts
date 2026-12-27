@@ -91,7 +91,7 @@ const saturationEffect = nommerChamps(z.strictObject({
 
   levelsPerMonth: z.number().optional(),
 
-  levels: z.number().optional(),
+  niveaux: z.number().optional(),
 
   viaGrandVortex: z.boolean().optional(),
 
@@ -104,7 +104,7 @@ const saturationEffect = nommerChamps(z.strictObject({
 }), {
   levelsPerYear: { label: 'niveaux par an' },
   levelsPerMonth: { label: 'niveaux par mois' },
-  levels: { label: 'niveaux' },
+  niveaux: { label: 'niveaux' },
   viaGrandVortex: { label: 'par le Grand Vortex' },
   blocksPropagation: { label: 'propagation bloquée' },
   preventsJonctionSaturee: { label: 'jonction saturée empêchée' },
@@ -224,7 +224,7 @@ const doc = document(
       kind: phenomenonKindSchema,
       gatedByRule: ref('regleOptionnelle').optional(),
       /** Mètres autour de la case où il se dresse. TT 11 l.444 */
-      rayon: formuleSansTirageSchema.optional(),
+      radiusM: formuleSansTirageSchema.optional(),
       testMods: z.array(testMod).optional(),
       /** VDM 14 l.353. */
       niMods: z.array(castingNumberModSchema).optional(),
@@ -278,7 +278,7 @@ const doc = document(
       kind: { label: 'type' },
       gatedByRule: { label: 'règle optionnelle requise', hint: 'Présente : le phénomène ne joue que si cette règle optionnelle est active' },
       testMods: { label: 'modificateurs de Test' },
-      rayon: { label: 'rayon (m)', hint: 'Vide : tout le lieu' },
+      radiusM: { label: 'rayon (m)', hint: 'Vide : tout le lieu' },
       niMods: { label: 'modificateurs du NI' },
       chiffres: { label: 'chiffres du dé', hint: 'Ce que coûtent certains résultats d’un Test d’Incantation ou de Focalisation' },
       saturation: { label: 'saturation' },

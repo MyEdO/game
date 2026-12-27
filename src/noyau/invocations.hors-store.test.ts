@@ -68,21 +68,21 @@ const { cibleObjet: _, ...modele } = findSpellById('alerte')!;
 const sort = (id: string, on: 'caster' | 'target', op: GameOp, champs: object = {}): SpellData =>
   ({ ...modele, id, label: id, duration: { kind: 'rounds', value: 5 }, effects: { kind: 'effet', effet: { type: 'ops', on, ops: [op] } } as Flow, ...champs }) as never;
 const SORT_DE_ZONE = sort('zone-du-banc', 'caster', { op: 'summon', creature: { id: CREATURE }, count: 3 }, {
-  target: { kind: 'area', span: 'diameter', meters: 6 }, range: { kind: 'distance', value: 60, unit: 'm' },
+  target: { kind: 'area', span: 'diameter', metres: 6 }, range: { kind: 'distance', value: 60, unite: 'm' },
 });
 const SORT_DE_PRISE = sort('prise-du-banc', 'target', { op: 'summon', creature: { id: VER }, count: 1, empoigne: true, characteristics: { force: 50 } }, {
-  target: { kind: 'count', n: 1 }, range: { kind: 'distance', value: 60, unit: 'm' },
+  target: { kind: 'count', n: 1 }, range: { kind: 'distance', value: 60, unite: 'm' },
 });
 /** Un Sort qui pose à la fois un effet sur sa cible, une zone et une invocation. */
 const SORT_COMPLET = sort('complet-du-banc', 'caster', { op: 'summon', creature: { id: CREATURE }, count: 1 }, {
-  target: { kind: 'area', span: 'radius', meters: 2 }, range: { kind: 'distance', value: 60, unit: 'm' },
+  target: { kind: 'area', span: 'radius', metres: 2 }, range: { kind: 'distance', value: 60, unite: 'm' },
   effects: { kind: 'sequence', etapes: [
     { kind: 'effet', effet: { type: 'ops', on: 'caster', ops: [{ op: 'summon', creature: { id: CREATURE }, count: 1 }, { op: 'zone', shape: 'disc' }] } },
     { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'testMod', amount: -10 }] } },
   ] },
 });
 const CAT = catalogueAvec({
-  'spells.json': [SORT_DE_ZONE, SORT_DE_PRISE, SORT_COMPLET, { ...SORT_DE_ZONE, id: 'heure-du-banc', target: { kind: 'self' }, duration: { kind: 'clock', value: 1, unit: 'hours' } }],
+  'spells.json': [SORT_DE_ZONE, SORT_DE_PRISE, SORT_COMPLET, { ...SORT_DE_ZONE, id: 'heure-du-banc', target: { kind: 'self' }, duration: { kind: 'clock', value: 1, unite: 'hours' } }],
   'traits.json': [
     trait('indestructible-du-banc', { passive: [{ op: 'mitigateIncoming', mode: 'nullify' }] }),
     trait('hors-d-atteinte-du-banc', { capabilities: { inattaquable: true } }),
@@ -299,7 +299,7 @@ describe('l’invocation hors combat (LDB 46 l.93, l.160)', () => {
 });
 
 describe('l’invocation de la scène au combat et retour (LDB 46 l.93, l.160)', () => {
-  const HEURE = { ...SORT_DE_ZONE, id: 'heure-du-banc', target: { kind: 'self' }, duration: { kind: 'clock', value: 1, unit: 'hours' } } as never as SpellData;
+  const HEURE = { ...SORT_DE_ZONE, id: 'heure-du-banc', target: { kind: 'self' }, duration: { kind: 'clock', value: 1, unite: 'hours' } } as never as SpellData;
   const posees = () => g().scene!.entities.filter((e) => e.creature?.id === CREATURE);
   const finDe = () => g().journal.filter((e) => JSON.stringify(e).includes('"finDInvocation"')).length + (g().battle?.log.filter((l) => JSON.stringify(l).includes('"finDInvocation"')).length ?? 0);
   /** Le mage hors combat, une brute de scène, membre de la seule rencontre. */
@@ -515,7 +515,7 @@ describe('une même lecture de l’adversaire qu’on peut prendre pour cible (V
 
 describe('l’IA lit les Conditions du lieu d’un Sort qui tue (CRB 071 l.139)', () => {
   const tueSous = (est: string): SpellData => ({
-    ...sort(`mort-sous-${est}`, 'target', { op: 'kill' }), target: { kind: 'count', n: 1 }, range: { kind: 'distance', value: 60, unit: 'm' },
+    ...sort(`mort-sous-${est}`, 'target', { op: 'kill' }), target: { kind: 'count', n: 1 }, range: { kind: 'distance', value: 60, unite: 'm' },
     effects: { kind: 'si', condition: { kind: 'eclairage', who: 'target', est: [est] }, alors: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'kill' }] } } } as never,
   });
   it('la décision évalue le Sort au lieu de la partie : il ne vaut que sous l’éclairage qu’il nomme', () => {

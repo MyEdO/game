@@ -89,7 +89,7 @@ describe('magieDuLieu — l’état magique du lieu où se tient le groupe', () 
   });
 
   describe('un phénomène à rayon (TT 11 l.444)', () => {
-    const PHENOMENE = { id: 'borne-de-test', label: 'Borne', kind: 'site', source: { book: 'livre-de-base', page: 1 }, rayon: 6, testMods: [] };
+    const PHENOMENE = { id: 'borne-de-test', label: 'Borne', kind: 'site', source: { book: 'livre-de-base', page: 1 }, radiusM: 6, testMods: [] };
     const borne: MagicEnvironment = { phenomena: [{ id: PHENOMENE.id, case: { x: 2, y: 2 } }] };
     const ids = (c = LANCEUR) => (magieDuLieu(get(), c).phenomena ?? []).map((o) => o.id);
     beforeEach(() => {

@@ -26,7 +26,7 @@ const catalogue = catalogueDeTest({
   ],
   'spells.json': [{
     id: 'chute', type: 'spells', label: 'Chute', ecole: 'Magie des Arcanes', subType: null, family: 'arcane', cn: 1,
-    range: { kind: 'distance', value: { charOf: 'force-mentale' }, unit: 'm' }, target: { kind: 'count', n: 1 },
+    range: { kind: 'distance', value: { charOf: 'force-mentale' }, unite: 'm' }, target: { kind: 'count', n: 1 },
     duration: { kind: 'instant' }, effects: { kind: 'sequence', etapes: [] }, source,
   }],
   'etats.json': [{ id: marque, type: 'etats', label: 'Marque du flux de test', marqueCouleur: '#779966', source }],

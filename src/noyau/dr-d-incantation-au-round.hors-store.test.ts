@@ -25,7 +25,7 @@ const BASE = 10;
 const DR = 7;
 const ops = (on: 'target' | 'caster', ...liste: object[]) => ({ kind: 'effet', effet: { type: 'ops', on, ops: liste } });
 const sort = (nom: string, effects: object, cn = 2): EntreeVivante<SpellData> => sortDeTest(nom, {
-  cn, range: { kind: 'distance', value: 40, unit: 'm' }, target: { kind: 'count', n: 1 }, duration: { kind: 'rounds', value: 3 }, effects,
+  cn, range: { kind: 'distance', value: 40, unite: 'm' }, target: { kind: 'count', n: 1 }, duration: { kind: 'rounds', value: 3 }, effects,
 } as Partial<SpellData>);
 const BLESSE = { op: 'wounds', amount: BASE, perSL: { every: 1, amount: 1, de: 'incantation' }, ignoreTB: true, ignoreAP: true } as const;
 const PORTE = { op: 'perRound', ops: [BLESSE] };
@@ -34,7 +34,7 @@ const EFFET = sort('effet-au-round', ops('target', PORTE));
 const EFFET_APRES_UN_TEST = sort('effet-au-round-apres-un-test', {
   kind: 'test', test: { characteristic: 'endurance', difficulty: 'intermediaire' }, reussite: ops('target', PORTE), echec: ops('target', PORTE),
 });
-const DISQUE = { op: 'zone', shape: 'disc', radiusMeters: 2, perRound: ops('target', BLESSE) };
+const DISQUE = { op: 'zone', shape: 'disc', radiusM: 2, perRound: ops('target', BLESSE) };
 const ZONE = sort('zone-au-round', ops('caster', DISQUE));
 const EFFET_A_NI_0 = sort('effet-au-round-ni-0', ops('target', PORTE), 0);
 const ZONE_A_NI_0 = sort('zone-au-round-ni-0', ops('caster', DISQUE), 0);

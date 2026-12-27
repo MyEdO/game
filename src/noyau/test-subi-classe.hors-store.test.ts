@@ -285,10 +285,10 @@ function preparerPorte(n: Noeud): { opsCtx: OpsCtx; poses: readonly string[] } {
   const opsCtx: OpsCtx = { idNeuf: idsDeTest, auteurId: null, label: n.entryId, issue: issueDeMarge(drFixe(-10)), alliesAuContact: releveDeRound(get, get().party[2]), ...(sourceDuNoeud(n) ? { source: sourceDuNoeud(n) } : {}), ...(n.source?.kind === 'sort' ? { source: { ...n.source, lancer: { parId: 'h1', dr: 2 } }, auteurId: 'h1', drDIncantation: 2, drDOption: 2, ...dureeDuSort(n) } : {}) };
   const ops = [...opsDesBranches(n.node.reussite), ...opsDesBranches(n.node.echec)];
   const groupes = [...(n.node.test.onlyGroups ?? []), ...ops.flatMap((o) => (o as { onlyGroups?: string[] }).onlyGroups ?? [])];
-  if (!opsRetenues(ops, (o) => estOpDIntermede(o as unknown as GameOp)).next().done) set({ interlude: { weeks: 1, phase: 'activities', perHero: {} } });
+  if (!opsRetenues(ops, (o) => estOpDIntermede(o as unknown as GameOp)).next().done) set({ interlude: { semaines: 1, phase: 'activities', perHero: {} } });
   if (ops.some((o) => o.op === 'activiteOfferte' && o.auFamilier)) set({
     possessions: [familierDeH3()],
-    interlude: { weeks: 1, phase: 'activities', perHero: { h3: { left: 1, granted: 1, revenueBrass: 0, composition: { activite: n.entryId, cibles: { animalUid: 'familier' }, atouts: [], defauts: [] } } } },
+    interlude: { semaines: 1, phase: 'activities', perHero: { h3: { left: 1, granted: 1, revenueBrass: 0, composition: { activite: n.entryId, cibles: { animalUid: 'familier' }, atouts: [], defauts: [] } } } },
   });
   const duProduit = porteDe(n) === 'consommable' ? opsDesBranches((n.entree as { consumable?: Flow }).consumable) : [];
   const aRetirer = [...ops, ...duProduit].flatMap((o) => (o.op === 'removeCondition' && o.id ? [o.id.id] : []));

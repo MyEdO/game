@@ -166,7 +166,7 @@ describe('deriveArchitectureMasses — un corps, UN toit (#930)', () => {
 
   it('les masses AUTHORÉES traversent intactes, et leur emprise n’est jamais re-dérivée', () => {
     const authoree: BuildingMass = {
-      id: 'grande-nef', z: 0, footprint: [{ x: 2, y: 2, w: 14, h: 9 }], levels: 1,
+      id: 'grande-nef', z: 0, footprint: [{ x: 2, y: 2, w: 14, h: 9 }], niveaux: 1,
       profile: 'hip', ridge: 'x', pitchDeg: 22, material: { id: 'chaume' },
     };
     const scene = corpsScene(24, [{ x: 2, y: 2, w: 14, h: 18 }], { masses: [authoree] });
@@ -485,7 +485,7 @@ describe('deriveArchitectureMasses — une colonne OUVERTE au sommet adopte la n
   it('le bâti se coiffe d’un SEUL tenant, à la hauteur de son étage — aucune masse au rez dans le volume', () => {
     for (const mass of massesOf(maison(METRES_PER_LEVEL))) {
       expect(mass.z).toBe(1);
-      expect(mass.levels).toBe(2);
+      expect(mass.niveaux).toBe(2);
     }
   });
 
@@ -580,7 +580,7 @@ describe('deriveArchitectureMasses — la colonne ouverte est adoptée au DÉBOU
     expect([...stairFlightCells(scene, 0, 1, CAT)]).toEqual(['3,2']);
     const tremie = porteuse(scene, '3,2');
     expect(tremie?.z).toBe(1);
-    expect(tremie?.levels).toBe(2);
+    expect(tremie?.niveaux).toBe(2);
     expect(tremie?.id).toBe(porteuse(scene, '4,2')?.id); // la nappe du corps, celle du débouché
     expect(porteuse(scene, '2,2')?.z).toBe(2); // la tour garde SA hauteur, sans avoir rien adopté
   });
@@ -597,7 +597,7 @@ describe('deriveArchitectureMasses — la colonne ouverte est adoptée au DÉBOU
     );
     const puits = porteuse(scene, '3,3');
     expect(puits?.z).toBe(2);
-    expect(puits?.levels).toBe(3);
+    expect(puits?.niveaux).toBe(3);
     expect(puits?.id).toBe(porteuse(scene, '4,3')?.id);
   });
 
@@ -611,7 +611,7 @@ describe('deriveArchitectureMasses — la colonne ouverte est adoptée au DÉBOU
       [{ x: 1, y: 1, w: 6, h: 4 }],
     );
     expect(porteuse(scene, '5,2')?.z).toBe(0);
-    expect(porteuse(scene, '5,2')?.levels).toBe(1);
+    expect(porteuse(scene, '5,2')?.niveaux).toBe(1);
     expect(porteuse(scene, '2,2')?.z).toBe(1);
   });
 });
@@ -651,7 +651,7 @@ describe('deriveArchitectureMasses — les trémies d’une volée sont TOITÉES
     for (const key of tremies) {
       expect(porte(key), key).toBeDefined();
       expect(porte(key)!.z, key).toBe(1);
-      expect(porte(key)!.levels, key).toBe(2);
+      expect(porte(key)!.niveaux, key).toBe(2);
     }
   });
 

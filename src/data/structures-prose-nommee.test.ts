@@ -22,7 +22,7 @@ describe('le scan suit les déclarations de prose du schéma de tout document, p
     };
     const journal = { type: 'journal', desc: 'Journal.' };
     const objectif = { type: 'setObjective', id: 'objectif-sonde', titre: 'Objectif.', desc: 'Objectif.' };
-    const faveur = { type: 'grantFavor', level: 'mineure', owedTo: 'Créancier', desc: 'Faveur.' };
+    const faveur = { type: 'grantFavor', niveau: 'mineure', owedTo: 'Créancier', desc: 'Faveur.' };
     const narration = { op: 'narrative', text: 'Narration.' };
     const sansSuite = { kind: 'sequence', etapes: [] };
     const choix = { kind: 'choix', invite: 'Poursuivre ?', options: [{ id: 'oui', label: 'Oui', flow: {

@@ -658,7 +658,7 @@ const EFFET_DU_MODE: Record<ModeDeTouche, (x: Plateau, cible: Combatant) => numb
   },
   coupBas: (x, c) => etatsDuModeDeTouche('coupBas', x.cat).filter((etat) => !hasCondition(c, etat, x.cat)).reduce((n, id) => n + opValue({ op: 'condition', id: { id }, value: 1 }, x.moi, c, x.ops), 0),
   // Qui ne peut revenir au contact y perd ses coups.
-  repousse: (x, c) => opValue({ op: 'push', meters: drsMedians(x.cat).drDOption }, x.moi, c, x.ops)
+  repousse: (x, c) => opValue({ op: 'push', metres: drsMedians(x.cat).drDOption }, x.moi, c, x.ops)
     + (effectiveMovement(c, x.cat) > 0 || c.weapons.some((w) => w.type === 'distance') ? 0 : HORIZON_DE_BENEFICE * x.coup(c, x.moi)),
 };
 

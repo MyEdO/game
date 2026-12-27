@@ -73,9 +73,9 @@ export interface MiscastResult {
    *  par `applyMiscast`→`runCombatFlow` APRÈS les `ops` immédiats. Absent si l'entrée n'a pas de Test. */
   testFlow?: Flow;
   /** Durée commune des ops et du Test de la rangée. CRB 070 l.177 */
-  duree?: { [U in keyof NonNullable<JsonRow['duree']>]?: Formula };
+  duration?: { [U in keyof NonNullable<JsonRow['duration']>]?: Formula };
   /** L'aire autour du lanceur où jouent les ops et le Test. CRB 070 l.173, l.196, l.207, l.209 */
-  autour?: Omit<NonNullable<JsonRow['autour']>, 'radiusMeters'> & { radiusMeters: Formula };
+  autour?: Omit<NonNullable<JsonRow['autour']>, 'radiusM'> & { radiusM: Formula };
   /** Le Sort du contrecoup se lance sur l'un de ceux qui se tiennent dans cette aire, tiré au hasard. TT 11 l.70 */
   sortAuHasard?: JsonRow['sortAuHasard'];
   /** RELANCE prescrite par la ligne tirée : le tirage s'ARRÊTE avant de relancer (`ops` vide, rien
@@ -238,7 +238,7 @@ export function rollMiscast(
   const targetOps = lierLesOps(row.targetOps ?? [], sinPoints, cat);
   const testFlow = row.test ? mkTest(row.test, row.id, cat) : undefined;
   const lie = <V>(v: V): V => lierLePeche(v, sinPoints) as V;
-  return { tirage, ops, targetOps, ...(testFlow ? { testFlow } : {}), ...(row.duree ? { duree: lie(row.duree) as MiscastResult['duree'] } : {}), ...(row.autour ? { autour: lie(row.autour) as MiscastResult['autour'] } : {}), ...(row.sortAuHasard ? { sortAuHasard: row.sortAuHasard } : {}) };
+  return { tirage, ops, targetOps, ...(testFlow ? { testFlow } : {}), ...(row.duration ? { duration: lie(row.duration) as MiscastResult['duration'] } : {}), ...(row.autour ? { autour: lie(row.autour) as MiscastResult['autour'] } : {}), ...(row.sortAuHasard ? { sortAuHasard: row.sortAuHasard } : {}) };
 }
 
 /** Le contrecoup `m`, la durée commune et le rayon de sa rangée posés en valeurs liées (`lierLesTirages`) : leurs dés
@@ -246,16 +246,16 @@ export function rollMiscast(
 export function contrecoupALier(m: MiscastResult): MiscastResult {
   return {
     ...m,
-    ...(m.duree ? { duree: Object.fromEntries(Object.entries(m.duree).map(([unite, de]) => [unite, { tire: 'duree', de }])) as MiscastResult['duree'] } : {}),
-    ...(m.autour ? { autour: { ...m.autour, radiusMeters: { tire: 'rayon', de: m.autour.radiusMeters } } } : {}),
+    ...(m.duration ? { duration: Object.fromEntries(Object.entries(m.duration).map(([unite, de]) => [unite, { tire: 'duree', de }])) as MiscastResult['duration'] } : {}),
+    ...(m.autour ? { autour: { ...m.autour, radiusM: { tire: 'rayon', de: m.autour.radiusM } } } : {}),
   };
 }
 
 /** Le contexte `ctx` sous la durée commune du contrecoup `m`, et le rayon de son aire en mètres (0 sans aire), leurs dés
  *  déjà tombés (`contrecoupALier`). CRB 070 l.177, l.196 */
-export function cadrerLeContrecoup(m: Pick<MiscastResult, 'duree' | 'autour'>, caster: Combatant, ctx: OpsCtx): { ctx: OpsCtx; metres: number } {
+export function cadrerLeContrecoup(m: Pick<MiscastResult, 'duration' | 'autour'>, caster: Combatant, ctx: OpsCtx): { ctx: OpsCtx; metres: number } {
   return {
-    ctx: m.duree ? { ...ctx, ...dureeDuCtx(m.duree, caster, ctx) } : ctx,
-    metres: m.autour ? resolveFormula(m.autour.radiusMeters, caster, undefined, undefined, undefined, undefined, undefined, undefined, ctx.catalogue) : 0,
+    ctx: m.duration ? { ...ctx, ...dureeDuCtx(m.duration, caster, ctx) } : ctx,
+    metres: m.autour ? resolveFormula(m.autour.radiusM, caster, undefined, undefined, undefined, undefined, undefined, undefined, ctx.catalogue) : 0,
   };
 }

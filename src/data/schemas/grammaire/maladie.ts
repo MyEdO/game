@@ -36,9 +36,9 @@ export const modDeContractionSchema = structureDuDomaine(nommerChamps(
 
 /** Une phase de la suite d'une maladie : sa durée et ses symptômes. Lustria 79 l.17-19 */
 export const phaseDeMaladieSchema = structureDuDomaine(nommerChamps(z.strictObject({
-  duree: delaiDeMaladieSchema,
+  duration: delaiDeMaladieSchema,
   symptoms: refs('symptome', { min: 1 }),
-}), { duree: { label: 'durée' }, symptoms: { label: 'symptômes' } }), {
+}), { duration: { label: 'durée' }, symptoms: { label: 'symptômes' } }), {
   raison: 'la phase d’une maladie à symptômes successifs, que seul le document des maladies compose', ticket: 5480,
 });
 

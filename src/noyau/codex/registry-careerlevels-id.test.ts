@@ -35,7 +35,7 @@ describe('Codex registry — « Niveaux de carrière » : l’id vient de la don
       const fiche = categoryByKey('careerLevels')!.items.find((i) => i.id === lv.id)!;
       const carriere = categoryByKey('careers')!.items.find((i) => i.id === lv.carriere?.id)!;
       expect(traitsDe(fiche.sections ?? [])).toEqual(lv.traits);
-      expect(traitsDe(carriere.tabs!.flatMap((x) => x.sections).filter((s) => s.title.startsWith(`Niveau ${lv.level}`)))).toEqual(lv.traits);
+      expect(traitsDe(carriere.tabs!.flatMap((x) => x.sections).filter((s) => s.title.startsWith(`Niveau ${lv.niveau}`)))).toEqual(lv.traits);
     }
   });
 });

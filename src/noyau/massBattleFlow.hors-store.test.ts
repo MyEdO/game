@@ -265,7 +265,7 @@ function start(
   const perHero = Object.fromEntries(party.map((h) => [h.id, { left, revenueBrass: 0 }]));
   banc.setState({
     party, battle: null,
-    interlude: left > 0 ? { weeks: 3, phase: 'activities', perHero } as any : null,
+    interlude: left > 0 ? { semaines: 3, phase: 'activities', perHero } as any : null,
   });
   banc.getState().amorcerLaBataille({ puissanceAlliee: 50, puissanceEnnemie: 55, plannedRounds: 3, situations: [['motivation', 'ligne-de-mire', 'compte-a-rebours']], ...spec });
 }

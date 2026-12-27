@@ -14,7 +14,7 @@ const rumeur = (id: string, min: number, max: number, dit: object) => ({ id, min
 const DOC = {
   id: 'contrebande', type: 'contrebande', label: 'Contrebande de test', source,
   natures: [{ id: 'nature-de-test', label: 'Nature', difficulty: 'intermediaire', source }],
-  recherche: { multiplicateur: 1, bonusDeCommerce: 1, ragot: 'intermediaire', source },
+  recherche: { facteur: 1, bonusDeCommerce: 1, ragot: 'intermediaire', source },
   generateur: { die: { n: 1, sides: 6 }, source, entries: [statut('bas', 1, 3), statut('haut', 4, 6)] },
   marchandage: { achat: issue, vente: issue },
   charme: { difficulty: 'intermediaire', dr: 1, source },

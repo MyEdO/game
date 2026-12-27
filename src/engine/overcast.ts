@@ -107,7 +107,7 @@ export function overcastAxesFor(spell: OvercastSpell & AuxValeursInitiales, miss
   const source = overcastSourceOf(spell);
   // Un mur dont le sort dit le prix de la longueur l'allonge par son option. LDB 48 l.286
   const mur = murDuSort(spell);
-  const murAllonge = !!mur && !mur.lengthPerSL && !spell.surincantation?.some((g) => g.options?.some((o) => o.ajoute?.lengthMeters !== undefined));
+  const murAllonge = !!mur && !mur.lengthPerSL && !spell.surincantation?.some((g) => g.options?.some((o) => o.ajoute?.longueurM !== undefined));
   const ouvre = ({ range, target, duration }: Pick<OvercastSpell, 'range' | 'target' | 'duration'>): Record<Exclude<OvercastAxis, 'damage' | 'option'>, boolean> => ({
     range: range?.kind === 'distance' || (range?.kind === 'touch' && source === 'blessing'),
     zone: target?.kind === 'area' || murAllonge,
@@ -179,7 +179,7 @@ export function extraTargetCapacity(source: OvercastSource, steps: number, initi
     ?? (source === 'blessing' ? steps : steps * Math.max(1, initialTargets));
 }
 
-/** Multiplicateur de la valeur de Zone d'Effet que nomme la Cible du sort (`area.meters` : diamètre, rayon, largeur ou
+/** Multiplicateur de la valeur de Zone d'Effet que nomme la Cible du sort (`area.metres` : diamètre, rayon, largeur ou
  *  longueur d'une ligne) après `steps` pas alloués à l'axe Zone (arcane seulement).
  *  LDB 47 l.15 : chaque pas ajoute la ZdE initiale (×(1+n)) ; sous une table, sa colonne « ZdE étendue ». */
 export function multiplicateurDeZone(source: OvercastSource, steps: number, cat: Catalogue = catalogueDuProcessus()): number {

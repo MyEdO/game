@@ -78,22 +78,22 @@ export function variantOf<T extends z.ZodRawShape, K extends Extract<keyof T, st
 export const detailRecipeSchema = nommerChamps(z.strictObject({
   courses: nommerChamps(z
     .strictObject({
-      hM: z.number(),
+      hauteurM: z.number(),
       joint: z.string(),
       jointW: z.number(),
       stagger: z.number().optional(),
       blockWM: z.tuple([z.number(), z.number()]).optional(),
       edgeWobble: z.number().optional(),
       paletteVar: z.number().optional(),
-    }), { hM: { label: "hauteur en mètres" }, joint: { label: "joint" }, jointW: { label: "largeur du joint" }, stagger: { label: "décalage des rangs" }, blockWM: { label: "largeur de bloc en mètres" }, edgeWobble: { label: "irrégularité des arêtes" }, paletteVar: { label: "variation de palette" } })
+    }), { hauteurM: { label: "hauteur en mètres" }, joint: { label: "joint" }, jointW: { label: "largeur du joint" }, stagger: { label: "décalage des rangs" }, blockWM: { label: "largeur de bloc en mètres" }, edgeWobble: { label: "irrégularité des arêtes" }, paletteVar: { label: "variation de palette" } })
     .optional(),
   timber: nommerChamps(z
     .strictObject({
       postEveryM: z.number(),
       braces: z.enum(['X', 'V']).optional(),
-      wM: z.number(),
-      color: z.string(),
-    }), { postEveryM: { label: "espacement des poteaux" }, braces: { label: "consoles" }, wM: { label: "largeur en mètres" }, color: { label: "couleur" } })
+      largeurM: z.number(),
+      couleur: z.string(),
+    }), { postEveryM: { label: "espacement des poteaux" }, braces: { label: "consoles" }, largeurM: { label: "largeur en mètres" }, couleur: { label: "couleur" } })
     .optional(),
   tintVar: z.number().optional(),
 }), { courses: { label: "rangs" }, timber: { label: "charpente" }, tintVar: { label: "variation de teinte" } });

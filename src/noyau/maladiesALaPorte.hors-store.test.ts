@@ -26,7 +26,7 @@ const vide = catalogueDeTest({});
 const MALADIE = idDeFixtureSousCatalogue('maladie', 'maladie-a-des-de-test', undefined, vide);
 const PHASEE = idDeFixtureSousCatalogue('maladie', 'maladie-phasee-de-test', undefined, vide);
 const LDB = { book: 'livre-de-base', page: 186 };
-const JOURS = { dice: { n: 1, sides: 10 }, unit: 'days' } as const;
+const JOURS = { dice: { n: 1, sides: 10 }, unite: 'days' } as const;
 type Maladie = NonNullable<LivreDeTest['maladies.json']>[number];
 const maladie = (id: string, extra: Partial<Maladie> = {}): Maladie => ({
   id, type: 'maladies', label: `Maladie ${id}`, source: LDB, contractDifficulty: 'intermediaire', incubation: JOURS, duration: JOURS, symptoms: [], ...extra,
@@ -38,7 +38,7 @@ const CATALOGUE = catalogueDeTest({
   'maladies.json': [
     ...(base['maladies.json'] ?? []),
     maladie(MALADIE),
-    maladie(PHASEE, { suite: [{ symptoms: ['fievre'], duree: JOURS }], dailyTest: { test: { kind: 'test', test: { skill: { id: 'resistance' }, difficulty: 'intermediaire' }, reussite: { kind: 'sequence', etapes: [] }, echec: { kind: 'sequence', etapes: [] } }, symptom: 'fievre' }, symptoms: [{ symptom: 'fievre' }] }),
+    maladie(PHASEE, { suite: [{ symptoms: ['fievre'], duration: JOURS }], dailyTest: { test: { kind: 'test', test: { skill: { id: 'resistance' }, difficulty: 'intermediaire' }, reussite: { kind: 'sequence', etapes: [] }, echec: { kind: 'sequence', etapes: [] } }, symptom: 'fievre' }, symptoms: [{ symptom: 'fievre' }] }),
   ],
 });
 

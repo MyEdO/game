@@ -55,7 +55,7 @@ const doc = document(
         const cat = lire.catalogueLu('careerLevel');
         return (v, ctx) => {
           const plan = v as { carriere: { id: string } } & Partial<Record<(typeof PAR_NIVEAU)[number], object>>;
-          const declares = levelsForCareer(plan.carriere.id, cat()).map((n) => String(n.level));
+          const declares = levelsForCareer(plan.carriere.id, cat()).map((n) => String(n.niveau));
           for (const champ of PAR_NIVEAU)
             for (const niveau of Object.keys(plan[champ] ?? {}))
               if (!declares.includes(niveau))

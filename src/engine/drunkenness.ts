@@ -144,7 +144,7 @@ function gueuleDeBoisDe(flow: Flow, ids: readonly string[] | undefined, cat: Cat
   const avecLeBonus = !modificateurs.length ? flow : reecrireFlow(flow, (n) => (n.kind === 'test'
     ? { ...n, test: { ...n.test, modificateurs: [...(n.test.modificateurs ?? []), ...modificateurs] } } : n));
   return !particularites.some((p) => p.gueuleDeBoisEnJours) ? avecLeBonus : reecrireLesOps(avecLeBonus, (op) => (
-    op.op === 'condition' && op.durationHours !== undefined ? { ...op, durationHours: { times: { of: op.durationHours, factor: 24 } } } : op));
+    op.op === 'condition' && op.durationHours !== undefined ? { ...op, durationHours: { times: { of: op.durationHours, facteur: 24 } } } : op));
 }
 
 /** Les modificateurs que les boissons bues par `c` donnent à son Test de dessoûlage. LSS 42 l.69 */

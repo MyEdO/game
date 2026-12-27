@@ -536,7 +536,7 @@ function jourDeVisite(get: Get, set: Set, compagnie: IdDeCompagnie, etat: EtatDu
 }
 
 /** L'Exposition à la Corruption que la réussite de l'Activité `def` coûte à qui la joue. LDB 19 l.29 */
-const expositionDe = (def: ActivityDef) => def.onSuccess?.find((o) => o.op === 'corruptionExposure' && o.level !== undefined);
+const expositionDe = (def: ActivityDef) => def.onSuccess?.find((o) => o.op === 'corruptionExposure' && o.niveau !== undefined);
 
 /** Les membres debout de la compagnie `compagnie` qui peuvent se risquer à l'Activité `def` (`seTenteAuSite`), le plus résistant à son Exposition d'abord, et sa `valeur` au
  *  Test `test` qu'elle lui coûte (`testDExposition`). PUR. LDB 19 l.29 ; valeur maison MyEdO/game#7875 */

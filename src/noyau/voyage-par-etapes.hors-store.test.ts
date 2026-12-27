@@ -438,7 +438,7 @@ describe('le Test d’Orientation au départ change le nombre d’Étapes ; EDOC
 
 describe('la Météo d’Étape se tire dans la saison du profil de voyage de la route ; EDOC 08 l.50, l.62-66, l.92 ; Lustria 83 l.21, l.25', () => {
   /** 8 h, le jour `day` du mois d'index `mois` de l'année de la campagne. */
-  const le = (mois: number, day: number) => fromDate({ year: toDate(campaignStart()).year, mois, day, hour: 8, minute: 0 });
+  const le = (mois: number, day: number) => fromDate({ annee: toDate(campaignStart()).annee, mois, jour: day, heure: 8, minute: 0 });
   /** L'étape de Météo de la première Étape, ouverte au départ. */
   const meteoOuverte = () => garanti(get().pendingCascade?.participants.find((st) => st.kind === 'etape-meteo')?.table, 'etape-meteo', 'Météo d’Étape ouverte');
 
@@ -475,7 +475,7 @@ describe('la Météo d’Étape se tire dans la saison du profil de voyage de la
     poser({ ...enEtapes(1), km: 20, modes: ['pied', 'diligence'] });
     reglerLaPartie('voyage-heure-de-depart', false);
     const cocher = { ...hilda(), skills: [{ id: 'conduite-d-attelage', advances: 40 }] } as Combatant;
-    banc.setState({ party: [cocher], gameTime: le(debut.month, debut.day) - 10 * 60 });
+    banc.setState({ party: [cocher], gameTime: le(debut.mois, debut.jour) - 10 * 60 });
     creditBourse(get, banc.setState, 'h', { gold: 500, silver: 0, brass: 0 });
     get().partirEnVoyage('r1', 'diligence', { allure: 'galop', cadence: 'jourParJour' });
     let tiree: string | undefined;
@@ -496,7 +496,7 @@ describe('la Météo d’Étape se tire dans la saison du profil de voyage de la
   for (const [{ debut }, nom, maladie] of [[CALENDRIER_DE_FIXTURE.hiver, 'au jour où s’ouvre l’hiver, saison froide', [MALADIE_DE_TEST.id]], [CALENDRIER_DE_FIXTURE.ete, 'au jour où s’ouvre l’été', []]] as const) {
     it(`Hilda rate son Exposition sous la Pluie ${nom} : ${maladie.length ? 'la maladie' : 'aucune maladie'}`, () => {
       poser(enEtapes(1));
-      banc.setState({ gameTime: le(debut.month, debut.day) });
+      banc.setState({ gameTime: le(debut.mois, debut.jour) });
       const jouees = relever();
       voyagerJusquALArrivee(rateLExposition);
       expect(compte(jouees, 'etapeExposition'), 'prémisse : un Test d’Exposition').toBe(1);

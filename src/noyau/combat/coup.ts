@@ -385,10 +385,10 @@ export function placeZoneFromOp(get: Get, set: SetFn, caster: Combatant, pose: P
   if (!ici || (!battle && !get().scene)) { logLines.push(entreeDeSansObjet(dataLabel(label), { motif: 'zoneSansPlace' })); return; }
   const { centre } = pose;
   const echelle = echelleDe(get().scene);
-  const disque = { kind: 'disque', rayon: porteeEnCases(Math.max(0, valeurSansTirage(pz.radiusMeters ?? 2, caster, get().catalogue)), echelle) } as const;
-  const enSonSein = pz.shape === 'disc' && pz.radiusMeters !== undefined && pose.forme?.kind === 'disque' && disque.rayon < pose.forme.rayon;
+  const disque = { kind: 'disque', rayon: porteeEnCases(Math.max(0, valeurSansTirage(pz.radiusM ?? 2, caster, get().catalogue)), echelle) } as const;
+  const enSonSein = pz.shape === 'disc' && pz.radiusM !== undefined && pose.forme?.kind === 'disque' && disque.rayon < pose.forme.rayon;
   const forme: FormeDeZdE = enSonSein ? disque : pose.forme ?? (pz.shape === 'wall'
-    ? formeDuMur(pz, resolveZoneMeters(garanti(pz.lengthMeters, 'lengthMeters', 'longueur du mur'), pz.lengthPerSL, caster, drs, get().catalogue), caster, echelle, get().catalogue)
+    ? formeDuMur(pz, resolveZoneMeters(garanti(pz.longueurM, 'longueurM', 'longueur du mur'), pz.lengthPerSL, caster, drs, get().catalogue), caster, echelle, get().catalogue)
     : disque);
   const tiles = clampZoneTiles((enSonSein ? undefined : pose.cases) ?? casesDeLaZdE(forme, ici, centre, centre.z, get().scene), get().scene?.dimensions);
   const zone: BattleZone = { ...zoneDeLOp(get, caster, pz, label, { tiles, altitude: centre.altitude }, centre, duration, drs, source, domaineLance, location), forme, ...(vortex ? { id: get().forgerUnId('zone'), vortex } : {}) };
@@ -410,7 +410,7 @@ export function crochetDeZone(get: Get, set: SetFn): Required<Pick<OpsCtx, 'onZo
       const ici = caseOuSeTient(get(), cible);
       const centre = ctx.centreDeZone ?? (ici && { ...ici, altitude: cible.altitude });
       if (!centre) return [entreeDeSansObjet(dataLabel(nomDeSource(ctx)), { motif: 'zoneSansPlace' })];
-      if (op.shape === 'disc' && op.radiusMeters === undefined) throw new Error(`op « zone » de ${nomDeSource(ctx)} : disque sans « radiusMeters » — hors sort, aucune Zone d'Effet ne le donne.`);
+      if (op.shape === 'disc' && op.radiusM === undefined) throw new Error(`op « zone » de ${nomDeSource(ctx)} : disque sans « radiusM » — hors sort, aucune Zone d'Effet ne le donne.`);
       placeZoneFromOp(get, set, ctx.caster ?? cible, { centre }, op, nomDeSource(ctx), { scale: 'rounds', left: rounds }, ctx, lines, ctx.source);
       return lines;
     },

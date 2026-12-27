@@ -51,15 +51,15 @@ const catalogueDe = (coeur: '4e' | '5e'): Catalogue => {
     ...livre,
     'trappings.json': [...(livre['trappings.json'] ?? []),
       objet(HERBE, {
-        preparation: 'cru', consumable: feuille(agilite(1)), consumableDuration: { hours: 1 },
+        preparation: 'cru', consumable: feuille(agilite(1)), consumableDuration: { heures: 1 },
         preparations: [{ id: 'cataplasme', consumable: siHerboriste(feuille({ op: 'heal', amount: { dice: { n: 1, sides: 10 } }, perdues: 'froid' })), dose: 'jour' }],
         variants: [{ when: { coeur: '5e' }, source, consumable: feuille(agilite(2)) }],
       }),
       objet(RACINE, {
-        preparation: 'cru', consumable: resistePuis(feuille(agilite(-10))), consumableDuration: { hours: 4 },
+        preparation: 'cru', consumable: resistePuis(feuille(agilite(-10))), consumableDuration: { heures: 4 },
         preparations: [
-          { id: 'cataplasme', consumable: siHerboriste(feuille(agilite(20))), consumableDuration: { days: 1 } },
-          { id: 'potion', consumable: resistePuis(feuille(agilite(-5))), consumableDuration: { hours: 4 } },
+          { id: 'cataplasme', consumable: siHerboriste(feuille(agilite(20))), consumableDuration: { jours: 1 } },
+          { id: 'potion', consumable: resistePuis(feuille(agilite(-5))), consumableDuration: { heures: 4 } },
         ],
       }),
       objet(SOLVANT, { specsSource: 'poisons', consumable: feuille({ op: 'leverLEffetDurable', origine: { id: '$arg' } } as GameOp) }),

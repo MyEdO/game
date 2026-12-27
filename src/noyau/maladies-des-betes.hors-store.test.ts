@@ -33,7 +33,7 @@ const MALADIE = idDeFixtureSousCatalogue('maladie', 'maladie-de-test', undefined
 const QUOTIDIENNE = idDeFixtureSousCatalogue('maladie', 'maladie-quotidienne-de-test', undefined, vide);
 const RESISTANCE = idDeFixtureSousCatalogue('skill', 'resistance', undefined, vide);
 const LDB = { book: 'livre-de-base', page: 186 };
-const JOURS = { dice: { n: 1, sides: 10 }, unit: 'days' } as const;
+const JOURS = { dice: { n: 1, sides: 10 }, unite: 'days' } as const;
 type Maladie = NonNullable<LivreDeTest['maladies.json']>[number];
 const maladieDeTest = (id: typeof MALADIE, extra: Partial<Maladie> = {}): Maladie => ({
   id, type: 'maladies', label: `Maladie ${id}`, source: LDB, contractDifficulty: 'intermediaire', incubation: JOURS, duration: JOURS, symptoms: [], ...extra,
@@ -78,7 +78,7 @@ const possession = (b: Banc, uid: string): Bete => {
 const maladies = (b: Banc, uid: string): Disease[] => possession(b, uid).corps?.diseases ?? [];
 
 const pendingDe = (ids: string[]) => ({
-  places: { auberge: true }, quality: 'normale', days: 1, phase: 'setup',
+  places: { auberge: true }, quality: 'normale', jours: 1, phase: 'setup',
   perHero: tableTotale(ids, () => ({ lodging: 'chambre-1', food: 'repas' })),
 }) as never;
 

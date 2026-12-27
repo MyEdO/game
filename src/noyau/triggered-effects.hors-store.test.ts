@@ -472,7 +472,7 @@ describe('fireTriggers — Traits et Atouts sur le même système flow+déclench
 
 /**
  * COMPOSABILITÉ « rendre un effet de zone depuis N'IMPORTE QUELLE source » (S3) : l'aire n'est PAS réservée
- * aux armes (`areaFire`/`explosion`). Le canal GÉNÉRIQUE `TriggeredEffect.on = {near, radiusMeters}` — déjà
+ * aux armes (`areaFire`/`explosion`). Le canal GÉNÉRIQUE `TriggeredEffect.on = {near, radiusM}` — déjà
  * data-driven (Trait/Talent/Atout/État, GameOps) — pose une zone SOURCE-AGNOSTIQUE qui passe par
  * l'ORCHESTRATEUR d'aire PARTAGÉ (`combatantsWithinRadius`) puis applique ses `GameOp[]` à CHAQUE cible.
  */
@@ -481,7 +481,7 @@ describe('Aire source-agnostique — un TRAIT pose `on:{near}` → GameOps à TO
   // de la VICTIME. Aucune arme : c'est la donnée du trait (comme l'« arc d'Azyr » du domaine) qui pose l'aire.
   const burstEffect = {
     trigger: 'onHit' as const,
-    on: { near: 'victime' as const, radiusMeters: 4 }, // 4 m → 2 cases (Chebyshev d'empreinte)
+    on: { near: 'victime' as const, radiusM: 4 }, // 4 m → 2 cases (Chebyshev d'empreinte)
     flow: { kind: 'effet' as const, effet: { type: 'ops' as const, on: 'target' as const, ops: [{ op: 'wounds' as const, amount: 12 }] } },
   };
 

@@ -228,7 +228,7 @@ describe('projection du verdict propre et de l’opposition', () => {
     const banc = ouvrirLeBanc({ desFixes: true, etat: { party: [h] } });
     const get = banc.getState;
     const jet = () => projeter(get(), 0, 0, bornes).jets.find((j) => j.flux === 'cascadeEnBande');
-    applyEffects(get, banc.setState, [{ type: 'corruptionExposure', level: 'mineure', nature: 'physique', heroId: h.id }]);
+    applyEffects(get, banc.setState, [{ type: 'corruptionExposure', niveau: 'mineure', nature: 'physique', heroId: h.id }]);
     const avant = jet()!;
     expect(avant).toMatchObject({ sorte: 'multiple', oppose: null });
     expect(avant.lignes[0]).toMatchObject({

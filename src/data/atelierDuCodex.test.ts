@@ -331,7 +331,7 @@ describe('enregistrerEntree — invariants de collection entre datasets (#4047)'
     issue.poserALaBaseVivante();
 
     expect(findCareerById(carriere.id)?.label).toBe(label);
-    expect(levelsForCareer(carriere.id).map((niveau) => niveau.level)).toEqual([1, 2, 3, 4]);
+    expect(levelsForCareer(carriere.id).map((niveau) => niveau.niveau)).toEqual([1, 2, 3, 4]);
   });
 });
 

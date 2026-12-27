@@ -6292,7 +6292,7 @@
     "availability": "commune",
     "reach": null,
     "ammoRangeMod": {
-      "mult": 0.5
+      "facteur": 0.5
     },
     "loc": null,
     "pa": null,
@@ -15781,7 +15781,7 @@
       }
     },
     "consumableDuration": {
-      "hours": 3
+      "heures": 3
     },
     "editionExclusive": true
   },
@@ -15903,7 +15903,7 @@
       }
     },
     "consumableDuration": {
-      "hours": {
+      "heures": {
         "dice": {
           "n": 1,
           "sides": 10,
@@ -16192,7 +16192,7 @@
             "ops": [
               {
                 "op": "corruptionExposure",
-                "level": "majeure",
+                "niveau": "majeure",
                 "nature": "physique"
               }
             ]
@@ -16207,7 +16207,7 @@
         "ops": [
           {
             "op": "corruptionExposure",
-            "level": "moderee",
+            "niveau": "moderee",
             "nature": "physique"
           }
         ]
@@ -16267,7 +16267,7 @@
             "ops": [
               {
                 "op": "corruptionExposure",
-                "level": "moderee",
+                "niveau": "moderee",
                 "nature": "physique"
               }
             ]
@@ -16282,7 +16282,7 @@
         "ops": [
           {
             "op": "corruptionExposure",
-            "level": "majeure",
+            "niveau": "majeure",
             "nature": "physique"
           }
         ]
@@ -16370,7 +16370,7 @@
               "sides": 10
             }
           },
-          "factor": 10
+          "facteur": 10
         }
       }
     },
@@ -16493,7 +16493,7 @@
           }
         },
         "consumableDuration": {
-          "hours": {
+          "heures": {
             "dice": {
               "n": 2,
               "sides": 10
@@ -16580,7 +16580,7 @@
               "sides": 10
             }
           },
-          "factor": 10
+          "facteur": 10
         }
       }
     },
@@ -17051,7 +17051,7 @@
       }
     },
     "consumableDuration": {
-      "days": 1
+      "jours": 1
     },
     "dose": "jour",
     "milieux": [
@@ -17191,7 +17191,7 @@
       }
     },
     "consumableDuration": {
-      "days": 1
+      "jours": 1
     },
     "liquide": true
   },
@@ -17261,7 +17261,7 @@
             "ops": [
               {
                 "op": "reduceDiseaseDays",
-                "days": 0,
+                "jours": 0,
                 "daysPerSL": {
                   "every": 1,
                   "amount": 1
@@ -17495,7 +17495,7 @@
           }
         },
         "consumableDuration": {
-          "days": 1
+          "jours": 1
         }
       },
       {
@@ -17522,7 +17522,7 @@
           }
         },
         "consumableDuration": {
-          "hours": {
+          "heures": {
             "dice": {
               "n": 1,
               "sides": 10,
@@ -17668,7 +17668,7 @@
       }
     },
     "consumableDuration": {
-      "days": 1
+      "jours": 1
     },
     "dose": "jour",
     "preparation": "cru",
@@ -17846,7 +17846,7 @@
                           "of": {
                             "sl": true
                           },
-                          "factor": -10
+                          "facteur": -10
                         }
                       }
                     ]
@@ -18093,7 +18093,7 @@
                     "who": "target",
                     "characteristic": "endurance",
                     "bonus": true,
-                    "factor": -1
+                    "facteur": -1
                   }
                 },
                 "alors": {
@@ -18444,7 +18444,7 @@
       }
     },
     "consumableDuration": {
-      "hours": 3
+      "heures": 3
     },
     "preparation": "infusion",
     "preparations": [
@@ -18640,7 +18640,7 @@
                 "spec": "magick"
               },
               "mod": -10,
-              "hours": {
+              "heures": {
                 "minimum": 0,
                 "of": {
                   "sum": [
@@ -18650,7 +18650,7 @@
                         "of": {
                           "bonusOf": "endurance"
                         },
-                        "factor": -1
+                        "facteur": -1
                       }
                     }
                   ]
@@ -18667,7 +18667,7 @@
       }
     },
     "consumableDuration": {
-      "hours": {
+      "heures": {
         "minimum": 0,
         "of": {
           "sum": [
@@ -18677,7 +18677,7 @@
                 "of": {
                   "bonusOf": "endurance"
                 },
-                "factor": -1
+                "facteur": -1
               }
             }
           ]
@@ -18708,7 +18708,7 @@
                     "spec": "magick"
                   },
                   "mod": -10,
-                  "hours": 1
+                  "heures": 1
                 },
                 {
                   "op": "testMod",
@@ -18720,7 +18720,7 @@
           }
         },
         "consumableDuration": {
-          "hours": 1
+          "heures": 1
         }
       }
     ],
@@ -18843,7 +18843,7 @@
       }
     },
     "consumableDuration": {
-      "hours": {
+      "heures": {
         "dice": {
           "n": 2,
           "sides": 10,
@@ -18958,7 +18958,7 @@
           }
         },
         "consumableDuration": {
-          "hours": {
+          "heures": {
             "dice": {
               "n": 2,
               "sides": 10,
@@ -19400,7 +19400,7 @@
       }
     },
     "consumableDuration": {
-      "hours": 24
+      "heures": 24
     },
     "preparation": "cru",
     "descRef": {
@@ -19723,7 +19723,7 @@
       }
     },
     "consumableDuration": {
-      "hours": {
+      "heures": {
         "dice": {
           "n": 1,
           "sides": 10
@@ -23026,7 +23026,7 @@
     "availability": "commune",
     "reach": null,
     "ammoRangeMod": {
-      "mult": 0.5
+      "facteur": 0.5
     },
     "loc": null,
     "pa": null,
@@ -24495,7 +24495,7 @@
     "availability": "commune",
     "reach": null,
     "ammoRangeMod": {
-      "mult": 0.5
+      "facteur": 0.5
     },
     "loc": null,
     "pa": null,
@@ -24556,7 +24556,7 @@
     "availability": "limitee",
     "reach": null,
     "ammoRangeMod": {
-      "mult": 0.5
+      "facteur": 0.5
     },
     "loc": null,
     "pa": null,
@@ -24904,7 +24904,7 @@
               "ops": [
                 {
                   "op": "corruptionExposure",
-                  "level": "mineure",
+                  "niveau": "mineure",
                   "nature": "physique"
                 }
               ]
@@ -25059,7 +25059,7 @@
               "ops": [
                 {
                   "op": "corruptionExposure",
-                  "level": "mineure",
+                  "niveau": "mineure",
                   "nature": "physique",
                   "difficulty": "accessible"
                 }
@@ -25166,7 +25166,7 @@
               "ops": [
                 {
                   "op": "corruptionExposure",
-                  "level": "moderee",
+                  "niveau": "moderee",
                   "nature": "physique"
                 }
               ]
@@ -25268,7 +25268,7 @@
               "ops": [
                 {
                   "op": "corruptionExposure",
-                  "level": "mineure",
+                  "niveau": "mineure",
                   "nature": "physique"
                 }
               ]
@@ -25841,7 +25841,7 @@
               {
                 "op": "zone",
                 "shape": "disc",
-                "radiusMeters": 2,
+                "radiusM": 2,
                 "blocksLoS": true,
                 "durationRounds": {
                   "dice": {
@@ -25981,7 +25981,7 @@
         "trigger": "onRoundStart",
         "on": {
           "near": "soi",
-          "radiusMeters": 2,
+          "radiusM": 2,
           "centreCompris": true
         },
         "flow": {
@@ -25991,7 +25991,7 @@
             "ops": [
               {
                 "op": "corruptionExposure",
-                "level": "majeure",
+                "niveau": "majeure",
                 "nature": "physique"
               }
             ]
@@ -26002,8 +26002,8 @@
         "trigger": "onRoundStart",
         "on": {
           "near": "soi",
-          "radiusMeters": 4,
-          "radiusInnerMeters": 2
+          "radiusM": 4,
+          "radiusInnerM": 2
         },
         "flow": {
           "kind": "effet",
@@ -26012,7 +26012,7 @@
             "ops": [
               {
                 "op": "corruptionExposure",
-                "level": "moderee",
+                "niveau": "moderee",
                 "nature": "physique"
               }
             ]
@@ -26023,8 +26023,8 @@
         "trigger": "onRoundStart",
         "on": {
           "near": "soi",
-          "radiusMeters": 8,
-          "radiusInnerMeters": 4
+          "radiusM": 8,
+          "radiusInnerM": 4
         },
         "flow": {
           "kind": "effet",
@@ -26033,7 +26033,7 @@
             "ops": [
               {
                 "op": "corruptionExposure",
-                "level": "mineure",
+                "niveau": "mineure",
                 "nature": "physique"
               }
             ]
@@ -26417,7 +26417,7 @@
           }
         },
         "consumableDuration": {
-          "hours": 1
+          "heures": 1
         }
       },
       {
@@ -26543,7 +26543,7 @@
       }
     },
     "consumableDuration": {
-      "hours": 8
+      "heures": 8
     },
     "maison": "ZI 13 l.497-506 : le livre ne dit pas quand la victime s’endort ; valeur maison révisable : 8 heures après la prise, le second Test se joue alors et l’antidote ne vaut qu’avant. ZI 13 l.722-729 vend le poison déjà préparé : aucune Compétence de préparation (MSRC 04 l.23).",
     "preparation": "potion",
@@ -27045,7 +27045,7 @@
       }
     },
     "consumableDuration": {
-      "hours": 1
+      "heures": 1
     },
     "maison": "ZI 13 l.528 ne dit pas combien de temps agit la préparation ; valeur maison révisable : une heure, comme ses voisines (ZI 13 l.642, l.680, l.709)."
   },
@@ -27117,7 +27117,7 @@
                     "of": {
                       "bonusOf": "endurance"
                     },
-                    "factor": -1
+                    "facteur": -1
                   }
                 }
               ]
@@ -27391,7 +27391,7 @@
       }
     },
     "consumableDuration": {
-      "hours": 1
+      "heures": 1
     },
     "preparation": "onguent",
     "fabrication": {
@@ -27458,7 +27458,7 @@
       }
     },
     "consumableDuration": {
-      "hours": 1
+      "heures": 1
     },
     "preparations": [
       {
@@ -27481,7 +27481,7 @@
           }
         },
         "consumableDuration": {
-          "hours": 1
+          "heures": 1
         }
       }
     ],
@@ -27660,7 +27660,7 @@
       }
     },
     "consumableDuration": {
-      "hours": 1
+      "heures": 1
     },
     "maison": "ZI 13 l.605-607 ne dit pas combien de temps agit la préparation ; valeur maison révisable : une heure, comme ses voisines (ZI 13 l.642, l.680, l.709)."
   },
@@ -27783,7 +27783,7 @@
       }
     },
     "consumableDuration": {
-      "hours": 1
+      "heures": 1
     },
     "maison": "ZI 13 l.621 fait durer l’effet « un court instant » (l.619), jusqu’au premier souffle ; valeur maison révisable : sans souffle, une heure."
   },
@@ -28168,7 +28168,7 @@
       }
     },
     "consumableDuration": {
-      "hours": 1
+      "heures": 1
     }
   },
   {
@@ -28808,7 +28808,7 @@
           ]
         },
         "consumableDuration": {
-          "hours": 1
+          "heures": 1
         }
       }
     ],
@@ -28878,7 +28878,7 @@
       }
     },
     "consumableDuration": {
-      "hours": 1
+      "heures": 1
     },
     "preparation": "potion",
     "fabrication": {
@@ -29066,7 +29066,7 @@
       }
     },
     "consumableDuration": {
-      "hours": 1
+      "heures": 1
     }
   },
   {
@@ -29635,7 +29635,7 @@
         "trigger": "onKill",
         "on": {
           "near": "soi",
-          "radiusMeters": 10
+          "radiusM": 10
         },
         "flow": {
           "kind": "si",
@@ -30364,7 +30364,7 @@
     "availability": "exotique",
     "reach": null,
     "ammoRangeMod": {
-      "mult": 0.25
+      "facteur": 0.25
     },
     "loc": null,
     "pa": null,
@@ -30511,7 +30511,7 @@
     "availability": "exotique",
     "reach": null,
     "ammoRangeMod": {
-      "mult": 10
+      "facteur": 10
     },
     "sousLaFlottaison": {
       "id": "coque"
@@ -30633,7 +30633,7 @@
     "availability": "limitee",
     "reach": null,
     "ammoRangeMod": {
-      "mult": 0.5
+      "facteur": 0.5
     },
     "loc": null,
     "pa": null,
@@ -31318,7 +31318,7 @@
     "availability": "limitee",
     "reach": null,
     "ammoRangeMod": {
-      "mult": 0.5
+      "facteur": 0.5
     },
     "loc": null,
     "pa": null,
@@ -32237,7 +32237,7 @@
               "ops": [
                 {
                   "op": "corruptionExposure",
-                  "level": "mineure",
+                  "niveau": "mineure",
                   "nature": "spirituelle"
                 }
               ]
@@ -32713,7 +32713,7 @@
             "ops": [
               {
                 "op": "corruptionExposure",
-                "level": "moderee",
+                "niveau": "moderee",
                 "nature": "spirituelle"
               }
             ]
@@ -32736,7 +32736,7 @@
               "ops": [
                 {
                   "op": "corruptionExposure",
-                  "level": "mineure",
+                  "niveau": "mineure",
                   "nature": "spirituelle"
                 }
               ]
@@ -32823,7 +32823,7 @@
       }
     },
     "consumableDuration": {
-      "hours": {
+      "heures": {
         "dice": {
           "n": 1,
           "sides": 10
@@ -33003,7 +33003,7 @@
       }
     },
     "consumableDuration": {
-      "hours": {
+      "heures": {
         "dice": {
           "n": 1,
           "sides": 10
@@ -33065,7 +33065,7 @@
       }
     },
     "consumableDuration": {
-      "hours": {
+      "heures": {
         "dice": {
           "n": 3,
           "sides": 10
@@ -33126,7 +33126,7 @@
       }
     },
     "consumableDuration": {
-      "hours": {
+      "heures": {
         "dice": {
           "n": 3,
           "sides": 10
@@ -33252,7 +33252,7 @@
                     "of": {
                       "bonusOf": "endurance"
                     },
-                    "factor": 3
+                    "facteur": 3
                   }
                 }
               },
@@ -33550,7 +33550,7 @@
       }
     },
     "consumableDuration": {
-      "hours": {
+      "heures": {
         "dice": {
           "n": 1,
           "sides": 10
@@ -33711,7 +33711,7 @@
       }
     },
     "consumableDuration": {
-      "hours": {
+      "heures": {
         "dice": {
           "n": 3,
           "sides": 10
@@ -34505,7 +34505,7 @@
         "trigger": "onHit",
         "on": {
           "near": "soi",
-          "radiusMeters": 6,
+          "radiusM": 6,
           "centreCompris": true
         },
         "flow": {
@@ -34536,7 +34536,7 @@
         "trigger": "onHit",
         "on": {
           "near": "soi",
-          "radiusMeters": 6,
+          "radiusM": 6,
           "centreCompris": true
         },
         "flow": {
@@ -35053,7 +35053,7 @@
             "ops": [
               {
                 "op": "corruptionExposure",
-                "level": "mineure",
+                "niveau": "mineure",
                 "nature": "spirituelle"
               }
             ]
@@ -35253,7 +35253,7 @@
                   "of": {
                     "sl": true
                   },
-                  "factor": -1
+                  "facteur": -1
                 }
               }
             },
@@ -35274,7 +35274,7 @@
                   "of": {
                     "sl": true
                   },
-                  "factor": -1
+                  "facteur": -1
                 }
               }
             }
@@ -35434,7 +35434,7 @@
       }
     },
     "consumableDuration": {
-      "hours": {
+      "heures": {
         "dice": {
           "n": 2,
           "sides": 10
@@ -35517,7 +35517,7 @@
       }
     },
     "consumableDuration": {
-      "hours": {
+      "heures": {
         "dice": {
           "n": 2,
           "sides": 10
@@ -35664,7 +35664,7 @@
         },
         "dose": "jour",
         "consumableDuration": {
-          "hours": 24
+          "heures": 24
         },
         "consumable": {
           "kind": "test",
@@ -37588,7 +37588,7 @@
           },
           {
             "op": "corruptionExposure",
-            "level": "moderee",
+            "niveau": "moderee",
             "nature": "physique"
           }
         ]
@@ -43846,7 +43846,7 @@
             "ops": [
               {
                 "op": "corruptionExposure",
-                "level": "moderee",
+                "niveau": "moderee",
                 "nature": "spirituelle"
               }
             ]
@@ -43868,7 +43868,7 @@
               "ops": [
                 {
                   "op": "corruptionExposure",
-                  "level": "mineure",
+                  "niveau": "mineure",
                   "nature": "spirituelle"
                 }
               ]
@@ -46502,7 +46502,7 @@
       }
     },
     "consumableDuration": {
-      "days": 1
+      "jours": 1
     },
     "dose": "jour",
     "milieux": [
@@ -46729,7 +46729,7 @@
                 "ops": [
                   {
                     "op": "corruptionExposure",
-                    "level": "mineure",
+                    "niveau": "mineure",
                     "nature": "physique"
                   }
                 ]
@@ -46755,7 +46755,7 @@
                               "of": {
                                 "sl": true
                               },
-                              "factor": -2
+                              "facteur": -2
                             }
                           }
                         }
@@ -46770,7 +46770,7 @@
                               "of": {
                                 "sl": true
                               },
-                              "factor": -2
+                              "facteur": -2
                             }
                           }
                         },
@@ -46827,7 +46827,7 @@
                       "ops": [
                         {
                           "op": "corruptionExposure",
-                          "level": "moderee",
+                          "niveau": "moderee",
                           "nature": "physique"
                         }
                       ]
@@ -46840,7 +46840,7 @@
                       "ops": [
                         {
                           "op": "corruptionExposure",
-                          "level": "mineure",
+                          "niveau": "mineure",
                           "nature": "physique"
                         }
                       ]
@@ -46857,7 +46857,7 @@
               "ops": [
                 {
                   "op": "corruptionExposure",
-                  "level": "mineure",
+                  "niveau": "mineure",
                   "nature": "physique"
                 }
               ]
@@ -48109,7 +48109,7 @@
     "passive": [
       {
         "op": "aura",
-        "rangeMeters": 2,
+        "rangeM": 2,
         "affects": "tous",
         "groupes": [
           "nain"
@@ -48884,7 +48884,7 @@
                     "plus": 4
                   }
                 },
-                "factor": 24
+                "facteur": 24
               }
             },
             "passive": [
@@ -48940,7 +48940,7 @@
           },
           {
             "op": "corruptionExposure",
-            "level": "moderee",
+            "niveau": "moderee",
             "nature": "spirituelle"
           }
         ]
@@ -49002,7 +49002,7 @@
                     "plus": 4
                   }
                 },
-                "factor": 24
+                "facteur": 24
               }
             },
             "passive": [
@@ -49036,7 +49036,7 @@
           },
           {
             "op": "corruptionExposure",
-            "level": "moderee",
+            "niveau": "moderee",
             "nature": "spirituelle"
           }
         ]
@@ -49098,7 +49098,7 @@
                     "plus": 4
                   }
                 },
-                "factor": 24
+                "facteur": 24
               }
             },
             "passive": [
@@ -49138,7 +49138,7 @@
           },
           {
             "op": "corruptionExposure",
-            "level": "moderee",
+            "niveau": "moderee",
             "nature": "spirituelle"
           }
         ]
@@ -49200,7 +49200,7 @@
                     "plus": 4
                   }
                 },
-                "factor": 24
+                "facteur": 24
               }
             },
             "passive": [
@@ -49230,7 +49230,7 @@
           },
           {
             "op": "corruptionExposure",
-            "level": "moderee",
+            "niveau": "moderee",
             "nature": "spirituelle",
             "surEchec": 1
           }
@@ -49293,7 +49293,7 @@
                     "plus": 4
                   }
                 },
-                "factor": 24
+                "facteur": 24
               }
             },
             "passive": [
@@ -49323,7 +49323,7 @@
           },
           {
             "op": "corruptionExposure",
-            "level": "moderee",
+            "niveau": "moderee",
             "nature": "spirituelle"
           }
         ]
@@ -49417,7 +49417,7 @@
                 "ops": [
                   {
                     "op": "corruptionExposure",
-                    "level": "moderee",
+                    "niveau": "moderee",
                     "nature": "spirituelle"
                   }
                 ]
@@ -49863,7 +49863,7 @@
     },
     "reach": null,
     "ammoRangeMod": {
-      "mult": 0.25
+      "facteur": 0.25
     },
     "loc": null,
     "pa": null,
@@ -49920,7 +49920,7 @@
         "ops": [
           {
             "op": "corruptionExposure",
-            "level": "moderee",
+            "niveau": "moderee",
             "nature": "spirituelle",
             "mutation": {
               "id": "atroces-desirs"
@@ -50971,7 +50971,7 @@
       }
     },
     "consumableDuration": {
-      "days": 7
+      "jours": 7
     },
     "doses": 10,
     "liquide": true
@@ -51064,7 +51064,7 @@
       }
     },
     "consumableDuration": {
-      "hours": 12
+      "heures": 12
     },
     "liquide": true
   },
@@ -52081,7 +52081,7 @@
       "note": "TOS 21 l.9-13"
     },
     "consumableDuration": {
-      "hours": {
+      "heures": {
         "dice": {
           "n": 1,
           "sides": 10
@@ -52716,7 +52716,7 @@
     "maison": "Enduire une cape de dragon des mers vaut une dose par semaine (TOS 20 l.9).",
     "preparation": "onguent",
     "consumableDuration": {
-      "hours": {
+      "heures": {
         "dice": {
           "n": 1,
           "sides": 10
@@ -52968,7 +52968,7 @@
       "note": "TOS 21 l.27"
     },
     "consumableDuration": {
-      "hours": 1
+      "heures": 1
     },
     "consumable": {
       "kind": "effet",

@@ -94,7 +94,7 @@ export function suitesDuTest(
 }
 
 /** Ceux que touche la zone `zone` du contrecoup de `caster`, lui compris. EDOC 13 l.232 */
-function dansLaZoneDuContrecoup(get: Get, caster: Combatant, { rayon, onlyGroups }: ZoneDuContrecoup): Combatant[] {
+function dansLaZoneDuContrecoup(get: Get, caster: Combatant, { radiusM: rayon, onlyGroups }: ZoneDuContrecoup): Combatant[] {
   const cat = get().catalogue;
   return autourDe(get, caster, valeurSansTirage(rayon, caster, cat), (c) =>
     !c.dead && (!onlyGroups || onlyGroups.some((g) => groupMatch(g, groupesDe(c, cat), cat)))).vises;
@@ -211,8 +211,8 @@ export function autourDe(get: Get, centre: Combatant, metres: number, compte: (c
 /** `spell` lancé par `caster`, les présents que lisent ses formules comptés à l'instant du lancer. DSLF 024 l.43 */
 export function avecLesPresents(get: Get, caster: Combatant, spell: SortJoue): SortJoue {
   if (!litLeTerme(spell.effects, 'presents')) return spell;
-  const presents = ({ radiusMeters }: { radiusMeters: FormuleSansTirage }): number =>
-    autourDe(get, caster, valeurSansTirage(radiusMeters, caster, get().catalogue), (c) => !c.dead && !isInanimate(c) && c.id !== caster.id && (campOf(c) === 'neutre' || !effectivelyHostile(c, caster))).vises.length;
+  const presents = ({ radiusM }: { radiusM: FormuleSansTirage }): number =>
+    autourDe(get, caster, valeurSansTirage(radiusM, caster, get().catalogue), (c) => !c.dead && !isInanimate(c) && c.id !== caster.id && (campOf(c) === 'neutre' || !effectivelyHostile(c, caster))).vises.length;
   return { ...spell, effects: figerLeTerme(spell.effects, 'presents', presents) };
 }
 

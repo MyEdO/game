@@ -278,8 +278,8 @@ export function presencesRevelees(s: EtatLu): PresenceRevelee[] {
       const lanceur = acteursEnJeu(s).find((c) => c.id === lanceurId) ?? porteur;
       if (lanceur.kind !== 'heros' || !ownsLocal(s, lanceurId)) continue;
       for (const op of effet.passive ?? []) {
-        if (op.op !== 'reveler' || typeof op.radiusMeters !== 'number') continue;
-        const trouves = op.quoi === 'presences' ? presencesAutour(s, porteur, lanceur, op.radiusMeters, op) : op.cibleObjet ? objetsAutour(s, porteur, op.radiusMeters, op.cibleObjet) : [];
+        if (op.op !== 'reveler' || typeof op.radiusM !== 'number') continue;
+        const trouves = op.quoi === 'presences' ? presencesAutour(s, porteur, lanceur, op.radiusM, op) : op.cibleObjet ? objetsAutour(s, porteur, op.radiusM, op.cibleObjet) : [];
         for (const { id, nom, pos, ...reste } of trouves) vus.set(id, { id, nom, pos, ...('faits' in reste ? { faits: reste.faits } : {}) });
       }
     }
@@ -345,7 +345,7 @@ export function revelerLesPassages(get: Get, set: Set, porteur: Combatant, metre
 /** Révèle les portes dissimulées qu'atteint un passif `reveler` `passages` d'un membre du groupe, là où il vient de se poser. VDM 07 l.353 */
 export function eclairerLesPassages(get: Get, set: Set): void {
   for (const h of get().party) for (const o of (h.activeEffects ?? []).flatMap((e) => e.passive ?? [])) {
-    if (o.op === 'reveler' && o.quoi === 'passages' && typeof o.radiusMeters === 'number') revelerLesPassages(get, set, h, o.radiusMeters);
+    if (o.op === 'reveler' && o.quoi === 'passages' && typeof o.radiusM === 'number') revelerLesPassages(get, set, h, o.radiusM);
   }
 }
 
@@ -386,7 +386,7 @@ export function crochetDeRevelation(get: Get, set: Set): Required<Pick<OpsCtx, '
           return [];
         }
         case 'direction': return [dire(directionRevelee(s, lanceur, cible, op))];
-        case 'mort': return [dire(op.radiusMeters === undefined ? { quoi: 'mort', nom: nomDe(cible), ...(cible.deces ? { mort: mortDe(s, cible, op.champs) } : {}) }
+        case 'mort': return [dire(op.radiusM === undefined ? { quoi: 'mort', nom: nomDe(cible), ...(cible.deces ? { mort: mortDe(s, cible, op.champs) } : {}) }
           : { quoi: 'morts', metres: quantite, morts: mortsAutour(s, cible, quantite, nombre ?? quantite).map((c) => mortDe(s, c, op.champs)) })];
         case 'meteo': return prevoirLaMeteo(get, set, quantite, lanceur) ? [] : [dire({ quoi: 'aucuneMeteo' })];
         case 'presences': {

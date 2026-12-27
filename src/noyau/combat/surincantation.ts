@@ -102,16 +102,16 @@ export function choixDuLanceur<S extends SpellData>(spell: S, choix: Pick<Pendin
     return ajouts.length ? { sum: [valeur, ...ajouts] } : valeur;
   };
   const { target, duration } = change;
-  const auMur = options.some(({ ajoute }) => ajoute?.lengthMeters !== undefined || ajoute?.largeurM !== undefined || ajoute?.hauteurM !== undefined);
+  const auMur = options.some(({ ajoute }) => ajoute?.longueurM !== undefined || ajoute?.largeurM !== undefined || ajoute?.hauteurM !== undefined);
   return {
     ...change,
     ...(auMur && effects ? { effects: reecrireLesOps(effects, (o) => (o.op !== 'zone' || o.shape !== 'wall' ? o : {
-      ...o, lengthMeters: plus(garanti(o.lengthMeters, 'lengthMeters', 'longueur du mur'), 'lengthMeters'),
+      ...o, longueurM: plus(garanti(o.longueurM, 'longueurM', 'longueur du mur'), 'longueurM'),
       ...(o.largeurM === undefined ? {} : { largeurM: plus(o.largeurM, 'largeurM') }), ...(o.hauteurM ? { hauteurM: { ...o.hauteurM, metres: plus(o.hauteurM.metres, 'hauteurM') } } : {}),
     })) } : {}),
-    ...(target?.kind === 'area' ? { target: { ...target, meters: plus(target.meters, 'zone') } } : {}),
+    ...(target?.kind === 'area' ? { target: { ...target, metres: plus(target.metres, 'zone') } } : {}),
     ...(target?.kind === 'count' ? { target: { ...target, n: plus(target.n, 'cibles') } } : {}),
-    ...(duration?.kind === 'rounds' || duration?.kind === 'clock' ? { duration: { ...duration, value: plus(duration.value, 'duree') } } : {}),
+    ...(duration?.kind === 'rounds' || duration?.kind === 'clock' ? { duration: { ...duration, value: plus(duration.value, 'duration') } } : {}),
     initiales: { range: spell.range, target: spell.target, duration: spell.duration },
     ...(options.some((o) => o.attribut) ? { attributs: options.flatMap((o) => o.attribut ?? []) } : {}),
   };

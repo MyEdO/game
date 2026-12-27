@@ -273,7 +273,7 @@ describe('ce que le schéma refuse', () => {
     ['tout le monde alentour', figure('x', jete, { ciblage: 'toutAutour' }), ['effects']],
     ['une variante sous une zone', figure('x', ops([]), { ciblage: 'zone', variants: [{ when: { coeur: '5e' }, effects: effets(jete) }] }), ['variants.0.effects']],
     ['les adversaires engagés', figure('x', jete, { effects: effets(jete, 'engages') }), ['effects.0.on']],
-    ['un rayon', figure('x', jete, { effects: effets(jete, { near: 'soi', radiusMeters: 2 }) }), ['effects.0.on']],
+    ['un rayon', figure('x', jete, { effects: effets(jete, { near: 'soi', radiusM: 2 }) }), ['effects.0.on']],
     ['deux engagés', figure('x', jete, { effects: effets(jete, { pick: 'engages', max: 2 }) }), ['effects.0.on']],
     ['un seul engagé', figure('x', jete, { effects: effets(jete, { pick: 'engages', max: 1 }) }), []],
   ])('%s', (_nom, m, refus) => {

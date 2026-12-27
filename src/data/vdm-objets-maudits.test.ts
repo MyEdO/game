@@ -115,8 +115,8 @@ describe('objets maudits — Méfaits exprimés', () => {
     expect(wounds.every((w) => w.ignoreTB === true && w.ignoreAP === true)).toBe(true);
     // « lui y compris » : chaque effet vise le rayon de 6 m centre compris (`EffectTargeting.centreCompris`).
     expect(effects.map((e) => e.on)).toEqual([
-      { near: 'soi', radiusMeters: 6, centreCompris: true },
-      { near: 'soi', radiusMeters: 6, centreCompris: true },
+      { near: 'soi', radiusM: 6, centreCompris: true },
+      { near: 'soi', radiusM: 6, centreCompris: true },
     ]);
     expect(effects.filter((e) => JSON.stringify(e.flow).includes('assourdi'))).toHaveLength(1);
   });

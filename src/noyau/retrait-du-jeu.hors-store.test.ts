@@ -35,7 +35,7 @@ const ops = (...liste: GameOp[]): Flow => ({ kind: 'effet', effet: { type: 'ops'
 const etats = (...ids: string[]): Flow => ops(...ids.map((id) => ({ op: 'condition', id: { id }, value: 1 }) as never));
 const BLESSE: Flow = ops({ op: 'wounds', amount: 3, ignoreTB: true, ignoreAP: true });
 const sort = (id: string, retrait: Omit<Retrait, 'op'>): SpellData => ({
-  ...modele, id, label: id, target: { kind: 'count', n: 1 }, range: { kind: 'distance', value: 40, unit: 'm' }, duration: { kind: 'instant' }, source: sourceDuCoeur('4e'),
+  ...modele, id, label: id, target: { kind: 'count', n: 1 }, range: { kind: 'distance', value: 40, unite: 'm' }, duration: { kind: 'instant' }, source: sourceDuCoeur('4e'),
   effects: ops({ op: 'retirerDuJeu', ...retrait }),
 }) as never;
 const DEUX_ROUNDS = sort('deux-rounds-du-banc', { durationRounds: 2, retour: BLESSE });

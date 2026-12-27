@@ -350,7 +350,7 @@ export const dimensionAuDRSchema = nommerChamps(z.strictObject({ metres: formule
 });
 export type DimensionAuDR = z.output<typeof dimensionAuDRSchema>;
 
-export const metaDAura = { rangeChar: { label: 'Caractéristique de portée' }, rangeMeters: { label: 'Portée fixe (m)', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } }, affects: { label: 'Cibles affectées' }, cibleVivante: { label: 'Cibles vivantes', hint: 'N’affecte que des créatures vivantes : ni Mort-vivant, ni objet inanimé' }, groupes: { label: 'Groupes affectés', hint: 'Absents : tous', texte: { regime: 'technique' } }, porteurCompris: { label: 'Porteur compris' }, sourceUnique: { label: 'Une seule source' }, horsDesEtats: { label: 'Suspendue par tout État du porteur' }, passive: { label: 'Passifs', texte: { regime: 'technique', usage: 'opérations mécaniques résolues par la grammaire' } } } as const;
+export const metaDAura = { rangeChar: { label: 'Caractéristique de portée' }, rangeM: { label: 'Portée fixe (m)', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } }, affects: { label: 'Cibles affectées' }, cibleVivante: { label: 'Cibles vivantes', hint: 'N’affecte que des créatures vivantes : ni Mort-vivant, ni objet inanimé' }, groupes: { label: 'Groupes affectés', hint: 'Absents : tous', texte: { regime: 'technique' } }, porteurCompris: { label: 'Porteur compris' }, sourceUnique: { label: 'Une seule source' }, horsDesEtats: { label: 'Suspendue par tout État du porteur' }, passive: { label: 'Passifs', texte: { regime: 'technique', usage: 'opérations mécaniques résolues par la grammaire' } } } as const;
 export const ciblesDAura = { ennemis: 'les ennemis', allies: 'les alliés', tous: 'tous les autres', maitre: 'le maître lié', engages: 'les adversaires Engagés avec lui', cavalier: 'son cavalier' };
 /** Les champs de toute AURA de combat : `TraitData.aura`, `TalentData.aura` (`champsDAura`) et l'op `aura`. `maitre` : le
  *  propriétaire lié de la bête porteuse ; `engages` : LDB 48 l.530 ; `cavalier` : LDB 48 l.605 ; `porteurCompris` : le porteur la reçoit aussi. `sourceUnique` : qui la reçoit de plusieurs
@@ -359,7 +359,7 @@ export const ciblesDAura = { ennemis: 'les ennemis', allies: 'les alliés', tous
  *  CRB 115 l.96 ; DPG 21 l.117 ; DPG 26 l.23 ; TNP 23 l.25-31 */
 export const corpsDAura = {
   rangeChar: charKeySchema.optional(),
-  rangeMeters: formuleSansTirageSchema.optional(),
+  rangeM: formuleSansTirageSchema.optional(),
   affects: enumNomme(ciblesDAura).optional(),
   porteurCompris: z.literal(true).optional(),
   cibleVivante: z.literal(true).optional(),
@@ -369,9 +369,9 @@ export const corpsDAura = {
 };
 /** LDB 85 l.262 ; ADE3 71 l.15 ; DPG 34 l.265, l.407 */
 export const exigerUnePorteeDAura = z.superRefine((a: Record<string, unknown>, ctx) => {
-  if (typeof a.rangeMeters === 'number' && a.rangeMeters < 0) ctx.addIssue({ code: 'custom', path: ['rangeMeters'], message: '>=0' });
-  if ([a.rangeChar !== undefined, a.rangeMeters !== undefined, a.rayonRunique !== undefined, a.affects === 'servants'].filter(Boolean).length !== 1)
-    ctx.addIssue({ code: 'custom', path: ['rangeMeters'], message: 'aura : exactement l’une de ses portées, `rangeChar` (mètres du Bonus), `rangeMeters` (mètres fixes), `rayonRunique` (fois le rayon du genre runique) ou les `servants` de la pièce.' });
+  if (typeof a.rangeM === 'number' && a.rangeM < 0) ctx.addIssue({ code: 'custom', path: ['rangeM'], message: '>=0' });
+  if ([a.rangeChar !== undefined, a.rangeM !== undefined, a.rayonRunique !== undefined, a.affects === 'servants'].filter(Boolean).length !== 1)
+    ctx.addIssue({ code: 'custom', path: ['rangeM'], message: 'aura : exactement l’une de ses portées, `rangeChar` (mètres du Bonus), `rangeM` (mètres fixes), `rayonRunique` (fois le rayon du genre runique) ou les `servants` de la pièce.' });
 });
 export const champsDAura = <P extends z.ZodType>(passive: P) => marquerProduit(nommerChamps(z.strictObject({ ...corpsDAura, passive }).check(exigerUnePorteeDAura), metaDAura), 'champsDAura', 'aura');
 

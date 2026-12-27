@@ -118,7 +118,7 @@ describe('`onDeplacement` : le porteur vient de se déplacer de lui-même (LDB 4
   it('téléporté, il ne joue pas', () => {
     poser(H, EPINE);
     const depart = { ...H.pos! };
-    crochetDeTeleportation(banc.getState, banc.setState).onTeleportation({ op: 'teleport', meters: 20 } as never, 20, H, ctx());
+    crochetDeTeleportation(banc.getState, banc.setState).onTeleportation({ op: 'teleport', metres: 20 } as never, 20, H, ctx());
     poserLeTeleporte(banc.getState, banc.setState, { x: depart.x, y: depart.y - 3 });
     expect([lu(H.id).pos!.y, perdu(H.id)]).toEqual([depart.y - 3, 0]);
   });
@@ -129,17 +129,17 @@ describe('la durée d’un Sort au calendrier (EDO 12 l.60-203)', () => {
   const mois = () => collectionDuCatalogue('calendarMonths', CAT);
 
   it('« 1 mois » et « 1 an » finissent au même jour, à la même heure ; une semaine a les jours du calendrier', () => {
-    const now = fromDate({ year: 2512, mois: 3, day: 12, hour: 9, minute: 30 }, CAT);
-    expect(toDate(now + minutes({ kind: 'clock', unit: 'months', value: 1 }, now), CAT)).toMatchObject({ year: 2512, mois: { index: 4 }, day: 12, hour: 9, minute: 30 });
-    expect(toDate(now + minutes({ kind: 'clock', unit: 'years', value: 1 }, now), CAT)).toMatchObject({ year: 2513, mois: { index: 3 }, day: 12, hour: 9, minute: 30 });
-    expect(minutes({ kind: 'clock', unit: 'weeks', value: 2 }, now)).toBe(2 * collectionDuCatalogue('calendarWeekdays', CAT).length * MINUTES_PER_DAY);
+    const now = fromDate({ annee: 2512, mois: 3, jour: 12, heure: 9, minute: 30 }, CAT);
+    expect(toDate(now + minutes({ kind: 'clock', unite: 'months', value: 1 }, now), CAT)).toMatchObject({ annee: 2512, mois: { index: 4 }, jour: 12, heure: 9, minute: 30 });
+    expect(toDate(now + minutes({ kind: 'clock', unite: 'years', value: 1 }, now), CAT)).toMatchObject({ annee: 2513, mois: { index: 3 }, jour: 12, heure: 9, minute: 30 });
+    expect(minutes({ kind: 'clock', unite: 'weeks', value: 2 }, now)).toBe(2 * collectionDuCatalogue('calendarWeekdays', CAT).length * MINUTES_PER_DAY);
   });
 
   it('un mois plus court finit à son dernier jour, et l’année tourne', () => {
     const dernier = mois().length - 1;
-    const now = fromDate({ year: 2512, mois: dernier, day: mois()[dernier].days, hour: 0, minute: 0 }, CAT);
-    const fin = toDate(now + minutes({ kind: 'clock', unit: 'months', value: 1 }, now), CAT);
-    expect(fin).toMatchObject({ year: 2513, mois: { index: 0 }, day: Math.min(mois()[dernier].days, mois()[0].days) });
+    const now = fromDate({ annee: 2512, mois: dernier, jour: mois()[dernier].jours, heure: 0, minute: 0 }, CAT);
+    const fin = toDate(now + minutes({ kind: 'clock', unite: 'months', value: 1 }, now), CAT);
+    expect(fin).toMatchObject({ annee: 2513, mois: { index: 0 }, jour: Math.min(mois()[dernier].jours, mois()[0].jours) });
   });
 
   it('« jusqu’au prochain équinoxe » finit au début du premier des jours nommés ; le jour même, au suivant', () => {
@@ -148,7 +148,7 @@ describe('la durée d’un Sort au calendrier (EDO 12 l.60-203)', () => {
     const duration = { kind: 'prochaineFete', fetes: equinoxes.map(({ id }) => id) };
     expect(parserSousCatalogue(spellDurationSchema, duration, CAT).success).toBe(true);
     expect(formatSpellDuration(duration as never, CAT)).toBe(`Jusqu’à la prochaine fête de ${equinoxes.map(({ label }) => label).join(' ou ')}`);
-    const debuts = [2512, 2513].flatMap((year) => equinoxes.map(({ id }) => fromDate({ year, intercalaire: id, hour: 0, minute: 0 }, CAT))).sort((a, b) => a - b);
+    const debuts = [2512, 2513].flatMap((year) => equinoxes.map(({ id }) => fromDate({ annee: year, intercalaire: id, heure: 0, minute: 0 }, CAT))).sort((a, b) => a - b);
     const veille = debuts[0] - 60;
     expect(veille + minutes(duration, veille)).toBe(debuts[0]);
     expect(debuts[0] + 60 + minutes(duration, debuts[0] + 60)).toBe(debuts[1]);

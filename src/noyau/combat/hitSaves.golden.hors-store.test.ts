@@ -64,7 +64,7 @@ function setBattle(combatants: Combatant[]): BattleState {
 
 /** Aura de Bouclier anti-flèches portée par un allié, rayon 4 m. */
 const arrowWard = (): Combatant['activeEffects'] =>
-  ([{ label: 'Bouclier', bonus: 0, arrowWard: { radiusMeters: 4 } }] as unknown as Combatant['activeEffects']);
+  ([{ label: 'Bouclier', bonus: 0, arrowWard: { radiusM: 4 } }] as unknown as Combatant['activeEffects']);
 
 const meleeHit = (): AttackResult => ({
   hit: true, attackerRoll: 30, netSL: 3, location: 'corps', damage: 6, woundsLost: 4,
@@ -108,7 +108,7 @@ describe('GOLDEN — sauvegardes post-touche (applyAttackResult)', () => {
   it('Dôme (domeWard) : tir de l’extérieur, 1d10 ≥ 6 dévie — état + RNG figés', () => {
     seedBattleRng(1); // graine où le 1d10 du Dôme ≥ 6 (le tir est dévié)
     // Porteur du Dôme (rayon 4 m → 2 cases) ; cible adjacente DEDANS ; tireur HORS de la zone.
-    const warden = hero({ id: 'w', label: 'Mage', pos: { x: 5, y: 5 }, activeEffects: [{ domeWard: { radiusMeters: 4, ward: { id: 'protection', value: 6 } } }] as unknown as Combatant['activeEffects'] });
+    const warden = hero({ id: 'w', label: 'Mage', pos: { x: 5, y: 5 }, activeEffects: [{ domeWard: { radiusM: 4, ward: { id: 'protection', value: 6 } } }] as unknown as Combatant['activeEffects'] });
     const target = hero({ id: 'h1', label: 'Couvert', pos: { x: 6, y: 5 }, wounds: blessuresDeBase(15) });
     const shooter = enemy({ id: 'e1', label: 'Tireur', pos: { x: 20, y: 5 } });
     const bow: Weapon = { label: 'Arc', type: 'distance', damage: { plusBF: false, flat: 7 }, range: 30, qualities: [] } as Weapon;

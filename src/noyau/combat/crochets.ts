@@ -486,7 +486,7 @@ function eprouverAuxBouts(get: Get, set: SetFn, t: Teleportation, centre: Pt): v
   const { auxDeuxBouts } = t.op;
   const caster = porteurParId(get(), t.id);
   if (!battle || !scene || !auxDeuxBouts || !caster) return;
-  const rayon = porteeEnCases(valeurSansTirage(auxDeuxBouts.rayon, caster, cat), echelleDe(scene));
+  const rayon = porteeEnCases(valeurSansTirage(auxDeuxBouts.radiusM, caster, cat), echelleDe(scene));
   const flow: Flow = { kind: 'test', test: auxDeuxBouts.test, reussite: EMPTY_FLOW, echec: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: auxDeuxBouts.echec } } };
   for (const target of combatantsWithinRadius(scene, centre, caster.altitude, rayon, battle.combatants, (c) => c.id !== t.id && !c.dead && !isInanimate(c)))
     runCombatFlow({ get, set, target, caster, label: t.label, opsCtx: { caster, source: t.source } }, flow);
@@ -529,10 +529,10 @@ function laisserDevier(get: Get, set: SetFn, t: Teleportation, test: FlowTest): 
   const { battle, scene, catalogue: cat } = get();
   const c = inBattleId(battle, t.id);
   if (!battle || !scene || !c?.pos) return;
-  const ici = c.pos, vaut = (cap: Dir8): number => valeurDeLArrivee(scene, battle, c, { op: 'teleport', meters: 0 }, { ...ici, x: ici.x + DIR8_DELTA[cap].gx, y: ici.y + DIR8_DELTA[cap].gy }, cat);
+  const ici = c.pos, vaut = (cap: Dir8): number => valeurDeLArrivee(scene, battle, c, { op: 'teleport', metres: 0 }, { ...ici, x: ici.x + DIR8_DELTA[cap].gx, y: ici.y + DIR8_DELTA[cap].gy }, cat);
   const sur = (ops: GameOp[]): Flow => ({ kind: 'effet', effet: { type: 'ops', on: 'target', ops } });
   const options = [...DIR8_ORDER].sort((a, b) => vaut(b) - vaut(a))
-    .map((cap) => ({ id: cap, label: tr(`incantation.direction.${cap}`), flow: sur([{ op: 'push', meters: 0, perSL: { every: 1, formule: 1 }, direction: cap }]) }));
+    .map((cap) => ({ id: cap, label: tr(`incantation.direction.${cap}`), flow: sur([{ op: 'push', metres: 0, perSL: { every: 1, formule: 1 }, direction: cap }]) }));
   runCombatFlow({ get, set, target: c, caster: c, label: t.label, opsCtx: { source: t.source } }, {
     kind: 'test', test, echec: EMPTY_FLOW,
     reussite: { kind: 'choix', invite: tr('step.devierLArrivee'), options: [...options, { id: 'rester', label: tr('step.devierLArrivee.rester'), flow: EMPTY_FLOW }] },
@@ -574,7 +574,7 @@ export function franchirLesPortes(get: Get, set: SetFn, c: Combatant, chemin: re
   const zones = battle.zones ?? [];
   const entree = zones.find((z) => z.porte && !z.porte.dedans.includes(c.id) && zoneTraversee(z, c, chemin, scene, cat));
   const sortie = entree && zones.find((z) => z.id === entree.porte!.sortie);
-  if (sortie?.porte) faireArriver(get, set, { id: c.id, op: { op: 'teleport', meters: 0 }, label: sortie.label, ...(sortie.source ? { source: sortie.source } : {}) }, sortie.porte.centre);
+  if (sortie?.porte) faireArriver(get, set, { id: c.id, op: { op: 'teleport', metres: 0 }, label: sortie.label, ...(sortie.source ? { source: sortie.source } : {}) }, sortie.porte.centre);
   battle.zones = zones.map((z) => (z.porte ? { ...z, porte: { ...z.porte, dedans: [...z.porte.dedans.filter((id) => id !== c.id), ...(zoneCovers(z, c, scene, cat) ? [c.id] : [])] } } : z));
 }
 
@@ -631,7 +631,7 @@ function valeurDeLArrivee(scene: Scene, battle: BattleState, c: Combatant, op: O
 function meilleureArrivee(scene: Scene, battle: BattleState, lanceur: Combatant, c: Combatant, op: OpDeTeleportation, possibles: ReadonlyMap<string, number>, cat: Catalogue): { item: Pt; value: number } | null {
   const signe = effectivelyHostile(lanceur, c) ? -1 : 1;
   const ici = garanti(c.pos, c.id, 'case du téléporté');
-  const reste = valeurDeLArrivee(scene, battle, c, { op: 'teleport', meters: 0, ...(op.depuisLeLanceur ? { depuisLeLanceur: true } : {}) }, ici, cat);
+  const reste = valeurDeLArrivee(scene, battle, c, { op: 'teleport', metres: 0, ...(op.depuisLeLanceur ? { depuisLeLanceur: true } : {}) }, ici, cat);
   const ailleurs = [...possibles.keys()].filter((k) => k !== tileKey(ici.x, ici.y, ici.z));
   return maxBy((ailleurs.length ? ailleurs : [...possibles.keys()]).map(tileFromKey), (p) => signe * (valeurDeLArrivee(scene, battle, c, op, p, cat) - reste));
 }
@@ -642,7 +642,7 @@ export function arriveeEsperee(get: Get, lanceur: Combatant, ops: readonly GameO
   const { battle, scene, catalogue: cat } = get();
   const op = ops.find((o): o is OpDeTeleportation => o.op === 'teleport');
   if (!op || !battle || !scene || !lanceur.pos) return {};
-  const cases = casesDansLaPortee(formulaExpectation(op.meters, lanceur, cat), echelleDe(scene));
+  const cases = casesDansLaPortee(formulaExpectation(op.metres, lanceur, cat), echelleDe(scene));
   return { arrivee: meilleureArrivee(scene, battle, lanceur, lanceur, op, arriveesPossibles(scene, battle, lanceur, op, cases, cat), cat)?.value ?? 0 };
 }
 
@@ -709,7 +709,7 @@ export function souffleDuSort(caster: Combatant, spell: SortJoue, souffle: Souff
       ...sansDefense,
       ...(souffle.sansOpposition || sansDegats || !defense ? {} : { defense }),
       ...(souffle.range !== undefined ? { range: { plus: mesure(souffle.range) } } : {}),
-      ...(souffle.rayon !== undefined ? { blast: { plus: mesure(souffle.rayon) } } : {}),
+      ...(souffle.radiusM !== undefined ? { blast: { plus: mesure(souffle.radiusM) } } : {}),
       ...(souffle.fumee !== undefined ? { roundsDeFumee: mesure(souffle.fumee) } : {}),
       ...(sansDegats ? { effects: [] } : {}),
     },

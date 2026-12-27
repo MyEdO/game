@@ -534,7 +534,7 @@ describe('(viii) un contexte que la reprise ne saurait pas rebâtir REFUSE de se
       party: [marin('h1', { kind: 'heros' } as Partial<Combatant>)] });
     const porte = JSON.parse(JSON.stringify(porterOpsCtx({ auteurId: null, idNeuf: idsDeTest, onCorruptionExposure: () => [] })));
     ctxRepris(banc.getState, banc.setState, porte)!.onCorruptionExposure!(banc.getState().party[0], { niveau: 'mineure', auteurId: null }, 'physique');
-    expect(corruptionDue(banc.getState())).toMatchObject({ heroId: 'h1', level: 'mineure', nature: 'physique' });
+    expect(corruptionDue(banc.getState())).toMatchObject({ heroId: 'h1', niveau: 'mineure', nature: 'physique' });
   });
 
   it('rebâti après un aller-retour JSON, il crédite la réserve ADVERSE du porteur ennemi (MDG 16 l.13)', () => {
@@ -736,7 +736,7 @@ describe('(x) CLÔTURE DU VERBE : ce que le site allait faire APRÈS son Flow at
     banc.setState({ battle: null, pendingCascade: null, suspendedCascades: [], journal: [], flags: {}, party: [marinBlesse('h1')],
       gameTime: 600, scheduledEffects: [{ executeAt: 610, flow: CHUTE }, { executeAt: 610, flow: DIT('E2-MEME-PAS') }] });
     jouerFlowEntier(runFlow(banc.getState, banc.setState,
-      { kind: 'sequence', etapes: [{ kind: 'effet', effet: { type: 'setTime', hour: 12 } as Effect }, DIT('X-SUITE-DU-LOT')] }));
+      { kind: 'sequence', etapes: [{ kind: 'effet', effet: { type: 'setTime', heure: 12 } as Effect }, DIT('X-SUITE-DU-LOT')] }));
     expect(banc.getState().pendingCascade, 'la chute programmée a ouvert son dé').not.toBeNull();
     poseLeDe(8);
     const j = banc.getState().journal;

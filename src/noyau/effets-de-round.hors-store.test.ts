@@ -42,12 +42,12 @@ const testPuis = (id: string, gate?: object) => ({
   kind: 'test', test: { skill: { id: 'calme' }, difficulty: 'intermediaire', ...(gate ? { gate } : {}) }, reussite: ops('target', etat(id)), echec: ops('target', etat(id)),
 });
 const sort = (nom: string, effects: object, champs: object = {}): EntreeVivante<SpellData> => sortDeTest(nom, {
-  cn: 2, range: { kind: 'distance', value: 40, unit: 'm' }, target: { kind: 'count', n: 1 }, duration: { kind: 'rounds', value: 5 }, effects, ...champs,
+  cn: 2, range: { kind: 'distance', value: 40, unite: 'm' }, target: { kind: 'count', n: 1 }, duration: { kind: 'rounds', value: 5 }, effects, ...champs,
 } as Partial<SpellData>);
 const EMPETRE = { kind: 'compare', subject: { who: 'target', condition: 'empetre' }, op: '>=', value: 1 };
 const DEUX_BFM: Formula = { sum: [{ bonusOf: 'force-mentale' }, { bonusOf: 'force-mentale' }] };
 
-const ZONE = sort('zone-degats-puis-test', ops('caster', { op: 'zone', shape: 'disc', radiusMeters: 1, perRound: suite(ops('target', FRAPPE), testPuis('extenue')) }));
+const ZONE = sort('zone-degats-puis-test', ops('caster', { op: 'zone', shape: 'disc', radiusM: 1, perRound: suite(ops('target', FRAPPE), testPuis('extenue')) }));
 const AU_TOUR = sort('frappe-au-tour-de-la-cible', ops('target', { op: 'effetsDeclenches', jusquALaFinDuTourDuPorteur: true, effects: [{ trigger: 'onTurnStart', on: 'soi', flow: ops('target', FRAPPE) }] }));
 const TANT_QUE = sort('tant-que-l-etat-tient', ops('target', etat('empetre'), {
   op: 'effetsDeclenches', effet: 'bourbier-d-abattement', sansEcheance: true, effects: [
@@ -60,7 +60,7 @@ const A_CHAQUE_ROUND = sort('tirage-a-chaque-round', ops('target', {
     op: 'rollTable', die: { n: 1, sides: 10 }, entries: [{ min: 1, max: 10, ops: [etat('extenue')] }],
   }) }],
 }), { duration: { kind: 'instant' } });
-const MUR = sort('mur-qui-frappe', ops('caster', { op: 'zone', shape: 'wall', lengthMeters: 4, onCross: surLOccupant({ op: 'wounds', amount: DEUX_BFM, ...PAR_DR, ignoreTB: false, ignoreAP: true }) }));
+const MUR = sort('mur-qui-frappe', ops('caster', { op: 'zone', shape: 'wall', longueurM: 4, onCross: surLOccupant({ op: 'wounds', amount: DEUX_BFM, ...PAR_DR, ignoreTB: false, ignoreAP: true }) }));
 const DES_CIEUX = sort('eclair-des-cieux', ops('target', { op: 'wounds', amount: 1, ...BRUT }), { domainId: { id: 'cieux' } });
 const FOUET = sort('fouet', suite(
   ops('target', { op: 'wounds', amount: 5, ...BRUT, localisationAuHasard: true }),

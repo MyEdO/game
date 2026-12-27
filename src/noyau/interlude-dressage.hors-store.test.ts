@@ -68,7 +68,7 @@ const livreDesBetes = (): LivreDeTest => {
       discipline(APPRIVOISE, { bonusDeCaracteristiqueAppris: { sociabilite: { n: 2, sides: 10 } }, suppressesCapabilities: ['bestial'] }),
       discipline(COMMUNE),
       discipline(GUERRE, { passive: [{ op: 'charMod', characteristic: 'capacite-de-combat', mod: 10 }] }),
-      discipline(HARMONIE, { harmonie: { groupe: { id: DOUEES }, prerequis: { id: APPRIVOISE }, duree: { semaines: 1 } } }),
+      discipline(HARMONIE, { harmonie: { groupe: { id: DOUEES }, prerequis: { id: APPRIVOISE }, duration: { semaines: 1 } } }),
       discipline(PISTAGE, { disciplineDeChasse: { specialisations: ['molosse'], difficulty: 'complexe' }, confereTrait: { id: FLAIR } }),
       discipline(RABAT, { disciplineDeChasse: { specialisations: ['molosse'], difficulty: 'complexe' } }),
       discipline(TOURNOIE, { disciplineDeChasse: { specialisations: ['rapace'], difficulty: 'difficile' } }),

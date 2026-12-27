@@ -23,7 +23,7 @@ const messages = (schema: z.ZodType, doc: unknown): string => {
 };
 
 /** Une masse de toiture sur la bande `x`..`x+1` de la scène. */
-const masse = (id: string, x: number): Entree => ({ id, z: 0, footprint: [{ x, y: 0, w: 2, h: 2 }], levels: 1, profile: 'gable', pitchDeg: 30, material: { id: 'tuile' } });
+const masse = (id: string, x: number): Entree => ({ id, z: 0, footprint: [{ x, y: 0, w: 2, h: 2 }], niveaux: 1, profile: 'gable', pitchDeg: 30, material: { id: 'tuile' } });
 
 /** La première scène du paquet de test, dotée d'un corps architectural à deux masses passé par `corps`. */
 const sceneAuCorps = (corps: (c: Entree) => Entree): Entree => ({

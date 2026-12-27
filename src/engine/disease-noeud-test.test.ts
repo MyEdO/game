@@ -43,8 +43,8 @@ const aggravation = {
 const maladie = {
   id: maladieId, type: 'maladies', label: 'Pneumonie du banc', source: edoc, desc: 'Fixture.',
   contractDifficulty: 'intermediaire',
-  incubation: { dice: { n: 0, sides: 0 }, unit: 'hours' },
-  duration: { dice: { n: 3, sides: 10 }, unit: 'days' },
+  incubation: { dice: { n: 0, sides: 0 }, unite: 'hours' },
+  duration: { dice: { n: 3, sides: 10 }, unite: 'days' },
   symptoms: [{ symptom: fievre }],
   dailyTest: { symptom: fievre, test: noeud('intermediaire', aggravation) },
 } satisfies NonNullable<LivreDeTest['maladies.json']>[number];

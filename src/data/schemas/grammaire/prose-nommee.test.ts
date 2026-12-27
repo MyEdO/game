@@ -56,7 +56,7 @@ const SITES: Record<keyof typeof PROSES_NOMMEES, { schema: z.ZodType; nu: Record
   'narratif.origines[].sousTitre.texte': { schema: sousTitreDOrigineSchema, nu: { texte: 'Texte.' } },
   'narratif.origines[].selonLePersonnage[].desc': { schema: varianteDOrigineSchema, nu: { when: { kind: 'always' }, desc: 'Texte.' } },
   'setObjective.desc': { schema: setObjectiveSchema, nu: { type: 'setObjective', id: 'objectif', titre: 'Texte.', desc: 'Texte.' } },
-  'grantFavor.desc': { schema: grantFavorSchema, nu: { type: 'grantFavor', level: 'mineure', owedTo: 'Créancier', desc: 'Texte.' } },
+  'grantFavor.desc': { schema: grantFavorSchema, nu: { type: 'grantFavor', niveau: 'mineure', owedTo: 'Créancier', desc: 'Texte.' } },
   'journal.desc': { schema: journalSchema, nu: { type: 'journal', desc: 'Texte.' } },
   'designerHeros.invite': { schema: designerHerosSchema, nu: { type: 'designerHeros', etat: 'etat', invite: 'Texte.' } },
   'dialogues[].nodes[].desc': { schema: dialogueNodeSchema, nu: { id: 'n', choices: [], desc: 'Texte.' } },

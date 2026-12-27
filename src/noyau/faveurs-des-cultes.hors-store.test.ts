@@ -45,7 +45,7 @@ poserLeDataset('lieuxServices', (livre) => [...livre, {
 } as never]);
 poserLeDataset('regles', (livre) => [...livre, {
   id: PACTE, type: 'regles', label: 'Pacte de fixture', source,
-  faveurDuPacte: { onlyGroups: ['humain'], skills: ['calme'], dr: 3, align: 'nurgle', effet: 'souille', effects: [{ trigger: 'onHorloge', tousLes: { jours: 1 }, on: 'soi', flow: effet('target', { op: 'corruptionExposure', level: 'mineure', nature: 'physique', align: 'nurgle' }) }] },
+  faveurDuPacte: { onlyGroups: ['humain'], skills: ['calme'], dr: 3, align: 'nurgle', effet: 'souille', effects: [{ trigger: 'onHorloge', tousLes: { jours: 1 }, on: 'soi', flow: effet('target', { op: 'corruptionExposure', niveau: 'mineure', nature: 'physique', align: 'nurgle' }) }] },
 } as never]);
 poserLeDataset('reglesOptionnelles', (livre) => [...livre, {
   id: INVOCATION, type: 'reglesOptionnelles', label: 'Invocation de fixture', ref: 'LDB', source, group: 'Psychologie', kind: 'flag', default: false,
@@ -163,7 +163,7 @@ describe('Le Sombre Pacte des Elfes (HEPG 48 l.29)', () => {
   function pactiser(speciesId: string, skill: string) {
     const h = { ...heros(speciesId), fortune: 0 };
     const banc = ouvrirLeBanc({ etat: { party: [h] } });
-    const debut = fromDate({ year: 2512, mois: 2, day: 10, hour: 12, minute: 0 });
+    const debut = fromDate({ annee: 2512, mois: 2, jour: 10, heure: 12, minute: 0 });
     banc.setState({ gameTime: debut, lastUpkeepDay: dayIndex(debut), pendingTest: {
       sujet: { ...TESTE_DE_TEST, skill: { id: skill } }, actorId: h.id, label: 'Test', skillValue: 40, difficulty: 'intermediaire', requireSL: 0, target: 40,
       roll: 95, sl: drFixe(-6), success: verdictFixe(false), isDouble: false, onSuccess: [], onFailure: [],
@@ -176,7 +176,7 @@ describe('Le Sombre Pacte des Elfes (HEPG 48 l.29)', () => {
   const nuit = (banc: Banc) => {
     banc.getState().avancerLeTemps(MINUTES_PER_DAY);
     const pc = corruptionDue(banc.getState());
-    return pc && [pc.level, pc.align];
+    return pc && [pc.niveau, pc.align];
   };
 
   it('la relance d’un Test de séduction gagne 2 DR, et la nuit suivante expose l’Elfe à Slaanesh, une fois', () => {
@@ -205,7 +205,7 @@ describe('La folie de Khaine (HEPG 49 l.23)', () => {
   /** Un `speciesId` au score `score` de yenlui, le mois passé sous `yenlui`, son Test de Calme tranché `reussi`. */
   function moisPasse(speciesId: string, score: number, reussi: boolean, yenlui = true) {
     const banc = ouvrirLeBanc({ catalogue: catalogueDuBanc({ yenlui }) });
-    const debut = fromDate({ year: 2512, mois: 2, day: 10, hour: 12, minute: 0 });
+    const debut = fromDate({ annee: 2512, mois: 2, jour: 10, heure: 12, minute: 0 });
     const h = heros(speciesId);
     h.jauges = { yenlui: { score, depuis: debut } } as never;
     banc.setState({ gameTime: debut, lastUpkeepDay: dayIndex(debut), party: [h] });

@@ -34,7 +34,7 @@ export const NAVIRE_A_PORTE = 'navire-a-porte-du-livre-de-test';
  *  sur une coque maritime d'empreinte 3 qui avance aux avirons. */
 export const navireAPorteDuLivreDeTest = (): Vehicule => ({
   ...vehiculeDuLivreDeTest(NAVIRE_A_PORTE),
-  manoeuvre: 0, ship: { crew: 2, lengthM: 10, capacity: 100, traits: [] }, propulsions: [{ propulsion: { id: 'avirons' }, m: 3, crew: 2 }],
+  manoeuvre: 0, ship: { crew: 2, longueurM: 10, capacity: 100, traits: [] }, propulsions: [{ propulsion: { id: 'avirons' }, m: 3, crew: 2 }],
   ponts: [[['+ + + + + +', ' c c:c c c ', '+ + + + + +', ' c c c c c ', '+ + + + + +', ' c c c c c ', '+ + + + + +'].join('\n')], { c: 0 }],
 });
 
@@ -49,7 +49,7 @@ const pontDeBarge = (rangs: readonly [string, string, string]): string =>
  *  cabine de deux cases 1,4 m au-dessus, sur une coque maritime d'empreinte 3 qui avance aux avirons. */
 export const bargeDuLivreDeTest = (id = BARGE, pont = 0.8): Vehicule => ({
   ...vehiculeDuLivreDeTest(id),
-  manoeuvre: 0, ship: { crew: 2, lengthM: 10, capacity: 100, traits: [] }, propulsions: [{ propulsion: { id: 'avirons' }, m: 3, crew: 2 }],
+  manoeuvre: 0, ship: { crew: 2, longueurM: 10, capacity: 100, traits: [] }, propulsions: [{ propulsion: { id: 'avirons' }, m: 3, crew: 2 }],
   ponts: [[
     pontDeBarge(['           ', '   c c c   ', '           ']),
     pontDeBarge([' p p p p p ', ' p p p p p ', ' p p p p p ']),
@@ -64,7 +64,7 @@ type LivreDuPlatBord = Pick<LivreDeTest, 'structures.json' | 'naval-traits.json'
 export const platBordDuLivreDeTest = (): Required<{ [F in keyof LivreDuPlatBord]: NonNullable<LivreDuPlatBord[F]> }> => ({
   'structures.json': [{
     id: PLAT_BORD, type: 'structures', label: 'Plat-bord de test', kind: 'mur', char: { BE: 4, B: 10 }, traits: [], couvertPenalty: 'difficile',
-    occulte: false, taille: 'moyenne', source: { book: 'livre-du-navire-de-test', page: 1 }, maison: 'Opacité et Taille de test.',
+    occulte: false, size: 'moyenne', source: { book: 'livre-du-navire-de-test', page: 1 }, maison: 'Opacité et Taille de test.',
   }],
   'naval-traits.json': [{
     id: PLAT_BORD, type: 'naval-traits', label: 'Plat-bord de test', kind: 'amelioration', structure: { id: idDeFixture('structure', PLAT_BORD) }, allegeDuPourtour: 1,

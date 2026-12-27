@@ -44,7 +44,7 @@ const REGARD_DE_TEST: NonNullable<LivreDeTest['maneuvers.json']>[number] = {
   effects: [{ trigger: 'onHit', on: 'victime', flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'wounds', amount: 1 }] } } }],
 };
 const SORT_DE_TEST = sortDeTest('sort-de-fixture', {
-  target: { kind: 'count', n: 1 }, range: { kind: 'distance', value: 20, unit: 'm' }, opposed: { characteristic: 'force-mentale' },
+  target: { kind: 'count', n: 1 }, range: { kind: 'distance', value: 20, unite: 'm' }, opposed: { characteristic: 'force-mentale' },
 });
 const LIVRE = {
   ...BIBLIOTHEQUE,

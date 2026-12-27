@@ -34,7 +34,7 @@ const PA_DES_BRAS = 2;
 const JET = 13;
 const ops = (on: 'target' | 'caster', ...liste: object[]) => ({ kind: 'effet', effet: { type: 'ops', on, ops: liste } });
 const sort = (nom: string, champs: object): EntreeVivante<SpellData> => sortDeTest(nom, {
-  cn: 2, range: { kind: 'distance', value: 40, unit: 'm' }, target: { kind: 'count', n: 1 }, ...champs,
+  cn: 2, range: { kind: 'distance', value: 40, unite: 'm' }, target: { kind: 'count', n: 1 }, ...champs,
 } as Partial<SpellData>);
 const projectile = (amount: number, plus: object = {}) => ({ op: 'wounds', amount, ignoreTB: false, ignoreAP: false, projectile: true, ...plus });
 const EST_NUL = { kind: 'compare', subject: { who: 'target', field: 'woundsCurrent' }, op: '==', value: 0 };
@@ -48,11 +48,11 @@ const PUIS_ETAT = sort('dard-puis-etat', { effects: { kind: 'sequence', etapes: 
 const DE_BRANCHE = sort('dard-de-branche', { effects: { kind: 'si', condition: EST_NUL, alors: ops('target', projectile(20)), sinon: ops('target', projectile(6)) } });
 const DECLENCHE = sort('dard-declenche', {
   missile: true, damage: 6, effects: ops('target'),
-  declenches: [{ trigger: 'onDeath', on: { near: 'soi', radiusMeters: 4 }, flow: { kind: 'si', condition: { kind: 'parCeSort' }, alors: ops('target', projectile(6, { localisationAuHasard: true })) } }],
+  declenches: [{ trigger: 'onDeath', on: { near: 'soi', radiusM: 4 }, flow: { kind: 'si', condition: { kind: 'parCeSort' }, alors: ops('target', projectile(6, { localisationAuHasard: true })) } }],
 });
-const TRAVERSE = sort('lance-de-test', { missile: true, damage: 6, effects: ops('caster', { op: 'chain', when: { kind: 'compare', subject: { who: 'target', field: 'blessuresRecues' }, op: '>', value: 0 }, maxBounces: 5, hopMeters: 40, enLigne: true, degatsParSaut: -1 }) });
+const TRAVERSE = sort('lance-de-test', { missile: true, damage: 6, effects: ops('caster', { op: 'chain', when: { kind: 'compare', subject: { who: 'target', field: 'blessuresRecues' }, op: '>', value: 0 }, maxBounces: 5, hopM: 40, enLigne: true, degatsParSaut: -1 }) });
 const METAL = sort('dard-de-metal', { missile: true, damage: 6, bypass: 'all', bonusFromBypass: true });
-const EVEIL = sort('eveil-de-test', { target: { kind: 'area', span: 'radius', meters: 4, morts: true }, effects: ops('target', { op: 'ranimer', depuis: { minutes: 1 }, blessures: 3 }) });
+const EVEIL = sort('eveil-de-test', { target: { kind: 'area', span: 'radius', metres: 4, morts: true }, effects: ops('target', { op: 'ranimer', depuis: { minutes: 1 }, blessures: 3 }) });
 const SORTS = [FIXE, FORMULE, EMIS, PUIS_ETAT, DE_BRANCHE, DECLENCHE, TRAVERSE, METAL, EVEIL];
 
 type Pose = { id: string; x: number; y?: number; plus?: Partial<Combatant> };

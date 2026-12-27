@@ -86,7 +86,7 @@ describe('descriptions du Codex sous le catalogue reçu', () => {
         },
         'tables-de-coque.json': [{
           type: 'tables-de-coque', id: 'navire', label: 'Table de test', source: SOURCE, critiqueAZero: 'toutCoup',
-          tablesDeChute: [{ id: table, label: nomTable, bandes: [{ tailles: ['moyenne'], hauteurs: { [station]: hauteur } }] }],
+          tablesDeChute: [{ id: table, label: nomTable, bandes: [{ sizes: ['moyenne'], hauteurs: { [station]: hauteur } }] }],
         }],
       });
       return { cat, pluie, nomTable, hauteur };

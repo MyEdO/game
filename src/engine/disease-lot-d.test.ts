@@ -26,7 +26,7 @@ type SymptomesDuBanc = NonNullable<LivreDeTest['symptoms.json']>;
 type MaladiesDuBanc = NonNullable<LivreDeTest['maladies.json']>;
 const symptome = (id: string, champs: Omit<SymptomesDuBanc[number], 'id' | 'type' | 'label' | 'desc' | 'source'>): SymptomesDuBanc[number] =>
   ({ id, type: 'symptoms', label: id, desc: 'Symptôme du banc', source, ...champs });
-const temps = { dice: { n: 1, sides: 10 }, unit: 'days' } as const;
+const temps = { dice: { n: 1, sides: 10 }, unite: 'days' } as const;
 const maladie = (id: string, idDuSymptome: string, apresGuerison?: 'immunite'): MaladiesDuBanc[number] => ({
   id, type: 'maladies', label: id, desc: 'Maladie du banc', source, contractDifficulty: 'accessible',
   incubation: temps, duration: temps, ...(apresGuerison ? { apresGuerison } : {}),

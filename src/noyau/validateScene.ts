@@ -578,7 +578,7 @@ export function validateScene(project: Scene[], worldMap: WorldMap | null | unde
           add('error', 'architecture', mass.id, `Masse « ${mass.id} » : appentis de cour sans cour — son emprise n’enclôt aucun vide`, massRef);
         if (nonCouvrantes.has(mass.material.id))
           add('error', 'architecture', mass.id, `Masse « ${mass.id} » : « ${mass.material.id} » n’est pas une couverture de toit`, massRef);
-        if (!Number.isInteger(mass.levels) || mass.levels < 1) add('error', 'architecture', mass.id, `Masse « ${mass.id} » : niveaux invalides`, massRef);
+        if (!Number.isInteger(mass.niveaux) || mass.niveaux < 1) add('error', 'architecture', mass.id, `Masse « ${mass.id} » : niveaux invalides`, massRef);
         if (mass.pitchDeg < PENTE_TOIT_DEG.min || mass.pitchDeg > PENTE_TOIT_DEG.max)
           add('error', 'architecture', mass.id, `Masse « ${mass.id} » : pente hors plage`, massRef);
         // INVARIANT d'ALTITUDE — les deux encodages de la même hauteur (l'INDEX d'étage `z` et la COTE

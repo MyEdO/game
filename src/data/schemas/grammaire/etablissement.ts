@@ -247,7 +247,7 @@ const bienDeMarqueSchema = structureDuDomaine(nommerChamps(z.strictObject({
 export type BienDeMarque = z.output<typeof bienDeMarqueSchema>;
 
 /** Une marque d'une sorte d'établissement : l'état durable qu'un Événement ou une offre pose sur un établissement (op
- *  `marquer`). `duree` : les clôtures d'interlude, les aventures, les semaines ou les mois qu'elle dure, sans elle jusqu'à sa
+ *  `marquer`). `duration` : les clôtures d'interlude, les aventures, les semaines ou les mois qu'elle dure, sans elle jusqu'à sa
  *  levée ; `desLInterludeSuivant` : elle n'agit et ne s'use qu'à partir de lui ; `niveau` : l'écart au niveau de
  *  l'établissement, pour les seules Activités `pour` quand elle les nomme, jamais sous 1 ; `interdit` : les Activités que son
  *  héros ne peut prendre dans sa ville, `leveePar` : celles qui la lèvent ; `suite` : la rangée de table jouée à chaque
@@ -261,7 +261,7 @@ export type BienDeMarque = z.output<typeof bienDeMarqueSchema>;
 const marqueSchema = structureDuDomaine(nommerChamps(affinerAvecCatalogues(z.strictObject({
   id: z.string().min(1),
   label: z.string().min(1),
-  duree: structureDuDomaine(nommerChamps(z.strictObject({ borne: enumNomme({ cloture: 'clôtures d’interlude', aventure: 'aventures', semaine: 'semaines', mois: 'mois' }), n: z.number().int().min(1) }), { borne: { label: 'borne' }, n: { label: 'nombre' } }), ADMISSION).optional(),
+  duration: structureDuDomaine(nommerChamps(z.strictObject({ borne: enumNomme({ cloture: 'clôtures d’interlude', aventure: 'aventures', semaine: 'semaines', mois: 'mois' }), n: z.number().int().min(1) }), { borne: { label: 'borne' }, n: { label: 'nombre' } }), ADMISSION).optional(),
   desLInterludeSuivant: z.literal(true).optional(),
   niveau: structureDuDomaine(nommerChamps(z.strictObject({ ecart: z.number().int().refine((n) => n !== 0, { message: 'un écart nul ne change rien.' }), pour: refs('activity', { min: 1 }).optional() }), { ecart: { label: 'écart' }, pour: { label: 'pour les Activités', texte: { regime: 'technique' } } }), ADMISSION).optional(),
   interdit: refs('activity', { min: 1 }).optional(),
@@ -286,7 +286,7 @@ const marqueSchema = structureDuDomaine(nommerChamps(affinerAvecCatalogues(z.str
     }
   };
 }), {
-  id: { label: 'identifiant', texte: { regime: 'technique' } }, label: { label: 'libellé', texte: { regime: 'designation' } }, duree: { label: 'durée' }, desLInterludeSuivant: { label: 'dès l’interlude suivant' }, niveau: { label: 'écart de niveau' },
+  id: { label: 'identifiant', texte: { regime: 'technique' } }, label: { label: 'libellé', texte: { regime: 'designation' } }, duration: { label: 'durée' }, desLInterludeSuivant: { label: 'dès l’interlude suivant' }, niveau: { label: 'écart de niveau' },
   interdit: { label: 'Activités interdites', texte: { regime: 'technique' } }, leveePar: { label: 'levée par les Activités', texte: { regime: 'technique' } }, suite: { label: 'rangée rejouée', texte: { regime: 'technique' } },
   tantQue: { label: 'tant que reste une des marques', texte: { regime: 'technique' } }, occupe: { label: 'occupe une place' }, places: { label: 'places ouvertes' }, exploitation: { label: 'exploitation' },
   part: { label: 'part du profit' }, poste: { label: 'poste' }, apporte: { label: 'apporte' }, biens: { label: 'pièces livrées' }, gens: { label: 'gens en plus' },

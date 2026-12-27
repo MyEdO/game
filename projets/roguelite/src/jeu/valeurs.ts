@@ -280,7 +280,7 @@ const epreuve = (label: string, [skill, ...ou]: readonly [string, ...string[]], 
 
 /** LDB 19 l.29 ; LDB 19 l.48-51 */
 const PROFANATION = (nature: 'physique' | 'spirituelle'): FluxDEpreuve['echec'] =>
-  ({ kind: 'effet', effet: { type: 'ops', on: 'participants', ops: [{ op: 'corruptionExposure', level: 'moderee', nature }] } });
+  ({ kind: 'effet', effet: { type: 'ops', on: 'participants', ops: [{ op: 'corruptionExposure', niveau: 'moderee', nature }] } });
 /** LDB 20 l.11 */
 const CONTAGION = (maladie: string): FluxDEpreuve['echec'] => ({ kind: 'effet', effet: { type: 'ops', on: 'participants', ops: [{ op: 'exposeDisease', disease: { id: maladie } }] } });
 

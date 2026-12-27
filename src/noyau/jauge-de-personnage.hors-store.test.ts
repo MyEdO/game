@@ -64,7 +64,7 @@ const jouer = (...ops: object[]) => applyEffects(banc.getState, banc.setState, [
 const glisser = (jauge: string, facteur: string) => ({ op: 'jauge', jauge: { id: jauge }, facteur: { id: facteur } });
 /** L'horloge posée à midi du jour `day` de mars, l'entretien à jour. */
 const aLaDate = (day: number): number => {
-  const debut = fromDate({ year: 2512, mois: 2, day, hour: 12, minute: 0 });
+  const debut = fromDate({ annee: 2512, mois: 2, jour: day, heure: 12, minute: 0 });
   banc.setState({ gameTime: debut, lastUpkeepDay: dayIndex(debut) });
   return debut;
 };

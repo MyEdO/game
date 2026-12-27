@@ -65,7 +65,7 @@ const construireTaverne = (cat: Catalogue): Scene => buildScene({
     },
   ],
   triggers: [
-    { id: 'sortie', rect: { x: 11, y: 0, w: 1, h: 8 }, once: true, flow: flowFromEffects([{ type: 'interlude', weeks: 3 }]) },
+    { id: 'sortie', rect: { x: 11, y: 0, w: 1, h: 8 }, once: true, flow: flowFromEffects([{ type: 'interlude', semaines: 3 }]) },
   ],
 }, cat);
 

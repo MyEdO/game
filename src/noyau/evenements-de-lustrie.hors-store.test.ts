@@ -111,10 +111,10 @@ const LIVRE = {
   ],
   'maladies.json': [{
     id: MALADIE, type: 'maladies', label: 'Fièvre de fixture', desc: 'Fixture.', contractDifficulty: 'accessible',
-    incubation: { dice: { n: 1, sides: 10 }, unit: 'hours' }, duration: 'jusquAuTraitement', symptoms: [], source,
+    incubation: { dice: { n: 1, sides: 10 }, unite: 'hours' }, duration: 'jusquAuTraitement', symptoms: [], source,
   }, {
     id: FROIDE, type: 'maladies', label: 'Fièvre froide de fixture', desc: 'Fixture.', contractDifficulty: 'accessible',
-    incubation: { dice: { n: 1, sides: 10 }, unit: 'hours' }, duration: 'jusquAuTraitement', symptoms: [], source,
+    incubation: { dice: { n: 1, sides: 10 }, unite: 'hours' }, duration: 'jusquAuTraitement', symptoms: [], source,
     neToucheQue: { kind: 'has', who: 'target', what: 'trait', ref: { id: SANG_FROID } },
   }],
   'tables.json': [
@@ -543,9 +543,9 @@ describe('les Faveurs situées et la dette rappelée (Lustria 87 l.31, l.83)', (
       { op: 'parChance', chance: 10, ops: [{ op: 'activitesDIntermede', delta: -1 }, { op: 'faveurAcquittee', niveaux: [...DUES] }] },
     ] } } },
   } as Flow;
-  const dues = (banc: Banc) => banc.getState().favors.map((f) => [f.level, f.lieu]);
+  const dues = (banc: Banc) => banc.getState().favors.map((f) => [f.niveau, f.lieu]);
   /** Les Activités que le colon n'a plus à faire, de celles de l'interlude ouvert par `enDette`. */
-  const activitesOtees = (banc: Banc) => banc.getState().interlude!.weeks - banc.getState().interlude!.perHero.colon.left;
+  const activitesOtees = (banc: Banc) => banc.getState().interlude!.semaines - banc.getState().interlude!.perHero.colon.left;
 
   it('une Faveur se contracte au lieu où se tient le groupe ; nulle part, sans lieu', () => {
     const banc = enDette([['majeure', ICI], ['mineure', undefined]]);
@@ -592,7 +592,7 @@ describe('les Faveurs situées et la dette rappelée (Lustria 87 l.31, l.83)', (
   });
 
   describe('l’extorsion (Lustria 87 l.31)', () => {
-    const due = (level: FavorLevel) => ({ kind: 'effet', effet: { type: 'ops', on: 'heros', ops: [{ op: 'faveurAcquise', level, sens: 'due' }] } });
+    const due = (niveau: FavorLevel) => ({ kind: 'effet', effet: { type: 'ops', on: 'heros', ops: [{ op: 'faveurAcquise', niveau, sens: 'due' }] } });
     const extorsion: Flow = { kind: 'choix', invite: 'Payer ?', options: [{ id: 'oui', label: 'Oui', price: { montant: { brass: 4800 }, payeur: 'groupe' } }, { id: 'non', label: 'Non', flow: { kind: 'choix', invite: 'Un notable ?', options: [{ id: 'oui', label: 'Oui', flow: { kind: 'choix', invite: 'La moitié ?', options: [{ id: 'oui', label: 'Oui', price: { montant: { brass: 2400 }, payeur: 'groupe' }, flow: due('majeure') }, { id: 'non', label: 'Non', flow: due('importante') }] } }, { id: 'non', label: 'Non', flow: auGroupe({ op: 'detruireDesStructures', n: 1, sortes: [sorte(FERME)] }) }] } }] } as Flow;
     /** L'extorsion jouée à la colonie d'une ferme, le colon riche de 20 couronnes d'or, ses réponses `reponses` dans
      *  l'ordre : ce qu'il a payé, les Faveurs qu'il doit et à qui, les structures restantes. */
@@ -602,7 +602,7 @@ describe('les Faveurs situées et la dette rappelée (Lustria 87 l.31, l.83)', (
       creditBourse(banc.getState, banc.setState, 'colon', fromBrass(4800));
       jouer(banc, extorsion);
       draineCascade(banc.getState, 20, undefined, () => reponses.shift());
-      return [4800 - toBrass(bourseOf(banc.getState().party[0])), banc.getState().favors.map((f) => [f.level, f.sens, f.owedTo, f.lieu]), colonie(banc).services?.length ?? 0];
+      return [4800 - toBrass(bourseOf(banc.getState().party[0])), banc.getState().favors.map((f) => [f.niveau, f.sens, f.owedTo, f.lieu]), colonie(banc).services?.length ?? 0];
     };
 
     it('payer, un notable qui couvre la moitié ou le tout, ou refuser et perdre une structure', () => {

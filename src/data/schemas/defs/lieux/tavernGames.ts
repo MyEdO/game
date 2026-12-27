@@ -193,19 +193,19 @@ const doc = document(
     /** La même unité au singulier (« quille », « point »…), accordée au compte du dénouement. */
     scoreUnitSingular: z.string().optional(),
     /** CAMPS ASYMÉTRIQUES (famille 8 du socle) — Alvatafl l.25-28 : chaque camp convertit son total en
-     *  prises sur l'adversaire (`div`), et sa victoire au Critique se lit au dé des unités (`mult`). */
+     *  prises sur l'adversaire (`div`), et sa victoire au Critique se lit au dé des unités (`facteur`). */
     sides: z.array(nommerChamps(z.strictObject({
       id: z.string(),
       label: z.string(),
       pieces: z.number(),
       div: z.number(),
-      mult: z.number(),
+      facteur: z.number(),
     }), {
       id: { label: 'Identifiant' },
       label: { label: 'Libellé' },
       pieces: { label: 'Pièces' },
       div: { label: 'Diviseur' },
-      mult: { label: 'Multiplicateur' },
+      facteur: { label: 'Multiplicateur' },
     })).optional(),
     /** NADJ 16 l.82 */
     specials: z.array(specialSchema).optional(),

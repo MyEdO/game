@@ -33,18 +33,18 @@ const refus = (data: unknown): string => {
   return r.success ? '' : r.error.issues.map((i) => i.message).join(' | ');
 };
 
-describe('miscast.json — `days` formulaire et État RÉCURRENT à durée intrinsèque', () => {
+describe('miscast.json — `jours` formulaire et État RÉCURRENT à durée intrinsèque', () => {
   it('TÉMOIN : le dataset RÉEL est accepté', () => {
     expect(parserSousCatalogue(schema, miscastJson, catalogueDuProcessus()).success).toBe(true);
   });
 
-  it('`days` : la formule « 1d10 + (Points de Péché) » est ACCEPTÉE', () => {
-    const ops = [{ op: 'castPenalty', skill: { id: 'priere' }, mod: -10, days: { sum: [{ dice: { n: 1, sides: 10 } }, { sinPoints: true }] } }];
+  it('`jours` : la formule « 1d10 + (Points de Péché) » est ACCEPTÉE', () => {
+    const ops = [{ op: 'castPenalty', skill: { id: 'priere' }, mod: -10, jours: { sum: [{ dice: { n: 1, sides: 10 } }, { sinPoints: true }] } }];
     expect(parserSousCatalogue(schema, table(ops), catalogueDuProcessus()).success).toBe(true);
   });
 
-  it('`days` : le nombre nu reste ACCEPTÉ (un nombre EST une Formula — `colere-pensez-a-vos-actes`)', () => {
-    const ops = [{ op: 'castPenalty', skill: { id: 'priere' }, maxZeroDR: true, days: 7 }];
+  it('`jours` : le nombre nu reste ACCEPTÉ (un nombre EST une Formula — `colere-pensez-a-vos-actes`)', () => {
+    const ops = [{ op: 'castPenalty', skill: { id: 'priere' }, maxZeroDR: true, jours: 7 }];
     expect(parserSousCatalogue(schema, table(ops), catalogueDuProcessus()).success).toBe(true);
   });
 
@@ -67,11 +67,11 @@ describe('miscast.json — `days` formulaire et État RÉCURRENT à durée intri
     expect(parserSousCatalogue(schema, table(ops), catalogueDuProcessus()).success).toBe(true);
   });
 
-  it('un État PORTÉ tient sa durée de l’op ou de la rangée (`duree`) ; sans aucune, il est REFUSÉ (CRB 070 l.196)', () => {
+  it('un État PORTÉ tient sa durée de l’op ou de la rangée (`duration`) ; sans aucune, il est REFUSÉ (CRB 070 l.196)', () => {
     const portee = [{ op: 'condition', id: { id: 'aveugle' }, value: 1, carried: true }];
     const [colere, ...lesAutres] = table(portee);
     const [eprouvee, ...autres] = colere.entries;
-    const avecDuree = [{ ...colere, entries: [{ ...eprouvee, duree: { durationHours: { dice: { n: 1, sides: 10 } } } }, ...autres] }, ...lesAutres];
+    const avecDuree = [{ ...colere, entries: [{ ...eprouvee, duration: { durationHours: { dice: { n: 1, sides: 10 } } } }, ...autres] }, ...lesAutres];
     expect(parserSousCatalogue(schema, avecDuree, catalogueDuProcessus()).success).toBe(true);
     expect(refus([colere])).toContain('exige une durée');
     expect(refus([{ ...colere, entries: [{ ...eprouvee, ops: undefined, targetOps: portee }, ...autres] }])).toContain('exige une durée');

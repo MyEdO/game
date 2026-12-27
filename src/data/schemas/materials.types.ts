@@ -25,13 +25,13 @@ import type * as materialsDef from './defs/scene/materials';
  * Python pour les cotes de `courses` et de `timber` (`scripts/personnage-3d/arete/apparences.py`,
  * `cloture/donnees.py`, `colombage/donnees.py`, `moellons/donnees.py`).
  *
- * Les dimensions physiques (`hM`, `jointW`, `wM`…) sont en MÈTRES.
+ * Les dimensions physiques (`hauteurM`, `jointW`, `largeurM`…) sont en MÈTRES.
  */
 export interface DetailRecipe {
   /** Rangs horizontaux (assises de pierre, bardeaux, planches). */
   courses?: {
     /** Hauteur d'un rang (m). */
-    hM: number;
+    hauteurM: number;
     /** Couleur du joint (lignes de rangs + verticales entre blocs). */
     joint: string;
     /** Épaisseur du joint (m). */
@@ -47,7 +47,7 @@ export interface DetailRecipe {
     paletteVar?: number;
   };
   /** Colombage : poteaux verticaux tous les `postEveryM` mètres + écharpes en X ou en V par travée. */
-  timber?: { postEveryM: number; braces?: 'X' | 'V'; wM: number; color: string };
+  timber?: { postEveryM: number; braces?: 'X' | 'V'; largeurM: number; couleur: string };
   /** Variance de TEINTE de la surface ∈ [0,1] : la couleur de chaque sommet est modulée par `tintVarFactor`. */
   tintVar?: number;
 }

@@ -35,7 +35,7 @@
                   "of": {
                     "rule": "mendier-amende-sous"
                   },
-                  "factor": -1
+                  "facteur": -1
                 }
               }
             }
@@ -285,7 +285,7 @@
                           "of": {
                             "standing": true
                           },
-                          "factor": -240
+                          "facteur": -240
                         }
                       }
                     }
@@ -316,7 +316,7 @@
                             "of": {
                               "standing": true
                             },
-                            "factor": -12
+                            "facteur": -12
                           }
                         }
                       }
@@ -338,7 +338,7 @@
                             "of": {
                               "standing": true
                             },
-                            "factor": -1
+                            "facteur": -1
                           }
                         }
                       }
@@ -3126,7 +3126,7 @@
                 "n": 1,
                 "sides": 2
               },
-              "unit": "days"
+              "unite": "days"
             },
             "duration": {
               "dice": {
@@ -3134,7 +3134,7 @@
                 "sides": 0,
                 "plus": 1
               },
-              "unit": "days"
+              "unite": "days"
             }
           }
         ]
@@ -3154,7 +3154,7 @@
                 "n": 1,
                 "sides": 2
               },
-              "unit": "days"
+              "unite": "days"
             },
             "duration": {
               "dice": {
@@ -3162,7 +3162,7 @@
                 "sides": 0,
                 "plus": 1
               },
-              "unit": "days"
+              "unite": "days"
             }
           }
         ]
@@ -3182,7 +3182,7 @@
                 "n": 1,
                 "sides": 2
               },
-              "unit": "days"
+              "unite": "days"
             },
             "duration": {
               "dice": {
@@ -3190,7 +3190,7 @@
                 "sides": 0,
                 "plus": 1
               },
-              "unit": "days"
+              "unite": "days"
             }
           }
         ]
@@ -3210,7 +3210,7 @@
                 "n": 1,
                 "sides": 2
               },
-              "unit": "days"
+              "unite": "days"
             },
             "duration": {
               "dice": {
@@ -3218,7 +3218,7 @@
                 "sides": 0,
                 "plus": 1
               },
-              "unit": "days"
+              "unite": "days"
             }
           }
         ]
@@ -3238,7 +3238,7 @@
                 "n": 1,
                 "sides": 2
               },
-              "unit": "days"
+              "unite": "days"
             },
             "duration": {
               "dice": {
@@ -3246,7 +3246,7 @@
                 "sides": 0,
                 "plus": 1
               },
-              "unit": "days"
+              "unite": "days"
             }
           }
         ]
@@ -3854,7 +3854,7 @@
         "ops": [
           {
             "op": "push",
-            "meters": {
+            "metres": {
               "bonusOf": "force-mentale"
             },
             "perSL": {
@@ -3894,7 +3894,7 @@
         "ops": [
           {
             "op": "push",
-            "meters": {
+            "metres": {
               "bonusOf": "force-mentale"
             },
             "perSL": {
@@ -3934,7 +3934,7 @@
         "ops": [
           {
             "op": "push",
-            "meters": {
+            "metres": {
               "bonusOf": "force-mentale"
             },
             "perSL": {
@@ -3982,7 +3982,7 @@
         "ops": [
           {
             "op": "push",
-            "meters": {
+            "metres": {
               "bonusOf": "force-mentale"
             },
             "perSL": {
@@ -4022,7 +4022,7 @@
         "ops": [
           {
             "op": "push",
-            "meters": {
+            "metres": {
               "bonusOf": "force-mentale"
             },
             "perSL": {
@@ -4062,7 +4062,7 @@
         "ops": [
           {
             "op": "push",
-            "meters": {
+            "metres": {
               "bonusOf": "force-mentale"
             },
             "perSL": {
@@ -4102,7 +4102,7 @@
         "ops": [
           {
             "op": "push",
-            "meters": {
+            "metres": {
               "bonusOf": "force-mentale"
             },
             "perSL": {
@@ -4142,7 +4142,7 @@
         "ops": [
           {
             "op": "push",
-            "meters": {
+            "metres": {
               "bonusOf": "force-mentale"
             },
             "perSL": {
@@ -4281,7 +4281,7 @@
                 "ops": [
                   {
                     "op": "corruptionExposure",
-                    "level": "moderee",
+                    "niveau": "moderee",
                     "nature": "spirituelle"
                   }
                 ]
@@ -4341,7 +4341,7 @@
         "ops": [
           {
             "op": "push",
-            "meters": {
+            "metres": {
               "dice": {
                 "n": 1,
                 "sides": 10
@@ -4359,7 +4359,7 @@
         "ops": [
           {
             "op": "push",
-            "meters": {
+            "metres": {
               "dice": {
                 "n": 1,
                 "sides": 10
@@ -4377,7 +4377,7 @@
         "ops": [
           {
             "op": "push",
-            "meters": {
+            "metres": {
               "dice": {
                 "n": 1,
                 "sides": 10
@@ -4395,7 +4395,7 @@
         "ops": [
           {
             "op": "push",
-            "meters": {
+            "metres": {
               "dice": {
                 "n": 1,
                 "sides": 10
@@ -4413,7 +4413,7 @@
         "ops": [
           {
             "op": "push",
-            "meters": {
+            "metres": {
               "dice": {
                 "n": 1,
                 "sides": 10
@@ -4431,7 +4431,7 @@
         "ops": [
           {
             "op": "push",
-            "meters": {
+            "metres": {
               "dice": {
                 "n": 1,
                 "sides": 10
@@ -4449,7 +4449,7 @@
         "ops": [
           {
             "op": "push",
-            "meters": {
+            "metres": {
               "dice": {
                 "n": 1,
                 "sides": 10
@@ -4467,7 +4467,7 @@
         "ops": [
           {
             "op": "push",
-            "meters": {
+            "metres": {
               "dice": {
                 "n": 1,
                 "sides": 10
@@ -4589,7 +4589,7 @@
                               "ops": [
                                 {
                                   "op": "faveurAcquise",
-                                  "level": "majeure"
+                                  "niveau": "majeure"
                                 }
                               ]
                             }
@@ -4635,7 +4635,7 @@
                         },
                         {
                           "op": "faveurAcquise",
-                          "level": "majeure"
+                          "niveau": "majeure"
                         }
                       ]
                     }
@@ -5330,7 +5330,7 @@
           "ops": [
             {
               "op": "faveurAcquise",
-              "level": "mineure",
+              "niveau": "mineure",
               "sens": "due"
             }
           ]
@@ -5762,7 +5762,7 @@
                     "ops": [
                       {
                         "op": "faveurAcquise",
-                        "level": "importante",
+                        "niveau": "importante",
                         "sens": "due"
                       },
                       {
@@ -7552,7 +7552,7 @@
                     "ops": [
                       {
                         "op": "faveurAcquise",
-                        "level": "importante",
+                        "niveau": "importante",
                         "sens": "due"
                       },
                       {
@@ -8311,7 +8311,7 @@
                               "ops": [
                                 {
                                   "op": "faveurAcquise",
-                                  "level": "majeure"
+                                  "niveau": "majeure"
                                 }
                               ]
                             }
@@ -8357,7 +8357,7 @@
                         },
                         {
                           "op": "faveurAcquise",
-                          "level": "majeure"
+                          "niveau": "majeure"
                         }
                       ]
                     }
@@ -8792,7 +8792,7 @@
                         "ops": [
                           {
                             "op": "faveurAcquise",
-                            "level": "majeure",
+                            "niveau": "majeure",
                             "sens": "due"
                           }
                         ]
@@ -8810,7 +8810,7 @@
                         "ops": [
                           {
                             "op": "faveurAcquise",
-                            "level": "importante",
+                            "niveau": "importante",
                             "sens": "due"
                           }
                         ]
@@ -9404,7 +9404,7 @@
                   "ops": [
                     {
                       "op": "faveurAcquise",
-                      "level": "mineure"
+                      "niveau": "mineure"
                     }
                   ]
                 }
@@ -9677,7 +9677,7 @@
               "ops": [
                 {
                   "op": "faveurAcquise",
-                  "level": "importante"
+                  "niveau": "importante"
                 }
               ]
             }
@@ -12030,7 +12030,7 @@
                   "amount": {
                     "times": {
                       "of": 5,
-                      "factor": {
+                      "facteur": {
                         "cransSousLaTaille": "monstrueuse"
                       }
                     }
@@ -13120,7 +13120,7 @@
                   "of": {
                     "tire": "mise"
                   },
-                  "factor": 480
+                  "facteur": 480
                 }
               }
             }
@@ -13141,7 +13141,7 @@
                   "of": {
                     "tire": "mise"
                   },
-                  "factor": 2400
+                  "facteur": 2400
                 }
               }
             }
@@ -13185,7 +13185,7 @@
               "ops": [
                 {
                   "op": "faveurAuCreancier",
-                  "level": "mineure"
+                  "niveau": "mineure"
                 }
               ]
             }
@@ -13222,7 +13222,7 @@
                     "ops": [
                       {
                         "op": "faveurAuCreancier",
-                        "level": "mineure"
+                        "niveau": "mineure"
                       }
                     ]
                   }
@@ -13255,7 +13255,7 @@
               "ops": [
                 {
                   "op": "faveurAuCreancier",
-                  "level": "majeure"
+                  "niveau": "majeure"
                 }
               ]
             }
@@ -13292,7 +13292,7 @@
                     "ops": [
                       {
                         "op": "faveurAuCreancier",
-                        "level": "majeure"
+                        "niveau": "majeure"
                       }
                     ]
                   }
@@ -13325,7 +13325,7 @@
               "ops": [
                 {
                   "op": "faveurAuCreancier",
-                  "level": "importante"
+                  "niveau": "importante"
                 }
               ]
             }
@@ -13361,7 +13361,7 @@
                     "ops": [
                       {
                         "op": "faveurAuCreancier",
-                        "level": "importante"
+                        "niveau": "importante"
                       }
                     ]
                   }
@@ -19534,7 +19534,7 @@
           },
           {
             "op": "faveurAcquise",
-            "level": "mineure",
+            "niveau": "mineure",
             "sens": "due"
           }
         ],
@@ -19584,7 +19584,7 @@
                               "sides": 10
                             }
                           },
-                          "factor": 1
+                          "facteur": 1
                         }
                       }
                     }
@@ -19650,7 +19650,7 @@
                               "sides": 10
                             }
                           },
-                          "factor": 12
+                          "facteur": 12
                         }
                       }
                     }
@@ -19746,7 +19746,7 @@
                               "sides": 10
                             }
                           },
-                          "factor": 12
+                          "facteur": 12
                         }
                       }
                     }
@@ -19842,7 +19842,7 @@
                               "sides": 10
                             }
                           },
-                          "factor": 12
+                          "facteur": 12
                         }
                       }
                     }
@@ -19938,7 +19938,7 @@
                               "sides": 10
                             }
                           },
-                          "factor": 24
+                          "facteur": 24
                         }
                       }
                     }
@@ -20004,7 +20004,7 @@
                               "sides": 10
                             }
                           },
-                          "factor": 12
+                          "facteur": 12
                         }
                       }
                     }
@@ -20071,7 +20071,7 @@
                               "sides": 10
                             }
                           },
-                          "factor": 240
+                          "facteur": 240
                         }
                       }
                     }
@@ -20197,7 +20197,7 @@
                               "sides": 10
                             }
                           },
-                          "factor": 1
+                          "facteur": 1
                         }
                       }
                     }
@@ -20263,7 +20263,7 @@
                               "sides": 10
                             }
                           },
-                          "factor": 12
+                          "facteur": 12
                         }
                       }
                     }
@@ -20359,7 +20359,7 @@
                               "sides": 10
                             }
                           },
-                          "factor": 24
+                          "facteur": 24
                         }
                       }
                     }
@@ -20425,7 +20425,7 @@
                               "sides": 10
                             }
                           },
-                          "factor": 240
+                          "facteur": 240
                         }
                       }
                     }
@@ -20491,7 +20491,7 @@
                               "sides": 10
                             }
                           },
-                          "factor": 24
+                          "facteur": 24
                         }
                       }
                     }
@@ -20558,7 +20558,7 @@
                               "sides": 10
                             }
                           },
-                          "factor": 240
+                          "facteur": 240
                         }
                       }
                     }
@@ -21912,7 +21912,7 @@
                               "sides": 10
                             }
                           },
-                          "factor": 12
+                          "facteur": 12
                         }
                       }
                     }
@@ -21991,7 +21991,7 @@
                             "sides": 10
                           }
                         },
-                        "factor": 12
+                        "facteur": 12
                       }
                     }
                   }
@@ -23052,7 +23052,7 @@
                                   "valeurCargaison": "illicite"
                                 }
                               },
-                              "factor": -1
+                              "facteur": -1
                             }
                           }
                         },
@@ -24103,7 +24103,7 @@
                             "sides": 50
                           }
                         },
-                        "factor": 240
+                        "facteur": 240
                       }
                     }
                   }
@@ -24476,7 +24476,7 @@
                             "sides": 100
                           }
                         },
-                        "factor": 240
+                        "facteur": 240
                       }
                     }
                   }
@@ -24510,7 +24510,7 @@
                           "sides": 10
                         }
                       },
-                      "factor": 400
+                      "facteur": 400
                     }
                   },
                   "puis": [
@@ -25458,7 +25458,7 @@
                   "ops": [
                     {
                       "op": "corruptionExposure",
-                      "level": "mineure",
+                      "niveau": "mineure",
                       "nature": "spirituelle"
                     }
                   ]
@@ -25613,7 +25613,7 @@
                                 "sides": 10
                               }
                             },
-                            "factor": 8
+                            "facteur": 8
                           }
                         }
                       }
@@ -25639,7 +25639,7 @@
                           "sides": 10
                         }
                       },
-                      "factor": 8
+                      "facteur": 8
                     }
                   }
                 }
@@ -25664,7 +25664,7 @@
                           "sides": 10
                         }
                       },
-                      "factor": 8
+                      "facteur": 8
                     }
                   }
                 }
@@ -25915,7 +25915,7 @@
                         "sides": 10
                       }
                     },
-                    "factor": 30
+                    "facteur": 30
                   }
                 }
               }
@@ -26111,7 +26111,7 @@
                             "sides": 10
                           }
                         },
-                        "factor": 8
+                        "facteur": 8
                       }
                     }
                   }
@@ -27083,7 +27083,7 @@
         "ops": [
           {
             "op": "corruptionExposure",
-            "level": "moderee",
+            "niveau": "moderee",
             "nature": "physique"
           }
         ]
@@ -27430,7 +27430,7 @@
                           "of": {
                             "sl": true
                           },
-                          "factor": -1
+                          "facteur": -1
                         }
                       }
                     ]
@@ -28189,7 +28189,7 @@
                       "sides": 10
                     }
                   },
-                  "factor": 240
+                  "facteur": 240
                 }
               }
             },
@@ -28367,7 +28367,7 @@
                             "sides": 10
                           }
                         },
-                        "factor": 12
+                        "facteur": 12
                       }
                     }
                   }
@@ -29013,7 +29013,7 @@
                                           "sides": 10
                                         }
                                       },
-                                      "factor": -240
+                                      "facteur": -240
                                     }
                                   }
                                 }
@@ -29064,7 +29064,7 @@
                                     "sides": 10
                                   }
                                 },
-                                "factor": -240
+                                "facteur": -240
                               }
                             }
                           }
@@ -29224,7 +29224,7 @@
                         "of": {
                           "standing": true
                         },
-                        "factor": 240
+                        "facteur": 240
                       }
                     }
                   },
@@ -29242,7 +29242,7 @@
                     "ops": [
                       {
                         "op": "faveurAcquise",
-                        "level": "importante",
+                        "niveau": "importante",
                         "sens": "due"
                       }
                     ]
@@ -29275,7 +29275,7 @@
                           "of": {
                             "standing": true
                           },
-                          "factor": 60
+                          "facteur": 60
                         }
                       }
                     },
@@ -29293,7 +29293,7 @@
                       "ops": [
                         {
                           "op": "faveurAcquise",
-                          "level": "majeure",
+                          "niveau": "majeure",
                           "sens": "due"
                         }
                       ]
@@ -29316,7 +29316,7 @@
                           "of": {
                             "standing": true
                           },
-                          "factor": 10
+                          "facteur": 10
                         }
                       }
                     },
@@ -29334,7 +29334,7 @@
                       "ops": [
                         {
                           "op": "faveurAcquise",
-                          "level": "mineure",
+                          "niveau": "mineure",
                           "sens": "due"
                         }
                       ]
@@ -30102,7 +30102,7 @@
           },
           {
             "op": "faveurAcquise",
-            "level": "mineure"
+            "niveau": "mineure"
           }
         ],
         "maison": "Beardling Apprentice : l’Assistance de l’apprenti tient en la Faveur qu’il doit"
@@ -30153,7 +30153,7 @@
                             "of": {
                               "sl": true
                             },
-                            "factor": 12
+                            "facteur": 12
                           }
                         }
                       ]
@@ -30194,7 +30194,7 @@
                 "ops": [
                   {
                     "op": "faveurAcquise",
-                    "level": "mineure",
+                    "niveau": "mineure",
                     "sens": "due"
                   }
                 ]
@@ -48984,7 +48984,7 @@
                   "of": {
                     "bonusOf": "force-mentale"
                   },
-                  "factor": 0.5
+                  "facteur": 0.5
                 }
               },
               "autour": "arrivee",
@@ -49031,7 +49031,7 @@
                   "of": {
                     "bonusOf": "force-mentale"
                   },
-                  "factor": 0.5
+                  "facteur": 0.5
                 }
               },
               "autour": "arrivee",
@@ -49059,7 +49059,7 @@
                   "of": {
                     "bonusOf": "force-mentale"
                   },
-                  "factor": 0.5
+                  "facteur": 0.5
                 }
               },
               "autour": "arrivee",
@@ -49087,7 +49087,7 @@
                   "of": {
                     "bonusOf": "force-mentale"
                   },
-                  "factor": 0.5
+                  "facteur": 0.5
                 }
               },
               "autour": "arrivee",
@@ -49115,7 +49115,7 @@
                   "of": {
                     "bonusOf": "force-mentale"
                   },
-                  "factor": 0.5
+                  "facteur": 0.5
                 }
               },
               "autour": "arrivee",
@@ -49161,7 +49161,7 @@
                   "of": {
                     "bonusOf": "force-mentale"
                   },
-                  "factor": 0.5
+                  "facteur": 0.5
                 }
               },
               "autour": "arrivee",
@@ -49189,7 +49189,7 @@
                   "of": {
                     "bonusOf": "force-mentale"
                   },
-                  "factor": 0.5
+                  "facteur": 0.5
                 }
               },
               "autour": "arrivee",
@@ -49217,7 +49217,7 @@
                   "of": {
                     "bonusOf": "force-mentale"
                   },
-                  "factor": 0.5
+                  "facteur": 0.5
                 }
               },
               "autour": "arrivee",
@@ -49245,7 +49245,7 @@
                   "of": {
                     "bonusOf": "force-mentale"
                   },
-                  "factor": 0.5
+                  "facteur": 0.5
                 }
               },
               "autour": "arrivee",
@@ -49291,7 +49291,7 @@
                   "of": {
                     "bonusOf": "force-mentale"
                   },
-                  "factor": 0.5
+                  "facteur": 0.5
                 }
               },
               "autour": "arrivee",
@@ -49319,7 +49319,7 @@
                   "of": {
                     "bonusOf": "force-mentale"
                   },
-                  "factor": 0.5
+                  "facteur": 0.5
                 }
               },
               "autour": "arrivee",
@@ -49347,7 +49347,7 @@
                   "of": {
                     "bonusOf": "force-mentale"
                   },
-                  "factor": 0.5
+                  "facteur": 0.5
                 }
               },
               "autour": "arrivee",
@@ -49375,7 +49375,7 @@
                   "of": {
                     "bonusOf": "force-mentale"
                   },
-                  "factor": 0.5
+                  "facteur": 0.5
                 }
               },
               "autour": "arrivee",
@@ -50073,7 +50073,7 @@
                           "sides": 10
                         }
                       },
-                      "factor": 12
+                      "facteur": 12
                     }
                   }
                 },
@@ -50633,7 +50633,7 @@
                                 "sides": 10
                               }
                             },
-                            "factor": 240
+                            "facteur": 240
                           }
                         }
                       },
@@ -50810,7 +50810,7 @@
                                 "sides": 10
                               }
                             },
-                            "factor": 240
+                            "facteur": 240
                           }
                         }
                       },
@@ -51603,7 +51603,7 @@
               "ops": [
                 {
                   "op": "corruptionExposure",
-                  "level": "mineure",
+                  "niveau": "mineure",
                   "nature": "spirituelle"
                 }
               ]
@@ -60822,7 +60822,7 @@
                 "of": {
                   "sl": "incantation"
                 },
-                "factor": 10
+                "facteur": 10
               }
             }
           },
@@ -60834,7 +60834,7 @@
                 "of": {
                   "sl": "incantation"
                 },
-                "factor": 10
+                "facteur": 10
               }
             }
           }

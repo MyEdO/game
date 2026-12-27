@@ -37,7 +37,7 @@ describe('les runes et leurs formes au Codex', () => {
   const runique = catalogueAvec({
     'trappings.json': [objet('support-fx'), objet('voisin-fx'), objet('etendu-fx'), objet('enclume-fx', { modsDOuvrage: [{ skill: { id: 'forgeage-de-runes' }, valeur: 20 }] })],
     'artefacts.json': [{ id: 'forme-fx', type: 'artefacts', label: 'Forme fx', source, maison: 'raison-fx', runique: {
-      supports: { groupes: ['escrime'], matiere: 'metal', objets: ['support-fx'] }, voisins: { objets: ['voisin-fx'] }, malusDesVoisins: -20, etendueA: ['etendu-fx'], rayonMeters: 6, supportsAuRayonDouble: ['support-fx'],
+      supports: { groupes: ['escrime'], matiere: 'metal', objets: ['support-fx'] }, voisins: { objets: ['voisin-fx'] }, malusDesVoisins: -20, etendueA: ['etendu-fx'], radiusM: 6, supportsAuRayonDouble: ['support-fx'],
     } }],
     'qualities.json': [
       qualite('rune-fx', { artefacts: ['forme-fx'], rune: { dr: 10 } }), qualite('reine-fx', { artefacts: ['forme-fx'], rune: { dr: 20, majeure: true } }), qualite('trouvee-fx', { artefacts: ['forme-fx'], rune: {} }),

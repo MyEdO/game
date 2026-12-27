@@ -161,11 +161,11 @@ export const scheduleShape = {
   /** Date impériale ABSOLUE (année défaut = année courante de la partie). */
   atDate: nommerChamps(z
     .strictObject({
-      year: z.number().optional(),
+      annee: z.number().optional(),
       jour: jourDuCalendrierSchema,
-      hour: z.number().optional(),
+      heure: z.number().optional(),
       minute: z.number().optional(),
-    }), { year: { label: "année" }, jour: { label: "jour" }, hour: { label: "heure" }, minute: { label: "minute" } })
+    }), { annee: { label: "année" }, jour: { label: "jour" }, heure: { label: "heure" }, minute: { label: "minute" } })
     .optional(),
   atHour: z.number().optional(),
   atMinute: z.number().optional(),
@@ -306,23 +306,23 @@ export const setTimeSchema = nommerChamps(z
   .strictObject({
     type: z.literal('setTime'),
     phase: dayPhaseIdSchema.optional(),
-    hour: z.number().optional(),
+    heure: z.number().optional(),
     minute: z.number().optional(),
   })
   .superRefine((v, ctx) => {
     const parPhase = v.phase !== undefined;
-    const parHeure = v.hour !== undefined;
+    const parHeure = v.heure !== undefined;
     if (parPhase === parHeure) {
       ctx.addIssue({
         code: 'custom',
         message: "setTime : exactement l'un de `phase` ou `hour` (jamais les deux, jamais aucun)",
-        path: parPhase ? ['hour'] : ['phase'],
+        path: parPhase ? ['heure'] : ['phase'],
       });
     }
     if (v.minute !== undefined && !parHeure) {
       ctx.addIssue({ code: 'custom', message: 'setTime : `minute` ne se pose qu\'avec `hour`', path: ['minute'] });
     }
-  }), { type: { label: "type"  }, phase: { label: "phase"  }, hour: { label: "heure" }, minute: { label: "minute" } });
+  }), { type: { label: "type"  }, phase: { label: "phase"  }, heure: { label: "heure" }, minute: { label: "minute" } });
 
 /** Ouvre la boutique d'un marchand de la scène (`MARCHANDS_DE_LA_SCENE`) — permet d'inclure le Marchand dans un
  *  dialogue (ex. choix « Montrez-moi vos marchandises »). #2 */
@@ -454,10 +454,10 @@ export const restoreFortuneSchema = nommerChamps(z.strictObject({ type: z.litera
 /** LDB 18 l.296 ; LDB 66 ; LDB 21 l.95 */
 export const restSchema = nommerChamps(z.strictObject({
   type: z.literal('rest'),
-  days: z.number().optional(),
+  jours: z.number().optional(),
   lodging: z.enum(['auberge', 'maison', 'camp']).optional(),
   qualiteDuRepos: qualiteDeReposSchema.optional(),
-}), { type: { label: "type"  }, days: { label: "jours" }, lodging: { label: "couchage"  }, qualiteDuRepos: { label: "qualité"  } });
+}), { type: { label: "type"  }, jours: { label: "jours" }, lodging: { label: "couchage"  }, qualiteDuRepos: { label: "qualité"  } });
 
 /** LDB 21 l.95 */
 export const inflictNightmaresSchema = nommerChamps(z.strictObject({ type: z.literal('inflictNightmares'), heroId: z.string().optional() }), { type: { label: "type"  }, heroId: { label: "héros" , texte: { regime: "technique"} } });
@@ -487,18 +487,18 @@ export const inflictDiseaseSchema = nommerChamps(z.strictObject({
 /** LDB 18 l.338-343 */
 export const inflictHungerSchema = nommerChamps(z.strictObject({
   type: z.literal('inflictHunger'),
-  days: z.number().optional(),
+  jours: z.number().optional(),
   target: effectTargetSchema.optional(),
   heroId: z.string().optional(),
-}), { type: { label: "type"  }, days: { label: "jours" }, target: { label: "cible"  }, heroId: { label: "héros" , texte: { regime: "technique"} } });
+}), { type: { label: "type"  }, jours: { label: "jours" }, target: { label: "cible"  }, heroId: { label: "héros" , texte: { regime: "technique"} } });
 
 /** LDB 18 l.338-343 */
 export const inflictThirstSchema = nommerChamps(z.strictObject({
   type: z.literal('inflictThirst'),
-  days: z.number().optional(),
+  jours: z.number().optional(),
   target: effectTargetSchema.optional(),
   heroId: z.string().optional(),
-}), { type: { label: "type"  }, days: { label: "jours" }, target: { label: "cible"  }, heroId: { label: "héros" , texte: { regime: "technique"} } });
+}), { type: { label: "type"  }, jours: { label: "jours" }, target: { label: "cible"  }, heroId: { label: "héros" , texte: { regime: "technique"} } });
 
 /** LDB 18 l.326-334 */
 export const exposureNightSchema = nommerChamps(z.strictObject({
@@ -540,7 +540,7 @@ export const fallSchema = nommerChamps(z.strictObject({
 /** Mise en scène (Lot L) : règle le niveau de LUMIÈRE de la scène (0 = noir, 1 = plein jour) — « les
  *  lumières baissent, le rideau se lève ». Lu par le rendu (overlay d'assombrissement). Générique :
  *  tout intérieur (donjon, salle, théâtre). null implicite = auto (horloge/ambiance) tant qu'aucun setLight. */
-export const setLightSchema = nommerChamps(z.strictObject({ type: z.literal('setLight'), level: z.number() }), { type: { label: "type"  }, level: { label: "niveau" } });
+export const setLightSchema = nommerChamps(z.strictObject({ type: z.literal('setLight'), niveau: z.number() }), { type: { label: "type"  }, niveau: { label: "niveau" } });
 
 /** Porte dynamique (brouillard de guerre) : ouvre/ferme la porte de l'arête (x,y,side), et/ou RÉVÈLE
  *  une porte secrète (`setDoorRevealed`, `EDO 08 l.404`) — `revealed` s'applique AVANT `open` —, et/ou
@@ -586,10 +586,10 @@ export const giveSinSchema = nommerChamps(z.strictObject({
 /** LDB 19 l.25-75 */
 export const corruptionExposureSchema = nommerChamps(z.strictObject({
   type: z.literal('corruptionExposure'),
-  level: exposureLevelSchema,
+  niveau: exposureLevelSchema,
   nature: natureDInfluenceSchema,
   heroId: z.string().optional(),
-}), { type: { label: "type"  }, level: { label: "niveau"  }, nature: { label: "nature de l’Influence" }, heroId: { label: "héros" , texte: { regime: "technique"} } });
+}), { type: { label: "type"  }, niveau: { label: "niveau"  }, nature: { label: "nature de l’Influence" }, heroId: { label: "héros" , texte: { regime: "technique"} } });
 
 /** Exposition HYDRIQUE (`MSRC 16` p.91 — « Maladies transmises par l'eau ») : Test de **Résistance
  *  Intermédiaire (+0)** modifié (tableau 1 « Source d'eau » = `source`, choix d'auteur de la zone
@@ -641,7 +641,7 @@ export const sessionEndSchema = nommerChamps(z.strictObject({ type: z.literal('s
 export const openCharacterCreatorSchema = nommerChamps(z.strictObject({ type: z.literal('openCharacterCreator') }), { type: { label: "type"  } });
 
 /** LDB 22 l.5 ; LDB 23 l.5-19 */
-export const interludeSchema = nommerChamps(z.strictObject({ type: z.literal('interlude'), weeks: z.number().optional() }), { type: { label: "type"  }, weeks: { label: "semaines" } });
+export const interludeSchema = nommerChamps(z.strictObject({ type: z.literal('interlude'), semaines: z.number().optional() }), { type: { label: "type"  }, semaines: { label: "semaines" } });
 
 /** Engage à gages la personne `personne`, l'expert que connaît le preneur (`expert`, `Combatant.expertConnu`) ou le
  *  personnage `entite` de la scène, à son nom, son sexe et son parcours de carrière, et qui la quitte (MyEdO/game#7827), à gages
@@ -731,9 +731,9 @@ export const intriguerSchema = nommerChamps(z.strictObject({
 export const grantFavorSchema = proseNommee(nommerChamps(z.strictObject({
   type: z.literal('grantFavor'),
   heroId: z.string().optional(),
-  level: favorLevelSchema,
+  niveau: favorLevelSchema,
   owedTo: z.string(),
-}), { type: { label: "type"  }, heroId: { label: "héros" , texte: { regime: "technique"} }, level: { label: "niveau"  }, owedTo: { label: "bénéficiaire" , texte: { regime: "designation"} } }), 'grantFavor.desc');
+}), { type: { label: "type"  }, heroId: { label: "héros" , texte: { regime: "technique"} }, niveau: { label: "niveau"  }, owedTo: { label: "bénéficiaire" , texte: { regime: "designation"} } }), 'grantFavor.desc');
 
 /** `rattrapes` : les ops que subit chaque héros poursuivi que ses poursuivants rejoignent, à la place d'une rencontre.
  *  LDB 15 l.88-108 ; Salzenmund 65 l.66 */

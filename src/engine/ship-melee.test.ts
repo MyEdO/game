@@ -12,13 +12,13 @@ import { RANGEES_DE_REGLE } from './ruleRefs';
 import { catalogueDeTest, livreDe, NAVIGATION_DE_TEST, REGLES_DES_FLUX, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 
 const source = { book: 'livre-de-test', page: 1 };
-const navire = (id: string, lengthM: number, voie: 'maritime' | 'terrestre' = 'maritime'): NonNullable<LivreDeTest['vehicles.json']>[number] => ({
+const navire = (id: string, longueurM: number, voie: 'maritime' | 'terrestre' = 'maritime'): NonNullable<LivreDeTest['vehicles.json']>[number] => ({
   id, label: id, type: 'vehicles', source,
   hull: { char: { endurance: 40, B: 60 }, bodyShape: 'vehicule' }, voies: [{ voie: { id: voie } }],
-  manoeuvre: 0, ship: { crew: 1, lengthM, capacity: 10, traits: [] },
+  manoeuvre: 0, ship: { crew: 1, longueurM, capacity: 10, traits: [] },
 });
 const bande = (id: 'minuscule' | 'moyenne' | 'enorme', min: number, max: number | null) =>
-  ({ id, size: id, lengthM: { min, max }, crew: 1, costGold: 10, e: 30, b: 10, capacity: 10, propulsions: [{ propulsion: { id: 'avirons' as const }, m: 2, crew: 1 }], source });
+  ({ id, size: id, longueurM: { min, max }, crew: 1, costGold: 10, e: 30, b: 10, capacity: 10, propulsions: [{ propulsion: { id: 'avirons' as const }, m: 2, crew: 1 }], source });
 
 const neutre = { minuscule: 0, tresPetite: 0, petite: 0, moyenne: 0, grande: 0, enorme: 0, monstrueuse: 0 };
 /** Trois navires de longueurs déclarées, et la colonne « Taille » qui les classe (MDG 12 l.125-131) ; `appareil-temoin`,

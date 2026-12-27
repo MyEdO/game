@@ -28,7 +28,7 @@ import { garanti } from '../lib/garanti';
 
 type MaladieDuBanc = NonNullable<LivreDeTest['maladies.json']>[number];
 const source = { book: 'livre-de-base', page: 188 };
-const dixJours = { dice: { n: 1, sides: 10 }, unit: 'days' } as const;
+const dixJours = { dice: { n: 1, sides: 10 }, unite: 'days' } as const;
 const maladie = (id: string, details: Partial<MaladieDuBanc> = {}): MaladieDuBanc => ({
   type: 'maladies', id, label: id, source, contractDifficulty: 'intermediaire', incubation: dixJours, duration: dixJours, symptoms: [], ...details,
 });
@@ -89,7 +89,7 @@ const catalogue = catalogueDeTest({
   },
   'maladies.json': [
     maladie('tenace-du-banc', { symptoms: [{ symptom: persistant, difficulty: 'intermediaire' }] }),
-    maladie('roulis-du-banc', { duration: { dice: { n: 0, sides: 0, plus: 1 }, unit: 'hours' }, endTestDifficulty: 'intermediaire' }),
+    maladie('roulis-du-banc', { duration: { dice: { n: 0, sides: 0, plus: 1 }, unite: 'hours' }, endTestDifficulty: 'intermediaire' }),
     maladie('pourriture-du-banc', { symptoms: [{ symptom: perte, localisation: 'jambe' }] }),
     maladie('gangrene-du-banc', { symptoms: [{ symptom: perte }] }),
     maladie(septicemie),

@@ -18,7 +18,7 @@ describe('le comptoir de Lustrie', () => {
       }]);
       expect(etat.party).toHaveLength(4);
       expect(etat.tenants[COLONIE]).toEqual({ compagnie: { id: etat.compagnieDuGroupe } });
-      expect(etat.interlude?.weeks).toBe(1);
+      expect(etat.interlude?.semaines).toBe(1);
       expect(etat.vessel).toMatchObject({ vehicleId: 'cogue', escale: COLONIE });
       expect(domainesEnVue(etat).find((d) => d.ici)).toMatchObject({
         id: COLONIE, taille: 1, richesse: 1, fret: [{ enc: 200 }],

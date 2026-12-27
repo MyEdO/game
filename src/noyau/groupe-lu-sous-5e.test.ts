@@ -138,7 +138,7 @@ describe('les spécialisations du Groupe lu se désignent sous le Groupe cible',
   });
 
   it('un héros 5e sous un catalogue 4e garde le Groupe lu : le cœur de la partie tranche, pas l’édition du héros', () => {
-    const niveau = { level: 1, skills: [{ id: 'corps-a-corps', spec: LU }], talents: [] } as unknown as NiveauDeCarriere;
+    const niveau = { niveau: 1, skills: [{ id: 'corps-a-corps', spec: LU }], talents: [] } as unknown as NiveauDeCarriere;
     expect(competencesDeCarriere(niveau, combattantDeTest({ progression: '5e' }), {}, C4)[0]?.designee?.spec).toBe(LU);
     expect(poolDuJoker('skill', { id: 'corps-a-corps', spec: 'any' }, C4)).toContain(LU);
     expect(poolDuJoker('skill', { id: 'corps-a-corps', spec: 'any' }, C5)).not.toContain(LU);

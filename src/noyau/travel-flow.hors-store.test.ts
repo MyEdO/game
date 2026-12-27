@@ -1273,8 +1273,8 @@ describe('péril d’auteur qui émet une révélation, dernière étape du jour
         {
           id: MALADIE, type: 'maladies', label, desc: 'Une fièvre.',
           source: { book: 'livre-du-banc', page: 1 }, contractDifficulty: 'intermediaire',
-          incubation: { dice: { n: 1, sides: 10 }, unit: 'days' },
-          duration: { dice: { n: 1, sides: 10 }, unit: 'days' },
+          incubation: { dice: { n: 1, sides: 10 }, unite: 'days' },
+          duration: { dice: { n: 1, sides: 10 }, unite: 'days' },
           symptoms: [],
         },
       ],
@@ -1367,7 +1367,7 @@ describe('péril d’auteur qui émet une révélation, dernière étape du jour
       expect([get().pendingCascade?.purpose, get().pendingCascade?.cursor], `la carte d’entretien est au curseur du slot (${etat()})`).toEqual(['upkeep', 0]);
       expect(get().suspendedCascades.map((c) => [c.purpose, c.cursor, c.participants.length]), `le jour attend en pile, fini (${etat()})`).toEqual([['travelDay', 2, 2]]);
     };
-    expect(jouerLeJour([{ type: 'setTime', hour: 6 }], carteAuSlot), 'la carte, seule, une fois').toEqual(['upkeep']);
+    expect(jouerLeJour([{ type: 'setTime', heure: 6 }], carteAuSlot), 'la carte, seule, une fois').toEqual(['upkeep']);
   });
 });
 
@@ -1486,7 +1486,7 @@ describe('Rencontre d’Étape porteuse d’une conséquence : jouée sous la jo
       'books.json': [...fond['books.json'], { id: source.book, type: 'books', label: 'Rencontres au gué', abbr: 'TEST', language: 'VF', folder: null }],
       'maladies.json': [...fond['maladies.json'] ?? [], {
         id: MALADIE, type: 'maladies', label: 'Fièvre du gué', desc: 'Une fièvre.', source, contractDifficulty: 'intermediaire',
-        incubation: { dice: { n: 1, sides: 10 }, unit: 'days' }, duration: { dice: { n: 1, sides: 10 }, unit: 'days' }, symptoms: [],
+        incubation: { dice: { n: 1, sides: 10 }, unite: 'days' }, duration: { dice: { n: 1, sides: 10 }, unite: 'days' }, symptoms: [],
       }],
       ...LIVRE_DES_PROFILS,
       'tables.json': avecLesTablesDEtape(fond['tables.json'], { n: 1, sides: 6 }, (c) => (c === 'positives' ? [rangee('gue-positif')] : c === 'fortuites' ? [rangee('gue-fortuit')] : [rangee('gue-dangereux')])),
@@ -2187,7 +2187,7 @@ describe('Rester aux aguets, de l’Étape au combat (#4154)', () => {
   });
 
   it('l’embuscade configurée après minuit reste couverte si l’Étape n’a pas changé', () => {
-    miseEnPlace({ ...embuscade, perils: [{ label: 'Retard jusqu’à l’aube', chancePct: 100, effects: [{ type: 'setTime', hour: 6 }] }] });
+    miseEnPlace({ ...embuscade, perils: [{ label: 'Retard jusqu’à l’aube', chancePct: 100, effects: [{ type: 'setTime', heure: 6 }] }] });
     const jour = dayIndex(get().gameTime);
     const { etapes, test } = draineEtJoueLeTest(poser(21), 92);
     expect(test).toMatchObject({ roll: 92, success: false });

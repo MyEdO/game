@@ -3905,7 +3905,7 @@
             "kind": "effet",
             "effet": {
              "type": "interlude",
-             "weeks": 2
+             "semaines": 2
             }
            },
            {
@@ -6638,7 +6638,7 @@
          "h": 10
         }
        ],
-       "levels": 1,
+       "niveaux": 1,
        "profile": "gable",
        "pitchDeg": 30,
        "material": {
@@ -6656,7 +6656,7 @@
          "h": 11
         }
        ],
-       "levels": 1,
+       "niveaux": 1,
        "profile": "gable",
        "pitchDeg": 30,
        "material": {
@@ -6674,7 +6674,7 @@
          "h": 9
         }
        ],
-       "levels": 1,
+       "niveaux": 1,
        "profile": "gable",
        "pitchDeg": 30,
        "material": {
@@ -6692,7 +6692,7 @@
          "h": 9
         }
        ],
-       "levels": 1,
+       "niveaux": 1,
        "profile": "gable",
        "pitchDeg": 38,
        "material": {
@@ -18531,7 +18531,7 @@
         "kind": "effet",
         "effet": {
          "type": "corruptionExposure",
-         "level": "mineure",
+         "niveau": "mineure",
          "nature": "spirituelle"
         }
        },
@@ -26718,7 +26718,7 @@
          "h": 3
         }
        ],
-       "levels": 1,
+       "niveaux": 1,
        "profile": "gable",
        "ridge": "x",
        "pitchDeg": 28,
@@ -26737,7 +26737,7 @@
          "h": 3
         }
        ],
-       "levels": 1,
+       "niveaux": 1,
        "profile": "gable",
        "ridge": "x",
        "pitchDeg": 28,
@@ -26756,7 +26756,7 @@
          "h": 3
         }
        ],
-       "levels": 1,
+       "niveaux": 1,
        "profile": "gable",
        "ridge": "x",
        "pitchDeg": 28,
@@ -26775,7 +26775,7 @@
          "h": 4
         }
        ],
-       "levels": 1,
+       "niveaux": 1,
        "profile": "gable",
        "pitchDeg": 28,
        "material": {
@@ -26793,7 +26793,7 @@
          "h": 3
         }
        ],
-       "levels": 1,
+       "niveaux": 1,
        "profile": "gable",
        "ridge": "x",
        "pitchDeg": 28,

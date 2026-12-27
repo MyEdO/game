@@ -24,7 +24,7 @@ const isNumericLike = (v: unknown): boolean =>
 const isThrownFormula = (v: unknown): boolean => typeof v === 'string' && /^BF(x\d+)?$/.test(v.trim());
 const isBfSpec = (v: unknown): v is { bf: number } => typeof v === 'object' && v != null && typeof (v as { bf?: unknown }).bf === 'number';
 const isAmmoMod = (v: unknown): boolean => typeof v === 'object' && v != null &&
-  ((typeof (v as { mult?: unknown }).mult === 'number') !== (typeof (v as { add?: unknown }).add === 'number'));
+  ((typeof (v as { facteur?: unknown }).facteur === 'number') !== (typeof (v as { add?: unknown }).add === 'number'));
 
 describe('trappings — invariant Allonge (reach) ⊥ Portée (range)', () => {
   it('AUCUN `reach` numérique ni formule de Portée « BFxN » (type menteur éliminé)', () => {

@@ -146,7 +146,7 @@ describe('#4257 — références d’objet de campagne jouées par les GameOps',
       entree: 'la reprise après un dé',
       donner: (op: DonPrive) => {
         jouer([
-          { op: 'zone', shape: 'disc', radiusMeters: 1, durationRounds: { dice: { n: 1, sides: 10 } } },
+          { op: 'zone', shape: 'disc', radiusM: 1, durationRounds: { dice: { n: 1, sides: 10 } } },
           op,
         ]);
         expect(objetPriveRecu()).toBeUndefined();
@@ -248,7 +248,7 @@ describe('#4257 — références d’objet de campagne jouées par les GameOps',
   it('reconstruit le résolveur de la feuille après un dé ouvert à la porte', () => {
     loadCampaign();
     jouer([
-      { op: 'zone', shape: 'disc', radiusMeters: 1, durationRounds: { dice: { n: 1, sides: 10 } } },
+      { op: 'zone', shape: 'disc', radiusM: 1, durationRounds: { dice: { n: 1, sides: 10 } } },
       don,
     ]);
     expect(objetRecu()).toBeUndefined();

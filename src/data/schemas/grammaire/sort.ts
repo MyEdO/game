@@ -39,7 +39,7 @@ import {
 export const spellRangeSchema = z.discriminatedUnion('kind', [
   nommerChamps(z.strictObject({ kind: z.literal('self') }), { kind: { label: 'Type' } }, { label: 'Vous' }),
   nommerChamps(z.strictObject({ kind: z.literal('touch') }), { kind: { label: 'Type' } }, { label: 'Contact' }),
-  nommerChamps(z.strictObject({ kind: z.literal('distance'), value: formuleSansTirageSchema, unit: z.enum(['m', 'km']) }), { kind: { label: 'Type' }, value: { label: 'Valeur' }, unit: { label: 'Unité' } }, { label: 'Distance' }),
+  nommerChamps(z.strictObject({ kind: z.literal('distance'), value: formuleSansTirageSchema, unite: z.enum(['m', 'km']) }), { kind: { label: 'Type' }, value: { label: 'Valeur' }, unite: { label: 'Unité' } }, { label: 'Distance' }),
   nommerChamps(z.strictObject({
     kind: z.literal('special'), text: z.string(),
     /** Le Sort est posé sur un objet, dont la magie n'est pas un maléfice de qui le porte. RM 48 l.45 */
@@ -55,13 +55,13 @@ export const spellTargetSchema = z.discriminatedUnion('kind', [
     .superRefine((t, ctx) => refuserLesLecturesDuDR(ctx, 'affects', t.affects, true)), { kind: { label: 'Type' }, n: { label: 'Nombre' }, affects: { label: 'Cibles admises' }, morts: { label: 'Vise aussi un cadavre' }, maximum: { label: 'Maximum', hint: 'La Surincantation n’ajoute aucune cible' } }, { label: 'Cibles' }),
   nommerChamps(z.strictObject({
     kind: z.literal('area'),
-    /** La dimension que `meters` nomme, celle que la Cible du sort chiffre et que l'axe Zone de Surincantation multiplie
-     *  (LDB 47 l.15). Une ligne part du lanceur vers la visée : `ligne-largeur`, `meters` = largeur et longueur = portée
-     *  effective (LRCC 23 l.381) ; `ligne-longueur`, `meters` = longueur et `largeur` requise (LRCC 23 l.191, l.195). */
+    /** La dimension que `metres` nomme, celle que la Cible du sort chiffre et que l'axe Zone de Surincantation multiplie
+     *  (LDB 47 l.15). Une ligne part du lanceur vers la visée : `ligne-largeur`, `metres` = largeur et longueur = portée
+     *  effective (LRCC 23 l.381) ; `ligne-longueur`, `metres` = longueur et `largeurM` requise (LRCC 23 l.191, l.195). */
     span: enumNomme({ radius: 'rayon', diameter: 'diamètre', 'ligne-largeur': 'ligne, largeur nommée', 'ligne-longueur': 'ligne, longueur nommée' }),
-    meters: formuleSansTirageSchema,
+    metres: formuleSansTirageSchema,
     /** Largeur en mètres d'une ligne `ligne-longueur`, refusée ailleurs. LRCC 23 l.195 */
-    largeur: formuleSansTirageSchema.optional(),
+    largeurM: formuleSansTirageSchema.optional(),
     anchor: z.literal('target').optional(),
     excludesCaster: z.boolean().optional(),
     /** Sans adversaire dans la zone, elle frappe le lanceur seul. CRB 067 l.350 */
@@ -79,8 +79,8 @@ export const spellTargetSchema = z.discriminatedUnion('kind', [
   }).superRefine((t, ctx) => {
     refuserLesLecturesDuDR(ctx, 'affects', t.affects, true);
     const ligne = t.span === 'ligne-largeur' || t.span === 'ligne-longueur';
-    if ((t.span === 'ligne-longueur') !== (t.largeur !== undefined))
-      ctx.addIssue({ code: 'custom', path: ['largeur'], message: 'une ligne « ligne-longueur » porte sa largeur, et elle seule.' });
+    if ((t.span === 'ligne-longueur') !== (t.largeurM !== undefined))
+      ctx.addIssue({ code: 'custom', path: ['largeurM'], message: 'une ligne « ligne-longueur » porte sa largeur, et elle seule.' });
     if (ligne && t.anchor !== undefined)
       ctx.addIssue({ code: 'custom', path: ['anchor'], message: 'une ligne part du lanceur : sans « anchor ».' });
     if (t.anchor === 'target' && t.choixDeCibles)
@@ -88,8 +88,8 @@ export const spellTargetSchema = z.discriminatedUnion('kind', [
   }), {
     kind: { label: 'Type' },
     span: { label: 'Envergure' },
-    meters: { label: 'Mètres' },
-    largeur: { label: 'Largeur en mètres' },
+    metres: { label: 'Mètres' },
+    largeurM: { label: 'Largeur en mètres' },
     anchor: { label: 'Ancre sur la cible' },
     excludesCaster: { label: 'Lanceur exclu' },
     lanceurSansEnnemi: { label: 'Frappe le lanceur, sans ennemi dans la zone' },
@@ -289,9 +289,9 @@ const valeursDOptionSchema = nommerChamps(z.strictObject({
 const ajoutsDOptionSchema = nommerChamps(z.strictObject({
   zone: formuleSansTirageSchema.optional(),
   cibles: formuleSansTirageSchema.optional(),
-  duree: formuleSansTirageSchema.optional(),
+  duration: formuleSansTirageSchema.optional(),
   /** Les mètres du mur que le sort pose. VDM 04 l.359 ; LDB 47 l.471 */
-  lengthMeters: formuleSansTirageSchema.optional(),
+  longueurM: formuleSansTirageSchema.optional(),
   largeurM: formuleSansTirageSchema.optional(),
   hauteurM: formuleSansTirageSchema.optional(),
 }).superRefine((v, ctx) => {
@@ -299,8 +299,8 @@ const ajoutsDOptionSchema = nommerChamps(z.strictObject({
 }), {
   zone: { label: 'Mètres de Zone d’Effet' },
   cibles: { label: 'Cibles' },
-  duree: { label: 'Durée', hint: 'Dans l’unité de la Durée du sort' },
-  lengthMeters: { label: 'Longueur du mur (m)' },
+  duration: { label: 'Durée', hint: 'Dans l’unité de la Durée du sort' },
+  longueurM: { label: 'Longueur du mur (m)' },
   largeurM: { label: 'Largeur du mur (m)' },
   hauteurM: { label: 'Hauteur du mur (m)' },
 });
@@ -475,8 +475,8 @@ export const chiffresDuTestSchema = listeSansCle(z.array(nommerChamps(z.strictOb
     nommerChamps(z.strictObject({ valeur: z.number().int().min(1).max(100) }), { valeur: { label: 'résultat exact' } }),
     nommerChamps(z.strictObject({ echec: z.literal(true) }), { echec: { label: 'Test raté' } }),
   ]),
-  zone: nommerChamps(z.strictObject({ rayon: formuleSansTirageSchema, onlyGroups: refs('groupe', { sousListe: CIBLE_D_APPARTENANCE, min: 1 }).optional() }), {
-    rayon: { label: 'rayon (m)' },
+  zone: nommerChamps(z.strictObject({ radiusM: formuleSansTirageSchema, onlyGroups: refs('groupe', { sousListe: CIBLE_D_APPARTENANCE, min: 1 }).optional() }), {
+    radiusM: { label: 'rayon (m)' },
     onlyGroups: { label: 'Groupes concernés' },
   }).optional(),
   ops: executeesDe(mecaniqueDe({ opsDuWalkerDeCombat: 'admis' }).gameOp).optional(),
@@ -515,7 +515,7 @@ export const foulePorteeSchema = nommerChamps(z.strictObject({
     compteDUnEtatSchema,
     structureDuDomaine(nommerChamps(z.strictObject({ groupes: listeSansCle(z.array(groupeCompteSchema).min(1)) }), { groupes: { label: 'Groupes', hint: 'Le lanceur ne se compte pas' } }, { label: 'Des combattants' }), FOULE_D_UN_DOMAINE),
   ]),
-  rayon: formuleSansTirageSchema,
+  radiusM: formuleSansTirageSchema,
   tests: z.array(testDeFouleSchema).min(1).optional(),
   mod: z.number().optional(),
   dr: z.number().int().optional(),
@@ -527,7 +527,7 @@ export const foulePorteeSchema = nommerChamps(z.strictObject({
   if (v.isole !== undefined && !('groupes' in v.compte)) ctx.addIssue({ code: 'custom', path: ['isole'], message: 'l’isolement se juge sur des Groupes, jamais sur un État.' });
 }), {
   compte: { label: 'Ce qui se compte' },
-  rayon: { label: 'rayon (m)' },
+  radiusM: { label: 'rayon (m)' },
   tests: { label: 'Tests', hint: 'Vide : l’Incantation et la Focalisation' },
   mod: { label: 'modificateur par unité' },
   dr: { label: 'DR par unité' },
@@ -538,7 +538,7 @@ export const foulePorteeSchema = nommerChamps(z.strictObject({
 /** La table des Imparfaites d'un Domaine, et ce que chaque unité de sa foule ajoute au jet. TT 11 l.23 */
 const imparfaitesDuDomaineSchema = nommerChamps(z.strictObject({
   table: ref('tableDImparfaite'),
-  foule: nommerChamps(z.strictObject({ rayon: formuleSansTirageSchema, mod: z.number().int() }), { rayon: { label: 'rayon (m)' }, mod: { label: 'ajout au jet, par unité' } }).optional(),
+  foule: nommerChamps(z.strictObject({ radiusM: formuleSansTirageSchema, mod: z.number().int() }), { radiusM: { label: 'rayon (m)' }, mod: { label: 'ajout au jet, par unité' } }).optional(),
 }), { table: { label: 'Table' }, foule: { label: 'Ajout de la foule', hint: 'Les unités que compte le Domaine (`castBonus`)' } });
 
 /** Ce que risque qui n'est d'aucun des Groupes `sauf`, à un Test manqué sur un Sort de ce Domaine ou un objet de son énergie : une

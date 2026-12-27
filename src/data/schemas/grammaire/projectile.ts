@@ -30,14 +30,14 @@ const typeDuSouffleDuDomaineSchema = structureDuDomaine(nommerChamps(z.strictObj
 export const souffleDuSortSchema = structureDuDomaine(nommerChamps(z.strictObject({
   indice: formuleSansTirageSchema,
   range: formuleSansTirageSchema.optional(),
-  rayon: formuleSansTirageSchema.optional(),
+  radiusM: formuleSansTirageSchema.optional(),
   sansOpposition: z.literal(true).optional(),
   fumee: formuleSansTirageSchema.optional(),
   types: z.array(typeDuSouffleDuDomaineSchema).optional(),
 }), {
   indice: { label: 'Dégâts', hint: 'Les Dégâts du Souffle, avant ceux que tout Projectile magique ajoute' },
   range: { label: 'Portée de la cible visée, en mètres', hint: 'Absente : la Portée du Sort' },
-  rayon: { label: 'Rayon autour de la cible visée, en mètres', hint: 'Absent : celui du Trait Souffle' },
+  radiusM: { label: 'Rayon autour de la cible visée, en mètres', hint: 'Absent : celui du Trait Souffle' },
   sansOpposition: { label: 'Sans Test opposé', hint: 'Le Souffle touche sans jet du lanceur ni Esquive' },
   fumee: { label: 'Rounds de fumée', hint: 'Ce que dure la fumée d’un Souffle de Fumée ; absents : ceux du Trait Souffle' },
   types: { label: 'Type selon le Domaine', hint: 'Le Type que donne le Domaine qui sert au lancer, avec ses Dégâts en plus' },

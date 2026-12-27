@@ -495,7 +495,7 @@ function jouerLOpDeLEntreprise(get: Get, set: Set, o: OpDeLEntreprise, heroId: s
       ecrire((x) => entrepriseMajoree(x, o.facteur));
       return entree({ nature: 'interetMajore', facteur: o.facteur, creancier: dette.creancier });
     case 'faveurAuCreancier':
-      if (dette) get().accorderLaFaveur(heroId, o.level, dette.creancier, t('favor.creancier.desc', { creancier: dette.creancier }), 'due');
+      if (dette) get().accorderLaFaveur(heroId, o.niveau, dette.creancier, t('favor.creancier.desc', { creancier: dette.creancier }), 'due');
       return [];
     case 'entrepriseSaisie':
       if (!dette) return [];
@@ -643,7 +643,7 @@ function recevoirLaGrace(get: Get, set: Set, ref: RefDeLieu, o: Extract<OpDeLEnt
 function choisirUneFaveur(get: Get, set: Set, heroId: string, investisseurs: readonly string[], creancier: string | undefined): EntreeDuJournal[] {
   const faveurs = (get().favors ?? []).filter((f) => f.sens === 'due' && (f.heroId === heroId || (creancier !== undefined && f.owedTo === creancier && investisseurs.includes(f.heroId))));
   if (faveurs.length === 1) return [rabaisserLaFaveur(get, set, faveurs[0].id)];
-  const options = faveurs.map((f) => ({ key: f.id, label: t('entreprise.optionFaveur', { name: nomOuAbsence(get().party.find((h) => h.id === f.heroId), 'heros', f.heroId), level: f.level, owedTo: f.owedTo }) }));
+  const options = faveurs.map((f) => ({ key: f.id, label: t('entreprise.optionFaveur', { name: nomOuAbsence(get().party.find((h) => h.id === f.heroId), 'heros', f.heroId), level: f.niveau, owedTo: f.owedTo }) }));
   return pousserLeChoixDeLEntreprise(set, heroId, t('entreprise.choisirFaveur'), options, { faveur: true });
 }
 

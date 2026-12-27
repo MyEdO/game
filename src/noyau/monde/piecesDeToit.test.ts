@@ -17,7 +17,7 @@ import { catalogueDuBanc } from '../banc.testkit';
  */
 
 const masse = (patch: Partial<BuildingMass> = {}): BuildingMass => ({
-  id: 'nef', z: 0, footprint: [{ x: 2, y: 2, w: 6, h: 3 }], levels: 1, profile: 'gable', ridge: 'x', pitchDeg: 45,
+  id: 'nef', z: 0, footprint: [{ x: 2, y: 2, w: 6, h: 3 }], niveaux: 1, profile: 'gable', ridge: 'x', pitchDeg: 45,
   material: { id: 'toit-ardoise' }, ...patch,
 });
 const sceneDe = (...masses: BuildingMass[]): Scene => {

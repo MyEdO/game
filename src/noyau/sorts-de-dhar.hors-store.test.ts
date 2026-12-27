@@ -27,11 +27,11 @@ const TRAIT = sortEnCombat('trait', RIEN, { missile: true, damage: 6, ...INSTANT
 const SOUS_LE_JOUG = { op: 'testDAgir', tests: [{ skill: CALME, difficulty: 'tresDifficile' }], echec: [{ op: 'loseTurn' }] };
 const JOUG = sortEnCombat('joug', surLaCible(SOUS_LE_JOUG));
 const DOMAINE_DU_JOUG = sortEnCombat('domaine-du-joug', feuilleDOps('caster', { op: 'zone', shape: 'disc', qui: { kind: 'relation', who: 'target', is: 'adversaire' }, perRound: feuilleDOps('target', { ...SOUS_LE_JOUG, durationRounds: 1 }) }),
-  { target: { kind: 'area', span: 'diameter', meters: 12 } });
+  { target: { kind: 'area', span: 'diameter', metres: 12 } });
 const RONGE = sortEnCombat('ronge', surLaCible({ op: 'damageArmour', bypass: 'nonMagic', detruit: true }), INSTANT);
 const VOLE = sortEnCombat('vole', surLaCible({ op: 'lifeSteal', num: 1, den: 2, maximum: true }), { missile: true, damage: 6, bypass: 'all', ignoreBE: true, ...INSTANT });
 const PARTAGE = sortEnCombat('partage', surLaCible({ op: 'partagerLesTraitsPsy' }));
-const VOL = sortEnCombat('vol', feuilleDOps('caster', { op: 'teleport', meters: 20, auxDeuxBouts: { rayon: 4,
+const VOL = sortEnCombat('vol', feuilleDOps('caster', { op: 'teleport', metres: 20, auxDeuxBouts: { radiusM: 4,
   test: { skill: { id: 'athletisme' }, difficulty: 'intermediaire', gate: { kind: 'compare', subject: { who: 'target', field: 'size' }, op: '<=', value: 3 } }, echec: [{ op: 'condition', id: { id: 'a-terre' } }] } }),
 { target: { kind: 'self' }, ...INSTANT });
 const PAROLE = sortEnCombat('parole', RIEN, { missile: true, damage: 2, ...INSTANT, surincantation: [{ options: [{ id: 'plus', label: 'Plus', dr: 0,

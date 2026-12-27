@@ -121,8 +121,8 @@ describe('coutures du héros en combat (#2312)', () => {
 
   it('faim, soif et Chance gagnée en combat reviennent au groupe à finalizeBattle', () => {
     const cas: [unknown, (c: Combatant) => unknown][] = [
-      [{ type: 'inflictHunger', days: 2, target: 'party' }, (c) => c.hunger],
-      [{ type: 'inflictThirst', days: 2, target: 'party' }, (c) => c.thirst],
+      [{ type: 'inflictHunger', jours: 2, target: 'party' }, (c) => c.hunger],
+      [{ type: 'inflictThirst', jours: 2, target: 'party' }, (c) => c.thirst],
       [{ type: 'ops', on: 'heros', ops: [{ op: 'gainResource', resource: 'fortune', amount: 1 }] }, (c) => c.fortune],
     ];
     for (const [e, lire] of cas) {

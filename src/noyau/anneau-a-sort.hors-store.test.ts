@@ -41,7 +41,7 @@ const RUBIS = 'anneau-a-trois-sorts-de-test';
 const OBSCUR = 'anneau-obscur-de-test';
 const ECORCE = 'ecorce-de-test';
 const TABLE = 'table-des-sorts-de-test';
-const EXPOSE = { kind: 'si', condition: { kind: 'domaineDeLObjet', parmi: [NOIR.id] }, alors: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'corruptionExposure', level: 'moderee', nature: 'physique' }] } } };
+const EXPOSE = { kind: 'si', condition: { kind: 'domaineDeLObjet', parmi: [NOIR.id] }, alors: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'corruptionExposure', niveau: 'moderee', nature: 'physique' }] } } };
 const bijou = (id: string, champs: object) => ({
   id, type: 'trappings', accord: 'masculin', availability: null, price: null, label: `Objet ${id}`, categorie: 'trapping',
   subType: { id: 'vetements-et-accessoires' }, qualities: [], source: LIVRE, ...champs,
@@ -144,7 +144,7 @@ describe('l’anneau de sort', () => {
       banc.setState({ party: [h], pendingCascade: null, suspendedCascades: [] });
       vise(h, a, sortId);
       etat().jetValider('incantation');
-      return corruptionDue(etat())?.level ?? null;
+      return corruptionDue(etat())?.niveau ?? null;
     };
     expect(joue(SORT)).toBeNull();
     expect(joue(SORT_NOIR)).toBe('moderee');

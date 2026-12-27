@@ -49,7 +49,7 @@ describe('La laisse d’une invocation', () => {
   it('poussé, le chien s’arrête au bord ; laissé en arrière, il ne s’éloigne pas davantage (VDM 09 l.434)', () => {
     const c = lancer(auCombat(E('e', 20)), 'parent-sauvage-de-zandox'), chien = invoque(c);
     chien.pos = { x: 3, y: 4 };
-    const pousser = () => applyOps(chien, [{ op: 'push', meters: 12 }], { idNeuf: idsDeTest, auteurId: 'l', caster: c.qui('l'), catalogue: CAT, ...crochetDePoussee(c.banc.getState, c.banc.setState) } as never);
+    const pousser = () => applyOps(chien, [{ op: 'push', metres: 12 }], { idNeuf: idsDeTest, auteurId: 'l', caster: c.qui('l'), catalogue: CAT, ...crochetDePoussee(c.banc.getState, c.banc.setState) } as never);
     pousser();
     expect(chien.pos).toEqual({ x: 4, y: 4 });
     c.qui('l').pos = { x: 12, y: 4 };
@@ -197,7 +197,7 @@ describe('Le déplacement magique en combat', () => {
     const passe = (survolM: number, plus: object) => {
       const c = auCombat(E('e', 20));
       scene(c, { ...MUR('pierre'), ...plus });
-      applyOps(c.qui('l'), [{ op: 'teleport', meters: 20, survolM }], { idNeuf: idsDeTest, caster: c.qui('l'), catalogue: CAT, ...crochetDeTeleportation(c.banc.getState, c.banc.setState) } as never);
+      applyOps(c.qui('l'), [{ op: 'teleport', metres: 20, survolM }], { idNeuf: idsDeTest, caster: c.qui('l'), catalogue: CAT, ...crochetDeTeleportation(c.banc.getState, c.banc.setState) } as never);
       const { reachable: ou } = c.banc.getState().battle!;
       return [ou.has('6,4'), ou.has('9,4')];
     };

@@ -71,7 +71,7 @@ const HEBERGEMENT_A_NIVEAUX = 'hebergement-a-niveaux-de-test';
 function maladieATestQuotidien(id: string, difficulty: 'difficile' | 'tresDifficile'): NonNullable<LivreDeTest['maladies.json']>[number] {
   return {
     id, type: 'maladies', label: id, contractDifficulty: 'intermediaire',
-    incubation: { dice: { n: 0, sides: 0 }, unit: 'hours' }, duration: { dice: { n: 1, sides: 10 }, unit: 'days' },
+    incubation: { dice: { n: 0, sides: 0 }, unite: 'hours' }, duration: { dice: { n: 1, sides: 10 }, unite: 'days' },
     symptoms: [{ symptom: 'fievre' }],
     dailyTest: {
       symptom: 'fievre',

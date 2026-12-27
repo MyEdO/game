@@ -43,11 +43,11 @@ export function currentSeason(gameTime: number, cat: Catalogue = catalogueDuProc
 
 /** La minute où finit la `n`-ième saison qui suit celle de `gameTime`, celle-ci à 0. EDOC 08 l.52-59 */
 export function finDeSaison(gameTime: number, n: number, cat: Catalogue = catalogueDuProcessus()): number {
-  const { year } = toDate(gameTime, cat);
+  const { annee: year } = toDate(gameTime, cat);
   const annees = Array.from({ length: Math.ceil((n + 1) / saisonSchema.options.length) + 1 }, (_, i) => year + i);
   const debuts = annees.flatMap((an) => saisonSchema.options.map((id) => {
-    const { month, day } = garanti(entreeDe('weather', id, cat)?.debut, id, 'début de la saison du calendrier');
-    return fromDate({ year: an, mois: month, day, hour: 0, minute: 0 }, cat);
+    const { mois: month, jour: day } = garanti(entreeDe('weather', id, cat)?.debut, id, 'début de la saison du calendrier');
+    return fromDate({ annee: an, mois: month, jour: day, heure: 0, minute: 0 }, cat);
   }));
   return garanti(debuts.filter((d) => d > gameTime).sort((a, b) => a - b)[n], String(n), 'saison à venir');
 }

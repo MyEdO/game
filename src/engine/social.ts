@@ -39,8 +39,8 @@ export function statutTenu(c: PorteurDeStatut | Combatant, cat: Catalogue = cata
  *  si elle ne l'atteint pas ou commence plus haut ; `undefined` sans Carrière connue. LDB 08 l.9 */
 const niveauTenu = (c: PorteurDeStatut, cat: Catalogue): NiveauDeCarriere | undefined => {
   const levels = entreeDe('careers', c.career, cat) ? ligneDuHeros(c, c.career!, cat) : [];
-  const rang = Math.max(levels[0]?.level ?? 1, c.careerLevel ?? 1);
-  return levels.reduce<NiveauDeCarriere | undefined>((tenu, l) => (l.level <= rang && (!tenu || l.level > tenu.level) ? l : tenu), undefined);
+  const rang = Math.max(levels[0]?.niveau ?? 1, c.careerLevel ?? 1);
+  return levels.reduce<NiveauDeCarriere | undefined>((tenu, l) => (l.niveau <= rang && (!tenu || l.niveau > tenu.niveau) ? l : tenu), undefined);
 };
 
 /** Les Standings d'un Échelon. LDB 08 l.9 */
@@ -146,7 +146,7 @@ export function perdreUnStanding(c: Combatant, label: string, cat: Catalogue = c
     return null;
   }
   c.activeEffects = (c.activeEffects ?? []).filter((e) => !standingPerdu(e));
-  c.careerLevel = Math.max(premierNiveau(c.career ?? '', cat)?.level ?? 1, (c.careerLevel ?? 1) - 1);
+  c.careerLevel = Math.max(premierNiveau(c.career ?? '', cat)?.niveau ?? 1, (c.careerLevel ?? 1) - 1);
   return c.careerLevel;
 }
 

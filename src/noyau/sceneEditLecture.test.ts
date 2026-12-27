@@ -64,7 +64,7 @@ const CAT = catalogueDeTest({
   'classes.json': [{ id: 'citadins', type: 'classes', label: 'Classe du banc', trappings: [], source: SOURCE }],
   'careers.json': [{ id: CARRIERE, type: 'careers', label: 'Carrière du passeur', class: { id: 'citadins' }, source: SOURCE }],
   'careerLevels.json': [{
-    id: `${CARRIERE}-1`, type: 'careerLevels', label: 'Niveau du passeur', carriere: { id: CARRIERE }, level: 1,
+    id: `${CARRIERE}-1`, type: 'careerLevels', label: 'Niveau du passeur', carriere: { id: CARRIERE }, niveau: 1,
     skills: [], talents: [], characteristics: [], statut: { tier: 'bronze', standing: 2 }, trappings: [], source: SOURCE,
   }],
   'skills.json': [{

@@ -93137,7 +93137,7 @@
          "h": 3
         }
        ],
-       "levels": 1,
+       "niveaux": 1,
        "profile": "gable",
        "pitchDeg": 52,
        "material": {
@@ -93156,7 +93156,7 @@
          "h": 3
         }
        ],
-       "levels": 1,
+       "niveaux": 1,
        "profile": "gable",
        "pitchDeg": 50,
        "material": {
@@ -93175,7 +93175,7 @@
          "h": 3
         }
        ],
-       "levels": 1,
+       "niveaux": 1,
        "profile": "gable",
        "pitchDeg": 66,
        "material": {
@@ -93194,7 +93194,7 @@
          "h": 4
         }
        ],
-       "levels": 1,
+       "niveaux": 1,
        "profile": "gable",
        "pitchDeg": 50,
        "material": {
@@ -104443,7 +104443,7 @@
          "h": 3
         }
        ],
-       "levels": 1,
+       "niveaux": 1,
        "profile": "hip",
        "pitchDeg": 44,
        "material": {
@@ -104462,7 +104462,7 @@
          "h": 3
         }
        ],
-       "levels": 1,
+       "niveaux": 1,
        "profile": "hip",
        "pitchDeg": 44,
        "material": {
@@ -104481,7 +104481,7 @@
          "h": 3
         }
        ],
-       "levels": 1,
+       "niveaux": 1,
        "profile": "hip",
        "pitchDeg": 44,
        "material": {
@@ -104500,7 +104500,7 @@
          "h": 3
         }
        ],
-       "levels": 1,
+       "niveaux": 1,
        "profile": "hip",
        "pitchDeg": 44,
        "material": {
@@ -104519,7 +104519,7 @@
          "h": 3
         }
        ],
-       "levels": 1,
+       "niveaux": 1,
        "profile": "hip",
        "pitchDeg": 44,
        "material": {
@@ -104538,7 +104538,7 @@
          "h": 2
         }
        ],
-       "levels": 1,
+       "niveaux": 1,
        "profile": "gable",
        "pitchDeg": 50,
        "material": {
@@ -104557,7 +104557,7 @@
          "h": 2
         }
        ],
-       "levels": 1,
+       "niveaux": 1,
        "profile": "gable",
        "pitchDeg": 52,
        "material": {
@@ -108583,7 +108583,7 @@
          "h": 3
         }
        ],
-       "levels": 1,
+       "niveaux": 1,
        "profile": "gable",
        "pitchDeg": 66,
        "material": {
@@ -108602,7 +108602,7 @@
          "h": 3
         }
        ],
-       "levels": 1,
+       "niveaux": 1,
        "profile": "gable",
        "pitchDeg": 68,
        "material": {
@@ -108621,7 +108621,7 @@
          "h": 2
         }
        ],
-       "levels": 1,
+       "niveaux": 1,
        "profile": "gable",
        "pitchDeg": 55,
        "material": {
@@ -108640,7 +108640,7 @@
          "h": 3
         }
        ],
-       "levels": 1,
+       "niveaux": 1,
        "profile": "gable",
        "pitchDeg": 62,
        "material": {
@@ -108659,7 +108659,7 @@
          "h": 4
         }
        ],
-       "levels": 1,
+       "niveaux": 1,
        "profile": "gable",
        "pitchDeg": 58,
        "material": {
@@ -108678,7 +108678,7 @@
          "h": 4
         }
        ],
-       "levels": 1,
+       "niveaux": 1,
        "profile": "gable",
        "pitchDeg": 62,
        "material": {
@@ -108697,7 +108697,7 @@
          "h": 3
         }
        ],
-       "levels": 1,
+       "niveaux": 1,
        "profile": "gable",
        "pitchDeg": 60,
        "material": {
@@ -108716,7 +108716,7 @@
          "h": 2
         }
        ],
-       "levels": 1,
+       "niveaux": 1,
        "profile": "gable",
        "pitchDeg": 52,
        "material": {
@@ -108735,7 +108735,7 @@
          "h": 3
         }
        ],
-       "levels": 1,
+       "niveaux": 1,
        "profile": "gable",
        "pitchDeg": 50,
        "material": {
@@ -115223,7 +115223,7 @@
          "h": 4
         }
        ],
-       "levels": 2,
+       "niveaux": 2,
        "profile": "gable",
        "pitchDeg": 46,
        "material": {
@@ -115242,7 +115242,7 @@
          "h": 3
         }
        ],
-       "levels": 2,
+       "niveaux": 2,
        "profile": "hip",
        "pitchDeg": 72,
        "material": {
@@ -120303,7 +120303,7 @@
          "h": 8
         }
        ],
-       "levels": 2,
+       "niveaux": 2,
        "profile": "gable",
        "pitchDeg": 32,
        "material": {
@@ -135623,7 +135623,7 @@
          "h": 2
         }
        ],
-       "levels": 2,
+       "niveaux": 2,
        "profile": "hip",
        "pitchDeg": 68,
        "material": {
@@ -139992,7 +139992,7 @@
          "h": 3
         }
        ],
-       "levels": 1,
+       "niveaux": 1,
        "profile": "gable",
        "pitchDeg": 40,
        "material": {
@@ -140011,7 +140011,7 @@
          "h": 3
         }
        ],
-       "levels": 1,
+       "niveaux": 1,
        "profile": "gable",
        "pitchDeg": 50,
        "material": {
@@ -158991,7 +158991,7 @@
        },
        {
         "op": "corruptionExposure",
-        "level": "moderee",
+        "niveau": "moderee",
         "nature": "physique"
        }
       ]
@@ -159763,7 +159763,7 @@
          },
          {
           "op": "corruptionExposure",
-          "level": "mineure",
+          "niveau": "mineure",
           "nature": "physique"
          }
         ]
@@ -160573,7 +160573,7 @@
        },
        {
         "op": "corruptionExposure",
-        "level": "moderee",
+        "niveau": "moderee",
         "nature": "physique"
        }
       ]
@@ -162381,7 +162381,7 @@
          },
          {
           "op": "corruptionExposure",
-          "level": "moderee",
+          "niveau": "moderee",
           "nature": "physique"
          }
         ]

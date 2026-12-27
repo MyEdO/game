@@ -69,7 +69,7 @@ const construireCatalogue = ({
   'careers.json': [{ id: CARRIERE_FIXTURE, type: 'careers', label: 'Carrière de test', desc: 'Carrière de test.', source, class: { id: 'courtisans' } }],
   'careerLevels.json': [{
     id: 'artiste-1', type: 'careerLevels', label: 'Niveau de test', source,
-    carriere: { id: CARRIERE_FIXTURE }, level: 1, skills: [], talents: [], characteristics: [],
+    carriere: { id: CARRIERE_FIXTURE }, niveau: 1, skills: [], talents: [], characteristics: [],
     statut: { tier: 'argent', standing: 1 }, trappings: DOTATIONS_FIXTURE.niveau,
   }],
   'trappings.json': objets,

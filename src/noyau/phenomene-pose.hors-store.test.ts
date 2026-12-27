@@ -70,7 +70,7 @@ const aLaPierre = () => {
 
 describe('un phénomène posé', () => {
   it('donne son DR tiré à son seul porteur, sans la règle optionnelle de son entrée', () => {
-    poser(a, { pose: { id: 'appui' as never, dr: { times: { of: { sum: [{ dice: { n: 1, sides: 10 } }, 1] }, factor: 0.5 } } } }, [7]);
+    poser(a, { pose: { id: 'appui' as never, dr: { times: { of: { sum: [{ dice: { n: 1, sides: 10 } }, 1] }, facteur: 0.5 } } } }, [7]);
     expect(dr(a, BETE)).toEqual([4]);
     expect(dr(b, BETE)).toEqual([]);
   });

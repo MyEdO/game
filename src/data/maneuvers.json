@@ -2649,7 +2649,7 @@
                             "sl": "auteur"
                           }
                         },
-                        "factor": -1
+                        "facteur": -1
                       }
                     }
                   ]
@@ -2722,7 +2722,7 @@
                                 "of": {
                                   "sl": "auteur"
                                 },
-                                "factor": -1
+                                "facteur": -1
                               }
                             }
                           }
@@ -2759,11 +2759,11 @@
                                       "of": {
                                         "sl": "auteur"
                                       },
-                                      "factor": -1
+                                      "facteur": -1
                                     }
                                   }
                                 },
-                                "factor": -1
+                                "facteur": -1
                               }
                             }
                           ]
@@ -2913,7 +2913,7 @@
                 "of": {
                   "reserve": "marge"
                 },
-                "factor": -1
+                "facteur": -1
               }
             }
           },
@@ -2946,7 +2946,7 @@
                             "sl": "auteur"
                           }
                         },
-                        "factor": -1
+                        "facteur": -1
                       }
                     }
                   ]
@@ -2981,13 +2981,13 @@
                                     }
                                   ]
                                 },
-                                "factor": -1
+                                "facteur": -1
                               }
                             }
                           ]
                         }
                       },
-                      "factor": -1
+                      "facteur": -1
                     }
                   }
                 ]
@@ -3011,7 +3011,7 @@
                           "of": {
                             "tire": "ajuste"
                           },
-                          "factor": -1
+                          "facteur": -1
                         }
                       }
                     }
@@ -3053,13 +3053,13 @@
                                     "of": {
                                       "sl": "auteur"
                                     },
-                                    "factor": -1
+                                    "facteur": -1
                                   }
                                 }
                               }
                             ]
                           },
-                          "factor": -1
+                          "facteur": -1
                         }
                       }
                     }
@@ -3095,17 +3095,17 @@
                                           "of": {
                                             "sl": "auteur"
                                           },
-                                          "factor": -1
+                                          "facteur": -1
                                         }
                                       }
                                     },
-                                    "factor": -1
+                                    "facteur": -1
                                   }
                                 }
                               ]
                             }
                           },
-                          "factor": -1
+                          "facteur": -1
                         }
                       }
                     }
@@ -3942,7 +3942,7 @@
                   "severiteDesCritiques": {
                     "times": {
                       "of": 10,
-                      "factor": {
+                      "facteur": {
                         "sl": "auteur"
                       }
                     }
@@ -4345,14 +4345,14 @@
                     {
                       "op": "teleport",
                       "terrain": true,
-                      "meters": {
+                      "metres": {
                         "minimum": 5,
                         "of": {
                           "times": {
                             "of": {
                               "mouvement": true
                             },
-                            "factor": {
+                            "facteur": {
                               "sl": "auteur"
                             }
                           }

@@ -642,7 +642,7 @@
         "ops": [
           {
             "op": "corruptionExposure",
-            "level": "moderee",
+            "niveau": "moderee",
             "nature": "physique"
           }
         ]

@@ -435,7 +435,7 @@ export function exposeChaqueJour(get: Get, c: Combatant): boolean {
   return effectSourcesOf(c, objetDuNarratif(campaignNarratif, cat), undefined, cat).some(({ effects }) => effects.some((e) =>
     e.trigger === 'onHorloge' && estPeriodeDHorloge(e.tousLes) && 'jours' in e.tousLes && e.tousLes.jours === 1 && e.on === 'soi' && !walkFlow(e.flow, (n) => {
       if (n.kind === 'si') return evalCondition(n.condition, cc, cat) ? 'alors' : 'sinon';
-      return n.kind === 'effet' && n.effet.type === 'ops' && n.effet.ops.some((o) => o.op === 'corruptionExposure' && o.level) ? 'stop' : undefined;
+      return n.kind === 'effet' && n.effet.type === 'ops' && n.effet.ops.some((o) => o.op === 'corruptionExposure' && o.niveau) ? 'stop' : undefined;
     })));
 }
 
@@ -593,19 +593,19 @@ function targetsFor(get: Get, actor: Combatant, { on, source }: TriggeredEffect,
     const label = source ? libelleDeLEntite(source, cat) : nomDeSource(undefined);
     const echelle = echelleDe(get().scene);
     let manque: DemandeDe | undefined;
-    const metres = valeurAuxDes(on.radiusMeters, ctx.lanceur ?? actor, (spec, rang) => {
+    const metres = valeurAuxDes(on.radiusM, ctx.lanceur ?? actor, (spec, rang) => {
       const cle = cleDeDe(rang, 'rayon');
       const tombe = ctx.des?.get(cle);
-      if (tombe === undefined) manque ??= { cle, spec, libelle: tr('eff.ciblage.rayon', { label, cibles: onLabel(on, cat) }), ...(typeof on.radiusMeters === 'object' && 'dice' in on.radiusMeters ? { unite: 'm' } : {}) };
+      if (tombe === undefined) manque ??= { cle, spec, libelle: tr('eff.ciblage.rayon', { label, cibles: onLabel(on, cat) }), ...(typeof on.radiusM === 'object' && 'dice' in on.radiusM ? { unite: 'm' } : {}) };
       return tombe ?? 0;
     }, cat, ctx.indice, ctx.stacks, ctx.engagedAdvantageGap, ctx.woundsDealt, { issue: ctx.issue });
     if (manque) return { demande: manque };
     const radius = porteeEnCases(metres, echelle);
-    const inner = on.radiusInnerMeters === undefined ? undefined : porteeEnCases(on.radiusInnerMeters, echelle);
+    const inner = on.radiusInnerM === undefined ? undefined : porteeEnCases(on.radiusInnerM, echelle);
     const dist = (c: Combatant) => distanceDeCombat(get().scene, center, c, cat);
     const inclus = on.centreCompris ? center.id : undefined; // #4202
     // ORCHESTRATEUR d'aire PARTAGÉ (combatantsWithinRadius), distance d'EMPREINTE (la Taille compte) : un effet
-    // déclenché SOURCE-AGNOSTIQUE (Trait/Talent/Atout/État portant `on:{near,radiusMeters}`) applique son Flow
+    // déclenché SOURCE-AGNOSTIQUE (Trait/Talent/Atout/État portant `on:{near,radiusM}`) applique son Flow
     // de GameOps à TOUTES les cibles du rayon — MÊME collecte que munitions/zoneBlast/manœuvres.
     const { parmi } = on;
     const candidats = combatantsWithinRadius(get().scene, center.pos, center.altitude, radius, battle.combatants,

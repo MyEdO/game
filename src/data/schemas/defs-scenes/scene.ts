@@ -545,7 +545,7 @@ export type SceneRoofDefaults = z.infer<typeof sceneRoofDefaultsSchema>;
  *  c'est la COUCHE sur laquelle se lit la cote du plancher, jamais l'altitude elle-même : l'égout vaut
  *  la cote la plus HAUTE que `heightAt` porte sous l'emprise à cet étage + `WALL_H_M` — le toit
  *  s'assoit sur le sommet des murs, qui s'assoient sur le relief de LEUR case (cf. `resolveMass`,
- *  `buildWalls`). `levels` = nombre de niveaux couverts DEPUIS `z`
+ *  `buildWalls`). `niveaux` = nombre de niveaux couverts DEPUIS `z`
  *  en descendant : il désigne la PLAGE d'étages que la masse coiffe (`roomZoneIds`, couverture,
  *  chevauchement), jamais une hauteur. `footprint` doit être CONTIGU (4-connexe) et
  *  coïncider EXACTEMENT avec le plancher intérieur réel à l'étage `z` — fail-fast dans `buildScene`
@@ -560,7 +560,7 @@ export const buildingMassSchema = nommerChamps(z.strictObject({
   id: z.string(),
   z: z.number(),
   footprint: z.array(rectDeCasesSchema),
-  levels: z.number(),
+  niveaux: z.number(),
   profile: roofProfileSchema,
   /** Pente en DEGRÉS (jamais des mètres par case — c'est cette unité qui a écrasé les toits d'un
    *  facteur deux, #825). */
@@ -578,7 +578,7 @@ export const buildingMassSchema = nommerChamps(z.strictObject({
    *  (#841) : l'intention de toiture y produit un effet immédiat sur le rendu, qui ne lit QUE les
    *  masses matérialisées. */
   derived: z.literal(true).optional(),
-}), { id: { label: "identifiant" , texte: { regime: "technique"} }, z: { label: "étage" }, footprint: { label: "empreinte" }, levels: { label: "niveaux" }, profile: { label: "profil"  }, pitchDeg: { label: "pente en degrés" }, material: { label: "matériau" , texte: { regime: "technique"} }, ridge: { label: "faîtage"  }, eaveSide: { label: "côté de l’égout"  }, derived: { label: "dérivé" } });
+}), { id: { label: "identifiant" , texte: { regime: "technique"} }, z: { label: "étage" }, footprint: { label: "empreinte" }, niveaux: { label: "niveaux" }, profile: { label: "profil"  }, pitchDeg: { label: "pente en degrés" }, material: { label: "matériau" , texte: { regime: "technique"} }, ridge: { label: "faîtage"  }, eaveSide: { label: "côté de l’égout"  }, derived: { label: "dérivé" } });
 /** Intention de toiture pour les masses DÉRIVÉES d'un corps (#829) — réglée dans l'outil Architecture
  *  de l'éditeur. SURCHARGE PARTIELLE de la toiture de la SCÈNE (`Scene.roofDefaults`, #1715) : chaque
  *  champ absent se résout par `toitureEffective` (`sceneEdit/toitures.ts`) — type de bâtiment du corps puis
@@ -1080,8 +1080,8 @@ export const sceneSchema = nommerChamps(ouvrirPortees(affinerAvecCatalogues(z.st
       if (ajout.type === 'mascaron') {
         if (Math.abs(ajout.x) + ajout.w / 2 > longueur / 2)
           ctx.addIssue({ code: 'custom', path: ['emprises', e, 'ajouts', i, 'w'], message: `Le mascaron dépasse du côté ${ajout.cote}, long de ${longueur} m.` });
-      } else if (Math.abs(ajout.x) + ajout.largeur / 2 > longueur / 2) {
-        ctx.addIssue({ code: 'custom', path: ['emprises', e, 'ajouts', i, 'largeur'], message: `parties du chantier de ${ajout.largeur} m centrées en ${ajout.x} : elles sortent du côté ${ajout.cote}, long de ${longueur} m` });
+      } else if (Math.abs(ajout.x) + ajout.longueurM / 2 > longueur / 2) {
+        ctx.addIssue({ code: 'custom', path: ['emprises', e, 'ajouts', i, 'longueurM'], message: `parties du chantier de ${ajout.longueurM} m centrées en ${ajout.x} : elles sortent du côté ${ajout.cote}, long de ${longueur} m` });
       }
     }));
     if (scene.deplacement === 'libre') {

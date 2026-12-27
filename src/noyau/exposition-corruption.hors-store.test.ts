@@ -30,7 +30,7 @@ beforeEach(() => { banc = ouvrirLeBanc(); banc.getState().ensemencerLeTirage(7);
 const get = () => banc.getState();
 const arme = (id: string): Weapon => weaponFromItem(itemFromTrappingById(id, idsDeTest)!);
 const combattant = (id: string): Combatant => get().battle!.combatants.find((c) => c.id === id)!;
-const EXPOSITION = { op: 'corruptionExposure', level: 'mineure', nature: 'physique' } as const;
+const EXPOSITION = { op: 'corruptionExposure', niveau: 'mineure', nature: 'physique' } as const;
 
 /** Un héros du groupe et un ennemi en combat. */
 function setup(): { H: Combatant; E: Combatant } {
@@ -52,7 +52,7 @@ function frapper(evenement: 'onHit' | 'onCrit', attaquant: Combatant, victime: C
   });
 }
 
-const PENDING_MINEURE = { level: 'mineure', nature: 'physique', menace: 'corruption' } as const;
+const PENDING_MINEURE = { niveau: 'mineure', nature: 'physique', menace: 'corruption' } as const;
 
 describe('Exposition à la Corruption en combat — LDB 19 l.29', () => {
   it('héros tenu par un humain, blessé par un pistolet à malepierre : la modale de Corruption s’ouvre chez lui, le gain suit la table', () => {
@@ -156,12 +156,12 @@ describe('Exposition à la Difficulté imprimée par la source (ZI 13 l.197, l.2
     const { H, E } = setup();
     frapper('onHit', E, H, arme('lance-maleflamme'));
     expect(hasCondition(combattant(H.id), 'en-flammes')).toBe(true);
-    expect(corruptionDue(get())).toMatchObject({ heroId: H.id, level: 'moderee', nature: 'physique', test: { difficulty: 'intermediaire' } });
+    expect(corruptionDue(get())).toMatchObject({ heroId: H.id, niveau: 'moderee', nature: 'physique', test: { difficulty: 'intermediaire' } });
   });
 
   it('spirituelle, la Difficulté imposée remplace celle du Test de Calme', () => {
     const { H } = setup();
-    applyLeafOps(get, banc.setState, combattant(H.id), { type: 'ops', ops: [{ op: 'corruptionExposure', level: 'mineure', nature: 'spirituelle', difficulty: 'accessible' }] }, { auteurId: null, idNeuf: idsDeTest });
+    applyLeafOps(get, banc.setState, combattant(H.id), { type: 'ops', ops: [{ op: 'corruptionExposure', niveau: 'mineure', nature: 'spirituelle', difficulty: 'accessible' }] }, { auteurId: null, idNeuf: idsDeTest });
     expect(corruptionDue(get())).toMatchObject({ nature: 'spirituelle', test: { skill: { id: 'calme' }, difficulty: 'accessible' } });
   });
 });

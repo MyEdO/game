@@ -27,7 +27,7 @@ const SALON: TestScenario = {
           type: 'setObjective', id: 'pacte', titre: 'Le pacte', desc: 'Rallier la dame.', when: { kind: 'intrigue', objectif: 'pacte', adhesion: { id: 'interet-passager' } },
           intrigue: { methode: { id: 'intrigue' }, cible: { presetId: 'dame' }, complexite: { id: 'mineure' }, leviers: [{ id: 'cherche-un-ami' }] },
         },
-        { type: 'interlude', weeks: 3 },
+        { type: 'interlude', semaines: 3 },
       ]) }],
     },
     narratif: { ...emptyNarratif(), presetsPnj: [{ id: 'dame', base: { id: 'humain' }, profil: { label: 'Dame Elviel' } }] },

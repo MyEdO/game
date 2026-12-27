@@ -185,7 +185,7 @@ describe('Avantage et magie (l.125)', () => {
     c.characteristics.intelligence = 30;
     c.characteristics['force-mentale'] = 10;
     expect(castingBaseValue(c, incantationArcane(), CATALOGUE)).toBe(50);
-    const range = { kind: 'distance', value: { charOf: 'force-mentale' }, unit: 'm' } as const;
+    const range = { kind: 'distance', value: { charOf: 'force-mentale' }, unite: 'm' } as const;
     expect(effectiveSpellRangeTiles({ range }, c, 0, 1, CATALOGUE)).toBe(30);
   });
 });

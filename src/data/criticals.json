@@ -703,7 +703,7 @@
                     "sides": 10
                   }
                 },
-                "factor": 24
+                "facteur": 24
               }
             }
           }
@@ -1749,7 +1749,7 @@
                       "of": {
                         "bonusOf": "endurance"
                       },
-                      "factor": -1
+                      "facteur": -1
                     }
                   }
                 ]
@@ -3396,7 +3396,7 @@
                     "sides": 10
                   }
                 },
-                "factor": 24
+                "facteur": 24
               }
             }
           }
@@ -6609,7 +6609,7 @@
                     "sides": 10
                   }
                 },
-                "factor": 24
+                "facteur": 24
               }
             }
           }
@@ -7204,7 +7204,7 @@
                       "of": {
                         "bonusOf": "endurance"
                       },
-                      "factor": -1
+                      "facteur": -1
                     }
                   }
                 ]
@@ -8858,7 +8858,7 @@
                     "sides": 10
                   }
                 },
-                "factor": 24
+                "facteur": 24
               }
             }
           }
@@ -11706,7 +11706,7 @@
                     "sides": 10
                   }
                 },
-                "factor": 24
+                "facteur": 24
               }
             }
           },
@@ -12583,7 +12583,7 @@
                       "of": {
                         "bonusOf": "endurance"
                       },
-                      "factor": -1
+                      "facteur": -1
                     }
                   }
                 ]
@@ -15132,7 +15132,7 @@
                       "of": {
                         "bonusOf": "endurance"
                       },
-                      "factor": -1
+                      "facteur": -1
                     }
                   }
                 ]

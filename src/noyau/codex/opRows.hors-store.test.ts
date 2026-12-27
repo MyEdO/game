@@ -136,7 +136,7 @@ describe('opRows — renderer JOUEUR de GameOp[] (#495)', () => {
     { kind: 'giveTrapping', category: 'trappings', build: () => ({ op: 'giveTrapping', objet: { id: trappings[0].id } }) },
     { kind: 'contractDisease', category: 'maladies', build: () => ({ op: 'contractDisease', disease: { id: maladies[0].id } }) },
     { kind: 'exposeDisease', category: 'maladies', build: () => ({ op: 'exposeDisease', disease: { id: maladies[0].id } }) },
-    { kind: 'reduceDiseaseDays', category: 'maladies', build: () => ({ op: 'reduceDiseaseDays', disease: { id: maladies[0].id }, days: 1 }) },
+    { kind: 'reduceDiseaseDays', category: 'maladies', build: () => ({ op: 'reduceDiseaseDays', disease: { id: maladies[0].id }, jours: 1 }) },
     { kind: 'suppressSymptom', category: 'symptoms', build: () => ({ op: 'suppressSymptom', symptom: { id: symptoms[0].id } }) },
     { kind: 'summon', category: 'creatures', build: () => ({ op: 'summon', creature: { id: creatures[0].id }, count: 1 }) },
     { kind: 'scheduleRespawn', category: 'creatures', build: () => ({ op: 'scheduleRespawn', creature: { id: creatures[0].id }, delayDays: 1 }) },
@@ -322,7 +322,7 @@ describe('pastille `charMod` — plancher et durée propre dits au producteur (E
   });
 
   it('`contractDisease` dit ses temps propres, ou ce dont elle prolonge la maladie (LDB 20 l.27, l.200)', () => {
-    const jours = (n: number, sides: number) => ({ dice: { n, sides }, unit: 'days' as const });
+    const jours = (n: number, sides: number) => ({ dice: { n, sides }, unite: 'days' as const });
     const op = { op: 'contractDisease' as const, disease: { id: maladies[0].id } };
     const nom = maladies[0].label;
     expect([op, { ...op, incubation: 'instant' as const }, { ...op, incubation: jours(1, 2), duration: jours(1, 10) }, { ...op, contraction: false as const, duration: jours(1, 10) }]

@@ -38,7 +38,7 @@ const CONTAGIEUSE = idDeFixtureSousCatalogue('maladie', 'maladie-contagieuse-de-
 /** L'id que la fin de rencontre nomme pour l'Infection post-critique (LDB 20 l.90), redéclaré ici en fixture. */
 const INFECTION_MINEURE = 'infection-mineure';
 const LDB = { book: 'livre-de-base', page: 186 };
-const JOURS = { dice: { n: 1, sides: 10 }, unit: 'days' } as const;
+const JOURS = { dice: { n: 1, sides: 10 }, unite: 'days' } as const;
 type Maladie = NonNullable<LivreDeTest['maladies.json']>[number];
 const maladieDeTest = (id: string, extra: Partial<Maladie> = {}): Maladie => ({
   id, type: 'maladies', label: `Maladie ${id}`, source: LDB, contractDifficulty: 'intermediaire', incubation: JOURS, duration: JOURS, symptoms: [], ...extra,

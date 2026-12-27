@@ -83,7 +83,7 @@ describe('Test étendu : le Round s’inverse sur la Compétence du Test', () =>
 
 describe('Activité d’interlude : Talents, jamais un jeton d’aventure', () => {
   const activite = (banc: Banc, h: Combatant, skillId: 'recherche' | 'ragot' | 'corps-a-corps') => banc.setState({
-    battle: null, party: [h], interlude: { weeks: 1, phase: 'activities', perHero: {} },
+    battle: null, party: [h], interlude: { semaines: 1, phase: 'activities', perHero: {} },
     pendingCascade: cascadeDeTest([{ id: 'a', kind: cleDeFixture('test'), actorId: 'H', rollLabel: 'A', base: 55, target: 55, difficulty: 'intermediaire', teste: { skill: { id: skillId } }, result: { ...RATE } }]),
   });
 

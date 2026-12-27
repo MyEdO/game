@@ -1513,7 +1513,7 @@ function occupantsDeLaPose(get: Get, pose: PoseCouverte, sauf: readonly Combatan
 export function voisinsDeLaZone(get: Get, caster: Combatant, spell: SortJoue, centre: PoseDeZone['centre'] | undefined, frappees: readonly Combatant[], paliers: number): Combatant[] {
   const { target, voisins } = spell;
   const aire = target?.kind === 'area' ? target : undefined;
-  const large = aire && voisins?.metres !== undefined ? { ...spell, target: { ...aire, meters: voisins.metres } } : spell;
+  const large = aire && voisins?.metres !== undefined ? { ...spell, target: { ...aire, metres: voisins.metres } } : spell;
   const { cases } = poseDirecte(get, caster, large, centre, paliers) ?? {};
   if (!centre || !cases) return [];
   const { catalogue, gameTime: now } = get(), parmi = voisins?.parmi;

@@ -237,7 +237,7 @@ function construireScene(cat: Catalogue): Scene {
         once: true,
         flow: flowFromEffects([
           { type: 'journal', desc: 'Les lumières de la salle baissent, le rideau se lève — la représentation commence.' },
-          { type: 'setLight', level: 0.35 },
+          { type: 'setLight', niveau: 0.35 },
           { type: 'journal', desc: 'Une âcre odeur de poudre flotte depuis la galerie des loges…' },
           // INTRIGUE n°2 (source 08 l.158-162) : à 20h30, deux étudiants jettent des pétards sur le siège
           // de Pakker. Flash de la mèche, pétards, spectacle interrompu SANS panique ; Glimbrin vole.
@@ -248,7 +248,7 @@ function construireScene(cat: Catalogue): Scene {
               kind: 'sequence',
               etapes: [
                 { kind: 'effet', effet: { type: 'journal', desc: 'Près de l’allée centrale, la lueur d’une mèche embrase la pénombre…' } },
-                { kind: 'effet', effet: { type: 'setLight', level: 0.8 } },
+                { kind: 'effet', effet: { type: 'setLight', niveau: 0.8 } },
                 { kind: 'effet', effet: { type: 'zoneBlast', center: { x: 9, y: 8 }, radius: 1, ops: [{ op: 'wounds', amount: 2 }] } },
                 { kind: 'effet', effet: { type: 'journal', desc: 'Une volée de pétards éclate sur le siège du professeur Pakker ! Le spectacle s’interrompt dans les cris — mais sans panique. Dans le brouhaha, une petite silhouette se faufile sous son fauteuil…' } },
                 testFlow(
@@ -269,7 +269,7 @@ function construireScene(cat: Catalogue): Scene {
               ],
             },
           },
-          { type: 'delayedEffect', afterMinutes: 11, flow: flowFromEffects([{ type: 'setLight', level: 0.35 }]) },
+          { type: 'delayedEffect', afterMinutes: 11, flow: flowFromEffects([{ type: 'setLight', niveau: 0.35 }]) },
           {
             type: 'delayedEffect', afterMinutes: 60, cancelFlag: 'bombeDesamorcee',
             flow: flowFromEffects([

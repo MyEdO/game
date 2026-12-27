@@ -339,8 +339,8 @@ export function poseDesAppliques(atelier: AtelierDeBati) {
       box(x, bouche - 0.15 * e, z + 7.9 * e, 3.7 * e, 0.43 * e, 0.54 * e, 'oak', patine(bois, 0.6));
     },
   };
-  /** Un étai du sol au mur, à `hauteur` d'appui et à `portee` devant : sa semelle, son bois et la planche qu'il épaule. */
-  function etai({ x, z, hauteur, portee }: { x: number; z: number; hauteur: number; portee: number }) {
+  /** Un étai du sol au mur, à `hauteurM` d'appui et à `portee` devant : sa semelle, son bois et la planche qu'il épaule. */
+  function etai({ x, z, hauteurM: hauteur, portee }: { x: number; z: number; hauteurM: number; portee: number }) {
     const bois = 0x6b5138, gros = min(0.42, 0.22 * max(1, hauteur / 5));
     box(x, 0.06, z + portee, gros + 0.2, 0.12, gros + 0.28, 'oak', 0x4a3728);
     rod([x, 0.1, z + portee], [x, hauteur, z + 0.1], gros, gros, bois, 'oak');

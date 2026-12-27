@@ -19,7 +19,7 @@ type Creature = NonNullable<LivreDeTest['creatures.json']>[number];
 
 const sort: Sort = {
   id: SORT, type: 'spells', label: 'Sort à effet au choix de test', family: 'arcane', ecole: 'Magie des Arcanes', subType: null,
-  cn: 6, range: { kind: 'self' }, target: { kind: 'area', span: 'diameter', meters: { times: { of: { bonusOf: 'force-mentale' }, factor: 2 } } }, duration: { kind: 'rounds', value: 3 },
+  cn: 6, range: { kind: 'self' }, target: { kind: 'area', span: 'diameter', metres: { times: { of: { bonusOf: 'force-mentale' }, facteur: 2 } } }, duration: { kind: 'rounds', value: 3 },
   desc: 'Sort de test.', source: SOURCE,
   effects: { kind: 'choix', invite: INVITE, options: [{ id: 'oui', label: 'Oui', flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'condition', id: { id: 'sonne' }, value: 1 }] } } }, { id: 'non', label: 'Non', flow: {
       kind: 'effet',

@@ -64,7 +64,7 @@ const [AU_TIRAGE, AU_CHOIX, AU_DETOUR, AUX_VIVRES, AU_JOUR, AU_RESUME, A_L_ORIEN
 const [MAL, CALME, DETOUR, VIVRES, MAUX] = ['mal-de-fixture', 'calme-de-fixture', 'detour-de-fixture', 'vivres-de-fixture', 'maux-de-fixture'].map((id) => idDeFixtureSousCatalogue('table', id, undefined, VIDE));
 const MALADIE = idDeFixtureSousCatalogue('maladie', 'maladie-d-etape-de-fixture', undefined, VIDE);
 const REGION = regionDeTest('region-des-etapes-au-tour');
-const JOURS = { dice: { n: 1, sides: 10 }, unit: 'days' } as const;
+const JOURS = { dice: { n: 1, sides: 10 }, unite: 'days' } as const;
 
 /** La feuille qui donne la maladie de fixture au héros qui porte sa branche. */
 const CONTAGION = { kind: 'effet', effet: { type: 'ops', on: 'heros', ops: [{ op: 'contractDisease', disease: { id: MALADIE } }] } };

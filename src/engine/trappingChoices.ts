@@ -65,7 +65,7 @@ export function dotationsDuHeros(p: PorteurDEchange, careerId: string, careerLev
 
 /** Les dotations des Niveaux `levels` jusqu'au rang `niveau`. LDB 05 l.572 */
 export const dotationsDesNiveaux = (levels: readonly NiveauDeCarriere[], niveau: number): TrappingRef[] =>
-  levels.filter((l) => l.level <= niveau).flatMap((l) => l.trappings);
+  levels.filter((l) => l.niveau <= niveau).flatMap((l) => l.trappings);
 
 /** EDO 11 l.19 */
 export const dotationsDuPnj = (careerId: string, niveau: number, cat: Catalogue = catalogueDuProcessus()): TrappingRef[] =>

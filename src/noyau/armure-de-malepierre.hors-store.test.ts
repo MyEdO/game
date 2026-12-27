@@ -50,7 +50,7 @@ function finDuDernierTour(banc: Banc) {
 
 function expositions(banc: Banc) {
   return corruptionsDues(banc.getState()).flatMap((p) => p ? [
-    [p.heroId, p.level, p.test?.skill?.id, p.test?.difficulty, p.menace],
+    [p.heroId, p.niveau, p.test?.skill?.id, p.test?.difficulty, p.menace],
   ] : []);
 }
 

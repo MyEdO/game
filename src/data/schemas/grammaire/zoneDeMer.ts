@@ -4,6 +4,7 @@ import { structureDuDomaine } from './interne/domaine';
 import { conditionSchema } from './mecanique/conditions';
 import { porteurDeTestFixe, testFixeSchema } from './mecanique/tests';
 import { metaDesChamps, nommerChamps, nommerNoeud } from './meta';
+import { META_PROSE, proseAdressable } from './prose';
 import { ref, refs } from './ref';
 import { maisonSchema, sourceRefSchema } from './valeurs/source';
 import { plageOuverteSchema } from './valeurs/plages';
@@ -75,3 +76,21 @@ export const zoneDeMerSchema = structureDuDomaine(nommerChamps(z.strictObject({
   source: { label: 'Source' },
   maison: { label: 'Arbitrage maison' },
 }), ADMISSION);
+
+/** Un palier de Salissures de la coque, ses pénalités et son coût de nettoyage. MDG 13 l.148 */
+export const palierDeSalissuresSchema = structureDuDomaine(nommerChamps(proseAdressable(z.strictObject({
+  niveau: z.number(),
+  manDR: z.number(),
+  mMod: z.number(),
+  navDR: z.number(),
+  repairPctOfBase: z.number(),
+  source: sourceRefSchema,
+}), { type: 'sea-navigation', exigeProse: true }), {
+  niveau: { label: 'Niveau' },
+  manDR: { label: 'DR de manœuvre' },
+  mMod: { label: 'Modificateur de Mouvement' },
+  navDR: { label: 'DR de Navigation' },
+  repairPctOfBase: { label: 'Coût de réparation (% du prix de base)' },
+  ...META_PROSE,
+  source: { label: 'Source' },
+}), { raison: 'les Salissures d’une coque : seule la navigation maritime les compose', ticket: 1463 });

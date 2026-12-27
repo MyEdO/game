@@ -469,7 +469,7 @@ export function deriveArchitectureMasses(scene: SceneDesToits, cat: Catalogue = 
     for (const mass of body.masses) {
       if (mass.derived) continue;
       const cells = footprintCells(mass.footprint);
-      for (let z = mass.z - mass.levels + 1; z <= mass.z; z++)
+      for (let z = mass.z - mass.niveaux + 1; z <= mass.z; z++)
         for (const key of cells) claimed.add(`${key},${z}`);
     }
     for (const [z, cells] of roofExclusionsByZ(body, cat))
@@ -581,7 +581,7 @@ export function deriveArchitectureMasses(scene: SceneDesToits, cat: Catalogue = 
           id: `${body.id}-auto-z${topZ}-l${levels}-${index++}`,
           z: topZ,
           footprint: rectCoverOf(component),
-          levels,
+          niveaux: levels,
           // La portée ne choisit plus un NOMBRE de toits, elle choisit une FORME : au-delà de la portée
           // de pignon, le corps garde sa nappe unique et s'abat en croupe.
           profile: defaults.profile

@@ -19,9 +19,9 @@ import { poserLesSorts, sortDeTest } from './sortDeTest.testkit';
 import { PASSE } from './laissezPasser.testkit';
 
 const EPEE = { uid: 'epee', label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [], hand: 'main' };
-const SORT = sortDeTest('relance', { cn: 2, range: { kind: 'distance', value: 10, unit: 'm' }, target: { kind: 'count', n: 1 } } as never);
+const SORT = sortDeTest('relance', { cn: 2, range: { kind: 'distance', value: 10, unite: 'm' }, target: { kind: 'count', n: 1 } } as never);
 
-const CHER = sortDeTest('relance-chere', { cn: 5, range: { kind: 'distance', value: 10, unit: 'm' }, target: { kind: 'count', n: 1 } } as never);
+const CHER = sortDeTest('relance-chere', { cn: 5, range: { kind: 'distance', value: 10, unite: 'm' }, target: { kind: 'count', n: 1 } } as never);
 
 type Flux = 'attaque' | 'defense' | 'incantation';
 

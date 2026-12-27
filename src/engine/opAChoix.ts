@@ -88,7 +88,7 @@ export function resoudreLeChoixDOp(o: OpAChoix, cle: string, cat: Catalogue = ca
     return { ...sur, objet: cle };
   }
   if (o.op === 'effetsDeclenches') return { ...o, effects: o.effects.map((e) => ({ ...e, flow: reecrireLesOps(e.flow, (x) => (x.op === 'push' && x.direction === 'auChoix' ? { ...x, direction: cle as Dir8 } : x)) })) };
-  if (o.op === 'push') return cle === SUR_PLACE ? { ...o, meters: 0, direction: undefined } : { ...o, direction: cle as Dir8 };
+  if (o.op === 'push') return cle === SUR_PLACE ? { ...o, metres: 0, direction: undefined } : { ...o, direction: cle as Dir8 };
   if (o.op === 'meteoImposee') {
     const [axe, ...auChoix] = o.auChoix;
     return { ...o, ...(axe === 'temps' ? { temps: { id: cle as Id<'weatherCondition'> } } : { meteo: { ...o.meteo, [axe]: { id: cle } } }), auChoix: auChoix.length ? auChoix : undefined };

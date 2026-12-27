@@ -56,7 +56,7 @@ export function ouvrirLaSession(o: PartieDeLHote, bande: AdversaireDuCombat['com
 
 /** Ouvre un interlude d'une semaine pour la bande de `o`. MyEdO/game#5673 */
 export const ouvrirLInterlude = (o: PartieDeLHote): ResultatDeLAppel =>
-  o.partie.jouerLeFlowDeScene({ flow: flowFromEffects([{ type: 'interlude', weeks: 1 }]), label: 'Interlude' });
+  o.partie.jouerLeFlowDeScene({ flow: flowFromEffects([{ type: 'interlude', semaines: 1 }]), label: 'Interlude' });
 
 /** Renvoie de la partie `o` les membres de la bande `adversaire`. */
 export const renvoyerLaBandeAdverse = (o: PartieDeLHote, adversaire: AdversaireDuCombat): ResultatDeLAppel =>

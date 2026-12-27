@@ -34,7 +34,7 @@ import { PASSE } from './laissezPasser.testkit';
 
 const FEU = 'en-flammes-navire';
 const BRANDON = sortDeTest('brandon', {
-  missile: true, damage: 20, range: { kind: 'distance', value: 30, unit: 'm' }, target: { kind: 'count', n: 1 },
+  missile: true, damage: 20, range: { kind: 'distance', value: 30, unite: 'm' }, target: { kind: 'count', n: 1 },
   effects: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'condition', id: { id: 'en-flammes' } }] } } as never,
 });
 poserLesSorts(BRANDON);

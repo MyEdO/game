@@ -345,10 +345,10 @@ export const TABLES = {
     'mer-salissures': (get, set, step) => {
       const vessel = get().vessel;
       if (!step.result || !vessel) return;
-      const before = vessel.fouling?.level ?? 0;
+      const before = vessel.fouling?.niveau ?? 0;
       const r = weeklyFoulingLevel(before, step.result.success, get().catalogue);
       const lastTestDay = garanti(step.meta?.foulingDay, step.id, 'jour du Test de Salissures');
-      set({ vessel: { ...vessel, fouling: { level: r.level, lastTestDay } } });
+      set({ vessel: { ...vessel, fouling: { niveau: r.level, lastTestDay } } });
       if (step.result.success) return { applique: [] };
       const coque = garanti(navireVise(get())?.coque, step.id, 'coque du navire aux Salissures');
       const j = [r.gained ? entreeDeFait(coque, faitDeJauge(coque, 'salissures', r.level - before, r.level)) : entreeSansObjet(coque, { motif: 'salissuresAuPire', niveau: r.level })];

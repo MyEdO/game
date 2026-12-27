@@ -172,7 +172,7 @@
                       "of": {
                         "sl": true
                       },
-                      "factor": -1
+                      "facteur": -1
                     }
                   }
                 ]
@@ -209,7 +209,7 @@
                       "of": {
                         "sl": true
                       },
-                      "factor": -1
+                      "facteur": -1
                     }
                   }
                 ]
@@ -379,7 +379,7 @@
                       "of": {
                         "bonusOf": "endurance"
                       },
-                      "factor": -1
+                      "facteur": -1
                     }
                   }
                 ]

@@ -30,7 +30,7 @@ const doc = document(
     /** LDB 13 l.114 ; #4105 */
     arreteLeCoup: z.literal(true).optional(),
     /** AA 10 l.98 ; LDB 85 l.344 */
-    taille: sizeCategorySchema,
+    size: sizeCategorySchema,
   },
   {
     kind: { label: 'Nature de la Structure', hint: 'Porte ou Mur, pour la résolution mécanique' },
@@ -52,7 +52,7 @@ const doc = document(
       label: 'Arrête le coup de corps à corps',
       hint: 'Ne se pose qu’à « vrai », sur une Structure qui laisse voir à travers : tant qu’elle tient, nul n’est au contact par-dessus',
     },
-    taille: {
+    size: {
       label: 'Taille de la Structure',
       hint: 'Compte son Bonus d’Endurance une fois de plus par catégorie au-dessus de l’attaquant ; exige un arbitrage maison',
     },
@@ -66,7 +66,7 @@ const doc = document(
     /** LDB 14 l.86 ; LDB 85 l.329 */
     affinerEntree: (entree) =>
       entree.superRefine((v, ctx) => {
-        const e = v as { id: string; occulte?: unknown; maison?: unknown; taille?: unknown };
+        const e = v as { id: string; occulte?: unknown; maison?: unknown; size?: unknown };
         const sansRaison = typeof e.maison !== 'string' || !e.maison;
         if (e.occulte === false && sansRaison)
           ctx.addIssue({
@@ -74,7 +74,7 @@ const doc = document(
             path: ['maison'],
             message: `${e.id} : \`occulte: false\` sans \`maison\` — aucun folio ne rend une Structure transparente (LDB 14 l.86), l’arbitrage se nomme.`,
           });
-        if (e.taille != null && sansRaison)
+        if (e.size != null && sansRaison)
           ctx.addIssue({
             code: 'custom',
             path: ['maison'],

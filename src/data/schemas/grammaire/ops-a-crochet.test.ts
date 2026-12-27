@@ -56,7 +56,7 @@ const CATALOGUE = catalogueAvec({
     char: { B: 10 }, traits: [], optionals: [], skills: [], talents: [], trappings: [], spells: [], appearance: { species: 'humain' },
   }],
   'tables.json': [
-    table(TABLE_QUI_POUSSE, [{ op: 'push', meters: 2 }]),
+    table(TABLE_QUI_POUSSE, [{ op: 'push', metres: 2 }]),
     table(TABLE_QUI_TIRE_LA_POUSSEE, [{ op: 'rollTable', table: { id: TABLE_QUI_POUSSE } }]),
     table(TABLE_QUI_SOIGNE, [{ op: 'heal', amount: 1 }]),
   ],
@@ -78,7 +78,7 @@ const champ = (fichier: string, cle: string): Schema => {
 
 const JOUEE = { op: 'heal', amount: 1 };
 const DIFFEREE = { op: 'delayed', afterMinutes: 10, ops: [JOUEE] };
-const ZONE = { op: 'zone', shape: 'disc', radiusMeters: 2, durationRounds: 3 };
+const ZONE = { op: 'zone', shape: 'disc', radiusM: 2, durationRounds: 3 };
 const ZONE_DU_SORT = { op: 'zone', shape: 'disc', perRound: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [JOUEE] } } };
 const GRATUITE = { op: 'grantFreeAttack', weapon: 'held', when: 'immediate' };
 const MARQUEUR = { op: 'breakBlade' };
@@ -91,9 +91,9 @@ const IMPARFAITE = { op: 'incantationImparfaite', gravite: 'mineure' };
 const LIEN = { op: 'lierLaBete', trait: { id: 'familier-lie' } };
 const NAISSANCE = { op: 'naitreLeFamilier' };
 const DESAPPRENTISSAGE = { op: 'desapprendreLeTrait', trait: { id: 'dresse-magie' } };
-const POUSSEE = { op: 'push', meters: 2 };
-const TELEPORTATION = { op: 'teleport', meters: 2 };
-const REBOND = { op: 'chain', when: { kind: 'always' }, maxBounces: 1, hopMeters: 2 };
+const POUSSEE = { op: 'push', metres: 2 };
+const TELEPORTATION = { op: 'teleport', metres: 2 };
+const REBOND = { op: 'chain', when: { kind: 'always' }, maxBounces: 1, hopM: 2 };
 
 const feuille = (ops: readonly unknown[], on = 'caster') => ({ type: 'ops', on, ops });
 const effet = (ops: readonly unknown[], on?: string) => ({ kind: 'effet', effet: feuille(ops, on) });
@@ -403,15 +403,15 @@ describe('#4202 #5676 — hors sort, la zone porte sa durée et, en disque, son 
 
   it('durée et rayon : admise ; un mur sans rayon : admis', () => {
     expect(fautes(effets, declenche([ZONE]))).toEqual([]);
-    expect(fautes(effets, declenche([{ ...sans('radiusMeters'), shape: 'wall', lengthMeters: 2 }]))).toEqual([]);
+    expect(fautes(effets, declenche([{ ...sans('radiusM'), shape: 'wall', longueurM: 2 }]))).toEqual([]);
   });
 
   it('sans « durationRounds » : refusée', () => {
     expect(fautes(effets, declenche([sans('durationRounds')]))).toEqual(['0.flow.effet.ops.0 op « zone » hors sort sans « durationRounds » : la zone porte sa durée.']);
   });
 
-  it('en disque sans « radiusMeters » : refusée', () => {
-    expect(fautes(effets, declenche([sans('radiusMeters')]))).toEqual(['0.flow.effet.ops.0 op « zone » hors sort en disque sans « radiusMeters » : aucune Zone d’Effet ne le donne.']);
+  it('en disque sans « radiusM » : refusée', () => {
+    expect(fautes(effets, declenche([sans('radiusM')]))).toEqual(['0.flow.effet.ops.0 op « zone » hors sort en disque sans « radiusM » : aucune Zone d’Effet ne le donne.']);
   });
 });
 
@@ -528,7 +528,7 @@ describe('#6723 — ce qu’une op porte a une durée, de l’op ou de sa source
 
   it.each(PORTEES)('%s sans durée, dans un consommable : `consumableDuration` la donne, variante comprise', (_cas, op) => {
     const consumable = effet([op], 'caster');
-    expect(fautes(trappingsSchema, potion({ consumable, consumableDuration: { hours: 1 } }))).toEqual([]);
+    expect(fautes(trappingsSchema, potion({ consumable, consumableDuration: { heures: 1 } }))).toEqual([]);
     expect(fautes(trappingsSchema, potion({ consumable }))).toEqual(refusee('0.consumable'));
     expect(fautes(trappingsSchema, potion({ variants: [{ when: { coeur: '5e' }, source, consumable }] }))).toEqual(refusee('0.variants.0.consumable'));
   });

@@ -45,7 +45,7 @@
     }
   ],
   "recherche": {
-    "multiplicateur": 10,
+    "facteur": 10,
     "bonusDeCommerce": 20,
     "ragot": "intermediaire",
     "source": {

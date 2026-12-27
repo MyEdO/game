@@ -101,20 +101,20 @@ export function overspeedDamage(baseDamage: number, sl: number): number {
 
 // ── Salissures (MDG 13 l.144-159) ───────────────────────────────────────────────────────────────────────
 
-export type FoulingLevel = Omit<FicheDeNavigation['salissures']['levels'][number], 'source'>;
+export type FoulingLevel = Omit<FicheDeNavigation['salissures']['niveaux'][number], 'source'>;
 
 /** Effets du niveau de Salissures courant (0 = coque propre → tout à 0). PUR. */
 export function foulingEffects(level: number, cat: Catalogue = catalogueDuProcessus()): FoulingLevel {
-  if (level <= 0) return { level: 0, manDR: 0, mMod: 0, navDR: 0, repairPctOfBase: 0, desc: '' };
-  const niveaux = navigationMaritime(cat).salissures.levels;
+  if (level <= 0) return { niveau: 0, manDR: 0, mMod: 0, navDR: 0, repairPctOfBase: 0, desc: '' };
+  const niveaux = navigationMaritime(cat).salissures.niveaux;
   const capped = Math.min(level, niveaux.length);
-  return niveaux.find((l) => l.level === capped)!;
+  return niveaux.find((l) => l.niveau === capped)!;
 }
 
 /** Niveau de Salissures après le Test HEBDOMADAIRE (MDG 13 l.148), plafonné au dernier niveau du
  *  tableau. PUR. */
 export function weeklyFoulingLevel(level: number, success: boolean, cat: Catalogue = catalogueDuProcessus()): { level: number; gained: boolean } {
-  const gained = !success && level < navigationMaritime(cat).salissures.levels.length;
+  const gained = !success && level < navigationMaritime(cat).salissures.niveaux.length;
   return { level: gained ? level + 1 : level, gained };
 }
 

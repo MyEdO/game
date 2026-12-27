@@ -99,7 +99,7 @@ const MIGRES: readonly [string, unknown, Record<string, string>][] = [
   ['criticals.localisation', critTableSchema, {
     tete: 'Tête', bras: 'Bras', corps: 'Corps', jambe: 'Jambe',
   }],
-  ['effets.favor.level', favorLevelSchema, {
+  ['effets.favor.niveau', favorLevelSchema, {
     mineure: 'Faveur Mineure', majeure: 'Faveur Majeure', importante: 'Faveur Importante',
   }],
   ['scene.entities[].kind', entityKindSchema, {

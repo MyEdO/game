@@ -44,9 +44,9 @@ const ici = (sorte: string) => ({ kind: 'etablissements', sortes: [sorte], min: 
 const auHeros = (...ops: object[]) => ({ kind: 'effet', effet: { type: 'ops', on: 'heros', ops } });
 const bateau = (id: string, gold: number) => ({
   id, type: 'vehicles', label: id, source, purchase: { price: { gold, silver: 0, brass: 0 }, availability: 'commune' },
-  manoeuvre: 0, ship: { crew: 2, lengthM: 5, capacity: 30, traits: [] }, voies: [{ voie: { id: 'maritime' } }], propulsions: [{ propulsion: { id: 'avirons' }, m: 3, crew: 2 }],
+  manoeuvre: 0, ship: { crew: 2, longueurM: 5, capacity: 30, traits: [] }, voies: [{ voie: { id: 'maritime' } }], propulsions: [{ propulsion: { id: 'avirons' }, m: 3, crew: 2 }],
 });
-const gain = (factor: number) => [{ op: 'money', montant: { brass: { times: { of: { tire: 'mise' }, factor } } } }];
+const gain = (facteur: number) => [{ op: 'money', montant: { brass: { times: { of: { tire: 'mise' }, facteur } } } }];
 
 const LIVRE = {
   'careers.json': [{ id: CARRIERE, type: 'careers', label: 'Colon de fixture', desc: 'Carrière de fixture.', class: { id: 'citadins' }, source }],
@@ -91,7 +91,7 @@ const LIVRE = {
       type: 'activities', id: EXPERT, label: 'Expert de fixture', contexts: ['interlude'], source, temps: { activites: 1 },
       flow: {
         kind: 'test', test: { skill: { id: 'ragot' }, difficulty: 'intermediaire', modificateurs: [{
-          when: { kind: 'regle', regle: { id: REGLE_TAILLE }, valeur: true }, mod: { times: { of: { sum: [{ tailleDuLieu: true }, -2] }, factor: 10 } }, label: 'Taille du lieu',
+          when: { kind: 'regle', regle: { id: REGLE_TAILLE }, valeur: true }, mod: { times: { of: { sum: [{ tailleDuLieu: true }, -2] }, facteur: 10 } }, label: 'Taille du lieu',
         }] },
         reussite: { kind: 'sequence', etapes: [] }, echec: { kind: 'sequence', etapes: [] },
       },

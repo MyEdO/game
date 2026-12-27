@@ -77,7 +77,7 @@ export function computeObtainability(root: string, paquets: readonly string[] = 
     }
   };
   for (const sp of species) walkAdvancement(sp.talents, `espece:${sp.id}`);
-  for (const cl of careerLevels.flatMap((n) => projectionsDuNiveau(n, catalogueDuProcessus()))) walkAdvancement(cl.talents, `carriere:${cl.carriere.id}#${cl.level}`);
+  for (const cl of careerLevels.flatMap((n) => projectionsDuNiveau(n, catalogueDuProcessus()))) walkAdvancement(cl.talents, `carriere:${cl.carriere.id}#${cl.niveau}`);
   for (const cr of creatures) for (const t of cr.talents ?? []) addTalentSource(t.id, `creature:${cr.id}`);
   for (const g of creatureTemplates) walkAdvancement(g.talents ?? [], `gabarit:${g.id}`);
 

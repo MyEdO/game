@@ -53,7 +53,7 @@ const RECOLTE_AU_REIKLAND: ModificateurDuMarcheDIntermede = { source: 'mauvaise-
 
 const basePending = (perHero: PendingRest['perHero']): PendingRest => ({
   places: { auberge: true }, couchages: [couchageCommun, couchagePrive, couchageRepas],
-  lieu: { nom: fixtureText('Auberge') }, quality: 'normale', days: 1, perHero, phase: 'setup',
+  lieu: { nom: fixtureText('Auberge') }, quality: 'normale', jours: 1, perHero, phase: 'setup',
 });
 
 describe('restCost (restFlow) résout les MÊMES prix que le catalogue trappings (LDB 66 l.12-16)', () => {

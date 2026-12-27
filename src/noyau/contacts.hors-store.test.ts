@@ -56,7 +56,7 @@ const etabli = ops({ op: 'etablirUnContact', sortes: [FOURGUE, MOUCHE] });
 const EVOLUTIONS: Record<string, object> = {
   progres: { op: 'contactEvolue', service: 1 },
   brouille: { op: 'contactEvolue', relation: -1 },
-  absence: { op: 'contactEvolue', absence: { times: { of: { dice: { n: 1, sides: 10 } }, factor: 8 } } },
+  absence: { op: 'contactEvolue', absence: { times: { of: { dice: { n: 1, sides: 10 } }, facteur: 8 } } },
   ailleurs: { op: 'contactEvolue', depart: 'ailleurs' },
   perdu: { op: 'contactEvolue', depart: 'perdu' },
   mort: { op: 'contactEvolue', depart: 'mort' },
@@ -82,7 +82,7 @@ const CATALOGUE = catalogueAvec({
   'trappings.json': [objet('objet-a', 500), objet('objet-b', 200)] as never,
 }, { coeur: '4e', regles: {} }); // ids de fixture hors de l'index des ids (`catalogueAvec`)
 
-const MARS = fromDate({ year: 2512, mois: 2, day: 1, hour: 8, minute: 0 }, CATALOGUE);
+const MARS = fromDate({ annee: 2512, mois: 2, jour: 1, heure: 8, minute: 0 }, CATALOGUE);
 const CE_MOIS = rangDuMois(MARS, CATALOGUE);
 const contact = (sorte: string, plus: Partial<Contact> = {}): Contact => ({ sorte, lieu: TAUDIS, service: 'correct', relation: 'moyenne', suiviJusqua: MARS, ...plus });
 
@@ -185,7 +185,7 @@ describe('les Contacts d’une dotation de carrière', () => {
   const personne = (nombre: number) => ({ label: 'Des amis de fixture', nature: 'personne' as const, contact: { id: FOURGUE as never }, count: { fixed: nombre } });
   /** Le catalogue de la suite où la carrière du brouillon donne deux Contacts d'emblée, et où CINQUIEME en veut deux au niveau suivant. */
   const DOTE = catalogueDeTest({ ...livreDe(CATALOGUE), 'careerLevels.json': collectionDuCatalogue('careerLevels', CATALOGUE).map((l) =>
-    (l.carriere?.id === DEPART && l.level === 1 ? { ...l, trappings: [...l.trappings, personne(2)] } : l.carriere?.id === CINQUIEME && l.level === 2 ? { ...l, trappings: [personne(2)] } : l)) });
+    (l.carriere?.id === DEPART && l.niveau === 1 ? { ...l, trappings: [...l.trappings, personne(2)] } : l.carriere?.id === CINQUIEME && l.niveau === 2 ? { ...l, trappings: [personne(2)] } : l)) });
 
   it('la recrue a le premier où elle se tient, l’autre dans la ville gardée la plus proche, une seule fois', () => {
     const banc = monter({ interlude: false, catalogue: DOTE });

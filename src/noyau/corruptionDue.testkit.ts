@@ -13,7 +13,7 @@ import type { CorruptionDue } from './pendings/critique';
 export interface CorruptionAttendue extends CorruptionDue, Pick<BatchParticipant, 'menace' | 'domaine'> {
   heroId: string;
   kind: 'exposition' | 'seuil';
-  level?: string;
+  niveau?: string;
   /** La nature de l'Influence, que dit la compétence du Test. LDB 19 l.29 */
   nature?: NatureDInfluence;
   test: Pick<TestNomme, 'skill' | 'difficulty'>;
@@ -30,9 +30,9 @@ const etapesDues = (s: Partie): CascadeStep[] =>
 
 /** Les Tests de Corruption que `s` attend, dans l'ordre où ils se jouent. */
 export const corruptionsDues = (s: Partie): CorruptionAttendue[] => etapesDues(s).flatMap((e) => (GENRES[e.kind] ? (e.participants ?? []).map((r) => {
-  const { level, corruption } = { ...e.meta, ...r.meta }, { menace, teste, difficulty, domaine, target } = r;
+  const { niveau, corruption } = { ...e.meta, ...r.meta }, { menace, teste, difficulty, domaine, target } = r;
   return {
-    heroId: r.id, kind: GENRES[e.kind], ...(level ? { level: String(level), nature: teste?.skill?.id === 'calme' ? 'spirituelle' : 'physique' } : {}), ...corruption, menace: menace ?? e.menace,
+    heroId: r.id, kind: GENRES[e.kind], ...(niveau ? { niveau: String(niveau), nature: teste?.skill?.id === 'calme' ? 'spirituelle' : 'physique' } : {}), ...corruption, menace: menace ?? e.menace,
     test: { skill: teste?.skill, difficulty }, target,
     ...(domaine === undefined ? {} : { domaine }), ...(r.result ? { roll: r.result.roll, target: r.result.target, sl: r.result.sl, success: r.result.success } : {}),
   } as CorruptionAttendue;

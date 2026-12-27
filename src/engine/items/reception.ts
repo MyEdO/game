@@ -88,7 +88,7 @@ export function prendreEnMain(c: Combatant, it: ItemInstance, libre: Main | unde
 
 /** À combien de mètres la main de `c` atteint un objet d'Encombrement `enc`, 0 sans op `prendreEnMain` de `sol`. DSLF 018 l.23 */
 export const allongeDeLaPrise = (c: Combatant, enc: number, cat: Catalogue): number =>
-  Math.max(0, ...passifsPosesSur(c).flatMap((o) => (o.op === 'prendreEnMain' && o.de === 'sol' && enc <= valeurSansTirage(o.encMax!, c, cat) ? [valeurSansTirage(o.porteeM!, c, cat)] : [])));
+  Math.max(0, ...passifsPosesSur(c).flatMap((o) => (o.op === 'prendreEnMain' && o.de === 'sol' && enc <= valeurSansTirage(o.encMax!, c, cat) ? [valeurSansTirage(o.rangeM!, c, cat)] : [])));
 
 /** `recevoirLObjet` sur un CLONE du héros et une COPIE de `it` : la même instance s'écrit sur chaque copie de l'acteur
  *  (`ecrireActeur`, #2312). */

@@ -55,7 +55,7 @@ const SORTS = [
   sort('reptation', 5, { op: 'restriction', gating: { movement: 'crawl' } }),
   sort('second-souffle', 5, { op: 'gesteOffert', flow: { kind: 'test', test: { characteristic: 'force-mentale', difficulty: 'intermediaire' }, reussite: ops({ op: 'heal', amount: 90 }), echec: ops() } } as never),
   sort('emprise-breve', 1, { op: 'allegeance', conduite: 'soi' }),
-  { ...sort('trait-noir', 0, { op: 'wounds', amount: 5, type: 'magique' } as never), range: { kind: 'distance', value: 48, unit: 'm' }, target: { kind: 'count', value: 1 } } as never as SpellData,
+  { ...sort('trait-noir', 0, { op: 'wounds', amount: 5, type: 'magique' } as never), range: { kind: 'distance', value: 48, unite: 'm' }, target: { kind: 'count', value: 1 } } as never as SpellData,
 ];
 const CAT = catalogueAvec({ 'spells.json': SORTS });
 const CAT_5E = catalogueAvec({ 'spells.json': SORTS }, JEU_DE_TEST_5E.composition);

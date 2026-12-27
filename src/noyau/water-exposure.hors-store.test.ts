@@ -29,7 +29,7 @@ function catalogueHydrique(version: 'A' | 'B', avecEnjeu = true) {
   const sides = a ? 12 : 20;
   const maladieBasse = `maladie-basse-${version.toLowerCase()}`;
   const maladieHaute = `maladie-haute-${version.toLowerCase()}`;
-  const heures = (plus: number) => ({ dice: { n: 0, sides: 0, plus }, unit: 'hours' } as const);
+  const heures = (plus: number) => ({ dice: { n: 0, sides: 0, plus }, unite: 'hours' } as const);
   const references = catalogueDeTest({
     'books.json': [{ id: provenance.book, type: 'books', label: 'Livre du banc', abbr: 'BANC', language: 'fr', folder: null }],
     'skills.json': [{

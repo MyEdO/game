@@ -167,7 +167,7 @@ describe('Magie', () => {
     choisir(racine, 'profil', profilDEspece);
     presser(racine, 'mode', 'carriere');
     const invocations = () => ficheDuNoyau(ecrite(racine)).talents.filter((t) => t.renvoi?.id === invocation);
-    const parcours = cles(racine, 'carriere').flatMap((c) => levelsForCareer(c, cat).filter((n) => n.talents.some((t) => 'id' in t && t.id === invocation)).map((n) => [c, n.level] as const));
+    const parcours = cles(racine, 'carriere').flatMap((c) => levelsForCareer(c, cat).filter((n) => n.talents.some((t) => 'id' in t && t.id === invocation)).map((n) => [c, n.niveau] as const));
     const tient = parcours.find(([c, n]) => {
       choisir(racine, 'carriere', c);
       choisir(racine, 'niveau', String(n));

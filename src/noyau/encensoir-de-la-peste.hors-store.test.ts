@@ -27,7 +27,7 @@ const heros = (id: string, x: number): Combatant => ({
 });
 
 /** Porteur en (5,5) ; adjacent 1 case (2 m), 2 cases (4 m), 3 cases (6 m), 5 cases (10 m) — 2 m/case. */
-function frontiereDeRound(equipe: boolean): Map<string, CorruptionAttendue['level'][]> {
+function frontiereDeRound(equipe: boolean): Map<string, CorruptionAttendue['niveau'][]> {
   const porteur = heros('porteur', 5);
   const encensoir = itemFromTrappingById('encensoir-de-la-peste', idsDeTest)!;
   porteur.items = [...(porteur.items ?? []), { ...encensoir, equipped: equipe }];
@@ -37,10 +37,10 @@ function frontiereDeRound(equipe: boolean): Map<string, CorruptionAttendue['leve
   const battle = banc.getState().battle!;
   runCombatHooks('onRoundEnd', { get: banc.getState, set: banc.setState, battle, sink: () => {} });
   const s = banc.getState();
-  const expositions = new Map<string, CorruptionAttendue['level'][]>();
+  const expositions = new Map<string, CorruptionAttendue['niveau'][]>();
   for (const p of corruptionsDues(s)) {
-    if (p?.menace !== 'corruption' || !p.level) continue;
-    expositions.set(p.heroId, [...(expositions.get(p.heroId) ?? []), p.level]);
+    if (p?.menace !== 'corruption' || !p.niveau) continue;
+    expositions.set(p.heroId, [...(expositions.get(p.heroId) ?? []), p.niveau]);
   }
   return expositions;
 }
@@ -82,20 +82,20 @@ function touches(on: TriggeredEffect['on'], mpt = 2): string[] {
 
 describe('targetsFor — couronne et centre compris (#4202)', () => {
   it('sans champ neuf : rayon plein, centre et porteur exclus', () => {
-    expect(touches({ near: 'soi', radiusMeters: 4 })).toEqual(['x1×1', 'x2×1']);
+    expect(touches({ near: 'soi', radiusM: 4 })).toEqual(['x1×1', 'x2×1']);
   });
 
-  it('`radiusInnerMeters` : exclut la distance ≤ rayon intérieur', () => {
-    expect(touches({ near: 'soi', radiusMeters: 8, radiusInnerMeters: 4 })).toEqual(['x3×1', 'x4×1']);
+  it('`radiusInnerM` : exclut la distance ≤ rayon intérieur', () => {
+    expect(touches({ near: 'soi', radiusM: 8, radiusInnerM: 4 })).toEqual(['x3×1', 'x4×1']);
   });
 
   it('`centreCompris` : le centre (ici le porteur) est inclus', () => {
-    expect(touches({ near: 'soi', radiusMeters: 2, centreCompris: true })).toEqual(['porteur×1', 'x1×1']);
+    expect(touches({ near: 'soi', radiusM: 2, centreCompris: true })).toEqual(['porteur×1', 'x1×1']);
   });
 
   it('à 4 m/case, la couronne ]2,4] m est vide : aucune double exposition avec la couronne ≤ 2 m', () => {
-    expect(touches({ near: 'soi', radiusMeters: 2, centreCompris: true }, 4)).toEqual(['porteur×1', 'x1×1']);
-    expect(touches({ near: 'soi', radiusMeters: 4, radiusInnerMeters: 2 }, 4)).toEqual([]);
-    expect(touches({ near: 'soi', radiusMeters: 8, radiusInnerMeters: 4 }, 4)).toEqual(['x2×1']);
+    expect(touches({ near: 'soi', radiusM: 2, centreCompris: true }, 4)).toEqual(['porteur×1', 'x1×1']);
+    expect(touches({ near: 'soi', radiusM: 4, radiusInnerM: 2 }, 4)).toEqual([]);
+    expect(touches({ near: 'soi', radiusM: 8, radiusInnerM: 4 }, 4)).toEqual(['x2×1']);
   });
 });

@@ -6,7 +6,7 @@
     "carriere": {
       "id": "agitateur"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "art",
@@ -91,7 +91,7 @@
     "carriere": {
       "id": "agitateur"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "calme"
@@ -152,7 +152,7 @@
     "carriere": {
       "id": "agitateur"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "athletisme"
@@ -210,7 +210,7 @@
     "carriere": {
       "id": "agitateur"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "chevaucher",
@@ -276,7 +276,7 @@
     "carriere": {
       "id": "artisan"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "athletisme"
@@ -365,7 +365,7 @@
     "carriere": {
       "id": "artisan"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "charme"
@@ -431,7 +431,7 @@
     "carriere": {
       "id": "artisan"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "commandement"
@@ -495,7 +495,7 @@
     "carriere": {
       "id": "artisan"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "intimidation"
@@ -548,7 +548,7 @@
     "carriere": {
       "id": "bourgeois"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "charme"
@@ -626,7 +626,7 @@
     "carriere": {
       "id": "bourgeois"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "corps-a-corps",
@@ -704,7 +704,7 @@
     "carriere": {
       "id": "bourgeois"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "calme"
@@ -770,7 +770,7 @@
     "carriere": {
       "id": "bourgeois"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "intimidation"
@@ -842,7 +842,7 @@
     "carriere": {
       "id": "enqueteur"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "calme"
@@ -927,7 +927,7 @@
     "carriere": {
       "id": "enqueteur"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "corps-a-corps",
@@ -999,7 +999,7 @@
     "carriere": {
       "id": "enqueteur"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "commandement"
@@ -1058,7 +1058,7 @@
     "carriere": {
       "id": "enqueteur"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "intimidation"
@@ -1113,7 +1113,7 @@
     "carriere": {
       "id": "marchand"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "charme"
@@ -1205,7 +1205,7 @@
     "carriere": {
       "id": "marchand"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "evaluation"
@@ -1292,7 +1292,7 @@
     "carriere": {
       "id": "marchand"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "calme"
@@ -1370,7 +1370,7 @@
     "carriere": {
       "id": "marchand"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "intimidation"
@@ -1463,7 +1463,7 @@
     "carriere": {
       "id": "mendiant"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "athletisme"
@@ -1541,7 +1541,7 @@
     "carriere": {
       "id": "mendiant"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "divertissement",
@@ -1607,7 +1607,7 @@
     "carriere": {
       "id": "mendiant"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "commandement"
@@ -1674,7 +1674,7 @@
     "carriere": {
       "id": "mendiant"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "intimidation"
@@ -1730,7 +1730,7 @@
     "carriere": {
       "id": "milicien"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "athletisme"
@@ -1809,7 +1809,7 @@
     "carriere": {
       "id": "milicien"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "calme"
@@ -1880,7 +1880,7 @@
     "carriere": {
       "id": "milicien"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "commandement"
@@ -1943,7 +1943,7 @@
     "carriere": {
       "id": "milicien"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "chevaucher",
@@ -2009,7 +2009,7 @@
     "carriere": {
       "id": "ratier"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "athletisme"
@@ -2104,7 +2104,7 @@
     "carriere": {
       "id": "ratier"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "marchandage"
@@ -2171,7 +2171,7 @@
     "carriere": {
       "id": "ratier"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "calme"
@@ -2232,7 +2232,7 @@
     "carriere": {
       "id": "ratier"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "commandement"
@@ -2297,7 +2297,7 @@
     "carriere": {
       "id": "artiste"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "art",
@@ -2384,7 +2384,7 @@
     "carriere": {
       "id": "artiste"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "escalade"
@@ -2448,7 +2448,7 @@
     "carriere": {
       "id": "artiste"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "charme"
@@ -2513,7 +2513,7 @@
     "carriere": {
       "id": "artiste"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "chevaucher",
@@ -2574,7 +2574,7 @@
     "carriere": {
       "id": "conseiller"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "langue",
@@ -2650,7 +2650,7 @@
     "carriere": {
       "id": "conseiller"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "calme"
@@ -2711,7 +2711,7 @@
     "carriere": {
       "id": "conseiller"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "commandement"
@@ -2773,7 +2773,7 @@
     "carriere": {
       "id": "conseiller"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "chevaucher",
@@ -2836,7 +2836,7 @@
     "carriere": {
       "id": "duelliste"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "athletisme"
@@ -2933,7 +2933,7 @@
     "carriere": {
       "id": "duelliste"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "calme"
@@ -3014,7 +3014,7 @@
     "carriere": {
       "id": "duelliste"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "commandement"
@@ -3084,7 +3084,7 @@
     "carriere": {
       "id": "duelliste"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "corps-a-corps",
@@ -3138,7 +3138,7 @@
     "carriere": {
       "id": "emissaire"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "athletisme"
@@ -3217,7 +3217,7 @@
     "carriere": {
       "id": "emissaire"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "art",
@@ -3288,7 +3288,7 @@
     "carriere": {
       "id": "emissaire"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "commandement"
@@ -3351,7 +3351,7 @@
     "carriere": {
       "id": "emissaire"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "langue",
@@ -3415,7 +3415,7 @@
     "carriere": {
       "id": "espion"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "calme"
@@ -3502,7 +3502,7 @@
     "carriere": {
       "id": "espion"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "corps-a-corps",
@@ -3581,7 +3581,7 @@
     "carriere": {
       "id": "espion"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "commandement"
@@ -3651,7 +3651,7 @@
     "carriere": {
       "id": "espion"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "recherche"
@@ -3709,7 +3709,7 @@
     "carriere": {
       "id": "intendant"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "athletisme"
@@ -3794,7 +3794,7 @@
     "carriere": {
       "id": "intendant"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "chevaucher",
@@ -3887,7 +3887,7 @@
     "carriere": {
       "id": "intendant"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "charme"
@@ -3949,7 +3949,7 @@
     "carriere": {
       "id": "intendant"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "evaluation"
@@ -4012,7 +4012,7 @@
     "carriere": {
       "id": "noble"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "commandement"
@@ -4114,7 +4114,7 @@
     "carriere": {
       "id": "noble"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "charme"
@@ -4230,7 +4230,7 @@
     "carriere": {
       "id": "noble"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "intuition"
@@ -4312,7 +4312,7 @@
     "carriere": {
       "id": "noble"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "pistage"
@@ -4395,7 +4395,7 @@
     "carriere": {
       "id": "serviteur"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "athletisme"
@@ -4468,7 +4468,7 @@
     "carriere": {
       "id": "serviteur"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "evaluation"
@@ -4528,7 +4528,7 @@
     "carriere": {
       "id": "serviteur"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "calme"
@@ -4594,7 +4594,7 @@
     "carriere": {
       "id": "serviteur"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "commandement"
@@ -4657,7 +4657,7 @@
     "carriere": {
       "id": "cavalier"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "chevaucher",
@@ -4740,7 +4740,7 @@
     "carriere": {
       "id": "cavalier"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "calme"
@@ -4825,7 +4825,7 @@
     "carriere": {
       "id": "cavalier"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "commandement"
@@ -4882,7 +4882,7 @@
     "carriere": {
       "id": "cavalier"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "pari"
@@ -4935,7 +4935,7 @@
     "carriere": {
       "id": "chevalier"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "athletisme"
@@ -5030,7 +5030,7 @@
     "carriere": {
       "id": "chevalier"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "calme"
@@ -5114,7 +5114,7 @@
     "carriere": {
       "id": "chevalier"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "charme"
@@ -5174,7 +5174,7 @@
     "carriere": {
       "id": "chevalier"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "savoir",
@@ -5232,7 +5232,7 @@
     "carriere": {
       "id": "garde"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "corps-a-corps",
@@ -5315,7 +5315,7 @@
     "carriere": {
       "id": "garde"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "athletisme"
@@ -5391,7 +5391,7 @@
     "carriere": {
       "id": "garde"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "corps-a-corps",
@@ -5466,7 +5466,7 @@
     "carriere": {
       "id": "garde"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "commandement"
@@ -5514,7 +5514,7 @@
     "carriere": {
       "id": "gladiateur"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "athletisme"
@@ -5595,7 +5595,7 @@
     "carriere": {
       "id": "gladiateur"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "corps-a-corps",
@@ -5697,7 +5697,7 @@
     "carriere": {
       "id": "gladiateur"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "ragot"
@@ -5755,7 +5755,7 @@
     "carriere": {
       "id": "gladiateur"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "charme"
@@ -5804,7 +5804,7 @@
     "carriere": {
       "id": "mangeur-d-hommes"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "athletisme"
@@ -5892,7 +5892,7 @@
     "carriere": {
       "id": "mangeur-d-hommes"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "corps-a-corps",
@@ -5976,7 +5976,7 @@
     "carriere": {
       "id": "mangeur-d-hommes"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "chevaucher",
@@ -6037,7 +6037,7 @@
     "carriere": {
       "id": "mangeur-d-hommes"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "langue",
@@ -6090,7 +6090,7 @@
     "carriere": {
       "id": "pretre-guerrier"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "calme"
@@ -6179,7 +6179,7 @@
     "carriere": {
       "id": "pretre-guerrier"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "charme"
@@ -6247,7 +6247,7 @@
     "carriere": {
       "id": "pretre-guerrier"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "chevaucher",
@@ -6306,7 +6306,7 @@
     "carriere": {
       "id": "pretre-guerrier"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "resistance-a-l-alcool"
@@ -6356,7 +6356,7 @@
     "carriere": {
       "id": "soldat"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "athletisme"
@@ -6441,7 +6441,7 @@
     "carriere": {
       "id": "soldat"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "corps-a-corps",
@@ -6510,7 +6510,7 @@
     "carriere": {
       "id": "soldat"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "commandement"
@@ -6568,7 +6568,7 @@
     "carriere": {
       "id": "soldat"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "orientation"
@@ -6641,7 +6641,7 @@
     "carriere": {
       "id": "chevaucheur-de-blaireau"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "chevaucher",
@@ -6732,7 +6732,7 @@
     "carriere": {
       "id": "chevaucheur-de-blaireau"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "charme"
@@ -6814,7 +6814,7 @@
     "carriere": {
       "id": "chevaucheur-de-blaireau"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "corps-a-corps",
@@ -6886,7 +6886,7 @@
     "carriere": {
       "id": "chevaucheur-de-blaireau"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "commandement"
@@ -6952,7 +6952,7 @@
     "carriere": {
       "id": "spadassin"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "athletisme"
@@ -7041,7 +7041,7 @@
     "carriere": {
       "id": "spadassin"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "charme"
@@ -7116,7 +7116,7 @@
     "carriere": {
       "id": "spadassin"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "calme"
@@ -7203,7 +7203,7 @@
     "carriere": {
       "id": "spadassin"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "divertissement",
@@ -7262,7 +7262,7 @@
     "carriere": {
       "id": "tueur"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "calme"
@@ -7356,7 +7356,7 @@
     "carriere": {
       "id": "tueur"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "corps-a-corps",
@@ -7425,7 +7425,7 @@
     "carriere": {
       "id": "tueur"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "divertissement",
@@ -7488,7 +7488,7 @@
     "carriere": {
       "id": "tueur"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "intuition"
@@ -7537,7 +7537,7 @@
     "carriere": {
       "id": "chasseur-de-primes"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "charme"
@@ -7617,7 +7617,7 @@
     "carriere": {
       "id": "chasseur-de-primes"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "athletisme"
@@ -7697,7 +7697,7 @@
     "carriere": {
       "id": "chasseur-de-primes"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "chevaucher",
@@ -7760,7 +7760,7 @@
     "carriere": {
       "id": "chasseur-de-primes"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "conduite-d-attelage"
@@ -7824,7 +7824,7 @@
     "carriere": {
       "id": "rodeur-fantome"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "discretion",
@@ -7919,7 +7919,7 @@
     "carriere": {
       "id": "rodeur-fantome"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "athletisme"
@@ -7994,7 +7994,7 @@
     "carriere": {
       "id": "rodeur-fantome"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "calme"
@@ -8066,7 +8066,7 @@
     "carriere": {
       "id": "rodeur-fantome"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "intimidation"
@@ -8124,7 +8124,7 @@
     "carriere": {
       "id": "cocher"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "chevaucher",
@@ -8206,7 +8206,7 @@
     "carriere": {
       "id": "cocher"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "intuition"
@@ -8284,7 +8284,7 @@
     "carriere": {
       "id": "cocher"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "dressage",
@@ -8349,7 +8349,7 @@
     "carriere": {
       "id": "cocher"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "charme"
@@ -8405,7 +8405,7 @@
     "carriere": {
       "id": "colporteur"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "charme"
@@ -8501,7 +8501,7 @@
     "carriere": {
       "id": "colporteur"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "chevaucher",
@@ -8590,7 +8590,7 @@
     "carriere": {
       "id": "colporteur"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "conduite-d-attelage"
@@ -8659,7 +8659,7 @@
     "carriere": {
       "id": "colporteur"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "savoir",
@@ -8732,7 +8732,7 @@
     "carriere": {
       "id": "flagellant"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "corps-a-corps",
@@ -8811,7 +8811,7 @@
     "carriere": {
       "id": "flagellant"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "art",
@@ -8883,7 +8883,7 @@
     "carriere": {
       "id": "flagellant"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "charme"
@@ -8939,7 +8939,7 @@
     "carriere": {
       "id": "flagellant"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "commandement"
@@ -8993,7 +8993,7 @@
     "carriere": {
       "id": "frere-loup"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "calme"
@@ -9078,7 +9078,7 @@
     "carriere": {
       "id": "frere-loup"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "athletisme"
@@ -9144,7 +9144,7 @@
     "carriere": {
       "id": "frere-loup"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "orientation"
@@ -9199,7 +9199,7 @@
     "carriere": {
       "id": "frere-loup"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "natation"
@@ -9256,7 +9256,7 @@
     "carriere": {
       "id": "messager"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "athletisme"
@@ -9329,7 +9329,7 @@
     "carriere": {
       "id": "messager"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "calme"
@@ -9401,7 +9401,7 @@
     "carriere": {
       "id": "messager"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "emprise-sur-les-animaux"
@@ -9461,7 +9461,7 @@
     "carriere": {
       "id": "messager"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "commandement"
@@ -9517,7 +9517,7 @@
     "carriere": {
       "id": "patrouilleur-des-karak"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "corps-a-corps",
@@ -9703,7 +9703,7 @@
     "carriere": {
       "id": "patrouilleur-des-karak"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "emprise-sur-les-animaux"
@@ -9881,7 +9881,7 @@
     "carriere": {
       "id": "patrouilleur-des-karak"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "discretion",
@@ -10007,7 +10007,7 @@
     "carriere": {
       "id": "patrouilleur-des-karak"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "calme"
@@ -10124,7 +10124,7 @@
     "carriere": {
       "id": "patrouilleur-routier"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "corps-a-corps",
@@ -10207,7 +10207,7 @@
     "carriere": {
       "id": "patrouilleur-routier"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "chevaucher",
@@ -10281,7 +10281,7 @@
     "carriere": {
       "id": "patrouilleur-routier"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "athletisme"
@@ -10355,7 +10355,7 @@
     "carriere": {
       "id": "patrouilleur-routier"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "orientation"
@@ -10425,7 +10425,7 @@
     "carriere": {
       "id": "gardechamps"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "discretion",
@@ -10521,7 +10521,7 @@
     "carriere": {
       "id": "gardechamps"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "charme"
@@ -10592,7 +10592,7 @@
     "carriere": {
       "id": "gardechamps"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "calme"
@@ -10651,7 +10651,7 @@
     "carriere": {
       "id": "gardechamps"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "commandement"
@@ -10707,7 +10707,7 @@
     "carriere": {
       "id": "repurgateur"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "charme"
@@ -10784,7 +10784,7 @@
     "carriere": {
       "id": "repurgateur"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "calme"
@@ -10877,7 +10877,7 @@
     "carriere": {
       "id": "repurgateur"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "commandement"
@@ -10939,7 +10939,7 @@
     "carriere": {
       "id": "repurgateur"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "savoir",
@@ -10995,7 +10995,7 @@
     "carriere": {
       "id": "saltimbanque"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "athletisme"
@@ -11073,7 +11073,7 @@
     "carriere": {
       "id": "saltimbanque"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "chevaucher",
@@ -11157,7 +11157,7 @@
     "carriere": {
       "id": "saltimbanque"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "art",
@@ -11218,7 +11218,7 @@
     "carriere": {
       "id": "saltimbanque"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "commandement"
@@ -11281,7 +11281,7 @@
     "carriere": {
       "id": "apothicaire"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "guerison"
@@ -11371,7 +11371,7 @@
     "carriere": {
       "id": "apothicaire"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "charme"
@@ -11437,7 +11437,7 @@
     "carriere": {
       "id": "apothicaire"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "commandement"
@@ -11500,7 +11500,7 @@
     "carriere": {
       "id": "apothicaire"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "chevaucher",
@@ -11556,7 +11556,7 @@
     "carriere": {
       "id": "boucher-ogre"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "corps-a-corps",
@@ -11652,7 +11652,7 @@
     "carriere": {
       "id": "boucher-ogre"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "art",
@@ -11728,7 +11728,7 @@
     "carriere": {
       "id": "boucher-ogre"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "divertissement",
@@ -11798,7 +11798,7 @@
     "carriere": {
       "id": "boucher-ogre"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "langue",
@@ -11860,7 +11860,7 @@
     "carriere": {
       "id": "erudit"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "divertissement",
@@ -11945,7 +11945,7 @@
     "carriere": {
       "id": "erudit"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "art",
@@ -12014,7 +12014,7 @@
     "carriere": {
       "id": "erudit"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "divertissement",
@@ -12075,7 +12075,7 @@
     "carriere": {
       "id": "erudit"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "divertissement",
@@ -12127,7 +12127,7 @@
     "carriere": {
       "id": "ingenieur"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "calme"
@@ -12211,7 +12211,7 @@
     "carriere": {
       "id": "ingenieur"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "conduite-d-attelage"
@@ -12278,7 +12278,7 @@
     "carriere": {
       "id": "ingenieur"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "chevaucher",
@@ -12337,7 +12337,7 @@
     "carriere": {
       "id": "ingenieur"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "langue",
@@ -12400,7 +12400,7 @@
     "carriere": {
       "id": "juriste"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "langue",
@@ -12479,7 +12479,7 @@
     "carriere": {
       "id": "juriste"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "charme"
@@ -12549,7 +12549,7 @@
     "carriere": {
       "id": "juriste"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "art",
@@ -12610,7 +12610,7 @@
     "carriere": {
       "id": "juriste"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "calme"
@@ -12664,7 +12664,7 @@
     "carriere": {
       "id": "medecin"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "calme"
@@ -12738,7 +12738,7 @@
     "carriere": {
       "id": "medecin"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "charme"
@@ -12809,7 +12809,7 @@
     "carriere": {
       "id": "medecin"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "commandement"
@@ -12869,7 +12869,7 @@
     "carriere": {
       "id": "medecin"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "representation",
@@ -12924,7 +12924,7 @@
     "carriere": {
       "id": "nonne"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "art",
@@ -13003,7 +13003,7 @@
     "carriere": {
       "id": "nonne"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "charme"
@@ -13075,7 +13075,7 @@
     "carriere": {
       "id": "nonne"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "commandement"
@@ -13140,7 +13140,7 @@
     "carriere": {
       "id": "nonne"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "langue",
@@ -13191,7 +13191,7 @@
     "carriere": {
       "id": "pretre"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "athletisme"
@@ -13268,7 +13268,7 @@
     "carriere": {
       "id": "pretre"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "charme"
@@ -13336,7 +13336,7 @@
     "carriere": {
       "id": "pretre"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "art",
@@ -13411,7 +13411,7 @@
     "carriere": {
       "id": "pretre"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "langue",
@@ -13468,7 +13468,7 @@
     "carriere": {
       "id": "sorcier"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "corps-a-corps",
@@ -13549,7 +13549,7 @@
     "carriere": {
       "id": "sorcier"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "calme"
@@ -13612,7 +13612,7 @@
     "carriere": {
       "id": "sorcier"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "chevaucher",
@@ -13676,7 +13676,7 @@
     "carriere": {
       "id": "sorcier"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "langue",
@@ -13735,7 +13735,7 @@
     "carriere": {
       "id": "batelier"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "corps-a-corps",
@@ -13817,7 +13817,7 @@
     "carriere": {
       "id": "batelier"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "athletisme"
@@ -13884,7 +13884,7 @@
     "carriere": {
       "id": "batelier"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "divertissement",
@@ -13942,7 +13942,7 @@
     "carriere": {
       "id": "batelier"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "commandement"
@@ -13999,7 +13999,7 @@
     "carriere": {
       "id": "contrebandier"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "athletisme"
@@ -14101,7 +14101,7 @@
     "carriere": {
       "id": "contrebandier"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "corps-a-corps",
@@ -14178,7 +14178,7 @@
     "carriere": {
       "id": "contrebandier"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "evaluation"
@@ -14240,7 +14240,7 @@
     "carriere": {
       "id": "contrebandier"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "commandement"
@@ -14294,7 +14294,7 @@
     "carriere": {
       "id": "debardeur"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "athletisme"
@@ -14372,7 +14372,7 @@
     "carriere": {
       "id": "debardeur"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "discretion",
@@ -14445,7 +14445,7 @@
     "carriere": {
       "id": "debardeur"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "calme"
@@ -14504,7 +14504,7 @@
     "carriere": {
       "id": "debardeur"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "charme"
@@ -14560,7 +14560,7 @@
     "carriere": {
       "id": "femme-du-fleuve"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "athletisme"
@@ -14641,7 +14641,7 @@
     "carriere": {
       "id": "femme-du-fleuve"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "pari"
@@ -14715,7 +14715,7 @@
     "carriere": {
       "id": "femme-du-fleuve"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "charme"
@@ -14777,7 +14777,7 @@
     "carriere": {
       "id": "femme-du-fleuve"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "divertissement",
@@ -14841,7 +14841,7 @@
     "carriere": {
       "id": "marin"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "corps-a-corps",
@@ -14922,7 +14922,7 @@
     "carriere": {
       "id": "marin"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "athletisme"
@@ -14989,7 +14989,7 @@
     "carriere": {
       "id": "marin"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "calme"
@@ -15043,7 +15043,7 @@
     "carriere": {
       "id": "marin"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "charme"
@@ -15110,7 +15110,7 @@
     "carriere": {
       "id": "naufrageur"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "corps-a-corps",
@@ -15191,7 +15191,7 @@
     "carriere": {
       "id": "naufrageur"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "calme"
@@ -15260,7 +15260,7 @@
     "carriere": {
       "id": "naufrageur"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "discretion",
@@ -15334,7 +15334,7 @@
     "carriere": {
       "id": "naufrageur"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "commandement"
@@ -15394,7 +15394,7 @@
     "carriere": {
       "id": "nautonier"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "intuition"
@@ -15476,7 +15476,7 @@
     "carriere": {
       "id": "nautonier"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "calme"
@@ -15546,7 +15546,7 @@
     "carriere": {
       "id": "nautonier"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "intimidation"
@@ -15609,7 +15609,7 @@
     "carriere": {
       "id": "nautonier"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "commandement"
@@ -15663,7 +15663,7 @@
     "carriere": {
       "id": "patrouilleur-fluvial"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "athletisme"
@@ -15745,7 +15745,7 @@
     "carriere": {
       "id": "patrouilleur-fluvial"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "charme"
@@ -15822,7 +15822,7 @@
     "carriere": {
       "id": "patrouilleur-fluvial"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "calme"
@@ -15884,7 +15884,7 @@
     "carriere": {
       "id": "patrouilleur-fluvial"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "orientation"
@@ -15947,7 +15947,7 @@
     "carriere": {
       "id": "charlatan"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "charme"
@@ -16033,7 +16033,7 @@
     "carriere": {
       "id": "charlatan"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "calme"
@@ -16118,7 +16118,7 @@
     "carriere": {
       "id": "charlatan"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "crochetage"
@@ -16181,7 +16181,7 @@
     "carriere": {
       "id": "charlatan"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "recherche"
@@ -16234,7 +16234,7 @@
     "carriere": {
       "id": "entremetteur"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "charme"
@@ -16308,7 +16308,7 @@
     "carriere": {
       "id": "entremetteur"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "corps-a-corps",
@@ -16375,7 +16375,7 @@
     "carriere": {
       "id": "entremetteur"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "calme"
@@ -16433,7 +16433,7 @@
     "carriere": {
       "id": "entremetteur"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "commandement"
@@ -16489,7 +16489,7 @@
     "carriere": {
       "id": "hors-la-loi"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "athletisme"
@@ -16570,7 +16570,7 @@
     "carriere": {
       "id": "hors-la-loi"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "discretion",
@@ -16645,7 +16645,7 @@
     "carriere": {
       "id": "hors-la-loi"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "chevaucher",
@@ -16749,7 +16749,7 @@
     "carriere": {
       "id": "hors-la-loi"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "charme"
@@ -16846,7 +16846,7 @@
     "carriere": {
       "id": "pilleur-de-tombes"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "calme"
@@ -16931,7 +16931,7 @@
     "carriere": {
       "id": "pilleur-de-tombes"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "conduite-d-attelage"
@@ -17006,7 +17006,7 @@
     "carriere": {
       "id": "pilleur-de-tombes"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "crochetage"
@@ -17079,7 +17079,7 @@
     "carriere": {
       "id": "pilleur-de-tombes"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "metier",
@@ -17143,7 +17143,7 @@
     "carriere": {
       "id": "ranconneur"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "calme"
@@ -17222,7 +17222,7 @@
     "carriere": {
       "id": "ranconneur"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "charme"
@@ -17293,7 +17293,7 @@
     "carriere": {
       "id": "ranconneur"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "commandement"
@@ -17367,7 +17367,7 @@
     "carriere": {
       "id": "ranconneur"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "savoir",
@@ -17430,7 +17430,7 @@
     "carriere": {
       "id": "receleur"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "charme"
@@ -17516,7 +17516,7 @@
     "carriere": {
       "id": "receleur"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "calme"
@@ -17585,7 +17585,7 @@
     "carriere": {
       "id": "receleur"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "divertissement",
@@ -17646,7 +17646,7 @@
     "carriere": {
       "id": "receleur"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "recherche"
@@ -17707,7 +17707,7 @@
     "carriere": {
       "id": "sorcier-dissident"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "calme"
@@ -17797,7 +17797,7 @@
     "carriere": {
       "id": "sorcier-dissident"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "corps-a-corps",
@@ -17869,7 +17869,7 @@
     "carriere": {
       "id": "sorcier-dissident"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "charme"
@@ -17930,7 +17930,7 @@
     "carriere": {
       "id": "sorcier-dissident"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "savoir",
@@ -17983,7 +17983,7 @@
     "carriere": {
       "id": "voleur"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "athletisme"
@@ -18063,7 +18063,7 @@
     "carriere": {
       "id": "voleur"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "crochetage"
@@ -18129,7 +18129,7 @@
     "carriere": {
       "id": "voleur"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "intimidation"
@@ -18190,7 +18190,7 @@
     "carriere": {
       "id": "voleur"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "charme"
@@ -18256,7 +18256,7 @@
     "carriere": {
       "id": "bailli"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "calme"
@@ -18331,7 +18331,7 @@
     "carriere": {
       "id": "bailli"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "charme"
@@ -18399,7 +18399,7 @@
     "carriere": {
       "id": "bailli"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "chevaucher",
@@ -18466,7 +18466,7 @@
     "carriere": {
       "id": "bailli"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "langue",
@@ -18525,7 +18525,7 @@
     "carriere": {
       "id": "chasseur"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "emprise-sur-les-animaux"
@@ -18620,7 +18620,7 @@
     "carriere": {
       "id": "chasseur"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "calme"
@@ -18690,7 +18690,7 @@
     "carriere": {
       "id": "chasseur"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "chevaucher",
@@ -18753,7 +18753,7 @@
     "carriere": {
       "id": "chasseur"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "dressage",
@@ -18811,7 +18811,7 @@
     "carriere": {
       "id": "eclaireur"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "corps-a-corps",
@@ -18899,7 +18899,7 @@
     "carriere": {
       "id": "eclaireur"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "athletisme"
@@ -18970,7 +18970,7 @@
     "carriere": {
       "id": "eclaireur"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "marchandage"
@@ -19045,7 +19045,7 @@
     "carriere": {
       "id": "eclaireur"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "langue",
@@ -19101,7 +19101,7 @@
     "carriere": {
       "id": "gardien-de-troupeaux-de-rhinox"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "athletisme"
@@ -19193,7 +19193,7 @@
     "carriere": {
       "id": "gardien-de-troupeaux-de-rhinox"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "dressage",
@@ -19268,7 +19268,7 @@
     "carriere": {
       "id": "gardien-de-troupeaux-de-rhinox"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "calme"
@@ -19331,7 +19331,7 @@
     "carriere": {
       "id": "gardien-de-troupeaux-de-rhinox"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "commandement"
@@ -19396,7 +19396,7 @@
     "carriere": {
       "id": "herboriste"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "emprise-sur-les-animaux"
@@ -19481,7 +19481,7 @@
     "carriere": {
       "id": "herboriste"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "calme"
@@ -19549,7 +19549,7 @@
     "carriere": {
       "id": "herboriste"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "commandement"
@@ -19618,7 +19618,7 @@
     "carriere": {
       "id": "herboriste"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "conduite-d-attelage"
@@ -19674,7 +19674,7 @@
     "carriere": {
       "id": "mineur"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "calme"
@@ -19761,7 +19761,7 @@
     "carriere": {
       "id": "mineur"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "corps-a-corps",
@@ -19834,7 +19834,7 @@
     "carriere": {
       "id": "mineur"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "discretion",
@@ -19898,7 +19898,7 @@
     "carriere": {
       "id": "mineur"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "charme"
@@ -19950,7 +19950,7 @@
     "carriere": {
       "id": "mystique"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "charme"
@@ -20034,7 +20034,7 @@
     "carriere": {
       "id": "mystique"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "calme"
@@ -20096,7 +20096,7 @@
     "carriere": {
       "id": "mystique"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "art",
@@ -20154,7 +20154,7 @@
     "carriere": {
       "id": "mystique"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "focalisation",
@@ -20206,7 +20206,7 @@
     "carriere": {
       "id": "sorcier-de-village"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "focalisation"
@@ -20294,7 +20294,7 @@
     "carriere": {
       "id": "sorcier-de-village"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "calme"
@@ -20364,7 +20364,7 @@
     "carriere": {
       "id": "sorcier-de-village"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "marchandage"
@@ -20430,7 +20430,7 @@
     "carriere": {
       "id": "sorcier-de-village"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "intimidation"
@@ -20488,7 +20488,7 @@
     "carriere": {
       "id": "villageois"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "athletisme"
@@ -20558,7 +20558,7 @@
     "carriere": {
       "id": "villageois"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "conduite-d-attelage"
@@ -20632,7 +20632,7 @@
     "carriere": {
       "id": "villageois"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "charme"
@@ -20702,7 +20702,7 @@
     "carriere": {
       "id": "villageois"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "intuition"
@@ -20754,7 +20754,7 @@
     "carriere": {
       "id": "cavalier-leger"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "chevaucher",
@@ -20859,7 +20859,7 @@
     "carriere": {
       "id": "cavalier-leger"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "charme"
@@ -20928,7 +20928,7 @@
     "carriere": {
       "id": "cavalier-leger"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "commandement"
@@ -20994,7 +20994,7 @@
     "carriere": {
       "id": "cavalier-leger"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "projectiles",
@@ -21090,7 +21090,7 @@
     "carriere": {
       "id": "chevalier-errant"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "athletisme"
@@ -21189,7 +21189,7 @@
     "carriere": {
       "id": "chevalier-errant"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "calme"
@@ -21275,7 +21275,7 @@
     "carriere": {
       "id": "chevalier-errant"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "commandement"
@@ -21334,7 +21334,7 @@
     "carriere": {
       "id": "chevalier-errant"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "langue",
@@ -21388,7 +21388,7 @@
     "carriere": {
       "id": "chevalier-du-soleil-flamboyant"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "athletisme"
@@ -21494,7 +21494,7 @@
     "carriere": {
       "id": "chevalier-du-soleil-flamboyant"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "calme"
@@ -21579,7 +21579,7 @@
     "carriere": {
       "id": "chevalier-du-soleil-flamboyant"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "charme"
@@ -21639,7 +21639,7 @@
     "carriere": {
       "id": "chevalier-du-soleil-flamboyant"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "savoir",
@@ -21697,7 +21697,7 @@
     "carriere": {
       "id": "chevalier-du-loup-blanc"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "athletisme"
@@ -21802,7 +21802,7 @@
     "carriere": {
       "id": "chevalier-du-loup-blanc"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "calme"
@@ -21881,7 +21881,7 @@
     "carriere": {
       "id": "chevalier-du-loup-blanc"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "commandement"
@@ -21941,7 +21941,7 @@
     "carriere": {
       "id": "chevalier-du-loup-blanc"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "savoir",
@@ -21996,7 +21996,7 @@
     "carriere": {
       "id": "chevalier-panthere"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "athletisme"
@@ -22099,7 +22099,7 @@
     "carriere": {
       "id": "chevalier-panthere"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "calme"
@@ -22200,7 +22200,7 @@
     "carriere": {
       "id": "chevalier-panthere"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "charme"
@@ -22261,7 +22261,7 @@
     "carriere": {
       "id": "chevalier-panthere"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "savoir",
@@ -22316,7 +22316,7 @@
     "carriere": {
       "id": "pretre-de-myrmidia"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "calme"
@@ -22417,7 +22417,7 @@
     "carriere": {
       "id": "pretre-de-myrmidia"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "charme"
@@ -22487,7 +22487,7 @@
     "carriere": {
       "id": "pretre-de-myrmidia"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "corps-a-corps",
@@ -22553,7 +22553,7 @@
     "carriere": {
       "id": "pretre-de-myrmidia"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "chevaucher",
@@ -22604,7 +22604,7 @@
     "carriere": {
       "id": "archer"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "athletisme"
@@ -22702,7 +22702,7 @@
     "carriere": {
       "id": "archer"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "corps-a-corps",
@@ -22795,7 +22795,7 @@
     "carriere": {
       "id": "archer"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "calme"
@@ -22855,7 +22855,7 @@
     "carriere": {
       "id": "archer"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "savoir",
@@ -22920,7 +22920,7 @@
     "carriere": {
       "id": "hallebardier"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "athletisme"
@@ -23010,7 +23010,7 @@
     "carriere": {
       "id": "hallebardier"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "escalade"
@@ -23079,7 +23079,7 @@
     "carriere": {
       "id": "hallebardier"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "chevaucher",
@@ -23139,7 +23139,7 @@
     "carriere": {
       "id": "hallebardier"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "charme"
@@ -23200,7 +23200,7 @@
     "carriere": {
       "id": "arquebusier"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "athletisme"
@@ -23286,7 +23286,7 @@
     "carriere": {
       "id": "arquebusier"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "escalade"
@@ -23353,7 +23353,7 @@
     "carriere": {
       "id": "arquebusier"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "chevaucher",
@@ -23414,7 +23414,7 @@
     "carriere": {
       "id": "arquebusier"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "charme"
@@ -23475,7 +23475,7 @@
     "carriere": {
       "id": "joueur-d-epee"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "athletisme"
@@ -23564,7 +23564,7 @@
     "carriere": {
       "id": "joueur-d-epee"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "corps-a-corps",
@@ -23641,7 +23641,7 @@
     "carriere": {
       "id": "joueur-d-epee"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "chevaucher",
@@ -23705,7 +23705,7 @@
     "carriere": {
       "id": "joueur-d-epee"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "charme"
@@ -23769,7 +23769,7 @@
     "carriere": {
       "id": "piquier"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "athletisme"
@@ -23862,7 +23862,7 @@
     "carriere": {
       "id": "piquier"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "calme"
@@ -23931,7 +23931,7 @@
     "carriere": {
       "id": "piquier"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "commandement"
@@ -23988,7 +23988,7 @@
     "carriere": {
       "id": "piquier"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "chevaucher",
@@ -24061,7 +24061,7 @@
     "carriere": {
       "id": "specialiste-de-siege"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "athletisme"
@@ -24162,7 +24162,7 @@
     "carriere": {
       "id": "specialiste-de-siege"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "corps-a-corps",
@@ -24228,7 +24228,7 @@
     "carriere": {
       "id": "specialiste-de-siege"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "commandement"
@@ -24309,7 +24309,7 @@
     "carriere": {
       "id": "specialiste-de-siege"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "chevaucher",
@@ -24373,7 +24373,7 @@
     "carriere": {
       "id": "suiveur-de-camp"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "charme"
@@ -24457,7 +24457,7 @@
     "carriere": {
       "id": "suiveur-de-camp"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "athletisme"
@@ -24524,7 +24524,7 @@
     "carriere": {
       "id": "suiveur-de-camp"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "calme"
@@ -24580,7 +24580,7 @@
     "carriere": {
       "id": "suiveur-de-camp"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "commandement"
@@ -24636,7 +24636,7 @@
     "carriere": {
       "id": "cartographe"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "art",
@@ -24723,7 +24723,7 @@
     "carriere": {
       "id": "cartographe"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "charme"
@@ -24793,7 +24793,7 @@
     "carriere": {
       "id": "cartographe"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "intuition"
@@ -24856,7 +24856,7 @@
     "carriere": {
       "id": "cartographe"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "langue",
@@ -24912,7 +24912,7 @@
     "carriere": {
       "id": "artilleur"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "calme"
@@ -25005,7 +25005,7 @@
     "carriere": {
       "id": "artilleur"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "metier",
@@ -25085,7 +25085,7 @@
     "carriere": {
       "id": "artilleur"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "chevaucher",
@@ -25146,7 +25146,7 @@
     "carriere": {
       "id": "artilleur"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "charme"
@@ -25267,7 +25267,7 @@
     "carriere": {
       "id": "artilleur-de-navire"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "athletisme"
@@ -25352,7 +25352,7 @@
     "carriere": {
       "id": "artilleur-de-navire"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "calme"
@@ -25421,7 +25421,7 @@
     "carriere": {
       "id": "artilleur-de-navire"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "commandement"
@@ -25482,7 +25482,7 @@
     "carriere": {
       "id": "artilleur-de-navire"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "charme"
@@ -25536,7 +25536,7 @@
     "carriere": {
       "id": "chansonnier"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "charme"
@@ -25629,7 +25629,7 @@
     "carriere": {
       "id": "chansonnier"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "athletisme"
@@ -25691,7 +25691,7 @@
     "carriere": {
       "id": "chansonnier"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "calme"
@@ -25747,7 +25747,7 @@
     "carriere": {
       "id": "chansonnier"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "orientation"
@@ -25796,7 +25796,7 @@
     "carriere": {
       "id": "marin-cotier"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "corps-a-corps",
@@ -25886,7 +25886,7 @@
     "carriere": {
       "id": "marin-cotier"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "athletisme"
@@ -25951,7 +25951,7 @@
     "carriere": {
       "id": "marin-cotier"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "calme"
@@ -26005,7 +26005,7 @@
     "carriere": {
       "id": "marin-cotier"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "charme"
@@ -26063,7 +26063,7 @@
     "carriere": {
       "id": "naufrageur-cotier"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "corps-a-corps",
@@ -26152,7 +26152,7 @@
     "carriere": {
       "id": "naufrageur-cotier"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "calme"
@@ -26220,7 +26220,7 @@
     "carriere": {
       "id": "naufrageur-cotier"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "discretion",
@@ -26293,7 +26293,7 @@
     "carriere": {
       "id": "naufrageur-cotier"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "commandement"
@@ -26352,7 +26352,7 @@
     "carriere": {
       "id": "nautonier-cotier"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "corps-a-corps",
@@ -26439,7 +26439,7 @@
     "carriere": {
       "id": "nautonier-cotier"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "athletisme"
@@ -26508,7 +26508,7 @@
     "carriere": {
       "id": "nautonier-cotier"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "intimidation"
@@ -26565,7 +26565,7 @@
     "carriere": {
       "id": "nautonier-cotier"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "commandement"
@@ -26619,7 +26619,7 @@
     "carriere": {
       "id": "officier"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "athletisme"
@@ -26703,7 +26703,7 @@
     "carriere": {
       "id": "officier"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "calme"
@@ -26769,7 +26769,7 @@
     "carriere": {
       "id": "officier"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "art",
@@ -26834,7 +26834,7 @@
     "carriere": {
       "id": "officier"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "langue",
@@ -26885,7 +26885,7 @@
     "carriere": {
       "id": "pretre-marin-de-manann"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "athletisme"
@@ -26976,7 +26976,7 @@
     "carriere": {
       "id": "pretre-marin-de-manann"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "corps-a-corps",
@@ -27044,7 +27044,7 @@
     "carriere": {
       "id": "pretre-marin-de-manann"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "charme"
@@ -27118,7 +27118,7 @@
     "carriere": {
       "id": "pretre-marin-de-manann"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "langue",
@@ -27177,7 +27177,7 @@
     "carriere": {
       "id": "ratisseur-de-plages"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "corps-a-corps",
@@ -27262,7 +27262,7 @@
     "carriere": {
       "id": "ratisseur-de-plages"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "natation"
@@ -27332,7 +27332,7 @@
     "carriere": {
       "id": "ratisseur-de-plages"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "charme"
@@ -27403,7 +27403,7 @@
     "carriere": {
       "id": "ratisseur-de-plages"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "commandement"
@@ -27456,7 +27456,7 @@
     "carriere": {
       "id": "pretre-de-stromfels"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "corps-a-corps",
@@ -27551,7 +27551,7 @@
     "carriere": {
       "id": "pretre-de-stromfels"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "calme"
@@ -27621,7 +27621,7 @@
     "carriere": {
       "id": "pretre-de-stromfels"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "commandement"
@@ -27698,7 +27698,7 @@
     "carriere": {
       "id": "pretre-de-stromfels"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "corps-a-corps",
@@ -27757,7 +27757,7 @@
     "carriere": {
       "id": "alchimiste-ordinaire"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "charme"
@@ -27861,7 +27861,7 @@
     "carriere": {
       "id": "alchimiste-ordinaire"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "intuition"
@@ -27927,7 +27927,7 @@
     "carriere": {
       "id": "alchimiste-ordinaire"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "commandement"
@@ -27991,7 +27991,7 @@
     "carriere": {
       "id": "alchimiste-ordinaire"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "chevaucher",
@@ -28048,7 +28048,7 @@
     "carriere": {
       "id": "bedeau"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "corps-a-corps",
@@ -28129,7 +28129,7 @@
     "carriere": {
       "id": "bedeau"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "athletisme"
@@ -28223,7 +28223,7 @@
     "carriere": {
       "id": "bedeau"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "corps-a-corps",
@@ -28284,7 +28284,7 @@
     "carriere": {
       "id": "bedeau"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "commandement"
@@ -28336,7 +28336,7 @@
     "carriere": {
       "id": "devin"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "corps-a-corps",
@@ -28427,7 +28427,7 @@
     "carriere": {
       "id": "devin"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "calme"
@@ -28490,7 +28490,7 @@
     "carriere": {
       "id": "devin"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "charme"
@@ -28547,7 +28547,7 @@
     "carriere": {
       "id": "devin"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "commandement"
@@ -28608,7 +28608,7 @@
     "carriere": {
       "id": "hierophante"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "corps-a-corps",
@@ -28699,7 +28699,7 @@
     "carriere": {
       "id": "hierophante"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "calme"
@@ -28765,7 +28765,7 @@
     "carriere": {
       "id": "hierophante"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "chevaucher",
@@ -28832,7 +28832,7 @@
     "carriere": {
       "id": "hierophante"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "langue",
@@ -28891,7 +28891,7 @@
     "carriere": {
       "id": "alchimiste"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "corps-a-corps",
@@ -28978,7 +28978,7 @@
     "carriere": {
       "id": "alchimiste"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "calme"
@@ -29056,7 +29056,7 @@
     "carriere": {
       "id": "alchimiste"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "chevaucher",
@@ -29139,7 +29139,7 @@
     "carriere": {
       "id": "alchimiste"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "langue",
@@ -29206,7 +29206,7 @@
     "carriere": {
       "id": "druide"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "corps-a-corps",
@@ -29297,7 +29297,7 @@
     "carriere": {
       "id": "druide"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "charme"
@@ -29367,7 +29367,7 @@
     "carriere": {
       "id": "druide"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "chevaucher",
@@ -29434,7 +29434,7 @@
     "carriere": {
       "id": "druide"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "langue",
@@ -29492,7 +29492,7 @@
     "carriere": {
       "id": "astromancien"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "augure"
@@ -29582,7 +29582,7 @@
     "carriere": {
       "id": "astromancien"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "calme"
@@ -29655,7 +29655,7 @@
     "carriere": {
       "id": "astromancien"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "chevaucher",
@@ -29735,7 +29735,7 @@
     "carriere": {
       "id": "astromancien"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "langue",
@@ -29793,7 +29793,7 @@
     "carriere": {
       "id": "spirite"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "calme"
@@ -29880,7 +29880,7 @@
     "carriere": {
       "id": "spirite"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "art",
@@ -29951,7 +29951,7 @@
     "carriere": {
       "id": "spirite"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "chevaucher",
@@ -30028,7 +30028,7 @@
     "carriere": {
       "id": "spirite"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "langue",
@@ -30086,7 +30086,7 @@
     "carriere": {
       "id": "pyromancien"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "corps-a-corps",
@@ -30177,7 +30177,7 @@
     "carriere": {
       "id": "pyromancien"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "calme"
@@ -30254,7 +30254,7 @@
     "carriere": {
       "id": "pyromancien"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "chevaucher",
@@ -30328,7 +30328,7 @@
     "carriere": {
       "id": "pyromancien"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "langue",
@@ -30394,7 +30394,7 @@
     "carriere": {
       "id": "chamane"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "calme"
@@ -30480,7 +30480,7 @@
     "carriere": {
       "id": "chamane"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "discretion",
@@ -30548,7 +30548,7 @@
     "carriere": {
       "id": "chamane"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "chevaucher",
@@ -30611,7 +30611,7 @@
     "carriere": {
       "id": "chamane"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "commandement"
@@ -30671,7 +30671,7 @@
     "carriere": {
       "id": "magister-vigilant"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "calme"
@@ -30756,7 +30756,7 @@
     "carriere": {
       "id": "magister-vigilant"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "crochetage"
@@ -30817,7 +30817,7 @@
     "carriere": {
       "id": "magister-vigilant"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "discretion",
@@ -30872,7 +30872,7 @@
     "carriere": {
       "id": "magister-vigilant"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "piegeage"
@@ -30920,7 +30920,7 @@
     "carriere": {
       "id": "umbramancien"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "corps-a-corps",
@@ -31014,7 +31014,7 @@
     "carriere": {
       "id": "umbramancien"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "calme"
@@ -31080,7 +31080,7 @@
     "carriere": {
       "id": "umbramancien"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "chevaucher",
@@ -31147,7 +31147,7 @@
     "carriere": {
       "id": "umbramancien"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "langue",
@@ -31211,7 +31211,7 @@
     "carriere": {
       "id": "conseiller-5e"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "subornation"
@@ -31294,7 +31294,7 @@
     "carriere": {
       "id": "conseiller-5e"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "resistance-a-l-alcool"
@@ -31361,7 +31361,7 @@
     "carriere": {
       "id": "conseiller-5e"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "divertissement",
@@ -31424,7 +31424,7 @@
     "carriere": {
       "id": "conseiller-5e"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "representation",
@@ -31483,7 +31483,7 @@
     "carriere": {
       "id": "agitateur-5e"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "art",
@@ -31577,7 +31577,7 @@
     "carriere": {
       "id": "agitateur-5e"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "calme"
@@ -31642,7 +31642,7 @@
     "carriere": {
       "id": "agitateur-5e"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "athletisme"
@@ -31701,7 +31701,7 @@
     "carriere": {
       "id": "agitateur-5e"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "subornation"
@@ -31767,7 +31767,7 @@
     "carriere": {
       "id": "apothicaire-5e"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "resistance-a-l-alcool"
@@ -31859,7 +31859,7 @@
     "carriere": {
       "id": "apothicaire-5e"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "charme"
@@ -31927,7 +31927,7 @@
     "carriere": {
       "id": "apothicaire-5e"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "intuition"
@@ -31995,7 +31995,7 @@
     "carriere": {
       "id": "apothicaire-5e"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "subornation"
@@ -32049,7 +32049,7 @@
     "carriere": {
       "id": "artisan-5e"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "art",
@@ -32143,7 +32143,7 @@
     "carriere": {
       "id": "artisan-5e"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "charme"
@@ -32210,7 +32210,7 @@
     "carriere": {
       "id": "artisan-5e"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "intuition"
@@ -32275,7 +32275,7 @@
     "carriere": {
       "id": "artisan-5e"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "subornation"
@@ -32329,7 +32329,7 @@
     "carriere": {
       "id": "artiste-5e"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "art",
@@ -32422,7 +32422,7 @@
     "carriere": {
       "id": "artiste-5e"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "resistance"
@@ -32488,7 +32488,7 @@
     "carriere": {
       "id": "artiste-5e"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "commandement"
@@ -32556,7 +32556,7 @@
     "carriere": {
       "id": "artiste-5e"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "calme"
@@ -32619,7 +32619,7 @@
     "carriere": {
       "id": "bailli-5e"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "athletisme"
@@ -32700,7 +32700,7 @@
     "carriere": {
       "id": "bailli-5e"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "subornation"
@@ -32769,7 +32769,7 @@
     "carriere": {
       "id": "bailli-5e"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "soin-aux-animaux"
@@ -32834,7 +32834,7 @@
     "carriere": {
       "id": "bailli-5e"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "langue",
@@ -32894,7 +32894,7 @@
     "carriere": {
       "id": "mendiant-5e"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "charme"
@@ -32982,7 +32982,7 @@
     "carriere": {
       "id": "mendiant-5e"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "athletisme"
@@ -33050,7 +33050,7 @@
     "carriere": {
       "id": "mendiant-5e"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "emprise-sur-les-animaux"
@@ -33117,7 +33117,7 @@
     "carriere": {
       "id": "mendiant-5e"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "subornation"
@@ -33175,7 +33175,7 @@
     "carriere": {
       "id": "batelier-5e"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "athletisme"
@@ -33262,7 +33262,7 @@
     "carriere": {
       "id": "batelier-5e"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "divertissement",
@@ -33331,7 +33331,7 @@
     "carriere": {
       "id": "batelier-5e"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "escalade"
@@ -33393,7 +33393,7 @@
     "carriere": {
       "id": "batelier-5e"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "calme"
@@ -33451,7 +33451,7 @@
     "carriere": {
       "id": "chasseur-de-primes-5e"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "athletisme"
@@ -33538,7 +33538,7 @@
     "carriere": {
       "id": "chasseur-de-primes-5e"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "subornation"
@@ -33640,7 +33640,7 @@
     "carriere": {
       "id": "chasseur-de-primes-5e"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "soin-aux-animaux"
@@ -33700,7 +33700,7 @@
     "carriere": {
       "id": "chasseur-de-primes-5e"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "conduite-d-attelage"
@@ -33762,7 +33762,7 @@
     "carriere": {
       "id": "cavalier-5e"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "soin-aux-animaux"
@@ -33883,7 +33883,7 @@
     "carriere": {
       "id": "cavalier-5e"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "charme"
@@ -33950,7 +33950,7 @@
     "carriere": {
       "id": "cavalier-5e"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "intimidation"
@@ -34008,7 +34008,7 @@
     "carriere": {
       "id": "cavalier-5e"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "intuition"
@@ -34061,7 +34061,7 @@
     "carriere": {
       "id": "charlatan-5e"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "charme"
@@ -34150,7 +34150,7 @@
     "carriere": {
       "id": "charlatan-5e"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "subornation"
@@ -34232,7 +34232,7 @@
     "carriere": {
       "id": "charlatan-5e"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "langue",
@@ -34293,7 +34293,7 @@
     "carriere": {
       "id": "charlatan-5e"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "savoir",
@@ -34346,7 +34346,7 @@
     "carriere": {
       "id": "cocher-5e"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "soin-aux-animaux"
@@ -34437,7 +34437,7 @@
     "carriere": {
       "id": "cocher-5e"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "resistance-a-l-alcool"
@@ -34510,7 +34510,7 @@
     "carriere": {
       "id": "cocher-5e"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "dressage",
@@ -34579,7 +34579,7 @@
     "carriere": {
       "id": "cocher-5e"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "marchandage"
@@ -34633,7 +34633,7 @@
     "carriere": {
       "id": "duelliste-5e"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "athletisme"
@@ -34728,7 +34728,7 @@
     "carriere": {
       "id": "duelliste-5e"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "divertissement",
@@ -34811,7 +34811,7 @@
     "carriere": {
       "id": "duelliste-5e"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "commandement"
@@ -34883,7 +34883,7 @@
     "carriere": {
       "id": "duelliste-5e"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "savoir",
@@ -34939,7 +34939,7 @@
     "carriere": {
       "id": "ingenieur-5e"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "art",
@@ -35031,7 +35031,7 @@
     "carriere": {
       "id": "ingenieur-5e"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "conduite-d-attelage"
@@ -35101,7 +35101,7 @@
     "carriere": {
       "id": "ingenieur-5e"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "dressage",
@@ -35159,7 +35159,7 @@
     "carriere": {
       "id": "ingenieur-5e"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "langue",
@@ -35219,7 +35219,7 @@
     "carriere": {
       "id": "saltimbanque-5e"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "athletisme"
@@ -35303,7 +35303,7 @@
     "carriere": {
       "id": "saltimbanque-5e"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "divertissement",
@@ -35378,7 +35378,7 @@
     "carriere": {
       "id": "saltimbanque-5e"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "soin-aux-animaux"
@@ -35440,7 +35440,7 @@
     "carriere": {
       "id": "saltimbanque-5e"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "conduite-d-attelage"
@@ -35502,7 +35502,7 @@
     "carriere": {
       "id": "emissaire-5e"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "art",
@@ -35590,7 +35590,7 @@
     "carriere": {
       "id": "emissaire-5e"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "subornation"
@@ -35659,7 +35659,7 @@
     "carriere": {
       "id": "emissaire-5e"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "resistance-a-l-alcool"
@@ -35723,7 +35723,7 @@
     "carriere": {
       "id": "emissaire-5e"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "savoir",
@@ -35784,7 +35784,7 @@
     "carriere": {
       "id": "receleur-5e"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "subornation"
@@ -35878,7 +35878,7 @@
     "carriere": {
       "id": "receleur-5e"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "calme"
@@ -35950,7 +35950,7 @@
     "carriere": {
       "id": "receleur-5e"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "conduite-d-attelage"
@@ -36020,7 +36020,7 @@
     "carriere": {
       "id": "receleur-5e"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "intimidation"
@@ -36080,7 +36080,7 @@
     "carriere": {
       "id": "flagellant-5e"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "athletisme"
@@ -36165,7 +36165,7 @@
     "carriere": {
       "id": "flagellant-5e"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "art",
@@ -36237,7 +36237,7 @@
     "carriere": {
       "id": "flagellant-5e"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "charme"
@@ -36294,7 +36294,7 @@
     "carriere": {
       "id": "flagellant-5e"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "divertissement",
@@ -36348,7 +36348,7 @@
     "carriere": {
       "id": "pilleur-de-tombes-5e"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "athletisme"
@@ -36439,7 +36439,7 @@
     "carriere": {
       "id": "pilleur-de-tombes-5e"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "subornation"
@@ -36521,7 +36521,7 @@
     "carriere": {
       "id": "pilleur-de-tombes-5e"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "soin-aux-animaux"
@@ -36591,7 +36591,7 @@
     "carriere": {
       "id": "pilleur-de-tombes-5e"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "orientation"
@@ -36653,7 +36653,7 @@
     "carriere": {
       "id": "garde-5e"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "resistance-a-l-alcool"
@@ -36743,7 +36743,7 @@
     "carriere": {
       "id": "garde-5e"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "athletisme"
@@ -36820,7 +36820,7 @@
     "carriere": {
       "id": "garde-5e"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "langue",
@@ -36898,7 +36898,7 @@
     "carriere": {
       "id": "garde-5e"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "commandement"
@@ -36952,7 +36952,7 @@
     "carriere": {
       "id": "sorcier-de-village-5e"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "focalisation"
@@ -37044,7 +37044,7 @@
     "carriere": {
       "id": "sorcier-de-village-5e"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "guerison"
@@ -37114,7 +37114,7 @@
     "carriere": {
       "id": "sorcier-de-village-5e"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "soin-aux-animaux"
@@ -37178,7 +37178,7 @@
     "carriere": {
       "id": "sorcier-de-village-5e"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "resistance"
@@ -37238,7 +37238,7 @@
     "carriere": {
       "id": "herboriste-5e"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "athletisme"
@@ -37334,7 +37334,7 @@
     "carriere": {
       "id": "herboriste-5e"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "charme"
@@ -37397,7 +37397,7 @@
     "carriere": {
       "id": "herboriste-5e"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "soin-aux-animaux"
@@ -37469,7 +37469,7 @@
     "carriere": {
       "id": "herboriste-5e"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "emprise-sur-les-animaux"
@@ -37530,7 +37530,7 @@
     "carriere": {
       "id": "chasseur-5e"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "soin-aux-animaux"
@@ -37626,7 +37626,7 @@
     "carriere": {
       "id": "chasseur-5e"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "dressage",
@@ -37705,7 +37705,7 @@
     "carriere": {
       "id": "chasseur-5e"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "divertissement",
@@ -37769,7 +37769,7 @@
     "carriere": {
       "id": "chasseur-5e"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "dressage",
@@ -37834,7 +37834,7 @@
     "carriere": {
       "id": "enqueteur-5e"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "charme"
@@ -37923,7 +37923,7 @@
     "carriere": {
       "id": "enqueteur-5e"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "subornation"
@@ -37994,7 +37994,7 @@
     "carriere": {
       "id": "enqueteur-5e"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "commandement"
@@ -38055,7 +38055,7 @@
     "carriere": {
       "id": "enqueteur-5e"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "savoir",
@@ -38112,7 +38112,7 @@
     "carriere": {
       "id": "entremetteur-5e"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "subornation"
@@ -38194,7 +38194,7 @@
     "carriere": {
       "id": "entremetteur-5e"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "resistance"
@@ -38268,7 +38268,7 @@
     "carriere": {
       "id": "entremetteur-5e"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "calme"
@@ -38324,7 +38324,7 @@
     "carriere": {
       "id": "entremetteur-5e"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "intimidation"
@@ -38383,7 +38383,7 @@
     "carriere": {
       "id": "chevalier-5e"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "soin-aux-animaux"
@@ -38485,7 +38485,7 @@
     "carriere": {
       "id": "chevalier-5e"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "esquive"
@@ -38571,7 +38571,7 @@
     "carriere": {
       "id": "chevalier-5e"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "charme"
@@ -38633,7 +38633,7 @@
     "carriere": {
       "id": "chevalier-5e"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "savoir",
@@ -38693,7 +38693,7 @@
     "carriere": {
       "id": "juriste-5e"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "subornation"
@@ -38779,7 +38779,7 @@
     "carriere": {
       "id": "juriste-5e"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "calme"
@@ -38852,7 +38852,7 @@
     "carriere": {
       "id": "juriste-5e"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "art",
@@ -38915,7 +38915,7 @@
     "carriere": {
       "id": "juriste-5e"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "commandement"
@@ -38969,7 +38969,7 @@
     "carriere": {
       "id": "marchand-5e"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "soin-aux-animaux"
@@ -39067,7 +39067,7 @@
     "carriere": {
       "id": "marchand-5e"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "charme"
@@ -39155,7 +39155,7 @@
     "carriere": {
       "id": "marchand-5e"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "calme"
@@ -39234,7 +39234,7 @@
     "carriere": {
       "id": "marchand-5e"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "savoir",
@@ -39322,7 +39322,7 @@
     "carriere": {
       "id": "messager-5e"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "athletisme"
@@ -39405,7 +39405,7 @@
     "carriere": {
       "id": "messager-5e"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "soin-aux-animaux"
@@ -39475,7 +39475,7 @@
     "carriere": {
       "id": "messager-5e"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "charme"
@@ -39537,7 +39537,7 @@
     "carriere": {
       "id": "messager-5e"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "commandement"
@@ -39594,7 +39594,7 @@
     "carriere": {
       "id": "mineur-5e"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "escalade"
@@ -39694,7 +39694,7 @@
     "carriere": {
       "id": "mineur-5e"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "resistance-a-l-alcool"
@@ -39768,7 +39768,7 @@
     "carriere": {
       "id": "mineur-5e"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "intuition"
@@ -39826,7 +39826,7 @@
     "carriere": {
       "id": "mineur-5e"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "charme"
@@ -39879,7 +39879,7 @@
     "carriere": {
       "id": "mystique-5e"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "subornation"
@@ -39971,7 +39971,7 @@
     "carriere": {
       "id": "mystique-5e"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "calme"
@@ -40034,7 +40034,7 @@
     "carriere": {
       "id": "mystique-5e"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "art",
@@ -40093,7 +40093,7 @@
     "carriere": {
       "id": "mystique-5e"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "emprise-sur-les-animaux"
@@ -40145,7 +40145,7 @@
     "carriere": {
       "id": "noble-5e"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "resistance-a-l-alcool"
@@ -40258,7 +40258,7 @@
     "carriere": {
       "id": "noble-5e"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "subornation"
@@ -40383,7 +40383,7 @@
     "carriere": {
       "id": "noble-5e"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "calme"
@@ -40468,7 +40468,7 @@
     "carriere": {
       "id": "noble-5e"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "emprise-sur-les-animaux"
@@ -40532,7 +40532,7 @@
     "carriere": {
       "id": "nonne-5e"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "art",
@@ -40618,7 +40618,7 @@
     "carriere": {
       "id": "nonne-5e"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "divertissement",
@@ -40687,7 +40687,7 @@
     "carriere": {
       "id": "nonne-5e"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "intimidation"
@@ -40752,7 +40752,7 @@
     "carriere": {
       "id": "nonne-5e"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "savoir",
@@ -40802,7 +40802,7 @@
     "carriere": {
       "id": "hors-la-loi-5e"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "athletisme"
@@ -40890,7 +40890,7 @@
     "carriere": {
       "id": "hors-la-loi-5e"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "resistance-a-l-alcool"
@@ -40992,7 +40992,7 @@
     "carriere": {
       "id": "hors-la-loi-5e"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "subornation"
@@ -41091,7 +41091,7 @@
     "carriere": {
       "id": "hors-la-loi-5e"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "charme"
@@ -41188,7 +41188,7 @@
     "carriere": {
       "id": "colporteur-5e"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "athletisme"
@@ -41290,7 +41290,7 @@
     "carriere": {
       "id": "colporteur-5e"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "resistance-a-l-alcool"
@@ -41388,7 +41388,7 @@
     "carriere": {
       "id": "colporteur-5e"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "soin-aux-animaux"
@@ -41471,7 +41471,7 @@
     "carriere": {
       "id": "colporteur-5e"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "langue",
@@ -41550,7 +41550,7 @@
     "carriere": {
       "id": "medecin-5e"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "charme"
@@ -41634,7 +41634,7 @@
     "carriere": {
       "id": "medecin-5e"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "subornation"
@@ -41706,7 +41706,7 @@
     "carriere": {
       "id": "medecin-5e"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "divertissement",
@@ -41766,7 +41766,7 @@
     "carriere": {
       "id": "medecin-5e"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "savoir",
@@ -41822,7 +41822,7 @@
     "carriere": {
       "id": "nautonier-5e"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "resistance-a-l-alcool"
@@ -41903,7 +41903,7 @@
     "carriere": {
       "id": "nautonier-5e"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "athletisme"
@@ -41973,7 +41973,7 @@
     "carriere": {
       "id": "nautonier-5e"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "resistance"
@@ -42038,7 +42038,7 @@
     "carriere": {
       "id": "nautonier-5e"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "commandement"
@@ -42092,7 +42092,7 @@
     "carriere": {
       "id": "gladiateur-5e"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "athletisme"
@@ -42180,7 +42180,7 @@
     "carriere": {
       "id": "gladiateur-5e"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "marchandage"
@@ -42273,7 +42273,7 @@
     "carriere": {
       "id": "gladiateur-5e"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "ragot"
@@ -42331,7 +42331,7 @@
     "carriere": {
       "id": "gladiateur-5e"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "charme"
@@ -42382,7 +42382,7 @@
     "carriere": {
       "id": "pretre-5e"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "charme"
@@ -42467,7 +42467,7 @@
     "carriere": {
       "id": "pretre-5e"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "ragot"
@@ -42536,7 +42536,7 @@
     "carriere": {
       "id": "pretre-5e"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "art",
@@ -42611,7 +42611,7 @@
     "carriere": {
       "id": "pretre-5e"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "langue",
@@ -42668,7 +42668,7 @@
     "carriere": {
       "id": "spadassin-5e"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "athletisme"
@@ -42764,7 +42764,7 @@
     "carriere": {
       "id": "spadassin-5e"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "subornation"
@@ -42835,7 +42835,7 @@
     "carriere": {
       "id": "spadassin-5e"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "escalade"
@@ -42984,7 +42984,7 @@
     "carriere": {
       "id": "spadassin-5e"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "soin-aux-animaux"
@@ -43033,7 +43033,7 @@
     "carriere": {
       "id": "ranconneur-5e"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "resistance-a-l-alcool"
@@ -43121,7 +43121,7 @@
     "carriere": {
       "id": "ranconneur-5e"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "subornation"
@@ -43188,7 +43188,7 @@
     "carriere": {
       "id": "ranconneur-5e"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "charme"
@@ -43262,7 +43262,7 @@
     "carriere": {
       "id": "ranconneur-5e"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "savoir",
@@ -43326,7 +43326,7 @@
     "carriere": {
       "id": "ratier-5e"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "soin-aux-animaux"
@@ -43420,7 +43420,7 @@
     "carriere": {
       "id": "ratier-5e"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "conduite-d-attelage"
@@ -43491,7 +43491,7 @@
     "carriere": {
       "id": "ratier-5e"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "calme"
@@ -43571,7 +43571,7 @@
     "carriere": {
       "id": "ratier-5e"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "commandement"
@@ -43625,7 +43625,7 @@
     "carriere": {
       "id": "patrouilleur-fluvial-5e"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "athletisme"
@@ -43712,7 +43712,7 @@
     "carriere": {
       "id": "patrouilleur-fluvial-5e"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "charme"
@@ -43789,7 +43789,7 @@
     "carriere": {
       "id": "patrouilleur-fluvial-5e"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "divertissement",
@@ -43854,7 +43854,7 @@
     "carriere": {
       "id": "patrouilleur-fluvial-5e"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "savoir",
@@ -43911,7 +43911,7 @@
     "carriere": {
       "id": "femme-du-fleuve-5e"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "athletisme"
@@ -44000,7 +44000,7 @@
     "carriere": {
       "id": "femme-du-fleuve-5e"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "charme"
@@ -44075,7 +44075,7 @@
     "carriere": {
       "id": "femme-du-fleuve-5e"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "marchandage"
@@ -44136,7 +44136,7 @@
     "carriere": {
       "id": "femme-du-fleuve-5e"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "savoir",
@@ -44202,7 +44202,7 @@
     "carriere": {
       "id": "patrouilleur-routier-5e"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "resistance-a-l-alcool"
@@ -44294,7 +44294,7 @@
     "carriere": {
       "id": "patrouilleur-routier-5e"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "soin-aux-animaux"
@@ -44374,7 +44374,7 @@
     "carriere": {
       "id": "patrouilleur-routier-5e"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "esquive"
@@ -44436,7 +44436,7 @@
     "carriere": {
       "id": "patrouilleur-routier-5e"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "savoir",
@@ -44494,7 +44494,7 @@
     "carriere": {
       "id": "marin-5e"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "athletisme"
@@ -44581,7 +44581,7 @@
     "carriere": {
       "id": "marin-5e"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "esquive"
@@ -44649,7 +44649,7 @@
     "carriere": {
       "id": "marin-5e"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "guerison"
@@ -44715,7 +44715,7 @@
     "carriere": {
       "id": "marin-5e"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "charme"
@@ -44777,7 +44777,7 @@
     "carriere": {
       "id": "erudit-5e"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "art",
@@ -44864,7 +44864,7 @@
     "carriere": {
       "id": "erudit-5e"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "charme"
@@ -44932,7 +44932,7 @@
     "carriere": {
       "id": "erudit-5e"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "divertissement",
@@ -44994,7 +44994,7 @@
     "carriere": {
       "id": "erudit-5e"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "divertissement",
@@ -45056,7 +45056,7 @@
     "carriere": {
       "id": "eclaireur-5e"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "athletisme"
@@ -45152,7 +45152,7 @@
     "carriere": {
       "id": "eclaireur-5e"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "emprise-sur-les-animaux"
@@ -45267,7 +45267,7 @@
     "carriere": {
       "id": "eclaireur-5e"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "soin-aux-animaux"
@@ -45340,7 +45340,7 @@
     "carriere": {
       "id": "eclaireur-5e"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "langue",
@@ -45396,7 +45396,7 @@
     "carriere": {
       "id": "serviteur-5e"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "soin-aux-animaux"
@@ -45476,7 +45476,7 @@
     "carriere": {
       "id": "serviteur-5e"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "dressage",
@@ -45542,7 +45542,7 @@
     "carriere": {
       "id": "serviteur-5e"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "calme"
@@ -45609,7 +45609,7 @@
     "carriere": {
       "id": "serviteur-5e"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "commandement"
@@ -45671,7 +45671,7 @@
     "carriere": {
       "id": "tueur-5e"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "athletisme"
@@ -45766,7 +45766,7 @@
     "carriere": {
       "id": "tueur-5e"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "escalade"
@@ -45830,7 +45830,7 @@
     "carriere": {
       "id": "tueur-5e"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "evaluation"
@@ -45891,7 +45891,7 @@
     "carriere": {
       "id": "tueur-5e"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "savoir",
@@ -45941,7 +45941,7 @@
     "carriere": {
       "id": "contrebandier-5e"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "athletisme"
@@ -46050,7 +46050,7 @@
     "carriere": {
       "id": "contrebandier-5e"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "subornation"
@@ -46124,7 +46124,7 @@
     "carriere": {
       "id": "contrebandier-5e"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "intuition"
@@ -46195,7 +46195,7 @@
     "carriere": {
       "id": "contrebandier-5e"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "langue",
@@ -46249,7 +46249,7 @@
     "carriere": {
       "id": "soldat-5e"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "athletisme"
@@ -46356,7 +46356,7 @@
     "carriere": {
       "id": "soldat-5e"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "resistance-a-l-alcool"
@@ -46429,7 +46429,7 @@
     "carriere": {
       "id": "soldat-5e"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "guerison"
@@ -46489,7 +46489,7 @@
     "carriere": {
       "id": "soldat-5e"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "savoir",
@@ -46561,7 +46561,7 @@
     "carriere": {
       "id": "espion-5e"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "subornation"
@@ -46656,7 +46656,7 @@
     "carriere": {
       "id": "espion-5e"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "escalade"
@@ -46728,7 +46728,7 @@
     "carriere": {
       "id": "espion-5e"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "soin-aux-animaux"
@@ -46795,7 +46795,7 @@
     "carriere": {
       "id": "espion-5e"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "marchandage"
@@ -46850,7 +46850,7 @@
     "carriere": {
       "id": "debardeur-5e"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "athletisme"
@@ -46934,7 +46934,7 @@
     "carriere": {
       "id": "debardeur-5e"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "subornation"
@@ -47008,7 +47008,7 @@
     "carriere": {
       "id": "debardeur-5e"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "charme"
@@ -47067,7 +47067,7 @@
     "carriere": {
       "id": "debardeur-5e"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "intuition"
@@ -47126,7 +47126,7 @@
     "carriere": {
       "id": "voleur-5e"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "athletisme"
@@ -47213,7 +47213,7 @@
     "carriere": {
       "id": "voleur-5e"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "evaluation"
@@ -47288,7 +47288,7 @@
     "carriere": {
       "id": "voleur-5e"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "subornation"
@@ -47365,7 +47365,7 @@
     "carriere": {
       "id": "voleur-5e"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "resistance"
@@ -47418,7 +47418,7 @@
     "carriere": {
       "id": "bourgeois-5e"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "charme"
@@ -47499,7 +47499,7 @@
     "carriere": {
       "id": "bourgeois-5e"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "subornation"
@@ -47569,7 +47569,7 @@
     "carriere": {
       "id": "bourgeois-5e"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "intimidation"
@@ -47653,7 +47653,7 @@
     "carriere": {
       "id": "bourgeois-5e"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "divertissement",
@@ -47728,7 +47728,7 @@
     "carriere": {
       "id": "villageois-5e"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "soin-aux-animaux"
@@ -47804,7 +47804,7 @@
     "carriere": {
       "id": "villageois-5e"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "dressage",
@@ -47910,7 +47910,7 @@
     "carriere": {
       "id": "villageois-5e"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "subornation"
@@ -47980,7 +47980,7 @@
     "carriere": {
       "id": "villageois-5e"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "intuition"
@@ -48033,7 +48033,7 @@
     "carriere": {
       "id": "intendant-5e"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "soin-aux-animaux"
@@ -48122,7 +48122,7 @@
     "carriere": {
       "id": "intendant-5e"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "intimidation"
@@ -48213,7 +48213,7 @@
     "carriere": {
       "id": "intendant-5e"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "subornation"
@@ -48276,7 +48276,7 @@
     "carriere": {
       "id": "intendant-5e"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "langue",
@@ -48339,7 +48339,7 @@
     "carriere": {
       "id": "pretre-guerrier-5e"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "athletisme"
@@ -48434,7 +48434,7 @@
     "carriere": {
       "id": "pretre-guerrier-5e"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "charme"
@@ -48503,7 +48503,7 @@
     "carriere": {
       "id": "pretre-guerrier-5e"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "soin-aux-animaux"
@@ -48560,7 +48560,7 @@
     "carriere": {
       "id": "pretre-guerrier-5e"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "conduite-d-attelage"
@@ -48610,7 +48610,7 @@
     "carriere": {
       "id": "milicien-5e"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "athletisme"
@@ -48695,7 +48695,7 @@
     "carriere": {
       "id": "milicien-5e"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "charme"
@@ -48768,7 +48768,7 @@
     "carriere": {
       "id": "milicien-5e"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "divertissement",
@@ -48832,7 +48832,7 @@
     "carriere": {
       "id": "milicien-5e"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "savoir",
@@ -48896,7 +48896,7 @@
     "carriere": {
       "id": "sorcier-dissident-5e"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "focalisation"
@@ -48985,7 +48985,7 @@
     "carriere": {
       "id": "sorcier-dissident-5e"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "focalisation",
@@ -49065,7 +49065,7 @@
     "carriere": {
       "id": "sorcier-dissident-5e"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "commandement"
@@ -49131,7 +49131,7 @@
     "carriere": {
       "id": "sorcier-dissident-5e"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "esquive"
@@ -49193,7 +49193,7 @@
     "carriere": {
       "id": "repurgateur-5e"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "athletisme"
@@ -49276,7 +49276,7 @@
     "carriere": {
       "id": "repurgateur-5e"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "divertissement",
@@ -49393,7 +49393,7 @@
     "carriere": {
       "id": "repurgateur-5e"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "charme"
@@ -49455,7 +49455,7 @@
     "carriere": {
       "id": "repurgateur-5e"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "savoir",
@@ -49511,7 +49511,7 @@
     "carriere": {
       "id": "sorcier-5e"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "focalisation",
@@ -49608,7 +49608,7 @@
     "carriere": {
       "id": "sorcier-5e"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "charme"
@@ -49687,7 +49687,7 @@
     "carriere": {
       "id": "sorcier-5e"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "soin-aux-animaux"
@@ -49761,7 +49761,7 @@
     "carriere": {
       "id": "sorcier-5e"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "langue",
@@ -49817,7 +49817,7 @@
     "carriere": {
       "id": "naufrageur-5e"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "escalade"
@@ -49905,7 +49905,7 @@
     "carriere": {
       "id": "naufrageur-5e"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "subornation"
@@ -49975,7 +49975,7 @@
     "carriere": {
       "id": "naufrageur-5e"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "ragot"
@@ -50059,7 +50059,7 @@
     "carriere": {
       "id": "naufrageur-5e"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "commandement"
@@ -50120,7 +50120,7 @@
     "carriere": {
       "id": "brise-fer"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "athletisme"
@@ -50327,7 +50327,7 @@
     "carriere": {
       "id": "brise-fer"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "corps-a-corps",
@@ -50463,7 +50463,7 @@
     "carriere": {
       "id": "brise-fer"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "commandement"
@@ -50586,7 +50586,7 @@
     "carriere": {
       "id": "brise-fer"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "orientation"
@@ -50703,7 +50703,7 @@
     "carriere": {
       "id": "pretre-voleur"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "athletisme"
@@ -50791,7 +50791,7 @@
     "carriere": {
       "id": "pretre-voleur"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "charme"
@@ -50865,7 +50865,7 @@
     "carriere": {
       "id": "pretre-voleur"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "subornation"
@@ -50934,7 +50934,7 @@
     "carriere": {
       "id": "pretre-voleur"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "commandement"
@@ -50987,7 +50987,7 @@
     "carriere": {
       "id": "pretre-joueur"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "charme"
@@ -51074,7 +51074,7 @@
     "carriere": {
       "id": "pretre-joueur"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "esquive"
@@ -51146,7 +51146,7 @@
     "carriere": {
       "id": "pretre-joueur"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "subornation"
@@ -51211,7 +51211,7 @@
     "carriere": {
       "id": "pretre-joueur"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "commandement"
@@ -51269,7 +51269,7 @@
     "carriere": {
       "id": "pretre-farceur"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "subornation"
@@ -51357,7 +51357,7 @@
     "carriere": {
       "id": "pretre-farceur"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "athletisme"
@@ -51432,7 +51432,7 @@
     "carriere": {
       "id": "pretre-farceur"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "art",
@@ -51504,7 +51504,7 @@
     "carriere": {
       "id": "pretre-farceur"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "commandement"
@@ -51557,7 +51557,7 @@
     "carriere": {
       "id": "pretre-liberateur"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "subornation"
@@ -51642,7 +51642,7 @@
     "carriere": {
       "id": "pretre-liberateur"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "athletisme"
@@ -51711,7 +51711,7 @@
     "carriere": {
       "id": "pretre-liberateur"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "evaluation"
@@ -51781,7 +51781,7 @@
     "carriere": {
       "id": "pretre-liberateur"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "langue",
@@ -51837,7 +51837,7 @@
     "carriere": {
       "id": "faussaire"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "art",
@@ -51930,7 +51930,7 @@
     "carriere": {
       "id": "faussaire"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "art",
@@ -51994,7 +51994,7 @@
     "carriere": {
       "id": "faussaire"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "savoir",
@@ -52063,7 +52063,7 @@
     "carriere": {
       "id": "faussaire"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "commandement"
@@ -52126,7 +52126,7 @@
     "carriere": {
       "id": "pretre-rodeur"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "athletisme"
@@ -52224,7 +52224,7 @@
     "carriere": {
       "id": "pretre-rodeur"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "guerison"
@@ -52297,7 +52297,7 @@
     "carriere": {
       "id": "pretre-rodeur"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "dressage",
@@ -52352,7 +52352,7 @@
     "carriere": {
       "id": "pretre-rodeur"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "langue",
@@ -52408,7 +52408,7 @@
     "carriere": {
       "id": "muletier"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "soin-aux-animaux"
@@ -52501,7 +52501,7 @@
     "carriere": {
       "id": "muletier"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "dressage",
@@ -52570,7 +52570,7 @@
     "carriere": {
       "id": "muletier"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "calme"
@@ -52645,7 +52645,7 @@
     "carriere": {
       "id": "muletier"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "marchandage"
@@ -52698,7 +52698,7 @@
     "carriere": {
       "id": "garde-chasse"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "soin-aux-animaux"
@@ -52792,7 +52792,7 @@
     "carriere": {
       "id": "garde-chasse"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "athletisme"
@@ -52857,7 +52857,7 @@
     "carriere": {
       "id": "garde-chasse"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "dressage",
@@ -52926,7 +52926,7 @@
     "carriere": {
       "id": "garde-chasse"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "commandement"
@@ -52985,7 +52985,7 @@
     "carriere": {
       "id": "braconnier"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "subornation"
@@ -53083,7 +53083,7 @@
     "carriere": {
       "id": "braconnier"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "athletisme"
@@ -53155,7 +53155,7 @@
     "carriere": {
       "id": "braconnier"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "soin-aux-animaux"
@@ -53227,7 +53227,7 @@
     "carriere": {
       "id": "braconnier"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "intimidation"
@@ -53280,7 +53280,7 @@
     "carriere": {
       "id": "pretre-de-handrich"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "subornation"
@@ -53372,7 +53372,7 @@
     "carriere": {
       "id": "pretre-de-handrich"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "dressage",
@@ -53445,7 +53445,7 @@
     "carriere": {
       "id": "pretre-de-handrich"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "intimidation"
@@ -53513,7 +53513,7 @@
     "carriere": {
       "id": "pretre-de-handrich"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "divertissement",
@@ -53571,7 +53571,7 @@
     "carriere": {
       "id": "pretre-de-solkan"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "athletisme"
@@ -53659,7 +53659,7 @@
     "carriere": {
       "id": "pretre-de-solkan"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "art",
@@ -53745,7 +53745,7 @@
     "carriere": {
       "id": "pretre-de-solkan"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "langue",
@@ -53820,7 +53820,7 @@
     "carriere": {
       "id": "pretre-de-solkan"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "charme"
@@ -53884,7 +53884,7 @@
     "carriere": {
       "id": "pretre-de-rhya"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "soin-aux-animaux"
@@ -53973,7 +53973,7 @@
     "carriere": {
       "id": "pretre-de-rhya"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "charme"
@@ -54045,7 +54045,7 @@
     "carriere": {
       "id": "pretre-de-rhya"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "divertissement",
@@ -54115,7 +54115,7 @@
     "carriere": {
       "id": "pretre-de-rhya"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "savoir",
@@ -54170,7 +54170,7 @@
     "carriere": {
       "id": "interprete"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "subornation"
@@ -54255,7 +54255,7 @@
     "carriere": {
       "id": "interprete"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "emprise-sur-les-animaux"
@@ -54324,7 +54324,7 @@
     "carriere": {
       "id": "interprete"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "art",
@@ -54381,7 +54381,7 @@
     "carriere": {
       "id": "interprete"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "langue",
@@ -54432,7 +54432,7 @@
     "carriere": {
       "id": "oracle"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "emprise-sur-les-animaux"
@@ -54512,7 +54512,7 @@
     "carriere": {
       "id": "oracle"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "soin-aux-animaux"
@@ -54583,7 +54583,7 @@
     "carriere": {
       "id": "oracle"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "guerison"
@@ -54644,7 +54644,7 @@
     "carriere": {
       "id": "oracle"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "focalisation",
@@ -54694,7 +54694,7 @@
     "carriere": {
       "id": "survivaliste"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "calme"
@@ -54773,7 +54773,7 @@
     "carriere": {
       "id": "survivaliste"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "resistance-a-l-alcool"
@@ -54853,7 +54853,7 @@
     "carriere": {
       "id": "survivaliste"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "athletisme"
@@ -54913,7 +54913,7 @@
     "carriere": {
       "id": "survivaliste"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "soin-aux-animaux"
@@ -54972,7 +54972,7 @@
     "carriere": {
       "id": "defricheur"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "escalade"
@@ -55067,7 +55067,7 @@
     "carriere": {
       "id": "defricheur"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "athletisme"
@@ -55148,7 +55148,7 @@
     "carriere": {
       "id": "defricheur"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "subornation"
@@ -55208,7 +55208,7 @@
     "carriere": {
       "id": "defricheur"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "evaluation"
@@ -55271,7 +55271,7 @@
     "carriere": {
       "id": "magus-du-culte-de-tzeentch"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "divertissement",
@@ -55358,7 +55358,7 @@
     "carriere": {
       "id": "magus-du-culte-de-tzeentch"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "calme"
@@ -55428,7 +55428,7 @@
     "carriere": {
       "id": "magus-du-culte-de-tzeentch"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "commandement"
@@ -55489,7 +55489,7 @@
     "carriere": {
       "id": "magus-du-culte-de-tzeentch"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "langue",
@@ -55544,7 +55544,7 @@
     "carriere": {
       "id": "guerrier-de-tzeentch"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "athletisme"
@@ -55636,7 +55636,7 @@
     "carriere": {
       "id": "guerrier-de-tzeentch"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "esquive"
@@ -55700,7 +55700,7 @@
     "carriere": {
       "id": "guerrier-de-tzeentch"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "commandement"
@@ -55776,7 +55776,7 @@
     "carriere": {
       "id": "guerrier-de-tzeentch"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "calme"
@@ -55834,7 +55834,7 @@
     "carriere": {
       "id": "forgeron-des-runes"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "art",
@@ -55944,7 +55944,7 @@
     "carriere": {
       "id": "forgeron-des-runes"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "athletisme"
@@ -56051,7 +56051,7 @@
     "carriere": {
       "id": "forgeron-des-runes"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "escalade"
@@ -56142,7 +56142,7 @@
     "carriere": {
       "id": "forgeron-des-runes"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "commandement"
@@ -56217,7 +56217,7 @@
     "carriere": {
       "id": "pretre-du-destin"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "art",
@@ -56323,7 +56323,7 @@
     "carriere": {
       "id": "pretre-du-destin"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "commandement"
@@ -56414,7 +56414,7 @@
     "carriere": {
       "id": "pretre-du-destin"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "athletisme"
@@ -56508,7 +56508,7 @@
     "carriere": {
       "id": "pretre-du-destin"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "survie-en-exterieur"
@@ -56569,7 +56569,7 @@
     "carriere": {
       "id": "pretre-de-la-forge"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "art",
@@ -56671,7 +56671,7 @@
     "carriere": {
       "id": "pretre-de-la-forge"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "langue",
@@ -56776,7 +56776,7 @@
     "carriere": {
       "id": "pretre-de-la-forge"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "escalade"
@@ -56858,7 +56858,7 @@
     "carriere": {
       "id": "pretre-de-la-forge"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "intimidation"
@@ -56915,7 +56915,7 @@
     "carriere": {
       "id": "pretre-du-foyer"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "art",
@@ -57014,7 +57014,7 @@
     "carriere": {
       "id": "pretre-du-foyer"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "intimidation"
@@ -57107,7 +57107,7 @@
     "carriere": {
       "id": "pretre-du-foyer"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "langue",
@@ -57193,7 +57193,7 @@
     "carriere": {
       "id": "pretre-du-foyer"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "evaluation"
@@ -57347,7 +57347,7 @@
     "carriere": {
       "id": "familier-de-pouvoir"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "calme"
@@ -57428,7 +57428,7 @@
     "carriere": {
       "id": "familier-de-pouvoir"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "emprise-sur-les-animaux"
@@ -57467,7 +57467,7 @@
     "carriere": {
       "id": "familier-de-pouvoir"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "langue",
@@ -57508,7 +57508,7 @@
     "carriere": {
       "id": "familier-de-pouvoir"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "charme"
@@ -57546,7 +57546,7 @@
     "carriere": {
       "id": "familier-de-combat"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "athletisme"
@@ -57619,7 +57619,7 @@
     "carriere": {
       "id": "familier-de-combat"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "corps-a-corps",
@@ -57679,7 +57679,7 @@
     "carriere": {
       "id": "familier-de-combat"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "corps-a-corps",
@@ -57735,7 +57735,7 @@
     "carriere": {
       "id": "familier-de-combat"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "commandement"
@@ -57780,7 +57780,7 @@
     "carriere": {
       "id": "familier-de-sorts"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "calme"
@@ -57868,7 +57868,7 @@
     "carriere": {
       "id": "familier-de-sorts"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "charme"
@@ -57929,7 +57929,7 @@
     "carriere": {
       "id": "familier-de-sorts"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "escamotage"
@@ -57981,7 +57981,7 @@
     "carriere": {
       "id": "familier-de-sorts"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "langue",
@@ -58027,7 +58027,7 @@
     "carriere": {
       "id": "mage"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "pick": 1,
@@ -58135,7 +58135,7 @@
     "carriere": {
       "id": "mage"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "focalisation",
@@ -58221,7 +58221,7 @@
     "carriere": {
       "id": "mage"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "focalisation",
@@ -58293,7 +58293,7 @@
     "carriere": {
       "id": "mage"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "savoir",
@@ -58356,7 +58356,7 @@
     "carriere": {
       "id": "mage"
     },
-    "level": 5,
+    "niveau": 5,
     "skills": [
       {
         "id": "langue",
@@ -58409,7 +58409,7 @@
     "carriere": {
       "id": "brasseur"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "athletisme"
@@ -58510,7 +58510,7 @@
     "carriere": {
       "id": "brasseur"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "charme"
@@ -58595,7 +58595,7 @@
     "carriere": {
       "id": "brasseur"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "marchandage"
@@ -58665,7 +58665,7 @@
     "carriere": {
       "id": "brasseur"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "intuition"
@@ -58731,7 +58731,7 @@
     "carriere": {
       "id": "martelier"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "escalade"
@@ -58825,7 +58825,7 @@
     "carriere": {
       "id": "martelier"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "athletisme"
@@ -58901,7 +58901,7 @@
     "carriere": {
       "id": "martelier"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "ragot"
@@ -58984,7 +58984,7 @@
     "carriere": {
       "id": "martelier"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "savoir",
@@ -59039,7 +59039,7 @@
     "carriere": {
       "id": "scribe-des-runes"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "art",
@@ -59151,7 +59151,7 @@
     "carriere": {
       "id": "scribe-des-runes"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "ragot"
@@ -59223,7 +59223,7 @@
     "carriere": {
       "id": "scribe-des-runes"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "guerison"
@@ -59302,7 +59302,7 @@
     "carriere": {
       "id": "scribe-des-runes"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "calme"
@@ -59357,7 +59357,7 @@
     "carriere": {
       "id": "thane"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "athletisme"
@@ -59515,7 +59515,7 @@
     "carriere": {
       "id": "thane"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "art",
@@ -59624,7 +59624,7 @@
     "carriere": {
       "id": "thane"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "resistance"
@@ -59710,7 +59710,7 @@
     "carriere": {
       "id": "thane"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "savoir",
@@ -61137,7 +61137,7 @@
     "carriere": {
       "id": "pretre-forgeron-de-vaul"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "art",
@@ -61213,7 +61213,7 @@
     "carriere": {
       "id": "pretre-forgeron-de-vaul"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "marchandage"
@@ -61267,7 +61267,7 @@
     "carriere": {
       "id": "pretre-forgeron-de-vaul"
     },
-    "level": 5,
+    "niveau": 5,
     "skills": [
       {
         "id": "commandement"
@@ -61319,7 +61319,7 @@
     "carriere": {
       "id": "tisseur-de-tempetes"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "focalisation",
@@ -61393,7 +61393,7 @@
     "carriere": {
       "id": "tisseur-de-tempetes"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "corps-a-corps",
@@ -61448,7 +61448,7 @@
     "carriere": {
       "id": "tisseur-de-tempetes"
     },
-    "level": 5,
+    "niveau": 5,
     "skills": [
       {
         "id": "commandement"
@@ -61498,7 +61498,7 @@
     "carriere": {
       "id": "maitre-du-savoir-de-hoeth"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "focalisation",
@@ -61577,7 +61577,7 @@
     "carriere": {
       "id": "maitre-du-savoir-de-hoeth"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "langue",
@@ -61633,7 +61633,7 @@
     "carriere": {
       "id": "maitre-du-savoir-de-hoeth"
     },
-    "level": 5,
+    "niveau": 5,
     "skills": [
       {
         "id": "savoir",
@@ -61685,7 +61685,7 @@
     "carriere": {
       "id": "contrebandier-terrestre"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "soin-aux-animaux"
@@ -61785,7 +61785,7 @@
     "carriere": {
       "id": "contrebandier-terrestre"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "athletisme"
@@ -61862,7 +61862,7 @@
     "carriere": {
       "id": "contrebandier-terrestre"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "intimidation"
@@ -61926,7 +61926,7 @@
     "carriere": {
       "id": "contrebandier-terrestre"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "langue",
@@ -61981,7 +61981,7 @@
     "carriere": {
       "id": "garde-maritime"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "soin-aux-animaux"
@@ -62077,7 +62077,7 @@
     "carriere": {
       "id": "garde-maritime"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "athletisme"
@@ -62153,7 +62153,7 @@
     "carriere": {
       "id": "garde-maritime"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "commandement"
@@ -62218,7 +62218,7 @@
     "carriere": {
       "id": "garde-maritime"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "conduite-d-attelage"
@@ -62282,7 +62282,7 @@
     "carriere": {
       "id": "maitre-des-epees"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "art",
@@ -62385,7 +62385,7 @@
     "carriere": {
       "id": "maitre-des-epees"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "art",
@@ -62463,7 +62463,7 @@
     "carriere": {
       "id": "maitre-des-epees"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "art",
@@ -62531,7 +62531,7 @@
     "carriere": {
       "id": "maitre-des-epees"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "intimidation"
@@ -62589,7 +62589,7 @@
     "carriere": {
       "id": "guerrier-fantome"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "athletisme"
@@ -62687,7 +62687,7 @@
     "carriere": {
       "id": "guerrier-fantome"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "calme"
@@ -62762,7 +62762,7 @@
     "carriere": {
       "id": "guerrier-fantome"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "charme"
@@ -62825,7 +62825,7 @@
     "carriere": {
       "id": "guerrier-fantome"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "crochetage"
@@ -62879,7 +62879,7 @@
     "carriere": {
       "id": "marchand-aventurier"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "athletisme"
@@ -62981,7 +62981,7 @@
     "carriere": {
       "id": "marchand-aventurier"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "charme"
@@ -63085,7 +63085,7 @@
     "carriere": {
       "id": "marchand-aventurier"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "subornation"
@@ -63160,7 +63160,7 @@
     "carriere": {
       "id": "marchand-aventurier"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "intimidation"
@@ -63229,7 +63229,7 @@
     "carriere": {
       "id": "esthete"
     },
-    "level": 1,
+    "niveau": 1,
     "skills": [
       {
         "id": "art",
@@ -63325,7 +63325,7 @@
     "carriere": {
       "id": "esthete"
     },
-    "level": 2,
+    "niveau": 2,
     "skills": [
       {
         "id": "art",
@@ -63402,7 +63402,7 @@
     "carriere": {
       "id": "esthete"
     },
-    "level": 3,
+    "niveau": 3,
     "skills": [
       {
         "id": "subornation"
@@ -63467,7 +63467,7 @@
     "carriere": {
       "id": "esthete"
     },
-    "level": 4,
+    "niveau": 4,
     "skills": [
       {
         "id": "guerison"

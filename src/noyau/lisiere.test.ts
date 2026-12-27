@@ -104,7 +104,7 @@ describe('la scène en jeu sème sa lisière (#6459)', () => {
 
   it('laisse nues les cases qu’un toit couvre (#6476)', () => {
     const base = entouree();
-    const s = sceneEnJeu({ ...base, architecture: [{ id: 'remise', storeys: [], facades: [], masses: [{ id: 'toit', z: 0, footprint: [{ x: 0, y: 0, w: 2, h: 2 }], levels: 1, profile: 'gable', ridge: 'x', pitchDeg: 45, material: { id: 'tuile' } }] }] });
+    const s = sceneEnJeu({ ...base, architecture: [{ id: 'remise', storeys: [], facades: [], masses: [{ id: 'toit', z: 0, footprint: [{ x: 0, y: 0, w: 2, h: 2 }], niveaux: 1, profile: 'gable', ridge: 'x', pitchDeg: 45, material: { id: 'tuile' } }] }] });
     const prises = new Set(semes(s).map((e) => cle(e.pos)));
     for (const c of ['0,0', '1,0', '0,1', '1,1']) expect(prises.has(c), c).toBe(false);
     expect(prises.has('2,0')).toBe(true);

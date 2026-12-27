@@ -55,7 +55,7 @@ describe('parseProject — forme vivante', () => {
     sc.startMessage = { texte: 'Introduction dynamique : ' + sc.id, adapteDe: ADAPTE };
     sc.triggers[0].flow = { kind: 'sequence', etapes: [
       { kind: 'effet', effet: { type: 'setObjective', id: 'objectif', titre: 'Objectif', ...MATERIALISE } },
-      { kind: 'effet', effet: { type: 'grantFavor', level: 'mineure', owedTo: 'Créancier', ...MATERIALISE } },
+      { kind: 'effet', effet: { type: 'grantFavor', niveau: 'mineure', owedTo: 'Créancier', ...MATERIALISE } },
       { kind: 'test', test: { skill: { id: 'escalade' }, difficulty: 'intermediaire', stake: { authored: 'Enjeu.', adapteDe: ADAPTE } }, reussite: { kind: 'sequence', etapes: [] }, echec: { kind: 'sequence', etapes: [] } },
       { kind: 'choix', invite: 'Entrer ?', adapteDe: ADAPTE, options: [{ id: 'oui', label: 'Oui', flow: { kind: 'effet', effet: { type: 'ops', ops: [{ op: 'narrative', text: 'Narration.', adapteDe: ADAPTE }] } } }, { id: 'non', label: 'Non' }] },
     ] };

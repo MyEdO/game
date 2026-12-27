@@ -1354,7 +1354,7 @@
         }
       },
       "saturation": {
-        "levels": 1,
+        "niveaux": 1,
         "source": {
           "book": "vents-de-la-magie",
           "page": 192
@@ -2391,7 +2391,7 @@
         "page": 101,
         "note": "TT 11 l.440-444"
       },
-      "rayon": {
+      "radiusM": {
         "charOf": "force-mentale"
       },
       "testMods": [
@@ -2457,7 +2457,7 @@
         "page": 101,
         "note": "TT 11 l.440-444"
       },
-      "rayon": {
+      "radiusM": {
         "charOf": "force-mentale"
       },
       "testMods": [

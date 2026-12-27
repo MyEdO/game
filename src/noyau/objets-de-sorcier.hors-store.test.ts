@@ -67,7 +67,7 @@ const catalogueDeLaRobe = (fond: Catalogue): Catalogue => {
       id: BATON, type: 'trappings', label: 'Bâton témoin', accord: 'masculin', categorie: 'melee', subType: { id: 'armes-d-hast' }, qualities: [], hands: 2,
       reach: 'Longue', damage: { plusBF: true, flat: 4 }, availability: 'commune', price: { gold: 0, silver: 0, brass: 12 }, enc: 1, specsSource: 'arcaneDomains',
       passive: [{ op: 'castingNumberMod', modificateur: { delta: -1, min: 0, scope: { domains: ['$arg'], ...(coeur === '5e' ? {} : { commun: true }) }, source } }],
-      effects: [{ trigger: 'onHorloge', tousLes: { jours: 1 }, on: 'soi', flow: { kind: 'si', condition: { kind: 'domaineDeLObjet', parmi: [SOMBRE] }, alors: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'corruptionExposure', level: 'mineure', nature: 'physique' }] } } } }],
+      effects: [{ trigger: 'onHorloge', tousLes: { jours: 1 }, on: 'soi', flow: { kind: 'si', condition: { kind: 'domaineDeLObjet', parmi: [SOMBRE] }, alors: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'corruptionExposure', niveau: 'mineure', nature: 'physique' }] } } } }],
       source: { book: coeur === '5e' ? 'core-rulebook-5e' : 'livre-de-base', page: 1 },
     } as Objet],
   });
@@ -246,7 +246,7 @@ describe('le bâton qui attire Dhar (VDM 12 l.50)', () => {
     const niveaux: string[] = [];
     for (let j = 0; j < jours; j++) {
       b.getState().laisserPasserLeTemps(MINUTES_PER_DAY);
-      niveaux.push(...corruptionsDues(b.getState()).flatMap((p) => (p ? [`${p.heroId}:${p.level}`] : [])));
+      niveaux.push(...corruptionsDues(b.getState()).flatMap((p) => (p ? [`${p.heroId}:${p.niveau}`] : [])));
       b.setState({ pendingCascade: null, suspendedCascades: [] } as never);
     }
     return niveaux;

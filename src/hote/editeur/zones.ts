@@ -494,7 +494,7 @@ export interface ZonesDeLEditeur {
    *
    * Chaque bouton joue `{ geste: 'architecture', patch }`, `patch` portant `style` (`null` : sans type), `pieces`,
    * `apparence`, `z`, `toiture` (les champs de l'intention de toiture, `null` : suit), `retirerExclusion` (le rang de
-   * l'exclusion) ou `masse` (`levels`, `profile`, `pitchDeg`, `material`, `ridge` et `eaveSide`, `null` : le long axe,
+   * l'exclusion) ou `masse` (`niveaux`, `profile`, `pitchDeg`, `material`, `ridge` et `eaveSide`, `null` : le long axe,
    * à déclarer) ; ou `{ geste: 'baie', id, patch }`, `id` nul pour en ajouter une, `patch` nul pour la retirer, sinon
    * portant `sorte`, `position`, `largeur` ou `apparence` (`null` : le défaut).
    *

@@ -155,8 +155,8 @@ const saisonDeFixture = (id: string, debut: SaisonDeMeteo['debut'], entries: Ran
 export const LIVRE_DES_DEUX_SAISONS = {
   profil: { type: 'profils-de-voyage', id: DEUX_SAISONS, label: 'Deux saisons', source, saisons: [SAISON_SECHE, SAISON_INONDEE], modificateurs: [], ...COMMUN },
   saisons: [
-    saisonDeFixture(SAISON_SECHE, { month: 4, day: 17 }, [{ min: 1, max: null, weather: { id: 'sec' } }]),
-    saisonDeFixture(SAISON_INONDEE, { month: 10, day: 17 }, [{ min: 1, max: null, weather: { id: 'pluie' } }]),
+    saisonDeFixture(SAISON_SECHE, { mois: 4, jour: 17 }, [{ min: 1, max: null, weather: { id: 'sec' } }]),
+    saisonDeFixture(SAISON_INONDEE, { mois: 10, jour: 17 }, [{ min: 1, max: null, weather: { id: 'pluie' } }]),
   ],
 } as const satisfies { profil: NonNullable<LivreDeTest['profils-de-voyage.json']>[number]; saisons: readonly SaisonDeMeteo[] };
 
@@ -166,10 +166,10 @@ export const LIVRE_DES_DEUX_SAISONS = {
  *  tombe dans la saison de la veille (`periodeALaDate`) : Mitterfruhl reste au printemps, et l'époque (Hexenstag,
  *  minute 0) y tombe. */
 export const CALENDRIER_DE_FIXTURE = {
-  printemps: { debut: { month: 11, day: 20 }, froide: true },
-  ete: { debut: { month: 2, day: 1 } },
-  automne: { debut: { month: 5, day: 5 } },
-  hiver: { debut: { month: 8, day: 12 }, froide: true },
+  printemps: { debut: { mois: 11, jour: 20 }, froide: true },
+  ete: { debut: { mois: 2, jour: 1 } },
+  automne: { debut: { mois: 5, jour: 5 } },
+  hiver: { debut: { mois: 8, jour: 12 }, froide: true },
 } as const satisfies Record<Season, { debut: SaisonDeMeteo['debut']; froide?: true }>;
 
 /** Les quatre saisons du calendrier de fixture (`CALENDRIER_DE_FIXTURE`), chacune tirant `entries` au dé `die`. */
@@ -182,7 +182,7 @@ export const saisonsDuCalendrierDeFixture = (entries: RangeesDeSaison, die?: Dic
 /** Les douze mois d'un calendrier de fixture, de 30 jours chacun, sous lesquels se jugent les débuts de
  *  `CALENDRIER_DE_FIXTURE` (`jourDuCalendrierSchema`). */
 export const MOIS_DE_FIXTURE: NonNullable<LivreDeTest['calendarMonths.json']> = Array.from({ length: 12 }, (_, i) => ({
-  id: `mois-${i}`, type: 'calendarMonths', label: `Mois ${i}`, days: 30, source,
+  id: `mois-${i}`, type: 'calendarMonths', label: `Mois ${i}`, jours: 30, source,
 }));
 
 /** Le catalogue `cat`, les saisons de sa météo remplacées par celles du calendrier de fixture, qui tirent le Beau temps :

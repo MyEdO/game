@@ -25,7 +25,7 @@ const etat = (id: string) => ({ op: 'condition', id: { id } });
 const option = (id: string, dr: number, champs: object) => ({ id, label: id, dr, ...champs });
 const surincantation = (...options: object[]) => ({ surincantation: [{ options }] });
 const vol = { kind: 'has', who: 'target', what: 'trait', ref: { id: 'vol' } };
-const RONDE = { target: { kind: 'area', span: 'radius', meters: 8 } };
+const RONDE = { target: { kind: 'area', span: 'radius', metres: 8 } };
 
 const FORMES = sortEnCombat('formes', feuilleDOps('target', car('force', 10)), surincantation(
   option('agile', 0, { remplace: true, effects: feuilleDOps('target', car('agilite', 10)) }),
@@ -40,7 +40,7 @@ const SUSPEND = sortEnCombat('suspend', feuilleDOps('target', { op: 'suspendreLO
 const SUSPEND_LE_MAUDIT = sortEnCombat('suspend-le-maudit', feuilleDOps('target', { op: 'suspendreLObjet', magiques: true, qualities: ['maudit'] }));
 const ESSAI = sortEnCombat('essai', feuilleDOps('target', { op: 'dissiper', sorts: 'tous', domaines: ['dhar'], essai: true }), { domainId: HAUTE });
 const RELEVE = sortEnCombat('releve', feuilleDOps('target', { op: 'heal', amount: 1 }), surincantation(option('mort', 4, {
-  sort: { target: { kind: 'count', n: 1, morts: true }, duration: { kind: 'clock', value: 4, unit: 'minutes' } },
+  sort: { target: { kind: 'count', n: 1, morts: true }, duration: { kind: 'clock', value: 4, unite: 'minutes' } },
   effects: enSequence(feuilleDOps('target', { op: 'guerisonComplete', releve: 'releve-des-morts' }), { kind: 'si', condition: { kind: 'effetDurable', id: 'releve-des-morts' },
     alors: feuilleDOps('target', { op: 'atExpiry', flow: feuilleDOps('target', { op: 'kill' }, { op: 'consacrerLeCorps', domaine: HAUTE }) }) }),
 })));
@@ -51,12 +51,12 @@ const DEMONTE = sortEnCombat('demonte', feuilleDOps('target', { op: 'damageArmou
 const DETRUIT = sortEnCombat('detruit', feuilleDOps('target', { op: 'objetPerdu', tirage: 'auChoix', magiques: true }), { duration: { kind: 'instant' } });
 const TRAIT = sortEnCombat('trait', feuilleDOps('target'), { missile: true, damage: 4, degatsContre: [{ contre: vol, damage: 9 }], duration: { kind: 'instant' },
   ...surincantation(option('fort', 1, { sort: { damage: 10, degatsContre: [{ contre: vol, damage: 20 }] } })) });
-const AURA = sortEnCombat('aura-a-distance', feuilleDOps('target', car('force', 10)), { range: { kind: 'self' }, target: { kind: 'area', span: 'radius', meters: 2 },
-  ...surincantation(option('loin', 2, { sort: { range: { kind: 'distance', value: 40, unit: 'm' } } })) });
+const AURA = sortEnCombat('aura-a-distance', feuilleDOps('target', car('force', 10)), { range: { kind: 'self' }, target: { kind: 'area', span: 'radius', metres: 2 },
+  ...surincantation(option('loin', 2, { sort: { range: { kind: 'distance', value: 40, unite: 'm' } } })) });
 const PANIQUE = sortEnCombat('panique', feuilleDOps('target', { op: 'effetsDeclenches', sansEcheance: true, effects: [{ trigger: 'onTurnStart', on: 'soi', flow: enSequence(
   feuilleDOps('target', { op: 'rollTable', die: { n: 1, sides: 10 }, entries: [{ min: 1, max: 5, ops: [{ op: 'effetDurable', effet: 'pris-de-panique', durationRounds: 1 }] }, { min: 6, max: 10, ops: [car('agilite', 10)] }] }),
   { kind: 'si', condition: { kind: 'effetDurable', id: 'pris-de-panique' }, alors: feuilleDOps('target', car('initiative', 10)) }) }] }), { duration: { kind: 'instant' } });
-const FAILLE = sortEnCombat('faille', feuilleDOps('caster', { op: 'zone', shape: 'disc', radiusMeters: 4, perRound: feuilleDOps('target', { op: 'phenomene', pose: { id: 'faille-du-warp', dr: 3 }, durationRounds: 1 }) }), { target: { kind: 'self' }, range: { kind: 'self' } });
+const FAILLE = sortEnCombat('faille', feuilleDOps('caster', { op: 'zone', shape: 'disc', radiusM: 4, perRound: feuilleDOps('target', { op: 'phenomene', pose: { id: 'faille-du-warp', dr: 3 }, durationRounds: 1 }) }), { target: { kind: 'self' }, range: { kind: 'self' } });
 const PROTECTIONS = ['une', 'deux'].map((n, i) => sortEnCombat(`protection-${n}`, feuilleDOps('target', car('endurance', 10 * (i + 1))), { protection: true }));
 const INOFFENSIF = sortEnCombat('inoffensif', feuilleDOps('target', car('force', 1)));
 const SORTS = [FORMES, SOUS_TEST, COMMUN, MALEFICE, FAVEUR, SUSPEND, SUSPEND_LE_MAUDIT, ESSAI, RELEVE, BRAISE, DEMONTE, DETRUIT, TRAIT, AURA, PANIQUE, FAILLE, ...PROTECTIONS];

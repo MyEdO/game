@@ -590,11 +590,11 @@ function lireLeSujet(sel: CompareSubject, ctx: ConditionCtx): number | undefined
   return a[sel.field];
 }
 
-/** La valeur de droite d'une comparaison : un nombre, ou un sujet lu sur son acteur à son `factor`. */
-function valeurComparee(v: number | (CompareSubject & { factor?: number }), ctx: ConditionCtx): number | undefined {
+/** La valeur de droite d'une comparaison : un nombre, ou un sujet lu sur son acteur à son `facteur`. */
+function valeurComparee(v: number | (CompareSubject & { facteur?: number }), ctx: ConditionCtx): number | undefined {
   if (typeof v === 'number') return v;
   const lue = lireLeSujet(v, ctx);
-  return lue == null ? lue : lue * (v.factor ?? 1);
+  return lue == null ? lue : lue * (v.facteur ?? 1);
 }
 
 /** L'id que désigne `r` : l'argument de l'objet jugé, ou le sien. */

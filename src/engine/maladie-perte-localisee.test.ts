@@ -41,7 +41,7 @@ const prolonge = { op: 'contractDisease' as const, contraction: false as const, 
 const symptome = (sid: string, details: object) => ({ id: sid, type: 'symptoms' as const, label: sid, source, desc: 'Fixture.', ...details });
 const maladie = (mid: string, symptoms: NonNullable<LivreDeTest['maladies.json']>[number]['symptoms']) => ({
   id: mid, type: 'maladies' as const, label: mid, source, desc: 'Fixture.', contractDifficulty: 'intermediaire' as const,
-  incubation: { dice: { n: 1, sides: 10 }, unit: 'days' as const }, duration: { dice: { n: 1, sides: 10 }, unit: 'days' as const }, symptoms,
+  incubation: { dice: { n: 1, sides: 10 }, unite: 'days' as const }, duration: { dice: { n: 1, sides: 10 }, unite: 'days' as const }, symptoms,
 });
 const trauma = (tid: string, details: object = {}) => ({ id: tid, type: 'traumas' as const, label: tid, desc: 'Fixture.', amputation: true as const, source, ...details });
 const cat = catalogueDeTest({

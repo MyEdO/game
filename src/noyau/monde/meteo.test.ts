@@ -15,7 +15,7 @@ const TOIT: BuildingMass = {
   id: 'toit-maison',
   z: 0,
   footprint: [{ x: 3, y: 3, w: 4, h: 4 }],
-  levels: 1,
+  niveaux: 1,
   profile: 'gable',
   ridge: 'x',
   pitchDeg: 45,
@@ -33,7 +33,7 @@ describe('porte de la météo : le registre décide', () => {
     const scene = emptyScene('pluie-privee', 4, 4, CAT);
     const pluie = ambiance.iso.weather.pluie!;
     const avec = catalogueDeTest({ 'ambiance.json': { ...ambiance, iso: {
-      ...ambiance.iso, weather: { ...ambiance.iso.weather, pluie: { ...pluie, precip: { ...pluie.precip!, color: '#ff0000' } } },
+      ...ambiance.iso, weather: { ...ambiance.iso.weather, pluie: { ...pluie, precip: { ...pluie.precip!, couleur: '#ff0000' } } },
     } } });
     const sans = catalogueDeTest({ 'ambiance.json': { ...ambiance, iso: { ...ambiance.iso, weather: {} } } });
     expect(meteoDuRegard(scene, { temps: 'pluie' }, 'tactique', avec)?.pluie?.couleur).toBe('#ff0000');
@@ -95,7 +95,7 @@ describe('meteoDuRegard', () => {
     expect(pluie.vitesseMs * -pluie.sens.y).toBeCloseTo(precip.fallMs, 9);
     expect(pluie.vitesseMs * pluie.sens.x).toBeCloseTo(precip.windMs.x, 9);
     expect(Math.hypot(pluie.sens.x, pluie.sens.y, pluie.sens.z)).toBeCloseTo(1, 9);
-    expect([pluie.couleur, pluie.opacite]).toEqual([precip.color, precip.opacity]);
+    expect([pluie.couleur, pluie.opacite]).toEqual([precip.couleur, precip.opacity]);
   });
 
   it('le nombre de particules est écrêté au plafond', () => {
@@ -118,7 +118,7 @@ describe('meteoDuRegard', () => {
     expect(nappes.map((n) => n.alpha)).toEqual(brume.layers.map((c) => c.alpha));
     nappes.forEach((n, i) => {
       const cotes = new Set(n.positions.filter((_, k) => k % 3 === 1));
-      expect([...cotes]).toEqual([3 + brume.layers[i].hM]);
+      expect([...cotes]).toEqual([3 + brume.layers[i].hauteurM]);
     });
     expect(meteoDuRegard(scene, { visibilite: 'brouillard' }, 'immersion', CAT)!.nappes).toEqual([]);
   });

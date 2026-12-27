@@ -187,7 +187,7 @@ export function opRow(o: GameOp | OpAppliquee, ctx: OpRowCtx | undefined = undef
     case 'reduceDiseaseDays': {
       if (!o.disease) return textRow(o, cat); // « une maladie » au choix : pas d'ancre
       const label = refLabel('maladies', { id: o.disease.id }, undefined, cat);
-      const days = o.dice ? `${o.dice.n}d${o.dice.sides}` : String(o.days ?? 1);
+      const days = o.dice ? `${o.dice.n}d${o.dice.sides}` : String(o.jours ?? 1);
       return { t: 'ref', category: 'maladies', id: o.disease.id, label, show: label, badge: `−${days} j` };
     }
     case 'suppressSymptom': {

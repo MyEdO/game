@@ -1,6 +1,6 @@
 """Données du colombage (#4471) : le GLB `arete--colombage`, les pièces que l'hôte pose sur les arêtes des apparences
 dont `kit` vaut `colombage` dans `src/data/structureAppearance.json`. Sa forme se lit dans ce fichier, aux seuls champs
-de forme de deux apparences : les pans de bois de `MUR` (`detail.timber` : `postEveryM`, `braces`, `wM`) et la baie de
+de forme de deux apparences : les pans de bois de `MUR` (`detail.timber` : `postEveryM`, `braces`, `largeurM`) et la baie de
 `PORTE` (`door.openingFrac`). Aucune couleur ne s'y lit : chaque surface nomme l'emplacement de palette que l'hôte
 teint de la couleur de l'apparence posée.
 
@@ -30,7 +30,7 @@ MUR, PORTE = "mur-a-ossature-en-bois", "solide-porte-en-bois"
 
 # Les pans de bois : le plus grand écart (m) entre deux poteaux ; la largeur (m) d'une écharpe, mesure des sections de
 # `SECTIONS` ; la forme des écharpes d'un panneau (`ECHARPES`), `None` sans écharpe.
-ENTRAXE, BOIS, CROIX = (apparence(KIT, MUR)["detail"]["timber"].get(champ) for champ in ("postEveryM", "wM", "braces"))
+ENTRAXE, BOIS, CROIX = (apparence(KIT, MUR)["detail"]["timber"].get(champ) for champ in ("postEveryM", "largeurM", "braces"))
 BAIE_DE_PORTE = apparence(KIT, PORTE)["door"]["openingFrac"]
 """La largeur de la baie de la porte, en fraction de la longueur de l'arête."""
 

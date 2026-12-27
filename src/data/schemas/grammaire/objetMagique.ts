@@ -94,10 +94,10 @@ export const projectionSchema = structureDuDomaine(nommerChamps(z.strictObject({
 /** ADE II 04 l.287 */
 export const voleeSchema = structureDuDomaine(nommerChamps(z.strictObject({
   count: diceSpecSchema,
-  rayonMeters: z.number().positive(),
+  radiusM: z.number().positive(),
 }), {
   count: { label: 'Projectiles de la volée' },
-  rayonMeters: { label: 'Rayon (m)', hint: 'Autour de la cible principale, les cibles secondaires possibles' },
+  radiusM: { label: 'Rayon (m)', hint: 'Autour de la cible principale, les cibles secondaires possibles' },
 }), admission('la volée d’un projectile qui se divise : seule la capacité d’une Qualité la déclare', 739));
 
 /** ADE II 04 l.278 */

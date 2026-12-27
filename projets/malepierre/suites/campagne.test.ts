@@ -107,11 +107,11 @@ describe('la campagne de Mordheim (MyEdO/game#5215)', () => {
     const o = ouvrirLaCampagne(1, [BANDE]);
     parties.push(o);
     const s = o.partie.etat();
-    expect(toDate(s.gameTime)).toMatchObject({ year: 2512, day: 6, mois: { id: 'pflugzeit' } });
+    expect(toDate(s.gameTime)).toMatchObject({ annee: 2512, jour: 6, mois: { id: 'pflugzeit' } });
     expect([s.screen, s.worldMap!.depart?.id, s.tourDeCampagne?.numero]).toEqual(['campaign', 'bourg', 1]);
     expect(s.compagnies.find((c) => c.id === s.compagnieDuGroupe)).toMatchObject({ faction: BANDE, position: { lieu: 'bourg' } });
     expect(Object.fromEntries(s.compagnies.filter((c) => c.id !== s.compagnieDuGroupe).map((c) => [c.position!.lieu, c.faction]))).toEqual(GARDES);
-    expect(toDate(jourDuDrapeau(s)), 'le jour où tombe le drapeau').toMatchObject({ year: 2512, intercalaire: { id: 'mittherbst' } });
+    expect(toDate(jourDuDrapeau(s)), 'le jour où tombe le drapeau').toMatchObject({ annee: 2512, intercalaire: { id: 'mittherbst' } });
   }, 60_000);
 
   it('le tour où tombe Mittherbst lève son drapeau', () => {

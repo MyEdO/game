@@ -30,9 +30,9 @@ const surLeDecor = (id: string, op: object) => sortDeTest(id, {
   range: { kind: 'meters', value: 60 }, target: { kind: 'decor', quoi: ['objet'] }, duration: { kind: 'instant' },
   effects: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [op] } },
 } as unknown as Partial<SpellData>);
-const POUSSER = surLeDecor('pousser-un-decor', { op: 'push', meters: 3, direction: 'E' });
-const TELEPORTER = surLeDecor('teleporter-un-decor', { op: 'teleport', meters: 6 });
-const LEGER = { ...surLeDecor('pousser-un-decor-leger', { op: 'push', meters: 3, direction: 'E' }), target: { kind: 'decor', quoi: ['objet'], tailleMax: { sl: true } } } as unknown as SpellData;
+const POUSSER = surLeDecor('pousser-un-decor', { op: 'push', metres: 3, direction: 'E' });
+const TELEPORTER = surLeDecor('teleporter-un-decor', { op: 'teleport', metres: 6 });
+const LEGER = { ...surLeDecor('pousser-un-decor-leger', { op: 'push', metres: 3, direction: 'E' }), target: { kind: 'decor', quoi: ['objet'], tailleMax: { sl: true } } } as unknown as SpellData;
 poserLesSorts(POUSSER, TELEPORTER, LEGER);
 
 const prop = (id: string, x: number, y: number, plus: Partial<SceneEntity> = {}): SceneEntity => ({ id, kind: 'prop', decor: { id: 'caisse' }, pos: { x, y }, ...plus }) as SceneEntity;
@@ -117,7 +117,7 @@ describe('un décor téléporté hors combat (VDM 08 l.403)', () => {
 });
 
 describe('un bâtiment téléporté', () => {
-  const TRANSLATER = { ...surLeDecor('teleporter-un-batiment', { op: 'teleport', meters: 6 }), target: { kind: 'decor', quoi: ['batiment', 'objet'] } } as unknown as SpellData;
+  const TRANSLATER = { ...surLeDecor('teleporter-un-batiment', { op: 'teleport', metres: 6 }), target: { kind: 'decor', quoi: ['batiment', 'objet'] } } as unknown as SpellData;
   poserLesSorts(TRANSLATER);
   /** Une maison de 3 × 3 cases dallées en (4, 4), sa porte à l'Est de (3, 5), un coffre dedans. */
   const maison = (): Banc => {

@@ -238,7 +238,7 @@ describe('validateScene', () => {
       id: 'corps', style: { id: 'maison' },
       storeys: [{ id: 'z0', z: 0, parts: [{ id: 'nef', foot: { x: 1, y: 1, w: 2, h: 2 } }], roomZoneIds: ['salle'] }],
       facades: [],
-      masses: [{ id: 'toit', z: 0, footprint: [{ x: 1, y: 1, w: 2, h: 2 }], levels: 1, profile: 'gable', ridge: 'x', pitchDeg: 42, material: { id: 'tuile' } }],
+      masses: [{ id: 'toit', z: 0, footprint: [{ x: 1, y: 1, w: 2, h: 2 }], niveaux: 1, profile: 'gable', ridge: 'x', pitchDeg: 42, material: { id: 'tuile' } }],
     }];
     Object.assign(s.architecture[0].masses[0], patch);
     expect(validateScene([s], undefined, undefined, CAT).some((w) => w.scope === 'architecture' && w.level === 'error')).toBe(true);
@@ -254,7 +254,7 @@ describe('validateScene', () => {
       id: 'corps', style: { id: 'maison' },
       storeys: [{ id: 'z0', z: 0, parts: [{ id: 'nef', foot: { x: 1, y: 1, w: 2, h: 2 } }], roomZoneIds: ['salle'] }],
       facades: [],
-      masses: [{ id: 'toit', z: 0, footprint: [{ x: 1, y: 1, w: 2, h: 2 }], levels: 1, profile: 'gable', ridge: 'x', pitchDeg: 42, material: { id: materiau } }],
+      masses: [{ id: 'toit', z: 0, footprint: [{ x: 1, y: 1, w: 2, h: 2 }], niveaux: 1, profile: 'gable', ridge: 'x', pitchDeg: 42, material: { id: materiau } }],
     }];
     return s;
   };
@@ -271,7 +271,7 @@ describe('validateScene', () => {
       const corps = s.architecture![0];
       corps.storeys = [{ id: 'z0', z: 0, parts: footprint.map((foot, i) => ({ id: `p${i}`, foot })), roomZoneIds: [] }];
       if (toiture) { corps.masses = []; corps.roofDefaults = { profile: 'shed', eaveSide: 'cour' }; }
-      else corps.masses = [{ id: 'toit', z: 0, footprint, levels: 1, profile: 'shed', eaveSide: 'cour', pitchDeg: 30, material: { id: 'tuile' } }];
+      else corps.masses = [{ id: 'toit', z: 0, footprint, niveaux: 1, profile: 'shed', eaveSide: 'cour', pitchDeg: 30, material: { id: 'tuile' } }];
       return s;
     };
     const sansCour = (s: Scene) => validateScene([s], undefined, undefined, CAT).filter((w) => w.scope === 'architecture' && w.level === 'error' && /sans cour/.test(w.message)).map((w) => w.refId);
@@ -330,7 +330,7 @@ describe('validateScene', () => {
     s.layers.push({ z: 1, tiles: new Array(25).fill('sol') });
     s.architecture = [{
       id: 'corps', style: { id: 'maison' }, storeys: [], facades: [],
-      masses: [{ id: 'toit', z: 1, footprint: [{ x: 1, y: 1, w: 2, h: 2 }], levels: 1, profile: 'gable', ridge: 'x', pitchDeg: 42, material: { id: 'tuile' } }],
+      masses: [{ id: 'toit', z: 1, footprint: [{ x: 1, y: 1, w: 2, h: 2 }], niveaux: 1, profile: 'gable', ridge: 'x', pitchDeg: 42, material: { id: 'tuile' } }],
     }];
     // Couche d'étage NON cotée : plancher, murs et toiture de l'étage retombent tous au rez.
     expect(validateScene([s], undefined, undefined, CAT).some((w) => w.scope === 'architecture' && w.refId === 'toit' && w.level === 'error' && /plancher/.test(w.message))).toBe(true);
@@ -354,7 +354,7 @@ describe('validateScene', () => {
         { id: 'z', z: 0, parts: [], roomZoneIds: [] },
       ],
       facades: [{ id: 'f', z: 0, edges: [{ x: 5, y: 0, side: 'S' as never, z: 1 }], appearance: 'mur', features: [{ id: 'g', kind: 'gable', edge: { x: 5, y: 0, side: 'S' as never } }] }],
-      masses: [{ id: 'r', z: 0, footprint: [{ x: 1, y: 1, w: 2, h: 2 }], levels: -1, profile: 'bad' as never, ridge: 'z' as never, pitchDeg: 0, material: { id: 'inconnu' } }],
+      masses: [{ id: 'r', z: 0, footprint: [{ x: 1, y: 1, w: 2, h: 2 }], niveaux: -1, profile: 'bad' as never, ridge: 'z' as never, pitchDeg: 0, material: { id: 'inconnu' } }],
     }, {
       id: 'corps', style: { id: 'maison' }, storeys: [], facades: [], masses: [],
     }];
@@ -404,7 +404,7 @@ describe('validateScene', () => {
         id: 'toiture',
         z: 0,
         footprint: [{ x: 7, y: 7, w: 2, h: 2 }],
-        levels: 1,
+        niveaux: 1,
         profile: 'gable',
         ridge: 'x',
         pitchDeg: 42,
@@ -468,7 +468,7 @@ describe('validateScene', () => {
         id: 'toiture',
         z: 0,
         footprint: [{ x: 0, y: 0, w: 1, h: 1 }],
-        levels: 1,
+        niveaux: 1,
         profile: 'gable',
         ridge: 'x',
         pitchDeg: 42,
@@ -477,7 +477,7 @@ describe('validateScene', () => {
         id: 'toiture',
         z: 0,
         footprint: [{ x: 1, y: 0, w: 1, h: 1 }],
-        levels: 1,
+        niveaux: 1,
         profile: 'gable',
         ridge: 'x',
         pitchDeg: 42,

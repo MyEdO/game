@@ -1757,7 +1757,7 @@ function jouerLaVolee(get: Get, set: SetFn, attacker: Combatant, target: Combata
     return true;
   }
   if (q.suite.volee.restantes <= 0) return undefined;
-  const cibles = ciblesDeLaVolee(get, attacker, target, volee.rayonMeters).filter((c) => !q.suite.volee!.epargnees?.includes(c.id));
+  const cibles = ciblesDeLaVolee(get, attacker, target, volee.radiusM).filter((c) => !q.suite.volee!.epargnees?.includes(c.id));
   if (!cibles.length) return undefined;
   const permise = cibles.find((c) => !enfreint(attacker, atteintsDuCoup(get, attacker, c, q.weapon).map(agressionDe), get().gameTime, cat));
   if (!tenuParUnHumain(get(), attacker.id)) {
@@ -2225,7 +2225,7 @@ export function jouerLesTirsDeBordee(get: Get, set: SetFn, bordee: TirsDeBordee)
   }
   const { scene, campaignNarratif, catalogue: cat } = get();
   const weapon = armeALaBandeDuTir(tir.weapon, {
-    distanceTiles: distanceDeCombat(scene, tireur, cible, cat), rangeMeters: porteeDeTir(objetDuNarratif(campaignNarratif, cat), tireur, tir.weapon, cat), metresPerTile: sceneMetresPerTile(scene), ignorees: reglesIgnorees(tireur, tir.weapon, cat), tireur, cible,
+    distanceTiles: distanceDeCombat(scene, tireur, cible, cat), rangeM: porteeDeTir(objetDuNarratif(campaignNarratif, cat), tireur, tir.weapon, cat), metresPerTile: sceneMetresPerTile(scene), ignorees: reglesIgnorees(tireur, tir.weapon, cat), tireur, cible,
   }, cat);
   const res: AttackResult = toucheAuJetPose(tireur, cible, weapon, jetDePiece(tir.issue, tir.de), tir.issue.sl, { ...provenanceDuCoup(get(), tireur, cible), catalogue: cat });
   if (tir.depense?.firedAmmo) res.munition = { ...tir.depense.firedAmmo, qty: 1 };
@@ -2603,7 +2603,7 @@ export const applyMiscast = (get: Get, set: SetFn, caster: Combatant, severity: 
 export function subirLEnergieEtrangere(get: Get, set: SetFn, c: Combatant, domaines: readonly (string | undefined)[], tire?: string): EntreeDuJournal[] {
   const { catalogue: cat, forgerUnId: idNeuf, gameTime: now } = get();
   return energiesEtrangeres(c, domaines, cat).flatMap(({ id, exposition: level }) => [
-    ...jouerDesOps(get, set, c, [{ op: 'corruptionExposure', level, nature: 'spirituelle' }], // LDB 19 l.29 ; valeur maison MyEdO/game#7875
+    ...jouerDesOps(get, set, c, [{ op: 'corruptionExposure', niveau: level, nature: 'spirituelle' }], // LDB 19 l.29 ; valeur maison MyEdO/game#7875
       { idNeuf, auteurId: null, now, source: { kind: 'domaine', id }, catalogue: cat }),
     ...(id === tire ? [] : applyMiscast(get, set, c, 'mineure', { horsDuTest: true, domaineDesImparfaites: id })),
   ]);
@@ -2796,7 +2796,7 @@ function finishMiscast(get: Get, set: SetFn, caster: Combatant, ctx: PendingMisc
   // d'échec via la Condition Flow `slThreshold ≤ −4` (cf. `mkTest`).
   if (m.testFlow) for (const e of eprouves) remettre(e.cible, e.ctx, m.testFlow);
   for (const { cible, ctx: situe, etapes } of suites.values()) runCombatFlow({ get, set, target: cible, caster, label: rangee, opsCtx: situe }, { kind: 'sequence', etapes });
-  if (m.sortAuHasard) lines.push(...pousserLeSortAuHasard(get, set, caster, ctx, valeurSansTirage(m.sortAuHasard.radiusMeters, caster, cat)));
+  if (m.sortAuHasard) lines.push(...pousserLeSortAuHasard(get, set, caster, ctx, valeurSansTirage(m.sortAuHasard.radiusM, caster, cat)));
   // Le journal reçoit le dénouement ICI, que la révélation le montre ou non (#4787) ; `affichee` : l'étape de
   // révélation PORTE ces lignes et ces faits, l'appelant en cascade ne les montre pas une seconde fois.
   journaliser(get, set, lines, 'information', { actorId: caster.id });
@@ -4014,7 +4014,7 @@ export function crochetDePoussee(get: Get, set: SetFn): Required<Pick<OpsCtx, 'o
       if (tenant && caster && retenuPar) {
         runCombatFlow({ get, set, target: tenant, caster, label: ctx.label ?? nomDe(corps), opsCtx: ctx }, {
           kind: 'test', test: { characteristic: retenuPar, difficulty: 'intermediaire', menace: 'magie', opposed: { attacker: 'force-mentale' }, stake: combatStakeRef('combat-objet-retenu', undefined, get().catalogue) },
-          reussite: EMPTY_FLOW, echec: { kind: 'effet', effet: { type: 'ops', on: 'caster', ops: [{ ...librement, meters: metres, perSL: undefined, decor: corps.id }] } },
+          reussite: EMPTY_FLOW, echec: { kind: 'effet', effet: { type: 'ops', on: 'caster', ops: [{ ...librement, metres: metres, perSL: undefined, decor: corps.id }] } },
         });
         return immobile;
       }

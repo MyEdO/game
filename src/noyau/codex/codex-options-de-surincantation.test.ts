@@ -36,7 +36,7 @@ describe('options de Surincantation au Codex', () => {
 
   it('une option « chaque » se dit pour chaque +N DR, avec son maximum et ce qu’elle ajoute', () => {
     const rangees = (option: object) => surincantationSection([{ options: [{ id: 'a', label: 'Élargir', dr: 2, chaque: true, ...option }] }] as never, [], cat)!.rows;
-    expect(rangees({ ajoute: { zone: { bonusOf: 'sociabilite' }, cibles: 1, duree: 2 } }))
+    expect(rangees({ ajoute: { zone: { bonusOf: 'sociabilite' }, cibles: 1, duration: 2 } }))
       .toEqual([{ t: 'kv', k: 'Élargir (pour chaque +2 DR)', v: 'Zone d’Effet : +le Bonus de Sociabilité m ; Cibles : +1 ; Durée : +2' }]);
     expect(rangees({ max: 3, effects: effet('sonne') })).toEqual([{ t: 'kv', k: 'Élargir (pour chaque +2 DR, 3 au plus)', v: expect.stringContaining('Sonné') }]);
   });

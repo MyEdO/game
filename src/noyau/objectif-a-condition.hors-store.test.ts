@@ -139,7 +139,7 @@ const aTenir = (): Effect => ({ type: 'setObjective', id: 'herse', titre: TEXTE,
 function avancer(partie: Partie, minutes: number): void {
   const vise = (partie.etat().gameTime % JOUR) + minutes;
   expect(vise, 'prémisse : la même journée').toBeLessThan(JOUR);
-  jouer(partie, { type: 'setTime', hour: Math.floor(vise / 60), minute: vise % 60 });
+  jouer(partie, { type: 'setTime', heure: Math.floor(vise / 60), minute: vise % 60 });
 }
 const pile = (partie: Partie) => partie.etat().objectives.map(({ id, tenue }) => [id, tenue]);
 

@@ -1791,7 +1791,7 @@
       "prerequis": {
         "id": "dresse-dompte"
       },
-      "duree": {
+      "duration": {
         "semaines": 1
       }
     },
@@ -2112,7 +2112,7 @@
           "rule": "prestige-du-pavois"
         },
         "aura": {
-          "rangeMeters": 0,
+          "rangeM": 0,
           "affects": "allies",
           "passive": [
             {
@@ -6597,7 +6597,7 @@
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 84
     },
-    "maison": "DETTE de vocabulaire (#1024) : « Chaque créature supplémentaire du même type possédant le Feu de Tzeentch ajoute +1 DR, jusqu'à un maximum de +9 DR » (verbatim ci-dessus). Le RAW ne chiffre AUCUNE portée — il écrit « à proximité » — et fait désigner un focaliseur ; le canal `aura` exige une portée (`rangeChar`/`rangeMeters`) et aucune op ne COMPTE les porteurs d'un même type. Chiffrer la portée serait une invention."
+    "maison": "DETTE de vocabulaire (#1024) : « Chaque créature supplémentaire du même type possédant le Feu de Tzeentch ajoute +1 DR, jusqu'à un maximum de +9 DR » (verbatim ci-dessus). Le RAW ne chiffre AUCUNE portée — il écrit « à proximité » — et fait désigner un focaliseur ; le canal `aura` exige une portée (`rangeChar`/`rangeM`) et aucune op ne COMPTE les porteurs d'un même type. Chiffrer la portée serait une invention."
   },
   {
     "id": "amour",
@@ -7880,7 +7880,7 @@
         "trigger": "onRoundStart",
         "on": {
           "near": "soi",
-          "radiusMeters": 2
+          "radiusM": 2
         },
         "flow": {
           "kind": "test",
@@ -7911,7 +7911,7 @@
                         "of": {
                           "sl": true
                         },
-                        "factor": -1
+                        "facteur": -1
                       }
                     }
                   }
@@ -9429,7 +9429,7 @@
       ]
     },
     "aura": {
-      "rangeMeters": 4,
+      "rangeM": 4,
       "affects": "maitre",
       "passive": [
         {
@@ -9482,7 +9482,7 @@
       ]
     },
     "aura": {
-      "rangeMeters": 4,
+      "rangeM": 4,
       "affects": "maitre",
       "passive": [
         {
@@ -9535,7 +9535,7 @@
       ]
     },
     "aura": {
-      "rangeMeters": 4,
+      "rangeM": 4,
       "affects": "maitre",
       "passive": [
         {
@@ -9588,7 +9588,7 @@
       ]
     },
     "aura": {
-      "rangeMeters": 4,
+      "rangeM": 4,
       "affects": "maitre",
       "passive": [
         {
@@ -9641,7 +9641,7 @@
       ]
     },
     "aura": {
-      "rangeMeters": 4,
+      "rangeM": 4,
       "affects": "maitre",
       "passive": [
         {
@@ -9694,7 +9694,7 @@
       ]
     },
     "aura": {
-      "rangeMeters": 4,
+      "rangeM": 4,
       "affects": "maitre",
       "passive": [
         {
@@ -10259,7 +10259,7 @@
             "ops": [
               {
                 "op": "corruptionExposure",
-                "level": "moderee",
+                "niveau": "moderee",
                 "nature": "physique"
               }
             ]
@@ -10664,7 +10664,7 @@
         "trigger": "onRoundStart",
         "on": {
           "near": "soi",
-          "radiusMeters": 10
+          "radiusM": 10
         },
         "flow": {
           "kind": "test",
@@ -10728,7 +10728,7 @@
         "trigger": "onDeath",
         "on": {
           "near": "soi",
-          "radiusMeters": 3
+          "radiusM": 3
         },
         "flow": {
           "kind": "test",
@@ -11281,7 +11281,7 @@
                     "desParDR": 1
                   },
                   "foyer": {
-                    "radiusMeters": 2,
+                    "radiusM": 2,
                     "etat": {
                       "id": "en-flammes"
                     },
@@ -11330,7 +11330,7 @@
         "trigger": "onRoundEnd",
         "on": {
           "near": "soi",
-          "radiusMeters": 2
+          "radiusM": 2
         },
         "flow": {
           "kind": "test",
@@ -11641,7 +11641,7 @@
       "note": "TNP 23 l.25, Vigor Mortis"
     },
     "aura": {
-      "rangeMeters": 8,
+      "rangeM": 8,
       "groupes": [
         "mort-vivant"
       ],
@@ -11679,7 +11679,7 @@
       "note": "TNP 23 l.27"
     },
     "aura": {
-      "rangeMeters": 8,
+      "rangeM": 8,
       "passive": [
         {
           "op": "testMod",
@@ -11716,7 +11716,7 @@
       "note": "TNP 23 l.31-33, Balefire Brazier"
     },
     "aura": {
-      "rangeMeters": 8,
+      "rangeM": 8,
       "passive": [
         {
           "op": "skillMod",
@@ -12468,7 +12468,7 @@
                                     "reserve": "score"
                                   }
                                 },
-                                "factor": -1
+                                "facteur": -1
                               }
                             }
                           ]
@@ -13294,7 +13294,7 @@
       "spellImmunity": true
     },
     "aura": {
-      "rangeMeters": 10,
+      "rangeM": 10,
       "affects": "tous",
       "porteurCompris": true,
       "passive": [
@@ -13493,7 +13493,7 @@
         "trigger": "onRoundStart",
         "on": {
           "near": "soi",
-          "radiusMeters": 20
+          "radiusM": 20
         },
         "flow": {
           "kind": "si",
@@ -13541,7 +13541,7 @@
                   },
                   {
                     "op": "push",
-                    "meters": {
+                    "metres": {
                       "surLaCible": {
                         "mouvement": true
                       }

@@ -17,11 +17,11 @@ describe.each([
 ])('%s porte exactement une portée', (_, faute) => {
   it.each([
     ['le Bonus seul', { rangeChar: 'endurance' }, null],
-    ['les mètres seuls', { rangeMeters: 4, affects: 'maitre' }, null],
-    ['les deux', { rangeChar: 'endurance', rangeMeters: 4 }, 'exactement l’une'],
+    ['les mètres seuls', { rangeM: 4, affects: 'maitre' }, null],
+    ['les deux', { rangeChar: 'endurance', rangeM: 4 }, 'exactement l’une'],
     ['aucune', {}, 'exactement l’une'],
-    ['zéro mètre, la même case', { rangeMeters: 0 }, null],
-    ['des mètres négatifs', { rangeMeters: -1 }, '>=0'],
+    ['zéro mètre, la même case', { rangeM: 0 }, null],
+    ['des mètres négatifs', { rangeM: -1 }, '>=0'],
   ])('%s', (_cas, portee, attendu) => {
     const rendue = faute({ ...portee, passive });
     if (attendu === null) expect(rendue).toBeNull();

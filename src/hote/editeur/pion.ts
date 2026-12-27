@@ -262,8 +262,8 @@ function carrieres(s: SessionDEdition, ent: Scene['entities'][number]): (Choix |
     return [
       choix(cle, t(id === actuelle?.id ? 'ecran.editeur.carriere.actuelle' : 'ecran.editeur.carriere', { carriere: entreeDe('careers', id, cat)!.label }), [
         ...levels.map((l) => {
-          const carrieres = { ...p.carrieres, [id]: l.level };
-          return boutonDEdition(`${cle}/niveau/${l.level}`, t('ecran.editeur.carriere.niveau', { n: l.level, niveau: l.label }), ecrire({ ...p, carrieres }), l.level === niveau, refusDuRang(carrieres));
+          const carrieres = { ...p.carrieres, [id]: l.niveau };
+          return boutonDEdition(`${cle}/niveau/${l.niveau}`, t('ecran.editeur.carriere.niveau', { n: l.niveau, niveau: l.label }), ecrire({ ...p, carrieres }), l.niveau === niveau, refusDuRang(carrieres));
         }),
         boutonDEdition(`${cle}/retirer`, t('ecran.editeur.carriere.retirer'), ecrire({ ...p, carrieres: sans(p.carrieres, id), ...(id === actuelle?.id ? { dotationsDeCarriere: undefined } : {}) }), false, refusDuRang(sans(p.carrieres, id))),
       ]),
@@ -301,7 +301,7 @@ function carrieres(s: SessionDEdition, ent: Scene['entities'][number]): (Choix |
     ...etapes,
     choix('carriere/ajouter', t('ecran.editeur.carriere.ajouter'), collectionDuCatalogue('careers', cat).filter((c) => !(c.id in p.carrieres) && (!espece || carriereOuverteA(c, espece, cat)))
       .map((c) => {
-        const carrieres = { ...p.carrieres, [c.id]: garanti(premierNiveau(c.id, cat), c.id, 'premier niveau de la carrière').level };
+        const carrieres = { ...p.carrieres, [c.id]: garanti(premierNiveau(c.id, cat), c.id, 'premier niveau de la carrière').niveau };
         return boutonDEdition(`carriere/ajouter/${c.id}`, c.label, ecrire({ ...p, carrieres, dotationsDeCarriere: undefined }), false, refusDeTenue ?? (c.prolonge ? refusDuRang(carrieres) : null));
       }), 'liste'),
     ...(actuelle ? emplacementsDeDotation(dotationsDuPnj(actuelle.id, actuelle.niveau, cat)).filter(estEmplacementRacine).flatMap(dotation) : []),
@@ -320,7 +320,7 @@ function profilDeLEntite(s: SessionDEdition, ent: Scene['entities'][number]): Li
   }, s.catalogue);
   if (!fiche) return [];
   const actuelle = carriereActuelle(ent.heros ?? parcoursDe(ent) ?? { carrieres: {} });
-  const niveau = actuelle && levelsForCareer(actuelle.id, s.catalogue).find((l) => l.level === actuelle.niveau);
+  const niveau = actuelle && levelsForCareer(actuelle.id, s.catalogue).find((l) => l.niveau === actuelle.niveau);
   const liste = (cle: 'competences' | 'talents' | 'possessions', elements: string[]) => ligne(`profil/${cle}`, t(`ecran.editeur.profil.${cle}`, { liste: elements.join(', ') || t('ecran.editeur.profil.aucun') }));
   return [
     ...(niveau ? [ligne('profil/statut', t('ecran.editeur.profil.statut', { niveau: niveau.label, statut: libelleDuStatut(niveau.statut) }))] : []),

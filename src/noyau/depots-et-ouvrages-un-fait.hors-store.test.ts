@@ -37,7 +37,7 @@ const R = RULE_REF['evenements-d-intermede'];
 const AJOUTS = {
   'careers.json': [{ id: CARRIERE, type: 'careers', label: 'Carrière de fixture', desc: 'Carrière de fixture.', class: { id: 'citadins' }, source: sourceDuCoeur('4e') }],
   'careerLevels.json': [{
-    id: `${CARRIERE}-1`, type: 'careerLevels', label: 'Niveau 1', source: sourceDuCoeur('4e'), carriere: { id: CARRIERE }, level: 1,
+    id: `${CARRIERE}-1`, type: 'careerLevels', label: 'Niveau 1', source: sourceDuCoeur('4e'), carriere: { id: CARRIERE }, niveau: 1,
     skills: [{ id: 'ragot' }], talents: [], characteristics: ['sociabilite'], statut: { tier: 'bronze', standing: 2 }, trappings: [], gain: { id: 'ragot' },
   }],
   'activities.json': [{

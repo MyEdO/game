@@ -105,18 +105,18 @@ const UNITES_DE_DUREE = {
   days: { minutes: MINUTES_PER_DAY, label: 'dz.unitDays' },
   hours: { minutes: 60, label: 'dz.unitHours' },
   minutes: { minutes: 1, label: 'dz.unitMinutes' },
-} as const satisfies Record<DiseaseTime['unit'], { minutes?: number; label: MsgKey }>;
+} as const satisfies Record<DiseaseTime['unite'], { minutes?: number; label: MsgKey }>;
 
 /** Le temps `time` en MINUTES, son dé tombé à `total`. */
 function tempsEnMinutes(time: DiseaseTime, total: number, cat: Catalogue): number {
-  return total * (time.unit === 'weeks' ? minutesParSemaine(cat) : UNITES_DE_DUREE[time.unit].minutes);
+  return total * (time.unite === 'weeks' ? minutesParSemaine(cat) : UNITES_DE_DUREE[time.unite].minutes);
 }
 /** Un temps se tire-t-il au dé (sinon sa valeur est son seul `plus`) ? */
 const seTire = ({ dice }: DiseaseTime): boolean => dice.n > 0 && dice.sides > 0;
 /** Écriture d'affichage : « 1d10 heures », « 3d10+10 jours », « 2 heures » (valeur fixe), « jusqu’au traitement ». */
 export function formatDiseaseTime(time: DureeDeMaladie): string {
   if (time === 'jusquAuTraitement') return t('dz.jusquAuTraitement');
-  const label = t(UNITES_DE_DUREE[time.unit].label);
+  const label = t(UNITES_DE_DUREE[time.unite].label);
   return `${seTire(time) ? formatDice(time.dice) : String(time.dice.plus ?? 0)} ${label}`;
 }
 
@@ -131,7 +131,7 @@ export type OuvreurDeTemps = (p: PorteurDeMaladies, maladieId: string, du: Temps
 export function deDuTemps(maladieId: string, du: TempsDu, cat: Catalogue): { libelle: PlayerText; spec: DiceSpec; unite: string } {
   const disease = diseaseLabel(maladieId, cat);
   const libelle = { incubation: t('dz.deDIncubation', { disease }), duree: t('dz.deDeDuree', { disease }), allonge: t('dz.deDAllonge', { disease }) }[du.sur];
-  return { libelle, spec: du.temps.dice, unite: t(UNITES_DE_DUREE[du.temps.unit].label) };
+  return { libelle, spec: du.temps.dice, unite: t(UNITES_DE_DUREE[du.temps.unite].label) };
 }
 
 /** L'ouvreur de l'entretien : chaque temps rejoint les Tests que `defer` diffère. */
@@ -1250,7 +1250,7 @@ function vieDesMaladies(p: PorteurDeMaladies, fiche: CycleDeFiche | undefined, c
       dz.symptoms = phase.symptoms.map((symptom) => ({ symptom }));
       dz.persistDifficulty = difficulteDePersistance(dz.id, dz.symptoms, cat);
       dz.durationMinutes = 0;
-      inscrireLeTemps(dz, { sur: 'duree', temps: phase.duree }, cat);
+      inscrireLeTemps(dz, { sur: 'duree', temps: phase.duration }, cat);
       enPhaseNeuve.push(dz);
       return enSuspens(dz) || dz.minutesLeft > 0 || aboutir(dz);
     }

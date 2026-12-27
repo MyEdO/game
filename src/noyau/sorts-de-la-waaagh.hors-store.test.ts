@@ -34,8 +34,8 @@ const estUn = (groupe: string, who = 'target') => ({ kind: 'has', who, what: 'gr
 const ENVOUTE = surLaCible('envoute', { op: 'allegeance', conduite: 'lanceur' });
 const PARLE = surLaCible('parle', { op: 'competenceDeBase', skill: { id: 'langue' }, contreLePorteur: true });
 const VOLE = surLaCible('vole', { op: 'objetPerdu', tirage: 'auChoix', aLaTire: true });
-const PORTE = surLaCible('porte', { op: 'teleport', meters: 6, depuisLeLanceur: true });
-const DEPLACE = surLaCible('deplace', { op: 'teleport', meters: 6 });
+const PORTE = surLaCible('porte', { op: 'teleport', metres: 6, depuisLeLanceur: true });
+const DEPLACE = surLaCible('deplace', { op: 'teleport', metres: 6 });
 const FAUCHE = sortEnCombat('fauche', { kind: 'repartition', count: { tire: 'cibles', de: { dice: { n: 1, sides: 10 } } }, distinctes: true, dispersion: 6,
   effets: feuilleDOps('target', { op: 'condition', id: { id: 'a-terre' } }) }, { target: { kind: 'special', text: 'Spécial' } });
 const EN_MELEE = surLaCible('en-melee', { op: 'avantageCompte', amount: 2, attaque: 'melee' });
@@ -48,7 +48,7 @@ const FOUILLE = sortEnCombat('fouille', { kind: 'test', test: { skill: { id: 'es
 const POINGS = surLaCible('poings', { op: 'grantNaturalWeapon', label: 'Poings', damage: 9, plusBF: false, subType: { id: 'bagarre' }, valeur: 55 });
 const MAUDIT = (groupe: string) => ({ op: 'critOnRoll', mod: 1, equals: 0, subi: [groupe] });
 const nappe = (groupe: string) => feuilleDOps('caster', { op: 'zone', shape: 'disc', passive: [MAUDIT(groupe)] });
-const NAPPE = sortEnCombat('nappe', { kind: 'si', condition: estUn('hobgobelins', 'caster'), alors: nappe('hobgobelins'), sinon: nappe('gobelins') }, { target: { kind: 'area', span: 'diameter', meters: 4 } });
+const NAPPE = sortEnCombat('nappe', { kind: 'si', condition: estUn('hobgobelins', 'caster'), alors: nappe('hobgobelins'), sinon: nappe('gobelins') }, { target: { kind: 'area', span: 'diameter', metres: 4 } });
 const DUR = surLaCible('dur', { op: 'ignoreStatePenalties', toutEffet: true });
 const RUDE = surLaCible('rude', { op: 'ignoreStatePenalties' });
 const VENIMEUX = (nom: string, plus: object) => surLaCible(nom, { op: 'grantTrait', trait: { id: 'venin', arg: 'difficile' }, ...plus });

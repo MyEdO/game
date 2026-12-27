@@ -422,7 +422,7 @@ function victoireSurE(banc: Banc, coups: (E: Combatant) => void): Record<string,
   const ennemis = () => banc.getState().battle!.combatants.filter((c) => c.kind === 'ennemi');
   const E = ennemis()[0]!;
   banc.setState((s) => ({ battle: { ...s.battle!, combatants: s.battle!.combatants.map((c) => (c.kind === 'ennemi' && c.id !== E.id ? { ...c, dead: false } : c.id === E.id ? { ...c, dead: false, deces: undefined } : c)) } }) as never);
-  const quinze = flowFromEffects([pxA({ times: { of: 15, factor: { misHorsDeCombat: true, victime: E.id } } })]);
+  const quinze = flowFromEffects([pxA({ times: { of: 15, facteur: { misHorsDeCombat: true, victime: E.id } } })]);
   banc.setState((s) => ({ battle: { ...s.battle!, onVictory: quinze } }) as never);
   return gains(banc, () => {
     coups(ennemis()[0]!);

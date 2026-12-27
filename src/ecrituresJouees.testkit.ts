@@ -446,7 +446,7 @@ function prolongerChaqueCarriere(out: EcritureJouee[]): void {
   };
   for (const { id, prolonge } of careers) {
     if (!prolonge) continue;
-    const { level } = premierNiveau(id, heros.catalogue)!;
+    const { niveau: level } = premierNiveau(id, heros.catalogue)!;
     saisir(saisir(heros, prolonge.id, level - 1), id, level);
   }
 }

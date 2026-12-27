@@ -197,7 +197,7 @@ const LIVRE = {
     entries: [
       { id: 'mecene-perdu-de-fixture', min: 1, max: 2, label: 'Perdu', ops: [{ op: 'suiteLevee', rangee: 'mecene-suite-de-fixture' }] },
       { id: 'mecene-attentif-de-fixture', min: 3, max: 7, label: 'Attentif', ops: [] },
-      { id: 'mecene-genereux-de-fixture', min: 8, max: 10, label: 'Généreux', ops: [{ op: 'revenusDIntermede', pct: 100, parLEntreprise: true, investisseurs: true, pourLaProchaineAventure: 'jusquALaFin' }, { op: 'faveurAcquise', level: 'mineure', sens: 'due' }] },
+      { id: 'mecene-genereux-de-fixture', min: 8, max: 10, label: 'Généreux', ops: [{ op: 'revenusDIntermede', pct: 100, parLEntreprise: true, investisseurs: true, pourLaProchaineAventure: 'jusquALaFin' }, { op: 'faveurAcquise', niveau: 'mineure', sens: 'due' }] },
     ],
   }],
 } as never; // ids de fixture hors de l'index des ids (`catalogueAvec`)
@@ -214,8 +214,8 @@ const palier = (id: string, min: number, max: number | null, sanction: object, l
   id, min, max, label: id, ops: [],
   consequence: {
     kind: 'si', condition: { kind: 'regle', regle: { id: CHOIX_DU_CREANCIER }, valeur: 'faveur' },
-    alors: auPorteur({ op: 'faveurAuCreancier', level }),
-    sinon: { kind: 'choix', invite: id, options: [{ id: 'oui', label: 'Oui', flow: auPorteur(sanction) }, { id: 'non', label: 'Non', flow: auPorteur({ op: 'faveurAuCreancier', level }) }] },
+    alors: auPorteur({ op: 'faveurAuCreancier', niveau: level }),
+    sinon: { kind: 'choix', invite: id, options: [{ id: 'oui', label: 'Oui', flow: auPorteur(sanction) }, { id: 'non', label: 'Non', flow: auPorteur({ op: 'faveurAuCreancier', niveau: level }) }] },
   },
 });
 const PALIERS = [
@@ -279,7 +279,7 @@ function rouvrir(banc: Banc): void {
 /** Le choix d'un palier tranché `cle` (`oui` : la sanction ; `non` : la Faveur). */
 const auPalier = (cle: 'oui' | 'non'): ChoisitCle => (e) => (e.kind === 'choixDeFlux' ? cle : undefined);
 /** Les Faveurs de la partie : qui la doit, son niveau, à qui. */
-const faveurs = (banc: Banc) => banc.getState().favors.map((f) => [f.heroId, f.level, f.owedTo]);
+const faveurs = (banc: Banc) => banc.getState().favors.map((f) => [f.heroId, f.niveau, f.owedTo]);
 const bourse = (banc: Banc, id: string) => toBrass(bourseOf(banc.getState().party.find((h) => h.id === id)!));
 /** Ce que la compagnie du groupe paie, en sous, pour `jours` jours de repos de clôture sans la règle `argent-a-gaspiller`.
  *  LDB 57 l.36 ; MyEdO/game#7129 */

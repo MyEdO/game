@@ -129,14 +129,14 @@ const doc = document(
         const cat = lire.catalogueLu('careerLevel');
         return (v, ctx) => {
           const { id, prolonge } = v as { id: string; prolonge?: { id: string } };
-          const premier = premierNiveau(id, cat())?.level;
+          const premier = premierNiveau(id, cat())?.niveau;
           if (premier === undefined) return;
           const refuser = (message: string) => ctx.addIssue({ code: 'custom', path: ['prolonge'], message: `careers.json : « ${id} » ${message}` });
           if (premier > 1 && !prolonge)
             refuser(`commence au niveau ${premier} sans \`prolonge\` — nomme la carrière dont elle prend la suite (« Prolonge »).`);
           else if (premier === 1 && prolonge)
             refuser(`commence au niveau 1 et porte \`prolonge\` — retire ce champ, ou fais-la commencer plus haut.`);
-          else if (prolonge && !levelsForCareer(prolonge.id, cat()).some((n) => n.level === premier - 1))
+          else if (prolonge && !levelsForCareer(prolonge.id, cat()).some((n) => n.niveau === premier - 1))
             refuser(`commence au niveau ${premier} et prolonge « ${prolonge.id} », qui n’a pas de niveau ${premier - 1} — nomme une carrière qui le porte.`);
         };
       }).superRefine((v, ctx) => {

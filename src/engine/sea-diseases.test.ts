@@ -31,15 +31,15 @@ const symptomes = (...ids: string[]) => ids.map((id) => ({ symptom: symptome(id)
 const ldb = { book: 'livre-de-base', page: 188 };
 const mdg = { book: 'mer-des-griffes', page: 125 };
 const edoc = { book: 'ennemi-dans-l-ombre-compagnon', page: 33 };
-const zeroHeure = { dice: { n: 0, sides: 0 }, unit: 'hours' } as const;
-const unDixJours = { dice: { n: 1, sides: 10 }, unit: 'days' } as const;
+const zeroHeure = { dice: { n: 0, sides: 0 }, unite: 'hours' } as const;
+const unDixJours = { dice: { n: 1, sides: 10 }, unite: 'days' } as const;
 const navigation = catalogueDu({})['sea-navigation.json']!;
 
 const catalogue = catalogueDeTest({
   'maladies.json': [
     {
       id: 'mal-de-mer', type: 'maladies', label: 'Mal de mer', source: mdg,
-      contractDifficulty: 'complexe', incubation: zeroHeure, duration: { dice: { n: 0, sides: 0, plus: 1 }, unit: 'days' },
+      contractDifficulty: 'complexe', incubation: zeroHeure, duration: { dice: { n: 0, sides: 0, plus: 1 }, unite: 'days' },
       symptoms: symptomes('malaise', 'nausee'), endTestDifficulty: 'intermediaire', apresGuerison: 'accoutumance',
     },
     {
@@ -49,17 +49,17 @@ const catalogue = catalogueDeTest({
     },
     {
       id: 'verole-urticante', type: 'maladies', label: 'Vérole Urticante', source: ldb,
-      contractDifficulty: 'accessible', incubation: unDixJours, duration: { dice: { n: 1, sides: 10, plus: 7 }, unit: 'days' },
+      contractDifficulty: 'accessible', incubation: unDixJours, duration: { dice: { n: 1, sides: 10, plus: 7 }, unite: 'days' },
       symptoms: symptomes('demangeaisons', 'touxEternuements'), apresGuerison: 'immunite',
     },
     {
       id: 'rhume-commun', type: 'maladies', label: 'Rhume commun', source: edoc,
-      contractDifficulty: 'intermediaire', incubation: { dice: { n: 4, sides: 10, plus: 20 }, unit: 'hours' }, duration: unDixJours,
+      contractDifficulty: 'intermediaire', incubation: { dice: { n: 4, sides: 10, plus: 20 }, unite: 'hours' }, duration: unDixJours,
       symptoms: symptomes('touxEternuements', 'malaise'), mutation: { afterDays: 14, into: pneumonie },
     },
     {
       id: pneumonie, type: 'maladies', label: 'Pneumonie', source: edoc,
-      contractDifficulty: 'intermediaire', incubation: zeroHeure, duration: { dice: { n: 3, sides: 10 }, unit: 'days' },
+      contractDifficulty: 'intermediaire', incubation: zeroHeure, duration: { dice: { n: 3, sides: 10 }, unite: 'days' },
       symptoms: symptomes('touxEternuements', 'fievre', 'malaise'),
     },
   ],

@@ -108,7 +108,7 @@ function groupe(idNeuf: FabriqueDId, cat: Catalogue): Combatant[] {
   renforcerCompetence(greta, 'survie-en-exterieur', 0, undefined, cat);
   greta.wounds.current = Math.max(1, greta.wounds.max - 6);
   greta.nightmares = true;
-  greta.diseases = [contractDisease('verole-urticante', { incubation: 'instant', duration: { dice: { n: 0, sides: 0, plus: 5 }, unit: 'days' } })!];
+  greta.diseases = [contractDisease('verole-urticante', { incubation: 'instant', duration: { dice: { n: 0, sides: 0, plus: 5 }, unite: 'days' } })!];
   greta.appearance = { species: especeDApparence('humains-reiklander'), sex: 'F' };
   bjorn.wounds.current = Math.max(1, bjorn.wounds.max - 8); // un blessé de plus → jet de Récupération de nuit
 
@@ -195,7 +195,7 @@ const construireCite = (cat: Catalogue): Scene => buildScene({
       flow: flowFromEffects([
         effetDArgentDuGroupe({ gold: 30 }),
         { type: 'journal', desc: 'Au bout de la route, vous touchez votre dû — 30 couronnes pour cet entre-deux. Le reste s’évaporera.' },
-        { type: 'interlude', weeks: 3 },
+        { type: 'interlude', semaines: 3 },
       ]),
     },
   ],

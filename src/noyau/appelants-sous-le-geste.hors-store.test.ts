@@ -159,7 +159,7 @@ describe('choix de dialogue : le dialogue avance après la clôture du geste', (
 describe('geste ouvert en profondeur', () => {
   it('un effet programmé tiré par `setTime` ouvre la désignation : le reste du lot attend le choix', () => {
     banc.setState({ gameTime: 8 * 60, scheduledEffects: [{ executeAt: 9 * 60, flow: flowFromEffects([{ type: 'designerHeros', etat: 'sosie' }]) }] });
-    applyEffects(get, banc.setState, [{ type: 'setTime', hour: 10 }, { type: 'journal', desc: 'APRES' }]);
+    applyEffects(get, banc.setState, [{ type: 'setTime', heure: 10 }, { type: 'journal', desc: 'APRES' }]);
     expect(get().pendingDesignationHeros?.etat).toBe('sosie');
     expect(marqueurs()).toEqual([]);
     get().fenetreChoisir('designationHeros', 'heros', 'h-1');

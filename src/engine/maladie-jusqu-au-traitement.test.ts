@@ -21,10 +21,10 @@ const source = { book: 'livre-du-banc', page: 1 };
 const vide = catalogueDeTest({});
 const poux = idDeFixtureSousCatalogue('maladie', 'poux-fixture', undefined, vide);
 const actif = idDeFixtureSousCatalogue('symptome', 'actif-fixture', undefined, vide);
-const TIREE: MaladieDuBanc['duration'] = { dice: { n: 1, sides: 10 }, unit: 'days' };
+const TIREE: MaladieDuBanc['duration'] = { dice: { n: 1, sides: 10 }, unite: 'days' };
 const SUIVIES = {
   'un Test de fin': { endTestDifficulty: 'facile' },
-  'une phase suivante': { suite: [{ duree: TIREE, symptoms: [] }] },
+  'une phase suivante': { suite: [{ duration: TIREE, symptoms: [] }] },
   'un symptôme toujours actif': { symptoms: [{ symptom: actif }] },
   'des vivres frais': { dureeAuFrais: true },
 } satisfies Record<string, Partial<MaladieDuBanc>>;
@@ -32,7 +32,7 @@ const suivies = Object.entries(SUIVIES).map(([nom, champs], i) => ({ nom, champs
 const autre = idDeFixtureSousCatalogue('maladie', 'autre-fixture', undefined, vide);
 const maladie = (id: string, duration: MaladieDuBanc['duration']): MaladieDuBanc => ({
   id, type: 'maladies', label: id, source, contractDifficulty: 'accessible',
-  incubation: { dice: { n: 1, sides: 10, plus: 5 }, unit: 'hours' }, duration, symptoms: [],
+  incubation: { dice: { n: 1, sides: 10, plus: 5 }, unite: 'hours' }, duration, symptoms: [],
 });
 const livre = {
   'maladies.json': [

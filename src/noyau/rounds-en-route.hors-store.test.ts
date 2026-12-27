@@ -27,7 +27,7 @@ import { continuerLeTempsEnMer } from './voyageEnMer/journee';
 import { poserLesSorts, sortDeTest } from './sortDeTest.testkit';
 import type { MapRouteTrace } from './worldMap';
 
-const SOUILLURE = sortDeTest('souillure-en-route', { duration: { kind: 'clock', value: { bonusOf: 'force-mentale' }, unit: 'minutes', plus: true } });
+const SOUILLURE = sortDeTest('souillure-en-route', { duration: { kind: 'clock', value: { bonusOf: 'force-mentale' }, unite: 'minutes', plus: true } });
 poserLesSorts(SOUILLURE);
 
 const DEPART = MINUTES_PER_DAY + 8 * 60;

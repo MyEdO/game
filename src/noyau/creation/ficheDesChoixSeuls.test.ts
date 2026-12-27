@@ -71,7 +71,7 @@ const cat = catalogueDeCreation({
     skills: COMPETENCES.slice(0, 6).map((id) => ({ id })),
     talents: [{ id: TALENT, choix: true }, { pick: 1, of: OPTIONS.map((id) => ({ id })) }, { pick: 1, table: { id: TABLE } }] }],
   'careers.json': [...LIVRE_DE_CREATION['careers.json'], { id: CARRIERE, type: 'careers', label: 'Carrière de test', class: { id: 'citadins' }, races: ['humain'], source }],
-  'careerLevels.json': [{ id: `${CARRIERE}-1`, type: 'careerLevels', label: 'Niveau de test', carriere: { id: CARRIERE }, level: 1, skills: COMPETENCES.slice(4).map((id) => ({ id })),
+  'careerLevels.json': [{ id: `${CARRIERE}-1`, type: 'careerLevels', label: 'Niveau de test', carriere: { id: CARRIERE }, niveau: 1, skills: COMPETENCES.slice(4).map((id) => ({ id })),
     talents: [{ id: DU_NIVEAU }], trappings: [], characteristics: ['sociabilite'], statut: { tier: 'bronze', standing: 1 }, source }],
   'stars.json': { ...LIVRE_DE_CREATION['stars.json'], entries: LIVRE_DE_CREATION['stars.json'].entries.map((s) => (s.id === signeATalent.id ? { ...s, ops: [{ op: 'grantTalent', talent: { id: TALENT, choix: true } }] } : s)) },
   'trappings.json': [MAINS_NUES_DE_TEST],

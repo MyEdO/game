@@ -37,7 +37,7 @@ const SYMPTOME = {
     passiveBySeverity: null, effects: null, onTick: null, aLaFin: null, visiblePassive: null, visibleLocations: null, capabilities: null,
   }],
 } as unknown as Symptome;
-const jours = (plus: number) => ({ dice: { n: 0, sides: 0, plus }, unit: 'days' });
+const jours = (plus: number) => ({ dice: { n: 0, sides: 0, plus }, unite: 'days' });
 const MALADIE = {
   id: 'maladie-partagee-de-fixture', type: 'maladies', label: 'Maladie de fixture', desc: 'Maladie de fixture.',
   source: sourceDuCoeur('4e'),

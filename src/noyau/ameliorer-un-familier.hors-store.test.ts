@@ -302,7 +302,7 @@ describe('le familier accomplit son Activité (VDM 02 l.783-790)', () => {
     banc.setState({ party: g().party.map((h) => ({ ...h, items: [...h.items!, objet] })) });
     pratiquer(g, uid, OBJETS, { itemUid: 'mystere' });
     tester(false, -5);
-    expect(corruptionDue(g())).toMatchObject({ heroId: uid, level: 'mineure' });
+    expect(corruptionDue(g())).toMatchObject({ heroId: uid, niveau: 'mineure' });
   });
 
   it('tout ce qu’un Talent écrit sur lui se relit de la bête', () => {

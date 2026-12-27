@@ -257,7 +257,7 @@ it('compose et confirme l’activité locale de l’interlude sous le catalogue 
   const b = catalogueDeTest({ 'activities.json': [autre], 'reglesOptionnelles.json': REGLES_DES_FLUX });
   const heros = combattantDeTest({ id: 'heros-de-l-interlude', kind: 'heros' });
   const interlude: NonNullable<Jeu['interlude']> = {
-    weeks: 2, phase: 'activities', perHero: { [heros.id]: { left: 2, granted: 2, revenueBrass: 0 } },
+    semaines: 2, phase: 'activities', perHero: { [heros.id]: { left: 2, granted: 2, revenueBrass: 0 } },
   };
   const banc = ouvrirLeBanc({ etat: { party: [heros], interlude } });
   expect(reglageDuChoixDeFenetre(banc.getState(), 'interlude', 'activite', heros.id).valeurs)
@@ -316,7 +316,7 @@ it('classe la qualité choisie de l’ouvrage selon le catalogue de la partie', 
     banc.setState({
       catalogue, party: [heros],
       interlude: {
-        weeks: 1, phase: 'activities',
+        semaines: 1, phase: 'activities',
         perHero: { [heros.id]: { left: 3, granted: 3, revenueBrass: 0, composition } },
       },
     });

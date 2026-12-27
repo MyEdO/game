@@ -21,7 +21,7 @@ const source = { book: 'livre-de-base', page: 1 };
 const ops = (on: 'target' | 'caster', ...liste: object[]) => ({ kind: 'effet', effet: { type: 'ops', on, ops: liste } });
 const SOIN = { op: 'heal', amount: 1 };
 const ECHELLE = { ...SOIN, perSL: { every: 2, amount: 1, de: 'option' } };
-const ZONE = { op: 'zone', shape: 'disc', radiusMeters: 2 };
+const ZONE = { op: 'zone', shape: 'disc', radiusM: 2 };
 const EPUISE = { op: 'condition', id: { id: 'extenue' }, value: 1 };
 const AVEUGLE_AU_LANCEUR = { kind: 'compare', subject: { who: 'caster', condition: 'aveugle' }, op: '>=', value: 1 };
 const option = (id: string, champs: object = { effects: ops('target', SOIN) }) => ({ id, label: `Option ${id}`, dr: 3, ...champs });
@@ -40,7 +40,7 @@ const VDM = livre({
     entries: [{ id: 'p1', label: '1', seuil: 1, targets: 1, damage: 1, range: 3, zone: 3, duration: 3 }] },
 });
 const sort = (champs: object = {}) => ({
-  id: 's', type: 'spells', label: 'S', ecole: 'sort', subType: null, family: 'arcane', cn: 0, range: { kind: 'distance', value: 10, unit: 'm' },
+  id: 's', type: 'spells', label: 'S', ecole: 'sort', subType: null, family: 'arcane', cn: 0, range: { kind: 'distance', value: 10, unite: 'm' },
   target: { kind: 'count', n: 1 }, duration: { kind: 'rounds', value: 3 }, desc: 'Prose de test.', source, effects: ops('target', SOIN), ...champs,
 });
 const donnee = (champs: object = {}) => sort(champs) as unknown as SpellData;
@@ -95,12 +95,12 @@ describe('schéma des options d’un Sort', () => {
     refuse([{ echelle: true }, { echelle: true, price: [EPUISE] }], 'qu’une échelle', { effects: ops('target', ECHELLE) });
     refuse([{ echelle: true }], 'écrire sa clause');
     refuse([{ options: [option('a', { effects: ops('target', ECHELLE) })] }], 'prix fixe');
-    refuse([{ options: [option('a', { effects: ops('target', { op: 'push', meters: 2, direction: 'auChoix' }) })] }], 'aucun cap');
+    refuse([{ options: [option('a', { effects: ops('target', { op: 'push', metres: 2, direction: 'auChoix' }) })] }], 'aucun cap');
   });
 
   it('une option « chaque » porte un maximum et des quantités ajoutées ; « max » seul, « ajoute » vide et la prise répétée sans gain se refusent', () => {
     const effets = { effects: ops('target', SOIN) };
-    expect(lire([{ options: [option('a', { chaque: true, max: { bonusOf: 'force-mentale' }, ...effets }), option('b', { chaque: true, ajoute: { cibles: 1, duree: { bonusOf: 'sociabilite' } } }), option('c', { ajoute: { cibles: 2 } })] }])).toEqual([]);
+    expect(lire([{ options: [option('a', { chaque: true, max: { bonusOf: 'force-mentale' }, ...effets }), option('b', { chaque: true, ajoute: { cibles: 1, duration: { bonusOf: 'sociabilite' } } }), option('c', { ajoute: { cibles: 2 } })] }])).toEqual([]);
     refuse([{ options: [option('a', { max: 2, ...effets })] }], '« max »');
     refuse([{ options: [option('a', { ajoute: {} })] }], 'retirer « ajoute »');
     refuse([{ options: [option('a', { chaque: true, sort: { range: { kind: 'touch' } } })] }], 'rien à la deuxième prise');
@@ -109,12 +109,12 @@ describe('schéma des options d’un Sort', () => {
 
   it('« ajoute » s’adresse à une zone chiffrée, à un nombre de cibles ou à une Durée chiffrée, après « sort »', () => {
     const plus = (ajoute: object, valeurs?: object) => [{ options: [option('a', { ajoute, ...(valeurs ? { sort: valeurs } : {}) })] }];
-    const zone = { target: { kind: 'area', span: 'radius', meters: 4 } };
+    const zone = { target: { kind: 'area', span: 'radius', metres: 4 } };
     refuse(plus({ zone: 1 }), 'zone chiffrée');
     expect(lire(plus({ zone: 1 }), zone)).toEqual([]);
     refuse(plus({ cibles: 1 }), 'nombre de cibles', zone);
-    refuse(plus({ duree: 1 }), 'Durée chiffrée', { duration: { kind: 'instant' } });
-    expect(lire(plus({ duree: 1 }, { duration: { kind: 'rounds', value: 1 } }), { duration: { kind: 'instant' } })).toEqual([]);
+    refuse(plus({ duration: 1 }), 'Durée chiffrée', { duration: { kind: 'instant' } });
+    expect(lire(plus({ duration: 1 }, { duration: { kind: 'rounds', value: 1 } }), { duration: { kind: 'instant' } })).toEqual([]);
   });
 
   it('refuse un id répété, dans un groupe ou d’un groupe à l’autre', () => {
@@ -144,7 +144,7 @@ describe('schéma des options d’un Sort', () => {
 
   describe('une option garde au lancement ce qu’il a déjà tranché', () => {
     const change = (valeurs: object) => [{ options: [option('a', { sort: valeurs })] }];
-    const zone = (meters: number, plus: object = {}) => ({ kind: 'area', span: 'radius', meters, ...plus });
+    const zone = (metres: number, plus: object = {}) => ({ kind: 'area', span: 'radius', metres, ...plus });
     const VOUS = { kind: 'self' };
 
     it('l’ancrage de la Cible : sans zone, au lanceur, à un point', () => {
@@ -249,8 +249,8 @@ describe('drRestantsDeSurincantation — un seul surplus', () => {
 
 describe('base d’un pas d’axe sous une option', () => {
   const lanceur = combattantDeTest({ id: 'l' });
-  const metres = (value: number) => ({ kind: 'distance', value, unit: 'm' }) as const;
-  const initiales = { range: metres(10), target: { kind: 'area', span: 'radius', meters: 4 }, duration: { kind: 'rounds', value: 3 } } as const;
+  const metres = (value: number) => ({ kind: 'distance', value, unite: 'm' }) as const;
+  const initiales = { range: metres(10), target: { kind: 'area', span: 'radius', metres: 4 }, duration: { kind: 'rounds', value: 3 } } as const;
 
   it('Portée : LDB ajoute la valeur imprimée par pas, VDM multiplie celle de l’option', () => {
     const cases = (cat: typeof CAT, pas: number, avant?: typeof initiales) => effectiveSpellRangeTiles({ range: metres(50), initiales: avant }, lanceur, pas, 1, cat);
@@ -260,8 +260,8 @@ describe('base d’un pas d’axe sous une option', () => {
   });
 
   it('Zone et Cible : même porte', () => {
-    const rayon = (cat: typeof CAT, s: object) => formeDeLaZdE({ target: { kind: 'area', span: 'radius', meters: 10 }, ...s }, lanceur, { zone: 1, range: 0 }, 1, cat);
-    expect(rayon(CAT, { initiales })).toEqual(rayon(CAT, { target: { kind: 'area', span: 'radius', meters: 7 } }));
+    const rayon = (cat: typeof CAT, s: object) => formeDeLaZdE({ target: { kind: 'area', span: 'radius', metres: 10 }, ...s }, lanceur, { zone: 1, range: 0 }, 1, cat);
+    expect(rayon(CAT, { initiales })).toEqual(rayon(CAT, { target: { kind: 'area', span: 'radius', metres: 7 } }));
     expect(rayon(VDM, { initiales })).toEqual(rayon(VDM, {}));
     const cible = (n: number) => ({ kind: 'count', n }) as const;
     expect(spellTargetCount({ target: cible(5), initiales: { ...initiales, target: cible(2) } }, lanceur, CAT)).toBe(2);

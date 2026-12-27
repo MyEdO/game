@@ -1896,7 +1896,7 @@ describe('Embuscade maritime AUTHORÉE à ancrage déterministe — #212', () =>
   });
 
   it('le repérage lit la coque hostile et la désignée dans le catalogue du voyage', () => {
-    const ship = { crew: 1, lengthM: 6, capacity: 1, traits: [] };
+    const ship = { crew: 1, longueurM: 6, capacity: 1, traits: [] };
     const propulsions = [{ propulsion: { id: 'avirons' as const }, m: 2, crew: 1 }];
     const hostile = { ...vehiculeDuLivreDeTest('hostile-du-reperage'), manoeuvre: 0, ship, propulsions };
     const repli = { ...vehiculeDuLivreDeTest('allie-du-reperage'), manoeuvre: 0, ship, propulsions };
@@ -4214,7 +4214,7 @@ describe('Périls en mer — collision routée par la DONNÉE (#444, MDG 13 l.47
     const cat = get().catalogue;
     banc.recomposer(catalogueDeTest({
       ...livreDe(cat),
-      'vehicles.json': cat['vehicles.json'].map((v) => (v.id === get().vessel!.vehicleId ? { ...v, ship: { ...v.ship!, lengthM: longueur } } : v)),
+      'vehicles.json': cat['vehicles.json'].map((v) => (v.id === get().vessel!.vehicleId ? { ...v, ship: { ...v.ship!, longueurM: longueur } } : v)),
     }));
     avecLePeril('debris-marins', (h) => ({ ...h, entangleChancePct: 100 }));
     expect(shipSizeOfLength(longueur, get().catalogue)).toBe(taille);
@@ -5246,13 +5246,13 @@ describe('Salissures — Test de Résistance hebdomadaire du vaisseau par la por
     const st = jusquAuxSalissures(96);
     expect(st, 'le navire teste sans porteur de groupe').toBeTruthy();
     draineCascade(get);
-    expect(get().vessel!.fouling).toEqual({ level: 1, lastTestDay: 11 });
+    expect(get().vessel!.fouling).toEqual({ niveau: 1, lastTestDay: 11 });
   });
 
   it('échec → +1 niveau, semaine notée, le fait de jauge au fil de la journée, aucune entrée de procès-verbal', () => {
     jourDeMer();
     jusquAuxSalissures(96);
-    expect(get().vessel!.fouling).toEqual({ level: 1, lastTestDay: 11 });
+    expect(get().vessel!.fouling).toEqual({ niveau: 1, lastTestDay: 11 });
     const coque = get().travelPlan!.vehicle!;
     expect(ditDesSalissures()).toEqual([entreeDeFait(coque, { genre: 'jauge', cible: coque.id, camp: 'groupe', jauge: 'salissures', valeur: 1, total: 1 })]);
     expect(entreeSalissures()).toBeUndefined();
@@ -5261,16 +5261,16 @@ describe('Salissures — Test de Résistance hebdomadaire du vaisseau par la por
   it('réussite → niveau inchangé, semaine notée, la rangée du Test le dit seule', () => {
     jourDeMer();
     jusquAuxSalissures(5);
-    expect(get().vessel!.fouling).toEqual({ level: 0, lastTestDay: 11 });
+    expect(get().vessel!.fouling).toEqual({ niveau: 0, lastTestDay: 11 });
     expect(ditDesSalissures()).toEqual([]);
     expect(entreeSalissures()).toBeUndefined();
   });
 
   it('échec au niveau MAXIMUM → niveau inchangé, le sans-objet dit la borne, aucun fait de jauge', () => {
-    set({ vessel: { ...get().vessel!, fouling: { level: 5 } } });
+    set({ vessel: { ...get().vessel!, fouling: { niveau: 5 } } });
     jourDeMer();
     jusquAuxSalissures(96);
-    expect(get().vessel!.fouling).toEqual({ level: 5, lastTestDay: 11 });
+    expect(get().vessel!.fouling).toEqual({ niveau: 5, lastTestDay: 11 });
     expect(ditDesSalissures()).toEqual([entreeSansObjet(get().travelPlan!.vehicle!, { motif: 'salissuresAuPire', niveau: 5 })]);
   });
 
@@ -5283,7 +5283,7 @@ describe('Salissures — Test de Résistance hebdomadaire du vaisseau par la por
     const reprise = chargerLaSave(relecture).etat;
     set({ ...reprise, travelPlan: plan, pendingCascade: null });
     expect(jusquAuxSalissures(96)).toBeUndefined();
-    expect(get().vessel!.fouling).toEqual({ level: 1, lastTestDay: 11 });
+    expect(get().vessel!.fouling).toEqual({ niveau: 1, lastTestDay: 11 });
 
     for (const jour of [9, 15, 16]) {
       set({ pendingCascade: null, pendingRest: null });
@@ -5292,7 +5292,7 @@ describe('Salissures — Test de Résistance hebdomadaire du vaisseau par la por
       if (jour < 16) expect(test).toBeUndefined();
       else expect(test).toBeDefined();
     }
-    expect(get().vessel!.fouling).toEqual({ level: 2, lastTestDay: 19 });
+    expect(get().vessel!.fouling).toEqual({ niveau: 2, lastTestDay: 19 });
   });
 
   it('traversée commandée : la Salissure se résout sans fenêtre', () => {
@@ -5651,8 +5651,8 @@ describe('Une journée de mer en vol ne se relance pas, la bande d’équipage r
       'maladies.json': [...catalogue['maladies.json'], {
         id: contagieuse, type: 'maladies', label: 'Infection', desc: 'Infection contagieuse.', source: { book: 'livre-de-base', page: 1 },
         contractDifficulty: 'accessible',
-        incubation: { dice: { n: 1, sides: 10 }, unit: 'days' },
-        duration: { dice: { n: 1, sides: 10 }, unit: 'days' },
+        incubation: { dice: { n: 1, sides: 10 }, unite: 'days' },
+        duration: { dice: { n: 1, sides: 10 }, unite: 'days' },
         symptoms: [{ symptom: symptome }],
       }],
     }));
@@ -6495,7 +6495,7 @@ describe('#5168 — la chronique du trajet en mer porte chaque journée, celle d
     // imposé au navire (MDG 15 l.153) tient la mer et la cale pleine nourrit le bord : ni Exposition, ni tempête, ni
     // faim qui retienne la traversée. Navigateur aguerri : #5168, MDG 13 l.331.
     const { debut } = CALENDRIER_DE_FIXTURE.hiver;
-    const t = fromDate({ year: EPOCH_YEAR, mois: debut.month, day: debut.day, hour: 8, minute: 0 }, get().catalogue) - MINUTES_PER_DAY;
+    const t = fromDate({ annee: EPOCH_YEAR, mois: debut.mois, jour: debut.jour, heure: 8, minute: 0 }, get().catalogue) - MINUTES_PER_DAY;
     const merTenue: MeteoImposee = { precipitations: { id: 'aucune' }, temperature: { id: 'mediane' }, visibilite: { id: 'degage' }, vent: { id: 'vent-modere' } };
     set({ gameTime: t, lastUpkeepDay: dayIndex(t), vessel: {
       ...get().vessel!, jauges: { ...moralDeTest({ semaine: semainesCompletes(dayIndex(t), get().catalogue) }), 'humeur-de-manann': { score: 1000 } }, daysToEvent: 99,

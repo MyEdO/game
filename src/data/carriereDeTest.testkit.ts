@@ -56,7 +56,7 @@ export function lignesJouablesDeTest(race: Id<'race'>) {
       'careers.json': livre['careers.json'].map((c) => ({ ...c, races: [race] })),
       'careerLevels.json': niveaux.map((n) => ({
         ...n, talents: [{ id: talentDe(n.id) }],
-        ...(n.level === 1 ? { skills: competences.map((id) => ({ id })), gain: { id: competences[0] } } : {}),
+        ...(n.niveau === 1 ? { skills: competences.map((id) => ({ id })), gain: { id: competences[0] } } : {}),
         ...(n.id === `${ids.suite}-3` ? { augmentationsDeCaracteristique: 5 } : {}),
       })),
       'skills.json': competences.map((id) => ({ id, type: 'skills' as const, label: id, characteristic: 'intelligence' as const, acces: 'base' as const, specs: [], source: SOURCE })),

@@ -316,7 +316,7 @@ describe('Aqshy, la forge, la fournaise et la tête', () => {
       return [perdues(b, 'e'), stacks(e, 'en-flammes'), e.psychState?.map((p) => [p.type, p.indice, p.sourceId])];
     };
     expect([sous(RATE), sous(REUSSIT)]).toEqual([[4 + 6 + 4 - 9, 2, [['peur', 1, 'mage']]], [6 + 4 - 9, 2, [['peur', 1, 'mage']]]]);
-    expect(sort(ouvrir('4e', [mage(), loin()]), 'tete-enflammee').target).toEqual({ kind: 'area', span: 'ligne-largeur', meters: 1 });
+    expect(sort(ouvrir('4e', [mage(), loin()]), 'tete-enflammee').target).toEqual({ kind: 'area', span: 'ligne-largeur', metres: 1 });
   });
 });
 

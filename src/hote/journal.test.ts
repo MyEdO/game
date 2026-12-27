@@ -923,7 +923,7 @@ describe('le journal rédige le repas du Talent (LDB 10 l.864, l.915)', () => {
 });
 
 describe('le journal rédige la Faveur par son issue, le Niveau de carrière perdu et le Standing par leur raison (LDB 23 l.33, l.139-151 ; CRB 048 l.19-25, l.206)', () => {
-  const faveur = { sorte: 'faveur', nom: fixtureText('Cobaye'), level: 'majeure', owedTo: fixtureText('un noble') } as const;
+  const faveur = { sorte: 'faveur', nom: fixtureText('Cobaye'), niveau: 'majeure', owedTo: fixtureText('un noble') } as const;
   const sur = { cible: 'h', camp: 'groupe' } as const;
   it.each<[string, EntreeDuJournal, string]>([
     ['contractée', { ...faveur, issue: 'contractee' }, 'Cobaye contracte une Faveur majeure envers un noble.'],

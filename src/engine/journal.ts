@@ -1199,13 +1199,13 @@ export type EntreeDuJournal = HabitCommun & (
   /** Un état tenu par un lieu qui change (`EtatDeJeu.ruinesAnnoncees`, `blocus`, `guetRenforce`, `jungle`) ; `n`, les Déforestations encore
    *  dues. Lustria 87 l.15, l.75, l.91 */
   | { sorte: 'etatDuLieu'; etat: EtatDuLieuJournalise; lieu: PlayerText; n?: number }
-  /** Une Faveur du héros `nom` envers `owedTo`, de niveau `level` : contractée par lui, ou acquise et due à lui
-   *  (`grantFavor`), acquittée (`acquitterLaFaveur`), rabaissée au niveau `level` (`rabaisserLaFaveur`), avancée à
+  /** Une Faveur du héros `nom` envers `owedTo`, de niveau `niveau` : contractée par lui, ou acquise et due à lui
+   *  (`grantFavor`), acquittée (`acquitterLaFaveur`), rabaissée au niveau `niveau` (`rabaisserLaFaveur`), avancée à
    *  `progress` Activités consécutives sur `required`, ou rompue (`breakFavor`), `statut` le Statut où l'Échelon perdu le
    *  ramène. LDB 23 l.139-151 ; Lustria 87 l.83 ; ADE3 16 l.31 ; CRB 048 l.206 */
-  | { sorte: 'faveur'; issue: 'contractee' | 'acquise' | 'acquittee' | 'rabaissee'; nom: PlayerText; level: FavorLevel; owedTo: PlayerText }
-  | { sorte: 'faveur'; issue: 'avancee'; nom: PlayerText; level: FavorLevel; owedTo: PlayerText; progress: number; required: number }
-  | { sorte: 'faveur'; issue: 'rompue'; nom: PlayerText; level: FavorLevel; owedTo: PlayerText; statut?: Status }
+  | { sorte: 'faveur'; issue: 'contractee' | 'acquise' | 'acquittee' | 'rabaissee'; nom: PlayerText; niveau: FavorLevel; owedTo: PlayerText }
+  | { sorte: 'faveur'; issue: 'avancee'; nom: PlayerText; niveau: FavorLevel; owedTo: PlayerText; progress: number; required: number }
+  | { sorte: 'faveur'; issue: 'rompue'; nom: PlayerText; niveau: FavorLevel; owedTo: PlayerText; statut?: Status }
   | { sorte: 'qualiteJugee'; evaluateur: PlayerText; lot: PlayerText; qualite: PlayerText }
   /** Soignant et patient connus du groupe au moment de l'acte. Opération simple (CRB 038 l.88),
    *  perte du cumul (LDB 12 l.170-174). */

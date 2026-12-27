@@ -51,7 +51,7 @@ it('lit le dé de salve dans chaque catalogue et refuse deux dés', () => {
 
 it('associe la maladie au sujet de contraction déclaré ou au sujet de repli', () => {
   const id = 'maladie-temoin';
-  const delai = { dice: { n: 1, sides: 6 }, unit: 'days' } as const;
+  const delai = { dice: { n: 1, sides: 6 }, unite: 'days' } as const;
   const maladie = {
     id, type: 'maladies', label: 'Maladie témoin', desc: 'Maladie témoin.', source,
     contractDifficulty: 'intermediaire', incubation: delai, duration: delai,

@@ -159,7 +159,7 @@ describe('Hauts Elfes (HEPG 36-37)', () => {
     const b = ouvrir('4e', [mage(), ennemi({ traits: [{ id: 'demoniaque' }] as never }), loin()]);
     lancer(b, 'reveler-la-magie', { sur: ['e'] });
     expect([passifsDuSort(b, 'e', 'reveler-la-magie'), hasSecondeVue(lu(b, 'mage'), cat(b))]).toEqual([['revele'], true]);
-    expect(sortBrut('reveler-la-magie').target).toMatchObject({ kind: 'area', span: 'diameter', meters: { bonusOf: 'force-mentale' } });
+    expect(sortBrut('reveler-la-magie').target).toMatchObject({ kind: 'area', span: 'diameter', metres: { bonusOf: 'force-mentale' } });
   });
   it.each([['réussite', 10, 0, 0], ['échec', 80, 2, 0], ['Maladresse', 99, 2, 1]] as const)('Purifier le corps, un poison, %s du lanceur', (_, test, cible, lanceur) => {
     const b = ouvrir('4e', [mage(), pion('h', 'heros', 6, { conditions: [{ id: 'empoisonne', value: 2 }] as never }), loin()]);
@@ -227,7 +227,7 @@ describe('Guide de Frenchy (HCVM)', () => {
     const la = ['foret', 'riviere', 'lac'].map((milieu) => { auSite(b, milieu); return refus(b, 'vague-scelerate') === 'conditionDeLancement'; });
     expect([ailleurs, la]).toEqual(['conditionDeLancement', [true, false, false]]);
   });
-  it.each([['prise-de-tete', { kind: 'distance', value: { bonusOf: 'force-mentale' }, unit: 'm' }], ['coup-d-boule', { kind: 'distance', value: { bonusOf: 'force-mentale' }, unit: 'm' }], ['z-oeils-de-mork', { kind: 'self' }]] as const)('%s porte où sa version d’origine le dit', (id, portee) => {
+  it.each([['prise-de-tete', { kind: 'distance', value: { bonusOf: 'force-mentale' }, unite: 'm' }], ['coup-d-boule', { kind: 'distance', value: { bonusOf: 'force-mentale' }, unite: 'm' }], ['z-oeils-de-mork', { kind: 'self' }]] as const)('%s porte où sa version d’origine le dit', (id, portee) => {
     expect(sortBrut(id).range).toEqual(portee);
   });
 });

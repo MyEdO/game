@@ -10,7 +10,7 @@ const MALADIE = 'maladie-de-fiche';
 const PSY = 'affliction-de-fiche';
 const GROUPE = 'groupe-de-fiche';
 const source = { book: 'livre-du-banc', page: 1 } as const;
-const duree = { dice: { n: 1, sides: 2 }, unit: 'days' } as const;
+const duree = { dice: { n: 1, sides: 2 }, unite: 'days' } as const;
 
 const maladie = {
   id: MALADIE, type: 'maladies', desc: 'Maladie de la fiche du banc', contractDifficulty: 'intermediaire',

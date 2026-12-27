@@ -27,7 +27,7 @@ import { LIVRE_D_AMBIANCE } from './ambianceCatalogue.testkit';
 import { LIVRE_DE_SCENE, structureDeTest, terrainDeTest } from './sceneCatalogue.testkit';
 
 const BOIS = { inset: '#806546', frame: '#503a35', cap: '#67412e', skirt: '#73543a', rubble: '#735a48', rubbleHi: '#9a7b64' };
-const COURSES = { hM: 0.31, jointW: 0.03, joint: '#392e29' };
+const COURSES = { hauteurM: 0.31, jointW: 0.03, joint: '#392e29' };
 const PASSERELLE = idDeFixtureSousCatalogue('terrain', 'terrain-de-la-passerelle', undefined, catalogueDeTest({}));
 const barge = bargeDuLivreDeTest();
 const [[cale, pont, cabine], cotes] = garanti(barge.ponts, BARGE, 'ponts du navire de test');

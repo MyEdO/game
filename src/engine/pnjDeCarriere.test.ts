@@ -49,7 +49,7 @@ const porte = (p: ParcoursDeCarriere, id = 'pnj', sous = cat): Combatant => {
   return c;
 };
 const avances = (c: Combatant, id: string, spec?: string) => c.skills.find((s) => s.id === id && s.spec === spec)?.advances;
-const talentsDuNiveau = (carriere: string, niveau: number) => levelsForCareer(carriere, cat).find((l) => l.level === niveau)!.talents.flatMap((t) => ('id' in t ? [t.id] : []));
+const talentsDuNiveau = (carriere: string, niveau: number) => levelsForCareer(carriere, cat).find((l) => l.niveau === niveau)!.talents.flatMap((t) => ('id' in t ? [t.id] : []));
 
 describe('porterAuParcours — +5 par Niveau atteint à ce qui est disponible (EDO 11 l.19, R1)', () => {
   const doktor = porte({ carrieres: { medecin: 3 } });
@@ -148,7 +148,7 @@ describe('une Compétence incompatible avec une déjà tenue ne se pose pas (VDM
     const livre = livreDe(cat);
     const sous = catalogueDeTest({
       ...livre,
-      'careerLevels.json': collectionDuCatalogue('careerLevels', cat).map((l) => (l.carriere?.id === 'astromancien' && l.level === 1
+      'careerLevels.json': collectionDuCatalogue('careerLevels', cat).map((l) => (l.carriere?.id === 'astromancien' && l.niveau === 1
         ? { ...l, skills: l.skills.map((s) => ('id' in s && s.id === 'augure' ? { pick: 1, of: [s, { id: 'natation' }] } : s)) } : l)),
     });
     const tirages = (carrieres: ParcoursDeCarriere['carrieres']) => new Set(Array.from({ length: 20 }, (_, i) => {

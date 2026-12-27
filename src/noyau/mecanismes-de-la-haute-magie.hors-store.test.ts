@@ -36,9 +36,9 @@ const AURA = sortEnCombat('aura', enSequence(feuilleDOps('target', { op: 'grantT
   feuilleDOps('caster', { op: 'effetsDeclenches', effects: [{ trigger: 'onCastResolved', on: 'porteurs', domaines: [HAUTE], flow: feuilleDOps('target', { op: 'indiceMod', trait: { id: 'protection' }, amount: -1 }) }] })), { domainId: { id: HAUTE } });
 const HAUT = sortEnCombat('haut', feuilleDOps('target', AVEUGLE), { domainId: { id: HAUTE } });
 const TEMPETE = sortEnCombat('tempete', enSequence(feuilleDOps('target', AVEUGLE),
-  feuilleDOps('caster', { op: 'zone', shape: 'disc', vortex: { mouvements: { id: 'vdm-mouvements-du-vortex' }, auPoint: true } })), { target: { kind: 'area', span: 'radius', meters: 2 } });
+  feuilleDOps('caster', { op: 'zone', shape: 'disc', vortex: { mouvements: { id: 'vdm-mouvements-du-vortex' }, auPoint: true } })), { target: { kind: 'area', span: 'radius', metres: 2 } });
 const PARTAGE = sortEnCombat('partage', feuilleDOps('target', { ...affaiblir, mod: { tire: 'gain', de: { dice: { n: 3, sides: 10 } } } }, { ...affaiblir, characteristic: 'agilite', mod: { tire: 'gain' } }));
-const pousser = (direction: string) => ({ op: 'rollTable', die: { n: 1, sides: 10 }, entries: [{ min: 1, max: 10, ops: [{ op: 'push', meters: 4, direction }] }] });
+const pousser = (direction: string) => ({ op: 'rollTable', die: { n: 1, sides: 10 }, entries: [{ min: 1, max: 10, ops: [{ op: 'push', metres: 4, direction }] }] });
 const errer = (nom: string, direction: string) => sortEnCombat(nom, feuilleDOps('target', { op: 'effetsDeclenches', effects: [{ trigger: 'onTurnStart', on: 'soi', flow: feuilleDOps('target', pousser(direction), { op: 'loseTurn', what: 'movement' }) }] }));
 const ERRE_A_L_EST = errer('erre-a-l-est', 'E');
 const SORTS = [EPROUVE, MALEFICE, FAVEUR, PRIERE, DISSIPE_LES_SORTS, DISSIPE_LES_PRIERES, DISSIPE_LA_RESERVE, AURA, HAUT, TEMPETE, PARTAGE, ERRE_A_L_EST];

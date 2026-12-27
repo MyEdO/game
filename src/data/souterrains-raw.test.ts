@@ -94,7 +94,7 @@ function combat(l: Ligne): Cas[] {
     { cas: 'colonnes', lu: sol.colonnes, imprime: cellules(l(110)).slice(1, -1).flatMap((c) => nombres(c, /to (\d+)/)) },
     { cas: 'risques', lu: sol.risques.map((r) => r.id).sort(), imprime: Object.keys(RISQUES).sort() },
     ...sol.risques.map(({ id, issues }) => ({ cas: `risques › ${id}`, lu: issues, imprime: cellules(l(RISQUES[id])).slice(1).map((c) => ISSUES[c]) })),
-    { cas: 'eboulement › rayon', lu: sol.eboulement.rayonM, imprime: rayon },
+    { cas: 'eboulement › rayon', lu: sol.eboulement.radiusM, imprime: rayon },
     { cas: 'eboulement › Esquive', lu: difficultes(sol.eboulement.flow), imprime: imprimees(l(100)) },
     { cas: 'eboulement › coup', lu: coups(sol.eboulement.flow), imprime: [tete({ n, sides, plus: -parSucces }, { perSL: { every: 1, amount: -1 } }), tete({ n, sides })] },
     { cas: 'effondrement › coup', lu: coups(sol.effondrement.flow), imprime: [tete({ n: nChute, sides: sidesChute, plus: plusChute }), { op: 'condition', id: { id: 'a-terre' }, value: 1 }] },

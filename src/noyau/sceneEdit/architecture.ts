@@ -162,7 +162,7 @@ export function patchBuildingMass(scene: Scene, bodyId: string, massId: string, 
   const borne: Partial<BuildingMass> = {
     ...patch,
     ...(patch.footprint ? { footprint: patch.footprint.map((r) => boundedRect(scene, r)) } : {}),
-    ...(patch.levels !== undefined ? { levels: Math.max(1, Math.round(patch.levels) || 1) } : {}),
+    ...(patch.niveaux !== undefined ? { niveaux: Math.max(1, Math.round(patch.niveaux) || 1) } : {}),
     ...(patch.pitchDeg !== undefined ? { pitchDeg: Math.max(PENTE_TOIT_DEG.min, Math.min(PENTE_TOIT_DEG.max, patch.pitchDeg || PENTE_TOIT_DEG.min)) } : {}),
   };
   return updateArchitectureBody(scene, bodyId, (body) => ({
@@ -241,7 +241,7 @@ export function addBuildingMass(scene: Scene, bodyId: string, foot: RectDeCases,
     id,
     z,
     footprint: [boundedRect(scene, foot)],
-    levels: 1,
+    niveaux: 1,
     // Le PROFIL est le geste : une masse posée à la main est un pignon jusqu'à ce que l'auteur en
     // change, tandis que matière et pente viennent de la toiture EFFECTIVE du corps (#1715).
     profile: 'gable',

@@ -32,7 +32,7 @@ describe('libellés de carrière', () => {
     expect(careerLabelFor({ ...porteur, appearanceOverride: { sex: 'M' }, appearance: { sex: 'F' } }, a)).toBe('Lectrice');
     expect(careerLabelFor({ career }, a)).toBe('Lecteur');
     expect(careerLabelFor({}, a)).toBe('');
-    const niveau = { carriere: { id: career }, level: 2 };
+    const niveau = { carriere: { id: career }, niveau: 2 };
     expect(entryKey({ ...niveau, label: 'Archiviste' }, a)).toBe('Lecteur · N2 Archiviste');
     expect(entryKey(niveau, b)).toBe('Rédacteur · N2');
   });

@@ -41,7 +41,7 @@ describe('overcastSourceOf — dérivé de la famille du sort (aucun champ ajout
 
 /** Sort d'épreuve ouvert sur les quatre axes : Portée chiffrée, ZdE, Durée en Rounds. */
 const ouvert = (family: string) => ({
-  family, range: { kind: 'distance', value: 6, unit: 'm' }, target: { kind: 'area', span: 'diameter', meters: 4 },
+  family, range: { kind: 'distance', value: 6, unite: 'm' }, target: { kind: 'area', span: 'diameter', metres: 4 },
   duration: { kind: 'rounds', value: 3 },
 } as const);
 
@@ -67,7 +67,7 @@ describe('overcastAxesFor — ZdE réservée à l’arcane (`LDB 41 l.21-27`, `L
   });
   it('Durée chiffrée (Rounds, horloge) seule prolongeable (`LDB 47 l.15`, `CRB 070 l.78`)', () => {
     const avec = (duration: object) => overcastAxesFor({ ...ouvert('arcane'), duration } as never, false, LDB).includes('duration');
-    expect(avec({ kind: 'clock', value: 1, unit: 'hours' })).toBe(true);
+    expect(avec({ kind: 'clock', value: 1, unite: 'hours' })).toBe(true);
     expect(avec({ kind: 'instant' })).toBe(false);
     expect(avec({ kind: 'special', text: 'Spécial' })).toBe(false);
   });

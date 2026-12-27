@@ -558,7 +558,7 @@ export interface CampaignVessel {
    *  sur la coque au départ (`voyageShip`). */
   upgrades?: import('../engine/types').NavalTraitRef[];
   /** Salissures (MDG 13 l.144-159) : niveau 0-5 + garde hebdomadaire du Test. */
-  fouling?: { level: number; lastTestDay?: number };
+  fouling?: { niveau: number; lastTestDay?: number };
   /** Ceux de ses États (`conditions`) qu'ôte son nettoyage à un lieu où elle s'amarre (`MapPlace.amarrage`). SYL 09 l.137 */
   etatsJusquAuNettoyage?: string[];
   /** Les jauges que le navire tient (`jauges.json`), nées avec lui (`jaugesNeuves`) ; absente, une jauge vaut sa base.
@@ -628,7 +628,7 @@ export interface CampaignVessel {
   /** Constructeur de navires de l'escale (op `constructeurDEscale`) : la Compétence de son Test de réparation et la
    *  durée en jours de chacun de ses travaux, tirée à chaque réparation ou Amélioration ; levé à l'appareillage.
    *  MDG 15 l.254 */
-  constructeurDEscale?: { valeur: number; duree: Formula };
+  constructeurDEscale?: { valeur: number; duration: Formula };
   /** Prix de la ration-jour de vivres frais à l'escale (op `rationsDEscale`), en sous de cuivre ; levé à l'appareillage.
    *  MDG 15 l.261 */
   rationsDEscale?: number;

@@ -223,7 +223,7 @@ export interface PendingRest extends PendingBase {
   lieu: LieuDuRepos;
   /** Qualité de la chambre et du repas (`QUALITE_DU_REPOS`). */
   quality: QualiteDeRepos;
-  days: number;
+  jours: number;
   perHero: Record<string, { lodging: RestLodging; food: RestFood }>;
   phase: 'setup';
   /** COOP : ✓ par siège avant de dormir (l'hôte dort à l'unanimité). */
@@ -1027,7 +1027,7 @@ export function nourrituresDeTroupe(p: Pick<PendingRest, 'places' | 'couchages'>
 }
 
 /** Ce que la note d'une nuit lit d'elle. */
-type PartsDeLaNuit = Pick<PendingRest, 'couchages' | 'quality' | 'perHero' | 'days'>;
+type PartsDeLaNuit = Pick<PendingRest, 'couchages' | 'quality' | 'perHero' | 'jours'>;
 
 /** Part de chaque héros vivant réglé dans la note du repos, par nuit × days, au prix de chaque couchage pris
  *  (`prixDuCouchage`) ; d'une chambre partagée, un sou du reste à chacun de ses premiers occupants (ingénierie). La somme
@@ -1043,7 +1043,7 @@ export function partsDuRepos(p: PartsDeLaNuit, party: Combatant[], cat: Catalogu
   for (const h of party.filter((x) => !x.dead && p.perHero[x.id])) {
     const { lodging, food } = p.perHero[h.id];
     const brass = (lodging === 'commune' ? prixDe('commune') : 0) + (food === 'repas' ? prixDe('repas') : 0);
-    parts[h.id] = fromBrass(((enChambre.get(h.id) ?? 0) + brass) * Math.max(1, p.days));
+    parts[h.id] = fromBrass(((enChambre.get(h.id) ?? 0) + brass) * Math.max(1, p.jours));
   }
   return parts;
 }
@@ -1075,7 +1075,7 @@ export interface OpenRestOpts {
   /** Les couchages d'auberge de la nuit : ceux de l'établissement résolus par `placeServices`, ou ceux que la scène
    *  déclare (`Scene.rest.couchages`, `restPlacesHere`) ; absents : ceux d'une auberge de scène (`couchagesDeLAubergeDeScene`). */
   couchages?: readonly CouchageDuRepos[];
-  days?: number;
+  jours?: number;
   travelHalt?: boolean;
   /** Le jour de voyage CLOS par cette halte — rejoint `travelPlan.log`, sa seule demeure. */
   travelDay?: import('./travelFlow').TravelRecapDay;
@@ -1135,7 +1135,7 @@ function nuitParDefaut(s: Jeu & CatalogueDeLaPartie, nuit: Omit<PartsDeLaNuit, '
   const toits: ((h: Combatant) => RestLodging)[] = [
     ...(chambres ? [(h: Combatant) => chambres[h.id]] : []), ...sansChambre.filter((c) => c !== 'dehors').map((c) => () => c),
   ];
-  const pitances = vivants.map((h): RestFood[] => (nuit.days === 1 && h.hunger?.coveredDay === true ? ['rien'] : foodOptions(s, nuit, vivants, cat)));
+  const pitances = vivants.map((h): RestFood[] => (nuit.jours === 1 && h.hunger?.coveredDay === true ? ['rien'] : foodOptions(s, nuit, vivants, cat)));
   const rangs = [...Array(Math.max(1, ...pitances.map((p) => p.length))).keys()];
   const nuits = [toits, sansChambre.filter((c) => c === 'dehors').map((c) => () => c)].flatMap((couchages) => rangs.flatMap((k) => couchages.map((couchage) =>
     Object.fromEntries(vivants.map((h, i) => [h.id, { lodging: couchage(h), food: pitances[i][Math.min(k, pitances[i].length - 1)] }])))));
@@ -1160,15 +1160,15 @@ export function ouvrirLeRepos(get: Get, set: Set, opts: OpenRestOpts): void {
       : facteurAliments === 1 ? couchages
       : couchages.map((couchage) => couchage === repas ? { ...couchage, price: prixDuCouchage(couchage, quality, facteurAliments, st.catalogue) } : couchage),
   };
-  const days = Math.max(1, opts.days ?? 1);
-  const perHero = nuitParDefaut(st, { ...nuit, quality, days });
+  const days = Math.max(1, opts.jours ?? 1);
+  const perHero = nuitParDefaut(st, { ...nuit, quality, jours: days });
   // CHRONIQUE de voyage (#333) : une halte de voyage porte le jour FINALISÉ — on l'accumule sur le plan
   // (même `set` que la nuit à régler) pour que le trajet en vue (`voyageEnVue`) en tienne le journal (une journée par
   // jour passé), source unique (STRUCTURE `TravelRecapDay`, jamais une chaîne recomposée). No-op hors halte.
   const logPatch = opts.travelDay && st.travelPlan
     ? { travelPlan: { ...st.travelPlan, log: [...(st.travelPlan.log ?? []), opts.travelDay] } }
     : {};
-  set({ ...logPatch, pendingRest: { ...nuit, lieu: opts.lieu, quality, days, perHero, phase: 'setup', travelHalt: opts.travelHalt, travelMarch: opts.travelMarch } });
+  set({ ...logPatch, pendingRest: { ...nuit, lieu: opts.lieu, quality, jours: days, perHero, phase: 'setup', travelHalt: opts.travelHalt, travelMarch: opts.travelMarch } });
   if (repasRefuse) get().ecrireAuJournal(repasRefuse);
 }
 
@@ -1281,7 +1281,7 @@ function dormir(get: Get, set: Set): void {
   //    (`combatSlice.ts`, `done.restNights`) — une nuit UNIQUE est le cas `days=1` de la même primitive.
   //    Le report de voyage du jour a déjà été lu en phase RÉGLAGES (`voyageEnVue`).
   set({ pendingRest: null });
-  openRestNight(get, set, p, p.days, extraContagion);
+  openRestNight(get, set, p, p.jours, extraContagion);
 }
 
 /** Le toit d'une nuit : l'auberge, un logis, le bord, ou le campement. */
@@ -1323,7 +1323,7 @@ export function openRestNight(
     protegerAuCoucher(get, p);
     const { party, catalogue } = get();
     // Les repas de chaque nuit ont été payés à l'ouverture (partsDuRepos). Le premier est déjà servi.
-    if (nightsLeft < p.days) {
+    if (nightsLeft < p.jours) {
       const repas = party.flatMap((h) => (!h.dead && !attendSonDestin(get(), h) && p.perHero[h.id] ? servirLaPitance(h, p.perHero[h.id].food) : []));
       if (repas.length) get().ecrireAuJournal(repas);
     }
@@ -1413,7 +1413,7 @@ function preparerLaNuitReglee(
   if (reprise.phase === 'entretien') {
     const avant = comptePorteursDeSuite(get());
     const entretien = effectuerLEntretienDeLaNuitReglee(get, set, p, pas, reprise.contagion, extraContagion, pas.minuit ? {} : {
-      nuitPayee: partsDuRepos({ ...p, days: 1 }, get().party, get().catalogue),
+      nuitPayee: partsDuRepos({ ...p, jours: 1 }, get().party, get().catalogue),
     });
     if (!pas.minuit) reveillerLeGroupe(get, set);
     reprise = { phase: 'etapes', entretien, pas };

@@ -21,15 +21,15 @@ const refRegleOptionnelle = idDe('regleOptionnelle');
 export const TERMES_DE_JET = ['dice', 'rolled', 'sl', 'tire', 'surLaCible'] as const;
 
 /** Premier terme de jet que retient `vise` (tous, par défaut) dans une formule (imbrications `sum[]`, `times.of`,
- *  `times.factor`, `minimum.of`, `parTranche.of`), ou `null`. PURE. */
+ *  `times.facteur`, `minimum.of`, `parTranche.of`), ou `null`. PURE. */
 export const termeDeJet = (f: unknown, vise: (terme: (typeof TERMES_DE_JET)[number], valeur: unknown) => boolean = () => true): string | null => {
   if (f == null || typeof f !== 'object') return null;
   const o = f as Record<string, unknown>;
   const direct = TERMES_DE_JET.find((t) => t in o && vise(t, o[t]));
   if (direct) return direct;
   if (Array.isArray(o.sum)) for (const terme of o.sum) { const trouve = termeDeJet(terme, vise); if (trouve) return trouve; }
-  const times = o.times as { of?: unknown; factor?: unknown } | undefined;
-  if (times && typeof times === 'object') return termeDeJet(times.of, vise) ?? termeDeJet(times.factor, vise);
+  const times = o.times as { of?: unknown; facteur?: unknown } | undefined;
+  if (times && typeof times === 'object') return termeDeJet(times.of, vise) ?? termeDeJet(times.facteur, vise);
   return 'minimum' in o || 'parTranche' in o ? termeDeJet(o.of, vise) : null;
 };
 
@@ -142,14 +142,14 @@ const optionsDeFormule = (soi: z.ZodType<unknown>, dialecte: DialecteDeFormule):
       // EW 18 l.7-9.
       marquerProduit(nommerChamps(z.strictObject({ reserve: enumNomme({ score: 'son score', marge: 'ce qui la sépare de son maximum' }) }), { reserve: { label: "réserve de son véhicule" } }), 'optionsDeFormule', 'reserve'),
       // DSLF 024 l.43.
-      marquerProduit(nommerChamps(z.strictObject({ presents: marquerProduit(nommerChamps(z.strictObject({ radiusMeters: soi }), { radiusMeters: { label: "rayon (m)" } }), 'optionsDeFormule', 'presents.rayon') }), { presents: { label: "personnes présentes" } }), 'optionsDeFormule', 'presents'),
+      marquerProduit(nommerChamps(z.strictObject({ presents: marquerProduit(nommerChamps(z.strictObject({ radiusM: soi }), { radiusM: { label: "rayon (m)" } }), 'optionsDeFormule', 'presents.rayon') }), { presents: { label: "personnes présentes" } }), 'optionsDeFormule', 'presents'),
       // DSLF 040 l.17.
       marquerProduit(nommerChamps(z.strictObject({ mise: z.literal(true) }), { mise: { label: "mise" } }), 'optionsDeFormule', 'mise'),
     ),
     marquerProduit(nommerChamps(z.strictObject({ rule: refRegleOptionnelle }), { rule: { label: "règle" } }), 'optionsDeFormule', 'rule'),
     marquerProduit(nommerChamps(z.strictObject({ sum: z.array(soi) }), { sum: { label: "somme" } }), 'optionsDeFormule', 'sum'),
     // VDM 05.
-    marquerProduit(nommerChamps(z.strictObject({ times: marquerProduit(nommerChamps(z.strictObject({ of: soi, factor: soi }), { of: { label: "contenu" }, factor: { label: "facteur" } }), 'optionsDeFormule', 'times.of') }), { times: { label: "multiplicateur" } }), 'optionsDeFormule', 'times'),
+    marquerProduit(nommerChamps(z.strictObject({ times: marquerProduit(nommerChamps(z.strictObject({ of: soi, facteur: soi }), { of: { label: "contenu" }, facteur: { label: "facteur" } }), 'optionsDeFormule', 'times.of') }), { times: { label: "multiplicateur" } }), 'optionsDeFormule', 'times'),
     // AA 07 l.113 ; LDB 18 l.110.
     marquerProduit(nommerChamps(z.strictObject({ minimum: z.number().int().nonnegative(), of: soi }), { minimum: { label: "minimum" }, of: { label: "contenu" } }), 'optionsDeFormule', 'minimum'),
     // LDB 85 l.324.

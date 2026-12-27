@@ -129,7 +129,7 @@ const construireScene = (cat: Catalogue): Scene => buildScene({
         desc: '« Ces messieurs-dames désirent ? »',
         choices: [
           ...affaires.map(({ offre, flag, pose }) => ({ id: pose.id, label: offre, when: { kind: 'flag', expr: `!${flag}` } as const, flow: flowFromEffects([{ type: 'setFlag', flag }, pose]) })),
-          { id: 'rester', label: 'Rester trois jours au salon.', flow: flowFromEffects([{ type: 'rest', days: 3, lodging: 'maison' }]) },
+          { id: 'rester', label: 'Rester trois jours au salon.', flow: flowFromEffects([{ type: 'rest', jours: 3, lodging: 'maison' }]) },
           { id: 'partir', label: 'Rien pour l’instant.' },
         ],
       }],
@@ -150,7 +150,7 @@ const construireScene = (cat: Catalogue): Scene => buildScene({
     aborder('dame', ESCORTE, '« Vous ai-je déjà vus quelque part ? »'),
   ],
   triggers: [
-    { id: 'sortie', rect: { x: 11, y: 0, w: 1, h: 8 }, flow: flowFromEffects([{ type: 'interlude', weeks: 3 }]) },
+    { id: 'sortie', rect: { x: 11, y: 0, w: 1, h: 8 }, flow: flowFromEffects([{ type: 'interlude', semaines: 3 }]) },
   ],
 }, cat);
 

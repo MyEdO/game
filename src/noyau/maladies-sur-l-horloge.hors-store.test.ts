@@ -32,7 +32,7 @@ const BLESSANTE = idDeFixtureSousCatalogue('maladie', 'blessante-de-test', undef
 const PRURIGINEUSE = idDeFixtureSousCatalogue('maladie', 'prurigineuse-de-test', undefined, vide);
 const LOCALE = idDeFixtureSousCatalogue('maladie', 'locale-de-test', undefined, vide);
 type Maladie = NonNullable<LivreDeTest['maladies.json']>[number];
-const temps = (plus: number, unit: DiseaseTime['unit']): DiseaseTime => ({ dice: { n: 0, sides: 0, plus }, unit });
+const temps = (plus: number, unit: DiseaseTime['unite']): DiseaseTime => ({ dice: { n: 0, sides: 0, plus }, unite: unit });
 const maladie = (id: string, extra: Partial<Maladie>): Maladie => ({
   id, type: 'maladies', label: id, source: { book: 'livre-de-base', page: 186 }, contractDifficulty: 'intermediaire',
   incubation: temps(60, 'minutes'), duration: temps(5, 'hours'), symptoms: [], ...extra,
@@ -136,7 +136,7 @@ describe('hors bataille', () => {
 
   it.each([[1, true], [100, false]])('Test de fin dû à 22 h dans la nuit réglée, dé à %i : sa Toxine de minuit part avec elle (%s), sinon se joue', (de, guerie) => {
     const nuit: PendingRest = {
-      places: { maison: true }, lieu: { nom: fixtureText('Maison') }, couchages: [], quality: 'normale', days: 1, phase: 'setup',
+      places: { maison: true }, lieu: { nom: fixtureText('Maison') }, couchages: [], quality: 'normale', jours: 1, phase: 'setup',
       perHero: { h: { lodging: 'maison', food: 'maison' } },
     };
     const b = monter(cat, 20 * 60, heros('h', { fate: 0, diseases: [active(cat, TENACE, 120)] }));

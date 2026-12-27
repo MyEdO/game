@@ -145,7 +145,7 @@ describe('`aura` aux `engages` (LDB 48 l.530)', () => {
     const banc = ouvrirLeBanc();
     const a = (id: string, kind: 'heros' | 'ennemi', x: number, engagedWith: string[] = []) => combattantDeTest({ id, kind, pos: { x, y: 5 }, engagedWith });
     const [p, engage, libre, allie] = [a('p', 'heros', 5, ['e', 'a']), a('e', 'ennemi', 6, ['p']), a('l', 'ennemi', 4), a('a', 'heros', 5, ['p'])];
-    poser(p, { op: 'aura', rangeMeters: 10, affects: 'engages', passive: [{ op: 'testMod', amount: -10 }] });
+    poser(p, { op: 'aura', rangeM: 10, affects: 'engages', passive: [{ op: 'testMod', amount: -10 }] });
     banc.setState({ scene: null, battle: { combatants: [p, engage, libre, allie], order: ['p', 'e', 'l', 'a'], turn: 0, round: 1, log: [], over: null } as never });
     expect(banc.getState().battle!.combatants.map((c) => c.passifsProjetes?.length ?? 0)).toEqual([0, 1, 0, 0]);
   });
@@ -162,7 +162,7 @@ describe('`visionNocturne` portée par un effet (MSRC 17 l.149)', () => {
   });
   it('un effet la donne à qui n’en a pas', () => {
     const c = combattantDeTest();
-    poser(c, { op: 'visionNocturne', porteeM: 20, extensionM: 0 });
+    poser(c, { op: 'visionNocturne', rangeM: 20, extensionM: 0 });
     expect(portee(c)).toEqual([10, 0]);
   });
   it.each([[{ facteur: 2 }, true], [{ porteeM: 1, extensionM: 1 }, true], [{ porteeM: 1 }, false], [{ facteur: 2, porteeM: 1, extensionM: 1 }, false], [{}, false]])('%j se lit : %s', (champs, admis) => {

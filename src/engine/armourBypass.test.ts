@@ -75,7 +75,7 @@ const cat = catalogueDeTest({
     {
       id: 'putrefaction', type: 'spells', label: 'Putréfaction', desc: 'Sort de la fixture.',
       family: 'mineure', ecole: 'Magie mineure', subType: null, cn: 0, source: { ...source, page: 241 },
-      range: { kind: 'distance', value: 1, unit: 'm' }, target: { kind: 'special', text: 'Spécial' }, duration: { kind: 'instant' },
+      range: { kind: 'distance', value: 1, unite: 'm' }, target: { kind: 'special', text: 'Spécial' }, duration: { kind: 'instant' },
       effects: { kind: 'sequence', etapes: [
         { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'damageArmour', material: 'cuir' }] } },
       ] },

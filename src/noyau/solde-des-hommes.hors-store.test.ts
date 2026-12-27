@@ -257,7 +257,7 @@ describe('ce que la bande peut payer est ce que le pot porte', () => {
   it('ni la paie de l’équipage, ni le chantier naval', () => {
     const offre = (lu: BancDuPlan) => {
       const { getState: g, setState } = lu.banc;
-      const cogue = { uid: 'navire-1', vehicleId: 'cogue', jauges: moralDeTest(), escale: lieuDeTest('bourg'), fouling: { level: 2, lastTestDay: 0 } };
+      const cogue = { uid: 'navire-1', vehicleId: 'cogue', jauges: moralDeTest(), escale: lieuDeTest('bourg'), fouling: { niveau: 2, lastTestDay: 0 } };
       setState({ vessel: cogue, pendingCouncil: { phase: 'choix', wageBrass: 240, today: joursParSemaine(g().catalogue) } } as never);
       const payants = choixDePaieOuverts(g()).filter((id) => !isFreePayChoice(id, g().catalogue)).length;
       setState({ pendingCouncil: null });
@@ -265,7 +265,7 @@ describe('ce que la bande peut payer est ce que le pot porte', () => {
       const amelioration = (refus(lu) as { motif?: string } | null)?.motif;
       setState({ pendingCascade: null });
       g().carenerLeNavire();
-      return [payants > 0, amelioration, g().vessel!.fouling!.level];
+      return [payants > 0, amelioration, g().vessel!.fouling!.niveau];
     };
     expect(offre(sansLeSou())).toEqual([false, 'bourseInsuffisante', 2]);
     expect(offre(sansLeSou(SANS_LA_REGLE))).toEqual([true, undefined, 0]);

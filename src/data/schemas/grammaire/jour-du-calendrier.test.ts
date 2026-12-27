@@ -23,10 +23,10 @@ describe('le jour du calendrier se juge au calendrier du catalogue, aux deux por
   });
 
   for (const [debut, champ, motif] of [
-    [{ month: 12, day: 1 }, 'mois', /mois d'index 12 n'est pas au calendrier/],
-    [{ month: 1, day: 31 }, 'jour', /jour 31 n'est pas un jour de Mois 1/],
+    [{ mois: 12, jour: 1 }, 'mois', /mois d'index 12 n'est pas au calendrier/],
+    [{ mois: 1, jour: 31 }, 'jour', /jour 31 n'est pas un jour de Mois 1/],
   ] as const) {
-    it(`le Compendium refuse le début ${debut.day}/${debut.month} : ${champ} hors calendrier`, () => {
+    it(`le Compendium refuse le début ${debut.jour}/${debut.mois} : ${champ} hors calendrier`, () => {
       const [printemps] = meteo().seasons;
       const r = enregistrerEntree('weather', { ...printemps, debut }, 0, [], cat);
       expect(r.ok).toBe(false);

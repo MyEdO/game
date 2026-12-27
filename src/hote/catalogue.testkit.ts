@@ -95,7 +95,7 @@ export function poserLaCouleurAModifier(): void {
     ...bibliotheque,
     'materials.json': [
       ...(bibliotheque['materials.json'] as readonly unknown[]),
-      { id: COULEUR_A_MODIFIER, type: 'materials', label: 'Couleur à modifier', domain: 'couleur', color: '#123456' },
+      { id: COULEUR_A_MODIFIER, type: 'materials', label: 'Couleur à modifier', domain: 'couleur', couleur: '#123456' },
     ],
   });
 }

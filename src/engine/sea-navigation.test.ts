@@ -34,9 +34,9 @@ const fiche: NonNullable<LivreDeTest['sea-navigation.json']> = {
   epuisement: { difficulty: 'accessible', forcedDifficulty: 'complexe', source },
   vitesseMax: { safeBonus: 4, source, table: [vitesse(5, 5, 'accessible', 'heure', 1), vitesse(6, 6, 'intermediaire', 'heure', 2),
     vitesse(7, 7, 'complexe', 'minute', 3), vitesse(8, 8, 'difficile', 'round', 5), vitesse(9, null, 'tresDifficile', 'round', 8)] },
-  salissures: { weeklyTest: true, source, levels: ([
+  salissures: { weeklyTest: true, source, niveaux: ([
     [1, -1, 0, 0, 5], [2, -1, -1, 0, 10], [3, -2, -1, 0, 15], [4, -2, -2, 0, 20], [5, -3, -2, -1, 25],
-  ] as const).map(([level, manDR, mMod, navDR, repairPctOfBase]) => ({ level, manDR, mMod, navDR, repairPctOfBase, desc: 'Salissure', source })) },
+  ] as const).map(([level, manDR, mMod, navDR, repairPctOfBase]) => ({ niveau: level, manDR, mMod, navDR, repairPctOfBase, desc: 'Salissure', source })) },
   orientation: {
     ...temoin.orientation,
     reperes: [repere(4, null, 'exact'), repere(0, 3, 'correct'), repere(-2, -1, 'derive-mineure'), repere(-4, -3, 'derive'), repere(null, -5, 'derive-majeure')],
@@ -105,7 +105,7 @@ describe('Salissures (MDG 13 l.144-159)', () => {
     expect(foulingEffects(1, cat)).toMatchObject({ manDR: -1, mMod: 0, repairPctOfBase: 5 });
     expect(foulingEffects(3, cat)).toMatchObject({ manDR: -2, mMod: -1, repairPctOfBase: 15 });
     expect(foulingEffects(5, cat)).toMatchObject({ manDR: -3, mMod: -2, navDR: -1, repairPctOfBase: 25 });
-    expect(foulingEffects(9, cat)).toMatchObject({ level: 5 });
+    expect(foulingEffects(9, cat)).toMatchObject({ niveau: 5 });
   });
 
   it('Test hebdomadaire raté → +1 niveau (plafonné à 5) ; réussi → inchangé', () => {

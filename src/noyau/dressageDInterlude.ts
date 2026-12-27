@@ -137,7 +137,7 @@ export function harmoniserLesBetes(get: Get, set: Set): { entree: EntreeDuJourna
   const cat = s.catalogue;
   const betes = s.possessions.filter((p): p is BetePossedee => p.nature === 'bete' && !p.destroyed && !estNeeEnPersonnage(p));
   if (!betes.length) return [];
-  const parHarmonie = collectionDuCatalogue('traits', cat).flatMap((t) => (t.harmonie ? [{ id: t.id, ...t.harmonie, jours: dureeEnJours(t.harmonie.duree, cat) }] : []));
+  const parHarmonie = collectionDuCatalogue('traits', cat).flatMap((t) => (t.harmonie ? [{ id: t.id, ...t.harmonie, jours: dureeEnJours(t.harmonie.duration, cat) }] : []));
   return betes.flatMap((bete) => {
     const { groups = [] } = laBeteHorsRencontre(bete, cat);
     const trait = parHarmonie.find((t) => groupMatch(t.groupe.id, groups, cat));

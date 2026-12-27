@@ -104,7 +104,7 @@ const doc = document(
     enc: z.number().nullable().optional(),
     /** Chargement (EDOC 07 l.231-243) — Points d'Enc que la section bagages contient, véhicules terrestres
      *  uniquement. Champ parallèle à `ship.capacity` (même concept, facette `ship` inadaptée : ses autres
-     *  champs — crew/lengthM naval — n'ont pas d'équivalent EDOC pour un attelage terrestre). */
+     *  champs — crew/longueurM naval — n'ont pas d'équivalent EDOC pour un attelage terrestre). */
     chargement: z.number().optional(),
     /** Mode (EDOC 07 l.231-243, note 2) : ce qui tire ou porte le véhicule, et combien. */
     traction: tractionSchema.optional(),
@@ -120,7 +120,7 @@ const doc = document(
       draft: nommerChamps(z.strictObject({ montureId: z.string(), count: z.number() }), { montureId: { label: "monture" }, count: { label: "nombre" } }).optional(),
       classes: z.array(vehicleTravelClassSchema),
     }), { movement: { label: "Mouvement" }, draft: { label: "attelage" }, classes: { label: "classes" } }).optional(),
-    /** Les voies du véhicule, la première hors d'un trajet et pour son quai ; `m` et `lengthM` : le Mouvement et la
+    /** Les voies du véhicule, la première hors d'un trajet et pour son quai ; `m` et `longueurM` : le Mouvement et la
      *  longueur que la voie lui fixe. Elles n'en interdisent aucune. MSRC 07 l.172-182 ; MDG 13 l.9 */
     voies: z.array(voieDuVehiculeSchema).min(1),
     /** Les propulsions de conception, de la préférée à la dernière. MDG 12 l.133-135 ; MDG 13 l.17-19 ; EDOC 07 l.233-243 */
@@ -172,12 +172,12 @@ const doc = document(
        *  `shipSizeOfLength` (`src/engine/shipBuild.ts`) lit — une longueur hors domaine n'a pas de
        *  Taille, et le refus se pose ICI plutôt qu'au tirage. Mesuré 2026-09-02 : les 20 navires de
        *  `vehicles.json` sont entiers, de 3 à 130 m. */
-      lengthM: z.number().int().min(1),
+      longueurM: z.number().int().min(1),
       capacity: z.number(),
       traits: z.array(navalTraitRefSchema),
       /** EER 014 l.7 */
       savoirDuPilote: savoirDuPiloteSchema.optional(),
-    }), { crew: { label: "équipage" }, lengthM: { label: "longueur en mètres" }, capacity: { label: "capacité" }, traits: { label: "Traits" }, savoirDuPilote: { label: 'Savoir du pilote' } }).optional(),
+    }), { crew: { label: "équipage" }, longueurM: { label: "longueur en mètres" }, capacity: { label: "capacité" }, traits: { label: "Traits" }, savoirDuPilote: { label: 'Savoir du pilote' } }).optional(),
     /** PONTS d'un navire qu'on visite (#3686), une paire : une carte box-drawing par pont, du plus bas au plus haut, en cases du
      *  plan des scènes (`sceneMetresPerTile`), la proue à gauche, tribord en haut (`MOTS_DES_PONTS`,
      *  `grammaire/carte-ascii.ts`). La seule source de la forme des ponts : le plan de jeu

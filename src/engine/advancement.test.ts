@@ -187,13 +187,13 @@ describe('Compléter / Changer de Carrière (LDB 07 l.111-140, LDB 07 l.144)', (
   // Les fixtures utilisent les MÊMES ids ('s1'…, 't1'…) que `completedHero` : la comparaison est par id.
   const LEVELS: (EmplacementsDuNiveau & Pick<NiveauDeCarriere, 'characteristics'>)[] = [
     {
-      level: 1,
+      niveau: 1,
       skills: A(['s1', 's2', 's3', 's4', 's5', 's6', 's7', 's8', 's9']),
       talents: A(['t1', 't2']),
       characteristics: ['capacite-de-combat', 'force', 'endurance'],
     },
     {
-      level: 2,
+      niveau: 2,
       skills: A(['s10', 's11']),
       talents: A(['t3']),
       characteristics: ['agilite'],
@@ -202,7 +202,7 @@ describe('Compléter / Changer de Carrière (LDB 07 l.111-140, LDB 07 l.144)', (
   const completionOpts = (level: number) => ({
     skillSlots: skillSlots(LEVELS, level),
     talentSlots: talentSlots(LEVELS, level),
-    careerChars: LEVELS.filter((l) => l.level <= level).flatMap((l) => l.characteristics),
+    careerChars: LEVELS.filter((l) => l.niveau <= level).flatMap((l) => l.characteristics),
     designations: {},
   });
 
@@ -257,7 +257,7 @@ describe('Compléter / Changer de Carrière (LDB 07 l.111-140, LDB 07 l.144)', (
     expect(isCareerLevelComplete(h, 2, completionOpts(2))).toBe(true);
   });
   it('un emplacement « (Toutes) » est tenu par la mieux montée de ses spécialisations (CRB 018 l.107)', () => {
-    const levels: EmplacementsDuNiveau[] = [{ level: 1, skills: [...A(['s1', 's2', 's3', 's4', 's5', 's6', 's7']), { id: 'savoir', choix: 'toutes' }], talents: A(['t1']) }];
+    const levels: EmplacementsDuNiveau[] = [{ niveau: 1, skills: [...A(['s1', 's2', 's3', 's4', 's5', 's6', 's7']), { id: 'savoir', choix: 'toutes' }], talents: A(['t1']) }];
     const opts = { ...completionOpts(1), skillSlots: skillSlots(levels, 1), talentSlots: talentSlots(levels, 1) };
     const h = completedHero(0);
     h.skills = [

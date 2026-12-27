@@ -528,7 +528,7 @@ describe('Munitions & rechargement', () => {
   });
   it('munition à modificateur de Portée sélectionnée → la Portée (et la bande) de l’arme est modifiée (LDB 62)', () => {
     const bow: Weapon = { label: 'Arc', type: 'distance', damage: { plusBF: false, flat: 9 }, range: 60, qualities: [], subType: 'arc', reload: 0 };
-    const heavy = { ...itemFromTrappingById('fleche', idsDeTest, undefined, undefined, catalogueDuProcessus())!, ammoRangeMod: { mult: 0.5 as number }, qty: 10 };
+    const heavy = { ...itemFromTrappingById('fleche', idsDeTest, undefined, undefined, catalogueDuProcessus())!, ammoRangeMod: { facteur: 0.5 as number }, qty: 10 };
     const c = { items: [heavy], ammoUid: heavy.uid } as unknown as Combatant;
     // selectedAmmo récupère la munition équipée et porte son modificateur.
     expect(selectedAmmo(findTrappingById, c, bow, catalogueDuProcessus())?.ammoRangeMod).toEqual({ mult: 0.5 });
@@ -678,7 +678,7 @@ describe('porteeDeTir — la Portée de l’arme aux mains de SON tireur', () =>
   }) as Combatant;
   const arme = (range: Weapon['range']): Weapon => ({ label: 'Arc', type: 'distance', damage: { plusBF: false, flat: 9 }, qualities: [], range, subType: 'arc', reload: 0 });
   it('arc 60 m, flèche lourde {mult: 0.5} sélectionnée → 30 m', () => {
-    const fleche = { ...itemFromTrappingById('fleche', idsDeTest, undefined, undefined, catalogueDuProcessus())!, ammoRangeMod: { mult: 0.5 as number }, qty: 10 };
+    const fleche = { ...itemFromTrappingById('fleche', idsDeTest, undefined, undefined, catalogueDuProcessus())!, ammoRangeMod: { facteur: 0.5 as number }, qty: 10 };
     expect(porteeDeTir(findTrappingById, { ...tireur([fleche]), ammoUid: fleche.uid } as Combatant, arme(60), catalogueDuProcessus())).toBe(30);
   });
 });

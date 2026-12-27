@@ -179,7 +179,7 @@ export function etapeDExposition(c: Combatant, due: ExpositionDue, nature: Natur
     id: `${EXPOSITION_A_LA_CORRUPTION}-${c.id}`, kind: EXPOSITION_A_LA_CORRUPTION, actor: c, icon: 'navigation/mutation',
     difficulty: test.difficulty,
     ligne: { test: { skill: test.skill }, combat: { kind: 'test' } },
-    label: stepPrecision(t('step.expoCorruption'), dataLabel(degre)), meta: { level: niveau, ...(Object.keys(corruption).length ? { corruption } : {}) },
+    label: stepPrecision(t('step.expoCorruption'), dataLabel(degre)), meta: { niveau, ...(Object.keys(corruption).length ? { corruption } : {}) },
     stake: combatStakeRef('exposition-a-la-corruption', { values: { gainEchec, s: pluriel(gainEchec) } }, cat),
     menace: 'corruption', ...(domaine === undefined ? {} : { domaine }),
   }, cat);
@@ -190,8 +190,8 @@ export function etapeDExposition(c: Combatant, due: ExpositionDue, nature: Natur
 export function expositionEnJeu(s: Jeu & Partial<CatalogueDeLaPartie>): { origine: string | null; issues: IssueDExposition[] } | null {
   const bande = s.pendingCascade?.participants[s.pendingCascade.cursor], [premier] = bande?.participants ?? [];
   if (bande?.kind !== EXPOSITION_A_LA_CORRUPTION || !premier || bande.participants!.some((r) => r.result)) return null;
-  const { level, corruption } = combatEndRowMeta(bande, premier);
-  return level ? { origine: bande.meta?.corruption?.origine ?? null, issues: issuesDExposition(level as ExposureLevel, catalogueDu(s), corruption?.surEchec) } : null;
+  const { niveau, corruption } = combatEndRowMeta(bande, premier);
+  return niveau ? { origine: bande.meta?.corruption?.origine ?? null, issues: issuesDExposition(niveau as ExposureLevel, catalogueDu(s), corruption?.surEchec) } : null;
 }
 
 /** Le genre de l'étape où un Corrompu contient sa Corruption, une rangée par Corrompu. LDB 19 l.70 */
@@ -212,11 +212,11 @@ function etapeDuSeuil(c: Combatant, due: CorruptionDue, cat: Catalogue): BuiltCa
 }
 
 /** Les Expositions que `s` doit encore, dé tombé ou non : leur porteur, leur niveau, ce qu'un échec y ajoute. LDB 19 l.29 */
-export function expositionsDues(s: Pick<Jeu, 'pendingCascade' | 'suspendedCascades'>): { heroId: string; level: ExposureLevel; surEchec?: number }[] {
+export function expositionsDues(s: Pick<Jeu, 'pendingCascade' | 'suspendedCascades'>): { heroId: string; niveau: ExposureLevel; surEchec?: number }[] {
   const etapes = [...[s.pendingCascade, ...s.suspendedCascades].flatMap((p) => p?.participants ?? []), ...etapesDeLaFenetre()];
   return etapes.flatMap((e) => (e.kind !== EXPOSITION_A_LA_CORRUPTION || e.committed ? [] : (e.participants ?? []).flatMap((r) => {
-    const { level, corruption } = combatEndRowMeta(e, r);
-    return level ? [{ heroId: r.id, level: level as ExposureLevel, ...(corruption?.surEchec === undefined ? {} : { surEchec: corruption.surEchec }) }] : [];
+    const { niveau, corruption } = combatEndRowMeta(e, r);
+    return niveau ? [{ heroId: r.id, niveau: niveau as ExposureLevel, ...(corruption?.surEchec === undefined ? {} : { surEchec: corruption.surEchec }) }] : [];
   })));
 }
 
@@ -290,8 +290,8 @@ function denouementDExposition(get: Get, set: Set, hero: Combatant, gain: number
 /** Les Points que doit la rangée jetée `row` de la bande d'Exposition `band` (`corruptionGain`, selon
  *  son Degré, son DR et sa source) ; 0 sans Degré ni dé. LDB 19 l.35 ; LDB 19 l.48 ; LDB 19 l.58 */
 function gainDeLaRangeeDExposition(band: CascadeStep, row: BatchParticipant, cat: Catalogue): number {
-  const { level, corruption } = combatEndRowMeta(band, row);
-  return level && row.result ? corruptionGain(level as ExposureLevel, row.result.success, Math.max(0, row.result.sl), cat, corruption?.surEchec) : 0;
+  const { niveau, corruption } = combatEndRowMeta(band, row);
+  return niveau && row.result ? corruptionGain(niveau as ExposureLevel, row.result.success, Math.max(0, row.result.sl), cat, corruption?.surEchec) : 0;
 }
 
 /** Les faits que prévoit la rangée `row` de la bande `band`, jetée et non validée (#4574) : l'Exposition à la Corruption,

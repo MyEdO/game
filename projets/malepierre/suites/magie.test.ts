@@ -64,7 +64,7 @@ describe('la pièce magique commandée au comptoir (MyEdO/game#7875)', () => {
       const chef = etat().party[0].id;
       for (const [axe, valeur] of [['pieceOuvrage', 'epee'], ['pieceCapacite', 'embrasee'], ['destinataire', chef], ['commanderLaPiece', true]] as const) choisir(axe, valeur);
       expect(etat().pendingOrders).toEqual([expect.objectContaining({ genre: 'ouvrage', heroId: chef, aSolder: 2 })]);
-      expect(etat().favors).toEqual([expect.objectContaining({ heroId: chef, level: 'mineure', sens: 'due' })]);
+      expect(etat().favors).toEqual([expect.objectContaining({ heroId: chef, niveau: 'mineure', sens: 'due' })]);
       auSiege(o, 'fenetreFermer', ['marchand']);
       if (etat().lieuOuvert) auSiege(o, 'fenetreFermer', ['ecranDuLieu']);
       const semaine = preparerLaSemaine(o, campagne);

@@ -9,7 +9,7 @@ const choix = (brass: unknown, payeur: 'groupe' | 'heros'): Flow => ({ kind: 'ch
 describe('le Codex d’un `choix` à prix', () => {
   it('dit le montant d’une valeur liée par sa définition, et le payeur', () => {
     expect([
-      humanizeFlow(choix({ tire: 'rancon', de: { times: { of: { dice: { n: 2, sides: 10 } }, factor: 240 } } }, 'groupe'), []),
+      humanizeFlow(choix({ tire: 'rancon', de: { times: { of: { dice: { n: 2, sides: 10 } }, facteur: 240 } } }, 'groupe'), []),
       humanizeFlow(choix(36, 'heros'), []),
     ]).toEqual([
       'Au choix « Payer la rançon » : Oui contre 2d10 × 240 sous de cuivre (payeur : Groupe) ; Non, Humeur de Manann −4d10',

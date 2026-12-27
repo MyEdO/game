@@ -36,12 +36,12 @@ export const natureDeContrebandeSchema = structureDuDomaine(nommerChamps(z.stric
 
 /** Les chances de trouver une cargaison ou un acheteur, et le Test de Ragot qui les cherche. Salzenmund 71 l.13, l.43, l.57 */
 export const rechercheDeContrebandeSchema = structureDuDomaine(nommerChamps(z.strictObject({
-  multiplicateur: z.number(),
+  facteur: z.number(),
   bonusDeCommerce: z.number(),
   ragot: difficultySchema,
   source: sourceRefSchema,
 }), {
-  multiplicateur: { label: 'multiplicateur de Taille + Richesse' },
+  facteur: { label: 'multiplicateur de Taille + Richesse' },
   bonusDeCommerce: { label: 'bonus de Commerce' },
   ragot: { label: 'Difficulté du Ragot' },
   source: { label: 'source' },

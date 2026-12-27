@@ -67,7 +67,7 @@ describe('Incantation — le contexte est le MÊME au premier jet et à la relan
     const P = banc.getState().battle!.combatants.find((c) => c.kind === 'ennemi')!;
     M.pos = { x: 10, y: 10 };
     P.pos = { x: 11, y: 10 };
-    P.activeEffects = [{ label: 'Aura', bonus: 0, duration: { scale: 'rounds', left: 5 }, castWard: { radiusMeters: 4, mod: -20 } }];
+    P.activeEffects = [{ label: 'Aura', bonus: 0, duration: { scale: 'rounds', left: 5 }, castWard: { radiusM: 4, mod: -20 } }];
     banc.setState({
       battle: { ...banc.getState().battle! },
       pendingCast: { casterId: M.id, targetId: M.id, spellId: SPELL, missile, result: null, zone: { center: null } },

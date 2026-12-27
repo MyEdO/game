@@ -35,7 +35,7 @@ const SOUFFLE = {
 };
 poserLeDataset('maneuvers', (livre) => [...livre.filter((m) => m.id !== SOUFFLE.id), SOUFFLE as never]);
 const CHAMPS = {
-  missile: true, range: { kind: 'distance', value: 20, unit: 'm' }, target: { kind: 'count', n: 1 }, effects: { kind: 'sequence', etapes: [] }, breathAttack: { indice: 6 },
+  missile: true, range: { kind: 'distance', value: 20, unite: 'm' }, target: { kind: 'count', n: 1 }, effects: { kind: 'sequence', etapes: [] }, breathAttack: { indice: 6 },
 } as Partial<SpellData>;
 const SORT = sortDeTest('souffle-de-fixture', CHAMPS);
 /** Un Souffle qui n'est pas un Projectile magique. CRB 070 l.443 */

@@ -325,7 +325,7 @@ describe('portée d’une pièce : celle de la munition qu’elle porte (LDB 62 
     const boulet = livre['trappings.json']!.find((t) => t.id === 'boulet-et-poudre')!;
     banc.recomposer(catalogueDeTest({
       ...livre,
-      'trappings.json': [...livre['trappings.json']!, { ...boulet, id: 'long-boulet', label: 'Long boulet', ammoRangeMod: { mult: 10 } }] as never,
+      'trappings.json': [...livre['trappings.json']!, { ...boulet, id: 'long-boulet', label: 'Long boulet', ammoRangeMod: { facteur: 10 } }] as never,
       'siege-engines.json': livre['siege-engines.json']!.map((e) => (e.id === 'canon-briseur' ? { ...e, munitions: [...e.munitions!, 'long-boulet'] } : e)) as never,
     }));
     const a900m = (id: string) => { monter({ postes: [briseur({ ammo: { [id]: 5 }, selectedAmmo: { id } as never })], cases: 90, metres: 10 }); return refusDuGeste(); };

@@ -34,15 +34,15 @@ import { garanti } from '../lib/garanti';
  *  la faction que nomme `envers`. Lustria 87 l.83 */
 export function grantFavor(get: Get, set: Set, heroId: string, level: FavorLevel, owedTo: string, desc: string, sens: SensDeFaveur, envers: Pick<Favor, 'creancier' | 'faction'> = {}): Favor {
   const lieu = lieuDuGroupe(get())?.id;
-  const favor: Favor = { id: get().forgerUnId('favor'), heroId, level, sens, owedTo, desc, progress: 0, ...(lieu === undefined ? {} : { lieu }), ...envers };
+  const favor: Favor = { id: get().forgerUnId('favor'), heroId, niveau: level, sens, owedTo, desc, progress: 0, ...(lieu === undefined ? {} : { lieu }), ...envers };
   set({ favors: [...(get().favors ?? []), favor] });
   const h = herosDeLInterlude(get()).find((x) => x.id === heroId);
-  get().ecrireAuJournal({ sorte: 'faveur', issue: sens === 'due' ? 'contractee' : 'acquise', nom: nomOuAbsence(h, 'heros', heroId), level, owedTo: dataLabel(owedTo) });
+  get().ecrireAuJournal({ sorte: 'faveur', issue: sens === 'due' ? 'contractee' : 'acquise', nom: nomOuAbsence(h, 'heros', heroId), niveau: level, owedTo: dataLabel(owedTo) });
   return favor;
 }
 
 /** La Faveur `favorId` changée de `patch` (progression ou niveau) : POINT UNIQUE d'écriture d'une Faveur en place. */
-function changerLaFaveur(get: Get, set: Set, favorId: string, patch: Partial<Pick<Favor, 'progress' | 'level'>>): void {
+function changerLaFaveur(get: Get, set: Set, favorId: string, patch: Partial<Pick<Favor, 'progress' | 'niveau'>>): void {
   set({ favors: (get().favors ?? []).map((f) => (f.id === favorId ? { ...f, ...patch } : f)) });
 }
 
@@ -54,13 +54,13 @@ export function settleFavorActivity(get: Get, set: Set, heroId: string, favorId:
   const st = itl?.perHero[heroId];
   const h = herosDeLInterlude(get()).find((x) => x.id === heroId);
   const favor = (get().favors ?? []).find((f) => f.id === favorId && f.heroId === heroId);
-  const required = favor && favorRequiredActivities(favor.level);
+  const required = favor && favorRequiredActivities(favor.niveau);
   if (!itl || !st || !h || !favor || required == null) return;
   const progress = favor.progress + 1;
   depenserDesActivites(get, set, heroId, activiteDeLEdition(h, 'rachatDeFaveur', get().catalogue), { favorProgress: [...(st.favorProgress ?? []), favorId] });
   if (progress >= required) return void get().ecrireAuJournal(acquitterLaFaveur(get, set, favor));
   changerLaFaveur(get, set, favorId, { progress });
-  get().ecrireAuJournal({ sorte: 'faveur', issue: 'avancee', nom: nomDe(h), level: favor.level, owedTo: dataLabel(favor.owedTo), progress, required });
+  get().ecrireAuJournal({ sorte: 'faveur', issue: 'avancee', nom: nomDe(h), niveau: favor.niveau, owedTo: dataLabel(favor.owedTo), progress, required });
 }
 
 /** Acquitte la Faveur `favor` : retirée des Faveurs de la partie ; le mécène qu'elle paie reste (Lustria 86 l.38). Rend
@@ -69,18 +69,18 @@ export function settleFavorActivity(get: Get, set: Set, heroId: string, favorId:
 export function acquitterLaFaveur(get: Get, set: Set, favor: Favor): EntreeDuJournal {
   retirerLaFaveur(get, set, favor.id);
   const h = herosDeLInterlude(get()).find((x) => x.id === favor.heroId);
-  return { sorte: 'faveur', issue: 'acquittee', nom: nomOuAbsence(h, 'heros', favor.heroId), level: favor.level, owedTo: dataLabel(favor.owedTo) };
+  return { sorte: 'faveur', issue: 'acquittee', nom: nomOuAbsence(h, 'heros', favor.heroId), niveau: favor.niveau, owedTo: dataLabel(favor.owedTo) };
 }
 
 /** Rabaisse la Faveur `favorId` d'un niveau : une Mineure, ou une Faveur dont la progression atteint le seuil de son
  *  nouveau niveau, est acquittée (`acquitterLaFaveur`). Rend l'entrée du journal qui le dit. ADE3 16 l.31 */
 export function rabaisserLaFaveur(get: Get, set: Set, favorId: string): EntreeDuJournal {
   const favor = garanti((get().favors ?? []).find((f) => f.id === favorId), favorId, 'Faveur à rabaisser');
-  const level = NIVEAUX_DE_FAVEUR[NIVEAUX_DE_FAVEUR.indexOf(favor.level) - 1];
+  const level = NIVEAUX_DE_FAVEUR[NIVEAUX_DE_FAVEUR.indexOf(favor.niveau) - 1];
   const requis = level && favorRequiredActivities(level);
   if (!level || (requis != null && favor.progress >= requis)) return acquitterLaFaveur(get, set, favor);
-  changerLaFaveur(get, set, favorId, { level });
-  return { sorte: 'faveur', issue: 'rabaissee', nom: nomOuAbsence(herosDeLInterlude(get()).find((x) => x.id === favor.heroId), 'heros', favor.heroId), level, owedTo: dataLabel(favor.owedTo) };
+  changerLaFaveur(get, set, favorId, { niveau: level });
+  return { sorte: 'faveur', issue: 'rabaissee', nom: nomOuAbsence(herosDeLInterlude(get()).find((x) => x.id === favor.heroId), 'heros', favor.heroId), niveau: level, owedTo: dataLabel(favor.owedTo) };
 }
 
 /** Retire la Faveur `favorId` des Faveurs de la partie : acquittée (`acquitterLaFaveur`) ou rompue (`breakFavor`). */
@@ -128,14 +128,14 @@ export function breakFavor(get: Get, set: Set, heroId: string, favorId: string):
   else if (favor.faction && compagnie) noterLEntente(get, set, [favor.faction], partiesDe(get(), [compagnieDeLaPlace(get(), compagnie)]), 'parjure');
   // Lustria 86 l.38
   for (const { id } of get().worldMap?.places ?? []) if (get().mecenes[id]?.faveur === favorId) ecrireAuLieu(get, set, 'mecenes', id, () => undefined);
-  const rompue = { sorte: 'faveur', issue: 'rompue', nom: nomDe(h), level: favor.level, owedTo: dataLabel(favor.owedTo) } as const;
+  const rompue = { sorte: 'faveur', issue: 'rompue', nom: nomDe(h), niveau: favor.niveau, owedTo: dataLabel(favor.owedTo) } as const;
   if (modeleDe(h).intermede.faveurRompue === 'echelon') {
     h.activeEffects = [...(h.activeEffects ?? []), { label: t('favor.parjure'), bonus: 0, duration: { scale: 'permanent' }, echelonMod: -1 }];
     set(touchActors(get()));
     return void get().ecrireAuJournal({ ...rompue, statut: actorStatus(h, get().catalogue) });
   }
   const avant = h.careerLevel ?? 1;
-  if (rule('faveur-rumeur-se-repand')) h.careerLevel = Math.max((premierNiveau(h.career ?? '', get().catalogue)?.level ?? 1) - 1, avant - 1);
+  if (rule('faveur-rumeur-se-repand')) h.careerLevel = Math.max((premierNiveau(h.career ?? '', get().catalogue)?.niveau ?? 1) - 1, avant - 1);
   set(touchActors(get()));
   get().ecrireAuJournal(rompue);
   const niveau = h.careerLevel ?? 1;

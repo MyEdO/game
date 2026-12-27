@@ -32,19 +32,19 @@ const risqueSchema = structureDuDomaine(nommerChamps(z.strictObject({
   label: z.string().min(1),
   actes: z.array(acteDeRisqueSchema).min(1),
   qualities: refs('quality', { min: 1 }).optional(),
-  tailles: z.array(sizeCategorySchema).min(1).optional(),
+  sizes: z.array(sizeCategorySchema).min(1).optional(),
   issues: z.array(issueDuRisqueSchema).min(1),
 }), {
   id: { label: 'Identifiant', texte: { regime: 'technique' } },
   label: { label: 'Libellé', texte: { regime: 'designation' } },
   actes: { label: 'Actes' },
   qualities: { label: 'Atouts et Défauts de l’arme', hint: 'L’attaque n’en relève que si son arme porte l’un d’eux ; absent : toute arme' },
-  tailles: { label: 'Tailles', hint: 'Les Tailles de l’auteur de l’acte ; absent : toutes' },
+  sizes: { label: 'Tailles', hint: 'Les Tailles de l’auteur de l’acte ; absent : toutes' },
   issues: { label: 'Issues', hint: 'Une par colonne de la table' },
 }), { raison: 'une ligne de la table des actes qui mettent un lieu en péril', ticket: TICKET });
 
-const eboulementSchema = structureDuDomaine(nommerChamps(z.strictObject({ rayonM: z.number().positive(), flow: flowSchema }), {
-  rayonM: { label: 'Rayon (m)', hint: 'Autour de l’auteur de l’acte, lui compris' },
+const eboulementSchema = structureDuDomaine(nommerChamps(z.strictObject({ radiusM: z.number().positive(), flow: flowSchema }), {
+  radiusM: { label: 'Rayon (m)', hint: 'Autour de l’auteur de l’acte, lui compris' },
   flow: { label: 'Effet', hint: 'Joué sur chaque créature du rayon' },
 }), { raison: 'la chute de pierres d’un lieu fragile', ticket: TICKET });
 

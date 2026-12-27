@@ -29,7 +29,7 @@ describe('merchantFamilies — exactement une famille de repli (`match` vide)', 
 });
 
 describe('merchantFamilies — un critère de `match` ne range que dans une famille', () => {
-  it('une seconde famille `unit` est refusée, ses porteurs nommés', () => {
+  it('une seconde famille `uniteVendue` est refusée, ses porteurs nommés', () => {
     const doc = reel();
     expect(validateDataset('merchantFamilies.json', [...doc, cloneDe(doc, 'unites', 'unites-bis')], catalogueDuProcessus())).toContain('AU PLUS UNE famille `match.unit` — 2 mesurées : unites, unites-bis');
   });

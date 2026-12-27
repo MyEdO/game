@@ -52,7 +52,7 @@ function enStock(mois: number): string[] {
   scene.entities.push({ id: 'hs', kind: 'heroStart', pos: { x: 0, y: 0 } });
   const banc: Banc = ouvrirLeBanc({ catalogue: CATALOGUE });
   banc.getState().chargerLeProjet({ scenes: [scene], entryId: 'scene-bourg', worldMap: CARTE, projet: null });
-  banc.setState({ gameTime: fromDate({ year: 2512, mois, day: 10, hour: 12, minute: 0 }, CATALOGUE) });
+  banc.setState({ gameTime: fromDate({ annee: 2512, mois, jour: 10, heure: 12, minute: 0 }, CATALOGUE) });
   banc.getState().recruterLeHeros(engage('a1'));
   banc.getState().ouvrirLaBoutique(OFFICINE);
   return (banc.getState().merchantStocks[ETAL]?.stock ?? []).map((l) => l.id).filter((id) => id === PRINTANIERE || id === COMMUNE);

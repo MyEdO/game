@@ -89,7 +89,7 @@ export interface PayChoice {
 /** Les choix de paie offerts au Conseil de bord hebdomadaire (`paies` de `crew-morale.json`), dans l'ordre de la donnée ; le
  *  barème hebdomadaire (`weeklyCrewWageBrass`) vaut la paie régulière (×1). MDG 14 l.151-177 ; #229 */
 export function payChoices(cat: Catalogue = catalogueDuProcessus()): PayChoice[] {
-  return paies(cat).map((p) => ({ factorId: p.facteur.id, wageMul: p.mul }));
+  return paies(cat).map((p) => ({ factorId: p.facteur.id, wageMul: p.foisLaSolde }));
 }
 
 /** Un id de facteur est-il un CHOIX de paie du Conseil de bord (#229) ? PUR. */
@@ -101,13 +101,13 @@ export function isPayChoice(factorId: string, cat: Catalogue = catalogueDuProces
  *  registre, jamais d'un id : c'est ce qui rend le choix toujours offrable (0 ≤ toute bourse) et ce
  *  qui fait cumuler la solde due en dette. Un choix inconnu n'est pas gratuit (il n'est pas un choix). PUR. */
 export function isFreePayChoice(factorId: string, cat: Catalogue = catalogueDuProcessus()): boolean {
-  return paie(factorId, cat)?.mul === 0;
+  return paie(factorId, cat)?.foisLaSolde === 0;
 }
 
 /** Le choix de paie GRATUIT offert par le registre (`mul: 0`) — repli d'un groupe insolvable.
  *  `null` si la donnée n'en offre aucun (le repli n'injecte alors aucun facteur). PUR. */
 export function freePayChoiceId(cat: Catalogue = catalogueDuProcessus()): string | null {
-  return paies(cat).find((p) => p.mul === 0)?.facteur.id ?? null;
+  return paies(cat).find((p) => p.foisLaSolde === 0)?.facteur.id ?? null;
 }
 
 /** Le choix de paie RECOMMANDÉ par le registre (`recommandee`) — décision par défaut de la cadence
@@ -119,7 +119,7 @@ export function recommendedPayChoiceId(cat: Catalogue = catalogueDuProcessus()):
 /** Solde EFFECTIVEMENT versée (sous de cuivre) pour un choix de paie, sur la base du barème hebdomadaire
  *  `wageBrass` (paie régulière) × multiplicateur de la donnée. `pas-de-paie` → 0. Choix inconnu → 0. PUR. #229 */
 export function payChoiceCostBrass(wageBrass: number, factorId: string, cat: Catalogue = catalogueDuProcessus()): number {
-  return Math.round(Math.max(0, wageBrass) * (paie(factorId, cat)?.mul ?? 0));
+  return Math.round(Math.max(0, wageBrass) * (paie(factorId, cat)?.foisLaSolde ?? 0));
 }
 
 /** Pénalité de MANQUE DE BRAS d'un navire (MDG 14 l.55). */

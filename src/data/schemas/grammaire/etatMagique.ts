@@ -15,7 +15,7 @@ const DU_LIEU = { raison: 'l’état magique d’un lieu, que seule la scène co
 
 /** Un phénomène présent au lieu : `dr`, le DR retenu dans la fourchette `[dr, drMax]` du phénomène, absent = sa borne
  *  basse ; `winds`, les Vents que le site réfracte, qui restreignent les seuls modificateurs `windRestricted` ; `case`, où il se
- *  dresse, pour le `rayon` du phénomène. */
+ *  dresse, pour le `radiusM` du phénomène. */
 const phenomeneDuLieuSchema = structureDuDomaine(ref('phenomeneArcanique', {
   dr: nommerNoeud(z.number().int().optional(), { nom: 'DR retenu' }),
   winds: nommerNoeud(refs('domain').optional(), { nom: 'Vents réfractés' }),

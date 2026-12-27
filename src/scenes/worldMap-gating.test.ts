@@ -26,7 +26,7 @@ const catalogueAuStatut = (tier: 'argent' | 'bronze') => catalogueDeTest({
   'careers.json': [{ id: carriere, type: 'careers', label: 'Batelier du banc', class: { id: 'citadins' }, source }],
   'careerLevels.json': [{
     id: `${carriere}-1`, type: 'careerLevels', label: 'Premier niveau du batelier', carriere: { id: carriere },
-    level: 1, statut: { tier, standing: 2 }, skills: [], talents: [], characteristics: [], trappings: [], source,
+    niveau: 1, statut: { tier, standing: 2 }, skills: [], talents: [], characteristics: [], trappings: [], source,
   }],
   'skills.json': [{
     id: 'charme', type: 'skills', label: 'Charme du banc', characteristic: 'sociabilite', acces: 'base', specs: [], source,

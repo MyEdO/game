@@ -137,7 +137,7 @@ describe('Catalogue d’Activités d’interlude (ACE Annexe I, data-driven)', (
     pratiquer(banc.getState, hero().id, 'tester-objets-magiques', { itemUid: 'art1' });
     forceRoll(98, false, -5);
     const pc = corruptionDue(banc.getState());
-    expect(pc?.level).toBe('mineure');
+    expect(pc?.niveau).toBe('mineure');
     expect(pc?.nature).toBe('physique');
     expect(artefact().identified).toBe(false);
   });

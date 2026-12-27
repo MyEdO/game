@@ -43,9 +43,9 @@ const MISCAST = 'miscast.json';
 
 // Champs d'une `GameOp` typés `Formula` (ou `number`, qui passe `isValidFormula`) — au minimum amount/count.
 const FORMULA_FIELDS = [
-  'amount', 'count', 'value', 'durationRounds', 'escapeStrength', 'escapeThreshold', 'struggleDamage', 'radius', 'damage', 'meters',
-  'maxBounces', 'hopMeters', 'delayDays', 'delayRounds', 'radiusMeters', 'lengthMeters', 'bonus', 'indice', 'mod',
-  'rounds', 'minutes', 'hours', 'days',
+  'amount', 'count', 'value', 'durationRounds', 'escapeStrength', 'escapeThreshold', 'struggleDamage', 'radius', 'damage', 'metres',
+  'maxBounces', 'hopM', 'delayDays', 'delayRounds', 'radiusM', 'longueurM', 'bonus', 'indice', 'mod',
+  'rounds', 'minutes', 'heures', 'jours',
   // Extensions #50 : États à durée d'horloge (op `condition`) + ops différées (op `delayed`).
   'durationMinutes', 'durationHours', 'afterMinutes', 'afterHours', 'afterDays', 'forMinutes', 'forHours', 'forDays',
 ];

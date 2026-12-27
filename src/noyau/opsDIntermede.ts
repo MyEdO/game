@@ -147,7 +147,7 @@ export function jouerLOpDIntermede(get: Get, set: Set, o: OpDIntermede, heroIds:
     // Lustria 87 l.31 ; LDB 23 l.100
     const creancier = carriere !== undefined ? (ici ? t('favor.carriere.owedTo', { carriere, lieu: ici.label }) : carriere)
       : o.sens === 'due' && ici ? t('favor.notable.owedTo', { lieu: ici.label }) : deQui;
-    for (const id of heroIds) get().accorderLaFaveur(id, o.level, creancier, deQui, o.sens ?? 'acquise');
+    for (const id of heroIds) get().accorderLaFaveur(id, o.niveau, creancier, deQui, o.sens ?? 'acquise');
     return [];
   }
   const itl = get().interlude;
@@ -161,7 +161,7 @@ export function jouerLOpDIntermede(get: Get, set: Set, o: OpDIntermede, heroIds:
   if (o.op === 'reparerUnObjet') return heroIds.flatMap((id) => choisirUnObjet(get, set, id, o));
   if (o.op === 'activitesDuGroupe') return depenserParLeGroupe(get, set, o.n, heroIds, sourceDuLot({ label }));
   if (o.op === 'faveurAcquise') {
-    for (const id of heroIds) courtiserUnMecene(get, set, id, o.level);
+    for (const id of heroIds) courtiserUnMecene(get, set, id, o.niveau);
     return [];
   }
   if (o.op === 'faveurAcquittee') return heroIds.flatMap((id) => rappelerLaDette(get, set, o, id));

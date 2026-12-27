@@ -98,7 +98,7 @@ describe('l’Apprentissage particulier sans Test (CRB 048 l.224-226)', () => {
     const banc = ouvrirLeBanc({ catalogue, desFixes: true });
     const h = withBourseMoney(heros({ progression: '5e', xp: 2000 }), fromBrass(5000), idsDeTest, catalogue);
     banc.setState({ party: [h], battle: null, bank: [], pendingOrders: [], pendingCascade: null, journal: [] });
-    banc.setState({ interlude: { weeks: 1, phase: 'activities', perHero: { [h.id]: { left: 2, granted: 2, revenueBrass: 0 } } } });
+    banc.setState({ interlude: { semaines: 1, phase: 'activities', perHero: { [h.id]: { left: 2, granted: 2, revenueBrass: 0 } } } });
     pratiquer(banc.getState, h.id, APPRENDRE, { talentId: TALENT });
     const entrees = capterLesEntrees(banc);
     avanceEtapeCascade(() => banc.getState(), poseSurDeNonTombe(20));

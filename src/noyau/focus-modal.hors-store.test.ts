@@ -28,7 +28,7 @@ const CAT = (() => {
     range: { kind: 'self' }, target: { kind: 'self' }, duration: null, desc: 'Texte.', source: { book: 'livre-de-base', page: 1 },
   }, {
     id: SORT_DE_VOIE, type: 'spells', label: 'Sort de voie', ecole: 'Magie des Arcanes', subType: null, family: 'arcane', cn: 12, missile: true, damage: 12,
-    range: { kind: 'distance', value: 40, unit: 'm' }, target: { kind: 'single' }, duration: { kind: 'instant' }, desc: 'Texte.', source: { book: 'livre-de-base', page: 1 },
+    range: { kind: 'distance', value: 40, unite: 'm' }, target: { kind: 'single' }, duration: { kind: 'instant' }, desc: 'Texte.', source: { book: 'livre-de-base', page: 1 },
   }] as never });
 })();
 /** Valeur de Focalisation du lanceur de la fixture : FM 40 + 10 Augmentations, Test Intermédiaire. */

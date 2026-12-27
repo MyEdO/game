@@ -20,9 +20,9 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
 describe('scheduleAt — résolveur ScheduleSpec (engine/clock)', () => {
   it('atDate : résout via fromDate (date impériale absolue)', () => {
     const now = 12345;
-    const spec = { atDate: { jour: { month: 2, day: 10 }, hour: 9, minute: 30 } };
-    const y = toDate(now).year;
-    expect(scheduleAt(now, spec)).toBe(fromDate({ year: y, mois: 2, day: 10, hour: 9, minute: 30 }));
+    const spec = { atDate: { jour: { mois: 2, jour: 10 }, heure: 9, minute: 30 } };
+    const y = toDate(now).annee;
+    expect(scheduleAt(now, spec)).toBe(fromDate({ annee: y, mois: 2, jour: 10, heure: 9, minute: 30 }));
   });
 
   it('afterDays : J+N à atHour:atMinute (défaut minuit)', () => {
@@ -131,8 +131,8 @@ describe('effets de temps sous le catalogue de la partie', () => {
   ])('lit un premier mois de $joursDuPremierMois jours et une aube à $aube minutes', ({ joursDuPremierMois, aube, executeAt }) => {
     const catalogue = catalogueDeTest({
       'calendarMonths.json': [
-        { id: 'gel', type: 'calendarMonths', label: 'Gel', days: joursDuPremierMois, source },
-        { id: 'pluie', type: 'calendarMonths', label: 'Pluie', days: 6, source },
+        { id: 'gel', type: 'calendarMonths', label: 'Gel', jours: joursDuPremierMois, source },
+        { id: 'pluie', type: 'calendarMonths', label: 'Pluie', jours: 6, source },
       ],
       'calendarWeekdays.json': [
         { id: 'foire', type: 'calendarWeekdays', label: 'Foire', source },
@@ -142,7 +142,7 @@ describe('effets de temps sous le catalogue de la partie', () => {
       ],
     });
     const get: Banc['getState'] = () => ({ ...banc.getState(), catalogue });
-    const atDate = { jour: { month: 1, day: 2 }, hour: 9, minute: 15 };
+    const atDate = { jour: { mois: 1, jour: 2 }, heure: 9, minute: 15 };
     banc.setState({
       battle: null, gameTime: 200, objectives: [], scheduledEffects: [],
       party: [combattantDeTest({ id: 'voyageur', kind: 'heros' })],

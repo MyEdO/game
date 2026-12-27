@@ -216,7 +216,7 @@ describe('à bord d’un véhicule sans ponts, on partage sa case', () => {
   it('un recul, une poussée ou un plus grand ne l’en sort pas', () => {
     expect(reculPerturbant(g(), { ...lu('adversaire'), pos: { x: 7, y: 5 } }, lu('q'), 2, cat())).toBeNull();
     const { onPoussee } = crochetDePoussee(banc.getState, banc.setState);
-    expect(onPoussee({ op: 'push', meters: 4 } as never, 4, lu('q'), { caster: { ...lu('adversaire'), pos: { x: 7, y: 5 } } } as never)).toMatchObject({ parcourus: 0 });
+    expect(onPoussee({ op: 'push', metres: 4 } as never, 4, lu('q'), { caster: { ...lu('adversaire'), pos: { x: 7, y: 5 } } } as never)).toMatchObject({ parcourus: 0 });
     const geant = combattantDeTest({ id: 'geant', kind: 'ennemi', size: 'monstrueuse', footprint: 3, pos: { x: 4, y: 4 } });
     tous().push(geant);
     displaceSmaller(banc.getState, banc.setState, geant);

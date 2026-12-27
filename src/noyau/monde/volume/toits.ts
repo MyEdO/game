@@ -1002,11 +1002,11 @@ function panCells(face: Face, all: { x: number; y: number }[]): { x: number; y: 
 
 /** `roomZoneIds` DÉRIVÉS (#823, plus de redistribution manuelle) : les zones INTÉRIEURES de
  *  `scene.effectZones` dont au moins une case tombe dans l'emprise de la masse, à l'un des étages
- *  qu'elle couvre (`z` = plancher sommet, `levels` niveaux DEPUIS `z` en descendant — une masse de 2
+ *  qu'elle couvre (`z` = plancher sommet, `niveaux` niveaux DEPUIS `z` en descendant — une masse de 2
  *  niveaux à z=1 couvre z=0 ET z=1, comme l'ancien `RoofSection.roomZoneIds` authoré à la main pour un
  *  toit à étage). */
 export function massRoomZoneIds(scene: Pick<Scene, 'effectZones'>, mass: BuildingMass, cells: ReadonlySet<string>): string[] {
-  const zMin = mass.z - mass.levels + 1;
+  const zMin = mass.z - mass.niveaux + 1;
   const ids = new Set<string>();
   for (const zone of scene.effectZones ?? []) {
     if (!isRoomZone(zone)) continue;
@@ -1017,19 +1017,19 @@ export function massRoomZoneIds(scene: Pick<Scene, 'effectZones'>, mass: Buildin
   return [...ids];
 }
 
-/** Cases de l'ESPACE d'une masse : son emprise, à CHACUN des niveaux qu'elle couvre (`levels`
+/** Cases de l'ESPACE d'une masse : son emprise, à CHACUN des niveaux qu'elle couvre (`niveaux`
  *  niveaux depuis `z` en descendant). C'est ce que la masse enferme, et donc ce que la loi de
  *  dégagement (`cutawayForSection`) compare à l'espace dégagé. */
-export function massSpaceCells(mass: Pick<BuildingMass, 'z' | 'levels'>, cells: ReadonlySet<string>): string[] {
+export function massSpaceCells(mass: Pick<BuildingMass, 'z' | 'niveaux'>, cells: ReadonlySet<string>): string[] {
   const out: string[] = [];
-  for (let z = mass.z - mass.levels + 1; z <= mass.z; z++) for (const key of cells) out.push(`${key},${z}`);
+  for (let z = mass.z - mass.niveaux + 1; z <= mass.z; z++) for (const key of cells) out.push(`${key},${z}`);
   return out;
 }
 
 /** SOUS COUVERT — la définition de référence : cette masse coiffe-t-elle la case `x,y` au niveau `z` ?
  *  Son emprise contient la case, et sa nappe est au niveau de la case ou au-dessus. Un niveau
  *  STRICTEMENT plus haut que la nappe est dehors (on est monté sur le toit) ; tout ce qui est dessous
- *  est abrité, qu'il soit enfermé dans le volume (`levels`) ou seulement coiffé (porche, passage
+ *  est abrité, qu'il soit enfermé dans le volume (`niveaux`) ou seulement coiffé (porche, passage
  *  couvert). Consommée par le DÉGAGEMENT (`clearedSpace` ci-dessous) et par la MÉTÉO volumique
  *  (`shelterField`) : deux lecteurs, une vérité — sans quoi il pleuvrait dans la taverne. La
  *  GÉOMÉTRIE de toit, elle, tient SA propre carte de cases coiffées PAR NIVEAU (`roofedAtZ`, dans
@@ -1149,7 +1149,7 @@ function espaceDegage(scene: SceneDesToits, allies: readonly { x: number; y: num
       }
     for (const { mass, cells } of masses) {
       if (!massCovers(mass, cells, x, y, z)) continue;
-      const bottom = mass.z - mass.levels + 1;
+      const bottom = mass.z - mass.niveaux + 1;
       if (!rooms.size && z >= bottom) for (const key of massSpaceCells(mass, cells)) roomlessCells.add(key);
       for (let mz = Math.max(z + 1, bottom); mz <= mass.z; mz++)
         for (const key of cells) dessus.add(`${key},${mz}`);
@@ -1171,7 +1171,7 @@ export function resolveMass(scene: Pick<Scene, 'dimensions' | 'effectZones' | 'l
   // Hauteur d'égout ABSOLUE (`GP.h`) : le toit repose sur le SOMMET des murs de l'étage `mass.z`, et un
   // mur se dresse du RELIEF de SA case (`piedDeLArete`, `../scene` : `heightAt`) sur `WALL_H_M`. L'égout se lit donc sur la MÊME source — la cote métrique du plancher sous
   // l'emprise, jamais une cote déduite de l'index d'étage : un bâtiment sur une butte, une terrasse ou
-  // un quai surélevé garde son toit sur ses murs. `levels` ne compte que les niveaux COUVERTS vers le
+  // un quai surélevé garde son toit sur ses murs. `niveaux` ne compte que les niveaux COUVERTS vers le
   // bas (`massRoomZoneIds`) et ne dit RIEN de l'altitude.
   //
   // EMPRISE NON PLANE (cage d'escalier, bâtiment à cheval sur un dénivelé) : l'égout est UNE cote et se
@@ -1566,7 +1566,7 @@ function calculerLesPignons(scene: SceneDesToits, cat: Catalogue): ReadonlyMap<s
   const roofedAtZ = new Map<number, Set<string>>();
   for (const body of effectiveArchitecture(scene, cat))
     for (const mass of body.masses)
-      for (let z = mass.z - mass.levels + 1; z <= mass.z; z++) {
+      for (let z = mass.z - mass.niveaux + 1; z <= mass.z; z++) {
         const set = roofedAtZ.get(z) ?? roofedAtZ.set(z, new Set<string>()).get(z)!;
         for (const key of massFootprintCells(mass.footprint)) set.add(key);
       }
@@ -1596,7 +1596,7 @@ export function sommetDuPignon(
   const nappes = resolveNappes(scene, cat);
   for (const [cle, pignons] of pignonsDesNappes(scene, cat)) {
     const { mass } = nappeDeCorps(nappes, cle);
-    if (z > mass.z || z < mass.z - mass.levels + 1) continue;
+    if (z > mass.z || z < mass.z - mass.niveaux + 1) continue;
     const pignon = pignons.find((p) => p.edges.some((e) => e.x === edge.x && e.y === edge.y && e.side === edge.side));
     if (!pignon) continue;
     const sommet = pignon.poly.reduce((haut, p) => (p.h > haut.h ? p : haut));
@@ -1696,7 +1696,7 @@ function roofGeometry(scene: SceneDesToits, cat: Catalogue): Viewed<RoofEl, Clea
     if ('mass' in nappe) continue;
     const corps = corpsDeLEmprise(nappe.empriseId);
     const { etages } = empriseResolue(scene, scene.emprises!.find((e) => e.id === nappe.empriseId)!, cat);
-    const space = { roomZoneIds: [], cells: massSpaceCells({ z: nappe.z, levels: 1 }, nappe.cells) };
+    const space = { roomZoneIds: [], cells: massSpaceCells({ z: nappe.z, niveaux: 1 }, nappe.cells) };
     const rule: ViewRule<ClearedSpace> = { kind: 'contexte', truth: (cleared) => cutawayForSection(space, cleared) === 'hidden' };
     const sectionCells = [...nappe.cells].map((key) => {
       const [x, y] = key.split(',').map(Number);

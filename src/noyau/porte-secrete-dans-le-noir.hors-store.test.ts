@@ -32,7 +32,7 @@ const avecPorteurs = (composition: Composition) => catalogueAvec({
     availability: 'commune', reach: null, loc: null, pa: null, damage: null, qualities: [], passive: [{ op: 'light', radiusM: 20 }], desc: '',
     price: { gold: 0, silver: 1, brass: 0 }, source,
   }],
-  'talents.json': [{ id: 'vision-nocturne-du-banc', type: 'talents', label: 'Vision nocturne du banc', source, max: 1, test: null, specs: [], passive: [{ op: 'visionNocturne', porteeM: 20, extensionM: 20 }] }],
+  'talents.json': [{ id: 'vision-nocturne-du-banc', type: 'talents', label: 'Vision nocturne du banc', source, max: 1, test: null, specs: [], passive: [{ op: 'visionNocturne', rangeM: 20, extensionM: 20 }] }],
 }, composition);
 const CAT_4E = avecPorteurs({ regles: {} });
 const CAT_5E = avecPorteurs({ regles: {}, coeur: '5e' });

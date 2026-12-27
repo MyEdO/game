@@ -50,7 +50,7 @@ const GRAND = { ...SORT_A, id: 'grand-sort-du-contexte', label: 'Grand sort de t
 /** Les fixtures, le Domaine A modifié par la mer, les flammes et le lieu (LDB 48 l.203, l.690), les Prières murmurées à Difficulté accrue. MDG 02 l.180-186 ; LDB 40 l.42 */
 const catalogueDuContexte = (fond: Catalogue, regles: Catalogue['composition']['regles'] = {}): Catalogue => {
   const livre = livreDe(catalogueDesVents(fond, { 'priere-conviction': true, ...regles }, PRIERE, PROJECTILE, GRAND, SANS_NI, PRIERE_SANS_NI));
-  return catalogueDeTest({ ...livre, coeur: fond.composition.coeur, 'domains.json': (livre['domains.json'] ?? []).map((d) => d.id === DOMAINE_A.id ? { ...d, seaModifier: { incantationStormDR: -1, focalisationDR: -1, critFumbleOnTens: true }, castBonus: { compte: { etat: 'en-flammes' }, rayon: { bonusOf: 'force-mentale' as const }, mod: 10 }, environmentBonus: { environments: ['rural'], mod: 5 } } : d) });
+  return catalogueDeTest({ ...livre, coeur: fond.composition.coeur, 'domains.json': (livre['domains.json'] ?? []).map((d) => d.id === DOMAINE_A.id ? { ...d, seaModifier: { incantationStormDR: -1, focalisationDR: -1, critFumbleOnTens: true }, castBonus: { compte: { etat: 'en-flammes' }, radiusM: { bonusOf: 'force-mentale' as const }, mod: 10 }, environmentBonus: { environments: ['rural'], mod: 5 } } : d) });
 };
 
 let banc: Banc;
@@ -84,7 +84,7 @@ function lanceur(over: Parameters<typeof combattantDeTest>[0] = {}): Combatant {
 function auCombat(w: Combatant, etat: { vents?: { connusDe: Camp[] }; enMer?: boolean } = {}) {
   const h = combattantDeTest({ id: 'h', label: 'H', kind: 'heros', pos: { x: 8, y: 5 }, wounds: blessuresDeBase(20), weapons: [MELEE] });
   const p = combattantDeTest({ id: 'p', label: 'P', kind: 'heros', pos: { x: 9, y: 5 }, wounds: blessuresDeBase(20), weapons: [MELEE],
-    activeEffects: [{ label: 'Aura de test', bonus: 0, duration: { scale: 'rounds', left: 9 }, castWard: { radiusMeters: 4, mod: WARD } }] });
+    activeEffects: [{ label: 'Aura de test', bonus: 0, duration: { scale: 'rounds', left: 9 }, castWard: { radiusM: 4, mod: WARD } }] });
   const loin = combattantDeTest({ id: 'loin', label: 'Loin', kind: 'heros', pos: { x: 8, y: 15 }, wounds: blessuresDeBase(20), weapons: [MELEE] });
   const order = [w.id, h.id, p.id, loin.id];
   const battle: BattleState = {
@@ -178,7 +178,7 @@ describe('la valeur testée est celle de tout Test (#6648)', () => {
 describe('la Focalisation lit le Domaine et le lieu, comme l’Incantation (LDB 48 l.203, l.690)', () => {
   /** `w` En flammes sous sa propre aura, au milieu rural : +10 du Domaine, +5 du lieu, aucune aura (aucune cible). */
   function auFeu(vents?: { connusDe: Camp[] }) {
-    const w = lanceur({ spells: [GRAND.id], activeEffects: [{ label: 'Aura de test', bonus: 0, duration: { scale: 'rounds', left: 9 }, castWard: { radiusMeters: 4, mod: WARD } }] });
+    const w = lanceur({ spells: [GRAND.id], activeEffects: [{ label: 'Aura de test', bonus: 0, duration: { scale: 'rounds', left: 9 }, castWard: { radiusM: 4, mod: WARD } }] });
     projeterLesEtats(w, [{ id: COND.enFlammes, value: 1 }]);
     auCombat(w, { vents });
     banc.setState({ scene: { ...g().scene!, environment: 'rural' } as never, enSceneDepuis: 0 });

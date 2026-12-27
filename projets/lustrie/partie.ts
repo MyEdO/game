@@ -42,7 +42,7 @@ export const ouvrirLInterlude = (o: PartieDeLHote): ResultatDeLAppel =>
     label: 'Une semaine à la colonie',
     flow: flowFromEffects([
       ...(o.partie.etat().ruinesAnnoncees[COLONIE] ? [{ type: 'setFlag' as const, flag: RUINE, value: true }] : []),
-      { type: 'interlude', weeks: 1 },
+      { type: 'interlude', semaines: 1 },
     ]),
   });
 

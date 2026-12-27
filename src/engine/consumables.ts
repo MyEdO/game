@@ -47,8 +47,8 @@ import { magieDeFicheEndormie, raisonDuSommeil, resolveQualities, type QualityCa
  *  (« 2d10 minutes », « 1d10+5 heures ») ou facteur (« 1d10 × 10 minutes » via Formula `times`). */
 export interface ConsumableDuration {
   minutes?: Formula;
-  hours?: Formula;
-  days?: Formula;
+  heures?: Formula;
+  jours?: Formula;
 }
 
 /** Un usage de consommable d'un objet : sa préparation, son Flow, sa durée, sa Dose et les doses de l'unité qu'il prend ; sans
@@ -406,8 +406,8 @@ export function isConsumable(item: ObjetAUsage, resolveTrapping: TrappingResolve
  *  `undefined` sans `consumableDuration`. LDB 71 l.20-35 */
 export function dureeDeLUsage({ consumableDuration: d }: { consumableDuration?: ConsumableDuration }): Formula | undefined {
   if (!d) return undefined;
-  const en = (f: Formula | undefined, minutes: number): Formula[] => (f === undefined ? [] : [{ times: { of: f, factor: minutes } }]);
-  return { minimum: 0, of: { sum: [...en(d.minutes, 1), ...en(d.hours, 60), ...en(d.days, 24 * 60)] } };
+  const en = (f: Formula | undefined, minutes: number): Formula[] => (f === undefined ? [] : [{ times: { of: f, facteur: minutes } }]);
+  return { minimum: 0, of: { sum: [...en(d.minutes, 1), ...en(d.heures, 60), ...en(d.jours, 24 * 60)] } };
 }
 
 /** BAKE le Flow d'un consommable pour UN buveur : chaque feuille EffectOp est ciblée sur LUI

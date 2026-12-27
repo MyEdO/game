@@ -19,7 +19,7 @@ import type { EntreeVivante } from '../data/schemas/datasets';
 import type { Flow, TriggeredEffect } from '../engine/flowCore';
 import type { Combatant } from '../engine/types';
 
-const ZONE = { op: 'zone', shape: 'disc', radiusMeters: 2, blocksLoS: true, durationRounds: 3 } as const;
+const ZONE = { op: 'zone', shape: 'disc', radiusM: 2, blocksLoS: true, durationRounds: 3 } as const;
 const feuilleDeZone = { kind: 'effet', effet: { type: 'ops', ops: [ZONE] } } as const;
 
 /** Les zones de la bataille du banc, par durée et par la case qu'elles couvrent. */

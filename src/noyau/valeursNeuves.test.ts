@@ -91,7 +91,7 @@ const CAT = catalogueDeTest({
   'vehicles.json': [{
     id: 'canot-de-l-atelier', type: 'vehicles', label: 'Canot de l’atelier', source,
     hull: { char: { endurance: 2, B: 4 }, bodyShape: 'vehicule', footprint: 1 }, voies: [{ voie: { id: 'maritime' } }],
-    manoeuvre: 0, ship: { crew: 2, lengthM: 4, capacity: 10, traits: [] }, propulsions: [{ propulsion: { id: 'avirons' }, m: 2, crew: 2 }],
+    manoeuvre: 0, ship: { crew: 2, longueurM: 4, capacity: 10, traits: [] }, propulsions: [{ propulsion: { id: 'avirons' }, m: 2, crew: 2 }],
   }],
   'crew-roles.json': [{ id: ROLE, type: 'crew-roles', label: 'Matelot de l’atelier', profil: { id: PROFIL }, skills: [], source }],
   'crew-test-types.json': {
@@ -149,7 +149,7 @@ const CAT = catalogueDeTest({
   'localisations-de-coque.json': [{ id: 'coque', type: 'localisations-de-coque', label: 'coque du banc', source }],
   'tables-de-coque.json': [{
     id: 'navire', type: 'tables-de-coque', label: 'Table de coque de l’atelier', source, critiqueAZero: 'toutCoup',
-    tablesDeChute: [{ id: 'chutes-du-banc', label: 'Chutes du banc', bandes: [{ tailles: ['petite'], hauteurs: {} }] }],
+    tablesDeChute: [{ id: 'chutes-du-banc', label: 'Chutes du banc', bandes: [{ sizes: ['petite'], hauteurs: {} }] }],
   }],
   'tables.json': [...LIVRE_DU_GENERATEUR['tables.json']!, {
     id: 'table-de-l-atelier', type: 'tables', label: 'Table de l’atelier', kind: 'tiree', die: DE,
@@ -168,8 +168,8 @@ const CAT = catalogueDeTest({
   }],
   'maladies.json': [{
     id: 'maladie-de-l-atelier', type: 'maladies', label: 'Maladie de l’atelier', source,
-    contractDifficulty: 'intermediaire', incubation: { dice: DE, unit: 'days' },
-    duration: { dice: DE, unit: 'days' }, symptoms: [],
+    contractDifficulty: 'intermediaire', incubation: { dice: DE, unite: 'days' },
+    duration: { dice: DE, unite: 'days' }, symptoms: [],
   }],
 });
 

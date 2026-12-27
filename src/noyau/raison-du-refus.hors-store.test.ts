@@ -577,12 +577,12 @@ describe('un Effet ou un flux refusé écrit au journal sa raison typée, jamais
     banc.recomposer(catalogueDuBanc({ 'interlude-actif': true }));
     poserLeCombat(banc, [MIRA], MIRA.id);
     banc.setState({ journal: [] });
-    applyEffects(banc.getState, banc.setState, [{ type: 'interlude', weeks: 1 }]);
+    applyEffects(banc.getState, banc.setState, [{ type: 'interlude', semaines: 1 }]);
     expect(banc.getState().journal).toEqual([entreeDeRefus({ motif: 'enCombat', effet: 'interlude' })]);
 
     banc.recomposer(catalogueDuBanc({ 'interlude-actif': false }));
     poserLeGroupe();
-    applyEffects(banc.getState, banc.setState, [{ type: 'interlude', weeks: 1 }]);
+    applyEffects(banc.getState, banc.setState, [{ type: 'interlude', semaines: 1 }]);
     expect([banc.getState().journal, banc.getState().interlude]).toEqual([[], null]);
   });
 

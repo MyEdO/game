@@ -184,7 +184,7 @@ describe('plan de l’Opéra — corps architectural et loi de dégagement', () 
     // (c) tout plancher d'étage est coiffé, sans quoi un allié de l'étage resterait à ciel ouvert.
     const masses = effectiveArchitecture(s).flatMap((b) => b.masses);
     const cases = (m: (typeof masses)[number]) => m.footprint.reduce((n, r) => n + r.w * r.h, 0);
-    const forme = masses.map((m) => `z${m.z} ${m.levels}niv ${m.profile} ${cases(m)} cases`).join(' · ');
+    const forme = masses.map((m) => `z${m.z} ${m.niveaux}niv ${m.profile} ${cases(m)} cases`).join(' · ');
     expect(masses.length, `le corps porte au moins une masse : ${forme}`).toBeGreaterThan(0);
     expect(masses.filter((m) => !m.derived).map((m) => `z${m.z} ${m.profile}`),
       `masse(s) AUTHORÉE(s) alors que la dérivation fait foi — ${forme}`).toEqual([]);

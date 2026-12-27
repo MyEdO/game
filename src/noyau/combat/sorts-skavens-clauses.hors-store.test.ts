@@ -19,7 +19,7 @@ import { PASSE } from '../laissezPasser.testkit';
  * branche du Test de cible, inline (cible ennemie) comme en cascade (cible héros). #5924
  */
 const FLETRISSEMENT = sortDeTest('fletrissement-de-fixture', {
-  range: { kind: 'distance', value: 30, unit: 'm' }, target: { kind: 'count', n: 1 },
+  range: { kind: 'distance', value: 30, unite: 'm' }, target: { kind: 'count', n: 1 },
   effects: {
     kind: 'test', test: { skill: { id: 'resistance' }, difficulty: 'intermediaire' },
     reussite: { kind: 'sequence', etapes: [] },

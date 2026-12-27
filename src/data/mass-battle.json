@@ -1107,7 +1107,7 @@
                     "trigger": "onGainCondition",
                     "on": {
                       "near": "soi",
-                      "radiusMeters": 1000,
+                      "radiusM": 1000,
                       "centreCompris": true
                     },
                     "condition": "en-flammes",
@@ -1285,7 +1285,7 @@
                           "ops": [
                             {
                               "op": "push",
-                              "meters": 8,
+                              "metres": 8,
                               "direction": "courant"
                             }
                           ]

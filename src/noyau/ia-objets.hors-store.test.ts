@@ -43,7 +43,7 @@ const CAT = catalogueAvec({
   'spells.json': [
     { ...SORT_COMMUN, id: FOUDRE, label: 'Foudre de test', cn: 0, effects: brule(8) } as never,
     { ...SORT_COMMUN, id: ETINCELLE, label: 'Étincelle de test', cn: 0, effects: brule(1) } as never,
-    { ...SORT_COMMUN, id: NUEE, label: 'Nuée de test', cn: 0, effects: brule(12), target: { kind: 'area', span: 'diameter', meters: 2 } } as never,
+    { ...SORT_COMMUN, id: NUEE, label: 'Nuée de test', cn: 0, effects: brule(12), target: { kind: 'area', span: 'diameter', metres: 2 } } as never,
   ],
   'trappings.json': [
     objet(POTION, { dose: 'rencontre', consumable: ops({ op: 'heal', amount: 4 }) }),
@@ -51,7 +51,7 @@ const CAT = catalogueAvec({
     objet(DROGUE, { consumable: ops({ op: 'heal', amount: 4 }, { op: 'delayed', afterHours: 3, ops: [{ op: 'wounds', amount: 9, ignoreTB: true, ignoreAP: true }] }) }),
     objet(PARCHEMIN_NOIR, {
       specsSource: 'sorts',
-      lecture: { talent: { id: LIT }, langue: 'magick', difficulty: 'intermediaire', difficulteDesAutresLangues: 'difficile', effets: ops({ op: 'corruptionExposure', level: 'moderee', nature: 'physique' }) },
+      lecture: { talent: { id: LIT }, langue: 'magick', difficulty: 'intermediaire', difficulteDesAutresLangues: 'difficile', effets: ops({ op: 'corruptionExposure', niveau: 'moderee', nature: 'physique' }) },
     }),
     objet(PARCHEMIN, { specsSource: 'sorts', lecture: { talent: { id: LIT }, langue: 'magick', difficulty: 'intermediaire', difficulteDesAutresLangues: 'difficile' } }),
     objet(ANNEAU, { subType: { id: 'vetements-et-accessoires' }, specsSource: 'sorts', lecture: { sansTest: true }, recharge: { heures: 24 } }),

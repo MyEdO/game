@@ -1399,7 +1399,7 @@
                                     "sides": 10
                                   }
                                 },
-                                "factor": 240
+                                "facteur": 240
                               }
                             }
                           },
@@ -2772,7 +2772,7 @@
                             }
                           }
                         },
-                        "factor": -1
+                        "facteur": -1
                       }
                     }
                   }
@@ -2821,7 +2821,7 @@
                                         "sides": 10
                                       }
                                     },
-                                    "factor": 240
+                                    "facteur": 240
                                   }
                                 }
                               }
@@ -2894,7 +2894,7 @@
                                             "sides": 10
                                           }
                                         },
-                                        "factor": -1
+                                        "facteur": -1
                                       }
                                     }
                                   }
@@ -2925,7 +2925,7 @@
                                     "sides": 10
                                   }
                                 },
-                                "factor": -1
+                                "facteur": -1
                               }
                             }
                           }
@@ -2989,7 +2989,7 @@
                                 "sides": 10
                               }
                             },
-                            "factor": 240
+                            "facteur": 240
                           }
                         },
                         {
@@ -2997,7 +2997,7 @@
                             "of": {
                               "tailleDuNavire": true
                             },
-                            "factor": 12
+                            "facteur": 12
                           }
                         }
                       ]
@@ -3096,7 +3096,7 @@
                               "sides": 10
                             }
                           },
-                          "factor": 240
+                          "facteur": 240
                         }
                       }
                     }
@@ -3497,7 +3497,7 @@
               {
                 "op": "constructeurDEscale",
                 "valeur": 68,
-                "duree": {
+                "duration": {
                   "dice": {
                     "n": 1,
                     "sides": 10
@@ -4172,7 +4172,7 @@
                       "of": {
                         "blessuresMax": true
                       },
-                      "factor": 3
+                      "facteur": 3
                     }
                   }
                 },

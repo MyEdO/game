@@ -91,7 +91,7 @@ describe('à l’expiration et à la traversée d’un Sort', () => {
   });
 
   it.each(['option', 'incantation'])('le filtre des cibles d’une Zone refuse un palier « de: %s »', (de) => {
-    const zone = (affects: object) => ({ target: { kind: 'area', span: 'radius', meters: 2, affects } });
+    const zone = (affects: object) => ({ target: { kind: 'area', span: 'radius', metres: 2, affects } });
     expect(juger('target', blesse(1), zone({ ...PALIER, de }))).toContain('« affects »');
     expect(juger('target', blesse(1), zone(PALIER))).toBeNull();
   });
@@ -99,7 +99,7 @@ describe('à l’expiration et à la traversée d’un Sort', () => {
 
 it.each([
   ['perSL', 'target', (every: number) => blesse(1, { every, amount: 1 })],
-  ['lengthPerSL', 'caster', (every: number) => ({ op: 'zone', shape: 'wall', lengthMeters: 2, lengthPerSL: { every, formule: 2 } })],
+  ['lengthPerSL', 'caster', (every: number) => ({ op: 'zone', shape: 'wall', longueurM: 2, lengthPerSL: { every, formule: 2 } })],
   ['castWard.perSL', 'target', (every: number) => ({ op: 'castWard', radius: 4, mod: -20, perSL: { every, formule: 4 } })],
 ])('« %s » : l’intervalle est d’au moins 1 DR', (_champ, on, porter) => {
   expect(juger(on, porter(0))).toContain('› intervalle');

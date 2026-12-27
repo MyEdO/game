@@ -83,11 +83,11 @@ describe('la durée d’une zone', () => {
   });
 
   const pose = (duration: object, ...zones: object[]) => sortDeTest(`zone-${JSON.stringify(duration)}-${zones.length}`, {
-    range: { kind: 'self' }, target: { kind: 'area', span: 'radius', meters: 2, anchor: 'caster' }, duration,
+    range: { kind: 'self' }, target: { kind: 'area', span: 'radius', metres: 2, anchor: 'caster' }, duration,
     effects: { kind: 'effet', effet: { type: 'ops', on: 'caster', ops: zones.map((z) => ({ op: 'zone', shape: 'disc', ...z })) } },
   } as unknown as Partial<SpellData>);
   const SORTS = {
-    rounds: pose({ kind: 'rounds', value: 3 }, {}), minutes: pose({ kind: 'clock', value: 90, unit: 'minutes' }, {}), instant: pose({ kind: 'instant' }, {}),
+    rounds: pose({ kind: 'rounds', value: 3 }, {}), minutes: pose({ kind: 'clock', value: 90, unite: 'minutes' }, {}), instant: pose({ kind: 'instant' }, {}),
     special: pose({ kind: 'special', text: 'Spécial' }, {}), deux: pose({ kind: 'rounds', value: 3 }, { perRound: BLESSE }, { passive: [{ op: 'suffocate' }] }),
   };
   poserLesSorts(...Object.values(SORTS));

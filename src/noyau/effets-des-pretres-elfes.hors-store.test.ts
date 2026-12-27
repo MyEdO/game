@@ -35,8 +35,8 @@ import { documentDeProjet, parseProject, type WorldMap } from './worldMap';
 
 const surLaCible = (...ops: object[]) => ({ kind: 'effet', effet: { type: 'ops', on: 'target', ops } });
 const duLanceur = (...ops: object[]) => ({ kind: 'effet', effet: { type: 'ops', on: 'caster', ops } });
-const commun = { cn: 2, range: { kind: 'distance', value: 40, unit: 'm' }, duration: { kind: 'rounds', value: 3 } };
-const dansUnDisque = { target: { kind: 'area', span: 'radius', meters: 4 } };
+const commun = { cn: 2, range: { kind: 'distance', value: 40, unite: 'm' }, duration: { kind: 'rounds', value: 3 } };
+const dansUnDisque = { target: { kind: 'area', span: 'radius', metres: 4 } };
 const sort = (nom: string, champs: object) => sortDeTest(nom, { ...commun, ...champs } as unknown as Partial<SpellData>);
 
 const prochain = (dr: unknown, champs: object = {}) => ({ op: 'reussiteDOffice', skills: ['savoir', 'langue'], prochainTest: { dr, sauf: [{ id: 'langue', spec: 'magick' }], ...champs } });
@@ -44,9 +44,9 @@ const BRUME = sort('brume', { ...dansUnDisque, effects: surLaCible({ op: 'effetD
 const MEMOIRE = sort('memoire', { target: { kind: 'self' }, effects: surLaCible(prochain({ sl: true })) });
 const errante = (nombre?: number) => duLanceur({ op: 'zone', shape: 'disc', vortex: { mouvements: { id: 'vdm-mouvements-du-vortex' }, auPoint: true, ...(nombre ? { count: nombre } : {}) } });
 const ESPRITS = sort('esprits', { ...dansUnDisque, effects: errante(), surincantation: [{ options: [2, 3].map((n) => ({ id: `esprits-${n}`, label: `Esprits ${n}`, dr: n, remplace: true, effects: errante(n) })) }] });
-const PURETE = sort('purete', { ...dansUnDisque, duration: { kind: 'clock', value: 10, unit: 'minutes' }, effects: duLanceur({
+const PURETE = sort('purete', { ...dansUnDisque, duration: { kind: 'clock', value: 10, unite: 'minutes' }, effects: duLanceur({
   op: 'zone', shape: 'disc', barriere: { when: { kind: 'has', who: 'target', what: 'group', ref: { id: 'demon' } } },
-  onCross: surLaCible({ op: 'wounds', amount: { times: { of: { surLaCible: { mutations: true } }, factor: 6 } }, onlyGroups: ['mutants'], ignoreTB: true, ignoreAP: true, damage: true }),
+  onCross: surLaCible({ op: 'wounds', amount: { times: { of: { surLaCible: { mutations: true } }, facteur: 6 } }, onlyGroups: ['mutants'], ignoreTB: true, ignoreAP: true, damage: true }),
 }) });
 const DARDS = sort('dards', { target: { kind: 'count', n: 1 }, effects: surLaCible({ op: 'condition', id: { id: 'sonne' }, value: 1 }) });
 const SORTS = [BRUME, MEMOIRE, ESPRITS, PURETE, DARDS];

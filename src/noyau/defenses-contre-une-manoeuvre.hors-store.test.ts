@@ -401,7 +401,7 @@ describe('le Martyr, pour tout Dégât (LDB 43 l.107 ; CRB 067 l.288)', () => {
     ['5e', 'la Faim', CAT_5E, 'inflictHunger', recu(10, 2)], ['5e', 'la Soif', CAT_5E, 'inflictThirst', recu(10, 2)],
   ] as const)('%s, %s que l’aventure impose (LDB 18 l.340, l.342 ; CRB 037 l.65-67)', (_coeur, _nom, cat, type, attendu) => {
     const b = monter([garde(corps('v', 8), cat), pretre()], cat);
-    applyEffects(b.getState, b.setState, [{ type, target: 'heros', heroId: 'v', days: 2 }]);
+    applyEffects(b.getState, b.setState, [{ type, target: 'heros', heroId: 'v', jours: 2 }]);
     drainer(b);
     expect([perdues(b, 'pretre'), perdues(b, 'v')]).toEqual([attendu, 0]);
   });
@@ -416,7 +416,7 @@ describe('le Martyr, pour tout Dégât (LDB 43 l.107 ; CRB 067 l.288)', () => {
   it('5e, la Soif d’une cible déjà à 0 Blessure : la perte du prêtre ne compte pas ses jours (CRB 037 l.65)', () => {
     const v = garde(corps('v', 8, { id: 'v', wounds: { ...blessuresDeBase(PB), current: 0 } }), CAT_5E);
     const b = monter([v, pretre()], CAT_5E);
-    applyEffects(b.getState, b.setState, [{ type: 'inflictThirst', target: 'heros', heroId: 'v', days: 2 }]);
+    applyEffects(b.getState, b.setState, [{ type: 'inflictThirst', target: 'heros', heroId: 'v', jours: 2 }]);
     drainer(b);
     expect([perdues(b, 'pretre'), relu(b, 'v').thirst?.joursAvantMort]).toEqual([recu(10, 2), undefined]);
   });

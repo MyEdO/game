@@ -80,14 +80,14 @@ const cat = catalogueDeTest({
   ],
   'vehicles.json': [
     {
-      ...aeronef(ZEPPELIN), manoeuvre: 0, ship: { crew: 1, lengthM: 10, capacity: 100, traits: [], savoirDuPilote: { skill: FORGE, dr: -2 } },
+      ...aeronef(ZEPPELIN), manoeuvre: 0, ship: { crew: 1, longueurM: 10, capacity: 100, traits: [], savoirDuPilote: { skill: FORGE, dr: -2 } },
       propulsions: [
         { propulsion: { id: CHAUFFERIE }, m: 5, crew: 1, carburant: { heures: 4, cargo: { cargo: { id: TOURBE }, enc: 3 } } },
         { propulsion: { id: MEMBRANES }, m: 1, crew: 1 },
       ],
     },
     {
-      ...aeronef(PLANEUR), manoeuvre: 0, ship: { crew: 1, lengthM: 5, capacity: 20, traits: [] },
+      ...aeronef(PLANEUR), manoeuvre: 0, ship: { crew: 1, longueurM: 5, capacity: 20, traits: [] },
       propulsions: [{ propulsion: { id: CHAUFFERIE }, m: 9, crew: 1, carburant: { heures: 3 } }],
     },
   ],
@@ -113,7 +113,7 @@ const cat = catalogueDeTest({
 });
 
 it('un véhicule d’une voie des airs sans altitude maximum est refusé au parse (EER 014 l.45)', () => {
-  const planeur = { ...aeronef(PLANEUR), manoeuvre: 0, ship: { crew: 1, lengthM: 5, capacity: 20, traits: [] }, propulsions: [{ propulsion: { id: MEMBRANES }, m: 9, crew: 1 }] };
+  const planeur = { ...aeronef(PLANEUR), manoeuvre: 0, ship: { crew: 1, longueurM: 5, capacity: 20, traits: [] }, propulsions: [{ propulsion: { id: MEMBRANES }, m: 9, crew: 1 }] };
   const refus = (fiche: object) => (parserSousCatalogue(schemaDesVehicules, [fiche], cat).error?.issues ?? []).map((i) => i.path);
   expect([refus(planeur), refus({ ...planeur, plafond: undefined })]).toEqual([[], [[0, 'plafond']]]);
 });

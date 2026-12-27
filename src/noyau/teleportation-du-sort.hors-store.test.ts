@@ -14,16 +14,16 @@ const SOURCE = { book: 'livre-de-base', page: 1 } as const;
 /** Un Sort de fixture qui téléporte de 4 m (2 cases à 2 m) sa cible, ou son lanceur. */
 const sortQuiTeleporte = (id: string, on: 'target' | 'caster', target: Sort['target']): Sort => ({
   id, type: 'spells', label: id, family: 'arcane', ecole: 'Magie des Arcanes', subType: null, cn: 4,
-  range: on === 'target' ? { kind: 'distance', value: 20, unit: 'm' } : { kind: 'self' },
+  range: on === 'target' ? { kind: 'distance', value: 20, unite: 'm' } : { kind: 'self' },
   target, duration: { kind: 'instant' },
   desc: 'Sort de test.', source: SOURCE,
-  effects: { kind: 'effet', effet: { type: 'ops', on, ops: [{ op: 'teleport', meters: 4 }] } },
+  effects: { kind: 'effet', effet: { type: 'ops', on, ops: [{ op: 'teleport', metres: 4 }] } },
 });
 
 const TELEPORTE_LA_CIBLE = sortQuiTeleporte('teleporte-la-cible-de-test', 'target', { kind: 'count', n: 1 });
 const TELEPORTE_LE_LANCEUR = sortQuiTeleporte('teleporte-le-lanceur-de-test', 'caster', { kind: 'self' });
 /** Zone de rayon 4 m autour du lanceur, qui l'exclut. */
-const TELEPORTE_LA_ZONE = { ...sortQuiTeleporte('teleporte-la-zone-de-test', 'target', { kind: 'area', span: 'radius', meters: 4, excludesCaster: true }), range: { kind: 'self' } } satisfies Sort;
+const TELEPORTE_LA_ZONE = { ...sortQuiTeleporte('teleporte-la-zone-de-test', 'target', { kind: 'area', span: 'radius', metres: 4, excludesCaster: true }), range: { kind: 'self' } } satisfies Sort;
 
 function ouvrirLeCombat() {
   const lanceur = combattantDeTest({

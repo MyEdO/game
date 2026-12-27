@@ -177,7 +177,7 @@
                     "sides": 10
                   }
                 },
-                "factor": 5
+                "facteur": 5
               }
             }
           }
@@ -290,7 +290,7 @@
             "mod": -10
           }
         ],
-        "duree": {
+        "duration": {
           "durationRounds": {
             "dice": {
               "n": 1,
@@ -633,7 +633,7 @@
             "mod": -20
           }
         ],
-        "duree": {
+        "duration": {
           "durationHours": {
             "dice": {
               "n": 1,
@@ -919,7 +919,7 @@
                     "sides": 10
                   }
                 },
-                "factor": 5
+                "facteur": 5
               }
             }
           }
@@ -955,7 +955,7 @@
             "mod": -10
           }
         ],
-        "duree": {
+        "duration": {
           "durationRounds": {
             "dice": {
               "n": 1,
@@ -1425,7 +1425,7 @@
             "mod": -20
           }
         ],
-        "duree": {
+        "duration": {
           "durationHours": {
             "dice": {
               "n": 1,
@@ -1633,7 +1633,7 @@
             "bonus": -1
           }
         ],
-        "duree": {
+        "duration": {
           "durationRounds": {
             "dice": {
               "n": 1,
@@ -1804,7 +1804,7 @@
                     "sides": 10
                   }
                 },
-                "factor": 5
+                "facteur": 5
               }
             }
           }
@@ -1913,11 +1913,11 @@
         "min": 41,
         "max": 45,
         "label": "Souffle glacial",
-        "duree": {
+        "duration": {
           "durationMinutes": 1
         },
         "autour": {
-          "radiusMeters": {
+          "radiusM": {
             "bonusOf": "force-mentale"
           },
           "centreCompris": true
@@ -2097,7 +2097,7 @@
             "bonus": -2
           }
         ],
-        "duree": {
+        "duration": {
           "durationHours": {
             "dice": {
               "n": 1,
@@ -2536,7 +2536,7 @@
             "talentDuSort": true
           }
         ],
-        "duree": {
+        "duration": {
           "durationMinutes": {
             "dice": {
               "n": 1,
@@ -2600,7 +2600,7 @@
             }
           }
         ],
-        "duree": {
+        "duration": {
           "durationMinutes": {
             "dice": {
               "n": 1,
@@ -2692,7 +2692,7 @@
         "max": 35,
         "label": "Secousse du Chaos",
         "autour": {
-          "radiusMeters": {
+          "radiusM": {
             "dice": {
               "n": 1,
               "sides": 100
@@ -2764,7 +2764,7 @@
             ]
           }
         ],
-        "duree": {
+        "duration": {
           "durationHours": {
             "dice": {
               "n": 1,
@@ -2869,7 +2869,7 @@
             ]
           }
         ],
-        "duree": {
+        "duration": {
           "durationHours": {
             "dice": {
               "n": 1,
@@ -2947,7 +2947,7 @@
             "bonus": -3
           }
         ],
-        "duree": {
+        "duration": {
           "durationHours": {
             "dice": {
               "n": 2,
@@ -3031,7 +3031,7 @@
             "camp": "adverse"
           }
         ],
-        "duree": {
+        "duration": {
           "durationRounds": {
             "dice": {
               "n": 1,
@@ -3208,7 +3208,7 @@
         "max": 90,
         "label": "Voix fantomatiques",
         "autour": {
-          "radiusMeters": {
+          "radiusM": {
             "bonusOf": "force-mentale"
           },
           "centreCompris": true
@@ -3306,7 +3306,7 @@
           }
         ],
         "autour": {
-          "radiusMeters": {
+          "radiusM": {
             "bonusOf": "force-mentale"
           },
           "siPersonne": [
@@ -3392,7 +3392,7 @@
               "id": "priere"
             },
             "maxZeroDR": true,
-            "weeks": 1
+            "semaines": 1
           }
         ],
         "source": {
@@ -3415,7 +3415,7 @@
             "mod": -10
           }
         ],
-        "duree": {
+        "duration": {
           "durationRounds": {
             "sum": [
               {
@@ -4748,7 +4748,7 @@
                   "id": "priere"
                 },
                 "maxZeroDR": true,
-                "weeks": 1
+                "semaines": 1
               }
             ],
             "source": {
@@ -4771,7 +4771,7 @@
                 "bonus": -1
               }
             ],
-            "duree": {
+            "duration": {
               "durationRounds": {
                 "sum": [
                   {
@@ -5862,7 +5862,7 @@
         "max": 24,
         "label": "Sentiment d’anomalie",
         "autour": {
-          "radiusMeters": {
+          "radiusM": {
             "bonusOf": "force-mentale"
           },
           "onlyGroups": [
@@ -5933,11 +5933,11 @@
             "unite": "dr"
           }
         ],
-        "duree": {
+        "duration": {
           "durationRounds": 8
         },
         "autour": {
-          "radiusMeters": {
+          "radiusM": {
             "bonusOf": "force-mentale"
           },
           "centreCompris": true
@@ -5969,7 +5969,7 @@
         "max": 48,
         "label": "Matière défaite",
         "autour": {
-          "radiusMeters": {
+          "radiusM": {
             "bonusOf": "force-mentale"
           },
           "centreCompris": true
@@ -6079,7 +6079,7 @@
             "unite": "dr"
           }
         ],
-        "duree": {
+        "duration": {
           "durationRounds": {
             "dice": {
               "n": 2,
@@ -6088,12 +6088,12 @@
           }
         },
         "autour": {
-          "radiusMeters": {
+          "radiusM": {
             "times": {
               "of": {
                 "bonusOf": "force-mentale"
               },
-              "factor": 2
+              "facteur": 2
             }
           },
           "centreCompris": true,
@@ -6265,7 +6265,7 @@
             ]
           }
         ],
-        "duree": {
+        "duration": {
           "durationRounds": {
             "dice": {
               "n": 1,
@@ -6315,7 +6315,7 @@
             ]
           }
         ],
-        "duree": {
+        "duration": {
           "durationRounds": 8
         },
         "descRef": {
@@ -6347,7 +6347,7 @@
           {
             "op": "zone",
             "shape": "disc",
-            "radiusMeters": {
+            "radiusM": {
               "bonusOf": "force-mentale"
             },
             "durationRounds": 600,
@@ -6359,7 +6359,7 @@
                 "ops": [
                   {
                     "op": "corruptionExposure",
-                    "level": "majeure",
+                    "niveau": "majeure",
                     "nature": "physique"
                   },
                   {
@@ -6463,7 +6463,7 @@
             }
           }
         ],
-        "duree": {
+        "duration": {
           "durationRounds": {
             "dice": {
               "n": 1,
@@ -6506,7 +6506,7 @@
           }
         ],
         "autour": {
-          "radiusMeters": 10,
+          "radiusM": 10,
           "parmi": {
             "kind": "has",
             "who": "target",
@@ -6737,7 +6737,7 @@
         "max": 45,
         "label": "Oups !",
         "sortAuHasard": {
-          "radiusMeters": 10
+          "radiusM": 10
         },
         "maison": "Le Sort part sans jet, à ses effets de base, en plus de ce que le Test a donné ; le chaman est l’un des candidats. Lecture révisable.",
         "descRef": {
@@ -6806,7 +6806,7 @@
         "max": 55,
         "label": "Tous énervés !",
         "autour": {
-          "radiusMeters": 5,
+          "radiusM": 5,
           "onlyGroups": [
             "orcs-et-gobelins"
           ],
@@ -6879,7 +6879,7 @@
           }
         ],
         "autour": {
-          "radiusMeters": 10,
+          "radiusM": 10,
           "auLanceur": [
             {
               "op": "wounds",
@@ -7079,7 +7079,7 @@
         "max": 85,
         "label": "Gigotage bizarre",
         "autour": {
-          "radiusMeters": {
+          "radiusM": {
             "dice": {
               "n": 1,
               "sides": 10
@@ -7233,7 +7233,7 @@
           }
         ],
         "autour": {
-          "radiusMeters": 10,
+          "radiusM": 10,
           "onlyGroups": [
             "orcs-et-gobelins"
           ],
@@ -7357,7 +7357,7 @@
         "max": null,
         "label": "Les têt’ boum boum !",
         "autour": {
-          "radiusMeters": 10,
+          "radiusM": 10,
           "onlyGroups": [
             "orcs-et-gobelins"
           ],

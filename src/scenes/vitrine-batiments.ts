@@ -46,7 +46,7 @@ function vitrineBody(
     style,
     storeys: [{ id: `${id}-z0`, z: 0, parts: [{ id: `${id}-volume`, foot }], roomZoneIds: [roomId] }],
     facades: [],
-    masses: [{ id: `toit-${id}`, z: 0, footprint: [{ ...foot }], levels: 1, profile: 'gable' as const, ridge: 'x' as const, pitchDeg: 42, material }],
+    masses: [{ id: `toit-${id}`, z: 0, footprint: [{ ...foot }], niveaux: 1, profile: 'gable' as const, ridge: 'x' as const, pitchDeg: 42, material }],
   };
 }
 

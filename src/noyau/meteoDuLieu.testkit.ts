@@ -10,10 +10,10 @@ import { ID_DE_LA_COMPAGNIE_DU_GROUPE } from './compagnies';
 export const MALADIE_DE_TEST = {
   id: idDeFixture('maladie', 'rhume-de-test'), type: 'maladies', label: 'Rhume de test', source: { book: 'livre-meteo-de-test', page: 1 },
   contractDifficulty: 'intermediaire',
-  incubation: { dice: { n: 1, sides: 10 }, unit: 'hours' },
-  duration: { dice: { n: 1, sides: 10 }, unit: 'days' },
+  incubation: { dice: { n: 1, sides: 10 }, unite: 'hours' },
+  duration: { dice: { n: 1, sides: 10 }, unite: 'days' },
   symptoms: [],
-  reExposition: { prolonge: { dice: { n: 1, sides: 10 }, unit: 'days' } },
+  reExposition: { prolonge: { dice: { n: 1, sides: 10 }, unite: 'days' } },
 } as const satisfies NonNullable<LivreDeTest['maladies.json']>[number];
 
 /** La suite d'un échec d'Exposition des températures de fixture : la maladie de fixture contractée au cours d'une Étape

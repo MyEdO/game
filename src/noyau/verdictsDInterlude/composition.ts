@@ -407,5 +407,5 @@ export function refusDAcquitterUneFaveur(s: EtatDInterlude, heroId: string, favo
   const favor = (s.favors ?? []).find((f) => f.id === favorId && f.heroId === heroId);
   if (!favor) return { motif: 'faveurNonDue', qui: nomDuHeros(s, heroId) };
   if (favor.sens === 'acquise') return { motif: 'faveurDueAuHeros' };
-  return favorRequiredActivities(favor.level) == null ? { motif: 'faveurImportanteHorsActivite' } : null;
+  return favorRequiredActivities(favor.niveau) == null ? { motif: 'faveurImportanteHorsActivite' } : null;
 }

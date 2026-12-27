@@ -18,7 +18,7 @@ const CAT = catalogueAvec({
   'trappings.json': [{
     id: BATON, type: 'trappings', accord: 'masculin', availability: null, price: null, label: 'Bâton de test', categorie: 'melee', subType: null, hands: 2, enc: 2, reach: 'Longue',
     damage: { plusBF: true, flat: 4 }, specsSource: 'arcaneDomains', qualities: [], source: LIVRE,
-    effects: [{ trigger: 'onHorloge', tousLes: { jours: 1 }, on: 'soi', flow: { kind: 'si', condition: { kind: 'domaineDeLObjet', parmi: [NOIR.id] }, alors: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'corruptionExposure', level: 'mineure', nature: 'physique' }] } } } }] as never,
+    effects: [{ trigger: 'onHorloge', tousLes: { jours: 1 }, on: 'soi', flow: { kind: 'si', condition: { kind: 'domaineDeLObjet', parmi: [NOIR.id] }, alors: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'corruptionExposure', niveau: 'mineure', nature: 'physique' }] } } } }] as never,
   }],
 });
 
@@ -34,7 +34,7 @@ const expositions = (spec: string, jours: number) => {
     banc.getState().avancerLHorloge(MINUTES_PER_DAY);
     const dues = corruptionsDues(banc.getState());
     banc.setState({ pendingCascade: null, suspendedCascades: [] });
-    return dues.map((p) => p.level);
+    return dues.map((p) => p.niveau);
   });
 };
 

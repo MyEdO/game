@@ -15030,7 +15030,7 @@
             "renversement",
             "traversee"
           ],
-          "tailles": [
+          "sizes": [
             "enorme",
             "monstrueuse"
           ],
@@ -15100,7 +15100,7 @@
             "renversement",
             "traversee"
           ],
-          "tailles": [
+          "sizes": [
             "moyenne",
             "grande"
           ],
@@ -15114,7 +15114,7 @@
         }
       ],
       "eboulement": {
-        "rayonM": 3,
+        "radiusM": 3,
         "flow": {
           "kind": "test",
           "test": {
@@ -15609,7 +15609,7 @@
     "runesNaines": {
       "parObjet": 3,
       "majeuresParObjet": 1,
-      "voisinageMeters": 100,
+      "voisinageM": 100,
       "defauts": {
         "id": "defauts-runiques"
       }
@@ -15691,7 +15691,7 @@
               "ops": [
                 {
                   "op": "corruptionExposure",
-                  "level": "mineure",
+                  "niveau": "mineure",
                   "nature": "spirituelle",
                   "difficulty": "intermediaire",
                   "align": "slaanesh"

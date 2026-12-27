@@ -38,11 +38,11 @@ import { PASSE } from './laissezPasser.testkit';
 const ops = (on: 'target' | 'caster', ...liste: object[]) => ({ kind: 'effet', effet: { type: 'ops', on, ops: liste } });
 const etat = (id: string, plus: object = {}) => ({ op: 'condition', id: { id }, value: 1, ...plus });
 const perdre = (amount: number) => ({ op: 'wounds', amount, ignoreTB: true, ignoreAP: true });
-const ZONE = { op: 'zone', shape: 'disc', radiusMeters: 2 };
+const ZONE = { op: 'zone', shape: 'disc', radiusM: 2 };
 const option = (id: string, dr: number, champs: object) => ({ id, label: `Option ${id}`, dr, ...champs });
 const AVEUGLE_AU_LANCEUR = { kind: 'compare', subject: { who: 'caster', condition: 'aveugle' }, op: '>=', value: 1 };
 const sort = (nom: string, surincantation: object[], champs: object = {}): EntreeVivante<SpellData> => sortDeTest(nom, {
-  cn: 2, range: { kind: 'distance', value: 10, unit: 'm' }, target: { kind: 'count', n: 1 }, surincantation, ...champs,
+  cn: 2, range: { kind: 'distance', value: 10, unite: 'm' }, target: { kind: 'count', n: 1 }, surincantation, ...champs,
 } as Partial<SpellData>);
 
 const PAYANT = sort('payant', [
@@ -54,7 +54,7 @@ const A_ECHELLE = sort('a-echelle', [
   { options: [option('remplace', 2, { remplace: true, effects: ops('target', etat('assourdi')) }), option('plus', 2, { effects: ops('target', etat('sonne')) })] },
 ], { duration: { kind: 'rounds', value: 3 }, effects: ops('target', etat('aveugle', { valuePerSL: { every: 1, amount: 1, de: 'option' } })) });
 const CHANGEANT = sort('changeant', [{ options: [
-  option('portee', 1, { sort: { range: { kind: 'distance', value: 40, unit: 'm' } } }),
+  option('portee', 1, { sort: { range: { kind: 'distance', value: 40, unite: 'm' } } }),
   option('cibles', 2, { sort: { target: { kind: 'count', n: 3 } } }),
   option('duree', 1, { sort: { duration: { kind: 'rounds', value: 9 } } }),
   option('instant', 1, { sort: { duration: { kind: 'instant' } } }),
@@ -80,9 +80,9 @@ const REPETE = sort('repete', [{ price: [perdre(5)], options: [
 ] }]);
 const PAR_CIBLE = sort('par-cible', [{ options: [option('un-de-plus', 1, { chaque: true, ajoute: { cibles: 1 } }), option('trois', 1, { sort: { target: { kind: 'count', n: 3 } } })] }],
   { effects: ops('target', etat('aveugle')) });
-const PAR_ROUND = sort('par-round', [{ options: [option('plus-long', 1, { chaque: true, ajoute: { duree: 2 } })] }], { ...ROUNDS, effects: ops('target', FORCE) });
+const PAR_ROUND = sort('par-round', [{ options: [option('plus-long', 1, { chaque: true, ajoute: { duration: 2 } })] }], { ...ROUNDS, effects: ops('target', FORCE) });
 const EN_AURA = sort('en-aura', [{ options: [option('plus-large', 1, { chaque: true, ajoute: { zone: { bonusOf: 'agilite' } } })] }],
-  { ...ROUNDS, range: { kind: 'self' }, target: { kind: 'area', span: 'radius', meters: 4 }, effects: ops('target', FORCE) });
+  { ...ROUNDS, range: { kind: 'self' }, target: { kind: 'area', span: 'radius', metres: 4 }, effects: ops('target', FORCE) });
 const CUMULE = (nom: string, champs: object = {}) => sort(nom, [{ options: [
   option('fort', 1, { chaque: true, effects: ops('target', FORCE) }),
   option('peur', 1, { chaque: true, max: 3, effects: ops('target', { op: 'indiceMod', trait: { id: 'peur' }, amount: 1 }) }),
@@ -558,7 +558,7 @@ describe('Le moteur prend l’option qui gagne le plus par DR (aiOvercastPlan)',
   });
 
   it('une option qui élargit la Zone d’Effet se juge sur ceux qu’elle couvre depuis le centre choisi', () => {
-    const zone = (meters: number) => ({ target: { kind: 'area', span: 'radius', meters } });
+    const zone = (metres: number) => ({ target: { kind: 'area', span: 'radius', metres } });
     const autre = combattantDeTest({ id: 'h2', label: 'h2', kind: 'heros', pos: { x: 4, y: 0 } });
     const ia = combattantDeTest({ id: 'ia', label: 'IA', kind: 'ennemi', pos: { x: 0, y: 5 } });
     const large = sort('ia', [{ options: [option('large', 2, { sort: zone(8) })] }], { ...zone(2), effects: ops('target', etat('extenue')) }) as SpellData;

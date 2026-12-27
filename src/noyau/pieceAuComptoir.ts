@@ -161,7 +161,7 @@ export function pieceEnVue(s: Jeu, m: MerchantState, cat: Catalogue): PieceEnVue
     composition, objet, prix: prixPour(client),
     essais: objet ? destinatairesDesAchats(s, m, cat).map((h) => ({ ...essaiDUnMembre(s, h, objet, [], cat), prix: prixPour(h), refus: refusDuCommanditaire(s, m, h), auPanier: 0 })) : [],
     semaines: composition.ouvrage === undefined ? null : semainesDeCreation(composition.ouvrage, cat) * garanti(commandeDOuvrage(def), def.id, 'commande de l’ouvrage').facteurDeDelai,
-    activites: activitesDeLEntree(def, client, cat), faveur: faveur?.level ?? null, chances: chancesDe(cat)(def), refus: refusDeLaPiece(s, m, cat) ?? null,
+    activites: activitesDeLEntree(def, client, cat), faveur: faveur?.niveau ?? null, chances: chancesDe(cat)(def), refus: refusDeLaPiece(s, m, cat) ?? null,
   };
 }
 

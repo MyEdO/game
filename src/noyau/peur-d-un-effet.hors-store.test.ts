@@ -39,7 +39,7 @@ import type { Combatant, EffectSource } from '../engine/types';
 const peur = (indice: number) => ({ kind: 'effet', effet: { type: 'ops', on: 'target', ops: [opPsy.pose('peur', { indice })] } });
 /** VDM 08 l.374 */
 const OMBRE = sortDeTest('ombre-de-test', {
-  label: 'Ombre', effects: { kind: 'si', condition: { kind: 'slThreshold', op: '>=', value: 4, de: 'option' }, alors: peur(3), sinon: peur(1) }, range: { kind: 'distance', value: 30, unit: 'm' }, target: { kind: 'area', span: 'diameter', meters: 6 },
+  label: 'Ombre', effects: { kind: 'si', condition: { kind: 'slThreshold', op: '>=', value: 4, de: 'option' }, alors: peur(3), sinon: peur(1) }, range: { kind: 'distance', value: 30, unite: 'm' }, target: { kind: 'area', span: 'diameter', metres: 6 },
   duration: { kind: 'rounds', value: 2 },
 } as never);
 /** VDM 09 l.299-303 */

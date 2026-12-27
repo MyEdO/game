@@ -180,7 +180,7 @@ describe('Consult an Expert : l’entrée d’offre portée par qui consulte (CR
   /** Le niveau de la Faveur que la branche de réussite doit à l'expert, lu dans la donnée. */
   const NIVEAU = ((): string | undefined => {
     let niveau: string | undefined;
-    walkFlow(CONSULTER.flow!, (n) => (n.kind === 'effet' && n.effet.type === 'grantFavor' ? ((niveau = n.effet.level), 'stop') : undefined));
+    walkFlow(CONSULTER.flow!, (n) => (n.kind === 'effet' && n.effet.type === 'grantFavor' ? ((niveau = n.effet.niveau), 'stop') : undefined));
     return niveau;
   })();
   /** A, puis B qui consulte : B n'est pas le premier du groupe. */
@@ -195,7 +195,7 @@ describe('Consult an Expert : l’entrée d’offre portée par qui consulte (CR
     ouvrir(banc);
     const avant = banc.getState().interlude!.perHero.B.left;
     chercherUnExpert(banc, 'B', CONSULTER.id, reussi);
-    expect([hB(banc).expertConnu?.niveau, banc.getState().favors?.map((f) => [f.heroId, f.level, f.sens]), freeRerollOf(hB(banc), 'savoir', true), avant - banc.getState().interlude!.perHero.B.left])
+    expect([hB(banc).expertConnu?.niveau, banc.getState().favors?.map((f) => [f.heroId, f.niveau, f.sens]), freeRerollOf(hB(banc), 'savoir', true), avant - banc.getState().interlude!.perHero.B.left])
       .toEqual([3, [['B', NIVEAU, 'due']], true, 1]);
     expect([hA(banc).expertConnu, freeRerollOf(hA(banc), 'savoir', true)]).toEqual([undefined, false]);
   });

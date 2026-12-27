@@ -1407,7 +1407,7 @@
                     "n": 1,
                     "sides": 10
                   },
-                  "unit": "days"
+                  "unite": "days"
                 },
                 "contraction": false
               }
@@ -1509,7 +1509,7 @@
                         "n": 1,
                         "sides": 10
                       },
-                      "unit": "days"
+                      "unite": "days"
                     },
                     "contraction": false
                   }

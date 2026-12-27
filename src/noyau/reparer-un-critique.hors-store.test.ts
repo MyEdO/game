@@ -187,7 +187,7 @@ describe('réparer à l’heure (MDG 13 l.692 ; MDG 14 l.116)', () => {
   });
 
   it('un inscrit ou un homme de troupe ne remplace pas l’expert s’il ne sait pas le Métier ; un grand navire, si : l’équipage s’y met aux mêmes heures', () => {
-    const grand = garanti(collectionDuCatalogue('vehicles', CAT).find((v) => v.ship && v.ship.lengthM > 40 && v.voies.some((x) => x.voie.id === 'maritime')), 'grand', 'grand navire').id;
+    const grand = garanti(collectionDuCatalogue('vehicles', CAT).find((v) => v.ship && v.ship.longueurM > 40 && v.voies.some((x) => x.voie.id === 'maritime')), 'grand', 'grand navire').id;
     ouvrir('escale', { vehicleId: grand, criticals: ['vergue-brisee'], crew: [{ role: 'mousse', count: 30 }] });
     expect(reparer('vergue-brisee')).toBe(540);
     expect(criticals()).toEqual([]);

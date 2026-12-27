@@ -8,10 +8,11 @@ import { cheminsDesProjetsLivres } from '../../guards/lib/projetsLivres.mjs';
 
 const canoniqueDeScene = (doc) => `${JSON.stringify(doc, null, 1)}\n`;
 
-/** Les documents du renommage : les jeux de données, le paquet de test, les projets livrés, la composition de Malepierre
+/** Les documents du renommage : les jeux de données, les villes, le paquet de test, les projets livrés, la composition de Malepierre
  *  et les textes d'ops des sorts qu'une migration passée pose. */
 const documentsDe = (racine) => [
   ...readdirSync(join(racine, 'src/data')).filter((f) => f.endsWith('.json')).map((f) => `src/data/${f}`),
+  ...readdirSync(join(racine, 'src/scenes/villes')).filter((f) => f.endsWith('.json')).map((f) => `src/scenes/villes/${f}`),
   'src/scenes/fixtures/paquet-de-test.json', 'projets/malepierre/composition.json',
   'scripts/migrations/entrees/2026-12-06-5332-narratives-des-sorts.json',
   ...cheminsDesProjetsLivres(racine),

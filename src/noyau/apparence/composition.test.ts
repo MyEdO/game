@@ -92,11 +92,11 @@ const cat = catalogueDeTest({
   ],
   'apparences.json': [{ id: FORME, type: 'apparences', label: 'Forme de test' }],
   'materials.json': [
-    { ...couleur, id: PEAU, label: 'Peau de test', color: '#eed4ac' },
-    { ...couleur, id: YEUX, label: 'Yeux de test', color: '#aa8988' },
-    { ...couleur, id: YEUX_VERTS, label: 'Yeux verts de test', color: '#22bb44' },
+    { ...couleur, id: PEAU, label: 'Peau de test', couleur: '#eed4ac' },
+    { ...couleur, id: YEUX, label: 'Yeux de test', couleur: '#aa8988' },
+    { ...couleur, id: YEUX_VERTS, label: 'Yeux verts de test', couleur: '#22bb44' },
     { id: 'composition-teinte', type: 'materials', domain: 'objet', label: 'Teinte d’objet de test', palette: {} },
-    { id: MATIERE_DE_DECOR, type: 'materials', domain: 'prop', label: 'Matière de décor de test', color: '#998866', roughness: 0.8, metalness: 0 },
+    { id: MATIERE_DE_DECOR, type: 'materials', domain: 'prop', label: 'Matière de décor de test', couleur: '#998866', roughness: 0.8, metalness: 0 },
   ],
   'presets-de-personnage.json': [preset],
   'props.json': [{
@@ -249,7 +249,7 @@ describe('cataloguesDeComposition', () => {
     expect(catalogues.tete).toEqual([{ id: TETE, label: 'Tête de test' }]);
     expect(catalogues.pieces.map((c) => c.id)).toEqual([CHEMISE, CEINTURE, GANTS, PLASTRON]);
     expect(catalogues.objets.map((c) => c.id)).toEqual([LAME, DAGUE, OBJET_VETU, ARMURE]);
-    expect(catalogues.nuancier).toEqual(collectionDuCatalogue('materials', cat).flatMap((m) => m.domain === 'couleur' ? [{ id: m.id, label: m.label, couleur: m.color }] : []));
+    expect(catalogues.nuancier).toEqual(collectionDuCatalogue('materials', cat).flatMap((m) => m.domain === 'couleur' ? [{ id: m.id, label: m.label, couleur: m.couleur }] : []));
     expect(catalogues.presets).toEqual([{ id: preset.id, label: preset.label, composition }]);
     expect(cataloguesDeComposition(catalogueDeTest({}))).toMatchObject({ tete: [], objets: [], presets: [], nuancier: [] });
   });

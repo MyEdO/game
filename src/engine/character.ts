@@ -263,7 +263,7 @@ export interface CompetenceDeCarriere {
 export function competencesDeCarriere(level: NiveauDeCarriere | undefined, hero: Combatant, specChoices: Record<AdresseDeCreation, string> = {}, cat: Catalogue = catalogueDuProcessus()): CompetenceDeCarriere[] {
   const out: CompetenceDeCarriere[] = [];
   const refs = level?.skills ?? [];
-  const slots = level ? skillSlots([level], level.level, cat) : [];
+  const slots = level ? skillSlots([level], level.niveau, cat) : [];
   const designations = Object.fromEntries(refs.flatMap((ref, i) => {
     const choisie = specChoices[adresseDeCreation.carriereCompetence(i)];
     return 'id' in ref && ref.choix != null && choisie ? [[slots[i].key, refKey(ref.id, choisie)]] : [];
@@ -534,7 +534,7 @@ function designerLeJoker(hero: Combatant, careerId: string, slot: CareerSlot, sl
  *  `designerLeJoker`) ; faute d'en tenir un, un Talent du Niveau tiré au dé (`talentTire`). Chaque tirage prend son flux
  *  de la graine `seed` (`fluxDuNiveau`). Mute `hero`. */
 function acheverLeNiveau(hero: Combatant, sp: Pick<SpeciesData, 'baseChar'>, careerId: string, levels: readonly NiveauDeCarriere[], entree: NiveauDeCarriere, seed: number, cat: Catalogue): void {
-  const niveau = entree.level;
+  const niveau = entree.niveau;
   const seuils = seuilsDAchevement(entree);
   const caracs = caracteristiquesDeLEspece(sp);
   for (const k of new Set(availableChars(levels, niveau).filter((k) => caracs.includes(k)))) {
@@ -616,7 +616,7 @@ export function createHero(opts: CreateHeroOptions, cat: Catalogue = catalogueDu
     utilisationParDefaut: (adresse, libres) => tirerUn(libres, fluxDuTirage.get(adresse) ?? fluxDeCreation(opts.seed, 'specialisations', adresse)),
   }, cat);
 
-  const suivant = levels.find((l) => l.level === niveau + 1)?.trappings ?? [];
+  const suivant = levels.find((l) => l.niveau === niveau + 1)?.trappings ?? [];
   const enSus = (opts.dotationsDuNiveauSuivant ?? []).map((i) => garanti(suivant[i], i, `dotation du Niveau ${niveau + 1} de « ${opts.careerId} »`));
   const refs = resolveTrappingChoices([...dotationsDuHeros({ species: speciesId }, opts.careerId, niveau, cat), ...dotationsEchangeables(enSus, { species: speciesId }, cat)], trappingChoices ?? {}, cat).map(({ ref }) => ref);
   const fluxDesPossessions = fluxDeCreation(opts.seed, 'possessions');
@@ -637,7 +637,7 @@ export function createHero(opts: CreateHeroOptions, cat: Catalogue = catalogueDu
     },
     niveau,
     // LDB 07 l.124, l.137
-    franchir: (hero) => { for (const l of levels.filter((x) => x.level < niveau)) acheverLeNiveau(hero, espece, opts.careerId, levels, l, opts.seed, cat); },
+    franchir: (hero) => { for (const l of levels.filter((x) => x.niveau < niveau)) acheverLeNiveau(hero, espece, opts.careerId, levels, l, opts.seed, cat); },
   }, cat);
   ecrireLesGrimoires(hero, cat);
   return hero;
@@ -660,11 +660,11 @@ export function heroDesChoix(choix: ChoixDuHeros, cat: Catalogue = catalogueDuPr
 function batirLeHeros(opts: ChoixDuHeros, source: SourceDeChoix | undefined, cat: Catalogue): Combatant {
   const sp = structuredClone(opts.espece); // #2097
   const levels = ligneDuHeros({ species: sp.id }, opts.careerId, cat);
-  const level = levels.find((l) => l.level === 1);
+  const level = levels.find((l) => l.niveau === 1);
   const specChoices = opts.specChoices ?? {};
   const niveau = source?.niveau ?? 1;
   if (!entreeDe('careers', opts.careerId, cat)) throw new Error(`Carrière inconnue : ${opts.careerId}`);
-  for (const n of [1, niveau]) if (!levels.some((l) => l.level === n)) throw new Error(`Niveau ${n} absent de la carrière « ${opts.careerId} » (LDB 07 l.137).`);
+  for (const n of [1, niveau]) if (!levels.some((l) => l.niveau === n)) throw new Error(`Niveau ${n} absent de la carrière « ${opts.careerId} » (LDB 07 l.137).`);
   const chars = { ...opts.characteristics };
 
   // 3b) 5 Augmentations gratuites sur les 3 Caractéristiques de carrière (LDB 05 l.459).
@@ -744,7 +744,7 @@ function batirLeHeros(opts: ChoixDuHeros, source: SourceDeChoix | undefined, cat
   // Désignations des emplacements de carrière utilisés à la création (cf. careerSlots) :
   // compétences « (Au choix) » ayant reçu des augmentations + talent de carrière à choix.
   const sSlots = skillSlots(levels, 1, cat);
-  const slotsDuNiveau = sSlots.filter((s) => s.level === 1);
+  const slotsDuNiveau = sSlots.filter((s) => s.niveau === 1);
   for (const { adresse, designee } of allouees) {
     const i = (level?.skills ?? []).findIndex((_, j) => adresseDeCreation.carriereCompetence(j) === adresse);
     const slot = slotsDuNiveau[i];

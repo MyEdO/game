@@ -87,7 +87,7 @@ export function poursuivreLaReparationAuPort(get: Get, set: Set, steps: readonly
   const { constructeurDEscale } = vessel;
   if (constructeurDEscale) {
     const { applique, payee } = conclureLaReparationAuPort(get, set);
-    if (payee) ouvrirLesTravaux(get, set, constructeurDEscale.duree, REPARATIONS_AU_PORT());
+    if (payee) ouvrirLesTravaux(get, set, constructeurDEscale.duration, REPARATIONS_AU_PORT());
     return { applique };
   }
   const { dice } = reparationMaritime(cat).testHours;

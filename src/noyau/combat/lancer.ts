@@ -176,7 +176,7 @@ export function lierLesDesDuSort(spell: SortJoue, caster: Combatant, cat: Catalo
  *  VDM 05 l.302 ; HEPG 42 l.163 ; LDB 46 l.101 */
 export function deDuSortDu(spell: SortJoue, caster: Combatant, cat: Catalogue, garanti = false): { cle: string; spec: DiceSpec; label: PlayerText } | undefined {
   if (garanti && toucheSansJet(spell) && !spell.localisation && spell.desDuSort?.localisation === undefined) return { cle: 'localisation', spec: DE_CENT, label: tr('step.localisation') };
-  const duree = vortexDuSort(spell.effects)?.duree ?? spell.duration;
+  const duree = vortexDuSort(spell.effects)?.duration ?? spell.duration;
   if (duree?.kind === 'clock' && duree.de && spell.desDuSort?.duree === undefined) return { cle: 'duree', spec: duree.de, label: tr('sort.dureeDuSort', { sort: spell.label }) };
   const lie = lierLesDesDuSort({ ...spell }, caster, cat);
   return lie && { ...lie, label: tr('eff.valeurLiee.de', { label: spell.label }) };
@@ -435,7 +435,7 @@ export function mesuresDuRebond(get: Get, caster: Combatant, spell: SortJoue, ch
   const longueur = chaine.enLigne ? spellRangeTiles({ ...spell, range: (spell.initiales ?? spell).range }, caster, echelle, catalogue) : null;
   return {
     ...(longueur !== null && caster.pos && premiere?.pos ? { ligne: casesDeLaZdE({ ...formeDeLigne(1, 0, echelle), longueur }, caster.pos, premiere.pos, premiere.pos.z, scene) } : {}),
-    hopTiles: porteeEnCases(Math.max(0, valeurSansTirage(chaine.hopMeters, caster, catalogue)), echelleDe(scene)),
+    hopTiles: porteeEnCases(Math.max(0, valeurSansTirage(chaine.hopM, caster, catalogue)), echelleDe(scene)),
     initialRange: chaine.dansLaPortee ? spellRangeTiles({ ...spell, range: (spell.initiales ?? spell).range }, caster, echelleDe(scene), catalogue) : null,
   };
 }
@@ -588,7 +588,7 @@ export function poserLesVortex(get: Get, set: SetFn, caster: Combatant, lancer: 
   const zone = zoneDeLOp(get, caster, pz, spell.label, { tiles, altitude: depart.altitude }, depart, dureeDeLaZone(spell, lancer.duree), { drDIncantation: res.sl, drDOption: lancer.drDOption }, sourceDuLancer(caster.id, spell, res.sl), spell.domainId?.id);
   logLines.push(...invoquerLesVortex(get, set, caster, zone, {
     centre: { ...depart }, rayon: forme.rayon, deplaceAu: battle.round - (pz.vortex.auPoint ? 1 : 0), mouvement: pz.vortex,
-    lancer: structuredClone(pz.vortex.duree ? { ...lancer, duree: dureeDuLancer(get, caster, { ...spell, duration: pz.vortex.duree }, res.sl) } : lancer), // #2097
+    lancer: structuredClone(pz.vortex.duration ? { ...lancer, duree: dureeDuLancer(get, caster, { ...spell, duration: pz.vortex.duration }, res.sl) } : lancer), // #2097
     ...(spell.duration?.kind === 'instant' ? { ephemere: true } : {}),
   }));
 }

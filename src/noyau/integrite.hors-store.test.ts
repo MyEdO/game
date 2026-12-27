@@ -45,9 +45,9 @@ const CAT = catalogueAvec({
       risques: [
         { id: 'secousse', label: 'Secousse', actes: ['secousse'], issues: ['degradation', 'eboulement', 'effondrement'] },
         { id: 'lourde', label: 'Arme lourde', actes: ['attaque'], qualities: ['lourde-du-banc' as never], issues: ['effondrement', 'effondrement', 'effondrement'] },
-        { id: 'geste', label: 'Geste', actes: ['maladresse', 'course', 'renversement'], tailles: ['moyenne'], issues: ['aucune', 'degradation', 'eboulement'] },
+        { id: 'geste', label: 'Geste', actes: ['maladresse', 'course', 'renversement'], sizes: ['moyenne'], issues: ['aucune', 'degradation', 'eboulement'] },
       ],
-      eboulement: { rayonM: 2, flow: { kind: 'test', test: { skill: { id: 'esquive' }, difficulty: 'intermediaire' }, reussite: { kind: 'sequence', etapes: [] }, echec: coup(5) } },
+      eboulement: { radiusM: 2, flow: { kind: 'test', test: { skill: { id: 'esquive' }, difficulty: 'intermediaire' }, reussite: { kind: 'sequence', etapes: [] }, echec: coup(5) } },
       effondrement: {
         flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'wounds', amount: 7, ignoreTB: true, ignoreAP: true }, { op: 'condition', id: { id: A_TERRE }, value: 1 }] } },
         degagement: { voies: [{ skill: { id: 'resistance' }, difficulty: 'accessible' }, { skill: { id: 'savoir', spec: 'geologie' }, difficulty: 'accessible' }], drCible: 6 },

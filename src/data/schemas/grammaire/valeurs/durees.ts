@@ -23,9 +23,9 @@ export type PeriodeDHorloge = z.infer<typeof periodeDHorlogeSchema>;
 /** `ConsumableDuration` (`src/engine/consumables.ts`) — UNE durée par objet (minutes/heures/jours). */
 export const consumableDurationSchema = nommerChamps(z.strictObject({
   minutes: formulaSchema.optional(),
-  hours: formulaSchema.optional(),
-  days: formulaSchema.optional(),
-}).refine((d) => d.minutes !== undefined || d.hours !== undefined || d.days !== undefined, { message: 'La durée d’un consommable se dit en minutes, en heures ou en jours.' }), { minutes: { label: 'Minutes' }, hours: { label: 'Heures' }, days: { label: 'Jours' } });
+  heures: formulaSchema.optional(),
+  jours: formulaSchema.optional(),
+}).refine((d) => d.minutes !== undefined || d.heures !== undefined || d.jours !== undefined, { message: 'La durée d’un consommable se dit en minutes, en heures ou en jours.' }), { minutes: { label: 'Minutes' }, heures: { label: 'Heures' }, jours: { label: 'Jours' } });
 
 /** `RegimeDeDose` (`src/engine/consumables.ts`). LDB 72 l.22-30 ; #4839 */
 export const periodeDeDoseSchema = enumNomme({

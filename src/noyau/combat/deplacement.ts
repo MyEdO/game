@@ -827,12 +827,12 @@ export type AttackPlan =
   | { kind: 'bloque'; reason: RaisonDuRefus };
 
 /** Les cibles qu'un projectile de la volée peut toucher, la principale d'abord : elle, puis les adversaires du tireur à
- *  `rayonMeters` d'elle et dans sa Ligne de vue. ADE II 04 l.287 */
-export function ciblesDeLaVolee(get: Get, attacker: Combatant, principale: Combatant, rayonMeters: number): Combatant[] {
+ *  `radiusM` d'elle et dans sa Ligne de vue. ADE II 04 l.287 */
+export function ciblesDeLaVolee(get: Get, attacker: Combatant, principale: Combatant, radiusM: number): Combatant[] {
   const { battle, scene, catalogue: cat } = get();
   if (!battle || !attacker.pos || !principale.pos) return [];
   return combatantsWithinRadius(
-    scene, principale.pos, principale.altitude, porteeEnCases(rayonMeters, echelleDe(scene)), battle.combatants,
+    scene, principale.pos, principale.altitude, porteeEnCases(radiusM, echelleDe(scene)), battle.combatants,
     (c) => (c === principale ? !isOutOfAction(c, cat) : peutPrendrePourCible(attacker, c, cat)) && !refusDuDetourne(get, attacker, c) && !cibleMasquee(get, attacker, c)
       && !motifDeSeparation(get().battle?.combatants ?? [], attacker, c, cat, attacker.mannedPoste?.item.uid),
     (_centre, c) => distanceDeCombat(scene, principale, c, cat),

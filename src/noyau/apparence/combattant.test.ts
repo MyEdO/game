@@ -145,15 +145,15 @@ const cat = catalogueDeTest({
   ],
   'mutations.json': [{ ...mutation, formesDeTete: { visage_inverse: 0.8 } }],
   'materials.json': [
-    { id: PEAU, type: 'materials', domain: 'couleur', label: 'Peau de test', color: '#c8a07a' },
-    { id: CHEVEUX, type: 'materials', domain: 'couleur', label: 'Cheveux de test', color: '#5a3a24' },
-    { id: AUTRE_TEINTE, type: 'materials', domain: 'couleur', label: 'Autre teinte de test', color: '#20304a' },
+    { id: PEAU, type: 'materials', domain: 'couleur', label: 'Peau de test', couleur: '#c8a07a' },
+    { id: CHEVEUX, type: 'materials', domain: 'couleur', label: 'Cheveux de test', couleur: '#5a3a24' },
+    { id: AUTRE_TEINTE, type: 'materials', domain: 'couleur', label: 'Autre teinte de test', couleur: '#20304a' },
   ],
   'vehicles.json': [
     {
       id: COQUE, type: 'vehicles', label: 'Coque de test', source: SOURCE,
       hull: { char: { endurance: 40, B: 40 }, bodyShape: 'vehicule', footprint: 4 }, voies: [{ voie: { id: 'maritime' } }],
-      manoeuvre: 1, ship: { crew: 1, lengthM: 4, capacity: 1, traits: [] },
+      manoeuvre: 1, ship: { crew: 1, longueurM: 4, capacity: 1, traits: [] },
     },
     { id: BILLET, type: 'vehicles', label: 'Passage de test', travel: { movement: 3, classes: [] }, voies: [{ voie: { id: 'terrestre' } }], source: SOURCE },
   ],

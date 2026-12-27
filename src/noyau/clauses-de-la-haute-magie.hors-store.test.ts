@@ -39,7 +39,7 @@ const ERRE = { op: 'loseTurn' };
 const guide = (champs: object) => declencher({ effet: EGARE, commeLEffet: EGARE, ...champs },
   effet('onTurnStart', { kind: 'si', condition: { kind: 'not', of: { kind: 'effetDurable', id: MENE } }, alors: feuilleDOps('target', ERRE) }),
   effet('onTurnEnd', { kind: 'test', test: { skill: { id: 'commandement' }, difficulty: 'accessible', jeteur: 'auteur' }, echec: RIEN,
-    reussite: feuilleDOps('target', declencher({ effet: MENE, commeLEffet: EGARE }, effet('onTurnStart', feuilleDOps('target', { op: 'push', meters: 4, direction: 'auChoix' }, ERRE)))) }));
+    reussite: feuilleDOps('target', declencher({ effet: MENE, commeLEffet: EGARE }, effet('onTurnStart', feuilleDOps('target', { op: 'push', metres: 4, direction: 'auChoix' }, ERRE)))) }));
 const orientation = (rate: object) => effet('onTurnStart', { kind: 'test', test: { skill: { id: 'orientation' }, difficulty: 'tresDifficile', menace: 'magie' }, reussite: RIEN, echec: feuilleDOps('target', ERRE, rate) });
 const encore = (e: object) => declencher({ effet: EGARE, commeLEffet: EGARE }, e);
 const egarer = (champs: object = {}) => feuilleDOps('target', declencher({ effet: EGARE }, orientation(encore(orientation(encore(orientation(guide(champs))))))));
@@ -60,7 +60,7 @@ const BANNIT = sortEnCombat('bannit', perdre({ jours: 1001 }), TUE);
 const VISE = sortEnCombat('vise', feuilleDOps('target', { op: 'narrative', text: 'vise' }), { duration: { kind: 'instant' }, target: { kind: 'count', n: 1, corps: true } });
 
 const PANIQUE = sortEnCombat('panique', feuilleDOps('target', { op: 'sansVoix' }, declencher({},
-  effet('onTurnStart', feuilleDOps('target', { op: 'push', meters: 4, direction: 'E', impact: { damage: 'distance', attaque: true } }, { op: 'loseTurn' })))), LONGS);
+  effet('onTurnStart', feuilleDOps('target', { op: 'push', metres: 4, direction: 'E', impact: { damage: 'distance', attaque: true } }, { op: 'loseTurn' })))), LONGS);
 
 const SORTS = [CHUTE, SOUFFLE, MIRAGE, MIRAGE_LONG, BRULE, POUDROIE, BANNIT, VISE, PANIQUE];
 const ouvrir = (cible: SurchargeDeCombattant = {}, autres: Combatant[] = []) => ouvrirLeCombatDeSorts(SORTS, cible, autres);

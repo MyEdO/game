@@ -32,7 +32,7 @@ import { fenetreDIncantation } from './fenetreDIncantation';
 import { emptyScene } from './monde/scene';
 import { poserLesSorts, sortDeTest } from './sortDeTest.testkit';
 
-const UNE_CIBLE = { range: { kind: 'distance', value: 40, unit: 'm' }, target: { kind: 'count', n: 1 } } as const;
+const UNE_CIBLE = { range: { kind: 'distance', value: 40, unite: 'm' }, target: { kind: 'count', n: 1 } } as const;
 const ops = (on: 'target' | 'caster', ...liste: object[]) => ({ kind: 'effet', effet: { type: 'ops', on, ops: liste } });
 const sort = (nom: string, effects: object, champs: Partial<SpellData> = {}): EntreeVivante<SpellData> =>
   sortDeTest(nom, { cn: 2, ...UNE_CIBLE, effects, ...champs } as Partial<SpellData>);
@@ -45,7 +45,7 @@ const MIRACLE = sort('miracle-aveuglant', ops('target', AVEUGLE), { family: 'inv
 const SANS_OPTION = sort('sans-option', ops('target', { op: 'condition', id: { id: 'aveugle' }, value: 0, valuePerSL: { every: 1, amount: 1 } }), { duration: { kind: 'rounds', value: 3 } });
 const PROJECTILE = sort('projectile-a-option', { kind: 'sequence', etapes: [] }, { missile: true, damage: 1, damagePerSL: { every: 2, amount: 2, de: 'option' } });
 const PROJECTILE_AVEUGLANT = sort('projectile-aveuglant', ops('target', AVEUGLE), { missile: true, damage: 1 });
-const MUR = sort('mur-a-option', ops('caster', { op: 'zone', shape: 'wall', lengthMeters: 2, lengthPerSL: { every: 2, formule: 2, de: 'option' } }), { duration: { kind: 'rounds', value: 3 } });
+const MUR = sort('mur-a-option', ops('caster', { op: 'zone', shape: 'wall', longueurM: 2, lengthPerSL: { every: 2, formule: 2, de: 'option' } }), { duration: { kind: 'rounds', value: 3 } });
 const DANS_L_ECHEC = sort('option-dans-l-echec', {
   kind: 'test', test: { characteristic: 'endurance', difficulty: 'intermediaire' }, reussite: ops('target', AVEUGLE), echec: ops('target', AVEUGLE),
 });

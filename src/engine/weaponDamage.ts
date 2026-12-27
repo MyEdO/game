@@ -50,11 +50,11 @@ export function effectiveRange(range: WeaponRangeSpec | null | undefined, strBon
 }
 
 /** Applique le modificateur de la MUNITION sélectionnée à la Portée déjà résolue de l'arme (mètres, LDB 62
- *  colonne « Portée ») : `{ mult }` → `round(rangeM * mult)` (« Moitié de l'arme » = ×0.5) ; `{ add }` →
+ *  colonne « Portée ») : `{ facteur }` → `round(rangeM * facteur)` (« Moitié de l'arme » = ×0.5) ; `{ add }` →
  *  `max(0, rangeM + add)` (± mètres) ; mod absent/null OU arme sans Portée (`rangeM` null) → inchangé. */
 export function applyAmmoMod(rangeM: number | null, mod: AmmoRangeMod | null | undefined): number | null {
   if (rangeM == null || mod == null) return rangeM;
-  return 'mult' in mod ? Math.round(rangeM * mod.mult) : Math.max(0, rangeM + mod.add);
+  return 'facteur' in mod ? Math.round(rangeM * mod.facteur) : Math.max(0, rangeM + mod.add);
 }
 
 /** Portée EFFECTIVE de l'arme avec la munition sélectionnée : `applyAmmoMod(effectiveRange(weapon.range,

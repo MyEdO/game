@@ -3541,7 +3541,7 @@
       {
         "id": "informateurs-ecoutes",
         "label": "Informateurs écoutés",
-        "duree": {
+        "duration": {
           "borne": "cloture",
           "n": 1
         }
@@ -5301,7 +5301,7 @@
       {
         "id": "informateurs-ecoutes",
         "label": "Informateurs écoutés",
-        "duree": {
+        "duration": {
           "borne": "cloture",
           "n": 1
         }
@@ -5856,7 +5856,7 @@
       {
         "id": "informateurs-ecoutes",
         "label": "Informateurs écoutés",
-        "duree": {
+        "duration": {
           "borne": "cloture",
           "n": 1
         }
@@ -5875,7 +5875,7 @@
             "ops": [
               {
                 "op": "faveurAcquise",
-                "level": "mineure",
+                "niveau": "mineure",
                 "sens": "due"
               },
               {
@@ -7818,7 +7818,7 @@
       {
         "id": "commis-en-recherche",
         "label": "Commis envoyés en recherche",
-        "duree": {
+        "duration": {
           "borne": "cloture",
           "n": 1
         }
@@ -7826,7 +7826,7 @@
       {
         "id": "informateurs-ecoutes",
         "label": "Informateurs écoutés",
-        "duree": {
+        "duration": {
           "borne": "cloture",
           "n": 1
         }
@@ -8098,7 +8098,7 @@
       {
         "id": "guet-corrompu",
         "label": "Guet corrompu",
-        "duree": {
+        "duration": {
           "borne": "cloture",
           "n": 1
         },
@@ -8118,7 +8118,7 @@
       {
         "id": "repaire-perdu",
         "label": "Repaire perdu",
-        "duree": {
+        "duration": {
           "borne": "aventure",
           "n": 3
         },
@@ -8132,7 +8132,7 @@
       {
         "id": "repression",
         "label": "Répression du Guet",
-        "duree": {
+        "duration": {
           "borne": "cloture",
           "n": 1
         },
@@ -8143,7 +8143,7 @@
       {
         "id": "coup-d-eclat",
         "label": "Coup d’éclat",
-        "duree": {
+        "duration": {
           "borne": "cloture",
           "n": 1
         }
@@ -8151,7 +8151,7 @@
       {
         "id": "profil-bas",
         "label": "Profil bas",
-        "duree": {
+        "duration": {
           "borne": "cloture",
           "n": 1
         },
@@ -8167,7 +8167,7 @@
       {
         "id": "marche-tari",
         "label": "Marché tari",
-        "duree": {
+        "duration": {
           "borne": "cloture",
           "n": 1
         }
@@ -8175,7 +8175,7 @@
       {
         "id": "clemence",
         "label": "Clémence du chef",
-        "duree": {
+        "duration": {
           "borne": "aventure",
           "n": 1
         },
@@ -8186,7 +8186,7 @@
       {
         "id": "pretre",
         "label": "Prêtre de Ranald",
-        "duree": {
+        "duration": {
           "borne": "cloture",
           "n": 1
         }
@@ -8198,7 +8198,7 @@
       {
         "id": "appui-du-guet",
         "label": "Le Guet contre le rival",
-        "duree": {
+        "duration": {
           "borne": "cloture",
           "n": 1
         }
@@ -8210,7 +8210,7 @@
       {
         "id": "affaire-classee",
         "label": "Affaire classée",
-        "duree": {
+        "duration": {
           "borne": "cloture",
           "n": 1
         }
@@ -8222,7 +8222,7 @@
       {
         "id": "nouveau-marche",
         "label": "Nouveau marché",
-        "duree": {
+        "duration": {
           "borne": "cloture",
           "n": 1
         }
@@ -8230,7 +8230,7 @@
       {
         "id": "territoire-cede",
         "label": "Territoire cédé",
-        "duree": {
+        "duration": {
           "borne": "cloture",
           "n": 1
         },
@@ -8257,7 +8257,7 @@
       {
         "id": "treve",
         "label": "Paix des gangs",
-        "duree": {
+        "duration": {
           "borne": "cloture",
           "n": 5
         },
@@ -8266,7 +8266,7 @@
       {
         "id": "regicide",
         "label": "Succession contestée",
-        "duree": {
+        "duration": {
           "borne": "cloture",
           "n": 1
         },
@@ -8277,7 +8277,7 @@
       {
         "id": "protection",
         "label": "Protection contre le Guet",
-        "duree": {
+        "duration": {
           "borne": "aventure",
           "n": 1
         }
@@ -8285,7 +8285,7 @@
       {
         "id": "guet-dans-l-embarras",
         "label": "Le Guet dans l’embarras",
-        "duree": {
+        "duration": {
           "borne": "aventure",
           "n": 1
         }
@@ -8362,7 +8362,7 @@
       {
         "id": "homme-perdu",
         "label": "Lieutenant perdu",
-        "duree": {
+        "duration": {
           "borne": "cloture",
           "n": 1
         },
@@ -8377,7 +8377,7 @@
       {
         "id": "bon-camp",
         "label": "Camp bien tenu",
-        "duree": {
+        "duration": {
           "borne": "cloture",
           "n": 1
         },
@@ -9377,7 +9377,7 @@
                             }
                           }
                         },
-                        "factor": -240
+                        "facteur": -240
                       }
                     }
                   }
@@ -9890,7 +9890,7 @@
       {
         "id": "a-la-tache",
         "label": "Le propriétaire au fond",
-        "duree": {
+        "duration": {
           "borne": "semaine",
           "n": 1
         },
@@ -10293,7 +10293,7 @@
       {
         "id": "gestion",
         "label": "Dirigée par son propriétaire",
-        "duree": {
+        "duration": {
           "borne": "cloture",
           "n": 1
         }
@@ -10301,7 +10301,7 @@
       {
         "id": "entrain",
         "label": "Mineurs pleins d’entrain",
-        "duree": {
+        "duration": {
           "borne": "mois",
           "n": 1
         },
@@ -10321,7 +10321,7 @@
       {
         "id": "chomage",
         "label": "Mine inondée",
-        "duree": {
+        "duration": {
           "borne": "semaine",
           "n": 2
         }
@@ -10329,7 +10329,7 @@
       {
         "id": "deblaiement",
         "label": "Déblaiement",
-        "duree": {
+        "duration": {
           "borne": "semaine",
           "n": 1
         }
@@ -10337,7 +10337,7 @@
       {
         "id": "proces",
         "label": "Procès en cours",
-        "duree": {
+        "duration": {
           "borne": "mois",
           "n": 1
         }
@@ -10503,7 +10503,7 @@
           "alchimiste",
           "avocat"
         ],
-        "duree": {
+        "duration": {
           "borne": "mois",
           "n": 1
         }

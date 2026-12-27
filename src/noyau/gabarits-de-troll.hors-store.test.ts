@@ -25,7 +25,7 @@ import { corruptionDue } from './corruptionDue.testkit';
 const ops = (o: object[]) => ({ kind: 'effet', effet: { type: 'ops', on: 'target', ops: o } });
 const aLeTrait = (id: string) => ({ kind: 'has', who: 'target', what: 'trait', ref: { id } });
 const source = { book: 'tribes-and-tribulations', page: 88 };
-const exposition = (level: string) => [{ trigger: 'onHit', on: 'victime', flow: ops([{ op: 'corruptionExposure', level, nature: 'physique' }]) }];
+const exposition = (niveau: string) => [{ trigger: 'onHit', on: 'victime', flow: ops([{ op: 'corruptionExposure', niveau, nature: 'physique' }]) }];
 const sage = {
   kind: 'si', condition: { kind: 'horsDeSonTerrain' },
   alors: { kind: 'si', condition: { kind: 'not', of: aLeTrait('stupide') }, alors: ops([{ op: 'grantTrait', trait: { id: 'stupide' } }]) },
@@ -83,7 +83,7 @@ describe('Vomi corrupteur — le Trait que l’attaque de zone confère tire à 
   };
 
   it('la victime du Vomissement est exposée au niveau du Trait conféré', () => {
-    expect(vomir([{ id: 'vomissement', confere: [{ id: 'vomi-de-test' }] }, { id: 'souillure-de-test' }])).toMatchObject({ heroId: 'h', level: 'moderee' });
+    expect(vomir([{ id: 'vomissement', confere: [{ id: 'vomi-de-test' }] }, { id: 'souillure-de-test' }])).toMatchObject({ heroId: 'h', niveau: 'moderee' });
   });
 
   it('un Trait à touche du porteur que l’attaque ne confère pas ne tire pas', () => {

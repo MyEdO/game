@@ -53,7 +53,7 @@ describe('la fenêtre de Corruption prévoit le gain que sa validation applique 
   function expositionRatee(sigmund: Partial<Combatant> = {}, battle?: Partial<NonNullable<Jeu['battle']>>): Combatant {
     const h = Object.assign(createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'Sigmund', id: 'h-sigmund', seed: 101 }), sigmund);
     set({ party: [h], journal: [], pendingCascade: null, suspendedCascades: [], battle: battle ? { combatants: [h], order: [h.id], turn: 0, round: 1, log: [], ...battle } as Jeu['battle'] : null });
-    applyEffects(get, set, [{ type: 'corruptionExposure', level: 'mineure', nature: 'physique', heroId: h.id }]);
+    applyEffects(get, set, [{ type: 'corruptionExposure', niveau: 'mineure', nature: 'physique', heroId: h.id }]);
     if (corruptionDue(get())) poserLeDeDeCorruption(banc, { roll: 99, target: 30, sl: -7, success: false });
     return h;
   }

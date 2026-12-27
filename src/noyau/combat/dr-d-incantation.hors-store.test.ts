@@ -27,7 +27,7 @@ type FlowDuSort = NonNullable<Sort['effects']>;
 /** Un sort de test dont chaque issue du Test d'Endurance de la cible joue `branche` sur la cible. */
 const sortDeTest = (id: string, branche: FlowDuSort): Sort => ({
   id, type: 'spells', label: id, family: 'arcane', ecole: 'Magie des Arcanes', subType: null,
-  cn: 0, range: { kind: 'distance', value: 30, unit: 'm' }, target: { kind: 'count', n: 1 }, duration: { kind: 'instant' },
+  cn: 0, range: { kind: 'distance', value: 30, unite: 'm' }, target: { kind: 'count', n: 1 }, duration: { kind: 'instant' },
   desc: 'Sort de test.', source: { book: 'livre-de-base', page: 1 },
   effects: { kind: 'test', test: { characteristic: 'endurance', label: 'Endurance' }, reussite: branche, echec: branche },
 });

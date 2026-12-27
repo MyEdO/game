@@ -22,8 +22,8 @@ const lanceur = (mains: { main?: string; secondaire?: string }): Combatant => {
   recomputeLoadout(c, CAT);
   return c;
 };
-const SORT = { family: 'mineure', range: { kind: 'distance', value: 12, unit: 'm' } } as const;
-const LIGNE = { ...SORT, target: { kind: 'area', span: 'ligne-largeur', meters: 2 } } as const;
+const SORT = { family: 'mineure', range: { kind: 'distance', value: 12, unite: 'm' } } as const;
+const LIGNE = { ...SORT, target: { kind: 'area', span: 'ligne-largeur', metres: 2 } } as const;
 const portee = (c: Combatant, spell: Parameters<typeof spellRangeTiles>[0] = SORT) => spellRangeTiles(spell, c, 2, CAT);
 
 describe('baguette tenue en main principale', () => {

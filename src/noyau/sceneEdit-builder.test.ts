@@ -289,7 +289,7 @@ describe('édition de scène — corps d’architecture : écrivains bornés du 
   it('une masse de toiture garde un niveau entier ≥ 1 et une pente dans `PENTE_TOIT_DEG`', () => {
     const { scene: base, id } = corps();
     const { scene, id: massId } = addBuildingMass(base, id, { x: 1, y: 1, w: 2, h: 2 }, 0, CAT)!;
-    const out = patchBuildingMass(scene, id, massId, { levels: 0, pitchDeg: 90, footprint: [{ x: 5, y: 5, w: 4, h: 1 }] });
+    const out = patchBuildingMass(scene, id, massId, { niveaux: 0, pitchDeg: 90, footprint: [{ x: 5, y: 5, w: 4, h: 1 }] });
     expect(body(out, id).masses.find((m) => m.id === massId)).toMatchObject({ levels: 1, pitchDeg: PENTE_TOIT_DEG.max, footprint: [{ x: 2, y: 5, w: 4, h: 1 }] });
   });
 

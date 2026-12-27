@@ -277,7 +277,7 @@ export function devantures(atelier: AtelierDeBati): Devantures {
   }
 
   /** Les `ajouts` du côté, posés à son repère ; un `partiesDuChantier` pose ses parties à l'échelle et au centre de leur
-   *  union au POC, sur sa longueur utile `largeur` centrée en `x`, puis leur linteau (conception V2a-1 E3-D § 3.1). */
+   *  union au POC, sur sa longueur utile `longueurM` centrée en `x`, puis leur linteau (conception V2a-1 E3-D § 3.1). */
   function poserLesAjouts(ajouts: readonly NonNullable<Emprise['ajouts']>[number][], h: number, maison: MaisonMarchande, placer?: (y: number, niveau?: number) => void) {
     const { sansFenetres, fenetres, auvents } = maison;
     for (const ajout of ajouts) {
@@ -330,10 +330,10 @@ export function devantures(atelier: AtelierDeBati): Devantures {
       } else if (ajout.type === 'banniereMurale') poserBanniere(atelier, ajout);
       else {
         const de = Math.min(...ajout.parties.map((p) => ETENDUE_DES_PARTIES[p][0])), a = Math.max(...ajout.parties.map((p) => ETENDUE_DES_PARTIES[p][1]));
-        const s = Math.min(1, ajout.largeur / (a - de));
+        const s = Math.min(1, ajout.longueurM / (a - de));
         // f = 4,5 : la façade +z de `house` au POC, où `site(48)` est posé ; 9,265 : la largeur du linteau au POC
         partiesDuChantier(ajout.parties, ajout.x, (de + a) / 2, s, 4.5, sansFenetres);
-        linteau(ajout.x, Math.min(ajout.largeur, s * 9.265), 4.5);
+        linteau(ajout.x, Math.min(ajout.longueurM, s * 9.265), 4.5);
       }
     }
   }

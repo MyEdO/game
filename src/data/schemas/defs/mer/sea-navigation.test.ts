@@ -27,7 +27,7 @@ const doc: NonNullable<LivreDeTest['sea-navigation.json']> = {
       { min: 10, max: null, difficulty: 'intermediaire', per: 'heure', damage: 1, source },
     ],
   },
-  salissures: { weeklyTest: false, levels: [], source },
+  salissures: { weeklyTest: false, niveaux: [], source },
   orientation: {
     testsPerDay: 1, bonusDeDeriveMajeure: 2, coteDeLaDerive: { tribordMax: 1 }, source,
     reperes: [

@@ -53,7 +53,7 @@ const ANIMAL = 'animal-de-fixture';
 const VORACE = 'vorace-de-fixture';
 const HEBERGEMENT = 'hebergement-de-test';
 type Maladie = NonNullable<LivreDeTest['maladies.json']>[number];
-const longue = { dice: { n: 0, sides: 0, plus: 30 }, unit: 'days' } as const;
+const longue = { dice: { n: 0, sides: 0, plus: 30 }, unite: 'days' } as const;
 const maladie = (id: string, extra: Partial<Maladie> = {}): Maladie => ({
   id, type: 'maladies', label: id, source: SOURCE, contractDifficulty: 'accessible', incubation: longue, duration: longue, symptoms: [], ...extra,
 });
@@ -408,7 +408,7 @@ describe('le maître mort ou parti', () => {
     passer(b, 2 * J);
     expect([jeune(b, 'chien'), extenue(b, 'chien')]).toEqual([2, 2]);
     lesDesA(5, REUSSITE, () => {
-      openRestNight(b.getState, b.setState, { places: { auberge: true }, lieu: { nom: fixtureText('Auberge') }, couchages: [{ id: 'commune' }, { id: 'repas' }], quality: 'normale', days: 1, phase: 'setup', perHero: { temoin: { lodging: 'commune', food: 'repas' } } }, 1);
+      openRestNight(b.getState, b.setState, { places: { auberge: true }, lieu: { nom: fixtureText('Auberge') }, couchages: [{ id: 'commune' }, { id: 'repas' }], quality: 'normale', jours: 1, phase: 'setup', perHero: { temoin: { lodging: 'commune', food: 'repas' } } }, 1);
       draineEtapes(b.getState, 400, () => REUSSITE);
     });
     expect(b.getState().gameTime).toBeGreaterThan(10 * H + 2 * J);

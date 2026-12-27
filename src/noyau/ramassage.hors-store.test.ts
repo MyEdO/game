@@ -21,7 +21,7 @@ import { corruptionDue } from './corruptionDue.testkit';
 
 poserLeBancDeLExpedition({}, { gardes: false });
 poserLeDataset('activities', (toutes) => toutes.map((a) => ((a.id as string) === FOUILLES.sansTest
-  ? { ...a, stake: 'Une trouvaille.', stakeForm: 'descripteur', onSuccess: [...a.onSuccess ?? [], { op: 'corruptionExposure', level: 'mineure', nature: 'physique' }] } as typeof a : a)));
+  ? { ...a, stake: 'Une trouvaille.', stakeForm: 'descripteur', onSuccess: [...a.onSuccess ?? [], { op: 'corruptionExposure', niveau: 'mineure', nature: 'physique' }] } as typeof a : a)));
 
 const JEU = jeuDeLExpedition({ ...REGLAGE, fouille: { vainqueur: 10 } });
 const etat = (o: PartieAuGroupe) => o.partie.etat();
@@ -69,7 +69,7 @@ describe('la question de ce qui corrompt', () => {
       expect(question(relue)!.options!.map((x) => x.key)).toEqual(['fort', 'autre', 'laisser']);
       expect([porteurs(relue, g), porteurs(relue, l), etat(relue).tourDeCampagne!.numero], 'rien pris, ni l’IA').toEqual([[], [], numero]);
       repondre(relue, 'fort');
-      expect(etat(relue).pendingCascade!.participants.slice(-1)[0], 'son Exposition').toMatchObject({ kind: 'expositionALaCorruption', actorId: 'fort', meta: { level: 'mineure' } });
+      expect(etat(relue).pendingCascade!.participants.slice(-1)[0], 'son Exposition').toMatchObject({ kind: 'expositionALaCorruption', actorId: 'fort', meta: { niveau: 'mineure' } });
       draineLeTour(relue);
       expect([porteurs(relue, g), porteurs(relue, l).length, etat(relue).tourDeCampagne!.numero, etat(relue).tourDeCampagne!.rencontres]).toEqual([['fort'], 1, numero + 1, []]);
     } finally {

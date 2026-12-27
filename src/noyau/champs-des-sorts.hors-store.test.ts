@@ -32,9 +32,9 @@ import { PASSE } from './laissezPasser.testkit';
 const ops = (on: 'target' | 'caster', ...liste: object[]) => ({ kind: 'effet', effet: { type: 'ops', on, ops: liste } });
 const suite = (...etapes: object[]) => ({ kind: 'sequence', etapes }) as SpellData['effects'];
 const fixture = (nom: string, effects: SpellData['effects'], champs: object = {}) => sortDeTest(nom, {
-  range: { kind: 'distance', value: 30, unit: 'm' }, target: { kind: 'count', n: 1 }, effects, ...champs,
+  range: { kind: 'distance', value: 30, unite: 'm' }, target: { kind: 'count', n: 1 }, effects, ...champs,
 } as Partial<SpellData>);
-const bond = (plus: object) => suite(ops('caster', { op: 'teleport', meters: 20, ...plus }));
+const bond = (plus: object) => suite(ops('caster', { op: 'teleport', metres: 20, ...plus }));
 const SOI = { range: { kind: 'self' }, target: { kind: 'self' } };
 const CONSACRE = { op: 'consacrerLeCorps', domaine: { id: 'necromancie' } };
 const A_ZERO = { kind: 'compare', subject: { who: 'target', field: 'woundsCurrent' }, op: '==', value: 0 };
@@ -57,7 +57,7 @@ const REQUIEM = fixture('requiem', suite({ kind: 'si', condition: { kind: 'all',
   { target: { kind: 'count', n: 1, morts: true } });
 const VEILLE = fixture('veille', suite({ kind: 'si', condition: { kind: 'all', of: [A_ZERO, { kind: 'not', of: ADVERSAIRE }] }, alors: ops('target', { op: 'condition', id: { id: 'inconscient' } }, { op: 'deathWard' }) }), TROIS_ROUNDS);
 const OSSUAIRE = fixture('ossuaire', suite(ops('target', { op: 'condition', id: { id: 'aveugle' } })), { domainId: { id: 'necromancie' }, target: { kind: 'count', n: 1, morts: true } });
-const mur = (plus: object = {}) => suite(ops('caster', { op: 'zone', shape: 'wall', lengthMeters: 4, onCross: ops('target', { op: 'wounds', amount: 10 }), perRound: ops('target', { op: 'wounds', amount: 10 }), ...plus }));
+const mur = (plus: object = {}) => suite(ops('caster', { op: 'zone', shape: 'wall', longueurM: 4, onCross: ops('target', { op: 'wounds', amount: 10 }), perRound: ops('target', { op: 'wounds', amount: 10 }), ...plus }));
 const MUR = fixture('mur', mur(), { ...TROIS_ROUNDS, target: { kind: 'special', text: 'Spécial' } });
 const MUR_AU_PRIX_DIT = fixture('mur-au-prix-dit', mur({ lengthPerSL: { every: 2, formule: 4, de: 'option' } }), { ...TROIS_ROUNDS, target: { kind: 'special', text: 'Spécial' } });
 poserLesSorts(ERUPTION, EMBUSCADE, SAUT, DEPART, DEPART_ET_ARRIVEE, APPEL, APPEL_DEBOUT, COCON, CLARTE, SOBRE, TREPAS, REQUIEM, VEILLE, OSSUAIRE, MUR, MUR_AU_PRIX_DIT);
@@ -261,7 +261,7 @@ describe.each(COEURS)('l’IA et les Conditions d’un sort qui tue ou suspend l
   });
 });
 
-describe('mur (`lengthMeters`) : LDB 48 l.286 ; CRB 071 l.177', () => {
+describe('mur (`longueurM`) : LDB 48 l.286 ; CRB 071 l.177', () => {
   it.each(COEURS)('sa longueur est la Zone que la Surincantation allonge, sauf quand le Sort en dit le prix, cœur %s', (coeur) => {
     const banc = combat(coeur, [pion('mage', 'heros', 0)]);
     const cat = banc.getState().catalogue;

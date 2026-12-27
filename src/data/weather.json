@@ -7,8 +7,8 @@
       "id": "printemps",
       "label": "Printemps",
       "debut": {
-        "month": 0,
-        "day": 17
+        "mois": 0,
+        "jour": 17
       },
       "provenanceDuDebut": {
         "source": {
@@ -69,8 +69,8 @@
       "id": "ete",
       "label": "Été",
       "debut": {
-        "month": 3,
-        "day": 18
+        "mois": 3,
+        "jour": 18
       },
       "provenanceDuDebut": {
         "source": {
@@ -123,8 +123,8 @@
       "id": "automne",
       "label": "Automne",
       "debut": {
-        "month": 6,
-        "day": 17
+        "mois": 6,
+        "jour": 17
       },
       "provenanceDuDebut": {
         "source": {
@@ -184,8 +184,8 @@
       "id": "hiver",
       "label": "Hiver",
       "debut": {
-        "month": 9,
-        "day": 18
+        "mois": 9,
+        "jour": 18
       },
       "provenanceDuDebut": {
         "source": {
@@ -246,8 +246,8 @@
       "id": "lustrie-seche",
       "label": "Saison sèche de Lustrie",
       "debut": {
-        "month": 4,
-        "day": 17
+        "mois": 4,
+        "jour": 17
       },
       "provenanceDuDebut": {
         "source": {
@@ -314,8 +314,8 @@
       "id": "lustrie-inondee",
       "label": "Saison des crues de Lustrie",
       "debut": {
-        "month": 10,
-        "day": 17
+        "mois": 10,
+        "jour": 17
       },
       "provenanceDuDebut": {
         "source": {

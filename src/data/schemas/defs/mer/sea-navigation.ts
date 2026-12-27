@@ -9,7 +9,7 @@ import { ecartsDeCouverture } from '../../grammaire/ecarts-de-couverture';
 import { maisonSchema, sourceRefSchema } from '../../grammaire/valeurs/source';
 import { tirageSchema } from '../../grammaire/valeurs/des';
 import { ref } from '../../grammaire/ref';
-import { zoneDeMerSchema } from '../../grammaire/zoneDeMer';
+import { palierDeSalissuresSchema, zoneDeMerSchema } from '../../grammaire/zoneDeMer';
 import { listeCle } from '../../grammaire/collection-cle';
 import { facesDuDe } from '../../../../engine/tables';
 import { totalDuDe } from '../../../../engine/dice';
@@ -49,28 +49,11 @@ const champs = {
   salissures: nommerChamps(z.strictObject({
     weeklyTest: z.boolean(),
     source: sourceRefSchema,
-    levels: z.array(
-      nommerChamps(proseAdressable(z.strictObject({
-        level: z.number(),
-        manDR: z.number(),
-        mMod: z.number(),
-        navDR: z.number(),
-        repairPctOfBase: z.number(),
-        source: sourceRefSchema,
-      }), PROSE), {
-        level: { label: 'Niveau' },
-        manDR: { label: 'DR de manœuvre' },
-        mMod: { label: 'Modificateur de Mouvement' },
-        navDR: { label: 'DR de Navigation' },
-        repairPctOfBase: { label: 'Coût de réparation (% du prix de base)' },
-        ...META_PROSE,
-        source: { label: 'Source' },
-      }),
-    ),
+    niveaux: z.array(palierDeSalissuresSchema),
   }), {
     weeklyTest: { label: 'Test hebdomadaire' },
     source: { label: 'Source' },
-    levels: { label: 'Niveaux' },
+    niveaux: { label: 'Niveaux' },
   }),
   orientation: nommerChamps(z.strictObject({
     testsPerDay: z.number(),

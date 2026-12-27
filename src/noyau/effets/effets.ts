@@ -709,9 +709,9 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
   },
   setLight: {
     group: 'Narration', label: libelleEffet('setLight'), icon: 'scene/lumiere',
-    make: () => ({ type: 'setLight', level: 0.3 }),
+    make: () => ({ type: 'setLight', niveau: 0.3 }),
     refusDOuverture: sansRefus,
-    apply: (e, env) => { env.set({ lightLevel: Math.max(0, Math.min(1, e.level)) }); }, // mise en scène (Lot L) : niveau borné [0,1]
+    apply: (e, env) => { env.set({ lightLevel: Math.max(0, Math.min(1, e.niveau)) }); }, // mise en scène (Lot L) : niveau borné [0,1]
   },
   setDoor: {
     group: 'Narration', label: libelleEffet('setDoor'), icon: 'outil-de-carte/porte',
@@ -925,13 +925,13 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
   },
   grantFavor: {
     group: 'Récompenses', label: libelleEffet('grantFavor'), icon: 'interface/balance',
-    make: () => ({ type: 'grantFavor', level: 'mineure', owedTo: '', desc: '' }),
+    make: () => ({ type: 'grantFavor', niveau: 'mineure', owedTo: '', desc: '' }),
     refusDOuverture: (e, s) => refusSansCible(effectTargets(s, 'heros', e.heroId)),
     apply: (e, env) => {
       // Faveur de départ de campagne ou octroi narratif (#509) — cible : héros désigné, sinon le
       // premier héros vivant (`env.targets` : même défaut que les autres Effets `heros`).
       const hero = env.targets('heros', e.heroId)[0];
-      if (hero) env.get().accorderLaFaveur(hero.id, e.level, e.owedTo, garanti(e.desc, e.owedTo, 'texte de la Faveur matérialisé'), 'due');
+      if (hero) env.get().accorderLaFaveur(hero.id, e.niveau, e.owedTo, garanti(e.desc, e.owedTo, 'texte de la Faveur matérialisé'), 'due');
     },
   },
 
@@ -1064,13 +1064,13 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
   },
   inflictHunger: {
     group: 'Afflictions', label: libelleEffet('inflictHunger'), icon: 'drapeau/affame',
-    make: () => ({ type: 'inflictHunger', days: 1, target: 'groupe' }),
+    make: () => ({ type: 'inflictHunger', jours: 1, target: 'groupe' }),
     refusDOuverture: (e, s) => refusSansCible(effectTargets(s, e.target ?? 'groupe', e.heroId)),
     apply: infligerLaPrivation('faim'),
   },
   inflictThirst: {
     group: 'Afflictions', label: libelleEffet('inflictThirst'), icon: 'drapeau/affame',
-    make: () => ({ type: 'inflictThirst', days: 1, target: 'groupe' }),
+    make: () => ({ type: 'inflictThirst', jours: 1, target: 'groupe' }),
     refusDOuverture: (e, s) => refusSansCible(effectTargets(s, e.target ?? 'groupe', e.heroId)),
     apply: infligerLaPrivation('soif'),
   },
@@ -1140,7 +1140,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
   },
   corruptionExposure: {
     group: 'Afflictions', label: libelleEffet('corruptionExposure'), icon: 'navigation/mutation',
-    make: () => ({ type: 'corruptionExposure', level: 'mineure', nature: 'physique', heroId: '' }),
+    make: () => ({ type: 'corruptionExposure', niveau: 'mineure', nature: 'physique', heroId: '' }),
     refusDOuverture: (e, s: Jeu & Partial<CatalogueDeLaPartie>, porteurId) => {
       const cat = catalogueDu(s);
       return corruptionTarget(s, e.heroId || porteurId, cat) ? null : { motif: 'aucuneCible' };
@@ -1149,7 +1149,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
       // LDB 19 l.29 ; VDM 05 l.269
       const hero = corruptionTarget(env.get(), e.heroId || env.porteurId, env.get().catalogue);
       if (!hero) return;
-      const lignes = jouerDesOps(env.get, env.set, hero, [{ op: 'corruptionExposure', level: e.level, nature: e.nature }],
+      const lignes = jouerDesOps(env.get, env.set, hero, [{ op: 'corruptionExposure', niveau: e.niveau, nature: e.nature }],
         { idNeuf: env.get().forgerUnId, auteurId: null, ...(env.label !== undefined && { label: env.label }) });
       if (lignes.length) {
         env.set(touchActors(env.get()));
@@ -1184,22 +1184,22 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
   // ── Temps & repos ──────────────────────────────────────────────────────
   rest: {
     group: 'Temps & repos', label: libelleEffet('rest'), icon: 'repos/lit',
-    make: () => ({ type: 'rest', days: 1 }),
+    make: () => ({ type: 'rest', jours: 1 }),
     refusDOuverture: (_e, s) => refusDuReposClos(s),
     apply: (e, env) => {
       // Repos déclenché par l'éditeur (trigger/dialogue) : ouvre la MODALE DE NUIT (couchage +
       // pitance par héros, prix RAW, bilan globalisé). `lodging` non renseigné dans l'effet ⇒
       // défaut maison (arbitrage de contexte, cf. `placesOfKind`).
-      ouvrirLeRepos(env.get, env.set, { places: placesOfKind(e.lodging ?? 'maison'), lieu: sceneLieu(env.get), quality: e.qualiteDuRepos, days: e.days ?? 1 });
+      ouvrirLeRepos(env.get, env.set, { places: placesOfKind(e.lodging ?? 'maison'), lieu: sceneLieu(env.get), quality: e.qualiteDuRepos, jours: e.jours ?? 1 });
     },
   },
   interlude: {
     group: 'Temps & repos', label: libelleEffet('interlude'), icon: 'temps/calendrier',
-    make: () => ({ type: 'interlude', weeks: 1 }),
+    make: () => ({ type: 'interlude', semaines: 1 }),
     refusDOuverture: (_e, s) => refusDeLInterlude(s),
     apply: (e, env) => {
       // « Entre deux aventures » (LDB 22-23) — via l'action store (pas d'import direct : cycle).
-      env.get().ouvrirLInterlude(e.weeks ?? 1);
+      env.get().ouvrirLInterlude(e.semaines ?? 1);
     },
   },
   confierUneActivite: {
@@ -1239,7 +1239,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
       const s = env.get();
       const target = e.phase !== undefined
         ? ancreDePhase(collectionDuCatalogue('calendarPhases', s.catalogue), e.phase)
-        : (e.hour ?? 0) * 60 + (e.minute ?? 0);
+        : (e.heure ?? 0) * 60 + (e.minute ?? 0);
       s.avancerLeTemps(minutesUntilNext(s.gameTime, target));
     },
   },

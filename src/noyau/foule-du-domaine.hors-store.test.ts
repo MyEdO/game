@@ -24,7 +24,7 @@ import type { Scene } from './monde/scene';
 const SOURCE = { book: 'livre-de-base', page: 1 } as const;
 const FOULE = {
   compte: { groupes: [{ groupe: { id: 'orcs' } }, { groupe: { id: 'gobelins' }, pour: 2 }] },
-  rayon: { charOf: 'force-mentale' }, tests: ['focalisation'], dr: 1, isole: -2,
+  radiusM: { charOf: 'force-mentale' }, tests: ['focalisation'], dr: 1, isole: -2,
 } as const;
 const { dr: _dr, ...SANS_DR } = FOULE;
 const TABLE = 'imparfaites-de-la-foule';
@@ -33,8 +33,8 @@ const etat = (id: string, value = 1) => ({ op: 'condition', id: { id }, value })
 const RANGEES = [
   rangee('rien', 1, 20),
   rangee('dr', 21, 30, { ops: [{ ...etat('sonne'), valuePerSL: { every: 1, amount: 1, apresLePremier: true } }] }),
-  rangee('hasard', 31, 40, { sortAuHasard: { radiusMeters: 10 } }),
-  rangee('aire', 41, 50, { ops: [etat('extenue')], autour: { radiusMeters: 10, parmi: { kind: 'has', who: 'target', what: 'group', ref: { id: 'orcs' } }, auLanceur: [etat('a-terre')] } }),
+  rangee('hasard', 31, 40, { sortAuHasard: { radiusM: 10 } }),
+  rangee('aire', 41, 50, { ops: [etat('extenue')], autour: { radiusM: 10, parmi: { kind: 'has', who: 'target', what: 'group', ref: { id: 'orcs' } }, auLanceur: [etat('a-terre')] } }),
   rangee('oubli', 51, 60, { ops: [{ op: 'oublierLeSort', auHasard: true }] }),
   rangee('poussee', 61, 70, { test: { gate: { kind: 'has', who: 'target', what: 'group', ref: { id: 'gobelins' } }, test: { skill: { id: 'resistance' }, difficulty: 'intermediaire' }, onFail: [etat('assourdi')] } }),
   rangee('milieu', 71, 100),
@@ -45,10 +45,10 @@ const PETIT = { ...SORT_COMMUN, id: 'petit-sort-de-test', label: 'Petit Sort', f
 const GRAND = { ...SORT_A, id: 'grand-sort-de-la-foule', label: 'Grand Sort', cn: 24 };
 const TRAIT = { ...SORT_A, id: 'projectile-de-la-foule', label: 'Projectile de la foule', missile: true, damage: 4, effects: undefined };
 
-const ZONE = { ...SORT_A, id: 'zone-de-la-foule', label: 'Zone de la foule', target: { kind: 'area', span: 'diameter', meters: 6 } as const };
+const ZONE = { ...SORT_A, id: 'zone-de-la-foule', label: 'Zone de la foule', target: { kind: 'area', span: 'diameter', metres: 6 } as const };
 /** Le souffle du Domaine relève les Orcs Brisés d'alentour. TT 11 l.298 */
 const RELEVE = {
-  trigger: 'onCastResolved', on: { near: 'soi', radiusMeters: { charOf: 'force-mentale' }, centreCompris: true, parmi: { kind: 'has', who: 'target', what: 'group', ref: { id: 'orcs' } } },
+  trigger: 'onCastResolved', on: { near: 'soi', radiusM: { charOf: 'force-mentale' }, centreCompris: true, parmi: { kind: 'has', who: 'target', what: 'group', ref: { id: 'orcs' } } },
   flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'removeCondition', id: { id: 'brise' }, all: true }] } },
 };
 
@@ -73,7 +73,7 @@ function catalogue(coeur: '4e' | '5e' = '4e'): Catalogue {
     'activities.json': [...livre['activities.json']!, ...livre['activities.json']!.flatMap((a) => (a.where ? [{ ...a, id: `${a.id}-de-test`, where: undefined }] : []))] as never,
     'domains.json': livre['domains.json']!.map((d) => (d.id === DOMAINE_A.id ? {
       ...d, castBonus: FOULE, sortsSansDomaine: true, surincantation: [{ options: [CHANCE] }], effects: [RELEVE],
-      contrecoup: { imparfaites: { table: { id: TABLE }, foule: { rayon: { bonusOf: 'force-mentale' }, mod: 2 } }, etranger: { sauf: ['orcs'], exposition: 'mineure' } },
+      contrecoup: { imparfaites: { table: { id: TABLE }, foule: { radiusM: { bonusOf: 'force-mentale' }, mod: 2 } }, etranger: { sauf: ['orcs'], exposition: 'mineure' } },
       variants: [{ when: { coeur: '5e' }, castBonus: { ...SANS_DR, donne: 'avantage' } }],
     } as never : d.id === DOMAINE_B.id ? { ...d, onlyGroups: ['orcs'] } as never : d)),
   });
@@ -400,7 +400,7 @@ describe('l’étranger qui manie l’énergie du Domaine (TT 11 l.114-120)', ()
   /** L'Activité du résolveur `resolver`, son Test au dé `de`. */
   function sActiver(c: Combatant, resolver: string, cibles: Parameters<typeof pratiquer>[3], de: number) {
     poser([], c, false);
-    banc.setState({ interlude: { weeks: 1, phase: 'activities', perHero: { w: { left: 3, granted: 3, revenueBrass: 0 } } } });
+    banc.setState({ interlude: { semaines: 1, phase: 'activities', perHero: { w: { left: 3, granted: 3, revenueBrass: 0 } } } });
     pratiquer(g, 'w', g().catalogue['activities.json']!.find((a) => a.resolver === resolver && !a.where)!.id, cibles);
     g().jetLancer('cascade', idDeLActivite(g()));
     g().jetImposerLeResultat('cascade', de, idDeLActivite(g()));

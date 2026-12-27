@@ -44,7 +44,7 @@ function duel(): { H: Combatant; E: Combatant } {
 const TORPEUR: Flow = {
   kind: 'sequence',
   etapes: [
-    { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'condition', id: { id: 'extenue' }, value: { tire: 'n', de: { sum: [{ dice: { n: 1, sides: 10 } }, { times: { of: { surLaCible: { bonusOf: 'force-mentale' } }, factor: -1 } }] } } }] } },
+    { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'condition', id: { id: 'extenue' }, value: { tire: 'n', de: { sum: [{ dice: { n: 1, sides: 10 } }, { times: { of: { surLaCible: { bonusOf: 'force-mentale' } }, facteur: -1 } }] } } }] } },
     { kind: 'si', condition: { kind: 'compare', subject: { who: 'target', characteristic: 'force-mentale', bonus: true }, op: '<', value: { tire: 'n' } }, alors: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'condition', id: { id: 'a-terre' } }] } } },
   ],
 };

@@ -196,7 +196,7 @@ export function zoneDeLOp(get: Get, caster: Combatant, pz: Extract<GameOp, { op:
     ...(pz.franchitAuDelaDe ? { franchitAuDelaDe: pz.franchitAuDelaDe } : {}),
     ...(pz.tourbillon ? { tourbillon: { id: pz.tourbillon.id, centre: { ...centre } } } : {}),
     ...(pz.vueMaxM === undefined ? {} : { vueMaxM: valeurSansTirage(pz.vueMaxM, caster, get().catalogue) }),
-    ...(!pz.lumiere ? {} : { lumiere: pz.lumiere === 'tenebres' ? pz.lumiere : { centre: { ...centre }, radiusM: valeurSansTirage(pz.lumiere.radiusMeters, caster, get().catalogue), ...(pz.lumiere.tone ? { tone: pz.lumiere.tone.id } : {}) } }),
+    ...(!pz.lumiere ? {} : { lumiere: pz.lumiere === 'tenebres' ? pz.lumiere : { centre: { ...centre }, radiusM: valeurSansTirage(pz.lumiere.radiusM, caster, get().catalogue), ...(pz.lumiere.tone ? { tone: pz.lumiere.tone.id } : {}) } }),
     ...(source ? { source } : {}),
     ...(domaine ? { domainId: { id: domaine } } : {}),
     ...(pz.rendu ? { rendu: pz.rendu } : {}),

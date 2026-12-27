@@ -80,7 +80,7 @@ export interface SuiteDuReposDInterlude {
 }
 
 export interface InterludeState {
-  weeks: number;
+  semaines: number;
   /** Le temps de l'interlude, des Événements aux Activités en passant par les échoppes du lieu. LDB 23 l.15 ; CRB 044 l.23 */
   phase: 'tirage' | 'achats' | 'activities';
   /** Reconstruit à neuf à chaque ouverture d'interlude (`ouvrirLInterlude`) : aucun état de progression

@@ -2699,7 +2699,7 @@
          "h": 5
         }
        ],
-       "levels": 1,
+       "niveaux": 1,
        "profile": "gable",
        "pitchDeg": 58,
        "material": {
@@ -2718,7 +2718,7 @@
          "h": 4
         }
        ],
-       "levels": 1,
+       "niveaux": 1,
        "profile": "gable",
        "pitchDeg": 45,
        "material": {
@@ -2737,7 +2737,7 @@
          "h": 2
         }
        ],
-       "levels": 1,
+       "niveaux": 1,
        "profile": "hip",
        "pitchDeg": 68,
        "material": {
@@ -2756,7 +2756,7 @@
          "h": 3
         }
        ],
-       "levels": 1,
+       "niveaux": 1,
        "profile": "hip",
        "pitchDeg": 55,
        "material": {
@@ -4965,7 +4965,7 @@
          "h": 3
         }
        ],
-       "levels": 1,
+       "niveaux": 1,
        "profile": "gable",
        "pitchDeg": 42,
        "material": {
@@ -4984,7 +4984,7 @@
          "h": 3
         }
        ],
-       "levels": 1,
+       "niveaux": 1,
        "profile": "gable",
        "pitchDeg": 48,
        "material": {
@@ -5003,7 +5003,7 @@
          "h": 3
         }
        ],
-       "levels": 1,
+       "niveaux": 1,
        "profile": "gable",
        "pitchDeg": 45,
        "material": {
@@ -5022,7 +5022,7 @@
          "h": 4
         }
        ],
-       "levels": 1,
+       "niveaux": 1,
        "profile": "gable",
        "pitchDeg": 55,
        "material": {
@@ -7691,7 +7691,7 @@
          "h": 4
         }
        ],
-       "levels": 1,
+       "niveaux": 1,
        "profile": "shed",
        "pitchDeg": 30,
        "material": {
@@ -7710,7 +7710,7 @@
          "h": 3
         }
        ],
-       "levels": 1,
+       "niveaux": 1,
        "profile": "shed",
        "pitchDeg": 25,
        "material": {
@@ -7729,7 +7729,7 @@
          "h": 3
         }
        ],
-       "levels": 1,
+       "niveaux": 1,
        "profile": "gable",
        "pitchDeg": 60,
        "material": {
@@ -7748,7 +7748,7 @@
          "h": 3
         }
        ],
-       "levels": 1,
+       "niveaux": 1,
        "profile": "gable",
        "pitchDeg": 64,
        "material": {
@@ -7767,7 +7767,7 @@
          "h": 3
         }
        ],
-       "levels": 1,
+       "niveaux": 1,
        "profile": "gable",
        "pitchDeg": 58,
        "material": {
@@ -7786,7 +7786,7 @@
          "h": 3
         }
        ],
-       "levels": 1,
+       "niveaux": 1,
        "profile": "gable",
        "pitchDeg": 62,
        "material": {
@@ -7805,7 +7805,7 @@
          "h": 3
         }
        ],
-       "levels": 1,
+       "niveaux": 1,
        "profile": "gable",
        "pitchDeg": 66,
        "material": {
@@ -7824,7 +7824,7 @@
          "h": 3
         }
        ],
-       "levels": 1,
+       "niveaux": 1,
        "profile": "gable",
        "pitchDeg": 57,
        "material": {
@@ -7843,7 +7843,7 @@
          "h": 3
         }
        ],
-       "levels": 1,
+       "niveaux": 1,
        "profile": "gable",
        "pitchDeg": 61,
        "material": {
@@ -7862,7 +7862,7 @@
          "h": 2
         }
        ],
-       "levels": 1,
+       "niveaux": 1,
        "profile": "gable",
        "pitchDeg": 45,
        "material": {
@@ -7881,7 +7881,7 @@
          "h": 2
         }
        ],
-       "levels": 1,
+       "niveaux": 1,
        "profile": "shed",
        "pitchDeg": 28,
        "material": {
@@ -7900,7 +7900,7 @@
          "h": 2
         }
        ],
-       "levels": 1,
+       "niveaux": 1,
        "profile": "shed",
        "pitchDeg": 25,
        "material": {
@@ -10066,7 +10066,7 @@
          "h": 3
         }
        ],
-       "levels": 1,
+       "niveaux": 1,
        "profile": "gable",
        "pitchDeg": 45,
        "material": {
@@ -10085,7 +10085,7 @@
          "h": 3
         }
        ],
-       "levels": 1,
+       "niveaux": 1,
        "profile": "gable",
        "pitchDeg": 55,
        "material": {
@@ -10104,7 +10104,7 @@
          "h": 3
         }
        ],
-       "levels": 1,
+       "niveaux": 1,
        "profile": "gable",
        "pitchDeg": 45,
        "material": {
@@ -10123,7 +10123,7 @@
          "h": 3
         }
        ],
-       "levels": 1,
+       "niveaux": 1,
        "profile": "gable",
        "pitchDeg": 50,
        "material": {
@@ -10142,7 +10142,7 @@
          "h": 4
         }
        ],
-       "levels": 1,
+       "niveaux": 1,
        "profile": "gable",
        "pitchDeg": 48,
        "material": {
@@ -10161,7 +10161,7 @@
          "h": 3
         }
        ],
-       "levels": 1,
+       "niveaux": 1,
        "profile": "shed",
        "pitchDeg": 28,
        "material": {
@@ -10180,7 +10180,7 @@
          "h": 3
         }
        ],
-       "levels": 1,
+       "niveaux": 1,
        "profile": "gable",
        "pitchDeg": 40,
        "material": {
@@ -12179,7 +12179,7 @@
          "h": 3
         }
        ],
-       "levels": 1,
+       "niveaux": 1,
        "profile": "gable",
        "pitchDeg": 40,
        "material": {
@@ -12198,7 +12198,7 @@
          "h": 3
         }
        ],
-       "levels": 1,
+       "niveaux": 1,
        "profile": "gable",
        "pitchDeg": 48,
        "material": {
@@ -12217,7 +12217,7 @@
          "h": 4
         }
        ],
-       "levels": 1,
+       "niveaux": 1,
        "profile": "hip",
        "pitchDeg": 50,
        "material": {
@@ -12236,7 +12236,7 @@
          "h": 3
         }
        ],
-       "levels": 1,
+       "niveaux": 1,
        "profile": "gable",
        "pitchDeg": 45,
        "material": {
@@ -12255,7 +12255,7 @@
          "h": 3
         }
        ],
-       "levels": 1,
+       "niveaux": 1,
        "profile": "gable",
        "pitchDeg": 40,
        "material": {
@@ -12274,7 +12274,7 @@
          "h": 4
         }
        ],
-       "levels": 1,
+       "niveaux": 1,
        "profile": "gable",
        "pitchDeg": 42,
        "material": {
@@ -12293,7 +12293,7 @@
          "h": 3
         }
        ],
-       "levels": 1,
+       "niveaux": 1,
        "profile": "shed",
        "pitchDeg": 25,
        "material": {
@@ -15225,7 +15225,7 @@
          "h": 2
         }
        ],
-       "levels": 1,
+       "niveaux": 1,
        "profile": "shed",
        "pitchDeg": 28,
        "material": {
@@ -15244,7 +15244,7 @@
          "h": 3
         }
        ],
-       "levels": 1,
+       "niveaux": 1,
        "profile": "gable",
        "pitchDeg": 40,
        "material": {
@@ -15263,7 +15263,7 @@
          "h": 2
         }
        ],
-       "levels": 1,
+       "niveaux": 1,
        "profile": "shed",
        "pitchDeg": 25,
        "material": {
@@ -15282,7 +15282,7 @@
          "h": 3
         }
        ],
-       "levels": 1,
+       "niveaux": 1,
        "profile": "gable",
        "pitchDeg": 50,
        "material": {
@@ -15301,7 +15301,7 @@
          "h": 2
         }
        ],
-       "levels": 1,
+       "niveaux": 1,
        "profile": "shed",
        "pitchDeg": 22,
        "material": {
@@ -15320,7 +15320,7 @@
          "h": 2
         }
        ],
-       "levels": 1,
+       "niveaux": 1,
        "profile": "shed",
        "pitchDeg": 25,
        "material": {
@@ -17944,7 +17944,7 @@
          "h": 3
         }
        ],
-       "levels": 1,
+       "niveaux": 1,
        "profile": "gable",
        "pitchDeg": 50,
        "material": {
@@ -17963,7 +17963,7 @@
          "h": 3
         }
        ],
-       "levels": 1,
+       "niveaux": 1,
        "profile": "gable",
        "pitchDeg": 45,
        "material": {
@@ -17982,7 +17982,7 @@
          "h": 3
         }
        ],
-       "levels": 1,
+       "niveaux": 1,
        "profile": "gable",
        "pitchDeg": 55,
        "material": {
@@ -18001,7 +18001,7 @@
          "h": 3
         }
        ],
-       "levels": 1,
+       "niveaux": 1,
        "profile": "gable",
        "pitchDeg": 42,
        "material": {
@@ -18020,7 +18020,7 @@
          "h": 3
         }
        ],
-       "levels": 1,
+       "niveaux": 1,
        "profile": "shed",
        "pitchDeg": 25,
        "material": {
@@ -18039,7 +18039,7 @@
          "h": 4
         }
        ],
-       "levels": 1,
+       "niveaux": 1,
        "profile": "gable",
        "pitchDeg": 48,
        "material": {
@@ -18058,7 +18058,7 @@
          "h": 3
         }
        ],
-       "levels": 1,
+       "niveaux": 1,
        "profile": "shed",
        "pitchDeg": 25,
        "material": {
@@ -20995,7 +20995,7 @@
          "h": 3
         }
        ],
-       "levels": 1,
+       "niveaux": 1,
        "profile": "hip",
        "pitchDeg": 30,
        "material": {
@@ -21014,7 +21014,7 @@
          "h": 3
         }
        ],
-       "levels": 1,
+       "niveaux": 1,
        "profile": "gable",
        "pitchDeg": 32,
        "material": {
@@ -21033,7 +21033,7 @@
          "h": 3
         }
        ],
-       "levels": 1,
+       "niveaux": 1,
        "profile": "gable",
        "pitchDeg": 32,
        "material": {
@@ -21052,7 +21052,7 @@
          "h": 3
         }
        ],
-       "levels": 1,
+       "niveaux": 1,
        "profile": "gable",
        "pitchDeg": 30,
        "material": {
@@ -21071,7 +21071,7 @@
          "h": 5
         }
        ],
-       "levels": 1,
+       "niveaux": 1,
        "profile": "hip",
        "pitchDeg": 28,
        "material": {
@@ -24027,7 +24027,7 @@
          "h": 4
         }
        ],
-       "levels": 1,
+       "niveaux": 1,
        "profile": "gable",
        "pitchDeg": 50,
        "material": {
@@ -24046,7 +24046,7 @@
          "h": 1
         }
        ],
-       "levels": 1,
+       "niveaux": 1,
        "profile": "hip",
        "pitchDeg": 45,
        "material": {
@@ -24065,7 +24065,7 @@
          "h": 4
         }
        ],
-       "levels": 1,
+       "niveaux": 1,
        "profile": "gable",
        "pitchDeg": 45,
        "material": {
@@ -24084,7 +24084,7 @@
          "h": 8
         }
        ],
-       "levels": 1,
+       "niveaux": 1,
        "profile": "gable",
        "pitchDeg": 55,
        "material": {
@@ -24103,7 +24103,7 @@
          "h": 4
         }
        ],
-       "levels": 1,
+       "niveaux": 1,
        "profile": "hip",
        "pitchDeg": 45,
        "material": {
@@ -24122,7 +24122,7 @@
          "h": 3
         }
        ],
-       "levels": 1,
+       "niveaux": 1,
        "profile": "gable",
        "pitchDeg": 45,
        "material": {
@@ -24141,7 +24141,7 @@
          "h": 6
         }
        ],
-       "levels": 1,
+       "niveaux": 1,
        "profile": "gable",
        "pitchDeg": 45,
        "material": {
@@ -26727,7 +26727,7 @@
          "h": 5
         }
        ],
-       "levels": 1,
+       "niveaux": 1,
        "profile": "gable",
        "pitchDeg": 50,
        "material": {
@@ -26746,7 +26746,7 @@
          "h": 6
         }
        ],
-       "levels": 1,
+       "niveaux": 1,
        "profile": "gable",
        "pitchDeg": 45,
        "material": {
@@ -26765,7 +26765,7 @@
          "h": 5
         }
        ],
-       "levels": 1,
+       "niveaux": 1,
        "profile": "gable",
        "pitchDeg": 45,
        "material": {
@@ -26784,7 +26784,7 @@
          "h": 6
         }
        ],
-       "levels": 1,
+       "niveaux": 1,
        "profile": "gable",
        "pitchDeg": 40,
        "material": {
@@ -26803,7 +26803,7 @@
          "h": 4
         }
        ],
-       "levels": 1,
+       "niveaux": 1,
        "profile": "gable",
        "pitchDeg": 48,
        "material": {
@@ -26822,7 +26822,7 @@
          "h": 4
         }
        ],
-       "levels": 1,
+       "niveaux": 1,
        "profile": "hip",
        "pitchDeg": 45,
        "material": {
@@ -26841,7 +26841,7 @@
          "h": 3
         }
        ],
-       "levels": 1,
+       "niveaux": 1,
        "profile": "gable",
        "pitchDeg": 45,
        "material": {
@@ -26860,7 +26860,7 @@
          "h": 4
         }
        ],
-       "levels": 1,
+       "niveaux": 1,
        "profile": "gable",
        "pitchDeg": 50,
        "material": {
@@ -30132,7 +30132,7 @@
          "h": 5
         }
        ],
-       "levels": 1,
+       "niveaux": 1,
        "profile": "hip",
        "pitchDeg": 45,
        "material": {
@@ -30151,7 +30151,7 @@
          "h": 7
         }
        ],
-       "levels": 1,
+       "niveaux": 1,
        "profile": "hip",
        "pitchDeg": 42,
        "material": {
@@ -30170,7 +30170,7 @@
          "h": 3
         }
        ],
-       "levels": 1,
+       "niveaux": 1,
        "profile": "gable",
        "pitchDeg": 45,
        "material": {
@@ -30189,7 +30189,7 @@
          "h": 7
         }
        ],
-       "levels": 1,
+       "niveaux": 1,
        "profile": "gable",
        "pitchDeg": 48,
        "material": {
@@ -30208,7 +30208,7 @@
          "h": 3
         }
        ],
-       "levels": 1,
+       "niveaux": 1,
        "profile": "gable",
        "pitchDeg": 45,
        "material": {
@@ -33106,7 +33106,7 @@
          "h": 4
         }
        ],
-       "levels": 1,
+       "niveaux": 1,
        "profile": "gable",
        "pitchDeg": 42,
        "material": {
@@ -33125,7 +33125,7 @@
          "h": 3
         }
        ],
-       "levels": 1,
+       "niveaux": 1,
        "profile": "shed",
        "pitchDeg": 28,
        "material": {
@@ -33144,7 +33144,7 @@
          "h": 3
         }
        ],
-       "levels": 1,
+       "niveaux": 1,
        "profile": "gable",
        "pitchDeg": 42,
        "material": {
@@ -36052,7 +36052,7 @@
          "h": 4
         }
        ],
-       "levels": 1,
+       "niveaux": 1,
        "profile": "gable",
        "pitchDeg": 60,
        "material": {
@@ -36071,7 +36071,7 @@
          "h": 3
         }
        ],
-       "levels": 1,
+       "niveaux": 1,
        "profile": "gable",
        "pitchDeg": 45,
        "material": {
@@ -36090,7 +36090,7 @@
          "h": 2
         }
        ],
-       "levels": 1,
+       "niveaux": 1,
        "profile": "hip",
        "pitchDeg": 40,
        "material": {
@@ -36109,7 +36109,7 @@
          "h": 2
         }
        ],
-       "levels": 1,
+       "niveaux": 1,
        "profile": "gable",
        "pitchDeg": 50,
        "material": {
@@ -36128,7 +36128,7 @@
          "h": 2
         }
        ],
-       "levels": 1,
+       "niveaux": 1,
        "profile": "hip",
        "pitchDeg": 40,
        "material": {
@@ -38675,7 +38675,7 @@
          "h": 4
         }
        ],
-       "levels": 1,
+       "niveaux": 1,
        "profile": "hip",
        "pitchDeg": 50,
        "material": {
@@ -38694,7 +38694,7 @@
          "h": 4
         }
        ],
-       "levels": 1,
+       "niveaux": 1,
        "profile": "hip",
        "pitchDeg": 50,
        "material": {
@@ -38713,7 +38713,7 @@
          "h": 4
         }
        ],
-       "levels": 1,
+       "niveaux": 1,
        "profile": "hip",
        "pitchDeg": 50,
        "material": {
@@ -38732,7 +38732,7 @@
          "h": 3
         }
        ],
-       "levels": 1,
+       "niveaux": 1,
        "profile": "gable",
        "pitchDeg": 50,
        "material": {
@@ -38751,7 +38751,7 @@
          "h": 3
         }
        ],
-       "levels": 1,
+       "niveaux": 1,
        "profile": "gable",
        "pitchDeg": 50,
        "material": {
@@ -38770,7 +38770,7 @@
          "h": 3
         }
        ],
-       "levels": 1,
+       "niveaux": 1,
        "profile": "gable",
        "pitchDeg": 50,
        "material": {
@@ -38789,7 +38789,7 @@
          "h": 3
         }
        ],
-       "levels": 1,
+       "niveaux": 1,
        "profile": "gable",
        "pitchDeg": 50,
        "material": {
@@ -38808,7 +38808,7 @@
          "h": 3
         }
        ],
-       "levels": 1,
+       "niveaux": 1,
        "profile": "gable",
        "pitchDeg": 42,
        "material": {
@@ -41127,7 +41127,7 @@
          "h": 4
         }
        ],
-       "levels": 1,
+       "niveaux": 1,
        "profile": "gable",
        "pitchDeg": 45,
        "material": {
@@ -41146,7 +41146,7 @@
          "h": 6
         }
        ],
-       "levels": 1,
+       "niveaux": 1,
        "profile": "gable",
        "pitchDeg": 52,
        "material": {
@@ -41165,7 +41165,7 @@
          "h": 4
         }
        ],
-       "levels": 1,
+       "niveaux": 1,
        "profile": "gable",
        "pitchDeg": 48,
        "material": {
@@ -41184,7 +41184,7 @@
          "h": 7
         }
        ],
-       "levels": 1,
+       "niveaux": 1,
        "profile": "gable",
        "pitchDeg": 55,
        "material": {
@@ -41203,7 +41203,7 @@
          "h": 4
         }
        ],
-       "levels": 1,
+       "niveaux": 1,
        "profile": "gable",
        "pitchDeg": 42,
        "material": {
@@ -41222,7 +41222,7 @@
          "h": 4
         }
        ],
-       "levels": 1,
+       "niveaux": 1,
        "profile": "gable",
        "pitchDeg": 45,
        "material": {
@@ -48943,7 +48943,7 @@
          "h": 3
         }
        ],
-       "levels": 1,
+       "niveaux": 1,
        "profile": "gable",
        "pitchDeg": 50,
        "material": {
@@ -48962,7 +48962,7 @@
          "h": 3
         }
        ],
-       "levels": 1,
+       "niveaux": 1,
        "profile": "gable",
        "pitchDeg": 50,
        "material": {
@@ -48981,7 +48981,7 @@
          "h": 2
         }
        ],
-       "levels": 1,
+       "niveaux": 1,
        "profile": "gable",
        "pitchDeg": 50,
        "material": {
@@ -49000,7 +49000,7 @@
          "h": 2
         }
        ],
-       "levels": 1,
+       "niveaux": 1,
        "profile": "gable",
        "pitchDeg": 50,
        "material": {
@@ -49019,7 +49019,7 @@
          "h": 3
         }
        ],
-       "levels": 1,
+       "niveaux": 1,
        "profile": "gable",
        "pitchDeg": 50,
        "material": {
@@ -49038,7 +49038,7 @@
          "h": 4
         }
        ],
-       "levels": 1,
+       "niveaux": 1,
        "profile": "gable",
        "pitchDeg": 50,
        "material": {
@@ -50892,7 +50892,7 @@
          "h": 4
         }
        ],
-       "levels": 1,
+       "niveaux": 1,
        "profile": "gable",
        "pitchDeg": 50,
        "material": {
@@ -50911,7 +50911,7 @@
          "h": 4
         }
        ],
-       "levels": 1,
+       "niveaux": 1,
        "profile": "gable",
        "pitchDeg": 50,
        "material": {
@@ -50930,7 +50930,7 @@
          "h": 5
         }
        ],
-       "levels": 1,
+       "niveaux": 1,
        "profile": "gable",
        "pitchDeg": 50,
        "material": {
@@ -50949,7 +50949,7 @@
          "h": 4
         }
        ],
-       "levels": 1,
+       "niveaux": 1,
        "profile": "gable",
        "pitchDeg": 50,
        "material": {
@@ -50968,7 +50968,7 @@
          "h": 5
         }
        ],
-       "levels": 1,
+       "niveaux": 1,
        "profile": "gable",
        "pitchDeg": 50,
        "material": {
@@ -50987,7 +50987,7 @@
          "h": 5
         }
        ],
-       "levels": 1,
+       "niveaux": 1,
        "profile": "gable",
        "pitchDeg": 50,
        "material": {
@@ -51006,7 +51006,7 @@
          "h": 3
         }
        ],
-       "levels": 1,
+       "niveaux": 1,
        "profile": "gable",
        "pitchDeg": 50,
        "material": {
@@ -51025,7 +51025,7 @@
          "h": 3
         }
        ],
-       "levels": 1,
+       "niveaux": 1,
        "profile": "gable",
        "pitchDeg": 50,
        "material": {
@@ -52310,7 +52310,7 @@
          "h": 4
         }
        ],
-       "levels": 1,
+       "niveaux": 1,
        "profile": "gable",
        "pitchDeg": 50,
        "material": {
@@ -52329,7 +52329,7 @@
          "h": 3
         }
        ],
-       "levels": 1,
+       "niveaux": 1,
        "profile": "hip",
        "pitchDeg": 50,
        "material": {
@@ -52348,7 +52348,7 @@
          "h": 3
         }
        ],
-       "levels": 1,
+       "niveaux": 1,
        "profile": "hip",
        "pitchDeg": 50,
        "material": {
@@ -52367,7 +52367,7 @@
          "h": 3
         }
        ],
-       "levels": 1,
+       "niveaux": 1,
        "profile": "gable",
        "pitchDeg": 50,
        "material": {
@@ -63808,7 +63808,7 @@
          "h": 4
         }
        ],
-       "levels": 1,
+       "niveaux": 1,
        "profile": "gable",
        "pitchDeg": 50,
        "material": {
@@ -63827,7 +63827,7 @@
          "h": 4
         }
        ],
-       "levels": 1,
+       "niveaux": 1,
        "profile": "gable",
        "pitchDeg": 50,
        "material": {
@@ -63846,7 +63846,7 @@
          "h": 4
         }
        ],
-       "levels": 1,
+       "niveaux": 1,
        "profile": "gable",
        "pitchDeg": 50,
        "material": {
@@ -63865,7 +63865,7 @@
          "h": 4
         }
        ],
-       "levels": 1,
+       "niveaux": 1,
        "profile": "gable",
        "pitchDeg": 50,
        "material": {
@@ -63884,7 +63884,7 @@
          "h": 4
         }
        ],
-       "levels": 1,
+       "niveaux": 1,
        "profile": "gable",
        "pitchDeg": 50,
        "material": {
@@ -63903,7 +63903,7 @@
          "h": 4
         }
        ],
-       "levels": 1,
+       "niveaux": 1,
        "profile": "gable",
        "pitchDeg": 50,
        "material": {
@@ -63922,7 +63922,7 @@
          "h": 3
         }
        ],
-       "levels": 1,
+       "niveaux": 1,
        "profile": "gable",
        "pitchDeg": 50,
        "material": {
@@ -63941,7 +63941,7 @@
          "h": 3
         }
        ],
-       "levels": 1,
+       "niveaux": 1,
        "profile": "gable",
        "pitchDeg": 50,
        "material": {
@@ -63960,7 +63960,7 @@
          "h": 3
         }
        ],
-       "levels": 1,
+       "niveaux": 1,
        "profile": "gable",
        "pitchDeg": 50,
        "material": {
@@ -63979,7 +63979,7 @@
          "h": 3
         }
        ],
-       "levels": 1,
+       "niveaux": 1,
        "profile": "gable",
        "pitchDeg": 50,
        "material": {
@@ -63998,7 +63998,7 @@
          "h": 3
         }
        ],
-       "levels": 1,
+       "niveaux": 1,
        "profile": "gable",
        "pitchDeg": 50,
        "material": {
@@ -64017,7 +64017,7 @@
          "h": 3
         }
        ],
-       "levels": 1,
+       "niveaux": 1,
        "profile": "gable",
        "pitchDeg": 50,
        "material": {
@@ -76227,7 +76227,7 @@
          "h": 4
         }
        ],
-       "levels": 1,
+       "niveaux": 1,
        "profile": "gable",
        "pitchDeg": 50,
        "material": {
@@ -76246,7 +76246,7 @@
          "h": 4
         }
        ],
-       "levels": 1,
+       "niveaux": 1,
        "profile": "gable",
        "pitchDeg": 50,
        "material": {
@@ -76265,7 +76265,7 @@
          "h": 3
         }
        ],
-       "levels": 1,
+       "niveaux": 1,
        "profile": "hip",
        "pitchDeg": 58,
        "material": {
@@ -76284,7 +76284,7 @@
          "h": 3
         }
        ],
-       "levels": 1,
+       "niveaux": 1,
        "profile": "hip",
        "pitchDeg": 58,
        "material": {
@@ -76303,7 +76303,7 @@
          "h": 3
         }
        ],
-       "levels": 1,
+       "niveaux": 1,
        "profile": "hip",
        "pitchDeg": 58,
        "material": {
@@ -76322,7 +76322,7 @@
          "h": 3
         }
        ],
-       "levels": 1,
+       "niveaux": 1,
        "profile": "hip",
        "pitchDeg": 58,
        "material": {
@@ -76341,7 +76341,7 @@
          "h": 5
         }
        ],
-       "levels": 1,
+       "niveaux": 1,
        "profile": "hip",
        "pitchDeg": 58,
        "material": {
@@ -80438,7 +80438,7 @@
          "h": 3
         }
        ],
-       "levels": 1,
+       "niveaux": 1,
        "profile": "gable",
        "pitchDeg": 50,
        "material": {
@@ -80457,7 +80457,7 @@
          "h": 3
         }
        ],
-       "levels": 1,
+       "niveaux": 1,
        "profile": "gable",
        "pitchDeg": 50,
        "material": {
@@ -80476,7 +80476,7 @@
          "h": 4
         }
        ],
-       "levels": 1,
+       "niveaux": 1,
        "profile": "gable",
        "pitchDeg": 50,
        "material": {
@@ -82429,7 +82429,7 @@
          "h": 4
         }
        ],
-       "levels": 1,
+       "niveaux": 1,
        "profile": "gable",
        "pitchDeg": 50,
        "material": {
@@ -82448,7 +82448,7 @@
          "h": 3
         }
        ],
-       "levels": 1,
+       "niveaux": 1,
        "profile": "gable",
        "pitchDeg": 50,
        "material": {

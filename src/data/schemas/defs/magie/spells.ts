@@ -330,15 +330,15 @@ const doc = document(
         // HEPG 42 l.199 : la zone au lanceur se pose à un point
         const pose = (forme: Parameters<typeof ancreDeLaZdE>[0]) => { const a = ancreDeLaZdE(forme); return a === 'caster' ? 'point' : a; };
         for (const { sort, ajoute, chemin } of options) {
-          const attendre = (quoi: 'zone' | 'cibles' | 'duree' | 'lengthMeters' | 'largeurM' | 'hauteurM', tenu: boolean, valeur: string): void => {
+          const attendre = (quoi: 'zone' | 'cibles' | 'duration' | 'longueurM' | 'largeurM' | 'hauteurM', tenu: boolean, valeur: string): void => {
             if (ajoute?.[quoi] !== undefined && !tenu) ctx.addIssue({ code: 'custom', path: [...chemin, 'ajoute', quoi], message: `« ajoute.${quoi} » augmente ${valeur}, que le sort n’a pas sous cette option.` });
           };
           const cible = sort?.target ?? target;
           attendre('zone', cible?.kind === 'area', 'une zone chiffrée');
           const mur = murDuSort(v as Parameters<typeof murDuSort>[0]);
-          for (const dimension of ['lengthMeters', 'largeurM', 'hauteurM'] as const) attendre(dimension, !!mur && (dimension !== 'hauteurM' || mur.hauteurM !== undefined), 'une dimension de mur');
+          for (const dimension of ['longueurM', 'largeurM', 'hauteurM'] as const) attendre(dimension, !!mur && (dimension !== 'hauteurM' || mur.hauteurM !== undefined), 'une dimension de mur');
           attendre('cibles', cible?.kind === 'count', 'un nombre de cibles');
-          attendre('duree', [e, ...(e.variants ?? [])].every((forme) => ['rounds', 'clock'].includes((sort?.duration ?? forme.duration ?? e.duration)?.kind ?? '')), 'une Durée chiffrée');
+          attendre('duration', [e, ...(e.variants ?? [])].every((forme) => ['rounds', 'clock'].includes((sort?.duration ?? forme.duration ?? e.duration)?.kind ?? '')), 'une Durée chiffrée');
           if (!sort) continue;
           if (pose({ range: sort.range ?? range, target: sort.target ?? target }) !== pose({ range, target })) {
             ctx.addIssue({ code: 'custom', path: [...chemin, 'sort', sort.target ? 'target' : 'range'], message: 'une option garde l’ancrage de la Cible du sort : sans zone, zone à la cible, ou zone au lanceur ou à un point.' });

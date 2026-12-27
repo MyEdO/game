@@ -28,7 +28,7 @@ poserLeDataset('creatureTemplates', (livre) => [...livre,
 ] as never);
 poserLeDataset('vehicles', (livre) => [...livre, {
   ...livre.find((v) => v.id === 'barge-fluviale')!, id: 'navire-de-test', label: 'navire-de-test',
-  propulsions: [{ propulsion: { id: 'voile' }, m: 7, crew: 12 }], manoeuvre: -1, ship: { crew: 20, lengthM: 40, capacity: 650, traits: [{ id: 'renforce', value: 2 }] },
+  propulsions: [{ propulsion: { id: 'voile' }, m: 7, crew: 12 }], manoeuvre: -1, ship: { crew: 20, longueurM: 40, capacity: 650, traits: [{ id: 'renforce', value: 2 }] },
 }] as never);
 
 const fiche = (categorie: string, id: string) => codexLookupById(categorie, id, BIBLIOTHEQUE, composer(BIBLIOTHEQUE, { regles: {}, coeur: '4e' }))!;

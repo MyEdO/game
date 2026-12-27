@@ -111,7 +111,7 @@ describe.each(['4e', '5e'] as const)('Les signes des temps, %s', (coeur) => {
       for (let n = 0; n < 20 && banc.getState().pendingCascade?.participants.length; n++) avanceEtapeCascade(banc.getState, () => de);
       return banc.getState().battle!.combatants.map((c) => [c.id, stacks(c, 'assourdi', cat)]);
     };
-    expect(entreeDe('traits', 'tintamarre', cat)!.effects).toMatchObject([{ on: { radiusMeters: 10 }, flow: { test: { difficulty: 'complexe' } } }]);
+    expect(entreeDe('traits', 'tintamarre', cat)!.effects).toMatchObject([{ on: { radiusM: 10 }, flow: { test: { difficulty: 'complexe' } } }]);
     expect(jouer(40, 1)).toEqual([['musicien', 0], ['heros', 1], ['loin', 0], ['allie', 1]]);
     expect(jouer(99, 1, true).filter(([id]) => id === 'heros' || id === 'allie')).toEqual([['heros', 1], ['allie', 1]]);
     expect(jouer(30, 99)).toEqual([['musicien', 0], ['heros', 0], ['loin', 0], ['allie', 0]]);

@@ -107,7 +107,7 @@ describe('La fouille du vainqueur à la partie joueur', () => {
 
   describe('ce qui corrompt', () => {
     poserLeDataset('activities', (toutes) => toutes.map((a) => ((a.id as string) === FOUILLES.sansTest
-      ? { ...a, stake: 'Une trouvaille.', stakeForm: 'descripteur', onSuccess: [...a.onSuccess ?? [], { op: 'corruptionExposure', level: 'mineure', nature: 'physique' }] } as typeof a : a)));
+      ? { ...a, stake: 'Une trouvaille.', stakeForm: 'descripteur', onSuccess: [...a.onSuccess ?? [], { op: 'corruptionExposure', niveau: 'mineure', nature: 'physique' }] } as typeof a : a)));
 
     it('se demande en une fenêtre ; laissé là, ce que la fouille a donné se lit aussitôt, sans bilan à fermer (MyEdO/game#7875)', () => {
       victorieux(({ $, clic, etat }) => {

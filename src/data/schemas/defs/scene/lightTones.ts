@@ -13,7 +13,7 @@ const doc = document(
   'lightTones',
   famille,
   {
-    color: couleurHexSchema,
+    couleur: couleurHexSchema,
     intensity: z.number().gt(0).lte(1),
     flicker: nommerChamps(z
       .strictObject({
@@ -25,7 +25,7 @@ const doc = document(
     son: ref('son').optional(),
   },
   {
-    color: { label: 'Couleur', hint: 'Teinte hexadécimale `#rrggbb` de la source ponctuelle' },
+    couleur: { label: 'Couleur', hint: 'Teinte hexadécimale `#rrggbb` de la source ponctuelle' },
     intensity: { label: 'Intensité', hint: 'Part de l’intensité de calage anti-saturation, jamais une valeur absolue' },
     flicker: { label: 'Vacillement', hint: 'Amplitude et fréquence du battement de la flamme' },
     visuel: { label: 'Visuel', hint: 'Ce que la source montre à son foyer' },

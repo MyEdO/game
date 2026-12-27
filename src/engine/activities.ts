@@ -812,11 +812,11 @@ const VALEUR_DU_TUTEUR = 'tuteur';
 export function prixDuTuteur(hero: Combatant, demande: DemandeAuTuteur): Prix {
   const { apprentissage, entrainement } = modeleDe(hero);
   const de: Formula = 'talent' in demande
-    ? { times: { of: { dice: { n: apprentissage.tuteur.des * tranchesDuTuteur(apprentissage.tuteur.parTranche, demande.talent), sides: apprentissage.tuteur.faces } }, factor: PA_PER_SC } }
+    ? { times: { of: { dice: { n: apprentissage.tuteur.des * tranchesDuTuteur(apprentissage.tuteur.parTranche, demande.talent), sides: apprentissage.tuteur.faces } }, facteur: PA_PER_SC } }
     : {
       times: {
         of: { sum: [demande.entrainement.xpCost, ...(entrainement.tuteur.des > 0 ? [{ dice: { n: entrainement.tuteur.des, sides: entrainement.tuteur.faces } }] : [])] },
-        factor: demande.entrainement.advanced ? entrainement.avancee : 1,
+        facteur: demande.entrainement.advanced ? entrainement.avancee : 1,
       },
     };
   return { montant: { brass: { tire: VALEUR_DU_TUTEUR, de } }, payeur: 'heros' };

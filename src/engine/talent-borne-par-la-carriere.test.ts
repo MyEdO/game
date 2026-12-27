@@ -20,7 +20,7 @@ const sort = (id: string, domaine?: string) => ({
 });
 const carriere = (id: string, champs: object = {}) => ({ id, type: 'careers', label: id, desc: 'Carrière de test.', class: { id: 'lettres' }, source, ...champs });
 /** Les niveaux de `id`, dont le deuxième offre `talent`. */
-const niveaux = (id: string, talent?: object) => niveauxDeTest(id as never, 1, 2).map((n) => (n.level === 2 && talent ? { ...n, talents: [talent] } : n));
+const niveaux = (id: string, talent?: object) => niveauxDeTest(id as never, 1, 2).map((n) => (n.niveau === 2 && talent ? { ...n, talents: [talent] } : n));
 
 const CAT = catalogueDeTest({
   'talents.json': [{ id: ARCANES, type: 'talents', label: 'Arcanes', source, max: null, test: null, specsSource: 'arcaneDomains', grantsArcaneDomain: true, combat: { castingKind: 'arcane', apprentissage: { offerts: 0, cout: 100, pas: 100, tranche: 5 } } }],

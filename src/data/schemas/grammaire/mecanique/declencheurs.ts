@@ -31,13 +31,13 @@ export const effectOnSchema = enumNomme({
  *  a invoquées par le sort source de l'effet (`invocation`, LSS 55 l.49), ceux qui tiennent une station à bord du véhicule du
  *  porteur, sauf lui et les bêtes qui le tirent (`aBord`, SWC 05 l.107), ce véhicule lui-même (`sonVehicule`, EW 18 l.9) — d'un porteur qui est un véhicule,
  *  ses gens et lui (DPG 30 l.117) —, ceux que ce sort affecte (`porteurs`, HEPG 42 l.197), ou —
- *  géométrie — TOUS les combattants à `radiusMeters` d'un centre (l'arc d'Azyr :
- *  `{ near: 'victime', radiusMeters: 2 }`). Le centre lui-même et le porteur sont exclus, sauf
+ *  géométrie — TOUS les combattants à `radiusM` d'un centre (l'arc d'Azyr :
+ *  `{ near: 'victime', radiusM: 2 }`). Le centre lui-même et le porteur sont exclus, sauf
  *  `centreCompris` qui inclut le CENTRE seul : avec `near:'soi'` le centre est le porteur, avec
- *  `near:'victime'` le porteur reste exclu (aucun porteur réel ne s'y vise). `radiusInnerMeters`
+ *  `near:'victime'` le porteur reste exclu (aucun porteur réel ne s'y vise). `radiusInnerM`
  *  fait une COURONNE : la distance doit DÉPASSER ce rayon intérieur. Les deux rayons passent par la
  *  même conversion en cases (`porteeEnCases`), d'où des couronnes jointives sans recouvrement (#4202).
- *  `radiusMeters` est une Formule dont le référent est le porteur ; `parmi` écarte les candidats qui ne la vérifient pas
+ *  `radiusM` est une Formule dont le référent est le porteur ; `parmi` écarte les candidats qui ne la vérifient pas
  *  (`target` = le candidat, `caster` = le porteur), puis `auHasard` n'en garde qu'un. Rayon et tirage se résolvent une
  *  fois par effet et par événement (`targetsFor`, `noyau/triggeredEffects.ts`), chaque dé à la porte de la cascade (étape
  *  `ciblesDeLEffet`) : l'effet se joue quand le dernier est tombé.
@@ -49,7 +49,7 @@ export const effectOnSchema = enumNomme({
  *  véhicule quand nul n'est en état de la tenir ; `enMarche` : tant qu'il roule. SWC 05 l.163 ; #7491 */
 export const effectTargetingSchema = z.union([
   variante('Cible désignée', effectOnSchema),
-  nommerChamps(z.strictObject({ near: z.enum(['victime', 'soi']), radiusMeters: formulaSchema, radiusInnerMeters: z.number().optional(), centreCompris: z.literal(true).optional(), parmi: conditionSurLaVue('Filtre des cibles', SUJETS_DU_REGARD).optional(), auHasard: z.literal(true).optional() }), { near: { label: "près de"  }, radiusMeters: { label: "rayon en mètres", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } }, radiusInnerMeters: { label: "au-delà de (mètres)" }, centreCompris: { label: "centre compris" }, parmi: { label: "parmi celles où" }, auHasard: { label: "une seule, au hasard" } }),
+  nommerChamps(z.strictObject({ near: z.enum(['victime', 'soi']), radiusM: formulaSchema, radiusInnerM: z.number().optional(), centreCompris: z.literal(true).optional(), parmi: conditionSurLaVue('Filtre des cibles', SUJETS_DU_REGARD).optional(), auHasard: z.literal(true).optional() }), { near: { label: "près de"  }, radiusM: { label: "rayon en mètres", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } }, radiusInnerM: { label: "au-delà de (mètres)" }, centreCompris: { label: "centre compris" }, parmi: { label: "parmi celles où" }, auHasard: { label: "une seule, au hasard" } }),
   nommerChamps(z.strictObject({ pick: z.literal('engages'), sizeAtMost: z.literal('soi').optional(), max: z.number() }), { pick: { label: "sélection"  }, sizeAtMost: { label: "Taille maximale"  }, max: { label: "maximum" } }),
   nommerChamps(z.strictObject({ station: ref('station'), enMarche: z.literal(true).optional(), vacante: z.literal(true).optional() }), { station: { label: "station" }, enMarche: { label: "véhicule en marche" }, vacante: { label: "le véhicule, si nul n’est en état de la tenir" } }),
 ]);

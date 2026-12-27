@@ -159,7 +159,7 @@
       "compte": {
         "etat": "en-flammes"
       },
-      "rayon": {
+      "radiusM": {
         "bonusOf": "force-mentale"
       },
       "mod": 10
@@ -1263,7 +1263,7 @@
         "trigger": "onHit",
         "on": {
           "near": "victime",
-          "radiusMeters": 2
+          "radiusM": 2
         },
         "flow": {
           "kind": "si",
@@ -2255,7 +2255,7 @@
             "valeur": 88
           },
           "zone": {
-            "rayon": {
+            "radiusM": {
               "charOf": "force-mentale"
             },
             "onlyGroups": [
@@ -2265,7 +2265,7 @@
           "ops": [
             {
               "op": "corruptionExposure",
-              "level": "majeure",
+              "niveau": "majeure",
               "nature": "spirituelle"
             }
           ],
@@ -2276,7 +2276,7 @@
             "contient": 8
           },
           "zone": {
-            "rayon": {
+            "radiusM": {
               "charOf": "force-mentale"
             },
             "onlyGroups": [
@@ -2286,7 +2286,7 @@
           "ops": [
             {
               "op": "corruptionExposure",
-              "level": "mineure",
+              "niveau": "mineure",
               "nature": "spirituelle"
             }
           ],
@@ -2299,7 +2299,7 @@
           "ops": [
             {
               "op": "corruptionExposure",
-              "level": "mineure",
+              "niveau": "mineure",
               "nature": "spirituelle"
             }
           ]
@@ -2342,10 +2342,10 @@
                           "of": {
                             "sl": true
                           },
-                          "factor": 2
+                          "facteur": 2
                         }
                       },
-                      "factor": {
+                      "facteur": {
                         "minimum": 1,
                         "of": {
                           "sum": [
@@ -2359,7 +2359,7 @@
                                     "bonusOf": "endurance"
                                   }
                                 },
-                                "factor": -1
+                                "facteur": -1
                               }
                             }
                           ]
@@ -2944,7 +2944,7 @@
           }
         ]
       },
-      "rayon": {
+      "radiusM": {
         "charOf": "force-mentale"
       },
       "tests": [
@@ -2960,7 +2960,7 @@
           "id": "miscast-waaagh"
         },
         "foule": {
-          "rayon": {
+          "radiusM": {
             "bonusOf": "force-mentale"
           },
           "mod": 2
@@ -3032,7 +3032,7 @@
               }
             ]
           },
-          "rayon": {
+          "radiusM": {
             "charOf": "force-mentale"
           },
           "tests": [
@@ -3098,7 +3098,7 @@
           }
         ]
       },
-      "rayon": {
+      "radiusM": {
         "charOf": "force-mentale"
       },
       "tests": [
@@ -3114,7 +3114,7 @@
           "id": "miscast-waaagh"
         },
         "foule": {
-          "rayon": {
+          "radiusM": {
             "bonusOf": "force-mentale"
           },
           "mod": 2
@@ -3132,7 +3132,7 @@
         "trigger": "onCastResolved",
         "on": {
           "near": "soi",
-          "radiusMeters": {
+          "radiusM": {
             "charOf": "force-mentale"
           },
           "centreCompris": true,
@@ -3189,7 +3189,7 @@
               }
             ]
           },
-          "rayon": {
+          "radiusM": {
             "charOf": "force-mentale"
           },
           "tests": [
@@ -3301,7 +3301,7 @@
                   {
                     "op": "castPenalty",
                     "blocked": true,
-                    "days": {
+                    "jours": {
                       "tire": "jours",
                       "de": {
                         "rolled": true
@@ -3389,7 +3389,7 @@
                   {
                     "op": "castPenalty",
                     "blocked": true,
-                    "days": {
+                    "jours": {
                       "tire": "jours",
                       "de": {
                         "dice": {

@@ -224,10 +224,10 @@ describe('rangée à Test et à choix — la conséquence portée par le héros 
   it('allié disculpé : une Faveur due AU porteur, au Niveau de la donnée (CRB 047 l.85, LDB 22 l.12)', () => {
     for (const [table, modele, autre] of [[PERSONNAGE, '5e', REG], [LDB, '4e', undefined]] as const) {
       const r = rangee(table, (x) => licenceDe(x) !== undefined);
-      const niveau = opsDuFlux(r).find((o): o is Extract<OpDeRangee, { op: 'faveurAcquise' }> => o.op === 'faveurAcquise')!.level;
+      const niveau = opsDuFlux(r).find((o): o is Extract<OpDeRangee, { op: 'faveurAcquise' }> => o.op === 'faveurAcquise')!.niveau;
       const des: Record<string, number> = { [ev('A')]: jetDe(r), [ev('B')]: calme(table), ...(autre ? { [autre]: calme(REGIONAUX) } : {}) };
       const { s } = intermede([heros('A', modele), heros('B', modele)], des, () => 'oui');
-      expect((s().favors ?? []).map((f) => [f.heroId, f.level, f.sens, f.owedTo]), table).toEqual([['A', niveau, 'acquise', r.label]]);
+      expect((s().favors ?? []).map((f) => [f.heroId, f.niveau, f.sens, f.owedTo]), table).toEqual([['A', niveau, 'acquise', r.label]]);
     }
   });
 

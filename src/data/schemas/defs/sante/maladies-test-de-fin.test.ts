@@ -25,7 +25,7 @@ const catalogue = catalogueDeTest({
     { type: 'symptoms', id: nausee, label: 'Nausée du banc', source },
   ],
 });
-const unJour = { dice: { n: 0, sides: 0, plus: 1 }, unit: 'days' } as const;
+const unJour = { dice: { n: 0, sides: 0, plus: 1 }, unite: 'days' } as const;
 const maladie = (details: Partial<MaladieDuBanc>): MaladieDuBanc => ({
   type: 'maladies', id: 'roulis-du-banc', label: 'Roulis du banc', desc: 'Texte du banc.', source, contractDifficulty: 'intermediaire', incubation: unJour, duration: unJour,
   symptoms: [{ symptom: nausee }], ...details,
@@ -42,7 +42,7 @@ describe('un seul déclarant du Test de fin de Durée', () => {
 
   it.each([
     ['dans ses symptômes', maladie({ endTestDifficulty: 'intermediaire', symptoms: [{ symptom: persistant, difficulty: 'intermediaire' }] })],
-    ['dans une phase suivante', maladie({ endTestDifficulty: 'intermediaire', suite: [{ duree: unJour, symptoms: [persistant] }] })],
+    ['dans une phase suivante', maladie({ endTestDifficulty: 'intermediaire', suite: [{ duration: unJour, symptoms: [persistant] }] })],
   ])('la maladie et un symptôme Persistant %s : refusé, le symptôme nommé', (_cas, entree) => {
     expect(messages(parserSousCatalogue(schema, [entree], catalogue))).toContain(`le symptôme « ${persistant} » déclare déjà le Test de fin de Durée.`);
   });
@@ -90,7 +90,7 @@ describe('la contagion par contact est la seule cadence de la maladie (MSR 08 l.
 
   it.each([
     ['avec un symptôme contagieux', maladie({ ...contact, symptoms }), 'est contagieux'],
-    ['avec un symptôme contagieux de phase', maladie({ ...contact, suite: [{ duree: unJour, symptoms: [toux] }] }), 'est contagieux'],
+    ['avec un symptôme contagieux de phase', maladie({ ...contact, suite: [{ duration: unJour, symptoms: [toux] }] }), 'est contagieux'],
     ['avec une Épreuve tirée', { ...maladie({ ...contact, epreuveTiree }), contractDifficulty: undefined }, 'pas une Épreuve tirée'],
     ['à la variante toussée', maladie({ variants: variante({ ...contact, symptoms }) }), 'est contagieux'],
   ])('%s : refusée', (_cas, entree, message) => {

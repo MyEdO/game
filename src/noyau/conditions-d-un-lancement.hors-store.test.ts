@@ -40,7 +40,7 @@ const effet = (on: 'target' | 'caster', ...ops: GameOp[]): Flow => ({ kind: 'eff
 const etat = (id: string, plus: object = {}): GameOp => ({ op: 'condition', id: { id }, ...plus }) as GameOp;
 const { variants: _v, ...BASE } = findSpellById('alerte')! as SpellData & { variants?: unknown };
 const sort = (id: string, plus: object): SpellData => ({
-  ...BASE, id, label: `Sort ${id}`, range: { kind: 'distance', value: 20, unit: 'm' }, target: { kind: 'count', n: 1 }, duration: { kind: 'rounds', value: 5 },
+  ...BASE, id, label: `Sort ${id}`, range: { kind: 'distance', value: 20, unite: 'm' }, target: { kind: 'count', n: 1 }, duration: { kind: 'rounds', value: 5 },
   effects: effet('target', { op: 'testMod', amount: 10 } as GameOp), ...plus,
 }) as unknown as SpellData;
 
@@ -49,12 +49,12 @@ const SORTS = {
   buff: sort('essai-buff', {}),
   pions: sort('essai-pions', { duration: { kind: 'special', text: '' }, effects: effet('target', etat(COND.empetre)) }),
   sansTrace: sort('essai-sans-trace', { duration: { kind: 'special', text: '' }, effects: effet('target', { op: 'narrative', text: '' } as GameOp) }),
-  zone: sort('essai-zone', { range: { kind: 'self' }, target: { kind: 'self' }, effects: effet('caster', { op: 'zone', shape: 'disc', radiusMeters: 2, perRound: effet('target', etat(COND.empetre)) } as GameOp) }),
+  zone: sort('essai-zone', { range: { kind: 'self' }, target: { kind: 'self' }, effects: effet('caster', { op: 'zone', shape: 'disc', radiusM: 2, perRound: effet('target', etat(COND.empetre)) } as GameOp) }),
   invocation: sort('essai-invocation', { effects: effet('caster', { op: 'summon', creature: { id: 'loup' }, count: 1, camp: 'lanceur' } as GameOp) }),
   priere: sort('essai-priere', { family: 'beni', cn: null }),
   pleinAir: sort('essai-plein-air', { conditionDeLancement: PLEIN_AIR }),
   blesse: sort('essai-blesse', { conditionDeLancement: { kind: 'compare', subject: { who: 'target', field: 'woundsCurrent' }, op: '<=', value: 1 } }),
-  auPoint: sort('essai-au-point', { target: { kind: 'area', span: 'diameter', meters: 4 }, conditionDeLancement: { kind: 'eclairage', who: 'target', est: ['noir'] } }),
+  auPoint: sort('essai-au-point', { target: { kind: 'area', span: 'diameter', metres: 4 }, conditionDeLancement: { kind: 'eclairage', who: 'target', est: ['noir'] } }),
   echec: sort('essai-echec', { effects: undefined, echec: { kind: 'si', condition: { kind: 'maladresse' }, alors: { kind: 'sequence', etapes: [effet('caster', etat(COND.assourdi)), effet('target', etat(COND.aveugle))] } } }),
   critique: sort('essai-critique', { duration: { kind: 'instant' }, effects: { kind: 'si', condition: { kind: 'incantationCritique' }, alors: { kind: 'sequence', etapes: [effet('caster', etat(COND.assourdi)), effet('target', etat(COND.aveugle))] } } }),
   uneFois: sort('essai-une-fois', { duration: { kind: 'instant' }, uneFois: 'parCible' }),

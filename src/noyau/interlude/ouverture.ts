@@ -177,7 +177,7 @@ export function ouvrirLInterlude(get: Get, set: Set, weeks = 1): void {
     for (const { delta, entite } of activitesPassives(h, cat)) lines.push(entreeDeFait(h, { genre: 'activites', cible: h.id, camp: campOf(h), valeur: delta }, entite && { entite })); // DPG 34 l.243
   }
   const regional = regionalDe(party, get());
-  set({ interlude: { weeks: w, phase: 'tirage', perHero, ...(regional ? { regional } : {}) }, bank: get().bank ?? [], pendingOrders: enAttente, screen: 'interlude', compagnies: ecrireActeur(get(), blesses.map((h) => h.id), (h) => h).compagnies });
+  set({ interlude: { semaines: w, phase: 'tirage', perHero, ...(regional ? { regional } : {}) }, bank: get().bank ?? [], pendingOrders: enAttente, screen: 'interlude', compagnies: ecrireActeur(get(), blesses.map((h) => h.id), (h) => h).compagnies });
   for (const o of solderLesCommandes(get, set, aSolder)) if (o.genre === 'ouvrage' && estEchu(o)) achever(o);
   lines.push(...jouerLesSejours(get, set));
   for (const l of lines) get().ecrireAuJournal(l);

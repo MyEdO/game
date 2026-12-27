@@ -92,8 +92,8 @@ describe('Chaîne d’incantation — l’opposition de cible avant l’applicat
       id: 'epreuve-zone-avec-opposition',
       label: 'Zone avec opposition',
       cn: 0,
-      range: { kind: 'distance', value: 12, unit: 'm' },
-      target: { kind: 'area', span: 'diameter', meters: 8 },
+      range: { kind: 'distance', value: 12, unite: 'm' },
+      target: { kind: 'area', span: 'diameter', metres: 8 },
     };
     const originaux = [...spells];
     onTestFinished(() => setDataset('spells', originaux));

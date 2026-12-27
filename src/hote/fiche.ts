@@ -422,7 +422,7 @@ const NIVEAU = 'niveau/';
 const objetDuNiveau = (career: string, n: NiveauOffert) => `${NIVEAU}${career}/${n.level}${n.alternatif ? `/${n.id}` : ''}`;
 /** Le héros tient-il le niveau `n` de la carrière `career` ? */
 const tientLeNiveau = ({ heros, vue }: AchatsDuHeros, career: string, n: NiveauOffert, cat: Catalogue) =>
-  career === vue.career && n.level === vue.careerLevel && ligneDuHeros(heros, career, cat).find((l) => l.level === n.level)?.id === n.id;
+  career === vue.career && n.level === vue.careerLevel && ligneDuHeros(heros, career, cat).find((l) => l.niveau === n.level)?.id === n.id;
 
 /** Le genre des choses d'une catégorie du Compendium que donne un niveau de carrière, en tête de l'id de leur puce. */
 const GENRE_DE_L_APPORT: Readonly<Record<string, string>> = { characteristics: 'attribut', skills: 'competence', talents: 'talent' };
@@ -713,7 +713,7 @@ function sectionsDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuP
     const offre = o && { ...o, cout: o.cost };
     return {
       ...ouvrir(terme(puce(id, r.libelle, o?.sansEffetEnJeu && !o.owned ? t('ecran.progression.sansEffet') : null), r, cat), () => voletDuTerme(id, r, (r.renvoi && entreeDe('traits', r.renvoi.id, cat)?.icon) ?? ICONE_DE_REGLE, cat, {
-        faits: o ? [[t('ecran.progression.niveau'), String(o.level)], ...(o.sansEffetEnJeu ? [[t('ecran.progression.effet'), t('ecran.progression.effet.aucun')] as [string, string]] : [])] : [],
+        faits: o ? [[t('ecran.progression.niveau'), String(o.niveau)], ...(o.sansEffetEnJeu ? [[t('ecran.progression.effet'), t('ecran.progression.effet.aucun')] as [string, string]] : [])] : [],
         gestes: apprendre(offre),
       })),
       ...(offre ? { page: entite(id, r.libelle, [achatSurLaLigne(libelleDApprendre(offre), offre, cat)]) } : {}),
@@ -1029,12 +1029,12 @@ function pageDesPossessions(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDu
   const faveurs = etat.favors.filter((x) => x.heroId === f.id && x.sens === 'due').map((x) => {
     const id = `faveur/${x.id}`;
     const choisie = ouverte.objet === id;
-    const requises = favorRequiredActivities(x.level);
+    const requises = favorRequiredActivities(x.niveau);
     return {
       ...boutonDeFiche(id, x.owedTo, { porteur: f.id, ...(choisie ? {} : { objet: id }) }, choisie),
       page: entite(x.id, x.owedTo, [
         ICONE_DE_FAVEUR,
-        puce('niveau', t(`ecran.faveur.${x.level}`), null),
+        puce('niveau', t(`ecran.faveur.${x.niveau}`), null),
         ...(requises === null ? [] : [jauge('solde', t('ecran.faveur.solde'), [x.progress, requises])]),
       ]),
     };
@@ -1064,8 +1064,8 @@ function pageDesPossessions(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDu
 function faveurDeLaFiche(etat: Jeu, f: FicheDuPorteur, objet: string): Entite[] {
   const x = etat.favors.find((v) => `faveur/${v.id}` === objet && v.heroId === f.id && v.sens === 'due');
   if (!x) return [];
-  const nom = t('ecran.faveur.nom', { niveau: t(`ecran.faveur.${x.level}`) });
-  const requises = favorRequiredActivities(x.level);
+  const nom = t('ecran.faveur.nom', { niveau: t(`ecran.faveur.${x.niveau}`) });
+  const requises = favorRequiredActivities(x.niveau);
   return [{
     ...entite(objet, nom, [boutonDeGeste('rompre', t('ecran.faveur.rompre'), { verbe: NOM_DE_VERBE.rompreLaFaveur, args: [f.id, x.id] }, null)]),
     page: entite(x.id, nom, [
@@ -1266,7 +1266,7 @@ function dossierDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuPo
     ...(b.capacite === undefined || !mots.charge ? [] : [jauge('charge', t(mots.charge), [b.charge, b.capacite])]),
   ];
   if (b.prix) infos.push(puce('prix', t('ecran.bien.prix'), formatMoney(b.prix)));
-  if (n) infos.push(puce('longueur', t('ecran.bien.longueur', { n: n.lengthM }), null));
+  if (n) infos.push(puce('longueur', t('ecran.bien.longueur', { n: n.longueurM }), null));
   if (b.place !== undefined && !n) infos.push(puce('place', t('ecran.bien.place'), String(b.place)));
   const etatDuBien: Element[] = v?.desc ? [ligne('livre', v.desc)] : [];
   if (b.degatsSubis !== undefined) etatDuBien.push(puce('degatsSubis', t('ecran.bien.degatsSubis'), String(b.degatsSubis)));

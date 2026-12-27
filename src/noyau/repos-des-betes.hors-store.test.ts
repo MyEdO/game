@@ -50,7 +50,7 @@ const recuperationsDeLaBete = (banc: Banc, nuits: number): number => {
   sleepParty(banc.getState, banc.setState, nuits, { fedDaily: 'offert' });
   return draineEtapes(banc.getState).filter((e) => e.kind === 'recuperation' && e.participants?.some((r) => r.id === 'pos-fixture')).length;
 };
-const pendingDe = (heroId: string) => ({ places: { auberge: true }, quality: 'normale', days: 1, phase: 'setup', perHero: { [heroId]: { lodging: 'chambre-1', food: 'repas' } } }) as never;
+const pendingDe = (heroId: string) => ({ places: { auberge: true }, quality: 'normale', jours: 1, phase: 'setup', perHero: { [heroId]: { lodging: 'chambre-1', food: 'repas' } } }) as never;
 
 describe('repos des bêtes possédées (#4804, LDB 18 l.296)', () => {
   it('sleepParty : un Test de récupération par jour pour la bête blessée, et ses Blessures gardées', () => {

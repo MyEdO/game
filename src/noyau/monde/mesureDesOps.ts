@@ -472,9 +472,9 @@ export const MESURE_DES_OPS: { readonly [K in NomDOpDuCombattant]: MesureDOp<K> 
   tailleEnForceOpposee: (op, m) => PART_DUNE_GARDE * op.crans * menaceDeLEtat(COND.empetre, m),
   // Monde.
   summon: (op, m) => pourLAuteur(m, (op.camp ?? 'lanceur') === 'lanceur' ? m.invocation(op) : 0),
-  teleport: (op, m) => (m.sujet.id === m.auteur.id ? m.arrivee : pourLAuteur(m, valeurDuDeplacement(m, m.attendu(op.meters)))),
-  push: (op, m) => -valeurDuDeplacement(m, m.attendu(op.meters))
-    - (op.impact ? PART_DUNE_GARDE * (op.impact.damage === 'distance' ? m.attendu(op.meters) : m.attendu(op.impact.damage)) : 0),
+  teleport: (op, m) => (m.sujet.id === m.auteur.id ? m.arrivee : pourLAuteur(m, valeurDuDeplacement(m, m.attendu(op.metres)))),
+  push: (op, m) => -valeurDuDeplacement(m, m.attendu(op.metres))
+    - (op.impact ? PART_DUNE_GARDE * (op.impact.damage === 'distance' ? m.attendu(op.metres) : m.attendu(op.impact.damage)) : 0),
   traverserLesObstacles: (_op, m) => PART_DUNE_GARDE * m.rounds * mouvementDuSujet(m),
   altitude: { tour: (_op, m) => ({ action: m.action('distance') }), reste: (_op, m) => m.rounds * m.coup(m.adverse, m.sujet, 'melee') },
   forbidFlee: (_op, m) => -PART_DUNE_GARDE * m.rounds * mouvementDuSujet(m),

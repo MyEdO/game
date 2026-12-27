@@ -1612,7 +1612,7 @@ const cransDuTroc = (s: Jeu, m: Pick<MerchantState, 'compagnie'>, opts: Pick<Dem
 
 /** Devis de Troc (LDB 59 l.64-76) : combien d'unités du bien DONNÉ contre `getCount` unités
  *  du bien ACQUIS. Constitue « deux lots de valeur approximativement équivalente » (prix
- *  listés à la version de Taille de chaque bien `tailles`, au prix qu'il paraît valoir, l.66) puis applique le RATIO de rareté (`barterRatio`) des
+ *  listés à la version de Taille de chaque bien `sizes`, au prix qu'il paraît valoir, l.66) puis applique le RATIO de rareté (`barterRatio`) des
  *  Disponibilités décalées de `crans`. null si un
  *  prix manque OU si l'un des deux biens est hors du commerce ordinaire (`barterRefusal`). */
 export function barterQuote(

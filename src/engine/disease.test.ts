@@ -45,8 +45,8 @@ type FeuilleDOp = Extract<CycleDuBanc['echec'], { kind: 'effet' }>['effet'];
 type OpsDuCycle = Extract<FeuilleDOp, { type: 'ops' }>['ops'];
 
 const unDix = { n: 1, sides: 10 } as const;
-const unDixJours = { dice: unDix, unit: 'days' } as const;
-const fixe = (plus: number, unit: MaladieDuBanc['incubation']['unit']): MaladieDuBanc['incubation'] => ({ dice: { n: 0, sides: 1, plus }, unit });
+const unDixJours = { dice: unDix, unite: 'days' } as const;
+const fixe = (plus: number, unit: MaladieDuBanc['incubation']['unite']): MaladieDuBanc['incubation'] => ({ dice: { n: 0, sides: 1, plus }, unite: unit });
 const manifestation = (id: string, difficulty?: MaladieDuBanc['symptoms'][number]['difficulty']) => ({ symptom: symptomeId(id), difficulty });
 const maladie = (
   id: string, symptoms: MaladieDuBanc['symptoms'], surcharges: Partial<MaladieDuBanc> = {},
@@ -65,7 +65,7 @@ const catalogue = catalogueDeTest({
     maladie('infection-mineure', [manifestation('blesse'), manifestation('malaise'), manifestation('persistant', 'facile')]),
     maladie('blessure-purulente', [manifestation('fievre'), manifestation('persistant', 'intermediaire'), manifestation('malaise'), manifestation('blesse')]),
     maladie('infection-du-sang', [manifestation('toxine')], { incubation: fixe(0, 'hours') }),
-    maladie('courante-galopante', [manifestation('malaise')], { incubation: { dice: unDix, unit: 'hours' } }),
+    maladie('courante-galopante', [manifestation('malaise')], { incubation: { dice: unDix, unite: 'hours' } }),
     maladie('mal-de-mer', [manifestation('malaise')], {
       incubation: fixe(0, 'hours'), duration: fixe(1, 'days'), endTestDifficulty: 'intermediaire', apresGuerison: 'accoutumance',
     }),

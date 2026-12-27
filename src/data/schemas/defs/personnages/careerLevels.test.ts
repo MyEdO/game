@@ -47,7 +47,7 @@ describe('careerLevels — `status` est un Statut en ids (`statutSchema`)', () =
 });
 
 const reel = () => versDisque(careerLevelsJson);
-interface NiveauPropre { id: string; carriere: { id: string }; level: number; characteristics: string[]; skills: { id: string }[]; gain?: { id: string } }
+interface NiveauPropre { id: string; carriere: { id: string }; niveau: number; characteristics: string[]; skills: { id: string }[]; gain?: { id: string } }
 /** Les Niveaux propres du document réel, sans les alternatifs. */
 const propres = (): NiveauPropre[] => (reel() as unknown as NiveauPropre[]).filter((n) => n.carriere);
 
@@ -63,14 +63,14 @@ describe('careerLevels — identité `<career>-<level>`, suite de Niveaux, Sché
   it('un Niveau en double dans une carrière est refusé, nommé', () => {
     const doc = propres();
     const dernier = doc[doc.length - 1];
-    const clone = { ...structuredClone(dernier), id: `${dernier.carriere.id}-${dernier.level}-bis`, level: dernier.level };
+    const clone = { ...structuredClone(dernier), id: `${dernier.carriere.id}-${dernier.niveau}-bis`, niveau: dernier.niveau };
     const faute = validateDataset('careerLevels.json', [...doc, clone], catalogueDuProcessus());
     expect(faute).toContain(`les niveaux de la carrière « ${dernier.carriere.id} » se suivent sans trou ni doublon`);
     expect(faute).toContain(clone.id);
   });
   it('un Niveau qui ouvre une caractéristique de trop est refusé, nommé', () => {
     const doc = propres();
-    const i = doc.findIndex((n) => n.level === 2);
+    const i = doc.findIndex((n) => n.niveau === 2);
     const marquees = doc.filter((n) => n.carriere.id === doc[i].carriere.id).flatMap((n) => n.characteristics);
     const libre = CHAR_KEYS.find((k) => !marquees.includes(k))!;
     doc[i] = { ...doc[i], characteristics: [...doc[i].characteristics, libre] };
@@ -78,8 +78,8 @@ describe('careerLevels — identité `<career>-<level>`, suite de Niveaux, Sché
   });
   it('une caractéristique marquée à deux Niveaux d’une carrière est refusée, nommée', () => {
     const doc = propres();
-    const n1 = doc.find((n) => n.level === 1)!;
-    const i = doc.findIndex((n) => n.carriere.id === n1.carriere.id && n.level === 2);
+    const n1 = doc.find((n) => n.niveau === 1)!;
+    const i = doc.findIndex((n) => n.carriere.id === n1.carriere.id && n.niveau === 2);
     doc[i] = { ...doc[i], characteristics: [n1.characteristics[0]] };
     expect(validateDataset('careerLevels.json', doc, catalogueDuProcessus())).toContain(`la carrière « ${n1.carriere.id} » ouvre deux fois [${n1.characteristics[0]}]`);
   });
@@ -88,14 +88,14 @@ describe('careerLevels — identité `<career>-<level>`, suite de Niveaux, Sché
 describe('careerLevels — `gain` : une Compétence du premier Niveau (LDB 07 l.82 ; CRB 018 l.65)', () => {
   it('un `gain` hors du premier Niveau est refusé, nommé', () => {
     const doc = propres();
-    const i = doc.findIndex((n) => n.level === 2);
+    const i = doc.findIndex((n) => n.niveau === 2);
     doc[i] = { ...doc[i], gain: doc[i].skills[0] };
     expect(validateDataset('careerLevels.json', doc, catalogueDuProcessus())).toContain(`« ${doc[i].id} » porte une compétence de gain — seul le premier niveau de la carrière (1) en porte une`);
   });
   it('un `gain` qui ne désigne aucune Compétence du Niveau est refusé, nommé', () => {
     const doc = propres();
-    const i = doc.findIndex((n) => n.level === 1 && n.gain);
-    const absente = doc.find((n) => n.level === 2 && n.carriere.id === doc[i].carriere.id)!.skills[0];
+    const i = doc.findIndex((n) => n.niveau === 1 && n.gain);
+    const absente = doc.find((n) => n.niveau === 2 && n.carriere.id === doc[i].carriere.id)!.skills[0];
     doc[i] = { ...doc[i], gain: absente };
     expect(validateDataset('careerLevels.json', doc, catalogueDuProcessus())).toContain(`la compétence de gain de « ${doc[i].id} »`);
   });
@@ -154,11 +154,11 @@ describe('careerLevels — lignes de fixture : 1 à 5, 3 à 5, un alternatif de 
     ['trop peu de marques au premier niveau d’une carrière 3 à 5', avec(`${suite}-3`, { characteristics: ['force', 'endurance', 'agilite'] }), `« ${suite}-3 » ouvre 3 caractéristique(s) — le Schéma de Progression en ouvre 5 au niveau 3`],
     ['un gain après le premier niveau', avec(`${suite}-4`, { skills: [gain], gain }), `« ${suite}-4 » porte une compétence de gain — seul le premier niveau de la carrière (3) en porte une`],
     ['un niveau propre sans carrière', avec(`${autre}-4`, { carriere: undefined }), `« ${autre}-4 » n’a pas de \`carriere\``],
-    ['un niveau propre sans rang', avec(`${autre}-4`, { level: undefined }), `« ${autre}-4 » n’a pas de \`level\``],
+    ['un niveau propre sans rang', avec(`${autre}-4`, { niveau: undefined }), `« ${autre}-4 » n’a pas de \`niveau\``],
     ['un niveau propre sans Caractéristiques', avec(`${autre}-4`, { characteristics: undefined }), `« ${autre}-4 » n’a pas de \`characteristics\``],
     ['un niveau propre à races', avec(`${autre}-4`, { races: ['nain'] }), `« ${autre}-4 » porte \`races\` sans \`alternatifA\``],
     ['un alternatif à carrière', avec(variante, { carriere: { id: etude } }), `« ${variante} » est un niveau alternatif et porte \`carriere\``],
-    ['un alternatif à rang', avec(variante, { level: 2 }), `« ${variante} » est un niveau alternatif et porte \`level\``],
+    ['un alternatif à rang', avec(variante, { niveau: 2 }), `« ${variante} » est un niveau alternatif et porte \`niveau\``],
     ['un alternatif à gain', avec(variante, { skills: [gain], gain }), `« ${variante} » est un niveau alternatif et porte \`gain\``],
     ['un alternatif d’un premier niveau', avec(variante, { alternatifA: [`${suite}-3`] }), `« ${variante} » remplace « ${suite}-3 », premier niveau de sa carrière`],
     ['un alternatif d’un alternatif', [...niveaux, alternatifDeTest('second-de-test', [variante])], `« second-de-test » remplace « ${variante} », lui-même alternatif`],
@@ -199,7 +199,7 @@ describe('careerLevels — lignes de fixture : 1 à 5, 3 à 5, un alternatif de 
   });
 });
 
-type NiveauCite = { id: string; level: number; skills: RefASpecialisation[]; gain?: RefASpecialisation; source: { book: string; note?: string } };
+type NiveauCite = { id: string; niveau: number; skills: RefASpecialisation[]; gain?: RefASpecialisation; source: { book: string; note?: string } };
 
 /** Les entrées de la ligne des Compétences (`**Skills:**`, `**Skills**:`, `**Compétences :**`) qui suit la ligne `ligne` (1-based) :
  *  la ligne se recolle par-dessus ses coupures (fin en `,` ou `**or**`, suite qui s'ouvre sur une parenthèse) jusqu'au
@@ -251,7 +251,7 @@ function nomme(imprimee: string, r: RefASpecialisation): boolean {
 
 describe('careerLevels — le `gain` de chaque Niveau 1 est la Compétence que le Source marque (LDB 07 l.82 ; CRB 018 l.65)', () => {
   it('chaque Niveau 1 cite sa ligne, et son `gain` est l’unique entrée en emphase de sa ligne des Compétences', () => {
-    const niveaux = (careerLevelsJson as unknown as NiveauCite[]).filter((n) => n.level === 1);
+    const niveaux = (careerLevelsJson as unknown as NiveauCite[]).filter((n) => n.niveau === 1);
     const cites = niveaux.map((n) => ({ n, book: n.source.book, cite: parseLineCitation(n.source.note) as { chapter: number; line: number } | null }));
     const sansCitation = cites.filter((c) => !c.cite).map(({ n }) => `${n.id} : aucune citation à la ligne (« ${n.source.note ?? ''} »)`);
     type Cite = (typeof cites)[number] & { cite: { chapter: number; line: number } };

@@ -30,7 +30,7 @@ import { PASSE } from './laissezPasser.testkit';
 /** Un Projectile magique à ZdE d'un Domaine : (Bonus d'Initiative) mètres de diamètre, (Initiative) mètres de portée. */
 const COMETE = sortDeTest('comete-de-fixture', {
   domainId: { id: 'cieux' } as SpellData['domainId'], missile: true, damage: 12,
-  range: { kind: 'distance', value: { charOf: 'initiative' }, unit: 'm' }, target: { kind: 'area', span: 'diameter', meters: { bonusOf: 'initiative' } },
+  range: { kind: 'distance', value: { charOf: 'initiative' }, unite: 'm' }, target: { kind: 'area', span: 'diameter', metres: { bonusOf: 'initiative' } },
 });
 poserLesSorts(COMETE);
 

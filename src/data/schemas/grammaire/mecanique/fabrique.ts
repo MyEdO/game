@@ -297,15 +297,15 @@ function refuserLaFrappeSansJet(flow: Flow<unknown>, ctx: z.RefinementCtx): void
 }
 
 /** Hors sort, la zone porte sa durée et, en disque, son rayon (`crochetDeZone`, `noyau/combat/coup.ts`). #4202 #5676 */
-export function refuserLaZoneSansTerme(ops: readonly { op: string; durationRounds?: unknown; shape?: unknown; radiusMeters?: unknown; vortex?: unknown }[], chemin: readonly PropertyKey[], ctx: z.RefinementCtx): void {
+export function refuserLaZoneSansTerme(ops: readonly { op: string; durationRounds?: unknown; shape?: unknown; radiusM?: unknown; vortex?: unknown }[], chemin: readonly PropertyKey[], ctx: z.RefinementCtx): void {
   ops.forEach((zone, i) => {
     if (zone.op !== 'zone') return;
     if (zone.vortex)
       ctx.addIssue({ code: 'custom', path: [...chemin, i, 'vortex'], message: 'un vortex touche avec les effets de son sort : hors sort, une zone n’en a pas.' });
     if (zone.durationRounds === undefined)
       ctx.addIssue({ code: 'custom', path: [...chemin, i], message: 'op « zone » hors sort sans « durationRounds » : la zone porte sa durée.' });
-    if (zone.shape === 'disc' && zone.radiusMeters === undefined)
-      ctx.addIssue({ code: 'custom', path: [...chemin, i], message: 'op « zone » hors sort en disque sans « radiusMeters » : aucune Zone d’Effet ne le donne.' });
+    if (zone.shape === 'disc' && zone.radiusM === undefined)
+      ctx.addIssue({ code: 'custom', path: [...chemin, i], message: 'op « zone » hors sort en disque sans « radiusM » : aucune Zone d’Effet ne le donne.' });
   });
 }
 function refuserLaZoneIncomplete(flow: Flow<unknown>, ctx: z.RefinementCtx): void {
@@ -617,8 +617,8 @@ export function effetDeclencheSur<F extends z.ZodType>(flow: F, enFile = false) 
       ctx.addIssue({ code: 'custom', path: ['tousLes'], message: `période « tousLes » au déclencheur « ${trigger} » : « onHorloge » en exige une en minutes, jours, semaines ou mois, « onRoundEnd » n’en admet qu’en Rounds, tout autre déclencheur aucune.` });
     // Une fin de Round se lit deux fois : par le bus et par le collecteur des Tests différés (`collectRoundEndTestSteps`).
     if (trigger === 'onRoundEnd' && typeof v.on === 'object' && 'near' in v.on) {
-      if (messageDeTermeDeJet(v.on.radiusMeters))
-        ctx.addIssue({ code: 'custom', path: ['on', 'radiusMeters'], message: 'rayon tiré au jet au déclencheur « onRoundEnd » : cet événement se lit deux fois, son rayon se lit sans jet.' });
+      if (messageDeTermeDeJet(v.on.radiusM))
+        ctx.addIssue({ code: 'custom', path: ['on', 'radiusM'], message: 'rayon tiré au jet au déclencheur « onRoundEnd » : cet événement se lit deux fois, son rayon se lit sans jet.' });
       if (v.on.auHasard)
         ctx.addIssue({ code: 'custom', path: ['on', 'auHasard'], message: 'cible au hasard au déclencheur « onRoundEnd » : cet événement se lit deux fois, sa cible ne se tire pas.' });
     }
@@ -626,15 +626,15 @@ export function effetDeclencheSur<F extends z.ZodType>(flow: F, enFile = false) 
     if (v.surLeSortOuvert && trigger !== 'onMiscast') ctx.addIssue({ code: 'custom', path: ['surLeSortOuvert'], message: '« surLeSortOuvert » filtre le Sort de l’Imparfaite : le seul déclencheur « onMiscast » en porte un.' });
     const arbre: unknown = (v as { flow?: unknown }).flow;
     if (typeof v.on === 'object' && 'near' in v.on) {
-      const sansValeur = termeDeJet(v.on.radiusMeters, (terme, valeur) => terme === 'tire' || terme === 'surLaCible' || (terme === 'sl' && valeur === 'incantation'));
-      if (sansValeur) ctx.addIssue({ code: 'custom', path: ['on', 'radiusMeters'], message: `le terme \`{${sansValeur}}\` n’a pas de valeur au rayon d’un effet déclenché, qui se résout avant ses cibles, hors du lancer et du Flow.` });
+      const sansValeur = termeDeJet(v.on.radiusM, (terme, valeur) => terme === 'tire' || terme === 'surLaCible' || (terme === 'sl' && valeur === 'incantation'));
+      if (sansValeur) ctx.addIssue({ code: 'custom', path: ['on', 'radiusM'], message: `le terme \`{${sansValeur}}\` n’a pas de valeur au rayon d’un effet déclenché, qui se résout avant ses cibles, hors du lancer et du Flow.` });
       // Le dé du ciblage s'ouvre à la porte : il faut un combat, et un émetteur que l'attente ne dépasse pas.
       const ferme = (DECLENCHEURS_HORS_COMBAT as readonly string[]).includes(trigger)
         ? `au déclencheur « ${trigger} » : ce déclencheur peut se tirer hors du combat, où aucun dé ne s’ouvre à la porte.`
         : isFlowNode(arbre) && flowHasFreeAttack(arbre)
           ? 'pour une attaque gratuite : `resolveFreeAttacks` enchaîne les frappes de l’événement et s’arrête à la première défense ouverte, sans attendre un dé.'
           : undefined;
-      if (ferme && termeDeJet(v.on.radiusMeters, (terme) => terme === 'dice')) ctx.addIssue({ code: 'custom', path: ['on', 'radiusMeters'], message: `rayon tiré au jet ${ferme}` });
+      if (ferme && termeDeJet(v.on.radiusM, (terme) => terme === 'dice')) ctx.addIssue({ code: 'custom', path: ['on', 'radiusM'], message: `rayon tiré au jet ${ferme}` });
       if (ferme && v.on.auHasard) ctx.addIssue({ code: 'custom', path: ['on', 'auHasard'], message: `cible au hasard ${ferme}` });
     }
     if (!isFlowNode(arbre)) return;

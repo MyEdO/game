@@ -605,7 +605,7 @@ const NOMMES = [
   'held|mainHand|autreMain|traitArme',
   'magic',
   'maxUnits',
-  // `spellDurationSchema.clock.unit` : l'unité d'une durée au calendrier. EDO 12 l.60-203
+  // `spellDurationSchema.clock.unite` : l'unité d'une durée au calendrier. EDO 12 l.60-203
   'minutes|hours|days|weeks|months|years',
   'moderee|grave',
   'moitieDuMouvement',

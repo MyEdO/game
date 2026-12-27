@@ -54,9 +54,9 @@ const SURE = 90;
 const LIVRE = livreDe(avecLeCalendrierDeFixture(catalogueDuBanc(SANS_DEROUTE)));
 const navire = (id: string) => ({
   ...vehiculeDuLivreDeTest(id), manoeuvre: 0, hull: { char: { endurance: 40, B: 300 }, bodyShape: 'vehicule' as const },
-  ship: { crew: 2, lengthM: 10, capacity: 100, traits: [] }, propulsions: [{ propulsion: { id: 'avirons' }, m: 6, crew: 1 }],
+  ship: { crew: 2, longueurM: 10, capacity: 100, traits: [] }, propulsions: [{ propulsion: { id: 'avirons' }, m: 6, crew: 1 }],
 });
-const TRAIT = sortDeTest('trait-de-plongee', { missile: true, damage: 4, range: { kind: 'distance', value: 200, unit: 'm' }, target: { kind: 'count', n: 1 }, effects: { kind: 'sequence', etapes: [] } });
+const TRAIT = sortDeTest('trait-de-plongee', { missile: true, damage: 4, range: { kind: 'distance', value: 200, unite: 'm' }, target: { kind: 'count', n: 1 }, effects: { kind: 'sequence', etapes: [] } });
 const PIECE = garanti(LIVRE['siege-engines.json']!.find((e) => e.id === 'baliste'), 'baliste', 'pièce livrée');
 const CAT = catalogueDeTest({
   ...LIVRE,

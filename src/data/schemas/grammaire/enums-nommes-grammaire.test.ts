@@ -90,7 +90,7 @@ const MIGRES: readonly [string, unknown, Record<string, string>][] = [
   ['op corruption.align', chaosAlignSchema, {
     toute: 'Toute Puissance', khorne: 'Khorne', nurgle: 'Nurgle', slaanesh: 'Slaanesh', tzeentch: 'Tzeentch',
   }],
-  ['op corruptionExposure.level + effet de scène corruptionExposure.level', exposureLevelSchema, {
+  ['op corruptionExposure.niveau + effet de scène corruptionExposure.niveau', exposureLevelSchema, {
     mineure: 'Mineure', moderee: 'Modérée', majeure: 'Majeure',
   }],
   ['scene.entities[].facing + props.places[].facing (Dir8)', dir8Schema, {

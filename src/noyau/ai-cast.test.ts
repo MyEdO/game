@@ -292,7 +292,7 @@ describe('aiOvercastPlan — Surincantation automatique de l’IA (LDB 47 l.28-3
   });
 
   it('une option qui élargit la zone sur un interdit perd à le couvrir (LDB 40 l.25-31)', () => {
-    const zone = (meters: number) => ({ target: { kind: 'area', span: 'radius', meters } });
+    const zone = (metres: number) => ({ target: { kind: 'area', span: 'radius', metres } });
     const c = eusapia();
     const large = { ...carreau, missile: undefined, damage: undefined, ...zone(2), effects: doOps([{ op: 'wounds', amount: 8 }]), surincantation: [{ options: [{ id: 'large', label: 'Large', dr: 2, desc: '', sort: zone(8) }] }] } as never as SpellData;
     const plan = (interdits: string[]) => aiOvercastPlan(null, c, { targetId: c.id, zone: { center: null, autoCenter: { x: 1, y: 0 } } }, large, jetDuCarreau(true, 8), [c, foeAt('h1', 1, 0), foeAt('h2', 5, 0)], undefined, undefined, undefined, undefined,

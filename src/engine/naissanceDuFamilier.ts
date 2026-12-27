@@ -135,7 +135,7 @@ function sousLeDomaine<A extends Emplacement>(quoi: 'skill' | 'talent', emplacem
  *  et l'admet (`designateSlot`). VDM 13 l.386 */
 function designerLeDomaine(porteur: Combatant, carriere: string, domaine: string, cat: Catalogue): void {
   const niveaux = levelsForCareer(carriere, cat);
-  const dernier = Math.max(...niveaux.map((n) => n.level));
+  const dernier = Math.max(...niveaux.map((n) => n.niveau));
   const slots = [...skillSlots(niveaux, dernier, cat), ...talentSlotsUpTo(niveaux, dernier, cat)];
   for (const slot of slots.filter((x) => x.needsChoice))
     for (const o of slot.options) if (o.optionId && parDomaine(slot.kind, o.optionId, cat)) designateSlot(porteur, carriere, slot, o.optionId, specDuDomaine(slot.kind, domaine, cat), slots, cat);

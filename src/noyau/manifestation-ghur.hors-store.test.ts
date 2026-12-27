@@ -43,7 +43,7 @@ const spell = (domainId: string) =>
   ({
     id: `test-spell-${domainId}`, label: 'Sort de test', type: 'Magie des Arcanes',
     subType: domainId === 'bete' ? 'Bête' : 'Feu', domainId: { id: domainId },
-    cn: 4, range: { kind: 'distance', value: 20, unit: 'm' }, target: { kind: 'count', n: 1 },
+    cn: 4, range: { kind: 'distance', value: 20, unite: 'm' }, target: { kind: 'count', n: 1 },
     duration: { kind: 'rounds', value: 3 },
     effects: {
       kind: 'sequence',

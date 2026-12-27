@@ -460,6 +460,6 @@ describe('la donnée', () => {
 
   it.each([[[], false], [['survie-en-exterieur'], false], [[{ characteristic: 'intelligence' }], false], [[SURVIE], true]] as [unknown[], boolean][])('tests %j : admis %s', (tests, admis) => {
     const passive = [{ op: 'assistance', tests }];
-    expect(parserSousCatalogue(gameOpSchema, { op: 'aura', rangeMeters: 4, affects: 'maitre', passive }, cat()).success).toBe(admis);
+    expect(parserSousCatalogue(gameOpSchema, { op: 'aura', rangeM: 4, affects: 'maitre', passive }, cat()).success).toBe(admis);
   });
 });

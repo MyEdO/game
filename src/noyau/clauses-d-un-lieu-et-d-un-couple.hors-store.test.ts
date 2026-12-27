@@ -103,10 +103,10 @@ describe('`reportDesBlessures` (DSLF 024 l.11)', () => {
 const surLaCible = (...ops: object[]) => ({ kind: 'effet', effet: { type: 'ops', on: 'target', ops } }) as SpellData['effects'];
 const sortQui = (nom: string, effects: SpellData['effects'], n = 1, duration: object = { kind: 'instant' }) =>
   sortDeTest(nom, { range: { kind: 'touch' }, target: { kind: 'count', n }, effects, duration } as Partial<SpellData>);
-const HEURES = { kind: 'clock', value: 4, unit: 'hours' };
-const FERTILISER = sortQui('fertiliser', surLaCible({ op: 'poserLEtatDuLieu', etatDuLieu: 'garantie', duree: { n: 1, unite: 'saisons' } }));
-const POURRIR = sortQui('pourrir', surLaCible({ op: 'poserLEtatDuLieu', etatDuLieu: 'pourrie', duree: { n: 0, unite: 'saisons' } }));
-const STERILISER = sortQui('steriliser', surLaCible({ op: 'poserLEtatDuLieu', etatDuLieu: 'sterile', duree: { n: { dice: { n: 1, sides: 10 } }, unite: 'annees' } }));
+const HEURES = { kind: 'clock', value: 4, unite: 'hours' };
+const FERTILISER = sortQui('fertiliser', surLaCible({ op: 'poserLEtatDuLieu', etatDuLieu: 'garantie', duration: { n: 1, unite: 'saisons' } }));
+const POURRIR = sortQui('pourrir', surLaCible({ op: 'poserLEtatDuLieu', etatDuLieu: 'pourrie', duration: { n: 0, unite: 'saisons' } }));
+const STERILISER = sortQui('steriliser', surLaCible({ op: 'poserLEtatDuLieu', etatDuLieu: 'sterile', duration: { n: { dice: { n: 1, sides: 10 } }, unite: 'annees' } }));
 const SOURCIER = sortQui('sourcier', surLaCible({
   op: 'gesteOffert', minutes: 60, cumul: { cible: { dice: { n: 1, sides: 11, plus: 4 } }, atteint: { kind: 'effet', effet: { type: 'ops', ops: [{ op: 'money', montant: { brass: 12 } }] } } },
   flow: { kind: 'test', test: { characteristic: 'force-mentale', difficulty: 'intermediaire', label: 'Suivre' }, reussite: { kind: 'sequence', etapes: [] }, echec: { kind: 'sequence', etapes: [] } },
@@ -212,7 +212,7 @@ describe('`poserLEtatDuLieu` (RM 48 l.67 ; LDB 49 l.20 ; ADE3 64 l.21)', () => {
     lancer(banc, STERILISER, 'paysan');
     draineCascade(banc.getState, 10, poseSurDeNonTombe(3));
     const jusqua = banc.getState().etatsPosesDesLieux[lieuDeTest('bourg')]?.sterile ?? 0;
-    expect([toDate(jusqua).year - toDate(depart).year, prix(banc)]).toEqual([3, 2]);
+    expect([toDate(jusqua).annee - toDate(depart).annee, prix(banc)]).toEqual([3, 2]);
     lancer(banc, FERTILISER, 'paysan');
     expect(prix(banc)).toBe(1);
     expect(etatsPosesDuLieu(banc.getState(), lieuDeTest('bourg'))).toEqual([{ etat: 'garantie', nom: 'Récolte garantie', jusqua: finDeSaison(depart, 1) }, { etat: 'sterile', nom: 'Terre stérile', jusqua }]);
@@ -224,8 +224,8 @@ describe('`poserLEtatDuLieu` (RM 48 l.67 ; LDB 49 l.20 ; ADE3 64 l.21)', () => {
   });
 
   it('la fin de saison : au début du calendrier de la suivante', () => {
-    const mi = fromDate({ year: 2512, mois: 4, day: 1, hour: 0, minute: 0 });
-    expect([finDeSaison(mi, 0), finDeSaison(mi, 1), finDeSaison(mi, 4)].map((m) => { const d = toDate(m); return [d.year, d.mois?.index, d.day]; })).toEqual([[2512, 6, 17], [2512, 9, 18], [2513, 6, 17]]);
+    const mi = fromDate({ annee: 2512, mois: 4, jour: 1, heure: 0, minute: 0 });
+    expect([finDeSaison(mi, 0), finDeSaison(mi, 1), finDeSaison(mi, 4)].map((m) => { const d = toDate(m); return [d.annee, d.mois?.index, d.jour]; })).toEqual([[2512, 6, 17], [2512, 9, 18], [2513, 6, 17]]);
     expect(finDeSaison(finDeSaison(mi, 0), 0)).toBe(finDeSaison(mi, 1));
     expect(finDeSaison(mi, 0) - mi).toBeGreaterThan(jours(30));
   });

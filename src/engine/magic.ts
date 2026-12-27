@@ -891,8 +891,8 @@ export function castTestTalentDR(c: Combatant, teste: TestDesigne, part: 'porteu
 function metresDeLaZdE(target: Extract<SpellTarget, { kind: 'area' }>, initiales: AuxValeursInitiales['initiales'], caster: Combatant, pas: number, cat: Catalogue): number {
   const imprimee = initiales?.target;
   return valeurSurincantee(
-    'arcane', valeurSansTirage(target.meters, caster, cat), multiplicateurDeZone('arcane', pas, cat), cat,
-    imprimee?.kind === 'area' ? valeurSansTirage(imprimee.meters, caster, cat) : undefined,
+    'arcane', valeurSansTirage(target.metres, caster, cat), multiplicateurDeZone('arcane', pas, cat), cat,
+    imprimee?.kind === 'area' ? valeurSansTirage(imprimee.metres, caster, cat) : undefined,
   );
 }
 
@@ -927,12 +927,12 @@ export const formeDuMur = (mur: Pick<Extract<GameOp, { op: 'zone' }>, 'largeurM'
 
 /** La Portée chiffrée `range` du Sort `spell` en mètres, multipliée par ce que porte son lanceur ; `undefined` sinon. ADE II 04 l.448 */
 const metresDeLaPortee = (spell: { family?: string }, range: SpellRange | null | undefined, caster: Combatant, cat: Catalogue): number | undefined =>
-  range?.kind === 'distance' ? valeurSansTirage(range.value, caster, cat) * (range.unit === 'km' ? 1000 : 1) * facteurDesSorts(caster, spell, 'portee', cat) : undefined;
+  range?.kind === 'distance' ? valeurSansTirage(range.value, caster, cat) * (range.unite === 'km' ? 1000 : 1) * facteurDesSorts(caster, spell, 'portee', cat) : undefined;
 
 /** La forme de la ZdE de `spell` lancé par `caster`, après `paliers` pas de Surincantation des axes Zone et Portée, à
- *  l'échelle `echelle` : SEUL lecteur de la géométrie d'une ZdE. L'axe Zone multiplie toujours `meters`, la
+ *  l'échelle `echelle` : SEUL lecteur de la géométrie d'une ZdE. L'axe Zone multiplie toujours `metres`, la
  *  dimension que nomme la Cible (LDB 47 l.15) ; la longueur d'une `ligne-largeur` est la portée effective du sort.
- *  Un mur est long de `lengthMeters`, que l'axe Zone multiplie (CRB 071 l.177), et de ce que son option y ajoute aux
+ *  Un mur est long de `longueurM`, que l'axe Zone multiplie (CRB 071 l.177), et de ce que son option y ajoute aux
  *  `option` DR qu'elle a reçus (LDB 48 l.286). Null si le sort n'a pas de ZdE chiffrable. */
 export function formeDeLaZdE(
   spell: { target?: SpellTarget | null; range?: SpellRange | null; family?: string; effects?: SpellData['effects'] } & AuxValeursInitiales, caster: Combatant, paliers: { zone: number; range: number; option?: number }, echelle: Echelle,
@@ -940,7 +940,7 @@ export function formeDeLaZdE(
 ): FormeDeZdE | null {
   const mur = murDuSort(spell);
   if (mur) {
-    const base = valeurSurincantee('arcane', valeurSansTirage(garanti(mur.lengthMeters, 'lengthMeters', 'longueur du mur'), caster, cat), multiplicateurDeZone('arcane', paliers.zone, cat), cat);
+    const base = valeurSurincantee('arcane', valeurSansTirage(garanti(mur.longueurM, 'longueurM', 'longueur du mur'), caster, cat), multiplicateurDeZone('arcane', paliers.zone, cat), cat);
     return formeDuMur(mur, base + quantiteParDR(mur.lengthPerSL, { drDOption: paliers.option ?? 0 }, caster, cat), caster, echelle, cat);
   }
   const target = spell.target;
@@ -950,7 +950,7 @@ export function formeDeLaZdE(
   switch (target.span) {
     case 'radius':
     case 'diameter': return { kind: 'disque', rayon: rayonDuDisque(target.span, m, echelle) };
-    case 'ligne-longueur': return formeDeLigne(valeurSansTirage(garanti(target.largeur, target.span, 'largeur de la ligne'), caster, cat), m, echelle);
+    case 'ligne-longueur': return formeDeLigne(valeurSansTirage(garanti(target.largeurM, target.span, 'largeur de la ligne'), caster, cat), m, echelle);
     case 'ligne-largeur': {
       const baseM = metresDeLaPortee(spell, spell.range, caster, cat);
       if (baseM === undefined) return null;
@@ -1159,11 +1159,11 @@ export function durationClockMinutes(duration: SpellDuration | null | undefined,
   if (duration.kind === 'prochaineFete') return minutesJusquALaFete(now, duration.fetes, cat) * fois;
   if (duration.kind !== 'clock') return null;
   const n = valeurAuDR(duration.value, caster, { issue: issueDeMarge(sl), drDIncantation: sl }, cat) * (duration.de ? garanti(de, duration.kind, 'dé de la durée') : 1) * fois;
-  switch (duration.unit) {
+  switch (duration.unite) {
     case 'minutes': return n;
     case 'hours': return n * 60;
     case 'days': return n * MINUTES_PER_DAY;
-    default: return minutesDeCalendrier(now, duration.unit, n, cat);
+    default: return minutesDeCalendrier(now, duration.unite, n, cat);
   }
 }
 

@@ -115,7 +115,7 @@ describe('la malepierre gardée une semaine depuis qu’on l’a prise (LDB 19 l
   const [BRUTE, RAFFINEE] = ['malepierre-brute', 'malepierre-raffinee'];
   const semaine = minutesParSemaine(CINQ);
   const tests = (banc: Banc) => {
-    return corruptionsDues(banc.getState()).map((p) => [p.heroId, p.level, p.nature]);
+    return corruptionsDues(banc.getState()).map((p) => [p.heroId, p.niveau, p.nature]);
   };
   const garder = (ids: string[], over: SurchargeDeCombattant = {}) => banc5e(ids.map((id, i) => objet(id, `m${i}`)), over);
 
@@ -217,7 +217,7 @@ describe('un Test d’Exposition raté se retranche (TOS 21 l.7)', () => {
 });
 
 describe('les effets permanents au n-ième usage (TOS 21 l.23)', () => {
-  const cat = avec({ 'trappings.json': [{ ...FICHE, id: 'baume-de-fixture', label: 'Baume', permanentAuNiemeUsage: 2, consumableDuration: { hours: 1 }, consumable: ops({ op: 'grantTrait', trait: { id: 'insensible-a-la-douleur' } }) }] });
+  const cat = avec({ 'trappings.json': [{ ...FICHE, id: 'baume-de-fixture', label: 'Baume', permanentAuNiemeUsage: 2, consumableDuration: { heures: 1 }, consumable: ops({ op: 'grantTrait', trait: { id: 'insensible-a-la-douleur' } }) }] });
   it.each([['vrasha', 10], ['baume-de-fixture', 2]])('%s : ses effets passent, sauf au %i-ième usage du même personnage', (id, n) => {
     const banc = banc5e(Array.from({ length: n }, (_, i) => objet(id, `v${i}`, {}, cat)), {}, cat, [objet(id, 'w', {}, cat)]);
     const garde = (h: string) => hasTrait(de(banc, h).traits, 'insensible-a-la-douleur');
@@ -233,7 +233,7 @@ describe('les effets permanents au n-ième usage (TOS 21 l.23)', () => {
 });
 
 describe('un sens perdu en entier (TOS 21 l.23 ; CRB 038 l.264-268)', () => {
-  const cat = avec({ 'trappings.json': [{ ...FICHE, id: 'collyre-de-fixture', label: 'Collyre', permanentAuNiemeUsage: 2, consumableDuration: { hours: 10 }, consumable: ops({ op: 'senseLoss', sense: 'vue', entier: true }) }] });
+  const cat = avec({ 'trappings.json': [{ ...FICHE, id: 'collyre-de-fixture', label: 'Collyre', permanentAuNiemeUsage: 2, consumableDuration: { heures: 10 }, consumable: ops({ op: 'senseLoss', sense: 'vue', entier: true }) }] });
   const TOUS = ['vue', 'ouie', 'odorat', 'gout', 'toucher'] as const;
   it.each([['vrasha', 10, ['odorat', 'gout', 'toucher']], ['collyre-de-fixture', 2, ['vue']]])('%s : Désavantage aux Tests de ces sens tant que dure l’effet, à jamais au %i-ième usage', (id, n, perdus) => {
     const banc = banc5e(Array.from({ length: n }, (_, i) => objet(id, `v${i}`, {}, cat)), {}, cat);
@@ -249,7 +249,7 @@ describe('un sens perdu en entier (TOS 21 l.23 ; CRB 038 l.264-268)', () => {
 });
 
 describe('les doses d’une fiole (HEPG 09 l.152)', () => {
-  const cat = avec({ 'trappings.json': [{ ...FICHE, id: 'flacon-de-fixture', label: 'Flacon', doses: 3, consumableDuration: { hours: 1 }, consumable: ops({ op: 'diseaseTestMod', amount: 10 }) }] });
+  const cat = avec({ 'trappings.json': [{ ...FICHE, id: 'flacon-de-fixture', label: 'Flacon', doses: 3, consumableDuration: { heures: 1 }, consumable: ops({ op: 'diseaseTestMod', amount: 10 }) }] });
   it.each([['extrait-de-racine-soleil', 10], ['flacon-de-fixture', 3]])('%s : la fiole sert %i fois, dit ce qui reste et le vaut', (id, n) => {
     const banc = banc5e([objet(id, 'f', { qty: 2 }, cat)], {}, cat);
     const fiche = entreeDe('trappings', id, cat)!;
@@ -296,7 +296,7 @@ describe('la table d’ivresse que nomme une boisson (HEPG 09 l.139-150)', () =>
 });
 
 describe('la relance limitée à des Traits Psychologiques (HEPG 09 l.158)', () => {
-  const cat = avec({ 'trappings.json': [{ ...FICHE, id: 'tisane-de-fixture', label: 'Tisane', consumableDuration: { hours: 1 }, consumable: ops({ op: 'freeReroll', psychologies: ['haine'], surEchecSeulement: true, cadence: 'illimitee' }) }] });
+  const cat = avec({ 'trappings.json': [{ ...FICHE, id: 'tisane-de-fixture', label: 'Tisane', consumableDuration: { heures: 1 }, consumable: ops({ op: 'freeReroll', psychologies: ['haine'], surEchecSeulement: true, cadence: 'illimitee' }) }] });
   const CALME = { skill: { id: 'calme' } } as typeof TESTE_DE_TEST;
   const rate = (banc: Banc, psych?: string, rerolled = false): void => banc.setState({ pendingTest: {
     sujet: CALME, actorId: 'a', label: 'Calme', skillValue: 50, difficulty: 'intermediaire', requireSL: 0, target: 50, roll: 99,

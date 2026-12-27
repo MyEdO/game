@@ -13,14 +13,14 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
  */
 describe('Effet setLight', () => {
   it('pose le niveau de lumière courant', () => {
-    applyEffects(banc.getState, banc.setState, [{ type: 'setLight', level: 0.2 }] as Effect[]);
+    applyEffects(banc.getState, banc.setState, [{ type: 'setLight', niveau: 0.2 }] as Effect[]);
     expect(banc.getState().lightLevel).toBe(0.2);
   });
 
   it('borne le niveau dans [0,1]', () => {
-    applyEffects(banc.getState, banc.setState, [{ type: 'setLight', level: 5 }] as Effect[]);
+    applyEffects(banc.getState, banc.setState, [{ type: 'setLight', niveau: 5 }] as Effect[]);
     expect(banc.getState().lightLevel).toBe(1);
-    applyEffects(banc.getState, banc.setState, [{ type: 'setLight', level: -3 }] as Effect[]);
+    applyEffects(banc.getState, banc.setState, [{ type: 'setLight', niveau: -3 }] as Effect[]);
     expect(banc.getState().lightLevel).toBe(0);
   });
 });

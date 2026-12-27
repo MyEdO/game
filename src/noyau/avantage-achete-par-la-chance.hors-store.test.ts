@@ -111,7 +111,7 @@ describe('l’Advantage acheté par la Chance sur un Test (CRB 025 l.9)', () => 
   it('au résultat, l’écran du Test d’Exposition à la Corruption montre la Chance ; sans achat, aucune', () => {
     const puces = (achete: boolean): unknown[] => {
       const { banc: b } = banc('5e');
-      applyEffects(b.getState, b.setState, [{ type: 'corruptionExposure', level: 'mineure', nature: 'physique', heroId: 'H' }]);
+      applyEffects(b.getState, b.setState, [{ type: 'corruptionExposure', niveau: 'mineure', nature: 'physique', heroId: 'H' }]);
       expect(corruptionDue(b.getState())?.heroId, 'prémisse : l’Exposition de H').toBe('H');
       if (achete) b.getState().jetGagnerUnAvantage('cascadeEnBande', corruptionDue(b.getState())!.heroId);
       b.getState().jetLancer('cascadeEnBande', corruptionDue(b.getState())!.heroId);

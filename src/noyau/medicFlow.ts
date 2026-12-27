@@ -308,7 +308,7 @@ function poursuivreLOperation(get: Get, set: Set): void {
     if (!penalty.length) return;
     const peine = lierLaSuite(get, set, {
       verbe: 'poserLaPeineDeReeducation', heroId: patient.id, ops: penalty, ...(critiqueId ? { critiqueId } : {}), ...(regenerable ? { regenerable } : {}), label: t('medic.peineDeReeducation'),
-      duree: { tire: 'duree-de-la-peine', de: { times: { of: { dice: { n: 1, sides: 10 } }, factor: 24 * 60 } } },
+      duree: { tire: 'duree-de-la-peine', de: { times: { of: { dice: { n: 1, sides: 10 } }, facteur: 24 * 60 } } },
     });
     if (peine !== MAIN_RENDUE) poserLaPeineDeReeducation(get, set, peine);
     return;

@@ -16,7 +16,7 @@ import { dayIndex } from '../engine/clock';
 
 const maladie = 'verole-urticante';
 const symptome = 'demangeaisons';
-const heures = (plus: number) => ({ dice: { n: 0, sides: 0, plus }, unit: 'hours' } as const);
+const heures = (plus: number) => ({ dice: { n: 0, sides: 0, plus }, unite: 'hours' } as const);
 
 // LDB 20 l.12-13, l.25, l.121-125, l.206
 it.each([

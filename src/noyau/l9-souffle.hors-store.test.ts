@@ -367,7 +367,7 @@ describe('Maleflamme : le Test de Résistance décide des Dégâts (EERC 024 l.3
       souffler(combat('ennemi', [victime('v', 'heros', 5)], SOUFFLEUR), 'v');
       draineJusquALaCorruption(get, (e) => (e.kind === 'testDeclenche' ? (reussi ? 1 : 99) : undefined));
       issue(reussi);
-      expect(corruptionDue(get())).toMatchObject({ heroId: 'v', level: 'moderee' });
+      expect(corruptionDue(get())).toMatchObject({ heroId: 'v', niveau: 'moderee' });
       draineCascade(get);
     });
   });

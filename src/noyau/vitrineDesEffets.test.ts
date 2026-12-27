@@ -71,10 +71,10 @@ const catalogueDeLaVitrine = (couleurDeLaLame: string, nomDeLaMarque: string, co
   ],
   'lightTones.json': [
     {
-      id: 'flamme', type: 'lightTones', label: 'Flamme', color: '#ca9876', intensity: 0.8,
+      id: 'flamme', type: 'lightTones', label: 'Flamme', couleur: '#ca9876', intensity: 0.8,
       flicker: { amplitude: 0.2, hz: 2 }, visuel: 'feu', son: { id: 'crepitement' },
     },
-    { id: 'magique', type: 'lightTones', label: 'Magique', color: '#6789ab', intensity: 0.6, visuel: 'lueur' },
+    { id: 'magique', type: 'lightTones', label: 'Magique', couleur: '#6789ab', intensity: 0.6, visuel: 'lueur' },
   ],
   'siege-engines.json': [
     {
@@ -109,11 +109,11 @@ const catalogueDeLaVitrine = (couleurDeLaLame: string, nomDeLaMarque: string, co
       weather: {
         pluie: {
           tint: '#8f93a2', alpha: 0.2, son: { id: 'crepitement' },
-          precip: { density: 1, fallMs: 4, windMs: { x: 1, z: 0 }, widthM: 0.05, lengthM: 0.2, ceilingM: 15, color: '#5c8a9b', opacity: 0.5 },
+          precip: { density: 1, fallMs: 4, windMs: { x: 1, z: 0 }, largeurM: 0.05, longueurM: 0.2, ceilingM: 15, couleur: '#5c8a9b', opacity: 0.5 },
         },
       },
       visibilite: {
-        brouillard: { tint: '#d0d0d0', alpha: 0.4, brume: { color: '#cbcfdd', layers: [{ hM: 0.2, alpha: 0.3 }, { hM: 0.8, alpha: 0.15 }] } },
+        brouillard: { tint: '#d0d0d0', alpha: 0.4, brume: { couleur: '#cbcfdd', layers: [{ hauteurM: 0.2, alpha: 0.3 }, { hauteurM: 0.8, alpha: 0.15 }] } },
       },
     },
     pov: { skyTop: '#d5e5f5', fogIndoor: '#302010', fogOutdoor: '#dbdbcd', depth: { outdoor: BRUME_EN_IMMERSION, indoor: BRUME_EN_IMMERSION } },

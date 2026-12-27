@@ -74,7 +74,7 @@ describe('registre — couverture', () => {
 describe('spellSupport — seul ce qui PRODUIT un effet compte mécanique', () => {
   const sansOp = (p: Partial<SpellData>): SpellData => ({
     ...findSpellById('explosion')!, missile: false, effects: { kind: 'sequence', etapes: [] },
-    target: { kind: 'area', span: 'diameter', meters: 8 }, ...p,
+    target: { kind: 'area', span: 'diameter', metres: 8 }, ...p,
   });
 
   it('une ZdE sans op ne fait que choisir des cibles : narratif', () => {

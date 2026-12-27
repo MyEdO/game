@@ -39,17 +39,17 @@ const FIXTURES = {
   vous: sort('epreuve-vous', { family: 'arcane', cn: 0, range: { kind: 'self' }, target: { kind: 'self' }, duration: ROUNDS }),
   contactSort: sort('epreuve-contact-sort', { family: 'arcane', cn: 0, range: { kind: 'touch' }, target: UN, duration: ROUNDS }),
   contactBeni: sort('epreuve-contact-beni', { family: 'beni', cn: null, range: { kind: 'touch' }, target: UN, duration: ROUNDS }),
-  minutes: sort('epreuve-minutes', { family: 'arcane', cn: 0, range: { kind: 'distance', value: 6, unit: 'm' }, target: UN, duration: { kind: 'clock', value: 1, unit: 'minutes' } }),
-  instantane: sort('epreuve-instantane', { family: 'arcane', cn: 0, range: { kind: 'distance', value: 6, unit: 'm' }, target: UN, duration: { kind: 'instant' } }),
-  grimoire: sort('epreuve-grimoire', { family: 'arcane', cn: 2, range: { kind: 'distance', value: 6, unit: 'm' }, target: UN, duration: ROUNDS }),
-  critique: sort('epreuve-critique', { family: 'arcane', cn: 0, range: { kind: 'distance', value: 6, unit: 'm' }, target: UN, duration: ROUNDS }),
-  puissanceVdm: sort('epreuve-puissance-vdm', { family: 'arcane', cn: 5, range: { kind: 'distance', value: 6, unit: 'm' }, target: UN, duration: ROUNDS }),
-  puissance: sort('epreuve-puissance', { family: 'arcane', cn: 30, range: { kind: 'distance', value: 6, unit: 'm' }, target: UN, duration: ROUNDS }),
+  minutes: sort('epreuve-minutes', { family: 'arcane', cn: 0, range: { kind: 'distance', value: 6, unite: 'm' }, target: UN, duration: { kind: 'clock', value: 1, unite: 'minutes' } }),
+  instantane: sort('epreuve-instantane', { family: 'arcane', cn: 0, range: { kind: 'distance', value: 6, unite: 'm' }, target: UN, duration: { kind: 'instant' } }),
+  grimoire: sort('epreuve-grimoire', { family: 'arcane', cn: 2, range: { kind: 'distance', value: 6, unite: 'm' }, target: UN, duration: ROUNDS }),
+  critique: sort('epreuve-critique', { family: 'arcane', cn: 0, range: { kind: 'distance', value: 6, unite: 'm' }, target: UN, duration: ROUNDS }),
+  puissanceVdm: sort('epreuve-puissance-vdm', { family: 'arcane', cn: 5, range: { kind: 'distance', value: 6, unite: 'm' }, target: UN, duration: ROUNDS }),
+  puissance: sort('epreuve-puissance', { family: 'arcane', cn: 30, range: { kind: 'distance', value: 6, unite: 'm' }, target: UN, duration: ROUNDS }),
   option: { ...sort('epreuve-option', { family: 'arcane', cn: 0, range: { kind: 'self' }, target: { kind: 'self' }, duration: ROUNDS }), effects: {
     kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'gainResource', resource: 'fortune', amount: 1, perSL: { every: 2, amount: 1, de: 'option' }, temporary: true }] },
   } } satisfies EntreeVivante<SpellData>,
-  mineur: sort('epreuve-mineur', { family: 'mineure', cn: 0, range: { kind: 'distance', value: 6, unit: 'm' }, target: UN, duration: ROUNDS }),
-  priere: sort('epreuve-priere', { family: 'beni', cn: 4, range: { kind: 'distance', value: 6, unit: 'm' }, target: UN, duration: ROUNDS }),
+  mineur: sort('epreuve-mineur', { family: 'mineure', cn: 0, range: { kind: 'distance', value: 6, unite: 'm' }, target: UN, duration: ROUNDS }),
+  priere: sort('epreuve-priere', { family: 'beni', cn: 4, range: { kind: 'distance', value: 6, unite: 'm' }, target: UN, duration: ROUNDS }),
 } satisfies Record<string, EntreeVivante<SpellData>>;
 
 const original = [...spells];

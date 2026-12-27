@@ -141,9 +141,9 @@ describe('Durée — Forme bestiale : (Bonus de Force Mentale) minutes → (Forc
   const duration = () => findSpellById('forme-bestiale')!.duration;
 
   it('la Durée effective bascule du Bonus à la Caractéristique pleine', () => {
-    expect(duration()).toEqual({ kind: 'clock', value: { bonusOf: 'force-mentale' }, unit: 'minutes' });
+    expect(duration()).toEqual({ kind: 'clock', value: { bonusOf: 'force-mentale' }, unite: 'minutes' });
     setRule(RULE, true);
-    expect(duration()).toEqual({ kind: 'clock', value: { charOf: 'force-mentale' }, unit: 'minutes' });
+    expect(duration()).toEqual({ kind: 'clock', value: { charOf: 'force-mentale' }, unite: 'minutes' });
   });
 });
 

@@ -51,7 +51,7 @@ const respirer = (id: string, parMinute: number, enSurface: number) => [
 ];
 const submersible = (id: string, reserve?: string) => ({
   ...vehiculeDuLivreDeTest(id), voies: [{ voie: { id: 'maritime' } }, { voie: { id: 'fluvial' } }, { voie: { id: 'sous-marin' } }], manoeuvre: 0, profondeurSure: SURE, ...(reserve ? { reserve: { id: reserve } } : {}),
-  hull: { char: { endurance: 40, B: 300 }, bodyShape: 'vehicule' as const }, ship: { crew: 2, lengthM: 10, capacity: 100, traits: [] },
+  hull: { char: { endurance: 40, B: 300 }, bodyShape: 'vehicule' as const }, ship: { crew: 2, longueurM: 10, capacity: 100, traits: [] },
   propulsions: [{ propulsion: { id: 'avirons' }, m: 4, crew: 1 }],
 });
 

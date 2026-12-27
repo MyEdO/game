@@ -278,7 +278,7 @@ describe('Améliorations MSRC 12 (Personnalisation) — MÊME canal que MDG, ent
 describe('couvert de pont : la Pénalité de Couvert de la Structure que l’Amélioration installe (MDG 12 l.366, MSRC 12 l.85, MSRC 12 l.111, AA 10 l.23)', () => {
   const LIVRE = { book: 'livre-du-navire-de-test', page: 1 };
   const structure = (id: string, couvertPenalty: 'difficile' | 'tresDifficile') =>
-    ({ id, type: 'structures' as const, label: id, kind: 'mur' as const, char: { BE: 1, B: 1 }, traits: [], couvertPenalty, taille: 'moyenne' as const, source: LIVRE, maison: 'Taille de test.' });
+    ({ id, type: 'structures' as const, label: id, kind: 'mur' as const, char: { BE: 1, B: 1 }, traits: [], couvertPenalty, size: 'moyenne' as const, source: LIVRE, maison: 'Taille de test.' });
   const amelioration = (id: string, structureId?: string) =>
     ({ id, type: 'naval-traits' as const, label: id, kind: 'amelioration' as const, ...(structureId ? { structure: { id: idDeFixture('structure', structureId) } } : {}), source: LIVRE, desc: 'Amélioration de test.' });
   const CAT = catalogueAvec({
@@ -366,7 +366,7 @@ describe('Nouvelles Améliorations MSRC 12 — résolvent au catalogue + coût d
   it('Coque de course : l’Esquif est tarifé sur ses 10 m fluviaux (MSRC 12 l.23-25 ; MSRC 07 l.175)', () => {
     const esquif = findVehicleById('esquif')!;
     const install = findNavalTrait('coque-de-course')!.install!;
-    expect(esquif.ship?.lengthM).toBe(15);
+    expect(esquif.ship?.longueurM).toBe(15);
     expect(installCost(install, { id: esquif.id, voies: esquif.voies, ship: esquif.ship! })).toEqual({ gold: 220, enc: -50 });
   });
 

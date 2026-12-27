@@ -36,7 +36,7 @@ const catalogueDeLaMatrice = catalogueDeTest({
   ...LIVRE_DE_LA_PSYCHOLOGIE,
   'reglesOptionnelles.json': [...LIVRE_DE_CREATION['reglesOptionnelles.json'], ...LIVRE_DE_LA_PSYCHOLOGIE['reglesOptionnelles.json']],
   'careerLevels.json': [{
-    id: 'soldat-1', type: 'careerLevels', label: 'Niveau de la matrice', carriere: { id: 'soldat' }, level: 1,
+    id: 'soldat-1', type: 'careerLevels', label: 'Niveau de la matrice', carriere: { id: 'soldat' }, niveau: 1,
     characteristics: [], skills: [], talents: [], statut: { tier: 'bronze', standing: 1 }, trappings: [{ id: armeDeTest }], source,
   }],
   'trappings.json': [{
@@ -102,7 +102,7 @@ const OPS: GameOp[] = [
   { op: 'endPsych', type: { id: 'peur' } }, { op: 'endPsych', type: { id: 'haine' } },
   { op: 'removeCondition', id: { id: 'extenue' } }, { op: 'removeCondition', id: { id: 'a-terre' } }, { op: 'removeCondition' },
   { op: 'removeTrait', trait: { id: 'amphibie' } },
-  { op: 'cureDisease' }, { op: 'reduceDiseaseDays', days: 1 }, { op: 'reduceDiseaseDays', days: 1, oncePerDisease: true }, { op: 'reduceDiseaseDays', days: 0 },
+  { op: 'cureDisease' }, { op: 'reduceDiseaseDays', jours: 1 }, { op: 'reduceDiseaseDays', jours: 1, oncePerDisease: true }, { op: 'reduceDiseaseDays', jours: 0 },
   { op: 'cureCriticalWound' },
   { op: 'heal', amount: 2 }, { op: 'aideMedicale' }, { op: 'preventInfection' },
   opPsy.pose('haine', { cible: ciblePsy.groupe('elfe') }), opPsy.pose('haine', { cible: ciblePsy.groupe('nain') }), opPsy.pose('frenesie'), PEUR_SOURCEE,
@@ -128,9 +128,9 @@ describe('opSansObjet rend la raison typée, op par op', () => {
     ['vierge', { op: 'cureDisease' }, { op: 'cureDisease' }],
     ['vierge', { op: 'cureCriticalWound' }, { op: 'cureCriticalWound' }],
     ['vierge', { op: 'convalescenceAbregee', lesions: ['fracture'], jours: 1 }, { op: 'convalescenceAbregee' }],
-    ['vierge', { op: 'reduceDiseaseDays', days: 1 }, { op: 'reduceDiseaseDays' }],
-    ['vierge', { op: 'reduceDiseaseDays', days: 1, disease: { id: 'infection-mineure' }, oncePerDisease: true }, { op: 'reduceDiseaseDays', ciblee: true, benie: true }],
-    ['maladeAuDernierJour', { op: 'reduceDiseaseDays', days: 1 }, (c) => ({ genre: 'dureeDeMaladie', cible: c.id, camp: 'groupe', id: 'infection-mineure', valeur: 0 })],
+    ['vierge', { op: 'reduceDiseaseDays', jours: 1 }, { op: 'reduceDiseaseDays' }],
+    ['vierge', { op: 'reduceDiseaseDays', jours: 1, disease: { id: 'infection-mineure' }, oncePerDisease: true }, { op: 'reduceDiseaseDays', ciblee: true, benie: true }],
+    ['maladeAuDernierJour', { op: 'reduceDiseaseDays', jours: 1 }, (c) => ({ genre: 'dureeDeMaladie', cible: c.id, camp: 'groupe', id: 'infection-mineure', valeur: 0 })],
     ['vierge', { op: 'aideMedicale' }, { op: 'aideMedicale' }],
     ['vierge', { op: 'heal', amount: 2 }, { op: 'heal' }],
     ['vierge', { op: 'preventInfection' }, { op: 'preventInfection' }],
@@ -141,7 +141,7 @@ describe('opSansObjet rend la raison typée, op par op', () => {
   });
 
   it('une Durée de maladie qui ne peut pas raccourcir se dit par le même fait de valeur 0, que l’op soit jugée sans objet ou appliquée une fois par maladie', () => {
-    const o: GameOp = { op: 'reduceDiseaseDays', days: 1 };
+    const o: GameOp = { op: 'reduceDiseaseDays', jours: 1 };
     const jugee = FICHES.maladeAuDernierJour();
     const appliquee = structuredClone(jugee);
     expect([entreeSansObjet(jugee, opSansObjet(jugee, o, ctx())!)]).toEqual(applyOps(appliquee, [{ ...o, oncePerDisease: true }], ctx()));
@@ -211,7 +211,7 @@ describe('opSansObjet ≡ applyOps ne change rien', () => {
 
   it.each([[0, true], [2, false]] as const)('Gesundheit (« days: 0 », +1 jour par DR) à DR %s : sans objet = %s', (sl, sansObjet) => {
     const c = { ...FICHES.vierge(), diseases: [{ ...maladie(5 * MINUTES_PER_DAY), id: 'blessure-purulente' }] };
-    const o: GameOp = { op: 'reduceDiseaseDays', days: 0, daysPerSL: { every: 1, amount: 1 }, disease: { id: 'blessure-purulente' } };
+    const o: GameOp = { op: 'reduceDiseaseDays', jours: 0, daysPerSL: { every: 1, amount: 1 }, disease: { id: 'blessure-purulente' } };
     const avant = JSON.stringify(c);
     expect(opSansObjet(c, o, { catalogue: catalogueDeLaMatrice, issue: issueDeMarge(sl) }) != null).toBe(sansObjet);
     applyOps(c, [o], { catalogue: catalogueDeLaMatrice, auteurId: null, idNeuf: idsDeTest, issue: issueDeMarge(sl) });
@@ -258,7 +258,7 @@ describe('opSansObjet ≡ applyOps ne change rien', () => {
 
   it('une maladie de quelques heures ne s’allonge jamais à un jour', () => {
     const c = FICHES.maladeDepuisDesHeures();
-    applyOps(c, [{ op: 'reduceDiseaseDays', days: 1, oncePerDisease: true }], ctx());
+    applyOps(c, [{ op: 'reduceDiseaseDays', jours: 1, oncePerDisease: true }], ctx());
     expect(c.diseases![0].minutesLeft).toBe(6 * 60);
   });
 });

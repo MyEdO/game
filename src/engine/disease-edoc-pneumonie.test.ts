@@ -30,11 +30,11 @@ const ldb = { book: 'livre-de-base', page: 189 };
 const rhume: NonNullable<LivreDeTest['maladies.json']>[number] = {
   id: 'rhume-commun', type: 'maladies', label: 'Rhume commun', source: edoc,
   contractDifficulty: 'intermediaire',
-  incubation: { dice: { n: 4, sides: 10, plus: 20 }, unit: 'hours' },
-  duration: { dice: { n: 1, sides: 10 }, unit: 'days' },
+  incubation: { dice: { n: 4, sides: 10, plus: 20 }, unite: 'hours' },
+  duration: { dice: { n: 1, sides: 10 }, unite: 'days' },
   symptoms: [{ symptom: symptome('touxEternuements') }, { symptom: symptome('malaise') }],
   mutation: { afterDays: 14, into: pneumonie },
-  reExposition: { prolonge: { dice: { n: 1, sides: 10 }, unit: 'days' } },
+  reExposition: { prolonge: { dice: { n: 1, sides: 10 }, unite: 'days' } },
 };
 const cat = catalogueDeTest({
   'reglesOptionnelles.json': REGLES_DES_FLUX,
@@ -42,8 +42,8 @@ const cat = catalogueDeTest({
     rhume,
     {
       id: pneumonie, type: 'maladies', label: 'Pneumonie', source: edoc, contractDifficulty: 'intermediaire',
-      incubation: { dice: { n: 0, sides: 0 }, unit: 'hours' },
-      duration: { dice: { n: 3, sides: 10 }, unit: 'days' },
+      incubation: { dice: { n: 0, sides: 0 }, unite: 'hours' },
+      duration: { dice: { n: 3, sides: 10 }, unite: 'days' },
       symptoms: [...rhume.symptoms, { symptom: symptome('fievre') }],
       dailyTest: {
         symptom: symptome('fievre'),

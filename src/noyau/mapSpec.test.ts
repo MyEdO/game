@@ -861,7 +861,7 @@ describe('buildScene — architecture authorée', () => {
         id: 'corps', style: { id: 'maison' },
         storeys: [{ id: 'corps-z0', z: 0, parts: [{ id: 'nef', foot: { x: 1, y: 1, w: 4, h: 3 } }], roomZoneIds: ['salle'] }],
         facades: [{ id: 'facade-sud', z: 0, edges: [{ x: 1, y: 3, side: 'N' as const }], appearance: 'mur-a-ossature-en-bois', features: [{ id: 'pignon', kind: 'gable' as const, edge: { x: 1, y: 3, side: 'N' as const } }] }],
-        masses: [{ id: 'toit-nef', z: 0, footprint: [{ x: 1, y: 1, w: 4, h: 3 }, { x: 4, y: 4, w: 1, h: 1 }], levels: 1, profile: 'gable' as const, ridge: 'x' as const, pitchDeg: 42, material: { id: 'tuile' } }],
+        masses: [{ id: 'toit-nef', z: 0, footprint: [{ x: 1, y: 1, w: 4, h: 3 }, { x: 4, y: 4, w: 1, h: 1 }], niveaux: 1, profile: 'gable' as const, ridge: 'x' as const, pitchDeg: 42, material: { id: 'tuile' } }],
       }],
       zoneMap: { z0: ['........', '.SSSS...', '.SSSS...', '.SSSS...', '....S...', '........', '........', '........'] },
       zoneLegend: { S: { id: 'salle', label: 'Salle', presentation: 'interior' as const } },
@@ -925,7 +925,7 @@ describe('buildScene — validation FAIL-FAST des masses de bâtiment (#823)', (
     '............',
   ].join('\n');
   const goodMass: BuildingMass = {
-    id: 'm', z: 0, footprint: [{ x: 1, y: 1, w: 4, h: 4 }], levels: 1,
+    id: 'm', z: 0, footprint: [{ x: 1, y: 1, w: 4, h: 4 }], niveaux: 1,
     profile: 'gable' as const, ridge: 'x' as const, pitchDeg: 40, material: { id: 'tuile' },
   };
   const specWith = (masses: BuildingMass[], patchSpec: Partial<Parameters<typeof buildScene>[0]> = {}) => ({
@@ -1239,7 +1239,7 @@ describe('buildScene — règle 1 : seule une OUVERTURE adoptable dispense du pl
     architecture: [{
       id: 'corps', style: { id: 'maison' }, storeys: [], facades: [],
       masses: [{
-        id: 'toit', z: 1, footprint: [{ x: 1, y: 1, w: 6, h: 4 }], levels,
+        id: 'toit', z: 1, footprint: [{ x: 1, y: 1, w: 6, h: 4 }], niveaux: levels,
         profile: 'gable' as const, ridge: 'x' as const, pitchDeg: 42, material: { id: 'tuile' },
       }],
     }],
@@ -1272,7 +1272,7 @@ describe('buildScene — la couverture des masses se juge sur l\'EMPRISE du corp
     storeys: [{ id: `${id}-z0`, z: 0, parts: [{ id: `${id}-volume`, foot }], roomZoneIds: [`piece-${id}`] }],
     facades: [],
     masses: footprint.map((rect, i) => ({
-      id: `toit-${id}-${i}`, z: 0, footprint: [{ ...rect }], levels: 1,
+      id: `toit-${id}-${i}`, z: 0, footprint: [{ ...rect }], niveaux: 1,
       profile: 'gable' as const, ridge: 'x' as const, pitchDeg: 42, material: { id: 'tuile' },
     })),
   });
@@ -1379,7 +1379,7 @@ describe('buildScene — couverture PAR ÉTAGE et COMPLÉTUDE de scène (#1158)'
   const dedans = (r: { x: number; y: number; w: number; h: number }, x: number, y: number) =>
     x >= r.x && x < r.x + r.w && y >= r.y && y < r.y + r.h;
   const toit = (id: string, z: number, foot: { x: number; y: number; w: number; h: number }) => ({
-    id, z, footprint: [foot], levels: 1, profile: 'gable' as const, ridge: 'x' as const, pitchDeg: 42, material: { id: 'tuile' },
+    id, z, footprint: [foot], niveaux: 1, profile: 'gable' as const, ridge: 'x' as const, pitchDeg: 42, material: { id: 'tuile' },
   });
   const socle = {
     id: 't', label: 'T', size: [N, N] as [number, number], terrain: 'herbe',
@@ -1509,7 +1509,7 @@ describe('buildScene juge les arêtes sous le catalogue passé (#5070)', () => {
   const STRUCTURE = 'structure-du-livre-de-test';
   /** La structure que seule la suite déclare. */
   const structure: NonNullable<LivreDeTest['structures.json']>[number] = {
-    id: STRUCTURE, type: 'structures', label: STRUCTURE, kind: 'porte', char: { BE: 2, B: 8 }, traits: [], taille: 'grande', source: { book: 'LDB', page: 1 },
+    id: STRUCTURE, type: 'structures', label: STRUCTURE, kind: 'porte', char: { BE: 2, B: 8 }, traits: [], size: 'grande', source: { book: 'LDB', page: 1 },
   };
   const spec: MapSpec = { id: 'arete', label: 'Arête', size: [3, 3], walls: [{ x: 1, y: 1, side: 'E', door: true, structure: STRUCTURE }] };
 

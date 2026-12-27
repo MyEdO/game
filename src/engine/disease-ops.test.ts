@@ -24,7 +24,7 @@ const extenue = idDeFixtureSousCatalogue('etat', 'extenue', undefined, vide);
 const couveur = idDeFixtureSousCatalogue('symptome', 'couveur-du-banc', undefined, vide);
 const couveurInstantane = idDeFixtureSousCatalogue('symptome', 'couveur-instantane-du-banc', undefined, vide);
 const tanneur = idDeFixtureSousCatalogue('maladie', 'verole-du-tanneur', undefined, vide);
-const unDixJours = { dice: { n: 1, sides: 10 }, unit: 'days' } as const;
+const unDixJours = { dice: { n: 1, sides: 10 }, unite: 'days' } as const;
 const maladie = (
   id: string, label: string, details: Partial<NonNullable<LivreDeTest['maladies.json']>[number]> = {},
 ): NonNullable<LivreDeTest['maladies.json']>[number] => ({
@@ -150,16 +150,16 @@ describe('cureDisease — Amère catharsis (LDB 42)', () => {
 describe('reduceDiseaseDays — Bénédiction de Convalescence (LDB 41) + extensions #46 (dice/disease)', () => {
   it('−1 jour (min 1), UNE seule fois par maladie (verrou `oncePerDisease` — porté par la donnée du Miracle)', () => {
     const c = dummy({ diseases: [sick('infection-mineure', 5)] });
-    applyOps(c, [{ op: 'reduceDiseaseDays', days: 1, oncePerDisease: true }], contexte);
+    applyOps(c, [{ op: 'reduceDiseaseDays', jours: 1, oncePerDisease: true }], contexte);
     expect(c.diseases![0].minutesLeft).toBe(4 * MINUTES_PER_DAY);
-    const log = applyOps(c, [{ op: 'reduceDiseaseDays', days: 1, oncePerDisease: true }], contexte); // 2e tentative : sans objet
+    const log = applyOps(c, [{ op: 'reduceDiseaseDays', jours: 1, oncePerDisease: true }], contexte); // 2e tentative : sans objet
     expect(c.diseases![0].minutesLeft).toBe(4 * MINUTES_PER_DAY);
     expect(log, 'une op sans objet ne produit rien').toEqual([]);
   });
   it('sans verrou (herbes « 1 dose/jour ») : reprise possible ; `disease` SCOPE la maladie ciblée', () => {
     const c = dummy({ diseases: [sick('infection-mineure', 5), sick('verole-du-tanneur', 9)] });
-    applyOps(c, [{ op: 'reduceDiseaseDays', days: 1, disease: { id: 'verole-du-tanneur' } }], contexte);
-    applyOps(c, [{ op: 'reduceDiseaseDays', days: 1, disease: { id: 'verole-du-tanneur' } }], contexte);
+    applyOps(c, [{ op: 'reduceDiseaseDays', jours: 1, disease: { id: 'verole-du-tanneur' } }], contexte);
+    applyOps(c, [{ op: 'reduceDiseaseDays', jours: 1, disease: { id: 'verole-du-tanneur' } }], contexte);
     expect(c.diseases![0].minutesLeft).toBe(5 * MINUTES_PER_DAY); // non ciblée : intacte
     expect(c.diseases![1].minutesLeft).toBe(7 * MINUTES_PER_DAY);
   });
@@ -172,12 +172,12 @@ describe('reduceDiseaseDays — Bénédiction de Convalescence (LDB 41) + extens
   });
   it("`daysPerSL` échelle sur `ctx.issue` (Gesundheit : « un jour par DR obtenu », MSRC 04 l.184-186)", () => {
     const c = dummy({ diseases: [sick('blessure-purulente', 5)] });
-    applyOps(c, [{ op: 'reduceDiseaseDays', days: 0, daysPerSL: { every: 1, amount: 1 }, disease: { id: 'blessure-purulente' } }], { ...contexte, issue: issueDeMarge(3) });
+    applyOps(c, [{ op: 'reduceDiseaseDays', jours: 0, daysPerSL: { every: 1, amount: 1 }, disease: { id: 'blessure-purulente' } }], { ...contexte, issue: issueDeMarge(3) });
     expect(c.diseases![0].minutesLeft).toBe(2 * MINUTES_PER_DAY); // 5 − 3 DR
   });
   it('`daysPerSL` sans `ctx.issue` (Test non joué) → aucune réduction', () => {
     const c = dummy({ diseases: [sick('blessure-purulente', 5)] });
-    applyOps(c, [{ op: 'reduceDiseaseDays', days: 0, daysPerSL: { every: 1, amount: 1 }, disease: { id: 'blessure-purulente' } }], contexte);
+    applyOps(c, [{ op: 'reduceDiseaseDays', jours: 0, daysPerSL: { every: 1, amount: 1 }, disease: { id: 'blessure-purulente' } }], contexte);
     expect(c.diseases![0].minutesLeft).toBe(5 * MINUTES_PER_DAY);
   });
 });

@@ -50,7 +50,7 @@ const RANGEES: Rangee[] = [
 ];
 /** La gueule de bois du Carousing : un Exténué de 12 – Bonus d'Endurance heures. */
 const GUEULE_5E: NonNullable<LivreDeTest['drunkenness.json']>['gueuleDeBois'] = { kind: 'effet', effet: { type: 'ops', ops: [
-  { op: 'condition', id: { id: 'extenue' }, value: 1, durationHours: { sum: [12, { times: { of: { bonusOf: 'endurance' }, factor: -1 } }] } },
+  { op: 'condition', id: { id: 'extenue' }, value: 1, durationHours: { sum: [12, { times: { of: { bonusOf: 'endurance' }, facteur: -1 } }] } },
 ] } };
 const TABLEAU: NonNullable<LivreDeTest['drunkenness.json']> = {
   id: 'ivresse', type: 'drunkenness', label: 'Ivresse du témoin', die: { n: 1, sides: 10 }, source: { book: 'livre-de-base' },
@@ -157,7 +157,7 @@ describe('cœur 5e — la gueule de bois du Carousing (CRB 028 l.212-214)', () =
 
 describe('cœur 4e — la gueule de bois ne se retire pas avant son échéance (LDB 09 l.485)', () => {
   const GUEULE_4E: GameOp = {
-    op: 'condition', id: { id: 'extenue' }, value: 1, durationHours: { minimum: 1, of: { sum: [5, { times: { of: { sl: true }, factor: -1 } }] } },
+    op: 'condition', id: { id: 'extenue' }, value: 1, durationHours: { minimum: 1, of: { sum: [5, { times: { of: { sl: true }, facteur: -1 } }] } },
     lockedUntil: { kind: 'not', of: { kind: 'always' } },
   };
   const extenues = () => stacks(g().party[0], 'extenue', g().catalogue);
@@ -193,7 +193,7 @@ describe('cœur 4e — la gueule de bois ne se retire pas avant son échéance (
 });
 
 describe('Ivre et Sonné pour –DR heures (CRB 031 l.89)', () => {
-  const heures = { times: { of: { sl: true }, factor: -1 } } as const;
+  const heures = { times: { of: { sl: true }, facteur: -1 } } as const;
   const RACINE: GameOp[] = [
     { op: 'intoxicate', ivre: true, durationHours: heures },
     { op: 'condition', id: { id: 'sonne' }, value: 0, valuePerSL: { every: 1, amount: 1, onFailure: true }, carried: true, durationHours: heures },

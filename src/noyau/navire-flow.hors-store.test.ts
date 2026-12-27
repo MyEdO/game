@@ -732,7 +732,7 @@ describe('Équipage recueilli et pertes au port (#1652 lot 3 — MDG 15, valeurs
 
   it('une perte tirée entre deux postes : le dé du nombre, puis celui des postes, l’op suivante après eux (MDG 15 l.161, l.245 ; #7587)', () => {
     set({ vessel: { ...get().vessel!, crew: [{ role: 'mousse', count: 3 }, { role: 'navigateur', count: 3 }] } });
-    applyEffects(get, set, [surLeNavire([{ op: 'equipage', delta: { times: { of: { dice: { n: 1, sides: 4 } }, factor: -1 } } }, { op: 'equipage', delta: -1 }])]);
+    applyEffects(get, set, [surLeNavire([{ op: 'equipage', delta: { times: { of: { dice: { n: 1, sides: 4 } }, facteur: -1 } } }, { op: 'equipage', delta: -1 }])]);
     expect(inscrits()).toBe(6);
     const faces = [2, 1, 4];
     expect(draineEtapes(get, 10, () => faces.shift()).map((e) => e.de?.spec)).toEqual([{ n: 1, sides: 4 }, { n: 1, sides: 6 }, { n: 1, sides: 4 }]);
@@ -1038,7 +1038,7 @@ describe('Voyage rapide en grammaire (#1652 lot 5 — MDG 15 l.33-37, l.49-51)',
     const c = seaEvents.fastVoyage.entries.find((p) => p.id === id)!.consequence;
     return c ? (c as Extract<Flow, { kind: 'effet' }>).effet.ops as GameOp[] : [];
   };
-  const partDesBlessures = (tranche: number, num: number) => ({ parTranche: tranche, of: num === 1 ? { blessuresMax: true } : { times: { of: { blessuresMax: true }, factor: num } } });
+  const partDesBlessures = (tranche: number, num: number) => ({ parTranche: tranche, of: num === 1 ? { blessuresMax: true } : { times: { of: { blessuresMax: true }, facteur: num } } });
   const pertes = (equipage: number, cargaison: number, coque: ReturnType<typeof partDesBlessures>, critiques: number) => [
     { op: 'equipage', perdusPct: equipage },
     { op: 'cargaison', perduePct: cargaison },
@@ -1098,19 +1098,19 @@ describe('Bourse du groupe et valeurs liées (#1652 lot 6, MyEdO/game#5489 — M
   const prixAuGroupe = (brass: unknown) => ({ montant: { brass }, payeur: 'groupe' }) as Extract<Flow, { kind: 'choix' }>['options'][number]['price'];
   const test = (skill: string, difficulty: Difficulty, reussite: Flow, echec: Flow): Flow =>
     ({ kind: 'test', test: { skill: { id: skill }, difficulty }, reussite, echec } as never);
-  const perdUnD10: Flow = surLeNavire([{ op: 'equipage', delta: { times: { of: { dice: { n: 1, sides: 10 } }, factor: -1 } } }]);
+  const perdUnD10: Flow = surLeNavire([{ op: 'equipage', delta: { times: { of: { dice: { n: 1, sides: 10 } }, facteur: -1 } } }]);
   const rendLesEnleves: Flow = surLeNavire([{ op: 'equipage', delta: { tire: 'enleves' } }]);
   /** Des marins enlevés (2d10, liés), à racheter (2d10 × 240 sc) ou libérer en douce. */
   const ENLEVEMENT: Flow = { kind: 'sequence', etapes: [
-    surLeNavire([{ op: 'equipage', delta: { times: { of: { tire: 'enleves', de: { dice: { n: 2, sides: 10 } } }, factor: -1 } } }]),
-    { kind: 'choix', invite: 'Tenter de récupérer l’équipage enlevé', options: [{ id: 'oui', label: 'Oui', flow: test('ragot', 'intermediaire', { kind: 'choix', invite: 'Payer la rançon', options: [{ id: 'oui', label: 'Oui', price: prixAuGroupe({ tire: 'rancon', de: { times: { of: { dice: { n: 2, sides: 10 } }, factor: 240 } } }), flow: rendLesEnleves }, { id: 'non', label: 'Non', flow: { kind: 'choix', invite: 'Les libérer en douce', options: [{ id: 'oui', label: 'Oui', flow: test('discretion', 'complexe', rendLesEnleves, perdUnD10) }, { id: 'non', label: 'Non' }] } }] }, perdUnD10) }, { id: 'non', label: 'Non' }] },
+    surLeNavire([{ op: 'equipage', delta: { times: { of: { tire: 'enleves', de: { dice: { n: 2, sides: 10 } } }, facteur: -1 } } }]),
+    { kind: 'choix', invite: 'Tenter de récupérer l’équipage enlevé', options: [{ id: 'oui', label: 'Oui', flow: test('ragot', 'intermediaire', { kind: 'choix', invite: 'Payer la rançon', options: [{ id: 'oui', label: 'Oui', price: prixAuGroupe({ tire: 'rancon', de: { times: { of: { dice: { n: 2, sides: 10 } }, facteur: 240 } } }), flow: rendLesEnleves }, { id: 'non', label: 'Non', flow: { kind: 'choix', invite: 'Les libérer en douce', options: [{ id: 'oui', label: 'Oui', flow: test('discretion', 'complexe', rendLesEnleves, perdUnD10) }, { id: 'non', label: 'Non' }] } }] }, perdUnD10) }, { id: 'non', label: 'Non' }] },
   ] };
   /** Une bénédiction à 1d10 CO plus la Taille du navire en pistoles, sinon l'Humeur de Manann −4d10. */
-  const BENEDICTION: Flow = { kind: 'choix', invite: 'Payer la bénédiction', options: [{ id: 'oui', label: 'Oui', price: prixAuGroupe({ tire: 'benediction', de: { sum: [{ times: { of: { dice: { n: 1, sides: 10 } }, factor: 240 } }, { times: { of: { tailleDuNavire: true }, factor: 12 } }] } }), flow: RIEN }, { id: 'non', label: 'Non', flow: surLeNavire([{ op: 'jauge', jauge: { id: 'humeur-de-manann' }, delta: { sign: -1, dice: { n: 4, sides: 10 } } }]) }] };
+  const BENEDICTION: Flow = { kind: 'choix', invite: 'Payer la bénédiction', options: [{ id: 'oui', label: 'Oui', price: prixAuGroupe({ tire: 'benediction', de: { sum: [{ times: { of: { dice: { n: 1, sides: 10 } }, facteur: 240 } }, { times: { of: { tailleDuNavire: true }, facteur: 12 } }] } }), flow: RIEN }, { id: 'non', label: 'Non', flow: surLeNavire([{ op: 'jauge', jauge: { id: 'humeur-de-manann' }, delta: { sign: -1, dice: { n: 4, sides: 10 } } }]) }] };
   /** Des droits à 10 % de la valeur de la cargaison, sans tirage, sinon la cale saisie. */
   const DROITS: Flow = { kind: 'choix', invite: 'Payer les droits de douane', options: [{ id: 'oui', label: 'Oui', price: prixAuGroupe({ parTranche: 10, of: { valeurCargaison: true } }), flow: RIEN }, { id: 'non', label: 'Non', flow: surLeNavire([{ op: 'cargaison', perduePct: 100 }]) }] };
   /** Un pot-de-vin de 2d10 CO, offert à la Subornation réussie, sinon les droits. */
-  const CONTROLE: Flow = test('subornation', 'difficile', { kind: 'choix', invite: 'Verser le pot-de-vin', options: [{ id: 'oui', label: 'Oui', price: prixAuGroupe({ tire: 'potDeVin', de: { times: { of: { dice: { n: 2, sides: 10 } }, factor: 240 } } }), flow: RIEN }, { id: 'non', label: 'Non', flow: DROITS }] }, DROITS);
+  const CONTROLE: Flow = test('subornation', 'difficile', { kind: 'choix', invite: 'Verser le pot-de-vin', options: [{ id: 'oui', label: 'Oui', price: prixAuGroupe({ tire: 'potDeVin', de: { times: { of: { dice: { n: 2, sides: 10 } }, facteur: 240 } } }), flow: RIEN }, { id: 'non', label: 'Non', flow: DROITS }] }, DROITS);
   /** Accoste avec la seule rangée d'escale `consequence`, liée aux marins `liaisonEquipage`. */
   const escale = (consequence: Flow, liaisonEquipage?: string) => {
     poserLesEvenements('portEvents', [{ min: 1, max: 21, id: 'escale', label: 'Escale', desc: 'Escale.', source: { book: 'mer-des-griffes', page: 133 }, consequence, ...(liaisonEquipage ? { liaisonEquipage } : {}) }]);
@@ -1455,7 +1455,7 @@ describe('Nœuds hors combat (#1652 lot 7 — MDG 15 l.145, l.149, l.155-157, l.
   });
 
   it('un marin tiré, `contractDisease` aux temps et à la contraction de l’op, comme un héros', () => {
-    const jours = (plus: number) => ({ dice: { n: 0, sides: 0, plus }, unit: 'days' as const });
+    const jours = (plus: number) => ({ dice: { n: 0, sides: 0, plus }, unite: 'days' as const });
     const fievre = { op: 'contractDisease' as const, disease: { id: 'fievre-du-rongeur' as const } };
     feuilleAuHasard([{ ...fievre, contraction: false }], 100);
     expect(maladiesDeLEquipage()).toEqual([]);

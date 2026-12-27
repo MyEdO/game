@@ -748,7 +748,7 @@ export function texteDuCompte(c: CompteDeFlux): string {
 /** La phrase d'une Faveur, par son issue ; une rupture payée d'un Échelon dit le Statut où elle ramène. LDB 23 l.139-151 ;
  *  CRB 048 l.206 */
 function texteDeLaFaveur(e: Extract<EntreeDuJournal, { sorte: 'faveur' }>): string {
-  const params = { name: e.nom, level: e.level, owedTo: e.owedTo };
+  const params = { name: e.nom, level: e.niveau, owedTo: e.owedTo };
   if (e.issue === 'avancee') return t('favor.avancee', { ...params, progress: e.progress, required: e.required });
   if (e.issue === 'rompue' && e.statut) return t('favor.rompue.statut', { ...params, status: libelleDuStatut(e.statut) });
   return t(`favor.${e.issue}`, params);

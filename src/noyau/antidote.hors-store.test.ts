@@ -50,8 +50,8 @@ const CAT: Catalogue = (() => {
   return catalogueDeTest({
     ...livre,
     'trappings.json': [...(livre['trappings.json'] ?? []),
-      objet(POISON, { consumableDuration: { hours: 4 }, consumable: resistePuis(feuille(MALUS)) as Objet['consumable'] }),
-      objet(AUTRE, { consumableDuration: { hours: 4 }, consumable: resistePuis(feuille(MALUS)) as Objet['consumable'] }),
+      objet(POISON, { consumableDuration: { heures: 4 }, consumable: resistePuis(feuille(MALUS)) as Objet['consumable'] }),
+      objet(AUTRE, { consumableDuration: { heures: 4 }, consumable: resistePuis(feuille(MALUS)) as Objet['consumable'] }),
       objet(LENT, { consumable: resistePuis(feuille({ op: 'delayed', afterMinutes: 10, forMinutes: 240, ops: [MALUS] })) as Objet['consumable'] }),
       objet(ENDUIT, { consumable: feuille({ op: 'augmentWeapon', onHitEffects: [{ trigger: 'onHit', on: 'victime', flow: resistePuis(feuille(MALUS)) }] } as GameOp) as Objet['consumable'] }),
       objet(VENIN, { consumable: resistePuis(feuille(etat('empoisonne', 2), etat('extenue'))) as Objet['consumable'] }),

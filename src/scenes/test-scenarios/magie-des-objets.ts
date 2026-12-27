@@ -50,8 +50,8 @@ const construireLaCour = (cat: Catalogue): Scene => buildScene({
       id: 'accueil',
       desc: 'Une chambre pour la nuit, ou la belle étoile ?',
       choices: [
-        { id: 'dormir', label: 'Dormir jusqu’au lendemain.', flow: flowFromEffects([{ type: 'rest', lodging: 'auberge', days: 1 }]) },
-        { id: 'veiller', label: 'Attendre la nuit dehors.', flow: flowFromEffects([{ type: 'setTime', hour: 23 }]) },
+        { id: 'dormir', label: 'Dormir jusqu’au lendemain.', flow: flowFromEffects([{ type: 'rest', lodging: 'auberge', jours: 1 }]) },
+        { id: 'veiller', label: 'Attendre la nuit dehors.', flow: flowFromEffects([{ type: 'setTime', heure: 23 }]) },
         { id: 'plus-tard', label: 'Plus tard.' },
       ],
     }],

@@ -32,18 +32,18 @@ const rien: SpellData['effects'] = { kind: 'sequence', etapes: [] };
 const ops = (on: 'target' | 'caster', ...liste: object[]) => ({ kind: 'effet', effet: { type: 'ops', on, ops: liste } });
 const suite = (...etapes: object[]) => ({ kind: 'sequence', etapes }) as SpellData['effects'];
 const projectile = (nom: string, champs: Partial<SpellData>) => sortDeTest(nom, {
-  missile: true, damage: 8, effects: rien, range: { kind: 'distance', value: 30, unit: 'm' }, target: { kind: 'count', n: 1 }, ...champs,
+  missile: true, damage: 8, effects: rien, range: { kind: 'distance', value: 30, unite: 'm' }, target: { kind: 'count', n: 1 }, ...champs,
 } as Partial<SpellData>);
 const AU_DELA_DU_BE = { kind: 'compare', subject: { who: 'target', field: 'blessuresRecues' }, op: '>', value: { who: 'target', characteristic: 'endurance', bonus: true } };
 const A_ZERO = { kind: 'compare', subject: { who: 'target', field: 'woundsCurrent' }, op: '<=', value: 0 };
 
-const CHAINE = projectile('chaine-au-dela-du-be', { damage: 12, effects: suite(ops('caster', { op: 'chain', when: AU_DELA_DU_BE, maxBounces: 2, hopMeters: FM, degatsParSaut: -1, ciblesParDR: { every: 2, amount: 1, de: 'option' } })) });
-const CHAINE_A_ZERO = projectile('chaine-a-zero', { effects: suite(ops('caster', { op: 'chain', when: A_ZERO, maxBounces: 2, hopMeters: FM, dansLaPortee: true })) });
-const CHAINE_PAR_DR = projectile('chaine-par-dr', { damage: 12, effects: suite(ops('caster', { op: 'chain', when: AU_DELA_DU_BE, maxBounces: 1, hopMeters: FM, ciblesParDR: { every: 2, amount: 1, de: 'option' } })) });
+const CHAINE = projectile('chaine-au-dela-du-be', { damage: 12, effects: suite(ops('caster', { op: 'chain', when: AU_DELA_DU_BE, maxBounces: 2, hopM: FM, degatsParSaut: -1, ciblesParDR: { every: 2, amount: 1, de: 'option' } })) });
+const CHAINE_A_ZERO = projectile('chaine-a-zero', { effects: suite(ops('caster', { op: 'chain', when: A_ZERO, maxBounces: 2, hopM: FM, dansLaPortee: true })) });
+const CHAINE_PAR_DR = projectile('chaine-par-dr', { damage: 12, effects: suite(ops('caster', { op: 'chain', when: AU_DELA_DU_BE, maxBounces: 1, hopM: FM, ciblesParDR: { every: 2, amount: 1, de: 'option' } })) });
 const VORTEX = projectile('vortex', { missileContre: { kind: 'has', who: 'target', what: 'trait', ref: { id: 'mort-vivant' } } as never, effects: suite(ops('target', { op: 'condition', id: { id: 'aveugle' } })) });
-const BRASIER = projectile('brasier', { damage: 10, bypass: 'all', voisins: { damage: 5, bypass: 'all' }, target: { kind: 'area', span: 'diameter', meters: 6, anchor: 'target' } as never });
+const BRASIER = projectile('brasier', { damage: 10, bypass: 'all', voisins: { damage: 5, bypass: 'all' }, target: { kind: 'area', span: 'diameter', metres: 6, anchor: 'target' } as never });
 const BRASIER_ESQUIVE = projectile('brasier-esquive', {
-  damage: 10, bypass: 'all', target: { kind: 'area', span: 'diameter', meters: 6, anchor: 'target' } as never,
+  damage: 10, bypass: 'all', target: { kind: 'area', span: 'diameter', metres: 6, anchor: 'target' } as never,
   voisins: { damage: 5, bypass: 'all', effects: { kind: 'test', test: { skill: { id: 'esquive' }, difficulty: 'intermediaire', menace: 'magie' }, reussite: rien, echec: ops('target', { op: 'condition', id: { id: 'en-flammes' } }) } as never },
 });
 const LANCE = projectile('lance', { localisationAuChoix: true });
@@ -53,15 +53,15 @@ const CREUSET = projectile('creuset', {
   effects: suite(ops('target', { op: 'objetPerdu', tirage: 'vise' })),
 } as never);
 const CARESSE = projectile('caresse', { domainId: { id: 'mort' } as never, range: { kind: 'touch' }, bypass: 'all', ignoreBE: true, contactALaMain: true, effects: suite(
-  ops('target', { op: 'attrMod', attr: 'wounds', mod: { times: { of: { parTranche: 2, of: { woundsDealt: true } }, factor: -1 } } }),
+  ops('target', { op: 'attrMod', attr: 'wounds', mod: { times: { of: { parTranche: 2, of: { woundsDealt: true } }, facteur: -1 } } }),
   ops('caster', { op: 'gainFocus', amount: { parTranche: 2, of: { woundsDealt: true } } })) });
 const TOUCHER = projectile('toucher', { range: { kind: 'touch' } });
 const MIRACLE = projectile('miracle', { range: { kind: 'touch' }, family: 'invocation' });
 const BENEDICTION = projectile('benediction', { range: { kind: 'touch' }, family: 'beni' });
-const zone = { kind: 'area', span: 'diameter', meters: 4 } as never;
+const zone = { kind: 'area', span: 'diameter', metres: 4 } as never;
 const COMETE_AUX_DES = projectile('comete-aux-des', { target: zone, impactDiffere: { rounds: 1, tests: [{ characteristic: 'capacite-de-tir', difficulty: 'intermediaire' }], metresParDR: FM, metresParDRNegatif: { n: 1, sides: 10 }, maison: 'fixture' } });
 const COMETE_FIXE = projectile('comete-fixe', { target: zone, impactDiffere: { rounds: 1, tests: [{ characteristic: 'capacite-de-tir', difficulty: 'intermediaire' }], metresParDR: FM, metresParDRNegatif: FM, maison: 'fixture' } });
-const DISTINCT = { kind: 'area', span: 'diameter', meters: 6, anchor: 'target' } as never;
+const DISTINCT = { kind: 'area', span: 'diameter', metres: 6, anchor: 'target' } as never;
 const TEST_DES_VOISINS = { kind: 'test', test: { skill: { id: 'esquive' }, difficulty: 'intermediaire', menace: 'magie' }, reussite: rien, echec: ops('target', { op: 'condition', id: { id: 'en-flammes' } }) } as never;
 const JUGEMENT = projectile('jugement', {
   missile: undefined, damage: undefined, target: DISTINCT, effects: suite(ops('target', { op: 'condition', id: { id: 'aveugle' } })),

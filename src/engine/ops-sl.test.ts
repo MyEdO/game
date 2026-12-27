@@ -33,7 +33,7 @@ const cat = catalogueDeTest({
         reussite: { kind: 'sequence', etapes: [] },
         echec: { kind: 'effet', effet: {
           type: 'ops', on: 'target',
-          ops: [{ op: 'condition', id: { id: 'sonne' }, value: { minimum: 1, of: { times: { of: { sl: true }, factor: -1 } } } }],
+          ops: [{ op: 'condition', id: { id: 'sonne' }, value: { minimum: 1, of: { times: { of: { sl: true }, facteur: -1 } } } }],
         } },
       },
     }],

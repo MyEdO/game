@@ -190,7 +190,7 @@ describe('Surincantation (LDB 47 l.28-31)', () => {
 
   it.each([
     ['Rounds imprimés', { kind: 'rounds', value: 2 }, 10 + 2 * 2],
-    ['minutes imprimées', { kind: 'clock', value: 3, unit: 'minutes' }, 10 + 2 * 3],
+    ['minutes imprimées', { kind: 'clock', value: 3, unite: 'minutes' }, 10 + 2 * 3],
   ] as const)('durée changée par une option : chaque pas ajoute la durée imprimée (LDB 47 l.15), %s', (_nom, duration, rounds) => {
     const { priest } = pair();
     const wiz = herosDeScenario(idsDeTest, 'sorcier');

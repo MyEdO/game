@@ -110,7 +110,7 @@ describe('#352 — Recueillir des informations à l’auberge, par l’offre `in
   });
 
   it('une offre à `temps: { minutes: <formule> }` avance de sa valeur évaluée', () => {
-    launch(60, 7, { sum: [15, { times: { of: 2, factor: { rule: REGLE_DU_BANC } } }] });
+    launch(60, 7, { sum: [15, { times: { of: 2, facteur: { rule: REGLE_DU_BANC } } }] });
     const before = get().gameTime;
     get().prendreLOffre('cerf', 'informations');
     draineCascade(get);

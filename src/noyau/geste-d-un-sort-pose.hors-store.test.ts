@@ -28,10 +28,10 @@ const modele = garanti(findSpellById('alerte'), 'alerte', 'sort modèle');
 const ops = (on: 'caster' | 'target' | 'ciblesDuSort', ...liste: GameOp[]): Flow => ({ kind: 'effet', effet: { type: 'ops', on, ops: liste } });
 const BLESSE: Flow = ops('target', { op: 'wounds', amount: 3, ignoreTB: true, ignoreAP: true });
 const sort = (id: string, champs: object, ...liste: GameOp[]): SpellData => ({
-  ...modele, id, label: id, duration: { kind: 'rounds', value: 5 }, range: { kind: 'distance', value: 12, unit: 'm' }, source: sourceDuCoeur('4e'),
+  ...modele, id, label: id, duration: { kind: 'rounds', value: 5 }, range: { kind: 'distance', value: 12, unite: 'm' }, source: sourceDuCoeur('4e'),
   effects: ops('caster', ...liste), ...champs,
 }) as never;
-const NUEE = sort('nuee-du-banc', { target: { kind: 'area', span: 'radius', meters: 2 } },
+const NUEE = sort('nuee-du-banc', { target: { kind: 'area', span: 'radius', metres: 2 } },
   { op: 'zone', shape: 'disc', perRound: BLESSE } as never, { op: 'gesteOffert', cout: 'gratuit', flow: ops('caster', { op: 'deplacerLaZone' }) });
 const MALEDICTION = sort('malediction-du-banc', { target: { kind: 'count', n: 1 } },
   { op: 'gesteOffert', flow: ops('ciblesDuSort', { op: 'wounds', amount: 4, ignoreTB: true, ignoreAP: true }) });

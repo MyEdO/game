@@ -353,7 +353,7 @@ describe('repos MULTI-JOURS (#347) — chaîne de cascades nuit-par-nuit, jamais
   it('2 nuits d’affilée sans ration : CHAQUE nuit est SA PROPRE cascade influençable, non pré-résolue', () => {
     const starving = hero({ id: 'h1', label: 'Hilda', hunger: { days: 1, tests: 0, failures: 0 } });
     banc.setState({ party: [starving], scene: emptyScene('scene-test', 10, 10), pendingRest: null }); // camp (gratuit) → aucune bourse à semer
-    banc.getState().offrirLeRepos({ lieu: { nom: fixtureText('Ici') }, places: { camp: true }, days: 4 }); // days>1 → repos multi-jours authoré (op `rest`)
+    banc.getState().offrirLeRepos({ lieu: { nom: fixtureText('Ici') }, places: { camp: true }, jours: 4 }); // days>1 → repos multi-jours authoré (op `rest`)
     banc.getState().fenetreChoisir('repos', 'pitance', 'rien', 'h1');
     banc.getState().fenetreValider('repos');
 
@@ -387,7 +387,7 @@ describe('repos MULTI-JOURS (#347) — chaîne de cascades nuit-par-nuit, jamais
     expect(momentDeLaRecuperation(banc.getState().catalogue), 'la récupération du LDB').toBe('apresLeSommeil');
     banc.setState({ party: [hero({ id: 'h1', label: 'Hilda' })], scene: emptyScene('scene-test', 10, 10), pendingRest: null });
     const depart = banc.getState().gameTime;
-    banc.getState().offrirLeRepos({ lieu: { nom: fixtureText('Ici') }, places: { maison: true }, days: 3 });
+    banc.getState().offrirLeRepos({ lieu: { nom: fixtureText('Ici') }, places: { maison: true }, jours: 3 });
     expect(banc.getState().pendingRest?.perHero.h1.food).toBe('maison');
     banc.getState().fenetreValider('repos');
     const etapes = draineEtapes(banc.getState);
@@ -403,7 +403,7 @@ describe('repos MULTI-JOURS (#347) — chaîne de cascades nuit-par-nuit, jamais
     ['la journée à jeun', undefined, 1, 'maison', true],
   ] as const)('%s : la pitance proposée, et le ventre vide si on la refuse', (_titre, hunger, days, food, vide) => {
     banc.setState({ party: [hero({ id: 'h1', label: 'Hilda', hunger })], scene: emptyScene('scene-test', 10, 10), pendingRest: null });
-    banc.getState().offrirLeRepos({ lieu: { nom: fixtureText('Ici') }, places: { maison: true }, days });
+    banc.getState().offrirLeRepos({ lieu: { nom: fixtureText('Ici') }, places: { maison: true }, jours: days });
     expect(banc.getState().pendingRest?.perHero.h1.food).toBe(food);
     banc.getState().fenetreChoisir('repos', 'pitance', 'rien', 'h1');
     expect(reposEnVue(banc.getState())?.dormeurs[0].alertes.some((a) => a.genre === 'ventreVide')).toBe(vide);
@@ -412,7 +412,7 @@ describe('repos MULTI-JOURS (#347) — chaîne de cascades nuit-par-nuit, jamais
   it('escalade CUMULATIVE de la Faim PORTÉE d’une nuit à l’autre (compteur persisté sur le héros)', () => {
     const starving = hero({ id: 'h1', label: 'Hilda', hunger: { days: 0, tests: 0, failures: 0 } });
     banc.setState({ party: [starving], scene: emptyScene('scene-test', 10, 10), pendingRest: null }); // camp (gratuit) → aucune bourse à semer
-    banc.getState().offrirLeRepos({ lieu: { nom: fixtureText('Ici') }, places: { camp: true }, days: 4 });
+    banc.getState().offrirLeRepos({ lieu: { nom: fixtureText('Ici') }, places: { camp: true }, jours: 4 });
     banc.getState().fenetreChoisir('repos', 'pitance', 'rien', 'h1');
     banc.getState().fenetreValider('repos');
     walkNightChain();

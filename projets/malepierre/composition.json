@@ -523,7 +523,7 @@
            "sides": 10
           }
          },
-         "factor": 12
+         "facteur": 12
         }
        }
       }
@@ -569,7 +569,7 @@
            "sides": 10
           }
          },
-         "factor": 12
+         "facteur": 12
         }
        }
       }
@@ -615,7 +615,7 @@
            "sides": 10
           }
          },
-         "factor": 12
+         "facteur": 12
         }
        }
       }
@@ -661,7 +661,7 @@
            "sides": 10
           }
          },
-         "factor": 12
+         "facteur": 12
         }
        }
       }
@@ -739,7 +739,7 @@
      },
      {
       "op": "corruptionExposure",
-      "level": "moderee",
+      "niveau": "moderee",
       "nature": "physique"
      }
     ],
@@ -773,7 +773,7 @@
      },
      {
       "op": "corruptionExposure",
-      "level": "moderee",
+      "niveau": "moderee",
       "nature": "physique"
      }
     ],

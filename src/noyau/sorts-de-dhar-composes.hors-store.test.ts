@@ -33,19 +33,19 @@ const AUTOUR = sortEnCombat('autour', { kind: 'pourChaque', qui: { auChoix: { co
 const ENTRAVE = sortEnCombat('entrave', surLaCible({ op: 'condition', id: { id: 'empetre' }, value: 3 }, { op: 'effetsDeclenches', sansEcheance: true, effects: [{ trigger: 'onTurnStart', on: 'soi',
   flow: { kind: 'test', test: { characteristic: 'force', difficulty: 'intermediaire', parPion: { id: 'empetre' } }, reussite: surLaCible({ op: 'removeCondition', id: { id: 'empetre' }, value: 1 }), echec: RIEN } }] }));
 const MARCHE = sortEnCombat('marche', surLaCible({ op: 'effetsDeclenches', sansEcheance: true, effects: [{ trigger: 'onTurnStart', on: 'soi',
-  flow: surLaCible({ op: 'push', meters: { times: { of: { mouvement: true }, factor: 2 } }, direction: 'auChoixAChaqueFois' }) }] }));
+  flow: surLaCible({ op: 'push', metres: { times: { of: { mouvement: true }, facteur: 2 } }, direction: 'auChoixAChaqueFois' }) }] }));
 const PERTE_AU_TOUR = sortEnCombat('perte-au-tour', surLaCible({ op: 'effetsDeclenches', sansEcheance: true, effects: [{ trigger: 'onTurnStart', on: 'soi',
   flow: { kind: 'test', test: { characteristic: 'force', difficulty: 'intermediaire' }, reussite: RIEN, echec: surLaCible({ op: 'loseTurn' }) } }] }));
-const PORTES = sortEnCombat('portes', feuilleDOps('caster', { op: 'zone', shape: 'disc', jumelle: true }), { target: { kind: 'area', span: 'diameter', meters: 4 } });
-const POUSSE = sortEnCombat('pousse', surLaCible({ op: 'push', meters: 4, direction: 'O' }), INSTANT);
+const PORTES = sortEnCombat('portes', feuilleDOps('caster', { op: 'zone', shape: 'disc', jumelle: true }), { target: { kind: 'area', span: 'diameter', metres: 4 } });
+const POUSSE = sortEnCombat('pousse', surLaCible({ op: 'push', metres: 4, direction: 'O' }), INSTANT);
 const SPASME = sortEnCombat('spasme', surLaCible({ op: 'grantFreeAttack', weapon: 'mainHand', when: 'immediate', aLaRonde: 1, nue: true }), INSTANT);
 const VIDE = sortEnCombat('vide', surLaCible({ op: 'perdreUnAcquis', parmi: ['skill'], auHasard: true, aNu: true, ouvreALAuteur: true }), INSTANT);
 const hantise = (autre: string) => ({ op: 'grantPsychTrait', auChoix: ['haine', autre].map((id) => ({ psychType: { id } })) });
-const HANTE = sortEnCombat('hante', surLaCible({ op: 'aura', rangeMeters: 8, affects: 'tous', passive: [{ ...hantise('phobie'), envers: 'porteur' }] }));
+const HANTE = sortEnCombat('hante', surLaCible({ op: 'aura', rangeM: 8, affects: 'tous', passive: [{ ...hantise('phobie'), envers: 'porteur' }] }));
 const RAGE = sortEnCombat('rage', surLaCible({ ...hantise('frenesie'), envers: 'personneChoisie', durationRounds: 2 }), INSTANT);
 const CIEL = sortEnCombat('ciel', feuilleDOps('caster', { op: 'meteoImposee', heures: 2, auChoix: ['temps', 'vent', 'visibilite'] }), { target: { kind: 'self' }, ...INSTANT });
 const CHARME = sortEnCombat('charme', surLaCible({ op: 'testDAgir', tests: [{ skill: CALME, difficulty: 'intermediaire' }], contre: 'lunLAutre', echec: [{ op: 'condition', id: { id: 'surpris' } }] }));
-const NAPPE = sortEnCombat('nappe', surLaCible({ op: 'wounds', amount: 2, ignoreTB: true, ignoreAP: true }), { target: { kind: 'area', span: 'diameter', meters: 8 }, ...INSTANT });
+const NAPPE = sortEnCombat('nappe', surLaCible({ op: 'wounds', amount: 2, ignoreTB: true, ignoreAP: true }), { target: { kind: 'area', span: 'diameter', metres: 8 }, ...INSTANT });
 const OUVERT = sortEnCombat('ouvert', RIEN, { missile: true, damage: 2, ...INSTANT });
 const DON = sortEnCombat('don', feuilleDOps('caster', { op: 'sortOuvert', auChoix: true }, { op: 'effetsDeclenches', effects: [{ trigger: 'onMiscast', on: 'soi', surLeSortOuvert: true,
   flow: surLaCible({ op: 'leverLEffetDurable', sort: { id: 'don' } }, { op: 'oublierLeSort', sort: { id: 'don' }, ecrits: true }) }] }), { target: { kind: 'self' }, duration: { kind: 'rounds', value: 9 } });

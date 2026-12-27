@@ -47,7 +47,7 @@ const catalogue = (coeur: Coeur): Catalogue => catalogueAvec({ 'talents.json': [
     effects: [{ trigger: 'onIssueChoisie', on: 'soi', flow: etat('sonne') }] },
 ].map((t) => ({ type: 'talents', label: t.id, source: sourceDuCoeur(coeur), max: 1, test: null, ...t }) as unknown as Talent),
   'spells.json': [{ id: SORT, label: SORT, type: 'spells', ecole: 'Magie des Arcanes', family: 'arcane', subType: null, cn: 0, desc: '', source: sourceDuCoeur(coeur),
-    range: { kind: 'distance', value: 30, unit: 'm' }, target: { kind: 'count', n: 1 }, duration: { kind: 'instant' } }],
+    range: { kind: 'distance', value: 30, unite: 'm' }, target: { kind: 'count', n: 1 }, duration: { kind: 'instant' } }],
 } as never, { regles: {}, coeur });
 
 const banc = (coeur: Coeur = '4e', talents: Combatant['talents'] = [VOISIN, DECIDEUR, MARIN].map((talentId) => ({ talentId, times: 1 }))): Banc => {
@@ -271,7 +271,7 @@ describe('ce que l’usage déclenche à la clôture du Test (HEPG 17 l.21)', ()
 
   it('Test de Corruption et opposition à un sort', () => {
     const corrompu = banc('4e', [{ talentId: VOISIN, times: 1 }, { talentId: GARDIEN, spec: 'corruption', times: 1 }]);
-    applyEffects(corrompu.getState, corrompu.setState, [{ type: 'corruptionExposure', level: 'mineure', nature: 'physique', heroId: 'H' }]);
+    applyEffects(corrompu.getState, corrompu.setState, [{ type: 'corruptionExposure', niveau: 'mineure', nature: 'physique', heroId: 'H' }]);
     corrompu.getState().jetDeciderLIssue('cascadeEnBande', 'reussite', corruptionDue(corrompu.getState())!.heroId);
     corrompu.getState().jetValider('cascade');
     expect(posees(corrompu), 'corruption').toEqual([true, false]);

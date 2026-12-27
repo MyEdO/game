@@ -19,12 +19,12 @@ const champsRefuses = (target: Record<string, unknown>): string[] => {
 
 describe('Cible en ligne : largeur et ancre au parse', () => {
   it.each<[string, Record<string, unknown>, string[]]>([
-    ['ligne-largeur sans largeur', { kind: 'area', span: 'ligne-largeur', meters: 2 }, []],
-    ['ligne-longueur avec sa largeur', { kind: 'area', span: 'ligne-longueur', meters: 8, largeur: 1 }, []],
-    ['ligne-longueur sans largeur', { kind: 'area', span: 'ligne-longueur', meters: 8 }, ['target.largeur']],
-    ['ligne-largeur avec une largeur', { kind: 'area', span: 'ligne-largeur', meters: 2, largeur: 1 }, ['target.largeur']],
-    ['disque avec une largeur', { kind: 'area', span: 'radius', meters: 2, largeur: 1 }, ['target.largeur']],
-    ['ligne ancrée sur la cible', { kind: 'area', span: 'ligne-largeur', meters: 2, anchor: 'target' }, ['target.anchor']],
+    ['ligne-largeur sans largeur', { kind: 'area', span: 'ligne-largeur', metres: 2 }, []],
+    ['ligne-longueur avec sa largeur', { kind: 'area', span: 'ligne-longueur', metres: 8, largeurM: 1 }, []],
+    ['ligne-longueur sans largeur', { kind: 'area', span: 'ligne-longueur', metres: 8 }, ['target.largeurM']],
+    ['ligne-largeur avec une largeur', { kind: 'area', span: 'ligne-largeur', metres: 2, largeurM: 1 }, ['target.largeurM']],
+    ['disque avec une largeur', { kind: 'area', span: 'radius', metres: 2, largeurM: 1 }, ['target.largeurM']],
+    ['ligne ancrée sur la cible', { kind: 'area', span: 'ligne-largeur', metres: 2, anchor: 'target' }, ['target.anchor']],
   ])('%s', (_nom, target, refuses) => {
     expect(champsRefuses(target)).toEqual(refuses);
   });

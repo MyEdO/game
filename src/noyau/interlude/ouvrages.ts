@@ -213,7 +213,7 @@ export function graver(get: Get, set: Set, heroId: string, def: ActivityDef, o: 
   set(ecrireActeur(get(), heroId, () => h));
   viserLOuvrageEngage(set, heroId, c, uid);
   get().ecrireAuJournal(ouvrageInstalle(h, { ...objet, rune }, dr, lu.metier, source));
-  if (lu.faveur) jouerLOpDIntermede(get, set, { op: 'faveurAcquise', level: lu.faveur, sens: 'due' }, [heroId], { label: def.label });
+  if (lu.faveur) jouerLOpDIntermede(get, set, { op: 'faveurAcquise', niveau: lu.faveur, sens: 'due' }, [heroId], { label: def.label });
 }
 
 /** Le Talent `parTalent` du héros prend son usage de la séance et lui offre l'Activité `def`. CRB 021 l.149 */

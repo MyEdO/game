@@ -163,7 +163,7 @@ describe('immunité psychologique sous le catalogue de l’opération', () => {
 
 describe('corruptionExposure ramenée à rien par l’abri : le fait de Corruption écarté par une protection (LDB 19 l.29 ; VDM 05 l.269)', () => {
   const ABRI = [{ label: 'Abri', bonus: 0, duration: { scale: 'permanent' }, corruptionEase: 5 }] as Combatant['activeEffects'];
-  const exposer = (c: Combatant) => applyOps(c, [{ op: 'corruptionExposure', level: 'mineure', nature: 'physique' }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest });
+  const exposer = (c: Combatant) => applyOps(c, [{ op: 'corruptionExposure', niveau: 'mineure', nature: 'physique' }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest });
 
   it('qui reçoit la Corruption : exactement le fait écarté, aucune ligne, la Corruption inchangée', () => {
     const c = hero({ activeEffects: ABRI, corruption: 2 });
@@ -236,7 +236,7 @@ describe('resolveFormula', () => {
 
 describe('`{minimum, of}` — la borne basse est un terme de la formule (AA 07 l.113, LDB 18 l.110)', () => {
   /** « inutilisable pour 1d10 – (Bonus d'Endurance) Rounds (minimum de 1) ». */
-  const CHOC_AU_BRAS: Formula = { minimum: 1, of: { sum: [{ dice: { n: 1, sides: 10 } }, { times: { of: { bonusOf: 'endurance' }, factor: -1 } }] } };
+  const CHOC_AU_BRAS: Formula = { minimum: 1, of: { sum: [{ dice: { n: 1, sides: 10 } }, { times: { of: { bonusOf: 'endurance' }, facteur: -1 } }] } };
 
   it('BE 10 : la borne mord — 1 Round, jamais 0 ni négatif', () => {
     const c = hero({ characteristics: { ...hero().characteristics, endurance: 100 } }); // BE 10
@@ -308,9 +308,9 @@ describe('AUCUN plancher de durée au moteur — toute échelle rend ce que la f
     expect(c.castPenalties![0].roundsLeft).toBe(0);
     applyOps(c, [{ op: 'castPenalty', mod: -10, minutes: 0 }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, label: 'Contrecoup', now: 100 });
     expect(c.castPenalties![1].untilTime).toBe(100);
-    applyOps(c, [{ op: 'castPenalty', mod: -10, hours: 0 }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, label: 'Contrecoup', now: 100 });
+    applyOps(c, [{ op: 'castPenalty', mod: -10, heures: 0 }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, label: 'Contrecoup', now: 100 });
     expect(c.castPenalties![2].untilTime).toBe(100);
-    applyOps(c, [{ op: 'castPenalty', mod: -10, days: 0 }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, label: 'Contrecoup', now: 100 });
+    applyOps(c, [{ op: 'castPenalty', mod: -10, jours: 0 }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, label: 'Contrecoup', now: 100 });
     expect(c.castPenalties![3].untilTime).toBe(100);
   });
 });
@@ -568,7 +568,7 @@ describe('applyOps — opérations unitaires', () => {
     const rng: RNG = deFixe(1); // 1d10 tiré au plus bas (1) − BE 4 → −3, borné à 1 par `{minimum}`
     opsAuxDes(c, [{
       op: 'maxWeaponHands', hands: 1,
-      durationRounds: { minimum: 1, of: { sum: [{ dice: { n: 1, sides: 10 } }, { times: { of: { bonusOf: 'endurance' }, factor: -1 } }] } },
+      durationRounds: { minimum: 1, of: { sum: [{ dice: { n: 1, sides: 10 } }, { times: { of: { bonusOf: 'endurance' }, facteur: -1 } }] } },
     }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest }, rng);
     expect(c.activeEffects![0].duration).toEqual({ scale: 'rounds', left: 1 });
   });
@@ -637,7 +637,7 @@ describe('applyOps — opérations unitaires', () => {
     it('durationHours en Formula (1d10 × 24, « 1d10 jours ») résolue au seed', () => {
       const c = hero();
       const rng: RNG = deFixe(1); // 1d10 au plus bas → 1 jour = 24 h = 1440 min
-      opsAuxDes(c, [{ op: 'charMod', characteristic: 'agilite', mod: -10, durationHours: { times: { of: { dice: { n: 1, sides: 10 } }, factor: 24 } } }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, now: 0 }, rng);
+      opsAuxDes(c, [{ op: 'charMod', characteristic: 'agilite', mod: -10, durationHours: { times: { of: { dice: { n: 1, sides: 10 } }, facteur: 24 } } }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, now: 0 }, rng);
       expect(c.activeEffects![0].duration).toEqual({ scale: 'clock', until: 1440 });
     });
 
@@ -956,14 +956,14 @@ describe("op:'corruptionExposure' — Test d'Exposition (LDB 19 l.29)", () => {
   it('avec ctx.onCorruptionExposure : le hook reçoit la CIBLE de l’op, le niveau de la source avant tout abri et la nature', () => {
     const c = hero({ activeEffects: [{ label: 'Abri', bonus: 0, duration: { scale: 'permanent' }, corruptionEase: 1 }] });
     const seen: unknown[] = [];
-    const lines = applyOps(c, [{ op: 'corruptionExposure', level: 'mineure', nature: 'physique' }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, onCorruptionExposure: (cible, { niveau }, nature) => { seen.push([cible, niveau, nature]); return [entreeDeNarration(fixtureText('ouvert'))]; },
+    const lines = applyOps(c, [{ op: 'corruptionExposure', niveau: 'mineure', nature: 'physique' }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, onCorruptionExposure: (cible, { niveau }, nature) => { seen.push([cible, niveau, nature]); return [entreeDeNarration(fixtureText('ouvert'))]; },
     });
     expect(seen).toEqual([[c, 'mineure', 'physique']]);
     expect(lines).toEqual([entreeDeNarration(fixtureText('ouvert'))]);
   });
   it('sans crochet (moteur pur) : le Test dû est dit par le jalon `corruption`, au niveau, sans être joué', () => {
     const c = hero();
-    const lines = applyOps(c, [{ op: 'corruptionExposure', level: 'moderee', nature: 'physique' }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest });
+    const lines = applyOps(c, [{ op: 'corruptionExposure', niveau: 'moderee', nature: 'physique' }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest });
     expect(lines).toEqual([{ sorte: 'jalon', jalon: { flux: 'corruption', moment: 'ouverture', porteur: { id: c.id, nom: nomDe(c) }, test: 'exposition', niveau: 'moderee' } }]);
     expect(c.corruption ?? 0).toBe(0);
   });

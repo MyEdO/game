@@ -21,10 +21,10 @@ const JAUGE = 'moral-du-temoin';
 const facteur = (id: string, sign: -1 | 1, n: number) => ({ id, label: id, effect: { sign, dice: { n, sides: 10 } }, source });
 
 const paies = [
-  { facteur: { id: 'paie-genereuse' }, mul: 2 },
-  { facteur: { id: 'paie-reguliere' }, mul: 1, recommandee: true },
-  { facteur: { id: 'paie-chiche' }, mul: 0.5 },
-  { facteur: { id: 'pas-de-paie' }, mul: 0 },
+  { facteur: { id: 'paie-genereuse' }, foisLaSolde: 2 },
+  { facteur: { id: 'paie-reguliere' }, foisLaSolde: 1, recommandee: true },
+  { facteur: { id: 'paie-chiche' }, foisLaSolde: 0.5 },
+  { facteur: { id: 'pas-de-paie' }, foisLaSolde: 0 },
 ];
 type DocumentDuMoral = NonNullable<LivreDeTest['crew-morale.json']>;
 const documentDeMoral = {
@@ -83,7 +83,7 @@ describe('Choix de paie du Conseil de bord (#229) — `paies` EN DONNÉE (crew-m
   });
   it('éditer une paie en donnée change la solde versée ET la liste des choix offerts', () => {
     const plusDePaie = catalogueDeMoral({ paies: paies.map((p) => (p.facteur.id === 'paie-genereuse' ? { ...p, mul: 3 } : p)) as DocumentDuMoral['paies'] });
-    const autresPaies = catalogueDeMoral({ paies: [...paies.filter((p) => p.facteur.id !== 'paie-chiche'), { facteur: { id: 'paie-irreguliere' }, mul: 0.75 }] as DocumentDuMoral['paies'] });
+    const autresPaies = catalogueDeMoral({ paies: [...paies.filter((p) => p.facteur.id !== 'paie-chiche'), { facteur: { id: 'paie-irreguliere' }, foisLaSolde: 0.75 }] as DocumentDuMoral['paies'] });
     expect([cat, plusDePaie, cat].map((c) => payChoiceCostBrass(288, 'paie-genereuse', c))).toEqual([576, 864, 576]);
     expect(isPayChoice('paie-chiche', autresPaies)).toBe(false);
     expect(payChoices(autresPaies).map((c) => c.factorId)).not.toContain('paie-chiche');

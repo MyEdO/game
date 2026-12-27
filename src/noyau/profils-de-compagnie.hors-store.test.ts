@@ -251,7 +251,7 @@ describe('la fiche d’un PNJ, engagée sous le cœur de la partie (CRB 116 l.7,
     ...LIVRE_DE_SCENE, ...LIVRE_DE_LA_BETE, coeur: '5e', 'trappings.json': [MAINS_NUES_DE_TEST],
     'careers.json': [{ id: 'chasseur', type: 'careers', label: 'chasseur', class: { id: 'citadins' }, source: SOURCE }],
     'careerLevels.json': [{
-      id: 'chasseur-1', type: 'careerLevels', label: 'Niveau 1', source: SOURCE, carriere: { id: 'chasseur' }, level: 1,
+      id: 'chasseur-1', type: 'careerLevels', label: 'Niveau 1', source: SOURCE, carriere: { id: 'chasseur' }, niveau: 1,
       skills: [], talents: [], characteristics: ['endurance'], statut: { tier: 'argent', standing: 1 }, trappings: [],
     }],
     'reglesOptionnelles.json': [

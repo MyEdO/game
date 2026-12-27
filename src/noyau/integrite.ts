@@ -144,7 +144,7 @@ export function jouerSurChacun(get: Get, set: Set, cibles: readonly Combatant[],
 }
 
 /** L'éboulement autour de `auteur`, seul sous les pierres en route. LSS 38 l.100 ; LSS 35 l.65 */
-function ebouler(get: Get, set: Set, auteur: Combatant, regle: string, { eboulement: { rayonM, flow } }: Integrite): void {
+function ebouler(get: Get, set: Set, auteur: Combatant, regle: string, { eboulement: { radiusM: rayonM, flow } }: Integrite): void {
   const { battle, scene } = get();
   const voisins = battle && auteur.pos ? combatantsWithinRadius(scene, auteur.pos, auteur.altitude, porteeEnCases(rayonM, echelleDe(scene)), presents(get())) : [auteur];
   jouerSurChacun(get, set, voisins, flow, { kind: 'regle', id: regle });

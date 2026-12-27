@@ -32,7 +32,7 @@ export const ficheDeHerosSchema = structureDuDomaine(nommerChamps(z.strictObject
     const cat = lire.catalogueLu('careerLevel');
     return (carrieres, ctx) => {
       for (const [carriere, niveau] of Object.entries(carrieres)) {
-        const declares = levelsForCareer(carriere, cat()).map((n) => n.level);
+        const declares = levelsForCareer(carriere, cat()).map((n) => n.niveau);
         if (!declares.some((n) => n === niveau))
           ctx.addIssue({ code: 'custom', path: [carriere], message: `la carrière « ${carriere} » n’a pas de niveau ${niveau} — ses niveaux : ${declares.join(', ')}.` });
       }

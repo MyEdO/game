@@ -22,7 +22,7 @@ describe('testDuContact', () => {
     ['l’allié que la règle laisse', allie, contact, ALLIE_ACQUIS, undefined],
     ['l’allié d’un Miracle', allie, { ...contact, family: 'invocation' }, ALLIE_TOUCHE, undefined],
     ['le lanceur lui-même', L, contact, ALLIE_TOUCHE, undefined],
-    ['la cible d’un Sort à distance', ennemi, { ...contact, range: { kind: 'distance', value: 6, unit: 'm' } }, ALLIE_TOUCHE, undefined],
+    ['la cible d’un Sort à distance', ennemi, { ...contact, range: { kind: 'distance', value: 6, unite: 'm' } }, ALLIE_TOUCHE, undefined],
   ] as const)('%s', (_nom, cible, spell, cat, attendu) => {
     expect(testDuContact(L, cible, spell as SortDeContact, cat)).toBe(attendu);
   });

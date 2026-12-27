@@ -107,7 +107,7 @@ export function progression(c: Combatant, cat: Catalogue): Progression {
   const prochain = niveauSuivant(vue);
   return {
     niveau: vue.careerLevel, titre: vue.levelLabel, exigence: exigenceDuNiveau(c, cat), complet: vue.completed,
-    suivant: prochain ? { niveau: prochain.level, titre: prochain.label, cout: prochain.cost, refus: prochain.refus } : null,
+    suivant: prochain ? { niveau: prochain.niveau, titre: prochain.label, cout: prochain.cost, refus: prochain.refus } : null,
     conditions: conditionsDuNiveau(c, vue, cat),
     caracs: offresDeCarac(vue),
     competences: offresDeCompetence(vue).map(({ ref, label, points, cout, caracteristique, geste }) => ({
@@ -254,7 +254,7 @@ export function sortsDuPlan(c: Pick<Combatant, 'career' | 'planDeCarriere'>, tal
 
 /** Les possessions sélectionnées par le profil de recrutement, sous le catalogue `cat`, avec les branches tirées à la graine `graine`. */
 export function dotationsDeCarriere(c: Combatant, niveaux: readonly number[], graine: number, cat: Catalogue) {
-  const dotations = ligneDuHeros(c, c.career ?? '', cat).filter((l) => niveaux.includes(l.level)).flatMap((l) => l.trappings);
+  const dotations = ligneDuHeros(c, c.career ?? '', cat).filter((l) => niveaux.includes(l.niveau)).flatMap((l) => l.trappings);
   const rng = makeRNG(graine);
   const choix: ChoixDeDotation = {};
   for (const e of emplacementsDeDotation(dotations)) {

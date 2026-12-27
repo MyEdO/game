@@ -2470,7 +2470,7 @@ function sidesClose(ctx: SequenceCloseCtx<TavernPayload>, game: TavernGame): Seq
   // VICTOIRE AU CRITIQUE, sous la condition DÉCLARÉE du camp : le dé des unités, multiplié par ce que
   // le camp porte, ne dépasse pas ce qu'il a pris.
   const auCritique = (tr: TestResult, side: SequenceSide, pris: number): boolean =>
-    tr.success && isDoubleRoll(tr.roll) && (tr.roll % 10) * Math.max(1, side.mult) <= pris;
+    tr.success && isDoubleRoll(tr.roll) && (tr.roll % 10) * Math.max(1, side.facteur) <= pris;
   const critMien = auCritique(jets.joueur, mien, cumuls[CAMP_PLAYER]);
   const critSien = auCritique(jets.adversaire, sien, cumuls[CAMP_OPPONENT]);
   // « plus de la moitié des pièces de son adversaire » : STRICTEMENT plus.

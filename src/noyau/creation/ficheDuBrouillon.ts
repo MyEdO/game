@@ -38,7 +38,7 @@ import { ficheDeHerosSchema, type FicheDeHerosEcrite } from '../../data/schemas/
 function prendreLaCarriere(c: Combatant, carriere: string, cat: Catalogue): Combatant {
   const etat = { ...HORS_COMBAT, catalogue: cat };
   const cout = buildAdvancementView(etat, c).changeCostFor(carriere);
-  const r = simulerAchatsDeProgression(etat, { ...c, xp: (c.xp ?? 0) + cout }, [{ verbe: 'changerDeCarriere', args: [c.id, carriere, garanti(premierNiveau(carriere, cat), carriere, 'premier niveau de la carrière').level] }]);
+  const r = simulerAchatsDeProgression(etat, { ...c, xp: (c.xp ?? 0) + cout }, [{ verbe: 'changerDeCarriere', args: [c.id, carriere, garanti(premierNiveau(carriere, cat), carriere, 'premier niveau de la carrière').niveau] }]);
   if (r.refus !== null) throw new Error(`Fiche du brouillon : ${carriere} refusée (${JSON.stringify(r.refus)})`);
   return r.heros;
 }

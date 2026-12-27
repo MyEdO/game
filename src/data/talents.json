@@ -752,7 +752,7 @@
       "page": 186
     },
     "aura": {
-      "rangeMeters": 4,
+      "rangeM": 4,
       "affects": "maitre",
       "passive": [
         {
@@ -4515,7 +4515,7 @@
       "page": 186
     },
     "aura": {
-      "rangeMeters": 8,
+      "rangeM": 8,
       "affects": "tous",
       "porteurCompris": true,
       "sourceUnique": true,
@@ -4601,7 +4601,7 @@
       "page": 186
     },
     "aura": {
-      "rangeMeters": 8,
+      "rangeM": 8,
       "affects": "tous",
       "porteurCompris": true,
       "sourceUnique": true,
@@ -4679,7 +4679,7 @@
       }
     ],
     "aura": {
-      "rangeMeters": 8,
+      "rangeM": 8,
       "affects": "tous",
       "porteurCompris": true,
       "sourceUnique": true,
@@ -4758,7 +4758,7 @@
       "page": 186
     },
     "aura": {
-      "rangeMeters": 8,
+      "rangeM": 8,
       "affects": "tous",
       "porteurCompris": true,
       "sourceUnique": true,
@@ -4843,7 +4843,7 @@
       "page": 186
     },
     "aura": {
-      "rangeMeters": 8,
+      "rangeM": 8,
       "affects": "tous",
       "porteurCompris": true,
       "sourceUnique": true,
@@ -4946,7 +4946,7 @@
       "page": 186
     },
     "aura": {
-      "rangeMeters": 8,
+      "rangeM": 8,
       "affects": "tous",
       "porteurCompris": true,
       "sourceUnique": true,
@@ -5043,7 +5043,7 @@
       "page": 186
     },
     "aura": {
-      "rangeMeters": 8,
+      "rangeM": 8,
       "affects": "tous",
       "porteurCompris": true,
       "sourceUnique": true,
@@ -5165,7 +5165,7 @@
       "page": 186
     },
     "aura": {
-      "rangeMeters": 8,
+      "rangeM": 8,
       "affects": "tous",
       "porteurCompris": true,
       "sourceUnique": true,
@@ -15542,7 +15542,7 @@
     "passive": [
       {
         "op": "visionNocturne",
-        "porteeM": 20,
+        "rangeM": 20,
         "extensionM": 20
       }
     ],
@@ -17451,7 +17451,7 @@
       "note": "ADE3 71 l.7"
     },
     "aura": {
-      "rangeMeters": 4,
+      "rangeM": 4,
       "affects": "maitre",
       "passive": [
         {
@@ -19548,7 +19548,7 @@
       "nain"
     ],
     "aura": {
-      "rangeMeters": 2,
+      "rangeM": 2,
       "affects": "allies",
       "horsDesEtats": true,
       "passive": [

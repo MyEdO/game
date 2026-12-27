@@ -134,7 +134,7 @@ const sourcesDesReferences = SCHEMA_DEFS.flatMap(({ file, famille, schema, meta 
 /** Les référents de l'entrée `entree` : un par carrière d'un Niveau (`projectionsDuNiveau`), elle-même ailleurs. */
 function referantsDe(categorie: string, entree: EntreeNommee, cat: Catalogue): Referrer[] {
   if (categorie === 'careerLevels')
-    return projectionsDuNiveau(entree as EntreeDuDataset<'careerLevels'>, cat).flatMap(({ carriere: career, level }) => {
+    return projectionsDuNiveau(entree as EntreeDuDataset<'careerLevels'>, cat).flatMap(({ carriere: career, niveau: level }) => {
       const carriere = entreeDe('careers', career.id, cat);
       return carriere ? [{ category: 'careers', id: carriere.id, label: carriere.label, detail: `N${level}` }] : [];
     });

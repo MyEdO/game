@@ -103,7 +103,7 @@ const cat = catalogueDeTest({
   ],
   'careers.json': [{ id: CARRIERE, type: 'careers', label: 'Carrière de test', class: { id: idDeFixtureSousCatalogue('classe', 'classe-de-test', undefined, vide) }, source }],
   'careerLevels.json': [{
-    id: `${CARRIERE}-1`, type: 'careerLevels', label: 'Niveau 1', carriere: { id: CARRIERE }, level: 1,
+    id: `${CARRIERE}-1`, type: 'careerLevels', label: 'Niveau 1', carriere: { id: CARRIERE }, niveau: 1,
     skills: [{ id: 'competence-de-carriere' }], talents: [{ id: 'talent-de-carriere' }], trappings: [],
     characteristics: ['capacite-de-combat', 'endurance', 'force-mentale'], statut: { tier: 'bronze', standing: 1 }, source,
   }],

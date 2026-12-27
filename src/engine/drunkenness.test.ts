@@ -296,6 +296,6 @@ describe('particularités de la boisson (LSS 42 l.52-73)', () => {
     });
     const cat = catalogueDeTest({ ...LIVRE, 'drunkenness.json': { ...LIVRE['drunkenness.json']!, gueuleDeBois: gueule() as GueuleDeBois } });
     dessouler(c, 1000, 3, cat);
-    expect(porteurDIvresse(c)?.flowAtExpiry).toEqual(gueule({ modificateurs: [{ mod: 20, label: 'Bière clemente' }] }, { times: { of: 3, factor: 24 } }));
+    expect(porteurDIvresse(c)?.flowAtExpiry).toEqual(gueule({ modificateurs: [{ mod: 20, label: 'Bière clemente' }] }, { times: { of: 3, facteur: 24 } }));
   });
 });

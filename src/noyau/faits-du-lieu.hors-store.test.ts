@@ -35,7 +35,7 @@ const FORCE: GameOp = { op: 'charMod', characteristic: 'force', mod: 30 };
 const sousLe = (condition: Condition) => catalogueAvec({
   'spells.json': [{
     id: SORT, type: 'spells', label: 'Sort du lieu', family: 'arcane', ecole: 'Magie des Arcanes', subType: null, cn: 0,
-    range: { kind: 'distance', value: 20, unit: 'm' }, target: { kind: 'count', n: 1 }, duration: { kind: 'rounds', value: 3 }, desc: 'Sort de fixture.', source: { book: 'livre-de-base', page: 1 },
+    range: { kind: 'distance', value: 20, unite: 'm' }, target: { kind: 'count', n: 1 }, duration: { kind: 'rounds', value: 3 }, desc: 'Sort de fixture.', source: { book: 'livre-de-base', page: 1 },
     effects: { kind: 'si', condition, alors: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [FORCE] } } },
   }],
 } as never);
@@ -175,7 +175,7 @@ describe('op `tantQue` : ce que le lieu tient, le lieu le retire', () => {
     expect(possede()).toBe(false);
   });
   it('une aura prête son Trait à portée, et son `tantQue` se juge sur la case de qui la reçoit', () => {
-    const aura = (passive: object[]) => ({ activeEffects: [{ label: 'aura', bonus: 0, duration: { scale: 'permanent' }, source: SOURCE, aura: { rangeMeters: 8, affects: 'tous', passive } }] }) as unknown as Partial<Combatant>;
+    const aura = (passive: object[]) => ({ activeEffects: [{ label: 'aura', bonus: 0, duration: { scale: 'permanent' }, source: SOURCE, aura: { rangeM: 8, affects: 'tous', passive } }] }) as unknown as Partial<Combatant>;
     const banc = enCombat(0, corps('source', 0, aura([{ op: 'grantTrait', trait: { id: 'peur', value: 1 } }, discret])), corps('pres', 1), corps('loin', 15));
     const nu = discretion(corps('nu', 0));
     const etat = () => ['source', 'pres', 'loin'].map((id) => [traits(lu(banc, id)).join(), discretion(lu(banc, id)) - nu]);

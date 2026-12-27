@@ -19,5 +19,5 @@ export function prixDuTuteurALaPeriode(s: EtatDInterlude, heroId: string, activi
   if (estDetenu(s, heroId)) return { ...opt.tuteur, montant: { brass: 0 } };
   const cible = !('kind' in opt) ? { talent: opt.id } : opt.kind === 'competence' ? { skill: opt.id } : undefined;
   const pct = pctDuTuteur(s, heroId, activiteId, cible);
-  return { ...opt.tuteur, montant: { brass: { parTranche: 100, of: { times: { of: opt.tuteur.montant.brass, factor: 100 + pct } } } } };
+  return { ...opt.tuteur, montant: { brass: { parTranche: 100, of: { times: { of: opt.tuteur.montant.brass, facteur: 100 + pct } } } } };
 }

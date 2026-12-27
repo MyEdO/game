@@ -56,7 +56,7 @@ describe('le Bouton Brûlant (ACE 11 l.100)', () => {
     banc.setState({ lastUpkeepDay: dayIndex(gameTime), lastNightDay: dayIndex(gameTime) });
     banc.getState().avancerLHorloge(MINUTES_PER_DAY);
     const s = banc.getState();
-    expect(corruptionsDues(s).flatMap((p) => (p?.heroId === h.id && 'level' in p ? [p.level] : []))).toEqual(niveaux);
+    expect(corruptionsDues(s).flatMap((p) => (p?.heroId === h.id && 'niveau' in p ? [p.niveau] : []))).toEqual(niveaux);
   });
 
   it('se lit au Compendium, aux mains de Katarina', () => {

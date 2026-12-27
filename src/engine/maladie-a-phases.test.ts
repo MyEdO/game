@@ -19,11 +19,11 @@ const A_PHASES = 'maladie-a-phases-de-fixture';
 const catalogue = catalogueDeTest({
   'maladies.json': [{
     id: A_PHASES, type: 'maladies', label: 'Maladie à phases de fixture', source: { book: 'lustria', page: 186 },
-    contractDifficulty: 'facile', incubation: { dice: { n: 2, sides: 10 }, unit: 'minutes' },
-    duration: { dice: { n: 1, sides: 10 }, unit: 'days' }, symptoms: [{ symptom: NAUSEE }],
+    contractDifficulty: 'facile', incubation: { dice: { n: 2, sides: 10 }, unite: 'minutes' },
+    duration: { dice: { n: 1, sides: 10 }, unite: 'days' }, symptoms: [{ symptom: NAUSEE }],
     suite: [
-      { duree: { dice: { n: 2, sides: 10 }, unit: 'hours' }, symptoms: [FIEVRE] },
-      { duree: { dice: { n: 2, sides: 10 }, unit: 'days' }, symptoms: [MALAISE] },
+      { duration: { dice: { n: 2, sides: 10 }, unite: 'hours' }, symptoms: [FIEVRE] },
+      { duration: { dice: { n: 2, sides: 10 }, unite: 'days' }, symptoms: [MALAISE] },
     ],
   }],
 });

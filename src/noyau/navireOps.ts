@@ -205,7 +205,7 @@ export function referentDuHeros(s: Jeu & Partial<CatalogueDeLaPartie>, heros: Co
 
 const referentDeLaCoque = (lire: () => Jeu, coque: Combatant, cat: Catalogue): Referent => ({
   ...caracDuCombattant(coque, cat),
-  tailleDuNavire: () => profilNavalDe(coque, cat)?.lengthM ?? 0,
+  tailleDuNavire: () => profilNavalDe(coque, cat)?.longueurM ?? 0,
   valeurCargaison: (lots) => (lots === 'illicite' ? valeurDesLotsIllicites(lire(), cat) : valeurDeLaCargaison(lire().vessel?.cargo ?? [])),
 });
 
@@ -299,7 +299,7 @@ export function appliquerOpDuNavire(get: Get, set: Set, coque: Combatant, o: OpA
     }
     case 'constructeurDEscale': {
       const vessel = garanti(get().vessel, o.op, 'navire de campagne de la coque visée');
-      set({ vessel: { ...vessel, constructeurDEscale: { valeur: o.valeur, duree: o.duree } } });
+      set({ vessel: { ...vessel, constructeurDEscale: { valeur: o.valeur, duration: o.duration } } });
       return poser(o);
     }
     case 'rationsDEscale': {
@@ -420,7 +420,7 @@ export function scinderLeRetourDesMarins(flow: Flow, cle: string): { retrait: Fl
   const delta = retrait?.op === 'equipage' ? retrait.delta : undefined;
   const produit = typeof delta === 'object' && 'times' in delta ? delta.times : undefined;
   const lie = produit?.of;
-  if (!premier || produit?.factor !== -1 || typeof lie !== 'object'
+  if (!premier || produit?.facteur !== -1 || typeof lie !== 'object'
     || !('tire' in lie) || lie.tire !== cle || lie.de === undefined) {
     throw new Error(`Liaison d’équipage « ${cle} » : la première étape doit déclarer le retrait lié.`);
   }

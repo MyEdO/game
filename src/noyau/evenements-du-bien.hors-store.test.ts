@@ -86,9 +86,9 @@ const CATALOGUE = catalogueAvec({
   'lieux-services.json': [{ id: REPAIRE, type: 'lieux-services', label: 'Repaire', icon: 'objet/dague', source,
     niveaux: COUTS.map((brass) => ({ cout: { montant: { brass }, payeur: 'heros' }, source })), bienDeHeros: true, entretien: [TENIR], evenementDInterlude: { table: { id: TABLE } },
     marques: [
-      { id: 'interlude', label: 'Interlude', duree: { borne: 'cloture', n: 1 }, interdit: [TENIR] },
-      { id: 'suivant', label: 'Suivant', duree: { borne: 'cloture', n: 1 }, desLInterludeSuivant: true, interdit: [TENIR] },
-      { id: 'aventures', label: 'Aventures', duree: { borne: 'aventure', n: 2 } },
+      { id: 'interlude', label: 'Interlude', duration: { borne: 'cloture', n: 1 }, interdit: [TENIR] },
+      { id: 'suivant', label: 'Suivant', duration: { borne: 'cloture', n: 1 }, desLInterludeSuivant: true, interdit: [TENIR] },
+      { id: 'aventures', label: 'Aventures', duration: { borne: 'aventure', n: 2 } },
       { id: 'levable', label: 'Levable', interdit: [TENIR], leveePar: [METIER] },
       { id: 'compte', label: 'Compte' },
       { id: 'petit', label: 'Petit', niveau: { ecart: -1 } },

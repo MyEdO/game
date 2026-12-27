@@ -51,7 +51,7 @@ export const dehorsDeScene = (scene: SceneDesToits, cat: Catalogue = catalogueDu
       const cells = massFootprintCells(mass.footprint);
       for (const key of cells) {
         const [x, y] = key.split(',').map(Number);
-        for (let z = mass.z - mass.levels + 1; z <= mass.z; z++) build(z, x, y);
+        for (let z = mass.z - mass.niveaux + 1; z <= mass.z; z++) build(z, x, y);
       }
     }
   return (x: number, y: number, z: number): boolean =>

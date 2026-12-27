@@ -39,7 +39,7 @@ describe('Effet inflictHunger (LDB 18 l.337-343)', () => {
     const party = tousLesHerosDeScenario(idsDeTest).slice(0, 1);
     const baseF = effectiveChar(party[0], 'force');
     banc.setState({ party });
-    applyEffects(banc.getState, banc.setState, [{ type: 'inflictHunger', days: 1, target: 'heros', heroId: party[0].id }]);
+    applyEffects(banc.getState, banc.setState, [{ type: 'inflictHunger', jours: 1, target: 'heros', heroId: party[0].id }]);
     const h = banc.getState().party[0];
     expect(h.hunger?.failures).toBe(1);
     expect(effectiveChar(h, 'force')).toBe(baseF - 10); // 1ᵉʳ échec = −10 F/E (hungerCharPenalties)
@@ -49,7 +49,7 @@ describe('Effet inflictHunger (LDB 18 l.337-343)', () => {
     const party = tousLesHerosDeScenario(idsDeTest).slice(0, 2);
     const before = party.map((h) => h.wounds.current);
     banc.setState({ party });
-    applyEffects(banc.getState, banc.setState, [{ type: 'inflictHunger', days: 2, target: 'groupe' }]);
+    applyEffects(banc.getState, banc.setState, [{ type: 'inflictHunger', jours: 2, target: 'groupe' }]);
     expect(draineCascade(banc.getState, 20, () => 10), 'un dé à la porte par héros').toEqual(['privationDe', 'privationDe']);
     const after = banc.getState().party;
     expect(after[0].hunger?.failures).toBe(2);
@@ -61,7 +61,7 @@ describe('Effet inflictHunger (LDB 18 l.337-343)', () => {
   it('le 2ᵉ échec aggrave la Faim, puis le fait de Blessures dit la perte réelle (LDB 18 l.342)', () => {
     const party = tousLesHerosDeScenario(idsDeTest).slice(0, 1);
     banc.setState({ party });
-    applyEffects(banc.getState, banc.setState, [{ type: 'inflictHunger', days: 2, target: 'heros', heroId: party[0].id }]);
+    applyEffects(banc.getState, banc.setState, [{ type: 'inflictHunger', jours: 2, target: 'heros', heroId: party[0].id }]);
     draineCascade(banc.getState, 20, () => 1);
     const id = party[0].id;
     expect(faitsDe(banc.getState().journal).filter((f) => f.cible === id && (f.genre === 'privation' || f.genre === 'blessures'))).toEqual([
@@ -76,7 +76,7 @@ describe('Effet inflictHunger (LDB 18 l.337-343)', () => {
   it('journalise l’affliction : le 1ᵉʳ échec fait tomber le héros dans la Faim, sans Dégâts (l.342)', () => {
     const party = tousLesHerosDeScenario(idsDeTest).slice(0, 1);
     banc.setState({ party });
-    applyEffects(banc.getState, banc.setState, [{ type: 'inflictHunger', days: 1, target: 'heros', heroId: party[0].id }]);
+    applyEffects(banc.getState, banc.setState, [{ type: 'inflictHunger', jours: 1, target: 'heros', heroId: party[0].id }]);
     expect(privationsDuJournal()).toEqual([{ genre: 'privation', cible: party[0].id, camp: 'groupe', besoin: 'faim', valeur: 1 }]);
   });
 });
@@ -200,7 +200,7 @@ describe('Effet inflictThirst (LDB 18 l.340, miroir de la Faim)', () => {
     const party = tousLesHerosDeScenario(idsDeTest).slice(0, 1);
     const baseInt = effectiveChar(party[0], 'intelligence');
     banc.setState({ party });
-    applyEffects(banc.getState, banc.setState, [{ type: 'inflictThirst', days: 1, target: 'heros', heroId: party[0].id }]);
+    applyEffects(banc.getState, banc.setState, [{ type: 'inflictThirst', jours: 1, target: 'heros', heroId: party[0].id }]);
     const h = banc.getState().party[0];
     expect(h.thirst?.failures).toBe(1);
     expect(effectiveChar(h, 'intelligence')).toBe(baseInt - 10);
@@ -210,7 +210,7 @@ describe('Effet inflictThirst (LDB 18 l.340, miroir de la Faim)', () => {
     const party = tousLesHerosDeScenario(idsDeTest).slice(0, 2);
     const before = party.map((h) => h.wounds.current);
     banc.setState({ party });
-    applyEffects(banc.getState, banc.setState, [{ type: 'inflictThirst', days: 2, target: 'groupe' }]);
+    applyEffects(banc.getState, banc.setState, [{ type: 'inflictThirst', jours: 2, target: 'groupe' }]);
     expect(draineCascade(banc.getState, 20, () => 10), 'un dé à la porte par héros').toEqual(['privationDe', 'privationDe']);
     const after = banc.getState().party;
     expect(after[0].thirst?.failures).toBe(2);
@@ -221,7 +221,7 @@ describe('Effet inflictThirst (LDB 18 l.340, miroir de la Faim)', () => {
   it('journalise l’affliction : le 1ᵉʳ échec fait tomber le héros dans la Soif, sans Dégâts (l.340)', () => {
     const party = tousLesHerosDeScenario(idsDeTest).slice(0, 1);
     banc.setState({ party });
-    applyEffects(banc.getState, banc.setState, [{ type: 'inflictThirst', days: 1, target: 'heros', heroId: party[0].id }]);
+    applyEffects(banc.getState, banc.setState, [{ type: 'inflictThirst', jours: 1, target: 'heros', heroId: party[0].id }]);
     expect(privationsDuJournal()).toEqual([{ genre: 'privation', cible: party[0].id, camp: 'groupe', besoin: 'soif', valeur: 1 }]);
   });
 });

@@ -674,10 +674,10 @@ describe('Magie — correctifs de fidélité (audit)', () => {
   // durée STRUCTURÉE. (L'échelle Rounds est portée par `{kind:'rounds'}`, hors de durationClockMinutes.)
   it('durationClockMinutes : clock littéral/(Bonus de X)/(X), untilDawn ; null hors-horloge', () => {
     const c = caster({ 'force-mentale': 45, intelligence: 38 }); // BFM 4 ; Int 38
-    expect(durationClockMinutes({ kind: 'clock', value: 1, unit: 'hours' }, c, 0, 0)).toBe(60);
-    expect(durationClockMinutes({ kind: 'clock', value: { bonusOf: 'force-mentale' }, unit: 'days' }, c, 0, 0)).toBe(4 * 24 * 60);
-    expect(durationClockMinutes({ kind: 'clock', value: { bonusOf: 'force-mentale' }, unit: 'minutes' }, c, 0, 0)).toBe(4);
-    expect(durationClockMinutes({ kind: 'clock', value: { charOf: 'intelligence' }, unit: 'minutes' }, c, 0, 0)).toBe(38); // carac PLEINE
+    expect(durationClockMinutes({ kind: 'clock', value: 1, unite: 'hours' }, c, 0, 0)).toBe(60);
+    expect(durationClockMinutes({ kind: 'clock', value: { bonusOf: 'force-mentale' }, unite: 'days' }, c, 0, 0)).toBe(4 * 24 * 60);
+    expect(durationClockMinutes({ kind: 'clock', value: { bonusOf: 'force-mentale' }, unite: 'minutes' }, c, 0, 0)).toBe(4);
+    expect(durationClockMinutes({ kind: 'clock', value: { charOf: 'intelligence' }, unite: 'minutes' }, c, 0, 0)).toBe(38); // carac PLEINE
     // « Jusqu'au lever du soleil » : prochaine aube (05:00) ; à l'aube pile → un cycle entier.
     expect(durationClockMinutes({ kind: 'untilDawn' }, c, 0, 0)).toBe(5 * 60);
     expect(durationClockMinutes({ kind: 'untilDawn' }, c, 5 * 60, 0)).toBe(24 * 60);
@@ -688,13 +688,13 @@ describe('Magie — correctifs de fidélité (audit)', () => {
     // AUCUN plancher moteur : à BFM 0, « (Bonus de FM) heures » vaut 0 minute — comme la même formule
     // en Rounds. Un minimum vit dans la FORMULE du sort (`{minimum, of}`), jamais ici.
     const faible = caster({ 'force-mentale': 9 });
-    expect(durationClockMinutes({ kind: 'clock', value: { bonusOf: 'force-mentale' }, unit: 'hours' }, faible, 0, 0)).toBe(0);
-    expect(durationClockMinutes({ kind: 'clock', value: { minimum: 1, of: { bonusOf: 'force-mentale' } }, unit: 'hours' }, faible, 0, 0)).toBe(60);
+    expect(durationClockMinutes({ kind: 'clock', value: { bonusOf: 'force-mentale' }, unite: 'hours' }, faible, 0, 0)).toBe(0);
+    expect(durationClockMinutes({ kind: 'clock', value: { minimum: 1, of: { bonusOf: 'force-mentale' } }, unite: 'hours' }, faible, 0, 0)).toBe(60);
   });
 
   it('durationClockMinutes : une durée qui porte le DR compte le DR du lancer (LRCC 23 l.459-467)', () => {
     const c = caster({ 'force-mentale': 45 }); // BFM 4
-    expect(durationClockMinutes({ kind: 'clock', value: { sum: [{ bonusOf: 'force-mentale' }, { sl: true }] }, unit: 'minutes' }, c, 0, 3)).toBe(7);
+    expect(durationClockMinutes({ kind: 'clock', value: { sum: [{ bonusOf: 'force-mentale' }, { sl: true }] }, unite: 'minutes' }, c, 0, 3)).toBe(7);
   });
 });
 

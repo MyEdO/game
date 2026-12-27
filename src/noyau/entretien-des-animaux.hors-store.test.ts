@@ -54,7 +54,7 @@ const extenue = (b: Banc, uid: string): number => possession(b, uid).corps?.cond
 
 /** Une nuit réglée où chacun de `ids` couche en chambre, sauf dit autrement par `couchages`. */
 const pendingDe = (ids: string[], couchages: Record<string, string> = {}, days = 1) => ({
-  places: { auberge: true }, couchages: [{ id: 'commune' }, { id: 'repas' }], quality: 'normale', days, phase: 'setup',
+  places: { auberge: true }, couchages: [{ id: 'commune' }, { id: 'repas' }], quality: 'normale', jours: days, phase: 'setup',
   perHero: tableTotale(ids, (id) => ({ lodging: couchages[id] ?? 'chambre-1', food: 'repas' })),
 }) as never;
 

@@ -48,7 +48,7 @@ const catalogue = (coeur: Coeur): Catalogue => {
   const source = sourceDuCoeur(coeur);
   const sort = (id: string, champs: object) => ({
     id, label: id, type: 'spells', ecole: 'Magie des Arcanes', family: 'arcane', subType: null, cn: 0, desc: '', source,
-    range: { kind: 'distance', value: 30, unit: 'm' }, target: { kind: 'count', n: 1 }, duration: { kind: 'instant' }, ...champs,
+    range: { kind: 'distance', value: 30, unite: 'm' }, target: { kind: 'count', n: 1 }, duration: { kind: 'instant' }, ...champs,
   });
   const talent = (id: string, passive: GameOp[]) => ({ id, label: id, type: 'talents', max: 1, desc: '', source, passive });
   return catalogueAvec({

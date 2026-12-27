@@ -474,7 +474,7 @@ export function validateArchitectureResiduals(scene: Scene, cat: Catalogue = cat
 
 /** Les règles FAIL-FAST d'une masse de bâtiment (#823) — l'auteur est un agent qui ne peut pas juger
  *  son résultat à l'œil : `buildScene` REFUSE une masse incohérente plutôt que de compiler un bâtiment
- *  troué. Chaque message nomme la case/masse fautive et dit QUOI corriger. Une masse à `levels` niveaux
+ *  troué. Chaque message nomme la case/masse fautive et dit QUOI corriger. Une masse à `niveaux` niveaux
  *  COUVRE tous les étages depuis `z − levels + 1` jusqu'à `z` : c'est sur CETTE PLAGE que les règles
  *  comparent, pas seulement l'étage `z` de la masse — sinon un étage entièrement couvert par une masse
  *  à étage serait accusé à tort d'un « plancher sans masse ».
@@ -517,8 +517,8 @@ function validateBuildingMasses(scene: Scene, cat: Catalogue): void {
     // déclare un volume, et seulement sur les cases de ce volume.
     const footByZ = bodyFootCellsByZ(body);
     for (const mass of body.masses) {
-      if (!Number.isInteger(mass.levels) || mass.levels < 1)
-        throw new Error(`masse « ${mass.id} » (corps « ${body.id} ») : \`levels\` invalide (${mass.levels}) — entier ≥ 1 attendu`);
+      if (!Number.isInteger(mass.niveaux) || mass.niveaux < 1)
+        throw new Error(`masse « ${mass.id} » (corps « ${body.id} ») : \`levels\` invalide (${mass.niveaux}) — entier ≥ 1 attendu`);
       if (!Number.isFinite(mass.pitchDeg) || mass.pitchDeg < PENTE_TOIT_DEG.min || mass.pitchDeg > PENTE_TOIT_DEG.max)
         throw new Error(`masse « ${mass.id} » (corps « ${body.id} ») : pente ${mass.pitchDeg}° hors plage sensée [${PENTE_TOIT_DEG.min}°, ${PENTE_TOIT_DEG.max}°] — corrige \`pitchDeg\``);
       const cells = massFootprintCells(mass.footprint);
@@ -549,7 +549,7 @@ function validateBuildingMasses(scene: Scene, cat: Catalogue): void {
     // géométrie est celle de l'ADOPTION (`adoptableOpeningsAt`, `noyau/sceneEdit/toitures.ts`), partagée et non
     // recopiée : ce qu'une masse a le droit de couvrir sans plancher au sommet est exactement ce que
     // la dérivation adopte. Une encoche de BORD — jamais enclose, sans marche qui y monte — reste
-    // refusée quel que soit `levels`, et le ciel ouvert se DÉCLARE (`roofExclusions`).
+    // refusée quel que soit `niveaux`, et le ciel ouvert se DÉCLARE (`roofExclusions`).
     // Règle 2/3 (couverture/chevauchement) : sur TOUTE la plage `z − levels + 1 … z`, PAS seulement le
     // sommet — une masse à étage COUVRE structurellement ses niveaux inférieurs par construction (les
     // murs vont jusqu'en bas), donc son empreinte y compte comme couverture SANS devoir coïncider
@@ -564,7 +564,7 @@ function validateBuildingMasses(scene: Scene, cat: Catalogue): void {
       const adoptable = adoptableOpeningsAt(scene, mass.z, cat);
       const bearing = (key: string): boolean => {
         if (!adoptable.has(key)) return false;
-        for (let z = mass.z - mass.levels + 1; z < mass.z; z++) if (floorAt(z).has(key)) return true;
+        for (let z = mass.z - mass.niveaux + 1; z < mass.z; z++) if (floorAt(z).has(key)) return true;
         return false;
       };
       for (const key of cells)
@@ -572,7 +572,7 @@ function validateBuildingMasses(scene: Scene, cat: Catalogue): void {
           const [x, y] = key.split(',').map(Number);
           throw new Error(`masse « ${mass.id} » (corps « ${body.id} ») : case (${x},${y}) hors du plancher réel de l'étage ${mass.z} — retire-la de l'emprise, ou étends/déclare la zone/le plancher qui la justifie`);
         }
-      for (let z = mass.z - mass.levels + 1; z <= mass.z; z++) {
+      for (let z = mass.z - mass.niveaux + 1; z <= mass.z; z++) {
         const at = coverage.get(z) ?? (coverage.set(z, new Map()).get(z)!);
         for (const key of cells) {
           const owner = at.get(key);
@@ -644,7 +644,7 @@ function validateFloorSupport(scene: Scene, tolerated: ReadonlySet<string>, cat:
         const belowTerrain = tileAt(scene, x, y, belowZ, cat);
         if (!solsNus.has(belowTerrain)) continue;
         const built = (scene.architecture ?? []).some((body) =>
-          body.masses.some((mass) => belowZ >= mass.z - mass.levels + 1 && belowZ <= mass.z
+          body.masses.some((mass) => belowZ >= mass.z - mass.niveaux + 1 && belowZ <= mass.z
             && mass.footprint.some((r) => x >= r.x && x < r.x + r.w && y >= r.y && y < r.y + r.h)));
         if (built) continue;
         throw new Error(`case d'étage (${x},${y},z${layer.z}) posée sur « ${belowTerrain} » — un plancher d'étage doit reposer sur une SURFACE BÂTIE (\`terrains.json › built\`) ou sur une masse de l'étage inférieur, jamais sur un sol nu (\`MapSpec.knownUnsupportedFloor\` pour tolérer un défaut de plan déjà mesuré)`);

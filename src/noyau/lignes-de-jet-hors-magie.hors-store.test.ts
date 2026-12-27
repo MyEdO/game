@@ -146,7 +146,7 @@ describe('flux figés : la ligne posée à l’ouverture est celle que le résol
     const banc = ouvrirLeBanc();
     banc.setState({ battle: null, party: [heros()] });
     banc.getState().ensemencerLeTirage(13);
-    applyEffects(banc.getState, banc.setState, [{ type: 'corruptionExposure', level: 'mineure', nature: 'spirituelle', heroId: 'h' }]);
+    applyEffects(banc.getState, banc.setState, [{ type: 'corruptionExposure', niveau: 'mineure', nature: 'spirituelle', heroId: 'h' }]);
     const posee = corruptionDue(banc.getState())!.target;
     exterue(banc, 'h');
     expect(cibleEnVue(banc.getState(), 'cascadeEnBande', 'h'), 'jetsEnVue').toBe(posee);

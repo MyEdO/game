@@ -232,7 +232,7 @@ function boiteOrientee(contour: readonly Point[]): { angle: number; grand: numbe
 
 const resoluesRetenues = memoByRefDeps<readonly Emprise[], ReadonlyMap<string, EmpriseResolue>>();
 
-/** L'emprise `emprise` de `scene` résolue (`EmpriseResolue`). Le nombre d'étages : `levels`, sinon un si l'emprise est
+/** L'emprise `emprise` de `scene` résolue (`EmpriseResolue`). Le nombre d'étages : `niveaux`, sinon un si l'emprise est
  *  petite (`PETIT_COTE_M`, `PETITE_AIRE_M2`), sinon tiré dans la plage `etages` du type, sinon un. Le rez prend
  *  `apparenceDuRez`, les étages l'une des `apparencesDesEtages` tirée, sinon celle du rez. La hauteur d'étage :
  *  `hauteurDEtageM` de l'emprise, sinon celle du type, sinon `hauteurDeLApparence`, plus l'aléa d'étage tiré. Le sol
@@ -253,7 +253,7 @@ function resoudre(scene: SceneDesEmprises, emprise: Emprise, cat: Catalogue): Em
   const boite = boiteOrientee(emprise.contour);
   const petite = boite.petit * mpc < PETIT_COTE_M || boite.grand * boite.petit * mpc ** 2 < PETITE_AIRE_M2;
   const plage = type?.etages;
-  const niveaux = emprise.levels ?? (petite || !plage ? 1 : plage.min + Math.floor(tirage('etages') * (plage.max - plage.min + 1)));
+  const niveaux = emprise.niveaux ?? (petite || !plage ? 1 : plage.min + Math.floor(tirage('etages') * (plage.max - plage.min + 1)));
   const rez = structureAppearance(type?.apparenceDuRez?.id, cat);
   const choix = type?.apparencesDesEtages;
   const haut = choix ? structureAppearance(choix[Math.floor(tirage('apparence') * choix.length)], cat) : rez;

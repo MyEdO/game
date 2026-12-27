@@ -115,13 +115,13 @@ const eveilDeRuneSchema = enumNomme({
 export const runesNainesSchema = structureDuDomaine(nommerChamps(z.strictObject({
   parObjet: z.number().int().positive(),
   majeuresParObjet: z.number().int().positive(),
-  voisinageMeters: z.number().positive(),
+  voisinageM: z.number().positive(),
   /** DPG 33 l.51-60 */
   defauts: ref('table', undefined, 'tiree'),
 }), {
   parObjet: { label: 'Runes au plus' },
   majeuresParObjet: { label: 'Runes maîtresses au plus' },
-  voisinageMeters: { label: 'Voisinage de deux objets runiques', hint: 'En mètres, l’écart jusqu’où la Règle de l’Orgueil et celle de la Jalousie les jugent' },
+  voisinageM: { label: 'Voisinage de deux objets runiques', hint: 'En mètres, l’écart jusqu’où la Règle de l’Orgueil et celle de la Jalousie les jugent' },
   defauts: { label: 'Table des défauts', hint: 'Tirée quand une rune au défaut caché agit pour la première fois' },
 }), admissionRunique('les nombres des règles des runes : seule leur fiche de `regles.json` les déclare'));
 
@@ -130,7 +130,7 @@ export const formeRuniqueSchema = structureDuDomaine(nommerChamps(z.strictObject
   supports: supportsRuniquesSchema,
   voisins: supportsRuniquesSchema.optional(),
   malusDesVoisins: z.number().int().negative().multipleOf(10).optional(),
-  rayonMeters: z.number().positive().optional(),
+  radiusM: z.number().positive().optional(),
   eveil: eveilDeRuneSchema,
   /** DPG 25 l.114 */
   supportsAuRayonDouble: refs('trapping', { min: 1 }).optional(),
@@ -139,12 +139,12 @@ export const formeRuniqueSchema = structureDuDomaine(nommerChamps(z.strictObject
   /** DPG 20 l.275, l.514 */
   dotes: refs('trapping', { min: 1 }).optional(),
 }).refine((r) => (r.voisins === undefined) === (r.malusDesVoisins === undefined), { path: ['malusDesVoisins'], message: 'Des supports voisins et leur malus se déclarent ensemble.' })
-  .refine((r) => r.supportsAuRayonDouble === undefined || r.rayonMeters !== undefined, { path: ['rayonMeters'], message: 'Un rayon double celui de la forme : il est absent.' }), {
+  .refine((r) => r.supportsAuRayonDouble === undefined || r.radiusM !== undefined, { path: ['radiusM'], message: 'Un rayon double celui de la forme : il est absent.' }), {
   supports: { label: 'Supports', hint: 'Les objets sur lesquels la rune se grave' },
   voisins: { label: 'Supports voisins', hint: 'Les objets sur lesquels la rune se grave avec un malus' },
   malusDesVoisins: { label: 'Malus des voisins', hint: 'Le modificateur du Test de gravure sur un support voisin' },
   eveil: { label: 'Révèle le défaut', hint: 'Ce qui compte pour la première activation d’une rune de cette forme' },
-  rayonMeters: { label: 'Rayon (mètres)', hint: 'Absent, la rune n’agit que sur le porteur' },
+  radiusM: { label: 'Rayon (mètres)', hint: 'Absent, la rune n’agit que sur le porteur' },
   supportsAuRayonDouble: { label: 'Supports au rayon doublé', hint: 'Les supports sur lesquels la rune porte deux fois plus loin' },
   etendueA: { label: 'Étendue aux pièces', inverseCodex: true, hint: 'Portées avec un support gravé, ces pièces ont aussi le bienfait de la rune' },
   dotes: { label: 'Dotés gravés', hint: 'Les objets qu’une dotation donne gravés de cette forme sans qu’ils en soient un support' },

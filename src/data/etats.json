@@ -2748,7 +2748,7 @@
                     "value": {
                       "who": "target",
                       "characteristic": "endurance",
-                      "factor": 0.5
+                      "facteur": 0.5
                     }
                   },
                   {
@@ -2837,7 +2837,7 @@
                     "value": {
                       "who": "target",
                       "characteristic": "endurance",
-                      "factor": 0.5
+                      "facteur": 0.5
                     }
                   },
                   {
@@ -3410,7 +3410,7 @@
                     "of": {
                       "sl": true
                     },
-                    "factor": -1
+                    "facteur": -1
                   }
                 }
               ]
@@ -4232,7 +4232,7 @@
                                   "reserve": "score"
                                 }
                               },
-                              "factor": -1
+                              "facteur": -1
                             }
                           }
                         ]
@@ -4329,7 +4329,7 @@
                     "of": {
                       "stacks": "self"
                     },
-                    "factor": -1
+                    "facteur": -1
                   }
                 }
               }

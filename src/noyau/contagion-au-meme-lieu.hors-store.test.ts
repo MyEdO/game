@@ -33,7 +33,7 @@ const CONTACT = idDeFixtureSousCatalogue('maladie', 'contact-de-test', undefined
 const ECLAIR = idDeFixtureSousCatalogue('maladie', 'toux-eclair-de-test', undefined, vide);
 const SOURCE = { book: 'livre-de-base', page: 186 };
 type Maladie = NonNullable<LivreDeTest['maladies.json']>[number];
-const long = { dice: { n: 0, sides: 0, plus: 30 }, unit: 'days' } as const;
+const long = { dice: { n: 0, sides: 0, plus: 30 }, unite: 'days' } as const;
 const maladie = (id: string, extra: Partial<Maladie>): Maladie => ({
   id, type: 'maladies', label: id, source: SOURCE, contractDifficulty: 'accessible', incubation: long, duration: long, symptoms: [], ...extra,
 });
@@ -44,7 +44,7 @@ const CATALOGUE: Catalogue = catalogueDeTest({
   'maladies.json': [...(base['maladies.json'] ?? []),
     maladie(TOUX, { symptoms: [{ symptom: 'touxEternuements' }] }),
     maladie(CONTACT, { contagionParContact: true }),
-    maladie(ECLAIR, { incubation: { dice: { n: 0, sides: 0, plus: 1 }, unit: 'hours' }, symptoms: [{ symptom: 'touxEternuements' }] }),
+    maladie(ECLAIR, { incubation: { dice: { n: 0, sides: 0, plus: 1 }, unite: 'hours' }, symptoms: [{ symptom: 'touxEternuements' }] }),
   ],
   'lieux-services.json': [...(base['lieux-services.json'] ?? []), { id: HEBERGEMENT, type: 'lieux-services', label: 'Hébergement de test', hebergement: true }],
 });
@@ -388,7 +388,7 @@ describe('la réserve', () => {
 
 describe('la nuit réglée au lieu de la réserve', () => {
   const nuit = (couchages: Record<string, 'commune' | 'chambre-1' | 'chambre-2'>): PendingRest => ({
-    places: { auberge: true }, lieu: { nom: fixtureText('Relais') }, quality: 'normale', days: 1, phase: 'setup',
+    places: { auberge: true }, lieu: { nom: fixtureText('Relais') }, quality: 'normale', jours: 1, phase: 'setup',
     couchages: [{ id: 'commune' }, { id: 'chambre' }],
     perHero: Object.fromEntries(Object.entries(couchages).map(([id, lodging]) => [id, { lodging, food: 'rien' as const }])),
   });

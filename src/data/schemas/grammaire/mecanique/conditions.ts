@@ -175,18 +175,18 @@ const compareSubjectSchema = z.union([
   nommerChamps(z.strictObject({ who: actorRefSchema, ecartAvecLeLieu: z.literal('echelon') }), { who: { label: "acteur" }, ecartAvecLeLieu: { label: "écart d’Échelon avec l’établissement où se tient le groupe" } }),
   nommerChamps(z.strictObject({ who: actorRefSchema, jauge: ref('jauge') }), { who: { label: "acteur" }, jauge: { label: "score de la jauge", hint: "D’un navire : celle du bord où il se tient" } }),
 ]);
-/** La valeur d'une Caractéristique (ou de son Bonus) d'un acteur, à son `factor`. */
-const valeurDeCaracteristiqueSchema = nommerChamps(z.strictObject({ who: actorRefSchema, characteristic: charKeySchema, bonus: z.boolean().optional(), factor: z.number().optional() }), { who: { label: "acteur"  }, characteristic: { label: "caractéristique" }, bonus: { label: "bonus" }, factor: { label: "facteur" } });
+/** La valeur d'une Caractéristique (ou de son Bonus) d'un acteur, à son `facteur`. */
+const valeurDeCaracteristiqueSchema = nommerChamps(z.strictObject({ who: actorRefSchema, characteristic: charKeySchema, bonus: z.boolean().optional(), facteur: z.number().optional() }), { who: { label: "acteur"  }, characteristic: { label: "caractéristique" }, bonus: { label: "bonus" }, facteur: { label: "facteur" } });
 /** `CompareSubject & { factor?: number }` (`engine/flowCore.ts`) : l'UNION des branches de `CompareSubject`, chacune
- *  portant son `factor`, car un `z.intersection` d'une union de `strictObject` refuse les clés propres à chaque branche. */
+ *  portant son `facteur`, car un `z.intersection` d'une union de `strictObject` refuse les clés propres à chaque branche. */
 const compareValueSchema = z.union([
   nommerNoeud(z.number(), { label: 'nombre' }),
   nommerChamps(z.strictObject({
     who: actorRefSchema,
     field: actorFieldSchema,
-    factor: z.number().optional(),
-  }), { who: { label: "acteur"  }, field: { label: "champ"  }, factor: { label: "facteur" } }),
-  nommerChamps(z.strictObject({ who: actorRefSchema, condition: etatsComptesSchema, factor: z.number().optional() }), { who: { label: "acteur"  }, condition: { label: "condition" , hint: "Plusieurs : leur somme ; liste vide : tous les États", texte: { regime: "technique"} }, factor: { label: "facteur" } }),
+    facteur: z.number().optional(),
+  }), { who: { label: "acteur"  }, field: { label: "champ"  }, facteur: { label: "facteur" } }),
+  nommerChamps(z.strictObject({ who: actorRefSchema, condition: etatsComptesSchema, facteur: z.number().optional() }), { who: { label: "acteur"  }, condition: { label: "condition" , hint: "Plusieurs : leur somme ; liste vide : tous les États", texte: { regime: "technique"} }, facteur: { label: "facteur" } }),
   valeurDeCaracteristiqueSchema,
   variante('Valeur liée', nommerChamps(z.strictObject({ tire: z.string().min(1) }), { tire: { label: "valeur liée", texte: { regime: "technique" } } })),
 ]);

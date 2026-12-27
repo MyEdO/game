@@ -138,7 +138,7 @@ describe('projection.jets[].consequences : la Corruption et le prix prévus', ()
     expect(consequencesChargees((banc) => {
       const g = banc.getState;
       g().fixerLeGroupe([createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'Sigmund', id: 'h-sigmund', seed: 101 })]);
-      applyEffects(g, banc.setState, [{ type: 'corruptionExposure', level: 'mineure', nature: 'physique', heroId: 'h-sigmund' }]);
+      applyEffects(g, banc.setState, [{ type: 'corruptionExposure', niveau: 'mineure', nature: 'physique', heroId: 'h-sigmund' }]);
       poserLeDeDeCorruption(banc, { roll: 99, target: 30, sl: drFixe(-7), success: verdictFixe(false) });
     })).toEqual([{ genre: 'corruption', valeur: 1, qui: 'h-sigmund', ton: 'echec', detail: { total: 1 } }]);
   });

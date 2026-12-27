@@ -19,7 +19,7 @@ import type { GameOp } from './ops';
 import { issueDeMarge } from './issueDeTest';
 
 const source = { book: 'livre-de-base', page: 188 };
-const unDixJours = { dice: { n: 1, sides: 10 }, unit: 'days' } as const;
+const unDixJours = { dice: { n: 1, sides: 10 }, unite: 'days' } as const;
 const maladie = (id: string, details: Partial<NonNullable<LivreDeTest['maladies.json']>[number]> = {}): NonNullable<LivreDeTest['maladies.json']>[number] => ({
   type: 'maladies', id, label: id, source, contractDifficulty: 'intermediaire', incubation: unDixJours, duration: unDixJours, symptoms: [], ...details,
 });
@@ -98,14 +98,14 @@ describe('Durée de maladie : allongée ou raccourcie de ses jours réels (`dure
 
   it('Bénédiction « une fois » à un jour restant : inchangée, et le verrou posé (LDB 41 l.84)', () => {
     const c = heros({ diseases: [portee('fievre-du-banc', 1)] });
-    const a = applyOps(c, [{ op: 'reduceDiseaseDays', days: 1, oncePerDisease: true }], contexte);
+    const a = applyOps(c, [{ op: 'reduceDiseaseDays', jours: 1, oncePerDisease: true }], contexte);
     expect(seulFait(a)).toEqual({ genre: 'dureeDeMaladie', cible: 'h', camp: 'groupe', id: 'fievre-du-banc', valeur: 0 });
     expect(c.diseases![0].convalescenceBlessed).toBe(true);
   });
 
   it('3 jours par DR sur 2 jours restants : −1, au plancher d’un jour (MSRC 04 l.186)', () => {
     const c = heros({ diseases: [portee('fievre-du-banc', 2)] });
-    const a = applyOps(c, [{ op: 'reduceDiseaseDays', days: 0, daysPerSL: { every: 1, amount: 1 } }], { ...contexte, issue: issueDeMarge(3) });
+    const a = applyOps(c, [{ op: 'reduceDiseaseDays', jours: 0, daysPerSL: { every: 1, amount: 1 } }], { ...contexte, issue: issueDeMarge(3) });
     expect(seulFait(a)).toEqual({ genre: 'dureeDeMaladie', cible: 'h', camp: 'groupe', id: 'fievre-du-banc', valeur: -1 });
     expect(c.diseases![0].minutesLeft).toBe(MINUTES_PER_DAY);
   });

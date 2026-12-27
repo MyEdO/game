@@ -67,7 +67,7 @@ import type { Scene, SceneEntity } from './monde/scene';
 import type { MapRoute, WorldMap } from './worldMap';
 
 const [NEF, NEF_A_VOILES, HOWDAH, CHALAND, NEF_A_PONTS] = ['nef-de-test', 'nef-a-voiles-de-test', 'howdah-de-test', 'chaland-hale-de-test', 'nef-a-ponts-de-test'];
-const coqueDe = { hull: { char: { endurance: 30, B: 40 }, bodyShape: 'vehicule' as const }, manoeuvre: 0, ship: { crew: 4, lengthM: 10, capacity: 100, traits: [] } };
+const coqueDe = { hull: { char: { endurance: 30, B: 40 }, bodyShape: 'vehicule' as const }, manoeuvre: 0, ship: { crew: 4, longueurM: 10, capacity: 100, traits: [] } };
 const attelee = { propulsion: { id: 'bete-captive' as const }, betes: { min: 1, max: 1 }, spec: 'chien', m: 6, crew: 2 };
 const enMer = { ...coqueDe, voies: [{ voie: { id: 'maritime' as const } }], stations: [{ station: { id: 'pont' as const } }, { station: { id: 'attelage' as const } }] };
 const FIXTURES: NonNullable<LivreDeTest['vehicles.json']> = [

@@ -170,9 +170,9 @@ const tableDeChuteSchema = structureDuDomaine(nommerChamps(z.strictObject({
   id: z.string(),
   label: z.string(),
   bandes: z.array(structureDuDomaine(nommerChamps(z.strictObject({
-    tailles: z.array(shipSizeSchema).min(1),
+    sizes: z.array(shipSizeSchema).min(1),
     hauteurs: recordDIds('station', formulaSchema),
-  }), { tailles: { label: 'Tailles' }, hauteurs: { label: 'Hauteurs' } }), { raison: 'les hauteurs de chute d’une Taille de bateau', ticket: 7491 })).min(1),
+  }), { sizes: { label: 'Tailles' }, hauteurs: { label: 'Hauteurs' } }), { raison: 'les hauteurs de chute d’une Taille de bateau', ticket: 7491 })).min(1),
 }), { id: { label: 'Identifiant' }, label: { label: 'Libellé' }, bandes: { label: 'Bandes' } }), { raison: 'une table de hauteur de chute d’une table de coque', ticket: 7491 });
 
 export const tablesDeChuteSchema = listeCle(tableDeChuteSchema, 'id', { espace: {} });

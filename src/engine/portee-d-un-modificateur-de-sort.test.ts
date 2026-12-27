@@ -140,7 +140,7 @@ describe('ce que lit une comparaison sur l’acteur', () => {
   });
 
   it('le rang de l’Échelon de Statut, rien sans Carrière (DSLF 024 l.13)', () => {
-    const niveau = (tier: 'bronze' | 'argent' | 'or') => garanti(garanti(livreDe(cat)['careerLevels.json'], 'careerLevels.json', 'liste').find((n) => n.level === 1 && n.statut?.tier === tier), tier, 'niveau de Carrière');
+    const niveau = (tier: 'bronze' | 'argent' | 'or') => garanti(garanti(livreDe(cat)['careerLevels.json'], 'careerLevels.json', 'liste').find((n) => n.niveau === 1 && n.statut?.tier === tier), tier, 'niveau de Carrière');
     const rang = (c: Combatant) => ([0, 1, 2] as const).map((n) => lire(c, { who: 'target', field: 'echelonDeStatut' }, n));
     expect((['bronze', 'argent', 'or'] as const).map((tier) => rang(hero('h', { career: niveau(tier).carriere!.id, careerLevel: 1 })))).toEqual([[true, false, false], [false, true, false], [false, false, true]]);
     expect(rang(hero())).toEqual([false, false, false]);

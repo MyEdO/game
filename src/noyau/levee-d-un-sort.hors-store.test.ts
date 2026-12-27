@@ -30,7 +30,7 @@ const EXTENUE: GameOp = { op: 'condition', id: { id: COND.extenue } };
 const LEVER: GameOp = { op: 'leverLEffetDurable', sort: { id: S as never } };
 const SORT = {
   ...findSpellById('alerte')!, id: S, label: 'Sort de la levée', duration: { kind: 'rounds', value: 5 },
-  effects: effet('caster', { op: 'zone', shape: 'disc', radiusMeters: 2 }, { op: 'summon', creature: { id: 'loup' as never }, count: 1, camp: 'lanceur' } as GameOp),
+  effects: effet('caster', { op: 'zone', shape: 'disc', radiusM: 2 }, { op: 'summon', creature: { id: 'loup' as never }, count: 1, camp: 'lanceur' } as GameOp),
 } as unknown as SpellData;
 const CAT = catalogueAvec({ 'spells.json': [SORT] }, catalogueDuBanc(SANS_DEROUTE).composition);
 

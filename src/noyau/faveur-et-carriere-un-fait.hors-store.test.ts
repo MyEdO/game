@@ -30,7 +30,7 @@ const catalogueDeLaRumeur = (active: boolean) => catalogueDeTest({
   }],
   'careers.json': [{ id: ARGENTIER, type: 'careers', label: 'Argentier de fixture', desc: 'Carrière de fixture.', class: { id: 'citadins' }, source: sourceDuCoeur('5e') }],
   'careerLevels.json': [{
-    id: `${ARGENTIER}-1`, type: 'careerLevels', label: 'Niveau 1', source: sourceDuCoeur('5e'), carriere: { id: ARGENTIER }, level: 1,
+    id: `${ARGENTIER}-1`, type: 'careerLevels', label: 'Niveau 1', source: sourceDuCoeur('5e'), carriere: { id: ARGENTIER }, niveau: 1,
     skills: [], talents: [], characteristics: ['sociabilite'], statut: { tier: 'argent', standing: 2 }, trappings: [],
   }],
   regles: { 'faveur-rumeur-se-repand': active },
@@ -56,13 +56,13 @@ function rompre(banc: Banc, h: Combatant, favorId: string): EntreeDuJournal[] {
 }
 
 describe('Faveur rompue (LDB 23 l.141 ; CRB 048 l.206) : la rupture, puis le Niveau de carrière perdu', () => {
-  const rompue = (h: Combatant) => ({ sorte: 'faveur', issue: 'rompue', nom: nomDe(h), level: 'majeure', owedTo: CREANCIER } as const);
+  const rompue = (h: Combatant) => ({ sorte: 'faveur', issue: 'rompue', nom: nomDe(h), niveau: 'majeure', owedTo: CREANCIER } as const);
 
   /** MUTATION : `raison: 'sansRevenus'` posée par `breakFavor` (`noyau/favorFlow.ts`) — rouge. */
   it('C14 — Niveau 3, la rumeur se répand : la Faveur rompue, puis le Niveau 2 au parjure', () => {
     const h = combattantDeTest({ id: 'h1', label: 'Hardi', kind: 'heros', careerLevel: 3 });
     const { banc, contractee, favorId } = avecUneFaveur(h);
-    expect(contractee).toEqual([{ sorte: 'faveur', issue: 'contractee', nom: nomDe(h), level: 'majeure', owedTo: CREANCIER }]);
+    expect(contractee).toEqual([{ sorte: 'faveur', issue: 'contractee', nom: nomDe(h), niveau: 'majeure', owedTo: CREANCIER }]);
     expect(rompre(banc, h, favorId)).toEqual([
       rompue(h),
       E(h, { genre: 'niveauDeCarriere', ...sur(h), valeur: -1, niveau: 2, raison: 'parjure' }),
@@ -131,7 +131,7 @@ describe('À l’interlude : la Faveur avancée puis acquittée, et le Niveau de
     const banc = aLaVille(h);
     banc.actions.accorderLaFaveur(h.id, 'majeure', CREANCIER, 'Un service de fixture', 'due');
     const favorId = banc.getState().favors[0].id;
-    const faveur = { sorte: 'faveur', nom: nomDe(h), level: 'majeure', owedTo: CREANCIER } as const;
+    const faveur = { sorte: 'faveur', nom: nomDe(h), niveau: 'majeure', owedTo: CREANCIER } as const;
     ouvrir(banc);
     expect(journalDe(banc, () => banc.actions.solderLaFaveur(h.id, favorId))).toEqual([{ ...faveur, issue: 'avancee', progress: 1, required: 2 }]);
     banc.actions.fenetreValider('interlude');

@@ -215,7 +215,7 @@ describe('guerisonDuJour (MSRC 04 l.279, l.303)', () => {
 describe('diseaseTestMod.transmise : la maladie reçue d’une sorte de créature (MSRC 04 l.227)', () => {
   const MALADIE = 'plaie-de-test';
   const MAL = catalogueDeTest({
-    'maladies.json': [{ type: 'maladies', id: MALADIE, label: 'Plaie', source: { book: 'livre-de-base', page: 188 }, contractDifficulty: 'intermediaire', incubation: { dice: { n: 1, sides: 10 }, unit: 'days' }, duration: { dice: { n: 1, sides: 10 }, unit: 'days' }, symptoms: [] }],
+    'maladies.json': [{ type: 'maladies', id: MALADIE, label: 'Plaie', source: { book: 'livre-de-base', page: 188 }, contractDifficulty: 'intermediaire', incubation: { dice: { n: 1, sides: 10 }, unite: 'days' }, duration: { dice: { n: 1, sides: 10 }, unite: 'days' }, symptoms: [] }],
   });
   const recueDe = (groupe: string | null, trait: string | null) => {
     const c = heros();

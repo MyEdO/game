@@ -199,7 +199,7 @@ describe('soldat-5e : les listes de CRB 018 l.3179-3209, en ids 4e', () => {
 describe('Schéma de progression des Carrières -5e : 3/1/1/1 nouvelles par niveau, comme la donnée 4e (CRB 018 l.41-43)', () => {
   it.each(CRB.map((c) => c.id))('%s', (id) => {
     const niveaux = niveauxDe(id);
-    expect(niveaux.map((l) => l.level)).toEqual([1, 2, 3, 4]);
+    expect(niveaux.map((l) => l.niveau)).toEqual([1, 2, 3, 4]);
     expect(niveaux.map((l) => l.characteristics.length)).toEqual([3, 1, 1, 1]);
     expect(new Set(niveaux.flatMap((l) => l.characteristics)).size).toBe(6);
   });

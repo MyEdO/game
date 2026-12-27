@@ -142,7 +142,7 @@
                 {
                   "op": "zone",
                   "shape": "disc",
-                  "radiusMeters": 1
+                  "radiusM": 1
                 }
               ]
             }
@@ -427,9 +427,9 @@
                   {
                     "op": "zone",
                     "shape": "disc",
-                    "radiusMeters": 1,
+                    "radiusM": 1,
                     "lumiere": {
-                      "radiusMeters": 20,
+                      "radiusM": 20,
                       "tone": {
                         "id": "lanterne"
                       }
@@ -483,9 +483,9 @@
                   {
                     "op": "zone",
                     "shape": "disc",
-                    "radiusMeters": 1,
+                    "radiusM": 1,
                     "lumiere": {
-                      "radiusMeters": 10,
+                      "radiusM": 10,
                       "tone": {
                         "id": "flamme"
                       }
@@ -714,7 +714,7 @@
                 {
                   "op": "zone",
                   "shape": "disc",
-                  "radiusMeters": 1
+                  "radiusM": 1
                 }
               ]
             }
@@ -1289,7 +1289,7 @@
               "ops": [
                 {
                   "op": "push",
-                  "meters": {
+                  "metres": {
                     "bonusOf": "force-mentale"
                   },
                   "perSL": {
@@ -1325,7 +1325,7 @@
                 {
                   "op": "zone",
                   "shape": "wall",
-                  "lengthMeters": {
+                  "longueurM": {
                     "bonusOf": "force-mentale"
                   },
                   "largeurM": {
@@ -1483,7 +1483,7 @@
                   "maxBounces": {
                     "charOf": "force-mentale"
                   },
-                  "hopMeters": {
+                  "hopM": {
                     "charOf": "force-mentale"
                   },
                   "degatsParSaut": -1
@@ -2712,7 +2712,7 @@
                                 "of": {
                                   "bonusOf": "force-mentale"
                                 },
-                                "factor": -1
+                                "facteur": -1
                               }
                             }
                           ]
@@ -2748,12 +2748,12 @@
                                     "of": {
                                       "bonusOf": "force-mentale"
                                     },
-                                    "factor": -1
+                                    "facteur": -1
                                   }
                                 }
                               ]
                             },
-                            "factor": 2
+                            "facteur": 2
                           }
                         }
                       },
@@ -2803,7 +2803,7 @@
                 },
                 {
                   "op": "aura",
-                  "rangeMeters": 1000,
+                  "rangeM": 1000,
                   "affects": "ennemis",
                   "passive": [
                     {
@@ -3213,7 +3213,7 @@
       "target": {
         "kind": "area",
         "span": "diameter",
-        "meters": {
+        "metres": {
           "bonusOf": "force-mentale"
         },
         "affects": {
@@ -3411,7 +3411,7 @@
         "value": {
           "bonusOf": "force-mentale"
         },
-        "unit": "m"
+        "unite": "m"
       }
     }
   },
@@ -3605,7 +3605,7 @@
         "value": {
           "bonusOf": "endurance"
         },
-        "unit": "m"
+        "unite": "m"
       },
       "duration": {
         "kind": "rounds",
@@ -3888,7 +3888,7 @@
       "target": {
         "kind": "area",
         "span": "radius",
-        "meters": {
+        "metres": {
           "charOf": "force-mentale"
         },
         "excludesCaster": true,
@@ -4379,7 +4379,7 @@
                 },
                 {
                   "op": "aura",
-                  "rangeMeters": 2,
+                  "rangeM": 2,
                   "affects": "engages",
                   "groupes": [
                     "mort-vivant"
@@ -4499,7 +4499,7 @@
                               "ops": [
                                 {
                                   "op": "aura",
-                                  "rangeMeters": 0,
+                                  "rangeM": 0,
                                   "affects": "cavalier",
                                   "passive": [
                                     {
@@ -4993,7 +4993,7 @@
           "target": {
             "kind": "area",
             "span": "diameter",
-            "meters": {
+            "metres": {
               "bonusOf": "intelligence"
             }
           },
@@ -5002,7 +5002,7 @@
             "value": {
               "charOf": "intelligence"
             },
-            "unit": "minutes"
+            "unite": "minutes"
           }
         }
       ]
@@ -5424,12 +5424,12 @@
               "op": "reveler",
               "quoi": "lieux",
               "nature": "naturels",
-              "radiusMeters": {
+              "radiusM": {
                 "times": {
                   "of": {
                     "bonusOf": "initiative"
                   },
-                  "factor": 1000
+                  "facteur": 1000
                 }
               },
               "perSL": {
@@ -5439,7 +5439,7 @@
                     "of": {
                       "bonusOf": "initiative"
                     },
-                    "factor": 1000
+                    "facteur": 1000
                   }
                 },
                 "de": "option"
@@ -5470,7 +5470,7 @@
                   {
                     "op": "poserLEtatDuLieu",
                     "etatDuLieu": "garantie",
-                    "duree": {
+                    "duration": {
                       "n": 0,
                       "unite": "saisons"
                     }
@@ -5532,7 +5532,7 @@
                   {
                     "op": "poserLEtatDuLieu",
                     "etatDuLieu": "eau-saine",
-                    "duree": {
+                    "duration": {
                       "n": 0,
                       "unite": "saisons"
                     }
@@ -6213,7 +6213,7 @@
                   {
                     "op": "poserLEtatDuLieu",
                     "etatDuLieu": "pourrie",
-                    "duree": {
+                    "duration": {
                       "n": 0,
                       "unite": "saisons"
                     }
@@ -6264,7 +6264,7 @@
                               "of": {
                                 "sl": true
                               },
-                              "factor": -1
+                              "facteur": -1
                             }
                           }
                         ]
@@ -6292,7 +6292,7 @@
                   {
                     "op": "poserLEtatDuLieu",
                     "etatDuLieu": "eau-croupie",
-                    "duree": {
+                    "duration": {
                       "n": 0,
                       "unite": "saisons"
                     }
@@ -7127,7 +7127,7 @@
                           "of": {
                             "sl": true
                           },
-                          "factor": -1
+                          "facteur": -1
                         }
                       }
                     }
@@ -7608,7 +7608,7 @@
                 {
                   "op": "reveler",
                   "quoi": "presences",
-                  "radiusMeters": {
+                  "radiusM": {
                     "charOf": "force-mentale"
                   },
                   "parmi": {
@@ -7787,7 +7787,7 @@
                       "value": {
                         "who": "caster",
                         "characteristic": "force-mentale",
-                        "factor": 2
+                        "facteur": 2
                       }
                     },
                     "deuxSens": true
@@ -7959,7 +7959,7 @@
             {
               "op": "zone",
               "shape": "disc",
-              "radiusMeters": 0.5,
+              "radiusM": 0.5,
               "onCross": {
                 "kind": "effet",
                 "effet": {
@@ -8413,7 +8413,7 @@
                                                 "of": {
                                                   "bonusOf": "force-mentale"
                                                 },
-                                                "factor": -1
+                                                "facteur": -1
                                               }
                                             }
                                           ]
@@ -9149,7 +9149,7 @@
                           "of": {
                             "sl": true
                           },
-                          "factor": -1
+                          "facteur": -1
                         }
                       }
                     }
@@ -9234,7 +9234,7 @@
                                 "of": {
                                   "sl": true
                                 },
-                                "factor": -1
+                                "facteur": -1
                               }
                             }
                           ]
@@ -9359,7 +9359,7 @@
                                                     "sides": 10
                                                   }
                                                 },
-                                                "factor": 168
+                                                "facteur": 168
                                               }
                                             },
                                             "passive": [
@@ -9816,7 +9816,7 @@
                 {
                   "op": "zone",
                   "shape": "wall",
-                  "lengthMeters": 8,
+                  "longueurM": 8,
                   "qui": {
                     "kind": "all",
                     "of": [
@@ -9843,7 +9843,7 @@
                 {
                   "op": "zone",
                   "shape": "wall",
-                  "lengthMeters": 8,
+                  "longueurM": 8,
                   "qui": {
                     "kind": "all",
                     "of": [
@@ -10184,7 +10184,7 @@
       "target": {
         "kind": "area",
         "span": "diameter",
-        "meters": {
+        "metres": {
           "charOf": "force-mentale"
         },
         "affects": {
@@ -10830,7 +10830,7 @@
                       }
                     }
                   },
-                  "radiusMeters": {
+                  "radiusM": {
                     "charOf": "sociabilite"
                   }
                 }
@@ -10997,7 +10997,7 @@
                                       "of": {
                                         "bonusOf": "sociabilite"
                                       },
-                                      "factor": -1
+                                      "facteur": -1
                                     }
                                   }
                                 ]
@@ -11063,7 +11063,7 @@
                                       "of": {
                                         "bonusOf": "sociabilite"
                                       },
-                                      "factor": -1
+                                      "facteur": -1
                                     }
                                   }
                                 ]
@@ -11643,7 +11643,7 @@
               "ops": [
                 {
                   "op": "aura",
-                  "rangeMeters": {
+                  "rangeM": {
                     "charOf": "initiative"
                   },
                   "affects": "ennemis",
@@ -11903,7 +11903,7 @@
                   "value": {
                     "who": "target",
                     "field": "woundsMax",
-                    "factor": 0.5
+                    "facteur": 0.5
                   }
                 }
               ]
@@ -12370,7 +12370,7 @@
         "value": {
           "charOf": "sociabilite"
         },
-        "unit": "m"
+        "unite": "m"
       },
       "duration": {
         "kind": "instant"
@@ -12618,7 +12618,7 @@
               "ops": [
                 {
                   "op": "aura",
-                  "rangeMeters": 0,
+                  "rangeM": 0,
                   "affects": "allies",
                   "passive": [
                     {
@@ -13371,7 +13371,7 @@
                   "id": "livres-et-documents"
                 }
               },
-              "radiusMeters": {
+              "radiusM": {
                 "charOf": "intelligence"
               },
               "durationRounds": {
@@ -13651,7 +13651,7 @@
             {
               "op": "zone",
               "shape": "wall",
-              "lengthMeters": 5,
+              "longueurM": 5,
               "blocksLoS": true,
               "barriere": {},
               "hauteurM": {
@@ -13695,7 +13695,7 @@
               "op": "zone",
               "shape": "disc",
               "lumiere": {
-                "radiusMeters": 10,
+                "radiusM": 10,
                 "tone": {
                   "id": "magique"
                 }
@@ -13785,7 +13785,7 @@
                   {
                     "op": "zone",
                     "shape": "disc",
-                    "radiusMeters": 10,
+                    "radiusM": 10,
                     "passive": [
                       {
                         "op": "grantTalent",
@@ -13817,7 +13817,7 @@
                       }
                     ],
                     "lumiere": {
-                      "radiusMeters": 10
+                      "radiusM": 10
                     }
                   }
                 ]
@@ -13836,7 +13836,7 @@
                   {
                     "op": "zone",
                     "shape": "disc",
-                    "radiusMeters": 20,
+                    "radiusM": 20,
                     "passive": [
                       {
                         "op": "grantTalent",
@@ -13868,7 +13868,7 @@
                       }
                     ],
                     "lumiere": {
-                      "radiusMeters": 20
+                      "radiusM": 20
                     }
                   }
                 ]
@@ -13887,7 +13887,7 @@
                   {
                     "op": "zone",
                     "shape": "disc",
-                    "radiusMeters": 40,
+                    "radiusM": 40,
                     "passive": [
                       {
                         "op": "grantTalent",
@@ -13919,7 +13919,7 @@
                       }
                     ],
                     "lumiere": {
-                      "radiusMeters": 40
+                      "radiusM": 40
                     }
                   }
                 ]
@@ -14219,7 +14219,7 @@
                             "ops": [
                               {
                                 "op": "push",
-                                "meters": {
+                                "metres": {
                                   "bonusOf": "force-mentale"
                                 },
                                 "direction": "N"
@@ -14239,7 +14239,7 @@
                             "ops": [
                               {
                                 "op": "push",
-                                "meters": {
+                                "metres": {
                                   "bonusOf": "force-mentale"
                                 },
                                 "direction": "NE"
@@ -14259,7 +14259,7 @@
                             "ops": [
                               {
                                 "op": "push",
-                                "meters": {
+                                "metres": {
                                   "bonusOf": "force-mentale"
                                 },
                                 "direction": "E"
@@ -14279,7 +14279,7 @@
                             "ops": [
                               {
                                 "op": "push",
-                                "meters": {
+                                "metres": {
                                   "bonusOf": "force-mentale"
                                 },
                                 "direction": "SE"
@@ -14299,7 +14299,7 @@
                             "ops": [
                               {
                                 "op": "push",
-                                "meters": {
+                                "metres": {
                                   "bonusOf": "force-mentale"
                                 },
                                 "direction": "S"
@@ -14319,7 +14319,7 @@
                             "ops": [
                               {
                                 "op": "push",
-                                "meters": {
+                                "metres": {
                                   "bonusOf": "force-mentale"
                                 },
                                 "direction": "SO"
@@ -14339,7 +14339,7 @@
                             "ops": [
                               {
                                 "op": "push",
-                                "meters": {
+                                "metres": {
                                   "bonusOf": "force-mentale"
                                 },
                                 "direction": "O"
@@ -14359,7 +14359,7 @@
                             "ops": [
                               {
                                 "op": "push",
-                                "meters": {
+                                "metres": {
                                   "bonusOf": "force-mentale"
                                 },
                                 "direction": "NO"
@@ -14428,7 +14428,7 @@
                   }
                 }
               },
-              "radiusMeters": {
+              "radiusM": {
                 "charOf": "initiative"
               }
             },
@@ -15047,7 +15047,7 @@
                     "mouvements": {
                       "id": "vdm-mouvements-du-vortex"
                     },
-                    "duree": {
+                    "duration": {
                       "kind": "clock",
                       "value": {
                         "charOf": "force-mentale"
@@ -15056,7 +15056,7 @@
                         "n": 1,
                         "sides": 10
                       },
-                      "unit": "minutes"
+                      "unite": "minutes"
                     }
                   }
                 }
@@ -15417,7 +15417,7 @@
       "target": {
         "kind": "area",
         "span": "diameter",
-        "meters": {
+        "metres": {
           "charOf": "force-mentale"
         }
       }
@@ -15563,7 +15563,7 @@
                                   "sides": 10
                                 }
                               },
-                              "factor": 240
+                              "facteur": 240
                             }
                           }
                         },
@@ -15707,7 +15707,7 @@
                 "ops": [
                   {
                     "op": "corruptionExposure",
-                    "level": "moderee",
+                    "niveau": "moderee",
                     "nature": "spirituelle"
                   }
                 ]
@@ -16035,13 +16035,13 @@
                                 "of": {
                                   "charOf": "force-mentale"
                                 },
-                                "factor": -1
+                                "facteur": -1
                               }
                             }
                           ]
                         }
                       },
-                      "factor": -1
+                      "facteur": -1
                     }
                   }
                 ]
@@ -16050,7 +16050,7 @@
             {
               "op": "zone",
               "shape": "disc",
-              "radiusMeters": 10,
+              "radiusM": 10,
               "qui": {
                 "kind": "all",
                 "of": [
@@ -16164,7 +16164,7 @@
                         "ops": [
                           {
                             "op": "corruptionExposure",
-                            "level": "moderee",
+                            "niveau": "moderee",
                             "nature": "spirituelle"
                           }
                         ]
@@ -16194,7 +16194,7 @@
               "ops": [
                 {
                   "op": "push",
-                  "meters": {
+                  "metres": {
                     "bonusOf": "force-mentale"
                   },
                   "direction": "auChoix"
@@ -16492,12 +16492,12 @@
                   "op": "reveler",
                   "quoi": "lieux",
                   "nature": "telluriques",
-                  "radiusMeters": {
+                  "radiusM": {
                     "times": {
                       "of": {
                         "bonusOf": "initiative"
                       },
-                      "factor": 1600
+                      "facteur": 1600
                     }
                   }
                 }
@@ -16669,7 +16669,7 @@
       "target": {
         "kind": "area",
         "span": "diameter",
-        "meters": {
+        "metres": {
           "bonusOf": "force-mentale"
         }
       }
@@ -16688,7 +16688,7 @@
             {
               "op": "zone",
               "shape": "wall",
-              "lengthMeters": 4,
+              "longueurM": 4,
               "onCross": {
                 "kind": "effet",
                 "effet": {
@@ -16810,12 +16810,12 @@
                 "who": "target",
                 "is": "adversaire"
               },
-              "radiusMeters": {
+              "radiusM": {
                 "times": {
                   "of": {
                     "bonusOf": "initiative"
                   },
-                  "factor": 8
+                  "facteur": 8
                 }
               }
             }
@@ -17188,7 +17188,7 @@
               "ops": [
                 {
                   "op": "visionLointaine",
-                  "porteeM": 4800
+                  "rangeM": 4800
                 },
                 {
                   "op": "percer",
@@ -17224,19 +17224,19 @@
                   "of": {
                     "charOf": "force-mentale"
                   },
-                  "factor": 0.5
+                  "facteur": 0.5
                 }
               },
               "perceLesTenebres": true
             },
             {
               "op": "aura",
-              "rangeMeters": {
+              "rangeM": {
                 "times": {
                   "of": {
                     "charOf": "force-mentale"
                   },
-                  "factor": 0.5
+                  "facteur": 0.5
                 }
               },
               "affects": "tous",
@@ -17250,12 +17250,12 @@
             {
               "op": "reveler",
               "quoi": "passages",
-              "radiusMeters": {
+              "radiusM": {
                 "times": {
                   "of": {
                     "charOf": "force-mentale"
                   },
-                  "factor": 0.5
+                  "facteur": 0.5
                 }
               }
             }
@@ -17306,7 +17306,7 @@
                   "of": {
                     "charOf": "force-mentale"
                   },
-                  "factor": 1.6
+                  "facteur": 1.6
                 }
               }
             },
@@ -17665,7 +17665,7 @@
       "target": {
         "kind": "area",
         "span": "diameter",
-        "meters": {
+        "metres": {
           "charOf": "force-mentale"
         },
         "excludesCaster": true,
@@ -17983,7 +17983,7 @@
                         "ops": [
                           {
                             "op": "corruptionExposure",
-                            "level": "moderee",
+                            "niveau": "moderee",
                             "nature": "spirituelle"
                           }
                         ]
@@ -18021,7 +18021,7 @@
               "ops": [
                 {
                   "op": "push",
-                  "meters": {
+                  "metres": {
                     "bonusOf": "force-mentale"
                   },
                   "perSL": {
@@ -18114,7 +18114,7 @@
                       "of": {
                         "bonusOf": "initiative"
                       },
-                      "factor": 2
+                      "facteur": 2
                     }
                   },
                   "distinctes": true,
@@ -18158,7 +18158,7 @@
                       {
                         "op": "zone",
                         "shape": "disc",
-                        "radiusMeters": 1,
+                        "radiusM": 1,
                         "quiLaVoit": {
                           "kind": "si",
                           "condition": {
@@ -18238,7 +18238,7 @@
                     "of": {
                       "bonusOf": "force-mentale"
                     },
-                    "factor": 2
+                    "facteur": 2
                   }
                 }
               }
@@ -18369,12 +18369,12 @@
                   "ops": [
                     {
                       "op": "aura",
-                      "rangeMeters": {
+                      "rangeM": {
                         "times": {
                           "of": {
                             "bonusOf": "force-mentale"
                           },
-                          "factor": 0.5
+                          "facteur": 0.5
                         }
                       },
                       "affects": "tous",
@@ -18412,12 +18412,12 @@
                   "ops": [
                     {
                       "op": "aura",
-                      "rangeMeters": {
+                      "rangeM": {
                         "times": {
                           "of": {
                             "bonusOf": "force-mentale"
                           },
-                          "factor": 0.5
+                          "facteur": 0.5
                         }
                       },
                       "affects": "tous",
@@ -18455,12 +18455,12 @@
                   "ops": [
                     {
                       "op": "aura",
-                      "rangeMeters": {
+                      "rangeM": {
                         "times": {
                           "of": {
                             "bonusOf": "force-mentale"
                           },
-                          "factor": 0.5
+                          "facteur": 0.5
                         }
                       },
                       "affects": "tous",
@@ -18569,7 +18569,7 @@
       "target": {
         "kind": "area",
         "span": "diameter",
-        "meters": {
+        "metres": {
           "charOf": "sociabilite"
         },
         "affects": {
@@ -18666,7 +18666,7 @@
       "target": {
         "kind": "area",
         "span": "diameter",
-        "meters": {
+        "metres": {
           "charOf": "force-mentale"
         },
         "affects": {
@@ -19122,7 +19122,7 @@
           "ops": [
             {
               "op": "teleport",
-              "meters": {
+              "metres": {
                 "charOf": "force-mentale"
               }
             }
@@ -19792,7 +19792,7 @@
                               },
                               {
                                 "op": "corruptionExposure",
-                                "level": "moderee",
+                                "niveau": "moderee",
                                 "nature": "spirituelle"
                               }
                             ]
@@ -19861,7 +19861,7 @@
               "ops": [
                 {
                   "op": "corruptionExposure",
-                  "level": "mineure",
+                  "niveau": "mineure",
                   "nature": "spirituelle"
                 }
               ]
@@ -21076,12 +21076,12 @@
                     "espece",
                     "date"
                   ],
-                  "radiusMeters": {
+                  "radiusM": {
                     "times": {
                       "of": {
                         "bonusOf": "force-mentale"
                       },
-                      "factor": 0.5
+                      "facteur": 0.5
                     }
                   },
                   "count": 1,
@@ -22009,7 +22009,7 @@
                 {
                   "op": "zone",
                   "shape": "disc",
-                  "radiusMeters": 4,
+                  "radiusM": 4,
                   "passive": [
                     {
                       "op": "skillDRBonus",
@@ -22253,7 +22253,7 @@
       "target": {
         "kind": "area",
         "span": "diameter",
-        "meters": {
+        "metres": {
           "charOf": "force-mentale"
         },
         "affects": {
@@ -22906,7 +22906,7 @@
                                         "ops": [
                                           {
                                             "op": "push",
-                                            "meters": 8,
+                                            "metres": 8,
                                             "direction": "auHasard",
                                             "impact": {
                                               "damage": "distance",
@@ -22924,7 +22924,7 @@
                                         "ops": [
                                           {
                                             "op": "push",
-                                            "meters": 8,
+                                            "metres": 8,
                                             "direction": "versLePlusProche"
                                           },
                                           {
@@ -23392,7 +23392,7 @@
                     "corruption",
                     "mutations"
                   ],
-                  "radiusMeters": {
+                  "radiusM": {
                     "charOf": "initiative"
                   }
                 },
@@ -23746,12 +23746,12 @@
                   {
                     "op": "zone",
                     "shape": "disc",
-                    "radiusMeters": {
+                    "radiusM": {
                       "times": {
                         "of": {
                           "bonusOf": "force-mentale"
                         },
-                        "factor": 0.5
+                        "facteur": 0.5
                       }
                     },
                     "qui": {
@@ -23896,7 +23896,7 @@
                 "ops": [
                   {
                     "op": "corruptionExposure",
-                    "level": "moderee",
+                    "niveau": "moderee",
                     "nature": "spirituelle"
                   }
                 ]
@@ -24616,7 +24616,7 @@
                 "ops": [
                   {
                     "op": "teleport",
-                    "meters": {
+                    "metres": {
                       "charOf": "force-mentale"
                     },
                     "devie": {
@@ -24742,7 +24742,7 @@
                               "of": {
                                 "sl": true
                               },
-                              "factor": -1
+                              "facteur": -1
                             }
                           }
                         }
@@ -24759,7 +24759,7 @@
                               "of": {
                                 "sl": true
                               },
-                              "factor": -1
+                              "facteur": -1
                             }
                           }
                         }
@@ -24796,7 +24796,7 @@
       "target": {
         "kind": "area",
         "span": "radius",
-        "meters": {
+        "metres": {
           "bonusOf": "force-mentale"
         },
         "excludesCaster": true,

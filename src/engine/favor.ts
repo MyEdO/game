@@ -20,7 +20,7 @@ export type SensDeFaveur = 'due' | 'acquise';
 export interface Favor {
   id: string;
   heroId: string;
-  level: FavorLevel;
+  niveau: FavorLevel;
   sens: SensDeFaveur;
   /** L'autre partie (PNJ, faction…) : créancier d'une Faveur due, débiteur d'une Faveur acquise. */
   owedTo: string;
@@ -48,7 +48,7 @@ export function favorRequiredActivities(level: FavorLevel): number | null {
 
 /** Une Faveur telle que la lit une Condition (`MondeEnLecture.faveurs`) : son id, son héros, son sens, son niveau et le
  *  lieu où elle a été contractée. */
-export type FaveurEnLecture = Pick<Favor, 'id' | 'heroId' | 'sens' | 'level' | 'lieu'>;
+export type FaveurEnLecture = Pick<Favor, 'id' | 'heroId' | 'sens' | 'niveau' | 'lieu'>;
 
 /** Ce que lit la recherche des Faveurs : les Faveurs de la partie, dans l'ordre où elles ont été contractées, le
  *  lieu évalué et le continent d'un lieu (sa région racine). */
@@ -66,6 +66,6 @@ export function faveursDe(vue: VueDesFaveurs, sens: SensDeFaveur, heroIds: reado
   const ici = continent && vue.lieuEvalue !== undefined ? vue.continentDe(vue.lieuEvalue) : undefined;
   const surLeContinent = (f: FaveurEnLecture) => ici !== undefined && f.lieu !== undefined && vue.continentDe(f.lieu) === ici;
   return vue.faveurs
-    .filter((f) => f.sens === sens && heroIds.includes(f.heroId) && niveaux.includes(f.level) && (!continent || surLeContinent(f)))
-    .sort((a, b) => NIVEAUX_DE_FAVEUR.indexOf(b.level) - NIVEAUX_DE_FAVEUR.indexOf(a.level));
+    .filter((f) => f.sens === sens && heroIds.includes(f.heroId) && niveaux.includes(f.niveau) && (!continent || surLeContinent(f)))
+    .sort((a, b) => NIVEAUX_DE_FAVEUR.indexOf(b.niveau) - NIVEAUX_DE_FAVEUR.indexOf(a.niveau));
 }

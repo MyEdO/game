@@ -37,7 +37,7 @@ const RESSORT = 'ressort-de-test';
 const MUNITION = 'balles-et-poudre-pierrier';
 
 /** L'incident de fixture : une Blessure à chacun autour de l’engin. */
-const INCIDENT = [{ trigger: 'onHorsSurete', on: { near: 'soi', radiusMeters: 1 }, flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'wounds', amount: 1, ignoreTB: true, ignoreAP: true }] } } }];
+const INCIDENT = [{ trigger: 'onHorsSurete', on: { near: 'soi', radiusM: 1 }, flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'wounds', amount: 1, ignoreTB: true, ignoreAP: true }] } } }];
 poserLeDataset('jauges', (l) => [...l.map((j) => (j.id === VAPEUR ? { ...j, effects: INCIDENT } : j)),
   { id: RESSORT, type: 'jauges', label: 'Ressort', porteur: 'vehicule', base: 3, surete: { min: 0, max: 6 }, facteurs: [], source: SOURCE },
 ] as never);

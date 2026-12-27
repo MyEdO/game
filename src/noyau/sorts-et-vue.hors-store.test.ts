@@ -36,7 +36,7 @@ const FORCE: GameOp = { op: 'charMod', characteristic: 'force', mod: 30 };
 const sort = (champs: object) => catalogueAvec({
   'spells.json': [{
     id: SORT, type: 'spells', label: 'Sort de la vue', family: 'arcane', ecole: 'Magie des Arcanes', subType: null, cn: 0,
-    range: { kind: 'distance', value: 40, unit: 'm' }, target: { kind: 'count', n: 1 }, duration: { kind: 'rounds', value: 3 }, desc: 'Sort de fixture.', source: { book: 'livre-de-base', page: 1 },
+    range: { kind: 'distance', value: 40, unite: 'm' }, target: { kind: 'count', n: 1 }, duration: { kind: 'rounds', value: 3 }, desc: 'Sort de fixture.', source: { book: 'livre-de-base', page: 1 },
     ...champs,
   }],
 } as never);
@@ -75,7 +75,7 @@ describe('la Condition `regarde`', () => {
   /** Le sort à `affects` touche-t-il la cible, posée à l'est du mage au cap `cap` ? */
   function touche(affects: Condition, cap: Dir8, scene = dehors(), champs: Partial<Combatant> = {}): boolean {
     const banc = enCombat({ scene, facing: { cible: cap } }, [corps('mage', 5), corps('cible', 8, champs, 'ennemi')],
-      sort({ target: { kind: 'area', span: 'radius', meters: 20, affects }, effects: feuille('target', FORCE) }));
+      sort({ target: { kind: 'area', span: 'radius', metres: 20, affects }, effects: feuille('target', FORCE) }));
     const force = () => effectiveChar(lu(banc, 'cible'), 'force', banc.getState().catalogue);
     const avant = force();
     banc.setState({
@@ -106,10 +106,10 @@ describe('la Condition `regarde`', () => {
 
 describe('`zone.lumiere`', () => {
   const zoneDe = (lumiere: BattleZone['lumiere'] | object) => sort({
-    target: { kind: 'area', span: 'radius', meters: 4 }, effects: feuille('caster', { op: 'zone', shape: 'disc', lumiere } as GameOp),
+    target: { kind: 'area', span: 'radius', metres: 4 }, effects: feuille('caster', { op: 'zone', shape: 'disc', lumiere } as GameOp),
   });
   it('éclaire de son centre, sans porteur, le rayon résolu sur le lanceur', () => {
-    const banc = enCombat({ lightLevel: 0 }, [corps('mage', 2), corps('cible', 3, {}, 'ennemi')], zoneDe({ radiusMeters: { bonusOf: 'force-mentale' }, tone: { id: 'chandelle' } }));
+    const banc = enCombat({ lightLevel: 0 }, [corps('mage', 2), corps('cible', 3, {}, 'ennemi')], zoneDe({ radiusM: { bonusOf: 'force-mentale' }, tone: { id: 'chandelle' } }));
     expect(eclairage(banc, 12)).toBe('noir');
     lancer(banc, { pose: { centre: { x: 12, y: 5 }, cases: [{ x: 12, y: 5 }] } } as never);
     const rayon = Math.floor(lu(banc, 'mage').characteristics['force-mentale'] / 10);
@@ -156,7 +156,7 @@ describe('`light` au rayon de formule', () => {
 describe('op `feuDuDecor`', () => {
   const FEU = decor('feu', 'feu-camp', 10), LANTERNE = decor('lampadaire', 'lampadaire', 12);
   const gestes = (geste: 'allumer' | 'eteindre', max?: number) => sort({
-    target: { kind: 'area', span: 'radius', meters: 10 }, effects: feuille('caster', { op: 'feuDuDecor', geste, ...(max ? { max } : {}) }),
+    target: { kind: 'area', span: 'radius', metres: 10 }, effects: feuille('caster', { op: 'feuDuDecor', geste, ...(max ? { max } : {}) }),
   });
   const POSE = { pose: { centre: { x: 11, y: 5 }, cases: [9, 10, 11, 12].map((x) => ({ x, y: 5 })) } } as never;
   const ouvrir = (entities: SceneEntity[], cat = gestes('eteindre')) => enCombat({ lightLevel: 0, scene: dehors({ entities }) }, [corps('mage', 2), corps('cible', 3, {}, 'ennemi')], cat);

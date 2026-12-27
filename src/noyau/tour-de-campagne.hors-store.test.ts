@@ -152,7 +152,7 @@ const VEHICULES = [
     id: BATEAU, type: 'vehicles', label: 'Bateau de fixture', source: SOURCE_DE_FIXTURE,
     travel: { movement: 8, classes: [{ id: 'cabine-de-fixture', label: 'Cabine', brassPerKm: 5 }, { id: 'pont-de-fixture', label: 'Pont', brassPerKm: 2 }] },
     hull: { char: { endurance: 45, B: 60 }, bodyShape: 'vehicule', footprint: 2 }, voies: [{ voie: { id: 'fluvial' }, m: 8 }],
-    manoeuvre: 0, ship: { crew: 4, lengthM: 20 }, propulsions: [{ propulsion: { id: 'voile' }, m: 3, crew: 3, spec: 'chaland' }, { propulsion: { id: 'avirons' }, m: 3, crew: 4 }],
+    manoeuvre: 0, ship: { crew: 4, longueurM: 20 }, propulsions: [{ propulsion: { id: 'voile' }, m: 3, crew: 3, spec: 'chaland' }, { propulsion: { id: 'avirons' }, m: 3, crew: 4 }],
   },
   routier(COCHE, 'Coche de fixture', 1),
   routier(CARROSSE, 'Carrosse de fixture', 3),
@@ -2730,7 +2730,7 @@ describe('les compagnies tenues par un siège (MyEdO/game#5221, lot B1)', () => 
       auSiege(o, 'ordonner', [h, { verbe: 'tenir' }]);
       expect(o.partie.etat().tourDeCampagne!.ordres[h]).toEqual({ verbe: 'tenir' });
       for (const fenetre of ['carteDuMonde', 'ecranDuLieu']) auSiege(o, 'fenetreFermer', [fenetre]);
-      o.partie.jouerLeFlowDeScene({ flow: { kind: 'effet', effet: { type: 'interlude', weeks: 1 } } });
+      o.partie.jouerLeFlowDeScene({ flow: { kind: 'effet', effet: { type: 'interlude', semaines: 1 } } });
       expect(o.partie.etat().interlude, 'l’interlude ouvert').not.toBeNull();
       expect(refusAuSiege(o, 'ordonner', [h, { verbe: 'tenir' }])).toEqual({ motif: 'mainTenue' });
       expect(refusAuSiege(o, 'resoudreLeTour')).toEqual({ motif: 'mainTenue' });

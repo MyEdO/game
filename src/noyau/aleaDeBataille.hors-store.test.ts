@@ -85,7 +85,7 @@ describe('la bande de terrain (ADE II 08 l.319)', () => {
     bande: { metres: 4, rendu: { id: 'souffle-de-froid' } },
     occupants: [{ passive: [malusDeMelee, { op: 'effetsDeclenches', effects: [{ trigger: 'onTurnEnd', on: 'soi', flow: {
       kind: 'test', test: { characteristic: 'force', difficulty: 'intermediaire' }, reussite: { kind: 'sequence', etapes: [] },
-      echec: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'push', meters: 4, direction: 'courant' }] } },
+      echec: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'push', metres: 4, direction: 'courant' }] } },
     } }] }] }],
   };
 

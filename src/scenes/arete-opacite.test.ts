@@ -140,7 +140,7 @@ describe('structures.json — le schéma n’accepte qu’une graphie par état 
     char: { BE: 1, B: 1 }, traits: [], source: { book: 'aux-armes', page: 119 },
     // `taille` est EXIGÉE de toute entrée (AA 10 l.98) et exige à son tour son `maison` : le banc
     // d'opacité porte les deux pour n'éprouver QUE la graphie d'`occulte`.
-    taille: 'grande', maison: 'banc — Taille et raison hors sujet ici',
+    size: 'grande', maison: 'banc — Taille et raison hors sujet ici',
   };
   const { maison: _raison, ...sansMaison } = base;
   const parse = (e: unknown) => parserSousCatalogue(schemaStructures, [e], CAT);

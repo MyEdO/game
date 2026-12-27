@@ -384,8 +384,8 @@ describe('flowTestSchema.menace — FK vers les specs du talent Résistance', ()
  */
 describe('corruptionExposure.nature — bornée aux clés de `influences-corruptrices` (LDB 19 l.29)', () => {
   const portes = {
-    'op GameOp': (nature?: string) => gameOpSchema.safeParse({ op: 'corruptionExposure', level: 'mineure', ...(nature ? { nature } : {}) }),
-    'effet de scène': (nature?: string) => corruptionExposureSchema.safeParse({ type: 'corruptionExposure', level: 'mineure', ...(nature ? { nature } : {}) }),
+    'op GameOp': (nature?: string) => gameOpSchema.safeParse({ op: 'corruptionExposure', niveau: 'mineure', ...(nature ? { nature } : {}) }),
+    'effet de scène': (nature?: string) => corruptionExposureSchema.safeParse({ type: 'corruptionExposure', niveau: 'mineure', ...(nature ? { nature } : {}) }),
   };
 
   for (const [nom, parse] of Object.entries(portes)) {

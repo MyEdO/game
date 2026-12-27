@@ -24,7 +24,7 @@ const QUADRUPEDE = espece('espece-quadrupede-de-la-fixture-niveaux');
 const CARRIERE = idDeFixtureSousCatalogue('career', 'carriere-de-la-fixture-niveaux', undefined, catalogueDeTest({}));
 
 const niveau = (level: number) => ({
-  id: `${CARRIERE}-${level}`, type: 'careerLevels' as const, label: `Niveau ${level}`, source, carriere: { id: CARRIERE }, level,
+  id: `${CARRIERE}-${level}`, type: 'careerLevels' as const, label: `Niveau ${level}`, source, carriere: { id: CARRIERE }, niveau: level,
   skills: [], talents: [], characteristics: [], statut: { tier: 'bronze' as const, standing: level }, trappings: [],
 });
 
@@ -114,7 +114,7 @@ describe('le statbloc copié d’un profil du bestiaire rend la fiche du personn
 
 describe('niveaux d’une carrière à la porte, sous le catalogue passé', () => {
   it('suivent le catalogue passé, dans l’ordre des niveaux, et non celui du processus', () => {
-    expect(levelsForCareer(CARRIERE, livre).map((l) => l.level)).toEqual([1, 2]);
+    expect(levelsForCareer(CARRIERE, livre).map((l) => l.niveau)).toEqual([1, 2]);
     expect(levelsForCareer(CARRIERE, catalogueDuProcessus())).toEqual([]);
   });
 });

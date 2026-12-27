@@ -337,7 +337,7 @@ function etatDEntretien(get: Get): EtatDEntretien | RaisonDuRefus {
 
   const { current: courant, max: maximum, missing: manquantes } = blessuresDeCoqueARestaurer(vessel, get().catalogue);
   return {
-    vessel, taille: profil.ship.lengthM, courant, maximum, manquantes, mod,
+    vessel, taille: profil.ship.longueurM, courant, maximum, manquantes, mod,
     usure: Math.min(manquantes, vessel.usure ?? 0),
     lissage: shipHasNavalTrait(vesselNavalTraits(vessel, s.catalogue), 'lissage'),
     pieces: encDePiecesDetachees(vessel, s.party, catalogueDu(s)),

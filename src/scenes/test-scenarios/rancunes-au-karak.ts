@@ -97,7 +97,7 @@ const construireScene = (cat: Catalogue): Scene => buildScene({
         {
           id: 'passer-la-semaine',
           label: '« Nous restons deux semaines au karak. » (entre deux aventures)',
-          flow: flowFromEffects([{ type: 'endDialogue' }, { type: 'interlude', weeks: 2 }]),
+          flow: flowFromEffects([{ type: 'endDialogue' }, { type: 'interlude', semaines: 2 }]),
         },
         { id: 'prendre-conge', label: 'Prendre congé.', flow: flowFromEffects([{ type: 'endDialogue' }]) },
       ],

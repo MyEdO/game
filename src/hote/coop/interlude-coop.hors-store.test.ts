@@ -43,7 +43,7 @@ function table() {
     graine: 7, desFixes: false,
     etat: {
       party: [hote, invite], net: NET_DE_L_HOTE(invite.id),
-      favors: [hote, invite].map((h) => ({ id: `faveur-${h.id}`, heroId: h.id, level: 'mineure' as const, sens: 'due' as const, owedTo: 'Un échevin', desc: 'Un service', progress: 0 })),
+      favors: [hote, invite].map((h) => ({ id: `faveur-${h.id}`, heroId: h.id, niveau: 'mineure' as const, sens: 'due' as const, owedTo: 'Un échevin', desc: 'Un service', progress: 0 })),
     },
   });
   banc.actions.ouvrirLInterlude(1);

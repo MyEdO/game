@@ -373,7 +373,7 @@ describe('Infection mineure d’un Échec Stupéfiant de Guérison, lue sur l’
       'books.json': [...(documents['books.json'] ?? []), livreDuCoeur('livre-de-base', '4e'), livreDuCoeur('core-rulebook-5e', '5e')],
       'maladies.json': [{
         id: 'infection-mineure', type: 'maladies', label: 'Infection mineure', desc: 'Maladie de fixture.', source: { book: livre, page: 1 },
-        contractDifficulty: 'accessible', incubation: { dice: { n: 1, sides: 10 }, unit: 'days' }, duration: { dice: { n: 1, sides: 10 }, unit: 'days' }, symptoms: [],
+        contractDifficulty: 'accessible', incubation: { dice: { n: 1, sides: 10 }, unite: 'days' }, duration: { dice: { n: 1, sides: 10 }, unite: 'days' }, symptoms: [],
       }],
     }, { regles: regles ?? {}, coeur });
   };

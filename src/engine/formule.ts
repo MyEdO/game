@@ -127,7 +127,7 @@ export function evaluer<J>(
   if ('minimum' in f) return Math.max(f.minimum, sous(f.of));
   if ('parTranche' in f) return Math.floor(sous(f.of) / f.parTranche);
   if ('sum' in f) return f.sum.reduce<number>((acc, term) => acc + sous(term), 0);
-  if ('times' in f) return sous(f.times.of) * sous(f.times.factor);
+  if ('times' in f) return sous(f.times.of) * sous(f.times.facteur);
   return jet(f as J);
 }
 
@@ -275,4 +275,4 @@ export function quantiteParDR(q: FormuleParDR | undefined, drs: DrsDuCtx, ref: C
 }
 /** La plus petite des deux formules `a` et `b`. */
 export const auPlus = (a: Formula, b: Formula): Formula =>
-  ({ sum: [b, { times: { of: { minimum: 0, of: { sum: [b, { times: { of: a, factor: -1 } }] } }, factor: -1 } }] });
+  ({ sum: [b, { times: { of: { minimum: 0, of: { sum: [b, { times: { of: a, facteur: -1 } }] } }, facteur: -1 } }] });

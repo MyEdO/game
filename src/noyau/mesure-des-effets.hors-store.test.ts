@@ -200,7 +200,7 @@ describe.each(['4e', '5e'] as const)('la mesure des effets, %s', (coeur) => {
     expect(valeurDeLaManoeuvre({ coutEnAvantage: 0, effects: [{ on: 'soi', flow }] }, auteur, [auteur], { ...ctx(), elan: 0 })).toBeGreaterThan(0);
     const terme: GameOp[] = [{ op: 'atExpiry', flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'kill' }] } } }];
     const quiDure = (duration: unknown) => { const f = face(coeur); const sort = { ...sortDe(terme), id: f.cat['spells.json']!.find((s) => JSON.stringify(s.duration) === JSON.stringify(duration))!.id }; return spellActionValue(f.auteur, sort, { kind: 'unit', subject: f.adverse }, f.ctx()); };
-    expect(quiDure({ kind: 'clock', value: { bonusOf: 'force-mentale' }, unit: 'hours' })).toBeCloseTo(0);
+    expect(quiDure({ kind: 'clock', value: { bonusOf: 'force-mentale' }, unite: 'hours' })).toBeCloseTo(0);
     expect(quiDure({ kind: 'rounds', value: { bonusOf: 'force-mentale' } })).toBeGreaterThan(0);
   });
 
@@ -303,7 +303,7 @@ describe.each(['4e', '5e'] as const)('la mesure des effets, %s', (coeur) => {
   it('la lumière d’une zone vaut à qui se bat dans le noir', () => {
     const eclaire = (nuit: boolean) => {
       const { auteur, ctx } = face(coeur, { nuit });
-      const zone = { kind: 'effet', effet: { type: 'ops', on: 'caster', ops: [{ op: 'zone', shape: 'disc', radiusMeters: 5, lumiere: { radiusMeters: 5 } }] } };
+      const zone = { kind: 'effet', effet: { type: 'ops', on: 'caster', ops: [{ op: 'zone', shape: 'disc', radiusM: 5, lumiere: { radiusM: 5 } }] } };
       return spellActionValue(auteur, sortDansSaZone({ ...sortDe([]), effects: zone } as unknown as SpellData), { kind: 'self' }, ctx());
     };
     expect(eclaire(true)).toBeGreaterThan(0);
@@ -363,7 +363,7 @@ describe.each(['4e', '5e'] as const)('la mesure des effets, %s', (coeur) => {
   it('une zone abrite qui s’y tient de l’assaut qu’elle retient ou ralentit, et des tirs qu’elle masque', () => {
     const zone = (reste: object, situation: Parameters<typeof face>[1] = {}) => {
       const { auteur, ctx } = face(coeur, situation);
-      const effects = { kind: 'effet', effet: { type: 'ops', on: 'caster', ops: [{ op: 'zone', shape: 'disc', radiusMeters: 2, ...reste }] } };
+      const effects = { kind: 'effet', effet: { type: 'ops', on: 'caster', ops: [{ op: 'zone', shape: 'disc', radiusM: 2, ...reste }] } };
       return spellActionValue(auteur, { ...sortDe([]), effects } as unknown as SpellData, { kind: 'self' }, ctx());
     };
     const contre = { qui: { kind: 'has', who: 'target', what: 'group', ref: { id: 'mort-vivant' } }, barriere: {} };
@@ -484,7 +484,7 @@ describe.each(['4e', '5e'] as const)('la mesure des effets, %s', (coeur) => {
   it('les ténèbres d’une zone abritent qui se bat au jour, et là seulement', () => {
     const noircit = (nuit: boolean) => {
       const { auteur, ctx } = face(coeur, { nuit });
-      const effects = { kind: 'effet', effet: { type: 'ops', on: 'caster', ops: [{ op: 'zone', shape: 'disc', radiusMeters: 5, lumiere: 'tenebres' }] } };
+      const effects = { kind: 'effet', effet: { type: 'ops', on: 'caster', ops: [{ op: 'zone', shape: 'disc', radiusM: 5, lumiere: 'tenebres' }] } };
       return spellActionValue(auteur, sortDansSaZone({ ...sortDe([]), effects } as unknown as SpellData), { kind: 'self' }, ctx());
     };
     expect(noircit(false)).toBeGreaterThan(0);
@@ -555,7 +555,7 @@ describe.each(['4e', '5e'] as const)('la mesure des effets, %s', (coeur) => {
 
   it('une zone n’abrite que le lanceur qu’elle couvre', () => {
     const { auteur, adverse, ctx } = face(coeur, { armes: ['arc'] });
-    const masque = { ...sortDe([]), target: { kind: 'area', span: 'diameter', meters: 4 }, effects: { kind: 'effet', effet: { type: 'ops', on: 'caster', ops: [{ op: 'zone', shape: 'disc', blocksLoS: true }] } } } as unknown as SpellData;
+    const masque = { ...sortDe([]), target: { kind: 'area', span: 'diameter', metres: 4 }, effects: { kind: 'effet', effet: { type: 'ops', on: 'caster', ops: [{ op: 'zone', shape: 'disc', blocksLoS: true }] } } } as unknown as SpellData;
     expect(spellActionValue(auteur, masque, { kind: 'area', covered: [auteur] }, ctx())).toBeGreaterThan(0);
     expect(spellActionValue(auteur, masque, { kind: 'area', covered: [adverse] }, ctx())).toBe(0);
     const coup = sortDe([{ op: 'wounds', amount: 1 }]);

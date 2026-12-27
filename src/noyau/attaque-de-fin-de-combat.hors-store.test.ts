@@ -19,7 +19,7 @@ import { auContact } from './monde/footprint';
 
 const cat = catalogueAvec({ 'trappings.json': [{
   type: 'trappings', accord: 'masculin', categorie: 'trapping', subType: { id: 'herbes-et-potions' }, enc: 0, availability: 'commune', reach: null, loc: null, pa: null, damage: null, qualities: [], price: null, source: { book: 'temple-of-spite', page: 1 },
-  id: idDeFixture('trapping', 'encens-de-fixture'), label: 'Encens', consumableDuration: { hours: 1 },
+  id: idDeFixture('trapping', 'encens-de-fixture'), label: 'Encens', consumableDuration: { heures: 1 },
   consumable: { kind: 'effet', effet: { type: 'ops', ops: [{ op: 'effetsDeclenches', effects: [{ trigger: 'onCombatEnd', on: 'soi', flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'grantFreeAttack', weapon: 'held', when: 'immediate', versLePlusProche: { id: 'mort-vivant' } }] } } }] }] } },
 }] }, { regles: SANS_DEROUTE, coeur: '5e' });
 

@@ -35,11 +35,11 @@ export const voieDeGroupeSchema = structureDuDomaine(nommerChamps(z.strictObject
 export const harmonieSchema = structureDuDomaine(nommerChamps(z.strictObject({
   groupe: ref('groupe', undefined, CIBLE_D_APPARTENANCE),
   prerequis: ref('trait'),
-  duree: dureeEnJoursSchema,
+  duration: dureeEnJoursSchema,
 }), {
   groupe: { label: 'groupe de bêtes' },
   prerequis: { label: 'discipline déjà apprise' },
-  duree: { label: 'durée ensemble' },
+  duration: { label: 'durée ensemble' },
 }), { raison: 'l’harmonie d’une bête et de son propriétaire : seul un Trait la compose', ticket: 7465 });
 
 /** La discipline de chasse d'un Trait : les Spécialisations de Dressage des bêtes qui l'apprennent, et la Difficulté de

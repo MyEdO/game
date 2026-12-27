@@ -123,7 +123,7 @@ describe('ActiveEffect.passive — les ops d’un effet portent leur source', ()
     expect(faible.activeEffects![0].duration).toEqual({ scale: 'rounds', left: 0 });
 
     // « inutilisable pour 1d10 − (Bonus d'Endurance) Rounds (minimum de 1) » (AA 07 l.113) : BE 10, d10 = 1.
-    const NUE: Formula = { sum: [{ dice: { n: 1, sides: 10 } }, { times: { of: { bonusOf: 'endurance' }, factor: -1 } }] };
+    const NUE: Formula = { sum: [{ dice: { n: 1, sides: 10 } }, { times: { of: { bonusOf: 'endurance' }, facteur: -1 } }] };
     const costaud = hero({ characteristics: { ...hero().characteristics, endurance: 100 } });
     opsAuxDes(costaud, [{ op: 'maxWeaponHands', hands: 1, durationRounds: { minimum: 1, of: NUE } }], { auteurId: null, idNeuf: idsDeTest, label: 'Choc au bras' }, deFixe(1));
     expect(costaud.activeEffects![0].duration).toEqual({ scale: 'rounds', left: 1 });

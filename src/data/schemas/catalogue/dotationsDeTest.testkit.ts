@@ -15,7 +15,7 @@ export function catalogueAvecDotations(cat: Catalogue, careerId: string, dotatio
     ...livre,
     ...(classe && { 'classes.json': collectionDuCatalogue('classes', cat).map((c) => c.id === classeId ? { ...c, trappings: classe } : c) }),
     ...(niveau && { 'careerLevels.json': collectionDuCatalogue('careerLevels', cat).map((l) =>
-      l.carriere?.id === careerId && l.level === 1 ? { ...l, trappings: niveau } : l) }),
+      l.carriere?.id === careerId && l.niveau === 1 ? { ...l, trappings: niveau } : l) }),
   });
 }
 

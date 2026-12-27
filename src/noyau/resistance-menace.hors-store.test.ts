@@ -46,7 +46,7 @@ describe('Résistance (Corruption) — exposition ( LDB 19 l.23-75)', () => {
   it('l’Effet corruptionExposure tague la modale `menace: corruption` ; `jetDeciderLIssue@corruption` = auto-succès à DR = BE + spec consommée', () => {
     const a = hero();
     banc.setState({ party: [a] });
-    applyEffects(banc.getState, banc.setState, [{ type: 'corruptionExposure', level: 'moderee', nature: 'physique', heroId: a.id }]);
+    applyEffects(banc.getState, banc.setState, [{ type: 'corruptionExposure', niveau: 'moderee', nature: 'physique', heroId: a.id }]);
     const pc = corruptionDue(banc.getState())!;
     expect(pc.menace).toBe('corruption');
     banc.getState().jetDeciderLIssue('cascadeEnBande', 'reussite', corruptionDue(banc.getState())!.heroId);
@@ -62,18 +62,18 @@ describe('Résistance (Corruption) — exposition ( LDB 19 l.23-75)', () => {
   it('« le premier Test […] à chaque séance » : 2e exposition la même séance → resist NO-OP ; nouvelle séance (restaurerLaFortune) → ré-armé', () => {
     const a = hero();
     banc.setState({ party: [a] });
-    applyEffects(banc.getState, banc.setState, [{ type: 'corruptionExposure', level: 'mineure', nature: 'physique', heroId: a.id }]);
+    applyEffects(banc.getState, banc.setState, [{ type: 'corruptionExposure', niveau: 'mineure', nature: 'physique', heroId: a.id }]);
     banc.getState().jetDeciderLIssue('cascadeEnBande', 'reussite', corruptionDue(banc.getState())!.heroId);
     banc.getState().jetValider('cascade');
     // 2e exposition, même séance : la spec est consommée → le verbe ne fait RIEN (pas de jet posé).
-    applyEffects(banc.getState, banc.setState, [{ type: 'corruptionExposure', level: 'mineure', nature: 'physique', heroId: a.id }]);
+    applyEffects(banc.getState, banc.setState, [{ type: 'corruptionExposure', niveau: 'mineure', nature: 'physique', heroId: a.id }]);
     banc.getState().jetDeciderLIssue('cascadeEnBande', 'reussite', corruptionDue(banc.getState())!.heroId);
     expect(corruptionDue(banc.getState())!.roll).toBeUndefined();
     banc.getState().jetLancer('cascadeEnBande', corruptionDue(banc.getState())!.heroId); // le jet normal reste possible
     banc.getState().jetValider('cascade');
     // Début de séance (couture UNIQUE restoreFortune) → compteur remis, le talent est de nouveau offert.
     banc.getState().restaurerLaFortune();
-    applyEffects(banc.getState, banc.setState, [{ type: 'corruptionExposure', level: 'mineure', nature: 'physique', heroId: a.id }]);
+    applyEffects(banc.getState, banc.setState, [{ type: 'corruptionExposure', niveau: 'mineure', nature: 'physique', heroId: a.id }]);
     banc.getState().jetDeciderLIssue('cascadeEnBande', 'reussite', corruptionDue(banc.getState())!.heroId);
     expect(corruptionDue(banc.getState())!.success).toBe(true);
   });
@@ -82,7 +82,7 @@ describe('Résistance (Corruption) — exposition ( LDB 19 l.23-75)', () => {
     seedBattleRng(4); // 1er d100 = 93 → échec garanti (cible ≤ 63)
     const a = hero();
     banc.setState({ party: [a] });
-    applyEffects(banc.getState, banc.setState, [{ type: 'corruptionExposure', level: 'mineure', nature: 'physique', heroId: a.id }]);
+    applyEffects(banc.getState, banc.setState, [{ type: 'corruptionExposure', niveau: 'mineure', nature: 'physique', heroId: a.id }]);
     banc.getState().jetLancer('cascadeEnBande', corruptionDue(banc.getState())!.heroId);
     expect(corruptionDue(banc.getState())!.success).toBe(false);
     banc.getState().jetDeciderLIssue('cascadeEnBande', 'reussite', corruptionDue(banc.getState())!.heroId); // rattrapage post-échec
@@ -97,7 +97,7 @@ describe('Résistance (Corruption) — exposition ( LDB 19 l.23-75)', () => {
     seedBattleRng(18); // 1er d100 = 40 contre cible 43 → réussite à DR 0 (Succès Minime)
     const a = hero({ fortune: 0 });
     banc.setState({ party: [a] });
-    applyEffects(banc.getState, banc.setState, [{ type: 'corruptionExposure', level: 'majeure', nature: 'physique', heroId: a.id }]);
+    applyEffects(banc.getState, banc.setState, [{ type: 'corruptionExposure', niveau: 'majeure', nature: 'physique', heroId: a.id }]);
     banc.getState().jetLancer('cascadeEnBande', corruptionDue(banc.getState())!.heroId);
     const jet = corruptionDue(banc.getState())!;
     expect({ roll: jet.roll, target: jet.target, success: jet.success, sl: jet.sl }).toEqual({ roll: 40, target: 43, success: true, sl: 0 });
@@ -114,7 +114,7 @@ describe('Résistance (Corruption) — exposition ( LDB 19 l.23-75)', () => {
     seedBattleRng(7); // 1er d100 = 2 contre cible 43 → réussite à DR 4 (= BE)
     const a = hero({ fortune: 0 });
     banc.setState({ party: [a] });
-    applyEffects(banc.getState, banc.setState, [{ type: 'corruptionExposure', level: 'majeure', nature: 'physique', heroId: a.id }]);
+    applyEffects(banc.getState, banc.setState, [{ type: 'corruptionExposure', niveau: 'majeure', nature: 'physique', heroId: a.id }]);
     banc.getState().jetLancer('cascadeEnBande', corruptionDue(banc.getState())!.heroId);
     expect(corruptionDue(banc.getState())!.sl).toBe(bonus(43));
     banc.getState().jetDeciderLIssue('cascadeEnBande', 'reussite', corruptionDue(banc.getState())!.heroId);
@@ -125,7 +125,7 @@ describe('Résistance (Corruption) — exposition ( LDB 19 l.23-75)', () => {
   it('spec non couverte → resist NO-OP (pas de dépense)', () => {
     const a = hero({ talents: [{ talentId: 'resistance', spec: 'poison', times: 1 }] });
     banc.setState({ party: [a] });
-    applyEffects(banc.getState, banc.setState, [{ type: 'corruptionExposure', level: 'mineure', nature: 'physique', heroId: a.id }]);
+    applyEffects(banc.getState, banc.setState, [{ type: 'corruptionExposure', niveau: 'mineure', nature: 'physique', heroId: a.id }]);
     banc.getState().jetDeciderLIssue('cascadeEnBande', 'reussite', corruptionDue(banc.getState())!.heroId);
     expect(corruptionDue(banc.getState())!.roll).toBeUndefined();
     expect(banc.getState().party[0].usagesDeSeance).toBeUndefined();

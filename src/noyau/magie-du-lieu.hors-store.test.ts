@@ -38,7 +38,7 @@ const ROUNDS = { kind: 'rounds', value: 3 } as const;
 const BETE = sortDeTest('sort-de-la-bete', { cn: 2, domainId: { id: 'bete' }, duration: ROUNDS, effects: EFFET });
 const MORTS = sortDeTest('sort-de-necromancie', { cn: 1, domainId: { id: 'necromancie' }, duration: ROUNDS, effects: EFFET });
 const PRIERE = sortDeTest('priere-du-lieu', { family: 'beni', cn: undefined, duration: ROUNDS, effects: EFFET });
-const TRAIT = sortDeTest('trait-de-la-bete', { cn: 2, domainId: { id: 'bete' }, missile: true, damage: 4, range: { kind: 'distance', value: 30, unit: 'm' }, target: { kind: 'count', n: 1 } });
+const TRAIT = sortDeTest('trait-de-la-bete', { cn: 2, domainId: { id: 'bete' }, missile: true, damage: 4, range: { kind: 'distance', value: 30, unite: 'm' }, target: { kind: 'count', n: 1 } });
 const CIEUX = sortDeTest('sort-des-cieux', { cn: 2, domainId: { id: 'cieux' }, duration: ROUNDS, effects: EFFET });
 poserLesSorts(BETE, MORTS, PRIERE, TRAIT, CIEUX);
 

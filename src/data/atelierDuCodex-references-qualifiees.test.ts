@@ -98,7 +98,7 @@ function specialisationDeTest() {
     ...fiche('careerLevels', 'niveau'),
     id: `${carriere.id}-1`,
     carriere: { id: carriere.id },
-    level: 1,
+    niveau: 1,
     skills: [{ id: competence.id, spec: arc.id }],
     talents: [],
     trappings: [],

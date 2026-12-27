@@ -60,7 +60,7 @@ export const adversairesEnVue = (battle: BattleState, scene: Scene, voile: Voile
 function porteeDuGeste(flow: Flow, porteur: Combatant, cat: Catalogue): number {
   let portee = Infinity;
   walkFlow(flow, (n) => {
-    if (n.kind === 'effet' && n.effet.type === 'ops') for (const o of n.effet.ops) if (o.op === 'prendreEnMain' && o.porteeM !== undefined) portee = Math.min(portee, valeurSansTirage(o.porteeM, porteur, cat));
+    if (n.kind === 'effet' && n.effet.type === 'ops') for (const o of n.effet.ops) if (o.op === 'prendreEnMain' && o.rangeM !== undefined) portee = Math.min(portee, valeurSansTirage(o.rangeM, porteur, cat));
     return undefined;
   });
   return portee;

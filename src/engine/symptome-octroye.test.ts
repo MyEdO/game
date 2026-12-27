@@ -48,7 +48,7 @@ const VISIBLE = symptome('visible-de-fixture', { visiblePassive: [{ op: 'testMod
 const TARDIF = symptome('tardif-de-fixture', { onTick: { afterDays: 7, ops: [{ op: 'kill' }] } });
 const PROLONGEANT = symptome('prolongeant-de-fixture', { onTick: { test: { ...TEST_AU_CYCLE, echec: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'contractDisease', contraction: false }] } } } } });
 
-const jours = (plus: number) => ({ dice: { n: 0, sides: 0, plus }, unit: 'days' });
+const jours = (plus: number) => ({ dice: { n: 0, sides: 0, plus }, unite: 'days' });
 const MALADIE = {
   id: 'maladie-de-fixture', type: 'maladies', label: 'Maladie de fixture', desc: 'Maladie de fixture.', source: sourceDuCoeur('4e'),
   contractDifficulty: 'accessible', incubation: jours(0), duration: jours(5), symptoms: [{ symptom: 'octroye-de-fixture' }],
@@ -104,7 +104,7 @@ describe('porte des symptômes actifs : l’octroi sans maladie', () => {
     applyOps(c, [octroi(OCTROYE.id)], ctx());
     expect(c.activeEffects).toHaveLength(1);
     const juck = combattantDeTest();
-    applyOps(juck, [octroi(OCTROYE.id, { durationMinutes: { sum: [40, { times: { of: { sl: true }, factor: -10 } }] } })], ctx({ issue: issueDeMarge(-3) }));
+    applyOps(juck, [octroi(OCTROYE.id, { durationMinutes: { sum: [40, { times: { of: { sl: true }, facteur: -10 } }] } })], ctx({ issue: issueDeMarge(-3) }));
     expect(juck.activeEffects?.[0].duration).toEqual({ scale: 'clock', until: 70 });
   });
 
@@ -179,7 +179,7 @@ describe('forme de l’octroi, jugée au parse', () => {
 });
 
 describe('seuil de DR lu sur une Caractéristique', () => {
-  const seuil = { kind: 'slThreshold', op: '<=', value: { who: 'target', characteristic: 'endurance', bonus: true, factor: -1 } } as const;
+  const seuil = { kind: 'slThreshold', op: '<=', value: { who: 'target', characteristic: 'endurance', bonus: true, facteur: -1 } } as const;
   const cible = buildActorView(combattantDeTest({ characteristics: { endurance: 35 } }), cat);
 
   it('DR ≤ –BE : vrai à –BE, faux à –BE + 1', () => {

@@ -2952,7 +2952,7 @@
         "ops": [
           {
             "op": "corruptionExposure",
-            "level": "mineure",
+            "niveau": "mineure",
             "nature": "physique"
           }
         ],
@@ -2964,7 +2964,7 @@
         "ops": [
           {
             "op": "corruptionExposure",
-            "level": "mineure",
+            "niveau": "mineure",
             "nature": "physique"
           }
         ],
@@ -5701,7 +5701,7 @@
                       -2
                     ]
                   },
-                  "factor": 10
+                  "facteur": 10
                 }
               },
               "label": "Taille du lieu"
@@ -5841,7 +5841,7 @@
                     -2
                   ]
                 },
-                "factor": 10
+                "facteur": 10
               }
             },
             "label": "Taille du lieu"
@@ -6034,7 +6034,7 @@
             "kind": "effet",
             "effet": {
               "type": "grantFavor",
-              "level": "mineure",
+              "niveau": "mineure",
               "owedTo": "l’expert consulté",
               "desc": "Un expert donne rarement son temps : tu lui dois une Faveur.",
               "adapteDe": {
@@ -6071,7 +6071,7 @@
                       -2
                     ]
                   },
-                  "factor": 10
+                  "facteur": 10
                 }
               },
               "label": "Taille du lieu"
@@ -6105,7 +6105,7 @@
               "kind": "effet",
               "effet": {
                 "type": "grantFavor",
-                "level": "mineure",
+                "niveau": "mineure",
                 "owedTo": "l’expert consulté",
                 "desc": "Un expert donne rarement son temps : tu lui dois une Faveur.",
                 "adapteDe": {
@@ -6144,7 +6144,7 @@
               "kind": "effet",
               "effet": {
                 "type": "grantFavor",
-                "level": "mineure",
+                "niveau": "mineure",
                 "owedTo": "l’expert consulté",
                 "desc": "Un expert donne rarement son temps : tu lui dois une Faveur.",
                 "adapteDe": {
@@ -6246,7 +6246,7 @@
                     -2
                   ]
                 },
-                "factor": 10
+                "facteur": 10
               }
             },
             "label": "Taille du lieu"
@@ -6280,7 +6280,7 @@
             "kind": "effet",
             "effet": {
               "type": "grantFavor",
-              "level": "mineure",
+              "niveau": "mineure",
               "owedTo": "l’expert consulté",
               "desc": "Un expert donne rarement son temps : tu lui dois une Faveur.",
               "adapteDe": {
@@ -6319,7 +6319,7 @@
             "kind": "effet",
             "effet": {
               "type": "grantFavor",
-              "level": "mineure",
+              "niveau": "mineure",
               "owedTo": "l’expert consulté",
               "desc": "Un expert donne rarement son temps : tu lui dois une Faveur.",
               "adapteDe": {
@@ -6543,7 +6543,7 @@
             "ops": [
               {
                 "op": "faveurAcquise",
-                "level": "mineure",
+                "niveau": "mineure",
                 "sens": "due",
                 "envers": {
                   "id": "artisan-5e"
@@ -6644,7 +6644,7 @@
             "ops": [
               {
                 "op": "faveurAcquise",
-                "level": "mineure",
+                "niveau": "mineure",
                 "sens": "due",
                 "envers": {
                   "id": "artisan"
@@ -9944,12 +9944,12 @@
                               "of": {
                                 "bonusOf": "sociabilite"
                               },
-                              "factor": {
+                              "facteur": {
                                 "sl": true
                               }
                             }
                           },
-                          "factor": {
+                          "facteur": {
                             "rule": "mendier-heures-par-jour"
                           }
                         }
@@ -10029,7 +10029,7 @@
                               "of": {
                                 "rule": "mendier-surpris-pct"
                               },
-                              "factor": -1
+                              "facteur": -1
                             }
                           }
                         ]
@@ -10118,7 +10118,7 @@
                   "sides": 10
                 }
               },
-              "factor": 12
+              "facteur": 12
             }
           }
         }
@@ -10819,7 +10819,7 @@
                           "sl": true
                         }
                       },
-                      "factor": 10
+                      "facteur": 10
                     }
                   }
                 ]
@@ -10931,7 +10931,7 @@
                     "of": {
                       "mise": true
                     },
-                    "factor": {
+                    "facteur": {
                       "sum": [
                         1,
                         {
@@ -10959,14 +10959,14 @@
                   "of": {
                     "mise": true
                   },
-                  "factor": {
+                  "facteur": {
                     "minimum": 0,
                     "of": {
                       "times": {
                         "of": {
                           "sl": true
                         },
-                        "factor": -1
+                        "facteur": -1
                       }
                     }
                   }
@@ -11977,7 +11977,7 @@
                             "sides": 10
                           }
                         },
-                        "factor": 12
+                        "facteur": 12
                       }
                     }
                   }
@@ -12172,7 +12172,7 @@
                             "sides": 10
                           }
                         },
-                        "factor": 24
+                        "facteur": 24
                       }
                     }
                   }
@@ -12337,7 +12337,7 @@
                             "sides": 10
                           }
                         },
-                        "factor": 240
+                        "facteur": 240
                       }
                     }
                   }
@@ -12542,7 +12542,7 @@
         "ops": [
           {
             "op": "faveurAcquise",
-            "level": "importante",
+            "niveau": "importante",
             "sens": "due"
           },
           {
@@ -13681,7 +13681,7 @@
         "ops": [
           {
             "op": "faveurAcquise",
-            "level": "importante",
+            "niveau": "importante",
             "sens": "due",
             "mecene": true
           }
@@ -18180,7 +18180,7 @@
         "ops": [
           {
             "op": "faveurAcquise",
-            "level": "majeure"
+            "niveau": "majeure"
           }
         ]
       },
@@ -18191,7 +18191,7 @@
         "ops": [
           {
             "op": "faveurAcquise",
-            "level": "majeure",
+            "niveau": "majeure",
             "sens": "due"
           }
         ]

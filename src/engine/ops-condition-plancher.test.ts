@@ -50,7 +50,7 @@ describe('plancher de l’op `condition` : une valeur ≤ 0 ne pose rien', () =>
 });
 
 describe('« un État pour chaque niveau d’échec » : 1 à −0 (LDB 12 l.94), puis un par niveau', () => {
-  const parNiveauDEchec: GameOp = { op: 'condition', id: { id: 'sonne' }, value: { minimum: 1, of: { times: { of: { sl: true }, factor: -1 } } } };
+  const parNiveauDEchec: GameOp = { op: 'condition', id: { id: 'sonne' }, value: { minimum: 1, of: { times: { of: { sl: true }, facteur: -1 } } } };
   it.each([[0, 1], [-1, 1], [-2, 2], [-4, 4]])('DR %i → %i État(s)', (sl, attendu) => {
     const c = combattantDeTest();
     jouer(c, parNiveauDEchec, sl);
@@ -62,7 +62,7 @@ describe('espérance d’une valeur liée (`formulaExpectation`)', () => {
   const lanceur = combattantDeTest({ id: 'l', characteristics: profilDeTest({ 'force-mentale': 60 }) });
   const cible = combattantDeTest({ id: 'c', characteristics: profilDeTest({ 'force-mentale': 30 }) });
   it('une définition vaut l’espérance de sa formule : d10 − BFM de la cible = 5,5 − 3', () => {
-    const n: Formula = { tire: 'n', de: { sum: [{ dice: { n: 1, sides: 10 } }, { times: { of: { surLaCible: { bonusOf: 'force-mentale' } }, factor: -1 } }] } };
+    const n: Formula = { tire: 'n', de: { sum: [{ dice: { n: 1, sides: 10 } }, { times: { of: { surLaCible: { bonusOf: 'force-mentale' } }, facteur: -1 } }] } };
     expect(formulaExpectation(n, lanceur, cat, cible)).toBe(2.5);
   });
 });

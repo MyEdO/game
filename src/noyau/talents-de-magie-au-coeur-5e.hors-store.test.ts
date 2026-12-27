@@ -43,7 +43,7 @@ const INSTINCT = talent('sorcier-instinctif', {
 const FOI = talent('foi-de-test', { rachat: 100, colereAuRachat: true, incompatible: [{ id: 'focalisation', type: 'skill' }], specsSource: 'cultMiracles', combat: { castingKind: 'invocation', apprentissage: { offerts: 1, cout: 100, pas: 100, tranche: 5 } } });
 
 const ops = (...liste: object[]) => ({ kind: 'effet', effet: { type: 'ops', on: 'target', ops: liste } }) as unknown as SpellData['effects'];
-const vise = { range: { kind: 'distance', value: 50, unit: 'm' }, target: { kind: 'combattant' } } as unknown as Partial<SpellData>;
+const vise = { range: { kind: 'distance', value: 50, unite: 'm' }, target: { kind: 'combattant' } } as unknown as Partial<SpellData>;
 const FEU = { domainId: { id: 'feu' } } as Partial<SpellData>;
 const ASSOURDIR = sortDeTest('assourdir', { ...vise, ...FEU, cn: 5, effects: ops({ op: 'condition', id: { id: 'assourdi' }, value: 1 }) });
 const PUISSANT = sortDeTest('puissant', { ...vise, ...FEU, cn: 6, effects: ops({ op: 'condition', id: { id: 'assourdi' }, value: 1 }) });

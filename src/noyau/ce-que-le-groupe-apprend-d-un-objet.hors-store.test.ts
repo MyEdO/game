@@ -103,7 +103,7 @@ const E = (h: Combatant, x: ConnaissanceDObjet, src?: SourceDuFait) => entreeDeF
 function intermede(h: Combatant): Banc {
   const banc = ouvrirLeBanc({ desFixes: true, catalogue: CAT });
   banc.setState({ party: [h], battle: null, pendingCascade: null });
-  banc.setState({ interlude: { weeks: 1, phase: 'activities', perHero: { [h.id]: { left: 3, granted: 3, revenueBrass: 0 } } } });
+  banc.setState({ interlude: { semaines: 1, phase: 'activities', perHero: { [h.id]: { left: 3, granted: 3, revenueBrass: 0 } } } });
   return banc;
 }
 /** Les étapes de cascade de la dernière Activité jouée. */

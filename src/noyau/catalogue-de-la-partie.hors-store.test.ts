@@ -135,7 +135,7 @@ describe('le catalogue de la partie', () => {
     const bibliotheque = composerLeJeu({ regles: {} });
     const mois = bibliotheque['calendarMonths.json'];
     const parties = [15, 23].map((days) => {
-      const catalogue = catalogueDeTest({ ...bibliothequeDe(bibliotheque), 'calendarMonths.json': [mois[0], { ...mois[1], days }] });
+      const catalogue = catalogueDeTest({ ...bibliothequeDe(bibliotheque), 'calendarMonths.json': [mois[0], { ...mois[1], jours: days }] });
       const partie = creerPartie(etatInitialDuJeu(0), { ...ENTREES_DU_BANC, catalogue });
       onTestFinished(() => partie.fermer());
       return { catalogue, partie };

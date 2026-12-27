@@ -221,7 +221,7 @@ describe('l’identité d’emprunt', () => {
   it('à qui tient le Talent en propre, chaque Carrière choisie prête son Statut partout, à son Niveau', () => {
     const [carriere] = catalogueSpecs('talent', TALENT, CATALOGUE);
     const h = { ...de(ouvert()), careerLevel: 2, talents: [{ talentId: TALENT, spec: carriere, times: 1 }] };
-    const attendu = levelsForCareer(carriere, CATALOGUE).find((l) => l.level === 2)!.statut;
+    const attendu = levelsForCareer(carriere, CATALOGUE).find((l) => l.niveau === 2)!.statut;
     expect([identitesDEmprunt(h, [], CATALOGUE), identitesDEmprunt({ ...h, talents: [] }, [], CATALOGUE)]).toEqual([[attendu], []]);
   });
 

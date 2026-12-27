@@ -70,7 +70,7 @@ const CATALOGUE = catalogueAvec({
 const SORTE = idDeFixtureSousCatalogue('serviceDeLieu', BANDE, undefined, CATALOGUE);
 
 /** Le premier jour du mois `mois` (0-based) de l'année 2512. */
-const jour = (mois: number, day = 1): number => fromDate({ year: 2512, mois, day, hour: 8, minute: 0 }, CATALOGUE);
+const jour = (mois: number, day = 1): number => fromDate({ annee: 2512, mois, jour: day, heure: 8, minute: 0 }, CATALOGUE);
 const MARS = jour(2);
 const ICI_MARS = rangDuMois(MARS, CATALOGUE);
 

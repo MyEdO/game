@@ -473,9 +473,9 @@ export function ouvrirLeBati(scene: Scene, pieces: readonly PieceDeBati[], porte
   for (const { id, ajouts = [] } of scene.emprises ?? []) for (const a of ajouts) {
     const niveaux = murs.get(id);
     if ((a.type !== 'porteDeCharge' && a.type !== 'guichet') || !niveaux) continue;
-    const cotes = mursAHauteur(niveaux, a.y + a.hauteur / 2), m = cotes[a.cote], { x, z } = cotes[(a.cote + 1) % cotes.length];
-    const bout = abscisse(m, x, z), centre = bout / 2 - Math.sign(bout) * a.x, gauche = centre - a.largeur / 2, droite = centre + a.largeur / 2, haut = a.y + a.hauteur;
-    m.baies.push(m.ossature || a.type === 'guichet' ? { devant: 0.16, contour: [[gauche, a.y], [droite, a.y], [droite, haut], [gauche, haut]] } : baieDeBalcon(gauche, droite, a.y, a.hauteur));
+    const cotes = mursAHauteur(niveaux, a.y + a.hauteurM / 2), m = cotes[a.cote], { x, z } = cotes[(a.cote + 1) % cotes.length];
+    const bout = abscisse(m, x, z), centre = bout / 2 - Math.sign(bout) * a.x, gauche = centre - a.largeurM / 2, droite = centre + a.largeurM / 2, haut = a.y + a.hauteurM;
+    m.baies.push(m.ossature || a.type === 'guichet' ? { devant: 0.16, contour: [[gauche, a.y], [droite, a.y], [droite, haut], [gauche, haut]] } : baieDeBalcon(gauche, droite, a.y, a.hauteurM));
   }
   for (const [id, tour] of tours) {
     const { cote, niveau, largeurM } = tour.vis;

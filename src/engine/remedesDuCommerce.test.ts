@@ -58,7 +58,7 @@ const livre = (coeur: '4e' | '5e'): Catalogue => catalogueDeTest({
   'trappings.json': [remede],
   'careers.json': [{ id: HERBORISTE, type: 'careers', label: 'Herboriste de test', class: { id: idDeFixtureSousCatalogue('classe', 'classe-de-test', undefined, vide) }, source: CRB }],
   'careerLevels.json': [{
-    id: 'herboriste-de-test-1', type: 'careerLevels', label: 'Cueilleur de test', carriere: { id: HERBORISTE }, level: 1,
+    id: 'herboriste-de-test-1', type: 'careerLevels', label: 'Cueilleur de test', carriere: { id: HERBORISTE }, niveau: 1,
     skills: [], talents: [], characteristics: [], statut: { tier: 'bronze', standing: 2 }, source: CRB,
     trappings: [{ id: REMEDE, choix: true }, { id: REMEDE, choix: true }],
   }],

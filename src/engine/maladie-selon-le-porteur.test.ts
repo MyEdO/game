@@ -14,7 +14,7 @@ import { tickDurations } from './conditions';
 import type { Combatant } from './types';
 
 const source = { book: 'livre-de-base', page: 1 };
-const jours = (plus: number) => ({ dice: { n: 0, sides: 0, plus }, unit: 'days' });
+const jours = (plus: number) => ({ dice: { n: 0, sides: 0, plus }, unite: 'days' });
 const aveugle = (value: number) => [{ op: 'condition', id: { id: 'aveugle' }, value }];
 const est = (id: string) => ({ kind: 'has', who: 'target', what: 'group', ref: { id } });
 const LARMES = 'larmes-fx';

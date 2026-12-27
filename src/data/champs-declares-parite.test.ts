@@ -115,7 +115,7 @@ describe('#1318 E4/C4-δ3 — parité des champs déclarés de la couche activit
   it('MORAL — `paies` : une paie recommandée et une paie gratuite (CTA du Conseil de bord)', () => {
     const { paies } = catalogueDuProcessus()['crew-morale.json'];
     expect(paies.filter((p) => p.recommandee).length).toBeGreaterThan(0);
-    expect(paies.filter((p) => p.mul === 0).length).toBeGreaterThan(0);
+    expect(paies.filter((p) => p.foisLaSolde === 0).length).toBeGreaterThan(0);
   });
 
   it('TESTS D’ÉQUIPAGE — `moraleOnNegativeDR` : exactement Rude épreuve (MDG 14 l.110)', () => {

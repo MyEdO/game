@@ -93,7 +93,7 @@ function pxDesCarrieres(c: Combatant, cat: Catalogue): number {
   const etapes = Object.entries(carrieresAtteintes(c));
   const classe = (id: string) => entreeDe('careers', id, cat)?.class.id;
   return etapes.reduce((px, [id, niveau], i) =>
-    px + (niveau - (premierNiveau(id, cat)?.level ?? 1) + ligneDuHeros(c, id, cat).length - levelsForCareer(id, cat).length) * modeleDe(c).passage.cout
+    px + (niveau - (premierNiveau(id, cat)?.niveau ?? 1) + ligneDuHeros(c, id, cat).length - levelsForCareer(id, cat).length) * modeleDe(c).passage.cout
       + (i === 0 ? 0 : coutDuChangement(c, true, classe(id) === classe(etapes[i - 1][0]))), 0);
 }
 

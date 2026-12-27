@@ -34,15 +34,15 @@ const precipSchema = nommerChamps(z
     /** Dérive du VENT (m/s) dans le plan du sol (`x` = est, `z` = sud). */
     windMs: nommerChamps(z.strictObject({ x: z.number().min(-30).max(30), z: z.number().min(-30).max(30) }), { x: { label: 'abscisse' }, z: { label: 'axe sud' } }),
     /** Largeur et longueur (m) d'une particule — la longueur court dans le sens de la chute. */
-    widthM: z.number().gt(0).max(1),
-    lengthM: z.number().gt(0).max(4),
+    largeurM: z.number().gt(0).max(1),
+    longueurM: z.number().gt(0).max(4),
     /** Hauteur (m) du PLAFOND de semis au-dessus du sol : le volume où les particules vivent. */
     ceilingM: z.number().gt(0).max(60),
-    color: couleurHexSchema,
+    couleur: couleurHexSchema,
     opacity: z.number().gt(0).max(1),
   })
-  .refine((p) => p.lengthM >= p.widthM, {
-    message: 'precip : `lengthM` ≥ `widthM` — une particule s’étire dans le sens de sa chute, elle n’est jamais plus large que longue',
+  .refine((p) => p.longueurM >= p.largeurM, {
+    message: 'precip : `longueurM` ≥ `largeurM` — une particule s’étire dans le sens de sa chute, elle n’est jamais plus large que longue',
   })
   .refine((p) => Math.hypot(p.windMs.x, p.windMs.z) < p.fallMs, {
     message: 'precip : la dérive du vent doit rester SOUS la vitesse de chute — au-delà, la précipitation file à l’horizontale et ne touche plus le sol',
@@ -50,17 +50,17 @@ const precipSchema = nommerChamps(z
   density: { label: 'densité' },
   fallMs: { label: 'vitesse de chute en mètres par seconde' },
   windMs: { label: 'vent en mètres par seconde' },
-  widthM: { label: 'largeur en mètres' },
-  lengthM: { label: 'longueur en mètres' },
+  largeurM: { label: 'largeur en mètres' },
+  longueurM: { label: 'longueur en mètres' },
   ceilingM: { label: 'plafond en mètres' },
-  color: { label: 'couleur' },
+  couleur: { label: 'couleur' },
   opacity: { label: 'opacité' },
 });
 
 /** #1247 — BRUME MONDE d'un type de météo : des nappes horizontales translucides posées à des cotes
  *  fixes au-dessus du sol (`meteoSurLesBandes`, `src/noyau/monde/meteo.ts`).
  *
- *  RÉFÉRENCE de `hM` : cote ABSOLUE monde, comptée au-dessus du sol le plus BAS de l'emprise de la
+ *  RÉFÉRENCE de `hauteurM` : cote ABSOLUE monde, comptée au-dessus du sol le plus BAS de l'emprise de la
  *  carte (`sceneGroundSpan`). Une carte à fort relief a donc des nappes qui rasent ses creux et enterrent
  *  ses sommets : c'est le prix d'une cote unique par scène, et c'est mesurable à l'authoring.
  *
@@ -70,14 +70,14 @@ const precipSchema = nommerChamps(z
  *  supprime, elle ne s'écrit pas `alpha: 0`). */
 const brumeSchema = nommerChamps(z
   .strictObject({
-    color: couleurHexSchema,
+    couleur: couleurHexSchema,
     layers: z
       .array(
         nommerChamps(z.strictObject({
           /** Cote (m) de la nappe au-dessus du sol le plus BAS de la carte. */
-          hM: z.number().min(0).max(60),
+          hauteurM: z.number().min(0).max(60),
           alpha: z.number().gt(0).max(1),
-        }), { hM: { label: 'hauteur en mètres' }, alpha: { label: 'opacité' } }),
+        }), { hauteurM: { label: 'hauteur en mètres' }, alpha: { label: 'opacité' } }),
       )
       .min(1)
       .max(4),
@@ -85,10 +85,10 @@ const brumeSchema = nommerChamps(z
      *  1 = portée intacte. Multiplie le début et la fin de la brume dans `lumiereDeLaScene`. */
     povTightenK: z.number().gt(0).max(1).optional(),
   })
-  .refine((b) => b.layers.every((l, i) => i === 0 || l.hM > b.layers[i - 1].hM), {
-    message: 'brume : les cotes `hM` doivent croître STRICTEMENT — deux nappes à la même cote ne se trient pas',
+  .refine((b) => b.layers.every((l, i) => i === 0 || l.hauteurM > b.layers[i - 1].hauteurM), {
+    message: 'brume : les cotes `hauteurM` doivent croître STRICTEMENT — deux nappes à la même cote ne se trient pas',
   }), {
-  color: { label: 'couleur' },
+  couleur: { label: 'couleur' },
   layers: { label: 'couches' },
   povTightenK: { label: 'facteur de réduction de portée' },
 });

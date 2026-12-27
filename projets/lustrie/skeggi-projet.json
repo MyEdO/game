@@ -24414,7 +24414,7 @@
          "h": 5
         }
        ],
-       "levels": 1,
+       "niveaux": 1,
        "profile": "gable",
        "pitchDeg": 52,
        "material": {
@@ -24996,7 +24996,7 @@
           "kind": "effet",
           "effet": {
            "type": "rest",
-           "days": 1,
+           "jours": 1,
            "lodging": "auberge"
           }
          }
@@ -46998,7 +46998,7 @@
          "h": 4
         }
        ],
-       "levels": 1,
+       "niveaux": 1,
        "profile": "gable",
        "pitchDeg": 50,
        "material": {
@@ -47017,7 +47017,7 @@
          "h": 4
         }
        ],
-       "levels": 1,
+       "niveaux": 1,
        "profile": "hip",
        "pitchDeg": 45,
        "material": {
@@ -55379,7 +55379,7 @@
          "h": 4
         }
        ],
-       "levels": 1,
+       "niveaux": 1,
        "profile": "gable",
        "pitchDeg": 55,
        "material": {
@@ -61691,7 +61691,7 @@
          "h": 4
         }
        ],
-       "levels": 1,
+       "niveaux": 1,
        "profile": "gable",
        "pitchDeg": 60,
        "material": {
@@ -72826,7 +72826,7 @@
          "h": 4
         }
        ],
-       "levels": 1,
+       "niveaux": 1,
        "profile": "gable",
        "pitchDeg": 55,
        "material": {
@@ -72845,7 +72845,7 @@
          "h": 4
         }
        ],
-       "levels": 1,
+       "niveaux": 1,
        "profile": "gable",
        "pitchDeg": 50,
        "material": {
@@ -81001,7 +81001,7 @@
          "h": 4
         }
        ],
-       "levels": 1,
+       "niveaux": 1,
        "profile": "gable",
        "pitchDeg": 57,
        "material": {
@@ -81020,7 +81020,7 @@
          "h": 4
         }
        ],
-       "levels": 1,
+       "niveaux": 1,
        "profile": "hip",
        "pitchDeg": 45,
        "material": {
@@ -84541,7 +84541,7 @@
          "h": 4
         }
        ],
-       "levels": 1,
+       "niveaux": 1,
        "profile": "gable",
        "pitchDeg": 58,
        "material": {
@@ -84560,7 +84560,7 @@
          "h": 4
         }
        ],
-       "levels": 1,
+       "niveaux": 1,
        "profile": "gable",
        "pitchDeg": 58,
        "material": {

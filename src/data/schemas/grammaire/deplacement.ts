@@ -28,8 +28,8 @@ import { entreeDe } from '../catalogue/catalogue';
 export const voieDuVehiculeSchema = structureDuDomaine(nommerChamps(z.strictObject({
   voie: ref('voieDeDeplacement'),
   m: z.number().positive().optional(),
-  lengthM: z.number().int().positive().optional(),
-}), { voie: { label: 'voie' }, m: { label: 'Mouvement' }, lengthM: { label: 'longueur en mètres' } }), { raison: 'les voies que parcourt un véhicule du catalogue', ticket: 7491 });
+  longueurM: z.number().int().positive().optional(),
+}), { voie: { label: 'voie' }, m: { label: 'Mouvement' }, longueurM: { label: 'longueur en mètres' } }), { raison: 'les voies que parcourt un véhicule du catalogue', ticket: 7491 });
 
 /** Les bords d'un véhicule, que ses stations nomment. */
 export const BORDS_DU_VEHICULE = { collection: 'bords', catalogue: 'bords du véhicule' } as const satisfies PorteeLocale;

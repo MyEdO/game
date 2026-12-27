@@ -130,7 +130,7 @@ it('l’inspecteur offre un véhicule du catalogue de la session et le geste val
 it('le pinceau d’arête propose les murs du seul catalogue de la session', () => {
   const id = 'mur-prive-du-quai';
   const mur = {
-    id, type: 'structures', label: 'Mur du quai', kind: 'mur', char: { BE: 2, B: 8 }, traits: [], taille: 'grande',
+    id, type: 'structures', label: 'Mur du quai', kind: 'mur', char: { BE: 2, B: 8 }, traits: [], size: 'grande',
     source: { book: 'livre-de-base', page: 294 },
   } satisfies NonNullable<LivreDeTest['structures.json']>[number];
   const a = catalogueDeTest({ 'structures.json': [mur] });
@@ -404,7 +404,7 @@ describe('les fiches qu’un personnage nomme se lisent sous le catalogue de la 
     const [id, niveau] = Object.entries(FICHE_DE_HEROS_DE_TEST.carrieres).slice(-1)[0];
     const s = ouverteSous(undefined, bassin({ id: 'h', kind: 'personnage', pos: { x: 1, y: 1 }, heros: FICHE_DE_HEROS_DE_TEST }), 'h');
     const statut = inspecteurDeLaSession(s).find((el) => el.id === 'profil/statut');
-    const atteint = levelsForCareer(id).find((l) => l.level === niveau)!;
+    const atteint = levelsForCareer(id).find((l) => l.niveau === niveau)!;
     expect(statut && 'texte' in statut ? statut.texte : undefined).toBe(t('ecran.editeur.profil.statut', { niveau: atteint.label, statut: libelleDuStatut(atteint.statut) }));
   });
 

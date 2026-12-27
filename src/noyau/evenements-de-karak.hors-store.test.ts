@@ -117,7 +117,7 @@ describe('la table et l’accueil du karak (LSS 40 l.7-11 ; LSS 41 l.7)', () => 
   it('sous la règle des exceptions, l’humain construit son invention et garde la progression de sa Faveur (LDB 23 l.149)', () => {
     const { regle } = FACTION.accueil!.exceptions!;
     const banc = auKarak(aLOp('attrMod'), [heros('Humain', 'humains-reiklander')], undefined, 50, ({ setState }) => setState({
-      favors: [{ id: 'f', heroId: 'Humain', level: 'majeure', sens: 'due', owedTo: 'X', desc: '', progress: 1 }],
+      favors: [{ id: 'f', heroId: 'Humain', niveau: 'majeure', sens: 'due', owedTo: 'X', desc: '', progress: 1 }],
     }), catalogueDuBanc({ [regle.id]: true }));
     const s = banc.getState();
     const invention = s.party.map((x) => ({ ...x, ouvrages: [ouvrageDObjet('dague', { aConstruire: true })] }));
@@ -172,7 +172,7 @@ describe('les Revenus de la période (LSS 41 l.9, l.33, l.53, l.97, l.101)', () 
       const joue = auKarak(r, [heros('Guerrier')]);
       pratiquer(joue.getState, 'Guerrier', ost.id);
       jeter(joue, de);
-      expect(joue.getState().favors!.map((f) => [f.heroId, f.level, f.sens])).toEqual([['Guerrier', 'majeure', sens]]);
+      expect(joue.getState().favors!.map((f) => [f.heroId, f.niveau, f.sens])).toEqual([['Guerrier', 'majeure', sens]]);
     }
   });
 
@@ -248,6 +248,6 @@ describe('la chasse aux gobelins perdue (LSS 41 l.69)', () => {
   it.each([[20, 19, 0], [0, 0, 1]])('%i CO en bourse : il en reste %i, et %i Faveur due', (avant, apres, faveurs) => {
     const nain = withBourseMoney(heros('Nain'), { gold: avant, silver: 0, brass: 0 }, idsDeTest);
     const banc = auKarak(r(), [nain], undefined, 99);
-    expect([toBrass(bourseOf(h(banc, 'Nain'))), (banc.getState().favors ?? []).filter((f) => f.sens === 'due' && f.level === 'mineure').length]).toEqual([apres * 240, faveurs]);
+    expect([toBrass(bourseOf(h(banc, 'Nain'))), (banc.getState().favors ?? []).filter((f) => f.sens === 'due' && f.niveau === 'mineure').length]).toEqual([apres * 240, faveurs]);
   });
 });
