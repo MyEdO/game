@@ -289,6 +289,8 @@ const doc = document(
   {
     /** LDB 60 l.9/l.40 ; LDB 62 l.217/l.309 ; LDB 63 l.68/l.80 */
     polarite: polariteSchema,
+    /** #7946 */
+    foundry: z.string().min(1).optional(),
     /** Id de `qualitySubtypes.json` ; `null` = aucun sous-type. */
     subType: z.enum(['arme', 'armure', 'objet', 'particularite', 'boisson']).nullable(),
     /** ADE II 04 l.216, l.239, l.266-270 */
@@ -333,6 +335,7 @@ const doc = document(
   },
   {
     polarite: { label: 'Polarité', hint: 'Atout ou Défaut' },
+    foundry: { label: 'Clé Foundry', hint: 'Clé que lui donne le système « wfrp4e » de Foundry VTT ; vide : il ne le connaît pas' },
     subType: { label: 'Sous-type', hint: 'Arme, armure, objet, ou Particularité, Malédiction et histoire d’un artefact, ou boisson' },
     ...LIBELLES_DES_DONS,
     selonLObjet: { label: 'Selon l’objet', inverseCodex: { type: 'quality', detail: 'Selon l’objet' }, hint: 'Ce que la Qualité ajoute ou retire à un objet de ce type, de ces Groupes ou de ce nombre d’exemplaires' },

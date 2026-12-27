@@ -12,7 +12,9 @@ import {
   type Renvoyable,
 } from '../noyau';
 import { bibliothequeDe } from '../data/schemas/catalogue/catalogue';
+import { avecSigne } from '../lib/avecSigne';
 import type { Apercu } from './elements';
+import { tableDuLivre, type TableDuLivre } from './texteDuLivre';
 
 /** Le renvoi d'un terme de la fiche au catalogue : sa catégorie et son id. */
 export interface Renvoi { categorie: string; id: string }
@@ -105,12 +107,24 @@ const fois = (n: number): string | undefined => (n > 1 ? t('ecran.fiche.nombre',
 /** `md` sans ses marques de gras et d'italique. */
 export const nu = (md: string): string => md.replace(/\*\*([^*]+)\*\*/g, '$1').replace(/\*([^*\s][^*]*)\*/g, '$1');
 
-/** Le texte `md` à la longueur `l` : sa première phrase, son premier paragraphe, ou entier. */
+/** Les blocs de la description `md` : chaque table du livre à part, le texte entre elles d'un seul tenant. */
+const blocsDeLaDescription = (md: string): (string | TableDuLivre)[] => md.split(/\n{2,}/).reduce<(string | TableDuLivre)[]>((blocs, bloc) => {
+  const lue = tableDuLivre(bloc) ?? nu(bloc);
+  const dernier = blocs[blocs.length - 1];
+  if (typeof lue === 'string' && typeof dernier === 'string') return [...blocs.slice(0, -1), `${dernier}\n\n${lue}`];
+  return [...blocs, lue];
+}, []);
+
+/** La description `md` en texte sans marque, chaque rangée de ses tables dite par ses têtes. */
+const enClair = (md: string): string => blocsDeLaDescription(md).map((b) => (typeof b === 'string' ? b
+  : b.rows.map((r) => r.map((v, k) => `${b.headers[k]} ${v}`.trim()).filter(Boolean).join(', ')).join(' ; '))).join(' ');
+
+/** Le texte `md` à la longueur `l` : sa première phrase (sa table, s'il s'ouvre par elle), son premier paragraphe, ou entier. */
 export function coupe(md: string, l: Longueur): string {
   const texte = md.trim();
   if (l === 'complet') return texte;
   const paragraphe = texte.split(/\n\s*\n/)[0];
-  if (l === 'paragraphe') return paragraphe;
+  if (l === 'paragraphe' || tableDuLivre(paragraphe)) return paragraphe;
   return /^[\s\S]*?[.!?…»](?=\s+[«(A-ZÀ-ÖØ-Þ]|\s*$)/.exec(paragraphe)?.[0] ?? paragraphe;
 }
 
@@ -125,14 +139,25 @@ const rangesSousLeurListe = (liste: FicheDuPorteur['sorts'], c: Complements): En
   groupe: c.listesDeSorts.find((l) => x.renvoi && l.ids.includes(x.renvoi.id))?.libelle ?? '',
 })).sort((a, b) => c.listesDeSorts.findIndex((l) => l.libelle === a.groupe) - c.listesDeSorts.findIndex((l) => l.libelle === b.groupe));
 
-/** Les Atouts et défauts des armes et des armures portées de `f`, chacun une fois. */
+/** Les Atouts et défauts des armes et des armures portées de `f`, chacun une fois, avec ce qui les porte. */
 function atoutsEtDefauts(f: FicheDuPorteur, c: Complements): Entree[] {
-  const vus = new Map<string, Entree>();
-  for (const q of [...f.armes.flatMap((a) => a.qualites), ...c.armures.flatMap((a) => a.qualites)]) {
-    const cle = q.renvoi ? `${q.renvoi.categorie}:${q.renvoi.id}` : q.libelle;
-    if (!vus.has(cle)) vus.set(cle, { nom: q.libelle, renvoi: q.renvoi, sorteDeDescription: 'qualites' });
+  const vus = new Map<string, { renvoi: Renvoi | null; porteurs: Map<string, Renvoi | null> }>();
+  for (const { libelle, renvoi, qualites } of [...f.armes, ...c.armures]) for (const q of qualites) {
+    const vu = vus.get(q.libelle) ?? { renvoi: q.renvoi, porteurs: new Map() };
+    vu.porteurs.set(libelle, renvoi);
+    vus.set(q.libelle, vu);
   }
-  return [...vus.values()];
+  return [...vus].map(([nom, { renvoi, porteurs }]) => ({
+    nom, renvoi, sorteDeDescription: 'qualites', precision: precisionDe([], [...porteurs].map(([libelle, r]) => ({ libelle, renvoi: r }))),
+  }));
+}
+
+/** Ce que la charge de `f` ôte à son profil, qui le compte déjà ; rien s'il n'est pas Surchargé. LDB 61 l.35-44 ; VDM 13 l.505 */
+function surcharge(f: FicheDuPorteur): Entree[] {
+  const agilite = f.caracteristiques.find((x) => x.cle === 'agilite');
+  const ote = [[agilite?.libelle, f.chargeSurLAgilite], ['Mouvement', f.chargeSurLeMouvement]] as const;
+  const malus = ote.flatMap(([libelle, n]) => (libelle && n ? [`${libelle} ${avecSigne(n)}`] : []));
+  return malus.length ? [{ nom: 'Surchargé', precision: precisionDe([...malus, 'déjà comptés au profil']) }] : [];
 }
 
 /** L'ordre du statbloc imprimé, par le nom. */
@@ -141,6 +166,7 @@ const parNom = (a: Entree, b: Entree): number => a.nom.localeCompare(b.nom, 'fr'
 /** Les sections de la fiche, dans l'ordre du statbloc, chacune sous le bandeau de sa clé du catalogue ou son titre, et
  *  ses entrées ; Atouts et défauts si l'auteur en veut les descriptions. */
 const SECTIONS_DE_LA_FICHE: readonly (readonly [string, MsgKey | string, (f: FicheDuPorteur, c: Complements, d: Descriptions) => Entree[]])[] = [
+  ['charge', 'ecran.bien.encombrement', surcharge],
   ['attaques', 'ecran.statbloc.attaques', (f) => f.armes.map((a) => ({ nom: a.libelle, renvoi: a.renvoi, precision: precisionDe([`${t('ecran.statbloc.test')} ${a.valeur}`, ...weaponStatParts(a.profil)], a.qualites) }))],
   ['armure', 'ecran.statbloc.armure', (f, c) => [
     ...(c.bonusDEndurance === undefined ? [] : [{ nom: 'Bonus d’Endurance', valeur: c.bonusDEndurance }]),
@@ -188,7 +214,7 @@ export interface Habillage { sousTitre?: string; apparence?: string; description
 const enLigne = (e: Entree, c: Complements, d: Descriptions): string => {
   const desc = descriptionDe(e, c, d);
   const precision = e.precision?.termes.map((x) => x.libelle).join(e.precision.sep);
-  return [e.nom, e.valeur === undefined ? '' : ` ${e.valeur}`, precision ? ` (${precision})` : '', desc ? ` : ${nu(desc)}` : ''].join('');
+  return [e.nom, e.valeur === undefined ? '' : ` ${e.valeur}`, precision ? ` (${precision})` : '', desc ? ` : ${enClair(desc)}` : ''].join('');
 };
 /** Les entrées `liste` d'une section en texte : chaque groupe « Groupe : a, b », les autres à la suite. */
 function enTexte(liste: readonly Entree[], c: Complements, d: Descriptions): string {
@@ -221,7 +247,8 @@ export function ficheEnTexte(f: FicheDuPorteur, markdown = false, h: Habillage =
   ].join('\n');
 }
 
-interface LigneImprimee { libelle?: string; texte: string; retrait?: boolean }
+/** Une ligne d'une rubrique imprimée : son texte sous son libellé, en retrait, ou une table du livre. */
+type LigneImprimee = { libelle?: string; texte: string; retrait?: boolean } | { table: TableDuLivre };
 export interface EncadreImprime {
   nom: string;
   sousTitres: string[];
@@ -242,6 +269,15 @@ export function blocsDe(liste: readonly Entree[]) {
   return blocs;
 }
 
+/** Les lignes imprimées de `nom` : ses `faits`, le texte de sa description à leur suite, ses tables à part. */
+function lignesImprimees(nom: string, faits: readonly string[], desc = '', retrait = false): LigneImprimee[] {
+  const [premier, ...suite] = desc ? blocsDeLaDescription(desc) : [];
+  const enTete = typeof premier === 'string';
+  const texte = [...faits, ...(enTete ? [premier] : [])].join(' · ');
+  return [texte ? { libelle: nom, texte, retrait } : { texte: nom, retrait },
+    ...(enTete || premier === undefined ? suite : [premier, ...suite]).map((b) => (typeof b === 'string' ? { texte: b, retrait } : { table: b }))];
+}
+
 /** Le document de l'impression et du presse-papiers, avec les mêmes choix de contenu que la fiche. */
 export function contenuSurPapier(f: FicheDuPorteur, h: Habillage = {}, c: Complements = SANS_COMPLEMENT): EncadreImprime {
   const d = h.descriptions ?? DESCRIPTIONS_D_OFFICE;
@@ -260,13 +296,12 @@ export function contenuSurPapier(f: FicheDuPorteur, h: Habillage = {}, c: Comple
         lignes.push({ libelle: b[0].groupe, texte: b.map((e) => e.nom).join(', ') });
         for (const e of b) {
           const desc = descriptionDe(e, c, d);
-          if (desc) lignes.push({ libelle: e.nom, texte: nu(desc), retrait: true });
+          if (desc) lignes.push(...lignesImprimees(e.nom, [], desc, true));
         }
       } else {
         const desc = descriptionDe(b, c, d);
         const precision = b.precision?.termes.map((x) => x.libelle).join(b.precision.sep);
-        const contenu = [b.valeur, precision, desc && nu(desc)].filter((x) => x !== undefined && x !== '').join(' · ');
-        lignes.push(contenu ? { libelle: b.nom, texte: contenu } : { texte: b.nom });
+        lignes.push(...lignesImprimees(b.nom, [b.valeur, precision].flatMap((x) => (x === undefined || x === '' ? [] : [String(x)])), desc));
       }
     }
     rubriques.push({ titre: bandeau, lignes });

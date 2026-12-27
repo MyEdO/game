@@ -201,8 +201,8 @@ export function montreLaFiche(racine: HTMLElement, ent: SceneEntity): void {
   const sections = attendu(f, ent);
   expect([...fiche.querySelectorAll('[data-section="attaques"] [data-primitive="ligneDeListe"]')].map((l) => texteDe(l)?.match(/Test (\d+)/)?.[1]), 'Test de chaque attaque').toEqual(f.armes.map((a) => String(a.valeur)));
   const groupees = { sorts: f.sorts, prieres: f.prieres };
-  expect([...fiche.querySelectorAll<HTMLElement>('section[data-section]')].map((s) => s.dataset.section)).toEqual(['attaques', 'armure', 'traits', 'mutations', 'competences', 'talents', 'sorts', 'prieres', 'possessions']
-    .filter((k) => (k in groupees ? groupees[k as keyof typeof groupees].length : sections[k].noms.length)));
+  expect([...fiche.querySelectorAll<HTMLElement>('section[data-section]')].map((s) => s.dataset.section)).toEqual([...(f.chargeSurLAgilite || f.chargeSurLeMouvement ? ['charge'] : []), ...['attaques', 'armure', 'traits', 'mutations', 'competences', 'talents', 'sorts', 'prieres', 'possessions']
+    .filter((k) => (k in groupees ? groupees[k as keyof typeof groupees].length : sections[k].noms.length))]);
   for (const [cle, liste] of Object.entries(groupees)) {
     expect([...fiche.querySelectorAll(`[data-section="${cle}"] .groupe-de-termes [data-renvoi]`)].map(texteDe).sort(), cle).toEqual(liste.map((x) => x.libelle).sort());
   }

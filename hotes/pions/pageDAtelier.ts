@@ -24,6 +24,7 @@ import { monterLesPlateaux } from './plateaux';
 import { plateauxDesProjets, type PaquetLu, type PlateauDuProjet } from '../../src/hote/plateauxDesProjets';
 
 export { motsDuFiltre, pourLeFiltre } from '../kit/saisies';
+export { texteDuCatalogue } from './ficheDePnj';
 export type { FicheDuCatalogue, FaitDuCatalogue, SectionsDuCatalogue } from './ficheDePnj';
 export type { BaseDuPersonnage, ListeDAtelier } from './saisieDAtelier';
 export type { BilanDeLaRencontre } from './rencontresDAtelier';
@@ -85,6 +86,8 @@ export interface ProjetDAtelier extends Pick<Gestes, 'saisir' | 'fiche'> {
   };
   creation: (sorte: SorteDeCreation) => Pick<CreationAMener, 'partie' | 'brouillon'> & { garder: (rendu: CreationAMener['brouillon']) => void };
   exporter: (tout: boolean) => { nom: string; contenu: string };
+  /** La fiche ouverte au format de Foundry VTT ; `undefined` si elle comporte des erreurs. */
+  exporterPourFoundry: () => { nom: string; contenu: string } | undefined;
   fiches: (selection: boolean) => EncadreDAtelier[];
 }
 
@@ -448,6 +451,12 @@ function monterLAtelier(racine: HTMLElement, projet: ProjetDAtelier) {
           const fichier = projet.exporter(action === 'exporterTout');
           telecharger(fichier.nom, fichier.contenu);
           return dire('Fichier téléchargé');
+        }
+        case 'exporterPourFoundry': {
+          const fichier = projet.exporterPourFoundry();
+          if (!fichier) return dire('La fiche comporte des erreurs. Corrigez-la avant de l’exporter.');
+          telecharger(fichier.nom, fichier.contenu);
+          return dire('Fichier téléchargé : dans Foundry, créez un acteur PNJ, puis clic droit et Importer les données.');
         }
         case CHOISIR_LE_THEME:
           choisirLeTheme(saisie.k!);

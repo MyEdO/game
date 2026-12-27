@@ -188,7 +188,8 @@ function gestesDeLaFiche({ neuve, duHasard }: FicheOuverte): Pick<VueDeLAtelier[
   ];
   const autres: (GesteDeLAtelier | false)[] = [
     { a: 'imprimer', libelle: 'Imprimer' }, { a: 'copierTexte', libelle: 'Copier le texte' }, { a: 'copierMarkdown', libelle: 'Copier en Markdown' },
-    { a: 'copierPourWord', libelle: 'Copier pour Word' }, { a: 'troupe', libelle: 'Garder en troupe…', titre: 'Plusieurs exemplaires d’un coup, aux noms et profils variés' },
+    { a: 'copierPourWord', libelle: 'Copier pour Word' },
+    { a: 'exporterPourFoundry', libelle: 'Exporter pour Foundry', titre: 'Un fichier JSON pour le système Warhammer de Foundry VTT' }, { a: 'troupe', libelle: 'Garder en troupe…', titre: 'Plusieurs exemplaires d’un coup, aux noms et profils variés' },
     !neuve && { a: 'supprimer', libelle: 'Supprimer' },
   ];
   return { retour: { a: 'liste', libelle: 'Liste' }, gestes: gestes.filter((g) => g !== false), menu: { nom: 'Autres gestes', gestes: autres.filter((g) => g !== false) } };

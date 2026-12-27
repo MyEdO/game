@@ -4,19 +4,24 @@ import { renvoi } from '../kit/compendium';
 import { monnaie } from '../kit/figures';
 import { apercuDe, esc } from '../kit/kit';
 import { ligneDeListe, puce } from '../kit/listes';
+import { enLigne, prose } from '../kit/pages';
 import { tableauDeSaisie } from '../kit/saisies';
 import { etiquette, ligne, nom, rubrique, sousTitre } from '../kit/textes';
 import { t } from '../../src/i18n';
+import { tableDuLivre } from '../../src/hote/texteDuLivre';
 import {
-  apercuDuTerme, blocsDe, colonnes, contenuSurPapier, descriptionDe, DESCRIPTIONS_D_OFFICE, nu, SANS_COMPLEMENT, sections, SORTES_DE_PIECES,
+  apercuDuTerme, blocsDe, colonnes, contenuSurPapier, descriptionDe, DESCRIPTIONS_D_OFFICE, SANS_COMPLEMENT, sections, SORTES_DE_PIECES,
   type Complements, type Descriptions, type Entree, type Habillage, type Renvoi,
 } from '../../src/hote/ficheDePnj';
 
 type Fiche = Parameters<typeof colonnes>[0];
 
-/** Le texte Markdown `md` du catalogue en paragraphes, son gras et son italique rendus, échappé. */
-const prose = (md: string): string => md.split(/\n{2,}/).map((p) => `<p>${esc(p.trim())
-  .replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>').replace(/\*([^*\s][^*]*)\*/g, '<i>$1</i>').replace(/\n/g, '<br>')}</p>`).join('');
+/** Le texte Markdown `md` du catalogue, `cle` au relevé : ses paragraphes, ses listes et ses tables (`tableDuLivre`). */
+export const texteDuCatalogue = (md: string, cle: string): string => prose([md], cle, { table: tableDuLivre });
+
+/** La description `desc` de `nom` : en ligne si elle tient en un paragraphe, en blocs sinon. */
+const descriptionEnHtml = (nom: string, desc: string): string =>
+  `<span class="description">${/\n{2,}/.test(desc) || tableDuLivre(desc) ? texteDuCatalogue(desc, nom) : enLigne(desc)}</span>`;
 
 /** Le terme `libelle` en HTML : s'il renvoie au catalogue, son aperçu au survol, sa fiche au clic (`data-renvoi`). */
 function terme(libelle: string, r: Renvoi | null | undefined, c: Complements): string {
@@ -41,10 +46,10 @@ function lignesDe(liste: readonly Entree[], c: Complements, d: Descriptions): st
   return blocsDe(liste).map((b) => {
     if (!Array.isArray(b)) {
       const desc = descriptionDe(b, c, d);
-      const precision = [b.precision?.termes.map((x) => terme(x.libelle, x.renvoi, c)).join(b.precision.sep), desc ? `<span class="description">${esc(nu(desc))}</span>` : ''].filter(Boolean).join('<br>');
+      const precision = [b.precision?.termes.map((x) => terme(x.libelle, x.renvoi, c)).join(b.precision.sep), desc ? descriptionEnHtml(b.nom, desc) : ''].filter(Boolean).join('<br>');
       return ligneDeListe({ marque: puce(), nom: terme(b.nom, b.renvoi, c), precision, fin: b.valeur === undefined ? '' : etiquette({ texte: esc(b.valeur), variante: 'compte' }) });
     }
-    const descriptions = b.flatMap((e) => { const desc = descriptionDe(e, c, d); return desc ? [`<p class="description"><b>${esc(e.nom)} :</b> ${esc(nu(desc))}</p>`] : []; });
+    const descriptions = b.flatMap((e) => { const desc = descriptionDe(e, c, d); return desc ? [`<div class="description-de-terme"><b>${esc(e.nom)} :</b> ${descriptionEnHtml(e.nom, desc)}</div>`] : []; });
     return `<div class="groupe-de-termes">${b[0].groupe ? `<b>${esc(b[0].groupe)} :</b> ` : ''}${b.map((e) => terme(e.nom, e.renvoi, c)).join(', ')}${descriptions.join('')}</div>`;
   }).join('');
 }
@@ -88,9 +93,9 @@ export interface FicheDuCatalogue {
 export function ficheDuCatalogue(f: FicheDuCatalogue): string {
   const faits = f.faits.map(([libelle, v]) => ligne({ libelle: esc(libelle), valeur: typeof v === 'string' ? esc(v) : pieces(v) })).join('');
   const corps = (f.sections ?? []).map((s) => ('texte' in s
-    ? `<div class="qualite"><b>${esc(s.titre)}</b> ${prose(s.texte)}</div>`
+    ? `<div class="qualite"><b>${esc(s.titre)}</b> ${texteDuCatalogue(s.texte, s.titre)}</div>`
     : `<div class="niveau"><div class="rub">${esc(s.titre)}</div>${s.lignes.map(([l, v]) => ligne({ libelle: esc(l), valeur: esc(v), variante: 'empilee' })).join('')}</div>`)).join('');
   return `<div class="fiche-du-codex">${nom({ texte: esc(f.titre), taille: 'petit' })}${faits}${f.profil ? tableauDuProfil(f.profil) : ''}${
     f.traits?.length ? ligne({ libelle: 'Traits', valeur: esc(f.traits.join(', ')) }) : ''}${corps}${
-    f.texte ? `<div class="texte">${prose(f.texte)}</div>` : ''}${f.source ? sousTitre({ texte: esc(f.source) }) : ''}</div>`;
+    f.texte ? `<div class="texte">${texteDuCatalogue(f.texte, 'texte')}</div>` : ''}${f.source ? sousTitre({ texte: esc(f.source) }) : ''}</div>`;
 }

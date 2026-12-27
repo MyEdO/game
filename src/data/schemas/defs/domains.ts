@@ -85,6 +85,8 @@ const doc = document(
     armureIgnoree: z.array(matiereDArmureSchema).min(1).optional(),
     /** #3771 */
     couleur: couleurHexSchema.optional(),
+    /** #7946 */
+    foundry: z.string().min(1).optional(),
     /** #3771 */
     rendu: ref('rendu').optional(),
 
@@ -203,6 +205,7 @@ const doc = document(
     sansComposant: { label: 'Sans composant', hint: 'Aucun composant ne protège l’incantation des Sorts du Domaine' },
     surmenage: { label: 'Surmenage magique', hint: 'Ce qu’une Surincantation excessive fait risquer au lanceur' },
     armureIgnoree: { label: 'Matières d’armure sans malus', hint: 'Les matières d’armure qui ne pénalisent pas l’Incantation et la Focalisation des Sorts du Domaine' },
+    foundry: { label: 'Clé Foundry', hint: 'Clé que lui donne le système « wfrp4e » de Foundry VTT ; vide : il ne le connaît pas' },
     couleur: { label: 'Teinte des effets', hint: 'Teinte `#rrggbb` des effets visuels d’un Sort du Domaine, à la place de celle de son rendu' },
     rendu: { label: 'Rendu des Sorts', hint: 'Rendu visuel et sonore d’un Sort du Domaine (`rendus.json`), à défaut celui des Sorts des Vents' },
     arcane: { label: 'Magie des Arcanes : Type de Souffle', hint: 'Domaine ouvert via le Talent Magie des Arcanes ; Type du sort Souffle (LDB 47 l.509)' },

@@ -252,7 +252,7 @@ describe('chaque geste à sa seule place', () => {
     const racine = page();
     presser(racine, 'auHasard');
     const zone = (sel: string) => [...gestes($(racine, sel)!)];
-    expect(zone('.zone-gestes')).toEqual(['liste', 'garder', 'unAutre', 'modifier', 'imprimer', 'copierTexte', 'copierMarkdown', 'copierPourWord', 'troupe']);
+    expect(zone('.zone-gestes')).toEqual(['liste', 'garder', 'unAutre', 'modifier', 'imprimer', 'copierTexte', 'copierMarkdown', 'copierPourWord', 'exporterPourFoundry', 'troupe']);
     garder(racine);
     presser(racine, 'terminer');
     const zones = {
@@ -262,7 +262,7 @@ describe('chaque geste à sa seule place', () => {
       tete: ['lieu', 'importerFichier', 'exporterTout', 'convertirFichier', 'theme'],
       fichiers: ['importer', 'convertir'],
       liste: ['auHasard', 'creer pnj', 'creer pj', 'partirDeRien', 'choisirPlusieurs', 'ouvrir', 'quelPnj'],
-      fiche: ['liste', 'modifier', 'dansUneRencontre', 'imprimer', 'copierTexte', 'copierMarkdown', 'copierPourWord', 'troupe', 'supprimer'],
+      fiche: ['liste', 'modifier', 'dansUneRencontre', 'imprimer', 'copierTexte', 'copierMarkdown', 'copierPourWord', 'exporterPourFoundry', 'troupe', 'supprimer'],
       options: ['apparenceDansLEncadre', 'notesDansLEncadre', 'bourseDansLEncadre', 'descriptionDe', 'longueur'],
     });
     const vus: string[] = Object.values(zones).flat();

@@ -25,7 +25,7 @@ import { catalogueDuBanc } from '../noyau/banc.testkit';
 import { catalogueAvecDotations, CARRIERE_FIXTURE, DOTATIONS_FIXTURE } from '../data/schemas/catalogue/dotationsDeTest.testkit';
 import { dotationsDuPnj, emplacementsDeDotation, porteurDeLEspece, porteurDuProfil, valeursDeLEmplacement } from './trappingChoices';
 import { craftAtoutCount } from './qualities/craftEconomy';
-import { availableChars, refKey, skillSlots, talentSlots } from './careerSlots';
+import { availableChars, competenceDuTalent, refKey, skillSlots, talentSlots } from './careerSlots';
 import { isCareerLevelComplete } from './advancement';
 import { augmenterLaCompetence } from './character';
 import { idsDeTest } from './idsDeTest.testkit';
@@ -306,5 +306,23 @@ describe('porterAuParcours — les dotations s\'ajoutent à ce que le porteur ti
     expect(uids.has(dague.uid)).toBe(true);
     expect(c.items!.length).toBeGreaterThan(1);
     expect((c.loadouts ?? []).flatMap((lo) => [lo.main, lo.secondaire]).filter((u) => u != null && !uids.has(u))).toEqual([]);
+  });
+});
+
+describe('un Talent spécialisé tiré et une Compétence « Au choix » tirée portent la même spécialisation (LDB 10 l.745 ; LDB 11 l.126-132 ; #7945)', () => {
+  const GRAINES = Array.from({ length: 40 }, (_, i) => `pnj-${i}`);
+  const metiers = (c: Combatant) => c.skills.filter((s) => s.id === 'metier').map((s) => s.spec);
+  const duTalent = (c: Combatant) => c.talents.flatMap((x) => competenceDuTalent({ id: x.talentId, spec: x.spec }, cat) ?? []).filter((r) => r.id === 'metier').map((r) => r.spec);
+  it('l’Artisan ne tient qu’un Métier, celui de ses Talents', () => {
+    const tires = GRAINES.map((id) => porte({ carrieres: { artisan: 4 } }, id));
+    expect(tires.filter((c) => new Set(metiers(c)).size !== 1 || duTalent(c).some((m) => !metiers(c).includes(m))).map((c) => c.id)).toEqual([]);
+    expect(tires.filter((c) => duTalent(c).length > 1).length).toBeGreaterThan(0);
+  });
+  it('le Métier que l’auteur choisit oriente ses Talents, et le Talent qu’il choisit son Métier', () => {
+    const forgeron = { id: 'metier', spec: 'forgeron' };
+    const parMetier = GRAINES.map((id) => porte({ carrieres: { artisan: 2 }, competencesDeCarriere: { artisan: [forgeron] } }, id));
+    expect(new Set(parMetier.flatMap(duTalent))).toEqual(new Set(['forgeron']));
+    const parTalent = GRAINES.map((id) => porte({ carrieres: { artisan: 2 }, talentsDeCarriere: { artisan: [{ id: 'maitre-artisan', spec: 'forgeron' }] } }, id));
+    expect(new Set(parTalent.flatMap(metiers))).toEqual(new Set(['forgeron']));
   });
 });

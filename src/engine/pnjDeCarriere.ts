@@ -14,12 +14,14 @@ import {
   acquerirTalent,
   availableChars,
   candidatsDuSlot,
+  competenceDuTalent,
   freeSlotFor,
   inCareerStatus,
   incompatibiliteDe,
   interditALEspece,
   parseRefKey,
   prisParLesAutres,
+  raccordees,
   refKey,
   skillSlots,
   slotCovers,
@@ -216,13 +218,19 @@ export function porterAuParcours(c: Combatant, p: ParcoursDeCarriere, des: Sourc
   const ajoutee = (ref: RefASpecialisation) => fluxDesAjouts.parmi(deplierAjouts([ref], 'skill', cat).filter(permis('skill')), t('pnj.de.competenceAjoutee'));
   const ajouts = c.talents.flatMap((t) => competencesAjouteesPar(t, cat)).flatMap((ref) => ajoutee(ref) ?? []).map((ref) => ({ ref, rang: -1, niveau: 1 }));
   const { niveaux } = talentsDuParcours(p, cat);
+  // Les Compétences que le parcours désigne, au tirage de ses Talents : celles de ses emplacements sans choix, celles de l'auteur, celles que visent ses Talents choisis.
+  const designees = carrieres.flatMap(([id, niveau]) => [
+    ...skillSlots(levelsForCareer(id, cat), niveau, cat).flatMap((s) => (s.needsChoice ? [] : candidatsDuSlot(s, cat).map(parseRefKey))),
+    ...(p.competencesDeCarriere?.[id] ?? []),
+    ...(p.talentsDeCarriere?.[id] ?? []).flatMap((r) => competenceDuTalent(r, cat) ?? []),
+  ]);
   for (const [rang, [id]] of carrieres.entries()) {
     const levels = levelsForCareer(id, cat);
     const fluxDesTalents = des(cleDuFlux(c.id, id, 'talents'));
     const libelle = t('pnj.de.talent', { carriere: refLabel('careers', { id }, undefined, cat) });
     for (const { niveau, choisis: designes } of niveaux[id]) {
       const choisis = designes.filter(permis('talent'));
-      const tire = choisis.length ? undefined : talentTire({ ...c, species }, talentSlots(levels, niveau, cat), talentsAjoutesALaCarriere(c, cat), (liste) => fluxDesTalents.parmi(liste, libelle), cat);
+      const tire = choisis.length ? undefined : talentTire({ ...c, species }, talentSlots(levels, niveau, cat), talentsAjoutesALaCarriere(c, cat), designees, (liste) => fluxDesTalents.parmi(liste, libelle), cat);
       for (const t of tire ? [tire] : choisis) {
         const tenus = c.talents.length;
         if (!acquerirTalent(c, t, cat)) continue;
@@ -231,6 +239,7 @@ export function porterAuParcours(c: Combatant, p: ParcoursDeCarriere, des: Sourc
       }
     }
   }
+  const visees = c.talents.flatMap((x) => competenceDuTalent({ id: x.talentId, spec: x.spec }, cat) ?? []);
   const tenues: Record<string, { cle: string; niveau: number }[]> = {}; // les Compétences des emplacements, par carrière
   for (const [rang, [id, niveau]] of carrieres.entries()) {
     const levels = levelsForCareer(id, cat);
@@ -240,8 +249,9 @@ export function porterAuParcours(c: Combatant, p: ParcoursDeCarriere, des: Sourc
     for (const s of slots) {
       if (!s.needsChoice || designations[s.key]) continue;
       const pris = prisParLesAutres(s, slots, designations);
-      const k = fluxDesCompetences.parmi(candidatsDuSlot(s, cat).filter((x) => !pris.has(x) && posable(parseRefKey(x))), t('pnj.de.competence', { carriere: refLabel('careers', { id }, undefined, cat) }));
-      if (k) designations[s.key] = k;
+      const libres = candidatsDuSlot(s, cat).filter((x) => !pris.has(x)).map(parseRefKey).filter(posable);
+      const r = fluxDesCompetences.parmi(raccordees(libres, (x) => x, visees), t('pnj.de.competence', { carriere: refLabel('careers', { id }, undefined, cat) }));
+      if (r) designations[s.key] = refKey(r.id, r.spec);
     }
     const premier = levels[0].level;
     const prolongee = entreeDe('careers', id, cat)?.prolonge?.id;

@@ -14,6 +14,7 @@ import { makeRNG, newDraft, parseRefKey, recrueDeLaCarriere, refKey, type Creato
 import { memeJsonCanonique } from '../../src/lib/jsonCanonique.mjs';
 import { numerote } from '../../src/lib/numerote';
 import type { Aide } from './aides';
+import { acteurFoundry } from './foundry';
 import {
   aidesDeCreation,
   bonusDEndurance,
@@ -788,6 +789,14 @@ export const projetDeLAtelier = (tirerUneGraine: () => number): ProjetDAtelier =
     return { nom: pnj.length === 1 ? nomDe(pnj[0].entite) : `Mes personnages (${pnj.length})`, contenu: ecrireLeDocument(pnj, []) };
   }
 
+  /** L'acteur Foundry du PNJ courant, son encadré en biographie ; `undefined` s'il est refusé. MyEdO/game#7946 */
+  function exporterPourFoundry() {
+    const p = courant();
+    const h = habillageDe(p);
+    const acteur = acteurFoundry(p.entite, { biographie: [h.sousTitre, p.apparence, h.description].flatMap((x) => (x ? [x] : [])), notes: p.notes });
+    return acteur && { nom: `${acteur.name} (Foundry)`, contenu: JSON.stringify(acteur, null, 1) };
+  }
+
   /** Le PNJ courant, neuf, tiré par le noyau (`tirageDuHasard`) hors des champs figés par leur cadenas `c`, son profil
    *  varié, son nom tiré ; son mode, ses options d'impression, son apparence et sa bourse gardés. MyEdO/game#5817 */
   function tirerAuHasard(c: ReadonlySet<Cadenas>): void {
@@ -1320,7 +1329,7 @@ export const projetDeLAtelier = (tirerUneGraine: () => number): ProjetDAtelier =
         garder: (rendu) => garderLaCreation(rendu, avant),
       };
     },
-    rencontre, importer, convertir, exporter, reprendre,
+    rencontre, importer, convertir, exporter, exporterPourFoundry, reprendre,
     fiches: (choisies) => (choisies ? selection() : e.ouvert ? [courant()] : []).map(encadreDe),
   };
 };

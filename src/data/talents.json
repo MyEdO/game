@@ -14868,6 +14868,7 @@
           "skill": {
             "id": "metier"
           },
+          "specFromInstance": true,
           "manual": true
         }
       ]
