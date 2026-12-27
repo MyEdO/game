@@ -6,6 +6,7 @@ import { devisDeReponse, nomDeLInterlocuteur } from './dialogue';
 import { prendreLOffreDuService } from './lieuFlow';
 import { garanti } from '../lib/garanti';
 import { dataLabel } from '../data/schemas/dataLabel';
+import { t } from '../i18n';
 import { payerLePrix } from './bourseFlow';
 import { type DialogueTurn, recordTurn } from './monde/dialogueHistory';
 import type { Get, Set } from './flowTypes';
@@ -45,7 +46,7 @@ function repondre(get: Get, set: Set, choix: string): void {
   const { prix, refus } = devisDeReponse(st, choice);
   if (refus || (choice.flow && refusDOuvrirLeFlow(st, choice.flow))) return;
   const interlocuteur = nomDeLInterlocuteur(st);
-  if (prix && !choice.offre) payerLePrix(get, set, prix, interlocuteur === undefined ? undefined : { libelle: dataLabel(interlocuteur) });
+  if (prix && !choice.offre) payerLePrix(get, set, prix, { libelle: dataLabel(interlocuteur, t('eff.titreDeFlux')) });
   const transition: DialogueTransition = choice.next
     ? { ...etat, nodeId: choice.next.id } // même conversation : `session` et interlocuteur voyagent avec
     : { close: etat.session };

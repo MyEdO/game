@@ -1602,7 +1602,7 @@ export function resolveFlowChoice(ctx: ExecCtx, choix: NoeudDeChoix, after: Flow
   }
   // Ennemi / héros en Auto : décision INLINE. Dépense le coût puis joue l'option.
   const prise = priseDOffice();
-  if (!prise || (prise.prix && payerLePrix(ctx.get, ctx.set, prise.prix, sourceDuLot(ctx.opsCtx ?? {})))) return jouer(derniere.flow);
+  if (!prise || (prise.prix && payerLePrix(ctx.get, ctx.set, prise.prix, sourceDuLot({ source: ctx.opsCtx?.source, label: ctx.label })))) return jouer(derniere.flow);
   if (acte && decider && prise.option !== derniere && !prendreLActe(ctx.get, decider, acte)) return jouer(derniere.flow);
   const cout = coutChiffre(prise.option.cout);
   if (cout && decider) payerLeCout(ctx.get, ctx.set, decider, cout);

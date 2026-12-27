@@ -15,7 +15,7 @@ import {
   type Livre,
   type Modifications,
 } from '../data/schemas/catalogue/composition';
-import { direLaVO } from '../noyau/codex/effetEnClair';
+import { direLaVO } from '../noyau/index';
 import { memoByDeps, memoParIdentite } from '../lib/memoParIdentite';
 
 /** La bibliothèque de l'hôte du processus : `BIBLIOTHEQUE` au départ. */

@@ -65,7 +65,7 @@ import { couperLaTrace } from '../lib/couperLaTrace';
 import { garanti } from '../lib/garanti';
 import { factionsPresentes, tenantDe } from '../engine/factions';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
-import { metierDe } from '../data/schemas/catalogue/libelles';
+import { careerLabelFor, metierDe } from '../data/schemas/catalogue/libelles';
 import { catalogueDu } from '../engine/catalogueDu';
 import { compagnieParId, effectifDeLaCompagnie, estDetention, videeParLaMort } from './compagnies';
 import { rangsDeLaBande, type RangDuMembre } from './lieutenants';

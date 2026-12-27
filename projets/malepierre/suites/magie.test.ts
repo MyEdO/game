@@ -11,7 +11,6 @@ import { choisirSansJoueur, jouerLesGestesAttendus } from '../../../src/hote/ren
 import { garanti } from '../../../src/lib/garanti';
 import { entreeDe, fenetreDuJeu, flowFromEffects, paquetDuJeu, type Intention } from '../../../src/noyau';
 import { effectifDeLaCompagnie } from '../../../src/noyau/compagnies';
-import { ouSeTient } from '../../../src/noyau/worldMap';
 import { preparerLaSemaine } from '../../../src/hote/semaine';
 import { malepierre, PROFILS, RENCONTRE_DE_LA_BATAILLE, sceneDuPaquet } from '../contenu';
 import type { Bande } from '../livre';
@@ -57,7 +56,7 @@ describe('la pièce magique commandée au comptoir (MyEdO/game#7875)', () => {
     try {
       leverLaBande(o, 3);
       jouerLesGestesAttendus(o, [], {}, () => null);
-      o.partie.jouerLeFlowDeScene({ flow: flowFromEffects([{ type: 'ops', on: 'groupe', ops: [{ op: 'money', montant: { gold: 1000 } }] }]) });
+      o.partie.jouerLeFlowDeScene({ flow: flowFromEffects([{ type: 'ops', on: 'groupe', ops: [{ op: 'money', montant: { brass: 240_000 } }] }]) });
       if (etat().pendingLoot) auSiege(o, 'fenetreFermer', ['butin']);
       auSiege(o, 'ouvrirLeLieu');
       auSiege(o, 'prendreLOffre', ['forge', 'entrer']);
@@ -98,7 +97,7 @@ describe('en bataille jouée', () => {
       solder();
       const { id } = garanti(etat().compagnies.find((c) => c.faction === bande), bande, 'bande de l’IA');
       const adverses = effectifDeLaCompagnie(etat(), id);
-      o.partie.jouerLeFlowDeScene({ flow: flowFromEffects([{ type: 'ops', ops: [{ op: 'deplacerCompagnie', vers: { lieu: { id: garanti(ouSeTient(etat(), id) ?? undefined, bande, 'place de la bande').lieu } } }] as GameOp[] }]) });
+      o.partie.jouerLeFlowDeScene({ flow: flowFromEffects([{ type: 'ops', ops: [{ op: 'deplacerCompagnie', vers: { lieu: { id: garanti(etat().compagnies.find((c) => c.id === id)?.position?.lieu, bande, 'place de la bande') } } }] as GameOp[] }]) });
       solder();
       const fiches = new Map([...adverses, ...etat().party].map((h) => [h.id, h.creatureId]));
       const lanceurs = new Set<string>();

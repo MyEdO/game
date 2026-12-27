@@ -45,7 +45,7 @@ import {
   type PieceEnVue,
 } from '../noyau/index';
 import { bibliothequeDe } from '../data/schemas/catalogue/catalogue';
-import { accorder, listeEt, nomEtNombre, t } from '../i18n';
+import { accorder, listeEt, nomEtNombre, t, type MsgKey } from '../i18n';
 import { garanti } from '../lib/garanti';
 import type { Appel, Jeu as JeuDeLHote } from './elements';
 import { NOM_DE_VERBE } from './verbes.generated';

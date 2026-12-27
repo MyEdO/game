@@ -6,13 +6,12 @@
 import type { NominationsEnScene } from '../../src/hote/enScene';
 import type { CommunDesMembres } from '../../src/hote/ficheEnScene';
 import type { MembreEnSemaine, MissionEnVue, SemaineEnVue } from '../../src/hote/semaine';
-import { enTete as enCapitale, listeEt } from '../../src/i18n';
 import { COMMANDES } from './commandes';
 import { panneauDeLaPlace, rangDeCompagnons } from './compagnieDeScene';
 import { joue, type DessinsDeLHote } from './elements';
 import { enLettres } from './enLettres';
 import { aLaSuite } from './ficheDeScene';
-import { esc } from './kit';
+import { esc, majuscule } from './kit';
 import {
   appelDeScene, bourseDeScene, familleDeScene, ligneDeScene, outilsDeScene, pageDeScene, panneauDeScene, piedDeScene, rondDeScene, scoresDeScene, vieDeScene, type OutilDeScene,
 } from './piecesDeScene';
@@ -47,9 +46,9 @@ const meneur = (m: MembreEnSemaine, tenu: boolean, d: DessinsDeLHote): string =>
 /** Combien d'hommes de main et de bêtes compte `membres`, en toutes lettres. */
 export function hommesDeMain(membres: readonly { bete: boolean }[]): string {
   const betes = membres.filter((m) => m.bete).length, hommes = membres.length - betes;
-  return enCapitale(listeEt([
+  return majuscule([
     ...(hommes ? [hommes === 1 ? 'un homme de main' : `${enLettres(hommes)} hommes de main`] : []), ...(betes ? [betes === 1 ? 'une bête' : `${enLettres(betes)} bêtes`] : []),
-  ]));
+  ].join(' et '));
 }
 
 /** Ceux qu'un même ordre rassemble : leurs têtes, leur mission et combien ils sont. */

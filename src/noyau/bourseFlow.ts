@@ -253,7 +253,7 @@ export function refusDuPrix(s: Jeu & EtatDuFret, prix: PrixResolu): RaisonDuRefu
 
 /** Paie le prix résolu, son montant, ses objets (le journal dit le fait d'argent et de possession de chaque payeur, sous
  *  `source`, ce qui le fait payer) puis son fret, ou rend son refus sans rien débiter. MyEdO/game#6850 */
-export function payerLePrix(get: Get, set: Set, prix: PrixResolu, source: SourceDuFait | undefined): RaisonDuRefus | null {
+export function payerLePrix(get: Get, set: Set, prix: PrixResolu, source: SourceDuFait): RaisonDuRefus | null {
   const refus = refusDuPrix(get(), prix);
   if (refus) return refus;
   const debits = payFromGroup(get, set, prix.montant, { motif: MOTIF_DU_PRIX }, prix.cotisation);

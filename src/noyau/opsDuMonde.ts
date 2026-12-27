@@ -436,7 +436,7 @@ function jouerLOpDuMonde(get: Get, set: Set, o: GameOp, ctx: ContexteDuMonde, re
   if (!estOpDeLaBourseDuGroupe(o)) return [];
   const montant = Math.round(resolveFormula(o.montant.brass, ref));
   const allocation = mouvementDeLaBourseDuGroupe(get, set, montant, ctx.cotisation ?? (o.groupe === 'compagnie' ? o.groupe : undefined));
-  return faitsDuMouvement(get(), allocation, montant < 0 ? -1 : 1, sourceDuLot({ label: ctx.label }));
+  return faitsDuMouvement(get(), allocation, montant < 0 ? -1 : 1, sourceDuLot({ label: nomDeSource(ctx) }));
 }
 
 /** Une op de l'Entreprise qui vise l'établissement d'une `sorte` nommée. */

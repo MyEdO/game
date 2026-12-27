@@ -9,6 +9,8 @@ import { bouton, entite, ligne, portraitDe, puce, type Bouton, type Entite, type
 import { zonesDeLaFondation } from '../../src/hote/fondation';
 import { zonesDeLaPartie } from '../../src/hote/groupe';
 import { ouvrirLaPartieJoueur } from '../../src/hote/joueurDeCampagne';
+import { t } from '../../src/i18n';
+import { fixtureText } from '../../src/i18n/fixtureText';
 import type { ZonesDeLaTable } from '../../src/hote/table';
 import { effectifDeLaCompagnie } from '../../src/noyau';
 import { partie } from '../../projets/malepierre/partie';
@@ -53,8 +55,8 @@ function bande({ n, offres }: { n: number; offres: number }) {
       ligne('metier', METIERS[i]!), ligne('gages', '1 CO 14/11 la semaine'), portraitDe(id), geste(`fiche/${i}`, 'Ouvrir la fiche'), geste(`renvoyer/${i}`, 'Renvoyer')])),
     'fondation.recrues': figures('bande-de-mordheim', offres).map((id, i) => entite(`recrue/${i}`, METIERS[i]!, [
       ligne('reste', '12 à recruter'), ligne('prix', '19 CO 14/11'), ligne('gages', 'puis 1 CO 14/11 la semaine'), portraitDe(id), geste(`engager/${i}`, 'Engager')])),
-  }, comptes: { argent: { gold: 199, silver: 18, brass: 11 }, gages: '19 CO 18/11 de gages par semaine', effectif: { membres: n, max: 20 } }, regardee: undefined, refus: null,
-    geste: { id: 'commencer', libelle: 'Entrer dans la cité', refus: null }, retour: { id: 'titre', libelle: 'Revenir au titre', refus: null } }, dessins)}</div>`;
+  }, comptes: { argent: { gold: 199, silver: 18, brass: 11 }, gages: fixtureText('19 CO 18/11 de gages par semaine'), effectif: { membres: n, max: 20 } }, regardee: undefined, refus: null,
+    geste: { id: 'commencer', libelle: t('ecran.fondation.entrer'), refus: null }, retour: { id: 'titre', libelle: 'Revenir au titre', refus: null } }, dessins)}</div>`;
 }
 
 type Siege = [nom: string, faction: string, etat: string, ton: Ton] | null;

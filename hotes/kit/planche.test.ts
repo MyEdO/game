@@ -186,6 +186,7 @@ const OUTILS = new Set([
   'lignesDApercu',
   'logiqueDuVoletDeCarte',
   'lumiere',
+  'majuscule',
   'membresAuPied',
   'mentionDe',
   'menuDeLaPartie',

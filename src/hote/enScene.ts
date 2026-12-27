@@ -9,7 +9,6 @@ import {
   ambitionsDuPorteur,
   bourseDeLaCompagnie,
   caractereDe,
-  careerLabelFor,
   commandeIci,
   compagnieParId,
   conditionLabel,

@@ -728,7 +728,7 @@ import {
   type SujetContextualise,
 } from '../engine/skills';
 import type { CeQueTeste, DeJete } from '../engine/tests';
-import { entreeDuCodex, libelleDeSpecSource, refLabel } from '../data/schemas/catalogue/libelles';
+import { entreeDuCodex, refLabel } from '../data/schemas/catalogue/libelles';
 import { dataLabel } from '../data/schemas/dataLabel';
 import type { IdsParEspace } from '../data/schemas/_ids.generated';
 import type { file as fichierDesActions } from '../data/schemas/defs/actions';

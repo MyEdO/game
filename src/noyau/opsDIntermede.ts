@@ -165,7 +165,7 @@ export function jouerLOpDIntermede(get: Get, set: Set, o: OpDIntermede, heroIds:
     return poserLeModificateurDuMarche(get, set, o, rangee);
   }
   if (o.op === 'planquePillee') return pillerLesPlanques(get, set, heroIds, o.objetSousLeButin, sourceDuLot({ label }));
-  if (o.op === 'argentParEchelon') return heroIds.flatMap((id) => verserSelonLEchelon(get, set, id, o, sourceDuLot({ label })));
+  if (o.op === 'argentParEchelon') return heroIds.flatMap((id) => verserSelonLEchelon(get, set, id, o, sourceDuLot({ label: nomDeSource({ label }) })));
   if (o.op === 'reparerUnObjet') return heroIds.flatMap((id) => choisirUnObjet(get, set, id, o));
   if (o.op === 'activitesDuGroupe') return depenserParLeGroupe(get, set, o.n, heroIds, sourceDuLot({ label }));
   if (o.op === 'faveurAcquise') {
@@ -515,7 +515,7 @@ function pillerLesPlanques(get: Get, set: Set, heroIds: readonly string[], objet
 
 /** Verse au héros `heroId` la somme de son Échelon (`o`) : dans sa bourse sur-le-champ, ou, à `aLaCloture`, avec les
  *  sommes remises après le gaspillage (`revenueBrass`). CRB 047 l.13, l.33 */
-function verserSelonLEchelon(get: Get, set: Set, heroId: string, o: Extract<OpDIntermede, { op: 'argentParEchelon' }>, source: SourceDuFait | undefined): EntreeDuJournal[] {
+function verserSelonLEchelon(get: Get, set: Set, heroId: string, o: Extract<OpDIntermede, { op: 'argentParEchelon' }>, source: SourceDuFait): EntreeDuJournal[] {
   const h = herosDeLInterlude(get()).find((x) => x.id === heroId);
   const st = get().interlude?.perHero[heroId];
   if (!h || !st) return [];

@@ -4,6 +4,7 @@
  * pas en rencontre (`objetsSurElle`). LDB 63 l.19 ; LDB 85 l.245 ; AA 09 l.184 ; MDG 12 l.37 ; #6267 ; #6268
  */
 import { beforeEach, describe, expect, it } from 'vitest';
+import { fixtureText } from '../i18n/fixtureText';
 import { catalogueDeTest, idDeFixtureSousCatalogue, livreDe, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { removeActiveEffects } from '../engine/conditions';
@@ -188,7 +189,7 @@ describe('les objets d’une bête possédée (#6267)', () => {
     const passer = (de: string, vers: string, objetUid: string) => {
       const s = banc.getState();
       const porteur = de === uid ? bete(uid).items : s.party[0].items!;
-      banc.setState(patchDuTransfert(s, [{ de, vers, lot: lotDeLObjet(porteur, objetUid) }], cat, { libelle: 'essai' }).patch);
+      banc.setState(patchDuTransfert(s, [{ de, vers, lot: lotDeLObjet(porteur, objetUid) }], cat, { libelle: fixtureText('essai') }).patch);
     };
     const ou = () => [bete(uid).items.map((i) => i.uid).filter((x) => !x.includes('-fiche-') || x === lame), banc.getState().party[0].items!.map((i) => i.uid)];
     passer(uid, maitre.id, 'charge');
@@ -204,7 +205,7 @@ describe('les objets d’une bête possédée (#6267)', () => {
   it('l’arme invoquée avant un transfert en rencontre s’éteint avec son Sort, sans reste au chargement', () => {
     const uid = acquerir(DOTEE, [objet(BALLOT, { uid: 'charge' })]);
     appliquer(rencontrer(uid), [{ op: 'grantWeapon', label: 'Griffe invoquée', damage: 5, subType: { id: 'base' } } as GameOp]);
-    banc.setState(patchDuTransfert(banc.getState(), [{ de: uid, vers: maitre.id, lot: lotDeLObjet(bete(uid).items, 'charge') }], cat, { libelle: 'essai' }).patch);
+    banc.setState(patchDuTransfert(banc.getState(), [{ de: uid, vers: maitre.id, lot: lotDeLObjet(bete(uid).items, 'charge') }], cat, { libelle: fixtureText('essai') }).patch);
     expect(bete(uid).items.filter((i) => i.conjured), 'prémisse : sa possession tient l’arme invoquée').toHaveLength(1);
     removeActiveEffects(garanti(inBattleId(banc.getState().battle, uid), uid, 'bête en rencontre'), (e) => !!e.conjuredSet, [], cat);
     finir();

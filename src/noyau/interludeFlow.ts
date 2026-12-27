@@ -2074,8 +2074,7 @@ function runActivityResolver(get: Get, set: Set, resolver: ActivityResolver, pa:
       // Tuteur payé dans TOUS les cas — débité APRÈS l'écriture des PX (`depenserPx`) : la Bourse se lit
       // sur l'acteur écrit (`actorIn`).
       const tuteur = garanti(prixDeLEtape(get(), pa, h.id), cle, 'prix du tuteur');
-      const activite = activitySource(pa);
-      const sourceDuTuteur = activite ? { entite: activite } : undefined;
+      const sourceDuTuteur = { entite: garanti(activitySource(pa), cle, 'Activité du tuteur') };
       if (pa.success) {
         // Achat jugé avant la confirmation (`refusDeConfirmerLActivite`) : sans Talent acquis, rien n'est débité.
         const ligne = apprendreLeTalent(get, set, h, cle, tuteur, sourceDuTuteur);
@@ -2281,17 +2280,17 @@ export function orderItem(get: Get, set: Set, heroId: string, articleId: IdDArti
 
 /** Paie le tuteur de l'Activité `source` : son prix `tuteur`, ou la Faveur que lui doit un détenu (`enGeole.faveur`).
  *  DSLF 094 l.9-11 */
-function payerLeTuteur(get: Get, set: Set, heroId: string, tuteur: PrixResolu, source: SourceDuFait | undefined): void {
+function payerLeTuteur(get: Get, set: Set, heroId: string, tuteur: PrixResolu, source: SourceDuFait): void {
   const detenu = detentionDe(get(), heroId);
   if (!detenu) return void payerLePrix(get, set, tuteur, source);
-  const faveur = source?.entite ? activityById(source.entite.id, get().catalogue)?.enGeole?.faveur : undefined;
+  const faveur = source.entite ? activityById(source.entite.id, get().catalogue)?.enGeole?.faveur : undefined;
   if (faveur) get().accorderLaFaveur(heroId, faveur, t('favor.tuteurDeGeole.owedTo', { lieu: nomDuLieu(get().worldMap, detenu.lieu.lieu) }), t('favor.tuteurDeGeole.desc'), 'due');
 }
 
 /** Acquiert le Talent de clé `cle` (`cleDuTalentAApprendre`) hors carrière pour `h` (PX du Talent, effets d'acquisition), puis paie le tuteur
  *  `tuteur` ; débité APRÈS l'écriture des PX (`depenserPx`) : la Bourse se lit sur l'acteur écrit. Rend l'entrée du
  *  Talent acquis, ou `null` sans Talent acquis (rien n'est débité). LDB 23 l.66-72 ; CRB 048 l.224-226 */
-function apprendreLeTalent(get: Get, set: Set, h: Combatant, cle: IdDeTalentAApprendre, tuteur: PrixResolu, source: SourceDuFait | undefined): EntreeDuJournal | null {
+function apprendreLeTalent(get: Get, set: Set, h: Combatant, cle: IdDeTalentAApprendre, tuteur: PrixResolu, source: SourceDuFait): EntreeDuJournal | null {
   const cat = get().catalogue;
   const talent = parseRefKey(cle);
   let r: ReturnType<typeof engineBuyTalent> | undefined;

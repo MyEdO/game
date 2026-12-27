@@ -387,7 +387,7 @@ export function joueurDeCampagne(campagne: PartieDeCampagne, jeu: JeuQuiRelitSes
           geste: { id: 'commencer', libelle: t(tableEnLigne ? 'ecran.table.maBandeEstPrete' : 'ecran.fondation.entrer'), refus: joueur.refusDuDepart() },
           retour: !tableEnLigne && joueur.avancement() === 'sansMembre' ? { id: 'factions', libelle: t('ecran.groupe.factions.changer'), refus: null } : quitter,
         } }, joueur.sceneDuDepart());
-        if (rang >= 0) recrues().at(Math.min(rang, recrues().length - 1))?.focus();
+        if (rang >= 0) recrues()[Math.min(rang, recrues().length - 1)]?.focus();
         return;
       }
       const fermer = disposition === 'ecranDuLieu' && vue['fenetre.gestes'].find((b) =>

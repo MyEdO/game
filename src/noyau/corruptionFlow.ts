@@ -221,7 +221,7 @@ export function exposerEnsemble(get: Get, set: Set, expositions: readonly Exposi
 const EXPOSITION_A_LA_CORRUPTION = 'expositionALaCorruption' satisfies GenreDEtape;
 
 /** L'étape du Test d'Exposition de `c` au niveau `niveau`, que `combatEndBands` réunit à celles du même niveau. LDB 19 l.29 */
-export function etapeDExposition(c: Combatant, niveau: SourceDExposition['niveau'], nature: NatureDInfluence, difficulty: Difficulty | undefined, cat: Catalogue): BuiltCascadeStep | null {
+export function etapeDExposition(c: Combatant, niveau: SourceDExposition['niveau'], nature: NatureDInfluence, difficulty: Difficulty | undefined, cat: Catalogue): BuiltCascadeStep | undefined {
   const degre = libelleDeSpecSource('exposureLevels', niveau, cat), { test } = testDExposition(nature, difficulty, cat);
   const gainEchec = corruptionGain(niveau, false, 0, cat);
   return monoStep({

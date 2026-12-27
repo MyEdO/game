@@ -154,7 +154,7 @@ export function nomDeLaRecrue(f: Pick<FicheDeCreature, 'ref' | 'sexe'>, graine: 
   const banque = race?.id ?? individu?.race;
   if (!noms && !banque) return null;
   const prenom = (nom: string) => nom.split(' ')[0];
-  const portes = new Set(places.map((h) => nomDe(h))), prenoms = new Set([...portes].map(prenom)), mots = new Set([...portes].flatMap((nom) => nom.split(' ')));
+  const portes = new Set<string>(places.map((h) => nomDe(h))), prenoms = new Set([...portes].map(prenom)), mots = new Set([...portes].flatMap((nom) => nom.split(' ')));
   const essais = Array.from({ length: NOMS_ESSAYES }, (_, k) => (noms ? noms[(graine + k) % noms.length]
     : generateName(banque!, f.sexe ?? individu?.sexe ?? 'M', `${graine}/${k}`, sourceDeLaGraine, cat))).filter((nom) => nom !== null);
   return essais.find((nom) => !nom.split(' ').some((mot) => mots.has(mot))) ?? essais.find((nom) => !prenoms.has(prenom(nom))) ?? essais.find((nom) => !portes.has(nom)) ?? essais[0] ?? null;

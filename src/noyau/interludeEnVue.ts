@@ -137,7 +137,7 @@ function carrieresDeLaGeole(s: Jeu & Partial<CatalogueDeLaPartie>, h: Combatant)
   return offres.length ? [{ id: 'carriere', activite: activiteDuVerbe(h, 'changementDeCarriere', catalogueDu(s))?.id, libelle: t('interlude.carriere'), refus: null, cible: true, gestes: offres.map((o) => ({ libelle: o.label, cout: { px: o.cout }, geste: o.geste, refus: o.refus })) }] : [];
 }
 
-/** Les Activités de `h` que joue leur verbe : Commande (l'invention planifiée d'abord, CRB 048 l.170), Faveurs dues, puis la préparation de bataille de ce lieu ; d'un détenu, le
+/** Les Activités de `h` que joue leur verbe : Commande (l'invention planifiée d'abord, CRB 048 l.170 ; aucune où le comptoir les prend, `commande-au-comptoir`, MyEdO/game#7875), Faveurs dues, puis la préparation de bataille de ce lieu ; d'un détenu, le
  *  seul changement de carrière. DSLF 094 l.5-7 */
 function activitesDuHeros(s: Jeu & Partial<CatalogueDeLaPartie>, h: Combatant): ActiviteEnVue[] {
   if (estDetenu(s, h.id)) return carrieresDeLaGeole(s, h);
@@ -148,9 +148,9 @@ function activitesDuHeros(s: Jeu & Partial<CatalogueDeLaPartie>, h: Combatant): 
   const aCommander = articlesACommander(h, cat);
   const commande = activiteDeLEdition(h, 'commande', cat);
   return [
-    parCible('order', commande.id, commande.label, aCommander.map((o) => ({
+    ...(regleActive('commande-au-comptoir', cat) ? [] : [parCible('order', commande.id, commande.label, aCommander.map((o) => ({
       libelle: o.label, cout: { prix: fromBrass(o.priceBrass) }, geste: { verbe: 'commanderLObjet', args: [h.id, o.id] }, refus: refusDeCommande(s, h.id, o.id),
-    }))),
+    })))]),
     ...(favors.length ? [parCible('faveur', activiteDeLEdition(h, 'rachatDeFaveur', cat).id, t('interlude.faveur'), favors.map((f) => ({
       libelle: f.owedTo, cout: null, geste: { verbe: 'solderLaFaveur', args: [h.id, f.id] }, refus: refusDAcquitterUneFaveur(s, h.id, f.id),
     })))] : []),

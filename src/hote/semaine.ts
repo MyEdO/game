@@ -5,6 +5,7 @@
  * devant ce qui demande le joueur (`demandeLeJoueur`). LDB 23 ; CRB 048
  */
 import {
+  nomDuMembre,
   activiteDuChangement,
   activitesDeLaBete,
   autresCarrieres,
@@ -154,13 +155,13 @@ export function jouerSansLeJoueur(o: PartieDeLHote, panneau: CoupJoue['panneau']
 const coutDe = (s: Partie): Money => coutDeLaSemaine(s) ?? gagesDuGroupe(s);
 
 /** Ce que la semaine rend à ceux de `membres` qui sont blessés, et ce qui empêche les autres de guérir. PUR. LDB 18 l.296 ; CRB 038 l.13 */
-function guerisonDe(membres: readonly NonNullable<ReturnType<typeof porteurParId>>[], cat: ReturnType<typeof catalogueDu>): string[] {
+function guerisonDe(s: Partie, membres: readonly NonNullable<ReturnType<typeof porteurParId>>[], cat: ReturnType<typeof catalogueDu>): string[] {
   const blesses = membres.filter((h) => h.wounds.current < h.wounds.max);
   const verdicts = blesses.map((h) => ({ h, cause: refusDeRecuperation(h, cat) }));
   const [seul, autre] = verdicts.flatMap((v) => (v.cause ? [] : [v.h]));
   return [
-    ...(seul ? [autre ? t('ecran.semaine.guerissent', { noms: listeEt(verdicts.flatMap((v) => (v.cause ? [] : [v.h.label]))) }) : t('ecran.semaine.guerit', { reste: seul.wounds.current, max: seul.wounds.max })] : []),
-    ...verdicts.flatMap(({ h, cause }) => (cause ? [t('sansObjet.sansRecuperation', { name: h.label, raison: t(`rest.refus.${cause}`) })] : [])),
+    ...(seul ? [autre ? t('ecran.semaine.guerissent', { noms: listeEt(verdicts.flatMap((v) => (v.cause ? [] : [nomDuMembre(s, v.h)]))) }) : t('ecran.semaine.guerit', { reste: seul.wounds.current, max: seul.wounds.max })] : []),
+    ...verdicts.flatMap(({ h, cause }) => (cause ? [t('sansObjet.sansRecuperation', { name: nomDuMembre(s, h), raison: t(`rest.refus.${cause}`) })] : [])),
   ];
 }
 
@@ -373,7 +374,7 @@ export function preparerLaSemaine(o: PartieDeLHote, campagne: Pick<PartieDeCampa
         auPassage: [...achats, ...v.depots.map((d) => ({ id: d.uid, nom: libelleDuDepot(d), effet: t('ecran.semaine.retirer'), refus: humanizeRefus(d.refus, cat), jeu: gesteDe(d.geste) }))]
           .map((m) => ({ ...m, tenue: auPassage.has(cle(m.jeu)) })),
         choix: {
-          guerison: guerisonDe(choisis.map((h) => porteurParId(s, h.id)!), cat),
+          guerison: guerisonDe(s, choisis.map((h) => porteurParId(s, h.id)!), cat),
           missions: enAvant,
           familles: [{ nom: t('ecran.semaine.autres'), missions: toutes.filter((m) => m.effet === null) }, ...autres.flatMap((f) => (f.nom === null ? [] : [{ nom: f.nom, missions: communes(() => f.missions) }]))].filter((f) => f.missions.length),
           precisions: premier && !ordres.get(premier.id)?.direct && tenues.size === 1 && membres.some((m) => m.id === premier.id && m.mission) ? compositionDeLInterlude(apercu!.partie.etat(), { ...premier, composition: premier.composition.filter((c) => c.axe !== 'activite') }) : [],

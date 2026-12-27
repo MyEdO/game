@@ -7,7 +7,7 @@ import type { ZonesDeLEcran } from '../../src/hote/ecran';
 import type { Entite, Jet, Puce, Ton } from '../../src/hote/elements';
 import { dessinerLesElements, quiJette, type DessinsDeLHote } from './elements';
 import { courantDe, de, testeursDe } from './epreuve';
-import { esc } from './kit';
+import { esc, majuscule } from './kit';
 import { pucesDeScene, rondDeScene } from './piecesDeScene';
 
 type Zones = Partial<ZonesDeLEcran>;
@@ -41,8 +41,6 @@ const auPres = (id: string | null, nom: string, dit: string, bout: string, d: De
 /** Ceux qui jettent sans tenir la main : son adversaire ou ses compagnons, chacun à ses chances ou à son issue ; `arme` : celle dont il frappe. */
 const autres = (titre: string, jets: readonly Jet[], arme: string, d: DessinsDeLHote): string => (jets.length ? `<h3>${titre}</h3><ul class="gs-autres-jets">${jets.map((j) =>
   auPres(j.combattant, quiJette(j), unies([arme, j.libelle]), `<em class="${sensDe(j.ton).trim()}" data-bulle="${esc(calcul(j))}">${esc(j.verdict ?? (j.chances ? `${j.chances.pourcent} %` : ''))}</em>`, d)).join('')}</ul>` : '');
-
-const majuscule = (texte: string): string => texte.charAt(0).toLocaleUpperCase('fr') + texte.slice(1);
 
 /** Le corps de la fenêtre des zones `z` où un dé se joue ; `question` : ce qu'elle demande, quand son titre ne le dit pas. */
 export function jetDeScene(z: Zones, question: string, d: DessinsDeLHote): string {

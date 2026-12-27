@@ -3,19 +3,20 @@
  * l'Activité (`activiteDOuvrage`), ce qui s'y compose, ce qu'il coûte, ses délais, ce que devient le produit fini et à quelles chances,
  * puis la commande passée. ADE II 04 l.79-115 ; CRB 048 l.121-123
  */
-import { composantsACommander, creationDArtefact, matchOutcomes, objetDeLOuvrage, porteUnSort, type ActivityDef } from '../engine/activities';
+import { composantsACommander, creationDArtefact, matchOutcomes, objetDeLOuvrage, porteUnSort, type ActivityDef, type OutcomeBand } from '../engine/activities';
 import type { FavorLevel } from '../engine/favor';
 import type { SourceDeDes } from '../engine/dice';
+import { walkFlow } from '../engine/flowCore';
 import { issueDeTest } from '../engine/issueDeTest';
 import type { RaisonDuRefus } from '../engine/journal';
 import { fromBrass, type Money } from '../engine/money';
 import { genreDArtefactDe, saitForger } from '../engine/qualities/craftEconomy';
+import type { GameOp } from '../engine/ops';
 import { cibleDe, ECHEC_SANS_JET, jetsDesCentDes } from '../engine/tests';
 import type { Combatant, ItemInstance } from '../engine/types';
 import { entreeDe, regle, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { trappingsEnVente } from '../data/schemas/catalogue/objets';
 import { dataLabel } from '../data/schemas/dataLabel';
-import type { Flow } from '../data/schemas/defs-scenes/effets';
 import { garanti } from '../lib/garanti';
 import { memoParIdentite } from '../lib/memoParIdentite';
 import { essaiDUnMembre, type EssaiDeLArticle } from './comptoirEnVue';
@@ -40,7 +41,7 @@ import {
   type CompositionDActivite,
 } from './verdictsDInterlude';
 
-type ActiviteDeLaPiece = ActivityDef & { flow: Flow };
+type ActiviteDeLaPiece = ActivityDef & { flow: NonNullable<ActivityDef['flow']> };
 
 /** Ce que devient l'ouvrage au produit fini. ADE II 04 l.106-115 */
 export type IssueDeLaPiece = 'reussie' | 'enRetard' | 'etrange' | 'recommencee' | 'perdue';
@@ -90,7 +91,7 @@ export function ouvragesALEchoppe(s: Jeu, m: MerchantState, cat: Catalogue): Ouv
   const lu = pieceEnCours(s, m, cat);
   if (!lu) return [];
   const vend = vendALEtal(m, contexteDAchat(s, m, cat), cat), siens = groupesDeLArtisan(lu.def, cat);
-  return trappingsEnVente(cat).flatMap((trapping) => {
+  return trappingsEnVente(cat).flatMap((t) => entreeDe('trappings', t.id, cat) ?? []).flatMap((trapping) => {
     if (!seCommandeEnArtefact(trapping, cat) || composantsACommander(trapping).length || (!trapping.artefact && !vend(trapping)) || !saitForger(siens, trapping.qualities, cat)) return [];
     const nu = { atouts: [], cibles: {} };
     const prix = prixDeLArtefactCommande(lu.client, lu.def, ouvrageCompose(trapping, nu, cat), cat);
@@ -99,8 +100,9 @@ export function ouvragesALEchoppe(s: Jeu, m: MerchantState, cat: Catalogue): Ouv
 }
 
 /** Ce que la conséquence `flow` d'une bande du produit fini fait de l'ouvrage. */
-function issueDe(flow: Flow | undefined): IssueDeLaPiece {
-  const ops = opsDuFlow({ flow });
+function issueDe(flow: OutcomeBand['consequence']): IssueDeLaPiece {
+  const ops: GameOp[] = [];
+  if (flow) walkFlow(flow, (n) => { if (n.kind === 'effet' && n.effet.type === 'ops') ops.push(...n.effet.ops); });
   const refaire = ops.find((o) => o.op === 'recommencerLOuvrage');
   if (refaire) return refaire.auxFraisDeLArtisan ? 'recommencee' : 'perdue';
   return ops.some((o) => o.op === 'rollTable') ? 'etrange' : ops.some((o) => o.op === 'retarderLOuvrage') ? 'enRetard' : 'reussie';

@@ -20,7 +20,6 @@ import { cleDeLaMarque, marquesDuCombattant, type PerteDuTour } from './marquesD
 import { garanti } from '../lib/garanti';
 import { entiteDeLaLigne, type CombatEvent } from './combatLog';
 import type { EntreeDuJournal, RaisonDuRefus } from '../engine/journal';
-import { sourceDuLot } from '../engine/faits';
 import type { EtatDeJeu, Jeu } from './etat';
 import type { Suite } from './pendings';
 import type { Get } from './flowTypes';
@@ -451,7 +450,7 @@ export function creerPartie(etatInitial: EtatDeJeu, entrees: EntreesDeLaPartie):
         else refus = refusDOuvrirLeFlow(s, flow) ?? (prix ? refusDuPrix(s, prixHorsChoix(s, prix)) : null);
         if (refus) return 'refusee';
 
-        if (prix) payerLePrix(get, set, prixHorsChoix(s, prix), sourceDuLot({ label }));
+        if (prix) payerLePrix(get, set, prixHorsChoix(s, prix), { libelle: dataLabel(label, t('eff.titreDeFlux')) });
         const { flags, scheduledEffects } = get();
         const clotures: Suite = [
           ...(commun ? [{ verbe: 'donnerAuxAutresBandes' as const, avant: { flags, scheduledEffects } }] : []),

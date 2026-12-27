@@ -176,7 +176,7 @@ function rubriquesDe(x: DispositionDeLEtape, corps: readonly Element[]): { rubri
     return [e, ...siens];
   });
   const nommes = places.map(([nom, place]) => ({ nom, place, els: place.ids ? prendre(lire(place.ids)) : [] }));
-  const lus = new Set(lire(x.detail.ids).filter((e) => !aDesValeurs(e)));
+  const lus = new Set<Element>(lire(x.detail.ids).filter((e) => !aDesValeurs(e)));
   const restes = [...prendre(corps.filter((e) => !lus.has(e) && !CREATION.gains.includes(e.id))), ...corps.filter((e) => dependants.has(e) && !pris.has(e))];
   const sansIds = nommes.find((r) => !r.place.ids) ?? nommes[nommes.length - 1];
   sansIds.els = [...sansIds.els, ...restes];

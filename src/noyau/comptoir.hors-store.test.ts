@@ -11,6 +11,7 @@ import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineCascade } from './cascade.testkit';
 import { essaisDeLArticle, objetAuComptoir } from './comptoirEnVue';
 import { ID_DE_LA_COMPAGNIE_DU_GROUPE } from './compagnies';
+import { interludeEnVue } from './interludeEnVue';
 import { lignesDAchat, type MerchantState } from './merchantFlow';
 
 const FUSIL = 'long-fusil-d-hochland';
@@ -92,6 +93,7 @@ describe('une commande au comptoir', () => {
     banc.getState().ouvrirLInterlude(1);
     draineCascade(banc.getState);
     const { perHero } = banc.getState().interlude!;
+    expect(interludeEnVue(banc.getState())!.heros.flatMap((h) => h.activites.filter((a) => a.id === 'order')), 'la semaine n’en offre plus').toEqual([]);
     expect([perHero.anna.activitesPrises?.length, perHero.bern.activitesPrises?.length ?? 0]).toEqual([1, 0]);
     expect(banc.getState().pendingOrders).toEqual([{ genre: 'commande', heroId: 'anna', articleId: FUSIL }]);
     banc.getState().fenetreValider('interlude');

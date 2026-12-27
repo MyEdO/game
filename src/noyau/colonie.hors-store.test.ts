@@ -216,10 +216,10 @@ describe('le fret d’un lieu (Lustria 86 l.40)', () => {
     const court = monter({ bois: 70 });
     const refus = { motif: 'fretInsuffisant', cargo: { id: BOIS_DE_FIXTURE }, n: 80, stock: 70 };
     expect(refusDuPrix(court.getState(), prixHorsChoix(court.getState(), prix))).toEqual(refus);
-    expect(payerLePrix(court.getState, court.setState, prixHorsChoix(court.getState(), prix), undefined)).toEqual(refus);
+    expect(payerLePrix(court.getState, court.setState, prixHorsChoix(court.getState(), prix), { libelle: fixtureText('essai') })).toEqual(refus);
     expect(boisIci(court)).toBe(70);
     const assez = monter({ bois: 100 });
-    expect(payerLePrix(assez.getState, assez.setState, prixHorsChoix(assez.getState(), prix), undefined)).toBeNull();
+    expect(payerLePrix(assez.getState, assez.setState, prixHorsChoix(assez.getState(), prix), { libelle: fixtureText('essai') })).toBeNull();
     expect(boisIci(assez)).toBe(20);
   });
 
