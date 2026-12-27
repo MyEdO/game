@@ -7,6 +7,7 @@ import type { TrappingData } from '../../data/schemas/trappings.types';
 import { encDeLObjet, qualitesDeLObjet, type QualityCarrier } from './dispatch';
 import { AVAILABILITIES, type Availability, type QualityInstance } from '../types';
 import { fromBrass, priceToMoney, toBrass, type Money } from '../money';
+import { groupMatch } from '../groups';
 
 /** Les Qualités d'artisanat de `c`, sans celles que lui confère une matière, qui a son prix. LDB 60 l.11 ; ZI 13 l.817, l.856 */
 const craftDefs = (c: QualityCarrier | undefined, cat: Catalogue) =>
@@ -78,6 +79,10 @@ export function shiftAvailability(
 export const genreDArtefactDe = (t: Pick<TrappingData, 'categorie' | 'shield' | 'artefact'>, cat: Catalogue = catalogueDuProcessus()): EntreeDuDataset<'artefacts'> | undefined =>
   collectionDuCatalogue('artefacts', cat).find(({ id, categories, shield }) =>
     (t.artefact ? id === t.artefact.id : t.shield ? shield : categories?.includes(t.categorie)));
+
+/** Un artisan des groupes `groupes` sait-il forger toutes les Qualités `qualites` (`forgeeParGroupes`) ? ADE II 04 l.343, l.347 ; HEPG 09 l.68-89 */
+export const saitForger = (groupes: readonly string[], qualites: readonly { id: string }[], cat: Catalogue): boolean =>
+  qualites.every(({ id }) => entreeDe('qualities', id, cat)?.forgeeParGroupes?.some((g) => groupMatch(g, groupes, cat)) ?? true);
 
 /** Les Qualités de polarité `polarite` qu'on peut encore choisir pour l'objet `c` : celles d'un ouvrage d'Artisanat
  *  (`qualitesDArtisanat`) qu'il n'a pas. ADE II 04 l.109, l.113 */

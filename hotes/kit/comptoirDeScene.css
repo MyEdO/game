@@ -46,6 +46,12 @@
 .gs-chiffre > small { display: block; max-width: calc(110 * var(--u)); margin-left: auto; white-space: normal; line-height: 1.05; }
 .gs-chiffre.mieux { color: var(--gs-gain); }
 .gs-chiffre.mal { color: var(--gs-perte); }
+/* ce qu'une commande engage */
+.gs-contrat { margin: 0 calc(32 * var(--u)) calc(10 * var(--u)); }
+.gs-contrat > h3 { margin: calc(8 * var(--u)) 0 calc(2 * var(--u)); }
+.gs-contrat > dl { margin: 0; }
+.gs-contrat > dl > div { display: flex; align-items: baseline; justify-content: space-between; gap: calc(12 * var(--u)); padding: calc(2 * var(--u)) 0; font: max(16px, calc(21 * var(--u)))/1.2 Alegreya, serif; }
+.gs-contrat dd { margin: 0; font: 700 max(16px, calc(21 * var(--u)))/1.2 "Alegreya Sans", sans-serif; color: var(--gs-or); white-space: nowrap; }
 /* le panier, le lot, les commandes */
 .gs-panier { margin-top: calc(12 * var(--u)); padding-top: calc(10 * var(--u)); border-top: 1px solid var(--gs-rond); }
 .gs-panier > h3 { margin: 0 calc(32 * var(--u)) calc(4 * var(--u)); }

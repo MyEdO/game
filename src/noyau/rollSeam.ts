@@ -132,7 +132,7 @@ import {
   type EchecSansJet,
 } from '../engine/tests';
 import { getTestPolicy } from '../engine/testPolicy';
-import type { DiceSpec } from '../engine/dice';
+import type { DiceSpec, FacesDeNaissance } from '../engine/dice';
 import {
   hashSeed,
   makeRNG,
@@ -2273,6 +2273,13 @@ export function sourceAuxFaces(faces: ReadonlyMap<string, number>): { des: Sourc
     return tombe ? face : jet.graine;
   });
   return { des, jets: () => [...demandes.values()] };
+}
+
+/** Les faces moyennes des dés que `naitre` demande à la source qu'il reçoit : la fiche d'un PNJ avant ses dés, sans sa chance. MyEdO/game#7875 */
+export function facesMoyennes(naitre: (des: SourceDeDes) => void): FacesDeNaissance {
+  const { des, jets } = sourceAuxFaces(new Map());
+  naitre(des);
+  return Object.fromEntries(jets().map(({ cle, spec: { n, sides } }) => [cle, Math.round((n * (sides + 1)) / 2)]));
 }
 
 /** La source sans dé : lève `DeSansPorte` au premier dé demandé. */

@@ -90,6 +90,8 @@ import {
   NOUVEAU_CHANTIER,
   type OptionOfferte,
   sortDeLOuvrage,
+  capacitesACommander,
+  groupesAViser,
   capacitesDeLOuvrage,
   demandeUnePhrase,
   groupesDeLaComposition,
@@ -149,12 +151,13 @@ import {
 } from '../engine/ouvrages';
 import { decidingSeat, refusDeDecisionDeGroupe } from './netOwnership';
 import { seatOwns } from './sieges';
-import type { IdDeHeros, IdDeRangee } from './designations';
+import type { IdDeGroupe, IdDeHeros, IdDeRangee } from './designations';
 import { catalogEntryOf } from '../engine/articles';
 import {
   BAISSES_DE_PRIX_MAX, MODES_DE_MARCHE, betesDuRayon, refusDeJugerLeDressage, ficheDeLArticle, contexteDAchat, coutDeReparation, demandeDuTroc, devisDeTroc, devisDeVente, devisDuPanier, exemplaireCede, libelleDeLaRepartition, objetsAReparer,
   articlesAuRabaisDIntermede, lignesDAchat, optionsDeTroc, titulairesDuRabaisDIntermede, refusDeMarchandage, refusDuPayeur, refusDeRecherche, refusDeRefusDuMarche, destinatairesDesAchats, refusDuBienDeTroc, sellRefusal, type MerchantState, type ModeDeMarche,
 } from './merchantFlow';
+import { ouvragesALEchoppe, pieceEnCours, refusDeLaPiece } from './pieceAuComptoir';
 import { coeurDeLaPartie, collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import type { NiveauDeCarriere } from '../data/schemas/catalogue/porteurs';
 import { cleDuSortAApprendre } from './depenseDePx';
@@ -559,17 +562,19 @@ const coutsDe = <T>(c: CibleACout<T>) => (
   const lu = composee(s, pid, c.lue, cat);
   return new Map(lu ? c.liste(lu.h, lu.def, s, lu.c, cat).flatMap((x) => { const cout = c.cout(x, cat); return cout ? [[c.valeur(x), cout] as const] : []; }) : []);
 };
+/** Le Groupe que vise un ouvrage, nommé. ADE II 04 l.468 ; DPG 34 l.53, l.295 */
+const libelleDuGroupe = (id: IdDeGroupe, cat: Catalogue, s: Jeu): string => libelleDeCible(garanti(ciblePsyLue(id, cat), id, 'Cible à viser'), nomDIndividu(s), cat);
 /** Une Qualité que vise un ouvrage, nommée, ouverte sauf `refus`. */
 const qualite = (id: string, cat: Catalogue, refus: RaisonDuRefus | null = null): ValeurDuReglage => ouverte(id, garanti(describeQuality({ id }, cat), id, 'qualité d’artisanat').label, refus);
 /** Les qualités qu'offre encore l'ouvrage que `lue` retient à la composition `c` du héros `h`. */
-interface OffreDeQualites { lue: LueDeLaComposition; offertes: (c: CompositionDActivite, cat: Catalogue, h: Combatant) => readonly string[] }
+interface OffreDeQualites { lue: LueDeLaComposition; offertes: (c: CompositionDActivite, cat: Catalogue, h: Combatant, def: ActivityDef) => readonly string[] }
 /** L'Artisanat vise les Atouts, les Défauts, les capacités magiques (`capacitesDeLOuvrage`) et les matières (`matieresDeLObjet`) ; une gravure, une des runes
- *  apprises, l'objet choisi (`runesApprises`) ; une commande, ces capacités seules ; l'objet à composer, les Atouts seuls.
+ *  apprises, l'objet choisi (`runesApprises`) ; une commande, celles que son artisan sait forger (`capacitesACommander`) ; l'objet à composer, les Atouts seuls.
  *  LDB 23 l.95 ; ADE II 04 l.25-36, l.83 ; AA 12 l.53 ; ZI 13 l.764-774, l.809-819 ; DPG 33 l.7 */
 const QUALITES_OFFERTES: readonly OffreDeQualites[] = [
   { lue: aEngager, offertes: (c, cat) => { const { atouts, defauts } = qualitesDArtisanat(cat); return [...atouts, ...defauts, ...capacitesDeLOuvrage(c.ouvrage, cat, c.atouts), ...matieresDeLObjet(entreeDe('trappings', c.ouvrage, cat), cat)]; } },
   { lue: aGraver, offertes: (c, cat, h) => (c.cibles.itemUid !== undefined && !c.atouts.length ? runesApprises(h, cat) : []) },
-  { lue: aCommander, offertes: (c, cat) => capacitesDeLOuvrage(c.ouvrage, cat, c.atouts) },
+  { lue: aCommander, offertes: (c, cat, _h, def) => capacitesACommander(def, c.ouvrage, cat, c.atouts) },
   { lue: sousPlafond, offertes: (_c, cat) => qualitesDArtisanat(cat).atouts },
 ];
 /** Les qualités `lire` de l'ouvrage que compose le héros, parmi celles qu'il offre (`QUALITES_OFFERTES`), et ce qui ferme une rune à
@@ -581,7 +586,7 @@ const qualitesDeLOuvrage = (axe: 'ajouterLaQualite' | 'retirerLaQualite', lire: 
       if (!lu) continue;
       const etat = { ...s, catalogue: cat };
       const objet = ciblesDActivite(etat, lu.h, lu.def).aGraver.find((i) => i.uid === lu.c.cibles.itemUid);
-      return lire([...lu.c.atouts, ...lu.c.defauts], offertes(lu.c, cat, lu.h), cat, (id) => (objet ? refusDeLaRuneAGraver(etat, lu.h, objet, id) : null));
+      return lire([...lu.c.atouts, ...lu.c.defauts], offertes(lu.c, cat, lu.h, lu.def), cat, (id) => (objet ? refusDeLaRuneAGraver(etat, lu.h, objet, id) : null));
     }
     return [];
   });
@@ -789,6 +794,21 @@ export const OUVERTS_DU_CHOIX = {
       const demande = demandeDuTroc(m);
       return demande ? [ouverte(true, libelleDuChoix('marchand', 'troquer'), devisDeTroc(m, s, demande, objetDuNarratif(s.campaignNarratif, cat), cat).refus)] : [];
     }),
+    // ADE II 04 l.79-85
+    pieceOuvrage: aLEchoppe('pieceOuvrage', (s, m, cat) => {
+      const ouvrages = ouvragesALEchoppe(s, m, cat);
+      return ouvrages.length ? [ouverte(null, t('valeur.piece.autre')), ...ouvrages.map(({ trapping }) => ouverte(trapping.id, trapping.label))] : [];
+    }, (s) => s.merchant?.piece?.ouvrage ?? null),
+    pieceCapacite: aLEchoppe('pieceCapacite', (s, m, cat) => {
+      const lu = pieceEnCours(s, m, cat);
+      return lu ? [...lu.composition.atouts, ...capacitesACommander(lu.def, lu.composition.ouvrage, cat, lu.composition.atouts)].map((id) => qualite(id, cat)) : [];
+    }),
+    pieceSort: aLEchoppe('pieceSort', (s, m, cat) => (porteUnSort(entreeDe('trappings', pieceEnCours(s, m, cat)?.composition.ouvrage, cat)) ? sortsEnCommande(cat).map((x) => ouverte(x.id, x.label)) : []), (s) => s.merchant?.piece?.cibles.spellId ?? null),
+    pieceGroupe: aLEchoppe('pieceGroupe', (s, m, cat) => groupesAViser(pieceEnCours(s, m, cat)?.composition.ouvrage, cat).map((id) => ouverte(id, libelleDuGroupe(id, cat, s))), (s) => s.merchant?.piece?.cibles.groupId ?? null),
+    commanderLaPiece: aLEchoppe('commanderLaPiece', (s, m, cat) => {
+      const refus = refusDeLaPiece(s, m, cat);
+      return refus === undefined ? [] : [ouverte(true, libelleDuChoix('marchand', 'commanderLaPiece'), refus)];
+    }),
   },
   butin: { ligne: reglage('butin', 'ligne', (s, pid) => (duGroupe(s, pid) ? (s.pendingLoot?.gear ?? []).map((g) => ouverte(g.uid, g.label, refusDuButin(s, pid))) : [])) },
   // ZI 13
@@ -873,7 +893,7 @@ export const OUVERTS_DU_CHOIX = {
       (s, pid, cat) => composee(s, pid, (...lu) => duCatalogue(...lu) || aLier(...lu), cat)?.c.cibles.spellId ?? null),
     // ADE II 04 l.468 ; DPG 34 l.53, l.295
     groupe: reglage('interlude', 'groupe', valeursDeLaCible('groupe', {
-      lue: aViser, liste: (h, def, _s, c, cat) => groupesDeLaComposition(h, def, c, cat), valeur: (id) => id, libelle: (id, cat, s) => libelleDeCible(garanti(ciblePsyLue(id, cat), id, 'Cible à viser'), nomDIndividu(s), cat),
+      lue: aViser, liste: (h, def, _s, c, cat) => groupesDeLaComposition(h, def, c, cat), valeur: (id) => id, libelle: libelleDuGroupe,
     }), (s, pid, cat) => composee(s, pid, aViser, cat)?.c.cibles.groupId ?? null),
     // DPG 34 l.271
     phrase: (s, pid, cat): Reglage => {

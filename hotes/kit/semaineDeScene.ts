@@ -84,7 +84,7 @@ function ordres(v: VueDeLaSemaine, d: DessinsDeLHote): string {
     sousTitre: plusieurs || premier.px <= 0 ? null : `${premier.px} PX à dépenser`,
     corps: scoresDeScene(v.commun.scores, 6) + choix.guerison.map((x) => `<p>${esc(x)}</p>`).join('') + `<h3>${MOTS.semaine}</h3>`
       + (tenue ? ligneDeScene({ nom: missionDe(premier), precision: premier.mission?.manque ?? premier.mission?.effet, tenue: true }) : '') + aLaSuite(choix.precisions)
-      + `<h3>${plusieurs ? MOTS.autres : MOTS.autre}</h3>${choix.missions.filter((m) => !m.tenue).map(ligneDeMission).join('')}`
+      + (choix.missions.length || choix.familles.length ? `<h3>${plusieurs ? MOTS.autres : MOTS.autre}</h3>` : '') + choix.missions.filter((m) => !m.tenue).map(ligneDeMission).join('')
       + choix.familles.map((f) => familleDeScene({ groupe: 'semaine', nom: f.nom, combien: f.missions.filter((m) => m.refus === null).length, precision: null, lignes: f.missions.map(ligneDeMission).join(''), ouverte: false })).join('')
       + aLaSuite(choix.banque)
       + (auPassage.length ? familleDeScene({ groupe: 'semaine', nom: MOTS.passage, combien: auPassage.filter((m) => m.refus === null).length, precision: null, lignes: auPassage.map(ligneDeMission).join(''), ouverte: auPassage.some((m) => m.tenue) }) : '')

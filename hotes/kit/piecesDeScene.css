@@ -233,4 +233,5 @@ footer > .gs-ligne:only-child:not([aria-disabled="true"]) > .gs-touche { border-
   .gs-ecran { gap: calc(18 * var(--u)); padding: calc(20 * var(--u)) calc(24 * var(--u)); }
 }
 @media (max-width: 899px) and (orientation: portrait) { :is(.grande-scene, .gs-voile, .gs-devant) { --u: calc(100vw / 720); } }
+@media (max-width: 899px) and (orientation: portrait) { :is(.gs-chrome, .gs-ecran > header) > .gs-bourse { left: auto; right: calc(14 * var(--u)); top: calc(84 * var(--u)); max-width: calc(330 * var(--u)); padding: calc(6 * var(--u)) calc(14 * var(--u)); } }
 @media (max-height: 500px) and (orientation: landscape) { :is(.grande-scene, .gs-voile, .gs-devant) { --u: calc(100vh / 760); } }

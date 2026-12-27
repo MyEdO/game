@@ -87,7 +87,7 @@ it('ce qui n’est pas en rayon se commande, et la commande passée reste en vue
   p.cliquer(p.page.querySelector<HTMLElement>('[data-id="chose/arbalete"]'));
   expect(p.suite().textContent).toContain('Commander');
   p.cliquer(p.suite());
-  expect(p.banc.getState().pendingOrders).toMatchObject([{ genre: 'commande', articleId: 'arbalete', aSolder: true }]);
+  expect(p.banc.getState().pendingOrders).toMatchObject([{ genre: 'commande', articleId: 'arbalete', aSolder: 1 }]);
   expect(p.par('.gs-panier', 'Arbalète')?.textContent).toContain('En commande');
 });
 
@@ -114,4 +114,26 @@ it('une arme abîmée se répare', () => {
   p.cliquer(p.par('[data-regard]', 'Réparer'));
   p.cliquer(p.suite());
   expect(p.lui('Anna').items!.find((i) => i.uid === 'usee')!.damageTaken ?? 0).toBe(0);
+});
+
+it('une pièce magique se compose, dit ce qu’elle engage, puis se commande', () => {
+  const p = auComptoir(240 * 20000);
+  p.cliquer(p.par('[data-regard]', 'Pièce magique'));
+  p.cliquer(p.page.querySelector<HTMLElement>('[data-touche="F"]'));
+  p.cliquer(p.page.querySelector<HTMLElement>('[data-id="chose/epee"]'));
+  expect([p.suite().textContent, p.page.querySelector('.gs-contrat')]).toEqual([expect.stringContaining('Choisir sa magie'), null]);
+  p.cliquer(p.suite());
+  p.cliquer(p.page.querySelector<HTMLElement>('[data-id="chose/embrasee"]'));
+  const contrat = () => p.page.querySelector('.gs-contrat')!.textContent;
+  expect(contrat()).toMatch(/16 semaines.*2 Activités.*Faveur mineure.*Réussie/);
+  p.cliquer(p.page.querySelector<HTMLElement>('[data-id="chose/funeste"]'));
+  const tenues = () => p.tous('.gs-rayons [aria-pressed="true"]').map((x) => x.dataset.id);
+  expect(tenues()).toEqual(['chose/funeste']);
+  p.cliquer(p.page.querySelector<HTMLElement>('[data-touche="P"]'));
+  p.cliquer(p.page.querySelector<HTMLElement>('[data-id="chose/embrasee"]'));
+  expect(tenues().sort()).toEqual(['chose/embrasee', 'chose/funeste']);
+  p.cliquer(p.page.querySelector<HTMLElement>('[data-id="essai/Bern"]'));
+  p.cliquer(p.suite());
+  expect(p.banc.getState().pendingOrders).toMatchObject([{ genre: 'ouvrage', heroId: 'Bern', objet: { trappingId: 'epee' } }]);
+  expect(p.par('.gs-panier', 'En commande')?.textContent).toMatch(/pour Bern, dans 16 semaines/);
 });

@@ -97,7 +97,14 @@
    "chamane-orc-sauvage": {
     "embauche": {
      "semaines": 180
-    }
+    },
+    "spells": [
+     "flechette",
+     "poings-de-gork",
+     "coup-d-boule",
+     "cognez-les-les-gars",
+     "mork-sauve-nous"
+    ]
    },
    "troll": {
     "embauche": {
