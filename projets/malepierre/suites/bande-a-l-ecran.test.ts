@@ -200,7 +200,8 @@ describe('les décisions de la bande à l’écran (MyEdO/game#7875)', () => {
     const p = ouvrirLaPage();
     p.choisir('bande-de-mordheim');
     p.prendreUnChef();
-    p.clic('.membre.chef .nom-du-membre');
+    p.clic('.gs-fondation [data-regarde^="membre/"]');
+    p.clic('.gs-fondation [data-id^="fiche/"]');
     p.clic('.joueur-de-campagne [data-k="section/parcours"]');
     const plaques = () => p.tous('.joueur-de-campagne .gestes-du-parcours button').map((b) => b.textContent!.replace(/\u00a0/g, ' ')).filter((x) => x.includes('plan'));
     const regler = () => p.clic('.joueur-de-campagne .gestes-du-parcours [data-jeu*="fixerLaProgression"]:enabled');

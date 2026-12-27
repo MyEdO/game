@@ -87,11 +87,9 @@ describe('la fondation d’une bande (MyEdO/game#5215)', () => {
 
   it('sa bourse est sa richesse de départ avant son chef, puis celle que son chef porte ; ses recrues, une carte par métier', () => {
     const { joueur, chef } = fonder('bande-de-mordheim');
-    const comptes = () => joueur.fondation()['fondation.comptes'].map((p) => [p.id, p.valeur]);
-    expect(comptes()).toEqual([['bourse', formatMoney(JEU.richesseDeDepartDeCompagnie!)]]);
+    expect(joueur.comptes()).toEqual({ argent: JEU.richesseDeDepartDeCompagnie!, gages: null, effectif: null });
     chef();
-    expect(comptes().map(([id]) => id)).toEqual(['bourse', 'gages', 'membres']);
-    expect(comptes()[2]![1]).toMatch(/^1\D+15$/);
+    expect(joueur.comptes()).toMatchObject({ gages: null, effectif: { membres: 1, max: 15 } });
     const z = joueur.fondation();
     expect(z['fondation.chefs']).toEqual([]);
     const noms = z['fondation.recrues'].map((r) => r.nom);

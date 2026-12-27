@@ -250,7 +250,7 @@ export function partieEnLigne({ campagne, jeu, duGroupe, reseau, poser, graine, 
     if (ecran === 'salon' || !table) return afficher({ type: 'salon', zones: duSalon(), refus: avis, aide: t('ecran.table.aideDeLHote') });
     const vue = tableVue();
     if (ecran === 'factions') {
-      return afficher({ type: 'fondation', gabarit: 'faction', decor, pressee: regardee, refus: avis, zones: factionsEnLigne(neutre.etat(), vue), retour: { id: 'table', libelle: t('ecran.table.retour'), refus: null } });
+      return afficher({ type: 'faction', decor, pressee: regardee, refus: avis, zones: factionsEnLigne(neutre.etat(), vue), retour: { id: 'table', libelle: t('ecran.table.retour'), refus: null } });
     }
     afficher({ type: 'table', decor, refus: avis, zones: zonesDeLaTable(neutre.etat(), vue), retour: { id: 'quitter', libelle: t('ecran.table.quitter'), refus: null } });
   }

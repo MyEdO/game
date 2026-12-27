@@ -264,8 +264,10 @@ export function joueurDeCampagne(campagne: PartieDeCampagne, jeu: JeuQuiRelitSes
     let engagee = !!reprise;
     /** Le groupe de la partie est-il entamé : un membre, ou une création commencée. */
     const entamee = () => joueur.avancement() !== 'sansMembre' || !!etat().creation;
-    // La faction regardée à l'écran du choix (`factionAChoisir`), l'id de son entité.
+    // Ce que le joueur regarde avant son départ, l'id de son entité : une faction à choisir (`factionAChoisir`), un chef ou un membre de sa bande (`fondationDeScene`).
     let regardee: string | undefined;
+    // Ce que le joueur regarde à l'étape de la création ; vide, ce qu'elle a retenu.
+    let regarde = '';
     // Vrai tant que quitter perdrait un groupe entamé, hors de toute sauvegarde : la page demande une réponse.
     let abandon = false;
     // En ligne, ses ordres donnés : la carte ou sa bande, que le joueur relit sans plus rien y jouer.
@@ -335,11 +337,12 @@ export function joueurDeCampagne(campagne: PartieDeCampagne, jeu: JeuQuiRelitSes
       fermerLeLieu = null;
       // Avant son départ, l'histoire se tient au choix de son origine ; un groupe qui se fonde à sa table n'a pas encore de scène.
       const auDepart = !commencee() && enHistoire() && campagne.prets.length > 0;
-      section.classList.toggle('en-scene', seJoueEnScene() || (!commencee() && commandes !== null && !!panneau));
+      section.classList.toggle('en-scene', seJoueEnScene() || (!commencee() && commandes !== null && !!(panneau || joueur.faction())));
       // La semaine se joue, ou le joueur relit la carte, ses ordres donnés.
       if (commandes && commencee() && monde && !visite && !auJourLeJour() && (calculDu ? !panneau : lecture === 'carte') && rendreLaCite(s, monde)) return;
+      if (commandes && vue['creation.titre'].length) return montrerLaCreation(s, vue, duJet);
       if ((commencee() ? seJoueEnScene() : enHistoire()) && rendreLHistoire({ s, disposition, monde, duJet, vue, ici, suivie: employeur?.id, pagesDuLieu })) return;
-      if (panneau && 'fiche' in panneau && vue['fiche.porteur'].length && (seJoueEnScene() || auDepart)) return montrerLaFiche(s, panneau.fiche, vue);
+      if (panneau && 'fiche' in panneau && vue['fiche.porteur'].length && (seJoueEnScene() || auDepart || (commandes && !commencee()))) return montrerLaFiche(s, panneau.fiche, vue);
       // La fenêtre qui n'est à aucun lieu garde la scène derrière elle.
       if (panneau && (commencee() ? seJoueEnScene() && ici : auDepart)) {
         grandeScene.enFond(null);
@@ -369,14 +372,21 @@ export function joueurDeCampagne(campagne: PartieDeCampagne, jeu: JeuQuiRelitSes
       const enCampagne = commencee(), faction = enCampagne ? undefined : joueur.faction();
       const aide = garde.enMemoire() ? EN_MEMOIRE : 'Sauvegarde automatique.';
       barre.hidden = faction !== undefined && !panneau;
-      if (faction !== undefined && !panneau) return afficher({
-        type: 'fondation', decor, zones: { 'groupe.factions': vue['groupe.factions'], 'groupe.coeur': vue['groupe.coeur'], ...joueur.fondation() },
-        refus: [refus, garde.enMemoire() ? EN_MEMOIRE : null, ...retirees.map((l) => l.texte)].filter(Boolean).join(' ') || null,
-        ...(faction === null ? { gabarit: 'faction', pressee: regardee, retour: { id: 'titre', libelle: sortie.libelle, refus: null } } : {
-          gabarit: 'fondation', geste: { id: 'commencer', libelle: t(tableEnLigne ? 'ecran.table.maBandeEstPrete' : 'ecran.fondation.entrer'), refus: joueur.refusDuDepart() },
-          retour: tableEnLigne ? { id: 'titre', libelle: sortie.libelle, refus: null } : joueur.avancement() === 'sansMembre' ? { id: 'factions', libelle: t('ecran.groupe.factions.changer'), refus: null } : { id: 'titre', libelle: sortie.libelle, refus: null },
-        }),
-      });
+      if (faction !== undefined && !panneau) {
+        const zones = joueur.fondation(), quitter = { id: 'titre', libelle: sortie.libelle, refus: null };
+        const dits = [refus, garde.enMemoire() ? EN_MEMOIRE : null, ...retirees.map((l) => l.texte)].filter(Boolean).join(' ') || null;
+        if (faction === null) return afficher({ type: 'faction', decor, zones: { 'groupe.factions': vue['groupe.factions'], 'groupe.coeur': vue['groupe.coeur'], ...zones }, refus: dits, pressee: regardee, retour: quitter });
+        afficher({ type: 'repos', refus: null });
+        // Une recrue engagée au clavier le laisse à celle qui prend son rang.
+        const recrues = () => [...section.querySelectorAll<HTMLElement>('.gs-fondation [data-id^="engager/"]')], rang = recrues().indexOf(document.activeElement as HTMLElement);
+        grandeScene.montrerLeDepart(s, { fondation: {
+          zones, comptes: joueur.comptes(), regardee, refus: dits,
+          geste: { id: 'commencer', libelle: t(tableEnLigne ? 'ecran.table.maBandeEstPrete' : 'ecran.fondation.entrer'), refus: joueur.refusDuDepart() },
+          retour: !tableEnLigne && joueur.avancement() === 'sansMembre' ? { id: 'factions', libelle: t('ecran.groupe.factions.changer'), refus: null } : quitter,
+        } }, joueur.sceneDuDepart());
+        if (rang >= 0) recrues().at(Math.min(rang, recrues().length - 1))?.focus();
+        return;
+      }
       const fermer = disposition === 'ecranDuLieu' && vue['fenetre.gestes'].find((b) =>
         b.type === 'bouton' && !b.refus && 'type' in b.jeu && b.jeu.type === NOM_DE_VERBE.fenetreFermer);
       fermerLeLieu = fermer && fermer.type === 'bouton' ? fermer.jeu : null;
@@ -429,6 +439,17 @@ export function joueurDeCampagne(campagne: PartieDeCampagne, jeu: JeuQuiRelitSes
       route.hidden = true;
       afficher({ type: 'repos', refus: null });
       grandeScene.enFond({ fiche: { zones, scene: ajouts, onglet, objet, deroule, refus } });
+    };
+    /** L'étape de la création que tient la page, le dé qu'elle jette devant elle. MyEdO/game#7875 */
+    const montrerLaCreation = (s: ReturnType<typeof etat>, vue: ReturnType<typeof vueDeGestion>['zones'], duJet: ReturnType<typeof vueDeGestion>['duJet']): void => {
+      barre.replaceChildren();
+      route.hidden = true;
+      afficher(vue['fenetre.titre'].length ? { type: 'panneau', zones: { ...vue, 'creation.titre': [], 'journal.lignes': [] }, refus: null, monde: null, duJet, scene: { rencontre: null } } : { type: 'repos', refus: null });
+      const ecran = { creation: { zones: vue, regarde, refus } };
+      const origines = joueur.origines();
+      if (commencee()) grandeScene.enFond(ecran);
+      else grandeScene.montrerLeDepart(s, ecran, (origines.find((x) => x.id === origine) ?? origines[0])?.scene ?? joueur.sceneDuDepart());
+      section.querySelector('.gs-etapes > .tenu')?.scrollIntoView?.({ block: 'nearest', inline: 'center' });
     };
     /** La bourse de la bande, et ce que lui coûte la semaine. */
     const bourseDeLaBande = (s: ReturnType<typeof etat>) => {
@@ -1027,8 +1048,10 @@ export function joueurDeCampagne(campagne: PartieDeCampagne, jeu: JeuQuiRelitSes
       if (e.key !== 'Enter' || e.defaultPrevented || section.hidden || route.hidden || (e.target as Element | null)?.closest?.('button, a, input, textarea, select, dialog, .pause')) return;
       route.querySelector<HTMLElement>('[data-touche="Entrée"]:enabled')?.click();
     }, { signal: vie });
+    section.addEventListener('click', (e) => { regarde = (e.target as Element).closest<HTMLElement>('[data-detail]')?.dataset.detail ?? regarde; }, { capture: true });
     section.addEventListener('click', (e) => {
       const cible = e.target as Element;
+      if (cible.closest('[data-detail]:not([data-jeu], [aria-disabled])')) return rendre();
       if (cible.closest('[data-parcourir]') && destination && promenade && !balade && !combatOuvert()) {
         const lieu = joueur.lieu();
         if (!lieu) return;
@@ -1051,9 +1074,9 @@ export function joueurDeCampagne(campagne: PartieDeCampagne, jeu: JeuQuiRelitSes
       });
       if (cible.closest('[data-geste="titre"]')) return quitter();
       if (cible.closest('[data-geste="factions"]')) return tenter(() => rouvrir({ graine: etat().suiteDesBrouillons.graine }, joueur.coeur(), undefined));
-      const ecu = cible.closest<HTMLElement>('.rang-des-ecus [data-a="presse"]');
-      if (ecu) {
-        regardee = ecu.dataset.id;
+      const vise = cible.closest<HTMLElement>('.rang-des-ecus [data-a="presse"], [data-regarde]');
+      if (vise) {
+        regardee = vise.dataset.regarde ?? vise.dataset.id;
         return rendre();
       }
       const debut = cible.closest<HTMLElement>('[data-origine]')?.dataset.origine;

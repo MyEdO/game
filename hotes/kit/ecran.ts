@@ -60,9 +60,9 @@ export const CADRES = {
   tablee: [412, 136, 428, 560], 'volet-droit': [856, 76, 400, 620],
   'titre-libre': [84, 32, 980, 182], entrees: [88, 236, 330, 460], outils: [772, 623, 484, 75],
   /* la partie qui se fonde : ce que l'écran demande et ses règles, la faction regardée, sa bande et le geste qui la fonde,
-     les écus à choisir ; la bande à lever, son titre et ses comptes, ses chefs ou ses membres, ses recrues ; la table en ligne */
+     les écus à choisir ; la table en ligne et son titre */
   demande: [48, 26, 760, 20], regles: [980, 20, 260, 28], presentation: [48, 92, 396, 440], bande: [430, 150, 850, 414], fonder: [1004, 532, 236, 46], ecus: [40, 584, 1200, 118],
-  'titre-de-la-bande': [48, 22, 592, 67], 'comptes-de-la-bande': [640, 26, 600, 56], 'code-de-la-table': [700, 24, 540, 36], chefs: [0, 0, 1280, 720], membres: [0, 96, 1280, 430], recrues: [40, 552, 1200, 146],
+  'titre-de-la-bande': [48, 22, 592, 67], 'code-de-la-table': [700, 24, 540, 36],
   joueurs: [0, 0, 1280, 720], 'gestes-de-la-table': [40, 650, 1200, 44],
   /* la consultation : la barre, la liste, la fiche ; l'Index posé par-dessus la liste et la fiche */
   'barre-du-compendium': [16, 8, 1248, 44], 'liste-du-compendium': [16, 60, 300, 644], 'fiche-du-compendium': [328, 60, 936, 644], 'index-du-compendium': [16, 60, 1248, 644],

@@ -145,6 +145,61 @@
 .gs-qui input { box-sizing: border-box; width: 100%; padding: 0 calc(12 * var(--u)); border: 0; border-bottom: 1px solid #ffffff40; background: none; color: inherit; font: 500 calc(min(48, 900 / var(--lettres)) * var(--u))/1.15 "Grenze Gotisch", serif; text-align: center; }
 .gs-qui input:is(:hover, :focus) { border-color: var(--gs-or); outline: none; }
 .gs-reglages { display: flex; flex-wrap: wrap; justify-content: center; gap: calc(10 * var(--u)) calc(22 * var(--u)); margin-top: calc(10 * var(--u)); }
+/* la bande qui se fonde : l'écu de sa faction */
+.gs-devise { display: flex; align-items: center; gap: calc(10 * var(--u)); }
+.gs-devise > .ecu { flex: none; width: calc(30 * var(--u)); height: calc(35 * var(--u)); }
+/* la création d'un personnage : lui et ses étapes, ce qui se choisit, ce que le livre en dit */
+:is(.gs-fondation, .gs-creation) { --texte: max(16px, calc(22 * var(--u))); --mot: max(14px, calc(18 * var(--u))); }
+.gs-creation { grid-template-columns: calc(350 * var(--u)) minmax(0, 1fr) calc(440 * var(--u)); }
+.gs-chrome:is(.gs-fondation, .gs-creation) :is(small, .gs-marques, .gs-puces > *, .gs-sous-titre, h3, .gs-modes > button, .gs-mesure, .gs-compagnon > span:not(.gs-pied)), .gs-ecran:is(.gs-fondation, .gs-creation) > header > p:not(.gs-refus) { font-size: var(--mot); }
+.gs-chrome:is(.gs-fondation, .gs-creation) :is(.gs-ligne, .gs-corps > p, .gs-corps section > p, .gs-tuile b) { font-size: var(--texte); }
+.gs-chrome:is(.gs-fondation, .gs-creation) .gs-outil { min-height: 40px; font-size: max(15px, calc(20 * var(--u))); }
+.gs-creation .gs-ligne { align-content: center; min-height: max(40px, calc(46 * var(--u))); padding: calc(5 * var(--u)) calc(28 * var(--u)); }
+.gs-creation .gs-puces > button { min-height: 40px; }
+.gs-creation > .gs-panneau:not(:last-child) { align-self: start; max-height: 100%; }
+.gs-creation .gs-ligne > .gs-marques { align-self: center; }
+.gs-creation .gs-modes { flex-wrap: wrap; }
+.gs-creation .gs-modes > button { min-height: 40px; }
+.gs-heros { min-height: 0; display: flex; flex-direction: column; justify-content: flex-end; pointer-events: auto; }
+.gs-heros > .gs-pied { flex: 1 1 0; min-height: 0; pointer-events: none; }
+.gs-son-nom { display: flex; justify-content: space-between; align-items: baseline; gap: calc(12 * var(--u)); padding: calc(10 * var(--u)) calc(20 * var(--u)) calc(8 * var(--u)); text-shadow: 0 1px 8px #000; }
+.gs-son-nom > b { font: 500 max(20px, calc(32 * var(--u)))/1.05 "Grenze Gotisch", serif; }
+.gs-son-nom > small { flex: none; font-weight: 700; color: var(--gs-or); }
+.gs-etapes { flex: 0 1 auto; min-height: 0; overflow: auto; scrollbar-width: thin; background: rgba(var(--gs-fond), .9); }
+.gs-etapes > .gs-ligne { min-height: max(30px, calc(38 * var(--u))); padding: calc(3 * var(--u)) calc(20 * var(--u)); line-height: 1.12; }
+.gs-etapes > button.gs-ligne { min-height: 40px; }
+.gs-etapes > div.gs-ligne { color: var(--gs-refuse); }
+.gs-creation > .gs-panneau > .gs-corps { flex: 1; }
+.gs-creation > .gs-panneau > .gs-corps:first-of-type { margin-top: 0; }
+.gs-creation .gs-corps section { display: grid; gap: calc(7 * var(--u)); padding-bottom: calc(9 * var(--u)); }
+.gs-creation .gs-corps section > :not(.gs-ligne, .gs-lignes, .gs-compteurs, .gs-famille) { margin: 0 calc(28 * var(--u)); }
+.gs-creation .gs-corps section > h3 { margin-top: calc(6 * var(--u)); }
+.gs-creation .gs-corps p { line-height: 1.42; font-family: Alegreya, serif; }
+.gs-creation .gs-corps > table { border-collapse: collapse; font-size: var(--texte); }
+.gs-creation .gs-corps > table :is(th, td) { padding: calc(4 * var(--u)) calc(14 * var(--u)); border: 1px solid var(--gs-rond); text-align: left; }
+.gs-creation > .gs-panneau:only-of-type { grid-column: 2 / -1; }
+.gs-colonnes { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); }
+.gs-colonnes > section { align-content: start; }
+.gs-gestes { display: grid; grid-template-columns: repeat(auto-fit, minmax(max(200px, calc(250 * var(--u))), 1fr)); gap: calc(10 * var(--u)); }
+.gs-gestes > .gs-tuile { min-height: 44px; background: #ffffff10; border-color: var(--gs-rond); }
+.gs-compteurs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.gs-compteur { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: calc(12 * var(--u)); min-height: 42px; padding: calc(1 * var(--u)) calc(28 * var(--u)); }
+.gs-compteur.court { grid-column: auto; }
+.gs-compteur.tenu { background: var(--gs-choisi); }
+.gs-compteur > :is(b, button) { flex: 1; min-width: 0; min-height: 40px; font: 500 var(--texte)/1.15 Alegreya, serif !important; }
+.gs-compteur > b { display: flex; align-items: center; }
+.gs-compteur > button:hover { color: var(--gs-or); }
+.gs-compteur > span { display: flex; }
+.gs-compteur > span > button { min-width: max(24px, calc(38 * var(--u))); height: 40px; border: 1px solid var(--gs-rond); background: rgba(var(--gs-fond), .85); font: 700 max(15px, calc(19 * var(--u))) "Alegreya Sans", sans-serif; text-align: center; }
+.gs-compteur > span > button + button { border-left: 0; }
+.gs-compteur > span > button:not([aria-disabled], [aria-pressed="true"]):hover { background: var(--gs-survol); }
+.gs-compteur > span > [aria-pressed="true"] { background: var(--gs-arme); color: var(--gs-sur-arme); }
+.gs-compteur > span > [aria-disabled]:not([aria-pressed="true"]) { color: var(--gs-refuse); }
+.gs-ciel { height: calc(210 * var(--u)); margin: calc(12 * var(--u)) calc(32 * var(--u)) 0; }
+.gs-ciel > svg { display: block; width: 100%; height: 100%; }
+.gs-creation .gs-formulaire { display: block; }
+.gs-creation .gs-formulaire label { font-size: var(--mot); }
+.gs-creation .gs-formulaire input { min-height: 44px; font-size: var(--texte); }
 /* derrière une fenêtre, le lieu assombri ; la page de la compagnie, ses membres debout */
 .grande-scene.sous-fenetre > .gs-ombre { background: rgba(var(--gs-fond), .55); }
 .grande-scene.en-fond > .gs-champ { cursor: default; pointer-events: none; }
@@ -368,6 +423,20 @@ h3 + .gs-entrees { flex: none; }
   .gs-qui > div { grid-area: 3 / 1 / 4 / -1; }
   .gs-qui > div:not(:has(input)), .gs-qui > div > small { display: none; }
   .gs-depart > .gs-panneau { grid-area: 4 / 1 / 5 / -1; }
+  .gs-creation { grid-template: auto auto minmax(0, 1fr) auto / minmax(0, 1fr); }
+  .gs-creation > .gs-panneau:last-child:not(:only-of-type) { max-height: 40vh; }
+  .gs-creation > .gs-panneau:only-of-type { grid-area: 3 / 1 / 5 / 2; }
+  :is(.gs-fondation, .gs-creation) .gs-appel { min-height: 44px; }
+  .gs-chrome:is(.gs-fondation, .gs-creation) .gs-scores small { font-size: 14px; }
+  .gs-heros > .gs-pied { display: none; }
+  .gs-son-nom { padding: 0 0 calc(8 * var(--u)); }
+  .gs-etapes { display: flex; overflow: auto hidden; scrollbar-width: none; }
+  .gs-etapes > .gs-ligne.gs-ligne { flex: none; width: auto; min-height: 44px; }
+  .gs-etapes > .gs-ligne > :is(small, .gs-marques) { display: none; }
+  .gs-colonnes { grid-template-columns: minmax(0, 1fr); }
+  .gs-compteur:not(.court) { flex-wrap: wrap; gap: 0; }
+  .gs-compteur:not(.court) > * { flex: 1 0 100%; }
+  .gs-compteur:not(.court) > span > button { flex: 1; min-width: 0; }
   .gs-compagnie { grid-template: auto minmax(0, .8fr) minmax(0, 1fr) / minmax(0, 1fr); }
   .gs-compagnie:has(.gs-troupe) { grid-template-rows: auto minmax(0, 1.15fr) minmax(0, 1fr); }
   .gs-compagnie > header > .gs-outils { grid-area: 1 / 1 / 2 / 3; }
@@ -412,6 +481,8 @@ h3 + .gs-entrees { flex: none; }
   .gs-visage { width: calc(330 * var(--u)); height: calc(380 * var(--u)); }
   .gs-depart { grid-template-columns: minmax(0, 1fr) minmax(0, .8fr) calc(580 * var(--u)); }
   .gs-qui > div > small { display: none; }
+  .gs-creation { grid-template-columns: calc(260 * var(--u)) minmax(0, 1fr) calc(400 * var(--u)); }
+  .gs-heros > .gs-pied { display: none; }
   .gs-rang { --colonnes: var(--membres) !important; }
   .gs-fiche { grid-template: auto auto minmax(0, 1fr) / minmax(0, 1fr) calc(600 * var(--u)); }
   .gs-fiche > .gs-panneau { grid-area: 2 / 2 / 4 / 3; }

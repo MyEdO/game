@@ -18,7 +18,7 @@ import { CHOISIR_LE_THEME, choisirLeTheme, reglageDuTheme } from './page';
 import { dessinerLePlateau, placeDuPion } from './plateau';
 import { entreeDuSignalement, SIGNALER } from './signalement';
 import { lieuEnImage } from './solEnImage';
-import { gesteALaTouche, nomDeLaTouche, repondAEntree } from './touches';
+import { gesteALaTouche, lacherALaSouris, nomDeLaTouche, repondAEntree } from './touches';
 
 type Catalogue = Parameters<typeof terrainDeLaScene>[1];
 
@@ -165,6 +165,7 @@ export function ouvrirLaPauseDeScene(place: HTMLElement, page: PageDeLaPause, { 
     },
   };
 
+  lacherALaSouris(place);
   place.addEventListener('click', (ev) => {
     const presse = (ev.target as Element).closest<HTMLElement>('button');
     if (!presse) return;

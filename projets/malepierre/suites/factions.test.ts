@@ -67,6 +67,15 @@ describe('les relations et les troupes des huit bandes', () => {
     expect(francs.filter((r) => !('fiche' in r) || !francTireur({ creatureId: r.fiche.ref }, CATALOGUE))).toEqual([]);
   });
 
+  it.each(BANDES)('« %s » : chaque membre et chaque recrue porte un nom propre, à lui seul dans sa bande', (id) => {
+    const s = ouvrirLaCampagne(1, [id]).partie.etat();
+    const bandes = s.compagnies.filter((c) => c.faction).map((c) => effectifDeLaCompagnie(s, c.id)).filter((b) => b.length > 0);
+    expect(bandes.length).toBeGreaterThanOrEqual(BANDES.length);
+    for (const noms of bandes.map((b) => b.map((h) => h.label))) expect(new Set(noms).size, noms.join(', ')).toBe(noms.length);
+    const especes = new Set(collectionDuCatalogue('creatures', s.catalogue).filter((c) => c.embauche).map((c) => c.label));
+    expect(bandes.flat().map((h) => h.label).filter((nom) => especes.has(nom))).toEqual([]);
+  });
+
   it.each(['soeurs-de-sigmar', 'repurgateurs'] as const)('« %s » : chaque recrue vouée à un dieu l’est à Sigmar, à toute graine', (id) => {
     const { partie } = ouvrirLaCampagne(1, [id]);
     const { catalogue } = partie.etat();

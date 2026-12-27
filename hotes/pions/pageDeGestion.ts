@@ -74,7 +74,7 @@ type Vue = { refus: string | null; menu?: Menu } & (
   | { type: 'recitDeScene'; recit: RecitEnScene }
   | { type: 'accueil'; zones: Parameters<typeof monterLeGabarit<'accueil'>>[1] }
   | { type: 'gestion'; zones: ZonesDeLEcran; depart: DepartDeLaCompagnie }
-  | ({ type: 'fondation'; decor: readonly string[]; pressee?: string; geste?: GesteDePage; retour: GesteDePage; zones: Parameters<typeof monterLeGabarit<'faction'>>[1] & Parameters<typeof monterLeGabarit<'fondation'>>[1]; gabarit: 'faction' | 'fondation' })
+  | { type: 'faction'; decor: readonly string[]; pressee?: string; retour: GesteDePage; zones: Parameters<typeof monterLeGabarit<'faction'>>[1] }
   | { type: 'salon'; zones: Parameters<typeof monterLeGabarit<'salon'>>[1]; aide: string }
   | { type: 'table'; decor: readonly string[]; retour: GesteDePage; zones: Parameters<typeof monterLeGabarit<'table'>>[1] }
   | { type: 'sauvegardes'; zones: ZonesDesSauvegardes & Pick<ZonesDeLEcran, 'partie.menu'>; confirmation: string }
@@ -491,15 +491,7 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote, vi
     if (v.type === 'accueil') return sansRonds(monterLeGabarit('accueil', v.zones, dessins, { dessus: message }));
     if (v.type === 'salon') return sansRonds(monterLeGabarit('salon', v.zones, dessins, { dessus: message, aideDeLHote: v.aide }));
     if (v.type === 'table') return sansRonds(monterLeGabarit('table', v.zones, dessins, { dessus: message, decor: dessins.paysage(v.decor), retour: v.retour }));
-    if (v.type === 'fondation') {
-      // Le geste joué au clavier garde sa place : le même bouton, sinon la recrue du même rang.
-      const tenu = document.activeElement?.closest<HTMLElement>('[data-id]')?.dataset.id;
-      const rangDeRecrue = [...vue.querySelectorAll('.recrue')].indexOf(document.activeElement!);
-      return sansRonds(monterLeGabarit(v.gabarit, v.zones, dessins, { dessus: message, decor: dessins.paysage(v.decor), pressee: v.pressee, geste: v.geste, retour: v.retour }), () => {
-        const recrues = vue.querySelectorAll<HTMLElement>('.recrue');
-        ((tenu && vue.querySelector<HTMLElement>(`[data-id="${CSS.escape(tenu)}"]`)) || recrues[Math.min(rangDeRecrue, recrues.length - 1)])?.focus();
-      });
-    }
+    if (v.type === 'faction') return sansRonds(monterLeGabarit('faction', v.zones, dessins, { dessus: message, decor: dessins.paysage(v.decor), pressee: v.pressee, retour: v.retour }));
     if (v.type === 'recit') return poser(monterLeGabarit('recit', v.zones, dessins, { dessus: message, decor: v.surLaCarte ? '' : decorDuLieu?.() || dessins.paysage(PAYSAGE_DU_SOIR) }));
     if (v.type === 'recitDeScene') return poser(monterLeGabarit('recitDeScene', { recit: v.recit, refus: v.refus }, dessins));
     if (v.type === 'sauvegardes') return poser(monterLeGabarit('sauvegardes', v.zones, dessins, { avis: message + (v.confirmation ? `<span class="ombre" role="status">${esc(v.confirmation)}</span>` : '') }));

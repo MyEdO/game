@@ -17,10 +17,10 @@ const A_REPARTIR = (id: string) => id.startsWith('augmentation/') || id === 'des
 export function menerLaCreation(racine: HTMLElement, cliquer: (cible: HTMLElement | null) => void,
   etat: () => Parameters<typeof zonesDeLaCreation>[0], apres = () => {}): void {
   const $ = (sel: string) => racine.querySelector<HTMLElement>(sel);
-  const pas = (id: string) => $(`[data-piece="pas-du-parcours"] [data-id="${id}"]`);
-  const corps = () => zonesDeLaCreation(etat(), { page: $('[data-piece="etapes"] .en-cours')!.dataset.id as CreationOuverte['page'] })['creation.corps'];
+  const pas = (id: string) => $(`:is([data-piece="pas-du-parcours"], .gs-creation footer) [data-id="${id}"]`);
+  const corps = () => zonesDeLaCreation(etat(), { page: $('[data-piece="etapes"] .en-cours, .gs-etapes > .tenu')!.dataset.id as CreationOuverte['page'] })['creation.corps'];
   const rendu = (b: Bouton) => {
-    const cherche = () => [...racine.querySelectorAll<HTMLElement>(`[data-piece="choix"] [data-id="${b.id}"], [data-piece="detail"] [data-id="${b.id}"]`)]
+    const cherche = () => [...racine.querySelectorAll<HTMLElement>(`:is([data-piece="choix"], [data-piece="detail"], .gs-creation > .gs-panneau) [data-id="${b.id}"]`)]
       .find((e) => e.dataset.jeu === JSON.stringify(b.jeu));
     const aPresser = [...racine.querySelectorAll<HTMLElement>('[data-piece="choix"] [data-a="presse"]')].map((e) => e.dataset.id!);
     let el = cherche();
@@ -50,11 +50,11 @@ export function menerLaCreation(racine: HTMLElement, cliquer: (cible: HTMLElemen
         apres();
       }
     }
-    for (let n = 0; n < 40 && pas('suivante')!.hasAttribute('disabled'); n++) {
+    for (let n = 0; n < 40 && pas('suivante')!.matches('[disabled], [aria-disabled="true"]'); n++) {
       cliquer(aTrancher());
       apres();
     }
     cliquer(pas('suivante'));
   }
-  cliquer($('[data-piece="pas-du-parcours"] [data-id="engager"]:not([disabled])'));
+  cliquer($(':is([data-piece="pas-du-parcours"], .gs-creation footer) [data-id="engager"]:not([disabled], [aria-disabled="true"])'));
 }

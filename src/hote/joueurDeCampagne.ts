@@ -70,7 +70,7 @@ import type { IdDeLieu } from '../lib/idDeLieu';
 import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
 import { bouton, type Jeu, type PanneauDeLHote } from './elements';
-import { chefPretALaTete, zonesDeLaFondation, type ZonesDeLaFondation } from './fondation';
+import { chefPretALaTete, comptesDeLaFondation, zonesDeLaFondation, type ZonesDeLaFondation } from './fondation';
 import { jouerLAppel } from './geste';
 import { fenetreADessiner } from './gestes';
 import {
@@ -267,6 +267,8 @@ export function ouvrirLaPartieJoueur(campagne: PartieDeCampagne, lancement: Lanc
   return {
     o,
     depart: () => lieuDuDepart().label,
+    /** L'id de la scène de ce lieu. */
+    sceneDuDepart: () => lieuDuDepart().scene.id,
     /** La faction de la compagnie du groupe, ou `null` tant qu'elle reste à choisir ; `undefined` : le départ est fixe. */
     faction: () => (depart === undefined ? compagnieParId(etat(), etat().compagnieDuGroupe)?.faction ?? null : undefined),
     /** Le cœur de règles de la partie. */
@@ -307,6 +309,8 @@ export function ouvrirLaPartieJoueur(campagne: PartieDeCampagne, lancement: Lanc
       ), s.catalogue));
       return { ...zones, 'fondation.chefs': [...chefs, ...zones['fondation.chefs']] };
     },
+    /** Les comptes de la compagnie qui se fonde (`comptesDeLaFondation`). */
+    comptes: () => comptesDeLaFondation(etat()),
     /** Le refus d'un geste qui changerait l'effectif d'une compagnie à chef pendant la création d'un membre, dont l'entrée,
      *  en chef ou à gages, se fixe à l'ouverture (`ouvrirLaCreation`) ; `null` sinon. #6048 */
     refusDuJeu: (jeu: Jeu): string | null =>

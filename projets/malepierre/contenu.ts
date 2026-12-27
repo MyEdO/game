@@ -45,6 +45,9 @@ const HUMAINE = 'humains-reiklander';
 const creatures = (n: number, ref: Extract<Recrue, { fiche: unknown }>['fiche']['ref']): Recrue[] =>
   Array.from({ length: n }, () => ({ fiche: { ref } }));
 
+/** Une recrue de la créature `ref` par nom de `noms`, valeurs d'adaptation. MyEdO/game#7875 */
+const nommees = (ref: Parameters<typeof creatures>[1], ...noms: string[]): Recrue[] => noms.map((nom) => ({ fiche: { ref, nom } }));
+
 type Fiche = Extract<Recrue, { fiche: unknown }>['fiche'];
 
 /** Chaque franc-tireur et chaque personnage célèbre, le parcours de carrière de sa fiche. Valeurs d'adaptation
@@ -121,8 +124,8 @@ export const PROFILS: ProfilsDeCompagnie<typeof LIVRE> = {
   ...Object.fromEntries(IDS_DES_BANDES.flatMap((id) => [
     [id, profil(TROUPES[id].buts, TROUPES[id].liste.slice(0, RANGS_DE_L_IA), TROUPES[id].francs)], [`recrues-${id}`, sansOrdres(TROUPES[id].liste)],
   ])),
-  'choses-du-bois-mort': sansOrdres(creatures(3, 'choses-du-bois-mort')),
-  'morts-sans-repos': sansOrdres([...creatures(2, 'squelette'), ...creatures(4, 'zombie')]),
+  'choses-du-bois-mort': sansOrdres(nommees('choses-du-bois-mort', 'Celle qui Craque', 'Racine-Grise', 'Œil d’Écorce')),
+  'morts-sans-repos': sansOrdres([...nommees('squelette', 'Cliquetis', 'Vieil-Os'), ...creatures(4, 'zombie')]),
   'courtisans-mutes': sansOrdres(creatures(6, 'mutant')),
   'forcats-evades': sansOrdres(recrues(8, 'hors-la-loi')),
   'gladiateurs-mutes': sansOrdres([...recrues(2, 'gladiateur'), ...creatures(2, 'mutant')]),

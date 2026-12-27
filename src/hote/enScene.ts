@@ -76,6 +76,7 @@ import {
   refusDeRepartir,
   retenusDuGroupe,
 } from '../noyau/index';
+import { metierDe } from '../data/schemas/catalogue/libelles';
 import { nomEtNombre, pluriel, t } from '../i18n';
 import { chargeDuMembre, type ChargeDuMembre } from './charge';
 import { annonceDeLAffiche, repliqueDuPorteParole, titreDeLAffiche } from './ecran';
@@ -476,7 +477,7 @@ export function groupeEnScene(s: Partie): { repartir: { jeu: JeuDeLHote; refus: 
     } : null,
     nom: entreeDe('factions', compagnieParId(s, s.compagnieDuGroupe)?.faction, cat)?.label ?? null, prets: membresDebout(s, s.compagnieDuGroupe).length,
     membres: ranges.map(({ h, membre }) => ({
-      ...membre, qui: careerLabelFor(h) || null, caractere: caractereDe(h, cat).map((r) => r.libelle).join(' · ') || null,
+      ...membre, qui: metierDe(h, cat), caractere: caractereDe(h, cat).map((r) => r.libelle).join(' · ') || null,
       renvoi: { jeu: intentionDeRenvoi(h.id), refus: humanizeRefus(refusDeRenvoyer(s, h.id), cat) },
       roles: (marcheurs.get(h.id)?.roles ?? []).map(({ id, libelle, famille, effet, competence, tenu, refus, geste }) => ({ id, libelle, famille, effet, competence, tenu, refus: humanizeRefus(refus, cat), jeu: { type: geste.verbe, args: geste.args } })),
     })),

@@ -1,5 +1,5 @@
 /** LES FIGURES D'UNE BANDE EN SCÈNE, et la tête de l'écran qui les montre (MyEdO/game#5215, MyEdO/game#5325) : ce que
- *  partagent la faction à choisir, la bande à lever et la table en ligne. Feuille : `fondation.css`. */
+ *  partagent la faction à choisir et la table en ligne. Feuille : `fondation.css`. */
 import type { Entite, Ligne, Portrait } from '../../src/hote/elements';
 import { CADRES, place } from './ecran';
 import type { DessinsDeLHote, GesteDePage } from './elements';

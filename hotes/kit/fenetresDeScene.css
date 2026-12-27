@@ -46,13 +46,6 @@
   [data-theme-du-kit] .en-scene :is(#maison, #dortoir, #partie) > .ruban { display: none; }
   [data-theme-du-kit] .en-scene #jet > .ruban { top: -50px; padding: 0; font-size: 36px !important; line-height: 42px !important; text-shadow: 0 1px 10px #000c; }
   [data-theme-du-kit] .en-scene #jet [data-place$="-phrase"] > .glose { font-size: 15px; line-height: 20px; }
-  /* la création : un seul titre à la page de ce qui est pressé, le liseré au parcours et à ses trois feuilles */
-  [data-theme-du-kit] .en-scene .parcours-par-etapes #detail > .ruban { display: none; }
-  [data-theme-du-kit] .en-scene .parcours-par-etapes .cadre#detail > .fond { padding-top: 14px; }
-  [data-theme-du-kit] .en-scene .parcours-par-etapes :is(#pas, #groupe-en-bande)::before { display: none; }
-  [data-theme-du-kit] .en-scene .parcours-par-etapes :is(.rub, .rubrique, .sous-titre, .chiffres, .glose) { font-size: 14px !important; }
-  [data-theme-du-kit] .en-scene .parcours-par-etapes .page-c > .sous-titre { margin: 3px 0 8px; }
-  [data-theme-du-kit] .en-scene .parcours-par-etapes .proses .prose, [data-theme-du-kit] .en-scene .parcours-par-etapes .proses .prose * { font-size: 15px !important; line-height: 20px !important; }
   [data-theme-du-kit] .en-scene :is(.etiquette, .etiquette.or, .etiquette.cire, .etiquette.fer) { border-radius: 0; }
   [data-theme-du-kit] .en-scene .ligne-de-liste.choisie { border-radius: 0; background: var(--accent); box-shadow: none; }
   [data-theme-du-kit] .en-scene .ligne-de-liste.choisie.refusee { background: var(--gs-choisi); opacity: 1; }
