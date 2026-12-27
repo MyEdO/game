@@ -41,8 +41,8 @@ describe('les affaires d’un invité (MyEdO/game#5325)', () => {
     expect(affaires(), 'sa bataille').toEqual([false]);
     for (const nom of membresDeMarc) expect(recusAJouer(relais, 1).some((texte) => texte.includes(nom)), `Anna reçoit ${nom}`).toBe(false);
     await anna.combattre();
-    expect([affaires(), marc.$('.table-en-ligne') !== null], 'puis sa visite du site, l’hôte à la table').toEqual([[false, true], true]);
     await marc.mener();
+    expect([affaires(), anna.$('[data-fouille-lue]') !== null], 'le site fouillé d’office, sans autre affaire, et elle lit ce qu’elle y trouve').toEqual([[false], true]);
     await anna.mener();
     expect([marc, anna].map((j) => j.$(AUX_ORDRES) !== null), 'la semaine 2 chez chacun').toEqual([true, true]);
   }, 240_000);
@@ -60,7 +60,10 @@ describe('les affaires d’un invité (MyEdO/game#5325)', () => {
     expect(sortes().slice(-1)).toEqual(['jet']);
     expect(anna.$('.table-en-ligne'), 'sa fenêtre à l’écran').toBeNull();
     expect(membresDAnna.some((nom) => anna.dit().includes(nom)), anna.dit()).toBe(true);
-    for (let n = 0; n < 2; n++) anna.$('.vue [data-jeu*="jetLancer"]:enabled')!.click();
+    for (let n = 0; n < 2; n++) {
+      anna.$('.vue [data-jeu*="jetLancer"]:enabled')!.click();
+      await Promise.resolve();
+    }
     await livrer();
     expect(relais.recu[0].filter((texte) => parseMessage(texte)!.kind === 'intent'), 'un double clic ne part qu’une fois').toHaveLength(1);
     await anna.mener();

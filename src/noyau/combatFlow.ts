@@ -1456,6 +1456,8 @@ import {
   applyEffects,
   gearFromEffects,
   butinDesVaincus,
+  vaincusADepouiller,
+  verserLesBourses,
   avantLesPertes,
   pertesDuCombat,
   drainPendingLog,
@@ -1731,7 +1733,9 @@ import {
   type RaisonDuRefus,
 } from '../engine/journal';
 import { recapDe } from './recapLine';
-import { herosPlaces, porteurDuFlow, survivantsPlaces } from './compagnies';
+import { compagnieDeLaPlace, effectifDeLaCompagnie, herosPlaces, membreParId, placeDuHeros, porteurDuFlow, survivantsPlaces } from './compagnies';
+import { repartirLeButin } from './affairesDesMorts';
+import { receveursDuButin } from './lieutenants';
 import { avecLaMinuterie } from './bandesDeJoueurs';
 import { avecSesAcquis, effetAgissant, effetsAgissants, sansSesAcquis, suspendSource, suspensionDe, tempsSuspendu } from '../engine/suspension';
 import { mirrorPools } from '../engine/advantagePool';
@@ -15446,10 +15450,11 @@ export function finishVictory(get: Get, set: SetFn): void {
   const battle = get().battle;
   if (!battle || battle.over) return;
   poserLIssueDuCombat(get, set, 'victoire', reporterLaBataille(get, set));
+  const part = partDuVainqueur(get, set, 'groupe');
   // Capture des récompenses pour l'écran de victoire : on mesure ce que onVictory octroie (PX de chaque héros/or/butin)
   // par diff avant/après sur les héros placés (`herosPlaces`), + la liste des vaincus (groupée par nom), que l'écran de victoire lit dans `pendingVictory`.
   const xpBefore = Object.fromEntries(herosPlaces(get()).map((h) => [h.id, h.xp ?? 0]));
-  const brassBefore = toBrass(partyMoneyTotal(get));
+  const brassBefore = toBrass(partyMoneyTotal(get)) - part.bourses;
   // #9 : on sépare les effets onVictory. Récompenses/flags/journal s'appliquent MAINTENANT (pour peupler
   // l'écran) ; ceux qui CHANGENT le contexte (téléport/dialogue/combat) sont DIFFÉRÉS à la sortie de la
   // victoire — sinon le téléport masque l'écran de victoire (cas de l'arène).
@@ -15461,12 +15466,10 @@ export function finishVictory(get: Get, set: SetFn): void {
   const differe = (e: Effect): boolean => CONTEXT.has(e.type) || (e.type === 'ops' && e.ops.some(estOpDAttaquesSubies));
   const deferred = all.filter(differe);
   // L'ÉQUIPEMENT (giveTrapping sans heroId) devient du butin ATTRIBUABLE sur l'écran (qualités
-  // conservées) au lieu d'aller d'office au 1er héros — même brique que la fenêtre de loot
-  // (gearFromEffects). Un giveTrapping ciblé (heroId d'auteur) s'applique directement.
+  // conservées) — même brique que la fenêtre de loot (gearFromEffects). Un giveTrapping ciblé (heroId
+  // d'auteur) s'applique directement.
   const { gear: dons, rest: immediate } = gearFromEffects(all.filter((e) => !differe(e)), objetDuNarratif(get().campaignNarratif, get().catalogue), get().forgerUnId, get().catalogue);
-  const receveur = get().party.length ? undefined : receveurDeLaBande(get(), 'groupe');
-  const depouilles = battle.butinDesVaincus && (receveur || get().party.length) ? butinDesVaincus(get().battle!.combatants, 'hostile', survivantsPlaces(get()), get().forgerUnId, get().catalogue) : [];
-  const gear = [...dons, ...depouilles];
+  const gear = [...dons, ...part.depouilles];
   payerLesVictoires(get, set);
   const issue = immediate.length ? applyEffects(get, set, immediate, undefined, tr('fenetre.victoire')) : undefined;
   // L'écran de victoire est la CLÔTURE de ce verbe (#1508) : un Effet `onVictory` qui ouvre un dé à la
@@ -15479,7 +15482,7 @@ export function finishVictory(get: Get, set: SetFn): void {
     ecran: {
       gear: gear.length ? gear : undefined,
       defeated: vaincusDuCombat(get(), battle, 'hostile'),
-      destinataires: destinees(gear, receveur),
+      destinataires: repartirLeButin(get(), gear, part.receveurs),
       onContinue: deferred.length ? deferred : undefined,
     },
   }]);
@@ -15507,30 +15510,36 @@ function reporterLaBataille(get: Get, set: SetFn): Pick<BattleState, 'pertesAdve
   return { pertes: pertesDe('groupe'), ...(combatants.some((c) => campDeNature(c) === 'hostile' && bandeTenue(get(), c)) ? { pertesAdverses: pertesDe('hostile') } : {}) };
 }
 
-/** Qui reçoit le butin de la bataille de `s` pour le camp `camp`, sans le groupe : le premier membre debout, à défaut le premier,
- *  d'une bande que tient un joueur (`bandeTenue`), à la table ou non ; `undefined` : le camp n'en a pas. PUR. MyEdO/game#6358 */
-function receveurDeLaBande(s: Jeu & CatalogueDeLaPartie, camp: Camp): Combatant | undefined {
-  const siens = s.battle!.combatants.filter((c) => campDeNature(c) === camp && bandeTenue(s, c) && herosPlaces(s).some((h) => h.id === c.id));
-  return siens.find((c) => !isOutOfAction(c, s.catalogue)) ?? siens[0];
+/** Ce que le camp vainqueur `camp` prend aux vaincus de la bataille (`BattleState.butinDesVaincus`) : leurs Bourses, versées à sa
+ *  compagnie (`verserLesBourses`), leurs dépouilles (`butinDesVaincus`), et qui peut les recevoir (`receveursDuButin`) : le groupe,
+ *  sinon la bande que tient un joueur (`bandeTenue`), à la table ou non ; sans elle, personne ne les prend.
+ *  MyEdO/game#6358 ; MyEdO/game#7875 */
+function partDuVainqueur(get: Get, set: SetFn, camp: Exclude<Camp, 'neutre'>): { receveurs: Combatant[]; depouilles: LootGear[]; bourses: number } {
+  const s = get();
+  const { combatants, butinDesVaincus: ouvert } = s.battle!;
+  const siens = herosPlaces(s).filter((h) => combatants.some((c) => c.id === h.id && campDeNature(c) === camp && bandeTenue(s, c)));
+  const membres = camp === 'groupe' && s.party.length ? s.party : siens;
+  if (!membres.length) return { receveurs: [], depouilles: [], bourses: 0 };
+  const bande = compagnieDeLaPlace(s, garanti(placeDuHeros(s, membres[0].id), membres[0].id, 'place du vainqueur'));
+  const vaincus = ouvert ? vaincusADepouiller(combatants, camp === 'groupe' ? 'hostile' : 'groupe', survivantsPlaces(s), s.catalogue) : [];
+  const depouilles = butinDesVaincus(vaincus, s.forgerUnId, s.catalogue);
+  const bourses = verserLesBourses(get, set, vaincus, bande);
+  return { receveurs: receveursDuButin(get(), membres.map((h) => garanti(membreParId(get(), h.id), h.id, 'vainqueur')), effectifDeLaCompagnie(get(), bande)), depouilles, bourses };
 }
-
-/** Les destinataires (`PendingVictory.destinataires`) des lignes `lignes`, toutes à `receveur` ; aucun sans lui. */
-const destinees = (lignes: readonly LootGear[], receveur: Combatant | undefined): Record<string, string> =>
-  (receveur ? Object.fromEntries(lignes.map((g) => [g.uid, receveur.id])) : {});
 
 /** Clôt la bataille sur l'issue `issue`, sans cascade de fin ou à sa FERMETURE, qui la porte (`combatEndBoundary`). Les
  *  fenêtres de fin encore ouvertes (seuil de Corruption, renoncement, mutation) se résolvent après ce report, sur `party`
- *  (#4860). Un groupe battu par la bande d'un joueur (`receveurDeLaBande`) lui ouvre l'écran de la victoire et son butin,
+ *  (#4860). Un groupe battu par la bande d'un joueur (`partDuVainqueur`) lui ouvre l'écran de la victoire et son butin,
  *  MyEdO/game#6358. MyEdO/game#5215 */
 export function finishCombatEnd(get: Get, set: SetFn, issue: IssueDuGroupe): void {
   const battle = get().battle;
   if (!battle || battle.over) return;
   if (issue === 'victoire') return finishVictory(get, set);
   poserLIssueDuCombat(get, set, issue, reporterLaBataille(get, set));
-  const receveur = receveurDeLaBande(get(), 'hostile');
-  if (!receveur) return;
-  const gear = battle.butinDesVaincus ? butinDesVaincus(get().battle!.combatants, 'groupe', survivantsPlaces(get()), get().forgerUnId, get().catalogue) : [];
-  set({ pendingVictory: { xp: {}, gold: fromBrass(0), ...(gear.length ? { gear } : {}), defeated: vaincusDuCombat(get(), get().battle!, 'groupe'), destinataires: destinees(gear, receveur) } });
+  const part = partDuVainqueur(get, set, 'hostile');
+  if (!part.receveurs.length) return;
+  const { depouilles: gear } = part;
+  set({ pendingVictory: { xp: {}, gold: fromBrass(part.bourses), ...(gear.length ? { gear } : {}), defeated: vaincusDuCombat(get(), get().battle!, 'groupe'), destinataires: repartirLeButin(get(), gear, part.receveurs) } });
 }
 
 /** Clôt SANS ISSUE la bataille que le groupe quitte (`quitterLaScene`) : sa fin de rencontre, sans borne ni écran
@@ -19606,11 +19615,11 @@ export const TABLES = {
       }
       if (cat['oups.json']) {
         const rows = oupsTable(cat);
-        tables.set('oups', { label: dataLabel(documentDesOups(cat).label), die: oupsDie(cat), rows, lines: (jet) => [findTableEntry(rows, jet).label], entryCategory: 'oups' });
+        tables.set('oups', { label: dataLabel(documentDesOups(cat).label), die: oupsDie(cat), rows, lines: (jet) => [findTableEntry(rows, jet).label], entryCategory: 'oups', seLit: true });
       }
       for (const [id, table] of tablesDIncidentDeTir(cat)) {
         const rows = [...table.entries];
-        tables.set(id, { label: tr('step.incidentDeTir'), die: deDeLaTableTiree(table), rows, lines: (jet) => [findTableEntry(rows, jet).label], entryCategory: 'issuesDIncidentDeTir' });
+        tables.set(id, { label: tr('step.incidentDeTir'), die: deDeLaTableTiree(table), rows, lines: (jet) => [findTableEntry(rows, jet).label], entryCategory: 'issuesDIncidentDeTir', seLit: true });
       }
       return tables;
     }),

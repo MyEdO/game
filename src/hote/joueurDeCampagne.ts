@@ -123,12 +123,12 @@ function decisionEnRoute(s: Partie): boolean {
   return etape.jet !== 'test' && !etape.de && !LUES_EN_CHEMIN.has(etape.kind) && (interaction === 'choix' || interaction === 'quantite' || interaction === 'affichage');
 }
 
-/** La fenêtre qui tient la main dans un lieu ne demande-t-elle rien au joueur : des dés nus, ou ce qu'on vient de lui
- *  remettre, que son sac reçoit ? PUR. MyEdO/game#7827 */
+/** La fenêtre qui tient la main dans un lieu ne demande-t-elle rien au joueur : des dés nus, le bilan de dés et de
+ *  choix déjà pris, ou ce qu'on vient de lui remettre, que son sac reçoit ? PUR. MyEdO/game#7827 ; MyEdO/game#7875 */
 function sansDecisionDansUnLieu(s: Partie): boolean {
   const f = fenetreDuJeu(s);
   if (s.battle) return false;
-  return f?.cle === 'butin' || (f?.cle === 'cascade' && (f.etape ? !!f.etape.de : garanti(s.pendingCascade, 'pendingCascade', 'cascade au bilan').participants.every((p) => p.de)));
+  return f?.cle === 'butin' || (f?.cle === 'cascade' && (f.etape ? !!f.etape.de : garanti(s.pendingCascade, 'pendingCascade', 'cascade au bilan').participants.every((p) => p.de || stepInteraction(p) === 'choix')));
 }
 
 /** Le groupe à la table `o` : le nom du lieu où il se tient (`ici`, absent en route), et la compagnie qui l'emploie. */
@@ -466,7 +466,7 @@ export function ouvrirLaPartieJoueur(campagne: PartieDeCampagne, lancement: Lanc
      *  remis (`sansDecisionDansUnLieu`). MyEdO/game#7827 */
     sansDecision(panneau: PanneauDeLHote): CoupJoue {
       const resultats: CoupJoue['resultats'] = [];
-      jouerLesGestesAttendus(o, [], { ecouter: (r) => { resultats.push(r); } }, (s) => ((lieuDuGroupe(s) ? !sansDecisionDansUnLieu(s) : decisionEnRoute(s)) ? true : null));
+      jouerLesGestesAttendus(o, [], { ecouter: (r) => { resultats.push(r); }, choisir: (f, s) => (!f.etape && sansDecisionDansUnLieu(s) ? choisirSansJoueur(f, s) : null) }, (s) => ((lieuDuGroupe(s) ? !sansDecisionDansUnLieu(s) : decisionEnRoute(s)) ? true : null));
       return { panneau, journal: lignesSuivantes(o, resultats.flatMap((r) => r.journal)), resultats };
     },
     /** Joue la première affaire du tour en attente (`affaireEnAttente`) : une rencontre aux dés du monde

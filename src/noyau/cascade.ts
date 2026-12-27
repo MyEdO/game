@@ -75,7 +75,7 @@ import {
   participantsDuJet,
   surfaceDesEtapes,
   surfaceDeLEtapeA,
-  surfaceOf,
+  deNuDOffice,
 } from './rollSeam';
 import { rangeesDuRound, rangeesDuRoundCourant, roundsOuverts } from './progresEtendu';
 import { garanti } from '../lib/garanti';
@@ -328,6 +328,8 @@ export interface TableStepDef {
    *  Localisation). C'est elle qui fait DESCENDRE l'enjeu à la ligne jouée après le tirage
    *  (`stakeAtTableRow`) ; absente, l'enjeu reste au foyer du `kind`. */
   entryCategory?: string;
+  /** Sa rangée ne se lit qu'à la fenêtre qui l'a tirée : nulle révélation ne la suit. Tirée d'office (`deNuDOffice`), elle s'y arrête. */
+  seLit?: true;
 }
 
 /**
@@ -2132,7 +2134,18 @@ function tirageSansSiege(get: Get, st: CascadeStep | undefined): boolean {
   const interaction = stepInteraction(st);
   if (interaction !== 'table' && interaction !== 'de' && interaction !== 'jet') return false;
   if (interaction === 'jet' && (st.result || st.target == null)) return false;
-  return !surfaceDeLEtapeA(get, st, porteurDe(st));
+  return deNuDOffice(get(), st) || !surfaceDeLEtapeA(get, st, porteurDe(st));
+}
+/** La rangée tirée par l'étape `st` se lit-elle à sa fenêtre (`TableStepDef.seLit`) ? */
+const seLit = (s: Partial<CatalogueDeLaPartie>, st: CascadeStep): boolean => !!(st.table && tableStepDef(st.table.tableId, catalogueDu(s))?.seLit);
+/** L'étape `st`, tirée d'office, reste-t-elle à sa fenêtre pour qui tient son porteur : sa rangée s'y lit (`seLit`), ou elle attend encore un choix ? */
+const resteALaFenetre = (get: Get, st: CascadeStep): boolean => surfaceDeLEtapeA(get, st, porteurDe(st))
+  && (!stepReady(st, get()) || seLit(get(), st));
+/** La fenêtre ouverte n'a-t-elle rien à faire lire ni trancher : l'étape qu'elle porte s'est tirée d'office (`deNuDOffice`) à l'ouverture
+ *  de la séquence, et le journal la dit ? PUR. MyEdO/game#7875 */
+export function tirageSansLecture(s: Jeu & Partial<CatalogueDeLaPartie>): boolean {
+  const st = s.pendingCascade?.participants[s.pendingCascade.cursor];
+  return !!st && deNuDOffice(s, st) && stepReady(st, s) && !seLit(s, st);
 }
 
 /** Le CHOIX que l'étape `st` prend d'office : son défaut authoré, quand personne ne tient son porteur, hors cadence
@@ -2428,7 +2441,7 @@ function avanceUnPas(get: Get, set: Set, suiteDeLHote: SuiteDeLHote | undefined)
   // (`surfaceOf(porteurDe)`), jamais d'un champ d'étape : rien n'entre dans la sauvegarde.
   // Un DÉ NU (#1508) posé d'office se lit à la MÊME condition, mais pas à la même interaction : une
   // fois tiré il n'est plus `'de'` (son `result` est là), donc c'est le PORTEUR DE DÉ qui le dit.
-  const dOffice = !!cur && (stepInteraction(cur) === 'jet' || !!cur.de?.result) && !surfaceDeLEtapeA(get, cur, porteurDe(cur));
+  const dOffice = !!cur && (stepInteraction(cur) === 'jet' || !!cur.de?.result) && (deNuDOffice(get(), cur) || !surfaceDeLEtapeA(get, cur, porteurDe(cur)));
   if (cur) {
     // Une séquence que le pilote immédiat a parquée garde la surface de rangées DÉCLARÉE à son lancement.
     const r = commitStep(get, set, steps, p.cursor, { seq, purpose: p.purpose, liveMerge: true, unwitnessed: dOffice, rowSurface: p.piloteImmediat?.rowSurface, suiteDeLHote }); // liveMerge : préserve les appends d'une conséquence foldée
@@ -2468,8 +2481,9 @@ function avanceUnPas(get: Get, set: Set, suiteDeLHote: SuiteDeLHote | undefined)
   // Tirage résolu D'OFFICE par le seam — aucun siège humain ne le tient (`tirageSansSiege` : cadence
   // déférée, héros conduit par l'IA, ennemi sans siège MJ, porteur introuvable), donc aucune fenêtre ne
   // le joue : la séquence le FRANCHIT au même geste, comme le « Suivant » du joueur l'aurait fait. Une
-  // étape d'affichage que le seam annonce (`annoncerALArrivee`) change sans être résolue : elle attend.
-  if (suite.participants[next] !== steps[next] && stepInteraction(steps[next]) !== 'affichage') return ENCORE;
+  // étape d'affichage que le seam annonce (`annoncerALArrivee`) change sans être résolue : elle attend ; ce qui reste à la
+  // fenêtre (`resteALaFenetre`), aussi.
+  if (suite.participants[next] !== steps[next] && stepInteraction(steps[next]) !== 'affichage' && !resteALaFenetre(get, suite.participants[next])) return ENCORE;
   return null;
 }
 
@@ -2668,7 +2682,7 @@ function repriseDe(ctx: ContexteDuPilote | undefined): ReprisePilote {
  */
 export function attendUnVraiChoix(get: Get, st: CascadeStep): boolean {
   const p = porteurDe(st);
-  const tirage = (tire: boolean) => !tire && surfaceOf(get, p) && (canFixDie(get(), p) || !influencesLocally(get(), p));
+  const tirage = (tire: boolean) => !tire && surfaceDeLEtapeA(get, st, p) && (canFixDie(get(), p) || !influencesLocally(get(), p));
   switch (stepInteraction(st)) {
     case 'jet': return !st.result && surfaceDeLEtapeA(get, st, p);
     case 'batch': return st.participants!.some((r) => r.interactive !== false && !r.result);

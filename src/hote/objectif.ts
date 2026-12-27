@@ -85,7 +85,7 @@ export function ligneDeLObjectif(etat: EtatEnBataille): Ligne[] {
 
 /** Ce qui a fini la bataille de `etat` (`BattleState.raison`) ; `null` sans but au sol, avant la fin,
  *  ou à la fuite, que son titre dit. */
-function raisonDeLIssue(etat: Jeu): string | null {
+export function raisonDeLIssue(etat: Jeu): string | null {
   const { battle } = etat;
   if (!battle?.over || battle.over === 'fuite' || !battle.raison) return null;
   const { over, raison } = battle;
@@ -104,12 +104,17 @@ function comptes(objets: readonly ItemInstance[], cat: Catalogue): string {
   return [...parLibelle].map(([nom, nombre]) => (nombre > 1 ? t('ecran.objectif.compte', { nom, nombre }) : nom)).join(', ');
 }
 
-/** Ce que le groupe emporte des objets du scénario de la bataille finie de `etat`, leur contenu compris ; `null` sans rien. */
-function gainDuScenario(etat: EtatEnBataille): string | null {
+/** Les objets du scénario que le groupe emporte de la bataille finie de `etat`, leur contenu compris. */
+export function objetsEmportes(etat: EtatEnBataille): ItemInstance[] {
   const { battle } = etat;
-  if (!battle?.over) return null;
-  const lots = battle.combatants.filter((c) => campOf(c) === campDuGroupe(etat))
+  if (!battle?.over) return [];
+  return battle.combatants.filter((c) => campOf(c) === campDuGroupe(etat))
     .flatMap((c) => objetsDuScenarioPortes(battle, c).flatMap(({ uid }) => lotDeLObjet(c.items!, uid)));
+}
+
+/** Ce que le groupe emporte des objets du scénario (`objetsEmportes`) ; `null` sans rien. */
+function gainDuScenario(etat: EtatEnBataille): string | null {
+  const lots = objetsEmportes(etat);
   return lots.length ? t('ecran.objectif.gain', { objets: comptes(lots, catalogueDu(etat)) }) : null;
 }
 

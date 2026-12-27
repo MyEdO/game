@@ -41,6 +41,21 @@ export const icons: IconFamily = [
     trace: '<path d="M8.500 8.500c-3 3-4.500 6-4.500 8.500a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3c0-2.500-1.500-5.500-4.500-8.500zM9 4h6l-1 4.500h-4z"/>',
   },
   {
+    id: 'objet/cristal',
+    label: 'Cristal',
+    // Trois pointes à facettes pleines, plantées dans leur gangue.
+    svg:
+      `<path ${F} d="M12 2 L15.200 6.200 L14.600 18.500 H9.400 L8.800 6.200 Z M7.700 9.500 L8.300 18.500 H4.900 L3.600 12.800 Z M16.300 10.800 L19 8.600 L20.700 12.600 L18.900 18.500 H15.700 Z M4 19.700 H20 L18.600 22 H5.400 Z"/>`,
+  },
+  {
+    id: 'objet/joyau',
+    label: 'Joyau',
+    // Table, couronne et culasse d'une pierre taillée.
+    svg:
+      `<path ${K} d="M7 4.500 H17 L21 9.500 L12 20.500 L3 9.500 Z"/>` +
+      `<path ${KF} d="M3 9.500 H21 M7 4.500 L9 9.500 L12 20.500 L15 9.500 L17 4.500 M9 9.500 L12 4.500 L15 9.500"/>`,
+  },
+  {
     id: 'objet/hache',
     label: 'Hache',
     // Manche en biais, fer plein à tranchant courbe.

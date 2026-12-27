@@ -108,10 +108,23 @@ export type LotAPrendre = readonly (Pick<ItemInstance, 'kind'> & Partial<Pick<It
 const EQUIPEMENT: ReadonlySet<ItemInstance['kind']> = new Set(['melee', 'distance', 'armor', 'ammo']);
 
 /** Ce qui empêche de remettre le lot `lot` à `h`, ou de le lui faire porter : l'arme, l'armure et les munitions de qui s'équipe
- *  seul (`sEquipeSeul`), et sans `lot`, toute ligne d'un butin, hors d'un geste du pilote (`piloteIAAgit`) et de ce qu'il a lui-même lâché
+ *  seul (`sEquipeSeul`), sans `lot` sa panoplie, hors d'un geste du pilote (`piloteIAAgit`) et de ce qu'il a lui-même lâché
  *  (`ItemInstance.lachePar`) ; `null` : rien. PUR. MyEdO/game#7875 */
 export const refusDEquiperLHomme = (s: EtatDesRangs, h: Combatant, lot?: LotAPrendre): RaisonDuRefus | null =>
   ((!lot || lot.some((i) => EQUIPEMENT.has(i.kind) && i.lachePar !== h.id)) && !piloteIAAgit(h.id) && sEquipeSeul(s, h) ? { motif: 'hommeDeMainSEquipe', qui: nomDe(h) } : null);
+
+/** Ce qui empêche de destiner une ligne de butin à `h` : un homme de main (`estHommeDeMain`) n'en reçoit aucune, hors d'un geste du
+ *  pilote (`piloteIAAgit`) ; `null` : rien. PUR. MyEdO/game#7875 */
+export const refusDeLuiDestinerLeButin = (s: EtatDesRangs, h: Combatant): RaisonDuRefus | null =>
+  (!piloteIAAgit(h.id) && estHommeDeMain(s, h) ? { motif: 'hommeDeMainSEquipe', qui: nomDe(h) } : null);
+
+/** Ceux de `membres` qui reçoivent un butin : les vivants sans les hommes de main (`estHommeDeMain`), sans aucun d'eux qui commande
+ *  (`sansCommandement`), les porteurs du pot (`porteursDuPot`) de `bande`. PUR. MyEdO/game#7875 */
+export function receveursDuButin(s: EtatDesRangs, membres: readonly Combatant[], bande: readonly Combatant[]): Combatant[] {
+  const cat = catalogueDu(s);
+  const grades = membres.filter((h) => !h.dead && !estHommeDeMain(s, h) && !sansCommandement(h, cat));
+  return grades.length ? grades : porteursDuPot(s, bande).filter((h) => !h.dead);
+}
 
 /** Le premier de `membres` à qui se remet le lot `lot` (`refusDEquiperLHomme`), à défaut le premier. PUR. MyEdO/game#7875 */
 export const receveurDuLot = (s: EtatDesRangs, membres: readonly Combatant[], lot: LotAPrendre): Combatant | undefined =>

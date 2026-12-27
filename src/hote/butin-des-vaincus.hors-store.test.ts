@@ -19,7 +19,7 @@ import { deuxCompagnies } from '../noyau/compagnies.testkit';
 import { effectifDeLaCompagnie } from '../noyau/compagnies';
 import { engage } from '../noyau/creation/engagement.testkit';
 import { porteurDeLObjet } from '../noyau/monde/carrier';
-import { butinDesVaincus, EFFECT_HANDLERS, gearFromEffects, previsualiserLeTest } from '../noyau/combatEffects';
+import { butinDesVaincus, EFFECT_HANDLERS, gearFromEffects, previsualiserLeTest, vaincusADepouiller, verserLesBourses } from '../noyau/combatEffects';
 import { corruptionTarget } from '../noyau/corruptionFlow';
 import { isOutOfAction } from '../engine/conditions';
 import { campOf } from '../engine/relations';
@@ -50,7 +50,7 @@ const RESERVISTE = 'c3';
 const LAITON_DE_B1 = 7;
 
 /** La lisière : la rencontre `bataille`, qui déclare le butin des vaincus, et `sansButin`, qui ne le déclare pas, toutes
- *  deux contre un adversaire ancré au point d'entrée `adverse`, `bataille` contre un aubergiste aussi, d'aucune compagnie, sa bourse garnie. Ses Effets de victoire créditent 10 PX au `groupe`. */
+ *  deux contre un adversaire ancré au point d'entrée `adverse`, `bataille` contre un aubergiste aussi, d'aucune compagnie. Ses Effets de victoire créditent 10 PX au `groupe`. */
 function lisiere(): Scene {
   const adversaire = { id: 'adverse' };
   const onVictory: FlowDeScene = { kind: 'effet', effet: { type: 'ops', on: 'groupe', ops: [{ op: 'px', amount: 10 }] } };
@@ -75,8 +75,8 @@ function composee(): PartieOuverte & { candidats: string } {
 /** La bourse de `h`, en sous de laiton. */
 const laitonDe = (h: Combatant | undefined): number => toBrass(h?.items?.find((i) => i.trappingId === BOURSE_TRAPPING_ID)?.money ?? fromBrass(0));
 
-/** Ce que l'écran de victoire montre à son ouverture : ses lignes, les vaincus de la file à cet instant, ceux de la bande adverse qui vivent, la sauvegarde. */
-interface VictoireOuverte { lignes: LootGear[]; vaincus: Combatant[]; rentres: string[]; save: string }
+/** Ce que l'écran de victoire montre à son ouverture : ses lignes et leurs destinataires, l'argent gagné, les vaincus de la file à cet instant, ceux de la bande adverse qui vivent, la sauvegarde. */
+interface VictoireOuverte { lignes: LootGear[]; destinataires: Readonly<Record<string, string>>; gagne: number; vaincus: Combatant[]; rentres: string[]; save: string }
 
 /** Joue la rencontre `rencontre` de la partie `o` à son issue ; à l'ouverture de l'écran de victoire, relève ce qu'il
  *  montre et joue `pendant` (un geste du joueur) avant que l'écran se ferme. */
@@ -87,42 +87,37 @@ function jouer(o: PartieOuverte & { candidats: string }, rencontre: string, pend
   const issue = jouerLaRencontre(o, [o.lancement, entree], { surVidage: () => {
     const e = partie.etat();
     if (ouverte || !e.pendingVictory) return;
-    ouverte = { lignes: structuredClone(e.pendingVictory.gear ?? []), vaincus: structuredClone(e.battle!.combatants), rentres: effectifDeLaCompagnie(e, o.candidats).filter((h) => !h.dead).map((h) => h.id), save: exporterLaSauvegarde(snapshotSave(e, '2026-12-02T00:00:00.000Z')) };
+    ouverte = { lignes: structuredClone(e.pendingVictory.gear ?? []), destinataires: e.pendingVictory.destinataires, gagne: toBrass(e.pendingVictory.gold), vaincus: structuredClone(e.battle!.combatants), rentres: effectifDeLaCompagnie(e, o.candidats).filter((h) => !h.dead).map((h) => h.id), save: exporterLaSauvegarde(snapshotSave(e, '2026-12-02T00:00:00.000Z')) };
     pendant(ouverte);
   } });
   expect(issue.issue, 'la rencontre ne va pas à la victoire').toBe('victoire');
   return ouverte!;
 }
 
-/** Les uids d'objet que portent les lots de `lignes`, la bourse exceptée (elle se fond dans celle du receveur). */
-const uidsHorsBourse = (lignes: readonly LootGear[]): string[] => lignes.flatMap((g) => (g.transfert?.lot ?? []).filter((i) => i.trappingId !== BOURSE_TRAPPING_ID).map((i) => i.uid));
-
 describe('#5204 — le butin des vaincus', () => {
-  it('victoire : chaque objet d’un vaincu resté sur le terrain fait une ligne, celui qui survit et regagne sa compagnie garde les siens ; attribuée, elle change l’objet de porteur ; le reste va au premier héros, bourse fondue', () => {
+  it('victoire : chaque objet d’un vaincu resté sur le terrain fait une ligne, celui qui survit et regagne sa compagnie garde les siens ; chaque objet va à son destinataire, l’argent droit aux bourses du groupe', () => {
     const o = composee();
     const { partie } = o;
+    const laitonDuGroupe = partie.etat().party.reduce((n, h) => n + laitonDe(h), 0);
     try {
       let attribuee: LootGear | undefined;
       const v = jouer(o, 'bataille', ({ lignes }) => {
-        attribuee = lignes.find((g) => g.transfert!.lot[0].trappingId !== BOURSE_TRAPPING_ID);
-        if (attribuee) partie.envoyer({ type: 'fenetreChoisir', args: ['victoire', 'ligne', attribuee.uid, 'b2'] });
+        attribuee = lignes[0];
+        partie.envoyer({ type: 'fenetreChoisir', args: ['victoire', 'ligne', attribuee.uid, 'b2'] });
       });
       const restes = v.vaincus.filter((c) => campOf(c) === 'hostile' && !c.exitReason && isOutOfAction(c) && !v.rentres.includes(c.id));
       expect(restes.length, 'aucun vaincu resté sur le terrain : la graine ne prouve rien').toBeGreaterThan(0);
-      const tetes = (items: readonly ItemInstance[]) => items.filter((i) => !i.inside || !items.some((j) => j.uid === i.inside)).map((i) => i.uid);
+      const tetes = (items: readonly ItemInstance[]) => items.filter((i) => i.trappingId !== BOURSE_TRAPPING_ID && (!i.inside || !items.some((j) => j.uid === i.inside))).map((i) => i.uid);
       expect(v.lignes.map((g) => [g.transfert?.porteur, g.transfert?.lot[0].uid]), 'une ligne par objet hors contenant de chaque vaincu resté sur le terrain')
         .toEqual(restes.flatMap((c) => tetes(c.items ?? []).map((uid) => [c.id, uid])));
-      expect(attribuee, 'aucun objet hors bourse à attribuer').toBeDefined();
       const e = partie.etat();
-      const recus = new Set(attribuee!.transfert!.lot.map((i) => i.uid));
-      for (const uid of uidsHorsBourse(v.lignes)) expect(porteurDeLObjet(e, uid), `objet ${uid}`).toBe(recus.has(uid) ? 'b2' : 'b1');
+      expect(Object.keys(v.destinataires), 'chaque ligne a son destinataire à l’ouverture').toEqual(expect.arrayContaining(v.lignes.map((g) => g.uid)));
+      for (const g of v.lignes) for (const { uid } of g.transfert!.lot) expect(porteurDeLObjet(e, uid), `objet ${uid}`).toBe(g === v.lignes[0] ? 'b2' : v.destinataires[g.uid]);
       const dits = new Set(e.journal.flatMap((l) => (l.sorte === 'fait' && l.source?.libelle ? [l.source.libelle] : [])));
       expect([t('fenetre.victoire'), t('fenetre.butin')].filter((s) => !dits.has(s)), 'le journal dit d’où viennent l’expérience et les objets').toEqual([]);
-      const bourses = v.lignes.filter((g) => g.transfert!.lot[0].trappingId === BOURSE_TRAPPING_ID);
-      expect(bourses.length, 'aucun vaincu à bourse : la graine ne prouve pas la fonte').toBeGreaterThan(0);
-      const laitonDesVaincus = bourses.reduce((n, g) => n + toBrass(g.transfert!.lot[0].money ?? fromBrass(0)), 0);
-      expect(laitonDe(e.party.find((h) => h.id === 'b1')), 'les bourses des vaincus fondues dans celle du premier héros').toBe(LAITON_DE_B1 + laitonDesVaincus);
-      for (const id of restes.map((c) => c.id)) expect(effectifDeLaCompagnie(e, o.candidats).find((h) => h.id === id)?.items ?? [], `${id} garde ses possessions`).toEqual([]);
+      const laitonDesVaincus = laitonDuGroupe + v.gagne;
+      expect(e.party.reduce((n, h) => n + laitonDe(h), 0), 'les bourses des vaincus dans celles du groupe').toBe(laitonDesVaincus);
+      for (const id of restes.map((c) => c.id)) expect((effectifDeLaCompagnie(e, o.candidats).find((h) => h.id === id)?.items ?? []).filter((i) => i.trappingId !== BOURSE_TRAPPING_ID || laitonDe({ items: [i] } as never)), `${id} garde ses possessions`).toEqual([]);
       const partis = v.vaincus.filter((c) => campOf(c) === 'hostile' && v.rentres.includes(c.id)).map((c) => c.id);
       expect(partis.length, 'aucun vaincu en vie : la graine ne prouve pas qu’il garde ses possessions').toBeGreaterThan(0);
       for (const id of partis) expect(effectifDeLaCompagnie(e, o.candidats).find((h) => h.id === id)?.items, `${id}, en vie, perd ses possessions`).toEqual(v.vaincus.find((c) => c.id === id)?.items);
@@ -190,8 +185,22 @@ describe('#5204 — le butin des vaincus', () => {
     debout.items = [objet('dague')];
     const allie = combattantDeTest({ id: 'allie', kind: 'heros', dead: true });
     allie.items = [objet('dague')];
-    const lignes = butinDesVaincus([tombe, blesse, enFuite, debout, allie], 'hostile', new Set(['blesse']), idsDeTest);
+    const lignes = butinDesVaincus(vaincusADepouiller([tombe, blesse, enFuite, debout, allie], 'hostile', new Set(['blesse']), catalogueDuBanc()), idsDeTest, catalogueDuBanc());
     expect(lignes.map((g) => [g.transfert?.porteur, g.transfert?.lot.map((i) => i.uid)])).toEqual([['tombe', [sac.uid, dague.uid]], ['tombe', [epee.uid]]]);
+  });
+
+  it('les bourses des vaincus se vident dans celles de la compagnie du vainqueur', () => {
+    const banc = ouvrirLeBanc();
+    const compagnie = banc.getState().compagnieDuGroupe;
+    const [vide, garni] = [0, 40].map((laiton, i) => {
+      const c = combattantDeTest({ id: `vaincu-${i}`, kind: 'ennemi', dead: true });
+      return { ...c, items: [{ ...itemFromTrappingById(BOURSE_TRAPPING_ID, idsDeTest)!, money: fromBrass(laiton) }] };
+    });
+    banc.setState({ party: [heros('b1', 40, [])] });
+    const deLaCompagnie = () => effectifDeLaCompagnie(banc.getState(), compagnie).reduce((n, h) => n + laitonDe(h), 0);
+    const avant = deLaCompagnie();
+    expect(verserLesBourses(banc.getState, banc.setState, [vide, garni], compagnie)).toBe(40);
+    expect(deLaCompagnie() - avant).toBe(40);
   });
 
   it('une ligne de don dit l’aura par le prédicat de l’objet porté (`porteUneAura`) : magie connue, non identifié', () => {

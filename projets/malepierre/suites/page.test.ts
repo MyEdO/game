@@ -47,8 +47,8 @@ function enVilleReduite(faction: Bande = MORDHEIM): Page {
   o.partie.fermer();
   return ouvrirLaPage(stockage);
 }
-/** Presse la plaque armée de la fenêtre que la page montre au groupe ; devant une bande qu'il croise, il l'attaque. */
-const avancer = (p: Page): void => p.clic(['.vue .plaque.armee[data-jeu*="jetValider"]', '.vue :is([data-zone], [data-place]) .plaque.armee[data-jeu]', ...['jetValider', 'jetLancer', 'fenetreValider'].map((v) => `.vue [data-jeu*="${v}"]`), '.vue [data-jeu*=\'"attaquer"\']']
+/** Presse la plaque armée de la fenêtre que la page montre au groupe ; devant une bande qu'il croise, il l'attaque ; il lit sa fouille. */
+const avancer = (p: Page): void => p.clic(['.vue .plaque.armee[data-jeu*="jetValider"]', '.vue :is([data-zone], [data-place]) .plaque.armee[data-jeu]', ...['jetValider', 'jetLancer', 'fenetreValider'].map((v) => `.vue [data-jeu*="${v}"]`), '.vue [data-jeu*=\'"attaquer"\']', '.vue .gs-fenetre footer [data-jeu]', '[data-fouille-lue]']
   .map((sel) => `.joueur-de-campagne ${sel}:enabled`).find((sel) => p.$(sel))!);
 /** Mène les fenêtres du groupe, et la bataille qu'on lui livre, jusqu'à ce que sa scène se montre. */
 function menerALaScene(p: Page): void {

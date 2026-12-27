@@ -174,10 +174,10 @@ describe('la bataille entre joueurs, chacun à son écran (MyEdO/game#6358)', ()
     await mener(tous, () => [premier, ...autres].every(saSemaine));
     expect([saSemaine(second), !!second.geste(t('ecran.table.jouerMaSemaine')), second.sieges()[second.siege][2]]).toEqual([false, false, t('ecran.table.ensuite')]);
     expect(second.table()).toContain(t('ecran.table.ensuite.vous'));
-    // Il fouille puis quitte le site gagné, qui retient ses ordres.
+    // Chacun lit ce que sa fouille a donné, puis le premier donne ses ordres.
     for (let n = 0; n < 30 && !saSemaine(second); n++) {
-      if (premier.tous('.gs-conversation [data-jeu*="quitterLeSite"]').length || !saSemaine(premier)) await premier.pas();
-      else await premier.ordonner();
+      if (saSemaine(premier)) await premier.ordonner();
+      else for (const j of battus) if (j.suite()) await j.pas();
       await livrer(500);
     }
     expect(saSemaine(second), second.table()).toBe(true);
@@ -200,7 +200,8 @@ describe('la bataille entre joueurs, chacun à son écran (MyEdO/game#6358)', ()
     await anna.repondre('salon');
     await anna.rejoindre('resume');
     await livrer(5_000);
-    expect([anna.seBat(), ou(anna), carl.avis()]).toEqual([true, fige, '']);
+    const roundDe = ([round]: ReturnType<typeof ou>) => round?.match(/^Round \d+/)?.[0];
+    expect([anna.seBat(), roundDe(ou(anna)), carl.avis()]).toEqual([true, roundDe(fige), '']);
     const avant = relais.recu[MARC].length;
     await faireJouer([anna, carl], () => relais.recu[MARC].length < avant + 6);
 

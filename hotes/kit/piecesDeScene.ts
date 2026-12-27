@@ -1,10 +1,11 @@
 /**
  * LES PIÈCES D'UN ÉCRAN EN SCÈNE (MyEdO/game#7875) : la page et sa tête, le panneau, l'appel, l'outil, la ligne qui se choisit,
- * les onglets, les modes, la tuile, les scores, les puces, la bourse, la barre de Blessures, la mesure et la charge, le membre en rond ou en pied. Chaînes HTML que dessine `piecesDeScene.css`,
+ * les onglets, les modes, la tuile, les scores, les puces, la bourse, les gains, la barre de Blessures, la mesure et la charge, le membre en rond ou en pied. Chaînes HTML que dessine `piecesDeScene.css`,
  * aux teintes `--gs-*` du thème ; un texte s'y donne nu, un `corps`, un `pied` ou une `sous` en HTML.
  */
 import type { ChargeDuMembre } from '../../src/hote/charge';
 import type { MarcheurEnScene } from '../../src/hote/enScene';
+import type { GainEnScene } from '../../src/hote/gainsEnScene';
 import type { DessinsDeLHote } from './elements';
 import { esc, picto } from './kit';
 
@@ -80,11 +81,20 @@ export const pucesDeScene = (puces: readonly PuceDeScene[]): string => (puces.le
   return attrs === undefined ? `<span class="${classe}">${dedans}</span>` : `<button type="button" class="${classe}" aria-pressed="${!!tenue}" ${presser({ touche: t, attrs })}>${dedans}</button>`;
 }).join('')}</div>` : '');
 
-/** L'argent `argent` en grand à côté de sa pièce, ses couronnes puis ses pistoles et ses sous, et ce qu'on en dit dessous. */
-export function bourseDeScene({ argent: { gold, silver, brass }, precision }: { argent: Readonly<Record<'gold' | 'silver' | 'brass', number>>; precision?: string | null }, d: DessinsDeLHote): string {
-  const monnaie = silver || brass ? `${silver}/${brass || '–'}` : '';
-  return `<div class="gs-bourse"><i>${picto(d.icone('ressource/bourse'))}</i><span><b>${gold || !monnaie ? `${gold} CO ` : ''}<em>${monnaie}</em></b>${dessous(precision)}</span></div>`;
+type Argent = Readonly<Record<'gold' | 'silver' | 'brass', number>>;
+/** L'argent `argent` : ses couronnes, puis ses pistoles et ses sous. */
+function monnaie({ gold, silver, brass }: Argent): string {
+  const petite = silver || brass ? `${silver}/${brass || '–'}` : '';
+  return `${gold || !petite ? `${gold} CO ` : ''}<em>${petite}</em>`;
 }
+
+/** L'argent `argent` en grand à côté de sa pièce (`monnaie`), et ce qu'on en dit dessous. */
+export const bourseDeScene = ({ argent, precision }: { argent: Argent; precision?: string | null }, d: DessinsDeLHote): string =>
+  `<div class="gs-bourse"><i>${picto(d.icone('ressource/bourse'))}</i><span><b>${monnaie(argent)}</b>${dessous(precision)}</span></div>`;
+
+/** Ce qui vient d'être gagné : une grande image par chose, combien, et son nom. */
+export const gainsDeScene = (gains: readonly GainEnScene[], d: DessinsDeLHote): string => (gains.length ? `<ul class="gs-gains">${gains.map((g) =>
+  `<li${g.precieux ? ' class="precieux"' : ''}><i>${picto(d.icone(g.icone))}</i><b>${g.argent ? monnaie(g.argent) : g.nombre}</b><span>${esc(g.nom)}</span></li>`).join('')}</ul>` : '');
 
 /** La barre des Blessures qui restent. */
 export function vieDeScene([courant, max]: MarcheurEnScene['vie']): string {

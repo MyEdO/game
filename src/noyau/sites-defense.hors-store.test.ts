@@ -12,6 +12,7 @@ import { griefsDuMonde } from './griefs';
 import { chargerLaSave, lireSave, snapshotSave } from './persistance/save';
 import { poursuitesEnVue, refusDeFouillerLeSite, siteDuLieuEnVue, siteEnVue, visiterLeSite } from './sites';
 import { CONSEQUENCES, FOUILLES, OBJETS, RANGEES, RUINES, carteAuSite, poserLaTableDesSites } from './sites.testkit';
+import { premierTour } from './tourDeCampagne';
 import { refusDeDepart } from './travelFlow';
 
 poserLaTableDesSites(true);
@@ -88,6 +89,7 @@ describe('un butin dont le nombre se tire', () => {
     const b = ouvrirLeBanc({
       etat: {
         flags: {},
+        tourDeCampagne: premierTour(0, 1),
         worldMap: carteAuSite({ rangee: RANGEES.profanee }),
         compagnies: [{ id: 'c-ia', label: 'Défricheurs', reserve: [{ heros: membre, lieu: null }], position: { lieu: RUINES }, pilotage: { profil: 'explorateurs', dernierTour: 0, expedition: { site: RUINES, fait: 0 } } }],
       },

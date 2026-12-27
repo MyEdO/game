@@ -75,6 +75,7 @@ import { reglesDuStockage } from '../../src/hote/reglesMaison';
 import { lecteurDeSons, type Son } from '../kit/sons';
 import { clicAuxOptions, menuDeLaPage, poserLeMenu, poserLesOptions, refermeLeMenu, repriseDuMenu, type OptionsTenues } from './pause';
 import { t } from '../../src/i18n';
+import { presserDevant } from './touches';
 
 /** Le lecteur des sons de l'écran de combat, au gain que les préférences du joueur donnent à chacun (`gainDuSon`). */
 const sons = lecteurDeSons(gainDuSon);
@@ -471,7 +472,7 @@ function poserLeChampSousLOrdre() {
 function basDegage(champ: HTMLElement): number {
   const cadre = champ.getBoundingClientRect();
   const rect = (s: string) => scene?.querySelector<HTMLElement>(s)?.getBoundingClientRect();
-  const main = rect(':is(.main, .attente-du-tour):has(#barre, #jet)'), barre = rect(':is(.main, .attente-du-tour) :is(#barre, #jet)');
+  const main = rect(':is(.main, .attente-du-tour):has(#barre, #jet, .gs-fenetre)'), barre = rect(':is(.main, .attente-du-tour) :is(#barre, #jet, .gs-fenetre > .gs-panneau)');
   return champ.clientHeight - (main && main.top > cadre.top ? cadre.bottom - main.top : barre?.height ?? 0);
 }
 
@@ -981,9 +982,9 @@ function offrirLesPortes(etat: Parameters<typeof portesDuTour>[0]) {
   }
 }
 
-/** Joue le seul geste d'une pause que rien n'occupe (`.fenetre-nue`) quand nul autre siège ne l'attend. MyEdO/game#7827 */
+/** Joue le seul geste d'une pause que rien n'occupe (`.fenetre-nue`, `.gs-fenetre.nue`) quand nul autre siège ne l'attend. MyEdO/game#7827 */
 function passerLaPauseNue() {
-  const seul = scene?.querySelector<HTMLButtonElement>('.main .fenetre-nue [data-jeu]:enabled');
+  const seul = scene?.querySelector<HTMLButtonElement>('.main :is(.fenetre-nue, .gs-fenetre.nue) [data-jeu]:enabled');
   if (seul && enCours!.vivant!.partie.partie.etat().net.mode === 'local') differer(() => { if (seul.isConnected) seul.click(); }, 0);
 }
 
@@ -1505,7 +1506,7 @@ function poserLeChrome() {
 }
 
 /** Le récit de la fin du combat (`GABARITS.recit`) est-il posé sur l'écran de combat ouvert ? */
-const recitPose = (): boolean => !!enCours && [...$('.combat-ecran').children].some((e) => (e.classList.contains('main') ? [...e.children] : [e]).some((x) => x.classList.contains('ecran-plein')));
+const recitPose = (): boolean => !!enCours && [...$('.combat-ecran').children].some((e) => (e.classList.contains('main') ? [...e.children] : [e]).some((x) => x.matches('.ecran-plein, .gs-recit')));
 
 /** Dit sur l'écran de combat ouvert si le récit de la fin du combat y est posé, par la classe `recit-pose` de
  *  `.combat-ecran` que lit `pions.css` (un `:has()` y ferait recalculer le style du plateau entier à chaque pas), et pose
@@ -1633,6 +1634,7 @@ function auClavier(ev: KeyboardEvent) {
     Object.assign(barre, { liste: null, garnie: null });
     return montrerLaListe();
   }
+  if (r.pause === null && presserDevant($('.main'), ev)) return;
   const rang = r.pause === null ? /^(?:Digit|Numpad)([1-6])$/.exec(ev.code)?.[1] : undefined;
   if (rang) $('.main').querySelector<HTMLElement>(`#rapides .case-r:nth-child(${rang}) .plaque`)?.click();
 }

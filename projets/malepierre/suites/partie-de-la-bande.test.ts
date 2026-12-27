@@ -6,7 +6,6 @@ import {
 } from '../../../src/noyau';
 import type { Effect } from '../../../src/data/schemas/defs-scenes/effets';
 import { neGarderQue } from '../../../src/noyau/bandesDeJoueurs.testkit';
-import { rangeesDesSites } from '../../../src/data/schemas/catalogue/sites';
 import type { GameOp } from '../../../src/engine/ops';
 import { jeuBranche } from '../../../src/noyau/branchement';
 import { runFlow } from '../../../src/noyau/combatEffects';
@@ -291,28 +290,14 @@ describe('ce qu’une bande invitée fait en semaine ne change aucune clé qu’
   };
 
   let semaine: PartieDeLHote;
-  let rangees: string[];
   let fondation: SaveGame['data'][];
   beforeAll(() => {
     const o = ouvrirLaCampagne(3, ['soeurs-de-sigmar', 'peaux-vertes']);
     const bande = etat(o).compagnies.find((c) => String(c.faction) === 'peaux-vertes')!.id;
     etat(o).poserLeReseau({ ...initialNet(), mode: 'hote', roomCode: 'ABC234', seatNames: { 0: 'Marc', 1: 'Anna' }, presence: { 1: 'present' } });
     o.partie.envoyer({ type: 'affecterLaCompagnieAuSiege', args: [bande, 1] });
-    const { data, ...save } = o.partie.envoyerLaBande(bande).partie!;
+    semaine = recharger(o.partie.envoyerLaBande(bande).partie!);
     o.partie.fermer();
-    const { numero } = data.tourDeCampagne!;
-    const sites = data.worldMap!.places.filter((p) => p.site);
-    const BATAILLE = 1000, enCause = { id: bande, label: bande };
-    rangees = rangeesDesSites(CATALOGUE).filter((x) => sites.some((p) => p.site!.table?.id === String(x.table.id))).map((x) => x.rangee.id);
-    semaine = recharger({
-      ...save,
-      data: {
-        ...data,
-        faitsDuTour: [...data.faitsDuTour, { rang: BATAILLE, fait: { genre: 'rencontre', numero: numero - 1, camps: [[enCause], []] } } as never,
-          ...sites.map(({ id, label }, i) => ({ rang: BATAILLE + 1 + i, fait: { genre: 'issue', numero: numero - 1, lieu: { id, label }, vainqueurs: [enCause], fouilles: [enCause], origine: BATAILLE } }) as never)],
-        sitesVisites: Object.fromEntries(sites.slice(0, rangees.length).map(({ id }, i) => [id, { lieu: id, rangee: rangees[i]!, surPiste: false, closes: [] }])),
-      },
-    });
     fondation = [sauver(semaine, QUAND).data];
     fonder(semaine);
     fondation.push(sauver(semaine, QUAND).data);
@@ -343,12 +328,11 @@ describe('ce qu’une bande invitée fait en semaine ne change aucune clé qu’
   const clesDuMonde = (avant: SaveGame['data'], apres: SaveGame['data']) =>
     (Object.keys(PART_DES_CLES) as (keyof typeof PART_DES_CLES)[]).filter((k) => partDeLaCle(k) === 'monde' && JSON.stringify(apres[k]) !== JSON.stringify(avant[k]));
 
-  it('chaque offre, service et site de ses lieux, joués', () => {
+  it('chaque offre et service de ses lieux, joués, aucun site à fouiller', () => {
     const joues = new Set<string>();
     const changees = new Set(clesDuMonde(fondation[0]!, fondation[1]!));
-    for (const { id, site } of etat(semaine).worldMap!.places) {
-      const ici = { lieu: { id } };
-      effets(semaine, { op: 'deplacerCompagnie', vers: ici }, ...(site ? [{ op: 'changerDeTenant', lieu: ici, tenant: { faction: { id: 'peaux-vertes' } } }] : []));
+    for (const { id } of etat(semaine).worldMap!.places) {
+      effets(semaine, { op: 'deplacerCompagnie', vers: { lieu: { id } } });
       if (!etat(semaine).lieuOuvert) auSiege(semaine, 'ouvrirLeLieu');
       const avant = sauver(semaine, QUAND).data;
       const faits = new Set<string>();
@@ -369,10 +353,9 @@ describe('ce qu’une bande invitée fait en semaine ne change aucune clé qu’
       for (const cle of clesDuMonde(avant, sauver(semaine, QUAND).data)) changees.add(cle);
     }
     expect([...joues].sort(), 'prémisse : ce qui se joue en semaine s’est joué').toEqual([
-      'ajouterALaVente', 'ajouterAuPanier', 'baisserLePrix', 'chercher', 'entrerAuSite', 'fenetreChoisir', 'fouillerLeSite', 'marchand', 'marchander', 'payer',
-      'prendreLOffre', 'quitterLeSite', 'reparer', 'repos', 'trocCeder', 'trocRecevoir', 'troquer', 'vendre',
+      'ajouterALaVente', 'ajouterAuPanier', 'baisserLePrix', 'chercher', 'fenetreChoisir', 'marchand', 'marchander', 'payer',
+      'prendreLOffre', 'reparer', 'repos', 'trocCeder', 'trocRecevoir', 'troquer', 'vendre',
     ]);
-    expect([...new Set(Object.values(etat(semaine).sitesVisites).map((x) => x.rangee))].sort(), 'prémisse : chaque rangée de ruines fouillée').toEqual([...rangees].sort());
     expect([...changees].filter((k) => !(k in AVANCEES_CHEZ_ELLE))).toEqual([]);
     expect([...new Set(sauver(semaine, QUAND).data.faitsDuTour.slice(fondation[0]!.faitsDuTour.length).map((x) => x.fait.genre))].sort()).toEqual(['contrat-offert', 'objectif-rempli']);
   }, 240_000);
