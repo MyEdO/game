@@ -233,7 +233,7 @@ describe('la campagne de Mordheim (MyEdO/game#5215)', () => {
     const d = save.data as { compagnies: Donnees['compagnies'] };
     d.compagnies = d.compagnies.map((c) => ({ ...c, reserve: c.reserve.map((m, i) => (i === 0 ? m
       : { ...m, heros: { ...withBourseMoney(m.heros, { gold: 10, silver: 0, brass: 0 }, idsDeTest), gages: { payeeJusqua: save.data.gameTime } } })) }));
-    const o = rouvrir(save);
+    const o = monde({ 'soeurs-de-sigmar': 'bourg', 'mercenaires-de-marienburg': 'bourg' }, {}, { depuis: save });
     jouer(o);
     const equipes = faits(o, 'hommes-equipes');
     expect(equipes.length).toBeGreaterThan(0);

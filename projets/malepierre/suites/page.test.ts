@@ -3,9 +3,11 @@
  *  de la partie, et le monde que l'on y joue ou que l'on y observe. MyEdO/game#5215 */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { entreeDe, type Jeu as Partie } from '../../../src/noyau';
+import { neGarderQue } from '../../../src/noyau/bandesDeJoueurs.testkit';
 import type { Stockage } from '../../../src/lib/stockage';
 import { stockageEnMemoire } from '../../../src/lib/stockage.testkit';
 import { composerLeJeu } from '../../../src/hote/catalogue';
+import { AUTO_SLOT, ecrireLaSauvegarde, lireLaSauvegarde } from '../../../src/hote/sauvegardes';
 import { entreeDeLAccueil } from '../../../hotes/pions/accueil.testkit';
 import { menerLaCreation } from '../../../hotes/pions/creation.testkit';
 import { combatOuvert } from '../../../hotes/pions/ecranDeCombat';
@@ -18,6 +20,7 @@ import { COMPOSITION, IDS_DES_BANDES, type Bande } from '../livre';
 import { OUVERTURE } from '../contenu';
 import { demarrer } from '../page';
 import { JEU, partie } from '../partie';
+import { IA_EN_LIGNE } from './bandes.testkit';
 
 const MORDHEIM = 'bande-de-mordheim';
 const CATALOGUE = composerLeJeu(COMPOSITION);
@@ -34,6 +37,15 @@ function enVille(faction: Bande = MORDHEIM): Page {
   p.engager(2);
   p.clic('[data-geste="commencer"]:enabled');
   return p;
+}
+/** La bande de la faction `faction` en ville, sa partie quittée puis reprise dans un monde réduit (`neGarderQue`). */
+function enVilleReduite(faction: Bande = MORDHEIM): Page {
+  const { stockage } = enVille(faction), duGroupe = { ...JEU, id: `${JEU.id}-joueur` };
+  const o = partie.recharger(lireLaSauvegarde(stockage, duGroupe, AUTO_SLOT)!);
+  neGarderQue(o.partie, { factions: [faction], ...IA_EN_LIGNE });
+  ecrireLaSauvegarde(stockage, duGroupe, AUTO_SLOT, partie.sauver(o, '2026-01-01T00:00:00.000Z'));
+  o.partie.fermer();
+  return ouvrirLaPage(stockage);
 }
 /** Presse la plaque armée de la fenêtre que la page montre au groupe ; devant une bande qu'il croise, il l'attaque. */
 const avancer = (p: Page): void => p.clic(['.vue .plaque.armee[data-jeu*="jetValider"]', '.vue :is([data-zone], [data-place]) .plaque.armee[data-jeu]', ...['jetValider', 'jetLancer', 'fenetreValider'].map((v) => `.vue [data-jeu*="${v}"]`), '.vue [data-jeu*=\'"attaquer"\']']
@@ -196,7 +208,7 @@ describe('la page de Malepierre jouée au clic (MyEdO/game#5215)', () => {
   }, 60_000);
 
   it('à Essen, la bande aborde Hedda, engage une recrue, choisit son quartier sur la carte et finit la semaine dans la scène du quartier (MyEdO/game#7875)', () => {
-    const p = enVille();
+    const p = enVilleReduite();
     const orateur = () => p.$(`${EN_SCENE} .gs-conversation h2`)?.textContent;
     const reponse = (id: string) => `${EN_SCENE} .gs-conversation [data-reponse^="${id}"]:not([aria-disabled])`;
     expect([lieuEnScene(p), p.$('.lieu-ouvert'), p.$(`${EN_SCENE} .gs-ambition`)?.textContent]).toEqual(['Essen', null, 'Faire fortune dans les ruines']);
@@ -305,7 +317,7 @@ describe('la page de Malepierre jouée au clic (MyEdO/game#5215)', () => {
   }, 60_000);
 
   it('la bande marche sur un quartier gardé : la bataille s’ouvre, se joue au clic, et rend son issue au monde, dont le tour se clôt', () => {
-    const p = enVille('clan-eshin');
+    const p = enVilleReduite('clan-eshin');
     sortirDuTerrier(p);
     p.clic('.gs-sortie[data-partir="fosse"]');
     for (let n = 0; n < 100 && !combatOuvert(); n++) avancer(p);

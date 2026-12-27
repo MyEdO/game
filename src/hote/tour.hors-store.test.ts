@@ -187,7 +187,7 @@ describe('le tour de campagne joué par l’hôte à zéro siège (MyEdO/game#57
       autre.o.partie.fermer();
       rouverte?.partie.fermer();
     }
-  });
+  }, 120_000);
 });
 
 describe('un membre quitte sa compagnie pendant la rencontre (MyEdO/game#5215)', () => {

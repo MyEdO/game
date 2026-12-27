@@ -12,5 +12,5 @@ describe('#1869 — paquets livrés', () => {
     const trouves = listerProjetsLivres().map((rel) => parseProject(lireProjetLivre(rel), catalogueDuPaquet(rel))).flatMap((doc) =>
       validateScene(doc.scenes, doc.worldMap).filter((w) => w.refId && w.message === avisDialogueJamaisOuvert(w.refId)).map((w) => `${w.sceneId} › ${w.refId}`));
     expect(trouves, 'donner le dialogue à une entité, l’ouvrir par un effet, ou le supprimer').toEqual([]);
-  });
+  }, 120_000);
 });

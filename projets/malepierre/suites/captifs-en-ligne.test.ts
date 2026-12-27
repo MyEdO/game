@@ -19,7 +19,7 @@ import { auSiege } from '../../../src/hote/geste.testkit';
 import type { PartieDeLHote } from '../../../src/hote/jouerLeJeu';
 import { zonesDesPrisonniers } from '../../../src/hote/prisonniers';
 import { choisirSansJoueur, jouerLesGestesAttendus } from '../../../src/hote/rencontre';
-import { jouerLeTourDeCampagne } from '../../../src/hote/tour';
+import { affaireEnAttente, ouvrirLaRencontre, rendreLaRencontreJouee } from '../../../src/hote/tour';
 import { JEU } from '../partie';
 import { attabler, compagnieDe, recharger, sauver, troisBandesFondees } from './bandes.testkit';
 
@@ -87,11 +87,12 @@ function semaine(o: PartieDeLHote, compagnie: string, jouer: (chez: PartieDeLHot
   expect(etat(chez).refus?.raison).toBeUndefined();
   expect(o.partie.rendreLaBande(sauver(chez, QUAND)).refus).toBeUndefined();
 }
-/** Le tour résolu, la bande de Marc tenue à son lieu. */
+/** Le tour résolu, la bande de Marc tenue à son lieu : chaque rencontre s'y rend sans vainqueur, sans se jouer. */
 function clore(o: PartieDeLHote): void {
   if (!etat(o).lieuOuvert) auSiege(o, 'ouvrirLeLieu');
   auSiege(o, 'ordonner', [etat(o).compagnieDuGroupe, { verbe: 'tenir' }]);
-  jouerLeTourDeCampagne(o, JEU);
+  jouerLesGestesAttendus(o, [auSiege(o, 'resoudreLeTour')], {}, () => null);
+  while (affaireEnAttente(etat(o))) rendreLaRencontreJouee(o, ouvrirLaRencontre(o, JEU), 'impasse');
 }
 
 describe('les captifs d’une table', () => {
