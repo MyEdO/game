@@ -19,6 +19,8 @@ Matières : celles des recettes, plus la `corde` et la `pierre-atre` de la hutte
 clair que la caisse et la croix, l'`acier-battu` des clous. Aucun emplacement de palette ne nomme la pierre, la terre ni l'os :
 ils prennent `corps` ; l'ombre, la corde et la corne, `accent` ; la fourrure et le cuir usé, `cuir`."""
 
+REFERENCES = ("dessin `svg` de chaque fiche dans `src/data/props.json`",)
+
 # Emplacement de palette et matière (domaine `prop` de `src/data/materials.json`) de chaque matériau (`habillage.py`).
 OS = {"os": ("corps", "os")}
 OMBRE = {"ombre": ("accent", "ombre")}

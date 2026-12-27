@@ -86,7 +86,7 @@ export function bandeALever(z: Partial<ZonesDeLaFondation>, d: DessinsDeLHote, {
       geste && !chefs.length ? plaque(esc(geste.libelle), `data-geste="${esc(geste.id)}"`, { armee: true, fermee: geste.refus !== null, titre: esc(geste.refus ?? '') }) : ''}</div>`,
     chefs.length ? `<ul class="chefs" ${place(CADRES.chefs)}>${chefs.map((e, i) => chefPossible(e, Math.round(215 + i * (850 / Math.max(1, chefs.length - 1))), d)).join('')}</ul>` : '',
     membres.length ? `<ul class="membres" ${place(CADRES.membres)}>${parLecture.map(({ e, i }) => membre(e, poses[i], i === 0, d)).join('')}</ul>` : '',
-    recrues.length ? `<div class="recrues" ${place(CADRES.recrues)}>${recrues.map((e) => recrue(e, recrues.length > 7, d)).join('')}</div>` : '',
+    recrues.length ? `<div class="recrues" ${place(CADRES.recrues)}>${recrues.map((e) => recrue(e, recrues.length > 6, d)).join('')}</div>` : '',
   ].join('');
   return `<div class="bande-a-lever${chefs.length ? '' : ' de-pres'}">${ecran({ nom: `${titre.nom}, ${texteDeLaLigne(titre, 'etape')}`, classe: 'entier', decor, cadres })}</div>`;
 }
