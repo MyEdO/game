@@ -1199,6 +1199,7 @@ export { contratDeLEngage, coutDeLaSemaine, gagesDuGroupe, repasPayes } from './
 export { engagementDeLaRecrue, estFrancTireur } from './piloteDesCompagnies';
 export type { Livre } from '../data/schemas/catalogue/composition';
 export { campDe } from './camps';
+export { etablissementTenu, metierEnVue } from './metiers';
 export { campEnVue, type ApportDuLieu, type CampEnVue, type LieuVuDuCamp } from './campEnVue';
 export {
   departVers,

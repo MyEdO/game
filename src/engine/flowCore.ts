@@ -990,6 +990,18 @@ export function refusDAcces(acces: Pick<Offre, 'when' | 'refus'>, ctx: Condition
   return { motif: 'accesReserve', texte: dataLabel((refus.cas?.find((c) => evalCondition(c.when, ctx, cat)) ?? refus).texte) };
 }
 
+/** Ce que la faction du groupe décide seule de la condition `cond` sous `ctx`, tout le reste pouvant changer ; `undefined` : elle n'en décide pas. */
+function verdictDeLaFaction(cond: Condition, ctx: ConditionCtx): boolean | undefined {
+  if (cond.kind === 'factionDuGroupe') return evalCondition(cond, ctx);
+  if (cond.kind === 'not') { const v = verdictDeLaFaction(cond.of, ctx); return v === undefined ? undefined : !v; }
+  if (cond.kind !== 'all' && cond.kind !== 'any') return undefined;
+  const verdicts = cond.of.map((c) => verdictDeLaFaction(c, ctx)), decisif = cond.kind === 'any';
+  return verdicts.includes(decisif) ? decisif : verdicts.includes(undefined) ? undefined : !decisif;
+}
+
+/** L'accès `acces` est-il fermé à la faction du groupe, quoi qu'elle fasse ? PUR. MyEdO/game#7875 */
+export const fermeALaFaction = ({ when }: Pick<Offre, 'when'>, ctx: ConditionCtx): boolean => when !== undefined && verdictDeLaFaction(when, ctx) === false;
+
 /** Construit le contexte d'évaluation depuis l'état de jeu (drapeaux/horloge/groupe/bourse) — source
  *  UNIQUE pour que tous les sites (triggers, `si`, choix de dialogue) lisent le MÊME état. */
 export function conditionCtx(s: { flags: Record<string, boolean>; gameTime: number; party?: ConditionCtx['party']; money?: Purse; etats?: Record<string, string>; activites?: Readonly<Record<string, number>>; devoirs?: Readonly<Record<string, true>> }): ConditionCtx {

@@ -163,11 +163,14 @@ export function enPartance<S extends EtatDuDepart>(s: S, voyageurs: VoyageursDuT
   };
 }
 
+/** Le héros `heros` est-il loin de la compagnie `id`, parti en éclaireur (`Compagnie.eclaireur`) ? PUR. MyEdO/game#7875 */
+export const auLoinEnEclaireur = (s: Pick<Jeu, 'compagnies'>, id: IdDeCompagnie, heros: string): boolean => compagnieParId(s, id)?.eclaireur?.membre === heros;
+
 /** Les membres debout de la compagnie `id` : son effectif (`effectifDeLaCompagnie`) sans ceux qui sont hors de combat
- *  (`isOutOfAction`), morts compris, sous le catalogue de `s`. Ceux par qui la compagnie agit sur la carte : rencontres,
+ *  (`isOutOfAction`), morts compris, ni son éclaireur au loin (`auLoinEnEclaireur`), sous le catalogue de `s`. Ceux par qui la compagnie agit sur la carte : rencontres,
  *  menaces, prise et seuil de repli du tour de campagne, et les combattants qu'elle y engage. MyEdO/game#6081 */
 export const membresDebout = (s: EtatDesCompagnies & { readonly catalogue?: Catalogue }, id: IdDeCompagnie): Combatant[] =>
-  effectifDeLaCompagnie(s, id).filter((h) => !isOutOfAction(h, catalogueDu(s)));
+  effectifDeLaCompagnie(s, id).filter((h) => !isOutOfAction(h, catalogueDu(s)) && !auLoinEnEclaireur(s, id, h.id));
 
 /** Le nombre d'hommes par qui la compagnie `id` se bat : ses membres debout (`membresDebout`) et ses hommes en nombre
  *  (`Compagnie.effectif`). MyEdO/game#7672 */

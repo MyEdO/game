@@ -56,7 +56,7 @@ const refusDit = (o: PartieDeLHote, r: Parameters<typeof humanizeRefus>[0]) => h
 /** La bourse des membres du groupe, en sous de cuivre. */
 const bourse = (o: PartieDeLHote) => toBrass(totalDesBourses(o.partie.etat().party));
 /** Les refus, dits au joueur, des offres de l'établissement `id` à l'écran du lieu ; `null` : l'offre se prend. */
-const refusDesOffres = (o: PartieDeLHote, id: string) => vue(o).services.find((s) => s.id === id)!.gestes.map((g) => g.refus && refusDit(o, g.refus));
+const refusDesOffres = (o: PartieDeLHote, id: string) => vue(o).services.find((s) => s.id === id)!.gestes.filter((g) => !g.jamais).map((g) => g.refus && refusDit(o, g.refus));
 /** Entre à l'échoppe `id`, les tirages de son étal joués. */
 const entrer = (o: PartieDeLHote, id: string) => {
   auSiege(o, 'prendreLOffre', [id, 'entrer']);

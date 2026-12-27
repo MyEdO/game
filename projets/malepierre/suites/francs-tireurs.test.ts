@@ -124,10 +124,10 @@ describe('la recherche d’un personnage célèbre', () => {
   sousLaCadence('auto');
 
   it('chaque recherche dure un jour, sous un Test de Ragot Intermédiaire, Difficile pour Johann', () => {
-    const offres = paquetDuJeu(malepierre).worldMap!.places.flatMap((p) => (p.services ?? []).filter((x) => x.id === 'recherche').flatMap((x) => x.offres!.map((f) => [p.id, f] as const)));
+    const offres = paquetDuJeu(malepierre).worldMap!.places.flatMap((p) => (p.services ?? []).flatMap((x) => (x.offres ?? []).filter((f) => f.id.startsWith('chercher-')).map((f) => [p.id, f] as const)));
     expect(offres.map(([lieu, f]) => [lieu, f.id, f.temps!.minutes, JSON.stringify(f.flow).match(/"id":"ragot"\},"difficulty":"(\w+)"/)?.[1]])).toEqual([
-      ['brigandsburg', 'chercher-johann-le-surin', MINUTES_PER_DAY, 'difficile'], ['brigandsburg', 'chercher-veskit', MINUTES_PER_DAY, 'intermediaire'],
-      ['havre', 'chercher-aenur', MINUTES_PER_DAY, 'intermediaire'], ['havre', 'chercher-bertha-bestraufrung', MINUTES_PER_DAY, 'intermediaire'],
+      ['brigandsburg', 'chercher-johann-le-surin', MINUTES_PER_DAY, 'difficile'], ['brigandsburg', 'chercher-bertha-bestraufrung', MINUTES_PER_DAY, 'intermediaire'],
+      ['havre', 'chercher-aenur', MINUTES_PER_DAY, 'intermediaire'], ['coupe-gorges', 'chercher-veskit', MINUTES_PER_DAY, 'intermediaire'],
     ]);
   });
 
@@ -153,7 +153,7 @@ describe('la recherche d’un personnage célèbre', () => {
 
   it.each([[false], [true]])('trouvé : %s ; la recherche ferme le camp pour la semaine', (trouve) => {
     const o = aenurCherche(trouve, (x) =>
-      expect(refusDeLaRecherche(x)).toEqual({ 'chercher-aenur': null, 'chercher-bertha-bestraufrung': expect.stringContaining('Sœurs de Sigmar') }));
+      expect(refusDeLaRecherche(x)).toEqual({ 'chercher-aenur': null }));
     expect([faite(o), refusDeLaRecherche(o)['chercher-aenur']]).toEqual([true, expect.stringContaining('déjà')]);
     if (trouve) {
       const c = candidatsOfferts(o.partie.etat()).find((x) => x.nom.startsWith('Aenur'))!;

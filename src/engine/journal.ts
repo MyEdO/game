@@ -470,8 +470,13 @@ export type FaitDuTour = { numero: number } & (
   /** Les compagnies `compagnies` se croisent au lieu `lieu` sans combat, ou l'une y est seule ; `fouilles`, celles qui y
    *  fouillent, absentes : aucune (`noyau/croisement.ts`). MyEdO/game#7875 */
   | { genre: 'croisement'; lieu: Designe; compagnies: readonly Designe[]; fouilles?: readonly Designe[] }
+  /** L'éclaireur `heros` de la compagnie `compagnie` rentre du lieu `lieu` : les bandes `vues` qu'il en rapporte, le vrai ou non, `null` : rien
+   *  (`noyau/eclaireurs.ts`). MyEdO/game#7875 */
+  | { genre: 'eclaireur'; compagnie: Designe; heros: Designe; lieu: Designe; vues: readonly { bande: Designe; effectif: number }[] | null }
   /** La compagnie `compagnie` fouille le site du lieu `lieu`, à la rangée `rangee` (`noyau/sites.ts`). MyEdO/game#7875 */
   | { genre: 'fouille'; compagnie: Designe; lieu: Designe; rangee: Designe }
+  /** La compagnie `compagnie` a perdu son repaire `repaire` et vit au camp `camp` (`noyau/camps.ts`). MyEdO/game#7875 */
+  | { genre: 'repli'; compagnie: Designe; repaire: Designe; camp: Designe }
   /** La compagnie `compagnie`, à l'ordre de pister la compagnie `suivie`, prend sa piste ou la perd (`noyau/pistage.ts`). MyEdO/game#7875 */
   | { genre: 'piste'; compagnie: Designe; suivie: Designe; issue: 'suivie' | 'perdue' }
   /** `hommes` membres de la compagnie `compagnie` ont progressé d'office cette semaine (`noyau/progressionDOffice.ts`), chacun avec ce
@@ -1057,7 +1062,7 @@ export type RaisonDuRefus =
   | { motif: 'aucunTour' | 'campagneFinie' | 'tourRevele' | 'ordreNonOffert' | 'tourApresLeCombat' | 'groupeEnScene' | 'sansRencontre'
       | 'autreRencontre' | 'autresCompagnies' | 'autresMembres' | 'autrePossession'
       | 'lieuOccupe' | 'partieNonAttendue' | 'partieIllisible' | 'horsDeSaPlage' | 'lieuChange' }
-  | { motif: 'compagnieEnRoute' | 'compagnieOccupee' | 'compagnieSansVivant' | 'compagnieHorsCarte' | 'compagnieHorsDesLieux' | 'horsAgglomeration'
+  | { motif: 'compagnieEnRoute' | 'eclaireurEnRoute' | 'eclaireurSeul' | 'compagnieOccupee' | 'compagnieSansVivant' | 'compagnieHorsCarte' | 'compagnieHorsDesLieux' | 'horsAgglomeration'
       | 'compagnieVaincue' | 'sansEclaireur' | 'retenueAuTravail' | 'lieuNonCommande' | 'chefAbsent' | 'sansTroupe' | 'devantLaPlace' | 'enfermee' | 'nAssiegePas' | 'navireLoinDeLaCompagnie'; compagnie: NomDeDonnee }
   /** Ce qui ferme un geste d'un héros au conseil d'une ville (`noyau/siegerEnVille.ts`). MyEdO/game#7769 */
   | { motif: 'sansConseil' | 'sansAffaire' | 'voixSansPrise' | 'voixAcquise' | 'voixHostile' | 'voixIncorruptible' | 'salleAcquise' | 'sansVoixAuConseil' | 'dejaAuConseil' | 'siegeFerme' | 'electionOuverte' | 'propositionRecente' }
@@ -1073,7 +1078,7 @@ export type RaisonDuRefus =
       | 'dejaVerse' | 'neSeDemandePas' | 'sansEnnemi' | 'tientDejaUnLieu' | 'sansFiefARemettre' | 'mariageIndissoluble' | 'accordATerme' | 'accordTropNeuf' | 'duEnRetard' | 'cadeauRecent' | 'sansRefus' | 'serviceDejaDu' | 'dejaDesSiens' }
   /** Ce qui ferme un geste du siège d'une place (`noyau/siegesDuTour.ts`). MyEdO/game#7708 */
   | { motif: 'sansFactionQuiPrenne' | 'garnisonCommandee' | 'neFaitPasDePrisonniers' | 'sommationRecente' | 'placeLibre' | 'conditionRefusee' | 'placeAffamee' }
-  | { motif: 'placeFermee'; lieu: NomDeDonnee }
+  | { motif: 'placeFermee' | 'lieuEnVue'; lieu: NomDeDonnee }
   | { motif: 'approcheFaite'; compagnie: NomDeDonnee; lieu: NomDeDonnee }
   | { motif: 'statutTropBas'; statut: Status }
   | { motif: 'siegeDUneAutreClasse'; classes: readonly string[] }

@@ -143,6 +143,22 @@ describe('une bande vit à son camp (MyEdO/game#7875)', () => {
     expect(vers('camper')).toEqual([]);
   });
 
+  it('son repaire perdu, elle se replie à la fin de la semaine sur le camp le plus proche qui l’accueille, et le récit le dit ; la carte le nomme perdu', () => {
+    const c = chaine({ [A]: LIGUE }, { [C]: [LIGUE], [D]: [GUILDE], [E]: [LIGUE] });
+    const g = groupe({ ...c, places: c.places.map((p) => (p.id === A ? { ...p, heberge: [LIGUE], site: { table: { id: 'cite-temple' } } } : p)) } as WorldMap);
+    tour({ verbe: 'tenir' });
+    expect([bande(g).camp, lieuDe(g)], 'tenu, il reste son camp').toEqual([A, A]);
+    jeuBranche()!.set((s) => ({ tenants: { ...s.tenants, [A]: { faction: { id: GUILDE } } } }));
+    tour({ verbe: 'sortir', lieu: B });
+    expect([bande(g).camp, lieuDe(g)]).toEqual([C, C]);
+    const dit = etat().journal.flatMap((e) => (e.sorte === 'tour' && e.fait.genre === 'repli' ? [redigerLEntree(e)] : []));
+    expect(dit).toHaveLength(1);
+    expect(dit[0]).toMatch(/Lieu 0.*Lieu 2/s);
+    const vue = campEnVue({ ...etat(), catalogue: catalogueDu(etat()) })!;
+    expect(vue.lieux.map((l) => [l.id, l.perdu, l.ferme])).toEqual([[A, true, false], [B, false, false], [D, false, true], [E, false, false]]);
+    expect(typeof lireSave(JSON.stringify(snapshotSave(etat(), '2026-12-26T00:00:00Z')), null), 'la save se relit').toBe('object');
+  }, 60_000);
+
   it('deux bandes ennemies vivent au même camp sans se battre, et se battent dans la cité', () => {
     const g = groupe();
     const x = poserSous(ouverte!, 'Voisins', ['v1', 'v2'], A, GUILDE, 'gardiens');

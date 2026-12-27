@@ -72,6 +72,9 @@ const DURABLES: ReadonlySet<Fait['fait']['genre']> = new Set(['corruption', 'mor
 /** Les faits du tour de la bande que ses cartes, ses quartiers ou sa bourse disent déjà, ou qui n'annoncent que la suite. */
 const DITS_AUTREMENT: ReadonlySet<FaitDuTour['genre']> = new Set(['ordre', 'depart', 'arrivee', 'rencontre', 'cloture', 'rapport', 'plans-suivis', 'hommes-equipes'] as const);
 
+/** Ce qui se lit avant les autres nouvelles de la bande : son repaire perdu, le rapport de son éclaireur. */
+const passeDevant = (e: EntreeDuJournal): boolean => e.sorte === 'tour' && (e.fait.genre === 'repli' || e.fait.genre === 'eclaireur');
+
 /** Les noms de `noms`, chacun son compte. */
 const comptes = (noms: readonly string[]): string => [...new Set(noms)].map((nom) => nomEtNombre({ nom, nombre: noms.filter((x) => x === nom).length })).join(', ');
 const fois = (nom: string, n: number): string[] => Array.from({ length: Math.abs(n) }, () => nom);
@@ -158,7 +161,7 @@ export function bilanDeLaSemaine(s: Partie, { entrees, depart }: SemaineVecue): 
   const lues = entrees.filter((e) => !e.ailleurs && seLitAuSiege(e, s));
   const bande = bandeEnScene(s), [meneurs, hommes] = enTeteEtSuite(bande), { prets, argent } = groupeEnScene(s);
   const nous = new Set<string>([s.compagnieDuGroupe, s.compagnies.find((c) => c.id === s.compagnieDuGroupe)?.faction ?? []].flat());
-  const nouvelles = lues.flatMap((e) => (e.sorte === 'etatDuLieu' || (e.sorte === 'tour' && !DITS_AUTREMENT.has(e.fait.genre))
+  const nouvelles = [...lues.filter(passeDevant), ...lues.filter((e) => !passeDevant(e))].flatMap((e) => (e.sorte === 'etatDuLieu' || (e.sorte === 'tour' && !DITS_AUTREMENT.has(e.fait.genre))
     ? [{ texte: redigerLEntree(e)!, nous: e.sorte === 'tour' && ((e.fait.genre === 'objectif-rempli' && !e.fait.porteur) || nousNomme(e.fait, nous)) }] : []));
   const phrases = (deNous: boolean) => [...new Set(nouvelles.flatMap((n) => (n.nous === deNous ? [n.texte] : [])))];
   const tenus = new Set(lues.flatMap((e) => (estRapport(e, s) ? [e.fait.lieu.nom] : [])));

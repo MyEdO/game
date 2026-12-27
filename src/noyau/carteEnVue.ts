@@ -205,7 +205,8 @@ export interface MembreDuPlan { id: string; nom: string; carriere: string | null
 /** Une compagnie sur le plan : son id, son nom, sa faction (son nom au catalogue, `null` s'il n'y est pas, l'id de
  *  son emblème et sa couleur au catalogue, absents sans eux ; `null` sans faction), ses membres vivants (`effectifDeLaCompagnie`), et où elle se tient : à un lieu du plan (l'id d'un lieu ou du
  *  symbole de sa ville), ou en marche entre deux. Une compagnie que celle du groupe voit sans qu'elle soit à son joueur (`regardDe`) n'a que son
- *  effectif ; une qu'elle ne voit plus se tient où elle l'a vue, à la minute `vueLe` ; `piste` : l'ordre de la suivre, absent quand elle ne se suit pas. MyEdO/game#7875 */
+ *  effectif ; une qu'elle ne voit plus se tient où elle l'a vue, à la minute `vueLe`,
+ *  avec ce que sont ses membres, un nom chacun, quand un éclaireur en a fait rapport (`composition`) ; `piste` : l'ordre de la suivre, absent quand elle ne se suit pas. MyEdO/game#7875 */
 export interface CompagnieDuPlan {
   id: IdDeCompagnie;
   nom: string;
@@ -214,6 +215,7 @@ export interface CompagnieDuPlan {
   effectif: number;
   ou: { lieu: string } | { marche: MarcheDuPlan };
   vueLe?: number;
+  composition?: string[];
   piste?: OffreDOrdre;
 }
 
@@ -238,7 +240,7 @@ export function compagniesDuPlan(s: Jeu & Partial<CatalogueDeLaPartie>, { auPlan
     const vu = regard?.(c);
     if (vu && !vu.vue) {
       const lieu = vu.souvenir && auPlan(vu.souvenir.lieu);
-      return lieu ? [{ id: c.id, nom: c.label, faction, membres: [], effectif: vu.souvenir!.effectif, ou: { lieu }, vueLe: vu.souvenir!.minute, ...piste(c) }] : [];
+      return lieu ? [{ id: c.id, nom: c.label, faction, membres: [], effectif: vu.souvenir!.effectif, ...(vu.souvenir!.composition && { composition: vu.souvenir!.composition.map((id) => entreeDe('creatures', id, cat)?.label ?? careerLabelFor({ career: id }, cat)) }), ou: { lieu }, vueLe: vu.souvenir!.minute, ...piste(c) }] : [];
     }
     if (c.cachee || (c.id === s.compagnieDuGroupe ? !s.party.length : videeParLaMort(s, c.id))) return [];
     const montree = !voilee || montreSesMembres(s, voilee, c);

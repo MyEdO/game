@@ -13,7 +13,7 @@ import type { IdDeLieu } from '../lib/idDeLieu';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { catalogueDu } from '../engine/catalogueDu';
 import { garanti } from '../lib/garanti';
-import { compagnieParId, effectifDeLaCompagnie, membresDebout } from './compagnies';
+import { auLoinEnEclaireur, compagnieParId, effectifDeLaCompagnie, membresDebout } from './compagnies';
 import { factionDuTenant } from './garde';
 import { presenceDuGuet } from '../engine/effectifs';
 import { patrouilleAuLieu, solderLesPeines } from './justiceFlow';
@@ -80,7 +80,7 @@ function gestesDArrestation(s: Jeu & CatalogueDeLaPartie): GesteDeJustice[] {
       const c = compagnieParId(s, id);
       if (!c || (c.pilotage && !delitsDe(s, c))) return [];
       const debout = new Set(membresDebout(s, id).map((h) => h.id));
-      return effectifDeLaCompagnie(s, id).filter((h) => !h.dead)
+      return effectifDeLaCompagnie(s, id).filter((h) => !h.dead && !auLoinEnEclaireur(s, id, h.id))
         .map((h): GesteDeJustice => ({ heros: h.id, op: { op: 'rangeeDeTable', table, valeur: debout.has(h.id) ? 2 : 1 } }));
     });
   });

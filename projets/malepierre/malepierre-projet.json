@@ -4,7 +4,7 @@
  "label": "Malepierre",
  "icon": "scenario/ville",
  "versionContenu": 1,
- "maison": "la carte de Mordheim, ses quartiers, leurs paies, leurs établissements et ses fins, et les scènes, plan, terrains, lumière, départs et marchands : valeurs d’adaptation, MyEdO/game#5201 § 1 et § 7, MyEdO/game#5215, MyEdO/game#6463",
+ "maison": "la carte de Mordheim, ses quartiers, leurs paies, leurs établissements et ses fins, et les scènes, plan, terrains, lumière, départs et marchands : valeurs d’adaptation, MyEdO/game#5201 § 1 et § 7, MyEdO/game#5215, MyEdO/game#6463 ; les bandes que reçoit chaque camp (`heberge`), d’après « Campements » de la Grande Librairie de Mordheim, V1.1 (Town Cryer 28 et 29), celles d’Essen valeur d’adaptation, MyEdO/game#7875",
  "narratif": {
   "affaires": [],
   "indices": [],
@@ -159017,8 +159017,8 @@
         }
        },
        {
-        "id": "chercher-veskit",
-        "label": "« Le clan cherche Veskit. Où est-il, vite-vite ? »",
+        "id": "chercher-bertha-bestraufrung",
+        "label": "« Les Sœurs cherchent Bertha Bestraufrung. »",
         "flow": {
          "kind": "sequence",
          "etapes": [
@@ -159051,17 +159051,17 @@
              "id": "ragot"
             },
             "difficulty": "intermediaire",
-            "label": "Trouver Veskit",
+            "label": "Trouver Bertha",
             "stake": {
-             "authored": "Veskit, exécuteur du clan Eshin : dix semaines de ses gages en prime. L’échec coûte la journée, comme une recherche quand il sert déjà une bande."
+             "authored": "Bertha Bestraufrung, matriarche des Sœurs de Sigmar, sans prime. L’échec coûte la journée, comme une recherche quand elle sert déjà une bande."
             }
            },
            "reussite": {
             "kind": "effet",
             "effet": {
              "type": "offrirDesRecrues",
-             "profil": "veskit",
-             "label": "Veskit"
+             "profil": "bertha-bestraufrung",
+             "label": "Bertha"
             }
            },
            "echec": {
@@ -159084,13 +159084,13 @@
           {
            "kind": "factionDuGroupe",
            "faction": {
-            "id": "clan-eshin"
+            "id": "soeurs-de-sigmar"
            }
           }
          ]
         },
         "refus": {
-         "texte": "Il ne sert que le clan Eshin, ou votre bande a déjà interrogé Brigandsburg cette semaine."
+         "texte": "Elle ne se bat qu’avec les Sœurs de Sigmar, ou votre bande a déjà interrogé Brigandsburg cette semaine."
         }
        }
       ]
@@ -159295,83 +159295,6 @@
         },
         "refus": {
          "texte": "Il refuse de servir votre faction, ou votre bande a déjà interrogé le Havre cette semaine."
-        }
-       },
-       {
-        "id": "chercher-bertha-bestraufrung",
-        "label": "« Les Sœurs cherchent Bertha Bestraufrung. »",
-        "flow": {
-         "kind": "sequence",
-         "etapes": [
-          {
-           "kind": "effet",
-           "effet": {
-            "type": "setFlag",
-            "flag": "recherche-au-havre"
-           }
-          },
-          {
-           "kind": "effet",
-           "effet": {
-            "type": "delayedEffect",
-            "afterDays": 8,
-            "flow": {
-             "kind": "effet",
-             "effet": {
-              "type": "setFlag",
-              "flag": "recherche-au-havre",
-              "value": false
-             }
-            }
-           }
-          },
-          {
-           "kind": "test",
-           "test": {
-            "skill": {
-             "id": "ragot"
-            },
-            "difficulty": "intermediaire",
-            "label": "Trouver Bertha",
-            "stake": {
-             "authored": "Bertha Bestraufrung, matriarche des Sœurs de Sigmar, sans prime. L’échec coûte la journée, comme une recherche quand elle sert déjà une bande."
-            }
-           },
-           "reussite": {
-            "kind": "effet",
-            "effet": {
-             "type": "offrirDesRecrues",
-             "profil": "bertha-bestraufrung",
-             "label": "Bertha"
-            }
-           },
-           "echec": {
-            "kind": "sequence",
-            "etapes": []
-           }
-          }
-         ]
-        },
-        "temps": {
-         "minutes": 1440
-        },
-        "when": {
-         "kind": "all",
-         "of": [
-          {
-           "kind": "flag",
-           "expr": "!recherche-au-havre"
-          },
-          {
-           "kind": "factionDuGroupe",
-           "faction": {
-            "id": "soeurs-de-sigmar"
-           }
-          }
-         ]
-        },
-        "refus": {
-         "texte": "Elle ne se bat qu’avec les Sœurs de Sigmar, ou votre bande a déjà interrogé le Havre cette semaine."
         }
        }
       ]
@@ -160079,6 +160002,83 @@
         },
         "temps": {
          "minutes": 0
+        }
+       },
+       {
+        "id": "chercher-veskit",
+        "label": "« Le clan cherche Veskit. Où est-il, vite-vite ? »",
+        "flow": {
+         "kind": "sequence",
+         "etapes": [
+          {
+           "kind": "effet",
+           "effet": {
+            "type": "setFlag",
+            "flag": "recherche-aux-coupe-gorges"
+           }
+          },
+          {
+           "kind": "effet",
+           "effet": {
+            "type": "delayedEffect",
+            "afterDays": 8,
+            "flow": {
+             "kind": "effet",
+             "effet": {
+              "type": "setFlag",
+              "flag": "recherche-aux-coupe-gorges",
+              "value": false
+             }
+            }
+           }
+          },
+          {
+           "kind": "test",
+           "test": {
+            "skill": {
+             "id": "ragot"
+            },
+            "difficulty": "intermediaire",
+            "label": "Trouver Veskit",
+            "stake": {
+             "authored": "Veskit, exécuteur du clan Eshin : dix semaines de ses gages en prime. L’échec coûte la journée, comme une recherche quand il sert déjà une bande."
+            }
+           },
+           "reussite": {
+            "kind": "effet",
+            "effet": {
+             "type": "offrirDesRecrues",
+             "profil": "veskit",
+             "label": "Veskit"
+            }
+           },
+           "echec": {
+            "kind": "sequence",
+            "etapes": []
+           }
+          }
+         ]
+        },
+        "temps": {
+         "minutes": 1440
+        },
+        "when": {
+         "kind": "all",
+         "of": [
+          {
+           "kind": "flag",
+           "expr": "!recherche-aux-coupe-gorges"
+          },
+          {
+           "kind": "factionDuGroupe",
+           "faction": {
+            "id": "clan-eshin"
+           }
+          }
+         ]
+        },
+        "refus": {
+         "texte": "Il ne sert que le clan Eshin, ou votre bande a déjà interrogé les Coupe-gorges cette semaine."
         }
        }
       ]

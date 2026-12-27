@@ -22,6 +22,7 @@ import {
   effetsDeLAppel,
   effectifDeLaCompagnie,
   employeurDuGroupe,
+  etablissementTenu,
   entreeDe,
   enVille,
   argentEnMots,
@@ -38,11 +39,11 @@ import {
   marcheursEnVue,
   membresDebout,
   meneurDuMonde,
+  metierEnVue,
   MINUTES_PER_DAY,
   nomEnVue,
   objectifEnTete,
   objectifsDeLaPartie,
-  pnjDeSceneEnVue,
   porteursEnVue,
   poursuitesEnVue,
   previsualiserLeTest,
@@ -293,7 +294,7 @@ export function offresDuLieu(s: Partie): OffreDuLieu[] {
     ...vu.pointsDInteret.filter((p) => !tenus.has(poi.get(p.id))).map(({ id, nom, geste: { geste, refus } }) => ({
       id, nom, refus: humanizeRefus(refus, cat), jeu: { suite: [ouvrir, { type: geste.verbe, args: geste.args }] },
     })),
-    ...vu.services.filter((x) => x.gestes.length && !tenus.has(x.id)).flatMap(({ id, nom, gestes }) => {
+    ...vu.services.map((x) => ({ ...x, gestes: x.gestes.filter((g) => !g.jamais) })).filter((x) => x.gestes.length && !tenus.has(x.id)).flatMap(({ id, nom, gestes }) => {
       const refus = refusDeToutes(gestes.flatMap((g) => reponsesDuService(s, g, cat)));
       const porteOuverte = dedans.get(id);
       return porteOuverte === undefined || (!porteOuverte && refus === null) ? [{ id: SANS_TENANCIER + id, nom: gestes.length === 1 ? gestes[0].libelle : nom, refus, jeu: ouvrir }] : [];
@@ -317,11 +318,12 @@ function abordeEnScene(s: Partie, aborde: string | null, cat: Catalogue): EnScen
   const tenu = tenancier?.etablissement?.id ?? (aborde.startsWith(SANS_TENANCIER) ? aborde.slice(SANS_TENANCIER.length) : undefined);
   if (tenu === undefined) return null;
   const service = lieuEnVue(s)?.services.find((x) => x.id === tenu);
-  const gestes = service?.gestes ?? [];
+  const gestes = (service?.gestes ?? []).filter((g) => !g.jamais);
+  const ferme = gestes.length ? undefined : service?.gestes[0]?.refus;
   const nom = tenancier?.kind === 'personnage' ? nomEnVue(s, aborde) : null;
   return {
     orateur: nom ? { id: aborde, nom, visage: true } : null,
-    replique: service ? service.accueil ?? (tenancier ? t('ecran.enScene.etablissement') : service.nom) : t('ecran.enScene.rien'),
+    replique: ferme ? humanizeRefus(ferme, cat)! : service ? service.accueil ?? (tenancier ? t('ecran.enScene.etablissement') : service.nom) : t('ecran.enScene.rien'),
     reponses: [...[...gestes.filter((g) => g.refus === null), ...gestes.filter((g) => g.refus !== null)].flatMap((g) => reponsesDuService(s, g, cat)), laisser],
   };
 }
@@ -367,19 +369,12 @@ export function marcheEnScene(s: Partie, resultats: CoupJoue['resultats']): { x:
 }
 
 /** Ce qu'offre la chose `id` de la scène : entrer, à la porte d'un établissement du lieu dont l'intérieur est une autre
- *  scène ; approcher, à ce qui en tient un sans intérieur ; `null` quand elle n'en tient aucun. */
+ *  scène ; approcher, à ce qui en tient un sans intérieur ; `null` quand elle n'en tient aucun pour lui (`etablissementTenu`). */
 function roleDeLaChose(s: Partie, id: string): string | null {
-  const tenu = s.scene?.entities.find((e) => e.id === id)?.etablissement?.id;
-  if (tenu === undefined) return null;
-  const interieur = lieuDuGroupe(s)?.services?.find((x) => x.id === tenu)?.scene;
-  return t(interieur && interieur.id !== s.scene!.id ? 'ecran.enScene.entrer' : 'ecran.enScene.approcherDe');
+  const tenu = etablissementTenu(s, id);
+  if (!tenu) return null;
+  return t(tenu.scene && tenu.scene.id !== s.scene!.id ? 'ecran.enScene.entrer' : 'ecran.enScene.approcherDe');
 }
-
-/** La Carrière du personnage `id` de la scène, que son nom ne dit pas ; `null` sans elle. */
-const roleDe = (s: Partie, id: string): string | null => {
-  const pnj = pnjDeSceneEnVue(s, id);
-  return (pnj && careerLabelFor(pnj)) || null;
-};
 
 /** Ce que tente chaque héros à la fouille `f`, puis le combat contre ce qui la garde ; un refus commun à tous se dit une fois. */
 function gestesDeLaFouille(s: Partie, f: FouilleEnVue, cat: Catalogue): ReponseEnScene[] {
@@ -506,7 +501,7 @@ export function enScene(s: Partie, aborde: string | null = null): EnScene | null
   const geole = libres.some((h) => !h.dead) ? undefined : retenusDuGroupe(s).find((d) => !d.heros.dead);
   const vers = but?.vers?.qui !== undefined && but.vers.lieu.id === ici?.id ? versLaPersonne(s, but.vers.qui) : null;
   const porteurs = geole ? [] : porteursEnVue(s).flatMap(({ id, genre, nom, pos }): PorteurEnScene[] => (nom === undefined ? [] : [{
-    id, nom, role: genre === 'personnage' ? roleDe(s, id) : roleDeLaChose(s, id), pos: { ...pos, z: pos.z ?? 0 }, personne: genre === 'personnage',
+    id, nom, role: genre === 'personnage' ? metierEnVue(s, id) : roleDeLaChose(s, id), pos: { ...pos, z: pos.z ?? 0 }, personne: genre === 'personnage',
     cle: vers !== null && vers !== 'sortir' && vers.entite === id,
     jeu: { type: CLIC_DU_CHAMP, args: [pos, id] },
   }]));
