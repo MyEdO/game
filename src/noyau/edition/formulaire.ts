@@ -27,7 +27,7 @@ import {
 } from '../codex/editFields';
 import { valeurNeuveDe, variantesAChoisir } from '../valeursNeuves';
 import { jsonCanonique, memeJsonCanonique } from '../../lib/jsonCanonique.mjs';
-import { estConteneur, lecteurDesPoints, type PointDuChemin } from '../../data/schemas/grammaire/descente';
+import { defDe, estConteneur, lecteurDesPoints, ouverts, type PointDuChemin } from '../../data/schemas/grammaire/descente';
 import { auChemin, estObjet } from '../../lib/objet.mjs';
 import { memoByRefDeps } from '../monde/sceneMemo';
 import { memoParIdentite } from '../../lib/memoParIdentite';
@@ -79,6 +79,13 @@ export function ecritureOfferte(offerts: CheminsOfferts, chemin: readonly Segmen
   return entrees.every(([cle, v]) => v === undefined || ecritureOfferte(offerts, [...chemin, cle], v));
 }
 
+/** Le nœud `noeud` est-il un record qui peut exiger une clé : zod en exige (`recordDuNoeud`), ou un contrôle ou une
+ *  transformation le juge entier ? */
+const peutExigerUneCle = (noeud: unknown): boolean => {
+  const record = recordDuNoeud(noeud);
+  return record !== undefined && (record.exigees.length > 0 || ouverts([noeud]).some((n) => defDe(n)?.type === 'transform' || !!defDe(n)?.checks?.length));
+};
+
 /** La clé présente au bout du chemin `chemin` de la donnée que lit `lire` (`lecteurDesPoints`) est-elle exigée par le
  *  record qui la porte : son retrait y pose une faute du parse de son nœud que le record ne portait pas (`fauteNeuve`,
  *  un nombre de clés au moins, sous le catalogue `cat`) ? */
@@ -86,7 +93,7 @@ function cleExigeeParSonRecord(lire: (chemin: readonly Segment[]) => PointDuChem
   const cle = chemin[chemin.length - 1];
   const { noeuds, valeur: record } = lire(chemin.slice(0, -1));
   if (typeof cle !== 'string' || !estObjet(record) || !(cle in record)) return false;
-  return noeuds.some((n) => recordDuNoeud(n) !== undefined && clesExigees(n as object)(record, [cat], () => new Set(Object.keys(record).filter((k) =>
+  return noeuds.some((n) => peutExigerUneCle(n) && clesExigees(n as object)(record, [cat], () => new Set(Object.keys(record).filter((k) =>
     fauteNeuve(n, record, Object.fromEntries(Object.entries(record).filter(([c]) => c !== k)), cat) !== undefined))).has(cle));
 }
 

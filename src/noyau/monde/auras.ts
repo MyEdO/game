@@ -9,6 +9,7 @@ import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue
 import { bonusDe } from '../../engine/characteristics';
 import { isOutOfAction } from '../../engine/conditions';
 import { engagesDe, isEngagedWith } from '../../engine/engagement';
+import { surFichesFigees } from '../../engine/fichesFigees';
 import { valeurSansTirage } from '../../engine/formule';
 import { groupesDe, groupMatch } from '../../engine/groups';
 import type { OpPassive, PassiveMod } from '../../engine/ops';
@@ -105,7 +106,11 @@ const aurasDeLaPiece = (c: Combatant, cat: Catalogue): (AuraEmise & { cle: unkno
  *  propriétaire et ses bêtes liées sont ensemble. Une aura `sourceUnique` ne se reçoit que d'un porteur de sa source ; une rune que
  *  plusieurs objets à portée portent joue pour le seul qui en a le plus d'exemplaires (`donsRetenus`) ; un objet de `poses` émet
  *  pour le camp des héros. ADE3 70 l.27 ; ADE3 71 l.15 ; VDM 13 l.469 ; DPG 33 l.19 ; DPG 34 l.265 */
-export function aurasDuCombat(scene: Scene | null, combatants: readonly Combatant[], possessions: readonly Possession[], poses: readonly ObjetPose[] = [], cat: Catalogue = catalogueDuProcessus()): Map<string, PassiveMod[]> {
+export const aurasDuCombat = (scene: Scene | null, combatants: readonly Combatant[], possessions: readonly Possession[], poses: readonly ObjetPose[] = [], cat: Catalogue = catalogueDuProcessus()): Map<string, PassiveMod[]> =>
+  surFichesFigees(combatants, () => projeterLesAuras(scene, combatants, possessions, poses, cat));
+
+/** `aurasDuCombat` sur des fiches figées. */
+function projeterLesAuras(scene: Scene | null, combatants: readonly Combatant[], possessions: readonly Possession[], poses: readonly ObjetPose[], cat: Catalogue): Map<string, PassiveMod[]> {
   const mpt = sceneMetresPerTile(scene);
   const sources: { de: Pick<Combatant, 'pos' | 'kind' | 'size' | 'footprint'>; porteur?: Combatant; auras: AuraEmise[]; objets: (AuraEmise & { cle: unknown })[][] }[] = [
     ...combatants.map((c) => ({

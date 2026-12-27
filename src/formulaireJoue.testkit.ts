@@ -576,12 +576,21 @@ export function jeuDuFormulaire<S, Z, G extends { geste: string }>(banc: BancDuF
   /** Ce qui marque l'offre `o` jouée : son id, et les clés d'un record à part de l'« Ajouter » de même id qui l'a posé. */
   const marqueDe = (o: Offre): string => (o.ajoutsDeCles ? `${o.id}/cles` : o.id);
 
+  /** Les offres `offres` dans l'ordre où elles se jouent : le choix d'une variante d'union, le moins profond d'abord ;
+   *  celles qui n'emportent ni ne retirent rien ; les autres, la plus profonde d'abord. */
+  function dansLOrdre(offres: readonly Offre[]): Offre[] {
+    const rang = (o: Offre): [number, number] =>
+      explore && o.saisie === 'saisieChoix' && o.emporte && estLeChoixDUneVariante(o.id, o.chemin) ? [0, o.chemin.length]
+        : !o.emporte && !o.retrait ? [1, 0] : [2, -o.chemin.length];
+    return offres.map((offre) => ({ offre, rang: rang(offre) })).sort((a, b) => a.rang[0] - b.rang[0] || a.rang[1] - b.rang[1]).map(({ offre }) => offre);
+  }
+
   function jouerLInspecteur(depart: S, out: EcritureJouee[], branches: readonly string[] = [''], jouees = new Set<string>(), tronquee: { oui: boolean; avant?: number } = { oui: false }): S {
     let s = depart;
     const deja = deLaPartie(empreintesJouees, out);
     const rejoueLesStructures = !fort && branches.some(Boolean);
     const ouvreDesChamps = (valeur: unknown) => estObjet(valeur) || Array.isArray(valeur);
-    for (let n = 0; n < GESTES_AU_PLUS; n++) {
+    tour: for (let n = 0; n < GESTES_AU_PLUS; n++) {
       const zones = banc.zones(s, branches);
       const offertes = offres(banc, banc.elements(zones)).filter((o) => branches.some((b) => o.id.startsWith(b)));
       const restantes = offertes.filter((o) => {
@@ -590,17 +599,12 @@ export function jeuDuFormulaire<S, Z, G extends { geste: string }>(banc: BancDuF
         if (repetition < (tronquee.avant ?? Infinity)) tronquee.oui = true;
         return false;
       });
-      for (;;) {
-        const libres = restantes.filter((o) => !jouees.has(marqueDe(o)));
-        const variantes = explore ? libres.filter((o) => o.saisie === 'saisieChoix' && o.emporte && estLeChoixDUneVariante(o.id, o.chemin)) : [];
-        const offre = variantes.reduce<Offre | undefined>((a, o) => (a && a.chemin.length <= o.chemin.length ? a : o), undefined)
-          ?? libres.find((o) => !o.emporte && !o.retrait)
-          ?? libres.reduce((a, o) => (o.chemin.length > a.chemin.length ? o : a), libres[0]);
-        if (!offre) return s;
+      for (const offre of dansLOrdre(restantes.filter((o) => !jouees.has(marqueDe(o))))) {
+        if (jouees.has(marqueDe(offre))) continue;
         jouees.add(marqueDe(offre));
         if (offre.ajoutsDeCles) {
           s = jouerLesClesDuRecord(s, zones, offre, offre.ajoutsDeCles, out);
-          break;
+          continue tour;
         }
         // L'élément posé au rang d'une liste est un autre champ que la liste écrite vide à son choix.
         const duChemin = explore ? champDe(s, offre.jeu, offre.chemin) : undefined;
@@ -648,8 +652,9 @@ export function jeuDuFormulaire<S, Z, G extends { geste: string }>(banc: BancDuF
         if ((refusee && !exemplaire) || (inchangee && offre.rang && offre.emporte)) deja.delete(cle);
         if (offre.retrait && !inchangee) jouees.delete(marqueDe(offre));
         s = exemplaire ? ecrireLExemplaire(s, offre, geste, exemplaire, out) : relue;
-        break;
+        continue tour;
       }
+      return s;
     }
     throw new Error(`plus de ${GESTES_AU_PLUS} offres du geste valeur`);
   }
