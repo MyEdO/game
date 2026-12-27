@@ -5,7 +5,9 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
-import { itemFromTrappingById, laisserTomber, recomputeLoadout } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
+import { laisserTomber } from '../engine/items/lacher';
+import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import { COND, poserLEtat } from '../engine/conditions';
 import { defaultParryWeapon, finishMelee, rangedDefenseModes } from '../engine/combat';
 import { protectriceQuiCompte } from '../engine/qualities/dispatch';

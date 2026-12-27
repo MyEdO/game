@@ -16,7 +16,7 @@ import { estLeNavireDeCampagne } from './monde/coqueDeCampagne';
 import type { PorteeDeCotisation } from '../data/schemas/grammaire/mecanique/valeursDOp';
 import { poserLesDes, tablesDepliees } from '../engine/faitsDOp';
 import { dureeEnJours, MINUTES_PER_DAY } from '../engine/clock';
-import type { DureeEnJours } from '../data/schemas/grammaire/valeurs';
+import type { DureeEnJours } from '../data/schemas/grammaire/valeurs/durees';
 import type { CrewHireATerme } from '../engine/crewMorale';
 import {
   estOpABord,
@@ -35,7 +35,7 @@ import {
 import { entreeDeFait, faitDeChargement, faitDePossession, nomDeSource, sourceDuLot, type FaitDEffet, type OpAppliquee } from '../engine/faits';
 import { campOf } from '../engine/relations';
 import { faitsDeCargaison, lotsIllicites, nomDuNavire } from './carriers';
-import { isRation, retirerLesUnites, unitesDeLObjet } from '../engine/items';
+import { isRation, retirerLesUnites, unitesDeLObjet } from '../engine/items/inventaire';
 import { ecrireLesPorteurs } from './monde/carrier';
 import { membreParId, porteurDuFlow, possessionLaOuEstLeGroupe } from './compagnies';
 import { flowFromEffects, reecrireLesOps, tiragesDuFlow, type EffectOp } from '../engine/flowCore';
@@ -72,33 +72,21 @@ import { refLabel } from '../data/schemas/catalogue/libelles';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
 import { applyVesselCrewLoss, deDesPostesPerdus, nombreDInscrits, postesPerdus, resolveShipUnits, roleParDefaut, shipboardSouls } from './shipCrew';
 import { REGISTRES_DU_BORD, type CampaignVessel, type EtatDeJeu, type Jeu, type RegistreDuBord } from './etat';
-import {
-  combattreEnMer,
-  coqueDuNavireDeCampagne,
-  apaiserLeCourant,
-  ecrireLesEffetsDuNavire,
-  entrerDansLeTourbillon,
-  etapeDEquipage,
-  heurterLePeril,
-  navireHostileEnVue,
-  noteSeaLine,
-  peserLaCoque,
-  persistHullWounds,
-  reparationTemporaireDuNavire,
-  voyageShip,
-} from './seaVoyageFlow';
-import {
-  applyLeafOps,
-  comptePorteursDeSuite,
-  confierLaSuite,
-  jouerDesOps,
-  MAIN_RENDUE,
-  scheduleDelayedOps,
-  metaDeBranche,
-} from './combatEffects';
+import { combattreEnMer } from './voyageEnMer/abordage';
+import { coqueDuNavireDeCampagne, ecrireLesEffetsDuNavire, peserLaCoque, persistHullWounds, voyageShip } from './voyageEnMer/coque';
+import { apaiserLeCourant, entrerDansLeTourbillon, heurterLePeril } from './voyageEnMer/perils';
+import { etapeDEquipage } from './voyageEnMer/equipage';
+import { navireHostileEnVue } from './voyageEnMer/poursuite';
+import { noteSeaLine } from './voyageEnMer/journal';
+import { reparationTemporaireDuNavire } from './voyageEnMer/reparationTemporaire';
+import { applyLeafOps, jouerDesOps } from './effets/ops';
+import { comptePorteursDeSuite, confierLaSuite } from './effets/suites';
+import { MAIN_RENDUE } from './effets/marche';
+import { scheduleDelayedOps } from './effets/echeances';
+import { metaDeBranche } from './effets/branches';
 import { startCascade } from './cascade';
 import { journaliser } from './combatLog';
-import type { PorteurDuFlow } from './pendings';
+import type { PorteurDuFlow } from './pendings/dialogue';
 import { condCtx, membresDeLaCotisation } from './bourseFlow';
 import { autrePortAuHasard, refusAQuai } from './portFlow';
 import type { Get, Set } from './flowTypes';
@@ -192,7 +180,7 @@ export function referentDuNavire(s: Jeu & Partial<CatalogueDeLaPartie>): Referen
   return visee && referentDeLaCoque(() => s, visee.coque, catalogueDu(s));
 }
 
-/** Référent d'une valeur de scène sans combattant (valeur liée `combatEffects.lierLaSuite`, op de la bourse du groupe, prix d'un
+/** Référent d'une valeur de scène sans combattant (valeur liée `effets/ops.lierLaSuite`, op de la bourse du groupe, prix d'un
  *  service) payée par la cotisation `portee` : le navire de campagne (Taille, valeur de la cargaison) quand il y en a un,
  *  sinon le meneur du groupe, sinon, à la cotisation de la compagnie, son premier membre vivant ; `undefined` sans
  *  personne. MDG 15 l.246-247 ; MyEdO/game#5251 ; PUR. */
@@ -544,7 +532,7 @@ export function ajouterDeLEau(get: Get, set: Set, n: number | 'pleins', source: 
 
 /**
  * Ouvre le TEST D'ÉQUIPAGE d'un nœud `test` de Flow (`crewTestType`) : l'étape à participants du voyage
- * (`etapeDEquipage`), dont l'applier `testDEquipage` (`seaVoyageFlow.ts`) joue la branche du verdict
+ * (`etapeDEquipage`), dont l'applier `testDEquipage` (`voyageEnMer/equipage.ts`) joue la branche du verdict
  * puis `after`. Son enjeu est celui que le Test nomme (`flowTestSchema`). `false` : aucun marin
  * apte à bord, l'appelant joue l'échec. MDG 14 l.39 ; MDG 15 l.139
  */

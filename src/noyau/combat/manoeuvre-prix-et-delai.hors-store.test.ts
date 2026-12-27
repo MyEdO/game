@@ -6,7 +6,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { poserLeDataset } from '../../data/datasetDeTest.testkit';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { parserSousCatalogue } from '../../data/schemas/catalogue/references';
-import { schema } from '../../data/schemas/defs/maneuvers';
+import { schema } from '../../data/schemas/defs/creatures/maneuvers';
 import { composer } from '../../data/schemas/catalogue/catalogue';
 import { BIBLIOTHEQUE } from '../../data/_racines-vivantes.generated';
 import { blessuresDeBase } from '../../engine/combattantDeTest.testkit';

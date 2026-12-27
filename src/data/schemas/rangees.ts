@@ -4,7 +4,7 @@
  * la collection VIVANTE du module JSON que le lecteur importe (singleton ESM, la racine que le seam
  * mute EN PLACE, `overrides.ts`), jamais une copie. Son type est DÉRIVÉ du schéma que le def exporte
  * (`export const schema`, `DatasetDuDocument`) : un lecteur ne re-déclare ni la forme d'une rangée ni l'enveloppe
- * du fichier. Le def se passe par son TYPE (`import type * as def from './schemas/defs/<fichier>'`).
+ * du fichier. Le def se passe par son TYPE (`import type * as def from './schemas/defs/<domaine>/<fichier>'`).
  */
 import type { z } from 'zod';
 import type { DocumentARangees, FamilleDocument } from './grammaire/document';

@@ -18,7 +18,7 @@ import {
   fichierDuChapitre, graphieDeChapitre, largeurDeChapitre, ligne1DePlage, parseChapitre,
   plageDeLigne1, plageEnTexte, prefixesDeChapitres,
 } from './decoupe.ts';
-import { descRefSchema } from '../grammaire/valeurs';
+import { descRefSchema } from '../grammaire/valeurs/prose';
 // @ts-expect-error - plugin ESM JS (pas de types) — même convention que `vitest.config.ts`
 import { proseSource } from '../../../../scripts/source/prose-source-plugin.mjs';
 import { sitesDuDossier } from '../../../../scripts/raw/check-source-format.mjs';

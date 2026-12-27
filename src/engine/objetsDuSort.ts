@@ -2,7 +2,7 @@
 import type { Catalogue, EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { opsRetenues } from './flowCore';
 import { valeurAuDR, type DrsDuCtx } from './formule';
-import { objetsVisables, type ObjetVise } from './items';
+import { objetsVisables, type ObjetVise } from './items/usure';
 import type { GameOp } from './ops';
 import { degatsSubis } from './repair';
 import type { Combatant } from './types';

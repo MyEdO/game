@@ -1,7 +1,8 @@
 import { nomDe } from '../../engine/nom';
 import type { PlayerText } from '../../i18n/playerText';
 import type { Get, Set as SetFn } from '../flowTypes';
-import type { CascadeStep, CascadeStepMeta } from '../pendings';
+import type { CascadeStep } from '../pendings/cascade';
+import type { CascadeStepMeta } from '../pendings/etape';
 import type { Combatant, Difficulty, TestDAgir, TestIds } from '../../engine/types';
 import { CATEGORY_BY_SOURCE_KIND } from '../../engine/types';
 import { entiteDAction, journaliser } from '../combatLog';
@@ -23,7 +24,7 @@ import { campOf } from '../../engine/relations';
 import { isOutOfAction, COND } from '../../engine/conditions';
 import { idsDuNoeud } from '../../engine/disease';
 import { combatStakeRef, stakeRef } from '../../data/schemas/catalogue/enjeuDeCascade';
-import { pushCombatStep, drainPendingLog, enfilerAuJournal } from '../combatEffects';
+import { pushCombatStep, drainPendingLog, enfilerAuJournal } from '../effets/journal';
 import { runCombatFlow, rollFrozenOpposedAttacker, sujetDeLOpposition, frozenOpposedBatchStep } from './triggeredTest';
 import { gardesQuiVoient, sentinelleQuiAlerte } from './sentinelle';
 import { prevenirLesGraveurs, signalDUnRodeur, sonnerLAlerte } from './entreeDansLAura';

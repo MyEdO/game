@@ -3,7 +3,7 @@ paths:
   - "src/noyau/visionDuGroupe.ts"
   - "src/noyau/effetsDeLAppel.ts"
   - "src/hote/projection.ts"
-  - "src/hote/ecran.ts"
+  - "src/hote/ecran/**"
   - "hotes/texte/**"
   - "hotes/godot/pont/pont.ts"
   - "hotes/godot/recette.mjs"

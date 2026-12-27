@@ -17,7 +17,7 @@ import type { Combatant } from '../engine/types';
 import type { Possession } from '../engine/possession';
 import { estVivante, ownEnc, possessionCapacity, possessionLabel, possessionLoadEnc, possessionTotalEnc } from '../engine/possession';
 import { effectiveSize, sizeShipboardEnc } from '../engine/size';
-import { maxEncumbrance, totalEncumbrance } from '../engine/items';
+import { maxEncumbrance, totalEncumbrance } from '../engine/items/charge';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { libelleOuAbsence } from '../data/schemas/catalogue/libelles';

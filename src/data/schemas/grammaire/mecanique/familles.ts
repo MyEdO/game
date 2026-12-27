@@ -1,9 +1,10 @@
 import { z } from 'zod';
 import { estObjet } from '../../../../lib/objet.mjs';
-import { OBJETS_DU_PROJET } from '../valeurs';
+import { OBJETS_DU_PROJET } from '../valeurs/objets';
 import { restreindreSousPortee } from '../collection-cle';
 import type { Formula } from '../../../../engine/ops';
-import type { genreDArmeSchema, FormuleAuPeche } from '../valeurs';
+import type { genreDArmeSchema } from '../valeurs/enums';
+import type { FormuleAuPeche } from '../valeurs/formules';
 import type { FamilleMecanique } from './fabrique';
 import { FAMILLES } from './fabrique';
 import { CIBLES_DU_SORT, JETEUR_DU_TEST, DUREE_DE_LA_SOURCE } from './regimes';

@@ -10,7 +10,11 @@ import { executeesDe, mecaniqueDe, passifsDe } from './mecanique/opsRecursives';
 import { prixSchema, soutienSchema } from './mecanique/valeursDOp';
 import { REGIMES_DU_MONDE } from './mecanique/regimes';
 import { conditionCondCtxSchema } from './campagne';
-import { effetSigneSchema, enumNomme, maisonSchema, periodeDHorlogeSchema, qualiteDeReposSchema, sourceRefSchema, statutSchema } from './valeurs';
+import { effetSigneSchema } from './valeurs/des';
+import { enumNomme, qualiteDeReposSchema } from './valeurs/enums';
+import { maisonSchema, sourceRefSchema } from './valeurs/source';
+import { periodeDHorlogeSchema } from './valeurs/durees';
+import { statutSchema } from './valeurs/recolte';
 import { listeCle } from './collection-cle';
 import { listeSansCle } from './liste-sans-cle';
 import { refuserSansProvenance } from './document';
@@ -24,7 +28,7 @@ const ADMISSION = { raison: 'les niveaux d’une sorte d’établissement : seul
 
 /** Ce que vaut au groupe un séjour d'interlude au lieu d'un établissement bâti en fonction : une rangée sans
  *  conséquence, ses `ops` jouées par `jouerLaRangee` à l'ouverture de l'interlude quand `when` est vrai au lieu
- *  (`jouerLesSejours`, `noyau/interludeFlow.ts`) ; elle ne demande rien au joueur. Lustria 86 l.82, l.90, l.100 */
+ *  (`jouerLesSejours`, `noyau/interlude/ouverture.ts`) ; elle ne demande rien au joueur. Lustria 86 l.82, l.90, l.100 */
 const sejourSchema = structureDuDomaine(nommerChamps(z.strictObject({
   when: conditionCondCtxSchema.optional(),
   ops: executeesDe(mecaniqueDe(REGIMES_DU_MONDE).gameOp),

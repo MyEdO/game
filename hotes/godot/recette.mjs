@@ -383,7 +383,7 @@ const { session, srv, garde } = await lieu.ouvrir({ web: o.web, modeles: o.model
 const noter = (t) => console.log('·', t)
 const lire = (expression) => evaluate(session, expression, { timeoutMs: FIL_DE_LA_PAGE_MS })
 /** Le texte du nord de l'inspecteur de la scène après « +15° » depuis `texte` : 15° depuis le haut du plan, sinon le
- *  nord tourné de 15°, borné à 345° (`PAS_DU_NORD`, `src/hote/editeur.ts`). */
+ *  nord tourné de 15°, borné à 345° (`PAS_DU_NORD`, `src/hote/editeur/scene.ts`). */
 const nordTourne = (texte) => `Nord : ${texte === 'Nord : vers le haut du plan' ? 15 : Math.min(Number(/\d+/.exec(texte)[0]) + 15, 345)}° dans le sens horaire`
 const vue = async () => JSON.parse(await lire(`wfrpPont.appeler('vue')`)).vue
 /** L'attente la plus longue d'une publication : une vue se publie à l'image qui suit sa mise en page, après que le pont
@@ -4382,7 +4382,7 @@ async function observerLesImages(nombre, dureeMs) {
 async function parcoursComposition() {
   mkdirSync(o.captures, { recursive: true })
   const assets = await chargerAssets([
-    "export { schema as schemaDesPresets } from '/src/data/schemas/defs/presets-de-personnage.ts';",
+    "export { schema as schemaDesPresets } from '/src/data/schemas/defs/personnages/presets-de-personnage.ts';",
     "export { validateDocument } from '/src/data/schemas/validate.ts';",
     "export { catalogueDuProcessus } from '/src/data/catalogueDuProcessus.ts';",
     "export { FEMININ, CORPULENCE } from '/hotes/godot/asset/silhouettes.ts';",

@@ -33,7 +33,7 @@ import { fuirDevant } from './combat/gratuites';
 import { bus, EVT } from './bus';
 import { agressionDe, choixAverti, consentir, franchirLaConscience, refuseParSonDieu } from './infraction';
 import { entiteDAction, evDuGeste, evLines, journaliser, prolonger } from './combatLog';
-import { confierLaSuite } from './combatEffects';
+import { confierLaSuite } from './effets/suites';
 import { sortirDeLHote } from './cascade';
 import { plateauAQuitter, surUneIssue } from './combat/sortieDuCombat';
 import type { BattleState } from './etat';
@@ -53,7 +53,7 @@ import { ouvrirLaPoursuite } from './pursuitFlow';
 import { choiceStep, hostStep, idDansLaSequence, openSequence } from './rollSeam';
 import { jetSurfaced } from './sieges';
 import { freeTilesNear } from './summonFlow';
-import type { Cloture } from './pendings';
+import type { Cloture } from './pendings/cloture';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 
 /** L'écart du plateau entre les fuyards `proies` et leurs poursuivants, en Marches du poursuivant le mieux placé, dans

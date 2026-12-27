@@ -7,8 +7,8 @@ import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { testValue, type TestDesigne } from '../engine/skills';
 import { attackTestOf } from '../engine/combat';
 import { itemCapability } from '../engine/capabilities';
-import { weaponFromItem } from '../engine/items';
-import type { ForceDoorParticipant, PendingForceDoor } from './pendings';
+import { weaponFromItem } from '../engine/items/lots';
+import type { ForceDoorParticipant, PendingForceDoor } from './pendings/testEtendu';
 
 /** EDO 11 l.93. */
 const TEST_A_MAINS_NUES = { skill: { id: 'corps-a-corps', spec: 'bagarre' } } as const;

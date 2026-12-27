@@ -24,7 +24,8 @@ import { fermetureDuQuorum, jouerOuMarquer } from './sortieDeFenetre';
 import { noteDAubergeCouverte } from './restFlow';
 import { semaineAReprendre } from './choixDeFenetre';
 import { activitesDuNavireEnResolution } from './seaActivities';
-import { interludeDrawPending, obligationDeRevenus } from './verdictsDInterlude';
+import { interludeDrawPending } from './verdictsDInterlude/etat';
+import { obligationDeRevenus } from './verdictsDInterlude/revenus';
 import { fermetureDuRoundSuivant } from './massBattleFlow';
 
 /** Le verbe qui valide une fenêtre (`ActionsDuNoyau.fenetreValider`). */

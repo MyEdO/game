@@ -12,7 +12,9 @@ import { effectTriggerSchema } from './mecanique/declencheurs';
 import { listeCle } from './collection-cle';
 import { nommerChamps } from './meta';
 import { refs } from './ref';
-import { charKeySchema, maisonSchema, periodeDHorlogeSchema } from './valeurs';
+import { charKeySchema } from './valeurs/profil';
+import { maisonSchema } from './valeurs/source';
+import { periodeDHorlogeSchema } from './valeurs/durees';
 
 const champsDeLActe = {
   id: z.string().min(1),

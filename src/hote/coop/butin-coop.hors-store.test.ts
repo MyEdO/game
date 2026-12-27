@@ -1,14 +1,14 @@
 import { expect, it, onTestFinished, vi } from 'vitest';
 import { combattantDeTest } from '../../engine/combattantDeTest.testkit';
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
-import { itemFromTrappingById } from '../../engine/items';
+import { itemFromTrappingById } from '../../engine/items/gabarit';
 import { avecSequelles, type SequelleNeuve } from '../../engine/trauma';
 import type { ItemInstance } from '../../engine/types';
 import { t } from '../../i18n';
 import { ouvrirLeBanc, type Banc } from '../../noyau/banc.testkit';
 import { draineCascade } from '../../noyau/cascade.testkit';
 import { etapeCourante } from '../../noyau/cargaison.testkit';
-import { applyEffects } from '../../noyau/combatEffects';
+import { applyEffects } from '../../noyau/effets/effets';
 import { checkBattleOver } from '../../noyau/combat/finDeCombat';
 import { poserLeCombat } from '../../noyau/combatOrParty.testkit';
 import { appliquerLInstantane } from '../../noyau/coop';

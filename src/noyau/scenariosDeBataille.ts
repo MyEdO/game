@@ -14,9 +14,10 @@ import type { Jeu } from './etat';
 import { introductionDuScenario, nombreDArrivees, type CampDeLaRencontre } from './objectifDeBataille';
 import { tientDebout } from './monde/combatGeometry';
 import type { Pt } from './monde/path';
-import type { RectDeCases } from '../data/schemas/grammaire/valeurs';
+import type { RectDeCases } from '../data/schemas/grammaire/valeurs/plan';
 import { isDescriptiveZone, rectJouable, startOf, type EncounterDef, type Scene, type SceneEffectZone, type VictoryCondition } from './monde/scene';
-import { clesDeLaRencontre, plateauDeLaRencontre, type RencontreDuTour } from './tourDeCampagne';
+import { clesDeLaRencontre, plateauDeLaRencontre } from './tourDeCampagne/rencontre';
+import { type RencontreDuTour } from './tourDeCampagne/etat';
 
 /** Où en est le lieu d'une rencontre : tenu par la faction, la compagnie ou le héros d'un camp (`tenu`), par aucun des
  *  deux (`libre`), ou sur une route (`chemin`). */

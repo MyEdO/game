@@ -3,7 +3,7 @@
  * Contre-sort, la Dissipation étendue, le NI et les chances que lit l'IA. EER 040 l.15 ; EER 084 l.7-423 ; VDM 14 l.353 ;
  * LDB 46 l.22-24, l.130-132, l.156-162 ; LDB 17 l.23-24, l.68
  */
-import { canauxDuDomaine } from '../engine/items';
+import { canauxDuDomaine } from '../engine/items/gabarit';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { SpellData } from '../data';
 import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
@@ -23,14 +23,14 @@ import { sortirDeLHote } from './cascade';
 import { buildAiInput } from './combat/vueIA';
 import { castSpell, openCastCascade } from './combat/incantation';
 import { ouvertureDeLaDissipation, pousserLeContreSort } from './combat/contreSort';
-import { applyEffects } from './combatEffects';
+import { applyEffects } from './effets/effets';
 import type { BattleState } from './etat';
 import { fenetreDIncantation } from './fenetreDIncantation';
 import { jetsEnVue } from './jetsEnVue';
 import { magieDuLieu } from './magieDuLieu';
 import { roundsDeFocalisationAttendus } from './progresEtendu';
 import { emptyScene } from './monde/scene';
-import type { CascadeStep } from './pendings';
+import type { CascadeStep } from './pendings/cascade';
 import { poserLesSorts, sortDeTest } from './sortDeTest.testkit';
 
 const EFFET = { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'charMod', characteristic: 'force', mod: 10 }] } } as SpellData['effects'];

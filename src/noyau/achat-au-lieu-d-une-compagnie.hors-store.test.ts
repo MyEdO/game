@@ -33,7 +33,7 @@ import { contexteDAchat, devisDeVente, lignesDAchat, selectionDuLieu } from './m
 import { refusDeLOffreDuService } from './lieuFlow';
 import { reglageDuChoixDeFenetre } from './choixDeFenetre';
 import { porteurDeLObjet } from './monde/carrier';
-import { itemFromTrappingById } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
 import { trappingsEnVente } from '../data/schemas/catalogue/objets';
 import { fromBrass } from '../engine/money';
 import { applyActiveEffect, EFFET_DU_RABAIS_D_INTERMEDE } from '../engine/effetsActifs';

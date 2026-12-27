@@ -36,9 +36,6 @@ import { roll, d100, plageNaturelle, totalDuDe, type RNG, type DiceSpec } from '
 import { deDivise, findTableEntry, type DeDeTable } from '../engine/tables';
 import type {
   CascadeStep,
-  CascadeRollStep,
-  CascadeTestStep,
-  CascadeStepMeta,
   PendingCascade,
   ReprisePilote,
   SequenceDuPilote,
@@ -52,11 +49,11 @@ import type {
   CascadeDeResult,
   CascadeTableDecl,
   CascadeTableResult,
-  OpposedRowFreeze,
-  Cloture,
-  Suite,
   StepEvaluation,
-} from './pendings';
+} from './pendings/cascade';
+import type { CascadeRollStep, CascadeTestStep, CascadeStepMeta } from './pendings/etape';
+import type { OpposedRowFreeze } from './pendings/gels';
+import type { Cloture, Suite } from './pendings/cloture';
 import type { ForcedPick, RollParticipant } from './rollFlowFactory';
 import { refuserGeste } from './refusVisible';
 import { libelleDuReglage } from './libelles';
@@ -82,7 +79,7 @@ import { garanti } from '../lib/garanti';
 import { getTestPolicy } from '../engine/testPolicy';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { aiDriven, canFixDie, decidingSeat, influencesLocally, intentAllowedFor, withActingSeat } from './netOwnership';
-import { WORLD_STEP_OWNER } from './pendings';
+import { WORLD_STEP_OWNER } from './pendings/cascade';
 import type { PendingBase } from './rollFlowFactory';
 import { hoteOrphelin, hoteEnAttente, PENDING_BY_JET, slotHote } from './slotsDeJet';
 import { modaleActive } from './modalArbiter';
@@ -132,16 +129,9 @@ import { battleRng } from './battleRng';
 import { laisserPartirLesSortants, piloteInterrompu } from './partyWipe';
 import { type AuteurDuGeste, journaliser } from './combatLog';
 import { tablesPosees } from './tablesPosees';
-import {
-  cloturer,
-  comptePorteursDeSuite,
-  confierAuGeste,
-  confierLaSuite,
-  gesteOuvert,
-  MAIN_RENDUE,
-  rendreALEquipage,
-  type SignalDeSuite,
-} from './combatEffects';
+import { cloturer, comptePorteursDeSuite, confierAuGeste, confierLaSuite, gesteOuvert } from './effets/suites';
+import { MAIN_RENDUE, type SignalDeSuite } from './effets/marche';
+import { rendreALEquipage } from './effets/equipage';
 import { siegeDe, tenuParUnHumain } from './sieges';
 import { voyageursDuMeta } from './voyageursDuTrajet';
 import { FENETRE_DU_JET, jouerLaPaireDuJet, jouerLeDrive, prendreLesReglagesDeLaDecision, TOUT_RESOUDRE } from './combatAuto';
@@ -271,7 +261,7 @@ function clotureDeCascade(done: PendingCascade | null): void {
 export type ExtendedTestOutcomeApplier = (
   get: Get,
   set: Set,
-  p: import('./pendings').PendingExtendedTest,
+  p: import('./pendings/testEtendu').PendingExtendedTest,
   total: number,
   reached: boolean,
 ) => { applique?: Applique } | void;
@@ -1301,7 +1291,7 @@ export function idDeLEtapeEnValidation(): string | null {
 
 /**
  * ID de la DERNIÈRE étape poussée pendant l'application en cours (#1508), ou `null` hors fenêtre. La
- * couture de continuation (`noyau/combatEffects.confierLaSuite`) confie sa suite à CELLE-LÀ : « la
+ * couture de continuation (`noyau/effets/suites.confierLaSuite`) confie sa suite à CELLE-LÀ : « la
  * dernière étape ouverte » est un fait de POUSSÉE, pas de position — depuis que les étapes s'insèrent,
  * la dernière du tableau peut être une étape ANTÉRIEURE d'un autre porteur.
  */
@@ -1501,7 +1491,7 @@ function assertDejaDitesPorteSesLignes(step: CascadeStep, lines: readonly RecapL
 /**
  * INVARIANT D'IDENTITÉ D'ÉTAPE (#1298, #1852) : dans UNE séquence, deux étapes ne portent jamais le
  * même `id`. L'id est l'ADRESSE de l'étape — `jetRegler('cascade', 'choix')`, les grappes de dés
- * (`combatEffects.groupeDe`), les insertions de conséquence et la recette la visent par lui. Deux
+ * (`effets/ops.groupeDe`), les insertions de conséquence et la recette la visent par lui. Deux
  * étapes homonymes rendent la première in-adressable : c'est ainsi qu'une seconde DÉFENSE (attaque
  * gratuite) se glissait derrière la première sans que rien ne les distingue (#1852).
  *

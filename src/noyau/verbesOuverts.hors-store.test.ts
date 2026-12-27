@@ -22,16 +22,11 @@ import { testScene } from '../scenes/test-fixture';
 import { evaluateTest, type TestResult, cibleDuTest } from '../engine/tests';
 import { setDesFixes } from '../engine/fixedDie';
 import type { AttackResult, RollBreakdown } from '../engine/combat';
-import type {
-  CascadeStep,
-  OppositionParticipant,
-  PendingAttack,
-  PendingCascade,
-  PendingCast,
-  PendingCastOpposition,
-  PendingDefense,
-  PendingTest,
-} from './pendings';
+import type { CascadeStep, PendingCascade } from './pendings/cascade';
+import type { OppositionParticipant, PendingCast, PendingCastOpposition } from './pendings/incantation';
+import type { PendingAttack } from './pendings/attaque';
+import type { PendingDefense } from './pendings/defense';
+import type { PendingTest } from './pendings/test';
 import type { HostJet } from './slotsDeJet';
 import type { FermetureDuJet } from '../engine/journal';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';

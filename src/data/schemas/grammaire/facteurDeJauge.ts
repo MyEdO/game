@@ -3,7 +3,8 @@ import { z } from 'zod';
 import { conditionDuPorteurSchema } from './campagne';
 import { structureDuDomaine } from './interne/domaine';
 import { nommerChamps } from './meta';
-import { effetSigneSchema, sourceRefSchema } from './valeurs';
+import { effetSigneSchema } from './valeurs/des';
+import { sourceRefSchema } from './valeurs/source';
 
 export const facteurDeJaugeSchema = structureDuDomaine(nommerChamps(z.strictObject({
   id: z.string().min(1),

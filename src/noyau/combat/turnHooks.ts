@@ -12,7 +12,7 @@ import { candidatsDuTest, idDansLaSequence, surfaceDuChoix, surfaceDuJet, choice
 import type { CombatHookCtx } from '../combatHooks';
 import type { BuiltCascadeStep } from '../stepBrand';
 import { designeGaranti } from '../ligneDeJet';
-import type { CascadeStep } from '../pendings';
+import type { CascadeStep } from '../pendings/cascade';
 import { battleRng } from '../battleRng';
 import { pushStep } from '../cascade';
 import { ev, prolonger } from '../combatLog';
@@ -48,7 +48,7 @@ import { pireExposition } from '../../engine/corruption';
 import { regimeDesBlessures } from '../../engine/regimeDesBlessures';
 import { combatStakeRef as enjeuDeCombatSousCatalogue } from '../../data/schemas/catalogue/enjeuDeCascade';
 import { touchActors } from '../combatOrParty';
-import { drainPendingLog } from '../combatEffects';
+import { drainPendingLog } from '../effets/journal';
 import { rollSansPilote } from '../testSansFenetre';
 import { fireTriggers } from '../triggeredEffects';
 import { checkFocusInterruption, eprouverLaGardeDeLaReserve } from './focalisation';

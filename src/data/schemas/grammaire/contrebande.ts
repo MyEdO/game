@@ -8,7 +8,9 @@ import { structureDuDomaine } from './interne/domaine';
 import { listeSansCle } from './liste-sans-cle';
 import { metaDesChamps, nommerChamps } from './meta';
 import { ref, refs } from './ref';
-import { difficultySchema, plageSchema, sourceRefSchema } from './valeurs';
+import { difficultySchema } from './valeurs/difficulte';
+import { plageSchema } from './valeurs/plages';
+import { sourceRefSchema } from './valeurs/source';
 
 const ADMISSION = { raison: 'le barème de la contrebande : seul `contrebande.json` le déclare', ticket: 7473 };
 

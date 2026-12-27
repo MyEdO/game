@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { seuilsDeSauvegarde, TABLES, type HitModifier, type LectureDeTouche } from './hitModifiers';
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
-import { itemFromTrappingById } from '../../engine/items';
+import { itemFromTrappingById } from '../../engine/items/gabarit';
 import type { Weapon } from '../../engine/types';
 import { composerLeJeu } from '../../hote/catalogue';
 import { combattantDeTest } from '../../engine/combattantDeTest.testkit';

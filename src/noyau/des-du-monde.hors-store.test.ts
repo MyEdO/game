@@ -13,7 +13,7 @@ import { combatStakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { MELEE, poser } from './combatDeTest.testkit';
 import { openAttackCascade } from './combat/attaque';
 import { dieStep, openPartyTest, openSequence } from './rollSeam';
-import type { ReglageDuTour } from './tourDeCampagne';
+import type { ReglageDuTour } from './tourDeCampagne/etat';
 import { etapeDuVentVariable } from './ventVariable';
 
 let banc: Banc;

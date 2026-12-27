@@ -8,7 +8,7 @@ import { combatAdvanceBlocked } from './combatGate';
 import { createHero } from '../engine/character';
 import { testScene } from '../scenes/test-fixture';
 import type { AttackResult } from '../engine/combat';
-import { MAIN_RENDUE } from './combatEffects';
+import { MAIN_RENDUE } from './effets/marche';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import { fixtureText } from '../i18n/fixtureText';

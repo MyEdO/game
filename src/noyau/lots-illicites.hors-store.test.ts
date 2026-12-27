@@ -12,7 +12,7 @@ import { toBrass } from '../engine/money';
 import type { CargoLot } from '../engine/cargo';
 import type { GameOp } from '../engine/ops';
 import type { Prix } from '../data/schemas/grammaire/mecanique/valeursDOp';
-import { applyEffects } from './combatEffects';
+import { applyEffects } from './effets/effets';
 import { conditionCtxDe, resoudreLePrix } from './bourseFlow';
 import { avecLaPosition } from './compagnies';
 import { persistCarriersCargo } from './carriers';

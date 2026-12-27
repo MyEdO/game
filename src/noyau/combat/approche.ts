@@ -12,7 +12,7 @@ import type { Pt } from '../monde/path';
 import { placerLeCouple } from '../monde/spawn';
 import { mountOf } from '../mount';
 import { pilotedByHuman } from '../netOwnership';
-import type { PendingAttack } from '../pendings';
+import type { PendingAttack } from '../pendings/attaque';
 
 /** Mène `mobile` et les corps qu'il emmène au bout de `chemin` : les plus petits dégagés, les corps orientés, les zones traversées. Rend les corps
  *  dont le glissé est à attendre. LDB 14 l.179 ; LDB 85 l.373-374 */

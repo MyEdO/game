@@ -9,7 +9,8 @@ import { groupeVitrineDeScenario, idDuHerosDeScenario } from '../scenes/test-sce
 import { scenario as embuscade } from '../scenes/test-scenarios/embuscade';
 import { runEnemyAI } from './combat/enchainement';
 import { applyOps } from '../engine/ops';
-import { itemFromTrappingById, loadoutSetSlot } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
+import { loadoutSetSlot } from '../engine/items/lots';
 import { draineEtapes } from './cascade.testkit';
 
 const CAT = catalogueDuBanc();

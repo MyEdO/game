@@ -3,7 +3,7 @@
  * effective d'une règle.
  *
  * Le CATALOGUE (libellé, aide, groupe, forme du contrôle, défaut, bornes, action attachée) vit en
- * DONNÉE : `src/data/reglesOptionnelles.json` (schéma `src/data/schemas/defs/reglesOptionnelles.ts`,
+ * DONNÉE : `src/data/reglesOptionnelles.json` (schéma `src/data/schemas/defs/regles/reglesOptionnelles.ts`,
  * éditable au Compendium). Ce module garde les TYPES et la lecture : `rule(id)` = surcharge posée hors partie (tests,
  * démarrage d'un projet) ⊕ règle du catalogue de la partie branchée ⊕ défaut de la donnée. Les règles d'une partie vivent dans son catalogue, que l'hôte
  * compose et remet (`EntreesDeLaPartie.catalogue`, `Partie.recomposer`) ; le propriétaire du jeu branche ici le lecteur
@@ -17,7 +17,7 @@
  */
 import reglesOptionnellesJson from '../data/reglesOptionnelles.json';
 import { datasetDe, type EntreeDe } from '../data/schemas/datasets';
-import type * as reglesOptionnellesDef from '../data/schemas/defs/reglesOptionnelles';
+import type * as reglesOptionnellesDef from '../data/schemas/defs/regles/reglesOptionnelles';
 import { valeurConforme } from '../data/schemas/grammaire/formeDeControle';
 import { bumperLesRegles, memoParVersion } from '../data/versionDataset';
 import type { IdsParEspace, ValeurDeRegle } from '../data/schemas/_ids.generated';
@@ -28,7 +28,7 @@ import type { RaisonDuRefus } from './journal';
 /** Id d'une règle optionnelle : l'espace `reglesOptionnelles.json` de `IdsParEspace` — un id retiré du dataset ne compile plus. */
 export type RegleOptionnelleId = IdsParEspace['reglesOptionnelles.json'];
 
-/** Une règle optionnelle du registre, au type de son schéma (`data/schemas/defs/reglesOptionnelles.ts`) et à la forme
+/** Une règle optionnelle du registre, au type de son schéma (`data/schemas/defs/regles/reglesOptionnelles.ts`) et à la forme
  *  de son contrôle, que ce schéma refuse incomplète (`ecartsDeLaRegle`). L'ACTION attachée (`action`) est rendue
  *  sous sa rangée quand la règle vaut `when` ; son `run` nomme l'action du store, que le moteur n'appelle jamais : la
  *  vue la résout génériquement sur le store (`HouseRulesModal`). */

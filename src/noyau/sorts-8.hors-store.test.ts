@@ -6,7 +6,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { JEU_DE_TEST_5E, SANS_DEROUTE, catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { imposerLesD100, lesDesA } from './battleRng.testkit';
 import { draineCascade } from './cascade.testkit';
-import { runFlow } from './combatEffects';
+import { runFlow } from './effets/effets';
 import { donnerUnTourNeuf } from './combatDeTest.testkit';
 import { advanceTurn, applyCast } from './combat/enchainement';
 import { castTargetBlock, refusDIncanter } from './combat/incantation';
@@ -28,7 +28,8 @@ import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.te
 import { conditionGating, hasCondition, stacks } from '../engine/conditions';
 import { EMPTY_FLOW, evalCondition, type Flow } from '../engine/flowCore';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { itemFromTrappingById, recomputeLoadout } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
+import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import type { CastResult } from '../engine/magic';
 import { testValue } from '../engine/skills';

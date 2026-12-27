@@ -12,7 +12,7 @@ import { griefsDuMonde } from './griefs';
 import { chargerLaSave, lireSave, snapshotSave } from './persistance/save';
 import { poursuitesEnVue, refusDeFouillerLeSite, siteDuLieuEnVue, siteEnVue, visiterLeSite } from './sites';
 import { CONSEQUENCES, FOUILLES, OBJETS, RANGEES, RUINES, carteAuSite, poserLaTableDesSites } from './sites.testkit';
-import { premierTour } from './tourDeCampagne';
+import { premierTour } from './tourDeCampagne/reglage';
 import { refusDeDepart } from './travelFlow';
 
 poserLaTableDesSites(true);

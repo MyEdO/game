@@ -8,7 +8,7 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { avanceEtapeCascade, draineEtapes, poseSansEffet } from './cascade.testkit';
 import { clore, confirmerLeTestDuFlow, pratiquer } from './interlude.testkit';
 import { avecLaPosition } from './compagnies';
-import { refusDeRevenus, revenusDeLaPeriode } from './verdictsDInterlude';
+import { refusDeRevenus, revenusDeLaPeriode } from './verdictsDInterlude/revenus';
 import { jouerLOpDIntermede } from './opsDIntermede';
 import { seedBattleRng } from './battleRng';
 import { idsDeTest } from '../engine/idsDeTest.testkit';

@@ -16,7 +16,8 @@ import { evaluateMissile } from '../../engine/magic';
 import type { Combatant } from '../../engine/types';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { garanti } from '../../lib/garanti';
-import type { CoupSuspendu, ToucheDeProjectile } from '../pendings';
+import type { CoupSuspendu } from '../pendings/critique';
+import type { ToucheDeProjectile } from '../pendings/coup';
 
 /** Cause du Coup Critique d'une touche de Projectile. LDB 46 l.30. */
 export const causeDuProjectile = (t: Pick<ToucheDeProjectile, 'critWound'>): CauseCoupCritique | null => (t.critWound ? 'incantation-critique' : null);

@@ -38,7 +38,7 @@ import { jouerPourLIA } from './cascade';
 import { jouerLesOpsDuMonde } from './opsDuMonde';
 import { surfaceTientLaMain } from './modalArbiter';
 import { battleRng } from './battleRng';
-import { WORLD_STEP_OWNER } from './pendings';
+import { WORLD_STEP_OWNER } from './pendings/cascade';
 import {
   careerTalentOptions,
   ilManqueUnDe,

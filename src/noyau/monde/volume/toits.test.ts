@@ -24,16 +24,9 @@ import { WALL_H_M } from '../iso';
 import { roofMaterial } from './matieres';
 import { MISSING_ID, MISSING_TONE } from './missing';
 import { emptyScene, type BuildingMass, type Emprise, type Scene, type WallSeg } from '../scene';
-import {
-  addLayer,
-  effectiveArchitecture,
-  fillTerrainRect,
-  paintTiles,
-  putLayer,
-  rederiveRoofMasses,
-  setSceneEmprises,
-  toitureEffective,
-} from '../../sceneEdit';
+import { addLayer, fillTerrainRect, paintTiles, putLayer } from '../../sceneEdit/terrain';
+import { effectiveArchitecture, rederiveRoofMasses, toitureEffective } from '../../sceneEdit/toitures';
+import { setSceneEmprises } from '../../sceneEdit/racine';
 import { casesCouvertes, empriseResolue } from './emprises';
 import { rectangle } from './emprises.testkit';
 import { METRES_PER_LEVEL } from '../relief';

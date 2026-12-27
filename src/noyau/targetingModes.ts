@@ -15,7 +15,7 @@
 import { traitsPortes } from '../engine/talentsPossedes';
 import { elanDe, poserLElan } from '../engine/elan';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
-import type { IdDeModeDeCiblage } from '../data/schemas/defs/actions';
+import type { IdDeModeDeCiblage } from '../data/schemas/defs/combat/actions';
 import type { Get, Set } from './flowTypes';
 import type { ActionDeClasse } from './classesDesActions';
 import type { Combatant, FireArc, ModLine, ShipPoste } from '../engine/types';
@@ -88,7 +88,7 @@ import { ouvrirLEtape } from './rollSeam';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { refuserGeste, refuserGesteDuSiege } from './refusVisible';
 import type { LaissezPasser } from '../engine/actesReconnus';
-import type { GesteRetenu } from './pendings';
+import type { GesteRetenu } from './pendings/cloture';
 import { agressionDe, faitsDuSort, franchirLaPorte } from './infraction';
 import { chargeArmee, intentionLocale } from './localIntent';
 import { t, type MsgKey } from '../i18n';

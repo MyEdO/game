@@ -9,7 +9,7 @@ import { placeCombatant } from './monde/spawn';
 import { testScene } from '../scenes/test-fixture';
 import { avanceEtapeCascade } from './cascade.testkit';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
-import type { CascadeStep } from './pendings';
+import type { CascadeStep } from './pendings/cascade';
 import type { Combatant } from '../engine/types';
 import { estJete } from '../engine/tests';
 import { t } from '../i18n';

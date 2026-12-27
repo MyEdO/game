@@ -31,7 +31,7 @@ import { avecLaPosition } from './compagnies';
 import { jouerLOpDeLaBete } from './incidentsDeBetes';
 import { inBattleId, porteurParId } from './monde/combatants';
 import { emptyScene } from './monde/scene';
-import type { CascadeStep } from './pendings';
+import type { CascadeStep } from './pendings/cascade';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 import { refusGestePossession, sinistrerLesCoques } from './possessionsFlow';
 import { reglerLaPartie } from './reglesDeLaPartie.testkit';

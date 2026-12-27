@@ -16,8 +16,8 @@ import type { Bouton, Choix, Entite, Formulaire } from '../../../src/hote/elemen
 import type { ZonesDuCompendium } from '../../../src/hote/compendium';
 import { datasetArray, datasetObject, setDataset, setEnTete } from '../../../src/data/overrides';
 import { hash32 } from '../../../src/lib/hash';
-import { rangee } from '../../../src/data/schemas/defs/mutationTables';
-import { traitCapabilitiesSchema } from '../../../src/data/schemas/defs/traits';
+import { rangee } from '../../../src/data/schemas/defs/sante/mutationTables';
+import { traitCapabilitiesSchema } from '../../../src/data/schemas/defs/creatures/traits';
 import { versDisque } from '../../../src/data/schemas/grammaire/prose';
 import { validateDataset } from '../../../src/data/schemas/validate';
 import { categoryByKey } from '../../../src/noyau/index';

@@ -489,7 +489,7 @@ export const tracerCalque = () => {
       'Scene.reliefDefaults.ramp', // clé LITTÉRALE d'un type mappé, sans déclaration de propriété
       'Dialogue.nodes',
       'DialogueNode.choices',
-      // Feuille PARTAGÉE d'un AUTRE module (`grammaire/valeurs.ts`, `moneyPartialSchema`) que le document
+      // Feuille PARTAGÉE d'un AUTRE module (`grammaire/valeurs/monnaie.ts`, `moneyPartialSchema`) que le document
       // COMPOSE : elle n'entre que par l'inclusion par IDENTITÉ — une frontière posée sur le MODULE
       // perdait les 3 champs de coût d'un choix de dialogue (239 → 236, cf. le test d'identité).
       'MoneyPartial.gold',
@@ -558,7 +558,7 @@ export interface Trait { id: string }\n`;
 
   it('le périmètre inclut par IDENTITÉ — une feuille d’un AUTRE module composée par le document y entre, et la marche descend dans le corps d’une fabrique', () => {
     // Réplique STRUCTURELLE du seam réel (`sceneSchema` compose `moneyPartialSchema`, feuille de
-    // `grammaire/valeurs.ts`, et `conditionSchema`, produit de la fabrique `conditionDe` de `grammaire/`) : le schéma
+    // `grammaire/valeurs/monnaie.ts`, et `conditionSchema`, produit de la fabrique `conditionDe` de `grammaire/`) : le schéma
     // composant vit dans un AUTRE module. La marche part de `sceneSchema` et suit les IDENTITÉS, jusque dans le corps
     // de la fabrique.
     const program = virtualProgram({
@@ -904,19 +904,19 @@ export const poserMur = (s: Scene, x: number): Scene => ({ ...s, walls: [...s.wa
     } finally { program.dispose(); }
   });
 
-  // Reconstitution du défaut RÉEL de `Scene.flags` : une primitive de `sceneEdit.ts` peut être complète, testée et
+  // Reconstitution du défaut RÉEL de `Scene.flags` : une primitive de `sceneEdit/` peut être complète, testée et
   // ré-exportée par l'éditeur sans qu'aucun geste d'édition ne l'appelle — le travail s'arrête à la porte de l'éditeur,
   // et seul un APPELANT depuis `editer` distingue ce cas d'un vrai chemin d'édition.
   const PRIMITIVES = {
     'src/noyau/monde/scene.ts': `export interface Scene { id: string; flags: Record<string, boolean>; notes: string }\n`,
-    'src/noyau/sceneEdit.ts': `import type { Scene } from '../noyau/monde/scene';
+    'src/noyau/sceneEdit/racine.ts': `import type { Scene } from '../monde/scene';
 export function setSceneFlags(s: Scene, patch: Record<string, boolean>): Scene {
   return { ...s, flags: { ...s.flags, ...patch } };
 }
 export function setNotes(s: Scene, v: string): Scene {
   return { ...s, notes: v };
 }\n`,
-    'src/hote/editorState.ts': `export { setSceneFlags, setNotes } from '../noyau/sceneEdit';\n`,
+    'src/hote/editorState.ts': `export { setSceneFlags, setNotes } from '../noyau/sceneEdit/racine';\n`,
   };
 
   it('NON VACANTE (d) : une primitive d’édition RÉ-EXPORTÉE mais jamais APPELÉE ne crédite rien', () => {
@@ -935,7 +935,7 @@ export const renommer = (s: Scene, v: string): Scene => ({ ...s, id: v });\n`,
       const rows = auditerLEditabilite(VIRTUAL_ROOT, program, { racine: RACINES.scene });
       expect(ids(orphanFields(rows))).toEqual(['Scene.flags', 'Scene.flags{}']);
       // Témoins positifs : la primitive APPELÉE crédite, et l'écriture directe de la primitive atteinte aussi.
-      expect(rows.find((r) => r.id === 'Scene.notes')?.authors).toEqual(['src/noyau/sceneEdit.ts']);
+      expect(rows.find((r) => r.id === 'Scene.notes')?.authors).toEqual(['src/noyau/sceneEdit/racine.ts']);
       expect(rows.find((r) => r.id === 'Scene.id')?.authors).toEqual(['src/noyau/edition/inspecteur.ts']);
 
     } finally { program.dispose(); }
@@ -969,7 +969,7 @@ export const renommer = (s: Scene, v: string): Scene => ({ ...s, id: v });\n`,
     const program = virtualProgram({
       ...PRIMITIVES,
       // Chaîne `editer → saisirNotes → setNotes → setSceneFlags` : l'atteignabilité est TRANSITIVE.
-      'src/noyau/sceneEdit.ts': `import type { Scene } from '../noyau/monde/scene';
+      'src/noyau/sceneEdit/racine.ts': `import type { Scene } from '../monde/scene';
 export function setSceneFlags(s: Scene, patch: Record<string, boolean>): Scene {
   return { ...s, flags: { ...s.flags, ...patch } };
 }
@@ -985,7 +985,7 @@ export const renommer = (s: Scene, v: string): Scene => ({ ...s, id: v });\n`,
     });
     try {
       const rows = auditerLEditabilite(VIRTUAL_ROOT, program, { racine: RACINES.scene });
-      expect(rows.find((r) => r.id === 'Scene.flags')?.authors).toEqual(['src/noyau/sceneEdit.ts']);
+      expect(rows.find((r) => r.id === 'Scene.flags')?.authors).toEqual(['src/noyau/sceneEdit/racine.ts']);
       expect(ids(orphanFields(rows)), 'le scan statique prouve le record, le rang d’écriture attend le geste').toEqual(['Scene.flags{}']);
 
     } finally { program.dispose(); }
@@ -996,9 +996,9 @@ export const renommer = (s: Scene, v: string): Scene => ({ ...s, id: v });\n`,
     // l'auteur n'édite pas).
     const program = virtualProgram({
       'src/noyau/monde/scene.ts': PRIMITIVES['src/noyau/monde/scene.ts'],
-      'src/noyau/sceneEdit.ts': PRIMITIVES['src/noyau/sceneEdit.ts'],
+      'src/noyau/sceneEdit/racine.ts': PRIMITIVES['src/noyau/sceneEdit/racine.ts'],
       'hotes/godot/pont/pont.ts': `import type { Scene } from '../../../src/noyau/monde/scene';
-import { setNotes, setSceneFlags } from '../../../src/noyau/sceneEdit';
+import { setNotes, setSceneFlags } from '../../../src/noyau/sceneEdit/racine';
 export function creerPont(s: Scene) {
   return {
     editer(v: string) { return setNotes(s, v); },
@@ -1008,7 +1008,7 @@ export function creerPont(s: Scene) {
     });
     try {
       const rows = auditerLEditabilite(VIRTUAL_ROOT, program, { racine: RACINES.scene });
-      expect(rows.find((r) => r.id === 'Scene.notes')?.authors).toEqual(['src/noyau/sceneEdit.ts']);
+      expect(rows.find((r) => r.id === 'Scene.notes')?.authors).toEqual(['src/noyau/sceneEdit/racine.ts']);
       expect(ids(orphanFields(rows)).sort()).toEqual(['Scene.flags', 'Scene.flags{}', 'Scene.id']);
     } finally { program.dispose(); }
   });
@@ -1016,7 +1016,7 @@ export function creerPont(s: Scene) {
   it('le helper à CLÉ `champ<T, K extends keyof T>(o, k, v)` qui écrit `o[k]` crédite la clé littérale passée, un lecteur de même signature rien', () => {
     const program = virtualProgram({
       'src/noyau/monde/scene.ts': PRIMITIVES['src/noyau/monde/scene.ts'],
-      'src/noyau/sceneEdit.ts': `import type { Scene } from '../noyau/monde/scene';
+      'src/noyau/sceneEdit/racine.ts': `import type { Scene } from '../monde/scene';
 function champ<T extends object, K extends keyof T>(o: T, k: K, v: T[K] | undefined): T {
   const out = { ...o };
   if (v === undefined) delete out[k];
@@ -1029,7 +1029,7 @@ function lire<T extends object, K extends keyof T>(o: T, k: K): T[K] {
 export const setNotes = (s: Scene, v: string): Scene => champ(s, 'notes', v);
 export const drapeaux = (s: Scene) => lire(s, 'flags');\n`,
       'src/noyau/edition/inspecteur.ts': `import type { Scene } from '../monde/scene';
-import { drapeaux, setNotes } from '../sceneEdit';
+import { drapeaux, setNotes } from '../sceneEdit/racine';
 declare function setScene(s: Scene): void;
 export const saisirNotes = (s: Scene, v: string) => setScene(setNotes(s, v));
 export const voir = (s: Scene) => drapeaux(s);
@@ -1038,7 +1038,7 @@ export const renommer = (s: Scene, v: string): Scene => ({ ...s, id: v });\n`,
     });
     try {
       const rows = auditerLEditabilite(VIRTUAL_ROOT, program, { racine: RACINES.scene });
-      expect(rows.find((r) => r.id === 'Scene.notes')?.authors).toEqual(['src/noyau/sceneEdit.ts']);
+      expect(rows.find((r) => r.id === 'Scene.notes')?.authors).toEqual(['src/noyau/sceneEdit/racine.ts']);
       expect(ids(orphanFields(rows))).toEqual(['Scene.flags', 'Scene.flags{}']);
     } finally { program.dispose(); }
   });

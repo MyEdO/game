@@ -4,11 +4,15 @@
  * tient (`openSequence`), et la suite du tour derrière eux.
  */
 import type { Get, Set as SetFn } from './flowTypes';
-import type { CascadeStep, Suite } from './pendings';
+import type { CascadeStep } from './pendings/cascade';
+import type { Suite } from './pendings/cloture';
 import type { GameOp } from '../engine/ops';
 import { garanti } from '../lib/garanti';
 import { dataLabel } from '../data/schemas/dataLabel';
-import { applyEffects, cloturer, comptePorteursDeSuite, jouerFlowEntier, MAIN_RENDUE, opsDeLEtape } from './combatEffects';
+import { applyEffects } from './effets/effets';
+import { cloturer, comptePorteursDeSuite } from './effets/suites';
+import { jouerFlowEntier, MAIN_RENDUE } from './effets/marche';
+import { opsDeLEtape } from './effets/ops';
 import { placeDuHeros } from './compagnies';
 import { displayStep, openSequence } from './rollSeam';
 

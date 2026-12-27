@@ -5,7 +5,8 @@ import { bibliothequeDe, composer, type Catalogue, type Composition } from '../d
 import { HAST_FX, QUALITE_SANGLE_FX, TALENT_SHIELDSMAN_FX } from '../engine/bouclierDuCrb.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { itemFromTrappingById, recomputeLoadout } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
+import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import type { Combatant } from '../engine/types';
 import type { Scene } from './monde/scene';
 import type { Banc } from './banc.testkit';

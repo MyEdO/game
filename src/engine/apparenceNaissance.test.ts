@@ -1,15 +1,11 @@
 import { idsDeTest } from './idsDeTest.testkit';
 import { afterEach, describe, expect, it } from 'vitest';
-import {
-  itemFromTrappingRef,
-  itemFromTrappingById,
-  itemFromGive,
-  contexteDeNaissanceDObjet,
-  inventaireDesDotations,
-  preparerLesObjetsDuCatalogue,
-  recomputeLoadout,
-} from './items';
-import { apparencesCandidates } from './items';
+import { itemFromTrappingRef, itemFromTrappingById } from './items/gabarit';
+import { itemFromGive } from './items/don';
+import { contexteDeNaissanceDObjet } from './items/naissance';
+import { inventaireDesDotations, recomputeLoadout } from './items/armesDuPorteur';
+import { preparerLesObjetsDuCatalogue } from './items/dotations';
+import { apparencesCandidates } from './items/apparence';
 import { objetDeCampagne } from '../scenes/fixtures/objetDeCampagne.testkit';
 import { objetDuNarratif } from '../noyau/monde/resolveursDuNarratif';
 import { emptyNarratif } from '../noyau/monde/campaignNarratif';

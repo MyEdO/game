@@ -5,7 +5,7 @@
 import { catalogueDeTest, REGLES_DES_FLUX } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { runFlow } from './combatEffects';
+import { runFlow } from './effets/effets';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { LIVRE_DES_COMPETENCES } from '../engine/competencesDeTest.testkit';
 import type { Flow } from '../data/schemas/defs-scenes/effets';

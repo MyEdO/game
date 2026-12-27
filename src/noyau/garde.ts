@@ -55,7 +55,7 @@ import {
   type EtatDesCompagniesEtPlaces,
 } from './compagnies';
 import { jouerPourLIA } from './cascade';
-import { WORLD_STEP_OWNER } from './pendings';
+import { WORLD_STEP_OWNER } from './pendings/cascade';
 import { ecrireActeur } from './monde/combatants';
 import { spawnEnemy } from './monde/spawn';
 import { sourceDeLaGraine } from './rollSeam';

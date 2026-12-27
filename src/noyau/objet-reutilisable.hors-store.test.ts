@@ -10,7 +10,7 @@ import { catalogueDeTest, idDeFixtureSousCatalogue, livreDe, type LivreDeTest } 
 import { capterLesEntrees, catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { entreeDeFait, faitDePossession, objetPossede } from '../engine/faits';
 import { fixtureText } from '../i18n/fixtureText';
-import { itemFromTrappingById } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { desDuTest } from '../engine/dice.testkit';
 import { poserLEtat } from '../engine/conditions';

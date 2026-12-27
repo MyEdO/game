@@ -5,7 +5,7 @@ import { blesseDeTest, combattantDeTest, FICHE_DE_TEST } from '../engine/combatt
 import { poserLEtat } from '../engine/conditions';
 import { engage } from '../engine/engagement';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { itemFromTrappingById } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
 import type { Combatant } from '../engine/types';
 import { ACTION_CANDIDATES, offresDeLActif, refusDuGeste } from './actionRegistry';
 import { ouvrirLeBanc } from './banc.testkit';

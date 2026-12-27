@@ -22,7 +22,8 @@ import { mecaniqueDe, passifsDe } from '../data/schemas/grammaire/mecanique/opsR
 import { effetsDeSortSchema } from '../data/schemas/grammaire/sort';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { itemFromTrappingById, recomputeLoadout } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
+import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import type { CastResult } from '../engine/magic';
 import { drFixe } from '../engine/tests.testkit';
 import type { Combatant, ItemInstance } from '../engine/types';

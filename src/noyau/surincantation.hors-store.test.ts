@@ -16,7 +16,7 @@ import { overcastAxesFor, type OvercastAxis } from '../engine/overcast';
 import { castAfterCrit, castOvercastBudget, type CastResult } from '../engine/magic';
 import { castOvercastAxes } from './combat/surincantation';
 import { aiOvercastPlan } from './combat/incantation';
-import type { PendingCast } from './pendings';
+import type { PendingCast } from './pendings/incantation';
 import { REGLAGE_DE_L_AXE } from './reglagesDuJet';
 import type { EntreeVivante } from '../data/schemas/datasets';
 import { composerLeJeu } from '../hote/catalogue';

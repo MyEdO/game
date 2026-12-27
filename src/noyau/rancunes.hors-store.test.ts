@@ -12,7 +12,7 @@ import { emptyScene } from './monde/scene';
 import { emptyNarratif } from './monde/campaignNarratif';
 import { ecrireActeur } from './monde/combatants';
 import { placeDuHeros } from './compagnies';
-import { applyEffects, relireLesConditionsDEtat } from './combatEffects';
+import { applyEffects, relireLesConditionsDEtat } from './effets/effets';
 import { checkBattleOver } from './combat/finDeCombat';
 import { franchirLesEtapes } from './paieDesAmbitions';
 import { refusDAcquerirLeTalent } from './depenseDePx';

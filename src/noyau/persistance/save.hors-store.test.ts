@@ -8,7 +8,12 @@ import { combattantDeTest } from '../../engine/combattantDeTest.testkit';
 import { effectiveArmourAt } from '../../engine/characteristics';
 import { tickDurations } from '../../engine/conditions';
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
-import { damageArmour, emptyArmour, estUneVraieArme, hydratePoste, itemFromTrappingById, lacherLArme, recomputeLoadout } from '../../engine/items';
+import { damageArmour } from '../../engine/items/usure';
+import { emptyArmour } from '../../engine/items/charge';
+import { estUneVraieArme, recomputeLoadout } from '../../engine/items/armesDuPorteur';
+import { hydratePoste } from '../../engine/items/postes';
+import { itemFromTrappingById } from '../../engine/items/gabarit';
+import { lacherLArme } from '../../engine/items/lacher';
 import { applyOps } from '../../engine/ops';
 import { describe, it, expect } from 'vitest';
 import {

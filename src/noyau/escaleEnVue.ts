@@ -10,7 +10,7 @@ import { encEmbarquable, nomDuNavire, postesRecrutables, recruesSansSurcharge, s
 import type { CampaignVessel, Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { devisDAvitaillement, refusAQuai, refusDeDebarquement, refusDEmbauche, refusDeGesteAQuai, rolesRecrutables, type MaterielARemplacer } from './portFlow';
-import { ameliorationsAuChantier, devisDeChantier } from './seaVoyageFlow';
+import { ameliorationsAuChantier, devisDeChantier } from './voyageEnMer/chantier';
 
 /** Ce que le joueur compose à quai avant de le jouer : les recrues d'un rôle, les vivres, les tonneaux et le carburant à embarquer. */
 export interface CompositionAQuai { embauche?: { role: string; recrues: number }; vivres?: QuantitesDeVivres; tonneaux?: number; carburants?: QuantitesDeCarburant }

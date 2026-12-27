@@ -9,7 +9,8 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import {
   collectionDuCatalogue, entreeDe, regle, type Catalogue, type EntreeDuDataset,
 } from '../data/schemas/catalogue/catalogue';
-import { methodeDeFourrageSchema, saisonSchema } from '../data/schemas/grammaire/valeurs';
+import { methodeDeFourrageSchema } from '../data/schemas/grammaire/valeurs/enums';
+import { saisonSchema } from '../data/schemas/grammaire/valeurs/meteo';
 import type { Id } from '../data/schemas/grammaire/ref';
 import { deDeLaTableTiree, findTableEntry, tableOuverte, type DeDeTable } from './tables';
 import type { ExposureSeverity } from './exposure';

@@ -76,7 +76,7 @@ function interlude(compagnons: Combatant[] = []): { banc: Banc; h: Combatant } {
 }
 
 describe('C10 — l’Événement tiré pour un héros se désigne par sa rangée et le nom du héros (LDB 22 l.5)', () => {
-  /** MUTATION : `nom` du héros suivant dans `finishInterludeEvent` (`noyau/interludeFlow.ts`) — rouge. */
+  /** MUTATION : `nom` du héros suivant dans `finishInterludeEvent` (`noyau/interlude/suites.ts`) — rouge. */
   it('une rangée sans conséquence : son entrée seule', () => {
     const VIEIL_AMI = 'vieil-ami-fixture';
     const catalogue = catalogueAvec({
@@ -101,7 +101,7 @@ describe('C10 — l’Événement tiré pour un héros se désigne par sa rangé
 });
 
 describe('C16 — un dépôt posé : l’argent débité, puis le dépôt du montant déposé (LDB 23 l.170 ; LDB 22)', () => {
-  /** MUTATION : `montant: amount` (le débité) au lieu de `deposited` dans `bankDeposit` (`noyau/interludeFlow.ts`) — rouge. */
+  /** MUTATION : `montant: amount` (le débité) au lieu de `deposited` dans `bankDeposit` (`noyau/interlude/banque.ts`) — rouge. */
   it('+10 % sur l’argent placé, 1000 sous planqués : l’Événement, −1000 sous, puis une planque de 1100 sous', () => {
     const { banc, h } = interlude();
     jouerLOpDIntermede(banc.getState, banc.setState, { op: 'depotsDIntermede', pct: 10 }, [h.id]);
@@ -134,7 +134,7 @@ describe('#7101 — le dépôt d’un héros passé en réserve lui revient (LDB
     return [deposant().ou, toBrass(bourseOf(deposant().heros)) - avant, banc.getState().bank.length];
   }
 
-  /** MUTATION : `herosDeLInterlude(get()).find` au lieu de `membreParId` dans `solderLeDepot` (`noyau/interludeFlow.ts`) — rouge. */
+  /** MUTATION : `herosDeLInterlude(get()).find` au lieu de `membreParId` dans `solderLeDepot` (`noyau/interlude/banque.ts`) — rouge. */
   it('passé en réserve pendant l’interlude : sa planque entière va à sa bourse, que la clôture ne lui rendrait pas', () => {
     expect(retirer(planqueDUnReserviste(), 100)).toEqual(['reserve', 1000, 0]);
   });
@@ -154,7 +154,7 @@ describe('#7101 — le dépôt d’un héros passé en réserve lui revient (LDB
 });
 
 describe('C17 — les Revenus d’une semaine : leur argent, différé à la clôture (LDB 23 l.191)', () => {
-  /** MUTATION : `echeance: 'prochainInterlude'` posée par `gagnerLesRevenus` (`noyau/interludeFlow.ts`) — rouge. */
+  /** MUTATION : `echeance: 'prochainInterlude'` posée par `gagnerLesRevenus` (`noyau/interlude/revenus.ts`) — rouge. */
   it('Revenus réussis, sans Événement ni Standing perdu : le journal de la rangée est EXACTEMENT l’argent différé', () => {
     const { banc, h } = interlude();
     const avant = banc.getState().interlude!.perHero[h.id].revenueBrass;
@@ -169,7 +169,7 @@ describe('C17 — les Revenus d’une semaine : leur argent, différé à la cl�
     expect(journal).toEqual([{ sorte: 'differe', echeance: 'cloture', fait: { genre: 'argent', ...sur(h), valeur: revenus }, nom: nomDe(h) }]);
   });
 
-  /** MUTATION : `sur: 'depots'` posé par `gagnerLesRevenus` (`noyau/interludeFlow.ts`) — rouge. */
+  /** MUTATION : `sur: 'depots'` posé par `gagnerLesRevenus` (`noyau/interlude/revenus.ts`) — rouge. */
   it('Revenus sous +10 % d’une rangée d’intermède : la rangée désignée sous la règle, puis l’argent majoré, différé', () => {
     const gain = (avecLaRangee: boolean) => {
       const { banc, h } = interlude();
@@ -194,7 +194,7 @@ describe('C17 — les Revenus d’une semaine : leur argent, différé à la cl�
 });
 
 describe('un ouvrage engagé : les matériaux débités, puis l’ouvrage installé (LDB 23 l.76)', () => {
-  /** MUTATION : `metier` omis du fait par `journaliserLOuvrage` (`noyau/interludeFlow.ts`) — rouge. */
+  /** MUTATION : `metier` omis du fait par `journaliserLOuvrage` (`noyau/interlude/`) — rouge. */
   it('l’ouvrage de fixture à 8 sous : −2 sous de matériaux, puis l’ouvrage à sa cible de DR, au Métier du héros, sous l’Artisanat', () => {
     const { banc, h } = interlude();
     const journal = capterLesEntrees(banc);

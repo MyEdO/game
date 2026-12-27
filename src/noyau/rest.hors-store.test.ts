@@ -2,7 +2,8 @@ import { enJours, auxDes, vivreUnJour } from '../engine/maladie.testkit';
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { capterLesEntrees, catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
-import { applyEffects, nePeutPasDifferer } from './combatEffects';
+import { applyEffects } from './effets/effets';
+import { nePeutPasDifferer } from './effets/marche';
 import { type EntreeDuJournal } from '../engine/journal';
 import { sleepParty } from './restFlow';
 import type { CouvertDuJour } from './upkeep';
@@ -12,7 +13,7 @@ import { fromBrass, toBrass } from '../engine/money';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { nomDe, poserLeNommeur } from '../engine/nom';
 import { fixtureText } from '../i18n/fixtureText';
-import { itemFromTrappingById } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
 import {
   applyRecoveryDay,
   nuitDuDormeur,

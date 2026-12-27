@@ -225,7 +225,7 @@ export const combat = {
   'cible.porteur': 'le porteur',
   'if.acharnement': 'Acharnement',
   'if.activiteOfferteAuFamilier': '{nom} peut entreprendre une Activité avant la fin de l’intermède, au choix : {activites}.',
-  // INTERLUDE (`noyau/interludeFlow.ts`, LDB 22-23) — narration de journal, étapes et Activités.
+  // INTERLUDE (`noyau/interlude/`, LDB 22-23) — narration de journal, étapes et Activités.
   'if.drawTitle': 'Les nouvelles de la période',
   'if.eventGeneric': 'événement de la période',
   'if.activiteEnAttente': '{name} : {activite}. Rien n’est joué tant que {autres} ne l’ont pas pris aussi, pendant cet intermède.',
@@ -387,7 +387,7 @@ export const combat = {
   'cs.oocInCombat': 'En combat, les sorts se lancent depuis la console.',
   'cf.talentBeni': 'Béni',
   'cf.talentInvocation': 'Invocation',
-  // ── #1318 V8c₅ — MUNITION attendue par une arme à distance (`engine/items.ts`, `ammo.*`, hint
+  // ── #1318 V8c₅ — MUNITION attendue par une arme à distance (`engine/items/`, `ammo.*`, hint
   // d'achat/chargement quand carquois et coffre sont vides ; LDB 62 l.110-123, MDG 12 l.412-426).
   'ammo.artillerie': 'Boulet et poudre',
   'ammo.poudreIngenierie': 'Balles et poudre',

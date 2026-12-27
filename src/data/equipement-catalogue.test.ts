@@ -2,47 +2,30 @@ import { elanFixe } from '../engine/elan.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { armeDePosteDeTest } from '../engine/objetsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
+import { apparencesCandidates } from '../engine/items/apparence';
+import { recomputeLoadout, ensureDefaultLoadout, equipConflicts, tientUneArme } from '../engine/items/armesDuPorteur';
+import { totalEncumbrance, maxEncumbrance, emptyArmour, itemsEncumbrance } from '../engine/items/charge';
+import { itemFromTrappingById, gabaritDObjet } from '../engine/items/gabarit';
 import {
-  apparencesCandidates,
-  recomputeLoadout,
-  totalEncumbrance,
-  maxEncumbrance,
-  itemFromTrappingById,
   weaponWithAmmo,
   compatibleAmmo,
   selectedAmmo,
-  emptyArmour,
-  endommagerLEquipementPorte,
-  ensureDefaultLoadout,
-  unarmedWeapon,
-  loadoutSetSlot,
-  setADeuxMains,
-  isOffHandEligible,
-  armourLayer,
-  equipConflicts,
-  isCapeItem,
-  emplacementDArmure,
-  emplacementDeCape,
-  itemsEncumbrance,
-  damageString,
-  gabaritDObjet,
-  hydratePoste,
-  mannedPosteWeapon,
-  itemLabel,
-  wornArmourPoints,
-  reachIdOf,
-  reachRankOf,
-  isUnarmed,
-  weaponFromItem,
-  profilDArmeDuGabarit,
-  tientUneArme,
   porteeDeTir,
   loadWeapon,
   loadedAmmo,
   chargeLArme,
   ammoFamily,
   libelleMunitionRequise,
-} from '../engine/items';
+} from '../engine/items/munitions';
+import { endommagerLEquipementPorte } from '../engine/items/usure';
+import { unarmedWeapon } from '../engine/items/mainsNues';
+import { loadoutSetSlot, weaponFromItem, profilDArmeDuGabarit } from '../engine/items/lots';
+import { setADeuxMains, isOffHandEligible } from '../engine/items/maniement';
+import { armourLayer, isCapeItem } from '../engine/items/port';
+import { emplacementDArmure, emplacementDeCape, wornArmourPoints } from '../engine/items/armure';
+import { damageString, reachIdOf, reachRankOf, isUnarmed } from '../engine/items/arme';
+import { hydratePoste, mannedPosteWeapon } from '../engine/items/postes';
+import { itemLabel } from '../engine/items/don';
 import { inventaireTire } from '../engine/inventaire.testkit';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
 import { collectionDuCatalogue } from './schemas/catalogue/catalogue';

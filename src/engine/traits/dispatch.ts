@@ -18,7 +18,7 @@ import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { coeurDeLaPartie, entreeDe, type Catalogue, type EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
 import { specAuCatalogue } from '../../data/schemas/catalogue/ids';
 import { libelleDeSpecSource } from '../../data/schemas/catalogue/libelles';
-import type { TraitCapabilities } from '../../data/schemas/defs/traits';
+import type { TraitCapabilities } from '../../data/schemas/defs/creatures/traits';
 import type { PassiveMod } from '../ops';
 import type { Id } from '../../data/schemas/grammaire/ref';
 import type { ChaosAlign } from '../corruption';

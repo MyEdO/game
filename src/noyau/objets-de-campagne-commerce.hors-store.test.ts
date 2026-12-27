@@ -6,7 +6,7 @@ import { bourseOf } from '../engine/bourse';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { fromBrass, toBrass } from '../engine/money';
 import { objetDeCampagne } from '../scenes/fixtures/objetDeCampagne.testkit';
-import { applyEffects } from './combatEffects';
+import { applyEffects } from './effets/effets';
 import { armurierDuRelais, troquer } from './marchand.testkit';
 import { marchandEnVue } from './marchandEnVue';
 import { emptyNarratif } from './monde/campaignNarratif';

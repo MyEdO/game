@@ -1,14 +1,14 @@
 import { enJours, maladieAuxDes } from '../engine/maladie.testkit';
 /**
  * #668, #2817 D7 — chaque chemin RÉEL qui avance l'horloge hors `avancerLeTemps` (nuit du joueur `restFlow`,
- * voyages terrestre `travelFlow`, fluvial `riverVoyageFlow` et en mer `seaVoyageFlow`) passe par l'écrivain
+ * voyages terrestre `travelFlow`, fluvial `riverVoyageFlow` et en mer `voyageEnMer/`) passe par l'écrivain
  * unique `avancerLHorloge` : une échéance de l'échéancier narratif armée avant le chemin tire quand le flux
  * franchit sa borne.
  */
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { applyEffects } from './combatEffects';
+import { applyEffects } from './effets/effets';
 import { flowFromEffects } from './monde/flow';
 import { emptyScene, type Scene } from './monde/scene';
 import type { WorldMap } from './worldMap';
@@ -22,7 +22,7 @@ import { campaignStart, MINUTES_PER_DAY, minutesUntilNext } from '../engine/cloc
 import { contractDisease } from '../engine/disease';
 import { makeRNG } from '../engine/dice';
 import { faitsDe } from '../engine/faits';
-import { WORLD_STEP_OWNER } from './pendings';
+import { WORLD_STEP_OWNER } from './pendings/cascade';
 import type { CampaignVessel } from './etat';
 import { draineCascade, draineEtapes } from './cascade.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
@@ -112,7 +112,7 @@ describe('l’horloge des chemins réels tire l’échéancier (#668)', () => {
     expect(exposes).toEqual(Array(Math.ceil((get().gameTime - t0) / 60)).fill(passager.id));
   });
 
-  it('journée de mer (`seaVoyageFlow`) : la traversée jusqu’au crépuscule tire l’échéance', () => {
+  it('journée de mer (`voyageEnMer/`) : la traversée jusqu’au crépuscule tire l’échéance', () => {
     const mer: WorldMap = {
       id: 'm', label: 'Mer des Griffes',
       places: [

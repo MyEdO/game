@@ -14,9 +14,10 @@ import {
 import { META_PROSE, proseAdressable, type ContexteProse } from './prose';
 import { affinerAvecCatalogues, ref, refs } from './ref';
 import { LIEUX_DE_LA_CARTE } from './route';
-import { maisonSchema, plageOuverteSchema } from './valeurs';
+import { maisonSchema } from './valeurs/source';
+import { plageOuverteSchema } from './valeurs/plages';
 
-/** La prose d'une rangée : adressée à sa cellule du livre, ou écrite à la table du livre d'un projet (`refuserLaProseRecopiee`, `defs/sites.ts`). */
+/** La prose d'une rangée : adressée à sa cellule du livre, ou écrite à la table du livre d'un projet (`refuserLaProseRecopiee`, `defs/lieux/sites.ts`). */
 const PROSE: ContexteProse = { type: 'sites', exigeProse: true };
 
 /** Une rangée : ce qu'est devenu le site et les Activités qui le fouillent ; répétable, elle compte une défense

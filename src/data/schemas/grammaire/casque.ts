@@ -6,7 +6,7 @@ import { structureDuDomaine } from './interne/domaine';
 import { nommerChamps } from './meta';
 import { ref, refOuSpec, refs } from './ref';
 import { penaliteDePortSchema } from './reference';
-import { difficultySchema } from './valeurs';
+import { difficultySchema } from './valeurs/difficulte';
 
 /** Ce que gagne et ce que coûte une pièce visière ouverte. ADE3 25 l.34 */
 export const visiereSchema = structureDuDomaine(nommerChamps(z.strictObject({

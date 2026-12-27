@@ -8,7 +8,7 @@ import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeT
 import { elanFixe } from '../engine/elan.testkit';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { armeDePosteDeTest } from '../engine/objetsDeTest.testkit';
-import { hydratePoste } from '../engine/items';
+import { hydratePoste } from '../engine/items/postes';
 import { desDOups, incidentDeTir } from '../engine/oups';
 import { attackModifiers } from '../engine/combat';
 import { refDeRegle } from '../engine/reglesChiffrees';

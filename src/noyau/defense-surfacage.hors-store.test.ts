@@ -4,7 +4,7 @@ import { findTrappingById } from '../data';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, surUnBancHorsTest, type Banc } from './banc.testkit';
 import type { BattleState, NetState } from './etat';
-import { type PendingAttack } from './pendings';
+import { type PendingAttack } from './pendings/attaque';
 import { avanceEtapeCascade } from './cascade.testkit';
 import { firedWeapon } from './combat/arme';
 import { resolveAttack } from './combat/resolution';

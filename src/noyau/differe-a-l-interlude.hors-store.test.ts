@@ -11,9 +11,9 @@ import {
   BOURSE, MERCENAIRE, PRIX, auMercenaire, bourse, differe, drapeau, jouer, ops, participant, pratiquer, tirerSansEffet,
   faireConnaitreUnLieu,
 } from './interlude.testkit';
-import { applyEffects } from './combatEffects';
+import { applyEffects } from './effets/effets';
 import { ecrireActeur } from './monde/combatants';
-import { coutDeReputation } from './verdictsDInterlude';
+import { coutDeReputation } from './verdictsDInterlude/periode';
 import { humanizeOp } from './codex/humanize';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { entreeDeConsequencePerdue } from '../engine/journal';

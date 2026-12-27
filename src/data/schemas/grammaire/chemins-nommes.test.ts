@@ -14,15 +14,12 @@ import { gameOpSchema } from './mecanique/opsRecursives';
 import { listeCle } from './collection-cle';
 import { document } from './document';
 import { defDe, ouverts } from './descente';
-import {
-  enumNomme,
-  fragmentBlocsSchema,
-  fragmentCelluleSchema,
-  descRefSchema,
-  castingNumberModSchema,
-  detailRecipeSchema,
-  combatFeatureSchema,
-} from './valeurs';
+import { enumNomme } from './valeurs/enums';
+import { fragmentBlocsSchema } from './valeurs/source';
+import { fragmentCelluleSchema, descRefSchema } from './valeurs/prose';
+import { castingNumberModSchema } from './valeurs/incantation';
+import { detailRecipeSchema } from './valeurs/variantes';
+import { combatFeatureSchema } from './valeurs/combat';
 import { effectSchema, libelleEffet } from '../defs-scenes/effets';
 import { placeServiceSchema } from '../defs-scenes/worldmap';
 import { catalogueDuProcessus } from '../../catalogueDuProcessus';

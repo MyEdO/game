@@ -2,25 +2,14 @@ import { ARG_TEMPLATE } from '../../../../engine/indiceDeLInstance';
 import { libelleDeValeur, nommerChamps, nommerNoeud, metaDesChamps, variante } from '../meta';
 import { z } from 'zod';
 import { tableTotale } from '../../../../lib/tableTotale';
-import {
-  effetDurableSchema,
-  ouvrageSchema,
-  favorLevelSchema,
-  objetDonneSchema,
-  environnementDeSceneSchema,
-  armeAdverseSchema,
-  marqueurDeGroupeSchema,
-  attackKindSchema,
-  charKeySchema,
-  combatFeatureSchema,
-  enumNomme,
-  hitLocationSchema,
-  statutSchema,
-  ouReserve,
-  palierDuJetSchema,
-  ruleValueSchema,
-  drLuSchema,
-} from '../valeurs';
+import { effetDurableSchema, ouvrageSchema, environnementDeSceneSchema, attackKindSchema, enumNomme, palierDuJetSchema } from '../valeurs/enums';
+import { favorLevelSchema, statutSchema } from '../valeurs/recolte';
+import { objetDonneSchema } from '../valeurs/objets';
+import { armeAdverseSchema, marqueurDeGroupeSchema, hitLocationSchema } from '../valeurs/armure';
+import { charKeySchema } from '../valeurs/profil';
+import { combatFeatureSchema } from '../valeurs/combat';
+import { ouReserve, drLuSchema } from '../valeurs/plages';
+import { ruleValueSchema } from '../valeurs/variantes';
 import { graviteSchema } from '../justice';
 import { relationDuContactSchema, serviceDuContactSchema } from '../contacts';
 import { relationSchema } from '../faction';
@@ -88,7 +77,7 @@ const LIBELLES_D_ACTEUR = { target: 'la cible', caster: 'le lanceur', victime: '
 export const actorRefSchema = enumNomme(LIBELLES_D_ACTEUR);
 
 /** Cible d'une feuille `ops` nommée par une chaîne (`EffectOp.on`, `engine/flowCore.ts`) : celles d'une scène
- *  (`CIBLES_D_EFFET_DE_SCENE`, `noyau/combatEffects.ts`), puis l'acteur du déclenché. */
+ *  (`CIBLES_D_EFFET_DE_SCENE`, `noyau/effets/cibles.ts`), puis l'acteur du déclenché. */
 export const cibleDeFeuilleSchema = enumNomme({ groupe: 'Tout le groupe', porteurs: 'Le groupe, sa compagnie et ses bêtes', heros: 'Un héros', navire: 'Le navire', membreAuHasard: 'Un membre du bord au hasard', participants: 'Les héros qui ont participé au Test', compagnonsTemoins: 'Les compagnons qui en sont témoins', ciblesDuSort: 'La cible du Sort', target: LIBELLES_D_ACTEUR.target, caster: LIBELLES_D_ACTEUR.caster });
 
 /** `Relation | Camp` (`src/engine/relations.ts`) — union complète lue par la Condition `relation`.

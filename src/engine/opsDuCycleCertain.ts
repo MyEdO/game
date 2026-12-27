@@ -1,5 +1,5 @@
 /** Les ops qu'une conséquence certaine de cycle de symptôme applique sans jet : sans import d'exécution, lue par le schéma
- *  du cycle (`onTickSchema`, data/schemas/defs/symptoms) et par son applieur (`applyOnFailInline`, engine/disease). */
+ *  du cycle (`onTickSchema`, data/schemas/defs/sante/symptoms) et par son applieur (`applyOnFailInline`, engine/disease). */
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 
 type OpDe<K extends GameOp['op']> = Extract<GameOp, { op: K }>;

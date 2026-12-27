@@ -19,11 +19,12 @@ import {
   type TrappingData,
 } from './index';
 import { setDataset } from './overrides';
-import { itemFromTrappingById } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
 import { estMagique } from '../engine/qualities/dispatch';
 import { isConsumable, usagesCuratifs } from '../engine/consumables';
 import { resolveMelee, resolveRanged } from '../engine/combat';
-import { isRation, weaponFromItem } from '../engine/items';
+import { isRation } from '../engine/items/inventaire';
+import { weaponFromItem } from '../engine/items/lots';
 import type { RNG } from '../engine/dice';
 import type { Combatant } from '../engine/types';
 import { combattantDeTest, type SurchargeDeCombattant } from '../engine/combattantDeTest.testkit';

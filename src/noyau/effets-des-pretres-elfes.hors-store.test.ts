@@ -16,7 +16,7 @@ import type { Combatant } from '../engine/types';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { carteDeMer } from './carteDeMer.testkit';
 import { draineEtapes } from './cascade.testkit';
-import { runFlow } from './combatEffects';
+import { runFlow } from './effets/effets';
 import { castCommitZone } from './combat/enchainement';
 import { cliquerSurLeCombattant } from './combatOrParty';
 import { applyZoneCrossings } from './combatPlacement';
@@ -28,7 +28,8 @@ import { emptyNarratif } from './monde/campaignNarratif';
 import { emptyScene } from './monde/scene';
 import { casesBarrees } from './monde/zones';
 import { AILLEURS, CLAN, FORGE, monter, PATRON, VILLE } from './personnel.testkit';
-import { buildSeaPlan, runSeaDay } from './seaVoyageFlow';
+import { buildSeaPlan } from './voyageEnMer/traversee';
+import { runSeaDay } from './voyageEnMer/journee';
 import { poserLesSorts, sortDeTest } from './sortDeTest.testkit';
 import { documentDeProjet, parseProject, type WorldMap } from './worldMap';
 

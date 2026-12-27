@@ -14,7 +14,7 @@ import { availableAttacks, etapeDeManoeuvre } from './combatManeuvers';
 import { applyTriggeredEffects } from './triggeredEffects';
 import { jetDeLEtape } from './cascade';
 import { soldeAttendu } from './soldeDuJet';
-import type { CascadeTestStep } from './pendings';
+import type { CascadeTestStep } from './pendings/etape';
 import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
 import { checkBattleOver } from './combat/finDeCombat';
 import { runEnemyAI } from './combat/enchainement';

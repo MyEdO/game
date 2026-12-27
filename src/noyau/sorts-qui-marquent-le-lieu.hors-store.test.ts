@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 import { draineCascade } from './cascade.testkit';
 import { lesDesA } from './battleRng.testkit';
 import { transmettreLObjet } from './partyFlow';
-import { butinDesVaincus, livrerLeButin } from './combatEffects';
+import { butinDesVaincus, livrerLeButin } from './effets/butin';
 import { marqueDuDeclencheur } from './monde/decouvertePorteSecrete';
 import { tileAt, type Scene } from './monde/scene';
 import { auCombat, CAT, poserUnDecor } from './optionsDeSurincantation.testkit';
@@ -15,7 +15,7 @@ import { E, lancer, passerLeRound, RATE, REUSSIT, scene, type Combat } from './s
 import { franchirLeRound } from './ouvertureDuTour.testkit';
 import { echecsDExpositionPoses } from '../engine/exposure';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { itemFromTrappingById } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
 import type { Combatant, ItemInstance } from '../engine/types';
 
 const objet = (id: string, uid: string, plus: Partial<ItemInstance> = {}): ItemInstance => ({ ...itemFromTrappingById(id, idsDeTest)!, uid, ...plus });

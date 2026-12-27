@@ -9,7 +9,7 @@ import type { GameOp } from './ops';
 import { finDEffet, poserLEtat, removeActiveEffects } from './conditions';
 import { deDeTirageDe, rangeesDe, type RangeeDe } from '../data/schemas/rangees';
 import { datasetDe } from '../data/schemas/datasets';
-import type * as ivresse from '../data/schemas/defs/drunkenness';
+import type * as ivresse from '../data/schemas/defs/sante/drunkenness';
 import { entreeDeFait, type Applique } from './faits';
 import { campOf } from './relations';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';

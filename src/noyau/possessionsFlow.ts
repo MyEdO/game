@@ -25,7 +25,7 @@ import { catalogueDu } from '../engine/catalogueDu';
 import { cleDeDe, type DemandeDe } from '../engine/ops';
 import { entreeDeDonnee, type EntreeDuJournal, type RaisonDuRefus, type SourceDuFait } from '../engine/journal';
 import { entreeDeFait, faitDePossession, type Applique } from '../engine/faits';
-import { hydratePoste } from '../engine/items';
+import { hydratePoste } from '../engine/items/postes';
 import { garanti } from '../lib/garanti';
 import { actorIn, ecrireActeur, ecrireLePorteur, rencontreEngagee } from './monde/combatants';
 import { tireLaCoque } from '../engine/shipCritical';

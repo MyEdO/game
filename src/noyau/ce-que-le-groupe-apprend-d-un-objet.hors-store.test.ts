@@ -8,7 +8,7 @@ import { capterLesEntrees, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { catalogueDeTest, MAINS_NUES_DE_TEST, REGLES_DES_FLUX, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { itemFromTrappingById, objetTenu } from '../engine/items';
+import { itemFromTrappingById, objetTenu } from '../engine/items/gabarit';
 import { entreeDeFait, faitDeConnaissance, type ConnaissanceDObjet } from '../engine/faits';
 import type { SourceDuFait } from '../engine/journal';
 import type { Combatant, ItemInstance } from '../engine/types';
@@ -20,10 +20,10 @@ import { lesDesA } from './battleRng.testkit';
 import { draineCascade } from './cascade.testkit';
 import { gestesDeLObjet } from './gestesDeLObjet';
 import { ficheDuCombattant } from './ficheDuPorteur';
-import { applyEffects, applyEffectsLoot } from './combatEffects';
+import { applyEffects, applyEffectsLoot } from './effets/effets';
 import { emptyNarratif } from './monde/campaignNarratif';
 import { objetDeCampagne } from '../scenes/fixtures/objetDeCampagne.testkit';
-import type { LootGear } from './pendings';
+import type { LootGear } from './pendings/butin';
 import { nomDe } from '../engine/nom';
 
 const source = { book: 'livre-de-base', page: 1 } as const;
@@ -128,7 +128,7 @@ const etat = (banc: Banc, uid = 'art1') => {
 };
 
 describe('l’identification d’un artefact, Savoir (Magie) Intermédiaire (ADE II 04 l.43-52)', () => {
-  /** MUTATION : `magie` retirée de la branche réunie (`interludeFlow.ts`) — rouge. */
+  /** MUTATION : `magie` retirée de la branche réunie (`interlude/`) — rouge. */
   it('C1 — Savoir 60, d100 05, DR +6 : identifié, magie connue', () => {
     const h = alma([art([Q0])], 50);
     const banc = intermede(h);

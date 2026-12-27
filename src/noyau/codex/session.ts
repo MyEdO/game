@@ -38,7 +38,8 @@ import type { DiceSpec } from '../../engine/dice';
 import { DATASET_FICHIER_DERIVE } from '../../data/schemas/exposition-derivee';
 import { champDeProvenanceEcarte, noeudDeLEntree, noeudsDesEntrees, schemaForFile } from '../../data/schemas/validate';
 import { lecteurDesPoints, noeudsAuChemin, type PointDuChemin } from '../../data/schemas/grammaire/descente';
-import { apparencesDObjetsSchema, deDeTirageSchema } from '../../data/schemas/grammaire/valeurs';
+import { apparencesDObjetsSchema } from '../../data/schemas/grammaire/valeurs/objets';
+import { deDeTirageSchema } from '../../data/schemas/grammaire/valeurs/des';
 import type { Manifeste } from '../../data/schemas/source/chapitres';
 import { t as tr } from '../../i18n';
 import {

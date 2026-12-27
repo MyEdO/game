@@ -574,7 +574,7 @@ describe('garde-fou commentaires — excuses non tracées (#136, AGENTS.md règl
     expect(untaggedExcuseMatch("// on lui épargne la résolution de types.")).not.toBeNull();
   });
 
-  it('défaut relevé puis RENVOYÉ à un autre geste = excuse (motif mesuré sur `defs/careerLevels.ts`, #1466 T2)', () => {
+  it('défaut relevé puis RENVOYÉ à un autre geste = excuse (motif mesuré sur `defs/personnages/careerLevels.ts`, #1466 T2)', () => {
     expect(untaggedExcuseMatch('// ANOMALIE DE DONNÉE relevée (à corriger séparément, PAS ici) : status « Agent 1 »')).not.toBeNull();
     expect(untaggedExcuseMatch('// clé en double : à traiter ailleurs')).not.toBeNull();
     expect(untaggedExcuseMatch('// à migrer plus tard vers le registre')).not.toBeNull();

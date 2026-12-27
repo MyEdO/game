@@ -12,7 +12,7 @@ import { startCascade } from './cascade';
 import { idDansLaSequence } from './rollSeam';
 import { pickActiveModalKey } from './modalArbiter';
 import { hoteOrphelin, PENDING_BY_JET, type HostJet } from './slotsDeJet';
-import type { CascadeStep } from './pendings';
+import type { CascadeStep } from './pendings/cascade';
 import { setCadence } from '../engine/cadence';
 import { testScene } from '../scenes/test-fixture';
 import type { Combatant, Weapon } from '../engine/types';

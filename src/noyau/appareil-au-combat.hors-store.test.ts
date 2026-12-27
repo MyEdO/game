@@ -4,7 +4,7 @@
  */
 import { sourceDeLaGraine } from './rollSeam';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { recomputeLoadout } from '../engine/items';
+import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { COND, isOutOfAction, poserLEtat } from '../engine/conditions';
 import type { Combatant } from '../engine/types';
@@ -23,7 +23,7 @@ import { combatOrder } from './combatSetup';
 import { deriveManeuverFromCrew, fenetreDeManoeuvre, maneuverCrewTotal, manoeuvrerParLeBarreur, shipManeuverParams } from './shipManeuver';
 import { premiereVoie } from '../engine/coque';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
-import { zonesDeLEcran } from '../hote/ecran';
+import { zonesDeLEcran } from '../hote/ecran/ensemble';
 import { fenetreADessiner } from '../hote/gestes';
 import { projeter } from '../hote/projection';
 import { codexLookupById } from './codex/registry';

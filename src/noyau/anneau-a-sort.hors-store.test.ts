@@ -5,7 +5,7 @@ import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { DOMAINE_B, SORT_COMMUN } from '../engine/ventsDeTest.testkit';
-import { itemFromTrappingById } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
 import { tirerLeSort } from '../engine/lecture';
 import { castTestOf } from '../engine/magic';
 import { dataLabel } from '../data/schemas/dataLabel';

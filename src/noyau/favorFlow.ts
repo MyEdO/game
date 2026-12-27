@@ -14,7 +14,8 @@ import { favorRequiredActivities, NIVEAUX_DE_FAVEUR, type Favor, type FavorLevel
 import { t } from '../i18n';
 import type { FabriqueDuNoyau } from './machinerieDuNoyau';
 import { refusDeRompreUneFaveur, refuseSi } from './verrousDeFiche';
-import { activiteDeLEdition, refusDAcquitterUneFaveur } from './verdictsDInterlude';
+import { activiteDeLEdition } from './verdictsDInterlude/accueil';
+import { refusDAcquitterUneFaveur } from './verdictsDInterlude/composition';
 import { modeleDe } from '../engine/modeleDeProgression';
 import { actorStatus } from '../engine/social';
 import { depenserDesActivites } from './opsDIntermede';

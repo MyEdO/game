@@ -11,7 +11,7 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { castNearCorruption } from './combat/finDeCombat';
 import { FLOWS } from './rollFlowSpecs';
 import { herosDeScenario } from '../scenes/test-scenarios/_heros';
-import { itemFromTrappingById } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
 import { reglerLaPartie } from './reglesDeLaPartie.testkit';
 import type { Combatant } from '../engine/types';
 import { evaluateTest, cibleDuTest } from '../engine/tests';

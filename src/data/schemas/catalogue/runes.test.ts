@@ -8,7 +8,7 @@ import { runesDeDotation, runesDuGenre } from './ids';
 import { catalogueDeTest } from './catalogueDeTest.testkit';
 import { capacitesMagiques, supportRunique } from './objets';
 import { parserSousCatalogue } from './references';
-import { schema as schemaDesGenres } from '../defs/artefacts';
+import { schema as schemaDesGenres } from '../defs/magie/artefacts';
 
 const source = { book: 'livre-de-fixture', page: 1 } as const;
 const genre = (id: string, champs: object) => ({ id, type: 'artefacts', label: id, source, ...champs });

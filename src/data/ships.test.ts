@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { findNavalTrait, findVehicleById, vehicles, voiesDeDeplacement } from './index';
-import { schema as schemaDesVehicules } from './schemas/defs/vehicles';
+import { schema as schemaDesVehicules } from './schemas/defs/voyage/vehicles';
 import { vehicleCombatant } from '../engine/vehicle';
 import { installCost, rigDuNavire, tableDeLaCoque } from '../engine/shipBuild';
 import { effectiveMaxWounds } from '../engine/characteristics';
@@ -9,7 +9,8 @@ import { collectionDuCatalogue, entreeDe } from './schemas/catalogue/catalogue';
 import { garanti } from '../lib/garanti';
 import { parserSousCatalogue } from './schemas/catalogue/references';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
-import { joursDeMer, mDeCroisiere, refusDAppareiller } from '../noyau/seaVoyageFlow';
+import { joursDeMer } from '../noyau/voyageEnMer/traversee';
+import { mDeCroisiere, refusDAppareiller } from '../noyau/voyageEnMer/croisiere';
 
 /** MDG 12 l.88-105 */
 const EXEMPLES_DE_BATEAUX = [

@@ -12,7 +12,7 @@ import { catalogueDeTest, idDeFixtureSousCatalogue, livreDe, type LivreDeTest } 
 import { CAT_DE_SORTS, TALENT_MINEUR } from '../engine/grimoireCatalogue.testkit';
 import { blessuresDeBase, combattantDeTest, profilDeTest, type SurchargeDeCombattant } from '../engine/combattantDeTest.testkit';
 import { effectiveMaxWounds } from '../engine/characteristics';
-import { itemFromTrappingById } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import type { PorteurDeFiche } from '../engine/statblock';
 import type { CreatureData } from '../data';

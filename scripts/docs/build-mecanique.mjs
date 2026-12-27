@@ -22,7 +22,7 @@
  *   node scripts/docs/build-mecanique.mjs
  */
 import { readFileSync, existsSync } from 'node:fs'
-import { listerDossier } from '../guards/lib/lister.mjs'
+import { modulesDeDefs } from '../gen-registry.mjs'
 import * as ts from 'typescript/ast'
 import { loadSource, firstSentence, jsdocBody, readSchemaUnionMembers } from './lib/jsdocUnion.mjs'
 import { lancerDepuisCLI } from './lib/ecriture-derives.mjs'
@@ -41,9 +41,9 @@ function rendu() {
   const CAPS = 'src/engine/capabilities.ts'
   const OBJETS = 'src/data/schemas/trappings.types.ts'
   const DEFS = 'src/data/schemas/defs'
-  const TRAITS = `${DEFS}/traits.ts`
-  const QUALITES = `${DEFS}/qualities.ts`
-  const SYMPTOMES = `${DEFS}/symptoms.ts`
+  const TRAITS = `${DEFS}/creatures/traits.ts`
+  const QUALITES = `${DEFS}/objets/qualities.ts`
+  const SYMPTOMES = `${DEFS}/sante/symptoms.ts`
   const DATA = 'src/data'
 
   function abandon(msg) {
@@ -118,7 +118,7 @@ function rendu() {
   const MAJORATION = champ('majoration')
   if (!MAJORATION) abandon(`\`QualityInstance\` n'a plus de variante \`majoration\` (${INDICE_TYPE.fichier})`)
   const MAJORATION_SITE = `${INDICE_TYPE.fichier}:${ligne(INDICE_TYPE.sf, MAJORATION.name.getStart(INDICE_TYPE.sf))}`
-  const FUSION_MUNITION = declaration('src/engine/items.ts', 'weaponWithAmmo')
+  const FUSION_MUNITION = declaration('src/engine/items/munitions.ts', 'weaponWithAmmo')
   if (!FUSION_MUNITION.noeud.body?.getText(FUSION_MUNITION.sf).includes('q.majoration'))
     abandon(`\`${FUSION_MUNITION.nom}\` ne lit plus \`majoration\` (${FUSION_MUNITION.fichier})`)
 
@@ -187,7 +187,7 @@ function rendu() {
   // ── Interfaces de CAPACITÉS : nombre de drapeaux, mesuré ─────────────────────────────────────────
 
   /** Les champs du schéma `nom` (`z.infer<typeof nom>`) déclaré sous `DEFS`. */
-  const champsDuSchema = (nom) => listerDossier(DEFS).filter((f) => f.endsWith('.ts') && !f.includes('.test.'))
+  const champsDuSchema = (nom) => modulesDeDefs(DEFS)
     .map((f) => champsDuSchemaObjet(loadSource(`${DEFS}/${f}`).sf, nom)).find(Boolean)
   const CAPACITES = [
     ['TraitCapabilities', TRAITS],
@@ -215,7 +215,7 @@ function rendu() {
 
   const PORTEURS = (() => {
     const out = new Map(CANAUX.map((c) => [c.cle, []]))
-    for (const f of listerDossier(DEFS).filter((f) => f.endsWith('.ts') && !f.includes('.test.'))) {
+    for (const f of modulesDeDefs(DEFS)) {
       const chemin = `${DEFS}/${f}`
       const { sf, text } = loadSource(chemin)
       const fichierJson = text.match(/export const file = '([^']+)'/)?.[1]

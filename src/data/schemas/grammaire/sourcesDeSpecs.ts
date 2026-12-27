@@ -8,7 +8,7 @@
  *
  * FEUILLE : n'importe d'exécution que des feuilles (`cle-d-espace.ts`, `sousListes.ts`).
  */
-import type { SpecsSource } from './valeurs.ts';
+import type { SpecsSource } from './valeurs/sources.ts';
 import { cleDesSpecs, cleFiltree, lireCleDEspace, vocabulaireDuFichier } from './cle-d-espace.ts';
 import { CIBLE_D_APPARTENANCE } from './sousListes.ts';
 import type { NomDeVocabulaire } from './vocabulaires.ts';
@@ -30,7 +30,7 @@ export interface SourceDeCatalogue {
 
 /** Une source dont la spécialisation désigne un lieu de la carte du monde de la partie (une route ou une région) : sans
  *  univers au catalogue, la spécialisation se pose en jeu, à la naissance de l'objet (`ContexteDeNaissanceDObjet`,
- *  `engine/items.ts`), et se nomme par le nommeur de lieu (`engine/nomDeLieu.ts`). */
+ *  `engine/items/naissance.ts`), et se nomme par le nommeur de lieu (`engine/nomDeLieu.ts`). */
 export interface SourceDeLieux {
   readonly lieuxDeLaCarte: true;
 }

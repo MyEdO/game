@@ -27,7 +27,7 @@ import { apportDeLaFoule } from './fouleDuDomaine';
 import { armeALaBandeDuTir } from '../engine/combat';
 import { reglesIgnorees } from '../engine/combatFeatures/dispatch';
 import { donnerUnTourNeuf, heroDuDuel, MELEE } from './combatDeTest.testkit';
-import { applyEffects } from './combatEffects';
+import { applyEffects } from './effets/effets';
 import { applyCast, runEnemyAI } from './combat/enchainement';
 import { attackPlan } from './combat/resolution';
 import { castTargetBlock, overcastTargetCandidates, placedZoneValidAt } from './combat/incantation';

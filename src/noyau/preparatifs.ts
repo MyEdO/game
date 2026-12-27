@@ -8,7 +8,7 @@ import { activitesDeVoyage, refusCandidatActivite } from '../engine/activities';
 import { itemCapability, type CapaciteDObjet } from '../engine/capabilities';
 import { catalogueDu } from '../engine/catalogueDu';
 import { objetsQuiCouvrent, walkConditionLeaves, walkFlow, type Condition, type FlowTest } from '../engine/flowCore';
-import { unitesDuTrapping } from '../engine/items';
+import { unitesDuTrapping } from '../engine/items/inventaire';
 import { BANDAGES } from '../engine/healing';
 import { plaiesOuvertesActives } from '../engine/plaiesOuvertes';
 import { manquesDeVivres, rationsPour } from '../engine/provisions';

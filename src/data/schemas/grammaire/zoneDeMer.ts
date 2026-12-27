@@ -5,7 +5,9 @@ import { conditionSchema } from './mecanique/conditions';
 import { porteurDeTestFixe, testFixeSchema } from './mecanique/tests';
 import { metaDesChamps, nommerChamps, nommerNoeud } from './meta';
 import { ref, refs } from './ref';
-import { maisonSchema, plageOuverteSchema, sourceRefSchema, tirageSchema } from './valeurs';
+import { maisonSchema, sourceRefSchema } from './valeurs/source';
+import { plageOuverteSchema } from './valeurs/plages';
+import { tirageSchema } from './valeurs/des';
 
 const ADMISSION = { raison: 'une zone de mer : seule la navigation maritime la compose', ticket: 7494 };
 

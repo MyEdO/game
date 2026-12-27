@@ -29,14 +29,14 @@ import { refusDEmpoignade, refusDuPrixDeLEmpoignade, selectedAttackOption } from
 import { refusDAttaque } from './targetingModes';
 import { setEngaged } from '../engine/engagement';
 import { cleDeLaPriseResolue } from '../engine/grapple';
-import { applyEffects } from './combatEffects';
+import { applyEffects } from './effets/effets';
 import { amorcerLaBataille } from './massBattleFlow';
 import { startGroundPursuit } from './pursuitFlow';
 import { poser as poserLeCombat } from './combatDeTest.testkit';
 import { emptyScene } from './monde/scene';
 import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
 import { premierOffert } from '../data/schemas/catalogue/semences';
-import { refusDeLInterlude } from './interludeFlow';
+import { refusDeLInterlude } from './interlude/ouverture';
 import { refusDuReposClos } from './restFlow';
 import { refusDeQuitterLaScene } from './entreeEnScene';
 import { refusDeLaDesignation } from './campagne';

@@ -21,7 +21,9 @@ import type { TemperamentsAuCroisement } from './croisement';
 import { OBJETS, RANGEES, RUINES, carteAuSite } from './sites.testkit';
 import { CONQUERANTS, GARDIENS, REGLAGE, faitsDuTour, jeu, jouerLesOps, poserSous } from './tourDeCampagne.testkit';
 import { preferenceDef } from './preferences';
-import { ordresDuSiege, rapportDeLaRencontre, siegesEnAttente, type ReglageDuTour } from './tourDeCampagne';
+import { ordresDuSiege, siegesEnAttente } from './tourDeCampagne/sieges';
+import { rapportDeLaRencontre } from './tourDeCampagne/rencontre';
+import { type ReglageDuTour } from './tourDeCampagne/etat';
 import { ecrireLaVie } from './viesDesChefs';
 import type { WorldMap } from './worldMap';
 

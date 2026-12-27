@@ -2,7 +2,7 @@
 import { ECHELONS_DE_STATUT, libelleDEchelon, libelleDuStatut, type Status, type StatutCompare } from './money';
 import { findTableEntry } from './tables';
 import type { RangeeDe } from '../data/schemas/rangees';
-import type * as reactionAuStatut from '../data/schemas/defs/reaction-au-statut';
+import type * as reactionAuStatut from '../data/schemas/defs/personnages/reaction-au-statut';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { collectionDuCatalogue, entreeDe, regleActive, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { ligneDuHeros, premierNiveau, type NiveauDeCarriere, type PorteurDeNiveaux } from '../data/schemas/catalogue/porteurs';

@@ -5,7 +5,7 @@
 import type { Combatant, ItemInstance } from './types';
 import type { ArgumentDInstance } from './flowCore';
 import type { TrappingData } from '../data/schemas/trappings.types';
-import { difficultySchema } from '../data/schemas/grammaire/valeurs';
+import { difficultySchema } from '../data/schemas/grammaire/valeurs/difficulte';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { arcaneDomainIdOf, chaosDomainOf } from './combatFeatures/dispatch';
 import { domaineAssocie, domaineDeLaFamille } from './grimoire';

@@ -1,5 +1,5 @@
 import { elanFixe } from '../engine/elan.testkit';
-import { hydratePoste } from '../engine/items';
+import { hydratePoste } from '../engine/items/postes';
 import { describe, it, expect } from 'vitest';
 import type { Characteristics, Combatant, ItemInstance } from '../engine/types';
 import type { CustomStatblock } from '../engine/statblock';
@@ -21,7 +21,7 @@ import {
   encLibreNominale,
   type CarrierStateSlice,
 } from './carriers';
-import { refusDuDepartEnMer } from './seaVoyageFlow';
+import { refusDuDepartEnMer } from './voyageEnMer/croisiere';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { catalogueDeTest, livreDe, NAVIGATION_DE_TEST } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { vehiculeDuLivreDeTest } from './navireDuLivreDeTest.testkit';

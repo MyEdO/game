@@ -57,7 +57,7 @@ import { traitOctroye } from './psych/opsPsy';
 import { t, type MsgKey } from '../i18n';
 import type { PlayerText } from '../i18n/playerText';
 import { causeDuDecesDe, fateSaveOrDie } from './fortune';
-import type { RegainDeCaracteristique } from '../data/schemas/grammaire/valeurs';
+import type { RegainDeCaracteristique } from '../data/schemas/grammaire/valeurs/des';
 import { caracDeProfil, solderLesPertes } from './characteristics';
 import { perteSansCritique, poserLEtat } from './conditions';
 import { opsDuPorteur } from './trauma';
@@ -77,8 +77,8 @@ import {
   type OrigineDeSymptome,
   type SymptomeActif,
 } from './passifsDeMaladie';
-import type { DiseaseSymptom, DiseaseTime, DureeDeMaladie } from '../data/schemas/defs/maladies';
-import type { SymptomCapabilities } from '../data/schemas/defs/symptoms';
+import type { DiseaseSymptom, DiseaseTime, DureeDeMaladie } from '../data/schemas/defs/sante/maladies';
+import type { SymptomCapabilities } from '../data/schemas/defs/sante/symptoms';
 import { estOpDuCycleCertain, type OpDuCycleCertain } from './opsDuCycleCertain';
 import type { SujetContextualise } from './skills';
 import { infectionsDePlaie, plaiesOuvertesActives } from './plaiesOuvertes';

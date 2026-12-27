@@ -21,7 +21,7 @@ import {
   type AttackResult,
 } from '../engine/combat';
 import { reverseRoll } from '../engine/tests';
-import { recomputeLoadout } from '../engine/items';
+import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import { armureUtilisable } from '../engine/pieceDArmure';
 import { reglerLaPartie } from './reglesDeLaPartie.testkit';
 import { testScene } from '../scenes/test-fixture';

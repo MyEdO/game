@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
-import { schema } from '../data/schemas/defs/jauges';
+import { schema } from '../data/schemas/defs/sante/jauges';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { minutesParSemaine } from './clock';
 import {

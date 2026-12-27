@@ -1,7 +1,7 @@
 /** Atteinte et effets propres à une fiche de séquelle sous les règles de blessures du CRB. */
 import { z } from 'zod';
 import { nommerChamps } from './meta';
-import { enumNomme } from './valeurs';
+import { enumNomme } from './valeurs/enums';
 import { passifsDe } from './mecanique/opsRecursives';
 import { structureDuDomaine } from './interne/domaine';
 

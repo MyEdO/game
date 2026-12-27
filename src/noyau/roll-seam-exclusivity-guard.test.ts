@@ -612,9 +612,9 @@ describe('REGISTRE des chemins de jet (#1066) — les angles morts DÉCLARÉS so
 
   it('angle mort : un dé qui n’est ni `rollTest` ni `d100` (ex. `rollDice`) n’est vu par AUCUN des trois scanners', () => {
     const differe = 'function tirer(spec: DiceSpec): number {\n  return rollDice(spec, battleRng());\n}';
-    expect(scanRollSeamExclusivity('src/noyau/combatEffects.ts', differe)).toEqual([]);
-    expect(scanPendingJetFabrication('src/noyau/combatEffects.ts', differe)).toEqual([]);
-    expect(scanEngineDelegatedRoll('src/noyau/combatEffects.ts', differe, delegues())).toEqual([]);
+    expect(scanRollSeamExclusivity('src/noyau/effets/etapes.ts', differe)).toEqual([]);
+    expect(scanPendingJetFabrication('src/noyau/effets/etapes.ts', differe)).toEqual([]);
+    expect(scanEngineDelegatedRoll('src/noyau/effets/etapes.ts', differe, delegues())).toEqual([]);
   });
 });
 
@@ -733,14 +733,15 @@ describe('CLIQUET — l’arithmétique de ligne vit dans le monteur, pas dans l
  * (`const st = {...}; st.target = …`) échappe au scanner.
  */
 const HORS_PERIMETRE_COMBAT = [
-  'src/state/combat/', 'src/noyau/combat/', 'src/noyau/combatSlice.ts', 'src/noyau/combatEffects.ts',
+  'src/state/combat/', 'src/noyau/combat/', 'src/noyau/combatSlice.ts', 'src/noyau/effets/',
   'src/noyau/combatManeuvers.ts', 'src/noyau/encounterPsychFlow.ts', 'src/noyau/shipManeuver.ts',
   'src/noyau/targetingModes.ts', 'src/noyau/rollFlowSpecs.ts', 'src/noyau/rollFlowFactory.ts',
 ];
 const ETAPE_A_LA_MAIN_STOCK: Record<string, number> = {
   // TYPES (aucun montage) — `kind` + `target` en position de DÉCLARATION
   'src/data/schemas/defs-scenes/effets.ts': 2, // schémas `inflictPsychology` et `exposureNight`
-  'src/noyau/interludeFlow.ts': 2, // PendingActivity (type) + `target: 0` sentinelle d'ouverture
+  'src/noyau/interlude/activite.ts': 1, // PendingActivity (type)
+  'src/noyau/interlude/catalogue.ts': 1, // `target: 0` sentinelle d'ouverture
   // RELAIS d'une ligne DÉJÀ montée par le monteur (rien à recalculer ici) — EXEMPTION AU SITE
   'src/noyau/restFlow.ts': 1, // `deferredUpkeepSteps` : `montee` recopie base/target/mods/clamped de la
   // ligne que `rollStep` a montée AU MOMENT DÛ (`differe`, `upkeep.ts`). Le scanner est TEXTUEL : il ne voit pas
@@ -1059,7 +1060,7 @@ describe('garde SŒUR « dés hors porte » (#1508) — un dé qui tombe hors de
   /**
    * CRITÈRE DU `.int(` — un dé porte SA PLAGE (`RNG.int(min, max)`, `src/engine/dice.ts`), un
    * `.int()` de schéma zod ne porte rien et ne tire rien. Un `rng.int(1, 10)` et un RNG sous un autre nom restent VUS ;
-   * la forme zod de `sourceRefSchema` (`src/data/schemas/grammaire/valeurs.ts`) ne compte pas.
+   * la forme zod de `sourceRefSchema` (`src/data/schemas/grammaire/valeurs/source.ts`) ne compte pas.
    */
   it('CRITÈRE : un `.int()` de schéma zod n’est pas un dé, un `.int(min, max)` de RNG en est un', () => {
     const zod = "import { z } from 'zod';\nexport const s = z.strictObject({ n: z.number().int().min(1), m: z.number().int().positive() });\n";
@@ -1100,9 +1101,9 @@ describe('garde SŒUR « dés hors porte » (#1508) — un dé qui tombe hors de
 // ---------------------------------------------------------------------------------------------
 
 /** Les points d'application d'un COUP (#1765) : `applyAttackResult` et ses enveloppes, qui rendent
- *  `SignalDeSuite` — leur suspension porte la suite du coup (`SuiteDeCoup`, `pendings.ts`). */
+ *  `SignalDeSuite` — leur suspension porte la suite du coup (`SuiteDeCoup`, `pendings/coup.ts`). */
 const POINTS_DU_COUP = ['applyAttackResult', 'doAttack', 'applyTalentFreeAttack'];
-/** Les fonctions qui appliquent des Effets/des ops et rendent `SignalDeSuite` (`noyau/combatEffects` ; et
+/** Les fonctions qui appliquent des Effets/des ops et rendent `SignalDeSuite` (`noyau/effets/marche` ; et
  *  les deux points d'application de COMBAT dont la grappe de dés part à la porte — `noyau/combat`
  *  `applyOups`/`applyBladeTrap`, #1508 T3b-4), plus les points d'application d'un coup. */
 const POINTS_DAPPLICATION = ['applyEffects', 'applyEffectsLoot', 'applyLeafOps', 'runFlow', 'applyOups', 'applyBladeTrap', ...POINTS_DU_COUP];
@@ -1364,7 +1365,7 @@ describe('#1508 — tout point d’application consomme son retour, ou le passe 
       perdus,
       'Un appel dont le retour se perd applique sa suite par-dessus un dé en vol (#1508).\n'
         + 'Trois issues : lire le retour (confier la suite, `confierLaSuite`), ou le passer à\n'
-        + '`cloturer(…)` / `jouerFlowEntier(…)` / `nePeutPasDifferer(…)` (cf. noyau/combatEffects.ts) :\n'
+        + '`cloturer(…)` / `jouerFlowEntier(…)` / `nePeutPasDifferer(…)` (cf. noyau/effets/marche.ts) :\n'
         + `${perdus.join('\n')}`,
     ).toEqual([]);
   });

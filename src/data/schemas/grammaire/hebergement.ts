@@ -2,10 +2,12 @@ import { nommerChamps } from './meta';
 /**
  * COUCHAGES D'AUBERGE d'un hébergement (couchages et repas) : ceux d'un établissement de la carte (`worldMap.places[].services[].rest.couchages`,
  * `defs-scenes/worldmap.ts`), ceux d'une scène (`Scene.rest.couchages`, `defs-scenes/scene.ts`) et ceux d'un type
- * d'hébergement du catalogue (`lieux-services.json`, `defs/lieux-services.ts`), de la même forme. LDB 66 l.12-16 ; LDB 66 l.28 ; ACE 04 l.247. #4277
+ * d'hébergement du catalogue (`lieux-services.json`, `defs/lieux/lieux-services.ts`), de la même forme. LDB 66 l.12-16 ; LDB 66 l.28 ; ACE 04 l.247. #4277
  */
 import { z } from 'zod';
-import { enumNomme, moneyPartialSchema, qualiteDeReposSchema, sourceRefSchema } from './valeurs';
+import { enumNomme, qualiteDeReposSchema } from './valeurs/enums';
+import { moneyPartialSchema } from './valeurs/monnaie';
+import { sourceRefSchema } from './valeurs/source';
 import { ref } from './ref';
 import { listeCle } from './collection-cle';
 

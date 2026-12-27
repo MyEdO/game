@@ -17,7 +17,7 @@ import { deDeCombat, franchirLeRound, lancerLeRoundDu } from './ouvertureDuTour.
 import { advanceTurn } from './combat/enchainement';
 import { mountMovement } from './mount';
 import { seedBattleRng } from './battleRng';
-import { attacherLaMutation } from '../engine/items';
+import { attacherLaMutation } from '../engine/items/usure';
 import { mutationById } from '../data/mutations';
 import { setCadence, type Cadence } from '../engine/cadence';
 import { testScene } from '../scenes/test-fixture';

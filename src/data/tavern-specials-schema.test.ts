@@ -1,10 +1,10 @@
 /**
  * Les SPÉCIAUX d'un jeu de taverne (NADJ 16 l.82) et la référence d'un PNJ joueur à son jeu se jugent
- * AU PARSE : `schema` de `schemas/defs/tavernGames.ts`, `sceneEntitySchema` de `schemas/defs-scenes/scene.ts`.
+ * AU PARSE : `schema` de `schemas/defs/lieux/tavernGames.ts`, `sceneEntitySchema` de `schemas/defs-scenes/scene.ts`.
  */
 import { ELAN_NUL } from '../engine/elan';
 import { describe, expect, it } from 'vitest';
-import { schema } from './schemas/defs/tavernGames';
+import { schema } from './schemas/defs/lieux/tavernGames';
 import { sceneEntitySchema } from './schemas/defs-scenes/scene';
 import jeuxServis from './tavernGames.json';
 import { collectionDuCatalogue } from './schemas/catalogue/catalogue';

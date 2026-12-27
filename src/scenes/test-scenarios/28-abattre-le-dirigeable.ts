@@ -4,7 +4,11 @@
  * L'altitude, la distance, les armes et les Compétences ajoutées sont des valeurs d'ADAPTATION du scénario.
  */
 import type { FabriqueDId } from '../../engine/fabriqueDId';
-import { contexteDeNaissanceDObjet, itemFromTrappingById, loadoutCreate, loadoutSetSlot, loadWeapon, recomputeLoadout } from '../../engine/items';
+import { contexteDeNaissanceDObjet } from '../../engine/items/naissance';
+import { itemFromTrappingById } from '../../engine/items/gabarit';
+import { loadoutCreate, loadoutSetSlot } from '../../engine/items/lots';
+import { loadWeapon } from '../../engine/items/munitions';
+import { recomputeLoadout } from '../../engine/items/armesDuPorteur';
 import type { Combatant } from '../../engine/types';
 import { buildScene } from '../../noyau/mapSpec';
 import { avecRencontres, type AuthoredEnemy } from '../../noyau/monde/encounterAuthoring';

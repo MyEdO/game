@@ -8,7 +8,7 @@ import { resolveFormula } from './formule';
 import { makeRNG } from './dice';
 import { idsDeTest } from './idsDeTest.testkit';
 import { combattantDeTest } from './combattantDeTest.testkit';
-import { formulaSchema, formuleSansTirageSchema } from '../data/schemas/grammaire/valeurs';
+import { formulaSchema, formuleSansTirageSchema } from '../data/schemas/grammaire/valeurs/formules';
 import { tableTotale } from '../lib/tableTotale';
 import { LOCALISATIONS_DE_COUP } from './types';
 import { opsAuxDes } from './opsAuxDes.testkit';

@@ -4,7 +4,9 @@ import { metaDesChamps, nommerChamps } from './meta';
  * les nœuds que les concepts du lexique des structures portent (`interne/poses.ts`, #3012). EDO 01 l.142 ; #2533.
  */
 import { z } from 'zod';
-import { enumNomme, maisonSchema, ouReserve, palierSchema, plageEntiereSchema, sourceRefSchema } from './valeurs';
+import { enumNomme } from './valeurs/enums';
+import { maisonSchema, sourceRefSchema } from './valeurs/source';
+import { ouReserve, palierSchema, plageEntiereSchema } from './valeurs/plages';
 import { structureDuDomaine } from './interne/domaine';
 import { refuserSansProvenance } from './document';
 import { marquerCollection, marqueDeRecord } from './collection-cle';

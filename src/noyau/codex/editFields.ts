@@ -28,7 +28,7 @@ import { choixDeLaFeuilleDId, choixDeLaSpec } from '../../data/schemas/catalogue
 import { estSpecialisable } from '../../data/schemas/catalogue/ids';
 import { entreeOuverte } from '../../data/schemas/catalogue/marqueurs';
 import { entreeDe, type Catalogue, type EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
-import { enumNomme } from '../../data/schemas/grammaire/valeurs';
+import { enumNomme } from '../../data/schemas/grammaire/valeurs/enums';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { libelleDuLitteral } from '../libelles';
 import { estObjet } from '../../lib/objet.mjs';

@@ -6,7 +6,7 @@ import type { Compagnie, Jeu } from './etat';
 import type { Get, Set } from './flowTypes';
 import type { IdDeCompagnie } from './designations';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
-import type { CascadeStep } from './pendings';
+import type { CascadeStep } from './pendings/cascade';
 import type { RaisonDuRefus } from '../engine/journal';
 import type { Id } from '../data/schemas/grammaire/ref';
 import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catalogue';
@@ -106,7 +106,7 @@ const siensDebout = (s: EnJeu, id: IdDeCompagnie) => {
   return membresDebout(s, id).filter((h) => employes.has(h.id));
 };
 
-/** Les genres de leurs Tests, joués au tour de campagne (`noyau/tourDeCampagne.ts`). */
+/** Les genres de leurs Tests, joués au tour de campagne (`noyau/tourDeCampagne/`). */
 export const PRENDRE = 'prendreLaTete';
 export const DEFIER = 'defierLeCapitaine';
 

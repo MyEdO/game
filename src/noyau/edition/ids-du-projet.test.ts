@@ -7,7 +7,8 @@
 import { describe, expect, it } from 'vitest';
 import paquetDeTest from '../../scenes/fixtures/paquet-de-test.json';
 import { parseProject } from '../worldMap';
-import { addEnemyMember, duplicateProjectScene } from '../sceneEdit';
+import { addEnemyMember } from '../sceneEdit/rencontres';
+import { duplicateProjectScene } from '../sceneEdit/projet';
 import { idsDesAutresScenes } from '../monde/idsDEntites';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { poserLeDataset } from '../../data/datasetDeTest.testkit';

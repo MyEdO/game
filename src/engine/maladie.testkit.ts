@@ -1,7 +1,7 @@
 /** Kit de TEST des dés d'une maladie : la porte les tire sur-le-champ. LDB 20 l.10-14 ; Lustria 79 l.111-126 */
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
-import type { DiseaseTime } from '../data/schemas/defs/maladies';
+import type { DiseaseTime } from '../data/schemas/defs/sante/maladies';
 import type { Id } from '../data/schemas/grammaire/ref';
 import { garanti } from '../lib/garanti';
 import { rollDice, type RNG } from './dice';

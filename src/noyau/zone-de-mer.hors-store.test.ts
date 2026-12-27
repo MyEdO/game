@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { itemFromTrappingById } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import type { Combatant } from '../engine/types';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
@@ -8,7 +8,7 @@ import { seedBattleRng } from './battleRng';
 import { avanceEtapeCascade } from './cascade.testkit';
 import { carteDeMer } from './carteDeMer.testkit';
 import { avecLaPosition } from './compagnies';
-import type { CascadeStep } from './pendings';
+import type { CascadeStep } from './pendings/cascade';
 
 /** Les Îles changeantes : un navire les passe, s'y arrête, s'y égare ou en est rejeté. SWC 02 l.35-67 */
 

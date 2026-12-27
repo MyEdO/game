@@ -14,7 +14,9 @@ import { especeDApparence } from '../../engine/authoringAppearance';
 import { refCouvre, memeSpecialisation, type RefDesignee } from '../../data/schemas/grammaire/ref';
 import { acquerirTalent } from '../../engine/careerSlots';
 import { sortDeLEdition } from '../../engine/grimoire';
-import { contexteDeNaissanceDObjet, itemFromTrappingById, recomputeLoadout } from '../../engine/items';
+import { contexteDeNaissanceDObjet } from '../../engine/items/naissance';
+import { itemFromTrappingById } from '../../engine/items/gabarit';
+import { recomputeLoadout } from '../../engine/items/armesDuPorteur';
 import { CHAR_KEYS, type Combatant, type CharKey, type SkillInstance, type ItemInstance } from '../../engine/types';
 import { blessuresPosees } from '../../engine/characteristics';
 

@@ -36,7 +36,7 @@ import {
 import type { IdDeCompagnie } from './designations';
 import { instancesALaSortie } from './entreeEnScene';
 import { fenetreDuJeu } from './combatAuto';
-import type { BatchParticipant, CascadeStep, PendingCascade } from './pendings';
+import type { BatchParticipant, CascadeStep, PendingCascade } from './pendings/cascade';
 import { etatInitialDuJeu, type BattleState, type Compagnie, type EtatDeJeu, type Jeu, type MembreDeLaReserve, type ScenarioEnBataille } from './etat';
 import type { Get, PatchDeFlux, Set } from './flowTypes';
 import { PLAGE_D_IDS, plusGrandRangPorte } from './idsDuMonde';
@@ -54,7 +54,8 @@ import { bandesDeLaRencontre, bandesDesJoueurs, siegeDe } from './sieges';
 import { caseDeZoneEnVue, caseEnVue, combattantEnVue, nomDejaVu, pourLeLecteur, sansLesNoms } from './visionDuGroupe';
 import { campDuGroupe, lumieresDe } from './visionState';
 import { lieuxTenus } from './camps';
-import { compagniesDe, partieDeLaRencontre, refusSansTour } from './tourDeCampagne';
+import { compagniesDe, partieDeLaRencontre } from './tourDeCampagne/rencontre';
+import { refusSansTour } from './tourDeCampagne/ordres';
 import { bandesVuesNotees, regardDe } from './vueDesBandes';
 import { lieuDeLaScene, placeById, placeServiceMerchantId } from './worldMap';
 

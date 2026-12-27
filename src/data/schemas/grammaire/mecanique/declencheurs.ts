@@ -1,6 +1,7 @@
 import { nommerChamps, variante } from '../meta';
 import { z } from 'zod';
-import { enumNomme, formulaSchema } from '../valeurs';
+import { enumNomme } from '../valeurs/enums';
+import { formulaSchema } from '../valeurs/formules';
 import { ref, refs } from '../ref';
 import { conditionSurLaVue } from './conditions';
 import { SUJETS_DU_REGARD } from './regimes';

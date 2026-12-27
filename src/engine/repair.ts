@@ -1,6 +1,7 @@
 import type { Combatant, HitLocation, ItemInstance } from './types';
 import { isImprovised } from './weaponDamage';
-import { essaiPour, objetAuProfilEffectif } from './items';
+import { essaiPour } from './items/charge';
+import { objetAuProfilEffectif } from './items/profilEffectif';
 import { itemCapability } from './capabilities';
 import { refKey } from './careerSlots';
 import { hasSkillAdvance } from './skills';

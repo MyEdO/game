@@ -104,7 +104,7 @@ export const ANGLES_MORTS: readonly string[] = [
   'Une clé dont la valeur est un LITTÉRAL D’ENUM du schéma zod du document n’ouvre jamais de référence (discriminants `kind`/`type`/`class`/`op`…). Depuis #1466 L1a les DEUX racines sont au registre (`SCHEMA_DEFS` + `SCHEMA_DEFS_SCENES`, joints par BASENAME) : les discriminants des scènes sont fermés comme les autres. La fermeture reste bornée à ce que l’introspection atteint — un littéral sous une enveloppe qu’`enfantsDe` ne traverse pas y échappe.',
   'Une clé de RÉFÉRENCE SCOPÉE (`CLES_REFERENCE_SCOPEE`) n’ouvre jamais de référence vers l’index des ids : sa valeur nomme une identité d’un espace CLOS tenu par un document, dont la porte de ce document garde la résolution. Quatre familles : `entry` (lieu de carte, embuscade de route, effet `transition`), dont la cible est une CLÉ de `scenes[].entryPoints` — le scan n’indexant que des VALEURS porteuses d’identité, toute résolution de `entry` contre l’index serait une HOMONYMIE par construction (mesuré 2026-09-06, #1690 : un `entry: "route"` de paquet classé référence vers `terrains.json`) ; les RÉFÉRENCES NARRATIVES (`REFERENCES_NARRATIVES`, `src/data/schemas/defs-scenes/registres-narratifs.ts` : `documentId`, `indiceId`, `presetId`, `affaireId`, `etat`), dont la cible est une entrée d’un registre du `narratif` du même projet, résolue par `projetSchema` (#679) ; `suite` (billet de route), dont la cible est un `id` de `worldMap.routes[]` du même projet, résolu par `worldMapSchema` (#2534) ; `stade` (effet `revealClue`), dont la cible est un stade de l’indice que nomme son `indiceId`, résolu par `projetSchema` (#686).',
   'Les clés de PROSE `label`/`nom`/`desc`/`title` n’ouvrent jamais de référence ; `text` sous un champ de dotation est l’exception unique (résolution NARRATIVE #624). Le porteur ADRESSÉ de la prose (`descRef`, #1389) suit la même règle, `descRef>book` compris : `book` désigne un LIVRE, pas un document indexé — une adresse de prose n’ouvre aucune référence.',
-  'La strate `Instance` du design v2 (SkillInstance, ItemInstance, saves) est DÉCLARÉE HORS PÉRIMÈTRE, pas absente : elle existe en SNAPSHOTS nommés dans les paquets de campagne, sous `scenes[].entities[].postes[].ammo[]` (des `ItemInstance` recopiées par `src/engine/items.ts`). Ces chemins ne sont pas mesurés ; `saves` a en outre sa propre politique de version (`src/noyau/persistance/save.ts`).',
+  'La strate `Instance` du design v2 (SkillInstance, ItemInstance, saves) est DÉCLARÉE HORS PÉRIMÈTRE, pas absente : elle existe en SNAPSHOTS nommés dans les paquets de campagne, sous `scenes[].entities[].postes[].ammo[]` (des `ItemInstance` recopiées par `src/engine/items/postes.ts`). Ces chemins ne sont pas mesurés ; `saves` a en outre sa propre politique de version (`src/noyau/persistance/save.ts`).',
   'Les ABSENCES d’enveloppe ne se comptent que sur les ENTRÉES DE RACINE (`id` partout, `label` sur les familles `entité`/`table`, `source` ou `maison` sur tout type dont la fabrique exige la provenance — `exigeSource`, `src/data/schemas/grammaire/sans-livre.ts`) : un document EMBARQUÉ n’est jamais sommé de porter un `id`.',
   'Le RÉGIME D’ENTRÉES vient de la famille DÉCLARÉE par le schéma zod (`liste` → les éléments, `record` → les valeurs, `config` → le document EST son entrée) ; un document qu’aucune def ne déclare serait classé par sa racine JSON — depuis #1466 L1a il n’y en a plus aucun, les projets livrés de `src/scenes` sont déclarés `config`. La FAMILLE mesurée (`entité`/`table`/`config`/`record`) se déduit du régime : `record` et `config` RECOPIENT la déclaration (régime `valeurs` / `racine`), seule la partition `entité` ⊕ `table` est observée (part des entrées à bornes numériques). Depuis #1467 L1b V-FLIP-RECORD, le régime `valeurs` descend dans `entries` quand le record porte son enveloppe.',
   'Une valeur mesurée hors de sa forme propre est enregistrée sous sa PROJECTION sur le vocabulaire du concept, suffixée `+…` ; de même pour une référence (clés de graphie + clés qui résolvent, charge utile repliée).',
@@ -365,7 +365,7 @@ export const CONCEPTS: readonly Concept[] = [
       },
     ],
   },
-  // src/data/schemas/grammaire/valeurs.ts:surchargePaletteSchema
+  // src/data/schemas/grammaire/valeurs/apparence.ts:surchargePaletteSchema
   {
     id: 'palette-d-objet',
     label: 'palette d’objet',
@@ -381,7 +381,7 @@ export const CONCEPTS: readonly Concept[] = [
     signatures: [
       { sig: 'brass,gold,silver', statut: 'cible' },
       // Les 6 sous-signatures NON VIDES d'un montant PARTIEL : `moneyPartialSchema`
-      // (`src/data/schemas/grammaire/valeurs.ts`) déclare les 3 dénominations OPTIONNELLES, et
+      // (`src/data/schemas/grammaire/valeurs/monnaie.ts`) déclare les 3 dénominations OPTIONNELLES, et
       // `toMoney` (`src/engine/money.ts`) complète à 0 celles qui manquent — un coût authoré
       // n'écrit que ce qu'il chiffre. Ce sont des formes CIBLES, pas des graphies à éteindre.
       { sig: 'brass', statut: 'cible' },
@@ -429,7 +429,7 @@ export const CONCEPTS: readonly Concept[] = [
   // décide : un fragment porte `sum` (l'empreinte du passage résolu, `sumOf` de
   // `src/data/schemas/source/decoupe.ts`) que le concept `formule` réclamerait, et l'adresse porte `book`
   // que le concept `source` réclamerait. Ni l'une ni l'autre n'est une divergence : c'est la forme
-  // que le parseur PRODUIT et que `descRefSchema` (`grammaire/valeurs.ts`) refuse autrement.
+  // que le parseur PRODUIT et que `descRefSchema` (`grammaire/valeurs/prose.ts`) refuse autrement.
   // Les deux noyaux sont EXHAUSTIFS (aucun `noyauMin`), donc rien d'autre ne s'y range : `book`,
   // `ch` et `parts` ne coexistent que sur une adresse, et `secOcc` ne vit que sur un fragment.
   {
@@ -480,7 +480,7 @@ export const CONCEPTS: readonly Concept[] = [
     strate: 'Valeur',
     signatures: [
       { sig: 'book,page', statut: 'cible' },
-      { sig: 'book,note,page', statut: 'cible', note: 'note = précision optionnelle de `sourceRefSchema` (`src/data/schemas/grammaire/valeurs.ts`)' },
+      { sig: 'book,note,page', statut: 'cible', note: 'note = précision optionnelle de `sourceRefSchema` (`src/data/schemas/grammaire/valeurs/source.ts`)' },
       { sig: 'book,page,quote', statut: 'cible', pose: 'source-secondaire', note: 'emplacement secondaire + sa preuve verbatim (`secondarySourceRefSchema`)' },
       { sig: 'book,note,page,quote', statut: 'cible', pose: 'source-secondaire', note: 'idem, avec la précision `note`' },
       { sig: 'book,chapter', statut: 'historique', note: 'folio obligatoire (#1463, 2026-08-23)' },
@@ -541,7 +541,7 @@ export const CONCEPTS: readonly Concept[] = [
     ],
     noyau: ['fixed'],
   },
-  // Porte : `palierSchema` (`src/data/schemas/grammaire/valeurs.ts`), lu par `findTierEntry`
+  // Porte : `palierSchema` (`src/data/schemas/grammaire/valeurs/plages.ts`), lu par `findTierEntry`
   // (`src/engine/tables.ts`). #1666. Noyau MESURÉ sur les 2 racines (2026-11-06) : `seuil` ne vit que sous
   // `surincantation.entries[]`, `calendarPhases[]`, `regles[].rangees[]`, `weaponGroups[]` (palier de PA d'un
   // Groupe d'armure) et `billets.*.marchandage.paliers[]` (EDO 01 l.142).
@@ -657,7 +657,7 @@ export const CONCEPTS: readonly Concept[] = [
       { sig: 'km,perilDie,speed', statut: 'cible' },
     ],
   },
-  // Porte : `weaponDamageSpecSchema` (`src/data/schemas/grammaire/valeurs.ts`), union de deux branches
+  // Porte : `weaponDamageSpecSchema` (`src/data/schemas/grammaire/valeurs/armes.ts`), union de deux branches
   // aux clés DISJOINTES, `{literal}` et `{plusBF, flat, bare?}` — d'où `noyauMin: 1`. `flat` n'est pas
   // au noyau. La
   // `coPresence` écarte `plusBF` SANS `flat` : les `grantNaturalWeapon` (`mutations`, `traits`,
@@ -687,7 +687,7 @@ export const CONCEPTS: readonly Concept[] = [
     ],
   },
   // DERNIER concept de la strate, et le RANG décide (patron `bornes` avant `plage`) : `difficulty`
-  // est une VALEUR de Difficulté (`difficultySchema`, `src/data/schemas/grammaire/valeurs.ts`) qu'un
+  // est une VALEUR de Difficulté (`difficultySchema`, `src/data/schemas/grammaire/valeurs/difficulte.ts`) qu'un
   // porteur pose À CÔTÉ d'autre chose aussi souvent qu'un jet la porte. Trois discriminants :
   //   (1) le RANG, après `plage` : une rangée de table à bornes NUMÉRIQUES reste une rangée, même
   //       quand elle porte la Difficulté de sa ligne ;
@@ -1028,10 +1028,10 @@ export const ROLES_ENVELOPPE: Record<string, RoleEnveloppe> = {
   'sous-titre': { cible: 'title', divergentes: [] },
   // `effect` et `hint` ne sont pas des divergentes (#1467 L1b V-P2) : le détecteur classe par TYPE,
   // pas par NOM de clé, et ces deux-là ne portent pas de prose.
-  //   `jauges.json › facteurs[].effect` = effet de dés signé `{sign, dice}` (`effetSigneSchema`, `src/data/schemas/grammaire/valeurs.ts`) ;
+  //   `jauges.json › facteurs[].effect` = effet de dés signé `{sign, dice}` (`effetSigneSchema`, `src/data/schemas/grammaire/valeurs/des.ts`) ;
   //   `hint` = qualificatif d'affichage d'un marqueur de cargaison
-  //     (`CLES_DE_MARQUEUR` de `src/data/schemas/defs/cargoes.ts`) et aide de saisie d'une règle
-  //     optionnelle (`src/data/schemas/defs/reglesOptionnelles.ts`).
+  //     (`CLES_DE_MARQUEUR` de `src/data/schemas/defs/commerce/cargoes.ts`) et aide de saisie d'une règle
+  //     optionnelle (`src/data/schemas/defs/regles/reglesOptionnelles.ts`).
   // Les `effect` qui ÉTAIENT des issues ou une clé de registre ont, eux, été migrés (`outcome`,
   // `potEffectId`, `ops`) plutôt que retirés de la mesure.
   prose: { cible: 'desc', divergentes: ['text', 'description'] },

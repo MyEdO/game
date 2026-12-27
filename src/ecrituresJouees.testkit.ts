@@ -32,7 +32,10 @@ import {
   type SorteDePorteur,
 } from './noyau/sceneEditLecture';
 import { formeAuPoint } from './noyau/codex/editFields';
-import { boutonDeLEdition, gesteDuFormulaire, inspecteurDeLaSession, zonesDeLEditeur, type ZonesDeLEditeur } from './hote/editeur';
+import { boutonDeLEdition, gesteDuFormulaire } from './hote/editeur/gestes';
+import { inspecteurDeLaSession } from './hote/editeur/scene';
+import { zonesDeLEditeur } from './hote/editeur/vues';
+import { type ZonesDeLEditeur } from './hote/editeur/zones';
 import type { Bouton, Choix, Formulaire, Jeu, Ligne } from './hote/elements';
 import { jeuDuFormulaire, marcher, zonesRetenues, type BancDuFormulaire } from './formulaireJoue.testkit';
 import { careers, creatureTemplates, psychologies } from './data';
@@ -55,7 +58,7 @@ import { catalogueDuProcessus } from './data/catalogueDuProcessus';
 import { catalogueAOptions, MOYEN, PEUPLE, RECENT } from './hote/optionDeCreation.testkit';
 import { catalogueAVariantes, ESPECE } from './hote/varianteDEspece.testkit';
 import { catalogueAvec } from './data/catalogueAvec.testkit';
-import { AUBERGE, LIVRE_DU_GENERATEUR, TAVERNE } from './data/schemas/defs/generateurDeTest.testkit';
+import { AUBERGE, LIVRE_DU_GENERATEUR, TAVERNE } from './data/schemas/defs/regles/generateurDeTest.testkit';
 
 /** Le `Source/` que sert l'hôte au banc : le corpus forgé (`corpusForge`), jamais le `Source/` réel. */
 const CORPUS = corpusForge();

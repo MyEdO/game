@@ -6,7 +6,7 @@
 import { describe, expect, it } from 'vitest';
 import { ouvrirLeBanc, type Banc } from '../banc.testkit';
 import { draineEtapes, poseSansEffet } from '../cascade.testkit';
-import { applyEffects, relireLesConditionsDEtat } from '../combatEffects';
+import { applyEffects, relireLesConditionsDEtat } from '../effets/effets';
 import { appliquerLIntentionDUnSiege } from '../intentionsDeSiege';
 import { emptyNarratif } from '../monde/campaignNarratif';
 import { emptyScene } from '../monde/scene';

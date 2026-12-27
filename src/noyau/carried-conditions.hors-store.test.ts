@@ -38,7 +38,7 @@ import { applyOps } from '../engine/ops';
 import { gameOpSchema, mecaniqueDe } from '../data/schemas/grammaire/mecanique/opsRecursives';
 import { CHAMPS_EXCLUS_DE_CARRIED } from '../data/schemas/grammaire/mecanique/valeursDOp';
 import { versDisque } from '../data/schemas/grammaire/prose';
-import { entree as spellEntreeSchema } from '../data/schemas/defs/spells';
+import { entree as spellEntreeSchema } from '../data/schemas/defs/magie/spells';
 import type { Combatant, ActiveEffect } from '../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import type { Applique } from '../engine/faits';

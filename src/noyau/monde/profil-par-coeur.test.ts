@@ -9,7 +9,7 @@ import { entreeDe } from '../../data/schemas/catalogue/catalogue';
 import type { Coeur } from '../../engine/modeleDeProgression';
 import { effectiveChar } from '../../engine/characteristics';
 import { combatBaseValue } from '../../engine/combat';
-import { damageScore } from '../../engine/items';
+import { damageScore } from '../../engine/items/arme';
 import { facultatifsOfferts } from '../../engine/statEntry';
 import { profilDuPorteur } from '../../engine/statblock';
 import { sortsImprimes } from '../../engine/sortsDuPnj';

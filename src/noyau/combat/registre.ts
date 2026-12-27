@@ -9,7 +9,11 @@ import { nomDe } from '../../engine/nom';
 import { chainStep } from '../enchainerEtape';
 import type { Jeu } from '../etat';
 import type { Get, Set as SetFn } from '../flowTypes';
-import type { PendingDeviation, BladeTrapFreeze, PendingMiscastStep, CascadeStep, PendingCasseDArme } from '../pendings';
+import type { PendingDeviation } from '../pendings/critique';
+import type { BladeTrapFreeze } from '../pendings/gels';
+import type { PendingMiscastStep } from '../pendings/incident';
+import type { CascadeStep } from '../pendings/cascade';
+import type { PendingCasseDArme } from '../pendings/suiteDuCoup';
 import type { Combatant } from '../../engine/types';
 import { CATEGORY_BY_SOURCE_KIND } from '../../engine/types';
 import { journaliser } from '../combatLog';
@@ -17,14 +21,15 @@ import { t as tr } from '../../i18n';
 import { entreeDeFait } from '../../engine/faits';
 import type { Applique } from '../../engine/faits';
 import { DELTA_DIR8 } from '../../geometry/dir8';
-import { persistHullWounds } from '../seaVoyageFlow';
+import { persistHullWounds } from '../voyageEnMer/coque';
 import { amortirLeCoup, toucheATrancher, armeADesarmer } from '../../engine/combat';
 import { armePlusLongue } from '../../engine/engagement';
 import { cleDeLaPriseResolue, clearGrapple } from '../../engine/grapple';
 import type { IssueDEmpoignade } from '../../engine/grapple';
 import { groupAdvantage } from '../../engine/advantagePool';
 import { campGain, spendableAdvantage } from './advantagePool';
-import { dir8Schema, critTableSchema } from '../../data/schemas/grammaire/valeurs';
+import { dir8Schema } from '../../data/schemas/grammaire/valeurs/enums';
+import { critTableSchema } from '../../data/schemas/grammaire/valeurs/plages';
 import { hasBladeTrap } from '../../engine/qualities/dispatch';
 import { jouerLAgression } from '../triggeredEffects';
 import { consentir, rejouer } from '../infraction';
@@ -81,7 +86,9 @@ import { objetChargeDe, pouvoirDeLObjet } from '../../engine/consumables';
 import { bus, EVT } from '../bus';
 import { emitCombatEvent } from '../combatEvents';
 import { objetDuNarratif } from '../monde/resolveursDuNarratif';
-import { drainPendingLog, ctxRepris, revealPurpose, nePeutPasDifferer, jouerFlowEntier, lierLaSuite, MAIN_RENDUE } from '../combatEffects';
+import { drainPendingLog, revealPurpose } from '../effets/journal';
+import { ctxRepris, lierLaSuite } from '../effets/ops';
+import { nePeutPasDifferer, jouerFlowEntier, MAIN_RENDUE } from '../effets/marche';
 import { appliquerLaRecuperation, issueDeLaRecuperation } from './recover';
 import { runCombatFlow, issueDeLEtape } from './triggeredTest';
 import { pousserSauvegarde } from './hitModifiers';
@@ -1237,8 +1244,8 @@ export const TABLES = {
       bus.emit(EVT.SCENE_DIRTY);
     },
     ouvrirLInvocation,
-    // Clôture `reprendreFlowDeCombat` (#2689) : `combatEffects` ne peut pas importer `combat/triggeredTest`
-    // (cycle) ; elle s'enregistre donc ICI, où `combatEffects` est entièrement initialisé.
+    // Clôture `reprendreFlowDeCombat` (#2689) : `effets/` ne peut pas importer `combat/triggeredTest`
+    // (cycle) ; elle s'enregistre donc ICI, où `effets/` est entièrement initialisé.
     reprendreFlowDeCombat: (get, set, c) => {
       const { label } = c;
       // Cible ou coque disparue : CE maillon est perdu et se DIT (applier `operationsDe`) ; les suivants jouent.
@@ -1272,7 +1279,7 @@ export const TABLES = {
     },
   },
   // Effet d'auteur `castSpell` (#98, scene.ts) : EN COMBAT, route par CE flux standard — enregistré ici
-  // (pas dans combatEffects.ts, module FEUILLE qui n'importe rien de combat/incantation).
+  // (pas dans effets/, module FEUILLE qui n'importe rien de combat/incantation).
   lancerLeSort: (get, set, caster, target, spellId) => castSpell(get, set, caster, target, spellId, null),
   lancerLeSortGaranti,
   jouerLaColereDuTest,

@@ -1,6 +1,7 @@
 import type { z } from 'zod';
 import type { EffectSource } from '../types';
-import type { castingKindSchema, combatFeatureSchema, genreDeDeuxJetsSchema } from '../../data/schemas/grammaire/valeurs';
+import type { castingKindSchema, genreDeDeuxJetsSchema } from '../../data/schemas/grammaire/valeurs/incantation';
+import type { combatFeatureSchema } from '../../data/schemas/grammaire/valeurs/combat';
 
 /** Famille d'incantation conférée par un Talent de lanceur (LDB 10) — pilote l'apprentissage
  *  des sorts (grimoire.ts). Source UNIQUE du type, partagée avec `CasterTalent`. */

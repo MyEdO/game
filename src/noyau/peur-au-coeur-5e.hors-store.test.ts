@@ -16,7 +16,7 @@ import { actorIn } from './monde/combatants';
 import { composer } from '../data/schemas/catalogue/catalogue';
 import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
 import type { Coeur } from '../engine/modeleDeProgression';
-import type { CascadeStep } from './pendings';
+import type { CascadeStep } from './pendings/cascade';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { ciblePsy } from '../engine/psych/ciblage';
 import { sourceCombattant, targetCausedTrigger } from '../engine/psychology';

@@ -7,7 +7,7 @@ import { PASSE } from './laissezPasser.testkit';
 import type { Banc } from './banc.testkit';
 import { imposerLesD100, lesDesA } from './battleRng.testkit';
 import { draineCascade } from './cascade.testkit';
-import { applyLeafOps } from './combatEffects';
+import { applyLeafOps } from './effets/ops';
 import { advanceTurn, applyCast } from './combat/enchainement';
 import { castTargetBlock, refusDIncanter } from './combat/incantation';
 import { constaterLesMisesHorsDeCombat } from './combat/finDeCombat';
@@ -23,7 +23,7 @@ import { poserLEtat, purgerLesEtats, stacks, testStatePenaltyParts } from '../en
 import { gestesDesEffets } from '../engine/gesteOffert';
 import { areGrappling, setGrapple } from '../engine/grapple';
 import { applyOps } from '../engine/ops';
-import { itemFromTrappingById } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { nuitDuDormeur } from '../engine/rest';
 import { removeSurgicalTrauma } from '../engine/trauma';

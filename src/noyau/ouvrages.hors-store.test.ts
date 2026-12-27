@@ -26,7 +26,7 @@ import type { AxeDe } from './choixDesFenetres';
 import { avecLaPosition } from './compagnies';
 import { ouvrageDe, outiller, pratiquer, tirerSansEffet, type Composee } from './interlude.testkit';
 import { chargerLaSave, exporterLaSauvegarde, lireSave, snapshotSave } from './persistance/save';
-import { NOUVEAU_CHANTIER } from './verdictsDInterlude';
+import { NOUVEAU_CHANTIER } from './verdictsDInterlude/ouvrages';
 import type { MapPlace } from './worldMap';
 
 const source = sourceDuCoeur('4e');

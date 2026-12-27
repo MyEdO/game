@@ -16,7 +16,7 @@ import {
 import type { cataloguesDeComposition } from '../../../src/noyau/index';
 import { contenu as contenuDeTest } from '../../../src/scenes/fixtures/contenuDuCommun';
 import paquetDeTest from '../../../src/scenes/fixtures/paquet-de-test.json';
-import { paintHeight } from '../../../src/noyau/sceneEdit';
+import { paintHeight } from '../../../src/noyau/sceneEdit/murs';
 import { buildScene } from '../../../src/noyau/mapSpec';
 import type { CoteDeMarches } from '../../../src/noyau/monde/cotesDeMarches';
 import type { Modifications } from '../../../src/data/schemas/catalogue/composition';

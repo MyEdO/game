@@ -22,7 +22,7 @@ import { avanceEtapeCascade, draineCascade, draineEtapes } from './cascade.testk
 import { onLabel } from './codex/triggerLabels';
 import { applyTriggeredTestBranch } from './combat/triggeredTest';
 import { issueDeMarge, issueDeTest } from '../engine/issueDeTest';
-import type { CascadeStep } from './pendings';
+import type { CascadeStep } from './pendings/cascade';
 import { chargerLaSave, snapshotSave } from './persistance/save';
 import { applyTriggeredEffects } from './triggeredEffects';
 

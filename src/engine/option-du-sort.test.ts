@@ -6,7 +6,7 @@
 import { describe, expect, it } from 'vitest';
 import { AUX_ARMES_DE_TEST, catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
-import { entree as sortSchema } from '../data/schemas/defs/spells';
+import { entree as sortSchema } from '../data/schemas/defs/magie/spells';
 import { combatConditionCtx } from '../noyau/combat/flowEval';
 import { combattantDeTest } from './combattantDeTest.testkit';
 import { resoudreFlowTest } from './decisionDuTest';

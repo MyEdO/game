@@ -7,7 +7,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { poserLeDataset } from '../data/datasetDeTest.testkit';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
-import { schema as vehiculesSchema } from '../data/schemas/defs/vehicles';
+import { schema as vehiculesSchema } from '../data/schemas/defs/voyage/vehicles';
 import vehiculesJson from '../data/vehicles.json';
 import { poserLEtat, stacks } from '../engine/conditions';
 import { etatDeLaJauge, jaugesTenues } from '../engine/jauges';

@@ -30,11 +30,11 @@ import { lieuxVisables } from './fenetreDAttaque';
 import { manoeuvrerParLeBarreur } from './shipManeuver';
 import { TIME_COST } from '../engine/timeCost';
 import { planDeDescente, planEnMer } from './aubeDeVoyage.testkit';
-import { runSeaDay } from './seaVoyageFlow';
+import { runSeaDay } from './voyageEnMer/journee';
 import { runRiverDays } from './riverVoyageFlow';
 import { chebyshev } from '../engine/grid';
 import { vehiculeDuLivreDeTest } from './navireDuLivreDeTest.testkit';
-import type { CascadeStep } from './pendings';
+import type { CascadeStep } from './pendings/cascade';
 import type { Scene } from './monde/scene';
 import type { MapRoute, WorldMap } from './worldMap';
 

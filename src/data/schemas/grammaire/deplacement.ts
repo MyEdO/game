@@ -16,16 +16,12 @@ import {
   idDe,
 } from './ref';
 import { consequenceDeManiementSchema } from './reference';
-import {
-  difficultySchema,
-  enumNomme,
-  maisonSchema,
-  plageSchema,
-  sourceRefSchema,
-  tirageSchema,
-  coffreDePieceSchema,
-  posteSideSchema,
-} from './valeurs';
+import { difficultySchema } from './valeurs/difficulte';
+import { enumNomme } from './valeurs/enums';
+import { maisonSchema, sourceRefSchema } from './valeurs/source';
+import { plageSchema } from './valeurs/plages';
+import { tirageSchema } from './valeurs/des';
+import { coffreDePieceSchema, posteSideSchema } from './valeurs/plan';
 import { entreeDe } from '../catalogue/catalogue';
 
 /** Une voie d'un véhicule, et le Mouvement et la longueur qu'elle lui fixe. MSRC 07 l.172-182 ; MDG 13 l.9 */

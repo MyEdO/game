@@ -12,7 +12,8 @@ import type { Combatant } from '../../engine/types';
 import type { SpellData } from '../../data';
 import { blessuresDeBase, combattantDeTest } from '../../engine/combattantDeTest.testkit';
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
-import { itemFromTrappingById, recomputeLoadout } from '../../engine/items';
+import { itemFromTrappingById } from '../../engine/items/gabarit';
+import { recomputeLoadout } from '../../engine/items/armesDuPorteur';
 import { idDeFixture } from '../../data/idDeFixture.testkit';
 
 // Sort de ZONE de CONTRÔLE (sonne tous les couverts) — ZÉRO dégât : tout le « mal » passe par l'État.

@@ -7,24 +7,18 @@
  */
 import type { IdsDesAutresScenes } from '../monde/idsDEntites';
 import { entitesEnCaseEtage } from '../monde/decorIndex';
-import type { RectDeCases } from '../../data/schemas/grammaire/valeurs';
+import type { RectDeCases } from '../../data/schemas/grammaire/valeurs/plan';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { canonEdge, type Scene, type CellSide } from '../monde/scene';
 import { sceneMetresPerTile } from '../../geometry/grid';
 import { carreDeLaDistanceAuSegment, dansLeContour } from '../../geometry/contour';
 import { ancreDuDecor } from '../monde/footprint';
-import {
-  appliquerOutil,
-  addArchitectureBody,
-  addFacadeSection,
-  moveSel,
-  poserLeDecorAuPoint,
-  rectFrom,
-  resizeSel,
-  validerRectangle,
-  type GesteDOutil,
-  type Pt,
-} from '../sceneEdit';
+import { appliquerOutil, validerRectangle, type GesteDOutil } from '../sceneEdit/outils';
+import { addArchitectureBody, addFacadeSection } from '../sceneEdit/architecture';
+import { moveSel, resizeSel } from '../sceneEdit/selection';
+import { poserLeDecorAuPoint } from '../sceneEdit/entites';
+import { rectFrom } from '../sceneEdit/terrain';
+import { type Pt } from '../sceneEdit/toitures';
 import { caseDe } from '../../data/schemas/props.types';
 import {
   dansLaCarte,
@@ -57,10 +51,10 @@ import {
   majLieu,
   tracerLeContourDeRegion,
 } from '../worldMapEdit';
-import { decorNeuf, lieuNeuf, poiNeuf, regionNeuve, routeLiee } from '../sceneEdit';
+import { decorNeuf, lieuNeuf, poiNeuf, regionNeuve, routeLiee } from '../sceneEdit/surLaCarte';
 import { LARGEUR_DU_TRACE } from '../decorDeCarte';
 import type { z } from 'zod';
-import { idDeMotifDeTraceSchema, idDeMotifDeZoneSchema, idDeMotifPoseSchema } from '../../data/schemas/grammaire/valeurs';
+import { idDeMotifDeTraceSchema, idDeMotifDeZoneSchema, idDeMotifPoseSchema } from '../../data/schemas/grammaire/valeurs/motifs';
 
 /** Ce que l'éditeur tient autour du geste : l'outil, la couche, le pinceau, la rencontre que l'outil de rencontre
  *  complète et la fiche qu'il pose, les calques visibles, la sélection, le rectangle du terrain, le mode

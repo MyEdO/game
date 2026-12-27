@@ -29,7 +29,7 @@ import { natureAuLieu } from '../engine/contrebande';
 import type { TestDesigne } from '../engine/skills';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
 import { ouvrirEtal, ouvrirLeLot, rangerLEtal, type ContextesDeLot, type EtatDeLEtal, type RenduDuLot, type TirerAuLot } from './etalLotFlow';
-import { confierLaSuite, sequenceEnAttente } from './combatEffects';
+import { confierLaSuite, sequenceEnAttente } from './effets/suites';
 import { controlerALEntree } from './controleDeCargaison';
 import { chainStep } from './enchainerEtape';
 import { composeRollLabel, monoStep, openPartyTest, openWorldTest, ouvrirLEtape, testeurDOffice } from './rollSeam';
@@ -65,7 +65,9 @@ import {
   type IssueConclue,
   type IssueDuNegoce,
 } from './negoceDeCargaison';
-import type { CascadeStep, CascadeStepMeta, OpposedFreeze } from './pendings';
+import type { CascadeStep } from './pendings/cascade';
+import type { CascadeStepMeta } from './pendings/etape';
+import type { OpposedFreeze } from './pendings/gels';
 import { garanti } from '../lib/garanti';
 import { fromBrass, PA_PER_CO, toBrass, type Money } from '../engine/money';
 import {

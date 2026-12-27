@@ -53,7 +53,9 @@ import { flowFromEffects } from '../monde/flow';
 import { fauteDAppui } from '../monde/poseDuDecor';
 import type { Effect } from '../../data/schemas/defs-scenes/effets';
 import { garanti } from '../../lib/garanti';
-import { addArchitectureBody, addFacadeFeature, addFacadeSection, avecLaValeurDuPorteur, ECRITURES_DES_PORTEURS } from '../sceneEdit';
+import { addArchitectureBody, addFacadeFeature, addFacadeSection } from '../sceneEdit/architecture';
+import { avecLaValeurDuPorteur } from '../sceneEdit/porteurs';
+import { ECRITURES_DES_PORTEURS } from '../sceneEdit/registres';
 import { peripetieNeuve, portNeuf } from '../worldMapEdit';
 import { ciblesDAncreDeBataille } from '../massBattleFlow';
 import { apparencesDeLOuverture } from '../monde/facades';
@@ -71,7 +73,8 @@ import {
   type SorteDePorteur,
 } from '../sceneEditLecture';
 import { champsDeclares, champsDuRecord, choixDuNoeud, elementDuNoeud, recordDuNoeud } from '../codex/editFields';
-import { apparencesDObjetsSchema, couleursSchema, slotSchema } from '../../data/schemas/grammaire/valeurs';
+import { apparencesDObjetsSchema } from '../../data/schemas/grammaire/valeurs/objets';
+import { couleursSchema, slotSchema } from '../../data/schemas/grammaire/valeurs/apparence';
 import { apparences, apparencesAdmissiblesDObjet, findTrappingById } from '../../data/apparencesObjets';
 import { emptyStatblock } from '../../data/valeursNeuves';
 import { statblockDeLaCreature } from '../monde/spawn';
@@ -102,14 +105,15 @@ import {
 } from '../../data';
 import { listesDeSorts, refusDesSortsChoisis } from '../../engine/sortsDuPnj';
 import { humanizeRefus } from '../codex/refus';
-import { inventaireApres } from '../../engine/items';
+import { inventaireApres } from '../../engine/items/rangement';
 import type { Segment } from './formulaire';
 import { seatSlotsOf } from '../monde/seating';
 import { props } from '../../data';
 import { adresseDeCreation } from '../../engine/adresseDeCreation';
 import { ficheDEntite } from '../monde/sceneNpc';
 import { presetDuNarratif } from '../monde/resolveursDuNarratif';
-import { boutonDeLEdition, gesteDuFormulaire, inspecteurDeLaSession } from '../../hote/editeur';
+import { boutonDeLEdition, gesteDuFormulaire } from '../../hote/editeur/gestes';
+import { inspecteurDeLaSession } from '../../hote/editeur/scene';
 import { parserSousCatalogue } from '../../data/schemas/catalogue/references';
 import { catalogueDuBanc } from '../banc.testkit';
 import { prixSchema } from '../../data/schemas/grammaire/mecanique/valeursDOp';

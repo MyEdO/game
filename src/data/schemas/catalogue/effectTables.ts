@@ -2,7 +2,7 @@ import { plageNaturelle, type DiceSpec } from '../../../engine/dice';
 import { tableOuverte, type DeDeTable } from '../../../engine/tables';
 import { garanti } from '../../../lib/garanti';
 import { memoParIdentite } from '../../../lib/memoParIdentite';
-import type * as tablesDEffets from '../defs/tables';
+import type * as tablesDEffets from '../defs/regles/tables';
 import { deDeTirageDe, type RangeeDe } from '../rangees';
 import { collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from './catalogue';
 import type { CatalogStake } from './enjeuDeCascade';
@@ -46,7 +46,7 @@ export function tableDeLEtape({ type, id }: TableTirable, cat: Catalogue): { die
   return table?.die && issue && { die: table.die, entries: issue.entries };
 }
 
-/** Le dé de l'étape `id` parmi `etapes`, que ses tables ont en commun (`defs/generateurs.ts`) ; `undefined` : étape inconnue,
+/** Le dé de l'étape `id` parmi `etapes`, que ses tables ont en commun (`defs/regles/generateurs.ts`) ; `undefined` : étape inconnue,
  *  ou sans table tirable. LDB 05 l.204-299 ; MyEdO/game#7489 */
 export function deDeLEtape(etapes: Etapes, id: string, cat: Catalogue): DiceSpec | undefined {
   const tableDe = (etape: string) => {

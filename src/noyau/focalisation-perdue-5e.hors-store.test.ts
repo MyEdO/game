@@ -23,8 +23,8 @@ import type { Combatant } from '../engine/types';
 import type { GameOp } from '../engine/ops';
 import { applyOps } from '../engine/ops';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
-import { ouvrirChute } from './combatEffects';
-import type { CascadeStep } from './pendings';
+import { ouvrirChute } from './effets/ops';
+import type { CascadeStep } from './pendings/cascade';
 
 const DU_LDB = { book: 'livre-de-base', page: 237 } as const;
 const DU_CRB = { book: 'core-rulebook-5e', page: 236 } as const;

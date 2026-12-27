@@ -17,7 +17,7 @@ import { testScene } from '../scenes/test-fixture';
 import { seedBattleRng } from './battleRng';
 import { hasCondition, COND, stacks } from '../engine/conditions';
 import type { Combatant } from '../engine/types';
-import type { CascadeStep } from './pendings';
+import type { CascadeStep } from './pendings/cascade';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 
 let banc: Banc;

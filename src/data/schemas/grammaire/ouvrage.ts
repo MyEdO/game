@@ -1,7 +1,7 @@
 /**
  * L'OUVRAGE qu'une Activité fait mener à un héros d'un interlude à l'autre (`activities.json › ouvrage`, MyEdO/game#7490) : un
  * objet du catalogue, coté par le barème d'Artisanat (`regles.json › artisanat`), un travail à DR fixe que ses options cotent,
- * ou une rune sur un objet possédé. Lu par `engine/ouvrages.ts` et `noyau/interludeFlow.ts`. LDB 23 l.76-102 ; CRB 048 l.98-127 ;
+ * ou une rune sur un objet possédé. Lu par `engine/ouvrages.ts` et `noyau/interlude/`. LDB 23 l.76-102 ; CRB 048 l.98-127 ;
  * LSS 42 l.15-73 ; DPG 33 l.7-19
  */
 import { z } from 'zod';
@@ -12,7 +12,10 @@ import { structureDuDomaine } from './interne/domaine';
 import { sujetDuJetSchema } from './mecanique/valeursDOp';
 import { nommerChamps, variante } from './meta';
 import { ref, refOuSpec } from './ref';
-import { availabilitySchema, difficultySchema, echelonDeStatutSchema, enumNomme, favorLevelSchema, moneyPartialSchema } from './valeurs';
+import { availabilitySchema, enumNomme } from './valeurs/enums';
+import { difficultySchema } from './valeurs/difficulte';
+import { echelonDeStatutSchema, favorLevelSchema } from './valeurs/recolte';
+import { moneyPartialSchema } from './valeurs/monnaie';
 
 const admission = (raison: string) => ({ raison, ticket: 7490 });
 

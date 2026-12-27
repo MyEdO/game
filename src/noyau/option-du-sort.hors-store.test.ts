@@ -5,7 +5,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { composerLeJeu } from '../hote/catalogue';
-import { zonesDeLEcran } from '../hote/ecran';
+import { zonesDeLEcran } from '../hote/ecran/ensemble';
 import { fenetreADessiner } from '../hote/gestes';
 import { projeter } from '../hote/projection';
 import { issueDeMarge } from '../engine/issueDeTest';
@@ -25,7 +25,8 @@ import { routeTriggeredTest } from './combat/triggeredTest';
 import { cliquerSurLeCombattant } from './combatOrParty';
 import { aiOvercastPlan } from './combat/incantation';
 import { castCommitZone } from './combat/enchainement';
-import { runFlow, jouerFlowEntier } from './combatEffects';
+import { runFlow } from './effets/effets';
+import { jouerFlowEntier } from './effets/marche';
 import type { BattleState } from './etat';
 import { fenetreDIncantation } from './fenetreDIncantation';
 import { emptyScene } from './monde/scene';

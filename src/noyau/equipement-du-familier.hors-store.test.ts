@@ -16,7 +16,9 @@ import {
 import { neAuxFaces } from './naissances.testkit';
 import { sourceDeLaGraine } from './rollSeam';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { armuresSousLesRegles, itemFromTrappingById, loadoutCreate, recomputeLoadout, loadoutSetSlot } from '../engine/items';
+import { armuresSousLesRegles, recomputeLoadout } from '../engine/items/armesDuPorteur';
+import { itemFromTrappingById } from '../engine/items/gabarit';
+import { loadoutCreate, loadoutSetSlot } from '../engine/items/lots';
 import { AUCUNE_ARME, choixParDefaut, choixProposes, emplacementDeNaissance, naitreEnPersonnage } from '../engine/naissanceDuFamilier';
 import { applyOps } from '../engine/ops';
 import { ecrireLeCorpsDeLaBete, type Possession, type PossessionVivante } from '../engine/possession';
@@ -26,13 +28,13 @@ import { composerLeJeu } from '../hote/catalogue';
 import { testScene } from '../scenes/test-fixture';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { avanceEtapeCascade, draineCascade, naitreDOffice } from './cascade.testkit';
-import { applyLeafOps } from './combatEffects';
+import { applyLeafOps } from './effets/ops';
 import { applyCriticalToTarget } from './combat/critique';
 import { finalizeBattle } from './combat/finDeCombat';
 import { ecrireLesPorteurs } from './monde/carrier';
 import { inBattleId } from './monde/combatants';
 import { laBeteHorsRencontre, projeterLaBete } from './monde/spawn';
-import type { CascadeStep } from './pendings';
+import type { CascadeStep } from './pendings/cascade';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 
 type Bete = Possession & { nature: 'bete' };

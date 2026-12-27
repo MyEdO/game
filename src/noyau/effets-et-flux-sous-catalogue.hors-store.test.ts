@@ -13,10 +13,11 @@ import { brancherLeCatalogue, catalogueBranche } from '../engine/policy';
 import { LIVRE_DE_LA_PSYCHOLOGIE } from '../engine/psychologieDeTest.testkit';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { avanceEtapeCascade } from './cascade.testkit';
-import {
-  applyEffects, checkTriggers, MAIN_RENDUE, ouvrirChute, previsualiserLeTest,
-  refusDOuvrirLeFlow, relireLesConditionsDEtat, runFlow,
-} from './combatEffects';
+import { applyEffects, refusDOuvrirLeFlow, relireLesConditionsDEtat, runFlow } from './effets/effets';
+import { checkTriggers } from './effets/declencheurs';
+import { MAIN_RENDUE } from './effets/marche';
+import { ouvrirChute } from './effets/ops';
+import { previsualiserLeTest } from './effets/branches';
 import { flowFromEffects } from './monde/flow';
 import { emptyScene } from './monde/scene';
 import { LIVRE_DE_SCENE } from './monde/sceneCatalogue.testkit';

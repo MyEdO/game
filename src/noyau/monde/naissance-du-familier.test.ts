@@ -17,7 +17,7 @@ import { sourceDeLaGraine } from '../rollSeam';
 import { choixParDefaut, naitreEnPersonnage, type ChoixDeNaissance } from '../../engine/naissanceDuFamilier';
 import { grantPsychTrait } from '../../engine/grantedTraits';
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
-import { attacherLaMutation } from '../../engine/items';
+import { attacherLaMutation } from '../../engine/items/usure';
 import { applyOps } from '../../engine/ops';
 import { ciblePsy } from '../../engine/psych/ciblage';
 import { PSY } from '../../engine/psychology';

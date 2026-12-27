@@ -16,7 +16,7 @@ import { catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './ba
 import { lesDesA } from './battleRng.testkit';
 import { draineEtapes } from './cascade.testkit';
 import { emptyScene } from './monde/scene';
-import type { CascadeStep } from './pendings';
+import type { CascadeStep } from './pendings/cascade';
 import type { OpenRestOpts, RestLodging } from './restFlow';
 
 const VOLEUR = 10;

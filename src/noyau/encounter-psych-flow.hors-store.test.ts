@@ -21,7 +21,7 @@ import { initialNet } from './etat';
 import { ligneDe } from '../engine/modLine.testkit';
 import { ciblesDePulsion, psychTest, sansPeurLabel } from '../engine/psychology';
 import { groupesDe, groupesPercus } from '../engine/groups';
-import { itemFromTrappingById } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
 import { objetDeCampagne } from '../scenes/fixtures/objetDeCampagne.testkit';
 import { parsePsychTraits } from '../engine/psych/registry';
 import { groupLabel, refLabel } from '../data/schemas/catalogue/libelles';

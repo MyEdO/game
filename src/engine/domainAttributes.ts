@@ -8,12 +8,12 @@ import type {
 import type { EffectOp, Flow, TriggeredEffect } from './flowCore';
 import { dieuDuLancement, domaineDuLancement } from './grimoire';
 import { bypassedAP } from './armourBypass';
-import { canauxDuDomaine } from './items';
+import { canauxDuDomaine } from './items/gabarit';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { IdsParEspace } from '../data/schemas/_ids.generated';
 import { arcaneDomainOf } from './combatFeatures/dispatch';
-import type { EnvironnementDeScene } from '../data/schemas/grammaire/valeurs';
+import type { EnvironnementDeScene } from '../data/schemas/grammaire/valeurs/enums';
 import { t } from '../i18n';
 
 /** Forme MINIMALE d'un sort pour la résolution de son Domaine : le RUNTIME lit le seul `domainId` ;

@@ -16,7 +16,7 @@ import { poserBattleRng, seedBattleRng } from './battleRng';
 import { deDeLaPartie, deSelonLaPlage } from '../engine/dice.testkit';
 import { pnjAuProfil } from './monde/sceneNpc';
 import { HABITUE, TAVERN_ROUND_KIND, type TavernOpponent } from './tavernFlow';
-import type { BatchParticipant, CascadeStep } from './pendings';
+import type { BatchParticipant, CascadeStep } from './pendings/cascade';
 
 /** L'entrée du compte `compte`. */
 const C = (compte: CompteDeFlux): EntreeDuJournal => ({ sorte: 'compte', compte });

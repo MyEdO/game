@@ -9,7 +9,7 @@ import type { Combatant, SkillInstance } from '../engine/types';
 import { propulsionsDuNavire } from '../engine/shipBuild';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { offresDeLActif } from './actionRegistry';
-import { buildVoyageCrewStep } from './seaVoyageFlow';
+import { buildVoyageCrewStep } from './voyageEnMer/equipage';
 import { emptyScene } from './monde/scene';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 

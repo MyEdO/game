@@ -1,6 +1,6 @@
 import arcaneJson from './arcane-phenomena.json';
 import { datasetDe } from './schemas/datasets';
-import type * as arcaneDef from './schemas/defs/arcane-phenomena';
+import type * as arcaneDef from './schemas/defs/magie/arcane-phenomena';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
 import {
   findArcanePhenomenonById as phenomeneSousCatalogue,

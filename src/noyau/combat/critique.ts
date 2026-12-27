@@ -12,20 +12,13 @@ import type {
   DeviationCtx,
   GardeDeSeverite,
   IllusionDeCritique,
-  PendingAttack,
-  SouffleAuPoint,
-  CascadeTableDecl,
-  CritiqueDeStructureDu,
-  CascadeStep,
   RevealEntry,
-  PendingAmorti,
-  EffetDuCoup,
-  QueueDuCoup,
-  Suite,
-  SortJoue,
-  Cloture,
-  PendingCascade,
-} from '../pendings';
+} from '../pendings/critique';
+import type { PendingAttack } from '../pendings/attaque';
+import type { SouffleAuPoint, Suite, Cloture } from '../pendings/cloture';
+import type { CascadeTableDecl, CascadeStep, PendingCascade } from '../pendings/cascade';
+import type { CritiqueDeStructureDu, SortJoue } from '../pendings/coup';
+import type { PendingAmorti, EffetDuCoup, QueueDuCoup } from '../pendings/suiteDuCoup';
 import type { Combatant, HitLocation, Weapon, EffectSource } from '../../engine/types';
 import { ev, prolonger } from '../combatLog';
 import type { CombatEvent } from '../combatLog';
@@ -49,7 +42,7 @@ import { engagesDe, clearEngagementOf, setContact, setEngaged } from '../../engi
 import { setGrapple } from '../../engine/grapple';
 import { avantageDuCoup, avantagesAuJet, appliquerLAvantage, campGain, etatDAvantage } from './advantagePool';
 import type { AvantageDuCoup } from './advantagePool';
-import type { ModeDeTouche } from '../../data/schemas/grammaire/valeurs';
+import type { ModeDeTouche } from '../../data/schemas/grammaire/valeurs/combat';
 import { hasQuality, resolveQualities, severiteDesCritiquesDe } from '../../engine/qualities/dispatch';
 import type { ResolvedQuality } from '../../engine/qualities/dispatch';
 import { faitsDeLArmeAdverse } from '../triggeredEffects';
@@ -74,16 +67,10 @@ import { estLieeAuMaitre, partageLaVie } from '../../engine/possession';
 import { detruireLaPossession } from '../possessionsFlow';
 import { garanti } from '../../lib/garanti';
 import { campOf, effectivelyHostile, tireSesMunitions } from '../../engine/relations';
-import {
-  recomputeLoadout,
-  weaponWithAmmo,
-  loadedAmmo,
-  blessuresDeCritiqueEnMoins,
-  damageArmour,
-  deviatableArmourAt,
-  casserLaPieceBaclee,
-} from '../../engine/items';
-import type { TrappingResolver } from '../../engine/items';
+import { recomputeLoadout } from '../../engine/items/armesDuPorteur';
+import { weaponWithAmmo, loadedAmmo } from '../../engine/items/munitions';
+import { blessuresDeCritiqueEnMoins, damageArmour, deviatableArmourAt, casserLaPieceBaclee } from '../../engine/items/usure';
+import type { TrappingResolver } from '../../data/schemas/trappings.types';
 import { crochetDuSol } from '../objetsAuSol';
 import { isOutOfAction, oterLesBlessures, COND, sansReactionAuxEtats, sortirDeLaRencontre, poserLEtat } from '../../engine/conditions';
 import { consumeActiveFlag, hasActiveFlag } from '../../engine/activeFlags';
@@ -134,7 +121,9 @@ import { ecrireLesZones, peutSePoser } from '../combatPlacement';
 import { resolveWeaponArea, areaTargets, blastRadiusTiles, victimesDeLAire } from '../combatArea';
 import type { AreaTargets } from '../combatArea';
 import { objetDuNarratif } from '../monde/resolveursDuNarratif';
-import { pushReveal, ouvrirChute, comptePorteursDeSuite, confierLaSuite, revealPurpose, ouvrirLesDes, ouvrirLesEcheances } from '../combatEffects';
+import { pushReveal, revealPurpose } from '../effets/journal';
+import { ouvrirChute, ouvrirLesDes, ouvrirLesEcheances } from '../effets/ops';
+import { comptePorteursDeSuite, confierLaSuite } from '../effets/suites';
 import { tenuParUnHumain } from '../sieges';
 import { routeTriggeredTest } from './triggeredTest';
 import { eviterLePremier } from '../../engine/premierEvite';

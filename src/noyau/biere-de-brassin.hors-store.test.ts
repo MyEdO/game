@@ -7,7 +7,7 @@ import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.te
 import { drunkCharPenalties, porteurDIvresse } from '../engine/drunkenness';
 import type { AttackResult } from '../engine/combat';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { itemFromTrappingById } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import type { Combatant, ItemInstance, Weapon } from '../engine/types';

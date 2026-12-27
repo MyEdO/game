@@ -3,8 +3,8 @@
  * `null` compris ; une entrée sans effet n'en porte aucun.
  */
 import { describe, expect, it } from 'vitest';
-import { schema as traitsSchema } from '../defs/traits';
-import { schema as talentsSchema } from '../defs/talents';
+import { schema as traitsSchema } from '../defs/creatures/traits';
+import { schema as talentsSchema } from '../defs/personnages/talents';
 import { parserSousCatalogue } from '../catalogue/references';
 import { catalogueAvec } from '../../catalogueAvec.testkit';
 import { idDeFixture } from '../../idDeFixture.testkit';

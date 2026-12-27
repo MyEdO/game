@@ -7,7 +7,9 @@ import { executeesDe } from './mecanique/opsRecursives';
 import { porteurDeTestFixe, testFixeSchema } from './mecanique/tests';
 import { nommerChamps } from './meta';
 import { ref, refs, type PorteeLocale } from './ref';
-import { diceSpecSchema, difficultySchema, maisonSchema, sourceRefSchema } from './valeurs';
+import { diceSpecSchema } from './valeurs/des';
+import { difficultySchema } from './valeurs/difficulte';
+import { maisonSchema, sourceRefSchema } from './valeurs/source';
 
 /** Ces structures ne servent qu'à la règle de la poursuite. */
 const DE_LA_POURSUITE = { raison: 'les tableaux d’une poursuite, que seule sa règle compose', ticket: 451 } as const;

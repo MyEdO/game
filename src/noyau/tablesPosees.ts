@@ -17,7 +17,9 @@ import type { PossessionVivante } from '../engine/possession';
 import type { AnnonceDEtape, CascadeApplier, CascadeTableFold, ExtendedTestOutcomeApplier, TableStepDef, TableStepFamily } from './cascade';
 import type { CombatHook } from './combatHooks';
 import type { HitModifier } from './combat/hitModifiers';
-import type { CascadeStep, Cloture, RevealEntry } from './pendings';
+import type { CascadeStep } from './pendings/cascade';
+import type { Cloture } from './pendings/cloture';
+import type { RevealEntry } from './pendings/critique';
 import type { Jeu } from './etat';
 import type { ManeuverPostHitHook } from './combatManeuvers';
 import type { PolitiqueDeGarde } from './rollSeam';
@@ -44,7 +46,7 @@ import type * as tourbillon from './combat/tourbillon';
 import type * as vortex from './combat/vortex';
 import type * as agonie from './combat/agonie';
 import type * as cibleAcquise from './cibleAcquise';
-import type * as combatEffects from './combatEffects';
+import type * as effets from './effets/etapes';
 import type * as registre from './combat/registre';
 import type * as critiqueDeNavire from './critiqueDeNavire';
 import type * as problemeDeVehicule from './problemeDeVehicule';
@@ -62,7 +64,7 @@ import type * as rollSeam from './rollSeam';
 import type * as encounterPsychFlow from './encounterPsychFlow';
 import type * as innFlow from './innFlow';
 import type * as rumeursFlow from './rumeursFlow';
-import type * as interludeFlow from './interludeFlow';
+import type * as interlude from './interlude/tables';
 import type * as instructionDeDestinee from './instructionDeDestinee';
 import type * as landMarketFlow from './landMarketFlow';
 import type * as lienDeLaBete from './lienDeLaBete';
@@ -86,7 +88,7 @@ import type * as reparationFlow from './reparationFlow';
 import type * as evasionFlow from './evasionFlow';
 import type * as verrous from './verrous';
 import type * as seaActivities from './seaActivities';
-import type * as seaVoyageFlow from './seaVoyageFlow';
+import type * as voyageEnMer from './voyageEnMer/tables';
 import type * as conduiteDeCoque from './conduiteDeCoque';
 import type * as shipManeuver from './shipManeuver';
 import type * as shipwreck from './shipwreck';
@@ -95,7 +97,7 @@ import type * as chefs from './chefs';
 import type * as accords from './accords';
 import type * as siegesDuTour from './siegesDuTour';
 import type * as sortDesCaptifs from './sortDesCaptifs';
-import type * as tourDeCampagne from './tourDeCampagne';
+import type * as tourDeCampagne from './tourDeCampagne/actions';
 import type * as tavernFlow from './tavernFlow';
 import type * as trainDeVie from './trainDeVie';
 import type * as conscience from './conscience';
@@ -163,7 +165,7 @@ export type GenreDEtape =
   | (typeof cibleAcquise.GENRES_D_ETAPE)[number]
   | (typeof tourbillon.GENRES_D_ETAPE)[number]
   | (typeof vortex.GENRES_D_ETAPE)[number]
-  | (typeof combatEffects.GENRES_D_ETAPE)[number]
+  | (typeof effets.GENRES_D_ETAPE)[number]
   | (typeof registre.GENRES_D_ETAPE)[number]
   | (typeof critiqueDeNavire.GENRES_D_ETAPE)[number]
   | (typeof problemeDeVehicule.GENRES_D_ETAPE)[number]
@@ -181,7 +183,7 @@ export type GenreDEtape =
   | (typeof encounterPsychFlow.GENRES_D_ETAPE)[number]
   | (typeof innFlow.GENRES_D_ETAPE)[number]
   | (typeof rumeursFlow.GENRES_D_ETAPE)[number]
-  | (typeof interludeFlow.GENRES_D_ETAPE)[number]
+  | (typeof interlude.GENRES_D_ETAPE)[number]
   | (typeof instructionDeDestinee.GENRES_D_ETAPE)[number]
   | (typeof paieDesAmbitions.GENRES_D_ETAPE)[number]
   | (typeof amenagements.GENRES_D_ETAPE)[number]
@@ -204,7 +206,7 @@ export type GenreDEtape =
   | (typeof pieceCoincee.GENRES_D_ETAPE)[number]
   | (typeof plongee.GENRES_D_ETAPE)[number]
   | (typeof seaActivities.GENRES_D_ETAPE)[number]
-  | (typeof seaVoyageFlow.GENRES_D_ETAPE)[number]
+  | (typeof voyageEnMer.GENRES_D_ETAPE)[number]
   | (typeof conduiteDeCoque.GENRES_D_ETAPE)[number]
   | (typeof shipManeuver.GENRES_D_ETAPE)[number]
   | (typeof shipwreck.GENRES_D_ETAPE)[number]
@@ -243,7 +245,7 @@ export type GenreDEtape =
 /** Les genres d'étape SANS applier, que l'hôte ou le jet traite : l'union des `GENRES_HOTES` des
  *  modules, et les genres de révélation (`RevealEntry['kind']`, minteur `revealToStep`). */
 export type GenreHote =
-  | (typeof combatEffects.GENRES_HOTES)[number]
+  | (typeof effets.GENRES_HOTES)[number]
   | (typeof registre.GENRES_HOTES)[number]
   | (typeof testsDeScene.GENRES_HOTES)[number]
   | (typeof travelPostes.GENRES_HOTES)[number]
@@ -254,10 +256,10 @@ type UnionDisjointe<A extends string, B extends string & ([A & B] extends [never
 
 /** Le genre d'une étape de cascade : à table (`GenreDEtape`), ou à l'hôte (`GenreHote`), jamais les deux. */
 export type GenreDeCascade = UnionDisjointe<GenreDEtape, GenreHote>;
-export type RegleDeSucces = (typeof seaVoyageFlow.REGLES_DE_SUCCES)[number];
-export type IssueDeTestEtendu = (typeof seaActivities.ISSUES_DE_TEST_ETENDU)[number] | (typeof reparationFlow.ISSUES_DE_TEST_ETENDU)[number] | (typeof ecritureDeParchemin.ISSUES_DE_TEST_ETENDU)[number] | (typeof prismeDePouvoir.ISSUES_DE_TEST_ETENDU)[number] | (typeof evasionFlow.ISSUES_DE_TEST_ETENDU)[number] | (typeof combatEffects.ISSUES_DE_TEST_ETENDU)[number] | (typeof verrous.ISSUES_DE_TEST_ETENDU)[number];
+export type RegleDeSucces = (typeof voyageEnMer.REGLES_DE_SUCCES)[number];
+export type IssueDeTestEtendu = (typeof seaActivities.ISSUES_DE_TEST_ETENDU)[number] | (typeof reparationFlow.ISSUES_DE_TEST_ETENDU)[number] | (typeof ecritureDeParchemin.ISSUES_DE_TEST_ETENDU)[number] | (typeof prismeDePouvoir.ISSUES_DE_TEST_ETENDU)[number] | (typeof evasionFlow.ISSUES_DE_TEST_ETENDU)[number] | (typeof effets.ISSUES_DE_TEST_ETENDU)[number] | (typeof verrous.ISSUES_DE_TEST_ETENDU)[number];
 export type InterruptionDePeril =
-  | (typeof seaVoyageFlow.INTERRUPTIONS_DE_PERIL)[number]
+  | (typeof voyageEnMer.INTERRUPTIONS_DE_PERIL)[number]
   | (typeof travelFlow.INTERRUPTIONS_DE_PERIL)[number];
 
 /** La valeur d'une entrée de chaque table fermée. */

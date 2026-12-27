@@ -23,20 +23,20 @@ import { bourseOf, bourseBrass } from '../engine/bourse';
 import { applyOps, resolveFormula, FORMULA_OBJECT_KEYS, type Formula } from '../engine/ops';
 import { activityById, activityAvailableAt } from '../engine/activities';
 import { findEffectTableById } from '../data/effectTables';
-import { schema as activitiesSchema } from '../data/schemas/defs/activities';
+import { schema as activitiesSchema } from '../data/schemas/defs/regles/activities';
 import { actorStatus, statusMeets, statutTenu } from '../engine/social';
 import { aPassifVisible } from '../engine/trauma';
 import { buildActorView } from '../engine/actorView';
 import { ACTIVITIES, careers } from '../data';
 import { versDisque } from '../data/schemas/grammaire/prose';
-import { interludeCatalog } from './interludeFlow';
+import { interludeCatalog } from './interlude/catalogue';
 import { reglerLaPartie, retablirLaPartie } from './reglesDeLaPartie.testkit';
 import { seedBattleRng } from './battleRng';
 import { testScene } from '../scenes/test-fixture';
 import type { Combatant } from '../engine/types';
 import type { WorldMap } from './worldMap';
 import { confirmerLeTestDuFlow, pratiquer } from './interlude.testkit';
-import type { CascadeStep } from './pendings';
+import type { CascadeStep } from './pendings/cascade';
 import { evalCondition, type FlowTest } from '../engine/flowCore';
 import { testValue, testValueParts } from '../engine/skills';
 import paquetDeTest from '../scenes/fixtures/paquet-de-test.json';
@@ -337,7 +337,7 @@ describe('Mendier de bout en bout, par le Flow de son offre (LDB 09 l.97-99)', (
     expect(interludeCatalog(banc.getState(), banc.getState().party[0]).map((d) => d.id)).toContain('mendier');
   });
 
-  /** MUTATION : retirer `modificateurs` de la ligne montée du Test de scène (`combatEffects.preparerLeTestDeScene`) —
+  /** MUTATION : retirer `modificateurs` de la ligne montée du Test de scène (`effets/testDuFlux.preparerLeTestDeScene`) —
    *  la ligne « Discours » quitte les modificateurs du Test ouvert. */
   it('les modificateurs de situation du Test entrent à la ligne du Test ouvert', () => {
     reglerLaPartie('mendier-discours', -20);
@@ -404,7 +404,7 @@ describe('Mendier de bout en bout, par le Flow de son offre (LDB 09 l.97-99)', (
    * autres, et seul un dépôt bancaire y échappe. C'est ce que le `stake` de l'Activité annonce au
    * joueur AVANT qu'il n'engage son Activité.
    *
-   * MUTATION : neutraliser la purge de bourse de `cloreLInterlude` (`noyau/interludeFlow.ts`) — la bourse
+   * MUTATION : neutraliser la purge de bourse de `cloreLInterlude` (`noyau/interlude/cloture.ts`) — la bourse
    * garde ses 48 sous et le premier `expect` tombe ; retirer le dépôt du filet de survie fait tomber le
    * second.
    */

@@ -1,7 +1,7 @@
 /**
  * LA FICHE D'UN COMBATTANT À L'ÉCRAN (#2928) : le statbloc que l'hôte tient ouvert (`FicheOuverte`), sa tête, son
  * profil, ses sections, la possession ou le bien choisi ; et ce que l'écran en reprend ailleurs, le bouton qui ouvre une
- * fiche, les États en puces, les réserves de Points d'un porteur (`ecran.ts`).
+ * fiche, les États en puces, les réserves de Points d'un porteur (`ecran/`).
  */
 import {
   advancementLabel,

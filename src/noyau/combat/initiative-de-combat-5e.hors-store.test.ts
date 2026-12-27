@@ -21,7 +21,7 @@ import { resolveOpposed, type TestResult } from '../../engine/tests';
 import { getTestPolicy } from '../../engine/testPolicy';
 import { MANQUE_DE_TEST } from '../../engine/journal.testkit';
 import type { BattleState } from '../etat';
-import type { CascadeStep } from '../pendings';
+import type { CascadeStep } from '../pendings/cascade';
 import type { AttackResult } from '../../engine/combat';
 import type { Combatant, Weapon } from '../../engine/types';
 import { PASSE } from '../laissezPasser.testkit';

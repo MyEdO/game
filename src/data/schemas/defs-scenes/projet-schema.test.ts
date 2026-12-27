@@ -15,8 +15,8 @@ import type { GameOp } from '../../../engine/ops';
 import { projetSchema, projetDoc } from './projet';
 import { PENTE_TOIT_DEG } from '../grammaire/bati';
 import { narratifSchema } from './narratif';
-import { schema as catalogueDesObjets } from '../defs/trappings';
-import { schema as bestiaire } from '../defs/creatures';
+import { schema as catalogueDesObjets } from '../defs/objets/trappings';
+import { schema as bestiaire } from '../defs/creatures/creatures';
 import { findCreatureById } from '../../index';
 import { noeudsAuChemin } from '../grammaire/descente';
 import { parseProject } from '../../../noyau/worldMap';
@@ -29,7 +29,7 @@ import { emptyNarratif } from '../../../noyau/monde/campaignNarratif';
 import { objetDeCampagne } from '../../../scenes/fixtures/objetDeCampagne.testkit';
 import { declarationDeFeuilleDId, mesureDuParse } from '../grammaire/ref';
 import { sitesDeLaPortee } from '../grammaire/collection-cle';
-import { OBJETS_DU_PROJET } from '../grammaire/valeurs';
+import { OBJETS_DU_PROJET } from '../grammaire/valeurs/objets';
 import { SCENES_DU_PROJET } from './communs';
 import { catalogueDuProcessus } from '../../catalogueDuProcessus';
 import { parserSousCatalogue, jugerSousCatalogue } from '../catalogue/references';
@@ -810,7 +810,7 @@ describe('projetSchema — la FORME que voit le seam (avant normalizeScene/resol
 /**
  * UNE arête, UN segment (#1624) — l'invariant que l'index d'arêtes (`noyau/monde/wallIndex.ts`) SUPPOSE
  * et que ses consommateurs consomment (`aretesA(...)[0]`, `noyau/monde/volume/toits.ts`).
- * `setEdgeWall` (`noyau/sceneEdit.ts`) le tient à la POSE, ce banc le
+ * `setEdgeWall` (`noyau/sceneEdit/murs.ts`) le tient à la POSE, ce banc le
  * tient à la PORTE — le chemin que prennent l'authoring littéral, les migrations et l'import.
  */
 describe('sceneSchema — une arête `x,y,side,z` ne porte qu’un segment', () => {

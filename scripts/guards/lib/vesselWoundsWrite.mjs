@@ -1,9 +1,9 @@
 // Mécanique de scan du garde-fou « écriture de la coque hors seam » (#302, verrous 2ᵉ vague).
 // SOURCE UNIQUE de `state.vessel.wounds` (#296) : `shipDamage.ts` (mutation du Combattant-coque)
-// + `seaVoyageFlow.ts` (persistance `set({ vessel: { ...vessel, wounds } })` via `setVesselHull`/
+// + `voyageEnMer/coque.ts` (persistance `set({ vessel: { ...vessel, wounds } })` via `setVesselHull`/
 // `persistHullWounds`/`damageVesselHull`/`healVesselHull`). Le motif détecté est la forme SPREAD
 // « on repart de l'ancien `vessel` et on y réécrit `wounds` » — la seule qui persiste RÉELLEMENT
-// une valeur de coque (`setVessel` en `src/noyau/combatEffects.ts` construit un vessel ENTIER neuf
+// une valeur de coque (`setVessel` en `src/noyau/effets/` construit un vessel ENTIER neuf
 // à l'authoring, motif structurellement différent, hors périmètre). Module ESM pur, exécutable par
 // `node` nu — même patron que `journalWrite.mjs`.
 

@@ -15,7 +15,7 @@ import { imposerLesD100 } from '../battleRng.testkit';
 import { applyAttackResult } from '../combat/enchainement';
 import { checkBattleOver } from '../combat/finDeCombat';
 import { resolveMelee } from '../../engine/combat';
-import { relireLesConditionsDEtat } from '../combatEffects';
+import { relireLesConditionsDEtat } from '../effets/effets';
 import { ouvrirDialogue } from '../dialogue';
 import { clore } from '../interlude.testkit';
 import { lancerLeScenario } from '../lancementDeScenario';

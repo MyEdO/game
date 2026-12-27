@@ -25,7 +25,7 @@ import { valeurLiee } from '../engine/formule';
 import { applyOps } from '../engine/ops';
 import type { PlayerText } from '../i18n/playerText';
 import type { CascadeApplier } from './cascade';
-import type { Cloture } from './pendings';
+import type { Cloture } from './pendings/cloture';
 import { extendedTestStep, isDoubleRoll } from '../engine/tests';
 import { issueDeTest } from '../engine/issueDeTest';
 import { getTestPolicy } from '../engine/testPolicy';
@@ -94,7 +94,10 @@ import {
   surfaceDesEtapes,
   surfaceDuChoix,
 } from './rollSeam';
-import { cloturer, drainPendingLog, revealPurpose, comptePorteursDeSuite, lierLaSuite, MAIN_RENDUE } from './combatEffects';
+import { cloturer, comptePorteursDeSuite } from './effets/suites';
+import { drainPendingLog, revealPurpose } from './effets/journal';
+import { lierLaSuite } from './effets/ops';
+import { MAIN_RENDUE } from './effets/marche';
 import { TIME_COST } from '../engine/timeCost';
 import {
   cibleDeLOperation,
@@ -119,11 +122,12 @@ import { ecrireLesPorteurs, porteurDeLObjet } from './monde/carrier';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { consignerLaDose, runConsumable } from './consumableFlow';
 import { prendreDesDoses, usageConsommeLObjet } from '../engine/consumables';
-import { objetTenu, retirerLesUnites, unitesDeLObjet } from '../engine/items';
+import { objetTenu } from '../engine/items/gabarit';
+import { retirerLesUnites, unitesDeLObjet } from '../engine/items/inventaire';
 import { aupresDe, effectifDesVoyageurs, reserveSoumiseALEntretien } from './compagnies';
 import { porteursDuSoin } from './remede';
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
-import type { PendingHeal, PendingSurgery } from './pendings';
+import type { PendingHeal, PendingSurgery } from './pendings/soin';
 import type { Get, Set } from './flowTypes';
 import type { Jeu } from './etat';
 import type { ActionsDuNoyau, GesteFermable } from './actionsDuNoyau';

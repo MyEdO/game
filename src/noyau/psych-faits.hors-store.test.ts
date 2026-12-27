@@ -9,7 +9,7 @@ import { testScene } from '../scenes/test-fixture';
 import { faitsDe } from '../engine/faits';
 import { nomDe } from '../engine/nom';
 import type { EntreeDuJournal } from '../engine/journal';
-import type { BatchParticipant } from './pendings';
+import type { BatchParticipant } from './pendings/cascade';
 import { jete } from '../engine/tests.testkit';
 import type { Combatant } from '../engine/types';
 import { setCadence, type Cadence } from '../engine/cadence';

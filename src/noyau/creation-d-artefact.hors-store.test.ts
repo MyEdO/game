@@ -17,8 +17,8 @@ import { bourseOf, withBourseMoney } from '../engine/bourse';
 import { toBrass } from '../engine/money';
 import { setDesFixes } from '../engine/fixedDie';
 import type { Combatant } from '../engine/types';
-import { totalEncumbrance } from '../engine/items';
-import { NOUVEAU_CHANTIER } from './verdictsDInterlude';
+import { totalEncumbrance } from '../engine/items/charge';
+import { NOUVEAU_CHANTIER } from './verdictsDInterlude/ouvrages';
 import { ID_DE_LA_COMPAGNIE_DU_GROUPE } from './compagnies';
 
 const EPEE = 'arme-simple';

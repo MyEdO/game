@@ -6,7 +6,7 @@ import { makePriest, makeSorceress, makeFlagellant } from './_casters';
 import type { TestScenario } from './_shared';
 import type { Scene } from '../../noyau/monde/scene';
 import type { Combatant, CharKey } from '../../engine/types';
-import { sexeSchema } from '../../data/schemas/grammaire/valeurs';
+import { sexeSchema } from '../../data/schemas/grammaire/valeurs/apparence';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 
 /**

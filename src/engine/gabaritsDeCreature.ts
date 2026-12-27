@@ -23,7 +23,7 @@ import { poolDeSpecs, specsLuesSous } from '../data/schemas/catalogue/ids';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import { memeSpecialisation, refCouvre } from '../data/schemas/grammaire/ref';
 import { libelleDeValeur } from '../data/schemas/grammaire/meta';
-import { matiereDArmureSchema } from '../data/schemas/grammaire/valeurs';
+import { matiereDArmureSchema } from '../data/schemas/grammaire/valeurs/armure';
 import type { SkillRef, TalentRef } from '../data/schemas/catalogue/refFormatLivre';
 import type { ChoixDeGabarit, GabaritApplique } from '../data/schemas/grammaire/gabaritDeCreature';
 import type { InventaireDAuteur, ObjetsLibres } from '../data/schemas/defs-scenes/scene';

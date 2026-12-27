@@ -70,7 +70,8 @@ import { corpsDuCouple, inBattleId, possessionEnJeu, tientLeTour } from './monde
 import { casesDansLaPortee, distanceEntre, porteeEnCases } from '../engine/grid';
 import { distanceDeCourse, METRES_PAR_POINT } from '../engine/movement';
 import { hasCapability, itemCapability } from '../engine/capabilities';
-import { equipConflicts, reachRankOf, recomputeLoadout } from '../engine/items';
+import { equipConflicts, recomputeLoadout } from '../engine/items/armesDuPorteur';
+import { reachRankOf } from '../engine/items/arme';
 import { nomDe } from '../engine/nom';
 import { profilDeLaBete, type Possession } from '../engine/possession';
 import { profilDuPorteur } from '../engine/statblock';
@@ -252,7 +253,7 @@ function personalWeaponsOf(attacker: Combatant): Weapon[] {
 /**
  * COMPTEUR des `weaponUid` FOURNIS mais INTROUVABLES dans `attacker.weapons` (#1153) — sonde partagée,
  * patron `REDERIVATIONS`/`ANONYMES`. `c.weapons` ne contient que le loadout ACTIF (`recomputeLoadout`,
- * `engine/items.ts`) : un uid d'arme possédée mais non tenue n'y est PAS. Retomber en silence sur le
+ * `engine/items/armesDuPorteur.ts`) : un uid d'arme possédée mais non tenue n'y est PAS. Retomber en silence sur le
  * re-choix (la mêlée l'emporte dès qu'elle est à portée) faisait d'un tir une frappe au 2ᵉ passage.
  */
 export const ARME_INTROUVABLE = { vues: 0, dites: new Set<string>() };

@@ -17,7 +17,7 @@ import type { FermetureDuJet } from '../engine/journal';
 import type { FlowKey } from './flowVerbs';
 import type { Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
-import type { ReactionDeBouclier } from './pendings';
+import type { ReactionDeBouclier } from './pendings/test';
 import type {
   IdDAtoutOptionnel,
   IdDeCapDePoussee,

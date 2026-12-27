@@ -20,39 +20,25 @@ import { nommerChamps, metaDesChamps, nommerNoeud, variante, type MetaDesChamps 
  */
 import { tableTotale } from '../../../lib/tableTotale';
 import { z } from 'zod';
-import {
-  ambianceSchema,
-  OBJETS_DU_PROJET,
-  ouReserve,
-  qualiteDeReposSchema,
-  rectDeCasesSchema,
-  roleAmbiantSchema,
-  sujetDeNouvelleSchema,
-  tailleDeGrilleSchema,
-  environnementDeSceneSchema,
-} from '../grammaire/valeurs';
+import { ambianceSchema, rectDeCasesSchema, tailleDeGrilleSchema } from '../grammaire/valeurs/plan';
+import { OBJETS_DU_PROJET } from '../grammaire/valeurs/objets';
+import { ouReserve } from '../grammaire/valeurs/plages';
+import { qualiteDeReposSchema, roleAmbiantSchema, sujetDeNouvelleSchema, environnementDeSceneSchema } from '../grammaire/valeurs/enums';
 import { integriteDuLieuSchema } from '../grammaire/integrite';
 import { reposDAubergeSchema } from '../grammaire/hebergement';
 import { etatMagiqueSchema } from '../grammaire/etatMagique';
 import { grappinsDeRencontreSchema, MEMBRES_DE_LA_RENCONTRE, moraleDeRencontreSchema } from '../grammaire/abordage';
 import { arriveeSchema, campSchema, tenirLesZonesSchema, ZONES_DE_LA_SCENE } from '../grammaire/objectif';
-import {
-  amateurSchema,
-  charKeySchema,
-  deckCoverSchema,
-  dir8Schema,
-  entityAppearanceSchema,
-  enumNomme,
-  equipeSchema,
-  idDIconeSchema,
-  settlementSchema,
-} from '../grammaire/valeurs';
+import { amateurSchema, dir8Schema, enumNomme, equipeSchema, idDIconeSchema, settlementSchema } from '../grammaire/valeurs/enums';
+import { charKeySchema } from '../grammaire/valeurs/profil';
+import { deckCoverSchema } from '../grammaire/valeurs/combat';
+import { entityAppearanceSchema } from '../grammaire/valeurs/apparence';
 import {
   joursDeReassortSchema,
   licencesDeGuildeSchema,
   majorationDAchatSchema,
   tauxDeRachatSchema,
-} from '../defs/merchants';
+} from '../defs/commerce/merchants';
 import { exclusSchema, qualitesMinimalesSchema, tarifsSchema } from '../grammaire/offreDuMarchand';
 import { barriereDeSceneSchema, executeesDe } from '../grammaire/mecanique/opsRecursives';
 import { franchissementDeZoneSchema, lecturesDuDR, porteeDeCotisationSchema, prixSchema } from '../grammaire/mecanique/valeursDOp';
@@ -111,7 +97,7 @@ import { porteurDuProfil } from '../../../engine/trappingChoices';
 import { refusDesGabarits } from '../../../engine/gabaritsDeCreature';
 import { barreSchema } from '../grammaire/barreDeCombat';
 import { gabaritAppliqueSchema, type GabaritApplique } from '../grammaire/gabaritDeCreature';
-import { munitionsRefusees } from '../../../engine/items';
+import { munitionsRefusees } from '../../../engine/items/munitions';
 import { pieceMonteeSchema } from '../grammaire/deplacement';
 import { estUnAeronef } from '../../../engine/airNavigation';
 import { voieDePlongee } from '../../../engine/coque';
@@ -138,7 +124,7 @@ export const PORTEES_DE_LA_RENCONTRE: readonly PorteeLocale[] = [MEMBRES_DE_LA_R
 export const POINTS_D_ENTREE_DE_LA_SCENE = { collection: 'entryPoints', catalogue: 'points d’entrée de la scène' } as const satisfies PorteeLocale;
 
 /** `Dir8` (`geometry/dir8.ts`) — orientation MONDE éditable, projetée au rendu. MÊME vocabulaire que le cap
- *  d'une place assise de décor (`defs/props.ts`) : la const NOMMÉE de la grammaire est partagée (#1694). */
+ *  d'une place assise de décor (`defs/scene/props.ts`) : la const NOMMÉE de la grammaire est partagée (#1694). */
 export { dir8Schema };
 /** Rectangle de zone/déclencheur — `z` = étage (défaut 0). */
 export const rectSchema = nommerChamps(z.strictObject({ x: z.number(), y: z.number(), w: z.number(), h: z.number(), z: z.number().optional() }), { x: { label: "abscisse" }, y: { label: "ordonnée" }, w: { label: "largeur" }, h: { label: "hauteur" }, z: { label: "étage" } });
@@ -228,7 +214,7 @@ const marketModeSchema = enumNomme({
 
 /** Marchand d'une entité de scène : son archétype, la colonne de Disponibilité d'un marchand hors de tout lieu
  *  (`colonneDeDisponibiliteDuMarchand`, `noyau/worldMap.ts`), son rayon (le catalogue qu'il vend à la place de celui de
- *  l'archétype, toujours en stock), et les surcharges de ses prix (`defs/merchants.ts`) et des 3 règles maison Marché
+ *  l'archétype, toujours en stock), et les surcharges de ses prix (`defs/commerce/merchants.ts`) et des 3 règles maison Marché
  *  (LDB 59/60). #5219 */
 export const marchandDeSceneSchema = nommerChamps(z.strictObject({
   archetype: ref('merchant'),
@@ -529,7 +515,7 @@ export const reliefDefaultsSchema = nommerChamps(z.strictObject(
 export type ReliefDefaults = z.infer<typeof reliefDefaultsSchema>;
 /**
  * TOITURE PAR DÉFAUT de la scène (#1715) — les trois valeurs que la dérivation des masses LIT quand
- * ni le corps ni le TYPE de bâtiment ne les surchargent (`toitureEffective`, `noyau/sceneEdit.ts`).
+ * ni le corps ni le TYPE de bâtiment ne les surchargent (`toitureEffective`, `noyau/sceneEdit/toitures.ts`).
  *
  * Le champ est EXIGÉ sur la scène : la dérivation n'a AUCUN choix de toiture à faire, donc aucun
  * repli à offrir — une scène qui n'en porte pas est refusée AU PARSE, nommément. Pas de `profile`
@@ -541,7 +527,7 @@ export const sceneRoofDefaultsSchema = nommerChamps(z.strictObject({
    *  bâtiment du corps (`buildings.json › roofMaterial`) et le corps lui-même passent avant. */
   material: couvertureSchema,
   /** Pente de RÉFÉRENCE en DEGRÉS : la plus RAIDE que la dérivation pose. `fittedPitchDeg`
-   *  (`noyau/sceneEdit.ts`) la rabat jusqu'à ce que le comble tienne dans `riseMaxStoreys`. Bornée à
+   *  (`noyau/sceneEdit/toitures.ts`) la rabat jusqu'à ce que le comble tienne dans `riseMaxStoreys`. Bornée à
    *  `PENTE_TOIT_DEG` — la MÊME plage que celle dont `validateScene.ts` signale la sortie sur une
    *  masse matérialisée : une toiture plate ou verticale n'est pas une toiture. */
   pitchDeg: z.number().min(PENTE_TOIT_DEG.min).max(PENTE_TOIT_DEG.max),
@@ -567,7 +553,7 @@ export type SceneRoofDefaults = z.infer<typeof sceneRoofDefaultsSchema>;
  *
  *  Note #829 : `ArchitectureBody.masses` déclarées ici sont des SURCHARGES, plus la règle. Par défaut,
  *  `buildScene` DÉRIVE les masses manquantes depuis le plancher réel (`deriveArchitectureMasses`,
- *  `noyau/sceneEdit.ts`) — éditer un mur/une pièce fait suivre la toiture sans redéclaration. Une masse
+ *  `noyau/sceneEdit/toitures.ts`) — éditer un mur/une pièce fait suivre la toiture sans redéclaration. Une masse
  *  authorée ici CORRIGE la dérivation là où elle se trompe (passage couvert, appentis,
  *  cour à ne pas coiffer via `ArchitectureBody.roofExclusions`, encorbellement voulu). */
 export const buildingMassSchema = nommerChamps(z.strictObject({
@@ -585,7 +571,7 @@ export const buildingMassSchema = nommerChamps(z.strictObject({
   ridge: z.enum(['x', 'y']).optional(),
   /** Côté d'égout bas — OBLIGATOIRE pour `shed` (aucun défaut deviné), ignoré sinon. */
   eaveSide: eaveSideSchema.optional(),
-  /** Masse POSÉE par la dérivation (`deriveArchitectureMasses`, `noyau/sceneEdit.ts`) et non par un
+  /** Masse POSÉE par la dérivation (`deriveArchitectureMasses`, `noyau/sceneEdit/toitures.ts`) et non par un
    *  auteur : re-calculable à volonté — toute re-dérivation jette ces masses et les refait depuis le
    *  plan et `ArchitectureBody.roofDefaults`. Une masse SANS ce drapeau est une SURCHARGE authorée,
    *  jamais écrasée. C'est ce qui rend la dérivation IDEMPOTENTE, donc rejouable dans l'éditeur
@@ -595,20 +581,20 @@ export const buildingMassSchema = nommerChamps(z.strictObject({
 }), { id: { label: "identifiant" , texte: { regime: "technique"} }, z: { label: "étage" }, footprint: { label: "empreinte" }, levels: { label: "niveaux" }, profile: { label: "profil"  }, pitchDeg: { label: "pente en degrés" }, material: { label: "matériau" , texte: { regime: "technique"} }, ridge: { label: "faîtage"  }, eaveSide: { label: "côté de l’égout"  }, derived: { label: "dérivé" } });
 /** Intention de toiture pour les masses DÉRIVÉES d'un corps (#829) — réglée dans l'outil Architecture
  *  de l'éditeur. SURCHARGE PARTIELLE de la toiture de la SCÈNE (`Scene.roofDefaults`, #1715) : chaque
- *  champ absent se résout par `toitureEffective` (`sceneEdit.ts`) — type de bâtiment du corps puis
+ *  champ absent se résout par `toitureEffective` (`sceneEdit/toitures.ts`) — type de bâtiment du corps puis
  *  scène pour la matière, corps puis scène pour la borne de comble ; la pente de RÉFÉRENCE, elle,
  *  reste celle de la scène (un `pitchDeg` de corps POSE une pente qui ne s'adapte jamais, il ne
  *  surcharge pas la référence) ; un profil absent se choisit par PORTÉE.
  *  Cette intention s'applique telle quelle à CHAQUE corps : le plancher réel se décompose en
- *  composantes 4-connexes, et chacune reçoit UNE masse (`deriveArchitectureMasses`, `sceneEdit.ts`),
+ *  composantes 4-connexes, et chacune reçoit UNE masse (`deriveArchitectureMasses`, `sceneEdit/toitures.ts`),
  *  faîtage le long de sa plus grande dimension. Le profil déclaré ici PRIME sur la lecture de portée
  *  (`ROOF_GABLE_SPAN_MAX_M`) qui, à défaut, choisit entre pignon et croupe. */
 export const roofDefaultsSchema = nommerChamps(z.strictObject({
   /** Profil POSÉ par l'auteur : il PRIME sur la lecture de portée. ABSENT : la portée tranche entre
-   *  pignon et croupe (`ROOF_GABLE_SPAN_MAX_M`, `sceneEdit.ts`) — la scène n'en porte aucun. */
+   *  pignon et croupe (`ROOF_GABLE_SPAN_MAX_M`, `sceneEdit/toitures.ts`) — la scène n'en porte aucun. */
   profile: roofProfileSchema.optional(),
   /** Pente en DEGRÉS POSÉE par l'auteur : elle ne s'adapte JAMAIS à la portée. ABSENTE : la
-   *  dérivation calcule la pente de CHAQUE masse par `fittedPitchDeg` (`sceneEdit.ts`) — pente de
+   *  dérivation calcule la pente de CHAQUE masse par `fittedPitchDeg` (`sceneEdit/toitures.ts`) — pente de
    *  référence rabattue jusqu'à ce que le comble tienne dans `riseMaxStoreys` (#947). Bornée à
    *  `PENTE_TOIT_DEG`, la même plage que la pente de référence de la scène. */
   pitchDeg: z.number().min(PENTE_TOIT_DEG.min).max(PENTE_TOIT_DEG.max).optional(),

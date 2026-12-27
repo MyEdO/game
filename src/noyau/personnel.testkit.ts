@@ -4,7 +4,7 @@
  */
 import { mettreLeMJ, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineCascade, type PoseDe } from './cascade.testkit';
-import { applyEffects } from './combatEffects';
+import { applyEffects } from './effets/effets';
 import { avecLaPosition } from './compagnies';
 import { developper } from './developpement';
 import { niveauxEffectifs } from './entreprises';

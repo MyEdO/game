@@ -7,14 +7,14 @@ import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.te
 import { projeterLesEtats } from '../engine/conditions';
 import { optionsDuLancement } from '../engine/optionsDuLancement';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { itemFromTrappingById } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
 import { applyOps, type GameOp } from '../engine/ops';
 import type { Combatant, ConditionInstance } from '../engine/types';
 import { DOMAINE_A, DOMAINE_B, SORT_A, SORT_B, SORT_COMMUN, catalogueDesVents } from '../engine/ventsDeTest.testkit';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { jouerDesOps } from './combatEffects';
+import { jouerDesOps } from './effets/ops';
 import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
 import { etapeDeFocalisation, jetNaturelDIncantation } from './combat/incantation';
 import { refusDAcquerirLeTalent } from './depenseDePx';

@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { ouvrirLeBanc } from './banc.testkit';
 import { contexteDeChangement } from './depenseDePx';
 import { designationDeCompetence } from './partyFlow';
-import { devisDeCloture } from './verdictsDInterlude';
+import { devisDeCloture } from './verdictsDInterlude/cloture';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { lignesDeTest } from '../data/carriereDeTest.testkit';
 import { ligneDuHeros } from '../data/schemas/catalogue/porteurs';

@@ -2,7 +2,8 @@
  *  geste, et l'issue de son Test étendu. LDB 62 l.135 ; LDB 63 l.66 ; ADE3 22 l.27 ; ADE3 24 l.11-24 ; CRB 031 l.17, l.21 */
 import { catalogueDu } from '../engine/catalogueDu';
 import { entreeDeFait, faitDObjet } from '../engine/faits';
-import { itemLabel, objetTenu } from '../engine/items';
+import { itemLabel } from '../engine/items/don';
+import { objetTenu } from '../engine/items/gabarit';
 import type { EntreeDuJournal, RaisonDuRefus } from '../engine/journal';
 import { degatsSubis, diviseurDeReparation, heuresDeReparation, paARendre, remettreEnEtat, reparationParUnHeros } from '../engine/repair';
 import { DIFFICULTE_PAR_DEFAUT, type Combatant, type ItemInstance } from '../engine/types';
@@ -14,7 +15,7 @@ import { garanti } from '../lib/garanti';
 import { refusDAcces } from '../engine/flowCore';
 import { t } from '../i18n';
 import { conditionCtxDe } from './bourseFlow';
-import { candidatsDuTestEtendu, ouvrirLeTestEtenduDuGroupe } from './combatEffects';
+import { candidatsDuTestEtendu, ouvrirLeTestEtenduDuGroupe } from './effets/testEtendu';
 import type { IdDObjet } from './designations';
 import type { Jeu } from './etat';
 import type { Get, Set } from './flowTypes';

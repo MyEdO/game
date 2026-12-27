@@ -13,7 +13,7 @@ import { scenario } from '../../scenes/test-scenarios/intrigue-de-salon';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from '../banc.testkit';
 import { draineEtapes, parLaVoie } from '../cascade.testkit';
 import { refusDuChoix } from '../choixDeFenetre';
-import { relireLesConditionsDEtat } from '../combatEffects';
+import { relireLesConditionsDEtat } from '../effets/effets';
 import { gestesDExploration } from '../gestesDExploration';
 import { pratiquer, tirerSansEffet } from '../interlude.testkit';
 import { lancerLeScenario } from '../lancementDeScenario';

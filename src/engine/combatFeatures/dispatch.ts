@@ -14,7 +14,7 @@ import type {
   Weapon,
   CoverClass,
 } from '../types';
-import { isShieldItem } from '../items';
+import { isShieldItem } from '../items/arme';
 import { contexteTenu } from '../tests';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { collectionDuCatalogue, entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
@@ -31,7 +31,8 @@ import type { TrappingData } from '../../data/schemas/trappings.types';
 import type { QualityRef } from '../../data/schemas/grammaire/reference';
 import type { CombatFeature, CombatFeatureCtx, CastingKind, GenreDeDeuxJets } from './types';
 import { refCouvre, type RefDesignee } from '../../data/schemas/grammaire/ref';
-import type { ModeDeTouche, RoleDansLaPoursuite } from '../../data/schemas/grammaire/valeurs';
+import type { ModeDeTouche } from '../../data/schemas/grammaire/valeurs/combat';
+import type { RoleDansLaPoursuite } from '../../data/schemas/grammaire/valeurs/poursuite';
 import { effectiveTalents, type PorteurDeTalents } from '../talentsPossedes';
 import { featuresOf, levelSum } from './talents';
 import { effetsAgissants, passifsPosesSur } from '../suspension';

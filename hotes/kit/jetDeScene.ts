@@ -3,7 +3,7 @@
  * l'échec, qui lui répond ; le dé tombé, son issue à la place des chances et ce qui en découle. Une table que l'on tire dit sa rangée.
  * Le détail du calcul se lit en bulle. Sur les places de l'hôte (`fenetreDuCombat`) ; chaînes HTML que dessine `devantLaScene.css`.
  */
-import type { ZonesDeLEcran } from '../../src/hote/ecran';
+import type { ZonesDeLEcran } from '../../src/hote/ecran/zones';
 import type { Element, Entite, Jet, Puce, Ton } from '../../src/hote/elements';
 import { dessinerLesElements, quiJette, type DessinsDeLHote } from './elements';
 import { courantDe, de, testeursDe } from './epreuve';

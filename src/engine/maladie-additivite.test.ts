@@ -9,7 +9,7 @@ import { deFixe } from './dice.testkit';
 import { contractDisease, poserLeTemps, vivreLesMaladies, journeeDesMaladies, type Disease, type PorteurDeMaladies } from './disease';
 import { auxDes, ecouler, tickDisease } from './maladie.testkit';
 import { porteEntretien, applique } from './upkeepPorte.testkit';
-import type { DiseaseTime } from '../data/schemas/defs/maladies';
+import type { DiseaseTime } from '../data/schemas/defs/sante/maladies';
 
 const cat0 = catalogueDuProcessus();
 const vide = catalogueDeTest({});

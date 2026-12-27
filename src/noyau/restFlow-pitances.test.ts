@@ -4,7 +4,7 @@ import { describe, it, expect } from 'vitest';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { couchagesDeLAubergeDeScene } from './worldMap';
 import { foodOptions, nourrituresDeTroupe, type RestPlaces } from './restFlow';
-import { itemFromTrappingById } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
 
 const source = { book: 'livre-du-banc', page: 1 } as const;
 const catalogue = catalogueDeTest({

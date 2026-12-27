@@ -17,7 +17,7 @@ import { herosDeScenario, tousLesHerosDeScenario } from '../scenes/test-scenario
 import { spawnEnemy } from './monde/spawn';
 import { bibliothequeDe, collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
-import { file as fichierDesSorts } from '../data/schemas/defs/spells';
+import { file as fichierDesSorts } from '../data/schemas/defs/magie/spells';
 import { catalogueDu } from '../engine/catalogueDu';
 import type { Combatant } from '../engine/types';
 import { sourceDeLaGraine } from './rollSeam';

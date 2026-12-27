@@ -14,7 +14,7 @@ import { postesDeLaCoque } from '../engine/vehicle';
 import { formatMoney, fromBrass, toBrass, toMoney } from '../engine/money';
 import { PREPARER, preparerAQuai, zonesDuCommerce } from '../hote/commerce';
 import { avitaillement } from '../hote/escale';
-import { zonesDeLEcran } from '../hote/ecran';
+import { zonesDeLEcran } from '../hote/ecran/ensemble';
 import type { Element, Entite, Formulaire } from '../hote/elements';
 import { fenetreADessiner } from '../hote/gestes';
 import { projeter, PROJECTION_SANS_BORNE } from '../hote/projection';

@@ -7,7 +7,7 @@
 import type { Get, Set as SetFn } from './flowTypes';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { Compagnie, Detenu, Jeu, Peine } from './etat';
-import type { ScheduledEffect } from './pendings';
+import type { ScheduledEffect } from './pendings/echeances';
 import type { IdDeCompagnie } from './designations';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import type { Combatant } from '../engine/types';

@@ -7,7 +7,10 @@
  */
 import { z } from 'zod';
 import { nommerChamps } from './meta';
-import { capaciteDObjetSchema, difficultySchema, genreDExpositionSchema, sourceRefSchema } from './valeurs';
+import { capaciteDObjetSchema } from './valeurs/armes';
+import { difficultySchema } from './valeurs/difficulte';
+import { genreDExpositionSchema } from './valeurs/enums';
+import { sourceRefSchema } from './valeurs/source';
 import { ref } from './ref';
 import { mecaniqueDe } from './mecanique/opsRecursives';
 import { REGIMES_DES_HEROS_VISES } from './mecanique/regimes';

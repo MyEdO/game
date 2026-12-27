@@ -8,7 +8,7 @@ import { createHero } from '../engine/character';
 import { projeterLaBete, spawnEnemy } from './monde/spawn';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { collectionDuCatalogue, type Catalogue } from '../data/schemas/catalogue/catalogue';
-import { itemFromTrappingById } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
 import { draineEtapes } from './cascade.testkit';
 import { catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { garanti } from '../lib/garanti';

@@ -158,7 +158,7 @@ Les phrases de récit sur les cartes des héros et sur l'image sont des exemples
 - Règle montrée : Tests d'équipage, DR additionnés, le rôle essentiel compte double (MDG 14 l.10-32) ; Progression
   menée par le Capitaine (MDG 14 l.61-65), Orientation par le Navigateur (l.86-90) ; brise fraîche et vent latéral :
   virement de bord (MDG 13 l.276-287) ; le DR d'équipage module la progression du jour (MDG 15 l.78) ; Moral à 75
-  au départ (MDG 14 l.133-143) ; `src/noyau/seaVoyageFlow.ts`.
+  au départ (MDG 14 l.133-143) ; `src/noyau/voyageEnMer/`.
 - À valider : panneau « La cogue » sous la carte (Coque, Moral, Eau douce, Vivres de l'équipage, valeurs du scénario
   de test 14) ; DR du billet d'exemple ; trajet Salzenmund, Erengrad de la campagne `loup-et-saumure` (550 milles),
   « 385 milles avant Erengrad » d'exemple ; date impériale d'exemple.
@@ -341,7 +341,7 @@ Les phrases de récit sur les cartes des héros et sur l'image sont des exemples
 - Même écran que `voyage-en-mer`, à l'accostage : le contenant d'événement « Relâche à terre », la phrase du
   livre, deux cartes (« Accorder la relâche », armée ; « Refuser la relâche ») et la plaque qui commet, libellée de
   la carte choisie.
-- Fenêtre : `fC('relacheATerre', 'accorder', bool)` (`src/noyau/seaVoyageFlow.ts:2469`).
+- Fenêtre : `fC('relacheATerre', 'accorder', bool)` (`src/noyau/voyageEnMer/`).
 - Règle montrée : relâche à terre, désertion sur 04 ou moins (MDG 15 l.245) ; son effet sur le Moral au prochain
   conseil (MDG 14 l.159, l.167, l.192-202).
 - À valider : carte puis plaque pour un choix que le noyau clôt à la pose (l'hôte tient la sélection).

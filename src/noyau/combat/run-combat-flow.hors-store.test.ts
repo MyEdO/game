@@ -113,7 +113,7 @@ describe('runCombatFlow — test enfoui + continuation after (combat)', () => {
     expect(live(H.id).wounds.current).toBe(before - (3 + 5 + 7));
   });
 
-  // `drainPendingLog` (`combatEffects.ts`) · l'`applique` de l'étape journalisé par `commitStep` (`cascade.ts`)
+  // `drainPendingLog` (`effets/journal.ts`) · l'`applique` de l'étape journalisé par `commitStep` (`cascade.ts`)
   it('HÉROS manuel : les lignes de la continuation rejoignent les conséquences de l’étape, la file différée est vide', () => {
     seedBattleRng(5);
     const { H } = setup();

@@ -5,7 +5,7 @@ import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catalogue';
 import { argumentDeLObjet } from './argumentDeLObjet';
 import { combattantDeTest } from './combattantDeTest.testkit';
-import { recomputeLoadout } from './items';
+import { recomputeLoadout } from './items/armesDuPorteur';
 import { objetDeTest } from './objetsDeTest.testkit';
 import { castingNumberOf, niSansFocalisation } from './magic';
 import { politiqueDIncantation } from './politiqueDIncantation';

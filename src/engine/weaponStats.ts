@@ -1,7 +1,7 @@
 import type { ItemInstance, Weapon, WeaponRangeSpec, AmmoRangeMod, WeaponDamageSpec, Combatant, ReachValue } from './types';
 import { avecSigne } from '../lib/avecSigne';
 import type { TriggeredEffect } from './flowCore';
-import { damageString } from './items';
+import { damageString } from './items/arme';
 import { effectiveWeaponDamage, effectiveRange, improvisedProfile } from './weaponDamage';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';

@@ -85,7 +85,7 @@ import { nightBands, bandeDeNuit, ISSUES_DUES, type NightRowApplier, nextExposur
 import { EXPOSURE_BAND_KINDS } from './bandesDExposition';
 import { coutureStep, dieStep, idDansLaSequence, monoStep, choiceStep, displayStep, pousseSi, tableStep, testeurDOffice } from './rollSeam';
 import { jouerLaRangee } from './rangeesDeTable';
-import { enjeuDuTirage } from './verdictsDInterlude';
+import { enjeuDuTirage } from './verdictsDInterlude/tirage';
 import { findEffectTableById } from '../data/schemas/catalogue/effectTables';
 import { porteursABord, porteursDeMaladies, porteursDesBetes } from './shipCrew';
 import { slBonus } from '../engine/formule';
@@ -95,10 +95,12 @@ import { etapeDeLEpreuve, etapeDuRisque, etapeDuTemps } from './maladiesALaPorte
 import { membresALaSceneDuGroupe, serviceDuLieu } from './lieuDeLaReserve';
 import { crochetsDeBlessure } from './combat/perteHorsCoup';
 import { calculerLesTestsDExposition, exposer, groupeAuMemeLieu, incubationPendantLeVoyage, type GroupeExpose } from './expositionAMaladie';
-import { WORLD_STEP_OWNER } from './pendings';
+import { WORLD_STEP_OWNER } from './pendings/cascade';
 import { type BuiltCascadeStep } from './stepBrand';
-import type { CascadeStep, CascadeStepMeta, Cloture, PendingCascade } from './pendings';
-import { isRation } from '../engine/items';
+import type { CascadeStep, PendingCascade } from './pendings/cascade';
+import type { CascadeStepMeta } from './pendings/etape';
+import type { Cloture } from './pendings/cloture';
+import { isRation } from '../engine/items/inventaire';
 import {
   aCourtDeVivres,
   feedFromMeal,
@@ -123,12 +125,14 @@ import { entreeDe, entreeOfferteDe, regle, type Catalogue } from '../data/schema
 import { momentDeLaRecuperation } from '../engine/regimeDesBlessures';
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { libelleOuAbsence, refLabel, testSkillLabel } from '../data/schemas/catalogue/libelles';
-import type { QualiteDeRepos } from '../data/schemas/grammaire/valeurs';
+import type { QualiteDeRepos } from '../data/schemas/grammaire/valeurs/enums';
 import { aubeApresNuits, MINUTES_PER_DAY, dayIndex } from '../engine/clock';
 import { caleDuGroupe, differe, reservistesAuCamp, runDailyUpkeep, testDeLaBeteNegligee, testDeLInfection } from './upkeep';
 import { etapesDuTrainDeVie, offrirLeTrainDeVie } from './trainDeVie';
 import { jouerLEntretienDesRoundsEcoules } from './outOfCombatUpkeep';
-import { comptePorteursDeSuite, confierLaSuite, jouerDesOps, jouerLesClotures, MAIN_RENDUE } from './combatEffects';
+import { comptePorteursDeSuite, confierLaSuite, jouerLesClotures } from './effets/suites';
+import { jouerDesOps } from './effets/ops';
+import { MAIN_RENDUE } from './effets/marche';
 import { attendSonDestin } from './combat/hitModifiers';
 import { checkPartyWiped } from './partyWipe';
 import { appliquerLEchecDePrivation, appliquerLeDeDePrivation } from './echecDePrivation';

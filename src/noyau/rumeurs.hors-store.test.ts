@@ -21,7 +21,7 @@ import { lesDesA } from './battleRng.testkit';
 import { conditionCtxDe, totalDesBourses } from './bourseFlow';
 import { carnetEnVue } from './campagne';
 import { draineCascade } from './cascade.testkit';
-import { cloturer } from './combatEffects';
+import { cloturer } from './effets/suites';
 import { avecLaPosition, effectifDeLaCompagnie } from './compagnies';
 import { engage } from './creation/engagement.testkit';
 import { draineLeTourDuBanc } from './equipes.testkit';
@@ -35,7 +35,8 @@ import { entendreUneRumeur } from './rumeursFlow';
 import { gestesDeRumeur, passerLesRumeurs } from './passageDesRumeurs';
 import { COMPTOIR, OBJETS, RANGEES, ROUTE, RUINES, carteAuSite, poserLaTableDesSites } from './sites.testkit';
 import { visiterLeSite } from './sites';
-import { ordreDeLIA, premierTour } from './tourDeCampagne';
+import { ordreDeLIA } from './tourDeCampagne/forces';
+import { premierTour } from './tourDeCampagne/reglage';
 import { CONQUERANTS, REGLAGE } from './tourDeCampagne.testkit';
 import { visiblePlaces, type WorldMap } from './worldMap';
 

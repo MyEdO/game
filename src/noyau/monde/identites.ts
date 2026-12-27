@@ -8,7 +8,7 @@ import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import type { NarratifBlock } from '../../data/schemas/defs-scenes/narratif';
 import { motifEnMot } from '../../data/schemas/grammaire/campagne';
-import type { Sexe } from '../../data/schemas/grammaire/valeurs';
+import type { Sexe } from '../../data/schemas/grammaire/valeurs/apparence';
 
 /** Le couple figé d'un état `heros`. */
 export interface CoupleDIdentite { readonly espece: string; readonly sexe: Sexe }

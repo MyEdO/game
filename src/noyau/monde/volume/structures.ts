@@ -7,7 +7,7 @@ import { WALL_H_M } from '../iso';
 import { shade } from '../../../lib/ombrage';
 import { apparenceDuSegment, facadeAppearance, facadeRegit, type FacadeEdge } from '../facades';
 import { catalogEntry, MISSING_ID, MISSING_TONE, MISSING_TONE_DARK } from './missing';
-import { RELIEF_PART_KEYS } from '../../../data/schemas/defs/structureAppearance';
+import { RELIEF_PART_KEYS } from '../../../data/schemas/defs/scene/structureAppearance';
 
 type ApparenceDeStructure = EntreeVivante<Catalogue['structureAppearance.json'][number]>;
 

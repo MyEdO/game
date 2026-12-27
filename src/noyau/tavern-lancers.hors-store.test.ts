@@ -45,7 +45,7 @@ import { TAVERN_SEQUENCE, type TavernPayload, HABITUE } from './tavernFlow';
 import { mancheDeTaverneClose } from './mancheDeTaverne.testkit';
 import { fixtureText } from '../i18n/fixtureText';
 import type { Combatant } from '../engine/types';
-import type { CascadeStep } from './pendings';
+import type { CascadeStep } from './pendings/cascade';
 import { pnjAuProfil } from './monde/sceneNpc';
 import { avecLesTables, cleDeFixture } from './noyau.testkit';
 import { tablesDuJeu } from './tablesDuJeu';

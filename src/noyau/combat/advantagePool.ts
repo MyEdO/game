@@ -9,7 +9,7 @@ import type { OpsCtx } from '../../engine/ops';
 import { rateSurLocalisationAbsente, type AttackResult } from '../../engine/combat';
 import type { CompteDesCritiques } from '../../engine/critical';
 import { isDoubleRoll } from '../../engine/tests';
-import type { PendingAttack } from '../pendings';
+import type { PendingAttack } from '../pendings/attaque';
 import { entreeDeFait, sourceDuLot, type FaitApplique, type FaitDAvantage } from '../../engine/faits';
 import { campOf } from '../../engine/relations';
 import type { Get } from '../flowTypes';

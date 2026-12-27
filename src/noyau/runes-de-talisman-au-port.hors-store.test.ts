@@ -7,14 +7,15 @@ import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.te
 import { deDeLaPartie, deFixe } from '../engine/dice.testkit';
 import { hasCondition, COND } from '../engine/conditions';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { itemFromTrappingById, recomputeLoadout } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
+import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import { applyOps, type GameOp } from '../engine/ops';
 import { ciblePsy } from '../engine/psych/ciblage';
 import type { Combatant, ItemInstance, QualityInstance } from '../engine/types';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { poserBattleRng } from './battleRng';
 import { draineCascade, poseSansEffet } from './cascade.testkit';
-import { etapesDExpositionHydrique } from './combatEffects';
+import { etapesDExpositionHydrique } from './effets/exposition';
 import { attackEnv, modificateursDeVisibiliteDuTir } from './combat/environnement';
 import type { BattleState } from './etat';
 import { emptyScene } from './monde/scene';

@@ -2,12 +2,12 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { listerDossier } from '../../scripts/guards/lib/lister.mjs';
-import { CIBLES_PAR_RACINE, genreDeCible, type RacineDeCatalogue } from '../noyau/combatEffects';
+import { CIBLES_PAR_RACINE, genreDeCible, type RacineDeCatalogue } from '../noyau/effets/cibles';
 import type { EffectOp } from '../engine/flowCore';
 
 /**
  * CLIQUET de donnée (#1874 C0) : toute feuille `ops` d'une racine de CATALOGUE (`src/data`) porte un `on`
- * de la table de SA racine (`CIBLES_PAR_RACINE`, `noyau/combatEffects.ts`), ou n'en porte pas (défaut =
+ * de la table de SA racine (`CIBLES_PAR_RACINE`, `noyau/effets/cibles.ts`), ou n'en porte pas (défaut =
  * première entrée). Pendant catalogue de `EFFECT_HANDLERS.ops.refs` → `validateScene` pour la scène.
  *
  * La racine se lit au CHAMP de donnée qui porte la feuille — jamais à une liste d'ids. Une feuille qu'aucun

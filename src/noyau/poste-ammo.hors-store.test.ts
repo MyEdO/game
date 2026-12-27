@@ -1,7 +1,8 @@
 import { elanFixe } from '../engine/elan.testkit';
 import { findTrappingById } from '../data';
 import { describe, it, beforeEach, expect } from 'vitest';
-import { compatibleAmmo, selectedAmmo, consumeAmmo } from '../engine/items';
+import { compatibleAmmo, selectedAmmo } from '../engine/items/munitions';
+import { consumeAmmo } from '../engine/items/inventaire';
 import { weaponLoaded, loadRegister } from '../engine/weaponLoad';
 import { resolveVolley } from '../engine/volley';
 import { serveChef } from './monde/shipPostes';

@@ -12,7 +12,7 @@ import { coupleDIdentite, identitesDe, identitesResolues, nommer } from './ident
 import { narratifSchema, type NarratifBlock } from '../../data/schemas/defs-scenes/narratif';
 import { emptyScene } from './scene';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from '../banc.testkit';
-import { runFlow } from '../combatEffects';
+import { runFlow } from '../effets/effets';
 import { newDraft, withSpecies } from '../creation/brouillon';
 import { brouillonAuxJets } from '../creation/remplir.testkit';
 import type { RemplacantEngage } from '../creation/engagement';

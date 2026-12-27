@@ -6,7 +6,7 @@ import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { dataLabel } from '../../data/schemas/dataLabel';
 import { groupMatch, groupesDe } from '../../engine/groups';
 import { campDuJet, entreeDeSansObjet, type EntreeDuJournal } from '../../engine/journal';
-import { itemLabel } from '../../engine/items';
+import { itemLabel } from '../../engine/items/don';
 import { nomDe } from '../../engine/nom';
 import { qualitesQuiServent } from '../../engine/pieceDArmure';
 import { effectiveSize, SIZE_ORDER } from '../../engine/size';

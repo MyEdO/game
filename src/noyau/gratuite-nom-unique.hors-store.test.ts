@@ -19,7 +19,7 @@ import { attaqueNaturelle } from '../engine/creatureAttacks';
 import { testScene } from '../scenes/test-fixture';
 import type { Combatant } from '../engine/types';
 import type { TraitList } from '../engine/statEntry';
-import type { SuiteDeCoup } from './pendings';
+import type { SuiteDeCoup } from './pendings/coup';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { cliquerSurLeCombattant } from './combatOrParty';
 import { PASSE } from './laissezPasser.testkit';

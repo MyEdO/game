@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { createHero } from '../engine/character';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { itemFromTrappingById } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import type { CastResult } from '../engine/magic';
 import type { Combatant, ItemInstance } from '../engine/types';
@@ -17,7 +17,7 @@ import { draineCascade } from './cascade.testkit';
 import { applyCast } from './combat/enchainement';
 import { castTargetBlock } from './combat/incantation';
 import { gesteDIncantation } from './combatSlice';
-import { entityPickables } from './combatEffects';
+import { entityPickables } from './effets/butin';
 import { decorVise } from './monde/decorVise';
 import { gestesDExploration } from './gestesDExploration';
 import { portesDuMobile } from './marcheDuGroupe';

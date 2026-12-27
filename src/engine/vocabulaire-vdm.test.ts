@@ -16,7 +16,7 @@ import { applyOps, type GameOp } from './ops';
 import { spellEffectOps } from './flowCore';
 import { effectiveArmourAt } from './characteristics';
 import { attackDRAdjust, hasQuality, resolveQualities } from './qualities/dispatch';
-import { recomputeLoadout } from './items';
+import { recomputeLoadout } from './items/armesDuPorteur';
 import { easeExposure, corruptionEaseSteps } from './corruption';
 import { findSpellById } from '../data';
 import { durationClockMinutes } from './magic';

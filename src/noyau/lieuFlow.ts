@@ -70,7 +70,8 @@ import { exigeLInterlude } from '../data/schemas/grammaire/mecanique/conditions'
 import type { Flow } from '../data/schemas/defs-scenes/effets';
 import { conclureLaPrise, nomDeLOffreVisee, offreAuNegoce, refusDeLOffre, type PriseDOffre } from './interactionsDExploration';
 import { acheterLaRumeur, cederLaRumeur, payerDUneFaveur } from './passageDesRumeurs';
-import { OCCUPER_LE_TOUR, refusDOrdonner } from './tourDeCampagne';
+import { OCCUPER_LE_TOUR } from './tourDeCampagne/reglage';
+import { refusDOrdonner } from './tourDeCampagne/ordres';
 import { MARCHANDAGE, type SensDuPrix } from '../engine/bargain';
 import { estJete } from '../engine/tests';
 import { fromBrass, type Money } from '../engine/money';
@@ -98,7 +99,8 @@ import {
   type IssueDuNegoce,
   type PrixAu,
 } from './negoceDeCargaison';
-import type { CascadeStep, CascadeStepMeta } from './pendings';
+import type { CascadeStep } from './pendings/cascade';
+import type { CascadeStepMeta } from './pendings/etape';
 import type { BuiltCascadeStep } from './stepBrand';
 import type { Combatant } from '../engine/types';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';

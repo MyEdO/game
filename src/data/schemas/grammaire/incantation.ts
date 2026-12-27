@@ -2,7 +2,8 @@
  *  LDB 46 l.113 ; VDM 02 l.198-215 ; CRB 070 l.45-91 */
 import { z } from 'zod';
 import { nommerChamps } from './meta';
-import { diceSpecSchema, palierSchema } from './valeurs';
+import { diceSpecSchema } from './valeurs/des';
+import { palierSchema } from './valeurs/plages';
 import { idDe } from './ref';
 import { chiffresDuTestSchema } from './sort';
 import { structureDuDomaine } from './interne/domaine';

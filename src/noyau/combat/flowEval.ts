@@ -4,7 +4,7 @@
  * `resolveFlowTest`, jet inline hors-cascade `resolveInlineFlowTest`). SOURCE UNIQUE : la vue d'acteur et
  * le `ConditionCtx` de combat vivent ICI ; la décision du Test, dans `engine/decisionDuTest`.
  *
- * Module FEUILLE : n’importe ni le flux de combat ni `combatEffects` (que des briques engine + le modèle `flow`)
+ * Module FEUILLE : n’importe ni le flux de combat ni `effets/` (que des briques engine + le modèle `flow`)
  * → aucun cycle. Définit l'hôte pur `runPureFlowLines` (`executerFlow`) ; réutilisé par `triggeredEffects` (resolveInlineFlowTest)
  * et `combat/triggeredTest` (resolveFlowTest / simpleTriggeredTestStep).
  */

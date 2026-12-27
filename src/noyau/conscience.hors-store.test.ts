@@ -17,7 +17,7 @@ import { nomDe } from '../engine/nom';
 import { elanFixe } from '../engine/elan.testkit';
 import { engage } from '../engine/engagement';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { itemFromTrappingById } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
 import { gardesDesCommandements } from '../engine/magic';
 import { drFixe } from '../engine/tests.testkit';
 import type { Combatant } from '../engine/types';

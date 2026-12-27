@@ -17,7 +17,7 @@ import type { FaitDuTour } from '../engine/journal';
 import type { WorldMap } from './worldMap';
 import type { Scene } from './monde/scene';
 import type { ProfilDeCompagnie } from './profilsDeCompagnie';
-import type { OrdreDeCampagne, ReglageDuTour } from './tourDeCampagne';
+import type { OrdreDeCampagne, ReglageDuTour } from './tourDeCampagne/etat';
 import type { Partie } from './partie';
 
 export const [A, B, C, D, E] = ['a', 'b', 'c', 'd', 'e'].map((id) => lieuDeTest(`tour-${id}`));

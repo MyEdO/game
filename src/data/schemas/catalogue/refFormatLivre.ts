@@ -4,7 +4,8 @@ import type { CharKey, Difficulty, QualityInstance } from '../../../engine/types
 import { t } from '../../../i18n';
 import type { RefASpecialisation, RefDesignee } from '../grammaire/ref';
 import { ARG_JOKER, traitAdmet, type TraitPose } from '../grammaire/reference';
-import { difficultySchema, type SpecsSource } from '../grammaire/valeurs';
+import { difficultySchema } from '../grammaire/valeurs/difficulte';
+import { type SpecsSource } from '../grammaire/valeurs/sources';
 import { entreeDe, type Catalogue } from './catalogue';
 
 export type SkillRef = RefASpecialisation & { value: number };

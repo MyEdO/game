@@ -12,7 +12,8 @@ import { effectiveChar } from '../engine/characteristics';
 import { elanDe } from '../engine/elan';
 import { elanFixe } from '../engine/elan.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { itemFromTrappingById, recomputeLoadout } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
+import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import { castingBaseValue, incantationArcane } from '../engine/magic';
 import { drFixe } from '../engine/tests.testkit';
 import type { Combatant } from '../engine/types';
@@ -22,7 +23,8 @@ import { draineCascade } from './cascade.testkit';
 import { emptyScene } from './monde/scene';
 import { refusDuLancer } from './combat/incantation';
 import { deDeCombat } from './ouvertureDuTour.testkit';
-import type { CascadeStep, PendingCast } from './pendings';
+import type { CascadeStep } from './pendings/cascade';
+import type { PendingCast } from './pendings/incantation';
 
 const SOURCE = { book: 'livre-de-base', page: 1 };
 const sort = (id: string, champs: object) => ({

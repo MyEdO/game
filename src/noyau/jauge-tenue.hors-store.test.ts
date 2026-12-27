@@ -12,7 +12,7 @@ import { evalCondition } from '../engine/flowCore';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { applyOps, charDRBonusOf, entreeSansObjet, opSansObjet, type GameOp } from '../engine/ops';
 import { sommeDesModificateursDR, type Combatant } from '../engine/types';
-import { zonesDeLEcran } from '../hote/ecran';
+import { zonesDeLEcran } from '../hote/ecran/ensemble';
 import { fenetreADessiner } from '../hote/gestes';
 import { redigerLEntree } from '../hote/journal';
 import { projeter } from '../hote/projection';

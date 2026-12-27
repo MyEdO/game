@@ -11,7 +11,7 @@ import { idDeFixture } from '../data/idDeFixture.testkit';
 import { adresseDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { rangeesDesSites, type RangeeDeSite } from '../data/schemas/catalogue/sites';
-import { rangee } from '../data/schemas/defs/sites';
+import { rangee } from '../data/schemas/defs/lieux/sites';
 import type { ActivityDef } from '../engine/activities';
 import { GUILDE } from '../engine/factionsDeTest.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';

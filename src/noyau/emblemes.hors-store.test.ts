@@ -3,7 +3,7 @@ import { emblemeDuPorteur } from './index';
 import { emblemeDe } from './equipementDessine';
 import { ficheDEntite } from './monde/sceneNpc';
 import { sceneEntitySchema } from '../data/schemas/defs-scenes/scene';
-import { entityAppearanceSchema } from '../data/schemas/grammaire/valeurs';
+import { entityAppearanceSchema } from '../data/schemas/grammaire/valeurs/apparence';
 import { creatures } from '../data';
 import { setDataset } from '../data/overrides';
 import { jugerSousCatalogue } from '../data/schemas/catalogue/references';

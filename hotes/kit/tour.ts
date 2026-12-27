@@ -1,5 +1,6 @@
 /** Le socle du tour manuel, posé par l'hôte sous le plateau vivant. MyEdO/game#5236, #5742, #5209 */
-import type { ZonesDeLEcran, ZonesDeLaSuite } from '../../src/hote/ecran';
+import type { ZonesDeLEcran } from '../../src/hote/ecran/zones';
+import type { ZonesDeLaSuite } from '../../src/hote/ecran/ensemble';
 import type { Bouton, Choix, Curseur, Element, Entite, Jauge, Jet, Ligne, Puce } from '../../src/hote/elements';
 import { aLaPlace, auxPlaces, CADRES, fenetreDuBas, menuDeGestes, place, PLACES, rondDeFin, type AuxPlaces } from './ecran';
 import {

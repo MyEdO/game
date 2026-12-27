@@ -9,7 +9,7 @@
  * conteneur de fonctions et d'accesseurs : une famille de tables tirables reste un accesseur vivant
  * (#1692), si bien qu'une donnée éditée au Codex se relit à chaque tirage.
  */
-import type { Cloture } from './pendings';
+import type { Cloture } from './pendings/cloture';
 import type { CombatHook } from './combatHooks';
 import type { HitModifier } from './combat/hitModifiers';
 import type { ClotureApplier, TablesDuJeu } from './tablesPosees';
@@ -30,7 +30,7 @@ import { TABLES as journeeEnSelle } from './journeeEnSelle';
 import { TABLES as rencontresDeVoyage } from './rencontresDeVoyage';
 import { TABLES as restFlow } from './restFlow';
 import { TABLES as rituelFlow } from './rituelFlow';
-import { TABLES as seaVoyageFlow } from './seaVoyageFlow';
+import { TABLES as voyageEnMer } from './voyageEnMer/tables';
 import { TABLES as combatArea } from './combatArea';
 import { TABLES as combatManeuvers } from './combatManeuvers';
 import { TABLES as encounterPsychFlow } from './encounterPsychFlow';
@@ -40,7 +40,7 @@ import { TABLES as poursuiteDuCombat } from './poursuiteDuCombat';
 import { TABLES as poursuiteComplexe } from './poursuiteComplexe';
 import { TABLES as poursuiteDuDesengage } from './poursuiteDuDesengage';
 import { TABLES as poursuiteParObstacles } from './poursuiteParObstacles';
-import { TABLES as combatEffects } from './combatEffects';
+import { TABLES as effets } from './effets/etapes';
 import { TABLES as corruptionFlow } from './corruptionFlow';
 import { TABLES as rollSeam } from './rollSeam';
 import { TABLES as conduiteDeCoque } from './conduiteDeCoque';
@@ -68,7 +68,7 @@ import { TABLES as noyade } from './noyade';
 import { TABLES as evasionFlow } from './evasionFlow';
 import { TABLES as verrous } from './verrous';
 import { TABLES as seaActivities } from './seaActivities';
-import { TABLES as interludeFlow } from './interludeFlow';
+import { TABLES as interlude } from './interlude/cloture';
 import { TABLES as instructionDeDestinee } from './instructionDeDestinee';
 import { TABLES as paieDesAmbitions } from './paieDesAmbitions';
 import { TABLES as portFlow } from './portFlow';
@@ -102,7 +102,7 @@ import { TABLES as chefs } from './chefs';
 import { TABLES as accords } from './accords';
 import { TABLES as siegesDuTour } from './siegesDuTour';
 import { TABLES as sortDesCaptifs } from './sortDesCaptifs';
-import { TABLES as tourDeCampagne } from './tourDeCampagne';
+import { TABLES as tourDeCampagne } from './tourDeCampagne/actions';
 import { TABLES as interactionsDExploration } from './interactionsDExploration';
 import { TABLES as lienDeLaBete } from './lienDeLaBete';
 import { TABLES as lieuFlow } from './lieuFlow';
@@ -163,7 +163,7 @@ function assembler() {
     chargeDeChoc.appliers,
     cibleAcquise.appliers,
     combatArea.appliers,
-    combatEffects.appliers,
+    effets.appliers,
     combatFlow.appliers,
     combatManeuvers.appliers,
     conduiteDeCoque.appliers,
@@ -190,7 +190,7 @@ function assembler() {
     ecrasement.appliers,
     incendieDeCoque.appliers,
     reparationEnRoute.appliers,
-    interludeFlow.appliers,
+    interlude.appliers,
     intrigueFlow.appliers,
     jaugesALaPorte.appliers,
     journeeEnSelle.appliers,
@@ -222,7 +222,7 @@ function assembler() {
     rollSeam.appliers,
     roundHooks.appliers,
     seaActivities.appliers,
-    seaVoyageFlow.appliers,
+    voyageEnMer.appliers,
     shipManeuver.appliers,
     shipwreck.appliers,
     sites.appliers,
@@ -248,7 +248,7 @@ function assembler() {
   );
   const clotures = disjointes('clotures',
     airVoyageFlow.clotures,
-    combatEffects.clotures,
+    effets.clotures,
     combatFlow.clotures,
     combatManeuvers.clotures,
     combatSlice.clotures,
@@ -262,7 +262,7 @@ function assembler() {
     entreeEnScene.clotures,
     horloge.clotures,
     interactionsDExploration.clotures,
-    interludeFlow.clotures,
+    interlude.clotures,
     intrigueFlow.clotures,
     issueDeCombat.clotures,
     landMarketFlow.clotures,
@@ -276,7 +276,7 @@ function assembler() {
     pursuitFlow.clotures,
     restFlow.clotures,
     rituelFlow.clotures,
-    seaVoyageFlow.clotures,
+    voyageEnMer.clotures,
     sites.clotures,
     siegesDuTour.clotures,
     sortDesCaptifs.clotures,
@@ -289,23 +289,23 @@ function assembler() {
   const generateursDEtal = disjointes('generateursDEtal', portFlow.generateursDEtal, landMarketFlow.generateursDEtal, merchantFlow.generateursDEtal, lieuFlow.generateursDEtal, possessionsFlow.generateursDEtal) satisfies TablesDuJeu['generateursDEtal'];
   return {
     appliers,
-    annonces: disjointes('annonces', combatFlow.annonces, interludeFlow.annonces, merchantFlow.annonces, portFlow.annonces, landMarketFlow.annonces, lieuFlow.annonces),
+    annonces: disjointes('annonces', combatFlow.annonces, interlude.annonces, merchantFlow.annonces, portFlow.annonces, landMarketFlow.annonces, lieuFlow.annonces),
     plis: disjointes('plis', combatFlow.plis),
     critiques: disjointes('critiques', combatFlow.critiques),
     politiquesDeGarde: disjointes('politiquesDeGarde', combatFlow.politiquesDeGarde, corruptionFlow.politiquesDeGarde),
-    reglesDeSucces: disjointes('reglesDeSucces', seaVoyageFlow.reglesDeSucces),
-    issuesDeTestEtendu: disjointes('issuesDeTestEtendu', seaActivities.issuesDeTestEtendu, reparationFlow.issuesDeTestEtendu, ecritureDeParchemin.issuesDeTestEtendu, prismeDePouvoir.issuesDeTestEtendu, evasionFlow.issuesDeTestEtendu, combatEffects.issuesDeTestEtendu, verrous.issuesDeTestEtendu),
+    reglesDeSucces: disjointes('reglesDeSucces', voyageEnMer.reglesDeSucces),
+    issuesDeTestEtendu: disjointes('issuesDeTestEtendu', seaActivities.issuesDeTestEtendu, reparationFlow.issuesDeTestEtendu, ecritureDeParchemin.issuesDeTestEtendu, prismeDePouvoir.issuesDeTestEtendu, evasionFlow.issuesDeTestEtendu, effets.issuesDeTestEtendu, verrous.issuesDeTestEtendu),
     tablesTirables: disjointes('tablesTirables', combatFlow.tablesTirables),
     famillesTirables: [
       ...airVoyageFlow.famillesTirables,
-      ...combatEffects.famillesTirables,
+      ...effets.famillesTirables,
       ...combatFlow.famillesTirables,
       ...corruptionFlow.famillesTirables,
       ...creationEnCours.famillesTirables,
       ...critiqueDeNavire.famillesTirables,
       ...incendieDeCoque.famillesTirables,
       ...integrite.famillesTirables,
-      ...interludeFlow.famillesTirables,
+      ...interlude.famillesTirables,
       ...intrigueFlow.famillesTirables,
       ...journeeEnSelle.famillesTirables,
       ...maladiesALaPorte.famillesTirables,
@@ -316,7 +316,7 @@ function assembler() {
       ...restFlow.famillesTirables,
       ...riverVoyageFlow.famillesTirables,
       ...rumeursDeCommerce.famillesTirables,
-      ...seaVoyageFlow.famillesTirables,
+      ...voyageEnMer.famillesTirables,
       ...sites.famillesTirables,
       ...tavernFlow.famillesTirables,
       ...travelFlow.famillesTirables,
@@ -336,7 +336,7 @@ function assembler() {
     departages: sequenceCore.departages,
     effetsDePot: sequenceCore.effetsDePot,
     lancers: sequenceCore.lancers,
-    interruptionsDePeril: disjointes('interruptionsDePeril', travelFlow.interruptionsDePeril, seaVoyageFlow.interruptionsDePeril),
+    interruptionsDePeril: disjointes('interruptionsDePeril', travelFlow.interruptionsDePeril, voyageEnMer.interruptionsDePeril),
     generateursDEtal,
   } satisfies TablesDuJeu;
 }

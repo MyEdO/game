@@ -10,7 +10,7 @@ import { mouvementDeMarche } from './mount';
 import { sceneMetresPerTile } from '../geometry/grid';
 import type { Combatant } from '../engine/types';
 import { nomDe } from '../engine/nom';
-import type { CascadeStep } from './pendings';
+import type { CascadeStep } from './pendings/cascade';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });

@@ -1,11 +1,11 @@
 /** L'intrigue d'un objectif aux zones du carnet : ce que l'intrigant sait, et la raison qui ferme chaque acte. HEPG 51 ; MyEdO/game#7489 */
 import { expect, it } from 'vitest';
 import { ouvrirLeBanc } from '../noyau/banc.testkit';
-import { applyEffects } from '../noyau/combatEffects';
+import { applyEffects } from '../noyau/effets/effets';
 import { emptyNarratif } from '../noyau/monde/campaignNarratif';
 import { emptyScene } from '../noyau/monde/scene';
 import type { Element, Entite } from './elements';
-import { zonesDeLEcran } from './ecran';
+import { zonesDeLEcran } from './ecran/ensemble';
 import { fenetreADessiner } from './gestes';
 import { projeter } from './projection';
 

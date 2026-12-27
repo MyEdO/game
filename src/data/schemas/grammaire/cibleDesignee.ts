@@ -11,7 +11,7 @@ import { tenantDeFactionSchema } from './faction';
 import { nommerChamps, nommerNoeud } from './meta';
 import { ref } from './ref';
 import { LIEUX_DU_PROJET } from './route';
-import { enumNomme } from './valeurs';
+import { enumNomme } from './valeurs/enums';
 
 /** Ce que peut être la cible qu'une Activité fait désigner (`ActivityDef.designe`). */
 export const natureDeCibleSchema = enumNomme({ personne: 'Une personne', lieu: 'Un lieu', faction: 'Une faction' });

@@ -13,7 +13,7 @@ import { defautsIgnoresDe, reglesIgnorees, talentDamageBonus, type Circonstances
 import { combattantDeTest } from './combattantDeTest.testkit';
 import { poserLEtat, stacks, sourcesDAvantage } from './conditions';
 import { jeuDeCritique, resolveCritique } from './critical';
-import { ignoredArmourAP } from './items';
+import { ignoredArmourAP } from './items/armure';
 import type { Coeur } from './modeleDeProgression';
 import { incomingAttackLines } from './ops';
 import { dangerousNine, hasQuality } from './qualities/dispatch';

@@ -23,7 +23,7 @@ import { hasCondition, poserLEtat } from '../engine/conditions';
 import type { Combatant, Weapon } from '../engine/types';
 import { fixtureText } from '../i18n/fixtureText';
 import type { EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
-import type { ActeDeRisque } from '../data/schemas/grammaire/valeurs';
+import type { ActeDeRisque } from '../data/schemas/grammaire/valeurs/plages';
 import { jeterLeD100 } from './battleRng.testkit';
 import { PASSE } from './laissezPasser.testkit';
 

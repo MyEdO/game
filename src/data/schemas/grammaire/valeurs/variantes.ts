@@ -1,0 +1,99 @@
+import { nommerChamps, metaDesChamps } from '../meta';
+import type { MetaDesChamps } from '../meta';
+import { tableTotale } from '../../../../lib/tableTotale';
+import { z } from 'zod';
+import { idDe } from '../ref';
+import { marquerProduit } from '../interne/produits';
+import { coeurSchema, enumNomme } from './enums';
+
+/**
+ * Valeur d'une règle optionnelle du registre `OPTIONAL_RULES` (`src/engine/policy.ts`) SANS sa règle, dont
+ * `RuleValue` dérive ; la valeur d'UNE règle, que rend `rule(id)`, est `ValeurDeRegle[id]` (`_ids.generated.ts`).
+ */
+export const ruleValueSchema = z.union([z.boolean(), z.number(), z.string()]);
+
+/** Garde d'une variante RÉGLÉE : le cœur de règles de la partie (`coeurSchema`), la règle optionnelle visée
+ *  (`OPTIONAL_RULES`, `src/engine/policy.ts`) et sa valeur attendue (`equals`, défaut `true`) ; chaque champ présent est
+ *  une condition, et la garde en porte au moins une. #563 #1816 */
+export const variantWhenSchema = nommerChamps(z.strictObject({
+  coeur: coeurSchema.optional(),
+  blessures: enumNomme({ coeur: 'Livre de base du cœur', aa: 'Aux Armes' }).optional(),
+  rule: idDe('regleOptionnelle').optional(),
+  equals: ruleValueSchema.optional(),
+}).superRefine((w, ctx) => {
+  if (w.coeur === undefined && w.rule === undefined && w.blessures === undefined) ctx.addIssue({ code: 'custom', message: 'condition vide : nommer un cœur (`coeur`), un régime (`blessures`) ou une règle (`rule`)' });
+  if (w.equals !== undefined && w.rule === undefined) ctx.addIssue({ code: 'custom', path: ['equals'], message: '`equals` sans `rule` : la valeur attendue nomme sa règle' });
+}), { coeur: { label: 'cœur' }, blessures: { label: 'règles de blessures en vigueur' }, rule: { label: "règle" }, equals: { label: "égalité" } });
+
+/**
+ * Fabrique de VARIANTE d'un dataset (#563/#564, #1816). Une variante est un PATCH PARTIEL de l'entrée, TYPÉ PAR SON
+ * DATASET et RESTREINT à la liste blanche `resolved` des champs qu'il admet ; `document()` la compose depuis l'option
+ * `variantes` d'un def (`grammaire/document.ts`). Chaque lecteur lit l'entrée EFFECTIVE du catalogue composé
+ * (`entreeDe`, `composer`), jamais la fiche de base : un champ admis lu sur la fiche de base ferait diverger
+ * l'affichage et le moteur.
+ *
+ * Sémantique de fusion : REPLACE par champ DÉCLARÉ, au premier niveau (`entreeEffective`, `src/engine/variantes.ts`) :
+ * un champ absent de la variante est hérité de l'entrée de base, un champ présent remplace celui de base EN ENTIER (le
+ * livre republie l'entrée entière). `desc`/`source` d'une variante portent la règle stricte 5 (verbatim + folio) comme
+ * l'ancre ; `folioIntegrity.mjs` les découvre à toute profondeur (#563).
+ *
+ * `exigees` : les champs qu'une variante COMPLÈTE déclare tous, `null` disant le champ absent de l'entrée effective ;
+ * une variante qui en omet un ne se charge pas (#6165). `nullables` : les champs qu'elle PEUT déclarer `null` sans les
+ * devoir (`maison` d'une variante complète : l'entrée exige sa redéclaration quand la base le porte, #7047).
+ */
+export function variantOf<T extends z.ZodRawShape, K extends Extract<keyof T, string>>(
+  entrySchema: z.ZodObject<T>,
+  resolved: readonly K[],
+  exigees: readonly K[] = [],
+  nullables: readonly K[] = [],
+) {
+  const mask = tableTotale(resolved, () => true);
+  const noms = metaDesChamps(entrySchema, { exigees: true });
+  const final = marquerProduit(
+    (entrySchema.pick(mask as Parameters<typeof entrySchema.pick>[0]) as unknown as z.ZodObject<Pick<T, K>>).partial()
+      .extend(tableTotale([...exigees, ...nullables], (cle) => {
+        const champ = entrySchema.shape[cle] as unknown as z.ZodType;
+        return (champ instanceof z.ZodOptional ? champ.unwrap() as z.ZodType : champ).nullable().optional();
+      }))
+      .extend({ when: variantWhenSchema })
+      .superRefine((v, ctx) => {
+        const manquantes = exigees.filter((cle) => !(cle in v));
+        if (manquantes.length) ctx.addIssue({ code: 'custom', message: `variante incomplète : déclare ${manquantes.join(', ')} (\`null\` : absent)` });
+      }),
+    'variantOf',
+    'variante',
+    tableTotale(resolved, (cle) => entrySchema.shape[cle]),
+  );
+  return nommerChamps(final, {
+    ...tableTotale(resolved, cle => noms[cle]),
+    when: { label: 'condition' },
+  } as MetaDesChamps<typeof final.shape>);
+}
+
+/**
+ * Recette de détail de surface (`DetailRecipe`, `src/data/schemas/materials.types.ts`) — portée par le champ
+ * optionnel `detail` de 2 datasets d'apparence (`terrains.json` et `structureAppearance.json`). Reflet
+ * STRICT de l'interface TS (mêmes sous-objets/champs requis).
+ */
+export const detailRecipeSchema = nommerChamps(z.strictObject({
+  courses: nommerChamps(z
+    .strictObject({
+      hM: z.number(),
+      joint: z.string(),
+      jointW: z.number(),
+      stagger: z.number().optional(),
+      blockWM: z.tuple([z.number(), z.number()]).optional(),
+      edgeWobble: z.number().optional(),
+      paletteVar: z.number().optional(),
+    }), { hM: { label: "hauteur en mètres" }, joint: { label: "joint" }, jointW: { label: "largeur du joint" }, stagger: { label: "décalage des rangs" }, blockWM: { label: "largeur de bloc en mètres" }, edgeWobble: { label: "irrégularité des arêtes" }, paletteVar: { label: "variation de palette" } })
+    .optional(),
+  timber: nommerChamps(z
+    .strictObject({
+      postEveryM: z.number(),
+      braces: z.enum(['X', 'V']).optional(),
+      wM: z.number(),
+      color: z.string(),
+    }), { postEveryM: { label: "espacement des poteaux" }, braces: { label: "consoles" }, wM: { label: "largeur en mètres" }, color: { label: "couleur" } })
+    .optional(),
+  tintVar: z.number().optional(),
+}), { courses: { label: "rangs" }, timber: { label: "charpente" }, tintVar: { label: "variation de teinte" } });

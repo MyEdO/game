@@ -75,7 +75,7 @@ import type { ConsequenceDeManiement } from '../data/schemas/trappings.types';
 import { regimeDesBlessures } from './regimeDesBlessures';
 import { testSkillLabel } from '../data/schemas/catalogue/libelles';
 import { groupeDeLArme } from '../data/schemas/catalogue/objets';
-import type { PorteeDAssaut } from '../data/schemas/grammaire/valeurs';
+import type { PorteeDAssaut } from '../data/schemas/grammaire/valeurs/enums';
 import type { SujetDuJet } from '../data/schemas/grammaire/mecanique/valeursDOp';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
 import type { coteDeCoqueSchema } from '../data/schemas/grammaire/localisation';
@@ -170,22 +170,16 @@ import {
 } from './size';
 import type { MitigationDesBlessures } from './faits';
 import type { ChiffresDuCoup, EntreeDuCoup } from './journal';
-import {
-  paIgnoresParLaTouche,
-  type JetPourToucher,
-  activeLoadout,
-  porteeDeTir,
-  mainsNuesDe,
-  buildWeapon,
-  damageArmour,
-  casserLaPieceBaclee,
-  estUneVraieArme,
-  fixeeALaMain,
-  isOffHandEligible,
-  isUnarmed,
-  type TrappingResolver,
-  appliquerProfilDuTrait,
-} from './items';
+import { paIgnoresParLaTouche, type JetPourToucher } from './items/armure';
+import { activeLoadout } from './items/lots';
+import { porteeDeTir } from './items/munitions';
+import { mainsNuesDe, estUneVraieArme } from './items/armesDuPorteur';
+import { buildWeapon, isUnarmed } from './items/arme';
+import { damageArmour, casserLaPieceBaclee } from './items/usure';
+import { fixeeALaMain } from './items/naissance';
+import { isOffHandEligible } from './items/maniement';
+import { type TrappingResolver } from '../data/schemas/trappings.types';
+import { appliquerProfilDuTrait } from './items/profilEffectif';
 import { qualityInstance } from '../data/schemas/catalogue/objets';
 import { assautFausse, incomingAttackLines } from './ops';
 import { blessuresApresAbsorption, incomingDamageNullified } from './mitigation';

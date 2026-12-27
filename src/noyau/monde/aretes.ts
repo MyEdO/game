@@ -10,7 +10,7 @@ import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { entreeDe, entreeDeLaCollection, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { isDoorEdgeStructure } from '../../engine/structures';
 import type { EntreeVivante } from '../../data/schemas/datasets';
-import type { RectDeCases } from '../../data/schemas/grammaire/valeurs';
+import type { RectDeCases } from '../../data/schemas/grammaire/valeurs/plan';
 import { apparenceDArete, edgeKey, facadeEdges } from './facades';
 import { walkNeighbors, type Pt } from './path';
 import { inMapBounds } from './zones';

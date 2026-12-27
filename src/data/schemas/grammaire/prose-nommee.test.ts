@@ -28,7 +28,7 @@ import { coDescendre, descendre, enfantsDe, declarationDEnfants, defDe } from '.
 import { fautesProseFinale, classificationsProseLocale } from '../../../../scripts/guards/lib/proseNommee.mjs';
 import { readCorpus } from '../../../../scripts/guards/lib/sourceCorpus.mjs';
 import { resolve } from 'node:path';
-import { couleurHexSchema } from './valeurs';
+import { couleurHexSchema } from './valeurs/apparence';
 import { refOuSpec } from './ref';
 import { detenteur } from '../../../lib/detenteur.testkit';
 import { unionDuNoeud } from '../../../noyau/codex/editFields';

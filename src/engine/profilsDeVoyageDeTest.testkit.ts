@@ -22,7 +22,7 @@ import { composer, entreeDe, type Catalogue } from '../data/schemas/catalogue/ca
 import type { IdsParEspace } from '../data/schemas/_ids.generated';
 import type { Coeur } from './modeleDeProgression';
 import { garanti } from '../lib/garanti';
-import { saisonSchema } from '../data/schemas/grammaire/valeurs';
+import { saisonSchema } from '../data/schemas/grammaire/valeurs/meteo';
 import type { ProfilDeVoyage, SaisonDeMeteo, Season } from './travelStages';
 import type { DiceSpec } from './dice';
 

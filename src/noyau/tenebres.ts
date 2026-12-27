@@ -9,7 +9,7 @@ import { entreeDe, type EntreeDuDataset } from '../data/schemas/catalogue/catalo
 import { dataLabel } from '../data/schemas/dataLabel';
 import { sceneMetresPerTile } from '../geometry/grid';
 import { routeTriggeredTest } from './combat/triggeredTest';
-import { drainPendingLog } from './combatEffects';
+import { drainPendingLog } from './effets/journal';
 import { journaliser } from './combatLog';
 import type { EtatDeJeu, Jeu } from './etat';
 import type { Get, Set } from './flowTypes';

@@ -18,8 +18,8 @@ import {
 import { dieStep, pushDie } from './rollSeam';
 import { spyApplier } from './cascade.testkit';
 import { avecLesTables, cleDeFixture } from './noyau.testkit';
-import { WORLD_STEP_OWNER } from './pendings';
-import type { CascadeStep } from './pendings';
+import { WORLD_STEP_OWNER } from './pendings/cascade';
+import type { CascadeStep } from './pendings/cascade';
 import { deDeLaTableTiree } from '../engine/tables';
 
 let banc: Banc;

@@ -13,7 +13,7 @@ import { testScenarios } from '../scenes/test-scenarios';
 import { campagneDeTest } from '../scenes/fixtures/contenuDuCommun';
 import { poserLaCampagne } from './campagne.testkit';
 import { campagneDuJeu, paquetDuJeu } from './campagneLivree';
-import { applyEffects, EFFECT_HANDLERS } from './combatEffects';
+import { applyEffects, EFFECT_HANDLERS } from './effets/effets';
 import { actorIn } from './monde/combatants';
 import { memoByRef } from './monde/sceneMemo';
 import { emptyScene, type Scene } from './monde/scene';

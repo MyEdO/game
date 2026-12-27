@@ -10,7 +10,7 @@ import { enregistrerEntree, supprimerEntree, type Enregistrement } from './ateli
 import { ancetreDeSonDe, designations, entreesDeLaCategorie, validateEntry, type EcritureDEnTete, type PaquetLu } from './schemas/catalogue/atelier';
 import { bibliothequeDe } from './schemas/catalogue/catalogue';
 import { reperesDuParse } from './schemas/grammaire/ref';
-import { rangee } from './schemas/defs/mutationTables';
+import { rangee } from './schemas/defs/sante/mutationTables';
 import { validateDataset } from './schemas/validate';
 import { projetSchema } from './schemas/defs-scenes/projet';
 import { versDisque } from './schemas/grammaire/prose';

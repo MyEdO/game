@@ -17,7 +17,7 @@ import { testScene } from '../scenes/test-fixture';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { poserBattleRng } from './battleRng';
 import { draineEtapes } from './cascade.testkit';
-import { runFlow } from './combatEffects';
+import { runFlow } from './effets/effets';
 import { jouerLesFinsDEffet } from './combat/triggeredTest';
 import { combatReduit, heroDuDuel } from './combatDeTest.testkit';
 import { doAttack } from './combat/enchainement';

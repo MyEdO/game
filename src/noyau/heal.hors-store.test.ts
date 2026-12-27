@@ -1,5 +1,5 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { itemFromTrappingById } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
 import { elanFixe } from '../engine/elan.testkit';
 import { nomDe } from '../engine/nom';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
@@ -7,7 +7,7 @@ import { catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc, type Banc, partieDuBan
 import { creditBourse } from './bourseFlow';
 import { ouvrirLeMedecin } from './medicFlow';
 import { reglageDuChoixDeFenetre } from './choixDeFenetre';
-import { applyEffects } from './combatEffects';
+import { applyEffects } from './effets/effets';
 import { finalizeBattle } from './combat/finDeCombat';
 import { avanceEtapeCascade, draineCascade, poseSurDeNonTombe, tomberLesDes } from './cascade.testkit';
 import { MINUTES_PER_DAY } from '../engine/clock';

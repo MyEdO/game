@@ -15,7 +15,7 @@ import { effectiveChar } from '../engine/characteristics';
 import { hasTrait } from '../engine/traits/dispatch';
 import { sansVoix } from '../engine/voix';
 import type { Combatant, ItemInstance } from '../engine/types';
-import { itemFromTrappingById } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { texteAuJournal } from '../hote/journal';
 import { lesDesA } from './battleRng.testkit';

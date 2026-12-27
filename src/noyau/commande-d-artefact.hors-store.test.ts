@@ -11,7 +11,7 @@ import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 import { avecLaPosition } from './compagnies';
 import { seedBattleRng } from './battleRng';
 import { COUTS_DE_L_INTERLUDE, refusDuChoix, reglageDuChoixDeFenetre } from './choixDeFenetre';
-import { refusDeLaComposition } from './verdictsDInterlude';
+import { refusDeLaComposition } from './verdictsDInterlude/composition';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { createHero } from '../engine/character';

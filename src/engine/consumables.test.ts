@@ -5,7 +5,7 @@ import { isConsumable, dureeDeLUsage, bakeConsumableFlow, consumableOps } from '
 import { type Flow } from './flowCore';
 import { catalogueDeTest, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
-import { itemFromTrappingById } from './items';
+import { itemFromTrappingById } from './items/gabarit';
 import { valeurAuxDes } from './formule';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
 

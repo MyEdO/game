@@ -14,7 +14,7 @@ import { createHero } from '../../../src/engine/character';
 import { etablissementDeTest, lieuDeTest } from '../../../src/engine/lieuDeTest.testkit';
 import { cleDuNoeud } from '../../../src/data/schemas/grammaire/lieu';
 import { composerLeJeu } from '../../../src/hote/catalogue';
-import { applyEffects } from '../../../src/noyau/combatEffects';
+import { applyEffects } from '../../../src/noyau/effets/effets';
 import { bourseOf, withBourseMoney } from '../../../src/engine/bourse';
 import { fromBrass, toBrass } from '../../../src/engine/money';
 import type { GameOp } from '../../../src/engine/ops';

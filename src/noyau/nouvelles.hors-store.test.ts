@@ -10,7 +10,7 @@ import { avecLaPosition } from './compagnies';
 import { engage } from './creation/engagement.testkit';
 import { nouvellesDuMonde } from './nouvelles';
 import { COMPTOIR, RUINES, carteAuSite, poserLaTableDesSites } from './sites.testkit';
-import { premierTour } from './tourDeCampagne';
+import { premierTour } from './tourDeCampagne/reglage';
 import { REGLAGE } from './tourDeCampagne.testkit';
 
 poserLaTableDesSites();

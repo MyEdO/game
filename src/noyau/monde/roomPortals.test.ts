@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { emptyScene, isWalkable, setDoorOpen, setDoorRevealed, setStructureDown, type Scene, type WallSeg } from './scene';
 import { portalsForParty, portalsFromRooms, roomPortals, type RoomPortal } from './roomPortals';
 import { pathTo, walkNeighbors, tileKey, type Pt } from './path';
-import { effectiveArchitecture } from '../sceneEdit';
+import { effectiveArchitecture } from '../sceneEdit/toitures';
 import { massFootprintCells } from './buildings';
 import { isRoomZone, occupiedRoomIds, roomsByTile } from './rooms';
 import { PIECES_DU_RELAIS, relaisAEtage } from '../../scenes/fixtures/plans.testkit';

@@ -10,7 +10,7 @@ import { fateSaveOptions } from '../../engine/fortune';
 import { etapesDeLaFenetre } from '../cascade';
 import type { CritiqueSuspendu, Jeu } from '../etat';
 import type { Get, Set as SetFn } from '../flowTypes';
-import type { EffetDuCoup } from '../pendings';
+import type { EffetDuCoup } from '../pendings/suiteDuCoup';
 
 type Fenetre = NonNullable<Jeu['pendingFateSave']>;
 export type FenetreDuCoup = Extract<Fenetre, { source: 'hit' }>;

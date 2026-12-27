@@ -2,7 +2,7 @@ import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from '../banc.testkit';
 import { creditBourse } from '../../noyau/bourseFlow';
-import { runFlow } from '../../noyau/combatEffects';
+import { runFlow } from '../effets/effets';
 import { seedBattleRng } from '../../noyau/battleRng';
 import { hasTalent } from '../../engine/magic';
 import type { SkillInstance } from '../../engine/types';

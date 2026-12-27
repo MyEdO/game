@@ -12,7 +12,7 @@ import { ouvrirLeBanc, type Banc } from '../noyau/banc.testkit';
 import { startCascade, stepInteraction } from '../noyau/cascade';
 import { choiceStep, monoStep, quantityStep } from '../noyau/rollSeam';
 import { cleDeFixture } from '../noyau/noyau.testkit';
-import type { CascadeStep } from '../noyau/pendings';
+import type { CascadeStep } from '../noyau/pendings/cascade';
 import { fenetreADessiner } from './gestes';
 
 let banc: Banc;

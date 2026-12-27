@@ -1,6 +1,7 @@
 import { isDeepStrictEqual } from 'node:util';
 import { adresseDeCreation } from './engine/adresseDeCreation';
-import { gesteDuFormulaire, zonesDeLEditeur } from './hote/editeur';
+import { gesteDuFormulaire } from './hote/editeur/gestes';
+import { zonesDeLEditeur } from './hote/editeur/vues';
 import type { Bouton } from './hote/elements';
 import { editer, sceneEditee, type Segment, type SessionDEdition } from './noyau/index';
 import { auChemin, estObjet } from './lib/objet.mjs';

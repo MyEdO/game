@@ -24,15 +24,11 @@ import { findTableEntry } from './tables';
 import { garanti } from '../lib/garanti';
 import { ecrireLesGrimoires } from './grimoire';
 import { domainesRetenus, retenirLeSort } from './grimoire';
-import {
-  armuresSousLesRegles,
-  contexteDeNaissanceDObjet,
-  recomputeLoadout,
-  emptyArmour,
-  ensureDefaultLoadout,
-  rapprocherDesMutations,
-  resoudreLesDotations,
-} from './items';
+import { armuresSousLesRegles, recomputeLoadout, ensureDefaultLoadout } from './items/armesDuPorteur';
+import { contexteDeNaissanceDObjet } from './items/naissance';
+import { emptyArmour } from './items/charge';
+import { rapprocherDesMutations } from './items/usure';
+import { resoudreLesDotations } from './items/dotations';
 import { attachMutation, tablesDeCiblesDe } from './corruption';
 import { doterLePorteur } from './bourse';
 import { groupsFor } from './groups';

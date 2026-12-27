@@ -6,7 +6,7 @@
  */
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { rangeesNommees } from '../data/schemas/catalogue/effectTables';
-import { etatPoseAuLieuSchema, LIBELLES_DES_ETATS_POSES, type EtatPoseAuLieu } from '../data/schemas/grammaire/valeurs';
+import { etatPoseAuLieuSchema, LIBELLES_DES_ETATS_POSES, type EtatPoseAuLieu } from '../data/schemas/grammaire/valeurs/enums';
 import { MINUTES_PER_DAY, minutesDeCalendrier } from '../engine/clock';
 import { entreeDeRefus } from '../engine/journal';
 import type { OpsCtx } from '../engine/ops';

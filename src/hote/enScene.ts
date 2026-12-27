@@ -82,7 +82,7 @@ import {
 import { metierDe } from '../data/schemas/catalogue/libelles';
 import { nomEtNombre, pluriel, t } from '../i18n';
 import { chargeDuMembre, type ChargeDuMembre } from './charge';
-import { annonceDeLAffiche, repliqueDuPorteParole, titreDeLAffiche } from './ecran';
+import { annonceDeLAffiche, repliqueDuPorteParole, titreDeLAffiche } from './ecran/lieu';
 import type { Jeu as JeuDeLHote } from './elements';
 import { recruesParMetier } from './fondation';
 import type { CoupJoue } from './jouerLeJeu';

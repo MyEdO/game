@@ -12,7 +12,7 @@ import { versDisque } from './prose';
 import { noeudDuChamp, schemaForFile } from '../validate';
 import traitsJson from '../../traits.json';
 import talentsJson from '../../talents.json';
-import { rangee as signeAstrologique } from '../defs/stars';
+import { rangee as signeAstrologique } from '../defs/personnages/stars';
 import { parserSousCatalogue } from '../catalogue/references';
 import { catalogueDuProcessus } from '../../catalogueDuProcessus';
 

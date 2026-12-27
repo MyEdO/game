@@ -9,7 +9,7 @@ import { menerLeCouple } from './combat/crochets';
 import { moveEnv } from './monde/combatGeometry';
 import { reachable } from './monde/path';
 import { donnerUnTourNeuf } from './combatDeTest.testkit';
-import type { CascadeStep } from './pendings';
+import type { CascadeStep } from './pendings/cascade';
 import { type Scene } from './monde/scene';
 import { zonesEnJeu } from './monde/zones';
 import { auCombat, CAT, incanter, sort } from './optionsDeSurincantation.testkit';

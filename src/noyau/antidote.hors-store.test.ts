@@ -11,7 +11,7 @@ import { catalogueDeTest, livreDe, type LivreDeTest } from '../data/schemas/cata
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { attendUnPoison, estUnPoison } from '../engine/consumables';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { itemFromTrappingById, itemFromTrappingRef } from '../engine/items';
+import { itemFromTrappingById, itemFromTrappingRef } from '../engine/items/gabarit';
 import { applyOps, opSansObjet, type GameOp } from '../engine/ops';
 import type { Combatant, ItemInstance } from '../engine/types';
 import { idDObjet } from '../data/schemas/catalogue/objets';

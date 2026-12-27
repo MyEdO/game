@@ -26,7 +26,7 @@ import type { Casier } from '../engine/justice';
 import type { Flow, FlowTest } from '../engine/flowCore';
 import { walkFlow } from '../engine/flowCore';
 import { resoudreLePrix } from './bourseFlow';
-import { applyEffects } from './combatEffects';
+import { applyEffects } from './effets/effets';
 import { persistCarriersCargo } from './carriers';
 import { avecLaPosition, estDetention, placeDuHeros } from './compagnies';
 import { beginShipwreck } from './shipwreck';

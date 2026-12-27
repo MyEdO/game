@@ -13,7 +13,7 @@
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { capterLesEntrees, ouvrirLeBanc, type Banc } from './banc.testkit';
-import { premierTour } from './tourDeCampagne';
+import { premierTour } from './tourDeCampagne/reglage';
 import { engage } from './creation/engagement.testkit';
 import { etablissementDeTest, lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
@@ -38,7 +38,7 @@ import { COMBAT_DE_ROUTE, CONQUERANTS, ENTREES, REGLAGE, jeu, poserSous, sceneDu
 import type { ProfilDeCompagnie } from './profilsDeCompagnie';
 import type { GameOp } from '../engine/ops';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { applyEffects, relireLesConditionsDEtat } from './combatEffects';
+import { applyEffects, relireLesConditionsDEtat } from './effets/effets';
 import { lireSave, snapshotSave } from './persistance/save';
 import { garanti } from '../lib/garanti';
 import { entreeDePiste } from '../engine/journal';

@@ -1,7 +1,11 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import { ajusterTraitsDuProfil, weaponFromTrait, renderWeaponsFromTraits } from '../engine/creatureEquip';
-import { emptyArmour, hydratePoste, itemFromTrappingById, mannedPosteWeapon, recomputeLoadout, formeResolue } from '../engine/items';
+import { emptyArmour } from '../engine/items/charge';
+import { hydratePoste, mannedPosteWeapon } from '../engine/items/postes';
+import { itemFromTrappingById } from '../engine/items/gabarit';
+import { recomputeLoadout } from '../engine/items/armesDuPorteur';
+import { formeResolue } from '../engine/items/apparence';
 import type { Combatant, ItemInstance, Weapon } from '../engine/types';
 import { armourPhysiqueAt } from '../engine/armourBypass';
 import { LOCALISATIONS_DE_COUP } from '../engine/types';

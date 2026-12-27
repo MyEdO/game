@@ -11,7 +11,7 @@ import { draineEtLit } from '../../noyau/cascade.testkit';
 import type { Combatant, Weapon } from '../../engine/types';
 import type { AttackResult } from '../../engine/combat';
 import { texteRedige } from '../../hote/journal.testkit';
-import { MAIN_RENDUE } from '../../noyau/combatEffects';
+import { MAIN_RENDUE } from '../effets/marche';
 import { TOUCHE_DE_TEST } from '../../engine/journal.testkit';
 import { drFixe } from '../../engine/tests.testkit';
 import { PASSE } from '../laissezPasser.testkit';

@@ -5,7 +5,7 @@ import { garanti } from '../../../lib/garanti';
 import { deDeLaTableTiree } from '../../../engine/tables';
 import type { TirageDeTalents } from '../grammaire/avancement';
 import { collectionDuCatalogue, entreeDe, type Catalogue } from './catalogue';
-import { FICHIER_DU_TABLEAU } from '../defs/races';
+import { FICHIER_DU_TABLEAU } from '../defs/personnages/races';
 
 /** La seule table dont les races des rangées égalent les races ouvertes. LDB 04 l.93-101 ; NADJ 14 l.66-75 ; ADE II 02 l.112-121 */
 export function tableDesRacesAleatoires(races: ReadonlySet<string>, cat: Catalogue) {

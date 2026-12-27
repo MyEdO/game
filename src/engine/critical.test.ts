@@ -15,7 +15,7 @@ import {
 } from './critical';
 import { lancerDuTableau } from './critical.testkit';
 import { removeSurgicalTrauma, surgeryTraumas, permanentAmputations, avecSequelles } from './trauma';
-import { exposition as expositionDesCritiques } from '../data/schemas/defs/criticals';
+import { exposition as expositionDesCritiques } from '../data/schemas/defs/combat/criticals';
 import { suiteDesEntrees } from '../data/schemas/grammaire/cle-d-espace';
 import { applyOps, type GameOp } from './ops';
 import { flowHasTest, spellOps, walkFlow, type Flow, type FlowTestNode } from './flowCore';

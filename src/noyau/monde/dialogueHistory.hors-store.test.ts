@@ -7,7 +7,7 @@ import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { recordTurn, DIALOGUE_HISTORY_CAP, type DialogueTurn } from './dialogueHistory';
 import { speakerEntity, type Dialogue, type SceneEntity } from './scene';
-import { addEntity } from '../sceneEdit';
+import { addEntity } from '../sceneEdit/entites';
 import { nextEntityId } from '../../lib/entityId';
 import { ficheDEntite } from './sceneNpc';
 import { ouvrirLeBanc, type Banc } from '../banc.testkit';

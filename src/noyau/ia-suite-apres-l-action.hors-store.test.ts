@@ -12,7 +12,7 @@ import { poserLeDataset } from '../data/datasetDeTest.testkit';
 import { heroFaceAUnEnnemi, reluDans } from './combatDeTest.testkit';
 import { deDeCombat, jouerLeTourDeLIA } from './ouvertureDuTour.testkit';
 import { qualiteDeFixture } from '../engine/bouclierDuCrb.testkit';
-import { recomputeLoadout } from '../engine/items';
+import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import type { Combatant, ItemInstance } from '../engine/types';
 import { testScene } from '../scenes/test-fixture';
 import { chebyshev } from '../engine/grid';

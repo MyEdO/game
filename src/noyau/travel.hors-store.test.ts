@@ -5,7 +5,8 @@
 import { elanFixe } from '../engine/elan.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
-import { itemFromTrappingById, itemsEncumbrance, maxEncumbrance } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
+import { itemsEncumbrance, maxEncumbrance } from '../engine/items/charge';
 import {
   catalogueDuJeu5e,
   ouvrirLeBanc,
@@ -36,7 +37,7 @@ import { donneeDe, jetsDeCompetence } from '../engine/journal.testkit';
 import { texteRedige } from '../hote/journal.testkit';
 import { entreeDeGeste, entreeDeJalon, type EntreeDuJournal } from '../engine/journal';
 import { EXPOSURE_BAND_KINDS } from './bandesDExposition';
-import type { CascadeStep } from './pendings';
+import type { CascadeStep } from './pendings/cascade';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { avecLaPosition, positionDuGroupe } from './compagnies';
 import { lameLedCapKmh } from '../engine/mountTravel';

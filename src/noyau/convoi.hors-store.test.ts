@@ -9,7 +9,8 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { withBourseMoney } from '../engine/bourse';
-import { itemFromTrappingById, maxEncumbrance, totalEncumbrance } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
+import { maxEncumbrance, totalEncumbrance } from '../engine/items/charge';
 import { toBrass } from '../engine/money';
 import type { ItemInstance } from '../engine/types';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
@@ -28,7 +29,7 @@ import { devisDAchatDeCargaison } from './landMarketFlow';
 import { ecrireActeur } from './monde/combatants';
 import { emptyScene, type Scene } from './monde/scene';
 import { lieuxDuNegoce, negocier } from './negoceDesCompagnies';
-import { WORLD_STEP_OWNER } from './pendings';
+import { WORLD_STEP_OWNER } from './pendings/cascade';
 import { effectifNominal } from './shipCrew';
 import type { WorldMap } from './worldMap';
 

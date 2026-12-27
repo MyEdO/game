@@ -12,7 +12,7 @@ import { applyOps, entreeSansObjet, opSansObjet, type GameOp, type OpsCtx, type 
 import type { FaitDeDureeDeMaladie } from './faits';
 import { combattantDeTest } from './combattantDeTest.testkit';
 import { catalogueDeTest, idDeFixtureSousCatalogue, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
-import { recomputeLoadout } from './items';
+import { recomputeLoadout } from './items/armesDuPorteur';
 import type { ItemInstance } from './types';
 import { fixtureText } from '../i18n/fixtureText';
 import { createHero } from './character';

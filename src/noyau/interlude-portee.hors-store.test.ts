@@ -12,8 +12,9 @@ import { emptyScene } from './monde/scene';
 import { createHero } from '../engine/character';
 import { bourseOf, withBourseMoney } from '../engine/bourse';
 import { toBrass } from '../engine/money';
-import { blocageDeRevenus, devisDeDepot, revenusDeLaPeriode } from './verdictsDInterlude';
-import type { BankDeposit } from './interludeFlow';
+import { blocageDeRevenus, revenusDeLaPeriode } from './verdictsDInterlude/revenus';
+import { devisDeDepot } from './verdictsDInterlude/banque';
+import type { BankDeposit } from './interlude/etat';
 import { clore, pratiquer } from './interlude.testkit';
 import { fortuneMax } from '../engine/talentEffects';
 import { testValue } from '../engine/skills';
@@ -21,7 +22,7 @@ import { hasCondition } from '../engine/conditions';
 import { applyOps } from '../engine/ops';
 import { applierDe, runCascadeImmediate } from './cascade';
 import { tablesPosees } from './tablesPosees';
-import type { CascadeStep } from './pendings';
+import type { CascadeStep } from './pendings/cascade';
 import { t } from '../i18n';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 
@@ -149,7 +150,7 @@ describe('Événements de GROUPE tirés par A : ils valent pour B', () => {
     expect(banc.getState().bank).toEqual(depot('', b));
   });
 
-  /** C13 (#7079) — MUTATION : rétablir la ligne de faillite dans l'annonce de `bourseDInterlude` (`interludeFlow.ts`). */
+  /** C13 (#7079) — MUTATION : rétablir la ligne de faillite dans l'annonce de `bourseDInterlude` (`interlude/`). */
   it('Émeutes, dépôt investi : l’annonce de la bourse d’interlude est ce que son étape applique (LDB 22 l.111)', () => {
     const depot = (_a: string, b: string): BankDeposit[] => [{ uid: 'depot-b', heroId: b, kind: 'investir', brass: 500, rate: 10 }];
     const { banc, poser } = ouvrirLeTirage(DE.emeutes, 'artiste', DE.sansEffet, depot);

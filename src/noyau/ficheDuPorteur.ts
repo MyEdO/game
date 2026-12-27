@@ -66,7 +66,11 @@ import { isEngin } from '../engine/structures';
 import { isPrayerFamily } from '../engine/combatFeatures/types';
 import { effectiveSkillCharKey, skillBaseValue, testValue, testValueParts, type TestDesigne } from '../engine/skills';
 import { effectiveTalents } from '../engine/talentEffects';
-import { activeLoadout, formeResolue, isWearable, itemLabel, unitesDeLObjet, type SourceDeForme } from '../engine/items';
+import { activeLoadout } from '../engine/items/lots';
+import { formeResolue, type SourceDeForme } from '../engine/items/apparence';
+import { isWearable } from '../engine/items/port';
+import { itemLabel } from '../engine/items/don';
+import { unitesDeLObjet } from '../engine/items/inventaire';
 import { commandementsDe, culteDe, gardesDesCommandements, penitencesDe } from '../engine/magic';
 import { acteRouvertLe } from '../engine/actesReconnus';
 import { effetsAPenitence } from '../engine/conditions';
@@ -89,7 +93,9 @@ import {
   skillInstanceLabel,
   sourceRefLabel,
 } from '../data/schemas/catalogue/libelles';
-import type { Accord, NatureDeMention, SourceRef } from '../data/schemas/grammaire/valeurs';
+import type { Accord } from '../data/schemas/grammaire/valeurs/motifs';
+import type { NatureDeMention } from '../data/schemas/grammaire/valeurs/monnaie';
+import type { SourceRef } from '../data/schemas/grammaire/valeurs/source';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
 import { jsonCanonique } from '../lib/jsonCanonique.mjs';
 import { cibleDuCodex, type CibleDuCompendium } from './codex/registry';

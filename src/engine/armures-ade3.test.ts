@@ -9,10 +9,9 @@ import { qualitesDesPiecesDuLivre, trappingsEnVente } from '../data/schemas/cata
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { combattantDeTest } from './combattantDeTest.testkit';
 import { fabriqueLocale } from './fabriqueDId';
-import {
-  armuresSousLesRegles, equipConflicts, ignoredArmourAP, inventaireDesDotations, itemFromTrappingById,
-  porteurALEquipementEffectif, wornArmourPoints,
-} from './items';
+import { armuresSousLesRegles, equipConflicts, inventaireDesDotations, porteurALEquipementEffectif } from './items/armesDuPorteur';
+import { ignoredArmourAP, wornArmourPoints } from './items/armure';
+import { itemFromTrappingById } from './items/gabarit';
 import { armureUtilisableA } from './pieceDArmure';
 import type { ItemInstance } from './types';
 

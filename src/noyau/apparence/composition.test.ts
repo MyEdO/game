@@ -3,7 +3,7 @@ import { collectionDuCatalogue, entreeDe, type EntreeDuDataset } from '../../dat
 import { catalogueDeTest, type LivreDeTest, livreDe } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import { parserSousCatalogue } from '../../data/schemas/catalogue/references';
 import { CLES_ENVELOPPE } from '../../data/schemas/grammaire/document';
-import { file as FICHIER_DES_PRESETS, meta as metaDesPresets, schema as schemaDesPresets } from '../../data/schemas/defs/presets-de-personnage';
+import { file as FICHIER_DES_PRESETS, meta as metaDesPresets, schema as schemaDesPresets } from '../../data/schemas/defs/personnages/presets-de-personnage';
 import type { Id } from '../../data/schemas/grammaire/ref';
 import type { RACINE_D_APPARENCE } from '../../data/schemas/grammaire/sousListes';
 import { CAP_IDENTITE_PROP } from '../../data/schemas/props.types';

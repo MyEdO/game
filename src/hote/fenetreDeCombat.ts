@@ -29,7 +29,10 @@ import {
 } from '../noyau/index';
 import { avecSigne } from '../lib/avecSigne';
 import { t } from '../i18n';
-import { faitsDuJet, puceDuFait, rangeeDuCritique, visage, type FaitVisible, type ZonesDeLEcran } from './ecran';
+import { faitsDuJet } from './ecran/fenetreDeJet';
+import { puceDuFait, rangeeDuCritique, type FaitVisible } from './ecran/etape';
+import { visage } from './ecran/ensemble';
+import { type ZonesDeLEcran } from './ecran/zones';
 import { bouton, entite, ligne, puce, type Bouton, type Choix, type Element, type Jet, type Puce } from './elements';
 import { reservesDuPorteur } from './fiche';
 import type { FenetreADessiner } from './gestes';

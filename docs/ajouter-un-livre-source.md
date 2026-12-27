@@ -556,7 +556,7 @@ Trois points d'enregistrement, dans cet ordre :
 
    **Livre de CŒUR (`coeur`)** — champ OPTIONNEL de la même entrée, la valeur nommant le corps de
    règles dont ce livre est le livre de base, une valeur du domaine `coeurSchema`
-   (`src/data/schemas/grammaire/valeurs.ts`). Un supplément ne le porte PAS. Le déclarer entraîne, sans une ligne de code (`coeurDe`, `scripts/raw/_lib.mjs`) :
+   (`src/data/schemas/grammaire/valeurs/enums.ts`). Un supplément ne le porte PAS. Le déclarer entraîne, sans une ligne de code (`coeurDe`, `scripts/raw/_lib.mjs`) :
    - **R0** — le cœur est un DOSSIER de l'Atlas : ses fiches, ses catalogues et ses pages d'auteur
      vivent sous `docs/raw/<coeur>/`, et le nom du dossier EST la valeur du champ. Un cœur déclaré
      sans dossier est DIT dans le rapport pur `docs/raw/atlas.generated.md` (« dossier à créer »), référencé par le routeur `docs/raw/00-index.md` ; une

@@ -40,7 +40,7 @@ import { retenirLeSort } from './grimoire';
 import { memeSpecialisation, refCouvre, type RefDesignee } from '../data/schemas/grammaire/ref';
 import { cleDeProgression, especeDuModele, modeleDe, type CleDeProgression } from './modeleDeProgression';
 import { casesDuNiveau, cocherUnAchat } from './casesDeCarriere';
-import { recomputeLoadout, talentAltereLesArmes } from './items';
+import { recomputeLoadout, talentAltereLesArmes } from './items/armesDuPorteur';
 import { prixDuTalentOuvert } from './talentEffects';
 
 /** La Caractéristique `char` est-elle de la carrière (`careerChars`, cumul des niveaux ≤ courant) ? LDB 07 l.41-43,

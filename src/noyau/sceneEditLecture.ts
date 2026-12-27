@@ -5,7 +5,7 @@
  * Les ÉCRIVAINS vivent dans `./sceneEdit` ; les deux modules sont dans `AUTHOR_PATH`, de
  * `scripts/guards/lib/editabiliteDesChamps.mjs`.
  */
-import type { RectDeCases } from '../data/schemas/grammaire/valeurs';
+import type { RectDeCases } from '../data/schemas/grammaire/valeurs/plan';
 import {
   dialoguesDeLaScene,
   type Dialogue,
@@ -105,12 +105,13 @@ import { declarationDeFeuilleDId, estRefEmboitee, porteeDuJugementLocal } from '
 import { idsDe } from '../data/schemas/catalogue/ids';
 import { choixDeLaFeuilleDId } from '../data/schemas/catalogue/choix';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { entreeEmbarquee as trappingEntree } from '../data/schemas/defs/trappings';
+import { entreeEmbarquee as trappingEntree } from '../data/schemas/defs/objets/trappings';
 import { traitInstanceSchema } from '../data/schemas/grammaire/reference';
 import { champsDeclares, choixDuNoeud, formeAuPoint, recordDuNoeud, type ChoixDuContexte, type FieldDesc } from './codex/editFields';
 import { valeurNeuveDe, variantesAChoisir } from './valeursNeuves';
 import { cleDuTrait, isOptionalNote } from '../engine/statEntry';
-import { chargeLArme, gabaritDObjet } from '../engine/items';
+import { chargeLArme } from '../engine/items/munitions';
+import { gabaritDObjet } from '../engine/items/gabarit';
 import { estUnAeronef } from '../engine/airNavigation';
 import { voieDePlongee } from '../engine/coque';
 import { hullNavalTraits } from '../engine/navalTraits';
@@ -171,7 +172,9 @@ import { mutationsFeuillesDeLaTable } from '../data/schemas/catalogue/mutations'
 import { optionsOffertes, sujetDesOptions, tableDeMutation } from '../engine/optionsDeCreation';
 import { customStatblockSchema } from '../data/schemas/defs-scenes/communs';
 import { parcoursDe } from '../engine/pnjDeCarriere';
-import { desDesEtapesSchema, entityAppearanceSchema, OBJETS_DU_PROJET } from '../data/schemas/grammaire/valeurs';
+import { desDesEtapesSchema } from '../data/schemas/grammaire/valeurs/difficulte';
+import { entityAppearanceSchema } from '../data/schemas/grammaire/valeurs/apparence';
+import { OBJETS_DU_PROJET } from '../data/schemas/grammaire/valeurs/objets';
 import { apparencesChoisissablesDObjet, objetsAApparenceChoisie } from '../data/schemas/catalogue/apparences';
 import { armesDEntite, equipementDAuteurDe } from './equipementDessine';
 import { CAP_IDENTITE_PROP, capDecorAdmis } from '../data/schemas/props.types';
@@ -183,7 +186,8 @@ import { choixSousUneAdresse, type SourceDeLEdition } from './edition/adresseDeP
 import { ancreDuDecor } from './monde/footprint';
 import { portePar } from './monde/poseDuDecor';
 import { aretesA } from './monde/wallIndex';
-import type { Pt, EffectZoneSeed } from './sceneEdit';
+import type { Pt } from './sceneEdit/toitures';
+import type { EffectZoneSeed } from './sceneEdit/zonesDEffet';
 import { champsDuFormulaire, type CheminsOfferts, type FormeDuFormulaire, type Segment } from './edition/formulaire';
 import { choixDuBatiment } from './edition/formulaireDeBatiment';
 import { tableTotale } from '../lib/tableTotale';

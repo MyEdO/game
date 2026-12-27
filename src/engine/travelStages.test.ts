@@ -21,7 +21,7 @@ import {
   avecLeCalendrierDeFixture,
   CALENDRIER_DE_FIXTURE,
 } from './profilsDeVoyageDeTest.testkit';
-import { saisonSchema } from '../data/schemas/grammaire/valeurs';
+import { saisonSchema } from '../data/schemas/grammaire/valeurs/meteo';
 import { idDeFixture } from '../data/idDeFixture.testkit';
 
 const regles: LivreDeTest['reglesOptionnelles.json'] = [

@@ -4,31 +4,17 @@ import { nommerChamps, nommerNoeud, metaDesChamps, variante } from '../meta';
 import type { MetaDesChamps } from '../meta';
 import { z } from 'zod';
 import { estObjet } from '../../../../lib/objet.mjs';
-import {
-  familleDEnginSchema,
-  armourBypassCategorieSchema,
-  objetDonneSchema,
-  tablesDeCiblesSchema,
-  sexeSchema,
-  chaosAlignSchema,
-  charKeySchema,
-  issueDuTestSchema,
-  momentDeLUsageSchema,
-  difficultySchema,
-  effetSigneSchema,
-  sinPointsSchema,
-  enumNomme,
-  formulaSchema,
-  formuleNommee,
-  formuleLieeSchema,
-  formuleAuDRSchema,
-  matiereViseeSchema,
-  formuleSansTirageSchema,
-  ouReserve,
-  drLuSchema,
-  perSLSchema,
-} from '../valeurs';
-import type { TableDeCibles } from '../valeurs';
+import { familleDEnginSchema, tablesDeCiblesSchema, chaosAlignSchema, issueDuTestSchema, enumNomme } from '../valeurs/enums';
+import { armourBypassCategorieSchema, matiereViseeSchema } from '../valeurs/armure';
+import { objetDonneSchema } from '../valeurs/objets';
+import { sexeSchema } from '../valeurs/apparence';
+import { charKeySchema } from '../valeurs/profil';
+import { momentDeLUsageSchema } from '../valeurs/carriere';
+import { difficultySchema } from '../valeurs/difficulte';
+import { effetSigneSchema } from '../valeurs/des';
+import { sinPointsSchema, formulaSchema, formuleNommee, formuleLieeSchema, formuleAuDRSchema, formuleSansTirageSchema } from '../valeurs/formules';
+import { ouReserve, drLuSchema, perSLSchema } from '../valeurs/plages';
+import type { TableDeCibles } from '../valeurs/enums';
 import { tenantDeFactionSchema } from '../faction';
 import { facteurDeLaJaugeSchema, refuserLeFacteurInconnu } from '../jauge';
 import { listeSansCle } from '../liste-sans-cle';
@@ -858,7 +844,7 @@ const montantDeLEntrepriseSchema = nommerChamps(z.strictObject({
 /** Le prix d'un nœud `choix` : son montant peut définir la valeur liée tirée au départ du Flow (`formuleLieeSchema`), ou se
  *  lire sur l'Entreprise du héros qui le paie (`deLEntreprise`, payeur `heros`) ; un montant refusé l'est par le message
  *  de la forme que sa clé désigne. `potDeVin` : son payeur le négocie
- *  (`potDeVinNegocie`), et la `rangee` d'intégrité du corrompu le multiplie à la gravité de son délit (`foisLeRevenu`, `defs/tables.ts`). MDG 15 l.245-247 ; MyEdO/game#5489 ;
+ *  (`potDeVinNegocie`), et la `rangee` d'intégrité du corrompu le multiplie à la gravité de son délit (`foisLeRevenu`, `defs/regles/tables.ts`). MDG 15 l.245-247 ; MyEdO/game#5489 ;
  *  ADE3 09 l.39 ; LDB 11 l.63 ; DSLF 096 l.13-18 */
 export const prixDuChoixSchema = nommerChamps(z.strictObject({
   montant: z.union([nommerChamps(z.strictObject({ brass: formuleLieeSchema }), metaDuMontant), montantDeLEntrepriseSchema], {

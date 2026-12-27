@@ -23,7 +23,7 @@ import { withBourseMoney } from '../engine/bourse';
 import { fromBrass } from '../engine/money';
 import { dayIndex } from '../engine/clock';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { applyEffects, relireLesConditionsDEtat } from './combatEffects';
+import { applyEffects, relireLesConditionsDEtat } from './effets/effets';
 import { carnetEnVue } from './campagne';
 import { GUILDE, LIVRE_DES_FACTIONS } from '../engine/factionsDeTest.testkit';
 import type { GameOp } from '../engine/ops';

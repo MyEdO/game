@@ -13,7 +13,7 @@ import { DIFFICULTE_PAR_DEFAUT, type Difficulty } from '../engine/types';
 import { flowFromEffects } from './monde/flow';
 import { cibleDuTest, evaluateTest } from '../engine/tests';
 import { composerLeJeu } from '../hote/catalogue';
-import { zonesDeLEcran } from '../hote/ecran';
+import { zonesDeLEcran } from '../hote/ecran/ensemble';
 import { fenetreADessiner } from '../hote/gestes';
 import { projeter } from '../hote/projection';
 import { redigerLEntree } from '../hote/journal';

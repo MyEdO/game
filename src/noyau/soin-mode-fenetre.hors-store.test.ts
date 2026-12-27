@@ -15,7 +15,7 @@ import { catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineEtapes } from './cascade.testkit';
 import { fenetreDuSoin } from './soin';
 import { actesDeSoinOfferts, type HealMode } from '../engine/healing';
-import { itemFromTrappingById } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
 import { garanti } from '../lib/garanti';
 import type { Combatant } from '../engine/types';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';

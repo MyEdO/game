@@ -9,7 +9,7 @@ import { catalogueAvec, sourceDuCoeur } from '../data/catalogueAvec.testkit';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { itemFromTrappingById } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { faitsDe } from '../engine/faits';
 import type { Combatant, ItemInstance } from '../engine/types';
@@ -19,7 +19,7 @@ import { refusDuChoix, reglageDuChoixDeFenetre } from './choixDeFenetre';
 import { outiller, pratiquer, tirerSansEffet, type Composee } from './interlude.testkit';
 import { jouerLOpDIntermede } from './opsDIntermede';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
-import { NOUVEAU_CHANTIER } from './verdictsDInterlude';
+import { NOUVEAU_CHANTIER } from './verdictsDInterlude/ouvrages';
 
 const [A, B] = ['A', 'B'];
 const GRAVER = 'graver-de-fixture';

@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { renderWeaponsFromTraits, weaponFromTrait, weaponsFromTraits } from './creatureEquip';
 import { armourPhysiqueAt } from './armourBypass';
-import { apparencesCandidates, emptyArmour, formeResolue } from './items';
+import { apparencesCandidates, formeResolue } from './items/apparence';
+import { emptyArmour } from './items/charge';
 import type { TraitInstance } from './statEntry';
 import { LOCALISATIONS_DE_COUP } from './types';
 import { tableTotale } from '../lib/tableTotale';

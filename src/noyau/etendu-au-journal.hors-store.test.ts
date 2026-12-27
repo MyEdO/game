@@ -45,7 +45,8 @@ import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testk
 import { CARTE_DE_FIXTURE, LIVRE_DE_LA_CARTE } from '../engine/profilsDeVoyageDeTest.testkit';
 import { documentDeCritiques } from '../engine/shipCritical.testkit';
 import { moralDeTest } from '../engine/moralDeTest.testkit';
-import type { CascadeStep, CascadeStepMeta } from './pendings';
+import type { CascadeStep } from './pendings/cascade';
+import type { CascadeStepMeta } from './pendings/etape';
 import { fixtureText } from '../i18n/fixtureText';
 import { t } from '../i18n';
 

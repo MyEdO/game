@@ -20,7 +20,7 @@ import { projetSchema } from '../../../src/data/schemas/defs-scenes/projet';
 import { identiteSchema, motifEnMot } from '../../../src/data/schemas/grammaire/campagne';
 import { identitesDe, nommer } from '../../../src/noyau/monde/identites';
 import { metaDesChamps } from '../../../src/data/schemas/grammaire/meta';
-import { sexeSchema } from '../../../src/data/schemas/grammaire/valeurs';
+import { sexeSchema } from '../../../src/data/schemas/grammaire/valeurs/apparence';
 
 /**
  * Garde TRANSVERSE (#809) : tout paquet livré `projets/<projet>/…/<x>-projet.json` doit se relire dans
@@ -191,7 +191,7 @@ describe('paquets de campagne bundlés — se relisent tous dans le modèle COUR
    */
   it.each(bundledFiles.map((f) => [f] as const))('%s : aucun jargon technique dans les textes joueur', (file) => {
     const doc = parseProject(lireProjetLivre(file), catalogueDuPaquet(file));
-    const jargon = /`|INEXPRIMABLE|CONTOURN|\bstate\.|\bvessel\.|\bTODO\b|seaVoyageFlow|op:'testMod'|engine\/ops\.ts|adjustVessel|setVessel|setObjective|saboteurDR|factorId|woundsThreshold|[A-Z]{2,4} \d+ l\.\d/;
+    const jargon = /`|INEXPRIMABLE|CONTOURN|\bstate\.|\bvessel\.|\bTODO\b|voyageEnMer\/|op:'testMod'|engine\/ops\.ts|adjustVessel|setVessel|setObjective|saboteurDR|factorId|woundsThreshold|[A-Z]{2,4} \d+ l\.\d/;
     const fautifs: string[] = [];
     for (const sc of doc.scenes)
       for (const d of sc.dialogues)

@@ -63,10 +63,10 @@ import {
 } from '../engine/profilsDeVoyageDeTest.testkit';
 import { applyOps } from '../engine/ops';
 import { entreeDeRefus } from '../engine/journal';
-import { itemLabel } from '../engine/items';
+import { itemLabel } from '../engine/items/don';
 import { evalCondition } from '../engine/flowCore';
 import { conditionCtxDe } from './bourseFlow';
-import { previsualiserLeTest } from './combatEffects';
+import { previsualiserLeTest } from './effets/branches';
 import { refusDOpDuMonde } from './opsDuMonde';
 import { mecaniqueDe } from '../data/schemas/grammaire/mecanique/opsRecursives';
 import { REGIMES_DE_SCENE } from '../data/schemas/grammaire/mecanique/regimes';

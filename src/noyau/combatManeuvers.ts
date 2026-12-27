@@ -36,12 +36,8 @@ import { etatDeLaJauge, jaugeDuCatalogue, tientLaJauge } from '../engine/jauges'
 import { contexteDeQuiSOppose } from '../engine/decisionDuTest';
 import { rollFrozenOpposedAttacker } from './combat/triggeredTest';
 import { gacherLaVisee } from './visee';
-import {
-  comptePorteursDeSuite,
-  drainPendingLog,
-  enfilerAuJournal,
-  confierLaSuite,
-} from './combatEffects';
+import { comptePorteursDeSuite, confierLaSuite } from './effets/suites';
+import { drainPendingLog, enfilerAuJournal } from './effets/journal';
 import { conditionsTenues } from './soldeDuJet';
 import { entiteDAction, evDuGeste, journaliser } from './combatLog';
 import {
@@ -101,7 +97,7 @@ import {
   prixSurLElan,
 } from '../engine/creatureAttacks';
 import { libelleDeValeur } from '../data/schemas/grammaire/meta';
-import { attackKindSchema } from '../data/schemas/grammaire/valeurs';
+import { attackKindSchema } from '../data/schemas/grammaire/valeurs/enums';
 import { entreeDe, regleActive, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import {
   degatsDuProjectileContre,
@@ -128,7 +124,9 @@ import { corpsDuCouple, inBattleId } from './monde/combatants';
 import { sourcesEnVue } from './monde/porteurs';
 import { chefDe, membresDe } from './deroute';
 import { touchActors } from './combatOrParty';
-import type { CascadeStep, PendingDefense, ToucheDeManoeuvre } from './pendings';
+import type { CascadeStep } from './pendings/cascade';
+import type { PendingDefense } from './pendings/defense';
+import type { ToucheDeManoeuvre } from './pendings/suiteDuCoup';
 import {
   absorptionDeLaCible,
   destinAvantLesDegats,
@@ -232,8 +230,8 @@ import {
   type EntreeDuJournal,
   type RaisonDuRefus,
 } from '../engine/journal';
-import type { TrappingResolver } from '../engine/items';
-import { mannedPosteWeapon } from '../engine/items';
+import type { TrappingResolver } from '../data/schemas/trappings.types';
+import { mannedPosteWeapon } from '../engine/items/postes';
 import { piecesDuChef } from './monde/shipPostes';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 

@@ -14,7 +14,7 @@ import { pratiquer, ouvrageDObjet } from './interlude.testkit';
 import { etablissementDeTest, lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { createHero } from '../engine/character';
-import { itemFromTrappingById } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
 import { withBourseMoney, bourseOf } from '../engine/bourse';
 import { toBrass } from '../engine/money';
 import { actorStatus } from '../engine/social';
@@ -25,17 +25,10 @@ import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
 import { cleDuNoeud } from '../data/schemas/grammaire/lieu';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { resetInterruptedFavorProgress } from './favorFlow';
-import {
-  accueilliAuLieu,
-  blocageDeRevenus,
-  evenementDuJet,
-  refusDActivite,
-  refusDeLaComposition,
-  type CompositionDActivite,
-  refusDeLActivite,
-  refusDeRevenus,
-  tableDIntermede,
-} from './verdictsDInterlude';
+import { accueilliAuLieu, evenementDuJet, tableDIntermede } from './verdictsDInterlude/tirage';
+import { blocageDeRevenus, refusDActivite, refusDeRevenus } from './verdictsDInterlude/revenus';
+import { refusDeLaComposition, type CompositionDActivite } from './verdictsDInterlude/composition';
+import { refusDeLActivite } from './verdictsDInterlude/apprentissage';
 import { coutDesMateriaux } from './opsDIntermede';
 import { refusGestePossession } from './possessionsFlow';
 import type { Combatant } from '../engine/types';

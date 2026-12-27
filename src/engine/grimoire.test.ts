@@ -22,7 +22,8 @@ import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testki
 import { applyOps } from './ops';
 import { opsAuxDes } from './opsAuxDes.testkit';
 import { makeRNG, rollDice, type DiceSpec } from './dice';
-import { contexteDeNaissanceDObjet, itemFromGive } from './items';
+import { contexteDeNaissanceDObjet } from './items/naissance';
+import { itemFromGive } from './items/don';
 import type { TrappingData } from '../data';
 import { resoudreLeChoixDOp } from './opAChoix';
 import { idsDeTest } from './idsDeTest.testkit';

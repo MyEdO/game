@@ -76,6 +76,12 @@ se lit par `segmentsDeFusion` (`scripts/guards/lib/blocsDeFusion.mjs`), partagé
 `scripts/ops/synchroniser.mjs`. GitHub n'exécute aucun pilote : le gain est à la fusion locale et dans le
 train.
 
+**Fusion des listes de mots** (`.gitattributes`, `merge=cles` sur `src/i18n/messages/fr/*.ts`, pilote
+`scripts/git-hooks/merge-cles.mjs`) : la fusion des imports d'abord ; un bloc resté en conflit et fait
+seulement d'entrées `'clé': 'texte',` sous leurs commentaires est fusionné par clé, donc deux chantiers qui
+ajoutent chacun leurs textes au même endroit ne se heurtent pas. Une clé changée des deux côtés laisse le
+conflit.
+
 ## Frontière orchestrateur · machinerie · data-driven
 
 Un Trigger doit fonctionner pour TOUT kind d'entité (maladie, talent, trait, sort, état, mutation)
@@ -284,7 +290,7 @@ src/data/                   NOTRE base APP-OWNED (JSON commité, éditable au Co
                             `seam-ecriture-guard.test.ts` (aucun `push`/`splice` hors `overrides.ts`)
                             VALEURS NEUVES de l'atelier qui ne lisent que schémas et donnée
                             (`valeursNeuves.ts`) : le défaut d'une union fermée est son premier membre, lu au schéma
-  schemas/                    CONTRAT de la donnée. Chaque dataset a UN def (`defs/<nom>.ts`,
+  schemas/                    CONTRAT de la donnée. Chaque dataset a UN def (`defs/<domaine>/<nom>.ts`,
                               `defs-scenes/<nom>.ts`) qui DÉCLARE son document par la fabrique
                               `document()` (`grammaire/document.ts`) : enveloppe commune posée par la
                               fabrique (id/type/label, provenance source ∨ maison quand elle est exigée,
@@ -293,7 +299,7 @@ src/data/                   NOTRE base APP-OWNED (JSON commité, éditable au Co
                               Codex/éditeur. Registres GÉNÉRÉS (`_registry*.generated.ts`,
                               `_ids.generated.ts`) par `npm run gen` — jamais édités à la main.
                               Le nom FR d'une VALEUR d'enum vit sur le NŒUD (`enumNomme`,
-                              `grammaire/valeurs.ts`, lu par `valeursDe`/`libelleDeValeur` de
+                              `grammaire/valeurs/enums.ts`, lu par `valeursDe`/`libelleDeValeur` de
                               `grammaire/meta.ts`), donc à toute profondeur et pour tous les
                               consommateurs — jamais un Record de libellés côté UI (cliquet
                               `grammaire/records-de-libelles.test.ts`).
@@ -431,7 +437,7 @@ src/engine/                 Règles WFRP4, PUR + testé, sans hôte (mur `murs/s
   talentEffects.ts            talents à effet création/attributs (+5 carac de départ, addSkill,
                               Dur à cuire/Chanceux/Obstiné/Véloce)
   advancement.ts              coûts PX, complétion de Niveau, changement de carrière (validé)
-  items.ts                    inventaire/équipement : itemFromTrapping, recomputeLoadout, encombrement
+  items/                      inventaire/équipement : itemFromTrapping, recomputeLoadout, encombrement
   skills.ts                   valeur d'un test de compétence hors combat
   testDeGroupe.ts             candidats d'un Test de groupe, voies et Soutien
   conditions.ts               États (+ durées d'États de sort, États récurrents)
@@ -498,7 +504,7 @@ src/noyau/                  ORCHESTRATION du jeu, sans hôte : la fermeture d'im
                             (`murs/reexportation`). Ailleurs, chaque importeur nomme le module qui déclare.
                             `npm test` joue les suites du noyau, des scénarios et des hôtes. Les imports
                             des suites et bancs suivent les murs décrits dans la section Couches.
-  pendings.ts                 types Pending*
+  pendings/                 types Pending*
   combatLog.ts                CombatEvent/CombatEventKind + CombatTone/toneOf/isImportantEvent/
                               lastEventTone (#161 : cadence des beats, `gameIso/combatNarration` les
                               réutilise pour l'icône/la coloration par camp, hors du périmètre `state`)
@@ -534,7 +540,7 @@ src/noyau/                  ORCHESTRATION du jeu, sans hôte : la fermeture d'im
                               Chaque importeur nomme le module qui déclare ce qu'il lit. Hors du dossier :
                               monde/combatGeometry.ts (géométrie pure),
                               combatPlacement.ts (gestes de placement qui écrivent la bataille),
-                              combatEffects.ts (effets de scène/campagne : applyEffects, butin attribuable,
+                              effets/ (effets de scène/campagne : applyEffects, butin attribuable,
                               checkTriggers, pushReveal), combatManeuvers.ts, combatHooks.ts, combatSetup.ts.
                               L'aperçu (apercu.ts, previewAttack/Defense) lit les mêmes attackEnv/defenseEnv/
                               bestDefenseMode que la résolution : cette cohésion est voulue.
@@ -622,7 +628,7 @@ src/noyau/                  ORCHESTRATION du jeu, sans hôte : la fermeture d'im
                             projet édité) et lit par id STABLE. `presetDuNarratif`/`indiceDuNarratif`/`documentDuNarratif`
                             = COUCHE-SEULEMENT (n'existent pas au global) ; `objetDuNarratif` chaîne campagne-D'ABORD puis
                             règle globale (`trappingDesObjetsPuisDuCatalogue`). Tables mémoïsées par identité du narratif.
-                            Le moteur reste PUR : `engine/items` reçoit ce résolveur d'objet injecté aux sites d'état
+                            Le moteur reste PUR : `engine/items/` reçoit ce résolveur d'objet injecté aux sites d'état
                             `giveTrapping` — il n'importe jamais le store.
                             PNJ nommés (#671) : `resolvePresetCreature` résout un `presetId` de scène en créature mergée
                             (`mergeCreatureProfile`, base globale + surcharges du preset) + apparence embarquée ; câblée au
@@ -630,7 +636,7 @@ src/noyau/                  ORCHESTRATION du jeu, sans hôte : la fermeture d'im
                             import de cette couche).
   monde/spawn.ts            apparition des entités de scène et de rencontre (`spawnEnemy`)
   edition/                  L'ÉDITEUR DE CARTE sans hôte (#3508) : `pointeur.ts` (appui, glissé, relâché d'un point de la carte
-                            routés vers les écrivains de `sceneEdit.ts` selon l'outil, avec le cran d'annulation et la
+                            routés vers les écrivains de `sceneEdit/` selon l'outil, avec le cran d'annulation et la
                             sélection que le geste porte), `historique.ts` (annuler, rétablir, crans bornés), `session.ts`
                             (la session d'édition et son réducteur `editer` sur l'union des gestes) ; l'éditeur web
                             appelle le pointeur et l'historique, l'éditeur Godot joue la session par le pont (`editer`).
@@ -673,9 +679,9 @@ src/hote/                   COMMUN AUX HÔTES du noyau (#2928) : ce qu'un hôte 
                             paramètres des verbes, `scripts/gen-verbes.mjs`), `gestes.ts` (`fenetreADessiner` : la
                             fenêtre qui tient la main, chacun de ses verbes en geste prêt à saisir et à rendre),
                             `elements.ts` (l'union fermée des éléments de la vue, nommés par forme de
-                            donnée, et les gestes de la fenêtre en éléments), `ecran.ts` (`zonesDeLEcran` : chaque zone
+                            donnée, et les gestes de la fenêtre en éléments), `ecran/` (`zonesDeLEcran` : chaque zone
                             de l'écran d'un hôte qui dessine la partie et ses éléments, leurs textes tirés du catalogue
-                            et des lecteurs du noyau), `editeur.ts` (`zonesDeLEditeur` : les zones de l'éditeur de carte,
+                            et des lecteurs du noyau), `editeur/` (`zonesDeLEditeur` : les zones de l'éditeur de carte,
                             lues de la session d'édition du noyau, et la surcouche du geste en cours, #3508),
                             `roster.ts` (la procédure du roster d'un jeu (`RosterDuJeu`, clés à l'id du jeu)
                             sur le `Stockage` que l'hôte fournit, chaque geste jugé sous le catalogue du jeu qu'il
@@ -963,7 +969,7 @@ src/noyau/classesDesActions.ts  La classe coop de chaque action manuscrite du no
                             local), module feuille dont `netOwnership` dérive la route de la classe `monde`.
 src/noyau/intentionsDeSiege.ts  Allowlist coop : `GUEST_INTENTS` que `reseau.ts` enrobe chez l'invité,
                             `refusDuSiege`, le refus du siège local par la route du verbe, que l'écran
-                            (`hote/ecran.ts`) pose sur chaque geste du noyau, `refusDeLIntention` que
+                            (`hote/ecran/`) pose sur chaque geste du noyau, `refusDeLIntention` que
                             `Partie.envoyer` lit avant tout effet ou envoi (ce refus, pour un verbe `monde`, et
                             chez l'hôte pour un verbe `invité` ou de jet ; chez l'invité, un verbe `hôte` ou une
                             intention à siège), et `appliquerLIntentionDUnSiege`, seul point d'entrée d'une
@@ -1063,7 +1069,7 @@ Deux restrictions posées en 0cd24a01 (#232/#91) sans ticket au moment du commit
 - **Cadence COMMANDÉE désactivée hors mode local** — `src/noyau/voyageCadence.ts` (`cadenceAUnEffet`,
   source unique de « locale », lue par `traverseeCommandee`, source unique de « commandée ET locale ») garde la
   résolution d'un bloc du jour (`jouerLaJournee` commandée, dans `travelFlow.runTravelDays`,
-  `riverVoyageFlow.resolveRiverDay` et, avec `seaDayAllRoutine`, dans `seaVoyageFlow.jouerLesEtapesDuJour`,
+  `riverVoyageFlow.resolveRiverDay` et, avec `seaDayAllRoutine`, dans `voyageEnMer/journee.jouerLesEtapesDuJour`,
   appelée par `runSeaDay`) ET la porte d'un jet sous ordres
   (`rollSeam.surfaceDesTenus`, via `resoluSousOrdres`). En coop, la cadence reste JOUR-PAR-JOUR quels que
   soient les ordres : chaque jet de route ouvre la fenêtre de son porteur. Raison technique : la résolution

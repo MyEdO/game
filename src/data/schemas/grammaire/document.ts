@@ -12,17 +12,12 @@
  */
 import { tableTotale } from '../../../lib/tableTotale';
 import { z } from 'zod';
-import {
-  accordSchema,
-  deDeTirageSchema,
-  idDIconeSchema,
-  maisonSchema,
-  sourceRefSchema,
-  secondarySourceRefSchema,
-  variantOf,
-  type variantWhenSchema,
-  type GenreDeFragment,
-} from './valeurs';
+import { accordSchema } from './valeurs/motifs';
+import { deDeTirageSchema } from './valeurs/des';
+import { idDIconeSchema } from './valeurs/enums';
+import { maisonSchema, sourceRefSchema, secondarySourceRefSchema } from './valeurs/source';
+import { variantOf, type variantWhenSchema } from './valeurs/variantes';
+import { type GenreDeFragment } from './valeurs/prose';
 import { defDe, descendre, enfantsDe, ouverts, pasDeDonnee } from './descente';
 import { noyauEnum, nommerChamps, metaDesChamps, type MetaChamp, type MetaDesChamps } from './meta';
 import { exigeSource } from './sans-livre';
@@ -355,7 +350,7 @@ export interface OptionsDocument {
   /**
    * Schéma de l'ID du document — défaut `z.string().min(1)`. Un def dont le catalogue d'ids est
    * FERMÉ le déclare ici et garde son verrou par construction, qu'un id
-   * libre perdrait. Consommateur : `characteristicIdSchema` (`src/data/schemas/defs/characteristics.ts`,
+   * libre perdrait. Consommateur : `characteristicIdSchema` (`src/data/schemas/defs/personnages/characteristics.ts`,
    * `z.union([charKeySchema, z.enum([...])])` : « Catalogue FERMÉ (19 entrées) — union énumérée, pas
    * `z.string()` ») — sans cette option, l'adoption de la fabrique remplacerait ce verrou
    * par `z.string().min(1)` EN SILENCE.
@@ -385,7 +380,7 @@ export interface OptionsDocument {
   /** Exige exactement une provenance parmi `source` et `maison`. */
   readonly provenanceExclusive?: true;
   /**
-   * Genres de fragment qu'une `descRef` de CE document admet (`descRefSchemaDe`, `grammaire/valeurs.ts`) — défaut :
+   * Genres de fragment qu'une `descRef` de CE document admet (`descRefSchemaDe`, `grammaire/valeurs/prose.ts`) — défaut :
    * tous. Un genre absent est refusé au parse, à l'adresse de l'entrée.
    */
   readonly fragmentsAdmis?: readonly GenreDeFragment[];
@@ -504,7 +499,7 @@ function enveloppe(type: string, idDocument?: z.ZodType<string>, exiges: readonl
     source: champEnveloppe(sourceRefSchema, requis('source')),
     alsoIn: champEnveloppe(z.array(secondarySourceRefSchema), requis('alsoIn'), z.array(secondarySourceRefSchema).min(1)),
     /**
-     * Ce que le canon ne tranche pas : ce champ en porte la RAISON (`maisonSchema`, `grammaire/valeurs.ts`).
+     * Ce que le canon ne tranche pas : ce champ en porte la RAISON (`maisonSchema`, `grammaire/valeurs/source.ts`).
      *
      * Le TYPE est le contrat : une raison est une CHAÎNE. La forme booléenne (un drapeau « c'est
      * maison », qui ne dit aucune raison) est ÉTEINTE de la donnée — zéro `maison` non-chaîne sur les

@@ -6,7 +6,7 @@ import { etatInitialDuJeu, type EtatDeJeu, type Jeu, type MemoireDeCompagnie, ty
 import type { IdDeCompagnie } from './designations';
 import type { PatchDeFlux } from './flowTypes';
 import type { DonneesDeSave } from './persistance/save';
-import type { ScheduledEffect } from './pendings';
+import type { ScheduledEffect } from './pendings/echeances';
 import { PARTICIPANT_LOCAL, type IdParticipantDeCampagne } from './participantsDeCampagne';
 import {
   avecLaCompagnie,

@@ -20,7 +20,7 @@ import { testScene } from '../scenes/test-fixture';
 import { capterLesEntrees, catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { startCascade } from './cascade';
 import { draineEtapes, poseSansEffet } from './cascade.testkit';
-import { runFlow } from './combatEffects';
+import { runFlow } from './effets/effets';
 import { commitPlacedZone } from './combat/enchainement';
 import { testFlow } from './monde/flow';
 import { cleDeFixture } from './noyau.testkit';

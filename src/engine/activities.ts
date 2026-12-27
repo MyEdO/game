@@ -77,18 +77,21 @@ import { drDuPorteur } from './apportsDeLaFiche';
 import { isTradable } from './disponibilite';
 import { forageYield, weatherCondition, type ProfilDeVoyage, type Weather } from './travelStages';
 import { sortDeLaFiche } from './lecture';
-import { conservationSchema, type PreparationId } from '../data/schemas/grammaire/valeurs';
+import { conservationSchema } from '../data/schemas/grammaire/valeurs/recolte';
+import { type PreparationId } from '../data/schemas/grammaire/valeurs/enums';
 import { pieceDUneDesCreatures, rareteDeLaPiece, type EtatDeRecolte } from './harvest';
 import type { FabriqueDId } from './fabriqueDId';
-import { contexteDeNaissanceDObjet, itemFromTrappingRef, prisesDesObjets, unitesDeLObjet } from './items';
+import { contexteDeNaissanceDObjet } from './items/naissance';
+import { itemFromTrappingRef } from './items/gabarit';
+import { prisesDesObjets, unitesDeLObjet } from './items/inventaire';
 import type { TrappingRef } from '../data/schemas/grammaire/reference';
 import { baremeDArtisanat, coteDeLOuvrage, drDeLaGamme } from './ouvrages';
 import { craftAtoutCount, genreDArtefactDe, matieresEmployees, prixDeLaFiche, type OrigineDeLaMatiere } from './qualities/craftEconomy';
 import { catalogEntryOf, clesDeLObjet, unitIdsOfKind } from './articles';
 import { facteurDePrixALaNaissance, type SizeCategory } from './size';
 import type { EntreeDe, EntreeVivante } from '../data/schemas/datasets';
-import type * as activitiesDef from '../data/schemas/defs/activities';
-import type { TestDOption } from '../data/schemas/defs/activities';
+import type * as activitiesDef from '../data/schemas/defs/regles/activities';
+import type { TestDOption } from '../data/schemas/defs/regles/activities';
 import { garanti } from '../lib/garanti';
 import { parLibelle } from '../lib/ordre.mjs';
 
@@ -138,7 +141,7 @@ export type StageOutcome = (typeof stageOutcomeSchema.options)[number];
  * dit où vit sa branche. Une Activité de plus à résolveur EXISTANT est une pure entrée de
  * `activities.json` ; un résolveur NOUVEAU = une ligne ici + une ligne dans `RESOLVER_OWNER` + sa
  * branche chez le propriétaire + la ligne miroir de `activityResolverSchema`
- * (`src/data/schemas/defs/activities.ts`). Garde de consommation :
+ * (`src/data/schemas/defs/regles/activities.ts`). Garde de consommation :
  * `src/data/activity-resolver-dispatch.test.ts`.
  */
 export type ActivityResolver =
@@ -164,7 +167,7 @@ export type ResolverOwner = 'interlude' | 'mer' | 'voyage';
 
 /**
  * PROPRIÉTAIRE de chaque résolveur, MESURÉ sur ses consommateurs (#1318 V6) :
- *  - `interlude` → `runActivityResolver`/`openCatalogActivity` (`src/noyau/interludeFlow.ts`) et les
+ *  - `interlude` → `runActivityResolver`/`openCatalogActivity` (`src/noyau/interlude/catalogue.ts`) et les
  *    volets dédiés d'`InterludeScreen` (`entrainement`, `mecenat` : gate amont / volet, pas de branche
  *    dans le dispatch) ;
  *  - `mer` → `src/noyau/seaActivities.ts` (+ `SeaActivitiesModal`) ; `voyage` → `travelPostes.ts`.
@@ -317,7 +320,7 @@ export function voiesCombinees<T>(tests: readonly T[]): (readonly [T, T])[] {
 export type ActivityDef = EntreeVivante<EntreeDe<typeof activitiesDef>>;
 
 /** Résolveurs qui DÉRIVENT leur compétence du héros au moment d'ouvrir le jet (`openCatalogActivity`,
- *  `src/noyau/interludeFlow.ts`) : leurs `tests` en donnée, s'il y en a, ne fixent pas la voie ; elle LANCE quand elle déclare la
+ *  `src/noyau/interlude/catalogue.ts`) : leurs `tests` en donnée, s'il y en a, ne fixent pas la voie ; elle LANCE quand elle déclare la
  *  Difficulté du Test (`difficulty`). SOURCE UNIQUE consommée par
  *  `activityRolls` — une Activité de plus dans ce cas = une ligne ici. */
 const SKILL_DERIVING_RESOLVERS = new Set<ActivityResolver>(['income', 'learnTalent', 'reputation', 'reparationDArmure']);

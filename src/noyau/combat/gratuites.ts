@@ -4,7 +4,9 @@ import { maxBy } from '../../engine/pick';
 import { armeDuTraitArme } from '../../engine/creatureEquip';
 import type { Jeu, BattleState } from '../etat';
 import type { Get, Set as SetFn } from '../flowTypes';
-import type { FreeAttackFreeze, DepenseDuTir, FileDeFrappes } from '../pendings';
+import type { FreeAttackFreeze } from '../pendings/gels';
+import type { DepenseDuTir } from '../pendings/coup';
+import type { FileDeFrappes } from '../pendings/fuite';
 import { actionGate } from '../actionRegistry';
 import type { Combatant, Weapon, EffectSource, ActiveEffect } from '../../engine/types';
 import { ev, evDuGeste, journaliser } from '../combatLog';
@@ -40,15 +42,11 @@ import type { Possession } from '../../engine/possession';
 import { garanti } from '../../lib/garanti';
 import { touchActors } from '../combatOrParty';
 import { campOf, tireSesMunitions } from '../../engine/relations';
-import {
-  loadedAmmo,
-  spendChamberedRound,
-  consumeAmmo,
-  retirerLesUnites,
-  contexteDeNaissanceDObjet,
-  gabaritDObjet,
-  profilDArmeDuGabarit,
-} from '../../engine/items';
+import { loadedAmmo, spendChamberedRound } from '../../engine/items/munitions';
+import { consumeAmmo, retirerLesUnites } from '../../engine/items/inventaire';
+import { contexteDeNaissanceDObjet } from '../../engine/items/naissance';
+import { gabaritDObjet } from '../../engine/items/gabarit';
+import { profilDArmeDuGabarit } from '../../engine/items/lots';
 import { lacherLeBouclierDuBinome } from '../objetsAuSol';
 import { isOutOfAction, peutPrendrePourCible, retirerLEtat, stacks, COND, isActionLocked, removeActiveEffects } from '../../engine/conditions';
 import { attaquesNaturelles, attaqueNaturelle } from '../../engine/creatureAttacks';
@@ -79,7 +77,9 @@ import { courirDansLeNoir } from '../tenebres';
 import { moveEnv } from '../monde/combatGeometry';
 import { combatAdvanceBlocked } from '../combatGate';
 import { objetDuNarratif } from '../monde/resolveursDuNarratif';
-import { drainPendingLog, comptePorteursDeSuite, confierLaSuite, payerDeLaReserve, jouerLesClotures } from '../combatEffects';
+import { drainPendingLog } from '../effets/journal';
+import { comptePorteursDeSuite, confierLaSuite, jouerLesClotures } from '../effets/suites';
+import { payerDeLaReserve } from '../effets/ops';
 import { aiDriven } from '../netOwnership';
 import { tenuParUnHumain } from '../sieges';
 import { runCombatFlow } from './triggeredTest';

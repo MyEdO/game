@@ -8,7 +8,7 @@ import type { IssueDuGroupe } from '../engine/combat';
 import { absentDuMonde, isOutOfAction, partiDebout, reviendraDansLaRencontre } from '../engine/conditions';
 import { chebyshev } from '../engine/grid';
 import { campDeNature, campOf, type Camp } from '../engine/relations';
-import { itemLabel } from '../engine/items';
+import { itemLabel } from '../engine/items/don';
 import { isInanimate } from '../engine/structures';
 import { effetAgissant } from '../engine/suspension';
 import type { Combatant, ItemInstance } from '../engine/types';

@@ -70,7 +70,7 @@ import { effectivelyHostile, estUnHeros } from '../engine/relations';
 import type { Get, PatchDeFlux, Set } from './flowTypes';
 import { PORTEURS_D_ETAPE, hoteHorsDuCurseur } from './slotsDeJet';
 import { issueDecideeDe, marquerLeChefDeGuerre, sortirDeLHote } from './cascade';
-import type { Cloture } from './pendings';
+import type { Cloture } from './pendings/cloture';
 import {
   bumpSL,
   evaluateTest,

@@ -13,17 +13,10 @@
 import { describe, it, expect } from 'vitest';
 import { z } from 'zod';
 import { valeursDe, libelleDeValeur, optionsDuNoeud } from './meta';
-import {
-  armeAdverseSchema,
-  specsSourceSchema,
-  specsSourceDObjetSchema,
-  symptomSeveritySchema,
-  mutationKindSchema,
-  chaosAlignSchema,
-  exposureLevelSchema,
-  dir8Schema,
-  shipSizeSchema,
-} from './valeurs';
+import { armeAdverseSchema } from './valeurs/armure';
+import { specsSourceSchema, specsSourceDObjetSchema } from './valeurs/sources';
+import { symptomSeveritySchema, mutationKindSchema, chaosAlignSchema, exposureLevelSchema, dir8Schema } from './valeurs/enums';
+import { shipSizeSchema } from './valeurs/plan';
 import { actorRefSchema, actorFieldSchema, hasWhatSchema, partyWhoSchema, relationOrCampSchema, startleCauseSchema } from './mecanique/conditions';
 import { effectOnSchema, effectTriggerSchema } from './mecanique/declencheurs';
 import { senseSchema } from './mecanique/valeursDOp';

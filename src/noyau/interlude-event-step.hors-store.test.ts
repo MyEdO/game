@@ -13,7 +13,7 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
-import { evenementDuJet as evenementDe, tableDIntermede } from './verdictsDInterlude';
+import { evenementDuJet as evenementDe, tableDIntermede } from './verdictsDInterlude/tirage';
 
 /** La table d'événements des héros 4e de ce banc (LDB 22). */
 const TABLE = 'tableau-des-evenements';

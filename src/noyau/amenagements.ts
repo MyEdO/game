@@ -27,7 +27,7 @@ import { tirerLesConsciences } from './personnel';
 import { jouerLaRangee } from './rangeesDeTable';
 import { choiceStep, idDansLaSequence, openSequence } from './rollSeam';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
-import { divinitesABatir } from './verdictsDInterlude';
+import { divinitesABatir } from './verdictsDInterlude/benedictions';
 import type { PlaceService } from './worldMap';
 
 /** Ce que consacre un choix (`AmenagementsDuNiveau.consacre`). */

@@ -29,7 +29,7 @@ import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import type { Combatant, Weapon } from '../engine/types';
 import type { SpellData } from '../data';
 import type { Composition } from '../data/schemas/catalogue/catalogue';
-import type { CascadeStep } from './pendings';
+import type { CascadeStep } from './pendings/cascade';
 import { drFixe } from '../engine/tests.testkit';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { qualiteDeFixture } from '../engine/bouclierDuCrb.testkit';

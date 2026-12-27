@@ -36,7 +36,7 @@ import { drDesEffets, drPassifs, hasCondition, inattaquable, stacks, testStatePe
 import { severiteDuPorteur } from '../engine/critical';
 import { effectiveMovement } from '../engine/encumbrance';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { itemFromTrappingById } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import type { CastResult } from '../engine/magic';
 import { applyOps, incomingTestLines } from '../engine/ops';

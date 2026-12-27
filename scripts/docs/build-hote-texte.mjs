@@ -6,7 +6,7 @@
  *  - les bornes de sortie (`BORNES`, hotes/texte/vue.ts), par l'AST TypeScript ;
  *  - les catégories d'erreur (`CategorieDErreur`), src/hote/partie.ts, et le plafond de reprises de l'horloge
  *    virtuelle (`PLAFOND_DE_REPRISES`), src/noyau/horlogeVirtuelle.ts ; les cadences (`CADENCE_MODES`, src/engine/cadence.ts) ;
- *    les cœurs de règles (`coeurSchema`, src/data/schemas/grammaire/valeurs.ts) ;
+ *    les cœurs de règles (`coeurSchema`, src/data/schemas/grammaire/valeurs/enums.ts) ;
  *  - les verbes de la partie et la forme de leurs arguments, lus du type du noyau par le vérificateur
  *    (`verbesDeLaPartie`, scripts/docs/lib/verbesDeLaPartie.mjs), écrits par `parametresEcrits` (src/hote/formes.ts) :
  *    la même lecture que celle de la cible de code `src/hote/verbes.generated.ts` (scripts/gen-verbes.mjs), qui
@@ -31,7 +31,7 @@ const OUTIL = 'build-hote-texte'
 const OUT = 'docs/hote-texte.md'
 const OUTILS = 'hotes/texte/outils.ts'
 const CADENCE = 'src/engine/cadence.ts'
-const VALEURS = 'src/data/schemas/grammaire/valeurs.ts'
+const VALEURS = 'src/data/schemas/grammaire/valeurs/enums.ts'
 const VUE = 'hotes/texte/vue.ts'
 const PROJECTION = 'src/hote/projection.ts'
 const COMMUN = 'src/hote/partie.ts'

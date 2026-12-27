@@ -1,6 +1,6 @@
 /**
  * Le carnet d'enquête (#4411, MyEdO/game#7160) : posé sur la salle de La Diligence, au gabarit `carnet` du kit sur les
- * zones `carnet.*` de l'hôte (`zonesDuCarnet`, `src/hote/ecran.ts`) : les affaires et leurs indices visibles, les
+ * zones `carnet.*` de l'hôte (`zonesDuCarnet`, `src/hote/ecran/carnet.ts`) : les affaires et leurs indices visibles, les
  * documents remis, l'indice nouveau et ses lectures, la dernière en tête (EDO 01, Document 1 ; EDO 02, Documents 3 et 4)
  * (`../../exploration-et-recit.md`, section `carnet`). États : `carnet`, l'affaire de l'héritage ; `objectifs`, sans
  * affaire, le carnet d'un groupe de Skeggi qui a pris les offres de la place et la garde du Stockade

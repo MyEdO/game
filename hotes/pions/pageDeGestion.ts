@@ -5,7 +5,8 @@ import { auService, preparerAQuai, type TenueAuCommerce } from '../../src/hote/c
 import { quitteLeLieuTenu } from '../../src/hote/lieuTenu';
 import type { RecitEnScene } from '../../src/hote/recit';
 import type { RencontreEnScene } from '../../src/hote/rencontreEnScene';
-import type { ZonesDeLaSuite, ZonesDeLEcran } from '../../src/hote/ecran';
+import type { ZonesDeLaSuite } from '../../src/hote/ecran/ensemble';
+import type { ZonesDeLEcran } from '../../src/hote/ecran/zones';
 import { clesARetenir, cleDuJeu } from '../../src/hote/fenetreDeCombat';
 import { zonesDeLaPartie, zonesDuMenuDeLaPartie } from '../../src/hote/groupe';
 import type { Stockage } from '../../src/lib/stockage';

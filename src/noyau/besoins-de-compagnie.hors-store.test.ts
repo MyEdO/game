@@ -22,7 +22,7 @@ import type { IdDeCompagnie } from './designations';
 import type { Jeu } from './etat';
 import { lancementDuProjet } from './lancementDeScenario';
 import { lieuEnVue } from './lieuEnVue';
-import { premierTour } from './tourDeCampagne';
+import { premierTour } from './tourDeCampagne/reglage';
 import type { ProfilDeCompagnie } from './profilsDeCompagnie';
 import { afficheDe, gagesOffertsAuPoste, poserLAffiche } from './recrutement';
 import { A, CONQUERANTS, ENTREES, JEU_D_UN_JOUR, carte, poserSous, sceneDu } from './tourDeCampagne.testkit';

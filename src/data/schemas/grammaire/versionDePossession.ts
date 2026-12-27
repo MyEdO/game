@@ -8,7 +8,7 @@
 import { z } from 'zod';
 import { nommerChamps } from './meta';
 import { refs } from './ref';
-import { sizeCategorySchema } from './valeurs';
+import { sizeCategorySchema } from './valeurs/profil';
 import { structureDuDomaine } from './interne/domaine';
 
 const DU_BAREME_DES_TAILLES = { raison: 'la version de Taille d’une possession, que seul le barème des Tailles compose', ticket: 4091 } as const;

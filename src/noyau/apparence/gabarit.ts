@@ -4,7 +4,7 @@
  */
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue, type EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
-import type { GabaritId } from '../../data/schemas/defs/gabarits';
+import type { GabaritId } from '../../data/schemas/defs/apparence/gabarits';
 
 export type RaceDuGabarit = Pick<EntreeDuDataset<'raceAppearance'>, 'gabarit' | 'gabaritOverride'>;
 export type TrouverGabarit = (id: GabaritId) => EntreeDuDataset<'gabarits'> | undefined;

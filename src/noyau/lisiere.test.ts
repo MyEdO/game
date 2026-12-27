@@ -5,7 +5,7 @@ import { arena } from './mapSpec';
 import { dansLaZoneJouable, emptyScene, isWalkable, startOf, tileAt, type Scene, type SceneEntity } from './monde/scene';
 import { entiteFootTiles } from './monde/footprint';
 import { registerScene, resetSceneRegistry } from './monde/registreDesScenes';
-import { paintTiles } from './sceneEdit';
+import { paintTiles } from './sceneEdit/terrain';
 import { validateScene } from './validateScene';
 import { emptyNarratif } from './monde/campaignNarratif';
 import { editer, ouvrirLEdition, sceneEditee, vueDeLaScene, type GesteDEdition, type SessionDEdition } from './edition/session';

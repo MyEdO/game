@@ -17,7 +17,7 @@ import { setDesFixes, resetDesFixes, FIXED_ROLL_MAX, clampFixedRoll } from '../e
 import { bestForcedRoll, evaluateTest, cibleDuTest } from '../engine/tests';
 import { startCascade } from './cascade';
 import { spyApplier } from './cascade.testkit';
-import type { CascadeStep } from './pendings';
+import type { CascadeStep } from './pendings/cascade';
 import type { Combatant } from '../engine/types';
 import { avecLesTables, cleDeFixture } from './noyau.testkit';
 import { tablesDuJeu } from './tablesDuJeu';

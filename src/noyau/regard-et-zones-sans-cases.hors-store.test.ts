@@ -7,7 +7,8 @@ import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testk
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { hasCondition } from '../engine/conditions';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { itemFromTrappingById, weaponFromItem } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
+import { weaponFromItem } from '../engine/items/lots';
 import { MANQUE_DE_TEST } from '../engine/journal.testkit';
 import { scatter } from '../engine/scatter';
 import type { Combatant } from '../engine/types';

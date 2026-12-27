@@ -7,7 +7,9 @@ import { passifsDe } from './mecanique/opsRecursives';
 import { metaDesChamps, nommerChamps } from './meta';
 import { champAdapteDe, META_ADAPTE_DE, META_PROSE, proseAdressable, refineAdapteDe } from './prose';
 import { ref } from './ref';
-import { enumNomme, plageOuverteSchema, sourceRefSchema } from './valeurs';
+import { enumNomme } from './valeurs/enums';
+import { plageOuverteSchema } from './valeurs/plages';
+import { sourceRefSchema } from './valeurs/source';
 
 /** MDG 14 l.188-189, l.192, l.199-200 */
 const passifsDuRoleSchema = structureDuDomaine(nommerChamps(z.strictObject({ role: ref('crewRole'), passive: passifsDe() }), {

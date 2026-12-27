@@ -14,7 +14,7 @@ import { buildScene } from './mapSpec';
 import type { WorldMap } from './worldMap';
 import { jetsEnVue } from './jetsEnVue';
 import { projeter, rendreLaVue } from '../../hotes/texte/vue';
-import type { CascadeStep } from './pendings';
+import type { CascadeStep } from './pendings/cascade';
 import { evaluateTest, cibleDuTest } from '../engine/tests';
 import { fixtureText } from '../i18n/fixtureText';
 import { buildStageSteps } from './travelPostes';

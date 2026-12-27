@@ -22,11 +22,11 @@ import { catalogueDuProcessus } from './catalogueDuProcessus';
 import { refMorte } from './schemas/grammaire/ref';
 import { traitInstanceSchema } from './schemas/grammaire/reference';
 import { mapRouteSchema, routePerilSchema } from './schemas/defs-scenes/worldmap';
-import { compositionSchema } from './schemas/defs/presets-de-personnage';
+import { compositionSchema } from './schemas/defs/personnages/presets-de-personnage';
 import { narratifSchema } from './schemas/defs-scenes/narratif';
 import { emptyNarratif } from '../noyau/monde/campaignNarratif';
 import { proseAdressable, refineProse } from './schemas/grammaire/prose';
-import { apparencesDObjetsSchema, OBJETS_DU_PROJET } from './schemas/grammaire/valeurs';
+import { apparencesDObjetsSchema, OBJETS_DU_PROJET } from './schemas/grammaire/valeurs/objets';
 import { ouvrirPortees } from './schemas/grammaire/collection-cle';
 import { nommerChamps } from './schemas/grammaire/meta';
 import { metaNarratif } from './schemas/defs-scenes/narratif';
@@ -100,7 +100,7 @@ const CAT_AVEC_LA_REGLE = catalogueDeTest({
 });
 
 const messages = (schema: z.ZodType, op: unknown, cat = CAT) => parserSousCatalogue(schema, op, cat).error?.issues.map((i) => i.message) ?? [];
-/** La famille où le choix d'un Trait octroyé est admis (`grantTrait.choix`, celle des rangées de `defs/tables.ts`). */
+/** La famille où le choix d'un Trait octroyé est admis (`grantTrait.choix`, celle des rangées de `defs/regles/tables.ts`). */
 const opAChoix = mecaniqueDe({ 'grantTrait.choix': 'admis' }).gameOp;
 
 describe('le trait octroyé (`grantTrait`) se lit dans le catalogue passé', () => {

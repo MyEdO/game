@@ -5,13 +5,13 @@
  */
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from '../noyau/banc.testkit';
-import { runFlow } from '../noyau/combatEffects';
+import { runFlow } from '../noyau/effets/effets';
 import { testFlow } from '../noyau/monde/flow';
 import { EMPTY_FLOW } from '../engine/flowCore';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { fenetreADessiner } from './gestes';
 import { projeter } from './projection';
-import { zonesDeLEcran } from './ecran';
+import { zonesDeLEcran } from './ecran/ensemble';
 import { t } from '../i18n';
 import type { Element } from './elements';
 

@@ -20,7 +20,8 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineEtapes, jetSansEffet } from './cascade.testkit';
 import { confirmerLeTestDuFlow, offreALOp, pratiquer, tirerSansEffet, expertDeTest } from './interlude.testkit';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
-import { tableDIntermede, evenementDuJet, refusDeLActivite } from './verdictsDInterlude';
+import { tableDIntermede, evenementDuJet } from './verdictsDInterlude/tirage';
+import { refusDeLActivite } from './verdictsDInterlude/apprentissage';
 
 const REGIONAUX = 'evenements-regionaux';
 const PERSONNAGE = 'evenements-de-personnage';

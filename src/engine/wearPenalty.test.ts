@@ -4,7 +4,7 @@ import { passiveMods } from './trauma';
 import { testValue } from './skills';
 import { candidatsDuGroupe } from './testDeGroupe';
 import { drPassifs } from './conditions';
-import { totalEncumbrance } from './items';
+import { totalEncumbrance } from './items/charge';
 import type { Combatant, ItemInstance, QualityInstance } from './types';
 import { combattantDeTest } from './combattantDeTest.testkit';
 import { catalogueDeTest, livreDe, REGLES_DES_FLUX, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';

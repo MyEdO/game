@@ -10,11 +10,11 @@
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { candidatsDuTest, ouvrirLeBanc, type Banc } from './banc.testkit';
-import { runFlow } from './combatEffects';
+import { runFlow } from './effets/effets';
 import { testFlow } from './monde/flow';
 import { EMPTY_FLOW } from '../engine/flowCore';
 import type { Combatant } from '../engine/types';
-import type { PendingTest } from './pendings';
+import type { PendingTest } from './pendings/test';
 import { isPsychImmune, sourceInterlocuteur } from '../engine/psychology';
 import { socialPsychMod, socialPsychLabel } from '../engine/skills';
 import { ciblePsy } from '../engine/psych/ciblage';

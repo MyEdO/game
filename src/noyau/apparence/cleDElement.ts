@@ -5,7 +5,7 @@
  */
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
-import { kitDEscalierSchema, kitDeToitSchema, kitSchema } from '../../data/schemas/defs/structureAppearance';
+import { kitDEscalierSchema, kitDeToitSchema, kitSchema } from '../../data/schemas/defs/scene/structureAppearance';
 import { valeursDe } from '../../data/schemas/grammaire/meta';
 import { ligneDeGardeRobe, pieceOuVariante } from './gardeRobe';
 

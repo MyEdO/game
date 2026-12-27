@@ -8,13 +8,8 @@
  */
 import type { AuthoredShipPoste, NavalTraitRef } from '../../engine/types';
 import type { IntegriteDuLieu } from '../../data/schemas/grammaire/integrite';
-import type {
-  QualiteDeRepos,
-  RectDeCases,
-  RoleAmbiant,
-  ambianceSchema,
-  EnvironnementDeScene,
-} from '../../data/schemas/grammaire/valeurs';
+import type { QualiteDeRepos, RoleAmbiant, EnvironnementDeScene } from '../../data/schemas/grammaire/valeurs/enums';
+import type { RectDeCases, ambianceSchema } from '../../data/schemas/grammaire/valeurs/plan';
 import type { couchagesDAubergeSchema } from '../../data/schemas/grammaire/hebergement';
 import type { EntityAppearance } from '../../engine/authoringAppearance';
 import type { MagicEnvironment } from '../../engine/magicEnvironment';
@@ -375,7 +370,7 @@ export interface Scene {
    *  places assises, divisées par elle (`noyau/monde/volume/propVolumes.ts`, `noyau/monde/seating.ts`, #1507) ; le rayon
    *  des sources de lumière (`rayonEnCases`, `noyau/monde/vision.ts`) ; et, du côté du RENDU, la cadence de la
    *  cuisson (`gpToWorld`, `noyau/monde/volume/worldTris.ts`), la pente des toits (`resolveMass`,
-   *  `noyau/monde/volume/toits.ts`) et la portée maximale d'un pignon (`gableSpanMaxTiles`, `noyau/sceneEdit.ts`). */
+   *  `noyau/monde/volume/toits.ts`) et la portée maximale d'un pignon (`gableSpanMaxTiles`, `noyau/sceneEdit/toitures.ts`). */
   metresPerTile?: number;
   /** Déplacement sans cases (`echelleDe`) ; absent, la scène se joue sur sa grille. LDB 15 l.12 ; CRB 035 l.7 */
   deplacement?: 'libre';
@@ -436,7 +431,7 @@ export interface Scene {
    *  terrain à BLOC PLEIN (mur) tient sa matière de son TERRAIN (`terrains.json › matiere`), pas d'ici. */
   reliefDefaults: ReliefDefaults;
   /** TOITURE par défaut de la scène (#1715) : couverture, pente de RÉFÉRENCE et borne de comble des
-   *  masses DÉRIVÉES. REQUISE — `toitureEffective` (`noyau/sceneEdit.ts`) la LIT, la dérivation ne
+   *  masses DÉRIVÉES. REQUISE — `toitureEffective` (`noyau/sceneEdit/toitures.ts`) la LIT, la dérivation ne
    *  choisit plus rien ; le schema refuse au parse une scène qui n'en porte pas, et `emptyScene` la
    *  pose à la création. Un corps la surcharge champ par champ (`ArchitectureBody.roofDefaults`), et
    *  le TYPE de bâtiment du corps porte SA couverture (`buildings.json › roofMaterial`). */

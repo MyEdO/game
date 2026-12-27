@@ -1,5 +1,5 @@
 /**
- * CONTRAT du champ `difficulte` de `terrains.json` (`schemas/defs/terrains.ts`) : une clé de rangée de la règle
+ * CONTRAT du champ `difficulte` de `terrains.json` (`schemas/defs/scene/terrains.ts`) : une clé de rangée de la règle
  * « neige, eau, terrain difficile » que lit l'attaque (et l'Esquive) d'un combattant posé sur le sol, refusée au parse
  * sur un sol infranchissable (seul un sol praticable en reçoit une, #6163) et hors des clés de terrain de la fiche.
  * LDB 14 l.68, l.82 ; CRB 036 l.167
@@ -7,7 +7,7 @@
  * Le dataset est de FIXTURE : les trois porteurs de rôle que la collection exige, un sol franchissable et un gouffre.
  */
 import { describe, it, expect } from 'vitest';
-import { schema } from './schemas/defs/terrains';
+import { schema } from './schemas/defs/scene/terrains';
 import { parserSousCatalogue } from './schemas/catalogue/references';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
 

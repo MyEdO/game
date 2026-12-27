@@ -9,7 +9,7 @@ import { scoreDuMoral } from '../engine/crewMorale';
 import { rigDuNavire } from '../engine/shipBuild';
 import { estVivante, ownEnc, possessionCapacity, possessionLabel, possessionLoadEnc, possessionTotalEnc, type Possession } from '../engine/possession';
 import { sequellesDeLaBete } from '../engine/travelTables';
-import { itemLabel } from '../engine/items';
+import { itemLabel } from '../engine/items/don';
 import { humanizeFormula } from './codex/humanize';
 import { qualityRefLabel } from '../data/schemas/catalogue/libelles';
 import { resolveQualities } from '../engine/qualities/dispatch';

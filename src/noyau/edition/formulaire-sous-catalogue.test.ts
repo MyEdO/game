@@ -8,7 +8,7 @@
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 import { avecLaValeur } from './formulaire';
-import { avecLaValeurDuPorteur } from '../sceneEdit';
+import { avecLaValeurDuPorteur } from '../sceneEdit/porteurs';
 import type { CadreDuPorteur, ProjetDEdition } from '../sceneEditLecture';
 import { emptyNarratif } from '../monde/campaignNarratif';
 import { emptyScene } from '../monde/scene';

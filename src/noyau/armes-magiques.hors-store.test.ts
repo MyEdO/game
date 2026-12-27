@@ -9,7 +9,7 @@ import { effectiveChar } from '../engine/characteristics';
 import { initiativeEnCombat } from '../engine/combat';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { combatTestPenalty } from '../engine/conditions';
-import { recomputeLoadout } from '../engine/items';
+import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import { gardeParFM } from '../engine/ops';
 import { fearSourceFor, isFrenzied, psychImmuneToFrom, sourceCombattant } from '../engine/psychology';
 import { hasQuality, qualityDamageStep } from '../engine/qualities/dispatch';

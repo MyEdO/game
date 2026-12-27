@@ -5,7 +5,7 @@ import { runDailyUpkeep } from './upkeep';
 import { sleepParty } from './restFlow';
 import { spellEffectOps } from '../engine/flowCore';
 import { createHero } from '../engine/character';
-import { attacherLaMutation } from '../engine/items';
+import { attacherLaMutation } from '../engine/items/usure';
 import { applyOps } from '../engine/ops';
 import { makeRNG } from '../engine/dice';
 import { MINUTES_PER_DAY } from '../engine/clock';

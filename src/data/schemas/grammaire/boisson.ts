@@ -4,7 +4,8 @@ import { structureDuDomaine } from './interne/domaine';
 import { listeSansCle } from './liste-sans-cle';
 import { executeesDe } from './mecanique/opsRecursives';
 import { nommerChamps } from './meta';
-import { charKeySchema, drunkennessOutcomeSchema } from './valeurs';
+import { charKeySchema } from './valeurs/profil';
+import { drunkennessOutcomeSchema } from './valeurs/enums';
 
 /** Ce qu'une Qualité de boisson change au verre bu : au Test de Résistance à l'alcool, réussi ou raté, et à l'ivresse qui
  *  le suit. LSS 42 l.52-73 */

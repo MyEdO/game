@@ -1,8 +1,8 @@
 import { cibleDeRef } from './psych/ciblage';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
-import type { DiseaseSymptom } from '../data/schemas/defs/maladies';
-import { symptomSeveritySchema } from '../data/schemas/grammaire/valeurs';
+import type { DiseaseSymptom } from '../data/schemas/defs/sante/maladies';
+import { symptomSeveritySchema } from '../data/schemas/grammaire/valeurs/enums';
 import type { Disease } from './disease';
 import type { GameOp, OpPassive, PassiveMod } from './ops';
 import type { CodexTarget } from './ruleRefs';

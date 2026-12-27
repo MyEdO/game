@@ -7,7 +7,7 @@
 import { describe, it, expect } from 'vitest';
 import { catalogueDuBanc, ditParLeGeste, ouvrirLeBanc } from './banc.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
-import { itemFromGive } from '../engine/items';
+import { itemFromGive } from '../engine/items/don';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { emptyNarratif } from './monde/campaignNarratif';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';

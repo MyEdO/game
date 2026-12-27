@@ -21,11 +21,12 @@ import {
   PROFIL,
   SANS_JUMELLE,
   TAVERNE,
-} from '../data/schemas/defs/generateurDeTest.testkit';
+} from '../data/schemas/defs/regles/generateurDeTest.testkit';
 import { idDEtablissementSchema, idDeLieuSchema } from '../data/schemas/grammaire/lieu';
 import type { PlaceService } from '../noyau/worldMap';
 import type { Formulaire } from './elements';
-import { jouerDansLEdition, zonesDeLEditeur } from './editeur';
+import { jouerDansLEdition } from './editeur/gestes';
+import { zonesDeLEditeur } from './editeur/vues';
 
 /** Le livre du générateur et ses générateurs, ses espèces d'une race qui a un plan de bestiaire. */
 const LIVRE = {

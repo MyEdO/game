@@ -8,7 +8,7 @@ import { activityById } from '../../../src/engine/activities';
 import { entiteConnue, entreeDe, interludeEnVue, lancementDuProjet, paquetDuJeu } from '../../../src/noyau';
 import { ECRAN_DE_LA_CARTE_DU_MONDE, planDepuis } from '../../../src/noyau/carteEnVue';
 import { outiller } from '../../../src/noyau/interlude.testkit';
-import { metierDeLOuvrage } from '../../../src/noyau/verdictsDInterlude';
+import { metierDeLOuvrage } from '../../../src/noyau/verdictsDInterlude/metier';
 import { colons } from '../colons';
 import { COTE, RELAIS_DU_COMPTOIR, SALLE_DU_COMPTOIR } from '../cote';
 import { cycle } from '../cycle';

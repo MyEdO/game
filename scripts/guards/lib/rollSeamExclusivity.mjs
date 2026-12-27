@@ -283,8 +283,8 @@ export const DES_HORS_PORTE_RX = new RegExp(`\\b(?:${AMORCE_DES.join('|')}|int)\
  * `battleRng().int(0, l.length - 1)` : `RNG.int(min, max)` (`src/engine/dice.ts`)). Un `.int()` de
  * schéma zod ne tire rien et n'a pas d'argument, ou n'en porte qu'un message. Sans ce critère, 18
  * sites de schéma de `src/data/schemas/**` comptaient comme des dés — mesure du 2026-09-05 :
- * `defs-scenes/worldmap.ts` 4, `defs/props.ts` 1, `defs/surincantation.ts` 6, `defs/vehicles.ts` 1,
- * `grammaire/avancement.ts` 1, `grammaire/ref.ts` 1, `grammaire/valeurs.ts` 4 ; et `git grep ".int("`
+ * `defs-scenes/worldmap.ts` 4, `defs/scene/props.ts` 1, `defs/magie/surincantation.ts` 6, `defs/voyage/vehicles.ts` 1,
+ * `grammaire/avancement.ts` 1, `grammaire/ref.ts` 1, `grammaire/valeurs/` 4 ; et `git grep ".int("`
  * sur `src/` ne rend AUCUN `.int(` zod porteur d'argument, ni aucun dé `.int()` nu.
  * @param {import('typescript/ast').CallExpression} node @returns {boolean} */
 function estAppelDeDe(node) {

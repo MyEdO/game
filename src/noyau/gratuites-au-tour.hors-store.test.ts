@@ -9,7 +9,7 @@ import { advanceTurn, resumeSuspendedAI } from './combat/enchainement';
 import { drainerLesGratuites } from './combat/attaque';
 import { ouvrirLaDefense } from './defenseReactive.testkit';
 import { imposerLesD100 } from './battleRng.testkit';
-import type { SuiteDeCoup } from './pendings';
+import type { SuiteDeCoup } from './pendings/coup';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { entiteDeLaLigne } from './combatLog';
 import { PASSE } from './laissezPasser.testkit';

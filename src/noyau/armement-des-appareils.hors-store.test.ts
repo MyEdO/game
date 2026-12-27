@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 import type { Id } from '../data/schemas/grammaire/ref';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
-import { recomputeLoadout } from '../engine/items';
+import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import { incidentDeTir } from '../engine/oups';
 import { resolveVolley } from '../engine/volley';
 import { idsDeTest } from '../engine/idsDeTest.testkit';

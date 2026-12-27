@@ -15,7 +15,7 @@ import { rollCrewRole } from '../engine/crewMorale';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { poserBattleRng } from './battleRng';
 import { condCtx } from './bourseFlow';
-import { openSkillTest } from './combatEffects';
+import { openSkillTest } from './effets/testDuFlux';
 import { lierLaCoqueDeCampagne } from './monde/coqueDeCampagne';
 
 const COMMANDEMENT = { id: 'commandement' };

@@ -1,7 +1,7 @@
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { runFlow } from './combatEffects';
+import { runFlow } from './effets/effets';
 import { testFlow } from './monde/flow';
 import { EMPTY_FLOW } from '../engine/flowCore';
 import { flowTestSchema } from '../data/schemas/grammaire/mecanique/tests';

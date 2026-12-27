@@ -8,27 +8,14 @@ import { objetsAuMonde } from '../engine/capabilities';
 import { nomDe } from '../engine/nom';
 import type { Jeu } from './etat';
 import { Combatant, ItemInstance, type TestIds } from '../engine/types';
-import {
-  essaiPour,
-  contexteDeNaissanceDObjet,
-  itemFromTrappingRef,
-  prixDeFicheDeLObjet,
-  trappingDuCatalogue,
-  objetTenu,
-  revelerLObjet,
-  avecObjet,
-  ficheDObjetPorte,
-  objetDuTrapping,
-  prixListeDeLObjet,
-  partRestante,
-  retirerLesUnites,
-  unitesDeLObjet,
-  type TrappingResolver,
-  refusDOter,
-  itemLabel,
-  kindOf,
-  objetDuDestinataire,
-} from '../engine/items';
+import { essaiPour } from '../engine/items/charge';
+import { contexteDeNaissanceDObjet, trappingDuCatalogue, ficheDObjetPorte, objetDuDestinataire } from '../engine/items/naissance';
+import { itemFromTrappingRef, prixDeFicheDeLObjet, objetTenu, revelerLObjet, objetDuTrapping, kindOf } from '../engine/items/gabarit';
+import { avecObjet } from '../engine/items/reception';
+import { prixListeDeLObjet, partRestante, retirerLesUnites, unitesDeLObjet } from '../engine/items/inventaire';
+import { type TrappingResolver } from '../data/schemas/trappings.types';
+import { refusDOter } from '../engine/items/mecanisme';
+import { itemLabel } from '../engine/items/don';
 import { groupesDe } from '../engine/groups';
 import { effetActif, finDEffet, removeActiveEffects } from '../engine/conditions';
 import { EFFET_DU_RABAIS_D_INTERMEDE } from '../engine/effetsActifs';
@@ -85,7 +72,8 @@ import {
 } from '../engine/disponibilite';
 import { BANDAGES } from '../engine/healing';
 import { currentSeason } from '../engine/travelStages';
-import { difficultySchema, type Settlement } from '../data/schemas/grammaire/valeurs';
+import { difficultySchema } from '../data/schemas/grammaire/valeurs/difficulte';
+import { type Settlement } from '../data/schemas/grammaire/valeurs/enums';
 import type { ActiveEffect, Availability } from '../engine/types';
 import { effetAgit, effetsAgissants } from '../engine/suspension';
 import { touchActors } from './combatOrParty';
@@ -149,12 +137,16 @@ import { designeGaranti } from './ligneDeJet';
 import { tenuParUnHumain } from './sieges';
 import { ecrireActeur, porteurParId } from './monde/combatants';
 import { articleACommander, composantsACommander, orderBlockOf } from '../engine/activities';
-import { poserDansLeBrouillon, prixDeLaCommande, type CompositionDActivite } from './verdictsDInterlude';
+import { poserDansLeBrouillon, type CompositionDActivite } from './verdictsDInterlude/composition';
+import { prixDeLaCommande } from './verdictsDInterlude/inventions';
 import { commanderLaPiece, pieceEnCours } from './pieceAuComptoir';
 import { tenirSiMieux } from './affairesDesMorts';
 import { garanti } from '../lib/garanti';
 import { tableTotale } from '../lib/tableTotale';
-import type { CascadeRoll, CascadeStep, CascadeStepMeta, ContrepartieDeMarchandage, LootGear, OpposantDeMarchandage } from './pendings';
+import type { CascadeRoll, CascadeStep } from './pendings/cascade';
+import type { CascadeStepMeta } from './pendings/etape';
+import type { ContrepartieDeMarchandage, OpposantDeMarchandage } from './pendings/test';
+import type { LootGear } from './pendings/butin';
 import { etapeDeMarchandage, jetDeLOpposant, marchandeurDuGroupe, oppositionDuMarchand, oppositionEnvers, VAINQUEUR_DU_GROUPE } from './negoceDeCargaison';
 import { ecrireLeGrimoire, jetsDeLIdentite } from '../engine/grimoire';
 import { desDuMJMontres, ouvrirLeLot, tirerALaGraine, type ContextesDeLot, type EtatDeLEtal, type RenduDuLot, type TirerAuLot } from './etalLotFlow';

@@ -2,7 +2,7 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { applyEffects } from './combatEffects';
+import { applyEffects } from './effets/effets';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { avanceEtapeCascade } from './cascade.testkit';
 import { faitsDe } from '../engine/faits';

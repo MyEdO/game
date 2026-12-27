@@ -19,7 +19,7 @@ import type { ActionsDuNoyau } from './actionsDuNoyau';
 import type { FlowKey } from './flowVerbs';
 import type { ReglageDuJet } from './reglagesDuJet';
 import type { AxeDuChoix, FenetreAChoix } from './choixDesFenetres';
-import { WORLD_STEP_OWNER } from './pendings';
+import { WORLD_STEP_OWNER } from './pendings/cascade';
 import type { PendingKey } from './stateFields';
 import { PORTEURS_D_ETAPE, sansCorps } from './slotsDeJet';
 import { refusDuLieuOccupe } from './compagnies';

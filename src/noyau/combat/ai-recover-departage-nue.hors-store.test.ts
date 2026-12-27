@@ -12,7 +12,7 @@ import { JET_DE_TEST } from '../../engine/tests.testkit';
 import { REGLES_DU_COMBAT } from '../../engine/armesDeTest.testkit';
 import { catalogueDeTest, livreDe, REGLES_DE_MAGIE, TABLES_DE_SURINCANTATION, type LivreDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import type { Combatant, Difficulty } from '../../engine/types';
-import type { OpposedFreeze } from '../pendings';
+import type { OpposedFreeze } from '../pendings/gels';
 import { blessuresSurLeProfil, blessuresDeBase } from '../../engine/combattantDeTest.testkit';
 import { LIVRE_DE_SCENE, LIVRE_DU_PERSONNAGE } from '../monde/sceneCatalogue.testkit';
 import { LIVRE_D_AMBIANCE } from '../monde/ambianceCatalogue.testkit';

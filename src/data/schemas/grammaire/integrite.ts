@@ -10,7 +10,9 @@ import { nommerChamps } from './meta';
 import { flowSchema } from './mecanique/opsRecursives';
 import { testFixeSchema } from './mecanique/tests';
 import { ref, refs } from './ref';
-import { acteDeRisqueSchema, cibleEtendueSchema, enumNomme, palierSchema, sizeCategorySchema } from './valeurs';
+import { acteDeRisqueSchema, cibleEtendueSchema, palierSchema } from './valeurs/plages';
+import { enumNomme } from './valeurs/enums';
+import { sizeCategorySchema } from './valeurs/profil';
 import { structureDuDomaine } from './interne/domaine';
 
 const TICKET = 7490;

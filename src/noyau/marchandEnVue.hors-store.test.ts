@@ -2,7 +2,8 @@
 import { describe, expect, it } from 'vitest';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { customTrapping, itemFromTrappingById } from '../engine/items';
+import { customTrapping } from '../engine/items/don';
+import { itemFromTrappingById } from '../engine/items/gabarit';
 import type { ItemInstance } from '../engine/types';
 import { armurierDuRelais } from './marchand.testkit';
 import { marchandEnVue, renvoiDeLArticle } from './marchandEnVue';

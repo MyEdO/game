@@ -1,0 +1,127 @@
+import { meteoDuLieu } from '../meteoDuLieu';
+import { porteursABord } from '../shipCrew';
+import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
+import { stakeRef } from '../../data/schemas/catalogue/enjeuDeCascade';
+import { refLabel as refLabelDuCatalogue } from '../../data/schemas/catalogue/libelles';
+import { dayIndex } from '../../engine/clock';
+import { windForces } from '../../engine/seaWeather';
+import { groupsFor } from '../../engine/groups';
+import { expositionDue, diseaseDefs, maladieDeclaree, difficulteDeContraction } from '../../engine/disease';
+import type { Difficulty } from '../../engine/types';
+import type { Get, Set } from '../flowTypes';
+import type { CampaignVessel } from '../etat';
+import { buildBand, pousseSi } from '../rollSeam';
+import { ligneDeContraction } from '../contraction';
+import type { BuiltCascadeStep } from '../stepBrand';
+import { t } from '../../i18n';
+import type { PlayerText } from '../../i18n/playerText';
+import { nomDe } from '../../engine/nom';
+import { talentQuiDispense } from '../../engine/talentsPossedes';
+import { conditionsTenues } from '../soldeDuJet';
+import { entreeDeSansObjet } from '../../engine/journal';
+import type { SeaVoyageState } from './etat';
+import { meteoDuJour, tell } from './journal';
+
+/** Tonneau d'eau contaminé (MDG 14 l.209) — DEUX volets INDÉPENDANTS, chacun UNE bande dont les porteurs à bord
+ *  (`porteursABord` : PJ et équipage collectif) sont les RANGÉES : (a) EXPOSITION de qui boit AUJOURD'HUI au tonneau
+ *  contaminé la veille (`sea.waterContaminated`) ; (b) sinon, Test de Résistance de chaque porteur d'une maladie
+ *  DÉCLARÉE qui `contaminatesWaterBarrel` (`maladies.json`). Ne lit QUE `vessel.waterLitres`. MDG 14 l.209 */
+export function buildBarrelSteps(get: Get, set: Set, sea: SeaVoyageState, vessel: CampaignVessel | null): BuiltCascadeStep[] {
+  if (vessel?.waterLitres == null) return [];
+  const { catalogue } = get();
+  const maladies = diseaseDefs(catalogue);
+  const aBord = porteursABord(get, set);
+  if (sea.waterContaminated) {
+    const diseaseId = sea.waterContaminated.diseaseId;
+    const disease = refLabelDuCatalogue('maladies', { id: diseaseId }, undefined, catalogue);
+    const bande = buildBand(get, {
+      id: 'mer-tonneau-expose', kind: 'mer-tonneau-expose', label: t('sv.waterBarrelTainted'),
+      stake: stakeRef('voyage', 'mer-tonneau-expose', { values: { disease } }, catalogue), meta: { diseaseId },
+      difficulty: 'intermediaire',
+      porteurs: aBord.filter(({ porteur }) => expositionDue(porteur, diseaseId, dayIndex(get().gameTime), catalogue))
+        .map((p) => ({ ...p.contraction(diseaseId), difficulty: difficulteDeContraction(diseaseId, p.porteur, catalogue) })),
+    });
+    return bande ? [bande] : [];
+  }
+  const porteurs = aBord.flatMap(({ porteur, rangee }) => {
+    const dz = (porteur.diseases ?? []).find((d) => maladieDeclaree(d) && maladies[d.id]?.contaminatesWaterBarrel);
+    return dz ? [{ ...rangee, meta: { diseaseId: dz.id } }] : [];
+  });
+  const disease = [...new Set(porteurs.map((r) =>
+    refLabelDuCatalogue('maladies', { id: r.meta.diseaseId }, undefined, catalogue)))].join(', ');
+  const bande = buildBand(get, {
+    id: 'mer-tonneau-contamine', kind: 'mer-tonneau-contamine', label: t('sv.waterBarrel'),
+    stake: stakeRef('voyage', 'mer-tonneau-contamine', { values: { disease } }, catalogue),
+    difficulty: 'intermediaire', porteurs,
+  });
+  return bande ? [bande] : [];
+}
+
+/** Immunité elfe au mal de mer (MDG 14 l.215) : groupe `elfe` de l'espèce (`grantGroups`). */
+const isElfSpecies = (species: string | undefined, cat: Catalogue): boolean => groupsFor({ speciesId: species }, cat).includes('elfe');
+
+/** Une bande par forme du mal de mer, chacune de sa maladie (`meta.diseaseId`) : le premier voyage contracte
+ *  `mal-de-mer`, le mauvais temps `mal-de-mer-temporaire`. Le héros qu'un Talent dispense n'y a pas de rangée, et le
+ *  journal le dit. MDG 14 l.215-220 ; CRB 021 l.562 */
+export function buildSeasicknessSteps(get: Get, set: Set, sea: SeaVoyageState): BuiltCascadeStep[] {
+  const { party, catalogue } = get();
+  const forces = windForces(catalogue);
+  const badWeather = forces.indexOf(meteoDuJour(sea).weather.vent) >= forces.indexOf('vent-violent');
+  const contexte = badWeather ? 'tempeteEnMer' as const : 'premierJourEnMer' as const;
+  const bande = (id: string, label: PlayerText, diseaseId: string): BuiltCascadeStep | undefined => {
+    const porteurs = party.filter((h) => !h.dead && !isElfSpecies(h.species, catalogue) && expositionDue(h, diseaseId, dayIndex(get().gameTime), catalogue)).flatMap((h) => {
+      const ligne = ligneDeContraction(h, diseaseId, meteoDuLieu(get()).subi, catalogue);
+      const difficulty = difficulteDeContraction(diseaseId, h, catalogue);
+      const test = { ...ligne.test, contexte, menace: 'maladie' as const };
+      const talent = talentQuiDispense(h, test, difficulty, conditionsTenues(get()), catalogue);
+      if (!talent) return [{ actor: h, ligne: { ...ligne, test }, menace: test.menace, difficulty }];
+      tell(get, set, [entreeDeSansObjet(nomDe(h), { motif: 'dispenseDuTest', talent })]);
+      return [];
+    });
+    return buildBand(get, {
+      id, kind: 'mer-mal-de-mer', label,
+      stake: stakeRef('voyage', 'mer-mal-de-mer', { values: { disease: refLabelDuCatalogue('maladies', { id: diseaseId }, undefined, catalogue) } }, catalogue),
+      difficulty: 'intermediaire', meta: { diseaseId }, porteurs,
+    });
+  };
+  const out: BuiltCascadeStep[] = [];
+  if (sea.daysAtSea === 0) pousseSi(out, bande('mer-mal-de-mer-premier', t('sv.seasickFirst'), 'mal-de-mer'));
+  if (badWeather) pousseSi(out, bande('mer-mal-de-mer-tempete', t('sv.seasickStorm'), 'mal-de-mer-temporaire'));
+  return out;
+}
+
+/** Jours du mois de MDG 14 l.230 ; « régulièrement » : au moins la moitié de ses jours. #4243 */
+export const JOURS_DU_MOIS = 30;
+const JOURS_DE_SOUPE_REGULIERS = 15;
+
+/**
+ * SCORBUT — UNE bande dont les porteurs à bord appelés sont les RANGÉES (`porteursABord` : PJ et équipage
+ * collectif), comme le Mal de mer ci-dessus. Appelé : le porteur dont les jours sans vivre frais
+ * (`regimeDeBord`) atteignent un multiple de `JOURS_DU_MOIS`. Difficulté de RANGÉE : Facile pour qui a mangé
+ * `JOURS_DE_SOUPE_REGULIERS` jours de soupe de chou fermenté, Intermédiaire sinon. `avant` : les comptes d'avant un
+ * repas, seul appelé qui l'a vu changer. MDG 14 l.230-232
+ */
+export function buildScurvySteps(get: Get, set: Set, avant?: ReadonlyMap<string, number>): BuiltCascadeStep[] {
+  const appeles = porteursABord(get, set).filter(({ id, porteur }) => {
+    const jours = porteur.regimeDeBord?.joursSansVivreFrais ?? 0;
+    return jours > 0 && jours % JOURS_DU_MOIS === 0 && avant?.get(id) !== jours && expositionDue(porteur, 'scorbut', dayIndex(get().gameTime), get().catalogue);
+  });
+  if (!appeles.length) return [];
+  const { catalogue } = get();
+  const disease = refLabelDuCatalogue('maladies', { id: 'scorbut' }, undefined, catalogue);
+  const bande = buildBand(get, {
+    id: 'mer-scorbut', kind: 'mer-scorbut', label: t('sv.scurvy'),
+    stake: stakeRef('voyage', 'mer-scorbut', { values: { disease } }, catalogue),
+    difficulty: 'intermediaire',
+    porteurs: appeles.map(({ porteur, contraction }) => {
+      const soup = (porteur.regimeDeBord?.joursDeSoupe ?? 0) >= JOURS_DE_SOUPE_REGULIERS;
+      return { ...contraction('scorbut'), ...(soup ? { difficulty: 'facile' as Difficulty } : {}), meta: { soup } };
+    }),
+  });
+  return bande ? [bande] : [];
+}
+
+/** Les jours sans vivre frais de chaque porteur à bord, par id de rangée (`buildScurvySteps`). */
+export function joursSansFraisABord(get: Get, set: Set): Map<string, number> {
+  return new Map(porteursABord(get, set).map(({ id, porteur }) => [id, porteur.regimeDeBord?.joursSansVivreFrais ?? 0]));
+}

@@ -5,7 +5,7 @@ import { idDuPretire } from '../lib/idDeHerosDuRoster';
 import { catalogueDuBanc } from '../noyau/banc.testkit';
 import { catalogueDeTest, livreDe } from './schemas/catalogue/catalogueDeTest.testkit';
 import { collectionDuCatalogue } from './schemas/catalogue/catalogue';
-import { meta } from './schemas/defs/pregens';
+import { meta } from './schemas/defs/personnages/pregens';
 import { validateDataset } from './schemas/validate';
 import { versDisque } from './schemas/grammaire/prose';
 import { ficheDeHerosSchema } from './schemas/grammaire/ficheDeHeros';

@@ -38,7 +38,8 @@ import { contenu } from '../../../src/scenes/fixtures/contenuDuCommun';
 import { scenario as voyageDuCommun } from '../../../src/scenes/test-scenarios/voyage';
 import type { TestScenario } from '../../../src/scenes/test-scenarios/_shared';
 import type { ContenuDUnJeu } from '../../../src/hote/contenu';
-import type { ZonesDeLaSuite, ZonesDeLEcran } from '../../../src/hote/ecran';
+import type { ZonesDeLaSuite } from '../../../src/hote/ecran/ensemble';
+import type { ZonesDeLEcran } from '../../../src/hote/ecran/zones';
 import {
   bouton,
   elementsDesGestes,

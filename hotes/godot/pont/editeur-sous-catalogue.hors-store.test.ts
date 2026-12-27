@@ -8,7 +8,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { table, type Reponse } from './pont.testkit';
 import { remettreLaDonnee } from '../../../src/hote/catalogue.testkit';
 import type { Bouton, Choix, Formulaire, Ligne, Plan } from '../../../src/hote/elements';
-import type { ZonesDeLEditeur } from '../../../src/hote/editeur';
+import type { ZonesDeLEditeur } from '../../../src/hote/editeur/zones';
 import { buildScene } from '../../../src/noyau/mapSpec';
 import paquetDeTest from '../../../src/scenes/fixtures/paquet-de-test.json';
 import { datasetArray, setDataset } from '../../../src/data/overrides';

@@ -12,7 +12,7 @@ import { fromBrass } from '../engine/money';
 import { creditBourse } from './bourseFlow';
 import { testScene } from '../scenes/test-fixture';
 import { setRule, resetRule } from '../engine/policy';
-import { refusDAcquitterUneFaveur } from './verdictsDInterlude';
+import { refusDAcquitterUneFaveur } from './verdictsDInterlude/composition';
 import { interludeEnVue } from './interludeEnVue';
 
 let banc: Banc;

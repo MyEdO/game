@@ -4,7 +4,7 @@ import { groupesDe, groupesPercus, groupsFor, groupMatch, hiddenGroupsOf, poserL
 import { targetedTrigger, targetCausedSourcesFor, targetCausedTrigger, sourceCombattant, idDeSource } from './psychology';
 import { poserLEtat, retirerLEtat } from './conditions';
 import { combattantDeTest, profilDeTest } from './combattantDeTest.testkit';
-import { schema as groupsSchema } from '../data/schemas/defs/groups';
+import { schema as groupsSchema } from '../data/schemas/defs/creatures/groups';
 import { ciblePsy } from './psych/ciblage';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { collectionDuCatalogue, type Catalogue } from '../data/schemas/catalogue/catalogue';

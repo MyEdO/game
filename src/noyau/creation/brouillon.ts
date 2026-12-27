@@ -145,11 +145,11 @@ import { banqueDeNoms } from '../../engine/names';
 import { talentDeDestinee } from '../../engine/acquisitionTalents';
 import { plageNaturelle, totalDuDe, type DiceSpec } from '../../engine/dice';
 import { ecrireLesGrimoires } from '../../engine/grimoire';
-import { resoudreLesDotations } from '../../engine/items';
+import { resoudreLesDotations } from '../../engine/items/dotations';
 import { deDeLaTableTiree, findTableEntry } from '../../engine/tables';
 import { cleDuTrait } from '../../engine/statEntry';
 import type { TraitPose } from '../../data/schemas/grammaire/reference';
-import { sexeSchema, type Sexe } from '../../data/schemas/grammaire/valeurs';
+import { sexeSchema, type Sexe } from '../../data/schemas/grammaire/valeurs/apparence';
 
 type SpeciesData = EntreeDuDataset<'species'>;
 type CareerData = EntreeDuDataset<'careers'>;

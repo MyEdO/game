@@ -5,7 +5,9 @@ import { coupApplique, coupSansJet, jetPourToucherDe, resolveMelee, type AttackR
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { deDeLaPartie, desEnSuite, desDe } from '../engine/dice.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { hydratePoste, itemFromTrappingById, recomputeLoadout } from '../engine/items';
+import { hydratePoste } from '../engine/items/postes';
+import { itemFromTrappingById } from '../engine/items/gabarit';
+import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import { aRecharger } from '../engine/weaponLoad';
 import { drFixe } from '../engine/tests.testkit';
 import type { Combatant, HitLocation, ItemInstance, Weapon } from '../engine/types';

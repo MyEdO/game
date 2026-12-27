@@ -1,7 +1,8 @@
 import { sizeFromProfile, sizeFromTalents, type SizeCategory } from '../../../engine/size';
 import type { z } from 'zod';
 import type { RefDesignee } from '../grammaire/ref';
-import type { harvestRaritySchema, moneySchema } from '../grammaire/valeurs';
+import type { harvestRaritySchema } from '../grammaire/valeurs/recolte';
+import type { moneySchema } from '../grammaire/valeurs/monnaie';
 import { collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from './catalogue';
 import { niveauAdapte } from './adaptations';
 import { competencesEchangeables, type PorteurDEchange } from './echanges';

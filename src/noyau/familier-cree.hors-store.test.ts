@@ -12,7 +12,7 @@ import { applyContraction, expositionSansObjet } from '../engine/disease';
 import { isHealable, raisonDeModeDeSoin } from '../engine/healing';
 import { auxDes } from '../engine/maladie.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { itemFromTrappingById } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
 import { isPrayerFamily } from '../engine/combatFeatures/types';
 import { opSansObjet, type GameOp, type OpsCtx } from '../engine/ops';
 import { applyRecoveryDay } from '../engine/rest';

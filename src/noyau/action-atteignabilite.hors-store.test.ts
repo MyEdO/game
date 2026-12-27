@@ -1,7 +1,7 @@
 /**
  * LE REGISTRE DES ACTIONS, côté noyau (spec HUD « Zone 12 », sondes du juge promues) : sa COHÉRENCE INTERNE (tout mode
  * de ciblage a son action porteuse, chaque gate rend un verdict motivé) et les sorties d'interlude, chacune par SON
- * dispatcher. Qu'un id de code nommé par `actions.json` se résolve est tenu par la compilation (`defs/actions.ts`).
+ * dispatcher. Qu'un id de code nommé par `actions.json` se résolve est tenu par la compilation (`defs/combat/actions.ts`).
  */
 import { elanFixe } from '../engine/elan.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';

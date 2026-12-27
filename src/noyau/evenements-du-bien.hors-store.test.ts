@@ -24,7 +24,7 @@ import { effectTableDie } from '../data/schemas/catalogue/effectTables';
 import { catalogueDu } from '../engine/catalogueDu';
 import { lireSave } from './persistance/save';
 import { sauverLeBanc } from './persistance/save.testkit';
-import type { CascadeStep } from './pendings';
+import type { CascadeStep } from './pendings/cascade';
 
 const REPAIRE = 'repaire-de-fixture';
 const TABLE = 'evenements-de-fixture';

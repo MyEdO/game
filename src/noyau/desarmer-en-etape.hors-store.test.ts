@@ -17,7 +17,10 @@ import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTes
 import { deDeCombat } from './ouvertureDuTour.testkit';
 import { emptyScene } from './monde/scene';
 import { engage } from '../engine/engagement';
-import { mainLibrePour, itemFromTrappingById, objetTenu, recomputeLoadout, trappingDuCatalogue } from '../engine/items';
+import { mainLibrePour } from '../engine/items/reception';
+import { itemFromTrappingById, objetTenu } from '../engine/items/gabarit';
+import { recomputeLoadout } from '../engine/items/armesDuPorteur';
+import { trappingDuCatalogue } from '../engine/items/naissance';
 import { garanti } from '../lib/garanti';
 import { nomDe } from '../engine/nom';
 import { emptyNarratif } from './monde/campaignNarratif';
@@ -29,7 +32,7 @@ import { actionGate, offresDeLActif } from './actionRegistry';
 import { glisseDeLaMain } from './combat/attaque';
 import { runEnemyAI } from './combat/enchainement';
 import { draineCascade } from './cascade.testkit';
-import type { CascadeRoll, CascadeStep } from './pendings';
+import type { CascadeRoll, CascadeStep } from './pendings/cascade';
 import { cibleDe, evaluateTest } from '../engine/tests';
 import type { Combatant } from '../engine/types';
 

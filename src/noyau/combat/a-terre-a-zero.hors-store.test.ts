@@ -4,7 +4,7 @@ import { bibliothequeDe, composer } from '../../data/schemas/catalogue/catalogue
 import { depense, reserve } from '../../data/catalogueAvec.testkit';
 import { livreDe } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import { parserSousCatalogue } from '../../data/schemas/catalogue/references';
-import { schema as etats, VARIANT_RESOLVED_FIELDS as CHAMPS_D_ETAT } from '../../data/schemas/defs/etats';
+import { schema as etats, VARIANT_RESOLVED_FIELDS as CHAMPS_D_ETAT } from '../../data/schemas/defs/combat/etats';
 import { tableTotale } from '../../lib/tableTotale';
 import { blesseDeTest } from '../../engine/combattantDeTest.testkit';
 import { COND, raisonVerrouDe } from '../../engine/conditions';

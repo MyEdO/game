@@ -39,7 +39,7 @@ import { distanceEntre } from '../../engine/grid';
 import { bus, EVT } from '../bus';
 import { combatAdvanceBlocked } from '../combatGate';
 import { objetDuNarratif } from '../monde/resolveursDuNarratif';
-import { pushCombatStep, drainPendingLog } from '../combatEffects';
+import { pushCombatStep, drainPendingLog } from '../effets/journal';
 import { runCombatFlow, simpleBatchTestStep } from './triggeredTest';
 import { frappeDArmeJouable, availableAttacks } from '../combatManeuvers';
 import type { AttackOption } from '../combatManeuvers';

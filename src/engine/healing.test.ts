@@ -11,7 +11,7 @@ import {
 } from './healing';
 import type { RaisonDuRefus } from './journal';
 import type { Flow } from './flowCore';
-import { VARIANT_RESOLVED_FIELDS as CHAMPS_D_ETAT } from '../data/schemas/defs/etats';
+import { VARIANT_RESOLVED_FIELDS as CHAMPS_D_ETAT } from '../data/schemas/defs/combat/etats';
 import { applyOps } from './ops';
 import { stacks } from './conditions';
 import { tableTotale } from '../lib/tableTotale';

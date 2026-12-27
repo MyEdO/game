@@ -15,7 +15,7 @@ import { idsDeTest } from '../../../src/engine/idsDeTest.testkit';
 import { ecrireLaSauvegarde } from '../../../src/hote/sauvegardes';
 import { contenu as contenuDeTest } from '../../../src/scenes/fixtures/contenuDuCommun';
 import { catalogueDuBanc, surUnBancHorsTest } from '../../../src/noyau/banc.testkit';
-import { applyEffects } from '../../../src/noyau/combatEffects';
+import { applyEffects } from '../../../src/noyau/effets/effets';
 import { catalogEntryOf } from '../../../src/engine/articles';
 import { emptyScene } from '../../../src/noyau/monde/scene';
 import { snapshotSave } from '../../../src/noyau/persistance/save';

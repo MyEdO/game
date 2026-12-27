@@ -61,7 +61,7 @@ const DEV_ONLY = new Set([
  *
  * LIMITES RÉSIDUELLES, nommées (le garde MESURE ce qu'il sait voir, il ne certifie pas le zéro) :
  *   - phrase FR sans accent, sans guillemets ET sans mot-outil : `reprend connaissance.`,
- *     la forme `{sujet} — {quoi} !` (`{label} — MALADRESSE ({roll}) !`, `interludeFlow`)
+ *     la forme `{sujet} — {quoi} !` (`{label} — MALADRESSE ({roll}) !`, `interlude/`)
  *     restent hors du compte. MESURÉ sur l'un d'eux (`isFrench` rendu `false`) : `reprend connaissance.`.
  *     Conséquence à dire : un compte de 0 ne veut pas dire « aucun texte FR », seulement « aucun que ce
  *     prédicat sache voir » ;
@@ -120,7 +120,7 @@ const EMIT_SHAPES: RegExp[] = [
 /** Forme INITIALISEUR d'un tableau de lignes : `const lines: string[] = [`…`, `…`]`. Semer le tableau
  *  à la déclaration OU l'alimenter par `.push` est le MÊME site d'émission ; sans cette forme, déplacer
  *  un littéral de l'un vers l'autre le faisait DISPARAÎTRE du compte (fausse décroissance de baseline,
- *  mesurée sur `interludeFlow.ts` au passage de #942 L7). Les éléments de tête sont lus un à un —
+ *  mesurée sur `interlude/` au passage de #942 L7). Les éléments de tête sont lus un à un —
  *  compter le seul premier rejouerait le même trou d'un cran plus loin. */
 const ARRAY_SEED = /:\s*string\[\]\s*=\s*\[/g;
 

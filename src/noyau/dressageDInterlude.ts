@@ -19,7 +19,7 @@ import { laBeteHorsRencontre } from './monde/spawn';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { compagnieDeLaPlace, hoteDe, placeDuHeros, possessionLaOuEstLeGroupe } from './compagnies';
 import { pushDie, stepDetail } from './rollSeam';
-import type { CibleDeDressage } from './verdictsDInterlude';
+import type { CibleDeDressage } from './verdictsDInterlude/confirmation';
 
 export type EtatDesBetesDInterlude = Pick<Jeu, 'party' | 'compagnies' | 'detenus' | 'compagnieDuGroupe' | 'possessions'>;
 

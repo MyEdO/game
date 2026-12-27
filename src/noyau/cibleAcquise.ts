@@ -31,7 +31,7 @@ import type { Jeu } from './etat';
 import { pushStep } from './cascade';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import { choiceStep, idDansLaSequence, jouerLaSequence, monoStep, surfaceDuChoix, type MonoSpec } from './rollSeam';
-import { revealPurpose } from './combatEffects';
+import { revealPurpose } from './effets/journal';
 import { touchActors } from './combatOrParty';
 import { nomDIndividu } from './monde/sceneNpc';
 import { nomDe } from '../engine/nom';

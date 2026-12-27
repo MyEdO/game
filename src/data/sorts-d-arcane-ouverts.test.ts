@@ -6,7 +6,7 @@
 import { describe, expect, it } from 'vitest';
 import { collectionDuCatalogue } from './schemas/catalogue/catalogue';
 import { parserSousCatalogue } from './schemas/catalogue/references';
-import { entree } from './schemas/defs/spells';
+import { entree } from './schemas/defs/magie/spells';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
 
 /** Sorts qu'aucune liste vérifiable au Source autorisé n'ouvre : seuls les profils qui les impriment les connaissent. */

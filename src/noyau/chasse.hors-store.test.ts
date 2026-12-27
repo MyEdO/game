@@ -32,7 +32,7 @@ import { fixtureText } from '../i18n/fixtureText';
 import { garanti } from '../lib/garanti';
 import { avanceEtapeCascade, avanceJusquAuGenre, draineCascade } from './cascade.testkit';
 import { chasserLeTour, jugerLaTraque, remplirAuCombat } from './chasse';
-import { applyEffects, relireLesConditionsDEtat } from './combatEffects';
+import { applyEffects, relireLesConditionsDEtat } from './effets/effets';
 import { battleRng, seedBattleRng } from './battleRng';
 import { lesDesA } from './battleRng.testkit';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
@@ -51,7 +51,9 @@ import { lancementDuProjet } from './lancementDeScenario';
 import { emptyNarratif } from './monde/campaignNarratif';
 import { ecrireActeur } from './monde/combatants';
 import { chargerLaSave, lireSave, snapshotSave } from './persistance/save';
-import { ordreDeLIA, partieDeLaRencontre, premierTour, rapportDeLaRencontre } from './tourDeCampagne';
+import { ordreDeLIA } from './tourDeCampagne/forces';
+import { partieDeLaRencontre, rapportDeLaRencontre } from './tourDeCampagne/rencontre';
+import { premierTour } from './tourDeCampagne/reglage';
 import {
   A,
   B,

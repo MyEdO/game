@@ -1,7 +1,7 @@
 /**
  * Ops du MONDE (`estOpDuMonde`, `engine/faitsDOp.ts`) : des ops que le noyau retire de la liste qui les porte, joue une
  * fois sur l'état du monde, ou sur les héros que la liste vise (`ContexteDuMonde.heros`), puis rend le reste à `applyOps`
- * (qui les laisse inertes). Composé par la feuille de scène `ops` (`noyau/combatEffects.ts`) et par la rangée d'une table
+ * (qui les laisse inertes). Composé par la feuille de scène `ops` (`noyau/effets/`) et par la rangée d'une table
  * d'effets (`jouerLaRangee`, `noyau/rangeesDeTable.ts`) : le schéma n'ouvre aux ops du monde que les conteneurs que ces deux chemins
  * jouent (régime `opsDuMonde`, `data/schemas/grammaire/mecanique/`). Celles de la tenue, du déplacement et du trajet
  * terrestre en cours (`GESTES_DU_TRAJET`) se jouent sans référent.
@@ -85,16 +85,11 @@ import { presenceDuGuet } from '../engine/effectifs';
 import { etablissementDe, memeVille } from '../engine/factions';
 import { jouerLOpDIntermede, refusDeLOpDIntermede } from './opsDIntermede';
 import { jouerLOpDeLaBete } from './incidentsDeBetes';
-import {
-  applyEffects,
-  cloturer,
-  jouerFlowEntier,
-  ouvrirLeDeDuMonde,
-  runFlow,
-  jouerLOpDesAmbitions,
-  refusDeLOpDesAmbitions,
-  jouerDesOps,
-} from './combatEffects';
+import { applyEffects, runFlow, jouerLOpDesAmbitions } from './effets/effets';
+import { cloturer } from './effets/suites';
+import { jouerFlowEntier } from './effets/marche';
+import { ouvrirLeDeDuMonde, jouerDesOps } from './effets/ops';
+import { refusDeLOpDesAmbitions } from './effets/objectifs';
 import { priestCult } from '../engine/magic';
 import { nomDe, nomOuAbsence } from '../engine/nom';
 import {
@@ -116,7 +111,7 @@ import {
   refusDeLEtatDuLieu,
 } from './etatsDesLieux';
 import { choixDesDestructions, dechoir, detruireDesStructures, detruireLesEtablissements, ravitaillementEnPlus } from './developpement';
-import { effetDurableSchema } from '../data/schemas/grammaire/valeurs';
+import { effetDurableSchema } from '../data/schemas/grammaire/valeurs/enums';
 import {
   avecLEntreprise, competencesDeLAtelier, coutDeReference, dernierCout, ecrireLesEntreprises, entrepriseAuModDeGain, entrepriseAvecReleve, entrepriseAvecSuite, entrepriseCedee,
   entrepriseDe, entrepriseDesendettee, entrepriseDuHeros, entrepriseInnovante, entrepriseMajoree, entrepriseMultipliee, entrepriseSansSuites,
@@ -132,12 +127,10 @@ import { amenager } from './amenagements';
 import { jouerSurUnBien, livrerLeBien, modelesAAcquerir, nomDuModele } from './biensDEntreprise';
 import { choiceStep, sourceAuxFaces } from './rollSeam';
 import { pushStep } from './cascade';
-import type {
-  CascadeStep,
-  ObjetEnJeu,
-  PorteurDuFlow,
-} from './pendings';
-import { tableDuHeros, voiesDeGain } from './verdictsDInterlude';
+import type { CascadeStep } from './pendings/cascade';
+import type { ObjetEnJeu, PorteurDuFlow } from './pendings/dialogue';
+import { tableDuHeros } from './verdictsDInterlude/tirage';
+import { voiesDeGain } from './verdictsDInterlude/voiesDuTest';
 import { parseRefKey, refKey } from '../engine/careerSlots';
 import { statusMeets } from '../engine/social';
 import { sinistrerLesCoques } from './possessionsFlow';
@@ -157,7 +150,7 @@ import { rangeeDeRencontreDuJour } from './rencontresDeVoyage';
 import { changerLesEtapes, ecrireLEtatDEtape, trajetDEtape, voyageursDuHeros, type TrajetDEtape } from './voyageursDuTrajet';
 import { seNoyer } from './noyade';
 import { subirLePeril } from './riverVoyageFlow';
-import { aCoule } from './seaVoyageFlow';
+import { aCoule } from './voyageEnMer/coque';
 import { prendreLeRetardDesEtapes, prendreUnJourDeRetard, tomberDansLEmbuscade } from './travelFlow';
 import { garanti } from '../lib/garanti';
 
@@ -566,7 +559,7 @@ function jouerLOpDeLEntreprise(get: Get, set: Set, o: OpDeLEntreprise, heroId: s
 
 /** Le genre de l'étape où le héros choisit ce que vise une op de son Entreprise : la Source dont `statutDeSource` change le
  *  Statut, la Compétence de gain de la Source qu'invente `sourceInventee` ou la Source du niveau suivant qu'elle lui
- *  ouvre, le bien qu'acquiert `bienDeLEntreprise`, le Miracle de `graceDuCulte`, la Faveur que `faveurRabaissee` rabaisse ; son applier (`noyau/interludeFlow.ts`) est
+ *  ouvre, le bien qu'acquiert `bienDeLEntreprise`, le Miracle de `graceDuCulte`, la Faveur que `faveurRabaissee` rabaisse ; son applier (`noyau/interlude/`) est
  *  `appliquerLeChoixDeLEntreprise`. */
 const CHOIX_DE_L_ENTREPRISE = 'choixDeLEntreprise' as const;
 

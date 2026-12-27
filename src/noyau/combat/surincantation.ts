@@ -1,5 +1,6 @@
 import { maxBy } from '../../engine/pick';
-import type { PendingCast, SortJoue, SupportDuSort } from '../pendings';
+import type { PendingCast } from '../pendings/incantation';
+import type { SortJoue, SupportDuSort } from '../pendings/coup';
 import type { Combatant } from '../../engine/types';
 import { isMagicMissile, coutDuPasDeSurincantation, portDeLaForme, reprouve } from '../../engine/magic';
 import type { SpellLike } from '../../engine/magic';

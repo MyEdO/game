@@ -14,7 +14,7 @@ import type { CATEGORY_BY_SOURCE_KIND, Combatant, EffectSource } from '../engine
 import { renduDuSort } from './effetsDeLAppel';
 import type { BattleState, ShootingStance } from './etat';
 import { aAgiCeRound } from './monde/combatants';
-import type { ModeDeTouche } from '../data/schemas/grammaire/valeurs';
+import type { ModeDeTouche } from '../data/schemas/grammaire/valeurs/combat';
 
 /** Ce qu'une cause fait perdre au tour de son porteur, ce Round ou au prochain : son tour entier, son Action ou son Mouvement. */
 export type PerteDuTour = 'tour' | 'action' | 'mouvement';

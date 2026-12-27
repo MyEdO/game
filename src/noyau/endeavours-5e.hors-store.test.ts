@@ -35,7 +35,11 @@ import {
 } from './interlude.testkit';
 import { DESIGNATIONS } from './designations';
 import { walkFlow } from '../engine/flowCore';
-import { inventionsPlanifiees, opsDeReussite, refusDeCommande, refusDEntrainement, tableDIntermede, evenementDuJet } from './verdictsDInterlude';
+import { inventionsPlanifiees } from './verdictsDInterlude/inventions';
+import { opsDeReussite } from './verdictsDInterlude/cibles';
+import { refusDeCommande } from './verdictsDInterlude/commande';
+import { refusDEntrainement } from './verdictsDInterlude/apprentissage';
+import { tableDIntermede, evenementDuJet } from './verdictsDInterlude/tirage';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { cibleDe, evaluateTest } from '../engine/tests';
 import { setDesFixes } from '../engine/fixedDie';

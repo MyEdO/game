@@ -15,7 +15,7 @@ import { avecRencontres } from './monde/encounterAuthoring';
 import { poser } from './combatDeTest.testkit';
 import { advanceTurn } from './combat/enchainement';
 import { checkBattleOver, finishCombatEnd } from './combat/finDeCombat';
-import { ouvrirLInterlude } from './interludeFlow';
+import { ouvrirLInterlude } from './interlude/ouverture';
 import { buildNightCascade, sleepParty } from './restFlow';
 import { initialNet } from './etat';
 import type { CombatEvent } from './combatLog';

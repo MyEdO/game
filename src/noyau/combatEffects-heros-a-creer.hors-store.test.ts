@@ -1,10 +1,10 @@
 /**
- * L'Effet de scène `openCharacterCreator` (`EFFECT_HANDLERS`, `combatEffects.ts`) : contrat déclaré, le noyau émet
+ * L'Effet de scène `openCharacterCreator` (`EFFECT_HANDLERS`, `effets/effets.ts`) : contrat déclaré, le noyau émet
  * `EVT.HEROS_A_CREER` et l'hôte ouvre son assistant de création. Aucun état du jeu ne change.
  */
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { applyEffects } from './combatEffects';
+import { applyEffects } from './effets/effets';
 import { bus, EVT } from './bus';
 
 let banc: Banc;

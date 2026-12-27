@@ -6,7 +6,7 @@
  */
 import { z } from 'zod';
 import { nommerChamps } from './meta';
-import { sizeCategorySchema } from './valeurs';
+import { sizeCategorySchema } from './valeurs/profil';
 import { conditionSurLaVue } from './mecanique/conditions';
 import { executeesDe, passifsDe } from './mecanique/opsRecursives';
 import { structureDuDomaine } from './interne/domaine';

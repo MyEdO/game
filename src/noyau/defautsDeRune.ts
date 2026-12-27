@@ -16,7 +16,9 @@ import {
   type EveilDeRune,
 } from '../engine/defautDeRune';
 import { demandesDeDes } from '../engine/faitsDOp';
-import { itemLabel, recomputeLoadout, rederiverLArmeTenue } from '../engine/items';
+import { itemLabel } from '../engine/items/don';
+import { recomputeLoadout } from '../engine/items/armesDuPorteur';
+import { rederiverLArmeTenue } from '../engine/items/lacher';
 import type { EntreeDuJournal, FermetureDuJet } from '../engine/journal';
 import { exemplairesDeLaPossession } from '../engine/possession';
 import { applyOps, type GameOp, type OpsCtx } from '../engine/ops';

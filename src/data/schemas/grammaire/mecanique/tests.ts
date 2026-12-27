@@ -11,21 +11,16 @@ import { structureDuDomaine } from '../interne/domaine';
 import { categorieAPool, trousDeLEnjeu } from '../../catalogue/enjeux';
 import { participantsHorsDeLeurTest } from '../../../../engine/flowCore';
 import type { Flow, FlowTestNode } from '../../../../engine/flowCore';
-import {
-  charKeySchema,
-  cibleEtendueSchema,
-  contexteDeTestSchema,
-  diceSpecSchema,
-  difficultySchema,
-  enumNomme,
-  stakeFormSchema,
-  formuleAuDRSchema,
-  formuleSansTirageSchema,
-  maisonSchema,
-  moneySchema,
-  statutSchema,
-  ouReserve,
-} from '../valeurs';
+import { charKeySchema } from '../valeurs/profil';
+import { cibleEtendueSchema, ouReserve } from '../valeurs/plages';
+import { contexteDeTestSchema, enumNomme } from '../valeurs/enums';
+import { diceSpecSchema } from '../valeurs/des';
+import { difficultySchema } from '../valeurs/difficulte';
+import { stakeFormSchema } from '../valeurs/enjeu';
+import { formuleAuDRSchema, formuleSansTirageSchema } from '../valeurs/formules';
+import { maisonSchema } from '../valeurs/source';
+import { moneySchema } from '../valeurs/monnaie';
+import { statutSchema } from '../valeurs/recolte';
 import { refuserLaFourchette, traitInstanceSchema } from '../reference';
 import { affinerAvecCatalogues, idDe, ref, refs, refOuSpec, specFermeeDe } from '../ref';
 import { CHAMPS_D_ECHEANCE, META_D_ECHEANCE } from '../modsDuPorteur';
@@ -569,7 +564,7 @@ function borneLeTestDeChacun(v: Readonly<Record<string, unknown>>, ctx: z.Refine
 }
 
 /** Le Test SECRET : tiré par le noyau sans fenêtre, sans influence et sans événement, une ligne « jet caché » au journal
- *  (`jouerLeTestSecret`, `noyau/combatEffects.ts`). LDB 23 l.118 ; CRB 048 l.90 */
+ *  (`jouerLeTestSecret`, `noyau/effets/testDuFlux.ts`). LDB 23 l.118 ; CRB 048 l.90 */
 const champsDuTestSecret = { secret: z.literal(true).optional() };
 const metaDuTestSecret: MetaDesChamps<typeof champsDuTestSecret> = { secret: { label: 'jet caché', hint: 'Le jeu tire le Test sans rien montrer du dé ni de l’issue' } };
 /** Les champs qu'un Test secret exclut : ce qui demande un choix, un autre jeteur ou un dé de plus. */

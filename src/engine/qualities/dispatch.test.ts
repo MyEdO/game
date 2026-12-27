@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { catalogueDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
-import { weaponWithAmmo } from '../items';
+import { weaponWithAmmo } from '../items/munitions';
 import type { ItemInstance, QualityInstance, Weapon } from '../types';
 import {
   attackDRAdjust,

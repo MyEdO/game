@@ -1,12 +1,13 @@
 /**
  * LA FICHE DE HÉROS EN DONNÉE (#5704) : la part mécanique d'une fiche tranchée d'avance — espèce, parcours de carrière,
  * Caractéristiques, Compétences, Talents, possessions, sorts, Destin et Résilience —, que composent le prétiré
- * (`defs/pregens.ts`) et le personnage de scène créé façon PJ (`defs-scenes/scene.ts`, `heros`). Traduite en
+ * (`defs/personnages/pregens.ts`) et le personnage de scène créé façon PJ (`defs-scenes/scene.ts`, `heros`). Traduite en
  * `FicheDeHeros` par `partDeLaFiche`. EDOC 16 l.421
  */
 import { z } from 'zod';
 import { affinerAvecCatalogues, idDe, recordDIds, ref, refOuSpec, refs } from './ref';
-import { charKeySchema, type CountSpec } from './valeurs';
+import { charKeySchema } from './valeurs/profil';
+import { type CountSpec } from './valeurs/incantation';
 import { nommerChamps, nommerNoeud } from './meta';
 import { dotationDeCatalogueSchema, dotationDeTexteSchema, talentRefSchema } from './reference';
 import { structureDuDomaine } from './interne/domaine';

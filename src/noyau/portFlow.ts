@@ -2,7 +2,7 @@
  * ÉCRAN PORT (MDG 15 « Longs voyages ») — services au navire de campagne à quai, orchestrés côté
  * state (le moteur PUR vit dans `engine/seaVoyage` + `engine/shipBuild`, déjà testé) :
  *  - RÉPARATION / CARÉNAGE / AMÉLIORATIONS : `reparerAuPort` / `portCareenVessel` /
- *    `installerLAmelioration` (`seaVoyageFlow`, #30), actions du store ;
+ *    `installerLAmelioration` (`voyageEnMer/chantier`, #30), actions du store ;
  *  - COMMERCE MARITIME (l.309-436) : achat (Type/Taille/Marchandage) et vente (Trouver un
  *    acheteur/Prix d'offre/Marchandage) + bradage (l.399), résolus ICI contre le moteur.
  *
@@ -92,7 +92,8 @@ import {
 import { currentSeason } from '../engine/travelStages';
 import { MINUTES_PER_DAY } from '../engine/clock';
 import { chainStep } from './enchainerEtape';
-import type { CascadeStep, CascadeStepMeta } from './pendings';
+import type { CascadeStep } from './pendings/cascade';
+import type { CascadeStepMeta } from './pendings/etape';
 import { openPartyTest, openWorldTest, ouvrirLEtape } from './rollSeam';
 import { garanti } from '../lib/garanti';
 import type { Get, Set } from './flowTypes';

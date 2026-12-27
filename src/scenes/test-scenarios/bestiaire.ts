@@ -1,7 +1,7 @@
 import type { FabriqueDId } from '../../engine/fabriqueDId';
 import { groupeVitrineDeScenario } from './_heros';
 import { mutationAt } from '../../data/schemas/catalogue/mutations';
-import { attacherLaMutation } from '../../engine/items';
+import { attacherLaMutation } from '../../engine/items/usure';
 import { makePriest } from './_casters';
 import type { Combatant } from '../../engine/types';
 import { buildScene } from '../../noyau/mapSpec';

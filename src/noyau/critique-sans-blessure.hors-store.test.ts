@@ -5,7 +5,7 @@ import { jouerLaFile } from './critiqueDeNavire.testkit';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { seedBattleRng } from './battleRng';
 import { applyAttackResult, jouerLesTirsDeBordee } from './combat/enchainement';
-import { MAIN_RENDUE } from './combatEffects';
+import { MAIN_RENDUE } from './effets/marche';
 import { draineCascade, tirerLesLocalisations } from './cascade.testkit';
 import { resolveVolley } from '../engine/volley';
 import { rederivePassiveAttack } from '../engine/combat';

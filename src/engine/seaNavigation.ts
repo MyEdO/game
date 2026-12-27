@@ -94,7 +94,7 @@ export function overspeedRow(baseM: number, m: number, cat: Catalogue = catalogu
 }
 
 /** Dégâts d'un ÉCHEC du Test de survitesse (MDG 13 l.142), sur le résultat d'un Test résolu par la
- *  porte des jets (`seaVoyageFlow.ts`). PUR. */
+ *  porte des jets (`voyageEnMer/`). PUR. */
 export function overspeedDamage(baseDamage: number, sl: number): number {
   return baseDamage + Math.max(0, -sl);
 }

@@ -62,14 +62,17 @@ import {
 } from './cascade';
 import { issueDeLEtape } from './combat/triggeredTest';
 import type { BuiltCascadeStep } from './stepBrand';
-import type { CascadeRoll, CascadeSecondRead, CascadeStep, CascadeStepMeta, OpposedFreeze } from './pendings';
+import type { CascadeRoll, CascadeSecondRead, CascadeStep } from './pendings/cascade';
+import type { CascadeStepMeta } from './pendings/etape';
+import type { OpposedFreeze } from './pendings/gels';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import { inanimateCombatant } from '../engine/inanimate';
 import { applyOps } from '../engine/ops';
 import { bonus, effectiveChar, blessuresPosees } from '../engine/characteristics';
 import { catalogueDu } from '../engine/catalogueDu';
 import { campOf, type Equipe } from '../engine/relations';
-import { jouerLeFlowDeLaCompagnie, jouerLesClotures } from './combatEffects';
+import { jouerLeFlowDeLaCompagnie } from './effets/effets';
+import { jouerLesClotures } from './effets/suites';
 import { emitCombatEvent } from './combatEvents';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { collectionDuCatalogue, entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -99,7 +102,8 @@ import { garanti } from '../lib/garanti';
 import { memoParIdentite } from '../lib/memoParIdentite';
 import type { StakeRef } from '../data';
 import { aleaQuiPese, rangeeDeLAlea, type AleaQuiPese } from './aleaDeBataille';
-import { refusDActivite, type EtatDInterlude } from './verdictsDInterlude';
+import { refusDActivite } from './verdictsDInterlude/revenus';
+import { type EtatDInterlude } from './verdictsDInterlude/etat';
 import { refuseSi } from './verrousDeFiche';
 import type { FabriqueDuNoyau } from './machinerieDuNoyau';
 import type { SortiesDeFenetre } from './sortieDeFenetre';
@@ -187,7 +191,7 @@ export interface BatailleRendue { issue: IssueDeLaBataille; puissances: Readonly
 
 /** La suite d'une bataille ouverte par une rencontre du tour (clôture `suivreLaBataille`) : la scène `retour` que le groupe y
  *  retrouve, absente s'il ne l'a pas quittée, et ce que son issue lit du monde d'avant elle (`avantLaRencontre`,
- *  `noyau/tourDeCampagne.ts`). MyEdO/game#7672 */
+ *  `noyau/tourDeCampagne/bataille.ts`). MyEdO/game#7672 */
 export interface SuiteDeBataille {
   retour?: string;
   morts: readonly string[];

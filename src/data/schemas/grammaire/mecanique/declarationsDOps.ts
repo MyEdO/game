@@ -1,68 +1,51 @@
 import { ARG_TEMPLATE, INDICE_TEMPLATE } from '../../../../engine/indiceDeLInstance';
 import { nommerChamps, nommerNoeud, metaDesChamps, variante } from '../meta';
 import { z } from 'zod';
+import { avecApparenceDObjetDonne, objetDonneSchema, objetDonneSpecialisableSchema, sortTireSchema, mainSchema } from '../valeurs/objets';
+import { blessureNommeeSchema } from '../valeurs/combat';
 import {
-  avecApparenceDObjetDonne,
-  blessureNommeeSchema,
   effetDurableSchema,
   etatPoseAuLieuSchema,
-  echelonDeStatutSchema,
-  favorLevelSchema,
-  moneyPartialSchema,
-  acteDeRisqueSchema,
-  objetDonneSchema,
-  objetDonneSpecialisableSchema,
-  sortTireSchema,
   polariteSchema,
-  castingKindSchema,
-  delaiDeMaladieSchema,
   settlementSchema,
-  acteDeDeverrouillageSchema,
   attackKindSchema,
   mutationKindSchema,
   chaosAlignSchema,
-  charKeySchema,
   contexteDeTestSchema,
-  deDeTirageSchema,
-  diceSpecSchema,
-  difficultySchema,
   dir8Schema,
-  dureeEnJoursSchema,
   lesionEnConvalescenceSchema,
   enumNomme,
-  trappingCategorieSchema,
   genreDExpositionSchema,
   exposureLevelSchema,
-  formulaSchema,
-  castingNumberModDe,
-  formuleLieeOuRelueSchema,
-  formuleLieeSchema,
-  formuleSansActeurSchema,
-  formuleSansTirageSchema,
   genreDArmeSchema,
-  hitLocationSchema,
-  mainSchema,
   gatingDeStatutSchema,
-  motCleDAttaqueSchema,
   campDeLInvocationSchema,
   conduiteDuCombattantSchema,
-  messageDeTermeDeJet,
-  axeDuCielSchema,
-  meteoImposeeSchema,
-  statutSchema,
-  ouReserve,
   attaqueAIssueSchema,
   palierDuJetSchema,
   porteeDAssautSchema,
   natureDInfluenceSchema,
-  sizeCategorySchema,
   graviteDeFractureSchema,
-  graviteDuTirageSchema,
   symptomSeveritySchema,
-  perSLSchema,
-  tirageSchema,
-  matiereDObjetSchema,
-} from '../valeurs';
+} from '../valeurs/enums';
+import { echelonDeStatutSchema, favorLevelSchema, trappingCategorieSchema, statutSchema } from '../valeurs/recolte';
+import { moneyPartialSchema } from '../valeurs/monnaie';
+import { acteDeRisqueSchema, ouReserve, graviteDuTirageSchema, perSLSchema } from '../valeurs/plages';
+import { castingKindSchema, castingNumberModDe } from '../valeurs/incantation';
+import { delaiDeMaladieSchema, deDeTirageSchema, diceSpecSchema, tirageSchema } from '../valeurs/des';
+import { acteDeDeverrouillageSchema, difficultySchema } from '../valeurs/difficulte';
+import { charKeySchema, sizeCategorySchema } from '../valeurs/profil';
+import { dureeEnJoursSchema, motCleDAttaqueSchema } from '../valeurs/durees';
+import {
+  formulaSchema,
+  formuleLieeOuRelueSchema,
+  formuleLieeSchema,
+  formuleSansActeurSchema,
+  formuleSansTirageSchema,
+  messageDeTermeDeJet,
+} from '../valeurs/formules';
+import { hitLocationSchema, matiereDObjetSchema } from '../valeurs/armure';
+import { axeDuCielSchema, meteoImposeeSchema } from '../valeurs/meteo';
 import { proseNommee } from '../prose';
 import { graviteSchema, issueDuDelitSchema } from '../justice';
 import { issueDeDefautSchema } from '../fabrication';
@@ -1053,7 +1036,7 @@ export const DECLARATIONS_D_OPS = {
   /** CRB 047 l.41 */
   rabaisDIntermede: nommerChamps(z.strictObject({ op: z.literal('rabaisDIntermede') }), { op: { label: "opération" } }),
   /** `encGarde` : l'Encombrement total que le porteur garde quand il abandonne ses objets les plus lourds
-   *  (`objetsADelester`, `engine/items.ts`) ; `objet`, l'instance désignée, dont une unité part ;
+   *  (`objetsADelester`, `engine/items/inventaire.ts`) ; `objet`, l'instance désignée, dont une unité part ;
    *  `cibleObjet`, tous les objets détruits d'un coup, hors l'armure portée. `encMax` : le tirage ne
    *  porte que sur les objets de cet Encombrement au plus. `aLaTire` : tiré des poches (`objetsDesPoches`), et reçu par
    *  l'auteur au lieu d'être perdu. TT 11 l.248 ; CRB 047 l.69 ; Lustria 83 l.120 ; VDM 05 l.411 ; SYL 09 l.143 ; VDM 11 l.507 */
@@ -1168,7 +1151,7 @@ export const DECLARATIONS_D_OPS = {
    *  qu'une (`flowDeLActivite`). DSLF 050 l.5-11 ; DSLF 052 l.7-9 */
   etablirUnContact: nommerChamps(z.strictObject({ op: z.literal('etablirUnContact'), sortes: refs('contact', { min: 1 }) }), { op: { label: "opération" }, sortes: { label: "sortes", texte: { regime: "technique" } } }),
   /** Ops du MONDE des AMBITIONS (`OPS_DES_AMBITIONS`, `engine/faitsDOp.ts`), jouées sur chaque héros visé
-   *  (`noyau/combatEffects.ts`). `accorderUneAmbition` — le porteur que font les sortes `sortes` du héros reçoit une place
+   *  (`noyau/effets/`). `accorderUneAmbition` — le porteur que font les sortes `sortes` du héros reçoit une place
    *  de plus, à remplir au carnet d'une Ambition de l'une d'elles (`Jeu.placesDAmbition`). LSS 41 l.73 ; LSS 42 l.118 */
   accorderUneAmbition: nommerChamps(z.strictObject({ op: z.literal('accorderUneAmbition'), sortes: refs('sorteDAmbition', { min: 1 }) }), { op: { label: "opération" }, sortes: { label: "sortes d’Ambition", texte: { regime: "technique" } } }),
   /** `accomplirUneAmbition` — la plus ancienne Ambition en cours du héros parmi les sortes `sortes` s'accomplit, sans que ses
@@ -2000,7 +1983,7 @@ export const DECLARATIONS_D_OPS = {
     };
   }), { ...metaDePosePsy, cible: { label: 'Cible', texte: { regime: 'technique', usage: 'référence mécanique résolue au catalogue' } }, source: { label: 'causé par' } }),
   /** Fin des états d'un TYPE, de ceux d'un type qu'une action d'une source a causés (`sourceId` et `cause`, posés à
-   *  l'exécution), ou de l'INSTANCE dont l'effet porte l'op (`instance`, réservé à la famille de `defs/psychology.ts` :
+   *  l'exécution), ou de l'INSTANCE dont l'effet porte l'op (`instance`, réservé à la famille de `defs/sante/psychology.ts` :
    *  ailleurs aucune instance ne voyage dans le contexte). LDB 09 l.204, l.287 */
   endPsych: declarerPayload({
     op: z.literal('endPsych'),
@@ -2344,7 +2327,7 @@ export const DECLARATIONS_D_OPS = {
   /** Aucun pion de l'État `etat` ne se retire du porteur tant que l'effet dure (`raisonVerrouEtat`). ZI 13 l.631, l.973 */
   etatRetenu: nommerChamps(z.strictObject({ op: z.literal('etatRetenu'), etat: ref('etat'), durationRounds: formulaSchema.optional() }), { op: { label: "opération" }, etat: { label: "État" }, durationRounds: META_D_ECHEANCE.durationRounds }),
   /** Des pièces de créature du porteur, `enc` unités au plus, restent à jamais à leur état Conservé (`maintenirLesPieces`,
-   *  `engine/items.ts`). ZI 13 l.408 */
+   *  `engine/items/inventaire.ts`). ZI 13 l.408 */
   piecesMaintenues: nommerChamps(z.strictObject({ op: z.literal('piecesMaintenues'), enc: z.number().int().positive() }), { op: { label: "opération" }, enc: { label: 'points d’Encombrement', hint: 'Le plus que le porteur garde ainsi, les pièces les plus précieuses d’abord' } }),
   /** Le porteur entre au premier Niveau de la première Carrière de `carrieres` propre à l'édition de la partie
    *  (`entreeDeLEdition`), sans PX, quelles que soient sa Classe et l'achèvement de la sienne ; au Niveau `plusHaut.niveau`
@@ -2772,7 +2755,7 @@ export const DECLARATIONS_D_OPS = {
   }), { op: { label: "opération"  }, demeure: { label: 'reste après le Sort' }, aDistance: { label: "distance du lanceur en mètres", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } }, envers: { label: "état psychologique envers le lanceur", texte: { regime: "technique", usage: "référence mécanique résolue au catalogue" } }, creature: { label: "créature" }, poste: { label: "gens du poste" }, count: { label: "nombre" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, countPerSL: { label: "nombre par DR" }, etats: { label: "États à l’arrivée", texte: { regime: "technique" } }, caracteristiques: { label: "Caractéristiques tirées du lanceur" }, mouvement: { label: "Mouvement du lanceur" }, addTraits: { label: "traits ajoutés" }, size: { label: "Taille"  }, camp: { label: "camp" }, conduite: { label: "conduite" }, laisse: { label: "distance à ne pas passer" }, empoigne: { label: "empoigner sa cible à l’arrivée" }, despawnIfCasterDown: { label: "disparaître avec le lanceur" }, surLaCible: { label: "surgit de la cible" }, ciblesDistinctes: { label: "une cible chacune dans le Round" }, traitsSuspendus: { label: "Traits suspendus le temps du sort", hint: "La créature reste une fois le sort achevé", texte: { regime: "technique" } } }),
   /** Le véhicule de l'auteur, ou la coque elle-même, avance de son allure, le long de son cap, ou joue le tracé que paie sa réserve
    *  (`avancerLaCoque`, `noyau/conduiteDeCoque.ts`) ; `vers` le vire et le mène jusqu'à la cible, `reste` finit cette avance : une
-   *  manœuvre sur la route du véhicule les porte (`defs/maneuvers.ts`) ; `direction` le lance tout droit, de toute sa réserve, au
+   *  manœuvre sur la route du véhicule les porte (`defs/creatures/maneuvers.ts`) ; `direction` le lance tout droit, de toute sa réserve, au
    *  cap de ce rang (1 : nord, puis dans le sens horaire). SWC 05 l.101-105, l.141 ; EW 17 l.20 ; EW 18 l.31-35 */
   avancerLaCoque: declarerPayload({
     op: z.literal('avancerLaCoque'),

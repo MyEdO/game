@@ -10,7 +10,7 @@
  */
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { coeurDeLaPartie, entreeDe, offertASonEdition, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
-import type { PorteeDAssaut } from '../data/schemas/grammaire/valeurs';
+import type { PorteeDAssaut } from '../data/schemas/grammaire/valeurs/enums';
 import { memoParIdentite } from '../lib/memoParIdentite';
 import { modificateurDeDifficulte, montantDe, type LigneDeDR, type LigneDeModificateur, type ModLine } from './types';
 import type { Coeur } from './modeleDeProgression';

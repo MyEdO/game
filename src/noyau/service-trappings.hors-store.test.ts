@@ -1,7 +1,7 @@
 /**
  * Tarifs de SERVICE (LDB 66 l.12-14) ≠ objets possédables : hors de `INSTANCIABLE_PAR_ID`
  * (`data/schemas/grammaire/sousListes.ts`), donc hors du stock marchand (`trappingsInstanciables`) et
- * refusés au `curated` d'un archétype (`defs/merchants.ts`), tout en restant au catalogue.
+ * refusés au `curated` d'un archétype (`defs/commerce/merchants.ts`), tout en restant au catalogue.
  */
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -9,7 +9,7 @@ import { emptyScene } from './monde/scene';
 import { trappings, trappingsInstanciables, findTrappingById, MERCHANT_ARCHETYPES, findMerchantArchetypeById } from '../data';
 import { dansLaSousListe } from '../data/schemas/grammaire/ref';
 import { INSTANCIABLE_PAR_ID } from '../data/schemas/grammaire/sousListes';
-import { schema as merchantsSchema } from '../data/schemas/defs/merchants';
+import { schema as merchantsSchema } from '../data/schemas/defs/commerce/merchants';
 import type { Combatant } from '../engine/types';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
@@ -58,7 +58,7 @@ describe('stock marchand — lit la vue', () => {
   });
 });
 
-describe('curated — `refs(\'trapping\', { sousListe: INSTANCIABLE_PAR_ID })`, refusé au parse (`defs/merchants.ts`)', () => {
+describe('curated — `refs(\'trapping\', { sousListe: INSTANCIABLE_PAR_ID })`, refusé au parse (`defs/commerce/merchants.ts`)', () => {
   it('un archétype dont curated nomme un tarif de service est refusé par le schéma de merchants.json', () => {
     const [service] = horsDeLaVue();
     const doc = structuredClone(MERCHANT_ARCHETYPES).map((m) =>

@@ -15,7 +15,8 @@ import { sousLesTaillesDuCoup } from '../engine/tailles.testkit';
 import { bonusDeForce } from '../engine/characteristics';
 import { imposerLesD100, jeterLeD100 } from './battleRng.testkit';
 import type { Combatant } from '../engine/types';
-import type { PendingAttack, SuiteDeCoup } from './pendings';
+import type { PendingAttack } from './pendings/attaque';
+import type { SuiteDeCoup } from './pendings/coup';
 import { PASSE } from './laissezPasser.testkit';
 
 const CAT = sousLesTaillesDuCoup(DUEL_5E);

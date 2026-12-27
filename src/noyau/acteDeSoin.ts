@@ -53,7 +53,7 @@ import { refusDuMontant } from './bourseFlow';
 import type { RaisonDuRefus } from '../engine/journal';
 import type { PorteeDeCotisation } from '../data/schemas/grammaire/mecanique/valeursDOp';
 import type { Jeu } from './etat';
-import type { PendingHeal, PendingSurgery } from './pendings';
+import type { PendingHeal, PendingSurgery } from './pendings/soin';
 import { placeDuHeros } from './compagnies';
 import {
   actorIn,

@@ -10,7 +10,7 @@
  */
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { ouvrirLeBanc, surUnBancHorsTest, type Banc } from './banc.testkit';
-import { refusDOuvrirLeFlow, runFlow } from './combatEffects';
+import { refusDOuvrirLeFlow, runFlow } from './effets/effets';
 import { engage } from './creation/engagement.testkit';
 import { deuxCompagnies } from './compagnies.testkit';
 import { avecLaPosition, compagnieParId, factionDuMembre, placeDuHeros } from './compagnies';

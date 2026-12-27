@@ -13,7 +13,8 @@ import { touchActors } from './combatOrParty';
 import type { Jeu } from './etat';
 import type { Get, Set } from './flowTypes';
 import { acteursEnJeu, porteurParId } from './monde/combatants';
-import type { ClotureALier, NaissanceAVenir } from './pendings';
+import type { ClotureALier } from './pendings/cloture';
+import type { NaissanceAVenir } from './pendings/echeances';
 import type { FragmentDeTables } from './tablesPosees';
 
 /** La durée d'une grossesse, en minutes : 280 jours (maison, #6255). */

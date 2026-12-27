@@ -15,7 +15,7 @@
 import { z } from 'zod';
 import { nommerChamps, nommerNoeud } from './meta';
 import { structureDuDomaine } from './interne/domaine';
-import { chaosAlignSchema, mutationKindSchema } from './valeurs';
+import { chaosAlignSchema, mutationKindSchema } from './valeurs/enums';
 import {
   idDe,
   memeSpecialisation,

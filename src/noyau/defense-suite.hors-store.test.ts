@@ -10,7 +10,7 @@ import type { AttackResult } from '../engine/combat';
 import { seedBattleRng } from './battleRng';
 import { testScene } from '../scenes/test-fixture';
 import type { Combatant, Weapon } from '../engine/types';
-import { MAIN_RENDUE } from './combatEffects';
+import { MAIN_RENDUE } from './effets/marche';
 import { avanceEtapeCascade, jouerLaFrappe } from './cascade.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';

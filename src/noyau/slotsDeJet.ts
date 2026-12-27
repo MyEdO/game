@@ -4,7 +4,7 @@
  */
 import type { Jeu } from './etat';
 import { acteursEnJeu } from './monde/combatants';
-import type { CascadeStep } from './pendings';
+import type { CascadeStep } from './pendings/cascade';
 import type { PendingKey } from './stateFields';
 
 /** Les jets qu'une étape peut HÔTER — union fermée de `CascadeStepBase.jet`. */

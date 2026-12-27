@@ -15,7 +15,7 @@ import { initialNet, type NetState } from '../noyau/etat';
 import { resetSceneRegistry } from '../noyau/monde/registreDesScenes';
 import { emptyScene } from '../noyau/monde/scene';
 import { resolvePortRef, type WorldMap } from '../noyau/worldMap';
-import { itemFromTrappingById } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { statutLePlusHaut } from '../engine/statut.testkit';
 import { withBourseMoney } from '../engine/bourse';

@@ -3,7 +3,7 @@ import { describe, it, expect } from 'vitest';
 import { testScenarios } from '../scenes/test-scenarios';
 import { ficheDEntite } from './monde/sceneNpc';
 import { memoByRef } from './monde/sceneMemo';
-import { consumeAmmo } from '../engine/items';
+import { consumeAmmo } from '../engine/items/inventaire';
 import type { Scene, SceneEntity } from './monde/scene';
 import { presetDuNarratif } from './monde/resolveursDuNarratif';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';

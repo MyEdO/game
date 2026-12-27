@@ -9,7 +9,9 @@ import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.te
 import { deDeLaPartie, desDuTest, desEnSuite } from '../engine/dice.testkit';
 import { compareEquip } from '../engine/equipCompare';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { itemFromTrappingById, recomputeLoadout, weaponWithAmmo } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
+import { recomputeLoadout } from '../engine/items/armesDuPorteur';
+import { weaponWithAmmo } from '../engine/items/munitions';
 import { incomingDamageNullified } from '../engine/mitigation';
 import { sourceDuCoup } from '../engine/typesDeDegats';
 import { estMagique, qualiteSuperflue } from '../engine/qualities/dispatch';
@@ -19,7 +21,7 @@ import { ditParLeGeste, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.tes
 import { poserBattleRng } from './battleRng';
 import { naturalRollForTableRow, roulerDe } from './cascade';
 import { draineCascade } from './cascade.testkit';
-import { applyEffects } from './combatEffects';
+import { applyEffects } from './effets/effets';
 import type { BattleState } from './etat';
 import { ficheDuPorteur } from './ficheDuPorteur';
 import { gestesDeLObjet } from './gestesDeLObjet';

@@ -1,6 +1,6 @@
 import type { Get, Set as SetFn } from './flowTypes';
 import type { Combatant, Weapon } from '../engine/types';
-import type { SuiteDeCoup } from './pendings';
+import type { SuiteDeCoup } from './pendings/coup';
 import { applyIncomingMeleeAdvantage } from './combat/arme';
 import { coupGratuit, resolveAttack } from './combat/resolution';
 import { maybeOpenDefense } from './combat/defense';

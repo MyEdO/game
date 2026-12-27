@@ -16,7 +16,7 @@ import { bonus, effectiveChar } from '../../engine/characteristics';
 import { chargerLaSave, snapshotSave } from '../persistance/save';
 import type { Flow } from '../../data/schemas/defs-scenes/effets';
 import type { Combatant } from '../../engine/types';
-import type { CascadeStep } from '../pendings';
+import type { CascadeStep } from '../pendings/cascade';
 import { dropBattleSequences } from '../cascade';
 
 let banc: Banc;

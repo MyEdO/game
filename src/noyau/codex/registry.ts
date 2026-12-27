@@ -35,52 +35,51 @@ import {
 } from '../../data/schemas/catalogue/libelles';
 import { estMention, groupeDeLArme, groupeDeSiege, groupeLuSous, mentionsParNature } from '../../data/schemas/catalogue/objets';
 import { cibleCodex, porteurDeLaManoeuvre } from '../../data/schemas/catalogue/references';
-import type { FoyerDeRegle, SourceRef, SpecsSource } from '../../data/schemas/grammaire/valeurs';
+import type { FoyerDeRegle } from '../../data/schemas/grammaire/valeurs/enjeu';
+import type { SourceRef } from '../../data/schemas/grammaire/valeurs/source';
+import type { SpecsSource } from '../../data/schemas/grammaire/valeurs/sources';
+import { availabilitySchema, drunkennessOutcomeSchema, symptomSeveritySchema, genreDArmeSchema } from '../../data/schemas/grammaire/valeurs/enums';
+import { difficultySchema } from '../../data/schemas/grammaire/valeurs/difficulte';
+import { capaciteDObjetSchema } from '../../data/schemas/grammaire/valeurs/armes';
 import {
-  availabilitySchema,
-  difficultySchema,
-  capaciteDObjetSchema,
-  drunkennessOutcomeSchema,
   conservationSchema,
   etatDeRecolteSchema,
   harvestDangerSchema,
   harvestRaritySchema,
   harvestSizeSchema,
-  saisonSchema,
-  symptomSeveritySchema,
-  genreDArmeSchema,
-  sizeCategorySchema,
   trappingCategorieSchema,
-} from '../../data/schemas/grammaire/valeurs';
-import { file as fichierDisponibilite } from '../../data/schemas/defs/disponibilite';
-import { file as fichierRecolte } from '../../data/schemas/defs/recolte';
-import { file as fichierTailles } from '../../data/schemas/defs/sizes';
-import { file as fichierNavigationAerienne } from '../../data/schemas/defs/air-navigation';
-import { file as fichierNavigationFluviale } from '../../data/schemas/defs/river-navigation';
-import { file as fichierEmpoignade } from '../../data/schemas/defs/grapple';
-import { file as fichierEnjeux } from '../../data/schemas/defs/stakes';
-import { file as fichierCompetences } from '../../data/schemas/defs/skills';
+} from '../../data/schemas/grammaire/valeurs/recolte';
+import { saisonSchema } from '../../data/schemas/grammaire/valeurs/meteo';
+import { sizeCategorySchema } from '../../data/schemas/grammaire/valeurs/profil';
+import { file as fichierDisponibilite } from '../../data/schemas/defs/objets/disponibilite';
+import { file as fichierRecolte } from '../../data/schemas/defs/objets/recolte';
+import { file as fichierTailles } from '../../data/schemas/defs/creatures/sizes';
+import { file as fichierNavigationAerienne } from '../../data/schemas/defs/voyage/air-navigation';
+import { file as fichierNavigationFluviale } from '../../data/schemas/defs/voyage/river-navigation';
+import { file as fichierEmpoignade } from '../../data/schemas/defs/combat/grapple';
+import { file as fichierEnjeux } from '../../data/schemas/defs/regles/stakes';
+import { file as fichierCompetences } from '../../data/schemas/defs/personnages/skills';
 import { baseDeCoutSchema } from '../../data/schemas/grammaire/creationDArtefact';
 import { porteeDeLaQualiteSchema } from '../../data/schemas/grammaire/objetMagique';
-import { file as fichierGroupesDArmes } from '../../data/schemas/defs/weaponGroups';
-import { file as fichierMutations } from '../../data/schemas/defs/mutations';
-import { file as fichierManoeuvres } from '../../data/schemas/defs/maneuvers';
+import { file as fichierGroupesDArmes } from '../../data/schemas/defs/combat/weaponGroups';
+import { file as fichierMutations } from '../../data/schemas/defs/sante/mutations';
+import { file as fichierManoeuvres } from '../../data/schemas/defs/creatures/maneuvers';
 import { palierDuCoupSchema, surLAttaqueSchema } from '../../data/schemas/grammaire/manoeuvreDuCoup';
-import { file as fichierActions } from '../../data/schemas/defs/actions';
-import { file as fichierOups } from '../../data/schemas/defs/oups';
-import { file as fichierMateriaux } from '../../data/schemas/defs/materials';
-import { file as fichierDoctrines } from '../../data/schemas/defs/doctrines';
-import { file as fichierTerrains } from '../../data/schemas/defs/terrains';
-import { file as fichierReglesOptionnelles } from '../../data/schemas/defs/reglesOptionnelles';
-import { file as fichierCargaisons } from '../../data/schemas/defs/cargoes';
-import { file as fichierConstructionNavale } from '../../data/schemas/defs/ship-construction';
-import { file as fichierBatiments, buildingAnchorSchema } from '../../data/schemas/defs/buildings';
-import { file as fichierModelesDeBatiment, architectureSchema, palierSchema } from '../../data/schemas/defs/modeles-de-batiment';
-import { file as fichierSemencesDeScene } from '../../data/schemas/defs/semences-de-scene';
-import { rigSchema } from '../../data/schemas/defs/vehicles';
+import { file as fichierActions } from '../../data/schemas/defs/combat/actions';
+import { file as fichierOups } from '../../data/schemas/defs/combat/oups';
+import { file as fichierMateriaux } from '../../data/schemas/defs/scene/materials';
+import { file as fichierDoctrines } from '../../data/schemas/defs/combat/doctrines';
+import { file as fichierTerrains } from '../../data/schemas/defs/scene/terrains';
+import { file as fichierReglesOptionnelles } from '../../data/schemas/defs/regles/reglesOptionnelles';
+import { file as fichierCargaisons } from '../../data/schemas/defs/commerce/cargoes';
+import { file as fichierConstructionNavale } from '../../data/schemas/defs/mer/ship-construction';
+import { file as fichierBatiments, buildingAnchorSchema } from '../../data/schemas/defs/lieux/buildings';
+import { file as fichierModelesDeBatiment, architectureSchema, palierSchema } from '../../data/schemas/defs/scene/modeles-de-batiment';
+import { file as fichierSemencesDeScene } from '../../data/schemas/defs/scene/semences-de-scene';
+import { rigSchema } from '../../data/schemas/defs/voyage/vehicles';
 import { coteDeCoqueSchema, departDuFeuSchema } from '../../data/schemas/grammaire/localisation';
 import { chargementDuVehicule } from '../../engine/coque';
-import { file as fichierTablesDeCoque } from '../../data/schemas/defs/tables-de-coque';
+import { file as fichierTablesDeCoque } from '../../data/schemas/defs/mer/tables-de-coque';
 import { reliefDefaultsSchema } from '../../data/schemas/defs-scenes/scene';
 import type { EnveloppeDocument } from '../../data/schemas/grammaire/document';
 import type { z, ZodRecord } from 'zod';
@@ -89,43 +88,41 @@ import { libelleDeValeur, metaDesChamps } from '../../data/schemas/grammaire/met
 import { attitudeSchema } from '../../data/schemas/grammaire/faction';
 import { issueDuRisqueSchema, type Integrite } from '../../data/schemas/grammaire/integrite';
 import type { Passage } from '../../data/schemas/grammaire/passage';
-import { familleDEnginSchema, shipSizeSchema } from '../../data/schemas/grammaire/valeurs';
+import { familleDEnginSchema } from '../../data/schemas/grammaire/valeurs/enums';
+import { shipSizeSchema } from '../../data/schemas/grammaire/valeurs/plan';
 import {
   file as fichierActivites,
   outcomeOnSchema,
   battleCondSchema,
   battleOutcomeTargetSchema,
   battleOutcomeScaleSchema,
-} from '../../data/schemas/defs/activities';
-import { equipeSchema } from '../../data/schemas/grammaire/valeurs';
-import { file as fichierPhenomenes, phenomenonKindSchema, phenomenonTestSchema, saturationTierSchema } from '../../data/schemas/defs/arcane-phenomena';
-import { procedureDeVoieSchema } from '../../data/schemas/defs/voies-de-deplacement';
-import { progressionModeSchema } from '../../data/schemas/defs/naval-progression';
-import { file as fichierNavigationMaritime } from '../../data/schemas/defs/sea-navigation';
-import { file as fichierPerilsMaritimes } from '../../data/schemas/defs/sea-perils';
-import { file as fichierMeteoMaritime } from '../../data/schemas/defs/sea-weather';
+} from '../../data/schemas/defs/regles/activities';
+import { equipeSchema } from '../../data/schemas/grammaire/valeurs/enums';
+import { file as fichierPhenomenes, phenomenonKindSchema, phenomenonTestSchema, saturationTierSchema } from '../../data/schemas/defs/magie/arcane-phenomena';
+import { procedureDeVoieSchema } from '../../data/schemas/defs/voyage/voies-de-deplacement';
+import { progressionModeSchema } from '../../data/schemas/defs/mer/naval-progression';
+import { file as fichierNavigationMaritime } from '../../data/schemas/defs/mer/sea-navigation';
+import { file as fichierPerilsMaritimes } from '../../data/schemas/defs/mer/sea-perils';
+import { file as fichierMeteoMaritime } from '../../data/schemas/defs/mer/sea-weather';
 import { caractereDeChefSchema, constatDeJaugeSchema } from '../../data/schemas/grammaire/jauge';
 import { conduiteDeChefSchema } from '../../data/schemas/grammaire/palierDeJauge';
-import { file as fichierExposition, waterTableSchema } from '../../data/schemas/defs/water-exposure';
-import { file as fichierCommerceTerrestre } from '../../data/schemas/defs/land-cargo';
-import { file as fichierContrebande } from '../../data/schemas/defs/contrebande';
-import { file as fichierMoral } from '../../data/schemas/defs/crew-morale';
+import { file as fichierExposition, waterTableSchema } from '../../data/schemas/defs/voyage/water-exposure';
+import { file as fichierCommerceTerrestre } from '../../data/schemas/defs/commerce/land-cargo';
+import { file as fichierContrebande } from '../../data/schemas/defs/commerce/contrebande';
+import { file as fichierMoral } from '../../data/schemas/defs/mer/crew-morale';
 import { constatDuBordSchema } from '../../data/schemas/grammaire/moralDuBord';
-import { file as fichierCommerceMaritime } from '../../data/schemas/defs/sea-cargo';
-import {
-  attackKindSchema,
-  matiereDArmureSchema,
-  issueDuTestSchema,
-  graviteDuTirageSchema,
-} from '../../data/schemas/grammaire/valeurs';
+import { file as fichierCommerceMaritime } from '../../data/schemas/defs/commerce/sea-cargo';
+import { attackKindSchema, issueDuTestSchema } from '../../data/schemas/grammaire/valeurs/enums';
+import { matiereDArmureSchema } from '../../data/schemas/grammaire/valeurs/armure';
+import { graviteDuTirageSchema } from '../../data/schemas/grammaire/valeurs/plages';
 import type { TrappingData } from '../../data/schemas/trappings.types';
 import { commandementsDe, penitencesDe } from '../../engine/magic';
 import { carriereActuelle } from '../../engine/pnjDeCarriere';
 import { garanti } from '../../lib/garanti';
 import { rangeeDuSigne } from '../../engine/creation';
-import type * as miscastDef from '../../data/schemas/defs/miscast';
-import * as incidentsDeMonte from '../../data/schemas/defs/incidents-monture';
-import * as problemesDeVehicule from '../../data/schemas/defs/problemes-vehicule';
+import type * as miscastDef from '../../data/schemas/defs/magie/miscast';
+import * as incidentsDeMonte from '../../data/schemas/defs/voyage/incidents-monture';
+import * as problemesDeVehicule from '../../data/schemas/defs/voyage/problemes-vehicule';
 import type { IncidentDeMonte, ProblemeDeVehicule } from '../../engine/travelTables';
 import { obsessionsDie } from '../../data/schemas/catalogue/obsessions';
 import { entreesDeNiveau, isNamed, levelsForCareer, projectionsDuNiveau, tailleDuProfil, type NiveauDeCarriere } from '../../data/schemas/catalogue/porteurs';
@@ -139,17 +136,17 @@ import {
 import { careersForSpecies, porteurDuDeDeCarrieres } from '../../data/schemas/catalogue/carrieresAleatoires';
 import { bandeAuDe, deDeLaTableTiree, facesDuDe, fourchette, tableOuverte, type DeDeTable, type PorteurDeDe } from '../../engine/tables';
 import { artilleryMisfireDie } from '../../data/schemas/catalogue/artilleryMisfire';
-import { file as fichierIncidentsDeSalve } from '../../data/schemas/defs/artillery-misfire';
-import * as critiquesDeStructure from '../../data/schemas/defs/structure-criticals';
+import { file as fichierIncidentsDeSalve } from '../../data/schemas/defs/combat/artillery-misfire';
+import * as critiquesDeStructure from '../../data/schemas/defs/combat/structure-criticals';
 import { deDeTirageDe, rangeesDe, type RangeeDe } from '../../data/schemas/rangees';
-import * as accidents from '../../data/schemas/defs/driving-mishap';
-import * as dispersion from '../../data/schemas/defs/dispersion';
-import * as capricieux from '../../data/schemas/defs/tableau-capricieux';
-import * as reactionAuStatut from '../../data/schemas/defs/reaction-au-statut';
-import * as ivresse from '../../data/schemas/defs/drunkenness';
-import * as vents from '../../data/schemas/defs/vents-tourbillonnants';
-import * as surincantation from '../../data/schemas/defs/surincantation';
-import { file as fichierEvenementsMaritimes } from '../../data/schemas/defs/sea-events';
+import * as accidents from '../../data/schemas/defs/voyage/driving-mishap';
+import * as dispersion from '../../data/schemas/defs/combat/dispersion';
+import * as capricieux from '../../data/schemas/defs/magie/tableau-capricieux';
+import * as reactionAuStatut from '../../data/schemas/defs/personnages/reaction-au-statut';
+import * as ivresse from '../../data/schemas/defs/sante/drunkenness';
+import * as vents from '../../data/schemas/defs/magie/vents-tourbillonnants';
+import * as surincantation from '../../data/schemas/defs/magie/surincantation';
+import { file as fichierEvenementsMaritimes } from '../../data/schemas/defs/mer/sea-events';
 import { isEchangeable } from '../../engine/cargo';
 import type { EffetDuVentEnVol } from '../../engine/airNavigation';
 import type { RiverWindEffect } from '../../engine/riverNavigation';
@@ -157,10 +154,10 @@ import type { Formula, GameOp } from '../../engine/ops';
 import { libelleDesPAIgnores } from '../../engine/armourBypass';
 import { HEAL_SKILL } from '../../engine/healing';
 import { oupsDie, tableDIncidentDeTir, tablesDIncidentDeTir } from '../../data/schemas/catalogue/oups';
-import { file as fichierBataille } from '../../data/schemas/defs/mass-battle';
-import { file as fichierDetails } from '../../data/schemas/defs/details';
+import { file as fichierBataille } from '../../data/schemas/defs/combat/mass-battle';
+import { file as fichierDetails } from '../../data/schemas/defs/personnages/details';
 import { deDuTableauDeCouleur, documentDeRace, documentDuTableau, type TableauDeCouleur } from '../../data/schemas/catalogue/creation';
-import { file as fichierDefautsDeCompilation } from '../../data/schemas/defs/defauts-de-compilation';
+import { file as fichierDefautsDeCompilation } from '../../data/schemas/defs/scene/defauts-de-compilation';
 import { spellOps, walkFlow, type Flow, type FlowTest, type FlowTestNode } from '../../engine/flowCore';
 import { critiqueDie, type CritTableKey, type JeuDeCritique } from '../../data/schemas/catalogue/criticals';
 import type { RuleValue } from '../../engine/policy';
@@ -170,7 +167,7 @@ import { isOptionalNote, type TraitList } from '../../engine/statEntry';
 import { libelleDeLOption } from '../../engine/gabaritsDeCreature';
 import type { TraitPose, TrappingRef } from '../../data/schemas/grammaire/reference';
 import type { NomDIndividu } from '../../engine/psych/ciblage';
-import { damageString } from '../../engine/items';
+import { damageString } from '../../engine/items/arme';
 import { prixDeLaFiche } from '../../engine/qualities/craftEconomy';
 import { rangeSpecLabel, ammoRangeModLabel, conditionalDamageNote } from '../../engine/weaponStats';
 import { formatSpellRange, formatSpellTarget, formatSpellDuration } from '../../engine/spellRangeFormat';
@@ -233,7 +230,7 @@ import {
   humanizeScopeDeMagie,
 } from './humanize';
 import { consecrationSchema, type AmenagementsDuNiveau, type MarqueDeSorte, type NiveauDEtablissement } from '../../data/schemas/grammaire/etablissement';
-import { qualiteDeReposSchema } from '../../data/schemas/grammaire/valeurs';
+import { qualiteDeReposSchema } from '../../data/schemas/grammaire/valeurs/enums';
 import { temperatureSchema } from '../../data/schemas/grammaire/temperature';
 import {
   libelleDUnEnginAuCodex,
@@ -593,7 +590,7 @@ const propLabel = (id: string, cat: Catalogue): string => entreeDe('props', id, 
 const matiereLabel = (id: string, cat: Catalogue): string => entreeDe('materials', id, cat)?.label ?? id;
 
 /** Rangées de référence d'une liste de Caractéristiques : `CharKey` EST l'id de `characteristics.json`
- *  (`charKeySchema`, `grammaire/valeurs.ts`) — aucun round-trip par libellé, même patron
+ *  (`charKeySchema`, `grammaire/valeurs/profil.ts`) — aucun round-trip par libellé, même patron
  *  qu'`opRows.ts` (`case 'charMod'`). */
 const charRefRows = (keys: readonly CharKey[]): CodexRow[] =>
   keys.map((k) => ({ t: 'ref', category: 'characteristics', id: k, label: CHAR_LABELS[k], show: CHAR_LABELS[k] }));
@@ -1451,7 +1448,7 @@ function barterRatiosSection(rows: Catalogue[typeof fichierDisponibilite]['barte
 type MiscastRowEntry = RangeeDe<typeof miscastDef>;
 
 /** Libellé lisible d'un montant au dialecte du Péché (nombre / dé / terme de Péché / somme —
- *  `FormuleAuPeche`, `grammaire/valeurs.ts`). Le terme de Péché n'est résolu qu'à l'exécution (Points de
+ *  `FormuleAuPeche`, `grammaire/valeurs/formules.ts`). Le terme de Péché n'est résolu qu'à l'exécution (Points de
  *  Péché du lanceur) : ici, affichage d'AUTEUR (« 1d10 + Points de Péché »), jamais une valeur bakée. */
 function miscastAmountLabel(a: unknown): string {
   if (typeof a === 'number') return String(a);

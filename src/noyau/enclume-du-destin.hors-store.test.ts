@@ -5,7 +5,8 @@ import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.te
 import { effectiveArmourAt } from '../engine/characteristics';
 import { deDeLaPartie, desEnSuite } from '../engine/dice.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { itemFromTrappingById, recomputeLoadout } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
+import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import { testValue } from '../engine/skills';
 import type { Combatant, ItemInstance } from '../engine/types';
 import { catalogueDuBanc, catalogueDuJeu5e, ditParLeGeste, ouvrirLeBanc, type Banc } from './banc.testkit';

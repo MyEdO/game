@@ -10,7 +10,7 @@ import { scenarioEntities } from './furnished';
 import { scenario as operaPlan } from '../test-scenarios/opera-plan';
 import { tileAt, heightAt, isWalkable, wallBetween, type Scene } from '../../noyau/monde/scene';
 import { reachable, walkComponentAt, type Pt } from '../../noyau/monde/path';
-import { effectiveArchitecture } from '../../noyau/sceneEdit';
+import { effectiveArchitecture } from '../../noyau/sceneEdit/toitures';
 import { unreachableDescriptiveZones, reachedFloors } from '../../noyau/mapQC';
 import { scenePlanDefects } from '../../noyau/planDefects';
 import { METRES_PER_LEVEL } from '../../noyau/monde/relief';
@@ -180,7 +180,7 @@ describe('plan de l’Opéra — corps architectural et loi de dégagement', () 
     // Contrat POSITIF, la forme va au MESSAGE : une masse est une conséquence du bâti, pas un cardinal à
     // figer. Ce qui est exigible : (a) tout est dérivé du corps, (b) aucune masse ne coiffe une case que
     // les DEUX niveaux laissent `vide` — une poche fantôme close par des arêtes d'angle (cases comptées
-    // par `interiorCells`, `realFloorAt(0)`, `sceneEdit.ts`) se toiturerait alors au-dessus du dehors —,
+    // par `interiorCells`, `realFloorAt(0)`, `sceneEdit/toitures.ts`) se toiturerait alors au-dessus du dehors —,
     // (c) tout plancher d'étage est coiffé, sans quoi un allié de l'étage resterait à ciel ouvert.
     const masses = effectiveArchitecture(s).flatMap((b) => b.masses);
     const cases = (m: (typeof masses)[number]) => m.footprint.reduce((n, r) => n + r.w * r.h, 0);

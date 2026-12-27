@@ -12,7 +12,7 @@ import { cleDeDose, consommableDe, doseDejaPrise, prendreLaDose } from './consum
 import { desDuTest } from './dice.testkit';
 import { avecLArgument, type Flow } from './flowCore';
 import { inventaireTire } from './inventaire.testkit';
-import { prixListeDeLObjet } from './items';
+import { prixListeDeLObjet } from './items/inventaire';
 import { sujetDeLObjet } from './remedesDuCommerce';
 import { emplacementsDeDotation, resolveTrappingChoices, valeursDeLEmplacement } from './trappingChoices';
 

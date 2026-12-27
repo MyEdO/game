@@ -5,7 +5,7 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { evalCondition } from '../engine/flowCore';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { itemFromTrappingById } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
 import { brancherLeCatalogue } from '../engine/policy';
 import { placeCombatant } from './monde/spawn';
 import { testScene } from '../scenes/test-fixture';

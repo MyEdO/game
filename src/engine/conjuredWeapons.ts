@@ -8,8 +8,12 @@
  */
 import { type ActiveEffect, Combatant, ItemInstance, type EffectSource } from './types';
 import type { GameOp } from './ops';
-import type { TrappingResolver, WeaponSpec } from './items';
-import { recomputeLoadout, effetChangeLesArmes, gabaritDObjet, ensureDefaultLoadout, newLoadoutId, isUnarmed, isShieldItem } from './items';
+import type { TrappingResolver } from '../data/schemas/trappings.types';
+import type { WeaponSpec } from './items/arme';
+import { recomputeLoadout, effetChangeLesArmes, ensureDefaultLoadout } from './items/armesDuPorteur';
+import { gabaritDObjet } from './items/gabarit';
+import { newLoadoutId } from './items/lots';
+import { isUnarmed, isShieldItem } from './items/arme';
 import { weaponPassiveOps } from './qualities/dispatch';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';

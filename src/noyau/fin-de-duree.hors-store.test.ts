@@ -10,7 +10,7 @@ import { capterLesEntrees, catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Ban
 import { avanceEtapeCascade, draineEtapes, poseLeMaximum, tomberLesDes } from './cascade.testkit';
 import { garanti } from '../lib/garanti';
 import { purgeClockEffects } from './upkeep';
-import { itemFromTrappingById } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
 import type { EntreeDuJournal } from '../engine/journal';
 import { FIN, estUneFinDEffet } from '../engine/journal.testkit';
 import type { BattleState } from './etat';

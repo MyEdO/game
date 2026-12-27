@@ -16,7 +16,7 @@ import { CONIFERES, LIVRE_DES_MILIEUX, PRAIRIE } from '../engine/milieuxDeTest.t
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { itemFromTrappingById } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
 import { partyWalkSpeed } from '../engine/travel';
 import { stacks } from '../engine/conditions';
 import { garanti } from '../lib/garanti';

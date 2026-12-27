@@ -20,7 +20,8 @@ import {
   naitreDOffice,
 } from './cascade.testkit';
 import { crochetsDeBlessure } from './combat/perteHorsCoup';
-import { applyEffects, applyLeafOps } from './combatEffects';
+import { applyEffects } from './effets/effets';
+import { applyLeafOps } from './effets/ops';
 import { combatReduit, heroDuDuel, MELEE } from './combatDeTest.testkit';
 import { applyOups } from './combat/oups';
 import { applyZoneCrossings } from './combatPlacement';

@@ -15,7 +15,7 @@ import { seedBattleRng } from './battleRng';
 import { resolveStake } from '../data';
 import { testScene } from '../scenes/test-fixture';
 import type { Combatant, HitLocation, Trauma, Weapon } from '../engine/types';
-import type { CascadeStep } from './pendings';
+import type { CascadeStep } from './pendings/cascade';
 import { chargerLaSave, exporterLaSauvegarde, lireSave, refusDeSauvegarde, snapshotSave } from './persistance/save';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { avecSequelles } from '../engine/trauma';

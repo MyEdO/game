@@ -58,7 +58,7 @@ export const mer = {
   'crew.santeDeLEquipage': "Santé de l'équipage",
   'crew.maladieEnIncubation': 'en incubation',
   'crew.maladieDeclaree': 'déclarée',
-  // ── #1318 V8c₃ — VOYAGE MARITIME (`noyau/seaVoyageFlow.ts`, `sv.*`, MDG 12-15). Mêmes règles que les
+  // ── #1318 V8c₃ — VOYAGE MARITIME (`noyau/voyageEnMer/`, `sv.*`, MDG 12-15). Mêmes règles que les
   // flux de voyage déjà migrés : titres d'étape en `step.*`, journal / verdicts / libellés d'action ici.
   // L'ASPECT du vent, le CÔTÉ de dérive et les Compétences lancées (Voile/Ramer/Résistance) se lisent à la
   // donnée par `refLabel`. ──

@@ -9,7 +9,7 @@ import { ciblesDeDressage } from './dressageDInterlude';
 import { regle } from '../data/schemas/catalogue/catalogue';
 import { MINUTES_PER_DAY } from '../engine/clock';
 import type { Combatant } from '../engine/types';
-import { itemFromTrappingById } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { troquer } from './marchand.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';

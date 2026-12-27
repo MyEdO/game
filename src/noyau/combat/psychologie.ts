@@ -4,7 +4,7 @@ import type { IconId } from '../../data/schemas/icons';
 import type { PlayerText } from '../../i18n/playerText';
 import type { BattleState } from '../etat';
 import type { Get, Set as SetFn } from '../flowTypes';
-import type { CascadeStep, BatchParticipant } from '../pendings';
+import type { CascadeStep, BatchParticipant } from '../pendings/cascade';
 import type { Combatant } from '../../engine/types';
 import { evLines, prolonger } from '../combatLog';
 import type { Applique } from '../../engine/faits';

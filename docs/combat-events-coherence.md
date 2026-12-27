@@ -103,7 +103,7 @@ que son appelant lui passe et que `notifySlain` consomme), Destin tranché ; il 
 source du gain y voyage par `SuiteDeCorruption`, du Test de seuil (étape
 `seuilDeCorruption`), puis de `renierLaMutation`, à l'étape de table (`PendingMutationStep`). Pour ces deux événements et `onDeath`, `TriggerCtx.cause`
 porte le sort lancé (`EffectSource.lancer`) qui les cause.
-Les `declenches` d'un Sort (`src/data/schemas/defs/spells.ts`) n'ont pas de porteur : `fireTriggers` les réunit par
+Les `declenches` d'un Sort (`src/data/schemas/defs/magie/spells.ts`) n'ont pas de porteur : `fireTriggers` les réunit par
 `declenchesDesSorts` (`src/noyau/triggeredEffects.ts`), pour le sort qui cause l'événement et pour ceux à qui un pion d'État
 du combattant est dû (`sortsDesEtatsDe`, `src/engine/actorView.ts`), chacun une fois par lanceur, au DR de son lancer, le
 lanceur pour référent et auteur. La Condition `parCeSort` dit lequel des deux liens joue : sans `etat`, la cause de
@@ -125,7 +125,7 @@ de combat, cible `on`). Sites : `onCharged` → `subirLaCharge`, appelé par `de
 d'une Charge de l'IA comme du joueur (recette `charge` : `subirLaCharge` sans déplacement) ;
 `onHit` → la suite du coup PRINCIPAL (`gratuitesALaTouche`, héros et IA). Les effets de manœuvre et de
 Domaine (`applyTriggeredEffects` hors bus) ne portent aucun `grantFreeAttack` : leur grammaire le refuse
-(`src/data/schemas/defs/maneuvers.ts`, `src/data/schemas/defs/domains.ts`).
+(`src/data/schemas/defs/creatures/maneuvers.ts`, `src/data/schemas/defs/magie/domains.ts`).
 Un **Trait/État** de créature qui riposte `onCharged`/`onHit` fonctionne comme un talent, sans chemin
 spécifique.
 

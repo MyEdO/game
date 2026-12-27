@@ -36,9 +36,9 @@ import { grantTrait, grantPsychTrait, removeGrantedTrait, dernierIndex } from '.
 import { traitOctroye } from './psych/opsPsy';
 import { identiteDeCiblage } from './psych/ciblage';
 import { tablesDuTirage, traitsOctroyes } from './traitOctroye';
-import type { TableDeCibles } from '../data/schemas/grammaire/valeurs';
+import type { TableDeCibles } from '../data/schemas/grammaire/valeurs/enums';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
-import { mutationKindSchema } from '../data/schemas/grammaire/valeurs';
+import { mutationKindSchema } from '../data/schemas/grammaire/valeurs/enums';
 import { effetsAgissants } from './suspension';
 import { possesses } from './skills';
 import { traitsPortes } from './talentsPossedes';
@@ -305,7 +305,7 @@ export function attachMutation(
  *  Talent). Sert la mutation TEMPORISÉE de l'op `rollMutation` (Allure démoniaque « pour toute la durée du
  *  Sort », EDOC 13 l.276) ; le chemin CORRUPTION (corruptionFlow → `attacherLaMutation`, sans effet
  *  actif porteur) reste PERMANENT, jamais détaché. Armes, PA et Blessures dérivés se rapprochent chez l'appelant
- *  (`rapprocherDesMutations`, `engine/items.ts`), comme à l'attache. Mute `c`. */
+ *  (`rapprocherDesMutations`, `engine/items/usure.ts`), comme à l'attache. Mute `c`. */
 export function detachMutation(c: Combatant, m: Mutation): void {
   const list = c.mutations ?? [];
   let i = -1;
@@ -336,7 +336,7 @@ export function detachMutation(c: Combatant, m: Mutation): void {
 
 /** Détache les mutations portées par les ActiveEffect EXPIRÉS (op `rollMutation` temporisée) — MIROIR de
  *  `dropExpiredGrantedTraits`, appelé aux MÊMES coutures d'expiration (fin de Round / horloge / dissipation).
- *  L'appelant s'y rapproche (`rapprocherDesMutations`, `engine/items.ts`). */
+ *  L'appelant s'y rapproche (`rapprocherDesMutations`, `engine/items/usure.ts`). */
 export function dropExpiredGrantedMutations(c: Combatant, expired: { grantedMutation?: Mutation }[]): void {
   for (const e of expired) if (e.grantedMutation) detachMutation(c, e.grantedMutation);
 }

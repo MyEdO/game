@@ -18,7 +18,7 @@ import { compagnieParId } from './compagnies';
 import { heros } from './herosDeRencontre.testkit';
 import { lancementDuProjet } from './lancementDeScenario';
 import { emptyNarratif } from './monde/campaignNarratif';
-import type { OrdreDeCampagne } from './tourDeCampagne';
+import type { OrdreDeCampagne } from './tourDeCampagne/etat';
 import { B, C, D, E, ENTREES, JEU, LIEUX, carte, enVilleSur, faitsDuTour, jouerLesOps, ordonnerAuSiege, poser, sceneDu } from './tourDeCampagne.testkit';
 import { resoudreAuSiege } from '../tourAuSiege.testkit';
 import { placeById, type WorldMap } from './worldMap';

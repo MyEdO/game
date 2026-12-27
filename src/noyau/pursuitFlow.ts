@@ -25,7 +25,7 @@
  * (`PursuitPolicy`, valeur maison éditable à l'Effet `startPursuit` — règle 7, jamais un MJ implicite).
  */
 import { entreeDe, regleActive, type Catalogue } from '../data/schemas/catalogue/catalogue';
-import type { RoleDansLaPoursuite } from '../data/schemas/grammaire/valeurs';
+import type { RoleDansLaPoursuite } from '../data/schemas/grammaire/valeurs/poursuite';
 import type { Combatant } from '../engine/types';
 import {
   enCourse,
@@ -43,7 +43,7 @@ import {
   mouvementPar,
   type JeuLu,
 } from './coureurs';
-import { jouerLesClotures } from './combatEffects';
+import { jouerLesClotures } from './effets/suites';
 import { ouvrirLaPoursuiteComplexe, regleDeLaCourse, type DepartDuPlateau } from './poursuiteComplexe';
 import { ouvrirLaCourseDObstacles } from './poursuiteParObstacles';
 import { nomDe } from '../engine/nom';
@@ -79,7 +79,7 @@ import { avecSigne } from '../lib/avecSigne';
 import { startSequence, sequenceScoreOf } from './sequenceCore';
 import { SEQUENCE_MAX_ROUNDS, type SequenceRound, type SequenceState, type SequenceVerdict, type MancheClose } from './sequenceContract';
 import type { GameOp } from '../engine/ops';
-import type { CascadeStep } from './pendings';
+import type { CascadeStep } from './pendings/cascade';
 import type { Jeu } from './etat';
 import { t } from '../i18n';
 import { dataLabel } from '../data/schemas/dataLabel';

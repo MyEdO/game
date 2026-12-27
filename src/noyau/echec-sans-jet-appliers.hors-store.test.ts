@@ -23,7 +23,7 @@ import { t } from '../i18n';
 import { bandStep, monoStep, rollStep } from './rollSeam';
 import type { PortProfile } from '../engine/seaVoyage';
 import type { Combatant } from '../engine/types';
-import type { CascadeStep } from './pendings';
+import type { CascadeStep } from './pendings/cascade';
 import type { PlayerText } from '../i18n/playerText';
 import { avecLesTables, cleDeFixture } from './noyau.testkit';
 import type { GenreDEtape } from './tablesPosees';

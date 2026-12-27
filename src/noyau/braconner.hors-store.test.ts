@@ -15,7 +15,7 @@ import { CONIFERES, FORET, LIVRE_DES_MILIEUX, PRAIRIE, VILLE } from '../engine/m
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { itemFromTrappingById } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
 import { garanti } from '../lib/garanti';
 import type { Casier } from '../engine/justice';
 import { avecLaPosition, placeDuHeros } from './compagnies';
@@ -25,7 +25,7 @@ import { refusDuChoix } from './choixDeFenetre';
 import { confirmerLeTestDuFlow, pratiquer, tirerSansEffet } from './interlude.testkit';
 import { avanceEtapeCascade, draineCascade, poseSurDeNonTombe } from './cascade.testkit';
 import { lesDesA } from './battleRng.testkit';
-import type { CascadeRoll } from './pendings';
+import type { CascadeRoll } from './pendings/cascade';
 import { cibleDe, evaluateTest } from '../engine/tests';
 import type { EntreeDuJournal } from '../engine/journal';
 

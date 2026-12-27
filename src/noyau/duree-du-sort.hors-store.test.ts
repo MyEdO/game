@@ -10,7 +10,8 @@ import type { Combatant } from '../engine/types';
 import { groupeDeScenario } from '../scenes/test-scenarios/_heros';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineEtapes } from './cascade.testkit';
-import { jouerFlowEntier, runFlow } from './combatEffects';
+import { jouerFlowEntier } from './effets/marche';
+import { runFlow } from './effets/effets';
 
 const SORT = 'contact-dore';
 

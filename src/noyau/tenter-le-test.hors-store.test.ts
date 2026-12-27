@@ -10,7 +10,7 @@ import { createHero } from '../engine/character';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { EMPTY_FLOW } from '../engine/flowCore';
 import { ouvrirLeBanc } from './banc.testkit';
-import { runFlow } from './combatEffects';
+import { runFlow } from './effets/effets';
 import { testFlow } from './monde/flow';
 import { ProjetRefuse } from './worldMap';
 import { EVT, type TestJete } from './bus';

@@ -1,6 +1,7 @@
 /** La pierre de serment : posée au prix du Mouvement, elle ne sert qu'à qui se tient dessus. DPG 26 l.25-37 */
 import { describe, expect, it } from 'vitest';
-import { itemFromTrappingById, trappingDuCatalogue } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
+import { trappingDuCatalogue } from '../engine/items/naissance';
 import { consommableDe } from '../engine/consumables';
 import { defenseValue } from '../engine/combat';
 import { idsDeTest } from '../engine/idsDeTest.testkit';

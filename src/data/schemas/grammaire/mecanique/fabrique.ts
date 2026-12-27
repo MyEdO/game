@@ -27,21 +27,19 @@ import {
   walkFlow,
 } from '../../../../engine/flowCore';
 import type { CheminDeFlow, Flow } from '../../../../engine/flowCore';
+import { idDIconeSchema, enumNomme, genreDArmeSchema } from '../valeurs/enums';
 import {
-  idDIconeSchema,
-  enumNomme,
   formulaSchema,
   formuleNommee,
   formulaSinSchema,
   formuleLieeSchema,
   formuleAuDRSchema,
   formuleSansTirageSchema,
-  periodeDHorlogeSchema,
-  genreDArmeSchema,
   messageDeTermeDeJet,
   termeDeJet,
-  perSLSchema,
-} from '../valeurs';
+} from '../valeurs/formules';
+import { periodeDHorlogeSchema } from '../valeurs/durees';
+import { perSLSchema } from '../valeurs/plages';
 import { idDe, marquerOpAtteinte, raffinementDeCatalogue, ref, refs, relireChargeSansReperes } from '../ref';
 import { CIBLE_D_APPARTENANCE } from '../sousListes';
 import type { AuPeche } from './familles';

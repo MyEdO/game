@@ -1,6 +1,6 @@
 /**
  * La DÉCISION d'un Test ÉTENDU est celle d'un Test de flux (#1874 C3) : l'annonce de dialogue (`testAnnonce`) et
- * l'applier `extendedTest` (`combatEffects.ts`) la prennent de `resoudreFlowTest`, sur le même contexte. Une `gate`
+ * l'applier `extendedTest` (`effets/effets.ts`) la prennent de `resoudreFlowTest`, sur le même contexte. Une `gate`
  * fermée n'ouvre rien et la suite du Flow se joue. Chemin réel : `runFlow`. LDB 12 l.172-174 ; LDB 12 l.166.
  */
 import { describe, it, expect, beforeEach } from 'vitest';
@@ -8,7 +8,7 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { LIVRE_DES_COMPETENCES } from '../engine/competencesDeTest.testkit';
 import { catalogueDeTest, REGLES_DES_FLUX } from '../data/schemas/catalogue/catalogueDeTest.testkit';
-import { runFlow } from './combatEffects';
+import { runFlow } from './effets/effets';
 import { testAnnonce } from './dialogue';
 import { condCtx } from './bourseFlow';
 import type { Flow, TestEtendu } from '../data/schemas/defs-scenes/effets';

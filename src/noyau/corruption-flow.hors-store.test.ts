@@ -5,13 +5,11 @@
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { capterLesEntrees, ouvrirLeBanc, type Banc } from './banc.testkit';
-import {
-  applyEffects,
-  applyLeafOps,
-} from './combatEffects';
+import { applyEffects } from './effets/effets';
+import { applyLeafOps } from './effets/ops';
 import { crochetsDeCorruption, gainCorruption, corruptionTarget } from './corruptionFlow';
 import { draineCascade, avanceEtapeCascade, TESTE_DE_TEST } from './cascade.testkit';
-import type { RevealEntry } from './pendings';
+import type { RevealEntry } from './pendings/critique';
 import type { Jeu } from './etat';
 import type { Combatant } from '../engine/types';
 import { testDeRegle } from '../engine/reglesChiffrees';

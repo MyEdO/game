@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { bibliothequeDe, composer, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
-import { schema as schemaActivites } from '../data/schemas/defs/activities';
+import { schema as schemaActivites } from '../data/schemas/defs/regles/activities';
 import type { ActivityDef } from '../engine/activities';
 import type { CargoLot } from '../engine/cargo';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -9,7 +9,8 @@ import { stacks } from '../engine/conditions';
 import {
   noteDuCritiqueDeNavire,
 } from '../engine/shipCritical';
-import { customTrapping, encDeLaCapacite } from '../engine/items';
+import { customTrapping } from '../engine/items/don';
+import { encDeLaCapacite } from '../engine/items/usure';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { capterLesEntrees, catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { faitsDe } from '../engine/faits';
@@ -19,7 +20,8 @@ import { avanceEtapeCascade, inexplique } from './cascade.testkit';
 import type { CampaignVessel } from './etat';
 import { emptyScene } from './monde/scene';
 import { subirLesCritiques } from './critiqueDeNavire.testkit';
-import { mDeCroisiere, voyageShip } from './seaVoyageFlow';
+import { mDeCroisiere } from './voyageEnMer/croisiere';
+import { voyageShip } from './voyageEnMer/coque';
 import { nomDe } from '../engine/nom';
 import { jouerLaSemaine } from './semaineEnMer.testkit';
 import type { WorldMap } from './worldMap';

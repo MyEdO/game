@@ -21,7 +21,7 @@ import { flowFromEffects, spellEffectOps, type TriggeredEffect } from '../../eng
 import type { Flow } from '../../data/schemas/defs-scenes/effets';
 import { DATASET_DE_LA_CATEGORIE, DATASET_DE_L_ESPACE, type CleCodex } from '../../data/schemas/_cles-de-dataset.generated';
 import { SCHEMA_DEFS } from '../../data/schemas/_registry.generated';
-import { rangee as rangeeDeCorruption } from '../../data/schemas/defs/mutationTables';
+import { rangee as rangeeDeCorruption } from '../../data/schemas/defs/sante/mutationTables';
 import { baseDe, lireCleDEspace, suivreLeChemin } from '../../data/schemas/grammaire/cle-d-espace';
 import { ouverts, pasDeDonnee } from '../../data/schemas/grammaire/descente';
 import { espaceDe, reperesDuParse, TYPES, type TypeEntite } from '../../data/schemas/grammaire/ref';
@@ -29,7 +29,7 @@ import { bibliothequeDe, collectionDuCatalogue, entreeDe, type Catalogue, type C
 import { libelleDAuteur } from '../../data/schemas/catalogue/libelles';
 import { projectionsDuNiveau } from '../../data/schemas/catalogue/porteurs';
 import { resoutEnEntree, sourceAuCatalogue, SOURCES_DE_SPECS } from '../../data/schemas/grammaire/sourcesDeSpecs';
-import type { SourceRef } from '../../data/schemas/grammaire/valeurs';
+import type { SourceRef } from '../../data/schemas/grammaire/valeurs/source';
 import { jugerSousCatalogue } from '../../data/schemas/catalogue/references';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { memoParIdentite } from '../../lib/memoParIdentite';

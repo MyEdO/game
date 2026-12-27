@@ -22,7 +22,7 @@ import { testScenarios } from '../../../src/scenes/test-scenarios';
 import { seedBattleRng } from '../../../src/noyau/battleRng';
 import { cascadeDeTest, tirerLaSeverite, tirerLesLocalisations, draineEtapes } from '../../../src/noyau/cascade.testkit';
 import type { Weapon } from '../../../src/engine/types';
-import { applyEffects } from '../../../src/noyau/combatEffects';
+import { applyEffects } from '../../../src/noyau/effets/effets';
 import { emptyScene } from '../../../src/noyau/monde/scene';
 import { tousLesHerosDeScenario } from '../../../src/scenes/test-scenarios/_heros';
 import { etablissementDeTest, lieuDeTest } from '../../../src/engine/lieuDeTest.testkit';

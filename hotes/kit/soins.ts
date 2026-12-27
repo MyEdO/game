@@ -4,7 +4,7 @@
  * case choisit le patient ; puis, le soin demandé, son jet en bas, où se choisissent le soigneur et ses Bandages. Chaînes
  * HTML que dessinent `soins.css` et `scene.css`.
  */
-import type { ZonesDeLEcran } from '../../src/hote/ecran';
+import type { ZonesDeLEcran } from '../../src/hote/ecran/zones';
 import type { Bouton, Choix, Element, Entite, Jauge, Ligne } from '../../src/hote/elements';
 import { bandeauDesHeros } from './bandeau';
 import { servicesDeLaMaison } from './commerce';

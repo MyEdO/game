@@ -43,7 +43,8 @@ import { entiteDAction } from './combatLog';
 import { catalogueDu } from '../engine/catalogueDu';
 import { testDeSoinDe } from '../engine/healing';
 import { consignerLInspection, type GesteOffertPorte } from '../engine/gesteOffert';
-import { ficheDObjetPorte, retirerLesUnites, unitesDeLObjet } from '../engine/items';
+import { ficheDObjetPorte } from '../engine/items/naissance';
+import { retirerLesUnites, unitesDeLObjet } from '../engine/items/inventaire';
 import type { TrappingData } from '../data/schemas/trappings.types';
 import type { Effect, Flow } from '../data/schemas/defs-scenes/effets';
 import {
@@ -58,7 +59,7 @@ import {
 import { resoudreFlowTest } from '../engine/decisionDuTest';
 import type { IssueDeTest } from '../engine/issueDeTest';
 import { doseDe, drinkerCtx, sourceDeLUsage, type EtatDeConsommation } from './verdictDeConsommation';
-import type { Cloture } from './pendings';
+import type { Cloture } from './pendings/cloture';
 import type { FragmentDeTables } from './tablesPosees';
 import { garanti } from '../lib/garanti';
 import { valeurLiee } from '../engine/formule';
@@ -66,20 +67,12 @@ import { porteurParId } from './monde/combatants';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { runCombatFlow, withDerivedStake } from './combat/triggeredTest';
 import { utiliserLObjetPorte } from './triggeredEffects';
-import {
-  openSkillTest,
-  runFlow,
-  cloturer,
-  comptePorteursDeSuite,
-  applyLeafOps,
-  apresLesOpsDuMonde,
-  confierLaSuite,
-  lierLaSuite,
-  ouvrirEtConfier,
-  ouvrirLeChoixDuFlow,
-  jouerFlowEntier,
-  MAIN_RENDUE,
-} from './combatEffects';
+import { openSkillTest, ouvrirEtConfier } from './effets/testDuFlux';
+import { runFlow } from './effets/effets';
+import { cloturer, comptePorteursDeSuite, confierLaSuite } from './effets/suites';
+import { applyLeafOps, apresLesOpsDuMonde, lierLaSuite } from './effets/ops';
+import { ouvrirLeChoixDuFlow } from './effets/branches';
+import { jouerFlowEntier, MAIN_RENDUE } from './effets/marche';
 import { ouvrirLesContagions } from './combat/finDeCombat';
 import { touchActors } from './combatOrParty';
 import { estUnVerre, fireBoisson } from './triggeredEffects';

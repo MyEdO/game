@@ -44,7 +44,7 @@ import {
 import { sceneMetresPerTile } from '../../../geometry/grid';
 import { memoByRef, memoByRefDeps } from '../sceneMemo';
 import { aretesA } from '../wallIndex';
-import { coursDe, effectiveArchitecture, localCrossSpans, penteDeComble, toitureEffective } from '../../sceneEdit';
+import { coursDe, effectiveArchitecture, localCrossSpans, penteDeComble, toitureEffective } from '../../sceneEdit/toitures';
 import { roofMaterial } from './matieres';
 import { buildingRoofMaterial, massFootprintCells } from '../buildings';
 import { aveugles, casesCouvertes, empriseResolue } from './emprises';
@@ -1071,7 +1071,7 @@ function couvertDe(scene: Scene, cat: Catalogue): ReadonlyMap<string, ShelterCol
  *  (`resolveNappes`, la source unique des hauteurs de toit). Il ne dépend NI de la
  *  vue NI du dégagement : une nappe levée par le cutaway reste un toit, et il n'y pleut pas dessous.
  *  Mémoïsé par scène et catalogue : tout plan modifié — l'éditeur qui retire une masse
- *  (`noyau/sceneEdit.ts`) — recalcule son couvert. Aucun mécanisme de PARTIE n'abat de masse :
+ *  (`noyau/sceneEdit/`) — recalcule son couvert. Aucun mécanisme de PARTIE n'abat de masse :
  *  `structureDown` (`noyau/monde/scene.ts`) porte sur les arêtes de mur. */
 const couvertRetenu = memoByRefDeps<Scene, ReadonlyMap<string, ShelterColumn>>();
 
@@ -1162,7 +1162,7 @@ function espaceDegage(scene: SceneDesToits, allies: readonly { x: number; y: num
 }
 
 /** Forme résolue + emprise + `roomZoneIds` dérivés d'une masse — calcul PARTAGÉ par les nappes
- *  (`resolveNappes`), l'éditeur (`noyau/sceneEdit.ts`) et la validation de scène (`noyau/validateScene.ts`) :
+ *  (`resolveNappes`), l'éditeur (`noyau/sceneEdit/`) et la validation de scène (`noyau/validateScene.ts`) :
  *  une seule dérivation, jamais deux formules qui pourraient diverger. */
 export function resolveMass(scene: Pick<Scene, 'dimensions' | 'effectZones' | 'layers' | 'metresPerTile'>, mass: BuildingMass): { cells: Set<string>; shape: RoofShapeSpec; roomZoneIds: string[] } {
   const cells = massFootprintCells(mass.footprint);
@@ -1232,7 +1232,7 @@ type ResolvedMass = { mass: BuildingMass; cells: Set<string>; shape: RoofShapeSp
 
 /** Champ COMMUN d'un groupe de plusieurs masses : domaine = union des emprises, sous le profil COMMUN —
  *  `gable` de leur faîtage quand toutes sont des `gable` de même faîtage, `hip` (distance de Tchebychev au bord)
- *  sinon — et UNE pente refittée sur la portée du domaine (`penteDeComble`, `noyau/sceneEdit.ts` —
+ *  sinon — et UNE pente refittée sur la portée du domaine (`penteDeComble`, `noyau/sceneEdit/toitures.ts` —
  *  la borne de comble #947 est celle du corps, jamais une seconde copie ; sans arrondi, puisque rien ne l'écrit). La portée que cette borne lit
  *  est celle que la montée franchit à `portée/2` : la plus large tranche ⊥ au faîtage (`localCrossSpans`)
  *  pour un `gable`, `2 × profondeur` pour une croupe. */
@@ -1735,7 +1735,7 @@ function roofGeometry(scene: SceneDesToits, cat: Catalogue): Viewed<RoofEl, Clea
 }
 
 /** Éléments `roof` de la scène, DÉRIVÉS des masses de bâtiment et des emprises (`Scene.emprises`). Les corps se lisent par
- *  `effectiveArchitecture` (`noyau/sceneEdit.ts`) : les masses `derived` se RECALCULENT du plan à
+ *  `effectiveArchitecture` (`noyau/sceneEdit/toitures.ts`) : les masses `derived` se RECALCULENT du plan à
  *  chaque construction — toute mutation de plan (pièce, case, étage, exclusion) fait suivre la
  *  toiture, sans qu'aucune mutation n'ait à la re-matérialiser ; les masses authorées passent
  *  intactes. Une nappe de toit ne prend pas le voile case par case (#818, enveloppe par nature) : pas de paramètre `visible` ici, `roofOccupied` porte SEUL son sort — à

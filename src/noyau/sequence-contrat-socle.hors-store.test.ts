@@ -17,7 +17,8 @@ import {
   dropSceneEntrySteps,
   setClotureDeCascade,
 } from './cascade';
-import { runFlow, pushReveal } from './combatEffects';
+import { runFlow } from './effets/effets';
+import { pushReveal } from './effets/journal';
 import { dispatchCascadeDone } from './combatSlice';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
 import type { Set as SetFn } from './flowTypes';
@@ -604,7 +605,7 @@ describe('#4006 — le pilote immédiat à contexte parque au rang ce que son ap
       displayStep({ id: 'm1', kind: KIND_REVELE_A_PART, actorId: automate.id, label: fixtureText('Maladie 1') })!,
       displayStep({ id: 'm2', kind: KIND_INERTE, actorId: automate.id, label: fixtureText('Maladie 2') })!,
     ] });
-    if (resolues) continuations++; // le patron d'appel réel (`continueSeaDayAfterCascade`, `seaVoyageFlow.ts`)
+    if (resolues) continuations++; // le patron d'appel réel (`continueSeaDayAfterCascade`, `voyageEnMer/journee.ts`)
     expect(get().pendingCascade?.purpose, 'prémisse : la révélation ouverte par l’applier tient le slot').toBe('affichage');
     expect(resolues, 'rien n’est rendu').toBeUndefined();
     expect(pile(), 'la séquence est parquée sous la révélation').toEqual(['Scorbut']);

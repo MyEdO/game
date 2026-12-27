@@ -9,7 +9,7 @@ import { FICHE_DE_TEST } from '../engine/combattantDeTest.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { battleRng } from './battleRng';
-import { applyEffects } from './combatEffects';
+import { applyEffects } from './effets/effets';
 import { jetsEnVue, type ConsequenceEnVue } from './jetsEnVue';
 import { createHero } from '../engine/character';
 import { type FaitDeCorruption } from '../engine/faits';

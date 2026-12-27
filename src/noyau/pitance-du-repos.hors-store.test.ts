@@ -7,7 +7,7 @@ import { lotsDeCale, quantitesDeCale } from '../engine/caleDeTest.testkit';
 import { MINUTES_PER_DAY } from '../engine/clock';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { itemFromTrappingById } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
 import { moralDeTest } from '../engine/moralDeTest.testkit';
 import { feedFromMeal, rationCount } from '../engine/provisions';
 import { fixtureText } from '../i18n/fixtureText';

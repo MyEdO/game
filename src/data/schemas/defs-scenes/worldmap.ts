@@ -13,7 +13,11 @@ import { proseNommee } from '../grammaire/prose';
 import { champsDAcces, META_DE_L_ACCES, refuserLAccesMuet } from '../grammaire/acces';
 import { effectSchema, refuserLesParticipantsHorsDuTest, sceneFlowSchema, waterExposureModeSchema } from './effets';
 import { conditionCondCtxSchema } from '../grammaire/campagne';
-import { echelonDeStatutSchema, emblemeSchema, enumNomme, idDeMotifPoseSchema, idDIconeSchema, pointDuPlanSchema } from '../grammaire/valeurs';
+import { echelonDeStatutSchema } from '../grammaire/valeurs/recolte';
+import { emblemeSchema } from '../grammaire/valeurs/objets';
+import { enumNomme, idDIconeSchema } from '../grammaire/valeurs/enums';
+import { idDeMotifPoseSchema } from '../grammaire/valeurs/motifs';
+import { pointDuPlanSchema } from '../grammaire/valeurs/plan';
 import { decorSchema } from '../grammaire/decor';
 import { chefsDuLieuSchema, effectifDuLieuSchema, guetDuLieuSchema, posteDuLieuSchema } from '../grammaire/effectif';
 import { gouvernementSchema } from '../grammaire/gouvernement';
@@ -40,7 +44,7 @@ import { listeSansCle } from '../grammaire/liste-sans-cle';
 import { couvreSchema, PORTEES_DE_LA_SCENE, SCENES_DU_PROJET } from './communs';
 import { entreeDe, type Catalogue } from '../catalogue/catalogue';
 import { apportDuNiveau, litLaBenediction, seConsacre } from '../../../engine/croissances';
-import { signalDuPortSchema } from '../defs/naval-ports';
+import { signalDuPortSchema } from '../defs/mer/naval-ports';
 import { idDeLieuSchema, idDEtablissementSchema } from '../grammaire/lieu';
 import type { IdDEtablissement } from '../../../lib/idDeLieu';
 
@@ -51,7 +55,7 @@ export const windDirectionSchema = enumNomme({ nord: 'Nord', sud: 'Sud', est: 'E
 export const LIBELLES_DE_TAILLE: Readonly<Record<number, string>> = { 1: 'Hameau', 2: 'Village', 3: 'Ville', 4: 'Grande ville' };
 
 /** Indice de Taille d'un lieu (`LIBELLES_DE_TAILLE`), MSRC 13 l.44-50 : un nœud pour ses trois porteurs, le port
- *  (`portProfileSchema`), le lieu sans port (`mapPlaceSchema`) et le lieu du Codex (`defs/locations.ts`). Le MDG n'imprime AUCUNE échelle : son Index des ports
+ *  (`portProfileSchema`), le lieu sans port (`mapPlaceSchema`) et le lieu du Codex (`defs/lieux/locations.ts`). Le MDG n'imprime AUCUNE échelle : son Index des ports
  *  emploie celle-ci — mesuré 2026-09-01, 39/39 ports de `naval-ports.json` dans 1..4 ; `MDG 15 l.249`. */
 export const tailleDuLieuSchema = z.number().int().min(1).max(4);
 
@@ -248,7 +252,7 @@ export const mapPlaceSchema = ouvrirPortees(proseNommee(nommerChamps(z.strictObj
   scene: ref(SCENES_DU_PROJET),
   entry: z.string().optional(),
   /** L'enceinte du lieu : la scène où qui l'assaille affronte qui le tient (`plateauDeLaRencontre`,
-   *  `noyau/tourDeCampagne.ts`) ; absent : un lieu ouvert. MyEdO/game#7566 */
+   *  `noyau/tourDeCampagne/rencontre.ts`) ; absent : un lieu ouvert. MyEdO/game#7566 */
   assaut: ref(SCENES_DU_PROJET).optional(),
   /** Symbole du lieu (id du registre `src/data/schemas/motifs`), surcharge celui de sa Taille (`motifDuLieu`). */
   motif: idDeMotifPoseSchema.optional(),
@@ -300,7 +304,7 @@ export const mapPlaceSchema = ouvrirPortees(proseNommee(nommerChamps(z.strictObj
   /** La table tirée sur le porteur d'une cargaison illicite à l'entrée du lieu (`noyau/controleDeCargaison.ts`). Salzenmund 69 l.31 */
   controle: ref('table', undefined, 'tiree').optional(),
   /** Ce que le lieu rapporte à la bande qui le tient, à chaque clôture du tour de campagne (`rapporterLeLieu`,
-   *  `noyau/tourDeCampagne.ts`). Hors de toute scène, il en ouvre les portées VIDES. MyEdO/game#7431 */
+   *  `noyau/tourDeCampagne/deroule.ts`). Hors de toute scène, il en ouvre les portées VIDES. MyEdO/game#7431 */
   rapporte: ouvrirPortees(affinerAvecCatalogues(sceneFlowSchema, (lire) => {
     const cat = lire.catalogueLu('trait', 'groupe');
     return (flow, ctx) => refuserLesIndividus(flow, ctx, 'ce que rapporte un lieu', cat());

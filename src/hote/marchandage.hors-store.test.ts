@@ -26,7 +26,7 @@ import {
 } from '../noyau/cargaison.testkit';
 import { formatMoney, type Jeu } from '../noyau/index';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
-import { zonesDeLEcran } from './ecran';
+import { zonesDeLEcran } from './ecran/ensemble';
 import { fenetreADessiner } from './gestes';
 import { projeter } from './projection';
 

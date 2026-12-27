@@ -7,7 +7,7 @@ import { journalDepuis } from './banc.testkit';
 import { refusDuChoix } from './choixDeFenetre';
 import type { FenetreDuMarche } from './cargaison';
 import type { ArgumentsDuChoix } from './choixDesFenetres';
-import type { CascadeStep } from './pendings';
+import type { CascadeStep } from './pendings/cascade';
 import { evaluateTest, cibleDuTest } from '../engine/tests';
 import { garanti } from '../lib/garanti';
 import { jetsEnVue, type ConsequenceEnVue } from './jetsEnVue';

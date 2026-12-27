@@ -27,7 +27,7 @@ import {
 } from '../data/schemas/catalogue/catalogue';
 import { nomDe } from './nom';
 import { estUneDesCreatures } from '../data/schemas/catalogue/porteurs';
-import type { Relatif } from '../data/schemas/defs/groups';
+import type { Relatif } from '../data/schemas/defs/creatures/groups';
 import { isEngagedWith } from './engagement';
 import { isVehicle } from './coque';
 import type { PlayerText } from '../i18n/playerText';

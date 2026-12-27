@@ -2,7 +2,7 @@ import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { candidatsDuTest, catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
-import { runFlow } from './combatEffects';
+import { runFlow } from './effets/effets';
 import { creerPartie, etatInitialDuJeu, EVT, previsualiserLeTest } from './index';
 import { emptyScene } from './monde/scene';
 import { makeRNG } from '../engine/dice';

@@ -8,11 +8,11 @@ import type { Combatant } from '../engine/types';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { avanceEtapeCascade, poseSurDeNonTombe } from './cascade.testkit';
 import { reglageDuChoixDeFenetre } from './choixDeFenetre';
-import { runFlow } from './combatEffects';
+import { runFlow } from './effets/effets';
 import { clore, confirmerLeTestDuFlow, pratiquer, tirerSansEffet, expertDeTest } from './interlude.testkit';
 import { acheterAuPanier } from './marchand.testkit';
 import { emptyScene } from './monde/scene';
-import { refusDeCommande } from './verdictsDInterlude';
+import { refusDeCommande } from './verdictsDInterlude/commande';
 
 type Bete = Extract<Possession, { nature: 'bete' }>;
 const NUIT = 'chercher-un-animal-doue-la-nuit';

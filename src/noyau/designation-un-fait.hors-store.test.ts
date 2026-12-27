@@ -10,7 +10,7 @@ import { levelsForCareer } from '../data/schemas/catalogue/porteurs';
 import { skillSlots, talentSlots } from '../engine/careerSlots';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { itemFromTrappingById, objetTenu } from '../engine/items';
+import { itemFromTrappingById, objetTenu } from '../engine/items/gabarit';
 import { entreeDeFait } from '../engine/faits';
 import type { Combatant } from '../engine/types';
 

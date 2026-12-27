@@ -12,7 +12,7 @@
  */
 import { DIFFICULTY_NAMES } from '../../../engine/types';
 import { SIZE_LABEL } from '../../../engine/size';
-import { exposureLevelSchema } from './valeurs';
+import { exposureLevelSchema } from './valeurs/enums';
 import { valeursDe } from './meta';
 import { lireCleDEspace, vocabulaireDuFichier } from './cle-d-espace';
 import { VOCABULAIRES_D_ART } from '../_vocabulaires-d-art.generated';

@@ -1,6 +1,7 @@
 import { elanFixe } from './elan.testkit';
 import { describe, it, expect } from 'vitest';
-import { recomputeLoadout, emptyArmour } from './items';
+import { recomputeLoadout } from './items/armesDuPorteur';
+import { emptyArmour } from './items/charge';
 import type { Combatant, ItemInstance } from './types';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
 

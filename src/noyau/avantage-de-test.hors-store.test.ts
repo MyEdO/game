@@ -6,7 +6,7 @@
 import { describe, it, expect, afterEach, vi } from 'vitest';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { createHero } from '../engine/character';
-import { applyEffects } from './combatEffects';
+import { applyEffects } from './effets/effets';
 import { activityById, type ActivityDef } from '../engine/activities';
 import { avecActivite } from '../engine/activiteMer.testkit';
 import type { Combatant } from '../engine/types';

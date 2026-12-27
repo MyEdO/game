@@ -22,7 +22,7 @@ import {
   RESERVES_CEDEES,
   type ChoixDeNaissance,
 } from '../engine/naissanceDuFamilier';
-import { damageString } from '../engine/items';
+import { damageString } from '../engine/items/arme';
 import { removeActiveEffects, sortirDeLaRencontre } from '../engine/conditions';
 import { entreeDeFait, faitDePossession } from '../engine/faits';
 import { carryOverState } from '../engine/persistence';
@@ -36,7 +36,7 @@ import type { Combatant } from '../engine/types';
 import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
 import type { CascadeApplier } from './cascade';
-import { revealPurpose } from './combatEffects';
+import { revealPurpose } from './effets/journal';
 import { devoirLaSemaine } from './dressageDInterlude';
 import type { Jeu } from './etat';
 import type { Get, Set } from './flowTypes';
@@ -45,7 +45,9 @@ import { membreParId } from './compagnies';
 import { lotDeLObjet, patchDuTransfert } from './monde/carrier';
 import { ecrireActeur, inBattleId } from './monde/combatants';
 import { ouvrirLesNaissancesPuis } from './naissances';
-import type { CascadeStep, Cloture, NaissanceEnCours } from './pendings';
+import type { CascadeStep } from './pendings/cascade';
+import type { Cloture } from './pendings/cloture';
+import type { NaissanceEnCours } from './pendings/incantation';
 import { apprendreLeTrait, desapprendreLeTrait, detruireLaPossession, inscrireLaPossession } from './possessionsFlow';
 import { choiceStep, idDansLaSequence, openSequence, sourceAuxFaces, type ChoiceSpec } from './rollSeam';
 import { tenuParUnHumain } from './sieges';

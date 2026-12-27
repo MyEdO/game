@@ -48,7 +48,7 @@ import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeT
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { nomDe } from '../engine/nom';
 import { libelleDeValeur } from '../data/schemas/grammaire/meta';
-import { effetDurableSchema } from '../data/schemas/grammaire/valeurs';
+import { effetDurableSchema } from '../data/schemas/grammaire/valeurs/enums';
 import { careers, mutations, regles, refLabel, species, talents } from '../data';
 import { fixtureText } from '../i18n/fixtureText';
 import { t } from '../i18n';

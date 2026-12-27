@@ -69,7 +69,7 @@ export const travelModeLabels = (cat: Catalogue = catalogueDuProcessus()): Recor
 export interface Distance { valeur: number; unite: 'km' | 'milles' }
 
 /** Distance d'une route : une route de procédure `mer` porte ses MILLES dans le même champ `km`
- *  (MDG 13/15 l.57-78, en-tête de `src/noyau/seaVoyageFlow.ts`). Source UNIQUE de l'unité. */
+ *  (MDG 13/15 l.57-78, en-tête de `src/noyau/voyageEnMer/`). Source UNIQUE de l'unité. */
 export function distanceDeRoute(km: number, enMer: boolean): Distance {
   return { valeur: km, unite: enMer ? 'milles' : 'km' };
 }
@@ -119,7 +119,7 @@ export function travelSpeed(
   allure: Allure | undefined = undefined, cat: Catalogue = catalogueDuProcessus(), attelage: readonly BeteDeTrait[] = [],
 ): number {
   // Traversée MARITIME : la vitesse est en MILLES/JOUR (vents, Tests d'équipage — MDG 13/15),
-  // résolue par `seaVoyageFlow`, pas en km/h terrestre. 0 = « pas de km/h » (l'UI affiche l'estimation navale).
+  // résolue par `voyageEnMer/`, pas en km/h terrestre. 0 = « pas de km/h » (l'UI affiche l'estimation navale).
   if (mode === 'mer') return 0;
   if (mode === 'pied') {
     const walk = movementOverride ?? partyWalkSpeed(party);

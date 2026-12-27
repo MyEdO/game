@@ -20,27 +20,17 @@ import { catalogueDeTest, livreDe, REGLES_DES_FLUX } from '../data/schemas/catal
 import { vehiculeDuLivreDeTest } from './navireDuLivreDeTest.testkit';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { bordEnVue } from './bordEnVue';
-import {
-    reparerAuPort,
-  installerLAmelioration,
-  buildSeaPlan,
-  runSeaDay,
-  continueSeaDayAfterCascade,
-  continueSeaDayAfterExhaustion,
-  continuerLeTempsEnMer,
-  finalizePortArrivalTo,
-  damageVesselHull,
-  healVesselHull,
-  heurterLePeril,
-  buildOverspeedSteps,
-  etapeDEquipage,
-  entrerDansLeTourbillon,
-  type SeaVoyageState,
-  millesDeCroisiere,
-  mDeCroisiere,
-  SEA_BOARD_EVENT_TABLE,
-  buildVoyageCrewStep,
-} from './seaVoyageFlow';
+import { reparerAuPort } from './voyageEnMer/reparationAuPort';
+import { installerLAmelioration } from './voyageEnMer/chantier';
+import { buildSeaPlan, millesDeCroisiere } from './voyageEnMer/traversee';
+import { runSeaDay, continueSeaDayAfterCascade, continueSeaDayAfterExhaustion, continuerLeTempsEnMer, finalizePortArrivalTo } from './voyageEnMer/journee';
+import { damageVesselHull, healVesselHull } from './voyageEnMer/coque';
+import { heurterLePeril, entrerDansLeTourbillon } from './voyageEnMer/perils';
+import { buildOverspeedSteps } from './voyageEnMer/allure';
+import { etapeDEquipage, buildVoyageCrewStep } from './voyageEnMer/equipage';
+import { type SeaVoyageState } from './voyageEnMer/etat';
+import { mDeCroisiere } from './voyageEnMer/croisiere';
+import { SEA_BOARD_EVENT_TABLE } from './voyageEnMer/tirages';
 import { noteDuCritiqueDeNavire } from '../engine/shipCritical';
 import { reparerDeFortune } from '../engine/critiquesAuRegistre';
 import { jouerLaFile, poseDuCritiqueDeNavire, subirLesCritiques, type DesDuCritiqueDeNavire } from './critiqueDeNavire.testkit';
@@ -53,9 +43,9 @@ import { skillBaseValue, testValue } from '../engine/skills';
 import { toBrass } from '../engine/money';
 import { partyMoneyTotal, creditBourse } from './bourseFlow';
 import { bourseOf } from '../engine/bourse';
-import { itemFromTrappingById } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
 import { lotsDeCale, quantitesDeCale } from '../engine/caleDeTest.testkit';
-import { bankWithdraw } from './interludeFlow';
+import { bankWithdraw } from './interlude/banque';
 import { reglageDuChoixDeFenetre } from './choixDeFenetre';
 import { traumaById } from '../engine/trauma';
 import { composer, entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -69,12 +59,14 @@ import type { WorldMap } from './worldMap';
 import type { Effect, FlowDeScene } from '../data/schemas/defs-scenes/effets';
 import { reglerLaPartie } from './reglesDeLaPartie.testkit';
 import { formatDice } from '../engine/dice';
-import type { CascadeStep } from './pendings';
+import type { CascadeStep } from './pendings/cascade';
 import { garanti } from '../lib/garanti';
 import { reprendreLeVoyage, type TravelRecapDay } from './travelFlow';
 import { noteEvent } from './evenementDuJour';
 import { voyageEnVue } from './voyageEnVue';
-import { applyEffects, jouerFlowEntier, jouerLesClotures, runFlow } from './combatEffects';
+import { applyEffects, runFlow } from './effets/effets';
+import { jouerFlowEntier } from './effets/marche';
+import { jouerLesClotures } from './effets/suites';
 import { imposerLesD100, lesDesA } from './battleRng.testkit';
 import { EMPTY_FLOW } from '../engine/flowCore';
 import { applyVesselCrewLoss, navigationDuNavire, nombreDInscrits, postesPerdus, resolveVesselWeek, shipboardSouls } from './shipCrew';
@@ -94,7 +86,7 @@ import {
   semainesCompletes,
 } from '../engine/clock';
 import type { Id } from '../data/schemas/grammaire/ref';
-import type { MeteoImposee } from '../data/schemas/grammaire/valeurs';
+import type { MeteoImposee } from '../data/schemas/grammaire/valeurs/meteo';
 import {
   inexplique,
   membresHorsDifficulte,
@@ -117,7 +109,7 @@ import { crewRoleValue } from '../engine/crewMorale';
 import { orientationOutcome, savoirOceansBonus, seaMilesPerDay } from '../engine/seaNavigation';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { findTableEntry } from '../engine/tables';
-import type { SignalDuPort } from '../data/schemas/defs/naval-ports';
+import type { SignalDuPort } from '../data/schemas/defs/mer/naval-ports';
 import { buildBand, displayStep, stepPrecision } from './rollSeam';
 import { rollLine } from './ligneDeJet';
 import {
@@ -145,7 +137,7 @@ import { overspeedRow, rangeesDuChangementDeCap } from '../engine/seaNavigation'
 import type { RegleOptionnelleId } from '../engine/policy';
 import { COND, hasCondition, isOutOfAction, sourceDeLEtat, stacks } from '../engine/conditions';
 import { poserSurLaCoqueDuTrajet } from './coqueDuTrajet.testkit';
-import { WORLD_STEP_OWNER } from './pendings';
+import { WORLD_STEP_OWNER } from './pendings/cascade';
 import { lireLePorteur } from './soldeDuJet';
 import { poserLeSiegeMJ, seatOwns } from './sieges';
 import type { CampaignVessel, NetState } from './etat';
@@ -815,7 +807,7 @@ describe('Carte marine (MDG 15) — Orientation & Planque (#147)', () => {
     const deposit = { uid: 'depot-1', heroId: hero.id, kind: 'planque' as const, brass: 1000, rate: 100, chartSecured: true };
 
     // (a) le héros GARDE la carte → EN SÛRETÉ : le trésor est récupéré malgré rate 100. Le retrait est
-    // recrédité au DÉPOSITAIRE (interludeFlow `bankWithdrawInner`, SOCLE POSSESSIONS #531) — SA bourse.
+    // recrédité au DÉPOSITAIRE (interlude/ `bankWithdrawInner`, SOCLE POSSESSIONS #531) — SA bourse.
     const chart = itemFromTrappingById('carte-marine', idsDeTest)!;
     set({ party: get().party.map((h, i) => (i === 0 ? { ...h, items: [chart] } : h)), bank: [deposit] } as never);
     bankWithdraw(get, set, 'depot-1');
@@ -1477,7 +1469,7 @@ describe('Signal du port d’arrivée — phare (MDG 13 l.337) et clocher (MDG 1
     expect(orientation, 'sans bonus, aucun signal n’est dit').toEqual([{ nature: 'reperes', dr: 0, repere: expect.any(String) }]);
   });
 
-  /** C7 (#7079) — MUTATION : inverser `cote` dans l'applier `equipage-orientation` (seaVoyageFlow.ts). */
+  /** C7 (#7079) — MUTATION : inverser `cote` dans l'applier `equipage-orientation` (voyageEnMer/). */
   it.each([[1, 'tribord'], [10, 'babord']] as const)('dérive majeure, d10 du côté à %i : le changement de cap suit les repères et nomme son côté %s (MDG 13 l.322-331)', (face, cote) => {
     premierJourDeMer(1, 'phare');
     const etape: CascadeStep = { id: 'equipage-orientation', kind: 'equipage-orientation', label: fixtureText('equipage-orientation'), result: { roll: 0, target: 0, sl: drFixe(-10), success: verdictFixe(false) } };
@@ -1662,7 +1654,7 @@ describe('table appliers — les 10 Tests d’équipage de VOYAGE (#275 Ronde 2 
     // `finalizeFastVoyage` a tourné : `pendingFinalize` retombe à false (ou le plan a été purgé à l'accostage).
     expect(get().travelPlan?.sea?.fast?.pendingFinalize).toBeFalsy();
     // C2 (#7079) — MUTATIONS : rétablir la ligne du calcul avant la fiche, désigner le palier sous une autre catégorie que
-    // `seaFastVoyage`, ou sous un autre palier que celui atteint (seaVoyageFlow.ts, `finalizeFastVoyage`).
+    // `seaFastVoyage`, ou sous un autre palier que celui atteint (voyageEnMer/traversee.ts, `finalizeFastVoyage`).
     const atteint = findTableEntry(paliersDeVoyageRapide(get().catalogue), face + modDuVoyageRapide(2, humeur, 0)).id;
     expect(get().journal.slice(n)[0], 'le palier atteint ouvre son récit par sa fiche, sa prose lue au Codex (#4574)').toEqual({ sorte: 'donnee', cible: { category: 'seaFastVoyage', id: atteint }, detail: { nature: 'prose' } });
   });
@@ -3310,7 +3302,7 @@ describe('Événement de bord RACONTÉ → carte-parchemin (#371 LOT 4, non couv
 
   /** UNE voix par événement, avant sa conséquence (MDG 15 l.134) : l'événement se désigne au journal par sa prose de
    *  donnée, écrit avant ce que sa conséquence écrit, et la rangée validée le GARDE en `outcome`.
-   *  MUTATION : l'entrée écrite après `resolveBoardEvent`, ou `dejaDites` omis (`noyau/seaVoyageFlow.ts`) — rouge. */
+   *  MUTATION : l'entrée écrite après `resolveBoardEvent`, ou `dejaDites` omis (`noyau/voyageEnMer/perils.ts`) — rouge. */
   it('l’événement de bord ne s’écrit QU’UNE fois au journal, AVANT sa conséquence, et la rangée validée le GARDE', () => {
     poserLesEvenementsDeBord([{
       id: 'grain-fixture', label: 'Grain (fixture)', min: 1, max: 100, desc: 'Grain (fixture) : le pont ruisselle.',

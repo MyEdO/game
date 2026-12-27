@@ -7,8 +7,8 @@ import { entreeDe, type Catalogue, type EntreeDuDataset } from '../../data/schem
 import { ensembleDe, varianteDePiece } from '../../data/schemas/catalogue/garde-robe';
 import { couleurDe } from '../../data/schemas/catalogue/apparences';
 import type { Slot } from '../../lib/palette';
-import type { CorpsDeRaceId, CorpsId, EmplacementId, HabilleDEnsemble } from '../../data/schemas/defs/garde-robe';
-import type { Allure } from '../../data/schemas/defs/raceAppearance';
+import type { CorpsDeRaceId, CorpsId, EmplacementId, HabilleDEnsemble } from '../../data/schemas/defs/apparence/garde-robe';
+import type { Allure } from '../../data/schemas/defs/apparence/raceAppearance';
 import { garanti } from '../../lib/garanti';
 
 type EntreeDeGardeRobe = EntreeDuDataset<'gardeRobe'>;

@@ -37,7 +37,7 @@ import { conditionCtx, poserEnjeu, tableQuiRemplace, type Flow } from './flowCor
 import { deDeTirageDe, type RangeeDe } from '../data/schemas/rangees';
 import { datasetDe } from '../data/schemas/datasets';
 import type { EntreeDe } from '../data/schemas/datasets';
-import type * as miscastDef from '../data/schemas/defs/miscast';
+import type * as miscastDef from '../data/schemas/defs/magie/miscast';
 import { garanti } from '../lib/garanti';
 import { memoParIdentite } from '../lib/memoParIdentite';
 import type { MsgKey } from '../i18n';

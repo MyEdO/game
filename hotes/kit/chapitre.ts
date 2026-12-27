@@ -2,7 +2,7 @@
  * Le chapitre (#717, MyEdO/game#7160), sur son carton : la fenêtre qui l'ouvre, le texte du chapitre et celle qui le clôt, ce que
  * la route retiendra ; la compagnie au bandeau. Chaînes HTML que dessinent `ouverture.css` et `chapitre.css`.
  */
-import type { ZonesDeLEcran } from '../../src/hote/ecran';
+import type { ZonesDeLEcran } from '../../src/hote/ecran/zones';
 import type { Bouton, Ligne } from '../../src/hote/elements';
 import { bandeauDesHeros } from './bandeau';
 import { CADRES, ecran, place } from './ecran';

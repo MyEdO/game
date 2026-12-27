@@ -14,7 +14,9 @@ import { listeSansCle } from './liste-sans-cle';
 import { nommerChamps, type MetaChamp } from './meta';
 import { offresDEtablissementSchema } from './offre';
 import { ref, refs, refTypee, type PorteeLocale } from './ref';
-import { desDesEtapesSchema, enumNomme, sexeSchema } from './valeurs';
+import { desDesEtapesSchema } from './valeurs/difficulte';
+import { enumNomme } from './valeurs/enums';
+import { sexeSchema } from './valeurs/apparence';
 
 const DU_GENERATEUR = { raison: 'une forme du générateur composé, que lui seul compose', ticket: 7489 } as const;
 

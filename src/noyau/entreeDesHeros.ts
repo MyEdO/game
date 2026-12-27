@@ -5,7 +5,7 @@
  */
 import { isOutOfAction } from '../engine/conditions';
 import type { Applique } from '../engine/faits';
-import { chargerLesArmesDuCombattant, recomputeLoadout } from '../engine/items';
+import { chargerLesArmesDuCombattant, recomputeLoadout } from '../engine/items/armesDuPorteur';
 import { entreeDeJalon, type EntreeDuJournal } from '../engine/journal';
 import { compagnonsDuHeros, heroCombatMount } from '../engine/mountTravel';
 import { nomDe } from '../engine/nom';

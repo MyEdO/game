@@ -20,52 +20,35 @@ import {
 } from '../data/schemas/catalogue/catalogue';
 import { effectTableDie, findEffectTableById } from '../data/schemas/catalogue/effectTables';
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
-import { essaiDArmureSchema } from '../data/schemas/grammaire/valeurs';
+import { essaiDArmureSchema } from '../data/schemas/grammaire/valeurs/armure';
 import { findTableEntry } from '../engine/tables';
 import type { Ambition } from '../data/schemas/defs-scenes/narratif';
 import {
   armuresSousLesRegles,
-  avecObjet,
-  choisirApparenceDObjet,
-  contexteDeNaissanceDObjet,
   inventaireDesDotations,
-  itemFromTrappingById,
-  itemFromTrappingRef,
-  type TrappingResolver,
-  retirerLesUnites,
-  ficheDObjetPorte,
   porteurALEquipementEffectif,
   recomputeLoadout,
-  refusHorsDuMonde,
-  resoudreLesDotations,
-  loadoutCreate,
-  loadoutDelete,
-  loadoutSetSlot,
   equipConflicts,
-  essaiPour,
-  estUnGanteletVerrouille,
   ganteletsAuxMains,
-  isWearable,
-  armuresSansLeurDoublure,
-  canStow,
-  itemLabel,
-  manqueDeDoublure,
-  isOffHandEligible,
-  setADeuxMains,
-  casesDeMain,
-  mainsDuPorteur,
   setCompatibleAvecSangle,
-  objetTenu,
-  quitterSonPorteur,
-  tableDEssayage,
-  unitesDeLObjet,
-  domaineDeLObjet,
-  objetEtContenu,
-  refusDOter,
-  refusDuMecanisme,
   protectionInterdite,
-  estLieAUnDomaine,
-} from '../engine/items';
+} from '../engine/items/armesDuPorteur';
+import { avecObjet } from '../engine/items/reception';
+import { choisirApparenceDObjet } from '../engine/items/apparence';
+import { contexteDeNaissanceDObjet, ficheDObjetPorte } from '../engine/items/naissance';
+import { itemFromTrappingById, itemFromTrappingRef, objetTenu, domaineDeLObjet, estLieAUnDomaine } from '../engine/items/gabarit';
+import { type TrappingResolver } from '../data/schemas/trappings.types';
+import { retirerLesUnites, unitesDeLObjet } from '../engine/items/inventaire';
+import { refusHorsDuMonde, refusDOter, refusDuMecanisme } from '../engine/items/mecanisme';
+import { resoudreLesDotations } from '../engine/items/dotations';
+import { loadoutCreate, loadoutDelete, loadoutSetSlot, casesDeMain } from '../engine/items/lots';
+import { essaiPour, quitterSonPorteur, tableDEssayage } from '../engine/items/charge';
+import { estUnGanteletVerrouille } from '../engine/items/retenue';
+import { isWearable, armuresSansLeurDoublure, manqueDeDoublure } from '../engine/items/port';
+import { canStow } from '../engine/items/rangement';
+import { itemLabel } from '../engine/items/don';
+import { isOffHandEligible, setADeuxMains, mainsDuPorteur } from '../engine/items/maniement';
+import { objetEtContenu } from '../engine/items/lacher';
 import { attendUnPoison, estUnPoison } from '../engine/consumables';
 import { bouclierSangle, maniementAvecSangle, peutSeSangler } from '../engine/qualities/dispatch';
 import { entretienDeLObjet, occupantDeLObjet } from '../engine/magieDesObjets';
@@ -97,7 +80,7 @@ import { carriersColocated } from '../engine/cargo';
 import { refuserGeste, refuserGesteDuSiege } from './refusVisible';
 import { portDe, type LaissezPasser } from '../engine/actesReconnus';
 import { objetsPrisEnMain } from './combat/pieces';
-import type { GesteRetenu } from './pendings';
+import type { GesteRetenu } from './pendings/cloture';
 import { franchirLaPorte, retirerLesConsentements } from './infraction';
 import { accomplirLActe, jouerLAugmentation, jouerLePort } from './triggeredEffects';
 import type { ActionsDuNoyau, GesteDuNoyau, GesteFermable } from './actionsDuNoyau';
@@ -281,21 +264,18 @@ import {
 } from './creation/engagement';
 import { memeCleDObjectif, type Jeu, type MembreDeLaReserve, type Objective, type PorteurDObjectif } from './etat';
 import type { EtatDAvancement } from './monde/advancement';
-import { activiteDuChangement, refusDuChangementDeCarriere, savoirsDuHeros } from './verdictsDInterlude';
+import { activiteDuChangement } from './verdictsDInterlude/accueil';
+import { refusDuChangementDeCarriere, savoirsDuHeros } from './verdictsDInterlude/carriere';
 import { depenserDesActivites } from './opsDIntermede';
 import { memeSpecialisation, type Id, type RefDesignee } from '../data/schemas/grammaire/ref';
 import { applyMiscast } from './combat/enchainement';
 import { competencesDuTalent } from '../engine/skills';
 import { gainCorruption, ouvrirLaMutationDEntreeDeNiveau, type MutationDEntreeDeNiveau } from './corruptionFlow';
 import { touchActors } from './combatOrParty';
-import {
-  applyEffects,
-  cloturer,
-  jouerFlowEntier,
-  nePeutPasDifferer,
-  runFlow,
-  desDeLaGrappe,
-} from './combatEffects';
+import { applyEffects, runFlow } from './effets/effets';
+import { cloturer } from './effets/suites';
+import { jouerFlowEntier, nePeutPasDifferer } from './effets/marche';
+import { desDeLaGrappe } from './effets/ops';
 import type { CatalogueDeLaPartie, FabriqueDuNoyau } from './machinerieDuNoyau';
 import type { IdDeCompagnie, IdDeProfil } from './designations';
 import {
@@ -1943,7 +1923,7 @@ export const TABLES = {
   famillesTirables: [tablesDEssayage],
 } satisfies FragmentDeTables;
 
-/** L'offrande d'un acte qui la vaut, un recrutement (`recruterLeHeros`) ou une prise de lieu (`tourDeCampagne.ts`), posée
+/** L'offrande d'un acte qui la vaut, un recrutement (`recruterLeHeros`) ou une prise de lieu (`tourDeCampagne/`), posée
  *  au niveau courant de chaque héros vivant de `heros` dont la carrière courante porte l'ascension (`CareerData.ascension`,
  *  `Combatant.offrandeAuNiveau`). MSRC 17 l.303 */
 export function poserLOffrande(get: Get, set: Set, heros: readonly Combatant[]): void {

@@ -6,7 +6,7 @@ import type { BattleState } from './etat';
 import { applyIncomingMeleeAdvantage } from './combat/arme';
 import { doAttack } from './combat/enchainement';
 import { ouvrirLaDefense } from './defenseReactive.testkit';
-import { MAIN_RENDUE } from './combatEffects';
+import { MAIN_RENDUE } from './effets/marche';
 import { inBattleId } from './monde/combatants';
 import { COND, poserLEtat } from '../engine/conditions';
 import { seedBattleRng } from './battleRng';

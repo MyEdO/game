@@ -6,7 +6,7 @@ import { testScene } from '../scenes/test-fixture';
 import { cliquerSurLeCombattant } from './combatOrParty';
 import { approachFearTrigger } from './combat/tourPilote';
 import { openRoundStartPsych } from './combat/psychologie';
-import { itemFromTrappingById } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
 import { parsePsychTraits } from '../engine/psych/registry';
 import { objetDeCampagne } from '../scenes/fixtures/objetDeCampagne.testkit';
 import { emptyNarratif } from './monde/campaignNarratif';

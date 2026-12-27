@@ -13,7 +13,12 @@
  * que les VALIDER exactement (fail-fast, doctrine « labels interdits »).
  */
 import { buildScene, documentDeProjet, effetDArgentDuGroupe, emptyNarratif, idDuCorps } from '../../../src/noyau/index.ts';
-import { especeDApparenceSchema, messageDEspeceInconnue, messageDeTenueInconnue, tenueFermeeSchema } from '../../../src/data/schemas/grammaire/valeurs.ts';
+import {
+  especeDApparenceSchema,
+  messageDEspeceInconnue,
+  messageDeTenueInconnue,
+  tenueFermeeSchema,
+} from '../../../src/data/schemas/grammaire/valeurs/objets.ts';
 import { parserSousCatalogue } from '../../../src/data/schemas/catalogue/references.ts';
 import { entreeDe } from '../../../src/data/schemas/catalogue/catalogue.ts';
 import { composerLeJeu } from '../../../src/hote/catalogue.ts';
@@ -226,7 +231,7 @@ export function hero(x, y) {
 /** Poste d'artillerie MONTÉ (#222) : émet la forme AUTHORÉE de référence `{ engin: { id }, side, crewIds }`, l'uid
  *  d'instance dérivé de sa place au spawn (#2907)
  *  — la base (Dégâts/Qualités/Enc/Portée) N'est PAS matérialisée, elle est HYDRATÉE au spawn depuis
- *  `engin.id` (`hydratePoste`, `src/engine/items.ts`). Cette référence désigne le catalogue des engins.
+ *  `engin.id` (`hydratePoste`, `src/engine/items/postes.ts`). Cette référence désigne le catalogue des engins.
  *  `crewIds`
  *  vide par défaut : aucun id de héros n'est connu à l'authoring, le poste est servable en jeu (`serveAtPoste`). */
 export function poste(trappingId, side, crewIds = []) {

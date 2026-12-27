@@ -6,7 +6,7 @@ import type { Combatant } from '../engine/types';
 import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
 import { bus, EVT } from './bus';
-import { ouvrirLeTestEtenduDuGroupe } from './combatEffects';
+import { ouvrirLeTestEtenduDuGroupe } from './effets/testEtendu';
 import type { Jeu } from './etat';
 import type { Get, Set } from './flowTypes';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';

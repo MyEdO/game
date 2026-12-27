@@ -12,7 +12,7 @@ import { createHero } from '../engine/character';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { deDeLaPartie, desEnSuite } from '../engine/dice.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { recomputeLoadout } from '../engine/items';
+import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import {
   dotationsDeLaClasse,
   dotationsDuPnj,

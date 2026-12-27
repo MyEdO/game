@@ -10,7 +10,7 @@ import { tableTotale } from '../lib/tableTotale.ts';
 import { LOCALISATIONS_DE_COUP, type HitLocation } from './localisations.ts';
 import type { CharKey } from './types.ts';
 import type { FormuleSansTirage } from './ops.ts';
-import type { MatiereDArmure } from '../data/schemas/grammaire/valeurs.ts';
+import type { MatiereDArmure } from '../data/schemas/grammaire/valeurs/armure.ts';
 
 
 /** Fourchette d'Indice imprimée, bornes incluses (`lirePlage`). */

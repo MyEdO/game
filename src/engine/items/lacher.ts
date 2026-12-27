@@ -1,0 +1,122 @@
+import type { Combatant, ItemInstance, Weapon, ShipPoste } from '../types';
+import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
+import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
+import { objetSourceDeLArme, traitSourceDeLArme, modifierEtatDArmeDuTrait } from '../weaponLoad';
+import type { FabriqueDId } from '../fabriqueDId';
+import { removeGrantedTrait, sameInstance } from '../grantedTraits';
+import { removeActiveEffects } from '../conditions';
+import { faitDObjet } from '../faits';
+import type { Applique, FaitDObjet } from '../faits';
+import { objetTenu, itemFromTrappingById } from './gabarit';
+import { recomputeLoadout, mainsNuesSiDesarme } from './armesDuPorteur';
+import { mannedPosteWeapon } from './postes';
+import { contexteDeNaissanceDObjet, trappingDuCatalogue } from './naissance';
+import { apparencesObjetsDe, choisirApparenceDObjet } from './apparence';
+
+/** `c` lâche la vraie arme tenue `w` (`estUneVraieArme`) : l'objet qui en tombe passe à `onLacher` (dépôt au sol), sans
+ *  lui l'arme reste à son porteur, mains nues. Rend le fait du lâcher ; ce que dit la chute de l'objet
+ *  (`laisserTomber`) va dans `recueil`. LDB 62 l.280 ; LDB 18 l.107 ; ZI 13 l.193 */
+export function lacherLaTenue(
+  c: Combatant, w: Weapon, idNeuf: FabriqueDId, onLacher: ((c: Combatant, it: ItemInstance) => void) | undefined, recueil: Applique, cat: Catalogue = catalogueDuProcessus(),
+): FaitDObjet {
+  const fait = faitDObjet(c, objetTenu(w), 'lachee');
+  if (!onLacher) lacherLArme(c, w, cat);
+  else {
+    const tombe = laisserTomber(c, w, idNeuf, recueil, cat);
+    if (tombe) onLacher(c, tombe);
+  }
+  return fait;
+}
+
+/** RE-DÉRIVE l'arme TENUE depuis son OBJET SOURCE (`objetSourceDeLArme`) après une mutation de cet objet —
+ *  chemin UNIQUE : objet détruit → `lacherLArme` ; objet de l'inventaire → `recomputeLoadout` ; pièce du
+ *  poste servi → `mannedPosteWeapon` remplace la SEULE arme de la pièce, jamais un recalcul qui écraserait
+ *  les armes d'un statbloc. Arme sans objet : rien à re-dériver. */
+export function rederiverLArmeTenue(c: Combatant, weapon: Weapon, cat: Catalogue = catalogueDuProcessus()): void {
+  const it = objetSourceDeLArme(c, weapon);
+  if (!it) return;
+  if (it.destroyed) { lacherLArme(c, weapon, cat); return; }
+  if ((c.items ?? []).includes(it)) { recomputeLoadout(c, cat); return; }
+  const w = c.mannedPoste ? mannedPosteWeapon(c, c.mannedPoste, cat) : undefined;
+  if (!w) { lacherLArme(c, weapon, cat); return; }
+  c.weapons = c.weapons.map((x) => (x.uid === w.uid ? w : x));
+}
+
+/** L'objet `it` de `c`, et chaque objet qu'il contient. */
+export const objetEtContenu = (c: Combatant, it: ItemInstance): ItemInstance[] => [it, ...(c.items ?? []).filter((i) => i.inside === it.uid)];
+
+/** `it` quitte les mains et le corps de `c`, qui le garde. */
+export function quitterLePort(c: Combatant, it: ItemInstance): void {
+  it.equipped = false;
+  for (const lo of c.loadouts ?? []) {
+    if (lo.main === it.uid) lo.main = undefined;
+    if (lo.secondaire === it.uid) lo.secondaire = undefined;
+  }
+}
+
+/** L'arme tenue `weapon` de `c` est détruite, avec l'objet dont elle se projette. LDB 62 l.135 ; DPG 34 l.85 */
+export function detruireLArmeTenue(c: Combatant, weapon: Weapon, cat: Catalogue = catalogueDuProcessus()): void {
+  const it = objetSourceDeLArme(c, weapon);
+  if (it) it.destroyed = true;
+  lacherLArme(c, weapon, cat);
+}
+
+/** La coque `coque` perd le poste `poste` : ses servants, parmi `equipage`, ne servent plus rien ; un engin sans autre poste
+ *  sort du combat. MDG 13 l.765 ; DPG 34 l.431 */
+export function retirerLePoste(coque: Combatant, poste: ShipPoste, equipage: readonly Combatant[], cat: Catalogue = catalogueDuProcessus()): void {
+  coque.postes = coque.postes?.filter((p) => p !== poste);
+  for (const servant of equipage.filter((c) => c.mannedPoste?.item.uid === poste.item.uid)) {
+    servant.mannedPoste = undefined;
+    const piece = (servant.weapons ?? []).find((w) => w.uid === poste.item.uid);
+    if (piece) lacherLArme(servant, piece, cat);
+  }
+  if (coque.inert && !coque.postes?.length) coque.dead = true;
+}
+
+/** LDB 60 l.50 ; LDB 14 l.34 ; LDB 62 l.280 ; AA 10 l.274-276 */
+export function lacherLArme(c: Combatant, weapon: Weapon, cat: Catalogue = catalogueDuProcessus()): void {
+  if (weapon.natural) return;
+  const it = objetSourceDeLArme(c, weapon);
+  if (it && (c.items ?? []).includes(it)) {
+    for (const lo of c.loadouts ?? []) {
+      if (lo.main === it.uid) lo.main = undefined;
+      if (lo.secondaire === it.uid) lo.secondaire = undefined;
+    }
+    recomputeLoadout(c, cat);
+    return;
+  }
+  const trait = !it ? traitSourceDeLArme(c, weapon) : undefined;
+  if (trait) modifierEtatDArmeDuTrait(c, trait).lachee = true;
+  c.weapons = c.weapons.filter((w) => w !== weapon && (weapon.uid == null || w.uid !== weapon.uid));
+  mainsNuesSiDesarme(c, c.weapons, undefined, cat);
+}
+
+/**
+ * Rend l'objet abandonné, marqué de qui le lâche (`ItemInstance.lachePar`), avec son état de charge et son usure, à déposer au sol par l'appelant ; ce que le retrait de
+ * l'effet qui accordait l'arme dit va dans `recueil`.
+ * LDB 60 l.50 ; LDB 62 l.280 ; CRB 036 l.80 ; LDB 14 l.142 ; LDB 85 l.31 ; #4330
+ */
+export function laisserTomber(c: Combatant, weapon: Weapon, idNeuf: FabriqueDId, recueil: Applique, cat: Catalogue = catalogueDuProcessus()): ItemInstance | undefined {
+  if (weapon.natural) return undefined;
+  const it = objetSourceDeLArme(c, weapon);
+  if (it && (c.items ?? []).includes(it)) {
+    lacherLArme(c, weapon, cat);
+    c.items = c.items!.filter((i) => i !== it);
+    recomputeLoadout(c, cat);
+    return { ...it, lachePar: c.id };
+  }
+  const trait = !it ? traitSourceDeLArme(c, weapon) : undefined;
+  const catalogue = trait && !trait.etatDArme?.lachee && weapon.trappingId
+    ? itemFromTrappingById(weapon.trappingId, idNeuf, undefined, contexteDeNaissanceDObjet(c, cat), cat)
+    : undefined;
+  if (!trait || !catalogue) {
+    lacherLArme(c, weapon, cat);
+    return undefined;
+  }
+  const apparence = apparencesObjetsDe(c.appearanceOverride, c.creatureId, cat)[weapon.trappingId!]?.id;
+  if (apparence !== undefined) choisirApparenceDObjet(catalogue, apparence, trappingDuCatalogue(cat), cat);
+  Object.assign(catalogue, trait.etatDArme);
+  const efface = removeActiveEffects(c, (effet) => !!effet.grantedTrait && sameInstance(effet.grantedTrait, trait), recueil, cat);
+  if (!efface.length) removeGrantedTrait(c, trait, cat);
+  return { ...catalogue, lachePar: c.id };
+}

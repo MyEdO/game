@@ -19,7 +19,7 @@ import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testki
 import { catalogueDeTest, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { LIVRE_D_INCANTATION } from './catalogueIncantation.testkit';
 import { drFixe } from './tests.testkit';
-import { itemFromTrappingById } from './items';
+import { itemFromTrappingById } from './items/gabarit';
 import { idsDeTest } from './idsDeTest.testkit';
 
 const VDM = 'magie-vdm-incantation';

@@ -45,7 +45,7 @@ import {
   type TableDeSection,
 } from './decoupe.ts';
 import type { EntreeDeLivre } from './livre-extrait.ts';
-import type { SourceRef } from '../grammaire/valeurs.ts';
+import type { SourceRef } from '../grammaire/valeurs/source.ts';
 
 /** Formes d'un renvoi dans une LANGUE : mesurées sur le corpus, jamais écrites par livre. */
 export interface MotifsDeRenvoi {

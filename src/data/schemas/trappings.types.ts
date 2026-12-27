@@ -3,10 +3,11 @@
  * compose. Vivent hors de `src/data/index.ts` pour rester importables sans traverser le chargeur app-owned.
  */
 import type { EntreeDe } from './datasets';
-import type * as trappingsDef from './defs/trappings';
-import type { EmplacementId } from './defs/garde-robe';
+import type * as trappingsDef from './defs/objets/trappings';
+import type { EmplacementId } from './defs/apparence/garde-robe';
 import type { QualiteDObjetRef, QualityRef } from './grammaire/reference';
-import type { MatiereDObjet, SecondaryRef, SourceRef } from './grammaire/valeurs';
+import type { MatiereDObjet } from './grammaire/valeurs/armure';
+import type { SecondaryRef, SourceRef } from './grammaire/valeurs/source';
 import type { Availability, Weapon, WeaponEnchant } from '../../engine/types';
 import type { ConsumableDuration, RegimeDeDose } from '../../engine/consumables';
 import type { Recharge } from '../../engine/recharge';
@@ -15,7 +16,7 @@ import type { TriggeredEffect } from '../../engine/flowCore';
 import type { Money } from '../../engine/money';
 
 /** VOCABULAIRE FERMÉ des catégories de possession (`TrappingData.categorie`), miroir de l'enum du
- *  schéma `src/data/schemas/defs/trappings.ts` — une union, pas un registre de données. */
+ *  schéma `src/data/schemas/defs/objets/trappings.ts` — une union, pas un registre de données. */
 export type TrappingTypeId = 'melee' | 'distance' | 'ammunition' | 'armor' | 'trapping';
 /** Capacités IRRÉDUCTIBLES d'un objet (drapeaux NON exprimables en GameOp) — canal `capabilities`, MÊME
  *  logique que `TraitCapabilities`/`QualityCapabilities` : règles que le moteur INTERROGE par id, jamais
@@ -190,7 +191,7 @@ export interface TrappingData extends Pick<EntreeDe<typeof trappingsDef>, 'varia
   energie?: { id: string };
   availability: Availability | 'ND' | null;
   /** Allonge de MÊLÉE — vocabulaire FERMÉ `ReachValue` (les sept longueurs de LDB 62 l.156-164, plus
-   *  « Variable » l.31) ou null, VALIDÉ au chargement par le schéma zod (`schemas/defs/trappings.ts`).
+   *  « Variable » l.31) ou null, VALIDÉ au chargement par le schéma zod (`schemas/defs/objets/trappings.ts`).
    *  NE conflate AUCUNE Portée de tir : ni nombre, ni formule « BFx3 » (→ `range:{bf}`), ni
    *  modificateur de munition « Moitié de l'arme »/« +50 »/« Comme l'arme » (→ `ammoRangeMod`). */
   reach?: import('../../engine/types').ReachValue | null;
@@ -276,7 +277,7 @@ export interface TrappingData extends Pick<EntreeDe<typeof trappingsDef>, 'varia
 /** L'objet `id` résolu (catalogue ou campagne), `undefined` s'il est inconnu. */
 export type TrappingResolver = (id: string) => TrappingData | undefined;
 /** Profil d'arme d'une DONNÉE (`TrappingData.derivedWeapon`) : la `Weapon` du moteur, ses Groupes désignés
- *  par `ref('weaponGroup')`. Le moteur l'arme par `armeDeLaDonnee` (`engine/items.ts`). */
+ *  par `ref('weaponGroup')`. Le moteur l'arme par `armeDeLaDonnee` (`engine/items/arme.ts`). */
 export type ArmeDerivee = Omit<Weapon, 'subType' | 'weaponGroup'> & { subType?: { id: string }; weaponGroup?: { id: string } };
 /** Ce que subit une arme maniée hors de sa Spécialisation ou tirée sans équipe : `qualites` remplacent celles de même
  *  id de l'arme, `removeQualities` ôte les qualités nommées (de l'arme ou de son Groupe), `removeType` tous ses Atouts,

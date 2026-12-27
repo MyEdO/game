@@ -10,7 +10,7 @@ import type { LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.test
 import { jugerSousCatalogue } from '../data/schemas/catalogue/references';
 import { gameOpSchema } from '../data/schemas/grammaire/mecanique/opsRecursives';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
-import { schema as schemaDesSymptomes } from '../data/schemas/defs/symptoms';
+import { schema as schemaDesSymptomes } from '../data/schemas/defs/sante/symptoms';
 import { buildActorView } from './actorView';
 import { removeActiveEffects } from './conditions';
 import { combattantDeTest } from './combattantDeTest.testkit';

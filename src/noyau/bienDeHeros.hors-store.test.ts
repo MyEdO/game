@@ -10,7 +10,7 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { clore, confirmerLeTestDuFlow, pratiquer, tirerSansEffet } from './interlude.testkit';
 import { draineCascade } from './cascade.testkit';
 import { avecLaPosition } from './compagnies';
-import { devisDeCloture } from './verdictsDInterlude';
+import { devisDeCloture } from './verdictsDInterlude/cloture';
 import { interludeEnVue } from './interludeEnVue';
 import { refusDuChoix } from './choixDeFenetre';
 import { placeServices } from './worldMap';

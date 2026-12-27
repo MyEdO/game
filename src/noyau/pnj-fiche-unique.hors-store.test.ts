@@ -1,7 +1,7 @@
 /**
  * #1882 — UNE dérivation entité → adversaire (`noyau/monde/sceneNpc.ts`), lue par le combat (`ficheDEntite`,
  * `combatSlice.ts` › spawn de rencontre) et par les lecteurs hors combat (`sceneNpc` : taverne,
- * marchandage `BargainModal.tsx`, infirmerie `combatEffects.ts` › `openMedicalAidEffect`).
+ * marchandage `BargainModal.tsx`, infirmerie `effets/appliquer.ts` › `openMedicalAidEffect`).
  *  · UN nom : celui que l'entité donne, sur les deux chemins.
  *  · Une réf. de personnage MORTE (scène vivante de l'éditeur, que la porte `parseProject` n'a pas vue)
  *    ne donne AUCUNE fiche : aucun lecteur ne reçoit un mannequin, chacun DIT le refus.
@@ -14,9 +14,9 @@ import { emptyScene, type SceneEntity } from './monde/scene';
 import { ficheDEntite, FicheAbsente, sceneNpc } from './monde/sceneNpc';
 import { jouerALaTaverne, tavernNpcOffers } from './tavernFlow';
 import { activeSequence } from './sequenceCore';
-import { applyEffects } from './combatEffects';
+import { applyEffects } from './effets/effets';
 import type { Combatant } from '../engine/types';
-import { EFFECT_HANDLERS } from './combatEffects';
+import { EFFECT_HANDLERS } from './effets/effets';
 import { startPursuitSchema, givePossessionSchema } from '../data/schemas/defs-scenes/effets';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { sceneEntitySchema } from '../data/schemas/defs-scenes/scene';

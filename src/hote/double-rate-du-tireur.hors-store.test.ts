@@ -9,7 +9,7 @@ import { avanceEtapeCascade, poseSurDeNonTombe } from '../noyau/cascade.testkit'
 import { MELEE, poser } from '../noyau/combatDeTest.testkit';
 import { openAttackCascade } from '../noyau/combat/attaque';
 import { t } from '../i18n';
-import { zonesDeLEcran } from './ecran';
+import { zonesDeLEcran } from './ecran/ensemble';
 import { fenetreDuCombat } from './fenetreDeCombat';
 import { fenetreADessiner } from './gestes';
 import { projeter } from './projection';

@@ -16,7 +16,7 @@ import { seedBattleRng } from './battleRng';
 import { initialNet } from './etat';
 import { corruptionThreshold, limitesDeMutation } from '../engine/corruption';
 import { neAuxFaces } from './naissances.testkit';
-import { attacherLaMutation } from '../engine/items';
+import { attacherLaMutation } from '../engine/items/usure';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { choixParDefaut, naitreEnPersonnage } from '../engine/naissanceDuFamilier';
 import { ecrireLeCorpsDeLaBete, type Possession } from '../engine/possession';
@@ -42,7 +42,7 @@ import type { Effect } from '../data/schemas/defs-scenes/effets';
 import { catalogueDeCibleInconsciente, frapper } from './coupHorsBataille.testkit';
 import { heroDuDuel, heroFaceAUnEnnemi, INCANTATION_CRITIQUE, ouvrirLeDuel, SORT_A_DEGATS } from './combatDeTest.testkit';
 import { COND, isOutOfAction, poserLEtat } from '../engine/conditions';
-import { applyEffects } from './combatEffects';
+import { applyEffects } from './effets/effets';
 import { PASSE } from './laissezPasser.testkit';
 import { corruptionDue, corruptionsDues, poserLeDeDeCorruption, reniementDu, trancherLeReniement } from './corruptionDue.testkit';
 

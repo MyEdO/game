@@ -14,13 +14,13 @@ import {
 } from './banc.testkit';
 import { avanceEtapeCascade, draineCascade, poseSansEffet, poseSurDeNonTombe } from './cascade.testkit';
 import { lesDesA } from './battleRng.testkit';
-import type { CascadeStep } from './pendings';
+import type { CascadeStep } from './pendings/cascade';
 import { BOURSE, PRIX, auMercenaire, bourse, differe, drapeau, jouer, journal, participant, tirerSansEffet } from './interlude.testkit';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 import { validateScene } from './validateScene';
 import { emptyScene } from './monde/scene';
 import { flowFromEffects } from './monde/flow';
-import { EFFECT_HANDLERS } from './combatEffects';
+import { EFFECT_HANDLERS } from './effets/effets';
 import { pnjSansCase } from './monde/spawn';
 import { sourceDeLaGraine } from './rollSeam';
 import { desFixes, setDesFixes } from '../engine/fixedDie';

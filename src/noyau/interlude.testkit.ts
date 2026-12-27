@@ -26,14 +26,15 @@ import type {
   IdDeSorteDeContact,
 } from './designations';
 import { refusDuChoix } from './choixDeFenetre';
-import type { CiblesChoisies } from './verdictsDInterlude';
+import type { CiblesChoisies } from './verdictsDInterlude/cibles';
 import type { SensDuStatut } from '../engine/social';
-import type { InterludeState } from './interludeFlow';
+import type { InterludeState } from './interlude/etat';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { createHero } from '../engine/character';
 import type { Combatant, ItemInstance, OuvrageEnCours } from '../engine/types';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
-import { contexteDeNaissanceDObjet, itemFromTrappingById } from '../engine/items';
+import { contexteDeNaissanceDObjet } from '../engine/items/naissance';
+import { itemFromTrappingById } from '../engine/items/gabarit';
 import { trappingsInstanciables } from '../data/schemas/catalogue/trappingsInstanciables';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { garanti } from '../lib/garanti';
@@ -49,7 +50,7 @@ import { engage } from './creation/engagement.testkit';
 import { placeDuHeros } from './compagnies';
 import { ecrireActeur } from './monde/combatants';
 import { emptyScene } from './monde/scene';
-import { runFlow } from './combatEffects';
+import { runFlow } from './effets/effets';
 import { texteOuNomDe } from '../engine/journal.testkit';
 import { bourseOf } from '../engine/bourse';
 import { cleDeLaCible } from '../engine/cibleDesignee';

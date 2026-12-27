@@ -6,7 +6,8 @@ import { attackModifiers, combatBaseValue, resolveMelee } from '../../engine/com
 import { blessuresDeBase, combattantDeTest } from '../../engine/combattantDeTest.testkit';
 import { desEnSuite, desDe } from '../../engine/dice.testkit';
 import { meleeReachRank, reachTiles } from '../../engine/engagement';
-import { loadoutSetActive, recomputeLoadout } from '../../engine/items';
+import { loadoutSetActive } from '../../engine/items/lots';
+import { recomputeLoadout } from '../../engine/items/armesDuPorteur';
 import { ligneDe } from '../../engine/modLine.testkit';
 import { rapideParryMod, resolveQualities } from '../../engine/qualities/dispatch';
 import { refDeRegle } from '../../engine/reglesChiffrees';

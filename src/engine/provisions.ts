@@ -43,7 +43,10 @@ import type { PorteurDeMaladies } from './disease';
 import { t } from '../i18n';
 import type { EntreeDuJournal, SourceDuFait } from './journal';
 import { passiveMods, porteLOp } from './trauma';
-import { contexteDeNaissanceDObjet, isRation, itemFromGive, recevoirLObjet, retirerLesUnites, unitesDeLObjet, unitesDuTrapping } from './items';
+import { contexteDeNaissanceDObjet } from './items/naissance';
+import { isRation, retirerLesUnites, unitesDeLObjet, unitesDuTrapping } from './items/inventaire';
+import { itemFromGive } from './items/don';
+import { recevoirLObjet } from './items/reception';
 import type { FabriqueDId } from './fabriqueDId';
 import { entreeDeFait, faitDeMartyr, faitDePossession, faitDePrivation, objetPossede, type Applique } from './faits';
 

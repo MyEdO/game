@@ -19,7 +19,7 @@ import {
   fenetreDuJeu,
   gestesDuJet,
 } from './combatAuto';
-import type { CascadeStep } from './pendings';
+import type { CascadeStep } from './pendings/cascade';
 import type { Jeu } from './etat';
 import { FLOW_VERBS, type FlowKey } from './flowVerbs';
 import { cleDeFixture } from './noyau.testkit';

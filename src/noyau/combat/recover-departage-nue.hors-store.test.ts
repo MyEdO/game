@@ -4,7 +4,7 @@ import { ouvrirLeBanc, type Banc } from '../banc.testkit';
 import { seedBattleRng } from '../battleRng';
 import { imposerLesD100 } from '../battleRng.testkit';
 import { REPLIS_DEUX_CIBLES, evaluateTest, resolveOpposed, cibleDuTest, estJete } from '../../engine/tests';
-import type { OpposedFreeze } from '../pendings';
+import type { OpposedFreeze } from '../pendings/gels';
 import type { Combatant } from '../../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../../engine/combattantDeTest.testkit';
 import { getTestPolicy } from '../../engine/testPolicy';

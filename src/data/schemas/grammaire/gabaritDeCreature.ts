@@ -11,7 +11,7 @@ import { listeSansCle } from './liste-sans-cle';
 import { nommerChamps, nommerNoeud } from './meta';
 import { idDe, pick, ref, refOuSpec, refs, unionDeFormes } from './ref';
 import { trappingRefSchema, traitInstanceSchema } from './reference';
-import { charKeySchema, sizeCategorySchema } from './valeurs';
+import { charKeySchema, sizeCategorySchema } from './valeurs/profil';
 import { structureDuDomaine } from './interne/domaine';
 
 /** Le seul def qui compose chaque nœud d'un gabarit : `creatureTemplates.json`, ou l'entité de Scène qui l'applique. */

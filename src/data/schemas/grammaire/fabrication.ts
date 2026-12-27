@@ -6,15 +6,11 @@ import { z } from 'zod';
 import { structureDuDomaine } from './interne/domaine';
 import { nommerChamps } from './meta';
 import { ref, refs, specDe } from './ref';
-import {
-  conservationSchema,
-  genreDArmeSchema,
-  matiereDArmureSchema,
-  difficultySchema,
-  moneySchema,
-  preparationSchema,
-  enumNomme,
-} from './valeurs';
+import { conservationSchema } from './valeurs/recolte';
+import { genreDArmeSchema, preparationSchema, enumNomme } from './valeurs/enums';
+import { matiereDArmureSchema } from './valeurs/armure';
+import { difficultySchema } from './valeurs/difficulte';
+import { moneySchema } from './valeurs/monnaie';
 
 /** Le composant essentiel : des unités de pièces d'une des créatures, ou d'une créature de leur genre. ZI 13 l.762 */
 const composantSchema = nommerChamps(z.strictObject({

@@ -9,7 +9,7 @@ import { idsDeTest } from './idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import { catalogueDeTest, idDeFixtureSousCatalogue, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { attackModifiers, freeAttackWeapon } from './combat';
-import { itemFromTrappingById } from './items';
+import { itemFromTrappingById } from './items/gabarit';
 import { weaponsFromTraits } from './creatureEquip';
 import { attaqueNaturelle } from './creatureAttacks';
 import { ligneDe } from './modLine.testkit';

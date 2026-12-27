@@ -72,7 +72,7 @@ import { dataLabel } from '../../data/schemas/dataLabel';
 import { parLibelle } from '../../lib/ordre.mjs';
 import { ficheDuCombattant } from '../ficheDuPorteur';
 import { CHAR_KEYS } from '../../engine/types';
-import { schema as schemaDesNoms } from '../../data/schemas/defs/races';
+import { schema as schemaDesNoms } from '../../data/schemas/defs/personnages/races';
 import { parserSousCatalogue } from '../../data/schemas/catalogue/references';
 import { serializeDataset } from '../../data/schemas/serialize';
 import { versDisque } from '../../data/schemas/grammaire/prose';

@@ -7,7 +7,7 @@ import type { GameOp } from '../../engine/ops';
 import { miscastTableId, miscastTableRows, type MiscastSeverity } from '../../engine/miscast';
 import { tirerAuDe } from '../../engine/miscast.testkit';
 import { collectionDuCatalogue, regle } from '../../data/schemas/catalogue/catalogue';
-import { file as fichierDesMaladies } from '../../data/schemas/defs/maladies';
+import { file as fichierDesMaladies } from '../../data/schemas/defs/sante/maladies';
 import { CHAR_KEYS } from '../../engine/types';
 import type { EtatDeclare } from '../../data/schemas/defs-scenes/formes-d-etat';
 import { libelleEffet, type Flow } from '../../data/schemas/defs-scenes/effets';

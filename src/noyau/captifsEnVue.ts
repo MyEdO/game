@@ -28,7 +28,7 @@ import {
   refusDeSEvader,
   type SortDUnCaptif,
 } from './sortDesCaptifs';
-import { evadeursPossibles } from './verdictsDInterlude';
+import { evadeursPossibles } from './verdictsDInterlude/revenus';
 import { placeById, regionDe } from './worldMap';
 
 type Partie = Jeu & CatalogueDeLaPartie;

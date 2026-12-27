@@ -50,7 +50,7 @@ import { altitudeDuMouvement, appareilAManoeuvre } from './shipManeuver';
 import { coqueQuiPlonge, refusDePlonger } from './plongee';
 import { estUnAeronef } from '../engine/airNavigation';
 import { fermetureDuReveil, runesDormantesDe } from './defautsDeRune';
-import { entityPickables } from './combatEffects';
+import { entityPickables } from './effets/butin';
 import { auContact } from './monde/footprint';
 import { effectSourcesOf } from './triggeredEffects';
 import { refusDEquiperLHomme } from './lieutenants';
@@ -71,17 +71,13 @@ import { pionsSansLigne, tireLaCoque } from '../engine/shipCritical';
 import { critiquesReparables } from '../engine/critiquesAuRegistre';
 import { nomDuCritique, peutAvancerLOuvrage } from './reparationEnRoute';
 import { gestesDExtinction } from '../engine/feuDeCoque';
-import {
-  compatibleAmmo,
-  activeLoadout,
-  bouclierUtilisable,
-  casqueAVisiere,
-  itemLabel,
-  loadoutLabel,
-  isUnarmed,
-  mannedPosteWeapon,
-  allongeDeLaPrise,
-} from '../engine/items';
+import { compatibleAmmo } from '../engine/items/munitions';
+import { activeLoadout, bouclierUtilisable, loadoutLabel } from '../engine/items/lots';
+import { casqueAVisiere } from '../engine/items/mecanisme';
+import { itemLabel } from '../engine/items/don';
+import { isUnarmed } from '../engine/items/arme';
+import { mannedPosteWeapon } from '../engine/items/postes';
+import { allongeDeLaPrise } from '../engine/items/reception';
 import { canPushback } from '../engine/qualities/dispatch';
 import { armeLeModeDeTouche, hasBattement, hasDesarmer } from '../engine/combatFeatures/dispatch';
 import { consommableDe, isConsumable, usageDeLObjet, usagesAuChoix, type UsageVise } from '../engine/consumables';
@@ -186,7 +182,7 @@ import { difficultyText } from './difficultyText';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { collectionDuCatalogue, depenseOfferteDe, entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { memoParIdentite } from '../lib/memoParIdentite';
-import type { BattleActionMode, GateDAction, RunDAction, SelecteurDAction } from '../data/schemas/defs/actions';
+import type { BattleActionMode, GateDAction, RunDAction, SelecteurDAction } from '../data/schemas/defs/combat/actions';
 import { garanti } from '../lib/garanti';
 import { influenceOuverte } from '../engine/influence';
 import { tableTotale } from '../lib/tableTotale';

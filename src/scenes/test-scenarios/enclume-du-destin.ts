@@ -3,7 +3,7 @@
  * et à des ennemis à 20 m et 30 m. DPG 26 l.41-47 ; DPG 34 l.439-455
  */
 import type { FabriqueDId } from '../../engine/fabriqueDId';
-import { itemFromTrappingById } from '../../engine/items';
+import { itemFromTrappingById } from '../../engine/items/gabarit';
 import type { Combatant } from '../../engine/types';
 import { garanti } from '../../lib/garanti';
 import { buildScene } from '../../noyau/mapSpec';

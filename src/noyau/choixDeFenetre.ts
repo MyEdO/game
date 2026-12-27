@@ -74,13 +74,22 @@ import { resoudreLePrix } from './bourseFlow';
 import type { FavorLevel } from '../engine/favor';
 import { refKey } from '../engine/careerSlots';
 import { competencesDeLAtelier, entrepriseDe, entrepriseDuHeros, sourcesARelever, sourcesDeLEntreprise } from './entreprises';
-import { interludeCatalog } from './interludeFlow';
+import { interludeCatalog } from './interlude/catalogue';
+import { activiteDeLEdition } from './verdictsDInterlude/accueil';
 import {
-  activiteDeLEdition,
   brouillonDe,
-  difficulteDuSavoir,
   seCommandeEnArtefact,
-  ciblesDActivite,
+  capacitesACommander,
+  capacitesDeLOuvrage,
+  refusDeLaComposition,
+  refusDeLaValeur,
+  refusDAbandonner,
+  type AxeDuBrouillon,
+  type CompositionDActivite,
+  ouvrageCompose,
+} from './verdictsDInterlude/composition';
+import {
+  difficulteDuSavoir,
   chantierVise,
   chantiersDe,
   creeUnArtefact,
@@ -89,51 +98,32 @@ import {
   NOUVEAU_CHANTIER,
   type OptionOfferte,
   sortDeLOuvrage,
-  capacitesACommander,
   groupesAViser,
-  capacitesDeLOuvrage,
   demandeUnePhrase,
   groupesDeLaComposition,
   sortsALier,
-  sortsEnCommande,
-  materiauxOfferts,
-  talentsAuRecours,
-  objetASpecialiser,
   ingredientsDeLaSeance,
-  ouvertureDe,
-  ouvragesASpecialiser,
-  benedictionsABatir,
-  divinitesABatir,
-  etablissementsAViser,
-  viseUnEtablissement,
-  refusDeLaComposition,
-  refusDeLaRuneAGraver,
-  refusDeLaValeur,
-  refusDAbandonner,
-  sortesABatir,
-  bornesDuMontant,
-  developpeLEntreprise,
-  niveauAFinancer,
-  type AxeDuBrouillon,
-  type EtablissementVise,
-  type CompositionDActivite,
+} from './verdictsDInterlude/ouvrages';
+import { ciblesDActivite, refusDeLaRuneAGraver } from './verdictsDInterlude/artefact';
+import {
+  sortsEnCommande,
   commandeDOuvrage,
   prixDeLArtefactCommande,
-  ouvrageCompose,
   possessionAuChoix,
   objetAComposer,
   objetCompose,
-  opsDeReussite,
-  contactsAEtablir,
-  coutDuContact,
   objetsAuNoir,
-  viseUnStatut,
-  etablitUneIdentite,
-  identitesAEmprunter,
-  coutDeLIdentite,
-  coutDeReputation,
-  metierDeLOuvrage,
-} from './verdictsDInterlude';
+} from './verdictsDInterlude/objetCompose';
+import { materiauxOfferts, metierDeLOuvrage } from './verdictsDInterlude/metier';
+import { talentsAuRecours } from './verdictsDInterlude/voiesDuTest';
+import { objetASpecialiser, ouvragesASpecialiser } from './verdictsDInterlude/specialisations';
+import { ouvertureDe } from './verdictsDInterlude/ouverture';
+import { benedictionsABatir, divinitesABatir, etablissementsAViser, viseUnEtablissement, type EtablissementVise } from './verdictsDInterlude/benedictions';
+import { sortesABatir, contactsAEtablir, coutDuContact, identitesAEmprunter, coutDeLIdentite } from './verdictsDInterlude/contacts';
+import { bornesDuMontant } from './verdictsDInterlude/prix';
+import { developpeLEntreprise, niveauAFinancer } from './verdictsDInterlude/entreprises';
+import { opsDeReussite, viseUnStatut, etablitUneIdentite } from './verdictsDInterlude/cibles';
+import { coutDeReputation } from './verdictsDInterlude/periode';
 import {
   activitesDuNavireEnResolution, plafondDeMiseDOpportunite, plafondDePlanque, seaActivitiesCatalog, seaActivityBlocked, seaActivityRefus,
 } from './seaActivities';
@@ -161,7 +151,9 @@ import { coeurDeLaPartie, collectionDuCatalogue, entreeDe, type Catalogue, type 
 import type { NiveauDeCarriere } from '../data/schemas/catalogue/porteurs';
 import { cleDuSortAApprendre } from './depenseDePx';
 import { couchagesDeLaNuit, dormeurDuRepos, foodOptions, nourrituresDeTroupe } from './restFlow';
-import { itemLabel, unitesDeLObjet, type TrappingResolver } from '../engine/items';
+import { itemLabel } from '../engine/items/don';
+import { unitesDeLObjet } from '../engine/items/inventaire';
+import { type TrappingResolver } from '../data/schemas/trappings.types';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { battleSceneById, herosQuiSePostent, postesDeBataille, refusDAlea, refusDeMelee, refusDeRassemblement, refusDeSceneDeBataille } from './massBattleFlow';
 import { formatDice, formatEffetSigne } from '../engine/dice';
@@ -172,7 +164,7 @@ import { libelleDeDifficulte, type Combatant, type ItemInstance, type OuvrageEnC
 import { campOf } from '../engine/relations';
 import { cleDuNoeud } from '../data/schemas/grammaire/lieu';
 import { litLaBenediction } from '../engine/croissances';
-import { creaturesDeLaRecolte, refusDeDepecer } from './combatEffects';
+import { creaturesDeLaRecolte, refusDeDepecer } from './effets/butin';
 import { FORMULES_DES_MARCHES, devisDeLAchat, type FenetreDuMarche } from './cargaison';
 import { bulkCarriers, vueDuMarche } from './carriers';
 import { carrierFreeEnc, findCargoById, type CargoLot } from '../engine/cargo';

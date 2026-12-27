@@ -1,6 +1,6 @@
 /**
  * LA PRISE D'UN LIEU (MyEdO/game#7672) : ce qu'un lieu qui change de tenant devient, qu'une bataille, une marche sans combat ou la
- * défection de son chef le livre (`noyau/tourDeCampagne.ts`, `noyau/chefs.ts`).
+ * défection de son chef le livre (`noyau/tourDeCampagne/`, `noyau/chefs.ts`).
  */
 import type { Get, Set } from './flowTypes';
 import type { IdDeCompagnie } from './designations';

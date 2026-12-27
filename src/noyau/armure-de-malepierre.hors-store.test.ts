@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { engage, isEngagedWith, setEngaged } from '../engine/engagement';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { endommagerLEquipementPorte } from '../engine/items';
+import { endommagerLEquipementPorte } from '../engine/items/usure';
 import { armureUtilisable } from '../engine/pieceDArmure';
 import type { Combatant } from '../engine/types';
 import { tableTotale } from '../lib/tableTotale';

@@ -8,7 +8,7 @@ import { draineEtLit } from '../cascade.testkit';
 import type { Combatant, Weapon } from '../../engine/types';
 import type { AttackResult } from '../../engine/combat';
 import { emptyScene } from '../monde/scene';
-import { MAIN_RENDUE } from '../combatEffects';
+import { MAIN_RENDUE } from '../effets/marche';
 import { blessuresDeBase, blessuresSurLeProfil } from '../../engine/combattantDeTest.testkit';
 import { TOUCHE_DE_TEST } from '../../engine/journal.testkit';
 import { redigerLEntree } from '../../hote/journal';

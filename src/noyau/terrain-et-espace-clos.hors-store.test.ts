@@ -4,7 +4,7 @@ import { previewAttack, previewDefense } from './combat/apercu';
 import { resolveAttack } from './combat/resolution';
 import { ouvrirLaDefense } from './defenseReactive.testkit';
 import { battleRng, poserBattleRng, seedBattleRng } from './battleRng';
-import { runFlow } from './combatEffects';
+import { runFlow } from './effets/effets';
 import { lireLePorteur } from './soldeDuJet';
 import { initialNet } from './etat';
 import type { JeuDuNoyau } from './machinerieDuNoyau';

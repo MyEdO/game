@@ -4,7 +4,7 @@ import { applyOps, skillDRBonusLines, incomingAttackLines } from './ops';
 import { attackHasKeyword, incomingDamageNullified } from './mitigation';
 import { settleHealedCriticals } from './trauma';
 import { idsDeTest } from './idsDeTest.testkit';
-import { itemFromTrappingById } from './items';
+import { itemFromTrappingById } from './items/gabarit';
 import { garanti } from '../lib/garanti';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { bonus, effectiveChar } from './characteristics';

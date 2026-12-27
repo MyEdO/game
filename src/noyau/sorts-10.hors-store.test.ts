@@ -7,7 +7,7 @@ import { JEU_DE_TEST_5E, SANS_DEROUTE, catalogueDuBanc, catalogueDuJeu5e, ouvrir
 import { imposerLesD100, lesDesA } from './battleRng.testkit';
 import { draineCascade } from './cascade.testkit';
 import { jouerLesFinsDEffet } from './combat/triggeredTest';
-import { runFlow } from './combatEffects';
+import { runFlow } from './effets/effets';
 import { donnerUnTourNeuf } from './combatDeTest.testkit';
 import { checkBattleOver } from './combat/finDeCombat';
 import { menerLeCouple } from './combat/crochets';
@@ -26,7 +26,8 @@ import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.te
 import { absentDuMonde, canTakeAction, projeterLesEtats, removeActiveEffects, stacks, toursImposes } from '../engine/conditions';
 import { EMPTY_FLOW } from '../engine/flowCore';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { itemFromTrappingById, recomputeLoadout } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
+import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 
 import { durationClockMinutes, evaluateMissile, niSansFocalisation, type CastResult } from '../engine/magic';

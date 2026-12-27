@@ -26,7 +26,7 @@ import { armerLOffre, refusDuGeste } from './actionRegistry';
 import type { VerbesDeLaBarre } from './actionsDuNoyau';
 import type { IdDIntention } from './designations';
 import type { OptionsDuClic } from './targetingModes';
-import type { PorteeDIntention } from '../data/schemas/defs/actions';
+import type { PorteeDIntention } from '../data/schemas/defs/combat/actions';
 
 /** Le mode d'intention ARMÉ (un seul à la fois) : l'id d'action du registre qui l'a posé. */
 export interface LocalIntent {

@@ -18,7 +18,7 @@ import { testValue } from './skills';
 import { effectiveMovement } from './encumbrance';
 import { groupesDe } from './groups';
 import { blessuresSurLeProfil, blessuresDeBase, profilDeTest } from './combattantDeTest.testkit';
-import { attacherLaMutation } from './items';
+import { attacherLaMutation } from './items/usure';
 import { faitsDe, type Applique } from './faits';
 import { ciblesAuxDes, mutationAuxDes } from './mutationsDeTest.testkit';
 

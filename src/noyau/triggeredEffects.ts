@@ -44,7 +44,7 @@ import {
   type Main,
   type ActiveEffect,
 } from '../engine/types';
-import type { MatiereDObjet } from '../data/schemas/grammaire/valeurs';
+import type { MatiereDObjet } from '../data/schemas/grammaire/valeurs/armure';
 import type { Get, Set as SetFn } from './flowTypes';
 import type { BattleState, Jeu } from './etat';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
@@ -93,13 +93,10 @@ import { faitsDuLieu } from './faitsDuLieu';
 import { cleDuDonDeQualite } from '../engine/passifsDObjet';
 import { viseParLePassif } from '../engine/enversDuPassif';
 import { armureUtilisable, donsRetenus, pieceEtendue, qualitesEnVigueur, qualitesQuiServent } from '../engine/pieceDArmure';
-import {
-  ficheDObjetPorte,
-  isUnarmed,
-  weaponIdentity,
-  type JetPourToucher,
-  type TrappingResolver,
-} from '../engine/items';
+import { ficheDObjetPorte } from '../engine/items/naissance';
+import { isUnarmed, weaponIdentity } from '../engine/items/arme';
+import { type JetPourToucher } from '../engine/items/armure';
+import { type TrappingResolver } from '../data/schemas/trappings.types';
 import { estUnCoupCritique, type OrigineCritique } from '../engine/critical';
 import { pionsIgnores } from '../engine/combatFeatures/dispatch';
 import { hasActiveFlag } from '../engine/activeFlags';
@@ -163,15 +160,9 @@ import { sourcesEnVue, sourcesPsyEnVue } from './monde/porteurs';
 import { issueDeMarge, issueDeTest, type IssueDeTest } from '../engine/issueDeTest';
 import { determinationDe, effectiveTalents, resolveMax } from '../engine/talentEffects';
 import { niveauDuTalent } from '../engine/talentsPossedes';
-import {
-  comptePorteursDeSuite,
-  confierLaSuite,
-  crochetDeLOccupant,
-  drainPendingLog,
-  enfilerAuJournal,
-  entreesDe,
-  porterOpsCtx,
-} from './combatEffects';
+import { comptePorteursDeSuite, confierLaSuite } from './effets/suites';
+import { crochetDeLOccupant, porterOpsCtx } from './effets/ops';
+import { drainPendingLog, enfilerAuJournal, entreesDe } from './effets/journal';
 import { campAdvantageHooks } from './combat/advantagePool';
 import { alliesAuContactParmi } from './combat/surnombre';
 import { buildActorView, sortsDesEtatsDe } from '../engine/actorView';

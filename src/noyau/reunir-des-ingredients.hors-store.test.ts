@@ -14,12 +14,13 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { CONIFERES, FORET, LIVRE_DES_MILIEUX, PRAIRIE } from '../engine/milieuxDeTest.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
-import { itemLabel } from '../engine/items';
+import { itemLabel } from '../engine/items/don';
 import { avecLaPosition } from './compagnies';
 import { carteEcrite } from './worldMap';
 import { reglageDuChoixDeFenetre, refusDuChoix } from './choixDeFenetre';
 import { confirmerLeTestDuFlow, pratiquer, tirerSansEffet } from './interlude.testkit';
-import { flowDeLActivite, specialisationChoisie } from './verdictsDInterlude';
+import { flowDeLActivite } from './verdictsDInterlude/cibles';
+import { specialisationChoisie } from './verdictsDInterlude/specialisations';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
 import type { Combatant } from '../engine/types';
 

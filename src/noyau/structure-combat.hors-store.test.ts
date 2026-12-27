@@ -19,7 +19,8 @@ import { tableDesCritiquesDeStructure } from '../data/schemas/catalogue/structur
 import { CATEGORIE_DES_CRITIQUES_DE_STRUCTURE, lireCritiqueDeStructure } from '../engine/structureCritical';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { createHero } from '../engine/character';
-import { itemFromTrappingById, recomputeLoadout } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
+import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import { occupied } from './monde/combatGeometry';
 import { woundsFromHit } from '../engine/woundsCalc';
 import { structureIsDown, structureDownKey, wallBetween, type Scene } from './monde/scene';

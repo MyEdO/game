@@ -11,7 +11,7 @@
  * interdit la résurrection du doublon.
  */
 import { describe, it, expect } from 'vitest';
-import { schema as spellsSchema } from './schemas/defs/spells';
+import { schema as spellsSchema } from './schemas/defs/magie/spells';
 import { spells } from './index';
 import { castInfo, isDispellableSpell, type SpellLike } from '../engine/magic';
 import { versDisque } from './schemas/grammaire/prose';

@@ -2,9 +2,9 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join, sep } from 'node:path';
 import { stripLiterals } from './cascade-step-difficulty-guard.test';
-import { readCorpus } from '../../scripts/guards/lib/sourceCorpus.mjs';
+import { entreeDe, readCorpus } from '../../scripts/guards/lib/sourceCorpus.mjs';
 import { PENDING_BY_JET } from './slotsDeJet';
-import { cibleEtendueSchema } from '../data/schemas/grammaire/valeurs';
+import { cibleEtendueSchema } from '../data/schemas/grammaire/valeurs/plages';
 import { porteeDeGarde } from '../../scripts/guards/lib/couches.mjs';
 
 // CLIQUET — une étape de cascade qui LANCE dit son ENJEU (#1117, arbitrage user : « Louvoyage… ça
@@ -594,10 +594,9 @@ describe('« un signe, un sens » — les enjeux et leurs conséquences parlent 
 
   it('aucune ligne de conséquence des flux de voyage n’en exprime non plus', () => {
     const fautifs: string[] = [];
-    for (const f of ['riverVoyageFlow.ts', 'airVoyageFlow.ts', 'seaVoyageFlow.ts']) {
-      const src = stripLiterals(readFileSync(join(SRC, 'noyau', f), 'utf8'));
+    for (const { rel, text } of [...['riverVoyageFlow.ts', 'airVoyageFlow.ts'].map((f) => entreeDe(join(SRC, 'noyau', f))), ...readCorpus(['src/noyau/voyageEnMer'])]) {
       // On lit le fichier ENTIER hors commentaires : une ligne de journal est du texte de gabarit.
-      if (FACTEUR.test(src)) fautifs.push(f);
+      if (FACTEUR.test(stripLiterals(text))) fautifs.push(rel);
     }
     expect(fautifs, ['Ligne de voyage exprimée en facteur :', ...fautifs].join('\n')).toEqual([]);
   });

@@ -39,7 +39,7 @@ import type { AttackResult } from '../engine/combat';
 import type { Weapon } from '../engine/types';
 import type { Combatant, EffectSource, ItemInstance } from '../engine/types';
 import { surLOccupant } from './monde/zones.testkit';
-import type { PendingTest } from './pendings';
+import type { PendingTest } from './pendings/test';
 import { PASSE } from './laissezPasser.testkit';
 import { LIVRE_D_AMBIANCE } from './monde/ambianceCatalogue.testkit';
 

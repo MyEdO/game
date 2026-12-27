@@ -8,9 +8,10 @@ import {
   openPartyTest,
   avecLaLigneDe,
 } from './rollSeam';
-import type { JetDuGroupe } from './pendings';
+import type { JetDuGroupe } from './pendings/test';
 import { cleDeFixture } from './noyau.testkit';
-import { openSkillTest, runFlow } from './combatEffects';
+import { openSkillTest } from './effets/testDuFlux';
+import { runFlow } from './effets/effets';
 import { condCtx } from './bourseFlow';
 import { testFlow } from './monde/flow';
 import { EMPTY_FLOW } from '../engine/flowCore';

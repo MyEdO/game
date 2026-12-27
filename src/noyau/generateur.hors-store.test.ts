@@ -33,7 +33,7 @@ import {
   PROFIL,
   SANS_JUMELLE,
   TAVERNE,
-} from '../data/schemas/defs/generateurDeTest.testkit';
+} from '../data/schemas/defs/regles/generateurDeTest.testkit';
 
 const CAT = catalogueAvec(LIVRE_DU_GENERATEUR);
 const CAT_5E = catalogueAvec(LIVRE_DU_GENERATEUR, { regles: {}, coeur: '5e' });

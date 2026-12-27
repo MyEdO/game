@@ -2,7 +2,9 @@
  *  LDB 47 l.509 ; LDB 48 l.147-149, l.252 ; CRB 070 l.441-453 ; CRB 071 l.207, l.237-239 */
 import { z } from 'zod';
 import { nommerChamps } from './meta';
-import { deDeTirageSchema, formuleSansTirageSchema, maisonSchema } from './valeurs';
+import { deDeTirageSchema } from './valeurs/des';
+import { formuleSansTirageSchema } from './valeurs/formules';
+import { maisonSchema } from './valeurs/source';
 import { armourBypassSchema } from './mecanique/valeursDOp';
 import { conditionSurLaVue } from './mecanique/conditions';
 import { flowSchema } from './mecanique/opsRecursives';

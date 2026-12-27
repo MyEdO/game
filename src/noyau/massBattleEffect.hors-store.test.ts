@@ -4,7 +4,7 @@ import { avanceEtapeCascade } from './cascade.testkit';
 import { seedBattleRng } from './battleRng';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { catalogueDeTest, idDeFixtureSousCatalogue, REGLES_DES_FLUX } from '../data/schemas/catalogue/catalogueDeTest.testkit';
-import { applyEffects, EFFECT_HANDLERS } from './combatEffects';
+import { applyEffects, EFFECT_HANDLERS } from './effets/effets';
 import { massBattleSpecSchema, type Effect } from '../data/schemas/defs-scenes/effets';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { armyMight, armyStartMight, nomDArmee } from './massBattleFlow';

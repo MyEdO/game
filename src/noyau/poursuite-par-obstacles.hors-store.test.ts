@@ -4,7 +4,7 @@
  */
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { catalogueDeTest, REGLES_DES_FLUX } from '../data/schemas/catalogue/catalogueDeTest.testkit';
-import type { RoleDansLaPoursuite } from '../data/schemas/grammaire/valeurs';
+import type { RoleDansLaPoursuite } from '../data/schemas/grammaire/valeurs/poursuite';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import type { FacteurDePoursuite, VerdictDePoursuite } from '../engine/pursuit';
 import type { Combatant, LigneDeSource } from '../engine/types';
@@ -16,7 +16,7 @@ import { ouvrirLaPoursuite, pursuitOf } from './pursuitFlow';
 import { TESTS_DE_LA_POURSUITE, adversaireDeCourse } from './pursuit.testkit';
 import { LIVRE_DU_PERSONNAGE } from './monde/sceneCatalogue.testkit';
 import { ID_DE_LA_COMPAGNIE_DU_GROUPE } from './compagnies';
-import type { CascadeStep } from './pendings';
+import type { CascadeStep } from './pendings/cascade';
 import type { WorldMap } from './worldMap';
 
 const source = { book: 'core-rulebook-5e', page: 158 } as const;

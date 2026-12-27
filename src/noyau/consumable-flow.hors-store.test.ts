@@ -11,7 +11,7 @@ import { nomDe } from '../engine/nom';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { candidatsDuTest, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { createHero } from '../engine/character';
-import { itemFromTrappingById } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
 import { seedBattleRng } from './battleRng';
 import { echoirLesEffets, echuAHorloge, hasCondition } from '../engine/conditions';
 import { alcoholFailures, dessouler, porteurDIvresse } from '../engine/drunkenness';

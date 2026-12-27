@@ -8,7 +8,7 @@ import { MINUTES_PER_DAY } from '../../engine/clock';
 import { blessuresDeBase, combattantDeTest } from '../../engine/combattantDeTest.testkit';
 import { aucunDe, deDeLaPartie, desEnSuite } from '../../engine/dice.testkit';
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
-import { itemFromTrappingById } from '../../engine/items';
+import { itemFromTrappingById } from '../../engine/items/gabarit';
 import { entreeDeDonnee, type EntreeDuJournal } from '../../engine/journal';
 import { jetDe } from '../../engine/journal.testkit';
 import type { Combatant, ItemInstance } from '../../engine/types';

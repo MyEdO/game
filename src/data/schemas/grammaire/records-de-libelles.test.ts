@@ -3,7 +3,7 @@
  *
  * QUESTION : quel littéral d'objet du dépôt REDÉCLARE, hors de la grammaire, le nom FR des options
  * d'un vocabulaire d'enum déjà porté par le registre — c'est-à-dire une SECONDE vérité à côté du
- * libellé qui vit sur le NŒUD (`enumNomme`, `grammaire/valeurs.ts`) ?
+ * libellé qui vit sur le NŒUD (`enumNomme`, `grammaire/valeurs/enums.ts`) ?
  *
  * DÉTECTEUR STRUCTUREL (jamais un grep de nom `_LABEL`), DEUX FORMES du même faux : (a) le Record —
  * un littéral d'objet dont le JEU DE CLÉS est inclus dans les options d'un des vocabulaires atteints
@@ -90,7 +90,7 @@ function couplesIdLabel(corps: string): { ids: string[]; labels: string[] } | un
 
 /** Un Record écrit EN ARGUMENT de `enumNomme` est posé AU NŒUD — c'est la forme canonique, jamais une
  *  dette : premier argument (les libellés de valeurs) comme second (les HINTS mécaniques,
- *  `grammaire/valeurs.ts`). Reconnue à la FORME de l'appel — le texte qui précède le littéral est
+ *  `grammaire/valeurs/enums.ts`). Reconnue à la FORME de l'appel — le texte qui précède le littéral est
  *  l'ouverture de `enumNomme(`, éventuellement suivie d'un premier argument COMPLET et de sa virgule.
  *  Un Record déclaré HORS de l'appel reste vu : seul le nom du 1er argument est blanchi ailleurs. */
 function argumentDEnumNomme(avant: string): boolean {
@@ -163,7 +163,7 @@ describe('cliquet — un libellé de valeur vit sur le NŒUD, jamais dans un Rec
 
   it('aucun Record de libellés de valeurs hors du stock gelé', () => {
     const hors = detectes.filter((r) => !STOCK.includes(r));
-    expect(hors, `Record de libellés NEUF : le libellé se pose au def par enumNomme (grammaire/valeurs.ts)`).toEqual(
+    expect(hors, `Record de libellés NEUF : le libellé se pose au def par enumNomme (grammaire/valeurs/enums.ts)`).toEqual(
       [],
     );
   });

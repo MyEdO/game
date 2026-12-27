@@ -15,7 +15,7 @@ import { indiceDuTrait, traitsDevantLEquipement } from '../engine/creatureEquip'
 import { carrieresAtteintes, coutDuChangement, prixDeLAugmentation, prixDuTalent, type CibleDAugmentation } from '../engine/advancement';
 import { modeleDe } from '../engine/modeleDeProgression';
 import { domainesRetenus, prixDuSort, sortsRetenus } from '../engine/grimoire';
-import { valeurDeLEquipement } from '../engine/items';
+import { valeurDeLEquipement } from '../engine/items/inventaire';
 import { PA_PER_CO } from '../engine/money';
 import { bonus, caracDeProfil, facteurDesBlessures, maxWounds } from '../engine/characteristics';
 import { apportsDesTalents } from '../engine/talentsPossedes';

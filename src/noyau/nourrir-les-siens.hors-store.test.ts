@@ -15,7 +15,7 @@ import { CONIFERES, FORET, LIVRE_DES_MILIEUX, PRAIRIE, VILLE } from '../engine/m
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { itemFromTrappingById } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
 import { projeterLesEtats } from '../engine/conditions';
 import { feedFromMeal, rationCount } from '../engine/provisions';
 import { dayIndex, MINUTES_PER_DAY } from '../engine/clock';
@@ -32,7 +32,7 @@ import { avanceEtapeCascade, draineEtapes } from './cascade.testkit';
 import { fixtureText } from '../i18n/fixtureText';
 import { heuresDuJour } from './voyageursDuTrajet';
 import type { Jeu } from './etat';
-import type { TrajetDuTour } from './tourDeCampagne';
+import type { TrajetDuTour } from './tourDeCampagne/etat';
 import { catalogueDeTest, idDeFixtureSousCatalogue } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { evalCondition } from '../engine/flowCore';
 import { defricheurs, jeuAccompagne, lancer, poserLeBancDeLExpedition, resoudreLeTour, rouverte } from '../bancDeLExpedition.testkit';

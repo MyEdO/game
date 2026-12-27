@@ -2,7 +2,7 @@
 import { describe, it, expect } from 'vitest';
 import { catalogueDeTest } from '../catalogue/catalogueDeTest.testkit';
 import { parserSousCatalogue } from '../catalogue/references';
-import { schema as materialsSchema } from '../defs/materials';
+import { schema as materialsSchema } from '../defs/scene/materials';
 
 const BASE = { metal: '#8fd4ff' };
 const ROLE = { metal: '#8fd4ff', metalH: '#e6f7ff' };

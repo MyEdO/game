@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import type { RectDeCases } from '../data/schemas/grammaire/valeurs';
+import type { RectDeCases } from '../data/schemas/grammaire/valeurs/plan';
 import {
   emptyScene,
   tileAt,
@@ -13,8 +13,8 @@ import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeT
 import { collectionDuCatalogue, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { HORS_PROJET } from './monde/idsDEntites';
 import { METRES_PER_LEVEL } from './monde/relief';
+import { addArchitectureBody } from './sceneEdit/architecture';
 import {
-  addArchitectureBody,
   bodyFootCells,
   ROOF_GABLE_SPAN_MAX_M,
   deriveArchitectureMasses,
@@ -22,20 +22,14 @@ import {
   gableSpanMaxTiles,
   localCrossSpans,
   maxCrossSpan,
-  dupliquerLEntite,
-  editEntity,
-  TypeNonNomme,
-  moveEntityTo,
-  normaliseAssises,
-  putLayer,
-  resizeGrid,
   rectCoverOf,
   ridgeAxisOf,
-  poserUneTroupe,
   poseToitureDeCorps,
-  seatOccupant,
   toitureEffective,
-} from './sceneEdit';
+} from './sceneEdit/toitures';
+import { dupliquerLEntite, poserUneTroupe } from './sceneEdit/copies';
+import { editEntity, TypeNonNomme, moveEntityTo, normaliseAssises, seatOccupant } from './sceneEdit/entites';
+import { putLayer, resizeGrid } from './sceneEdit/terrain';
 import { validateScene } from './validateScene';
 import { estAbsent, terrainAbsent } from './monde/terrain';
 import { perimeterWallSegs } from './sceneEdit.testkit';
@@ -870,11 +864,11 @@ it('la copie dupliquée entre dans les rencontres du modèle à son camp, comme 
 });
 
 describe('écritures mécaniques d’entité — privées au module, le seam est la seule porte (#2724)', () => {
-  it('`patchEntity` et `patchEntityCombat` ne se nomment pas hors de `sceneEdit.ts`', () => {
+  it('`patchEntity` et `patchEntityCombat` ne se nomment pas hors de `sceneEdit/entites.ts`', () => {
     // @ts-expect-error TS2339
-    type Patch = (typeof import('./sceneEdit'))['patchEntity'];
+    type Patch = (typeof import('./sceneEdit/entites'))['patchEntity'];
     // @ts-expect-error TS2339
-    type PatchCombat = (typeof import('./sceneEdit'))['patchEntityCombat'];
+    type PatchCombat = (typeof import('./sceneEdit/entites'))['patchEntityCombat'];
     const mecaniques: [Patch | undefined, PatchCombat | undefined] = [undefined, undefined];
     expect(mecaniques).toEqual([undefined, undefined]);
   });

@@ -3,7 +3,7 @@
  * `MSRC 7 l.<ligne>`) — la descente d'un fleuve en barge, JOUÉE au lieu d'être un simple transport payant.
  *
  * RÉUTILISATION (pas de duplication de la machinerie de voyage) : ce flux est le PENDANT FLUVIAL de
- * `seaVoyageFlow` (mer, MDG). Comme lui, il s'appuie sur la machinerie de voyage EXISTANTE — halte de nuit
+ * `voyageEnMer/` (mer, MDG). Comme lui, il s'appuie sur la machinerie de voyage EXISTANTE — halte de nuit
  * (`ouvrirLeRepos`), entretien quotidien (`runDailyUpkeep`), coque de trajet PERSISTÉE au coup par coup
  * (`damageVesselHull`/`healVesselHull`, #296 — SOURCE UNIQUE `vessel.wounds`), récap du jour
  * (`TravelRecapDay`) — et n'écrit QUE la résolution navale du jour. Il ne réimplémente ni la boucle de
@@ -16,7 +16,7 @@
  * le chavirage et les Critiques de bateau sont propres au fleuve (`engine/riverNavigation.ts`).
  *
  * EXPOSITION HYDRIQUE (MSRC 16 l.5-13) : un tirage d'auteur par étape (`MapRoute.riverExposure`) pose le
- * Test d'Exposition par la couture de l'Effet de scène (`combatEffects.openWaterExposure`), sous le `kind`
+ * Test d'Exposition par la couture de l'Effet de scène (`effets/exposition.openWaterExposure`), sous le `kind`
  * propre à la descente (`fleuveExposition`) ; tables hydriques : `engine/waterExposure.ts`.
  */
 import { entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -29,23 +29,19 @@ import type { IconId } from '../data/schemas/icons';
 import type { PlayerText } from '../i18n/playerText';
 import { minutesUntilNext, duskMinute, MINUTES_PER_DAY } from '../engine/clock';
 import { formatDice } from '../engine/dice';
-import { effectTargets, etapesDExpositionHydrique } from './combatEffects';
+import { effectTargets } from './effets/cibles';
+import { etapesDExpositionHydrique } from './effets/exposition';
 import { ouvrirLeRepos, placesOfKind, routeLieu } from './restFlow';
 import { designeLeLieu, estBateauFluvial, placeById, type MapPlace, type MapRoute, type WorldMap } from './worldMap';
 import { arriverAuLieu } from './lieuFlow';
 import { estLeNavireDeCampagne, lierLaCoqueDeCampagne } from './monde/coqueDeCampagne';
+import { damageVesselHull, healVesselHull, VOIE_D_EAU, aCoule, persistHullWounds, rechargerLesAvariesDuNavire } from './voyageEnMer/coque';
 import {
-  damageVesselHull,
-  healVesselHull,
   reparationTemporaireFluviale,
   reparationTemporaireTient,
   appliquerLaReparationTemporaire,
   poserLaReparationTemporaire,
-  VOIE_D_EAU,
-  aCoule,
-  persistHullWounds,
-  rechargerLesAvariesDuNavire,
-} from './seaVoyageFlow';
+} from './voyageEnMer/reparationTemporaire';
 import { estUnAeronef } from '../engine/airNavigation';
 import { avancerLeTrajet, baseHoursPerDay, finishRecap, segmentDuVoyage, stepRecapLines } from './travelFlow';
 import type { TravelPlan, TravelRecapDay } from './travelFlow';
@@ -80,7 +76,7 @@ import {
   heuresDeDeblaiement, echouageDamage, navBaseDifficulty, tackDifficulty,
   chavirageDe, navigationFluviale, ecluseDuFleuve, palierDeLEcluse, degatsALaPorte, type RiverPerilDef,
 } from '../engine/riverNavigation';
-import type { RiverWindDirId } from '../data/schemas/defs/river-navigation';
+import type { RiverWindDirId } from '../data/schemas/defs/voyage/river-navigation';
 import { type Combatant, type ContexteDeTest, type Difficulty, type LigneDeDR, type NavalTraitRef, type VehicleData } from '../engine/types';
 import { accueilDuMonde, jouerLaJournee, pushStep, type CascadeApplier, type TableStepDef } from './cascade';
 import { checkPartyWiped } from './partyWipe';
@@ -106,7 +102,8 @@ import { garanti } from '../lib/garanti';
 import { memoParIdentite } from '../lib/memoParIdentite';
 import { deDeLaTableTiree, findTableEntry } from '../engine/tables';
 import { traverseeCommandee, DEFAULT_VOYAGE_ORDERS, type VoyageCadence, type VoyageOrders } from './voyageCadence';
-import type { CascadeStep, CascadeStepMeta, PendingCascade } from './pendings';
+import type { CascadeStep, PendingCascade } from './pendings/cascade';
+import type { CascadeStepMeta } from './pendings/etape';
 import type { Get, Set } from './flowTypes';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { t } from '../i18n';

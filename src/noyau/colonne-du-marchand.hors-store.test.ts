@@ -12,7 +12,7 @@ import { validateScene } from './validateScene';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { rollAvailability } from '../engine/disponibilite';
 import { makeRNG } from '../engine/dice';
-import type { Settlement } from '../data/schemas/grammaire/valeurs';
+import type { Settlement } from '../data/schemas/grammaire/valeurs/enums';
 import { etablissementDeTest, lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { auxDes } from '../engine/dice.testkit';
 

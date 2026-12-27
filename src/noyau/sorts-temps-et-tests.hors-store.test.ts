@@ -7,7 +7,7 @@ import { catalogueDuBanc, catalogueDuJeu5e, JEU_DE_TEST_5E, ouvrirLeBanc, SANS_D
 import { imposerLesD100 } from './battleRng.testkit';
 import { rollBatchParticipant, sortirDeLHote } from './cascade';
 import { draineCascade } from './cascade.testkit';
-import { runFlow } from './combatEffects';
+import { runFlow } from './effets/effets';
 import { startIntimider } from './combatManeuvers';
 import { runCombatFlow } from './combat/triggeredTest';
 import { advanceTurn, applyCast } from './combat/enchainement';

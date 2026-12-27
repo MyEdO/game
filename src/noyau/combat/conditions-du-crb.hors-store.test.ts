@@ -9,7 +9,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { BIBLIOTHEQUE } from '../../data/_racines-vivantes.generated';
 import { sourceDuCoeur } from '../../data/catalogueAvec.testkit';
 import { composer, entreeDe, type Catalogue, type Composition } from '../../data/schemas/catalogue/catalogue';
-import { VARIANT_RESOLVED_FIELDS as CHAMPS_D_ETAT } from '../../data/schemas/defs/etats';
+import { VARIANT_RESOLVED_FIELDS as CHAMPS_D_ETAT } from '../../data/schemas/defs/combat/etats';
 import { tableTotale } from '../../lib/tableTotale';
 import { blessuresDeBase, combattantDeTest } from '../../engine/combattantDeTest.testkit';
 import {

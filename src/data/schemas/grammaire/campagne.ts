@@ -7,7 +7,11 @@ import { nommerChamps } from './meta';
  */
 import { z } from 'zod';
 import { alternationDe } from '../../../lib/regex';
-import { enumNomme, graviteDuTirageSchema, sexeSchema, sourceRefSchema, statutSchema } from './valeurs';
+import { enumNomme } from './valeurs/enums';
+import { graviteDuTirageSchema } from './valeurs/plages';
+import { sexeSchema } from './valeurs/apparence';
+import { sourceRefSchema } from './valeurs/source';
+import { statutSchema } from './valeurs/recolte';
 import { idDe, ref, refs } from './ref';
 import { LIEUX_DU_PROJET } from './route';
 import { structureDuDomaine } from './interne/domaine';

@@ -10,8 +10,8 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { combattantDeTest } from './combattantDeTest.testkit';
 import { catalogueDeTest, NAVIGATION_DE_TEST, REGLES_DES_FLUX } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
-import { schema } from '../data/schemas/defs/air-navigation';
-import { schema as schemaDesVehicules } from '../data/schemas/defs/vehicles';
+import { schema } from '../data/schemas/defs/voyage/air-navigation';
+import { schema as schemaDesVehicules } from '../data/schemas/defs/voyage/vehicles';
 import type { Id } from '../data/schemas/grammaire/ref';
 import { MINUTES_PER_DAY } from './clock';
 

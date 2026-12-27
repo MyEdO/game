@@ -12,7 +12,7 @@
  * chaîne se prouve donc du SCHÉMA (la donnée valide) jusqu'au NI (la portée mord).
  */
 import { describe, it, expect } from 'vitest';
-import { schema as spellsSchema } from './schemas/defs/spells';
+import { schema as spellsSchema } from './schemas/defs/magie/spells';
 import { spells } from './index';
 import { arcanePhenomena } from './arcanePhenomena';
 import { castingNumberOf } from '../engine/magic';

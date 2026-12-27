@@ -8,7 +8,7 @@ import { FLOW_VERBS } from './flowVerbs';
 import type { FlowKey } from './flowVerbs';
 import type { Combatant } from '../engine/types';
 import type { RollBreakdown } from '../engine/combat';
-import type { ShipManeuverParticipant } from './pendings';
+import type { ShipManeuverParticipant } from './pendings/navire';
 import { propulsionsDuNavire } from '../engine/shipBuild';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { cascadeDeTest, TESTE_DE_TEST } from './cascade.testkit';

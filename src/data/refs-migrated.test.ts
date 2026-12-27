@@ -25,13 +25,13 @@ import { refusDeSpec, specAuCatalogue } from './schemas/catalogue/ids';
 import { entreeOuverte } from './schemas/catalogue/marqueurs';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
 import { IDS_PAR_ESPACE } from './_ids.generated';
-import { itemFromTrappingById } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
 import { pretires } from './pregens';
 import { SCENARIOS } from '../scenes/test-scenarios/_registry.generated';
 import { CHAR_KEYS } from '../engine/types';
 import { fileURLToPath } from 'node:url';
 import { readCorpus } from '../../scripts/guards/lib/sourceCorpus.mjs';
-import { especeDApparenceSchema } from './schemas/grammaire/valeurs';
+import { especeDApparenceSchema } from './schemas/grammaire/valeurs/objets';
 import { parserSousCatalogue, jugerSousCatalogue } from './schemas/catalogue/references';
 import { opsDuParse } from '../../scripts/docs/lib/slots-registre.mjs';
 import { scanDuCorpus, listerDocuments } from '../../scripts/docs/lib/structures-scan.mjs';
@@ -462,7 +462,7 @@ describe('careerLevels.trappings — dotations textuelles nommées', () => {
   });
 });
 
-// ── GARDE DE CLASSE — `appearance.species` = espèce d'apparence (`especeDApparenceSchema`, `grammaire/valeurs.ts`),
+// ── GARDE DE CLASSE — `appearance.species` = espèce d'apparence (`especeDApparenceSchema`, `grammaire/valeurs/objets.ts`),
 // jamais un LIBELLÉ. `species` absent = OK. Cf. `AGENTS.md` § Pour TOUT agent.
 describe('appearance.species — espèce d’apparence (especeDApparenceSchema), jamais un libellé', () => {
   function collect(node: unknown, where: string, out: string[]): void {

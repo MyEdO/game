@@ -4,7 +4,8 @@
  */
 import type { Combatant, EffectSource } from '../../engine/types';
 import { flowFromEffects } from '../../engine/flowCore';
-import { activeLoadout, deuxMainsUtilisables, loadoutVide, setCompatibleAvecSangle } from '../../engine/items';
+import { activeLoadout, deuxMainsUtilisables, loadoutVide } from '../../engine/items/lots';
+import { setCompatibleAvecSangle } from '../../engine/items/armesDuPorteur';
 import { effectiveMovement } from '../../engine/encumbrance';
 import { nomDe } from '../../engine/nom';
 import { entreeDe } from '../../data/schemas/catalogue/catalogue';

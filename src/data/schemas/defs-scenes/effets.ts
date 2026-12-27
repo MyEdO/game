@@ -19,13 +19,10 @@ import { z } from 'zod';
 import { tableTotale } from '../../../lib/tableTotale';
 import { AVAILABILITIES } from '../../../engine/types';
 import { scenesSansRencontre } from '../../../engine/massBattle';
-import {
-  avecApparenceDObjetDonne,
-  favorLevelSchema,
-  jourDuCalendrierSchema,
-  objetDonneSpecialisableSchema,
-  roleDansLaPoursuiteSchema,
-} from '../grammaire/valeurs';
+import { avecApparenceDObjetDonne, objetDonneSpecialisableSchema } from '../grammaire/valeurs/objets';
+import { favorLevelSchema } from '../grammaire/valeurs/recolte';
+import { jourDuCalendrierSchema } from '../grammaire/valeurs/plages';
+import { roleDansLaPoursuiteSchema } from '../grammaire/valeurs/poursuite';
 import { ouverts } from '../grammaire/descente';
 import { controlerSousPortee, listeCle } from '../grammaire/collection-cle';
 import { estObjet } from '../../../lib/objet.mjs';
@@ -35,17 +32,16 @@ import { conditionCondCtxSchema } from '../grammaire/campagne';
 import { champAdapteDe, champsProse, proseNommee } from '../grammaire/prose';
 import {
   availabilitySchema,
-  cell2Schema,
-  desDesEtapesSchema,
-  difficultySchema,
   enumNomme,
   exposureLevelSchema,
-  hitLocationSchema,
-  moneyPartialSchema,
   natureDInfluenceSchema,
   qualiteDeReposSchema,
   sujetDeNouvelleSchema,
-} from '../grammaire/valeurs';
+} from '../grammaire/valeurs/enums';
+import { cell2Schema } from '../grammaire/valeurs/plan';
+import { desDesEtapesSchema, difficultySchema } from '../grammaire/valeurs/difficulte';
+import { hitLocationSchema } from '../grammaire/valeurs/armure';
+import { moneyPartialSchema } from '../grammaire/valeurs/monnaie';
 import { arbreDeFlow } from '../grammaire/mecanique/fabrique';
 import { conditionSchema } from '../grammaire/mecanique/conditions';
 import {
@@ -94,7 +90,7 @@ import { wallSideSchema } from '../grammaire/arete';
 import { idDeLieuSchema, idDEtablissementSchema, refDeLieuSchema } from '../grammaire/lieu';
 import type { IdDeLieu } from '../../../lib/idDeLieu';
 import { tenantDeFactionSchema } from '../grammaire/faction';
-import { waterAppliesToSchema } from '../defs/water-exposure';
+import { waterAppliesToSchema } from '../defs/voyage/water-exposure';
 import { participantsHorsDeLeurTest, type EffectOp, type Flow as CoreFlow } from '../../../engine/flowCore';
 import type { ScheduleSpec } from '../../../engine/clock';
 import type { ActeDuCorps } from '../../../engine/healing';
@@ -429,7 +425,7 @@ export const chasserSchema = nommerChamps(z.strictObject({
 }), { type: { label: "type" }, activite: { label: "Activité de chasse" }, tests: { label: "Tests au plus" }, domaine: { label: "terres gardées" } });
 
 /** Ouvre le PORT d'un lieu de la carte du monde — SCRIPTÉ (arrivée mise en scène, cinématique
- *  de quête) sur le MÊME chemin que l'accostage en mer (`openPortAt`, noyau/seaVoyageFlow) : avec profil
+ *  de quête) sur le MÊME chemin que l'accostage en mer (`openPortAt`, noyau/voyageEnMer/journee) : avec profil
  *  de port → relâche à terre en attente de décision (`pendingShoreLeave`) ; sans profil → transition
  *  directe. `lieu` = un lieu de la carte du projet (`LIEUX_DU_PROJET`). MDG 15 l.127-129 */
 export const openPortSchema = nommerChamps(z.strictObject({ type: z.literal('openPort'), lieu: ref(LIEUX_DU_PROJET) }), { type: { label: "type"  }, lieu: { label: "lieu" , texte: { regime: "technique"} } });
@@ -984,7 +980,7 @@ export type Effect =
  *  Ce schéma valide les DEUX racines authorées — `src/scenes` ET `src/data` (`effets.test.ts`) : il
  *  dit la FORME d'un Effet, pas le vocabulaire d'une scène. La cible d'une op de navire ou d'attaques subies se juge à
  *  sa feuille (`effectOpDeSceneSchema`) ; le reste de ce qu'un Effet de SCÈNE peut viser se juge à la scène
- *  (`validateScene` → `EFFECT_HANDLERS.ops.refs`, `noyau/combatEffects.ts`). #5663 */
+ *  (`validateScene` → `EFFECT_HANDLERS.ops.refs`, `noyau/effets/effets.ts`). #5663 */
 export const effectSchema: z.ZodType<Effect> = z.lazy(() =>
   z.discriminatedUnion('type', [
     setFlagSchema,

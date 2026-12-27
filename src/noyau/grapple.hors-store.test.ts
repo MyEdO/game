@@ -16,7 +16,7 @@ import { imposerLesD100 } from './battleRng.testkit';
 import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
 import { hasCondition, COND, projeterLesEtats } from '../engine/conditions';
 import { reverseRoll } from '../engine/tests';
-import { unarmedWeapon } from '../engine/items';
+import { unarmedWeapon } from '../engine/items/mainsNues';
 import type { AttackResult } from '../engine/combat';
 import type { Combatant, Weapon } from '../engine/types';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';

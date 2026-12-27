@@ -1344,15 +1344,15 @@ Les chapitres suivants contiennent essentiellement des **listes de prix** sans r
 
 | Ref source | Fichier | Mécanique |
 |---|---|---|
-| `LDB 61 l.4` | `src/engine/items.ts` : `maxEncumbrance` | Capacité = BF + BE + bonus talent Robuste |
-| `LDB 61 l.21` | `src/engine/items.ts` : `totalEncumbrance` l.205 | Objet porté : Enc −1 (armure/vêtement) |
-| `LDB 60 l.18/62` | `src/engine/items.ts` : `itemsEncumbrance` | Léger −1 / Volumineux +1 via `craftEncDelta` ; Volumineux porté = Enc 1 (capacité `encPorteeUn`) |
+| `LDB 61 l.4` | `src/engine/items/charge.ts` : `maxEncumbrance` | Capacité = BF + BE + bonus talent Robuste |
+| `LDB 61 l.21` | `src/engine/items/charge.ts` : `totalEncumbrance` | Objet porté : Enc −1 (armure/vêtement) |
+| `LDB 60 l.18/62` | `src/engine/items/charge.ts` : `itemsEncumbrance` | Léger −1 / Volumineux +1 via `craftEncDelta` ; Volumineux porté = Enc 1 (capacité `encPorteeUn`) |
 | `LDB 60 l.62` | `src/engine/travel.ts` : `applyTravelFatigue` | Volumineux porté : *Exténué* de voyage doublé (capacité `fatigueDuVoyageDoublee`) |
 | `LDB 63 l.12`, `l.92` | `src/engine/wearPenalty.ts` : `penalitesEnVigueur` | Pénalité de port de chaque pièce (`penalitesDePort`) et de son type d'armure (`weaponGroups`, mailles et plate, une fois par type porté), modulée par Pratique puis Peu fiable (`LDB 60 l.22`, `l.58`) |
 | `LDB 61 l.33-43` | `src/engine/encumbrance.ts` : `encumbrancePenalties` | Table seuils 0/1/2/3× → paliers Mouvement/Agilité/Fatigue |
 | `LDB 61 l.43-43` | `src/engine/encumbrance.ts` : commentaires | Mouvement immédiat ; Fatigue = échelle voyage (fin de journée) |
-| `LDB 62 l.28` | `src/engine/items.ts` l.269 | Mains nues : +BF+0, Personnelle, Inoffensive |
-| `LDB 63 l.18-21` | `src/engine/items.ts` l.481 / `damageArmour` | PA nette = PA − dégâts pris ; endommagement armure |
+| `LDB 62 l.28` | `src/engine/items/mainsNues.ts` : `unarmedWeapon` | Mains nues : +BF+0, Personnelle, Inoffensive |
+| `LDB 63 l.18-21` | `src/engine/items/usure.ts` : `damageArmour` | PA nette = PA − dégâts pris ; endommagement armure |
 | `LDB 72 l.20` | `src/engine/ops.ts` : `opSansObjet` (`preventInfection`) | Cataplasme de guérison : ne panse qu'une Blessure Critique de la rencontre |
 | `LDB 72 l.22` | `src/data/trappings.json` (`faxtoryll`, `dose`) ; `src/engine/consumables.ts` : `doseDejaPrise` | Faxtoryll : une dose par Blessure Critique subie |
 | `LDB 72 l.24` | `src/data/trappings.json` (`potion-de-guerison`) ; `src/noyau/consumableFlow.ts` : `refusDeConsommer` | Potion de guérison : Bonus d'Endurance de Blessures au-delà de 0 Blessure, refusée sans effet, une dose par rencontre |
@@ -1360,9 +1360,9 @@ Les chapitres suivants contiennent essentiellement des **listes de prix** sans r
 | `LDB 72 l.28` | `src/data/trappings.json` (`racine-de-terre`, `dose`) ; `src/engine/consumables.ts` : `doseDejaPrise` | Racine de terre : une dose par jour de jeu |
 | `LDB 72 l.30` | `src/data/trappings.json` (`soude-commune`, `dose`) ; `src/engine/persistence.ts` : `REPORT_DE_COMBATTANT` (`dosesDeRencontre`) | Soude commune : une dose par rencontre |
 | `LDB 74 l.41` | `src/engine/healing.ts` : `pionsRetiresParSoins` (`etats.json` › `hemorragique.retireParSoins.bandage`) | Bandages : +1 pion *Hémorragique* retiré (pas « tout ») |
-| `LDB 18 l.263` | `src/engine/items.ts` l.309 | Amputation → pas d'arme à 2 mains |
+| `LDB 18 l.263` | `src/engine/items/armesDuPorteur.ts` : `armesDuSet` | Amputation → pas d'arme à 2 mains |
 
-**Fichiers engine** : `src/engine/encumbrance.ts`, `src/engine/items.ts`, `src/engine/consumables.ts`
+**Fichiers engine** : `src/engine/encumbrance.ts`, `src/engine/items/`, `src/engine/consumables.ts`
 
 **Noyau** : `src/noyau/verdictDeConsommation.ts` (`refusDeConsommer`), `src/noyau/consumableFlow.ts` (`runConsumable`), `src/noyau/combatSlice.ts` (`utiliserLObjet`), `src/noyau/remede.ts` (`remedeDe`, `traitementDuSoin`)
 

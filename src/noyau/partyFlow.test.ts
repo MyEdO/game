@@ -2,16 +2,12 @@ import { elanFixe } from '../engine/elan.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import { poserLApparence, transmettreLObjet, equiperLObjet, rangerLObjet, garnirLaPanoplie } from './partyFlow';
-import {
-  itemFromTrappingById,
-  recomputeLoadout,
-  totalEncumbrance,
-  avecObjet,
-  activeLoadout,
-  formeResolue,
-  choisirApparenceDObjet,
-  weaponItem,
-} from '../engine/items';
+import { itemFromTrappingById, weaponItem } from '../engine/items/gabarit';
+import { recomputeLoadout } from '../engine/items/armesDuPorteur';
+import { totalEncumbrance } from '../engine/items/charge';
+import { avecObjet } from '../engine/items/reception';
+import { activeLoadout } from '../engine/items/lots';
+import { formeResolue, choisirApparenceDObjet } from '../engine/items/apparence';
 import type { Combatant, ItemInstance } from '../engine/types';
 import { effectiveArmourAt } from '../engine/characteristics';
 import { emptyNarratif } from './monde/campaignNarratif';

@@ -7,7 +7,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { activityById } from '../engine/activities';
 import type { Banc } from './banc.testkit';
 import { avanceEtapeCascade, draineCascade, poseSansEffet } from './cascade.testkit';
-import { applyEffects, runFlow } from './combatEffects';
+import { applyEffects, runFlow } from './effets/effets';
 import { conditionCtxDe } from './bourseFlow';
 import { confirmerLeTestDuFlow } from './interlude.testkit';
 import { dechoir } from './developpement';

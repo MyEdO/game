@@ -15,7 +15,7 @@ import { arcaneDomainCap } from '../engine/careerSlots';
 import { caracDeProfil, caracInitiale, effectiveChar } from '../engine/characteristics';
 import { combattantDeTest, profilDeTest, type SurchargeDeCombattant } from '../engine/combattantDeTest.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { maxEncumbrance } from '../engine/items';
+import { maxEncumbrance } from '../engine/items/charge';
 import { applyOps, type GameOp } from '../engine/ops';
 import { perdreLaBase } from '../engine/perteDeBase';
 import { polymorphOps } from '../engine/polymorph';

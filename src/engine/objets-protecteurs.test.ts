@@ -10,7 +10,9 @@ import type { LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.test
 import { combattantDeTest } from './combattantDeTest.testkit';
 import { combatTestPenalty, poserLEtat, testStatePenalty } from './conditions';
 import { idsDeTest } from './idsDeTest.testkit';
-import { damageArmour, userLArmure, itemFromTrappingById, recomputeLoadout } from './items';
+import { damageArmour, userLArmure } from './items/usure';
+import { itemFromTrappingById } from './items/gabarit';
+import { recomputeLoadout } from './items/armesDuPorteur';
 import { evaluateMissile, type CastResult } from './magic';
 import { applyOps } from './ops';
 import { eviterLePremier } from './premierEvite';

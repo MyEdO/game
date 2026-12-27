@@ -6,7 +6,7 @@
  * soi-même ou l'ajuster à son porteur (`reparerParLeMetier`), en réparer ou en forcer le mécanisme bloqué (`reparerLeMecanisme`,
  * `forcerLeMecanisme`), en ouvrir ou fermer la visière (`basculerLaVisiere`), en réveiller une rune capricieuse (`reveillerLaRune`). Chaque refus est le verdict
  * que le verbe applique. Lecteur PUR, lu par la fiche de personnage et par les
- * hôtes du noyau (`hote/ecran.ts`). Prendre un set d'armes (`prendreLaPanoplie`) s'offre par `gesteDeLaPanoplie`.
+ * hôtes du noyau (`hote/ecran/`). Prendre un set d'armes (`prendreLaPanoplie`) s'offre par `gesteDeLaPanoplie`.
  */
 import { refractionDObjetSchema } from '../data/schemas/grammaire/mecanique/usages';
 import { estIncessible } from '../engine/gages';
@@ -22,16 +22,11 @@ import { ecritureSur, parcheminDe, refusDEcrire, sortsLiables } from '../engine/
 import { nomDe } from '../engine/nom';
 import { entreeDe, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { dataLabel } from '../data/schemas/dataLabel';
-import {
-  armuresSansLeurDoublure,
-  canStow,
-  itemLabel,
-  refusDOter,
-  refusDuMecanisme,
-  visiereEstOuverte,
-  estLieAUnDomaine,
-  seMetEnUsage,
-} from '../engine/items';
+import { armuresSansLeurDoublure, seMetEnUsage } from '../engine/items/port';
+import { canStow } from '../engine/items/rangement';
+import { itemLabel } from '../engine/items/don';
+import { refusDOter, refusDuMecanisme, visiereEstOuverte } from '../engine/items/mecanisme';
+import { estLieAUnDomaine } from '../engine/items/gabarit';
 import { qualiteACapacite } from '../engine/qualities/dispatch';
 import { reparationParUnHeros } from '../engine/repair';
 import { domainesPratiques } from '../engine/grimoire';

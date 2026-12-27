@@ -10,7 +10,7 @@
  */
 import type { VortexDeclare } from '../../engine/spellRange';
 import { DIR8_DELTA, type Dir8 } from '../../geometry/dir8';
-import type { LancerDuSort } from '../pendings';
+import type { LancerDuSort } from '../pendings/coup';
 import { combatConditionCtx } from '../combat/flowEval';
 import { debordDuCorps, footprintChebyshev, footprintN, occupiesTile, rayonDuCorps, type Corps } from './footprint';
 import type { Pt } from './path';

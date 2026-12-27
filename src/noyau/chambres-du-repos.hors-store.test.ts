@@ -6,7 +6,7 @@ import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { chambresDuRepos, restCost, prixDuCouchage } from './restFlow';
-import type { QualiteDeRepos } from '../data/schemas/grammaire/valeurs';
+import type { QualiteDeRepos } from '../data/schemas/grammaire/valeurs/enums';
 import { refusDuChoix } from './choixDeFenetre';
 import { emptyScene } from './monde/scene';
 import { fixtureText } from '../i18n/fixtureText';

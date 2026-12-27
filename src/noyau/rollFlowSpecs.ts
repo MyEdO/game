@@ -12,44 +12,26 @@
 import { relanceContre } from '../engine/activeFlags';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import type { NomDeDonnee } from '../i18n/playerText';
-import { porteeDeTir, type TrappingResolver } from '../engine/items';
+import { porteeDeTir } from '../engine/items/munitions';
+import { type TrappingResolver } from '../data/schemas/trappings.types';
 import type { Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { bouclierDuBinomeEnDefense, bouclierDuBinomeEnJeu, surnombreSubi } from './combat/surnombre';
 import type { IdDeRangee } from './designations';
-import type {
-  IssueOpposee,
-  PendingShipManeuver,
-  ShipManeuverParticipant,
-  PendingShipBattery,
-  ShipBatteryParticipant,
-  PendingShanty,
-  PendingTest,
-  PendingHeal,
-  PendingSurgery,
-  PendingAttack,
-  PendingDefense,
-  PendingCast,
-  PendingDisengage,
-  FleeSlot,
-  FleeBackstabSlot,
-  PendingExtendedTest,
-  ExtendedTestRound,
-  PendingForceDoor,
-  PendingEtalLot,
-  EtalLotRow,
-  ForceDoorParticipant,
-  PendingCastOpposition,
-  OppositionParticipant,
-  PendingCascade,
-  CascadeRoll,
-  CascadeStep,
-  CascadeStepMeta,
-  BatchParticipant,
-} from './pendings';
-import { fleeBackstab, fleeTouche, fleeToucheDu } from './pendings';
-import { cloturer, comptePorteursDeSuite, MAIN_RENDUE } from './combatEffects';
-import type { PendingActivity } from './interludeFlow';
+import type { IssueOpposee, PendingAttack } from './pendings/attaque';
+import type { PendingShipManeuver, ShipManeuverParticipant, PendingShipBattery, ShipBatteryParticipant, PendingShanty } from './pendings/navire';
+import type { PendingTest } from './pendings/test';
+import type { PendingHeal, PendingSurgery } from './pendings/soin';
+import type { PendingDefense } from './pendings/defense';
+import type { PendingCast, PendingCastOpposition, OppositionParticipant } from './pendings/incantation';
+import type { PendingDisengage, FleeSlot, FleeBackstabSlot } from './pendings/fuite';
+import type { PendingExtendedTest, ExtendedTestRound, PendingForceDoor, PendingEtalLot, EtalLotRow, ForceDoorParticipant } from './pendings/testEtendu';
+import type { PendingCascade, CascadeRoll, CascadeStep, BatchParticipant } from './pendings/cascade';
+import type { CascadeStepMeta } from './pendings/etape';
+import { fleeBackstab, fleeTouche, fleeToucheDu } from './pendings/fuite';
+import { cloturer, comptePorteursDeSuite } from './effets/suites';
+import { MAIN_RENDUE } from './effets/marche';
+import type { PendingActivity } from './interlude/activite';
 import type { Combatant, ReverseQuery, Weapon } from '../engine/types';
 import { catalogueDu } from '../engine/catalogueDu';
 import { getTestPolicy } from '../engine/testPolicy';

@@ -6,7 +6,7 @@ import { describe, it, expect } from 'vitest';
 import { ouvrirLeBanc, surUnBancHorsTest } from '../../src/noyau/banc.testkit';
 import { catalogueAvec } from '../../src/data/catalogueAvec.testkit';
 import { LIVRE_DE_LA_BETE, TRAITS_DE_DRESSAGE, beteDressee } from '../../src/noyau/betesDeFixture.testkit';
-import { runFlow } from '../../src/noyau/combatEffects';
+import { runFlow } from '../../src/noyau/effets/effets';
 import { testFlow } from '../../src/noyau/monde/flow';
 import { EMPTY_FLOW } from '../../src/engine/flowCore';
 import { combattantDeTest } from '../../src/engine/combattantDeTest.testkit';

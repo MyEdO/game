@@ -18,7 +18,7 @@ import { combatAdvanceBlocked } from './combatGate';
 import { ACTION_GATES } from './actionRegistry';
 import { refusDeLaMontureEmportee, refusEngage } from './refusDuTour';
 import { nomDe } from '../engine/nom';
-import { applyEffects } from './combatEffects';
+import { applyEffects } from './effets/effets';
 import { reculPerturbant } from './combatPlacement';
 import { planifierTranslationFormation } from './monde/shipPostes';
 import { tablesPosees } from './tablesPosees';

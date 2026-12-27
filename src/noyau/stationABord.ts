@@ -7,7 +7,7 @@ import type { StationData } from '../data';
 import { isOutOfAction, refusVerrouDAction, removeActiveEffects } from '../engine/conditions';
 import type { Applique } from '../engine/faits';
 import type { RaisonDuRefus } from '../engine/journal';
-import { recomputeLoadout } from '../engine/items';
+import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import { hullNavalTraits } from '../engine/navalTraits';
 import { nomDe } from '../engine/nom';
 import { applyOps, type OpsCtx } from '../engine/ops';

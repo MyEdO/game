@@ -17,7 +17,7 @@ import { ditParLeGeste, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { imposerLesD100 } from './battleRng.testkit';
 import { tirerLesVents } from './combat/roundHooks';
 import { ouvrirLesReperages } from './combat/turnHooks';
-import { runFlow } from './combatEffects';
+import { runFlow } from './effets/effets';
 import { combatReduit, heroDuDuel, MELEE } from './combatDeTest.testkit';
 import { etapeDeFrenesie } from './combat/etapes';
 import { doAttack } from './combat/enchainement';

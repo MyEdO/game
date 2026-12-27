@@ -10,7 +10,7 @@ import { stacks } from '../engine/conditions';
 import { faitsDe, type Applique } from '../engine/faits';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import { evaluateMissile, type CastResult } from '../engine/magic';
-import { itemFromTrappingById } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import type { TraitInstance } from '../engine/statEntry';
 import { drFixe } from '../engine/tests.testkit';
@@ -22,7 +22,7 @@ import { draineEtapes, poseSurDeNonTombe } from './cascade.testkit';
 import { applyAttackResult, applyCast } from './combat/enchainement';
 import { applyCriticalToTarget, faitsPrevusDuCritique, previewCritEntry } from './combat/critique';
 import { emptyScene } from './monde/scene';
-import type { DeviationCtx } from './pendings';
+import type { DeviationCtx } from './pendings/critique';
 import { critiqueAuDe } from '../engine/critical.testkit';
 import { PASSE } from './laissezPasser.testkit';
 

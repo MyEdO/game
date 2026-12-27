@@ -14,21 +14,17 @@ import { spellActionValue } from './monde/aiSpellValue';
 import { emptyScene } from './monde/scene';
 import { poserLObjet } from './objetsAuSol';
 import { purgeClockEffects } from './upkeep';
-import { ciblesDActivite } from './verdictsDInterlude';
+import { ciblesDActivite } from './verdictsDInterlude/artefact';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { sortDeTest, poserLesSorts } from './sortDeTest.testkit';
 import { findTrappingById, type SpellData } from '../data';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import {
-  armuresSousLesRegles,
-  detruireLObjetVise,
-  itemFromTrappingById,
-  objetsVisables,
-  recomputeLoadout,
-  totalEncumbrance,
-  unitesDuTrapping,
-} from '../engine/items';
+import { armuresSousLesRegles, recomputeLoadout } from '../engine/items/armesDuPorteur';
+import { detruireLObjetVise, objetsVisables } from '../engine/items/usure';
+import { itemFromTrappingById } from '../engine/items/gabarit';
+import { totalEncumbrance } from '../engine/items/charge';
+import { unitesDuTrapping } from '../engine/items/inventaire';
 import type { CastResult } from '../engine/magic';
 import { toBrass } from '../engine/money';
 import { objetsDuSort } from '../engine/objetsDuSort';

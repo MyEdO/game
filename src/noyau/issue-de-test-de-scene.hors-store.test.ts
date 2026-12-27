@@ -11,14 +11,14 @@ import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { EMPTY_FLOW, type FlowTest } from '../engine/flowCore';
 import { issueDeTest } from '../engine/issueDeTest';
 import { cibleBrute, evaluateTest } from '../engine/tests';
-import { itemFromTrappingById } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { imposerLesD100 } from './battleRng.testkit';
 import { catalogueDuDuel } from './elanDuDuel.testkit';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { ouvrirLeBanc } from './banc.testkit';
 import { avanceEtapeCascade } from './cascade.testkit';
-import { runFlow } from './combatEffects';
+import { runFlow } from './effets/effets';
 import { testFlow } from './monde/flow';
 import { chargerLaSave, snapshotSave } from './persistance/save';
 

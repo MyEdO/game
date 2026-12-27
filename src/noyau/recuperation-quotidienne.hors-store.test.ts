@@ -12,7 +12,7 @@ import { fixtureText } from '../i18n/fixtureText';
 import { catalogueDuJeu5e, ouvrirLeBanc } from './banc.testkit';
 import { lesDesA } from './battleRng.testkit';
 import { draineEtapes } from './cascade.testkit';
-import { applyEffects } from './combatEffects';
+import { applyEffects } from './effets/effets';
 import { openCombatEndCascade } from './combat/finDeCombat';
 import { openRestNight, sleepParty, type PendingRest } from './restFlow';
 import { jetsDeCompetence } from '../engine/journal.testkit';

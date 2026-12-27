@@ -13,7 +13,7 @@ import { devisMarchandeDuLieu } from './lieuFlow';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { MERCHANT_BARGAIN_KIND, prixDuMarchandage } from './merchantFlow';
 import { porteurParId } from './monde/combatants';
-import type { CascadeStep } from './pendings';
+import type { CascadeStep } from './pendings/cascade';
 import { devisMarchandeAuPort } from './portFlow';
 import { nomEnVue, porteurEnVue } from './visionDuGroupe';
 import { lieuDuGroupe } from './worldMap';

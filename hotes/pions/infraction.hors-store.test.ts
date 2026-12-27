@@ -4,7 +4,7 @@ import { expect, it } from 'vitest';
 import { monterLeGabarit } from '../kit/gabarits';
 import type { DessinsDeLHote } from '../kit/elements';
 import { tourDeCombat } from '../kit/tour';
-import { zonesDeLEcran } from '../../src/hote/ecran';
+import { zonesDeLEcran } from '../../src/hote/ecran/ensemble';
 import { fenetreDuCombat } from '../../src/hote/fenetreDeCombat';
 import { fenetreADessiner } from '../../src/hote/gestes';
 import { casesAtteignables, champDuClic, cleDeLaCase, projeter } from '../../src/hote/projection';

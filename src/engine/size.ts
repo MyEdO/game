@@ -7,7 +7,7 @@
  * Données règles (cranCRB, shipboardEnc, blessures, vehicleEnc, degatsDeTaille) : document `sizes.json` du catalogue.
  */
 import { coeurDeLaPartie, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
-import type * as sizesDef from '../data/schemas/defs/sizes';
+import type * as sizesDef from '../data/schemas/defs/creatures/sizes';
 import { datasetDe } from '../data/schemas/datasets';
 import { garanti } from '../lib/garanti';
 import type { QualityId } from './qualities/ids';

@@ -18,15 +18,15 @@ import type { Cadence } from '../engine/cadence';
 import type { Money } from '../engine/money';
 import type { Formula } from '../engine/ops';
 import type { ConditionCondCtx } from '../data/schemas/grammaire/campagne';
-import type { Sexe } from '../data/schemas/grammaire/valeurs';
-import type { BattleActionMode } from '../data/schemas/defs/actions';
+import type { Sexe } from '../data/schemas/grammaire/valeurs/apparence';
+import type { BattleActionMode } from '../data/schemas/defs/combat/actions';
 import type { Dir8 } from '../geometry/dir8';
 import type { LocalIntent } from './localIntent';
 import type { IdDeCompagnie, IdDeHeros, IdDeHerosPlace, IdDeMembre, IdDeProfil, IdDIntention } from './designations';
 import type { ProfilsDeCompagnie } from './profilsDeCompagnie';
 import type { Livre } from '../data/schemas/catalogue/composition';
 import type { Approche } from './approches';
-import type { MotifDeLIA, ReglageDuTour, TourDeCampagne } from './tourDeCampagne';
+import type { MotifDeLIA, ReglageDuTour, TourDeCampagne } from './tourDeCampagne/etat';
 import type { RefusIHM } from './refusVisible';
 import type { IdParticipantDeCampagne, ParticipantDeCampagne } from './participantsDeCampagne';
 import type { EtatDeSequence } from './sequenceContract';
@@ -38,7 +38,8 @@ import type {
   PartDeZone,
   Teleportation,
 } from './monde/zones';
-import type { InterludeState, BankDeposit, PendingActivity } from './interludeFlow';
+import type { InterludeState, BankDeposit } from './interlude/etat';
+import type { PendingActivity } from './interlude/activite';
 import type { Favor } from '../engine/favor';
 import type { VieDeChef } from '../engine/vieDeChef';
 import type { MassBattleState } from './massBattleFlow';
@@ -52,41 +53,24 @@ import { ID_DE_LA_COMPAGNIE_DU_GROUPE, type AdversaireDuCombat } from './compagn
 import type { Possession } from '../engine/possession';
 import type { MerchantState, MerchantStocks } from './merchantFlow';
 import type { ModificateurDuMarcheDIntermede } from './opsDIntermede';
-import type { PendingShoreLeave } from './seaVoyageFlow';
+import type { PendingShoreLeave } from './voyageEnMer/escale';
 import type * as tavernFlow from './tavernFlow';
-import type {
-  ChargeDeChoc,
-  PendingVictory,
-  PertesDuMembre,
-  PendingLoot,
-  PendingTest,
-  PendingAttack,
-  PendingSiegeAim,
-  PendingZoneADeplacer,
-  PendingCleave,
-  PendingDualStrike,
-  PendingShipManeuver,
-  PendingShipBattery,
-  PendingShanty,
-  PendingDefense,
-  PendingDisengage,
-  PendingCast,
-  PendingExtendedTest,
-  PendingForceDoor,
-  PendingDesignationHeros,
-  PendingEtalLot,
-  PendingHeal,
-  PendingSurgery, ExpositionDUnLie,
-  PendingCastOpposition,
-  PendingCascade,
-  ScheduledEffect,
-  EtatDialogue,
-  SauvegardeSuite,
-  Suite,
-  DeviationCtx,
-  CommandeDOuvrage,
-  EffetDuCoup,
-} from './pendings';
+import type { ChargeDeChoc, PendingDisengage } from './pendings/fuite';
+import type { PendingVictory, PertesDuMembre, ScheduledEffect } from './pendings/echeances';
+import type { PendingLoot } from './pendings/butin';
+import type { PendingTest } from './pendings/test';
+import type { PendingAttack, PendingSiegeAim, PendingZoneADeplacer, PendingCleave, PendingDualStrike } from './pendings/attaque';
+import type { PendingShipManeuver, PendingShipBattery, PendingShanty } from './pendings/navire';
+import type { PendingDefense } from './pendings/defense';
+import type { PendingCast, PendingCastOpposition } from './pendings/incantation';
+import type { PendingExtendedTest, PendingForceDoor, PendingDesignationHeros, PendingEtalLot } from './pendings/testEtendu';
+import type { PendingHeal, PendingSurgery } from './pendings/soin';
+import type { ExpositionDUnLie, DeviationCtx } from './pendings/critique';
+import type { PendingCascade } from './pendings/cascade';
+import type { EtatDialogue, CommandeDOuvrage } from './pendings/dialogue';
+import type { SauvegardeSuite } from './pendings/coup';
+import type { Suite } from './pendings/cloture';
+import type { EffetDuCoup } from './pendings/suiteDuCoup';
 import type { MedicState } from './acteDeSoin';
 import type { PendingRest } from './restFlow';
 import type { PendingCouncil } from './shipCrew';
@@ -266,7 +250,7 @@ export interface BattleState {
    *  ils sont implicites au clic (sol/ennemi) quand `action === null` — cf. `cliquerLaCaseDuCombat`/`cliquerLeCombattant`.
    *  La Focalisation / l'usage d'objet / le ramassage NE sont PAS des modes : ils passent par
    *  `focaliserLeSort`, `utiliserLObjet`, `ramasserLObjet`.
-   *  Le TYPE vient de `MODES_ARMABLES` (`src/data/schemas/defs/actions.ts`). */
+   *  Le TYPE vient de `MODES_ARMABLES` (`src/data/schemas/defs/combat/actions.ts`). */
   action: BattleActionMode | null;
   /** Sort sélectionné pour l'action d'incantation en cours (id STABLE — le libellé se résout à l'affichage). */
   selectedSpellId: string | null;
@@ -617,7 +601,7 @@ export interface CampaignVessel {
    *  MDG 14 l.242 ; MDG 02 l.213 */
   tonneauxDEau?: number;
   /** VIVRES de bord embarqués, en lots datés de la cale (`LotDeVivres`), mangés en mer par l'équipage PNJ
-   *  (`consumeCrewProvisions`, `seaVoyageFlow.ts`) et par les héros (`runDailyUpkeep`), le périssable pourri purgé
+   *  (`consumeCrewProvisions`, `voyageEnMer/coque.ts`) et par les héros (`runDailyUpkeep`), le périssable pourri purgé
    *  par `purgeSurAvanceDHorloge`. MDG 14 l.171, l.238, l.245-252. Absent = vivres de bord non suivis, les héros
    *  mangent leur sac. #245 ; #4058 ; #4453 */
   provisions?: import('../engine/provisions').LotDeVivres[];
@@ -917,7 +901,7 @@ export interface Compagnie {
    *  il n'est pas des membres debout (`membresDebout`). ADE II 08 l.102 ; MyEdO/game#7875 */
   readonly eclaireur?: { readonly membre: string; readonly lieu: IdDeLieu };
   /** Absent : aucun camp encore, celui de sa position (`campDe`), et toujours sans `ReglageDuTour.depuisLeCamp`. Le lieu où la compagnie vit, d'où
-   *  elle sort et où elle rentre à la clôture du tour ; seul écrivain, le tour (`noyau/tourDeCampagne.ts`). MyEdO/game#7875 */
+   *  elle sort et où elle rentre à la clôture du tour ; seul écrivain, le tour (`noyau/tourDeCampagne/etat.ts`). MyEdO/game#7875 */
   readonly camp?: IdDeLieu;
   /** Absent : aucun lieutenant, et toujours sans `ReglageDuTour.lieutenants`. Les ids de ses lieutenants, dans l'ordre où elle les a
    *  nommés, celui où ils succèdent à son chef (`noyau/lieutenants.ts`). MyEdO/game#7875 */
@@ -1037,7 +1021,7 @@ export interface EtatDeJeu {
   /** Le réglage du tour de campagne que le jeu déclare, posé par l'hôte à chaque ouverture de la partie
    *  (`ouvrirAuGroupe`) ; `null` : un jeu sans tour. MyEdO/game#5753 */
   reglageDuTour: ReglageDuTour | null;
-  /** Le tour de campagne en cours (`noyau/tourDeCampagne.ts`), posé au tour 1 par l'ouverture d'une partie neuve d'un jeu
+  /** Le tour de campagne en cours (`noyau/tourDeCampagne/etat.ts`), posé au tour 1 par l'ouverture d'une partie neuve d'un jeu
    *  qui déclare un réglage ; `null` : aucun tour. MyEdO/game#5753 */
   tourDeCampagne: TourDeCampagne | null;
   /** Le site où se tient le groupe (`entrerAuSite`, `quitterLeSite`) ; null hors de tout site. Lustria 84 l.9 */
@@ -1455,7 +1439,7 @@ export interface EtatDeJeu {
   villes: Record<import('../lib/idDeLieu').IdDeLieu, EtatDeVille>;
   /** L'état posé aux lieux de la carte, par id de lieu : la minute de jeu où finit chacun des siens, posé par l'op
    *  `poserLEtatDuLieu`, lu par la récolte, l'eau et les auberges du lieu (`noyau/etatsPosesDesLieux.ts`). RM 48 l.67 ; LDB 48 l.712 ; LDB 49 l.20 ; ADE3 64 l.21 */
-  etatsPosesDesLieux: Record<import('../lib/idDeLieu').IdDeLieu, Partial<Record<import('../data/schemas/grammaire/valeurs').EtatPoseAuLieu, number>>>;
+  etatsPosesDesLieux: Record<import('../lib/idDeLieu').IdDeLieu, Partial<Record<import('../data/schemas/grammaire/valeurs/enums').EtatPoseAuLieu, number>>>;
   /** Le dernier jour de campagne (`dayIndex`) où le groupe a cherché la contrebande, par id de lieu
    *  (`chercherLaContrebande`). MyEdO/game#7473 */
   recherchesDuMilieu: Record<import('../lib/idDeLieu').IdDeLieu, number>;

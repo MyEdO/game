@@ -12,7 +12,7 @@ import { pratiquer, expertDeTest } from './interlude.testkit';
 import { createHero } from '../engine/character';
 import { adresseDeCreation } from '../engine/adresseDeCreation';
 import { makeRNG } from '../engine/dice';
-import { preparerLesObjetsDuCatalogue } from '../engine/items';
+import { preparerLesObjetsDuCatalogue } from '../engine/items/dotations';
 import { coutDeLAugmentation } from '../engine/advancement';
 import { casesDuNiveau } from '../engine/casesDeCarriere';
 import { perdreUnStanding } from '../engine/social';

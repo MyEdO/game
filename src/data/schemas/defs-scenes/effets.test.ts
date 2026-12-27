@@ -18,7 +18,7 @@
  *     `FavorLevel`, `CrewHire`) — identité BIDIRECTIONNELLE, donc une dérive d'un côté comme de
  *     l'autre rend `true` inassignable (TS2322).
  */
-import { favorLevelSchema } from '../grammaire/valeurs';
+import { favorLevelSchema } from '../grammaire/valeurs/recolte';
 import { describe, it, expect, expectTypeOf } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';

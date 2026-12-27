@@ -16,7 +16,7 @@ import { describe, it, expect } from 'vitest';
 import { readCorpus } from '../../scripts/guards/lib/sourceCorpus.mjs';
 import { weather, seasonLabel } from './index';
 import { setDataset } from './overrides';
-import { saisonSchema } from './schemas/grammaire/valeurs';
+import { saisonSchema } from './schemas/grammaire/valeurs/meteo';
 import { choixDuNoeud } from '../noyau/codex/editFields';
 
 /** Les libellés que la donnée porte — cherchés tels qu'elle les écrit, jamais recopiés ici. */

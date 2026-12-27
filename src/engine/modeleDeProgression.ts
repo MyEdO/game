@@ -7,7 +7,7 @@
  */
 import type { z } from 'zod';
 import { garanti } from '../lib/garanti';
-import type { coeurSchema } from '../data/schemas/grammaire/valeurs';
+import type { coeurSchema } from '../data/schemas/grammaire/valeurs/enums';
 import type { FauteDeDonnee } from './fauteDeDonnee';
 import type { Combatant, EffectSource } from './types';
 import type { IdsParEspace } from '../data/schemas/_ids.generated';

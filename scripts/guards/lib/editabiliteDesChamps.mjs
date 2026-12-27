@@ -53,10 +53,10 @@ import { ElementFlags, SymbolFlags, TypeFlags } from 'typescript/sync';
 // module. L'ENSEMBLE D'IDENTITÉS du document se construit en marchant les schémas depuis
 // le schéma de la racine (`sceneSchema`, `data/schemas/defs-scenes/scene.ts`) : toute `PropertyAssignment` d'un shape
 // atteint en fait partie, y compris celles d'un schéma FEUILLE d'un autre module (`communs.ts` :
-// `ptSchema` ; `grammaire/valeurs.ts` : `moneyPartialSchema`) que le document compose. S'y ajoutent les `PropertySignature` des
+// `ptSchema` ; `grammaire/valeurs/monnaie.ts` : `moneyPartialSchema`) que le document compose. S'y ajoutent les `PropertySignature` des
 // types encore MANUSCRITS du fichier du type de la racine (`src/noyau/monde/scene.ts`). Une frontière posée sur le MODULE perdrait ces
 // feuilles dès qu'un corps manuscrit passe en `z.infer` (`DialogueChoice.cost.{gold,silver,brass}`, déclarés par
-// `grammaire/valeurs.ts:moneyPartialSchema`).
+// `grammaire/valeurs/monnaie.ts:moneyPartialSchema`).
 // La marche suit chaque identifiant jusqu'à sa déclaration : le schéma d'un `const`, le CORPS d'une fabrique (une
 // fonction de la grammaire, `conditionDe`, `arbreDeFlow`, `objetDeRef`…), dont les shapes sont ceux de ses produits,
 // et l'ANNOTATION de type, qui masque le shape qu'elle déclare (`z.ZodType<{ id: string }>`, `as ChampsNommes`,
@@ -120,7 +120,7 @@ const PONT = `${DOSSIER_GODOT}/pont`;
 const ENTREE_GODOT = { fichier: `${PONT}/pont.ts`, methode: 'editer' };
 
 /** Le chemin d'écriture de l'AUTEUR : le pont Godot et le modèle de vue commun des hôtes (`src/hote/`), les modules
- *  d'édition du noyau (`src/noyau/*Edit*.ts`, dont `sceneEdit.ts` et ses lectures `sceneEditLecture.ts`), la session,
+ *  d'édition du noyau (`src/noyau/*Edit*.ts`, `src/noyau/sceneEdit/`), la session,
  *  le pointeur et l'historique de l'éditeur (`src/noyau/edition/`, #3508).
  *  Une écriture qui y vit ne crédite QUE si sa fonction porteuse est ATTEINTE par une
  *  chaîne d'appels partant d'`ENTREE_GODOT`. Une définition, fût-elle exportée, testée et ré-exportée par l'éditeur, ne
@@ -130,6 +130,7 @@ const AUTHOR_PATH = [
   sous(PONT),
   sous(DOSSIER_HOTE),
   (rel) => path.posix.dirname(norm(rel)) === dossierDe('noyau') && /Edit[^/]*\.ts$/.test(rel),
+  sous(`${dossierDe('noyau')}/sceneEdit`),
   sous(`${dossierDe('noyau')}/edition`),
 ];
 

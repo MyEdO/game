@@ -126,7 +126,7 @@ export const fiche = {
   'eff.titreDeLEau': 'Eau souillée',
   'eff.expositionHydrique': 'Exposition hydrique ({mode}){detail}',
   'eff.eauContamine': '{name} contracte quelque chose dans l’eau souillée…',
-  // ── Phase C : narration des effets de scène/campagne au journal (noyau/combatEffects). ──
+  // ── Phase C : narration des effets de scène/campagne au journal (noyau/effets/). ──
   'eff.groupe': 'Le groupe',
   'eff.ravitaillementImporte': '{lieu} importe le ravitaillement de {n} ferme(s), jusqu’à la fin de la prochaine aventure.',
   'eff.ravitaillementVendu': '{lieu} vend l’excédent de ravitaillement de {n} ferme(s).',
@@ -160,7 +160,7 @@ export const fiche = {
   'retraite.legs': '{nom} n’est plus : le prochain personnage de son joueur commencera avec {px} PX de plus.',
   'possession.dotationsDeDepart': 'Dotations de Carrière',
   'possession.deDeDotation': '{dotation} — {name}',
-  // ── #1318 V8c₂ — EFFETS DE SCÈNE (`noyau/combatEffects.ts`) : suite du namespace `eff.*` déjà en
+  // ── #1318 V8c₂ — EFFETS DE SCÈNE (`noyau/effets/`) : suite du namespace `eff.*` déjà en
   // place. Les libellés de PALETTE de l'éditeur (`group`/`label`/`message` du registre) restent hors
   // catalogue — surface d'atelier, pas de jeu. ──
   'eff.titreDeFlux': 'Effet',

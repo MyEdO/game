@@ -15,10 +15,10 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { bibliothequeDe, composer, entreeDe } from '../data/schemas/catalogue/catalogue';
 import { ouvrirLeBanc } from './banc.testkit';
 import { draineEtapes } from './cascade.testkit';
-import { tableDIntermede, evenementDuJet } from './verdictsDInterlude';
+import { tableDIntermede, evenementDuJet } from './verdictsDInterlude/tirage';
 import { modalOwnerOf } from './modalArbiter';
 import { canFixDie } from './netOwnership';
-import { WORLD_STEP_OWNER } from './pendings';
+import { WORLD_STEP_OWNER } from './pendings/cascade';
 
 const REGIONAUX = 'evenements-regionaux';
 const PERSONNAGE = 'evenements-de-personnage';

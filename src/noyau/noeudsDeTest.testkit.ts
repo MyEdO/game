@@ -30,14 +30,14 @@ import type { Flow } from '../data/schemas/defs-scenes/effets';
 import { isFlowNode, lierLesTirages, tiragesDuFlow, type FlowTest } from '../engine/flowCore';
 import type { Get } from './flowTypes';
 import type { Jeu } from './etat';
-import type { CascadeStep } from './pendings';
+import type { CascadeStep } from './pendings/cascade';
 import { battleRng } from './battleRng';
 import { draineCascade } from './cascade.testkit';
 import { sceneLieu } from './restFlow';
 import { emptyScene, type Scene } from './monde/scene';
 import { findDiseaseById, findSymptomById, maladies } from '../data';
 import type { ActivityDef } from '../engine/activities';
-import { flowDeLActivite, type ChoixDuFlow } from './verdictsDInterlude';
+import { flowDeLActivite, type ChoixDuFlow } from './verdictsDInterlude/cibles';
 
 const DATA = join(fileURLToPath(new URL('..', import.meta.url)), 'data');
 

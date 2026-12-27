@@ -9,7 +9,8 @@ import type { Formula } from '../engine/ops';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { collectionDuCatalogue, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { noeudTestNeuf, testANommer } from '../data/valeursNeuves';
-import { effetDurableSchema, type FormuleAuPeche } from '../data/schemas/grammaire/valeurs';
+import { effetDurableSchema } from '../data/schemas/grammaire/valeurs/enums';
+import { type FormuleAuPeche } from '../data/schemas/grammaire/valeurs/formules';
 import { opPsy } from '../engine/psych/opsPsy';
 import {
   contactSeme,
@@ -34,7 +35,7 @@ import { estObjet } from '../lib/objet.mjs';
 import type { Condition } from '../engine/flowCore';
 import { terrainsElectifs } from './monde/terrain';
 import { memoByRefDeps } from './monde/sceneMemo';
-import { EFFECT_HANDLERS } from './combatEffects';
+import { EFFECT_HANDLERS } from './effets/effets';
 import {
   admetUneListe,
   ariteDuNoeud,
@@ -60,7 +61,7 @@ const parametresDuCatalogue = memoParIdentite((cat: Catalogue) => collectionDuCa
 export const paramsDeRegle = (cat: Catalogue = catalogueDuProcessus()) => parametresDuCatalogue(cat);
 
 /** Forme de CHAQUE option de la grammaire (`formulaSchema`, `formulaSinSchema` —
- *  `grammaire/valeurs.ts`). La totalité se vérifie par énumération du schéma
+ *  `grammaire/valeurs/formules.ts`). La totalité se vérifie par énumération du schéma
  *  (`GameOpEditor.formule-totale.test.tsx`). */
 export type FormulaShape =
   | 'lit' | 'bonus' | 'char' | 'dice' | 'times' | 'rolled' | 'indice' | 'pions' | 'ecartAvantage'

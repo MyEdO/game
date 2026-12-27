@@ -11,7 +11,8 @@ import { availableChars, candidatsDuSlot, designationsFor, skillSlots, talentSlo
 import { isCareerLevelComplete, validateCareerChange } from './advancement';
 import { especeDuModele, modeleDe } from './modeleDeProgression';
 import { isHeld } from './weaponLoad';
-import { loadoutSetActive, recomputeLoadout } from './items';
+import { loadoutSetActive } from './items/lots';
+import { recomputeLoadout } from './items/armesDuPorteur';
 import { findTableEntry } from './tables';
 import { rollDice, type RNG } from './dice';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';

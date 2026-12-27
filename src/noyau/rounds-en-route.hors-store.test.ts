@@ -23,7 +23,7 @@ import { emptyScene, type Scene } from './monde/scene';
 import { flowFromEffects } from './monde/flow';
 import { sleepParty } from './restFlow';
 import { continueRiverDayAfterExposure } from './riverVoyageFlow';
-import { continuerLeTempsEnMer } from './seaVoyageFlow';
+import { continuerLeTempsEnMer } from './voyageEnMer/journee';
 import { poserLesSorts, sortDeTest } from './sortDeTest.testkit';
 import type { MapRouteTrace } from './worldMap';
 

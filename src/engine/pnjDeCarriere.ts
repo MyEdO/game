@@ -29,7 +29,8 @@ import {
 import { applyTalentAcquisition, competencesAjouteesPar, deplierAjouts, talentsAjoutesALaCarriere, talentsAjoutesPar } from './talentEffects';
 import { augmenterLaCompetence } from './character';
 import { blessuresReconciliees } from './characteristics';
-import { contexteDeNaissanceDObjet, resoudreLesDotations } from './items';
+import { contexteDeNaissanceDObjet } from './items/naissance';
+import { resoudreLesDotations } from './items/dotations';
 import {
   dotationsDuPnj,
   emplacementsDeDotation,

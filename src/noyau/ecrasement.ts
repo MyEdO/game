@@ -22,7 +22,7 @@ import { estLeNavireDeCampagne } from './monde/coqueDeCampagne';
 import { footprintN, footprintsOverlap } from './monde/footprint';
 import { perdreLeNavireDeCampagne } from './possessionsFlow';
 import { buildBand, dieStep } from './rollSeam';
-import { coqueDuNavireDeCampagne } from './seaVoyageFlow';
+import { coqueDuNavireDeCampagne } from './voyageEnMer/coque';
 import { conditionsTenues } from './soldeDuJet';
 import { evacuerLesVehicules } from './stationABord';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';

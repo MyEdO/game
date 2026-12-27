@@ -15,7 +15,8 @@ import { createHero } from '../engine/character';
 import { withBourseMoney, bourseOf } from '../engine/bourse';
 import { toBrass, toMoney } from '../engine/money';
 import { actorStatus } from '../engine/social';
-import { customTrapping, objetLePlusPrecieux } from '../engine/items';
+import { customTrapping } from '../engine/items/don';
+import { objetLePlusPrecieux } from '../engine/items/inventaire';
 import { activityById } from '../engine/activities';
 import { estOpDIntermede } from '../engine/faitsDOp';
 import type { ActiveEffect, Combatant } from '../engine/types';
@@ -26,13 +27,15 @@ import { brouillonAuxJets } from './creation/remplir.testkit';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { faitDArgent, faitsDe } from '../engine/faits';
 import { avanceEtapeCascade, draineEtapes, poseSurDeNonTombe, type ChoisitCle } from './cascade.testkit';
-import { applyEffects } from './combatEffects';
+import { applyEffects } from './effets/effets';
 import { depenserDesActivites } from './opsDIntermede';
 import { clore } from './interlude.testkit';
-import {
-  tableDIntermede, evenementDuJet, modificateursDe, coutDeLActivite, offreDe, standingDesRevenus, modificateursDeLActivite,
-  pctDuTuteur, revenusDeLaPeriode, devisDeDepot,
-} from './verdictsDInterlude';
+import { tableDIntermede, evenementDuJet, modificateursDe } from './verdictsDInterlude/tirage';
+import { coutDeLActivite, offreDe } from './verdictsDInterlude/offre';
+import { standingDesRevenus, revenusDeLaPeriode } from './verdictsDInterlude/revenus';
+import { modificateursDeLActivite } from './verdictsDInterlude/periode';
+import { pctDuTuteur } from './verdictsDInterlude/tuteur';
+import { devisDeDepot } from './verdictsDInterlude/banque';
 import { applyOps } from '../engine/ops';
 
 const REGIONAUX = 'evenements-regionaux';

@@ -9,7 +9,8 @@ import { z } from 'zod';
 import { listeCle } from './collection-cle';
 import { troupeDeCreaturesSchema } from './effectif';
 import { nommerChamps } from './meta';
-import { enumNomme, maisonSchema } from './valeurs';
+import { enumNomme } from './valeurs/enums';
+import { maisonSchema } from './valeurs/source';
 import { ref, refs } from './ref';
 import { structureDuDomaine } from './interne/domaine';
 
@@ -51,7 +52,7 @@ const presentationSchema = structureDuDomaine(nommerChamps(
 /** Une compagnie de départ d'un lieu : son libellé, l'id du profil de compagnie que le jeu déclare, la faction qui la
  *  rallie, l'Ambition de groupe du narratif qu'elle porte (`ambitionId`), sa `presentation`, et, si elle se loue entière, les
  *  semaines qui restent à son contrat (`franche`), 0 : libre, elle n'a pas de faction, et les `hommes` qu'elle amène, ses
- *  membres en plus (`poserLesCompagniesDeDepart`, `noyau/tourDeCampagne.ts`). MyEdO/game#5585 ; MyEdO/game#7020 ; MyEdO/game#7860 */
+ *  membres en plus (`poserLesCompagniesDeDepart`, `noyau/tourDeCampagne/levees.ts`). MyEdO/game#5585 ; MyEdO/game#7020 ; MyEdO/game#7860 */
 export const compagnieDeDepartSchema = structureDuDomaine(nommerChamps(z.strictObject({
   label: z.string(),
   profil: z.string(),

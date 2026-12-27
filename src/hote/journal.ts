@@ -135,12 +135,12 @@ import { relationDuContactSchema, serviceDuContactSchema } from '../data/schemas
 import { qualityRefLabel } from '../data/schemas/catalogue/libelles';
 import { effectTriggerSchema } from '../data/schemas/grammaire/mecanique/declencheurs';
 import { libelleDeValeur } from '../data/schemas/grammaire/meta';
-import { signalDuPortSchema } from '../data/schemas/defs/naval-ports';
-import type { RiverWindDirId } from '../data/schemas/defs/river-navigation';
+import { signalDuPortSchema } from '../data/schemas/defs/mer/naval-ports';
+import type { RiverWindDirId } from '../data/schemas/defs/voyage/river-navigation';
 import { avecSigne, enScore } from '../lib/avecSigne';
 import { phraseDesRescapes } from './document';
 import { raconter } from './nouvelles';
-import { dir8Schema, exposureLevelSchema } from '../data/schemas/grammaire/valeurs';
+import { dir8Schema, exposureLevelSchema } from '../data/schemas/grammaire/valeurs/enums';
 
 /** Le libellé d'une perte du prochain tour (`MarqueDEtat.perte`). */
 const LIBELLE_DE_LA_PERTE = { tour: 'fx.perte.tour', action: 'fx.perte.action', mouvement: 'fx.perte.mouvement' } as const satisfies Record<NonNullable<MarqueDEtat['perte']>, MsgKey>;

@@ -27,7 +27,7 @@ import type { SceneEntity } from './monde/scene';
 import { franchirLeRound, lancerLeRoundDu } from './ouvertureDuTour.testkit';
 import { actionGate } from './actionRegistry';
 import { cliquerSurLeCombattant } from './combatOrParty';
-import { voyageShip } from './seaVoyageFlow';
+import { voyageShip } from './voyageEnMer/coque';
 import { poserLesSorts, sortDeTest } from './sortDeTest.testkit';
 import { emporterHorsDuBord, prendreStation } from './stationABord';
 import { PASSE } from './laissezPasser.testkit';

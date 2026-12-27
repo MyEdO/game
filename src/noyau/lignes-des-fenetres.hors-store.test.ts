@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
-import { unarmedWeapon } from '../engine/items';
+import { unarmedWeapon } from '../engine/items/mainsNues';
 import type { Combatant, SkillInstance, Weapon } from '../engine/types';
 import { bilanDuRound } from './enfoncerUnePorte';
 import { degatsDEnfoncement } from '../engine/woundsCalc';

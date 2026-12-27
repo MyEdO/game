@@ -1,7 +1,7 @@
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { candidatsDuTest, ouvrirLeBanc, type Banc } from './banc.testkit';
-import { runFlow } from './combatEffects';
+import { runFlow } from './effets/effets';
 import { cleDeFixture } from './noyau.testkit';
 import { openPartyTest } from './rollSeam';
 import { routeTriggeredTest } from './combat/triggeredTest';

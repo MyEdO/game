@@ -9,10 +9,10 @@
  *   M = modale influençable (`startCascade`, propriétaire = l'acteur humain) ;
  *   V = étape visible-lançable MJ (`startCascade`, propriétaire = le siège `gmSeat` — un `actorId`
  *       d'ennemi EN BATAILLE via `seatOwns` (`sieges.ts`), une étape MONDE sans acteur via
- *       le marqueur `CascadeStep.worldOwner` + le sentinel `WORLD_STEP_OWNER` (`pendings.ts`), Ronde 1) ;
+ *       le marqueur `CascadeStep.worldOwner` + le sentinel `WORLD_STEP_OWNER` (`pendings/cascade.ts`), Ronde 1) ;
  *   I = inline-PV (`runCascadeImmediate`, aucune influence, conséquence appliquée d'office).
  * Consommé (mesure du 2026-08-04) par SIX flux : `innFlow`, `landMarketFlow`, `merchantFlow`,
- * `portFlow`, `seaVoyageFlow`, `tavernFlow`. Les autres flux hors-combat — activités d'interlude,
+ * `portFlow`, `voyageEnMer/`, `tavernFlow`. Les autres flux hors-combat — activités d'interlude,
  * entretien, voyage terrestre et fluvial — n'appellent PAS la porte : leur population est inventoriée
  * dans `docs/registre-jets.md` (#1066). La garde d'exclusivité `roll-seam-exclusivity-guard.test.ts`
  * (#274) verrouille l'usage.
@@ -43,10 +43,22 @@ import { modulationDeLaFiche } from '../engine/apportsDeLaFiche';
 import type { PairedSense } from '../engine/ops';
 import type { SeuilDeSauvegarde } from '../engine/traits/dispatch';
 import type {
-  CascadeStep, CascadeStepMeta, BatchParticipant, CascadeAggregate, CascadeSecondRead, PendingCascade, CascadeTableDecl, CascadeTableResult, RevealEntry,
-  PendingDeviation, PendingBladeTrap, PendingCritSeverity, PendingMiscastStep, PendingMutationStep,
-  SeuilVerdict, PendingWardSave, PendingAbsorption, PendingCasseDArme, PendingDeuxJets, CascadeDeResult, OpposedFreeze, CandidatDuTest, JetDuGroupe, LigneDuCran,
-} from './pendings';
+  CascadeStep,
+  BatchParticipant,
+  CascadeAggregate,
+  CascadeSecondRead,
+  PendingCascade,
+  CascadeTableDecl,
+  CascadeTableResult,
+  SeuilVerdict,
+  CascadeDeResult,
+} from './pendings/cascade';
+import type { CascadeStepMeta } from './pendings/etape';
+import type { RevealEntry, PendingDeviation, PendingCritSeverity } from './pendings/critique';
+import type { PendingBladeTrap, PendingMiscastStep, PendingMutationStep, PendingDeuxJets } from './pendings/incident';
+import type { PendingWardSave, PendingAbsorption, PendingCasseDArme } from './pendings/suiteDuCoup';
+import type { OpposedFreeze } from './pendings/gels';
+import type { CandidatDuTest, JetDuGroupe, LigneDuCran } from './pendings/test';
 import type { BuiltCascadeStep } from './stepBrand';
 import type { PlayerText } from '../i18n/playerText';
 import { enchainementOuvert, PENDING_BY_JET, type HostJet } from './slotsDeJet';
@@ -109,7 +121,7 @@ import { piloteTientLeMonde } from './netOwnership';
 import { tenuParUnHumain, seatOwns, conduitParLeSiegeDuMonde } from './sieges';
 import { tirageVisible } from './netOwnership';
 import { porteurParId } from './monde/combatants';
-import { WORLD_STEP_OWNER } from './pendings';
+import { WORLD_STEP_OWNER } from './pendings/cascade';
 import { cadenceAuto, cadenceAutoCombat } from '../engine/cadence';
 import { resoluSousOrdres } from './voyageCadence';
 import { dataLabel } from '../data/schemas/dataLabel';
@@ -149,7 +161,7 @@ import type { MenaceId } from '../engine/menace';
 import { conditionsTenues } from './soldeDuJet';
 
 /** Agrégation d'un jet multi (porte/contresort/équipage) — SEULE variation de la famille multi.
- *  Canonique dans `pendings.ts` (`CascadeAggregate`, ré-exportée ici pour compat des call-sites du
+ *  Canonique dans `pendings/cascade.ts` (`CascadeAggregate`, ré-exportée ici pour compat des call-sites du
  *  seam) : `CascadeStep.participants` (Décision 4 cran 1) porte la MÊME union. */
 export type RollAggregate = CascadeAggregate;
 
@@ -945,7 +957,7 @@ function refusSansSujet(ou: string): undefined {
 }
 
 /** Résout un test skill/characteristic SIMPLE (mono, côté `actorId`) en `CascadeStep`
- *  prêt pour `startCascade`/`runCascadeImmediate` — calque `openSkillTest` (`combatEffects.ts`)
+ *  prêt pour `startCascade`/`runCascadeImmediate` — calque `openSkillTest` (`effets/testDuFlux.ts`)
  *  réduit au cas générique (pas de candidats/mod social : hors périmètre du seam Ronde 0). */
 function buildMonoStep(get: Get, req: RollRequest, kind: GenreDEtape, meta?: CascadeStepMeta): CascadeStep | undefined {
   const { catalogue: cat } = get();
@@ -2030,7 +2042,7 @@ export const deEnSilence = (get: Get, spec: DiceSpec): number | undefined => (ti
  *
  * Le COMPTEUR MONOTONE de la séquence (`PendingCascade.seq`) est versé dans l'id : c'est lui qui rend
  * l'étape UNIQUE, et c'est donc cet id qui sert d'identité à une grappe de dés
- * (`noyau/combatEffects.groupeDe`). Un compteur, jamais la longueur du tableau : celle-ci recule à
+ * (`noyau/effets/ops.groupeDe`). Un compteur, jamais la longueur du tableau : celle-ci recule à
  * chaque troncature, et re-servirait l'id d'une étape survivante.
  */
 export function pushDie(set: Set, spec: DieStepSpec, purpose: PendingCascade['purpose'] | ((s: Jeu) => PendingCascade['purpose'])): void {

@@ -19,7 +19,7 @@ import { lancementDuScenario } from '../scenes/test-scenarios/_shared';
 import { heroDuDuel, donnerUnTourNeuf, MELEE } from './combatDeTest.testkit';
 import { catalogueDuBanc, JEU_DE_TEST, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
 import { actionGate, offresDeLActif } from './actionRegistry';
-import { applyEffects } from './combatEffects';
+import { applyEffects } from './effets/effets';
 import { reculPerturbant, displaceSmaller } from './combatPlacement';
 import { attackEnv } from './combat/environnement';
 import { crochetDePoussee } from './combat/enchainement';

@@ -11,7 +11,7 @@
  */
 import { dialogueChoiceSchema } from '../data/schemas/defs-scenes/scene';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { zonesDeLEcran } from '../hote/ecran';
+import { zonesDeLEcran } from '../hote/ecran/ensemble';
 import { fenetreADessiner } from '../hote/gestes';
 import { projeter } from '../hote/projection';
 import { t } from '../i18n';

@@ -12,7 +12,7 @@ import { makeRNG } from '../engine/dice';
 import { effectiveChar } from '../engine/characteristics';
 import { chebyshev } from '../engine/grid';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { mainsNuesSiDesarme } from '../engine/items';
+import { mainsNuesSiDesarme } from '../engine/items/armesDuPorteur';
 import type { GameOp } from '../engine/ops';
 import { opsAuxDes } from '../engine/opsAuxDes.testkit';
 import { fearSourceFor } from '../engine/psychology';

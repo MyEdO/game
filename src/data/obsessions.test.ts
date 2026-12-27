@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
-import { attacherLaMutation } from '../engine/items';
+import { attacherLaMutation } from '../engine/items/usure';
 import { desEnSuite } from '../engine/dice.testkit';
 import { ciblePsy } from '../engine/psych/ciblage';
 import { LIVRE_DE_LA_PSYCHOLOGIE } from '../engine/psychologieDeTest.testkit';

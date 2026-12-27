@@ -13,7 +13,7 @@ import { entreeDe, type EntreeDuDataset } from '../data/schemas/catalogue/catalo
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { COND, hasCondition, poserLEtat, projeterLesEtats, removeActiveEffects, stacks, syncDerivedConditions } from '../engine/conditions';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { itemFromTrappingById } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
 import { evaluateMissile, type CastResult } from '../engine/magic';
 import { nomDe } from '../engine/nom';
 import { applyOps, opSansObjet, type GameOp } from '../engine/ops';

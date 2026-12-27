@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest';
 import { colon, colonieDeBanc, SALLE, SPECTACLE, REFUS_DE_LA_SALLE } from './colonie-lustrienne.testkit';
 import { tomberLesDes } from './cascade.testkit';
 import { pratiquer } from './interlude.testkit';
-import { refusDeLaComposition, brouillonDe } from './verdictsDInterlude';
+import { refusDeLaComposition, brouillonDe } from './verdictsDInterlude/composition';
 import type { Banc } from './banc.testkit';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 

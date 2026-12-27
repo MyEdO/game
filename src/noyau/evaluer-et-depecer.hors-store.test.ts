@@ -19,7 +19,7 @@ import { appraiseRefus } from './merchantFlow';
 import { reglageDuChoixDeFenetre } from './choixDeFenetre';
 import { fenetreDuButin } from './fenetreDuButin';
 import { gestesDeLObjet } from './gestesDeLObjet';
-import type { LootGear } from './pendings';
+import type { LootGear } from './pendings/butin';
 import { reglerUneRegleMaison } from '../hote/reglesMaison';
 import { intentAllowedFor } from './netOwnership';
 import { appliquerLIntentionDUnSiege } from './intentionsDeSiege';

@@ -6,18 +6,13 @@ import type { Get, Set } from './flowTypes';
 import type { Jeu } from './etat';
 import { estOpDePeriodeDeLEntreprise, gelerOpsCtx, type GameOp, type OpDIntermede, type OpsCtx } from '../engine/ops';
 import { activityById, objetDeLOuvrage, type ActivityDef } from '../engine/activities';
-import type { InterludeHeroState, LotDeCloture } from './interludeFlow';
-import {
-  activiteDOuvrage,
-  activitesDeLEntree,
-  activitesNettes,
-  coutDeLActivite,
-  modificateursDeLActivite,
-  offreDe,
-  rangeeDuModificateur,
-  type Chantier,
-  type VoieDeLOffre,
-} from './verdictsDInterlude';
+import type { InterludeHeroState, LotDeCloture } from './interlude/etat';
+import { activiteDOuvrage } from './verdictsDInterlude/accueil';
+import { activitesDeLEntree, coutDeLActivite, offreDe, type VoieDeLOffre } from './verdictsDInterlude/offre';
+import { activitesNettes } from './verdictsDInterlude/cloture';
+import { modificateursDeLActivite } from './verdictsDInterlude/periode';
+import { rangeeDuModificateur } from './verdictsDInterlude/tirage';
+import { type Chantier } from './verdictsDInterlude/ouvrages';
 import { nomDe, nomOuAbsence } from '../engine/nom';
 import {
   entreeDeFait,
@@ -28,14 +23,9 @@ import {
 } from '../engine/faits';
 import { entreeDeDonnee, entreeDeRefus, type EntreeDuJournal, type RaisonDuRefus, type SourceDuFait } from '../engine/journal';
 import { rangeesNommees } from '../data/effectTables';
-import {
-  objetLePlusPrecieux,
-  objetTenu,
-  prisesEntieres,
-  recomputeLoadout,
-  retirerLesUnites,
-  unitesDeLObjet,
-} from '../engine/items';
+import { objetLePlusPrecieux, prisesEntieres, retirerLesUnites, unitesDeLObjet } from '../engine/items/inventaire';
+import { objetTenu } from '../engine/items/gabarit';
+import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import { extendedTestStep } from '../engine/tests';
 import { getTestPolicy } from '../engine/testPolicy';
 import { degatsSubis, isRepairable, reprendreLObjet } from '../engine/repair';
@@ -55,13 +45,15 @@ import { garanti } from '../lib/garanti';
 import { conditionCtxDe, creditBourse, faitsDuMouvement } from './bourseFlow';
 import { acquitterLaFaveur, courtiserUnMecene, refusDeCourtiserUnMecene } from './favorFlow';
 import { faveursDe } from '../engine/favor';
-import { pushReveal } from './combatEffects';
+import { pushReveal } from './effets/journal';
 import { applyOpsDeLActivite } from './activityIssue';
 import { ecrireLExemplaire, ecrireLesPorteurs, exemplairesDuHeros, porteurDeLObjet } from './monde/carrier';
 import { ecrireActeur } from './monde/combatants';
 import { herosDeLInterlude, herosPlaces, membreParId } from './compagnies';
 import { pushStep, type CascadeApplier } from './cascade';
-import type { CascadeStep, Cloture, CommandeDOuvrage, ObjetEnJeu, PorteurDuFlow } from './pendings';
+import type { CascadeStep } from './pendings/cascade';
+import type { Cloture } from './pendings/cloture';
+import type { CommandeDOuvrage, ObjetEnJeu, PorteurDuFlow } from './pendings/dialogue';
 import { choiceStep } from './rollSeam';
 import { ouvrirLesNaissancesPuis } from './naissances';
 import { porteurDeLExecutant } from './creation/engagement';

@@ -3,7 +3,7 @@ export type { BargainOutcome } from '../engine/bargain';
 export { createHero } from '../engine/character';
 export { effectiveChar } from '../engine/characteristics';
 export { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
-export { attacherLaMutation } from '../engine/items';
+export { attacherLaMutation } from '../engine/items/usure';
 export { weaponFromTrait } from '../engine/creatureEquip';
 export { carriedFlows, evalCondition, flowEffects, racinesDeFlow, walkFlow, type Condition, type ConditionCtx } from '../engine/flowCore';
 export { idsDeTest } from '../engine/idsDeTest.testkit';

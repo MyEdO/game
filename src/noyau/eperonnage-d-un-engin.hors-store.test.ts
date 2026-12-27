@@ -15,7 +15,7 @@ import { avanceEtapeCascade, draineCascade, draineEtapes } from './cascade.testk
 import { apaiser, avancer, corpsDuBanc, homme, lancerLEngin, MENER, type Mise, poserLesEngins } from './enginQuiEperonne.testkit';
 import { appliquerLIntentionDUnSiege } from './intentionsDeSiege';
 import { franchirLeRound, jouerLeTourDeLIA, lancerLeRoundDu } from './ouvertureDuTour.testkit';
-import type { CascadeStep } from './pendings';
+import type { CascadeStep } from './pendings/cascade';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 
 poserLesEngins();

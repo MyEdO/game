@@ -25,10 +25,10 @@ import { deDeLaTableTiree, findTableEntryIndex, tableOuverte, type DeDeTable } f
 import { DE_DIX, type DiceSpec, type LancerUnDe } from './dice';
 import { etatDeLaJauge, jaugeDuCatalogue, scoreLu, type JaugesPortees } from './jauges';
 import type { Difficulty } from './types';
-import type { MeteoImposee } from '../data/schemas/grammaire/valeurs';
+import type { MeteoImposee } from '../data/schemas/grammaire/valeurs/meteo';
 import type { AggravationMeteo } from './ops';
 import type { Season } from './travelStages';
-import type { SignalDuPort } from '../data/schemas/defs/naval-ports';
+import type { SignalDuPort } from '../data/schemas/defs/mer/naval-ports';
 import { type CargoDef, type Voie, findCargoById, isTradeHubColumn, rollSeasonalCargo } from './cargo';
 import { tableTotale } from '../lib/tableTotale';
 import { navigationAerienne } from './airNavigation';

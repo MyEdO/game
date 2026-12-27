@@ -23,7 +23,7 @@ import type { Combatant, Difficulty, EffectSource } from '../engine/types';
 import { battleRng } from './battleRng';
 import { zoneCovers, zonesEnJeu } from './monde/zones';
 import { bonus, effectiveChar } from '../engine/characteristics';
-import { attacherLaMutation } from '../engine/items';
+import { attacherLaMutation } from '../engine/items/usure';
 import { sortirDeLaRencontre } from '../engine/conditions';
 import {
   corruptionThresholdExceeded,
@@ -59,7 +59,7 @@ import {
 } from '../data/schemas/catalogue/catalogue';
 import { natureDeMutationDe } from '../data/schemas/catalogue/mutations';
 import { TABLES_DE_CIBLES } from '../data/schemas/catalogue/obsessions';
-import { mutationKindSchema, tablesDeCiblesSchema, type TableDeCibles } from '../data/schemas/grammaire/valeurs';
+import { mutationKindSchema, tablesDeCiblesSchema, type TableDeCibles } from '../data/schemas/grammaire/valeurs/enums';
 import { combatStakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { careerLabelFor, libelleDeSpecSource, refLabel } from '../data/schemas/catalogue/libelles';
 import { libelleDeValeur } from '../data/schemas/grammaire/meta';
@@ -71,7 +71,9 @@ import { touchActors } from './combatOrParty';
 import { acteursEnJeu, autresDuLien, groupeEnJeu, inBattleId, porteurParId, possessionEnJeu } from './monde/combatants';
 import { placeDuHeros } from './compagnies';
 import { detruireLaPossession } from './possessionsFlow';
-import type { BatchParticipant, CascadeStep, ColonnesDeMutation, CorruptionDue, PendingCascade, PendingMutationStep } from './pendings';
+import type { BatchParticipant, CascadeStep, PendingCascade } from './pendings/cascade';
+import type { ColonnesDeMutation, PendingMutationStep } from './pendings/incident';
+import type { CorruptionDue } from './pendings/critique';
 import { testValue } from '../engine/skills';
 import { estJete } from '../engine/tests';
 import { applyOps, type OpsCtx, type SourceDExposition } from '../engine/ops';
@@ -79,7 +81,7 @@ import { partageLaCorruption } from '../engine/possession';
 import { type Applique, type FaitApplique, type FaitDeCorruption, type FaitDeReserve, entreeDeFait } from '../engine/faits';
 import { campOf } from '../engine/relations';
 import { nomDe } from '../engine/nom';
-import { pushReveal } from './combatEffects';
+import { pushReveal } from './effets/journal';
 import { emitCombatEvent } from './combatEvents';
 import { libelleDeLEntite } from './codex/humanize';
 import { jouerLeGainDeCorruption } from './triggeredEffects';
@@ -94,7 +96,7 @@ import { lanceDeuxFois } from '../engine/combatFeatures/dispatch';
 import type { CareerData } from '../data';
 import { type BuiltCascadeStep } from './stepBrand';
 import { pluriel, t } from '../i18n';
-import type { NatureDInfluence } from '../data/schemas/grammaire/valeurs';
+import type { NatureDInfluence } from '../data/schemas/grammaire/valeurs/enums';
 import { testDeRegle, type TestNomme } from '../engine/reglesChiffrees';
 import type { FragmentDeTables, GenreDEtape, PartDeTable } from './tablesPosees';
 import { debiterLaChance } from './reserveCommune';
@@ -135,7 +137,7 @@ function pousserLaBande(get: Get, set: Set, etape: BuiltCascadeStep | undefined)
 
 /**
  * LES CROCHETS DE CORRUPTION d'`applyOps` (`OpsCtx.onCorruption`, `OpsCtx.onCorruptionExposure`) — SOURCE UNIQUE,
- * installée aux portes qui tiennent l'état (`combatEffects.applyLeafOps`, `combatEffects.ctxRepris`, le contexte
+ * installée aux portes qui tiennent l'état (`effets/ops.applyLeafOps`, `effets/ops.ctxRepris`, le contexte
  * des effets déclenchés, les `applyOps` directs d'ops d'auteur). La cible arrive en argument, jamais capturée.
  *
  * L'exposition d'un porteur éligible tenu par un siège humain ouvre son

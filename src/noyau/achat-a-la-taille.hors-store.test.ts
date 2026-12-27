@@ -9,13 +9,14 @@ import type { LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.test
 import { bourseBrass, withBourseMoney } from '../engine/bourse';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { itemFromTrappingById, trappingDuCatalogue } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
+import { trappingDuCatalogue } from '../engine/items/naissance';
 import { fromBrass, toBrass } from '../engine/money';
 import type { SizeCategory } from '../engine/size';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { ID_DE_LA_COMPAGNIE_DU_GROUPE } from './compagnies';
 import { barterQuote, sellGain, type MerchantState } from './merchantFlow';
-import { prixDeLaCommande } from './verdictsDInterlude';
+import { prixDeLaCommande } from './verdictsDInterlude/inventions';
 
 const EPEE = 'epee-de-la-taille-temoin';
 const PRIX = 120;

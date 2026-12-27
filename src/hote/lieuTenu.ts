@@ -19,7 +19,7 @@ import {
 import { avecSigne } from '../lib/avecSigne';
 import { dire, enTete, listeEt, pluriel, t } from '../i18n';
 import { avecIcone, curseur, page, PREPARER, voiesDuNoyau, type TenueAuCommerce, type Voie } from './commerce';
-import type { ZonesDeLEcran } from './ecran';
+import type { ZonesDeLEcran } from './ecran/zones';
 import { bouton, boutonDuNoyau, choix, entite, jauge, ligne, puce, type Bouton, type Element, type Entite } from './elements';
 import { NOM_DE_VERBE } from './verbes.generated';
 

@@ -2,7 +2,7 @@
 import type { Flow } from '../data/schemas/defs-scenes/effets';
 import { garanti } from '../lib/garanti';
 import { jeuBranche } from './branchement';
-import { runFlow } from './combatEffects';
+import { runFlow } from './effets/effets';
 import { compagnieParId } from './compagnies';
 import type { Set } from './flowTypes';
 import type { Partie } from './partie';

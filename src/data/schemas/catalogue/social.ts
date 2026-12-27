@@ -1,5 +1,5 @@
-import type * as capricieux from '../defs/tableau-capricieux';
-import type * as reactionAuStatut from '../defs/reaction-au-statut';
+import type * as capricieux from '../defs/magie/tableau-capricieux';
+import type * as reactionAuStatut from '../defs/personnages/reaction-au-statut';
 import { deDeTirageDe } from '../rangees';
 import type { Catalogue } from './catalogue';
 

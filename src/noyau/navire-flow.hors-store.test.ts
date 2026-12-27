@@ -8,16 +8,11 @@ import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { seedBattleRng } from './battleRng';
 import { emptyScene } from './monde/scene';
 import type { WorldMap } from './worldMap';
-import { applyEffects, jouerFlowEntier, runFlow } from './combatEffects';
-import {
-    continueSeaDayAfterCascade,
-  devisDAmelioration,
-  finalizePortArrivalTo,
-  installerLAmelioration,
-  portCareenVessel,
-  reparerAuPort,
-  runSeaDay,
-} from './seaVoyageFlow';
+import { applyEffects, runFlow } from './effets/effets';
+import { jouerFlowEntier } from './effets/marche';
+import { continueSeaDayAfterCascade, finalizePortArrivalTo, runSeaDay } from './voyageEnMer/journee';
+import { devisDAmelioration, installerLAmelioration, portCareenVessel } from './voyageEnMer/chantier';
+import { reparerAuPort } from './voyageEnMer/reparationAuPort';
 import { quitterLeLieu } from './lieuFlow';
 import { navireVise, opsDeRetourDEquipage } from './navireOps';
 import { reparationMaritime } from '../engine/seaNavigation';
@@ -25,7 +20,7 @@ import { jouerLaFile, subirLesCritiques } from './critiqueDeNavire.testkit';
 import { setDesFixes } from '../engine/fixedDie';
 import { attendreLEvenementDePort, tirerLEvenementDePort, vivreLEscale } from './evenementDePort.testkit';
 import { findTableEntry } from '../engine/tables';
-import { WORLD_STEP_OWNER } from './pendings';
+import { WORLD_STEP_OWNER } from './pendings/cascade';
 import { heroFaceAUnEnnemi } from './combatDeTest.testkit';
 import { testScene } from '../scenes/test-fixture';
 import {
@@ -57,7 +52,7 @@ import type { SeaEventDef } from '../engine/seaVoyage';
 import { lierLesTirages, tiragesDuFlow, type Flow } from '../engine/flowCore';
 import type { Effect } from '../data/schemas/defs-scenes/effets';
 import type { Combatant, Difficulty } from '../engine/types';
-import { itemFromTrappingById } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
 import { nombreDInscrits, perdreUnMembreDuBord, posteDuMembre, shipboardSouls } from './shipCrew';
 import { t } from '../i18n';
 import { weeklyCrewWageBrass } from '../engine/crewMorale';
@@ -1695,7 +1690,7 @@ describe('Combat en mer à issue (#1652 lot 8 — MDG 15 l.136, l.138, l.146)', 
     expect(get().journal).toContainEqual({ sorte: 'consequencePerdue', source: { libelle: 'Monstre marin' }, absent: 'navire' });
   });
 
-  /** MUTATION : inverser `absent` (`adjustVessel`, `combatEffects.ts`) — l'entrée attendue manque. */
+  /** MUTATION : inverser `absent` (`adjustVessel`, `effets/`) — l'entrée attendue manque. */
   it('un ajustement du navire sans navire de campagne : la conséquence perdue se dit, navire absent (#4574)', () => {
     set({ vessel: null, journal: [] });
     applyEffects(get, set, [{ type: 'adjustVessel', morale: 5 }]);
@@ -1789,7 +1784,7 @@ describe('Événements laissés au MJ et marché du port (#1652 lot 9 — MDG 15
     });
 
   /** C3 (#7079) — MUTATIONS : rétablir la ligne du tirage avant la fiche, désigner l'évènement sous une autre catégorie que
-   *  `seaPortEvents`, ou sous un autre évènement que celui tiré (seaVoyageFlow.ts, `jouerLEvenementDePort`). */
+   *  `seaPortEvents`, ou sous un autre évènement que celui tiré (voyageEnMer/escale.ts, `jouerLEvenementDePort`). */
   it.each([1, 9])('l’évènement de port tiré (d10 à %i) ouvre l’escale par sa fiche, sa prose lue au Codex (#4574)', (d10) => {
     poserLaTableDePort(null);
     const { catalogue, vessel } = get();
@@ -1817,7 +1812,7 @@ describe('Événements laissés au MJ et marché du port (#1652 lot 9 — MDG 15
     expect(get().vessel!.commissions).toBeUndefined();
   });
 
-  /** MUTATION : livrer la commission sans son port (`accosterLeNavire`, seaVoyageFlow.ts). I-L6.1 (#6869) */
+  /** MUTATION : livrer la commission sans son port (`accosterLeNavire`, voyageEnMer/escale.ts). I-L6.1 (#6869) */
   it('C10-d — la commission livrée se lève sur la coque avec son port, puis l’argent de chaque héros crédité par tête (MDG 15 l.260)', () => {
     escale('offre-de-mission');
     avanceEtapeCascade(get, undefined, () => 'oui');
@@ -1906,7 +1901,7 @@ describe('Événements laissés au MJ et marché du port (#1652 lot 9 — MDG 15
     expect(poser('ancre', 7)).toEqual({ jours: 7 });
   });
 
-  /** MUTATION : désigner l'Amélioration dans `traits` (`installerLAmelioration`, seaVoyageFlow.ts). I-L6.2 (#6869) */
+  /** MUTATION : désigner l'Amélioration dans `traits` (`installerLAmelioration`, voyageEnMer/chantier.ts). I-L6.2 (#6869) */
   it('C10-c — l’Amélioration installée se désigne dans `navalTraits`, puis l’argent de chaque héros débité (MDG 12 l.199)', () => {
     escale(null);
     const [payeur] = get().party;

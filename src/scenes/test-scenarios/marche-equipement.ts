@@ -7,7 +7,10 @@
  */
 import type { FabriqueDId } from '../../engine/fabriqueDId';
 import { heroDeFiche, type FicheDeHeros } from '../../engine/heroDeFiche';
-import { contexteDeNaissanceDObjet, itemFromTrappingById, itemFromGive, recomputeLoadout } from '../../engine/items';
+import { contexteDeNaissanceDObjet } from '../../engine/items/naissance';
+import { itemFromTrappingById } from '../../engine/items/gabarit';
+import { itemFromGive } from '../../engine/items/don';
+import { recomputeLoadout } from '../../engine/items/armesDuPorteur';
 import { especeDApparence } from '../../engine/authoringAppearance';
 import { Combatant } from '../../engine/types';
 import { effetDArgentDuGroupe, flowFromEffects } from '../../noyau/monde/flow';

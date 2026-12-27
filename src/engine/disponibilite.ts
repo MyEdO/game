@@ -3,7 +3,7 @@ import { DE_CENT, tirer, type DiceSpec, type LancerUnDe, type QuantiteTiree } fr
 import { AVAILABILITIES, type Availability, type TestedAvailability } from './types';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
-import { dispoPctAvailabilitySchema, type Settlement } from '../data/schemas/grammaire/valeurs';
+import { dispoPctAvailabilitySchema, type Settlement } from '../data/schemas/grammaire/valeurs/enums';
 import { dataLabel } from '../data/schemas/dataLabel';
 import type { RaisonDuRefus } from './journal';
 import { garanti } from '../lib/garanti';

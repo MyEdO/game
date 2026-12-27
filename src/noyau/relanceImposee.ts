@@ -2,7 +2,7 @@
  *  une fois par jet ; sous `jusqua`, le plus bas des dés d'un porteur sans Chance se relance d'office. LDB 48 l.197 ; LDB 17 l.23 ; LDB 12 l.40 ; CRB 072 l.130 */
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { Jeu } from './etat';
-import type { CascadeStep } from './pendings';
+import type { CascadeStep } from './pendings/cascade';
 import type { Combatant } from '../engine/types';
 import { cadenceAuto } from '../engine/cadence';
 import { catalogueDu } from '../engine/catalogueDu';

@@ -6,28 +6,25 @@ import type { HitLocation } from './localisations';
 import { t } from '../i18n';
 import { avecSigne } from '../lib/avecSigne';
 import type { EntreeDe } from '../data/schemas/datasets';
-import type * as structuresDef from '../data/schemas/defs/structures';
-import type * as vehiclesDef from '../data/schemas/defs/vehicles';
+import type * as structuresDef from '../data/schemas/defs/combat/structures';
+import type * as vehiclesDef from '../data/schemas/defs/voyage/vehicles';
 import type { NonAffichable, PlayerText } from '../i18n/playerText';
 import type { DiceSpec } from './dice';
 import type { Duration } from './duration';
 import type { ExposureLevel } from './corruption';
 import type { ConsumableDuration } from './consumables';
 import type { CritTestNode } from '../data/criticals';
-import type { ReachId, ProprietesIntrinsequesDObjet, ProprietesIntrinsequesDArme } from './items';
+import type { ReachId, ProprietesIntrinsequesDObjet, ProprietesIntrinsequesDArme } from './items/arme';
 import type { CodexTarget, ModProvenance, RangeeDe } from './ruleRefs';
 import type { WallSide as WallSideCanon } from '../data/schemas/grammaire/arete';
 import type { ArmourBypass, ParadeDeCorruption, SujetDuJet } from '../data/schemas/grammaire/mecanique/valeursDOp';
 import type { RefDeLieu } from '../data/schemas/grammaire/lieu';
 import type { Id, RefDesignee } from '../data/schemas/grammaire/ref';
-import type {
-  CibleEtendue,
-  EssaiDArmure,
-  ModeDeTouche,
-  EffetDurableId,
-  NatureDeMention,
-  PreparationId,
-} from '../data/schemas/grammaire/valeurs';
+import type { CibleEtendue } from '../data/schemas/grammaire/valeurs/plages';
+import type { EssaiDArmure } from '../data/schemas/grammaire/valeurs/armure';
+import type { ModeDeTouche } from '../data/schemas/grammaire/valeurs/combat';
+import type { EffetDurableId, PreparationId } from '../data/schemas/grammaire/valeurs/enums';
+import type { NatureDeMention } from '../data/schemas/grammaire/valeurs/monnaie';
 import type { GenreDeDeuxJets } from './combatFeatures/types';
 import type { DotationDeMention } from '../data/schemas/grammaire/reference';
 import type { StagePosting } from './activities';
@@ -57,7 +54,7 @@ declare const MAXIMUM_DES_BLESSURES: unique symbol;
  */
 export type MaximumDesBlessures = number & { readonly [MAXIMUM_DES_BLESSURES]: true };
 
-/** Libellés d'AFFICHAGE de l'axe d'Allonge, PAR id d'axe (`ReachId`, `engine/items.ts` —
+/** Libellés d'AFFICHAGE de l'axe d'Allonge, PAR id d'axe (`ReachId`, `engine/items/arme.ts` —
  *  LDB 62 l.156-164). Toute LOGIQUE d'Allonge passe par `reachIdOf`/`reachRankOf`, jamais par ce libellé. */
 export const REACH_LABELS = {
   personnelle: 'Personnelle',
@@ -166,7 +163,7 @@ export function locationLabel(loc: HitLocation, shape: BodyShape = 'humanoide'):
 }
 
 /** Paliers de Disponibilité, dans l'ordre IMPRIMÉ par le tableau (LDB 59 « Disponibilité »). Tuple
- *  RUNTIME : les schémas zod le consomment tel quel (`availabilitySchema`, `src/data/schemas/grammaire/valeurs.ts`),
+ *  RUNTIME : les schémas zod le consomment tel quel (`availabilitySchema`, `src/data/schemas/grammaire/valeurs/enums.ts`),
  *  donc la donnée et le type ne peuvent plus diverger d'un palier. L'ORDRE porte l'échelle de rareté
  *  (indice 0 = le plus courant) : le Troc (`LDB 59 l.66-76`) et la « Baisse des prix » (`l.60`) s'y
  *  indexent, l'artisanat y décale d'un cran (`craftEconomy`) — aucune échelle recopiée à côté. */
@@ -497,7 +494,7 @@ export interface Weapon extends ProprietesIntrinsequesDArme {
   /** Caractéristique de résolution ALTERNATIVE du Test d'attaque, à la place de CC (mêlée)/CT (distance)
    *  par défaut (ADE II 8 l.233 : « Toutes les machines de guerre... utilisent... Projectiles [Machine
    *  de guerre], à l'exception du bélier, qui utilise Force »). DÉRIVÉ (jamais un id en dur) de la SEULE arme
-   *  de mêlée du Groupe `machine-de-guerre` (`warMachineResolveChar`, engine/items.ts) — absent = résolution
+   *  de mêlée du Groupe `machine-de-guerre` (`warMachineResolveChar`, engine/items/lots.ts) — absent = résolution
    *  normale par `kind` (`combatValue`). Runtime-only : aucun champ JSON correspondant (schéma figé). */
   resolveChar?: CharKey;
   /** Machine de guerre ADE II tirée en Équipe INCOMPLÈTE (ch.08 l.233) — 3ᵉ courbe de sous-effectif,
@@ -517,7 +514,7 @@ export interface Weapon extends ProprietesIntrinsequesDArme {
   // à distance elles gèrent chacune leur propre rechargement et munition »).
   // L'état vit donc sur l'INSTANCE d'arme (`Combatant.weapons[i]`), jamais sur le combattant ; une pièce
   // d'artillerie SERVIE porte le sien sur `ShipPoste`. Source unique de lecture/écriture :
-  // `loadRegister`/`loadWeapon`/`unloadWeapon` (engine/items.ts). Préservé au re-dérivage du set
+  // `loadRegister`/`loadWeapon`/`unloadWeapon` (engine/items/munitions.ts). Préservé au re-dérivage du set
   // (`recomputeLoadout`, par uid).
   /** Munition CHOISIE pour le prochain chargement de CETTE arme (uid d'un ItemInstance `kind 'ammo'`). */
   ammoUid?: string;
@@ -1107,7 +1104,7 @@ export interface ActiveEffect {
   /** Instance de symptôme OCTROYÉE sans maladie par cet effet (op `grantSymptom` sans `disease`), lue tant que l'effet
    *  dure par la porte des symptômes actifs `activeSymptoms`, comme `grantedTalent` par `effectiveTalents`. CRB 040 l.7 ;
    *  CRB 031 l.92-94 */
-  grantedSymptom?: import('../data/schemas/defs/maladies').DiseaseSymptom;
+  grantedSymptom?: import('../data/schemas/defs/sante/maladies').DiseaseSymptom;
   /** DURÉE d'un enchantement d'arme (op `augmentWeapon`) : l'enchant vit sur l'OBJET
    *  (`ItemInstance.enchants`, replié dans l'arme par `recomputeLoadout`) ; cet effet ne porte que sa
    *  durée + la réf de l'enchant à retirer à l'expiration (`dropExpiredGrantedWeapons`). Calqué sur
@@ -1446,7 +1443,7 @@ export interface Trauma {
    *  (Fausse jambe : « ignorer 1 Point de Mouvement perdu »). L'Esquive se réapprend SÉPARÉMENT pour 200 PX
    *  (LDB 73) : `ItemInstance.prosthesisTrained` (posé par `entrainerLaProthese`, noyau/partyFlow.ts) élève l'effet
    *  de CETTE prothèse à `'all'` pour `prosthesisCancels` (trauma.ts), sans changer `cancels` en donnée. */
-  prosthesis?: import('zod').z.input<typeof import('../data/schemas/defs/traumas').protheseSchema>[];
+  prosthesis?: import('zod').z.input<typeof import('../data/schemas/defs/combat/traumas').protheseSchema>[];
   /** Nombre d'éléments perdus pour une séquelle CUMULATIVE par comptage (LDB 18) : doigts (−5/doigt, 4+ →
    *  règle de la main, l.251/263) ou dents (−1 Soc/paire, l.247). Fusionné à chaque nouvelle perte. */
   count?: number;
@@ -1938,7 +1935,7 @@ export type Destinee = { nature: 'proposee' | 'convenue'; texte: string } | { na
 
 /** Un enfant conçu : la minute de sa conception, son terme, l'autre parent (nommé au jour de la conception), l'id de sa mère, puis,
  *  né, la minute de sa naissance et son sexe. LDB 43 l.50 */
-export interface Enfant { concuLe: number; terme: number; avec: { id: string; nom: import('../i18n/playerText').PlayerText }; mere: string; neLe?: number; sexe?: import('../data/schemas/grammaire/valeurs').Sexe }
+export interface Enfant { concuLe: number; terme: number; avec: { id: string; nom: import('../i18n/playerText').PlayerText }; mere: string; neLe?: number; sexe?: import('../data/schemas/grammaire/valeurs/apparence').Sexe }
 
 export interface Combatant {
   id: string;
@@ -1979,7 +1976,7 @@ export interface Combatant {
    *  ce Test… le MJ pourra imposer de -1 à -5 DR sur le Test d'équipage ») — AUTHORÉ par le scénario sur le
    *  Combattant-coque (le contenu est de la donnée, pas du code) ; lu CLAMPÉ à [-5, 0] par `shipSaboteurDR`
    *  et appliqué au total du Test d'équipage EN COMBAT (`combatSlice.openCrewTestPending`) comme du Test
-   *  d'équipage de VOYAGE (Progression, Orientation… `seaVoyageFlow.buildVoyageCrewStep`, #214) — en
+   *  d'équipage de VOYAGE (Progression, Orientation… `voyageEnMer/equipage.buildVoyageCrewStep`, #214) — en
    *  voyage, la valeur vient de `CampaignVessel.saboteurDR`, recopiée sur la coque de trajet (`voyageShip`). */
   saboteurDR?: number;
   /** Coque/navire : Encombrement de la CARGAISON en cale (MDG 12 l.70-77) — recopié de `CampaignVessel.cargo`
@@ -2328,7 +2325,7 @@ export interface Combatant {
    *  Exténué. Posé par l'Effet d'éditeur `inflictNightmares` (assigné par l'auteur, jamais inventé). */
   nightmares?: boolean;
   /** Les pertes de Caractéristique qui se regagnent (`charDamage.regain`), `reste` à regagner. LRCC 23 l.303 */
-  caracteristiquesPerdues?: { characteristic: CharKey; reste: number; regain: import('../data/schemas/grammaire/valeurs').RegainDeCaracteristique }[];
+  caracteristiquesPerdues?: { characteristic: CharKey; reste: number; regain: import('../data/schemas/grammaire/valeurs/des').RegainDeCaracteristique }[];
   /** La minute où finit le soin qu'il donne ou reçoit (`ScheduledEffect.interruptible`), levée par toute Blessure perdue. LDB 43 l.20 */
   soinJusqua?: number;
   /** CRB 038 l.31. Perte réelle encore sans soin depuis la dernière clôture de journée. */
@@ -2655,7 +2652,7 @@ export type Difficulty =
 
 /** Les QUATRE Difficultés que la colonne « Pénalité de Couvert » d'une Structure peut porter
  *  (`AA 10 l.28-51`), dans l'ordre croissant de protection. Canon UNIQUE : `couvertDifficultySchema`
- *  (`schemas/grammaire/valeurs.ts`) en dérive, `CoverClass` leur répond un pour un (`engine/cover.ts`). */
+ *  (`schemas/grammaire/valeurs/difficulte.ts`) en dérive, `CoverClass` leur répond un pour un (`engine/cover.ts`). */
 export const COUVERT_DIFFICULTES = ['intermediaire', 'complexe', 'difficile', 'tresDifficile'] as const satisfies readonly Difficulty[];
 export type CouvertDifficulty = (typeof COUVERT_DIFFICULTES)[number];
 
@@ -2767,7 +2764,7 @@ export interface JetonDInversion extends SujetDuJet {
 /** FORME DÉCLARÉE d'un texte d'ENJEU (#1117) : `verbatim` = contigu au Source, bloc par bloc ;
  *  `descripteur` = assemblage mécanique assumé, qui doit alors nommer son foyer de règle. Tuple
  *  RUNTIME posé ICI (module FEUILLE que `src/data` importe déjà) : les 6 schémas zod d'enjeu le
- *  consomment tel quel (`stakeFormSchema`, `src/data/schemas/grammaire/valeurs.ts`) et les déclarations TS
+ *  consomment tel quel (`stakeFormSchema`, `src/data/schemas/grammaire/valeurs/enjeu.ts`) et les déclarations TS
  *  référencent `StakeForm` — un palier de plus ne peut pas atterrir d'un seul côté. */
 export const STAKE_FORMS = ['verbatim', 'descripteur'] as const;
 /** Forme déclarée d'un enjeu — union FERMÉE dérivée de `STAKE_FORMS`. */

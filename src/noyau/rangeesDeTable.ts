@@ -2,7 +2,7 @@
  * Le joueur UNIQUE d'une rangée tirée d'une table d'effets (`tables.json`) : ses ops du MONDE une fois
  * (`jouerLesOpsDuMonde`), ses ops de feuille sur chaque héros visé ou, quand l'étape lie une bête, sur elle, puis sa
  * `consequence` sous le porteur que nomme le site qui tire (`PorteurDeLaRangee`). Composé par l'intermède
- * (`noyau/interludeFlow.ts`), par les tables de la nuit (`noyau/restFlow.ts`) et par les rencontres de voyage
+ * (`noyau/interlude/`), par les tables de la nuit (`noyau/restFlow.ts`) et par les rencontres de voyage
  * (`noyau/rencontresDeVoyage.ts`). LDB 22 l.5 ; LDB 66 l.26 ; CRB 046 l.5 ; CRB 047 l.5 ; AA 09 l.15 ; EDOC 08 l.182-233 ; LDB 51 l.208
  */
 import type { Applique } from '../engine/faits';
@@ -10,11 +10,13 @@ import type { GameOp } from '../engine/ops';
 import type { Combatant } from '../engine/types';
 import { garanti } from '../lib/garanti';
 import { touchActors } from './combatOrParty';
-import { MAIN_RENDUE, applyEffects, applyLeafOps, jouerFlowEntier, runFlow } from './combatEffects';
+import { MAIN_RENDUE, jouerFlowEntier } from './effets/marche';
+import { applyEffects, runFlow } from './effets/effets';
+import { applyLeafOps } from './effets/ops';
 import type { Get, Set } from './flowTypes';
 import { porteurParId } from './monde/combatants';
 import { jouerLesOpsDuMonde } from './opsDuMonde';
-import { consequenceDeLaRangee } from './verdictsDInterlude';
+import { consequenceDeLaRangee } from './verdictsDInterlude/tirage';
 
 /** Une rangée de table d'effets : son id stable, son libellé, ses ops et sa conséquence. */
 type Rangee = Parameters<typeof consequenceDeLaRangee>[0] & { label?: string; ops: readonly GameOp[] };

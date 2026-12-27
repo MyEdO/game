@@ -24,7 +24,7 @@ import { bonus, effectiveChar } from '../engine/characteristics';
 import { skillCharacteristicById } from '../engine/character';
 import { newDraft, withCareer, withSpecies } from './creation/brouillon';
 import { brouillonAuxJets } from './creation/remplir.testkit';
-import type { CascadeStep } from './pendings';
+import type { CascadeStep } from './pendings/cascade';
 import type { Combatant } from '../engine/types';
 
 const CULTE = 'carriere-a-mutation-de-fixture';

@@ -5,7 +5,7 @@
  */
 import type { ActivityDef } from '../engine/activities';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
-import type { Sexe } from '../data/schemas/grammaire/valeurs';
+import type { Sexe } from '../data/schemas/grammaire/valeurs/apparence';
 import type { Id } from '../data/schemas/grammaire/ref';
 import type { IdDuJeu, Livre, LivreVide } from '../data/schemas/catalogue/composition';
 import { versionDesDatasets } from '../data/versionDataset';
@@ -18,7 +18,7 @@ import { carriereSousLEdition } from '../data/schemas/catalogue/carrieresAleatoi
 import type { IdDeProfil } from './designations';
 import type { WorldMap } from './worldMap';
 import type { ButDeCampagne, RaisonDuRefus } from '../engine/journal';
-import { allureRefusee } from './tourDeCampagne';
+import { allureRefusee } from './tourDeCampagne/ordres';
 import type { SorteDePreparatif } from './preparatifs';
 
 /** Une recrue de la création : sa carrière, son espèce (absente : celle que la création choisit), le plan qu'elle suit, le
@@ -58,7 +58,7 @@ export interface ProfilDeCompagnie<out L extends Livre = LivreVide> {
   recompense: TermeDeBareme;
   /** Les recrues que la compagnie engage au plus à une période (`jouerLesToursDesCompagnies`) ; absent : une. MyEdO/game#5215 */
   renforts?: number;
-  /** Les engins de siège avec lesquels la compagnie est posée ou levée (`poserUneCompagnie`, `noyau/tourDeCampagne.ts`) ;
+  /** Les engins de siège avec lesquels la compagnie est posée ou levée (`poserUneCompagnie`, `noyau/tourDeCampagne/levees.ts`) ;
    *  absent : aucun. MyEdO/game#7632 */
   engins?: readonly IdDuJeu<'engin', L>[];
   /** Les véhicules avec lesquels elle l'est aussi, où charger ses cargaisons ; absent : aucun. MyEdO/game#7625 */
@@ -70,7 +70,7 @@ export interface ProfilDeCompagnie<out L extends Livre = LivreVide> {
    *  (`metiersAccueillis`, `noyau/besoinsDeCompagnie.ts`) ; absent : aucun. MyEdO/game#7781 */
   accueille?: readonly IdDuJeu<'career', L>[];
   /** Absent : la compagnie tient à chaque tour de campagne. Les ordres que l'IA lui donne (`ordreDeLIA`,
-   *  `noyau/tourDeCampagne.ts`) : le poids de chacun de ses buts hors `replier`, sa portée en km, l'allure de ses marches,
+   *  `noyau/tourDeCampagne/forces.ts`) : le poids de chacun de ses buts hors `replier`, sa portée en km, l'allure de ses marches,
    *  en heures de route par jour (absente : la base de la carte), et la fraction de son effectif sous laquelle ses vivants
    *  la font se replier (`seuilDeRepli`, absente : jamais), ce qu'elle se procure avant de marcher, le plus pressant
    *  d'abord (`preparation`, absente : rien), les postes de sa route

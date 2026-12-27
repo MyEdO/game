@@ -71,7 +71,7 @@ import { garanti } from '../lib/garanti';
 import { bouton, type Jeu, type PanneauDeLHote } from './elements';
 import { chefPretALaTete, comptesDeLaFondation, zonesDeLaFondation, type ZonesDeLaFondation } from './fondation';
 import { jouerLAppel } from './geste';
-import { zonesDeLEcran } from './ecran';
+import { zonesDeLEcran } from './ecran/ensemble';
 import { fenetreADessiner } from './gestes';
 import {
   jouerLeJeu,

@@ -2,7 +2,7 @@
 // design-cylindre-couche.md`, décision 3) : aucun code de `src/**` ni de `scripts/**` ne BRANCHE sur
 // la valeur `cylinder` du discriminant `kind` hors du SOCLE, `src/data/schemas/props.types.ts`
 // (`polygonesDePrimitive`, `empriseLocaleM`, `erreursDePrimitive`). Le schéma
-// (`src/data/schemas/defs/props.ts`) DÉCLARE la forme par `z.literal`, il ne branche pas dessus. Une
+// (`src/data/schemas/defs/scene/props.ts`) DÉCLARE la forme par `z.literal`, il ne branche pas dessus. Une
 // emprise, une hauteur ou une demi-largeur relue sur `radiusM`/`longueurM` suppose un axe ; elle se
 // lit sur la géométrie unique (`empriseLocaleM`, `polygonesDePrimitive`).
 // Banc et balayage : `src/data/cylindre-hors-socle-guard.test.ts`.

@@ -16,7 +16,7 @@ import { imposerLesD100 } from './battleRng.testkit';
 import { catalogueAvec, depense, remplacerLesEntrees, reserve } from '../data/catalogueAvec.testkit';
 import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
 import { composer } from '../data/schemas/catalogue/catalogue';
-import { runFlow } from './combatEffects';
+import { runFlow } from './effets/effets';
 import { EMPTY_FLOW } from '../engine/flowCore';
 import { testFlow } from './monde/flow';
 import { JEU_DE_TEST_5E } from './banc.testkit';
@@ -26,7 +26,8 @@ import { tablesDuJeu } from './tablesDuJeu';
 import { bandStep, monoStep, type BandSpec } from './rollSeam';
 import type { BuiltCascadeStep } from './stepBrand';
 import { combatStakeRef } from '../data';
-import type { BatchParticipant, CascadeRoll, CascadeSecondRead, CascadeStep, CascadeStepMeta } from './pendings';
+import type { BatchParticipant, CascadeRoll, CascadeSecondRead, CascadeStep } from './pendings/cascade';
+import type { CascadeStepMeta } from './pendings/etape';
 import type { Combatant, LigneDeSource } from '../engine/types';
 import type { TestDesigne } from '../engine/skills';
 

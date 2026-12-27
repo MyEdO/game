@@ -15,7 +15,7 @@ import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue
 import type { Combatant } from '../../engine/types';
 import { sonParvient } from '../../engine/voix';
 import type { PlayerText } from '../../i18n/playerText';
-import { drainPendingLog } from '../combatEffects';
+import { drainPendingLog } from '../effets/journal';
 import { emitCombatEvent } from '../combatEvents';
 import { ev, prolonger } from '../combatLog';
 import type { Get, Set as SetFn } from '../flowTypes';

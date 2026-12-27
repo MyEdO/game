@@ -10,12 +10,12 @@ import { catalogueAvec } from '../../data/catalogueAvec.testkit';
 import { bibliothequeDe, collectionDuCatalogue, entreeDuCoeurDe } from '../../data/schemas/catalogue/catalogue';
 import { catalogueDeTest, type LivreDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import { levelsForCareer } from '../../data/schemas/catalogue/porteurs';
-import { file as fichierDesCaracteristiques } from '../../data/schemas/defs/characteristics';
-import { file as fichierDesEtats } from '../../data/schemas/defs/etats';
-import { file as fichierDesManoeuvres } from '../../data/schemas/defs/maneuvers';
-import { file as fichierDesCompetences } from '../../data/schemas/defs/skills';
-import { file as fichierDesTalents } from '../../data/schemas/defs/talents';
-import { file as fichierDesTraits } from '../../data/schemas/defs/traits';
+import { file as fichierDesCaracteristiques } from '../../data/schemas/defs/personnages/characteristics';
+import { file as fichierDesEtats } from '../../data/schemas/defs/combat/etats';
+import { file as fichierDesManoeuvres } from '../../data/schemas/defs/creatures/maneuvers';
+import { file as fichierDesCompetences } from '../../data/schemas/defs/personnages/skills';
+import { file as fichierDesTalents } from '../../data/schemas/defs/personnages/talents';
+import { file as fichierDesTraits } from '../../data/schemas/defs/creatures/traits';
 
 /** Un groupe inverse de catégorie `cat` contient-il `label` ? */
 const groupHas = (groups: ReturnType<typeof reverseGroups>, cat: string, label: string): boolean =>

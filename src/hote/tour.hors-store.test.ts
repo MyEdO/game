@@ -42,13 +42,14 @@ import { heros } from '../noyau/herosDeRencontre.testkit';
 import { BETE_DE_FIXTURE, LIVRE_DE_LA_BETE } from '../noyau/betesDeFixture.testkit';
 import { bus, EVT } from '../noyau/bus';
 import { jeuBranche } from '../noyau/branchement';
-import { runFlow } from '../noyau/combatEffects';
+import { runFlow } from '../noyau/effets/effets';
 import { garanti } from '../lib/garanti';
 import type { EntreeDuJournal } from '../engine/journal';
 import { initialNet } from '../noyau/etat';
 import { preferenceDef } from '../noyau/preferences';
 import { t } from '../i18n';
-import { partieDeLaRencontre, rapportDeLaRencontre, type RapportDeRencontre, type ReglageDuTour } from '../noyau/tourDeCampagne';
+import { partieDeLaRencontre, rapportDeLaRencontre, type RapportDeRencontre } from '../noyau/tourDeCampagne/rencontre';
+import { type ReglageDuTour } from '../noyau/tourDeCampagne/etat';
 import { sceneAuteurDuRegistre } from '../noyau';
 import type { GameOp } from '../engine/ops';
 import { toBrass } from '../engine/money';
@@ -570,7 +571,7 @@ describe('la rencontre du groupe, jouée par l’hôte (MyEdO/game#5221, plan du
     }
   });
 
-  /** MUTATIONS (`rendreLaRencontre`, `noyau/tourDeCampagne.ts`) : `flags: rapport.flags`, puis les `flags` des compagnies
+  /** MUTATIONS (`rendreLaRencontre`, `noyau/tourDeCampagne/rendu.ts`) : `flags: rapport.flags`, puis les `flags` des compagnies
    *  rendues, non écrits — rouges. */
   it('un drapeau posé pendant la rencontre du groupe revient à la partie, celui d’un Garde à sa compagnie (#7122)', () => {
     const { o, gardes } = partieDuGroupe();

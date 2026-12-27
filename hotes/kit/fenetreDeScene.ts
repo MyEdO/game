@@ -4,7 +4,7 @@
  * que la fenêtre n'aurait qu'à valider, se valide du même clic. Où un dé se joue, elle montre son jet (`jetDeScene.ts`), ses réglages
  * dessous. Chaînes HTML que dessinent `piecesDeScene.css` et `devantLaScene.css`.
  */
-import type { ZonesDeLEcran } from '../../src/hote/ecran';
+import type { ZonesDeLEcran } from '../../src/hote/ecran/zones';
 import type { Appel, Bouton, Element, Jeu } from '../../src/hote/elements';
 import type { RencontreEnScene } from '../../src/hote/rencontreEnScene';
 import type { NOM_DE_VERBE } from '../../src/hote/verbes.generated';

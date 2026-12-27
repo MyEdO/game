@@ -1,6 +1,7 @@
 import type { Jeu } from '../etat';
 import type { Get } from '../flowTypes';
-import type { RituelEnCours, SortJoue } from '../pendings';
+import type { RituelEnCours } from '../pendings/incantation';
+import type { SortJoue } from '../pendings/coup';
 import type { Combatant } from '../../engine/types';
 import type { ModLine } from '../../engine/combat';
 import { isMagicMissile, castInfoIsPrayer, domaineQuiRegit } from '../../engine/magic';
@@ -23,7 +24,7 @@ import { porteeEnCases } from '../../engine/grid';
 import { degatsMoyensDuSort, drsMedians } from '../monde/aiSpellValue';
 import { spellIsOffensive } from '../../engine/polariteDesOps';
 import { combatantsWithinRadius } from '../monde/combatGeometry';
-import { modsDeLaPeriode } from '../verdictsDInterlude';
+import { modsDeLaPeriode } from '../verdictsDInterlude/periode';
 import { valeurDeLaZone } from '../combatManeuvers';
 import { effetsAgissants } from '../../engine/suspension';
 import type { SouffleDuSort } from './lancer';

@@ -2,8 +2,8 @@ import type { UsageDuPrisme } from './prismeDePouvoir';
 import type { RaisonDuRefus } from '../engine/journal';
 import type { CharKey, Difficulty, Main, RangRapide } from '../engine/types';
 import type { GenreDeDepot } from '../engine/activities';
-import type { BattleActionMode } from '../data/schemas/defs/actions';
-import type { ModeDeTouche } from '../data/schemas/grammaire/valeurs';
+import type { BattleActionMode } from '../data/schemas/defs/combat/actions';
+import type { ModeDeTouche } from '../data/schemas/grammaire/valeurs/combat';
 import type { ShootingStanceKey, ValeurJson } from './etat';
 import type { OptionDeDetermination } from './combatSlice';
 import type { OptionsDuClic } from './targetingModes';
@@ -558,7 +558,7 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
   /** Donne à la compagnie `compagnie` son ordre du tour de campagne (noyau/tourDeCampagne) ; il se change jusqu'à la
    *  révélation. Une marche dans sa ville se fait sur-le-champ, sans prendre le tour (MyEdO/game#7024). Le siège qui la tient le donne (`siegeDeLaCompagnie`). Refus DIT (`refusDOrdonner`). MyEdO/game#5753 ;
    *  MyEdO/game#5221 */
-  ordonner: (compagnie: IdDeCompagnie, ordre: import('./tourDeCampagne').OrdreDeCampagne) => void;
+  ordonner: (compagnie: IdDeCompagnie, ordre: import('./tourDeCampagne/etat').OrdreDeCampagne) => void;
   /** Passe sans prendre le tour la compagnie `compagnie` à son camp ou à un lieu qu'elle tient (`lieuxChezSoi`, `noyau/camps.ts`), refusé
    *  par `refusDePasserChezSoi`. MyEdO/game#7875 */
   passerChezSoi: (compagnie: IdDeCompagnie, lieu: IdDeLieu) => void;

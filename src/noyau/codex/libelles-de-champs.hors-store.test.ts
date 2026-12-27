@@ -22,7 +22,7 @@ import { characteristics, skills } from '../../data';
 import { CODEX } from './registry';
 import { CLES_ENVELOPPE, LIBELLES_ENVELOPPE, document } from '../../data/schemas/grammaire/document';
 import { metaPourFichier, DEFS_DE_DOCUMENT, noeudDeLEntree, noeudObjet, schemaForFile } from '../../data/schemas/validate';
-import { enumNomme } from '../../data/schemas/grammaire/valeurs';
+import { enumNomme } from '../../data/schemas/grammaire/valeurs/enums';
 import { refOuSpec } from '../../data/schemas/grammaire/ref';
 import { projetDoc } from '../../data/schemas/defs-scenes/projet';
 import { villeDoc } from '../../data/schemas/defs-scenes/ville';
@@ -320,13 +320,10 @@ export function defsSansExportsPlats(sources: { file: string; src: string }[]): 
     .map((r) => `${r.file} : manque ${r.manquants.join(', ')}`);
 }
 
-/** Les modules DIRECTS des racines de defs : la population est celle du générateur, qui liste chaque
- *  racine À PLAT (`scripts/gen-registry.mjs › modulesDeDefs` — aucune récursion) ; un module posé dans un
- *  sous-dossier n'entre pas au registre, il n'a donc pas la convention à tenir. Le corpus est
- *  récursif : la profondeur se borne ICI, comme la garde le mesure. */
+/** Les modules des racines de defs, sous-dossiers de domaine compris : la population est celle du générateur
+ *  (`scripts/gen-registry.mjs › modulesDeDefs`). */
 function sourcesDesDefs(): { file: string; src: string }[] {
   return readCorpus(RACINES_DE_DEFS)
-    .filter(({ rel }) => RACINES_DE_DEFS.some((dir) => rel.startsWith(`${dir}/`) && !rel.slice(dir.length + 1).includes('/')))
     .filter(({ rel }) => !rel.slice(rel.lastIndexOf('/') + 1).startsWith('_'))
     .map(({ rel, text }) => ({ file: rel, src: text }));
 }

@@ -1,6 +1,6 @@
 /**
  * PÉRILS D'AUTEUR D'UNE ROUTE (#1426) — SOURCE UNIQUE, partagée par le voyage TERRESTRE
- * (`travelFlow`) et MARITIME (`seaVoyageFlow`). Un péril d'auteur (`MapRoute.perils`) est une chance
+ * (`travelFlow`) et MARITIME (`voyageEnMer/`). Un péril d'auteur (`MapRoute.perils`) est une chance
  * par jour (`chancePct`) posée à l'ÉDITEUR ; s'il se déclenche, ses `Effect[]` s'appliquent, et un
  * effet `transition` INTERROMPT le trajet.
  *
@@ -30,7 +30,8 @@ import type { Effect } from '../data/schemas/defs-scenes/effets';
 import type { BuiltCascadeStep } from './stepBrand';
 import { worldStep } from './rollSeam';
 import { dataLabel } from '../data/schemas/dataLabel';
-import { applyEffects, applyEffectsLoot, jouerFlowEntier } from './combatEffects';
+import { applyEffects, applyEffectsLoot } from './effets/effets';
+import { jouerFlowEntier } from './effets/marche';
 import { t } from '../i18n';
 import { tablesPosees, type FragmentDeTables, type InterruptionDePeril, type PartDeTable } from './tablesPosees';
 import type { EntreeDuJournal } from '../engine/journal';

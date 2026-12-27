@@ -30,7 +30,7 @@ import { emptyNarratif } from './monde/campaignNarratif';
 import { intentAllowedFor } from './netOwnership';
 import { lireSave, snapshotSave } from './persistance/save';
 import type { ProfilDeCompagnie } from './profilsDeCompagnie';
-import type { ReglageDuTour } from './tourDeCampagne';
+import type { ReglageDuTour } from './tourDeCampagne/etat';
 import type { WorldMap } from './worldMap';
 import { A, carte, CONQUERANTS, D, E, ENTREES, faitsDuTour, jeu, jouerLesOps, LIEUX, RECRUTEURS, REGLAGE, sceneDu } from './tourDeCampagne.testkit';
 import { resoudreAuSiege } from '../tourAuSiege.testkit';

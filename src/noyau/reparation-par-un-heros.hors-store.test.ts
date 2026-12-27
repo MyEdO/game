@@ -18,7 +18,7 @@ import type { WorldMap } from './worldMap';
 import { createHero } from '../engine/character';
 import { dayIndex, MINUTES_PER_DAY } from '../engine/clock';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { itemFromTrappingById } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
 import { etablissementDeTest, lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { remettreEnEtat } from '../engine/repair';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';

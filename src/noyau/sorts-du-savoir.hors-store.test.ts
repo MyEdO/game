@@ -13,7 +13,7 @@ import { applyOps, type GameOp } from '../engine/ops';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { apercoit } from '../engine/perception';
 import { semble } from '../engine/trauma';
-import { itemFromTrappingById } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import type { Combatant, ItemInstance } from '../engine/types';
 import { effectiveSpellOf } from './combat/surincantation';

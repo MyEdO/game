@@ -6,7 +6,7 @@ import { draineCascade } from './cascade.testkit';
 import { constaterLesMisesHorsDeCombat } from './combat/finDeCombat';
 import { sortirDeLaRencontre } from '../engine/conditions';
 import { constaterDeces } from '../engine/fortune';
-import { fireScheduledEffects } from './combatEffects';
+import { fireScheduledEffects } from './effets/effets';
 import { seedBattleRng } from './battleRng';
 import { MINUTES_PER_DAY } from '../engine/clock';
 import type { Combatant } from '../engine/types';

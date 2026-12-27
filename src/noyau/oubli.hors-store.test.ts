@@ -20,7 +20,7 @@ import { withBourseMoney } from '../engine/bourse';
 import { fromBrass } from '../engine/money';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { cleDuNoeud, type RefDeLieu } from '../data/schemas/grammaire/lieu';
-import type { DureeEnJours } from '../data/schemas/grammaire/valeurs';
+import type { DureeEnJours } from '../data/schemas/grammaire/valeurs/durees';
 import type { Ambition } from '../data/schemas/defs-scenes/narratif';
 import type { FaitDuTour } from '../engine/journal';
 import type { GameOp } from '../engine/ops';
@@ -37,7 +37,7 @@ import { CONQUERANTS, REGLAGE, jeu, jouerLesOps, poserSous } from './tourDeCampa
 import { COMPTOIR, RANGEES, carteAuSite } from './sites.testkit';
 import { detacher, enManque, jeuDeLExpedition, lancer, leFait, poserLeBancDeLExpedition, resoudreLeTour } from '../bancDeLExpedition.testkit';
 import type { ProfilDeCompagnie } from './profilsDeCompagnie';
-import type { ReglageDuTour } from './tourDeCampagne';
+import type { ReglageDuTour } from './tourDeCampagne/etat';
 
 const [MARCHE, FORT, LANDE, BOURG] = ['marche', 'fort', 'lande', 'bourg'].map((id) => lieuDeTest(`oubli-${id}`));
 const AUBERGE = etablissementDeTest('auberge-de-l-oubli');

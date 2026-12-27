@@ -16,7 +16,7 @@ import { A, jouerLesOps } from './tourDeCampagne.testkit';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { bordEnVue } from './bordEnVue';
 import { espacesDEquipageOccupes, postesRecrutables } from './carriers';
-import { applyEffects } from './combatEffects';
+import { applyEffects } from './effets/effets';
 import { compagnieParId } from './compagnies';
 import type { CampaignVessel } from './etat';
 import { refusDAffecter, type Affectation } from './garde';

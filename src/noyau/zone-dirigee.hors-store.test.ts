@@ -18,7 +18,7 @@ import { modificateursDeVisibiliteDuTir } from './combat/environnement';
 import { seaMagicContext } from './combatOrParty';
 import { enSequence, feuilleDOps, incanterEnCombat, ouvrirLeCombatDeSorts, sortEnCombat } from './incantationEnCombat.testkit';
 import { humanizeOp } from './codex/humanize';
-import type { CascadeStep } from './pendings';
+import type { CascadeStep } from './pendings/cascade';
 import { poserLesSorts } from './sortDeTest.testkit';
 
 const TABLE = { id: 'vdm-mouvements-du-vortex' };

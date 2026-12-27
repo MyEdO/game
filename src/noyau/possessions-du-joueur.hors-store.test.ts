@@ -16,7 +16,7 @@ import { resoutLaRangeeIci } from './cascade';
 import { ditParLAppel, ouvrirLeBanc } from './banc.testkit';
 import { draineCascade } from './cascade.testkit';
 import { etatAttable, ALDO, BRUNA } from './taverneAttablee.testkit';
-import { itemFromTrappingById } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { createHero } from '../engine/character';
 import { testScene } from '../scenes/test-fixture';

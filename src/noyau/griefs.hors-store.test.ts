@@ -37,7 +37,8 @@ import type { GameOp } from '../engine/ops';
 import { FOUILLES, OBJETS, RANGEES, poserLaTableDesSites, poserLesRangees } from './sites.testkit';
 import { ALEAS_DE_FIXTURE, COMBAT_DE_ROUTE, CONQUERANTS, ENTREES, jeu, jouerLesOps, poserSous, REGLES, sceneDu } from './tourDeCampagne.testkit';
 import type { ProfilDeCompagnie } from './profilsDeCompagnie';
-import { ordreDeLIA, type ReglageDuTour } from './tourDeCampagne';
+import { ordreDeLIA } from './tourDeCampagne/forces';
+import { type ReglageDuTour } from './tourDeCampagne/etat';
 import type { WorldMap } from './worldMap';
 
 poserLaTableDesSites(true);

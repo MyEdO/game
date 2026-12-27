@@ -8,9 +8,9 @@ import { composer, entreeDuCoeurDe, entreeDe, offertASonEdition, type Catalogue 
 import { composerLaComposition, texteDuRefus, type CompositionDeclaree, type Livre, type ModificationDe, type Modifications } from './composition';
 import { bibliothequeDe } from './catalogue';
 import { catalogueDeTest, documentDeRaceDeTest, livreDe, type LivreDeTest } from './catalogueDeTest.testkit';
-import { gabaritDObjet } from '../../../engine/items';
+import { gabaritDObjet } from '../../../engine/items/gabarit';
 import { idDeFixture } from '../../idDeFixture.testkit';
-import type { SourceRef } from '../grammaire/valeurs';
+import type { SourceRef } from '../grammaire/valeurs/source';
 import { TAILLES_DU_BANC } from '../../../engine/tailles.testkit';
 
 const ID_DU_LIVRE = 'livre-de-la-composition';

@@ -7,7 +7,7 @@
  */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { mettreLeMJ, type Banc } from './banc.testkit';
-import { applyEffects, runFlow } from './combatEffects';
+import { applyEffects, runFlow } from './effets/effets';
 import { avecLaPosition } from './compagnies';
 import { domainesEnVue } from './domainesEnVue';
 import { clore, tirerSansEffet } from './interlude.testkit';

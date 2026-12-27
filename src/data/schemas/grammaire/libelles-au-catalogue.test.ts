@@ -6,10 +6,13 @@
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 import { libellesDesCles, valeursDe, valeursSous } from './meta';
-import { parSaison, prixSaisonnierSchema, saisonSchema, settlementSchema, tirageSchema } from './valeurs';
+import { parSaison, saisonSchema } from './valeurs/meteo';
+import { prixSaisonnierSchema } from './valeurs/monnaie';
+import { settlementSchema } from './valeurs/enums';
+import { tirageSchema } from './valeurs/des';
 import { catalogueDeTest } from '../catalogue/catalogueDeTest.testkit';
 import { cheminLisible, lieuDe, validateDataset, validateDocument } from '../validate';
-import { schema as seaWeatherSchema } from '../defs/sea-weather';
+import { schema as seaWeatherSchema } from '../defs/mer/sea-weather';
 import { MOIS_DE_FIXTURE } from '../../../engine/profilsDeVoyageDeTest.testkit';
 
 const NOMS_DE_TEST = { printemps: 'Germinal de test', ete: 'Messidor de test', automne: 'Brumaire de test', hiver: 'Nivôse de test' };

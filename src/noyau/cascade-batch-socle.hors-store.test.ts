@@ -9,7 +9,7 @@ import { spyApplier, TESTE_DE_TEST } from './cascade.testkit';
 import { estVerbeDeFenetre, FLOW_VERBS } from './flowVerbs';
 import { VERBES_D_INTERACTION } from './combatAuto';
 import { frozenOpposedBatchStep } from './combat/triggeredTest';
-import type { CascadeStep, BatchParticipant } from './pendings';
+import type { CascadeStep, BatchParticipant } from './pendings/cascade';
 import type { Combatant } from '../engine/types';
 import { EMPTY_FLOW, type Flow, type FlowTest } from '../engine/flowCore';
 import { avecLesTables } from './noyau.testkit';

@@ -16,13 +16,14 @@ import { soinSansTest, type HealMode, type TestDeSoin } from '../engine/healing'
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { FlowKey } from './flowVerbs';
 import type { HostJet } from './slotsDeJet';
-import type {
-  BatchParticipant, CascadeRoll, IssueOpposee, CascadeStep, PendingCastOpposition, PendingDefense,
-  ShipManeuverParticipant,
-} from './pendings';
+import type { BatchParticipant, CascadeRoll, CascadeStep } from './pendings/cascade';
+import type { IssueOpposee } from './pendings/attaque';
+import type { PendingCastOpposition } from './pendings/incantation';
+import type { PendingDefense } from './pendings/defense';
+import type { ShipManeuverParticipant } from './pendings/navire';
 import { crewRoleValue } from '../engine/crewMorale';
 import { ligneDuRole, manoeuvreSansTest } from './shipManeuver';
-import { fleeBackstab, fleeTouche } from './pendings';
+import { fleeBackstab, fleeTouche } from './pendings/fuite';
 import {
   attackTestOf,
   defenseTestOf,

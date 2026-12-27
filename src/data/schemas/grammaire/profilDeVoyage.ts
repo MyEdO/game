@@ -13,7 +13,8 @@ import { z } from 'zod';
 import { nommerChamps } from './meta';
 import { conditionAuxKinds } from './mecanique/conditions';
 import { ref } from './ref';
-import { deDeTirageSchema, formuleSansActeurSchema } from './valeurs';
+import { deDeTirageSchema } from './valeurs/des';
+import { formuleSansActeurSchema } from './valeurs/formules';
 import { structureDuDomaine } from './interne/domaine';
 import type { Condition } from '../../../engine/flowCore';
 

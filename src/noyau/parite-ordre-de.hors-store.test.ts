@@ -22,11 +22,11 @@ import { draineCascade, naitreDOffice } from './cascade.testkit';
 import { seedBattleRng, battleRng } from './battleRng';
 import { createHero } from '../engine/character';
 import { testScene } from '../scenes/test-fixture';
-import { recomputeLoadout } from '../engine/items';
+import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import type { Mutation } from '../engine/corruption';
 import type { Weapon, Combatant, ArmourPoints, HitLocation } from '../engine/types';
 import type { AttackResult } from '../engine/combat';
-import { MAIN_RENDUE } from './combatEffects';
+import { MAIN_RENDUE } from './effets/marche';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import { PASSE } from './laissezPasser.testkit';
 

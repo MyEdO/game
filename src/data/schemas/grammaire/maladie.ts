@@ -7,15 +7,10 @@
  */
 import { z } from 'zod';
 import { metaDesChamps, nommerChamps, nommerNoeud } from './meta';
-import {
-  delaiDeMaladieSchema,
-  ecartsDuDeDeLaTable,
-  enumNomme,
-  plageEntiereSchema,
-  critTableSchema,
-  difficultySchema,
-  symptomSeveritySchema,
-} from './valeurs';
+import { delaiDeMaladieSchema } from './valeurs/des';
+import { ecartsDuDeDeLaTable, plageEntiereSchema, critTableSchema } from './valeurs/plages';
+import { enumNomme, symptomSeveritySchema } from './valeurs/enums';
+import { difficultySchema } from './valeurs/difficulte';
 import { tableTiree } from './document';
 import { idDe, ref, refs } from './ref';
 import { executeesDe } from './mecanique/opsRecursives';

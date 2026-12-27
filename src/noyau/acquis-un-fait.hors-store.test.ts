@@ -8,7 +8,7 @@ import { capterLesEntrees, ouvrirLeBanc } from './banc.testkit';
 import { catalogueDeTest, MAINS_NUES_DE_TEST, REGLES_DES_FLUX, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { itemFromTrappingById, objetTenu } from '../engine/items';
+import { itemFromTrappingById, objetTenu } from '../engine/items/gabarit';
 import { entreeDeFait, faitDAcquis, faitDePx } from '../engine/faits';
 import { fixtureText } from '../i18n/fixtureText';
 import type { Combatant, ItemInstance } from '../engine/types';

@@ -6,7 +6,7 @@ import { castSpell, isDispellableCast, openCastCascade, refusDeSUnir } from './c
 import { contreSortAttendu, counterspellCandidates } from './combat/contreSort';
 import { refusDeDefenseReactive } from './combat/defense';
 import { cannotDefend, poserLEtat } from '../engine/conditions';
-import { unarmedWeapon } from '../engine/items';
+import { unarmedWeapon } from '../engine/items/mainsNues';
 import { effectivelyHostile } from '../engine/relations';
 import type { SpellLike } from '../engine/magic';
 import { createHero } from '../engine/character';
@@ -17,7 +17,7 @@ import { reluDans } from './combatDeTest.testkit';
 import { avanceEtapeCascade } from './cascade.testkit';
 import { nomDe } from '../engine/nom';
 import { composer } from '../data/schemas/catalogue/catalogue';
-import type { GatingDeStatut as Gating } from '../data/schemas/grammaire/valeurs';
+import type { GatingDeStatut as Gating } from '../data/schemas/grammaire/valeurs/enums';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { voileDuLieu } from './meteoDuLieu';
 

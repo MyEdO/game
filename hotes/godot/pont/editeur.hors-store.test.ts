@@ -32,7 +32,7 @@ import paquetDeTest from '../../../src/scenes/fixtures/paquet-de-test.json';
 import { file } from '../../../src/data/schemas/defs-scenes/paquet-de-test';
 import { contenu as contenuDuCommun } from '../../../src/scenes/fixtures/contenuDuCommun';
 import type { Bouton, Choix, Formulaire, Ligne, Plan } from '../../../src/hote/elements';
-import type { CalqueAffiche, SurcoucheDeLEdition, ZonesDeLEditeur } from '../../../src/hote/editeur';
+import type { CalqueAffiche, SurcoucheDeLEdition, ZonesDeLEditeur } from '../../../src/hote/editeur/zones';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';

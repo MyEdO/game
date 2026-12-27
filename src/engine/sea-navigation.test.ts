@@ -1,6 +1,6 @@
 import { idsDeTest } from './idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
-import { itemFromTrappingById } from './items';
+import { itemFromTrappingById } from './items/gabarit';
 import {
   forcePaceDifficulty, exhaustionDifficulty, overspeedRow, foulingEffects,
   weeklyFoulingLevel, orientationOutcome, deDuChangementDeCap, rangeesDuChangementDeCap, coteDeLaDerive, lighthouseSpotDifficulty,

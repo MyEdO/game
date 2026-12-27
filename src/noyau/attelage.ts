@@ -8,7 +8,7 @@ import { dataLabel } from '../data/schemas/dataLabel';
 import { catalogueDu } from '../engine/catalogueDu';
 import { isOutOfAction } from '../engine/conditions';
 import { estVoieTerrestre } from '../engine/coque';
-import { totalEncumbrance } from '../engine/items';
+import { totalEncumbrance } from '../engine/items/charge';
 import type { RaisonDuRefus } from '../engine/journal';
 import {
   attelageCharge,

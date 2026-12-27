@@ -7,7 +7,7 @@ import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { refLabel } from '../../data/schemas/catalogue/libelles';
 import { dataLabel } from '../../data/schemas/dataLabel';
-import type { VarianteDeCible } from '../../data/schemas/grammaire/valeurs';
+import type { VarianteDeCible } from '../../data/schemas/grammaire/valeurs/enums';
 import { t } from '../../i18n';
 import type { NonAffichable, PlayerText, SansMarqueNonAffichable } from '../../i18n/playerText';
 import type { Designe } from '../journal';
@@ -21,7 +21,7 @@ const marquer = (id: string): CiblePsy =>
   // eslint-disable-next-line murs/marques -- #3045 : l'unique cast de ce module — forger la marque EST le corps de métier de la fabrique `ciblePsy`.
   id as CiblePsy;
 
-/** Motif d'un id de Groupe, imposé au schéma de `groups.json` (`defs/groups.ts`). */
+/** Motif d'un id de Groupe, imposé au schéma de `groups.json` (`defs/creatures/groups.ts`). */
 export const MOTIF_D_ID_DE_GROUPE = /^[a-z0-9-]+$/;
 
 /** Préfixe d'une Cible d'individu, disjoint du motif des ids de Groupe. */

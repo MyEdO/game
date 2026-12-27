@@ -32,7 +32,7 @@ import {
   type OptionalSwap,
 } from '../../engine/statEntry';
 import { choixDeLArg, type TraitPose } from '../../data/schemas/grammaire/reference';
-import { tablesDeCiblesSchema, type TableDeCibles } from '../../data/schemas/grammaire/valeurs';
+import { tablesDeCiblesSchema, type TableDeCibles } from '../../data/schemas/grammaire/valeurs/enums';
 import { libelleDeValeur } from '../../data/schemas/grammaire/meta';
 import { memeSpecialisation } from '../../data/schemas/grammaire/ref';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
@@ -67,28 +67,25 @@ import type { InventaireDAuteur, ObjetsLibres } from '../../data/schemas/defs-sc
 import { terrainAbsent } from './terrain';
 import { profilDuPorteur, randomizeChars, type PorteurDeFiche, CustomStatblock } from '../../engine/statblock';
 import type { EntityAppearance } from '../../engine/authoringAppearance';
+import { apparencesObjetsDe, deciderApparencesDesArmes } from '../../engine/items/apparence';
 import {
-  apparencesObjetsDe,
   armuresSousLesRegles,
-  contexteDeNaissanceDObjet,
-  deciderApparencesDesArmes,
   equipConflicts,
-  emptyArmour,
   ensureDefaultLoadout,
   estUneVraieArme,
-  hydraterLesPostes,
-  loadoutSetActive,
-  newLoadoutId,
   chargerLesArmesDuCombattant,
   objetsDeLInventaire,
   objetDeSlot,
   recomputeLoadout,
-  resoudreLesDotations,
-  attacherLaMutation,
-  rapprocherDesMutations,
-  customTrapping,
-  type TrappingResolver,
-} from '../../engine/items';
+} from '../../engine/items/armesDuPorteur';
+import { contexteDeNaissanceDObjet } from '../../engine/items/naissance';
+import { emptyArmour } from '../../engine/items/charge';
+import { hydraterLesPostes } from '../../engine/items/postes';
+import { loadoutSetActive, newLoadoutId } from '../../engine/items/lots';
+import { resoudreLesDotations } from '../../engine/items/dotations';
+import { attacherLaMutation, rapprocherDesMutations } from '../../engine/items/usure';
+import { customTrapping } from '../../engine/items/don';
+import { type TrappingResolver } from '../../data/schemas/trappings.types';
 import { argentDuPnj, porterAuParcours } from '../../engine/pnjDeCarriere';
 import {
   doterLePorteur,

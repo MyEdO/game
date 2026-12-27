@@ -5,8 +5,9 @@ import type { RACINE_D_APPARENCE } from '../../data/schemas/grammaire/sousListes
 import type { Id } from '../../data/schemas/grammaire/ref';
 import { especeDApparence } from '../../engine/authoringAppearance';
 import { combattantDeTest, profilDeTest } from '../../engine/combattantDeTest.testkit';
-import { buildWeapon, emptyArmour } from '../../engine/items';
-import type { MatiereDArmure } from '../../data/schemas/grammaire/valeurs';
+import { buildWeapon } from '../../engine/items/arme';
+import { emptyArmour } from '../../engine/items/charge';
+import type { MatiereDArmure } from '../../data/schemas/grammaire/valeurs/armure';
 import { spawnEnemy } from '../monde/spawn';
 import type { PorteurDeFiche } from '../../engine/statblock';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';

@@ -5,7 +5,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { catalogueDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
-import { file as fichierDesCompetences } from '../../data/schemas/defs/skills';
+import { file as fichierDesCompetences } from '../../data/schemas/defs/personnages/skills';
 import type { Coeur } from '../../engine/modeleDeProgression';
 import {
   categorieOfferte,

@@ -7,7 +7,7 @@ import type { TraitPose } from '../data/schemas/grammaire/reference';
 import { RACINE_D_APPARENCE } from '../data/schemas/grammaire/sousListes';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { renderWeaponsFromTraits } from '../engine/creatureEquip';
-import { buildWeapon } from '../engine/items';
+import { buildWeapon } from '../engine/items/arme';
 import type { TraitList } from '../engine/statEntry';
 import { armeDeDessin, armesDEntite, armesDuCombattant } from './equipementDessine';
 

@@ -28,7 +28,7 @@ import {
   type Identite,
   type RegistreCreable,
 } from '../data/schemas/defs-scenes/ecritures-du-narratif';
-import { sexeSchema, type Sexe } from '../data/schemas/grammaire/valeurs';
+import { sexeSchema, type Sexe } from '../data/schemas/grammaire/valeurs/apparence';
 import { libelleDeValeur } from '../data/schemas/grammaire/meta';
 import type { EtatNarratif } from '../data/schemas/defs-scenes/narratif';
 

@@ -38,7 +38,7 @@ import { createHero } from '../engine/character';
 import { herosDeScenario } from '../scenes/test-scenarios/_heros';
 import { chaosSpellsOf, spells } from '../data';
 import { eligibleTalent } from '../engine/grimoire';
-import { itemFromTrappingById } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
 import type { Combatant } from '../engine/types';
 import { blessuresReconciliees } from '../engine/characteristics';
 import type { SceneEntity } from './monde/scene';

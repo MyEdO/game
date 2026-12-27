@@ -11,7 +11,7 @@ import { draineEtapes, type PoseDe } from './cascade.testkit';
 import { castCommitZone } from './combat/enchainement';
 import { cliquerSurLeCombattant } from './combatOrParty';
 import type { BattleState } from './etat';
-import type { CascadeStep } from './pendings';
+import type { CascadeStep } from './pendings/cascade';
 import { emptyScene } from './monde/scene';
 import { REGLAGE_DE_L_AXE } from './reglagesDuJet';
 import { sortDeTest } from './sortDeTest.testkit';

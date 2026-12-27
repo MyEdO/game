@@ -15,7 +15,7 @@ import { resolveCritique } from '../engine/critical';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { zonesDeLEtat } from './ecran.testkit';
-import { lignesDuJournal } from './ecran';
+import { lignesDuJournal } from './ecran/ensemble';
 import { redigerSansRattache } from './journal';
 
 const PROSE = { combattant: 'PROSE SENTINELLE COMBATTANT', structure: 'PROSE SENTINELLE STRUCTURE', navire: 'PROSE SENTINELLE NAVIRE' };

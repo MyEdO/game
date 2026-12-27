@@ -25,7 +25,7 @@ import { faitsDeLEtape, jetsEnVue } from './jetsEnVue';
 import { pushDisplay } from './rollSeam';
 import type { AttackResult } from '../engine/combat';
 import type { Combatant, HitLocation, Weapon } from '../engine/types';
-import type { CascadeStep } from './pendings';
+import type { CascadeStep } from './pendings/cascade';
 import { fixtureText } from '../i18n/fixtureText';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import { PASSE } from './laissezPasser.testkit';

@@ -1,6 +1,6 @@
 import type { FabriqueDId } from '../../engine/fabriqueDId';
 import { groupeVitrineDeScenario, idDuHerosDeScenario } from './_heros';
-import { loadWeapon } from '../../engine/items';
+import { loadWeapon } from '../../engine/items/munitions';
 import type { AuthoredShipPoste, Combatant } from '../../engine/types';
 import { buildScene } from '../../noyau/mapSpec';
 import type { TestScenario } from './_shared';

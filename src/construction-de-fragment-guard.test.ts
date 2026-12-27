@@ -5,7 +5,7 @@
  * `scripts/` (`scripts/migrations/` compris), aucun objet littéral de `kind` `'blocs'` ou `'cellule'`,
  * ni recopie par propagation qui pose `sum`, ni recopie qui pose un champ de désignation hors argument
  * direct d'un constructeur (`constructionDeFragment`). Natures et désignation se lisent aux schémas
- * `fragmentBlocsSchema` et `fragmentCelluleSchema` (`grammaire/valeurs.ts`).
+ * `fragmentBlocsSchema` et `fragmentCelluleSchema` (`grammaire/valeurs/prose.ts`).
  *
  * Les tests sont hors du DOMAINE, sans table d'exemptions : ils forgent exprès des fragments
  * invalides (bornes inversées, empreinte fausse, section absente) pour éprouver les codes d'erreur
@@ -25,7 +25,8 @@ import {
 } from '../scripts/guards/lib/canonUnique.mjs';
 import { corpusDesGardes } from '../scripts/guards/lib/commentPoison.mjs';
 import { estFichierVitest, estKitDeTest } from '../scripts/guards/lib/fichierVitest.mjs';
-import { fragmentBlocsSchema, fragmentCelluleSchema } from './data/schemas/grammaire/valeurs';
+import { fragmentBlocsSchema } from './data/schemas/grammaire/valeurs/source';
+import { fragmentCelluleSchema } from './data/schemas/grammaire/valeurs/prose';
 
 const FOYER = 'src/data/schemas/source/decoupe.ts';
 const SCHEMAS = [fragmentBlocsSchema, fragmentCelluleSchema];

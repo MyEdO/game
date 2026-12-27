@@ -152,7 +152,7 @@ localisations) ; critique « Coup percutant » verbatim de `src/data/criticals.j
 ## fin-victoire (F1)
 - Validée sur pièce par l'utilisateur le 2026-12-06 (https://github.com/MyEdO/game/issues/5742#issuecomment-7457195974) :
   sous la bannière « Victoire », l'Expérience de chaque membre et l'argent réparti entre les bourses en une phrase ; le
-  bandeau du bas, ruban « Butin », rend ce que porte `PendingVictory` (`src/noyau/pendings.ts:110-127`) en trois places :
+  bandeau du bas, ruban « Butin », rend ce que porte `PendingVictory` (`src/noyau/pendings/echeances.ts`) en trois places :
   les pertes (un membre touché par ligne : mort, hors de combat, séquelle), les vaincus groupés, le butin ligne par
   ligne avec son destinataire (`listeAChoisir`, chaque membre et sa charge) ; pertes et butin défilent, de 4 à 15
   membres.
@@ -165,7 +165,7 @@ localisations) ; critique « Coup percutant » verbatim de `src/data/criticals.j
   livre chaque ligne à son destinataire, à défaut au premier héros (`destinerLaLigne`, `livrerLeButin`) ; « Dépecer », `fenetreChoisir('victoire', 'depecer',
   creatureId)` ; « Reprendre », `fenetreFermer('victoire')`.
 - Réfs : dépeçage ZI 13 l.304-316, offert aux seules créatures à profil de récolte (`creaturesDeLaRecolte`,
-  `src/noyau/combatEffects.ts:544`) : ni l'Orc ni le Gobelin n'en ont, d'où le Grand Loup de l'exemple.
+  `src/noyau/effets/butin.ts`) : ni l'Orc ni le Gobelin n'en ont, d'où le Grand Loup de l'exemple.
 - Valeurs d'exemple (donnée de scène) : 20 PX, 14/6, les pertes, les trois objets et leurs destinataires ; « Reprendre »
   (charte), le libellé du jeu (`verbe.victoire.fermer`).
 

@@ -14,7 +14,7 @@ import { issueAgregee } from '../../engine/tests';
 import { entreeDe, regleActive, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import type { Effect, Flow } from '../../data/schemas/defs-scenes/effets';
 import { bus, EVT } from '../bus';
-import { enfilerAuJournal } from '../combatEffects';
+import { enfilerAuJournal } from '../effets/journal';
 import { rentrerDansLOrdre, sortirDeLOrdre } from './tour';
 import type { Get, Set } from '../flowTypes';
 import { libelleDeLEntite } from '../codex/humanize';

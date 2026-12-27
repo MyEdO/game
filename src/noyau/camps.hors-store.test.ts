@@ -42,7 +42,9 @@ import {
   poserSous,
   sceneDu,
 } from './tourDeCampagne.testkit';
-import { ordresDuSiege, rencontresDuMonde, seParlent, type OrdreDeCampagne, type ReglageDuTour } from './tourDeCampagne';
+import { ordresDuSiege } from './tourDeCampagne/sieges';
+import { rencontresDuMonde, seParlent } from './tourDeCampagne/croisements';
+import { type OrdreDeCampagne, type ReglageDuTour } from './tourDeCampagne/etat';
 import type { WorldMap } from './worldMap';
 import { jouerLeTourDeCampagne } from '../hote/tour';
 import { regardDe } from './vueDesBandes';

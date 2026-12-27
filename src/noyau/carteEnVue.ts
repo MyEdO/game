@@ -49,11 +49,7 @@ import { devisDeTrajet, refusDeDepart, vivresDuTrajet, type DevisDeTrajet } from
 import { sePrepare } from './previsionsDeTrajet';
 import { conduitesDeRoute, vehiculesDeRoute, vehiculeSurLaRoute, type ConduiteDeRoute } from './attelage';
 import type { Approche } from './approches';
-import {
-  gesteDeMarcher,
-  gestesDeLaRoute,
-  gesteDePister,
-} from './tourDeCampagne';
+import { gesteDeMarcher, gestesDeLaRoute, gesteDePister } from './tourDeCampagne/gestes';
 import { condCtx } from './bourseFlow';
 import { fromBrass, toBrass, type Money } from '../engine/money';
 import { partyFullyMounted, type Allure } from '../engine/mountTravel';

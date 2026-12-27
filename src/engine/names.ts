@@ -4,7 +4,7 @@
  */
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
-import type { Sexe } from '../data/schemas/grammaire/valeurs';
+import type { Sexe } from '../data/schemas/grammaire/valeurs/apparence';
 import type { SourceDeDes } from './dice';
 import { t } from '../i18n';
 

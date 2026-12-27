@@ -10,7 +10,9 @@ import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { drDuPorteur } from '../engine/apportsDeLaFiche';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { ACTIVITE_NI_MODS } from '../engine/grimoire';
-import { contexteDeNaissanceDObjet, inventaireDesDotations, itemFromTrappingById, itemFromTrappingRef, recomputeLoadout } from '../engine/items';
+import { contexteDeNaissanceDObjet } from '../engine/items/naissance';
+import { inventaireDesDotations, recomputeLoadout } from '../engine/items/armesDuPorteur';
+import { itemFromTrappingById, itemFromTrappingRef } from '../engine/items/gabarit';
 import { castingNumberOf, lignesDuTestDeMagie, niSansFocalisation, type CastTestKind } from '../engine/magic';
 import { MINUTES_PER_DAY } from '../engine/clock';
 import { fromBrass } from '../engine/money';
@@ -272,7 +274,7 @@ describe('le Domaine d’un objet de sorcier à sa naissance', () => {
     expect(nes).toEqual([A, A, A, A]);
   });
 
-  /** MUTATION : `sujetALaNaissance` retiré de `objetDuDestinataire` (`items.ts`) — rouge. */
+  /** MUTATION : `sujetALaNaissance` retiré de `objetDuDestinataire` (`items/naissance.ts`) — rouge. */
   it('achat : celui de qui reçoit la robe à la répartition', () => {
     const marchand: MerchantState = {
       entityId: 'vendeur', compagnie: ID_DE_LA_COMPAGNIE_DU_GROUPE, archetype: 'armurier', settlement: 'ville', stock: [{ id: ROBE, qty: 1 }], buyMarkup: 1, resaleRate: 0.5,

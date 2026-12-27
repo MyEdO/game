@@ -8,7 +8,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { deuxCompagnies } from './compagnies.testkit';
 import { avecLaPosition, compagnieParId, effectifDeLaCompagnie, factionDuMembre } from './compagnies';
-import { refusDOuvrirLeFlow, runFlow } from './combatEffects';
+import { refusDOuvrirLeFlow, runFlow } from './effets/effets';
 import { engage } from './creation/engagement.testkit';
 import { refusDEngagement } from './creation/engagement';
 import { brouillonAuxJets } from './creation/remplir.testkit';

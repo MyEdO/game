@@ -13,7 +13,7 @@ import { moralDeTest } from '../engine/moralDeTest.testkit';
 import { avecLeCalendrierDeFixture } from '../engine/profilsDeVoyageDeTest.testkit';
 import type { Combatant } from '../engine/types';
 import { bord } from '../hote/bord';
-import { zonesDeLEcran } from '../hote/ecran';
+import { zonesDeLEcran } from '../hote/ecran/ensemble';
 import { fenetreADessiner } from '../hote/gestes';
 import { projeter } from '../hote/projection';
 import { garanti } from '../lib/garanti';
@@ -30,7 +30,8 @@ import { vehiculeDuLivreDeTest } from './navireDuLivreDeTest.testkit';
 import { franchirLeRound, lancerLeRoundDu } from './ouvertureDuTour.testkit';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 import { buildRiverDayCascade, continueRiverDayAfterCascade } from './riverVoyageFlow';
-import { continuerLeTempsEnMer, persistHullWounds } from './seaVoyageFlow';
+import { continuerLeTempsEnMer } from './voyageEnMer/journee';
+import { persistHullWounds } from './voyageEnMer/coque';
 import type { MapRoute, WorldMap } from './worldMap';
 
 const [NAUTILE, NEF, CLOCHE, OXYGENE] = ['nautile-de-test', 'nef-sans-reserve-de-test', 'cloche-de-test', 'oxygene-de-test'];

@@ -6,7 +6,11 @@ import { idDe } from '../data/schemas/grammaire/ref';
 import { combattantDeTest } from './combattantDeTest.testkit';
 import { idsDeTest } from './idsDeTest.testkit';
 import { cataloguesDApparenceDObjetDeTest } from './items-apparences-sous-catalogue.testkit';
-import { apparencesCandidates, gabaritDObjet, itemFromGive, itemFromTrappingById, objetAuProfilEffectif, objetLePlusPrecieux, objetsAPrix } from './items';
+import { apparencesCandidates } from './items/apparence';
+import { gabaritDObjet, itemFromTrappingById } from './items/gabarit';
+import { itemFromGive } from './items/don';
+import { objetAuProfilEffectif } from './items/profilEffectif';
+import { objetLePlusPrecieux, objetsAPrix } from './items/inventaire';
 
 const SOURCE = { book: 'livre-de-base', page: 294 };
 const SOURCE_REVISEE = { book: 'aux-armes', page: 89 };

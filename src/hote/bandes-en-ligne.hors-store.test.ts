@@ -35,7 +35,7 @@ import { emptyNarratif } from '../noyau/monde/campaignNarratif';
 import { engage } from '../noyau/creation/engagement.testkit';
 import { garanti } from '../lib/garanti';
 import { jeuBranche } from '../noyau/branchement';
-import { runFlow, relireLesConditionsDEtat } from '../noyau/combatEffects';
+import { runFlow, relireLesConditionsDEtat } from '../noyau/effets/effets';
 import { avanceEtapeCascade, draineCascade } from '../noyau/cascade.testkit';
 import { effetDIvresseDeTest } from '../engine/ivresseDeTest.testkit';
 import type { Combatant } from '../engine/types';
@@ -67,7 +67,8 @@ import { PARTICIPANT_LOCAL } from '../noyau/participantsDeCampagne';
 import { memoireDuGroupe, partDeLaCle } from '../noyau/partDesCles';
 import { fenetreDeLaBande, mondeOuvertPar, partieDeLAffaire } from '../noyau/partieDeLaBande';
 import { jusquAuBout } from '../lib/jusquAuBout';
-import { ordresDuSiege, rapportDeLaRencontre, refusDeLaRencontreDistante, siegesEnAttente } from '../noyau/tourDeCampagne';
+import { ordresDuSiege, siegesEnAttente } from '../noyau/tourDeCampagne/sieges';
+import { rapportDeLaRencontre, refusDeLaRencontreDistante } from '../noyau/tourDeCampagne/rencontre';
 import {
   A,
   B,
@@ -1708,7 +1709,7 @@ describe('ce qu’une bataille rend à sa bande', () => {
     expect(o.partie.etat().journal).not.toContainEqual(chronique('anna', 1));
   });
 
-  /** MUTATION : `poses` lu contre les drapeaux du groupe (`rendreLaBandeDeLAffaire`, `noyau/tourDeCampagne.ts`) — rouge. */
+  /** MUTATION : `poses` lu contre les drapeaux du groupe (`rendreLaBandeDeLAffaire`, `noyau/tourDeCampagne/bataille.ts`) — rouge. */
   it('deux joueurs face à face : l’autre ne reçoit que les drapeaux posés pendant la bataille, jamais ceux que la bande avait (MyEdO/game#7122)', () => {
     const { o, bande, carl } = sessionDeTrois(C);
     expect(geste(o, 'affecterLaCompagnieAuSiege', carl, 2)).toBeNull();

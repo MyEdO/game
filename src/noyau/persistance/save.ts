@@ -47,7 +47,8 @@ import {
   type PlaceService,
 } from '../worldMap';
 import { APPROCHES } from '../approches';
-import { allureRefusee, type OrdreDeCampagne, type RencontreDuTour } from '../tourDeCampagne';
+import { allureRefusee } from '../tourDeCampagne/ordres';
+import { type OrdreDeCampagne, type RencontreDuTour } from '../tourDeCampagne/etat';
 import { z } from 'zod';
 import { sceneEntitySchema } from '../../data/schemas/defs-scenes/scene';
 import { reposDAubergeSchema } from '../../data/schemas/grammaire/hebergement';
@@ -72,15 +73,11 @@ import {
 import { niveauDImpotSchema, soinDesRuesSchema } from '../../data/schemas/grammaire/affaire-de-ville';
 import { gouvernementSchema } from '../../data/schemas/grammaire/gouvernement';
 import { chefsDuLieuSchema, effectifDuLieuSchema, guetDuLieuSchema, posteDuLieuSchema } from '../../data/schemas/grammaire/effectif';
-import {
-  coeurSchema,
-  essaiDArmureSchema,
-  etatPoseAuLieuSchema,
-  sizeCategorySchema,
-  statutSchema,
-  meteoImposeeSchema,
-  meteoMarineSchema,
-} from '../../data/schemas/grammaire/valeurs';
+import { coeurSchema, etatPoseAuLieuSchema } from '../../data/schemas/grammaire/valeurs/enums';
+import { essaiDArmureSchema } from '../../data/schemas/grammaire/valeurs/armure';
+import { sizeCategorySchema } from '../../data/schemas/grammaire/valeurs/profil';
+import { statutSchema } from '../../data/schemas/grammaire/valeurs/recolte';
+import { meteoImposeeSchema, meteoMarineSchema } from '../../data/schemas/grammaire/valeurs/meteo';
 import { champsDeSourceNeuve } from '../../data/schemas/grammaire/mecanique/tests';
 import { expertConnuSchema } from '../../data/schemas/grammaire/mecanique/valeursDOp';
 import { marqueDeLaSorte } from '../../engine/croissances';

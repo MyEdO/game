@@ -31,7 +31,7 @@ import {
   weatherAttackLine,
 } from '../engine/travelStages';
 import { dailyWaterLitres } from '../engine/seaWeather';
-import { saisonSchema } from './schemas/grammaire/valeurs';
+import { saisonSchema } from './schemas/grammaire/valeurs/meteo';
 import { t } from '../i18n';
 import { weatherTestMods } from '../engine/weatherTestMod';
 import { catalogueDuProcessus } from './catalogueDuProcessus';

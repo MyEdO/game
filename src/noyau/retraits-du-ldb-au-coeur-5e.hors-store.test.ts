@@ -8,7 +8,7 @@
  */
 import { describe, it, expect } from 'vitest';
 import { ouvrirLeBanc, JEU_DE_TEST_5E } from './banc.testkit';
-import { runFlow } from './combatEffects';
+import { runFlow } from './effets/effets';
 import { testFlow } from './monde/flow';
 import { EMPTY_FLOW } from '../engine/flowCore';
 import { imposerLesD100 } from './battleRng.testkit';

@@ -139,7 +139,7 @@ describe('À l’interlude : la Faveur avancée puis acquittée, et le Niveau de
     expect(journalDe(banc, () => banc.actions.solderLaFaveur(h.id, favorId))).toEqual([{ ...faveur, issue: 'acquittee' }]);
   });
 
-  /** MUTATION : `raison: 'chargesDuPouvoir'` posée à la rétrogradation de `cloreLInterlude` (`noyau/interludeFlow.ts`) — rouge. */
+  /** MUTATION : `raison: 'chargesDuPouvoir'` posée à la rétrogradation de `cloreLInterlude` (`noyau/interlude/cloture.ts`) — rouge. */
   it('4e, sans Revenus au 3e Niveau : le Niveau 2, faute de Revenus', () => {
     const h = auDernierNiveau();
     const banc = aLaVille(h);
@@ -158,7 +158,7 @@ describe('À l’interlude : la Faveur avancée puis acquittée, et le Niveau de
     return journalDe(banc, () => avanceEtapeCascade(banc.getState, () => 100));
   }
 
-  /** MUTATION : `raison: 'revenus'` posée au Standing par `appliquerLesChargesDuPouvoir` (`noyau/interludeFlow.ts`) — rouge. */
+  /** MUTATION : `raison: 'revenus'` posée au Standing par `appliquerLesChargesDuPouvoir` (`noyau/interlude/cloture.ts`) — rouge. */
   it('C15 — 5e, Standing 2 raté : le Standing perdu à sa raison ; Standing 1 raté : le Niveau de carrière à la sienne', () => {
     // Sans vivres, le héros survit à la Faim des deux semaines. LDB 18 l.15
     const h = { ...auDernierNiveau('5e'), wounds: blessuresDeBase(200) };

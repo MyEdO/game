@@ -3,7 +3,7 @@
  *  bande. MyEdO/game#7875 */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { idsDeTest } from '../../../src/engine/idsDeTest.testkit';
-import { itemFromTrappingById } from '../../../src/engine/items';
+import { itemFromTrappingById } from '../../../src/engine/items/gabarit';
 import { mondeEnVue } from '../../../src/noyau';
 import { stockageEnMemoire } from '../../../src/lib/stockage.testkit';
 import type { Stockage } from '../../../src/lib/stockage';

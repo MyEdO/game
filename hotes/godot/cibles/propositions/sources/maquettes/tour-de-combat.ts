@@ -39,7 +39,7 @@ const action = ({ armee = false, course = null as string | null, adverse = null 
 /** Les outils du tour, fermés tant que rien n'est à annuler ni à suspendre. */
 const OUTILS = [offre('annulation-deplacement', 'Annuler le déplacement', 'outils', { refus: 'Rien à annuler.' }), offre('pause', 'Pause au prochain Round', 'outils', { refus: 'Rien à suspendre.' })];
 const COMMUNS = [offre('avantage', 'Compétence', 'gestes'), offre('usage-objet', 'Objet', 'gestes'), offre('depot', 'Poser au sol', 'gestes'), offre('panoplie', 'Armes', 'gestes')];
-/** Fléchette, en page de son aperçu (`ficheDuSort`, `src/hote/ecran.ts`) : son coût en tête, puis ses faits. */
+/** Fléchette, en page de son aperçu (`ficheDuSort`, `src/hote/ecran/tour.ts`) : son coût en tête, puis ses faits. */
 const FLECHETTE: Entite = entite('sort/flechette', 'Fléchette', [
   puce('fait/0', 'Coût', 'l’Action'), puce('fait/1', 'Niveau d’incantation', '0'),
   puce('fait/2', 'Portée', `${PROFIL_D_ILYANWE.find((c) => c.carac === 'FM')!.valeur} mètres (Force Mentale)`), puce('fait/3', 'Cible', '1'), puce('fait/4', 'Durée', 'Instantanée'),

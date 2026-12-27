@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import type { Sexe } from '../grammaire/valeurs';
+import type { Sexe } from '../grammaire/valeurs/apparence';
 import { catalogueDeTest, idDeFixtureSousCatalogue } from './catalogueDeTest.testkit';
 import { dataLabel } from '../dataLabel';
 import { catalogueDuProcessus } from '../../catalogueDuProcessus';

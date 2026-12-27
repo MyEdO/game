@@ -20,7 +20,8 @@ import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { logisDuCamp } from './lieuFlow';
 import { recruteAuService } from './metiers';
 import { sceneDuRegistre } from './monde/registreDesScenes';
-import { gesteDeTenir, gestesDuCamp, refusDEnvoyerUnEclaireur, refusDePasserChezSoi, type GesteDuCamp } from './tourDeCampagne';
+import { gesteDeTenir, gestesDuCamp, type GesteDuCamp } from './tourDeCampagne/gestes';
+import { refusDEnvoyerUnEclaireur, refusDePasserChezSoi } from './tourDeCampagne/cloture';
 import { lieuxHorsDeVue } from './vueDesBandes';
 import { otherEnd, placeServices, routesConnues, type MapPlace } from './worldMap';
 

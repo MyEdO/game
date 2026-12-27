@@ -16,7 +16,11 @@ import { META_PROSE, proseAdressable } from './prose';
 import { raffinementDeCatalogue, ref, refs, type PorteeLocale } from './ref';
 import { listeSansCle } from './liste-sans-cle';
 import { entreeDe } from '../catalogue/catalogue';
-import { diceSpecSchema, difficultySchema, enumNomme, idDIconeSchema, issueDuTestSchema, maisonSchema, plageEntiereSchema } from './valeurs';
+import { diceSpecSchema } from './valeurs/des';
+import { difficultySchema } from './valeurs/difficulte';
+import { enumNomme, idDIconeSchema, issueDuTestSchema } from './valeurs/enums';
+import { maisonSchema } from './valeurs/source';
+import { plageEntiereSchema } from './valeurs/plages';
 
 const DE_L_INTRIGUE = { raison: 'une forme de la méthode d’intrigue, qu’elle seule compose', ticket: 7489 } as const;
 

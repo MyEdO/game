@@ -17,43 +17,18 @@ import {
   type Layers,
   type Sel,
 } from './sceneEditLecture';
-import {
-  eraseAt,
-  moveSel,
-  pasteEntity,
-  resizeSel,
-  deleteSel,
-  changePropRef,
-  paintTiles,
-  fillTerrainRect,
-  addLayer,
-  removeLayer,
-  paintHeight,
-  placeEntity,
-  placeEntry,
-  renameEntry,
-  addTrigger,
-  addRestZone,
-  addEffectZone,
-  addMember,
-  addEnemyMember,
-  removeMember,
-  placeEmplacement,
-  setPosteCrew,
-  setPosteSide,
-  setPosteEngine,
-  addArchitectureBody,
-  addArchitectureStorey,
-  patchWall,
-  addArchitecturePart,
-  addFacadeSection,
-  addBuildingMass,
-  paintEffectZone,
-  clearEffectZoneCarve,
-  patchZone,
-  setSceneRest,
-  type Pt,
-} from './sceneEdit';
+import { eraseAt, moveSel, resizeSel, deleteSel, placeEntity } from './sceneEdit/selection';
+import { pasteEntity } from './sceneEdit/copies';
+import { addMember, addEnemyMember, removeMember } from './sceneEdit/rencontres';
+import { changePropRef } from './sceneEdit/entites';
+import { paintTiles, fillTerrainRect, addLayer, removeLayer } from './sceneEdit/terrain';
+import { paintHeight, patchWall } from './sceneEdit/murs';
+import { placeEntry, renameEntry, addTrigger } from './sceneEdit/entrees';
+import { addRestZone, addEffectZone, paintEffectZone, clearEffectZoneCarve, patchZone } from './sceneEdit/zonesDEffet';
+import { placeEmplacement, setPosteCrew, setPosteSide, setPosteEngine } from './sceneEdit/postes';
+import { addArchitectureBody, addArchitectureStorey, addArchitecturePart, addFacadeSection, addBuildingMass } from './sceneEdit/architecture';
+import { setSceneRest } from './sceneEdit/porteurs';
+import { type Pt } from './sceneEdit/toitures';
 import { TOUS_CALQUES } from './sceneEdit.testkit';
 import { validateScene } from './validateScene';
 import { EMPTY_FLOW } from '../engine/flowCore';

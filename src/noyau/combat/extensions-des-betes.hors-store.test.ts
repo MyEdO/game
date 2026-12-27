@@ -8,7 +8,7 @@ import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { TOUTES_LES_OPS } from '../../data/schemas/grammaire/toutesLesOps.testkit';
 import { parserSousCatalogue } from '../../data/schemas/catalogue/references';
 import { combatValue } from '../../engine/combat';
-import { appliquerProfilDuTrait } from '../../engine/items';
+import { appliquerProfilDuTrait } from '../../engine/items/profilEffectif';
 import type { FlowTest } from '../../engine/flowCore';
 import { TIME_COST } from '../../engine/timeCost';
 import type { Combatant, Weapon } from '../../engine/types';

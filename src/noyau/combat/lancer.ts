@@ -2,19 +2,12 @@ import { nomDe } from '../../engine/nom';
 import type { PlayerText } from '../../i18n/playerText';
 import type { Jeu } from '../etat';
 import type { Get, Set as SetFn } from '../flowTypes';
-import type {
-  CoupDeTouche,
-  ToucheSansJet,
-  PendingMiscastStep,
-  CascadeStepMeta,
-  RebondDeChaine,
-  EffetDuCoup,
-  SortSurLaCible,
-  ToucheDeProjectile,
-  ContactDuSort,
-  LancerDuSort,
-  SortJoue,
-} from '../pendings';
+import type { CoupDeTouche, ToucheSansJet, RebondDeChaine } from '../pendings/critique';
+import type { PendingMiscastStep } from '../pendings/incident';
+import type { CascadeStepMeta } from '../pendings/etape';
+import type { EffetDuCoup } from '../pendings/suiteDuCoup';
+import type { SortSurLaCible, ToucheDeProjectile, LancerDuSort, SortJoue } from '../pendings/coup';
+import type { ContactDuSort } from '../pendings/incantation';
 import type { Combatant, HitLocation, AireDEffet } from '../../engine/types';
 import { hitLocationByShape } from '../../engine/localisationDuCoup';
 import { t as tr } from '../../i18n';
@@ -67,7 +60,8 @@ import { isStructure, structureFaceCells } from '../../engine/structures';
 import { actorIn } from '../monde/combatants';
 import { choixDeCiblesDuSort, filtreDeCiblesDuSort } from '../reglagesDIncantation';
 import { garanti } from '../../lib/garanti';
-import { objetTenu, retirerLesUnites } from '../../engine/items';
+import { objetTenu } from '../../engine/items/gabarit';
+import { retirerLesUnites } from '../../engine/items/inventaire';
 import { crochetDuSol } from '../objetsAuSol';
 import { isOutOfAction } from '../../engine/conditions';
 import { discTiles, entreeDeZone, inMapBounds, clampZoneTiles, casesDeLaZdE, casesCouvrent, zoneCovers, zonesEnJeu } from '../monde/zones';
@@ -90,10 +84,10 @@ import { porteeEnCases } from '../../engine/grid';
 import { DE_CENT } from '../../engine/dice';
 import type { DiceSpec } from '../../engine/dice';
 import { ancreDeLaZdE, toucheApresSaPose, vortexDuSort } from '../../engine/spellRange';
-import { bodyFootCellsByZ } from '../sceneEdit';
+import { bodyFootCellsByZ } from '../sceneEdit/toitures';
 import { invoquerLesVortex, obstaclesNus } from './vortex';
 import { combatantsWithinRadius } from '../monde/combatGeometry';
-import { drainPendingLog, revealPurpose } from '../combatEffects';
+import { drainPendingLog, revealPurpose } from '../effets/journal';
 import { runCombatFlow, reactionsALaPerte } from './triggeredTest';
 import type { Flow } from '../../data/schemas/defs-scenes/effets';
 import { causeDuProjectile } from './compteDuCoupSuspendu';

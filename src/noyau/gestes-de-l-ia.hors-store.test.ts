@@ -6,14 +6,11 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
 import { catalogueAvec, remplacerLesEntrees } from '../data/catalogueAvec.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import {
-  itemFromTrappingById,
-  lacherLaTenue,
-  loadWeapon,
-  recomputeLoadout,
-  unloadWeapon,
-  unitesDuTrapping,
-} from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
+import { lacherLaTenue } from '../engine/items/lacher';
+import { loadWeapon, unloadWeapon } from '../engine/items/munitions';
+import { recomputeLoadout } from '../engine/items/armesDuPorteur';
+import { unitesDuTrapping } from '../engine/items/inventaire';
 import { testScene } from '../scenes/test-fixture';
 import { scenario as duelNaval } from '../scenes/test-scenarios/duel-naval';
 import { donnerUnTourNeuf, ouvrirLeCombat } from './combatDeTest.testkit';

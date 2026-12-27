@@ -9,7 +9,7 @@
 import { REGISTRES_NARRATIFS, type CleDeRegistreNarratif } from './registres-narratifs';
 import type { EtatNarratif, Indice, IndiceStade, NarratifBlock } from './narratif';
 import type { z } from 'zod';
-import { sexeSchema } from '../grammaire/valeurs';
+import { sexeSchema } from '../grammaire/valeurs/apparence';
 import type { identiteSchema } from '../grammaire/campagne';
 
 /** L'identité d'un état `heros` (`identiteSchema`). */

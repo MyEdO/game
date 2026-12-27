@@ -2,8 +2,8 @@ import { describe, it, expect } from 'vitest';
 import { idDeFixture } from './idDeFixture.testkit';
 import { readFileSync } from 'node:fs';
 import { paquetsDuCommun } from '../../scripts/guards/lib/paquetsDuCommun.mjs';
-import { schema as propsSchema } from './schemas/defs/props';
-import { schema as materialsSchema } from './schemas/defs/materials';
+import { schema as propsSchema } from './schemas/defs/scene/props';
+import { schema as materialsSchema } from './schemas/defs/scene/materials';
 import { props, matieresDe, findPropMaterialById, findPropById } from './index';
 import {
   aretesNonAppariees,

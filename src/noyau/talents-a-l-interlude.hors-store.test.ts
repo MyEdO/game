@@ -26,7 +26,10 @@ import { clore, outiller, ouvrageDe, participant, pratiquer, tirerSansEffet, typ
 import { buildAdvancementView } from './monde/advancement';
 import { resetSceneRegistry } from './monde/registreDesScenes';
 import { jouerLOpDIntermede } from './opsDIntermede';
-import { NOUVEAU_CHANTIER, activiteDuVerbe, devisDeDepot, refusDuChangementDeCarriere } from './verdictsDInterlude';
+import { NOUVEAU_CHANTIER } from './verdictsDInterlude/ouvrages';
+import { activiteDuVerbe } from './verdictsDInterlude/accueil';
+import { devisDeDepot } from './verdictsDInterlude/banque';
+import { refusDuChangementDeCarriere } from './verdictsDInterlude/carriere';
 
 type Talent = NonNullable<LivreDeTest['talents.json']>[number];
 const source = sourceDuCoeur('5e');

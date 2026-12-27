@@ -27,7 +27,7 @@ import { resolveFormula } from '../engine/ops';
 import { MINUTES_PER_DAY } from '../engine/clock';
 import { ciblePsy } from '../engine/psych/ciblage';
 import type { Combatant } from '../engine/types';
-import type { CascadeStep } from './pendings';
+import type { CascadeStep } from './pendings/cascade';
 import { drFixe } from '../engine/tests.testkit';
 
 const SOURCE = { kind: 'sort', id: 'colerique' } as const;

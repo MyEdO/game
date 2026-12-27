@@ -4,15 +4,9 @@ import { ambitionsDeLaPartie, documentDuNarratif } from './monde/resolveursDuNar
 import type { GesteDuNoyau } from './actionsDuNoyau';
 import { decidingSeat } from './netOwnership';
 import { coupleDIdentite } from './monde/identites';
-import {
-  contexteDuPorteur,
-  designeLePorteur,
-  jouerLesClotures,
-  poserLesEtapes,
-  quitterLesEtapes,
-  refuserUnSecondGeste,
-  solderLesObjectifs,
-} from './combatEffects';
+import { contexteDuPorteur, designeLePorteur, poserLesEtapes, quitterLesEtapes } from './effets/objectifs';
+import { jouerLesClotures, refuserUnSecondGeste } from './effets/suites';
+import { solderLesObjectifs } from './effets/effets';
 import { fenetreDuJeu, type FenetreDuJeu } from './combatAuto';
 import type { Get, Set } from './flowTypes';
 import { memeCleDObjectif, objectifEnTete, objectifsDeLaPartie, type Jeu, type Objective, type PorteurDObjectif } from './etat';
@@ -33,7 +27,7 @@ import type { CorpsDesChoix } from './choixDesFenetres';
 import type { SortiesDeFenetre } from './sortieDeFenetre';
 import { garanti } from '../lib/garanti';
 import { refuserGesteDuSiege } from './refusVisible';
-import type { SourceRef } from '../data/schemas/grammaire/valeurs';
+import type { SourceRef } from '../data/schemas/grammaire/valeurs/source';
 import type { DocumentDeNaufrage } from './shipwreck';
 import type { Designe, RaisonDuRefus } from '../engine/journal';
 import { findCargoById } from '../engine/cargo';

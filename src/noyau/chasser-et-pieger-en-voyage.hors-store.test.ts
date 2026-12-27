@@ -6,7 +6,7 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { elanFixe } from '../engine/elan.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { itemFromTrappingById } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
 import { campaignStart } from '../engine/clock';
 import { setDesFixes, resetDesFixes } from '../engine/fixedDie';
 import { stacks } from '../engine/conditions';
@@ -26,7 +26,7 @@ import { lireSave, snapshotSave } from './persistance/save';
 import { marcheursEnVue } from './travelPostes';
 import { jetsEnVue, libelleDeLaLigne } from './jetsEnVue';
 import { APPRIVOISEE, LIVRE_DE_LA_BETE, TRAITS_DE_DRESSAGE, beteDressee } from './betesDeFixture.testkit';
-import type { BatchParticipant, CascadeRoll } from './pendings';
+import type { BatchParticipant, CascadeRoll } from './pendings/cascade';
 import { imposerLesD100 } from './battleRng.testkit';
 import { cibleDe, evaluateTest } from '../engine/tests';
 

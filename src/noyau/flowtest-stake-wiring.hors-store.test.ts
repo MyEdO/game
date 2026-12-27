@@ -2,7 +2,7 @@ import { elanFixe } from '../engine/elan.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { runFlow } from './combatEffects';
+import { runFlow } from './effets/effets';
 import { EMPTY_FLOW, testFlow } from '../engine/flowCore';
 import type { Effect } from '../data/schemas/defs-scenes/effets';
 import { combatStakeRef, resolveStake, findSpellById } from '../data';
@@ -16,7 +16,7 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
 
 /**
  * CÂBLAGE de l'ENJEU sur la voie `runFlow` (#1117) — la SECONDE porte d'un `FlowTest`, à côté de
- * `runCombatFlow` : `openSkillTest` (`combatEffects.ts`) bâtit lui-même l'étape qui lance, donc c'est
+ * `runCombatFlow` : `openSkillTest` (`effets/testDuFlux.ts`) bâtit lui-même l'étape qui lance, donc c'est
  * LUI qui doit faire descendre `FlowTest.stake` jusqu'à elle. Sans ce transport, un enjeu authoré au
  * site est une donnée MORTE : le cliquet le voit posé, le joueur ne le lit jamais.
  *

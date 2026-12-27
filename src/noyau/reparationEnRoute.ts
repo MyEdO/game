@@ -10,7 +10,7 @@ import { coeurDeLaPartie, entreeDe, type Catalogue } from '../data/schemas/catal
 import { testSkillLabel } from '../data/schemas/catalogue/libelles';
 import { catalogueDu } from '../engine/catalogueDu';
 import { formatDice } from '../engine/dice';
-import { sertLeMetier } from '../engine/items';
+import { sertLeMetier } from '../engine/items/gabarit';
 import type { Applique } from '../engine/faits';
 import { materielDeBord } from '../engine/feuDeCoque';
 import { entreeDeCompte, entreeDeGeste, entreeDeRefus, type EntreeDuJournal, type RaisonDuRefus } from '../engine/journal';
@@ -39,20 +39,17 @@ import { actorIn, coqueParId, equipageApte } from './monde/combatants';
 import { estLeNavireDeCampagne } from './monde/coqueDeCampagne';
 import { damageHull } from './monde/shipDamage';
 import { appliquerAuNavire, navireVise } from './navireOps';
-import { WORLD_STEP_OWNER, type CascadeStep, type CascadeStepMeta, type Suite } from './pendings';
+import { WORLD_STEP_OWNER, type CascadeStep } from './pendings/cascade';
+import { type CascadeStepMeta } from './pendings/etape';
+import { type Suite } from './pendings/cloture';
 import { progresDeLEtape } from './progresEtendu';
 import { refusAQuai } from './portFlow';
 import { refuserGeste } from './refusVisible';
 import { buildBand, choiceStep, dieStep, idDansLaSequence, monoStep, openSequence, participantsDuJet, sourceDeLaGraine, testeurDOffice } from './rollSeam';
-import {
-  activeSeaPrecipitation,
-  fixerLesCritiquesDeLaCoque,
-  fixerLesCritiquesDuNavire,
-  noteSeaLine,
-  perdreLeTempsDuTrajet,
-  poursuivreApresLaReparation,
-  setVesselHull,
-} from './seaVoyageFlow';
+import { activeSeaPrecipitation, noteSeaLine } from './voyageEnMer/journal';
+import { fixerLesCritiquesDeLaCoque, fixerLesCritiquesDuNavire, setVesselHull } from './voyageEnMer/coque';
+import { perdreLeTempsDuTrajet } from './voyageEnMer/jour';
+import { poursuivreApresLaReparation } from './voyageEnMer/journee';
 import { membreDuBord, membresExposes, navigationDuNavire, porteurDuPoste, estUnGrandNavire, shipboardSouls, shipCrewAssignments } from './shipCrew';
 import { reparationMaritime } from '../engine/seaNavigation';
 import { payerLesActions } from './combat/etapes';

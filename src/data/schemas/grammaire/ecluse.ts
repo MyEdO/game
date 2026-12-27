@@ -8,7 +8,8 @@ import { z } from 'zod';
 import { nommerChamps } from './meta';
 import { listeSansCle } from './liste-sans-cle';
 import { structureDuDomaine } from './interne/domaine';
-import { difficultySchema, tirageSchema } from './valeurs';
+import { difficultySchema } from './valeurs/difficulte';
+import { tirageSchema } from './valeurs/des';
 
 const DE_L_ECLUSE = { raison: 'la manœuvre d’une écluse, que seul le péril fluvial compose', ticket: 7624 } as const;
 

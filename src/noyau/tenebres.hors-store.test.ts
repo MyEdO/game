@@ -17,7 +17,7 @@ import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { attackModifiers } from '../engine/combat';
 import { hasCondition, testStatePenalty } from '../engine/conditions';
-import { itemFromTrappingById } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
 import type { Combatant, ItemInstance, Weapon } from '../engine/types';
 import type { Catalogue, EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 

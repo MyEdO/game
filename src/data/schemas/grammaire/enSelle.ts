@@ -3,7 +3,8 @@ import { z } from 'zod';
 import { structureDuDomaine } from './interne/domaine';
 import { nommerChamps } from './meta';
 import { ref, refs } from './ref';
-import { enumNomme, formulaSchema } from './valeurs';
+import { enumNomme } from './valeurs/enums';
+import { formulaSchema } from './valeurs/formules';
 
 const cotes = () => z.array(enumNomme({ avant: 'Vers l’avant', main: 'Du côté de la main qui tient l’arme' })).min(1);
 

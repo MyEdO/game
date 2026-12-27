@@ -4,7 +4,7 @@
  */
 import type { Integrite, IssueDuRisque, RisqueDIntegrite } from '../data/schemas/grammaire/integrite';
 import type { Id } from '../data/schemas/grammaire/ref';
-import type { ActeDeRisque } from '../data/schemas/grammaire/valeurs';
+import type { ActeDeRisque } from '../data/schemas/grammaire/valeurs/plages';
 import { garanti } from '../lib/garanti';
 import { findTierEntry, tableOuverte } from './tables';
 import type { SizeCategory } from './size';

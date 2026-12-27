@@ -5,17 +5,12 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import { armeDeDessin, armesDEntite, armesDuCombattant } from '../noyau/equipementDessine';
-import {
-  apparencesCandidates,
-  deciderApparencesDesArmes,
-  emptyArmour,
-  hydratePoste,
-  itemFromGive,
-  loadoutSetActive,
-  loadoutSetSlot,
-  recomputeLoadout,
-  weaponFromItem,
-} from '../engine/items';
+import { apparencesCandidates, deciderApparencesDesArmes } from '../engine/items/apparence';
+import { emptyArmour } from '../engine/items/charge';
+import { hydratePoste } from '../engine/items/postes';
+import { itemFromGive } from '../engine/items/don';
+import { loadoutSetActive, loadoutSetSlot, weaponFromItem } from '../engine/items/lots';
+import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import { spawnEnemy } from '../noyau/monde/spawn';
 import { creatures, findCreatureById, findTrappingById } from './index';
 import { catalogueDuProcessus } from './catalogueDuProcessus';

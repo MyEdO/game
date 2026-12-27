@@ -22,11 +22,11 @@ import {
   AUTRE_ESPECE,
   AUTRE_PROFIL,
   TAVERNE,
-} from '../data/schemas/defs/generateurDeTest.testkit';
+} from '../data/schemas/defs/regles/generateurDeTest.testkit';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { avanceEtapeCascade, draineEtapes, type PoseDe } from './cascade.testkit';
 import { resumeSuspendedCascade } from './cascade';
-import { applyEffects } from './combatEffects';
+import { applyEffects } from './effets/effets';
 import { garderLesFichesDesPnj, hebergerLePnjGarde } from './combatPlacement';
 import { refusDEngendrer } from './engendrer';
 import { objectifsDeLOffre } from './lieuFlow';

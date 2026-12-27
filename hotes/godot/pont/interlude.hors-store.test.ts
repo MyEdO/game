@@ -11,7 +11,7 @@ import type { Bouton, Choix, Element, Entite, Puce } from '../../../src/hote/ele
 import type { Suite } from './pont';
 import { zonesDeLaScene } from '../scenes.testkit';
 import { pluriel, t } from '../../../src/i18n';
-import { RYTHME_DES_ACTIVITES } from '../../../src/noyau/interludeFlow';
+import { RYTHME_DES_ACTIVITES } from '../../../src/noyau/interlude/budget';
 
 function partie() {
   const { appel } = table();

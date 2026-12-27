@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { avanceEtapeCascade, poseSurDeNonTombe } from './cascade.testkit';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { applyEffects } from './combatEffects';
+import { applyEffects } from './effets/effets';
 import { ecrireActeur } from './monde/combatants';
 import { bourseBrass, withBourseMoney } from '../engine/bourse';
 import { fromBrass } from '../engine/money';

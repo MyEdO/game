@@ -115,14 +115,14 @@ export const EXEMPTIONS = [
     date: "2026-09-23",
   },
   {
-    fichier: "src/data/schemas/defs/books.ts",
+    fichier: "src/data/schemas/defs/regles/books.ts",
     ancre: "\u0070df: z.string().endsWith('.\u0070df').nullable().optional(),",
     raison: "schéma du champ `pdf` du registre : la FORME exigée à la donnée, aucun chemin",
     date: "2026-09-23",
   },
   {
     fichier: "src/data/field-consumers.test.ts",
-    ancre: "BookData: ['dir', 'language', 'niveauDeSection', '\u0070df', 'teneur', 'titresCites'],",
+    ancre: "BookData: ['dir', 'niveauDeSection', '\u0070df', 'teneur', 'titresCites'],",
     raison: "stock des zéros du registre des livres : le NOM du champ `pdf`, aucun chemin",
     date: "2026-11-13",
   },

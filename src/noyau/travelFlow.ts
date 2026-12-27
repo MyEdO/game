@@ -106,14 +106,10 @@ import {
 import { entamerLesVivresAssures, joursALaTable } from '../engine/provisions';
 import { milieuxAuSite, nourrisAuSite } from './milieuxDeLaCarte';
 import { sequellesDeLaBete } from '../engine/travelTables';
-import {
-  jouerFlowEntier,
-  applyEffectsLoot,
-  applyLeafOps,
-  MAIN_RENDUE,
-  revealPurpose,
-  entreesDeLEmission,
-} from './combatEffects';
+import { jouerFlowEntier, MAIN_RENDUE } from './effets/marche';
+import { applyEffectsLoot } from './effets/effets';
+import { applyLeafOps } from './effets/ops';
+import { revealPurpose, entreesDeLEmission } from './effets/journal';
 import { declareDisease } from '../engine/disease';
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { memoParIdentite } from '../lib/memoParIdentite';
@@ -182,23 +178,15 @@ import {
   voyageursDuMeta,
   type TrajetDEtape,
 } from './voyageursDuTrajet';
-import type { CascadeStep, PendingCascade } from './pendings';
-import {
-  type Cloture,
-  type Suite,
-} from './pendings';
+import type { CascadeStep, PendingCascade } from './pendings/cascade';
+import { type Cloture, type Suite } from './pendings/cloture';
 import { type RecapLine, recapDe } from './recapLine';
 import { phaseOfKind } from './recapLine';
-import {
-  buildSeaPlan,
-  refusDuDepartEnMer,
-  runSeaDay,
-  startFastVoyage,
-  zoneDuTrajet,
-  syncHullWoundsFromVessel,
-  synchroniserAvariesDuNavire,
-  coqueDuNavireDeCampagne,
-} from './seaVoyageFlow';
+import { buildSeaPlan } from './voyageEnMer/traversee';
+import { refusDuDepartEnMer } from './voyageEnMer/croisiere';
+import { runSeaDay, startFastVoyage } from './voyageEnMer/journee';
+import { zoneDuTrajet } from './voyageEnMer/meteo';
+import { syncHullWoundsFromVessel, synchroniserAvariesDuNavire, coqueDuNavireDeCampagne } from './voyageEnMer/coque';
 import { aAugmente, buildRiverPlan, coqueDeDescente, competencesDuPilote, runRiverDays, vitesseDeDescente, type RiverVoyageState } from './riverVoyageFlow';
 import { estUnAeronef } from '../engine/airNavigation';
 import { buildAirPlan, devisDeVol, refusDePrendreLAir, runAirDays, volDeNuit } from './airVoyageFlow';
@@ -224,7 +212,7 @@ import type { ValidationsDeFenetre } from './validationDeFenetre';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import { nomDe } from '../engine/nom';
 import { encumbrancePenalties } from '../engine/encumbrance';
-import { itemsEncumbrance, maxEncumbrance } from '../engine/items';
+import { itemsEncumbrance, maxEncumbrance } from '../engine/items/charge';
 import {
   entreeDeDonnee,
   entreeDeGeste,
@@ -249,7 +237,7 @@ export interface TravelRecapDay {
    *  (`rangerLesEvenements`) : un événement porte un récit, distinct des `lines` de routine. */
   events?: import('./recapLine').RecapEvent[];
   /** MER (route COMMANDÉE) : l'instantané du jour clos. */
-  sea?: import('./seaVoyageFlow').SeaRecapChrome;
+  sea?: import('./voyageEnMer/etat').SeaRecapChrome;
   /** FLEUVE : l'instantané du jour clos. */
   river?: import('./riverVoyageFlow').RiverRecapChrome;
   /** VOL : l'instantané du jour clos. */
@@ -355,8 +343,8 @@ export interface TravelPlan {
    *  les Tests (`essais`) déjà tentés contre eux ; vidé au jour suivant. MDG 12 l.315-354 ; MSRC 12 l.255-265 */
   arretDuJour?: { minutes: number; perdues: number; essais: number };
   /** État NAVAL du trajet (voie de procédure `mer` — MDG 13/15) : météo/vent, événements, crises, étape du jour.
-   *  Présent = la résolution du jour est déléguée à `seaVoyageFlow.runSeaDay` (cascade-jour). */
-  sea?: import('./seaVoyageFlow').SeaVoyageState;
+   *  Présent = la résolution du jour est déléguée à `voyageEnMer/journee.runSeaDay` (cascade-jour). */
+  sea?: import('./voyageEnMer/etat').SeaVoyageState;
   /** État FLUVIAL du trajet (voie de procédure `fleuve` — MSRC 7) : vent, dérive/chavirage, jours à flot.
    *  Présent = la résolution du jour est déléguée à `riverVoyageFlow.runRiverDays`. */
   river?: RiverVoyageState;
@@ -551,7 +539,7 @@ export interface DevisDeTrajet {
   allure: Allure | undefined;
   /** Le véhicule possédé qui fait le trajet (`vehiculeSurLaRoute`) ; `null` : aucun. EDOC 07 l.229-249 */
   possede: VehiculePossede | null;
-  /** Vitesse du premier jour (LDB 51 l.193) ; 0 en mer (milles/jour, `seaVoyageFlow`). */
+  /** Vitesse du premier jour (LDB 51 l.193) ; 0 en mer (milles/jour, `voyageEnMer/`). */
   kmh: number;
   /** Coque de la descente jouée (MSRC 07 l.11-17). */
   coqueFluviale: Combatant | null;
@@ -615,7 +603,7 @@ export function vivresDuTrajet(etat: Jeu & Partial<CatalogueDeLaPartie>, voyageu
  *  pouvoir les payer ni mener un véhicule les contourne (`contourne`). Son plan : la route à sa vitesse (`travelPlanCalc`, `vitesseSurLaRoute`), aux Étapes de ses
  *  marcheurs (`etapesDuTrajet`) sous le voyage par Étapes. MyEdO/game#7014. `aPied` : la vitesse à pied de ces
  *  voyageurs (`vitesseAPied`), que l'appelant de plusieurs routes ne calcule qu'une fois (MyEdO/game#6761). SOURCE UNIQUE de `refusDuTrajet`, de `partirEnVoyage`, de l'estimation de la carte du monde (#3059)
- *  et du départ d'une compagnie au tour de campagne (`tourDeCampagne.ts`, MyEdO/game#5753, #5585, #5894). PUR. */
+ *  et du départ d'une compagnie au tour de campagne (`tourDeCampagne/`, MyEdO/game#5753, #5585, #5894). PUR. */
 export function devisDeTrajet(etat: Jeu & Partial<CatalogueDeLaPartie>, voyageurs: VoyageursDuTrajet, route: MapRoute, fromId: IdDeLieu, mode: TravelMode, opts: OptionsDeDepart = {}, aPied?: number): DevisDeTrajet {
   const s = enPartance(etat, voyageurs);
   const groupe = voyageurs === 'groupe';
@@ -771,7 +759,7 @@ export function partirEnVoyage(get: Get, set: Set, routeId: string, mode: Travel
   laisserLesSedentaires(get, set, 'groupe');
 
   // Route MARITIME (MDG 13-15) : se voyage sur le NAVIRE DE CAMPAGNE — mode 'mer', distance en
-  // MILLES, résolution du jour déléguée à `seaVoyageFlow` (météo/vent, Tests d'équipage, événements).
+  // MILLES, résolution du jour déléguée à `voyageEnMer/` (météo/vent, Tests d'équipage, événements).
   if (mode === 'mer') {
     const seaOpts = { pace: opts.rythme, cadence: opts.cadence };
     const billetEnMain = billetApresDepart(get().billetEnMain, routeId, mode);

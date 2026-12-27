@@ -22,7 +22,7 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { seedBattleRng } from './battleRng';
 import { imposerLesD100 } from './battleRng.testkit';
 import { retenirLesParticipants } from './cascade.testkit';
-import { EFFECT_HANDLERS } from './combatEffects';
+import { EFFECT_HANDLERS } from './effets/effets';
 import { finalizeBattle } from './combat/finDeCombat';
 import { touchActors } from './combatOrParty';
 import { garderLesFichesDesPnj } from './combatPlacement';

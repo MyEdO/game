@@ -44,10 +44,10 @@ import { bourseOf, withBourseMoney } from '../engine/bourse';
 import { fromBrass, toBrass } from '../engine/money';
 import { devisDeTrajet } from './travelFlow';
 import { redigerLEntree } from '../hote/journal';
-import { itemFromTrappingById } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { dawnMinute, dayIndex, joursParSemaine, minutesParSemaine, minutesUntilNext, MINUTES_PER_DAY } from '../engine/clock';
-import type { DureeEnJours } from '../data/schemas/grammaire/valeurs';
+import type { DureeEnJours } from '../data/schemas/grammaire/valeurs/durees';
 import { semaineCourante } from '../engine/gages';
 import { coutDUnJour } from '../engine/trainDeVie';
 import { sansLeSou } from './travailDesCompagnies';
@@ -72,21 +72,13 @@ import { faitsDe } from '../engine/faits';
 import { profilDeVoyageDeLaRoute, saisonDeLaRoute, type CompagnieDeDepart, type WorldMap } from './worldMap';
 import type { Ambition } from '../data/schemas/defs-scenes/narratif';
 import type { Scene } from './monde/scene';
-import {
-  departVers,
-  ordreDeLIA,
-  ordresDuSiege,
-  partieDeLaRencontre,
-  plateauDeLaRencontre,
-  rapportDeLaRencontre,
-  refusDOrdonner,
-  refusDuReglageDuTour,
-  rencontresDuMonde,
-  siegesEnAttente,
-  type OrdreDeCampagne,
-  type RapportDeRencontre,
-  type ReglageDuTour,
-} from './tourDeCampagne';
+import { departVers } from './tourDeCampagne/gestes';
+import { ordreDeLIA } from './tourDeCampagne/forces';
+import { ordresDuSiege, siegesEnAttente } from './tourDeCampagne/sieges';
+import { partieDeLaRencontre, plateauDeLaRencontre, rapportDeLaRencontre, refusDuReglageDuTour, type RapportDeRencontre } from './tourDeCampagne/rencontre';
+import { refusDOrdonner } from './tourDeCampagne/ordres';
+import { rencontresDuMonde } from './tourDeCampagne/croisements';
+import { type OrdreDeCampagne, type ReglageDuTour } from './tourDeCampagne/etat';
 import {
   A,
   B,

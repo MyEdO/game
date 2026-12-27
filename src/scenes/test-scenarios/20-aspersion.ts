@@ -2,7 +2,8 @@ import { arena } from '../../noyau/mapSpec';
 import { avecRencontres } from '../../noyau/monde/encounterAuthoring';
 import type { FabriqueDId } from '../../engine/fabriqueDId';
 import { herosDeScenario } from './_heros';
-import { contexteDeNaissanceDObjet, itemFromTrappingById } from '../../engine/items';
+import { contexteDeNaissanceDObjet } from '../../engine/items/naissance';
+import { itemFromTrappingById } from '../../engine/items/gabarit';
 import type { TestScenario } from './_shared';
 import type { Scene } from '../../noyau/monde/scene';
 

@@ -1,6 +1,6 @@
 /**
  * L'éditeur de la carte du monde (#4411) : le même plan de travail, document « Carte du monde », en zones de l'éditeur
- * (`zonesDeLEditeur`, `src/hote/editeur.ts`) ; les lieux, les routes et leurs outils ; la carte « La route d'Altdorf »,
+ * (`zonesDeLEditeur`, `src/hote/editeur/vues.ts`) ; les lieux, les routes et leurs outils ; la carte « La route d'Altdorf »,
  * ses lieux à leur place du projet ; l'inspecteur du lieu choisi
  * (`projets/jeu-de-role/campagnes/diligence/diligence-projet.json`, `worldMap`) (`../../outils.md`, section `editeur-carte-du-monde`).
  */

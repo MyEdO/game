@@ -5,7 +5,10 @@ import { bibliothequeDe, composer, type Catalogue } from '../data/schemas/catalo
 import { catalogueDeTest, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { effectiveWeapon, effectiveWeaponDamage } from './weaponDamage';
 import { resolveMelee, hasWeaponGroupSkill, combatValue, attackTestOf } from './combat';
-import { weaponHands, recomputeLoadout, itemFromTrappingById, weaponFromItem, setADeuxMains, loadoutSetSlot, activeLoadout } from './items';
+import { weaponHands, setADeuxMains } from './items/maniement';
+import { recomputeLoadout } from './items/armesDuPorteur';
+import { itemFromTrappingById } from './items/gabarit';
+import { weaponFromItem, loadoutSetSlot, activeLoadout } from './items/lots';
 import { maniementRetenu } from './weaponGroup';
 import { resolveQualities } from './qualities/dispatch';
 import { hasQuality } from './qualities/dispatch';

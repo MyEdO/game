@@ -6,7 +6,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { poserLeDataset } from '../data/datasetDeTest.testkit';
 import { bibliothequeDe, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
-import { schema as schemaDesStations } from '../data/schemas/defs/stations';
+import { schema as schemaDesStations } from '../data/schemas/defs/voyage/stations';
 import type { AttackResult } from '../engine/combat';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { poserLEtat } from '../engine/conditions';

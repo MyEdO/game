@@ -1,7 +1,7 @@
 /** La garde de l'opposition de lancement (`SpellData.opposed.garde`) est une Condition de la grammaire : une garde hors
  *  vocabulaire est refusée au parse. #6035 */
 import { describe, it, expect } from 'vitest';
-import { schema as spellsSchema } from './schemas/defs/spells';
+import { schema as spellsSchema } from './schemas/defs/magie/spells';
 import { parserSousCatalogue } from './schemas/catalogue/references';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
 

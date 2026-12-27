@@ -6,15 +6,15 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
-import { applyEffects } from './combatEffects';
+import { applyEffects } from './effets/effets';
 import { createHero } from '../engine/character';
 import { poserInconscientDeSaignement, stacks, COND, poserLEtat } from '../engine/conditions';
 import type { Combatant } from '../engine/types';
 import { applyOps } from '../engine/ops';
 import { collectionDuCatalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
-import { file as fichierDesEtats } from '../data/schemas/defs/etats';
-import { file as fichierDesSorts } from '../data/schemas/defs/spells';
+import { file as fichierDesEtats } from '../data/schemas/defs/combat/etats';
+import { file as fichierDesSorts } from '../data/schemas/defs/magie/spells';
 import type { EntreeVivante } from '../data/schemas/datasets';
 import { faitsDe } from '../engine/faits';
 

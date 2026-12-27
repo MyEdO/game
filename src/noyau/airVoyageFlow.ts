@@ -1,5 +1,5 @@
 /** Le voyage en aéronef : le navire de campagne, sur une route de la voie de procédure `air`. EER 014 l.7-45 ; DPG 21 l.31-33 ; DPG 29 l.21-66 */
-import type { RiverWindDirId } from '../data/schemas/defs/river-navigation';
+import type { RiverWindDirId } from '../data/schemas/defs/voyage/river-navigation';
 import type { Id, RefDesignee } from '../data/schemas/grammaire/ref';
 import type { StakeRef } from '../data';
 import type { IconId } from '../data/schemas/icons';
@@ -49,12 +49,15 @@ import type { Get, Set } from './flowTypes';
 import { equipageApte, inBattleId } from './monde/combatants';
 import { poserLAltitude, shipOfCrew } from './monde/shipPostes';
 import { checkPartyWiped } from './partyWipe';
-import type { CascadeStep, CascadeStepMeta, PendingCascade, Suite } from './pendings';
+import type { CascadeStep, PendingCascade } from './pendings/cascade';
+import type { CascadeStepMeta } from './pendings/etape';
+import type { Suite } from './pendings/cloture';
 import { ouvrirLeRepos, placesOfKind, routeLieu } from './restFlow';
 import { accosterLeTrajet, lignesDuJour, trajetDuPlan } from './riverVoyageFlow';
 import { etapeDuChoixDeReparation } from './reparationEnRoute';
 import { choiceStep, dieStep, idDansLaSequence, monoStep, ouvrirLEtape, tableStep, testeurDOffice } from './rollSeam';
-import { damageVesselHull, openSeaHalt, peserLaCoque, voyageShip } from './seaVoyageFlow';
+import { damageVesselHull, peserLaCoque, voyageShip } from './voyageEnMer/coque';
+import { openSeaHalt } from './voyageEnMer/poursuite';
 import { nombreDInscrits, propulsionEnJeu } from './shipCrew';
 import { cloreLeTrajetPerdu } from './shipwreck';
 import type { BuiltCascadeStep } from './stepBrand';

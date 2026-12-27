@@ -11,7 +11,8 @@ import { executeesDe, mecaniqueDe } from './mecanique/opsRecursives';
 import { REGIMES_DU_MONDE } from './mecanique/regimes';
 import { nommerChamps } from './meta';
 import { ref } from './ref';
-import { difficultySchema, favorLevelSchema } from './valeurs';
+import { difficultySchema } from './valeurs/difficulte';
+import { favorLevelSchema } from './valeurs/recolte';
 
 const D_UNE_ACTIVITE = { raison: 'ce qu’un détenu fait d’une Activité, que seul `activities` compose', ticket: 7420 } as const;
 

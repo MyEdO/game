@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { combattantDeTest } from '../../engine/combattantDeTest.testkit';
-import { hydratePoste } from '../../engine/items';
+import { hydratePoste } from '../../engine/items/postes';
 import type { AuthoredShipPoste } from '../../engine/types';
 import { buildScene } from '../mapSpec';
 import { footprintTiles } from './footprint';

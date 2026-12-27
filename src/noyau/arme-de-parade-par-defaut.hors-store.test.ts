@@ -5,7 +5,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { blessuresDeBase, combattantDeTest, FICHE_DE_TEST } from '../engine/combattantDeTest.testkit';
 import { defaultParryWeapon } from '../engine/combat';
-import { isUnarmed } from '../engine/items';
+import { isUnarmed } from '../engine/items/arme';
 import type { Combatant, Weapon } from '../engine/types';
 import { ouvrirLeBanc } from './banc.testkit';
 import { imposerLesD100 } from './battleRng.testkit';

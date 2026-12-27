@@ -73,7 +73,8 @@ import { solsDesZones } from './monde/zones';
 import { traitsPsyProjetes } from '../engine/psych/opsPsy';
 import { desactiverLAfflictionSansTrait } from '../engine/grantedTraits';
 import { passifsDesAvantages, passifsDuPersonnel } from './entreprises';
-import { recomputeLoadout, rederiverLArmeTenue } from '../engine/items';
+import { recomputeLoadout } from '../engine/items/armesDuPorteur';
+import { rederiverLArmeTenue } from '../engine/items/lacher';
 import { nomDe } from '../engine/nom';
 import type { EntreeDuJournal } from '../engine/journal';
 import type {

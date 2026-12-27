@@ -14,7 +14,7 @@ import { MALADIE_DE_TEST, TEMPERATURES_DE_TEST, TEMPS_DE_TEST } from './meteoDuL
 import { combatStakeRef, stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { texteDeLEnjeu } from '../data/schemas/catalogue/enjeux';
 import { refLabel, testSkillLabel } from '../data/schemas/catalogue/libelles';
-import { itemFromTrappingById } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
 import { activitiesFor } from '../engine/activities';
 import { describe, it, expect, beforeEach, afterEach, vi, onTestFinished } from 'vitest';
 import { catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -23,7 +23,7 @@ import { avecLesProfils, saisonsDuCalendrierDeFixture } from '../engine/profilsD
 import { FLOWS } from './rollFlowSpecs';
 import { battleRng, seedBattleRng } from './battleRng';
 import { bonus } from '../engine/characteristics';
-import type { BatchParticipant } from './pendings';
+import type { BatchParticipant } from './pendings/cascade';
 import { makeRNG } from '../engine/dice';
 import { contractDisease } from '../engine/disease';
 import { enJours } from '../engine/maladie.testkit';
@@ -57,7 +57,8 @@ import { allumerLesEtapes, reglerLaPartie, retablirLaPartie } from './reglesDeLa
 import { applierQuiOuvre, avecLesTables } from './noyau.testkit';
 import { tablesDuJeu } from './tablesDuJeu';
 import { stacks, poserLEtat } from '../engine/conditions';
-import { jouerFlowEntier, runFlow } from './combatEffects';
+import { jouerFlowEntier } from './effets/marche';
+import { runFlow } from './effets/effets';
 import { refusDOpDuMonde } from './opsDuMonde';
 import { setCadence } from '../engine/cadence';
 import { setDesFixes, resetDesFixes } from '../engine/fixedDie';
@@ -1256,7 +1257,7 @@ describe('péril d’auteur, dernière étape du jour tenu au slot, dont l’eff
 
 // ─────────────────────────────────────────────────────────────────────────────────────────────
 // #4075 — la révélation émise sous la journée tenue au SLOT (cadence manuelle) ouvre sa fenêtre, comme quand
-// le pilote joue l'étape lui-même (`combatEffects.ts › pushReveal`).
+// le pilote joue l'étape lui-même (`effets/journal.ts › pushReveal`).
 // ─────────────────────────────────────────────────────────────────────────────────────────────
 describe('péril d’auteur qui émet une révélation, dernière étape du jour tenu au slot : sa carte se montre (#4075)', () => {
   const MALADIE = 'fievre-de-route';

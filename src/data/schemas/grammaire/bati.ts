@@ -8,7 +8,11 @@
 import { z } from 'zod';
 import { metaDesChamps, nommerChamps, variante, type MetaDesChamps } from './meta';
 import { verrousSchema } from './arete';
-import { couleurHexSchema, emblemeSchema, enumNomme, plageEntiereSchema, plageSchema, sourceRefSchema } from './valeurs';
+import { couleurHexSchema } from './valeurs/apparence';
+import { emblemeSchema } from './valeurs/objets';
+import { enumNomme } from './valeurs/enums';
+import { plageEntiereSchema, plageSchema } from './valeurs/plages';
+import { sourceRefSchema } from './valeurs/source';
 import { ref } from './ref';
 import { contourSimpleSchema } from './decor';
 import { corpsDEchauguette, encombrementDePorte, estHabillageDeMur, seRecouvrent, type HabillageDeMur, PORTE_D_ECHAUGUETTE } from './encombrementDesAjouts';

@@ -13,7 +13,12 @@ import { emptyScene, startOf, type Scene } from './monde/scene';
 import * as zones from './monde/zones';
 import { scenePlanDefects } from './planDefects';
 import { unreachableDescriptiveZones } from './mapQC';
-import { addEntity, deleteSel, paintTiles, setSceneFlags, setSceneLabel, setSceneScalaires, toggleEdgeWall } from './sceneEdit';
+import { addEntity } from './sceneEdit/entites';
+import { deleteSel } from './sceneEdit/selection';
+import { paintTiles } from './sceneEdit/terrain';
+import { setSceneFlags, setSceneLabel } from './sceneEdit/racine';
+import { setSceneScalaires } from './sceneEdit/porteurs';
+import { toggleEdgeWall } from './sceneEdit/murs';
 import { perimeterWallSegs } from './sceneEdit.testkit';
 import { relaisAEtage } from '../scenes/fixtures/plans.testkit';
 import { scenario as fenetreEcuries } from '../scenes/test-scenarios/23-fenetre-ecuries';
@@ -133,7 +138,7 @@ describe('validateScene', () => {
     expect(validateScene([base()], undefined, undefined, CAT)).toEqual([]);
   });
 
-  /** L'espèce d'apparence est jugée au schéma (`especeDApparenceSchema`, `grammaire/valeurs.ts`). */
+  /** L'espèce d'apparence est jugée au schéma (`especeDApparenceSchema`, `grammaire/valeurs/objets.ts`). */
   it('apparence : espèce hors domaine → erreur nominative ; les deux catalogues du domaine passent', () => {
     const avec = (appearance: object) => {
       const s = base();

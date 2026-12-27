@@ -29,45 +29,46 @@ import { libelleDeValeur } from '../../data/schemas/grammaire/meta';
 import { testDeFouleSchema } from '../../data/schemas/grammaire/sort';
 import { graviteSchema } from '../../data/schemas/grammaire/justice';
 import { relationDuContactSchema, serviceDuContactSchema } from '../../data/schemas/grammaire/contacts';
-import { donneDuTalentSchema } from '../../data/schemas/defs/talents';
+import { donneDuTalentSchema } from '../../data/schemas/defs/personnages/talents';
 import {
   settlementSchema,
-  armeAdverseSchema,
-  magieDeLArmeSchema,
   porteeDAssautSchema,
   attaqueAIssueSchema,
-  difficultySchema,
   palierDuJetSchema,
-  marqueurDeGroupeSchema,
   attackKindSchema,
   mutationKindSchema,
   contexteDeTestSchema,
-  momentDeLUsageSchema,
   effetDurableSchema,
   lesionEnConvalescenceSchema,
   familleDEnginSchema,
   ouvrageSchema,
-  favorLevelSchema,
   genreDArmeSchema,
-  matiereDObjetSchema,
-  acteDeRisqueSchema,
-  posteDeRecompenseSchema,
   symptomSeveritySchema,
-  armourBypassCategorieSchema,
   type EnvironnementDeScene,
-  sizeCategorySchema,
   environnementDeSceneSchema,
-  periodeDuPremierEviteSchema,
-  familleDuSortTireSchema,
-  castingKindSchema,
-  blessureNommeeSchema,
   tablesDeCiblesSchema,
-  matiereViseeSchema,
   chaosAlignSchema,
   exposureLevelSchema,
-  trappingCategorieSchema,
-  axeDuCielSchema,
-} from '../../data/schemas/grammaire/valeurs';
+} from '../../data/schemas/grammaire/valeurs/enums';
+import {
+  armeAdverseSchema,
+  magieDeLArmeSchema,
+  marqueurDeGroupeSchema,
+  matiereDObjetSchema,
+  armourBypassCategorieSchema,
+  matiereViseeSchema,
+} from '../../data/schemas/grammaire/valeurs/armure';
+import { difficultySchema } from '../../data/schemas/grammaire/valeurs/difficulte';
+import { momentDeLUsageSchema } from '../../data/schemas/grammaire/valeurs/carriere';
+import { favorLevelSchema, trappingCategorieSchema } from '../../data/schemas/grammaire/valeurs/recolte';
+import { acteDeRisqueSchema } from '../../data/schemas/grammaire/valeurs/plages';
+import { posteDeRecompenseSchema } from '../../data/schemas/grammaire/valeurs/formules';
+import { sizeCategorySchema } from '../../data/schemas/grammaire/valeurs/profil';
+import { periodeDuPremierEviteSchema } from '../../data/schemas/grammaire/valeurs/durees';
+import { familleDuSortTireSchema } from '../../data/schemas/grammaire/valeurs/objets';
+import { castingKindSchema } from '../../data/schemas/grammaire/valeurs/incantation';
+import { blessureNommeeSchema } from '../../data/schemas/grammaire/valeurs/combat';
+import { axeDuCielSchema } from '../../data/schemas/grammaire/valeurs/meteo';
 import type { RefDesignee } from '../../data/schemas/grammaire/ref';
 import { capaciteDeCombatSchema, domaineDuChaosSchema, type EcartDeStatut } from '../../data/schemas/grammaire/mecanique/conditions';
 import {
@@ -120,7 +121,7 @@ import {
 import type { MotifDeRefusDeRecuperation } from '../../engine/rest';
 import { D10_AU_MOINS, formatWardSave, traitLisible } from '../../engine/traits/dispatch';
 import type { TraitPose } from '../../data/schemas/grammaire/reference';
-import { giveTrappingLabel } from '../../engine/items';
+import { giveTrappingLabel } from '../../engine/items/don';
 import { SIZE_LABEL } from '../../engine/size';
 import { retraitsDits } from '../../engine/weaponDamage';
 import { libelleDesPAIgnores } from '../../engine/armourBypass';
@@ -417,7 +418,7 @@ function formuleEnMots(f: Formula, regles: string[] | null, cat: Catalogue): str
   if ('minimum' in f) return t('codex.f.minimum', { valeur: formuleEnMots(f.of, regles, cat), min: f.minimum });
   if ('parTranche' in f) return t('codex.f.parTranche', { tranche: f.parTranche, valeur: formuleEnMots(f.of, regles, cat) });
   if ('sum' in f) return f.sum.map((t) => formuleEnMots(t, regles, cat)).join(' + ');
-  // Le FACTEUR est une `Formula` comme le multiplicande (`formulaSchema`, grammaire/valeurs.ts) :
+  // Le FACTEUR est une `Formula` comme le multiplicande (`formulaSchema`, grammaire/valeurs/formules.ts) :
   // il s'humanise, il ne s'interpole pas — sans quoi « × {sl:true} » s'imprime « × [object Object] ».
   if ('times' in f) return `${formuleEnMots(f.times.of, regles, cat)} × ${formuleEnMots(f.times.factor, regles, cat)}`;
   return assertNever(f);
@@ -564,7 +565,7 @@ const barriereDite = (b: NonNullable<Extract<GameOp, { op: 'zone' }>['barriere']
 /** Condition en clause NATURELLE. `neg` porte la négation (poussée dans la feuille — « ne possède pas … »,
  *  De Morgan sur `all`/`any` — au lieu d'un « NON( … ) » d'atelier). SOURCE UNIQUE joueur des Conditions.
  *  `auteur` : le nom de l'acteur `caster`, le lanceur à défaut (le porteur d'une manœuvre, #7491) ; sous lui, « Engagé »
- *  se dit du début de son tour (`SUJETS_DE_L_OUVERTURE`, `defs/maneuvers.ts`).
+ *  se dit du début de son tour (`SUJETS_DE_L_OUVERTURE`, `defs/creatures/maneuvers.ts`).
  *  `etats` : les états de campagne qui libellent `etat` et `who: { etat }` (#2539), fournis par l'appelant. */
 export function humanizeCondition(c: Condition, etats: readonly EtatDeclare[], neg = false, cat: Catalogue = catalogueDuProcessus(), auteur?: PlayerText): string {
   const who = (r: ActorRef) => whoLabel(r, auteur);
@@ -2293,7 +2294,7 @@ export function humanizeLevee(o: OpLevable, cat: Catalogue = catalogueDuProcessu
 }
 
 /** Le fragment qui dit pourquoi le repos ne rend aucune Blessure (`refusDeRecuperation`) : seul lecteur de
- *  `rest.refus.*`, que lisent le journal (`humanizeSansObjet`) et l'écran du repos (`hote/ecran.ts`). */
+ *  `rest.refus.*`, que lisent le journal (`humanizeSansObjet`) et l'écran du repos (`hote/ecran/`). */
 export const fragmentDeRecuperation = (motif: MotifDeRefusDeRecuperation): PlayerText => t(`rest.refus.${motif}`);
 
 /** La phrase qu'une rune répète, à la suite de son alerte. DPG 34 l.271 */

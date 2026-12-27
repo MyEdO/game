@@ -24,7 +24,7 @@ import { castInfoIsPrayer, type SpellLike } from '../engine/magic';
 import { ignoreLesVentsDefavorables } from '../engine/effetsActifs';
 import type { BattleState, Jeu } from './etat';
 import { cielAlentour } from './meteoDuLieu';
-import type { PendingCast } from './pendings';
+import type { PendingCast } from './pendings/incantation';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { Get, PatchDeFlux } from './flowTypes';
 import { currentTargetingMode, gisantSousLeSort, type OptionsDuClic } from './targetingModes';

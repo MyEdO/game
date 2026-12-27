@@ -6,7 +6,7 @@
  */
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from '../noyau/banc.testkit';
-import { runFlow } from '../noyau/combatEffects';
+import { runFlow } from '../noyau/effets/effets';
 import { testFlow } from '../noyau/monde/flow';
 import { EMPTY_FLOW } from '../engine/flowCore';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';

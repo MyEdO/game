@@ -54,7 +54,7 @@ import { casesDansLaPortee, chebyshev } from '../engine/grid';
 import { garanti } from '../lib/garanti';
 import { altitudePerdue } from './airVoyageFlow';
 import { pousserPourLaCoque, rompreAuTestManque } from './critiqueDeNavire';
-import { reparationTemporaireApresLaManoeuvre } from './seaVoyageFlow';
+import { reparationTemporaireApresLaManoeuvre } from './voyageEnMer/reparationTemporaire';
 import { refuserGeste } from './refusVisible';
 import type { CrewRoleData } from '../data';
 import { refLabel } from '../data/schemas/catalogue/libelles';
@@ -75,7 +75,7 @@ import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { catalogueDu } from '../engine/catalogueDu';
 import { libelleDuReglage } from './libelles';
 import { gesteDuReglage, type QuantiteNommee } from './reglages';
-import type { PendingShipManeuver, ShipManeuverParticipant } from './pendings';
+import type { PendingShipManeuver, ShipManeuverParticipant } from './pendings/navire';
 
 import { rotateDir8, DIR8_DELTA, DIR8_ORDER, type Dir8 } from '../geometry/dir8';
 import { bus, EVT } from './bus';

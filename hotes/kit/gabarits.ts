@@ -7,8 +7,9 @@
  * MyEdO/game#5236, MyEdO/game#5742
  */
 import type { ZonesDeLAccueil, ZonesDeLEcranTitre } from '../../src/hote/accueil';
-import type { ZonesDeLEcran, ZonesDeLaSuite } from '../../src/hote/ecran';
-import type { ZonesDeLEditeur } from '../../src/hote/editeur';
+import type { ZonesDeLEcran } from '../../src/hote/ecran/zones';
+import type { ZonesDeLaSuite } from '../../src/hote/ecran/ensemble';
+import type { ZonesDeLEditeur } from '../../src/hote/editeur/zones';
 import type { Bouton, Choix, Element, Entite } from '../../src/hote/elements';
 import type { ZonesDeLaPageDesReglages, ZonesDesReglages } from '../../src/hote/reglages';
 import type { ZonesDeLaFondation } from '../../src/hote/fondation';

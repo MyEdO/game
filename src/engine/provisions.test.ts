@@ -8,7 +8,7 @@ import { fixtureText } from '../i18n/fixtureText';
 import {
   catalogueDeTest, REGLES_DE_FAIM_ET_SOIF, REGLES_DE_GUERISON, REGLES_DES_FLUX, livreDe, type LivreDeTest,
 } from '../data/schemas/catalogue/catalogueDeTest.testkit';
-import { itemFromTrappingById } from './items';
+import { itemFromTrappingById } from './items/gabarit';
 import { Characteristics, Combatant, ItemInstance, type UpkeepDeferTest } from './types';
 import { makeRNG, RNG } from './dice';
 import {
@@ -39,7 +39,7 @@ import {
 import { applyOps, opSansObjet, type GameOp } from './ops';
 import { jourDEau, jourDeVivres, testDePrivation } from './privation.testkit';
 import type { Id } from '../data/schemas/grammaire/ref';
-import { isRation } from './items';
+import { isRation } from './items/inventaire';
 import { lotsDeCale } from './caleDeTest.testkit';
 import { effectiveChar } from './characteristics';
 import { blessuresDeBase, blessuresSurLeProfil } from './combattantDeTest.testkit';

@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { composerLeJeu } from '../../../src/hote/catalogue';
 import { domainesDeLaPartie } from '../../../src/hote/domaines';
-import { zonesDeLEcran } from '../../../src/hote/ecran';
+import { zonesDeLEcran } from '../../../src/hote/ecran/ensemble';
 import { fenetreADessiner } from '../../../src/hote/gestes';
 import { texteAuJournal } from '../../../src/hote/journal';
 import { projeter } from '../../../src/hote/projection';

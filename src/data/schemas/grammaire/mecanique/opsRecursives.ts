@@ -9,31 +9,16 @@ import { nommerChamps, nommerNoeud, metaDesChamps, variante } from '../meta';
 import { z } from 'zod';
 import { estObjet } from '../../../../lib/objet.mjs';
 import { tableTotale } from '../../../../lib/tableTotale';
-import {
-  effetDurableSchema,
-  objetDonneSchema,
-  OBJETS_DU_PROJET,
-  polariteSchema,
-  magieDeLArmeSchema,
-  cibleEtendueSchema,
-  deDeTirageSchema,
-  difficultySchema,
-  enumNomme,
-  formulaSchema,
-  deDuParse,
-  ecartsDeCouverture,
-  matiereViseeSchema,
-  formuleSansTirageSchema,
-  maisonSchema,
-  ouReserve,
-  plageSchema,
-  reachSchema,
-  spellDurationSchema,
-  sourceRefSchema,
-  symptomSeveritySchema,
-  perSLSchema,
-  tirageSchema,
-} from '../valeurs';
+import { effetDurableSchema, polariteSchema, enumNomme, symptomSeveritySchema } from '../valeurs/enums';
+import { objetDonneSchema, OBJETS_DU_PROJET } from '../valeurs/objets';
+import { magieDeLArmeSchema, matiereViseeSchema } from '../valeurs/armure';
+import { cibleEtendueSchema, deDuParse, ouReserve, plageSchema, spellDurationSchema, perSLSchema } from '../valeurs/plages';
+import { deDeTirageSchema, tirageSchema } from '../valeurs/des';
+import { difficultySchema } from '../valeurs/difficulte';
+import { formulaSchema, formuleSansTirageSchema } from '../valeurs/formules';
+import { ecartsDeCouverture } from '../ecarts-de-couverture';
+import { maisonSchema, sourceRefSchema } from '../valeurs/source';
+import { reachSchema } from '../valeurs/armes';
 import { geoleSchema } from '../justice';
 import { champsDeCible, cibleUnique, CIBLE_UNIQUE, META_DE_CIBLE } from '../cibleDesignee';
 import { controlerSousPortee, ouvrirPortees } from '../collection-cle';
@@ -1063,7 +1048,7 @@ export function construire<R extends Regimes>(regimes: R) {
     note: z.string().optional(),
   }), { type: 'critiques-de-coque', exigeProse: false, porteurs: ['descRef'] }).superRefine((v, ctx) => {
     if ((v.note === undefined) === (v.descRef === undefined)) ctx.addIssue({ code: 'custom', path: ['note'], message: 'Un seul texte : la note du livre, ou l’adresse de son passage.' });
-  }).check(controlerLaJaugeDeLaCoque), { ...metaDesChamps(plageSchema, { exigees: true }), id: { label: "identifiant"  , texte: { regime: "technique"} }, label: { label: "libellé"  , texte: { regime: "designation"} }, ...META_PROSE, siVise: { label: 'si le coup visait', hint: 'Ce que la visée du coup change à la rangée tirée, avant sa relance' }, relanceSi: { label: 'relancée si', hint: 'Jugée sur la coque quand la rangée tombe : le dé se rejette' }, ops: { label: "opérations" }, passive: { label: "modificateurs passifs" }, reparation: { label: "réparation" }, rupture: { label: "se brise au Test manqué" }, aLaMontee: { label: "à la montée" }, shrapnel: { label: "éclats" }, hullCrits: { label: "Critiques de coque"  , texte: { regime: "technique"} }, critiquesA: { label: "Critiques à d’autres localisations" }, detruitLeMoteur: { label: "détruit le moteur" }, crewHit: { label: "coup à l’équipage" }, exige: { label: "exige du navire", hint: 'Les Traits et Améliorations sans lesquels la rangée ne joue pas' }, prive: { label: "prive le navire de", hint: 'Les Traits et Améliorations sans effet tant que le Critique est au registre' }, problemeEnMarche: { label: "problème subi à la place, en marche" }, sansAvarie: { label: "sans avarie de la coque" }, note: { label: "note"  , texte: { regime: "narration",horsContrat: { motif: "catalogue",preuve: "src/data/schemas/defs/critiques-de-coque.ts:schema"}} } }), 'construire', 'shipCritEntry'), DU_CRITIQUE_DE_COQUE);
+  }).check(controlerLaJaugeDeLaCoque), { ...metaDesChamps(plageSchema, { exigees: true }), id: { label: "identifiant"  , texte: { regime: "technique"} }, label: { label: "libellé"  , texte: { regime: "designation"} }, ...META_PROSE, siVise: { label: 'si le coup visait', hint: 'Ce que la visée du coup change à la rangée tirée, avant sa relance' }, relanceSi: { label: 'relancée si', hint: 'Jugée sur la coque quand la rangée tombe : le dé se rejette' }, ops: { label: "opérations" }, passive: { label: "modificateurs passifs" }, reparation: { label: "réparation" }, rupture: { label: "se brise au Test manqué" }, aLaMontee: { label: "à la montée" }, shrapnel: { label: "éclats" }, hullCrits: { label: "Critiques de coque"  , texte: { regime: "technique"} }, critiquesA: { label: "Critiques à d’autres localisations" }, detruitLeMoteur: { label: "détruit le moteur" }, crewHit: { label: "coup à l’équipage" }, exige: { label: "exige du navire", hint: 'Les Traits et Améliorations sans lesquels la rangée ne joue pas' }, prive: { label: "prive le navire de", hint: 'Les Traits et Améliorations sans effet tant que le Critique est au registre' }, problemeEnMarche: { label: "problème subi à la place, en marche" }, sansAvarie: { label: "sans avarie de la coque" }, note: { label: "note"  , texte: { regime: "narration",horsContrat: { motif: "catalogue",preuve: "src/data/schemas/defs/mer/critiques-de-coque.ts:schema"}} } }), 'construire', 'shipCritEntry'), DU_CRITIQUE_DE_COQUE);
 
   for (const noeud of [gameOp, gameOpPassif, effectOp, flow]) REGIMES_DES_NOEUDS.set(noeud, regimes);
   const catalogue: Readonly<Record<string, z.ZodType>> = opDefs;

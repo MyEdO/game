@@ -27,7 +27,7 @@ import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import type { CatalogueDeLaPartie, MachinerieDuNoyau } from './machinerieDuNoyau';
 import { catalogueDu } from '../engine/catalogueDu';
 import { tickCombatAuto } from './combatAuto';
-import type { ModeDeTouche } from '../data/schemas/grammaire/valeurs';
+import type { ModeDeTouche } from '../data/schemas/grammaire/valeurs/combat';
 import { type Jeu, type BattleState, type ShootingStanceKey } from './etat';
 import {
   ACTION_GATES,
@@ -40,10 +40,14 @@ import {
   type ContexteDOffre,
   type EtatDeLaBarre,
 } from './actionRegistry';
-import type { BattleActionMode } from '../data/schemas/defs/actions';
+import type { BattleActionMode } from '../data/schemas/defs/combat/actions';
 import { portDe, type FaitAccompli, type LaissezPasser } from '../engine/actesReconnus';
-import type { AttaqueJetee, GesteRetenu, SuiteDeCoup, PendingCascade, PendingAttack, EnchainementDuCoup } from './pendings';
-import { fleeBackstab, fleeTouche, fleeToucheDu, issueDOppose } from './pendings';
+import type { AttaqueJetee, PendingAttack } from './pendings/attaque';
+import type { GesteRetenu } from './pendings/cloture';
+import type { SuiteDeCoup, EnchainementDuCoup } from './pendings/coup';
+import type { PendingCascade } from './pendings/cascade';
+import { fleeBackstab, fleeTouche, fleeToucheDu } from './pendings/fuite';
+import { issueDOppose } from './pendings/attaque';
 import { SceneEntity, type EncounterDef, porteEnJeu, porteMasquee, structureIsDown } from './monde/scene';
 import * as travelFlow from './travelFlow';
 import { groupeAuxAguets } from './travelPostes';
@@ -258,23 +262,13 @@ import type { GesteFermable } from './actionsDuNoyau';
 import { refuseSi } from './verrousDeFiche';
 import { lacherLeBouclierDuBinome, ramasserDuSol, ramasserHorsCombat } from './objetsAuSol';
 import { confierAuxNaissances } from './naissances';
-import {
-  nePeutPasDifferer,
-  jouerFlowEntier,
-  MAIN_RENDUE,
-  type SignalDeSuite,
-  entityPickables,
-  applyEffects,
-  openSkillTest,
-  drainPendingLog,
-  rencontreDeLaScene,
-  refusDeLancerLeCombat,
-  jouerLesClotures,
-  gesteOuvert,
-  confierLaSuite,
-  remettreLeDon,
-  runFlow,
-} from './combatEffects';
+import { nePeutPasDifferer, jouerFlowEntier, MAIN_RENDUE, type SignalDeSuite } from './effets/marche';
+import { entityPickables, remettreLeDon } from './effets/butin';
+import { applyEffects, runFlow } from './effets/effets';
+import { openSkillTest } from './effets/testDuFlux';
+import { drainPendingLog } from './effets/journal';
+import { rencontreDeLaScene, refusDeLancerLeCombat } from './effets/refus';
+import { jouerLesClotures, gesteOuvert, confierLaSuite } from './effets/suites';
 import { combatConditionCtx } from './combat/flowEval';
 import { faitsDuLieu } from './faitsDuLieu';
 import type { MovementBlockReason } from './combat/deplacement';
@@ -308,20 +302,13 @@ import { type Applique, type FaitApplique, entreeDeFait } from '../engine/faits'
 import { refusDeQuitterLeCombat } from './combat/sortieDuCombat';
 import { bonusDe } from '../engine/characteristics';
 import { spendResolveForPsychImmunity, ciblesDAnimositeAcquise } from '../engine/psychology';
-import {
-  recomputeLoadout,
-  chargerLesArmesDuCombattant,
-  unloadWeapon,
-  choisirLaMunition,
-  casqueAVisiere,
-  setCompatibleAvecSangle,
-  objetTenu,
-  bouclierUtilisable,
-  refusDuMecanisme,
-  retirerLesUnites,
-  allongeDeLaPrise,
-  tenirEnMainLibre,
-} from '../engine/items';
+import { recomputeLoadout, chargerLesArmesDuCombattant, setCompatibleAvecSangle } from '../engine/items/armesDuPorteur';
+import { unloadWeapon, choisirLaMunition } from '../engine/items/munitions';
+import { casqueAVisiere, refusDuMecanisme } from '../engine/items/mecanisme';
+import { objetTenu } from '../engine/items/gabarit';
+import { bouclierUtilisable } from '../engine/items/lots';
+import { retirerLesUnites } from '../engine/items/inventaire';
+import { allongeDeLaPrise, tenirEnMainLibre } from '../engine/items/reception';
 import { itemCapability } from '../engine/capabilities';
 import { batimentDeLArete } from './batimentDeplace';
 import { portesDuMobile } from './marcheDuGroupe';
@@ -436,8 +423,8 @@ import {
   continueSeaDayAfterExhaustion,
   continuerLeTempsEnMer,
   finalizePortArrival,
-  rechargerLesAvariesDuNavire,
-} from './seaVoyageFlow';
+} from './voyageEnMer/journee';
+import { rechargerLesAvariesDuNavire } from './voyageEnMer/coque';
 import { continueSeaActivitiesAfterCascade } from './seaActivities';
 import { synchroniserLesEtatsNavals } from '../engine/shipCritical';
 import { crewTestSuccess, crewRoleValue } from '../engine/crewMorale';
@@ -466,7 +453,7 @@ import {
 import { mostArmedSide, piecesDuBord } from './monde/shipBattery';
 import { resolveVolley } from '../engine/volley';
 import { ligneAuDR, ligneDeRegle } from '../engine/reglesChiffrees';
-import type { ShipManeuverParticipant } from './pendings';
+import type { ShipManeuverParticipant } from './pendings/navire';
 import { estUnAeronef } from '../engine/airNavigation';
 import {
   estNavire,
@@ -1318,7 +1305,7 @@ export function dispatchCascadeDone(get: Get, set: Set, done: ReturnType<typeof 
     if (!confierLaBorne(get, set, { travelHalt: true })) travelFlow.continueTravelAfterNight(get, set);
     handled = true;
   }
-  // La SUITE confiée à la séquence (#5904, `combatEffects.confierLaSuite`) : la continuation de l'appelant, pas un
+  // La SUITE confiée à la séquence (#5904, `effets/suites.confierLaSuite`) : la continuation de l'appelant, pas un
   // dénouement — elle ne retient pas la reprise de l'IA.
   if (done?.apresSequence) jouerLesClotures(get, set, done.apresSequence);
   // Fin de combat : l'écran de victoire/défaite prend la main. EXCLUSION MÉTIER déclarée avec les deux

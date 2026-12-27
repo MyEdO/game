@@ -11,7 +11,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { createHero } from '../engine/character';
 import { herosDeScenario } from '../scenes/test-scenarios/_heros';
-import { openSkillTest } from './combatEffects';
+import { openSkillTest } from './effets/testDuFlux';
 import { condCtx } from './bourseFlow';
 import { EMPTY_FLOW } from '../engine/flowCore';
 import { startCascade } from './cascade';

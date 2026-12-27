@@ -3,7 +3,7 @@ import { describe, it, expect, vi } from 'vitest';
 // @ts-expect-error — lib .mjs des générateurs de campagne, sans types (validateurs id-only branchés dans NPC/scene/poste).
 import { NPC, NUEE_DE_RATS, poste, scene } from '../lib.mjs';
 import { sceneMetresPerTile } from '../../../../src/geometry/grid';
-import { roleAmbiantSchema } from '../../../../src/data/schemas/grammaire/valeurs';
+import { roleAmbiantSchema } from '../../../../src/data/schemas/grammaire/valeurs/enums';
 import { sceneEntitySchema } from '../../../../src/data/schemas/defs-scenes/scene';
 import { listerProjetsLivres } from '../../../../scripts/guards/lib/projetsLivres.mjs';
 import { lireProjetLivre } from '../../../../scripts/source/projetLivre.mjs';

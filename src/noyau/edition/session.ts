@@ -24,7 +24,8 @@ import type {
 } from '../monde/scene';
 import { apparencesDeLOuverture } from '../monde/facades';
 import { type ReliefDefaults, type SceneRoofDefaults } from '../../data/schemas/defs-scenes/scene';
-import { inventaireApres, type IntentionDObjet, type TrappingResolver } from '../../engine/items';
+import { inventaireApres, type IntentionDObjet } from '../../engine/items/rangement';
+import { type TrappingResolver } from '../../data/schemas/trappings.types';
 import { fluxDerive, hashSeed, makeRNG } from '../../engine/dice';
 import { avecLePnj, etablissementTire, relancer, relire, tirer } from '../generateur';
 import { objetDuNarratif, presetDuNarratif } from '../monde/resolveursDuNarratif';
@@ -44,27 +45,7 @@ import {
   addRoofExclusion,
   patchBuildingMass,
   poseToitureDuCorps,
-  rectFrom,
   removeRoofExclusion,
-  addLayer,
-  patchSceneRoofDefaults,
-  removeSceneFlag,
-  resizeGrid,
-  setNorthDeg,
-  setReliefDefault,
-  setSceneFlags,
-  setSceneLabel,
-  setSceneRest,
-  setSceneScalaires,
-  type ScalairesDeScene,
-  addProjectScene,
-  deleteProjectScene,
-  duplicateProjectScene,
-  renameScene,
-  renommeSceneDuProjet,
-  refusDIdDeRacine,
-  type ProjectScenes,
-  addMember,
   addStoreyAbove,
   patchArchitectureBody,
   patchArchitectureStorey,
@@ -72,44 +53,44 @@ import {
   patchFacadeSection,
   removeFacadeFeature,
   setFacadeSectionZ,
-  assoirALaPlace,
-  deleteSel,
-  dupliquerLEntite,
-  poserUneTroupe,
-  coucheEcrite,
-  editEntity,
-  editEntry,
-  ECRITURES_DES_PORTEURS,
-  CENTRE_DE_CARTE,
-  projetSansLePorteur,
-  sceneAvecLEntite,
-  pasteEntity,
-  sansVide,
-  patchMember,
-  patchWall,
-  patchZone,
-  propRefPatch,
-  removeLayer,
-  removeMember,
-  renameEffectZone,
+} from '../sceneEdit/architecture';
+import { rectFrom, addLayer, resizeGrid, removeLayer } from '../sceneEdit/terrain';
+import {
+  patchSceneRoofDefaults,
+  removeSceneFlag,
+  setNorthDeg,
+  setReliefDefault,
+  setSceneFlags,
+  setSceneLabel,
+  type ScalairesDeScene,
+  renameScene,
+  renommeSceneDuProjet,
+  refusDIdDeRacine,
+  addStation,
+  removeStation,
+} from '../sceneEdit/racine';
+import {
+  setSceneRest,
+  setSceneScalaires,
   avecLaValeurDuPorteur,
   avecLAdresseRescellee,
   avecLElementMonte,
-  renommeEntreeDuProjet,
-  refusDIdDEntree,
-  setPosteCrew,
-  setPosteEngine,
-  setPosteSide,
-  addStation,
-  patchStation,
-  removeStation,
   setSceneMusic,
-  setLisiere,
-  setZoneJouable,
   type EcritureDuPorteur,
   type PatchDeZone,
-  type Pt,
-} from '../sceneEdit';
+} from '../sceneEdit/porteurs';
+import { addProjectScene, deleteProjectScene, duplicateProjectScene, type ProjectScenes } from '../sceneEdit/projet';
+import { addMember, sceneAvecLEntite, patchMember, removeMember } from '../sceneEdit/rencontres';
+import { editEntity, assoirALaPlace, propRefPatch } from '../sceneEdit/entites';
+import { deleteSel, patchStation } from '../sceneEdit/selection';
+import { dupliquerLEntite, poserUneTroupe, pasteEntity } from '../sceneEdit/copies';
+import { coucheEcrite, sansVide, patchZone, renameEffectZone } from '../sceneEdit/zonesDEffet';
+import { editEntry, renommeEntreeDuProjet, refusDIdDEntree } from '../sceneEdit/entrees';
+import { ECRITURES_DES_PORTEURS, projetSansLePorteur } from '../sceneEdit/registres';
+import { CENTRE_DE_CARTE } from '../sceneEdit/surLaCarte';
+import { patchWall } from '../sceneEdit/murs';
+import { setPosteCrew, setPosteEngine, setPosteSide } from '../sceneEdit/postes';
+import { setLisiere, setZoneJouable, type Pt } from '../sceneEdit/toitures';
 import {
   DOCUMENTS,
   FORMULAIRES,
@@ -153,7 +134,7 @@ import { lancementDuProjet, type LancementDeScenario } from '../lancementDeScena
 import { eaveSideSchema, facadeFeatureKindSchema, roofProfileSchema, sceneSchema } from '../../data/schemas/defs-scenes/scene';
 import { choixDuNoeud, elementDuNoeud, type ValeurDuChoix } from '../codex/editFields';
 import { optionsDuNoeud } from '../../data/schemas/grammaire/meta';
-import { qualiteDeReposSchema, type QualiteDeRepos } from '../../data/schemas/grammaire/valeurs';
+import { qualiteDeReposSchema, type QualiteDeRepos } from '../../data/schemas/grammaire/valeurs/enums';
 import { architectureSelectionForWarning, validateScene, type Warning } from '../validateScene';
 import { memoByDeps } from '../../lib/memoParIdentite';
 import { versionDesDatasets } from '../../data/versionDataset';

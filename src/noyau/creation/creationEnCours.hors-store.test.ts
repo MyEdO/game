@@ -62,7 +62,7 @@ import { collectionDuCatalogue, entreeDe } from '../../data/schemas/catalogue/ca
 import type { Condition } from '../../engine/flowCore';
 import { emptyNarratif } from '../monde/campaignNarratif';
 import type { Origine } from '../../data/schemas/defs-scenes/narratif';
-import type { Sexe } from '../../data/schemas/grammaire/valeurs';
+import type { Sexe } from '../../data/schemas/grammaire/valeurs/apparence';
 import { gainDeStatut } from '../../engine/money';
 import { catalogueAvecDotations, CARRIERE_FIXTURE } from '../../data/schemas/catalogue/dotationsDeTest.testkit';
 import { capterLeJournal } from '../../hote/journal.testkit';

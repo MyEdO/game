@@ -5,7 +5,7 @@ import { brasPresents } from './localisationDuCoup';
 import { BodyShape, Combatant, FORMES_DE_PERSONNAGE, HitLocation } from './types';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
-import type { ModeDeTouche } from '../data/schemas/grammaire/valeurs';
+import type { ModeDeTouche } from '../data/schemas/grammaire/valeurs/combat';
 import { regimeDesBlessures } from './regimeDesBlessures';
 import {
   critTableKeyFor, critiqueDoc,
@@ -28,7 +28,7 @@ import {
   type SequelleNeuve,
 } from './trauma';
 import { poserEnjeu, reecrireFlow, walkFlow, type Flow, type FlowTestNode } from './flowCore';
-import type * as criticalsDef from '../data/schemas/defs/criticals';
+import type * as criticalsDef from '../data/schemas/defs/combat/criticals';
 import { suiteDesEntrees } from '../data/schemas/grammaire/cle-d-espace';
 import { auPlus } from './formule';
 import { type Formula, type GameOp } from './ops';
@@ -164,7 +164,7 @@ interface RegimeCritique {
 }
 
 /**
- * CE QUE COÛTE UN JEU DE PLUS — sa valeur au schéma (`jeu`, `schemas/defs/criticals.ts`) et une DÉCLARATION ici, totale
+ * CE QUE COÛTE UN JEU DE PLUS — sa valeur au schéma (`jeu`, `schemas/defs/combat/criticals.ts`) et une DÉCLARATION ici, totale
  * sur les jeux : la séquence de résolution, le lookup, la lecture des id subis et l'exposition Codex sont pilotés par la
  * DONNÉE (les documents-tables de `criticals.json`).
  */

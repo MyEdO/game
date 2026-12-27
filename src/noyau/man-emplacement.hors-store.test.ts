@@ -22,7 +22,9 @@ import { runEnemyAI } from './combat/enchainement';
 import { aiTurnLog, clearAiTurnLog } from './combat/journalIA';
 import { availableAttacks } from './combatManeuvers';
 import { chooseEnemyAction, type EnemyTurnInput } from './monde/ai';
-import { hydratePoste, recomputeLoadout, unarmedWeapon } from '../engine/items';
+import { hydratePoste } from '../engine/items/postes';
+import { recomputeLoadout } from '../engine/items/armesDuPorteur';
+import { unarmedWeapon } from '../engine/items/mainsNues';
 import { poserLEtat } from '../engine/conditions';
 import { crewedPenalty } from '../engine/crewedWeapon';
 import { seedBattleRng } from './battleRng';
@@ -346,7 +348,7 @@ describe('(F) Équipe — REJOINDRE une pièce servie en renfort (chef = seul ti
     serveAtPoste(PASSE, renfort, poste, all); // pièce SERVIE → SUPPORT
     expect(poste.crewIds).toEqual(['chef', 'renfort']); // appendu APRÈS le chef
     expect(renfort.mannedPoste!.item.uid).toBe(poste.item.uid); // occupe bien la pièce
-    // recomputeLoadout chef-gated (items.ts) : SEUL le chef dérive l'arme de tir.
+    // recomputeLoadout chef-gated (items/armesDuPorteur.ts) : SEUL le chef dérive l'arme de tir.
     recomputeLoadout(chef);
     recomputeLoadout(renfort);
     expect(chef.weapons.some((w) => w.uid === poste.item.uid)).toBe(true);

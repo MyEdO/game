@@ -13,7 +13,7 @@ import { entreeDeRefus } from '../engine/journal';
 import { issueDeTest, type IssueDeTest } from '../engine/issueDeTest';
 import type { EchecSansJet, JetPose } from '../engine/tests';
 import type { Combatant } from '../engine/types';
-import { jouerDesOps } from './combatEffects';
+import { jouerDesOps } from './effets/ops';
 import type { Get, Set } from './flowTypes';
 import { trajetDEtape, voyageursDuHeros } from './voyageursDuTrajet';
 

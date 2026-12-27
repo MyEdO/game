@@ -42,7 +42,9 @@ import type { Distance, TravelMode } from './travel';
 import type { ProcedureDeVoie } from './coque';
 import type { Allure } from './mountTravel';
 import type { FacteurDePoursuite, IssueDePoursuite } from './pursuit';
-import type { EtatPoseAuLieu, PorteeDAssaut, RoleDansLaPoursuite, Sexe } from '../data/schemas/grammaire/valeurs';
+import type { EtatPoseAuLieu, PorteeDAssaut } from '../data/schemas/grammaire/valeurs/enums';
+import type { RoleDansLaPoursuite } from '../data/schemas/grammaire/valeurs/poursuite';
+import type { Sexe } from '../data/schemas/grammaire/valeurs/apparence';
 import type { IssueDeLaBataille } from './massBattle';
 import type { PosteDuLieu } from './effectifs';
 import type { MotifDuVote } from './gouvernement';
@@ -50,8 +52,8 @@ import type { BattleOutcome, BattleOutcomeTarget, BattleTestModPool, PrerequisDe
 import type { Equipe } from './relations';
 import type { CampDeTaverne, TavernGameResult, TavernRoundOutcome } from './tavernGame';
 import type { SeaWeather, WindDirection } from './seaWeather';
-import type { RiverWindDirId } from '../data/schemas/defs/river-navigation';
-import type { SignalDuPort } from '../data/schemas/defs/naval-ports';
+import type { RiverWindDirId } from '../data/schemas/defs/voyage/river-navigation';
+import type { SignalDuPort } from '../data/schemas/defs/mer/naval-ports';
 import type { SequencePotOutcome } from './sequenceVocab';
 import type { ExposureLevel } from './corruption';
 import type { Dir8 } from '../geometry/dir8';
@@ -64,7 +66,7 @@ import type { HealMode } from './healing';
 import type { ReserveVariee } from './talentEffects';
 import type { CibleDAugmentation } from './advancement';
 import type { RefDesignee, RefTypee } from '../data/schemas/grammaire/ref';
-import type { PreparationId } from '../data/schemas/grammaire/valeurs';
+import type { PreparationId } from '../data/schemas/grammaire/valeurs/enums';
 import type { Coeur } from './modeleDeProgression';
 import type { Geole, Gravite } from '../data/schemas/grammaire/justice';
 import type { RelationDuContact, ServiceDuContact } from '../data/schemas/grammaire/contacts';
@@ -487,7 +489,7 @@ export type FaitDuTour = { numero: number } & (
    *  qu'il a acquis (`progres`). MyEdO/game#7875 */
   | { genre: 'plans-suivis'; compagnie: Designe; hommes: number; progres: readonly { heros: Designe; acquis: readonly Acquis[] }[] }
   /** `hommes` hommes de main de la compagnie `compagnie` ont acheté et fait réparer de leur bourse, pour `depense` sous de cuivre
-   *  (`sEquiper`, `noyau/tourDeCampagne.ts`). MyEdO/game#7875 */
+   *  (`sEquiper`, `noyau/tourDeCampagne/executionDesOrdres.ts`). MyEdO/game#7875 */
   | { genre: 'hommes-equipes'; compagnie: Designe; hommes: number; depense: number }
   | ({ genre: 'oubli'; compagnie: Designe; membres: readonly Designe[] } & OuDuFait)
   | { genre: 'oubli'; compagnie: Designe; membres: readonly Designe[] }
@@ -503,7 +505,7 @@ export type FaitDuTour = { numero: number } & (
   /** L'embuscade de la bande `bande` à la compagnie `proie` sur la route `route` (`noyau/embuscade.ts`) : évitée, sans
    *  combat au prix de sa bourse, ou au combat, que suit le fait `rencontre`. DSLF 099 l.3-21 */
   | { genre: 'embuscade'; bande: Designe; proie: Designe; route: readonly [Designe, Designe]; issue: 'evitee' | 'detroussement' | 'combat' }
-  /** Le lieu `lieu` rapporte à la compagnie `compagnie` `argent` sous de cuivre et les `objets`, chacun `n` fois (`rapporterLeLieu`, `noyau/tourDeCampagne.ts`). MyEdO/game#7431 */
+  /** Le lieu `lieu` rapporte à la compagnie `compagnie` `argent` sous de cuivre et les `objets`, chacun `n` fois (`rapporterLeLieu`, `noyau/tourDeCampagne/deroule.ts`). MyEdO/game#7431 */
   | { genre: 'rapport'; lieu: Designe; compagnie: Designe; argent: number; objets: readonly (Designe & { n: number })[] }
   /** La compagnie `compagnie` apprend une rumeur (`noyau/rumeursFlow.ts`), de la compagnie `de`, absente : d'elle-même,
    *  `contre` de l'argent ou une Faveur, absent : pour rien ; née au lieu `neeA`, absent : en chemin. MyEdO/game#7128 */

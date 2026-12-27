@@ -23,7 +23,7 @@
  *     avec la raison que la jointure mesure ;
  *   - GRAMMAIRE, DÉCLARÉES : `CIBLES_DE_GRAMMAIRE` (`scripts/guards/lib/fieldConsumerTargets.mjs`), les
  *     sous-schémas NOMMÉS sans dataset propre — formes de valeur/référence/mécanique de `grammaire/`
- *     partagées entre documents, sous-schémas nommés de `defs/criticals.ts` et `defs/props.ts` — que la
+ *     partagées entre documents, sous-schémas nommés de `defs/combat/criticals.ts` et `defs/scene/props.ts` — que la
  *     dérivation ne peut pas atteindre, puisqu'aucun chargement ne les vise en propre.
  * Chaque cible porte son `home` : le module où le type est cherché, dont le symbole de déclaration EST
  * l'identité de la cible (un `Ref` d'un autre module ne s'y confond pas).
@@ -58,7 +58,7 @@
  *     moteur (`GameOp`/`Condition`/`Flow`/`EffectTrigger`/`EffectTargeting`/`Formula`,
  *     `src/engine/{ops,flowCore}.ts`) déjà catalogué par `npm run docs:vocabulaire`
  *     (`docs/vocabulaire-mecanique.md`) — un second générateur ferait doublon ;
- *   - les schémas SCALAIRES/ÉNUMÉRÉS de `grammaire/valeurs.ts` (`z.enum`/`z.string()`/`z.union` de primitifs,
+ *   - les schémas SCALAIRES/ÉNUMÉRÉS de `grammaire/valeurs/difficulte.ts` (`z.enum`/`z.string()`/`z.union` de primitifs,
  *     ex. `difficultySchema`, `charKeySchema`) : aucun champ objet à consommer, hors du périmètre
  *     de la question « qui lit CE CHAMP ? ».
  */

@@ -4,7 +4,7 @@
 import type { Combatant } from './types';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
-import type { TraitCapabilities } from '../data/schemas/defs/traits';
+import type { TraitCapabilities } from '../data/schemas/defs/creatures/traits';
 import type { Id } from '../data/schemas/grammaire/ref';
 import type { CriticalResolved } from './critical';
 import type { GameOp } from './ops';

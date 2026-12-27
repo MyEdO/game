@@ -8,7 +8,8 @@ import { catalogueDeTest, idDeFixtureSousCatalogue, type LivreDeTest } from '../
 import { combattantDeTest } from './combattantDeTest.testkit';
 import { grantTrait } from './grantedTraits';
 import { idsDeTest } from './idsDeTest.testkit';
-import { itemFromTrappingById, porteurALEquipementEffectif, recomputeLoadout } from './items';
+import { itemFromTrappingById } from './items/gabarit';
+import { porteurALEquipementEffectif, recomputeLoadout } from './items/armesDuPorteur';
 import { applyOps } from './ops';
 import { passifsDesQualitesPortees } from './passifsDObjet';
 import type { TraitInstance } from './statEntry';

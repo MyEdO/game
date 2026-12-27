@@ -32,14 +32,15 @@ import { sommeDesModificateursDR, verser, type Combatant, type ModificateursDuTe
 import type { TravelRecapDay } from './travelFlow';
 import type { Get, Set } from './flowTypes';
 import type { CampaignVessel, Jeu } from './etat';
-import type { CascadeStep } from './pendings';
+import type { CascadeStep } from './pendings/cascade';
 import type { BuiltCascadeStep } from './stepBrand';
 import { choiceStep, composeRollLabel, effectiveTarget, idDansLaSequence, monoStep, openSequence, pousseSi, quantityStep, type RollRequest } from './rollSeam';
-import {
-  blessuresDeCoqueARestaurer, coqueDuNavireDeCampagne, debiterPiecesDetachees, encDePiecesDetachees,
-  fixerLesCritiquesDuNavire, noteSeaLine, openSeaHalt, patchSea,
-  poserLesActivitesDuNavire,
-} from './seaVoyageFlow';
+import { blessuresDeCoqueARestaurer } from './voyageEnMer/croisiere';
+import { coqueDuNavireDeCampagne, fixerLesCritiquesDuNavire } from './voyageEnMer/coque';
+import { debiterPiecesDetachees, encDePiecesDetachees } from './voyageEnMer/reparationDuGroupe';
+import { noteSeaLine, patchSea } from './voyageEnMer/journal';
+import { openSeaHalt } from './voyageEnMer/poursuite';
+import { poserLesActivitesDuNavire } from './voyageEnMer/journee';
 import { appliquerAuNavire } from './navireOps';
 import { garanti } from '../lib/garanti';
 import type { CorpsDesChoix } from './choixDesFenetres';
@@ -157,7 +158,7 @@ function buildSeaChartStep(hero: Combatant, def: ActivityDef, pick: SeaActivityP
  *  meilleure compétence TENTABLE de l'acteur, la porte lance le Test.
  *  `undefined` = Activité SANS Test (Récupérer…), appliquée d'office ici : aucune étape à jouer. La spec
  *  est toujours rendue : le schéma d'édition refuse `freeSkill` à une Activité de contexte 'mer'
- *  (`superRefine` de `data/schemas/defs/activities.ts`).
+ *  (`superRefine` de `data/schemas/defs/regles/activities.ts`).
  *
  *  EXPORTÉE pour être mesurée SEULE : aucune entrée de contexte 'mer' d'`activities.json` n'emprunte
  *  ce résolveur au catalogue livré. Ses tests posent une Activité 'mer' dérivée d'une entrée réelle au

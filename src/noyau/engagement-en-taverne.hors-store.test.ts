@@ -17,7 +17,7 @@ import {
   PROFIL,
   SANS_JUMELLE,
   TAVERNE,
-} from '../data/schemas/defs/generateurDeTest.testkit';
+} from '../data/schemas/defs/regles/generateurDeTest.testkit';
 import type { Catalogue, EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { sexeDuPorteur } from '../data/schemas/catalogue/libelles';
 import { bourseOf } from '../engine/bourse';
@@ -32,7 +32,7 @@ import type { Combatant } from '../engine/types';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { creditBourse, drainGroup } from './bourseFlow';
 import { draineEtapes } from './cascade.testkit';
-import { applyEffects } from './combatEffects';
+import { applyEffects } from './effets/effets';
 import { initialNet } from './etat';
 import { decidingSeat } from './netOwnership';
 import { appliquerLIntentionDUnSiege } from './intentionsDeSiege';

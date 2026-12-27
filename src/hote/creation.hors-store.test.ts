@@ -8,7 +8,7 @@ import { catalogueAVariantes, ESPECE, ORDINAIRE } from './varianteDEspece.testki
 import { CARRIERE_DE_LA_RECRUE } from './catalogue.testkit';
 import { cleDuTrait } from '../engine/statEntry';
 import { zonesDeLaCreation } from './creation';
-import { zonesDeLEcran } from './ecran';
+import { zonesDeLEcran } from './ecran/ensemble';
 import { ouvrirLeBanc } from '../noyau/banc.testkit';
 import { PROJECTION_SANS_BORNE, projeter } from './projection';
 import {

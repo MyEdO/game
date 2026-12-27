@@ -12,7 +12,7 @@ import { catalogueSousLesTempsDeTest } from './meteoDuLieu.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { LIVRE_D_EXPOSITION } from '../engine/expositionDeTest.testkit';
 import { regionDeTest, lieuDeTest } from '../engine/lieuDeTest.testkit';
-import { itemFromTrappingById } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
 import type { Combatant, ItemInstance } from '../engine/types';
 import type { WorldMap } from './worldMap';
 import { preparatifsDuTrajet, type Preparatif, type SorteDePreparatif } from './preparatifs';

@@ -4,7 +4,7 @@ import { describe, it, beforeEach, expect } from 'vitest';
 import { firedAttackBlock } from './combat/environnement';
 import { resolveWeaponArea, areaTargets, type AreaHit } from './combatArea';
 import { fireTriggers } from './triggeredEffects';
-import { hydratePoste, mannedPosteWeapon } from '../engine/items';
+import { hydratePoste, mannedPosteWeapon } from '../engine/items/postes';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import type { JeuDuNoyau } from './machinerieDuNoyau';
 import { seedBattleRng } from './battleRng';

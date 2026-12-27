@@ -7,13 +7,14 @@ import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.te
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { objetDeTest } from '../engine/objetsDeTest.testkit';
 import { DOMAINE_B, SORT_COMMUN } from '../engine/ventsDeTest.testkit';
-import { itemFromTrappingById, recomputeLoadout } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
+import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import type { CritChoice } from '../engine/magic';
 import { nomDe } from '../engine/nom';
 import type { Combatant, ItemInstance } from '../engine/types';
 import { catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineCascade } from './cascade.testkit';
-import { applyEffects } from './combatEffects';
+import { applyEffects } from './effets/effets';
 import type { BattleState } from './etat';
 import { emplacementsRapides } from './emplacementsRapides';
 import { fenetreDIncantation } from './fenetreDIncantation';

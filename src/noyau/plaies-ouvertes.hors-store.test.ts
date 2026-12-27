@@ -16,7 +16,7 @@ import { entreeEnRencontre, sortieDeRencontre } from '../engine/persistence';
 import { traiterUneInfectionDePlaie } from '../engine/plaiesOuvertes';
 import type { Combatant, UpkeepDeferTest } from '../engine/types';
 import { catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc } from './banc.testkit';
-import { applyEffects } from './combatEffects';
+import { applyEffects } from './effets/effets';
 import { avanceEtapeCascade, draineEtapes } from './cascade.testkit';
 import { cloreLesPlaiesDuJour } from './upkeep';
 

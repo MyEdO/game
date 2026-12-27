@@ -67,7 +67,7 @@ import {
   type TestDesigne,
   type SujetContextualise,
 } from '../../engine/skills';
-import type { EnvironnementDeScene } from '../../data/schemas/grammaire/valeurs';
+import type { EnvironnementDeScene } from '../../data/schemas/grammaire/valeurs/enums';
 import {
   auteurDeLEffet,
   auteurDuFlow,
@@ -156,45 +156,22 @@ import { drDuCritiqueDeNavire } from '../../engine/shipCritical';
 import { combatConditionCtx, reponseDeLaCible, runPureFlowLines } from './flowEval';
 import { crochetsDeBlessure } from './perteHorsCoup';
 import type { Get, Set as SetFn } from '../flowTypes';
-import type {
-  FreeAttackFreeze,
-  FrappesDeManoeuvre,
-  CascadeStepMeta,
-  BladeTrapFreeze,
-  BatchParticipant,
-  CascadeStep,
-  OpposedFreeze,
-  PendingTest,
-  Cloture,
-  RepartitionEnCours,
-  CumulsOpposes,
-} from '../pendings';
+import type { FreeAttackFreeze, FrappesDeManoeuvre, BladeTrapFreeze, OpposedFreeze, CumulsOpposes } from '../pendings/gels';
+import type { CascadeStepMeta } from '../pendings/etape';
+import type { BatchParticipant, CascadeStep } from '../pendings/cascade';
+import type { PendingTest } from '../pendings/test';
+import type { Cloture } from '../pendings/cloture';
+import type { RepartitionEnCours } from '../pendings/butin';
 import { battleRng } from '../battleRng';
 import { flowMuet, humanizeFlow } from '../codex/humanize';
-import {
-  openSkillTest,
-  applyLeafOps,
-  voiesDuTestDeFlux,
-  drainPendingLog,
-  enfilerAuJournal,
-  jouerLesClotures,
-  brancheDeLEtape,
-  offreAuDecideur,
-  refusDeLaBranche,
-  confierLaSuite,
-  jouerSurLeNavire,
-  porterOpsCtx,
-  ctxRepris,
-  comptePorteursDeSuite,
-  lierLaSuite,
-  MAIN_RENDUE,
-  type SignalDeSuite,
-  desDeLaGrappe,
-  detailDeBranche,
-  groupeDe,
-  apresLesOpsDuMonde,
-  openWaterExposure,
-} from '../combatEffects';
+import { openSkillTest, voiesDuTestDeFlux } from '../effets/testDuFlux';
+import { applyLeafOps, porterOpsCtx, ctxRepris, lierLaSuite, desDeLaGrappe, groupeDe, apresLesOpsDuMonde } from '../effets/ops';
+import { drainPendingLog, enfilerAuJournal } from '../effets/journal';
+import { jouerLesClotures, confierLaSuite, comptePorteursDeSuite } from '../effets/suites';
+import { brancheDeLEtape, offreAuDecideur, refusDeLaBranche, detailDeBranche } from '../effets/branches';
+import { jouerSurLeNavire } from '../effets/feuille';
+import { MAIN_RENDUE, type SignalDeSuite } from '../effets/marche';
+import { openWaterExposure } from '../effets/exposition';
 import { placeCombatant, terrainSousLeCorps } from '../monde/spawn';
 import { apaiserUnTourbillon } from './tourbillon';
 import { terrainEntree } from '../monde/terrain';
@@ -333,7 +310,7 @@ export const ancreDuDeclencheur = (s: Jeu) => ancreDeLaCascade(s) ?? (rencontreE
  * Environnement d'exécution d'un Flow d'ACTEUR — état (get/set), les combattants en jeu (`target`/`caster`,
  * en combat comme hors combat) + le contexte d'incantation (`opsCtx` : sl/durée/location…). Reconstruit à
  * chaque besoin (jamais sérialisé) : porte uniquement des références vivantes. Le Flow de SCÈNE a son
- * propre walker (`combatEffects.runFlow`).
+ * propre walker (`effets/effets.runFlow`).
  */
 export interface ExecCtx {
   get: Get;
@@ -981,7 +958,7 @@ function playAfter(get: Get, set: SetFn, c: Combatant, after: Flow | undefined, 
 }
 
 /** `playAfter` d'un applier de cascade, puis le drain de la file différée (`drainPendingLog`,
- *  `combatEffects.ts`) : les entrées rendues rejoignent l'`applique` de l'étape, que `commitStep`
+ *  `effets/journal.ts`) : les entrées rendues rejoignent l'`applique` de l'étape, que `commitStep`
  *  (`cascade.ts`) journalise après l'applier. */
 function suiteDEtape(get: Get, set: SetFn, c: Combatant, after: Flow | undefined, label: string, oc?: ExecCtx['opsCtx'], freeAttack?: ExecCtx['freeAttack'], rendue?: boolean): EntreeDuJournal[] {
   playAfter(get, set, c, after, label, oc, freeAttack, rendue);

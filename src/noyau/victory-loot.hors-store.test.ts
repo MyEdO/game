@@ -3,7 +3,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { battle as batailleDeTest } from './pionsEtages.testkit';
 import type { Combatant } from '../engine/types';
-import type { LootGear } from './pendings';
+import type { LootGear } from './pendings/butin';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 
 let banc: Banc;

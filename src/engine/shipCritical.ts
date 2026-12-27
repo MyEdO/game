@@ -25,7 +25,8 @@ import {
   type OpsCtx,
 } from './ops';
 import { catalogueDu } from './catalogueDu';
-import { objetTenu, weaponFromItem } from './items';
+import { objetTenu } from './items/gabarit';
+import { weaponFromItem } from './items/lots';
 import { armeAPoudre } from './oups';
 import { demandesDeDes, type DemandeDe } from './faitsDOp';
 import { poserEnjeu, type FlowTestNode } from './flowCore';

@@ -22,7 +22,7 @@ import { EMBARK_CHILD_NATURES } from '../engine/possession';
 import { detruireLaPossession, perdreLeNavireDeCampagne } from './possessionsFlow';
 import { appliquerAuNavire, navireVise } from './navireOps';
 import { ecrireLePorteur } from './monde/combatants';
-import type { CascadeStep } from './pendings';
+import type { CascadeStep } from './pendings/cascade';
 import type { Get, Set } from './flowTypes';
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { refLabel } from '../data/schemas/catalogue/libelles';

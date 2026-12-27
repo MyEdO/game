@@ -1,5 +1,5 @@
 /** EER 014 l.7-45 ; DPG 21 l.31-33 ; DPG 29 l.21-66 */
-import type { RiverWindDirId } from '../data/schemas/defs/river-navigation';
+import type { RiverWindDirId } from '../data/schemas/defs/voyage/river-navigation';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { refLabel } from '../data/schemas/catalogue/libelles';

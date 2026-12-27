@@ -5,7 +5,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
-import { recomputeLoadout } from '../engine/items';
+import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import { elanDe } from '../engine/elan';
 import { applyOps, type GameOp } from '../engine/ops';
 import { combatSubstitute } from '../engine/skillCombatApps';
@@ -21,7 +21,7 @@ import { draineCascade } from './cascade.testkit';
 import { donnerUnTourNeuf } from './combatDeTest.testkit';
 import { buildAirPlan, type AirVoyageState } from './airVoyageFlow';
 import { quiDefend } from './conduiteDeCoque';
-import { applyEffects } from './combatEffects';
+import { applyEffects } from './effets/effets';
 import { doAttack, runEnemyAI } from './combat/enchainement';
 import { tirerLaBordeeDeLIA } from './combat/navireIA';
 import { cliquerSurLeCombattant } from './combatOrParty';

@@ -16,7 +16,8 @@
 import type { FabriqueDId } from '../../engine/fabriqueDId';
 import { withBourseMoney } from '../../engine/bourse';
 import { heroDeFiche, type FicheDeHeros } from '../../engine/heroDeFiche';
-import { contexteDeNaissanceDObjet, itemFromTrappingById } from '../../engine/items';
+import { contexteDeNaissanceDObjet } from '../../engine/items/naissance';
+import { itemFromTrappingById } from '../../engine/items/gabarit';
 import type { Combatant, ItemInstance } from '../../engine/types';
 import { buildScene } from '../../noyau/mapSpec';
 import type { Scene } from '../../noyau/monde/scene';

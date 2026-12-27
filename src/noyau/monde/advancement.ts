@@ -55,7 +55,7 @@ import { paresseux } from '../../lib/paresseux';
 import type { Jeu } from '../etat';
 import type { GesteFermable } from '../actionsDuNoyau';
 import { gesteDAchatDuSort, offresDeTrait, type GesteDAchatDeProgression, type OffreDeTrait } from '../partyFlow';
-import { refusDuChangementDeCarriere, savoirsDuHeros, type EtatDeChangement } from '../verdictsDInterlude';
+import { refusDuChangementDeCarriere, savoirsDuHeros, type EtatDeChangement } from '../verdictsDInterlude/carriere';
 import type { RaisonDuRefus } from '../../engine/journal';
 import type { PlayerText } from '../../i18n/playerText';
 

@@ -4,7 +4,7 @@ import { estContinue, type Echelle } from '../geometry/grid';
 import { findTableEntry, type DeDeTable } from './tables';
 import { deDeTirageDe, rangeesDe } from '../data/schemas/rangees';
 import type { RangeeDe } from '../data/schemas/rangees';
-import type * as dispersion from '../data/schemas/defs/dispersion';
+import type * as dispersion from '../data/schemas/defs/combat/dispersion';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { garanti } from '../lib/garanti';

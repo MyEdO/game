@@ -13,7 +13,7 @@ import { avanceEtapeCascade } from './cascade.testkit';
 import { fenetreDIncantation, refusDuChoixCritique, refusDeLaForme, refusDuPasDeSurincantation, refusDeLaPose, refusDuReglage } from './fenetreDIncantation';
 import { castSpell, isDispellableCast } from './combat/incantation';
 import { ruleDef } from '../engine/policy';
-import type { PendingCast } from './pendings';
+import type { PendingCast } from './pendings/incantation';
 import { spells, findSpellById } from '../data/index';
 import type { EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';

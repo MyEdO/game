@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { checkTriggers } from './combatEffects';
+import { checkTriggers } from './effets/declencheurs';
 import { flowFromEffects } from './monde/flow';
 import { emptyScene, type Scene, type Trigger } from './monde/scene';
 import { LIVRE_DE_SCENE } from './monde/sceneCatalogue.testkit';

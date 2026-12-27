@@ -15,7 +15,7 @@ import { describe, expect, it, onTestFinished } from 'vitest';
 import type { Combatant } from '../engine/types';
 import type { Possession } from '../engine/possession';
 import { regionDeTest } from '../engine/lieuDeTest.testkit';
-import { saisonSchema } from '../data/schemas/grammaire/valeurs';
+import { saisonSchema } from '../data/schemas/grammaire/valeurs/meteo';
 import { catalogueDeTest, idDeFixtureSousCatalogue } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { engage } from './creation/engagement.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';

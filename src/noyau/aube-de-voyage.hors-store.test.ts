@@ -15,7 +15,8 @@ import { carteDeMer } from './carteDeMer.testkit';
 import { avecLaPosition } from './compagnies';
 import { emptyScene } from './monde/scene';
 import { buildRiverPlan, continueRiverDayAfterExposure, runRiverDays } from './riverVoyageFlow';
-import { buildSeaPlan, continueSeaDayAfterExhaustion, runSeaDay, startFastVoyage } from './seaVoyageFlow';
+import { buildSeaPlan } from './voyageEnMer/traversee';
+import { continueSeaDayAfterExhaustion, runSeaDay, startFastVoyage } from './voyageEnMer/journee';
 import type { WorldMap } from './worldMap';
 
 let banc: Banc;

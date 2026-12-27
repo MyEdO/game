@@ -13,7 +13,7 @@ import { catalogueDeTest, livreDe, REGLES_DES_FLUX, type LivreDeTest } from '../
 import { CORPS_A_CORPS } from './armesDeTest.testkit';
 import { combattantDeTest, type SurchargeDeCombattant } from './combattantDeTest.testkit';
 import { buildActorView } from './actorView';
-import { schema as schemaDeBataille } from '../data/schemas/defs/mass-battle';
+import { schema as schemaDeBataille } from '../data/schemas/defs/combat/mass-battle';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import type { ItemInstance } from './types';
 import { BLESSURES_DU_BANC } from './tailles.testkit';

@@ -4,13 +4,15 @@
  * Salzenmund 69 l.31-48 ; DSLF 084 l.27-33
  */
 import type { Get, Set as SetFn } from './flowTypes';
-import type { Cloture, Suite } from './pendings';
+import type { Cloture, Suite } from './pendings/cloture';
 import type { FragmentDeTables } from './tablesPosees';
 import { rangDeLaNature } from '../engine/contrebande';
 import { catalogueDu } from '../engine/catalogueDu';
 import { maxBy } from '../engine/pick';
 import { lotsIllicites, marquerLePassage } from './carriers';
-import { applyEffects, confierLaSuite, jouerFlowEntier, jouerLesClotures, sequenceEnAttente } from './combatEffects';
+import { applyEffects } from './effets/effets';
+import { confierLaSuite, jouerLesClotures, sequenceEnAttente } from './effets/suites';
+import { jouerFlowEntier } from './effets/marche';
 import { meneurDeboutDuMonde } from './monde/combatants';
 import { lieuDuGroupe } from './worldMap';
 

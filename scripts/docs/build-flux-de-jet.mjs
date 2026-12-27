@@ -269,7 +269,7 @@ ${SANS_MODALE.length ? `Flux sans clé du même nom dans \`MODAL_DEFS\` : ${SANS
 Commencer par la fenêtre et la cascade qui portent la situation. Un Test s'ouvre de deux façons, selon qui le jette :
 
 - **Le groupe choisit qui tente** : un nœud \`test\` de Flow en donnée, joué par \`runFlow\`
-  (\`src/noyau/combatEffects.ts\`), qui ouvre le Test de scène (\`openSkillTest\`) : candidats du groupe, Soutien,
+  (\`src/noyau/effets/testDuFlux.ts\`), qui ouvre le Test de scène (\`openSkillTest\`) : candidats du groupe, Soutien,
   meilleur proposé, participants réglés par le réglage \`test.participants\`, voie d'un Test « de X ou de Y » par le
   réglage \`test.voie\`. Une étape de cascade qui doit le jouer appelle
   \`runFlow\` depuis son applier (patron : l'applier \`etapeOrientation\` de \`src/noyau/travelPostes.ts\`).
@@ -282,13 +282,13 @@ Pour ajouter une étape de Test, un choix ou une conséquence :
    \`annulable\` rend l'étape annulable, \`meta.source\` porte l'entité du geste que lit le journal (#5876) et
    \`requireSL\` le seuil de DR exigé. Modèles : \`etapeDeFrenesie\` (\`${site('src/noyau/combat/etapes.ts', 'etapeDeFrenesie').site}\`) et l'étape
    \`liberation\` du verbe \`seRemettre\` (\`${site('src/noyau/combatSlice.ts', 'seRemettre').site}\`).
-2. **L'opposition** se fige à l'ouverture dans \`meta.opposed\` (\`OpposedFreeze\`, \`${site('src/noyau/pendings.ts', 'OpposedFreeze').site}\`),
+2. **L'opposition** se fige à l'ouverture dans \`meta.opposed\` (\`OpposedFreeze\`, \`${site('src/noyau/pendings/gels.ts', 'OpposedFreeze').site}\`),
    \`defenderMustWin\` compris quand le jeteur doit l'emporter. \`oppositionDeLEtape\` (\`${site('src/noyau/cascade.ts', 'oppositionDeLEtape').site}\`) la
    résout contre le jet de l'étape par \`resoudreOppositionDeCascade\` (\`${site('src/noyau/cascade.ts', 'resoudreOppositionDeCascade').site}\`). Modèle :
    l'étape \`liberation\` de \`seRemettre\`.
 3. **Un Test « de X ou de Y »** est une étape de groupe : \`monoStep\` avec \`groupe\` et \`test\` à plusieurs voies
    (\`VoieDuTest\`, \`${site('src/engine/skills.ts', 'VoieDuTest').site}\`). Les joueurs en règlent la voie par le réglage \`cascade.voie\`
-   (\`REGLAGES_DU_JET\`, \`${site('src/noyau/reglagesDuJet.ts', 'REGLAGES_DU_JET').site}\`). Précédent : \`reparateurDuGroupe\` (\`${site('src/noyau/seaVoyageFlow.ts', 'reparateurDuGroupe').site}\`).
+   (\`REGLAGES_DU_JET\`, \`${site('src/noyau/reglagesDuJet.ts', 'REGLAGES_DU_JET').site}\`). Précédent : \`reparateurDuGroupe\` (\`${site('src/noyau/voyageEnMer/reparationDuGroupe.ts', 'reparateurDuGroupe').site}\`).
 4. **Un choix avant le Test** est une étape \`choiceStep\` (\`${site('src/noyau/rollSeam.ts', 'choiceStep').site}\`). Précédent :
    \`etapeDeConclusion\` (\`${site('src/noyau/negoceDeCargaison.ts', 'etapeDeConclusion').site}\`).
 5. **Le geste ouvre l'étape** par \`ouvrirLEtape\` (\`${site('src/noyau/rollSeam.ts', 'ouvrirLEtape').site}\`), qui tranche seule la surface d'après

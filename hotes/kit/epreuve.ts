@@ -2,7 +2,8 @@
  * L'épreuve hors d'un combat (MyEdO/game#7160) : le Test qu'un héros ou la fenêtre porte, la bande de ceux qui le passent, et le
  * choix sans dé, tous à la fenêtre du bas (`fenetreDeCombat`). Chaînes HTML que dessine `jet.css`.
  */
-import type { ZonesDeLEcran, ZonesDeLaSuite } from '../../src/hote/ecran';
+import type { ZonesDeLEcran } from '../../src/hote/ecran/zones';
+import type { ZonesDeLaSuite } from '../../src/hote/ecran/ensemble';
 import type { Choix, Element, Entite, Jet, Ligne, Puce } from '../../src/hote/elements';
 import { quiJette, type DessinsDeLHote } from './elements';
 import { fenetreDeCombat } from './tour';

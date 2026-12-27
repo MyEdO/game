@@ -7,14 +7,18 @@ import type { PlayerText } from '../../i18n/playerText';
 import { nomDejaVu, porteurEnVue } from '../visionDuGroupe';
 import type { Jeu, BattleState } from '../etat';
 import type { Get, Set as SetFn } from '../flowTypes';
-import type { PendingVictory, Perte, PertesDuMembre, SouffleAuPoint, SouffleDeSort, FileDeFrappes, LootGear } from '../pendings';
+import type { PendingVictory, Perte, PertesDuMembre } from '../pendings/echeances';
+import type { SouffleAuPoint } from '../pendings/cloture';
+import type { SouffleDeSort } from '../pendings/gels';
+import type { FileDeFrappes } from '../pendings/fuite';
+import type { LootGear } from '../pendings/butin';
 import type { Combatant, Difficulty, DiseaseExposure } from '../../engine/types';
 import { DIFFICULTE_PAR_DEFAUT } from '../../engine/types';
 import { entiteDAction, ev, evDuGeste, evLines, journaliser, prolonger } from '../combatLog';
 import type { AuteurDuGeste, CombatEventKind } from '../combatLog';
 import { t as tr } from '../../i18n';
 import type { Applique } from '../../engine/faits';
-import { setVesselHull, persistHullWounds, coqueDuNavireDeCampagne, ecrireLesEffetsDuNavire } from '../seaVoyageFlow';
+import { setVesselHull, persistHullWounds, coqueDuNavireDeCampagne, ecrireLesEffetsDuNavire } from '../voyageEnMer/coque';
 import { postesDeLaCoque } from '../../engine/vehicle';
 import { estLeNavireDeCampagne, garderLaCoque, rendreLesPieces } from '../monde/coqueDeCampagne';
 import type { IssueDuGroupe } from '../../engine/combat';
@@ -114,19 +118,10 @@ import { moveEnv } from '../monde/combatGeometry';
 import { garderLesFichesDesPnj, removeEntities } from '../combatPlacement';
 import { releaseSeat, releaseUnavailableSeats } from '../monde/seating';
 import { objetDuNarratif } from '../monde/resolveursDuNarratif';
-import {
-  applyEffects,
-  gearFromEffects,
-  butinDesVaincus,
-  vaincusADepouiller,
-  verserLesBourses,
-  avantLesPertes,
-  pertesDuCombat,
-  drainPendingLog,
-  cloturer,
-  comptePorteursDeSuite,
-  echoirLesReconstitutions,
-} from '../combatEffects';
+import { applyEffects, echoirLesReconstitutions } from '../effets/effets';
+import { gearFromEffects, butinDesVaincus, vaincusADepouiller, verserLesBourses, avantLesPertes, pertesDuCombat } from '../effets/butin';
+import { drainPendingLog } from '../effets/journal';
+import { cloturer, comptePorteursDeSuite } from '../effets/suites';
 import { bandeTenue, jetSurfaced } from '../sieges';
 import { routeTriggeredTest, acheverLesEffetsSansEtat } from './triggeredTest';
 import { defaireLesCouples } from './desarconnement';

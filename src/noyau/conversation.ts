@@ -1,7 +1,8 @@
 /** Conversation : choix d'une réponse et clôture du dialogue. */
-import type { DialogueTransition } from './pendings';
+import type { DialogueTransition } from './pendings/dialogue';
 import { TIME_COST } from '../engine/timeCost';
-import { runFlow, cloturer, refusDOuvrirLeFlow } from './combatEffects';
+import { runFlow, refusDOuvrirLeFlow } from './effets/effets';
+import { cloturer } from './effets/suites';
 import { devisDeReponse, nomDeLInterlocuteur } from './dialogue';
 import { prendreLOffreDuService } from './lieuFlow';
 import { garanti } from '../lib/garanti';

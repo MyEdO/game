@@ -29,7 +29,7 @@ import { unpackHouseRules } from './persistance/save';
 import { ditParLAppel, entreesDeLAppel } from './banc.testkit';
 import { avecLesTables, cleDeFixture } from './noyau.testkit';
 import { coutureStep, displayStep, openSequence } from './rollSeam';
-import type { CascadeStep, PendingCascade } from './pendings';
+import type { CascadeStep, PendingCascade } from './pendings/cascade';
 import { composerLeJeu } from '../hote/catalogue';
 import { entiteDeLaLigne } from './combatLog';
 import { fixtureText } from '../i18n/fixtureText';

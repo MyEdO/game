@@ -22,7 +22,7 @@ import {
 } from './combatFeatures/dispatch';
 import { combattantDeTest } from './combattantDeTest.testkit';
 import { evalCondition, type ConditionCtx } from './flowCore';
-import { maxEncumbrance } from './items';
+import { maxEncumbrance } from './items/charge';
 import type { Coeur } from './modeleDeProgression';
 import { toBrass, type Status } from './money';
 import { modificateursDeStatut } from './skills';

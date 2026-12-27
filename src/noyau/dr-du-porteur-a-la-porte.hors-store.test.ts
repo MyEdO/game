@@ -22,7 +22,7 @@ import { jeterLAttaque, resolveBackstabAttack, resolveMelee } from '../engine/co
 import { deFixe, desEnSuite, desDe } from '../engine/dice.testkit';
 import { setDesFixes } from '../engine/fixedDie';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { unarmedWeapon } from '../engine/items';
+import { unarmedWeapon } from '../engine/items/mainsNues';
 import { resolveCasting } from '../engine/magic';
 import {
   drDuCritiqueDeNavire,
@@ -33,7 +33,8 @@ import { cibleDuTest, type CadreDuTest } from '../engine/tests';
 import { JET_DE_TEST, jete } from '../engine/tests.testkit';
 import type { Combatant } from '../engine/types';
 import { fixtureText } from '../i18n/fixtureText';
-import type { CascadeRoll, CascadeStepMeta } from './pendings';
+import type { CascadeRoll } from './pendings/cascade';
+import type { CascadeStepMeta } from './pendings/etape';
 import { d100 } from '../engine/dice';
 
 const KIND = cleDeFixture('dr-du-porteur-a-la-porte');

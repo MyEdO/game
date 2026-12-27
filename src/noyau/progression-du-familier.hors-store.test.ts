@@ -22,7 +22,7 @@ import type { RefDesignee } from '../data/schemas/grammaire/ref';
 import { composerLeJeu } from '../hote/catalogue';
 import { testScene } from '../scenes/test-fixture';
 import { capterLesEntrees, ouvrirLeBanc, type Banc } from './banc.testkit';
-import { applyEffects } from './combatEffects';
+import { applyEffects } from './effets/effets';
 import { finalizeBattle } from './combat/finDeCombat';
 import { ID_DE_LA_COMPAGNIE_DU_GROUPE } from './compagnies';
 import { DESIGNATIONS } from './designations';

@@ -8,12 +8,13 @@
  */
 import { catalogueDuProcessus } from '../../../data/catalogueDuProcessus';
 import type { Catalogue } from '../../../data/schemas/catalogue/catalogue';
-import type { RectDeCases } from '../../../data/schemas/grammaire/valeurs';
+import type { RectDeCases } from '../../../data/schemas/grammaire/valeurs/plan';
 import { empreinteDuProp } from '../../../data/schemas/props.types';
 import { heightAt, porteNonSecrete, wallEnds, type SceneDesToits, type SceneDuBati, type WallSeg } from '../scene';
 import { sceneMetresPerTile } from '../../../geometry/grid';
 import { buildingFeatures, massFootBBox, massFootprintCells } from '../buildings';
-import { DEFAUTS_D_OUVERTURE, effectiveArchitecture } from '../../sceneEdit';
+import { DEFAUTS_D_OUVERTURE } from '../../sceneEdit/architecture';
+import { effectiveArchitecture } from '../../sceneEdit/toitures';
 import { interiorCells } from '../../planDefects';
 import { memoByRefDeps } from '../sceneMemo';
 import { edgeKey, facadeFeatureViz } from '../facades';

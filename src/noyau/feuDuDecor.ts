@@ -18,7 +18,9 @@ import { avecLesZonesPosees, casesContiennent, casesCouvrent, discTiles, zonesEn
 import { echelleDe } from '../geometry/grid';
 import { touchActors } from './combatOrParty';
 import { MAINS } from '../engine/types';
-import { detruireLObjetVise, loadoutSetSlot, recomputeLoadout } from '../engine/items';
+import { detruireLObjetVise } from '../engine/items/usure';
+import { loadoutSetSlot } from '../engine/items/lots';
+import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import { EXPOSURE_LADDER, type ExposureLevel } from '../engine/corruption';
 import { usagesDe } from '../engine/consumables';
 import { flowPorteUneOp, walkFlow, type Flow } from '../engine/flowCore';

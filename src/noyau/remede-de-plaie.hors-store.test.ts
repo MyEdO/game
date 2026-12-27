@@ -16,7 +16,7 @@ import { desDuTest } from '../engine/dice.testkit';
 import { MINUTES_PER_DAY } from '../engine/clock';
 import { infectionsActives, issueDeLInfection } from '../engine/disease';
 import { auxDes } from '../engine/maladie.testkit';
-import { itemFromTrappingById } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { issue } from '../engine/tests.testkit';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';

@@ -7,7 +7,8 @@ import type { Combatant } from '../engine/types';
 import { corruptionThreshold } from '../engine/corruption';
 import { poserLeDataset } from '../data/datasetDeTest.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
-import { itemFromTrappingById, recomputeLoadout } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
+import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 
 /** Un héros du groupe au profil `cc` en Capacité de Combat et de Tir, qui porte les objets `trappings`. */

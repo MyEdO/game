@@ -38,7 +38,7 @@ import { attackerFumbled } from './combat/focalisation';
 import { ouvrirLaDefense } from './defenseReactive.testkit';
 import { gainCorruption } from './corruptionFlow';
 import { createHero } from '../engine/character';
-import { buildWeapon } from '../engine/items';
+import { buildWeapon } from '../engine/items/arme';
 import { seedBattleRng } from './battleRng';
 import { COND, poserLEtat, projeterLesEtats } from '../engine/conditions';
 

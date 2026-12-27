@@ -15,7 +15,7 @@ import { profilsStandardDe } from '../data/schemas/catalogue/porteurs';
 import { ficheDeHerosDuPretire } from '../data/schemas/catalogue/valeursNeuves';
 import { OBJET_DE_L_ATELIER } from '../data/schemas/catalogue/valeursNeuves.testkit';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
-import { AFFAIRE, LIVRE_DU_GENERATEUR, TAVERNE } from '../data/schemas/defs/generateurDeTest.testkit';
+import { AFFAIRE, LIVRE_DU_GENERATEUR, TAVERNE } from '../data/schemas/defs/regles/generateurDeTest.testkit';
 import type { z } from 'zod';
 import type { conditionSchema } from '../data/schemas/grammaire/mecanique/conditions';
 import type { FicheDeHerosEcrite } from '../data/schemas/grammaire/ficheDeHeros';

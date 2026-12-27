@@ -27,7 +27,7 @@ import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.t
 import { lesDesA } from './battleRng.testkit';
 import { avanceEtapeCascade, avanceJusquAuGenre, draineCascade } from './cascade.testkit';
 import { humanizeRefus } from './codex/refus';
-import { applyLeafOps } from './combatEffects';
+import { applyLeafOps } from './effets/ops';
 import { attackPlan } from './combat/resolution';
 import { castTargetBlock } from './combat/incantation';
 import { finalizeBattle } from './combat/finDeCombat';
@@ -40,7 +40,8 @@ import { motifDeSeparation, poserLAltitude } from './monde/shipPostes';
 import { vehiculeDuLivreDeTest } from './navireDuLivreDeTest.testkit';
 import { franchirLeRound, lancerLeRoundDu } from './ouvertureDuTour.testkit';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
-import { millesDeCroisiere, persistHullWounds } from './seaVoyageFlow';
+import { millesDeCroisiere } from './voyageEnMer/traversee';
+import { persistHullWounds } from './voyageEnMer/coque';
 import { propulsionEnJeu } from './shipCrew';
 import { manoeuvrerParLeBarreur } from './shipManeuver';
 import { sortDeTest } from './sortDeTest.testkit';

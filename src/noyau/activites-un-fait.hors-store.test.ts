@@ -51,7 +51,7 @@ const sur = (h: Combatant) => ({ cible: h.id, camp: 'groupe' } as const);
 const duBudget = (journal: readonly EntreeDuJournal[]) => journal.filter((e) => e.sorte === 'fait' && e.fait.genre === 'activites');
 
 describe('une rangée d’intermède qui ôte une Activité : le fait du budget, sous le libellé de la rangée (LDB 22 l.52)', () => {
-  /** MUTATION : `valeur: m.delta` remplacé par `valeur: -m.delta` dans `entreesDesPertes` (`noyau/interludeFlow.ts`) — rouge ;
+  /** MUTATION : `valeur: m.delta` remplacé par `valeur: -m.delta` dans `entreesDesPertes` (`noyau/interlude/evenement.ts`) — rouge ;
    *  `n: avecSigne(f.valeur)` remplacé par `n: f.valeur` au genre `activites` de `texteDuFait` (`hote/journal.ts`) — rouge. */
   it('un humain d’une semaine : la rangée du héros, puis −1 Activité sous la rangée', () => {
     const h0 = combattantDeTest({ id: 'h1', label: 'Hardi', kind: 'heros' });
@@ -69,7 +69,7 @@ describe('une rangée d’intermède qui ôte une Activité : le fait du budget,
 });
 
 describe('le devoir elfique : le fait du budget, une fois, à l’ouverture (LDB 23 l.54-56 ; CRB 048 l.35)', () => {
-  /** MUTATION : `valeur: -1` du devoir remplacé par `valeur: 1` dans `ouvrirLInterlude` (`noyau/interludeFlow.ts`) — rouge. */
+  /** MUTATION : `valeur: -1` du devoir remplacé par `valeur: 1` dans `ouvrirLInterlude` (`noyau/interlude/ouverture.ts`) — rouge. */
   it('un elfe au LDB, trois semaines : −1 Activité sous la règle optionnelle, à l’ouverture', () => {
     const h0 = combattantDeTest({ id: 'h1', label: 'Elrin', kind: 'heros', species: ELFES });
     const banc = ouvrirLeBanc({ catalogue: CATALOGUE_VIDE, graine: 7, desFixes: false, etat: { party: [h0], screen: 'interlude' } });
@@ -82,7 +82,7 @@ describe('le devoir elfique : le fait du budget, une fois, à l’ouverture (LDB
   });
 
   /** MUTATION : la retenue du devoir réservée à un `sousRegle` posé dans `budgetDActivites`
-   *  (`noyau/interludeFlow.ts`) — rouge. */
+   *  (`noyau/interlude/budget.ts`) — rouge. */
   it('un elfe au CRB, une semaine : −1 Activité sous le devoir elfique, à l’ouverture, sans la règle des trois semaines', () => {
     const h0 = combattantDeTest({ id: 'h1', label: 'Elrin', kind: 'heros', species: ELFES, progression: '5e' });
     const banc = ouvrirLeBanc({ catalogue: CATALOGUE_VIDE, graine: 7, desFixes: false, etat: { party: [h0], screen: 'interlude' } });
@@ -94,7 +94,7 @@ describe('le devoir elfique : le fait du budget, une fois, à l’ouverture (LDB
   });
 
   /** MUTATION : la ligne du devoir rendue au dénouement d'événement du héros (`finishInterludeEvent`,
-   *  `noyau/interludeFlow.ts`) — rouge. */
+   *  `noyau/interlude/suites.ts`) — rouge. */
   it('l’événement d’un elfe : la rangée du héros et la bourse intacte, EXACTEMENT', () => {
     const h0 = combattantDeTest({ id: 'h1', label: 'Elrin', kind: 'heros', species: ELFES });
     const banc = ouvrirLeBanc({ catalogue: CATALOGUE_VIDE, graine: 7, desFixes: false, etat: { party: [h0], screen: 'interlude' } });

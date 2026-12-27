@@ -2,11 +2,12 @@
 import type { Id } from '../data/schemas/grammaire/ref';
 import type { DR, Verdict } from '../engine/tests';
 import type { TestNomme } from '../engine/reglesChiffrees';
-import type { NatureDInfluence } from '../data/schemas/grammaire/valeurs';
+import type { NatureDInfluence } from '../data/schemas/grammaire/valeurs/enums';
 import { t } from '../i18n';
 import { avanceEtapeCascade, cascadeDeTest } from './cascade.testkit';
 import type { Jeu } from './etat';
-import type { BatchParticipant, CascadeStep, CorruptionDue } from './pendings';
+import type { BatchParticipant, CascadeStep } from './pendings/cascade';
+import type { CorruptionDue } from './pendings/critique';
 
 /** Un Test de Corruption dû : son porteur, son genre, ce que sa source impose, son dé. */
 export interface CorruptionAttendue extends CorruptionDue, Pick<BatchParticipant, 'menace' | 'domaine'> {

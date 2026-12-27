@@ -4,7 +4,7 @@
  * accueille), la page de ce que l'on compose ou traite à droite, le groupe au socle ou le jet du Marchandage qui prend sa
  * place. Chaînes HTML que dessinent `commerce.css` et `scene.css`.
  */
-import type { ZonesDeLEcran } from '../../src/hote/ecran';
+import type { ZonesDeLEcran } from '../../src/hote/ecran/zones';
 import type { Bouton, Choix, Curseur, Element, Entite, Jauge, Puce } from '../../src/hote/elements';
 import { bandeauDesHeros } from './bandeau';
 import { CADRES, cartoucheAuTitre, colonneAuxPlaces, ecran, place } from './ecran';

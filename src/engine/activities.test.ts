@@ -50,7 +50,7 @@ import {
   orderCatalog,
   metiersAppris,
 } from './activities';
-import { schema as activitesSchema } from '../data/schemas/defs/activities';
+import { schema as activitesSchema } from '../data/schemas/defs/regles/activities';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catalogue';
 import { qualitesDArtisanat } from '../data/schemas/catalogue/objets';

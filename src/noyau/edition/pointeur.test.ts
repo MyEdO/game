@@ -5,7 +5,7 @@
 import { HORS_PROJET } from '../monde/idsDEntites';
 import { describe, expect, it } from 'vitest';
 import { emptyScene, tileAt, type Scene } from '../monde/scene';
-import { setEdgeWall } from '../sceneEdit';
+import { setEdgeWall } from '../sceneEdit/murs';
 import type { Layers, Tool } from '../sceneEditLecture';
 import { appuyer, areteVisee, glisser, planDuPointeur, relacher, saisirLaPoignee, type ContexteDuPointeur, type PointDeCarte } from './pointeur';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';

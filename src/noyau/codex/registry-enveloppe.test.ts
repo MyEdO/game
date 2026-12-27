@@ -7,7 +7,7 @@ import { CODEX, depuisEnveloppe } from './registry';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { collectionDuCatalogue } from '../../data/schemas/catalogue/catalogue';
 import { catalogueDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
-import { file as fichierDesLivres } from '../../data/schemas/defs/books';
+import { file as fichierDesLivres } from '../../data/schemas/defs/regles/books';
 import { EXEMPTS } from '../../data/schemas/exposition-derivee';
 import { CATEGORIE_CODEX_DU_FICHIER } from '../../data/schemas/_cles-de-dataset.generated';
 

@@ -17,7 +17,7 @@ import { vehiculeDuLivreDeTest } from './navireDuLivreDeTest.testkit';
 import { emptyScene } from './monde/scene';
 import { avecLaPosition } from './compagnies';
 import { baseHoursPerDay, refusDeDepart } from './travelFlow';
-import { mDeCroisiere, refusDAppareiller } from './seaVoyageFlow';
+import { mDeCroisiere, refusDAppareiller } from './voyageEnMer/croisiere';
 import { propulsionEnJeu } from './shipCrew';
 import { shipManeuverParams } from './shipManeuver';
 import { voyageEnVue } from './voyageEnVue';

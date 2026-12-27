@@ -6,7 +6,7 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
-import { applyEffects, runFlow } from './combatEffects';
+import { applyEffects, runFlow } from './effets/effets';
 import type { Effect } from '../data/schemas/defs-scenes/effets';
 import { applierDe } from './cascade';
 import { draineCascade } from './cascade.testkit';
@@ -154,7 +154,7 @@ describe('Exposition CHALEUR — annulation par délestage d’une Possession lo
     banc.setState({ party, pendingCascade: null, journal: [] });
     const h = banc.getState().party[0];
     h.items = [heavyItem];
-    const choice = { id: 'e0-drop', kind: 'exposition-delestage', actorId: h.id, chosen: 'jeter' } as unknown as import('./pendings').CascadeStep;
+    const choice = { id: 'e0-drop', kind: 'exposition-delestage', actorId: h.id, chosen: 'jeter' } as unknown as import('./pendings/cascade').CascadeStep;
     const out = applierDe('exposition-delestage')!(banc.getState, banc.setState, choice, h, { steps: [choice], index: 0 });
     expect(h.items).toHaveLength(0); // délestée
     expect((h.conditions ?? []).some((c) => c.id === 'extenue')).toBe(false); // Test ANNULÉ, pas subi
@@ -167,7 +167,7 @@ describe('Exposition CHALEUR — annulation par délestage d’une Possession lo
     banc.setState({ party, pendingCascade: null, journal: [] });
     const h = banc.getState().party[0];
     h.items = [heavyItem];
-    const choice = { id: 'e0-drop', kind: 'exposition-delestage', actorId: h.id, chosen: 'garder' } as unknown as import('./pendings').CascadeStep;
+    const choice = { id: 'e0-drop', kind: 'exposition-delestage', actorId: h.id, chosen: 'garder' } as unknown as import('./pendings/cascade').CascadeStep;
     const out = applierDe('exposition-delestage')!(banc.getState, banc.setState, choice, h, { steps: [choice], index: 0 });
     expect(h.items).toHaveLength(1); // conservé
     expect((h.conditions ?? []).some((c) => c.id === 'extenue')).toBe(true); // 1ᵉʳ échec chaleur (l.330)

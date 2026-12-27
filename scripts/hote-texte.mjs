@@ -34,7 +34,7 @@ const entree = entreeDHote('hote-texte', [
   "export { catalogueDeLaPartie } from '/src/hote/contenu.ts';",
   `export { contenu } from '/${o.contenu}';`,
   "export { preferenceDef } from '/src/noyau/index.ts';",
-  "export { coeurSchema } from '/src/data/schemas/grammaire/valeurs.ts';",
+  "export { coeurSchema } from '/src/data/schemas/grammaire/valeurs/enums.ts';",
 ])
 
 const { module } = await runnerImport(entree.id, {

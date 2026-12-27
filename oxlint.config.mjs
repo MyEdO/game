@@ -699,7 +699,7 @@ const BLOCS_LINT = [
     // #6853 — hors du banc : la surface des hôtes, les levées au lancement, un choix d'éditeur, les fautes d'auteur.
     files: ['src/noyau/**'],
     excludeFiles: ['**/*.test.*', '**/*.testkit.*', 'src/noyau/index.ts', 'src/noyau/lancementDeScenario.ts',
-      'src/noyau/sceneEditLecture.ts', 'src/noyau/validateScene.ts', 'src/noyau/combatEffects.ts'],
+      'src/noyau/sceneEditLecture.ts', 'src/noyau/validateScene.ts', 'src/noyau/effets/**'],
     rules: { 'murs/quarantaine': ['error', REFUS_REDIGE] },
   },
   {
@@ -711,7 +711,7 @@ const BLOCS_LINT = [
   },
   {
     // #328
-    files: ['src/noyau/cascade.ts', 'src/noyau/pendings.ts'],
+    files: ['src/noyau/cascade.ts', 'src/noyau/pendings/**'],
     rules: {
       'murs/quarantaine': ['error', {
         cibles: ['**/*{shipCrew,shipManeuver,crewMorale,crew-roles}*', '**/*{shipCrew,shipManeuver,crewMorale,crew-roles}*/**'],

@@ -9,7 +9,7 @@ import { jete, drFixe, verdictFixe } from '../engine/tests.testkit';
 import { createHero } from '../engine/character';
 import { testScene } from '../scenes/test-fixture';
 import type { Combatant } from '../engine/types';
-import type { BatchParticipant, CascadeStep } from './pendings';
+import type { BatchParticipant, CascadeStep } from './pendings/cascade';
 import { COND, poserLEtat } from '../engine/conditions';
 import { modalOwnerOf } from './modalArbiter';
 import { ligneDe } from '../engine/modLine.testkit';

@@ -13,7 +13,7 @@ import { startCascade } from './cascade';
 import { draineEtapes } from './cascade.testkit';
 import { seedBattleRng } from './battleRng';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
-import type { CascadeStep } from './pendings';
+import type { CascadeStep } from './pendings/cascade';
 import type { Possession } from '../engine/possession';
 import { vehicleCombatant } from '../engine/vehicle';
 import { entreeDe, regle } from '../data/schemas/catalogue/catalogue';
@@ -199,7 +199,7 @@ describe('Cogue pirate — se soumettre : pillage + tribut (#327 A5.3)', () => {
     expect(get().vessel!.crew!.map((h) => [h.roleId, h.count])).toEqual([['mousse', 3], ['navigateur', 1]]);
   });
 
-  /** MUTATION : rétablir la ligne de texte de la soumission (`merPiratesSommation`, `seaVoyageFlow.ts`) — l'entrée typée manque. */
+  /** MUTATION : rétablir la ligne de texte de la soumission (`merPiratesSommation`, `voyageEnMer/`) — l'entrée typée manque. */
   it('soumission sur une cale vide : le pillage reste sans objet, sujet le navire hostile, la même raison que sur terre (#4574)', () => {
     set({
       vessel: { uid: 'navire-1', vehicleId: 'cogue', jauges: moralDeTest(), cargo: [] } as never,

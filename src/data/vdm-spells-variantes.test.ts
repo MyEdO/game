@@ -15,7 +15,7 @@ import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, afterEach } from 'vitest';
 import { resetRule, setRule } from '../engine/policy';
 import { findSpellById, spells, traits } from './index';
-import { schema as spellsSchema, VARIANT_RESOLVED_FIELDS } from './schemas/defs/spells';
+import { schema as spellsSchema, VARIANT_RESOLVED_FIELDS } from './schemas/defs/magie/spells';
 import { versDisque } from './schemas/grammaire/prose';
 import { castLandProbability } from '../engine/magic';
 import { spellFlowFor } from '../engine/flowCore';

@@ -9,7 +9,7 @@ import { openAttackCascade } from './combat/attaque';
 import { fenetreDAttaque } from './fenetreDAttaque';
 import type { TravelPlan } from './travelFlow';
 import { etatInitialDuJeu } from './etat';
-import type { PendingAttack } from './pendings';
+import type { PendingAttack } from './pendings/attaque';
 import type { RollBreakdown } from '../engine/combat';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import type { JeuDuNoyau } from './machinerieDuNoyau';
@@ -26,7 +26,8 @@ import { traumaAuxDes } from '../engine/trauma.testkit';
 import { inexplique } from './cascade.testkit';
 import { seedBattleRng } from './battleRng';
 import { engage } from '../engine/engagement';
-import { itemFromTrappingById, weaponFromItem } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
+import { weaponFromItem } from '../engine/items/lots';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import type { Combatant } from '../engine/types';
 import type { Scene } from './monde/scene';
@@ -716,7 +717,7 @@ describe('BOUTON « +1 DR » sur la ligne résolue — le chemin du store fige l
 
   /**
    * LE CAS DE LA RECETTE — l'uid désigne une arme que le combattant ne TIENT pas. `Combatant.weapons`
-   * ne porte que le loadout ACTIF (`recomputeLoadout`, `engine/items.ts`) alors que `items` porte
+   * ne porte que le loadout ACTIF (`recomputeLoadout`, `engine/items/armesDuPorteur.ts`) alors que `items` porte
    * toutes les possessions : `weapons.find(uid)` échoue et l'auto-choix reprenait la main — au
    * contact, la mêlée l'emporte, et le TIR résolu devenait « Corps à corps » au premier clic
    * d'influence. L'arme FIGÉE au jet rend la re-dérivation indépendante de la résolution d'uid.

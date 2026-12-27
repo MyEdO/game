@@ -6,20 +6,15 @@
  */
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { palierAtteint } from '../engine/encumbrance';
-import {
-  armesDuSet,
-  compatibleAmmo,
-  isShieldItem,
-  itemsEncumbrance,
-  loadoutSetSlot,
-  maxEncumbrance,
-  recomputeLoadout,
-  setADeuxMains,
-  totalEncumbrance,
-} from '../engine/items';
+import { armesDuSet, recomputeLoadout } from '../engine/items/armesDuPorteur';
+import { compatibleAmmo } from '../engine/items/munitions';
+import { isShieldItem } from '../engine/items/arme';
+import { itemsEncumbrance, maxEncumbrance, totalEncumbrance } from '../engine/items/charge';
+import { loadoutSetSlot } from '../engine/items/lots';
+import { setADeuxMains } from '../engine/items/maniement';
 import type { Combatant, ItemInstance, Main } from '../engine/types';
 import { memoParIdentite } from '../lib/memoParIdentite';
-import { lignesPareilles, objetsDeLaLigne } from './combatEffects';
+import { lignesPareilles, objetsDeLaLigne } from './effets/butin';
 import { membreParId } from './compagnies';
 import type { ActionsDuNoyau } from './actionsDuNoyau';
 import type { Get } from './flowTypes';
@@ -29,7 +24,7 @@ import { expectedDamage } from './monde/aiSpellValue';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import type { Jeu } from './etat';
 import { applyEquip, refusDePorter, refusEmplacementDeMain } from './partyFlow';
-import type { LootGear } from './pendings';
+import type { LootGear } from './pendings/butin';
 import type { ObjetDuPreparatif, Preparatif } from './preparatifs';
 
 /** Un objet pris à un mort : son uid, l'id de qui le prend, et la main du set où il le tient. */

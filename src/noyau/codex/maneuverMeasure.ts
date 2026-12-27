@@ -1,6 +1,6 @@
 import type { ManeuverMeasure } from '../../data';
 import { libelleDeValeur } from '../../data/schemas/grammaire/meta';
-import { sizeCategorySchema } from '../../data/schemas/grammaire/valeurs';
+import { sizeCategorySchema } from '../../data/schemas/grammaire/valeurs/profil';
 import { CHAR_LABELS } from '../../engine/types';
 
 /** Portée/Souffle d'une manœuvre (`ManeuverMeasure`, mètres = bonus(carac) + plus) → prose FR DÉRIVÉE

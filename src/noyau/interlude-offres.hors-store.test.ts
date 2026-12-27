@@ -18,7 +18,7 @@ import { draineEtapes, poseSansEffet } from './cascade.testkit';
 import { confirmerLeTestDuFlow, faireConnaitreUnLieu, pratiquer, expertDeTest, chercherUnExpert } from './interlude.testkit';
 import { etatInitialDuJeu } from './etat';
 import { avecLaPosition } from './compagnies';
-import { runFlow } from './combatEffects';
+import { runFlow } from './effets/effets';
 import { activityById } from '../engine/activities';
 import { freeRerollOf } from '../engine/activeFlags';
 import { walkFlow } from '../engine/flowCore';

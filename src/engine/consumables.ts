@@ -19,14 +19,11 @@ import {
 } from './flowCore';
 import type { Formula, GameOp } from './ops';
 import { type OpPassive } from './ops';
-import {
-  ficheDObjetPorte,
-  isRation,
-  isWearable,
-  refusHorsDuMonde,
-  type TrappingResolver,
-  unitesDeLObjet,
-} from './items';
+import { ficheDObjetPorte } from './items/naissance';
+import { isRation, unitesDeLObjet } from './items/inventaire';
+import { isWearable } from './items/port';
+import { refusHorsDuMonde } from './items/mecanisme';
+import { type TrappingResolver } from '../data/schemas/trappings.types';
 import { nomDe } from './nom';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -36,7 +33,7 @@ import type { TrappingData } from '../data/schemas/trappings.types';
 import { argumentDeLObjet } from './argumentDeLObjet';
 import { refKey } from './careerSlots';
 import { testDeSoinDe } from './healing';
-import { preparationSchema, type PreparationId } from '../data/schemas/grammaire/valeurs';
+import { preparationSchema, type PreparationId } from '../data/schemas/grammaire/valeurs/enums';
 import { estCharge, rechargeA, type PouvoirRechargeable } from './recharge';
 import {
   objetAgissant,

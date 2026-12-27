@@ -111,11 +111,11 @@ import { actorIn, betesALEntretien, betesEntretenues, equipageApte, ecrireActeur
 import { touchActors } from './combatOrParty';
 import { changerLaCompagnie, compagnieParId, navireAmarreAilleurs, reserveSoumiseALEntretien } from './compagnies';
 import { garanti } from '../lib/garanti';
-import type { SeaVoyageState } from './seaVoyageFlow';
+import type { SeaVoyageState } from './voyageEnMer/etat';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
 import type { Dir8 } from '../geometry/dir8';
 import { capEnCombat } from './planDeNavire';
-import { choisirLaMunition } from '../engine/items';
+import { choisirLaMunition } from '../engine/items/munitions';
 import type { CatalogueDeLaPartie, FabriqueDuNoyau, JeuDuNoyau } from './machinerieDuNoyau';
 import type { Scene } from './monde/scene';
 import { pnjSansCase, spawnEnemy } from './monde/spawn';
@@ -128,7 +128,7 @@ import { avecLesDus } from './maladiesALaPorte';
 import { applyContraction, expositionSansObjet, type PorteurDeMaladies } from '../engine/disease';
 import type { SujetContextualise } from '../engine/skills';
 import { ligneDeContraction } from './contraction';
-import { WORLD_STEP_OWNER, type BatchParticipant } from './pendings';
+import { WORLD_STEP_OWNER, type BatchParticipant } from './pendings/cascade';
 import type { BandPorteur } from './rollSeam';
 import type { SujetDuJet } from '../data/schemas/grammaire/mecanique/valeursDOp';
 import {

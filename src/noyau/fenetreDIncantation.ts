@@ -45,7 +45,7 @@ import { chanceDeSurmenage, surmenageEncouru } from '../engine/surmenage';
 import { libelleDuReglage } from './libelles';
 import { gesteDuReglage, type ChoixNomme, type SelectionNommee } from './reglages';
 import { effetDeLOption, nomDeLOption, prixDeLOption } from './codex/describe';
-import type { PendingCast } from './pendings';
+import type { PendingCast } from './pendings/incantation';
 import {
   exclusionRompue,
   optionsPrises,

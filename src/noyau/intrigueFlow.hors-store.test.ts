@@ -18,13 +18,13 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineEtapes, parLaVoie } from './cascade.testkit';
 import { carnetEnVue } from './campagne';
 import { refusDuChoix } from './choixDeFenetre';
-import { applyEffects, relireLesConditionsDEtat } from './combatEffects';
+import { applyEffects, relireLesConditionsDEtat } from './effets/effets';
 import { reponsesDuNoeud } from './dialogue';
 import { clore, confirmerLeTestDuFlow, pratiquer, tirerSansEffet } from './interlude.testkit';
 import { emptyNarratif } from './monde/campaignNarratif';
 import { flowFromEffects } from './monde/flow';
 import { emptyScene, type Scene } from './monde/scene';
-import type { CascadeStep } from './pendings';
+import type { CascadeStep } from './pendings/cascade';
 import { garanti } from '../lib/garanti';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 

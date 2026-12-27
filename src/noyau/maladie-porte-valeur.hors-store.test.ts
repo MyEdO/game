@@ -37,7 +37,7 @@ import { clampTarget, cibleDuTest } from '../engine/tests';
 import { modificateurDeDifficulte, type Combatant } from '../engine/types';
 import { creditBourse } from './bourseFlow';
 import { sleepParty } from './restFlow';
-import type { CascadeRoll, CascadeStep } from './pendings';
+import type { CascadeRoll, CascadeStep } from './pendings/cascade';
 import { fixtureText } from '../i18n/fixtureText';
 import { desDuTest } from '../engine/dice.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';

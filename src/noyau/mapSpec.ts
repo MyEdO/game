@@ -77,23 +77,6 @@ import { massFootprintCells } from './monde/buildings';
 import { structureAppearance } from './monde/volume/structures';
 import {
   type Pt,
-  setEdgeWall,
-  patchWall,
-  toggleDiagonalWall,
-  paintHeight,
-  paintTiles,
-  fillTerrainRect,
-  addLayer,
-  putLayer,
-  placeEmplacement,
-  setPosteCrew,
-  setPosteSide,
-  pasteEntity,
-  addRestZone,
-  setSceneScalaires,
-  setNorthDeg,
-  setSceneEmprises,
-  setSceneFlags,
   realFloorAt,
   roofExclusionsByZ,
   deriveArchitectureMasses,
@@ -102,7 +85,14 @@ import {
   adoptableOpeningsAt,
   appentisDeCourSansCour,
   rectCoverOf,
-} from './sceneEdit';
+} from './sceneEdit/toitures';
+import { setEdgeWall, patchWall, toggleDiagonalWall, paintHeight } from './sceneEdit/murs';
+import { paintTiles, fillTerrainRect, addLayer, putLayer } from './sceneEdit/terrain';
+import { placeEmplacement, setPosteCrew, setPosteSide } from './sceneEdit/postes';
+import { pasteEntity } from './sceneEdit/copies';
+import { addRestZone } from './sceneEdit/zonesDEffet';
+import { setSceneScalaires } from './sceneEdit/porteurs';
+import { setNorthDeg, setSceneEmprises, setSceneFlags } from './sceneEdit/racine';
 import { edgeWallState } from './sceneEditLecture';
 import { HORS_PROJET } from './monde/idsDEntites';
 
@@ -556,7 +546,7 @@ function validateBuildingMasses(scene: Scene, cat: Catalogue): void {
     // est une AFFIRMATION explicite de l'auteur — toute case doit être BÂTIE : plancher réel à cet
     // étage, ou OUVERTURE que la dérivation sait coiffer (#1181) — trou enclos de la nappe, case de
     // volée qui débouche à cet étage — portant un plancher plus bas dans la plage de la masse. La
-    // géométrie est celle de l'ADOPTION (`adoptableOpeningsAt`, `noyau/sceneEdit.ts`), partagée et non
+    // géométrie est celle de l'ADOPTION (`adoptableOpeningsAt`, `noyau/sceneEdit/toitures.ts`), partagée et non
     // recopiée : ce qu'une masse a le droit de couvrir sans plancher au sommet est exactement ce que
     // la dérivation adopte. Une encoche de BORD — jamais enclose, sans marche qui y monte — reste
     // refusée quel que soit `levels`, et le ciel ouvert se DÉCLARE (`roofExclusions`).

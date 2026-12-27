@@ -32,7 +32,9 @@ import { idsDeTest } from './idsDeTest.testkit';
 import type { Combatant } from './types';
 import { bourseOf, bourseInstanceOf, setBourseBrass } from './bourse';
 import { toBrass } from './money';
-import { itemFromTrappingById, unitesDeLObjet, wornArmourPoints } from './items';
+import { itemFromTrappingById } from './items/gabarit';
+import { unitesDeLObjet } from './items/inventaire';
+import { wornArmourPoints } from './items/armure';
 import { sourceDeLaGraine } from '../noyau/rollSeam';
 
 const cat = catalogueDeTest(livreDe(catalogueDuBanc()));

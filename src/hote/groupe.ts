@@ -41,7 +41,7 @@ import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
 import { idDuPretire } from '../lib/idDeHerosDuRoster';
 import { memeJsonCanonique } from '../lib/jsonCanonique.mjs';
-import { coeurSchema } from '../data/schemas/grammaire/valeurs';
+import { coeurSchema } from '../data/schemas/grammaire/valeurs/enums';
 import {
   avecCout,
   blasonDeLaFaction,

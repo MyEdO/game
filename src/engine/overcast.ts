@@ -12,7 +12,7 @@ import type { GameOp, PerSL } from './ops';
 import { opsRetenues, type TriggeredEffect } from './flowCore';
 import { murDuSort, type SpellRange, type SpellTarget } from './spellRange';
 import type { SpellDuration } from './spellDuration';
-import type * as surincantation from '../data/schemas/defs/surincantation';
+import type * as surincantation from '../data/schemas/defs/magie/surincantation';
 import type { Combatant } from './types';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';

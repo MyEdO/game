@@ -1,7 +1,7 @@
 /**
  * LE FORMULAIRE TIRÉ DU SCHÉMA À L'ÉCRAN D'UN HÔTE (#3606, #4020) : les éléments qui écrivent chaque champ d'une donnée
  * (`champsDuFormulaire`, `src/noyau/edition/formulaire.ts`), d'id `valeur/<chemin>…`, pour tout porteur (l'éditeur de
- * carte, `editeur.ts`). Un formulaire et le choix d'une valeur jouent le verbe `valeur`, `args` le
+ * carte, `editeur/`). Un formulaire et le choix d'une valeur jouent le verbe `valeur`, `args` le
  * porteur, le chemin et la valeur saisie (`valeurDuFormulaire` le relit) ; un bouton joue le geste
  * (`GesteDuFormulaire`) que l'écrivain du porteur emballe (`EcrivainDuFormulaire`).
  */

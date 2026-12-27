@@ -10,7 +10,7 @@ import { structureDuDomaine } from './interne/domaine';
 import { facteurDuneJaugeDeLieuSchema } from './jauge';
 import { nommerChamps, nommerNoeud } from './meta';
 import { ref, type PorteeLocale } from './ref';
-import { enumNomme } from './valeurs';
+import { enumNomme } from './valeurs/enums';
 
 const D_UNE_AFFAIRE = { raison: 'une forme des affaires d’une ville : seul leur catalogue (`affaires-de-ville.json`) la compose', ticket: 7769 } as const;
 

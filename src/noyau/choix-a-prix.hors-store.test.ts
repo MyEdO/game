@@ -16,7 +16,7 @@ import { ouvrirLeBanc } from './banc.testkit';
 import { refusDuMontant } from './bourseFlow';
 import { humanizeRefus } from './codex/refus';
 import { avanceEtapeCascade } from './cascade.testkit';
-import { runFlow } from './combatEffects';
+import { runFlow } from './effets/effets';
 import { runCombatFlow } from './combat/triggeredTest';
 
 const PRIX = 12;

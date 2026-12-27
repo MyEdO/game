@@ -149,14 +149,10 @@ import {
 } from '../combat/flowEval';
 import type { faitsDuLieu } from '../faitsDuLieu';
 import { designeGaranti } from '../ligneDeJet';
-import {
-  detruireLObjetVise,
-  objetViseDOffice,
-  type ObjetVise,
-  gabaritDObjet,
-  profilDArmeDuGabarit,
-  recomputeLoadout,
-} from '../../engine/items';
+import { detruireLObjetVise, objetViseDOffice, type ObjetVise } from '../../engine/items/usure';
+import { gabaritDObjet } from '../../engine/items/gabarit';
+import { profilDArmeDuGabarit } from '../../engine/items/lots';
+import { recomputeLoadout } from '../../engine/items/armesDuPorteur';
 import { detruitSonObjet, objetsDuSort } from '../../engine/objetsDuSort';
 import { memoParIdentite } from '../../lib/memoParIdentite';
 import { contexteDeQuiSOppose, jeteurDuTest, resoudreFlowTest } from '../../engine/decisionDuTest';

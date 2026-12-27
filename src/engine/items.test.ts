@@ -1,39 +1,20 @@
 import { elanFixe } from './elan.testkit';
 import { idsDeTest } from './idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
-import {
-  recomputeLoadout,
-  totalEncumbrance,
-  maxEncumbrance,
-  itemFromTrappingById,
-  emptyArmour,
-  damageArmour,
-  deviatableArmourAt,
-  endommagerLEquipementPorte,
-  buildWeapon,
-  weaponHands,
-  activeLoadout,
-  ensureDefaultLoadout,
-  unarmedWeapon,
-  loadoutCreate,
-  loadoutDelete,
-  loadoutSetActive,
-  loadoutSetSlot,
-  loadoutLabel,
-  isOffHandEligible,
-  itemLabel,
-  customTrapping,
-  wornArmourPoints,
-  isWearable,
-  reachIdOf,
-  reachRankOf,
-  isUnarmed,
-  lacherLArme,
-  tientUneArme,
-  porteeDeTir,
-  prisesEntieres,
-  retirerLesUnites,
-} from './items';
+import { recomputeLoadout, ensureDefaultLoadout, tientUneArme } from './items/armesDuPorteur';
+import { totalEncumbrance, maxEncumbrance, emptyArmour } from './items/charge';
+import { itemFromTrappingById } from './items/gabarit';
+import { damageArmour, deviatableArmourAt, endommagerLEquipementPorte } from './items/usure';
+import { buildWeapon, reachIdOf, reachRankOf, isUnarmed } from './items/arme';
+import { weaponHands, isOffHandEligible } from './items/maniement';
+import { activeLoadout, loadoutCreate, loadoutDelete, loadoutSetActive, loadoutSetSlot, loadoutLabel } from './items/lots';
+import { unarmedWeapon } from './items/mainsNues';
+import { itemLabel, customTrapping } from './items/don';
+import { wornArmourPoints } from './items/armure';
+import { isWearable } from './items/port';
+import { lacherLArme } from './items/lacher';
+import { porteeDeTir } from './items/munitions';
+import { prisesEntieres, retirerLesUnites } from './items/inventaire';
 import { LOCALISATIONS_DE_COUP, type Combatant, type ItemInstance, type Weapon } from './types';
 import type { FaitDObjet } from './faits';
 import type { Mutation } from './corruption';

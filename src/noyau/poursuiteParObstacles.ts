@@ -8,9 +8,9 @@ import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { combatStakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { refLabel, testSkillLabel } from '../data/schemas/catalogue/libelles';
 import { dataLabel } from '../data/schemas/dataLabel';
-import type { RoleDansLaPoursuite } from '../data/schemas/grammaire/valeurs';
+import type { RoleDansLaPoursuite } from '../data/schemas/grammaire/valeurs/poursuite';
 import { catalogueDu } from '../engine/catalogueDu';
-import { itemLabel } from '../engine/items';
+import { itemLabel } from '../engine/items/don';
 import { entreeDeCompte, entreeDeGeste, entreeDeJalon } from '../engine/journal';
 import { nomDe } from '../engine/nom';
 import { DR_DECISIFS, issueParLaVitesse, obstaclesAFranchir, type FacteurDePoursuite } from '../engine/pursuit';
@@ -26,7 +26,7 @@ import {
   roleDansLaPoursuite, tenuParUnSiege, type CampsDePoursuite, type CoureurDePoursuite, type CoureurEnCourse, type JeuLu,
 } from './coureurs';
 import type { Get, Set } from './flowTypes';
-import type { CascadeStep } from './pendings';
+import type { CascadeStep } from './pendings/cascade';
 import { bandStep, choiceStep, idDansLaSequence, monoStep, tableStep } from './rollSeam';
 import { startSequence } from './sequenceCore';
 import type { SequenceCloseCtx, SequenceRound, SequenceState, SequenceVerdict } from './sequenceContract';

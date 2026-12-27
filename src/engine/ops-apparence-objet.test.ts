@@ -6,7 +6,7 @@ import { idDe } from '../data/schemas/grammaire/ref';
 import { combattantDeTest } from './combattantDeTest.testkit';
 import { idsDeTest } from './idsDeTest.testkit';
 import { cataloguesDApparenceDObjetDeTest } from './items-apparences-sous-catalogue.testkit';
-import { apparencesCandidates } from './items';
+import { apparencesCandidates } from './items/apparence';
 import { applyOps, type GameOp } from './ops';
 
 describe('naissance d’un objet sous le catalogue reçu', () => {

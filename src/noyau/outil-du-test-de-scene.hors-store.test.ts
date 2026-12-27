@@ -10,7 +10,7 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { emptyScene } from './monde/scene';
 import { flowFromEffects } from './monde/flow';
 import { evaluateTest, cibleDuTest } from '../engine/tests';
-import { itemFromTrappingById } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
 import { faitsDe } from '../engine/faits';
 import { composerLeJeu } from '../hote/catalogue';
 

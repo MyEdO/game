@@ -8,7 +8,7 @@ import { catalogueDeTest, livreDe, type LivreDeTest } from '../data/schemas/cata
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { testStatePenalty } from '../engine/conditions';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { itemFromTrappingById } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
 import { applyOps, type GameOp } from '../engine/ops';
 import type { Combatant, ItemInstance, Weapon } from '../engine/types';
 import type { Flow } from '../data/schemas/defs-scenes/effets';

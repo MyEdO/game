@@ -97,7 +97,7 @@ import {
   valeurAuDR,
 } from './formule';
 import { acteVise, acteDejaPaye, cleDuGesteFerme, portDe, type FaitAccompli } from './actesReconnus';
-import type { PeriodeDHorloge } from '../data/schemas/grammaire/valeurs';
+import type { PeriodeDHorloge } from '../data/schemas/grammaire/valeurs/durees';
 import { murDuSort, type SpellRange, type SpellTarget } from './spellRange';
 import type { SpellData } from '../data';
 import type { SpellDuration } from './spellDuration';
@@ -132,17 +132,11 @@ import { issueDeMarge } from './issueDeTest';
 import { castingNumberScopeMatches, effectiveCastingNumber } from './castingNumber';
 import type { CastingNumberMod, CastingNumberSubject } from './castingNumber';
 import { bypassedAP, sommeDesPA, sourcesDuTraitA, type ArmourBypass } from './armourBypass';
-import {
-  domaineDeLObjet,
-  itemLabel,
-  paParMatiereA,
-  sertAuPorteur,
-  wornArmourPoints,
-  type GabaritDObjet,
-  canauxDuDomaine,
-  isWearable,
-  sertLeDomaine,
-} from './items';
+import { domaineDeLObjet, type GabaritDObjet, canauxDuDomaine, sertLeDomaine } from './items/gabarit';
+import { itemLabel } from './items/don';
+import { paParMatiereA } from './items/usure';
+import { sertAuPorteur, isWearable } from './items/port';
+import { wornArmourPoints } from './items/armure';
 import { passifsDeLaFiche } from './qualities/dispatch';
 import { hitLocationByShape } from './localisationDuCoup';
 import { LOCALISATIONS_DE_COUP } from './localisations';
@@ -154,7 +148,7 @@ import {
 } from './grid';
 import type { Echelle } from '../geometry/grid';
 import type { LectureDeSort } from './lecture';
-import type { MatiereDArmure } from '../data/schemas/grammaire/valeurs';
+import type { MatiereDArmure } from '../data/schemas/grammaire/valeurs/armure';
 import { MINUTES_PER_DAY, minutesDeCalendrier, minutesJusquALaFete, minutesJusquALAube } from './clock';
 import {
   type ActiveEffect,

@@ -5,7 +5,8 @@
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 import { choixDuNoeud, inferFields, unionDuNoeud } from './editFields';
-import { prixSaisonnierSchema, saisonSchema } from '../../data/schemas/grammaire/valeurs';
+import { prixSaisonnierSchema } from '../../data/schemas/grammaire/valeurs/monnaie';
+import { saisonSchema } from '../../data/schemas/grammaire/valeurs/meteo';
 import { nommerNoeud } from '../../data/schemas/grammaire/meta';
 import { noeudDuChamp, noeudObjet, schemaForFile } from '../../data/schemas/validate';
 import { catalogueDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';

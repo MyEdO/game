@@ -10,7 +10,7 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { seedBattleRng } from './battleRng';
 import { avanceEtapeCascade } from './cascade.testkit';
-import { applyEffects, runFlow } from './combatEffects';
+import { applyEffects, runFlow } from './effets/effets';
 import { horsBataille } from './coupHorsBataille.testkit';
 import { laBeteHorsRencontre, ficheDeLaBete, refusDesFigurants, refusDuFigurant } from './monde/spawn';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
@@ -29,7 +29,7 @@ import { desFixes, setDesFixes } from '../engine/fixedDie';
 import type { Possession } from '../engine/possession';
 import type { Combatant } from '../engine/types';
 import type { Effect, FlowDeScene as Flow } from '../data/schemas/defs-scenes/effets';
-import type { CascadeStep } from './pendings';
+import type { CascadeStep } from './pendings/cascade';
 
 type Bete = Possession & { nature: 'bete' };
 

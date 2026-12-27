@@ -24,7 +24,7 @@ import { imposerLesD100 } from '../../noyau/battleRng.testkit';
 import { fermetureDuReglage } from '../../noyau/rollFlowSpecs';
 import { PROJECTION_SANS_BORNE, projeter } from '../projection';
 import { fenetreADessiner } from '../gestes';
-import { zonesDeLEcran } from '../ecran';
+import { zonesDeLEcran } from '../ecran/ensemble';
 import { rendreLaVue } from '../../../hotes/texte/vue';
 import { t } from '../../i18n';
 import { testScene } from '../../scenes/test-fixture';

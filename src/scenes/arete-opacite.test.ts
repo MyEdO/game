@@ -16,7 +16,7 @@ import { describe, it, expect } from 'vitest';
 import { emptyScene, areteOcculte, wallBetween, wallIsOpen, setDoorOpen, setStructureDown, wallOnSight, type Scene, type WallSeg } from '../noyau/monde/scene';
 import { buildOpaque } from '../noyau/monde/lineOfSight';
 import { METRES_PER_LEVEL } from '../noyau/monde/relief';
-import { schema as schemaStructures } from '../data/schemas/defs/structures';
+import { schema as schemaStructures } from '../data/schemas/defs/combat/structures';
 import { refsInLine } from '../../scripts/guards/lib/rawRefIntegrity.mjs';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
@@ -41,7 +41,7 @@ describe('areteOcculte — la liste de CE QUI LAISSE VOIR est nominative et sour
     const transparentes = structures.filter((s) => s.occulte === false).map((s) => s.id).sort();
     // Verrou NOMINATIF : un ajout futur passe par CE test, jamais par un `occulte: false` discret.
     expect(transparentes).toEqual(TRANSPARENTES);
-    // Contrat du schéma (`schemas/defs/structures.ts`) : `occulte: false` ne cite aucun folio, il porte
+    // Contrat du schéma (`schemas/defs/combat/structures.ts`) : `occulte: false` ne cite aucun folio, il porte
     // son `maison`, qui NOMME le passage dont la décision est tirée. Le passage se reconnaît à la
     // graphie des réfs RAW du dépôt — `refsInLine`, seul lecteur TYPÉ (`.d.mts`) consommable depuis `src`, dérivé de `scripts/raw/_lib.mjs` :
     // aucun sigle de livre ni numéro de chapitre n'est écrit ici, sans quoi le banc verrouillerait une

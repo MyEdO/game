@@ -29,7 +29,8 @@ import { engage } from './creation/engagement.testkit';
 import { COMPTOIR, FOUILLES, OBJETS, RANGEES, ROUTE, RUINES, carteAuSite } from './sites.testkit';
 import { siteDuLieuEnVue } from './sites';
 import { REGLAGE, jeu, jouerLesOps, poserSous } from './tourDeCampagne.testkit';
-import { rapportDeLaRencontre, type OrdreDeCampagne, type ReglageDuTour } from './tourDeCampagne';
+import { rapportDeLaRencontre } from './tourDeCampagne/rencontre';
+import { type OrdreDeCampagne, type ReglageDuTour } from './tourDeCampagne/etat';
 import { avecSesReprises, draineLeTour } from '../tourAuSiege.testkit';
 
 /** La belligérante, en guerre avec la guilde et la ligue. */

@@ -26,7 +26,7 @@ import type { Combatant, HitLocation, Weapon } from '../engine/types';
 import type { AttackResult } from '../engine/combat';
 import { emptyScene } from './monde/scene';
 import { stepInteraction } from './cascade';
-import { MAIN_RENDUE } from './combatEffects';
+import { MAIN_RENDUE } from './effets/marche';
 import { avanceEtapeCascade, avanceJusquAuGenre, draineCascade, tirerLesLocalisations, tirerLaSeverite } from './cascade.testkit';
 import { t as tr } from '../i18n';
 import { avecLesTables } from './noyau.testkit';

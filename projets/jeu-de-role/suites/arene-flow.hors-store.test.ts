@@ -1,8 +1,8 @@
 import { evalCondition, flowEffects, idsDeTest, type Condition } from '../../../src/noyau/moteur.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from '../../../src/noyau/banc.testkit';
-import { runFlow } from '../../../src/noyau/combatEffects';
-import type { RectDeCases } from '../../../src/data/schemas/grammaire/valeurs';
+import { runFlow } from '../../../src/noyau/effets/effets';
+import type { RectDeCases } from '../../../src/data/schemas/grammaire/valeurs/plan';
 import { defaireLesVerrous, verrousDe, wallBetween, type Scene, type WallSeg } from '../../../src/noyau/monde/scene';
 import { parseProject } from '../../../src/noyau/worldMap';
 import { groupeVitrineDeScenario } from '../../../src/scenes/test-scenarios/_heros';

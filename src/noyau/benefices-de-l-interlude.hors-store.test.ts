@@ -19,12 +19,12 @@ import { avanceEtapeCascade, draineEtapes, poseSansEffet } from './cascade.testk
 import { confirmerLeTestDuFlow, pratiquer } from './interlude.testkit';
 import { imposerLesD100 } from './battleRng.testkit';
 import { FLOWS } from './rollFlowSpecs';
-import { runFlow } from './combatEffects';
+import { runFlow } from './effets/effets';
 import { resetSceneRegistry } from './monde/registreDesScenes';
 import { emptyScene, type Scene } from './monde/scene';
 import { requeteDuTesteur } from './voyageursDuTrajet';
 import { lieuEnVue } from './lieuEnVue';
-import { itemFromTrappingById } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
 import { zonesDeLaFiche } from '../hote/fiche';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import type { WorldMap } from './worldMap';

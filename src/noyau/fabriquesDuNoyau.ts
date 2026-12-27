@@ -25,13 +25,14 @@ import { creerValidationDeFenetre, type ValidationsDeFenetre } from './validatio
 import { creerChoixDeFenetre } from './choixDeFenetre';
 import type { AxeDuChoix, ChoixDesFenetres, CorpsDesChoix } from './choixDesFenetres';
 import { creerVerbesDeLaBarre } from './actionRegistry';
-import type { BattleActionMode } from '../data/schemas/defs/actions';
+import type { BattleActionMode } from '../data/schemas/defs/combat/actions';
 import { creerActionsDOrientation } from './orientation';
 import { creerActionsDeManoeuvre } from './shipManeuver';
 import { sortiesDuChapitre, validationsDuChapitre } from './chapitreRecap';
 import { choixDeCampagne, creerActionsDeCampagne, sortiesDeCampagne } from './campagne';
 import { creerActionsDEntreeEnScene } from './entreeEnScene';
-import { choixDInterlude, cloturesDInterlude, creerActionsDInterlude, validationsDInterlude } from './interludeFlow';
+import { choixDInterlude, cloturesDInterlude, validationsDInterlude } from './interlude/choix';
+import { creerActionsDInterlude } from './interlude/cloture';
 import {
   choixDeLaBataille,
   creerActionsDeBatailleDeMasse,
@@ -78,7 +79,7 @@ import { creerActionsDuJournal } from './journal';
 import { creerActionsDuReseau } from './reseau';
 import { creerActionsDuContenuDuProjet } from './contenuDuProjet';
 import { creerActionsDAvanceeDHorloge, creerActionsDHorloge } from './horloge';
-import { creerActionsDuTourDeCampagne } from './tourDeCampagne';
+import { creerActionsDuTourDeCampagne } from './tourDeCampagne/actions';
 import { creerActionsDeLaGarde } from './garde';
 import { creerActionsDesChefsDePoste } from './chefsDePoste';
 import { creerActionsDuConseil } from './siegerEnVille';
@@ -96,22 +97,21 @@ import { choixDuLieu, creerActionsDuLieu, sortiesDuLieu } from './lieuFlow';
 import { creerActionsDesPostesDeVoyage } from './travelPostes';
 import { creerActionsDuBillet } from './billetFlow';
 import { creerActionsDuPort, sortiesDuPort } from './portFlow';
-import { choixDuVoyageEnMer, creerActionsDuVoyageEnMer, type SeaVoyageState } from './seaVoyageFlow';
+import { choixDuVoyageEnMer, creerActionsDuVoyageEnMer } from './voyageEnMer/actions';
+import { type SeaVoyageState } from './voyageEnMer/etat';
 import { creerActionsDuMarcheTerrestre, sortiesDuMarcheTerrestre } from './landMarketFlow';
 import { choixDesMarches } from './cargaison';
 import { creerActionsDeLaPlongee } from './plongee';
 import { choixDeLaSemaineEnMer, creerActionsDesActivitesEnMer, validationsDeLaSemaineEnMer } from './seaActivities';
 import type { BattleState, NetState, ShootingStanceKey } from './etat';
-import type { ModeDeTouche } from '../data/schemas/grammaire/valeurs';
+import type { ModeDeTouche } from '../data/schemas/grammaire/valeurs/combat';
 import type { AttackPlan, MovementResolution } from './combat/deplacement';
-import type {
-  CounterDeclaration,
-  EnchainementDuCoup,
-  IssueOpposee,
-  PendingDisengage,
-  ReactionDeBouclier,
-  RevealEntry,
-} from './pendings';
+import type { CounterDeclaration } from './pendings/incantation';
+import type { EnchainementDuCoup } from './pendings/coup';
+import type { IssueOpposee } from './pendings/attaque';
+import type { PendingDisengage } from './pendings/fuite';
+import type { ReactionDeBouclier } from './pendings/test';
+import type { RevealEntry } from './pendings/critique';
 import type { ZoneEnPose } from './targetingHolder';
 import type { VerdictApprentissage } from '../engine/grimoire';
 import type { OrientationOutcome } from '../engine/seaNavigation';
@@ -133,7 +133,7 @@ import type { GameOp } from '../engine/ops';
 import type { TavernGame } from '../engine/tavernGame';
 import type { psychResolution } from '../engine/psychology';
 import type { GroupeDArme, ManeuverDef, SkillData, TraitData, TrappingTypeId } from '../data/index';
-import type { PorteeDAssaut } from '../data/schemas/grammaire/valeurs';
+import type { PorteeDAssaut } from '../data/schemas/grammaire/valeurs/enums';
 import type { ChargeDAttaque } from './bus';
 import type { TypeDAttaque } from './combat/hitModifiers';
 import type { CleDeRegistre } from './modalArbiter';
@@ -149,7 +149,7 @@ import type { CourseEnPoints } from './poursuiteComplexe';
 import type { CourseDObstacles } from './poursuiteParObstacles';
 import type { PursuitPayload } from './pursuitFlow';
 import type { EncounterDef } from './monde/scene';
-import type { CibleDEffetDeScene } from './combatEffects';
+import type { CibleDEffetDeScene } from './effets/cibles';
 import type { Carrier } from './monde/carrier';
 import type { SeatOccupant } from './monde/seating';
 import type { AdvantageCamp } from '../engine/advantagePool';

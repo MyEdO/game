@@ -5,7 +5,7 @@
  */
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, beforeEach, expect } from 'vitest';
-import { hydratePoste } from '../engine/items';
+import { hydratePoste } from '../engine/items/postes';
 import { argumentsDuVerbe } from '../hote/geste';
 import { VERBES } from '../hote/verbes.generated';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';

@@ -3,13 +3,13 @@
  * (`hotes/godot/asset/clips.ts`) lit ce seul type.
  *
  * Le MANIEMENT est l'axe d'animation (prise physique : une main, deux mains, lame, hampe, arc…), distinct du GROUPE
- * de règles (`src/engine/weaponGroup.ts`) : son vocabulaire est `maniementSchema` (`src/data/schemas/grammaire/valeurs.ts`) ;
+ * de règles (`src/engine/weaponGroup.ts`) : son vocabulaire est `maniementSchema` (`src/data/schemas/grammaire/valeurs/enums.ts`) ;
  * il se lit sur la FORME dessinée (racine de `apparences.json`), qui encode la prise (`maniementDeLaForme`).
  */
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
-import type { Maniement } from '../data/schemas/grammaire/valeurs';
-import { maniementSchema, roleAmbiantSchema } from '../data/schemas/grammaire/valeurs';
+import type { Maniement } from '../data/schemas/grammaire/valeurs/enums';
+import { maniementSchema, roleAmbiantSchema } from '../data/schemas/grammaire/valeurs/enums';
 
 /** Rôles de combat : un clip chacun. */
 export const ROLES_DE_COMBAT = Object.freeze(['melee', 'tir', 'incantation', 'esquive', 'parade', 'coup', 'marche', 'repos'] as const);

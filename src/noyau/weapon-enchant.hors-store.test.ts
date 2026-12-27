@@ -6,7 +6,7 @@ import type { NarratifBlock } from '../data/schemas/defs-scenes/narratif';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { ouvrirLeBanc } from './banc.testkit';
-import { applyEffects } from './combatEffects';
+import { applyEffects } from './effets/effets';
 import { emptyNarratif } from './monde/campaignNarratif';
 import { texteRedige } from '../hote/journal.testkit';
 

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { giveTrappingSchema } from '../defs-scenes/effets';
 import { gameOpSchema } from './mecanique/opsRecursives';
 import { apparencesAdmissiblesDObjet } from '../../apparencesObjets';
-import { entityAppearanceSchema } from './valeurs';
+import { entityAppearanceSchema } from './valeurs/apparence';
 import { sceneSchema } from '../defs-scenes/scene';
 import { emptyScene } from '../../../noyau/monde/scene';
 import { validateDataset } from '../validate';

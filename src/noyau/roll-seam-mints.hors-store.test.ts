@@ -20,13 +20,13 @@ import {
 } from './rollSeam';
 import { type BuiltCascadeStep } from './stepBrand';
 import { pushStep, stepInteraction } from './cascade';
-import { pushCombatStep } from './combatEffects';
+import { pushCombatStep } from './effets/journal';
 import { modalOwnerOf } from './modalArbiter';
 import { ownsLocal } from './netOwnership';
 import { seatOwns } from './sieges';
 import type { PendingKey } from './stateFields';
 import { PENDING_BY_JET, type HostJet } from './slotsDeJet';
-import { WORLD_STEP_OWNER, type CascadeStep } from './pendings';
+import { WORLD_STEP_OWNER, type CascadeStep } from './pendings/cascade';
 import { nightBands } from './nightBands';
 import type { Combatant } from '../engine/types';
 import { combatStakeRef } from '../data/schemas/catalogue/enjeuDeCascade';

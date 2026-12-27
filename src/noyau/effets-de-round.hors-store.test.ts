@@ -20,7 +20,7 @@ import { applyZoneCrossings } from './combatPlacement';
 import type { BattleState } from './etat';
 import { castCommitZone } from './combat/enchainement';
 import { castZoneSpell } from './combat/incantation';
-import type { CascadeStep } from './pendings';
+import type { CascadeStep } from './pendings/cascade';
 import { emptyScene } from './monde/scene';
 import { surLOccupant } from './monde/zones.testkit';
 import { poserLesSorts, sortDeTest } from './sortDeTest.testkit';

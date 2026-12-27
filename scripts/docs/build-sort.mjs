@@ -3,7 +3,7 @@
  * Miracle/Rituel : même document `spells.json`).
  *
  * Part FACTUELLE, DÉRIVÉE à chaque génération :
- *  - la FORME d'une entrée : les champs propres du def zod `src/data/schemas/defs/spells.ts`
+ *  - la FORME d'une entrée : les champs propres du def zod `src/data/schemas/defs/magie/spells.ts`
  *    (nom, optionalité, libellé et aide d'édition tels que la donnée les DÉCLARE) ;
  *  - les formes de `range`/`target`/`duration` : membres des `z.discriminatedUnion('kind', …)` du
  *    MÊME def, lus par `readZodUnionMembers` (socle `scripts/docs/lib/jsdocUnion.mjs`) ;
@@ -26,9 +26,9 @@ import { lancerDepuisCLI } from './lib/ecriture-derives.mjs'
 /** Le corps rendu et les messages du lanceur, sans rien écrire. */
 function rendu() {
   const OUTIL = 'build-sort'
-  const DEF = 'src/data/schemas/defs/spells.ts'
+  const DEF = 'src/data/schemas/defs/magie/spells.ts'
   const VALEURS = 'src/data/schemas/grammaire/sort.ts'
-  const DUREES = 'src/data/schemas/grammaire/valeurs.ts'
+  const DUREES = 'src/data/schemas/grammaire/valeurs/plages.ts'
   const JSON_SORTS = 'src/data/spells.json'
   const SPEC = 'src/engine/spellspec.ts'
   const RANGE = 'src/engine/spellRange.ts'
@@ -372,7 +372,7 @@ typées — une valeur mal formée casse la compilation avant le runtime.
     out,
     path: 'docs/ajouter-un-sort.md',
     staleMsg:
-      'docs:sort — docs/ajouter-un-sort.md est PÉRIMÉ (diverge de src/data/schemas/defs/spells.ts, de src/data/spells.json, de src/engine/spellspec.ts, des gardes, ou du script).',
+      'docs:sort — docs/ajouter-un-sort.md est PÉRIMÉ (diverge de src/data/schemas/defs/magie/spells.ts, de src/data/spells.json, de src/engine/spellspec.ts, des gardes, ou du script).',
     rerunMsg: '  → relancer `npm run docs:sort` (dérivé jamais commité, #2203).',
     okMsg: 'docs:sort — OK (docs/ajouter-un-sort.md à jour)',
     writeMsg: `docs/ajouter-un-sort.md — ${SORTS.length} sorts (${RITUELS} rituels), ${CHAMPS.length} champs, ${GARDES_MESUREES.length} gardes.`,

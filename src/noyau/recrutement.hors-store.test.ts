@@ -11,7 +11,7 @@ import { dayIndex, joursParSemaine, MINUTES_PER_DAY } from '../engine/clock';
 import { GUILDE, LIVRE_DES_FACTIONS } from '../engine/factionsDeTest.testkit';
 import { etablissementDeTest } from '../engine/lieuDeTest.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { itemFromTrappingById } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
 import { fromBrass, toBrass } from '../engine/money';
 import type { GameOp } from '../engine/ops';
 import { collectionDuCatalogue, type Catalogue } from '../data/schemas/catalogue/catalogue';

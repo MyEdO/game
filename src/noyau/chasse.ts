@@ -9,7 +9,8 @@ import type { Get, Set as SetFn } from './flowTypes';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { IdDeCompagnie } from './designations';
 import type { Jeu } from './etat';
-import type { CascadeStep, Cloture } from './pendings';
+import type { CascadeStep } from './pendings/cascade';
+import type { Cloture } from './pendings/cloture';
 import type { BuiltCascadeStep } from './stepBrand';
 import type { CascadeApplier } from './cascade';
 import type { Combatant, EffectSource } from '../engine/types';
@@ -33,7 +34,10 @@ import { dataLabel } from '../data/schemas/dataLabel';
 import { garanti } from '../lib/garanti';
 import { t } from '../i18n';
 import { issueOpposee } from './cascade';
-import { cloturer, comptePorteursDeSuite, entreesDeLEmission, MAIN_RENDUE, poserLObjectif } from './combatEffects';
+import { cloturer, comptePorteursDeSuite } from './effets/suites';
+import { entreesDeLEmission } from './effets/journal';
+import { MAIN_RENDUE } from './effets/marche';
+import { poserLObjectif } from './effets/objectifs';
 import { emitCombatEvent } from './combatEvents';
 import {
   avecLaCompagnie,

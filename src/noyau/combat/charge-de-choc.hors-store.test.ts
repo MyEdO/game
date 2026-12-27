@@ -21,7 +21,7 @@ import { seedBattleRng } from '../battleRng';
 import { avanceEtapeCascade, type ChoisitCle, type PoseDe } from '../cascade.testkit';
 import { cliquerSurLeCombattant } from '../combatOrParty';
 import { bus, EVT, type ChargeDeDeplacement } from '../bus';
-import type { CascadeStep } from '../pendings';
+import type { CascadeStep } from '../pendings/cascade';
 import { sourceDeLaGraine } from '../rollSeam';
 
 const COEURS: [string, () => Catalogue][] = [['4e', () => catalogueDuBanc()], ['5e', catalogueDuJeu5e]];

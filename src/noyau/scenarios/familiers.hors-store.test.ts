@@ -15,7 +15,8 @@ import { avanceEtapeCascade, draineCascade } from '../cascade.testkit';
 import { clore, confirmerLeTestDuFlow, pratiquer, tirerSansEffet } from '../interlude.testkit';
 import { lancerLeScenario } from '../lancementDeScenario';
 import { inBattleId } from '../monde/combatants';
-import { offreDe, refusDeLActivite } from '../verdictsDInterlude';
+import { offreDe } from '../verdictsDInterlude/offre';
+import { refusDeLActivite } from '../verdictsDInterlude/apprentissage';
 
 type Bete = Possession & { nature: 'bete' };
 const [LIESE, HEDDA] = ['liese', 'hedda'];

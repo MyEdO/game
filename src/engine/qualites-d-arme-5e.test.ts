@@ -12,7 +12,7 @@ import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { attackModifiers, rangedDefenseModes } from './combat';
 import { combattantDeTest } from './combattantDeTest.testkit';
-import { isOffHandEligible } from './items';
+import { isOffHandEligible } from './items/maniement';
 import { bonusDOpposition, qualityDamageStep } from './qualities/dispatch';
 import type { Combatant, ItemInstance, ModificateursDuTest, Weapon } from './types';
 import { woundsFromHit } from './woundsCalc';

@@ -1,5 +1,5 @@
 import { CHAR_LABELS, type Combatant, type HitLocation, type ItemInstance, type Weapon } from './types';
-import { isUnarmed } from './items';
+import { isUnarmed } from './items/arme';
 import { estMagique, isUnbreakable } from './qualities/dispatch';
 import { sauvegardeImperdable, solideSaveThreshold } from './weaponDamage';
 import { totalDuDe, type DiceSpec, type LancerUnDe } from './dice';
@@ -27,7 +27,7 @@ import { mutationById, mutationTablePlayerLabel, tirerLaMutation } from '../data
 import { deDeTirageDe } from '../data/schemas/rangees';
 import { combatStakeRef, type CatalogStake } from '../data/schemas/catalogue/enjeuDeCascade';
 import { libelleDeValeur } from '../data/schemas/grammaire/meta';
-import { tablesDeCiblesSchema, type TableDeCibles } from '../data/schemas/grammaire/valeurs';
+import { tablesDeCiblesSchema, type TableDeCibles } from '../data/schemas/grammaire/valeurs/enums';
 import { avecLaQualite, qualityInstance } from '../data/schemas/catalogue/objets';
 import { t } from '../i18n';
 import type { PlayerText } from '../i18n/playerText';
@@ -38,12 +38,10 @@ import { degatsDeChute } from './movement';
 import { mainDuBras } from './localisations';
 import { brasPresents } from './localisationDuCoup';
 import { garanti } from '../lib/garanti';
-import {
-  armeDeLaMain,
-  chargeLArme,
-  itemFromGive,
-  objetsAPerdre,
-} from './items';
+import { armeDeLaMain } from './items/armesDuPorteur';
+import { chargeLArme } from './items/munitions';
+import { itemFromGive } from './items/don';
+import { objetsAPerdre } from './items/inventaire';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import type { TrappingResolver } from '../data/schemas/trappings.types';
 import type { GenreDeDeuxJets } from './combatFeatures/types';
@@ -139,7 +137,7 @@ export type OpDeLaBete = Extract<GameOp, { op: (typeof OPS_DE_LA_BETE)[number] }
 export const estOpDeLaBete = (o: GameOp): o is OpDeLaBete => (OPS_DE_LA_BETE as readonly string[]).includes(o.op);
 
 /** Op de la BOURSE DU GROUPE (`money` à `groupe`) : résolue une fois par la feuille de scène qui la porte
- *  (Effet `ops`, `noyau/combatEffects.ts`), inerte dans `applyOps`. */
+ *  (Effet `ops`, `noyau/effets/`), inerte dans `applyOps`. */
 export const estOpDeLaBourseDuGroupe = (o: GameOp): o is Extract<GameOp, { op: 'money' }> => o.op === 'money' && o.groupe !== undefined;
 
 /** L'op des PX : jouée une fois sur les héros que vise la feuille de scène qui la porte, leurs Hommes de main compris
@@ -147,7 +145,7 @@ export const estOpDeLaBourseDuGroupe = (o: GameOp): o is Extract<GameOp, { op: '
 export const estOpDePx = (o: GameOp): o is Extract<GameOp, { op: 'px' }> => o.op === 'px';
 
 /** Op du PAIEMENT EN OBJETS du groupe : résolue une fois par la feuille de scène qui la porte (Effet `ops`,
- *  `noyau/combatEffects.ts`), inerte dans `applyOps`. */
+ *  `noyau/effets/`), inerte dans `applyOps`. */
 export const estOpDuPaiementEnObjets = (o: GameOp): o is Extract<GameOp, { op: 'payerEnObjets' }> => o.op === 'payerEnObjets';
 
 /** Op du FRET DU LIEU où se tient le groupe : résolue une fois par la feuille de scène qui la porte (`apporterDuFret`,
@@ -174,7 +172,7 @@ export const estOpDesLieux = (o: GameOp): o is OpDesLieux => (OPS_DES_LIEUX as r
 export const estOpDeTirageCommun = (o: GameOp): o is Extract<GameOp, { op: 'tirageCommun' }> => o.op === 'tirageCommun';
 
 /** Op du MARCHÉ D'UN PORT : résolue une fois par la feuille de scène qui la porte (Effet `ops`,
- *  `noyau/combatEffects.ts`), inerte dans `applyOps`. */
+ *  `noyau/effets/`), inerte dans `applyOps`. */
 export const estOpDuMarche = (o: GameOp): o is Extract<GameOp, { op: 'marcheDuPort' }> => o.op === 'marcheDuPort';
 /** L'op du DIEU TIRÉ : un dé du MONDE (`demandesDeDesDuMonde`), puis ses ops sur les dévots ; inerte dans `applyOps`.
  *  CRB 046 l.9 */
@@ -206,7 +204,7 @@ export const estOpDeLaJustice = (o: GameOp): o is OpDeLaJustice => (OPS_DE_LA_JU
 export const estOpDePiste = (o: GameOp): o is Extract<GameOp, { op: 'pister' }> => o.op === 'pister';
 /** L'op de l'ALLIÉ disparu : jouée sur les alliés de chaque héros visé (`noyau/partyFlow.ts`) ; inerte dans `applyOps`. Lustria 83 l.116 */
 export const estOpDeLAlliePerdu = (o: GameOp): o is Extract<GameOp, { op: 'alliePerdu' }> => o.op === 'alliePerdu';
-/** L'op de la LEVÉE : des compagnies d'une faction, levées par le tour de campagne (`noyau/tourDeCampagne.ts`) ; inerte dans `applyOps`. */
+/** L'op de la LEVÉE : des compagnies d'une faction, levées par le tour de campagne (`noyau/tourDeCampagne/levees.ts`) ; inerte dans `applyOps`. */
 export const estOpDeLevee = (o: GameOp): o is Extract<GameOp, { op: 'leverDesCompagnies' }> => o.op === 'leverDesCompagnies';
 /** Les ops des CONTACTS : jouées sur les Contacts de chaque héros visé (`noyau/contacts.ts`), inertes dans `applyOps`.
  *  DSLF 050 ; DSLF 052 ; DSLF 053 */
@@ -220,7 +218,7 @@ export const estOpDeLExpert = (o: GameOp): o is Extract<GameOp, { op: 'expertTro
  *  Talent qu'il prête (`noyau/pretDeTalent.ts`) ; inertes dans `applyOps`. LDB 23 l.218 ; AA 12 l.41 */
 export const estOpDeRenseignement = (o: GameOp): o is Extract<GameOp, { op: 'renseignerSurLaCible' }> => o.op === 'renseignerSurLaCible';
 export const estOpDePretDeTalent = (o: GameOp): o is Extract<GameOp, { op: 'preterUnTalent' }> => o.op === 'preterUnTalent';
-/** Les ops des AMBITIONS : jouées sur les places et les Ambitions en cours de chaque héros visé (`noyau/combatEffects.ts`),
+/** Les ops des AMBITIONS : jouées sur les places et les Ambitions en cours de chaque héros visé (`noyau/effets/`),
  *  inertes dans `applyOps`. LSS 41 l.73, l.105, l.133 ; LSS 42 l.118 */
 const OPS_DES_AMBITIONS = ['accorderUneAmbition', 'accomplirUneAmbition', 'abandonnerLAmbition'] as const satisfies readonly GameOp['op'][];
 export type OpDesAmbitions = Extract<GameOp, { op: (typeof OPS_DES_AMBITIONS)[number] }>;
@@ -275,7 +273,7 @@ export const estOpDAttaquesSubies = (o: GameOp): o is Extract<GameOp, { op: 'att
 
 /** Les ops À CROCHET, inertes dans `applyOps` et jouées par un seul site chacune ; seule une famille mécanique au régime de
  *  leur classe les admet (`data/schemas/grammaire/mecanique/`). #5676
- *  - `delayed` : programmée par `applyLeafOps` (`noyau/combatEffects.ts`) au premier niveau d'une feuille ;
+ *  - `delayed` : programmée par `applyLeafOps` (`noyau/effets/ops.ts`) au premier niveau d'une feuille ;
  *  - `zone` : posée par le crochet `onZone` (`crochetDeZone`) à sa durée, ou par le sort qui la porte (`placeSpellZone`) ;
  *  - `grantFreeAttack` : jouée par `resolveFreeAttacks` (effet déclenché) ou par le plafond des attaques d'Arme gratuites
  *    (passif) ;
@@ -287,7 +285,7 @@ export const estNomDAttaqueGratuite = (op: string): boolean => op === 'grantFree
 const MARQUEURS_DE_COMBAT = ['breakBlade', 'tenirEnSelle', 'ralentirLaCharge', 'quitterLaRencontre', 'prendreLaSelle', 'prendreLePiedDansLEtrier'] as const satisfies readonly GameOp['op'][];
 export type NomDeMarqueurDeCombat = (typeof MARQUEURS_DE_COMBAT)[number];
 export const estNomDeMarqueurDeCombat = (op: string): boolean => (MARQUEURS_DE_COMBAT as readonly string[]).includes(op);
-/** Les ops jouées par un crochet du WALKER DE COMBAT (`applyLeafOps`, `ctxRepris`, `noyau/combatEffects.ts`) :
+/** Les ops jouées par un crochet du WALKER DE COMBAT (`applyLeafOps`, `ctxRepris`, `noyau/effets/ops.ts`) :
  *  - `summon` : `onInvocation` (`crochetsDInvocation`) ;
  *  - `scheduleRespawn` : programmée par `onReconstitution` (`crochetsDInvocation`) ;
  *  - `interruptFocus` : `applyFocusInterruption`, sur la feuille que joue `runCombatFlow` ; VDM 02 l.326 ;

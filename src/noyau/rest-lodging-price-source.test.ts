@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { fixtureText } from '../i18n/fixtureText';
-import { itemFromTrappingById } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
 import { couchagesDeLaNuit, restCost, type PendingRest } from './restFlow';
 import { bibliothequeDe } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';

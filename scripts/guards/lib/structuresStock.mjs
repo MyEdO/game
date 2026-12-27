@@ -46,7 +46,7 @@ export const STRUCTURES_CIBLES = [
   { concept: "refs", signature: "ids-nus", date: "2026-08-30" },
   { concept: "monnaie", signature: "brass,gold,silver", date: "2026-08-23" },
   // #1463 L-monnaie-3 (2026-09-01) — les 6 sous-signatures NON VIDES d'un montant PARTIEL sortent du
-  // dénominateur. PREUVE : `moneyPartialSchema` (`src/data/schemas/grammaire/valeurs.ts`) déclare
+  // dénominateur. PREUVE : `moneyPartialSchema` (`src/data/schemas/grammaire/valeurs/monnaie.ts`) déclare
   // les 3 dénominations OPTIONNELLES, et `toMoney` (`src/engine/money.ts`) complète à 0 celles qui
   // manquent : un coût authoré qui n'écrit que ce qu'il chiffre EST à la forme cible. Les variantes
   // `+…` n'y sont PAS : un montant qui cohabite avec d'autres clés sur le MÊME objet est un étalement,
@@ -128,19 +128,19 @@ export const STRUCTURES_CIBLES = [
   { concept: "provenances-de-route", signature: "km,perilDie,speed", date: "2026-10-17" },
   // #1389 (épique #1388, 2026-09-07) — l'ADRESSE de prose et son FRAGMENT naissent CIBLES : ce sont
   // les formes que le parseur `src/data/schemas/source/decoupe.ts` PRODUIT et que `descRefSchema`
-  // (`grammaire/valeurs.ts`) est seul à accepter — il n'y a rien à migrer vers une autre graphie.
+  // (`grammaire/valeurs/prose.ts`) est seul à accepter — il n'y a rien à migrer vers une autre graphie.
   // Sans ces trois lignes, `book` les ferait classer `source` et `sum` `formule`, par MISCLASSEMENT.
   { concept: "adresse", signature: "book,ch,parts", date: "2026-09-07" },
   { concept: "fragment", signature: "b0,b1,sec,secOcc,sum+…", date: "2026-09-07" },
   { concept: "fragment", signature: "col,row,sec,secOcc,sum+…", date: "2026-09-07" },
-  // #1765 : les deux branches de `weaponDamageSpecSchema` (`grammaire/valeurs.ts`). Aucune donnée n'est réécrite.
+  // #1765 : les deux branches de `weaponDamageSpecSchema` (`grammaire/valeurs/armes.ts`). Aucune donnée n'est réécrite.
   { concept: "degats-arme", signature: "flat,plusBF", date: "2026-10-13" },
   { concept: "degats-arme", signature: "bare,flat,plusBF", date: "2026-10-13" },
   { concept: "degats-arme", signature: "literal", date: "2026-10-13" },
   { concept: "de", signature: "n,sides", date: "2026-08-23" },
   { concept: "de", signature: "n,plus,sides", date: "2026-08-23" },
   { concept: "de", signature: "fois,n,plus,sides", date: "2026-11-04" },
-  // #1463 L-de-1 : la COMPOSITION d'une `Formula` (`formulaSchema`, `grammaire/valeurs.ts`) et le
+  // #1463 L-de-1 : la COMPOSITION d'une `Formula` (`formulaSchema`, `grammaire/valeurs/formules.ts`) et le
   // terme de Péché qui s'y ajoute (`sinPointsSchema`) — LDB 40 l.58/62/63/65/68/71/72/73/75/77.
   { concept: "formule", signature: "sum", date: "2026-09-01" },
   { concept: "formule", signature: "sinPoints", date: "2026-09-01" },
@@ -149,7 +149,7 @@ export const STRUCTURES_CIBLES = [
   { concept: "source", signature: "book,page", date: "2026-08-23" },
   { concept: "source", signature: "book,note,page", date: "2026-08-23" },
   // #1897 : l'emplacement SECONDAIRE (`alsoIn`) est la référence de source plus sa preuve `quote`
-  // (`secondarySourceRefSchema`, `grammaire/valeurs.ts`), cible sur sa seule pose `source-secondaire`.
+  // (`secondarySourceRefSchema`, `grammaire/valeurs/source.ts`), cible sur sa seule pose `source-secondaire`.
   // Aucune donnée n'est réécrite.
   { concept: "source", signature: "book,page,quote", pose: "source-secondaire", date: "2026-09-23" },
   { concept: "source", signature: "book,note,page,quote", pose: "source-secondaire", date: "2026-09-23" },

@@ -15,7 +15,7 @@ import { emptyScene } from './monde/scene';
 import { toBrass, priceToMoney, add as moneyAdd, fromBrass } from '../engine/money';
 import { bourseOf, withBourseMoney } from '../engine/bourse';
 import type { ItemInstance } from '../engine/types';
-import { itemFromTrappingById } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
 import { choixDuTroc } from './marchand.testkit';
 import { reglerUneRegleMaison, remettreUneRegleMaison } from '../hote/reglesMaison';
 import { catalogEntryOf } from '../engine/articles';

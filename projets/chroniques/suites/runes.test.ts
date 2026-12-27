@@ -15,7 +15,7 @@ import { paquetDuJeu } from '../../../src/noyau';
 import { cleDuTalentAApprendre } from '../../../src/engine/activities';
 import { bourseOf, withBourseMoney } from '../../../src/engine/bourse';
 import { createHero } from '../../../src/engine/character';
-import { itemFromTrappingById } from '../../../src/engine/items';
+import { itemFromTrappingById } from '../../../src/engine/items/gabarit';
 import { etablissementDeTest, lieuDeTest } from '../../../src/engine/lieuDeTest.testkit';
 import { fromBrass, toBrass } from '../../../src/engine/money';
 import { drFixe, verdictFixe } from '../../../src/engine/tests.testkit';

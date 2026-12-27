@@ -1,0 +1,77 @@
+import { nommerChamps, nommerNoeud, metaDesChamps } from '../meta';
+import { tableTotale } from '../../../../lib/tableTotale';
+import { z } from 'zod';
+import { REACH_LABELS, REACH_VARIABLE } from '../../../../engine/types';
+import { enumNomme } from './enums';
+
+/** `ReachValue` (`src/engine/types.ts`) : les SEPT longueurs de l'axe d'Allonge (LDB 62 l.156-164) ou
+ *  « Variable » (Arme improvisée, l.31). Vocabulaire FERMÉ, validé au CHARGEMENT (fail-fast) : hors de
+ *  cette liste, `reachIdOf` ne rendrait aucun rang et toute règle d'Allonge se tairait en silence. */
+export const reachSchema = z.enum([REACH_VARIABLE, ...Object.values(REACH_LABELS)]);
+
+/** `WeaponDamageSpec` (`src/engine/types.ts`) — Dégâts d'arme : littéral, « – », ou Bonus de Force + valeur fixe.
+ *  Lu par les armes du catalogue (`trappings`) et les manœuvres qui portent leurs Dégâts (`maneuvers`). ZI */
+export const weaponDamageSpecSchema = z.union([
+  nommerChamps(z.strictObject({ literal: z.string() }), { literal: { label: 'Valeur littérale' } }),
+  nommerChamps(z.strictObject({ plusBF: z.boolean(), flat: z.number(), bare: z.literal(true).optional(), bfInclus: z.literal(true).optional() }), {
+    plusBF: { label: 'Ajouter le Bonus de Force' },
+    flat: { label: 'Valeur fixe' },
+    bare: { label: 'Mains nues' },
+    bfInclus: { label: 'Indice BF inclus' },
+  }),
+  nommerChamps(z.strictObject({ aucun: z.literal(true) }), { aucun: { label: 'Sans Dégâts' } }),
+]);
+
+/** `WeaponRangeSpec` : mètres fixes, ou Bonus de Force × bf (armes de jet). */
+export const weaponRangeSpecSchema = z.union([nommerNoeud(z.number(), { label: 'mètres' }), nommerChamps(z.strictObject({ bf: z.number() }), { bf: { label: 'Bonus de Force' } })]);
+
+/** `AmmoRangeMod` : fraction de la Portée de l'arme, ou ± mètres. */
+export const ammoRangeModSchema = z.union([nommerChamps(z.strictObject({ mult: z.number() }), { mult: { label: 'Multiplicateur' } }), nommerChamps(z.strictObject({ add: z.number() }), { add: { label: 'Ajout' } })]);
+
+/** `ItemCapabilities` (`schemas/trappings.types.ts`) — sac de drapeaux IRRÉDUCTIBLES, tous optionnels, et de valeurs. */
+export const itemCapabilitiesSchema = nommerChamps(z.strictObject({
+  preventForcedDrop: z.boolean().optional(),
+  weatherProtection: z.boolean().optional(),
+  isShelter: z.boolean().optional(),
+  couchage: z.boolean().optional(),
+  isRations: z.boolean().optional(),
+  isGrimoire: z.boolean().optional(),
+  isSpellComponent: z.boolean().optional(),
+  prolongeLeContact: z.boolean().optional(),
+  lockpicks: z.boolean().optional(),
+  scurvyGuard: z.boolean().optional(),
+  drContreLeFroid: z.number().optional(),
+  shipParts: z.boolean().optional(),
+  disarmImmune: z.boolean().optional(),
+  detruitAuLancer: z.boolean().optional(),
+  dissoutLObstacle: z.boolean().optional(),
+  armureDeMonture: z.boolean().optional(),
+  ropeMode: z.boolean().optional(),
+  waterContainer: z.boolean().optional(),
+  improvisedWithoutCharge: z.boolean().optional(),
+  irreparable: z.boolean().optional(),
+}), {
+  preventForcedDrop: { label: 'Empêche la perte forcée' },
+  weatherProtection: { label: 'Protection contre les intempéries' },
+  isShelter: { label: 'Abri' },
+  couchage: { label: 'Couchage contre le froid' },
+  isRations: { label: 'Rations' },
+  isGrimoire: { label: 'Grimoire' },
+  isSpellComponent: { label: 'Composant d’incantation' },
+  prolongeLeContact: { label: 'Prolonge le contact d’un Sort' },
+  lockpicks: { label: 'Crochets' },
+  scurvyGuard: { label: 'Protection contre le scorbut' },
+  drContreLeFroid: { label: 'DR contre le froid', hint: 'Au Test d’Exposition au froid, quand l’objet est porté' },
+  shipParts: { label: 'Pièces de navire' },
+  disarmImmune: { label: 'Immunité au désarmement' },
+  detruitAuLancer: { label: 'Détruit au lancer' },
+  dissoutLObstacle: { label: 'Dissout l’obstacle', hint: 'Étalé hors d’un combat sur une porte ou un mur, l’objet le fait céder et y passe' },
+  armureDeMonture: { label: 'Armure de monture' },
+  ropeMode: { label: 'Usage de la corde' },
+  waterContainer: { label: 'Récipient d’eau' },
+  improvisedWithoutCharge: { label: 'Improvisée sans Charge' },
+  irreparable: { label: 'Dégâts irréparables' },
+});
+
+/** Une capacité de `itemCapabilitiesSchema`, nommée par le libellé de son champ (`skills.tool.capability`). */
+export const capaciteDObjetSchema = enumNomme(tableTotale(itemCapabilitiesSchema.keyof().exclude(['drContreLeFroid']).options, (cle) => metaDesChamps(itemCapabilitiesSchema, { exigees: true })[cle].label));

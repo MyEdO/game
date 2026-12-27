@@ -4,7 +4,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from '../banc.testkit';
 import { ouvrirLeDuel } from '../combatDeTest.testkit';
 import { armeDeTest, objetDeTest } from '../../engine/objetsDeTest.testkit';
-import { weaponFromItem } from '../../engine/items';
+import { weaponFromItem } from '../../engine/items/lots';
 import { ligneDe } from '../../engine/modLine.testkit';
 import { lancerLeScenario } from '../lancementDeScenario';
 import { cliquerSurLeCombattant } from '../combatOrParty';

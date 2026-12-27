@@ -4,15 +4,11 @@
  */
 import { z } from 'zod';
 import { nommerChamps, variante } from './meta';
-import {
-  charKeySchema,
-  enumNomme,
-  environnementDeSceneSchema,
-  formulaSchema,
-  formuleSansTirageSchema,
-  periodeDuPremierEviteSchema,
-  regainDeCaracteristiqueSchema,
-} from './valeurs';
+import { charKeySchema } from './valeurs/profil';
+import { enumNomme, environnementDeSceneSchema } from './valeurs/enums';
+import { formulaSchema, formuleSansTirageSchema } from './valeurs/formules';
+import { periodeDuPremierEviteSchema } from './valeurs/durees';
+import { regainDeCaracteristiqueSchema } from './valeurs/des';
 import { ref } from './ref';
 
 const champsDuModDAttribut = { op: z.literal('attrMod'), mod: formuleSansTirageSchema };

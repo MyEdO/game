@@ -18,7 +18,7 @@ import { scenario } from '../../scenes/test-scenarios/accueil-selon-le-statut';
 import { accueilDuGroupe, refusDInteragir } from '../accueil';
 import { lancerLeScenario } from '../lancementDeScenario';
 import { lieuEnVue } from '../lieuEnVue';
-import type { CascadeStep } from '../pendings';
+import type { CascadeStep } from '../pendings/cascade';
 import { estDeLAccueil } from '../monde/accueil';
 import { ficheDuPnjDeScene } from '../monde/sceneNpc';
 

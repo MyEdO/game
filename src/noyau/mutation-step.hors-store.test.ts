@@ -9,7 +9,7 @@ import { deDeLaTableTiree } from '../engine/tables';
 import {
   mutationKindFor, mutationLimitExceeded, mutationTableIdFor, corruptionThresholdExceeded,
 } from '../engine/corruption';
-import { attacherLaMutation } from '../engine/items';
+import { attacherLaMutation } from '../engine/items/usure';
 import {
   mutationTableIds, mutationAt, mutationSubTableFor, mutationTableDie, mutationTableRows, tirerLaMutation, natureDeMutationDe,
 } from '../data/schemas/catalogue/mutations';

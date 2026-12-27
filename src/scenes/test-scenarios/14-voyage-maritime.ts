@@ -8,7 +8,8 @@
  */
 import type { FabriqueDId } from '../../engine/fabriqueDId';
 import { heroDeFiche, type FicheDeHeros } from '../../engine/heroDeFiche';
-import { contexteDeNaissanceDObjet, itemFromTrappingById } from '../../engine/items';
+import { contexteDeNaissanceDObjet } from '../../engine/items/naissance';
+import { itemFromTrappingById } from '../../engine/items/gabarit';
 import type { Combatant } from '../../engine/types';
 import { buildScene } from '../../noyau/mapSpec';
 import { carteEcrite, type CarteEcrite } from '../../noyau/worldMap';

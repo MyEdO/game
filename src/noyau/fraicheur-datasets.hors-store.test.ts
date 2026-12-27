@@ -40,12 +40,12 @@ import {
   capsizeRightDifficulty, capsizeRightCumulative,
 } from '../engine/riverNavigation';
 import { meteoDeMer, windEffect, windForces } from '../engine/seaWeather';
-import { schema as seaWeatherSchema } from '../data/schemas/defs/sea-weather';
+import { schema as seaWeatherSchema } from '../data/schemas/defs/mer/sea-weather';
 import { overloadMaxEnc, offerPricePct } from '../engine/seaVoyage';
 import { minCargoEnc, partialSurchargePct, rollMerchantSkill, rollWineQuality } from '../engine/landCargo';
 import { rollAvailability, barterRatio, colonneDeLaTaille } from '../engine/disponibilite';
 import { dawnMinute, duskMinute, isTravelDaylight, daysPerYear } from '../engine/clock';
-import { SEA_BOARD_EVENT_TABLE } from './seaVoyageFlow';
+import { SEA_BOARD_EVENT_TABLE } from './voyageEnMer/tirages';
 import { STAKES, flowStakeRef, combatStakeRef, resolveStake, seaShanties, maladies } from '../data/index';
 import { traitLabelById } from '../engine/traits/dispatch';
 import { versionDuDataset } from '../data/versionDataset';

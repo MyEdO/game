@@ -75,7 +75,7 @@ import { effectivePsychTraits, isPsychImmune, vise, type SourcePsy } from './psy
 import { maxBy } from './pick';
 import { nomDe } from './nom';
 import { libelleDeValeur } from '../data/schemas/grammaire/meta';
-import { issueDeReactionSchema } from '../data/schemas/defs/reaction-au-statut';
+import { issueDeReactionSchema } from '../data/schemas/defs/personnages/reaction-au-statut';
 import { t } from '../i18n';
 import { caracteristiqueSubstituee, traitALaCapacite } from './traits/dispatch';
 import { profilDuPorteur } from './statblock';
@@ -637,7 +637,7 @@ export function bestSkilledOption<T>(
 
 /** DÉTAIL d'un Soutien (LDB 12 l.187-200 ; CRB 024 l.144-146) tel qu'il s'AFFICHE : combien de membres soutiennent, le
  *  bonus total qu'ils octroient au `4e`, l'Avantage qu'ils donnent au `5e`. FORME UNIQUE, partagée par le moteur
- *  (`candidatsDuGroupe`), les pendings qui la portent (`noyau/pendings.ts`), la primitive de breakdown
+ *  (`candidatsDuGroupe`), les pendings qui la portent (`noyau/pendings/`), la primitive de breakdown
  *  qui la rend en ligne de mod (`soutienMod`) et le monteur de ligne qui en fait l'aide de la cible (`rollLine`). */
 export interface SupportDetail {
   count: number;

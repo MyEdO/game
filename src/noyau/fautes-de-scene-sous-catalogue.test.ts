@@ -8,7 +8,7 @@
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 import { buildScene } from './mapSpec';
-import { sceneAvecLEntite } from './sceneEdit';
+import { sceneAvecLEntite } from './sceneEdit/rencontres';
 import { capsDeLaPose, type ProjetDEdition } from './sceneEditLecture';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -26,7 +26,7 @@ import { flowFromEffects } from './monde/flow';
 import { validateScene } from './validateScene';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { CustomStatblock } from '../engine/statblock';
-import { inspecteurDeLaSession } from '../hote/editeur';
+import { inspecteurDeLaSession } from '../hote/editeur/scene';
 import { dotationsDuPnj, emplacementsDeDotation } from '../engine/trappingChoices';
 
 const PIECE = 'piece-du-livre-de-test';

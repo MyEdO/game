@@ -7,7 +7,7 @@ import { scenario } from '../../scenes/test-scenarios/voyage-en-tank';
 import { ouvrirLeBanc, type Banc } from '../banc.testkit';
 import { lesDesA } from '../battleRng.testkit';
 import { draineCascade } from '../cascade.testkit';
-import { runFlow } from '../combatEffects';
+import { runFlow } from '../effets/effets';
 import { lancerLeScenario } from '../lancementDeScenario';
 import { refusDeDepart } from '../travelFlow';
 

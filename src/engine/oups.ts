@@ -19,7 +19,7 @@ import {
   type OupsKind,
   type TableDIncident,
 } from '../data/schemas/catalogue/oups';
-import type { QualityCapabilities } from '../data/schemas/defs/qualities';
+import type { QualityCapabilities } from '../data/schemas/defs/objets/qualities';
 import { resolveQualities, hasQuality, isUnbreakable, qualiteACapacite } from './qualities/dispatch';
 import { solideSaveThreshold, sauvegardeImperdable } from './weaponDamage';
 import { lireSalveMisfire, TABLE_SALVE_MISFIRE } from './artilleryMisfire';

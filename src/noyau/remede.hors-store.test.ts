@@ -6,7 +6,8 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { catalogueDeTest, livreDe, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
-import { itemFromTrappingById, unarmedWeapon } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
+import { unarmedWeapon } from '../engine/items/mainsNues';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { sortieDeRencontre } from '../engine/persistence';
 import type { Combatant, ItemInstance } from '../engine/types';

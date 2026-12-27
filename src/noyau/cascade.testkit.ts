@@ -12,7 +12,7 @@ import type { Combatant } from '../engine/types';
 import type { EntreeDuJournal } from '../engine/journal';
 import { lectureDuTotal } from './jetsEnVue';
 import type { Jeu } from './etat';
-import type { BatchParticipant, CascadeStep, PendingCascade } from './pendings';
+import type { BatchParticipant, CascadeStep, PendingCascade } from './pendings/cascade';
 import { modificateurDeDifficulte, type Difficulty } from '../engine/types';
 import type { ModLine } from '../engine/combat';
 import { refDeRegle } from '../engine/reglesChiffrees';

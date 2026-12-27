@@ -11,7 +11,10 @@ import { blessuresDeBase, combattantDeTest } from '../../engine/combattantDeTest
 import { drDesEffets, drPassifs, tickDurations } from '../../engine/conditions';
 import { elanDe, poserLElan } from '../../engine/elan';
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
-import { itemFromTrappingById, recomputeLoadout, trappingDuCatalogue, weaponFromItem } from '../../engine/items';
+import { itemFromTrappingById } from '../../engine/items/gabarit';
+import { recomputeLoadout } from '../../engine/items/armesDuPorteur';
+import { trappingDuCatalogue } from '../../engine/items/naissance';
+import { weaponFromItem } from '../../engine/items/lots';
 import { severiteDesCritiquesDe, weaponPassiveOps } from '../../engine/qualities/dispatch';
 import { effectiveTalents } from '../../engine/talentsPossedes';
 import { DIFFICULTE_PAR_DEFAUT, type Combatant } from '../../engine/types';

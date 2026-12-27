@@ -2,19 +2,12 @@ import { nomDe } from '../../engine/nom';
 import { maxBy } from '../../engine/pick';
 import type { Jeu, BattleState } from '../etat';
 import type { Get, Set as SetFn } from '../flowTypes';
-import type {
-  PendingCast,
-  CascadeStep,
-  DeclarationDeContreSort,
-  RituelEnCours,
-  GesteRetenu,
-  ToucheDeProjectile,
-  LancerDuSort,
-  JetDuGroupe,
-  SortJoue,
-  SupportDuSort,
-  PendingZoneADeplacer,
-} from '../pendings';
+import type { PendingCast, DeclarationDeContreSort, RituelEnCours } from '../pendings/incantation';
+import type { CascadeStep } from '../pendings/cascade';
+import type { GesteRetenu } from '../pendings/cloture';
+import type { ToucheDeProjectile, LancerDuSort, SortJoue, SupportDuSort } from '../pendings/coup';
+import type { JetDuGroupe } from '../pendings/test';
+import type { PendingZoneADeplacer } from '../pendings/attaque';
 import type { Combatant, Difficulty, LigneDeSource } from '../../engine/types';
 import { DIFFICULTE_PAR_DEFAUT, sommeDesModificateursDR } from '../../engine/types';
 import { hitLocationByShape } from '../../engine/localisationDuCoup';
@@ -90,7 +83,7 @@ import type { OvercastAxis } from '../../engine/overcast';
 import { overcastSourceOf, cransDOption, drRestantsDeSurincantation, SANS_SURINCANTATION, extraTargetCapacity } from '../../engine/overcast';
 import { groupesPris, nombreDePrises, optionsDuLancement, optionsPrises, prisesAuPlus } from '../../engine/optionsDuLancement';
 import type { GroupeDuLancement, OptionDuLancement } from '../../engine/optionsDuLancement';
-import type { ObjetVise } from '../../engine/items';
+import type { ObjetVise } from '../../engine/items/usure';
 import { caseDuRegard } from '../visionState';
 import { aPorteeDe } from '../monde/exploreNav';
 import { valeurSansTirage } from '../../engine/formule';
@@ -180,7 +173,10 @@ import { meilleurePose } from '../monde/vortex';
 import { bus, EVT } from '../bus';
 import { combatantAtTile, occupants } from '../monde/combatGeometry';
 import { objetDuNarratif } from '../monde/resolveursDuNarratif';
-import { drainPendingLog, suiteALaTouche, adjacentAuMeneur, soutiensPossibles } from '../combatEffects';
+import { drainPendingLog } from '../effets/journal';
+import { suiteALaTouche } from '../effets/ops';
+import { adjacentAuMeneur } from '../effets/environnement';
+import { soutiensPossibles } from '../effets/testEtendu';
 import { aiDriven, controlsCombatant } from '../netOwnership';
 import { agitEnHeros, jetSurfaced } from '../sieges';
 import { jouerLaRepartition } from './triggeredTest';

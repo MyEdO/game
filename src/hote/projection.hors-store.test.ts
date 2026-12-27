@@ -31,7 +31,7 @@ import { bibliothequeDe } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { catalogueDu } from '../engine/catalogueDu';
 import { contenu as contenuDuCommun } from '../scenes/fixtures/contenuDuCommun';
-import { applyEffects } from '../noyau/combatEffects';
+import { applyEffects } from '../noyau/effets/effets';
 import { imposerLesD100 } from '../noyau/battleRng.testkit';
 import { voyageEnVue } from '../noyau/voyageEnVue';
 import { recitEnVue } from '../noyau/recitEnVue';

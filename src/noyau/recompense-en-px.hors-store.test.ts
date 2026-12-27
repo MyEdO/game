@@ -4,7 +4,7 @@
  */
 import { describe, it, beforeEach, expect } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { applyEffects } from './combatEffects';
+import { applyEffects } from './effets/effets';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { faitsDe } from '../engine/faits';
 import { MODELES_DE_PROGRESSION, POSTES_DE_RECOMPENSE } from '../engine/modeleDeProgression';

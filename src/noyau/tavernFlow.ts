@@ -46,7 +46,7 @@ import {
 import { isDrunk } from '../engine/drunkenness';
 import { hasCondition } from '../engine/conditions';
 import { avantageDeCampSansFiche } from '../engine/ops';
-import { jouerDesOps } from './combatEffects';
+import { jouerDesOps } from './effets/ops';
 import { issueDeTest } from '../engine/issueDeTest';
 import { peutTenter, refusNePeutTenter, testValue, type TestDesigne } from '../engine/skills';
 import { designeGaranti } from './ligneDeJet';
@@ -86,9 +86,10 @@ import {
 } from './rollSeam';
 import { secondeLecture } from './testCombine';
 import { type BuiltCascadeStep } from './stepBrand';
-import type { CascadeSecondRead, CascadeStep, CascadeStepMeta, CascadeTableDecl } from './pendings';
+import type { CascadeSecondRead, CascadeStep, CascadeTableDecl } from './pendings/cascade';
+import type { CascadeStepMeta } from './pendings/etape';
 import { advantageModLine, weaponSkillId, type ModLine } from '../engine/combat';
-import type { BatchParticipant } from './pendings';
+import type { BatchParticipant } from './pendings/cascade';
 import { rollBatchParticipant, pushStep, rollTableStep, traceDeLaRangee, type TableStepDef } from './cascade';
 import { combatStakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { memoParIdentite } from '../lib/memoParIdentite';
@@ -137,7 +138,7 @@ import { garanti } from '../lib/garanti';
 import { nomEnVue } from './visionDuGroupe';
 import { acteurOuPnjDeScene, ficheDuPnjDeScene, pnjAuProfil, sceneNpc } from './monde/sceneNpc';
 import { garderLesFichesDesPnj } from './combatPlacement';
-import type { TrappingResolver } from '../engine/items';
+import type { TrappingResolver } from '../data/schemas/trappings.types';
 import { objetDuNarratif, presetDuNarratif, type ResolveurDePreset } from './monde/resolveursDuNarratif';
 import type { Scene } from './monde/scene';
 import { jetSurfaced } from './sieges';
@@ -2504,7 +2505,7 @@ function sidesClose(ctx: SequenceCloseCtx<TavernPayload>, game: TavernGame): Seq
  * (`jeterLeCombine`) — aucun second tirage n'existe.
  *
  * CE QUE LA FENÊTRE MONTRE : SES DEUX cibles. La rangée porte sa seconde lecture (`second`,
- * `noyau/pendings.ts`) — annoncée AVANT le dé, tranchée avec lui (`cascade.secondReadOf`, la lecture même
+ * `noyau/pendings/`) — annoncée AVANT le dé, tranchée avec lui (`cascade.secondReadOf`, la lecture même
  * de la clôture) et rendue sous la ligne du jet. C'est une zone du
  * contrat d'affichage, pas un montage de taverne : tout jet à deux lectures en hérite.
  *

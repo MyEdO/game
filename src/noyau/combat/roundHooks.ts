@@ -55,7 +55,8 @@ import {
   fireConditionEffects,
 } from '../triggeredEffects';
 import { regimeDesBlessures } from '../../engine/regimeDesBlessures';
-import { drainPendingLog, emettreHorsSurete } from '../combatEffects';
+import { drainPendingLog } from '../effets/journal';
+import { emettreHorsSurete } from '../effets/ops';
 import { emitCombatEvent } from '../combatEvents';
 import type { CombatHookCtx } from '../combatHooks';
 import { inBattleId } from '../monde/combatants';
@@ -83,7 +84,7 @@ import { combatStakeRef } from '../../data/schemas/catalogue/enjeuDeCascade';
 import { t, deElide } from '../../i18n';
 import { type Combatant } from '../../engine/types';
 import type { BattleState } from '../etat';
-import type { CascadeStep } from '../pendings';
+import type { CascadeStep } from '../pendings/cascade';
 import type { Get, Set as SetFn } from '../flowTypes';
 import { dataLabel } from '../../data/schemas/dataLabel';
 import { testSkillLabel } from '../../data/schemas/catalogue/libelles';

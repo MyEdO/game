@@ -5,7 +5,8 @@ import { attitudeSchema } from '../grammaire/faction';
 import { ficheDeHerosSchema, type FicheDeHerosEcrite } from '../grammaire/ficheDeHeros';
 import { LIEU_NEUF } from '../grammaire/lieu';
 import { actorRefSchema, partyWhoSchema, startleCauseSchema, type Condition } from '../grammaire/mecanique/conditions';
-import { armeAdverseSchema, hitLocationSchema, marqueurDeGroupeSchema, ouvrageSchema } from '../grammaire/valeurs';
+import { armeAdverseSchema, hitLocationSchema, marqueurDeGroupeSchema } from '../grammaire/valeurs/armure';
+import { ouvrageSchema } from '../grammaire/valeurs/enums';
 import { collectionDuCatalogue, type Catalogue, type EntreeDuDataset } from './catalogue';
 import {
   actionSemee,

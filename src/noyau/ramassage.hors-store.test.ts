@@ -16,7 +16,7 @@ import { effectifDeLaCompagnie } from './compagnies';
 import { engage } from './creation/engagement.testkit';
 import { FOUILLES, OBJETS, RANGEES, RUINES, carteAuSite } from './sites.testkit';
 import { REGLAGE, jouerLesOps, poserSous } from './tourDeCampagne.testkit';
-import { rapportDeLaRencontre } from './tourDeCampagne';
+import { rapportDeLaRencontre } from './tourDeCampagne/rencontre';
 import { corruptionDue } from './corruptionDue.testkit';
 
 poserLeBancDeLExpedition({}, { gardes: false });

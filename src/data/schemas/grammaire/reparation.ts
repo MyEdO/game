@@ -4,7 +4,8 @@ import { z } from 'zod';
 import { champsDAcces, META_DE_L_ACCES, refuserLAccesMuet } from './acces';
 import { nommerChamps } from './meta';
 import { refOuSpec } from './ref';
-import { difficultySchema, maisonSchema } from './valeurs';
+import { difficultySchema } from './valeurs/difficulte';
+import { maisonSchema } from './valeurs/source';
 
 /** L'atelier que demande un objet qui a subi plus de `auDela` points de Dégâts. LDB 62 l.135 ; CRB 031 l.17 */
 const atelierAuDelaSchema = nommerChamps(z.strictObject({

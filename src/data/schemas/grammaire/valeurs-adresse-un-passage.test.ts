@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { adresseUnPassage, descRefSchema, MIN_FRAGMENTS } from './valeurs';
+import { adresseUnPassage, descRefSchema, MIN_FRAGMENTS } from './valeurs/prose';
 import { adresseDeTest, catalogueDeTest } from '../catalogue/catalogueDeTest.testkit';
 import { parserSousCatalogue } from '../catalogue/references';
 

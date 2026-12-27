@@ -3,11 +3,11 @@
  *  (`skills.json`), l'`ajustement` et les `milieux` d'un profil du bestiaire (`creatures.json`).
  *  MyEdO/game#6552 ; MyEdO/game#6550 ; MyEdO/game#6609 */
 import { describe, expect, it } from 'vitest';
-import { schema as traits } from './traits';
-import { schema as sizes } from './sizes';
-import { schema as creatures } from './creatures';
-import { schema as characteristics } from './characteristics';
-import { schema as skills } from './skills';
+import { schema as traits } from './creatures/traits';
+import { schema as sizes } from './creatures/sizes';
+import { schema as creatures } from './creatures/creatures';
+import { schema as characteristics } from './personnages/characteristics';
+import { schema as skills } from './personnages/skills';
 import { parserSousCatalogue } from '../catalogue/references';
 import { catalogueDuProcessus } from '../../catalogueDuProcessus';
 import { catalogueDeTest, livreDe } from '../catalogue/catalogueDeTest.testkit';

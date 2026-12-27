@@ -12,7 +12,7 @@ import type { Jeu, LotDePrisonniers } from '../../../src/noyau/etat';
 import { bandesDesJoueurs } from '../../../src/noyau/sieges';
 import { refusDeDecider, refusDeSEvader } from '../../../src/noyau/sortDesCaptifs';
 import { lieuxAPortee, seParcourt } from '../../../src/noyau/camps';
-import type { OrdreDeCampagne } from '../../../src/noyau/tourDeCampagne';
+import type { OrdreDeCampagne } from '../../../src/noyau/tourDeCampagne/etat';
 import type { IdDeLieu } from '../../../src/lib/idDeLieu';
 import { garanti } from '../../../src/lib/garanti';
 import { jeuBranche } from '../../../src/noyau/branchement';

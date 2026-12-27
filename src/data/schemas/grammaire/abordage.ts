@@ -8,7 +8,7 @@ import { z } from 'zod';
 import { listeCle } from './collection-cle';
 import { nommerChamps } from './meta';
 import { ref, type PorteeLocale } from './ref';
-import { difficultySchema } from './valeurs';
+import { difficultySchema } from './valeurs/difficulte';
 import { structureDuDomaine } from './interne/domaine';
 
 const DE_LA_RENCONTRE = { raison: 'l’abordage d’une rencontre, que seule la rencontre de la scène compose', ticket: 6523 } as const;

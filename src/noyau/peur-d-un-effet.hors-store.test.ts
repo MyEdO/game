@@ -6,7 +6,7 @@
 import { describe, expect, it } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
 import { draineCascade, draineEtapes, type PoseDe } from './cascade.testkit';
-import { changerLesZones } from './combatEffects';
+import { changerLesZones } from './effets/echeances';
 import { jouerLesFinsDEffet } from './combat/triggeredTest';
 import { advanceTurn, applyCast } from './combat/enchainement';
 import { checkBattleOver } from './combat/finDeCombat';
@@ -24,7 +24,8 @@ import { sceneEntitySchema } from '../data/schemas/defs-scenes/scene';
 import { blessuresDeBase, combattantDeTest, profilDeTest } from '../engine/combattantDeTest.testkit';
 import { dissipateSpell } from '../engine/dispel';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { itemFromTrappingById, recomputeLoadout } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
+import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import { applyOps, type OpsCtx } from '../engine/ops';
 import { opIsHostileControl } from '../engine/polariteDesOps';
 import { opPsy } from '../engine/psych/opsPsy';

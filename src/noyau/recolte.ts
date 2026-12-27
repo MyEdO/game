@@ -22,7 +22,7 @@ import { EMPTY_FLOW, type ActiviteDuTest, type Condition } from '../engine/flowC
 import { currentSeason, priseDeChasse } from '../engine/travelStages';
 import { libelleDeDifficulte, type Availability, type Combatant } from '../engine/types';
 import type { Effect, Flow } from '../data/schemas/defs-scenes/effets';
-import type { PorteurDuFlow } from './pendings';
+import type { PorteurDuFlow } from './pendings/dialogue';
 import { garanti } from '../lib/garanti';
 import { isTradable } from '../engine/disponibilite';
 import { coeurDeLaPartie, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';

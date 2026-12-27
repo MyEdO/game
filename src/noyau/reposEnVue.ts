@@ -25,7 +25,7 @@ import { bourseDeLaCotisation } from './bourseFlow';
 import { libelleDuChoix } from './libelles';
 import { nomDuLieu, ouSeTient, profilDeVoyageOu } from './worldMap';
 import type { IdDeCouche } from '../data/schemas/paysages';
-import type { QualiteDeRepos } from '../data/schemas/grammaire/valeurs';
+import type { QualiteDeRepos } from '../data/schemas/grammaire/valeurs/enums';
 import type { ValeurDuReglage } from './reglages';
 
 /** Une valeur d'un choix d'un dormeur : son id, son libellé (une chambre nomme ceux qui y dorment avec lui), le geste qui

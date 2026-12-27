@@ -10,7 +10,7 @@ import { lancerDuTableau } from '../engine/critical.testkit';
 import { desEnSuite } from '../engine/dice.testkit';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
 import type { Combatant } from '../engine/types';
-import { lignesDuJournal } from './ecran';
+import { lignesDuJournal } from './ecran/ensemble';
 import { redigerLEntree } from './journal';
 
 let banc: Banc;

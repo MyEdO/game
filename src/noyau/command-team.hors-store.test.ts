@@ -7,7 +7,7 @@ import { voiceCommandRangeM, teamCommandTargets, canAidTeam } from './monde/comm
 import { applyShipPostes } from './monde/shipPostes';
 import { attackEnv } from './combat/environnement';
 import { previewAttack } from './combat/apercu';
-import { hydratePoste } from '../engine/items';
+import { hydratePoste } from '../engine/items/postes';
 import { applyOps } from '../engine/ops';
 import { seedBattleRng } from './battleRng';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';

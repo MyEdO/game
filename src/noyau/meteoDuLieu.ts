@@ -20,7 +20,7 @@ import { meteosActives, type MeteoImposeeDuNavire } from '../engine/seaVoyage';
 import { resoudreLeChoixDOp, type ChoixDOp } from '../engine/opAChoix';
 import type { OpsCtx } from '../engine/ops';
 import { nomDeSource } from '../engine/faits';
-import type { AxeDuCiel } from '../data/schemas/grammaire/valeurs';
+import type { AxeDuCiel } from '../data/schemas/grammaire/valeurs/meteo';
 import { collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { dataLabel } from '../data/schemas/dataLabel';
 import type { Get, Set } from './flowTypes';

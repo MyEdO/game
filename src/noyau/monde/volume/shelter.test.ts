@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { clearedSpace, isSheltered, massCovers, shelterField } from './toits';
 import { massFootprintCells } from '../buildings';
-import { effectiveArchitecture } from '../../sceneEdit';
+import { effectiveArchitecture } from '../../sceneEdit/toitures';
 import { emptyScene, type BuildingMass, type Scene } from '../scene';
 import { relaisCouvert } from '../../../scenes/fixtures/volumes.testkit';
 import { catalogueDeTest } from '../../../data/schemas/catalogue/catalogueDeTest.testkit';

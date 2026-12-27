@@ -2,7 +2,7 @@
 import type { Banc } from './banc.testkit';
 import { avanceEtapeCascade } from './cascade.testkit';
 import { ouvrirLeCritiqueDeStructure } from './combat/critique';
-import type { CascadeStep } from './pendings';
+import type { CascadeStep } from './pendings/cascade';
 import type { EntreeDuJournal } from '../engine/journal';
 import { critiquesDeStructureDe } from '../engine/journal.testkit';
 import type { Combatant } from '../engine/types';

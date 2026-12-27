@@ -13,7 +13,7 @@ import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import type { Combatant, TalentInstance } from '../../engine/types';
 import { refusDAchatDuSort } from '../depenseDePx';
 import { sourceDeLaGraine } from '../rollSeam';
-import { divinitesABatir } from '../verdictsDInterlude';
+import { divinitesABatir } from '../verdictsDInterlude/benedictions';
 import {
   buildHero,
   choixDeSortsDuBrouillon,

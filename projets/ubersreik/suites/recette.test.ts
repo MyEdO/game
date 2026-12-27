@@ -12,7 +12,7 @@ import {
   placeServices,
   paquetDuJeu,
 } from '../../../src/noyau';
-import type { ScheduledEffect } from '../../../src/noyau/pendings';
+import type { ScheduledEffect } from '../../../src/noyau/pendings/echeances';
 import { estDetention } from '../../../src/noyau/compagnies';
 import type { SaveGame } from '../../../src/noyau';
 import { tousLesHerosDeScenario } from '../../../src/scenes/test-scenarios/_heros';

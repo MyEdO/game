@@ -19,7 +19,7 @@ import { acquerirLeTrait } from './cibleAcquise';
 import { runCombatFlow } from './combat/triggeredTest';
 import { resolveActGates } from './combat/turnHooks';
 import { avanceEtapeCascade } from './cascade.testkit';
-import { jouerLesClotures } from './combatEffects';
+import { jouerLesClotures } from './effets/suites';
 import { willAutoResolve } from './combatAuto';
 import { MELEE } from './combatDeTest.testkit';
 import { openRoundEndCascade } from './combat/enchainement';
@@ -28,7 +28,7 @@ import { startGrapple } from './combat/incantation';
 import { runCombatHooks } from './combatHooks';
 import type { BattleState } from './etat';
 import { emptyScene } from './monde/scene';
-import type { CascadeStep } from './pendings';
+import type { CascadeStep } from './pendings/cascade';
 import { tablesPosees } from './tablesPosees';
 import { PASSE } from './laissezPasser.testkit';
 

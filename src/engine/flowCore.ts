@@ -44,7 +44,8 @@ import type {
   testDeSceneSchema,
 } from '../data/schemas/grammaire/mecanique/tests';
 import type { effectTargetingSchema, effectTriggerSchema } from '../data/schemas/grammaire/mecanique/declencheurs';
-import type { MatiereDObjet, PeriodeDHorloge } from '../data/schemas/grammaire/valeurs';
+import type { MatiereDObjet } from '../data/schemas/grammaire/valeurs/armure';
+import type { PeriodeDHorloge } from '../data/schemas/grammaire/valeurs/durees';
 import type { Offre } from '../data/schemas/grammaire/offre';
 import type { acteReconnuSchema } from '../data/schemas/grammaire/motivation';
 import { dataLabel } from '../data/schemas/dataLabel';
@@ -79,7 +80,7 @@ import type { StakeRef } from '../data';
 import { actorStatus, ecartDeStatuts, statusMeets, statutTenu } from './social';
 import { gelerLaConstante } from '../lib/gelerProfond';
 import { estObjet } from '../lib/objet.mjs';
-import { unitesDuTrapping } from './items';
+import { unitesDuTrapping } from './items/inventaire';
 import { domainSpellsKnown } from './grimoire';
 import { rangAcheve } from './advancement';
 import {

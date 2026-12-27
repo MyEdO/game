@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { coDescendre, defDe, descendre, enfantsDe, ouverts } from '../data/schemas/grammaire/descente';
 import { sceneSchema } from '../data/schemas/defs-scenes/scene';
 import { emptyScene, tileAt, type Scene } from './monde/scene';
-import { resizeGrid } from './sceneEdit';
+import { resizeGrid } from './sceneEdit/terrain';
 import { HORS_GRILLE, POSITIONS_DE_CASE, translaterLaScene } from './translationDeLaScene';
 
 /** Le nœud porte-t-il un nombre, sous ses enveloppes transparentes ? */

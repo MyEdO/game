@@ -1,6 +1,6 @@
 import type { Combatant } from '../engine/types';
 import type { BattleState } from './etat';
-import type { PendingCleave } from './pendings';
+import type { PendingCleave } from './pendings/attaque';
 import { canTakeAction } from '../engine/conditions';
 import { focalisationRompueParLeTour, reserveAEvacuer } from '../engine/magic';
 import { casesParcourues } from './mount';

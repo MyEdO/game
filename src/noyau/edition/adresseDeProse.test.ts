@@ -6,7 +6,8 @@
 import { describe, expect, it } from 'vitest';
 import { emptyNarratif } from '../monde/campaignNarratif';
 import { emptyScene, type Scene, type Trigger } from '../monde/scene';
-import { addTrigger, avecLAdresseRescellee, avecLaValeurDuPorteur, avecLElementMonte } from '../sceneEdit';
+import { addTrigger } from '../sceneEdit/entrees';
+import { avecLAdresseRescellee, avecLaValeurDuPorteur, avecLElementMonte } from '../sceneEdit/porteurs';
 import type { Segment } from './formulaire';
 import { choixDuChamp, formulaireDe, type CadreDuPorteur, type ProjetDEdition } from '../sceneEditLecture';
 import { empreinteDe, parseChapitre, type DescRef, type Fragment } from '../../data/schemas/source/decoupe';

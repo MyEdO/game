@@ -1,5 +1,5 @@
 /** Le panneau droit de l'éditeur de scène et de carte. MyEdO/game#6789 */
-import type { ZonesDeLEditeur } from '../../src/hote/editeur';
+import type { ZonesDeLEditeur } from '../../src/hote/editeur/zones';
 import type { Bouton, Choix, Ligne, Plan, PointDuPlan } from '../../src/hote/elements';
 import { bouton, dessinerLesElements, gesteDuBouton, lieuDesigne, type DessinsDeLHote } from './elements';
 import { esc, picto } from './kit';

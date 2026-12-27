@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import activitesDuCatalogue from '../data/activities.json';
-import { schema as activitesSchema } from '../data/schemas/defs/activities';
+import { schema as activitesSchema } from '../data/schemas/defs/regles/activities';
 import { versDisque } from '../data/schemas/grammaire/prose';
 import {
   activityById, activitiesFor, matchBattleOutcomes, battleOutcomeAmount, battleCondMet, testsDeLActivite, voiesCombinees,

@@ -12,7 +12,7 @@ import { PASSE } from './laissezPasser.testkit';
 import { emptyScene } from './monde/scene';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { libelleDeValeur } from '../data/schemas/grammaire/meta';
-import { effetDurableSchema } from '../data/schemas/grammaire/valeurs';
+import { effetDurableSchema } from '../data/schemas/grammaire/valeurs/enums';
 import { attaqueDeCle } from '../engine/creatureAttacks';
 import { projeterLesEtats } from '../engine/conditions';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';

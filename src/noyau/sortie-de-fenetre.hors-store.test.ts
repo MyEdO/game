@@ -10,7 +10,7 @@ import { fermeturesDeLaFenetre } from './verbesOuverts';
 import { intentAllowedFor } from './netOwnership';
 import { cleDeFixture } from './noyau.testkit';
 import { fixtureText } from '../i18n/fixtureText';
-import type { CascadeStep } from './pendings';
+import type { CascadeStep } from './pendings/cascade';
 
 /** Une séquence de trois étapes d'affichage, curseur sur la première. */
 const TROIS_ETAPES: CascadeStep[] = ['e1', 'e2', 'e3'].map((id) => ({ id, kind: cleDeFixture('note'), label: fixtureText(id) }));

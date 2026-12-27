@@ -5,7 +5,7 @@
 import { describe, expect, it } from 'vitest';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import type { LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
-import type { EnvironnementDeScene } from '../data/schemas/grammaire/valeurs';
+import type { EnvironnementDeScene } from '../data/schemas/grammaire/valeurs/enums';
 import { setCadence } from '../engine/cadence';
 import { applyCriticalToTarget } from './combat/critique';
 import { applySurprise } from './combat/protection';
@@ -14,7 +14,8 @@ import { constaterLesMisesHorsDeCombat } from './combat/finDeCombat';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { hasCondition } from '../engine/conditions';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { itemFromTrappingById, recomputeLoadout } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
+import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import type { EntreeDuJournal } from '../engine/journal';
 import { CHAR_KEYS, montantDe, type Combatant, type Weapon } from '../engine/types';
 import { tableTotale } from '../lib/tableTotale';

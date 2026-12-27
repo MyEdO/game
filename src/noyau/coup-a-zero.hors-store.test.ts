@@ -11,7 +11,7 @@ import { applyAttackResult } from './combat/enchainement';
 import { jouerLaFile } from './critiqueDeNavire.testkit';
 import { emptyScene } from './monde/scene';
 import { createHero } from '../engine/character';
-import { recomputeLoadout } from '../engine/items';
+import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import { rederivePassiveAttack } from '../engine/combat';
 import { isOutOfAction, hasCondition } from '../engine/conditions';
 import { critiquesDuCoup, relanceLaLocalisation } from '../engine/critical';

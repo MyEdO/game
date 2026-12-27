@@ -10,7 +10,7 @@ import { lesDesA } from './battleRng.testkit';
 import { cat, jet, jouer, lancer, loin, lu, mage, ouvrir, pion, tourDe, type Des, type Lancer } from './sortsJoues.testkit';
 import { detourneDe, oublie } from '../engine/engagement';
 import { effetAgit } from '../engine/suspension';
-import { itemFromTrappingById } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import type { Combatant, ItemInstance } from '../engine/types';
 import { conditionDuTestSchema } from '../data/schemas/grammaire/mecanique/tests';

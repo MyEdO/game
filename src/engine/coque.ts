@@ -3,7 +3,7 @@ import type { Combatant, LigneDeDR, VehicleData } from './types';
 import type { CombatantEnVoie } from './vehicle';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
-import type { FamilleDEngin } from '../data/schemas/grammaire/valeurs';
+import type { FamilleDEngin } from '../data/schemas/grammaire/valeurs/enums';
 import { garanti } from '../lib/garanti';
 import { memoParIdentite } from '../lib/memoParIdentite';
 import { findTableEntryIndex, tableOuverte } from './tables';

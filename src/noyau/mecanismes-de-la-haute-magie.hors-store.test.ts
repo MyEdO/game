@@ -8,7 +8,7 @@ import { consommerLaRelance, relanceGratuite } from '../engine/activeFlags';
 import { combattantDeTest, type SurchargeDeCombattant } from '../engine/combattantDeTest.testkit';
 import { stacks } from '../engine/conditions';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { itemFromTrappingById } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
 import { applyOps, type GameOp } from '../engine/ops';
 import type { Combatant } from '../engine/types';
 import { garanti } from '../lib/garanti';

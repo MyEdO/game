@@ -14,7 +14,10 @@ import {
   improvisedProfile,
   solideSaveThreshold,
 } from './weaponDamage';
-import { recomputeLoadout, damageString, itemFromTrappingById, weaponFromItem } from './items';
+import { recomputeLoadout } from './items/armesDuPorteur';
+import { damageString } from './items/arme';
+import { itemFromTrappingById } from './items/gabarit';
+import { weaponFromItem } from './items/lots';
 import type { Weapon, Combatant } from './types';
 import { blessuresDeBase, blessuresSurLeProfil } from './combattantDeTest.testkit';
 

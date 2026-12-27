@@ -12,7 +12,7 @@ import { spellEffectOps } from '../../engine/flowCore';
 import { avanceEtapeCascade, draineCascade } from '../../noyau/cascade.testkit';
 import { lotPerime, rationsDuVivre } from '../../engine/provisions';
 import { positionDuGroupe } from '../compagnies';
-import { setVesselHull } from '../seaVoyageFlow';
+import { setVesselHull } from '../voyageEnMer/coque';
 import { moralDe, semaineDuMoral } from '../../engine/moralDeTest.testkit';
 import { validerLeLotDeDes } from '../cargaison.testkit';
 

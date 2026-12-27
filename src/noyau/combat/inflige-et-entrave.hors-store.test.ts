@@ -9,7 +9,7 @@ import { qualiteDeFixture } from '../../engine/bouclierDuCrb.testkit';
 import type { AttackResult } from '../../engine/combat';
 import { hasCondition, poserLEtat } from '../../engine/conditions';
 import { blessuresDeBase, combattantDeTest, FICHE_DE_TEST } from '../../engine/combattantDeTest.testkit';
-import { itemFromTrappingById } from '../../engine/items';
+import { itemFromTrappingById } from '../../engine/items/gabarit';
 import { nomDe } from '../../engine/nom';
 import { dataLabel } from '../../data/schemas/dataLabel';
 import { issueDuCoupDeTest } from '../../engine/journal.testkit';

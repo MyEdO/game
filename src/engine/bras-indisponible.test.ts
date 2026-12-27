@@ -3,7 +3,7 @@ import { combattantDeTest } from './combattantDeTest.testkit';
 import { idsDeTest } from './idsDeTest.testkit';
 import { applyOps } from './ops';
 import { catalogueDesCritiquesHauts } from './catalogueDesCritiquesHauts.testkit';
-import { casesDeMain } from './items';
+import { casesDeMain } from './items/lots';
 import { partieDuBrasInutilisable } from './bras';
 import { tickDurations } from './conditions';
 

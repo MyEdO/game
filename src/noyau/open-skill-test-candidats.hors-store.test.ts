@@ -1,7 +1,8 @@
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { candidatsDuTest, ouvrirLeBanc, type Banc } from './banc.testkit';
-import { previsualiserLeTest, runFlow } from './combatEffects';
+import { previsualiserLeTest } from './effets/branches';
+import { runFlow } from './effets/effets';
 import { flowFromEffects, testFlow } from './monde/flow';
 import { fenetreDesParticipants } from './cascade';
 import { LIVRE_DES_COMPETENCES } from '../engine/competencesDeTest.testkit';

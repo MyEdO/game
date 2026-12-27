@@ -11,7 +11,7 @@ import { ENTREES_DU_BANC, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { creerPartie, type Partie } from './partie';
 import type { EtatDeJeu } from './etat';
 import type { Effect } from '../data/schemas/defs-scenes/effets';
-import { applyEffects, runFlow } from './combatEffects';
+import { applyEffects, runFlow } from './effets/effets';
 import { engage } from './creation/engagement.testkit';
 import { deriveChapterRecap, snapshotChapitre } from './chapitreRecap';
 import { snapshotSave } from './persistance/save';

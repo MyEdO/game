@@ -8,7 +8,7 @@ import { describe, expect, it } from 'vitest';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { effectiveChar } from '../engine/characteristics';
 import { stacks } from '../engine/conditions';
-import { weaponFromItem } from '../engine/items';
+import { weaponFromItem } from '../engine/items/lots';
 import { liveMorphRef } from '../engine/polymorph';
 import { effectiveTalents } from '../engine/talentsPossedes';
 import type { Combatant, ItemInstance } from '../engine/types';

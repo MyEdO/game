@@ -18,9 +18,9 @@ import { catalogueSpecs, idsDe, idsDeLEspaceSous, refusDeLEntree, refusDeSpec } 
 import { traitInstanceSchema } from '../grammaire/reference';
 import { listeCle, ouvrirPortees } from '../grammaire/collection-cle';
 import { CIBLE_D_APPARTENANCE } from '../grammaire/sousListes';
-import { schema as schemaDesGroupes } from '../defs/groups';
-import { schema as schemaDesNiveaux } from '../defs/careerLevels';
-import { licencesDeGuildeSchema } from '../defs/merchants';
+import { schema as schemaDesGroupes } from '../defs/creatures/groups';
+import { schema as schemaDesNiveaux } from '../defs/personnages/careerLevels';
+import { licencesDeGuildeSchema } from '../defs/commerce/merchants';
 
 const CAT_VIDE = catalogueDeTest({});
 const LIVRE = idDeFixtureSousCatalogue('book', 'livre-de-test', undefined, CAT_VIDE);

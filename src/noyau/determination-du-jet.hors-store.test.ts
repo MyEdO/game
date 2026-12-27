@@ -18,7 +18,7 @@ import { testScene } from '../scenes/test-fixture';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { isPsychImmune } from '../engine/psychology';
 import type { Combatant } from '../engine/types';
-import type { BatchParticipant, CascadeStep } from './pendings';
+import type { BatchParticipant, CascadeStep } from './pendings/cascade';
 import { fixtureText } from '../i18n/fixtureText';
 import { cleDeFixture } from './noyau.testkit';
 import { TESTE_DE_TEST } from './cascade.testkit';

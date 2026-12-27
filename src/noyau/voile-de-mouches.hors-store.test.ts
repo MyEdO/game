@@ -6,7 +6,7 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { donnerUnTourNeuf } from './combatDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
-import { applyEffects } from './combatEffects';
+import { applyEffects } from './effets/effets';
 import { createHero } from '../engine/character';
 import { testScene } from '../scenes/test-fixture';
 import { combatTestPenalty, pendingPlusExtensions } from '../engine/conditions';

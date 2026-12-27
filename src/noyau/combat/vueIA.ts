@@ -45,7 +45,7 @@ import { filtreDeCiblesDuSort } from '../reglagesDIncantation';
 import { garanti } from '../../lib/garanti';
 import { roundsDeFocalisationAttendus } from '../progresEtendu';
 import { campOf, effectivelyHostile } from '../../engine/relations';
-import type { TrappingResolver } from '../../engine/items';
+import type { TrappingResolver } from '../../data/schemas/trappings.types';
 import { etatDeLaJauge, jaugeDuCatalogue } from '../../engine/jauges';
 import { mouvementDeVol } from '../../engine/encumbrance';
 import { isOutOfAction } from '../../engine/conditions';

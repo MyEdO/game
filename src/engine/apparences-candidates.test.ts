@@ -1,7 +1,9 @@
 import { idsDeTest } from './idsDeTest.testkit';
 import { describe, expect, it } from 'vitest';
 import { findTrappingById } from '../data';
-import { apparencesCandidates, formeResolue, itemFromGive, weaponItem, type SourceDeForme } from './items';
+import { apparencesCandidates, formeResolue, type SourceDeForme } from './items/apparence';
+import { itemFromGive } from './items/don';
+import { weaponItem } from './items/gabarit';
 
 describe('apparences candidates — une résolution, apparence admise puis racine', () => {
   it.each<[string, SourceDeForme, string[]]>([

@@ -40,7 +40,7 @@ import type { GameOp } from '../engine/ops';
 import { campAdvantageHooks, perdreLElanDeLaManche } from './combat/advantagePool';
 import { groupAdvantage } from '../engine/advantagePool';
 import type { Combatant } from '../engine/types';
-import type { CascadeStep, PendingCascade } from './pendings';
+import type { CascadeStep, PendingCascade } from './pendings/cascade';
 import type {
   SequenceAbandon, SequenceBoard, SequenceRoundActors,
 } from './sequenceContract';
@@ -62,7 +62,7 @@ import { t } from '../i18n';
 
 import { tablesPosees, type FragmentDeTables, type PartDeTable } from './tablesPosees';
 import type { DEPARTAGES, EFFETS_DE_POT, LANCERS, SCORES_DE_SEQUENCE } from '../engine/sequenceVocab';
-import { jouerDesOps } from './combatEffects';
+import { jouerDesOps } from './effets/ops';
 
 /** La définition de la séquence `seq`, déclarée par son module de DOMAINE (`TablesDuJeu.sequences`) sous son
  *  `definition`, ou `undefined` (état restauré d'une save dont l'id n'est plus une famille du jeu, famille de

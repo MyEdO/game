@@ -10,7 +10,9 @@ import { hasCondition } from '../engine/conditions';
 import { deDeLaPartie, deFixe, desEnSuite } from '../engine/dice.testkit';
 import { engage } from '../engine/engagement';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { damageArmour, itemFromTrappingById, recomputeLoadout } from '../engine/items';
+import { damageArmour } from '../engine/items/usure';
+import { itemFromTrappingById } from '../engine/items/gabarit';
+import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import { evaluateMissile } from '../engine/magic';
 import { drFixe } from '../engine/tests.testkit';
@@ -26,7 +28,7 @@ import { refusDePorter } from './partyFlow';
 import { fireTriggers } from './triggeredEffects';
 import { purgeClockEffects } from './upkeep';
 import { PASSE } from './laissezPasser.testkit';
-import { capacitesDeLOuvrage } from './verdictsDInterlude';
+import { capacitesDeLOuvrage } from './verdictsDInterlude/composition';
 
 const porter = (qualite: string, ...ids: string[]): ItemInstance[] =>
   ids.map((id) => { const o = itemFromTrappingById(id, idsDeTest)!; return { ...o, equipped: true, qualities: [...o.qualities, { id: qualite }] }; });

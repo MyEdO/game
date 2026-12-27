@@ -39,7 +39,7 @@ import { heros } from './herosDeRencontre.testkit';
 import { pourraitAffamer, conduiteDuSiege, refusDuSiege } from './placeAssiegee';
 import { refusDuService } from './lieuFlow';
 import { refusDeRendre, refusDeSommer } from './siegesDuTour';
-import { ordreDeLIA } from './tourDeCampagne';
+import { ordreDeLIA } from './tourDeCampagne/forces';
 import { villeDe } from './villes';
 import { A, B, CONQUERANTS, D, E, jouerLesOps, ordonnerAuSiege, poserSous } from './tourDeCampagne.testkit';
 

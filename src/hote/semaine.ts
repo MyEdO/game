@@ -49,7 +49,7 @@ import {
 } from '../i18n';
 import { datesDeLaPeriode } from './citeEnScene';
 import { commandesDe, nomDeLaCommande } from './comptoirEnScene';
-import { compositionDeLInterlude, depotDeLInterlude, echeancesDeLInterlude } from './ecran';
+import { compositionDeLInterlude, depotDeLInterlude, echeancesDeLInterlude } from './ecran/interlude';
 import { chargeDuMembre } from './charge';
 import { avecCout, type Element, type Jeu } from './elements';
 import { bandeEnScene, groupeEnScene, offresDuLieu, type MembreDeLaBande } from './enScene';

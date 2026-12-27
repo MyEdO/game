@@ -22,7 +22,7 @@ import { setDesFixes, resetDesFixes, desFixes } from '../engine/fixedDie';
 import { brancherLeCatalogue } from '../engine/policy';
 import type { Condition } from '../engine/flowCore';
 import type { Combatant } from '../engine/types';
-import type { CascadeStep } from './pendings';
+import type { CascadeStep } from './pendings/cascade';
 import { texteRedige } from '../hote/journal.testkit';
 import { faitsDe, type FaitApplique } from '../engine/faits';
 import { corruptionDue } from './corruptionDue.testkit';

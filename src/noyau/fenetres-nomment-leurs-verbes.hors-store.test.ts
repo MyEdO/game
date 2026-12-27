@@ -18,7 +18,7 @@ import { CHOIX_DES_FENETRES } from './choixDesFenetres';
 import { conversationEnVue } from './dialogue';
 import { libelleDeLaFenetre, libelleDuGeste } from './libelles';
 import { catalogueDu } from '../engine/catalogueDu';
-import type { CascadeStep } from './pendings';
+import type { CascadeStep } from './pendings/cascade';
 import { cleDeFixture } from './noyau.testkit';
 import { fixtureText } from '../i18n/fixtureText';
 import { CLES_DES_FENETRES, ETAT, fenetresDuJeu, MODALES, type Fenetre } from './fenetres.testkit';

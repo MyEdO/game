@@ -11,7 +11,7 @@ import { readCorpus } from '../../../scripts/guards/lib/sourceCorpus.mjs';
 import { dossierDe } from '../../../scripts/guards/lib/couches.mjs';
 import { codexLookupById } from './registry';
 import { ACTIONS, ACTIVITIES, STAKES, cibleCodex, crewTestTypes } from '../../data/index';
-import type { FoyerDeRegle } from '../../data/schemas/grammaire/valeurs';
+import type { FoyerDeRegle } from '../../data/schemas/grammaire/valeurs/enjeu';
 
 interface CodexRefLiteral {
   line: number;

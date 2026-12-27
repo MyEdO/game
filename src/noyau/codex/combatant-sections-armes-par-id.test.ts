@@ -2,7 +2,11 @@ import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import { combatantSections, categoryByKey, type CodexRow } from './registry';
 import { herosDeScenario } from '../../scenes/test-scenarios/_heros';
-import { itemFromTrappingById, weaponFromItem, buildWeapon, unarmedWeapon, hydratePoste, mannedPosteWeapon } from '../../engine/items';
+import { itemFromTrappingById } from '../../engine/items/gabarit';
+import { weaponFromItem } from '../../engine/items/lots';
+import { buildWeapon } from '../../engine/items/arme';
+import { unarmedWeapon } from '../../engine/items/mainsNues';
+import { hydratePoste, mannedPosteWeapon } from '../../engine/items/postes';
 import type { Weapon } from '../../engine/types';
 
 /** Rangées de la section « Armes » du statbloc d'un combattant portant `weapons`. */

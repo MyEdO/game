@@ -13,7 +13,7 @@ import {
 } from './possession';
 import { accepteUnCavalier } from './traits/dispatch';
 import { combattantDeTest } from './combattantDeTest.testkit';
-import { hydratePoste } from './items';
+import { hydratePoste } from './items/postes';
 import type { SkillInstance } from './types';
 import {
   sizeShipboardEnc,

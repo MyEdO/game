@@ -8,33 +8,17 @@ import { libelleDeValeur, metaDesChamps, nommerChamps, nommerNoeud } from './met
  */
 import { z } from 'zod';
 import { structureDuDomaine } from './interne/domaine';
-import {
-  avecApparenceDObjetDonne,
-  baremeDEmbaucheSchema,
-  caracteristiqueChiffreeSchema,
-  chaosAlignSchema,
-  countSpecSchema,
-  monnaieSchema,
-  moneySchema,
-  natureDeMentionSchema,
-  OBJETS_DU_PROJET,
-  difficultySchema,
-  enumNomme,
-  formuleSansTirageSchema,
-  genreDArmeSchema,
-  maisonSchema,
-  matiereDArmureSchema,
-  parLocalisationSchema,
-  perSLSchema,
-  plageSchema,
-  reachSchema,
-  secondarySourceRefSchema,
-  sizeCategorySchema,
-  sourceRefSchema,
-  varianteDeCibleSchema,
-  weaponDamageSpecSchema,
-  weaponRangeSpecSchema,
-} from './valeurs';
+import { avecApparenceDObjetDonne, OBJETS_DU_PROJET } from './valeurs/objets';
+import { baremeDEmbaucheSchema, monnaieSchema, moneySchema, natureDeMentionSchema } from './valeurs/monnaie';
+import { caracteristiqueChiffreeSchema, sizeCategorySchema } from './valeurs/profil';
+import { chaosAlignSchema, enumNomme, genreDArmeSchema, varianteDeCibleSchema } from './valeurs/enums';
+import { countSpecSchema } from './valeurs/incantation';
+import { difficultySchema } from './valeurs/difficulte';
+import { formuleSansTirageSchema } from './valeurs/formules';
+import { maisonSchema, secondarySourceRefSchema, sourceRefSchema } from './valeurs/source';
+import { matiereDArmureSchema, parLocalisationSchema } from './valeurs/armure';
+import { perSLSchema, plageSchema } from './valeurs/plages';
+import { reachSchema, weaponDamageSpecSchema, weaponRangeSpecSchema } from './valeurs/armes';
 import { marquerProduit } from './interne/produits';
 import { listeSansCle } from './liste-sans-cle';
 import { estObjet } from '../../../lib/objet.mjs';
@@ -443,7 +427,7 @@ export const talentRefSchema = nommerChamps(affinerAvecCatalogues(z.strictObject
 }), { id: { label: "identifiant" }, spec: { label: "spécialisation" }, times: { label: "multiplicateur" } });
 
 /** La note « swap » (`OptionalSwap`, `engine/statEntry.ts`, en dérive) d'un statbloc (Grand Loup ZI 1 l.251, Griffon ZI) : son
- *  `label` source VERBATIM et ses champs d'application. Composée par les `optionals` du Bestiaire (`defs/creatures.ts`)
+ *  `label` source VERBATIM et ses champs d'application. Composée par les `optionals` du Bestiaire (`defs/creatures/creatures.ts`)
  *  et par ceux d'une entité de scène (`defs-scenes/scene.ts`). */
 export const optionalSwapSchema = nommerNoeud(nommerChamps(z.strictObject({
   note: z.literal('swap'),
@@ -472,12 +456,12 @@ export const navalTraitRefSchema = ref('navalTrait', { value: magnitude() });
 export const traitDeVehiculeSchema = ref('trait', { value: magnitude() });
 
 /** Qualité MAJORÉE d'une munition (« Explosion +1 », « Tir de zone +3 ») : `majoration` s'ajoute à l'Indice de la même
- *  qualité de l'arme, exclusive de `value` ; négative, elle le réduit. Résolue par `weaponWithAmmo` (`engine/items.ts`). LDB 62 l.123 ;
+ *  qualité de l'arme, exclusive de `value` ; négative, elle le réduit. Résolue par `weaponWithAmmo` (`engine/items/munitions.ts`). LDB 62 l.123 ;
  *  AA 08 l.496-497 ; VDM 03 l.718 ; #4346 */
 const qualiteMajoreeRefSchema = ref('quality', { majoration: nommerNoeud(z.number().int().refine((n) => n !== 0, { message: 'une majoration change l’Indice' }), { nom: 'majoration' }) });
 
 /** Qualité d'un objet du CATALOGUE (`TrappingData.qualities`) : la référence indicée, ou la qualité majorée d'une
- *  munition (admise sur la seule catégorie `ammunition`, `defs/trappings.ts`). */
+ *  munition (admise sur la seule catégorie `ammunition`, `defs/objets/trappings.ts`). */
 export const qualiteDObjetRefSchema = nommerNoeud(z.union([qualityRefSchema, qualiteMajoreeRefSchema]), { label: 'qualité' });
 /** Les deux branches se lisent sans garde de clé (`q.value`, `q.arg`, `q.majoration`) : chacune déclare les clés de l'autre absentes. */
 export type QualiteDObjetRef = (QualityRef & { majoration?: never }) | (z.infer<typeof qualiteMajoreeRefSchema> & { value?: never; arg?: never });

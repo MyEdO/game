@@ -5,7 +5,8 @@
  * (`src/noyau/marquesDesEtats.ts`).
  */
 import { z } from 'zod';
-import { couleurHexSchema, enumNomme } from './valeurs';
+import { couleurHexSchema } from './valeurs/apparence';
+import { enumNomme } from './valeurs/enums';
 import { ref } from './ref';
 
 /** Les visuels de lumière (`res://effets/flammes/`), le foyer d'une source ponctuelle (`lightTones.json › visuel`). */

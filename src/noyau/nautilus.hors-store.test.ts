@@ -11,7 +11,7 @@ import { orderCatalog } from '../engine/activities';
 import type { EntreeDuJournal } from '../engine/journal';
 import { campOf } from '../engine/relations';
 import type { Combatant, ShipPoste } from '../engine/types';
-import { zonesDeLEcran } from '../hote/ecran';
+import { zonesDeLEcran } from '../hote/ecran/ensemble';
 import { fenetreADessiner } from '../hote/gestes';
 import { projeter } from '../hote/projection';
 import { garanti } from '../lib/garanti';

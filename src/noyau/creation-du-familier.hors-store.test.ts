@@ -16,9 +16,9 @@ import { testScene } from '../scenes/test-fixture';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
 import { setCascadeChoice } from './cascade';
-import { applyLeafOps } from './combatEffects';
+import { applyLeafOps } from './effets/ops';
 import { laBeteHorsRencontre } from './monde/spawn';
-import type { CascadeStep } from './pendings';
+import type { CascadeStep } from './pendings/cascade';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 
 type Bete = Possession & { nature: 'bete' };

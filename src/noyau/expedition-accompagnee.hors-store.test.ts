@@ -29,7 +29,7 @@ import { buildScene } from './mapSpec';
 import { garanti } from '../lib/garanti';
 import { bourseDeLaCompagnie, conditionCtxDe } from './bourseFlow';
 import { jeuBranche } from './branchement';
-import { runFlow } from './combatEffects';
+import { runFlow } from './effets/effets';
 import { engage } from './creation/engagement.testkit';
 import { draineCascade } from './cascade.testkit';
 import { compagnieParId, effectifDeLaCompagnie, placeDuHeros } from './compagnies';
@@ -38,14 +38,9 @@ import { intentAllowedFor } from './netOwnership';
 import { jetSurfaced, siegeDe } from './sieges';
 import { poursuitesEnVue, refusDeFouillerLeSite, siteDuLieuEnVue, siteEnVue } from './sites';
 import { lireSave, snapshotSave } from './persistance/save';
-import {
-  ordresDuSiege,
-  partieDeLaRencontre,
-  rapportDeLaRencontre,
-  rencontreAuxDesDuMonde,
-  refusDeLaRencontreDistante,
-  type RencontreDuTour,
-} from './tourDeCampagne';
+import { ordresDuSiege } from './tourDeCampagne/sieges';
+import { partieDeLaRencontre, rapportDeLaRencontre, rencontreAuxDesDuMonde, refusDeLaRencontreDistante } from './tourDeCampagne/rencontre';
+import { type RencontreDuTour } from './tourDeCampagne/etat';
 import { BETE_DE_FIXTURE, livreDeLaBete } from './betesDeFixture.testkit';
 import { COMPTOIR, FOUILLES, OBJETS, RANGEES, RUINES, carteAuSite } from './sites.testkit';
 import { defricheurs, jeuAccompagne, lancer, leFait, objets, poserLeBancDeLExpedition, resoudreLeTour } from '../bancDeLExpedition.testkit';

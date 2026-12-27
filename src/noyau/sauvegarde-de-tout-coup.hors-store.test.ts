@@ -14,7 +14,9 @@ import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.te
 import { toucheAuJetPose, type AttackResult } from '../engine/combat';
 import { poserLElan } from '../engine/elan';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { itemFromTrappingById, recomputeLoadout, unarmedWeapon } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
+import { recomputeLoadout } from '../engine/items/armesDuPorteur';
+import { unarmedWeapon } from '../engine/items/mainsNues';
 import type { EntreeDuJournal } from '../engine/journal';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import { evaluateMissile, type CastResult } from '../engine/magic';
@@ -37,7 +39,7 @@ import { catalogueDuDestin } from './destin.testkit';
 import { PASSE } from './laissezPasser.testkit';
 import { emptyScene } from './monde/scene';
 import { spawnEnemy } from './monde/spawn';
-import type { CoupDeTouche } from './pendings';
+import type { CoupDeTouche } from './pendings/critique';
 import { sourceDeLaGraine } from './rollSeam';
 import { sortDeTest } from './sortDeTest.testkit';
 

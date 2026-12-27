@@ -26,14 +26,14 @@ import type { Combatant } from '../engine/types';
 import { avanceEtapeCascade, cascadeDeTest, TESTE_DE_TEST } from './cascade.testkit';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { fixtureText } from '../i18n/fixtureText';
-import type { CascadeStep } from './pendings';
+import type { CascadeStep } from './pendings/cascade';
 import { texteRedige } from '../hote/journal.testkit';
 import { humanizeRefus } from './codex/refus';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { avecLaPosition } from './compagnies';
 import { escaleEnVue } from './escaleEnVue';
 import { escale } from '../hote/escale';
-import { zonesDeLEcran } from '../hote/ecran';
+import { zonesDeLEcran } from '../hote/ecran/ensemble';
 import { fenetreADessiner } from '../hote/gestes';
 import { projeter, PROJECTION_SANS_BORNE } from '../hote/projection';
 import type { Element, Entite } from '../hote/elements';
@@ -97,7 +97,7 @@ function freshState() {
  *  (Forcer le rythme/Prière) soit À PARTICIPANTS (batch, Tests d'équipage MDG
  *  ch.14 — `jetLancer('cascadeEnBande')` par contributeur). Garde-fou 40 pas (crises/événements possibles).
  *  `await tick()` reprend le jeton de reprise (`programmer`, 0 ms) d'un applier surfacé isolément
- *  (Ouragan/Prière — `seaVoyageFlow.ts`), comme un vrai clic UI l'espacerait. */
+ *  (Ouragan/Prière — `voyageEnMer/`), comme un vrai clic UI l'espacerait. */
 const tick = async (): Promise<void> => { banc.avancer(0); };
 
 async function runOneSeaDay(vues: CascadeStep[] = []): Promise<string[]> {
@@ -349,7 +349,7 @@ describe('#29 Activités en mer (MDG 15 l.266-306)', () => {
 
 /** Draine la CASCADE de vente au port (le choix `vendre` au port, dernier reliquat #275/#274 — Ragot → acheteur
  *  → Marchandage, chacun un `openRoll` séparé enchaîné via `chainStep`/`programmer(…, 0)`, patron
- *  `seaVoyageFlow.ts` `merDesertion`) : un `tick()` par itération reprend le jeton d'une étape
+ *  `voyageEnMer/` `merDesertion`) : un `tick()` par itération reprend le jeton d'une étape
  *  déférée, comme un clic UI l'espacerait. */
 async function drainPortSellCascade(): Promise<void> {
   for (let i = 0; i < 30; i++) {

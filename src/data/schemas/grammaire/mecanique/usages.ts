@@ -3,16 +3,11 @@ import { z } from 'zod';
 import { listeCle } from '../collection-cle';
 import { outillageSchema } from '../outillage';
 import { structureDuDomaine } from '../interne/domaine';
-import {
-  cibleEtendueSchema,
-  consumableDurationSchema,
-  difficultySchema,
-  enumNomme,
-  formulaSinSchema,
-  formuleSansTirageSchema,
-  periodeDeDoseSchema,
-  preparationSchema,
-} from '../valeurs';
+import { cibleEtendueSchema } from '../valeurs/plages';
+import { consumableDurationSchema, periodeDeDoseSchema } from '../valeurs/durees';
+import { difficultySchema } from '../valeurs/difficulte';
+import { enumNomme, preparationSchema } from '../valeurs/enums';
+import { formulaSinSchema, formuleSansTirageSchema } from '../valeurs/formules';
 import { idDe, ref, refs, specDe } from '../ref';
 import { CIBLE_D_APPARTENANCE } from '../sousListes';
 import { conditionSurLaVue, conditionDeLectureSchema } from './conditions';

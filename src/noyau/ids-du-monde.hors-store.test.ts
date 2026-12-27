@@ -12,7 +12,7 @@ import { listerDossier } from '../../scripts/guards/lib/lister.mjs';
 import { describe, expect, it } from 'vitest';
 import { chargerLaSave, creerPartie, etatInitialDuJeu, exporterLaSauvegarde, lireSave, snapshotSave, type EtatDeJeu, type SaveGame } from './index';
 import { appliquerLInstantane, instantaneDeLaCoop } from './coop';
-import { itemFromTrappingById } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
 import { createHero } from '../engine/character';
 import type { Combatant } from '../engine/types';
 import { ouvrirLaPartie, nouvelEntete } from '../hote/partieDeTest';

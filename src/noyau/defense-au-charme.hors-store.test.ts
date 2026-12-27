@@ -22,7 +22,7 @@ import { combatAdvanceBlocked } from './combatGate';
 import { DUEL_4E, DUEL_5E, MORSURE, combatDeLElan, herosDeLElan } from './elanDuDuel.testkit';
 import { initialNet } from './etat';
 import { fenetreDeDefense } from './fenetreDeDefense';
-import { zonesDeLEcran } from '../hote/ecran';
+import { zonesDeLEcran } from '../hote/ecran/ensemble';
 import { fenetreDuCombat } from '../hote/fenetreDeCombat';
 import { fenetreADessiner } from '../hote/gestes';
 import { projeter } from '../hote/projection';

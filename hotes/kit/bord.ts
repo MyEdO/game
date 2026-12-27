@@ -3,7 +3,7 @@
  * semaine en mer ; à droite l'état du navire et ce que la journée jouera, la station du héros choisi, ou ce que chacun
  * engage dans la semaine ; au bandeau, qui l'on affecte. Chaînes HTML que dessine `bord.css`.
  */
-import type { ZonesDeLEcran } from '../../src/hote/ecran';
+import type { ZonesDeLEcran } from '../../src/hote/ecran/zones';
 import type { Bouton, Element, Entite, Formulaire, Saisie } from '../../src/hote/elements';
 import { bandeauDesHeros } from './bandeau';
 import { CADRES, aLaPlace, cartoucheAuTitre, colonneAuxPlaces, ecran, place } from './ecran';

@@ -10,7 +10,7 @@ import { exemplaireCede, type DemandeDeTroc } from './merchantFlow';
 import { garanti } from '../lib/garanti';
 import type { Combatant } from '../engine/types';
 import { withBourseMoney } from '../engine/bourse';
-import { itemFromTrappingById } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { fromBrass } from '../engine/money';
 import { ouvrirLeBanc } from './banc.testkit';

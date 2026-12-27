@@ -5,7 +5,7 @@ import raceSource from '../data/races.json';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { ligneDuHeros } from '../data/schemas/catalogue/porteurs';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
-import { schema as schemaDesRaces } from '../data/schemas/defs/races';
+import { schema as schemaDesRaces } from '../data/schemas/defs/personnages/races';
 import { createHero } from '../engine/character';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { statutTenu } from '../engine/social';

@@ -5,7 +5,7 @@
  */
 import { describe, it, expect } from 'vitest';
 import { emptyScene, type Dialogue, type Scene } from './monde/scene';
-import { addDialogueNode, removeDialogueNode, renameDialogue, renameDialogueNode } from './sceneEdit';
+import { addDialogueNode, removeDialogueNode, renameDialogue, renameDialogueNode } from './sceneEdit/dialogues';
 import { validateScene } from './validateScene';
 import { LIVRE_DE_SCENE, LIVRE_DU_PERSONNAGE, PERSONNAGE_DE_SCENE } from './monde/sceneCatalogue.testkit';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';

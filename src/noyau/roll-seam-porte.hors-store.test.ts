@@ -16,7 +16,7 @@ import { startCascade } from './cascade';
 import { ownsLocal } from './netOwnership';
 import { seatOwns } from './sieges';
 import { resetCadence, setCadence } from '../engine/cadence';
-import { WORLD_STEP_OWNER, type CascadeStep } from './pendings';
+import { WORLD_STEP_OWNER, type CascadeStep } from './pendings/cascade';
 import type { Combatant } from '../engine/types';
 import { cleDeFixture } from './noyau.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';

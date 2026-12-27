@@ -2,12 +2,9 @@
  * PROGRÈS d'un Test ÉTENDU après son jet (LDB 12 l.170-185 ; CRB 076 l.111-113) : UNE fonction par flux, lue par le
  * geste qui l'applique ET par la fenêtre qui l'annonce. Le pas est `extendedTestStep`.
  */
-import type {
-  PendingExtendedTest,
-  ExtendedTestRound,
-  CascadeStep,
-} from './pendings';
-import type { PendingActivity } from './interludeFlow';
+import type { PendingExtendedTest, ExtendedTestRound } from './pendings/testEtendu';
+import type { CascadeStep } from './pendings/cascade';
+import type { PendingActivity } from './interlude/activite';
 import {
   cibleDe,
   cibleDuTest,
@@ -128,7 +125,7 @@ export function progresDeLaSeance(
 }
 
 /** Progrès d'une Activité à Test étendu (Artisanat) après son jet, `null` sans cible. Lu par le
- *  résolveur (`interludeFlow`), la narration et la fenêtre. LDB 23 l.78, l.102 ; LDB 12 l.170-185 */
+ *  résolveur (`interlude/activite`), la narration et la fenêtre. LDB 23 l.78, l.102 ; LDB 12 l.170-185 */
 export function progresDActivite(pa: PendingActivity, cat: Catalogue = catalogueDuProcessus()): (ReturnType<typeof extendedTestStep> & { cible: number }) | null {
   if (pa.drTarget == null) return null;
   return { ...extendedTestStep(pa.drBefore ?? 0, { success: !!pa.success, sl: pa.sl, isDouble: pa.roll != null && isDoubleRoll(pa.roll) }, pa.drTarget, getTestPolicy(cat)), cible: pa.drTarget };

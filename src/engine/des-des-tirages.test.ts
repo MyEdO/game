@@ -3,7 +3,8 @@
 import { describe, expect, it } from 'vitest';
 import { applyOps, type GameOp, type OpsCtx } from './ops';
 import { demandesDeDes, tablesDepliees } from './faitsDOp';
-import { itemFromTrappingById, objetsAPrix } from './items';
+import { itemFromTrappingById } from './items/gabarit';
+import { objetsAPrix } from './items/inventaire';
 import { deitySkills } from './magic';
 import { idsDeTest } from './idsDeTest.testkit';
 import { combattantDeTest } from './combattantDeTest.testkit';

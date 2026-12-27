@@ -7,10 +7,10 @@ import { listProdFiles, scanFieldReads, fieldOwnership, groupByField, libererCac
 import { virtualProgram, VIRTUAL_ROOT } from '../../scripts/guards/lib/tsProgram.mjs';
 import { ciblesDeCatalogue, mesurerChampsDeSchema } from '../../scripts/guards/lib/schemaFieldConsumers.mjs';
 import { z } from 'zod';
-import { variantOf } from './schemas/grammaire/valeurs';
+import { variantOf } from './schemas/grammaire/valeurs/variantes';
 import { nommerChamps } from './schemas/grammaire/meta';
 import { detenteur } from '../lib/detenteur.testkit';
-import { propPoint3Schema } from './schemas/defs/props';
+import { propPoint3Schema } from './schemas/defs/scene/props';
 
 /**
  * Garde du rapport « consommateurs par champ » (#903 — `scripts/docs/build-field-consumers.mts`,
@@ -181,7 +181,7 @@ dictionnaire['merchantFamilies.json'].find(f => f.homonyme);`,
     const sources = {
       'src/data/a.json': '{"id":"a","lu":"oui"}',
       'src/vue.ts': `import a from './data/a.json'; export const vue = a as { id: string; lu: string };`,
-      'src/data/schemas/grammaire/valeurs.ts': `export type Variant = { when: { coeur?: string; blessures?: 'coeur' | 'aa'; rule?: string; equals?: boolean } };`,
+      'src/engine/variantes.ts': `export type VarianteReglee = { when: { coeur?: string; blessures?: 'coeur' | 'aa'; rule?: string; equals?: boolean } };`,
     };
     const session = virtualProgram(sources, { resolveJsonModule: true, allowSyntheticDefaultImports: true });
     try {
@@ -373,7 +373,7 @@ describe('cas fondateur #903 — qui lit TrappingRef.spec ?', () => {
   /**
    * `TrappingRef.spec` a DEUX lecteurs directs, un par ROLE : `resoudre`
    * (`src/engine/trappingChoices.ts`) qui reconduit la spec en résolvant un emplacement
-   * `qualityChoice`, et `gabaritSpecialise` (`src/engine/items.ts`) qui la matérialise sur l'`ItemInstance`
+   * `qualityChoice`, et `gabaritSpecialise` (`src/engine/items/gabarit.ts`) qui la matérialise sur l'`ItemInstance`
    * pour `itemFromTrappingRef` et `itemFromGive` — sans quoi la spécialisation se perd entre la dotation et le sac (#1463
    * L-ref-1). Le RENDU, lui, n'en est pas un : « base (spec) » passe par `refLabel`
    * (`src/data/index.ts`), SOURCE UNIQUE partagée par toute référence, son paramètre est un `RefDesignee` —
@@ -394,8 +394,8 @@ describe('cas fondateur #903 — qui lit TrappingRef.spec ?', () => {
       'TrappingRef.spec devrait avoir EXACTEMENT 2 lecteurs : la résolution de choix et la matérialisation'
         + `\nSites des lectures : ${sites}`,
     ).toEqual([
-      'src/engine/items.ts @gabaritSpecialise',
-      'src/engine/items.ts @gabaritSpecialise',
+      'src/engine/items/gabarit.ts @gabaritSpecialise',
+      'src/engine/items/gabarit.ts @gabaritSpecialise',
       'src/engine/trappingChoices.ts @resoudre',
     ]);
     expect(
@@ -545,7 +545,7 @@ const RAISONS_DES_ZEROS: Readonly<Record<string, string>> = {
   'DetailRecipe.timber': 'lu en Python par l’outillage de colombage (`scripts/personnage-3d/arete/colombage/donnees.py`)',
   'MaterialEntry.metalness': 'lu en Python par l’habillage et la revue des décors (`scripts/personnage-3d/habillage.py`, `scripts/personnage-3d/decor/revue.py`)',
   'MaterialEntry.palette': 'lu par l’hôte Godot, hors du corpus `src/` : `findTeinteById(…)?.palette` (`hotes/godot/pont/atelier.ts`, `hotes/godot/pont/composition.ts`)',
-  'MaterialEntry.vueDeDessus': 'lu hors du corpus `src/` : marqueur d’idempotence de la migration #1691 (`scripts/migrations/2026-09-07-1691-relief-en-donnee.mjs`), dont l’unicité se garde au schéma (`affinerDataset`, `src/data/schemas/defs/materials.ts`)',
+  'MaterialEntry.vueDeDessus': 'lu hors du corpus `src/` : marqueur d’idempotence de la migration #1691 (`scripts/migrations/2026-09-07-1691-relief-en-donnee.mjs`), dont l’unicité se garde au schéma (`affinerDataset`, `src/data/schemas/defs/scene/materials.ts`)',
   'MaterialEntry.roughness': 'lu en Python par l’habillage et la revue des décors (`scripts/personnage-3d/habillage.py`, `scripts/personnage-3d/decor/revue.py`)',
   'SourceRef.note': 'lu sur le JSON par les gardes de folio (`citedEntries`, `scripts/guards/lib/folioLineAlign.mjs` ; `scripts/guards/lib/folioIntegrity.mjs`)',
   'TerrainDef.bordDuMonde': 'lu par clé dynamique : rôle de terrain (`ROLES_DES_TERRAINS`, `porteurDuRole` et `electifsDuCatalogue`, `src/noyau/monde/terrain/index.ts`)',
@@ -555,7 +555,7 @@ const RAISONS_DES_ZEROS: Readonly<Record<string, string>> = {
   'WeaponGroupData.opposeSansMainSecondaire': 'lu par clé dynamique : marqueur `opposeSansMainSecondaire` (`porteLeMarqueur`, `opposeSansMainSecondaire`, `src/engine/weaponGroup.ts`)',
   'WeaponGroupData.poudre': 'lu par clé dynamique : marqueur `poudre` (`porteLeMarqueur`, `groupeAPoudre`, `src/engine/weaponGroup.ts`)',
   'WeaponGroupData.siege': 'lu par clé dynamique : marqueur `siege` (`porteLeMarqueur`, `groupeDeSiege`, `src/data/schemas/catalogue/objets.ts`)',
-  'WeaponGroupData.uneMainMonte': 'lu par clé dynamique : marqueur `uneMainMonte` (`porteLeMarqueur`, `weaponHands`, `src/engine/items.ts`)',
+  'WeaponGroupData.uneMainMonte': 'lu par clé dynamique : marqueur `uneMainMonte` (`porteLeMarqueur`, `weaponHands`, `src/engine/items/maniement.ts`)',
 };
 
 /** CLIQUET des champs du SCHÉMA ABSENTS du type TS de leur cible (divergence schéma↔type), hors clés

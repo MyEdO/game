@@ -11,7 +11,9 @@ import {
 import { doterLePorteur } from './bourse';
 import { totalDuDe, type SourceDeDes } from './dice';
 import { estDisponibiliteTestee } from './disponibilite';
-import { canauxDuDomaine, contexteDeNaissanceDObjet, itemFromTrappingById, resoudreLesDotations } from './items';
+import { canauxDuDomaine, itemFromTrappingById } from './items/gabarit';
+import { contexteDeNaissanceDObjet } from './items/naissance';
+import { resoudreLesDotations } from './items/dotations';
 import { estNeeEnPersonnage, profilDeLaBete, type Possession } from './possession';
 import { sizeFromTraits, type SizeCategory } from './size';
 import { isOptionalNote } from './statEntry';

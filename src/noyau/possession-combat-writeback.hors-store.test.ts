@@ -10,7 +10,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { finalizeBattle } from './combat/finDeCombat';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
-import { itemFromTrappingById } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
 import { testScene } from '../scenes/test-fixture';
 import { inBattleId, porteurParId } from './monde/combatants';
 import { projeterLaBete } from './monde/spawn';

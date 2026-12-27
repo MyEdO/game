@@ -6,7 +6,8 @@ import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.te
 import { COND, hasCondition } from '../engine/conditions';
 import type { AttackResult } from '../engine/combat';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { itemFromTrappingById, recomputeLoadout } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
+import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import { MANQUE_DE_TEST, TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import type { Coeur } from '../engine/modeleDeProgression';
 import type { Combatant, ItemInstance } from '../engine/types';

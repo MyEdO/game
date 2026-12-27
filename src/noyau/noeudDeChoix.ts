@@ -14,7 +14,7 @@ import { deployerLesOptions } from '../engine/optionsDuChoix';
 import type { Combatant } from '../engine/types';
 import { libelleDuCout } from './codex/humanize';
 import { metaDuPrix, refusDuPrix, resoudreLePrix, type MetaDuPrix, type PrixResolu } from './bourseFlow';
-import type { CascadeStep } from './pendings';
+import type { CascadeStep } from './pendings/cascade';
 
 export type NoeudDeChoix = Extract<Flow, { kind: 'choix' }>;
 export type OptionDuNoeud = NoeudDeChoix['options'][number];

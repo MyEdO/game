@@ -21,7 +21,7 @@ import { sceneLieu } from './restFlow';
 import { campaignStart, dayIndex, MINUTES_PER_DAY } from '../engine/clock';
 import { reglerLaPartie } from './reglesDeLaPartie.testkit';
 import { COND, stacks } from '../engine/conditions';
-import { applyEffects } from './combatEffects';
+import { applyEffects } from './effets/effets';
 import { lesDesA } from './battleRng.testkit';
 import type { Combatant } from '../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';

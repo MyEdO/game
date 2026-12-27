@@ -14,7 +14,7 @@ import { CIBLE_D_APPARTENANCE, DECLARABLE_PAR_UN_PORTEUR } from './sousListes';
 import { conditionSchema, hasConditionSchema, hasWhatSchema } from './mecanique/conditions';
 import { famillesConstruites } from './mecanique/familles';
 import { gameOpSchema } from './mecanique/opsRecursives';
-import { tablesDeCiblesSchema } from './valeurs';
+import { tablesDeCiblesSchema } from './valeurs/enums';
 import { descendre, ouverts, pasDeDonnee } from './descente';
 import { valeursDe } from './meta';
 import { DEFS_DE_DOCUMENT } from '../validate';

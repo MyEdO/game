@@ -16,7 +16,7 @@ import { combattantDeTest } from '../../engine/combattantDeTest.testkit';
 import { effectiveWeaponDamage } from '../../engine/weaponDamage';
 import { entreeDe } from '../../data/schemas/catalogue/catalogue';
 import { parserSousCatalogue } from '../../data/schemas/catalogue/references';
-import { schema as schemaDesGabarits } from '../../data/schemas/defs/creatureTemplates';
+import { schema as schemaDesGabarits } from '../../data/schemas/defs/creatures/creatureTemplates';
 import type { Combatant } from '../../engine/types';
 
 const FIXEES = ['intelligence', 'force-mentale', 'sociabilite'] as const;

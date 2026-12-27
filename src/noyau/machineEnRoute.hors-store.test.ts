@@ -13,7 +13,7 @@ import { lieuDeTest, regionDeTest } from '../engine/lieuDeTest.testkit';
 import type { Possession } from '../engine/possession';
 import type { TravelMode } from '../engine/travel';
 import type { Combatant, Difficulty } from '../engine/types';
-import { libelleDuMode } from '../hote/ecran';
+import { libelleDuMode } from '../hote/ecran/carte';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { lesDesA } from './battleRng.testkit';
 import { trajetsDepuis } from './carteEnVue';
@@ -21,7 +21,7 @@ import { avanceJusquAuGenre, draineCascade, draineEtapes } from './cascade.testk
 import { positionDuGroupe } from './compagnies';
 import { appliquerLIntentionDUnSiege } from './intentionsDeSiege';
 import { emptyScene, type Scene } from './monde/scene';
-import type { CascadeStep } from './pendings';
+import type { CascadeStep } from './pendings/cascade';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 import { devisDeTrajet, refusDeDepart } from './travelFlow';
 import type { MapRouteTrace, WorldMap } from './worldMap';

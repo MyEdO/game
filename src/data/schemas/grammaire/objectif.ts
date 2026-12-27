@@ -7,7 +7,7 @@
 import { z } from 'zod';
 import { nommerChamps, variante } from './meta';
 import { refs, type PorteeLocale } from './ref';
-import { rectDeCasesSchema } from './valeurs';
+import { rectDeCasesSchema } from './valeurs/plan';
 import { structureDuDomaine } from './interne/domaine';
 
 const DE_LA_RENCONTRE = { raison: 'l’objectif d’une rencontre, que seule la rencontre de la scène compose', ticket: 5215 } as const;

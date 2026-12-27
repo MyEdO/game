@@ -20,7 +20,7 @@ import { difficultyText } from './difficultyText';
 import { DEFENSE_LABEL, coupAApplique, coupAuJet, defenseRenoncable, type DefenseMode, type ModeDeDefenseArmee } from '../engine/combat';
 import { combatSubstitute } from '../engine/skillCombatApps';
 import { seuilDeReussite } from '../engine/tests';
-import { isUnarmed } from '../engine/items';
+import { isUnarmed } from '../engine/items/arme';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import { t } from '../i18n';
 import { libelleDuReglage } from './libelles';
@@ -29,7 +29,7 @@ import { shieldReactionCost, contreSurDefenseGagnee, contresEpuisees } from '../
 import { gesteDuReglage, type ChoixNomme } from './reglages';
 import type { ReglageDu, ReglagesDuJet } from './reglagesDuJet';
 import type { IdDeDefenseSubstituee } from './designations';
-import type { ReactionDeBouclier } from './pendings';
+import type { ReactionDeBouclier } from './pendings/test';
 import { bouclierDeLaDefense, reactionsDuBouclier, reactionSurDefenseGagnee } from './combat/porteBouclier';
 import { nomEnVue } from './visionDuGroupe';
 import { garanti } from '../lib/garanti';

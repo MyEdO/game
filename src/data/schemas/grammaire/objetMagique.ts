@@ -8,7 +8,11 @@ import { mecaniqueDe, passifsDe } from './mecanique/opsRecursives';
 import { REGIMES_DES_EFFETS_DECLENCHES } from './mecanique/regimes';
 import { ref, refs } from './ref';
 import { qualityRefSchema } from './reference';
-import { charKeySchema, critTableSchema, diceSpecSchema, enumNomme, genreDArmeSchema, weaponRangeSpecSchema } from './valeurs';
+import { charKeySchema } from './valeurs/profil';
+import { critTableSchema } from './valeurs/plages';
+import { diceSpecSchema } from './valeurs/des';
+import { enumNomme, genreDArmeSchema } from './valeurs/enums';
+import { weaponRangeSpecSchema } from './valeurs/armes';
 
 const admission = (raison: string, ticket = 740) => ({ raison, ticket });
 

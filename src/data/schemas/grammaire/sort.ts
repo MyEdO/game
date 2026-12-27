@@ -5,14 +5,10 @@
  */
 import { z } from 'zod';
 import { nommerChamps, nommerNoeud } from './meta';
-import {
-  enumNomme,
-  formuleAuDRSchema,
-  formuleSansTirageSchema,
-  maisonSchema,
-  spellDurationSchema,
-  exposureLevelSchema,
-} from './valeurs';
+import { enumNomme, exposureLevelSchema } from './valeurs/enums';
+import { formuleAuDRSchema, formuleSansTirageSchema } from './valeurs/formules';
+import { maisonSchema } from './valeurs/source';
+import { spellDurationSchema } from './valeurs/plages';
 import { conditionSchema, type Condition } from './mecanique/conditions';
 import { effetDeclencheDeManoeuvreSchema } from './mecanique/usages';
 import { executeesDe, flowSchema, mecaniqueDe } from './mecanique/opsRecursives';

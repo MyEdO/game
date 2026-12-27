@@ -19,13 +19,14 @@ import {
   type UsageVise,
 } from '../engine/consumables';
 import { catalogueDu } from '../engine/catalogueDu';
-import { ficheDObjetPorte, unitesDeLObjet } from '../engine/items';
+import { ficheDObjetPorte } from '../engine/items/naissance';
+import { unitesDeLObjet } from '../engine/items/inventaire';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
 import { evalCondition, type Condition, type ConditionCtx, type FlowTest } from '../engine/flowCore';
 import { resoudreFlowTest } from '../engine/decisionDuTest';
 import { conditionCtxDe } from './bourseFlow';
-import { preparationSchema, type PreparationId } from '../data/schemas/grammaire/valeurs';
+import { preparationSchema, type PreparationId } from '../data/schemas/grammaire/valeurs/enums';
 import { libelleDeValeur } from '../data/schemas/grammaire/meta';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { refusHorsDAction } from './refusDuTour';

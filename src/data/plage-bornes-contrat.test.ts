@@ -36,7 +36,8 @@ import { cheminsDeSchema } from '../../scripts/guards/lib/structuresLocales.mts'
 import { SCHEMA_DEFS } from './schemas/_registry.generated';
 import { SCHEMA_DEFS_SCENES } from './schemas/_registry-scenes.generated';
 import { defDe, descendre, enfantsDe, ouverts } from './schemas/grammaire/descente';
-import { detailRecipeSchema, plageOuverteSchema } from './schemas/grammaire/valeurs';
+import { detailRecipeSchema } from './schemas/grammaire/valeurs/variantes';
+import { plageOuverteSchema } from './schemas/grammaire/valeurs/plages';
 import { validateDataset } from './schemas/validate';
 import { collectionDuCatalogue } from './schemas/catalogue/catalogue';
 import { deDuTableauDeCouleur } from './schemas/catalogue/creation';

@@ -21,7 +21,7 @@ import { runCombatFlow } from './combat/triggeredTest';
 import { adversairesAIntimider, distraireFoes, resolveManeuver } from './combatManeuvers';
 import { alliesAPorteeDeVoix } from './monde/commandTeam';
 import { openCastOpposition } from './combat/incantation';
-import type { PendingCast } from './pendings';
+import type { PendingCast } from './pendings/incantation';
 import { drFixe, issue } from '../engine/tests.testkit';
 import type { TestResult } from '../engine/tests';
 import { catalogueDeTest, livreDe, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';

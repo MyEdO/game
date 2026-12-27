@@ -8,7 +8,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { findSpellById, findTraitById, type SpellData, type TraitData } from '../data';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
-import { schema } from '../data/schemas/defs/spells';
+import { schema } from '../data/schemas/defs/magie/spells';
 import { COND, stacks } from '../engine/conditions';
 import { dispellableSpellsOn, dissipateSpell } from '../engine/dispel';
 import { cibleLue, evalCondition, type Condition, type Flow } from '../engine/flowCore';

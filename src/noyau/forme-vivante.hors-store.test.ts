@@ -9,7 +9,7 @@ import { validateScene } from './validateScene';
 import { emptyScene, type Scene } from './monde/scene';
 import { flowFromEffects } from './monde/flow';
 import { emptyNarratif } from './monde/campaignNarratif';
-import type { DescRef } from '../data/schemas/grammaire/valeurs';
+import type { DescRef } from '../data/schemas/grammaire/valeurs/prose';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 
 const DESC_REF = {

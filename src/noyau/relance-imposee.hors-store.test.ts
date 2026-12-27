@@ -18,7 +18,7 @@ import { poserBattleRng } from './battleRng';
 import { jeterLeD100 } from './battleRng.testkit';
 import { frozenOpposedBatchStep, rollFrozenOpposedAttacker, runCombatFlow } from './combat/triggeredTest';
 import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
-import { runFlow } from './combatEffects';
+import { runFlow } from './effets/effets';
 import { combatReduit, heroDuDuel, MELEE } from './combatDeTest.testkit';
 import { applyAttackResult, doAttack } from './combat/enchainement';
 import { resolveAttack } from './combat/resolution';

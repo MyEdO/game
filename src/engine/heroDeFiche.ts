@@ -21,7 +21,10 @@ import {
 import { garanti } from '../lib/garanti';
 import { texteDeLaFaute, type FauteDeDonnee } from './fauteDeDonnee';
 import { carriereActuelle, designationsDeCarriere, refusDuParcours, talentsDuParcours, type ParcoursDeCarriere } from './pnjDeCarriere';
-import { contexteDeNaissanceDObjet, customTrapping, inventaireDesDotations, type DotationResolue } from './items';
+import { contexteDeNaissanceDObjet } from './items/naissance';
+import { customTrapping } from './items/don';
+import { inventaireDesDotations } from './items/armesDuPorteur';
+import { type DotationResolue } from './items/dotations';
 import { talentCharBonusById } from './talentEffects';
 import { apportsDesTalents } from './talentsPossedes';
 import type { FabriqueDId } from './fabriqueDId';

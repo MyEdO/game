@@ -9,7 +9,7 @@ import { ouvrirLeBanc } from '../noyau/banc.testkit';
 import { creditBourse } from '../noyau/bourseFlow';
 import { heroDuDuel } from '../noyau/combatDeTest.testkit';
 import { ouvrirLeMedecin } from '../noyau/medicFlow';
-import { zonesDeLEcran } from './ecran';
+import { zonesDeLEcran } from './ecran/ensemble';
 import type { Choix, Element } from './elements';
 import { fenetreADessiner } from './gestes';
 import { projeter } from './projection';

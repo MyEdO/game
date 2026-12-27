@@ -788,7 +788,7 @@
           "files": [
             "defauts-de-compilation.json"
           ],
-          "desc": "LES défauts du COMPILATEUR de scène (#1716) — ce que `buildScene` pose quand une section d'un `MapSpec` laisse le terrain implicite : sol du chemin de ronde et masse d'une `cells` d'enceinte (`src/noyau/mapSpec.ts`), tuile de pont d'une scène de bord (`buildBoardingScene`, `src/noyau/seaVoyageFlow.ts`). Objet unique, distinct des SEMENCES (créer une scène) — compiler une déclaration déjà écrite"
+          "desc": "LES défauts du COMPILATEUR de scène (#1716) — ce que `buildScene` pose quand une section d'un `MapSpec` laisse le terrain implicite : sol du chemin de ronde et masse d'une `cells` d'enceinte (`src/noyau/mapSpec.ts`), tuile de pont d'une scène de bord (`buildBoardingScene`, `src/noyau/voyageEnMer/abordage.ts`). Objet unique, distinct des SEMENCES (créer une scène) — compiler une déclaration déjà écrite"
         },
         {
           "files": [

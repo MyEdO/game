@@ -21,7 +21,7 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { MINUTES_PER_DAY } from '../engine/clock';
 import { garanti } from '../lib/garanti';
 import { engage } from './creation/engagement.testkit';
-import { applyEffects } from './combatEffects';
+import { applyEffects } from './effets/effets';
 import { touchActors } from './combatOrParty';
 import { detentionDe, estDetention, herosPlaces, placeDuHeros, videeParLaMort } from './compagnies';
 import { impunite, jugerLeTour, lieuxAPatrouiller } from './justiceDuTour';
@@ -31,7 +31,7 @@ import { emptyNarratif } from './monde/campaignNarratif';
 import { ecrireActeur } from './monde/combatants';
 import { chargerLaSave, lireSave, snapshotSave } from './persistance/save';
 import { checkPartyWiped } from './partyWipe';
-import { premierTour } from './tourDeCampagne';
+import { premierTour } from './tourDeCampagne/reglage';
 import {
   A,
   B,

@@ -24,7 +24,7 @@ import { applyCast, advanceTurn, maybeRunEnemyTurn } from './combat/enchainement
 import { checkBattleOver } from './combat/finDeCombat';
 import { alliesAuContactParmi } from './combat/surnombre';
 import { jouerLesFinsDEffet } from './combat/triggeredTest';
-import { butinDesVaincus, avantLesPertes, pertesDuCombat, vaincusADepouiller } from './combatEffects';
+import { butinDesVaincus, avantLesPertes, pertesDuCombat, vaincusADepouiller } from './effets/butin';
 import { draineCascade } from './cascade.testkit';
 import { combatReduit, donnerUnTourNeuf, heroDuDuel } from './combatDeTest.testkit';
 import { initialNet } from './etat';

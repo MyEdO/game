@@ -16,7 +16,8 @@ import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.te
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { souffleDuType } from '../engine/creatureAttacks';
-import { itemFromTrappingById, recomputeLoadout } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
+import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import { evaluateMissile, type CastResult } from '../engine/magic';
 import { applyOps, cleDeDe, type GameOp, type OpsCtx } from '../engine/ops';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';

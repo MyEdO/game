@@ -98,7 +98,7 @@ export const rollDice = (dc: DiceSpec, rng: RNG): number => totalDuDe(dc, roll(d
 export const formatDice = (dc: DiceSpec): string =>
   `${dc.n}d${dc.sides}${dc.fois !== undefined ? `×${String(dc.fois).replace('.', ',')}` : ''}${dc.plus ? avecSigne(dc.plus) : ''}`;
 
-/** Valeur authorée TIRÉE au dé (`tirageSchema`, `src/data/schemas/grammaire/valeurs.ts`). #1652 */
+/** Valeur authorée TIRÉE au dé (`tirageSchema`, `src/data/schemas/grammaire/valeurs/des.ts`). #1652 */
 export interface Tirage { dice: DiceSpec }
 /** Un nombre OU un tirage. */
 export type QuantiteTiree = number | Tirage;

@@ -21,12 +21,13 @@ import { garanti } from '../lib/garanti';
 import { memoParIdentite } from '../lib/memoParIdentite';
 import { t } from '../i18n';
 import type { TableStepDef } from './cascade';
-import { entreesDeLEmission, refusDOuvrirLeFlow } from './combatEffects';
+import { entreesDeLEmission } from './effets/journal';
+import { refusDOuvrirLeFlow } from './effets/effets';
 import { emitCombatEvent } from './combatEvents';
 import { noteEvent } from './evenementDuJour';
 import type { Jeu } from './etat';
 import type { Get, Set } from './flowTypes';
-import type { CascadeStepMeta } from './pendings';
+import type { CascadeStepMeta } from './pendings/etape';
 import { jouerLaRangee } from './rangeesDeTable';
 import { choiceStep, tableStep } from './rollSeam';
 import type { BuiltCascadeStep } from './stepBrand';
@@ -200,7 +201,7 @@ export function rangeeDeRencontreDuJour(s: Jeu & { catalogue: Catalogue }): Code
 }
 
 /** La FAMILLE des tables tirables du dé du jour : une table par face du dé de chaque cadence des modèles de progression ;
- *  les tables de rencontre sont celles de `tables.json` (`combatEffects.ts › tablesDeLOperation`). LDB 51 l.208 ;
+ *  les tables de rencontre sont celles de `tables.json` (`effets/etapes.ts › tablesDeLOperation`). LDB 51 l.208 ;
  *  CRB 076 l.183 */
 const tablesDuDeDuJour = memoParIdentite((_cat: Catalogue) => {
   const tables = new Map<string, TableStepDef>();

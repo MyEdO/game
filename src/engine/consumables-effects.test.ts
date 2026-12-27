@@ -11,7 +11,7 @@ import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest, idDeFixtureSousCatalogue, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { Combatant } from './types';
-import { itemFromTrappingById } from './items';
+import { itemFromTrappingById } from './items/gabarit';
 import { flattenFlow, type Flow, type EffectOp } from './flowCore';
 import { consumableOps, consommableDe } from './consumables';
 import { MINUTES_PER_DAY } from './clock';

@@ -16,7 +16,9 @@ import type { PresetPnj } from '../../data/schemas/defs-scenes/narratif';
 import { emptyNarratif } from '../monde/campaignNarratif';
 import { objetDeCampagne } from '../../scenes/fixtures/objetDeCampagne.testkit';
 import { emptyScene, type Dialogue, type EncounterDef, type Scene, type SceneEntity } from '../monde/scene';
-import { addEffectZone, addTrigger, avecLaValeurDuPorteur } from '../sceneEdit';
+import { addEffectZone } from '../sceneEdit/zonesDEffet';
+import { addTrigger } from '../sceneEdit/entrees';
+import { avecLaValeurDuPorteur } from '../sceneEdit/porteurs';
 import {
   avecLaValeur,
   champsDuFormulaire,
@@ -46,7 +48,7 @@ import { NATURE_DES_MOTIFS, estDeNature, type IdDeMotif, type IdDeMotifDe } from
 import type { NatureDeMotif } from '../../data/schemas/motifs/types';
 import { newEffect, newOp, valeurNeuveDe, variantesAChoisir } from '../valeursNeuves';
 import { givePossessionSchema, playSfxSchema } from '../../data/schemas/defs-scenes/effets';
-import { entree as entreeDePossession } from '../../data/schemas/defs/trappings';
+import { entree as entreeDePossession } from '../../data/schemas/defs/objets/trappings';
 import {
   ariteDuNoeud,
   bornesAuPoint,
@@ -94,8 +96,8 @@ import {
   estNomDeMeteo,
 } from '../../engine/ops';
 import { choixDeLaSpec, choixDeLaFeuilleDId, creatureSemee, findCreatureById, seaPerils } from '../../data';
-import { especeDApparenceSchema, tenueFermeeSchema } from '../../data/schemas/grammaire/valeurs';
-import { optionalEntrySchema } from '../../data/schemas/defs/creatures';
+import { especeDApparenceSchema, tenueFermeeSchema } from '../../data/schemas/grammaire/valeurs/objets';
+import { optionalEntrySchema } from '../../data/schemas/defs/creatures/creatures';
 import { trappingRefSchema } from '../../data/schemas/grammaire/reference';
 import { ajoutDEmpriseSchema } from '../../data/schemas/grammaire/bati';
 import { dialogueNodeSchema, dialogueSchema, encounterDefSchema, victoryConditionSchema } from '../../data/schemas/defs-scenes/scene';
@@ -786,7 +788,7 @@ describe('le formulaire d’une rencontre (#3606 M4b)', () => {
 });
 
 /** La saisie que l'hôte rend à chaque chemin des formulaires tirés du schéma (`FORMULAIRES`) de chaque porteur de
- *  `PORTEURS`, toutes branches ouvertes, sans valeur, comme le descend `elementsDuChamp` (`src/hote/editeur.ts`) :
+ *  `PORTEURS`, toutes branches ouvertes, sans valeur, comme le descend `elementsDuChamp` (`src/hote/editeur/`) :
  *  `variantes` d'une union nommée, puis chaque variante, `ajouter` ou `json` d'une liste, `ajouter` d'un record dont les clés sont posées
  *  (`clesPosees`), puis sa première entrée, ou `aucune` s'il n'en pose aucune ; d'un record à clé ouverte, son ajout,
  *  sa clé et son entrée neuve ; sinon

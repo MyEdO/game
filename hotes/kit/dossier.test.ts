@@ -10,7 +10,7 @@ import { ouvrirLeBanc } from '../../src/noyau/banc.testkit';
 import { lancerLeScenario } from '../../src/noyau/lancementDeScenario';
 import { lancementDuScenario } from '../../src/scenes/test-scenarios/_shared';
 import { scenario as voyageMaritime } from '../../src/scenes/test-scenarios/14-voyage-maritime';
-import { zonesDeLEcran } from '../../src/hote/ecran';
+import { zonesDeLEcran } from '../../src/hote/ecran/ensemble';
 import { fenetreADessiner } from '../../src/hote/gestes';
 import { projeter } from '../../src/hote/projection';
 

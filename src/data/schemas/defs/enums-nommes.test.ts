@@ -9,27 +9,27 @@
  */
 import { describe, it, expect } from 'vitest';
 import { valeursDe, libelleDeValeur } from '../grammaire/meta';
-import { equipeSchema } from '../grammaire/valeurs';
+import { equipeSchema } from '../grammaire/valeurs/enums';
 import {
   outcomeOnSchema,
   battleCondSchema,
   battleOutcomeTargetSchema,
   battleOutcomeScaleSchema,
   sceneKindSchema,
-} from './activities';
-import { phenomenonKindSchema, phenomenonTestSchema, saturationTierSchema } from './arcane-phenomena';
-import { drivingMishapOutcomeSchema } from './driving-mishap';
-import { drunkennessOutcomeSchema } from '../grammaire/valeurs';
-import { progressionModeSchema } from './naval-progression';
-import { missileBypassSchema } from './domains';
-import { waterAppliesToSchema, waterTableSchema } from './water-exposure';
-import { rigSchema } from './vehicles';
+} from './regles/activities';
+import { phenomenonKindSchema, phenomenonTestSchema, saturationTierSchema } from './magie/arcane-phenomena';
+import { drivingMishapOutcomeSchema } from './voyage/driving-mishap';
+import { drunkennessOutcomeSchema } from '../grammaire/valeurs/enums';
+import { progressionModeSchema } from './mer/naval-progression';
+import { missileBypassSchema } from './magie/domains';
+import { waterAppliesToSchema, waterTableSchema } from './voyage/water-exposure';
+import { rigSchema } from './voyage/vehicles';
 import { coteDeCoqueSchema } from '../grammaire/localisation';
-import { posteSideSchema } from '../grammaire/valeurs';
-import { attackKindSchema } from '../grammaire/valeurs';
-import { trappingCategorieSchema } from '../grammaire/valeurs';
-import { critTableSchema } from '../grammaire/valeurs';
-import { favorLevelSchema } from '../grammaire/valeurs';
+import { posteSideSchema } from '../grammaire/valeurs/plan';
+import { attackKindSchema } from '../grammaire/valeurs/enums';
+import { trappingCategorieSchema } from '../grammaire/valeurs/recolte';
+import { critTableSchema } from '../grammaire/valeurs/plages';
+import { favorLevelSchema } from '../grammaire/valeurs/recolte';
 import { roofProfileSchema } from '../defs-scenes/scene';
 import { entityKindSchema } from '../grammaire/entiteDeScene';
 import { windDirectionSchema } from '../defs-scenes/worldmap';

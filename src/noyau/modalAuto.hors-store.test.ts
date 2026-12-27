@@ -35,7 +35,7 @@ describe('Cadence — couverture & validité de la politique auto', () => {
   });
 
   it('JET_AUTO couvre tous les types de jet de cascade de combat', () => {
-    const jets: NonNullable<import('./pendings').CascadeStep['jet']>[] = [
+    const jets: NonNullable<import('./pendings/cascade').CascadeStep['jet']>[] = [
       'attaque', 'defense', 'test', 'incantation', 'desengagement', 'testEtendu', 'enfoncerLaPorte',
     ];
     for (const j of jets) expect(JET_AUTO[j], j).toBeDefined();

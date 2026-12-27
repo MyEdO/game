@@ -20,16 +20,17 @@ import { seedBattleRng } from './battleRng';
 import { routeTriggeredTest, bandeTriggeredTest, runCombatFlow, jouerLesFinsDEffet } from './combat/triggeredTest';
 import { journaliser } from './combatLog';
 import { avecLaCible } from './cibleDesignee';
-import type { PorteurDuFlow } from './pendings';
+import type { PorteurDuFlow } from './pendings/dialogue';
 import { combatConditionCtx } from './combat/flowEval';
 import { resoudreFlowTest } from '../engine/decisionDuTest';
-import { pushCombatStep, runFlow } from './combatEffects';
+import { pushCombatStep } from './effets/journal';
+import { runFlow } from './effets/effets';
 import { releveDeRound } from './triggeredEffects';
 import { faitsDuLieu } from './faitsDuLieu';
 import { draineCascade, poseLeMaximum, tomberLesDes } from './cascade.testkit';
 import { bakeConsumableFlow, dureeDeLUsage } from '../engine/consumables';
 import { runConsumable } from './consumableFlow';
-import { itemFromTrappingById } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
 import { decorHorsCombat, noeudsDeTest, porteDeMaladie, rendreMalade, nuitDuMalade, type Noeud } from './noeudsDeTest.testkit';
 import { miscastRowSource } from '../engine/miscast';
 import { LOCALISATIONS_DE_COUP, type ActiveEffect, type Combatant } from '../engine/types';
@@ -93,7 +94,7 @@ const consequenceSurLeSujet = (): string => JSON.stringify({
   destin: get().pendingFateSave,
   interlude: get().interlude,
   cascade: get().pendingCascade?.participants.map((p) => p.kind),
-// Les identifiants d'objet sont MINTÉS par un compteur de module (`newUid`, `engine/items.ts`) : deux
+// Les identifiants d'objet sont MINTÉS par un compteur de module (`newUid`, `engine/items/`) : deux
 // décors successifs n'en portent jamais les mêmes. C'est une IDENTITÉ, pas une conséquence — on la
 // neutralise, sinon deux courses du MÊME site différeraient toujours et le témoin ne mesurerait rien.
 }).replace(/\bit-\d+\b/g, 'it-#');

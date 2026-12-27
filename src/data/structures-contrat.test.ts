@@ -1591,7 +1591,7 @@ const SAISONS = (valeur: string) =>
 
 /** Une contrefaçon RE-TAPÉE dans le def du catalogue des cargaisons d'une racine (`schemas` = son dossier de schémas). */
 const reTape = (remplace: (source: string) => string) => (schemas: string) => {
-  const chemin = join(schemas, 'defs', 'cargoes.ts');
+  const chemin = join(schemas, 'defs/commerce/cargoes.ts');
   writeFileSync(chemin, remplace(readFileSync(chemin, 'utf8')), 'utf8');
 };
 
@@ -1601,7 +1601,7 @@ const NAGE_COMPOSEE = 'z.strictObject({ test: testFixeSchema, source: sourceRefS
 /** Une contrefaçon RE-TAPÉE dans `sea-perils.ts` d'une racine : le littéral de `tourbillonSwim` à plat, `cles` à la
  *  place du Test composé. */
 const reTapeLaNage = (cles: string) => (schemas: string) => {
-  const chemin = join(schemas, 'defs', 'sea-perils.ts');
+  const chemin = join(schemas, 'defs/mer/sea-perils.ts');
   const texte = readFileSync(chemin, 'utf8');
   if (texte.split(NAGE_COMPOSEE).length !== 2) throw new Error(`sea-perils.ts : \`${NAGE_COMPOSEE}\` introuvable ou ambigu, la contrefaçon ne se pose pas.`);
   writeFileSync(chemin, texte.replace(NAGE_COMPOSEE, `z.strictObject({ ${cles}, source: sourceRefSchema })`), 'utf8');

@@ -21,7 +21,7 @@ import { cleDeSite, ecartDuVolet, type Site } from '../../scripts/guards/lib/sto
 import { ecartDeRegeneration, texteEnPlace } from '../../scripts/guards/lib/stockDeSites.mjs';
 import { detenteur } from '../lib/detenteur.testkit';
 import { avanceEtapeCascade, cascadeDeTest } from './cascade.testkit';
-import type { CascadeStep } from './pendings';
+import type { CascadeStep } from './pendings/cascade';
 import type { Jeu } from './etat';
 import { cleDeFixture } from './noyau.testkit';
 

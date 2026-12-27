@@ -5,7 +5,7 @@
  * si bien qu'un homonyme se COMPOSE (`prop-ardoise` /
  * `toit-ardoise`) plutôt que de compter sur son domaine pour être séparable.
  *
- * Le fichier porte UNE forme d'entrée (schéma `schemas/defs/materials.ts`), dont la charge par `domain` fait du type de
+ * Le fichier porte UNE forme d'entrée (schéma `schemas/defs/scene/materials.ts`), dont la charge par `domain` fait du type de
  * sortie (`EntreeDe`, `src/data/schemas/datasets.ts`) une union DISCRIMINÉE. Les types nommés que les catalogues de rendu
  * consomment sont les membres de cette union, servis par `Extract` sur `domain`.
  *
@@ -15,7 +15,7 @@
  * (`gradeBetween`, `src/noyau/monde/relief.ts`).
  */
 import type { EntreeDe } from './datasets';
-import type * as materialsDef from './defs/materials';
+import type * as materialsDef from './defs/scene/materials';
 
 /**
  * Recette de DÉTAIL de surface, DONNÉE PURE portée par les defs d'apparence (`StructureAppearanceDef`,
@@ -92,7 +92,7 @@ export const PARTS_RELIEF = ['cliff', 'ramp', 'deck', 'pilier'] as const satisfi
 export const DOMAINES_MATIERE = ['prop', 'roof', 'relief', 'objet', 'couleur'] as const satisfies readonly (MaterialRef['domain'] | 'objet' | 'couleur')[];
 export type MaterialDomain = (typeof DOMAINES_MATIERE)[number];
 
-/** UNE entrée de `materials.json`, discriminée par `domain`, au type de son schéma (`schemas/defs/materials.ts`). */
+/** UNE entrée de `materials.json`, discriminée par `domain`, au type de son schéma (`schemas/defs/scene/materials.ts`). */
 export type MaterialEntry = EntreeDe<typeof materialsDef>;
 
 /** L'entrée d'un domaine donné — `MatiereDe<'roof'>` = `RoofMaterialDef`. */

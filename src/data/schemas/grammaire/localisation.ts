@@ -6,7 +6,13 @@ import { structureDuDomaine } from './interne/domaine';
 import { jetSchema, sujetDuJetSchema } from './mecanique/valeursDOp';
 import { metaDesChamps, nommerChamps, nommerNoeud } from './meta';
 import { recordDIds, ref } from './ref';
-import { difficultySchema, enumNomme, formulaSchema, hitLocationSchema, plageOuverteSchema, plageSchema, shipSizeSchema, tirageSchema } from './valeurs';
+import { difficultySchema } from './valeurs/difficulte';
+import { enumNomme } from './valeurs/enums';
+import { formulaSchema } from './valeurs/formules';
+import { hitLocationSchema } from './valeurs/armure';
+import { plageOuverteSchema, plageSchema } from './valeurs/plages';
+import { shipSizeSchema } from './valeurs/plan';
+import { tirageSchema } from './valeurs/des';
 
 /** Une rangée de la table de Localisation d'une forme de corps. LDB 13 l.137-145 ; LDB 76 l.15-29 */
 export const rangeeDeCorpsSchema = structureDuDomaine(nommerChamps(z.strictObject({ ...plageSchema.shape, loc: hitLocationSchema }), {

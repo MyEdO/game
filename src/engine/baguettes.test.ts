@@ -3,7 +3,8 @@
 import { describe, expect, it } from 'vitest';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { combattantDeTest } from './combattantDeTest.testkit';
-import { itemFromTrappingById, recomputeLoadout } from './items';
+import { itemFromTrappingById } from './items/gabarit';
+import { recomputeLoadout } from './items/armesDuPorteur';
 import { idsDeTest } from './idsDeTest.testkit';
 import { effectiveSpellRangeTiles, facteurDesSorts, formeDeLaZdE, porteeDeLaVisee, spellRangeTiles } from './magic';
 import type { Combatant, ItemInstance } from './types';

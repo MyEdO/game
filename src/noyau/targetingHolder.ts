@@ -13,7 +13,7 @@
  */
 import type { Jeu } from './etat';
 import type { HorsModalCoveredKey } from './modalArbiter';
-import type { CascadeStep } from './pendings';
+import type { CascadeStep } from './pendings/cascade';
 import { enchainementOuvert, sansCorps } from './slotsDeJet';
 
 type PendingCastEnCours = NonNullable<Jeu['pendingCast']>;

@@ -4,7 +4,10 @@
  * VDM 12 l.71-79
  */
 import { ecritureSur, refusDEcrire } from '../engine/lecture';
-import { contexteDeNaissanceDObjet, itemFromTrappingRef, recevoirLObjet, retirerLesUnites, unitesDeLObjet } from '../engine/items';
+import { contexteDeNaissanceDObjet } from '../engine/items/naissance';
+import { itemFromTrappingRef } from '../engine/items/gabarit';
+import { recevoirLObjet } from '../engine/items/reception';
+import { retirerLesUnites, unitesDeLObjet } from '../engine/items/inventaire';
 import { entreeDeFait, faitDePossession, objetPossede } from '../engine/faits';
 import { entreeDeConsequencePerdue, type EntreeDuJournal } from '../engine/journal';
 import { garanti } from '../lib/garanti';

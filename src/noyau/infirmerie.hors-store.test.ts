@@ -5,7 +5,7 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { EFFECT_HANDLERS, applyEffects } from './combatEffects';
+import { EFFECT_HANDLERS, applyEffects } from './effets/effets';
 import { sceneNpc } from './monde/sceneNpc';
 import { emptyScene, type Scene, type SceneEntity } from './monde/scene';
 import { presetDuNarratif } from './monde/resolveursDuNarratif';

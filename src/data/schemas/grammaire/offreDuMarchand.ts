@@ -1,4 +1,4 @@
-/** Les conditions de vente d'un marchand, à son archétype (`defs/merchants.ts`) et à sa surcharge de scène
+/** Les conditions de vente d'un marchand, à son archétype (`defs/commerce/merchants.ts`) et à sa surcharge de scène
  *  (`defs-scenes/scene.ts`). HEPG 09 l.5, l.103-120 */
 import { z } from 'zod';
 import { nommerChamps } from './meta';
@@ -7,7 +7,9 @@ import { listeSansCle } from './liste-sans-cle';
 import { qualityRefSchema } from './reference';
 import { ref, refs } from './ref';
 import { INSTANCIABLE_PAR_ID } from './sousListes';
-import { availabilitySchema, moneySchema, trappingCategorieSchema } from './valeurs';
+import { availabilitySchema } from './valeurs/enums';
+import { moneySchema } from './valeurs/monnaie';
+import { trappingCategorieSchema } from './valeurs/recolte';
 
 /** Qualités de Fabrication que porte au moins tout objet vendu, hors des catégories, des groupes et des objets que les
  *  `sauf…` nomment. HEPG 09 l.5 */

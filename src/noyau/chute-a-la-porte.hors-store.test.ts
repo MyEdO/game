@@ -4,26 +4,19 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { tableTotale } from '../lib/tableTotale';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import {
-  applyLeafOps,
-  applyEffectsLoot,
-  ouvrirChute,
-  runFlow,
-  checkTriggers,
-  confierLaSuite,
-  jouerFlowEntier,
-  pushCombatStep,
-  revealPurpose,
-  MAIN_RENDUE,
-  porterOpsCtx,
-  ctxRepris,
-} from './combatEffects';
+import { applyLeafOps, ouvrirChute, porterOpsCtx, ctxRepris } from './effets/ops';
+import { applyEffectsLoot, runFlow } from './effets/effets';
+import { checkTriggers } from './effets/declencheurs';
+import { confierLaSuite } from './effets/suites';
+import { jouerFlowEntier, MAIN_RENDUE } from './effets/marche';
+import { pushCombatStep, revealPurpose } from './effets/journal';
 import { runPureFlowLines } from './combat/flowEval';
 import { openSequence } from './rollSeam';
 import { buildAuthorPerilSteps } from './authorPerils';
-import { SEA_PERIL_INTERRUPT } from './seaVoyageFlow';
+import { SEA_PERIL_INTERRUPT } from './voyageEnMer/etat';
 import type { MapRoute } from './worldMap';
-import type { PendingCascade, Suite } from './pendings';
+import type { PendingCascade } from './pendings/cascade';
+import type { Suite } from './pendings/cloture';
 import { emptyScene, type Dialogue } from './monde/scene';
 import { effetDArgentDuGroupe } from './monde/flow';
 import type { Effect, Flow } from '../data/schemas/defs-scenes/effets';
@@ -1210,7 +1203,7 @@ describe('(xv) WALKER PUR : une op à DÉ y LÈVE — aucune magnitude tirée en
   // Un `fall` peut être AUTHORÉ hors du canal des Critiques de navire : passif de trait, effet
   // déclenché (`triggeredEffects.ts`). Ces chemins finissent au walker PUR, qui applique par
   // `applyOps` : la hauteur ET les Dégâts y tomberaient sans fenêtre. Même doctrine que le nœud
-  // `test` (`combatEffects.ts`, walker pur) : le walker REFUSE en nommant, il ne devine pas.
+  // `test` (`effets/`, walker pur) : le walker REFUSE en nommant, il ne devine pas.
   const victime = (): Combatant => marin('ott', { station: 'greement' } as Partial<Combatant>);
   const flowFall = (): Flow => ({
     kind: 'effet', effet: { type: 'ops', ops: [{ op: 'fall', hauteur: { table: { id: 'tomberDuGreement' } } } as unknown as GameOp], on: 'target' },

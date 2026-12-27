@@ -56,7 +56,7 @@ import { reglerLesGages, repasPayes } from './gages';
 import { suivreLesAffiches } from './recrutement';
 import { noterLesExploitations } from './exploitations';
 import { payerLeTravail } from './travailDesCompagnies';
-import { WORLD_STEP_OWNER } from './pendings';
+import { WORLD_STEP_OWNER } from './pendings/cascade';
 import {
   etapeResumee,
   ouSeTient,
@@ -97,7 +97,7 @@ import {
   type LotDeVivres,
 } from '../engine/provisions';
 import { coqueVisee, faitsDesVivres, navireVise } from './navireOps';
-import { persistHullWounds } from './seaVoyageFlow';
+import { persistHullWounds } from './voyageEnMer/coque';
 import { rendreLesAvaries } from './reparationEnRoute';
 import { peutTenter, testValue } from '../engine/skills';
 import { estUnAnimal, HEAL_SKILL, SOIN_AUX_ANIMAUX } from '../engine/healing';
@@ -113,7 +113,8 @@ import {
   finDEffet,
   suivreLaSuspension,
 } from '../engine/conditions';
-import { prisesEntieres, recomputeLoadout, retirerLesUnites } from '../engine/items';
+import { prisesEntieres, retirerLesUnites } from '../engine/items/inventaire';
+import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import {
   type CastPenalty,
   type Combatant,

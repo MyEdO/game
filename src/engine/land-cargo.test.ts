@@ -29,7 +29,7 @@ import { lieuDeTest } from './lieuDeTest.testkit';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { schema } from '../data/schemas/defs/land-cargo';
+import { schema } from '../data/schemas/defs/commerce/land-cargo';
 import { catalogueDeTest, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 
 const seq = (...vals: number[]): RNG => desEnSuite(vals, { boucle: true, borne: true });

@@ -29,7 +29,7 @@ import {
 } from './humanize';
 import { CHAR_LABELS, HIT_LOCATION_LABELS, montantAffiche } from '../../engine/types';
 import { lignesSocialesDeLaPsy } from '../../engine/skills';
-import { giveTrappingLabel } from '../../engine/items';
+import { giveTrappingLabel } from '../../engine/items/don';
 import { deDeLaTableTiree, facesDuDe, fourchette } from '../../engine/tables';
 import { statName } from '../../engine/statEntry';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
@@ -40,7 +40,7 @@ import { cibleDeRef, libelleDeCible } from '../../engine/psych/ciblage';
 import { traitOctroye } from '../../engine/psych/opsPsy';
 import { t } from '../../i18n';
 import { libelleDeValeur } from '../../data/schemas/grammaire/meta';
-import { contexteDeTestSchema, genreDArmeSchema } from '../../data/schemas/grammaire/valeurs';
+import { contexteDeTestSchema, genreDArmeSchema } from '../../data/schemas/grammaire/valeurs/enums';
 
 /** La rangée Codex d'une op : un lien vers sa fiche, ou sa phrase. */
 type RangeeDOp = Extract<CodexRow, { t: 'ref' | 'text' }>;

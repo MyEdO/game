@@ -18,7 +18,8 @@
  */
 import { readFileSync, existsSync } from 'node:fs'
 import { relative, resolve } from 'node:path'
-import { parUnitesDeCode, listerDossier, listerArbre } from '../guards/lib/lister.mjs'
+import { parUnitesDeCode, listerArbre } from '../guards/lib/lister.mjs'
+import { modulesDeDefs } from '../gen-registry.mjs'
 import * as ts from 'typescript/ast'
 import { SymbolFlags } from 'typescript/sync'
 import { loadSource, firstSentence, jsdocRole } from './lib/jsdocUnion.mjs'
@@ -268,7 +269,7 @@ function renduDuProgramme(session) {
    *  liste PAR PALIER de sévérité). Le def dit le CHAMP, le `.json` dit combien d'entrées l'exercent. */
   const PORTEURS = (() => {
     const out = []
-    for (const f of listerDossier(DEFS).filter((f) => f.endsWith('.ts') && !f.includes('.test.'))) {
+    for (const f of modulesDeDefs(DEFS)) {
       const chemin = `${DEFS}/${f}`
       const { text, sf } = charger(chemin)
       if (!/\bpassive\b/.test(text)) continue

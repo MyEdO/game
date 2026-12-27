@@ -21,7 +21,7 @@ import { parserSousCatalogue } from '../../data/schemas/catalogue/references';
 import { effetsDeSortSchema } from '../../data/schemas/grammaire/sort';
 import type { Flow } from '../../data/schemas/defs-scenes/effets';
 import type { Combatant } from '../../engine/types';
-import type { CascadeStep } from '../pendings';
+import type { CascadeStep } from '../pendings/cascade';
 
 let banc: Banc;
 const get = () => banc.getState();

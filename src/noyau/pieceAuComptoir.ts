@@ -23,7 +23,7 @@ import { essaiDUnMembre, type EssaiDeLArticle } from './comptoirEnVue';
 import type { Jeu } from './etat';
 import type { Get, Set as Ecrire } from './flowTypes';
 import { conclureLaPrise } from './interactionsDExploration';
-import { etapesDeLaCommande } from './interludeFlow';
+import { etapesDeLaCommande } from './interlude/ouvrages';
 import {
   contexteDAchat,
   destinatairesDesAchats,
@@ -36,10 +36,20 @@ import {
 import { semainesDeCreation } from './opsDIntermede';
 import { refuserGeste } from './refusVisible';
 import { facesMoyennes, sourceAuxFaces } from './rollSeam';
+import { acheveSansCapacite, commandeDOuvrage, prixDeLArtefactCommande } from './verdictsDInterlude/objetCompose';
+import { activiteDOuvrage } from './verdictsDInterlude/accueil';
+import { activitesDeLEntree } from './verdictsDInterlude/offre';
 import {
-  acheveSansCapacite, activiteDOuvrage, activitesDeLEntree, brouillonDe, capacitesDeLOuvrage, commandeDOuvrage, flowDeLActivite, groupesDeLArtisan, opsDuFlow, ouvrageACommander, ouvrageCompose, prixDeLArtefactCommande, refusDeLArtefact, seCommandeEnArtefact,
+  brouillonDe,
+  capacitesDeLOuvrage,
+  groupesDeLArtisan,
+  ouvrageACommander,
+  ouvrageCompose,
+  refusDeLArtefact,
+  seCommandeEnArtefact,
   type CompositionDActivite,
-} from './verdictsDInterlude';
+} from './verdictsDInterlude/composition';
+import { flowDeLActivite, opsDuFlow } from './verdictsDInterlude/cibles';
 
 type ActiviteDeLaPiece = ActivityDef & { flow: NonNullable<ActivityDef['flow']> };
 

@@ -13,7 +13,7 @@ export function findTableEntry<T extends { min: number; max: number }>(table: re
 export const deDivise = (de: number, diviseur: number | undefined): number => (diviseur === undefined ? de : Math.ceil(de / diviseur));
 
 /**
- * Lookup PARTAGÉ d'une table à PALIERS (`palierSchema`, `src/data/schemas/grammaire/valeurs.ts`) —
+ * Lookup PARTAGÉ d'une table à PALIERS (`palierSchema`, `src/data/schemas/grammaire/valeurs/plages.ts`) —
  * SOURCE UNIQUE du « plus haut palier atteint » : la rangée de plus grand `seuil` ≤ `valeur`,
  * indépendante de l'ordre d'authoring. `undefined` sous le plus bas palier : le repli est celui de
  * l'appelant, qui le nomme. PUR.

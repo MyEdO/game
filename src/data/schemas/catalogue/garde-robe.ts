@@ -3,7 +3,7 @@
  * les pièces que revêt un objet porté (#3456), et la tenue d'une carrière ou de son culte (#5408).
  */
 import { collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from './catalogue';
-import { cleDHabille, type HabilleDEnsemble, type PieceId } from '../defs/garde-robe';
+import { cleDHabille, type HabilleDEnsemble, type PieceId } from '../defs/apparence/garde-robe';
 import { localisationsDeLoc } from '../../../engine/classementDeTrait';
 import type { HitLocation } from '../../../engine/types';
 import { memoParIdentiteEtDeps } from '../../../lib/memoParIdentite';

@@ -7,7 +7,7 @@ import { buildActorView } from '../engine/actorView';
 import { evalCondition } from '../engine/flowCore';
 import { stacks } from '../engine/conditions';
 import { effectiveMovement } from '../engine/encumbrance';
-import { totalEncumbrance } from '../engine/items';
+import { totalEncumbrance } from '../engine/items/charge';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { spawnEnemy } from './monde/spawn';

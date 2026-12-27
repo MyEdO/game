@@ -15,7 +15,7 @@
  * (comparaison `DR ≥ NI`) et son miroir déterministe `castLandProbability`.
  */
 
-import type { SourceRef } from '../data/schemas/grammaire/valeurs';
+import type { SourceRef } from '../data/schemas/grammaire/valeurs/source';
 
 /** Sens d'arrondi d'une division — le RAW le CHIFFRE à chaque fois, et il DIVERGE d'un porteur à
  *  l'autre (`VDM 12` folio 162 : au supérieur ; `VDM 14 l.437` et l.489 : à l'inférieur). */

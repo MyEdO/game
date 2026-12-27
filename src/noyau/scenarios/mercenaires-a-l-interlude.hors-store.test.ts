@@ -7,7 +7,7 @@ import { catalogueDuBanc, ouvrirLeBanc, type Banc } from '../banc.testkit';
 import { avanceEtapeCascade, draineCascade } from '../cascade.testkit';
 import { bourse, participant, pratiquer, tirerSansEffet } from '../interlude.testkit';
 import { lesDesA } from '../battleRng.testkit';
-import { coutDeReputation } from '../verdictsDInterlude';
+import { coutDeReputation } from '../verdictsDInterlude/periode';
 import { lancerLeScenario } from '../lancementDeScenario';
 import { validateScene } from '../validateScene';
 import { idsDeTest } from '../../engine/idsDeTest.testkit';

@@ -5,7 +5,7 @@ import { fermerLaTable, table, verbe } from './hote.testkit';
 import { lireLeFichier, rejouer } from './partieTexte';
 import { catalogueDeLaPartie } from '../../src/hote/contenu';
 import type { FabriqueDId } from '../../src/engine/fabriqueDId';
-import { recomputeLoadout } from '../../src/engine/items';
+import { recomputeLoadout } from '../../src/engine/items/armesDuPorteur';
 import type { Combatant } from '../../src/engine/types';
 import type { Jeu } from '../../src/noyau/etat';
 import { arena } from '../../src/noyau/mapSpec';

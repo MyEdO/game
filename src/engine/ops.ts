@@ -116,14 +116,9 @@ import type { TermeDeBareme } from './modeleDeProgression';
 import type { ConditionDuTest } from '../data/schemas/grammaire/mecanique/tests';
 import type { SujetDuJet } from '../data/schemas/grammaire/mecanique/valeursDOp';
 import { refCouvre, type Id, type RefDesignee } from '../data/schemas/grammaire/ref';
-import {
-  perSLSchema,
-  effetDurableSchema,
-  type EnvironnementDeScene,
-  type MatiereDObjet,
-  type NatureDInfluence,
-  type PreparationId,
-} from '../data/schemas/grammaire/valeurs';
+import { perSLSchema } from '../data/schemas/grammaire/valeurs/plages';
+import { effetDurableSchema, type EnvironnementDeScene, type NatureDInfluence, type PreparationId } from '../data/schemas/grammaire/valeurs/enums';
+import { type MatiereDObjet } from '../data/schemas/grammaire/valeurs/armure';
 import { libelleDeValeur } from '../data/schemas/grammaire/meta';
 import type { FormuleParDR, fenetreDeDeterminationSchema, senseSchema } from '../data/schemas/grammaire/mecanique/valeursDOp';
 import type { GameOp, OpPassive } from '../data/schemas/grammaire/mecanique/typesDesOps';
@@ -249,41 +244,35 @@ import {
 } from './fortune';
 import { acquerirTalent, refKey } from './careerSlots';
 import { acquisAPerdre, acquisDesigne, acquisTires, choixDesAcquis, designation, oterLAcquis, recevoirLAcquis } from './acquisPerdus';
+import { maxEncumbrance } from './items/charge';
+import { contexteDeNaissanceDObjet, fixeeALaMain, type ContexteDeNaissanceDObjet } from './items/naissance';
+import { exemplaireSansEffet, leverDeLExemplaire, itemFromGive, giveTrappingLabel } from './items/don';
 import {
-  maxEncumbrance,
-  contexteDeNaissanceDObjet,
-  exemplaireSansEffet,
-  leverDeLExemplaire,
   damageArmour,
   detruireLesPieces,
   piecesADetruire,
   userLArmure,
   armureAUser,
   endommagerLEquipementPorte,
-  sertAuPorteur,
-  itemFromGive,
-  giveTrappingLabel,
-  recomputeLoadout,
   attacherLaMutation,
-  weaponItem,
-  activeLoadout,
-  recevoirLObjet,
   armuresAUser,
   detruireLObjetVise,
   objetsDissous,
   viderLesContenants,
-  refusDOter,
-  lacherLaTenue,
-  lierLaRetenue,
-  recevoirEnMainLibre,
-  armeNaturelleAccordee,
-  armeDeLaMain,
-  estUneVraieArme,
-  fixeeALaMain,
-  ganteletRetient,
-  objetDeSlot,
-  objetTenu,
-  uidDArme,
+  objetsVisables,
+  deLaMatiereVisee,
+  enVersionMetallique,
+} from './items/usure';
+import { sertAuPorteur } from './items/port';
+import { recomputeLoadout, armeDeLaMain, estUneVraieArme, ganteletRetient, objetDeSlot, uidDArme, talentAltereLesArmes } from './items/armesDuPorteur';
+import { weaponItem, objetTenu, estLieAUnDomaine, sertLeDomaine } from './items/gabarit';
+import { activeLoadout, casesDeMain } from './items/lots';
+import { recevoirLObjet, recevoirEnMainLibre, mainLibrePour, prendreEnMain } from './items/reception';
+import { refusDOter } from './items/mecanisme';
+import { lacherLaTenue, objetEtContenu, quitterLePort, detruireLArmeTenue, retirerLePoste } from './items/lacher';
+import { lierLaRetenue } from './items/retenue';
+import { armeNaturelleAccordee } from './items/mainsNues';
+import {
   objetLePlusPrecieux,
   objetsAPerdre,
   valeurDeLObjet,
@@ -294,27 +283,12 @@ import {
   isolerDuLot,
   retirerLesUnites,
   unitesDeLObjet,
-  estLieAUnDomaine,
-  paIgnoresParLaTouche,
-  type ContexteDeNaissanceDObjet,
-  type JetPourToucher,
-  type TrappingResolver,
-  talentAltereLesArmes,
   maintenirLesPieces,
-  objetEtContenu,
-  quitterLePort,
-  casesDeMain,
-  mainLibrePour,
-  prendreEnMain,
   multiplierLeLot,
-  objetsVisables,
   poserLEtatDeLObjet,
-  sertLeDomaine,
-  detruireLArmeTenue,
-  retirerLePoste,
-  deLaMatiereVisee,
-  enVersionMetallique,
-} from './items';
+} from './items/inventaire';
+import { paIgnoresParLaTouche, type JetPourToucher } from './items/armure';
+import { type TrappingResolver } from '../data/schemas/trappings.types';
 import { ouvrageAmeliore, ouvrageAAmeliorer } from './activities';
 import { ecrireLeGrimoire, type ChampDuGrimoire } from './grimoire';
 import { itemCapability } from './capabilities';
@@ -541,7 +515,7 @@ export type TermeDeDR = { sl: true | 'incantation' };
 /** VALEUR LIÉE dans la portée d'un Flow : `{tire, de}` la DÉFINIT, `{tire}` la RELIT. Toutes sont liées
  *  UNE fois au départ du Flow et substituées par leur valeur (`lierLesTirages`, `engine/flowCore.ts`) avant
  *  toute évaluation ; les dés d'une définition passent par la porte des dés de monde
- *  (`noyau/combatEffects.lierLaSuite`). MDG 15 l.245. Lue non liée, elle lève. */
+ *  (`noyau/effets/ops.lierLaSuite`). MDG 15 l.245. Lue non liée, elle lève. */
 export type TermeLie = { tire: string; de?: Formula };
 
 /** La grammaire d'une quantité, paramétrée par les termes de jet qu'elle admet (`J`). */
@@ -1442,7 +1416,7 @@ export interface OpsCtx {
    *  `indice` que lui inspire le lot `ctx` de l'auteur `auteurId`, ou l'auteur lui-même à `source` (op `beginPsych`). Sans crochet
    *  (moteur pur), l'op reste inerte. LDB 21 l.25, l.54-56 ; VDM 10 l.556 */
   onFrayeur?: (cible: Combatant, frayeur: { kind: string; indice: number; source?: Extract<GameOp, { op: 'beginPsych' }>['source'] }, auteurId: string, ctx: OpsCtx) => EntreeDuJournal[];
-  /** Branché par la couche state (`noyau/combatEffects.crochetDeLOccupant`) : JOUE les ops de l'occupant des objets de `cible` qui
+  /** Branché par la couche state (`noyau/effets/ops.crochetDeLOccupant`) : JOUE les ops de l'occupant des objets de `cible` qui
    *  portent la Qualité `ctx.source`. Sans crochet (moteur pur), l'op reste inerte. ADE II 04 l.179 */
   onOccupant?: (op: OpDeLOccupant, cible: Combatant, ctx: OpsCtx) => EntreeDuJournal[];
   /** Branché par la couche state (`noyau/combat/perteHorsCoup.crochetsDeBlessure`) : MET LE FEU à la coque `coque`, `n` États d'une
@@ -1781,7 +1755,7 @@ export const OPS_CTX_GELES = [
 ] as const;
 /** PAR RÉFÉRENCE : des Combattants — leur ID voyage, l'état les redonne (`actorIn`/`coqueParId`). */
 export const OPS_CTX_PAR_REFERENCE = ['caster', 'victime', 'hull', 'crew'] as const;
-/** REBÂTIS à la reprise par un chemin NOMMÉ (`noyau/combatEffects.ctxRepris`) : la fabrique d'ids et le catalogue de la partie,
+/** REBÂTIS à la reprise par un chemin NOMMÉ (`noyau/effets/ops.ctxRepris`) : la fabrique d'ids et le catalogue de la partie,
  *  le nom des individus, le résolveur d'objets et les hooks de Corruption (`noyau/corruptionFlow.crochetsDeCorruption`), de perte hors coup, d'Avantage
  *  et du sol, qui reçoivent leur cible en argument (`onOpposingAdvantage` sur le porteur `caster`), et les dés eux-mêmes (relus sur les étapes
  *  sœurs — jamais recopiés). */
@@ -5123,7 +5097,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         // `ralentitLAssaut` : par `budgetDeCharge` ; `invisibleJusquAuTir` : par `pieceInvisible` ;
         // `demasquerLeFaux` : par `demasqueLeFaux` (`engine/fauxEtMorts.ts`) ; `chatieLesProfanateurs` : par `chatierLeProfanateur`.
         // `echecDuSortHostile` : lu par `seuilsContreLeSort` (`noyau/combat/hitModifiers.ts`).
-        // `briseALaPlaceDeLArmure` : lu par `subirLeDommage` (`engine/items.ts`).
+        // `briseALaPlaceDeLArmure` : lu par `subirLeDommage` (`engine/items/usure.ts`).
         // `tailleEnForceOpposee` : lu par `issuesSelonLaTaille` ; `initiativeContre` : par `initiativeEnCombat` ;
         // `sentinelle` : par `sentinelleQuiAlerte` (`noyau/combat/sentinelle.ts`) ;
         // `sonEtouffe` : passif d'aura, lu par `sonParvient` (`engine/voix.ts`).

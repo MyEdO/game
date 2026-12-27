@@ -24,7 +24,7 @@ import { join } from 'node:path';
 import { isValidFormula } from '../engine/ops';
 import { ICON_DEFS } from './schemas/icons';
 import { OP_DEFS } from './schemas/grammaire/mecanique/opsRecursives';
-import { sinPointsSchema } from './schemas/grammaire/valeurs';
+import { sinPointsSchema } from './schemas/grammaire/valeurs/formules';
 import { ACTIVITIES } from './index';
 import { ruleDef } from '../engine/policy';
 import { listerDossier } from '../../scripts/guards/lib/lister.mjs';

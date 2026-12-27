@@ -36,7 +36,7 @@ import {
 } from './collection-cle';
 import { descendre, enfantsDe, ouverts, pasDeDonnee } from './descente';
 import { champsDeChoix } from './choixDeCreation';
-import { schema as schemaDesTailles } from '../defs/sizes';
+import { schema as schemaDesTailles } from '../defs/creatures/sizes';
 import { idDe, ref, type PorteeLocale } from './ref';
 import { conditionSchema } from './mecanique/conditions';
 import { estListeSansCle, listeSansCle } from './liste-sans-cle';

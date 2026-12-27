@@ -11,7 +11,7 @@ import { tableStep } from '../noyau/rollSeam';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { buildScene } from '../noyau/mapSpec';
 import { t } from '../i18n';
-import { zonesDeLEcran } from './ecran';
+import { zonesDeLEcran } from './ecran/ensemble';
 import { fenetreDuCombat } from './fenetreDeCombat';
 import { fenetreADessiner } from './gestes';
 import { projeter } from './projection';

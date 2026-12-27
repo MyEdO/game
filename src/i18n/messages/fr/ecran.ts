@@ -369,7 +369,7 @@ export const ecran = {
   'ecran.rapide.actions': 'Actions',
   'ecran.rapide.echange': 'Déjà en {n} : les deux cases s’échangent',
   'ecran.rapide.changer': 'Une case pleine se change d’un appui long ou d’un clic droit.',
-  // Le nom court de la pastille d'une offre par candidat (`offresDuCombat`, `src/hote/ecran.ts`), par id d'action.
+  // Le nom court de la pastille d'une offre par candidat (`offresDuCombat`, `src/hote/ecran/tour.ts`), par id d'action.
   'ecran.offre.rechargement': 'Recharger',
   'ecran.offre.munition': 'Munition',
   'ecran.offre.soins': 'Soigner',
@@ -682,7 +682,7 @@ export const ecran = {
   'ecran.creation.suivant': 'Suivant',
   'ecran.creation.engager': 'Engager',
   'ecran.creation.garder': 'Garder',
-  // L'éditeur de carte (`src/hote/editeur.ts`, #3508) : ses outils, leurs options, les couches, l'historique,
+  // L'éditeur de carte (`src/hote/editeur/`, #3508) : ses outils, leurs options, les couches, l'historique,
   // l'enregistrement, l'état.
   'ecran.editeur.outils': 'Outil',
   'ecran.editeur.outil.select': 'Sélection',
@@ -1303,7 +1303,7 @@ export const ecran = {
   'ecran.proprietaire.aucun': 'l’hôte',
   'ecran.proprietaire.tous': 'tous',
   'ecran.proprietaire.sansNom': 'un porteur sans nom',
-  // Le corps de la fenêtre qui tient la main (`src/hote/ecran.ts`) : qui agit contre qui, chaque partie de ses jets.
+  // Le corps de la fenêtre qui tient la main (`src/hote/ecran/`) : qui agit contre qui, chaque partie de ses jets.
   'ecran.attaque.cible': 'Cible : {cible}',
   'ecran.jet.base': 'base {base}',
   'ecran.jet.choisirLaRangee': 'Choisir la rangée',
@@ -2213,7 +2213,7 @@ export const ecran = {
   'ecran.incantation.risque': '{chance} % de risque',
   'ecran.incantation.dr': '{restant} DR sur {surplus}',
   'ecran.incantation.cibles': 'Cibles supplémentaires : {designees} / {capacite}, à cliquer sur la carte',
-  // Entre deux aventures (`interludeEnVue`, `src/hote/ecran.ts`).
+  // Entre deux aventures (`interludeEnVue`, `src/hote/ecran/`).
   'ecran.repit.quotaPaye': '{nom} paiera {montant} de quota à « {sorte} » à la clôture de l’interlude.',
   'ecran.repit.dettePayee': '{nom} verse {payee} à ses créanciers.',
   'ecran.repit.detteEntiere': '{nom} doit encore {reste} à ses créanciers et ne peut rien verser.',

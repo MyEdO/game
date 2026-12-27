@@ -62,7 +62,7 @@ import {
 } from '../engine/combat';
 import { collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { regimeDesBlessures } from '../engine/regimeDesBlessures';
-import { isUnarmed } from '../engine/items';
+import { isUnarmed } from '../engine/items/arme';
 import { isInanimate, toucheeDOffice } from '../engine/structures';
 import { etatNonCumulable, hasCondition } from '../engine/conditions';
 import { isVehicle } from '../engine/coque';

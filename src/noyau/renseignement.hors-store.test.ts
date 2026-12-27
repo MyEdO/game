@@ -11,7 +11,7 @@ import { compagnieParId } from './compagnies';
 import type { Jeu } from './etat';
 import { gardeEnVue } from './gardeEnVue';
 import { garnisonsAApprendre, gardesSues, nombresDits, observatrice, ordreDeGrandeur } from './renseignement';
-import { ordreDeLIA } from './tourDeCampagne';
+import { ordreDeLIA } from './tourDeCampagne/forces';
 import { A, B, CONQUERANTS, D, jouerLesOps, poserSous } from './tourDeCampagne.testkit';
 
 sousLesFactionsDeTest();

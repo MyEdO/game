@@ -4,7 +4,7 @@
  */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
-import type { RoleDansLaPoursuite } from '../data/schemas/grammaire/valeurs';
+import type { RoleDansLaPoursuite } from '../data/schemas/grammaire/valeurs/poursuite';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { COND, hasCondition, poserLEtat, resserrerLEtreinte } from '../engine/conditions';
 import { spellOps } from '../engine/flowCore';
@@ -21,7 +21,7 @@ import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { avanceEtapeCascade, deAuDR, draineEtapes, type ChoisitCle, type PoseDe } from './cascade.testkit';
 import { ID_DE_LA_COMPAGNIE_DU_GROUPE } from './compagnies';
 import { porteurParId } from './monde/combatants';
-import type { CascadeStep } from './pendings';
+import type { CascadeStep } from './pendings/cascade';
 import { courseEnPointsOf, distanceDeLaCourse, ecartAuPlusProche, type CourseEnPoints, type DepartDuPlateau } from './poursuiteComplexe';
 import { adversaireDeCourse } from './pursuit.testkit';
 import { ouvrirLaPoursuite } from './pursuitFlow';

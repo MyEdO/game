@@ -2,8 +2,8 @@ import { REGLES_DE_MAGIE, REGLES_DES_FLUX, TABLES_DE_SURINCANTATION, type LivreD
 import localisation from '../data/localisation.json';
 import skills from '../data/skills.json';
 import { datasetDe } from '../data/schemas/datasets';
-import type * as localisationDef from '../data/schemas/defs/localisation';
-import type * as skillsDef from '../data/schemas/defs/skills';
+import type * as localisationDef from '../data/schemas/defs/combat/localisation';
+import type * as skillsDef from '../data/schemas/defs/personnages/skills';
 
 export const REGLES_D_INCANTATION: NonNullable<LivreDeTest['reglesOptionnelles.json']> = [
   {

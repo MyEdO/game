@@ -17,7 +17,7 @@ import { opsAuxDes } from '../engine/opsAuxDes.testkit';
 import { auxDes } from '../engine/maladie.testkit';
 import { applyContraction, diseaseTestModLines } from '../engine/disease';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { itemFromTrappingById } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
 import { castPenaltyMod } from '../engine/magic';
 import { opSansObjet, type GameOp, type OpsCtx } from '../engine/ops';
 import { applyRecoveryDay, journeesDeRepos, testDeRecuperation } from '../engine/rest';

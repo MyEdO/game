@@ -10,7 +10,7 @@ import { combatStakeRef, derivedStake, stakeRef } from '../data/schemas/catalogu
 import { dataLabel } from '../data/schemas/dataLabel';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import type { CourseComplexe, ObstacleDeCourse } from '../data/schemas/grammaire/poursuite';
-import type { RoleDansLaPoursuite } from '../data/schemas/grammaire/valeurs';
+import type { RoleDansLaPoursuite } from '../data/schemas/grammaire/valeurs/poursuite';
 import { catalogueDu } from '../engine/catalogueDu';
 import { carryOverState, sortieDeRencontre } from '../engine/persistence';
 import { comparerEn4e } from '../engine/combat';
@@ -19,7 +19,8 @@ import {
   avanceDeRuptureComplexe, avancerLesCoureurs, DR_DU_COUP_RECU, drDeProgression, environnementDe, epreuveDEpuisement, obstacleDevant, obstaclesPossibles,
   pointsDeDepart, pointsDeLaRangee, pointsParRound, rangeeDeProgression, type ObstaclePose, type PositionsDeCourse,
 } from '../engine/courseComplexe';
-import { itemLabel, retirerLesUnites } from '../engine/items';
+import { itemLabel } from '../engine/items/don';
+import { retirerLesUnites } from '../engine/items/inventaire';
 import { entreeDeCompte, entreeDeGeste, entreeDeJalon, type EntreeDuJournal } from '../engine/journal';
 import { nomDe } from '../engine/nom';
 import { maxBy } from '../engine/pick';
@@ -38,7 +39,8 @@ import { attelageDuTrajet } from './attelage';
 import type { CascadeApplier } from './cascade';
 import { risquerLEtrier } from './combat/etrier';
 import { etapeDeRecuperation, issueDeLaRecuperation } from './combat/recover';
-import { applyLeafOps, MAIN_RENDUE } from './combatEffects';
+import { applyLeafOps } from './effets/ops';
+import { MAIN_RENDUE } from './effets/marche';
 import { touchActors } from './combatOrParty';
 import {
   competenceDe, drDePoursuite, FIN_DE_POURSUITE, milieuxDeLaCourse, monture, mouvementDeCourse, mouvementPar, porteurs, rangeeDeCourse,
@@ -47,7 +49,8 @@ import {
 import type { Get, Set } from './flowTypes';
 import { ecrireActeur, porteurParId } from './monde/combatants';
 import { spawnEnemy } from './monde/spawn';
-import type { CascadeStep, Cloture, Suite } from './pendings';
+import type { CascadeStep } from './pendings/cascade';
+import type { Cloture, Suite } from './pendings/cloture';
 import {
   CONDUITE_D_ATTELAGE,
   DIFFICULTE_DE_REPRISE,

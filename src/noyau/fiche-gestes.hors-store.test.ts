@@ -14,7 +14,8 @@ import { refusDInventaire, refusDuBackground, refusDeRompreUneFaveur } from './v
 import { buildAdvancementView, changementVers, type TalentDesigne } from './monde/advancement';
 import { refusGestePossession, ciblesDEmbarquement } from './possessionsFlow';
 import { refusDeSoins } from './medicFlow';
-import { activeLoadout, itemFromTrappingById } from '../engine/items';
+import { activeLoadout } from '../engine/items/lots';
+import { itemFromTrappingById } from '../engine/items/gabarit';
 import { createHero } from '../engine/character';
 import { possessionLabel, type Possession } from '../engine/possession';
 import { dataLabel } from '../data/schemas/dataLabel';

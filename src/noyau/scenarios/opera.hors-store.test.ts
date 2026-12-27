@@ -7,7 +7,7 @@ import type { Effect, Flow } from '../../data/schemas/defs-scenes/effets';
 import { pathTo } from '../../noyau/monde/path';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from '../banc.testkit';
 import { poseLeMaximum, tomberLesDes } from '../cascade.testkit';
-import { applyEffects, runFlow } from '../../noyau/combatEffects';
+import { applyEffects, runFlow } from '../effets/effets';
 import { testAnnonce } from '../../noyau/dialogue';
 import { condCtx } from '../../noyau/bourseFlow';
 import { createHero } from '../../engine/character';

@@ -8,7 +8,7 @@ import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDesVents, DOMAINE_A, DOMAINE_B, SORT_A, SORT_COMMUN } from './ventsDeTest.testkit';
 import { combattantDeTest, type SurchargeDeCombattant } from './combattantDeTest.testkit';
 import { idsDeTest } from './idsDeTest.testkit';
-import { itemFromTrappingRef } from './items';
+import { itemFromTrappingRef } from './items/gabarit';
 import type { Combatant, ItemInstance } from './types';
 import { garanti } from '../lib/garanti';
 

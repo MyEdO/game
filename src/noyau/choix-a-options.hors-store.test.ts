@@ -11,7 +11,7 @@ import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { ouvrirLeBanc } from './banc.testkit';
 import { avanceEtapeCascade } from './cascade.testkit';
 import { runCombatFlow } from './combat/triggeredTest';
-import { runFlow } from './combatEffects';
+import { runFlow } from './effets/effets';
 import { meilleureOption, spellActionValue } from './monde/aiSpellValue';
 import type { NoeudDeChoix, OptionDuNoeud } from './noeudDeChoix';
 

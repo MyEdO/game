@@ -8,7 +8,7 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { clore, pratiquer, tirerSansEffet } from './interlude.testkit';
 import { draineCascade } from './cascade.testkit';
 import { avecLaPosition } from './compagnies';
-import { activiteDuVerbe } from './verdictsDInterlude';
+import { activiteDuVerbe } from './verdictsDInterlude/accueil';
 import { refusDuChoix } from './choixDeFenetre';
 import { fermetureDeLaValidation } from './validationDeFenetre';
 import { tableTotale } from '../lib/tableTotale';

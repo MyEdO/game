@@ -23,7 +23,7 @@ import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { garanti } from '../lib/garanti';
 import { ecrireActeur } from './monde/combatants';
 import { CONSCIENCE_PROFESSIONNELLE, contratDe, gagesHebdo, semaineCourante } from '../engine/gages';
-import { valeurDeLEquipement } from '../engine/items';
+import { valeurDeLEquipement } from '../engine/items/inventaire';
 import { joursParSemaine, MINUTES_PER_DAY } from '../engine/clock';
 import { bourseOf, setBourseBrass } from '../engine/bourse';
 import { fromBrass, statusBudgetBrass, toBrass, type Money } from '../engine/money';
@@ -34,7 +34,7 @@ import { faitsDe } from '../engine/faits';
 import { testScene } from '../scenes/test-fixture';
 import { buildScene } from './mapSpec';
 import type { EntreesDuBanc } from './banc.testkit';
-import type { CascadeStep } from './pendings';
+import type { CascadeStep } from './pendings/cascade';
 import type { IdDeCompagnie } from './designations';
 import { moralDeTest } from '../engine/moralDeTest.testkit';
 import {

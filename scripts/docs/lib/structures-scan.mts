@@ -27,9 +27,9 @@ import { estSuiteVitest } from '../../guards/lib/fichierVitest.mjs';
 //      AVANT que `members {entityId}` ne soit résolu).
 //   5. MESURE — occurrences de référence, formes de valeur, ops, enveloppe, orphelines, ambiguës.
 import { readFileSync } from 'node:fs';
-import { basename, join, relative } from 'node:path';
+import { basename, dirname, join, relative } from 'node:path';
 import { z } from 'zod';
-import { parUnitesDeCode, listerArbre, listerDossier } from '../../guards/lib/lister.mjs';
+import { parUnitesDeCode, listerArbre } from '../../guards/lib/lister.mjs';
 import { paquetsDuCommun } from '../../guards/lib/paquetsDuCommun.mjs';
 import { typeDuDocument } from '../../guards/lib/proseInline.mjs';
 import { REGISTRIES } from './cibles-registres.mjs';
@@ -239,7 +239,7 @@ const CONCEPTS_STRUCTURELS = CONCEPTS_CLASSABLES.filter((c) => c.exigeCandidatur
 
 /**
  * Ids des concepts structurels dont l'objet `o` porte TOUT le noyau en BORNE — un nombre, ou `null`
- * d'une bande OUVERTE (`plageOuverteSchema`, `src/data/schemas/grammaire/valeurs.ts`), au moins une
+ * d'une bande OUVERTE (`plageOuverteSchema`, `src/data/schemas/grammaire/valeurs/plages.ts`), au moins une
  * borne écrite. `dansTableau` dit
  * la POSITION du porteur : un concept qui déclare `candidatureHorsTableau` est candidat des deux
  * côtés, les autres restent bornés à l'élément de tableau. La liste vient du LEXIQUE (#842) — aucun
@@ -1768,20 +1768,22 @@ type LitteralDef = { def: string } & LitteralZod;
 export const DOSSIERS_DE_DEFS: readonly string[] = REGISTRIES.filter((r) => r.type === 'SchemaDef').map((r) => r.dir);
 
 /** Tous les littéraux d'objet zod des modules de `DOSSIERS_DE_DEFS`, avec leur `def:ligne`, leur champ et
- *  leurs clés. Le `def` est le BASENAME du module : deux modules homonymes de deux dossiers LÈVENT. */
+ *  leurs clés. Le `def` est le BASENAME du module : deux modules homonymes de deux dossiers qui portent un littéral LÈVENT. */
 function litterauxDefs(root: string, resoudre: Resolveur = resolveurDe(sourcesGrammaire(root))): LitteralDef[] {
   const out: LitteralDef[] = [];
   const dossierDu = new Map<string, string>();
   for (const dossier of DOSSIERS_DE_DEFS) {
     const dir = join(root, dossier);
-    const modules = listerDossier(dir, { absent: 'vide' }).filter((f) => estModule(f) && !estSuiteVitest(f));
+    const modules = listerArbre(dir, { absent: 'vide', filtre: (f) => estModule(f) && !estSuiteVitest(f) });
     for (const { fichier, sourceFile: sf } of analyserCorpus(modules.map((f) => ({ rel: join(dir, f), text: readFileSync(join(dir, f), 'utf8') })))) {
       const f = basename(fichier.rel);
+      const litteraux = sf ? litterauxZod(sf, sf, resoudre) : [];
+      if (!litteraux.length) continue;
+      const dossierDuModule = relative(root, dirname(fichier.rel));
       const deja = dossierDu.get(f);
-      if (deja !== undefined) throw new Error(`redéclarations : le module « ${f} » vit dans ${deja} ET dans ${dossier}, la clé \`def\` les confondrait.`);
-      dossierDu.set(f, dossier);
-      if (!sf) continue;
-      for (const lit of litterauxZod(sf, sf, resoudre)) out.push({ def: f, ...lit });
+      if (deja !== undefined) throw new Error(`redéclarations : le module « ${f} » vit dans ${deja} ET dans ${dossierDuModule}, la clé \`def\` les confondrait.`);
+      dossierDu.set(f, dossierDuModule);
+      for (const lit of litteraux) out.push({ def: f, ...lit });
     }
   }
   return out;

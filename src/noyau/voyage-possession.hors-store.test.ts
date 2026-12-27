@@ -25,7 +25,7 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { avecLeCalendrierDeFixture } from '../engine/profilsDeVoyageDeTest.testkit';
 import { etatInitialDuJeu } from './etat';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
-import { runSeaDay } from './seaVoyageFlow';
+import { runSeaDay } from './voyageEnMer/journee';
 import { buildStageSteps, etapeDeLEpreuve } from './travelPostes';
 import { startCascade } from './cascade';
 import { COND, poserLEtat } from '../engine/conditions';

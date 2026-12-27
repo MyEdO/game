@@ -7,7 +7,7 @@
  * ticket) : il dépense son Destin et passe ses Tests de fin de combat.
  */
 import type { EntreeDuJournal, RaisonDuRefus } from '../engine/journal';
-import { refusDeLancerLeCombat } from '../noyau/combatEffects';
+import { refusDeLancerLeCombat } from '../noyau/effets/refus';
 import { stepPrecision } from '../noyau/rollSeam';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { describe, it, expect } from 'vitest';

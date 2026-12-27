@@ -19,7 +19,7 @@ import { simulerAchatsDeProgression } from '../partyFlow';
 import { referenceDeLaPrise, type ReferenceDOption } from '../../engine/optionsDeCreation';
 import { prolongementManquant } from '../../engine/advancement';
 import { fabriqueLocale, type FabriqueDId } from '../../engine/fabriqueDId';
-import { unitesDeLObjet } from '../../engine/items';
+import { unitesDeLObjet } from '../../engine/items/inventaire';
 import { caracInitiale } from '../../engine/characteristics';
 import type { ParcoursDeCarriere } from '../../engine/pnjDeCarriere';
 import { CHAR_KEYS, type Combatant, type ItemInstance } from '../../engine/types';

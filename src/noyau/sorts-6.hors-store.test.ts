@@ -31,7 +31,8 @@ import { hasCondition, issuesDuTest, removeActiveEffects, stacks } from '../engi
 import { evalCondition } from '../engine/flowCore';
 import { elanFixe } from '../engine/elan.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { itemFromTrappingById, recomputeLoadout } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
+import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import type { CastResult } from '../engine/magic';
 import { incomingDamageNullified } from '../engine/mitigation';

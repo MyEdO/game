@@ -5,7 +5,9 @@
  */
 import type { FabriqueDId } from '../../engine/fabriqueDId';
 import { campaignStart, MINUTES_PER_DAY } from '../../engine/clock';
-import { contexteDeNaissanceDObjet, itemFromTrappingById, recomputeLoadout } from '../../engine/items';
+import { contexteDeNaissanceDObjet } from '../../engine/items/naissance';
+import { itemFromTrappingById } from '../../engine/items/gabarit';
+import { recomputeLoadout } from '../../engine/items/armesDuPorteur';
 import type { Combatant, ItemInstance, QualityInstance } from '../../engine/types';
 import { garanti } from '../../lib/garanti';
 import { buildScene } from '../../noyau/mapSpec';

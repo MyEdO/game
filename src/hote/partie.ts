@@ -46,7 +46,7 @@ import { composerLeJeu } from './catalogue';
 import { retenir } from './memoireDesGestes';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { CompositionDeclaree, Livre, LivreVide } from '../data/schemas/catalogue/composition';
-import { coeurSchema } from '../data/schemas/grammaire/valeurs';
+import { coeurSchema } from '../data/schemas/grammaire/valeurs/enums';
 
 /** Les cœurs de règles qu'une partie admet (`coeurSchema`), pour l'hôte qui offre leur choix. MyEdO/game#7000 */
 export const COEURS_DE_REGLES = coeurSchema.options;

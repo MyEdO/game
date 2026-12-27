@@ -15,7 +15,7 @@ import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { setCadence } from '../engine/cadence';
 import { EMPTY_FLOW } from '../engine/flowCore';
 import { applySurprise } from './combat/protection';
-import { runFlow } from './combatEffects';
+import { runFlow } from './effets/effets';
 import { rollBatchParticipant } from './cascade';
 import { lireLePorteur } from './soldeDuJet';
 import { deFixe } from '../engine/dice.testkit';

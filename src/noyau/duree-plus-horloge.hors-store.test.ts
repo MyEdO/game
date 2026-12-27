@@ -26,7 +26,7 @@ import { seatOwns } from './sieges';
 import { initialNet } from './etat';
 import { COND, projeterLesEtats } from '../engine/conditions';
 import type { ActiveEffect, Combatant } from '../engine/types';
-import type { CascadeStep } from './pendings';
+import type { CascadeStep } from './pendings/cascade';
 
 afterEach(() => { vi.restoreAllMocks(); });
 

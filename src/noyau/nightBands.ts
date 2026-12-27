@@ -17,7 +17,7 @@
  *  - abri → Exposition (l'abri décide du nombre de jets, `restFlow`) ;
  *  - vague N → vague N+1 d'Exposition (`nextExposureWave`) : la fabrique rappelée sur l'état d'après la vague N. LDB 18 l.328, l.332
  */
-import type { CascadeStep, BatchParticipant } from './pendings';
+import type { CascadeStep, BatchParticipant } from './pendings/cascade';
 import { easeDifficulty } from '../engine/tests';
 import type { Combatant, Difficulty } from '../engine/types';
 import type { Get, Set } from './flowTypes';

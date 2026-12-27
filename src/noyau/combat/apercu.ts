@@ -1,6 +1,6 @@
 import type { Jeu } from '../etat';
 import type { Get } from '../flowTypes';
-import type { PendingCast } from '../pendings';
+import type { PendingCast } from '../pendings/incantation';
 import type { Combatant, HitLocation, Weapon, Difficulty, LigneDeDR, LigneDeSource } from '../../engine/types';
 import { t as tr } from '../../i18n';
 import type { SubstitutionJetee, ModLine, DifficultyShown, DefenseMode, LignesDeDefense, ModeDeDefenseArmee, DerivationDeTouche } from '../../engine/combat';
@@ -37,7 +37,7 @@ import type { CibleMesuree } from '../../engine/tests';
 import { forceDuPorteur } from '../../engine/characteristics';
 import { auContactDeLaSerie } from '../monde/combatants';
 import { campOf } from '../../engine/relations';
-import { porteeDeTir } from '../../engine/items';
+import { porteeDeTir } from '../../engine/items/munitions';
 import { isOutOfAction, drDesEffets } from '../../engine/conditions';
 import { effectiveWeaponDamage } from '../../engine/weaponDamage';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';

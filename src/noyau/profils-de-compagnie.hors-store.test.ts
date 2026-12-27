@@ -12,7 +12,7 @@ import { chargerLaSave, lireSave, snapshotSave, type SaveGame } from './persista
 import { nommerLesRetraits } from './persistance/elagage';
 import { refusDuProfil, type ProfilDeCompagnie, type RecrueDuProfil } from './profilsDeCompagnie';
 import { ouvrirAuGroupe, rouvrirLaSauvegarde, type JeuOuvert } from '../hote/partie';
-import { formulaSchema } from '../data/schemas/grammaire/valeurs';
+import { formulaSchema } from '../data/schemas/grammaire/valeurs/formules';
 import { catalogueDeTest, MAINS_NUES_DE_TEST } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { t } from '../i18n';
 import { jeuBranche } from './branchement';

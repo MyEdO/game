@@ -16,7 +16,7 @@ import { catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './ba
 import { etapesDeContagion } from './contagion';
 import { lesDesA } from './battleRng.testkit';
 import { draineEtapes } from './cascade.testkit';
-import { applyEffects } from './combatEffects';
+import { applyEffects } from './effets/effets';
 import { openCombatEndCascade } from './combat/finDeCombat';
 import { avecLaCompagnie, reserveDuHeros } from './compagnies';
 import { calculerLePasDExposition, calculerLesTestsDExposition, exposer, groupeAuMemeLieu } from './expositionAMaladie';
@@ -24,7 +24,7 @@ import { arena } from './mapSpec';
 import { registerScene } from './monde/registreDesScenes';
 import type { Scene } from './monde/scene';
 import { openRestNight, type PendingRest } from './restFlow';
-import { WORLD_STEP_OWNER } from './pendings';
+import { WORLD_STEP_OWNER } from './pendings/cascade';
 import type { WorldMap } from './worldMap';
 
 const vide = catalogueDeTest({});

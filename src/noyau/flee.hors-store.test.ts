@@ -10,7 +10,7 @@ import { testScene } from '../scenes/test-fixture';
 import { fleeReachable } from './monde/path';
 import { emptyScene } from './monde/scene';
 import { stacks, hasCondition, COND } from '../engine/conditions';
-import { fleeBackstab, fleeTouche, fleeToucheDu } from './pendings';
+import { fleeBackstab, fleeTouche, fleeToucheDu } from './pendings/fuite';
 import { intentAllowedFor } from './netOwnership';
 import { modalOwnerOf } from './modalArbiter';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';

@@ -9,7 +9,8 @@ import type { Combatant } from '../engine/types';
 import type { Jeu } from './etat';
 import type { Scene } from './monde/scene';
 import { bordsDuDeploiement, poseDuScenario, scenarioDeLaRencontre, sceneDuScenario, type ObjetTire, type ScenarioDeBataille } from './scenariosDeBataille';
-import { refusDuReglageDuTour, type RencontreDuTour } from './tourDeCampagne';
+import { refusDuReglageDuTour } from './tourDeCampagne/rencontre';
+import { type RencontreDuTour } from './tourDeCampagne/etat';
 
 const LIEU = lieuDeTest('scenario-a');
 const [LA, LB] = ['compagnie-a', 'compagnie-b'];

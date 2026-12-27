@@ -33,12 +33,13 @@ import { appliquerIssueActivite } from './activityIssue';
 import { runCascadeImmediate, type TableStepDef } from './cascade';
 import { testDExposition } from './corruptionFlow';
 import { tenuParUnHumain } from './sieges';
-import { cloturer, comptePorteursDeSuite, confierLaSuite, MAIN_RENDUE } from './combatEffects';
+import { cloturer, comptePorteursDeSuite, confierLaSuite } from './effets/suites';
+import { MAIN_RENDUE } from './effets/marche';
 import type { EtatDeJeu, Jeu, MemoireDeCompagnie } from './etat';
 import { journalAvec } from './journal';
 import { memoireDeLaCompagnie } from './partDesCles';
 import type { IdDeCompagnie } from './designations';
-import type { CascadeStepMeta } from './pendings';
+import type { CascadeStepMeta } from './pendings/etape';
 import {
   avecLaCompagnie,
   compagnieDeLaPlace,
@@ -202,7 +203,7 @@ function fouillesOffertes(etat: Pick<EtatDuSite, 'closes' | 'surPiste'>, rangee:
 }
 
 /** Le lieu `lieu` porte-t-il un site qui offre encore une fouille : de rangée inconnue, ou dont la rangée connue
- *  (`siteIci`) en offre une (`fouillesOffertes`). Lu par le but `explorer` (`CANDIDATS`, `tourDeCampagne.ts`). PUR.
+ *  (`siteIci`) en offre une (`fouillesOffertes`). Lu par le but `explorer` (`CANDIDATS`, `tourDeCampagne/`). PUR.
  *  MyEdO/game#7014 */
 export function siteAFouiller(s: Pick<EtatDeJeu, 'sitesVisites'> & EtatDuLieuDuGroupe & Partial<CatalogueDeLaPartie>, lieu: MapPlace): boolean {
   const cat = catalogueDu(s);

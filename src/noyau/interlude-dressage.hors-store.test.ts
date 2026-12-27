@@ -20,7 +20,7 @@ import { clore, pratiquer, tirerSansEffet, expertDeTest } from './interlude.test
 import { emptyScene, type Scene } from './monde/scene';
 import { projeterLaBete } from './monde/spawn';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
-import { preJetDActivite } from './verdictsDInterlude';
+import { preJetDActivite } from './verdictsDInterlude/voiesDuTest';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { etatInitialDuJeu } from './etat';
 import { avecLaPosition } from './compagnies';

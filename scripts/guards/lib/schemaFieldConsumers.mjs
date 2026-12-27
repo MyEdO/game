@@ -473,7 +473,7 @@ export function mesurerChampsDeSchema(root, { definitions = SCHEMA_DEFS, program
       if (sortie) contrats.set(fichier.text, { path: [], type: checker.getTypeOfSymbolAtLocation(sortie, annotation), node: annotation })
     }
     const envelope = typeNomme('src/data/schemas/grammaire/document.ts', 'EnveloppeDocument')
-    const variant = typeNomme('src/data/schemas/grammaire/valeurs.ts', 'Variant')
+    const variant = typeNomme('src/engine/variantes.ts', 'VarianteReglee')
     const absent = [], counts = []
     // Le pas d'un type par une clé (`step`) : `getTypeOfSymbolAtLocation` sur un site qui n'est pas un identifiant rend le
     // type de la propriété quel que soit ce site ; il se demande une fois par type et par clé, au premier site du type.

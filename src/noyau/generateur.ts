@@ -4,7 +4,7 @@
  * `rollTableStep`. MyEdO/game#7489
  */
 import { lireLaTable, roulerDe, type TableStepDef } from './cascade';
-import type { CascadeTableDecl } from './pendings';
+import type { CascadeTableDecl } from './pendings/cascade';
 import type { SceneEntity } from './monde/scene';
 import type { PlaceService, ReposDAuberge } from './worldMap';
 import { makeRNG, plageNaturelle, type RNG } from '../engine/dice';

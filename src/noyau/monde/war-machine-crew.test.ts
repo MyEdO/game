@@ -6,7 +6,7 @@ import { describe, it, expect } from 'vitest';
 import { applyShipPostes } from './shipPostes';
 import { firedWeapon } from '../combat/arme';
 import { firedAttackBlock } from '../combat/environnement';
-import { hydratePoste } from '../../engine/items';
+import { hydratePoste } from '../../engine/items/postes';
 import type { Combatant, ShipPoste } from '../../engine/types';
 import type { Scene } from './scene';
 import type { JeuDuNoyau } from '../machinerieDuNoyau';

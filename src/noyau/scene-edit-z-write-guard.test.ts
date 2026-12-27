@@ -1,10 +1,9 @@
 import { describe, it, expect } from 'vitest';
-import { resolve } from 'node:path';
-import { entreeDe } from '../../scripts/guards/lib/sourceCorpus.mjs';
+import { readCorpus } from '../../scripts/guards/lib/sourceCorpus.mjs';
 import { scanSceneEditZWrites } from '../../scripts/guards/lib/sceneEditZWrite.mjs';
 
 /**
- * Garde-fou « écriture du z sur `sceneEdit.ts` » (#835 FU-1/FU-3) — la racine mesurée du ticket :
+ * Garde-fou « écriture du z sur `sceneEdit/` » (#835 FU-1/FU-3) — la racine mesurée du ticket :
  * 8 champs `z` existent au modèle (`Trigger.rect.z`, `restZones[].rect.z`, `SceneEffectZone.z`,
  * `SceneEntity.z`…) et l'éditeur n'en écrivait que 3, SILENCIEUSEMENT — rien ne cassait à la
  * compilation quand une primitive `addX`/`pasteX` poussait un élément frais sans paramètre `z`.
@@ -13,15 +12,13 @@ import { scanSceneEditZWrites } from '../../scripts/guards/lib/sceneEditZWrite.m
  * DOIT déclarer un paramètre `z`.
  */
 
-const SCENE_EDIT_PATH = resolve(__dirname, 'sceneEdit.ts');
-
-describe('garde-fou « écriture du z sur sceneEdit.ts » (AST, tolérance zéro)', () => {
-  it('aucune primitive exportée de sceneEdit.ts ne pousse dans une collection z-portante sans paramètre `z`', () => {
-    const findings = scanSceneEditZWrites(entreeDe(SCENE_EDIT_PATH).text);
+describe('garde-fou « écriture du z sur sceneEdit/ » (AST, tolérance zéro)', () => {
+  it('aucune primitive exportée de sceneEdit/ ne pousse dans une collection z-portante sans paramètre `z`', () => {
+    const findings = readCorpus(['src/noyau/sceneEdit']).flatMap(({ rel, text }) => scanSceneEditZWrites(text).map((f) => ({ ...f, rel })));
     expect(
       findings,
       'Primitive qui pousse dans une collection z-portante (entities/triggers/restZones/effectZones) ' +
-        `sans paramètre \`z\` — l'omission est SILENCIEUSE (#835) :\n${findings.map((f) => `${f.name} (scene.${f.prop}) L${f.line}`).join('\n')}`,
+        `sans paramètre \`z\` — l'omission est SILENCIEUSE (#835) :\n${findings.map((f) => `${f.rel}:${f.line} ${f.name} (scene.${f.prop})`).join('\n')}`,
     ).toEqual([]);
   });
 

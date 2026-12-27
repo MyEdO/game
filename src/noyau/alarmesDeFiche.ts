@@ -2,7 +2,7 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import type { Combatant } from '../engine/types';
-import { maxEncumbrance, totalEncumbrance } from '../engine/items';
+import { maxEncumbrance, totalEncumbrance } from '../engine/items/charge';
 import { mutationsComptees } from '../engine/corruption';
 import { activeSymptoms } from '../engine/passifsDeMaladie';
 import { afflictionsDe, isPsychAfflictionActive } from '../engine/psychology';

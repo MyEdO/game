@@ -13,7 +13,7 @@ import type { Season } from './travelStages';
 import type { PossessionLocation } from './possession';
 import { PA_PER_CO } from './money';
 
-/** Une entrée de catalogue de cargaison, au type de son schéma (`schemas/defs/cargoes.ts`) : une marchandise, ou un
+/** Une entrée de catalogue de cargaison, au type de son schéma (`schemas/defs/commerce/cargoes.ts`) : une marchandise, ou un
  *  MARQUEUR de la colonne Production/Produits de l'Index (« Commerce », « Minimum vital », « Subsistance »,
  *  `echangeable: false`), qui partage le vocabulaire des cargaisons sans disponibilité ni prix. MSRC 13 l.24-28 ;
  *  MSRC 13 l.80-91 ; MDG 15 l.321 ; MDG 15 l.420-436 */
@@ -80,7 +80,7 @@ export function tableDesCargaisons(
 }
 
 /** Cargaison ALÉATOIRE de la saison : au dé du document de la colonne (`tableDesCargaisons`), dont les rangées
- *  couvrent ce dé au parse (`defs/cargaisons-aleatoires.ts`). PUR. MDG 15 l.404 ; MSRC 13 l.69 */
+ *  couvrent ce dé au parse (`defs/commerce/cargaisons-aleatoires.ts`). PUR. MDG 15 l.404 ; MSRC 13 l.69 */
 export function rollSeasonalCargo(voie: Voie, saison: Season, lancer: LancerUnDe, cat: Catalogue = catalogueDuProcessus()): CargoDef {
   const table = tableDesCargaisons(voie, saison, cat);
   const { id } = findTableEntry(table.entries, lancer(deDeLaTableTiree(table)));

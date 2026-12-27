@@ -21,7 +21,7 @@ import { ownsLocal, humanControlled } from './netOwnership';
 import { seatOwns } from './sieges';
 import { seedBattleRng } from './battleRng';
 import { testScene } from '../scenes/test-fixture';
-import type { CascadeStep } from './pendings';
+import type { CascadeStep } from './pendings/cascade';
 import type { Combatant } from '../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { redigerLEntree } from '../hote/journal';

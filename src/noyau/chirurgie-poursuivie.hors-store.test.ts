@@ -20,10 +20,10 @@ import { nomDe } from '../engine/nom';
 import { testScene } from '../scenes/test-fixture';
 import { constaterLesMisesHorsDeCombat, finalizeBattle } from './combat/finDeCombat';
 import { jouerLEntretienDesRoundsEcoules } from './outOfCombatUpkeep';
-import { applyEffects } from './combatEffects';
+import { applyEffects } from './effets/effets';
 import { collectionDuCatalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
-import { file as fichierDesSorts } from '../data/schemas/defs/spells';
+import { file as fichierDesSorts } from '../data/schemas/defs/magie/spells';
 import type { EntreeVivante } from '../data/schemas/datasets';
 
 /** #5173 — la Chirurgie poursuivie à 0 Blessures : LDB 10 l.184 ; LDB 12 l.172 ; LDB 18 l.17, l.34, l.53 ; LDB 17 l.29-32 ;

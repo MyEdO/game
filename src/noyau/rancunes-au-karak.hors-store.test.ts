@@ -8,12 +8,13 @@ import { capterLesEntrees, catalogueDuBanc, ouvrirLeBanc, type Banc } from './ba
 import { avecLaPosition, placeDuHeros } from './compagnies';
 import { avanceEtapeCascade, jetSansEffet } from './cascade.testkit';
 import { clore, pratiquer } from './interlude.testkit';
-import { applyEffects, relireLesConditionsDEtat } from './combatEffects';
+import { applyEffects, relireLesConditionsDEtat } from './effets/effets';
 import { carnetEnVue } from './campagne';
 import { rollLine } from './ligneDeJet';
 import { emptyNarratif } from './monde/campaignNarratif';
 import { ecrireActeur } from './monde/combatants';
-import { refusDeLActivite, tableDIntermede } from './verdictsDInterlude';
+import { refusDeLActivite } from './verdictsDInterlude/apprentissage';
+import { tableDIntermede } from './verdictsDInterlude/tirage';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { createHero } from '../engine/character';

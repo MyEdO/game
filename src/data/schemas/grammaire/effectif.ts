@@ -7,7 +7,7 @@ import { listeCle } from './collection-cle';
 import { structureDuDomaine } from './interne/domaine';
 import { nommerChamps, nommerNoeud } from './meta';
 import { ref } from './ref';
-import { enumNomme } from './valeurs';
+import { enumNomme } from './valeurs/enums';
 
 /** Le nombre d'hommes d'une troupe. */
 export const nombreDHommesSchema = nommerNoeud(z.number().int().min(1), { nom: 'effectif' });

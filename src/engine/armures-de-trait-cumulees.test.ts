@@ -6,7 +6,8 @@ import { describe, expect, it } from 'vitest';
 import { catalogueDeTest, REGLES_DE_MAGIE, TABLES_DE_SURINCANTATION } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { armourPhysiqueAt, bypassedAP, paPortes, sourcesDuTraitA, userLePADuTrait } from './armourBypass';
 import { combattantDeTest } from './combattantDeTest.testkit';
-import { emptyArmour, userLArmure } from './items';
+import { emptyArmour } from './items/charge';
+import { userLArmure } from './items/usure';
 import { armourCastDRPenalty } from './magic';
 import type { TraitInstance } from './statEntry';
 

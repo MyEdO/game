@@ -12,7 +12,7 @@ import { REGIMES_DE_SCENE } from '../data/schemas/grammaire/mecanique/regimes';
 import { faitsDe } from '../engine/faits';
 import { redigerLEntree } from '../hote/journal';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { applyEffects } from './combatEffects';
+import { applyEffects } from './effets/effets';
 import { champsOfferts, choixDuNoeud, unionDuNoeud } from './codex/editFields';
 import { avecLaValeur } from './edition/formulaire';
 import { variantesAChoisir } from './valeursNeuves';

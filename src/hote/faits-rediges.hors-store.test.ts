@@ -12,7 +12,8 @@ import { revealToStep } from '../noyau/revealStep';
 import { refLabel, type Jeu } from '../noyau/index';
 import { contenu as contenuDuCommun } from '../scenes/fixtures/contenuDuCommun';
 import { nouvelEntete, ouvrirLaPartie } from './partieDeTest';
-import { gainsDuGroupe, zonesDeLEcran } from './ecran';
+import { gainsDuGroupe } from './ecran/fenetreDeJet';
+import { zonesDeLEcran } from './ecran/ensemble';
 import { projeter } from './projection';
 import { fenetreADessiner } from './gestes';
 import { catalogueDeLaPartie } from './contenu';
@@ -350,7 +351,7 @@ describe('la puce d’une conséquence de maladie, de soin, d’alcool, de priva
 /** La puce de ce qu'un héros apprend d'un objet : son badge, son estimation ou ses soupçons en détail. ADE II 04 l.45-52 ;
  *  LDB 59 l.41 */
 describe('la puce de ce qu’un héros apprend d’un objet (#6859)', () => {
-  /** MUTATION : détail `null` sur `evaluee` ou sur `meprise` (`ecran.ts`) — rouge. */
+  /** MUTATION : détail `null` sur `evaluee` ou sur `meprise` (`ecran/`) — rouge. */
   it('identifié et magique, évalué et estimé, méprise et ses soupçons : leur libellé, leur badge, leur détail, leur ton', () => {
     const [q1, q2] = collectionDuCatalogue('qualities', catalogueDuBanc());
     const epee = { id: 'epee', nom: fixtureText('Épée') };

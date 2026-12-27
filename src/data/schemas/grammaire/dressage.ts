@@ -10,7 +10,8 @@ import { nommerChamps } from './meta';
 import { ref, refOuSpec } from './ref';
 import { specialisationDeDressageSchema } from './reference';
 import { CIBLE_D_APPARTENANCE } from './sousListes';
-import { difficultySchema, dureeEnJoursSchema } from './valeurs';
+import { difficultySchema } from './valeurs/difficulte';
+import { dureeEnJoursSchema } from './valeurs/durees';
 import { structureDuDomaine } from './interne/domaine';
 
 /** La voie de plus que le Dressage ouvre aux bêtes d'un Groupe : la discipline qu'elle apprend, sa Compétence, le Talent

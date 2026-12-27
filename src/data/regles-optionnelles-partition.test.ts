@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import regles from './reglesOptionnelles.json';
-import { file } from './schemas/defs/reglesOptionnelles';
+import { file } from './schemas/defs/regles/reglesOptionnelles';
 import { validateDataset } from './schemas/validate';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
 

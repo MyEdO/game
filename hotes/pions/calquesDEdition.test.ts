@@ -2,7 +2,7 @@
 import { afterEach, expect, it, vi } from 'vitest';
 import { emptyNarratif, emptyScene, ouvrirLEdition } from '../../src/noyau/index';
 import type { ProjetDEdition } from '../../src/noyau/sceneEditLecture';
-import { jouerDansLEdition } from '../../src/hote/editeur';
+import { jouerDansLEdition } from '../../src/hote/editeur/gestes';
 import { calquesDEdition } from './calquesDEdition';
 
 function ouvrir(document: string, scene = 'cour') {

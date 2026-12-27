@@ -9,15 +9,12 @@ import { catalogueDeTest, idDeFixtureSousCatalogue, livreDe, type LivreDeTest } 
 import { bandesDe, findTrappingEnVente, trappingsEnVente } from './schemas/catalogue/objets';
 import { trappingsInstanciables } from './schemas/catalogue/trappingsInstanciables';
 import type { Catalogue } from './schemas/catalogue/catalogue';
-import {
-  armuresSousLesRegles,
-  cocherLesDotationsRecues,
-  equipConflicts,
-  itemFromTrappingById,
-  itemsEncumbrance,
-  paParMatiereA,
-  wornArmourPoints,
-} from '../engine/items';
+import { armuresSousLesRegles, equipConflicts } from '../engine/items/armesDuPorteur';
+import { cocherLesDotationsRecues } from '../engine/items/reception';
+import { itemFromTrappingById } from '../engine/items/gabarit';
+import { itemsEncumbrance } from '../engine/items/charge';
+import { paParMatiereA } from '../engine/items/usure';
+import { wornArmourPoints } from '../engine/items/armure';
 import { metalAPAt, nonMetalTypedAPAt } from '../engine/armourBypass';
 import { couvre } from '../engine/casesDeCarriere';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';

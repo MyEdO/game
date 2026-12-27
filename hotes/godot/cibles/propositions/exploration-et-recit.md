@@ -1,6 +1,6 @@
 # Propositions : exploration et récit (2026-11-16, #3935)
 
-Compte rendu des quatorze états dessinés sans cible écrite, contenu lu à `src/hote/ecran.ts` et
+Compte rendu des quatorze états dessinés sans cible écrite, contenu lu à `src/hote/ecran/` et
 `src/noyau/modalArbiter.ts`. Sources au dépôt : neuf écrans de `sources/maquettes/`, chacun la liste de ses états au
 format de `sources/maquettes/maquette.ts`, dessinés par `sources/rendu.html`
 (`node scripts/maquettes/rendre.mjs <écran> <sortie.png> --format 16:9 [--etat <état>]`) : `exploration` (`exploration`,
@@ -43,7 +43,7 @@ document en carton au-dessus du bandeau ; la carte dessinée à la plume.
 ## butin
 - Le corps fouillé en titre, l'argent « réparti entre les bourses » (`src/noyau/bourseFlow.ts`), chaque objet sur
   une ligne avec son Encombrement, une case par héros et une case « Laisser ». Une case donne l'objet tout de suite
-  (`src/noyau/combatEffects.ts:348`) : la ligne prise quitte la liste (la lettre, prise par Aldric, est au
+  (`src/noyau/effets/`) : la ligne prise quitte la liste (la lettre, prise par Aldric, est au
   journal). Un héros chargé à plein reste pressable, son Encombrement passe en rouge (LDB 61 l.33). « Emporter le
   reste » et sa note disent à qui va le non attribué (`src/noyau/issueDeCombat.ts:90`) ; « Évaluer ».
 - Sur la route, le corps garde son halo, sans case au sol, ici et sur `designation-d-un-heros`.
@@ -140,7 +140,7 @@ document en carton au-dessus du bandeau ; la carte dessinée à la plume.
   (« L'héritage », manuscrite : l'italique Markdown du paquet), prose verbatim du paquet (EDO 02, Documents 3 et 4) ;
   croix de sortie.
 - Monté par le gabarit `carnet` du kit (`hotes/kit/carnet.ts`) sur les zones `carnet.*` de l'hôte (`zonesDuCarnet`,
-  `src/hote/ecran.ts`) : le compte « Épinglés » et celui de chaque affaire se dérivent des indices, l'affaire ouverte
+  `src/hote/ecran/carnet.ts`) : le compte « Épinglés » et celui de chaque affaire se dérivent des indices, l'affaire ouverte
   est la tenue `pressee` (#7160 ; « Épinglés 0 », accord du 2026-12-19).
 - Verbes : `epinglerLIndice(indiceId, epingle)`, `marquerLesIndices(affiches)` (`src/noyau/campagne.ts`) ;
   `carnet.nouveau` (`src/i18n/messages/fr/`).
@@ -154,7 +154,7 @@ document en carton au-dessus du bandeau ; la carte dessinée à la plume.
   réponse attendue et ce qu'on en devine), les leviers connus (tactique et contrecoup dessous, DR au bout), ce qui pèse
   (modificateurs, rivaux), les actes. Un levier sourd et un acte refusé pâlissent et disent leur raison sous leur nom.
 - Monté par le gabarit `carnet` du kit (`hotes/kit/carnet.ts`) sur l'entité `intrigue` de l'objectif
-  (`intrigueEnElement`, `src/hote/ecran.ts`) ; démonstration tirée de `src/data/methodes-d-intrigue.json`.
+  (`intrigueEnElement`, `src/hote/ecran/carnet.ts`) ; démonstration tirée de `src/data/methodes-d-intrigue.json`.
 - Référence : le journal de Rogue Trader et du genre garde l'objectif sur sa page, son récit puis ses étapes en liste, et
   grise ce qui ne se peut pas encore ; mêmes formes que l'Ambition.
 - État validé le 2026-12-24 (https://github.com/MyEdO/game/issues/7489#issuecomment-8027601976, `../validees.json`).

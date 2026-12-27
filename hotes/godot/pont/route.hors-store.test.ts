@@ -13,7 +13,7 @@ import type { SaveGame } from '../../../src/noyau/index';
 import type { Pont, Suite } from './pont';
 import { garanti } from '../../../src/lib/garanti';
 import type { TravelRecapDay } from '../../../src/noyau/travelFlow';
-import type { SeaVoyageState } from '../../../src/noyau/seaVoyageFlow';
+import type { SeaVoyageState } from '../../../src/noyau/voyageEnMer/etat';
 import { DEFAULT_VOYAGE_ORDERS } from '../../../src/noyau/voyageCadence';
 import { t } from '../../../src/i18n';
 import { activityById } from '../../../src/engine/activities';

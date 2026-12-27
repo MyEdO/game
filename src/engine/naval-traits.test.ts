@@ -22,7 +22,7 @@ import { resolveCollision } from './collision';
 import { installCost } from './shipBuild';
 import { findVehicleById, findNavalTrait, findCrewTestTypeById, NAVAL_TRAITS } from '../data';
 import type { Combatant } from './types';
-import { schema as schemaDesTraitsNavals } from '../data/schemas/defs/naval-traits';
+import { schema as schemaDesTraitsNavals } from '../data/schemas/defs/mer/naval-traits';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { versDisque } from '../data/schemas/grammaire/prose';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';

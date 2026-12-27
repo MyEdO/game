@@ -21,7 +21,7 @@ import { hoverTargeting } from '../noyau/targeting';
 import { catalogueSousLesTempsDeTest } from '../noyau/meteoDuLieu.testkit';
 import { ALDO, BRUNA, etatAttable } from '../noyau/taverneAttablee.testkit';
 import { armurierDuRelais } from '../noyau/marchand.testkit';
-import { applyEffects } from '../noyau/combatEffects';
+import { applyEffects } from '../noyau/effets/effets';
 import { emptyNarratif } from '../noyau/monde/campaignNarratif';
 import { objetDeCampagne } from '../scenes/fixtures/objetDeCampagne.testkit';
 import { testScene } from '../scenes/test-fixture';

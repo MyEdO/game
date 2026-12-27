@@ -19,7 +19,8 @@ import { unreachableDescriptiveZones } from './mapQC';
 import { isRoomZone } from './monde/rooms';
 import { coteDeLEmpreinte, entiteFootTiles, footprintTiles } from './monde/footprint';
 import { METRES_PER_LEVEL } from './monde/relief';
-import { appentisDeCourSansCour, borneALaCarte, effectiveArchitecture, realFloorAt } from './sceneEdit';
+import { appentisDeCourSansCour, effectiveArchitecture, realFloorAt } from './sceneEdit/toitures';
+import { borneALaCarte } from './sceneEdit/selection';
 import { CHAR_LABELS } from '../engine/types';
 import { libellesDesDifficultes } from '../engine/tests';
 import { formatMoney, libelleDEchelon, spellMoney } from '../engine/money';
@@ -31,7 +32,7 @@ import { PENTE_TOIT_DEG } from '../data/schemas/grammaire/bati';
 import { sceneSchema } from '../data/schemas/defs-scenes/scene';
 import { PERSONNAGES_DE_LA_SCENE } from '../data/schemas/defs-scenes/communs';
 import { idsDeLaPortee, ouvrirPortees, porteesDesignees } from '../data/schemas/grammaire/collection-cle';
-import { OBJETS_DU_PROJET } from '../data/schemas/grammaire/valeurs';
+import { OBJETS_DU_PROJET } from '../data/schemas/grammaire/valeurs/objets';
 import { metaDesChamps, nommerChamps } from '../data/schemas/grammaire/meta';
 import { LIEUX_DU_PROJET } from '../data/schemas/grammaire/route';
 import { z } from 'zod';
@@ -43,7 +44,8 @@ import { enjeuParleSousCatalogue } from '../data/schemas/catalogue/enjeuDeCascad
 import { matieresDuCatalogue } from '../data/schemas/catalogue/matieres';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 // Registre des effets : les réfs que chaque handler valide (`handler.refs`).
-import { EFFECT_HANDLERS, type EffectHandler, type EffectRefCtx } from './combatEffects';
+import { EFFECT_HANDLERS } from './effets/effets';
+import { type EffectHandler, type EffectRefCtx } from './effets/contratDesEffets';
 import { estDesGensDuLieu } from './monde/accueil';
 import { nomDEntite, sceneNpc } from './monde/sceneNpc';
 import { possesses } from '../engine/skills';
@@ -391,7 +393,7 @@ export function validateScene(project: Scene[], worldMap: WorldMap | null | unde
     ) => out.push({ level, sceneId: s.id, scope, refId, message, architectureRef });
     // Le monde où l'on marche et où l'on pose : la scène comme au jeu (`sceneEnJeu`).
     const vue = sceneEnJeu(s, cat);
-    // Contexte de réfs PARTAGÉ pour cette scène : les `refs?` des handlers (noyau/combatEffects) le lisent
+    // Contexte de réfs PARTAGÉ pour cette scène : les `refs?` des handlers (noyau/effets/contratDesEffets) le lisent
     // pour valider leurs réfs cassées (scène, personnage) et valeurs invalides (souffle de zone).
     const refCtx: EffectRefCtx = {
       catalogue: cat,

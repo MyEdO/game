@@ -14,7 +14,7 @@ import { vehicleCombatant } from '../engine/vehicle';
 import { faitsDe } from '../engine/faits';
 import { ligneDeRegle } from '../engine/reglesChiffrees';
 import { montantAffiche, type Combatant } from '../engine/types';
-import { recomputeLoadout } from '../engine/items';
+import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import type { FabriqueDId } from '../engine/fabriqueDId';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { bibliothequeDe, composer, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';

@@ -4,15 +4,12 @@ import { emptyScene, isDescriptiveZone, layerTiles, type Scene } from './monde/s
 import { isRoomZone } from './monde/rooms';
 import { EFFECT_ZONE_SEEDS } from './sceneEditLecture';
 // `putLayer` : appelant unique `noyau/mapSpec.ts` (`buildScene`), sans porte d'écran (#855).
+import { editEntity, editEntityCombat } from './sceneEdit/entites';
+import { putLayer } from './sceneEdit/terrain';
+import { setSceneScalaires } from './sceneEdit/porteurs';
+import { setSceneLabel, renameScene, setSceneFlags } from './sceneEdit/racine';
+import { editEntry } from './sceneEdit/entrees';
 import {
-  editEntity,
-  editEntityCombat,
-  putLayer,
-  setSceneScalaires,
-  setSceneLabel,
-  renameScene,
-  editEntry,
-  setSceneFlags,
   addArchitectureBody,
   patchArchitectureBody,
   patchArchitecturePart,
@@ -26,12 +23,10 @@ import {
   removeFacadeFeature,
   BORNES_D_OUVERTURE,
   addBuildingMass,
-  rederiveRoofMasses,
-  addEffectZone,
-  renameEffectZone,
-  deleteSel,
-  patchZone,
-} from './sceneEdit';
+} from './sceneEdit/architecture';
+import { rederiveRoofMasses } from './sceneEdit/toitures';
+import { addEffectZone, renameEffectZone, patchZone } from './sceneEdit/zonesDEffet';
+import { deleteSel } from './sceneEdit/selection';
 import { PENTE_TOIT_DEG } from '../data/schemas/grammaire/bati';
 import { sceneEntitySchema, type Terrain } from '../data/schemas/defs-scenes/scene';
 import { buildingRoofMaterial } from './monde/buildings';

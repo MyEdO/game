@@ -10,7 +10,7 @@ import { campagneDuJeu } from '../../../src/noyau/campagneLivree';
 import { draineCascade, naitreDOffice } from '../../../src/noyau/cascade.testkit';
 import { clore, confirmerLeTestDuFlow, interludeAuLieu, pratiquer } from '../../../src/noyau/interlude.testkit';
 import { equipesEnCampagne, mefaits, ouvrirLeTour, passerLeTour } from '../../../src/noyau/equipes.testkit';
-import { activiteDuVerbe } from '../../../src/noyau/verdictsDInterlude';
+import { activiteDuVerbe } from '../../../src/noyau/verdictsDInterlude/accueil';
 import { refusDuChoix } from '../../../src/noyau/choixDeFenetre';
 import { idsDeTest } from '../../../src/noyau/moteur.testkit';
 import { createHero } from '../../../src/engine/character';

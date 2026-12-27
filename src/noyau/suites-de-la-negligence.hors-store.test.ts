@@ -18,7 +18,7 @@ import { BETE_DE_FIXTURE, LIVRE_DE_LA_BETE } from './betesDeFixture.testkit';
 import { livreAugmente } from '../data/schemas/catalogue/catalogue';
 import type { Possession } from '../engine/possession';
 import type { Combatant } from '../engine/types';
-import type { CascadeStep } from './pendings';
+import type { CascadeStep } from './pendings/cascade';
 import type { CascadeApplier } from './cascade';
 import { tableTotale } from '../lib/tableTotale';
 import { catalogueDeTest, idDeFixtureSousCatalogue, livreDe, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';

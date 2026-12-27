@@ -6,7 +6,7 @@ import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { qualiteDeFixture } from '../engine/bouclierDuCrb.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { deDeLaPartie, deSelonLaPlage } from '../engine/dice.testkit';
-import { recomputeLoadout } from '../engine/items';
+import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import { ciblePsy } from '../engine/psych/ciblage';
 import { actorStatus, statutPourLInterlocuteur } from '../engine/social';
 import type { Combatant, ItemInstance } from '../engine/types';

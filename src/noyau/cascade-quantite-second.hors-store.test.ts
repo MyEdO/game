@@ -21,7 +21,7 @@ import { willAutoResolve } from './combatAuto';
 import { startCascade, stepInteraction, stepReady, clampStepAmount, secondReadOf, jeterLEtape, runCascadeImmediate } from './cascade';
 import { quantityStep, monoStep } from './rollSeam';
 import { combatStakeRef } from '../data';
-import type { CascadeStep } from './pendings';
+import type { CascadeStep } from './pendings/cascade';
 import { avecLesTables, cleDeFixture } from './noyau.testkit';
 import { entreeDeNarration } from '../engine/journal';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';

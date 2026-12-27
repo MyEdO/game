@@ -6,8 +6,8 @@ import { chainStep } from '../enchainerEtape';
 import type { Jeu, BattleState, GesteDeSuite, TourEnCours } from '../etat';
 import { cleDeTour, tourEnCoursDe } from '../etat';
 import type { Get, Set as SetFn } from '../flowTypes';
+import type { PendingCast, RituelEnCours, ContactDuSort } from '../pendings/incantation';
 import type {
-  PendingCast,
   PendingDeviation,
   CoupSuspendu,
   CoupAReprendre,
@@ -16,41 +16,30 @@ import type {
   CritiqueVoulu,
   DeviationCtx,
   GardeDeSeverite,
-  PendingBladeTrap,
-  FreeAttackFreeze,
-  SouffleAuPoint,
-  PendingMiscastStep,
-  CascadeStep,
-  CascadeRoll,
-  RituelEnCours,
   RevealEntry,
-  CascadeStepMeta,
+  RebondDeChaine,
+  CoupALocaliser,
+  CritiqueSansTouche,
+} from '../pendings/critique';
+import type { PendingBladeTrap, PendingMiscastStep } from '../pendings/incident';
+import type { FreeAttackFreeze, CoupRetenu, SortDuCoup } from '../pendings/gels';
+import type { SouffleAuPoint, Suite, DispersionDifferee, Cloture } from '../pendings/cloture';
+import type { CascadeStep, CascadeRoll, PendingCascade } from '../pendings/cascade';
+import type { CascadeStepMeta } from '../pendings/etape';
+import type {
   ChaineDeBalayage,
   EnchainementDuCoup,
   DepenseDuTir,
   TirsDeBordee,
   ToucheDeTourbillon,
-  RebondDeChaine,
   SauvegardeSuite,
-  RenvoiDuCoup,
-  CoupALocaliser,
-  CoupPorte,
-  EffetDuCoup,
-  CritiqueSansTouche,
-  CoupRetenu,
-  SortDuCoup,
   SortSurLaCible,
   SuiteDeCoup,
   ToucheDeProjectile,
-  ContactDuSort,
   LancerDuSort,
-  QueueDuCoup,
-  Suite,
-  DispersionDifferee,
   SortJoue,
-  Cloture,
-  PendingCascade,
-} from '../pendings';
+} from '../pendings/coup';
+import type { RenvoiDuCoup, CoupPorte, EffetDuCoup, QueueDuCoup } from '../pendings/suiteDuCoup';
 import { cloreLesJets, FLOWS } from '../rollFlowSpecs';
 import { gesteVoulu } from '../gestesDeLIA';
 import type { GesteRetenu as GesteDeLIA } from '../gestesDeLIA';
@@ -117,7 +106,7 @@ import {
   faitsDuRenversement,
 } from './advantagePool';
 import { sizeGap } from '../../engine/size';
-import type { ModeDeTouche } from '../../data/schemas/grammaire/valeurs';
+import type { ModeDeTouche } from '../../data/schemas/grammaire/valeurs/combat';
 import { budgetsDAllure, refusDeCharge, refusPriereImposee } from '../refusDuTour';
 import { actionDePlusOfferte, perdreLAction, rendreLAction, tenirLaReserve } from '../endTurnGuard';
 import { adversairesEngages } from './surnombre';
@@ -221,7 +210,11 @@ import { touchActors, seaMagicContext } from '../combatOrParty';
 import { chatierLeProfanateur } from '../../engine/fauxEtMorts';
 import { campOf, effectivelyHostile, tireSesMunitions } from '../../engine/relations';
 import { loadRegister, reloadProgressOf, objetSourceDeLArme } from '../../engine/weaponLoad';
-import { porteeDeTir, setReloadProgress, deviatableArmourAt, laisserTomber, bouclierPorte, porteUneLame } from '../../engine/items';
+import { porteeDeTir, setReloadProgress } from '../../engine/items/munitions';
+import { deviatableArmourAt } from '../../engine/items/usure';
+import { laisserTomber } from '../../engine/items/lacher';
+import { bouclierPorte } from '../../engine/items/lots';
+import { porteUneLame } from '../../engine/items/arme';
 import { crochetDuSol, lacherAuSol, lacherLeBouclierDuBinome } from '../objetsAuSol';
 import { crochetsDeBlessure } from './perteHorsCoup';
 import { itemCapability } from '../../engine/capabilities';
@@ -336,22 +329,12 @@ import { reculPerturbant } from '../combatPlacement';
 import { combatAdvanceBlocked } from '../combatGate';
 import { cadenceAutoCombat } from '../../engine/cadence';
 import { objetDuNarratif } from '../monde/resolveursDuNarratif';
-import {
-  crochetDuChoixDOp,
-  pushReveal,
-  pushCombatStep,
-  drainPendingLog,
-  enfilerAuJournal,
-  cloturer,
-  comptePorteursDeSuite,
-  confierLaSuite,
-  revealPurpose,
-  jouerDesOps,
-  jouerFlowEntier,
-  MAIN_RENDUE,
-  changerLesZones,
-} from '../combatEffects';
-import type { SignalDeSuite } from '../combatEffects';
+import { crochetDuChoixDOp, jouerDesOps } from '../effets/ops';
+import { pushReveal, pushCombatStep, drainPendingLog, enfilerAuJournal, revealPurpose } from '../effets/journal';
+import { cloturer, comptePorteursDeSuite, confierLaSuite } from '../effets/suites';
+import { jouerFlowEntier, MAIN_RENDUE } from '../effets/marche';
+import { changerLesZones } from '../effets/echeances';
+import type { SignalDeSuite } from '../effets/marche';
 import { passerLeRoundDesInfluences } from '../../engine/influence';
 import { collectHeroRoundEndUpkeep } from './roundHooks';
 import { aiDriven, controlsCombatant, detientLAutoriteDuJeu } from '../netOwnership';
@@ -379,7 +362,7 @@ import { pushStep, sortirDeLHote, jouerLesFenetresDuPiloteIA, bornerLaSequenceOu
 import { recompteurDuCoup } from './compteDuCoupSuspendu';
 import { confierALaFenetre, confierAuCoup, coupDeLaPerte, coupRetenu, livrerLesEffets, remplacerLaFenetre, retenirLesEffets, sousLeCoup } from './effetsDuCoup';
 import type { FenetreDuCoup } from './effetsDuCoup';
-import { APRES_COUP } from '../pendings';
+import { APRES_COUP } from '../pendings/suiteDuCoup';
 import { refuserGeste } from '../refusVisible';
 import {
   surfaceOf,

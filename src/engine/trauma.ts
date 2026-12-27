@@ -41,7 +41,7 @@ import {
 } from './types';
 import { brasDeLaMain, mainDuBras } from './localisations';
 import type { CritEscalation } from '../data/schemas/catalogue/criticals';
-import type { CibleEtendue } from '../data/schemas/grammaire/valeurs';
+import type { CibleEtendue } from '../data/schemas/grammaire/valeurs/plages';
 import { refCouvre, type RefDesignee } from '../data/schemas/grammaire/ref';
 import { porteeDuTestMod, type PorteeDuTest } from './conditions';
 import { opAvecLArgument, type FlowTestNode } from './flowCore';
@@ -72,7 +72,7 @@ import { qualityWearMods, horsDeSaTailleMods } from './wearPenalty';
 import type { GameOp, OpPassive, PairedSense, PassiveKind, PassiveMod } from './ops';
 import { valeurSansTirage, type LectureDeCarac, type Referent } from './formule';
 import type { EntreeDe } from '../data/schemas/datasets';
-import type * as traumasDef from '../data/schemas/defs/traumas';
+import type * as traumasDef from '../data/schemas/defs/combat/traumas';
 import { t as tr } from '../i18n'; // alias : `t` est un identifiant local très fréquent ici (la séquelle courante)
 import { hasActiveFlag } from './activeFlags';
 import type { EntreeDuJournal } from './journal';

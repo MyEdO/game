@@ -3,7 +3,7 @@ import { reglerLaPartie } from './reglesDeLaPartie.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { openCombatEndCascade } from './combat/finDeCombat';
-import { applyEffects, refusDOuvrirLeFlow } from './combatEffects';
+import { applyEffects, refusDOuvrirLeFlow } from './effets/effets';
 import { contractDisease } from '../engine/disease';
 import { enJours } from '../engine/maladie.testkit';
 import { seedBattleRng } from './battleRng';

@@ -4,7 +4,7 @@
  */
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { ActionId } from '../data';
-import type { ModeDeTouche } from '../data/schemas/grammaire/valeurs';
+import type { ModeDeTouche } from '../data/schemas/grammaire/valeurs/combat';
 import { surFichesFigees } from '../engine/fichesFigees';
 import { memoParIdentite } from '../lib/memoParIdentite';
 import { flowPorteUneOp, spellEffectOps, spellOps, type Flow } from '../engine/flowCore';
@@ -37,7 +37,9 @@ import { slBonus } from '../engine/formule';
 import { effectiveMovement } from '../engine/encumbrance';
 import { sizeGap } from '../engine/size';
 import { actesDeSoinOfferts, cappedHealAmount, healWoundsDelta, pionsRetiresParSoins, soinSansTest } from '../engine/healing';
-import { bouclierUtilisable, choisirLaMunition, loadWeapon, recevoirEnMainLibre } from '../engine/items';
+import { bouclierUtilisable } from '../engine/items/lots';
+import { choisirLaMunition, loadWeapon } from '../engine/items/munitions';
+import { recevoirEnMainLibre } from '../engine/items/reception';
 import type { GameOp } from '../engine/ops';
 import { opSansObjet } from '../engine/ops';
 import { paDuBouclier } from '../engine/armourBypass';
@@ -107,7 +109,7 @@ import { budgetsDAllure, cibleImposee, courseGratuite } from './refusDuTour';
 import { parametresDuSoin, remedeDuSoin, soinAEngager } from './acteDeSoin';
 import { porteurDeLObjet } from './monde/carrier';
 import { aiDriven } from './netOwnership';
-import type { PendingHeal } from './pendings';
+import type { PendingHeal } from './pendings/soin';
 import type { ArgumentsDuReglage } from './reglagesDuJet';
 import { estSoignable, estUneOuverture, objetsAEngager, ouvertureDuSoin, refusDuModeDuSoin, soinOuvert, soinSousLActe, soinSousLaFourniture } from './soin';
 import { chancesDuJet } from './soldeDuJet';

@@ -6,7 +6,7 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import { findTrappingById, findCreatureById } from './index';
-import { itemFromTrappingById } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
 
 const q = (id: string) => findTrappingById(id)!;
 const qualIds = (id: string) => q(id).qualities.map((x) => x.id).sort();

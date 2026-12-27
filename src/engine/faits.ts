@@ -8,7 +8,7 @@ import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import { dataLabel } from '../data/schemas/dataLabel';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
-import type { EssaiDArmure } from '../data/schemas/grammaire/valeurs';
+import type { EssaiDArmure } from '../data/schemas/grammaire/valeurs/armure';
 import { t } from '../i18n';
 import type { PlayerText } from '../i18n/playerText';
 import type { GenreDeDepot } from './activities';

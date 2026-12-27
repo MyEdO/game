@@ -24,7 +24,7 @@ import { amenager } from './amenagements';
 import { compterLesBiens, compterLesPertes, remettreLesBiens } from './biensDEntreprise';
 import { BETE_DE_FIXTURE, DRESSE_A_LA_CHASSE, LIVRE_DE_LA_BETE, TRAITS_DE_DRESSAGE } from './betesDeFixture.testkit';
 import { conditionCtxDe } from './bourseFlow';
-import { applyEffects } from './combatEffects';
+import { applyEffects } from './effets/effets';
 import { draineEtapes, type ChoisitCle } from './cascade.testkit';
 import { avecLaPosition, membreParId } from './compagnies';
 import { dechoir, developper, refusDeBatir } from './developpement';

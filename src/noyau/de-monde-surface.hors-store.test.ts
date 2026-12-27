@@ -21,14 +21,14 @@ import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { emptyScene, type Scene } from './monde/scene';
 import { campaignStart } from '../engine/clock';
 import { allumerLesEtapes } from './reglesDeLaPartie.testkit';
-import { runSeaDay } from './seaVoyageFlow';
-import type { CascadeStep } from './pendings';
+import { runSeaDay } from './voyageEnMer/journee';
+import type { CascadeStep } from './pendings/cascade';
 import { weatherFromRoll, weatherRef, type Weather } from '../engine/travelStages';
 import { campDuJet, entreeDeDonnee, entreeDeNarration, type EntreeDuJournal } from '../engine/journal';
 import { buildAuthorPerilSteps } from './authorPerils';
 import type { MapRoute } from './worldMap';
 import { canFixDie } from './netOwnership';
-import { WORLD_STEP_OWNER } from './pendings';
+import { WORLD_STEP_OWNER } from './pendings/cascade';
 import { seatOwns } from './sieges';
 import { setDesFixes, resetDesFixes } from '../engine/fixedDie';
 import { setCadence, resetCadence } from '../engine/cadence';
@@ -735,7 +735,7 @@ describe('#1426 — la fenêtre de LOT d’un étal (halle terrestre)', () => {
 /**
  * UNE TABLE SE JOUE DANS SA FENÊTRE, QUEL QUE SOIT SON PORTEUR (#1426).
  *
- * Météo d'Étape (`travelFlow`) et Événement de bord (`seaVoyageFlow`) poussent une étape à TABLE de
+ * Météo d'Étape (`travelFlow`) et Événement de bord (`voyageEnMer/`) poussent une étape à TABLE de
  * MONDE. Elle est une ÉTAPE comme celle d'un héros : sa rangée s'affiche, le siège qui la POSSÈDE
  * lance (`CascadeModal`, branche `'table'`), et l'option « Dés fixés » n'ajoute que la POSE. Quand
  * aucun siège n'est à la manœuvre (`cadenceAuto`), le SEAM du pilote (`cascade.poserLeCurseur`, joué

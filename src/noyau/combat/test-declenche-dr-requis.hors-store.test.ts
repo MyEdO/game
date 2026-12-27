@@ -5,7 +5,7 @@ import { heroFaceAUnEnnemi } from '../combatDeTest.testkit';
 import { avanceEtapeCascade } from '../cascade.testkit';
 import { testScene } from '../../scenes/test-fixture';
 import { bandeTriggeredTest, frozenOpposedBatchStep, resolveFlowTest, rollFrozenOpposedAttacker, sujetDeLOpposition, surLeDRDuJeteur } from './triggeredTest';
-import { runFlow } from '../combatEffects';
+import { runFlow } from '../effets/effets';
 import { startCascade } from '../cascade';
 import { EMPTY_FLOW, type FlowTest } from '../../engine/flowCore';
 import type { Flow } from '../../data/schemas/defs-scenes/effets';

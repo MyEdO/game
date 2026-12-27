@@ -11,8 +11,8 @@ import type { Difficulty, EffectSource } from './types';
 import type { ChaosAlign } from './corruption';
 import type { z } from 'zod';
 import type { TraitPose } from '../data/schemas/grammaire/reference';
-import type { optionalEntrySchema } from '../data/schemas/defs/creatures';
-import type { MatiereDArmure } from '../data/schemas/grammaire/valeurs';
+import type { optionalEntrySchema } from '../data/schemas/defs/creatures/creatures';
+import type { MatiereDArmure } from '../data/schemas/grammaire/valeurs/armure';
 import { hashSeed, makeRNG } from './dice';
 import { lirePlage, type ParLocalisation, type Plage } from './classementDeTrait';
 import type { WeaponLoadState } from './weaponLoad';
@@ -264,7 +264,7 @@ export type TraitList = TraitInstance[];
  *  jamais la valeur, qu'une fourchette laisse à la résolution. */
 export type TraitsDesignes = readonly Pick<TraitInstance, 'id' | 'arg'>[];
 
-/** Élément de la liste `optionals` (LDB 76, `optionalEntrySchema`, `data/schemas/defs/creatures.ts`) : Trait
+/** Élément de la liste `optionals` (LDB 76, `optionalEntrySchema`, `data/schemas/defs/creatures/creatures.ts`) : Trait
  *  facultatif posé, ou NOTE composée discriminée par `note` — joker « tous les Traits » (Mutant, LDB 83 l.91) ou
  *  « swap » (Grand Loup ZI 1 l.251, Griffon ZI), dont le `label` est le texte source verbatim. */
 export type OptionalEntry = z.output<typeof optionalEntrySchema>;

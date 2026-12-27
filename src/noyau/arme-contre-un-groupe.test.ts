@@ -2,7 +2,8 @@
 import { describe, it, expect } from 'vitest';
 import { findCreatureById, findTrappingById } from '../data';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { itemFromTrappingById, weaponFromItem } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
+import { weaponFromItem } from '../engine/items/lots';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { conditionalDamageNote } from '../engine/weaponStats';
 import { resolveMelee } from '../engine/combat';

@@ -7,7 +7,7 @@ import type { Combatant } from '../engine/types';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { faitsDe } from '../engine/faits';
 import { catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc } from './banc.testkit';
-import { applyEffects } from './combatEffects';
+import { applyEffects } from './effets/effets';
 import { draineEtapes } from './cascade.testkit';
 import { combatReduit, heroDuDuel } from './combatDeTest.testkit';
 import { touchActors } from './combatOrParty';

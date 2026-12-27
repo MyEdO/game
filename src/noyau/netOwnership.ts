@@ -59,13 +59,11 @@ import { ACTIONS_DU_MONDE, type ActionDeClasse } from './classesDesActions';
 import type { PendingKey } from './stateFields';
 import { declarationDuReglage, estFluxRegle } from './reglagesDuJet';
 import { declarationDuChoix } from './choixDesFenetres';
-import { WORLD_STEP_OWNER } from './pendings';
-import type {
-  CascadeStep,
-  PendingCast,
-  PendingDefense,
-  PendingDisengage,
-} from './pendings';
+import { WORLD_STEP_OWNER } from './pendings/cascade';
+import type { CascadeStep } from './pendings/cascade';
+import type { PendingCast } from './pendings/incantation';
+import type { PendingDefense } from './pendings/defense';
+import type { PendingDisengage } from './pendings/fuite';
 
 /** Fenêtres HORS-modale indexées par leur `pending*` (#1016) — la possession du CLIC DE CARTE s'y
  *  prend quand `targetingHolder` désigne l'une d'elles. */

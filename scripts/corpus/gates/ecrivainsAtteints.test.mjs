@@ -161,6 +161,8 @@ const ATTENDU = {
     // +2 le 2026-11-13 (#4178) : le pilote de fusion des imports écrit %A, le fichier que git lui tend ; son banc
     // pose %O, %A et %B sous un `mkdtempSync` de os.tmpdir(), retiré par `rmSync` en finally. L'arbre du dépôt
     // n'est jamais écrit.
+    'scripts/git-hooks/merge-cles.mjs',
+    'scripts/git-hooks/merge-cles.test.mjs',
     'scripts/git-hooks/merge-imports.mjs',
     'scripts/git-hooks/merge-imports.test.mjs',
     'scripts/git-hooks/merge-stocks.mjs',
@@ -1117,8 +1119,8 @@ test('le corpus de chaque gate ne compte que des FICHIERS', () => {
 })
 
 test('les imports effacés n’entrent pas au corpus réel', () => {
-  // `renvoi.ts` n'importe `valeurs.ts` que pour le TYPE `SourceRef`, et `decoupe.ts` pour du code.
+  // `renvoi.ts` n'importe `valeurs/source.ts` que pour le TYPE `SourceRef`, et `decoupe.ts` pour du code.
   const corpus = transitif(['src/data/schemas/source/renvoi.ts'], RACINE)
   assert.ok(corpus.includes('src/data/schemas/source/decoupe.ts'))
-  assert.ok(!corpus.includes('src/data/schemas/grammaire/valeurs.ts'))
+  assert.ok(!corpus.includes('src/data/schemas/grammaire/valeurs/source.ts'))
 })

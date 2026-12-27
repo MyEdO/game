@@ -11,7 +11,7 @@ import { ref, refOuSpec, refs, type PorteeLocale, type RefDesignee } from '../gr
 import { DECLARABLE_PAR_UN_PORTEUR } from '../grammaire/sousListes';
 import { listeCle } from '../grammaire/collection-cle';
 import { listeSansCle } from '../grammaire/liste-sans-cle';
-import { profilChiffreSchema, sizeCategorySchema } from '../grammaire/valeurs';
+import { profilChiffreSchema, sizeCategorySchema } from '../grammaire/valeurs/profil';
 import { ID_D_ENTREE } from '../source/dossier';
 
 /** Les scènes du projet, que désignent un lieu de la carte, son point d'intérêt, l'embuscade d'une route et
@@ -41,7 +41,7 @@ export const ptSchema = nommerChamps(z.strictObject({ x: z.number(), y: z.number
 export type SkillRefDesignee = RefDesignee & { value: number };
 /** `SkillRefDesignee` — la réf de la grammaire au régime qui DÉSIGNE (`{ id }` ou
  *  `{ id, spec }`, `refOuSpec`) + la valeur de Test IMPRIMÉE ; le statbloc du bestiaire
- *  (`defs/creatures.ts`) porte, lui, des emplacements (`choix`). */
+ *  (`defs/creatures/creatures.ts`) porte, lui, des emplacements (`choix`). */
 export const competenceChiffreeSchema: z.ZodType<SkillRefDesignee> = refOuSpec('skill', { value: nommerNoeud(z.number(), { nom: 'valeur' }) });
 
 /** Identifiant GLOBAL d'une entrée de fiche de dossier de chapitre (#2290) : format `ID_D_ENTREE`
@@ -81,7 +81,7 @@ export const customStatblockSchema = nommerChamps(z.strictObject({
   spells: sortsConnusSchema.optional(),
   skills: listeSansCle(z.array(competenceChiffreeSchema)).optional(),
   talents: listeSansCle(z.array(talentRefSchema)).optional(),
-  /** LDB 77 l.7 ; la dotation d'un profil du Bestiaire (`defs/creatures.ts`). */
+  /** LDB 77 l.7 ; la dotation d'un profil du Bestiaire (`defs/creatures/creatures.ts`). */
   trappings: listeSansCle(z.array(possessionDeCreatureSchema)).optional(),
   /** AA/MDG 12 : un affût servi, sans réaction de combat ni tour propre (`isInanimate`). */
   inert: z.boolean().optional(),
