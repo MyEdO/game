@@ -4,7 +4,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
-import { rmSync, writeFileSync } from 'node:fs'
+import { mkdirSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { envDeDepotForge, instanceDeDepot } from './depotGabarit.mjs'
@@ -57,6 +57,23 @@ test('#5386 un dossier de Source/ RENUMÉROTÉ ne fait naître aucun site largeu
     git('mv', 'Source/Livre/01 - Credits.md', 'Source/Livre/001 - Credits.md')
     git('mv', 'Source/Livre/02 - Introduction.md', 'Source/Livre/002 - Introduction.md')
     git('mv', 'Source/Livre/3 - Suite.md', 'Source/Livre/03 - Suite.md')
+  })
+  assert.equal(verdict.status, 0, verdict.texte)
+  assert.doesNotMatch(verdict.texte, /paire sautée/, verdict.texte)
+})
+
+test('#7921 un module de src/ SCINDÉ en dossier de son nom se lit aux deux bornes : chaque paire se lie', () => {
+  const detecteurQuiLit = (n, m) => `import { N } from '../../../${n}'\nimport { M } from '../../../${m}'\nprocess.stdout.write(JSON.stringify(N + M === 3 ? [] : null))\n`
+  const verdict = jugerUnRenommage({
+    [POINT]: detecteurQuiLit('src/data/module.ts', 'src/data/module.ts'),
+    'src/data/module.ts': 'export const N = 1\nexport const M = 2\n',
+  }, (git, racine) => {
+    git('rm', '-q', 'src/data/module.ts')
+    mkdirSync(join(racine, 'src/data/module'), { recursive: true })
+    writeFileSync(join(racine, 'src/data/module/n.ts'), 'export const N = 1\n')
+    writeFileSync(join(racine, 'src/data/module/m.ts'), 'export const M = 2\n')
+    writeFileSync(join(racine, POINT), detecteurQuiLit('src/data/module/n.ts', 'src/data/module/m.ts'))
+    git('add', 'src/data/module', POINT)
   })
   assert.equal(verdict.status, 0, verdict.texte)
   assert.doesNotMatch(verdict.texte, /paire sautée/, verdict.texte)

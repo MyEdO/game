@@ -27,6 +27,8 @@
 // ÉNUMÈRE (un chapitre de `Source/`) ne reçoit rien : la clé d'un site de la base se traduit vers la tête sur son champ
 // `fichier`, en une passe, avant la comparaison (`versLaTete`). Un fichier déplacé et réécrit au-delà de la similarité
 // de `-M` n'est pas un renommage.
+// SCISSIONS (#7921) : un module `x.ts` que la plage remplace par les modules d'un dossier `x/` se lit aux deux bornes
+// (`scissionsDe`) : à son ancien chemin, un RENVOI vers tous ses modules ; au chemin de chacun, un RENVOI vers lui.
 // ANGLES MORTS : une forme générée que `src/` ET le détecteur lisent, changée des deux côtés de la plage, peut empêcher
 // une mesure. Au MÊME site, une hausse compensée par une baisse ne change pas le compte (#1711). Une
 // DÉCLARATION (`DECLARATIONS_DE_L_IMAGE`) qui tait une famille, `sansFolio` posé sur une liste existante, en retire la
@@ -69,6 +71,7 @@ import {
 import { ecartsDeStock, remedeDeNaissance, sitesEnEntrees } from './stock.mjs';
 import { scanAll, SOURCE_FORMAT } from '../../raw/check-source-format.mjs';
 import { EXTENSIONS_DE_SCRIPT } from './dialecte.mjs';
+import { estFichierVitest } from './fichierVitest.mjs';
 import { cheminsDeDocument, sitesDeStructure } from './structuresLocales.mts';
 
 /** Les clés de PREMIER niveau du payload de chaque op de `opDefs` dont le schéma, ouvert de ses enveloppes
@@ -361,33 +364,43 @@ function poserLesRenvois(dossier: string, configuration: string): void {
   for (const [nom, chemin] of duDetecteur) {
     const vise = viseParNom.get(nom);
     if (vise === undefined || chemin === vise || !/\.m?ts$/.test(chemin)) continue;
-    if (!poserUnRenvoi(dossier, chemin, vise) && sortiesDeLImage.has(chemin)) appendFileSync(join(dossier, chemin), renvoiVers(chemin, vise));
+    if (!poserUnRenvoi(dossier, chemin, [vise]) && sortiesDeLImage.has(chemin)) appendFileSync(join(dossier, chemin), renvoiVers(chemin, [vise]));
   }
 }
 
-/** Le texte du module RENVOI qui, posé à `chemin`, réexporte le module de `vise`. */
-const renvoiVers = (chemin: string, vise: string): string => `export * from './${posix.relative(posix.dirname(chemin), vise)}';\n`;
+/** Le texte du module RENVOI qui, posé à `chemin`, réexporte chaque module de `vises`. */
+const renvoiVers = (chemin: string, vises: readonly string[]): string => vises.map((vise) => `export * from './${posix.relative(posix.dirname(chemin), vise)}';\n`).join('');
 
-/** Sous `dossier`, à `chemin` absent, le RENVOI vers `vise` (`renvoiVers`) ; rend s'il l'a posé. */
-function poserUnRenvoi(dossier: string, chemin: string, vise: string): boolean {
+/** Sous `dossier`, à `chemin` absent, le RENVOI vers `vises` (`renvoiVers`) ; rend s'il l'a posé. */
+function poserUnRenvoi(dossier: string, chemin: string, vises: readonly string[]): boolean {
   const cible = join(dossier, chemin);
   if (existsSync(cible)) return false;
   mkdirSync(dirname(cible), { recursive: true });
-  writeFileSync(cible, renvoiVers(chemin, vise));
+  writeFileSync(cible, renvoiVers(chemin, vises));
   return true;
 }
 
-/** Les DÉPLACEMENTS d'une mesure : chemin d'un module de `src/` attendu par le détecteur ↦ son chemin dans l'image. */
-type Deplacements = readonly (readonly [string, string])[];
+/** Les DÉPLACEMENTS d'une mesure : chemin d'un module de `src/` attendu par le détecteur ↦ les chemins de l'image qui le portent. */
+type Deplacements = readonly (readonly [attendu: string, presents: readonly string[]])[];
 
 /** Un module de `src/` que le détecteur peut importer par son chemin. */
 const estModuleDeSrc = (chemin: string): boolean => chemin.startsWith('src/') && EXTENSIONS_DE_SCRIPT.some((ext) => chemin.endsWith(ext));
 
-/** Sous `dossier`, à chaque chemin des `deplacements` que l'image n'a pas, un RENVOI vers son module (`poserUnRenvoi`) :
+/** Sous `dossier`, à chaque chemin des `deplacements` que l'image n'a pas, un RENVOI vers ses modules (`poserUnRenvoi`) :
  *  les chemins posés, à retirer après la mesure. */
 const poserLesDeplacements = (dossier: string, deplacements: Deplacements): string[] =>
-  deplacements.flatMap(([attendu, present]) =>
-    existsSync(join(dossier, present)) && poserUnRenvoi(dossier, attendu, present) ? [join(dossier, attendu)] : []);
+  deplacements.flatMap(([attendu, presents]) =>
+    presents.every((present) => existsSync(join(dossier, present))) && poserUnRenvoi(dossier, attendu, presents) ? [join(dossier, attendu)] : []);
+
+/** Les modules de `src/` que la plage scinde : chemin de la base que la tête n'a plus ↦ ceux qui naissent sous le dossier de
+ *  son nom. */
+function scissionsDe(depot: Depot, shaBase: string, shaTete: string): ReadonlyMap<string, readonly string[]> {
+  const [avant, apres] = [shaBase, shaTete].map((sha) => new Set(listerImage(depot, sha, 'src').filter(estModuleDeSrc)));
+  const nes = [...apres].filter((c) => !avant.has(c) && !estFichierVitest(c));
+  return new Map([...avant].filter((c) => !apres.has(c))
+    .map((c) => [c, nes.filter((n) => n.startsWith(`${c.slice(0, -posix.extname(c).length)}/`))] as const)
+    .filter(([, modules]) => modules.length > 0));
+}
 
 /** Les comptes de `sha` sous les cibles de SON image (`imageGeneree`), le code du `detecteur` posé à la place du sien,
  *  sur le classement de l'image qu'une pose précédente a pu recouvrir ; ses modules générés aux chemins que déclare
@@ -471,11 +484,16 @@ const versLaTete = (comptes: Comptes, renommages: ReadonlyMap<string, string>): 
   })]));
 
 /** La paire base/tête mesurée par `detecteur`, ou sautée quand elle ne se lie pas ; `renommages` : chemin de la base ↦
- *  chemin de la tête. Une borne se mesure sous le détecteur de l'autre avec un renvoi à chaque module déplacé
- *  (`poserLesDeplacements`) ; les comptes de la base se lisent aux chemins de la tête (`versLaTete`). */
-function mesurerLaPaire(depot: Depot, shaBase: string, shaTete: string, detecteur: Detecteur, renommages: ReadonlyMap<string, string>): MesureDUnDetecteur {
+ *  chemin de la tête ; `scissions` : `scissionsDe`. Une borne se mesure sous le détecteur de l'autre avec un renvoi à chaque
+ *  module déplacé ou scindé (`poserLesDeplacements`) ; les comptes de la base se lisent aux chemins de la tête (`versLaTete`). */
+function mesurerLaPaire(depot: Depot, shaBase: string, shaTete: string, detecteur: Detecteur, renommages: ReadonlyMap<string, string>,
+  scissions: ReadonlyMap<string, readonly string[]>): MesureDUnDetecteur {
   const modules = [...renommages].filter(([b, t]) => estModuleDeSrc(b) && estModuleDeSrc(t));
-  const deplacementsDe = (sha: string): Deplacements => detecteur.cle === sha ? [] : sha === shaBase ? modules.map(([b, t]) => [t, b]) : modules;
+  const deplacementsDe = (sha: string): Deplacements => {
+    if (detecteur.cle === sha) return [];
+    if (sha === shaBase) return [...[...scissions].flatMap(([b, nes]) => nes.map((t) => [t, [b]] as const)), ...modules.map(([b, t]) => [t, [b]] as const)];
+    return [...scissions, ...modules.map(([b, t]) => [b, [t]] as const)];
+  };
   try {
     const base = versLaTete(comptesDuCommit(depot, shaBase, detecteur, deplacementsDe(shaBase)), renommages);
     return { detecteur: detecteur.nom, base, tete: comptesDuCommit(depot, shaTete, detecteur, deplacementsDe(shaTete)) };
@@ -572,10 +590,11 @@ export function jugerLesComptes({ depot, base = TRONC.suivi, tete = 'HEAD', mess
     if (journal === null) throw new GitIndisponible('messages de la plage illisibles');
     if (index && message === undefined) return { ok: false, texte: `⛔ ${plage} : message du commit absent pour l’index.` };
     const renommages: ReadonlyMap<string, string> = ceQuiChange(depot, shaBase, shaTete).renommages();
+    const scissions = scissionsDe(depot, shaBase, shaTete);
     return verdictDesDetecteurs(plage, [
-      mesurerLaPaire(depot, shaBase, shaTete, deLaTete, renommages),
+      mesurerLaPaire(depot, shaBase, shaTete, deLaTete, renommages, scissions),
       listerImage(depot, shaBase, POINT_D_ENTREE).length
-        ? mesurerLaPaire(depot, shaBase, shaTete, deLaBase, renommages)
+        ? mesurerLaPaire(depot, shaBase, shaTete, deLaBase, renommages, scissions)
         : { detecteur: deLaBase.nom, sautee: `\`${POINT_D_ENTREE}\` absent de la base` },
     ], [...journal.map((c) => c.message), ...(message === undefined ? [] : [message])].join('\n'));
   } catch (e) {

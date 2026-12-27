@@ -65,7 +65,7 @@ import { estDocumentARangees } from './documentARangees.mts';
 import { estFeuilleDId } from '../../../src/data/schemas/grammaire/ref';
 import { estFichierVitest, estKitDeTest } from './fichierVitest.mjs';
 import { estModule } from './importGraph.mjs';
-import { listerEntrees, parUnitesDeCode } from './lister.mjs';
+import { listerArbre, parUnitesDeCode } from './lister.mjs';
 import { empreinteDeChamps, STRUCTURES_LOCALES } from './occurrencesStock.mjs';
 import { PORTEURS } from './porteursDesComptes.mjs';
 import type { Site } from './stock.mjs';
@@ -264,9 +264,8 @@ function empreinteConjointe(noeuds: readonly object[]): string {
 /** Les exports zod des modules exécutables de `grammaire/`, hors déclarations et instruments de test. */
 const GRAMMAIRE = fileURLToPath(new URL('../../../src/data/schemas/grammaire/', import.meta.url));
 const EXPORTS_DE_GRAMMAIRE: readonly unknown[] = (await Promise.all(
-  listerEntrees(GRAMMAIRE).entrees
-    .filter((f) => f.nature === 'file' && estModule(f.nom) && !/\.d\.[cm]?ts$/.test(f.nom) && !estFichierVitest(f.nom) && !estKitDeTest(f.nom))
-    .map(async (f) => Object.values(await import(pathToFileURL(join(GRAMMAIRE, f.nom)).href) as Record<string, unknown>)),
+  listerArbre(GRAMMAIRE, { filtre: (f) => estModule(f) && !/\.d\.[cm]?ts$/.test(f) && !estFichierVitest(f) && !estKitDeTest(f) })
+    .map(async (f) => Object.values(await import(pathToFileURL(join(GRAMMAIRE, f)).href) as Record<string, unknown>)),
 )).flat().filter(estNoeud);
 
 /** Le chemin de schéma où `document()` pose l'enveloppe : l'entrée d'un document `entite`, sinon la racine. */
