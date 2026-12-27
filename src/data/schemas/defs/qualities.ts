@@ -319,6 +319,8 @@ const doc = document(
     recharge: rechargeSchema.optional(),
     /** Les groupes dont un membre use du pouvoir (`refusDUsage`). DPG 34 l.431 */
     reserveeAuxGroupes: refs('groupe', { min: 1 }).optional(),
+    /** Les groupes dont seul un artisan sait forger la Qualité (`capacitesACommander`). ADE II 04 l.343, l.347 */
+    forgeeParGroupes: refs('groupe', { min: 1 }).optional(),
     /** ADE II 04 l.172 */
     entretien: entretienDObjetSchema.optional(),
     /** Lu par `griefsDeLObjet`. ADE II 04 l.160, l.361 */
@@ -351,6 +353,7 @@ const doc = document(
     magieSi: { label: 'Magie éveillée si', hint: 'Sans elle, la magie de l’objet dort' },
     recharge: { label: 'Recharge', hint: 'Usages du pouvoir de la Qualité par période ou par aventure, pour chacun de ses exemplaires sur l’objet' },
     reserveeAuxGroupes: { label: 'Réservée aux groupes', hint: 'Les seuls groupes dont un membre peut user du pouvoir de la Qualité' },
+    forgeeParGroupes: { label: 'Forgée par les groupes', hint: 'Les seuls groupes dont un artisan sait forger la Qualité' },
     entretien: { label: 'Entretien', hint: 'Ce que l’objet prend chaque matin pour que sa magie persiste' },
     grief: { label: 'Grief', hint: 'Le peuple qui tient le porteur de l’objet pour un voleur, et sa visite' },
     liberation: { label: 'Libération', hint: 'La table tirée quand le porteur libère ce que l’objet retient ; la Qualité quitte l’objet' },

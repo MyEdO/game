@@ -6653,6 +6653,9 @@
       "objetMagique": true,
       "matiereSeule": true
     },
+    "forgeeParGroupes": [
+      "nain"
+    ],
     "artefacts": [
       "armure"
     ],
@@ -6754,6 +6757,9 @@
       "objetMagique": true,
       "encDelta": -2
     },
+    "forgeeParGroupes": [
+      "haut-elfe"
+    ],
     "artefacts": [
       "armure"
     ],
@@ -7205,6 +7211,9 @@
       "objetMagique": true,
       "encDelta": -1
     },
+    "forgeeParGroupes": [
+      "haut-elfe"
+    ],
     "artefacts": [
       "bouclier"
     ],
@@ -7246,6 +7255,9 @@
       },
       "matiereSeule": true
     },
+    "forgeeParGroupes": [
+      "nain"
+    ],
     "artefacts": [
       "bouclier"
     ],
@@ -8155,6 +8167,9 @@
       "page": 34,
       "note": "HEPG 09 l.68-76"
     },
+    "forgeeParGroupes": [
+      "haut-elfe"
+    ],
     "capabilities": {
       "encDelta": -2,
       "encTransporteMin": 1,
@@ -8186,6 +8201,9 @@
       "page": 35,
       "note": "HEPG 09 l.78-89, l.68"
     },
+    "forgeeParGroupes": [
+      "haut-elfe"
+    ],
     "capabilities": {
       "facteurDePrix": 32,
       "resisteAuxDegats": [

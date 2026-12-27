@@ -29,6 +29,7 @@ import {
   kindOf,
   objetDuDestinataire,
 } from '../engine/items';
+import { groupesDe } from '../engine/groups';
 import { effetActif, finDEffet, removeActiveEffects } from '../engine/conditions';
 import { EFFET_DU_RABAIS_D_INTERMEDE } from '../engine/effetsActifs';
 import { cleDuTravail, degatsSubis, isRepairable, itemRepairCostBrass, remettreEnEtat } from '../engine/repair';
@@ -52,7 +53,7 @@ import {
   type ObjetPossede,
   type ObjetTenu,
 } from '../engine/faits';
-import { matieresEmployees, prixDeLaFiche, shiftAvailability } from '../engine/qualities/craftEconomy';
+import { matieresEmployees, prixDeLaFiche, saitForger, shiftAvailability } from '../engine/qualities/craftEconomy';
 import type { RuleValue } from '../engine/policy';
 import type { SceneEntity } from './monde/scene';
 import { modificateursSociauxPsy, peutTenter, refusPersonneNePeutTenter } from '../engine/skills';
@@ -148,7 +149,8 @@ import { designeGaranti } from './ligneDeJet';
 import { tenuParUnHumain } from './sieges';
 import { ecrireActeur, porteurParId } from './monde/combatants';
 import { articleACommander, composantsACommander, orderBlockOf } from '../engine/activities';
-import { prixDeLaCommande } from './verdictsDInterlude';
+import { poserDansLeBrouillon, prixDeLaCommande, type CompositionDActivite } from './verdictsDInterlude';
+import { commanderLaPiece, pieceEnCours } from './pieceAuComptoir';
 import { tenirSiMieux } from './affairesDesMorts';
 import { garanti } from '../lib/garanti';
 import { tableTotale } from '../lib/tableTotale';
@@ -310,6 +312,8 @@ export interface MerchantState {
   bargainSellUsed?: boolean;
   /** Le Troc en composition (LDB 59 l.64-76), conclu par le choix `marchand.troquer`. */
   troc?: BrouillonDeTroc | null;
+  /** La pièce magique en composition (`pieceEnCours`), commandée par le choix `marchand.commanderLaPiece`. ADE II 04 l.79-85 */
+  piece?: CompositionDActivite;
 }
 
 /** Le côté d'un marché négocié : l'achat ou la vente (LDB 59 l.43). */
@@ -510,7 +514,7 @@ export const refusDuPayeur = (hero: Combatant, total: Money): RaisonDuRefus | nu
 
 /** Refus de la bourse d'un achat de payer `montant` : celui de son payeur (`refusDuPayeur`), sinon celui des porteurs de
  *  sa cotisation (`refusDesPorteurs`). */
-const refusDeLaBourseDAchat = ({ payeur, porteurs }: ContexteDAchat, montant: Money): RaisonDuRefus | null =>
+export const refusDeLaBourseDAchat = ({ payeur, porteurs }: ContexteDAchat, montant: Money): RaisonDuRefus | null =>
   payeur ? refusDuPayeur(payeur, montant) : refusDesPorteurs(porteurs, montant);
 
 /** Remise MAXIMALE qu'un Marchandage d'achat peut obtenir au négociateur du groupe le mieux doté, en % :
@@ -685,29 +689,37 @@ function lignesDeGuilde(s: Jeu, m: MerchantState, contexte: ContexteDAchat, tota
     .map((echec) => ligneDAchat(m, contexte, totalDuPanier, { id: echec.id, qty: 0 }, cat, { echec, rolledAt: persiste.rolledAt, heroId: hero.id }));
 }
 
-/** La commande que la semaine de `heroId` doit encore solder. MyEdO/game#7875 */
-const commandeDeLaSemaine = (s: Pick<Jeu, 'pendingOrders'>, heroId: string): boolean => s.pendingOrders.some((o) => o.genre === 'commande' && o.heroId === heroId && o.aSolder);
+/** Refus d'une commande de plus à l'échoppe `m`, au nom de `h` : personne de nommé, ou une commande que sa semaine doit encore solder. MyEdO/game#7875 */
+export function refusDuCommanditaire(s: Pick<Jeu, 'pendingOrders'>, m: MerchantState, h: Combatant | undefined): RaisonDuRefus | null {
+  if (!h) return { motif: 'commandeSansNom' };
+  const due = s.pendingOrders.some((o) => (o.genre === 'commande' || o.genre === 'ouvrage') && o.heroId === h.id && o.aSolder);
+  return due || m.cart.some((c) => c.commande && c.pour?.includes(h.id)) ? { motif: 'commandeDejaPassee', qui: nomDe(h) } : null;
+}
+
+/** Ce que vend l'étal `m`, à son rayon et à ses exclusions (`vendLeTrapping`). */
+export function vendALEtal(m: MerchantState, { ent }: Pick<ContexteDAchat, 'ent'>, cat: Catalogue): (t: TrappingData) => boolean {
+  const arch = garanti(entreeDe('merchants', m.archetype, cat), m.archetype, 'archétype du marchand');
+  const rayon = { rayon: ent?.merchant?.rayon ?? arch.rayon, exclus: ent?.merchant?.exclus ?? arch.exclus };
+  return (t) => vendLeTrapping(arch, rayon, t);
+}
 
 /** Les armes, armures et munitions qu'un étal de campagne fabrique au lieu de les tenir, chacune au nom du destinataire. LDB 23 l.178-184 ; CRB 048 l.78-84 ; MyEdO/game#7875 */
 function lignesSurCommande(s: Jeu, m: MerchantState, contexte: ContexteDAchat, totalDuPanier: Money, cat: Catalogue, seul?: IdDArticle): LigneDAchat[] {
   if (!regle('commande-au-comptoir', cat) || s.interlude) return [];
-  const arch = garanti(entreeDe('merchants', m.archetype, cat), m.archetype, 'archétype du marchand');
-  const rayon = { rayon: contexte.ent?.merchant?.rayon ?? arch.rayon, exclus: contexte.ent?.merchant?.exclus ?? arch.exclus };
+  const vend = vendALEtal(m, contexte, cat);
+  const forgeron = contexte.contrepartie?.receveur ? groupesDe(contexte.contrepartie.receveur, cat) : [];
   const enRayon = new Set(m.stock.filter(({ qty }) => qty > 0).map(({ id }) => id));
   const destinataire = contexte.receveurs.find((h) => h.id === m.destinataire);
   const [premier] = destinataire ? [destinataire] : contexte.receveurs;
-  const dejaCommande = destinataire && (commandeDeLaSemaine(s, destinataire.id) || m.cart.some((c) => c.commande && c.pour?.includes(destinataire.id)));
   return premier === undefined ? [] : trappingsEnVente(cat)
-    .filter((t) => t.categorie !== 'trapping' && (seul === undefined || parseRefKey(seul).id === t.id) && !composantsACommander(t).length && vendLeTrapping(arch, rayon, t))
+    .filter((t) => t.categorie !== 'trapping' && (seul === undefined || parseRefKey(seul).id === t.id) && !composantsACommander(t).length && vend(t) && saitForger(forgeron, t.qualities, cat))
     .flatMap((t) => clesDeLObjet(t, cat).flatMap((id): LigneDAchat[] => {
       const article = !enRayon.has(id) && articleACommander(id, cat);
       const bloc = article && orderBlockOf(article);
       if (!article || (bloc !== null && bloc !== 'stock-ordinaire')) return [];
       const prix = fromBrass(prixDeLaCommande(premier, id, cat));
       const refus: RaisonDuRefus | null = m.bargainBuy != null ? { motif: 'panierFige' }
-        : !destinataire ? { motif: 'commandeSansNom' }
-        : dejaCommande ? { motif: 'commandeDejaPassee', qui: nomDe(destinataire) }
-        : refusDeLaBourseDAchat(contexte, moneyAdd(totalDuPanier, prix));
+        : refusDuCommanditaire(s, m, destinataire) ?? refusDeLaBourseDAchat(contexte, moneyAdd(totalDuPanier, prix));
       return [{ id, qty: 0, nom: article.label, prix, auPanier: m.cart.find((c) => c.id === id)?.qty ?? 0, refus, surCommande: bloc === null ? 'jamaisEnRayon' : 'epuise' }];
     }));
 }
@@ -1197,6 +1209,20 @@ function refuserLeMarche(get: Get, set: Set, mode: ModeDeMarche): void {
   get().ecrireAuJournal(entreeDeGeste(quiMarchande(get(), m), { verbe: 'refuserLeMarche' }));
 }
 
+/** Prend `montant` à qui paie à l'échoppe `m`, son payeur (`payeur`) seul ou la cotisation ; rend ce que chacun a donné, `null` s'ils ne l'ont pas. */
+function debiterLAchat(get: Get, set: Set, m: MerchantState, { cotisation }: ContexteDAchat, montant: Money): Record<string, Money> | null {
+  if (m.payeur === undefined) return payFromGroup(get, set, montant, { motif: 'achat' }, cotisation);
+  const seul = soloPayer(m.payeur, montant);
+  return payWithAllocation(get, set, { debits: seul, motif: 'achat' }) ? seul : null;
+}
+
+/** Paie `montant` à l'échoppe `m` (`debiterLAchat`), qui en garde sa marge (`encaisserALEtal`), et le dit au journal sous `source` ; `false` sans de quoi le payer. */
+export function payerALEchoppe(get: Get, set: Set, m: MerchantState, contexte: ContexteDAchat, montant: Money, source: SourceDuFait): boolean {
+  const debits = debiterLAchat(get, set, m, contexte, montant);
+  if (debits) get().ecrireAuJournal(encaisserALEtal(get, set, contexte.contrepartie, debits, margeDeLEtal(m, montant), source));
+  return debits !== null;
+}
+
 function payerLesAchats(get: Get, set: Set): void {
   const s = get();
   const cat = s.catalogue;
@@ -1205,10 +1231,7 @@ function payerLesAchats(get: Get, set: Set): void {
   const contexte = contexteDAchat(s, m, cat);
   const devis = devisDuPanier(m, contexte, cat);
   const total = devis.total;
-  const seul = m.payeur === undefined ? undefined : soloPayer(m.payeur, total);
-  const debits = devis.refus ? null : seul === undefined
-    ? payFromGroup(get, set, total, { motif: 'achat' }, contexte.cotisation)
-    : payWithAllocation(get, set, { debits: seul, motif: 'achat' }) ? seul : null;
+  const debits = devis.refus ? null : debiterLAchat(get, set, m, contexte, total);
   if (!debits) { refuserGeste(get, set, garanti(devis.refus, m.entityId, 'refus du panier impayé')); return; }
   // Crée les objets achetés (par UNITÉ) en attente de répartition + déplète le stock. Une ligne
   // UNITÉ (véhicule/créature-monture, #760) rejoint elle aussi `pendingDistribution` — le joueur
@@ -1245,7 +1268,7 @@ function payerLesAchats(get: Get, set: Set): void {
       // bargainPaid : le marché est SCELLÉ (payé) → pas de blocage du Marchandage au départ.
       merchant: { ...s.merchant!, stock: newStock, cart: [], selectionRabais: undefined, pendingDistribution: distribution.length ? distribution : null, bargainPaid: true },
       merchantStocks: { ...s.merchantStocks, [eid]: { ...persisted, stock: newStock, rolledAt: persisted?.rolledAt ?? s.gameTime } },
-      pendingOrders: [...s.pendingOrders, ...commandes.map(({ id, hero }) => ({ genre: 'commande' as const, heroId: hero.id, articleId: id, aSolder: true as const }))],
+      pendingOrders: [...s.pendingOrders, ...commandes.map(({ id, hero }) => ({ genre: 'commande' as const, heroId: hero.id, articleId: id, aSolder: 1 }))],
     };
   });
   get().ecrireAuJournal([
@@ -1285,15 +1308,7 @@ function reglerLEcartDeTaille(get: Get, set: Set, m: MerchantState, contexte: Co
   const marge = margeDeLEtal(m, montant);
   const receveur = contexte.contrepartie?.receveur;
   const source = { libelle: t('mf.ecartDeTaille', { label }) };
-  if (ecart > 0) {
-    const seul = m.payeur === undefined ? undefined : soloPayer(m.payeur, montant);
-    const debits = seul === undefined
-      ? payFromGroup(get, set, montant, { motif: 'achat' }, contexte.cotisation)
-      : payWithAllocation(get, set, { debits: seul, motif: 'achat' }) ? seul : null;
-    if (!debits) return !refuserGeste(get, set, { motif: 'ecartDeTailleImpayable', objet: dataLabel(label), cout: montant });
-    get().ecrireAuJournal(encaisserALEtal(get, set, contexte.contrepartie, debits, marge, source));
-    return true;
-  }
+  if (ecart > 0) return payerALEchoppe(get, set, m, contexte, montant, source) || !refuserGeste(get, set, { motif: 'ecartDeTailleImpayable', objet: dataLabel(label), cout: montant });
   const reprise = !receveur ? {} : regle('solde-des-hommes-de-main', get().catalogue)
     ? payFromGroup(get, set, marge, { motif: 'achat' }, cotisationDeLaCompagnie(get(), garanti(contexte.contrepartie, m.entityId, 'contrepartie de l’étal').compagnie.id))
     : payWithAllocation(get, set, { debits: soloPayer(receveur.id, marge), motif: 'achat' }) ? soloPayer(receveur.id, marge) : null;
@@ -2322,6 +2337,7 @@ export function choixDuMarchand(get: Get, set: Set) {
     const b = m.troc ?? BROUILLON_DE_TROC_VIDE;
     return { troc: { ...b, ...patch(b) } };
   });
+  const pieceDe = (m: MerchantState) => garanti(pieceEnCours(get(), m, get().catalogue), m.entityId, 'pièce magique en cours').composition;
   return {
     marchand: {
       ajouterAuPanier: (id) => ajouterAuPanier(get, set, id),
@@ -2354,6 +2370,14 @@ export function choixDuMarchand(get: Get, set: Set) {
       },
       trocRecevoir: (id) => troc(() => ({ recu: id, quantite: 1 })),
       trocQuantite: (n) => troc(() => ({ quantite: n })),
+      pieceOuvrage: (id) => ecrire((m) => ({ piece: id === null ? undefined : poserDansLeBrouillon(pieceDe(m), 'ouvrage', id, get().catalogue) })),
+      pieceCapacite: (id) => ecrire((m) => {
+        const c = pieceDe(m);
+        return { piece: { ...c, atouts: c.atouts.includes(id) ? c.atouts.filter((x) => x !== id) : [...c.atouts, id] } };
+      }),
+      pieceSort: (id) => ecrire((m) => ({ piece: poserDansLeBrouillon(pieceDe(m), 'sort', id, get().catalogue) })),
+      pieceGroupe: (id) => ecrire((m) => ({ piece: poserDansLeBrouillon(pieceDe(m), 'groupe', id, get().catalogue) })),
+      commanderLaPiece: () => commanderLaPiece(get, set),
       troquer: () => { if (!inspecterDAbord(get, set, 'troc')) troquerLesObjets(get, set); },
     },
   } satisfies Partial<CorpsDesChoix>;

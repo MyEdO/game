@@ -77,7 +77,7 @@ describe('une commande au comptoir', () => {
     const prix = toBrass(ligne(banc, FUSIL)!.prix!);
     payer(banc);
     expect(avant - bourse()).toBe(prix);
-    expect(banc.getState().pendingOrders).toEqual([{ genre: 'commande', heroId: 'anna', articleId: FUSIL, aSolder: true }]);
+    expect(banc.getState().pendingOrders).toEqual([{ genre: 'commande', heroId: 'anna', articleId: FUSIL, aSolder: 1 }]);
     expect(lui(banc, 'anna').items!.some((i) => i.trappingId === FUSIL)).toBe(false);
     expect(ligne(banc, FUSIL)!.refus).toMatchObject({ motif: 'commandeDejaPassee' });
     banc.getState().fenetreChoisir('marchand', 'destinataire', 'bern');

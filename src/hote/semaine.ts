@@ -11,6 +11,7 @@ import {
 } from '../noyau/index';
 import { aLieu, t, type MsgKey } from '../i18n';
 import { datesDeLaPeriode } from './citeEnScene';
+import { commandesDe, nomDeLaCommande } from './comptoirEnScene';
 import { compositionDeLInterlude, depotDeLInterlude, echeancesDeLInterlude } from './ecran';
 import { chargeDuMembre } from './charge';
 import { avecCout, type Element, type Jeu } from './elements';
@@ -281,6 +282,8 @@ export function preparerLaSemaine(o: PartieDeLHote, campagne: Pick<PartieDeCampa
       const m = directes(h).flatMap((f) => f.missions).find((x) => cle(x.jeu) === cle(direct.jeu));
       return m ? { id: cle(auNomDe(m.jeu, [h.id], '')), nom: m.nom, effet: m.effet, manque: null } : null;
     }
+    const due = h.restantes === 0 && commandesDe(etat()).find((o) => o.heroId === h.id && o.aSolder);
+    if (due) return { id: 'commande', nom: t('ecran.semaine.commande'), effet: nomDeLaCommande(due, catalogueDu(etat())), manque: null };
     const tenue = h.composee && composees(h).find((m) => m.id === h.composee!.id);
     return tenue && ordres.has(h.id) ? { id: tenue.id, nom: h.composee!.libelle, effet: tenue.effet ?? h.composee!.enjeu, manque: humanizeRefus(h.pratiquer?.refus ?? null, catalogueDu(etat())) } : null;
   };

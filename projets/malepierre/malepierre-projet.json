@@ -6626,6 +6626,14 @@
    },
    "ambiance": "exterieur",
    "metresPerTile": 2,
+   "magie": {
+    "phenomena": [
+     {
+      "id": "source-de-dhar",
+      "dr": 3
+     }
+    ]
+   },
    "ambientLight": "couvert",
    "reliefDefaults": {
     "cliff": {
@@ -14613,6 +14621,14 @@
    },
    "ambiance": "exterieur",
    "metresPerTile": 2,
+   "magie": {
+    "phenomena": [
+     {
+      "id": "source-de-dhar",
+      "dr": 2
+     }
+    ]
+   },
    "ambientLight": "couvert",
    "reliefDefaults": {
     "cliff": {
@@ -19357,6 +19373,14 @@
    },
    "ambiance": "exterieur",
    "metresPerTile": 2,
+   "magie": {
+    "phenomena": [
+     {
+      "id": "source-de-dhar",
+      "dr": 2
+     }
+    ]
+   },
    "ambientLight": "couvert",
    "reliefDefaults": {
     "cliff": {
@@ -80013,6 +80037,14 @@
    },
    "ambiance": "exterieur",
    "metresPerTile": 2,
+   "magie": {
+    "phenomena": [
+     {
+      "id": "source-de-dhar",
+      "dr": 1
+     }
+    ]
+   },
    "ambientLight": "couvert",
    "reliefDefaults": {
     "cliff": {
@@ -95161,6 +95193,14 @@
    },
    "ambiance": "exterieur",
    "metresPerTile": 2,
+   "magie": {
+    "phenomena": [
+     {
+      "id": "source-de-dhar",
+      "dr": 1
+     }
+    ]
+   },
    "ambientLight": "couvert",
    "reliefDefaults": {
     "cliff": {
@@ -128132,6 +128172,14 @@
    },
    "ambiance": "exterieur",
    "metresPerTile": 2,
+   "magie": {
+    "phenomena": [
+     {
+      "id": "source-de-dhar",
+      "dr": 1
+     }
+    ]
+   },
    "ambientLight": "couvert",
    "reliefDefaults": {
     "cliff": {

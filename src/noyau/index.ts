@@ -1012,6 +1012,7 @@ export {
   type EssaiDUnMembre,
   type ObjetAuComptoir,
 } from './comptoirEnVue';
+export { ouvragesALEchoppe, pieceEnVue, type IssueDeLaPiece, type OuvrageALEchoppe, type PieceEnVue } from './pieceAuComptoir';
 export { candidatsDuDepart, departEnVue, type DepartEnVue, type ExpeditionEnVue, type PreparatifEnVue, type RecrutementEnVue } from './preparerLeDepart';
 export type { AfficheEnVue } from './recrutement';
 export { caractereDe } from './caractereDesCompagnons';

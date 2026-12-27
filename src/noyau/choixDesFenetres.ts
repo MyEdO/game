@@ -172,6 +172,16 @@ export interface ChoixDesFenetres {
     trocQuantite: number;
     /** LDB 59 l.64-76 */
     troquer: true;
+    /** L'ouvrage que le forgeron fait magique ; `null` : un autre sera choisi. ADE II 04 l.79-85 ; MyEdO/game#7875 */
+    pieceOuvrage: IdDObjetDuCatalogue | null;
+    /** Une capacité magique donnée à la pièce, ou reprise si elle l'a. ADE II 04 l.25-36 */
+    pieceCapacite: IdDeQualiteDArtisanat;
+    /** Le Sort que porte la pièce. ADE II 04 l.400 */
+    pieceSort: IdDeSort;
+    /** Le Groupe que vise la pièce. ADE II 04 l.468 */
+    pieceGroupe: IdDeGroupe;
+    /** La pièce composée se commande. ADE II 04 l.79-83 */
+    commanderLaPiece: true;
   };
   butin: {
     /** La ligne du butin que prend le héros de la rangée. */
@@ -401,6 +411,7 @@ export const CHOIX_DES_FENETRES = {
     beneficiaireDuRabais: reprenable, articleAuRabais: reprenable,
     destinataire: reprenable, payeur: reprenable, jugerLeDressage: figeParLeMonde, payer: figeParLeMonde, vendre: figeParLeMonde, refuser: figeParLeMonde, marchander: figeParLeMonde, chercher: figeParLeMonde, reparer: figeParLeMonde,
     trocCeder: reprenable, trocRecevoir: reprenable, trocQuantite: reprenable, troquer: figeParLeMonde,
+    pieceOuvrage: reprenable, pieceCapacite: reprenable, pieceSort: reprenable, pieceGroupe: reprenable, commanderLaPiece: figeParLeMonde,
   },
   butin: { ligne: duHerosParLeMonde },
   victoire: { ligne: duHeros, depecer: figeParLeMonde },

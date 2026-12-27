@@ -7,6 +7,7 @@ import type {
   ChiffreDuMembre,
   ChoixAuComptoir,
   ComptoirEnScene,
+  ContratAuComptoir,
   GesteAuComptoir,
   LigneAuComptoir,
   MembreAuComptoir,
@@ -52,6 +53,10 @@ function essais({ titre, liste }: { titre: string; liste: MembreAuComptoir[] }, 
   return `<h3>${esc(titre)}</h3>${commun && auPanier ? `<p class="gs-commun">${esc(commun)}</p>` : ''}${liste.map((m) => essai(m, !commun, d)).join('')}`;
 }
 
+const termes = (liste: ContratAuComptoir['termes']): string => `<dl>${liste.map((x) => `<div><dt>${esc(x.nom)}</dt><dd>${esc(x.valeur)}</dd></div>`).join('')}</dl>`;
+/** Ce qu'une commande engage, puis ce qu'il en advient. */
+const contrat = ({ termes: dus, issues }: ContratAuComptoir): string => `<section class="gs-contrat">${termes(dus)}<h3>${esc(issues.titre)}</h3>${termes(issues.liste)}</section>`;
+
 const ligne = (l: LigneAuComptoir): string => `<li><span><b>${esc(l.nom)}</b> <small>${esc(l.precision)}</small></span>${l.montant ? `<strong>${montantDeScene(l.montant)}</strong>` : ''}${l.gestes.map((g) =>
   `<button type="button" class="gs-rondelle" aria-label="${esc(`${g.nom} : ${l.nom}`)}" ${joue(g.jeu)}>${esc(g.signe)}</button>`).join('')}</li>`;
 const choisir = ({ nom, valeurs }: ChoixAuComptoir): string => familleDeScene({
@@ -63,7 +68,7 @@ const donner = ({ nom, valeurs }: ChoixAuComptoir): string => `<h3>${esc(nom)}</
 /** Le comptoir : son rayon, la chose choisie et le geste qui la prend. */
 export function comptoirDeScene({ comptoir: c, sortie, refus }: VueDuComptoirDeScene, d: DessinsDeLHote): string {
   const { choisi, lignes } = c;
-  const corps = (choisi ? `${choisi.membres ? essais(choisi.membres, !!lignes, d) : ''}${
+  const corps = (choisi ? `${choisi.contrat ? contrat(choisi.contrat) : ''}${choisi.membres ? essais(choisi.membres, !!lignes, d) : ''}${
     choisi.gestes.map((g) => ligneDeScene({ ...geste(g), precision: g.precision, tenue: g.tenu })).join('')}` : '')
     + (lignes ? `<section class="gs-panier"><h3>${esc(lignes.titre)}</h3>${lignes.liste.length ? `<ul>${lignes.liste.map(ligne).join('')}</ul>${lignes.choix.map(choisir).join('')}` : lignes.choix.map(donner).join('')}${
       lignes.vider ? ligneDeScene({ nom: MOTS.vider, attrs: joue(lignes.vider) }) : ''}</section>` : '')

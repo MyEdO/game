@@ -202,6 +202,7 @@ import {
   activitesHorsAccueil,
   activiteDeMecenat,
   activiteDeLEdition,
+  activiteDOuvrage,
   activiteDuVerbe,
   inventionsPlanifiees,
   avecLOption,
@@ -993,14 +994,22 @@ function purseStep(): CascadeStep {
   };
 }
 
-/** Les `commandes` passées au comptoir (`aSolder`) prennent à l'interlude ouvert l'Activité de qui les a passées ; sans Activité qui lui reste, la sienne attend le prochain. MyEdO/game#7875 */
-function solderLesCommandes(get: Get, set: Set, commandes: readonly Extract<Jeu['pendingOrders'][number], { genre: 'commande' }>[]): void {
-  for (const { aSolder: _due, ...o } of commandes) {
-    const def = activiteDeLEdition(garanti(herosDeLInterlude(get()).find((h) => h.id === o.heroId), o.heroId, 'commanditaire'), 'commande', get().catalogue);
-    const solde = activitesNettes(get(), o.heroId) >= coutDeLActivite(get(), o.heroId, def);
-    if (solde) depenserDesActivites(get, set, o.heroId, def);
-    set((s) => ({ pendingOrders: [...s.pendingOrders, solde ? o : { ...o, aSolder: true }] }));
-  }
+/** Une commande passée au comptoir : un article, ou un ouvrage. */
+type CommandeASolder = Extract<Jeu['pendingOrders'][number], { genre: 'commande' | 'ouvrage' }>;
+
+/** Les `commandes` passées au comptoir prennent à l'interlude ouvert les Activités qu'elles doivent (`aSolder`) à qui les a passées, autant qu'il lui en reste ; les
+ *  autres attendent le prochain. Rend celles qui n'en doivent plus. MyEdO/game#7875 */
+function solderLesCommandes(get: Get, set: Set, commandes: readonly CommandeASolder[]): CommandeASolder[] {
+  const cat = get().catalogue;
+  return commandes.flatMap((o): CommandeASolder[] => {
+    const h = garanti(herosDeLInterlude(get()).find((x) => x.id === o.heroId), o.heroId, 'commanditaire');
+    const { id } = o.genre === 'commande' ? activiteDeLEdition(h, 'commande', cat) : garanti(activiteDOuvrage(h, cat), h.id, 'Activité de l’ouvrage commandé');
+    let du = o.aSolder ?? 0;
+    for (; du > 0 && activitesNettes(get(), h.id) >= coutDeLActivite(get(), h.id, { id }); du--) depenserDesActivites(get, set, h.id, { id });
+    const { aSolder: _, ...soldee } = o;
+    set((s) => ({ pendingOrders: [...s.pendingOrders, du ? { ...o, aSolder: du } : soldee] }));
+    return du ? [] : [soldee];
+  });
 }
 
 /** Pourquoi l'interlude ne s'ouvre pas : option éteinte (LDB 21 l.108), en combat, déjà ouvert, ou aucun héros vivant ;
@@ -1052,7 +1061,10 @@ export function ouvrirLInterlude(get: Get, set: Set, weeks = 1): void {
   const livraisons: CascadeStep[] = [];
   const expeditions: CascadeStep[] = [];
   const enAttente: Jeu['pendingOrders'] = [];
-  const aSolder: Extract<Jeu['pendingOrders'][number], { genre: 'commande' }>[] = [];
+  const aSolder: CommandeASolder[] = [];
+  const estEchu = (o: Extract<CommandeASolder, { genre: 'ouvrage' }>) => o.pretLe <= dayIndex(etat.gameTime);
+  const achever = ({ heroId, objet, commande }: Extract<CommandeASolder, { genre: 'ouvrage' }>) =>
+    commande && livraisons.push(...etapesDeLaCommande(heroId, objet, commande.artisans, sourceAuxFaces(new Map(Object.entries(commande.faces))).des, cat));
   const unitesLivrees: { hero: Combatant; unit: UniteVendue; source: SourceDuFait }[] = [];
   const differes: CascadeStep[] = [];
   for (const [rang, o] of (get().pendingOrders ?? []).entries()) {
@@ -1066,10 +1078,11 @@ export function ouvrirLInterlude(get: Get, set: Set, weeks = 1): void {
       continue;
     }
     if (o.genre === 'ouvrage') { // ADE II 04 l.102, l.111
-      const echu = hero && o.pretLe <= dayIndex(etat.gameTime);
+      if (hero && o.aSolder) { aSolder.push(o); continue; }
+      const echu = hero && estEchu(o);
       if (echu && !o.commande) lines.push(recevoirLOuvrage(hero, o.objet, { kind: 'activite', id: creationDArtefact(cat).produitFini.id }, cat));
       else enAttente.push(o);
-      if (echu && o.commande) livraisons.push(...etapesDeLaCommande(o.heroId, o.objet, o.commande, cat));
+      if (echu) achever(o);
       continue;
     }
     if (o.genre === 'expedition') {
@@ -1100,7 +1113,7 @@ export function ouvrirLInterlude(get: Get, set: Set, weeks = 1): void {
   }
   const regional = regionalDe(party, get());
   set({ interlude: { weeks: w, phase: 'tirage', perHero, ...(regional ? { regional } : {}) }, bank: get().bank ?? [], pendingOrders: enAttente, screen: 'interlude', compagnies: ecrireActeur(get(), blesses.map((h) => h.id), (h) => h).compagnies });
-  solderLesCommandes(get, set, aSolder);
+  for (const o of solderLesCommandes(get, set, aSolder)) if (o.genre === 'ouvrage' && estEchu(o)) achever(o);
   lines.push(...jouerLesSejours(get, set));
   for (const l of lines) get().ecrireAuJournal(l);
   // Le dé d'Événement de CHAQUE héros est une étape à TABLE, poussée NON RÉSOLUE (#1426) : aucun
@@ -1718,10 +1731,9 @@ function etapesDuProduitFini(ouvrage: Pick<CascadeStepMeta, 'ouvrageDe' | 'chant
   });
 }
 
-/** Le produit fini de l'artefact `objet` que le héros `heroId` a commandé, jeté par les artisans de `commande`, chacun un
- *  PNJ de carrière nommé par la sienne. ADE II 04 l.58, l.83, l.102 */
-function etapesDeLaCommande(heroId: string, objet: ItemInstance, { artisans, faces }: CommandeDOuvrage, cat: Catalogue): CascadeStep[] {
-  const { des } = sourceAuxFaces(new Map(Object.entries(faces)));
+/** Le produit fini de l'artefact `objet` que le héros `heroId` a commandé, jeté par les `artisans`, chacun un PNJ de carrière
+ *  nommé par la sienne, né aux dés de `des`. ADE II 04 l.58, l.83, l.102 */
+export function etapesDeLaCommande(heroId: string, objet: Pick<ItemInstance, 'uid'>, artisans: CommandeDOuvrage['artisans'], des: SourceDeDes, cat: Catalogue): BuiltCascadeStep[] {
   const { icon } = garanti(activityById(creationDArtefact(cat).produitFini.id, cat), heroId, 'Activité du produit fini');
   return etapesDuProduitFini({ ouvrageDe: heroId, objetCommande: objet.uid }, icon, (role, { skill, label }) => {
     const actor = executantDe(artisans[role], idDeLArtisan(objet, role), des, cat);

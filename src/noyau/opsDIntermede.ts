@@ -8,6 +8,8 @@ import { estOpDePeriodeDeLEntreprise, gelerOpsCtx, type GameOp, type OpDIntermed
 import { activityById, objetDeLOuvrage, type ActivityDef } from '../engine/activities';
 import type { InterludeHeroState, LotDeCloture } from './interludeFlow';
 import {
+  activiteDOuvrage,
+  activitesDeLEntree,
   activitesNettes,
   coutDeLActivite,
   modificateursDeLActivite,
@@ -141,10 +143,21 @@ export const refusDeLOpDIntermede = (s: Jeu, o: OpDIntermede): RaisonDuRefus | n
 /** Joue l'op d'intermède `o` pour les héros `heroIds` : un modificateur posé sur chacun, ou sur le groupe (`groupe`,
  *  la vérification de faillite), une fois par rangée source ; la planque pillée vide sur-le-champ les planques des
  *  héros ; l'expédition financée attend l'interlude suivant, l'ouvrage commandé son échéance ; l'objet en jeu `objet` est retardé ou perdu ; la gravure `ouvrage` avance ; la Faveur acquise est gagnée de la rangée `source`, ou due à un notable, à un membre d'une carrière ou au mécène du lieu du groupe ; la Faveur rappelée
- *  est acquittée ; l'interdit de Revenus `auLieu` tient au héros (`interdireLesRevenusIci`) ; la dette de l'Entreprise du héros est remboursée. Rend les lignes du journal. Hors intermède, l'op n'a
- *  pas d'objet : elle crie. LDB 22 l.5, l.12, l.107, l.111 ; CRB 047 l.85 ; Lustria 86 l.38 ; Lustria 87 l.31, l.83 ;
+ *  est acquittée ; l'interdit de Revenus `auLieu` tient au héros (`interdireLesRevenusIci`) ; la dette de l'Entreprise du héros est remboursée. Rend les lignes du journal. Hors intermède, seuls
+ *  la commande d'un ouvrage et la Faveur d'une rangée, d'un notable ou d'une carrière ont un objet (MyEdO/game#7875) : une autre op crie. LDB 22 l.5, l.12, l.107, l.111 ; CRB 047 l.85 ; Lustria 86 l.38 ; Lustria 87 l.31, l.83 ;
  *  Lustria 88 l.76-78 ; ADE3 07 l.15 ; ADE II 04 l.79-83, l.111-115 ; DPG 33 l.49 ; Salzenmund 71 l.96 */
 export function jouerLOpDIntermede(get: Get, set: Set, o: OpDIntermede, heroIds: readonly string[], { source, label, objet, ouvrage }: Pick<PorteurDuFlow, 'source' | 'objet' | 'ouvrage'> & { label?: string } = {}): EntreeDuJournal[] {
+  if (o.op === 'commanderUnOuvrage') return commanderUnOuvrage(get, set, o, heroIds);
+  if (o.op === 'faveurAcquise' && !o.mecene) {
+    const deQui = nomDeSource({ label: rangeesNommees().find((r) => r.rangee.id === source)?.rangee.label ?? label });
+    const ici = lieuDuGroupe(get());
+    const carriere = o.envers && refLabel('careers', o.envers, undefined, get().catalogue);
+    // Lustria 87 l.31 ; LDB 23 l.100
+    const creancier = carriere !== undefined ? (ici ? t('favor.carriere.owedTo', { carriere, lieu: ici.label }) : carriere)
+      : o.sens === 'due' && ici ? t('favor.notable.owedTo', { lieu: ici.label }) : deQui;
+    for (const id of heroIds) get().accorderLaFaveur(id, o.level, creancier, deQui, o.sens ?? 'acquise');
+    return [];
+  }
   const itl = get().interlude;
   if (!itl) throw new Error(t('if.opHorsIntermede'));
   if (o.op === 'modificateurDuMarche') {
@@ -155,18 +168,8 @@ export function jouerLOpDIntermede(get: Get, set: Set, o: OpDIntermede, heroIds:
   if (o.op === 'argentParEchelon') return heroIds.flatMap((id) => verserSelonLEchelon(get, set, id, o, sourceDuLot({ label })));
   if (o.op === 'reparerUnObjet') return heroIds.flatMap((id) => choisirUnObjet(get, set, id, o));
   if (o.op === 'activitesDuGroupe') return depenserParLeGroupe(get, set, o.n, heroIds, sourceDuLot({ label }));
-  if (o.op === 'faveurAcquise' && o.mecene) {
-    for (const id of heroIds) courtiserUnMecene(get, set, id, o.level);
-    return [];
-  }
   if (o.op === 'faveurAcquise') {
-    const deQui = nomDeSource({ label: rangeesNommees().find((r) => r.rangee.id === source)?.rangee.label ?? label });
-    const ici = lieuDuGroupe(get());
-    const carriere = o.envers && refLabel('careers', o.envers, undefined, get().catalogue);
-    // Lustria 87 l.31 ; LDB 23 l.100
-    const creancier = carriere !== undefined ? (ici ? t('favor.carriere.owedTo', { carriere, lieu: ici.label }) : carriere)
-      : o.sens === 'due' && ici ? t('favor.notable.owedTo', { lieu: ici.label }) : deQui;
-    for (const id of heroIds) get().accorderLaFaveur(id, o.level, creancier, deQui, o.sens ?? 'acquise');
+    for (const id of heroIds) courtiserUnMecene(get, set, id, o.level);
     return [];
   }
   if (o.op === 'faveurAcquittee') return heroIds.flatMap((id) => rappelerLaDette(get, set, o, id));
@@ -174,7 +177,6 @@ export function jouerLOpDIntermede(get: Get, set: Set, o: OpDIntermede, heroIds:
     financerUneExpedition(get, set, o, heroIds);
     return [];
   }
-  if (o.op === 'commanderUnOuvrage') return commanderUnOuvrage(get, set, o, heroIds);
   if (o.op === 'retarderLOuvrage' || o.op === 'recommencerLOuvrage') {
     const enJeu = garanti(objet, o.op, 'objet en jeu');
     return heroIds.flatMap((id) => reprendreLOuvrage(get, set, id, enJeu, o, sourceDuLot({ label })));
@@ -233,7 +235,7 @@ function financerUneExpedition(get: Get, set: Set, o: Extract<OpDIntermede, { op
 }
 
 /** L'id de l'artisan au rôle `role` de la commande de l'ouvrage `objet`. */
-export const idDeLArtisan = (objet: ItemInstance, role: keyof CommandeDOuvrage['artisans']): string => `${objet.uid}-${role}`;
+export const idDeLArtisan = (objet: Pick<ItemInstance, 'uid'>, role: keyof CommandeDOuvrage['artisans']): string => `${objet.uid}-${role}`;
 
 /** Chaque héros `heroIds` commande l'ouvrage que la composition de l'Activité a figé : né à ses Qualités, il attend
  *  (`pendingOrders`) `facteurDeDelai` fois le temps de création de son genre ; les dés de ses artisans tombent à la
@@ -246,7 +248,7 @@ function commanderUnOuvrage(get: Get, set: Set, o: Extract<OpDIntermede, { op: '
   return heroIds.map((heroId) => {
     const h = garanti(membreParId(get(), heroId), heroId, 'héros qui commande');
     const objet = garanti(objetDeLOuvrage({ id, ...(spec === undefined ? {} : { spec }), qualities: qualites }, h, forgerUnId, catalogue), id, 'ouvrage commandé');
-    mettreAuTravail(get, set, heroId, objet, semaines, { semaines, artisans: o.artisans, faces: {} });
+    mettreAuTravail(get, set, heroId, objet, semaines, { semaines, artisans: o.artisans, faces: {} }, activitesDues(get(), h));
     const individus = (['savant', 'artisan'] as const).map((role) => ({ id: idDeLArtisan(objet, role), porteur: porteurDeLExecutant(o.artisans[role], catalogue), sansBourse: true as const }));
     ouvrirLesNaissancesPuis(get, set, { individus }, { verbe: 'garderLesArtisans', objet: objet.uid });
     return entreeDeDonnee({ category: 'trappings', id }, { nature: 'ouvrageAuTravail', etat: 'commande', nom: nomDe(h), semaines });
@@ -254,13 +256,17 @@ function commanderUnOuvrage(get: Get, set: Set, o: Extract<OpDIntermede, { op: '
 }
 
 /** Les semaines qu'il faut pour créer un artefact du genre de la Possession `trappingId`. ADE II 04 l.25-36 */
-const semainesDeCreation = (trappingId: string | undefined, cat: Catalogue): number =>
+export const semainesDeCreation = (trappingId: string | undefined, cat: Catalogue): number =>
   garanti(genreDArtefactDe(garanti(entreeDe('trappings', trappingId, cat), trappingId ?? 'ouvrage', 'Possession de l’ouvrage'), cat)?.semaines, trappingId ?? 'ouvrage', 'temps de création du genre');
 
-/** L'ouvrage `objet` du héros `heroId` attend `semaines` semaines, son produit fini à jeter sous les termes `commande`. */
-function mettreAuTravail(get: Get, set: Set, heroId: string, objet: ItemInstance, semaines: number, commande?: CommandeDOuvrage): void {
+/** Les Activités qu'un ouvrage commandé doit aux interludes à venir de `h` : aucune quand l'interlude ouvert les prend. MyEdO/game#7875 */
+const activitesDues = ({ interlude, catalogue }: Pick<Jeu, 'interlude'> & { catalogue: Catalogue }, h: Combatant): number =>
+  (interlude ? 0 : activitesDeLEntree(garanti(activiteDOuvrage(h, catalogue), h.id, 'Activité de l’ouvrage commandé'), h, catalogue));
+
+/** L'ouvrage `objet` du héros `heroId` attend `semaines` semaines, son produit fini à jeter sous les termes `commande`, `aSolder` Activités encore dues. */
+function mettreAuTravail(get: Get, set: Set, heroId: string, objet: ItemInstance, semaines: number, commande?: CommandeDOuvrage, aSolder = 0): void {
   const pretLe = dayIndex(get().gameTime) + semaines * joursParSemaine(get().catalogue);
-  set({ pendingOrders: [...get().pendingOrders, { genre: 'ouvrage', heroId, objet, pretLe, ...(commande ? { commande } : {}) }] });
+  set({ pendingOrders: [...get().pendingOrders, { genre: 'ouvrage', heroId, objet, pretLe, ...(commande ? { commande } : {}), ...(aSolder ? { aSolder } : {}) }] });
 }
 
 /** Garde sur la commande de l'ouvrage `objet` les faces `faces` de ses artisans (`Cloture`). ADE II 04 l.83 ; #7589 */

@@ -107,8 +107,8 @@ const TROUPES: Readonly<Record<Bande, { buts: Parameters<typeof profil>[0]; list
     ...creatures(1, 'necromancien'), ...creatures(1, 'vampire'), ...creatures(2, 'goule-de-crypte'), ...creatures(2, 'zombie'), ...creatures(1, 'loup-funeste'),
     ...creatures(2, 'goule-de-crypte'), ...creatures(3, 'zombie'), ...creatures(2, 'loup-funeste')] },
   'peaux-vertes': { buts: { conquerir: 1, chasser: 0.5 }, francs: francs('ogre-a-louer'), liste: [
-    ...creatures(2, 'guerrier-orc'), ...creatures(1, 'archer-orc'), ...creatures(3, 'gobelin'), ...creatures(1, 'squig'),
-    ...creatures(2, 'guerrier-orc'), ...creatures(2, 'archer-orc'), ...creatures(4, 'gobelin'), ...creatures(1, 'chamane-orc-sauvage'), ...creatures(2, 'squig'), ...creatures(1, 'troll')] },
+    ...creatures(2, 'guerrier-orc'), ...creatures(1, 'archer-orc'), ...creatures(1, 'chamane-orc-sauvage'), ...creatures(2, 'gobelin'), ...creatures(1, 'squig'),
+    ...creatures(2, 'guerrier-orc'), ...creatures(2, 'archer-orc'), ...creatures(5, 'gobelin'), ...creatures(2, 'squig'), ...creatures(1, 'troll')] },
 };
 
 /** Les premiers rangs de sa liste (`TROUPES`) qu'une bande de l'IA engage. Valeur d'adaptation MyEdO/game#5215 */
