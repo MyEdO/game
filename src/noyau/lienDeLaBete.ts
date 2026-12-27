@@ -239,7 +239,7 @@ function libererLesBetesDeCharge(get: Get, set: Set, betes: readonly Possession[
     if (p.cargo?.length && !autre) return [];
     if (p.cargo?.length && autre) set((s) => persistCarriersCargo(s, [{ carrierId: autre.id, cargo: [...autre.cargo, ...p.cargo!] }, { carrierId: p.uid, cargo: [] }]));
     const racines = p.items.filter((i) => i.inside === undefined);
-    const { patch, faits } = patchDuTransfert(get(), racines.map((i) => ({ de: p.uid, vers: p.ownerId, lot: lotDeLObjet(p.items, i.uid) })), catalogue);
+    const { patch, faits } = patchDuTransfert(get(), racines.map((i) => ({ de: p.uid, vers: p.ownerId, lot: lotDeLObjet(p.items, i.uid) })), catalogue, { libelle: t('bourse.source.chargeDeLaBete') });
     set(patch);
     const engagee = inBattleId(get().battle, p.uid);
     const sortie: EntreeDuJournal[] = [];

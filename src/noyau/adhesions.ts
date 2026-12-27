@@ -9,6 +9,7 @@ import type { Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { catalogueDu } from '../engine/catalogueDu';
 import { rangDuMois } from '../engine/clock';
+import { entreeDeFait, faitDArgent } from '../engine/faits';
 import { entreeDeDonnee, type EntreeDuJournal } from '../engine/journal';
 import { etablissementDe, etablissementsDeLAdhesion, etablissementsDesSiens, memeVille, type MondeEnLecture } from '../engine/factions';
 import { niveauDeLEtablissement, niveauPour } from '../engine/croissances';
@@ -26,6 +27,7 @@ import type { IdDeLieu } from '../lib/idDeLieu';
 import { garanti } from '../lib/garanti';
 import { carteAvecLeNoeud, ecrireLaCarte, nomDuLieu, type PlaceService, type WorldMap } from './worldMap';
 import { conditionCtxDe, debitBourse, type EtatDesConditions } from './bourseFlow';
+import { t } from '../i18n';
 
 /** Les établissements de la carte de `monde` et leur nœud. */
 const poses = (monde: Pick<Jeu, 'worldMap'>): { ref: RefDeLieu; service: PlaceService }[] =>
@@ -121,12 +123,13 @@ export function quotasDeCloture(s: EtatDesConditions & Pick<Jeu, 'worldMap'>, di
 /** Règle les quotas du devis de clôture (`quotasDeCloture`) : chacun débité et tenu pour payé, ou resté dû ; rend les entrées
  *  du journal qui les disent. DSLF 061 l.11 */
 export function reglerLesQuotas(get: Get, set: Set, quotas: readonly QuotaDeCloture[]): EntreeDuJournal[] {
-  return quotas.map(({ heroId, etablissement, montant, paye }) => {
+  return quotas.flatMap(({ heroId, etablissement, montant, paye }) => {
     const hero = garanti(get().party.find((h) => h.id === heroId), heroId, 'membre qui doit son quota');
     const regle = paye && debitBourse(get, set, heroId, fromBrass(montant), { motif: 'interlude' });
     if (regle) quotaAJour(get, set, heroId, [etablissement]);
     const sorte = garanti(etablissementDe(get().worldMap, etablissement), etablissement.lieu, 'établissement du membre').kind.id;
-    return entreeDeDonnee({ category: 'lieuxServices', id: sorte }, { nature: 'quota', nom: nomDe(hero), montant, paye: regle });
+    return [entreeDeDonnee({ category: 'lieuxServices', id: sorte }, { nature: 'quota', nom: nomDe(hero), montant, paye: regle }),
+      ...(regle ? [entreeDeFait(hero, faitDArgent(hero, -montant), { libelle: t('bourse.source.quota') })] : [])];
   });
 }
 

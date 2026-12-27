@@ -54,6 +54,7 @@ export {
   type Difficulty,
   type EffectSource,
 } from '../engine/types';
+export { refusDeRecuperation } from '../engine/rest';
 export { adresseDeCreation } from '../engine/adresseDeCreation';
 export { elanDe, libelleDElan, libelleDeLUnite, uniteDElan, type UniteDElan } from '../engine/elan';
 export {
@@ -99,6 +100,7 @@ export {
   type FaitDEtat,
   type FaitDObjet,
   type IssueDObjet,
+  objetPossede,
 } from '../engine/faits';
 export { humanizeRefus, libelleDeLaFermeture } from './codex/refus';
 export {
@@ -1024,7 +1026,8 @@ export { refusDeLaBoutique } from './merchantFlow';
 export { refusDuPort } from './portFlow';
 export { offresDuLot } from './etalLotFlow';
 export { refusDuMarche } from './landMarketFlow';
-export { chefDeBande, porteursDuPot, rangsDeLaBande, type RangDuMembre } from './lieutenants';
+export { activitesDeLaBete } from '../engine/traits/dispatch';
+export { chefDeBande, porteursDuPot, rangsDeLaBande, sansCommandement, type RangDuMembre } from './lieutenants';
 export { bandesCroisees, type PresenceAuCroisement } from './croisement';
 export { refusDeNommer, refusDeRevoquer } from './lieutenantsFlow';
 export { planEnVue } from './planEnVue';
@@ -1058,7 +1061,7 @@ export {
   type LieuDInterlude,
 } from './interludeEnVue';
 export { faitsDeLaPratique, refusDeLInterlude, RYTHME_DES_ACTIVITES } from './interludeFlow';
-export { activiteDuChangement } from './verdictsDInterlude';
+export { activiteDuChangement, seDonneDOffice } from './verdictsDInterlude';
 export { batailleEnVue } from './batailleEnVue';
 export { reposEnVue, type ReposEnVue } from './reposEnVue';
 export { LIBELLES_DE_CHAMBRE, TITRE_DE_LA_NUIT, gesteDuRepos, refusDuRepos } from './restFlow';
@@ -1140,7 +1143,7 @@ export {
   refusEmplacementDeMain,
   simulerAchatsDeProgression,
 } from './partyFlow';
-export { ambitionsDuPorteur } from './partyFlow';
+export { ambitionsDuPorteur, optionsDuMembre } from './partyFlow';
 export {
   apercuDuHeros,
   refusDuBrouillon,
@@ -1196,7 +1199,7 @@ export {
 } from './persistance/elagage';
 export { refusDuProfil, type ProfilsDeCompagnie, type RecrueDuProfil } from './profilsDeCompagnie';
 export { contratDeLEngage, coutDeLaSemaine, gagesDuGroupe, repasPayes } from './gages';
-export { engagementDeLaRecrue, estFrancTireur } from './piloteDesCompagnies';
+export { engagementDeLaRecrue } from './piloteDesCompagnies';
 export type { Livre } from '../data/schemas/catalogue/composition';
 export { campDe } from './camps';
 export { campEnVue, type ApportDuLieu, type CampEnVue, type LieuVuDuCamp } from './campEnVue';

@@ -22,6 +22,7 @@ import {
 } from './compagnies';
 import type { ModLine } from '../engine/combat';
 import { touchActors } from './combatOrParty';
+import { activitesDeLaBete } from '../engine/traits/dispatch';
 import { ecrireActeur, ecrireLePorteur, porteurParId } from './monde/combatants';
 import type { Jeu } from './etat';
 import type { GesteDuNoyau } from './actionsDuNoyau';
@@ -1226,7 +1227,7 @@ function denouementDuTirage(s: Jeu) {
 function entreesDesPertes(s: Jeu, d: ReturnType<typeof denouementDuTirage>): EntreeDuJournal[] {
   const heros = (heroId: string) => garanti(herosDeLInterlude(s).find((h) => h.id === heroId), heroId, 'héros de l’interlude');
   return [
-    ...d.pertes.map(({ heroId, pct, brass }) => entreeDeFait(heros(heroId), { ...faitDArgent(heros(heroId), -brass), pct })),
+    ...d.pertes.map(({ heroId, pct, brass }) => entreeDeFait(heros(heroId), { ...faitDArgent(heros(heroId), -brass), pct }, { libelle: t('bourse.source.coupDuSort') })),
     ...d.activites.flatMap(({ heroId, effets }) => effets.map((m) => entreeDeFait(heros(heroId), { genre: 'activites', cible: heroId, camp: campOf(heros(heroId)), valeur: m.delta }, { libelle: libelleDuModificateur(m) }))),
   ];
 }
@@ -1796,18 +1797,19 @@ const appliquerLeProduitFini: CascadeApplier = (get, set, step, _hero, sctx) => 
 // ── Catalogue d'Activités data-driven (`activities.json`, contexte 'interlude') ────────────────
 
 /** Activités du catalogue proposables ICI au héros `hero` (contexte 'interlude', gate géographique `where`, livre de
- *  l'édition du héros `offertASonEdition`, geôle `refusDeLaGeole`). Quand une bataille de masse est en attente de préparation
+ *  l'édition du héros `offertASonEdition`, geôle `refusDeLaGeole`, celles d'une bête `activitesDeLaBete`). Quand une bataille de masse est en attente de préparation
  *  (`massBattle.phase === 'prep'`), les Activités de PRÉPARATION (contexte 'bataille' + Discours) sont AJOUTÉES au
  *  catalogue : « Interlude c'est interlude », la préparation de bataille se joue DANS le menu d'Activités, pas sur un
  *  écran à part (ADE II 8 l.65 : budget d'Activités UNIQUE). Le rendu gate les prérequis (Infiltration ⇐ Planification,
  *  Sabotage ⇐ Repérage) et l'anti-répétition — cf. `battlePrepEntries`. Sans bataille pendante, catalogue inchangé.
  *  CRB 116 l.3-35 */
-export function interludeCatalog(s: Pick<Jeu, 'compagnies' | 'massBattle'> & EtatDesParticipants & Partial<CatalogueDeLaPartie>, hero: Pick<Combatant, 'id' | 'progression'>): ActivityDef[] {
+export function interludeCatalog(s: Pick<Jeu, 'compagnies' | 'massBattle'> & EtatDesParticipants & Partial<CatalogueDeLaPartie>, hero: Pick<Combatant, 'id' | 'progression' | 'career' | 'traits'>): ActivityDef[] {
   const cat = catalogueDu(s);
+  const ouvertes = activitesDeLaBete(hero, cat);
   const place = positionDuGroupe(s)?.lieu ?? null;
   const edition = cleDeProgression(hero);
-  const base = activitiesFor('interlude', cat).filter((d) => activityAvailableAt(d, place) && offertASonEdition(d, edition, cat) && refusDeLaGeole(s, hero.id, d) === null);
-  if (s.massBattle?.phase !== 'prep' || estDetenu(s, hero.id)) return base;
+  const base = activitiesFor('interlude', cat).filter((d) => activityAvailableAt(d, place) && offertASonEdition(d, edition, cat) && refusDeLaGeole(s, hero.id, d) === null && (!ouvertes || ouvertes.includes(d.id)));
+  if (s.massBattle?.phase !== 'prep' || estDetenu(s, hero.id) || ouvertes) return base;
   return [...base, ...battlePrepEntries(s.massBattle, cat).map((e) => e.def)];
 }
 

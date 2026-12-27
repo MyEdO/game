@@ -146,25 +146,25 @@ export const ecrireLesLieutenants = (set: SetFn, id: IdDeCompagnie, lieutenants:
   compagnies: avecLaCompagnie(s.compagnies, id, ({ lieutenants: _avant, ...c }) => (lieutenants.length ? { ...c, lieutenants } : c)),
 }));
 
-/** Un des premiers engagés d'une bande de joueur à la fondation, après son chef, en devient lieutenant (`ReglageDesLieutenants.fondation`). MyEdO/game#7875 */
+/** Un des premiers engagés d'une bande de joueur à la fondation qui commandent (`sansCommandement`), après son chef, en devient lieutenant (`ReglageDesLieutenants.fondation`). MyEdO/game#7875 */
 export function nommerALaFondation(get: Get, set: SetFn, heros: string): void {
   const s: EnJeu = get();
   const place = placeDuHeros(s, heros);
   const id = place && compagnieDeLaPlace(s, place);
   const c = id === undefined ? undefined : compagnieParId(s, id);
   const regle = s.reglageDuTour?.lieutenants;
-  if (!regle || !c || c.pilotage || c.candidats || !aLaFondation(s) || francTireur(place!.heros, catalogueDu(s))) return;
-  if (chefDeBande(s, c.id)?.id === heros || effectifDeLaCompagnie(s, c.id).length > regle.fondation + 1) return;
+  if (!regle || !c || c.pilotage || c.candidats || !aLaFondation(s) || sansCommandement(place!.heros, catalogueDu(s))) return;
+  if (chefDeBande(s, c.id)?.id === heros || effectifDeLaCompagnie(s, c.id).filter((h) => !sansCommandement(h, catalogueDu(s))).length > regle.fondation + 1) return;
   ecrireLesLieutenants(set, c.id, [...lieutenantsDe(s, c.id).map((h) => h.id), heros]);
 }
 
 /** Le chef d'une bande que mène l'ordinateur et ses lieutenants, les plus expérimentés (`Combatant.xpGagnes`), à rang égal le premier engagé. PUR. */
 function rangsDeLIA(s: EnJeu, c: Compagnie, max: number): { chef: Combatant; lieutenants: string[] } | undefined {
-  const vivants = c.reserve.map((m) => m.heros).filter((h) => !h.dead);
-  const chef = meneurParmi(vivants, c.lieutenants) ?? vivants[0];
-  if (!chef) return undefined;
   const cat = catalogueDu(s);
-  const autres = vivants.filter((h) => h.id !== chef.id && !francTireur(h, cat));
+  const vivants = c.reserve.map((m) => m.heros).filter((h) => !h.dead);
+  const chef = meneurParmi(vivants, c.lieutenants) ?? vivants.find((h) => !sansCommandement(h, cat)) ?? vivants[0];
+  if (!chef) return undefined;
+  const autres = vivants.filter((h) => h.id !== chef.id && !sansCommandement(h, cat));
   return { chef, lieutenants: [...autres].sort((a, b) => (b.xpGagnes ?? 0) - (a.xpGagnes ?? 0)).slice(0, max).map((h) => h.id) };
 }
 

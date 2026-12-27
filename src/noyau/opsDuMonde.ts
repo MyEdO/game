@@ -464,7 +464,7 @@ function jouerLOpDuBien(get: Get, set: Set, o: OpDuBien, heroId: string, bien: R
       const sorte = garanti(etablissementDe(get().worldMap, bien), etablissement, 'établissement racheté').kind.id;
       creditBourse(get, set, heroId, fromBrass(montant));
       detruireLesEtablissements(get, set, bien.lieu, [etablissement]);
-      return [entreeDeDonnee({ category: 'lieuxServices', id: sorte }, { nature: 'entrepriseRachetee', montant, nom: nomDe(hero) }), entreeDeFait(hero, faitDArgent(hero, montant))];
+      return [entreeDeDonnee({ category: 'lieuxServices', id: sorte }, { nature: 'entrepriseRachetee', montant, nom: nomDe(hero) }), entreeDeFait(hero, faitDArgent(hero, montant), { libelle: t('bourse.source.bienVendu') })];
     }
   }
 }
@@ -715,7 +715,7 @@ function racheterLEntreprise(get: Get, set: Set, ref: RefDeLieu, e: Entreprise, 
     const part = parts[i] + (i === 0 ? reste : 0);
     const hero = get().party.find((h) => h.id === id)!;
     if (part > 0) creditBourse(get, set, id, fromBrass(part));
-    return part > 0 ? [entreeDeFait(hero, faitDArgent(hero, part))] : [];
+    return part > 0 ? [entreeDeFait(hero, faitDArgent(hero, part), { libelle: t('bourse.source.bienVendu') })] : [];
   });
   detruireLesEtablissements(get, set, ref.lieu, [garanti(ref.etablissement, ref.lieu, 'établissement de l’Entreprise')]);
   return [...entree({ nature: 'entrepriseRachetee', montant }), ...faits];

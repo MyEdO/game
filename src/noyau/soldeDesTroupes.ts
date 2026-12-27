@@ -29,6 +29,7 @@ import { refuserGeste } from './refusVisible';
 import { monoStep, openSequence } from './rollSeam';
 import { constater } from './viesDesChefs';
 import { designeLeLieu } from './worldMap';
+import { t } from '../i18n';
 
 /** La règle de la solde, enjeu de son Test et source de ses lignes. ADE II 08 l.55-56 */
 export const REGLE_DE_LA_SOLDE = { kind: 'regle', id: 'cout-de-la-guerre' } as const satisfies EffectSource;
@@ -123,7 +124,7 @@ export function solderLesTroupes(get: Get, set: Set, debut: number): void {
     if (garde || (c.franche ? c.franche.jusqua === undefined : !laGuerreCoute || nombreDHommes(c.effectif) === 0) || (c.faction !== undefined && c.faction === s.reglageDuTour?.deserteurs?.faction)) continue;
     const { demie, impayee } = c.solde ?? {};
     const parLesSiens = employeur === undefined || (employeur === id && c.pilotage && compteLesSiens(s, c.faction));
-    if (parLesSiens || payerLesGages(get, set, duPour(s, c, jours), { compagnie: employeur }) === null) {
+    if (parLesSiens || payerLesGages(get, set, duPour(s, c, jours), { libelle: t('bourse.source.troupe') }, { compagnie: employeur }) === null) {
       ecrireLaSolde(set, id, demie ? { demie } : undefined);
       continue;
     }

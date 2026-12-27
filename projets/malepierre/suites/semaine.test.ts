@@ -66,7 +66,7 @@ describe('la semaine de la bande (MyEdO/game#7875)', () => {
   }, 120_000);
 
   it('un ordre se donne au groupe, ou à un seul homme, qui en sort ; ce qu’il ne peut pas mener se ferme sur ce qui lui manque', () => {
-    const p = enBande('clan-eshin', 'moins-cheres');
+    const p = enBande('bande-de-mordheim', 'moins-cheres');
     presser('r');
     const groupes = () => p.tous(dans('.gs-groupe'));
     const mission = (nom: string) => p.tous(dans('.gs-panneau .gs-corps button.gs-ligne')).find((b) => b.querySelector('b')!.textContent === nom)!;
@@ -107,13 +107,11 @@ describe('la semaine de la bande (MyEdO/game#7875)', () => {
     expect([apres.tourDeCampagne!.numero, bourse(apres)], 'un tour, sa bourse').toEqual([avant.tourDeCampagne!.numero + 1, reste.sous]);
   }, 180_000);
 
-  it('« Finir la semaine » mène au même bilan, qui dit ce que chaque quartier tenu a rapporté et à qui', () => {
+  it('le bilan dit ce que chaque quartier tenu a rapporté et à qui', () => {
     const p = enBande('clan-eshin', 3);
-    p.clic('.gs-sortie[data-partir="quartier-pauvre"]');
-    for (let n = 0; n < 20 && !p.$(AUX_ORDRES); n++) vi.runAllTimers();
     const quartiers: string[] = [];
     for (let semaine = 0; semaine < 3 && !quartiers.length; semaine++) {
-      presser('o');
+      presser('r');
       presser('Enter');
       jusquAuBilan(p);
       const rapporte = p.gardee()!.journal.filter((e) => e.sorte === 'tour' && e.fait.genre === 'rapport' && e.fait.compagnie.id === p.gardee()!.compagnieDuGroupe).length;
@@ -125,6 +123,6 @@ describe('la semaine de la bande (MyEdO/game#7875)', () => {
       }
       p.clic(dans('[data-bilan-lu]'));
     }
-    expect(quartiers).toEqual([expect.stringMatching(/^Quartier Pauvre : .+/)]);
+    expect(quartiers).toEqual([expect.stringMatching(/^Le Quartier Pauvre : .+/)]);
   }, 240_000);
 });

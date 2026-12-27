@@ -3,7 +3,7 @@
 import { NOM_DE_VERBE } from '../../src/hote/verbes.generated';
 import type { Ligne } from '../../src/hote/elements';
 import { jouerLeJeu, type PartieDeLHote } from '../../src/hote/jouerLeJeu';
-import { lierAuChef, optionsDuMembre } from '../../src/hote/joueurDeCampagne';
+import { lierAuChef } from '../../src/hote/joueurDeCampagne';
 import type { ContenuDUnJeu } from '../../src/hote/contenu';
 import { entreesDuJeu, ouvrirAuGroupe } from '../../src/hote/partie';
 import { partieDeCampagne } from '../../src/hote/partieDeCampagne';
@@ -13,6 +13,7 @@ import {
   humanizeRefus,
   intentionDEngagement,
   intentionDeCreationDeCompagnie,
+  optionsDuMembre,
   type AdversaireDuCombat,
   type Coeur,
   type CreatorDraft,
@@ -67,7 +68,7 @@ export function brouillonLeve(o: PartieDeLHote, d: CreatorDraft): CreatorDraft {
  *  en chef, chaque suivant à gages, son dé du monde joué (`jouerLesDes`), lié à son chef (`lierAuChef`). Rend les lignes
  *  que le journal écrit. */
 export function leverLeMembre(o: PartieDeLHote, brouillon: CreatorDraft, compagnie = o.partie.etat().compagnieDuGroupe): Ligne[] {
-  const recrue = jouerLeJeu(o, intentionDEngagement(brouillon, { compagnie, options: optionsDuMembre(o, compagnie) }), null).journal;
+  const recrue = jouerLeJeu(o, intentionDEngagement(brouillon, { compagnie, options: optionsDuMembre(o.partie.etat(), compagnie) }), null).journal;
   return [...recrue, ...jouerLesDes(o), ...lierAuChef(o, compagnie, null).flatMap((x) => x.journal)];
 }
 

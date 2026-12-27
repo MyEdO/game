@@ -531,6 +531,7 @@ import { campAdvantageHooks, creditOpposingAdvantage } from './combat/advantageP
 import { poserLeGroupe } from './marcheDuGroupe';
 import { deplacerLEntite } from './monde/decorVise';
 import { nomDe } from '../engine/nom';
+import { nouvellesDuMonde } from './nouvelles';
 import {
   avecLaCompagnie,
   compagnieDeLaFactionAuLieu,
@@ -3611,7 +3612,13 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
     group: 'Narration', label: libelleEffet('journal'), icon: 'journal/detail',
     make: () => ({ type: 'journal', desc: undefined, descRef: undefined, adapteDe: undefined }),
     refusDOuverture: sansRefus,
-    apply: (e, env) => { if (e.desc) env.get().ecrireAuJournal(entreeDeNarration(dataLabel(e.desc)), env.porteurId); },
+    apply: (e, env) => {
+      const s = env.get(), qui = env.porteurId === undefined ? undefined : membreParId(s, env.porteurId);
+      if (e.nouvelles && qui && s.tourDeCampagne) {
+        const faits = nouvellesDuMonde(s, e.nouvelles, 1 + (e.uneParDR ? Math.max(0, env.issue?.sl ?? 0) : 0), true);
+        s.ecrireAuJournal({ sorte: 'nouvelles', acteur: { id: qui.id, nom: nomDe(qui) }, faits }, qui.id);
+      } else if (e.desc) s.ecrireAuJournal({ ...entreeDeNarration(dataLabel(e.desc)), ...(env.activite && qui ? { acteur: { id: qui.id, nom: nomDe(qui) } } : {}) }, env.porteurId);
+    },
   },
   document: {
     group: 'Narration', label: libelleEffet('document'), icon: 'fichier/document',
@@ -4861,8 +4868,10 @@ export function solderLesObjectifs(get: Get, set: SetFn, soldes: readonly Object
     const du = beneficiaire ? o.montantAuSolde ?? 0 : 0;
     const paye = o.poseur === undefined ? du : Math.min(du, toBrass(bourseDeLaCotisation(s, cotisationQuiPaieLeHeros(s, o.poseur, beneficiaire?.id))));
     if (beneficiaire && paye > 0) {
-      if (o.poseur !== undefined) payerUnHerosDeLaCompagnie(get, set, o.poseur, beneficiaire.id, fromBrass(paye), 'gages');
-      else creditBourse(get, set, beneficiaire.id, fromBrass(paye));
+      const debits = o.poseur === undefined ? {} : payerUnHerosDeLaCompagnie(get, set, o.poseur, beneficiaire.id, fromBrass(paye), 'gages') ?? {};
+      if (o.poseur === undefined) creditBourse(get, set, beneficiaire.id, fromBrass(paye));
+      const source = { libelle: dataLabel(o.titre ?? o.text) };
+      get().ecrireAuJournal([...faitsDuMouvement(get(), debits, -1, source), ...faitsDuMouvement(get(), { [beneficiaire.id]: fromBrass(paye) }, 1, source)], porteuse);
       if (!(o.porteur && 'heros' in o.porteur)) get().ecrireAuJournal(partagerLeGain(get, set, beneficiaire.id, toBrass(bourseOf(beneficiaire))), porteuse);
     }
     const tour = s.tourDeCampagne;

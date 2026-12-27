@@ -264,7 +264,7 @@ import { refuserGeste } from './refusVisible';
 import { battleRng } from './battleRng';
 import { WORLD_STEP_OWNER, type Cloture, type ScheduledEffect, type Suite } from './pendings';
 import { marquesDuMonde } from './monde/usable';
-import { listeEt, t } from '../i18n';
+import { dire, listeEt, t } from '../i18n';
 import { ligneDeRegle, testDeRegle } from '../engine/reglesChiffrees';
 import { fluxDerive, makeRNG } from '../engine/dice';
 import { cleDuNoeud, refDeLieuDe } from '../data/schemas/grammaire/lieu';
@@ -1423,7 +1423,7 @@ function recruter(get: Get, set: Set, id: IdDeCompagnie, depuis: IdDeLieu, route
     if (gages !== undefined && !affiche?.declinee && (!affiche?.propose || recente) && groupeDisponible(s, id, lieu, b)) {
       if (!affiche?.propose) {
         poser(s.compagnieDuGroupe);
-        get().ecrireAuJournal(entreeDeNarration(t('recrutement.propose', { compagnie: designeLaCompagnie(s, id).nom, metier: metierDeLAffiche(poste, gages, s.catalogue), lieu: designeLeLieu(s.worldMap, lieu).nom })));
+        get().ecrireAuJournal(entreeDeNarration(dire('recrutement.propose', { compagnie: designeLaCompagnie(s, id).nom, metier: metierDeLAffiche(poste, gages, s.catalogue), lieu: designeLeLieu(s.worldMap, lieu).nom })));
       }
       attend = true;
       continue;
@@ -2432,7 +2432,7 @@ function entrerAuLieu(get: Get, set: Set, id: IdDeCompagnie, vers: RefDeLieu, or
 
 /** Révèle les rencontres `rencontres` du tour : la garde qu'une rencontre de lieu engage est mise sur pied (`mettreSurPied`), en
  *  fiches contre un joueur (`rencontreAuxDesDuMonde`) si le plateau tient les deux camps (`engagerAuPlateau`) ; chaque compagnie de leurs camps quitte le travail (`quitterLeTravail`),
- *  puis chacune au journal, où elle se tient, à sa minute sur une route, et ses camps, puis toutes en attente (`TourDeCampagne.rencontres`), chacune au rang de son fait (`RencontreDuTour.fait`).
+ *  puis chacune au journal, où elle se tient, à sa minute sur une route, et ses camps, puis toutes en attente (`TourDeCampagne.rencontres`), celles qu'un joueur joue avant celles des dés du monde (MyEdO/game#7875), chacune au rang de son fait (`RencontreDuTour.fait`).
  *  Révélation UNIQUE du pas et de la clôture. */
 function poserLesRencontres(get: Get, set: Set, rencontres: readonly (Omit<Extract<RencontreDuTour, { camps: unknown; lieu: RefDeLieu }>, 'fait'> | Omit<Extract<RencontreDuTour, { route: IdDeRoute }>, 'fait'>)[]): void {
   for (const r of rencontres) {
@@ -2446,7 +2446,11 @@ function poserLesRencontres(get: Get, set: Set, rencontres: readonly (Omit<Extra
     const ou = 'lieu' in r ? { lieu: designeLeLieu(s.worldMap, r.lieu.lieu) } : { route: designeLaRoute(s, r.route), idDeRoute: r.route, minute: r.minute };
     return { ...r, fait: journaliser(get, { genre: 'rencontre', numero, ...ou, ...('lieu' in r && r.rixe ? { rixe: true } : {}), camps: [r.camps[0].map((c) => designeLaCompagnie(s, c)), r.camps[1].map((c) => designeLaCompagnie(s, c))] }) };
   });
-  avecLeTour(set, (tour) => ({ ...tour, rencontres: [...tour.rencontres, ...revelees] }));
+  const auxDes = (r: RencontreDuTour) => 'camps' in r && rencontreAuxDesDuMonde(s, r.camps.flat());
+  avecLeTour(set, (tour) => {
+    const rencontres = [...tour.rencontres, ...revelees];
+    return { ...tour, rencontres: [...rencontres.filter((r) => !auxDes(r)), ...rencontres.filter(auxDes)] };
+  });
 }
 
 /** Le choix de la bande `c` au croisement `x`, quand aucun siège ne l'a dit : elle attaque si son ordre l'y portait déjà
@@ -2849,7 +2853,7 @@ export function retirerLaCompagnie(get: Get, set: Set, id: IdDeCompagnie, cause:
   const expedition = c.pilotage?.expedition;
   const repaire = c.pilotage?.equipe;
   const auRepaire = cause !== 'videe' && repaire !== undefined && niveauDe(s, repaire) > 0;
-  if (numero === undefined) get().ecrireAuJournal(entreeDeNarration(t('tour.journal.bandePartie', { compagnie: compagnie.nom })));
+  if (numero === undefined) get().ecrireAuJournal(entreeDeNarration(dire('tour.journal.bandePartie', { compagnie: compagnie.nom })));
   else if (cause === 'rentree') journaliser(get, { genre: 'reponse-rentree', numero, compagnie, lieu: designeLeLieu(s.worldMap, c.position!.lieu) });
   else if (cause === 'quittee') journaliser(get, { genre: 'bande-partie', numero, compagnie });
   else if (cause !== 'videe') {
@@ -3436,7 +3440,7 @@ function restituer(get: Get, set: Set, r: Extract<RencontreDuTour, { camps: unkn
     return de ? [{ de: porteur, vers: vers.id, lot: lotDeLObjet(de.kind === 'heros' ? de.hero.items ?? [] : de.possession.items, objet.uid) }] : [];
   });
   if (!mouvements.length) return;
-  const { patch, faits } = patchDuTransfert(s, mouvements, catalogueDu(s));
+  const { patch, faits } = patchDuTransfert(s, mouvements, catalogueDu(s), { libelle: t('bourse.source.restitution') });
   set(patch);
   get().ecrireAuJournal(faits);
 }

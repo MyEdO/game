@@ -18,7 +18,7 @@ import { origineSchema } from '../defs-scenes/origine';
 import { sousTitreDOrigineSchema, varianteDOrigineSchema } from './origine';
 import { massBattleSpecSchema, setObjectiveSchema, grantFavorSchema, journalSchema, sceneFlowSchema } from '../defs-scenes/effets';
 import { dialogueNodeSchema, messageIntroductionSchema } from '../defs-scenes/scene';
-import { mapPlaceSchema } from '../defs-scenes/worldmap';
+import { landMarketProfileSchema, mapPlaceSchema, placeServiceSchema } from '../defs-scenes/worldmap';
 import { refusDAccesSchema } from './acces';
 import { authoredStakeSchema, OP_DEFS, OPS_NON_TYPEES } from './mecanique';
 import { TOUTES_LES_OPS } from './toutesLesOps.testkit';
@@ -44,6 +44,8 @@ const SITES: Record<keyof typeof PROSES_NOMMEES, { schema: z.ZodType; nu: Record
   'scenes[].startMessage.texte': { schema: messageIntroductionSchema, nu: { texte: 'Texte.' } },
   'acces.refus.texte': { schema: refusDAccesSchema, nu: { texte: 'Texte.' } },
   'worldMap.places[].prose': { schema: mapPlaceSchema, nu: { id: 'lieu', label: 'Lieu', pos: { x: 10, y: 10 }, scene: { id: 's1' }, prose: 'Texte.' } },
+  'worldMap.places[].landMarket.hostLine': { schema: landMarketProfileSchema, nu: { produits: [], hostLine: 'Texte.' } },
+  'worldMap.places[].services[].hostLine': { schema: placeServiceSchema, nu: { id: 'auberge', kind: { id: 'auberge' }, label: 'Auberge', hostLine: 'Texte.' } },
   'narratif.ouverture.sousTitre.texte': { schema: sousTitreOuvertureSchema, nu: { texte: 'Texte.' } },
   'narratif.clotures[].sousTitre.texte': { schema: sousTitreClotureSchema, nu: { texte: 'Texte.' } },
   'narratif.ambitions[].desc': { schema: ambitionSchema, nu: { id: 'ambition', titre: 'Titre.', sorte: { id: 'ambition-longue' }, etapes: [], desc: 'Texte.' } },

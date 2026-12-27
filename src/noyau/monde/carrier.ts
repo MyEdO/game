@@ -243,7 +243,7 @@ export function patchDuTransfert(
   s: Pick<Jeu, 'party' | 'battle' | 'possessions' | 'compagnies' | 'detenus' | 'compagnieDuGroupe' | 'tourDeCampagne'>,
   transferts: readonly { de?: string; vers?: string; lot: readonly ItemInstance[] }[],
   cat: Catalogue,
-  source?: SourceDuFait,
+  source: SourceDuFait,
 ): { patch: Partial<Pick<Jeu, 'party' | 'battle' | 'possessions' | 'compagnies' | 'detenus'>>; faits: EntreeDuJournal[]; lots: ItemInstance[][] } {
   const proprietaire = (etat: typeof s, id: string | undefined): Combatant | undefined => {
     const c = id === undefined ? undefined : resolveCarrier(etat, id);

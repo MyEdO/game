@@ -913,7 +913,7 @@ function reglerLesSemaines(get: Get, set: SetFn, decision: string | null, today:
   const lignes: EntreeDuJournal[] = [];
   for (const quand of semainesDues(vessel, today, catalogue)) {
     const out = resolveVesselWeek(vessel, porteursDeLaCotisation(get()), decision, quand, situation, catalogue);
-    if (out.costBrass > 0) payerLesGages(get, set, fromBrass(out.costBrass));
+    if (out.costBrass > 0) payerLesGages(get, set, fromBrass(out.costBrass), { libelle: t('bourse.source.equipage') });
     vessel = out.vessel;
     set({ vessel });
     const { paie } = out;

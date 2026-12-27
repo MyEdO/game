@@ -5,8 +5,7 @@
 .gs-pause :is(.gs-menu, .gs-options) :is(small, .gs-touche) { font-size: max(14px, calc(18 * var(--u))); }
 .gs-pause :is(.gs-ecran > header > p, h3, .gs-sous-titre, .gs-modes > button, .gs-recherche, .gs-bourse em, .gs-reglage > em, output, .gs-sauvegarde b, .gs-ligne > b) { font-size: max(14px, calc(19 * var(--u))) !important; }
 .gs-pause :is(.gs-demande > p, .gs-corps > p) { font-size: max(16px, calc(22 * var(--u))); }
-.gs-pause .gs-appel { min-height: 40px; }
-.gs-pause .gs-outil { min-height: 40px; font-size: max(15px, calc(20 * var(--u))); }
+.gs-pause .gs-outil { min-height: 40px; font-size: max(16px, calc(20 * var(--u))); }
 .gs-pause .gs-panneau > footer .gs-outils { padding-block: calc(8 * var(--u)); row-gap: 0; }
 /* sous la pause, rien d'autre que le lieu */
 .joueur-de-campagne:has(.gs-pause) .grande-scene:not(.gs-pause) :is(.gs-chrome, .gs-noms, .gs-sorties), .combat-ecran:has(> .gs-pause) > :is(.combat-tete, .annonce-du-coup, .chrome-du-combat, .zoom-du-combat, .main, .attente-du-tour) { visibility: hidden; }
@@ -27,7 +26,7 @@
 .gs-options > .gs-panneau:first-of-type > .gs-lisere { display: none; }
 .gs-options > .gs-panneau:first-of-type h3 { margin: calc(10 * var(--u)) calc(22 * var(--u)) calc(4 * var(--u)); }
 .gs-options > .gs-panneau:first-of-type > .gs-corps { flex: 1; display: flex; flex-direction: column; padding-bottom: calc(8 * var(--u)); }
-.gs-options .gs-ligne[data-vers-section] { flex: 1 1 auto; min-height: 0; max-height: max(40px, calc(54 * var(--u))); display: flex; align-items: center; padding: calc(5 * var(--u)) calc(22 * var(--u)); font-weight: 500; font-size: calc(22 * var(--u)); }
+.gs-options .gs-ligne[data-vers-section] { flex: 1 1 auto; min-height: 0; max-height: max(40px, calc(54 * var(--u))); display: flex; align-items: center; padding: calc(5 * var(--u)) calc(22 * var(--u)); font-weight: 500; font-size: max(16px, calc(22 * var(--u))); }
 .gs-options .gs-ligne[data-vers-section] > .gs-marques { flex: 1; align-items: center; padding-left: calc(9 * var(--u)); }
 .gs-options .gs-ligne[data-vers-section] em { margin-left: auto; font-weight: 400; font-size: max(14px, calc(17 * var(--u))); color: var(--gs-os-2); }
 .gs-options .gs-ligne[data-vers-section].tenu em { color: var(--gs-sur-arme-2); }
@@ -37,7 +36,7 @@
 .gs-sections > section { columns: 2; column-gap: calc(16 * var(--u)); }
 .gs-sections > section + section { margin-top: calc(16 * var(--u)); }
 .gs-sections h2 { column-span: all; margin-bottom: calc(10 * var(--u)); font-size: calc(34 * var(--u)); }
-.gs-sections h2 > small { margin-left: calc(12 * var(--u)); font-size: calc(19 * var(--u)); }
+.gs-sections h2 > small { margin-left: calc(12 * var(--u)); font-size: max(14px, calc(19 * var(--u))); }
 .gs-chrome .gs-sections .gs-reglage { break-inside: avoid; margin-bottom: calc(7 * var(--u)); }
 .gs-options .gs-panneau:last-of-type .gs-ligne { min-height: 40px; align-content: center; }
 .gs-options .gs-mesure { display: block; }

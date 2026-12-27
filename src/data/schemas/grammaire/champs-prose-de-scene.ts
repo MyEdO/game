@@ -8,6 +8,8 @@ export const PROSES_NOMMEES = {
   'scenes[].startMessage.texte': { champ: 'texte', label: 'message d’introduction', regime: 'narration', presence: 'requis', porteur: 'folio' },
   'acces.refus.texte': { champ: 'texte', label: 'raison du refus', regime: 'narration', presence: 'requis', porteur: 'folio' },
   'worldMap.places[].prose': { champ: 'prose', label: 'description', regime: 'narration', presence: 'optionnel', porteur: 'folio' },
+  'worldMap.places[].landMarket.hostLine': { champ: 'hostLine', label: 'ligne d’accueil', regime: 'narration', presence: 'optionnel', porteur: 'folio' },
+  'worldMap.places[].services[].hostLine': { champ: 'hostLine', label: 'ligne d’accueil', regime: 'narration', presence: 'optionnel', porteur: 'folio' },
   'narratif.ouverture.sousTitre.texte': { champ: 'texte', label: 'sous-titre', regime: 'narration', presence: 'requis', porteur: 'folio' },
   'narratif.clotures[].sousTitre.texte': { champ: 'texte', label: 'sous-titre', regime: 'narration', presence: 'requis', porteur: 'folio' },
   'setObjective.desc': { champ: 'desc', label: 'objectif', regime: 'narration', presence: 'requis', porteur: 'adresse' },

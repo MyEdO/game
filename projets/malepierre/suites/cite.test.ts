@@ -58,7 +58,7 @@ describe('la cité vue du camp (MyEdO/game#7875)', () => {
     expect([siens().gestes, siens().phrases]).toEqual([[], [t('ecran.cite.sansQuartier')]]);
     prendre(o, 'porte-sud', 'clan-eshin');
     const [passer, ...autres] = siens().gestes;
-    expect([passer, autres]).toMatchObject([{ id: 'passer/porte-sud', nom: 'Porte Sud', precision: 'Le corps de garde', refus: null, semaine: false }, []]);
+    expect([passer, autres]).toMatchObject([{ id: 'passer/porte-sud', nom: 'La porte Sud', precision: 'Le corps de garde', refus: null, semaine: false }, []]);
     const { type, args } = passer.jeu as { type: string; args: unknown[] };
     auSiege(o, type as never, args as never);
     expect([cite(o).revenir?.id, o.partie.etat().tourDeCampagne!.numero, cite(o).lieux.find((l) => l.etat === 'camp')!.dessous], 'le camp garde son nom').toEqual(['revenir', 1, 'Le terrier du clan']);

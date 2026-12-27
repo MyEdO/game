@@ -5,11 +5,11 @@
  * devant ce qui demande le joueur (`demandeLeJoueur`). LDB 23 ; CRB 048
  */
 import {
-  activiteDuChangement, autresCarrieres, buildAdvancementView, catalogueDu, changementVers, coutDeLaSemaine, fenetreDuJeu, flowFromEffects, formatMoney, fromBrass, gagesDuGroupe, humanizeRefus,
-  interludeEnVue, joursParSemaine, libelleDuDepot, lieuDuGroupe, objetQuiExpose, porteurParId, repasPayes, snapshotSave, stepInteraction, suitDOffice, toBrass, toDate,
+  activiteDuChangement, activitesDeLaBete, autresCarrieres, buildAdvancementView, catalogueDu, changementVers, coutDeLaSemaine, entreeDe, fenetreDuJeu, flowFromEffects, formatMoney, fromBrass, gagesDuGroupe, humanizeRefus,
+  interludeEnVue, joursParSemaine, libelleDuDepot, lieuDuGroupe, objetQuiExpose, porteurParId, refusDeRecuperation, repasPayes, seDonneDOffice, snapshotSave, stepInteraction, suitDOffice, toBrass, toDate,
   type FenetreDuJeu, type InterludeEnVue, type Money, type RaisonDuRefus,
 } from '../noyau/index';
-import { aLieu, t, type MsgKey } from '../i18n';
+import { aLieu, listeEt, t, type MsgKey } from '../i18n';
 import { datesDeLaPeriode } from './citeEnScene';
 import { compositionDeLInterlude, depotDeLInterlude, echeancesDeLInterlude } from './ecran';
 import { chargeDuMembre } from './charge';
@@ -38,6 +38,8 @@ export const enTeteEtSuite = <M extends Pick<MembreDeLaBande, 'rang'>>(membres: 
 /** Ce qui se propose à ceux que le joueur a choisis : leurs missions, celles que le jeu met en avant d'abord, puis par famille ; ce qu'il
  *  reste à préciser de celle qu'ils tiennent ; leur dépôt en banque ; et s'ils suivent leur plan (`null` : nul plan ne se suit). */
 export interface ChoixDeLaSemaine {
+  /** Ce que la semaine rend aux blessés parmi eux, une phrase chacun ; vide : nul n'est blessé. */
+  guerison: string[];
   missions: MissionEnVue[]; familles: { nom: string; missions: MissionEnVue[] }[]; precisions: Element[]; banque: Element[];
   plan: { suivi: boolean; jeux: Geste[] } | null;
 }
@@ -113,6 +115,17 @@ export function jouerSansLeJoueur(o: PartieDeLHote, panneau: CoupJoue['panneau']
 
 /** Ce que coûte la semaine à la bande : ses repas quand le tour les paie, et ses gages. LDB 57 l.36 ; LDB 75 l.5 */
 const coutDe = (s: Partie): Money => coutDeLaSemaine(s) ?? gagesDuGroupe(s);
+
+/** Ce que la semaine rend à ceux de `membres` qui sont blessés, et ce qui empêche les autres de guérir. PUR. LDB 18 l.296 ; CRB 038 l.13 */
+function guerisonDe(membres: readonly NonNullable<ReturnType<typeof porteurParId>>[], cat: ReturnType<typeof catalogueDu>): string[] {
+  const blesses = membres.filter((h) => h.wounds.current < h.wounds.max);
+  const verdicts = blesses.map((h) => ({ h, cause: refusDeRecuperation(h, cat) }));
+  const [seul, autre] = verdicts.flatMap((v) => (v.cause ? [] : [v.h]));
+  return [
+    ...(seul ? [autre ? t('ecran.semaine.guerissent', { noms: listeEt(verdicts.flatMap((v) => (v.cause ? [] : [v.h.label]))) }) : t('ecran.semaine.guerit', { reste: seul.wounds.current, max: seul.wounds.max })] : []),
+    ...verdicts.flatMap(({ h, cause }) => (cause ? [t('sansObjet.sansRecuperation', { name: h.label, raison: t(`rest.refus.${cause}`) })] : [])),
+  ];
+}
 
 /** Les alertes de la semaine : la bourse qui ne paie pas la semaine, qui garde un objet qui corrompt, qui porte une séquelle. */
 function alertesDe(s: Partie, membres: readonly MembreDeLaBande[]): string[] {
@@ -231,7 +244,10 @@ export function preparerLaSemaine(o: PartieDeLHote, campagne: Pick<PartieDeCampa
     return false;
   }
   function preremplir(h: HerosDInterlude): void {
+    const s = apercu!.partie.etat(), cat = catalogueDu(s), heros = porteurParId(s, h.id)!;
     for (const id of defauts) {
+      const def = entreeDe('activities', id, cat);
+      if (def && !seDonneDOffice(heros, def, cat)) continue;
       const composee = composees(h).find((m) => m.id === id && m.refus === null);
       if (composee) {
         composer(h.id, composee.jeu);
@@ -294,7 +310,7 @@ export function preparerLaSemaine(o: PartieDeLHote, campagne: Pick<PartieDeCampa
       const bande = new Map(bandeEnScene(s).map((m) => [m.id, m]));
       const membres = v.heros.map((h): MembreEnSemaine => {
         const porteur = porteurParId(s, h.id) ?? porteurParId(apercu!.partie.etat(), h.id)!;
-        const membre = bande.get(h.id) ?? { rang: undefined, id: h.id, nom: h.nom, vie: [porteur.wounds.current, porteur.wounds.max] as [number, number], etats: [], troupe: null, charge: chargeDuMembre(porteur, cat) };
+        const membre = bande.get(h.id) ?? { rang: undefined, id: h.id, nom: h.nom, vie: [porteur.wounds.current, porteur.wounds.max] as [number, number], etats: [], bete: activitesDeLaBete(porteur, cat) !== undefined, troupe: null, charge: chargeDuMembre(porteur, cat) };
         return { ...membre, px: porteur.xp ?? 0, mission: missionDe(h) };
       }).sort((a, b) => [...bande.keys()].indexOf(a.id) - [...bande.keys()].indexOf(b.id));
       const [meneurs, hommes] = enTeteEtSuite(membres);
@@ -316,6 +332,7 @@ export function preparerLaSemaine(o: PartieDeLHote, campagne: Pick<PartieDeCampa
         auPassage: [...achats, ...v.depots.map((d) => ({ id: d.uid, nom: libelleDuDepot(d), effet: t('ecran.semaine.retirer'), refus: humanizeRefus(d.refus, cat), jeu: gesteDe(d.geste) }))]
           .map((m) => ({ ...m, tenue: auPassage.has(cle(m.jeu)) })),
         choix: {
+          guerison: guerisonDe(choisis.map((h) => porteurParId(s, h.id)!), cat),
           missions: enAvant,
           familles: [{ nom: t('ecran.semaine.autres'), missions: toutes.filter((m) => !EFFETS[m.id]) }, ...autres.flatMap((f) => (f.nom === null ? [] : [{ nom: f.nom, missions: communes(() => f.missions) }]))].filter((f) => f.missions.length),
           precisions: premier && !ordres.get(premier.id)?.direct && tenues.size === 1 && membres.some((m) => m.id === premier.id && m.mission) ? compositionDeLInterlude(apercu!.partie.etat(), premier).filter((e) => e.id !== 'activite') : [],

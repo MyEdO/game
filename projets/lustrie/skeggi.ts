@@ -108,13 +108,13 @@ const PROFILS: Profils = {
  *  Valeur d'adaptation MyEdO/game#7011, MyEdO/game#7129, MyEdO/game#7007, MyEdO/game#7210, MyEdO/game#7467,
  *  MyEdO/game#7770 */
 const LEVEES: NonNullable<ReglageDuTour['levees']> = {
-  'defricheurs-du-cap': { profil: 'compagnie-de-defricheurs', label: 'Défricheurs du Cap', rythme: { semaines: 1 }, plafond: 2 },
-  'defricheurs-de-la-baie': { profil: 'compagnie-de-defricheurs', label: 'Défricheurs de la Baie', rythme: { semaines: 1 }, plafond: 2 },
-  'maisonnee-du-negociant': { profil: 'negociant-de-la-playa', label: 'Négociant de la Playa', rythme: { semaines: 1 }, plafond: 1 },
-  'bande-du-sterk': { profil: 'bande-du-sterk', label: 'Bande du sterk', rythme: { semaines: 1 }, plafond: 2 },
-  'reseau-skink-d-hexoatl': { profil: 'patrouille-de-skinks', label: 'Patrouille de Skinks', rythme: { semaines: 4 }, plafond: 1 },
+  'defricheurs-du-cap': { profil: 'compagnie-de-defricheurs', label: 'Les Défricheurs du Cap', rythme: { semaines: 1 }, plafond: 2 },
+  'defricheurs-de-la-baie': { profil: 'compagnie-de-defricheurs', label: 'Les Défricheurs de la Baie', rythme: { semaines: 1 }, plafond: 2 },
+  'maisonnee-du-negociant': { profil: 'negociant-de-la-playa', label: 'Le négociant de la Playa', rythme: { semaines: 1 }, plafond: 1 },
+  'bande-du-sterk': { profil: 'bande-du-sterk', label: 'La bande du sterk', rythme: { semaines: 1 }, plafond: 2 },
+  'reseau-skink-d-hexoatl': { profil: 'patrouille-de-skinks', label: 'La patrouille de Skinks', rythme: { semaines: 4 }, plafond: 1 },
   'deserteurs': {
-    profil: 'deserteur', label: 'Déserteur', rythme: { semaines: 1 }, plafond: 1, transfugeDe: 'bande-du-sterk',
+    profil: 'deserteur', label: 'Le déserteur', rythme: { semaines: 1 }, plafond: 1, transfugeDe: 'bande-du-sterk',
     puis: [{ op: 'mandat', vivant: { brass: 1200 }, poseur: { id: 'bande-du-sterk' } }],
   },
 };
@@ -123,11 +123,11 @@ const LEVEES: NonNullable<ReglageDuTour['levees']> = {
  *  l'élite pour l'obsinite, la cohorte pour l'œuf, l'armée pour la stèle et la plaque. Valeur d'adaptation
  *  MyEdO/game#6501 */
 const REPONSES: NonNullable<ReglageDuTour['reponses']> = {
-  'fuir-la-patrouille': { profil: 'bande-de-la-cite', label: 'Bande de la cité-temple' },
-  'semer-les-cameleons': { profil: 'chasseurs-d-elite', label: 'Chasseurs caméléons' },
-  'distancer-la-cohorte': { profil: 'cohorte-de-la-cite', label: 'Cohorte de la cité-temple' },
-  'defendre-la-colonie': { profil: 'armee-de-la-cite', label: 'Armée de la cité-temple' },
-  'proteger-la-plaque': { profil: 'armee-de-la-cite', label: 'Armée de la cité-temple' },
+  'fuir-la-patrouille': { profil: 'bande-de-la-cite', label: 'La bande de la cité-temple' },
+  'semer-les-cameleons': { profil: 'chasseurs-d-elite', label: 'Les chasseurs caméléons' },
+  'distancer-la-cohorte': { profil: 'cohorte-de-la-cite', label: 'La cohorte de la cité-temple' },
+  'defendre-la-colonie': { profil: 'armee-de-la-cite', label: 'L’armée de la cité-temple' },
+  'proteger-la-plaque': { profil: 'armee-de-la-cite', label: 'L’armée de la cité-temple' },
 };
 
 /** Le tour d'une semaine, la rencontre `rencontre` de chaque scène de lieu, les levées (`LEVEES`) et les réponses aux

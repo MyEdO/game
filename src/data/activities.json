@@ -5173,6 +5173,11 @@
         "kind": "effet",
         "effet": {
           "type": "journal",
+          "nouvelles": [
+            "places",
+            "routes",
+            "travail"
+          ],
           "desc": "Ton Informateur te livre une rumeur intéressante ; elle touche peut-être ta prochaine aventure.",
           "adapteDe": {
             "book": "deft-steps-light-fingers",
@@ -5207,6 +5212,12 @@
           "kind": "effet",
           "effet": {
             "type": "journal",
+            "nouvelles": [
+              "places",
+              "routes",
+              "travail"
+            ],
+            "uneParDR": true,
             "desc": "Tu apprends une rumeur intéressante, et une de plus par DR ; l’une d’elles touche peut-être ta prochaine aventure.",
             "adapteDe": {
               "book": "livre-de-base",
@@ -5226,6 +5237,17 @@
             "effet": {
               "type": "journal",
               "desc": "Tu apprends une nouvelle fausse, que tu tiens pour vraie.",
+              "adapteDe": {
+                "book": "livre-de-base",
+                "page": 200
+              }
+            }
+          },
+          "sinon": {
+            "kind": "effet",
+            "effet": {
+              "type": "journal",
+              "desc": "Personne ne te dit rien de neuf.",
               "adapteDe": {
                 "book": "livre-de-base",
                 "page": 200
@@ -5310,6 +5332,11 @@
         "kind": "effet",
         "effet": {
           "type": "journal",
+          "nouvelles": [
+            "places",
+            "routes",
+            "travail"
+          ],
           "desc": "Ton Informateur te livre une rumeur intéressante, juste et détaillée.",
           "adapteDe": {
             "book": "deft-steps-light-fingers",
@@ -5329,6 +5356,11 @@
           "kind": "effet",
           "effet": {
             "type": "journal",
+            "nouvelles": [
+              "places",
+              "routes",
+              "travail"
+            ],
             "desc": "Tu entends une rumeur intéressante ; tes DR en disent la justesse et le détail.",
             "adapteDe": {
               "book": "core-rulebook-5e",
@@ -5348,6 +5380,17 @@
             "effet": {
               "type": "journal",
               "desc": "Tu apprends une nouvelle fausse, que tu tiens pour vraie.",
+              "adapteDe": {
+                "book": "core-rulebook-5e",
+                "page": 200
+              }
+            }
+          },
+          "sinon": {
+            "kind": "effet",
+            "effet": {
+              "type": "journal",
+              "desc": "Personne ne te dit rien de neuf.",
               "adapteDe": {
                 "book": "core-rulebook-5e",
                 "page": 200

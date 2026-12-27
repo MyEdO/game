@@ -14,6 +14,7 @@ import { catalogueDu } from '../engine/catalogueDu';
 import type { GesteDuNoyau } from './actionsDuNoyau';
 import type { Combatant } from '../engine/types';
 import { bankPayout, type GenreDeDepot } from '../engine/activities';
+import { activitesDeLaBete } from '../engine/traits/dispatch';
 import { bourseOf } from '../engine/bourse';
 import { formatMoney, fromBrass, PA_PER_SC, toBrass, type Money } from '../engine/money';
 import { echoppesDInterlude, interludeCatalog, type BankDeposit } from './interludeFlow';
@@ -265,12 +266,12 @@ export function interludeEnVue(s: Jeu & Partial<CatalogueDeLaPartie>): Interlude
       ...echoppe, cout: null, refus: refusDeDecisionDeGroupe(s) ?? echoppe.refus,
     })) : null,
     heros: herosDeLInterlude(s).flatMap((h) => [h, ...s.possessions.flatMap((p) => (p.ownerId === h.id && itl.perHero[p.uid] ? porteurParId(s, p.uid) ?? [] : []))]
-      .map((participant) => ({ h: participant, maitre: h, bete: participant !== h }))).filter(({ h }) => !h.dead && itl.perHero[h.id]).map(({ h, maitre, bete }) => {
+      .map((participant) => ({ h: participant, maitre: h, familier: participant !== h, bete: participant !== h || activitesDeLaBete(participant, cat) !== undefined }))).filter(({ h }) => !h.dead && itl.perHero[h.id]).map(({ h, maitre, familier, bete }) => {
       const st = itl.perHero[h.id];
-      const offertes = bete ? (st.modificateurs ?? []).filter((m) => m.op === 'activiteOfferte').length : 0;
+      const offertes = familier ? (st.modificateurs ?? []).filter((m) => m.op === 'activiteOfferte').length : 0;
       const composee = st.composition?.activite ? entreeDe('activities', st.composition.activite, cat) : undefined;
       return {
-        id: h.id, nom: garanti(nomEnVue(s, h.id), h.id, 'héros de l’interlude'), restantes: st.left + offertes, recues: st.granted + (bete ? offertes + (st.activitesPrises ?? []).length : 0), px: h.xp ?? 0, bourse: bourseOf(maitre), evenement: st.evenement ? evenementDe(st.evenement.tableId, st.evenement.roll, cat) : null,
+        id: h.id, nom: garanti(nomEnVue(s, h.id), h.id, 'héros de l’interlude'), restantes: st.left + offertes, recues: st.granted + (familier ? offertes + (st.activitesPrises ?? []).length : 0), px: h.xp ?? 0, bourse: bourseOf(maitre), evenement: st.evenement ? evenementDe(st.evenement.tableId, st.evenement.roll, cat) : null,
         composee: composee ? { id: composee.id, libelle: composee.label, icone: composee.icon, enjeu: composee.stake ? texteDesIssues(composee.stake) : null } : null,
         ...compositionDuHeros(s, h), activites: bete ? [] : activitesDuHeros(s, h), depot: bete || estDetenu(s, h.id) || !regleActive('operations-bancaires', cat) ? null : depotDuHeros(s, h),
       };

@@ -27,7 +27,7 @@ import { testValue } from '../engine/skills';
 import { deDeLaTableTiree, findTableEntry, tableOuverte } from '../engine/tables';
 import { cibleDe, estJete, type EchecSansJet, type JetPose } from '../engine/tests';
 import type { Combatant, GriefDeLObjet, ItemInstance } from '../engine/types';
-import { t } from '../i18n';
+import { dire, t } from '../i18n';
 import { garanti } from '../lib/garanti';
 import { appliquerIssueActivite } from './activityIssue';
 import { runCascadeImmediate, type TableStepDef } from './cascade';
@@ -631,7 +631,7 @@ export function siteDuLieuEnVue(s: Jeu & Partial<CatalogueDeLaPartie>): (GesteFe
   const site = siteIci(s);
   if (!site || seFouilleDOffice(s)) return null;
   return {
-    nom: t('site.entrer', { lieu: site.lieu.label }),
+    nom: dire('site.entrer', { lieu: site.lieu.label }),
     geste: { verbe: 'entrerAuSite', args: [] },
     refus: refusDeChangerDeSite(s) ?? refusDEntrerAuSite(catalogueDu(s), site.rangee, site.table),
   };

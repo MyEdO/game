@@ -516,7 +516,7 @@ async function enLigne() {
     await chacunLaSienne([[marc, deMarc], [anna, dAnna], [carl, deCarl]])
 
     // Carl attaque à son tour, et part au milieu de sa bataille : le monde la finit.
-    await carl.partir('Amphithéâtre')
+    await carl.partir('L’Amphithéâtre')
     await anna.ordonner()
     await marc.ordonner()
     await menerJusquAuCombat(carl, marc, anna)
@@ -579,7 +579,7 @@ async function duel() {
     for (const j of [marc, anna]) await j.clic(`${JOUEUR} [data-geste="commencer"]:enabled`)
     await marc.page.locator(`${JOUEUR} .siege.pret`).nth(1).waitFor()
     await marc.presser('Entrer dans la cité')
-    for (const j of joueurs) await j.partir('Porte Sud')
+    for (const j of joueurs) await j.partir('La porte Sud')
     await Promise.all([menerJusquAuCombat(marc), menerJusquAuCombat(anna)])
     // Au même instant, chacun a les siens et un ennemi sous les yeux.
     await seBattreJusqua(joueurs, (page) => page.evaluate(() => {

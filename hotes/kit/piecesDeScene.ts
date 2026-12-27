@@ -63,9 +63,9 @@ export const ongletsDeScene = (onglets: readonly ValeurDeScene[]): string => val
 /** Un choix en segments. */
 export const modesDeScene = (modes: readonly ValeurDeScene[]): string => valeurs('gs-modes', modes);
 
-/** Un chiffre et ce qu'il compte ; avec `attrs`, il se presse ; `mal` : il dessert. */
-export interface ScoreDeScene { valeur: string; nom: string; attrs?: string; tenue?: boolean; mal?: boolean; bulle?: string }
-const unScore = ({ valeur, nom, attrs, tenue, mal, bulle: dit }: ScoreDeScene): string => (attrs === undefined ? `<span${mal ? ' class="mal"' : ''}${bulle(dit)}>${esc(valeur)}<small>${esc(nom)}</small></span>`
+/** Un chiffre et ce qu'il compte ; avec `attrs`, il se presse. */
+export interface ScoreDeScene { valeur: string; nom: string; attrs?: string; tenue?: boolean }
+const unScore = ({ valeur, nom, attrs, tenue }: ScoreDeScene): string => (attrs === undefined ? `<span>${esc(valeur)}<small>${esc(nom)}</small></span>`
   : `<button type="button" aria-pressed="${!!tenue}" ${attrs}>${esc(valeur)}<small>${esc(nom)}</small></button>`);
 /** Des chiffres côte à côte, `parRang` à la ligne. */
 export const scoresDeScene = (scores: readonly ScoreDeScene[], parRang: number): string =>

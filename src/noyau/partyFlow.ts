@@ -1968,6 +1968,10 @@ function ouvrirLesMutationsDeNaissance(get: Get, set: Set, heroId: string): void
  *  semaine que son affiche annonce, en sous de cuivre. MyEdO/game#5222 ; MyEdO/game#5602 */
 export interface OptionsDeRecrutement { aGages?: true; promis?: number }
 
+/** Les options d'un membre engagé dans la compagnie `compagnie` : à gages quand elle a déjà son chef. PUR. CRB 101 l.17 ; MyEdO/game#7875 */
+export const optionsDuMembre = (s: Parameters<typeof effectifDeLaCompagnie>[0], compagnie: IdDeCompagnie): OptionsDeRecrutement =>
+  (effectifDeLaCompagnie(s, compagnie).some((h) => h.patron === undefined && !h.dead) ? { aGages: true } : {});
+
 /** L'avance d'un engagé : son montant, ce qu'il en garde en bourse (`recu`), les gages promis, la compagnie qui la paie et son refus. */
 interface AvanceDesGages extends Pick<OptionsDeRecrutement, 'promis'> { montant: Money; recu: Money; compagnie: IdDeCompagnie; refus: RaisonDuRefus | null }
 

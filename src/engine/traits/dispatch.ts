@@ -395,6 +395,11 @@ export function caracteristiqueSubstituee(traits: TraitsDesignes | undefined, ck
   return (traits ?? []).map((t) => entreeDe('traits', t.id, cat)?.capabilities?.substitueLaCaracteristique).find((s) => s?.de === ck)?.par ?? ck;
 }
 
+/** Les seules Activités de `h`, sans Carrière, que borne un de ses Traits (`activites`) ; `undefined` : il les a toutes.
+ *  LDB 85 l.59, l.142, l.335 ; MyEdO/game#7875 */
+export const activitesDeLaBete = (h: Pick<Combatant, 'career' | 'traits'>, cat: Catalogue): readonly string[] | undefined =>
+  (h.career ? undefined : (h.traits ?? []).map((t) => entreeDe('traits', t.id, cat)?.capabilities?.activites).find(Boolean));
+
 /** Fabriqué (LDB 85 l.142). */
 export function isMindless(traits: TraitList | undefined, cat: Catalogue = catalogueDuProcessus()): boolean {
   return traitCapability(traits, 'mindless', cat);
